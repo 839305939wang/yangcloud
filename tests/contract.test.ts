@@ -11,6 +11,8 @@ let dataRoot = '';
 let tempRoot = '';
 let serverProc: ChildProcess | null = null;
 let serverLog = '';
+let ownerCookie = '';
+let memberCookie = '';
 
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 
@@ -32,11 +34,12 @@ function expectError(r: { status: number; text: string; body: any; headers: Head
   if (r.headers.get('x-request-id')) eq(r.headers.get('x-request-id'), r.body.request_id, label + ' request id header');
 }
 
-type ReqOpts = { method?: string; body?: any; raw?: string; headers?: Record<string, string>; cookie?: boolean };
+type ReqOpts = { method?: string; body?: any; raw?: string; headers?: Record<string, string>; cookie?: boolean; cookieValue?: string };
 type ReqResult = { status: number; text: string; body: any; headers: Headers };
 async function req(pathname: string, opts: ReqOpts = {}): Promise<ReqResult> {
   const headers: Record<string, string> = { ...(opts.headers || {}) };
-  if (opts.cookie !== false) headers.Cookie = 'yc_console=1';
+  const cookie = opts.cookieValue ?? ownerCookie;
+  if (opts.cookie !== false && cookie) headers.Cookie = cookie;
   if (opts.body !== undefined || opts.raw !== undefined) headers['content-type'] = 'application/json';
   const response = await fetch(BASE + pathname, {
     method: opts.method || 'GET', headers,
@@ -46,6 +49,17 @@ async function req(pathname: string, opts: ReqOpts = {}): Promise<ReqResult> {
   let body: any = null;
   try { body = text ? JSON.parse(text) : null; } catch { body = null; }
   return { status: response.status, text, body, headers: response.headers };
+}
+function sessionCookieFrom(r: ReqResult): string {
+  const h: any = r.headers;
+  const values: string[] = typeof h.getSetCookie === 'function' ? h.getSetCookie() : [String(r.headers.get('set-cookie') || '')];
+  const hit = values.find(v => v.startsWith('yc_session='));
+  expect(!!hit, 'expected yc_session Set-Cookie');
+  expect(/HttpOnly/i.test(hit || ''), 'session cookie must be HttpOnly');
+  expect(/SameSite=Lax/i.test(hit || ''), 'session cookie must be SameSite=Lax');
+  const cookie = String(hit).split(';')[0];
+  expect(cookie.length > 30, 'session cookie should carry an opaque token');
+  return cookie;
 }
 
 async function freePort(): Promise<number> {
@@ -105,7 +119,7 @@ type SseHandle = {
 async function startSse(pathname: string, extraHeaders: Record<string, string> = {}): Promise<SseHandle> {
   const ctl = new AbortController();
   const response = await fetch(BASE + pathname, {
-    headers: { Cookie: 'yc_console=1', Accept: 'text/event-stream', ...extraHeaders }, signal: ctl.signal,
+    headers: { Cookie: ownerCookie, Accept: 'text/event-stream', ...extraHeaders }, signal: ctl.signal,
   });
   if (!response.ok) {
     const body = await response.text();
@@ -158,14 +172,31 @@ let apiKeyToken = '';
 const cases: Array<[string, () => Promise<void>]> = [];
 const test = (name: string, fn: () => Promise<void>) => { cases.push([name, fn]); };
 
-test('health endpoint sets HttpOnly console cookie', async () => {
+test('health is public and initial auth status asks for first-run setup', async () => {
   const r = await fetch(BASE + '/api/health');
   eq(r.status, 200, 'health status');
   const j: any = await r.json(); eq(j.ok, true, 'health.ok'); eq(j.name, 'yangcloud', 'health.name');
-  const raw = r.headers as any;
+  const raw: any = r.headers;
   const jar = typeof raw.getSetCookie === 'function' ? raw.getSetCookie().join(';') : String(r.headers.get('set-cookie') || '');
-  expect(jar.includes('yc_console=1'), 'health should set yc_console cookie: ' + jar);
-  expect(/HttpOnly/i.test(jar), 'console cookie should be HttpOnly');
+  expect(!jar.includes('yc_console') && !jar.includes('yc_session'), 'health must not set a console cookie');
+  const sr = await req('/api/auth/status', { cookie: false }); expectStatus(sr, 200, 'anonymous auth status');
+  eq(sr.body.setupRequired, true, 'fresh data dir needs setup'); eq(sr.body.authenticated, false, 'fresh data dir is anonymous');
+});
+
+test('first-run setup creates owner, HttpOnly session and named workspace', async () => {
+  const r = await req('/api/auth/setup', { method: 'POST', cookie: false, body: {
+    username: 'contract_owner', password: 'YangCloud-Contract-2026', displayName: '契约测试所有者', workspaceName: '契约测试工作区',
+  }});
+  expectStatus(r, 200, 'first-run setup');
+  eq(r.body.setupRequired, false, 'setup clears setupRequired'); eq(r.body.authenticated, true, 'setup authenticates');
+  eq(r.body.user.username, 'contract_owner', 'owner username'); eq(r.body.user.displayName, '契约测试所有者', 'owner display name');
+  eq(r.body.workspace.id, 'ws_local', 'first owner keeps default workspace id'); eq(r.body.workspace.name, '契约测试工作区', 'workspace rename persisted');
+  eq(r.body.workspaces.length, 1, 'owner has one workspace'); eq(r.body.workspaces[0].role, 'owner', 'owner role');
+  ownerCookie = sessionCookieFrom(r);
+  const sr = await req('/api/auth/status'); expectStatus(sr, 200, 'owner auth status');
+  eq(sr.body.authenticated, true, 'owner status authenticated'); eq(sr.body.user.username, 'contract_owner', 'status username');
+  const again = await req('/api/auth/setup', { method: 'POST', cookie: false, body: { username: 'another_owner', password: 'YangCloud-Another-2026' } });
+  expectError(again, 409, 'conflict_error', 'setup is one-shot');
 });
 
 test('unauthenticated cloud request returns typed 401 envelope', async () => {
@@ -174,10 +205,14 @@ test('unauthenticated cloud request returns typed 401 envelope', async () => {
   expect(r.body.error.message.includes('API Key'), '401 message should mention API Key');
 });
 
-test('bootstrap returns seeded workspace, 2 providers, 40-model catalog', async () => {
+test('bootstrap returns owner, personal seeded workspace, 2 providers, 40-model catalog', async () => {
   const r = await req('/api/console/bootstrap'); expectStatus(r, 200, 'bootstrap');
   boot = r.body;
   eq(boot.workspace.id, 'ws_local', 'workspace id');
+  eq(boot.workspace.name, '契约测试工作区', 'workspace name');
+  eq(boot.viewer.username, 'contract_owner', 'bootstrap viewer username');
+  eq(boot.viewer.displayName, '契约测试所有者', 'bootstrap viewer display name');
+  eq(boot.viewer.role, 'owner', 'bootstrap viewer role');
   eq(boot.counts.agents, 2, 'seed agent count');
   eq(boot.counts.sessions, 0, 'seed session count');
   eq(boot.counts.running, 0, 'seed running count');
@@ -190,6 +225,22 @@ test('bootstrap returns seeded workspace, 2 providers, 40-model catalog', async 
   const prefix = (p: string) => boot.models.some((m: any) => m.provider === p);
   expect(prefix('opencode-go') && prefix('deepseek'), 'catalog includes both providers');
   expect(Array.isArray(boot.recent_sessions) && typeof boot.generated_at === 'string', 'bootstrap shape');
+});
+
+test('self-service registration creates an isolated workspace for a second owner', async () => {
+  const r = await req('/api/auth/register', { method: 'POST', cookie: false, body: {
+    username: 'contract_member', password: 'YangCloud-Member-2026', displayName: '隔离租户', workspaceName: '隔离测试工作区',
+  }});
+  expectStatus(r, 200, 'register second owner');
+  eq(r.body.authenticated, true, 'register authenticates'); eq(r.body.user.username, 'contract_member', 'registered username');
+  eq(r.body.workspace.name, '隔离测试工作区', 'registered workspace name'); expect(r.body.workspace.id !== 'ws_local', 'second owner gets a new workspace id');
+  eq(r.body.workspaces.length, 1, 'new owner has one workspace'); eq(r.body.workspaces[0].role, 'owner', 'new owner role');
+  memberCookie = sessionCookieFrom(r); expect(memberCookie !== ownerCookie, 'each owner gets a distinct opaque session cookie');
+  const mb = await req('/api/console/bootstrap', { cookieValue: memberCookie }); expectStatus(mb, 200, 'member bootstrap');
+  eq(mb.body.workspace.id, r.body.workspace.id, 'member sees own workspace'); eq(mb.body.viewer.username, 'contract_member', 'member viewer');
+  eq(mb.body.counts.agents, 2, 'new workspace seeded with agents'); eq(mb.body.counts.sessions, 0, 'new workspace starts without sessions');
+  const ob = await req('/api/console/bootstrap'); expectStatus(ob, 200, 'owner bootstrap after registration');
+  eq(ob.body.workspace.id, 'ws_local', 'registration leaves owner workspace intact'); eq(ob.body.viewer.username, 'contract_owner', 'owner cookie still scoped to owner');
 });
 
 test('public model catalog mirrors internal catalog and exposes enabled flags', async () => {
@@ -365,6 +416,32 @@ test('event send/list validation and filters', async () => {
   eq((await req('/api/v1/cloud/sessions/' + sessionB.id + '/events?limit=100')).body.data.length, 2, 'rejected batches append nothing');
 });
 
+test('workspace boundaries isolate agents, sessions, events, usage and files', async () => {
+  let r = await req('/api/v1/cloud/agents', { cookieValue: memberCookie }); expectStatus(r, 200, 'member agents');
+  expect(!r.body.data.some((x: any) => x.id === agent.id), 'another workspace must not list the owner agent');
+  r = await req('/api/v1/cloud/agents/' + agent.id, { cookieValue: memberCookie }); expectError(r, 404, 'not_found_error', 'cross-workspace agent read');
+  r = await req('/api/v1/cloud/agents/' + agent.id, { method: 'POST', cookieValue: memberCookie, body: { name: '越权改名' } });
+  expectError(r, 404, 'not_found_error', 'cross-workspace agent update'); eq((await req('/api/v1/cloud/agents/' + agent.id)).body.name, agent.name, 'owner agent unchanged after foreign update');
+  r = await req('/api/v1/cloud/sessions?limit=100&include_archived=true', { cookieValue: memberCookie }); expectStatus(r, 200, 'member sessions');
+  eq(r.body.data.length, 0, 'another workspace must not list owner sessions');
+  r = await req('/api/v1/cloud/sessions/' + sessionB.id, { cookieValue: memberCookie }); expectError(r, 404, 'not_found_error', 'cross-workspace session read');
+  r = await req('/api/v1/cloud/sessions/' + sessionB.id + '/events?limit=100', { cookieValue: memberCookie }); expectError(r, 404, 'not_found_error', 'cross-workspace event read');
+  r = await req('/api/v1/cloud/sessions/' + sessionB.id + '/events', { method: 'POST', cookieValue: memberCookie, body: { events: [{ type: 'system.message', content: [{ type: 'text', text: '跨租户注入' }] }] } });
+  expectError(r, 404, 'not_found_error', 'cross-workspace event append');
+  r = await req('/api/v1/cloud/sessions/' + sessionB.id + '/events?limit=100'); eq(r.body.data.length, 2, 'foreign append must leave owner events untouched');
+  r = await req('/api/console/files?session_id=' + sessionB.id, { cookieValue: memberCookie }); expectError(r, 404, 'not_found_error', 'cross-workspace file listing');
+  r = await req('/api/console/files/write', { method: 'POST', cookieValue: memberCookie, body: { session_id: sessionB.id, path: 'intrusion.txt', content: 'x' } });
+  expectError(r, 404, 'not_found_error', 'cross-workspace file write');
+  r = await req('/api/v1/cloud/memory_stores/' + memoryStore.id, { cookieValue: memberCookie }); expectError(r, 404, 'not_found_error', 'cross-workspace memory store');
+  r = await req('/api/console/usage', { cookieValue: memberCookie }); expectStatus(r, 200, 'member usage'); eq(r.body.calls, 0, 'member usage excludes owner calls'); eq(r.body.credits, 0, 'member credits start at zero'); eq(r.body.ledger.length, 0, 'member ledger has no foreign rows');
+  r = await req('/api/console/dashboard', { cookieValue: memberCookie }); expectStatus(r, 200, 'member dashboard'); eq(r.body.totals.sessions, 0, 'member dashboard has zero sessions'); eq(r.body.totals.agents, 2, 'member dashboard only counts own seeds'); eq(r.body.totals.credits, 0, 'member dashboard credits start at zero');
+  r = await req('/api/v1/cloud/agents', { method: 'POST', cookieValue: memberCookie, body: { name: '隔离租户的私有 Agent', model: compatModel.model_key } });
+  expectStatus(r, 200, 'member creates own agent'); const ownAgent = r.body;
+  r = await req('/api/v1/cloud/agents/' + ownAgent.id); expectError(r, 404, 'not_found_error', 'owner cannot read member agent');
+  r = await req('/api/v1/cloud/sessions', { method: 'POST', cookieValue: memberCookie, body: { agent: ownAgent.id, environment_id: env.id } });
+  expectError(r, 404, 'not_found_error', 'member cannot use owner environment');
+});
+
 test('SSE: no-history default, Last-Event-ID backfill, live push', async () => {
   const streamPath = '/api/v1/cloud/sessions/' + sessionB.id + '/events/stream';
   let r = await req(streamPath, { headers: { 'Last-Event-ID': 'not-an-event-id' } });
@@ -458,6 +535,23 @@ test('deployment run rejects an overlapping trigger with 409', async () => {
   eq(r.body.runs.filter((x: any) => x.deployment_id === dep.id).length, 1, 'only one deployment run recorded');
   r = await req('/api/v1/cloud/sessions/' + sid + '/cancel', { method: 'POST' });
   expect(r.status === 202 || r.status === 200, 'cancel deployment session after guard check, got ' + r.status);
+});
+
+test('login/logout lifecycle, same-origin writes and session revocation are enforced', async () => {
+  let r = await req('/api/auth/logout', { method: 'POST', headers: { Origin: 'https://evil.example' } });
+  expectError(r, 403, 'permission_error', 'cross-origin logout');
+  r = await req('/api/auth/status'); eq(r.body.authenticated, true, 'rejected cross-origin write must not revoke the owner session');
+  r = await req('/api/auth/login', { method: 'POST', cookie: false, body: { username: 'contract_member', password: 'definitely-wrong-password' } });
+  expectError(r, 401, 'authentication_error', 'wrong password'); eq(r.body.error.code, 'invalid_credentials', 'wrong password error code');
+  r = await req('/api/auth/login', { method: 'POST', cookie: false, body: { username: 'contract_member', password: 'YangCloud-Member-2026' } });
+  expectStatus(r, 200, 'member login'); eq(r.body.authenticated, true, 'login authenticates'); eq(r.body.workspace.name, '隔离测试工作区', 'login returns member workspace');
+  const loginCookie = sessionCookieFrom(r); expect(loginCookie !== memberCookie, 'login rotates to a new session token');
+  r = await req('/api/console/bootstrap', { cookieValue: loginCookie }); expectStatus(r, 200, 'login cookie bootstrap'); eq(r.body.viewer.username, 'contract_member', 'login cookie resolves to member');
+  r = await req('/api/auth/logout', { method: 'POST', cookieValue: loginCookie }); expectStatus(r, 200, 'logout'); eq(r.body.ok, true, 'logout ack');
+  r = await req('/api/console/bootstrap', { cookieValue: loginCookie }); expectError(r, 401, 'authentication_error', 'revoked login cookie');
+  r = await req('/api/v1/cloud/agents', { cookieValue: loginCookie }); expectError(r, 401, 'authentication_error', 'revoked login cookie on cloud API');
+  r = await req('/api/auth/status', { cookieValue: loginCookie }); expectStatus(r, 200, 'status after logout'); eq(r.body.authenticated, false, 'status after logout is anonymous');
+  r = await req('/api/console/bootstrap', { cookieValue: memberCookie }); expectStatus(r, 200, 'other session of same user stays valid');
 });
 
 async function main(): Promise<void> {

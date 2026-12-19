@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ArrowUpRight, BarChart3, Bot, Boxes, BookOpen, ChevronRight, Clock, Cloud, Cpu, FolderOpen, KeyRound, LayoutDashboard, Menu, MessageSquareText, Plus, RefreshCw, ScrollText, Sparkles, Webhook, X } from 'lucide-react';
+import { ArrowUpRight, BarChart3, Bot, Boxes, BookOpen, ChevronRight, Clock, Cloud, Cpu, FolderOpen, KeyRound, LayoutDashboard, LogOut, Menu, MessageSquareText, Plus, RefreshCw, ScrollText, Sparkles, Webhook, X } from 'lucide-react';
 import { AppProvider, useApp } from './store';
 import { Button, LoadingBlock, btnClass } from './components';
 import OverviewPage from './pages/Overview';
@@ -18,6 +18,7 @@ import ModelsPage from './pages/Models';
 import UsagePage from './pages/Usage';
 import WebhooksPage from './pages/Webhooks';
 import ApiReferencePage from './pages/ApiReference';
+import AuthPage from './pages/AuthPage';
 
 type NavItem = { to: string; label: string; icon: ReactNode; end?: boolean; badge?: boolean };
 type NavGroup = { label: string; items: NavItem[] };
@@ -61,6 +62,26 @@ function crumbsFor(pathname: string): string[] {
 
 function BrandMark() { return <div className="brand-mark" aria-hidden="true"><Cloud size={18} strokeWidth={2.4} /><i /></div>; }
 
+function AccountCard() {
+  const { boot, logout } = useApp();
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+  const viewer = boot?.viewer;
+  if (!viewer) return null;
+  const roleLabel = viewer.role === 'owner' ? '所有者' : '成员';
+  async function handleLogout() {
+    if (busy) return;
+    setBusy(true);
+    await logout();
+    navigate('/', { replace: true });
+  }
+  return <div className="sidebar-account">
+    <span className="account-avatar" aria-hidden="true">{(viewer.displayName || viewer.username).slice(0, 1).toUpperCase()}</span>
+    <div className="account-info"><b title={viewer.displayName}>{viewer.displayName}</b><span>@{viewer.username} · {roleLabel}</span></div>
+    <button type="button" className="account-logout" onClick={() => void handleLogout()} disabled={busy} aria-label="退出登录" title="退出登录"><LogOut size={15} /></button>
+  </div>;
+}
+
 function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { boot } = useApp();
   const running = boot?.counts.running || 0;
@@ -71,11 +92,12 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
         <Link to="/" className="brand" onClick={onClose}><BrandMark /><span><b>YangCloud</b><small>Cloud Agents</small></span></Link>
         <button type="button" className="sidebar-close icon-btn" onClick={onClose} aria-label="关闭导航"><X size={18} /></button>
       </div>
-      <div className="sidebar-workspace"><span className="workspace-avatar">{(boot?.workspace?.name || '工作').slice(0, 1)}</span><div><b>{boot?.workspace?.name || '个人工作区'}</b><span>本地 · 控制台</span></div><ChevronRight size={15} /></div>
+      <div className="sidebar-workspace"><span className="workspace-avatar">{(boot?.workspace?.name || '工作').slice(0, 1)}</span><div><b>{boot?.workspace?.name || '个人工作区'}</b><span>{boot?.viewer?.role === 'owner' ? '所有者 · 独立工作区' : boot?.viewer ? '成员 · 独立工作区' : '独立工作区'}</span></div><ChevronRight size={15} /></div>
       <nav className="sidebar-nav" aria-label="主要导航">
         {NAV_GROUPS.map(g => <div className="nav-group" key={g.label}><div className="nav-group-label">{g.label}</div>{g.items.map(item => <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => 'nav-item' + (isActive ? ' active' : '')} onClick={onClose}><span className="nav-icon">{item.icon}</span><span>{item.label}</span>{item.badge && running > 0 ? <span className="nav-count">{running}</span> : null}</NavLink>)}</div>)}
       </nav>
-      <div className="sidebar-foot"><div className="sidebar-status"><span className="status-light" /> 服务运行正常<span className="sidebar-ver">v1.0</span></div><Link to="/api-reference" className="sidebar-doc-link" onClick={onClose}>API 参考与开发者文档 <ArrowUpRight size={13} /></Link></div>
+      <AccountCard />
+      <div className="sidebar-foot"><div className="sidebar-status"><span className="status-light" /> 服务运行正常<span className="sidebar-ver">v2.0</span></div><Link to="/api-reference" className="sidebar-doc-link" onClick={onClose}>API 参考与开发者文档 <ArrowUpRight size={13} /></Link></div>
     </aside>
   </>;
 }
@@ -94,7 +116,7 @@ function Topbar({ onMenu, menuOpen }: { onMenu: () => void; menuOpen: boolean })
 function NotFound() { return <div className="page not-found"><div className="not-found-number">404</div><h1>这页走丢了</h1><p>地址可能写错了，或这个页面尚未加入当前的本地版本。</p><Link to="/" className={btnClass('primary', 'md')}>回到概览</Link></div>; }
 
 function Shell() {
-  const { boot, bootError, loading, refreshBoot } = useApp();
+  const { boot, bootError, loading, refreshBoot, auth, authChecking, authError, refreshAuth } = useApp();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   useEffect(() => { setSidebarOpen(false); window.scrollTo(0, 0); }, [location.pathname]);
@@ -105,8 +127,15 @@ function Shell() {
     return () => window.removeEventListener('keydown', onKey);
   }, [sidebarOpen]);
 
-  if (loading && !boot) return <div className="boot-screen"><BrandMark /><div><h1>YangCloud</h1><p>正在连接你的云端工作区…</p></div><div className="boot-loader"><span /><span /><span /></div></div>;
-  if (!boot) return <div className="boot-screen boot-error"><div className="boot-error-icon">!</div><h1>无法连接到 YangCloud 服务</h1><p>{bootError || '请确认本地服务已启动，然后重试。'}</p><div className="boot-error-actions"><Button variant="primary" onClick={() => void refreshBoot()}><RefreshCw size={15} /> 重新连接</Button><span>服务地址：{window.location.origin}</span></div></div>;
+  if (!auth) {
+    if (!authChecking && authError) return <div className="boot-screen boot-error"><div className="boot-error-icon">!</div><h1>无法连接到 YangCloud 服务</h1><p>{authError}</p><div className="boot-error-actions"><Button variant="primary" onClick={() => void refreshAuth()}><RefreshCw size={15} /> 重新连接</Button><span>服务地址：{window.location.origin}</span></div></div>;
+    return <div className="boot-screen"><BrandMark /><div><h1>YangCloud</h1><p>正在检查登录状态…</p></div><div className="boot-loader"><span /><span /><span /></div></div>;
+  }
+  if (!auth.authenticated) return <AuthPage />;
+  if (!boot) {
+    if (!loading && bootError) return <div className="boot-screen boot-error"><div className="boot-error-icon">!</div><h1>无法载入你的工作区</h1><p>{bootError}</p><div className="boot-error-actions"><Button variant="primary" onClick={() => void refreshBoot()}><RefreshCw size={15} /> 重试</Button><span>服务地址：{window.location.origin}</span></div></div>;
+    return <div className="boot-screen"><BrandMark /><div><h1>YangCloud</h1><p>正在载入你的云端工作区…</p></div><div className="boot-loader"><span /><span /><span /></div></div>;
+  }
 
   return <div className="app-shell">
     <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />

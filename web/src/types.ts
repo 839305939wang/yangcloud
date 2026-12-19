@@ -1,4 +1,12 @@
 export type Provider = { id: string; name: string; configured: boolean; status: string; api_base: string; description: string };
+export type Viewer = { id: string; username: string; displayName: string; role?: string };
+export type AuthWorkspace = { id: string; name: string; role: string };
+export type AuthStatus = {
+  setupRequired: boolean; authenticated: boolean;
+  user?: { id: string; username: string; displayName: string };
+  workspace?: { id: string; name: string };
+  workspaces?: AuthWorkspace[];
+};
 
 export type ModelInfo = {
   model_key: string; provider: string; provider_name: string; id: string; name: string; canonical_id?: string;
@@ -41,6 +49,7 @@ export type Session = {
 
 export type Boot = {
   workspace: { id: string; name: string; slug: string; created_at: string };
+  viewer?: Viewer | null;
   agents: Agent[]; environments: Environment[]; skills: Skill[]; memory_stores: MemoryStore[];
   models: ModelInfo[]; models_meta: { refreshed_at: number; live: boolean; note: string }; providers: Provider[];
   recent_sessions: Partial<Session>[]; counts: { agents: number; sessions: number; running: number }; generated_at: string;

@@ -5,20 +5,11 @@ export class ApiError extends Error {
   }
 }
 
-let healthPromise: Promise<void> | null = null;
-export function ensureConsoleSession(): Promise<void> {
-  if (!healthPromise) {
-    healthPromise = fetch('/api/health', { credentials: 'include' }).then(r => { if (!r.ok) throw new Error('服务未就绪'); }).catch(err => { healthPromise = null; throw err; });
-  }
-  return healthPromise;
-}
+export const AUTH_UNAUTHORIZED_EVENT = 'yangcloud:unauthorized';
 
 type RequestOptions = { method?: string; body?: any; signal?: AbortSignal };
 
 async function request<T>(base: string, path: string, opts: RequestOptions = {}): Promise<T> {
-  try { await ensureConsoleSession(); } catch {
-    throw new ApiError('无法连接 YangCloud 服务，请确认服务正在运行（默认 127.0.0.1:4310）。', 0, 'network_error');
-  }
   const init: RequestInit = { method: opts.method || 'GET', credentials: 'include', signal: opts.signal, headers: { Accept: 'application/json' } };
   if (opts.body !== undefined) { init.headers = { ...(init.headers as Record<string, string>), 'Content-Type': 'application/json' }; init.body = JSON.stringify(opts.body); }
   let res: Response;
@@ -30,6 +21,7 @@ async function request<T>(base: string, path: string, opts: RequestOptions = {})
   let payload: any = null; try { payload = text ? JSON.parse(text) : null; } catch { payload = null; }
   if (!res.ok) {
     const er = payload?.error;
+    if (res.status === 401 && base !== '/api/auth' && typeof window !== 'undefined') window.dispatchEvent(new Event(AUTH_UNAUTHORIZED_EVENT));
     throw new ApiError(er?.message || ('请求失败（HTTP ' + res.status + '）'), res.status, er?.type || 'api_error', er?.code, payload?.request_id);
   }
   if (payload === null && text) return text as unknown as T;
@@ -38,4 +30,5 @@ async function request<T>(base: string, path: string, opts: RequestOptions = {})
 
 export function consoleApi<T = any>(path: string, opts?: RequestOptions): Promise<T> { return request<T>('/api/console', path, opts); }
 export function cloudApi<T = any>(path: string, opts?: RequestOptions): Promise<T> { return request<T>('/api/v1/cloud', path, opts); }
+export function authApi<T = any>(path: string, opts?: RequestOptions): Promise<T> { return request<T>('/api/auth', path, opts); }
 export function errorMessage(e: any): string { return e?.message || String(e) || '操作失败'; }

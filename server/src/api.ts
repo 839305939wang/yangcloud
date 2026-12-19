@@ -2,12 +2,14 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import express from 'express';
-import { all, get, run, exec, initDb, DEFAULT_WORKSPACE, getAgent, listAgents, listEnvironments } from './db.ts';
+import { all, get, run, exec, initDb, getAgent, listAgents, listEnvironments } from './db.ts';
 import { rid, now, parseJson, asInt, AppError } from './util.ts';
 import { appendEvent, getEvent, listEventRows, subscribeEvents, subscribeFrames, latestEventSeq, eventsForCursor } from './events.ts';
 import { getCachedCatalog, getModelInfo, providers, refreshCatalog, modelPricesMap } from './model-catalog.ts';
 import { sessionPublic, publicAgent, publicEnvironment, publicSkill, publicMemoryStore, publicDeployment, listResponse } from './serialize.ts';
 import { activeTurn, isBusy, requestCancel, scheduleRunner, recordUserMessage, shutdownRunners } from './runner.ts';
+import { authenticate, hashToken, authRouter } from './auth.ts';
+import { currentWorkspaceId, currentContext, runWithContext } from './tenant.ts';
 import { getSandboxInfo, stopSandbox, removeSandbox, listSessionFiles, readSandboxFile, writeSandboxFile, deleteSandboxFile, workspaceDir } from './sandbox.ts';
 
 type AnyReq = express.Request;
@@ -15,27 +17,6 @@ type AnyRes = express.Response;
 
 export const ALLOWED_EVENTS = ['user.message', 'user.interrupt', 'user.tool_confirmation', 'user.tool_result', 'user.custom_tool_result', 'user.define_outcome', 'system.message'];
 const SSE_DELTA_TYPES = ['agent.message', 'agent.thinking'];
-
-export function hasConsoleCookie(req: AnyReq): boolean {
-  return /(?:^|;\s*)yc_console=1(?:;|$)/.test(String(req.headers.cookie || ''));
-}
-function bearer(req: AnyReq): string | null {
-  const h = String(req.headers.authorization || '');
-  const m = h.match(/^Bearer\s+(.+)$/i);
-  if (m) return m[1].trim();
-  const k = req.headers['x-api-key'];
-  return typeof k === 'string' ? k : null;
-}
-export function hashToken(t: string): string { return crypto.createHash('sha256').update(t).digest('hex'); }
-export function authenticate(req: AnyReq, _res: AnyRes, next: express.NextFunction): void {
-  if (hasConsoleCookie(req) || process.env.YANGCLOUD_DISABLE_API_AUTH === '1') return next();
-  const token = bearer(req);
-  if (token) {
-    const row = get<any>('SELECT * FROM api_keys WHERE token_hash = ?', hashToken(token));
-    if (row) { run('UPDATE api_keys SET last_used_at = ? WHERE id = ?', now(), row.id); return next(); }
-  }
-  return next(new AppError(401, '需要登录或提供有效的 API Key。请携带 Authorization: Bearer <API Key>。', { type: 'authentication_error' }));
-}
 
 function err(status: number, message: string, type?: string, code?: string): AppError {
   return new AppError(status, message, { type: type || (status === 404 ? 'not_found_error' : status === 409 ? 'conflict_error' : status === 401 ? 'authentication_error' : status === 403 ? 'permission_error' : status >= 500 ? 'api_error' : 'invalid_request_error'), code });
@@ -100,7 +81,7 @@ cloud.get('/models', (_req, res) => {
 cloud.get('/agents', (req, res) => {
   const p = paging(req);
   const include = qs(req, 'include_archived') === 'true';
-  const where: string[] = ['workspace_id = ?']; const args: any[] = [DEFAULT_WORKSPACE];
+  const where: string[] = ['workspace_id = ?']; const args: any[] = [currentWorkspaceId()];
   if (!include) where.push('archived_at IS NULL');
   const search = qs(req, 'search'); if (search) { where.push("(name LIKE ? ESCAPE '!' OR description LIKE ? ESCAPE '!' OR id = ?)"); const like = '%' + search.replace(/[%_!]/g, '!$&') + '%'; args.push(like, like, search); }
   const total = get<any>('SELECT COUNT(*) AS n FROM agents WHERE ' + where.join(' AND '), ...args)?.n || 0;
@@ -118,31 +99,31 @@ cloud.post('/agents', (req, res) => {
   if (b.skills !== undefined && !Array.isArray(b.skills)) throw err(400, 'skills 必须是数组。');
   if (b.metadata !== undefined && (typeof b.metadata !== 'object' || b.metadata === null || Array.isArray(b.metadata))) throw err(400, 'metadata 必须是对象。');
   const id = rid('agent'); const ts = now();
-  const a = { id, workspace_id: DEFAULT_WORKSPACE, name, description: typeof b.description === 'string' ? b.description : '', model: ms.key, system_prompt: system,
+  const a = { id, workspace_id: currentWorkspaceId(), name, description: typeof b.description === 'string' ? b.description : '', model: ms.key, system_prompt: system,
     temperature: 0.7, color: b.color || 'emerald', icon: b.icon || 'bot', skills: JSON.stringify(b.skills || []), version: 1, archived_at: null,
     created_at: ts, updated_at: ts, tools: JSON.stringify(b.tools || []), mcp_servers: JSON.stringify(b.mcp_servers || []), metadata: JSON.stringify(b.metadata || {}),
     multiagent: b.multiagent === undefined ? null : JSON.stringify(b.multiagent), effort: ms.effort, context_window: ms.context_window };
   run('INSERT INTO agents (id,workspace_id,name,description,model,system_prompt,temperature,color,icon,skills,version,archived_at,created_at,updated_at,tools,mcp_servers,metadata,multiagent,effort,context_window) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
     id, a.workspace_id, a.name, a.description, a.model, a.system_prompt, a.temperature, a.color, a.icon, a.skills, 1, null, ts, ts, a.tools, a.mcp_servers, a.metadata, a.multiagent, a.effort, a.context_window);
   persistAgentSnapshot(a);
-  res.json(publicAgent(get('SELECT * FROM agents WHERE id = ?', id)));
+  res.json(publicAgent(get('SELECT * FROM agents WHERE id = ? AND workspace_id = ?', id, currentWorkspaceId())));
 });
 cloud.get('/agents/:id/versions', (req, res) => {
-  existsOr404(get<any>('SELECT id FROM agents WHERE id = ?', req.params.id), 'Agent');
+  existsOr404(get<any>('SELECT id FROM agents WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Agent');
   const rows = all<any>('SELECT id, agent_id, version, created_at, snapshot FROM agent_versions WHERE agent_id = ? ORDER BY version DESC', req.params.id);
   res.json({ data: rows.map(r => ({ id: r.id, type: 'agent_version', agent_id: r.agent_id, version: r.version, created_at: r.created_at, agent: r.snapshot ? JSON.parse(r.snapshot) : null })), has_more: false });
 });
 cloud.post('/agents/:id/archive', (req, res) => {
-  const a = existsOr404(get<any>('SELECT * FROM agents WHERE id = ?', req.params.id), 'Agent');
+  const a = existsOr404(get<any>('SELECT * FROM agents WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Agent');
   if (!a.archived_at) run('UPDATE agents SET archived_at = ?, updated_at = ? WHERE id = ?', now(), now(), a.id);
   res.json(publicAgent(get('SELECT * FROM agents WHERE id = ?', a.id)));
 });
 cloud.get('/agents/:id', (req, res) => {
-  const a = existsOr404(get<any>('SELECT * FROM agents WHERE id = ? AND workspace_id = ?', req.params.id, DEFAULT_WORKSPACE), 'Agent');
+  const a = existsOr404(get<any>('SELECT * FROM agents WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Agent');
   res.json(publicAgent(a));
 });
 cloud.post('/agents/:id', (req, res) => {
-  const a = existsOr404(get<any>('SELECT * FROM agents WHERE id = ? AND workspace_id = ?', req.params.id, DEFAULT_WORKSPACE), 'Agent');
+  const a = existsOr404(get<any>('SELECT * FROM agents WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Agent');
   if (a.archived_at) throw err(409, '已归档的 Agent 不能更新。');
   const b = B(req);
   if (b.version !== undefined && Number(b.version) !== Number(a.version)) throw err(409, 'Agent 版本冲突，请先获取最新版本。');
@@ -172,32 +153,36 @@ cloud.post('/agents/:id', (req, res) => {
 function newSessionFromBody(b: any): any {
   let agentInput = b.agent; if (!agentInput) throw err(400, '缺少必填字段 agent。');
   const agId = typeof agentInput === 'string' ? agentInput : agentInput.id; const wantedVersion = typeof agentInput === 'object' ? agentInput.version : undefined;
-  const agent = existsOr404(get<any>('SELECT * FROM agents WHERE id = ? AND workspace_id = ?', agId, DEFAULT_WORKSPACE), 'Agent');
+  const agent = existsOr404(get<any>('SELECT * FROM agents WHERE id = ? AND workspace_id = ?', agId, currentWorkspaceId()), 'Agent');
   if (agent.archived_at) throw err(409, '不能使用已归档的 Agent 创建 Session。');
   let snapshot = agent;
   if (wantedVersion !== undefined) { const av = get<any>('SELECT snapshot FROM agent_versions WHERE agent_id = ? AND version = ?', agId, wantedVersion); if (!av) throw err(404, 'Agent 版本不存在。'); snapshot = JSON.parse(av.snapshot); }
-  const envId = b.environment_id || 'env_general';
-  const env = existsOr404(get<any>('SELECT * FROM environments WHERE id = ? AND archived_at IS NULL', envId), 'Environment');
+  let envId = b.environment_id;
+  if (!envId) envId = get<any>('SELECT id FROM environments WHERE workspace_id = ? AND is_default = 1 AND archived_at IS NULL ORDER BY created_at ASC LIMIT 1', currentWorkspaceId())?.id;
+  if (!envId) throw err(400, '当前工作区没有可用环境，请先创建一个环境。');
+  const env = existsOr404(get<any>('SELECT * FROM environments WHERE id = ? AND workspace_id = ? AND archived_at IS NULL', envId, currentWorkspaceId()), 'Environment');
   if (b.title !== undefined && typeof b.title !== 'string') throw err(400, 'title 必须是字符串。');
   const title = (b.title || '').slice(0, 200);
   const budget = b.budget === undefined ? null : b.budget;
   if (budget && (typeof budget !== 'object' || budget.type !== 'limit' || !(Number(budget.max_credit_cost) > 0))) throw err(400, 'budget 格式无效，应为 {type:"limit",max_credit_cost:"100.00"} 或 null。');
   const id = rid('sess'); const ts = now();
   const memory = b.memory_store_id || (Array.isArray(b.resources) ? b.resources.find((r: any) => r?.type === 'memory_store')?.memory_store_id : null) || null;
+  if (memory) existsOr404(get<any>('SELECT id FROM memory_stores WHERE id = ? AND workspace_id = ?', memory, currentWorkspaceId()), 'Memory Store');
+  if (Array.isArray(b.resources)) for (const r of b.resources) if (r && r.type === 'memory_store' && r.memory_store_id) existsOr404(get<any>('SELECT id FROM memory_stores WHERE id = ? AND workspace_id = ?', r.memory_store_id, currentWorkspaceId()), 'Memory Store');
   run('INSERT INTO sessions (id,workspace_id,agent_id,environment_id,memory_store_id,title,status,model,metadata,archived_at,created_at,updated_at,budget,environment_variables,resources,vault_ids,agent_snapshot,agent_version,stop_reason,total_credits,input_tokens,output_tokens,active_seconds,model_credits,sandbox_runtime_credits,tool_credits) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-    id, DEFAULT_WORKSPACE, agId, envId, memory, title, 'idle', snapshot.model || agent.model, JSON.stringify(b.metadata || {}), null, ts, ts,
+    id, currentWorkspaceId(), agId, envId, memory, title, 'idle', snapshot.model || agent.model, JSON.stringify(b.metadata || {}), null, ts, ts,
     budget ? JSON.stringify(budget) : null, JSON.stringify(b.environment_variables || {}), JSON.stringify(b.resources || []), JSON.stringify(b.vault_ids || []), JSON.stringify(snapshot), snapshot.version || 1, null, 0, 0, 0, 0, 0, 0, '{}');
   return get<any>('SELECT * FROM sessions WHERE id = ?', id);
 }
 export function createSessionInternal(b: any): any { return newSessionFromBody(b); }
 
 function findSession(id: string, opts: { includeDeleted?: boolean } = {}): any {
-  const s = get<any>('SELECT * FROM sessions WHERE id = ? AND workspace_id = ?', id, DEFAULT_WORKSPACE);
+  const s = get<any>('SELECT * FROM sessions WHERE id = ? AND workspace_id = ?', id, currentWorkspaceId());
   if (!s || (!opts.includeDeleted && s.deleted_at)) throw err(404, 'Session 不存在。');
   return s;
 }
 function sessionForWrite(id: string): any {
-  const s = get<any>('SELECT * FROM sessions WHERE id = ? AND workspace_id = ?', id, DEFAULT_WORKSPACE);
+  const s = get<any>('SELECT * FROM sessions WHERE id = ? AND workspace_id = ?', id, currentWorkspaceId());
   if (!s || s.deleted_at || s.archived_at) throw err(404, 'Session 不存在。');
   return s;
 }
@@ -230,7 +215,7 @@ export function sendPromptToSession(sessionId: string, text: string): any {
 // ---- Sessions ----
 cloud.get('/sessions', (req, res) => {
   const p = paging(req);
-  const where: string[] = ['workspace_id = ?']; const args: any[] = [DEFAULT_WORKSPACE];
+  const where: string[] = ['workspace_id = ?']; const args: any[] = [currentWorkspaceId()];
   if (qs(req, 'include_archived') !== 'true') where.push('archived_at IS NULL');
   where.push('deleted_at IS NULL');
   const sts = [...qa(req, 'statuses', 'statuses[]'), ...(qs(req, 'statuses') ? [] : [])].flatMap(x => x.split(',')).map(x => x.trim()).filter(Boolean);
@@ -400,124 +385,127 @@ function envFields(b: any, current: any = {}): any {
 cloud.get('/environments', (req, res) => {
   const p = paging(req); const include = qs(req, 'include_archived') === 'true';
   const where = ['workspace_id = ?']; if (!include) where.push('archived_at IS NULL');
-  const total = get<any>('SELECT COUNT(*) AS n FROM environments WHERE ' + where.join(' AND '), DEFAULT_WORKSPACE)?.n || 0;
-  const rows = all<any>('SELECT * FROM environments WHERE ' + where.join(' AND ') + ' ORDER BY is_default DESC, created_at ASC LIMIT ? OFFSET ?', DEFAULT_WORKSPACE, p.limit, p.offset);
+  const total = get<any>('SELECT COUNT(*) AS n FROM environments WHERE ' + where.join(' AND '), currentWorkspaceId())?.n || 0;
+  const rows = all<any>('SELECT * FROM environments WHERE ' + where.join(' AND ') + ' ORDER BY is_default DESC, created_at ASC LIMIT ? OFFSET ?', currentWorkspaceId(), p.limit, p.offset);
   res.json(paged(rows.map(publicEnvironment), total, p));
 });
 cloud.post('/environments', (req, res) => {
   const f = envFields(B(req)); const id = rid('env'); const ts = now();
-  if (f.is_default) run('UPDATE environments SET is_default = 0 WHERE workspace_id = ?', DEFAULT_WORKSPACE);
-  run('INSERT INTO environments (id,workspace_id,name,description,image,cpu,memory_mb,network,timeout_s,is_default,archived_at,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)', id, DEFAULT_WORKSPACE, f.name, f.description, f.image, f.cpu, f.memory_mb, f.network, f.timeout_s, f.is_default || 0, null, ts, ts);
+  if (f.is_default) run('UPDATE environments SET is_default = 0 WHERE workspace_id = ?', currentWorkspaceId());
+  run('INSERT INTO environments (id,workspace_id,name,description,image,cpu,memory_mb,network,timeout_s,is_default,archived_at,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)', id, currentWorkspaceId(), f.name, f.description, f.image, f.cpu, f.memory_mb, f.network, f.timeout_s, f.is_default || 0, null, ts, ts);
   res.json(publicEnvironment(get('SELECT * FROM environments WHERE id = ?', id)));
 });
 cloud.post('/environments/:id', (req, res) => {
-  const e = existsOr404(get<any>('SELECT * FROM environments WHERE id = ? AND workspace_id = ?', req.params.id, DEFAULT_WORKSPACE), 'Environment');
+  const e = existsOr404(get<any>('SELECT * FROM environments WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Environment');
   if (e.archived_at) throw err(409, '已归档的 Environment 不能更新。');
   const f = envFields(B(req), e);
-  if (f.is_default) run('UPDATE environments SET is_default = 0 WHERE workspace_id = ?', DEFAULT_WORKSPACE);
+  if (f.is_default) run('UPDATE environments SET is_default = 0 WHERE workspace_id = ?', currentWorkspaceId());
   const keys = Object.keys(f); if (keys.length) run('UPDATE environments SET ' + keys.map(k => k + ' = ?').join(', ') + ', updated_at = ? WHERE id = ?', ...keys.map(k => f[k]), now(), e.id);
   res.json(publicEnvironment(get('SELECT * FROM environments WHERE id = ?', e.id)));
 });
 cloud.post('/environments/:id/archive', (req, res) => {
-  const e = existsOr404(get<any>('SELECT * FROM environments WHERE id = ?', req.params.id), 'Environment');
+  const e = existsOr404(get<any>('SELECT * FROM environments WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Environment');
   run('UPDATE environments SET archived_at = ?, is_default = 0, updated_at = ? WHERE id = ?', now(), now(), e.id);
   res.json(publicEnvironment(get('SELECT * FROM environments WHERE id = ?', e.id)));
 });
 cloud.delete('/environments/:id', (req, res) => {
-  const e = existsOr404(get<any>('SELECT * FROM environments WHERE id = ?', req.params.id), 'Environment');
-  const used = get<any>('SELECT COUNT(*) AS n FROM sessions WHERE environment_id = ?', e.id)?.n || 0;
+  const e = existsOr404(get<any>('SELECT * FROM environments WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Environment');
+  const used = get<any>('SELECT COUNT(*) AS n FROM sessions WHERE environment_id = ? AND workspace_id = ?', e.id, currentWorkspaceId())?.n || 0;
   if (used) throw err(409, '该环境已被 ' + used + ' 个 Session 使用，请归档代替删除。');
   run('DELETE FROM environments WHERE id = ?', e.id); res.json({ id: e.id, deleted: true });
 });
-cloud.get('/environments/:id', (req, res) => { res.json(publicEnvironment(existsOr404(get<any>('SELECT * FROM environments WHERE id = ?', req.params.id), 'Environment'))); });
+cloud.get('/environments/:id', (req, res) => { res.json(publicEnvironment(existsOr404(get<any>('SELECT * FROM environments WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Environment'))); });
 
 // ---- Skills ----
 cloud.get('/skills', (req, res) => {
   const p = paging(req); const where: string[] = ['workspace_id = ?']; if (qs(req, 'include_archived') !== 'true') where.push('1=1');
-  const total = get<any>('SELECT COUNT(*) AS n FROM skills WHERE ' + where.join(' AND '), DEFAULT_WORKSPACE)?.n || 0;
-  const rows = all<any>('SELECT * FROM skills WHERE ' + where.join(' AND ') + ' ORDER BY updated_at DESC LIMIT ? OFFSET ?', DEFAULT_WORKSPACE, p.limit, p.offset);
+  const total = get<any>('SELECT COUNT(*) AS n FROM skills WHERE ' + where.join(' AND '), currentWorkspaceId())?.n || 0;
+  const rows = all<any>('SELECT * FROM skills WHERE ' + where.join(' AND ') + ' ORDER BY updated_at DESC LIMIT ? OFFSET ?', currentWorkspaceId(), p.limit, p.offset);
   res.json(paged(rows.map(publicSkill), total, p));
 });
 cloud.post('/skills', (req, res) => {
   const b = B(req); const name = strField(b.name, 'name', 1, 200); const content = strField(b.content ?? '', 'content', 0, 200000);
   const id = rid('skill'); const ts = now();
-  run('INSERT INTO skills (id,workspace_id,name,description,content,enabled,version,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?)', id, DEFAULT_WORKSPACE, name, String(b.description || '').slice(0, 1000), content, b.enabled === false ? 0 : 1, 1, ts, ts);
+  run('INSERT INTO skills (id,workspace_id,name,description,content,enabled,version,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?)', id, currentWorkspaceId(), name, String(b.description || '').slice(0, 1000), content, b.enabled === false ? 0 : 1, 1, ts, ts);
   res.json(publicSkill(get('SELECT * FROM skills WHERE id = ?', id)));
 });
 cloud.post('/skills/:id', (req, res) => {
-  const s = existsOr404(get<any>('SELECT * FROM skills WHERE id = ? AND workspace_id = ?', req.params.id, DEFAULT_WORKSPACE), 'Skill'); const b = B(req);
+  const s = existsOr404(get<any>('SELECT * FROM skills WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Skill'); const b = B(req);
   const next = { name: b.name !== undefined ? strField(b.name, 'name', 1, 200) : s.name, description: b.description !== undefined ? String(b.description).slice(0, 1000) : s.description, content: b.content !== undefined ? strField(b.content, 'content', 0, 200000) : s.content, enabled: b.enabled !== undefined ? (b.enabled ? 1 : 0) : s.enabled, version: (s.version || 1) + 1, updated_at: now() };
   run('UPDATE skills SET name=?, description=?, content=?, enabled=?, version=?, updated_at=? WHERE id=?', next.name, next.description, next.content, next.enabled, next.version, next.updated_at, s.id);
   res.json(publicSkill(get('SELECT * FROM skills WHERE id = ?', s.id)));
 });
 cloud.delete('/skills/:id', (req, res) => {
-  existsOr404(get<any>('SELECT id FROM skills WHERE id = ? AND workspace_id = ?', req.params.id, DEFAULT_WORKSPACE), 'Skill'); run('DELETE FROM skills WHERE id = ?', req.params.id); res.json({ id: req.params.id, deleted: true });
+  existsOr404(get<any>('SELECT id FROM skills WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Skill'); run('DELETE FROM skills WHERE id = ?', req.params.id); res.json({ id: req.params.id, deleted: true });
 });
-cloud.get('/skills/:id', (req, res) => { res.json(publicSkill(existsOr404(get<any>('SELECT * FROM skills WHERE id = ?', req.params.id), 'Skill'))); });
+cloud.get('/skills/:id', (req, res) => { res.json(publicSkill(existsOr404(get<any>('SELECT * FROM skills WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Skill'))); });
 
 // ---- Memory stores ----
 cloud.get('/memory_stores', (req, res) => {
-  const p = paging(req); const total = get<any>('SELECT COUNT(*) AS n FROM memory_stores WHERE workspace_id = ?', DEFAULT_WORKSPACE)?.n || 0;
-  const rows = all<any>('SELECT * FROM memory_stores WHERE workspace_id = ? ORDER BY updated_at DESC LIMIT ? OFFSET ?', DEFAULT_WORKSPACE, p.limit, p.offset);
+  const p = paging(req); const total = get<any>('SELECT COUNT(*) AS n FROM memory_stores WHERE workspace_id = ?', currentWorkspaceId())?.n || 0;
+  const rows = all<any>('SELECT * FROM memory_stores WHERE workspace_id = ? ORDER BY updated_at DESC LIMIT ? OFFSET ?', currentWorkspaceId(), p.limit, p.offset);
   res.json(paged(rows.map(publicMemoryStore), total, p));
 });
 cloud.post('/memory_stores', (req, res) => {
   const b = B(req); const id = rid('memstore'); const ts = now();
-  run('INSERT INTO memory_stores (id,workspace_id,name,description,created_at,updated_at) VALUES (?,?,?,?,?,?)', id, DEFAULT_WORKSPACE, strField(b.name, 'name', 1, 200), String(b.description || '').slice(0, 1000), ts, ts);
+  run('INSERT INTO memory_stores (id,workspace_id,name,description,created_at,updated_at) VALUES (?,?,?,?,?,?)', id, currentWorkspaceId(), strField(b.name, 'name', 1, 200), String(b.description || '').slice(0, 1000), ts, ts);
   res.json(publicMemoryStore(get('SELECT * FROM memory_stores WHERE id = ?', id)));
 });
 cloud.post('/memory_stores/:id/entries', (req, res) => {
-  const st = existsOr404(get<any>('SELECT * FROM memory_stores WHERE id = ?', req.params.id), 'Memory Store');
+  const st = existsOr404(get<any>('SELECT * FROM memory_stores WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Memory Store');
   const b = B(req); const content = strField(b.content ?? b.text ?? '', 'content', 1, 20000); const id = rid('mem'); const ts = now();
   run('INSERT INTO memories (id,store_id,content,created_at,updated_at) VALUES (?,?,?,?,?)', id, st.id, content, ts, ts); run('UPDATE memory_stores SET updated_at = ? WHERE id = ?', ts, st.id);
   res.json({ id, type: 'memory', content, created_at: ts, updated_at: ts });
 });
 cloud.post('/memory_stores/:id/entries/:mid', (req, res) => {
-  const m = existsOr404(get<any>('SELECT * FROM memories WHERE id = ? AND store_id = ?', req.params.mid, req.params.id), 'Memory'); const content = strField(B(req).content, 'content', 1, 20000); const ts = now();
+  const m = existsOr404(get<any>('SELECT m.* FROM memories m JOIN memory_stores s ON s.id = m.store_id WHERE m.id = ? AND m.store_id = ? AND s.workspace_id = ?', req.params.mid, req.params.id, currentWorkspaceId()), 'Memory'); const content = strField(B(req).content, 'content', 1, 20000); const ts = now();
   run('UPDATE memories SET content = ?, updated_at = ? WHERE id = ?', content, ts, m.id); res.json({ id: m.id, type: 'memory', content, created_at: m.created_at, updated_at: ts });
 });
-cloud.delete('/memory_stores/:id/entries/:mid', (req, res) => { existsOr404(get<any>('SELECT id FROM memories WHERE id = ? AND store_id = ?', req.params.mid, req.params.id), 'Memory'); run('DELETE FROM memories WHERE id = ?', req.params.mid); res.json({ id: req.params.mid, deleted: true }); });
+cloud.delete('/memory_stores/:id/entries/:mid', (req, res) => { existsOr404(get<any>('SELECT m.id FROM memories m JOIN memory_stores s ON s.id = m.store_id WHERE m.id = ? AND m.store_id = ? AND s.workspace_id = ?', req.params.mid, req.params.id, currentWorkspaceId()), 'Memory'); run('DELETE FROM memories WHERE id = ?', req.params.mid); res.json({ id: req.params.mid, deleted: true }); });
 cloud.post('/memory_stores/:id', (req, res) => {
-  const st = existsOr404(get<any>('SELECT * FROM memory_stores WHERE id = ?', req.params.id), 'Memory Store'); const b = B(req);
+  const st = existsOr404(get<any>('SELECT * FROM memory_stores WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Memory Store'); const b = B(req);
   run('UPDATE memory_stores SET name = ?, description = ?, updated_at = ? WHERE id = ?', b.name !== undefined ? strField(b.name, 'name', 1, 200) : st.name, b.description !== undefined ? String(b.description).slice(0, 1000) : st.description, now(), st.id);
   res.json(publicMemoryStore(get('SELECT * FROM memory_stores WHERE id = ?', st.id)));
 });
-cloud.delete('/memory_stores/:id', (req, res) => { existsOr404(get<any>('SELECT id FROM memory_stores WHERE id = ?', req.params.id), 'Memory Store'); if (get<any>('SELECT id FROM sessions WHERE memory_store_id = ? LIMIT 1', req.params.id)) throw err(409, '仍有 Session 绑定该记忆库。'); run('DELETE FROM memories WHERE store_id = ?', req.params.id); run('DELETE FROM memory_stores WHERE id = ?', req.params.id); res.json({ id: req.params.id, deleted: true }); });
-cloud.get('/memory_stores/:id', (req, res) => { res.json(publicMemoryStore(existsOr404(get<any>('SELECT * FROM memory_stores WHERE id = ?', req.params.id), 'Memory Store'))); });
+cloud.delete('/memory_stores/:id', (req, res) => { existsOr404(get<any>('SELECT id FROM memory_stores WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Memory Store'); if (get<any>('SELECT id FROM sessions WHERE memory_store_id = ? AND workspace_id = ? LIMIT 1', req.params.id, currentWorkspaceId())) throw err(409, '仍有 Session 绑定该记忆库。'); run('DELETE FROM memories WHERE store_id = ?', req.params.id); run('DELETE FROM memory_stores WHERE id = ?', req.params.id); res.json({ id: req.params.id, deleted: true }); });
+cloud.get('/memory_stores/:id', (req, res) => { res.json(publicMemoryStore(existsOr404(get<any>('SELECT * FROM memory_stores WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Memory Store'))); });
 
 // ---- Console API ----
 const consoleRouter = express.Router();
 consoleRouter.use(authenticate);
 
 function usageSummary() {
-  const base = get<any>('SELECT COUNT(*) AS calls, COALESCE(SUM(input_tokens),0) AS input_tokens, COALESCE(SUM(cached_input_tokens),0) AS cached_input_tokens, COALESCE(SUM(output_tokens),0) AS output_tokens, COALESCE(SUM(reasoning_tokens),0) AS reasoning_tokens, COALESCE(SUM(credits),0) AS credits, COALESCE(SUM(cost_usd),0) AS cost_usd FROM usage_ledger WHERE workspace_id = ?', DEFAULT_WORKSPACE) || {};
-  const byDay: any[] = all<any>("SELECT substr(created_at,1,10) AS day, COUNT(*) AS calls, ROUND(COALESCE(SUM(credits),0),2) AS credits, SUM(input_tokens) AS input_tokens, SUM(output_tokens) AS output_tokens FROM usage_ledger WHERE workspace_id = ? GROUP BY substr(created_at,1,10) ORDER BY day DESC LIMIT 30", DEFAULT_WORKSPACE);
-  const byModel: any[] = all<any>('SELECT model_key, provider, COUNT(*) AS calls, ROUND(COALESCE(SUM(credits),0),2) AS credits, SUM(input_tokens) AS input_tokens, SUM(output_tokens) AS output_tokens, SUM(cost_usd) AS cost_usd FROM usage_ledger WHERE workspace_id = ? GROUP BY model_key, provider ORDER BY credits DESC', DEFAULT_WORKSPACE);
+  const base = get<any>('SELECT COUNT(*) AS calls, COALESCE(SUM(input_tokens),0) AS input_tokens, COALESCE(SUM(cached_input_tokens),0) AS cached_input_tokens, COALESCE(SUM(output_tokens),0) AS output_tokens, COALESCE(SUM(reasoning_tokens),0) AS reasoning_tokens, COALESCE(SUM(credits),0) AS credits, COALESCE(SUM(cost_usd),0) AS cost_usd FROM usage_ledger WHERE workspace_id = ?', currentWorkspaceId()) || {};
+  const byDay: any[] = all<any>("SELECT substr(created_at,1,10) AS day, COUNT(*) AS calls, ROUND(COALESCE(SUM(credits),0),2) AS credits, SUM(input_tokens) AS input_tokens, SUM(output_tokens) AS output_tokens FROM usage_ledger WHERE workspace_id = ? GROUP BY substr(created_at,1,10) ORDER BY day DESC LIMIT 30", currentWorkspaceId());
+  const byModel: any[] = all<any>('SELECT model_key, provider, COUNT(*) AS calls, ROUND(COALESCE(SUM(credits),0),2) AS credits, SUM(input_tokens) AS input_tokens, SUM(output_tokens) AS output_tokens, SUM(cost_usd) AS cost_usd FROM usage_ledger WHERE workspace_id = ? GROUP BY model_key, provider ORDER BY credits DESC', currentWorkspaceId());
   return { ...base, by_day: byDay.reverse(), by_model: byModel, credits: Number(base.credits || 0) };
 }
 consoleRouter.get('/bootstrap', (_req, res) => {
+  const ctx = currentContext();
+  const viewerRow = ctx?.userId ? get<any>('SELECT id, username, display_name FROM users WHERE id = ?', ctx.userId) : null;
+  const viewer = viewerRow ? { id: viewerRow.id, username: viewerRow.username, displayName: viewerRow.display_name, role: ctx?.role || 'member' } : null;
   const cats = getCachedCatalog();
-  const ss = all<any>('SELECT id,title,status,updated_at,agent_id,environment_id FROM sessions WHERE deleted_at IS NULL ORDER BY updated_at DESC LIMIT 12');
+  const ss = all<any>('SELECT id,title,status,updated_at,agent_id,environment_id FROM sessions WHERE workspace_id = ? AND deleted_at IS NULL ORDER BY updated_at DESC LIMIT 12', currentWorkspaceId());
   res.json({
-    workspace: get<any>('SELECT * FROM workspaces WHERE id = ?', DEFAULT_WORKSPACE), agents: listAgents().map(publicAgent),
-    environments: listEnvironments().map(publicEnvironment), skills: all<any>('SELECT * FROM skills WHERE workspace_id = ? ORDER BY updated_at DESC', DEFAULT_WORKSPACE).map(publicSkill),
-    memory_stores: all<any>('SELECT * FROM memory_stores WHERE workspace_id = ? ORDER BY updated_at DESC', DEFAULT_WORKSPACE).map(publicMemoryStore),
+    workspace: get<any>('SELECT * FROM workspaces WHERE id = ?', currentWorkspaceId()), viewer, agents: listAgents().map(publicAgent),
+    environments: listEnvironments().map(publicEnvironment), skills: all<any>('SELECT * FROM skills WHERE workspace_id = ? ORDER BY updated_at DESC', currentWorkspaceId()).map(publicSkill),
+    memory_stores: all<any>('SELECT * FROM memory_stores WHERE workspace_id = ? ORDER BY updated_at DESC', currentWorkspaceId()).map(publicMemoryStore),
     models: cats.models, models_meta: { refreshed_at: cats.refreshed_at, live: cats.live, note: cats.note || '' }, providers: providers(),
-    recent_sessions: ss, counts: { agents: get<any>('SELECT COUNT(*) AS n FROM agents WHERE workspace_id = ? AND archived_at IS NULL', DEFAULT_WORKSPACE)?.n || 0, sessions: get<any>('SELECT COUNT(*) AS n FROM sessions WHERE deleted_at IS NULL')?.n || 0, running: get<any>("SELECT COUNT(*) AS n FROM sessions WHERE deleted_at IS NULL AND status IN ('running','rescheduling')")?.n || 0 },
+    recent_sessions: ss, counts: { agents: get<any>('SELECT COUNT(*) AS n FROM agents WHERE workspace_id = ? AND archived_at IS NULL', currentWorkspaceId())?.n || 0, sessions: get<any>('SELECT COUNT(*) AS n FROM sessions WHERE workspace_id = ? AND deleted_at IS NULL', currentWorkspaceId())?.n || 0, running: get<any>("SELECT COUNT(*) AS n FROM sessions WHERE workspace_id = ? AND deleted_at IS NULL AND status IN ('running','rescheduling')", currentWorkspaceId())?.n || 0 },
     generated_at: now(),
   });
 });
 consoleRouter.get('/dashboard', (_req, res) => {
-  const s = get<any>('SELECT COUNT(*) AS total, COALESCE(SUM(active_seconds),0) AS active_seconds, COALESCE(SUM(total_credits),0) AS credits FROM sessions WHERE deleted_at IS NULL') || {};
-  const running = get<any>("SELECT COUNT(*) AS n FROM sessions WHERE deleted_at IS NULL AND status IN ('running','rescheduling')")?.n || 0;
-  const recent = all<any>('SELECT * FROM sessions WHERE deleted_at IS NULL ORDER BY updated_at DESC LIMIT 6').map(sessionPublic);
-  const topModels = all<any>('SELECT model_key, provider, COUNT(*) AS calls, ROUND(COALESCE(SUM(credits),0),2) AS credits, SUM(input_tokens) AS input_tokens, SUM(output_tokens) AS output_tokens FROM usage_ledger GROUP BY model_key, provider ORDER BY credits DESC LIMIT 5');
+  const s = get<any>('SELECT COUNT(*) AS total, COALESCE(SUM(active_seconds),0) AS active_seconds, COALESCE(SUM(total_credits),0) AS credits FROM sessions WHERE workspace_id = ? AND deleted_at IS NULL', currentWorkspaceId()) || {};
+  const running = get<any>("SELECT COUNT(*) AS n FROM sessions WHERE workspace_id = ? AND deleted_at IS NULL AND status IN ('running','rescheduling')", currentWorkspaceId())?.n || 0;
+  const recent = all<any>('SELECT * FROM sessions WHERE workspace_id = ? AND deleted_at IS NULL ORDER BY updated_at DESC LIMIT 6', currentWorkspaceId()).map(sessionPublic);
+  const topModels = all<any>('SELECT model_key, provider, COUNT(*) AS calls, ROUND(COALESCE(SUM(credits),0),2) AS credits, SUM(input_tokens) AS input_tokens, SUM(output_tokens) AS output_tokens FROM usage_ledger WHERE workspace_id = ? GROUP BY model_key, provider ORDER BY credits DESC LIMIT 5', currentWorkspaceId());
   const usage = usageSummary();
-  res.json({ totals: { sessions: s.total || 0, running, agents: get<any>('SELECT COUNT(*) AS n FROM agents WHERE archived_at IS NULL')?.n || 0, active_seconds: Number(s.active_seconds || 0), credits: Number(s.credits || 0) }, recent_sessions: recent, top_models: topModels.map((m: any) => ({ ...m, name: getModelInfo(m.model_key)?.name || m.model_key, credits: Number(m.credits || 0) })), usage: { calls: usage.calls || 0, credits: Number(usage.credits || 0), input_tokens: usage.input_tokens || 0, output_tokens: usage.output_tokens || 0, by_day: usage.by_day }, providers: providers(), generated_at: now() });
+  res.json({ totals: { sessions: s.total || 0, running, agents: get<any>('SELECT COUNT(*) AS n FROM agents WHERE workspace_id = ? AND archived_at IS NULL', currentWorkspaceId())?.n || 0, active_seconds: Number(s.active_seconds || 0), credits: Number(s.credits || 0) }, recent_sessions: recent, top_models: topModels.map((m: any) => ({ ...m, name: getModelInfo(m.model_key)?.name || m.model_key, credits: Number(m.credits || 0) })), usage: { calls: usage.calls || 0, credits: Number(usage.credits || 0), input_tokens: usage.input_tokens || 0, output_tokens: usage.output_tokens || 0, by_day: usage.by_day }, providers: providers(), generated_at: now() });
 });
 consoleRouter.get('/usage', (_req, res) => {
   const usage = usageSummary();
-  const ledger = all<any>('SELECT l.*, s.title AS session_title FROM usage_ledger l LEFT JOIN sessions s ON s.id = l.session_id WHERE l.workspace_id = ? ORDER BY l.created_at DESC LIMIT 200', DEFAULT_WORKSPACE).map((x: any) => ({ ...x, model_name: getModelInfo(x.model_key)?.name || x.model }));
+  const ledger = all<any>('SELECT l.*, s.title AS session_title FROM usage_ledger l LEFT JOIN sessions s ON s.id = l.session_id WHERE l.workspace_id = ? ORDER BY l.created_at DESC LIMIT 200', currentWorkspaceId()).map((x: any) => ({ ...x, model_name: getModelInfo(x.model_key)?.name || x.model }));
   res.json({ ...usage, ledger });
 });
 consoleRouter.get('/models', (_req, res) => {
@@ -525,13 +513,13 @@ consoleRouter.get('/models', (_req, res) => {
 });
 consoleRouter.post('/models/refresh', async (_req, res) => { const cat = await refreshCatalog(); res.json({ models: cat.models, refreshed_at: cat.refreshed_at, live: cat.live, note: cat.note || '', providers: providers() }); });
 
-consoleRouter.get('/api-keys', (_req, res) => res.json({ data: all<any>('SELECT id, name, prefix, last4, created_at, last_used_at FROM api_keys WHERE workspace_id = ? ORDER BY created_at DESC', DEFAULT_WORKSPACE) }));
+consoleRouter.get('/api-keys', (_req, res) => res.json({ data: all<any>('SELECT id, name, prefix, last4, created_at, last_used_at FROM api_keys WHERE workspace_id = ? ORDER BY created_at DESC', currentWorkspaceId()) }));
 consoleRouter.post('/api-keys', (req, res) => {
   const name = strField(B(req).name ?? '未命名 API Key', 'name', 1, 100); const token = 'yc_live_' + crypto.randomBytes(24).toString('hex'); const id = rid('key'); const ts = now();
-  run('INSERT INTO api_keys (id,workspace_id,name,token_hash,prefix,last4,created_at) VALUES (?,?,?,?,?,?,?)', id, DEFAULT_WORKSPACE, name, hashToken(token), token.slice(0, 14), token.slice(-4), ts);
+  run('INSERT INTO api_keys (id,workspace_id,name,token_hash,prefix,last4,created_at) VALUES (?,?,?,?,?,?,?)', id, currentWorkspaceId(), name, hashToken(token), token.slice(0, 14), token.slice(-4), ts);
   res.json({ data: { id, name, prefix: token.slice(0, 14), last4: token.slice(-4), created_at: ts, last_used_at: null }, token });
 });
-consoleRouter.delete('/api-keys/:id', (req, res) => { run('DELETE FROM api_keys WHERE id = ? AND workspace_id = ?', req.params.id, DEFAULT_WORKSPACE); res.json({ id: req.params.id, deleted: true }); });
+consoleRouter.delete('/api-keys/:id', (req, res) => { run('DELETE FROM api_keys WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()); res.json({ id: req.params.id, deleted: true }); });
 
 // Files are read from the persisted per-session workspace directory; the same root is bind-mounted at /workspace inside the sandbox.
 consoleRouter.get('/files', (req, res) => {
@@ -556,28 +544,28 @@ consoleRouter.post('/files/delete', (req, res) => {
 function deploymentFields(b: any, cur?: any): any {
   const out: any = {};
   if (b.name !== undefined || !cur) out.name = strField(b.name, 'name', 1, 200);
-  if (b.agent_id !== undefined || !cur) { const ag = existsOr404(get<any>('SELECT id FROM agents WHERE id = ? AND archived_at IS NULL', b.agent_id), 'Agent'); out.agent_id = ag.id; }
-  if (b.environment_id !== undefined || !cur) { const id = b.environment_id || 'env_general'; existsOr404(get<any>('SELECT id FROM environments WHERE id = ? AND archived_at IS NULL', id), 'Environment'); out.environment_id = id; }
+  if (b.agent_id !== undefined || !cur) { const ag = existsOr404(get<any>('SELECT id FROM agents WHERE id = ? AND workspace_id = ? AND archived_at IS NULL', b.agent_id, currentWorkspaceId()), 'Agent'); out.agent_id = ag.id; }
+  if (b.environment_id !== undefined || !cur) { const id = b.environment_id || get<any>('SELECT id FROM environments WHERE workspace_id = ? AND is_default = 1 AND archived_at IS NULL ORDER BY created_at ASC LIMIT 1', currentWorkspaceId())?.id; if (!id) throw err(400, '当前工作区没有可用环境。'); const env = existsOr404(get<any>('SELECT id FROM environments WHERE id = ? AND workspace_id = ? AND archived_at IS NULL', id, currentWorkspaceId()), 'Environment'); out.environment_id = env.id; }
   if (b.prompt !== undefined || !cur) out.prompt = strField(b.prompt ?? '', 'prompt', 0, 20000);
   if (b.description !== undefined || !cur) out.description = String(b.description || '').slice(0, 1000);
   if (b.interval_minutes !== undefined || !cur) { const n = b.interval_minutes; if (n !== null && n !== undefined && n !== '') { const v = Math.trunc(Number(n)); if (!(v >= 1 && v <= 10080)) throw err(400, 'interval_minutes 必须在 1–10080 之间。'); out.interval_minutes = v; } else out.interval_minutes = null; }
   if (b.enabled !== undefined) out.enabled = b.enabled ? 1 : 0;
   return out;
 }
-consoleRouter.get('/deployments', (_req, res) => res.json({ data: all<any>('SELECT * FROM deployments WHERE workspace_id = ? ORDER BY created_at DESC', DEFAULT_WORKSPACE).map(publicDeployment), runs: all<any>('SELECT * FROM deployment_runs ORDER BY created_at DESC LIMIT 60') }));
+consoleRouter.get('/deployments', (_req, res) => res.json({ data: all<any>('SELECT * FROM deployments WHERE workspace_id = ? ORDER BY created_at DESC', currentWorkspaceId()).map(publicDeployment), runs: all<any>('SELECT dr.* FROM deployment_runs dr JOIN deployments d ON d.id = dr.deployment_id WHERE d.workspace_id = ? ORDER BY dr.created_at DESC LIMIT 60', currentWorkspaceId()) }));
 consoleRouter.post('/deployments', (req, res) => {
   const f = deploymentFields(B(req)); const id = rid('dep'); const ts = now();
-  run('INSERT INTO deployments (id,workspace_id,name,agent_id,environment_id,prompt,description,interval_minutes,enabled,last_run_at,next_run_at,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)', id, DEFAULT_WORKSPACE, f.name, f.agent_id, f.environment_id, f.prompt, f.description, f.interval_minutes, f.enabled ?? 1, null, f.interval_minutes && (f.enabled ?? 1) ? new Date(Date.now() + f.interval_minutes * 60000).toISOString() : null, ts, ts);
+  run('INSERT INTO deployments (id,workspace_id,name,agent_id,environment_id,prompt,description,interval_minutes,enabled,last_run_at,next_run_at,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)', id, currentWorkspaceId(), f.name, f.agent_id, f.environment_id, f.prompt, f.description, f.interval_minutes, f.enabled ?? 1, null, f.interval_minutes && (f.enabled ?? 1) ? new Date(Date.now() + f.interval_minutes * 60000).toISOString() : null, ts, ts);
   res.json(publicDeployment(get('SELECT * FROM deployments WHERE id = ?', id)));
 });
 consoleRouter.post('/deployments/:id', (req, res) => {
-  const d = existsOr404(get<any>('SELECT * FROM deployments WHERE id = ?', req.params.id), 'Deployment'); const f = deploymentFields(B(req), d);
+  const d = existsOr404(get<any>('SELECT * FROM deployments WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Deployment'); const f = deploymentFields(B(req), d);
   if (f.interval_minutes !== undefined) f.next_run_at = f.interval_minutes && (f.enabled ?? d.enabled) ? new Date(Date.now() + f.interval_minutes * 60000).toISOString() : null;
   if (f.enabled !== undefined) f.next_run_at = f.enabled ? new Date(Date.now() + Number(f.interval_minutes ?? d.interval_minutes ?? 60) * 60000).toISOString() : null;
   const keys = Object.keys(f); if (keys.length) run('UPDATE deployments SET ' + keys.map(k => k + ' = ?').join(', ') + ', updated_at = ? WHERE id = ?', ...keys.map(k => f[k]), now(), d.id);
   res.json(publicDeployment(get('SELECT * FROM deployments WHERE id = ?', d.id)));
 });
-consoleRouter.delete('/deployments/:id', (req, res) => { run('DELETE FROM deployments WHERE id = ?', req.params.id); res.json({ id: req.params.id, deleted: true }); });
+consoleRouter.delete('/deployments/:id', (req, res) => { run('DELETE FROM deployments WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()); res.json({ id: req.params.id, deleted: true }); });
 function deploymentHasActiveRun(id: string): boolean {
   return !!get<any>("SELECT 1 AS x FROM deployment_runs dr JOIN turns t ON t.session_id = dr.session_id WHERE dr.deployment_id = ? AND t.status IN ('queued','running') LIMIT 1", id);
 }
@@ -597,28 +585,28 @@ export function runDeploymentNow(d: any): any {
     return null;
   } finally { runningDeps.delete(d.id); }
 }
-consoleRouter.post('/deployments/:id/run', (req, res) => { const d = existsOr404(get<any>('SELECT * FROM deployments WHERE id = ?', req.params.id), 'Deployment'); const s = runDeploymentNow(d); if (!s) throw err(409, '该部署正在运行，请稍后再试。'); res.json({ session: sessionPublic(s), session_id: s.id }); });
+consoleRouter.post('/deployments/:id/run', (req, res) => { const d = existsOr404(get<any>('SELECT * FROM deployments WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Deployment'); const s = runDeploymentNow(d); if (!s) throw err(409, '该部署正在运行，请稍后再试。'); res.json({ session: sessionPublic(s), session_id: s.id }); });
 export function runDueDeployments(): void {
   const nowMs = Date.now(); const due = all<any>('SELECT * FROM deployments WHERE enabled = 1 AND interval_minutes IS NOT NULL AND next_run_at IS NOT NULL AND next_run_at <= ?', new Date(nowMs).toISOString());
-  for (const d of due) runDeploymentNow(d);
+  for (const d of due) runWithContext({ workspaceId: d.workspace_id, userId: null, role: 'system', auth: 'system', sessionId: null }, () => runDeploymentNow(d));
 }
 
 // Webhooks
 function webhookOut(w: any) { return { ...w, events: parseJson(w.events, []) }; }
-consoleRouter.get('/webhooks', (_req, res) => res.json({ data: all<any>('SELECT * FROM webhooks WHERE workspace_id = ? ORDER BY created_at DESC', DEFAULT_WORKSPACE).map(webhookOut) }));
+consoleRouter.get('/webhooks', (_req, res) => res.json({ data: all<any>('SELECT * FROM webhooks WHERE workspace_id = ? ORDER BY created_at DESC', currentWorkspaceId()).map(webhookOut) }));
 consoleRouter.post('/webhooks', (req, res) => {
   const b = B(req); const name = strField(b.name, 'name', 1, 200); const url = strField(b.url, 'url', 1, 2000);
   try { const u = new URL(url); if (!['http:', 'https:'].includes(u.protocol)) throw new Error(); } catch { throw err(400, 'url 必须是有效的 http(s) URL。'); }
   const events = Array.isArray(b.events) ? b.events : ['session.status_idle', 'session.error']; const ts = now(); const id = rid('whk');
-  run('INSERT INTO webhooks (id,workspace_id,name,url,events,enabled,last_status,last_delivery_at,created_at,updated_at,secret) VALUES (?,?,?,?,?,?,?,?,?,?,?)', id, DEFAULT_WORKSPACE, name, url, JSON.stringify(events), b.enabled === false ? 0 : 1, null, null, ts, ts, 'whsec_' + crypto.randomBytes(16).toString('hex'));
+  run('INSERT INTO webhooks (id,workspace_id,name,url,events,enabled,last_status,last_delivery_at,created_at,updated_at,secret) VALUES (?,?,?,?,?,?,?,?,?,?,?)', id, currentWorkspaceId(), name, url, JSON.stringify(events), b.enabled === false ? 0 : 1, null, null, ts, ts, 'whsec_' + crypto.randomBytes(16).toString('hex'));
   res.json(webhookOut(get('SELECT * FROM webhooks WHERE id = ?', id)));
 });
 consoleRouter.post('/webhooks/:id', (req, res) => {
-  const w = existsOr404(get<any>('SELECT * FROM webhooks WHERE id = ?', req.params.id), 'Webhook'); const b = B(req);
+  const w = existsOr404(get<any>('SELECT * FROM webhooks WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Webhook'); const b = B(req);
   run('UPDATE webhooks SET name = ?, url = ?, events = ?, enabled = ?, updated_at = ? WHERE id = ?', b.name !== undefined ? strField(b.name, 'name', 1, 200) : w.name, b.url !== undefined ? strField(b.url, 'url', 1, 2000) : w.url, b.events !== undefined ? JSON.stringify(b.events) : w.events, b.enabled !== undefined ? (b.enabled ? 1 : 0) : w.enabled, now(), w.id);
   res.json(webhookOut(get('SELECT * FROM webhooks WHERE id = ?', w.id)));
 });
-consoleRouter.delete('/webhooks/:id', (req, res) => { run('DELETE FROM webhooks WHERE id = ?', req.params.id); res.json({ id: req.params.id, deleted: true }); });
+consoleRouter.delete('/webhooks/:id', (req, res) => { run('DELETE FROM webhooks WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()); res.json({ id: req.params.id, deleted: true }); });
 
 // ---- Errors and application ----
 export function createApp(): express.Express {
@@ -626,10 +614,30 @@ export function createApp(): express.Express {
   app.disable('x-powered-by');
   app.use(express.json({ limit: '4mb' }));
   app.use((req, res, next) => { res.locals.requestId = crypto.randomUUID(); res.setHeader('x-request-id', String(res.locals.requestId)); next(); });
-  app.get('/api/health', (_req, res) => {
-    res.cookie('yc_console', '1', { httpOnly: true, sameSite: 'lax', maxAge: 1000 * 60 * 60 * 24 * 30, path: '/' });
-    res.json({ ok: true, name: 'yangcloud', version: '1.0.0', time: now() });
+  app.use((req, res, next) => {
+    res.setHeader('x-content-type-options', 'nosniff');
+    res.setHeader('x-frame-options', 'DENY');
+    res.setHeader('referrer-policy', 'no-referrer');
+    res.setHeader('permissions-policy', 'camera=(), microphone=(), geolocation=()');
+    res.setHeader('content-security-policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
+    if (req.path.startsWith('/api/')) res.setHeader('cache-control', 'no-store');
+    next();
   });
+  app.use((req, res, next) => {
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
+      const origin = req.headers.origin;
+      if (origin) {
+        let sameHost = false;
+        try { sameHost = new URL(origin).host === req.headers.host; } catch { sameHost = false; }
+        if (!sameHost) return next(new AppError(403, '不允许跨源写入请求。', { type: 'permission_error', code: 'cross_origin_forbidden' }));
+      }
+    }
+    next();
+  });
+  app.get('/api/health', (_req, res) => {
+    res.json({ ok: true, name: 'yangcloud', version: '2.0.0', time: now() });
+  });
+  app.use('/api/auth', authRouter);
   app.use('/api/v1/cloud', cloud);
   app.use('/api/console', consoleRouter);
   app.use('/api', (_req, res) => { throw err(404, 'API 路径不存在。'); });
@@ -640,7 +648,6 @@ export function createApp(): express.Express {
     app.use((req, res, next) => {
       if (req.method !== 'GET' && req.method !== 'HEAD') return next();
       if (req.path.startsWith('/api/')) return next();
-      res.cookie('yc_console', '1', { httpOnly: true, sameSite: 'lax', maxAge: 1000 * 60 * 60 * 24 * 30, path: '/' });
       res.setHeader('cache-control', 'no-cache'); res.sendFile(path.join(dist, 'index.html'));
     });
   } else {

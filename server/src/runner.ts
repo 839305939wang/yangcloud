@@ -6,6 +6,7 @@ import { streamChat, GatewayError, type ChatMessage, type ToolDefinition, type T
 import { getModelInfo, estimateCredits, markModelUnavailable } from './model-catalog.ts';
 import { execInSandbox, ensureSandbox } from './sandbox.ts';
 import { listSessionFiles, readSandboxFile, writeSandboxFile, resolveWorkspacePath, workspaceDir } from './sandbox.ts';
+import { runWithContext } from './tenant.ts';
 
 const MAX_STEPS = Number(process.env.YANGCLOUD_MAX_STEPS || 12);
 const CORE_TOOLS = ['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep'];
@@ -75,14 +76,14 @@ function buildSystemPrompt(session: any, agent: any): string {
   const skills = parseJson(agent.skills, []);
   const ids: string[] = Array.isArray(skills) ? skills.map((s: any) => typeof s === 'string' ? s : (s?.id || s?.skill_id)).filter(Boolean) : [];
   if (ids.length) {
-    const rows = all<any>("SELECT name, content FROM skills WHERE id IN (" + ids.map(() => '?').join(',') + ") AND enabled = 1", ...ids);
+    const rows = all<any>("SELECT name, content FROM skills WHERE id IN (" + ids.map(() => '?').join(',') + ") AND enabled = 1 AND workspace_id = ?", ...ids, session.workspace_id);
     if (rows.length) parts.push('\n## 已绑定的技能\n' + rows.map(r => '### ' + r.name + '\n' + r.content).join('\n\n'));
   }
   const storeIds: string[] = [];
   if (session.memory_store_id) storeIds.push(session.memory_store_id);
   for (const r of parseJson<any[]>(session.resources, [])) if (r?.type === 'memory_store' && r.memory_store_id) storeIds.push(r.memory_store_id);
   if (storeIds.length) {
-    const mems = all<any>('SELECT content FROM memories WHERE store_id IN (' + storeIds.map(() => '?').join(',') + ') ORDER BY created_at ASC', ...storeIds);
+    const mems = all<any>('SELECT m.content FROM memories m JOIN memory_stores s ON s.id = m.store_id WHERE m.store_id IN (' + storeIds.map(() => '?').join(',') + ') AND s.workspace_id = ? ORDER BY m.created_at ASC', ...storeIds, session.workspace_id);
     if (mems.length) parts.push('\n## 长期记忆\n' + mems.map(m => '- ' + m.content).join('\n'));
   }
   parts.push('\n## 运行环境\n- 你在 YangCloud 的独立 Docker 沙箱中工作，当前工作目录是 /workspace。\n- 工作区文件会持久保存；所有路径请使用 /workspace 下的相对路径。\n- 使用 Bash / Read / Write / Edit / Glob / Grep 实际操作文件并验证结果。\n- 当前时间：' + now() + '（Asia/Shanghai）');
@@ -203,7 +204,9 @@ async function drain(sessionId: string): Promise<void> {
   while (true) {
     const t = get<any>("SELECT * FROM turns WHERE session_id = ? AND status = 'queued' ORDER BY created_at ASC LIMIT 1", sessionId);
     if (!t) break;
-    await runTurn(t);
+    const owner = get<any>('SELECT workspace_id FROM sessions WHERE id = ?', sessionId);
+    if (!owner) break;
+    await runWithContext({ workspaceId: owner.workspace_id, userId: null, role: 'system', auth: 'system', sessionId: null }, () => runTurn(t));
   }
 }
 
@@ -219,10 +222,10 @@ async function runTurn(turn: any): Promise<void> {
   run("UPDATE sessions SET status = 'running', updated_at = ? WHERE id = ?", now(), session.id);
   appendEvent(session.id, 'session.status_running', {}, { turnId: turn.id });
 
-  const agent = parseJson(session.agent_snapshot, null) || get<any>('SELECT * FROM agents WHERE id = ?', session.agent_id) || {};
+  const agent = parseJson(session.agent_snapshot, null) || get<any>('SELECT * FROM agents WHERE id = ? AND workspace_id = ?', session.agent_id, session.workspace_id) || {};
   const info = getModelInfo(session.model || agent.model || '');
   const defs = TOOL_DEFINITIONS.filter(d => enabledToolNames(agent).includes(d.name));
-  const envRow = get<any>('SELECT timeout_s FROM environments WHERE id = ?', session.environment_id);
+  const envRow = get<any>('SELECT timeout_s FROM environments WHERE id = ? AND workspace_id = ?', session.environment_id, session.workspace_id);
   const timeoutMs = Math.max(20000, Math.min(300000, Number(envRow?.timeout_s || 120) * 1000));
   let stop = 'end_turn'; let failure = '';
   const abortCancelled = () => ac.signal.aborted || !!get<any>('SELECT cancel_requested FROM turns WHERE id = ?', turn.id)?.cancel_requested;

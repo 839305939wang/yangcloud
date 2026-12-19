@@ -1,6 +1,6 @@
 {
   "name": "yangcloud",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "description": "YangCloud — a local-first managed cloud agents platform",

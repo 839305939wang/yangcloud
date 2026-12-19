@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { now, parseJson } from './util.ts';
+import { now, parseJson, rid } from './util.ts';
+import { currentWorkspaceId } from './tenant.ts';
 
 export const DATA_DIR = process.env.YANGCLOUD_DATA_DIR || path.resolve(process.cwd(), 'data');
 export const WORKSPACES_DIR = path.join(DATA_DIR, 'workspaces');
@@ -99,6 +100,28 @@ export function initDb(): void {
     CREATE TABLE IF NOT EXISTS model_status (model_key TEXT PRIMARY KEY, available INTEGER NOT NULL, status TEXT NOT NULL, message TEXT, checked_at TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS settings (workspace_id TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY (workspace_id, key));
   `);
+  // Production identity tables. They deliberately live in the same SQLite database and
+  // foreign keys so account provisioning and workspace data commit atomically.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS users (
+      id TEXT PRIMARY KEY, username TEXT NOT NULL UNIQUE COLLATE NOCASE, display_name TEXT NOT NULL,
+      password_hash TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS workspace_members (
+      workspace_id TEXT NOT NULL, user_id TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'member', created_at TEXT NOT NULL,
+      PRIMARY KEY (workspace_id, user_id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_workspace_members_user ON workspace_members(user_id);
+    CREATE TABLE IF NOT EXISTS auth_sessions (
+      id TEXT PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE, user_id TEXT NOT NULL, workspace_id TEXT NOT NULL,
+      created_at TEXT NOT NULL, expires_at TEXT NOT NULL, last_seen_at TEXT NOT NULL, revoked_at TEXT,
+      user_agent TEXT, ip TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_auth_sessions_user ON auth_sessions(user_id);
+    CREATE TABLE IF NOT EXISTS login_attempts (
+      attempt_key TEXT PRIMARY KEY, failures INTEGER NOT NULL DEFAULT 0, locked_until TEXT, updated_at TEXT NOT NULL
+    );
+  `);
   migrate();
   seed();
   ensureAgentVersions();
@@ -177,7 +200,39 @@ export function seed(): void {
 }
 
 export function workspace(id: string = DEFAULT_WORKSPACE): any { return get('SELECT * FROM workspaces WHERE id = ?', id); }
-export function listEnvironments(): any[] { return all('SELECT * FROM environments WHERE workspace_id = ? AND archived_at IS NULL ORDER BY is_default DESC, created_at ASC', DEFAULT_WORKSPACE); }
-export function getAgent(id: string): any { const a = get('SELECT * FROM agents WHERE id = ? AND workspace_id = ?', id, DEFAULT_WORKSPACE); return a ? hydrateAgent(a) : undefined; }
+export function listEnvironments(): any[] { return all('SELECT * FROM environments WHERE workspace_id = ? AND archived_at IS NULL ORDER BY is_default DESC, created_at ASC', currentWorkspaceId()); }
+export function getAgent(id: string): any { const a = get('SELECT * FROM agents WHERE id = ? AND workspace_id = ?', id, currentWorkspaceId()); return a ? hydrateAgent(a) : undefined; }
 export function hydrateAgent(a: any): any { return { ...a, skills: parseJson(a.skills, []) }; }
-export function listAgents(): any[] { return all('SELECT * FROM agents WHERE workspace_id = ? AND archived_at IS NULL ORDER BY updated_at DESC', DEFAULT_WORKSPACE).map(hydrateAgent); }
+export function listAgents(): any[] { return all('SELECT * FROM agents WHERE workspace_id = ? AND archived_at IS NULL ORDER BY updated_at DESC', currentWorkspaceId()).map(hydrateAgent); }
+
+/**
+ * Provision an independent tenant. Called after a successful self-service registration.
+ * The caller owns the transaction; every id is globally unique so that IDs can never be
+ * reused across tenants. Production deployments can extend this with invitations/SSO.
+ */
+export function provisionWorkspace(name: string): string {
+  const id = rid('ws'); const ts = now(); const slug = 'w_' + id.slice(3, 15);
+  const cleanName = String(name || '我的工作区').trim().slice(0, 80) || '我的工作区';
+  run('INSERT INTO workspaces (id, name, slug, created_at) VALUES (?, ?, ?, ?)', id, cleanName, slug, ts);
+  const general = rid('env'), fast = rid('env');
+  run(`INSERT INTO environments (id, workspace_id, name, description, image, cpu, memory_mb, network, timeout_s, is_default, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`, general, id, '通用开发环境', 'Node.js 22 · Python 3 · Git · curl · ripgrep。适合绝大多数软件工程任务。', 'yangcloud-sandbox:latest', 1, 1536, 'enabled', 120, ts, ts);
+  run(`INSERT INTO environments (id, workspace_id, name, description, image, cpu, memory_mb, network, timeout_s, is_default, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`, fast, id, '轻量分析环境', '更少的资源占用，适合数据整理、文本处理与快速脚本。', 'yangcloud-sandbox:latest', 0.5, 768, 'enabled', 90, ts, ts);
+  const fullstack = rid('agt'), researcher = rid('agt');
+  run(`INSERT INTO agents (id, workspace_id, name, description, model, system_prompt, temperature, color, icon, version, created_at, updated_at, tools)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, '[]')`, fullstack, id, '全栈工程师', '从零搭建、修改并验证你的产品与代码。', 'opencode-go:deepseek-v4.1-flash', DEFAULT_PROMPT, 0.7, 'emerald', 'code', ts, ts);
+  run(`INSERT INTO agents (id, workspace_id, name, description, model, system_prompt, temperature, color, icon, version, created_at, updated_at, tools)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, '[]')`, researcher, id, '产品研究员', '把模糊的问题变成有证据、有结论的研究报告。', 'opencode-go:qwen3.8-max', DEFAULT_PROMPT + '\n\n你擅长拆解问题、组织资料、识别不确定性，并用清晰的结构交付可直接使用的文档。', 0.6, 'violet', 'search', ts, ts);
+  for (const a of [get<any>('SELECT * FROM agents WHERE id = ?', fullstack), get<any>('SELECT * FROM agents WHERE id = ?', researcher)]) {
+    run('INSERT INTO agent_versions (id, agent_id, version, snapshot, created_at) VALUES (?, ?, 1, ?, ?)', rid('agv'), a.id, JSON.stringify(a), ts);
+  }
+  run('INSERT INTO skills (id, workspace_id, name, description, content, enabled, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 1, ?, ?)', rid('skl'), id, '代码评审清单', '在交付前检查可维护性、边界与测试。', '交付代码前执行一轮评审：\n- 是否覆盖正常路径与边界条件？\n- 错误是否被妥善处理，不会静默失败？\n- 命名与结构是否足够清晰？\n- 是否运行了能得到真实反馈的验证？\n把发现的问题修正后再给用户总结。', ts, ts);
+  run('INSERT INTO skills (id, workspace_id, name, description, content, enabled, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 1, ?, ?)', rid('skl'), id, '结构化写作', '让报告结论先行、层次分明。', '写报告时先给出一句话结论，再给关键证据。使用小标题组织内容，明确区分事实、假设与建议。避免空话。', ts, ts);
+  const store = rid('memstore'), m1 = rid('mem'), m2 = rid('mem');
+  run('INSERT INTO memory_stores (id, workspace_id, name, description, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)', store, id, '个人偏好', '跨会话记住你的协作习惯。', ts, ts);
+  run('INSERT INTO memories (id, store_id, content, created_at) VALUES (?, ?, ?, ?)', m1, store, '默认用简体中文沟通；交付代码时附带简短的运行方式。', ts);
+  run('INSERT INTO memories (id, store_id, content, created_at) VALUES (?, ?, ?, ?)', m2, store, '声称完成之前，先用真实运行或测试验证关键路径。', ts);
+  run('INSERT INTO settings (workspace_id, key, value) VALUES (?, ?, ?)', id, 'seeded_at', ts);
+  return id;
+}

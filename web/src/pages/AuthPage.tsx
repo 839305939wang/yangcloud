@@ -81,7 +81,7 @@ export default function AuthPage() {
               <li><span className="auth-point-icon"><ShieldCheck size={18} /></span><div><b>每一次运行都有迹可循</b><span>实时事件流、用量账本与工作区隔离，默认为你准备好。</span></div></li>
             </ul>
           </div>
-          <div className="auth-showcase-foot"><span>自托管控制台</span><i /><span>Cloud Agents v2.1</span><span className="auth-foot-spacer" /><span className="auth-foot-ok"><Check size={13} /> 独立工作区</span></div>
+          <div className="auth-showcase-foot"><span>自托管控制台</span><i /><span>Cloud Agents v2.2</span><span className="auth-foot-spacer" /><span className="auth-foot-ok"><Check size={13} /> 独立工作区</span></div>
         </section>
 
         <section className="auth-panel" aria-labelledby="auth-title">

@@ -4,16 +4,22 @@ import path from 'node:path';
 import express from 'express';
 import { now, AppError } from './util.ts';
 import { err } from './http.ts';
-import { authRouter } from './auth.ts';
+import { authRouter, telemetryPrincipalForRequest } from './auth.ts';
 import { createCloudRouter } from './routes/cloud/index.ts';
 import { createConsoleRouter } from './routes/console/index.ts';
+import { initRequestLogging, requestLoggingMiddleware } from './telemetry/request-log.ts';
+import { readinessSnapshot } from './telemetry/runtime.ts';
+import { APP_VERSION } from './version.ts';
 
 /** Compose middleware and the three routers; no feature logic lives here. */
 export function createApp(): express.Express {
+  initRequestLogging();
   const app = express();
   app.disable('x-powered-by');
+  // Correlation and request logging must run before the body parser so malformed
+  // and oversized payloads also receive an id and a structured error record.
+  app.use(requestLoggingMiddleware());
   app.use(express.json({ limit: '4mb' }));
-  app.use((req, res, next) => { res.locals.requestId = crypto.randomUUID(); res.setHeader('x-request-id', String(res.locals.requestId)); next(); });
   app.use((req, res, next) => {
     res.setHeader('x-content-type-options', 'nosniff');
     res.setHeader('x-frame-options', 'DENY');
@@ -35,8 +41,10 @@ export function createApp(): express.Express {
     next();
   });
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, name: 'yangcloud', version: '2.1.0', time: now() });
+    res.json({ ok: true, status: 'ok', name: 'yangcloud', version: APP_VERSION, time: now(), uptime_s: Math.floor(process.uptime()) });
   });
+  app.get('/api/health/live', (_req, res) => { res.json({ ok: true, status: 'live', time: now() }); });
+  app.get('/api/health/ready', (_req, res) => { const snapshot = readinessSnapshot(); res.status(snapshot.ok ? 200 : 503).json(snapshot); });
   app.use('/api/auth', authRouter);
   app.use('/api/v1/cloud', createCloudRouter());
   app.use('/api/console', createConsoleRouter());
@@ -60,6 +68,12 @@ export function createApp(): express.Express {
     if (error instanceof SyntaxError && status === 400) message = 'Request body must be valid JSON.';
     if (status < 400 || status > 599) status = 500;
     if (type === 'entity.too.large' || !type || !/^[a-z_]+$/.test(type) || error instanceof SyntaxError) type = status === 404 ? 'not_found_error' : status === 401 ? 'authentication_error' : status >= 500 ? 'api_error' : 'invalid_request_error';
+    if (!res.locals.telemetryWorkspaceId) {
+      const principal = telemetryPrincipalForRequest(req);
+      if (principal) { res.locals.telemetryWorkspaceId = principal.workspaceId; res.locals.telemetryActor = principal.actor; }
+    }
+    res.locals.telemetryErrorType = type;
+    if (typeof error?.code === 'string' && error.code) res.locals.telemetryErrorCode = error.code;
     if (status >= 500) console.error('[api] ' + req.method + ' ' + req.path, error);
     res.status(status).json({ type: 'error', request_id: res.locals.requestId || crypto.randomUUID(), error: { type, message, ...(error?.code ? { code: error.code } : {}) } });
   });

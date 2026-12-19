@@ -1,0 +1,35 @@
+{
+  "url": "/observability",
+  "generatedAt": "2026-12-19T18:57:58.992Z",
+  "testEngine": {
+    "name": "axe-core",
+    "version": "4.10.2"
+  },
+  "testEnvironment": {
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.7977.130 Electron/44.5.1 Safari/537.36",
+    "windowWidth": 2048,
+    "windowHeight": 1088,
+    "orientationAngle": 0,
+    "orientationType": "landscape-primary"
+  },
+  "tags": [
+    "cat.aria",
+    "wcag2a",
+    "wcag412",
+    "EN-301-549",
+    "EN-9.4.1.2"
+  ],
+  "violations": [],
+  "passes": 48,
+  "incomplete": [
+    {
+      "id": "aria-prohibited-attr",
+      "nodes": 1
+    },
+    {
+      "id": "color-contrast",
+      "nodes": 13
+    }
+  ],
+  "inapplicable": 42
+}

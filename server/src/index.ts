@@ -4,6 +4,7 @@ import { createApp } from './app.ts';
 import { runDueDeployments } from './services/deployment-service.ts';
 import { cleanupOrphanSandboxes } from './sandbox.ts';
 import { startWebhookWorker, stopWebhookWorker } from './webhooks.ts';
+import { flushRequestLogs } from './telemetry/request-log.ts';
 
 initDb();
 recoverTurns();
@@ -29,6 +30,7 @@ async function shutdown(signal: string): Promise<void> {
   stopWebhookWorker();
   await shutdownRunners().catch(() => {});
   await new Promise<void>(resolve => server.close(() => resolve()));
+  await flushRequestLogs();
   process.exit(0);
 }
 process.on('SIGINT', () => { void shutdown('SIGINT'); });

@@ -3,6 +3,8 @@
 > 2026-12-20 · 当前代码结构说明 · [README](../README.md) · [08 · v2.1 生产化迭代](08-PRODUCTION-V2.md) · [ADR-0013](adr/0013-modular-boundaries.md)
 > 工程 /Users/mac/Desktop/AI/YangCloud/yangcloud · 验收入口 http://127.0.0.1:4310
 
+> **v2.2 当前指针**：本文保留 v2.1 重构当时的结构指标（86 modules、24 tests、Vite 1891 modules），是历史快照。v2.2 系统可观测新增的 console 只读路由、观测 service 与 features/observability 继续遵循同一分层；当前全量计数为 96 modules、25 tests、Vite 1896 modules，行为与验收以 [README](../README.md)、[10 · 系统可观测](10-OBSERVABILITY.md) 与 [ADR-0014](adr/0014-observability-built-in.md) 为准。
+
 **生产化功能长齐之后，本轮只做结构性重构：把服务端路由与业务服务分开，把前端共享原语、页面壳、路由表和会话页拆开，并用可重复的静态守护防止大文件重新耦合。** 没有新功能、没有数据库迁移、没有改变 API 字段或视觉语言；v2.1.0 的 24 项契约测试、真实模型发送、浏览器全路由访问均作为改完后的回归门槛。
 
 ## 0. 一眼看结果

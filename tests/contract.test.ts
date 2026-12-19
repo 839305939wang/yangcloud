@@ -5,6 +5,7 @@ import path from 'node:path';
 import net from 'node:net';
 import http from 'node:http';
 import crypto from 'node:crypto';
+import { DatabaseSync } from 'node:sqlite';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 
@@ -656,6 +657,72 @@ test('scenario template catalogue is private, validated and instantiates a works
   r = await req('/api/v1/cloud/agents/' + templateAgent.id); expectStatus(r, 200, 'template-created agent is readable');
   r = await req('/api/v1/cloud/agents/' + templateAgent.id, { cookieValue: memberCookie }); expectError(r, 404, 'not_found_error', 'template agent is isolated to the owner workspace');
   r = await req('/api/v1/cloud/agents/' + templateAgent.id, { method: 'POST', body: { version: templateAgent.version, description: '模板创建后仍可继续编辑。' } }); expectStatus(r, 200, 'template-created agent is editable'); expect(r.body.description === '模板创建后仍可继续编辑。' && r.body.version === templateAgent.version + 1, 'template agent update advances version');
+});
+
+test('observability exposes correlated tenant-scoped request logs and live health metrics without leaking payloads', async () => {
+  const nonce = crypto.randomBytes(6).toString('hex');
+  const marker = 'observability-query-marker-' + nonce;
+  const badId = 'contract-observability-error-' + nonce;
+  let r = await req('/api/v1/cloud/agents?search=' + encodeURIComponent(marker) + '&limit=1');
+  expectStatus(r, 200, 'observed successful request');
+  const okId = r.headers.get('x-request-id') || '';
+  expect(/^[A-Za-z0-9._:-]{8,}$/.test(okId), 'success response carries x-request-id');
+  r = await req('/api/v1/cloud/agents?token=' + encodeURIComponent(marker), { method: 'POST', raw: '{"name":"' + marker, headers: { 'x-request-id': badId } });
+  expectError(r, 400, 'invalid_request_error', 'malformed JSON request');
+  eq(r.headers.get('x-request-id'), badId, 'valid inbound correlation id is preserved'); eq(r.body.request_id, badId, 'malformed envelope uses the same request id');
+  const waitLog = async (q: string): Promise<any> => {
+    for (let i = 0; i < 40; i++) { const l = await req('/api/console/observability/logs?limit=20&scope=all&q=' + encodeURIComponent(q)); if (l.body?.data?.length) return l; await sleep(50); }
+    throw new Error('request log did not appear for ' + q);
+  };
+  const okLog = await waitLog(okId);
+  eq(okLog.body.data.length, 1, 'request id uniquely identifies one request log');
+  const okEntry = okLog.body.data[0];
+  eq(okEntry.event, 'http_request', 'structured event name'); eq(okEntry.kind, 'api', 'API request kind'); eq(okEntry.method, 'GET', 'request method'); eq(okEntry.route, '/api/v1/cloud/agents', 'matched route is recorded');
+  eq(okEntry.status, 200, 'response status is recorded'); eq(okEntry.workspace_id, 'ws_local', 'authenticated request is workspace scoped'); eq(okEntry.actor, 'session', 'cookie session actor is recorded');
+  expect(typeof okEntry.duration_ms === 'number' && okEntry.duration_ms >= 0 && typeof okEntry.ts === 'string' && !Number.isNaN(Date.parse(okEntry.ts)), 'successful request has duration and timestamp');
+  expect(typeof okEntry.bytes === 'number' && okEntry.bytes >= 0, 'response byte count is numeric');
+  expect(!JSON.stringify(okLog.body).includes(marker), 'query string values are absent from the stored log page');
+  const badLog = await waitLog(badId);
+  const badEntry = badLog.body.data[0];
+  eq(badEntry.status, 400, 'malformed JSON is audited'); eq(badEntry.error_type, 'invalid_request_error', 'error envelope type is recorded');
+  eq(badEntry.workspace_id, 'ws_local', 'authenticated parse error is attributed to its workspace'); eq(badEntry.actor, 'session', 'parse error retains its session actor');
+  expect(!JSON.stringify(badLog.body).includes(marker), 'malformed request body is never written to request logs');
+  r = await req('/api/console/observability/logs?limit=5&scope=all&status_class=4xx&method=POST&q=' + encodeURIComponent(badId));
+  expectStatus(r, 200, 'filtered request logs'); eq(r.body.data.length, 1, 'status class, method and q compose as an intersection');
+  r = await req('/api/console/observability/logs?q=' + encodeURIComponent(okId), { cookieValue: memberCookie });
+  expectStatus(r, 200, 'member request log query'); eq(r.body.data.length, 0, 'another workspace cannot read the owner request log');
+  r = await req('/api/console/observability/logs?scope=all&q=' + encodeURIComponent(marker)); expectStatus(r, 200, 'query text is not stored'); eq(r.body.data.length, 0, 'secret query value does not match log metadata');
+  r = await req('/api/console/observability/logs?status_class=6xx'); expectError(r, 400, 'invalid_request_error', 'invalid status class filter');
+  r = await req('/api/console/observability/overview?window=1'); expectError(r, 400, 'invalid_request_error', 'window lower bound');
+  r = await req('/api/console/observability/logs', { cookie: false }); expectError(r, 401, 'authentication_error', 'observability logs require authentication');
+  // Plant one well-formed server-error record to prove aggregation and severity classification deterministically.
+  const syntheticId = 'contract-observed-500-' + nonce;
+  const synthetic = { ts: new Date().toISOString(), event: 'http_request', level: 'error', kind: 'api', request_id: syntheticId, method: 'GET', path: '/api/observed-error', route: '/api/observed-error', status: 500, duration_ms: 12.5, bytes: 0, actor: 'session', workspace_id: 'ws_local', error_code: 'contract_simulated', error_type: 'api_error', aborted: false };
+  fs.appendFileSync(path.join(dataRoot, 'logs', 'requests-' + synthetic.ts.slice(0, 10) + '.log'), JSON.stringify(synthetic) + '\n');
+  const obsDb = new DatabaseSync(path.join(dataRoot, 'yangcloud.db'));
+  const insertUsage = obsDb.prepare('INSERT INTO usage_ledger (id, workspace_id, model_key, provider, model, credits, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)');
+  insertUsage.run('usg_contract_in24h_' + nonce, 'ws_local', 'opencode-go:deepseek-v4.1-flash', 'opencode-go', 'deepseek-v4.1-flash', 0.37, new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString());
+  insertUsage.run('usg_contract_out24h_' + nonce, 'ws_local', 'opencode-go:deepseek-v4.1-flash', 'opencode-go', 'deepseek-v4.1-flash', 9.99, new Date(Date.now() - 25 * 60 * 60 * 1000).toISOString());
+  obsDb.close();
+  await sleep(80);
+  r = await req('/api/console/observability/overview?window=15'); expectStatus(r, 200, 'observability overview');
+  const ov = r.body; eq(ov.window.minutes, 15, 'window minutes echoed'); eq(ov.window.to, ov.generated_at, 'window ends at generated_at'); expect(Date.parse(ov.window.to) > Date.parse(ov.window.from), 'window bounds ordered');
+  const tc = ov.traffic.status_counts; eq(tc['2xx'] + tc['3xx'] + tc['4xx'] + tc['5xx'], ov.traffic.requests, 'status counts partition traffic'); expect(ov.traffic.requests >= 4, 'traffic includes logged API requests');
+  expect(ov.traffic.server_errors >= 1 && tc['5xx'] === ov.traffic.server_errors, 'server errors count 5xx requests'); expect(tc['5xx'] === 1 && tc['4xx'] >= 1, 'both observed 4xx and planted 5xx are classified');
+  expect(typeof ov.traffic.error_rate_pct === 'number' && ov.traffic.error_rate_pct > 0 && ov.traffic.avg_ms >= 0 && ov.traffic.p95_ms >= ov.traffic.avg_ms, 'latency and error-rate summaries are numeric');
+  eq(ov.series.buckets.reduce((n: number, b: any) => n + b.requests, 0), ov.traffic.requests, 'series bucket totals add up to traffic'); eq(ov.series.buckets.length, 15, '15 minute window has 15 one-minute buckets');
+  expect(ov.routes.some((x: any) => x.route === '/api/v1/cloud/agents' && x.requests >= 2), 'route aggregation includes the observed agents API');
+  const recent = ov.recent_errors.find((x: any) => x.request_id === syntheticId); expect(!!recent && recent.status === 500 && recent.error_code === 'contract_simulated', 'recent errors expose correlated server-error metadata');
+  r = await req('/api/console/observability/logs?status_class=5xx&q=' + encodeURIComponent(syntheticId)); expectStatus(r, 200, 'server error log filter'); eq(r.body.data.length, 1, '5xx filter finds the server-error log'); eq(r.body.data[0].level, 'error', '5xx record is error severity');
+  r = await req('/api/console/observability/overview?window=15', { cookieValue: memberCookie }); expectStatus(r, 200, 'member overview'); expect(!r.body.recent_errors.some((x: any) => x.request_id === syntheticId), 'member overview excludes another workspace server error');
+  expect(ov.health.status === 'ok' && ov.health.checks.database.status === 'ok' && ov.health.checks.request_log.status === 'ok' && typeof ov.health.log_retention_days === 'number', 'health details include database, log and retention');
+  expect(ov.providers.length === 2 && ov.providers.every((p: any) => p.id && p.name && p.configured === true && p.status === 'ready'), 'provider configuration status is included without exposing keys');
+  expect(ov.process.pid > 0 && ov.process.uptime_s >= 0 && ov.process.memory.rss_bytes > 0 && ov.process.cpu_count >= 1 && typeof ov.process.event_loop_utilization_pct === 'number', 'runtime process snapshot is populated');
+  expect(typeof ov.runtime.sessions.total === 'number' && typeof ov.runtime.turns.running === 'number' && ov.runtime.turns.queued >= 0 && ov.runtime.usage_24h.calls >= 0, 'runtime session, turn and usage aggregates are present');
+  eq(ov.runtime.usage_24h.calls, 1, '24h usage includes rows older than the selected traffic window'); eq(ov.runtime.usage_24h.credits, 0.37, '24h usage excludes rows older than 24 hours');
+  const ready = await req('/api/health/ready'); expectStatus(ready, 200, 'readiness probe'); eq(ready.body.ok, true, 'ready probe ok'); eq(ready.body.checks.database.status, 'ok', 'ready probe database'); eq(ready.body.checks.request_log.status, 'ok', 'ready probe request log');
+  expect(!JSON.stringify(ov).includes('invalid-contract-test-key'), 'observability overview does not leak provider keys');
+  const live = await req('/api/health/live'); expectStatus(live, 200, 'liveness probe'); eq(live.body.ok, true, 'live probe ok');
 });
 
 async function main(): Promise<void> {

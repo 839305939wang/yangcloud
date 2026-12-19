@@ -62,13 +62,29 @@ function bearer(req: express.Request): string | null {
   return typeof k === 'string' ? k : null;
 }
 
+/** Read-only principal lookup for errors raised before route authentication (e.g. malformed JSON). Never mutates login state. */
+export function telemetryPrincipalForRequest(req: express.Request): { workspaceId: string; actor: 'session' | 'api_key' } | null {
+  try {
+    const token = bearer(req);
+    if (token && token.length <= 500) {
+      const key = get<any>('SELECT workspace_id FROM api_keys WHERE token_hash = ?', hashToken(token));
+      if (key) return { workspaceId: key.workspace_id, actor: 'api_key' };
+    }
+    const cookie = authTokenFromRequest(req);
+    if (!cookie || cookie.length > 500) return null;
+    const row = get<any>('SELECT workspace_id FROM auth_sessions WHERE token_hash = ? AND revoked_at IS NULL AND expires_at > ?', hashToken(cookie), new Date().toISOString());
+    return row ? { workspaceId: row.workspace_id, actor: 'session' } : null;
+  } catch { return null; }
+}
+
 /** Unified request authentication: scoped API keys or revocable console sessions. */
-export function authenticate(req: express.Request, _res: express.Response, next: express.NextFunction): void {
+export function authenticate(req: express.Request, res: express.Response, next: express.NextFunction): void {
   try {
     const token = bearer(req);
     if (token) {
       const row = get<any>('SELECT id, workspace_id, name FROM api_keys WHERE token_hash = ?', hashToken(token));
       if (row) {
+        res.locals.telemetryWorkspaceId = row.workspace_id; res.locals.telemetryActor = 'api_key';
         run('UPDATE api_keys SET last_used_at = ? WHERE id = ?', now(), row.id);
         runWithContext({ workspaceId: row.workspace_id, userId: null, role: 'api_key', auth: 'api_key', sessionId: null }, () => next());
         return;
@@ -76,6 +92,7 @@ export function authenticate(req: express.Request, _res: express.Response, next:
     }
     const session = resolveSession(req);
     if (session) {
+      res.locals.telemetryWorkspaceId = session.workspace_id; res.locals.telemetryActor = 'session';
       runWithContext({ workspaceId: session.workspace_id, userId: session.user_id, role: session.role, auth: 'session', sessionId: session.auth_id }, () => next());
       return;
     }
@@ -89,6 +106,7 @@ function createAuthSession(req: express.Request, res: express.Response, userId: 
   run('INSERT INTO auth_sessions (id, token_hash, user_id, workspace_id, created_at, expires_at, last_seen_at, user_agent, ip) VALUES (?,?,?,?,?,?,?,?,?)',
     rid('auths'), hashToken(token), userId, workspaceId, ts, expires, ts, String(req.headers['user-agent'] || '').slice(0, 300), String(req.ip || req.socket.remoteAddress || '').slice(0, 64));
   res.cookie(AUTH_COOKIE, token, { httpOnly: true, sameSite: 'lax', path: '/', maxAge: SESSION_DAYS * 24 * 3600 * 1000, secure: req.secure || process.env.YANGCLOUD_COOKIE_SECURE === '1' });
+  res.locals.telemetryWorkspaceId = workspaceId; res.locals.telemetryActor = 'session';
 }
 
 function userOut(u: any): any { return { id: u.id, username: u.username, displayName: u.display_name }; }
@@ -170,7 +188,11 @@ authRouter.post('/login', (req, res) => {
 
 authRouter.post('/logout', (req, res) => {
   const token = authTokenFromRequest(req);
-  if (token) run('UPDATE auth_sessions SET revoked_at = ? WHERE token_hash = ? AND revoked_at IS NULL', now(), hashToken(token));
+  if (token) {
+    const active = get<any>('SELECT workspace_id FROM auth_sessions WHERE token_hash = ?', hashToken(token));
+    if (active) { res.locals.telemetryWorkspaceId = active.workspace_id; res.locals.telemetryActor = 'session'; }
+    run('UPDATE auth_sessions SET revoked_at = ? WHERE token_hash = ? AND revoked_at IS NULL', now(), hashToken(token));
+  }
   res.cookie(AUTH_COOKIE, '', { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 0 });
   res.json({ ok: true });
 });

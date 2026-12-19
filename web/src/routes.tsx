@@ -17,6 +17,7 @@ import UsagePage from './pages/Usage';
 import WebhooksPage from './pages/Webhooks';
 import ApiReferencePage from './pages/ApiReference';
 import NotFound from './layout/NotFound';
+import ObservabilityPage from './pages/Observability';
 
 type AppRoute = { path: string; element: ReactNode };
 
@@ -36,6 +37,7 @@ const APP_ROUTES: AppRoute[] = [
   { path: '/api-keys', element: <ApiKeysPage /> },
   { path: '/models', element: <ModelsPage /> },
   { path: '/usage', element: <UsagePage /> },
+  { path: '/observability', element: <ObservabilityPage /> },
   { path: '/webhooks', element: <WebhooksPage /> },
   { path: '/api-reference', element: <ApiReferencePage /> },
   { path: '*', element: <NotFound /> },

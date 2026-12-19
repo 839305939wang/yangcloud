@@ -1,0 +1,85 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Activity, ArrowUpRight, BarChart3, CircleDollarSign, Coins, Cpu, Database, RefreshCw, Search, Sparkles, Timer, Zap } from 'lucide-react';
+import { consoleApi, errorMessage } from '../api';
+import { useApp } from '../store';
+import type { UsageData, UsageRow } from '../types';
+import { Button, EmptyState, LoadingBlock, PageHeader, Pill, cx } from '../components';
+import { cost, credits, formatDateTime, num, tokens } from '../util';
+
+function StatCard({ icon, label, value, note }: { icon: any; label: string; value: string; note?: string }) {
+  return <div className="usage-stat card"><div className="usage-stat-icon">{icon}</div><div className="usage-stat-label">{label}</div><div className="usage-stat-value">{value}</div>{note ? <div className="usage-stat-note">{note}</div> : null}</div>;
+}
+function modelName(data: UsageData, key: string): string { const m = data.by_model.find(x => x.model_key === key); return m ? m.model_key.split(':').pop() || key : key; }
+
+export default function UsagePage() {
+  const { boot } = useApp();
+  const [data, setData] = useState<UsageData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState('');
+  const [query, setQuery] = useState('');
+  const [showAll, setShowAll] = useState(false);
+
+  async function load(initial = false): Promise<void> {
+    if (initial) setLoading(true); else setRefreshing(true);
+    try { const res = await consoleApi<UsageData>('/usage'); setData(res); setError(''); }
+    catch (e) { setError(errorMessage(e)); }
+    finally { setLoading(false); setRefreshing(false); }
+  }
+  useEffect(() => { void load(true); }, []);
+
+  const byDay = data?.by_day || [];
+  const recentDays = byDay.slice(-14);
+  const maxCredits = Math.max(1, ...recentDays.map(d => Number(d.credits) || 0));
+  const names = useMemo(() => Object.fromEntries((boot?.models || []).map(m => [m.model_key, m.name])), [boot]);
+  const ledger = data?.ledger || [];
+  const filtered = useMemo(() => ledger.filter(r => {
+    if (!query.trim()) return true; const q = query.trim().toLowerCase();
+    return (r.model_key + ' ' + (names[r.model_key] || r.model_name || '') + ' ' + (r.session_title || '') + ' ' + r.session_id + ' ' + r.model_name).toLowerCase().includes(q);
+  }), [ledger, query, names]);
+  const visibleLedger = showAll ? filtered : filtered.slice(0, 20);
+  const unbilled = data ? Math.max(0, Number(data.credits || 0) - byDay.reduce((s, d) => s + Number(d.credits || 0), 0)) : 0;
+
+  if (loading && !data) return <div className="usage-page page"><PageHeader eyebrow="USAGE" title="用量与成本" description="查看模型调用、token 与 Credits 的本地账本。" /><div className="card"><LoadingBlock label="正在汇总用量…" /></div></div>;
+  if (error && !data) return <div className="usage-page page"><PageHeader eyebrow="USAGE" title="用量与成本" /><div className="card"><EmptyState icon={<Activity size={28} />} title="用量没有加载出来" description={error} action={<Button onClick={() => void load(true)}>重试</Button>} /></div></div>;
+  if (!data) return null;
+
+  return <div className="usage-page page">
+    <PageHeader eyebrow="USAGE" title="用量与成本" description="每次模型调用完成后写入的不可变账本。数据保存在本机，不依赖外部计费后台。" actions={<Button variant="secondary" loading={refreshing} onClick={() => void load()}><RefreshCw size={15} /> 刷新</Button>} />
+    <div className="notice usage-notice"><Coins size={17} /><span><b>Credits 口径：</b>按模型调用返回的 OpenCode Go 列表成本（USD）折算，1 credit = $0.01。DeepSeek 官方接入为目录估算价。它是本机账本视图，不等于服务商实际账单；Session 的 <code>usage.total_credits</code> 才是会话侧权威快照。</span></div>
+
+    <div className="usage-stats-grid">
+      <StatCard icon={<Coins size={20} />} label="模型 Credits" value={credits(data.credits)} note={data.calls ? '来自 ' + num(data.calls) + ' 次模型调用' : '尚无模型调用'} />
+      <StatCard icon={<CircleDollarSign size={20} />} label="估算列表成本" value={cost(data.cost_usd)} note={'1 credit = $0.01；按目录价折算'} />
+      <StatCard icon={<Database size={20} />} label="输入 tokens" value={tokens(Number(data.input_tokens || 0))} note={data.cached_input_tokens ? '其中缓存命中 ' + tokens(Number(data.cached_input_tokens)) : '含系统提示与上下文'} />
+      <StatCard icon={<Sparkles size={20} />} label="输出 tokens" value={tokens(Number(data.output_tokens || 0))} note={data.reasoning_tokens ? '其中推理 ' + tokens(Number(data.reasoning_tokens)) : '模型生成的全部输出'} />
+    </div>
+
+    <div className="usage-main-grid">
+      <section className="card usage-chart-card"><div className="section-head"><div><div className="eyebrow">TREND</div><h2>最近的每日用量</h2></div><Pill tone="slate">按 UTC 日期聚合 · 最多 30 天</Pill></div>
+        {recentDays.length === 0 ? <EmptyState icon={<BarChart3 size={26} />} title="还没有用量记录" description="让任意智能体完成一次对话，模型调用会出现在这里。" action={<Link className="btn btn-primary btn-sm" to="/sessions?new=1">新建会话</Link>} /> : (
+          <div className="usage-chart-wrap"><div className="usage-chart">{recentDays.map(d => <div className="usage-bar-col" key={d.day} title={d.day + '：' + credits(Number(d.credits)) + ' credits · ' + num(d.calls) + ' 次'}><div className="usage-bar-track"><div className="usage-bar-fill" style={{ height: Math.max(4, Math.round(Number(d.credits) / maxCredits * 100)) + '%' }} /></div><div className="usage-bar-value">{Number(d.credits) > 0 ? Number(d.credits).toFixed(1) : ''}</div><div className="usage-bar-label">{String(d.day).slice(5)}</div></div>)}</div><div className="usage-chart-foot"><span>柱高表示模型 Credits</span><span>按日聚合最多 30 天，图表展示最近 14 天{unbilled > 0.01 ? '；另有 ' + credits(unbilled) + ' 跨期或未分组用量' : ''}</span></div></div>
+        )}
+      </section>
+      <section className="card usage-cost-card"><div className="eyebrow">BILLING SNAPSHOT</div><h2>成本构成</h2><div className="usage-cost-ring"><div><b>{credits(data.credits)}</b><span>credits</span></div></div><div className="kv-list"><div><span>模型调用</span><b>{num(data.calls)} 次</b></div><div><span>缓存命中 tokens</span><b>{tokens(Number(data.cached_input_tokens || 0))}</b></div><div><span>推理 tokens</span><b>{tokens(Number(data.reasoning_tokens || 0))}</b></div><div><span>估算列表成本</span><b>{cost(data.cost_usd)}</b></div></div><p className="aside-note">账本只在真实模型调用后增加；失败的调用、重试前的空响应不产生扣费。</p></section>
+    </div>
+
+    <section className="card usage-models-card"><div className="section-head"><div><div className="eyebrow">MODEL BREAKDOWN</div><h2>按模型统计</h2></div><span className="muted-text">按 Credits 从高到低</span></div>
+      {data.by_model.length === 0 ? <EmptyState icon={<Cpu size={26} />} title="暂无按模型拆分" description="完成第一次模型调用后，这里会列出每个模型的花费、调用次数与 token。" /> : (
+        <div className="table-wrap"><table className="data-table usage-table"><thead><tr><th>模型</th><th>服务商</th><th className="num-col">调用</th><th className="num-col">输入 tokens</th><th className="num-col">输出 tokens</th><th className="num-col">Credits</th><th className="num-col">估算成本</th></tr></thead><tbody>{data.by_model.map(m => <tr key={m.model_key}><td><div className="table-primary">{names[m.model_key] || m.model_key.split(':').pop()}</div><div className="table-secondary mono">{m.model_key}</div></td><td>{m.provider === 'deepseek' ? 'DeepSeek 官方' : 'OpenCode Go'}</td><td className="num-col">{num(m.calls)}</td><td className="num-col">{tokens(Number(m.input_tokens || 0))}</td><td className="num-col">{tokens(Number(m.output_tokens || 0))}</td><td className="num-col"><b>{credits(Number(m.credits || 0))}</b></td><td className="num-col">{cost(Number(m.cost_usd || 0))}</td></tr>)}</tbody></table></div>
+      )}
+    </section>
+
+    <section className="card usage-ledger-card"><div className="section-head"><div><div className="eyebrow">LEDGER</div><h2>调用明细</h2></div><div className="search-box"><Search size={15} /><input value={query} onChange={e => { setQuery(e.target.value); setShowAll(false); }} placeholder="按会话、模型、ID 搜索…" aria-label="搜索用量明细" /></div></div>
+      {filtered.length === 0 ? <EmptyState icon={<Zap size={26} />} title={ledger.length ? '没有匹配的调用' : '还没有调用明细'} description={ledger.length ? '换一个关键词，或清空搜索。' : '每次真实的模型请求结束后，会分账记录 input/output token、耗时与 credits。'} /> : (
+        <div className="table-wrap"><table className="data-table ledger-table"><thead><tr><th>时间</th><th>会话</th><th>模型</th><th className="num-col">输入 / 输出</th><th className="num-col">Credits</th><th className="num-col">耗时</th></tr></thead><tbody>{visibleLedger.map(r => <LedgerRow key={r.id} row={r} name={names[r.model_key] || r.model_name || r.model_key.split(':').pop() || r.model_key} />)}</tbody></table>{filtered.length > 20 ? <div className="table-more"><Button variant="ghost" size="sm" onClick={() => setShowAll(s => !s)}>{showAll ? '收起明细' : '显示全部 ' + filtered.length + ' 条明细'}</Button></div> : null}</div>
+      )}
+    </section>
+    <p className="page-footnote">Credits 与成本是本地用量账本；实际支付取决于你为 OpenCode Go / DeepSeek 账户配置的套餐。暂时没有单独的工具调用计费项。</p>
+  </div>;
+}
+
+function LedgerRow({ row, name }: { row: UsageRow; name: string }) {
+  return <tr><td><span className="ledger-time">{formatDateTime(row.created_at)}</span></td><td>{row.session_id ? <Link to={'/sessions/' + row.session_id} className="table-link"><span>{row.session_title || '未命名会话'}</span><ArrowUpRight size={12} /></Link> : <span className="muted-text">—</span>}<div className="table-secondary mono">{row.session_id || '—'}</div></td><td><div className="table-primary">{name}</div><div className="table-secondary mono">{row.model_key}</div></td><td className="num-col"><span>{tokens(Number(row.input_tokens || 0))} / {tokens(Number(row.output_tokens || 0))}</span>{row.cached_input_tokens ? <div className="table-secondary">缓存 {tokens(Number(row.cached_input_tokens))}</div> : null}</td><td className="num-col"><b>{credits(Number(row.credits || 0))}</b>{row.cost_usd ? <div className="table-secondary">{cost(Number(row.cost_usd))}</div> : null}</td><td className="num-col"><span className="ledger-latency"><Timer size={12} /> {row.latency_ms ? (Number(row.latency_ms) / 1000).toFixed(1) + 's' : '—'}</span></td></tr>;
+}

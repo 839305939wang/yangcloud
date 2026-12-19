@@ -1,0 +1,329 @@
+import fs from 'node:fs';
+import { all, get, run, db } from './db.ts';
+import { now, rid, parseJson, sleep } from './util.ts';
+import { appendEvent, newEventId, sendEventStart, sendContentDelta, getEvent } from './events.ts';
+import { streamChat, GatewayError, type ChatMessage, type ToolDefinition, type ToolCall } from './gateway.ts';
+import { getModelInfo, estimateCredits, markModelUnavailable } from './model-catalog.ts';
+import { execInSandbox, ensureSandbox } from './sandbox.ts';
+import { listSessionFiles, readSandboxFile, writeSandboxFile, resolveWorkspacePath, workspaceDir } from './sandbox.ts';
+
+const MAX_STEPS = Number(process.env.YANGCLOUD_MAX_STEPS || 12);
+const CORE_TOOLS = ['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep'];
+
+export const TOOL_DEFINITIONS: ToolDefinition[] = [
+  { name: 'Bash', description: '在隔离 Docker 沙箱的 /workspace 中执行 Bash 命令。用于安装依赖、运行程序、测试和检查环境。', parameters: { type: 'object', properties: { command: { type: 'string', description: '要执行的 Bash 命令' }, timeout: { type: 'number', description: '超时秒数，最大 300' }, description: { type: 'string', description: '简短说明这次命令的用途' } }, required: ['command'] } },
+  { name: 'Read', description: '读取 /workspace 内的文本文件，可指定起始行和行数。', parameters: { type: 'object', properties: { file_path: { type: 'string', description: '工作区相对路径，例如 src/index.ts' }, offset: { type: 'number', description: '起始行号（1 开始）' }, limit: { type: 'number', description: '最多读取行数' } }, required: ['file_path'] } },
+  { name: 'Write', description: '在 /workspace 写入或覆盖一个文件；必要时自动创建目录。', parameters: { type: 'object', properties: { file_path: { type: 'string' }, content: { type: 'string' } }, required: ['file_path', 'content'] } },
+  { name: 'Edit', description: '精确替换 /workspace 文本文件中的一段内容。old_string 必须在文件中唯一，除非 replace_all 为 true。', parameters: { type: 'object', properties: { file_path: { type: 'string' }, old_string: { type: 'string' }, new_string: { type: 'string' }, replace_all: { type: 'boolean' } }, required: ['file_path', 'old_string', 'new_string'] } },
+  { name: 'Glob', description: '用 **、*、? 通配符在 /workspace 中查找文件，返回匹配的相对路径。', parameters: { type: 'object', properties: { pattern: { type: 'string', description: '例如 **/*.ts 或 src/**/*.tsx' }, path: { type: 'string', description: '可选，限制在某个子目录' } }, required: ['pattern'] } },
+  { name: 'Grep', description: '在 /workspace 文本文件中用正则表达式搜索，返回 文件:行号:内容。', parameters: { type: 'object', properties: { pattern: { type: 'string', description: 'JavaScript 正则表达式' }, path: { type: 'string', description: '可选，文件或子目录' }, glob: { type: 'string', description: '可选，文件名通配符，例如 **/*.ts' }, case_insensitive: { type: 'boolean' } }, required: ['pattern'] } },
+];
+
+export function enabledToolNames(agent: any): string[] {
+  const defs: any[] = parseJson<any[]>(agent?.tools, []);
+  let names: string[] = [];
+  if (Array.isArray(defs)) {
+    for (const d of defs) {
+      if (typeof d === 'string') names.push(d);
+      else if (d && Array.isArray(d.enabled_tools)) names.push(...d.enabled_tools);
+      else if (d && d.name) names.push(d.name);
+    }
+  }
+  names = [...new Set(names)].filter(n => CORE_TOOLS.includes(n));
+  return names.length ? names : [...CORE_TOOLS];
+}
+
+function blocksText(content: any): string {
+  if (typeof content === 'string') return content;
+  if (!Array.isArray(content)) return '';
+  const out: string[] = [];
+  for (const b of content) {
+    if (!b) continue;
+    if (b.type === 'text') out.push(String(b.text ?? ''));
+    else if (b.type === 'image') out.push('[图片附件]');
+    else if (b.type === 'audio') out.push('[音频附件]');
+    else if (b.type === 'document') out.push('[文档附件]');
+    else if (b.type === 'search_result') out.push('[搜索结果]');
+  }
+  return out.join('\n');
+}
+
+export function addChatMessage(sessionId: string, turnId: string | null, msg: ChatMessage, sourceEventId?: string): void {
+  if (sourceEventId && get('SELECT id FROM chat_messages WHERE source_event_id = ?', sourceEventId)) return;
+  run('INSERT INTO chat_messages (session_id, turn_id, role, content, tool_calls, tool_call_id, name, source_event_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    sessionId, turnId, msg.role, msg.content ?? null, msg.tool_calls ? JSON.stringify(msg.tool_calls) : null, msg.tool_call_id || null, msg.name || null, sourceEventId || null, now());
+}
+
+export function recordUserMessage(sessionId: string, turnId: string, eventId: string, content: any): void {
+  const text = blocksText(content).trim() || '（用户发送了附件）';
+  addChatMessage(sessionId, turnId, { role: 'user', content: text }, eventId);
+}
+
+function loadChat(sessionId: string): ChatMessage[] {
+  const rows = all<any>('SELECT * FROM chat_messages WHERE session_id = ? ORDER BY id ASC', sessionId);
+  return rows.map(r => {
+    const m: ChatMessage = { role: r.role, content: r.content ?? null };
+    if (r.role === 'assistant' && r.tool_calls) m.tool_calls = JSON.parse(r.tool_calls);
+    if (r.role === 'tool') { m.tool_call_id = r.tool_call_id; m.name = r.name || undefined; }
+    return m;
+  });
+}
+
+function buildSystemPrompt(session: any, agent: any): string {
+  const parts: string[] = [];
+  parts.push(String(agent.system_prompt || agent.system || '你是一名云端 AI 工程师。'));
+  const skills = parseJson(agent.skills, []);
+  const ids: string[] = Array.isArray(skills) ? skills.map((s: any) => typeof s === 'string' ? s : (s?.id || s?.skill_id)).filter(Boolean) : [];
+  if (ids.length) {
+    const rows = all<any>("SELECT name, content FROM skills WHERE id IN (" + ids.map(() => '?').join(',') + ") AND enabled = 1", ...ids);
+    if (rows.length) parts.push('\n## 已绑定的技能\n' + rows.map(r => '### ' + r.name + '\n' + r.content).join('\n\n'));
+  }
+  const storeIds: string[] = [];
+  if (session.memory_store_id) storeIds.push(session.memory_store_id);
+  for (const r of parseJson<any[]>(session.resources, [])) if (r?.type === 'memory_store' && r.memory_store_id) storeIds.push(r.memory_store_id);
+  if (storeIds.length) {
+    const mems = all<any>('SELECT content FROM memories WHERE store_id IN (' + storeIds.map(() => '?').join(',') + ') ORDER BY created_at ASC', ...storeIds);
+    if (mems.length) parts.push('\n## 长期记忆\n' + mems.map(m => '- ' + m.content).join('\n'));
+  }
+  parts.push('\n## 运行环境\n- 你在 YangCloud 的独立 Docker 沙箱中工作，当前工作目录是 /workspace。\n- 工作区文件会持久保存；所有路径请使用 /workspace 下的相对路径。\n- 使用 Bash / Read / Write / Edit / Glob / Grep 实际操作文件并验证结果。\n- 当前时间：' + now() + '（Asia/Shanghai）');
+  return parts.join('\n');
+}
+
+function floor2(n: number): number { return Math.floor((Number.isFinite(n) ? n : 0) * 100 + 1e-7) / 100; }
+
+function recordModelUsage(session: any, turnId: string, info: any, res: any, startedAt: number): number {
+  let costUsd = Number(res.usage.list_cost_usd);
+  let credits = 0;
+  if (Number.isFinite(costUsd) && costUsd >= 0) { credits = floor2(costUsd * 100); }
+  else { const est = estimateCredits(info, res.usage.input_tokens, res.usage.cached_input_tokens, res.usage.output_tokens); costUsd = est.cost_usd; credits = floor2(est.credits); }
+  // ADR-0004: 1 YangCloud credit = USD $0.01 of model list cost. OpenCode usage.opencode.list_cost/list_cost_usd is the request's USD list cost; fallback uses the cached catalog price estimate.
+  run('INSERT INTO usage_ledger (id, workspace_id, session_id, agent_id, turn_id, model_key, provider, model, request_id, input_tokens, cached_input_tokens, output_tokens, reasoning_tokens, credits, cost_usd, latency_ms, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    rid('usg'), session.workspace_id, session.id, session.agent_id, turnId, info.model_key, info.provider, res.model || info.id, res.request_id || null, res.usage.input_tokens, res.usage.cached_input_tokens, res.usage.output_tokens, res.usage.reasoning_tokens, credits, costUsd || 0, Date.now() - startedAt, now());
+  run('UPDATE sessions SET model_credits = ROUND(model_credits + ?, 2), total_credits = ROUND(model_credits + sandbox_runtime_credits + ?, 2), input_tokens = input_tokens + ?, output_tokens = output_tokens + ?, updated_at = ? WHERE id = ?', credits, credits, res.usage.input_tokens, res.usage.output_tokens, now(), session.id);
+  return credits;
+}
+
+function emitUsage(sessionId: string, turnId: string): void {
+  const s = get<any>('SELECT model_credits, sandbox_runtime_credits, tool_credits FROM sessions WHERE id = ?', sessionId); if (!s) return;
+  appendEvent(sessionId, 'session.usage', { model_credits: floor2(s.model_credits), sandbox_runtime_credits: floor2(s.sandbox_runtime_credits), tool_credits: parseJson(s.tool_credits, {}), total_credits: floor2(s.model_credits + (s.sandbox_runtime_credits || 0)) }, { turnId });
+}
+
+function globToRegex(pat: string): RegExp {
+  let p = pat.replace(/\\/g, '/').replace(/^\.\//, '');
+  let re = '';
+  for (let i = 0; i < p.length; i++) {
+    const c = p[i];
+    if (c === '*') { if (p[i + 1] === '*') { i++; if (p[i + 1] === '/') { i++; re += '(?:.*/)?'; } else re += '.*'; } else re += '[^/]*'; }
+    else if (c === '?') re += '[^/]';
+    else re += c.replace(/[.+^${}()|\[\]\\]/g, '\\$&');
+  }
+  return new RegExp('^' + re + '$');
+}
+function matchesGlob(rel: string, pattern: string): boolean { try { const re = globToRegex(pattern); return re.test(rel) || (!pattern.includes('/') && re.test(rel.split('/').pop() || '')); } catch { return false; } }
+
+function strArg(a: any, keys: string[]): string { for (const k of keys) if (typeof a[k] === 'string' && a[k].trim()) return a[k]; throw new Error('缺少参数 ' + keys[0]); }
+
+async function executeTool(sessionId: string, name: string, input: any, timeoutMs: number): Promise<{ text: string; isError: boolean }> {
+  try {
+    if (!input || typeof input !== 'object') throw new Error('工具参数必须是 JSON 对象');
+    if (name === 'Bash') {
+      const command = strArg(input, ['command']);
+      const secs = Number(input.timeout); const t = Number.isFinite(secs) && secs > 0 ? Math.min(secs * 1000, 300000) : timeoutMs;
+      const r = await execInSandbox(sessionId, command, { timeoutMs: t });
+      return { text: (r.exitCode === 0 ? '' : 'exit_code: ' + r.exitCode + '\n') + r.output, isError: r.isError };
+    }
+    if (name === 'Read') {
+      const p = strArg(input, ['file_path', 'path']); const f = readSandboxFile(sessionId, p); if (f.binary) return { text: '二进制文件（' + f.size + ' bytes）：' + f.path + '，不做文本预览。', isError: false };
+      const lines = f.content.split('\n'); const off = Math.max(1, Number(input.offset) || 1); const lim = Math.min(1000, Math.max(1, Number(input.limit) || 240));
+      const out = lines.slice(off - 1, off - 1 + lim).map((l, i) => String(off + i).padStart(4, ' ') + '  ' + l).join('\n');
+      return { text: out + (f.truncated ? '\n（文件过大，仅预览前 128KB）' : ''), isError: false };
+    }
+    if (name === 'Write') {
+      const p = strArg(input, ['file_path', 'path']); if (typeof input.content !== 'string') throw new Error('缺少参数 content');
+      const r = writeSandboxFile(sessionId, p, input.content); return { text: '已写入 ' + r.path + '（' + r.size + ' bytes）', isError: false };
+    }
+    if (name === 'Edit') {
+      const p = strArg(input, ['file_path', 'path']); const a = input.old_string; const b = input.new_string;
+      if (typeof a !== 'string' || typeof b !== 'string' || !a.length) throw new Error('old_string 与 new_string 必须是字符串且 old_string 非空');
+      const { abs, rel } = resolveWorkspacePath(sessionId, p, true); const cur = fs.readFileSync(abs, 'utf8'); const cnt = cur.split(a).length - 1;
+      if (cnt === 0) throw new Error('未找到 old_string：' + rel); if (cnt > 1 && !input.replace_all) throw new Error('old_string 出现 ' + cnt + ' 次，不唯一；请提供更多上下文或设置 replace_all=true');
+      const next = cur.split(a).join(b); fs.writeFileSync(abs, next, 'utf8'); return { text: '已编辑 ' + rel + '（替换 ' + (input.replace_all ? cnt : 1) + ' 处）', isError: false };
+    }
+    if (name === 'Glob') {
+      const pat = strArg(input, ['pattern']); const base = typeof input.path === 'string' ? input.path.replace(/^\/workspace\/?/, '').replace(/\/$/, '') : '';
+      const found = listSessionFiles(sessionId).filter(f => f.kind === 'file').map(f => f.path).filter(p => matchesGlob(base ? (p.startsWith(base + '/') ? p.slice(base.length + 1) : '') : p, pat)).filter(Boolean).slice(0, 300);
+      return { text: found.length ? found.join('\n') : 'No files found', isError: false };
+    }
+    if (name === 'Grep') {
+      const pat = strArg(input, ['pattern']); let re: RegExp; try { re = new RegExp(pat, input.case_insensitive ? 'i' : ''); } catch (e: any) { throw new Error('无效的正则表达式：' + e.message); }
+      const sub = typeof input.path === 'string' ? input.path.replace(/^\/workspace\/?/, '').replace(/\/$/, '') : '';
+      const g = typeof input.glob === 'string' ? input.glob : '';
+      let out: string[] = []; let count = 0;
+      for (const f of listSessionFiles(sessionId)) {
+        if (f.kind !== 'file') continue; if (sub && !(f.path === sub || f.path.startsWith(sub + '/'))) continue; if (g && !matchesGlob(f.path, g)) continue;
+        if (f.size > 2_000_000) continue; let content: string; try { content = fs.readFileSync(resolveWorkspacePath(sessionId, f.path).abs, 'utf8'); } catch { continue; }
+        const lines = content.split('\n');
+        for (let i = 0; i < lines.length; i++) if (re.test(lines[i])) { out.push(f.path + ':' + (i + 1) + ':' + lines[i].slice(0, 500)); count++; if (out.length >= 200) break; if (re.global) re.lastIndex = 0; }
+        if (out.length >= 200) break;
+      }
+      return { text: out.length ? out.join('\n') + (count >= 200 ? '\n（结果较多，仅显示前 200 条）' : '') : 'No matches found', isError: false };
+    }
+    return { text: '不支持的工具：' + name, isError: true };
+  } catch (e: any) { return { text: String(e?.message || e), isError: true }; }
+}
+
+export function activeTurn(sessionId: string): any { return get("SELECT * FROM turns WHERE session_id = ? AND status IN ('queued','running') ORDER BY created_at DESC LIMIT 1", sessionId); }
+export function isBusy(sessionId: string): boolean { return !!activeTurn(sessionId); }
+
+const controllers = new Map<string, AbortController>();
+export function requestCancel(sessionId: string): boolean {
+  const t = activeTurn(sessionId); if (!t) return false;
+  run('UPDATE turns SET cancel_requested = 1 WHERE id = ?', t.id);
+  controllers.get(sessionId)?.abort();
+  return true;
+}
+
+let recoveryDone = false;
+export function recoverTurns(): void {
+  if (recoveryDone) return; recoveryDone = true;
+  for (const t of all<any>("SELECT * FROM turns WHERE status = 'running'")) {
+    run("DELETE FROM chat_messages WHERE session_id = ? AND turn_id = ? AND role != 'user'", t.session_id, t.id);
+    run("UPDATE turns SET status = 'queued', cancel_requested = 0 WHERE id = ?", t.id);
+  }
+  for (const t of all<any>("SELECT * FROM turns WHERE status = 'queued' ORDER BY created_at ASC")) scheduleRunner(t.session_id);
+}
+
+const draining = new Set<string>();
+export function scheduleRunner(sessionId: string): void {
+  if (draining.has(sessionId)) return; draining.add(sessionId);
+  setTimeout(() => { drain(sessionId).catch(e => console.error('[runner] drain failed', e)).finally(() => draining.delete(sessionId)); }, 25);
+}
+
+async function drain(sessionId: string): Promise<void> {
+  while (true) {
+    const t = get<any>("SELECT * FROM turns WHERE session_id = ? AND status = 'queued' ORDER BY created_at ASC LIMIT 1", sessionId);
+    if (!t) break;
+    await runTurn(t);
+  }
+}
+
+async function runTurn(turn: any): Promise<void> {
+  const session = get<any>('SELECT * FROM sessions WHERE id = ?', turn.session_id);
+  if (!session) { run("UPDATE turns SET status = 'failed', error = 'session missing', ended_at = ? WHERE id = ?", now(), turn.id); return; }
+  const t0 = now();
+  run("UPDATE turns SET status = 'running', attempts = attempts + 1, started_at = COALESCE(started_at, ?) WHERE id = ? AND status = 'queued'", t0, turn.id);
+  const claimed = get<any>('SELECT * FROM turns WHERE id = ?', turn.id);
+  if (!claimed || claimed.status !== 'running') return;
+  const startedAt = Date.parse(claimed.started_at || t0);
+  const ac = new AbortController(); controllers.set(session.id, ac);
+  run("UPDATE sessions SET status = 'running', updated_at = ? WHERE id = ?", now(), session.id);
+  appendEvent(session.id, 'session.status_running', {}, { turnId: turn.id });
+
+  const agent = parseJson(session.agent_snapshot, null) || get<any>('SELECT * FROM agents WHERE id = ?', session.agent_id) || {};
+  const info = getModelInfo(session.model || agent.model || '');
+  const defs = TOOL_DEFINITIONS.filter(d => enabledToolNames(agent).includes(d.name));
+  const envRow = get<any>('SELECT timeout_s FROM environments WHERE id = ?', session.environment_id);
+  const timeoutMs = Math.max(20000, Math.min(300000, Number(envRow?.timeout_s || 120) * 1000));
+  let stop = 'end_turn'; let failure = '';
+  const abortCancelled = () => ac.signal.aborted || !!get<any>('SELECT cancel_requested FROM turns WHERE id = ?', turn.id)?.cancel_requested;
+
+  try {
+    for (let step = 0; step < MAX_STEPS; step++) {
+      if (abortCancelled()) { stop = 'cancelled'; break; }
+      const sNow = get<any>('SELECT * FROM sessions WHERE id = ?', session.id);
+      const budget: any = parseJson(sNow?.budget, null); const cap = budget && budget.type === 'limit' ? Number(budget.max_credit_cost) : NaN;
+      if (Number.isFinite(cap) && Number(sNow.model_credits || 0) >= cap) { stop = 'budget_reached'; break; }
+      if (!info) throw new TurnError('model_request_failed_error', '未找到模型 ' + (session.model || agent.model) + '。请到模型页刷新目录并在 Agent 中选择可用模型。');
+
+      let res: any = null; let msgId = newEventId(); let thinkId = newEventId(); let messageStarted = false; let retry = 0;
+      while (true) {
+        if (abortCancelled()) { stop = 'cancelled'; break; }
+        const startEv = appendEvent(session.id, 'span.model_request_start', {}, { turnId: turn.id });
+        const at = Date.now();
+        try {
+          res = await streamChat({
+            modelKey: info.model_key, messages: [{ role: 'system', content: buildSystemPrompt(session, agent) }, ...loadChat(session.id)], tools: defs, signal: ac.signal,
+            onDelta: (kind, text) => {
+              if (kind === 'content') { if (!messageStarted) { sendEventStart(session.id, msgId, 'agent.message'); messageStarted = true; } sendContentDelta(session.id, msgId, text); }
+              else if (!ac.signal.aborted) sendEventStart(session.id, thinkId, 'agent.thinking');
+            },
+          });
+          const credits = recordModelUsage(session, turn.id, info, res, at);
+          if (res.reasoning) appendEvent(session.id, 'agent.thinking', {}, { id: thinkId, turnId: turn.id });
+          if (res.content) { if (!messageStarted) sendEventStart(session.id, msgId, 'agent.message'); appendEvent(session.id, 'agent.message', { content: [{ type: 'text', text: res.content }] }, { id: msgId, turnId: turn.id }); }
+          appendEvent(session.id, 'span.model_request_end', { model_request_start_id: startEv.event.id, is_error: false, model_usage: { credits } }, { turnId: turn.id });
+          break;
+        } catch (e: any) {
+          if (e?.name === 'AbortError' || ac.signal.aborted) { stop = 'cancelled'; break; }
+          const ge = e instanceof GatewayError ? e : new GatewayError(String(e?.message || e), { code: 'model_request_failed_error' });
+          appendEvent(session.id, 'span.model_request_end', { model_request_start_id: startEv.event.id, is_error: true, model_usage: { credits: 0 } }, { turnId: turn.id });
+          if (ge.code === 'policy_restricted') await markModelUnavailable(info.model_key, ge.message).catch(() => {});
+          if (ge.retryable && retry < 2) {
+            retry++; run("UPDATE turns SET attempts = attempts + 1 WHERE id = ?", turn.id);
+            run("UPDATE sessions SET status = 'rescheduling', updated_at = ? WHERE id = ?", now(), session.id);
+            appendEvent(session.id, 'session.status_rescheduled', {}, { turnId: turn.id });
+            await sleep(800 * retry);
+            if (abortCancelled()) { stop = 'cancelled'; break; }
+            msgId = newEventId(); thinkId = newEventId(); messageStarted = false;
+            run("UPDATE sessions SET status = 'running', updated_at = ? WHERE id = ?", now(), session.id);
+            appendEvent(session.id, 'session.status_running', {}, { turnId: turn.id });
+            continue;
+          }
+          throw new TurnError(ge.retryable || ge.code.startsWith('gateway_http') ? 'model_overloaded_error' : 'model_request_failed_error', ge.message, ge.status, true);
+        }
+      }
+      if (!res || stop === 'cancelled') break;
+
+      const calls: ToolCall[] = res.toolCalls || [];
+      if (calls.length) {
+        addChatMessage(session.id, turn.id, { role: 'assistant', content: res.content || null, tool_calls: calls.map(c => ({ id: c.id, type: 'function' as const, function: { name: c.name, arguments: c.arguments } })) });
+      } else {
+        if (res.content) addChatMessage(session.id, turn.id, { role: 'assistant', content: res.content });
+        stop = res.finish_reason === 'length' ? 'max_tokens' : 'end_turn';
+        break;
+      }
+      for (const c of calls) {
+        if (abortCancelled()) { stop = 'cancelled'; break; }
+        let input: any = {}; let parseError = '';
+        try { input = c.arguments ? JSON.parse(c.arguments) : {}; } catch (e: any) { input = { _raw: String(c.arguments).slice(0, 2000) }; parseError = '工具参数不是合法 JSON：' + e.message; }
+        const ev = appendEvent(session.id, 'agent.tool_use', { name: c.name, input: input || {}, evaluated_permission: 'allow' }, { turnId: turn.id });
+        let result: { text: string; isError: boolean };
+        if (parseError) result = { text: parseError, isError: true };
+        else if (!CORE_TOOLS.includes(c.name)) result = { text: '不支持的客户端工具：' + c.name, isError: true };
+        else result = await executeTool(session.id, c.name, input, timeoutMs);
+        const outText = result.text.length > 60000 ? result.text.slice(0, 60000) + '\n…（输出已截断）' : result.text;
+        appendEvent(session.id, 'agent.tool_result', { tool_use_id: ev.event.id, content: [{ type: 'text', text: outText }], is_error: result.isError }, { turnId: turn.id });
+        addChatMessage(session.id, turn.id, { role: 'tool', tool_call_id: c.id, name: c.name, content: (result.isError ? '[tool error]\n' : '') + (outText.length > 30000 ? outText.slice(0, 30000) + '\n…（截断）' : outText) });
+      }
+      if (stop === 'cancelled') break;
+      if (step === MAX_STEPS - 1) stop = 'max_turns';
+    }
+  } catch (e: any) {
+    if (e instanceof TurnError) {
+      failure = e.message;
+      appendEvent(session.id, 'session.error', { error: { type: e.type, message: e.message, retry_status: { type: 'exhausted' }, ...(e.status ? { qoder_error_code: String(e.status) } : {}) } }, { turnId: turn.id });
+      stop = e.type === 'model_overloaded_error' ? 'retries_exhausted' : 'error';
+    } else if (e?.name === 'AbortError' || ac.signal.aborted) { stop = 'cancelled'; }
+    else {
+      failure = String(e?.message || e);
+      appendEvent(session.id, 'session.error', { error: { type: 'unknown_error', message: failure, retry_status: { type: 'exhausted' } } }, { turnId: turn.id });
+      stop = 'error';
+    }
+  } finally {
+    try {
+      const sFinal = get<any>('SELECT model_credits, sandbox_runtime_credits, tool_credits FROM sessions WHERE id = ?', session.id);
+      if (sFinal && Number(sFinal.model_credits || 0) > 0) emitUsage(session.id, turn.id);
+      if (!abortCancelled() && stop === 'end_turn') {} // no-op, maintains cancelled stop while preserving explicit errors
+      if (abortCancelled() && stop === 'end_turn') stop = 'cancelled';
+      run("UPDATE turns SET status = ?, error = ?, ended_at = ? WHERE id = ?", stop === 'cancelled' ? 'cancelled' : (stop === 'error' || stop === 'retries_exhausted' || stop === 'budget_reached' || stop === 'max_turns' || stop === 'max_tokens' ? (stop === 'max_turns' || stop === 'budget_reached' || stop === 'max_tokens' ? 'completed' : 'failed') : 'completed'), failure || null, now(), turn.id);
+      const activeSecs = Math.max(0, Math.round((Date.now() - startedAt) / 1000));
+      run("UPDATE sessions SET status = 'idle', stop_reason = ?, active_seconds = active_seconds + ?, updated_at = ?, last_message_at = ? WHERE id = ? AND archived_at IS NULL", JSON.stringify({ type: stop }), activeSecs, now(), now(), session.id);
+      appendEvent(session.id, 'session.status_idle', { stop_reason: { type: stop } }, { turnId: turn.id });
+    } catch (finalErr) { console.error('[runner] finalization error', finalErr); }
+    if (controllers.get(session.id) === ac) controllers.delete(session.id);
+  }
+}
+
+class TurnError extends Error { type: string; status?: number; constructor(type: string, message: string, status?: number, _exhausted = true) { super(message); this.type = type; this.status = status; } }
+
+export async function shutdownRunners(): Promise<void> { for (const ac of controllers.values()) ac.abort(); }

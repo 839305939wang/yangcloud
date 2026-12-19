@@ -1,0 +1,61 @@
+export type Provider = { id: string; name: string; configured: boolean; status: string; api_base: string; description: string };
+
+export type ModelInfo = {
+  model_key: string; provider: string; provider_name: string; id: string; name: string; canonical_id?: string;
+  type: string; description?: string; family?: string; context_window?: number; max_output?: number;
+  modalities?: any; tools?: boolean; reasoning?: boolean; effort?: string[]; structured_output?: boolean;
+  recommended_api?: string; availability: 'available' | 'policy_restricted' | 'unknown' | string;
+  availability_detail?: string | null; pricing_estimated?: boolean;
+  pricing?: { input_per_m?: number; cached_input_per_m?: number; output_per_m?: number; currency?: string } | null;
+  release_date?: string; featured?: boolean;
+};
+
+export type Agent = {
+  id: string; type: string; name: string; description: string; model: string; system: string;
+  tools: any[]; mcp_servers: any[]; skills: any[]; metadata?: any; multiagent?: any;
+  version: number; archived_at: string | null; created_at: string; updated_at: string;
+  effort?: string | null; context_window?: number | null;
+  _ui: { color?: string; icon?: string; temperature?: number; model_name?: string; provider?: string; provider_name?: string; availability?: string };
+};
+
+export type Environment = {
+  id: string; type: string; name: string; description: string; image: string; cpu: number; memory_mb: number;
+  network: 'enabled' | 'disabled' | string; timeout_s: number; is_default: boolean; archived_at: string | null;
+  last_used_at: string | null; created_at: string; updated_at: string;
+};
+
+export type Skill = { id: string; type: string; name: string; description: string; content: string; enabled: boolean; version: number; created_at: string; updated_at: string };
+export type MemoryEntry = { id: string; content: string; created_at: string; updated_at: string };
+export type MemoryStore = { id: string; type: string; name: string; description: string; entries_count: number; entries: MemoryEntry[]; created_at: string; updated_at: string };
+
+export type SessionUsage = { model_credits: number; sandbox_runtime_credits: number; tool_credits: any; total_credits: number };
+export type Session = {
+  id: string; type: string; title: string; status: 'idle' | 'running' | 'rescheduling' | 'terminated' | string;
+  agent: any; environment_id: string | null; memory_store_id?: string | null; metadata?: any; resources?: any[];
+  stats: { active_seconds: number; duration_seconds: number }; usage: SessionUsage;
+  stop_reason?: any; budget?: { type: 'limit'; max_credit_cost: string | number } | null;
+  archived_at: string | null; created_at: string; updated_at: string; last_message_at?: string | null;
+  input_tokens?: number; output_tokens?: number;
+  _ui?: { model_key?: string; model_name?: string; provider_name?: string; color?: string; icon?: string; agent_name?: string; active_seconds_raw?: number };
+};
+
+export type Boot = {
+  workspace: { id: string; name: string; slug: string; created_at: string };
+  agents: Agent[]; environments: Environment[]; skills: Skill[]; memory_stores: MemoryStore[];
+  models: ModelInfo[]; models_meta: { refreshed_at: number; live: boolean; note: string }; providers: Provider[];
+  recent_sessions: Partial<Session>[]; counts: { agents: number; sessions: number; running: number }; generated_at: string;
+};
+
+export type Deployment = {
+  id: string; type: string; name: string; description: string; agent_id: string; agent_name: string;
+  environment_id: string | null; prompt: string; interval_minutes: number | null; enabled: boolean;
+  last_run_at: string | null; next_run_at: string | null; created_at: string; updated_at: string;
+};
+export type DeploymentRun = { id: string; deployment_id: string; session_id: string | null; status: string; created_at: string };
+export type ApiKeyRow = { id: string; name: string; prefix: string; last4: string; created_at: string; last_used_at: string | null };
+export type WebhookRow = { id: string; name: string; url: string; events: string[]; enabled: number | boolean; last_status?: string | null; last_delivery_at?: string | null; created_at?: string; updated_at?: string; secret?: string };
+export type FileEntry = { session_id: string; session_title?: string; path: string; name?: string; size: number; updated_at: string; ext?: string; kind?: 'file' | 'directory' | string };
+export type UsageRow = { id: string; session_id: string; session_title?: string; model_key: string; model_name?: string; provider?: string; input_tokens: number; cached_input_tokens?: number; output_tokens: number; reasoning_tokens?: number; credits: number; cost_usd: number; latency_ms?: number; created_at: string };
+export type UsageData = { calls: number; input_tokens: number; cached_input_tokens: number; output_tokens: number; reasoning_tokens: number; credits: number; cost_usd: number; by_day: { day: string; calls: number; credits: number; input_tokens: number; output_tokens: number }[]; by_model: { model_key: string; provider: string; calls: number; credits: number; input_tokens: number; output_tokens: number; cost_usd: number }[]; ledger: UsageRow[] };
+
+export type ApiEvent = { id: string; type: string; processed_at?: string; [k: string]: any };

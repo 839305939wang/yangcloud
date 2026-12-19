@@ -1,0 +1,463 @@
+import { spawn, type ChildProcess } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import net from 'node:net';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+
+let BASE = '';
+let dataRoot = '';
+let tempRoot = '';
+let serverProc: ChildProcess | null = null;
+let serverLog = '';
+
+const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
+
+function expect(cond: unknown, message: string): void {
+  if (!cond) throw new Error(message);
+}
+function eq(actual: unknown, expected: unknown, label: string): void {
+  if (actual !== expected) throw new Error(label + ': expected ' + JSON.stringify(expected) + ', got ' + JSON.stringify(actual));
+}
+function expectStatus(r: { status: number; text: string }, status: number, label: string): void {
+  if (r.status !== status) throw new Error(label + ': expected HTTP ' + status + ', got ' + r.status + ' — ' + r.text.slice(0, 600));
+}
+function expectError(r: { status: number; text: string; body: any; headers: Headers }, status: number, type: string, label: string): void {
+  expectStatus(r, status, label);
+  eq(r.body?.type, 'error', label + ' envelope type');
+  eq(r.body?.error?.type, type, label + ' error.type');
+  expect(typeof r.body?.request_id === 'string' && r.body.request_id.length > 0, label + ' request_id');
+  expect(typeof r.body?.error?.message === 'string' && r.body.error.message.length > 0, label + ' error.message');
+  if (r.headers.get('x-request-id')) eq(r.headers.get('x-request-id'), r.body.request_id, label + ' request id header');
+}
+
+type ReqOpts = { method?: string; body?: any; raw?: string; headers?: Record<string, string>; cookie?: boolean };
+type ReqResult = { status: number; text: string; body: any; headers: Headers };
+async function req(pathname: string, opts: ReqOpts = {}): Promise<ReqResult> {
+  const headers: Record<string, string> = { ...(opts.headers || {}) };
+  if (opts.cookie !== false) headers.Cookie = 'yc_console=1';
+  if (opts.body !== undefined || opts.raw !== undefined) headers['content-type'] = 'application/json';
+  const response = await fetch(BASE + pathname, {
+    method: opts.method || 'GET', headers,
+    body: opts.raw !== undefined ? opts.raw : (opts.body !== undefined ? JSON.stringify(opts.body) : undefined),
+  });
+  const text = await response.text();
+  let body: any = null;
+  try { body = text ? JSON.parse(text) : null; } catch { body = null; }
+  return { status: response.status, text, body, headers: response.headers };
+}
+
+async function freePort(): Promise<number> {
+  return await new Promise<number>((resolve, reject) => {
+    const srv = net.createServer();
+    srv.once('error', reject);
+    srv.listen(0, '127.0.0.1', () => {
+      const p = (srv.address() as net.AddressInfo).port;
+      srv.close(() => resolve(p));
+    });
+  });
+}
+
+async function startServer(): Promise<void> {
+  tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'yangcloud-contract-'));
+  dataRoot = path.join(tempRoot, 'data');
+  const port = await freePort();
+  BASE = 'http://127.0.0.1:' + port;
+  const tsx = path.join(ROOT, 'node_modules', '.bin', 'tsx');
+  serverProc = spawn(tsx, ['server/src/index.ts'], {
+    cwd: ROOT,
+    env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', YANGCLOUD_DATA_DIR: dataRoot },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  serverProc.stdout?.on('data', (d: Buffer) => { serverLog += d.toString(); });
+  serverProc.stderr?.on('data', (d: Buffer) => { serverLog += d.toString(); });
+  for (let i = 0; i < 180; i++) {
+    if (serverProc.exitCode !== null) throw new Error('server exited before ready (' + serverProc.exitCode + '):\n' + serverLog.slice(-3000));
+    try { const r = await fetch(BASE + '/api/health'); if (r.ok) return; } catch {}
+    await sleep(100);
+  }
+  throw new Error('server did not become ready on ' + BASE + '\n' + serverLog.slice(-3000));
+}
+
+async function stopServer(): Promise<void> {
+  const proc = serverProc;
+  serverProc = null;
+  if (proc && proc.exitCode === null) {
+    await new Promise<void>(resolve => {
+      let done = false;
+      const finish = () => { if (done) return; done = true; clearTimeout(timer); resolve(); };
+      const timer = setTimeout(() => { try { proc.kill('SIGKILL'); } catch {} finish(); }, 3000);
+      proc.once('exit', finish);
+      try { proc.kill('SIGTERM'); } catch { finish(); }
+    });
+  }
+  if (tempRoot) { try { fs.rmSync(tempRoot, { recursive: true, force: true }); } catch {} tempRoot = ''; }
+}
+
+type SseHandle = {
+  status: number;
+  text: string;
+  waitFor: (predicate: (text: string) => boolean, timeoutMs?: number) => Promise<boolean>;
+  close: () => void;
+};
+async function startSse(pathname: string, extraHeaders: Record<string, string> = {}): Promise<SseHandle> {
+  const ctl = new AbortController();
+  const response = await fetch(BASE + pathname, {
+    headers: { Cookie: 'yc_console=1', Accept: 'text/event-stream', ...extraHeaders }, signal: ctl.signal,
+  });
+  if (!response.ok) {
+    const body = await response.text();
+    ctl.abort();
+    throw new Error('SSE connect failed: HTTP ' + response.status + ' ' + body.slice(0, 500));
+  }
+  const reader = response.body!.getReader();
+  const decoder = new TextDecoder();
+  const handle = { status: response.status, text: '', waitFor: async () => false, close: () => {} } as SseHandle;
+  const listeners = new Set<() => void>();
+  const wake = () => { for (const l of [...listeners]) l(); };
+  void (async () => {
+    try {
+      for (;;) {
+        const chunk = await reader.read();
+        if (chunk.done) break;
+        handle.text += decoder.decode(chunk.value, { stream: true });
+        wake();
+      }
+    } catch { /* aborted or connection closed */ }
+  })();
+  handle.waitFor = (predicate, timeoutMs = 3000) => new Promise<boolean>(resolve => {
+    if (predicate(handle.text)) return resolve(true);
+    let settled = false;
+    const cleanup = () => { if (settled) return; settled = true; clearTimeout(timer); listeners.delete(onNotify); };
+    const onNotify = () => { if (predicate(handle.text)) { cleanup(); resolve(true); } };
+    const timer = setTimeout(() => { cleanup(); resolve(predicate(handle.text)); }, timeoutMs);
+    listeners.add(onNotify);
+  });
+  handle.close = () => { try { ctl.abort(); } catch {} try { void reader.cancel().catch(() => {}); } catch {} };
+  return handle;
+}
+
+let boot: any;
+let compatModel: any;
+let altModel: any;
+let agent: any;
+let env: any;
+let skill: any;
+let memoryStore: any;
+let memoryEntry: any;
+let sessionA: any;
+let sessionB: any;
+let eventOne: any;
+let eventTwo: any;
+let eventThree: any;
+let apiKeyRow: any;
+let apiKeyToken = '';
+
+const cases: Array<[string, () => Promise<void>]> = [];
+const test = (name: string, fn: () => Promise<void>) => { cases.push([name, fn]); };
+
+test('health endpoint sets HttpOnly console cookie', async () => {
+  const r = await fetch(BASE + '/api/health');
+  eq(r.status, 200, 'health status');
+  const j: any = await r.json(); eq(j.ok, true, 'health.ok'); eq(j.name, 'yangcloud', 'health.name');
+  const raw = r.headers as any;
+  const jar = typeof raw.getSetCookie === 'function' ? raw.getSetCookie().join(';') : String(r.headers.get('set-cookie') || '');
+  expect(jar.includes('yc_console=1'), 'health should set yc_console cookie: ' + jar);
+  expect(/HttpOnly/i.test(jar), 'console cookie should be HttpOnly');
+});
+
+test('unauthenticated cloud request returns typed 401 envelope', async () => {
+  const r = await req('/api/v1/cloud/agents', { cookie: false });
+  expectError(r, 401, 'authentication_error', '401');
+  expect(r.body.error.message.includes('API Key'), '401 message should mention API Key');
+});
+
+test('bootstrap returns seeded workspace, 2 providers, 40-model catalog', async () => {
+  const r = await req('/api/console/bootstrap'); expectStatus(r, 200, 'bootstrap');
+  boot = r.body;
+  eq(boot.workspace.id, 'ws_local', 'workspace id');
+  eq(boot.counts.agents, 2, 'seed agent count');
+  eq(boot.counts.sessions, 0, 'seed session count');
+  eq(boot.counts.running, 0, 'seed running count');
+  eq(boot.agents.length, 2, 'seed agents array');
+  eq(boot.environments.length, 2, 'seed environments array');
+  eq(boot.providers.length, 2, 'providers array');
+  eq(JSON.stringify(boot.providers.map((p: any) => p.id).sort()), JSON.stringify(['deepseek', 'opencode-go']), 'provider ids');
+  expect(boot.models.length >= 40, 'catalog should have at least 40 models, got ' + boot.models.length);
+  eq(new Set(boot.models.map((m: any) => m.model_key)).size, boot.models.length, 'model keys unique');
+  const prefix = (p: string) => boot.models.some((m: any) => m.provider === p);
+  expect(prefix('opencode-go') && prefix('deepseek'), 'catalog includes both providers');
+  expect(Array.isArray(boot.recent_sessions) && typeof boot.generated_at === 'string', 'bootstrap shape');
+});
+
+test('public model catalog mirrors internal catalog and exposes enabled flags', async () => {
+  const r = await req('/api/v1/cloud/models'); expectStatus(r, 200, 'models');
+  eq(r.body.has_more, false, 'models has_more');
+  eq(r.body.data.length, boot.models.length, 'models length');
+  expect(r.body.data.some((m: any) => m.id === 'opencode-go:deepseek-v4.1-flash'), 'known OpenCode model present');
+  expect(r.body.data.some((m: any) => String(m.id).startsWith('deepseek:') && m.is_enabled === true), 'deepseek official available');
+  expect(r.body.data.some((m: any) => m.is_enabled === false), 'catalog includes at least one disabled/policy model');
+  expect(r.body.data.some((m: any) => typeof m.pricing === 'object'), 'model pricing exposed');
+  compatModel = boot.models.find((m: any) => m.availability === 'available' && m.type === 'chat' && m.provider === 'opencode-go');
+  altModel = boot.models.find((m: any) => m.availability === 'available' && m.type === 'chat' && m.provider === 'deepseek');
+  expect(!!compatModel && !!altModel, 'available chat models for both providers');
+});
+
+test('malformed JSON returns the Qoder-style error envelope', async () => {
+  const r = await req('/api/v1/cloud/agents', { method: 'POST', raw: '{' });
+  expectError(r, 400, 'invalid_request_error', 'malformed JSON');
+  eq(r.body.error.message, 'Request body must be valid JSON.', 'malformed JSON message');
+});
+
+test('request body over 4MB is rejected with 413', async () => {
+  const raw = JSON.stringify({ name: 'oversize', model: 'deepseek:deepseek-flash', description: 'x'.repeat(4 * 1024 * 1024 + 500) });
+  const r = await req('/api/v1/cloud/agents', { method: 'POST', raw });
+  expectError(r, 413, 'invalid_request_error', 'oversize body');
+  expect(r.body.error.message.includes('4MB'), '413 message mentions 4MB');
+});
+
+test('agent create, optimistic version conflict, update, and version history', async () => {
+  const blocked = boot.models.find((m: any) => m.availability === 'policy_restricted');
+  if (blocked) {
+    const br = await req('/api/v1/cloud/agents', { method: 'POST', body: { name: 'blocked', model: blocked.model_key } });
+    expectError(br, 400, 'invalid_request_error', 'policy-restricted model');
+    eq(br.body.error.code, 'model_not_available', 'policy block code');
+  }
+  const unknown = await req('/api/v1/cloud/agents', { method: 'POST', body: { name: 'unknown', model: 'no-such:model' } });
+  expectError(unknown, 400, 'invalid_request_error', 'unknown model');
+  const missing = await req('/api/v1/cloud/agents', { method: 'POST', body: { name: 'missing model' } });
+  expectError(missing, 400, 'invalid_request_error', 'missing model');
+
+  const unique = '合同测试 Agent ' + Date.now().toString(36);
+  let r = await req('/api/v1/cloud/agents', { method: 'POST', body: {
+    name: unique, description: '原始描述', model: compatModel.model_key, system: '你是契约测试助手。',
+    tools: [{ type: 'agent_toolset_20260401', enabled_tools: ['Read', 'Write'] }], metadata: { suite: 'contract' }, color: 'emerald', icon: 'code',
+  }});
+  expectStatus(r, 200, 'create agent'); agent = r.body;
+  expect(String(agent.id).startsWith('agent_'), 'agent id prefix');
+  eq(agent.name, unique, 'agent name'); eq(agent.description, '原始描述', 'agent description');
+  eq(agent.model, compatModel.model_key, 'agent model'); eq(agent.system, '你是契约测试助手。', 'agent system');
+  eq(agent.version, 1, 'agent version'); eq(agent.archived_at, null, 'agent archived_at');
+  eq(agent.metadata.suite, 'contract', 'agent metadata');
+  expect(JSON.stringify(agent.tools).includes('Read'), 'agent tools saved');
+  expect(typeof agent._ui?.model_name === 'string' && agent._ui.model_name.length > 0, 'agent _ui.model_name');
+
+  r = await req('/api/v1/cloud/agents/' + agent.id, { method: 'POST', body: { version: 999, name: 'stale write' } });
+  expectError(r, 409, 'conflict_error', 'stale agent version');
+  eq((await req('/api/v1/cloud/agents/' + agent.id)).body.name, unique, 'stale write must not change agent');
+
+  r = await req('/api/v1/cloud/agents/' + agent.id, { method: 'POST', body: {
+    version: 1, name: unique + ' v2', description: '更新后的描述', system: '更新后的系统提示', model: { id: altModel.model_key },
+  }});
+  expectStatus(r, 200, 'update agent'); eq(r.body.version, 2, 'updated version'); agent = r.body;
+  eq(agent.name, unique + ' v2', 'updated name'); eq(agent.description, '更新后的描述', 'updated description');
+  eq(agent.system, '更新后的系统提示', 'updated system'); eq(agent.model, altModel.model_key, 'updated model');
+
+  r = await req('/api/v1/cloud/agents/' + agent.id + '/versions'); expectStatus(r, 200, 'versions');
+  eq(r.body.data.length, 2, 'version snapshot count');
+  eq(r.body.data[0].version, 2, 'newest version first'); eq(r.body.data[1].version, 1, 'old snapshot present');
+  eq(r.body.data[1].agent.name, unique, 'old snapshot unchanged');
+
+  r = await req('/api/v1/cloud/agents?search=' + encodeURIComponent(unique));
+  expectStatus(r, 200, 'agent search'); expect(r.body.data.some((x: any) => x.id === agent.id), 'search finds agent');
+});
+
+test('environment create, partial update, list', async () => {
+  let r = await req('/api/v1/cloud/environments', { method: 'POST', body: {
+    name: '契约测试环境', description: '用于 contract tests', image: 'yangcloud-sandbox:latest', cpu: 0.5, memory_mb: 512, network: 'disabled', timeout_s: 30,
+  }});
+  expectStatus(r, 200, 'create env'); env = r.body;
+  eq(env.name, '契约测试环境', 'env name'); eq(env.cpu, 0.5, 'env cpu'); eq(env.memory_mb, 512, 'env memory');
+  eq(env.network, 'disabled', 'env network'); eq(env.timeout_s, 30, 'env timeout'); eq(env.is_default, false, 'env is_default');
+  r = await req('/api/v1/cloud/environments/' + env.id, { method: 'POST', body: { name: '契约测试环境 v2', cpu: 1, memory_mb: 768, timeout_s: 45 } });
+  expectStatus(r, 200, 'update env'); env = r.body;
+  eq(env.name, '契约测试环境 v2', 'env updated name'); eq(env.cpu, 1, 'env updated cpu'); eq(env.memory_mb, 768, 'env updated memory'); eq(env.timeout_s, 45, 'env updated timeout');
+  r = await req('/api/v1/cloud/environments?limit=100'); expectStatus(r, 200, 'list envs');
+  expect(r.body.data.some((x: any) => x.id === env.id), 'new env in list');
+});
+
+test('skill CRUD and version increment', async () => {
+  let r = await req('/api/v1/cloud/skills', { method: 'POST', body: { name: '契约测试技能', description: 'skill test', content: '# 技能\n请先验证。', enabled: true } });
+  expectStatus(r, 200, 'create skill'); skill = r.body;
+  eq(skill.name, '契约测试技能', 'skill name'); eq(skill.enabled, true, 'skill enabled'); eq(skill.version, 1, 'skill version');
+  r = await req('/api/v1/cloud/skills/' + skill.id, { method: 'POST', body: { name: '契约测试技能 v2', content: '# v2', enabled: false } });
+  expectStatus(r, 200, 'update skill'); eq(r.body.name, '契约测试技能 v2', 'skill updated name'); eq(r.body.enabled, false, 'skill disabled'); eq(r.body.version, 2, 'skill version bump');
+  r = await req('/api/v1/cloud/skills/' + skill.id, { method: 'DELETE' }); expectStatus(r, 200, 'delete skill'); eq(r.body.deleted, true, 'skill deleted flag');
+  r = await req('/api/v1/cloud/skills/' + skill.id); expectError(r, 404, 'not_found_error', 'deleted skill get');
+});
+
+test('memory store entries create/update/list and bound-store delete conflicts', async () => {
+  let r = await req('/api/v1/cloud/memory_stores', { method: 'POST', body: { name: '契约测试记忆库', description: 'memory test' } });
+  expectStatus(r, 200, 'create memory store'); memoryStore = r.body;
+  eq(memoryStore.name, '契约测试记忆库', 'memory store name');
+  r = await req('/api/v1/cloud/memory_stores/' + memoryStore.id + '/entries', { method: 'POST', body: { content: '执行前先验证。' } });
+  expectStatus(r, 200, 'add memory'); memoryEntry = r.body; eq(memoryEntry.content, '执行前先验证。', 'memory content'); eq(memoryEntry.type, 'memory', 'memory type');
+  r = await req('/api/v1/cloud/memory_stores/' + memoryStore.id + '/entries/' + memoryEntry.id, { method: 'POST', body: { content: '执行前一定要验证。' } });
+  expectStatus(r, 200, 'update memory'); eq(r.body.content, '执行前一定要验证。', 'updated memory content');
+  r = await req('/api/v1/cloud/memory_stores/' + memoryStore.id); expectStatus(r, 200, 'get memory store');
+  eq(r.body.entries.length, 1, 'memory entries length'); eq(r.body.entries[0].content, '执行前一定要验证。', 'memory entry persisted');
+});
+
+test('session create, update, idle cancel is a 200 no-op, archive semantics', async () => {
+  let r = await req('/api/v1/cloud/sessions', { method: 'POST', body: {
+    agent: agent.id, environment_id: env.id, memory_store_id: memoryStore.id, title: '契约绑定会话',
+    budget: { type: 'limit', max_credit_cost: '1.00' }, metadata: { tag: 'contract' },
+  }});
+  expectStatus(r, 200, 'create session'); sessionA = r.body;
+  expect(String(sessionA.id).startsWith('sess_'), 'session id prefix');
+  eq(sessionA.status, 'idle', 'session idle'); eq(sessionA.agent.id, agent.id, 'session agent'); eq(sessionA.agent.version, 2, 'session snapshots agent version');
+  eq(sessionA.environment_id, env.id, 'session environment'); eq(sessionA.memory_store_id, memoryStore.id, 'session memory store');
+  eq(sessionA.title, '契约绑定会话', 'session title'); eq(sessionA.usage.total_credits, 0, 'new session credits'); eq(sessionA.metadata.tag, 'contract', 'session metadata');
+  expect(Number(sessionA.budget?.max_credit_cost) === 1, 'session budget saved');
+
+  r = await req('/api/v1/cloud/sessions?agent_id=' + agent.id); expectStatus(r, 200, 'filter sessions');
+  expect(r.body.data.some((x: any) => x.id === sessionA.id), 'agent_id filter finds session');
+
+  r = await req('/api/v1/cloud/memory_stores/' + memoryStore.id, { method: 'DELETE' });
+  expectError(r, 409, 'conflict_error', 'delete bound memory store');
+
+  r = await req('/api/v1/cloud/sessions/' + sessionA.id, { method: 'POST', body: { title: '契约绑定会话·已更新', metadata: { tag: 'contract', edited: true }, budget: { type: 'limit', max_credit_cost: 2 } } });
+  expectStatus(r, 200, 'update session'); eq(r.body.title, '契约绑定会话·已更新', 'updated session title'); eq(r.body.metadata.edited, true, 'updated session metadata');
+  expect(Number(r.body.budget?.max_credit_cost) === 2, 'updated session budget');
+
+  r = await req('/api/v1/cloud/sessions/' + sessionA.id, { method: 'POST', body: { budget: { type: 'limit', max_credit_cost: 0 } } });
+  expectError(r, 400, 'invalid_request_error', 'reject non-positive budget update');
+  eq((await req('/api/v1/cloud/sessions/' + sessionA.id)).body.budget.max_credit_cost, 2, 'rejected budget update leaves budget intact');
+
+  r = await req('/api/v1/cloud/sessions/' + sessionA.id + '/cancel', { method: 'POST' });
+  expectStatus(r, 200, 'idle cancel status'); eq(r.body.status, 'canceling', 'idle cancel response'); eq(r.body.type, 'session', 'cancel type');
+  eq((await req('/api/v1/cloud/sessions/' + sessionA.id)).body.status, 'idle', 'idle cancel leaves status idle');
+
+  r = await req('/api/v1/cloud/sessions/' + sessionA.id + '/archive', { method: 'POST' });
+  expectStatus(r, 200, 'archive idle session'); expect(typeof r.body.archived_at === 'string' && r.body.archived_at.length > 0, 'archived_at set');
+  r = await req('/api/v1/cloud/sessions?limit=100'); expectStatus(r, 200, 'list sessions');
+  expect(!r.body.data.some((x: any) => x.id === sessionA.id), 'default session list excludes archived');
+  r = await req('/api/v1/cloud/sessions?limit=100&include_archived=true');
+  expect(r.body.data.some((x: any) => x.id === sessionA.id), 'include_archived includes session');
+  r = await req('/api/v1/cloud/sessions/' + sessionA.id + '/cancel', { method: 'POST' }); expectError(r, 404, 'not_found_error', 'cancel archived');
+  r = await req('/api/v1/cloud/sessions/' + sessionA.id, { method: 'DELETE' }); expectError(r, 409, 'conflict_error', 'delete archived');
+});
+
+test('event send/list validation and filters', async () => {
+  let r = await req('/api/v1/cloud/sessions', { method: 'POST', body: { agent: agent.id, environment_id: env.id, title: '事件契约会话' } });
+  expectStatus(r, 200, 'create event session'); sessionB = r.body;
+  r = await req('/api/v1/cloud/sessions/' + sessionB.id + '/events?limit=100'); expectStatus(r, 200, 'initial events');
+  eq(r.body.data.length, 0, 'new session has no events');
+
+  r = await req('/api/v1/cloud/sessions/' + sessionB.id + '/events', { method: 'POST', body: { events: [{ type: 'system.message', content: [{ type: 'text', text: '第一条系统消息' }] }] } });
+  expectStatus(r, 200, 'post system event 1'); eq(r.body.data.length, 1, 'one event response'); eventOne = r.body.data[0];
+  eq(eventOne.type, 'system.message', 'eventOne type'); expect(String(eventOne.id).startsWith('evt_'), 'event id prefix');
+  r = await req('/api/v1/cloud/sessions/' + sessionB.id + '/events', { method: 'POST', body: { events: [{ type: 'system.message', content: [{ type: 'text', text: '第二条系统消息' }] }] } });
+  expectStatus(r, 200, 'post system event 2'); eventTwo = r.body.data[0];
+
+  r = await req('/api/v1/cloud/sessions/' + sessionB.id + '/events?limit=100&order=asc'); expectStatus(r, 200, 'list events asc');
+  eq(r.body.data.length, 2, 'two events persisted'); eq(r.body.data[0].id, eventOne.id, 'ascending first event'); eq(r.body.data[1].id, eventTwo.id, 'ascending last event');
+  r = await req('/api/v1/cloud/sessions/' + sessionB.id + '/events?types=system.message&limit=1'); expectStatus(r, 200, 'list events filtered');
+  eq(r.body.data.length, 1, 'filter limit'); eq(r.body.has_more, true, 'has_more true'); expect(typeof r.body.next_page === 'string' && r.body.next_page.length > 0, 'next_page cursor');
+  r = await req('/api/v1/cloud/sessions/' + sessionB.id + '/events?limit=0'); expectError(r, 400, 'invalid_request_error', 'bad limit');
+
+  r = await req('/api/v1/cloud/sessions/' + sessionB.id + '/events', { method: 'POST', body: { events: [] } }); expectError(r, 400, 'invalid_request_error', 'empty event batch');
+  r = await req('/api/v1/cloud/sessions/' + sessionB.id + '/events', { method: 'POST', body: { events: [{ type: 'bogus.event' }] } }); expectError(r, 400, 'invalid_request_error', 'unknown event type');
+  r = await req('/api/v1/cloud/sessions/' + sessionB.id + '/events', { method: 'POST', body: { events: [{ type: 'user.message', content: [{}] }] } });
+  expectError(r, 400, 'invalid_request_error', 'empty user.message text');
+  eq((await req('/api/v1/cloud/sessions/' + sessionB.id + '/events?limit=100')).body.data.length, 2, 'rejected batches append nothing');
+});
+
+test('SSE: no-history default, Last-Event-ID backfill, live push', async () => {
+  const streamPath = '/api/v1/cloud/sessions/' + sessionB.id + '/events/stream';
+  let r = await req(streamPath, { headers: { 'Last-Event-ID': 'not-an-event-id' } });
+  expectError(r, 400, 'invalid_request_error', 'bad Last-Event-ID');
+  r = await req(streamPath, { headers: { 'Last-Event-ID': 'evt_missing000000000000000000000000' } });
+  expectError(r, 404, 'not_found_error', 'missing Last-Event-ID');
+
+  let sse = await startSse(streamPath);
+  eq(sse.status, 200, 'SSE status');
+  eq(await sse.waitFor(t => t.includes(': connected'), 2000), true, 'SSE connected comment');
+  expect(!sse.text.includes(eventOne.id) && !sse.text.includes(eventTwo.id), 'new SSE connection must not replay history');
+  sse.close();
+
+  sse = await startSse(streamPath, { 'Last-Event-ID': eventOne.id });
+  eq(await sse.waitFor(t => t.includes(': connected'), 2000), true, 'backfill connected');
+  expect(sse.text.includes(eventTwo.id), 'Last-Event-ID resumes after the given event');
+  expect(!sse.text.includes(eventOne.id), 'Last-Event-ID must not replay the given event itself');
+  sse.close();
+
+  sse = await startSse(streamPath);
+  eq(await sse.waitFor(t => t.includes(': connected'), 2000), true, 'live SSE connected');
+  r = await req('/api/v1/cloud/sessions/' + sessionB.id + '/events', { method: 'POST', body: { events: [{ type: 'system.message', content: [{ type: 'text', text: '第三条实时消息' }] }] } });
+  expectStatus(r, 200, 'post live event'); eventThree = r.body.data[0];
+  eq(await sse.waitFor(t => t.includes(eventThree.id), 3000), true, 'SSE should push a live event');
+  expect(sse.text.includes('event: system.message'), 'live SSE frame should carry named event');
+  sse.close();
+});
+
+test('console file API writes, lists, reads, blocks traversal and deletes', async () => {
+  let r = await req('/api/console/files/write', { method: 'POST', body: { session_id: sessionB.id, path: 'notes/contract.txt', content: 'hello from contract' } });
+  expectStatus(r, 200, 'file write');
+  r = await req('/api/console/files?session_id=' + sessionB.id); expectStatus(r, 200, 'file list');
+  expect(r.body.data.some((f: any) => f.path === 'notes/contract.txt'), 'listed file present');
+  r = await req('/api/console/files/read?session_id=' + sessionB.id + '&path=' + encodeURIComponent('notes/contract.txt')); expectStatus(r, 200, 'file read');
+  eq(r.body.content, 'hello from contract', 'file content roundtrip');
+  r = await req('/api/console/files/read?session_id=' + sessionB.id + '&path=' + encodeURIComponent('../etc/passwd'));
+  expect(r.status >= 400 && r.status < 500, 'traversal path should be rejected, got ' + r.status);
+  r = await req('/api/console/files/delete', { method: 'POST', body: { session_id: sessionB.id, path: 'notes/contract.txt' } }); expectStatus(r, 200, 'file delete');
+  r = await req('/api/console/files/read?session_id=' + sessionB.id + '&path=' + encodeURIComponent('notes/contract.txt')); expect(r.status === 404, 'deleted file read should be 404');
+});
+
+test('delete idle session is soft delete and disappears from list', async () => {
+  let r = await req('/api/v1/cloud/sessions/' + sessionB.id, { method: 'DELETE' });
+  expectStatus(r, 200, 'delete session'); eq(r.body.deleted, true, 'delete flag');
+  r = await req('/api/v1/cloud/sessions/' + sessionB.id); expectError(r, 404, 'not_found_error', 'get deleted session');
+  r = await req('/api/v1/cloud/sessions?limit=100+'); expectStatus(r, 200, 'list after delete');
+  expect(!r.body.data.some((x: any) => x.id === sessionB.id), 'deleted session hidden from list');
+});
+
+test('API key issuance works as Bearer and can be revoked', async () => {
+  let r = await req('/api/console/api-keys'); expectStatus(r, 200, 'list api keys'); expect(Array.isArray(r.body.data), 'api keys data array');
+  const before = r.body.data.length;
+  r = await req('/api/console/api-keys', { method: 'POST', body: { name: '合同测试 Key' } }); expectStatus(r, 200, 'create api key');
+  apiKeyToken = r.body.token; apiKeyRow = r.body.data;
+  expect(typeof apiKeyToken === 'string' && apiKeyToken.startsWith('yc_live_'), 'one-time token prefix');
+  expect(typeof apiKeyRow?.id === 'string' && apiKeyRow.id.length > 0, 'api key row');
+  expect(apiKeyRow.token === undefined, 'api key list must not expose plaintext token');
+  r = await req('/api/console/api-keys'); eq(r.body.data.length, before + 1, 'api key list count');
+  r = await req('/api/v1/cloud/agents', { cookie: false, headers: { Authorization: 'Bearer ' + apiKeyToken } });
+  expectStatus(r, 200, 'Bearer api key auth');
+  r = await req('/api/console/api-keys'); const used = r.body.data.find((k: any) => k.id === apiKeyRow.id); expect(!!used?.last_used_at, 'last_used_at updated');
+  r = await req('/api/console/api-keys/' + apiKeyRow.id, { method: 'DELETE' }); expectStatus(r, 200, 'revoke api key');
+  r = await req('/api/v1/cloud/agents', { cookie: false, headers: { Authorization: 'Bearer ' + apiKeyToken } });
+  expectError(r, 401, 'authentication_error', 'revoked API key');
+});
+
+test('console dashboard, usage and deployment list respond with usable shapes', async () => {
+  let r = await req('/api/console/dashboard'); expectStatus(r, 200, 'dashboard');
+  expect(typeof r.body.totals?.sessions === 'number' && typeof r.body.totals?.agents === 'number', 'dashboard totals');
+  expect(Array.isArray(r.body.recent_sessions) && Array.isArray(r.body.top_models) && Array.isArray(r.body.providers), 'dashboard arrays');
+  r = await req('/api/console/usage'); expectStatus(r, 200, 'usage');
+  expect(Array.isArray(r.body.by_day) && Array.isArray(r.body.by_model) && Array.isArray(r.body.ledger), 'usage arrays');
+  r = await req('/api/console/deployments'); expectStatus(r, 200, 'deployments');
+  expect(Array.isArray(r.body.data) && Array.isArray(r.body.runs), 'deployments shape');
+  r = await req('/api/console/webhooks'); expectStatus(r, 200, 'webhooks'); expect(Array.isArray(r.body.data), 'webhooks data');
+});
+
+async function main(): Promise<void> {
+  console.log('YangCloud contract tests — isolated data dir, mock-free control plane');
+  await startServer();
+  let passed = 0; let failed = 0;
+  try {
+    for (const [name, fn] of cases) {
+      try { await fn(); passed++; console.log('  ✓ ' + name); }
+      catch (e: any) { failed++; console.error('  ✗ ' + name + '\n    ' + String(e?.stack || e).split('\n').slice(0, 4).join('\n    ')); }
+    }
+  } finally {
+    await stopServer();
+  }
+  console.log('\nContract tests: ' + passed + ' passed, ' + failed + ' failed');
+  if (failed > 0) {
+    console.error('\nServer log tail:\n' + serverLog.slice(-3000));
+    process.exitCode = 1;
+  }
+}
+
+await main();

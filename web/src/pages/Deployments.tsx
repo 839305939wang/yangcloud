@@ -1,0 +1,118 @@
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { AlertCircle, CalendarClock, ChevronRight, Clock, Pencil, Play, Plus, RadioTower, RefreshCw, Trash2 } from 'lucide-react';
+import { consoleApi, errorMessage } from '../api';
+import { useApp } from '../store';
+import type { Deployment, DeploymentRun } from '../types';
+import { Button, ConfirmModal, EmptyState, Field, Modal, PageHeader, Pill, Switch, cx } from '../components';
+import { formatDateTime, intervalText, timeAgo } from '../util';
+
+type DepForm = { name: string; description: string; agent_id: string; environment_id: string; prompt: string; interval: string; enabled: boolean };
+
+export default function DeploymentsPage() {
+  const { boot, refreshBoot, toast } = useApp();
+  const navigate = useNavigate();
+  const [deployments, setDeployments] = useState<Deployment[]>([]);
+  const [runs, setRuns] = useState<DeploymentRun[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [formOpen, setFormOpen] = useState(false);
+  const [editing, setEditing] = useState<Deployment | null>(null);
+  const [form, setForm] = useState<DepForm>({ name: '', description: '', agent_id: '', environment_id: '', prompt: '', interval: '', enabled: true });
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [deleteTarget, setDeleteTarget] = useState<Deployment | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [runningId, setRunningId] = useState('');
+
+  async function load(quiet = false) {
+    if (!quiet) setLoading(true);
+    try { const res = await consoleApi<{ data: Deployment[]; runs: DeploymentRun[] }>('/deployments'); setDeployments(res.data || []); setRuns(res.runs || []); setError(''); }
+    catch (e) { setError(errorMessage(e)); }
+    finally { setLoading(false); }
+  }
+  useEffect(() => { void load(); const t = window.setInterval(() => { if (document.visibilityState === 'visible') void load(true); }, 15000); return () => window.clearInterval(t); }, []);
+  if (!boot) return null;
+
+  const agents = boot.agents.filter(a => !a.archived_at);
+  const environments = boot.environments.filter(e => !e.archived_at);
+
+  function openCreate() {
+    const ag = agents[0]; const env = environments.find(e => e.is_default) || environments[0];
+    setEditing(null); setForm({ name: '', description: '', agent_id: ag?.id || '', environment_id: env?.id || '', prompt: '', interval: '', enabled: true }); setFormError(''); setFormOpen(true);
+  }
+  function openEdit(d: Deployment) { setEditing(d); setForm({ name: d.name, description: d.description || '', agent_id: d.agent_id, environment_id: d.environment_id || '', prompt: d.prompt || '', interval: d.interval_minutes ? String(d.interval_minutes) : '', enabled: d.enabled }); setFormError(''); setFormOpen(true); }
+
+  async function save() {
+    if (!form.name.trim()) { setFormError('请填写部署名称。'); return; }
+    if (!form.agent_id) { setFormError('请选择一个智能体。'); return; }
+    if (!form.environment_id) { setFormError('请选择一个环境。'); return; }
+    if (!form.prompt.trim()) { setFormError('请写下每次运行要交给智能体的任务内容。'); return; }
+    let interval: number | null = null;
+    if (form.interval.trim()) { interval = Number(form.interval); if (!Number.isInteger(interval) || interval < 1 || interval > 10080) { setFormError('运行间隔必须是 1–10080 之间的整数（分钟），留空表示仅手动运行。'); return; } }
+    setSaving(true); setFormError('');
+    try {
+      const body = { name: form.name.trim(), description: form.description.trim(), agent_id: form.agent_id, environment_id: form.environment_id, prompt: form.prompt, interval_minutes: interval, enabled: form.enabled };
+      if (editing) await consoleApi('/deployments/' + editing.id, { method: 'POST', body }); else await consoleApi('/deployments', { method: 'POST', body });
+      await load(); toast(editing ? '部署已更新' : '部署已创建'); setFormOpen(false);
+    } catch (e) { setFormError(errorMessage(e)); }
+    finally { setSaving(false); }
+  }
+  async function toggle(d: Deployment) { try { await consoleApi('/deployments/' + d.id, { method: 'POST', body: { enabled: !d.enabled } }); await load(true); toast(!d.enabled ? '定时调度已开启' : '定时调度已暂停'); } catch (e) { toast(errorMessage(e), 'error'); } }
+  async function runNow(d: Deployment) {
+    setRunningId(d.id);
+    try { const res = await consoleApi<{ session_id: string }>('/deployments/' + d.id + '/run', { method: 'POST' }); toast('已开始运行，正在打开新会话…'); await refreshBoot(); navigate('/sessions/' + res.session_id); }
+    catch (e) { toast(errorMessage(e), 'error'); await load(true); }
+    finally { setRunningId(''); }
+  }
+  async function remove() { if (!deleteTarget) return; setDeleting(true); try { await consoleApi('/deployments/' + deleteTarget.id, { method: 'DELETE' }); await load(); toast('部署已删除'); setDeleteTarget(null); } catch (e) { toast(errorMessage(e), 'error'); } finally { setDeleting(false); } }
+
+  const runsFor = (id: string) => runs.filter(r => r.deployment_id === id).slice(0, 3);
+
+  return (
+    <div className="page">
+      <PageHeader eyebrow="AUTOMATION" title="部署" description="把一条任务交给智能体，让它按计划自动开始新的会话。每次运行都会创建独立 Session，保留完整的执行记录。"
+        actions={<><button type="button" className="btn btn-ghost btn-md" onClick={() => void load()}><RefreshCw size={15} /> 刷新</button><Button variant="primary" onClick={openCreate} disabled={agents.length === 0 || environments.length === 0}><Plus size={16} /> 新建部署</Button></>} />
+      <div className="notice notice-info"><CalendarClock size={16} /><span>定时调度由 YangCloud 服务进程每 20 秒检查一次，仅在服务运行时生效。最小间隔 1 分钟。部署目前支持固定间隔，不支持复杂的 cron 表达式。</span></div>
+      {error ? <div className="notice notice-error"><AlertCircle size={16} /><span>{error}</span><Button variant="ghost" size="sm" onClick={() => void load()}>重试</Button></div> : null}
+      {loading && deployments.length === 0 ? <div className="card panel"><div className="loading-block"><span className="spinner" /> 正在读取部署…</div></div> : deployments.length === 0 ? <div className="card panel"><EmptyState icon={<RadioTower size={28} />} title="还没有部署" description="创建一个部署，让智能体按固定间隔自动运行任务——例如每天整理资讯，或每小时检查一次状态。" action={<Button variant="primary" onClick={openCreate} disabled={agents.length === 0 || environments.length === 0}><Plus size={16} /> 新建部署</Button>} /></div> : (
+        <div className="deployment-list">
+          {deployments.map(d => {
+            const dsRuns = runsFor(d.id);
+            return <article key={d.id} className={cx('deployment-card card', !d.enabled && 'is-paused')}>
+              <div className="deployment-head">
+                <div className="deployment-title-wrap"><span className="deployment-icon"><RadioTower size={19} /></span><div><div className="deployment-title"><h2>{d.name}</h2><Pill tone={d.enabled ? 'green' : 'slate'}>{d.enabled ? '已启用' : '已暂停'}</Pill><Pill tone="blue">{intervalText(d.interval_minutes)}</Pill></div><p className="deployment-desc">{d.description || '没有填写说明。'}</p></div></div>
+                <div className="deployment-head-actions"><Button variant="primary" size="sm" loading={runningId === d.id} onClick={() => void runNow(d)}><Play size={14} fill="currentColor" /> 立即运行</Button><button className="icon-btn" aria-label="编辑部署" onClick={() => openEdit(d)}><Pencil size={15} /></button><button className="icon-btn danger" aria-label="删除部署" onClick={() => setDeleteTarget(d)}><Trash2 size={15} /></button></div>
+              </div>
+              <div className="deployment-body">
+                <div className="deployment-prompt"><span>任务提示词</span><pre>{d.prompt}</pre></div>
+                <div className="deployment-meta side">
+                  <div className="deployment-field"><span>执行智能体</span><b>{d.agent_name || d.agent_id}</b></div>
+                  <div className="deployment-field"><span>环境</span><b>{boot.environments.find(e => e.id === d.environment_id)?.name || d.environment_id || '默认'}</b></div>
+                  <div className="deployment-field"><span>上次运行</span><b>{d.last_run_at ? timeAgo(d.last_run_at) : '从未运行'}</b></div>
+                  <div className="deployment-field"><span>下次运行</span><b>{!d.enabled || !d.interval_minutes ? '已暂停 / 手动' : d.next_run_at ? formatDateTime(d.next_run_at) : '—'}</b></div>
+                </div>
+              </div>
+              <div className="deployment-foot">
+                <div className="deployment-switch"><Switch checked={d.enabled} onChange={() => void toggle(d)} label={'启用部署 ' + d.name} /><span>{d.enabled ? '定时调度已开启' : '定时调度已暂停'}</span></div>
+                <div className="deployment-runs">{dsRuns.length === 0 ? <span className="muted">还没有运行记录</span> : dsRuns.map(r => <button key={r.id} type="button" className="run-chip" onClick={() => r.session_id ? navigate('/sessions/' + r.session_id) : undefined}>{r.session_id ? '查看运行' : '运行失败'} · {timeAgo(r.created_at)} <ChevronRight size={13} /></button>)}</div>
+              </div>
+            </article>;
+          })}
+        </div>
+      )}
+
+      <Modal open={formOpen} onClose={() => setFormOpen(false)} title={editing ? '编辑部署' : '新建部署'} subtitle="每次触发都会用这里的提示词创建一个新的会话；不会复用上一次的上下文。" size="xl"
+        footer={<><Button variant="ghost" onClick={() => setFormOpen(false)}>取消</Button><Button variant="primary" loading={saving} onClick={() => void save()}>{editing ? '保存更改' : '创建部署'}</Button></>}>
+        <div className="form-grid">
+          <div className="grid-2"><Field label="部署名称" required><input className="input" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="例如：每日 AI 资讯简报" maxLength={200} /></Field><Field label="说明"><input className="input" value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="这个自动任务用来做什么？" /></Field></div>
+          <div className="grid-2"><Field label="执行智能体" required><select className="select" value={form.agent_id} onChange={e => setForm(f => ({ ...f, agent_id: e.target.value }))}>{agents.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select></Field><Field label="环境" required><select className="select" value={form.environment_id} onChange={e => setForm(f => ({ ...f, environment_id: e.target.value }))}>{environments.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}</select></Field></div>
+          <Field label="任务提示词" required hint="每次触发时作为用户消息发送给智能体。请写成自包含的指令。"><textarea className="textarea deployment-prompt-input" rows={6} value={form.prompt} onChange={e => setForm(f => ({ ...f, prompt: e.target.value }))} placeholder="请检查最新资讯，整理成 5 条要点…" spellCheck={false} /></Field>
+          <div className="grid-2"><Field label="运行间隔（分钟）" hint="留空表示仅手动运行。1–10080 分钟，例如 60 表示每小时。"><input className="input" type="number" min={1} max={10080} value={form.interval} onChange={e => setForm(f => ({ ...f, interval: e.target.value }))} placeholder="留空 = 仅手动运行" /></Field><div className="field"><label className="field-label">调度状态</label><div className="switch-line compact"><Switch checked={form.enabled} onChange={v => setForm(f => ({ ...f, enabled: v }))} label="启用定时调度" /><div><b>启用定时调度</b><small>关闭后仍可随时手动「立即运行」。</small></div></div></div></div>
+          {formError ? <div className="form-error" role="alert"><AlertCircle size={15} /> {formError}</div> : null}
+        </div>
+      </Modal>
+      <ConfirmModal open={!!deleteTarget} onClose={() => setDeleteTarget(null)} onConfirm={() => void remove()} title="删除这个部署？" description={<span>将永久删除部署 <b>{deleteTarget?.name}</b>。已经产生的历史会话和运行记录会保留，但之后不会再自动触发。</span>} confirmLabel="删除部署" danger loading={deleting} />
+    </div>
+  );
+}

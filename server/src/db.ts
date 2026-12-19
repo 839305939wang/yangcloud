@@ -1,0 +1,183 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { now, parseJson } from './util.ts';
+
+export const DATA_DIR = process.env.YANGCLOUD_DATA_DIR || path.resolve(process.cwd(), 'data');
+export const WORKSPACES_DIR = path.join(DATA_DIR, 'workspaces');
+export const SHARED_DIR = path.join(DATA_DIR, 'shared');
+fs.mkdirSync(WORKSPACES_DIR, { recursive: true });
+fs.mkdirSync(SHARED_DIR, { recursive: true });
+
+export const db = new DatabaseSync(path.join(DATA_DIR, 'yangcloud.db'));
+db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
+
+export function all<T = any>(sql: string, ...params: any[]): T[] { return db.prepare(sql).all(...params) as T[]; }
+export function get<T = any>(sql: string, ...params: any[]): T | undefined { return db.prepare(sql).get(...params) as T | undefined; }
+export function run(sql: string, ...params: any[]): { changes: number; lastInsertRowid: number } {
+  const r = db.prepare(sql).run(...params) as any; return { changes: r.changes ?? 0, lastInsertRowid: Number(r.lastInsertRowid ?? 0) };
+}
+export function exec(sql: string): void { db.exec(sql); }
+export function tx<T>(fn: () => T): T {
+  db.exec('BEGIN IMMEDIATE'); try { const r = fn(); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; }
+}
+
+export const DEFAULT_WORKSPACE = 'ws_local';
+
+export function initDb(): void {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS workspaces (id TEXT PRIMARY KEY, name TEXT NOT NULL, slug TEXT UNIQUE NOT NULL, created_at TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS agents (
+      id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, name TEXT NOT NULL, description TEXT NOT NULL DEFAULT '',
+      model TEXT NOT NULL, system_prompt TEXT NOT NULL DEFAULT '', temperature REAL NOT NULL DEFAULT 0.7,
+      color TEXT NOT NULL DEFAULT 'emerald', icon TEXT NOT NULL DEFAULT 'bot', skills TEXT NOT NULL DEFAULT '[]',
+      version INTEGER NOT NULL DEFAULT 1, archived_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS agent_versions (id TEXT PRIMARY KEY, agent_id TEXT NOT NULL, version INTEGER NOT NULL, snapshot TEXT NOT NULL, created_at TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS environments (
+      id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, name TEXT NOT NULL, description TEXT NOT NULL DEFAULT '',
+      image TEXT NOT NULL DEFAULT 'yangcloud-sandbox:latest', cpu REAL NOT NULL DEFAULT 1, memory_mb INTEGER NOT NULL DEFAULT 1536,
+      network TEXT NOT NULL DEFAULT 'enabled', timeout_s INTEGER NOT NULL DEFAULT 120, is_default INTEGER NOT NULL DEFAULT 0,
+      archived_at TEXT, last_used_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS skills (
+      id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, name TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', content TEXT NOT NULL,
+      enabled INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS memory_stores (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, name TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS memories (id TEXT PRIMARY KEY, store_id TEXT NOT NULL, content TEXT NOT NULL, created_at TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS secrets (
+      id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, name TEXT NOT NULL, ciphertext TEXT NOT NULL, iv TEXT NOT NULL, tag TEXT NOT NULL,
+      last4 TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS sessions (
+      id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, agent_id TEXT NOT NULL, environment_id TEXT,
+      memory_store_id TEXT, title TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'idle',
+      model TEXT, archived_at TEXT, metadata TEXT NOT NULL DEFAULT '{}', stop_reason TEXT,
+      total_credits REAL NOT NULL DEFAULT 0, input_tokens INTEGER NOT NULL DEFAULT 0, output_tokens INTEGER NOT NULL DEFAULT 0,
+      last_message_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_sessions_ws ON sessions(workspace_id, updated_at DESC);
+    CREATE TABLE IF NOT EXISTS turns (
+      id TEXT PRIMARY KEY, session_id TEXT NOT NULL, user_event_id TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'queued',
+      attempts INTEGER NOT NULL DEFAULT 0, error TEXT, cancel_requested INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL, started_at TEXT, ended_at TEXT
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_one_active_turn ON turns(session_id) WHERE status IN ('queued','running');
+    CREATE INDEX IF NOT EXISTS idx_turns_status ON turns(status, created_at);
+    CREATE TABLE IF NOT EXISTS events (
+      seq INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT UNIQUE NOT NULL, workspace_id TEXT, session_id TEXT NOT NULL,
+      turn_id TEXT, type TEXT NOT NULL, payload TEXT NOT NULL, created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_events_session ON events(session_id, seq);
+    CREATE TABLE IF NOT EXISTS chat_messages (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT NOT NULL, turn_id TEXT, role TEXT NOT NULL, content TEXT, tool_calls TEXT, tool_call_id TEXT, name TEXT, source_event_id TEXT UNIQUE, created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_chat_messages_session ON chat_messages(session_id, id);
+    CREATE TABLE IF NOT EXISTS usage_ledger (
+      id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, session_id TEXT, agent_id TEXT, turn_id TEXT, model_key TEXT NOT NULL,
+      provider TEXT NOT NULL, model TEXT NOT NULL, request_id TEXT, input_tokens INTEGER NOT NULL DEFAULT 0,
+      cached_input_tokens INTEGER NOT NULL DEFAULT 0, output_tokens INTEGER NOT NULL DEFAULT 0, reasoning_tokens INTEGER NOT NULL DEFAULT 0,
+      credits REAL NOT NULL DEFAULT 0, cost_usd REAL NOT NULL DEFAULT 0, latency_ms INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_usage_ws ON usage_ledger(workspace_id, created_at DESC);
+    CREATE TABLE IF NOT EXISTS deployments (
+      id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, name TEXT NOT NULL, agent_id TEXT NOT NULL, prompt TEXT NOT NULL DEFAULT '',
+      interval_minutes INTEGER, enabled INTEGER NOT NULL DEFAULT 1, last_run_at TEXT, next_run_at TEXT,
+      created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS deployment_runs (id TEXT PRIMARY KEY, deployment_id TEXT NOT NULL, session_id TEXT, status TEXT NOT NULL, created_at TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS webhooks (
+      id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, name TEXT NOT NULL, url TEXT NOT NULL, events TEXT NOT NULL DEFAULT '[]',
+      enabled INTEGER NOT NULL DEFAULT 1, last_status INTEGER, last_delivery_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS webhook_deliveries (id TEXT PRIMARY KEY, webhook_id TEXT NOT NULL, event_type TEXT NOT NULL, status_code INTEGER, ok INTEGER NOT NULL, created_at TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS api_keys (
+      id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, name TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE, prefix TEXT NOT NULL,
+      last4 TEXT NOT NULL, created_at TEXT NOT NULL, last_used_at TEXT
+    );
+    CREATE TABLE IF NOT EXISTS model_status (model_key TEXT PRIMARY KEY, available INTEGER NOT NULL, status TEXT NOT NULL, message TEXT, checked_at TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS settings (workspace_id TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY (workspace_id, key));
+  `);
+  migrate();
+  seed();
+  ensureAgentVersions();
+}
+
+function ensureColumn(table: string, column: string, definition: string): void {
+  const cols = all<{ name: string }>('PRAGMA table_info(' + table + ')');
+  if (!cols.some(c => c.name === column)) db.exec('ALTER TABLE ' + table + ' ADD COLUMN ' + column + ' ' + definition);
+}
+
+function migrate(): void {
+  ensureColumn('agents', 'tools', "TEXT NOT NULL DEFAULT '[]'");
+  ensureColumn('agents', 'mcp_servers', "TEXT NOT NULL DEFAULT '[]'");
+  ensureColumn('agents', 'metadata', "TEXT NOT NULL DEFAULT '{}'");
+  ensureColumn('agents', 'multiagent', 'TEXT');
+  ensureColumn('agents', 'effort', 'TEXT');
+  ensureColumn('agents', 'context_window', 'INTEGER');
+  ensureColumn('sessions', 'agent_version', 'INTEGER');
+  ensureColumn('sessions', 'deleted_at', 'TEXT');
+  ensureColumn('sessions', 'budget', 'TEXT');
+  ensureColumn('sessions', 'environment_variables', "TEXT NOT NULL DEFAULT '{}'");
+  ensureColumn('sessions', 'resources', "TEXT NOT NULL DEFAULT '[]'");
+  ensureColumn('sessions', 'vault_ids', "TEXT NOT NULL DEFAULT '[]'");
+  ensureColumn('sessions', 'agent_snapshot', 'TEXT');
+  ensureColumn('sessions', 'active_seconds', 'INTEGER NOT NULL DEFAULT 0');
+  ensureColumn('sessions', 'model_credits', 'REAL NOT NULL DEFAULT 0');
+  ensureColumn('sessions', 'sandbox_runtime_credits', 'REAL NOT NULL DEFAULT 0');
+  ensureColumn('sessions', 'tool_credits', "TEXT NOT NULL DEFAULT '{}'");
+  ensureColumn('deployments', 'environment_id', 'TEXT');
+  ensureColumn('deployments', 'agent_version', 'INTEGER');
+  ensureColumn('deployments', 'description', "TEXT NOT NULL DEFAULT ''");
+  ensureColumn('webhooks', 'secret', 'TEXT');
+  ensureColumn('skills', 'version', 'INTEGER NOT NULL DEFAULT 1');
+  ensureColumn('memories', 'updated_at', 'TEXT');
+}
+
+export function ensureAgentVersions(): void {
+  for (const a of all<any>('SELECT * FROM agents ORDER BY created_at ASC')) {
+    if (!get('SELECT 1 AS x FROM agent_versions WHERE agent_id = ? AND version = ?', a.id, a.version)) {
+      run('INSERT INTO agent_versions (id, agent_id, version, snapshot, created_at) VALUES (?, ?, ?, ?, ?)', 'agv_' + a.id.replace(/^.*_/, '') + '_' + a.version, a.id, a.version, JSON.stringify(a), a.updated_at || now());
+    }
+  }
+}
+
+const DEFAULT_PROMPT = '你是 YangCloud 上的一名全能云端工程师。你可以使用 Bash、Read、Write、Edit、Glob、Grep 在隔离沙箱的 /workspace 中工作。\n\n工作原则：\n1. 先理解用户目标，必要时检查当前工作区。\n2. 主动完成实现，不要只给建议；用工具实际写入、运行并验证。\n3. 改动简洁、可靠，保留已有用户成果。\n4. 最终用中文清楚总结产物、验证结果与下一步。\n5. 不要伪造工具执行结果。';
+
+export function seed(): void {
+  const ts = now();
+  if (!get('SELECT 1 AS x FROM workspaces WHERE id = ?', DEFAULT_WORKSPACE)) {
+    run('INSERT INTO workspaces (id, name, slug, created_at) VALUES (?, ?, ?, ?)', DEFAULT_WORKSPACE, '个人工作区', 'local', ts);
+  }
+  if (!get('SELECT 1 AS x FROM environments WHERE workspace_id = ?', DEFAULT_WORKSPACE)) {
+    run(`INSERT INTO environments (id, workspace_id, name, description, image, cpu, memory_mb, network, timeout_s, is_default, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`, 'env_general', DEFAULT_WORKSPACE, '通用开发环境', 'Node.js 22 · Python 3 · Git · curl · ripgrep。适合绝大多数软件工程任务。', 'yangcloud-sandbox:latest', 1, 1536, 'enabled', 120, ts, ts);
+    run(`INSERT INTO environments (id, workspace_id, name, description, image, cpu, memory_mb, network, timeout_s, is_default, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`, 'env_fast', DEFAULT_WORKSPACE, '轻量分析环境', '更少的资源占用，适合数据整理、文本处理与快速脚本。', 'yangcloud-sandbox:latest', 0.5, 768, 'enabled', 90, ts, ts);
+  }
+  if (!get('SELECT 1 AS x FROM agents WHERE workspace_id = ?', DEFAULT_WORKSPACE)) {
+    run(`INSERT INTO agents (id, workspace_id, name, description, model, system_prompt, temperature, color, icon, version, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`, 'agt_fullstack', DEFAULT_WORKSPACE, '全栈工程师', '从零搭建、修改并验证你的产品与代码。', 'opencode-go:deepseek-v4.1-flash', DEFAULT_PROMPT, 0.7, 'emerald', 'code', ts, ts);
+    run(`INSERT INTO agents (id, workspace_id, name, description, model, system_prompt, temperature, color, icon, version, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`, 'agt_researcher', DEFAULT_WORKSPACE, '产品研究员', '把模糊的问题变成有证据、有结论的研究报告。', 'opencode-go:qwen3.8-max', DEFAULT_PROMPT + '\n\n你擅长拆解问题、组织资料、识别不确定性，并用清晰的结构交付可直接使用的文档。', 0.6, 'violet', 'search', ts, ts);
+  }
+  if (!get('SELECT 1 AS x FROM skills WHERE workspace_id = ?', DEFAULT_WORKSPACE)) {
+    run('INSERT INTO skills (id, workspace_id, name, description, content, enabled, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 1, ?, ?)', 'skl_review', DEFAULT_WORKSPACE, '代码评审清单', '在交付前检查可维护性、边界与测试。', '交付代码前执行一轮评审：\n- 是否覆盖正常路径与边界条件？\n- 错误是否被妥善处理，不会静默失败？\n- 命名与结构是否足够清晰？\n- 是否运行了能得到真实反馈的验证？\n把发现的问题修正后再给用户总结。', ts, ts);
+    run('INSERT INTO skills (id, workspace_id, name, description, content, enabled, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 1, ?, ?)', 'skl_report', DEFAULT_WORKSPACE, '结构化写作', '让报告结论先行、层次分明。', '写报告时先给出一句话结论，再给关键证据。使用小标题组织内容，明确区分事实、假设与建议。避免空话。', ts, ts);
+  }
+  if (!get('SELECT 1 AS x FROM memory_stores WHERE workspace_id = ?', DEFAULT_WORKSPACE)) {
+    run('INSERT INTO memory_stores (id, workspace_id, name, description, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)', 'mem_default', DEFAULT_WORKSPACE, '个人偏好', '跨会话记住你的协作习惯。', ts, ts);
+    run('INSERT INTO memories (id, store_id, content, created_at) VALUES (?, ?, ?, ?)', 'mry_language', 'mem_default', '默认用简体中文沟通；交付代码时附带简短的运行方式。', ts);
+    run('INSERT INTO memories (id, store_id, content, created_at) VALUES (?, ?, ?, ?)', 'mry_verify', 'mem_default', '声称完成之前，先用真实运行或测试验证关键路径。', ts);
+  }
+  if (!get('SELECT 1 AS x FROM settings WHERE workspace_id = ? AND key = ?', DEFAULT_WORKSPACE, 'seeded_at')) {
+    run('INSERT INTO settings (workspace_id, key, value) VALUES (?, ?, ?)', DEFAULT_WORKSPACE, 'seeded_at', ts);
+  }
+}
+
+export function workspace(id: string = DEFAULT_WORKSPACE): any { return get('SELECT * FROM workspaces WHERE id = ?', id); }
+export function listEnvironments(): any[] { return all('SELECT * FROM environments WHERE workspace_id = ? AND archived_at IS NULL ORDER BY is_default DESC, created_at ASC', DEFAULT_WORKSPACE); }
+export function getAgent(id: string): any { const a = get('SELECT * FROM agents WHERE id = ? AND workspace_id = ?', id, DEFAULT_WORKSPACE); return a ? hydrateAgent(a) : undefined; }
+export function hydrateAgent(a: any): any { return { ...a, skills: parseJson(a.skills, []) }; }
+export function listAgents(): any[] { return all('SELECT * FROM agents WHERE workspace_id = ? AND archived_at IS NULL ORDER BY updated_at DESC', DEFAULT_WORKSPACE).map(hydrateAgent); }

@@ -1,0 +1,79 @@
+import { all, get } from './db.ts';
+import { parseJson } from './util.ts';
+function J(v:any,fb:any){ if(typeof v==='string') return parseJson(v,fb); return v ?? fb; }
+import { getModelInfo } from './model-catalog.ts';
+
+export function agentToolset(tools: any): any[] {
+  const t = parseJson(tools, []);
+  if (Array.isArray(t) && t.length) return t;
+  return [{ type: 'agent_toolset_20260401', enabled_tools: ['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep'] }];
+}
+
+export function publicAgent(a: any): any {
+  if (!a) return null;
+  const info = getModelInfo(a.model);
+  return {
+    id: a.id, type: 'agent', name: a.name, description: a.description || '', model: a.model,
+    system: a.system_prompt || '', tools: agentToolset(a.tools), mcp_servers: J(a.mcp_servers, []),
+    skills: J(a.skills, []), metadata: J(a.metadata, {}), multiagent: J(a.multiagent, null),
+    version: a.version, archived_at: a.archived_at || null, created_at: a.created_at, updated_at: a.updated_at,
+    effort: a.effort || null, context_window: a.context_window || info?.context_window || null,
+    _ui: { color: a.color || 'emerald', icon: a.icon || 'bot', temperature: a.temperature ?? 0.7, model_name: info?.name || a.model, provider: info?.provider || '', provider_name: info?.provider_name || '', availability: info?.availability || 'unknown' },
+  };
+}
+
+export function nestedAgent(a: any): any {
+  if (!a) return null;
+  const info = getModelInfo(a.model);
+  return {
+    id: a.id, type: 'agent', version: a.version || 1, name: a.name, description: a.description || '',
+    model: { id: a.model, effective_context_window: a.context_window || info?.context_window || 0 },
+    system: a.system_prompt || '', tools: agentToolset(a.tools), skills: J(a.skills, []), mcp_servers: J(a.mcp_servers, []),
+  };
+}
+
+export function sessionPublic(s: any): any {
+  const snapshot: any = parseJson<any>(s.agent_snapshot, null) || get('SELECT * FROM agents WHERE id = ?', s.agent_id) || { id: s.agent_id, name: '未知智能体', model: s.model || '', system_prompt: '' };
+  const created = Date.parse(s.created_at);
+  const duration = Number.isFinite(created) ? Math.max(0, Math.floor((Date.now() - created) / 1000)) : 0;
+  const info = getModelInfo(s.model || snapshot.model || '');
+  return {
+    id: s.id, type: 'session', agent: nestedAgent(snapshot), environment_id: s.environment_id || null,
+    title: s.title || '', status: s.deleted_at ? 'terminated' : s.status, metadata: J(s.metadata, {}),
+    resources: J(s.resources, []), vault_ids: J(s.vault_ids, []), deployment_id: null, outcome_evaluations: [],
+    stats: { active_seconds: Math.round(s.active_seconds || 0), duration_seconds: duration },
+    environment_variables: J(s.environment_variables, {}), archived_at: s.archived_at || null,
+    created_at: s.created_at, updated_at: s.updated_at,
+    usage: { model_credits: Number(s.model_credits || 0), sandbox_runtime_credits: Number(s.sandbox_runtime_credits || 0), tool_credits: J(s.tool_credits, {}), total_credits: Number(s.total_credits || 0) },
+    // Console presentation extras; not required for API clients.
+    stop_reason: parseJson(s.stop_reason, null), memory_store_id: s.memory_store_id || null,
+    budget: parseJson(s.budget, null), last_message_at: s.last_message_at || null, input_tokens: s.input_tokens || 0, output_tokens: s.output_tokens || 0,
+    _ui: { model_key: s.model || snapshot.model || '', model_name: info?.name || s.model || '', provider_name: info?.provider_name || '', color: snapshot.color || 'emerald', icon: snapshot.icon || 'bot', agent_name: snapshot.name || '', active_seconds_raw: s.active_seconds || 0 },
+  };
+}
+
+export function publicEnvironment(e: any): any {
+  return {
+    id: e.id, type: 'environment', name: e.name, description: e.description || '', image: e.image, cpu: e.cpu, memory_mb: e.memory_mb,
+    network: e.network, timeout_s: e.timeout_s, is_default: !!e.is_default, archived_at: e.archived_at || null,
+    last_used_at: e.last_used_at || null, created_at: e.created_at, updated_at: e.updated_at,
+  };
+}
+
+export function publicSkill(s: any): any {
+  return { id: s.id, type: 'skill', name: s.name, description: s.description || '', content: s.content, enabled: !!s.enabled, version: s.version || 1, created_at: s.created_at, updated_at: s.updated_at };
+}
+
+export function publicMemoryStore(st: any): any {
+  const entries = all<any>('SELECT * FROM memories WHERE store_id = ? ORDER BY created_at ASC', st.id);
+  return { id: st.id, type: 'memory_store', name: st.name, description: st.description || '', entries_count: entries.length, entries: entries.map(m => ({ id: m.id, content: m.content, created_at: m.created_at, updated_at: m.updated_at || m.created_at })), created_at: st.created_at, updated_at: st.updated_at };
+}
+
+export function publicDeployment(d: any): any {
+  const a = get<any>('SELECT * FROM agents WHERE id = ?', d.agent_id);
+  return { id: d.id, type: 'deployment', name: d.name, description: d.description || '', agent_id: d.agent_id, agent_name: a?.name || '', environment_id: d.environment_id || null, prompt: d.prompt || '', interval_minutes: d.interval_minutes || null, enabled: !!d.enabled, last_run_at: d.last_run_at || null, next_run_at: d.next_run_at || null, created_at: d.created_at, updated_at: d.updated_at };
+}
+
+export function listResponse(data: any[], total: number, offset: number, limit: number): any {
+  return { data, first_id: data[0]?.id ?? null, last_id: data[data.length - 1]?.id ?? null, has_more: offset + data.length < total, next_page: offset + data.length < total ? String(offset + data.length) : null };
+}

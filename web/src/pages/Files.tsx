@@ -1,0 +1,137 @@
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { AlertCircle, ChevronRight, FileText, Folder, FolderOpen, HardDrive, Plus, RefreshCw, Save, Trash2 } from 'lucide-react';
+import { cloudApi, errorMessage } from '../api';
+import type { FileEntry, Session } from '../types';
+import { Button, ConfirmModal, EmptyState, Field, Modal, PageHeader, Pill, cx } from '../components';
+import { num, timeAgo } from '../util';
+
+type FileRead = { path: string; content: string; size: number; binary: boolean; truncated: boolean; session_id: string };
+
+function fileSize(n: number): string { if (n < 1024) return n + ' B'; if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB'; return (n / 1024 / 1024).toFixed(1) + ' MB'; }
+
+export default function FilesPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const sessionParam = searchParams.get('session') || '';
+  const [sessions, setSessions] = useState<Session[]>([]);
+  const [sessionsLoaded, setSessionsLoaded] = useState(false);
+  const [files, setFiles] = useState<FileEntry[]>([]);
+  const [filesLoading, setFilesLoading] = useState(false);
+  const [selectedPath, setSelectedPath] = useState('');
+  const [file, setFile] = useState<FileRead | null>(null);
+  const [editorValue, setEditorValue] = useState('');
+  const [fileLoading, setFileLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [epoch, setEpoch] = useState(0);
+  const [error, setError] = useState('');
+  const [fileError, setFileError] = useState('');
+  const [newOpen, setNewOpen] = useState(false);
+  const [newPath, setNewPath] = useState('');
+  const [newContent, setNewContent] = useState('');
+  const [newError, setNewError] = useState('');
+  const [creating, setCreating] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [filter, setFilter] = useState('');
+
+  const currentSession = sessions.find(s => s.id === sessionParam) || null;
+
+  useEffect(() => {
+    let alive = true;
+    cloudApi<{ data: Session[] }>('/sessions?limit=100&order=desc&include_archived=true').then(res => { if (alive) { setSessions(res.data || []); setSessionsLoaded(true); } }).catch(e => { if (alive) { setSessions([]); setSessionsLoaded(true); setError(errorMessage(e)); } });
+    return () => { alive = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!sessionsLoaded) return;
+    if (sessions.length === 0) return;
+    if (!sessionParam || !sessions.some(s => s.id === sessionParam)) { const next = new URLSearchParams(searchParams); next.set('session', sessions[0].id); setSearchParams(next, { replace: true }); }
+  }, [sessionsLoaded, sessions, sessionParam, searchParams, setSearchParams]);
+
+  useEffect(() => { setSelectedPath(''); setFile(null); setError(''); setFilter(''); }, [sessionParam]);
+
+  useEffect(() => {
+    if (!sessionParam) { setFiles([]); return; }
+    let alive = true; setFilesLoading(true);
+    cloudApi<{ data: FileEntry[] }>('/files?session_id=' + encodeURIComponent(sessionParam)).then(res => { if (alive) { const list = res.data || []; setFiles(list); setSelectedPath(prev => prev && list.some(f => f.path === prev) ? prev : ''); setError(''); } }).catch(e => { if (alive) setError(errorMessage(e)); }).finally(() => { if (alive) setFilesLoading(false); });
+    return () => { alive = false; };
+  }, [sessionParam, epoch]);
+
+  useEffect(() => {
+    if (!sessionParam || !selectedPath) { setFile(null); setEditorValue(''); return; }
+    let alive = true; setFileLoading(true); setFileError('');
+    cloudApi<FileRead>('/files/read?session_id=' + encodeURIComponent(sessionParam) + '&path=' + encodeURIComponent(selectedPath)).then(res => { if (alive) { setFile(res); setEditorValue(res.content || ''); } }).catch(e => { if (alive) { setFileError(errorMessage(e)); setFile(null); } }).finally(() => { if (alive) setFileLoading(false); });
+    return () => { alive = false; };
+  }, [sessionParam, selectedPath, epoch]);
+
+  const dirty = !!file && editorValue !== file.content;
+  const readOnly = !!file && (file.binary || file.truncated);
+  const visibleFiles = filter.trim() ? files.filter(f => f.path.toLowerCase().includes(filter.trim().toLowerCase())) : files;
+
+  function chooseSession(id: string) { const next = new URLSearchParams(searchParams); next.set('session', id); setSearchParams(next); }
+  function chooseFile(path: string) { if (dirty && !window.confirm('当前文件有未保存的修改，切换文件会丢失这些修改。继续吗？')) return; setSelectedPath(path); }
+  async function saveFile() {
+    if (!file || !sessionParam || readOnly) return; setSaving(true); setFileError('');
+    try { await cloudApi('/files/write', { method: 'POST', body: { session_id: sessionParam, path: file.path, content: editorValue } }); setEpoch(e => e + 1); setEditorValue(v => v); }
+    catch (e) { setFileError(errorMessage(e)); }
+    finally { setSaving(false); }
+  }
+  async function createFile() {
+    let path = newPath.trim().replace(/^\/+/, ''); if (!path) { setNewError('请输入文件路径，例如 notes/plan.md'); return; }
+    if (path.includes('..')) { setNewError('路径不能包含 ..。'); return; }
+    setCreating(true); setNewError('');
+    try { const res = await cloudApi<{ path: string }>('/files/write', { method: 'POST', body: { session_id: sessionParam, path, content: newContent } }); setNewOpen(false); setEpoch(e => e + 1); setSelectedPath(res.path || path); }
+    catch (e) { setNewError(errorMessage(e)); }
+    finally { setCreating(false); }
+  }
+  async function deleteFile() {
+    if (!file) return; setDeleting(true);
+    try { await cloudApi('/files/delete', { method: 'POST', body: { session_id: sessionParam, path: file.path } }); setDeleteOpen(false); setSelectedPath(''); setFile(null); setEpoch(e => e + 1); }
+    catch (e) { setFileError(errorMessage(e)); setDeleteOpen(false); }
+    finally { setDeleting(false); }
+  }
+
+  const brand = 'files-page';
+  return (
+    <div className={brand + ' page'}>
+      <PageHeader eyebrow="WORKSPACE" title="文件" description="浏览器里的实际工作区。智能体在 /workspace 中生成、修改的文件会持久保存在本机，沙箱停止后仍可查看。" actions={<><button type="button" className="btn btn-ghost btn-md" onClick={() => setEpoch(e => e + 1)}><RefreshCw size={15} /> 刷新</button><Button variant="primary" disabled={!sessionParam} onClick={() => { setNewPath(''); setNewContent(''); setNewError(''); setNewOpen(true); }}><Plus size={16} /> 新建文件</Button></>} />
+
+      {sessionsLoaded && sessions.length === 0 ? <div className="card panel"><EmptyState icon={<FolderOpen size={28} />} title="还没有可浏览的工作区" description="每个会话有独立的工作区。先创建一个会话并让它开始工作，文件会出现在这里。" action={<Link to="/sessions?new=1" className="btn btn-primary btn-md">新建会话</Link>} /></div> : (
+        <div className="file-layout">
+          <aside className="file-side card">
+            <div className="file-side-head"><div className="eyebrow">工作区</div><select className="select" value={sessionParam} onChange={e => chooseSession(e.target.value)} aria-label="选择会话工作区">{sessions.map(s => <option key={s.id} value={s.id}>{s.title || '未命名会话'} · {s.id.slice(-6)}</option>)}</select>{currentSession ? <div className="file-session-meta"><span className="status-dot offline" /> {currentSession.agent?.name || currentSession._ui?.agent_name || '智能体'} · {timeAgo(currentSession.updated_at)} 更新</div> : null}</div>
+            <div className="file-toolbar"><div className="search-box small"><FileText size={14} /><input value={filter} onChange={e => setFilter(e.target.value)} placeholder="筛选路径…" aria-label="筛选文件路径" /></div></div>
+            {filesLoading ? <div className="file-list-loading"><span className="spinner" /> 正在读取…</div> : visibleFiles.length === 0 ? <div className="file-list-empty"><Folder size={22} /><span>{files.length === 0 ? '工作区还是空的' : '没有匹配的文件'}</span><small>{files.length === 0 ? '让智能体写入文件，或点击右上角新建。' : '换一个关键词看看。'}</small></div> : (
+              <div className="file-tree">
+                {visibleFiles.map(f => {
+                  const isDir = f.kind === 'directory' || f.path.endsWith('/');
+                  const depth = (f.path.match(/\//g) || []).length;
+                  return isDir ? <div key={f.path} className="file-tree-dir" style={{ paddingLeft: 12 + depth * 14 }}><Folder size={15} /><span>{f.name}</span></div> : <button key={f.path} type="button" className={cx('file-tree-item', selectedPath === f.path && 'active')} style={{ paddingLeft: 12 + depth * 14 }} onClick={() => chooseFile(f.path)}><FileText size={15} /><span>{f.name}</span><small>{f.ext ? f.ext.toUpperCase() : fileSize(f.size)}</small></button>;
+                })}
+              </div>
+            )}
+            <div className="file-side-foot"><HardDrive size={13} /> 文件保存在会话独立的工作区目录中</div>
+          </aside>
+
+          <section className="file-main card">
+            {!sessionParam ? <div className="loading-block"><span className="spinner" /> 正在准备工作区…</div> : fileLoading ? <div className="loading-block"><span className="spinner" /> 正在打开文件…</div> : !selectedPath ? <EmptyState icon={<FolderOpen size={28} />} title={files.length ? '从左侧选择一个文件' : '这个工作区是空的'} description={files.length ? '选择文件查看内容，或编辑后保存。' : '让智能体开始写文件，或点击「新建文件」直接创建一个。'} action={files.length ? undefined : <Button variant="primary" size="sm" onClick={() => { setNewPath(''); setNewContent(''); setNewError(''); setNewOpen(true); }}><Plus size={14} /> 新建文件</Button>} /> : fileError && !file ? <div className="notice notice-error"><AlertCircle size={16} /><span>{fileError}</span></div> : file ? <>
+              <div className="file-main-head">
+                <div className="file-path"><span className="file-path-root">/workspace</span><ChevronRight size={14} /><span>{file.path}</span></div>
+                <div className="file-head-actions">{dirty ? <Pill tone="amber">未保存</Pill> : <Pill tone="slate">已保存</Pill>}<Button variant="secondary" size="sm" disabled={!dirty || saving || readOnly} loading={saving} onClick={() => void saveFile()}><Save size={14} /> 保存</Button><button type="button" className="icon-btn danger" aria-label="删除文件" onClick={() => setDeleteOpen(true)}><Trash2 size={15} /></button></div>
+              </div>
+              <div className="file-info-bar"><span><FileText size={14} /> {file.binary ? '二进制文件' : '文本文件'}</span><span>{fileSize(file.size)}</span>{file.truncated ? <span className="file-warn">仅显示前 128 KB，当前为只读预览</span> : null}{file.binary ? <span className="file-warn">二进制内容不支持在浏览器中编辑</span> : null}</div>
+              {file.binary ? <div className="file-binary"><FileText size={36} /><h3>这是一个二进制文件</h3><p>可以在沙箱中通过命令行处理它，这里暂不支持预览与编辑。</p><code>{file.path}</code></div> : <textarea className="file-editor" spellCheck={false} value={editorValue} readOnly={readOnly} onChange={e => setEditorValue(e.target.value)} aria-label="文件内容编辑器" />}
+              {fileError ? <div className="form-error file-error"><AlertCircle size={15} /> {fileError}</div> : null}
+              <div className="file-main-foot"><span>{dirty ? '有修改尚未保存' : readOnly ? '只读预览' : '在文本编辑器中直接修改；保存后智能体下一次调用 Read 会看到新内容。'}</span><span>{num(editorValue.length)} 字符</span></div>
+            </> : <div className="loading-block"><span className="spinner" /> 正在打开文件…</div>}
+          </section>
+        </div>
+      )}
+
+      <Modal open={newOpen} onClose={() => setNewOpen(false)} title="新建文件" subtitle={'将在 ' + (currentSession?.title || '当前会话') + ' 的 /workspace 下创建。'} footer={<><Button variant="ghost" onClick={() => setNewOpen(false)}>取消</Button><Button variant="primary" loading={creating} onClick={() => void createFile()}>创建文件</Button></>}>
+        <div className="form-grid"><Field label="文件路径" required hint="相对 /workspace。可以包含子目录，例如 notes/todo.md。"><input className="input mono-input" value={newPath} onChange={e => setNewPath(e.target.value)} placeholder="notes/plan.md" autoFocus /></Field><Field label="初始内容"><textarea className="textarea file-new-content" rows={6} value={newContent} onChange={e => setNewContent(e.target.value)} placeholder="可以留空，之后再编辑。" spellCheck={false} /></Field>{newError ? <div className="form-error"><AlertCircle size={15} /> {newError}</div> : null}</div>
+      </Modal>
+      <ConfirmModal open={deleteOpen} onClose={() => setDeleteOpen(false)} onConfirm={() => void deleteFile()} title="删除这个文件？" description={<span>将永久删除 <b>{file?.path}</b>。这个操作不能撤销。</span>} confirmLabel="删除文件" danger loading={deleting} />
+    </div>
+  );
+}

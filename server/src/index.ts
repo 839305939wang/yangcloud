@@ -2,9 +2,11 @@ import { initDb } from './db.ts';
 import { recoverTurns, shutdownRunners } from './runner.ts';
 import { createApp, runDueDeployments } from './api.ts';
 import { cleanupOrphanSandboxes } from './sandbox.ts';
+import { startWebhookWorker, stopWebhookWorker } from './webhooks.ts';
 
 initDb();
 recoverTurns();
+startWebhookWorker();
 
 const app = createApp();
 const PORT = Number(process.env.PORT || 4310);
@@ -23,6 +25,7 @@ async function shutdown(signal: string): Promise<void> {
   if (closing) return; closing = true;
   console.log('[yangcloud] ' + signal + ' received; shutting down...');
   clearInterval(deployTimer);
+  stopWebhookWorker();
   await shutdownRunners().catch(() => {});
   await new Promise<void>(resolve => server.close(() => resolve()));
   process.exit(0);

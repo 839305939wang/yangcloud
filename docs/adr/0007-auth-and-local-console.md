@@ -1,6 +1,8 @@
 # ADR-0007 · 本地 console cookie 与一次性 API Key 的认证边界
 
-- 状态：Accepted · 2026-12-19 · 关联：[04 API](../04-API-AND-COMPATIBILITY.md)、`server/src/api.ts`、`server/src/util.ts`
+> **历史说明**：这是 v1.0 的认证决策。v2.1 已改为账号/服务端会话与按工作区隔离，不再由 /api/health 发静态 Cookie；当前事实见 [ADR-0010](0010-accounts-workspaces-session-cookie.md) 与 [08](../08-PRODUCTION-V2.md)。
+
+- 状态：Accepted · 2026-12-19 · **部分被 [ADR-0010](0010-accounts-workspaces-session-cookie.md) 取代（2026-12-20）**：当前登录、服务端会话与工作区隔离见 0010；以下保留 v1.0 决策与历史代价 · 关联：[04 API](../04-API-AND-COMPATIBILITY.md)、`server/src/api.ts`、`server/src/util.ts`
 
 ## 背景
 

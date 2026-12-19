@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { AlertCircle, ArrowUpRight, MessageSquareText, Plus, RefreshCw, Search } from 'lucide-react';
 import { cloudApi, errorMessage } from '../api';
 import { useApp } from '../store';
@@ -16,8 +16,10 @@ const TABS: { key: Tab; label: string }[] = [
 export default function SessionsPage() {
   const { toast } = useApp();
   const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
   const modalOpen = searchParams.get('new') === '1';
   const presetAgent = searchParams.get('agent');
+  const navState = (location.state || {}) as { starterPrompt?: string; starterTitle?: string };
   const [sessions, setSessions] = useState<Session[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -26,7 +28,7 @@ export default function SessionsPage() {
   const [search, setSearch] = useState('');
 
   const showModal = () => { const next = new URLSearchParams(searchParams); next.set('new', '1'); setSearchParams(next, { replace: true }); };
-  const closeModal = () => { const next = new URLSearchParams(searchParams); next.delete('new'); next.delete('agent'); setSearchParams(next, { replace: true }); };
+  const closeModal = () => { const next = new URLSearchParams(searchParams); next.delete('new'); next.delete('agent'); setSearchParams(next, { replace: true, state: null }); };
 
   const load = async (soft = false) => {
     if (soft) setRefreshing(true); else setLoading(true);
@@ -119,7 +121,7 @@ export default function SessionsPage() {
         </div>
       )}
 
-      <NewSessionModal open={modalOpen} onClose={closeModal} presetAgent={presetAgent} />
+      <NewSessionModal open={modalOpen} onClose={closeModal} presetAgent={presetAgent} starterPrompt={modalOpen ? navState.starterPrompt : null} starterTitle={modalOpen ? navState.starterTitle : null} />
     </div>
   );
 }

@@ -11,6 +11,8 @@ import { activeTurn, isBusy, requestCancel, scheduleRunner, recordUserMessage, s
 import { authenticate, hashToken, authRouter } from './auth.ts';
 import { currentWorkspaceId, currentContext, runWithContext } from './tenant.ts';
 import { getSandboxInfo, stopSandbox, removeSandbox, listSessionFiles, readSandboxFile, writeSandboxFile, deleteSandboxFile, workspaceDir } from './sandbox.ts';
+import { listScenarioTemplates, getScenarioTemplate, TEMPLATE_LIBRARY_VERSION } from './scenario-templates.ts';
+import { WEBHOOK_EVENT_TYPES, WEBHOOK_DEFAULT_EVENTS, newWebhookSecret, emitWebhookEvent } from './webhooks.ts';
 
 type AnyReq = express.Request;
 type AnyRes = express.Response;
@@ -106,6 +108,7 @@ cloud.post('/agents', (req, res) => {
   run('INSERT INTO agents (id,workspace_id,name,description,model,system_prompt,temperature,color,icon,skills,version,archived_at,created_at,updated_at,tools,mcp_servers,metadata,multiagent,effort,context_window) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
     id, a.workspace_id, a.name, a.description, a.model, a.system_prompt, a.temperature, a.color, a.icon, a.skills, 1, null, ts, ts, a.tools, a.mcp_servers, a.metadata, a.multiagent, a.effort, a.context_window);
   persistAgentSnapshot(a);
+  emitWebhookEvent(currentWorkspaceId(), 'agent.created', id);
   res.json(publicAgent(get('SELECT * FROM agents WHERE id = ? AND workspace_id = ?', id, currentWorkspaceId())));
 });
 cloud.get('/agents/:id/versions', (req, res) => {
@@ -115,7 +118,7 @@ cloud.get('/agents/:id/versions', (req, res) => {
 });
 cloud.post('/agents/:id/archive', (req, res) => {
   const a = existsOr404(get<any>('SELECT * FROM agents WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Agent');
-  if (!a.archived_at) run('UPDATE agents SET archived_at = ?, updated_at = ? WHERE id = ?', now(), now(), a.id);
+  if (!a.archived_at) { run('UPDATE agents SET archived_at = ?, updated_at = ? WHERE id = ?', now(), now(), a.id); emitWebhookEvent(currentWorkspaceId(), 'agent.archived', a.id); }
   res.json(publicAgent(get('SELECT * FROM agents WHERE id = ?', a.id)));
 });
 cloud.get('/agents/:id', (req, res) => {
@@ -146,6 +149,7 @@ cloud.post('/agents/:id', (req, res) => {
   const keys = Object.keys(patch); const vals = keys.map(k => patch[k]);
   run('UPDATE agents SET ' + keys.map(k => k + ' = ?').join(', ') + ' WHERE id = ?', ...vals, a.id);
   const next = get<any>('SELECT * FROM agents WHERE id = ?', a.id); persistAgentSnapshot(next);
+  emitWebhookEvent(currentWorkspaceId(), 'agent.updated', a.id);
   res.json(publicAgent(next));
 });
 
@@ -172,7 +176,9 @@ function newSessionFromBody(b: any): any {
   run('INSERT INTO sessions (id,workspace_id,agent_id,environment_id,memory_store_id,title,status,model,metadata,archived_at,created_at,updated_at,budget,environment_variables,resources,vault_ids,agent_snapshot,agent_version,stop_reason,total_credits,input_tokens,output_tokens,active_seconds,model_credits,sandbox_runtime_credits,tool_credits) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
     id, currentWorkspaceId(), agId, envId, memory, title, 'idle', snapshot.model || agent.model, JSON.stringify(b.metadata || {}), null, ts, ts,
     budget ? JSON.stringify(budget) : null, JSON.stringify(b.environment_variables || {}), JSON.stringify(b.resources || []), JSON.stringify(b.vault_ids || []), JSON.stringify(snapshot), snapshot.version || 1, null, 0, 0, 0, 0, 0, 0, '{}');
-  return get<any>('SELECT * FROM sessions WHERE id = ?', id);
+  const created = get<any>('SELECT * FROM sessions WHERE id = ?', id);
+  emitWebhookEvent(currentWorkspaceId(), 'session.created', id);
+  return created;
 }
 export function createSessionInternal(b: any): any { return newSessionFromBody(b); }
 
@@ -198,6 +204,7 @@ function submitUserEvent(sessionId: string, blocks: any[]): { ev: any; turnId: s
     const t = (blockText(blocks) || '新会话').replace(/\s+/g, ' ').trim().slice(0, 48);
     run('UPDATE sessions SET title = ?, updated_at = ? WHERE id = ?', t, now(), sessionId);
     appendEvent(sessionId, 'session.updated', { title: t });
+    emitWebhookEvent(currentWorkspaceId(), 'session.updated', sessionId);
   }
   let active = activeTurn(sessionId);
   if (active) return { ev, turnId: active.id };
@@ -246,6 +253,7 @@ cloud.post('/sessions/:id/archive', (req, res) => {
   if (s.status !== 'idle' || activeTurn(s.id)) throw err(409, '只有空闲（idle）的 Session 可以归档。请等待当前 turn 完成或取消后再试。');
   run('UPDATE sessions SET archived_at = ?, updated_at = ? WHERE id = ?', now(), now(), s.id);
   appendEvent(s.id, 'session.updated', { archived_at: now() });
+  emitWebhookEvent(currentWorkspaceId(), 'session.archived', s.id);
   stopSandbox(s.id).catch(() => {});
   res.json(sessionPublic(get<any>('SELECT * FROM sessions WHERE id = ?', s.id)));
 });
@@ -255,6 +263,7 @@ cloud.delete('/sessions/:id', (req, res) => {
   if (s.status !== 'idle' || activeTurn(s.id)) throw err(409, '只有空闲的 Session 可以删除。');
   run('UPDATE sessions SET deleted_at = ?, status = ?, updated_at = ? WHERE id = ?', now(), 'terminated', now(), s.id);
   appendEvent(s.id, 'session.deleted', {});
+  emitWebhookEvent(currentWorkspaceId(), 'session.deleted', s.id);
   res.json({ id: s.id, type: 'session', deleted: true });
 });
 cloud.post('/sessions/:id', (req, res) => {
@@ -265,6 +274,7 @@ cloud.post('/sessions/:id', (req, res) => {
   const keys = Object.keys(patch);
   run('UPDATE sessions SET ' + keys.map(k => k + ' = ?').join(', ') + ' WHERE id = ?', ...keys.map(k => patch[k]), s.id);
   const next = get<any>('SELECT * FROM sessions WHERE id = ?', s.id); appendEvent(s.id, 'session.updated', { title: next.title });
+  emitWebhookEvent(currentWorkspaceId(), 'session.updated', s.id);
   res.json(sessionPublic(next));
 });
 
@@ -393,6 +403,7 @@ cloud.post('/environments', (req, res) => {
   const f = envFields(B(req)); const id = rid('env'); const ts = now();
   if (f.is_default) run('UPDATE environments SET is_default = 0 WHERE workspace_id = ?', currentWorkspaceId());
   run('INSERT INTO environments (id,workspace_id,name,description,image,cpu,memory_mb,network,timeout_s,is_default,archived_at,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)', id, currentWorkspaceId(), f.name, f.description, f.image, f.cpu, f.memory_mb, f.network, f.timeout_s, f.is_default || 0, null, ts, ts);
+  emitWebhookEvent(currentWorkspaceId(), 'environment.created', id);
   res.json(publicEnvironment(get('SELECT * FROM environments WHERE id = ?', id)));
 });
 cloud.post('/environments/:id', (req, res) => {
@@ -401,18 +412,20 @@ cloud.post('/environments/:id', (req, res) => {
   const f = envFields(B(req), e);
   if (f.is_default) run('UPDATE environments SET is_default = 0 WHERE workspace_id = ?', currentWorkspaceId());
   const keys = Object.keys(f); if (keys.length) run('UPDATE environments SET ' + keys.map(k => k + ' = ?').join(', ') + ', updated_at = ? WHERE id = ?', ...keys.map(k => f[k]), now(), e.id);
+  emitWebhookEvent(currentWorkspaceId(), 'environment.updated', e.id);
   res.json(publicEnvironment(get('SELECT * FROM environments WHERE id = ?', e.id)));
 });
 cloud.post('/environments/:id/archive', (req, res) => {
   const e = existsOr404(get<any>('SELECT * FROM environments WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Environment');
   run('UPDATE environments SET archived_at = ?, is_default = 0, updated_at = ? WHERE id = ?', now(), now(), e.id);
+  emitWebhookEvent(currentWorkspaceId(), 'environment.archived', e.id);
   res.json(publicEnvironment(get('SELECT * FROM environments WHERE id = ?', e.id)));
 });
 cloud.delete('/environments/:id', (req, res) => {
   const e = existsOr404(get<any>('SELECT * FROM environments WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Environment');
   const used = get<any>('SELECT COUNT(*) AS n FROM sessions WHERE environment_id = ? AND workspace_id = ?', e.id, currentWorkspaceId())?.n || 0;
   if (used) throw err(409, '该环境已被 ' + used + ' 个 Session 使用，请归档代替删除。');
-  run('DELETE FROM environments WHERE id = ?', e.id); res.json({ id: e.id, deleted: true });
+  run('DELETE FROM environments WHERE id = ?', e.id); emitWebhookEvent(currentWorkspaceId(), 'environment.deleted', e.id); res.json({ id: e.id, deleted: true });
 });
 cloud.get('/environments/:id', (req, res) => { res.json(publicEnvironment(existsOr404(get<any>('SELECT * FROM environments WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Environment'))); });
 
@@ -449,6 +462,7 @@ cloud.get('/memory_stores', (req, res) => {
 cloud.post('/memory_stores', (req, res) => {
   const b = B(req); const id = rid('memstore'); const ts = now();
   run('INSERT INTO memory_stores (id,workspace_id,name,description,created_at,updated_at) VALUES (?,?,?,?,?,?)', id, currentWorkspaceId(), strField(b.name, 'name', 1, 200), String(b.description || '').slice(0, 1000), ts, ts);
+  emitWebhookEvent(currentWorkspaceId(), 'memory_store.created', id);
   res.json(publicMemoryStore(get('SELECT * FROM memory_stores WHERE id = ?', id)));
 });
 cloud.post('/memory_stores/:id/entries', (req, res) => {
@@ -467,7 +481,7 @@ cloud.post('/memory_stores/:id', (req, res) => {
   run('UPDATE memory_stores SET name = ?, description = ?, updated_at = ? WHERE id = ?', b.name !== undefined ? strField(b.name, 'name', 1, 200) : st.name, b.description !== undefined ? String(b.description).slice(0, 1000) : st.description, now(), st.id);
   res.json(publicMemoryStore(get('SELECT * FROM memory_stores WHERE id = ?', st.id)));
 });
-cloud.delete('/memory_stores/:id', (req, res) => { existsOr404(get<any>('SELECT id FROM memory_stores WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Memory Store'); if (get<any>('SELECT id FROM sessions WHERE memory_store_id = ? AND workspace_id = ? LIMIT 1', req.params.id, currentWorkspaceId())) throw err(409, '仍有 Session 绑定该记忆库。'); run('DELETE FROM memories WHERE store_id = ?', req.params.id); run('DELETE FROM memory_stores WHERE id = ?', req.params.id); res.json({ id: req.params.id, deleted: true }); });
+cloud.delete('/memory_stores/:id', (req, res) => { existsOr404(get<any>('SELECT id FROM memory_stores WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Memory Store'); if (get<any>('SELECT id FROM sessions WHERE memory_store_id = ? AND workspace_id = ? LIMIT 1', req.params.id, currentWorkspaceId())) throw err(409, '仍有 Session 绑定该记忆库。'); run('DELETE FROM memories WHERE store_id = ?', req.params.id); run('DELETE FROM memory_stores WHERE id = ?', req.params.id); emitWebhookEvent(currentWorkspaceId(), 'memory_store.deleted', req.params.id); res.json({ id: req.params.id, deleted: true }); });
 cloud.get('/memory_stores/:id', (req, res) => { res.json(publicMemoryStore(existsOr404(get<any>('SELECT * FROM memory_stores WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Memory Store'))); });
 
 // ---- Console API ----
@@ -480,6 +494,35 @@ function usageSummary() {
   const byModel: any[] = all<any>('SELECT model_key, provider, COUNT(*) AS calls, ROUND(COALESCE(SUM(credits),0),2) AS credits, SUM(input_tokens) AS input_tokens, SUM(output_tokens) AS output_tokens, SUM(cost_usd) AS cost_usd FROM usage_ledger WHERE workspace_id = ? GROUP BY model_key, provider ORDER BY credits DESC', currentWorkspaceId());
   return { ...base, by_day: byDay.reverse(), by_model: byModel, credits: Number(base.credits || 0) };
 }
+// ---- Scenario template library (curated, workspace-independent) ----
+consoleRouter.get('/templates', (_req, res) => {
+  const data = listScenarioTemplates();
+  const cats = new Map<string, { id: string; label: string; count: number }>();
+  for (const t of data) { const c = cats.get(t.category) || { id: t.category, label: t.category_label, count: 0 }; c.count++; cats.set(t.category, c); }
+  res.json({ data, categories: Array.from(cats.values()), version: TEMPLATE_LIBRARY_VERSION, note: '模板只创建当前工作区自己的普通 Agent；不会跨租户共享会话或文件。' });
+});
+consoleRouter.post('/templates/:id/instantiate', (req, res) => {
+  const t = getScenarioTemplate(req.params.id);
+  if (!t) throw err(404, '模板不存在或已下线。');
+  const b = B(req);
+  const name = b.name === undefined ? t.name : strField(b.name, 'name', 1, 256).trim();
+  if (!name) throw err(400, 'name 不能为空。');
+  let model = t.model; let effort: string | null = t.effort;
+  if (b.model !== undefined) { const ms = modelSpec(b.model); model = ms.key; effort = ms.effort === null ? (model === t.model ? t.effort : null) : ms.effort; }
+  const info = getModelInfo(model);
+  if (!info) throw err(400, '未知模型：' + model + '。');
+  if (info.type !== 'chat') throw err(400, '模板只能使用 chat 类型的对话模型。', 'invalid_request_error', 'model_not_available');
+  if (info.availability === 'policy_restricted') throw err(400, info.availability_detail || '该模型已被策略限制。', 'invalid_request_error', 'model_not_available');
+  if (b.effort !== undefined && b.effort !== null) { effort = String(b.effort); if (Array.isArray(info.effort) && info.effort.length && !info.effort.includes(effort)) throw err(400, '该模型不支持所选推理强度：' + effort + '。'); }
+  const skillIds = (t.skills || []).filter(id => !!get('SELECT 1 AS x FROM skills WHERE id = ? AND workspace_id = ?', id, currentWorkspaceId()));
+  const tools = JSON.stringify([{ type: 'agent_toolset_20260401', enabled_tools: t.tools }]);
+  const metadata = JSON.stringify({ template_id: t.id, template_version: t.version, library_version: TEMPLATE_LIBRARY_VERSION });
+  const id = rid('agent'); const ts = now();
+  run('INSERT INTO agents (id,workspace_id,name,description,model,system_prompt,temperature,color,icon,skills,version,archived_at,created_at,updated_at,tools,mcp_servers,metadata,multiagent,effort,context_window) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+    id, currentWorkspaceId(), name, t.description, model, t.system_prompt, 0.7, t.color, t.icon, JSON.stringify(skillIds), 1, null, ts, ts, tools, '[]', metadata, null, effort, info.context_window || null);
+  persistAgentSnapshot(get('SELECT * FROM agents WHERE id = ?', id));
+  res.json({ template_id: t.id, template_version: t.version, agent: publicAgent(get('SELECT * FROM agents WHERE id = ?', id)) });
+});
 consoleRouter.get('/bootstrap', (_req, res) => {
   const ctx = currentContext();
   const viewerRow = ctx?.userId ? get<any>('SELECT id, username, display_name FROM users WHERE id = ?', ctx.userId) : null;
@@ -556,6 +599,7 @@ consoleRouter.get('/deployments', (_req, res) => res.json({ data: all<any>('SELE
 consoleRouter.post('/deployments', (req, res) => {
   const f = deploymentFields(B(req)); const id = rid('dep'); const ts = now();
   run('INSERT INTO deployments (id,workspace_id,name,agent_id,environment_id,prompt,description,interval_minutes,enabled,last_run_at,next_run_at,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)', id, currentWorkspaceId(), f.name, f.agent_id, f.environment_id, f.prompt, f.description, f.interval_minutes, f.enabled ?? 1, null, f.interval_minutes && (f.enabled ?? 1) ? new Date(Date.now() + f.interval_minutes * 60000).toISOString() : null, ts, ts);
+  emitWebhookEvent(currentWorkspaceId(), 'deployment.created', id);
   res.json(publicDeployment(get('SELECT * FROM deployments WHERE id = ?', id)));
 });
 consoleRouter.post('/deployments/:id', (req, res) => {
@@ -563,6 +607,8 @@ consoleRouter.post('/deployments/:id', (req, res) => {
   if (f.interval_minutes !== undefined) f.next_run_at = f.interval_minutes && (f.enabled ?? d.enabled) ? new Date(Date.now() + f.interval_minutes * 60000).toISOString() : null;
   if (f.enabled !== undefined) f.next_run_at = f.enabled ? new Date(Date.now() + Number(f.interval_minutes ?? d.interval_minutes ?? 60) * 60000).toISOString() : null;
   const keys = Object.keys(f); if (keys.length) run('UPDATE deployments SET ' + keys.map(k => k + ' = ?').join(', ') + ', updated_at = ? WHERE id = ?', ...keys.map(k => f[k]), now(), d.id);
+  if (f.enabled !== undefined && f.enabled !== d.enabled) emitWebhookEvent(currentWorkspaceId(), f.enabled ? 'deployment.unpaused' : 'deployment.paused', d.id);
+  else emitWebhookEvent(currentWorkspaceId(), 'deployment.updated', d.id);
   res.json(publicDeployment(get('SELECT * FROM deployments WHERE id = ?', d.id)));
 });
 consoleRouter.delete('/deployments/:id', (req, res) => { run('DELETE FROM deployments WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()); res.json({ id: req.params.id, deleted: true }); });
@@ -592,18 +638,38 @@ export function runDueDeployments(): void {
 }
 
 // Webhooks
-function webhookOut(w: any) { return { ...w, events: parseJson(w.events, []) }; }
+function webhookEvents(input: any): string[] {
+  if (input === undefined) return [...WEBHOOK_DEFAULT_EVENTS];
+  if (!Array.isArray(input) || input.length === 0) throw err(400, 'events 必须是非空数组。');
+  const out = [...new Set(input.map((x: any) => String(x)))];
+  for (const ev of out) if (!WEBHOOK_EVENT_TYPES.includes(ev)) throw err(400, 'events 包含不支持的事件类型：' + ev);
+  return out;
+}
+function webhookUrl(input: any): string {
+  const value = strField(input, 'url', 1, 2000);
+  try { const u = new URL(value); if (!['http:', 'https:'].includes(u.protocol)) throw new Error('protocol'); } catch { throw err(400, 'url 必须是有效的 http(s) URL。'); }
+  return value;
+}
+function webhookOut(w: any) {
+  const deliveries = all<any>('SELECT id, webhook_id, event_type, event_id, attempt, status_code, ok, duration_ms, error, created_at FROM webhook_deliveries WHERE webhook_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 100', w.id).map(d => ({ ...d, ok: !!d.ok }));
+  const pending = get<any>("SELECT COUNT(*) AS n FROM webhook_outbox WHERE webhook_id = ? AND status = 'pending'", w.id)?.n || 0;
+  return { ...w, events: parseJson(w.events, []), enabled: !!w.enabled, deliveries, pending_deliveries: pending };
+}
 consoleRouter.get('/webhooks', (_req, res) => res.json({ data: all<any>('SELECT * FROM webhooks WHERE workspace_id = ? ORDER BY created_at DESC', currentWorkspaceId()).map(webhookOut) }));
 consoleRouter.post('/webhooks', (req, res) => {
-  const b = B(req); const name = strField(b.name, 'name', 1, 200); const url = strField(b.url, 'url', 1, 2000);
-  try { const u = new URL(url); if (!['http:', 'https:'].includes(u.protocol)) throw new Error(); } catch { throw err(400, 'url 必须是有效的 http(s) URL。'); }
-  const events = Array.isArray(b.events) ? b.events : ['session.status_idle', 'session.error']; const ts = now(); const id = rid('whk');
-  run('INSERT INTO webhooks (id,workspace_id,name,url,events,enabled,last_status,last_delivery_at,created_at,updated_at,secret) VALUES (?,?,?,?,?,?,?,?,?,?,?)', id, currentWorkspaceId(), name, url, JSON.stringify(events), b.enabled === false ? 0 : 1, null, null, ts, ts, 'whsec_' + crypto.randomBytes(16).toString('hex'));
+  const b = B(req); const name = strField(b.name, 'name', 1, 200); const url = webhookUrl(b.url);
+  const events = webhookEvents(b.events); const ts = now(); const id = rid('whk');
+  run('INSERT INTO webhooks (id,workspace_id,name,url,events,enabled,last_status,last_delivery_at,created_at,updated_at,secret) VALUES (?,?,?,?,?,?,?,?,?,?,?)', id, currentWorkspaceId(), name, url, JSON.stringify(events), b.enabled === false ? 0 : 1, null, null, ts, ts, newWebhookSecret());
   res.json(webhookOut(get('SELECT * FROM webhooks WHERE id = ?', id)));
 });
 consoleRouter.post('/webhooks/:id', (req, res) => {
   const w = existsOr404(get<any>('SELECT * FROM webhooks WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Webhook'); const b = B(req);
-  run('UPDATE webhooks SET name = ?, url = ?, events = ?, enabled = ?, updated_at = ? WHERE id = ?', b.name !== undefined ? strField(b.name, 'name', 1, 200) : w.name, b.url !== undefined ? strField(b.url, 'url', 1, 2000) : w.url, b.events !== undefined ? JSON.stringify(b.events) : w.events, b.enabled !== undefined ? (b.enabled ? 1 : 0) : w.enabled, now(), w.id);
+  const name = b.name !== undefined ? strField(b.name, 'name', 1, 200) : w.name;
+  const url = b.url !== undefined ? webhookUrl(b.url) : w.url;
+  const events = b.events !== undefined ? JSON.stringify(webhookEvents(b.events)) : w.events;
+  const enabled = b.enabled !== undefined ? (b.enabled ? 1 : 0) : w.enabled;
+  const disabledReason = b.enabled === true ? null : w.disabled_reason;
+  run('UPDATE webhooks SET name = ?, url = ?, events = ?, enabled = ?, disabled_reason = ?, updated_at = ? WHERE id = ?', name, url, events, enabled, disabledReason, now(), w.id);
   res.json(webhookOut(get('SELECT * FROM webhooks WHERE id = ?', w.id)));
 });
 consoleRouter.delete('/webhooks/:id', (req, res) => { run('DELETE FROM webhooks WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()); res.json({ id: req.params.id, deleted: true }); });
@@ -635,7 +701,7 @@ export function createApp(): express.Express {
     next();
   });
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, name: 'yangcloud', version: '2.0.0', time: now() });
+    res.json({ ok: true, name: 'yangcloud', version: '2.1.0', time: now() });
   });
   app.use('/api/auth', authRouter);
   app.use('/api/v1/cloud', cloud);

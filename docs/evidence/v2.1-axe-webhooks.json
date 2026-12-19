@@ -1,0 +1,37 @@
+{
+  "generated_at": "2026-12-19T17:35:53.576Z",
+  "engine": "4.10.2",
+  "tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22aa",
+    "best-practice"
+  ],
+  "webhooks_page": {
+    "url": "/webhooks",
+    "engine": "4.10.2",
+    "violations": [],
+    "passes": 37,
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 4
+      }
+    ]
+  },
+  "delivery_history_modal": {
+    "modal": "dialog",
+    "label": null,
+    "labelledby": "_r_1_",
+    "violations": [],
+    "passes": 38,
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "nodes": 4
+      }
+    ]
+  }
+}

@@ -1,5 +1,8 @@
 # 03 · 交互与视觉设计
 
+> **历史快照（v1.0，2026-12-19）**：本文记录 v1.0 的交付状态；认证、场景模板、Webhook 等描述已被 v2.1 取代。当前入口见 [README](../README.md) 与 [08 · v2.1 生产化迭代](08-PRODUCTION-V2.md)。以下数字、限制与截图只作当时的历史证据保留。
+
+
 - 版本：v1.0.0 · 2026-12-19（第二轮自验后修订）
 - 实现：web/src/App.tsx、web/src/components.tsx、web/src/pages/*.tsx、web/src/styles.css
 - 参考：Qoder Cloud Agents 控制台的气质（用户提供的截图）；不复用其 logo、图片、品牌名或文案。

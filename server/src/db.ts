@@ -92,7 +92,10 @@ export function initDb(): void {
       id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, name TEXT NOT NULL, url TEXT NOT NULL, events TEXT NOT NULL DEFAULT '[]',
       enabled INTEGER NOT NULL DEFAULT 1, last_status INTEGER, last_delivery_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
     );
-    CREATE TABLE IF NOT EXISTS webhook_deliveries (id TEXT PRIMARY KEY, webhook_id TEXT NOT NULL, event_type TEXT NOT NULL, status_code INTEGER, ok INTEGER NOT NULL, created_at TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS webhook_deliveries (id TEXT PRIMARY KEY, webhook_id TEXT NOT NULL, event_type TEXT NOT NULL, status_code INTEGER, ok INTEGER NOT NULL, created_at TEXT NOT NULL, event_id TEXT, attempt INTEGER NOT NULL DEFAULT 1, duration_ms INTEGER, error TEXT);
+    CREATE TABLE IF NOT EXISTS webhook_outbox (id TEXT PRIMARY KEY, webhook_id TEXT NOT NULL, workspace_id TEXT NOT NULL, event_type TEXT NOT NULL, resource_id TEXT NOT NULL, created_at TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, max_attempts INTEGER NOT NULL DEFAULT 3, next_attempt_at TEXT, status TEXT NOT NULL DEFAULT 'pending', last_status INTEGER, last_error TEXT, delivered_at TEXT, updated_at TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS idx_webhook_outbox_due ON webhook_outbox(status, next_attempt_at);
+    CREATE INDEX IF NOT EXISTS idx_webhook_deliveries_hook ON webhook_deliveries(webhook_id, created_at DESC);
     CREATE TABLE IF NOT EXISTS api_keys (
       id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, name TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE, prefix TEXT NOT NULL,
       last4 TEXT NOT NULL, created_at TEXT NOT NULL, last_used_at TEXT
@@ -154,6 +157,12 @@ function migrate(): void {
   ensureColumn('deployments', 'agent_version', 'INTEGER');
   ensureColumn('deployments', 'description', "TEXT NOT NULL DEFAULT ''");
   ensureColumn('webhooks', 'secret', 'TEXT');
+  ensureColumn('webhooks', 'last_error', 'TEXT');
+  ensureColumn('webhooks', 'disabled_reason', 'TEXT');
+  ensureColumn('webhook_deliveries', 'event_id', 'TEXT');
+  ensureColumn('webhook_deliveries', 'attempt', 'INTEGER NOT NULL DEFAULT 1');
+  ensureColumn('webhook_deliveries', 'duration_ms', 'INTEGER');
+  ensureColumn('webhook_deliveries', 'error', 'TEXT');
   ensureColumn('skills', 'version', 'INTEGER NOT NULL DEFAULT 1');
   ensureColumn('memories', 'updated_at', 'TEXT');
 }

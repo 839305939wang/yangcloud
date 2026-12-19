@@ -1,11 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ArrowUpRight, BarChart3, Bot, Boxes, BookOpen, ChevronRight, Clock, Cloud, Cpu, FolderOpen, KeyRound, LayoutDashboard, LogOut, Menu, MessageSquareText, Plus, RefreshCw, ScrollText, Sparkles, Webhook, X } from 'lucide-react';
+import { ArrowUpRight, BarChart3, Bot, Boxes, BookOpen, ChevronRight, Clock, Cloud, Cpu, FolderOpen, KeyRound, LayoutDashboard, LayoutTemplate, LogOut, Menu, MessageSquareText, Plus, RefreshCw, ScrollText, Sparkles, Webhook, X } from 'lucide-react';
 import { AppProvider, useApp } from './store';
 import { Button, LoadingBlock, btnClass } from './components';
 import OverviewPage from './pages/Overview';
 import AgentsPage from './pages/Agents';
 import AgentEditorPage from './pages/AgentEditor';
+import TemplatesPage from './pages/Templates';
 import SessionsPage from './pages/Sessions';
 import SessionDetailPage from './pages/SessionDetail';
 import DeploymentsPage from './pages/Deployments';
@@ -26,6 +27,7 @@ type NavGroup = { label: string; items: NavItem[] };
 const NAV_GROUPS: NavGroup[] = [
   { label: '开始', items: [
     { to: '/', label: '概览', icon: <LayoutDashboard size={17} />, end: true },
+    { to: '/templates', label: '场景模板', icon: <LayoutTemplate size={17} /> },
   ] },
   { label: '智能体平台', items: [
     { to: '/agents', label: '智能体', icon: <Bot size={17} /> },
@@ -51,6 +53,7 @@ const NAV_GROUPS: NavGroup[] = [
 
 function crumbsFor(pathname: string): string[] {
   if (pathname === '/') return ['工作区', '概览'];
+  if (pathname === '/templates') return ['工作区', '场景模板'];
   if (pathname === '/agents') return ['工作区', '智能体'];
   if (pathname === '/agents/new') return ['智能体', '新建智能体'];
   if (pathname.startsWith('/agents/')) return ['智能体', '编辑智能体'];
@@ -97,7 +100,7 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
         {NAV_GROUPS.map(g => <div className="nav-group" key={g.label}><div className="nav-group-label">{g.label}</div>{g.items.map(item => <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => 'nav-item' + (isActive ? ' active' : '')} onClick={onClose}><span className="nav-icon">{item.icon}</span><span>{item.label}</span>{item.badge && running > 0 ? <span className="nav-count">{running}</span> : null}</NavLink>)}</div>)}
       </nav>
       <AccountCard />
-      <div className="sidebar-foot"><div className="sidebar-status"><span className="status-light" /> 服务运行正常<span className="sidebar-ver">v2.0</span></div><Link to="/api-reference" className="sidebar-doc-link" onClick={onClose}>API 参考与开发者文档 <ArrowUpRight size={13} /></Link></div>
+      <div className="sidebar-foot"><div className="sidebar-status"><span className="status-light" /> 服务运行正常<span className="sidebar-ver">v2.1</span></div><Link to="/api-reference" className="sidebar-doc-link" onClick={onClose}>API 参考与开发者文档 <ArrowUpRight size={13} /></Link></div>
     </aside>
   </>;
 }
@@ -143,6 +146,7 @@ function Shell() {
       <Topbar onMenu={() => setSidebarOpen(true)} menuOpen={sidebarOpen} />
       <main className="content"><Routes>
         <Route path="/" element={<OverviewPage />} />
+        <Route path="/templates" element={<TemplatesPage />} />
         <Route path="/agents" element={<AgentsPage />} />
         <Route path="/agents/new" element={<AgentEditorPage />} />
         <Route path="/agents/:id" element={<AgentEditorPage />} />

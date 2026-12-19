@@ -1,5 +1,8 @@
 # 04 · API 契约与兼容性
 
+> **历史快照（v1.0，2026-12-19）**：本文记录 v1.0 的交付状态；认证、场景模板、Webhook 等描述已被 v2.1 取代。当前入口见 [README](../README.md) 与 [08 · v2.1 生产化迭代](08-PRODUCTION-V2.md)。以下数字、限制与截图只作当时的历史证据保留。
+
+
 - 版本：v1.0.0 · 2026-12-19（第二轮自验后修订）
 - 本地 Base URL：http://127.0.0.1:4310/api/v1/cloud
 - 依据：2026-12-19 调研的 Qoder Cloud Agents 文档（docs-qoder-cloud-agents/pages/）与 Cookbook，不声称对真实 Qoder 做过逐请求 golden diff。原始调研见 ../Qoder-Cloud-Agents-1比1复刻-调研与实施计划.md。

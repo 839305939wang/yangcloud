@@ -51,7 +51,7 @@ export default function OverviewPage() {
           <p>选择一个智能体，描述你要完成的事。YangCloud 会在隔离的云端环境中调用模型、运行工具，并把每一步实时呈现在你面前。</p>
           <div className="hero-actions">
             <Link to="/sessions?new=1" className={btnClass('primary', 'lg')}>开始新任务 <ArrowRight size={16} /></Link>
-            <Link to="/agents" className={btnClass('secondary', 'lg')}>浏览智能体</Link>
+            <Link to="/templates" className={btnClass('secondary', 'lg')}>浏览场景模板</Link>
           </div>
           <div className="hero-meta"><span><i className="meta-dot" /> 隔离沙箱</span><span>·</span><span>SSE 实时事件</span><span>·</span><span>可续传</span></div>
         </div>
@@ -127,6 +127,7 @@ export default function OverviewPage() {
           <Card className="panel quick-panel">
             <div className="panel-head compact"><div><h2>快捷开始</h2><p>常用入口，一步到达。</p></div></div>
             <div className="quick-list">
+              <Link to="/templates" className="quick-row"><span className="quick-ic"><Sparkles size={17} /></span><div><b>从场景模板开始</b><small>把成熟工作流变成专属 Agent</small></div><ArrowRight size={15} /></Link>
               <Link to="/agents/new" className="quick-row"><span className="quick-ic"><Plus size={17} /></span><div><b>新建智能体</b><small>定义角色、模型与工具</small></div><ArrowRight size={15} /></Link>
               <Link to="/api-keys" className="quick-row"><span className="quick-ic"><KeyRound size={17} /></span><div><b>创建 API 密钥</b><small>从你的应用调用 Cloud API</small></div><ArrowRight size={15} /></Link>
               <Link to="/api-reference" className="quick-row"><span className="quick-ic"><BookOpen size={17} /></span><div><b>API 参考</b><small>端点、事件流与快速示例</small></div><ArrowRight size={15} /></Link>

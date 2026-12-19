@@ -62,9 +62,17 @@ export type Deployment = {
 };
 export type DeploymentRun = { id: string; deployment_id: string; session_id: string | null; status: string; created_at: string };
 export type ApiKeyRow = { id: string; name: string; prefix: string; last4: string; created_at: string; last_used_at: string | null };
-export type WebhookRow = { id: string; name: string; url: string; events: string[]; enabled: number | boolean; last_status?: string | null; last_delivery_at?: string | null; created_at?: string; updated_at?: string; secret?: string };
+export type WebhookDelivery = { id: string; webhook_id: string; event_type: string; event_id: string; attempt: number; status_code: number | null; ok: boolean; duration_ms: number | null; error: string | null; created_at: string };
+export type WebhookRow = { id: string; name: string; url: string; events: string[]; enabled: boolean; last_status?: number | null; last_delivery_at?: string | null; last_error?: string | null; disabled_reason?: string | null; pending_deliveries?: number; deliveries?: WebhookDelivery[]; created_at?: string; updated_at?: string; secret?: string };
 export type FileEntry = { session_id: string; session_title?: string; path: string; name?: string; size: number; updated_at: string; ext?: string; kind?: 'file' | 'directory' | string };
 export type UsageRow = { id: string; session_id: string; session_title?: string; model_key: string; model_name?: string; provider?: string; input_tokens: number; cached_input_tokens?: number; output_tokens: number; reasoning_tokens?: number; credits: number; cost_usd: number; latency_ms?: number; created_at: string };
 export type UsageData = { calls: number; input_tokens: number; cached_input_tokens: number; output_tokens: number; reasoning_tokens: number; credits: number; cost_usd: number; by_day: { day: string; calls: number; credits: number; input_tokens: number; output_tokens: number }[]; by_model: { model_key: string; provider: string; calls: number; credits: number; input_tokens: number; output_tokens: number; cost_usd: number }[]; ledger: UsageRow[] };
+
+export type ScenarioTemplate = {
+  id: string; name: string; tagline: string; description: string; category: string; category_label: string;
+  icon: string; color: string; featured: boolean; model: string; effort: string | null; tools: string[];
+  skills: string[]; system_prompt: string; starter_prompt: string; workflow: string[]; deliverables: string[];
+  guardrails: string[]; time_hint: string; version: number; order: number;
+};
 
 export type ApiEvent = { id: string; type: string; processed_at?: string; [k: string]: any };

@@ -1,5 +1,8 @@
 # 02 · 技术架构
 
+> **历史快照（v1.0，2026-12-19）**：本文记录 v1.0 的交付状态；认证、场景模板、Webhook 等描述已被 v2.1 取代。当前入口见 [README](../README.md) 与 [08 · v2.1 生产化迭代](08-PRODUCTION-V2.md)。以下数字、限制与截图只作当时的历史证据保留。
+
+
 - 版本：v1.0.0 · 2026-12-19（第二轮自验更新）
 - 适用代码：/Users/mac/Desktop/AI/YangCloud/yangcloud
 - 关联：[产品设计](01-PRODUCT.md) · [API 契约](04-API-AND-COMPATIBILITY.md) · [ADR](adr/README.md)

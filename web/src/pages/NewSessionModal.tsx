@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Check, Coins, Info, Plus } from 'lucide-react';
+import { ArrowRight, Check, Coins, Flag, Info, Plus } from 'lucide-react';
 import { cloudApi, errorMessage } from '../api';
 import { useApp } from '../store';
 import type { Session } from '../types';
 import { AgentGlyph, Button, Field, Modal, Pill } from '../components';
 
-export default function NewSessionModal({ open, onClose, presetAgent }: { open: boolean; onClose: () => void; presetAgent?: string | null }) {
+export default function NewSessionModal({ open, onClose, presetAgent, starterPrompt, starterTitle }: { open: boolean; onClose: () => void; presetAgent?: string | null; starterPrompt?: string | null; starterTitle?: string | null }) {
+  const starter = (starterPrompt || '').trim();
   const { boot, refreshBoot, toast } = useApp();
   const navigate = useNavigate();
   const [agentId, setAgentId] = useState('');
@@ -23,8 +24,8 @@ export default function NewSessionModal({ open, onClose, presetAgent }: { open: 
     const aa = boot.agents.filter(a => !a.archived_at); const ee = boot.environments.filter(e => !e.archived_at);
     setAgentId(presetAgent && aa.some(a => a.id === presetAgent) ? presetAgent : (aa[0]?.id || ''));
     setEnvId(ee.find(e => e.is_default)?.id || ee[0]?.id || '');
-    setMemoryId(''); setTitle(''); setBudgetOn(false); setBudget(''); setErr(''); setCreating(false);
-  }, [open, presetAgent]); // eslint-disable-line react-hooks/exhaustive-deps
+    setMemoryId(''); setTitle(starterTitle || ''); setBudgetOn(false); setBudget(''); setErr(''); setCreating(false);
+  }, [open, presetAgent, starterPrompt, starterTitle]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!boot) return null;
   const agents = boot.agents.filter(a => !a.archived_at);
@@ -44,7 +45,7 @@ export default function NewSessionModal({ open, onClose, presetAgent }: { open: 
       if (title.trim()) body.title = title.trim();
       if (budgetOn && max != null) body.budget = { type: 'limit', max_credit_cost: max };
       const s = await cloudApi<Session>('/sessions', { method: 'POST', body });
-      onClose(); toast('会话已创建，可以开始任务了'); void refreshBoot(); navigate('/sessions/' + s.id);
+      onClose(); toast(starter ? '会话已创建，首项任务已填入输入框，请确认后发送。' : '会话已创建，可以开始任务了'); void refreshBoot(); navigate('/sessions/' + s.id, { state: starter ? { starterPrompt: starter } : null });
     } catch (e) { setErr(errorMessage(e)); }
     finally { setCreating(false); }
   }
@@ -87,6 +88,7 @@ export default function NewSessionModal({ open, onClose, presetAgent }: { open: 
           </div>
 
           <div className="modal-note"><Info size={15} /><span>创建后，在会话里发送第一条消息才会开始执行。模型按目录单价结算（1 Credit = $0.01 USD），工具在隔离的 Docker 沙箱中运行。</span></div>
+          {starter ? <div className="tpl-starter"><div><Flag size={14} /> 已准备好首项任务 <span>仅预填，尚未发送</span></div><p>{starter}</p></div> : null}
           {agent ? <div className="pick-summary"><Coins size={14} /><span>已选择 <b>{agent.name}</b> · {agent._ui?.model_name} · {Array.isArray(agent.tools) && agent.tools[0]?.enabled_tools ? agent.tools[0].enabled_tools.length : 6} 种工具</span><Pill tone="green">就绪</Pill></div> : null}
           {err ? <div className="notice notice-error">{err}</div> : null}
         </>

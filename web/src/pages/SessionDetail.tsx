@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { AlertCircle, Archive, ArrowLeft, ArrowUpRight, ChevronDown, Clock, Coins, Cpu, ExternalLink, Folder, Pencil, RotateCcw, Send, Square, Terminal, Wrench } from 'lucide-react';
@@ -62,6 +62,8 @@ function eventsToText(events: ApiEvent[]): string {
 export default function SessionDetailPage() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const starterPrompt = typeof (location.state as any)?.starterPrompt === 'string' ? (location.state as any).starterPrompt as string : '';
   const { boot, refreshBoot, toast } = useApp();
   const [session, setSession] = useState<Session | null>(null);
   const [events, setEvents] = useState<ApiEvent[]>([]);
@@ -71,7 +73,7 @@ export default function SessionDetailPage() {
   const [hasMore, setHasMore] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [connection, setConnection] = useState<'connecting' | 'live' | 'reconnecting' | 'closed'>('connecting');
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState(starterPrompt);
   const [sending, setSending] = useState(false);
   const [stopping, setStopping] = useState(false);
   const [actionError, setActionError] = useState('');
@@ -82,10 +84,11 @@ export default function SessionDetailPage() {
   const [renaming, setRenaming] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const stickRef = useRef(true);
+  const prevIdRef = useRef(id);
 
   useEffect(() => {
     let alive = true;
-    setLoading(true); setLoadError(''); setSession(null); setEvents([]); setStreams({}); setInput(''); setActionError(''); setStopping(false);
+    setLoading(true); setLoadError(''); setSession(null); setEvents([]); setStreams({}); setActionError(''); setStopping(false);
     (async () => {
       try {
         const [s, page] = await Promise.all([
@@ -102,6 +105,16 @@ export default function SessionDetailPage() {
     })();
     return () => { alive = false; };
   }, [id]);
+
+  // In-place navigation to another session must clear the draft. A freshly mounted session may have a template starter task.
+  useEffect(() => {
+    if (prevIdRef.current !== id) { prevIdRef.current = id; setInput(''); }
+  }, [id]);
+  useEffect(() => {
+    if (!starterPrompt) return;
+    navigate(location.pathname, { replace: true, state: null });
+    // One-shot navigation state is consumed after seeding the composer; it is never auto-sent.
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!session) return;

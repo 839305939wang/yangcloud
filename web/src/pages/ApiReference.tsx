@@ -43,6 +43,23 @@ const ENDPOINTS: EndpointGroup[] = [
   ] },
 ];
 
+const WORKSPACE_ENDPOINTS: EndpointGroup[] = [
+  { title: 'Authentication', note: '工作区登录和 Cookie 会话（/api/auth，控制台扩展）', items: [
+    { method: 'GET', path: '/api/auth/status', desc: '是否需要首次设置、当前登录状态与可见工作区' },
+    { method: 'POST', path: '/api/auth/setup', desc: '首次启动创建所有者与首个工作区；仅可成功一次' },
+    { method: 'POST', path: '/api/auth/register', desc: '自助注册独立账号和独立工作区，不共享其他租户数据' },
+    { method: 'POST', path: '/api/auth/login', desc: '登录并设置 HttpOnly / SameSite=Lax 会话 Cookie' },
+    { method: 'POST', path: '/api/auth/logout', desc: '撤销当前会话并清除 Cookie' },
+  ] },
+  { title: 'Console extensions', note: 'OpenAPI 资源之外的工作区产品能力（/api/console）', items: [
+    { method: 'GET', path: '/api/console/templates', desc: '版本化场景模板目录：9 个模板与 6 个分类' },
+    { method: 'POST', path: '/api/console/templates/{id}/instantiate', desc: '在当前工作区创建可编辑的普通 Agent；不会直接运行任务' },
+    { method: 'GET, POST', path: '/api/console/webhooks', desc: '列出 / 注册带独立签名密钥的事件端点' },
+    { method: 'POST', path: '/api/console/webhooks/{id}', desc: '更新 URL、事件订阅与启用状态；重新启用会清除暂停原因' },
+    { method: 'DELETE', path: '/api/console/webhooks/{id}', desc: '删除端点并停止后续投递，保留既有投递审计记录' },
+  ] },
+];
+
 export default function ApiReferencePage() {
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
   const base = origin + '/api/v1/cloud';
@@ -119,9 +136,9 @@ export default function ApiReferencePage() {
   ].join('\n');
 
   return <div className="api-page page">
-    <PageHeader eyebrow="DEVELOPER DOCS" title="Cloud Agents API" description="用一组清晰的资源 API 管理 Agent、Session 与事件流。接口路径与 Qoder Cloud Agents 的公开 Managed API 对齐，可直接用 curl、SDK 或你自己的集成来驱动。" actions={<a className="btn btn-secondary btn-md" href="https://docs.qoder.cn/cloud-agents/api/api-overview" target="_blank" rel="noreferrer"><BookOpen size={15} /> 查看 Qoder 官方文档 <ExternalLink size={13} /></a>} />
+    <PageHeader eyebrow="DEVELOPER DOCS" title="Cloud Agents API" description="用一组清晰的资源 API 管理 Agent、Session 与事件流。Cloud API 沿用 Qoder Cloud Agents 公开 Managed API 的路径族；登录、场景模板与 Webhook 是本部署以 /api/auth 与 /api/console 提供的控制台扩展。" actions={<a className="btn btn-secondary btn-md" href="https://docs.qoder.cn/cloud-agents/api/api-overview" target="_blank" rel="noreferrer"><BookOpen size={15} /> 查看 Qoder 官方文档 <ExternalLink size={13} /></a>} />
 
-    <div className="api-hero card"><div className="api-hero-copy"><div className="eyebrow">BASE URL</div><code className="api-base">{base}</code><p>所有请求使用 <code>Authorization: Bearer &lt;API Key&gt;</code>。控制台使用同源 Cookie；外部程序请前往 <Link to="/api-keys">API Keys</Link> 创建一个密钥。请求体上限 4 MB。</p><div className="api-hero-actions"><Link to="/api-keys" className="btn btn-primary btn-md"><KeyRound size={15} /> 获取 API Key</Link><Link to="/sessions" className="btn btn-secondary btn-md">打开会话 <ArrowRight size={15} /></Link></div></div><div className="api-hero-meta"><div><ShieldCheck size={17} /><span>认证</span><b>Bearer Token</b></div><div><Radio size={17} /><span>事件流</span><b>SSE · 可续传</b></div><div><Server size={17} /><span>格式</span><b>JSON · 分页</b></div></div></div>
+    <div className="api-hero card"><div className="api-hero-copy"><div className="eyebrow">BASE URL</div><code className="api-base">{base}</code><p>所有 API 请求使用 <code>Authorization: Bearer &lt;API Key&gt;</code>；控制台使用 HttpOnly 同源 Cookie，首次启动需完成所有者设置。外部程序请前往 <Link to="/api-keys">API Keys</Link> 创建密钥。请求体上限 4 MB。</p><div className="api-hero-actions"><Link to="/api-keys" className="btn btn-primary btn-md"><KeyRound size={15} /> 获取 API Key</Link><Link to="/sessions" className="btn btn-secondary btn-md">打开会话 <ArrowRight size={15} /></Link></div></div><div className="api-hero-meta"><div><ShieldCheck size={17} /><span>认证</span><b>Bearer Token</b></div><div><Radio size={17} /><span>事件流</span><b>SSE · 可续传</b></div><div><Server size={17} /><span>格式</span><b>JSON · 分页</b></div></div></div>
 
     <div className="api-status-strip"><div><CheckCircle2 size={15} /><span>Managed API v1</span></div><div><CheckCircle2 size={15} /><span>事件 SSE + 游标</span></div><div><CheckCircle2 size={15} /><span>Error envelope</span></div><div><CheckCircle2 size={15} /><span>OpenAI 兼容工具调用</span></div><span className="api-strip-note">当前本地部署的实现范围以本页与项目文档为准</span></div>
 
@@ -129,7 +146,7 @@ export default function ApiReferencePage() {
       <div className="card api-code-card"><div className="api-code-toolbar"><div className="segmented">{(['curl', 'node', 'python'] as const).map(t => <button key={t} type="button" className={cx(tab === t && 'active')} onClick={() => setTab(t)}>{t === 'node' ? 'Node.js' : t === 'python' ? 'Python' : 'cURL'}</button>)}</div><CopyButton text={tab === 'curl' ? startCurl : tab === 'node' ? tsCode : pyCode} label="复制代码" /></div><CodeBlock code={tab === 'curl' ? startCurl : tab === 'node' ? tsCode : pyCode} /></div>
     </section>
 
-    <section className="api-section"><div className="section-head"><div><div className="eyebrow">ENDPOINT REFERENCE</div><h2>接口一览</h2></div><span className="muted-text">点击分组展开</span></div><div className="endpoint-groups">{ENDPOINTS.map(g => { const open = openGroup === g.title; return <div className={cx('endpoint-group card', open && 'open')} key={g.title}><button type="button" className="endpoint-group-head" aria-expanded={open} onClick={() => setOpenGroup(open ? '' : g.title)}><div><div className="endpoint-group-title">{g.title}<Pill tone="slate">{g.items.length} 个路径</Pill></div><div className="endpoint-group-note">{g.note}</div></div><ChevronDown size={18} /></button>{open ? <div className="endpoint-table">{g.items.map(it => <div className="endpoint-row" key={it.method + it.path}><div className="endpoint-method">{it.method.split(', ').map(m => <span key={m} className={'method method-' + m.toLowerCase()}>{m}</span>)}</div><code className="endpoint-path">{it.path}</code><span className="endpoint-desc">{it.desc}</span></div>)}</div> : null}</div>; })}</div></section>
+    <section className="api-section"><div className="section-head"><div><div className="eyebrow">ENDPOINT REFERENCE</div><h2>接口一览</h2></div><span className="muted-text">点击分组展开</span></div><div className="endpoint-groups">{[...ENDPOINTS, ...WORKSPACE_ENDPOINTS].map(g => { const open = openGroup === g.title; return <div className={cx('endpoint-group card', open && 'open')} key={g.title}><button type="button" className="endpoint-group-head" aria-expanded={open} onClick={() => setOpenGroup(open ? '' : g.title)}><div><div className="endpoint-group-title">{g.title}<Pill tone="slate">{g.items.length} 个路径</Pill></div><div className="endpoint-group-note">{g.note}</div></div><ChevronDown size={18} /></button>{open ? <div className="endpoint-table">{g.items.map(it => <div className="endpoint-row" key={it.method + it.path}><div className="endpoint-method">{it.method.split(', ').map(m => <span key={m} className={'method method-' + m.toLowerCase()}>{m}</span>)}</div><code className="endpoint-path">{it.path}</code><span className="endpoint-desc">{it.desc}</span></div>)}</div> : null}</div>; })}</div></section>
 
     <section className="api-section"><div className="section-head"><div><div className="eyebrow">CONTRACT NOTES</div><h2>需要知道的契约细节</h2></div></div><div className="api-notes-grid">
       <article className="card api-note"><div className="api-note-icon"><TimerReset size={19} /></div><h3>事件流不会回放历史</h3><p>新 SSE 连接如果没有 <code>Last-Event-ID</code>，只推送建连之后发生的<strong>新事件</strong>。先调用 <code>GET /events</code> 读取历史，再建立实时连接；要完整收到本轮事件，必须先确认 SSE 已连接，再发送消息。</p><code className="inline-code">GET /sessions/{'{id}'}/events?limit=100&amp;order=desc</code></article>

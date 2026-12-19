@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import net from 'node:net';
+import http from 'node:http';
+import crypto from 'node:crypto';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 
@@ -82,7 +84,7 @@ async function startServer(): Promise<void> {
   serverProc = spawn(tsx, ['server/src/index.ts'], {
     cwd: ROOT,
     // Deliberately invalid credentials: contract tests must never spend real provider budget.
-    env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', YANGCLOUD_DATA_DIR: dataRoot, OPENCODE_GO_API_KEY: 'invalid-contract-test-key', DEEPSEEK_API_KEY: 'invalid-contract-test-key' },
+    env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', YANGCLOUD_DATA_DIR: dataRoot, OPENCODE_GO_API_KEY: 'invalid-contract-test-key', DEEPSEEK_API_KEY: 'invalid-contract-test-key', YANGCLOUD_WEBHOOK_ALLOW_PRIVATE: '1', YANGCLOUD_WEBHOOK_POLL_MS: '40', YANGCLOUD_WEBHOOK_RETRY_SCALE: '0.01', YANGCLOUD_WEBHOOK_TIMEOUT_MS: '1500' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   serverProc.stdout?.on('data', (d: Buffer) => { serverLog += d.toString(); });
@@ -552,6 +554,108 @@ test('login/logout lifecycle, same-origin writes and session revocation are enfo
   r = await req('/api/v1/cloud/agents', { cookieValue: loginCookie }); expectError(r, 401, 'authentication_error', 'revoked login cookie on cloud API');
   r = await req('/api/auth/status', { cookieValue: loginCookie }); expectStatus(r, 200, 'status after logout'); eq(r.body.authenticated, false, 'status after logout is anonymous');
   r = await req('/api/console/bootstrap', { cookieValue: memberCookie }); expectStatus(r, 200, 'other session of same user stays valid');
+});
+
+test('webhook outbox signs deliveries, retries failures, disables redirects and keeps per-attempt audit history', async () => {
+  const received: Array<{ path: string; raw: string; headers: http.IncomingHttpHeaders; body: any }> = [];
+  const tries = new Map<string, number>();
+  const receiver = http.createServer((request, response) => {
+    const chunks: Buffer[] = [];
+    request.on('data', chunk => chunks.push(chunk));
+    request.on('end', () => {
+      const raw = Buffer.concat(chunks).toString('utf8'); let body: any = null; try { body = JSON.parse(raw); } catch {}
+      const pathname = request.url || '/'; received.push({ path: pathname, raw, headers: request.headers, body });
+      const n = (tries.get(pathname) || 0) + 1; tries.set(pathname, n);
+      if (pathname === '/redirect') { response.statusCode = 302; response.setHeader('location', '/ok'); response.end('moved'); }
+      else if (pathname === '/retry' && n < 3) { response.statusCode = 500; response.end('temporary-' + n); }
+      else if (pathname === '/alwaysfail') { response.statusCode = 500; response.end('still broken'); }
+      else if (pathname === '/retry') { response.statusCode = 202; response.end('accepted'); }
+      else { response.statusCode = 200; response.end('ok'); }
+    });
+  });
+  await new Promise<void>((resolve, reject) => { receiver.once('error', reject); receiver.listen(0, '127.0.0.1', () => resolve()); });
+  const receiverBase = 'http://127.0.0.1:' + (receiver.address() as any).port;
+  const listHooks = async (): Promise<any[]> => { const res = await req('/api/console/webhooks'); expectStatus(res, 200, 'list webhooks'); return res.body.data; };
+  const hookState = async (id: string): Promise<any> => (await listHooks()).find((h: any) => h.id === id);
+  const waitValue = async (fn: () => Promise<any>, label: string, timeoutMs = 9000): Promise<any> => { const deadline = Date.now() + timeoutMs; let last: any = null; while (Date.now() < deadline) { last = await fn(); if (last) return last; await sleep(45); } throw new Error('timed out waiting for ' + label + '; last hook=' + JSON.stringify(last).slice(0, 800)); };
+  try {
+    let r = await req('/api/console/webhooks', { method: 'POST', body: { name: 'bad legacy event', url: receiverBase + '/ok', events: ['session.status_idle'] } });
+    expectError(r, 400, 'invalid_request_error', 'SSE-only event name is rejected for webhooks');
+    r = await req('/api/console/webhooks', { method: 'POST', body: { name: 'bad scheme', url: 'ftp://127.0.0.1/ok', events: ['session.created'] } });
+    expectError(r, 400, 'invalid_request_error', 'non-http webhook url rejected');
+    r = await req('/api/console/webhooks', { method: 'POST', body: { name: 'signed receiver', url: receiverBase + '/ok', events: ['session.created', 'session.updated'], enabled: true } });
+    expectStatus(r, 200, 'create signed webhook'); const okHook = r.body;
+    expect(String(okHook.secret).startsWith('whsec_') && okHook.secret.length > 20, 'server-generated webhook secret');
+    eq(okHook.enabled, true, 'new webhook enabled'); eq(okHook.pending_deliveries, 0, 'new webhook pending is zero'); expect(Array.isArray(okHook.deliveries) && okHook.deliveries.length === 0, 'new webhook has empty delivery log');
+    r = await req('/api/console/webhooks', { cookieValue: memberCookie }); expect(!r.body.data.some((h: any) => h.id === okHook.id), 'other workspace cannot list owner webhook');
+    r = await req('/api/console/webhooks/' + okHook.id, { method: 'POST', cookieValue: memberCookie, body: { enabled: false } }); expectError(r, 404, 'not_found_error', 'other workspace cannot modify owner webhook');
+    const retryHook = (await req('/api/console/webhooks', { method: 'POST', body: { name: 'retry receiver', url: receiverBase + '/retry', events: ['session.updated'] } })).body;
+    const failHook = (await req('/api/console/webhooks', { method: 'POST', body: { name: 'always failing receiver', url: receiverBase + '/alwaysfail', events: ['session.updated'] } })).body;
+    const redirectHook = (await req('/api/console/webhooks', { method: 'POST', body: { name: 'redirect receiver', url: receiverBase + '/redirect', events: ['session.updated'] } })).body;
+    expect(retryHook.id && failHook.id && redirectHook.id, 'worker test hooks created');
+    r = await req('/api/v1/cloud/sessions', { method: 'POST', body: { agent: agent.id, environment_id: env.id, title: 'Webhook contract session' } });
+    expectStatus(r, 200, 'create session for webhook'); const hookSession = r.body;
+    r = await req('/api/v1/cloud/sessions/' + hookSession.id, { method: 'POST', body: { title: 'Webhook contract session · updated' } });
+    expectStatus(r, 200, 'update session triggers webhook');
+    const okState = await waitValue(async () => { const h = await hookState(okHook.id); return h.pending_deliveries === 0 && h.deliveries.some((d: any) => d.event_type === 'session.created' && d.ok) && h.deliveries.some((d: any) => d.event_type === 'session.updated' && d.ok) ? h : null; }, 'successful session.created and session.updated deliveries');
+    eq(okState.last_status, 200, 'ok hook last HTTP status'); expect(okState.last_delivery_at, 'ok hook records last_delivery_at');
+    const createdDelivery = okState.deliveries.find((d: any) => d.event_type === 'session.created');
+    const hit = received.find(x => x.path === '/ok' && x.body?.id === createdDelivery.event_id);
+    expect(!!hit, 'receiver captured the signed session.created delivery');
+    eq(hit!.headers['webhook-id'], createdDelivery.event_id, 'Webhook-Id equals delivery event id');
+    eq(hit!.headers['webhook-event-type'], 'session.created', 'Webhook-Event-Type header');
+    expect(typeof hit!.headers['webhook-timestamp'] === 'string' && Math.abs(Date.now() / 1000 - Number(hit!.headers['webhook-timestamp'])) < 300, 'Webhook-Timestamp is current Unix seconds');
+    expect(String(hit!.headers['content-type']).toLowerCase().startsWith('application/json'), 'webhook content type is JSON');
+    expect(String(hit!.headers['user-agent']).includes('YangCloud'), 'webhook user agent identifies the sender');
+    eq(hit!.body.type, 'event', 'envelope type'); eq(hit!.body.data.type, 'session.created', 'envelope data.type'); eq(hit!.body.data.id, hookSession.id, 'envelope data.id');
+    expect(typeof hit!.body.created_at === 'string' && !Number.isNaN(Date.parse(hit!.body.created_at)), 'envelope has ISO created_at'); eq(Object.keys(hit!.body.data).length, 2, 'envelope does not leak resource payload');
+    const expectedSignature = 'v1,' + crypto.createHmac('sha256', Buffer.from(okHook.secret.slice('whsec_'.length), 'base64')).update(hit!.body.id + '.' + hit!.headers['webhook-timestamp'] + '.' + hit!.raw).digest('base64');
+    eq(hit!.headers['webhook-signature'], expectedSignature, 'HMAC-SHA256 Standard Webhooks signature over id.timestamp.rawBody');
+    expect(createdDelivery.attempt === 1 && createdDelivery.status_code === 200 && createdDelivery.duration_ms >= 0 && !createdDelivery.error, 'successful attempt is audited with duration and status');
+    const retryState = await waitValue(async () => { const h = await hookState(retryHook.id); return h.pending_deliveries === 0 && h.deliveries.length === 3 && h.last_status === 202 ? h : null; }, 'third retry to succeed');
+    eq(retryState.enabled, true, 'retry hook remains enabled after eventually succeeding');
+    const retryDeliveries = retryState.deliveries.slice().reverse();
+    eq(retryDeliveries.map((d: any) => d.attempt).join(','), '1,2,3', 'attempt numbers are contiguous');
+    eq(retryDeliveries.map((d: any) => d.status_code).join(','), '500,500,202', 'retry statuses recorded in order');
+    eq(retryDeliveries.map((d: any) => !!d.ok).join(','), 'false,false,true', 'only the final retry is ok');
+    eq(new Set(retryDeliveries.map((d: any) => d.event_id)).size, 1, 'retries reuse one webhook event id');
+    eq(new Set(received.filter(x => x.path === '/retry').map(x => x.body?.id)).size, 1, 'receiver saw a stable id on all three attempts');
+    const failState = await waitValue(async () => { const h = await hookState(failHook.id); return h.pending_deliveries === 0 && h.deliveries.length === 3 ? h : null; }, 'exhausted retry sequence');
+    eq(failState.enabled, true, 'a merely failing receiver is not disabled automatically'); eq(failState.last_status, 500, 'failed hook last status');
+    expect(typeof failState.last_error === 'string' && failState.last_error.includes('HTTP 500'), 'failed hook exposes last_error');
+    eq(failState.deliveries.slice().reverse().map((d: any) => d.attempt).join(','), '1,2,3', 'exhausted sequence has exactly three attempts');
+    const redirectState = await waitValue(async () => { const h = await hookState(redirectHook.id); return h.pending_deliveries === 0 && h.enabled === false ? h : null; }, 'redirect webhook auto-disabled');
+    eq(redirectState.deliveries.length, 1, '302 is never retried'); eq(redirectState.last_status, 302, 'redirect status recorded');
+    expect(typeof redirectState.disabled_reason === 'string' && redirectState.disabled_reason.includes('重定向'), 'auto-disable reason explains redirect');
+    expect(tries.get('/redirect') === 1, 'receiver saw exactly one redirect attempt');
+  } finally {
+    try { receiver.closeAllConnections(); } catch {}
+    await new Promise<void>(resolve => receiver.close(() => resolve()));
+  }
+});
+
+test('scenario template catalogue is private, validated and instantiates a workspace-owned editable agent', async () => {
+  let r = await req('/api/console/templates', { cookie: false }); expectError(r, 401, 'authentication_error', 'template catalogue requires authentication');
+  r = await req('/api/console/templates'); expectStatus(r, 200, 'list templates');
+  expect(Array.isArray(r.body.data) && r.body.data.length >= 9, 'template catalogue has at least nine scenarios');
+  expect(Array.isArray(r.body.categories) && r.body.categories.length >= 4, 'template category summaries present');
+  const tpl = r.body.data.find((t: any) => t.id === 'tpl_data_analysis');
+  expect(!!tpl, 'data analysis template exists');
+  expect(tpl.name && tpl.description && tpl.system_prompt && tpl.starter_prompt, 'template carries reviewable prompt content');
+  expect(Array.isArray(tpl.tools) && tpl.tools.includes('Bash') && Array.isArray(tpl.workflow) && tpl.workflow.length >= 3, 'template workflow and tools are exposed');
+  r = await req('/api/console/templates/tpl_does_not_exist/instantiate', { method: 'POST', body: {} }); expectError(r, 404, 'not_found_error', 'unknown template');
+  r = await req('/api/console/templates/' + tpl.id + '/instantiate', { method: 'POST', body: { name: ' rejected ', model: 'opencode-go:iceman-contributor-free' } }); expectError(r, 400, 'invalid_request_error', 'policy-restricted model rejected for template');
+  r = await req('/api/console/templates/' + tpl.id + '/instantiate', { method: 'POST', body: { name: '合同测试模板生成的数据分析师' } }); expectStatus(r, 200, 'instantiate template');
+  expect(r.body.template_id === tpl.id && r.body.agent?.id?.startsWith('agent_'), 'instantiate response includes template id and new agent');
+  const templateAgent = r.body.agent;
+  expect(templateAgent.model === tpl.model && templateAgent.description === tpl.description, 'template model and description copied');
+  expect(templateAgent.system.startsWith('你是一名严谨'), 'template system prompt copied');
+  expect(templateAgent.metadata?.template_id === tpl.id, 'template provenance retained in metadata');
+  expect(Array.isArray(templateAgent.tools) && templateAgent.tools[0].enabled_tools.includes('Bash'), 'template tool allow-list copied');
+  expect(Array.isArray(templateAgent.skills) && templateAgent.skills.includes('skl_report'), 'known workspace skill attached');
+  r = await req('/api/v1/cloud/agents/' + templateAgent.id); expectStatus(r, 200, 'template-created agent is readable');
+  r = await req('/api/v1/cloud/agents/' + templateAgent.id, { cookieValue: memberCookie }); expectError(r, 404, 'not_found_error', 'template agent is isolated to the owner workspace');
+  r = await req('/api/v1/cloud/agents/' + templateAgent.id, { method: 'POST', body: { version: templateAgent.version, description: '模板创建后仍可继续编辑。' } }); expectStatus(r, 200, 'template-created agent is editable'); expect(r.body.description === '模板创建后仍可继续编辑。' && r.body.version === templateAgent.version + 1, 'template agent update advances version');
 });
 
 async function main(): Promise<void> {

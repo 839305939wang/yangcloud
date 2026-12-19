@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import { all, get, run, db } from './db.ts';
 import { now, rid, parseJson, sleep } from './util.ts';
 import { appendEvent, newEventId, sendEventStart, sendContentDelta, getEvent } from './events.ts';
+import { emitSessionStatusWebhook } from './webhooks.ts';
 import { streamChat, GatewayError, type ChatMessage, type ToolDefinition, type ToolCall } from './gateway.ts';
 import { getModelInfo, estimateCredits, markModelUnavailable } from './model-catalog.ts';
 import { execInSandbox, ensureSandbox } from './sandbox.ts';
@@ -221,6 +222,7 @@ async function runTurn(turn: any): Promise<void> {
   const ac = new AbortController(); controllers.set(session.id, ac);
   run("UPDATE sessions SET status = 'running', updated_at = ? WHERE id = ?", now(), session.id);
   appendEvent(session.id, 'session.status_running', {}, { turnId: turn.id });
+  emitSessionStatusWebhook(session.id, 'session.status_running');
 
   const agent = parseJson(session.agent_snapshot, null) || get<any>('SELECT * FROM agents WHERE id = ? AND workspace_id = ?', session.agent_id, session.workspace_id) || {};
   const info = getModelInfo(session.model || agent.model || '');
@@ -265,11 +267,13 @@ async function runTurn(turn: any): Promise<void> {
             retry++; run("UPDATE turns SET attempts = attempts + 1 WHERE id = ?", turn.id);
             run("UPDATE sessions SET status = 'rescheduling', updated_at = ? WHERE id = ?", now(), session.id);
             appendEvent(session.id, 'session.status_rescheduled', {}, { turnId: turn.id });
+            emitSessionStatusWebhook(session.id, 'session.status_rescheduled');
             await sleep(800 * retry);
             if (abortCancelled()) { stop = 'cancelled'; break; }
             msgId = newEventId(); thinkId = newEventId(); messageStarted = false;
             run("UPDATE sessions SET status = 'running', updated_at = ? WHERE id = ?", now(), session.id);
             appendEvent(session.id, 'session.status_running', {}, { turnId: turn.id });
+            emitSessionStatusWebhook(session.id, 'session.status_running');
             continue;
           }
           throw new TurnError(ge.retryable || ge.code.startsWith('gateway_http') ? 'model_overloaded_error' : 'model_request_failed_error', ge.message, ge.status, true);
@@ -288,7 +292,8 @@ async function runTurn(turn: any): Promise<void> {
       for (const c of calls) {
         if (abortCancelled()) { stop = 'cancelled'; break; }
         let input: any = {}; let parseError = '';
-        try { input = c.arguments ? JSON.parse(c.arguments) : {}; } catch (e: any) { input = { _raw: String(c.arguments).slice(0, 2000) }; parseError = '工具参数不是合法 JSON：' + e.message; }
+        const truncatedCall = res.finish_reason === 'length';
+        try { input = c.arguments ? JSON.parse(c.arguments) : {}; } catch (e: any) { input = { _raw: String(c.arguments).slice(0, 2000) }; parseError = truncatedCall ? '模型输出达到单次最大长度，工具调用参数被截断，未执行。请把本次写入或命令拆成较小步骤后重试。' : '工具参数不是合法 JSON：' + e.message; }
         const ev = appendEvent(session.id, 'agent.tool_use', { name: c.name, input: input || {}, evaluated_permission: 'allow' }, { turnId: turn.id });
         let result: { text: string; isError: boolean };
         if (parseError) result = { text: parseError, isError: true };
@@ -301,6 +306,7 @@ async function runTurn(turn: any): Promise<void> {
         if (abortCancelled()) { stop = 'cancelled'; break; }
       }
       if (stop === 'cancelled') break;
+      if (res.finish_reason === 'length') { stop = 'max_tokens'; break; }
       if (step === MAX_STEPS - 1) stop = 'max_turns';
     }
   } catch (e: any) {
@@ -324,6 +330,7 @@ async function runTurn(turn: any): Promise<void> {
       const activeSecs = Math.max(0, Math.round((Date.now() - startedAt) / 1000));
       run("UPDATE sessions SET status = 'idle', stop_reason = ?, active_seconds = active_seconds + ?, updated_at = ?, last_message_at = ? WHERE id = ? AND archived_at IS NULL", JSON.stringify({ type: stop }), activeSecs, now(), now(), session.id);
       appendEvent(session.id, 'session.status_idle', { stop_reason: { type: stop } }, { turnId: turn.id });
+      emitSessionStatusWebhook(session.id, 'session.status_idle');
     } catch (finalErr) { console.error('[runner] finalization error', finalErr); }
     if (controllers.get(session.id) === ac) controllers.delete(session.id);
   }

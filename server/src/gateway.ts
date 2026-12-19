@@ -52,7 +52,13 @@ export async function streamChat(opts: StreamOptions): Promise<StreamResult> {
   const url = info.provider === 'opencode-go' ? 'https://opencode.ai/inference/go/openai/v1/chat/completions' : 'https://api.deepseek.com/chat/completions';
   const headers: Record<string, string> = { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json', Accept: 'text/event-stream' };
   if (info.provider === 'opencode-go') headers['x-opencode-session'] = 'ses_' + crypto.randomUUID();
-  const body: Record<string, any> = { model: info.id, messages: opts.messages, stream: true, stream_options: { include_usage: true }, max_tokens: opts.maxTokens || 8192 };
+  // Agent turns can stream long file writes and reasoning. 8K cut Write arguments off mid-JSON.
+  // Use a generous default (capped by the model limit and an optional operator ceiling).
+  const envCap = Math.max(1024, Math.floor(Number(process.env.YANGCLOUD_MAX_OUTPUT_TOKENS) || 32768));
+  const modelCap = Number(info.max_output) > 0 ? Math.floor(Number(info.max_output)) : Infinity;
+  const requested = opts.maxTokens && Number.isFinite(opts.maxTokens) && opts.maxTokens > 0 ? Math.floor(opts.maxTokens) : envCap;
+  const maxTokens = Math.max(1, Math.min(requested, envCap, modelCap));
+  const body: Record<string, any> = { model: info.id, messages: opts.messages, stream: true, stream_options: { include_usage: true }, max_tokens: maxTokens };
   if (opts.tools?.length) {
     body.tools = opts.tools.map(t => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.parameters } }));
   }

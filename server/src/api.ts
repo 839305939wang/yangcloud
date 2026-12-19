@@ -578,9 +578,12 @@ consoleRouter.post('/deployments/:id', (req, res) => {
   res.json(publicDeployment(get('SELECT * FROM deployments WHERE id = ?', d.id)));
 });
 consoleRouter.delete('/deployments/:id', (req, res) => { run('DELETE FROM deployments WHERE id = ?', req.params.id); res.json({ id: req.params.id, deleted: true }); });
+function deploymentHasActiveRun(id: string): boolean {
+  return !!get<any>("SELECT 1 AS x FROM deployment_runs dr JOIN turns t ON t.session_id = dr.session_id WHERE dr.deployment_id = ? AND t.status IN ('queued','running') LIMIT 1", id);
+}
 const runningDeps = new Set<string>();
 export function runDeploymentNow(d: any): any {
-  if (runningDeps.has(d.id)) return null; runningDeps.add(d.id);
+  if (runningDeps.has(d.id) || deploymentHasActiveRun(d.id)) return null; runningDeps.add(d.id);
   try {
     const session = newSessionFromBody({ agent: d.agent_id, environment_id: d.environment_id || undefined, title: d.name.slice(0, 120), metadata: { deployment_id: d.id } });
     const runId = rid('deprun');

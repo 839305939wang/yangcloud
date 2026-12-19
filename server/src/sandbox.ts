@@ -1,5 +1,6 @@
 import path from 'node:path';
 import fs from 'node:fs';
+import { randomBytes } from 'node:crypto';
 import { spawn, execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { WORKSPACES_DIR, get } from './db.ts';
@@ -120,27 +121,48 @@ export function cleanupOrphanSandboxes(): void {
 
 export type ExecResult = { output: string; exitCode: number; timedOut: boolean; isError: boolean; duration_ms: number };
 
-export async function execInSandbox(sessionId: string, command: string, opts: { timeoutMs?: number; maxOutputChars?: number } = {}): Promise<ExecResult> {
+export async function execInSandbox(sessionId: string, command: string, opts: { timeoutMs?: number; maxOutputChars?: number; signal?: AbortSignal } = {}): Promise<ExecResult> {
+  const abortError = () => { const e: any = new Error('执行已取消'); e.name = 'AbortError'; return e; };
+  if (opts.signal?.aborted) throw abortError();
   await ensureSandbox(sessionId);
   const name = sandboxName(sessionId);
   try { await syncHostToSandbox(sessionId, name); }
   catch (e) { throw new AppError(503, '无法把工作区同步到沙箱：' + (e as Error).message, { code: 'sandbox_unavailable' }); }
+  if (opts.signal?.aborted) throw abortError();
   const startedAt = Date.now(); const timeoutMs = Math.min(Math.max(1000, opts.timeoutMs || 120000), 300000);
   const sec = Math.ceil(timeoutMs / 1000);
   return await new Promise<ExecResult>((resolve, reject) => {
-    const child = spawn('docker', ['exec', '-i', '-w', '/workspace', name, 'timeout', '--signal=TERM', '--kill-after=2s', sec + 's', 'bash', '-lc', command], { stdio: ['ignore', 'pipe', 'pipe'] });
-    let out = ''; let err = ''; let limited = false; let killed = false;
+    // The token is inherited by every process of this one tool invocation. On Stop we can find
+    // exactly those PIDs in the container and terminate a long-running command promptly, without
+    // touching the container's init/sleep process or another session's work.
+    const execToken = randomBytes(8).toString('hex');
+    const child = spawn('docker', ['exec', '-i', '-w', '/workspace', '-e', 'YANGCLOUD_EXEC_TOKEN=' + execToken, name, 'timeout', '--signal=TERM', '--kill-after=2s', sec + 's', 'bash', '-lc', command], { stdio: ['ignore', 'pipe', 'pipe'] });
+    let out = ''; let err = ''; let limited = false; let killed = false; let aborted = false; let cleanup: Promise<void> | null = null;
     const cap = opts.maxOutputChars || 60000;
     const add = (cur: string, chunk: Buffer) => { if (cur.length >= cap) { limited = true; return cur; } return cur + chunk.toString('utf8'); };
     child.stdout.on('data', (c: Buffer) => { out = add(out, c); });
     child.stderr.on('data', (c: Buffer) => { err = add(err, c); });
     const timer = setTimeout(() => { killed = true; try { child.kill('SIGKILL'); } catch {} }, timeoutMs + 12000);
-    child.on('error', (e) => { clearTimeout(timer); reject(new AppError(503, '无法启动 Docker 沙箱：' + e.message, { code: 'sandbox_unavailable' })); });
+    const onAbort = () => {
+      if (aborted) return; aborted = true;
+      try { child.kill('SIGKILL'); } catch {}
+      const scan = (sig: 'TERM' | 'KILL') => 'for p in /proc/[0-9]*; do [ -r "$p/environ" ] || continue; if grep -qz "YANGCLOUD_EXEC_TOKEN=' + execToken + '" "$p/environ" 2>/dev/null; then kill -' + sig + ' "${p##*/}" 2>/dev/null || true; fi; done; true';
+      cleanup = (async () => {
+        await dockerQuiet(['exec', name, 'sh', '-c', scan('TERM')], 5000);
+        await sleep(350);
+        await dockerQuiet(['exec', name, 'sh', '-c', scan('KILL')], 5000);
+      })().catch(() => {});
+    };
+    if (opts.signal) opts.signal.addEventListener('abort', onAbort, { once: true });
+    child.on('error', (e) => { clearTimeout(timer); opts.signal?.removeEventListener('abort', onAbort); reject(new AppError(503, '无法启动 Docker 沙箱：' + e.message, { code: 'sandbox_unavailable' })); });
     child.on('close', async (code) => {
-      clearTimeout(timer); const exitCode = typeof code === 'number' ? code : 1; const timedOut = killed || exitCode === 124;
+      clearTimeout(timer); opts.signal?.removeEventListener('abort', onAbort);
+      if (aborted && cleanup) { try { await cleanup; } catch {} }
+      const exitCode = typeof code === 'number' ? code : 1; const timedOut = killed || exitCode === 124;
       let output = out; if (err.trim()) output += (output ? '\n' : '') + '[stderr]\n' + err;
       if (limited || output.length > cap) { output = output.slice(0, cap) + '\n…（输出过长，已截断）'; }
       if (timedOut) output += '\n\n[命令超时，已在 ' + Math.round(timeoutMs / 1000) + ' 秒后终止]';
+      if (aborted) output += '\n\n[本轮已由用户停止，命令进程已终止。]';
       if (!output.trim() && exitCode === 0) output = '（命令完成，无输出）';
       let syncFailed = false;
       try { await syncSandboxToHost(sessionId, name); }

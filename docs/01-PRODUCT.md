@@ -1,8 +1,8 @@
 # 01 · 产品设计
 
-- 版本：v0.1.0
+- 版本：v1.0.0（产品范围仍为 v0.1；2026-12-19 自验后修订）
 - 日期：2026-12-19
-- 状态：已实现并完成首轮验收
+- 状态：已实现；完成 v0.1 首轮验收与 v1.0 自验加固（见 [07-SELF-AUDIT.md](07-SELF-AUDIT.md)）
 - 对应交付：YangCloud Cloud Agents（仓库 /Users/mac/Desktop/AI/YangCloud/yangcloud）
 
 ## 1. 为什么做这个产品
@@ -149,7 +149,7 @@ include_archived=true 才在列表中返回。
 
 1. 从零启动：安装后 pnpm build + pnpm start 能打开控制台并看到两个种子 Agent。
 2. 真实 E2E：至少一条真实模型会话经工具写出了文件，并有 tool_result.is_error=false 与终态 usage 和 stop_reason。
-3. 对外契约：`pnpm test` 的 17 项控制面测试全过（健康与 cookie、401、种子 bootstrap、模型表、错误信封、4MB 限制、Agent 版本冲突、环境、技能、记忆、会话生命周期、事件校验、SSE、文件 API、删除、API Key）。
+3. 对外契约：`pnpm test` 的 18 项控制面测试全过（健康与 cookie、401、种子 bootstrap、模型表、错误信封、4MB 限制、Agent 版本冲突、环境、技能、记忆、会话生命周期、事件校验、SSE、文件 API、删除、部署并发守卫、API Key）。
 4. 浏览器功能：概览、智能体列表/编辑、会话列表/详情、模型、用量、文件等页面可加载无 fatal console 错误；状态胶囊、本地时间显示、可点按钮有反馈。
 5. 文档可复查：产品 / 架构 / 交互 / API / 测试 / 开发日志 / ADR 均已落盘，示例和实际路径一致。
 

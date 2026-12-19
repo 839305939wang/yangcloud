@@ -1,7 +1,9 @@
 # 05 · 测试与验收记录
 
-> 版本 0.1.0 · 验收快照：2026-12-19 22:50–22:54（Asia/Shanghai）
+> 版本 0.1.0（历史基线） · 验收快照：2026-12-19 22:50–22:54（Asia/Shanghai）
 > 被测服务：http://127.0.0.1:4310 · 工程：/Users/mac/Desktop/AI/YangCloud/yangcloud
+>
+> **历史说明**：以下保留 v0.1 首轮的数值、旧截图与当时差距；它不是 v1.0 的当前状态。本轮自动契约测试从 17 增至 18（新增部署并发守卫），最新结果见 07。v1.0.0 第二轮自验、取消/响应式/无障碍修复与最终账本（4 Agents / 4 会话 / 20 次调用 / 0.84 credits）见 [07-SELF-AUDIT.md](07-SELF-AUDIT.md)。
 
 **结论：这是经过真实联网、真实工具循环、真实浏览器页面验收的可用 MVP，不是原 v2 计划 38 周全部 P0/P1 范围的 1:1 完工证明。** 本文件只写实际运行过的证据；未做项集中在 `6。所有时间、ID、数值都能从工程 data/yangcloud.db、源码、tests/ 或 docs/evidence/ 复核。
 
@@ -102,7 +104,7 @@ Contract tests: 17 passed, 0 failed
 
 ## 4. UI 走查与截图证据
 
-所有 PNG 由内置浏览器在最终服务重启、最终数据状态下截图，存放于 docs/evidence/。对这些页面的验证同时使用可访问性快照/页面 DOM 正文检查，不只是“截图非空”；新建会话弹窗、OpenCode 成功会话与 DeepSeek 官方会话三张等已人工查看图面。最终浏览器 CSS 视口宽约 2048 css px（高约 1088）；早期 1440×765 的探索截图不放入本清单。移动端没有验收，见 `6。
+所有 PNG 由内置浏览器在最终服务重启、最终数据状态下截图，存放于 docs/evidence/。对这些页面的验证同时使用可访问性快照/页面 DOM 正文检查，不只是“截图非空”；新建会话弹窗、OpenCode 成功会话与 DeepSeek 官方会话三张等已人工查看图面。最终浏览器 CSS 视口宽约 2048 css px（高约 1088）；早期 1440×765 的探索截图不放入本清单。移动端在 v1.0 补做 390/768/1024 宽度检查，见 07；本表仍只列 v0.1 首轮证据。
 
 | 文件 | 页面 | 实测到的内容 |
 |---|---|---|
@@ -147,12 +149,12 @@ pnpm start                # http://127.0.0.1:4310（默认监听 127.0.0.1；POR
 | Forward API / 企业空间 / 扩展 / QCA Realtime | 明确 non_goal，本版不提供。 |
 | OpenCode Go 每个可用模型的全量 E2E | 目录 28 个可用 chat + 2 官方均呈现可选，网关是统一代码路径；完整会话实测只跑了 opencode-go:deepseek-v4.1-flash 与 deepseek:deepseek-flash 两个，其余未逐条验收。2 个 policy_restricted 被明确阻止并显示原因，未绕过上游策略。 |
 | 沙箱隔离等级 | 普通 Docker（cap-drop ALL、no-new-privileges、非 root、cpu/内存/pids 限制、可选断网、超时），**不是 gVisor / microVM**；无租户级网络隔离、无镜像签名证明。 |
-| 取消的即时性 | cancel 会设 cancel_requested 并 abort 正在等待的模型流；已进入 Docker exec 的工具不会中断当前命令，只会在工具返回后的循环边界停止（结果可能仍需等到 timeout）。未验证毫秒级取消。 |
+| 取消的即时性 | **v0.1 基线未做；v1.0 已修复并实测**：cancel 设 cancel_requested 并 abort 模型流；AbortSignal 会中断正在等待的 Docker exec，用 token 在 /proc 中定位命令进程并 TERM→350ms→KILL，runner 写 is_error 的 tool_result 后停止下一模型步。API 实测 518ms、UI 638ms 从取消到 idle/cancelled；恢复成功。详见 07-SELF-AUDIT.md。 |
 | 计费完整性 | model_credits 已真实记账；sandbox_runtime_credits 目前恒 0，tool_credits 空 {}，没有充值/发票/负余额/并发锁账。1 credit=$0.01 是显示口径，实际逐次 floor2 与价格估算见 `3.3。 |
 | Webhooks | 只配置/保存，不实际 HTTP 投递；Deployment 的 20s ticker 在服务最外层，只做本地调度，未做分布式锁/多实例。 |
 | 文件 / 大对象 | 工作区文件无版本、无对象存储上传、读取预览 131072 字符限制；不支持超过 600 条列表全量展示。 |
 | 并发 / 压力 / 多实例 | 未做负载测试；单 Node 单进程、SQLite WAL、in-process EventEmitter/SSE 不能水平扩展；没有 queue 持久抢占或多 worker 分布式锁。 |
-| Browser / 移动端 / 无障碍 | 只做桌面内置浏览器手工截图与 DOM 验证，无 Playwright/Cypress 自动回归，无移动端响应式与系统无障碍宣称；验收机型仅此 macOS。 |
+| Browser / 移动端 / 无障碍 | v0.1 基线仅桌面人工走查。**v1.0 已补**：axe-core 4.10.2 对 16 个路由状态与新建会话弹窗（预算关/开）0 violations；390×844、768×1024、1024×768、2048 宽自动布局检查无横向溢出，移动抽屉 Escape/遮罩/点链接关闭；仅 macOS 上模拟宽度，未做真机或屏幕阅读器人工认证；新审计未纳入 pnpm test 自动套件。证据见 07 与 docs/evidence/axe-final-v1.json。 |
 | 数据安全 | console cookie 无登录、无 CSRF token；API key hash（sha256）落库；默认只 bind 127.0.0.1。无审计/备份/加密备份机制。生产化前需替换认证、秘钥托管、TLS 与存储。 |
 
 ## 7. 关联文件
@@ -166,4 +168,4 @@ pnpm start                # http://127.0.0.1:4310（默认监听 127.0.0.1；POR
 - 截图：[docs/evidence/](evidence/)
 - 自动测试：[tests/contract.test.ts](../tests/contract.test.ts)
 
-验收记录的最后更新时间：2026-12-19 22:54 +08:00。
+本文件最后更新时间：2026-12-19 22:54 +08:00（v0.1 基线）。v1.0 自验更新：2026-12-19 晚至 12-20 凌晨，见 07-SELF-AUDIT.md。

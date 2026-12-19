@@ -1,0 +1,127 @@
+{
+  "generated_at": "2026-12-19T15:59:49.992Z",
+  "engine": "axe-core 4.10.2",
+  "tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22aa",
+    "best-practice"
+  ],
+  "routes": [
+    {
+      "p": "/",
+      "h1": "把任务交给云端，\n把时间留给思考。",
+      "violations": [],
+      "passes": 29,
+      "incomplete": 1
+    },
+    {
+      "p": "/agents",
+      "h1": "智能体",
+      "violations": [],
+      "passes": 34,
+      "incomplete": 1
+    },
+    {
+      "p": "/agents/new",
+      "h1": "创建智能体",
+      "violations": [],
+      "passes": 38,
+      "incomplete": 1
+    },
+    {
+      "p": "/agents/agt_fullstack",
+      "h1": "全栈工程师",
+      "violations": [],
+      "passes": 38,
+      "incomplete": 1
+    },
+    {
+      "p": "/sessions",
+      "h1": "会话",
+      "violations": [],
+      "passes": 39,
+      "incomplete": 1
+    },
+    {
+      "p": "/sessions/sess_b946840dc1e486fd8e623f88",
+      "h1": "取消回归：停止长 Bash",
+      "violations": [],
+      "passes": 38,
+      "incomplete": 1
+    },
+    {
+      "p": "/deployments",
+      "h1": "部署",
+      "violations": [],
+      "passes": 30,
+      "incomplete": 1
+    },
+    {
+      "p": "/environments",
+      "h1": "环境",
+      "violations": [],
+      "passes": 30,
+      "incomplete": 1
+    },
+    {
+      "p": "/files?session=sess_8f72a16d98ad78f3aee6c9b3",
+      "h1": "文件",
+      "violations": [],
+      "passes": 35,
+      "incomplete": 1
+    },
+    {
+      "p": "/skills",
+      "h1": "技能",
+      "violations": [],
+      "passes": 37,
+      "incomplete": 1
+    },
+    {
+      "p": "/memory",
+      "h1": "记忆",
+      "violations": [],
+      "passes": 30,
+      "incomplete": 1
+    },
+    {
+      "p": "/api-keys",
+      "h1": "API Keys",
+      "violations": [],
+      "passes": 30,
+      "incomplete": 1
+    },
+    {
+      "p": "/models",
+      "h1": "模型",
+      "violations": [],
+      "passes": 39,
+      "incomplete": 1
+    },
+    {
+      "p": "/usage",
+      "h1": "用量与成本",
+      "violations": [],
+      "passes": 38,
+      "incomplete": 2
+    },
+    {
+      "p": "/webhooks",
+      "h1": "Webhooks",
+      "violations": [],
+      "passes": 30,
+      "incomplete": 1
+    },
+    {
+      "p": "/api-reference",
+      "h1": "Cloud Agents API",
+      "violations": [],
+      "passes": 31,
+      "incomplete": 1
+    }
+  ],
+  "modal": "new-session modal: 0 violations (budget off and budget on)"
+}

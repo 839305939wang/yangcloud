@@ -67,7 +67,8 @@ async function startServer(): Promise<void> {
   const tsx = path.join(ROOT, 'node_modules', '.bin', 'tsx');
   serverProc = spawn(tsx, ['server/src/index.ts'], {
     cwd: ROOT,
-    env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', YANGCLOUD_DATA_DIR: dataRoot },
+    // Deliberately invalid credentials: contract tests must never spend real provider budget.
+    env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', YANGCLOUD_DATA_DIR: dataRoot, OPENCODE_GO_API_KEY: 'invalid-contract-test-key', DEEPSEEK_API_KEY: 'invalid-contract-test-key' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   serverProc.stdout?.on('data', (d: Buffer) => { serverLog += d.toString(); });
@@ -439,6 +440,24 @@ test('console dashboard, usage and deployment list respond with usable shapes', 
   r = await req('/api/console/deployments'); expectStatus(r, 200, 'deployments');
   expect(Array.isArray(r.body.data) && Array.isArray(r.body.runs), 'deployments shape');
   r = await req('/api/console/webhooks'); expectStatus(r, 200, 'webhooks'); expect(Array.isArray(r.body.data), 'webhooks data');
+});
+
+test('deployment run rejects an overlapping trigger with 409', async () => {
+  let r = await req('/api/console/deployments', { method: 'POST', body: {
+    name: '合同测试部署并发守卫', agent_id: 'agt_fullstack', environment_id: 'env_general',
+    prompt: 'contract guard — no model spend expected', interval_minutes: null, enabled: false,
+  }});
+  expectStatus(r, 200, 'create deployment'); const dep = r.body;
+  expect(typeof dep.id === 'string' && dep.id.startsWith('dep_'), 'deployment id prefix');
+  r = await req('/api/console/deployments/' + dep.id + '/run', { method: 'POST' }); expectStatus(r, 200, 'first deployment trigger');
+  const sid = r.body.session_id; expect(typeof sid === 'string' && sid.startsWith('sess_'), 'deployment produced a session');
+  eq(r.body.session?.id, sid, 'deployment response includes session');
+  const second = await req('/api/console/deployments/' + dep.id + '/run', { method: 'POST' });
+  expectError(second, 409, 'conflict_error', 'second trigger while first turn is active');
+  r = await req('/api/console/deployments'); expectStatus(r, 200, 'deployments after double trigger');
+  eq(r.body.runs.filter((x: any) => x.deployment_id === dep.id).length, 1, 'only one deployment run recorded');
+  r = await req('/api/v1/cloud/sessions/' + sid + '/cancel', { method: 'POST' });
+  expect(r.status === 202 || r.status === 200, 'cancel deployment session after guard check, got ' + r.status);
 });
 
 async function main(): Promise<void> {

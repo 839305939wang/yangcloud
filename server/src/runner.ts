@@ -123,13 +123,13 @@ function matchesGlob(rel: string, pattern: string): boolean { try { const re = g
 
 function strArg(a: any, keys: string[]): string { for (const k of keys) if (typeof a[k] === 'string' && a[k].trim()) return a[k]; throw new Error('缺少参数 ' + keys[0]); }
 
-async function executeTool(sessionId: string, name: string, input: any, timeoutMs: number): Promise<{ text: string; isError: boolean }> {
+async function executeTool(sessionId: string, name: string, input: any, timeoutMs: number, signal?: AbortSignal): Promise<{ text: string; isError: boolean }> {
   try {
     if (!input || typeof input !== 'object') throw new Error('工具参数必须是 JSON 对象');
     if (name === 'Bash') {
       const command = strArg(input, ['command']);
       const secs = Number(input.timeout); const t = Number.isFinite(secs) && secs > 0 ? Math.min(secs * 1000, 300000) : timeoutMs;
-      const r = await execInSandbox(sessionId, command, { timeoutMs: t });
+      const r = await execInSandbox(sessionId, command, { timeoutMs: t, signal });
       return { text: (r.exitCode === 0 ? '' : 'exit_code: ' + r.exitCode + '\n') + r.output, isError: r.isError };
     }
     if (name === 'Read') {
@@ -290,10 +290,12 @@ async function runTurn(turn: any): Promise<void> {
         let result: { text: string; isError: boolean };
         if (parseError) result = { text: parseError, isError: true };
         else if (!CORE_TOOLS.includes(c.name)) result = { text: '不支持的客户端工具：' + c.name, isError: true };
-        else result = await executeTool(session.id, c.name, input, timeoutMs);
+        else result = await executeTool(session.id, c.name, input, timeoutMs, ac.signal);
+        if (abortCancelled()) result = { text: '本轮执行已由用户停止，正在进行的命令已被终止。', isError: true };
         const outText = result.text.length > 60000 ? result.text.slice(0, 60000) + '\n…（输出已截断）' : result.text;
         appendEvent(session.id, 'agent.tool_result', { tool_use_id: ev.event.id, content: [{ type: 'text', text: outText }], is_error: result.isError }, { turnId: turn.id });
         addChatMessage(session.id, turn.id, { role: 'tool', tool_call_id: c.id, name: c.name, content: (result.isError ? '[tool error]\n' : '') + (outText.length > 30000 ? outText.slice(0, 30000) + '\n…（截断）' : outText) });
+        if (abortCancelled()) { stop = 'cancelled'; break; }
       }
       if (stop === 'cancelled') break;
       if (step === MAX_STEPS - 1) stop = 'max_turns';

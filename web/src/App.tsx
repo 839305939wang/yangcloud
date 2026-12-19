@@ -25,18 +25,20 @@ type NavGroup = { label: string; items: NavItem[] };
 const NAV_GROUPS: NavGroup[] = [
   { label: '开始', items: [
     { to: '/', label: '概览', icon: <LayoutDashboard size={17} />, end: true },
+  ] },
+  { label: '智能体平台', items: [
     { to: '/agents', label: '智能体', icon: <Bot size={17} /> },
     { to: '/sessions', label: '会话', icon: <MessageSquareText size={17} />, badge: true },
+    { to: '/deployments', label: '部署', icon: <Clock size={17} /> },
   ] },
   { label: '资源', items: [
     { to: '/environments', label: '环境', icon: <Boxes size={17} /> },
     { to: '/files', label: '文件', icon: <FolderOpen size={17} /> },
     { to: '/skills', label: '技能', icon: <Sparkles size={17} /> },
-    { to: '/memory', label: '记忆', icon: <ScrollText size={17} /> },
     { to: '/api-keys', label: 'API Keys', icon: <KeyRound size={17} /> },
+    { to: '/memory', label: '记忆', icon: <ScrollText size={17} /> },
   ] },
-  { label: '自动化', items: [
-    { to: '/deployments', label: '部署', icon: <Clock size={17} /> },
+  { label: '配置', items: [
     { to: '/webhooks', label: 'Webhooks', icon: <Webhook size={17} /> },
   ] },
   { label: '可观测性', items: [
@@ -64,7 +66,7 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const running = boot?.counts.running || 0;
   return <>
     {open ? <div className="sidebar-scrim" onClick={onClose} aria-hidden="true" /> : null}
-    <aside className={'sidebar' + (open ? ' open' : '')}>
+    <aside id="app-sidebar" className={'sidebar' + (open ? ' open' : '')} aria-label="主导航与工作区">
       <div className="sidebar-top">
         <Link to="/" className="brand" onClick={onClose}><BrandMark /><span><b>YangCloud</b><small>Cloud Agents</small></span></Link>
         <button type="button" className="sidebar-close icon-btn" onClick={onClose} aria-label="关闭导航"><X size={18} /></button>
@@ -73,19 +75,19 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
       <nav className="sidebar-nav" aria-label="主要导航">
         {NAV_GROUPS.map(g => <div className="nav-group" key={g.label}><div className="nav-group-label">{g.label}</div>{g.items.map(item => <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => 'nav-item' + (isActive ? ' active' : '')} onClick={onClose}><span className="nav-icon">{item.icon}</span><span>{item.label}</span>{item.badge && running > 0 ? <span className="nav-count">{running}</span> : null}</NavLink>)}</div>)}
       </nav>
-      <div className="sidebar-foot"><div className="sidebar-status"><span className="status-light" /> 服务运行正常<span className="sidebar-ver">v0.1</span></div><Link to="/api-reference" className="sidebar-doc-link" onClick={onClose}>API 参考与开发者文档 <ArrowUpRight size={13} /></Link></div>
+      <div className="sidebar-foot"><div className="sidebar-status"><span className="status-light" /> 服务运行正常<span className="sidebar-ver">v1.0</span></div><Link to="/api-reference" className="sidebar-doc-link" onClick={onClose}>API 参考与开发者文档 <ArrowUpRight size={13} /></Link></div>
     </aside>
   </>;
 }
 
-function Topbar({ onMenu }: { onMenu: () => void }) {
+function Topbar({ onMenu, menuOpen }: { onMenu: () => void; menuOpen: boolean }) {
   const location = useLocation();
   const { boot } = useApp();
   const crumbs = crumbsFor(location.pathname);
   const connected = (boot?.providers || []).filter(p => p.configured).length;
   return <header className="topbar">
-    <div className="topbar-left"><button type="button" className="icon-btn topbar-menu" onClick={onMenu} aria-label="打开导航"><Menu size={19} /></button><nav className="breadcrumbs" aria-label="面包屑">{crumbs.map((c, i) => <span key={c + i} className={i === crumbs.length - 1 ? 'crumb current' : 'crumb'}>{i > 0 ? <ChevronRight size={13} /> : null}{c}</span>)}</nav></div>
-    <div className="topbar-right"><span className="topbar-provider"><i className="live-dot" />{connected} 个模型服务商已连接</span><a href="https://docs.qoder.cn/cloud-agents/api/api-overview" target="_blank" rel="noreferrer" className="topbar-doc-link">契约文档 <ArrowUpRight size={13} /></a><Link to="/sessions?new=1" className={btnClass('primary', 'sm')}><Plus size={15} /> 新建会话</Link></div>
+    <div className="topbar-left"><button type="button" className="icon-btn topbar-menu" onClick={onMenu} aria-label="打开导航" aria-controls="app-sidebar" aria-expanded={menuOpen}><Menu size={19} /></button><nav className="breadcrumbs" aria-label="面包屑">{crumbs.map((c, i) => <span key={c + i} className={i === crumbs.length - 1 ? 'crumb current' : 'crumb'}>{i > 0 ? <ChevronRight size={13} /> : null}{c}</span>)}</nav></div>
+    <div className="topbar-right"><span className="topbar-provider"><i className="live-dot" />{connected} 个模型服务商已连接</span><Link to="/api-reference" className="topbar-doc-link">API 文档 <BookOpen size={13} /></Link><Link to="/sessions?new=1" className={btnClass('primary', 'sm')}><Plus size={15} /> 新建会话</Link></div>
   </header>;
 }
 
@@ -96,6 +98,12 @@ function Shell() {
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   useEffect(() => { setSidebarOpen(false); window.scrollTo(0, 0); }, [location.pathname]);
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setSidebarOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [sidebarOpen]);
 
   if (loading && !boot) return <div className="boot-screen"><BrandMark /><div><h1>YangCloud</h1><p>正在连接你的云端工作区…</p></div><div className="boot-loader"><span /><span /><span /></div></div>;
   if (!boot) return <div className="boot-screen boot-error"><div className="boot-error-icon">!</div><h1>无法连接到 YangCloud 服务</h1><p>{bootError || '请确认本地服务已启动，然后重试。'}</p><div className="boot-error-actions"><Button variant="primary" onClick={() => void refreshBoot()}><RefreshCw size={15} /> 重新连接</Button><span>服务地址：{window.location.origin}</span></div></div>;
@@ -103,7 +111,7 @@ function Shell() {
   return <div className="app-shell">
     <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
     <div className="app-main">
-      <Topbar onMenu={() => setSidebarOpen(true)} />
+      <Topbar onMenu={() => setSidebarOpen(true)} menuOpen={sidebarOpen} />
       <main className="content"><Routes>
         <Route path="/" element={<OverviewPage />} />
         <Route path="/agents" element={<AgentsPage />} />

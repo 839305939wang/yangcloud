@@ -72,7 +72,7 @@ export default function EnvironmentsPage() {
               <article key={e.id} className={cx('env-card card', archived && 'is-archived', e.is_default && 'is-default')}>
                 <div className="env-card-top">
                   <span className="env-icon"><Boxes size={20} /></span>
-                  <div className="env-title"><h3>{e.name}</h3><div className="env-badges">{e.is_default ? <Pill tone="green"><Check size={11} /> 默认</Pill> : null}{archived ? <Pill tone="slate">已归档</Pill> : <Pill tone="blue">可用</Pill>}</div></div>
+                  <div className="env-title"><h2>{e.name}</h2><div className="env-badges">{e.is_default ? <Pill tone="green"><Check size={11} /> 默认</Pill> : null}{archived ? <Pill tone="slate">已归档</Pill> : <Pill tone="blue">可用</Pill>}</div></div>
                   {!archived ? <button className="icon-btn" aria-label="编辑环境" onClick={() => openEdit(e)}><Pencil size={15} /></button> : null}
                 </div>
                 <p className="env-desc">{e.description || '没有填写说明。'}</p>

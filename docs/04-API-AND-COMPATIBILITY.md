@@ -1,6 +1,6 @@
 # 04 · API 契约与兼容性
 
-- 版本：v0.1.0 · 2026-12-19
+- 版本：v1.0.0 · 2026-12-19（第二轮自验后修订）
 - 本地 Base URL：http://127.0.0.1:4310/api/v1/cloud
 - 依据：2026-12-19 调研的 Qoder Cloud Agents 文档（docs-qoder-cloud-agents/pages/）与 Cookbook，不声称对真实 Qoder 做过逐请求 golden diff。原始调研见 ../Qoder-Cloud-Agents-1比1复刻-调研与实施计划.md。
 - 配套：[技术架构 `4/`8](02-ARCHITECTURE.md) · [测试验收](05-TEST-ACCEPTANCE.md)
@@ -209,7 +209,7 @@ curl -s -b 'yc_console=1' "http://127.0.0.1:4310/api/console/files?session_id=se
 | Webhooks / Deploy / Files | 项目 /api/console 私有扩展可用（Webhooks 仅注册） | Qoder 公有云契约对应功能不提供，勿把它当同路径 |
 | 鉴权 | API Key（SHA256）+ 本机 cookie | 无 OAuth/SSO/SA Key/SAT |
 | 幂等与限流 | 无应用层限流、无专门 Idempotency-Key | 未对齐未核实条款 |
-| 兼容验收 | 本地的 17 项测试与 E2E | 没有对 Qoder 真实请求做差分比对 |
+| 兼容验收 | 本地 18 项测试、v1.0 浏览器/API 回归与两个真实模型 E2E | 没有对 Qoder 真实请求做差分比对 |
 
 ## 9. 文档来源与可复查
 

@@ -40,6 +40,7 @@ export default function OverviewPage() {
   const max = Math.max(...values, 0.0001);
   const dayLabel = (day: string) => { const p = day.split('-'); return Number(p[1]) + '/' + Number(p[2]); };
   const connected = boot.providers.filter(p => p.configured).length;
+  const focus = dash?.recent_sessions.find(s => s.status === 'running') || dash?.recent_sessions[0];
 
   return (
     <div className="page overview-page">
@@ -66,9 +67,9 @@ export default function OverviewPage() {
             <span className="hf-dot" />
             <div><b>{agent?.name || '全栈工程师'}</b><small>{agent?._ui?.model_name || 'DeepSeek V4.1 Flash'}</small></div>
           </div>
-          <div className="hero-float hf-state"><span className="pulse-dot" />正在运行 · 沙箱就绪</div>
-          <div className="hero-float hf-cost"><span>本次任务</span><b>4.30 <small>credits</small></b></div>
-          <div className="hero-terminal"><span className="ht-prompt">$</span> pnpm build<span className="ht-ok">✓ passed</span></div>
+          <div className="hero-float hf-state"><span className="pulse-dot" />{dash ? (dash.totals.running > 0 ? dash.totals.running + ' 个任务运行中' : focus ? '当前空闲 · 可以开始新任务' : '还没有会话') : '正在载入工作区…'}</div>
+          <div className="hero-float hf-cost"><span>{focus ? '最近任务' : '尚无任务'}</span><b>{credits(focus?.usage?.total_credits || 0)} <small>credits</small></b></div>
+          <div className="hero-terminal"><span className="ht-prompt">$</span> yangcloud status<span className="ht-ok">✓ {connected} / {boot.providers.length} 已连接</span></div>
         </div>
       </section>
 

@@ -1,7 +1,7 @@
 # YangCloud · Cloud Agents
 
 > 可本地运行的云端 Agent 平台：给 Agent 一个隔离沙箱、一个模型、一组工具，它会真的读写文件、执行命令、交付结果。
-> 项目版本 **v0.1.0** · 交付日期 **2026-12-19** · 默认入口 **http://127.0.0.1:4310**
+> 项目版本 **v1.0.0** · 交付日期 **2026-12-19** · v1.0 自验快照 **2026-12-19 晚至 12-20 凌晨** · 默认入口 **http://127.0.0.1:4310**
 
 YangCloud 按 Qoder Cloud Agents 的 **Managed API 外部契约** 做了独立实现：浏览器里可以用完整的中文控制台管理 Agent / 会话 / 环境 / 技能 / 记忆 / 文件 / 部署 / API Key / 用量；API 上保留 Qoder 的路径结构、信封错误、分页、Session 状态机、event / SSE 语义与 Last-Event-ID 续传行为。内部没有照搬 Qoder 的源码、品牌、文案或视觉资源。
 
@@ -12,7 +12,7 @@ YangCloud 按 Qoder Cloud Agents 的 **Managed API 外部契约** 做了独立�
 - **真流式**：SSE 推送 session.status_*、agent.message、agent.thinking、agent.tool_use、agent.tool_result、session.usage 等事件，也推送 event_start / event_delta；支持 Last-Event-ID 回放。刷新页面能从事件历史恢复对话与工具卡。
 - **真成本台账**：每一次模型调用写入 usage_ledger（tokens、缓存 token、reasoning、credits、USD、延迟、请求 id），按日 / 按模型聚合，会话页实时显示 credits。
 - **真闭环**：创建 Agent → 发起会话 → 模型规划 → 在沙箱里执行工具 → 写入文件 → 查看用量 → 在「文件」里打开产物 → 可归档或删除会话；Deployments 支持手动 / 定时触发。
-- **可回归**：17 项隔离数据目录的端到端契约测试自动覆盖控制面。测试命令：`pnpm test`。
+- **可回归**：18 项隔离数据目录的端到端契约测试自动覆盖控制面（含部署并发守卫）；本轮另做无障碍、响应式与真实模型/取消链路回归，见 docs/07-SELF-AUDIT.md。测试命令：`pnpm test`。
 
 ## 快速开始
 
@@ -55,7 +55,7 @@ pnpm start
 
 ### 3. 打开控制台
 
-访问 **http://127.0.0.1:4310**。左侧导航分为「开始 / 资源 / 自动化 / 可观测性」，共 15 个页面：
+访问 **http://127.0.0.1:4310**。左侧导航分为「开始 / 智能体平台 / 资源 / 配置 / 可观测性」五个分组，下表的入口覆盖控制台主要页面：
 
 | 页面 | 路径 | 你会用它做什么 |
 |---|---|---|
@@ -102,7 +102,7 @@ pnpm start
 | `pnpm start` | 同上，适合已 build 过的运行方式 |
 | `pnpm build` | Vite 构建控制台到 web/dist |
 | `pnpm typecheck` | tsc --noEmit 全项目严格类型检查 |
-| `pnpm test` | tsx 运行 tests/contract.test.ts：起临时数据目录与随机端口的服务，跑 17 项契约验收 |
+| `pnpm test` | tsx 运行 tests/contract.test.ts：起临时数据目录与随机端口的服务，跑 18 项契约验收；v1.0 另做真实浏览器/接口自验，不在这条命令里 |
 | `pnpm run sandbox` | docker build yangcloud-sandbox:latest 并验证 node --version |
 
 环境变量：PORT（默认 4310）、HOST（默认 127.0.0.1）、YANGCLOUD_DATA_DIR（默认 当前目录/data）、YANGCLOUD_MAX_STEPS（每轮最多工具回合，默认 12）、OPENCODE_GO_API_KEY、DEEPSEEK_API_KEY。
@@ -111,8 +111,8 @@ pnpm start
 
 - 运行数据都在 data/：yangcloud.db（Node 原生 sqlite，WAL）、workspaces/<session_id>/（宿主可读的会话文件）、沙箱的 Docker named volume、容器 yc-sbx-*。
 - 删除 / 移动 data/ 即可从种子重新开始（先停服务）。不要删除正在使用的 data，除非你确实要重置。
-- 种子（全新数据目录自动生成）：工作区 ws_local「个人工作区」；2 个 Agent（全栈工程师、产品研究员）；2 个环境（通用开发环境默认、轻量分析环境）；2 个技能；1 个记忆库（2 条记忆）。当前这份演示数据在此基础上另有 1 个验收 Agent「DeepSeek 官方接入验收」与 2 个真实运行过的验收会话：「UI 冒烟测试：写一个问候文件」（OpenCode Go + Docker 工具）和「DeepSeek 官方接入验收：最小回复」（DeepSeek 官方 API）；截图与账本在 docs/evidence/。
-- .gitignore 忽略 data/、node_modules/、web/dist/。交付目录当前没有初始化 git 仓库，以免把密钥或运行数据误提交。
+- 种子（全新数据目录自动生成）：工作区 ws_local「个人工作区」；2 个 Agent（全栈工程师、产品研究员）；2 个环境（通用开发环境默认、轻量分析环境）；2 个技能；1 个记忆库（2 条记忆）。当前 data/ 中另有 4 个演示 Agent（含新增的 DeepSeek 官方接入验收、数据分析师）与 4 个真实运行过的会话：UI 冒烟测试、DeepSeek 官方验收、销售数据分析（0.54 credits）与取消回归（0.08 credits）；总账 20 次调用 / 0.84 credits。运行数据不随 Git 提交。
+- Git 仓库已初始化；.gitignore 忽略 data/、node_modules/、web/dist/、.research/ 等。只提交源码、测试与脱敏文档/证据，不提交密钥或本地运行数据。
 
 ## 目录速览
 
@@ -131,7 +131,7 @@ yangcloud/
 │   ├── sandbox.ts               Docker 沙箱与工作区同步
 │   ├── events.ts                事件落库、SSE 订阅与断开清理
 │   └── serialize.ts             publicAgent / Session 等出参形状
-├── web/src/                     React 19 + React Router 7 控制台（15 个页面）
+├── web/src/                     React 19 + React Router 7 控制台（分组导航、响应式抽屉与桌面/移动布局）
 ├── tests/contract.test.ts       隔离数据目录的端到端控制面契约测试
 └── package.json
 ```
@@ -142,10 +142,13 @@ yangcloud/
 |---|---|
 | 严格 TypeScript 类型检查 `pnpm typecheck` | 通过 |
 | `pnpm build` | 通过（仅 Vite chunk 体积提示，不影响运行） |
-| `pnpm test` 契约测试 | **17 passed / 0 failed** |
+| `pnpm test` 契约测试 | **18 passed / 0 failed** |
 | 真实 OpenCode Go + 真实沙箱 E2E | 通过：deepseek-v4.1-flash 生成 Write/Read/Bash 调用，hello.txt 内容正确，Bash 输出 sandbox-ok；Session 终态 idle / end_turn，usage.total_credits 0.21（9 次调用，input 14912 / output 635） |
 | DeepSeek 官方真实调用 | 通过：deepseek:deepseek-flash 最小对话回复「DeepSeek 官方模型接入成功。」，idle / end_turn，input 1020 / output 10，total_credits 0.01 |
-| 浏览器控制台 | 概览、智能体、会话、模型、用量、文件等页面已做截图验收，详见 docs/05-TEST-ACCEPTANCE.md |
+| 浏览器控制台 | 概览、智能体、会话、模型、用量、文件等页面已做截图验收，详见 docs/05-TEST-ACCEPTANCE.md（v0.1 基线）与 docs/07-SELF-AUDIT.md（v1.0 复验） |
+| v1.0 界面自验 | axe-core 4.10.2：16 个路由状态与新建会话弹窗（预算关/开）均为 0 violations；390 / 768 / 1024 / 2048 宽度无横向溢出，移动抽屉 Escape/遮罩/点链接均关闭；见 docs/07 与 docs/evidence/axe-final-v1.json |
+| v1.0 真实数据分析 E2E | 通过 UI 新建「数据分析师」并发起销售分析：6 个工具成功、产出 sales.csv / analyze.py / analysis_result.json / README.md，14 行合计 68,349.50；终态 idle / end_turn，total_credits 0.54，预算 54% |
+| v1.0 真实取消链路 | UI 停止运行中的 sleep 45：点击后 638ms 内 idle / cancelled；工具为 is_error，无残留 sleep 进程；下次消息成功恢复。API 同场景 518ms，详见 docs/07 |
 
 细节与证据见：
 - [产品设计](docs/01-PRODUCT.md)
@@ -154,11 +157,12 @@ yangcloud/
 - [API 契约与兼容性](docs/04-API-AND-COMPATIBILITY.md)
 - [测试与验收](docs/05-TEST-ACCEPTANCE.md)
 - [开发日志](docs/06-DEVELOPMENT-LOG.md)
+- [v1.0 自验与回归](docs/07-SELF-AUDIT.md)
 - [ADR 决策记录](docs/adr/README.md)
 
 ## 本版本的边界（请先读）
 
-这是一份**单机可运行、真实闭环的 v0.1 交付**，不等同于 Qoder 的完整商业 SaaS：
+这是一份**单机可运行、真实闭环、经过第二轮自验的 v1.0.0 交付**；产品范围仍是 v0.1 的垂直切片，不等同于 Qoder 的完整商业 SaaS：
 
 1. **单节点、单工作区启动**：所有表带 workspace_id 并默认 ws_local；还没有登录注册、成员邀请、租户切换、RBAC 与多租户隔离测试。服务要暴露到可信网络前需放在带认证的反向代理之后。
 2. **console 的本地便利 Cookie**：GET /api/health 会设置 yc_console=1 的 HttpOnly cookie，让本机浏览器可直接访问 /api/console 与 /api/v1/cloud。它不是生产认证机制；真正对外请只用 API Key 并绑定 127.0.0.1。API Key 只存 SHA256，明文只在创建时返回一次。

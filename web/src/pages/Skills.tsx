@@ -63,7 +63,7 @@ export default function SkillsPage() {
         <div className="skill-grid">
           {filtered.map(s => (
             <article key={s.id} className={cx('skill-card card', !s.enabled && 'is-disabled')}>
-              <div className="skill-top"><span className="skill-icon"><Sparkles size={19} /></span><div className="skill-title"><h3>{s.name}</h3><span>v{s.version} · 更新于 {timeAgo(s.updated_at)}</span></div><Pill tone={s.enabled ? 'green' : 'slate'}>{s.enabled ? '已启用' : '已停用'}</Pill></div>
+              <div className="skill-top"><span className="skill-icon"><Sparkles size={19} /></span><div className="skill-title"><h2>{s.name}</h2><span>v{s.version} · 更新于 {timeAgo(s.updated_at)}</span></div><Pill tone={s.enabled ? 'green' : 'slate'}>{s.enabled ? '已启用' : '已停用'}</Pill></div>
               <p className="skill-desc">{s.description || '未填写简介。'}</p>
               <pre className="skill-preview">{s.content.length > 520 ? s.content.slice(0, 520) + '…' : s.content || '（还没有内容）'}</pre>
               <div className="skill-foot"><Switch checked={s.enabled} onChange={() => void toggle(s)} label={'启用 ' + s.name} /><div className="skill-actions"><button type="button" className="text-link" onClick={() => openEdit(s)}><Pencil size={14} /> 编辑</button><button type="button" className="text-link danger-link" onClick={() => setDeleteTarget(s)}><Trash2 size={14} /> 删除</button></div></div>

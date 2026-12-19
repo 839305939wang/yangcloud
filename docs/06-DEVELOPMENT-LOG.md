@@ -122,3 +122,20 @@
 - [README](../README.md)
 - [01 产品](01-PRODUCT.md) · [02 架构](02-ARCHITECTURE.md) · [03 交互](03-INTERACTION-DESIGN.md) · [04 API](04-API-AND-COMPATIBILITY.md) · [05 验收](05-TEST-ACCEPTANCE.md)
 - [ADR 索引](adr/README.md)
+
+## 9. v1.0 第二轮自验补记（2026-12-19 晚 — 12-20 凌晨）
+
+用户要求不要停在“能跑”，而由我自行验证、修复界面还原与审美问题，交付完整可用结果且不再让用户测试。第二轮不扩 38 周业务范围，只用真实浏览器、真实 API、真实模型和 Docker 重新验收，并把发现的问题修完。版本 v1.0.0 表示这一轮自验加固完成，不表示产品范围扩大到 v2 全量。前 7 节是 v0.1 时点；其中响应式、无障碍、可中断 exec 等旧缺口已在第二轮补做，当前状态以 07 为准。
+
+- 参考基线：对照 Qoder Cloud Agents 11 张控制台参考截图，吸收暖白、窄侧栏、克制留白、黑色主按钮与绿色点缀；保留 YangCloud 品牌与自有中文信息架构，不复制 logo、图片、文案。宽屏主内容改为与 topbar 左缘对齐，侧栏收敛为五组。
+- 真实数据：概览 hero 去掉虚拟状态与金额，改为 dashboard 返回的真实 Agent / 会话 / credits / provider 状态。
+- 无障碍：axe-core 4.10.2 初始审计 701 个问题节点，修对比色、标题层级、landmark 与 CopyButton 名称；后来在有文件的工作区与打开的新建会话弹窗中继续修文件树小字、Modal aria-labelledby、select aria-label 与预算选项文字对比。最终 16 个路由状态和弹窗预算关/开均 0 violations。审计报告见 docs/evidence/axe-final-v1.json。
+- 响应式：新增四个宽度断点；1200 以下侧栏改带遮罩抽屉，Escape / 点链接 / 点遮罩可关闭，菜单有 aria-controls/aria-expanded；390×844 全 17 路由无横向溢出，768×1024、1024×768 全 16 路由无溢出与 console error，2048 宽检查通过。
+- 功能缺陷：无头浏览器审计抓到文件页读文件报 404。Files.tsx 误用 cloudApi 调 /files*，实际路由在 consoleApi；已改调用并回归浏览、编辑保存、新建、删除及 404。此缺陷首轮契约测试虽覆盖后端也没抓住 UI namespace，说明必须有真实浏览器网络检查。
+- 取消缺陷：旧版不能中断正在执行的 Docker Bash。新增 AbortSignal 到 execInSandbox，以 YANGCLOUD_EXEC_TOKEN 定位本次进程并 TERM→350ms→KILL；runner 写 is_error 的 tool_result 后立刻 break。真实 sleep 45 测试：API 202 → idle/cancelled 518ms，UI 点停止 638ms，无残留 sleep 进程，后续消息恢复成功。
+- 真实新 E2E：通过 UI 创建「数据分析师」并升到 v3（绑定技能）、用 light 环境 / 默认可选记忆 / 1 credit budget 开会话；模型写 14 行 sales.csv、只用标准库的 analyze.py 和 analysis_result.json，用 Bash 实际运行并修正键名，报告中的销售总额 68,349.50、区域与产品占比核对一致。6 工具全成功，idle/end_turn，0.54 credits，预算 54%，active_seconds 43；文件页读取 JSON 成功。
+- 最终数字（2026-12-19 晚至 12-20 凌晨）：4 Agents、4 会话、0 运行；20 次模型调用，0.84 credits，44,662 输入 / 4,593 输出 tokens；两个 provider ready。最终 typecheck / test / build 见 07 记录。
+
+- 部署并发守卫：v1.0 核查发现进程内 Set 只挡同一瞬间的回调，首个 run 已入队后再次手动 POST 可绕开。server/src/api.ts 增加 deploymentHasActiveRun，按 deployment_runs JOIN turns 查同部署仍 queued/running 的 turn；命中返回 409。本轮新增契约测试一项（17→18），并让测试进程使用无效的模型 Key 占位，避免异常时消耗真实余额。
+
+详见 [07-SELF-AUDIT.md](07-SELF-AUDIT.md) 与 [ADR-0009](adr/0009-self-audit-hardening.md)。

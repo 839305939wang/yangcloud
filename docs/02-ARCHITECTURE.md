@@ -1,6 +1,6 @@
 # 02 · 技术架构
 
-- 版本：v0.1.0 · 2026-12-19
+- 版本：v1.0.0 · 2026-12-19（第二轮自验更新）
 - 适用代码：/Users/mac/Desktop/AI/YangCloud/yangcloud
 - 关联：[产品设计](01-PRODUCT.md) · [API 契约](04-API-AND-COMPATIBILITY.md) · [ADR](adr/README.md)
 
@@ -58,7 +58,7 @@
 | server/src/util.ts | now/rid/sleep/数字/截断/AppError；providerCredential：环境变量优先，再只读 ~/.dsh/.credentials.yaml，不输出值 |
 | web/src | React 19 + React Router 7；15 页面；api.ts；types.ts；util.ts；components.tsx；store.tsx |
 | web/src/styles.css | 设计令牌、布局、全部组件与页面样式 |
-| tests/contract.test.ts | 不依赖测试框架的 17 项端到端 HTTP 契约测试（临时数据目录 + 随机端口） |
+| tests/contract.test.ts | 不依赖测试框架的 18 项端到端 HTTP 契约测试（临时数据目录 + 随机端口；含部署并发守卫） |
 | sandbox/Dockerfile、build.sh | 可复现沙箱镜像：Node 22 bookworm slim + bash/git/python3/rg/jq/file 等，uid 1000 agent，工作目录 /workspace |
 
 ## 4. 请求管线与认证
@@ -186,7 +186,7 @@ running  ── 最多 MAX_STEPS=12 个工具回合 ──
 ```
 
 - **重试**：GatewayError.retryable 且 retry<2；每次重试发新的 message/think event id，前一次部分流内容丢弃不重放；发 rescheduled→running 状态事件。不重发 user.message。
-- **取消**：POST cancel 活跃 202 {id,type:'session',status:'canceling'}，设 cancel_requested 并 abort 正在等模型流。注意：正在等待的 Docker Bash 工具当前不能及时打断（未把 signal 传 execInSandbox），会在工具完成后 step 边界生效；这是 v0.1 已知限制。idle cancel 200 no-op；archive 后 404。'canceling' 只是响应值，不是持久状态。
+- **取消**：POST cancel 活跃 202 {id,type:'session',status:'canceling'}，设 cancel_requested 并 abort 正在等模型流；idle cancel 200 no-op；archive 后 404。'canceling' 只是响应值，不是持久状态。v1.0 起取消会传入 AbortSignal：sandbox.execInSandbox 收到 signal 后对 docker exec 进程发 SIGKILL，并用 YANGCLOUD_EXEC_TOKEN 环境变量在容器 /proc/*/environ 中定位本次命令的进程组，先 TERM、350ms 后 KILL；清理后同步工作区，runner 写一条 is_error 的 tool_result 并立即停止追加模型步。实测 UI 点击到 idle/cancelled 638ms；详见 [07-SELF-AUDIT.md](07-SELF-AUDIT.md)。
 - **崩溃恢复**：启动 recoverTurns 把上次 running turn 的非 user chat messages 删除、turn 重置 queued、cancel_requested=0，再 schedule 所有 queued。不重发用户消息；已记账用量不回滚（at-least-once 该轮）。
 - **预算**：只在发起下一步前检查 model_credits 是否已达 max，不中断进行中的调用；不计当前为 0 的 sandbox_runtime_credits/tool_credits。max_credit_cost 必须正数。
 - **最大步数**：YANGCLOUD_MAX_STEPS 可覆盖默认 12。每 session 串行 drain；全局无 worker pool 上限，适合小规模。
@@ -218,4 +218,4 @@ running  ── 最多 MAX_STEPS=12 个工具回合 ──
 
 ## 13. 复现验证
 
-pnpm typecheck、pnpm build、pnpm test（17 项）。真实 E2E 记录与截图在 [05-TEST-ACCEPTANCE.md](05-TEST-ACCEPTANCE.md) 与 docs/evidence/。关键决策见 [docs/adr/README.md](adr/README.md)。
+pnpm typecheck、pnpm build、pnpm test（18 项）。真实 E2E 记录与截图在 [05-TEST-ACCEPTANCE.md](05-TEST-ACCEPTANCE.md) 与 docs/evidence/。关键决策见 [docs/adr/README.md](adr/README.md)。

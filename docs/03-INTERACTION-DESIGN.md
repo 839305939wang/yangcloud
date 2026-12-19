@@ -1,6 +1,6 @@
 # 03 · 交互与视觉设计
 
-- 版本：v0.1.0 · 2026-12-19
+- 版本：v1.0.0 · 2026-12-19（第二轮自验后修订）
 - 实现：web/src/App.tsx、web/src/components.tsx、web/src/pages/*.tsx、web/src/styles.css
 - 参考：Qoder Cloud Agents 控制台的气质（用户提供的截图）；不复用其 logo、图片、品牌名或文案。
 
@@ -34,7 +34,7 @@
 
 ## 3. 页面骨架与导航
 
-- 侧栏顶部 YangCloud 标识 + Cloud Agents 副标；底部运行点「服务运行正常」+ v0.1。
+- 侧栏顶部 YangCloud 标识 + Cloud Agents 副标；底部运行点「服务运行正常」+ v1.0。导航收敛为五个分组：开始、智能体平台、资源、配置、可观测性。
 - 分组：开始（概览、智能体、会话[带 running badge]）；资源（环境、文件、技能、记忆、API Keys）；自动化（部署、Webhooks）；可观测性（模型、用量与成本、API 参考）。当前路由高亮，图标取 lucide-react 线性图标。
 - 右上是已连接服务商文案、外部文档/API 参考入口、黑色「新建会话」按钮——开始干活只需一步。
 - 启动显示加载态，bootstrap 失败显示错误与重试，不用白屏；未知路由显示 404 引导。
@@ -128,11 +128,12 @@ components.tsx 的 Button（primary/次/ghost，loading 自动禁用）、Modal�
 
 ## 7. 截图
 
-当前交互参考的早期截图在 .research/ui-*.png；最终验收证据纳入 docs/evidence/，均为 127.0.0.1:4310 的实际 1440×765 操作截图：概览、智能体列表、Agent 编辑、会话列表、新建会话弹窗、真实会话运行中与完成（工具卡、credits）、文件、模型、用量。截图证明当时样式与真实数据，不替代可交互 UI。
+首轮参考截图与探索稿在 .research（不入库）；v0.1 验收证据在 docs/evidence/01..11；v1.0 自验截图见 docs/evidence/v1.0-*，包含销售分析会话、文件、取消运行/停止后、移动/平板与宽屏。截图来自 127.0.0.1:4310 的真实数据；自动化 axe 报告在 docs/evidence/axe-final-v1.json。具体数值与证据索引在 [07-SELF-AUDIT.md](07-SELF-AUDIT.md)。
 
-## 8. 已知视觉/交互债
+## 8. 已知交互债与 v1.0 自验修订
 
-- 无移动端/平板响应式专项；无暗色主题（目标是浅色工作台）；无 i18n，简体中文。
-- 无完整无障碍等级认证或逐控件 aria-label 审计。
+- v1.0 已实现 1200/920/760/600 四个响应断点：<=1200 固定侧栏改为带遮罩的抽屉（Escape、点链接、点遮罩均可关闭），390 宽度下导航可完整滚动。页面为浅色工作台，无暗色主题；仍无 i18n，简体中文。
+- v1.0 全 16 路由自动化 axe（WCAG 2.0/2.1/2.2 A/AA + best-practice）零 violations；但这不替代人工屏幕阅读器认证。对比色、标题层级、landmark aria-label、CopyButton 名称、Modal 的 aria-labelledby 与两个 select 的无障碍名称均已修复，审计过程见 07。
+- v1.0 清掉首页 hero 的虚拟状态数字，改为取 /api/console/dashboard 的真实 Agent、会话、用量和 provider 状态；宽屏主内容与 topbar 左缘对齐，<=1200 的导航为抽屉。
 - Markdown 用 react-markdown + remark-gfm，默认不执行 raw HTML（未加 rehype-raw）。
 - 图表为简单 CSS/SVG 柱状，没有复杂交互式 tooltip 探索器。

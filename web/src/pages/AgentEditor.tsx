@@ -203,14 +203,14 @@ export default function AgentEditorPage() {
           </FormSection>
         </div>
 
-        <aside className="editor-side">
+        <aside className="editor-side" aria-label="智能体配置摘要">
           <Card className="side-panel">
             <div className="side-title"><Wrench size={16} /> 配置摘要</div>
             <div className="summary-list"><div><span>版本</span><b>v{form.version || 1}</b></div><div><span>工具</span><b>{form.enabledTools.length} / {ALL_TOOLS.length}</b></div><div><span>技能</span><b>{form.skills.length}</b></div><div><span>模型</span><b className="ellipsis">{info?.name || form.model}</b></div></div>
             {form.updated_at ? <div className="side-updated">上次更新 {timeAgo(form.updated_at)}</div> : <div className="side-updated">尚未保存</div>}
           </Card>
           {!isNew ? <Card className="side-panel"><div className="side-title"><History size={16} /> 版本历史</div><div className="version-list">{(versions.length ? versions.slice(0, 6) : [{ version: form.version, created_at: form.updated_at, current: true }]).map(v => <div className="version-row" key={v.version}><span className={'v-dot' + (v.version === form.version ? ' active' : '')} /><div><b>v{v.version}{v.version === form.version ? <small>当前</small> : null}</b><span>{timeAgo(v.created_at)}</span></div></div>)}</div><div className="side-note">每次保存都会生成一个不可变的版本快照。</div></Card> : null}
-          {!isNew ? <Card className="side-panel"><div className="side-title"><Info size={16} /> 标识</div><div className="id-row"><code>{form.version ? '' : ''}{id}</code><CopyButton text={id || ''} /></div></Card> : null}
+          {!isNew ? <Card className="side-panel"><div className="side-title"><Info size={16} /> 标识</div><div className="id-row"><code>{form.version ? '' : ''}{id}</code><CopyButton text={id || ''} ariaLabel="复制智能体 ID" /></div></Card> : null}
           {!isNew && !readOnly ? <Card className="side-panel danger-panel"><div className="side-title">危险区域</div><p>归档后无法恢复，也不能再用于新的会话。</p><Button variant="danger" onClick={() => setArchiveOpen(true)}>归档智能体</Button></Card> : null}
         </aside>
       </div>

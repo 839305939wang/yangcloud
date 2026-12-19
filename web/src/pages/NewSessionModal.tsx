@@ -68,18 +68,18 @@ export default function NewSessionModal({ open, onClose, presetAgent }: { open: 
           </Field>
 
           <div className="grid-2 gap-16">
-            <Field label="会话标题" hint="可以留空；之后也能在会话里重命名。"><input className="input" value={title} onChange={e => setTitle(e.target.value)} maxLength={200} placeholder="例如：搭建一个博客站点" /></Field>
-            <Field label="执行环境"><select className="select" value={envId} onChange={e => setEnvId(e.target.value)}>{envs.map(e => <option value={e.id} key={e.id}>{e.name}{e.is_default ? '（默认）' : ''}</option>)}</select></Field>
+            <Field label="会话标题" hint="可以留空；之后也能在会话里重命名。"><input className="input" aria-label="会话标题" value={title} onChange={e => setTitle(e.target.value)} maxLength={200} placeholder="例如：搭建一个博客站点" /></Field>
+            <Field label="执行环境"><select className="select" aria-label="执行环境" value={envId} onChange={e => setEnvId(e.target.value)}>{envs.map(e => <option value={e.id} key={e.id}>{e.name}{e.is_default ? '（默认）' : ''}</option>)}</select></Field>
           </div>
           {env ? <div className="env-inline-summary"><span className="inline-badge">{env.cpu} CPU</span><span className="inline-badge">{env.memory_mb} MB 内存</span><span className="inline-badge">{env.timeout_s} 秒超时 / 命令</span><span className="inline-badge">{env.network === 'disabled' ? '离线沙箱' : '可联网'}</span><code>{env.image}</code></div> : null}
 
           <div className="grid-2 gap-16">
             <Field label="记忆库（可选）" hint="智能体会读取这里保存的长期偏好与事实。">
-              <select className="select" value={memoryId} onChange={e => setMemoryId(e.target.value)}><option value="">不使用记忆库</option>{boot.memory_stores.map(m => <option key={m.id} value={m.id}>{m.name} · {m.entries_count || 0} 条记忆</option>)}</select>
+              <select className="select" aria-label="记忆库（可选）" value={memoryId} onChange={e => setMemoryId(e.target.value)}><option value="">不使用记忆库</option>{boot.memory_stores.map(m => <option key={m.id} value={m.id}>{m.name} · {m.entries_count || 0} 条记忆</option>)}</select>
             </Field>
             <Field label="Credits 预算">
               <div className={'budget-box' + (budgetOn ? ' on' : '')}>
-                <button type="button" role="switch" aria-checked={budgetOn} className={'switch' + (budgetOn ? ' on' : '')} onClick={() => setBudgetOn(!budgetOn)}><span className="switch-thumb" /></button>
+                <button type="button" role="switch" aria-checked={budgetOn} aria-label="限制本次会话的开销" className={'switch' + (budgetOn ? ' on' : '')} onClick={() => setBudgetOn(!budgetOn)}><span className="switch-thumb" /></button>
                 <div className="budget-text"><b>限制本次会话的开销</b><small>超过上限时自动停止</small></div>
                 {budgetOn ? <div className="budget-input"><input className="input" type="number" min="0.01" step="0.01" value={budget} onChange={e => setBudget(e.target.value)} placeholder="50" aria-label="预算 Credits" /><span>credits</span></div> : null}
               </div>

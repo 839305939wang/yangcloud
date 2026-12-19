@@ -1,4 +1,4 @@
-import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Bot, Check, Code2, Copy, Loader2, PenLine, Search, Sparkles, Terminal, X } from 'lucide-react';
 import { copyText } from './util';
@@ -39,6 +39,7 @@ export function AgentGlyph({ icon = 'code', color = 'emerald', size = 'md', name
 }
 
 export function Modal({ open, onClose, title, subtitle, children, footer, size = 'md', className }: { open: boolean; onClose: () => void; title: ReactNode; subtitle?: ReactNode; children: ReactNode; footer?: ReactNode; size?: 'sm' | 'md' | 'lg' | 'xl'; className?: string }) {
+  const titleId = useId();
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -48,9 +49,9 @@ export function Modal({ open, onClose, title, subtitle, children, footer, size =
   if (!open) return null;
   return createPortal(
     <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className={'modal modal-' + size + (className ? ' ' + className : '')} role="dialog" aria-modal="true">
+      <div className={'modal modal-' + size + (className ? ' ' + className : '')} role="dialog" aria-modal="true" aria-labelledby={titleId}>
         <div className="modal-head">
-          <div><h2>{title}</h2>{subtitle ? <p className="modal-sub">{subtitle}</p> : null}</div>
+          <div><h2 id={titleId}>{title}</h2>{subtitle ? <p className="modal-sub">{subtitle}</p> : null}</div>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="关闭"><X size={19} /></button>
         </div>
         <div className="modal-body">{children}</div>
@@ -76,7 +77,7 @@ export function Switch({ checked, onChange, disabled, label }: { checked: boolea
 }
 
 export function EmptyState({ icon, title, description, action }: { icon?: ReactNode; title: string; description?: ReactNode; action?: ReactNode }) {
-  return <div className="empty"><div className="empty-icon">{icon || <Sparkles size={26} />}</div><h3>{title}</h3>{description ? <p>{description}</p> : null}{action ? <div className="empty-action">{action}</div> : null}</div>;
+  return <div className="empty"><div className="empty-icon">{icon || <Sparkles size={26} />}</div><h2>{title}</h2>{description ? <p>{description}</p> : null}{action ? <div className="empty-action">{action}</div> : null}</div>;
 }
 
 export function PageHeader({ eyebrow, title, description, actions, children }: { eyebrow?: string; title: ReactNode; description?: ReactNode; actions?: ReactNode; children?: ReactNode }) {
@@ -87,13 +88,13 @@ export function Spinner({ size = 18 }: { size?: number }) { return <Loader2 size
 
 export function LoadingBlock({ label = '加载中…' }: { label?: string }) { return <div className="loading-block"><Spinner size={22} /><span>{label}</span></div>; }
 
-export function CopyButton({ text, label, className }: { text: string; label?: string; className?: string }) {
+export function CopyButton({ text, label, className, ariaLabel }: { text: string; label?: string; className?: string; ariaLabel?: string }) {
   const [done, setDone] = useState(false);
-  return <button type="button" className={cx('copy-btn', className)} onClick={async () => { if (await copyText(text)) { setDone(true); window.setTimeout(() => setDone(false), 1500); } }}>{done ? <Check size={14} /> : <Copy size={14} />}{label ? <span>{done ? '已复制' : label}</span> : null}</button>;
+  return <button type="button" aria-label={done ? '已复制' : (ariaLabel || label || '复制')} title={ariaLabel || label || '复制'} className={cx('copy-btn', className)} onClick={async () => { if (await copyText(text)) { setDone(true); window.setTimeout(() => setDone(false), 1500); } }}>{done ? <Check size={14} /> : <Copy size={14} />}{label ? <span>{done ? '已复制' : label}</span> : null}</button>;
 }
 
 export function CodeBlock({ code, label, className }: { code: string; label?: string; className?: string }) {
-  return <div className={cx('code-wrap', className)}>{label ? <div className="code-label"><span>{label}</span><CopyButton text={code} /></div> : null}<pre className="code-block"><code>{code}</code></pre></div>;
+  return <div className={cx('code-wrap', className)}>{label ? <div className="code-label"><span>{label}</span><CopyButton text={code} ariaLabel={label ? '复制' + label : '复制代码'} /></div> : null}<pre className="code-block"><code>{code}</code></pre></div>;
 }
 
 export function Kbd({ children }: { children: ReactNode }) { return <kbd className="kbd">{children}</kbd>; }

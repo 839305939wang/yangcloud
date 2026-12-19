@@ -341,7 +341,7 @@ export default function SessionDetailPage() {
             <span className="model-text">{modelName}</span>
             <span className="meta-sep">/</span>
             <span>{shortId(session.id)}</span>
-            <CopyButton text={session.id} />
+            <CopyButton text={session.id} ariaLabel="复制会话 ID" />
           </div>
         </div>
         <div className="session-head-side">
@@ -478,7 +478,7 @@ export default function SessionDetailPage() {
           </div>
         </section>
 
-        <aside className="session-aside">
+        <aside className="session-aside" aria-label="会话用量与信息">
           <section className="aside-card">
             <div className="aside-card-title"><Coins size={15} /> 用量</div>
             <div className="credit-hero"><span>累计 Credits</span><b>{credits(Number(usage.total_credits || 0))}</b></div>

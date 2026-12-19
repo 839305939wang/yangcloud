@@ -70,7 +70,7 @@ export default function AgentsPage() {
                     </details>
                   </div>
                 </div>
-                <div className="agent-card-title"><h3>{a.name}</h3><p>{a.description || <span className="muted">还没有简介，带上它开始工作吧。</span>}</p></div>
+                <div className="agent-card-title"><h2>{a.name}</h2><p>{a.description || <span className="muted">还没有简介，带上它开始工作吧。</span>}</p></div>
                 <div className="agent-card-model"><span className="model-spark"><Sparkles size={14} /></span><div><b>{a._ui?.model_name || a.model}</b><small>{a._ui?.provider_name || a.model.split(':')[0]} · {a.effort || '默认推理'}</small></div></div>
                 <div className="agent-card-tags"><span className="mini-chip"><Wrench size={13} /> {tools.length || 6} 种工具</span>{(a.skills || []).length > 0 ? <span className="mini-chip">{(a.skills || []).length} 个技能</span> : null}{archived ? <span className="mini-chip chip-archived">已归档</span> : null}</div>
                 <div className="agent-card-foot">

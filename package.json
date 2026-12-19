@@ -10,7 +10,9 @@
     "build": "vite build",
     "typecheck": "tsc --noEmit",
     "test": "tsx tests/contract.test.ts",
-    "sandbox": "bash sandbox/build.sh"
+    "sandbox": "bash sandbox/build.sh",
+    "arch": "node scripts/check-architecture.mjs",
+    "verify": "pnpm typecheck && pnpm test && pnpm arch && pnpm build"
   },
   "dependencies": {
     "cors": "^2.8.5",

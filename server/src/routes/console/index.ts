@@ -1,0 +1,18 @@
+import express from 'express';
+import { authenticate } from '../../auth.ts';
+import { registerTemplateRoutes } from './templates.ts';
+import { registerOverviewRoutes } from './overview.ts';
+import { registerCatalogRoutes } from './catalog.ts';
+import { registerApiKeyRoutes } from './api-keys.ts';
+import { registerFileRoutes } from './files.ts';
+import { registerDeploymentRoutes } from './deployments.ts';
+import { registerWebhookRoutes } from './webhooks.ts';
+
+/** Console BFF: aggregates and controls the workspace-facing product surfaces. */
+export function createConsoleRouter(): express.Router {
+  const router = express.Router();
+  router.use(authenticate);
+  registerTemplateRoutes(router); registerOverviewRoutes(router); registerCatalogRoutes(router);
+  registerApiKeyRoutes(router); registerFileRoutes(router); registerDeploymentRoutes(router); registerWebhookRoutes(router);
+  return router;
+}

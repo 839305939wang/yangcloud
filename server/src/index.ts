@@ -1,6 +1,7 @@
 import { initDb } from './db.ts';
 import { recoverTurns, shutdownRunners } from './runner.ts';
-import { createApp, runDueDeployments } from './api.ts';
+import { createApp } from './app.ts';
+import { runDueDeployments } from './services/deployment-service.ts';
 import { cleanupOrphanSandboxes } from './sandbox.ts';
 import { startWebhookWorker, stopWebhookWorker } from './webhooks.ts';
 

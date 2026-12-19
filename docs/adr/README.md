@@ -1,6 +1,6 @@
 # 架构决策记录（ADR）
 
-本目录记录 YangCloud 从 v0.1、v1.0 到 v2.1 的关键决定、代价与后续方向。状态均为 Accepted；0001–0009 为 v1.0 阶段（2026-12-19 至 20 凌晨），0010–0012 为 2026-12-20 的 v2.1 生产化决定。当前范围与事实以 [README](../../README.md) 和 [08 · v2.1 生产化迭代](../08-PRODUCTION-V2.md) 为准；建议先读 ADR-0006 与 ADR-0010–0012。
+本目录记录 YangCloud 从 v0.1、v1.0 到 v2.1 的关键决定、代价与后续方向。状态均为 Accepted；0001–0009 为 v1.0 阶段（2026-12-19 至 20 凌晨），0010–0012 为 2026-12-20 的 v2.1 生产化决定；0013 记录同日不改行为的模块化边界重构。当前范围与事实以 [README](../../README.md)、[08 · v2.1 生产化迭代](../08-PRODUCTION-V2.md) 和 [09 · 模块边界与可维护性](../09-MODULAR-ARCHITECTURE.md) 为准；建议先读 ADR-0006、ADR-0010–0012 与 ADR-0013。
 
 | ADR | 决定 | 主要后果 |
 |---|---|---|
@@ -16,9 +16,10 @@
 | [0010](0010-accounts-workspaces-session-cookie.md) | 首启 owner、注册独立 workspace、服务端可撤销 HttpOnly 会话、请求级 workspace 上下文与跨租户 404 | 取代万能 console Cookie；单节点账号系统，缺邀请/RBAC/2FA/找回/全局限流 |
 | [0011](0011-scenario-template-library.md) | 内置 9 个版本化原创场景模板，实例化成普通可编辑 Agent，首任务只预填不自动发送 | 不实现 Craft Studio/Label Lab/Agentic Teams 专用产品，也不做模板市场 |
 | [0012](0012-webhook-outbox-delivery.md) | 持久化 outbox + 20 个业务事件 + Standard Webhooks HMAC + 最多 3 次尝试 + 重定向暂停 + SSRF DNS pin | 单节点 at-least-once；无跨端点顺序、手工重放或多 worker 租约 |
+| [0013](0013-modular-boundaries.md) | 按域拆服务端路由/跨路由服务，按职责拆前端 UI、壳、路由表与会话特性；pnpm arch/verify 守护 | 86 模块 0 循环 0 分层违规、行为不变；CSS 仍单文件、守卫是启发式 |
 
 ## 阅读与维护约定
 
-- ADR 只记录“决定 + 为什么 + 代价”；操作细节在 [README](../../README.md)、产品 [01](../01-PRODUCT.md)、架构 [02](../02-ARCHITECTURE.md)、交互 [03](../03-INTERACTION-DESIGN.md)、契约 [04](../04-API-AND-COMPATIBILITY.md)、验收 [05](../05-TEST-ACCEPTANCE.md)、过程 [06](../06-DEVELOPMENT-LOG.md)、自验 [07](../07-SELF-AUDIT.md)、v2.1 生产化 [08](../08-PRODUCTION-V2.md)。
+- ADR 只记录“决定 + 为什么 + 代价”；操作细节在 [README](../../README.md)、产品 [01](../01-PRODUCT.md)、架构 [02](../02-ARCHITECTURE.md)、交互 [03](../03-INTERACTION-DESIGN.md)、契约 [04](../04-API-AND-COMPATIBILITY.md)、验收 [05](../05-TEST-ACCEPTANCE.md)、过程 [06](../06-DEVELOPMENT-LOG.md)、自验 [07](../07-SELF-AUDIT.md)、v2.1 生产化 [08](../08-PRODUCTION-V2.md)、模块边界与重构验证 [09](../09-MODULAR-ARCHITECTURE.md)。
 - 状态若变更，在对应 ADR 顶部写明 superseded by；ADR-0010 已部分取代 ADR-0007 的本地便利 Cookie 与单工作区边界。先前 v2 调研文档仍是长期路线参考；v0.1 的收缩由 ADR-0006 明晰。
 - v1.0 证据日期为 2026-12-19 Asia/Shanghai，v2.1 为 2026-12-20。数字来自本机最终验收快照；如果后续修改 data/ 或再跑真模型，账本数字会变。

@@ -1,0 +1,80 @@
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import { AlertCircle, ChevronDown, Terminal } from 'lucide-react';
+import type { ApiEvent, Session } from '../../types';
+import { AgentGlyph, cx } from '../../components';
+import { formatDateTime } from '../../util';
+import { stopLabel, textOf, toolSummary } from './sessionModel';
+
+type Props = { ev: ApiEvent; session: Session; toolResults: Record<string, ApiEvent> };
+
+export default function ChatEventItem({ ev, session, toolResults }: Props) {
+                  if (ev.type === 'user.message') {
+                    const text = textOf(ev.content);
+                    if (!text) return null;
+                    return (
+                      <div className="chat-msg chat-msg-user" key={ev.id}>
+                        <div className="chat-msg-main">
+                          <div className="chat-meta"><span>{ev.processed_at ? formatDateTime(ev.processed_at) : ''}</span><span>你</span></div>
+                          <div className="chat-bubble user-bubble">{text.split(String.fromCharCode(10)).map((line, i) => <span key={i}>{line}<br /></span>)}</div>
+                        </div>
+                        <div className="chat-avatar user-avatar">你</div>
+                      </div>
+                    );
+                  }
+                  if (ev.type === 'agent.message') {
+                    const text = textOf(ev.content);
+                    if (!text) return null;
+                    return (
+                      <div className="chat-msg chat-msg-agent" key={ev.id}>
+                        <div className="chat-avatar assistant-avatar"><AgentGlyph icon={session._ui?.icon || session.agent?.icon} color={session._ui?.color || session.agent?.color} size="sm" /></div>
+                        <div className="chat-msg-main">
+                          <div className="chat-meta"><span>{session.agent?.name || '智能体'}</span></div>
+                          <div className="chat-bubble agent-bubble markdown-body"><ReactMarkdown remarkPlugins={[remarkGfm]}>{text}</ReactMarkdown></div>
+                        </div>
+                      </div>
+                    );
+                  }
+                  if (ev.type === 'agent.tool_use') {
+                    const res = toolResults[ev.id];
+                    const resultText = res ? textOf(res.content) : '';
+                    const isError = !!(res && res.is_error);
+                    const arg = ev.input && typeof ev.input === 'object' ? ev.input : {};
+                    const argKeys = Object.keys(arg);
+                    return (
+                      <details className={cx('tool-card', isError && 'tool-error')} key={ev.id} open={isError || undefined}>
+                        <summary className="tool-summary">
+                          <span className="tool-ic"><Terminal size={15} /></span>
+                          <span className="tool-name">{ev.name}</span>
+                          <code className="tool-cmd">{toolSummary(ev.name, ev.input)}</code>
+                          <span className={cx('tool-state', !res ? 'running' : isError ? 'err' : 'ok')}>{!res ? '运行中…' : isError ? '执行出错' : '已完成'}</span>
+                          <ChevronDown size={15} className="tool-chevron" />
+                        </summary>
+                        <div className="tool-body">
+                          <div className="tool-block-label">调用参数</div>
+                          {argKeys.length === 0 ? <pre className="tool-pre">（无参数）</pre> : (
+                            <dl className="tool-args">
+                              {argKeys.map(k => <div key={k}><dt>{k}</dt><dd><pre className="tool-pre">{typeof arg[k] === 'string' ? arg[k] : JSON.stringify(arg[k], null, 2)}</pre></dd></div>)}
+                            </dl>
+                          )}
+                          <div className="tool-block-label">执行结果{res ? (isError ? ' · 错误' : '') : ' · 等待中'}</div>
+                          <pre className={cx('tool-pre', 'tool-result', isError && 'is-error')}>{res ? resultText || '（没有输出）' : '工具正在沙箱中执行…'}</pre>
+                        </div>
+                      </details>
+                    );
+                  }
+                  if (ev.type === 'session.error') {
+                    const message = ev.error && ev.error.message ? String(ev.error.message) : '模型调用或执行过程中发生未知错误。';
+                    const kind = ev.error && ev.error.type ? String(ev.error.type) : 'unknown_error';
+                    return <div className="chat-error-card" key={ev.id}><div className="chat-error-title"><AlertCircle size={16} /> 运行出错 · {kind}</div><div className="chat-error-msg">{message}</div></div>;
+                  }
+                  if (ev.type === 'session.status_idle') {
+                    const label = stopLabel(ev.stop_reason) || '本轮结束';
+                    const stoppedByCancel = !!ev.stop_reason && ev.stop_reason.type === 'cancelled';
+                    return <div className="chat-divider" key={ev.id}><span className="chat-divider-line" /><span className="chat-divider-text">{stoppedByCancel ? '已停止本轮' : '本轮结束 · ' + label}{ev.stop_reason && ev.stop_reason.type === 'budget_reached' ? ' · 可在右侧查看预算' : ''}</span><span className="chat-divider-line" /></div>;
+                  }
+                  if (ev.type === 'session.status_rescheduled') return <div className="chat-divider" key={ev.id}><span className="chat-divider-line" /><span className="chat-divider-text">临时错误，正在重新调度…</span><span className="chat-divider-line" /></div>;
+                  if (ev.type === 'session.status_terminated') return <div className="chat-divider" key={ev.id}><span className="chat-divider-line" /><span className="chat-divider-text">会话已终止</span><span className="chat-divider-line" /></div>;
+                  if (ev.type === 'user.interrupt') return <div className="chat-divider" key={ev.id}><span className="chat-divider-line" /><span className="chat-divider-text">你请求停止本轮</span><span className="chat-divider-line" /></div>;
+                  return null;
+}

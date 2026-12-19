@@ -1,9 +1,9 @@
 # YangCloud · Cloud Agents
 
 > 可本地运行、单节点生产化的云端智能体平台：给 Agent 模型、工具和隔离沙箱，它会真实读写文件、执行命令并交付结果。
-> 当前版本 **v2.1.0** · 文档快照 **2026-12-20** · 默认入口 **http://127.0.0.1:4310**
+> 当前版本 **v2.1.0（含模块化重构）** · 文档快照 **2026-12-20** · 默认入口 **http://127.0.0.1:4310**
 
-YangCloud 用 [Qoder Cloud Agents 的 Managed API 契约](docs/04-API-AND-COMPATIBILITY.md) 做独立参考实现，控制台与 v2.1 的身份、场景模板和 Webhook 是自有产品代码。它不复制 Qoder 源码、品牌或视觉资源，也不是 Qoder 官方产品。v1.0 打通真实模型→隔离沙箱→文件与账本闭环；**v2.1 补上了自托管上线前的身份/工作区边界、从场景到可运行 Agent 的路径和真实 Webhook 投递**，并把全流程重新验了一遍。
+YangCloud 用 [Qoder Cloud Agents 的 Managed API 契约](docs/04-API-AND-COMPATIBILITY.md) 做独立参考实现，控制台与 v2.1 的身份、场景模板和 Webhook 是自有产品代码。它不复制 Qoder 源码、品牌或视觉资源，也不是 Qoder 官方产品。v1.0 打通真实模型→隔离沙箱→文件与账本闭环；**v2.1 补上了自托管上线前的身份/工作区边界、从场景到可运行 Agent 的路径和真实 Webhook 投递**，并把全流程重新验了一遍。随后做了不改行为的模块化重构：服务端拆成路由域与跨路由服务，前端按共享 UI、壳、路由表和会话特性分层，并由 `pnpm arch` 守护边界（见 [09](docs/09-MODULAR-ARCHITECTURE.md)）。
 
 ## v2.1 关键能力
 
@@ -14,15 +14,15 @@ YangCloud 用 [Qoder Cloud Agents 的 Managed API 契约](docs/04-API-AND-COMPAT
 | 真实 Webhook | 持久化 outbox；20 个业务事件订阅；Standard Webhooks v1 HMAC-SHA256；稳定 Webhook-Id、每次尝试新时间戳；最多 3 次尝试；3xx 不跟随并自动暂停；DNS 解析校验和地址 pin 防 SSRF；逐次 attempts 审计与 UI 投递历史 |
 | 模型与工具 | 统一目录 **40 条**：OpenCode Go 38 条（28 个可用 chat、2 个 policy_restricted、5 个 decision、3 个 embedding）与 DeepSeek 官方 2 个 chat；成功并可用的 chat 共 30 个可从 Agent 选择。每个 Session 的 Docker 沙箱有 Bash、Read、Write、Edit、Glob、Grep 六个工具 |
 | 事件与账本 | SSE 真实流式输出 session/agent/span 事件及 delta；Last-Event-ID 回放；刷新后从事件历史恢复；每次模型调用写 usage_ledger（tokens、credits、USD、延迟、request id），Session 页与用量页按模型/日期查 |
-| 控制台与 API | 16 个路由的中文 React 19 控制台；Qoder 风格 Managed API（agents/sessions/events/SSE/environments/skills/memory_stores/models 等）；API Key、部署定时/手动运行、文件编辑、模型目录刷新、应用内 API 参考 |
+| 控制台与 API | 17 个页面路由的中文 React 19 控制台；Qoder 风格 Managed API（agents/sessions/events/SSE/environments/skills/memory_stores/models 等）；API Key、部署定时/手动运行、文件编辑、模型目录刷新、应用内 API 参考 |
 
-完整范围、实测证据与边界见 [docs/08-PRODUCTION-V2.md](docs/08-PRODUCTION-V2.md)。
+完整范围、实测证据与边界见 [docs/08-PRODUCTION-V2.md](docs/08-PRODUCTION-V2.md)；代码结构与重构后的回归见 [09 · 模块边界与可维护性](docs/09-MODULAR-ARCHITECTURE.md)。
 
 ## 快速开始
 
 ### 当前本机实例
 
-开发目录 /Users/mac/Desktop/AI/YangCloud/yangcloud 的 data/ 中保留了验收数据：**5 Agents、6 Sessions、0 running、29 次模型调用 / 3.87 credits**，两个模型服务商均就绪。服务当前用安全默认配置监听 **http://127.0.0.1:4310**，所有者用户名是 **admin**；验收密码通过本次交付消息单独告知，不在仓库、前端 bundle 或日志中。若换用空 data 目录，会先看到所有者首次设置页。测试用的 Webhook 端点和本地接收器都已清理。
+开发目录 /Users/mac/Desktop/AI/YangCloud/yangcloud 的 data/ 中保留了验收数据：**5 Agents、6 Sessions、0 running、30 次模型调用 / 3.88 credits**，两个模型服务商均就绪。服务当前用安全默认配置监听 **http://127.0.0.1:4310**，所有者用户名是 **admin**；验收密码通过本次交付消息单独告知，不在仓库、前端 bundle 或日志中。若换用空 data 目录，会先看到所有者首次设置页。测试用的 Webhook 端点和本地接收器都已清理。
 
 ### 前置条件
 
@@ -102,7 +102,15 @@ pnpm start
 | `pnpm build` | Vite 构建控制台到 web/dist |
 | `pnpm typecheck` | `tsc --noEmit` 全项目严格类型检查 |
 | `pnpm test` | 隔离临时 data 与随机端口跑 tests/contract.test.ts：**24 项**契约/集成测试；不调用真实模型，不依赖 Docker 或 live 数据 |
+| `pnpm arch` | 原生 Node 结构守护：本地 import 环、UI 反向依赖、壳/路由边界、SessionDetail 组合层限制与退役大文件复查 |
+| `pnpm verify` | 一次跑全部门槛：typecheck → test → arch → build |
 | `pnpm run sandbox` | 构建 `yangcloud-sandbox:latest` 并检查镜像中的 node |
+
+## 代码结构与结构门槛
+
+- `server/src`：`index.ts` 只做进程入口 → `app.ts` 管中间件/health/静态托管/统一错误 → `routes/cloud` 与 `routes/console` 各域独立注册 → `services/` 收口 Session、部署触发与 Agent 模型快照等跨路由流程；`runner.ts`、`sandbox.ts`、`gateway.ts`、`events.ts`、`webhooks.ts` 等保留独立基础设施职责。
+- `web/src`：`ui/` 共享控件（旧 `components.tsx` 仅一行兼容转发）、`layout/` 壳、`routes.tsx` 唯一页面路由表、`pages/`、`features/session/` 控制器与视图；`store`、`api`、`types`、`util` 是全局边界，`styles.css` 为共享样式。
+- 自动守护：`pnpm arch` 检查 86 个 TS/TSX 模块的本地 import 环与分层；`pnpm verify` 连跑 typecheck → test → arch → build。重构边界、决定与完整验收见 [09 · 模块边界与可维护性](docs/09-MODULAR-ARCHITECTURE.md) 与 [ADR-0013](docs/adr/0013-modular-boundaries.md)。
 
 ## 配置、数据与升级
 
@@ -117,20 +125,22 @@ pnpm start
 
 | 验证 | 结果 |
 |---|---|
-| `pnpm typecheck` / `pnpm build` | 通过；Vite 6.4.6，1864 modules，仅有大 chunk 提示 |
+| `pnpm typecheck` / `pnpm build` | 通过；Vite 6.4.6，重构后 1891 modules（CSS 约 126.40 kB / JS 约 685.54 kB），仅有大 chunk 提示 |
 | `pnpm test` | **24 passed / 0 failed**：首启/登录会话/Origin/跨租户隔离、模板校验、Webhook outbox/签名/重试/重定向/SSRF 相关与原有控制面契约 |
+| `pnpm arch` | **86 个 TS/TSX 模块、0 本地循环、0 分层违规**；会话页由 9 篇 features/session 模块组合，api.ts 大文件已退役 |
 | 真实认证与升级 | 旧库启动 first-run setupRequired:true；浏览器设置 owner 后旧 4 Agents / 4 Sessions / 0.84 credits 保留，切换为 v2.1 live 数据后共有 5 Agents / 6 Sessions |
 | 真实场景模板 E2E | Project Pilot 预填未自动发送→发送后真实模型/沙箱产出 `project/plan.md` 25349 B 与 `project/status-update.md` 2904 B；最终 idle/end_turn、2.76 credits、51 事件、7 次成功工具调用。预算从 0.6 提到 4 后累计，超软上限已如实记录 |
 | 真实 Webhook | 8 次签名 POST 独立 Node crypto 验签全部 valid；同一 event 三次尝试 500→500→202（约 8s/15s），302 自动暂停；真实模型 idle 后 `session.status_idled` 经 outbox 送达 HTTP 200（4ms）；验收端点已清理，服务已回默认安全 env 重启 |
 | 浏览器 / 可访问性 | 真实 admin 登录态走完首启、模板、Webhook、API 参考验收；Webhooks 页与投递历史 Modal 的 axe-core 4.10.2 扫描 violations=[]（incomplete 的 color-contrast 未冒充人工认证）。v1.0 的 16 路由 axe 0 与 390–2048 响应式证据保留在 docs/07 与历史证据 |
 | 真实模型接入 | OpenCode Go 的 DeepSeek V4.1 Flash、Qwen3.8 Max 与 DeepSeek 官方 DeepSeek Flash 均已实际运行；目录共 40 条见上。未声称每个可用 chat 都完成同业务 E2E |
+| 重构后真实回归 | 已登录 admin 经 UI 向 sess_942 发送“只回复：组件化回归发送正常。”→ 真实回复“组件化回归发送正常。”、idle/end_turn、14 事件、0.02 credits；17 正常路由 + 通配均加载 app-shell、2048 视口无溢出。实时累计 30 calls / 3.88 credits，截图见 09 |
 
 ## 文档与证据
 
-- **当前**：[08 · v2.1 生产化迭代](docs/08-PRODUCTION-V2.md)（身份/模板/Webhook 实现、验收、部署升级与诚实局限） · [ADR 索引](docs/adr/README.md)（0010 身份与隔离、0011 模板、0012 Webhook，另有 v1 决策 0001–0009）
+- **当前**：[08 · v2.1 生产化迭代](docs/08-PRODUCTION-V2.md)（身份/模板/Webhook 实现、验收、部署升级与诚实局限） · [09 · 模块边界与可维护性](docs/09-MODULAR-ARCHITECTURE.md)（结构重构、可执行边界与回归） · [ADR 索引](docs/adr/README.md)（0010 身份与隔离、0011 模板、0012 Webhook、0013 模块边界，另有 v1 决策 0001–0009）
 - **v1.0 历史快照**（顶部都有 banner）：[01 产品设计](docs/01-PRODUCT.md) · [02 技术架构](docs/02-ARCHITECTURE.md) · [03 交互与视觉设计](docs/03-INTERACTION-DESIGN.md) · [04 API 契约与兼容性](docs/04-API-AND-COMPATIBILITY.md) · [05 测试与验收](docs/05-TEST-ACCEPTANCE.md) · [06 开发日志](docs/06-DEVELOPMENT-LOG.md) · [07 v1.0 自验与回归](docs/07-SELF-AUDIT.md)。它们的旧认证/只存 Webhook/单工作区文字只代表当时，不是当前说明。
 - **证据**：docs/evidence/ 包含原始终端验收截图与 axe JSON（v2.0 auth setup/login、v2.1 templates、webhook retries/history、API reference、v2.1-axe-webhooks.json）；关键截图也已嵌入 08。文档链接与代码库内所有文件同名可追溯。
-- **平台源码入口**：server/src/（api.ts、auth.ts、tenant.ts、scenario-templates.ts、webhooks.ts、runner.ts、sandbox.ts、gateway.ts、db.ts 等）；web/src/（React 控制台与 styles.css）；sandbox/（Dockerfile + build.sh）；tests/contract.test.ts。
+- **平台源码入口**：server/src/（index.ts → app.ts → routes/cloud 与 routes/console 各域 → services/ 共享流程；runner.ts、sandbox.ts、gateway.ts、events.ts、webhooks.ts、auth.ts、tenant.ts、db.ts 等分离的设施）；web/src/（ui/ 共享控件、layout/ 壳、routes.tsx 唯一页面表、pages/、features/session/ 控制器与视图、styles.css）；sandbox/（Dockerfile + build.sh）；tests/contract.test.ts；scripts/check-architecture.mjs。
 
 ## 本版本的边界
 

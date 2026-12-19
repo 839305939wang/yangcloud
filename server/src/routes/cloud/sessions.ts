@@ -1,0 +1,174 @@
+import express from 'express';
+import { all, get, run } from '../../db.ts';
+import { now } from '../../util.ts';
+import { appendEvent, getEvent, subscribeEvents, subscribeFrames, latestEventSeq, eventsForCursor } from '../../events.ts';
+import { sessionPublic } from '../../serialize.ts';
+import { activeTurn, requestCancel } from '../../runner.ts';
+import { currentWorkspaceId } from '../../tenant.ts';
+import { stopSandbox } from '../../sandbox.ts';
+import { emitWebhookEvent } from '../../webhooks.ts';
+import { err, B, qs, qa, paging, paged } from '../../http.ts';
+import { ALLOWED_EVENTS, SSE_DELTA_TYPES, newSessionFromBody, findSession, sessionForWrite, blockText, submitUserEvent } from '../../services/session-service.ts';
+
+export function registerSessionRoutes(router: express.Router): void {
+// ---- Sessions ----
+router.get('/sessions', (req, res) => {
+  const p = paging(req);
+  const where: string[] = ['workspace_id = ?']; const args: any[] = [currentWorkspaceId()];
+  if (qs(req, 'include_archived') !== 'true') where.push('archived_at IS NULL');
+  where.push('deleted_at IS NULL');
+  const sts = [...qa(req, 'statuses', 'statuses[]'), ...(qs(req, 'statuses') ? [] : [])].flatMap(x => x.split(',')).map(x => x.trim()).filter(Boolean);
+  if (sts.length) { for (const st of sts) if (!['running', 'idle', 'rescheduling', 'terminated'].includes(st)) throw err(400, '无效的 status 过滤值：' + st); where.push('status IN (' + sts.map(() => '?').join(',') + ')'); args.push(...sts); }
+  const af = qs(req, 'agent_id'); if (af) { where.push('agent_id = ?'); args.push(af); }
+  if (qs(req, 'environment_id')) { where.push('environment_id = ?'); args.push(qs(req, 'environment_id')); }
+  if (qs(req, 'memory_store_id')) { where.push('memory_store_id = ?'); args.push(qs(req, 'memory_store_id')); }
+  for (const op of ['gt', 'gte', 'lt', 'lte']) { const v = qs(req, 'created_at[' + op + ']'); if (v) { where.push('created_at ' + ({ gt: '>', gte: '>=', lt: '<', lte: '<=' } as any)[op] + ' ?'); args.push(v); } }
+  const order = (qs(req, 'order') || 'desc').toLowerCase(); if (!['asc', 'desc'].includes(order)) throw err(400, 'order 只能是 asc 或 desc。');
+  const total = get<any>('SELECT COUNT(*) AS n FROM sessions WHERE ' + where.join(' AND '), ...args)?.n || 0;
+  const rows = all<any>('SELECT * FROM sessions WHERE ' + where.join(' AND ') + ' ORDER BY created_at ' + order.toUpperCase() + ', rowid ' + order.toUpperCase() + ' LIMIT ? OFFSET ?', ...args, p.limit, p.offset);
+  res.json(paged(rows.map(sessionPublic), total, p));
+});
+router.post('/sessions', (req, res) => {
+  const s = newSessionFromBody(B(req));
+  res.json(sessionPublic(s));
+});
+router.get('/sessions/:id', (req, res) => { res.json(sessionPublic(findSession(req.params.id))); });
+router.post('/sessions/:id/cancel', (req, res) => {
+  const s = sessionForWrite(req.params.id);
+  const active = !!activeTurn(s.id);
+  if (active) requestCancel(s.id);
+  else if (s.status !== 'idle') requestCancel(s.id);
+  res.status(active ? 202 : 200).json({ id: s.id, type: 'session', status: 'canceling' });
+});
+router.post('/sessions/:id/archive', (req, res) => {
+  const s = sessionForWrite(req.params.id);
+  if (s.status !== 'idle' || activeTurn(s.id)) throw err(409, '只有空闲（idle）的 Session 可以归档。请等待当前 turn 完成或取消后再试。');
+  run('UPDATE sessions SET archived_at = ?, updated_at = ? WHERE id = ?', now(), now(), s.id);
+  appendEvent(s.id, 'session.updated', { archived_at: now() });
+  emitWebhookEvent(currentWorkspaceId(), 'session.archived', s.id);
+  stopSandbox(s.id).catch(() => {});
+  res.json(sessionPublic(get<any>('SELECT * FROM sessions WHERE id = ?', s.id)));
+});
+router.delete('/sessions/:id', (req, res) => {
+  const s = findSession(req.params.id);
+  if (s.archived_at) throw err(409, '已归档的 Session 不能删除。');
+  if (s.status !== 'idle' || activeTurn(s.id)) throw err(409, '只有空闲的 Session 可以删除。');
+  run('UPDATE sessions SET deleted_at = ?, status = ?, updated_at = ? WHERE id = ?', now(), 'terminated', now(), s.id);
+  appendEvent(s.id, 'session.deleted', {});
+  emitWebhookEvent(currentWorkspaceId(), 'session.deleted', s.id);
+  res.json({ id: s.id, type: 'session', deleted: true });
+});
+router.post('/sessions/:id', (req, res) => {
+  const s = sessionForWrite(req.params.id); const b = B(req); const patch: any = { updated_at: now() };
+  if (b.title !== undefined) { patch.title = String(b.title).slice(0, 200); }
+  if (b.metadata !== undefined) { patch.metadata = JSON.stringify(b.metadata); }
+  if (b.budget !== undefined) { if (b.budget === null) patch.budget = null; else if (b.budget && b.budget.type === 'limit' && Number(b.budget.max_credit_cost) > 0) patch.budget = JSON.stringify(b.budget); else throw err(400, 'budget 格式无效，应为 {type:"limit",max_credit_cost:"100.00"} 或 null。'); }
+  const keys = Object.keys(patch);
+  run('UPDATE sessions SET ' + keys.map(k => k + ' = ?').join(', ') + ' WHERE id = ?', ...keys.map(k => patch[k]), s.id);
+  const next = get<any>('SELECT * FROM sessions WHERE id = ?', s.id); appendEvent(s.id, 'session.updated', { title: next.title });
+  emitWebhookEvent(currentWorkspaceId(), 'session.updated', s.id);
+  res.json(sessionPublic(next));
+});
+
+// ---- Events list / send / stream ----
+router.get('/sessions/:id/events', (req, res) => {
+  const s = findSession(req.params.id);
+  let limit = 20; if (req.query.limit !== undefined) { limit = Number(qs(req, 'limit')); if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw err(400, 'limit 必须是 1–100 的整数。'); }
+  const types = qa(req, 'types', 'types[]').flatMap(x => x.split(',')).map(x => x.trim()).filter(Boolean);
+  const where: string[] = ['session_id = ?']; const args: any[] = [s.id];
+  if (types.length) { where.push('type IN (' + types.map(() => '?').join(',') + ')'); args.push(...types); }
+  let order: 'ASC' | 'DESC' = (qs(req, 'order') || 'asc').toUpperCase() === 'DESC' ? 'DESC' : 'ASC';
+  const after = qs(req, 'after_id'); const before = qs(req, 'before_id');
+  if (after) { const e = getEvent(s.id, after); if (!e) throw err(404, 'after_id 不存在。'); where.push('seq > ?'); args.push(e.seq); order = 'ASC'; }
+  if (before) { const e = getEvent(s.id, before); if (!e) throw err(404, 'before_id 不存在。'); where.push('seq < ?'); args.push(e.seq); }
+  if (qs(req, 'page')) { const off = Number(qs(req, 'page')); if (Number.isInteger(off) && off > 0) { // offset pagination via subquery is handled below
+      const rowsAll = all<any>('SELECT seq FROM events WHERE ' + where.join(' AND ') + ' ORDER BY seq ' + order + ' LIMIT ? OFFSET ?', ...args, limit, off);
+      const seqs = rowsAll.map(r => r.seq); const rows = seqs.length ? all<any>('SELECT seq, id, type, payload, created_at FROM events WHERE session_id = ? AND seq IN (' + seqs.map(() => '?').join(',') + ') ORDER BY seq ' + order, s.id, ...seqs) : [];
+      const mapped = rows.map(r => ({ seq: r.seq, event: { id: r.id, type: r.type, ...JSON.parse(r.payload) } }));
+      return res.json({ data: mapped.map(m => m.event), first_id: mapped[0]?.event.id || null, last_id: mapped[mapped.length - 1]?.event.id || null, has_more: rowsAll.length === limit, next_page: rowsAll.length === limit ? String(off + rowsAll.length) : null });
+    } }
+  const rows = all<any>('SELECT seq, id, type, payload, created_at FROM events WHERE ' + where.join(' AND ') + ' ORDER BY seq ' + order + ' LIMIT ?', ...args, limit + 1);
+  const more = rows.length > limit; const cut = more ? rows.slice(0, limit) : rows;
+  const data = cut.map(r => ({ id: r.id, type: r.type, ...JSON.parse(r.payload) }));
+  res.json({ data, first_id: data[0]?.id || null, last_id: data[data.length - 1]?.id || null, has_more: more, next_page: more ? data[data.length - 1]?.id : null });
+});
+
+router.post('/sessions/:id/events', (req, res) => {
+  const s = sessionForWrite(req.params.id); const b = B(req);
+  if (!Array.isArray(b.events) || b.events.length === 0) throw err(400, 'events 必须是非空数组。');
+  const busyMode = b.busy_mode === undefined ? 'reject' : b.busy_mode;
+  if (!['reject', 'steer'].includes(busyMode)) throw err(400, 'busy_mode 只能是 reject 或 steer。');
+  if (activeTurn(s.id) && busyMode === 'reject') throw err(409, 'Session 当前正在运行一个 turn，请等待完成后再发送用户消息，或使用 busy_mode:"steer"。');
+  // Validate the whole batch first.
+  for (const ev of b.events) {
+    if (!ev || typeof ev !== 'object' || typeof ev.type !== 'string' || !ALLOWED_EVENTS.includes(ev.type)) throw err(400, '不支持的事件类型。');
+    if (ev.type === 'user.message') {
+      if (!Array.isArray(ev.content) || !ev.content.length) throw err(400, 'user.message.content 必须是非空内容块数组。');
+      if (!ev.content.every((c: any) => c && typeof c === 'object')) throw err(400, 'content 块格式无效。');
+      if (!blockText(ev.content)) throw err(400, 'user.message.content 必须包含文本。');
+    }
+  }
+  if (busyMode === 'reject' && b.events.filter((e: any) => e.type === 'user.message').length > 1) {
+    // multiple messages in one batch are accepted as a single logical turn
+  }
+  const out: any[] = []; let hadTurn = false;
+  for (const ev of b.events) {
+    if (ev.type === 'user.message') {
+      if (activeTurn(s.id) && busyMode === 'steer' && hadTurn) { /* subsequent steer */ }
+      if (hadTurn) throw err(400, '一个批次中仅支持一个 user.message。');
+      hadTurn = true;
+      const r = submitUserEvent(s.id, ev.content); out.push(r.ev.event);
+    } else if (ev.type === 'user.interrupt') {
+      const active = activeTurn(s.id); if (active) requestCancel(s.id);
+      const r = appendEvent(s.id, 'user.interrupt', { ...(ev.session_thread_id ? { session_thread_id: ev.session_thread_id } : {}) });
+      out.push(r.event);
+    } else if (ev.type === 'system.message') {
+      if (!Array.isArray(ev.content)) throw err(400, 'system.message.content 必须是数组。');
+      const r = appendEvent(s.id, 'system.message', { content: ev.content });
+      out.push(r.event);
+    } else {
+      // Keep public contract history for user-supplied confirmation/result events.
+      const r = appendEvent(s.id, ev.type, { ...ev, type: undefined, id: undefined });
+      out.push(r.event);
+    }
+  }
+  res.json({ data: out });
+});
+
+router.get('/sessions/:id/events/stream', (req, res, next) => {
+  try {
+    const s = findSession(req.params.id);
+    const rawDeltas = [...qa(req, 'event_deltas[]', 'event_deltas')].flatMap(x => x.split(',')).filter(Boolean);
+    for (const d of rawDeltas) if (!SSE_DELTA_TYPES.includes(d)) throw err(400, '无效的 event_deltas 类型：' + d + '。');
+    const allowed = new Set(rawDeltas);
+    const lastId = String(req.headers['last-event-id'] || '').trim();
+    let cursor: number;
+    if (lastId) {
+      if (!lastId.startsWith('evt_')) throw err(400, '无效的 Last-Event-ID。');
+      const e = getEvent(s.id, lastId); if (!e) throw err(404, 'Last-Event-ID 不存在。');
+      cursor = e.seq;
+    } else cursor = latestEventSeq(s.id);
+    res.status(200);
+    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('Connection', 'keep-alive');
+    res.setHeader('X-Accel-Buffering', 'no');
+    res.flushHeaders?.();
+    const write = (frame: string) => { try { res.write(frame); } catch {} };
+    const sseId = (r: any) => write('id: ' + r.event.id + '\nevent: ' + r.event.type + '\ndata: ' + JSON.stringify(r.event) + '\n\n');
+    let closed = false;
+    const knownTypes = new Map<string, string>();
+    const off1 = subscribeEvents(s.id, (r: any) => { if (closed || r.seq <= cursor) return; cursor = r.seq; sseId(r); });
+    const off2 = subscribeFrames(s.id, (f: any) => {
+      if (closed) return;
+      if (f.event === 'event_start') { const tp = f.data?.event?.type; if (tp) knownTypes.set(f.id, tp); if (tp && allowed.has(tp)) write('id: ' + f.id + '\nevent: event_start\ndata: ' + JSON.stringify(f.data) + '\n\n'); return; }
+      if (f.event === 'event_delta') { if (allowed.size === 0) return; const tp = knownTypes.get(f.id); if (tp && !allowed.has(tp)) return; write('id: ' + f.id + '\nevent: event_delta\ndata: ' + JSON.stringify(f.data) + '\n\n'); }
+    });
+    for (const r of eventsForCursor(s.id, cursor)) { cursor = Math.max(cursor, r.seq); sseId(r); }
+    write(': connected\n\n');
+    const hb = setInterval(() => write(': heartbeat\n\n'), 15000);
+    const cleanup = () => { if (closed) return; closed = true; clearInterval(hb); off1(); off2(); };
+    req.on('close', cleanup); res.on('close', cleanup); req.on('aborted', cleanup);
+  } catch (e) { next(e); }
+});
+}

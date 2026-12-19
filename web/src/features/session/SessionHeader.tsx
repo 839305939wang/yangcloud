@@ -1,0 +1,46 @@
+import { Link } from 'react-router-dom';
+import { Archive, ArrowLeft, Pencil } from 'lucide-react';
+import type { Session } from '../../types';
+import { AgentGlyph, Button, CopyButton, StatusBadge } from '../../components';
+import { shortId, timeAgo } from '../../util';
+
+type Props = { session: Session; connection: string; onCopyTranscript: () => void; onOpenRename: () => void; onOpenArchive: () => void };
+
+export default function SessionHeader({ session, connection, onCopyTranscript, onOpenRename, onOpenArchive }: Props) {
+  const status = session.status;
+  const archived = !!session.archived_at;
+  const modelName = session._ui?.model_name || session.agent?.model?.id || '';
+  const liveLabel = connection === 'live' ? '实时连接' : connection === 'reconnecting' ? '正在重连…' : connection === 'connecting' ? '正在连接…' : '未连接';
+  return (<>
+      <div className="session-topline">
+        <Link className="back-link" to="/sessions"><ArrowLeft size={15} /> 全部会话</Link>
+        <div className="session-actions">
+          <Button variant="ghost" size="sm" onClick={onCopyTranscript}>复制对话</Button>
+          <Button variant="outline" size="sm" onClick={onOpenRename} disabled={archived}><Pencil size={14} /> 重命名</Button>
+          <Button variant="outline" size="sm" onClick={onOpenArchive} disabled={archived || status !== 'idle'}><Archive size={14} /> 归档</Button>
+        </div>
+      </div>
+
+      <header className="session-head card">
+        <AgentGlyph icon={session._ui?.icon || session.agent?.icon} color={session._ui?.color || session.agent?.color} size="md" />
+        <div className="session-head-copy">
+          <div className="session-title-row">
+            <h1>{session.title || '未命名会话'}</h1>
+            {archived ? <span className="pill pill-slate">已归档</span> : <StatusBadge status={status} />}
+          </div>
+          <div className="session-meta">
+            <Link to={'/agents/' + (session.agent?.id || '')} className="text-link">{session.agent?.name || session._ui?.agent_name || '智能体'}</Link>
+            <span className="meta-sep">/</span>
+            <span className="model-text">{modelName}</span>
+            <span className="meta-sep">/</span>
+            <span>{shortId(session.id)}</span>
+            <CopyButton text={session.id} ariaLabel="复制会话 ID" />
+          </div>
+        </div>
+        <div className="session-head-side">
+          <div className={'live-state live-' + connection}><span className="live-dot" />{liveLabel}</div>
+          <div className="session-updated">{session.updated_at ? timeAgo(session.updated_at) + '更新' : ''}</div>
+        </div>
+      </header>
+  </>);
+}

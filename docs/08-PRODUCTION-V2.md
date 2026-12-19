@@ -2,6 +2,7 @@
 
 > 版本 **v2.1.0** · 2026-12-20 · 工程 /Users/mac/Desktop/AI/YangCloud/yangcloud/ · 入口 http://127.0.0.1:4310
 > 前一轮：[07 · v1.0 自验、可用性修复与真实回归](07-SELF-AUDIT.md) · [README](../README.md) · [ADR 索引](adr/README.md)
+> 历史快照说明：本页保留 v2.1.0 生产化验收收口时的数字（29 calls / 3.87 credits、Vite 1864 modules）。随后仅做不改行为的模块化重构并补一次真实 UI 回归，当前为 30 calls / 3.88 credits、Vite 1891 modules、24 tests 全绿；当前结构与回归见 [09 · 模块边界与可维护性](09-MODULAR-ARCHITECTURE.md) 与 [README](../README.md)。
 
 **v1.0 让核心闭环真实可用；v2.1 解决自托管上线前必须面对的三类缺口：谁可以访问哪个工作区、如何把 Qoder Cloud Home 的场景转成可复用 Agent、如何把 Session 事件可靠地交付给外部服务。** 本轮不是新画一个页面，而是改了身份边界、租户上下文、数据迁移、模型入口、模板服务、持久化投递 worker 和浏览器工作流；下面只记录实际验证过的事实。
 

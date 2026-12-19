@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1110" viewBox="0 0 1600 1110" role="img" aria-labelledby="dg-title dg-desc">
+<title id="dg-title">信息架构：五组导航，15 个入口，18 个路由</title><desc id="dg-desc">信息架构树：AppShell 分五个侧栏组，共十五个导航入口；列出每个入口的路由及导航之外的三个详情/创建页面和404。</desc>
+<defs><style>
+    text{font-family:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;fill:#19251e}
+    .kicker{font-size:17px;font-weight:700;letter-spacing:2.4px;fill:#286146}
+    .folio{font-family:"SFMono-Regular",Menlo,monospace;font-size:16px;fill:#647168;letter-spacing:1px}
+    .h1{font-size:47px;font-weight:700;letter-spacing:-.6px}
+    .sub{font-size:21px;fill:#526159}
+    .label{font-size:25px;font-weight:700;letter-spacing:.1px}
+    .label2{font-size:22px;font-weight:700;letter-spacing:.1px}
+    .label3{font-size:19px;font-weight:700}
+    .body{font-size:19px;fill:#3f4d45}
+    .body2{font-size:18px;fill:#46534b}
+    .small{font-size:16px;fill:#5e6a61}
+    .tiny{font-size:14px;fill:#626f66}
+    .mono{font-family:"SFMono-Regular",Menlo,monospace;font-size:16px;fill:#344e40}
+    .mono-sm{font-family:"SFMono-Regular",Menlo,monospace;font-size:14px;fill:#456252}
+    .num{font-family:"SFMono-Regular",Menlo,monospace;font-size:16px;font-weight:700;fill:#236445}
+    .white{fill:#ffffff}
+    .white-label{font-size:24px;font-weight:700;fill:#ffffff}
+    .white-body{font-size:18px;fill:#d6e6dc}
+    .white-small{font-size:15px;fill:#b9d2c1}
+    .ok{fill:#1f6e48}
+    .warn{fill:#8e651e}
+    .bad{fill:#9a3a31}
+    .card{fill:#ffffff;stroke:#d9dcd2;stroke-width:1.7}
+    .soft{fill:#f2f6f0;stroke:#d4dfd5;stroke-width:1.6}
+    .rule{fill:#eceee6;stroke:#dadfd6;stroke-width:1.5}
+    .dark{fill:#173f30;stroke:#173f30}
+    .green{fill:#e7f3e9;stroke:#b9d3be;stroke-width:1.6}
+    .lime{fill:#e9f3c4;stroke:#c7d88a;stroke-width:1.6}
+    .cream{fill:#fbf4df;stroke:#e3d5ac;stroke-width:1.6}
+    .blue{fill:#edf2fa;stroke:#cbd7e8;stroke-width:1.6}
+    .rose{fill:#fbefec;stroke:#e4c6bd;stroke-width:1.6}
+    .violet{fill:#f3eef9;stroke:#d9cae7;stroke-width:1.6}
+    .pill{fill:#edf4ee;stroke:#d2dfd4;stroke-width:1.2}
+  </style>
+
+<marker id="ah-moss" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#586e5f"/></marker>
+<marker id="ah-green" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2d6c4e"/></marker>
+<marker id="ah-red" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#9a4137"/></marker>
+<marker id="ah-gold" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8c6b23"/></marker>
+<marker id="ah-blue" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#406186"/></marker>
+<marker id="ah-violet" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#7b5b99"/></marker>
+</defs>
+<rect x="0" y="0" width="1600" height="1110" fill="#f7f6f2"/>
+<circle cx="1505" cy="28" r="175" fill="#eaf2e7" opacity=".65"/>
+<circle cx="73" cy="80" r="7" fill="#2d6c4e"/>
+<text x="92" y="86" class="kicker">YANGCLOUD · SYSTEM ATLAS</text>
+<text x="1528" y="86" class="folio" text-anchor="end">03 / 13</text>
+<text x="72" y="154" class="h1">信息架构：五组导航，15 个入口，18 个路由</text>
+<text x="75" y="199" class="sub">从侧栏到页面：先按任务分组，再进到某个工作区页面；跨页面能力（文件、记忆、观测）不做第二个导航。</text>
+<rect class="dark" x="613" y="224" width="374" height="72" rx="16"/><text x="800" y="256" class="white-label" text-anchor="middle">AppShell 控制台外壳</text><text x="800" y="282" class="white-small" text-anchor="middle">Sidebar（15 项） · Topbar · Outlet</text><path d="M800 296 V314 H209.5 V342" fill="none" stroke="#9fb3a4" stroke-width="2"/><rect class="card" x="72" y="342" width="275" height="548" rx="20"/><rect x="73" y="343" width="273" height="8" rx="4" fill="#4b8b6c"/><text x="94" y="388" class="label">开始</text><text x="325" y="388" class="tiny" text-anchor="end">2 项</text><rect class="soft" x="88" y="414" width="243" height="73" rx="12"/><text x="102" y="445" class="body">概览</text><text x="102" y="468" class="mono-sm">/</text><rect class="soft" x="88" y="506" width="243" height="73" rx="12"/><text x="102" y="537" class="body">场景模板</text><text x="102" y="560" class="mono-sm">/templates</text><path d="M800 296 V314 H499.5 V342" fill="none" stroke="#9fb3a4" stroke-width="2"/><rect class="card" x="362" y="342" width="275" height="548" rx="20"/><rect x="363" y="343" width="273" height="8" rx="4" fill="#4b8b6c"/><text x="384" y="388" class="label">智能体平台</text><text x="615" y="388" class="tiny" text-anchor="end">3 项</text><rect class="soft" x="378" y="414" width="243" height="73" rx="12"/><text x="392" y="445" class="body">智能体</text><text x="392" y="468" class="mono-sm">/agents</text><rect class="soft" x="378" y="506" width="243" height="73" rx="12"/><text x="392" y="537" class="body">会话</text><text x="392" y="560" class="mono-sm">/sessions</text><rect class="soft" x="378" y="598" width="243" height="73" rx="12"/><text x="392" y="629" class="body">部署</text><text x="392" y="652" class="mono-sm">/deployments</text><path d="M800 296 V314 H789.5 V342" fill="none" stroke="#9fb3a4" stroke-width="2"/><rect class="card" x="652" y="342" width="275" height="548" rx="20"/><rect x="653" y="343" width="273" height="8" rx="4" fill="#4b8b6c"/><text x="674" y="388" class="label">资源</text><text x="905" y="388" class="tiny" text-anchor="end">5 项</text><rect class="soft" x="668" y="414" width="243" height="73" rx="12"/><text x="682" y="445" class="body">环境</text><text x="682" y="468" class="mono-sm">/environments</text><rect class="soft" x="668" y="506" width="243" height="73" rx="12"/><text x="682" y="537" class="body">文件</text><text x="682" y="560" class="mono-sm">/files</text><rect class="soft" x="668" y="598" width="243" height="73" rx="12"/><text x="682" y="629" class="body">技能</text><text x="682" y="652" class="mono-sm">/skills</text><rect class="soft" x="668" y="690" width="243" height="73" rx="12"/><text x="682" y="721" class="body">API Keys</text><text x="682" y="744" class="mono-sm">/api-keys</text><rect class="soft" x="668" y="782" width="243" height="73" rx="12"/><text x="682" y="813" class="body">记忆</text><text x="682" y="836" class="mono-sm">/memory</text><path d="M800 296 V314 H1079.5 V342" fill="none" stroke="#9fb3a4" stroke-width="2"/><rect class="card" x="942" y="342" width="275" height="548" rx="20"/><rect x="943" y="343" width="273" height="8" rx="4" fill="#4b8b6c"/><text x="964" y="388" class="label">配置</text><text x="1195" y="388" class="tiny" text-anchor="end">1 项</text><rect class="soft" x="958" y="414" width="243" height="73" rx="12"/><text x="972" y="445" class="body">Webhooks</text><text x="972" y="468" class="mono-sm">/webhooks</text><path d="M800 296 V314 H1369.5 V342" fill="none" stroke="#9fb3a4" stroke-width="2"/><rect class="card" x="1232" y="342" width="275" height="548" rx="20"/><rect x="1233" y="343" width="273" height="8" rx="4" fill="#4b8b6c"/><text x="1254" y="388" class="label">可观测性</text><text x="1485" y="388" class="tiny" text-anchor="end">4 项</text><rect class="soft" x="1248" y="414" width="243" height="73" rx="12"/><text x="1262" y="445" class="body">模型</text><text x="1262" y="468" class="mono-sm">/models</text><rect class="soft" x="1248" y="506" width="243" height="73" rx="12"/><text x="1262" y="537" class="body">用量与成本</text><text x="1262" y="560" class="mono-sm">/usage</text><rect class="soft" x="1248" y="598" width="243" height="73" rx="12"/><text x="1262" y="629" class="body">系统可观测</text><text x="1262" y="652" class="mono-sm">/observability</text><rect class="soft" x="1248" y="690" width="243" height="73" rx="12"/><text x="1262" y="721" class="body">API 参考</text><text x="1262" y="744" class="mono-sm">/api-reference</text><rect class="cream" x="72" y="912" width="1456" height="104" rx="16"/><text x="96" y="947" class="label3">导航之外的 3 个页面模式（同样是路由，不占侧栏）</text><text x="96" y="980" class="small">/agents/new 创建智能体  ·  /agents/:id 智能体编辑器  ·  /sessions/:id 会话时间线     ｜     * 未知路径 → 404 页。  共 18 个页面模式（不含 *）；新建会话是 /sessions?new=1 的 Modal。</text><text x="96" y="1005" class="tiny">全局状态：先 AuthGate，登录后加载 Boot；Boot 失败显示重试；所有页面在同一个 AppShell 内。≤1200px 侧栏变为抽屉，≤920px 会话/编辑器分栏变上下。</text><text x="1524" y="1040" class="folio" text-anchor="end">15 个侧栏项 · 5 个分组 · 18 个页面路由 · 1 个 404</text>
+<line x1="72" y1="1055" x2="1528" y2="1055" stroke="#d7dbd0" stroke-width="1.5"/>
+<text x="72" y="1086" class="folio">YangCloud v2.2.0 · Docs Atlas · 2026-12-20</text>
+<text x="1528" y="1086" class="folio" text-anchor="end">原创示意 · 以当前源码与验收证据为准</text>
+</svg>

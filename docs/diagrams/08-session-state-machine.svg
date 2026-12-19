@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1100" viewBox="0 0 1600 1100" role="img" aria-labelledby="dg-title dg-desc">
+<title id="dg-title">Session 状态机：四个持久状态，一个容易误会的“canceling”</title><desc id="dg-desc">Session 状态机图：idle、running、rescheduling、terminated 四条路径、取消与重试、归档注册、stop_reason 七种和我们写清的非状态细节。</desc>
+<defs><style>
+    text{font-family:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;fill:#19251e}
+    .kicker{font-size:17px;font-weight:700;letter-spacing:2.4px;fill:#286146}
+    .folio{font-family:"SFMono-Regular",Menlo,monospace;font-size:16px;fill:#647168;letter-spacing:1px}
+    .h1{font-size:47px;font-weight:700;letter-spacing:-.6px}
+    .sub{font-size:21px;fill:#526159}
+    .label{font-size:25px;font-weight:700;letter-spacing:.1px}
+    .label2{font-size:22px;font-weight:700;letter-spacing:.1px}
+    .label3{font-size:19px;font-weight:700}
+    .body{font-size:19px;fill:#3f4d45}
+    .body2{font-size:18px;fill:#46534b}
+    .small{font-size:16px;fill:#5e6a61}
+    .tiny{font-size:14px;fill:#626f66}
+    .mono{font-family:"SFMono-Regular",Menlo,monospace;font-size:16px;fill:#344e40}
+    .mono-sm{font-family:"SFMono-Regular",Menlo,monospace;font-size:14px;fill:#456252}
+    .num{font-family:"SFMono-Regular",Menlo,monospace;font-size:16px;font-weight:700;fill:#236445}
+    .white{fill:#ffffff}
+    .white-label{font-size:24px;font-weight:700;fill:#ffffff}
+    .white-body{font-size:18px;fill:#d6e6dc}
+    .white-small{font-size:15px;fill:#b9d2c1}
+    .ok{fill:#1f6e48}
+    .warn{fill:#8e651e}
+    .bad{fill:#9a3a31}
+    .card{fill:#ffffff;stroke:#d9dcd2;stroke-width:1.7}
+    .soft{fill:#f2f6f0;stroke:#d4dfd5;stroke-width:1.6}
+    .rule{fill:#eceee6;stroke:#dadfd6;stroke-width:1.5}
+    .dark{fill:#173f30;stroke:#173f30}
+    .green{fill:#e7f3e9;stroke:#b9d3be;stroke-width:1.6}
+    .lime{fill:#e9f3c4;stroke:#c7d88a;stroke-width:1.6}
+    .cream{fill:#fbf4df;stroke:#e3d5ac;stroke-width:1.6}
+    .blue{fill:#edf2fa;stroke:#cbd7e8;stroke-width:1.6}
+    .rose{fill:#fbefec;stroke:#e4c6bd;stroke-width:1.6}
+    .violet{fill:#f3eef9;stroke:#d9cae7;stroke-width:1.6}
+    .pill{fill:#edf4ee;stroke:#d2dfd4;stroke-width:1.2}
+  </style>
+
+<marker id="ah-moss" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#586e5f"/></marker>
+<marker id="ah-green" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2d6c4e"/></marker>
+<marker id="ah-red" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#9a4137"/></marker>
+<marker id="ah-gold" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8c6b23"/></marker>
+<marker id="ah-blue" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#406186"/></marker>
+<marker id="ah-violet" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#7b5b99"/></marker>
+</defs>
+<rect x="0" y="0" width="1600" height="1100" fill="#f7f6f2"/>
+<circle cx="1505" cy="28" r="175" fill="#eaf2e7" opacity=".65"/>
+<circle cx="73" cy="80" r="7" fill="#2d6c4e"/>
+<text x="92" y="86" class="kicker">YANGCLOUD · SYSTEM ATLAS</text>
+<text x="1528" y="86" class="folio" text-anchor="end">08 / 13</text>
+<text x="72" y="154" class="h1">Session 状态机：四个持久状态，一个容易误会的“canceling”</text>
+<text x="75" y="199" class="sub">状态字段只有 idle / running / rescheduling / terminated；取消响应里的 canceling 只是回包值。归档是属性，不是第五个状态。</text>
+<rect class="green" x="72" y="310" width="320" height="115" rx="20"/><text x="232" y="356" class="label" text-anchor="middle">idle · 空闲</text><text x="232" y="383" class="small" text-anchor="middle">可接收下一条 user.message</text><rect class="dark" x="490" y="310" width="340" height="115" rx="20"/><text x="660" y="357" class="white-label" text-anchor="middle">running · 运行中</text><text x="660" y="382" class="white-small" text-anchor="middle">一个 turn 在执行</text><rect class="card" x="925" y="310" width="345" height="115" rx="20"/><text x="1097.5" y="356" class="label" text-anchor="middle">rescheduling · 等待重试</text><text x="1097.5" y="383" class="small" text-anchor="middle">同一 turn，尚在自动重试</text><rect class="card" x="1300" y="310" width="228" height="115" rx="20"/><text x="1414" y="356" class="label" text-anchor="middle">terminated · 已终止</text><text x="1414" y="383" class="small" text-anchor="middle">软删除后不可见</text><line x1="392" y1="392" x2="488" y2="392" stroke="#5e7566" stroke-width="2.6" stroke-linecap="round" marker-end="url(#ah-moss)"/><text x="440" y="343" class="tiny" text-anchor="middle">user.message</text><text x="440" y="362" class="tiny" text-anchor="middle">仅 idle</text><text x="440" y="428" class="tiny" text-anchor="middle">否则默认 409</text><line x1="830" y1="392" x2="923" y2="392" stroke="#8c6b23" stroke-width="2.6" stroke-linecap="round" marker-end="url(#ah-gold)"/><text x="877" y="343" class="tiny" text-anchor="middle">可重试错</text><text x="877" y="362" class="tiny" text-anchor="middle">retry &lt; 2</text><text x="877" y="428" class="tiny" text-anchor="middle">否则 error</text><path d="M1097 310 V282 H660 V308" fill="none" stroke="#8c6b23" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah-gold)"/><text x="875" y="270" class="tiny" text-anchor="middle">sleep 800ms × retry → 同一 turn 再试（新 event id）</text><path d="M222 310 V250 H1414 V308" fill="none" stroke="#7b5b99" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah-violet)" stroke-dasharray="7 7"/><text x="810" y="236" class="tiny" text-anchor="middle">DELETE 仅 idle 且未归档 → deleted_at 设值，status = terminated；之后 API 返回 404</text><path d="M600 425 V505 H222 V427" fill="none" stroke="#2d6c4e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah-green)"/><text x="494" y="497" class="tiny" text-anchor="middle">finally → stop_reason · active_seconds += → idle</text><path d="M1120 425 V550 H300 V427" fill="none" stroke="#2d6c4e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah-green)" stroke-dasharray="7 7"/><text x="760" y="543" class="tiny" text-anchor="middle">重试期间取消 / 重试耗尽 → finally → idle</text><rect class="card" x="72" y="592" width="760" height="393" rx="18"/><text x="96" y="625" class="label2">idle 时的 stop_reason：这轮到底为什么停？</text><rect class="soft" x="96" y="650" width="348" height="48" rx="10"/><text x="108" y="671" class="mono-sm">end_turn</text><text x="108" y="690" class="tiny">模型给出最终回复，没有待执行工具</text><rect class="soft" x="464" y="650" width="348" height="48" rx="10"/><text x="476" y="671" class="mono-sm">max_tokens</text><text x="476" y="690" class="tiny">finish_reason = length：单次输出触顶</text><rect class="soft" x="96" y="710" width="348" height="48" rx="10"/><text x="108" y="731" class="mono-sm">max_turns</text><text x="108" y="750" class="tiny">工具循环达步数上限（默认 12）</text><rect class="soft" x="464" y="710" width="348" height="48" rx="10"/><text x="476" y="731" class="mono-sm">budget_reached</text><text x="476" y="750" class="tiny">下一步调用前：model_credits ≥ cap</text><rect class="soft" x="96" y="770" width="348" height="48" rx="10"/><text x="108" y="791" class="mono-sm">cancelled</text><text x="108" y="810" class="tiny">用户 cancel / interrupt；不再请求下一轮模型</text><rect class="soft" x="464" y="770" width="348" height="48" rx="10"/><text x="476" y="791" class="mono-sm">error</text><text x="476" y="810" class="tiny">不可重试错误 / 运行异常；对应 session.error</text><rect class="soft" x="96" y="830" width="348" height="48" rx="10"/><text x="108" y="851" class="mono-sm">retries_exhausted</text><text x="108" y="870" class="tiny">可重试错误的重试额度用尽（如过载）</text><text x="96" y="894" class="small">注意：预算是软上限。检查在每一步调用模型之前；<tspan x="96" dy="18">当前调用可把 credits 推过 cap（实测 0.6 → 0.65）。</tspan></text><text x="96" y="930" class="small">session.usage 是累计快照：model_credits &gt; 0 时，在最终 status_idle 前发；<tspan x="96" dy="18">不要拿 span credits 相加对账。</tspan></text><text x="96" y="966" class="small">next：idle 后可继续发消息；归档 / 删除 / 更新 / 改预算不会把 idle 变成 running。</text><rect class="card" x="850" y="592" width="678" height="393" rx="18"/><text x="874" y="625" class="label2">API 语义：canceling 不是持久状态</text><text x="878" y="652" class="mono-sm">POST /sessions/:id/cancel</text><text x="878" y="672" class="tiny">idle → 200 no-op；活跃 turn → 202 { status: &quot;canceling&quot; }。</text><text x="878" y="690" class="tiny">canceling 只出现在接受回包，不是 status；最终由 runner 写 idle { cancelled }。</text><text x="878" y="717" class="mono-sm">POST /sessions/:id/archive</text><text x="878" y="737" class="tiny">仅 idle；写 archived_at 属性，不改 sessions.status。</text><text x="878" y="755" class="tiny">默认列表隐藏，include_archived=true 才返回；没有取消归档。归档后 cancel 404。</text><text x="878" y="782" class="mono-sm">DELETE /sessions/:id</text><text x="878" y="802" class="tiny">仅 idle 且未归档：deleted_at 设值、status=terminated，append session.deleted；</text><text x="878" y="820" class="tiny">此后 GET 404。正常错误不会自动把 Session 置 terminated。</text><text x="878" y="847" class="mono-sm">索引约束</text><text x="878" y="867" class="tiny">idx_one_active_turn 是 turns(session_id) WHERE status IN ('queued','running') 的</text><text x="878" y="885" class="tiny">部分唯一索引：同一 Session 同时最多一个活跃 turn。</text><text x="878" y="912" class="mono-sm">取消是怎样落地的</text><text x="878" y="932" class="tiny">requestCancel 设 cancel_requested 并 abort；Bash 用 exec token 终止本轮工具进程，</text><text x="878" y="950" class="tiny">tool_result 标 is_error，后续不再请求模型；最终 stop_reason = cancelled。</text><text x="72" y="1016" class="small">事件对照：status_running → … → status_rescheduled（若重试）→ status_idle。停止原因以最终 session.status_idle.stop_reason 与 sessions.stop_reason 为准；terminated 只由 DELETE 进入。</text>
+<line x1="72" y1="1045" x2="1528" y2="1045" stroke="#d7dbd0" stroke-width="1.5"/>
+<text x="72" y="1076" class="folio">YangCloud v2.2.0 · Docs Atlas · 2026-12-20</text>
+<text x="1528" y="1076" class="folio" text-anchor="end">原创示意 · 以当前源码与验收证据为准</text>
+</svg>

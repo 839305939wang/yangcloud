@@ -1,0 +1,26 @@
+# 架构决策记录（ADR）
+
+本目录记录 YangCloud 从 v0.1、v1.0 到 v2.1、v2.2 的关键决定、代价与后续方向。状态均为 Accepted；0001–0009 为 v1.0 阶段（2026-12-19 至 20 凌晨），0010–0012 为 2026-12-20 的 v2.1 生产化决定；0013 记录同日不改行为的模块化边界重构；0014 记录 v2.2 内置系统可观测的边界、探针、日志口径与取舍。当前范围与事实以 [README](../README.md)、[08 · v2.1 生产化迭代](../archive/v2.1-production.md)、[09 · 模块边界与可维护性](../architecture/module-boundaries.md) 和 [10 · 系统可观测](../architecture/observability.md) 为准；建议先读 ADR-0006、ADR-0010–0014。
+
+| ADR | 决定 | 主要后果 |
+|---|---|---|
+| [0001](0001-local-first-monolith.md) | 单机模块化单体：Node/TypeScript + SQLite WAL + React/Vite 控制台，进程内 Runner/SSE | 快速得到真实闭环；不是多副本高可用 |
+| [0002](0002-contract-independent-implementation.md) | 对外契约参照公开文档独立实现，不照抄 Qoder；只声称已验证部分 | 兼容矩阵明确记录缺口，未做付费 golden diff |
+| [0003](0003-event-ledger-and-sse.md) | 事件账本为事实；SSE 是投影，2026-08-24 的 Last-Event-ID 语义；临时 delta 不落库 | 无 Last-Event-ID 不回放历史，需要历史 API + 轮询补洞；总线仅单实例 |
+| [0004](0004-credits-and-accounting.md) | 1 credit = USD 0.01 list cost；稳态以 total_credits 快照为准；ledger 保留原 USD | 触发截断差异；runtime/tool credits 仍无计费 |
+| [0005](0005-sandbox-named-volume.md) | Docker 沙箱用 named volume + docker cp 同步；宿主目录权威 | 规避本机 bind mount 挂起；拷贝开销、权限放宽、volume 不自动清 |
+| [0006](0006-v0-1-scope-and-acceptance.md) | 用夜间垂直切片 v0.1 替代 38 周全量承诺；诚实列差距 | 多租户、强隔离、全量契约等仍是 backlog |
+| [0007](0007-auth-and-local-console.md) | v1.0 的本地便利 cookie + 一次性 API Key；身份边界已由 0010 部分取代 | v1.0 单 workspace；当前登录/撤销/隔离见 0010；仍无成员 RBAC |
+| [0008](0008-console-design-system.md) | React 19 SPA + 原创暖白/黑主按钮视觉体系 + 统一状态组件 | 15 个路由可演示；v1.0 补了 axe 0、响应式与人工浏览器回归，自动 E2E 套件仍缺 |
+| [0009](0009-self-audit-hardening.md) | v1.0 用自验证据反哺：真实浏览器、无障碍、响应式、取消穿透与如实留边界 | 修复 Files namespace、不可中断 Bash 与部署重复触发守卫；仍只覆盖普通 Docker/单机范围 |
+| [0010](0010-accounts-workspaces-session-cookie.md) | 首启 owner、注册独立 workspace、服务端可撤销 HttpOnly 会话、请求级 workspace 上下文与跨租户 404 | 取代万能 console Cookie；单节点账号系统，缺邀请/RBAC/2FA/找回/全局限流 |
+| [0011](0011-scenario-template-library.md) | 内置 9 个版本化原创场景模板，实例化成普通可编辑 Agent，首任务只预填不自动发送 | 不实现 Craft Studio/Label Lab/Agentic Teams 专用产品，也不做模板市场 |
+| [0012](0012-webhook-outbox-delivery.md) | 持久化 outbox + 20 个业务事件 + Standard Webhooks HMAC + 最多 3 次尝试 + 重定向暂停 + SSRF DNS pin | 单节点 at-least-once；无跨端点顺序、手工重放或多 worker 租约 |
+| [0013](0013-modular-boundaries.md) | 按域拆服务端路由/跨路由服务，按职责拆前端 UI、壳、路由表与会话特性；pnpm arch/verify 守护 | 86 模块 0 循环 0 分层违规、行为不变；CSS 仍单文件、守卫是启发式 |
+| [0014](0014-observability-built-in.md) | v2.2 内置请求账本、request ID、/live /ready 探针和租户观测视图；不先引入外部 APM | 请求与日志可关联、窗口口径明确；单节点有界扫描，无告警/OTLP/跨租户审计；日志不存正文与认证头 |
+
+## 阅读与维护约定
+
+- ADR 只记录“决定 + 为什么 + 代价”；操作细节在 [README](../README.md)、产品 [01](../archive/v1.0/01-PRODUCT.md)、架构 [02](../archive/v1.0/02-ARCHITECTURE.md)、交互 [03](../archive/v1.0/03-INTERACTION-DESIGN.md)、契约 [04](../archive/v1.0/04-API-AND-COMPATIBILITY.md)、验收 [05](../archive/v1.0/05-TEST-ACCEPTANCE.md)、过程 [06](../archive/v1.0/06-DEVELOPMENT-LOG.md)、自验 [07](../archive/v1.0/07-SELF-AUDIT.md)、v2.1 生产化 [08](../archive/v2.1-production.md)、模块边界与重构验证 [09](../architecture/module-boundaries.md)、系统可观测 [10](../architecture/observability.md)。
+- 状态若变更，在对应 ADR 顶部写明 superseded by；ADR-0010 已部分取代 ADR-0007 的本地便利 Cookie 与单工作区边界。先前 v2 调研文档仍是长期路线参考；v0.1 的收缩由 ADR-0006 明晰。
+- v1.0 证据日期为 2026-12-19 Asia/Shanghai，v2.1 与 v2.2 为 2026-12-20。数字来自本机最终验收快照；如果后续修改 data/ 或再跑真模型，账本数字会变。

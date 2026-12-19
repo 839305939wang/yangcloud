@@ -1,0 +1,111 @@
+# 数据模型：租户内的对象、约束与账本
+
+> 当前 schema **v2.2.0** · 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[运行时流程](./runtime-flows.md)、[API 参考](../reference/api.md)。
+> 唯一结构真相是 server/src/db.ts 的建表与迁移逻辑；本页解释对象关系与重要不变量。
+
+![数据模型 ERD：工作区、身份、Agent、Session、Turn、事件、账本、部署与 Webhook](../diagrams/13-data-model.png)
+
+*图 13 · 核心实体关系（逻辑关系，省略中间字段与一些审计表）。阅读图时先看同色分组，再看逻辑引用与约束注记（不是物理外键）。*
+
+## 1. 三条建模规则
+
+1. **所有权按工作区**：业务行带 workspace_id（或通过有 workspace 的父级归属）。认证中间件建立工作区上下文后，读/写都带 workspace_id；跨租户查询返回 404，不先泄露存在性。这是单库多租户隔离，不等同独立 DB。
+2. **配置/快照/事实分开**：agents 与 agent_versions 是可改配置与历史；sessions 保存本次绑定的 agent 快照与版本；turns 是对一次执行的追踪；events 是不可变过程事实；usage_ledger 是逐次计量账。不要用当前 Agent 的配置反推旧 Session 的样子。
+3. **软删、归档与终态分开**：archived_at 是归档标记（默认列表隐藏）；deleted_at 是软删标记（删除 idle 未归档会话后列表消失且 GET 404）；Session.status 有 idle/running/rescheduling/terminated。存在不代表一定能修改——写操作按当前状态与版本拒绝。
+
+SQLite 开启 WAL、foreign_keys 与 busy_timeout；无外部 DB、ORM、迁移框架。JSON 字段（metadata、tools、agent_snapshot、event.payload 等）以 TEXT 读写，在 serialize/service 边界解析为对外形状。
+
+## 2. 身份与访问
+
+| 表 | 关键字段（节选） | 作用 |
+|---|---|---|
+| workspaces | id、name、created_at 等 | 租户/工作区根；默认 ws_local 为 owner 初始空间 |
+| users | id、username、display_name、password_hash、created_at 等 | 自托管账号；username 唯一；密码用 scrypt+独立盐 |
+| workspace_members | workspace_id、user_id、role | 成员与角色关系；当前 UI 无成员管理，登录取最早 membership |
+| auth_sessions | id/token_hash、user_id、workspace_id、expires_at 等 | 服务端可撤销的登录会话；只存 token SHA-256；Cookie yc_session HttpOnly SameSite=Lax 30 天 |
+| login_attempts | 用户/失败计数与锁定时间相关列 | 5 次失败锁定 5 分钟（429）的持久依据 |
+| api_keys | id、workspace_id、name、token_hash、prefix、last4、created_at、last_used_at | 程序用 Bearer/x-api-key；明文只见一次，可撤销；带 workspace 作用域 |
+
+API 中还出现 workspace/member 的对外投影（AuthStatus 等），不由单独表表达。role 只是字段，完整 RBAC/邀请/2FA 不在本版内。
+
+## 3. Agent、资源与配置
+
+| 表 | 关键字段 | 关系/约束 |
+|---|---|---|
+| agents | id、workspace_id、name、description、model、system_prompt、temperature、color、icon、skills、tools、mcp_servers、metadata、multiagent、effort、context_window、version、archived_at、created_at、updated_at | 可改配置；POST 更新需带正确 version，冲突 409；归档不可用于新会话 |
+| agent_versions | id、agent_id、version、created_at、agent 快照 | 每次保存追加版本；/agents/:id/versions 从新到旧可查 |
+| environments | id、workspace_id、name、description、image、cpu、memory_mb、network、timeout_s、is_default、archived_at、last_used_at | 沙箱规格；可设默认；被使用过的环境删除受限 |
+| skills | id、workspace_id、name、description、content、enabled、version、created_at、updated_at | 可复用提示词；更新 version+1，可删 |
+| memory_stores | id、workspace_id、name、description、created_at、updated_at | 记忆库；被 session 绑定时删除冲突 409 |
+| memories | id、store_id、content、created_at、updated_at 等 | 条目；随库 CRUD；调用时注入提示上下文 |
+| settings | workspace_id、key、value | 本地设置（如 model_catalog 缓存、状态）；非通用用户偏好 API |
+
+场景模板内建在 server/src/scenario-templates.ts（版本 2026-12-20.1，9 个模板/6 类/all），不另建数据库表；实例化创建普通 agents 行并写入 metadata.template_id。模型目录的静态种子在 model-catalog/opencode-catalog.snapshot.json，刷新合并结果存 settings。
+
+## 4. Session、Turn 与 Event：运行核心
+
+### 4.1 sessions（对外 Session 的持久主体）
+
+- 身份/归属：id（sess_…）、workspace_id、agent_id、environment_id、memory_store_id、title、metadata、vault_ids、resources、environment_variables 等。
+- 配置快照：agent_snapshot、agent_version、model、budget（JSON，type limit + max_credit_cost）。
+- 状态：status（idle/running/rescheduling/terminated）、archived_at、deleted_at、stop_reason（JSON 或空）、created_at、updated_at、last_message_at、last_message_time 等。
+- 统计：active_seconds、model_credits、sandbox_runtime_credits、tool_credits、total_credits、input_tokens、output_tokens。对外 Session usage 由这些投影；total 是权威快照。
+- 索引：workspace/session 的查询走按 session、时间、归档等组合；id 是主键。
+
+### 4.2 turns（一次执行）
+
+| 字段 | 说明 |
+|---|---|
+| id、session_id、user_event_id、status、attempts | queued/running 到终态；attempts 计数自动重试 |
+| error、cancel_requested、created_at、started_at、ended_at | 失败信息、取消标志与时间 |
+
+**最重要约束**：部分唯一索引 idx_one_active_turn ON turns(session_id) WHERE status IN ('queued','running')，保证每个 Session 同一时间最多一个活跃 turn。这使“运行中再发 user.message 默认 409”的 busy 语义有数据库依据。
+
+### 4.3 events（append-only 过程事实）
+
+- 列：seq INTEGER PRIMARY KEY AUTOINCREMENT、id UNIQUE（evt_ 前缀）、workspace_id、session_id、turn_id、type、payload（JSON）、created_at。还有对外返回的 processed_at 由序列化形成（实时 SSE 与 DB list 的差异在 API 文档解释）。
+- 外键式归属：session_id 配 workspace 查询，越租户读不到。seq 提供会话内顺序/游标；id 用于去重、Last-Event-ID 与 SSE 帧 id。**事件不因删除 Session 被清空**，是审计与 UI 恢复的基础。
+- payload 按 type 定义：user.message/agent.message 的 content 块；agent.tool_use 的 name/input/evaluated_permission；agent.tool_result 的 tool_use_id（对应 tool_use 的 event.id）、content、is_error；session.usage 快照；session.error 的 error/retry_status 等。状态和 span 约定见[运行时流程](./runtime-flows.md)与[API 参考](../reference/api.md)。
+- chat_messages 是 runner 为上下文维护的对话消息，source_event_id UNIQUE 防同一用户事件重复入库；它与 events 分工不同，不要混作一份数据。
+
+### 4.4 usage_ledger（不可变计量明细）
+
+| 字段 | 含义 |
+|---|---|
+| id、workspace_id、session_id、agent_id、turn_id | 归属与追溯到哪一轮 |
+| model_key、provider、model、request_id | 目录键与上游模型/请求标识 |
+| input_tokens、cached_input_tokens、output_tokens、reasoning_tokens | 本次调用 token 统计 |
+| credits、cost_usd、latency_ms、created_at | YangCloud credits（1=USD$0.01 list cost）、真实/原始成本 USD、耗时 |
+| 是否计费相关标记/错误 | 每次真实模型调用账实对应；模型调用失败不扣，无凭空记账 |
+
+对外 /usage 与 /api/console/dashboard / observability runtime 使用聚合查询（总量、按日、按模型、最近 ledger）。Session 的 total_credits 不是把 span 求和的派生物；以会话快照为准，ledger 用于逐次解释与成本分析。
+
+## 5. 自动化与出站
+
+| 表 | 关键字段 | 作用 |
+|---|---|---|
+| deployments | id、workspace_id、name、agent_id、environment_id、agent_version、prompt、description、interval_minutes、enabled、last_run_at、next_run_at、created_at 等 | 可复用定时/手动任务定义；interval 1–10080 分钟或 null 仅手动 |
+| deployment_runs | id、deployment_id、session_id、status、created_at | 每次触发产生一个 Session 的追踪；运行判重还用 turns 活跃状态 |
+| webhooks | id（whk_…）、workspace_id、name、url、events（JSON）、secret、enabled、created_at/updated_at、last_status、last_delivery_at、last_error、disabled_reason | 端点订阅；secret whsec_ 随机；3xx 禁用原因持久化 |
+| webhook_outbox | id（whe_…）、webhook_id、workspace_id、event_type、resource_id、status(pending/delivered/failed)、attempts、max_attempts、next_attempt_at、last_status、last_error、delivered_at、created_at | 待投事件持久队列；同一个业务事件的稳定信封 id，最多 3 次尝试 |
+| webhook_deliveries | id（whd_…）、webhook_id、event_type、status_code、ok、created_at、event_id、attempt、duration_ms、error | 每次尝试审计，最近 100 次通过 API 查看；删除端点保留历史 |
+
+投递是一次 POST 至多 3 次尝试；非 2xx 或网络错误按 backoff 重试。exhausted 后 outbox failed 不自动再发，端点仍 enabled（除非重定向等被暂停）。已存在 outbox 可继续投，不因之后关闭而倒回重发。20 种事件枚举与签名协议见[Webhook 投递](./webhooks.md)。
+
+## 6. 非数据库状态与保留
+
+- **文件工作区**：每 Session 的 /workspace → Docker named volume yc-vol-xxx，控制台读写在宿主 data/workspaces/<session_id>/，工具执行前/后同步。数据库只存引用/事件，不存文件内容。
+- **请求日志**：data/logs/requests-YYYY-MM-DD.log JSONL，默认 14 天，有界扫描（默认 20000 行/16MiB），不入 SQLite；/observability 聚合瞬时来源于日志文件与数据库。详情[观测架构](./observability.md)。
+- **模型密钥**：环境变量或只读 credential 文件，不入表、不入日志/前端响应。
+- **知识库原件/调研**：docs/ 下为仓库文档，不是运行时数据。
+
+## 7. 修改与迁移约定
+
+- 新表/列在 db.ts 的初始化/增量迁移里幂等创建；不在生产直接手工改库。升级前停写备份整个 data/。
+- 新业务对象需明确 workspace 归属、id 前缀/一致性、删除是硬删还是软删/归档、是否要版本、是否产生事件/webhook、是否影响 ledger/审计。
+- 新增静态约束应优先用唯一索引/CHECK/外键表达（active turn 是例子）；写 API 的 409/404 必须有测试断言。
+- 若要做多副本，要重审 DB 写锁、Runner 租约、outbox 抢占、文件一致性——当前实现只承诺单节点语义。详见 [边界与路线](../history/roadmap-and-limits.md)。
+
+---
+
+继续：[运行时流程](./runtime-flows.md) · [前端架构](./frontend-architecture.md) · [API 参考](../reference/api.md) · [文档中心](../README.md)

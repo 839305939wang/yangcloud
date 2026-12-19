@@ -1,0 +1,44 @@
+# 文档归档与校验报告
+
+> 2026-12-20 · v2.2.0 文档基线 · 相关：[文档中心](../README.md) · [验收报告](../verification/acceptance-report.md) · [编写约定](../AUTHORING.md)
+
+## 1. 这次文档工作做了什么
+
+把原先散落在 docs 根目录的 01–10、docs/adr 与旧证据路径，统一收进 docs/ 的四层结构：**guide（使用）→ design（设计）→ architecture（架构与流程）→ reference（契约与参考）→ verification（验证证据）→ operations（运维）→ history（历史）→ decisions（ADR）**。入口是 [docs/README.md](../README.md)；仓库根 README 改为薄导航。旧记录移到 docs/archive，并加“历史快照”提示，不覆写旧数字来假装当前。
+
+新增 13 张原创 SVG+PNG 图源（文档地图、能力地图、信息架构、线框、用户旅程、系统架构、Turn 时序、Session 状态机、认证边界、Webhook outbox、观测管线、质量循环、数据模型 ERD），manifest 记录所有标题/尺寸/说明。证据截图与审计 JSON 仍在 docs/evidence，按版本保留。
+
+## 2. 自动校验：真实执行结果
+
+在仓库根运行：
+
+```bash
+pnpm docs:check
+pnpm docs:diagrams
+```
+
+- **docs:check 已通过**：最终计数见本轮命令输出，结果写在文末“冻结快照”。它检查：根入口 + docs 下全部 Markdown 的相对链接都存在；所有 docs Markdown 都能从根 README 通过链接到达（无孤岛）；13 个 manifest 条目齐全，PNG IHDR 宽高与 manifest 一致，SVG 有 title/desc/viewBox；代码围栏成对；没有命中疑似密钥模式；归档页有历史提示。
+- 文档自动校验是机械检查，不证明论述正确或截图内容正确；真实内容靠本报告、[验收报告](../verification/acceptance-report.md)和人工目检。误报规则要修，不静默跳过。
+- 本轮只改文档/图源与文档脚本，不改业务源码、不重置 data；服务保持 v2.2.0。
+
+## 3. 图集 QA 过程（诚实记录）
+
+1. SVG 源经无头 Chrome 按 manifest 宽高渲染到 PNG；视觉检查包括打印内容和边界，不只看命令 exit 0。
+2. 自建几何审计逐文本 bbox 与卡片矩形比较。初版图 5/6/8/9/11/13 曾超宽、重叠或出界，经改短文案、改用多行 tspan、重排 13 ERD 后重渲染。最终 **13 张 overflow=0、outside=0**。
+3. 仍有少量原始 overlap 报告（06/07/08，相邻行的 bbox 上下约 4px 接触）经查是字体 bbox 相交的假阳性，目检无遮挡。审计脚本是工作用辅助，不把它假称像素级视觉证明。
+4. 13 数据模型图为逻辑引用 ERD（不是 SQLite 物理外键图）；11 的“合成 5xx 夹具”文字在验收报告说明非真实事故；图 4 示例数字注明设计示意。旧 06/08 的模板路由等历史数值不硬改，图只做当前逻辑。
+
+## 4. 内容修正与未验证事项
+
+- 新文档之前未统一到 v2.2 的路由数已改为 18 页面路由（不含通配 404）；证据目录说明为 37 张 PNG + 4 份 JSON；数据模型图注从“实线外键”改为逻辑引用与约束。
+- **没有做**：所有文字逐页独立事实审核、自动截图 OCR 比对、多语言、人工读屏员全流程、对外发布站点。Qoder 兼容边界见 [qoder-compatibility](../reference/qoder-compatibility.md)，不要把它读成官方认证。
+- 文档仍有旧版本历史快照（v1.0 docs、v2.1 production、archive 研究计划），其中数字与范围以当时为准；当前事实看本文、验收报告与 docs/README 的版本基线。
+
+## 5. 冻结快照（docs:check 输出）
+
+```text
+{"markdown_files":54,"docs_markdown":53,"relative_links":704,"reachable_docs":53,"diagrams":13,"png_files":50,"fence_errors":0,"secret_hits":0,"errors":0}
+docs:check passed: links, reachability, required entries, manifest, PNG dimensions, SVG metadata, fences, secrets, archive banners
+```
+
+（冻结在计划决定的重点片段。实际检查输出里若数字不同，以重跑为准并更新本快照。）

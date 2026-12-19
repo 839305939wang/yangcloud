@@ -1,0 +1,112 @@
+# 前端架构：分层组件与按职责组织
+
+> 当前实现 **v2.2.0** · 返回 [文档中心](../README.md) · 相关：[交互与视觉设计](../design/console-design.md)、[系统总览](./system-overview.md)、[模块边界](./module-boundaries.md)、[ADR-0008 设计系统](../decisions/0008-console-design-system.md)。
+
+控制台是 React 19 + React Router 7 + Vite 6 的单页应用，源码在 web/src。没有引入 Redux、Zustand、CSS-in-JS 或重型组件库；全局共享仅限于登录状态、启动数据、toast，其余状态靠页面与 feature hook 自己持有。以下结构来自 v2.1 的组件化重构并在 v2.2 新增观测 feature 后沿用。
+
+## 1. 分层一览
+
+| 层 | 位置 | 放什么 | 不该放什么 |
+|---|---|---|---|
+| 启动薄壳 | web/src/main.tsx、App.tsx | StrictMode、BrowserRouter、AppProvider、Auth/Boot 门禁、Shell 组合 | 业务细节、页面内数据请求 |
+| 路由表 | web/src/routes.tsx | 路径 → 页面元素的一张大表、NotFound fallback | 页面实现、导航样式 |
+| 布局 | web/src/layout | Sidebar/Topbar/BrandMark/AccountCard/NotFound，navigation.tsx 只存 NAV_GROUPS 与 crumbsFor | 业务 API、模型调用 |
+| 页面 | web/src/pages/*.tsx | 组装页面 header / 数据 / UI 状态，路由级功能 | 可复用的底层按钮/弹窗 |
+| 功能域 | web/src/features/session、features/observability | 单个复杂业务域的控制器、纯函数模型、展示子组件 | 通用样式基础原语、跨域全局状态 |
+| 共享 UI | web/src/ui/* | Button、Card、Pill、Modal、ConfirmModal、Field、Switch、EmptyState、Spinner、PageHeader、CopyButton、CodeBlock、StatusBadge、AgentGlyph 等 | 调后端、理解 Session/Agent 业务规则 |
+| 兼容出口 | web/src/components.tsx | 只 `export * from './ui/index'`，无实现 | 任何新实现 |
+| 客户端数据层 | web/src/api.ts、types.ts、util.ts、store.tsx | fetch 包装与错误、共享类型、格式化、AppProvider | 页面 JSX、散落的后端 SQL 形状 |
+| 样式 | web/src/styles.css | 设计 tokens、布局/页面/观测样式、媒体查询与 reduced motion | 内联脚本、远端字体 |
+
+### 目录速查
+
+```text
+web/src/
+  main.tsx             createRoot(<StrictMode><App /></StrictMode>)
+  App.tsx              BrowserRouter → AppProvider → Shell（登录/启动门禁）
+  routes.tsx           APP_ROUTES 与 AppRoutes
+  store.tsx            AppContext：auth、boot、refreshBoot、logout、refreshAuth、toast
+  api.ts               authApi、consoleApi、cloudApi、ApiError、401 全局事件
+  types.ts             共享 DTO 形状
+  util.ts              时间、数字、credits、tokens、buildQuery 等纯函数
+  components.tsx       → ./ui/index 的兼容 barrel
+  ui/                  11 个无业务的基础组件模块
+  layout/              导航配置、外壳、导航栏、面包屑、账号卡、404
+  features/
+    session/           9 个模块：纯模型、控制器、聊天/时间线/输入/右栏/弹窗/工具条
+    observability/     4 个模块：DTO/格式化、两个数据 hook、面板、请求日志浏览器
+  pages/               19 个文件：17 页面 + SessionDetail 薄组合 + NewSessionModal
+  styles.css           单一全局样式表（1737 行；见 `6 取舍）
+```
+
+## 2. 启动、认证与路由
+
+`main.tsx` 挂载 `<App />`；`App.tsx` 只做组合：`BrowserRouter` → `AppProvider` → 门禁组件 `Shell`。AppProvider 首次调用 `GET /api/auth/status`：首次安装时显示 AuthPage 的 setup 模式，其余未登录显示 login；已登录后再去 `/api/console/bootstrap` 获取当前 workspace、agents、environments、skills、memory stores、models、providers、counts 与最近会话。加载中呈现 boot screen，错误呈现可重试的错误态，不渲染半截控制台。认证顶栏/侧栏账号卡读取 boot.viewer 与 workspace。
+
+- 认证 endpoint 封装在 **authApi**，路径前缀 /api/auth；不把旧 `yc_console=1` 开发 Cookie 当登录（该机制已删除）。Cookie `yc_session` 是 HttpOnly，浏览器脚本读不到，fetch 自动 `credentials: 'include'`。
+- 任何非 auth 请求收到 401 时，api.ts 派发 `AUTH_UNAUTHORIZED_EVENT`，AppProvider 清空 boot/auth 回到登录门；退出 `logout()` 调 POST /api/auth/logout，撤销会话并回登录。当前会话不提供成员切换或 RBAC 管理界面。
+- **路由表是唯一清单**：`APP_ROUTES` 映射 18 条页面路径：/、/templates、/agents、/agents/new、/agents/:id、/sessions、/sessions/:id、/deployments、/environments、/files、/skills、/memory、/api-keys、/models、/usage、/observability、/webhooks、/api-reference，再加末尾 `*` 404 fallback。共 19 条路由记录（18 页面模式 + 1 fallback），以 routes.tsx 为准。
+- `navigation.tsx` 存五组导航（开始、智能体平台、资源、配置、可观测性）与 `crumbsFor(pathname)`。新增页面需要同时加 routes、NAV_GROUPS、crumbsFor 和页面本身。
+- 断点 <=1200 时固定侧栏收起为抽屉（#app-sidebar）；顶栏菜单按钮带 aria-controls/aria-expanded，Esc、遮罩点击、选择导航链接均关闭；活动导航项在路由切换时滚入可见区。
+
+## 3. 页面与功能域
+
+| 功能域 | 页面 | 组合方式 |
+|---|---|---|
+| 概览与模板 | Overview、Templates、NewSessionModal | Overvew 读 /console/dashboard 与 boot；Templates 浏览/筛选模板、详情 Modal、使用确认 Modal，实例化后跳 /sessions?new=1&agent=… 并 state 带 starterPrompt |
+| Agent | Agents、AgentEditor | 列表用可复用 AgentGlyph；编辑器表单包含基本信息、模型、系统提示、工具/技能 Catalogue、版本记录等，保存带乐观版本号 |
+| Session | Sessions、SessionDetail、NewSessionModal | 列表筛选新建；详情是 **薄组合层**，实际由 features/session 实现（见 `4） |
+| 资源 | Environments、Files、Skills、Memory | Files 选择 Session 后读 /api/console/files；文件树/编辑器拆分；其余为卡片/行式 CRUD 页面 |
+| 自动化 | Deployments、Webhooks | 部署表单/运行状态；Webhook 编辑与事件多选、Secret、投递历史与自动暂停原因 |
+| 可观测 | Observability、Usage、Models、ApiReference | 观测页是 /observability 控制器+面板+日志浏览器；Usage 是成本与历史；Models 是 40 模型目录与刷新；API Reference 是可折叠端点文档 |
+| 登录 | AuthPage | 独立全屏左右版式，不经 App Shell；setup/login/register 三模式 |
+
+页面目录当前 19 个文件：Agents、AgentEditor、ApiKeys、ApiReference、AuthPage、Deployments、Environments、Files、Memory、Models、NewSessionModal、Observability、Overview、SessionDetail、Sessions、Skills、Templates、Usage、Webhooks。无需为每个页面造 feature 文件夹；只有存在多组件共享状态/复杂交互的域（Session、Observability）才提取 features。
+
+## 4. 深入 Session 与可观测 feature
+
+**Session**（web/src/features/session）：
+
+- `sessionModel.ts`：无 React 依赖的纯函数与类型，如事件常量 EVENT_TYPES、STOP_LABELS、SUGGESTIONS、mergeEvents、eventsToText、stopLabel、textOf、toolSummary、StreamEntry、EventsPage。去重、排序、工具结果关联等逻辑可单测。
+- `useSessionController.ts`：唯一状态协调中心。负责初始 `GET /sessions/:id` 与最近事件、`EventSource` 连接 `/sessions/:id/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking`、事件逐个 `addEventListener`（含 event_start/event_delta）、按 id 合并完整事件、6 秒轮询兜底（页面隐藏/重连有处理）、连接态、停止/归档/重命名动作、滚动与草稿。返回给薄页面所需的派生值（busy、cannotSend、toolResult 映射等）。
+- 展示拆件：`ChatTimeline.tsx` 管列表/空状态/加载更多/流式占位；`ChatEventItem.tsx` 用 react-markdown（remark-gfm）区分 user/agent 气泡、tool_use/tool_result 折叠卡、thinking、错误、分隔线；`ChatComposer.tsx` 是 textarea+发送/停止；`SessionHeader.tsx`、`SessionChatToolbar.tsx`、`SessionAside.tsx`、`SessionDialogs.tsx` 分别负责顶栏、工具条、右栏用量/环境/文件入口、确认与重命名对话框。页面传给子组件明确 props，children 不隐式依赖一个巨型 context。
+- **首项模板任务**经 router location.state 带 starterPrompt 到新会话，只预填、不自动发送；SessionDetail 初始化输入后 `navigate(pathname,{replace:true,state:null})` 避免刷新/回退重复带入。输入框每次提交后清空，切换 session 也重置草稿。
+
+**Observability**（web/src/features/observability）：
+
+- `model.ts`：窗口枚举 OBS_WINDOWS、Overview/Log/Runtime/Process 类型与 msText、pctText、bytesText、bucketTime、fullTime、statusClass、actorLabel 等纯格式化。`useObservability.ts`：`useObservabilityOverview(windowMinutes, refreshToken)` 与 `useRequestLogs(filters, refreshToken)`；使用 AbortController+请求序号防竞态、日志筛选 240ms 防抖、刷新时保留旧数据并显示 refreshing，reset/retry 接口。
+- `panels.tsx`：健康卡、指标卡、流量柱/延迟、运行时、路由明细、近时错误等展示块。`RequestLogExplorer.tsx`：只在后端过滤/分页请求日志（limit、q、method、status_class），不是把全量日志拖到浏览器筛选。
+- 页面 `Observability.tsx` 只选择 window、tick 刷新、组合这些组件；任何字段形状以后端 overview JSON 为准。可观测数据仅在已登录当前工作区范围内。
+
+## 5. 数据流与状态边界
+
+```text
+REST JSON ──► api.ts（fetch + 错误 → ApiError + 401 事件）──► page/feature hook state ──► JSX
+SSE frames ──► useSessionController onmessage → mergeEvents（id 去重）→ timeline
+用户交互 ──► 组件本地 state → 明确 action → POST/PATCH 等 → refreshBoot/refreshQuiet → 重新渲染
+Auth 401 ──► window Event AUTH_UNAUTHORIZED_EVENT ──► AppProvider 清空 auth/boot ──► AuthPage
+```
+
+- **服务端状态不是全局镜像**：boot 只保存启动/目录数据；每个页面 GET 自己的数据。刷新 boot 用于新建 Agent/Session 后更新计数、模型选择和侧栏。没有为简单 CRUD 引入 Query 缓存库。
+- API 客户端不依赖 Secret；同源 Cookie；consoleApi 仅前缀 /api/console，cloudApi 仅前缀 /api/v1/cloud，authApi 前缀 /api/auth。**路由命名空间易错**：Files 的 console 扩展（/api/console/files*）不是 Cloud 公开 API，用 consoleApi——这是 v1.0 真实回归抓出的 bug，见 [自验记录](../archive/v1.0/07-SELF-AUDIT.md)。
+- DOM 语义：每个页面有一个 h1 由 PageHeader/EmptyState 层级；landmark 有 aria-label；Modal 使用 role=dialog、aria-modal、aria-labelledby、Esc 关闭与焦点归还（可用性验证见证据）；按钮有 aria-label 或文本，装饰图标 aria-hidden；表格有 caption 或关联 heading。全站 axe-core 4.10.2 基线在 v1.0 15 页 + modal + file tree + new-session 归零；v2.2 /observability 复测 violations=[]（仍有 color-contrast incomplete 未自动判定，不能假称所有状态都机器证明）。详细报告在 [证据索引](../verification/evidence-gallery.md)。
+
+## 6. 样式与响应式
+
+`styles.css` 是单文件全局样式（1737 行），以 CSS 自定义属性立意：--bg 暖白 #f7f6f2、--surface #fff、--ink #171918、--muted #696969、--line #e7e5df、--accent 深绿 #2d6c4e、--accent-soft、--red、--amber、--mono 等。`ui/*` 用统一 cx 合并类名；页面类按功能域命名（.obs-*、.template-*、.session-* 等）。圆角卡片/轻边框/克制阴影/墨绿点缀与黑色主按钮来自对 Qoder 控制台的观察，但视觉不是复制品牌资产；见 [控制台设计](../design/console-design.md)。
+
+响应式断点：1200（侧栏→可访问抽屉，内容边距收窄）、920（hero/主导航布局堆叠，usage/session/editor 单栏）、760（多列卡片降 1 列、表格横滚、表单/工具条换行、模态近全宽）、600（更紧 spacing、隐藏装饰终端）。`prefers-reduced-motion: reduce` 将动画/过渡压缩并关闭平滑滚动。可观测 v2.2 还修了 1440×900 侧栏导航遮挡（.sidebar-nav min-height:0，980 以下紧凑，活动链接自动滚入视口）。
+
+**取舍**：没有 CSS Modules/原子类迁移与视觉回归截图基线；全局样式仍可能被后续大迭代影响，靠命名约定、ui 原语和手工多视口检查缓解。样式拆分是后续候选，并不是已完成事实。
+
+## 7. 如何新增一个功能（最小清单）
+
+1. 在 api.ts 建议类型（或 features 局部 DTO）；服务端端点先契约测试并落 route/service。
+2. 若只是一个 CRUD 页面：在 pages 建页面，复用 ui 原语与 PageHeader；若多子组件共享复杂状态：features/<域> 拆 model.ts（纯逻辑）+ useController.ts（数据/状态）+ 展示件，页面保持薄。
+3. routes.tsx 加 route；navigation.tsx 加导航和面包屑；必要时 AuthPage/landing 入口。更新 docs 的 API 与交互章节。
+4. 样式沿用现有 tokens，不加任意近色；验证 390/768/1024/1440/2048、键盘/Esc、无横向溢出，axe 新页面/弹窗 zero serious。
+5. 跑 `pnpm verify`（tsc→25 测试→架构守卫→Vite build），浏览器真实回归；如果动了 provider/auth/事件契约，补真实模型或 Webhook 验收并更新证据索引。
+
+---
+
+继续：[运行时流程](./runtime-flows.md) · [Webhook 投递](./webhooks.md) · [API 参考](../reference/api.md) · [回到文档中心](../README.md)

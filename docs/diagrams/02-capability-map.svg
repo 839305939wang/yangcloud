@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1160" viewBox="0 0 1600 1160" role="img" aria-labelledby="dg-title dg-desc">
+<title id="dg-title">能力地图：从一次任务到可运营平台</title><desc id="dg-desc">将 YangCloud v2.2.0 的能力分为入口身份、定义资源、执行闭环、产出集成、运营证明五列，并注明已验收能力与明确未做的边界。</desc>
+<defs><style>
+    text{font-family:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;fill:#19251e}
+    .kicker{font-size:17px;font-weight:700;letter-spacing:2.4px;fill:#286146}
+    .folio{font-family:"SFMono-Regular",Menlo,monospace;font-size:16px;fill:#647168;letter-spacing:1px}
+    .h1{font-size:47px;font-weight:700;letter-spacing:-.6px}
+    .sub{font-size:21px;fill:#526159}
+    .label{font-size:25px;font-weight:700;letter-spacing:.1px}
+    .label2{font-size:22px;font-weight:700;letter-spacing:.1px}
+    .label3{font-size:19px;font-weight:700}
+    .body{font-size:19px;fill:#3f4d45}
+    .body2{font-size:18px;fill:#46534b}
+    .small{font-size:16px;fill:#5e6a61}
+    .tiny{font-size:14px;fill:#626f66}
+    .mono{font-family:"SFMono-Regular",Menlo,monospace;font-size:16px;fill:#344e40}
+    .mono-sm{font-family:"SFMono-Regular",Menlo,monospace;font-size:14px;fill:#456252}
+    .num{font-family:"SFMono-Regular",Menlo,monospace;font-size:16px;font-weight:700;fill:#236445}
+    .white{fill:#ffffff}
+    .white-label{font-size:24px;font-weight:700;fill:#ffffff}
+    .white-body{font-size:18px;fill:#d6e6dc}
+    .white-small{font-size:15px;fill:#b9d2c1}
+    .ok{fill:#1f6e48}
+    .warn{fill:#8e651e}
+    .bad{fill:#9a3a31}
+    .card{fill:#ffffff;stroke:#d9dcd2;stroke-width:1.7}
+    .soft{fill:#f2f6f0;stroke:#d4dfd5;stroke-width:1.6}
+    .rule{fill:#eceee6;stroke:#dadfd6;stroke-width:1.5}
+    .dark{fill:#173f30;stroke:#173f30}
+    .green{fill:#e7f3e9;stroke:#b9d3be;stroke-width:1.6}
+    .lime{fill:#e9f3c4;stroke:#c7d88a;stroke-width:1.6}
+    .cream{fill:#fbf4df;stroke:#e3d5ac;stroke-width:1.6}
+    .blue{fill:#edf2fa;stroke:#cbd7e8;stroke-width:1.6}
+    .rose{fill:#fbefec;stroke:#e4c6bd;stroke-width:1.6}
+    .violet{fill:#f3eef9;stroke:#d9cae7;stroke-width:1.6}
+    .pill{fill:#edf4ee;stroke:#d2dfd4;stroke-width:1.2}
+  </style>
+
+<marker id="ah-moss" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#586e5f"/></marker>
+<marker id="ah-green" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2d6c4e"/></marker>
+<marker id="ah-red" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#9a4137"/></marker>
+<marker id="ah-gold" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8c6b23"/></marker>
+<marker id="ah-blue" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#406186"/></marker>
+<marker id="ah-violet" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#7b5b99"/></marker>
+</defs>
+<rect x="0" y="0" width="1600" height="1160" fill="#f7f6f2"/>
+<circle cx="1505" cy="28" r="175" fill="#eaf2e7" opacity=".65"/>
+<circle cx="73" cy="80" r="7" fill="#2d6c4e"/>
+<text x="92" y="86" class="kicker">YANGCLOUD · SYSTEM ATLAS</text>
+<text x="1528" y="86" class="folio" text-anchor="end">02 / 13</text>
+<text x="72" y="154" class="h1">能力地图：从一次任务到可运营平台</text>
+<text x="75" y="199" class="sub">对照 Qoder Cloud 产品面：五组能力各自做成了什么，哪些已经用真模型、真沙箱、真外部回调查验。</text>
+<rect class="dark" x="72" y="240" width="270" height="640" rx="20"/><text x="94" y="287" class="folio" opacity=".88">01</text><text x="94" y="337" class="white-label">入口与身份</text><line x1="94" y1="375" x2="320" y2="375" stroke="#43705c" stroke-width="1.5"/><text x="94" y="406" class="white-body">概览：真实仪表盘</text><line x1="94" y1="454" x2="320" y2="454" stroke="#43705c" stroke-width="1.5"/><text x="94" y="485" class="white-body">场景模板 · 9 个 / 6 类</text><line x1="94" y1="533" x2="320" y2="533" stroke="#43705c" stroke-width="1.5"/><text x="94" y="564" class="white-body">登录 / 首置 / 自助注册</text><line x1="94" y1="612" x2="320" y2="612" stroke="#43705c" stroke-width="1.5"/><text x="94" y="643" class="white-body">新建会话向导</text><line x1="94" y1="691" x2="320" y2="691" stroke="#43705c" stroke-width="1.5"/><text x="94" y="722" class="white-body">移动端抽屉导航</text><text x="94" y="860" class="small" opacity=".84">身份 / 入口</text><rect class="card" x="362" y="240" width="270" height="640" rx="20"/><rect x="363" y="241" width="268" height="8" rx="4" fill="#4b8b6c"/><text x="384" y="287" class="folio">02</text><text x="384" y="337" class="label">定义与资源</text><line x1="384" y1="375" x2="610" y2="375" stroke="#e0e4da" stroke-width="1.5"/><text x="384" y="406" class="body2">Agent 编辑器 · 版本快照</text><line x1="384" y1="454" x2="610" y2="454" stroke="#e0e4da" stroke-width="1.5"/><text x="384" y="485" class="body2">40 模型目录 · 2 家服务商</text><line x1="384" y1="533" x2="610" y2="533" stroke="#e0e4da" stroke-width="1.5"/><text x="384" y="564" class="body2">6 工具 · 技能 · 记忆</text><line x1="384" y1="612" x2="610" y2="612" stroke="#e0e4da" stroke-width="1.5"/><text x="384" y="643" class="body2">环境 / API Keys</text><line x1="384" y1="691" x2="610" y2="691" stroke="#e0e4da" stroke-width="1.5"/><text x="384" y="722" class="body2">角色：owner（无 RBAC）</text><text x="384" y="860" class="small">配置 / 资源</text><rect class="card" x="652" y="240" width="270" height="640" rx="20"/><rect x="653" y="241" width="268" height="8" rx="4" fill="#b8cb64"/><text x="674" y="287" class="folio">03</text><text x="674" y="337" class="label">执行闭环</text><line x1="674" y1="375" x2="900" y2="375" stroke="#e0e4da" stroke-width="1.5"/><text x="674" y="406" class="body2">Session 状态机</text><line x1="674" y1="454" x2="900" y2="454" stroke="#e0e4da" stroke-width="1.5"/><text x="674" y="485" class="body2">Runner：12 步上限</text><line x1="674" y1="533" x2="900" y2="533" stroke="#e0e4da" stroke-width="1.5"/><text x="674" y="564" class="body2">Docker 沙箱 · 6 个工具</text><line x1="674" y1="612" x2="900" y2="612" stroke="#e0e4da" stroke-width="1.5"/><text x="674" y="643" class="body2">SSE · 取消 · 重试恢复</text><line x1="674" y1="691" x2="900" y2="691" stroke="#e0e4da" stroke-width="1.5"/><text x="674" y="722" class="body2">软预算：调用前检查</text><text x="674" y="860" class="small">运行 / 控制</text><rect class="card" x="942" y="240" width="270" height="640" rx="20"/><rect x="943" y="241" width="268" height="8" rx="4" fill="#bb9552"/><text x="964" y="287" class="folio">04</text><text x="964" y="337" class="label">产出与集成</text><line x1="964" y1="375" x2="1190" y2="375" stroke="#e0e4da" stroke-width="1.5"/><text x="964" y="406" class="body2">文件工作区浏览器</text><line x1="964" y1="454" x2="1190" y2="454" stroke="#e0e4da" stroke-width="1.5"/><text x="964" y="485" class="body2">部署调度 · 手动 run</text><line x1="964" y1="533" x2="1190" y2="533" stroke="#e0e4da" stroke-width="1.5"/><text x="964" y="564" class="body2">Webhook outbox · 20 事件</text><line x1="964" y1="612" x2="1190" y2="612" stroke="#e0e4da" stroke-width="1.5"/><text x="964" y="643" class="body2">Cloud API / Bearer</text><line x1="964" y1="691" x2="1190" y2="691" stroke="#e0e4da" stroke-width="1.5"/><text x="964" y="722" class="body2">操作审计：用量 / 事件</text><text x="964" y="860" class="small">交付 / 集成</text><rect class="card" x="1232" y="240" width="270" height="640" rx="20"/><rect x="1233" y="241" width="268" height="8" rx="4" fill="#59789e"/><text x="1254" y="287" class="folio">05</text><text x="1254" y="337" class="label">运营与证明</text><line x1="1254" y1="375" x2="1480" y2="375" stroke="#e0e4da" stroke-width="1.5"/><text x="1254" y="406" class="body2">用量台账 · Credits</text><line x1="1254" y1="454" x2="1480" y2="454" stroke="#e0e4da" stroke-width="1.5"/><text x="1254" y="485" class="body2">请求日志 · 流量 / 延迟</text><line x1="1254" y1="533" x2="1480" y2="533" stroke="#e0e4da" stroke-width="1.5"/><text x="1254" y="564" class="body2">健康探针 · 运行态势</text><line x1="1254" y1="612" x2="1480" y2="612" stroke="#e0e4da" stroke-width="1.5"/><text x="1254" y="643" class="body2">文档地图 · ADR</text><line x1="1254" y1="691" x2="1480" y2="691" stroke="#e0e4da" stroke-width="1.5"/><text x="1254" y="722" class="body2">验收报告 · 原始证据</text><text x="1254" y="860" class="small">证明 / 运营</text><rect class="green" x="72" y="908" width="1456" height="90" rx="16"/><text x="96" y="944" class="label2">已经真实跑过，而不只是画出按钮</text><text x="96" y="977" class="body">OpenCode Go 真实工具调用 · DeepSeek 官方真实回复 · 取消 638ms · 模板会话 2.76 credits · 签名 Webhook 重试与暂停 · 25 项契约测试。</text><rect class="rose" x="72" y="1011" width="1456" height="77" rx="16"/><text x="96" y="1046" class="label3">没有假装有：</text><text x="244" y="1046" class="small">Craft Studio / Label Lab / Agentic Teams 看板、Forward、企业空间、gVisor、自动告警、硬预算上限、正式计费。边界与下批优先级见 history/roadmap-and-limits。</text>
+<line x1="72" y1="1105" x2="1528" y2="1105" stroke="#d7dbd0" stroke-width="1.5"/>
+<text x="72" y="1136" class="folio">YangCloud v2.2.0 · Docs Atlas · 2026-12-20</text>
+<text x="1528" y="1136" class="folio" text-anchor="end">原创示意 · 以当前源码与验收证据为准</text>
+</svg>

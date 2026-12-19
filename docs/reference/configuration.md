@@ -1,0 +1,84 @@
+# 配置参考
+
+> 2026-12-20 · v2.2.0 · 相关：[部署与升级](../operations/deployment-and-upgrade.md) · [运行手册](../operations/runbook.md) · [API 参考](./api.md)
+
+**没有外部配置中心，也不自动加载 .env 文件。** 所有运行时配置通过启动进程的环境变量注入；业务配置（Agent、环境、Skill、记忆库、模板实例、Webhook、模型选择、预算等）来自控制台或 API，保存在 `data/yangcloud.db`。Secrets 只从进程环境或本机凭据文件读取，绝不通过 API 返回。
+
+## 1. 环境变量
+
+| 变量 | 默认 | 说明 |
+|---|---:|---|
+| `PORT` | `4310` | 监听端口 |
+| `HOST` | `127.0.0.1` | 监听地址。默认只本机；暴露反向代理前读安全模型 |
+| `YANGCLOUD_DATA_DIR` | `./data` | SQLite、会话工作区、日志和密钥状态所在数据根。必须用绝对路径或从正确的工作目录启动 |
+| `YANGCLOUD_LOG_DIR` | `data/logs` | 结构化请求日志目录；不设则跟随数据目录 |
+| `YANGCLOUD_COOKIE_SECURE` | 未设 | 设为 `1` 时会话 Cookie 加 `Secure`；HTTPS 终止在反向代理后启用 |
+| `YANGCLOUD_MAX_STEPS` | `12` | 一次 turn 的最大模型步数；超过得到 `max_turns`。想控制的是一次对话消耗的上界，不是模型总请求次数 |
+| `YANGCLOUD_MAX_OUTPUT_TOKENS` | `32768` | 每次模型请求的 output token 请求帽/上限（≥1024），实际值还受模型上限和请求里值约束 |
+| `YANGCLOUD_SANDBOX_RUNTIME` | `Docker` | 仅展示/标记用的运行时标签；**不会**把 Docker 切换成 gVisor 或别的 runtime |
+| `OPENCODE_GO_API_KEY` | 未设 | OpenCode Go 登录用的 Key。缺失时提供方显示 needs_key，文本调用返回 `provider_not_configured` |
+| `DEEPSEEK_API_KEY` | 未设 | DeepSeek 官方 API Key |
+
+**仅本地验收或调优（生产默认不要设置）：**
+
+| 变量 | 默认 | 说明 |
+|---|---:|---|
+| `YANGCLOUD_WEBHOOK_POLL_MS` | `1000` | outbox worker 轮询间隔（最小 20 ms） |
+| `YANGCLOUD_WEBHOOK_TIMEOUT_MS` | `30000` | Webhook 投递超时（100–30000 ms） |
+| `YANGCLOUD_WEBHOOK_RETRY_SCALE` | `1` | 把 5–10s、10–20s 退避按比例缩放；自动化测试用很小的值 |
+| `YANGCLOUD_WEBHOOK_ALLOW_PRIVATE` | 未设 | `1` 时允许私网 receiver，**绕过 SSRF 防护的验收开关**。交付与生产不设；测试启动器才会设置 |
+| `YANGCLOUD_LOG_RETENTION_DAYS` | `14` | JSONL 天保留（1–90）；启动/跨 UTC 日清理旧文件 |
+| `YANGCLOUD_LOG_SCAN_LINES` | `20000` | 每次日志读取最多扫描行数（100–200000） |
+| `YANGCLOUD_LOG_SCAN_BYTES` | `16777216` | 每次日志读取最大扫描字节（64 KiB–64 MiB），达到即 `truncated=true` |
+
+数值被 clamp 到范围；非法或不存在的变量使用默认值。**不要把 `YANGCLOUD_WEBHOOK_ALLOW_PRIVATE=1` 带进生产进程**；本次 v2.2 交付进程未设置该变量，默认只允许公网目标。
+
+## 2. 模型凭据从哪里来
+
+`providerCredential(name)` 先读环境变量；在这台开发机找不到时只读查 `~/.dsh/.credentials.yaml` 的对应条目，为了本机可开箱即用。仓库不包含该文件。生产请用环境变量或 Secret Manager 注入，不给非本人可读 home；重启后生效。Key 在路由/日志/API 响应里不出现。更换/轮换 Key 后要重启。模型目录来自 `server/src/model-catalog.ts` 与内置 snapshot；在控制台“模型→刷新”触发的在线模型列表不是模型推理 Key 的替代品。
+
+## 3. 数据目录与持久性
+
+```text
+data/
+├── yangcloud.db           SQLite（WAL）：工作区、账号、Agent、Session、事件、账本、outbox、settings 等
+├── workspaces/<session_id>/   会话文件（宿主侧权威副本；UI 文件工作区和导出源）
+├── logs/requests-YYYY-MM-DD.log  UTC 日 JSONL 请求日志（只读、脱敏）
+└── 可能还有 SQLite -wal/-shm 文件：运行中不要单独拷走或删除
+```
+
+- SQLite 用 Node 22 内置 `node:sqlite`，不是外部 PostgreSQL；没有单独的迁移命令，应用启动时 `initDb()` 幂等加表/加列并用种子初始化空库。**先停写再备份整个数据目录**，恢复时整个目录一起回放。
+- Docker 沙箱的数据卷是 `yc-vol-<session_id>`，容器是 `yc-sbx-<session_id>`。宿主目录与卷同步；备份 `data/workspaces` 之外若也要保留容器内临时副作用，请记录卷名；正常交付文件会在同步回宿主后才可查看。
+- 生成的 `web/dist` 是构建产物，不是用户数据；更新前端后 `pnpm build`。`data/`、`node_modules`、`web/dist` 被 git 忽略。
+- `settings` 表缓存模型目录与 seeded 标记等；不要把密码/Key 写进 settings 或 `metadata`。
+
+## 4. 安全相关的推荐启动形态
+
+```bash
+cd /Users/mac/Desktop/AI/YangCloud/yangcloud
+pnpm install
+pnpm build
+# 生产：只绑定本地，反向代理负责 TLS；由 systemd / 进程管理器守护并注入凭据
+HOST=127.0.0.1 PORT=4310 YANGCLOUD_COOKIE_SECURE=1 pnpm start
+```
+
+环境变量从 shell/systemd/容器 Secret 注入，仓库没有自动 `.env` 加载，也不会打印密钥。若要对外提供注册入口，当前没有“关闭公开注册”的内置开关；需在网关层限制访问。反向代理要保留/正确设置 `Host`（同源 Origin 校验依赖它）、转发流量到 4310，并自行做 TLS、请求体大小、限速与 WAF。默认实例是单进程，不要把它直接当多副本无状态服务扩缩。
+
+## 5. 日志轮转与清理
+
+- 应用只写 UTC 日文件，保留 `YANGCLOUD_LOG_RETENTION_DAYS` 天，启动与跨日清旧；**不压缩**。若外部轮转/采集请保持 JSONL 原子行并保留足够空间。
+- 日志只包含结构化的请求元数据（request ID、方法、路由、状态、耗时、响应字节数、actor、workspace、错误类型等），**不包含查询串、请求体、Authorization、Cookie、IP**。可观测页面只向当前登录 workspace 展示其归属日志。
+- 指标读取有行/字节预算，`scan_truncated` 表示是下限；设置窗口和预算要结合 QPS 估计，不要把扫描预算调到让每次请求都读全盘。
+- 备份/清理 `data` 前停服务能避免 SQLite 热拷贝损坏/正在 flush 的日志丢失；不必要地手工删日志会破坏窗口对比。
+
+## 6. 非环境型可调项
+
+| 位置 | 可调 | 说明 |
+|---|---|---|
+| 控制台的 Agent 编辑器 | model、effort、context_window、tools、skills、system prompt、temperature 的 UI 元数据 | 会话创建时保存 agent_snapshot/agent_version；更新不追溯旧 Session 的系统提示词状态 |
+| Session 向导/详情 | environment、memory_store、budget、title、metadata | budget 是软上限；新会话预算可改，不能通过改 Agent 改已有会话 |
+| 环境 | image、cpu、memory_mb、network、timeout_s | 必须存在对应 Docker 镜像（默认 `yangcloud-sandbox:latest`）；timeout 影响 Bash 工具默认超时，最终 clamp |
+| 模型页 | 在线刷新目录 | 失败回退 snapshot；要恢复内置快照可重新启动/离线刷新 |
+| 前端源码 | `web/src/styles.css` 的响应式断点/设计 tokens | 不是运行时配置文件 |
+
+到这儿还没列出但源码里出现过的环境开关以 `server/src/**` 的 `process.env` 读点为准；新增开关务必同时更新本表、[测试策略](../verification/test-strategy.md)的说明与 `tests`。

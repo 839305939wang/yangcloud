@@ -1,0 +1,84 @@
+# 证据图库
+
+> 2026-12-20 · v2.2.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：当前 v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。
+
+**读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
+
+![v2.2 当前观测总览：真实请求 KPI 与运行健康](../evidence/v2.2-01-observability-overview.png)
+
+*当前代表作：系统可观测页面（上面的数字是当时 24h 快照，不是对全部历史的事故声明）。*
+
+## v2.2 可观测（当前）
+
+| 证据文件 | 内容 |
+|---|---|
+| [v2.2-01-observability-overview.png](../evidence/v2.2-01-observability-overview.png) | 1600×850 桌面：24h 窗口的流量 KPI、时间桶、延迟分位、路由、运行/依赖健康与最近日志。 |
+| [v2.2-02-observability-laptop-1440.png](../evidence/v2.2-02-observability-laptop-1440.png) | 1440×900 笔电：侧栏高度不足问题修复后 15 项导航可达，观测主区完整显示。 |
+| [v2.2-03-observability-injected-5xx-fixture.png](../evidence/v2.2-03-observability-injected-5xx-fixture.png) | **合成夹具**：临时注入 1 条 500 日志验证错误计数和 request_id 关联，不是真实事故；之后移除归零。 |
+| [v2.2-04-observability-mobile-390.png](../evidence/v2.2-04-observability-mobile-390.png) | 390×844 手机：观测摘要/卡片单列无横向溢出。 |
+| [v2.2-axe-observability.json](../evidence/v2.2-axe-observability.json) | axe-core 4.10.2 实测摘要：violations []、passes 48，incomplete 两类别仍待人工判断。 |
+
+## v2.1 场景模板、Webhook、模块化
+
+| 证据文件 | 内容 |
+|---|---|
+| [v2.1-01-templates-gallery.png](../evidence/v2.1-01-templates-gallery.png) | 场景模板库：9 模板、6 分类筛选、搜索、卡片与说明。 |
+| [v2.1-02-template-detail.png](../evidence/v2.1-02-template-detail.png) | 模板详情弹窗：流程/交付物/守护/首任务/系统提示词。 |
+| [v2.1-03-template-new-session-prefilled.png](../evidence/v2.1-03-template-new-session-prefilled.png) | 用模板实例化后的新建会话向导：已选 Agent，预填首任务但不自动发送。 |
+| [v2.1-04-template-session-prefilled.png](../evidence/v2.1-04-template-session-prefilled.png) | Project Pilot 真实新会话停在待发送，输入框预填 starter。 |
+| [v2.1-05-template-session-running.png](../evidence/v2.1-05-template-session-running.png) | 真实运行中：工具调用、流式过程、占用预算/状态。 |
+| [v2.1-06-template-session-final.png](../evidence/v2.1-06-template-session-final.png) | 最终回复 2.76 credits（预算4）和 project 目录文件入口；历史保留旧工具失败卡。 |
+| [v2.1-07-webhooks-retries-and-paused.png](../evidence/v2.1-07-webhooks-retries-and-paused.png) | 3 个本地验收端点：成功/重试中/302 自动暂停，展开每次尝试的审计。 |
+| [v2.1-08-webhook-delivery-history.png](../evidence/v2.1-08-webhook-delivery-history.png) | 单端点投递历史 Modal：同一 event id 三次尝试 500/500/202 及耗时。 |
+| [v2.1-09-api-reference-extensions.png](../evidence/v2.1-09-api-reference-extensions.png) | API 参考：扩展后的认证和 Console 扩展路径。 |
+| [v2.1-axe-webhooks.json](../evidence/v2.1-axe-webhooks.json) | axe-core：Webhook 页面及投递历史 Modal 的 violations []，并列 incomplete。 |
+| [v2.1-refactor-route-smoke.json](../evidence/v2.1-refactor-route-smoke.json) | 模块化重构后 18 页面路由 smoke：ready、无错误、无横向溢出。 |
+| [v2.1-refactor-session-regression.png](../evidence/v2.1-refactor-session-regression.png) | 重构后通过真实 UI 向 DeepSeek 官方会话发消息、得到回复并且用量 +.01。 |
+
+## v2.0 账户与工作区隔离
+
+| 证据文件 | 内容 |
+|---|---|
+| [v2.0-01-auth-setup.png](../evidence/v2.0-01-auth-setup.png) | 空库首次设置页：管理员、口令、显示名、工作区名，未带存储 secret。 |
+| [v2.0-02-auth-login.png](../evidence/v2.0-02-auth-login.png) | 登录页，与设置页同一身份入口。 |
+| [v2.0-03-dashboard-after-setup.png](../evidence/v2.0-03-dashboard-after-setup.png) | 设置 owner 后进入工作空间并保留旧数据：4 agents、4 sessions、0.84 credits（当时快照）。 |
+
+## v1.0 真实场景、取消与响应式自验
+
+| 证据文件 | 内容 |
+|---|---|
+| [v1.0-01-sales-analysis-session.png](../evidence/v1.0-01-sales-analysis-session.png) | 数据分析真实会话最终回复；核对数字、0.54 credits、四份工作区文件。 |
+| [v1.0-02-analysis-files.png](../evidence/v1.0-02-analysis-files.png) | Files 页面打开 `analysis_result.json`，显示真实工作区分析输出。 |
+| [v1.0-03-cancel-running.png](../evidence/v1.0-03-cancel-running.png) | 长 `sleep` Bash 运行中，显示停止本轮按钮。 |
+| [v1.0-04-cancel-stopped.png](../evidence/v1.0-04-cancel-stopped.png) | 约 638ms 后 UI 停止、tool result 为已取消且有后续新消息恢复可用。 |
+| [v1.0-05-mobile-home.png](../evidence/v1.0-05-mobile-home.png) | 390×844 概览首页。 |
+| [v1.0-06-mobile-drawer.png](../evidence/v1.0-06-mobile-drawer.png) | 390×844 导航抽屉打开，15 项导航及账户可见。 |
+| [v1.0-07-tablet-home.png](../evidence/v1.0-07-tablet-home.png) | 768×1024 平板首页，堆叠布局。 |
+| [v1.0-08-compact-home.png](../evidence/v1.0-08-compact-home.png) | 1024×768 小桌面的导航/主区适配。 |
+| [v1.0-dashboard-final.png](../evidence/v1.0-dashboard-final.png) | v1.0 交付时最终 dashboard（4 agents/4 sessions/0.84 credits），版本数值属历史快照。 |
+| [axe-final-v1.json](../evidence/axe-final-v1.json) | v1.0 的 16 路由及新建会话弹窗 axe-core 审计：violations []，含 incomplete 明细。 |
+
+## v0.1 夜间首个闭环（初始证据）
+
+| 证据文件 | 内容 |
+|---|---|
+| [01-dashboard.png](../evidence/01-dashboard.png) | 初始概览页最终形态（具体数字看当时截图）。 |
+| [02-agents.png](../evidence/02-agents.png) | 初始智能体列表。 |
+| [03-sessions.png](../evidence/03-sessions.png) | 初始会话列表。 |
+| [04-session-complete.png](../evidence/04-session-complete.png) | 首个真工具/真沙箱闭环：hello.txt 写读验证，保留前两次失败卡，最终中文确认。 |
+| [05-files.png](../evidence/05-files.png) | hello.txt 文件工作区。 |
+| [06-models.png](../evidence/06-models.png) | 模型目录：OpenCode Go 与 DeepSeek 官方来源、可用限制提示。 |
+| [07-usage.png](../evidence/07-usage.png) | 用量与成本台账页：ledger 原值与 credits。 |
+| [08-api-reference.png](../evidence/08-api-reference.png) | API 参考初始内容。 |
+| [09-deployments.png](../evidence/09-deployments.png) | 部署列表空态。 |
+| [10-new-session-modal.png](../evidence/10-new-session-modal.png) | 新建会话向导（含预算/环境/记忆选择）。 |
+| [11-deepseek-official-session.png](../evidence/11-deepseek-official-session.png) | DeepSeek 官方真实 smoke 只回一句的独立会话。 |
+
+## 怎么读与如何更新
+
+1. 接到一个验收主张，先找[验收报告](./acceptance-report.md)里的行，再打开本页证据和对应源码/测试；没有证据的主张不要写成已验证。
+2. 新证据建议命名 `vX.Y-NN-主题.png`；不要把旧版本文件覆盖改名为新数字。截图里不应出现一次性密码、PAT、真实模型 key、Cookie 等凭据；本轮验收用本地测试口令不当 secret。
+3. 合成数据必须命名、在验收报告说明注入与移除；轮次记录与原始数字的更正写在[历史时间线](../history/timeline.md)和具体文档里，不用修图遮盖。
+4. 文档一致性检查只验证链接/文件格式，不验证截图内容；评审需打开关键图目检。

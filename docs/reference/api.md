@@ -1,0 +1,139 @@
+# API 参考
+
+> 2026-12-20 · v2.2.0 · 相关：[文档中心](../README.md) · [快速开始](../guide/quickstart.md) · [安全模型](./security-model.md) · [Qoder 兼容性](./qoder-compatibility.md) · [运行时流程](../architecture/runtime-flows.md)
+
+本页是自托管实例的实用参考。资源字段、错误信封和分页沿用 Qoder Managed API 的命名习惯；怎么实现见[系统总览](../architecture/system-overview.md)。**当前不是 Qoder 官方云的客户端文档，也不能替代官方文档的全量契约。**
+
+## 1. 入口与通用规则
+
+| 入口 | 地址 | 认证 | 说明 |
+|---|---|---|---|
+| 控制台（静态页面） | `http://127.0.0.1:4310/` | 登录 Cookie | React 构建产物 `web/dist`；未知路径回落 SPA |
+| Cloud API | `/api/v1/cloud` | Cookie、Bearer Key 或 `x-api-key` | 兼容形状的核心资源：models、agents、sessions、events、environments、skills、memory_stores |
+| Console BFF | `/api/console` | Cookie 或 API Key | 产品控制台专用：bootstrap、概览、文件、部署、模板、Webhook、观测；不属于官方 Managed 契约 |
+| Identity | `/api/auth` | 除 status 外按接口 | 首启 setup、注册、登录、退出、会话状态 |
+| 健康探针 | `/api/health`、`/api/health/live`、`/api/health/ready` | 无 | 见[系统可观测](../architecture/observability.md) |
+
+- JSON 请求用 `Content-Type: application/json`。请求体上限 **4 MiB**；超过返回 `413 invalid_request_error`。格式错误为 `400`，固定消息 `Request body must be valid JSON.`。
+- 所有 API 响应禁用缓存；响应带 `x-request-id`，错误信封里的 `request_id` 与响应头一致。用它在[可观测页](../architecture/observability.md)定位日志。
+- 除登录、首启等少数入口外，修改性请求必须有同源 `Origin`（缺省可来自非浏览器客户端，带异源值则 403）。详见[安全模型](./security-model.md)。
+- 应用没有通用的接口速率配额；登录失败有 5 次 / 5 分钟锁定。公网部署仍应在反向代理限速。一般请求不要当成无限并发许可。
+
+## 2. 认证与会话 Cookie
+
+| 方法 | 路径 | 作用 |
+|---|---|---|
+| GET | `/api/auth/status` | 返回 `setupRequired`、`authenticated`；已登录时给 user、当前 workspace、workspaces 数组 |
+| POST | `/api/auth/setup` | **空库**首启：用户名/密码、显示名、工作区名；创建 owner 并登录 |
+| POST | `/api/auth/register` | 注册一个全新的独立工作区及 owner；不是加入别人的工作区 |
+| POST | `/api/auth/login` | 用户名+密码校验，成功发 Cookie |
+| POST | `/api/auth/logout` | 撤销当前会话并清 Cookie |
+
+会话 Cookie 名 `yc_session`，`HttpOnly; SameSite=Lax`，有效期 30 天；HTTPS 部署可设 `YANGCLOUD_COOKIE_SECURE=1` 加 Secure。Cookie 是浏览器会话，API Key 是机器凭据（控制台“API Keys”发 `yc_live_…`，只在创建响应显示一次，数据库存哈希）。不要在前端代码、日志或文档写 Key。
+
+```bash
+BASE=http://127.0.0.1:4310
+# 1) 登录后把 Cookie 存到本地文件；密码由管理员自己输入，不进命令历史示例
+curl -s -c yc.cookies -H 'Content-Type: application/json' -d '{"username":"admin","password":"<你的密码>"}' "$BASE/api/auth/login"
+# 2) 查看当前用户与工作区
+curl -s -b yc.cookies "$BASE/api/auth/status"
+# 3) 读工作区启动数据（Agent、环境、会话、模型目录与计数）
+curl -s -b yc.cookies "$BASE/api/console/bootstrap"
+# 4) 用一次性创建的 API Key 查询用量
+curl -s -H "Authorization: Bearer $YANGCLOUD_API_KEY" "$BASE/api/console/usage"
+```
+
+## 3. 错误信封与状态码
+
+```json
+{
+  "type": "error",
+  "request_id": "80c967d9-4bc3-4f6d-9323-7db0274b4e60",
+  "error": { "type": "not_found_error", "message": "Session 不存在。", "code": "..." }
+}
+```
+
+`code` 按需出现；常见 `type`：`invalid_request_error`（400/413）、`authentication_error`（401）、`permission_error`（403）、`not_found_error`（404）、`conflict_error`（409）、`rate_limit_error` 等。401 要重新登录/检查 Key；404 也可能是工作区隔离对“别人的 ID”的统一答复；互斥与状态机冲突用 409。500 的错误没有故意泄漏堆栈；用 request ID 查看脱敏请求日志。
+
+## 4. 分页、排序与过滤
+
+Cloud 列表一般返回 `{data, first_id, last_id, has_more, next_page}`。常规 `limit` 范围 1–100（多数列表默认 20）；`page` 在这份实现中是**数值 offset**，下一页把 `next_page` 原样作为 `page` 传入，不要自行把它当页码。事件列表用 `after_id` / `before_id` 继续翻；SSE 续录用 `Last-Event-ID` 请求头。
+
+- sessions 支持 `statuses`、`agent_id`、`environment_id`、`memory_store_id`、`created_at[gt|gte|lt|lte]`、`order=asc|desc`、`include_archived=true`。已删除（软删）的会话默认不出现且详情 404。
+- 事件的 `order` 默认 asc；`types` 可逗号分隔或重复参数；`limit` 1–100。建议取最新：`order=desc` 后反转。
+- 观测日志支持 `limit`（1–200，默认 100）、`q`、`method`、`status_class`、`scope`；窗口 `window`（5–1440 分钟）。详见[可观测](../architecture/observability.md)。
+
+## 5. Cloud API 路由
+
+以下所有路径加前缀 `/api/v1/cloud`。除 GET models 外，资源均限于当前工作区。
+
+| 资源 | 路由 |
+|---|---|
+| Models | `GET /models` —— 40 条目录的公共视图（包括不可用的原因）；没有 PATCH |
+| Agents | `GET /agents` · `POST /agents` · `GET /agents/:id` · `POST /agents/:id` · `POST /agents/:id/archive` · `GET /agents/:id/versions` |
+| Sessions | `GET /sessions` · `POST /sessions` · `GET /sessions/:id` · `POST /sessions/:id` · `POST /sessions/:id/cancel` · `POST /sessions/:id/archive` · `DELETE /sessions/:id` |
+| Events / SSE | `GET /sessions/:id/events` · `POST /sessions/:id/events` · `GET /sessions/:id/events/stream` |
+| Environments | `GET /environments` · `POST /environments` · `GET /environments/:id` · `POST /environments/:id` · `POST /environments/:id/archive` · `DELETE /environments/:id` |
+| Skills | `GET /skills` · `POST /skills` · `GET /skills/:id` · `POST /skills/:id` · `DELETE /skills/:id` |
+| Memory stores | `GET /memory_stores` · `POST /memory_stores` · `GET /memory_stores/:id` · `POST /memory_stores/:id` · `DELETE /memory_stores/:id` · `POST /memory_stores/:id/entries` · `POST /memory_stores/:id/entries/:mid` · `DELETE /memory_stores/:id/entries/:mid` |
+
+**写法的几个坑**
+
+- Agent 的更新带 `version` 乐观锁；版本不一致 `409`，成功后版本 +1。归档、Session 归档/删除是不可从同接口恢复的操作。Agent 归档后不能创建新会话或再编辑。
+- 创建 Session 的 `agent` 可以是 Agent ID，也可以是 `{id, version}` 快照。可带 `environment_id`、`title`、`memory_store_id`、`budget`、`metadata`、`resources`、`environment_variables`、`vault_ids`；默认环境 `env_general`。
+- `POST /sessions/:id` 可改 `title`、`metadata`、`budget`。预算形如 `{"type":"limit","max_credit_cost":1}`，必须 > 0；`null` 清除。它是软上限（见 `7）。
+- 归档仅允许 idle：活跃 turn 时 `409`；已归档不出现在默认 list，要 `include_archived=true`。删除仅允许 idle 且未归档；成功后软删、发 `session.deleted`、后续 GET 404。归档不会顶替 `status` 字段。
+- `POST /sessions/:id/cancel`：有活跃 turn 返回 **202** 和 `{"id","type":"session","status":"canceling"}`，真正取消后 finally 才回到 idle；空闲时是 **200** 幂等 no-op。`canceling` **不是**可查询的持久状态。正在执行的 Bash 会被终止，见[运行时流程](../architecture/runtime-flows.md)。
+- 发送事件体 `{"events":[{"type":"user.message","content":[{"type":"text","text":"..."}]}]}`。仅在活跃 turn 不允许再次 user.message 时返回 `409`；没有在界面开放的 steer/并行注入捷径。可选 `user.interrupt` 调用取消语义。当前只开放 7 种 user/system 输入类型，其余会 400。
+- 权限在路由内检查，跨工作区资源统一 404；不要把“知道 ID”当授权。
+
+### 5.1 事件与 SSE
+
+SSE：`GET /api/v1/cloud/sessions/:id/events/stream`，返回 `text/event-stream`。每帧 `id`、`event`、`data`；可选 `event_deltas` 订阅 `agent.message` 或 `agent.thinking`。事件 id 形如 `evt_…`。
+
+**2026-08-24 之后的 Qoder 规则同样适用于此实现**：没有 `Last-Event-ID` 的新连接从当前尾部开始，只收之后的新事件，不回放历史。正确客户端顺序是先用 `GET …/events` 拉历史，再连接 SSE；断线时用收到的 `evt_…` 作 `Last-Event-ID`，服务端回放该事件之后的事件；若游标不存在或不属于该 Session，返回 400/404，要回到历史重拉。客户端按 `event.id` 幂等合并。
+
+典型事件：`user.message`；`session.status_running`、`session.status_rescheduled`、`session.status_idle`（`stop_reason.type`）、`session.error`；`agent.thinking`、`agent.message`（`content` 文本块）；`agent.tool_use`（`name`/`input`）、`agent.tool_result`（`tool_use_id` 对应 tool_use 事件的 `id`，`is_error`）；`session.usage`；`span.model_request_start` / `span.model_request_end`（各自带单次用量）；`session.updated`、`session.deleted`。完整列表和示例见源码 `server/src/services/session-service.ts` 与历史文档；面板渲染见 `web/src/features/session/sessionModel.ts`。
+
+事件是 append-only；但 UI 的最终 `agent.message` 不是“每帧一份”，流式 delta 只用作临时显示，收到完整事件后用完整事件文本替换。`usage.total_credits` 是权威快照，不能用若干 span 的 credits 相加代替。
+
+## 6. Console BFF 路由
+
+前缀 `/api/console`；这是 YangCloud 控制台用的产品 API，不是 Qoder 兼容面。`/bootstrap` 返回 boot（viewer、当前 workspace、agents、environments、skills、memory_stores、models、providers、recent_sessions、counts）；`/dashboard`、`/usage` 为统计；`/templates` 为 9 模板；`/templates/:id/instantiate` 实例化 Agent；`/api-keys` 发/撤 API Key；`/deployments` 增改删/立即运行；`/webhooks` 增改删、发事件在 outbox worker。
+
+| 域 | 路由 |
+|---|---|
+| bootstrap / dashboard / usage | `GET /bootstrap` · `GET /dashboard` · `GET /usage` |
+| 模型目录 | `GET /models` · `POST /models/refresh` |
+| API keys | `GET /api-keys` · `POST /api-keys` · `DELETE /api-keys/:id` |
+| 文件工作区（query 带 `session_id`） | `GET /files` · `GET /files/read` · `POST /files/write` · `POST /files/delete` |
+| 部署 | `GET /deployments` · `POST /deployments` · `POST /deployments/:id` · `DELETE /deployments/:id` · `POST /deployments/:id/run` |
+| 场景模板 | `GET /templates` · `POST /templates/:id/instantiate` |
+| Webhooks | `GET /webhooks` · `POST /webhooks` · `POST /webhooks/:id` · `DELETE /webhooks/:id` |
+| 可观测 | `GET /observability/overview?window=60` · `GET /observability/logs?limit=100&q=&method=&status_class=&scope=api` |
+
+- 文件 `session_id` 必填；路径只能是会话工作区的相对路径，`..` 与外部路径被拒；读返回内容/大小/truncated/binary。文件通过 `/files/read` 读取并非可执行 URL。
+- 部署 `interval_minutes` 不是固定起始时间；后台每 20s tick 查到期项。两路重叠触发由 DB 活跃 turn 检查 + 进程内集合双重防抖，冲突 `409`。见[运行手册](../operations/runbook.md#部署调度).
+- Webhook `events` 必须是非空且支持的 20 种业务事件（不是 SSE 事件名字，例如 webhook 用 `session.status_idled`）。详见[Webhook 架构](../architecture/webhooks.md)。
+
+## 7. 模型、用量与计费字段
+
+`GET /models` 返回 `data: ModelInfo[]`，每条包含 `id`（如 `opencode-go:deepseek-v4.1-flash` 或 `deepseek:deepseek-flash`）、`display_name`、`family`、`context_window`、`max_output`、`reasoning`、`efforts`、`pricing_estimated`、`availability` 等。`availability=available` 的 chat 才允许被选为 Agent；`policy_restricted` 是上游训练策略限制，不在平台内绕过；decision/embedding 非对话模型。
+
+- Session 的 `usage` 返回 `model_credits`、`sandbox_runtime_credits`、`tool_credits`、`total_credits`。`total_credits` 是**快照**，以它为准；其包含的模型费用按每次模型调用 `usage_ledger.credits` 累计（1 credit 约定为 USD $0.01 的 list cost；单次金额向下取整 2 位；目录无实时 cost 时按估算价）。`sandbox_runtime_credits=0`、`tool_credits={}` 目前未计费。
+- `usage_ledger` 保留原始 `cost_usd`、输入/缓存输入/输出/推理 token、模型、延迟与 request ID，可用于核对；因取整与价格来源，不能承诺账单级逐分一致。**没有真实支付、发票与结算。**
+- 预算 `budget.max_credit_cost` 是软上限：Runner 在下一步调用前比较，单次模型调用可越过，实测 `0.6` 最终 `0.65`；需要财务硬封顶要在上层另做预留。重试和后续消息会继续累计到同一 Session 账本。
+- Models 的 `/refresh` 会在线取 OpenCode 目录并合并 DeepSeek 官方式、缓存进 settings，失败回退内置快照；“已配置”并不等于平台替你做实时上游探活。
+
+## 8. 给集成者的最短路径
+
+```bash
+BASE=http://127.0.0.1:4310
+# 已用 /api/auth/login -c 取得 yc.cookies；真实 Agent ID 可从 /api/console/bootstrap 或 /agents 读
+SID=$(curl -s -b yc.cookies -H 'Content-Type: application/json' -d '{"agent":"agt_fullstack","environment_id":"env_general","title":"API 验证"}' "$BASE/api/v1/cloud/sessions" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).id))')
+curl -s -b yc.cookies -H 'Content-Type: application/json' -d '{"events":[{"type":"user.message","content":[{"type":"text","text":"请创建 hello.txt 并读取确认"}]}]}' "$BASE/api/v1/cloud/sessions/$SID/events"
+# 新连接默认只收后续事件；先用 GET .../events?order=desc 拉历史，再开 SSE
+curl -N -b yc.cookies -H 'Accept: text/event-stream' "$BASE/api/v1/cloud/sessions/$SID/events/stream"
+```
+
+排查时先读[安全模型](./security-model.md)与[运行手册](../operations/runbook.md)。更细的构造逻辑以源码路由与 `tests/contract.test.ts` 为准；本文只记录对外可观察行为。

@@ -1,0 +1,71 @@
+# 运行手册
+
+> 2026-12-20 · v2.2.0 · 相关：[系统可观测](../architecture/observability.md) · [部署、备份与升级](./deployment-and-upgrade.md) · [配置参考](../reference/configuration.md) · [安全模型](../reference/security-model.md)
+
+![可观测数据流：HTTP 请求、运行/账本、Webhook、进程与 SQLite/日志探针汇总到 Console](../diagrams/11-observability-pipeline.png)
+
+*排查入口：先看 `/observability` 顶部的健康与 5xx，再看请求日志的 `request_id`；运行时/队列在右侧指标卡，不靠猜。*
+
+## 1. 先分清“进程活着”与“服务能负责”
+
+| 探针 | 预期 | 说明 |
+|---|---|---|
+| `curl -fsS http://127.0.0.1:4310/api/health` | HTTP 200，`ok:true`，`version`、`uptime_s` | 进程可连接；无鉴权、不泄业务字段 |
+| `curl -fsS http://127.0.0.1:4310/api/health/ready` | HTTP 200，`status:"ready"`，`checks.database`、`checks.request_log` ok | SQLite 读写与日志目录探针；若不是 ready，按失败 check 查存储/权限，进程仍在但别宣告可用 |
+| `GET /api/auth/status` | 已初始化后 `authenticated:false`（未带 cookie） | 公开运维入口。浏览器登录 admin 后进控制台。不要把密码、Cookie、PAT 贴到工单或聊天。 |
+| `/api/console/observability/overview?window=60`（需当前工作区身份） | 200，含 `runtime`、`traffic`、`health`、`providers`、`process` | 该端点非公开探针；没有匿名健康信息泄漏 |
+
+**看界面的三个区域**：顶部 HealthCard（API/数据库/日志/worker 或数据源状态）→ 4 个 KPI（请求、5xx 错误率、平均/P95、活动/运行）→ Traffic/Runtime/Routes/Recent errors，再往下是日志探索器，可以选 15m/1h/6h/24h 并刷新。队列/用量指标是**固定 24 小时口径**，切小 window 不会变小。错误率分子只含 5xx，4xx 通常是客户端/无效输入，取消的请求可在日志看 `aborted` 与 `status`。
+
+## 2. 常见故障的排查顺序
+
+### A. 网页打不开、端口无响应
+
+1. 看进程/守护日志是否退出了（示例：`lsof -nP -iTCP:4310 -sTCP:LISTEN` 看谁在听、`ps`；容器/管理器看它自己的日志）。`EADDRINUSE` 说明端口被占，别并发起第二个同一数据库进程。
+2. `curl -fsS .../api/health`。如连不上，看 `YANGCLOUD_DATA_DIR` 路径、权限/磁盘、最近升级是否没 `pnpm install`/`pnpm build`。启动 SDK 报 syntax/找不到模块先确认 Node ≥22 与在 repo 根执行。
+3. **前端空白但 API 正常**：看 `web/dist` 是否存在、`pnpm build`，再硬刷新；服务端源码改过要重启 Node，前端构建只要 reload。看页面 console errors；别用旧构建当当前 UI 证据。
+4. 如果只影响手机/某宽度：查横向滚动与抽屉打开/关闭（见[控制台设计](../design/console-design.md)），这不是 API 宕机。
+
+### B. 登录失败、被锁、403
+
+- 密码错误返回 401 `invalid_credentials` 属正常；**同一用户名连续 5 次失败会锁 5 分钟**（`429 login_locked`）。等锁过期并用正确密码，不尝试暴力重置。若陌生来源反复试，在网关限速并留意日志，不要为了绕过锁直接改数据库。
+- `403 cross_origin_forbidden/permission_error`：用的不是当前控制台同源 Origin（或代理改了 Host/Origin）。本机 http://127.0.0.1:4310 刷新登录；反向代理确保实际浏览器地址与 `Origin` 同源。不要禁用同源检查当“修好了”。
+- 重启后原密码还不见：先确认是不是指向了别的 `YANGCLOUD_DATA_DIR`；若全新空数据目录，空库会再次要 Setup。恢复正确数据目录并把新目录留档；别轻易往新库里重复建账号。
+- 退出后旧 token 401 是撤销成功；API key 撤销后 401 也是预期。
+
+### C. Agent 报模型错误或 `provider_not_configured` / `needs_key`
+
+1. `/models` / bootstrap 的 providers 状态（`needs_key` 配置缺失；`ready` 只表示有 key，不是上游保证）。确认启动进程的环境真的有 `OPENCODE_GO_API_KEY` / `DEEPSEEK_API_KEY`（`env`/服务定义），不是只写在一个没加载的 `.env`；修改后重启服务。本机 fallback 文件为 `~/.dsh/.credentials.yaml`；权限不当时不会去用未经确认的来源。
+2. 检查所选模型 `availability`：policy_restricted / 非 chat 的 decision/embedding 不可用于 Agent，不是网络错误；不要绕过策略。列表和模型说明有 availability_detail。可以换可用模型再测。
+3. Session 显示 `retries_exhausted`/`model_overloaded_error` 或 `session.error`：看 `session.error.error` 的类型、`qoder_error_code` 和 usage ledger；瞬时错误有自动重试，不要立刻反复点发送造成多 turn。429/503 的网关退避是服务端行为。
+4. **不要打印或记录完整 key**。排障只描述存在性/最后一个四字符/来源，如需要在操作环境旋转 key。
+
+### D. 会话一直 running / 需要取消 / 重启留下半截任务
+
+1. 看 `/sessions/:id`、控制台会话页与右边事件；状态 `running` 时默认拒绝新的 `user.message`（409），别轮询发送。用**停止本轮**按钮（`POST /api/v1/cloud/sessions/:id/cancel`）：活跃 turn 回 202 `{status:"canceling"}`，持续状态随后 idle/`stop_reason.type=cancelled`；空闲时 cancel 是 200 no-op。
+2. 若取消刚点过：等几百毫秒/几秒让工具进程终止与状态恢复。若仍长时间卡住，先看请求日志与服务 stderr、docker 进程（Docker Desktop 是否挂起）。**不要只发 SIGKILL 顶替取消**；正常关机会让 recovery 重调度，副作用工具要按 at-least-once 考虑。
+3. 重启后 `recoverTurns` 会在启动时恢复被中断的 queued/running 工作。之前取消的 turn 不应被重新调度成新任务；如果你发现重复，保存 `sessions/turns/events` 证据与时间线，不要清库掩盖。
+
+### E. Docker/沙箱错误、工具失败
+
+- `docker info`、`docker image inspect yangcloud-sandbox:latest`；首次用先 `pnpm run sandbox`（构建 `sandbox/Dockerfile`）。镜像起不来时工具结果 `is_error:true`，查 `docker ps -a --filter label=yangcloud.sandbox=1`、`docker logs yc-sbx-<session_id>`（日志可能含模型命令文本，注意隐私）。容器名固定 `yc-sbx-<session_id>`，卷 `yc-vol-<session_id>`。
+- 确认 daemon 磁盘/内存够，环境 `memory_mb`/`cpu` 合理、`timeout_s`在 20–300 秒。工具失败不总是“模型不会”：把 `agent.tool_use.input` 与 `agent.tool_result.content`（按 `tool_use_id`对应）放一起看；超时/非零退出是正常 is_error，不是平台崩溃。
+- **不要手删 `data/workspaces/<sid>` 来“释空间”**（那是用户文件）。要清 orphan 容器先停旧进程看当前 session 是否已归档；启动时清理会移 archived/不存在会话的容器，不保证取走 volume。容器可重新创建，volume 里的同步中间态不是权威副本。
+- 长 Bash 取消修正在 v1.0 后已实测，但如果是 Docker daemon 本身完全挂起，cgroup/exec 都可能无响应；先保留证据、重启 Docker/服务并观察 recover。
+
+### F. Webhook 没有收到 / 一直重试 / 被暂停
+
+1. 先在 `Webhooks` 看 `pending_deliveries`、`last_status`、`last_error`、`disabled_reason`；打开投递历史 Modal 查每次尝试的状态码/耗时/时间，确认端点 URL、`enabled` 与订阅事件。
+2. **3xx 不跟随，立即自动暂停**。跟随重定向的客户端错误配置要改：设最终直接返回 2xx 的 https 地址，然后编辑保存/重新启用。不要用 webhook 目标访问私网/元数据地址；生产默认 SSRF 防护解析所有 IP 必须公网并 pin，`YANGCLOUD_WEBHOOK_ALLOW_PRIVATE=1` 只用于本地验收，交付实例不能带它。任何内网 receiver 需用你环境里正式的出口/安全方式，不要直接开开关。
+3. 非 2xx/连接错最多试 3 次（约 5–10s 后、再 10–20s）；exhaust 后 outbox `failed` 而 endpoint仍 enabled，没有 UI“重发旧事件”按钮（无重放队列）。用同一个 target/secret 的事件重新产生并依赖 `Webhook-Id` 幂等；或按投递历史排障。400 之类永久拒绝先修 receiver 再重发。
+4. `/api/console/webhooks` 端点/投递历史/审计留库。修改 URL 后事件才生效；如停 worker/服务，pending 在下次启动继续（按 next_attempt）。检查 `/observability` 的 webhook counts；不要只凭浏览器 console 猜。
+
+### G. 磁盘/日志增长、可观测页“查不到”某请求
+
+- 请求日志在 `data/logs/requests-YYYY-MM-DD.log`（UTC 日），默认留 14 天，删过期是内置；若路径自定义或备份另有目录，查 log dir。界面的 `/api/console/observability/logs` 只展示当前 workspace `scope=api` 的归属日志；匿名登录请求**没有 workspace 归属，不会出现在你的日志页**。要查 nginx 对应用层 401 的访问，请到反代日志。日志有界扫描，`scan_truncated=true` 时搜索结果仅是下限；widen window/q 或直接按格式搜文件，不把“无匹配”当不存在。
+- 若 `/observability` 提示 `degraded`/某 check error：健康卡指出存储或日志探针；先修文件权限/磁盘，再看 `ready`。错误日志的请求 ID 可用于请求日志搜索；它不是认证凭据，不要把 token 拼进 URL 让代理日志记下来。
+- 别直接改/删 JSONL 来“清错误”；合成错误夹具只能用于验收且必须在文档标明，之后移除。观测页只读聚合，不能从这里触发作业或重试 Webhook。
+
+## 3. 回滚止损
+
+先判断影响：认证/越权、数据损坏等安全事件立即停对外代理并保留 `data`、日志、使用中的版本与请求 ID 证据；不要先覆盖日志。若只是新版本回归且数据兼容，可按[部署升级](../operations/deployment-and-upgrade.md)先安全回滚到已知版本；**涉及 schema 升级则要恢复升级前完整数据目录**（新数据另存），不要手改 WAL/SQLite。回滚后通过健康/ready + 登录/低消耗 smoke 复验，再登记事件与根因。此手册给操作指引，不替代外部事故流程。

@@ -1,6 +1,6 @@
 # 产品设计：让 Agent 真正交付工作
 
-> 产品设计基础 **v2.2.0**，当前产品 **v4.4.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[控制台设计](./console-design.md)、[验收报告](../verification/acceptance-report.md)、[边界与路线](../history/roadmap-and-limits.md)。
+> 产品设计基础 **v2.2.0**，当前产品 **v4.5.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[控制台设计](./console-design.md)、[验收报告](../verification/acceptance-report.md)、[边界与路线](../history/roadmap-and-limits.md)。
 >
 > **范围注**：第 4 节保留 v2.2.0 参考取舍的历史落点；v2.3.0 增加版本化 Skills，v2.4.0 将 Runtime、模型循环、六类工具与 Skill 文件包全部放入每会话 Docker 沙箱，真实 provider Key 仅在宿主 Model Gateway（[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)）；v2.5.0 再对齐 cloud Environment 的包、setup/startup、受信脚本 uid1001、可写容器层与 `/data` 卷，见 [ADR-0018](../decisions/0018-environment-lifecycle.md) 与[沙箱运行时架构](../architecture/sandbox-runtime.md)；v2.6.0 加入检查点续跑与性能加固，v2.7.0 以持久权威标记修正同步中断恢复并加入进程内 FIFO 有界准入（[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)）；v2.8.0 在既有 Session Composer/消息气泡与 Files 附件模型上新增端到端静态图片输入，上传预览、租户隔离、请求预算和沙箱物化（[ADR-0021](../decisions/0021-multimodal-image-input.md)）。产品页面/路由未变；产品目标、用户旅程与诚实边界仍适用，下文旧版本号不代表当前实现。
 
@@ -11,6 +11,8 @@
 > **v3.0.0 交互质量增量**：产品范围/API/数据库/云隔离不变，对现有控制台做实际操作驱动的质量加固：共享模态焦点陷阱/归还、页内保存密钥与未保存文件切换确认、Agent 操作菜单键盘可达、手机概览/表格/触控与 AA 色彩语义。真实 Chrome 49 项交互通过，桌面/手机各 19 路由布局/运行时审计问题 0、axe 各 18 路由 violations 0（incomplete 不当通过）。不等于全量读屏/跨浏览器认证，也不自动保存草稿；见 [ADR-0023](../decisions/0023-interaction-visual-hardening.md) 与[验收报告](../verification/acceptance-report.md)。
 >
 > **v4.4.0 工作保护增量**：不新增产品页/模型功能，把“不会悄悄丢掉正在写的东西”落到实际工作流：有未保存修改的表单、受保护弹窗、Files 编辑与注销先明确确认放弃或保留；会话 Composer 纯文字以浏览器本地草稿保存，250 ms 防抖、SPA 离开冲刷、重开恢复与存储失败可见，按工作区/账户/会话隔离。确认不是自动保存，本地明文不含附件，无云同步/加密保险库/强杀保证，复用现有工作台而不改变隔离边界；见 [ADR-0028](../decisions/0028-unsaved-work-local-drafts.md)、[用户指南](../guide/user-guide.md#会话与本地草稿)。
+
+> **v4.5.0 架构透视增量**：新增控制台 `/architecture` 只读视角，把真实请求在控制台、API、会话编排、沙箱 Runtime、模型网关/服务商、工具、工作区卷、部署调度与 Webhook 之间的活动，投影为可选的五层拓扑、流线、调用节律、三类排行、会话轨迹和可分页调用流水。它帮助使用者回答“这次工作走过哪些层、哪里慢或出错、当前跑的是哪些模型/工具”，而不是增加一个新执行引擎或持久 APM；详见 [ADR-0029](../decisions/0029-architecture-perspective.md)、[系统总览](../architecture/system-overview.md)、[控制台设计](./console-design.md)与[架构透视指南](../architecture/architecture-perspective.md)。
 
 ## 1. 产品定位
 

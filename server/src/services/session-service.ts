@@ -3,7 +3,9 @@ import { rid, now, parseJson } from '../util.ts';
 import { appendEvent } from '../events.ts';
 import { activeTurn, recordUserMessage, scheduleRunner } from '../runner.ts';
 import { currentWorkspaceId } from '../tenant.ts';
+import { currentContext } from '../tenant.ts';
 import { existsOr404, err } from '../http.ts';
+import { observeArchitectureCall } from '../telemetry/architecture.ts';
 import { emitWebhookEvent } from '../webhooks.ts';
 import { normalizeUserContent, userBlocksText } from '../attachments.ts';
 import { hasActiveTerminal } from '../terminal-service.ts';
@@ -54,6 +56,7 @@ export function blockText(blocks: any): string {
 }
 const DEFAULT_NEW_TITLES = ['', '新会话', '新的会话', 'Untitled'];
 export function submitUserEvent(sessionId: string, blocks: any[]): { ev: any; turnId: string | null } {
+  const acceptedMs = Date.now();
   const s = findSession(sessionId);
   if (s.archived_at) throw err(409, '已归档的 Session 不能接收用户消息。', 'conflict_error');
   if (hasActiveTerminal(sessionId)) throw err(409, '控制台终端正在连接这个沙箱。请先关闭终端并等待工作区同步，再向 Agent 发送消息。', 'conflict_error', 'terminal_active');
@@ -69,12 +72,18 @@ export function submitUserEvent(sessionId: string, blocks: any[]): { ev: any; tu
     emitWebhookEvent(currentWorkspaceId(), 'session.updated', sessionId);
   }
   let active = activeTurn(sessionId);
-  if (active) return { ev, turnId: active.id };
+  if (active) {
+    const ctx = currentContext();
+    if (ctx && ctx.auth !== 'system') observeArchitectureCall({ workspaceId: s.workspace_id, sessionId, turnId: active.id, category: 'control', source: 'api', target: 'orchestrator', operation: '提交会话输入', startedMs: acceptedMs, endedMs: Date.now(), durationMs: Date.now() - acceptedMs, outcome: 'ok', meta: { queued_turn: false } });
+    return { ev, turnId: active.id };
+  }
   const turnId = rid('turn');
   run('INSERT INTO turns (id, session_id, user_event_id, status, created_at) VALUES (?, ?, ?, ?, ?)', turnId, sessionId, ev.event.id, 'queued', now());
   recordUserMessage(sessionId, turnId, ev.event.id, normalized);
   run('UPDATE sessions SET updated_at = ?, last_message_at = ? WHERE id = ?', now(), now(), sessionId);
   scheduleRunner(sessionId);
+  const ctx = currentContext();
+  if (ctx && ctx.auth !== 'system') observeArchitectureCall({ workspaceId: s.workspace_id, sessionId, turnId, category: 'control', source: 'api', target: 'orchestrator', operation: '提交会话输入并调度回合', startedMs: acceptedMs, endedMs: Date.now(), durationMs: Date.now() - acceptedMs, outcome: 'ok', meta: { queued_turn: true } });
   return { ev, turnId };
 }
 export function sendPromptToSession(sessionId: string, text: string): any {

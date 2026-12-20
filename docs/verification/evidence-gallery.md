@@ -1,12 +1,31 @@
 # 证据图库
 
-> 2026-12-20 · v4.4.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-21 · v4.5.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **122 件原始证据 = 46 PNG + 41 JPEG + 35 JSON**；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **136 件原始证据 = 46 PNG + 52 JPEG + 38 JSON**；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.4.0 未保存修改离开守卫与会话本地草稿（当前，真实 Chrome）
+## v4.5.0 运行态架构透视：真实调用、节律、轨迹与调用流水（当前，真实 Chrome）
+
+真实生产 v4.5.0 进程的 15 分钟只读 [原始快照](../evidence/v4.5.0-architecture-live-overview.json)（34 次完成、0 错/取消/活跃，8 节点 7 边、60 桶、1 会话轨迹；只代表该代表 Flash 回合与采样）。最终构建真实 Chrome 桌面 1440×900 **23/23**、手机 390×844 **24/24**，issues 空、外层溢出 0，手机拓扑画布在可聚焦容器内横滚。两视口 axe 复测 `violations=[]`（初测两条图例 `aria-prohibited-attr` 修为 `role=group`）；color-contrast incomplete 桌面默认/菜单 63/62、手机 32/34 节点，**不当作通过**。以下 11 张为最终构建的原始 JPEG，不是示意图或拼图。
+
+| 证据 | 实际画面与可核对观察 |
+|---|---|
+| ![桌面架构透视概览](../evidence/v4.5.0-architecture-desktop-overview.jpg) | [桌面 1440×900 概览](../evidence/v4.5.0-architecture-desktop-overview.jpg) · 四张统计与库存、五层拓扑及同页节律/排行。报告记录真实窗口切换后八观测节点七边、流线动画 `archWireFlow`；无页面外层溢出。 |
+| ![桌面拓扑选点](../evidence/v4.5.0-architecture-desktop-topology.jpg) | [桌面拓扑节点透视](../evidence/v4.5.0-architecture-desktop-topology.jpg) · 真实指针点击“模型服务商”，入站来自模型网关两段模型调用（1.63 s/0.02 cr 与 2.29 s/0.03 cr 的观测排行）；选中相关边，不是静态假数据。 |
+| ![桌面节律与排行](../evidence/v4.5.0-architecture-desktop-panels.jpg) | [桌面实时节律、排行与会话轨迹](../evidence/v4.5.0-architecture-desktop-panels.jpg) · 60 桶调用/错误/取消节律有文字摘要，模型/工具/服务商三类排行；说明仅只读元数据和当前进程留驻。 |
+| ![桌面会话轨迹](../evidence/v4.5.0-architecture-desktop-trajectories.jpg) | [桌面会话轨迹与调用流水](../evidence/v4.5.0-architecture-desktop-trajectories.jpg) · 真实会话行九活动标记、类别分布与链接到原会话；非逐事件或逐 token 回放。 |
+| ![桌面调用流水](../evidence/v4.5.0-architecture-desktop-explorer.jpg) | [桌面调用流水一分页](../evidence/v4.5.0-architecture-desktop-explorer.jpg) · 报告实测 34 条、8 条/页、5 页；浏览器实际点下一页到第二页；类别/结果下拉、搜索空状态与重置可操作。 |
+| ![桌面类别下拉](../evidence/v4.5.0-architecture-desktop-category-menu.jpg) | [桌面共享 Select 类别菜单](../evidence/v4.5.0-architecture-desktop-category-menu.jpg) · 展开按类别筛选的组合框，模型调用筛出 4/34 条（网关请求与上游服务商段）。axe 扫描覆盖默认与展开菜单两态。 |
+| ![手机概览](../evidence/v4.5.0-architecture-mobile-overview.jpg) | [手机 390×844 概览](../evidence/v4.5.0-architecture-mobile-overview.jpg) · 真实窄屏每屏四统计/库存换行，主导航可抽屉；文档/外层宽度保持 390，不把拓扑内部横滚当页面溢出。 |
+| ![手机拓扑](../evidence/v4.5.0-architecture-mobile-topology.jpg) | [手机拓扑与节点操作](../evidence/v4.5.0-architecture-mobile-topology.jpg) · 拓扑最小 1080 宽，容器可聚焦横滚，指针与 Tab+Enter 选中都通过；不意味着 390 宽能同时看到全图。 |
+| ![手机轨迹](../evidence/v4.5.0-architecture-mobile-trajectories.jpg) | [手机会话轨迹与节律](../evidence/v4.5.0-architecture-mobile-trajectories.jpg) · 轨迹、轨道、图例与目标会话链接在窄屏重排；残缺/取消/错误不使用假延迟。 |
+| ![手机流水](../evidence/v4.5.0-architecture-mobile-explorer.jpg) | [手机调用流水分页](../evidence/v4.5.0-architecture-mobile-explorer.jpg) · 手机记录 8 条/页与 5 页，表格在自身容器横滚（client 326、scroll 930），分页不换行，筛选/重置通过。 |
+| ![手机类别下拉](../evidence/v4.5.0-architecture-mobile-category-menu.jpg) | [手机展开类别筛选](../evidence/v4.5.0-architecture-mobile-category-menu.jpg) · 自绘菜单 portal 定位且屏幕内可读，模型调用过滤 4/34；两视口 axe 默认/菜单 violations 0，contrast incomplete 不当通过。 |
+
+*原始机器报告：[桌面](../evidence/v4.5.0-architecture-desktop-report.json) · [手机](../evidence/v4.5.0-architecture-mobile-report.json) · [生产内存概要](../evidence/v4.5.0-architecture-live-overview.json)。范围为单机、当前进程、最终构建、一个 Chrome 与两个视口，未做人工读屏员流程、跨浏览器、大图压力、持久 APM、告警/导出或多节点追踪；内存淘汰/重启如何丢历史、采样如何产生真实 HTTP 计数、排行 credits 为何不是账单见 [ADR-0029](../decisions/0029-architecture-perspective.md)。*
+## v4.4.0 未保存修改离开守卫与会话本地草稿（历史，真实 Chrome）
 
 最终重建的站点在 Chrome 1440×900 与 390×844 上各跑草稿 **21/21** 与守卫 **55/55** 项真实交互检查；四份报告 issues、异常、非预期 API 请求均空。原生 beforeunload 每轮真实弹出一次，文案由浏览器控制；其他产品确认使用同一可访问 Modal。axe 对四状态 violations 均空，但 color-contrast incomplete 仍如实归档，未判定不当通过。下列 12 张为归档的原始 JPEG（每张直接来自最终构建的对应视口，不是旧构建或缩略拼图）。
 

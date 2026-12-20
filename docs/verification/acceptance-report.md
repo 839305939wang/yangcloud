@@ -1,8 +1,25 @@
-# 验收报告：v4.4.0 未保存修改离开守卫与会话本地草稿 + 更早版本历史记录
+# 验收报告：v4.5.0 运行态架构透视 + v4.4.0 及更早版本历史记录
 
-> 最新事实：2026-12-20 · YangCloud **v4.4.0** · [文档中心](../README.md) · [ADR-0028](../decisions/0028-unsaved-work-local-drafts.md) · [用户指南 §会话与草稿](../guide/user-guide.md#会话与本地草稿) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部记录 v4.4.0 未保存修改离开守卫、Composer 本地草稿与浏览器验收；v4.3.0 AI 写作辅助、v4.2.0 远程访问、v4.1.0 分页、v4.0.0 品牌发布、v3.0.0 交互加固、v2.9.0 终端与更早阶段保留为历史，旧计数、旧 UI 描述及旧字段不冒充当前。
+> 最新事实：2026-12-21（Asia/Shanghai）· YangCloud **v4.5.0** · [文档中心](../README.md) · [ADR-0029](../decisions/0029-architecture-perspective.md) · [架构透视指南](../architecture/architecture-perspective.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部记录 v4.5.0 进程内架构透视的真实调用、拓扑交互与 axe 验收；v4.4.0 离开守卫/本地草稿、v4.3.0 AI 写作辅助及更早阶段保留为历史，其计数与 UI 不冒充当前。
 
-## 0. v4.4.0 未保存修改的离开守卫与会话文字草稿（当前）
+## 0. v4.5.0 架构透视：真实调用投影、可访问拓扑与有界旁路观测（当前）
+
+**本轮交付的是 YangCloud 自有、运行时的只读架构透视，不是静态系统示意图、持久 APM 或完整分布式追踪。** `/architecture` 是第 19 个控制台路由，位于“可观测性”首项；`GET /api/console/architecture/overview?window=<秒>` 仅按当前控制台登录工作区读取。服务端在真实 HTTP、会话编排、部署调度、Runtime/工作区同步、模型网关上下行、工具结果与 Webhook 投递边界采集纯元数据，进程内有界保存，读取时按租户聚合；仅在窗口内实际观测到的节点/边出现。设计取舍见 [ADR-0029](../decisions/0029-architecture-perspective.md)，操作与统计口径见[架构透视指南](../architecture/architecture-perspective.md)。本轮未修改数据库 schema、模型路由、沙箱权限、账本或预算规则。
+
+| 验证项 | 已观察结果 | 证据/说明 |
+|---|---|---|
+| 自动聚集与有界存储 | 新增 `tests/architecture.test.ts` **7 项通过**：真实等待耗时、显式时钟结束投影、元数据键/值白名单与长度、完成/活跃容量环与淘汰、TTL 与 64 工作区 LRU、按回合取消清理（幂等句柄）、只读模型聚集/错误与取消区分/排序/空状态/租户隔离/库存。测试用隔离临时库与无效 Key，不调用真实供应商 | [ADR-0029](../decisions/0029-architecture-perspective.md)、[测试策略](./test-strategy.md) |
+| 认证、窗口与隔离契约 | 合同测试验证未登录访问架构 API 返回 401；`window` 空、非数字、29、901、小数、负数、科学计数法返回一致 400 错误信封；合法窗口返回真实调用投影；成员租户只看到自己的观测，看不到 owner 调用 ID/会话标题；序列化响应不含夹具提示词、Token 哈希或 Cookie。Cloud 契约与全部旧路径仍通过 | [测试策略 §3.6](./test-strategy.md)、[控制台 API](../reference/console-api.md#架构透视)、[桌面报告](../evidence/v4.5.0-architecture-desktop-report.json) |
+| 最终自动门槛 | `pnpm verify` exit 0：严格 TypeScript；Contract **29** + Skill 9 + Runtime 15 + Media 5 + Terminal 2 + Remote 1 + Prompt 9 + Draft 10 + Architecture 7，共 **87 项通过**；架构守卫 **136 模块 / 136 图节点 / 0 本地环 / 0 分层违规**；Vite 6.4.6 构建 **1918 modules**。自动架构/运行时场景为脚本化 Gateway，不代表真实模型质量 | `.research/verify-v450-final.log`（ignored，最终运行输出），[ADR-0029](../decisions/0029-architecture-perspective.md) |
+| 真实生产只读快照 | 生产 v4.5.0 进程用 OpenCode Go `deepseek-v4.1-flash` 对已授权空闲验收会话执行一次真实 Bash `printf` 回合，再加验收 HTTP 与真实 Chrome 页面读取，没有新增测试专用接口。取证 `2026-12-20T16:45:07.804Z` 的 15 分钟窗口：**34 次完成、0 错、0 取消、34 成功、0 活跃**；平均 385.5 ms / P50 12 ms / P95 2294 ms / 最大 4679 ms；**8 个观测节点、7 条有向边、1 条会话轨迹、60 个节律桶**；留存 65、淘汰 0。类别：HTTP 25、编排 1、Runtime 1、模型 4、工具 1、工作区 2、Webhook 0。排行模型 `DeepSeek V4.1 Flash 1214` 2 次/0.05 credits/均 1959.5 ms，Bash 1 次/均 6 ms，OpenCode Go 2 次/0.05 credits；库存 40 目录模型/30 可用 chat/2 个已配置服务商/7 个注册工具 | [真实快照](../evidence/v4.5.0-architecture-live-overview.json)。只代表该模型/单回合/此刻；credits 是观测排行，不是账单权威，不外推全部 38 个 OpenCode 模型或 DeepSeek 官方逐模型结果 |
+| 真实桌面交互 | 最终构建在 Chrome 1440×900 走查 **23/23 项通过**，issues、未捕获运行问题空。真实页面读结构、四张统计/库存、已观测拓扑（短窗口最初仅控制台/API 两节点一条边；切到 15 分钟后八节点七边）、方向流光动画 `archWireFlow`、窗口切换、真实指针点击模型服务商节点与入/出边切换、键盘 Tab+Enter 选择、reduced-motion 禁用动画、60 桶节律/峰值摘要与三类排行、会话轨迹九标记及会话链接、调用流水 34 条分5页前后翻页、共享下拉筛选模型调用/已完成/重置/搜索无结果，外层无横向溢出 | [桌面报告](../evidence/v4.5.0-architecture-desktop-report.json)、[桌面拓扑](../evidence/v4.5.0-architecture-desktop-topology.jpg)、[流水](../evidence/v4.5.0-architecture-desktop-explorer.jpg)、[节律/排行](../evidence/v4.5.0-architecture-desktop-panels.jpg) |
+| 真实手机交互 | 最终构建在 Chrome 390×844 走查 **24/24 项通过**（桌面流程加画布横向可滚动），issues 空、文档/外层无横向溢出（inner/doc/body 均 390）；拓扑画布最小 1080 宽在可聚焦容器内横向滚动，调用表在自己的容器内滚动；指针/Tab+Enter 选点、窗口、轨迹、分页筛选与下拉操作可用 | [手机报告](../evidence/v4.5.0-architecture-mobile-report.json)、[手机拓扑](../evidence/v4.5.0-architecture-mobile-topology.jpg)、[手机流水](../evidence/v4.5.0-architecture-mobile-explorer.jpg)、[手机轨迹](../evidence/v4.5.0-architecture-mobile-trajectories.jpg) |
+| axe 修复与未判定 | axe-core 4.10.2 初测在默认状态发现两条 `aria-prohibited-attr`：通用 `div` 图例带 `aria-label` 无对应角色。修正为 `role="group"`（拓扑图例、会话类别图例）后重建复测，两视口默认与展开菜单 violations 均空；通过规则数默认/菜单桌面 **31/34**、手机 **32/35**。`color-contrast` incomplete 节点默认/菜单桌面 **63/62**、手机 **32/34**（遮挡/背景渐变等无法确定），**不当通过**；未做真实读屏全流程、键盘焦点可见样式完整矩阵、跨浏览器或大图压力验收 | [ADR-0029](../decisions/0029-architecture-perspective.md)、[桌面报告](../evidence/v4.5.0-architecture-desktop-report.json)、[手机报告](../evidence/v4.5.0-architecture-mobile-report.json) |
+| 原始证据与边界 | v4.5.0 新增 **3 JSON + 11 JPEG = 14 件**；证据目录累计 **136 原始文件 = 46 PNG + 52 JPEG + 38 JSON**（另 README 共 137）。报告是同一最终构建的真实 Chrome 输出，原始 JPEG 包含桌面概览/拓扑/节律排行/轨迹/流水/类别菜单 6 张、手机概览/拓扑/轨迹/流水/类别菜单 5 张，未拼接或把旧构建冒充当前。功能仅在当前进程内存、按租户、每工作区最多 600 完成/96 活跃/64 桶、活跃 TTL 30 分钟；重启或淘汰即失，非持久 APM、告警平台、账单、多节点或浏览器端到端追踪；快照只保留最近 300 条流水，轮询自身会新增真实 HTTP 观测但架构接口自身不计入 | [证据索引](../evidence/README.md)、[证据图册](./evidence-gallery.md)、[边界与路线](../history/roadmap-and-limits.md) |
+
+**v4.5.0 最终自动校验**：`pnpm verify` exit 0；Vite 6.4.6 **1918 modules**；`dist/index.html` 0.46 kB（gzip 0.30）；CSS `index-CtQhsqQ5.css` 212.97 kB（gzip 43.01）；JS `index-CIwvm5s1.js` 875.68 kB（gzip 263.95）；懒加载 TerminalPanel JS `L7Y8YoeV` 344.46 kB（gzip 88.82）/ CSS `6GBZ9nXN` 5.24 kB（gzip 1.92）；仅 >500 kB chunk 提示。架构守卫 136 TS/TSX 模块、136 节点、0 环、0 违规；所有 87 项自动测试通过。真实快照与报告是当时运行结果，后续操作/重启会改变内存观测。
+
+## 0A. v4.4.0 未保存修改的离开守卫与会话文字草稿（历史）
 
 **本轮交付的是浏览器内的未保存工作保护，不新增服务端草稿、自动保存、会话状态或模型调用。** 表单、编辑中的文件、临时预览与新建选择仍只在内存；离开有未保存修改的页面、关闭受保护弹窗、切换当前文件或注销时，统一提示取消或明确放弃，绝不自动保存。会话 Composer 另提供按工作区/登录查看者/会话隔离的纯文字本地草稿：250 ms 防抖写入，SPA 离开卸载时同步冲刷，重载后恢复，配额等存储失败明确警告并清掉不可信旧内容。提示词辅助预览仍是临时输出，不当作本地草稿。范围、设计取舍与边界以 [ADR-0028](../decisions/0028-unsaved-work-local-drafts.md) 为准；后端路由、schema、沙箱和 Gateway 不改。
 

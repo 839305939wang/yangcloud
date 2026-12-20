@@ -1,6 +1,6 @@
 # 控制台设计：克制、清楚、有温度的工作台
 
-> 视觉与交互设计说明 · 设计基线 **v2.2.0**（后续沿用；当前产品 **v4.4.0**；v2.6/v2.7 为后端恢复与准入加固，无新增页面或版式；v2.8 增图片缩略图/状态/发送与持久图气泡；v2.9 在空闲会话增深色 xterm 沙箱终端模态面板/连接与断开回执，仍复用暖白/墨绿前景与既有遮罩弹层语言，仅断开回执/状态用语义色，不新增顶层路由） · **v3.0.0 交互加固（历史增量）**（[ADR-0023](../decisions/0023-interaction-visual-hardening.md)：共享 Modal 栈/inert/焦点循环与归还、页内嵌套确认、Agents 受控菜单、Files 未保存切换确认与 beforeunload、手机概览最近会话布局、触控与对比度、滚动区域语义；无新页面）；**v4.4.0** 把修改保护扩展为共享离开守卫、Modal 函数式 footer/closeGuard 嵌套确认与 Composer 本地文字草稿，见 §0.3 与 [ADR-0028](../decisions/0028-unsaved-work-local-drafts.md)。 · 返回 [文档中心](../README.md) · 相关 [产品设计](./product-design.md)、[用户指南](../guide/user-guide.md)、ADR-0008 / 0009 / 0014 / 0015。
+> 视觉与交互设计说明 · 设计基线 **v2.2.0**（后续沿用；当前产品 **v4.5.0**；v2.6/v2.7 为后端恢复与准入加固，无新增页面或版式；v2.8 增图片缩略图/状态/发送与持久图气泡；v2.9 在空闲会话增深色 xterm 沙箱终端模态面板/连接与断开回执，仍复用暖白/墨绿前景与既有遮罩弹层语言，仅断开回执/状态用语义色，不新增顶层路由） · **v3.0.0 交互加固（历史增量）**（[ADR-0023](../decisions/0023-interaction-visual-hardening.md)：共享 Modal 栈/inert/焦点循环与归还、页内嵌套确认、Agents 受控菜单、Files 未保存切换确认与 beforeunload、手机概览最近会话布局、触控与对比度、滚动区域语义；无新页面）；**v4.4.0** 把修改保护扩展为共享离开守卫、Modal 函数式 footer/closeGuard 嵌套确认与 Composer 本地文字草稿，见 §0.3 与 [ADR-0028](../decisions/0028-unsaved-work-local-drafts.md)。 · 返回 [文档中心](../README.md) · 相关 [产品设计](./product-design.md)、[用户指南](../guide/user-guide.md)、ADR-0008 / 0009 / 0014 / 0015。
 
 YangCloud 控制台采用原创的暖白留白、分组克制、主按钮明确的设计语言，以自有品牌、中文文案与 18 个路由组织交互。设计目标只有三个：**让下一步清楚，让运行过程可信，让边界不靠猜。**
 
@@ -14,6 +14,14 @@ YangCloud 控制台采用原创的暖白留白、分组克制、主按钮明确�
 - **保密与不打扰的边界**：明文本地草稿不是 E2E 加密或云端备份，注销不替用户清除，重复标签页无冲突合并，也不自动发送/写事件/用量；提交成功后清理该会话文字。未保存保护不把 prompt 辅助的临时预览变成服务端草稿，不保证强杀恢复所有内存表单。
 - **真实验收**：最终构建 Chrome 1440×900/390×844，草稿各 **21/21**、守卫各 **55/55** 通过，issues/异常/非预期 API 请求 0；配额失败注入后旧草稿不可恢复、清除后重载不返回；同步 SPA 离开实测 6/8 ms 冲刷最新后缀，服务端会话 `idle` 与事件/用量未变。axe-core 4.10.2 四态（草稿已保存、环境放弃确认、提示词放弃确认、注销确认）桌面/手机 violations 均为空，passes 分别 25/23/24/21；每态仍有 color-contrast incomplete（桌面 15/6/3/1、手机 8/3/3/1 节点），**不当作通过**，详见[验收报告](../verification/acceptance-report.md)。
 - **代表画面**：[桌面草稿已保存](../evidence/v4.4.0-desktop-draft-saved.jpg) · [桌面已恢复](../evidence/v4.4.0-desktop-draft-restored.jpg) · [桌面环境放弃确认](../evidence/v4.4.0-desktop-guard-environment.jpg) · [桌面注销确认](../evidence/v4.4.0-desktop-guard-logout.jpg) · [手机草稿已恢复](../evidence/v4.4.0-mobile-draft-restored.jpg) · [手机新建会话放弃确认](../evidence/v4.4.0-mobile-guard-new-session.jpg)。机器报告：[桌面草稿](../evidence/v4.4.0-desktop-drafts-qa.json) · [手机草稿](../evidence/v4.4.0-mobile-drafts-qa.json) · [桌面守卫](../evidence/v4.4.0-desktop-guards-qa.json) · [手机守卫](../evidence/v4.4.0-mobile-guards-qa.json) · [桌面 axe](../evidence/v4.4.0-desktop-axe.json) · [手机 axe](../evidence/v4.4.0-mobile-axe.json)；全部 12 张见[图文证据](../verification/evidence-gallery.md)。
+
+## 0.4 v4.5.0 运行态架构透视（增量）
+
+- **定位与视觉语言**：`/architecture` 是“可观测性”组的新增只读页面，延续暖白纸面、墨绿强调、卡片/边框/字级 tokens，不引入图表库、黑底监控模板或静态拓扑插画。核心是一块深墨绿 blueprint 拓扑画板：五个横向责任层（接入、编排、执行、依赖、外部），只有当前工作区窗口内实际观测到调用的节点/边才出现；真实流线沿已观测边运动，错误/取消与选中/相关/弱化有文字和线型区分，不能只靠颜色辨认。
+- **同屏叙事**：顶部四个 KPI 与数据 inventory 区分“观测调用量”和“目录库存”（如可用模型数并不表示都调用过）。拓扑选点后右侧面板显示已完成/执行中/错误、延迟及可点击的相邻路径；下方 60 桶节律图、模型/工具/服务商排行、会话轨迹与分页调用流水共享同一快照窗口。节律的完成/错误/取消有明确文字摘要；排行 credits 只是观测元数据，不是权威账单。轨迹显示真实活动标记，不按持续时间伪造回放。
+- **键盘、动效与窄屏**：拓扑节点是可聚焦按钮，指针及 Tab+Enter 选点；图例/节律使用可读语义，`prefers-reduced-motion` 下关闭连线流动动画。内容宽度不足时拓扑保留可读最小宽度并在可聚焦区域横滚，不把图压成不可读的缩略图；手机端调用流水表格在自身容器滚动，类别/结果筛选沿用共享自绘 Select，分页不令页面外层溢出。
+- **真实验收与不完全项**：v4.5.0 最终构建真实 Chrome 桌面 1440×900 **23/23**、手机 390×844 **24/24** 交互通过；初测两类通用图例 `aria-prohibited-attr` 修为 `role=group` 后，两视口 axe 默认/展开菜单的 `violations=[]`；仍存在 color-contrast incomplete（桌面默认/菜单 63/62、手机 32/34 节点），**不当作通过**。生产快照 34 完成/0 错、8 节点/7 边/1 轨迹来自一个代表 Flash 回合并包含验收 HTTP，不是 30 模型满载。代表画面：[桌面概览](../evidence/v4.5.0-architecture-desktop-overview.jpg)、[桌面选点](../evidence/v4.5.0-architecture-desktop-topology.jpg)、[手机流水](../evidence/v4.5.0-architecture-mobile-explorer.jpg)；原始报告 [桌面](../evidence/v4.5.0-architecture-desktop-report.json)、[手机](../evidence/v4.5.0-architecture-mobile-report.json)、[生产快照](../evidence/v4.5.0-architecture-live-overview.json)。
+- **边界**：当前进程内存、最长 15 分钟窗口，重启/淘汰即失；只读元数据、无持久 APM/告警/导出/逐 token 回放或跨节点追踪；不改预算、账本、模型路由、权限或沙箱。详见 [ADR-0029](../decisions/0029-architecture-perspective.md) 与[使用说明](../architecture/architecture-perspective.md)。
 
 ## 0.2 v3.0.0 交互与视觉加固（阈值与限制）
 

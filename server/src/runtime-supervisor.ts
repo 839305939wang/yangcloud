@@ -11,6 +11,7 @@ import { ensureSandbox, sandboxName, sandboxVolumeExists, syncHostToSandbox, syn
 import { prepareSandboxEnvironment, killToolProcesses } from './environment-bootstrap.ts';
 import { extractSkillArchive, safeSkillPath } from './skill-package.ts';
 import { skillArchive, type ResolvedSkill } from './services/skill-service.ts';
+import { beginArchitectureCall } from './telemetry/architecture.ts';
 
 const pexec = promisify(execFile);
 const RUNTIME_SOURCE = fileURLToPath(new URL('../../sandbox/runtime/agent-runtime.mjs', import.meta.url));
@@ -129,7 +130,34 @@ export async function reapStaleSandboxProcesses(name: string): Promise<void> {
  * Only the sandbox Runtime can invoke tools; the host only translates protocol records
  * into durable events/chat messages and manages lifecycle.
  */
+// Host-side workspace synchronization is a real cross-boundary operation. Keep its
+// timing separate from the child Runtime span so slow copies are visible on the map.
+async function observedWorkspaceSync(opts: RuntimeInitOptions, direction: 'to_sandbox' | 'to_host', phase: 'start' | 'recover' | 'final', operation: string, fn: () => Promise<void>): Promise<void> {
+  const handle = beginArchitectureCall({
+    workspaceId: opts.workspaceId, sessionId: opts.sessionId, turnId: opts.turnId,
+    category: 'workspace', source: 'runtime', target: 'workspace', operation, meta: { direction, phase },
+  });
+  try { await fn(); handle.finish('ok', { direction, phase }); }
+  catch (e: any) { handle.finish('error', { direction, phase, error_code: String(e?.code || 'sandbox_sync_error') }); throw e; }
+}
+
 export async function runSandboxRuntime(opts: RuntimeInitOptions): Promise<RuntimeOutcome> {
+  const handle = beginArchitectureCall({
+    workspaceId: opts.workspaceId, sessionId: opts.sessionId, turnId: opts.turnId,
+    category: 'runtime', source: 'orchestrator', target: 'runtime', operation: '驱动沙箱 Runtime', meta: { runtime: 'docker' },
+  });
+  try {
+    const outcome = await executeSandboxRuntime(opts);
+    handle.finish(outcome.stop_reason === 'error' || outcome.stop_reason === 'retries_exhausted' ? 'error' : outcome.stop_reason === 'cancelled' ? 'cancelled' : 'ok',
+      { stop_reason: outcome.stop_reason, ...(outcome.failure?.type ? { failure_type: outcome.failure.type } : {}) });
+    return outcome;
+  } catch (e: any) {
+    handle.finish('error', { failure_type: String(e?.code || e?.name || 'sandbox_unavailable') });
+    throw e;
+  }
+}
+
+async function executeSandboxRuntime(opts: RuntimeInitOptions): Promise<RuntimeOutcome> {
   const started = Date.now();
   let outcome: RuntimeOutcome | null = null;
   let assetsCacheHit: boolean | undefined; let assetsInstallMs: number | undefined;
@@ -152,11 +180,11 @@ export async function runSandboxRuntime(opts: RuntimeInitOptions): Promise<Runti
     await reapStaleSandboxProcesses(name);
     await new Promise(r => setTimeout(r, 60));
     if (preserveVolume) {
-      await syncSandboxToHost(opts.sessionId, name);
+      await observedWorkspaceSync(opts, 'to_host', 'recover', '恢复同步：卷 → 宿主', () => syncSandboxToHost(opts.sessionId, name));
       markSandboxVolumeAuthoritative(opts.sessionId);
       console.log('[sandbox] recovery salvaged named-volume workspace for ' + opts.sessionId + ' before host sync');
     } else {
-      await syncHostToSandbox(opts.sessionId, name);
+      await observedWorkspaceSync(opts, 'to_sandbox', 'start', '开场同步：宿主 → 工作区卷', () => syncHostToSandbox(opts.sessionId, name));
       markSandboxVolumeAuthoritative(opts.sessionId);
     }
     if (aborted) { clearSandboxVolumeAuthoritative(opts.sessionId); return { stop_reason: 'cancelled', duration_ms: Date.now() - started }; }
@@ -236,7 +264,7 @@ export async function runSandboxRuntime(opts: RuntimeInitOptions): Promise<Runti
     // authority marker when publication fails: the next turn (or a recovered turn after a crash)
     // must salvage this volume rather than overwrite it with a stale host mirror.
     let published = false;
-    try { await syncSandboxToHost(opts.sessionId, name); published = true; }
+    try { await observedWorkspaceSync(opts, 'to_host', 'final', '收尾同步：卷 → 宿主', async () => { await syncSandboxToHost(opts.sessionId, name); published = true; }); }
     catch (e: any) {
       const warning = '无法把沙箱工作区同步回持久存储：' + String(e?.message || e);
       if (finalOutcome.stop_reason === 'cancelled') finalOutcome = { ...finalOutcome, warning };

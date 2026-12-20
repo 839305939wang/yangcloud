@@ -5,6 +5,7 @@ import https from 'node:https';
 import net from 'node:net';
 import { all, get, run } from './db.ts';
 import { now, rid } from './util.ts';
+import { beginArchitectureCall } from './telemetry/architecture.ts';
 
 /** YangCloud business-event names supported by this self-hosted build. */
 export const WEBHOOK_EVENT_TYPES = [
@@ -138,6 +139,7 @@ function bodyFor(row: any): string { return JSON.stringify({ id: row.id, created
 
 async function deliverOne(row: any): Promise<void> {
   const previousAttempts = Number(row.attempts || 0); const attempt = previousAttempts + 1; const startedMs = Date.now();
+  const archCall = beginArchitectureCall({ workspaceId: String(row.workspace_id || ''), category: 'webhook', source: 'webhooks', target: 'webhook_receiver', operation: '投递 Webhook 事件', startedMs, meta: { event_type: String(row.event_type || ''), attempt } });
   const maxAttempts = Math.max(1, Number(row.max_attempts || 3));
   let statusCode: number | null = null; let ok = false; let errorText = ''; let retryable = true; let disableReason = ''; let permanentError = false;
   const raw = bodyFor(row);
@@ -180,6 +182,7 @@ async function deliverOne(row: any): Promise<void> {
     else if (finalOk) run('UPDATE webhooks SET last_status = ?, last_delivery_at = ?, last_error = NULL, disabled_reason = NULL, updated_at = ? WHERE id = ?', statusCode, ts, ts, row.webhook_id);
     else run('UPDATE webhooks SET last_status = ?, last_delivery_at = ?, last_error = ?, updated_at = ? WHERE id = ?', statusCode, ts, errorText.slice(0, 1000), ts, row.webhook_id);
   } catch (error: any) { console.error('[webhooks] persist delivery failed:', error?.message || error); }
+  archCall.finish(finalOk ? 'ok' : 'error', { http_status: statusCode ?? 0, attempt, final_status: nextStatus });
 }
 
 let ticking = false;

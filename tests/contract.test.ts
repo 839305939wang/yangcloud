@@ -967,6 +967,36 @@ test('console pagination returns stable tenant-scoped slices for agents, environ
   if (r.body.pagination.total > 0) { const deliveryPages = await collectPages('/api/console/webhooks/' + r.body.data[0].id + '/deliveries', ownerCookie, 1); eq(deliveryPages.items.length, deliveryPages.total, 'webhook deliveries match total'); }
 });
 
+test('architecture perspective exposes tenant-scoped observed metadata and validates its window', async () => {
+  const anonymous = await req('/api/console/architecture/overview', { cookie: false });
+  expectStatus(anonymous, 401, 'architecture requires authentication');
+  for (const bad of ['', 'abc', '29', '901', '120.5', '-1', '1e3']) {
+    const r = await req('/api/console/architecture/overview?window=' + bad);
+    expectStatus(r, 400, 'reject architecture window ' + JSON.stringify(bad));
+  }
+  const owner = await req('/api/console/architecture/overview?window=120');
+  expectStatus(owner, 200, 'owner architecture snapshot');
+  expect(owner.body.summary.calls > 0, 'observed HTTP calls populate owner snapshot');
+  eq(owner.body.window.seconds, 120, 'validated architecture window');
+  expect(owner.body.nodes.some((n: any) => n.id === 'console' && n.calls > 0), 'console node observed');
+  expect(owner.body.nodes.some((n: any) => n.id === 'api' && n.calls > 0), 'API node observed');
+  expect(owner.body.edges.some((e: any) => e.source === 'console' && e.target === 'api' && e.calls > 0), 'console to API edge observed');
+  expect(owner.body.series.buckets.length > 0 && owner.body.series.buckets.length <= 60, 'series bounded to 60 buckets');
+  eq(owner.body.calls_truncated, false, 'bounded small fixture has no truncation');
+  eq(owner.body.limits.max_calls_per_workspace, 600, 'published call ring bound');
+  eq(owner.body.limits.max_active_per_workspace, 96, 'published active bound');
+  expect(owner.body.calls.every((c: any) => c.id.startsWith('arc_') && !('workspace_id' in c)), 'calls omit internal workspace id');
+  expect(owner.body.nodes.every((n: any) => typeof n.label === 'string' && typeof n.active === 'number'), 'nodes include explicit zero active counters');
+  const ownerIds = new Set(owner.body.calls.map((c: any) => c.id));
+  expect(ownerIds.size > 0, 'owner calls have identities');
+  const member = await req('/api/console/architecture/overview?window=60', { cookieValue: memberCookie });
+  expectStatus(member, 200, 'member architecture snapshot');
+  expect(member.body.calls.every((c: any) => !ownerIds.has(c.id)), 'other workspace does not see owner observations');
+  expect(member.body.calls.every((c: any) => c.session_id === null || !String(c.session_id).startsWith('sess_') || !owner.body.sessions.some((s: any) => s.session_id === c.session_id)), 'member observations do not name owner sessions');
+  const serialized = JSON.stringify(owner.body);
+  expect(!serialized.includes('契约测试会话') && !serialized.includes('token_hash') && !serialized.includes('yc_session'), 'architecture view excludes fixture prompts and secrets');
+});
+
 async function main(): Promise<void> {
   console.log('YangCloud contract tests — isolated data dir, mock-free control plane');
   await startServer();

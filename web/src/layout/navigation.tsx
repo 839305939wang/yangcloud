@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Activity, BarChart3, Bot, Boxes, BookOpen, Clock, Cpu, FolderOpen, KeyRound, LayoutDashboard, LayoutTemplate, MessageSquareText, ScrollText, Sparkles, Webhook } from 'lucide-react';
+import { Activity, BarChart3, Bot, Boxes, BookOpen, Clock, Cpu, FolderOpen, KeyRound, LayoutDashboard, LayoutTemplate, MessageSquareText, Network, ScrollText, Sparkles, Webhook } from 'lucide-react';
 
 type NavItem = { to: string; label: string; icon: ReactNode; end?: boolean; badge?: boolean };
 type NavGroup = { label: string; items: NavItem[] };
@@ -25,6 +25,7 @@ export const NAV_GROUPS: NavGroup[] = [
     { to: '/webhooks', label: 'Webhooks', icon: <Webhook size={17} /> },
   ] },
   { label: '可观测性', items: [
+    { to: '/architecture', label: '架构透视', icon: <Network size={17} /> },
     { to: '/observability', label: '系统可观测', icon: <Activity size={17} /> },
     { to: '/models', label: '模型', icon: <Cpu size={17} /> },
     { to: '/usage', label: '用量与成本', icon: <BarChart3 size={17} /> },
@@ -40,6 +41,6 @@ export function crumbsFor(pathname: string): string[] {
   if (pathname.startsWith('/agents/')) return ['智能体', '编辑智能体'];
   if (pathname === '/sessions') return ['工作区', '会话'];
   if (pathname.startsWith('/sessions/')) return ['会话', '会话详情'];
-  const map: Record<string, string> = { '/observability': '系统可观测', '/environments': '环境', '/files': '文件', '/skills': '技能', '/memory': '记忆', '/api-keys': 'API Keys', '/deployments': '部署', '/webhooks': 'Webhooks', '/models': '模型', '/usage': '用量与成本', '/api-reference': 'API 参考' };
+  const map: Record<string, string> = { '/architecture': '架构透视', '/observability': '系统可观测', '/environments': '环境', '/files': '文件', '/skills': '技能', '/memory': '记忆', '/api-keys': 'API Keys', '/deployments': '部署', '/webhooks': 'Webhooks', '/models': '模型', '/usage': '用量与成本', '/api-reference': 'API 参考' };
   return ['工作区', map[pathname] || '未找到页面'];
 }

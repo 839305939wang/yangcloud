@@ -1,0 +1,470 @@
+{
+  "feature": "architecture-perspective",
+  "version": "4.5.0",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "prefix": "v45-architecture-desktop",
+  "generatedAt": "2026-12-20T16:43:43.376Z",
+  "issues": [],
+  "steps": {
+    "shotTop": "/Users/mac/Desktop/AI/YangCloud/yangcloud/.research/qa/shots/v45-architecture-desktop-overview.jpg",
+    "shotMap": "/Users/mac/Desktop/AI/YangCloud/yangcloud/.research/qa/shots/v45-architecture-desktop-topology.jpg",
+    "shotPanels": "/Users/mac/Desktop/AI/YangCloud/yangcloud/.research/qa/shots/v45-architecture-desktop-panels.jpg",
+    "shotTraces": "/Users/mac/Desktop/AI/YangCloud/yangcloud/.research/qa/shots/v45-architecture-desktop-trajectories.jpg",
+    "shotExplorer": "/Users/mac/Desktop/AI/YangCloud/yangcloud/.research/qa/shots/v45-architecture-desktop-explorer.jpg"
+  },
+  "checks": {
+    "titleAndNav": true,
+    "statCards": true,
+    "inventoryStrip": true,
+    "observedTopology": true,
+    "flowAnimation": true,
+    "noPageOverflow": true,
+    "windowSwitch": true,
+    "nodePointerSelect": true,
+    "inspectorKpis": true,
+    "edgeListSelect": true,
+    "keyboardNodeSelect": true,
+    "reducedMotionHonored": true,
+    "signalHistogramAndRanks": true,
+    "sessionTrajectories": true,
+    "callExplorerPaginated": true,
+    "callExplorerNextPage": true,
+    "categoryMenuOpens": true,
+    "categoryFilterApplied": true,
+    "outcomeFilterApplied": true,
+    "resetFilters": true,
+    "searchEmptyState": true,
+    "axeDefaultViolations": true,
+    "axeMenuViolations": true
+  },
+  "notes": {
+    "titleAndNav": "架构透视 架构透视 v4.5",
+    "statCards": [
+      "已观测调用",
+      "此刻正在执行",
+      "失败与取消",
+      "调用耗时"
+    ],
+    "inventoryStrip": [
+      "可用对话模型",
+      "模型服务商",
+      "Runtime 工具",
+      "观测留驻"
+    ],
+    "observedTopology": {
+      "nodes": 2,
+      "wires": 1,
+      "flows": 1
+    },
+    "flowAnimation": {
+      "name": "archWireFlow",
+      "duration": "1.5s"
+    },
+    "noPageOverflow": {
+      "inner": 1440,
+      "docScroll": 1440,
+      "bodyScroll": 1440,
+      "client": 1114,
+      "scroll": 1114
+    },
+    "windowSwitch": {
+      "pressed": [
+        [
+          "1 分钟",
+          "false"
+        ],
+        [
+          "2 分钟",
+          "false"
+        ],
+        [
+          "5 分钟",
+          "false"
+        ],
+        [
+          "15 分钟",
+          "true"
+        ]
+      ],
+      "foot": "快照生成于 00:42:43 · 窗口 15 分钟 · 每个时间桶 15 秒\n只读元数据观测 · 不展示提示词、参数、返回内容或密钥 · 历史仅留驻当前进程",
+      "updated": "最近采样 00:42:43"
+    },
+    "nodePointerSelect": {
+      "pressed": 1,
+      "label": "模型服务商",
+      "heading": "模型服务商",
+      "kpis": [
+        "已完成",
+        "正在执行",
+        "错误",
+        "平均耗时"
+      ],
+      "out": "出站到\n0 个节点\n\n窗口内暂未观测到出站调用。",
+      "incoming": "来自\n1 个上游\n模型网关\n调用模型服务商\n2 次\n1.96 s",
+      "focusWires": 1,
+      "dimmed": 6,
+      "edgeRows": 1
+    },
+    "inspectorKpis": [
+      "已完成",
+      "正在执行",
+      "错误",
+      "平均耗时"
+    ],
+    "edgeListSelect": {
+      "heading": "模型网关",
+      "label": "模型网关"
+    },
+    "keyboardNodeSelect": {
+      "focus1": {
+        "cls": "arch-node is-selected",
+        "label": "模型网关",
+        "target": "模型网关"
+      },
+      "focus2": {
+        "heading": "模型网关",
+        "label": "模型网关",
+        "active": "arch-node is-selected"
+      }
+    },
+    "reducedMotionHonored": {
+      "flow": "none",
+      "live": "none"
+    },
+    "signalHistogramAndRanks": {
+      "buckets": 60,
+      "chartRole": "img",
+      "chartLabel": "最近 900 秒调用节律：峰值时间桶 00:36:58 至 00:37:13，完成 18 次；总计完成 34 次，错误 0 次，取消 0 次。",
+      "rankGroups": 3,
+      "rankRows": 3,
+      "models": "模型\n1\n01\nDeepSeek V4.1 Flash 1214\n2 次\n0.05 cr",
+      "tools": "工具\n1\n01\nBash\n1 次"
+    },
+    "sessionTrajectories": {
+      "rows": 1,
+      "marks": 9,
+      "rails": [
+        {
+          "role": "img",
+          "label": "v2.9.0 控制台终端 · 真实沙箱验收：已完成 9 次调用，0 次错误，0 个正在执行。类别分布：工作区同步 2、Runtime 回合 1、模型调用 4、工具执行 1、编排控制 1。"
+        }
+      ],
+      "links": [
+        "/sessions/sess_b228d656b05c001a0cfe435e"
+      ],
+      "pager": "第 1 / 1 页 · 共 1 条\n\n5 条 / 页\n上一页\n1\n下一页",
+      "legend": 7
+    },
+    "callExplorerPaginated": {
+      "rows": 8,
+      "badge": "34 条",
+      "pager": "第 1 / 5 页 · 共 34 条\n\n8 条 / 页\n上一页\n1\n2\n3\n4\n5\n下一页",
+      "nextDisabled": false,
+      "first": "00:42:42\t\nHTTP\t\n控制台\n云端 API\n\t\nGET /api/console/bootstrap\n\t12 ms\t已完成\t\nGET 200\n/api/console/bootstrap",
+      "tableScroll": {
+        "client": 1070,
+        "scroll": 1070,
+        "tab": "0"
+      }
+    },
+    "callExplorerNextPage": {
+      "pager": "第 2 / 5 页 · 共 34 条\n\n8 条 / 页\n上一页\n1\n2\n3\n4\n5\n下一页",
+      "first": "00:37:13\t\nHTTP\t\n控制台\n云端 API\n\t\nGET /api/console/bootstrap\n\t6 ms\t已完成\t\nGET 200\n/api/console/bootstrap",
+      "current": "2"
+    },
+    "categoryMenuOpens": {
+      "label": "按调用类别筛选 选项",
+      "options": [
+        "全部类别",
+        "HTTP 请求",
+        "编排控制",
+        "Runtime 回合",
+        "模型调用",
+        "工具执行",
+        "工作区同步",
+        "Webhook 投递"
+      ],
+      "expanded": "true"
+    },
+    "categoryFilterApplied": {
+      "badge": "4 / 34 条",
+      "rows": [
+        "00:37:03\t\n模型\t\n模型网关\n模型服务商\n\t\n调用模型服务商\n\t1.63 s\t已完成\t\nDeepSeek V4.1 Flash 1214\nOpenCode Go\n0.02 cr",
+        "00:37:03\t\n模型\t\n沙箱 Runtime\n模型网关\n\t\n模型网关请求\n\t1.63 s\t已完成\t\nDeepSeek V4.1 Flash 1214",
+        "00:37:02\t\n模型\t\n模型网关\n模型服务商\n\t\n调用模型服务商\n\t2.29 s\t已完成\t\nDeepSeek V4.1 Flash 1214\nOpenCode Go\n0.03 cr",
+        "00:37:02\t\n模型\t\n沙箱 Runtime\n模型网关\n\t\n模型网关请求\n\t2.29 s\t已完成\t\nDeepSeek V4.1 Flash 1214"
+      ],
+      "pressed": "模型调用",
+      "reset": true
+    },
+    "outcomeFilterApplied": {
+      "badge": "4 / 34 条",
+      "rows": [
+        "00:37:03\t\n模型\t\n模型网关\n模型服务商\n\t\n调用模型服务商\n\t1.63 s\t已完成\t\nDeepSeek V4.1 Flash 1214\nOpenCode Go\n0.02 cr",
+        "00:37:03\t\n模型\t\n沙箱 Runtime\n模型网关\n\t\n模型网关请求\n\t1.63 s\t已完成\t\nDeepSeek V4.1 Flash 1214",
+        "00:37:02\t\n模型\t\n模型网关\n模型服务商\n\t\n调用模型服务商\n\t2.29 s\t已完成\t\nDeepSeek V4.1 Flash 1214\nOpenCode Go\n0.03 cr",
+        "00:37:02\t\n模型\t\n沙箱 Runtime\n模型网关\n\t\n模型网关请求\n\t2.29 s\t已完成\t\nDeepSeek V4.1 Flash 1214"
+      ],
+      "pressed": "已完成"
+    },
+    "resetFilters": {
+      "badge": "34 条",
+      "reset": false,
+      "rows": 8
+    },
+    "searchEmptyState": {
+      "text": "没有匹配当前筛选的调用。可更换关键词或重置筛选。",
+      "rows": 0,
+      "value": "没有这种真实调用"
+    },
+    "axeDefaultViolations": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 63,
+          "details": [
+            "<span class=\"workspace-avatar\">Y</span>",
+            "<span class=\"topbar-provider\"><i class=\"live-dot\"></i>2 个模型服务商已连接</span>"
+          ]
+        }
+      ],
+      "passes": 31,
+      "incompleteNodes": 63
+    },
+    "axeMenuViolations": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 62,
+          "details": [
+            "<span class=\"workspace-avatar\">Y</span>",
+            "<span>可用对话模型</span>"
+          ]
+        }
+      ],
+      "passes": 34,
+      "incompleteNodes": 62
+    }
+  },
+  "axe": {
+    "default": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 63,
+          "details": [
+            "<span class=\"workspace-avatar\">Y</span>",
+            "<span class=\"topbar-provider\"><i class=\"live-dot\"></i>2 个模型服务商已连接</span>"
+          ]
+        }
+      ],
+      "passes": 31,
+      "incompleteNodes": 63
+    },
+    "menuOpen": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 62,
+          "details": [
+            "<span class=\"workspace-avatar\">Y</span>",
+            "<span>可用对话模型</span>"
+          ]
+        }
+      ],
+      "passes": 34,
+      "incompleteNodes": 62
+    }
+  },
+  "details": {
+    "layout": {
+      "title": "架构透视",
+      "navActive": "架构透视",
+      "stats": [
+        "已观测调用",
+        "此刻正在执行",
+        "失败与取消",
+        "调用耗时"
+      ],
+      "inventory": [
+        "可用对话模型",
+        "模型服务商",
+        "Runtime 工具",
+        "观测留驻"
+      ],
+      "version": "v4.5",
+      "footer": "快照生成于 00:42:42 · 窗口 2 分钟 · 每个时间桶 2 秒\n只读元数据观测 · 不展示提示词、参数、返回内容或密钥 · 历史仅留驻当前进程",
+      "nodes": [
+        {
+          "label": "控制台（浏览器工作台），访问层。6 次已完成调用，0 个正在执行。选择查看连接与职责。",
+          "layer": "access",
+          "state": "ok",
+          "pressed": "true"
+        },
+        {
+          "label": "云端 API（鉴权 · 租户边界 · 控制面），编排层。6 次已完成调用，0 个正在执行。选择查看连接与职责。",
+          "layer": "orchestration",
+          "state": "ok",
+          "pressed": "false"
+        }
+      ],
+      "wires": 1,
+      "flows": 1,
+      "svg": 559,
+      "animation": "archWireFlow",
+      "duration": "1.5s",
+      "path": "M 88 106 C 124 106, 90 254, 126 254",
+      "viewport": {
+        "inner": 1440,
+        "docScroll": 1440,
+        "bodyScroll": 1440,
+        "client": 1114,
+        "scroll": 1114
+      },
+      "pageH": 2433
+    },
+    "pointerSelection": {
+      "pressed": 1,
+      "label": "模型服务商",
+      "heading": "模型服务商",
+      "kpis": [
+        "已完成",
+        "正在执行",
+        "错误",
+        "平均耗时"
+      ],
+      "out": "出站到\n0 个节点\n\n窗口内暂未观测到出站调用。",
+      "incoming": "来自\n1 个上游\n模型网关\n调用模型服务商\n2 次\n1.96 s",
+      "focusWires": 1,
+      "dimmed": 6,
+      "edgeRows": 1
+    },
+    "board": {
+      "buckets": 60,
+      "chartRole": "img",
+      "chartLabel": "最近 900 秒调用节律：峰值时间桶 00:36:58 至 00:37:13，完成 18 次；总计完成 34 次，错误 0 次，取消 0 次。",
+      "rankGroups": 3,
+      "rankRows": 3,
+      "models": "模型\n1\n01\nDeepSeek V4.1 Flash 1214\n2 次\n0.05 cr",
+      "tools": "工具\n1\n01\nBash\n1 次"
+    },
+    "traces": {
+      "rows": 1,
+      "marks": 9,
+      "rails": [
+        {
+          "role": "img",
+          "label": "v2.9.0 控制台终端 · 真实沙箱验收：已完成 9 次调用，0 次错误，0 个正在执行。类别分布：工作区同步 2、Runtime 回合 1、模型调用 4、工具执行 1、编排控制 1。"
+        }
+      ],
+      "links": [
+        "/sessions/sess_b228d656b05c001a0cfe435e"
+      ],
+      "pager": "第 1 / 1 页 · 共 1 条\n\n5 条 / 页\n上一页\n1\n下一页",
+      "legend": 7
+    },
+    "explorerBefore": {
+      "rows": 8,
+      "badge": "34 条",
+      "pager": "第 1 / 5 页 · 共 34 条\n\n8 条 / 页\n上一页\n1\n2\n3\n4\n5\n下一页",
+      "nextDisabled": false,
+      "first": "00:42:42\t\nHTTP\t\n控制台\n云端 API\n\t\nGET /api/console/bootstrap\n\t12 ms\t已完成\t\nGET 200\n/api/console/bootstrap",
+      "tableScroll": {
+        "client": 1070,
+        "scroll": 1070,
+        "tab": "0"
+      }
+    },
+    "categoryMenu": {
+      "label": "按调用类别筛选 选项",
+      "options": [
+        "全部类别",
+        "HTTP 请求",
+        "编排控制",
+        "Runtime 回合",
+        "模型调用",
+        "工具执行",
+        "工作区同步",
+        "Webhook 投递"
+      ],
+      "expanded": "true"
+    },
+    "filtered": {
+      "badge": "4 / 34 条",
+      "rows": [
+        "00:37:03\t\n模型\t\n模型网关\n模型服务商\n\t\n调用模型服务商\n\t1.63 s\t已完成\t\nDeepSeek V4.1 Flash 1214\nOpenCode Go\n0.02 cr",
+        "00:37:03\t\n模型\t\n沙箱 Runtime\n模型网关\n\t\n模型网关请求\n\t1.63 s\t已完成\t\nDeepSeek V4.1 Flash 1214",
+        "00:37:02\t\n模型\t\n模型网关\n模型服务商\n\t\n调用模型服务商\n\t2.29 s\t已完成\t\nDeepSeek V4.1 Flash 1214\nOpenCode Go\n0.03 cr",
+        "00:37:02\t\n模型\t\n沙箱 Runtime\n模型网关\n\t\n模型网关请求\n\t2.29 s\t已完成\t\nDeepSeek V4.1 Flash 1214"
+      ],
+      "pressed": "模型调用",
+      "reset": true
+    },
+    "errorFilter": {
+      "badge": "4 / 34 条",
+      "rows": [
+        "00:37:03\t\n模型\t\n模型网关\n模型服务商\n\t\n调用模型服务商\n\t1.63 s\t已完成\t\nDeepSeek V4.1 Flash 1214\nOpenCode Go\n0.02 cr",
+        "00:37:03\t\n模型\t\n沙箱 Runtime\n模型网关\n\t\n模型网关请求\n\t1.63 s\t已完成\t\nDeepSeek V4.1 Flash 1214",
+        "00:37:02\t\n模型\t\n模型网关\n模型服务商\n\t\n调用模型服务商\n\t2.29 s\t已完成\t\nDeepSeek V4.1 Flash 1214\nOpenCode Go\n0.03 cr",
+        "00:37:02\t\n模型\t\n沙箱 Runtime\n模型网关\n\t\n模型网关请求\n\t2.29 s\t已完成\t\nDeepSeek V4.1 Flash 1214"
+      ],
+      "pressed": "已完成"
+    },
+    "axeDefault": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 63,
+          "details": [
+            "<span class=\"workspace-avatar\">Y</span>",
+            "<span class=\"topbar-provider\"><i class=\"live-dot\"></i>2 个模型服务商已连接</span>"
+          ]
+        }
+      ],
+      "passes": 31,
+      "incompleteNodes": 63
+    },
+    "axeMenu": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 62,
+          "details": [
+            "<span class=\"workspace-avatar\">Y</span>",
+            "<span>可用对话模型</span>"
+          ]
+        }
+      ],
+      "passes": 34,
+      "incompleteNodes": 62
+    }
+  },
+  "javascriptDialogs": [],
+  "responses": [
+    {
+      "status": 200,
+      "url": "/api/auth/status"
+    },
+    {
+      "status": 200,
+      "url": "/api/console/bootstrap"
+    },
+    {
+      "status": 200,
+      "url": "/api/console/architecture/overview?window=120"
+    },
+    {
+      "status": 200,
+      "url": "/api/console/architecture/overview?window=900"
+    }
+  ]
+}

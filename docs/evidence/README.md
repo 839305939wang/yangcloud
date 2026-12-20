@@ -1,13 +1,15 @@
 # 证据目录
 
-本目录保存可复核的视觉与机器证据（**122 个原始文件：46 张 PNG、41 张 JPEG、35 份 JSON**；连同本说明共 123 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
+本目录保存可复核的视觉与机器证据（**136 个原始文件：46 张 PNG、52 张 JPEG、38 份 JSON**；连同本说明共 137 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
 
 - 逐张说明与嵌入： [证据图册](../verification/evidence-gallery.md)。
 - 续跑自动化：在仓库根执行 `pnpm verify`。真实模型的 live 验收会花模型额度，不放进无头合同测试，记录见验收报告。
 - axe 文件是浏览器内 axe-core 4.10.2 对当时路由的结果摘要；incomplete 不等于通过。
 - v2.2-03 是合成 5xx 的演示夹具，不是真实事故；v1.0-03/04 的排队与失败卡是真实过程记录。
 
-2026-12-20 的 **v4.4.0 未保存修改离开守卫与会话本地草稿** 新增 18 件证据，全部来自最终构建、真实 Chrome、隔离的临时验收身份：
+2026-12-20 的 **v4.5.0 架构透视** 新增 14 件原始证据：`v4.5.0-architecture-live-overview.json` 是生产进程 15 分钟窗口的真实只读快照（验收一回合 Bash `printf` 与 HTTP；34 次完成、0 错/0 取消/0 活跃、8 观测节点/7 边、1 会话轨迹，排行模型/服务商 credits 0.05；只含元数据，不代表权威账单）。`v4.5.0-architecture-desktop-report.json` / `v4.5.0-architecture-mobile-report.json` 是最终构建在真实 Chrome 1440×900 / 390×844 的运行报告（23/23 与 24/24，issues/异常/非预期 API 空；含真实指针、键盘、窗口、轨迹分页、共享 Select 筛选、axe 结果）。两视口 axe violations 均空，但 color-contrast incomplete 默认/展开菜单分别桌面 63/62、手机 32/34 节点，不当通过；首次 axe 发现的图例 ARIA 角色缺陷修复后复测。11 张原始 JPEG：桌面 `v4.5.0-architecture-desktop-overview.jpg`、`topology`、`panels`、`trajectories`、`explorer`、`category-menu`；手机 `v4.5.0-architecture-mobile-overview.jpg`、`topology`、`trajectories`、`explorer`、`category-menu`（手机无单独 panels 图；全部是最终重跑原图，未拼接）。色块/动画/布局仅按报告、截图文件与所选视口验收，不代替读屏或所有模型实测。
+
+2026-12-20 的 **v4.4.0 未保存修改离开守卫与会话本地草稿（历史）** 新增 18 件证据，全部来自最终构建、真实 Chrome、隔离的临时验收身份：
 
 - 草稿：`v4.4.0-desktop-drafts-qa.json` / `v4.4.0-mobile-drafts-qa.json`（1440×900 / 390×844 各 21/21 项检查、issues 空）。记录真实输入中文/标点/换行/emoji、带作用域的本地键与精确记录、真实刷新恢复、250 ms 防抖未到即 SPA 离开时 6/8 ms 的卸载冲刷、返回后最新文字仍在、`setItem` 抛配额失败时警告并移除旧记录、以及服务端会话 idle/`updated_at`/事件/用量不变。正文是 QA 合成输入，只来自被忽略测试会话，不是生产用户内容。
 - 守卫：`v4.4.0-desktop-guards-qa.json` / `v4.4.0-mobile-guards-qa.json`（两视口各 55/55 项检查、issues 空）。实测模板、Environment、技能、记忆库/条目、部署、Webhook、API Key、新会话、会话标题、智能体路由、提示词辅助与注销/重新登录的取消/确认路径；含一次真实刷新原生 `beforeunload` 提示与无修改取消不误报。它们证明报告列出的操作，不是所有控件/浏览器的穷尽认证。

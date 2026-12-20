@@ -15,6 +15,7 @@ import { ConcurrencyGate, parseConcurrencyLimit } from './concurrency-gate.ts';
 import { getAttachment, attachmentBytes, materializeAttachments, MAX_IMAGES_PER_MESSAGE, MAX_TOTAL_IMAGE_BYTES } from './attachments.ts';
 import { workspaceDir } from './sandbox.ts';
 import { hasActiveTerminal } from './terminal-service.ts';
+import { beginArchitectureCall, cancelArchitectureTurn, type ArchitectureHandle } from './telemetry/architecture.ts';
 
 const MAX_STEPS = Number(process.env.YANGCLOUD_MAX_STEPS || 12);
 const CORE_TOOLS = ['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep'];
@@ -303,6 +304,7 @@ async function runTurn(turn: any): Promise<void> {
       let requestStartId = ''; let requestStartedAt = 0;
       const completedSteps = completedStepsForTurn(session.id, turn.id);
       const pendingTools = new Map<string, { eventId: string; name: string }>();
+      const archTools = new Map<string, { handle: ArchitectureHandle; tool: string }>();
       const freshModelAttempt = (): void => {
         msgId = newEventId(); thinkId = newEventId(); messageStarted = false; reasoningStarted = false;
         requestStartId = appendEvent(session.id, 'span.model_request_start', {}, { turnId: turn.id }).event.id;
@@ -363,13 +365,20 @@ async function runTurn(turn: any): Promise<void> {
           } else if (kind === 'tool_use') {
             const name = String(ev.name || ''); const input = ev.input && typeof ev.input === 'object' ? ev.input : {};
             const toolEvent = appendEvent(session.id, 'agent.tool_use', { name, input, evaluated_permission: 'allow' }, { turnId: turn.id });
-            pendingTools.set(String(ev.call_id), { eventId: toolEvent.event.id, name });
+            const callId = String(ev.call_id);
+            pendingTools.set(callId, { eventId: toolEvent.event.id, name });
+            // Only the allowlisted tool label and timing are observed; arguments and results are never exported.
+            const tool = [...CORE_TOOLS, 'Skill'].includes(name) ? name : '其他工具';
+            const handle = beginArchitectureCall({ workspaceId: session.workspace_id, sessionId: session.id, turnId: turn.id, category: 'tool', source: 'runtime', target: 'tools', operation: '执行工具：' + tool, meta: { tool } });
+            if (handle.id) archTools.set(callId, { handle, tool });
           } else if (kind === 'tool_result') {
             const callId = String(ev.call_id); const use = pendingTools.get(callId); pendingTools.delete(callId);
             if (!use) throw new Error('Runtime 返回了没有对应 tool_use 的工具结果。');
             const raw = String(ev.text || '');
             const outText = raw.length > 60000 ? raw.slice(0, 60000) + '\n…（输出已截断）' : raw;
             const isError = !!ev.is_error; const name = String(ev.name || use.name);
+            const archUse = archTools.get(callId); archTools.delete(callId);
+            archUse?.handle.finish(isError ? 'error' : 'ok', { tool: archUse.tool, is_error: isError });
             appendEvent(session.id, 'agent.tool_result', { tool_use_id: use.eventId, content: [{ type: 'text', text: outText }], is_error: isError }, { turnId: turn.id });
             addChatMessage(session.id, turn.id, { role: 'tool', tool_call_id: callId, name, content: (isError ? '[tool error]\n' : '') + (outText.length > 30000 ? outText.slice(0, 30000) + '\n…（截断）' : outText) });
           }
@@ -400,6 +409,7 @@ async function runTurn(turn: any): Promise<void> {
     }
   } finally {
     try {
+      cancelArchitectureTurn(session.workspace_id, turn.id);
       if (capabilityToken) revokeModelCapability(capabilityToken);
       const sFinal = get<any>('SELECT model_credits, sandbox_runtime_credits, tool_credits FROM sessions WHERE id = ?', session.id);
       if (sFinal && Number(sFinal.model_credits || 0) > 0) emitUsage(session.id, turn.id);

@@ -1,6 +1,6 @@
-# 控制台 API 参考（Console API v4.3）
+# 控制台 API 参考（Console API v4.5）
 
-> 面向自托管控制台前端、同源集成脚本与运维自动化的 HTTP 接口速查。它始终绑定**当前登录身份所在的工作区**，与公开的 Cloud API 共享数据库和领域服务，但不是另一套外部租户协议。字段与行为按 v4.4.0 源码核对（v4.4 的离开确认与本地会话草稿为浏览器行为，不新增控制台 API；v4.3 提示词辅助为独立 Cloud API，见[提示词辅助参考](api-prompt-assist.md)）；未实现的能力不在此文档中。相关：[Cloud API 入口](api.md)、[API 约定](api-conventions.md)、[安全边界](api-boundaries.md)、[控制台设计](../design/console-design.md)。
+> 面向自托管控制台前端、同源集成脚本与运维自动化的 HTTP 接口速查。它始终绑定**当前登录身份所在的工作区**，与公开的 Cloud API 共享数据库和领域服务，但不是另一套外部租户协议。字段与行为按 v4.5.0 源码核对（v4.5 新增只读架构透视 `/api/console/architecture/overview`；v4.4 的离开确认与本地会话草稿为浏览器行为，不新增控制台 API；v4.3 提示词辅助为独立 Cloud API，见[提示词辅助参考](api-prompt-assist.md)）；未实现的能力不在此文档中。相关：[Cloud API 入口](api.md)、[API 约定](api-conventions.md)、[安全边界](api-boundaries.md)、[控制台设计](../design/console-design.md)。
 
 ## 1. 适用范围与选择建议
 
@@ -238,6 +238,18 @@ curl -sS -b cookies.txt "$BASE/api/console/observability/logs?page=1&page_size=5
 
 `POST /api/console/agents/prompt-assist` 是受认证与同源写校验的 Console 内部路由，不是 Cloud 资源创建。校验通过后返回 `text/event-stream`，典型事件为 `delta`、`done`、`error`（含 typed error 与超时）；完整请求字段/上限、错误形状和记账边界见[提示词辅助 API](./api-prompt-assist.md)，不要在未检查 `response.ok`/错误事件时把流当作成功结果。
 
+### 10.4 架构透视（v4.5.0）
+
+`GET /api/console/architecture/overview?window=120` 返回**当前登录工作区**的只读运行态快照，要求控制台认证且遵守同源/租户隔离。`window` 可省略（默认 120），否则必须是 **30–900 的整数秒**；非整数、越界等返回 400。窗口决定完成调用的节律桶与聚合范围，不表示数据会持久保存到该时长。
+
+```bash
+curl -sS -b cookies.txt "$BASE/api/console/architecture/overview?window=300"
+```
+
+- 顶层：`generated_at`、`window{seconds,from,to}`、`summary`（窗口内完成调用、成功、失败、取消、活跃、error_rate_pct、已观测节点/边、会话数、淘汰与留存数）、`series{bucket_seconds,buckets[{from,to,calls,errors,cancelled,avg_ms,max_ms}]}`、`categories`、`top{models,tools,providers}`、`nodes`、`edges`、`calls`（窗口内最新完成的受限记录，默认最多 300 条且 `calls_truncated` 标记截断）、`active`（进行中调用）、`sessions`（有真实调用的受限轨迹摘要）、`inventory` 与 `limits`。
+- `summary.error_rate_pct` 的分母是窗口内完成调用，不含仍在执行或已取消。`active` 不计入完成延迟。`calls` 是最近有限的完成记录预览（默认最多最新 300 条；超出时标记 `calls_truncated`）；界面调用流水仅对这份快照在浏览器内筛选和分页，不提供全量回溯，也不能把该预览或仪表盘排行当审计账单。
+- `nodes` 和 `edges` 只包含观测到调用或仍有活跃调用的真实节点/关系；`inventory` 的模型目录、可用对话模型、服务商、注册工具数量是库存，不代表每个模型或工具已执行或通过。`top.models` 和 `top.providers` 的 `credits` 是观测元数据，**不是用量账本权威**；预算、账单以 `/usage` 账本与 `total_credits` 为准。
+- 记录仅白名单运行元数据（如类别、来源/目标、操作代码、耗时、结果、模型/服务商 id、tokens、credits、HTTP 方法/状态等），不含提示词、工具参数或返回内容、URL、密钥、Cookie 或错误原文。数据只在当前 Node 进程内存按工作区保留：每工作区最多 600 条完成、96 条活跃、64 桶，活跃 TTL 30 分钟，窗口最多 900 秒；LRU、重启或淘汰后不可回补。实现边界与测试见 [ADR-0029](../decisions/0029-architecture-perspective.md) 与[用户指南](../guide/user-guide.md)。
 ## 11. 终端审计元数据
 
 `GET /api/console/sessions/:sessionId/terminals?limit=20` 返回某会话在本工作区的终端租约审计摘要 `{data,total}`。`limit` 会被有限数截断并夹到 `1..100`，非法或缺失回退到 20，而不是返回 400；会话不存在/跨租户为 404。记录不含用户键入内容或终端输出。交互式 WebSocket 终端、租约互斥和 PTY 行为由控制台前端连接受控服务完成，不属于这个只读端点；边界见[安全模型](../reference/security-model.md)与[运维手册](../operations/runbook.md)。

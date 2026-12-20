@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import { streamChat, GatewayError } from './gateway.ts';
 import { getModelInfo, estimateCredits } from './model-catalog.ts';
 import { decodeStrictBase64, inspectImage, supportsImage, IMAGE_MIME_TYPES, MAX_IMAGES_PER_MESSAGE, MAX_IMAGE_BYTES, MAX_TOTAL_IMAGE_BYTES } from './attachments.ts';
+import { beginArchitectureCall } from './telemetry/architecture.ts';
 
 /**
  * Host-only Model Gateway for the sandbox Runtime.
@@ -171,20 +172,35 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse): Prom
   res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
   const ac = new AbortController(); res.on('close', () => { if (!res.writableEnded) ac.abort(); });
   const write = (obj: any) => { if (!res.writableEnded && !res.destroyed) { try { res.write(JSON.stringify(obj) + '\n'); } catch {} } };
+  const info = getModelInfo(cap.modelKey);
+  const modelName = String(info?.name || info?.id || cap.modelKey);
+  const providerName = String(info?.provider_name || info?.provider || '未知服务商');
+  // Two spans for one provider call: Runtime→Gateway (capability boundary) and
+  // Gateway→provider (actual upstream). No prompt, output, key or raw error is attached.
+  const inbound = beginArchitectureCall({ workspaceId: cap.workspaceId, sessionId: cap.sessionId, turnId: cap.turnId, category: 'model', source: 'runtime', target: 'gateway', operation: '模型网关请求', meta: { leg: 'runtime_request', model: modelName, model_key: cap.modelKey } });
+  const upstream = beginArchitectureCall({ workspaceId: cap.workspaceId, sessionId: cap.sessionId, turnId: cap.turnId, category: 'model', source: 'gateway', target: 'provider', operation: '调用模型服务商', meta: { leg: 'provider', provider: providerName, model: modelName, model_key: cap.modelKey } });
   try {
     const streamed = await streamChat({ modelKey: cap.modelKey, messages, tools, signal: ac.signal,
       onDelta: (kind, text) => write({ type: 'delta', kind, text }) });
     // Mirror the host usage ledger exactly so the sandbox budget and DB agree.
-    const info = getModelInfo(cap.modelKey);
     const listCost = Number(streamed.usage.list_cost_usd);
     let credits = 0;
     if (Number.isFinite(listCost) && listCost >= 0) credits = floor2(listCost * 100);
     else if (info) credits = floor2(estimateCredits(info, streamed.usage.input_tokens, streamed.usage.cached_input_tokens, streamed.usage.output_tokens).credits);
+    upstream.finish('ok', {
+      input_tokens: Number(streamed.usage.input_tokens || 0), output_tokens: Number(streamed.usage.output_tokens || 0),
+      cached_tokens: Number(streamed.usage.cached_input_tokens || 0), credits,
+      finish_reason: String(streamed.finish_reason || 'stop'),
+    });
+    inbound.finish('ok');
     write({ type: 'done', result: { content: streamed.content, reasoning: streamed.reasoning, tool_calls: streamed.toolCalls, finish_reason: streamed.finish_reason,
       usage: streamed.usage, credits, request_id: streamed.request_id, model: streamed.model } });
     res.end();
   } catch (e: any) {
     const ge = e instanceof GatewayError ? e : new GatewayError(String(e?.message || e), { code: 'model_request_failed_error' });
+    const outcome = ac.signal.aborted ? 'cancelled' : 'error';
+    const errorMeta = { error_code: String(ge.code || 'model_request_failed_error'), ...(ge.status ? { http_status: ge.status } : {}) };
+    upstream.finish(outcome, errorMeta); inbound.finish(outcome, errorMeta);
     if (ac.signal.aborted) { try { res.end(); } catch {} return; }
     write({ type: 'error', error: { code: ge.code, message: ge.message, retryable: ge.retryable, ...(ge.status ? { status: ge.status } : {}) } });
     res.end();

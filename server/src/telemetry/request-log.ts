@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import type express from 'express';
+import { observeArchitectureCall } from './architecture.ts';
 
 /**
  * Structured HTTP request logs: one redacted JSON line per finished (or aborted)
@@ -113,7 +114,7 @@ export function requestLoggingMiddleware(): express.RequestHandler {
         const duration = Number(process.hrtime.bigint() - started) / 1e6;
         const length = Number(res.getHeader('content-length') || 0);
         const actor: RequestLogActor = locals.telemetryActor === 'session' || locals.telemetryActor === 'api_key' ? locals.telemetryActor : 'anonymous';
-        enqueue({
+        const entry: RequestLogEntry = {
           ts: new Date().toISOString(), event: 'http_request', level: status >= 500 ? 'error' : 'info',
           kind: originalPath.startsWith('/api/') ? 'api' : 'web',
           request_id: requestId, method: String(req.method || '').toUpperCase(), path: originalPath,
@@ -123,7 +124,21 @@ export function requestLoggingMiddleware(): express.RequestHandler {
           error_code: typeof locals.telemetryErrorCode === 'string' ? locals.telemetryErrorCode.slice(0, 80) : null,
           error_type: typeof locals.telemetryErrorType === 'string' ? locals.telemetryErrorType.slice(0, 80) : null,
           aborted: !!aborted,
-        });
+        };
+        enqueue(entry);
+        // Architecture perspective reuses redacted route metadata only. Its own polling
+        // and SSE streams are omitted so looking at the instrument does not become the signal.
+        if (entry.kind === 'api' && entry.workspace_id && actor !== 'anonymous'
+          && !entry.path.startsWith('/api/health') && !entry.path.startsWith('/api/console/architecture')
+          && !entry.path.endsWith('/events/stream')) {
+          const endedMs = Date.now();
+          observeArchitectureCall({
+            workspaceId: entry.workspace_id, category: 'http', source: actor === 'api_key' ? 'external_api' : 'console', target: 'api',
+            operation: entry.method + ' ' + entry.route, startedMs: endedMs - duration, endedMs,
+            durationMs: Math.round(duration), outcome: aborted ? 'cancelled' : entry.status >= 400 ? 'error' : 'ok',
+            meta: { http_method: entry.method, http_status: entry.status, route: entry.route, request_id: entry.request_id },
+          });
+        }
       } catch (e) { console.error('[telemetry] could not record request:', errorText(e)); }
     };
     res.once('finish', () => finalize(false));

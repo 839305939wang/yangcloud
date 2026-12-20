@@ -1,6 +1,6 @@
 # 前端架构：分层组件与按职责组织
 
-> 结构基线 **v2.2.0**（后续沿用；当前产品 **v4.4.0**）。v2.6/v2.7 为后端恢复与准入加固；v2.8.0 在既有会话 feature 中加入图片附件输入与持久显示；**v2.9.0 在同一会话 feature 增加懒加载 xterm 终端面板与 useSessionTerminal hook，不新增页面或路由**。 · **v3.0.0 交互质量加固在同层内完成**：共享 `ui/Modal.tsx` 管顶层栈/inert/Tab循环/焦点归还，页面仅复用；`Agents.tsx` 自持单开受控菜单，`Files.tsx` 以 pendingSwitch 统一文件/工作区 dirty 确认，`Overview.tsx`/`styles.css`/`observability/panels.tsx`/`ui/Copy.tsx` 只为既有页面调整布局与语义，无新路由或状态库。验收与未覆盖边界见 [ADR-0023](../decisions/0023-interaction-visual-hardening.md)。**v4.1.0** 将控制台所有集合列表接入共享 `ui/Pagination.tsx` 与 `features/pagination.ts` 的取数/页码 hooks，不新增路由或状态库。**v4.4.0** 引入全局共享 `unsaved.tsx` 离开守卫（数据路由 blocker、嵌套关闭确认、原生 beforeunload）与 Composer 本地纯文字草稿（`session-draft.ts`/`useSessionDraft.ts`），不改变路由表或 API。 · 返回 [文档中心](../README.md) · 相关：[交互与视觉设计](../design/console-design.md)、[系统总览](./system-overview.md)、[模块边界](./module-boundaries.md)、[ADR-0008 设计系统](../decisions/0008-console-design-system.md)、[ADR-0021 图片多模态](../decisions/0021-multimodal-image-input.md)。
+> 结构基线 **v2.2.0**（后续沿用；当前产品 **v4.5.0**）。v2.6/v2.7 为后端恢复与准入加固；v2.8.0 在既有会话 feature 中加入图片附件输入与持久显示；**v2.9.0 在同一会话 feature 增加懒加载 xterm 终端面板与 useSessionTerminal hook，不新增页面或路由**。 · **v3.0.0 交互质量加固在同层内完成**：共享 `ui/Modal.tsx` 管顶层栈/inert/Tab循环/焦点归还，页面仅复用；`Agents.tsx` 自持单开受控菜单，`Files.tsx` 以 pendingSwitch 统一文件/工作区 dirty 确认，`Overview.tsx`/`styles.css`/`observability/panels.tsx`/`ui/Copy.tsx` 只为既有页面调整布局与语义，无新路由或状态库。验收与未覆盖边界见 [ADR-0023](../decisions/0023-interaction-visual-hardening.md)。**v4.1.0** 将控制台所有集合列表接入共享 `ui/Pagination.tsx` 与 `features/pagination.ts` 的取数/页码 hooks，不新增路由或状态库。**v4.4.0** 引入全局共享 `unsaved.tsx` 离开守卫（数据路由 blocker、嵌套关闭确认、原生 beforeunload）与 Composer 本地纯文字草稿（`session-draft.ts`/`useSessionDraft.ts`），不改变路由表或 API。 · 返回 [文档中心](../README.md) · 相关：[交互与视觉设计](../design/console-design.md)、[系统总览](./system-overview.md)、[模块边界](./module-boundaries.md)、[ADR-0008 设计系统](../decisions/0008-console-design-system.md)、[ADR-0021 图片多模态](../decisions/0021-multimodal-image-input.md)。
 
 控制台是 React 19 + React Router 7 + Vite 6 的单页应用，源码在 web/src。没有引入 Redux、Zustand、CSS-in-JS 或重型组件库；全局共享仅限于登录状态、启动数据、toast，其余状态靠页面与 feature hook 自己持有。以下结构来自 v2.1 的组件化重构并在 v2.2 新增观测 feature 后沿用。
 
@@ -41,8 +41,9 @@ web/src/
   features/
     session/           13 个模块：纯模型、控制器、聊天/时间线/输入/右栏/弹窗/工具条、终端、本地草稿
     observability/     4 个模块：DTO/格式化、两个数据 hook、面板、请求日志浏览器
-  pages/               19 个文件：17 页面 + SessionDetail 薄组合 + NewSessionModal
-  styles.css           单一全局样式表（2193 行；见 §6 取舍）
+    architecture/      8 个模块：DTO、轮询 hook、拓扑、节点透视、节律排行、轨迹、调用流水
+  pages/               20 个文件：18 页面 + SessionDetail 薄组合 + NewSessionModal
+  styles.css           单一全局样式表（2533 行；v4.4 验收快照 2193 行；见 §6 取舍）
 ```
 
 ## 2. 启动、认证与路由
@@ -51,7 +52,7 @@ web/src/
 
 - 认证 endpoint 封装在 **authApi**，路径前缀 /api/auth；不把旧 `yc_console=1` 开发 Cookie 当登录（该机制已删除）。Cookie `yc_session` 是 HttpOnly，浏览器脚本读不到，fetch 自动 `credentials: 'include'`。
 - 任何非 auth 请求收到 401 时，api.ts 派发 `AUTH_UNAUTHORIZED_EVENT`，AppProvider 清空 boot/auth 回到登录门；退出先经 `useGuardedAction()`：有未保存编辑时取消保留现场，确认才放弃编辑并继续 POST /api/auth/logout 撤销会话回登录（本地会话文字草稿不属于该放弃集合）。当前会话不提供成员切换或 RBAC 管理界面。
-- **路由表是唯一清单**：`APP_ROUTES` 映射 18 条页面路径：/、/templates、/agents、/agents/new、/agents/:id、/sessions、/sessions/:id、/deployments、/environments、/files、/skills、/memory、/api-keys、/models、/usage、/observability、/webhooks、/api-reference，再加末尾 `*` 404 fallback。共 19 条路由记录（18 页面模式 + 1 fallback），以 routes.tsx 为准。
+- **路由表是唯一清单**：`APP_ROUTES` 映射 19 条页面路径：/、/templates、/agents、/agents/new、/agents/:id、/sessions、/sessions/:id、/deployments、/environments、/files、/skills、/memory、/api-keys、/models、/usage、/observability、/architecture、/webhooks、/api-reference，再加末尾 `*` 404 fallback。共 20 条路由记录（19 页面模式 + 1 fallback），以 routes.tsx 为准。
 - `navigation.tsx` 存五组导航（开始、智能体平台、资源、配置、可观测性）与 `crumbsFor(pathname)`。新增页面需要同时加 routes、NAV_GROUPS、crumbsFor 和页面本身。
 - 断点 <=1200 时固定侧栏收起为抽屉（#app-sidebar）；顶栏菜单按钮带 aria-controls/aria-expanded，Esc、遮罩点击、选择导航链接均关闭；活动导航项在路由切换时滚入可见区。
 
@@ -64,10 +65,10 @@ web/src/
 | Session | Sessions、SessionDetail、NewSessionModal | 列表筛选新建；详情是 **薄组合层**，实际由 features/session 实现（见 `4） |
 | 资源 | Environments、Files、Skills、Memory | Files 选择 Session 后读 /api/console/files；文件树/编辑器拆分；其余为卡片/行式 CRUD 页面 |
 | 自动化 | Deployments、Webhooks | 部署表单/运行状态；Webhook 编辑与事件多选、Secret、投递历史与自动暂停原因 |
-| 可观测 | Observability、Usage、Models、ApiReference | 观测页是 /observability 控制器+面板+日志浏览器；Usage 是成本与历史；Models 是 40 模型目录与刷新；API Reference 是可折叠端点文档 |
+| 可观测 | Observability、Architecture、Usage、Models、ApiReference | 观测页是 /observability 控制器+面板+日志浏览器；Architecture 读取真实运行态聚合展示拓扑/节律/轨迹/调用流水；Usage 是成本与历史；Models 是 40 模型目录与刷新；API Reference 是可折叠端点文档 |
 | 登录 | AuthPage | 独立全屏左右版式，不经 App Shell；setup/login/register 三模式 |
 
-页面目录当前 19 个文件：Agents、AgentEditor、ApiKeys、ApiReference、AuthPage、Deployments、Environments、Files、Memory、Models、NewSessionModal、Observability、Overview、SessionDetail、Sessions、Skills、Templates、Usage、Webhooks。无需为每个页面造 feature 文件夹；只有存在多组件共享状态/复杂交互的域（Session、Observability）才提取 features。
+页面目录当前 20 个文件：Agents、AgentEditor、ApiKeys、ApiReference、Architecture、AuthPage、Deployments、Environments、Files、Memory、Models、NewSessionModal、Observability、Overview、SessionDetail、Sessions、Skills、Templates、Usage、Webhooks。无需为每个页面造 feature 文件夹；只有存在多组件共享状态/复杂交互的域（Session、Observability）才提取 features。
 
 ## 4. 深入 Session 与可观测 feature
 
@@ -84,6 +85,12 @@ web/src/
 - `model.ts`：窗口枚举 OBS_WINDOWS、Overview/Log/Runtime/Process 类型与 msText、pctText、bytesText、bucketTime、fullTime、statusClass、actorLabel 等纯格式化。`useObservability.ts`：`useObservabilityOverview(windowMinutes, refreshToken)` 与 `useRequestLogs(filters, refreshToken)`；使用 AbortController+请求序号防竞态、日志筛选 240ms 防抖、刷新时保留旧数据并显示 refreshing，reset/retry 接口。
 - `panels.tsx`：健康卡、指标卡、流量柱/延迟、运行时、路由明细、近时错误等展示块。`RequestLogExplorer.tsx`：只在后端过滤/分页请求日志（limit、q、method、status_class），不是把全量日志拖到浏览器筛选。
 - 页面 `Observability.tsx` 只选择 window、tick 刷新、组合这些组件；任何字段形状以后端 overview JSON 为准。可观测数据仅在已登录当前工作区范围内。
+
+**Architecture**（web/src/features/architecture，v4.5.0，[ADR-0029](../decisions/0029-architecture-perspective.md)）：
+
+- `model.ts` 是纯 DTO/格式化与窗口常量，`useArchitecture.ts` 4 秒轮询只读 `GET /api/console/architecture/overview?window=…`（仅页面可见时、AbortController、可见性恢复立即刷新、切窗丢弃旧值、失败保留上次成功数据并显示错误）。无新全局 store、无 WebSocket、不向服务端写演示数据。
+- `TopologyMap.tsx` 以五层定位的 HTML 按钮节点叠加在 SVG 连线上，只为实际观测到调用的节点/边绘制；支持指针/Tab/Enter 选点、相邻节点、图例与 respects `prefers-reduced-motion`（关闭流线动画）。`NodeInspector.tsx` 展示选中实体的聚合与相邻路径；`SignalBoard.tsx` 显示有界调用节律与模型/工具/服务商排行；`SessionTrajectories.tsx` 用真实活动标记展示会话/类别/状态，不伪造时长；`CallExplorer.tsx` 复用共享 Select/Pagination 做类别/结果/搜索过滤与客户端分页，数据范围只限快照 `calls`（最近最多 300 条，截断有标记）。
+- 页面只选窗口并组装只读展示。视觉上拓扑是暖白页面内的墨绿画板，其余为卡片/表格/图表同一设计系统；手机拓扑在可聚焦的内部横滚容器，流水表自身横滚且分页不溢出页面。后端只提供受限元数据聚合，不把原始提示词、工具参数/结果、URL 或密钥送给前端。详见[架构透视指南](./architecture-perspective.md)与[真实验收](../verification/acceptance-report.md)。
 
 ## 5. 数据流与状态边界
 

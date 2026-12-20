@@ -134,6 +134,9 @@ async function extractZip(archive: Buffer): Promise<SkillFile[]> {
   });
 }
 
+/** Extract a previously validated immutable version archive for sandbox installation (CRC, sizes and safe paths enforced). */
+export async function extractSkillArchive(archive: Buffer): Promise<SkillFile[]> { return extractZip(archive); }
+
 function shapePackage(files: SkillFile[], archive: Buffer, displayTitle?: string): SkillPackage {
   const seen = new Set<string>(); let total = 0;
   for (const f of files) { f.path = safeSkillPath(f.path); if (seen.has(f.path)) throw new SkillPackageError('技能包包含重复路径：' + f.path); seen.add(f.path); total += f.data.length; if (total > SKILL_UNCOMPRESSED_MAX) throw new SkillPackageError('技能包解压后超过 50MB 上限。'); }

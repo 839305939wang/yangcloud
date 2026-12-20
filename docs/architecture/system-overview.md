@@ -1,94 +1,116 @@
-# 系统总览：单节点生产化的结构
+# 系统总览：沙箱中心化的单节点云 Agent（v2.4.0）
 
-> 当前实现 **v2.3.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[运行时流程](./runtime-flows.md)、[数据模型](./data-model.md)、[前端架构](./frontend-architecture.md)、[模块边界](./module-boundaries.md)。
+> 当前实现 **v2.4.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[沙箱运行时架构](./sandbox-runtime.md)、[运行时流程](./runtime-flows.md)、[数据模型](./data-model.md)、[模块边界](./module-boundaries.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)。
 
-YangCloud 是一个**单进程、单节点、本地优先**的全栈 TypeScript 应用。浏览器（React 19 SPA）通过 HTTP API 与 SSE 和 Express 5 服务通信；服务内组合领域路由与服务，使用 Node 原生 SQLite 持久化，派生 Docker 沙箱执行 Bash，其余文件工具直接在宿主投影工作区读写，并调用 OpenCode Go 与 DeepSeek 官方模型；v2.3.0 增加不可变 Skill 版本包与按需激活。可观测性同样内置：每个 API 请求有 request ID 与脱敏 JSONL 日志，/observability 从日志与数据库派生视图。
+YangCloud 是一个**单进程宿主控制面 + 每会话独立 Docker 沙箱**的全栈 TypeScript 应用。浏览器通过同源 HTTP API/SSE 连接 Express 5；控制面以 Node 原生 SQLite 持久化身份、租户、事件、状态、用量与配置。**Agent Runtime、模型循环、全部内建工具以及技能包文件都在该会话的容器里**；模型推理仍由外部 OpenCode Go / DeepSeek 官方服务完成。容器只拿短期能力令牌，真实 provider key 仅在宿主内部的 Model Gateway 使用。
 
-![系统架构：浏览器、API 进程、SQLite/文件、Docker 沙箱、模型服务商与 Webhook 接收端](../diagrams/06-system-architecture.png)
-
-*图 6 · 系统上下文与信任边界。实线是当前实现的数据/控制流；外部服务是网络依赖。*
+> 图 6/7/8 是 v2.3 及以前的设计快照，保留用于演进对照；当前进程、信任边界、时序与工具执行位置以下文、[沙箱运行时架构](./sandbox-runtime.md) 及 ADR-0017 为准。
 
 ## 1. 设计原则
 
-1. **单写者与本地状态**：SQLite（WAL、外键）保存控制面；文件放 data/workspaces/；图文证据在仓库 docs/evidence 不进运行时。无需 PostgreSQL/Redis/MinIO 才能跑起来。
-2. **先正确再分布式**：不假装高可用；不做微服务/多副本租约。可恢复的 queued turn 与 due webhook 在单进程重启语义内处理。
-3. **边界清楚**：入口只做生命周期；app.ts 管横切；routes/* 是 HTTP 形状；services/* 跨路由流程；runner/sandbox/gateway/events/webhooks 等设施单独模块；前端通过 ui/layout/features 分层。
-4. **身份贯穿**：认证建立工作区上下文，租户过滤不是 UI 隐藏；输出错误用统一信封并带 request id。
-5. **可观测不是外挂**：请求日志是运行时主线，指标与日志 API 既服务控制台也服务排障。
+1. **控制面与执行面分离**：宿主拥有认证、租户过滤、生命周期、事件账本、上下文、usage、配置与密钥；沙箱拥有每轮 Agent 行为与文件/命令执行。
+2. **单写者先正确**：SQLite WAL 与文件系统命名卷保住单机可靠性；不假装高可用，也不将宿主机写者或密钥塞进模型沙箱。
+3. **能力最小化**：每个 turn 的 Model Gateway bearer 能力有 TTL、次数、模型绑定并可撤销；真实 provider key 不进入容器、命令行或工具环境变量。
+4. **可核对的事实**：事件账本、用量账本和工具事件 id 关联是权威；模型最后的自然语言只是输出之一。
+5. **可观测与文档可验证**：每个请求有 request id 与脱敏 JSONL；每次发布经类型、契约、Skill、Runtime Docker、架构、构建与文档检查。
 
-## 2. 进程与端口
+## 2. 进程与组件地图
 
-| 组件 | 位置/入口 | 职责 |
+```text
+浏览器（React 19 / Vite 构建）
+        │ HTTP + SSE
+        ▼
+宿主 Node 22 单进程
+  ├─ Express 5 App：日志→JSON→安全头→同源写校验→认证/租户→API
+  ├─ Console / Cloud routes → services → SQLite WAL / usage / events
+  ├─ runner.ts：领取 turn、签发能力、消费 Runtime 协议并持久化、计费、取消
+  ├─ runtime-supervisor.ts：沙箱准备、资产安装、NDJSON、超时/强杀、卷同步
+  ├─ Model Gateway（仅内部 HTTP）：验证能力 → streamChat → 外部模型服务商
+  ├─ Webhook outbox worker + 部署时钟 + 孤儿清理 + request log
+  └─ Docker Engine
+        ▼
+每 Session 一个 Docker 沙箱（yc-sbx-<sid>）+ named volume yc-vol-<sid>
+  ├─ 可信 Agent Runtime（容器内 root-only 只读代码）
+  ├─ 技能目录（每轮解析绑定、只读安装）
+  ├─ /workspace 可写卷
+  └─ 不受信工具子进程（Bash uid1000/独立进程组、文件工具）
+```
+
+| 组件 | 位置 | 当前职责 |
 |---|---|---|
-| 进程入口 | server/src/index.ts | 初始化数据库、恢复中断 turn、启动 Webhook worker 与部署时钟、监听、优雅关闭 |
-| 应用组合 | server/src/app.ts | 请求日志→JSON→安全头/同源写校验→健康探针→API 挂载→404→统一错误信封→静态资源 |
-| Cloud API | server/src/routes/cloud/* | /api/v1/cloud：agents、sessions、events/SSE、environments、版本化 skills、memory_stores、models |
-| Console API | server/src/routes/console/* | /api/console：bootstrap、dashboard、usage、files、api-keys、deployments、templates、webhooks、observability |
-| 认证路由 | server/src/auth.ts | /api/auth：status/setup/register/login/logout，Cookie 会话与失败限流 |
-| 模型网关 | server/src/gateway.ts + model-catalog.ts | 目录、可用性、流式 chat completions、usage 解析、错误分类重试语义 |
-| 执行器 | server/src/runner.ts + sandbox.ts + events.ts + services/skill-service.ts | 取 turn、解析并冻结本轮技能、流式调用模型、Bash/宿主文件/Skill 分派、取消/恢复、事件与 ledger |
-| 集成 | server/src/webhooks.ts + deployment 服务 | outbox、签名、SSRF 校验、重试/暂停 worker；部署到期与并发守卫 |
-| 可观测 | telemetry/request-log.ts、runtime.ts、services/observability-service.ts、routes/console/observability.ts | 请求 ID、JSONL、健康探针、聚合与日志过滤、运行态与进程快照 |
-| 数据访问 | server/src/db.ts、tenant.ts、serialize.ts | 原生 DatabaseSync；工作区上下文；对外形状与内部行分离 |
-| 前端 | web/src（React 19 SPA）+ Vite | 18 页面路由，store/api/types，ui/、layout/、features/session、features/observability、pages/ |
-| 沙箱镜像 | sandbox/Dockerfile + build.sh | yangcloud-sandbox:latest：Node、Python3、bash、git、ripgrep、jq 等 |
-| 契约测试与守护 | tests/contract.test.ts、tests/skills.test.ts、scripts/check-architecture.mjs、scripts/check-docs.mjs | 25 项隔离端到端合同测试 + 9 项版本化技能/快照/运行时隔离测试、模块依赖守卫、文档检查 |
+| 服务入口 | `server/src/index.ts` | 初始化 DB、恢复 turns、启动内部 Model Gateway、Webhook worker、部署定时与监听；关闭时取消运行并释放资源 |
+| 应用组合 | `server/src/app.ts` | 请求日志→4MiB JSON→安全头→同源写校验→health→auth/cloud/console→静态 SPA→统一错误信封 |
+| 认证与租户 | `auth.ts`、`tenant.ts` | cookie/Bearer、工作区身份、scrypt 登录、过期会话、同源 Origin 写校验；授权查询限定 workspace |
+| 领域路由/服务 | `routes/cloud`、`routes/console`、`services` | Cloud Managed API 与管理 API；租户隔离、分页、校验；共享业务服务 |
+| Runner | `runner.ts`、`runtime-supervisor.ts` | 宿主只做 turn 协调、能力签发、事件/账本/状态持久化；Runtime 责任在容器；超级监督器解析协议和同步 |
+| 沙箱与 Runtime | `sandbox.ts`、`sandbox/runtime/agent-runtime.mjs`、`sandbox/Dockerfile` | revision 4 容器、卷、只读根、技能安装、隔离工具；运行模型循环与六类工具 |
+| Model Gateway | `model-gateway.ts`、`gateway.ts`、`model-catalog.ts` | 宿主内网入口、能力校验与撤销；真实 provider 凭据与流式 chat completions/usage/错误语义 |
+| Webhook/部署 | `webhooks.ts`、`services/deployment-service.ts`、相关 routes | outbox、HMAC 签名、SSRF 防空、重试/暂停；部署定时并发守卫 |
+| 可观测 | `telemetry/request-log.ts`、`runtime.ts`、`services/observability-service.ts`、`routes/console/observability.ts` | 请求关联、脱敏 JSONL、探针、聚合与日志筛选；导出 runtime/运行态 |
+| 数据访问 | `db.ts`、`tenant.ts`、`serialize.ts` | SQLite 原生 Driver、迁移、显式 workspace 条件、行/API 形状 |
+| 前端 | `web/src` | 18 个路由、暖白墨绿自有设计系统、共享自绘 Select、会话 SSE/事件卡；无重型 UI/state 库 |
+| 测试与守卫 | `tests/contract.test.ts`、`skills.test.ts`、`runtime.test.ts`、`scripts/{check-architecture,check-docs,render-docs-diagrams}.mjs` | 25 合同 + 9 Skill + 4 Runtime 真实 Docker 隔离测试；模块边界、文档/图示校验 |
 
-默认绑定 **127.0.0.1:4310**（PORT/HOST 可覆盖）。前端构建产物 web/dist 由同一进程静态托管，/api 与页面同源，避免两套部署源；开发时仍用同一 tsx 入口不热重载（修改前端后 pnpm build 刷新；修改服务端需重启）。
+默认绑定 **127.0.0.1:4310**（`PORT`/`HOST`）。Vite 生产产物 `web/dist` 由同一进程托管。开发不自动热重载；服务端需重启，前端重建后刷新。Model Gateway 使用内部 HTTP 独立端口（默认 ephemeral），不应原样暴露到不可信网络。
 
-## 3. 一条请求如何穿过系统
+## 3. 一条消息经过哪些边界
 
-1. **入口**：requestLoggingMiddleware 控制最外层，先接受/生成 x-request-id（合法入站保留），捕获 response 结束时间、状态、字节；即使后续 JSON 解析失败也能记录同一 ID。
-2. **横切**：express.json 4MB 上限→安全头（CSP、X-Frame-Options DENY、nosniff、no-referrer、permissions-policy 等）→写请求同源 Origin 校验→health 与 API 路由。
-3. **认证**：/api/health 与 /api/health/live、/ready 公开；/api/auth 自处理 Cookie；其余 console/cloud 经 authenticate 接受 yc_session Cookie 或 Bearer/x-api-key。认证设置 workspace 上下文，后续查询按 workspace_id 限定。
-4. **路由**：域 router 校验请求形状并调 services / SQL；输出序列化 JSON（可能为分页信封）；错误抛 AppError 到统一错误处理生成 {type:'error',request_id,error:{...}}。
-5. **记录**：请求结束写 JSONL（ts、method、path、归一 route、status、duration_ms、bytes、actor、workspace_id、error_code/type、aborted 等，不含敏感/原始负载）。观测 API 从日志与 DB 实时聚合。
-6. **UI**：SPA store 先取 /api/auth/status 再在已登录时 /api/console/bootstrap；页面经 consoleApi/cloudApi 调接口；会话详情另接 SSE 与轮询兜底，并在收到新事件时合并去重。
+1. **API 接受**：认证/租户校验后，`POST /api/v1/cloud/sessions/:id/events` 写用户消息与 queued turn，快速返回；执行异步发生在之后。
+2. **取 turn 与签发能力**：Runner 冻结本轮 Agent 配置/版本绑定并解析可用技能；计算最大模型步数与预算；为本次 turn 申请短期 Model Gateway capability。
+3. **沙箱准备**：Supervisor 异步 `ensureSandbox`，将宿主工作区投影同步至 named volume，安装本轮 runtime 与解析到的技能版本到只读 tmpfs，随后用 `docker exec` 启动容器内 Runtime 并写 `init` 协议帧。
+4. **容器内模型循环**：Runtime 构造系统提示并调模型：工具与历史在容器内管理，通过 `/v1/chat` 以 Bearer capability 发往宿主 Gateway。Gateway 将已校验请求交给宿主 provider 适配器，返回流式 NDJSON；runtime 决定继续工具/完成/取消。
+5. **持久化与流式 UI**：宿主 Supervisor 解析 stdout NDJSON，Runner 将其映射到持久事件、chat_messages、spans、usage_ledger 与 webhooks；SSE 向前端推增量；前端用事件 id 幂等合并。模型生成的内容是模型输出，不是宿主指令。
+6. **收尾与同步**：Runtime 返回 stop_reason 后 Supervisor 终止残留工具、同步卷回宿主投影、Runner 写用量快照/收束 turn/Session idle 并撤销 capability；Files API 读同步后的投影。
+7. **恢复**：进程重启后 `recoverTurns` 对未完结 turn 重新排队，容器与 runtime/技能由下轮重建/安装，卷与宿主投影保留文件；语义为 at-least-once，不是分布式 exactly-once。
 
-测试与代码入口：server/src/app.ts 负责横切与挂载；路由注册见 server/src/routes/{cloud,console}/index.ts；认证见 auth.ts；可观测 API 见 routes/console/observability.ts。更细的写法见 [模块边界](./module-boundaries.md) 与 [可观测](./observability.md)。
+完整模型、文件系统、协议和生命周期见 [沙箱运行时架构](./sandbox-runtime.md)。
 
-## 4. 运行态与后台工作
+## 4. 后台任务与生命周期
 
-- **Runner**：每个 Session 最多一个活跃 turn（turns 部分唯一索引）。提交 user.message 后创建 queued turn、调度 runTurn；在进程内写事件、ledger、更新状态。监听体在模型/工具之间让出事件循环，所以单进程可并发服务多会话，但重任务工具体现在 Docker exec 子进程而不阻塞事件循环。
-- **启动恢复**：recoverTurns 把此前中断的 running turn 重置为 queued 并重新调度（不重发用户消息）；届时会按当前逻辑继续。不是分布式 exactly-once 保证。
-- **部署时钟**：启动时注册每 20s unref 定时器，扫描到期 enabled deployment 创建新 Session；与手动触发共享 runningDeps Set + 数据库活跃 turn 守卫，重复请求 409。
-- **Webhook worker**：独立异步 worker 查 pending/due outbox，用 node:http(s) 自定义 lookup pin 到已验证公网地址，签名 POST；失败按 5–10s、10–20s 重试，≤3 次；3xx 立即停用端点并记录原因。HTTP 与 worker 在同一个 Node 进程，但投递不阻塞页面请求。
-- **请求日志 flush**：日志缓冲在进程内，退出信号后 server.close 再 flushRequestLogs 并清理定时器。意外 kill -9 只可能丢最后未刷缓冲；按交易观测不承担审计定案用途。
-- **沙箱生命周期**：首次实际调用工具时 ensureSandbox 启动容器（Docker run 传 --init、内存/CPU/pids/非 root/cap-drop 等）；结束后保留 Up 供下轮复用；归档/清理孤儿等清理策略在 sandbox.ts。宿主与容器通过 named volume 和 docker cp 同步，理由见 ADR-0005。
-- **关闭**：SIGTERM/SIGINT 停部署 timer、webhook worker、runners、HTTP server，并刷日志。tsx 进程不会自动热重载；部署更新后显式重启。
+- **每会话单活跃 turn**：SQLite 部分唯一索引保证 queued/running 唯一；默认 runner  drains 排程，模型/工具在容器内运行，宿主不阻塞事件循环。Session 状态 idle/running/rescheduling/terminated；archived/deleted 是独立生命周期标记。
+- **恢复**：服务启动时把 running turns 清掉半截上下文后重新排队；未发的 provider 调用可能重新计费，实际已完成的副作用不保证回滚。真实三轮恢复验收证明文件跨服务重启/容器重建保留。
+- **Model Gateway**：内部入口独立于主端口；issuance/revocation 由 Runner finally 处理。能力限制模型、TTL 与调用次数，不替代宿主 credit 账本；预算为调用前软上限。
+- **Webhook**：业务状态变化写 outbox，worker 异步投递签名 POST；2xx 成功，失败按退避重试≤3 次，3xx 立即暂停端点并记录原因；默认验证公网地址与固定解析防 SSRF。详见 [Webhook](./webhooks.md)。
+- **部署**：20s 定时扫描到期 enabled deployment 创建 Session，与手动触发共享并发守卫；不支持跨节点调度。
+- **清理**：容器带实例 hash/revision/session labels；仅清理本实例孤儿，避免隔离测试误伤 live。取消或墙钟到期由 supervisor 发 cancel 并按 runtime token/uid 清理进程；残留容器/卷作为运维边界见运行手册。
+- **请求日志**：最外层中间件记录脱敏元数据到 JSONL，退出前 flush；`/api/health/live`、`/ready` 与观测 API 提供运行探针。详见 [系统可观测](./observability.md)。
 
-## 5. 数据与持久化介质
+## 5. 数据与持久化
 
-| 介质 | 内容 | 生命周期 |
+| 介质 | 当前内容 | 生命周期与注意 |
 |---|---|---|
-| data/yangcloud.db（SQLite WAL） | 用户/工作区/agent 版本/sessions/turns/events/chat_messages/usage_ledger/api_keys/webhooks/outbox/deliveries/deployments 等 | 运行核心；迁移由 db.ts 在启动时增量执行 |
-| data/workspaces/<session_id>/ | 会话产物，控制台文件 API 的宿主投影 | 与 Session 同生命周期，受文件操作与工具同步影响 |
-| Docker named volume yc-vol-<session_id> | 容器视角 /workspace 的读写卷 | 与容器绑定；宿主目录仍为控制台权威副本 |
-| Docker 容器 yc-sbx-<session_id> | 工具执行运行时 | ensure 时启动，容器保留复用，清理逻辑处理孤儿 |
-| data/logs/requests-YYYY-MM-DD.log | JSONL 脱敏请求元数据 | 默认 14 天，可配；有界扫描/统计 |
-| web/dist、docs/evidence、.research | 构建产物、提交的证据、未提交调研 | 不属于运行状态；.gitignore 忽略 data/dist/.research |
+| `data/yangcloud.db`（SQLite WAL） | 用户/工作区、agents 版本/绑定、sessions、turns、events、chat_messages、usage_ledger、skills/skill_versions、webhooks/outbox/deliveries、deployments 等 | 控制面权威；启动迁移；备份与升级需包含 DB |
+| `data/workspaces/<sid>/` | Files API 可见的宿主工作区投影 | 每 turn 开始灌入卷、结束从卷取出（同宿主文件系统 cp/tar 语义）；轮末对齐，不是并发共享实时盘 |
+| Docker volume `yc-vol-<sid>` | 容器 `/workspace` 的可写持久层 | 与沙箱复用/恢复相关；代码安装目录与运行时在独立 tmpfs；运维清理须按实例/session 校验 |
+| Docker 容器 `yc-sbx-<sid>` | 每会话执行环境 | revision 4；只读根、资源/能力限制；镜像缺失则明确 503 |
+| `data/logs/requests-YYYY-MM-DD.log` | 脱敏请求 JSONL | 默认 14 天；有界扫描；不记录 query/body/header/cookie/IP |
+| `web/dist`、`docs/evidence`、`.research` | 构建产物、文档证据、本地研究 | 不属于运行权威；仓库忽略运行时 data/dist/research |
 
-表关系与关键约束在[数据模型](./data-model.md)。备份/恢复看[部署指南](../operations/deployment-and-upgrade.md)。
+表关系与约束见[数据模型](./data-model.md)，备份升级见[部署与升级](../operations/deployment-and-upgrade.md)。
 
-## 6. 依赖与选择代价
+## 6. 诚实边界与代价
 
-- **Node.js 22 的 node:sqlite**：零原生编译运维负担，同步 API 适合单节点；代价是单写者、没有连接池与水平扩展能力。若要多副本需要外部数据库与任务租约（尚未做）。
-- **Express 5 + 原生 fetch/child_process**：路由与中间件生态简单、依赖少；模型流解析与 Docker 控制自行实现并有契约/真实测试覆盖。PDF/ffmpeg 等需要镜像加包，不在默认用途。
-- **React 19 + React Router 7 + Vite 6 + lucide-react + react-markdown/remark-gfm**：客户端 SPA 与 Markdown 输出；不引入重型 UI 库/状态库，设计系统自有 CSS。代价是 bundle 较大（约 711kB JS，gzip 212kB），单机自托管可接受；大 chunk 警告存在并在验收报告保留。
-- **Docker Engine**：拥有成熟隔离机制，但本版不是 gVisor；需要 Docker 守护与镜像可用。容器逃逸威胁模型不适用于不可信公网用户。
-- **本地 JSONL 观测**：零外部依赖可自托管演示；不做 OTel 采集器、Prometheus 抓取、跨节点 trace。规模化前要外置。
+- **不是公有云控制面/SaaS 平台**：单机单写者，无多节点、主备、分布式队列/租约、跨节点高可用；SQLite 与本地卷可恢复性不等于零 RPO。
+- **隔离级别**：Docker 共享宿主内核，不是 gVisor/Firecracker 或强 VM；容器内可信 Runtime 以 root 启动、工具降 uid1000。共享宿主/Docker daemon 的威胁不在本版防护范围内；不承诺抵御恶意公网多租户或内核逃逸。
+- **网络**：默认 Docker bridge 使沙箱可到宿主 Gateway（且无细粒度外网域名 allowlist）；环境 `network=disabled` 使用 `--network none`，目前也会阻断访问宿主 Gateway，故不能在该网络设置下完成模型调用。需要无外网但访问内部网关时需后续网络隔离方案。
+- **凭据**：宿主持真实 provider key，模型沙箱只拿有限期的 bearer capability；capability 本身若被管理员窃取可被滥用至撤销/限额；不是硬件远程证明或 mTLS。
+- **模型能力**：真实模型可产生错误、幻觉、对工具结果的错误措辞；沙箱隔离执行不等于保证模型推理质量。软预算在调用前检查，可能超出一格；runtime/tool credits 目前恒 0。
+- **规模与生态**：单机 Node/SQLite+React bundle；不支持企业空间/Forward/扩展市场/Agentic Teams/Craft Studio 等 Qoder 产品全部外延，兼容自评仅限公开文档所覆盖 API 与自有 UI。
 
-## 7. 结构事实与验证
+## 7. 验证结果（当前版本）
 
-| 指标 | 当前 |
+| 检查 | 当前事实 |
 |---|---|
-| TS/TSX 模块 | 99 个；本地 import 图 99 节点、0 环、0 分层违规 |
-| 契约/集成测试 | 25 项合同 + 9 项 Skill，共 34 passed / 0 failed；隔离临时库+随机端口+测试假 Key，不调用真模型/Docker |
-| 构建 | Vite 6.4.6，1897 modules，dist JS 716.50kB gzip 213.78kB、CSS 150.61kB gzip 31.01kB |
-| 真实 E2E | 真 OpenCode/DeepSeek 模型、真实 Docker 沙箱、浏览器登录态、Webhook 独立验签；数字与日期见[验收报告](../verification/acceptance-report.md) |
+| `pnpm typecheck` | TypeScript strict 通过 |
+| `pnpm test` | 25 项合同/隔离测试通过；9 项 Skill/快照/隔离测试通过；真实模型与生产 DB 不在这些测试内 |
+| `pnpm test:runtime` | 4 项真实 Docker 集成用例通过：六类工具与技能脚本/只读权限/密钥隔离；模型软预算与 credits 归属；运行中 Bash 进程组取消止损；归档/删除/陈旧崩溃/外场实例隔离与 turn 末后台子进程回收。使用脚本化 Gateway，不调用真实 provider |
+| `pnpm arch` | 101 个 TS/TSX 模块、101 节点、0 本地循环、0 分层违规 |
+| `pnpm build` | Vite 6.4.6，1897 modules；chunk>500 kB 警告保留，构建成功 |
+| `pnpm docs:check` | 当前文档相对链接、图示结构、归档提示、围栏和疑似密钥检查；具体计数以最终命令输出与验收报告为准 |
+| 真实 E2E | OpenCode Go `deepseek-v4.1-flash` 在一个 live 会话三轮经过容器 Runtime→宿主 Gateway→外部模型，技能脚本、文件工具、流式 SSE 与真实 provider 用量均有脱敏证据 |
 
-命令：`pnpm verify` = typecheck → test → arch → build。架构绘制依据见[模块边界](./module-boundaries.md)；不宣称整个 Qoder 平台 1:1 复刻，详见[兼容性](../reference/qoder-compatibility.md)。
+证据、统计与未复查项见[验收报告](../verification/acceptance-report.md)、[证据图库](../verification/evidence-gallery.md)。
 
 ---
 
-继续读：[运行时流程](./runtime-flows.md) → [数据模型](./data-model.md) → [安全模型](../reference/security-model.md)。返回[文档中心](../README.md)。
+继续读：[沙箱运行时架构](./sandbox-runtime.md) → [运行时流程](./runtime-flows.md) → [数据模型](./data-model.md) → [安全模型](../reference/security-model.md)。返回[文档中心](../README.md)。

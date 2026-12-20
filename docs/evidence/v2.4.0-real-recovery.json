@@ -1,0 +1,340 @@
+{
+  "schema_version": 1,
+  "kind": "real-provider-sandbox-recovery-turn3",
+  "captured_at": "2026-12-20T06:10:11.939Z",
+  "environment": "YangCloud v2.4.0 single-host self-hosted on macOS Docker Desktop",
+  "reason": "Confirm release restart recreates the missing per-session sandbox with revision 4 and installation-scoped ownership label, then confirm volume/host persistence across two prior real model turns.",
+  "provider_model": "OpenCode Go / DeepSeek-V4.1-Flash",
+  "session_id": "sess_87edba4309baab187d0a5350",
+  "agent_id": "agent_a8d0ba7a8c5e618464fd840d",
+  "skill_id": "skill_6f79234b9fc0a004e69d200c",
+  "skill_version": "1797746393894000",
+  "result": {
+    "status": "idle",
+    "stop_reason": {
+      "type": "end_turn"
+    },
+    "usage": {
+      "model_credits": 0.67,
+      "sandbox_runtime_credits": 0,
+      "tool_credits": {},
+      "total_credits": 0.67
+    },
+    "input_tokens": 47955,
+    "output_tokens": 2369,
+    "turn_3_model_calls": 4,
+    "turn_3_model_credits": 0.31,
+    "turn_3_tool_uses": 3,
+    "total_events": 81,
+    "model_credits_by_call": [
+      0.07,
+      0.07,
+      0.07,
+      0.1
+    ]
+  },
+  "container_runtime": {
+    "Id": "61e36cca1383d0d88e9a3d186f0755019d5092a7ffaec2a085e4fe257ca22cc8",
+    "Created": "2026-12-20T06:08:17.606241177Z",
+    "Image": "sha256:356723aea47c3e03b0d94595be071ed1db8a58ba353ac5d12d786e8e4654cb01",
+    "Name": "/yc-sbx-sess_87edba4309baab187d0a5350",
+    "Config": {
+      "Labels": {
+        "yangcloud.instance": "ee4a9e3814aca9cc",
+        "yangcloud.sandbox": "1",
+        "yangcloud.sandbox.revision": "4",
+        "yangcloud.session": "sess_87edba4309baab187d0a5350"
+      },
+      "User": "0:0",
+      "Image": "yangcloud-sandbox:latest",
+      "Env": [
+        "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "NODE_VERSION=22.24.0",
+        "YARN_VERSION=1.22.22",
+        "HOME=/home/node"
+      ]
+    },
+    "HostConfig": {
+      "ReadonlyRootfs": true,
+      "CapDrop": [
+        "ALL"
+      ],
+      "CapAdd": [
+        "CAP_CHOWN",
+        "CAP_DAC_OVERRIDE",
+        "CAP_KILL",
+        "CAP_SETGID",
+        "CAP_SETUID"
+      ],
+      "SecurityOpt": [
+        "no-new-privileges"
+      ],
+      "NetworkMode": "bridge",
+      "Tmpfs": {
+        "/opt/yangcloud": "rw,nosuid,nodev,exec,size=96m",
+        "/tmp": "rw,nosuid,nodev,exec,size=128m"
+      },
+      "Memory": 1610612736,
+      "NanoCpus": 1000000000,
+      "PidsLimit": 256,
+      "Init": true
+    },
+    "State": {
+      "Status": "running",
+      "Running": true
+    }
+  },
+  "host_artifact": {
+    "path": "proof/runtime-result.md",
+    "bytes": 833,
+    "lines": 23,
+    "content": "# YangCloud 沙箱运行时验收结果\n\n- 验收脚本：`/opt/yangcloud/skills/sandbox-proof/scripts/verify.sh`\n- 脚本输出标记：SCRIPT_OK\n- 沙箱校验标记：SANDBOX_CHECK_MARKER_7K2\n- 配套清单：`/opt/yangcloud/skills/sandbox-proof/references/checklist.txt`\n- 配套清单标记：REFERENCE_CHECK_MARKER_9Q4\n- 验收时间：2026/12/20 14:00:34 (Asia/Shanghai)\n\n## 执行说明\n\n模型调用经宿主 Gateway，工具与技能文件在独立沙箱内执行。\n\n- 脚本输出：SCRIPT_OK / SANDBOX_CHECK_MARKER_7K2（TOOL_UID=1000，WORKSPACE_CWD=/workspace）\n- 清单核对：已读取 checklist.txt，REFERENCE_CHECK_MARKER_9Q4 存在且一致\n- 唯一标记：SANDBOX_CHECK_MARKER_7K2、REFERENCE_CHECK_MARKER_9Q4\n\n## 结论\n\n沙箱运行时验收通过。\n\nFOLLOWUP_PERSIST_OK_3N8\nRECOVERY_TURN_3_V240_CONFIRMED"
+  },
+  "session": {
+    "id": "sess_87edba4309baab187d0a5350",
+    "type": "session",
+    "agent": {
+      "id": "agent_a8d0ba7a8c5e618464fd840d",
+      "type": "agent",
+      "version": 1,
+      "name": "沙箱运行时验收 · v2.4",
+      "description": "通过真实模型验证沙箱内工具执行、Skill 文件安装与模型网关。",
+      "model": {
+        "id": "opencode-go:deepseek-v4.1-flash",
+        "effective_context_window": 1000000
+      },
+      "system": "你是 YangCloud 的沙箱运行时验收工程师，在独立云沙箱内工作。处理任务时必须先调用 Skill 工具激活 sandbox-proof，然后严格按加载出的 SKILL.md 流程，实际调用 Bash、Read、Write、Glob 完成全部步骤。禁止只口头描述，禁止跳过步骤，禁止编造工具输出。",
+      "tools": [
+        {
+          "type": "agent_toolset_20260401",
+          "enabled_tools": [
+            "Bash",
+            "Read",
+            "Write",
+            "Edit",
+            "Glob",
+            "Grep"
+          ]
+        }
+      ],
+      "skills": [
+        {
+          "type": "custom",
+          "skill_id": "skill_6f79234b9fc0a004e69d200c"
+        }
+      ],
+      "mcp_servers": []
+    },
+    "environment_id": "env_general",
+    "title": "真实沙箱验收 · Runtime + Gateway + Skill 文件",
+    "status": "idle",
+    "metadata": {
+      "purpose": "v2.4.0-real-sandbox-acceptance"
+    },
+    "resources": [],
+    "vault_ids": [],
+    "deployment_id": null,
+    "outcome_evaluations": [],
+    "stats": {
+      "active_seconds": 49,
+      "duration_seconds": 575
+    },
+    "environment_variables": {},
+    "archived_at": null,
+    "created_at": "2026-12-20T06:00:27.925Z",
+    "updated_at": "2026-12-20T06:08:31.740Z",
+    "usage": {
+      "model_credits": 0.67,
+      "sandbox_runtime_credits": 0,
+      "tool_credits": {},
+      "total_credits": 0.67
+    },
+    "stop_reason": {
+      "type": "end_turn"
+    },
+    "memory_store_id": null,
+    "budget": {
+      "type": "limit",
+      "max_credit_cost": "1.00"
+    },
+    "last_message_at": "2026-12-20T06:08:31.740Z",
+    "input_tokens": 47955,
+    "output_tokens": 2369,
+    "_ui": {
+      "model_key": "opencode-go:deepseek-v4.1-flash",
+      "model_name": "DeepSeek V4.1 Flash 1214",
+      "provider_name": "OpenCode Go",
+      "color": "emerald",
+      "icon": "bot",
+      "agent_name": "沙箱运行时验收 · v2.4",
+      "active_seconds_raw": 49
+    }
+  },
+  "turn_3_events": [
+    {
+      "id": "evt_9e673e6dcbe237f7df6298ee720596c2",
+      "type": "user.message",
+      "content": [
+        {
+          "type": "text",
+          "text": "这是升级到 v2.4.0 后的延续验收。不要假设前两轮结果，请用 Bash 读取 proof/runtime-result.md，核实它保留了 FOLLOWUP_PERSIST_OK_3N8 和两项标记；再用 Bash 在同一文件追加一行 RECOVERY_TURN_3_V240_CONFIRMED，并确认 id -u 为 1000、pwd 为 /workspace；最后用 Read 读取该文件，如实汇报看到的内容。"
+        }
+      ],
+      "processed_at": "2026-12-20T06:08:17.480Z"
+    },
+    {
+      "id": "evt_cd5a1377b64b606a417d21fdcf50c1b3",
+      "type": "session.status_running"
+    },
+    {
+      "id": "evt_958305fff74187084f79d05c7ef315f3",
+      "type": "span.model_request_start"
+    },
+    {
+      "id": "evt_d1520d6162ff1451107744e3fe32db97",
+      "type": "agent.thinking"
+    },
+    {
+      "id": "evt_37c4e4609e5ce0eb34bb939c1484faa8",
+      "type": "span.model_request_end",
+      "model_request_start_id": "evt_958305fff74187084f79d05c7ef315f3",
+      "is_error": false,
+      "model_usage": {
+        "credits": 0.07
+      }
+    },
+    {
+      "id": "evt_8bdfe9ef2d53f4c623359860b22f82c7",
+      "type": "agent.tool_use",
+      "name": "Bash",
+      "input": {
+        "command": "cat proof/runtime-result.md; echo '=== 标记计数 ==='; grep -c 'FOLLOWUP_PERSIST_OK_3N8' proof/runtime-result.md; grep -c 'SANDBOX_CHECK_MARKER_7K2' proof/runtime-result.md; grep -c 'REFERENCE_CHECK_MARKER_9Q4' proof/runtime-result.md",
+        "description": "读取产物并核实三个标记"
+      },
+      "evaluated_permission": "allow"
+    },
+    {
+      "id": "evt_a8127bfbff18e2ed193754ca3bfac52a",
+      "type": "agent.tool_result",
+      "tool_use_id": "evt_8bdfe9ef2d53f4c623359860b22f82c7",
+      "content": [
+        {
+          "type": "text",
+          "text": "# YangCloud 沙箱运行时验收结果\n\n- 验收脚本：`/opt/yangcloud/skills/sandbox-proof/scripts/verify.sh`\n- 脚本输出标记：SCRIPT_OK\n- 沙箱校验标记：SANDBOX_CHECK_MARKER_7K2\n- 配套清单：`/opt/yangcloud/skills/sandbox-proof/references/checklist.txt`\n- 配套清单标记：REFERENCE_CHECK_MARKER_9Q4\n- 验收时间：2026/12/20 14:00:34 (Asia/Shanghai)\n\n## 执行说明\n\n模型调用经宿主 Gateway，工具与技能文件在独立沙箱内执行。\n\n- 脚本输出：SCRIPT_OK / SANDBOX_CHECK_MARKER_7K2（TOOL_UID=1000，WORKSPACE_CWD=/workspace）\n- 清单核对：已读取 checklist.txt，REFERENCE_CHECK_MARKER_9Q4 存在且一致\n- 唯一标记：SANDBOX_CHECK_MARKER_7K2、REFERENCE_CHECK_MARKER_9Q4\n\n## 结论\n\n沙箱运行时验收通过。\n\nFOLLOWUP_PERSIST_OK_3N8\n=== 标记计数 ===\n1\n3\n3\n"
+        }
+      ],
+      "is_error": false
+    },
+    {
+      "id": "evt_d9e8f8de64346ad1b6062fbb4de93f8a",
+      "type": "span.model_request_start"
+    },
+    {
+      "id": "evt_d2a1f56850b4323285ea0d6237549fcf",
+      "type": "agent.thinking"
+    },
+    {
+      "id": "evt_7d75c11a07889a38122a224b27ce8ad1",
+      "type": "span.model_request_end",
+      "model_request_start_id": "evt_d9e8f8de64346ad1b6062fbb4de93f8a",
+      "is_error": false,
+      "model_usage": {
+        "credits": 0.07
+      }
+    },
+    {
+      "id": "evt_47d49f24680a8b12ba448a18d2abf03b",
+      "type": "agent.tool_use",
+      "name": "Bash",
+      "input": {
+        "command": "echo 'RECOVERY_TURN_3_V240_CONFIRMED' >> proof/runtime-result.md; echo \"uid=$(id -u)\"; echo \"pwd=$(pwd)\"; echo '--- tail ---'; tail -3 proof/runtime-result.md; wc -c proof/runtime-result.md",
+        "description": "追加恢复标记并确认 uid/pwd"
+      },
+      "evaluated_permission": "allow"
+    },
+    {
+      "id": "evt_0932ed908edeadd7e4fa959f8b42bb66",
+      "type": "agent.tool_result",
+      "tool_use_id": "evt_47d49f24680a8b12ba448a18d2abf03b",
+      "content": [
+        {
+          "type": "text",
+          "text": "uid=1000\npwd=/workspace\n--- tail ---\n\nFOLLOWUP_PERSIST_OK_3N8\nRECOVERY_TURN_3_V240_CONFIRMED\n834 proof/runtime-result.md\n"
+        }
+      ],
+      "is_error": false
+    },
+    {
+      "id": "evt_6cc16d2cfb7fce55674702e78251d56e",
+      "type": "span.model_request_start"
+    },
+    {
+      "id": "evt_6c9f9d75554d17de9f2f58fa9346180b",
+      "type": "span.model_request_end",
+      "model_request_start_id": "evt_6cc16d2cfb7fce55674702e78251d56e",
+      "is_error": false,
+      "model_usage": {
+        "credits": 0.07
+      }
+    },
+    {
+      "id": "evt_477aec42011d429431b57d6f144815d4",
+      "type": "agent.tool_use",
+      "name": "Read",
+      "input": {
+        "file_path": "proof/runtime-result.md"
+      },
+      "evaluated_permission": "allow"
+    },
+    {
+      "id": "evt_b1dcc914052ffef0c4c6f00cc6d4ff0c",
+      "type": "agent.tool_result",
+      "tool_use_id": "evt_477aec42011d429431b57d6f144815d4",
+      "content": [
+        {
+          "type": "text",
+          "text": "   1  # YangCloud 沙箱运行时验收结果\n   2  \n   3  - 验收脚本：`/opt/yangcloud/skills/sandbox-proof/scripts/verify.sh`\n   4  - 脚本输出标记：SCRIPT_OK\n   5  - 沙箱校验标记：SANDBOX_CHECK_MARKER_7K2\n   6  - 配套清单：`/opt/yangcloud/skills/sandbox-proof/references/checklist.txt`\n   7  - 配套清单标记：REFERENCE_CHECK_MARKER_9Q4\n   8  - 验收时间：2026/12/20 14:00:34 (Asia/Shanghai)\n   9  \n  10  ## 执行说明\n  11  \n  12  模型调用经宿主 Gateway，工具与技能文件在独立沙箱内执行。\n  13  \n  14  - 脚本输出：SCRIPT_OK / SANDBOX_CHECK_MARKER_7K2（TOOL_UID=1000，WORKSPACE_CWD=/workspace）\n  15  - 清单核对：已读取 checklist.txt，REFERENCE_CHECK_MARKER_9Q4 存在且一致\n  16  - 唯一标记：SANDBOX_CHECK_MARKER_7K2、REFERENCE_CHECK_MARKER_9Q4\n  17  \n  18  ## 结论\n  19  \n  20  沙箱运行时验收通过。\n  21  \n  22  FOLLOWUP_PERSIST_OK_3N8\n  23  RECOVERY_TURN_3_V240_CONFIRMED"
+        }
+      ],
+      "is_error": false
+    },
+    {
+      "id": "evt_884487faccf38ff1d0a5417f4565f89e",
+      "type": "span.model_request_start"
+    },
+    {
+      "id": "evt_62955ca98b81de0df203b880aecce38d",
+      "type": "agent.message",
+      "content": [
+        {
+          "type": "text",
+          "text": "第 3 轮（v2.4.0 延续验收）已执行完毕。以下结果均来自实际工具返回。\n\n**1. Bash 读取并核实**\n- 文件内容完整，包含 `FOLLOWUP_PERSIST_OK_3N8`（出现 1 次）、`SANDBOX_CHECK_MARKER_7K2`（出现 3 次）、`REFERENCE_CHECK_MARKER_9Q4`（出现 3 次）。这说明前两轮写入的内容在升级后仍然保留。\n\n**2. 追加与环境确认**\n- 已用 Bash 追加一行 `RECOVERY_TURN_3_V240_CONFIRMED`，文件大小为 834 bytes\n- `id -u` 返回 `1000`\n- `pwd` 返回 `/workspace`\n\n**3. Read 读到的完整内容（23 行）**\n- 第 1 行：`# YangCloud 沙箱运行时验收结果`\n- 第 4 行：`- 脚本输出标记：SCRIPT_OK`\n- 第 5 行：`- 沙箱校验标记：SANDBOX_CHECK_MARKER_7K2`\n- 第 7 行：`- 配套清单标记：REFERENCE_CHECK_MARKER_9Q4`\n- 第 12 行：`模型调用经宿主 Gateway，工具与技能文件在独立沙箱内执行。`\n- 第 20 行：`沙箱运行时验收通过。`\n- 第 22 行：`FOLLOWUP_PERSIST_OK_3N8`\n- 第 23 行：`RECOVERY_TURN_3_V240_CONFIRMED`\n\n文件持久化状态正常，本轮追加的结果已经写入文件，并成功读取确认。"
+        }
+      ]
+    },
+    {
+      "id": "evt_4aa4a3fd22b89240e92680dcff0f0db5",
+      "type": "span.model_request_end",
+      "model_request_start_id": "evt_884487faccf38ff1d0a5417f4565f89e",
+      "is_error": false,
+      "model_usage": {
+        "credits": 0.1
+      }
+    },
+    {
+      "id": "evt_32fbee23ce77d54db641917b96731b6c",
+      "type": "session.usage",
+      "model_credits": 0.67,
+      "sandbox_runtime_credits": 0,
+      "tool_credits": {},
+      "total_credits": 0.67
+    },
+    {
+      "id": "evt_3ebb938585e1ebc6bd7076071ede4b10",
+      "type": "session.status_idle",
+      "stop_reason": {
+        "type": "end_turn"
+      }
+    }
+  ]
+}

@@ -1,0 +1,206 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { spawn, execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { pipeline } from 'node:stream/promises';
+import { fileURLToPath } from 'node:url';
+import { AppError } from './util.ts';
+import { ensureSandbox, sandboxName, syncHostToSandbox, syncSandboxToHost } from './sandbox.ts';
+import { extractSkillArchive, safeSkillPath } from './skill-package.ts';
+import { skillArchive, type ResolvedSkill } from './services/skill-service.ts';
+
+const pexec = promisify(execFile);
+const RUNTIME_SOURCE = fileURLToPath(new URL('../../sandbox/runtime/agent-runtime.mjs', import.meta.url));
+const SKILLS_DIR = '/opt/yangcloud/skills';
+const RUNTIME_TARGET = '/opt/yangcloud/agent-runtime.mjs';
+
+export type RuntimeFailure = { type: string; message: string; status?: number };
+export type RuntimeStopReason = 'end_turn' | 'max_tokens' | 'max_turns' | 'budget_reached' | 'cancelled' | 'error' | 'retries_exhausted';
+export type RuntimeOutcome = { stop_reason: RuntimeStopReason; failure?: RuntimeFailure; warning?: string; duration_ms: number };
+export type RuntimeInitOptions = {
+  sessionId: string; workspaceId: string; turnId: string;
+  boundSkills: ResolvedSkill[];
+  basePrompt: string; modelKey: string; memories: string[];
+  history: any[]; tools: any[]; maxSteps: number; timeoutMs: number;
+  budget?: { cap: number; spentBefore: number };
+  gateway: { url: string; token: string };
+  startedAt: string;
+  signal: AbortSignal; onEvent: (event: any) => void;
+};
+
+async function docker(args: string[], timeout = 60000): Promise<string> {
+  const r = await pexec('docker', args, { timeout, maxBuffer: 8 * 1024 * 1024, killSignal: 'SIGKILL' });
+  return (r.stdout || '').toString();
+}
+function quiet(args: string[], timeout = 5000): Promise<void> { return docker(args, timeout).then(() => {}, () => {}); }
+
+/**
+ * Copy immutable Skill version archives into the running sandbox's tmpfs and make them
+ * root-owned/read-only. Only metadata (never manifest bodies) is sent to the Runtime init.
+ * Returns the bindings that were actually installed (first wins on duplicate directory).
+ */
+async function installRuntimeAssets(opts: RuntimeInitOptions): Promise<{ staging: string; boundSkills: ResolvedSkill[] }> {
+  const name = sandboxName(opts.sessionId);
+  const staging = fs.mkdtempSync(path.join(os.tmpdir(), 'yangcloud-runtime-'));
+  try {
+    const skillRoot = path.join(staging, 'skills');
+    fs.mkdirSync(skillRoot, { recursive: true, mode: 0o755 });
+    const runtimeSource = fs.readFileSync(RUNTIME_SOURCE);
+    fs.writeFileSync(path.join(staging, 'agent-runtime.mjs'), runtimeSource, { mode: 0o600 });
+    const installed: ResolvedSkill[] = []; const seenDirs = new Set<string>();
+    for (const skill of opts.boundSkills) {
+      let dir = skill.directory;
+      try { safeSkillPath(dir + '/x'); } catch { throw new AppError(500, 'Skill 安装目录无效：' + skill.directory, { code: 'skill_install_failed' }); }
+      if (seenDirs.has(dir)) continue; seenDirs.add(dir);
+      const archive = skillArchive(opts.workspaceId, skill.skill_id, skill.version);
+      const files = await extractSkillArchive(archive);
+      if (!files.some(f => f.path === dir + '/SKILL.md')) throw new AppError(500, 'Skill 归档缺少 ' + dir + '/SKILL.md', { code: 'skill_install_failed' });
+      for (const f of files) {
+        const clean = safeSkillPath(f.path);
+        if (!clean.startsWith(dir + '/')) throw new AppError(500, 'Skill 归档条目越过了安装目录：' + clean, { code: 'skill_install_failed' });
+        const target = path.resolve(skillRoot, clean);
+        if (!target.startsWith(skillRoot + path.sep)) throw new AppError(500, 'Skill 归档安装路径越界。', { code: 'skill_install_failed' });
+        fs.mkdirSync(path.dirname(target), { recursive: true, mode: 0o755 });
+        // Archive extraction normalises modes; executable script fixtures keep their x bit.
+        const executable = /\/(scripts|bin)\//i.test(clean) || /\.(sh|bash|py|js|mjs|cjs|pl)$/i.test(clean);
+        fs.writeFileSync(target, f.data, { mode: executable ? 0o755 : 0o644 });
+      }
+      installed.push(skill);
+    }
+    // The container root filesystem is read-only; `/opt/yangcloud` is a tmpfs. `docker cp` writes through
+    // the container's rootfs layer and refuses tmpfs targets, so stream one private tar archive into
+    // `docker exec ... tar -x` as container root instead. The staging directory is never mounted or shared.
+    const tarPath = path.join(staging, 'assets.tar');
+    await pexec('tar', ['-cf', tarPath, '-C', staging, 'agent-runtime.mjs', 'skills'], { timeout: 60000, maxBuffer: 1024 * 1024 });
+    await docker(['exec', '--user', '0:0', name, 'sh', '-c', 'rm -rf /opt/yangcloud/runtime /opt/yangcloud/skills /opt/yangcloud/agent-runtime.mjs'], 10000);
+    const extractor = spawn('docker', ['exec', '-i', '--user', '0:0', name, 'tar', '-xf', '-', '-C', '/opt/yangcloud', '--no-same-owner'], { stdio: ['pipe', 'ignore', 'pipe'] });
+    let extractErr = ''; extractor.stderr.on('data', (c: Buffer) => { if (extractErr.length < 4000) extractErr += c.toString('utf8'); });
+    const extractClosed = new Promise<number>((resolve, reject) => { extractor.once('error', reject); extractor.once('close', (code) => resolve(code ?? 1)); });
+    try { await pipeline(fs.createReadStream(tarPath), extractor.stdin); } catch (e) { try { extractor.kill('SIGKILL'); } catch {} throw e; }
+    const extractCode = await extractClosed;
+    if (extractCode !== 0) throw new Error('tar 解包到沙箱失败（exit ' + extractCode + '）：' + extractErr.trim());
+    await docker(['exec', '--user', '0:0', name, 'sh', '-c', 'chown -R 0:0 /opt/yangcloud && chmod 0400 ' + RUNTIME_TARGET + ' && chmod -R a-w /opt/yangcloud/skills'], 30000);
+    return { staging, boundSkills: installed };
+  } catch (e) {
+    try { fs.rmSync(staging, { recursive: true, force: true }); } catch {}
+    if (e instanceof AppError) throw e;
+    throw new AppError(503, '无法把 Agent Runtime 与技能文件安装到沙箱：' + String((e as Error)?.message || e), { code: 'runtime_install_failed' });
+  }
+}
+
+function killRuntimeProcesses(name: string, token: string, sig: 'TERM' | 'KILL'): Promise<void> {
+  const scan = 'for p in /proc/[0-9]*; do [ -r "$p/environ" ] || continue; if grep -qz "YANGCLOUD_RUNTIME_TOKEN=' + token + '" "$p/environ" 2>/dev/null; then kill -' + sig + ' "${p##*/}" 2>/dev/null || true; fi; done; true';
+  return quiet(['exec', '--user', '0:0', name, 'sh', '-c', scan], 5000);
+}
+/** Emergency cleanup when a Runtime ignores cancellation. Tools run as uid 1000; PID 1 is Docker init. */
+function killToolProcesses(name: string): Promise<void> {
+  const scan = 'for p in /proc/[0-9]*; do pid=${p##*/}; [ "$pid" = 1 ] && continue; uid=$(awk \'/^Uid:/{print $2; exit}\' "$p/status" 2>/dev/null) || continue; [ "$uid" = 1000 ] && kill -KILL "$pid" 2>/dev/null || true; done; true';
+  return quiet(['exec', '--user', '0:0', name, 'sh', '-c', scan], 5000);
+}
+
+/**
+ * A host crash can leave the previous turn's root Runtime and uid-1000 tool children alive in the
+ * reused per-session container. Before starting another turn, terminate only processes that belong
+ * to this sandbox: uid-1000 tools, and root node processes running the installed Runtime path.
+ * The reaper shell itself is /bin/sh, so matching on comm=node cannot select this exec.
+ */
+async function reapStaleSandboxProcesses(name: string): Promise<void> {
+  const scan = 'for p in /proc/[0-9]*; do pid=${p##*/}; [ "$pid" = 1 ] && continue; [ "$(cat "$p/comm" 2>/dev/null)" = node ] || continue; uid=$(awk \'/^Uid:/{print $2; exit}\' "$p/status" 2>/dev/null) || continue; [ "$uid" = 0 ] || continue; grep -aFq -- "' + RUNTIME_TARGET + '" "$p/cmdline" 2>/dev/null || continue; kill -KILL "$pid" 2>/dev/null || true; done; true';
+  await Promise.all([
+    quiet(['exec', '--user', '0:0', name, 'sh', '-c', scan], 5000),
+    killToolProcesses(name),
+  ]);
+}
+
+/**
+ * Prepare the per-session sandbox and drive the trusted Runtime over stdin/stdout NDJSON.
+ * Only the sandbox Runtime can invoke tools; the host only translates protocol records
+ * into durable events/chat messages and manages lifecycle.
+ */
+export async function runSandboxRuntime(opts: RuntimeInitOptions): Promise<RuntimeOutcome> {
+  const started = Date.now();
+  let outcome: RuntimeOutcome | null = null;
+  let aborted = !!opts.signal.aborted;
+  try {
+    await ensureSandbox(opts.sessionId);
+    const name = sandboxName(opts.sessionId);
+    await reapStaleSandboxProcesses(name);
+    await new Promise(r => setTimeout(r, 60));
+    await syncHostToSandbox(opts.sessionId, name);
+    if (aborted) return { stop_reason: 'cancelled', duration_ms: Date.now() - started };
+    const { staging, boundSkills } = await installRuntimeAssets(opts);
+    try {
+      const runtimeToken = crypto.randomBytes(8).toString('hex');
+      const init = {
+        type: 'init', workspace: '/workspace', skillsDir: SKILLS_DIR,
+        basePrompt: opts.basePrompt, model: { key: opts.modelKey }, memories: opts.memories,
+        boundSkills: boundSkills.map(s => ({ skill_id: s.skill_id, version: s.version, name: s.name, description: s.description, directory: s.directory })),
+        history: opts.history, tools: opts.tools, maxSteps: opts.maxSteps, timeoutMs: opts.timeoutMs,
+        budget: opts.budget, gateway: opts.gateway, startedAt: opts.startedAt,
+      };
+      const child = spawn('docker', ['exec', '-i', '--user', '0:0', '-w', '/workspace', '-e', 'YANGCLOUD_RUNTIME_TOKEN=' + runtimeToken,
+        name, 'node', RUNTIME_TARGET], { stdio: ['pipe', 'pipe', 'pipe'] });
+      // Runtime is passive until it receives the private init frame over stdin (never argv/env).
+      child.stdin.write(JSON.stringify(init) + '\n');
+      let stdoutBuf = ''; let stderr = ''; let protocolError = ''; let wallExpired = false; let forceTimer: NodeJS.Timeout | null = null;
+      const killTimer = (): void => { if (forceTimer) { clearTimeout(forceTimer); forceTimer = null; } };
+      const forceStop = (): void => {
+        killTimer();
+        void killRuntimeProcesses(name, runtimeToken, 'TERM').then(() => new Promise(r => setTimeout(r, 500)))
+          .then(() => killRuntimeProcesses(name, runtimeToken, 'KILL')).then(() => killToolProcesses(name)).catch(() => {});
+      };
+      const wallMs = Math.max(30_000, Number(process.env.YANGCLOUD_RUNTIME_WALL_MS || 30 * 60 * 1000));
+      const wall = setTimeout(() => { wallExpired = true; try { child.stdin.write(JSON.stringify({ type: 'cancel', reason: 'runtime_deadline' }) + '\n'); } catch {} forceTimer = setTimeout(forceStop, 5000); }, wallMs);
+      const onAbort = (): void => { aborted = true; try { child.stdin.write(JSON.stringify({ type: 'cancel' }) + '\n'); } catch {} forceTimer = setTimeout(forceStop, 6000); };
+      if (opts.signal.aborted) onAbort(); else opts.signal.addEventListener('abort', onAbort, { once: true });
+      const consume = (line: string): void => {
+        if (!line.trim()) return;
+        let ev: any; try { ev = JSON.parse(line); } catch { protocolError = 'Runtime 输出了非 NDJSON 内容：' + line.slice(0, 200); return; }
+        if (!ev || typeof ev.type !== 'string') { protocolError = 'Runtime 协议记录缺少 type。'; return; }
+        try { opts.onEvent(ev); } catch (e: any) { protocolError = '持久化 Runtime 事件失败：' + String(e?.message || e); forceStop(); }
+        if (ev.type === 'done' && !outcome) {
+          const stop = ['end_turn', 'max_tokens', 'max_turns', 'budget_reached', 'cancelled', 'error', 'retries_exhausted'].includes(ev.stop_reason) ? ev.stop_reason : 'error';
+          outcome = { stop_reason: aborted || stop === 'cancelled' ? 'cancelled' : stop, ...(ev.failure ? { failure: ev.failure } : {}), duration_ms: Date.now() - started };
+        }
+      };
+      child.stdout.setEncoding('utf8');
+      child.stdout.on('data', (chunk: string) => { stdoutBuf += chunk; let idx: number; while ((idx = stdoutBuf.indexOf('\n')) >= 0) { const line = stdoutBuf.slice(0, idx); stdoutBuf = stdoutBuf.slice(idx + 1); consume(line); } });
+      child.stderr.setEncoding('utf8'); child.stderr.on('data', (chunk: string) => { if (stderr.length < 8000) stderr += chunk.slice(0, 8000 - stderr.length); });
+      child.stdin.on('error', () => { /* runtime may exit while the host is writing a cancel frame */ });
+      await new Promise<void>((resolve, reject) => {
+        child.once('error', (e) => { clearTimeout(wall); killTimer(); opts.signal.removeEventListener('abort', onAbort); reject(e); });
+        child.on('close', (code) => {
+          if (stdoutBuf.trim()) consume(stdoutBuf);
+          clearTimeout(wall); killTimer(); opts.signal.removeEventListener('abort', onAbort);
+          if (!outcome) {
+            if (wallExpired) outcome = { stop_reason: 'error', failure: { type: 'runtime_timeout', message: 'Agent Runtime 超过本轮最长执行时间，已终止。' }, duration_ms: Date.now() - started };
+            else if (aborted) outcome = { stop_reason: 'cancelled', duration_ms: Date.now() - started };
+            else outcome = { stop_reason: 'error', failure: { type: protocolError ? 'runtime_protocol_error' : 'runtime_crashed', message: protocolError || ('Agent Runtime 意外退出（exit_code ' + code + '）。' + (stderr.trim() ? ' stderr: ' + stderr.trim().slice(-1000) : '')) }, duration_ms: Date.now() - started };
+          } else if (protocolError && outcome.stop_reason !== 'cancelled') outcome = { stop_reason: 'error', failure: { type: 'runtime_protocol_error', message: protocolError }, duration_ms: outcome.duration_ms };
+          if (wallExpired && !aborted && outcome && (outcome.stop_reason === 'end_turn' || outcome.stop_reason === 'cancelled')) {
+            outcome = { stop_reason: 'error', failure: { type: 'runtime_timeout', message: 'Agent Runtime 超过本轮最长执行时间，已终止。' }, duration_ms: Date.now() - started };
+          }
+          resolve();
+        });
+      });
+      killTimer();
+      // Normal completion must not leave background shell children consuming sandbox resources
+      // or racing the final workspace mirror. Runtime has already returned its terminal frame.
+      await Promise.all([killRuntimeProcesses(name, runtimeToken, 'KILL'), killToolProcesses(name)]);
+    } finally { try { fs.rmSync(staging, { recursive: true, force: true }); } catch {} }
+    let finalOutcome: RuntimeOutcome = outcome || { stop_reason: 'error', failure: { type: 'runtime_crashed', message: 'Agent Runtime 未返回终态。' }, duration_ms: Date.now() - started };
+    // The canonical host workspace is updated at the end of every turn, including cancellation/crash.
+    try { await syncSandboxToHost(opts.sessionId, name); }
+    catch (e: any) {
+      const warning = '无法把沙箱工作区同步回持久存储：' + String(e?.message || e);
+      if (finalOutcome.stop_reason === 'cancelled') finalOutcome = { ...finalOutcome, warning };
+      else finalOutcome = { stop_reason: 'error', failure: { type: 'sandbox_sync_error', message: warning }, duration_ms: Date.now() - started };
+    }
+    return finalOutcome;
+  } catch (e: any) {
+    if (e instanceof AppError) throw e;
+    throw new AppError(503, '无法准备或运行沙箱 Agent Runtime：' + String(e?.message || e), { code: 'sandbox_unavailable' });
+  }
+}

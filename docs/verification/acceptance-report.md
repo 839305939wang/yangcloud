@@ -1,6 +1,26 @@
-# 验收报告：v2.3.0 增量验收（附 v2.2.0 冻结基线）
+# 验收报告：v2.4.0 沙箱中心化 + v2.3.0 / v2.2.0 冻结记录
 
-> 最新事实：2026-12-20 · YangCloud v2.3.0（提交见 `git log -1`）· [文档中心](../README.md) · [ADR-0016](../decisions/0016-versioned-skills.md) · [真实运行 JSON](../evidence/v2.3.0-skill-real-run.json)。本页上半部是 v2.3.0 增量验收；原 v2.2.0 报告自下方分隔线起保留为历史快照，不把旧计数、旧截图改写成新版本。
+> 最新事实：2026-12-20 · YangCloud **v2.4.0**（提交见 `git log -1`）· [文档中心](../README.md) · [ADR-0017](../decisions/0017-sandbox-centered-runtime.md) · [沙箱运行时架构](../architecture/sandbox-runtime.md) · [真实恢复 JSON](../evidence/v2.4.0-real-recovery.json)。下面先列本轮真实 Docker 与三轮真模型验收；其后 v2.3.0 与 v2.2.0 记录保留为历史快照，不把旧执行架构、旧计数或旧截图改成当前。
+
+## 0. v2.4.0 沙箱中心化 Agent Runtime：交付结论与证据
+
+**交付的是执行位置的整体切换，不是给 Bash 再包一层。** 每 Session 的 revision 4 Docker 容器只读根、独立 named volume `/workspace`、tmpfs `/opt/yangcloud` 与 `/tmp`；可信 Agent Runtime 以容器 root 启动，但只获有限的 `CHOWN/SETUID/SETGID/DAC_OVERRIDE/KILL` 能力，自己发起的 Bash 与文件工具降为 uid/gid 1000。模型请求、工具循环、Skill 激活、全部六类工具（Bash/Read/Write/Edit/Glob/Grep）与技能的 ZIP 解包、配套文件/脚本都在容器中完成。模型推理仍由外部 OpenCode Go / DeepSeek 服务商执行；宿主 Model Gateway 持有真实 provider key，容器只获得一个 turn 的短期随机 capability，不能读取宿主环境或密钥文件。宿主保留认证、租户、事件账本、持久化、用量与预算检查；这是单机自托管架构，不是公有云控制面或 VM 级隔离。
+
+| 验证项 | 已观察结果 | 证据 |
+|---|---|---|
+| 真实 Docker Runtime 自动回归 | `pnpm test:runtime` **4/4**：①六类工具在独立容器中真实执行；Skill 版本包安装为只读文件，模型按需 `Skill` 后用配套 Node 脚本与正文；Bash 为 uid1000、`CapEff=0`、Runtime 资产不可读/写，provider key/gateway token/宿主 sentinel 不在工具环境，宿主 `/etc/passwd` 与越界路径/symlink 被拒；②Runtime 自己向脚本化 Gateway 发起两次请求，每次记 0.75 credits 并返回一个 Bash 工具调用；`cap=1` 时先记 0.75、下一次调用前放行并记到 1.50，随后在下一轮前停 `budget_reached`，两个工具均有结果。该例只证明容器请求与软预算记账，**未触发失败重试**；③取消运行中的 Bash `sleep 30`，6 秒内终止、无 late echo 与残留进程；④归档/删除/陈旧 revision/孤立容器的清理，保护其他宿主实例，turn 结束后台子进程不残留 | [运行时架构](../architecture/sandbox-runtime.md) · [ADR-0017](../decisions/0017-sandbox-centered-runtime.md) · [测试策略](./test-strategy.md) · `tests/runtime.test.ts`（临时数据库与脚本化 Gateway，不花真实模型额度） |
+| 真实模型前两轮：技能脚本与文件交付 | live 会话 `sess_87edba4309baab187d0a5350`，环境 `env_general`、模型 `opencode-go:deepseek-v4.1-flash`、预算 1.00。绑定技能 `sandbox-proof` 的 v1 包含 SKILL.md、verify.sh、reference 清单；模型先调用 `Skill`，再通过 Bash 运行只读技能脚本、Read 核对清单、Write 生成 `proof/runtime-result.md`、Glob 与 Bash 读取确认。证据保存时累计 0.36 credits；脚本输出确认 uid1000、pwd `/workspace`，真实文件含两轮唯一标记，非剧本截图 | [前两轮脱敏快照](../evidence/v2.4.0-real-sandbox-runtime.json) · [控制台截图](../evidence/v2.4.0-real-sandbox-session.jpg) |
+| 真实容器重建后的第三轮 | 阶段间升级代码、服务重启并重建同一会话容器；第三轮发出真实用户消息，模型用 Bash 核验旧文件标记计数并追加 `RECOVERY_TURN_3_V240_CONFIRMED`，确认 `id -u=1000`、`pwd=/workspace`，再用 Read 核对 23 行；`proof/runtime-result.md` 最终 834 bytes，宿主同步副本与容器输出一致。最终累计 **0.67 credits**、81 个事件、`end_turn`；第三轮新增 0.31 credits（4 次调用） | [第三轮恢复与 host artifact](../evidence/v2.4.0-real-recovery.json) · [最终页面截图](../evidence/v2.4.0-real-sandbox-session.jpg) |
+| 容器实际配置 | Docker inspect 核对：只读根文件系统、named volume 挂载 `/workspace`、`/opt/yangcloud` 96 MiB 与 `/tmp` 128 MiB tmpfs、dropped ALL 后只加五种受限能力、`no-new-privileges`、容器 `Config.Env` 中没有 provider key或 Gateway capability；Gateway capability 与 Runtime 进程识别 token 分离 | [恢复 JSON](../evidence/v2.4.0-real-recovery.json) · [运行时架构](../architecture/sandbox-runtime.md) |
+
+**已修真实缺陷与诚实边界**：真实运行暴露并修复了技能归档从 SQLite 取出为 `Uint8Array` 而非 Node `Buffer`、只读根无法直接 `docker cp` 写资产、资产 tar 安装路径、取消时进程组清理、归档/已删会话清理遗漏、软预算多步并发与跨实例清理误伤等问题；见 ADR-0017 与运行时架构。**仍未宣称**：不是 gVisor/microVM 或对抗恶意容器 root 的强隔离；Runtime 与工具共用容器内核/网络，默认 bridge 未禁止容器外联，Network disabled 环境当前也不能访问宿主 Gateway；宿主 `data/workspaces/<sid>` 是持久投影，文件工具不直接实时操作宿主目录，Files API/宿主侧变更按 turn 同步；Kernel/named volume/Docker daemon 仍由宿主运维保护。预算检查是软上限，可因一次多步调用超过一格；用量只按模型账本计费，`sandbox_runtime_credits/tool_credits` 仍为 0。仅一个真实提供方的代表模型经真实调用验证；OpenCode Go 其他模型、DeepSeek 官方真实调用、多节点高可用、企业空间/扩展/全部 Qoder 契约仍未由本轮证明。
+
+**自动门槛与测试清理复验（2026-12-20）**：最终 `pnpm verify` 退出 0——严格 TypeScript；契约 **25/25**、Skill **9/9**、真实 Docker Runtime **4/4**（合计 **38 项，0 失败**）；架构守卫 **101 个 TS/TSX 模块、101 图节点、0 本地环、0 分层违规**；Vite 1897 modules 构建成功，仅单 JS chunk >500 kB 提示。`pnpm docs:check` 退出 0：**58 个 Markdown（docs 57）、851 条相对链接、57 篇可达文档、13 张图、55 张 PNG、0 错误**（另有 10 份证据 JSON 与 1 张 JPEG；机械校验不替代人工目检）。
+
+**本轮发现并修复的测试隔离缺陷**：首次最终 `verify` 后，Docker 中出现一个临时数据目录的契约测试容器。定位为「部署互斥」用例实际触发真实 turn → Runtime 沙箱，而容器按设计跨 turn 存活；测试退出未回收自己的容器，删除临时 DB 后即无法自愈。修复 `tests/contract.test.ts`：`stopServer` 在删除临时目录前以本次 `YANGCLOUD_DATA_DIR` 的 SHA-256 前 16 位匹配 `yangcloud.instance` 标签，只删除该实例的容器和对应会话卷；已手工清掉已确认的单个遗留容器/卷。单独重跑契约 25/25 及最终全套验证后，仅生产会话容器仍在；20 个已有命名卷（生产 1 个 + 19 个历史/其他调用卷）创建时间均早于本轮测试，未新增测试卷、未触碰任何已有卷。自动测试不能替代 live 三轮真实模型验收，脚本化 Gateway 不花真实额度。
+
+## A. 以下为 v2.3.0 版本化 Skills 增量验收（历史记录）
+
 
 ## A. 版本化 Skills 与按需激活：交付结论
 
@@ -16,7 +36,9 @@
 
 **诚实质量边界**：激活机制、正文注入与输出格式按 v2.3 生效可核验；真实模型首轮仍出现扩写式措辞（例如把给定事实改成更宽泛的版本文案），因此不宣称“零幻觉/语义逐字保真”。次轮精确句子是一次短回归，不足以证明任意指令都稳定遵守。Skill 是模型可忽略的提示上下文，不是权限强制；不执行技能脚本。仅一个真实目录模型被调用（OpenCode Go 的 DeepSeek V4.1 Flash）；发票 CSV/配置合并等只保留离线参考验证，其他模型/全 SKILL 生态与 Qoder 全量不是本轮结论。
 
-## B. v2.3.0 最终自动门槛
+以下 v2.3.0 与 v2.2.0 的数字、截图和“宿主 Runner/技能仅正文”描述记录当时版本，不是 v2.4.0 当前执行事实。
+
+## B. v2.3.0 最终自动门槛（历史）
 
 - `pnpm verify` 退出 0：严格 `tsc --noEmit` 通过；**25 项合同 + 9 项 Skill 隔离测试通过（0 失败）**；架构守卫 **99 个 TS/TSX 模块、99 节点、0 本地循环、0 分层违规**；Vite 6.4.6 生产构建 1897 modules，`web/dist/assets/index-B2Sl-Bvg.js` 726.10 kB（gzip 216.70），`index-CaZfWDLB.css` 154.29 kB（gzip 31.68），index.html 0.46 kB；仅单 JS chunk >500 kB 警告。测试使用临时库、随机端口、无效 Key，不花真实模型预算、不依赖 Docker、不读写 live `data/`。
 - 真实服务重启后 `GET /api/health` 与 `/api/health/ready` 均 200：`version:"2.3.0"`、`name:"yangcloud"`，`checks.database.status=ok`、`checks.request_log.status=ok`；控制台侧栏/登录页版本徽标同步 v2.3。

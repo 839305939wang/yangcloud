@@ -1,9 +1,9 @@
 # YangCloud 文档中心
 
-> **v2.3.0 · 文档基线 2026-12-20**
+> **v2.4.0 · 文档基线 2026-12-20**
 > 所有项目文档从这里进入。应用地址：http://127.0.0.1:4310（本机验收实例；默认绑定 127.0.0.1）。
 
-**YangCloud 是一个可本地运行、单节点生产化的云端智能体平台：宿主编排模型与工作区文件，Bash 在 Docker 沙箱内执行；它会真实读写文件、执行命令并交付结果。** 它参考 Qoder Cloud Agents 的 Managed API 契约独立实现，控制台、账号、场景模板和 Webhook 为 YangCloud 自有产品代码；不是 Qoder 官方产品，也未复制其品牌资源。
+**YangCloud 是一个可本地运行、单节点自托管的云 Agent 平台：每会话独立 Docker 沙箱内运行 Agent Runtime、模型循环、全部工具（Bash/Read/Write/Edit/Glob/Grep）与只读 Skill 文件包；宿主控制面拥有身份、租户、事件、计费与真实 provider key，容器只凭每 turn 短期 capability 访问宿主 Model Gateway，由外部 OpenCode Go/DeepSeek 模型服务完成推理。** 它参考 Qoder Cloud Agents 的 Managed API 契约独立实现，控制台、账号、场景模板和 Webhook 为 YangCloud 自有产品代码；不是 Qoder 官方产品，也未复制其品牌资源。
 
 ![YangCloud 文档地图：从入口、指南到设计、架构、验证和决策](./diagrams/01-document-map.png)
 
@@ -17,7 +17,7 @@
 | 作为使用者操作控制台、理解每个页面 | [用户指南](./guide/user-guide.md) | 15 分钟 |
 | 搞清 Agent、Session、Turn、Event、credits 等名词 | [核心概念](./guide/concepts.md) | 8 分钟 |
 | 理解为什么这样设计、界面怎么来的 | [产品设计](./design/product-design.md) · [控制台设计](./design/console-design.md) | 20 分钟 |
-| 看系统结构、数据模型与一次运行的全过程 | [系统总览](./architecture/system-overview.md) · [运行时流程](./architecture/runtime-flows.md) · [数据模型](./architecture/data-model.md) | 30 分钟 |
+| 看系统结构、沙箱边界、数据模型与一次运行的全过程 | [系统总览](./architecture/system-overview.md) · [沙箱运行时架构](./architecture/sandbox-runtime.md) · [运行时流程](./architecture/runtime-flows.md) · [数据模型](./architecture/data-model.md) | 30 分钟 |
 | 调用 API、看认证/错误/分页/SSE 规则 | [API 参考](./reference/api.md) · [安全模型](./reference/security-model.md) | 20 分钟 |
 | 修改代码、了解模块边界与前端组件化 | [模块边界](./architecture/module-boundaries.md) · [前端架构](./architecture/frontend-architecture.md) | 20 分钟 |
 | 部署、升级、备份或排障 | [部署与升级](./operations/deployment-and-upgrade.md) · [运行手册](./operations/runbook.md) | 按需 |
@@ -26,21 +26,21 @@
 
 ## 当前版本一目了然
 
-| 维度 | v2.3.0 的事实基线 |
+| 维度 | v2.4.0 的事实基线 |
 |---|---|
-| 产品面 | 自托管账号/工作区隔离；9 个场景模板／6 类；18 个控制台页面路由；版本化技能包与按需激活；API Key；部署定时；文件工作区；Webhook；系统可观测 |
-| 模型 | 目录 **40 条**：OpenCode Go 38（28 个可用 chat + 2 个 policy_restricted + 5 decision + 3 embedding）＋ DeepSeek 官方 2 个 chat。共 30 条可选对话模型；v2.3.0 代表验收模型为 OpenCode Go 的 `deepseek-v4.1-flash` |
-| 运行 | Bash 在每 Session 独立 Docker 执行；Read/Write/Edit/Glob/Grep 在宿主投影工作区；绑定可用技能时模型另获按需 `Skill` 工具，激活正文只在本轮注入；真实 SSE 流式事件与 tool 卡；可取消；可重试恢复 |
+| 产品面 | 自托管账号/工作区隔离；9 个场景模板／6 类；18 个控制台页面路由；版本化技能包按需激活并安装到沙箱；API Key；部署定时；文件工作区轮末投影；Webhook；系统可观测 |
+| 模型 | 目录 **40 条**：OpenCode Go 38（28 个可用 chat + 2 个 policy_restricted + 5 decision + 3 embedding）＋ DeepSeek 官方 2 个 chat。共 30 条可选对话模型；v2.4.0 三轮真实验证使用 OpenCode Go 的 `deepseek-v4.1-flash`，仅代表该模型 |
+| 运行 | 每 Session 独立 Docker 沙箱（只读根、named volume、revision 4）；Agent Runtime 在容器内跑模型循环、全部六类工具与 Skill 文件安装/激活；模型经宿主内部 Model Gateway 持真 key，容器只持短期 capability；流式 SSE、tool 卡、取消/进程清扫、跨重启文件恢复 |
 | 计量 | 每次模型调用写入 usage_ledger；1 credit = USD $0.01 模型 list cost；Session 的 total_credits 是权威快照；预算为**软上限** |
-| 架构 | 单节点 Express 5 + Node 原生 SQLite + React 19；99 个 TS/TSX 模块、0 本地循环、0 分层违规；25 项契约/集成测试 + 9 项 Skill 隔离测试通过 |
+| 架构 | 单节点 Express 5 + Node 原生 SQLite + React 19 + Docker；101 个 TS/TSX 模块、0 本地循环、0 分层违规；25 项契约 + 9 项 Skill + 4 项真实 Docker Runtime 测试通过（Runtime 用脚本化 Gateway；真实模型三轮另验） |
 | 可观测 | 每请求 x-request-id；脱敏 JSONL 访问日志默认 14 天；/api/health/live 与 /ready；15 分钟、1/6/24 小时窗口；延迟分位、错误、运行态、日志筛选 |
-| 证据 | docs/evidence/ 下 50 个原始文件：42 张 PNG 证据截图 + 8 份 axe / 路由回归 / 真实运行 JSON；按版本归档，逐张见[证据图库](./verification/evidence-gallery.md)。当前结论见[验收报告](./verification/acceptance-report.md) |
+| 证据 | docs/evidence/ 下 53 个原始文件：42 张 PNG + 1 张 JPEG 证据截图 + 10 份 axe / 路由回归 / 真实运行 JSON；按版本归档，逐张见[证据图库](./verification/evidence-gallery.md)。当前结论见[验收报告](./verification/acceptance-report.md) |
 
 > 上表是撰写时冻结的发布快照。本机 data/ 会继续累积验收会话；查看实时数字请打开控制台或读 /api/console/dashboard。不要把算例数字当成永恒常量。
 
 ## 四个阅读层次
 
-1. **理解为什么** → [产品设计](./design/product-design.md) 与 [ADR 索引](./decisions/README.md)。先读 ADR-0001、0003、0004、0010–0016。
+1. **理解为什么** → [产品设计](./design/product-design.md) 与 [ADR 索引](./decisions/README.md)。先读 ADR-0001、0003、0004、0010–0017；v2.4 先看 [0017](./decisions/0017-sandbox-centered-runtime.md) 与 [沙箱运行时架构](./architecture/sandbox-runtime.md)。
 2. **理解是什么** → [核心概念](./guide/concepts.md)、[系统总览](./architecture/system-overview.md)、[数据模型](./architecture/data-model.md)。图 6 的系统架构与图 13 的 ERD 是最短路线。
 3. **使用与集成** → [用户指南](./guide/user-guide.md)、[API 参考](./reference/api.md)、[安全模型](./reference/security-model.md)、[配置参考](./reference/configuration.md)。
 4. **证明与运行** → [测试策略](./verification/test-strategy.md)、[验收报告](./verification/acceptance-report.md)、[运行手册](./operations/runbook.md)。结论有事实或证据支撑；未验证的边界单独列出。
@@ -53,14 +53,14 @@ docs/
 ├── AUTHORING.md                 文档分层、写作约定、检查与维护
 ├── guide/                       上手：quickstart · user-guide · concepts
 ├── design/                      设计：product-design · console-design
-├── architecture/                结构：system-overview · data-model · runtime-flows
+├── architecture/                结构：system-overview · sandbox-runtime · data-model · runtime-flows
 │                                frontend-architecture · module-boundaries · webhooks · observability
 ├── reference/                   查阅：api · configuration · security-model · qoder-compatibility
 ├── verification/                验证：test-strategy · acceptance-report · evidence-gallery
 ├── operations/                  运行：deployment-and-upgrade · runbook
 ├── history/                     历程：timeline · roadmap-and-limits · validation-report
 ├── diagrams/                    图源（SVG + PNG 预览 + manifest）
-├── decisions/                   ADR-0001 至 0016，决策事实不随重构回写
+├── decisions/                   ADR-0001 至 0017，决策事实不随重构回写
 ├── archive/                     v1.0 历史快照与 v2.1 迭代原文（不再代表当前）
 └── evidence/                    截图、axe、真实回归 JSON 的原始证据库
 ```
@@ -69,7 +69,7 @@ docs/
 
 - **指南**：[快速开始](./guide/quickstart.md)、[用户指南](./guide/user-guide.md)、[核心概念](./guide/concepts.md)
 - **设计**：[产品设计](./design/product-design.md)、[控制台设计系统](./design/console-design.md)
-- **架构**：[系统总览](./architecture/system-overview.md)、[数据模型](./architecture/data-model.md)、[运行时流程](./architecture/runtime-flows.md)、[前端架构](./architecture/frontend-architecture.md)、[模块边界](./architecture/module-boundaries.md)、[Webhook 投递](./architecture/webhooks.md)、[系统可观测](./architecture/observability.md)
+- **架构**：[系统总览](./architecture/system-overview.md)、[沙箱运行时架构](./architecture/sandbox-runtime.md)、[数据模型](./architecture/data-model.md)、[运行时流程](./architecture/runtime-flows.md)、[前端架构](./architecture/frontend-architecture.md)、[模块边界](./architecture/module-boundaries.md)、[Webhook 投递](./architecture/webhooks.md)、[系统可观测](./architecture/observability.md)
 - **参考**：[API 参考](./reference/api.md)、[配置参考](./reference/configuration.md)、[安全模型](./reference/security-model.md)、[Qoder 兼容性](./reference/qoder-compatibility.md)
 - **验证**：[测试策略](./verification/test-strategy.md)、[验收报告](./verification/acceptance-report.md)、[证据图库](./verification/evidence-gallery.md)
 - **运维**：[部署与升级](./operations/deployment-and-upgrade.md)、[运行手册](./operations/runbook.md)
@@ -94,11 +94,13 @@ docs/
 | [12 发布与质量循环](./diagrams/12-release-quality-loop.png) | 版本演进、证据和门槛 | [测试策略](./verification/test-strategy.md) |
 | [13 数据模型 ERD](./diagrams/13-data-model.png) | 工作区内的核心实体与关系 | [数据模型](./architecture/data-model.md) |
 
+> **v2.4.0 图示说明**：现有 13 张自绘 SVG/PNG 是 v2.3 及以前的冻结基线；其中图 6/7 的“宿主编排/宿主文件工具/Skill 仅正文”已被 [ADR-0017](./decisions/0017-sandbox-centered-runtime.md) 取代。v2.4 的当前执行结构见[沙箱运行时架构](./architecture/sandbox-runtime.md)（ASCII 图、组件表、协议与威胁边界）和真实运行截图；不要把旧图当作 v2.4 当前工具位置。
+
 所有图同时提供 SVG 源与 PNG 预览；详细说明、如何重新渲染见 [diagrams/README.md](./diagrams/README.md)。
 
 ## 版本与证据约定
 
-- **当前说明**（本页、guide、design、architecture 的未标历史页、reference、verification 当前页、operations）描述当前 **v2.3.0** 及此前能力；`architecture/observability.md`、v2.2.0 的 axe/选择器补录和 `history/validation-report.md` 保留各自历史快照，以代码和当次 pnpm verify 为准。
+- **当前说明**：本页、[系统总览](./architecture/system-overview.md)、[沙箱运行时架构](./architecture/sandbox-runtime.md)、[运行时流程](./architecture/runtime-flows.md)、[验收报告](./verification/acceptance-report.md) 描述当前 **v2.4.0** 及此前能力。frontend-architecture/webhooks/observability、design/console-design 与其他旧 ADR/图示保留 v2.2–v2.3 的原创设计事实；v2.4 未改控制台信息架构与观测管线，但执行层事实以 ADR-0017 为准。archive/ 与 history/validation-report.md 为历史快照，不冒充当前。
 - **历史**：archive/v1.0/01…07 与 archive/v2.1-production.md 保留当轮原文和数字，顶部有历史提示。保留它们是为了追溯过程，不是当前操作手册。
 - **ADR** 是决策记录：Accepted 只说明当时决定并接受；后续被替代或范围变化时，新 ADR/当前说明会写明。数值型历史指标不热更新。
 - **证据**只证明当时发生什么，不夸大覆盖范围。合成夹具、历史失败和未验收边界都有标记。验收口径见 [AUTHORING](./AUTHORING.md) 与 [验收报告](./verification/acceptance-report.md)。
@@ -108,7 +110,7 @@ docs/
 在仓库根目录执行：
 
 ```bash
-pnpm verify       # typecheck → 25 项契约 + 9 项 Skill 测试 → 架构守卫 → 生产构建
+pnpm verify       # typecheck → 25 契约 + 9 Skill + 4 真实 Docker Runtime 测试 → 架构守卫 → 生产构建
 pnpm docs:check   # 文档内链/交叉校验：相对链接、图示清单、必需章节、代码围栏、疑似密钥
 ```
 

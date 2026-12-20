@@ -1,4 +1,4 @@
-import { spawn, type ChildProcess } from 'node:child_process';
+import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -120,7 +120,24 @@ async function stopServer(): Promise<void> {
       try { proc.kill('SIGTERM'); } catch { finish(); }
     });
   }
-  if (tempRoot) { try { fs.rmSync(tempRoot, { recursive: true, force: true }); } catch {} tempRoot = ''; }
+  if (tempRoot) {
+    // The deployment-overlap case starts a real turn against this throwaway data dir. Docker
+    // sandboxes deliberately outlive turns for pause/recovery, so the isolated test instance
+    // must release its own containers (and named volumes) before its database is deleted.
+    const instance = crypto.createHash('sha256').update(path.resolve(dataRoot)).digest('hex').slice(0, 16);
+    try {
+      const ids = execFileSync('docker', ['ps', '-a', '-q', '--filter', 'label=yangcloud.instance=' + instance], { encoding: 'utf8' }).trim().split(/\s+/).filter(Boolean);
+      for (const id of ids) {
+        const names = execFileSync('docker', ['ps', '-a', '--filter', 'id=' + id, '--format', '{{.Names}}'], { encoding: 'utf8' }).trim().split(/\r?\n/).filter(Boolean);
+        if (names.length) execFileSync('docker', ['rm', '-f', ...names], { stdio: 'ignore' });
+        for (const name of names) {
+          const m = /^yc-sbx-(sess_[A-Za-z0-9_]+)$/.exec(name);
+          if (m) try { execFileSync('docker', ['volume', 'rm', '-f', 'yc-vol-' + m[1]], { stdio: 'ignore' }); } catch {}
+        }
+      }
+    } catch {}
+    try { fs.rmSync(tempRoot, { recursive: true, force: true }); } catch {} tempRoot = '';
+  }
 }
 
 type SseHandle = {

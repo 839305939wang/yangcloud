@@ -5,8 +5,11 @@ import { runDueDeployments } from './services/deployment-service.ts';
 import { cleanupOrphanSandboxes } from './sandbox.ts';
 import { startWebhookWorker, stopWebhookWorker } from './webhooks.ts';
 import { flushRequestLogs } from './telemetry/request-log.ts';
+import { startModelGateway, stopModelGateway } from './model-gateway.ts';
 
 initDb();
+await startModelGateway();
+console.log('[yangcloud] Sandbox Model Gateway listening on internal port');
 recoverTurns();
 startWebhookWorker();
 
@@ -20,15 +23,21 @@ const server = app.listen(PORT, HOST, () => {
 
 const deployTimer = setInterval(() => { try { runDueDeployments(); } catch (e: any) { console.error('[deployments] tick failed', e?.message || e); } }, 20_000);
 deployTimer.unref();
-try { cleanupOrphanSandboxes(); } catch (e: any) { console.warn('[sandbox] cleanup skipped:', e?.message || e); }
+const cleanup = (): void => { cleanupOrphanSandboxes().catch((e: any) => console.warn('[sandbox] cleanup skipped:', e?.message || e)); };
+cleanup();
+// Archived/deleted containers release memory promptly; reap leftovers at most once a minute.
+const sandboxCleanupTimer = setInterval(cleanup, 60_000);
+sandboxCleanupTimer.unref();
 
 let closing = false;
 async function shutdown(signal: string): Promise<void> {
   if (closing) return; closing = true;
   console.log('[yangcloud] ' + signal + ' received; shutting down...');
   clearInterval(deployTimer);
+  clearInterval(sandboxCleanupTimer);
   stopWebhookWorker();
   await shutdownRunners().catch(() => {});
+  await stopModelGateway().catch(() => {});
   await new Promise<void>(resolve => server.close(() => resolve()));
   await flushRequestLogs();
   process.exit(0);

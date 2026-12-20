@@ -1,15 +1,14 @@
-import fs from 'node:fs';
-import { all, get, run, db } from './db.ts';
-import { now, rid, parseJson, sleep } from './util.ts';
-import { appendEvent, newEventId, sendEventStart, sendContentDelta, getEvent } from './events.ts';
+import { all, get, run } from './db.ts';
+import { now, rid, parseJson } from './util.ts';
+import { appendEvent, newEventId, sendEventStart, sendContentDelta } from './events.ts';
 import { emitSessionStatusWebhook } from './webhooks.ts';
-import { streamChat, GatewayError, type ChatMessage, type ToolDefinition, type ToolCall } from './gateway.ts';
+import type { ChatMessage, ToolDefinition } from './gateway.ts';
 import { getModelInfo, estimateCredits, markModelUnavailable } from './model-catalog.ts';
-import { execInSandbox, ensureSandbox } from './sandbox.ts';
-import { listSessionFiles, readSandboxFile, writeSandboxFile, resolveWorkspacePath, workspaceDir } from './sandbox.ts';
 import { runWithContext } from './tenant.ts';
 import { resolveBoundSkills, type ResolvedSkill } from './services/skill-service.ts';
 import { skillBody } from './skill-package.ts';
+import { issueModelCapability, revokeModelCapability } from './model-gateway.ts';
+import { runSandboxRuntime, type RuntimeOutcome, type RuntimeStopReason } from './runtime-supervisor.ts';
 
 const MAX_STEPS = Number(process.env.YANGCLOUD_MAX_STEPS || 12);
 const CORE_TOOLS = ['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep'];
@@ -135,70 +134,6 @@ function emitUsage(sessionId: string, turnId: string): void {
   appendEvent(sessionId, 'session.usage', { model_credits: floor2(s.model_credits), sandbox_runtime_credits: floor2(s.sandbox_runtime_credits), tool_credits: parseJson(s.tool_credits, {}), total_credits: floor2(s.model_credits + (s.sandbox_runtime_credits || 0)) }, { turnId });
 }
 
-function globToRegex(pat: string): RegExp {
-  let p = pat.replace(/\\/g, '/').replace(/^\.\//, '');
-  let re = '';
-  for (let i = 0; i < p.length; i++) {
-    const c = p[i];
-    if (c === '*') { if (p[i + 1] === '*') { i++; if (p[i + 1] === '/') { i++; re += '(?:.*/)?'; } else re += '.*'; } else re += '[^/]*'; }
-    else if (c === '?') re += '[^/]';
-    else re += c.replace(/[.+^${}()|\[\]\\]/g, '\\$&');
-  }
-  return new RegExp('^' + re + '$');
-}
-function matchesGlob(rel: string, pattern: string): boolean { try { const re = globToRegex(pattern); return re.test(rel) || (!pattern.includes('/') && re.test(rel.split('/').pop() || '')); } catch { return false; } }
-
-function strArg(a: any, keys: string[]): string { for (const k of keys) if (typeof a[k] === 'string' && a[k].trim()) return a[k]; throw new Error('缺少参数 ' + keys[0]); }
-
-async function executeTool(sessionId: string, name: string, input: any, timeoutMs: number, signal?: AbortSignal): Promise<{ text: string; isError: boolean }> {
-  try {
-    if (!input || typeof input !== 'object') throw new Error('工具参数必须是 JSON 对象');
-    if (name === 'Bash') {
-      const command = strArg(input, ['command']);
-      const secs = Number(input.timeout); const t = Number.isFinite(secs) && secs > 0 ? Math.min(secs * 1000, 300000) : timeoutMs;
-      const r = await execInSandbox(sessionId, command, { timeoutMs: t, signal });
-      return { text: (r.exitCode === 0 ? '' : 'exit_code: ' + r.exitCode + '\n') + r.output, isError: r.isError };
-    }
-    if (name === 'Read') {
-      const p = strArg(input, ['file_path', 'path']); const f = readSandboxFile(sessionId, p); if (f.binary) return { text: '二进制文件（' + f.size + ' bytes）：' + f.path + '，不做文本预览。', isError: false };
-      const lines = f.content.split('\n'); const off = Math.max(1, Number(input.offset) || 1); const lim = Math.min(1000, Math.max(1, Number(input.limit) || 240));
-      const out = lines.slice(off - 1, off - 1 + lim).map((l, i) => String(off + i).padStart(4, ' ') + '  ' + l).join('\n');
-      return { text: out + (f.truncated ? '\n（文件过大，仅预览前 128KB）' : ''), isError: false };
-    }
-    if (name === 'Write') {
-      const p = strArg(input, ['file_path', 'path']); if (typeof input.content !== 'string') throw new Error('缺少参数 content');
-      const r = writeSandboxFile(sessionId, p, input.content); return { text: '已写入 ' + r.path + '（' + r.size + ' bytes）', isError: false };
-    }
-    if (name === 'Edit') {
-      const p = strArg(input, ['file_path', 'path']); const a = input.old_string; const b = input.new_string;
-      if (typeof a !== 'string' || typeof b !== 'string' || !a.length) throw new Error('old_string 与 new_string 必须是字符串且 old_string 非空');
-      const { abs, rel } = resolveWorkspacePath(sessionId, p, true); const cur = fs.readFileSync(abs, 'utf8'); const cnt = cur.split(a).length - 1;
-      if (cnt === 0) throw new Error('未找到 old_string：' + rel); if (cnt > 1 && !input.replace_all) throw new Error('old_string 出现 ' + cnt + ' 次，不唯一；请提供更多上下文或设置 replace_all=true');
-      const next = cur.split(a).join(b); fs.writeFileSync(abs, next, 'utf8'); return { text: '已编辑 ' + rel + '（替换 ' + (input.replace_all ? cnt : 1) + ' 处）', isError: false };
-    }
-    if (name === 'Glob') {
-      const pat = strArg(input, ['pattern']); const base = typeof input.path === 'string' ? input.path.replace(/^\/workspace\/?/, '').replace(/\/$/, '') : '';
-      const found = listSessionFiles(sessionId).filter(f => f.kind === 'file').map(f => f.path).filter(p => matchesGlob(base ? (p.startsWith(base + '/') ? p.slice(base.length + 1) : '') : p, pat)).filter(Boolean).slice(0, 300);
-      return { text: found.length ? found.join('\n') : 'No files found', isError: false };
-    }
-    if (name === 'Grep') {
-      const pat = strArg(input, ['pattern']); let re: RegExp; try { re = new RegExp(pat, input.case_insensitive ? 'i' : ''); } catch (e: any) { throw new Error('无效的正则表达式：' + e.message); }
-      const sub = typeof input.path === 'string' ? input.path.replace(/^\/workspace\/?/, '').replace(/\/$/, '') : '';
-      const g = typeof input.glob === 'string' ? input.glob : '';
-      let out: string[] = []; let count = 0;
-      for (const f of listSessionFiles(sessionId)) {
-        if (f.kind !== 'file') continue; if (sub && !(f.path === sub || f.path.startsWith(sub + '/'))) continue; if (g && !matchesGlob(f.path, g)) continue;
-        if (f.size > 2_000_000) continue; let content: string; try { content = fs.readFileSync(resolveWorkspacePath(sessionId, f.path).abs, 'utf8'); } catch { continue; }
-        const lines = content.split('\n');
-        for (let i = 0; i < lines.length; i++) if (re.test(lines[i])) { out.push(f.path + ':' + (i + 1) + ':' + lines[i].slice(0, 500)); count++; if (out.length >= 200) break; if (re.global) re.lastIndex = 0; }
-        if (out.length >= 200) break;
-      }
-      return { text: out.length ? out.join('\n') + (count >= 200 ? '\n（结果较多，仅显示前 200 条）' : '') : 'No matches found', isError: false };
-    }
-    return { text: '不支持的工具：' + name, isError: true };
-  } catch (e: any) { return { text: String(e?.message || e), isError: true }; }
-}
-
 export function activeTurn(sessionId: string): any { return get("SELECT * FROM turns WHERE session_id = ? AND status IN ('queued','running') ORDER BY created_at DESC LIMIT 1", sessionId); }
 export function isBusy(sessionId: string): boolean { return !!activeTurn(sessionId); }
 
@@ -236,6 +171,14 @@ async function drain(sessionId: string): Promise<void> {
   }
 }
 
+function memoryLines(session: any): string[] {
+  const storeIds: string[] = [];
+  if (session.memory_store_id) storeIds.push(session.memory_store_id);
+  for (const r of parseJson<any[]>(session.resources, [])) if (r?.type === 'memory_store' && r.memory_store_id) storeIds.push(r.memory_store_id);
+  if (!storeIds.length) return [];
+  return all<any>('SELECT m.content FROM memories m JOIN memory_stores s ON s.id = m.store_id WHERE m.store_id IN (' + storeIds.map(() => '?').join(',') + ') AND s.workspace_id = ? ORDER BY m.created_at ASC', ...storeIds, session.workspace_id).map(m => String(m.content));
+}
+
 async function runTurn(turn: any): Promise<void> {
   const session = get<any>('SELECT * FROM sessions WHERE id = ?', turn.session_id);
   if (!session) { run("UPDATE turns SET status = 'failed', error = 'session missing', ended_at = ? WHERE id = ?", now(), turn.id); return; }
@@ -252,91 +195,97 @@ async function runTurn(turn: any): Promise<void> {
   const agent = parseJson(session.agent_snapshot, null) || get<any>('SELECT * FROM agents WHERE id = ? AND workspace_id = ?', session.agent_id, session.workspace_id) || {};
   const info = getModelInfo(session.model || agent.model || '');
   const boundSkills = boundSkillsFromSnapshot(session.workspace_id, agent);
-  const activatedSkills = new Map<string, ResolvedSkill>();
   const defs: ToolDefinition[] = TOOL_DEFINITIONS.filter(d => enabledToolNames(agent).includes(d.name));
   if (boundSkills.length) defs.push(SKILL_TOOL_DEFINITION);
   const envRow = get<any>('SELECT timeout_s FROM environments WHERE id = ? AND workspace_id = ?', session.environment_id, session.workspace_id);
   const timeoutMs = Math.max(20000, Math.min(300000, Number(envRow?.timeout_s || 120) * 1000));
-  let stop = 'end_turn'; let failure = '';
-  const abortCancelled = () => ac.signal.aborted || !!get<any>('SELECT cancel_requested FROM turns WHERE id = ?', turn.id)?.cancel_requested;
+  let stop: RuntimeStopReason = 'end_turn'; let failure = ''; let capabilityToken: string | null = null;
+  const abortCancelled = (): boolean => ac.signal.aborted || !!get<any>('SELECT cancel_requested FROM turns WHERE id = ?', turn.id)?.cancel_requested;
 
   try {
-    for (let step = 0; step < MAX_STEPS; step++) {
-      if (abortCancelled()) { stop = 'cancelled'; break; }
-      const sNow = get<any>('SELECT * FROM sessions WHERE id = ?', session.id);
-      const budget: any = parseJson(sNow?.budget, null); const cap = budget && budget.type === 'limit' ? Number(budget.max_credit_cost) : NaN;
-      if (Number.isFinite(cap) && Number(sNow.model_credits || 0) >= cap) { stop = 'budget_reached'; break; }
-      if (!info) throw new TurnError('model_request_failed_error', '未找到模型 ' + (session.model || agent.model) + '。请到模型页刷新目录并在 Agent 中选择可用模型。');
-
-      let res: any = null; let msgId = newEventId(); let thinkId = newEventId(); let messageStarted = false; let retry = 0;
-      while (true) {
-        if (abortCancelled()) { stop = 'cancelled'; break; }
-        const startEv = appendEvent(session.id, 'span.model_request_start', {}, { turnId: turn.id });
-        const at = Date.now();
-        try {
-          res = await streamChat({
-            modelKey: info.model_key, messages: [{ role: 'system', content: buildSystemPrompt(session, agent, boundSkills, activatedSkills) }, ...loadChat(session.id)], tools: defs, signal: ac.signal,
-            onDelta: (kind, text) => {
-              if (kind === 'content') { if (!messageStarted) { sendEventStart(session.id, msgId, 'agent.message'); messageStarted = true; } sendContentDelta(session.id, msgId, text); }
-              else if (!ac.signal.aborted) sendEventStart(session.id, thinkId, 'agent.thinking');
-            },
-          });
-          const credits = recordModelUsage(session, turn.id, info, res, at);
-          if (res.reasoning) appendEvent(session.id, 'agent.thinking', {}, { id: thinkId, turnId: turn.id });
-          if (res.content) { if (!messageStarted) sendEventStart(session.id, msgId, 'agent.message'); appendEvent(session.id, 'agent.message', { content: [{ type: 'text', text: res.content }] }, { id: msgId, turnId: turn.id }); }
-          appendEvent(session.id, 'span.model_request_end', { model_request_start_id: startEv.event.id, is_error: false, model_usage: { credits } }, { turnId: turn.id });
-          break;
-        } catch (e: any) {
-          if (e?.name === 'AbortError' || ac.signal.aborted) { stop = 'cancelled'; break; }
-          const ge = e instanceof GatewayError ? e : new GatewayError(String(e?.message || e), { code: 'model_request_failed_error' });
-          appendEvent(session.id, 'span.model_request_end', { model_request_start_id: startEv.event.id, is_error: true, model_usage: { credits: 0 } }, { turnId: turn.id });
-          if (ge.code === 'policy_restricted') await markModelUnavailable(info.model_key, ge.message).catch(() => {});
-          if (ge.retryable && retry < 2) {
-            retry++; run("UPDATE turns SET attempts = attempts + 1 WHERE id = ?", turn.id);
+    const sNow = get<any>('SELECT * FROM sessions WHERE id = ?', session.id);
+    const budget: any = parseJson(sNow?.budget, null);
+    const capRaw = budget && budget.type === 'limit' ? Number(budget.max_credit_cost) : NaN;
+    if (Number.isFinite(capRaw) && Number(sNow?.model_credits || 0) >= capRaw) stop = 'budget_reached';
+    else if (!info) throw new TurnError('model_request_failed_error', '未找到模型 ' + (session.model || agent.model) + '。请到模型页刷新目录并在 Agent 中选择可用模型。');
+    else {
+      // The host issues only a turn-scoped, model-bound capability. The Runtime and all tools never see provider keys.
+      const gateway = issueModelCapability({ workspaceId: session.workspace_id, sessionId: session.id, turnId: turn.id, modelKey: info.model_key });
+      capabilityToken = gateway.token;
+      const maxSteps = Number.isFinite(MAX_STEPS) && MAX_STEPS > 0 ? Math.floor(MAX_STEPS) : 12;
+      let msgId = ''; let thinkId = ''; let messageStarted = false; let reasoningStarted = false;
+      let requestStartId = ''; let requestStartedAt = 0;
+      const pendingTools = new Map<string, { eventId: string; name: string }>();
+      const freshModelAttempt = (): void => {
+        msgId = newEventId(); thinkId = newEventId(); messageStarted = false; reasoningStarted = false;
+        requestStartId = appendEvent(session.id, 'span.model_request_start', {}, { turnId: turn.id }).event.id;
+        requestStartedAt = Date.now();
+      };
+      const outcome: RuntimeOutcome = await runSandboxRuntime({
+        sessionId: session.id, workspaceId: session.workspace_id, turnId: turn.id, boundSkills, basePrompt: String(agent.system_prompt || agent.system || '你是一名云端 AI 工程师。'),
+        modelKey: info.model_key, memories: memoryLines(session), history: loadChat(session.id), tools: defs, maxSteps, timeoutMs,
+        budget: Number.isFinite(capRaw) ? { cap: capRaw, spentBefore: Number(sNow?.model_credits || 0) } : undefined,
+        gateway, signal: ac.signal, startedAt: new Date().toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false }) + '（Asia/Shanghai）',
+        onEvent: (ev: any) => {
+          const kind = String(ev?.type || '');
+          if (kind === 'model_start') freshModelAttempt();
+          else if (kind === 'model_delta') {
+            if (ac.signal.aborted) return;
+            if (ev.kind === 'content') {
+              if (!messageStarted) { sendEventStart(session.id, msgId, 'agent.message'); messageStarted = true; }
+              sendContentDelta(session.id, msgId, String(ev.text || ''));
+            } else if (ev.kind === 'reasoning') {
+              if (!reasoningStarted) { sendEventStart(session.id, thinkId, 'agent.thinking'); reasoningStarted = true; }
+            }
+          } else if (kind === 'model_result') {
+            const res: any = ev.result || {};
+            const credits = recordModelUsage(session, turn.id, info, { model: res.model, request_id: res.request_id, usage: res.usage || {} }, requestStartedAt || Date.now());
+            if (res.reasoning) appendEvent(session.id, 'agent.thinking', {}, { id: thinkId, turnId: turn.id });
+            if (res.content !== null && res.content !== undefined && res.content !== '') {
+              if (!messageStarted) { sendEventStart(session.id, msgId, 'agent.message'); messageStarted = true; }
+              appendEvent(session.id, 'agent.message', { content: [{ type: 'text', text: String(res.content) }] }, { id: msgId, turnId: turn.id });
+            }
+            appendEvent(session.id, 'span.model_request_end', { model_request_start_id: requestStartId, is_error: false, model_usage: { credits } }, { turnId: turn.id });
+            requestStartId = '';
+            const calls: any[] = Array.isArray(res.tool_calls) ? res.tool_calls : [];
+            if (calls.length) {
+              addChatMessage(session.id, turn.id, { role: 'assistant', content: res.content || null, tool_calls: calls.map((c: any) => ({ id: c.id, type: 'function' as const, function: { name: c.name, arguments: c.arguments || '{}' } })) });
+            } else if (res.content) addChatMessage(session.id, turn.id, { role: 'assistant', content: String(res.content) });
+          } else if (kind === 'model_failed') {
+            if (requestStartId) appendEvent(session.id, 'span.model_request_end', { model_request_start_id: requestStartId, is_error: true, model_usage: { credits: 0 } }, { turnId: turn.id });
+            requestStartId = '';
+            if (ev.code === 'policy_restricted') void markModelUnavailable(info.model_key, String(ev.message || '')).catch(() => {});
+          } else if (kind === 'reschedule') {
+            run('UPDATE turns SET attempts = attempts + 1 WHERE id = ?', turn.id);
             run("UPDATE sessions SET status = 'rescheduling', updated_at = ? WHERE id = ?", now(), session.id);
             appendEvent(session.id, 'session.status_rescheduled', {}, { turnId: turn.id });
             emitSessionStatusWebhook(session.id, 'session.status_rescheduled');
-            await sleep(800 * retry);
-            if (abortCancelled()) { stop = 'cancelled'; break; }
-            msgId = newEventId(); thinkId = newEventId(); messageStarted = false;
+          } else if (kind === 'resume') {
             run("UPDATE sessions SET status = 'running', updated_at = ? WHERE id = ?", now(), session.id);
             appendEvent(session.id, 'session.status_running', {}, { turnId: turn.id });
             emitSessionStatusWebhook(session.id, 'session.status_running');
-            continue;
+          } else if (kind === 'tool_use') {
+            const name = String(ev.name || ''); const input = ev.input && typeof ev.input === 'object' ? ev.input : {};
+            const toolEvent = appendEvent(session.id, 'agent.tool_use', { name, input, evaluated_permission: 'allow' }, { turnId: turn.id });
+            pendingTools.set(String(ev.call_id), { eventId: toolEvent.event.id, name });
+          } else if (kind === 'tool_result') {
+            const callId = String(ev.call_id); const use = pendingTools.get(callId); pendingTools.delete(callId);
+            if (!use) throw new Error('Runtime 返回了没有对应 tool_use 的工具结果。');
+            const raw = String(ev.text || '');
+            const outText = raw.length > 60000 ? raw.slice(0, 60000) + '\n…（输出已截断）' : raw;
+            const isError = !!ev.is_error; const name = String(ev.name || use.name);
+            appendEvent(session.id, 'agent.tool_result', { tool_use_id: use.eventId, content: [{ type: 'text', text: outText }], is_error: isError }, { turnId: turn.id });
+            addChatMessage(session.id, turn.id, { role: 'tool', tool_call_id: callId, name, content: (isError ? '[tool error]\n' : '') + (outText.length > 30000 ? outText.slice(0, 30000) + '\n…（截断）' : outText) });
           }
-          throw new TurnError(ge.retryable || ge.code.startsWith('gateway_http') ? 'model_overloaded_error' : 'model_request_failed_error', ge.message, ge.status, true);
-        }
+        },
+      });
+      stop = outcome.stop_reason;
+      if (outcome.failure) {
+        failure = outcome.failure.message;
+        appendEvent(session.id, 'session.error', { error: { type: outcome.failure.type, message: failure, retry_status: { type: 'exhausted' }, ...(outcome.failure.status ? { qoder_error_code: String(outcome.failure.status) } : {}) } }, { turnId: turn.id });
+      } else if (outcome.warning) {
+        appendEvent(session.id, 'session.error', { error: { type: 'sandbox_sync_warning', message: outcome.warning } }, { turnId: turn.id });
       }
-      if (!res || stop === 'cancelled') break;
-
-      const calls: ToolCall[] = res.toolCalls || [];
-      if (calls.length) {
-        addChatMessage(session.id, turn.id, { role: 'assistant', content: res.content || null, tool_calls: calls.map(c => ({ id: c.id, type: 'function' as const, function: { name: c.name, arguments: c.arguments } })) });
-      } else {
-        if (res.content) addChatMessage(session.id, turn.id, { role: 'assistant', content: res.content });
-        stop = res.finish_reason === 'length' ? 'max_tokens' : 'end_turn';
-        break;
-      }
-      for (const c of calls) {
-        if (abortCancelled()) { stop = 'cancelled'; break; }
-        let input: any = {}; let parseError = '';
-        const truncatedCall = res.finish_reason === 'length';
-        try { input = c.arguments ? JSON.parse(c.arguments) : {}; } catch (e: any) { input = { _raw: String(c.arguments).slice(0, 2000) }; parseError = truncatedCall ? '模型输出达到单次最大长度，工具调用参数被截断，未执行。请把本次写入或命令拆成较小步骤后重试。' : '工具参数不是合法 JSON：' + e.message; }
-        const ev = appendEvent(session.id, 'agent.tool_use', { name: c.name, input: input || {}, evaluated_permission: 'allow' }, { turnId: turn.id });
-        let result: { text: string; isError: boolean };
-        if (parseError) result = { text: parseError, isError: true };
-        else if (c.name === 'Skill') result = activateBoundSkill(boundSkills, activatedSkills, input);
-        else if (!CORE_TOOLS.includes(c.name)) result = { text: '不支持的客户端工具：' + c.name, isError: true };
-        else result = await executeTool(session.id, c.name, input, timeoutMs, ac.signal);
-        if (abortCancelled()) result = { text: '本轮执行已由用户停止，正在进行的命令已被终止。', isError: true };
-        const outText = result.text.length > 60000 ? result.text.slice(0, 60000) + '\n…（输出已截断）' : result.text;
-        appendEvent(session.id, 'agent.tool_result', { tool_use_id: ev.event.id, content: [{ type: 'text', text: outText }], is_error: result.isError }, { turnId: turn.id });
-        addChatMessage(session.id, turn.id, { role: 'tool', tool_call_id: c.id, name: c.name, content: (result.isError ? '[tool error]\n' : '') + (outText.length > 30000 ? outText.slice(0, 30000) + '\n…（截断）' : outText) });
-        if (abortCancelled()) { stop = 'cancelled'; break; }
-      }
-      if (stop === 'cancelled') break;
-      if (res.finish_reason === 'length') { stop = 'max_tokens'; break; }
-      if (step === MAX_STEPS - 1) stop = 'max_turns';
     }
   } catch (e: any) {
     if (e instanceof TurnError) {
@@ -346,16 +295,17 @@ async function runTurn(turn: any): Promise<void> {
     } else if (e?.name === 'AbortError' || ac.signal.aborted) { stop = 'cancelled'; }
     else {
       failure = String(e?.message || e);
-      appendEvent(session.id, 'session.error', { error: { type: 'unknown_error', message: failure, retry_status: { type: 'exhausted' } } }, { turnId: turn.id });
+      appendEvent(session.id, 'session.error', { error: { type: String(e?.code || 'sandbox_unavailable'), message: failure, retry_status: { type: 'exhausted' } } }, { turnId: turn.id });
       stop = 'error';
     }
   } finally {
     try {
+      if (capabilityToken) revokeModelCapability(capabilityToken);
       const sFinal = get<any>('SELECT model_credits, sandbox_runtime_credits, tool_credits FROM sessions WHERE id = ?', session.id);
       if (sFinal && Number(sFinal.model_credits || 0) > 0) emitUsage(session.id, turn.id);
-      if (!abortCancelled() && stop === 'end_turn') {} // no-op, maintains cancelled stop while preserving explicit errors
-      if (abortCancelled() && stop === 'end_turn') stop = 'cancelled';
-      run("UPDATE turns SET status = ?, error = ?, ended_at = ? WHERE id = ?", stop === 'cancelled' ? 'cancelled' : (stop === 'error' || stop === 'retries_exhausted' || stop === 'budget_reached' || stop === 'max_turns' || stop === 'max_tokens' ? (stop === 'max_turns' || stop === 'budget_reached' || stop === 'max_tokens' ? 'completed' : 'failed') : 'completed'), failure || null, now(), turn.id);
+      if (abortCancelled() && (stop === 'end_turn' || stop === 'max_tokens' || stop === 'max_turns')) stop = 'cancelled';
+      const failed = stop === 'error' || stop === 'retries_exhausted';
+      run('UPDATE turns SET status = ?, error = ?, ended_at = ? WHERE id = ?', stop === 'cancelled' ? 'cancelled' : failed ? 'failed' : 'completed', failure || null, now(), turn.id);
       const activeSecs = Math.max(0, Math.round((Date.now() - startedAt) / 1000));
       run("UPDATE sessions SET status = 'idle', stop_reason = ?, active_seconds = active_seconds + ?, updated_at = ?, last_message_at = ? WHERE id = ? AND archived_at IS NULL", JSON.stringify({ type: stop }), activeSecs, now(), now(), session.id);
       appendEvent(session.id, 'session.status_idle', { stop_reason: { type: stop } }, { turnId: turn.id });

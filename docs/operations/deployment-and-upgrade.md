@@ -1,6 +1,8 @@
 # 部署、备份与升级
 
-> 2026-12-20 · v2.2.0 · 相关：[配置参考](../reference/configuration.md) · [运行手册](./runbook.md) · [安全模型](../reference/security-model.md) · [系统架构](../architecture/system-overview.md)
+> 2026-12-20 · v2.4.0 · 相关：[配置参考](../reference/configuration.md) · [运行手册](./runbook.md) · [安全模型](../reference/security-model.md) · [系统架构](../architecture/system-overview.md) · [沙箱运行时](../architecture/sandbox-runtime.md)
+
+ > v2.4.0 更新：每个活跃 turn 的模型循环、六个工具与只读技能安装都在会话 Docker 沙箱中；宿主进程还运行 Model Gateway 与 runtime supervisor。下文的备份/恢复对象和单机边界不变，RPC 与网络前置见下方新增说明。
 
 ![系统架构：浏览器/API、API 进程、SQLite、工作区、Docker 沙箱、模型提供方和 Webhook outbox](../diagrams/06-system-architecture.png)
 
@@ -8,7 +10,9 @@
 
 ## 1. 支持形态与前置条件
 
-这是**单机单进程自托管**架构。已验证环境是 macOS arm64（Node 22.22.3、pnpm 10.33.0、Docker Desktop）；Node ≥ 22（`node:sqlite` 必需）、pnpm 10、可运行的 Docker daemon（用于真实 Agent 工具）是实际前置。Linux 同类环境预计可用但不在本轮逐项测试范围；仅看 UI/API 时 Docker 缺失不影响启动，只是用到工具时会出现工具错误。
+这是**单机单进程自托管**架构。已验证环境是 macOS arm64（Node 22.22.3、pnpm 10.33.0、Docker Desktop）；Node ≥ 22（`node:sqlite` 必需）、pnpm 10、可运行的 Docker daemon（构建并运行 `yangcloud-sandbox:latest`，每个活跃 turn 的沙箱 Runtime 和全部工具都依赖它）是实际前置。Linux 同类环境预计可用但不在本轮逐项测试范围；Docker 缺失时仍可启动并查看历史/配置，但发送或恢复 turn 无法建立运行沙箱，会进入错误路径而不是退回宿主执行模型/工具。
+
+v2.4.0 的 Model Gateway 默认绑定 `0.0.0.0` 的临时端口（`YANGCLOUD_MODEL_GATEWAY_PORT=0`），由宿主进程启动，容器经 `host.docker.internal` 访问；启动日志会写内部监听端口，真实供应商 key 只在宿主网关使用。它是控制面内部 RPC、没有 TLS、不是公开 API：应限制在宿主/Docker 网段，不要把该端口经反代暴露公网；非默认网络拓扑要设 `YANGCLOUD_MODEL_GATEWAY_URL`。环境设置 `network=disabled` 的容器加 `--network none`，当前实现连 Gateway 也会被阻断，因此不能同时要求模型调用和断网；工具子进程默认可继承容器出站网络，需要外层网络策略。详见[配置参考](../reference/configuration.md)与[安全模型](../reference/security-model.md)。
 
 不提供：多副本共享 SQLite 的水平扩展、Kubernetes operator、托管数据库、高可用/自动故障切换、内置 HTTPS 终止。需要有可用性目标的团队在此单实例外自建进程守护、磁盘备份与反向代理。**不要用同一个数据目录并行起两个应用进程。** 数据库 WAL 与在途 turn 均是一条进程生命周期管理。
 
@@ -23,7 +27,7 @@ pnpm build                # 生成 web/dist（若没构建，API 可用、浏览
 OPENCODE_GO_API_KEY=... DEEPSEEK_API_KEY=...   HOST=127.0.0.1 PORT=4310 YANGCLOUD_COOKIE_SECURE=1 pnpm start
 ```
 
-环境变量语法只是示例；**没有自动加载 .env 的机制**，由 shell、systemd、launchd 或容器编排注入。应用 key 仅在进程内/服务端调用模型时用，前端 bundle 不含它。完整变量及默认见[配置参考](../reference/configuration.md)。
+环境变量语法只是示例；**没有自动加载 .env 的机制**，由 shell、systemd、launchd 或容器编排注入。供应商 key 仅在宿主进程的 Model Gateway 中用于调用模型，不下发容器或前端 bundle；Runtime 只收到当轮短期 capability。完整变量及默认见[配置参考](../reference/configuration.md)。
 
 **首次访问** http://127.0.0.1:4310：空库 `GET /api/auth/status` 给 `setupRequired:true`，在设置页建 owner、密码（至少 8 个字符）与工作区。该入口只允许空用户库第一次完成；后续管理员账户的创建/登录走登录页。**公开注册没有内置开关**。当前默认安全形态是本机回环，不要直接把 4310 裸露公网；若由反向代理服务公网，至少补 TLS、认证限速、注册控制与备份。
 
@@ -68,7 +72,8 @@ curl -fsS http://127.0.0.1:4310/api/health/ready
 ```
 
 - 版本升级可能自动迁移数据库（`initDb` 幂等建表/加列）；**没有版本化 down migration、也不自动备份**。因此升级前备份是必须，回滚只能停服→回退代码→回退数据目录到升级前备份（升级之后新产生的数据会丢，应先另存）。不要把新 schema 的数据目录直接给旧代码用。
-- **重启语义**：停/重启会中断正在跑的 turn。`recoverTurns` 在下次启动把 running 的未完成消息转 queued 并重新调度；工具副作用可能已经发生再执行一次（at-least-once）。升级宜选低流量时点，查有无 running Session，让用户等待或确认取消。
+- **重启语义**：停/重启会中断正在跑的 turn。`recoverTurns` 在下次启动把 running 的未完成消息转 queued 并重新调度；工具副作用可能已经发生再执行一次（at-least-once）。v2.4.0 的 Runtime 在容器内，容器又可能被重建，所以不要把容器内存或「已发送流片段」当持久记录：事件/最终消息在宿主 SQLite；每轮开始前宿主目录投影进挂载卷，工具只操作容器 `/workspace`，轮次结束（以及 supervisor 最终清理）才同步回宿主 `workspaces/<sid>`。崩溃时最近未投影的工具写入可能尚未到宿主目录，Files API/控制台读取的是宿主投影而非实时容器内容。升级宜选低流量时点，查有无 running Session，让用户等待或确认取消。
+- **沙箱版本与清理**：容器带 `yangcloud.sandbox.revision=4` 标签，旧 revision 的容器不会直接复用；启动/定时清理会删除归档、软删或缺失会话的带标签容器并回收失联的旧实例，不删除 named volume 或宿主工作区。应用代码升级后如需彻底重建，可先确认没有活跃 turn，再只删除对应会话的 `yc-sbx-<sid>`；不要盲目批量删 `yc-vol-*`，历史卷可能仍含旧会话数据。
 - 新增 provider 模型目录之后可在 UI 模型页 `刷新目录`；这只触达上游目录，不调用收费推理。模型目录可退回 cached snapshot；模型静默改名/不可用需要看 `availability`/session.error。
 - 更新后若前端悬挂/旧 bundle：`pnpm build` 后浏览器硬刷新；服务读 `web/dist` 的静态文件。重启 Node 才能加载 server 代码，前端构建本身不重启 API。
 
@@ -78,6 +83,7 @@ curl -fsS http://127.0.0.1:4310/api/health/ready
 |---|---|---|
 | `/api/health` / `/api/health/ready` | 1 分钟探针或用户报障时 | live 只证进程在，ready 检查 SQLite 与日志写入/目录状态。失败应告警，不建议未鉴权探针暴露到公网。 |
 | `/observability`：5xx、P95、routes | 每班次/发布后 | 窗口有 15m/1h/6h/24h；错误率仅算 5xx。也要看日志里的 `aborted` 与用户取消，不等同 5xx。 |
+| Docker 容器/runtime gateway | 每个发布及排障 | 看会话运行日志、`docker ps -a --filter label=yangcloud.sandbox=1` 与 `curl` 宿主 health；内部 gateway 端口不是公开探针。 |
 | Webhook `pending/failed` | 看业务流程要求 | 3 次耗尽为 failed 仍保持 enabled，需要人工检查/重新发明事件；3xx 自动暂停要修 URL 后手动启用。 |
 | 磁盘：`data` + Docker volumes + logs | 周度 | 请求日志默认留 14 天；数据目录/容量不会被自动清理。SQLite 大小、备份盘可用空间都要留余量。 |
 | 备份恢复演练 | 变更前 + 定期 | 只证明拷贝存在不等于可恢复。 |

@@ -2,10 +2,11 @@
 
 > 2026-12-20 · v2.2.0 文档归档基线 · 相关：[文档中心](../README.md) · [验收报告](../verification/acceptance-report.md) · [编写约定](../AUTHORING.md)
 
-> 后续补录（2026-12-20）：在上述冻结快照之后，自绘 Select 自查新增 1 篇 ADR 与 4 张截图、2 份 JSON；docs:check 最新结果为 55 个 Markdown、743 条相对链接、54 篇可达文档、13 个图、54 张 PNG、0 错误。本文原始快照保留为当时记录，最新状态见[验收报告](../verification/acceptance-report.md)。
-> 后续补录（2026-12-20）：在上述冻结快照之后，自绘 Select 自查新增 1 篇 ADR 与 4 张截图、2 份 JSON；该轮 docs:check 当时为 55 个 Markdown、743 条相对链接、54 篇可达文档、13 个图、54 张 PNG、0 错误。
+> 后续补录（2026-12-20）：在上述冻结快照之后，自绘 Select 自查新增 1 篇 ADR 与 4 张截图、2 份 JSON；该轮 `pnpm docs:check` 为 55 个 Markdown、743 条相对链接、54 篇可达文档、13 个图、54 张 PNG、0 错误。本文原始快照保留为当时记录。
 >
-> **v2.3.0 最新补录（2026-12-20）**：版本化 Skills 迭代新增 ADR-0016、相关文档及 3 件证据（1 PNG+2 JSON），最终 `pnpm docs:check` 退出 0：**56 个 Markdown（docs 55）、781 条相对链接、55 篇可达文档、13 个图、55 张 PNG（含图与证据）、0 错误**；证据目录共 **50 个原始文件=42 PNG+8 JSON**。同一轮 `pnpm verify` 退出 0：34 测试、99 模块/0 环/0 层违规、1897 modules 转译（详见[增量验收](../verification/acceptance-report.md)）。机械校验不证明 SVG/PNG 内容或文档语义正确，最终技能库截图另行目检；本文旧计数是历史，不是当前输出。
+> **v2.3.0 补录（2026-12-20，历史）**：版本化 Skills 迭代新增 ADR-0016、相关文档及 3 件证据（1 PNG+2 JSON），当时 `pnpm docs:check` 退出 0：**56 个 Markdown（docs 55）、781 条相对链接、55 篇可达文档、13 个图、55 张 PNG（含图与证据）、0 错误**；证据目录共 **50 个原始文件=42 PNG+8 JSON**。同一轮 `pnpm verify` 退出 0：34 测试、99 模块/0 环/0 层违规、1897 modules 转译（详见[增量验收](../verification/acceptance-report.md)）。这些是 v2.3 当时计数。
+>
+> **v2.4.0 最新补录（2026-12-20）**：沙箱中心化 Runtime 迭代新增共享 Runtime 架构、ADR-0017、运行/配置/安全/兼容/运维等文档与 3 件真实证据（1 JPEG+2 JSON），现证据目录 **53 个原始文件=42 PNG+1 JPEG+10 JSON**（另有 README，共 54 个文件）。最终 `pnpm docs:check` 退出 0：**58 个 Markdown（docs 57）、851 条相对链接、57 篇可达文档、13 个图、55 张 PNG（13 图 + 42 证据 PNG）、0 错误**；`pnpm verify` 退出 0：**25 契约 + 9 Skill + 4 真实 Docker Runtime = 38 项全部通过**、严格类型检查、架构 **101 模块/0 环/0 层违规**、Vite 1897 modules 构建，详见[验收报告](../verification/acceptance-report.md)。机械校验不证明图/文档语义正确；13 张图是 v2.2 图表快照，当前执行架构以 ADR-0017 与 v2.4 架构文字/真实运行证据为准。
 
 ## 1. 这次文档工作做了什么
 

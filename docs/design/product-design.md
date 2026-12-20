@@ -1,10 +1,12 @@
 # 产品设计：让 Agent 真正交付工作
 
-> 当前产品 **v2.2.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[控制台设计](./console-design.md)、[验收报告](../verification/acceptance-report.md)、[边界与路线](../history/roadmap-and-limits.md)。
+> 产品设计基础 **v2.2.0**，当前实现 **v2.4.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[控制台设计](./console-design.md)、[验收报告](../verification/acceptance-report.md)、[边界与路线](../history/roadmap-and-limits.md)。
+>
+> **范围注**：第 4 节保留 v2.2.0 参考取舍的历史落点；v2.3.0 增加版本化 Skills，v2.4.0 将 Runtime、模型循环、六类工具与只读 Skill 文件包全部放入每会话 Docker 沙箱，真实 provider Key 仅在宿主 Model Gateway，见 [ADR-0017](../decisions/0017-sandbox-centered-runtime.md) 与[沙箱运行时架构](../architecture/sandbox-runtime.md)。产品目标、用户旅程与诚实边界仍适用；下文旧版本号不代表当前实现。
 
 ## 1. 产品定位
 
-**YangCloud 是给个人和小团队自托管的云端智能体工作台。** 用户不必自己拼模型 SDK、执行沙箱、流式事件、账本和 Webhook：选一个场景模板或创建 Agent，发任务，Agent 就在隔离的 Linux 沙箱里用真实工具读写文件、运行程序，最后把可带走的产物与全过程留在控制台。
+**YangCloud 是给个人和小团队自托管的云端智能体工作台。** 用户不必自己拼模型 SDK、执行沙箱、流式事件、账本和 Webhook：选一个场景模板或创建 Agent，发任务，Agent 就在每会话隔离的 Linux Docker 沙箱里请求模型、用真实工具读写文件、运行程序，最后把可带走的产物与全过程留在控制台。
 
 我们参考 Qoder Cloud Agents 的用户体验与 Managed API 契约独立实现，不复制其代码、品牌和视觉资源。目标不是做一个聊天壳，而是让“**有工具、有文件、有证据、有成本**”的任务闭环可用、可查、可重复。
 

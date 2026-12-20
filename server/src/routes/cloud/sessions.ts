@@ -56,6 +56,9 @@ router.delete('/sessions/:id', (req, res) => {
   run('UPDATE sessions SET deleted_at = ?, status = ?, updated_at = ? WHERE id = ?', now(), 'terminated', now(), s.id);
   appendEvent(s.id, 'session.deleted', {});
   emitWebhookEvent(currentWorkspaceId(), 'session.deleted', s.id);
+  // Release the stopped container promptly; cleanupOrphanSandboxes removes it after the
+  // soft-deleted row is visible. The canonical host workspace is retained for the API.
+  stopSandbox(s.id).catch(() => {});
   res.json({ id: s.id, type: 'session', deleted: true });
 });
 router.post('/sessions/:id', (req, res) => {

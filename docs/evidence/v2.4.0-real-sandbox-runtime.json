@@ -1,0 +1,590 @@
+{
+  "schema_version": 1,
+  "kind": "real-provider-sandbox-runtime-acceptance",
+  "captured_at": "2026-12-20T06:06:37.817Z",
+  "environment": "local single-host self-hosted YangCloud 2.4.0 candidate on macOS Docker Desktop",
+  "provider_model": "OpenCode Go / DeepSeek-V4.1-Flash",
+  "scenario": "Two real model turns on one session. Turn 1 activates installed Skill, executes its script, reads supporting reference, writes proof via sandbox tools. Turn 2 verifies the proof persisted in the workspace and appends a marker.",
+  "live": {
+    "workspace_id": "ws_local",
+    "agent_id": "agent_a8d0ba7a8c5e618464fd840d",
+    "skill_id": "skill_6f79234b9fc0a004e69d200c",
+    "skill_version": "1797746393894000",
+    "session_id": "sess_87edba4309baab187d0a5350"
+  },
+  "session": {
+    "id": "sess_87edba4309baab187d0a5350",
+    "type": "session",
+    "agent": {
+      "id": "agent_a8d0ba7a8c5e618464fd840d",
+      "type": "agent",
+      "version": 1,
+      "name": "沙箱运行时验收 · v2.4",
+      "description": "通过真实模型验证沙箱内工具执行、Skill 文件安装与模型网关。",
+      "model": {
+        "id": "opencode-go:deepseek-v4.1-flash",
+        "effective_context_window": 1000000
+      },
+      "system": "你是 YangCloud 的沙箱运行时验收工程师，在独立云沙箱内工作。处理任务时必须先调用 Skill 工具激活 sandbox-proof，然后严格按加载出的 SKILL.md 流程，实际调用 Bash、Read、Write、Glob 完成全部步骤。禁止只口头描述，禁止跳过步骤，禁止编造工具输出。",
+      "tools": [
+        {
+          "type": "agent_toolset_20260401",
+          "enabled_tools": [
+            "Bash",
+            "Read",
+            "Write",
+            "Edit",
+            "Glob",
+            "Grep"
+          ]
+        }
+      ],
+      "skills": [
+        {
+          "type": "custom",
+          "skill_id": "skill_6f79234b9fc0a004e69d200c"
+        }
+      ],
+      "mcp_servers": []
+    },
+    "environment_id": "env_general",
+    "title": "真实沙箱验收 · Runtime + Gateway + Skill 文件",
+    "status": "idle",
+    "metadata": {
+      "purpose": "v2.4.0-real-sandbox-acceptance"
+    },
+    "resources": [],
+    "vault_ids": [],
+    "deployment_id": null,
+    "outcome_evaluations": [],
+    "stats": {
+      "active_seconds": 35,
+      "duration_seconds": 369
+    },
+    "environment_variables": {},
+    "archived_at": null,
+    "created_at": "2026-12-20T06:00:27.925Z",
+    "updated_at": "2026-12-20T06:01:54.531Z",
+    "usage": {
+      "model_credits": 0.36,
+      "sandbox_runtime_credits": 0,
+      "tool_credits": {},
+      "total_credits": 0.36
+    },
+    "stop_reason": {
+      "type": "end_turn"
+    },
+    "memory_store_id": null,
+    "budget": {
+      "type": "limit",
+      "max_credit_cost": "1.00"
+    },
+    "last_message_at": "2026-12-20T06:01:54.531Z",
+    "input_tokens": 29352,
+    "output_tokens": 1656,
+    "_ui": {
+      "model_key": "opencode-go:deepseek-v4.1-flash",
+      "model_name": "DeepSeek V4.1 Flash 1214",
+      "provider_name": "OpenCode Go",
+      "color": "emerald",
+      "icon": "bot",
+      "agent_name": "沙箱运行时验收 · v2.4",
+      "active_seconds_raw": 35
+    }
+  },
+  "events": [
+    {
+      "id": "evt_05e1971b30ea7ab59184f4e171f0a2cd",
+      "type": "user.message",
+      "content": [
+        {
+          "type": "text",
+          "text": "请立即完成真实沙箱验收任务：先调用 Skill 激活 sandbox-proof，并严格按照加载的步骤执行全部 Bash、Read、Write、Glob 操作。最终确认 proof/runtime-result.md 已创建，并汇报脚本输出、配套清单及两个唯一标记。"
+        }
+      ],
+      "processed_at": "2026-12-20T06:00:34.701Z"
+    },
+    {
+      "id": "evt_d2753e39665130f8d5350be01e154b2f",
+      "type": "session.status_running"
+    },
+    {
+      "id": "evt_72d2521e7dd3a5458ab26822863244e1",
+      "type": "span.model_request_start"
+    },
+    {
+      "id": "evt_3997e60702749d04f8fdf6acce9cfddc",
+      "type": "agent.message",
+      "content": [
+        {
+          "type": "text",
+          "text": "我先激活 sandbox-proof 技能。"
+        }
+      ]
+    },
+    {
+      "id": "evt_3ad4f31fd8f2a7663a2cce554088f8df",
+      "type": "span.model_request_end",
+      "model_request_start_id": "evt_72d2521e7dd3a5458ab26822863244e1",
+      "is_error": false,
+      "model_usage": {
+        "credits": 0.02
+      }
+    },
+    {
+      "id": "evt_7f0b86e91d26e6a61e16cbc7d11e2f60",
+      "type": "agent.tool_use",
+      "name": "Skill",
+      "input": {
+        "name": "sandbox-proof"
+      },
+      "evaluated_permission": "allow"
+    },
+    {
+      "id": "evt_2a772c73183a3be2588642b180d952cc",
+      "type": "agent.tool_result",
+      "tool_use_id": "evt_7f0b86e91d26e6a61e16cbc7d11e2f60",
+      "content": [
+        {
+          "type": "text",
+          "text": "已激活技能 sandbox-proof（版本 1797746393894000，目录 /opt/yangcloud/skills/sandbox-proof/）。\n\n# 沙箱运行时验收流程\n\n当任务要求验证 YangCloud 沙箱运行时，请严格执行：\n1. 调用 Bash 执行 `/opt/yangcloud/skills/sandbox-proof/scripts/verify.sh`，记录它输出的 `SCRIPT_OK` 与 `SANDBOX_CHECK_MARKER_7K2`。\n2. 调用 Read 读取 `/opt/yangcloud/skills/sandbox-proof/references/checklist.txt`，核对 `REFERENCE_CHECK_MARKER_9Q4`。\n3. 调用 Write 在沙箱工作区创建 `proof/runtime-result.md`，正文必须同时包含两个唯一标记，并写明「模型调用经宿主 Gateway，工具与技能文件在独立沙箱内执行」。\n4. 调用 Glob 查找 `proof/*.md` 确认产物存在，再用 Bash 执行 `id -u; pwd; cat proof/runtime-result.md` 核对落盘内容。\n5. 全部成功后，最终答复只汇报真实工具结果和已创建的文件。不得编造未实际执行的结果。"
+        }
+      ],
+      "is_error": false
+    },
+    {
+      "id": "evt_855a0e464521eac0a308833d13a9abb6",
+      "type": "span.model_request_start"
+    },
+    {
+      "id": "evt_5036a327dc443f7210cc060f7f5232e6",
+      "type": "agent.thinking"
+    },
+    {
+      "id": "evt_ba4220403175cb90a049eace9d8938bb",
+      "type": "agent.message",
+      "content": [
+        {
+          "type": "text",
+          "text": "现在进入步骤 1：运行验收脚本。"
+        }
+      ]
+    },
+    {
+      "id": "evt_8d4a81e9db09f0b57068b859831fa922",
+      "type": "span.model_request_end",
+      "model_request_start_id": "evt_855a0e464521eac0a308833d13a9abb6",
+      "is_error": false,
+      "model_usage": {
+        "credits": 0.03
+      }
+    },
+    {
+      "id": "evt_ff1a797cb290f15eee7a0725032bf8c8",
+      "type": "agent.tool_use",
+      "name": "Bash",
+      "input": {
+        "command": "/opt/yangcloud/skills/sandbox-proof/scripts/verify.sh",
+        "description": "执行沙箱验收脚本 verify.sh"
+      },
+      "evaluated_permission": "allow"
+    },
+    {
+      "id": "evt_e792984116d8f9ab30511a43eb0daca0",
+      "type": "agent.tool_result",
+      "tool_use_id": "evt_ff1a797cb290f15eee7a0725032bf8c8",
+      "content": [
+        {
+          "type": "text",
+          "text": "SCRIPT_OK\nSANDBOX_CHECK_MARKER_7K2\nTOOL_UID=1000\nWORKSPACE_CWD=/workspace\n"
+        }
+      ],
+      "is_error": false
+    },
+    {
+      "id": "evt_a8ef8f1a98971d9f1c45f2c67131b36a",
+      "type": "span.model_request_start"
+    },
+    {
+      "id": "evt_095f0bf639d08c7cbb137e234de61023",
+      "type": "agent.thinking"
+    },
+    {
+      "id": "evt_524ba58e7ffa4a6245338db8bc830d13",
+      "type": "agent.message",
+      "content": [
+        {
+          "type": "text",
+          "text": "验收脚本运行成功。现在进入步骤 2：读取配套清单。"
+        }
+      ]
+    },
+    {
+      "id": "evt_48d98eff75c5e7bdfb3a39697a94cab9",
+      "type": "span.model_request_end",
+      "model_request_start_id": "evt_a8ef8f1a98971d9f1c45f2c67131b36a",
+      "is_error": false,
+      "model_usage": {
+        "credits": 0.03
+      }
+    },
+    {
+      "id": "evt_02effbd44f769bc999802dac9124e576",
+      "type": "agent.tool_use",
+      "name": "Read",
+      "input": {
+        "file_path": "/opt/yangcloud/skills/sandbox-proof/references/checklist.txt"
+      },
+      "evaluated_permission": "allow"
+    },
+    {
+      "id": "evt_27491fd67fcee4329b9e85ff1c4dd9e7",
+      "type": "agent.tool_result",
+      "tool_use_id": "evt_02effbd44f769bc999802dac9124e576",
+      "content": [
+        {
+          "type": "text",
+          "text": "   1  REFERENCE_CHECK_MARKER_9Q4\n   2  请同时记录 SCRIPT_OK 与 SANDBOX_CHECK_MARKER_7K2。"
+        }
+      ],
+      "is_error": false
+    },
+    {
+      "id": "evt_9458fa49236d2bc2fb7dc5614d57e756",
+      "type": "span.model_request_start"
+    },
+    {
+      "id": "evt_647b0c29b03091ef612f9663bfee213b",
+      "type": "agent.thinking"
+    },
+    {
+      "id": "evt_fe6e399c93cfbc1fc4dcb30390514115",
+      "type": "agent.message",
+      "content": [
+        {
+          "type": "text",
+          "text": "清单已核对，其中包含 `REFERENCE_CHECK_MARKER_9Q4`。现在进入步骤 3：写入证据文件。"
+        }
+      ]
+    },
+    {
+      "id": "evt_192ee84ff91d5bd2f8934028927347a4",
+      "type": "span.model_request_end",
+      "model_request_start_id": "evt_9458fa49236d2bc2fb7dc5614d57e756",
+      "is_error": false,
+      "model_usage": {
+        "credits": 0.05
+      }
+    },
+    {
+      "id": "evt_4f80747761d314afbaeb02369de3ad4c",
+      "type": "agent.tool_use",
+      "name": "Write",
+      "input": {
+        "file_path": "proof/runtime-result.md",
+        "content": "# YangCloud 沙箱运行时验收结果\n\n- 验收脚本：`/opt/yangcloud/skills/sandbox-proof/scripts/verify.sh`\n- 脚本输出标记：SCRIPT_OK\n- 沙箱校验标记：SANDBOX_CHECK_MARKER_7K2\n- 配套清单：`/opt/yangcloud/skills/sandbox-proof/references/checklist.txt`\n- 配套清单标记：REFERENCE_CHECK_MARKER_9Q4\n- 验收时间：2026/12/20 14:00:34 (Asia/Shanghai)\n\n## 执行说明\n\n模型调用经宿主 Gateway，工具与技能文件在独立沙箱内执行。\n\n- 脚本输出：SCRIPT_OK / SANDBOX_CHECK_MARKER_7K2（TOOL_UID=1000，WORKSPACE_CWD=/workspace）\n- 清单核对：已读取 checklist.txt，REFERENCE_CHECK_MARKER_9Q4 存在且一致\n- 唯一标记：SANDBOX_CHECK_MARKER_7K2、REFERENCE_CHECK_MARKER_9Q4\n\n## 结论\n\n沙箱运行时验收通过。\n"
+      },
+      "evaluated_permission": "allow"
+    },
+    {
+      "id": "evt_13d8622e1641d47ced13bebf1245506c",
+      "type": "agent.tool_result",
+      "tool_use_id": "evt_4f80747761d314afbaeb02369de3ad4c",
+      "content": [
+        {
+          "type": "text",
+          "text": "已写入 proof/runtime-result.md（778 bytes）"
+        }
+      ],
+      "is_error": false
+    },
+    {
+      "id": "evt_b23662ccf9326de6c16e179e4d82da2b",
+      "type": "span.model_request_start"
+    },
+    {
+      "id": "evt_071ed13074b0b7f5f29f36f2dd5a5ef3",
+      "type": "agent.message",
+      "content": [
+        {
+          "type": "text",
+          "text": "现在进入步骤 4：用 Glob 确认产物存在，再核对写入文件的内容。"
+        }
+      ]
+    },
+    {
+      "id": "evt_af97af8910f4f1b0f6db9c4d148825c9",
+      "type": "span.model_request_end",
+      "model_request_start_id": "evt_b23662ccf9326de6c16e179e4d82da2b",
+      "is_error": false,
+      "model_usage": {
+        "credits": 0.04
+      }
+    },
+    {
+      "id": "evt_0c82b7c96dc676564b90ae7d1971da11",
+      "type": "agent.tool_use",
+      "name": "Glob",
+      "input": {
+        "pattern": "proof/*.md"
+      },
+      "evaluated_permission": "allow"
+    },
+    {
+      "id": "evt_de867bc03ce48bfe147ce5bba600fc39",
+      "type": "agent.tool_result",
+      "tool_use_id": "evt_0c82b7c96dc676564b90ae7d1971da11",
+      "content": [
+        {
+          "type": "text",
+          "text": "/workspace/proof/runtime-result.md"
+        }
+      ],
+      "is_error": false
+    },
+    {
+      "id": "evt_19f2f366bc3398904459153113ceab57",
+      "type": "span.model_request_start"
+    },
+    {
+      "id": "evt_77f2a0dc539cfeab1224d74a19be2a67",
+      "type": "span.model_request_end",
+      "model_request_start_id": "evt_19f2f366bc3398904459153113ceab57",
+      "is_error": false,
+      "model_usage": {
+        "credits": 0.04
+      }
+    },
+    {
+      "id": "evt_32c3199de065981d632b4766d447da57",
+      "type": "agent.tool_use",
+      "name": "Bash",
+      "input": {
+        "command": "id -u; pwd; cat proof/runtime-result.md",
+        "description": "核对用户、工作目录与产物内容"
+      },
+      "evaluated_permission": "allow"
+    },
+    {
+      "id": "evt_b66eefdf5a858cb1df6347920c2dbe67",
+      "type": "agent.tool_result",
+      "tool_use_id": "evt_32c3199de065981d632b4766d447da57",
+      "content": [
+        {
+          "type": "text",
+          "text": "1000\n/workspace\n# YangCloud 沙箱运行时验收结果\n\n- 验收脚本：`/opt/yangcloud/skills/sandbox-proof/scripts/verify.sh`\n- 脚本输出标记：SCRIPT_OK\n- 沙箱校验标记：SANDBOX_CHECK_MARKER_7K2\n- 配套清单：`/opt/yangcloud/skills/sandbox-proof/references/checklist.txt`\n- 配套清单标记：REFERENCE_CHECK_MARKER_9Q4\n- 验收时间：2026/12/20 14:00:34 (Asia/Shanghai)\n\n## 执行说明\n\n模型调用经宿主 Gateway，工具与技能文件在独立沙箱内执行。\n\n- 脚本输出：SCRIPT_OK / SANDBOX_CHECK_MARKER_7K2（TOOL_UID=1000，WORKSPACE_CWD=/workspace）\n- 清单核对：已读取 checklist.txt，REFERENCE_CHECK_MARKER_9Q4 存在且一致\n- 唯一标记：SANDBOX_CHECK_MARKER_7K2、REFERENCE_CHECK_MARKER_9Q4\n\n## 结论\n\n沙箱运行时验收通过。\n"
+        }
+      ],
+      "is_error": false
+    },
+    {
+      "id": "evt_246734095081dbcefc3b7eb533e3aa08",
+      "type": "span.model_request_start"
+    },
+    {
+      "id": "evt_78877e113575c6afacf135fc8672209d",
+      "type": "agent.message",
+      "content": [
+        {
+          "type": "text",
+          "text": "验收流程已全部执行完毕，以下结果均来自实际调用返回的内容。\n\n**1. 脚本输出**（来自 Bash 执行 `/opt/yangcloud/skills/sandbox-proof/scripts/verify.sh`）\n```\nSCRIPT_OK\nSANDBOX_CHECK_MARKER_7K2\nTOOL_UID=1000\nWORKSPACE_CWD=/workspace\n```\n\n**2. 配套清单**（用 Read 读取 `/opt/yangcloud/skills/sandbox-proof/references/checklist.txt`）\n- 第 1 行就是 `REFERENCE_CHECK_MARKER_9Q4`\n- 第 2 行要求同时记录 `SCRIPT_OK` 与 `SANDBOX_CHECK_MARKER_7K2`\n\n**3. 两个唯一标记**\n- `SANDBOX_CHECK_MARKER_7K2`\n- `REFERENCE_CHECK_MARKER_9Q4`\n\n**4. 产物确认**\n- 用 Glob 匹配 `proof/*.md`，只返回 `/workspace/proof/runtime-result.md`\n- 用 Bash 执行 `id -u; pwd; cat proof/runtime-result.md`，输出 `1000` 和 `/workspace`，并显示文件正文。正文包含两个唯一标记，以及「模型调用经宿主 Gateway，工具与技能文件在独立沙箱内执行」这句话。\n\n**已创建文件**\n- `proof/runtime-result.md`（778 bytes）\n\n所有步骤都执行成功，沙箱运行时验收通过。"
+        }
+      ]
+    },
+    {
+      "id": "evt_2f9073142e73cca509710324698ab849",
+      "type": "span.model_request_end",
+      "model_request_start_id": "evt_246734095081dbcefc3b7eb533e3aa08",
+      "is_error": false,
+      "model_usage": {
+        "credits": 0.06
+      }
+    },
+    {
+      "id": "evt_63bbbbb575a4a8f508b9f2e706d0d9e2",
+      "type": "session.usage",
+      "model_credits": 0.27,
+      "sandbox_runtime_credits": 0,
+      "tool_credits": {},
+      "total_credits": 0.27
+    },
+    {
+      "id": "evt_4d3c40be65f1f1db329fec14c733af3c",
+      "type": "session.status_idle",
+      "stop_reason": {
+        "type": "end_turn"
+      }
+    },
+    {
+      "id": "evt_66faf62246f8559616c4daee419e5b34",
+      "type": "user.message",
+      "content": [
+        {
+          "type": "text",
+          "text": "这是同一会话的第二轮。请不要假设上一轮对话仍在内存：用 Bash 检查 proof/runtime-result.md 是否保留且含两个标记，确认 uid 和 pwd，并把文本 FOLLOWUP_PERSIST_OK_3N8 追加到该文件；再用 Read 读取前 30 行确认追加结果。最后简短汇报。"
+        }
+      ],
+      "processed_at": "2026-12-20T06:01:43.734Z"
+    },
+    {
+      "id": "evt_8c37b2c3a3ee7a873934fe5b8d04b84d",
+      "type": "session.status_running"
+    },
+    {
+      "id": "evt_c2ee0506d726e065b19f614a90a1f992",
+      "type": "span.model_request_start"
+    },
+    {
+      "id": "evt_8e80d6610e28347ccd7f001127708522",
+      "type": "agent.thinking"
+    },
+    {
+      "id": "evt_f96a7d696d7102c34964e0b4ed04f7bf",
+      "type": "span.model_request_end",
+      "model_request_start_id": "evt_c2ee0506d726e065b19f614a90a1f992",
+      "is_error": false,
+      "model_usage": {
+        "credits": 0.06
+      }
+    },
+    {
+      "id": "evt_aefc2db59ee2e03b0b9896ec7ab74710",
+      "type": "agent.tool_use",
+      "name": "Bash",
+      "input": {
+        "command": "id -u; pwd; ls -l proof/runtime-result.md; echo '--- 标记检查 ---'; grep -c 'SANDBOX_CHECK_MARKER_7K2' proof/runtime-result.md; grep -c 'REFERENCE_CHECK_MARKER_9Q4' proof/runtime-result.md",
+        "description": "检查产物是否保留并含两个标记，确认 uid 与 pwd"
+      },
+      "evaluated_permission": "allow"
+    },
+    {
+      "id": "evt_51dd71d8201a11276b06a7958b9aec90",
+      "type": "agent.tool_result",
+      "tool_use_id": "evt_aefc2db59ee2e03b0b9896ec7ab74710",
+      "content": [
+        {
+          "type": "text",
+          "text": "1000\n/workspace\n-rw-rw-rw- 1 501 dialout 778 Dec 20 06:00 proof/runtime-result.md\n--- 标记检查 ---\n3\n3\n"
+        }
+      ],
+      "is_error": false
+    },
+    {
+      "id": "evt_50c0b449d865d5bda356a6976e02cf72",
+      "type": "span.model_request_start"
+    },
+    {
+      "id": "evt_06357344ffb0928ac860f12aca1d9dbf",
+      "type": "agent.thinking"
+    },
+    {
+      "id": "evt_1de5e61db4f7d8cd9b63fd984d885fa2",
+      "type": "span.model_request_end",
+      "model_request_start_id": "evt_50c0b449d865d5bda356a6976e02cf72",
+      "is_error": false,
+      "model_usage": {
+        "credits": 0.01
+      }
+    },
+    {
+      "id": "evt_b33684fcb7e06e14b31b9ba131adf833",
+      "type": "agent.tool_use",
+      "name": "Bash",
+      "input": {
+        "command": "printf '\\nFOLLOWUP_PERSIST_OK_3N8\\n' >> proof/runtime-result.md && tail -3 proof/runtime-result.md && wc -c proof/runtime-result.md",
+        "description": "追加标记文本到产物文件并检查"
+      },
+      "evaluated_permission": "allow"
+    },
+    {
+      "id": "evt_84a8d4f7a192ffb5e48980554b6000f1",
+      "type": "agent.tool_result",
+      "tool_use_id": "evt_b33684fcb7e06e14b31b9ba131adf833",
+      "content": [
+        {
+          "type": "text",
+          "text": "沙箱运行时验收通过。\n\nFOLLOWUP_PERSIST_OK_3N8\n803 proof/runtime-result.md\n"
+        }
+      ],
+      "is_error": false
+    },
+    {
+      "id": "evt_0799df811e67ddd38e9ae0d1c31ce4b7",
+      "type": "span.model_request_start"
+    },
+    {
+      "id": "evt_b1382db142d88df4ada951bcab5e8fbc",
+      "type": "span.model_request_end",
+      "model_request_start_id": "evt_0799df811e67ddd38e9ae0d1c31ce4b7",
+      "is_error": false,
+      "model_usage": {
+        "credits": 0
+      }
+    },
+    {
+      "id": "evt_6ab32f050285b47362010bc590e68f92",
+      "type": "agent.tool_use",
+      "name": "Read",
+      "input": {
+        "file_path": "proof/runtime-result.md",
+        "limit": 30
+      },
+      "evaluated_permission": "allow"
+    },
+    {
+      "id": "evt_13b8de1f81c8dc43dd33118159dd4089",
+      "type": "agent.tool_result",
+      "tool_use_id": "evt_6ab32f050285b47362010bc590e68f92",
+      "content": [
+        {
+          "type": "text",
+          "text": "   1  # YangCloud 沙箱运行时验收结果\n   2  \n   3  - 验收脚本：`/opt/yangcloud/skills/sandbox-proof/scripts/verify.sh`\n   4  - 脚本输出标记：SCRIPT_OK\n   5  - 沙箱校验标记：SANDBOX_CHECK_MARKER_7K2\n   6  - 配套清单：`/opt/yangcloud/skills/sandbox-proof/references/checklist.txt`\n   7  - 配套清单标记：REFERENCE_CHECK_MARKER_9Q4\n   8  - 验收时间：2026/12/20 14:00:34 (Asia/Shanghai)\n   9  \n  10  ## 执行说明\n  11  \n  12  模型调用经宿主 Gateway，工具与技能文件在独立沙箱内执行。\n  13  \n  14  - 脚本输出：SCRIPT_OK / SANDBOX_CHECK_MARKER_7K2（TOOL_UID=1000，WORKSPACE_CWD=/workspace）\n  15  - 清单核对：已读取 checklist.txt，REFERENCE_CHECK_MARKER_9Q4 存在且一致\n  16  - 唯一标记：SANDBOX_CHECK_MARKER_7K2、REFERENCE_CHECK_MARKER_9Q4\n  17  \n  18  ## 结论\n  19  \n  20  沙箱运行时验收通过。\n  21  \n  22  FOLLOWUP_PERSIST_OK_3N8"
+        }
+      ],
+      "is_error": false
+    },
+    {
+      "id": "evt_7947892b21cae25283b49b4774340508",
+      "type": "span.model_request_start"
+    },
+    {
+      "id": "evt_d67b1888ea2b6675e06542d1e7f2d214",
+      "type": "agent.message",
+      "content": [
+        {
+          "type": "text",
+          "text": "第二轮核对与追加已完成，以下结果均来自实际工具调用输出：\n\n- **产物保留情况**：`proof/runtime-result.md` 仍然存在（778 bytes，mtime Dec 20 06:00），文件中 `SANDBOX_CHECK_MARKER_7K2` 出现 3 次、`REFERENCE_CHECK_MARKER_9Q4` 出现 3 次，说明上一轮写入的内容在持久化卷中保留了。\n- **环境确认**：`id -u` = `1000`，`pwd` = `/workspace`。\n- **追加结果**：已将 `FOLLOWUP_PERSIST_OK_3N8` 追加到文件末尾，文件大小变为 803 bytes。\n- **Read 复核**：读取前 30 行（文件共 22 行），可以看到两个原有标记以及新增的 `FOLLOWUP_PERSIST_OK_3N8` 都在文件中。"
+        }
+      ]
+    },
+    {
+      "id": "evt_e504c944b44166c3d06421cd394531f6",
+      "type": "span.model_request_end",
+      "model_request_start_id": "evt_7947892b21cae25283b49b4774340508",
+      "is_error": false,
+      "model_usage": {
+        "credits": 0.02
+      }
+    },
+    {
+      "id": "evt_5b0f5e2413f358a75412fd38bf3997cc",
+      "type": "session.usage",
+      "model_credits": 0.36,
+      "sandbox_runtime_credits": 0,
+      "tool_credits": {},
+      "total_credits": 0.36
+    },
+    {
+      "id": "evt_eae94faed79b1b5289d29065df7cd1dc",
+      "type": "session.status_idle",
+      "stop_reason": {
+        "type": "end_turn"
+      }
+    }
+  ],
+  "host_mirror_artifact": {
+    "path": "proof/runtime-result.md",
+    "bytes": 803,
+    "content": "# YangCloud 沙箱运行时验收结果\n\n- 验收脚本：`/opt/yangcloud/skills/sandbox-proof/scripts/verify.sh`\n- 脚本输出标记：SCRIPT_OK\n- 沙箱校验标记：SANDBOX_CHECK_MARKER_7K2\n- 配套清单：`/opt/yangcloud/skills/sandbox-proof/references/checklist.txt`\n- 配套清单标记：REFERENCE_CHECK_MARKER_9Q4\n- 验收时间：2026/12/20 14:00:34 (Asia/Shanghai)\n\n## 执行说明\n\n模型调用经宿主 Gateway，工具与技能文件在独立沙箱内执行。\n\n- 脚本输出：SCRIPT_OK / SANDBOX_CHECK_MARKER_7K2（TOOL_UID=1000，WORKSPACE_CWD=/workspace）\n- 清单核对：已读取 checklist.txt，REFERENCE_CHECK_MARKER_9Q4 存在且一致\n- 唯一标记：SANDBOX_CHECK_MARKER_7K2、REFERENCE_CHECK_MARKER_9Q4\n\n## 结论\n\n沙箱运行时验收通过。\n\nFOLLOWUP_PERSIST_OK_3N8\n"
+  }
+}

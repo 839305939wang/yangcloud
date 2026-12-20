@@ -1,0 +1,459 @@
+#!/usr/bin/env node
+// YangCloud sandbox-native Agent Runtime.
+// Runs inside the per-session container. It owns the agent loop, on-demand Skill
+// file loading, and every built-in tool. Model requests go to the host Model
+// Gateway with a turn-scoped capability; provider keys never enter the sandbox.
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import crypto from 'node:crypto';
+
+const MAX_STEPS_DEFAULT = 12;
+const CORE = new Set(['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep']);
+const SKIP_DIRS = new Set(['.git', 'node_modules', '.next', '__pycache__', '.venv', 'venv', '.cache', '.DS_Store']);
+
+function emit(obj) {
+  try { process.stdout.write(JSON.stringify(obj) + '\n'); } catch { /* host closed */ }
+}
+function finish(obj) {
+  const line = JSON.stringify(obj) + '\n';
+  try {
+    process.stdout.write(line, () => process.exit(0));
+    setTimeout(() => process.exit(0), 300).unref();
+  } catch { process.exit(0); }
+}
+
+let config = null;
+let turnAbort = null;
+let started = false;
+let cancelled = false;
+let inputBuf = '';
+let seq = 0;
+
+function triggerCancel() {
+  if (cancelled) return;
+  cancelled = true;
+  try { turnAbort?.abort(new Error('cancelled')); } catch {}
+}
+function onStdinLine(line) {
+  if (!line.trim()) return;
+  let msg; try { msg = JSON.parse(line); } catch { return; }
+  if (msg.type === 'init' && !started) {
+    started = true; config = msg; turnAbort = new AbortController();
+    runTurn(msg).then(result => finish({ type: 'done', ...result })).catch(err => {
+      finish({ type: 'done', stop_reason: cancelled ? 'cancelled' : 'error', failure: { type: 'unknown_error', message: String(err?.message || err) } });
+    });
+  } else if (msg.type === 'cancel') triggerCancel();
+}
+process.stdin.setEncoding('utf8');
+process.stdin.on('data', chunk => {
+  inputBuf += chunk;
+  let idx;
+  while ((idx = inputBuf.indexOf('\n')) >= 0) {
+    const line = inputBuf.slice(0, idx); inputBuf = inputBuf.slice(idx + 1); onStdinLine(line);
+  }
+});
+process.stdin.on('end', () => { if (!started) process.exit(1); });
+
+function sleepAbortable(ms, signal) {
+  return new Promise(resolve => {
+    if (signal.aborted) return resolve(false);
+    const t = setTimeout(() => { cleanup(); resolve(true); }, ms);
+    const onAbort = () => { clearTimeout(t); cleanup(); resolve(false); };
+    const cleanup = () => signal.removeEventListener('abort', onAbort);
+    signal.addEventListener('abort', onAbort, { once: true });
+  });
+}
+function mdBody(manifest) {
+  const m = String(manifest || '').replace(/^\uFEFF/, '').match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)([\s\S]*)$/);
+  return m ? m[2].trim() : String(manifest || '');
+}
+function buildSystemPrompt(activated) {
+  const parts = [];
+  parts.push(String(config.basePrompt || '你是一名云端 AI 工程师。'));
+  const skills = Array.isArray(config.boundSkills) ? config.boundSkills : [];
+  if (skills.length) {
+    parts.push('\n## 可用技能（按需激活）\n以下是已绑定技能的名称与用途，正文尚未加载。任务匹配时，先调用 Skill 工具并传入 name 激活对应技能，再按其中的流程操作；不要凭名称猜测步骤，也不要激活无关技能。\n' +
+      skills.map(s => '- ' + s.name + '（版本 ' + s.version + '）：' + s.description).join('\n'));
+  }
+  if (activated.size) {
+    parts.push('\n## 已激活的技能\n' + [...activated.values()].map(s => '### ' + s.name + '（版本 ' + s.version + '）\n' + s.body).join('\n\n'));
+  }
+  if (Array.isArray(config.memories) && config.memories.length) {
+    parts.push('\n## 长期记忆\n' + config.memories.map(m => '- ' + m).join('\n'));
+  }
+  parts.push('\n## 运行环境\n- 你运行在独立的云沙箱内；Bash、文件读写和其他工具都在此容器中执行，不接触宿主文件系统。\n- 工作区根目录是 /workspace；工作区文件在沙箱卷中持久化，并在 turn 完成时同步回持久镜像。\n- 已绑定技能以只读文件安装在 /opt/yangcloud/skills/<name>/；未激活技能的正文不在上下文中，Skill 工具会从这个安装目录按需读取。\n- 按 Agent 已启用的工具操作文件并验证结果。\n- 当前时间：' + (config.startedAt || new Date().toISOString()));
+  return parts.join('\n');
+}
+
+class RuntimeGatewayError extends Error {
+  constructor(message, opts = {}) {
+    super(message || '模型网关错误'); this.name = 'RuntimeGatewayError';
+    this.code = opts.code || 'gateway_error'; this.retryable = !!opts.retryable; this.status = opts.status;
+  }
+}
+function errFromResponse(status, raw) {
+  let parsed = null; try { parsed = JSON.parse(raw); } catch {}
+  const e = parsed?.error || {};
+  return new RuntimeGatewayError(e.message || raw.slice(0, 500) || ('模型网关 HTTP ' + status), {
+    code: e.code || ('gateway_http_' + status), retryable: typeof e.retryable === 'boolean' ? e.retryable : (status === 408 || status === 409 || status === 425 || status === 429 || status >= 500), status,
+  });
+}
+async function requestModel(body, signal) {
+  const resp = await fetch(config.gateway.url, {
+    method: 'POST', signal,
+    headers: { 'content-type': 'application/json', authorization: 'Bearer ' + config.gateway.token },
+    body: JSON.stringify(body),
+  });
+  if (!resp.ok) { const raw = await resp.text().catch(() => ''); throw errFromResponse(resp.status, raw); }
+  if (!resp.body) throw new RuntimeGatewayError('模型网关未返回响应流。', { code: 'empty_response', retryable: true });
+  const reader = resp.body.getReader(); const decoder = new TextDecoder(); let buf = ''; let result = null;
+  try {
+    for (;;) {
+      const part = await reader.read(); if (part.done) break;
+      buf += decoder.decode(part.value, { stream: true });
+      let idx;
+      while ((idx = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, idx).trim(); buf = buf.slice(idx + 1); if (!line) continue;
+        let m; try { m = JSON.parse(line); } catch { continue; }
+        if (m.type === 'delta') emit({ type: 'model_delta', kind: m.kind === 'reasoning' ? 'reasoning' : 'content', text: String(m.text || '') });
+        else if (m.type === 'done') result = m.result;
+        else if (m.type === 'error') throw new RuntimeGatewayError(m.error?.message || '模型网关流内错误', { code: m.error?.code || 'gateway_stream_error', retryable: typeof m.error?.retryable === 'boolean' ? m.error.retryable : true, status: m.error?.status });
+      }
+    }
+  } catch (e) {
+    if (e?.name === 'AbortError' || signal.aborted) throw e;
+    if (e instanceof RuntimeGatewayError) throw e;
+    throw new RuntimeGatewayError('读取模型响应流时中断：' + (e?.message || e), { code: 'stream_read_error', retryable: true });
+  } finally { try { await reader.cancel(); } catch {} }
+  if (!result) throw new RuntimeGatewayError('模型网关响应流提前结束，未返回结果。', { code: 'stream_incomplete', retryable: true });
+  return result;
+}
+
+function actualWorkspace() { return path.resolve(config.workspace || '/workspace'); }
+function actualSkills() { return path.resolve(config.skillsDir || '/opt/yangcloud/skills'); }
+function isInside(root, target) {
+  const rel = path.relative(root, target);
+  return rel === '' || (!rel.startsWith('..' + path.sep) && rel !== '..' && !path.isAbsolute(rel));
+}
+function assertNoSymlink(root, target) {
+  if (!isInside(root, target)) throw new Error('路径越过了沙箱允许的根目录。');
+  const rel = path.relative(root, target); const segs = rel ? rel.split(path.sep) : [];
+  let cur = root;
+  for (const seg of segs) {
+    cur = path.join(cur, seg);
+    let st; try { st = fs.lstatSync(cur); } catch (e) { if (e?.code === 'ENOENT' || e?.code === 'ENOTDIR') break; throw e; }
+    if (st.isSymbolicLink()) throw new Error('路径经过符号链接，已拒绝访问：' + path.relative(root, cur));
+  }
+}
+function mapLogical(p, logical, actual) {
+  if (p === logical) return actual;
+  if (p.startsWith(logical + '/')) return path.posix.join(actual.replace(/\\/g, '/'), p.slice(logical.length + 1));
+  return null;
+}
+function resolvePath(input, opts = {}) {
+  if (typeof input !== 'string' || !input.trim()) throw new Error('文件路径不能为空。');
+  let p = input.trim().replace(/\\/g, '/');
+  const ws = actualWorkspace(); const sk = actualSkills();
+  // Read-only access to installed Skill files is allowed for Read/Glob/Grep.
+  let mappedSkill = mapLogical(p, '/opt/yangcloud/skills', sk.replace(/\\/g, '/'));
+  if (mappedSkill && opts.allowSkillsRead) {
+    const abs = path.resolve(mappedSkill);
+    if (!isInside(sk, abs)) throw new Error('路径越过了只读技能目录。');
+    const rel = path.relative(sk, abs).split(path.sep).join('/') || '.';
+    const dir = rel.split('/')[0];
+    if (!opts.allowedSkillDirs || !opts.allowedSkillDirs.has(dir)) throw new Error('技能 ' + dir + ' 尚未激活。请先调用 Skill 工具加载，再访问其支持文件。');
+    return { abs, rel, root: sk, isSkill: true };
+  }
+  if (p === '/workspace') p = '.';
+  else if (p.startsWith('/workspace/')) p = p.slice('/workspace/'.length);
+  else if (p === ws.replace(/\\/g, '/')) p = '.';
+  else if (p.startsWith(ws.replace(/\\/g, '/') + '/')) p = p.slice(ws.length + 1);
+  else if (path.isAbsolute(p)) throw new Error('只能访问沙箱内的 /workspace 相对路径：' + input);
+  const abs = path.resolve(ws, p);
+  if (!isInside(ws, abs)) throw new Error('路径越过了 /workspace 边界：' + input);
+  return { abs, rel: path.relative(ws, abs).split(path.sep).join('/') || '.', root: ws, isSkill: false };
+}
+function chownTool(target) {
+  if (!(typeof process.getuid === 'function' && process.getuid() === 0)) return;
+  try { fs.chownSync(target, 1000, 1000); } catch {}
+}
+function ensureWritableParent(root, dir) {
+  assertNoSymlink(root, dir);
+  const created = fs.mkdirSync(dir, { recursive: true, mode: 0o777 });
+  if (created && typeof process.getuid === 'function' && process.getuid() === 0) {
+    const walk = (d) => {
+      chownTool(d);
+      let ents = []; try { ents = fs.readdirSync(d, { withFileTypes: true }); } catch { return; }
+      for (const e of ents) if (e.isDirectory()) walk(path.join(d, e.name));
+    };
+    walk(created);
+  }
+}
+function assertRegularNoSymlink(target) {
+  try { const st = fs.lstatSync(target); if (st.isSymbolicLink()) throw new Error('不允许通过符号链接写入或读取。'); return st; }
+  catch (e) { if (e?.code === 'ENOENT') return null; throw e; }
+}
+
+function readTool(input, allowedSkillDirs) {
+  const p = input.file_path || input.path;
+  const resolved = resolvePath(p, { allowSkillsRead: true, allowedSkillDirs });
+  assertNoSymlink(resolved.root, resolved.abs);
+  const st = fs.statSync(resolved.abs); if (!st.isFile()) throw new Error('不是文件：' + p);
+  const b = fs.readFileSync(resolved.abs); const binary = b.subarray(0, Math.min(4096, b.length)).includes(0);
+  if (binary) return { text: '二进制文件（' + st.size + ' bytes）：' + resolved.rel + '，不做文本预览。', isError: false };
+  const truncated = b.length > 131072; const content = b.subarray(0, 131072).toString('utf8');
+  const lines = content.split('\n'); if (lines.length > 1 && lines[lines.length - 1] === '') lines.pop();
+  const off = Math.max(1, Number(input.offset) || 1); const lim = Math.min(1000, Math.max(1, Number(input.limit) || 240));
+  const out = lines.slice(off - 1, off - 1 + lim).map((l, i) => String(off + i).padStart(4, ' ') + '  ' + l).join('\n');
+  return { text: out + (truncated ? '\n（文件过大，仅预览前 128KB）' : ''), isError: false };
+}
+function writeTool(input) {
+  const p = input.file_path || input.path; if (typeof input.content !== 'string') throw new Error('缺少参数 content');
+  const resolved = resolvePath(p); if (resolved.rel === '.') throw new Error('不能写入工作区根目录。');
+  const parent = path.dirname(resolved.abs); ensureWritableParent(resolved.root, parent);
+  const existing = assertRegularNoSymlink(resolved.abs); if (existing?.isDirectory()) throw new Error('目标是目录：' + p);
+  fs.writeFileSync(resolved.abs, input.content, 'utf8'); chownTool(resolved.abs);
+  return { text: '已写入 ' + resolved.rel + '（' + fs.statSync(resolved.abs).size + ' bytes）', isError: false };
+}
+function editTool(input) {
+  const p = input.file_path || input.path; const a = input.old_string; const b = input.new_string;
+  if (typeof a !== 'string' || typeof b !== 'string' || !a.length) throw new Error('old_string 与 new_string 必须是字符串且 old_string 非空');
+  const resolved = resolvePath(p); if (resolved.rel === '.') throw new Error('不能编辑工作区根目录。');
+  assertNoSymlink(resolved.root, resolved.abs); const existing = assertRegularNoSymlink(resolved.abs); if (!existing?.isFile()) throw new Error('文件不存在：' + p);
+  const cur = fs.readFileSync(resolved.abs, 'utf8'); const cnt = cur.split(a).length - 1;
+  if (cnt === 0) throw new Error('未找到 old_string：' + resolved.rel);
+  if (cnt > 1 && !input.replace_all) throw new Error('old_string 出现 ' + cnt + ' 次，不唯一；请提供更多上下文或设置 replace_all=true');
+  fs.writeFileSync(resolved.abs, cur.split(a).join(b), 'utf8'); chownTool(resolved.abs);
+  return { text: '已编辑 ' + resolved.rel + '（替换 ' + (input.replace_all ? cnt : 1) + ' 处）', isError: false };
+}
+function globToRegex(pat) {
+  let p = String(pat).replace(/\\/g, '/').replace(/^\.\//, ''); let re = '';
+  for (let i = 0; i < p.length; i++) {
+    const c = p[i];
+    if (c === '*') { if (p[i + 1] === '*') { i++; if (p[i + 1] === '/') { i++; re += '(?:.*/)?'; } else re += '.*'; } else re += '[^/]*'; }
+    else if (c === '?') re += '[^/]';
+    else re += c.replace(/[.+^\${}()|\[\]\\]/g, '\\$&');
+  }
+  return new RegExp('^' + re + '$');
+}
+function matchesGlob(rel, pattern) {
+  try { const re = globToRegex(pattern); return re.test(rel) || (!pattern.includes('/') && re.test(rel.split('/').pop() || '')); } catch { return false; }
+}
+function listTree(root, baseAbs, maxFiles = 600) {
+  const out = []; let count = 0;
+  const walk = (dir, relDir) => {
+    if (count >= maxFiles) return; let ents = [];
+    try { ents = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    ents.sort((a, b) => Number(b.isDirectory()) - Number(a.isDirectory()) || a.name.localeCompare(b.name));
+    for (const e of ents) {
+      if (count >= maxFiles) return; if (SKIP_DIRS.has(e.name)) continue;
+      const abs = path.join(dir, e.name); const rel = relDir ? relDir + '/' + e.name : e.name;
+      let st; try { st = fs.lstatSync(abs); } catch { continue; }
+      if (st.isSymbolicLink()) continue;
+      if (st.isDirectory()) walk(abs, rel);
+      else if (st.isFile()) { count++; out.push({ rel, abs, size: st.size }); }
+    }
+  };
+  walk(baseAbs, ''); return out;
+}
+function globTool(input, allowedSkillDirs) {
+  const pat = input.pattern; if (typeof pat !== 'string' || !pat.trim()) throw new Error('缺少参数 pattern');
+  let root = actualWorkspace(); let base = root; let r0 = { rel: '.', isSkill: false }; let isSkill = false;
+  if (typeof input.path === 'string' && input.path.trim()) {
+    const r = resolvePath(input.path, { allowSkillsRead: true, allowedSkillDirs });
+    assertNoSymlink(r.root, r.abs); let st; try { st = fs.statSync(r.abs); } catch { return { text: 'No files found', isError: false }; }
+    if (!st.isDirectory()) throw new Error('path 必须是目录：' + input.path);
+    root = r.root; base = r.abs; isSkill = r.isSkill; r0 = r;
+  }
+  const prefix = isSkill ? '/opt/yangcloud/skills/' + (r0.rel === '.' ? '' : r0.rel + '/') : '/workspace/' + (r0.rel === '.' ? '' : r0.rel + '/');
+  const found = listTree(root, base).map(f => f.rel).filter(rel => matchesGlob(rel, pat)).slice(0, 300).map(rel => prefix + rel);
+  return { text: found.length ? found.join('\n') : 'No files found', isError: false };
+}
+function grepTool(input, allowedSkillDirs) {
+  const pat = input.pattern; if (typeof pat !== 'string') throw new Error('缺少参数 pattern');
+  let re; try { re = new RegExp(pat, input.case_insensitive ? 'i' : ''); } catch (e) { throw new Error('无效的正则表达式：' + e.message); }
+  const sub = typeof input.path === 'string' && input.path.trim() ? resolvePath(input.path, { allowSkillsRead: true, allowedSkillDirs }) : null;
+  if (sub) assertNoSymlink(sub.root, sub.abs);
+  let root = sub ? sub.root : actualWorkspace(); let base = actualWorkspace(); let relPrefix = '';
+  if (sub) {
+    let st; try { st = fs.statSync(sub.abs); } catch { return { text: 'No matches found', isError: false }; }
+    if (st.isFile()) { base = sub.abs; const dir = sub.rel.includes('/') ? sub.rel.slice(0, sub.rel.lastIndexOf('/') + 1) : ''; relPrefix = dir; }
+    else { base = sub.abs; relPrefix = sub.rel === '.' ? '' : sub.rel + '/'; }
+  }
+  const g = typeof input.glob === 'string' && input.glob ? input.glob : '';
+  let files;
+  if (sub) { try { if (fs.statSync(sub.abs).isFile()) files = [{ rel: relPrefix, abs: sub.abs, size: fs.statSync(sub.abs).size }]; else files = listTree(root, base, 600).map(f => ({ ...f, rel: f.rel })); } catch { files = []; } }
+  else files = listTree(root, base, 600);
+  const out = []; let hits = 0;
+  for (const f of files) {
+    if (f.size > 2_000_000) continue;
+    const shown = relPrefix ? relPrefix + f.rel : f.rel;
+    if (g && !matchesGlob(shown, g) && !matchesGlob(f.rel, g)) continue;
+    let content; try { content = fs.readFileSync(f.abs, 'utf8'); } catch { continue; }
+    const lines = content.split('\n');
+    for (let i = 0; i < lines.length; i++) {
+      if (re.test(lines[i])) {
+        out.push((sub?.isSkill ? '/opt/yangcloud/skills/' + shown : shown) + ':' + (i + 1) + ':' + lines[i].slice(0, 500)); hits++; if (out.length >= 200) break; if (re.global) re.lastIndex = 0;
+      }
+    }
+    if (out.length >= 200) break;
+  }
+  return { text: out.length ? out.join('\n') + (hits >= 200 ? '\n（结果较多，仅显示前 200 条）' : '') : 'No matches found', isError: false };
+}
+
+function toolEnv() {
+  return { PATH: process.env.PATH || '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin', HOME: '/tmp/yangcloud-home', TMPDIR: '/tmp', LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8', TERM: 'dumb', USER: 'node', LOGNAME: 'node', YANGCLOUD_SANDBOX: '1' };
+}
+function prepareToolHome() {
+  try { fs.mkdirSync('/tmp/yangcloud-home', { recursive: true, mode: 0o777 }); chownTool('/tmp/yangcloud-home'); } catch {}
+}
+async function bashTool(input, timeoutMs) {
+  const command = typeof input.command === 'string' ? input.command : '';
+  if (!command.trim()) throw new Error('缺少参数 command');
+  const secsIn = Number(input.timeout); const tMs = Number.isFinite(secsIn) && secsIn > 0 ? Math.min(secsIn * 1000, 300000) : timeoutMs;
+  const sec = Math.max(1, Math.ceil(tMs / 1000));
+  const started = Date.now(); let out = ''; let err = ''; let limited = false; let timedOut = false; let wasAborted = false;
+  const cap = 60000;
+  return await new Promise(resolve => {
+    const opts = { cwd: actualWorkspace(), stdio: ['ignore', 'pipe', 'pipe'], env: toolEnv(), detached: true };
+    if (typeof process.getuid === 'function' && process.getuid() === 0) { opts.uid = 1000; opts.gid = 1000; }
+    let child;
+    // Spawn Bash as a process-group leader and own the deadline/cancellation here. External timeout(1)
+    // may create a nested process group for its child, so signalling the outer group would miss the shell.
+    try { child = spawn('bash', ['-lc', command], opts); }
+    catch (e) { return resolve({ text: '无法启动 Bash：' + e.message, isError: true }); }
+    const add = (cur, chunk) => { if (cur.length >= cap) { limited = true; return cur; } return cur + chunk.toString('utf8'); };
+    child.stdout.on('data', c => { out = add(out, c); });
+    child.stderr.on('data', c => { err = add(err, c); });
+    let killTimer = null; let stopping = false;
+    const killGroup = (sig) => { try { process.kill(-child.pid, sig); } catch {} };
+    const terminate = () => { if (stopping) return; stopping = true; killGroup('SIGTERM'); killTimer = setTimeout(() => killGroup('SIGKILL'), 700); };
+    const onAbort = () => {
+      if (wasAborted) return; wasAborted = true; terminate();
+    };
+    const signal = turnAbort.signal;
+    if (signal.aborted) onAbort(); else signal.addEventListener('abort', onAbort, { once: true });
+    const wall = setTimeout(() => { timedOut = true; terminate(); }, tMs);
+    child.on('error', e => { clearTimeout(wall); if (killTimer) clearTimeout(killTimer); signal.removeEventListener('abort', onAbort); resolve({ text: '无法启动 Bash：' + e.message, isError: true }); });
+    child.on('close', (code, sig) => {
+      clearTimeout(wall); if (killTimer) clearTimeout(killTimer); signal.removeEventListener('abort', onAbort);
+      let exitCode = typeof code === 'number' ? code : 1; if (wasAborted && exitCode === 0) exitCode = 137;
+      timedOut = timedOut || exitCode === 124; if (timedOut) exitCode = 124;
+      let output = out; if (err.trim()) output += (output ? '\n' : '') + '[stderr]\n' + err;
+      if (limited || output.length > cap) output = output.slice(0, cap) + '\n…（输出过长，已截断）';
+      if (timedOut) output += '\n\n[命令超时，已在 ' + sec + ' 秒后终止]';
+      if (wasAborted) output += '\n\n[本轮已由用户停止，命令进程已终止。]';
+      if (!output.trim() && exitCode === 0) output = '（命令完成，无输出）';
+      const text = (exitCode === 0 ? '' : 'exit_code: ' + exitCode + '\n') + output;
+      resolve({ text, isError: exitCode !== 0 || timedOut || wasAborted });
+    });
+  });
+}
+
+async function activateSkill(input, activated) {
+  const wanted = typeof input?.name === 'string' ? input.name.trim() : '';
+  const skills = Array.isArray(config.boundSkills) ? config.boundSkills : [];
+  if (!wanted) return { text: '缺少参数 name。请从可用技能列表中选择。', isError: true };
+  const found = skills.find(s => s.name === wanted);
+  if (!found) return { text: '当前 Agent 未绑定名为 ' + wanted + ' 的可用技能。请从以下列表选择：' + skills.map(s => s.name).join('、'), isError: true };
+  try {
+    const skRoot = actualSkills();
+    const dir = path.resolve(skRoot, found.directory || found.name);
+    if (!isInside(skRoot, dir) || path.dirname(dir) !== skRoot) throw new Error('安装目录无效。');
+    assertNoSymlink(skRoot, dir);
+    const real = fs.realpathSync(dir); if (!isInside(fs.realpathSync(skRoot), real)) throw new Error('安装目录越界。');
+    const manifestPath = path.join(dir, 'SKILL.md'); assertNoSymlink(skRoot, manifestPath);
+    const manifest = fs.readFileSync(manifestPath, 'utf8'); const body = mdBody(manifest);
+    if (!body) throw new Error('SKILL.md 正文为空。');
+    activated.set(found.skill_id + '@' + found.version, { name: found.name, version: found.version, body });
+    const dirLabel = '/opt/yangcloud/skills/' + found.directory + '/';
+    return { text: '已激活技能 ' + found.name + '（版本 ' + found.version + '，目录 ' + dirLabel + '）。\n\n' + body, isError: false };
+  } catch (e) { return { text: '无法从沙箱安装目录加载技能 ' + wanted + '：' + String(e?.message || e), isError: true }; }
+}
+
+async function executeToolCall(call, defs, activated, timeoutMs) {
+  const name = String(call.name || ''); const enabled = defs.has(name);
+  const truncatedCall = call.finish_reason === 'length' && call.__truncated;
+  let input = {}; let parseError = '';
+  try { input = call.arguments ? JSON.parse(call.arguments) : {}; if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('工具参数必须是 JSON 对象'); }
+  catch (e) { input = { _raw: String(call.arguments || '').slice(0, 2000) }; parseError = call.finish_reason === 'length' ? '模型输出达到单次最大长度，工具调用参数被截断，未执行。请把本次写入或命令拆成较小步骤后重试。' : '工具参数不是合法 JSON：' + e.message; }
+  emit({ type: 'tool_use', call_id: call.id, name, input, evaluated_permission: 'allow' });
+  let result;
+  if (parseError) result = { text: parseError, isError: true };
+  else if (name === 'Skill' && defs.has('Skill')) result = await activateSkill(input, activated);
+  else if (!CORE.has(name) || !enabled) result = { text: '不支持的客户端工具或当前 Agent 未启用：' + name, isError: true };
+  else {
+    try {
+      const allowedSkillDirs = new Set((Array.isArray(config.boundSkills) ? config.boundSkills : []).filter(s => activated.has(s.skill_id + '@' + s.version)).map(s => s.directory));
+      if (name === 'Bash') result = await bashTool(input, timeoutMs);
+      else if (name === 'Read') result = readTool(input, allowedSkillDirs);
+      else if (name === 'Write') result = writeTool(input);
+      else if (name === 'Edit') result = editTool(input);
+      else if (name === 'Glob') result = globTool(input, allowedSkillDirs);
+      else if (name === 'Grep') result = grepTool(input, allowedSkillDirs);
+      else result = { text: '不支持的工具：' + name, isError: true };
+    } catch (e) { result = { text: String(e?.message || e), isError: true }; }
+  }
+  if (turnAbort.signal.aborted) result = { text: '本轮执行已由用户停止，正在进行的命令已被终止。', isError: true };
+  const raw = String(result.text || ''); const outText = raw.length > 60000 ? raw.slice(0, 60000) + '\n…（输出已截断）' : raw;
+  emit({ type: 'tool_result', call_id: call.id, name, text: outText, is_error: !!result.isError });
+  return { call, outText, isError: !!result.isError };
+}
+
+async function runTurn(init) {
+  const signal = turnAbort.signal;
+  const defs = new Map((Array.isArray(init.tools) ? init.tools : []).map(t => [t.name, t]));
+  const activated = new Map();
+  const messages = Array.isArray(init.history) ? init.history.slice() : [];
+  const maxSteps = Math.max(1, Number(init.maxSteps) || MAX_STEPS_DEFAULT);
+  const timeoutMs = Math.max(1000, Math.min(300000, Number(init.timeoutMs) || 120000));
+  const cap = init.budget && Number.isFinite(Number(init.budget.cap)) ? Number(init.budget.cap) : NaN;
+  let spent = Number(init.budget?.spentBefore) || 0;
+  prepareToolHome();
+  for (let step = 0; step < maxSteps; step++) {
+    if (signal.aborted) return { stop_reason: 'cancelled' };
+    if (Number.isFinite(cap) && spent >= cap) return { stop_reason: 'budget_reached' };
+    let res = null; let retry = 0;
+    while (true) {
+      if (signal.aborted) return { stop_reason: 'cancelled' };
+      emit({ type: 'model_start', step, attempt: retry });
+      try {
+        const sys = { role: 'system', content: buildSystemPrompt(activated) };
+        res = await requestModel({ model: init.model?.key, messages: [sys, ...messages], tools: [...defs.values()], max_turns_budget: cap }, signal);
+        break;
+      } catch (e) {
+        if (signal.aborted || e?.name === 'AbortError') return { stop_reason: 'cancelled' };
+        const code = e?.code || 'gateway_error'; const retryable = !!e?.retryable; const message = String(e?.message || e); const status = e?.status;
+        emit({ type: 'model_failed', step, attempt: retry, code, message, retryable, status });
+        if (retryable && retry < 2) {
+          retry++; emit({ type: 'reschedule', step, retry });
+          const ok = await sleepAbortable(800 * retry, signal); if (!ok || signal.aborted) return { stop_reason: 'cancelled' };
+          emit({ type: 'resume', step, retry }); continue;
+        }
+        const derivesOverload = retryable || String(code).startsWith('gateway_http');
+        return { stop_reason: derivesOverload ? 'retries_exhausted' : 'error', failure: { type: derivesOverload ? 'model_overloaded_error' : 'model_request_failed_error', message, ...(status ? { status } : {}) } };
+      }
+    }
+    const credits = Number(res.credits) || 0; spent += credits;
+    const result = { ...res, credits };
+    emit({ type: 'model_result', step, attempt: retry, result });
+    const calls = Array.isArray(result.tool_calls) ? result.tool_calls : [];
+    if (calls.length) {
+      messages.push({ role: 'assistant', content: result.content || null, tool_calls: calls.map(c => ({ id: c.id, type: 'function', function: { name: c.name, arguments: c.arguments || '{}' } })) });
+    } else {
+      if (result.content) messages.push({ role: 'assistant', content: result.content });
+      return { stop_reason: result.finish_reason === 'length' ? 'max_tokens' : 'end_turn' };
+    }
+    for (const c of calls) {
+      if (signal.aborted) return { stop_reason: 'cancelled' };
+      const r = await executeToolCall({ ...c, finish_reason: result.finish_reason }, defs, activated, timeoutMs);
+      const historyText = r.outText.length > 30000 ? r.outText.slice(0, 30000) + '\n…（截断）' : r.outText;
+      messages.push({ role: 'tool', tool_call_id: c.id, name: c.name, content: (r.isError ? '[tool error]\n' : '') + historyText });
+      if (signal.aborted) return { stop_reason: 'cancelled' };
+    }
+    if (result.finish_reason === 'length') return { stop_reason: 'max_tokens' };
+    if (step === maxSteps - 1) return { stop_reason: 'max_turns' };
+  }
+  return { stop_reason: 'max_turns' };
+}

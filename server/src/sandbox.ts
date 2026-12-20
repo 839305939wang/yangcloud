@@ -1,13 +1,18 @@
 import path from 'node:path';
 import fs from 'node:fs';
-import { randomBytes } from 'node:crypto';
-import { spawn, execFile } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { WORKSPACES_DIR, get } from './db.ts';
+import { DATA_DIR, WORKSPACES_DIR, get } from './db.ts';
 import { AppError, sleep, now } from './util.ts';
 
 const pexec = promisify(execFile);
 const DOCKER_TIMEOUT = 20000;
+const SANDBOX_REVISION = '4';
+// Docker is shared by every local YangCloud process. Scope destructive orphan cleanup to this
+// database/workspace root so an isolated test or second instance can never remove another
+// installation's live session containers.
+export const SANDBOX_INSTANCE = createHash('sha256').update(path.resolve(DATA_DIR)).digest('hex').slice(0, 16);
 
 export type SandboxInfo = { session_id: string; container: string; status: 'running' | 'stopped' | 'missing' | 'unavailable'; runtime: string; image: string };
 
@@ -32,7 +37,7 @@ function relaxHostPermissions(root: string): void {
     for (const e of ents) {
       const p = path.join(dir, e.name);
       try {
-        if (e.isSymbolicLink()) continue;
+        if (e.isSymbolicLink()) { fs.unlinkSync(p); continue; }
         if (e.isDirectory()) { fs.chmodSync(p, 0o777); walk(p); }
         else if (e.isFile()) { const mode = fs.statSync(p).mode & 0o777; fs.chmodSync(p, mode | 0o666); }
       } catch {}
@@ -41,19 +46,27 @@ function relaxHostPermissions(root: string): void {
   try { if (fs.statSync(root).isDirectory()) walk(root); } catch {}
 }
 
-async function syncHostToSandbox(sessionId: string, name: string): Promise<void> {
+export async function syncHostToSandbox(sessionId: string, name: string): Promise<void> {
   const dir = workspaceDir(sessionId); fs.mkdirSync(dir, { recursive: true });
   relaxHostPermissions(dir);
   await docker(['exec', name, 'bash', '-lc', 'find /workspace -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +'], 30000);
   await docker(['cp', dir + '/.', name + ':/workspace'], 60000);
+  // Runtime runs as container root with only CHOWN/SETUID/SETGID/DAC_OVERRIDE/KILL; tools run as uid 1000. KILL lets the trusted supervisor terminate its own uid-1000 process groups, never host processes.
+  // chmod requires file ownership (or CAP_FOWNER, which we deliberately do not grant): temporarily
+  // hand the directory root ownership through CAP_CHOWN, set its mode, then return it to tools.
+  await docker(['exec', '--user', '0:0', name, 'sh', '-c', 'chown 0:0 /workspace && chmod 0777 /workspace && chown 1000:1000 /workspace'], 10000);
 }
 
-async function syncSandboxToHost(sessionId: string, name: string): Promise<void> {
+export async function syncSandboxToHost(sessionId: string, name: string): Promise<void> {
   const dir = workspaceDir(sessionId); const parent = path.dirname(dir);
   fs.mkdirSync(parent, { recursive: true });
   const staging = path.join(parent, '.sync-' + sessionId + '-' + process.pid + '-' + Date.now());
   fs.rmSync(staging, { recursive: true, force: true }); fs.mkdirSync(staging, { recursive: true });
+  // Strip model-created symlinks in the container before exporting. Host staging also rejects them;
+  // this pre-clean is defence in depth against archive extraction following a link.
+  await docker(['exec', '--user', '0:0', name, 'sh', '-c', 'find /workspace -type l -exec rm -f -- {} +'], 30000);
   await docker(['cp', name + ':/workspace/.', staging], 60000);
+  relaxHostPermissions(staging);
   fs.rmSync(dir, { recursive: true, force: true });
   fs.renameSync(staging, dir);
 }
@@ -83,7 +96,10 @@ async function startSandbox(sessionId: string): Promise<void> {
   if (!ses) throw new AppError(404, 'Session 不存在。', { code: 'session_not_found' });
   const name = sandboxName(sessionId); const running = await dockerQuiet(['inspect', '--format', '{{.State.Running}}', name]);
   if (running) {
-    try { const r = await docker(['inspect', '--format', '{{.State.Running}}', name]); if (r.stdout.trim() === 'true') return; } catch {}
+    try {
+      const r = await docker(['inspect', '--format', '{{.State.Running}}|{{index .Config.Labels "yangcloud.sandbox.revision"}}', name]);
+      const [isRunning, revision] = r.stdout.trim().split('|'); if (isRunning === 'true' && revision === SANDBOX_REVISION) return;
+    } catch {}
     await dockerQuiet(['rm', '-f', name]);
   }
   const image = ses.image || 'yangcloud-sandbox:latest';
@@ -91,9 +107,14 @@ async function startSandbox(sessionId: string): Promise<void> {
   const dir = workspaceDir(sessionId); fs.mkdirSync(dir, { recursive: true }); try { fs.chmodSync(dir, 0o777); } catch {}
   const mem = Math.max(256, Number(ses.memory_mb || 1536));
   const cpu = Math.max(0.25, Number(ses.cpu || 1));
-  const args = ['run', '-d', '--name', name, '--label', 'yangcloud.sandbox=1', '--label', 'yangcloud.session=' + sessionId,
+  // Container root hosts only the trusted Runtime (needed to install root-owned read-only Skills and drop
+  // tools to uid 1000). The filesystem is read-only except /tmp and /workspace, and capabilities are minimal.
+  const args = ['run', '-d', '--name', name, '--label', 'yangcloud.sandbox=1', '--label', 'yangcloud.instance=' + SANDBOX_INSTANCE, '--label', 'yangcloud.session=' + sessionId,
+    '--label', 'yangcloud.sandbox.revision=' + SANDBOX_REVISION,
     '--init', '--memory', mem + 'm', '--memory-swap', mem + 'm', '--cpus', String(cpu), '--pids-limit', '256',
-    '--user', '1000:1000', '--security-opt', 'no-new-privileges', '--cap-drop', 'ALL',
+    '--add-host', 'host.docker.internal:host-gateway', '--read-only', '--tmpfs', '/tmp:rw,nosuid,nodev,exec,size=128m',
+    '--tmpfs', '/opt/yangcloud:rw,nosuid,nodev,exec,size=96m',
+    '--user', '0:0', '--security-opt', 'no-new-privileges', '--cap-drop', 'ALL', '--cap-add', 'CHOWN', '--cap-add', 'SETUID', '--cap-add', 'SETGID', '--cap-add', 'DAC_OVERRIDE', '--cap-add', 'KILL',
     '--workdir', '/workspace', '--volume', sandboxVolumeName(sessionId) + ':/workspace', image, 'sleep', 'infinity'];
   if (ses.network === 'disabled') { args.splice(args.indexOf('--workdir'), 0, '--network', 'none'); }
   await docker(args, 60000);
@@ -106,70 +127,16 @@ async function startSandbox(sessionId: string): Promise<void> {
 export async function removeSandbox(sessionId: string): Promise<void> { await dockerQuiet(['rm', '-f', sandboxName(sessionId)]); }
 export async function stopSandbox(sessionId: string): Promise<void> { await dockerQuiet(['stop', '-t', '2', sandboxName(sessionId)]); }
 
-export function cleanupOrphanSandboxes(): void {
-  (async () => {
-    try {
-      const r = await docker(['ps', '-a', '--filter', 'label=yangcloud.sandbox=1', '--format', '{{.Names}}']);
-      for (const name of r.stdout.split('\n').map(s => s.trim()).filter(Boolean)) {
-        const sid = name.replace(/^yc-sbx-/, '');
-        const s = get('SELECT id, archived_at FROM sessions WHERE id = ?', sid);
-        if (!s || s.archived_at) await dockerQuiet(['rm', '-f', name]);
-      }
-    } catch { /* Docker is optional until the first turn. */ }
-  })();
-}
-
-export type ExecResult = { output: string; exitCode: number; timedOut: boolean; isError: boolean; duration_ms: number };
-
-export async function execInSandbox(sessionId: string, command: string, opts: { timeoutMs?: number; maxOutputChars?: number; signal?: AbortSignal } = {}): Promise<ExecResult> {
-  const abortError = () => { const e: any = new Error('执行已取消'); e.name = 'AbortError'; return e; };
-  if (opts.signal?.aborted) throw abortError();
-  await ensureSandbox(sessionId);
-  const name = sandboxName(sessionId);
-  try { await syncHostToSandbox(sessionId, name); }
-  catch (e) { throw new AppError(503, '无法把工作区同步到沙箱：' + (e as Error).message, { code: 'sandbox_unavailable' }); }
-  if (opts.signal?.aborted) throw abortError();
-  const startedAt = Date.now(); const timeoutMs = Math.min(Math.max(1000, opts.timeoutMs || 120000), 300000);
-  const sec = Math.ceil(timeoutMs / 1000);
-  return await new Promise<ExecResult>((resolve, reject) => {
-    // The token is inherited by every process of this one tool invocation. On Stop we can find
-    // exactly those PIDs in the container and terminate a long-running command promptly, without
-    // touching the container's init/sleep process or another session's work.
-    const execToken = randomBytes(8).toString('hex');
-    const child = spawn('docker', ['exec', '-i', '-w', '/workspace', '-e', 'YANGCLOUD_EXEC_TOKEN=' + execToken, name, 'timeout', '--signal=TERM', '--kill-after=2s', sec + 's', 'bash', '-lc', command], { stdio: ['ignore', 'pipe', 'pipe'] });
-    let out = ''; let err = ''; let limited = false; let killed = false; let aborted = false; let cleanup: Promise<void> | null = null;
-    const cap = opts.maxOutputChars || 60000;
-    const add = (cur: string, chunk: Buffer) => { if (cur.length >= cap) { limited = true; return cur; } return cur + chunk.toString('utf8'); };
-    child.stdout.on('data', (c: Buffer) => { out = add(out, c); });
-    child.stderr.on('data', (c: Buffer) => { err = add(err, c); });
-    const timer = setTimeout(() => { killed = true; try { child.kill('SIGKILL'); } catch {} }, timeoutMs + 12000);
-    const onAbort = () => {
-      if (aborted) return; aborted = true;
-      try { child.kill('SIGKILL'); } catch {}
-      const scan = (sig: 'TERM' | 'KILL') => 'for p in /proc/[0-9]*; do [ -r "$p/environ" ] || continue; if grep -qz "YANGCLOUD_EXEC_TOKEN=' + execToken + '" "$p/environ" 2>/dev/null; then kill -' + sig + ' "${p##*/}" 2>/dev/null || true; fi; done; true';
-      cleanup = (async () => {
-        await dockerQuiet(['exec', name, 'sh', '-c', scan('TERM')], 5000);
-        await sleep(350);
-        await dockerQuiet(['exec', name, 'sh', '-c', scan('KILL')], 5000);
-      })().catch(() => {});
-    };
-    if (opts.signal) opts.signal.addEventListener('abort', onAbort, { once: true });
-    child.on('error', (e) => { clearTimeout(timer); opts.signal?.removeEventListener('abort', onAbort); reject(new AppError(503, '无法启动 Docker 沙箱：' + e.message, { code: 'sandbox_unavailable' })); });
-    child.on('close', async (code) => {
-      clearTimeout(timer); opts.signal?.removeEventListener('abort', onAbort);
-      if (aborted && cleanup) { try { await cleanup; } catch {} }
-      const exitCode = typeof code === 'number' ? code : 1; const timedOut = killed || exitCode === 124;
-      let output = out; if (err.trim()) output += (output ? '\n' : '') + '[stderr]\n' + err;
-      if (limited || output.length > cap) { output = output.slice(0, cap) + '\n…（输出过长，已截断）'; }
-      if (timedOut) output += '\n\n[命令超时，已在 ' + Math.round(timeoutMs / 1000) + ' 秒后终止]';
-      if (aborted) output += '\n\n[本轮已由用户停止，命令进程已终止。]';
-      if (!output.trim() && exitCode === 0) output = '（命令完成，无输出）';
-      let syncFailed = false;
-      try { await syncSandboxToHost(sessionId, name); }
-      catch (e) { syncFailed = true; output += '\n[工作区同步回主机失败] ' + (e as Error).message; }
-      resolve({ output, exitCode, timedOut, isError: exitCode !== 0 || syncFailed, duration_ms: Date.now() - startedAt });
-    });
-  });
+/** Remove containers for archived/deleted sessions, or sessions whose tenant row no longer exists. */
+export async function cleanupOrphanSandboxes(): Promise<void> {
+  try {
+    const r = await docker(['ps', '-a', '--filter', 'label=yangcloud.sandbox=1', '--filter', 'label=yangcloud.instance=' + SANDBOX_INSTANCE, '--format', '{{.Names}}']);
+    for (const name of r.stdout.split('\n').map(s => s.trim()).filter(Boolean)) {
+      const sid = name.replace(/^yc-sbx-/, '');
+      const s = get('SELECT id, archived_at, deleted_at FROM sessions WHERE id = ?', sid);
+      if (!s || s.archived_at || s.deleted_at) await dockerQuiet(['rm', '-f', name]);
+    }
+  } catch { /* Docker is optional until the first turn. */ }
 }
 
 export function resolveWorkspacePath(sessionId: string, input: string, mustExist = false): { abs: string; rel: string } {
@@ -180,6 +147,14 @@ export function resolveWorkspacePath(sessionId: string, input: string, mustExist
   else if (path.isAbsolute(p)) throw new AppError(400, '只能访问沙箱内 /workspace 的相对路径：' + input, { code: 'path_outside_workspace' });
   const root = path.resolve(workspaceDir(sessionId)); const abs = path.resolve(root, p);
   if (abs !== root && !abs.startsWith(root + path.sep)) throw new AppError(400, '路径越过了 /workspace 边界：' + input, { code: 'path_outside_workspace' });
+  // A model-controlled sandbox command can create symlinks. Never let the host-side Files API follow
+  // one into a host path; outbound mirror sync also strips them before publishing the canonical copy.
+  let cursor = root;
+  for (const seg of path.relative(root, abs).split(path.sep).filter(Boolean)) {
+    cursor = path.join(cursor, seg);
+    let lst: fs.Stats; try { lst = fs.lstatSync(cursor); } catch (e: any) { if (e?.code === 'ENOENT') break; throw e; }
+    if (lst.isSymbolicLink()) throw new AppError(400, '路径经过符号链接，已拒绝访问：' + input, { code: 'path_contains_symlink' });
+  }
   if (mustExist && !fs.existsSync(abs)) throw new AppError(404, '文件不存在：' + input, { code: 'file_not_found' });
   return { abs, rel: path.relative(root, abs).split(path.sep).join('/') || '.' };
 }
@@ -203,8 +178,9 @@ export function listSessionFiles(sessionId: string): FileEntry[] {
     for (const e of ents) {
       if (count >= 600 || e.name === '.DS_Store' || SKIP.has(e.name)) continue;
       const abs = path.join(absDir, e.name); const rel = relDir ? relDir + '/' + e.name : e.name;
-      let st: fs.Stats; try { st = fs.statSync(abs); } catch { continue; }
-      if (e.isDirectory()) { out.push({ session_id: sessionId, session_title: '', path: rel + '/', name: e.name, size: 0, updated_at: st.mtime.toISOString(), ext: '', kind: 'directory' }); walk(abs, rel); }
+      let st: fs.Stats; try { st = fs.lstatSync(abs); } catch { continue; }
+      if (st.isSymbolicLink()) continue;
+      if (st.isDirectory()) { out.push({ session_id: sessionId, session_title: '', path: rel + '/', name: e.name, size: 0, updated_at: st.mtime.toISOString(), ext: '', kind: 'directory' }); walk(abs, rel); }
       else { count++; const ext = path.extname(e.name).slice(1).toLowerCase(); out.push({ session_id: sessionId, session_title: '', path: rel, name: e.name, size: st.size, updated_at: st.mtime.toISOString(), ext, kind: 'file' }); }
     }
   };

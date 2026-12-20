@@ -111,6 +111,12 @@ export function normalizeSkillBindings(ws: string, input: any): any[] {
 
 export type ResolvedSkill = { skill_id: string; version: string; name: string; description: string; directory: string; manifest: string; content_sha256: string };
 
+/** Host-side immutable archive bytes for installing the resolved version into a sandbox. */
+export function skillArchive(ws: string, skillId: string, version: string): Buffer {
+  // node:sqlite returns BLOB columns as Uint8Array; normalize to Buffer for archive streaming.
+  const row = findSkillVersion(ws, skillId, version); return Buffer.from(row.archive);
+}
+
 /** Resolve Agent bindings for one turn. Omitted versions follow latest at turn start; pinned versions stay immutable. */
 export function resolveBoundSkills(ws: string, bindings: any): ResolvedSkill[] {
   if (!Array.isArray(bindings)) return [];

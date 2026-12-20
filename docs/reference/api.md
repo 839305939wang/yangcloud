@@ -1,6 +1,8 @@
 # API 参考
 
- > 2026-12-20 · v2.3.0 · 相关：[文档中心](../README.md) · [快速开始](../guide/quickstart.md) · [安全模型](./security-model.md) · [Qoder 兼容性](./qoder-compatibility.md) · [运行时流程](../architecture/runtime-flows.md)
+ > 2026-12-20 · v2.4.0 · 相关：[文档中心](../README.md) · [快速开始](../guide/quickstart.md) · [安全模型](./security-model.md) · [Qoder 兼容性](./qoder-compatibility.md) · [运行时流程](../architecture/runtime-flows.md) · [沙箱运行时](../architecture/sandbox-runtime.md)
+
+ > v2.4.0 将模型调用、六个工具与技能安装/激活放入每会话 Docker 沙箱；公有 REST 契约与 v2.3.0 相同。模型出口是控制面内部的受控网关，不是新增的公开 API。
 
 本页是自托管实例的实用参考。资源字段、错误信封和分页沿用 Qoder Managed API 的命名习惯；怎么实现见[系统总览](../architecture/system-overview.md)。**当前不是 Qoder 官方云的客户端文档，也不能替代官方文档的全量契约。**
 
@@ -97,13 +99,13 @@ SSE：`GET /api/v1/cloud/sessions/:id/events/stream`，返回 `text/event-stream
 
 事件是 append-only；但 UI 的最终 `agent.message` 不是“每帧一份”，流式 delta 只用作临时显示，收到完整事件后用完整事件文本替换。`usage.total_credits` 是权威快照，不能用若干 span 的 credits 相加代替。
 
-### 5.2 版本化 Skills 与按需激活（v2.3.0）
+### 5.2 版本化 Skills 与按需激活（v2.3.0 起的 API；v2.4.0 沙箱安装）
 
 - `POST /skills` 与 `POST /skills/:id/versions` 接受 `multipart/form-data`：`files` 可为重复的裸文件（文件名带相对路径，如 `release-notes/SKILL.md`、`release-notes/refs/guide.md`），也可为单个 `.zip`；旧单文件字段 `file` 仍接受 ZIP。可选文本字段 `display_title`（展示标题）与 `metadata`（JSON 对象字符串）。成功 `201` 返回技能壳或版本对象；解压后总大小 ≤50 MiB、≤1000 文件，必须有唯一顶级目录 `<name>/` 且其中含 `SKILL.md`。
 - `SKILL.md` 以 YAML frontmatter 声明 `name` 与 `description`。`name` 是模型识别名（小写字母/数字/`-`/`_`，以字母或数字开头），创建后不可更改；后续版本必须沿用该 `name`。`description` 用于判断何时激活。正文可以包含 Markdown 流程、约束与参考资料。`display_title` 只影响控制台显示；缺省取 ZIP 基名或 `name`。
 - `GET /skills?limit=&page=&source=custom|qoder&display_title=&name=`：分页列出技能壳，保留 `display_title`、`package_name`、`latest_version`、`enabled` 等读取字段；旧 `after_id`/`before_id` 游标明确 400。`GET /skills/:id/versions?limit=1…1000&page=` 返回不可变版本列表。每个版本有服务端生成的十进制 `version`、`name`、`description`、`directory`、`content_size`、`content_sha256` 与时间。`GET /skills/:id/versions/:version/content` 返回存储的 `application/zip` 快照。删除版本是显式永久操作；若删除最新版，壳的 `latest_version` 回退到次新版本，删除全部后保留空壳。删除技能壳同时删除其全部版本。
 - `POST /skills/:id` 在 YangCloud 中只接受 `{"enabled":true|false}`，用于停用/恢复绑定可用性，不覆盖内容；要改正文必须发布新版本。Agent 创建/更新的 `skills` 推荐 `[{"type":"custom","skill_id":"...","version":"可选数字版本"}]`；为兼容旧客户端也接收技能 ID 字符串并归一化为最新版本绑定。省略 `version` 是“每轮开始时取最新启用版本”，不是创建时钉住。模板实例化同样规范化这些绑定。
-- turn 开始时按冻结的 Agent 快照解析绑定；禁用、缺失或跨租户的技能不进入上下文。系统提示先只列可用技能的 `name`、版本与 `description`；只有绑定非空时模型才获得 `Skill` 工具。模型调用 `Skill({"name":"..."})` 后，仅当前 turn 激活该技能，工具结果给出正文，后续模型提示包含完整正文；未激活技能不会全文进入提示。激活不是永久状态，也不跨 turn。真实调用见[验收报告](../verification/acceptance-report.md)，机制与限制见 [ADR-0016](../decisions/0016-versioned-skills.md)。
+- turn 开始时按冻结的 Agent 快照解析绑定；禁用、缺失或跨租户的技能不进入上下文。v2.3.0 的交付是提示注入：系统提示先只列可用技能的 `name`、版本与 `description`，`Skill({"name":"..."})` 只把当前 turn 的正文加入提示；该版本没有把技能文件安装到沙箱。v2.4.0 在此契约上改为真正安装：把本轮绑定版本的安全解压目录放到会话容器的只读 `/opt/yangcloud/skills/<directory>/`，`SKILL.md` 与配套文件一起可用。模型调用 `Skill` 后才完整读取该目录的正文；只有已激活技能的目录可被 `Read`/`Glob`/`Grep` 读取，配套脚本可在只读目录内由模型显式调用 `Bash` 执行，平台不会自动运行它们。激活不是永久状态，也不跨 turn。未激活技能不会全文进入提示，未绑定技能不安装。真实调用见[验收报告](../verification/acceptance-report.md)，机制见 [ADR-0017](../decisions/0017-sandbox-centered-runtime.md)（[ADR-0016](../decisions/0016-versioned-skills.md) 保留 v2.3 历史）。
 
 ## 6. Console BFF 路由
 
@@ -120,7 +122,7 @@ SSE：`GET /api/v1/cloud/sessions/:id/events/stream`，返回 `text/event-stream
 | Webhooks | `GET /webhooks` · `POST /webhooks` · `POST /webhooks/:id` · `DELETE /webhooks/:id` |
 | 可观测 | `GET /observability/overview?window=60` · `GET /observability/logs?limit=100&q=&method=&status_class=&scope=api` |
 
-- 文件 `session_id` 必填；路径只能是会话工作区的相对路径，`..` 与外部路径被拒；读返回内容/大小/truncated/binary。文件通过 `/files/read` 读取并非可执行 URL。
+- 文件 `session_id` 必填；路径只能是会话工作区的相对路径，`..` 与外部路径被拒；读返回内容/大小/truncated/binary。文件通过 `/files/read` 读取并非可执行 URL。v2.4.0 起运行中的读取、写入、编辑、Glob、Grep 与 Bash 都在会话容器内；这里列出的 Files API 读的是宿主同步投影，仅在轮次前后更新，不是对容器实时目录的浏览。路径拒绝符号链接，投影同步会移除指向外部的链接。
 - 部署 `interval_minutes` 不是固定起始时间；后台每 20s tick 查到期项。两路重叠触发由 DB 活跃 turn 检查 + 进程内集合双重防抖，冲突 `409`。见[运行手册](../operations/runbook.md#部署调度).
 - Webhook `events` 必须是非空且支持的 20 种业务事件（不是 SSE 事件名字，例如 webhook 用 `session.status_idled`）。详见[Webhook 架构](../architecture/webhooks.md)。
 
@@ -130,7 +132,8 @@ SSE：`GET /api/v1/cloud/sessions/:id/events/stream`，返回 `text/event-stream
 
 - Session 的 `usage` 返回 `model_credits`、`sandbox_runtime_credits`、`tool_credits`、`total_credits`。`total_credits` 是**快照**，以它为准；其包含的模型费用按每次模型调用 `usage_ledger.credits` 累计（1 credit 约定为 USD $0.01 的 list cost；单次金额向下取整 2 位；目录无实时 cost 时按估算价）。`sandbox_runtime_credits=0`、`tool_credits={}` 目前未计费。
 - `usage_ledger` 保留原始 `cost_usd`、输入/缓存输入/输出/推理 token、模型、延迟与 request ID，可用于核对；因取整与价格来源，不能承诺账单级逐分一致。**没有真实支付、发票与结算。**
-- 预算 `budget.max_credit_cost` 是软上限：Runner 在下一步调用前比较，单次模型调用可越过，实测 `0.6` 最终 `0.65`；需要财务硬封顶要在上层另做预留。重试和后续消息会继续累计到同一 Session 账本。
+- 预算 `budget.max_credit_cost` 是软上限：控制面与沙箱 Runtime 都检查已计费额度，在下一步模型请求前比较，但单次调用仍可越过；历史实测 `0.6` 最终 `0.65`，v2.4.0 Docker 脚本化网关实测 cap `1.00` 最终 `1.50`。需要财务硬封顶要在上层另做预留。重试和后续消息会继续累计到同一 Session 账本。
+- v2.4.0 的模型请求由容器内 Runtime 带本轮短期 capability 发往宿主 Model Gateway；真实供应商密钥仅宿主网关持有，capability 不写数据库、不进入供应商请求，随轮次结束或取消撤销。Runtime 请求与工具结果经宿主监督器转换为同样的 `agent.tool_use`、`agent.tool_result`、`usage` 与 span 记录；`sandbox_runtime_credits` 仍为 0，内部网关没有公开计费 API。
 - Models 的 `/refresh` 会在线取 OpenCode 目录并合并 DeepSeek 官方式、缓存进 settings，失败回退内置快照；“已配置”并不等于平台替你做实时上游探活。
 
 ## 8. 给集成者的最短路径

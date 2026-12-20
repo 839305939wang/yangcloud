@@ -1,81 +1,95 @@
-# 运行时流程：从一条消息到可靠的完结
+# 运行时流程：消息进入沙箱 turn 到持久化完结（v2.4.0）
 
-> 当前实现 **v2.2.0** · 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[数据模型](./data-model.md)、[API 参考](../reference/api.md)、[ADR-0003 事件账本与 SSE](../decisions/0003-event-ledger-and-sse.md)、[ADR-0004 credits 与记账](../decisions/0004-credits-and-accounting.md)。
+> 当前实现 **v2.4.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[沙箱运行时架构](./sandbox-runtime.md)、[数据模型](./data-model.md)、[API 参考](../reference/api.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)。
+>
+> 图 7/8 的 v2.2 时序与状态机仍是历史参考；本页更新了执行位置、监督协议、计费/取消语义。信用计量仍遵守 [ADR-0004](../decisions/0004-credits-and-accounting.md)。
 
-这一页解释一次用户消息如何触发真实模型调用、工具执行、流式事件与最终记账，以及失败、重试、取消和重启场景下系统的承诺。图 7 是时序，图 8 是会话状态迁移；代码真相是 server/src/runner.ts、services/session-service.ts、events.ts 与 sandbox.ts。
+## 1. 模型循环实际在容器中
 
-## 1. 时序图：一轮对话
+```text
+用户/CONSOLE/API         宿主控制面                         每个 Session 的 Docker 沙箱
+ POST events ───────────► 验证身份/租户/资源
+                         写 user.message + chat 上下文
+                         创建 queued turn（唯一活跃约束）
+ ◄── 快速响应 ──────────── scheduleRunner
+                          领取 turn：status=running, attempts=1
+                          冻结 agent/skills 配置，解析版本
+                          pre-check model_credits >= soft cap → budget_reached
+                          issue capability（模型/TTL/次数绑定）
+                          ensureSandbox + 安装只读 runtime/技能
+                          sync host projection → named volume
+                          docker exec node agent-runtime.mjs
+                                       ───── init NDJSON ───► 构建系统提示与可用技能摘要
+                                                                模型请求（Bearer capability）
+                                      ◄──── /v1/chat ─────── Model Gateway（宿主）
+                                                                                                                                     ├─ 验 token/模型/次数/期限
+                                                                                                                                     ├─ streamChat → 外部 provider（宿主真 key）
+                                                                                                                                     └─ NDJSON delta/result/error → runtime
+                         持久化事件/流式增量 ◄── NDJSON stdout ── 工具调用在容器里：
+                                                                    Skill 激活绑定正文
+                                                                    Bash/Read/Write/Edit/Glob/Grep
+                                                                工具结果回喂模型，下一模型步…
+                         撤销能力、sync volume → host mirror
+                         写 usage/账本、idle、SSE、Webhook
+```
 
-![会话 Turn 时序：user.message → turn → 模型流 → 工具 → usage → idle](../diagrams/07-session-turn-sequence.png)
+> 图中模型推理是外部托管模型服务，不是沙箱内本地推理；沙箱内是被托管的 Agent Runtime、工具和技能文件。宿主只编排生命周期与持久化，不再执行模型工具。
 
-*图 7 · 同步 API 返回与异步执行分离：POST events 返回事件已接受；模型和工具在之后发生，结果经事件账本与 SSE 推送。*
+## 2. Session/Turn 状态与不变量
 
-1. **发送**：控制台 / API 向 `POST /api/v1/cloud/sessions/{id}/events` 提交 `user.message`。服务校验会话归属、非归档、非删除、请求体形状与活跃 turn。默认 `busy_mode=reject` 时有活跃 turn 返回 409。成功则把用户事件写入 events（得到 evt_ id）、写入模型上下文所需的 chat_messages、创建 `queued` turn 并调度。HTTP 响应快速返回，不等模型完成。
-2. **领取 turn**：调度器（进程内 25ms 延时，每会话一个 `draining` Set）按 created_at 取最早 queued turn，标记 `running`、attempts=1，设置 Session `status=running`，写 `session.status_running` 事件。数据库部分唯一索引保证每会话最多一个 queued/running turn。
-3. **循环（默认最多 12 个模型步）**：进入 turn 时先从冻结 Agent 快照解码 `skills`，解析工作区内启用且存在的版本绑定得到本轮可用技能（固定版本取该快照，未固定取此时最新）；它不随运行中发布新版本而变。每步调用一次模型：先检查取消、预算；记录 `span.model_request_start`；带系统提示、上下文消息与工具定义向模型网关发起流式 OpenAI-compatible 请求。只有存在可用绑定时系统提示才列技能名/描述并暴露 `Skill` 工具；激活后的全文只在本轮后续步注入，跨轮不保留。
-4. **模型输出**：在 `onDelta` 时发 `event_start`（agent.message 或 agent.thinking）和 text 类型的 `event_delta`；thinking 只有开始，不公开思考内容。流结束后真实 token/cost 写 usage_ledger，若整段有 content 则写持久化 `agent.message` 完整事件与 chat 上下文（同 id 供 UI 替换流式草稿），再写 `span.model_request_end`（含 credits）。没有工具调用时本轮结束：`finish_reason=length` → max_tokens，否则 end_turn。
-5. **工具调用**：模型若返回 tool_calls，则先写 `agent.tool_use`（name/input/evaluated_permission='allow'），再分派执行。`Bash` 进入真实 Docker 沙箱；`Read/Write/Edit/Glob/Grep` 访问宿主投影工作区（隔离边界见第 4 节）；`Skill({name})` 只在宿主既有绑定集合内按名激活并返回快照正文，不执行脚本。结束写 `agent.tool_result`（tool_use_id=对应 tool_use **事件 id**，content 文本，is_error），同一结果写工具 chat 消息。模型接下来基于结果再走第 3 步，直到最终文本、达到步数上限（max_turns）、取消或预算停止。
-6. **收尾**：finally 中若本会话 model_credits>0，先发 `session.usage` 快照（model_credits / sandbox_runtime_credits / tool_credits / total_credits）；把 turn 设终态、累计 active_seconds、Session 置 idle 并保存 `stop_reason`，发 `session.status_idle`，再发对应业务 Webhook（session.status_idled）。此时 UI 才能把本轮视为完结。
+| 状态/字段 | 行为与约束 |
+|---|---|
+| `idle` | 无活跃 turn；可接受新消息、更新元数据、cancel 为幂等 200、归档/删除（仅 idle 且未归档相应条件） |
+| `queued` → `running` | 提交 user.message 后入队；默认持久部分唯一索引每 Session 最多一个 queued/running turn；Runner 标记 running、attempts 增加并写事件 |
+| `rescheduling` | 仅模型调用可重试错误且重试预算内时同 turn 等待下次尝试；可能由 Runtime `reschedule` 信号驱动，宿主更新状态与 attempts；不重发用户消息，不重复已记录成功用量 |
+| `terminated` | 软删除后 status terminated + deleted_at；事件 session.deleted，之后查询 404；只允许 idle 时删除 |
+| `archived_at` | 独立于 status；仅 idle 存档，不自动清历史；归档后默认列表不显示、cancel 404、不再接受运行；不提供 unarchive API |
+| `stop_reason` | 如 `end_turn`、`max_tokens`、`max_turns`、`cancelled`、`budget_reached`、`error`、`retries_exhausted`；表示最近一轮收束原因，不代替详细 `session.error` |
 
-> 读取历史与实时不同：新开 SSE 不带 Last-Event-ID 时只推连接之后的新事件（自 2026-08-24 契约），因此前端先拉历史再连 SSE，并做事件 id 去重与轮询兜底。
+取消请求 API 只设 cancel_requested、abort 对应当前 turn 并返回 202 `{status:'canceling'}`（idle 无活跃 turn 为 200 no-op）；最终 idle 需等 Supervisor/Runner 终止和收尾。该约定是“已接受取消”，不是“取消已完成”。
 
-## 2. 状态机与不变量
+## 3. 一次 turn 的宿主职责
 
-![Session 状态机：idle、running、rescheduling、terminated 与归档/软删旁支](../diagrams/08-session-state-machine.png)
+1. **输入与快照**：事件入账、聊天上下文持久化；Session 冻结当时 Agent 配置，技能绑定按开始 turn 时解析（固定版本保留，遵循 `latest`/未固定语义）。之后发布的新版本不会热改正在运行的 turn。
+2. **预算前置检查**：`session.model_credits >= budget.max_credit_cost` 则直接 `budget_reached`，不发新模型调用。软上限可能因已执行的一次调用超出一格。
+3. **签发能力**：Runner 通过宿主 `issueModelCapability`（工作区、session、turn、modelKey、TTL、maxCalls），仅 URL 与 token 经可信 supervisor 的 init 协议传容器 Runtime，绝不进入 provider 请求或 Bash 工具环境。
+4. **监督与持久化**：`runSandboxRuntime` 启动并读取容器内 Runtime 的 NDJSON，逐条回调。模型 `model_start` 记 span start；content delta 触发 SSE 草稿帧；`model_result` 记真实模型用量/credits 与最终事件；工具 `tool_use`/`tool_result` 形成可审计事件；`done` 给出 stop_reason/failure。宿主仅信任此受控协议作为控制面观测，最终模型请求仍由宿主 Gateway 向外部 provider 发起并校验。
+5. **收尾**：超时/取消时终止 Runtime 和工具子进程，撤销 capability，同步工作卷回宿主投影，写 usage 快照、turn/Session 终态、idle、session.status_idle 与业务 Webhook。异常结果有 `session.error`；错误不是隐藏的成功结束。
 
-*图 8 · 状态以 sessions.status 为准。archived_at 是独立标记，不是第五个 status；canceling 只是取消请求的响应态，不是持久字段。*
+## 4. 容器内模型调用、工具与技能
 
-| 当前事实 | 触发/含义 | 退出/限制 |
-|---|---|---|
-| idle | 无活跃 turn，等待下一条消息 | 发送 user.message → 入队并转 running；cancel 是 200 no-op，响应仍返 status:canceling 以兼容契约；可归档/更新元数据/删除（未归档） |
-| queued（turn） → running（Session） | 提交后调度器领取，attempts++ | 模型/工具往返循环；retryable 错进 rescheduling；取消终态 cancelled |
-| rescheduling | 模型调用可重试失败后等待下一次尝试（同 turn） | 不重发 user.message；sleep 800ms 后第一次重试、1600ms 后第二次；用尽 → error/retries_exhausted → idle |
-| terminated | 终态；当前用于 DELETE 的软删语义，deleted_at 设值，session.deleted 事件，随后 API 404 | 不可再更新或运行；当前 idle 才允许 DELETE |
-| archived_at 非空 | idle 时 POST /archive；归档后默认列表不显示，cancel 404，不再接受写入 | 当前没有 unarchive 端点；不同于 deleted |
-| stop_reason | idle 时给出原因：end_turn、max_tokens、max_turns、cancelled、error、retries_exhausted、budget_reached | 只对最近一轮的收束解释；不是错误类型 |
+- **系统提示**：基础提示 + 当前可用绑定技能的名称/版本/描述 + 长期记忆 + 环境信息；未激活技能不把完整正文都注入。模型调用 `Skill({name})` 后激活该绑定技能（重复激活安全；未知/未绑定返回工具错误且不泄露其他正文），返回已激活正文/版本/安装目录；之后后续模型步可用其内容。每个 turn 的激活状态独立，跨轮不自动继承。
+- **工具白名单**：Bash、Read、Write、Edit、Glob、Grep 六类在容器内；若存在可用绑定则额外暴露 `Skill`。模型 arguments JSON 非法/截断不执行工具，而把错误作为 tool_result 回喂。工具调用均以 `agent.tool_use`（name/input/evaluated_permission='allow'）和 `agent.tool_result`（tool_use_id 指向调用事件 id）呈现。本版没有 ask/deny 人工审批流。
+- **Bash**：Runtime spawn 独立进程组，降 uid1000、env 最小白名单，不含 provider 密钥、Runtime token、gateway capability。超时/取消杀工具组（TERM→宽限→KILL）；turn 结束还要清理后台子进程。运行环境是只读根容器，可写 `/workspace` 与受限 tmpfs。
+- **文件工具**：Read/Write/Edit/Glob/Grep 都在容器内直接操作可见文件系统（工作区卷与只读技能目录）。路径解析拒绝越界与符号链接逃逸；不提供宿主文件系统浏览能力。可以读取已安装的 Skill 配套模板，也可由 Bash 执行脚本。
+- **回喂与步数**：工具结果写 chat_messages（错误前缀/标记 is_error），下一次模型调用携带；默认最多 `YANGCLOUD_MAX_STEPS=12` 步。达到上限仍有调用 → max_turns；上游 finish_reason=length → max_tokens。
+- **SKILL 安装**：每 turn 只安装当前绑定可解析且启用版本；由 `services/skill-service.ts` 取不可变归档，`skill-package.ts` 安全解包，Supervisor 以只读方式放入 `/opt/yangcloud/skills`。技能文件生命周期随 Runtime 安装/turn 临时层与新容器重建。
 
-**约束**：`idx_one_active_turn ON turns(session_id) WHERE status IN ('queued','running')`。取消请求 `requestCancel` 只设 turn.cancel_requested=1 并 abort 该会话的 AbortController；API 立刻返回 202 `{id,type:'session',status:'canceling'}`（idle 无活跃 turn 则 200，无副作用）。真正转为 idle 要等执行循环退出 finally；这是“请求已接受”，不是“已取消完成”。
+## 5. 模型网关、计量与重试
 
-## 3. 模型调用、重试、预算
+- **Gateway 路径**：Runtime → 内部 `/v1/chat`（Bearer turn capability）→ 宿主 `model-gateway.ts`（验 token/次数/期限/模型；NDJSON 流式转发）→ `gateway.ts` `streamChat` → 外部 OpenCode Go 或 DeepSeek 官方 HTTP API（真实 key 仅宿主环境/凭据）。OpenCode 请求需随机 `x-opencode-session` 等既有适配。Gateway 将 delta/result/error 以受限协议返回，不把真实 provider key 或原始敏感错误直接暴露容器。
+- **重试**：模型网络/限流/5xx/流中断等可重试错误使 Runtime 发 `reschedule`（最多默认 2 次重试），宿主映为相同 turn 的 rescheduling/wait，可再次 `running`；不重发用户消息、不重复记录已成功调用的 usage。耗尽后失败（`retries_exhausted` 等）；policy_restricted/auth 不可重试。模型或工具失败不会让宿主重放前半段工具副作用；恢复重跑为 at-least-once 边界。
+- **用量账本**：每次模型调用成功后写 usage_ledger 与 sessions 累积（input/output/cache 等 token、model_credits）。1 credit=USD $0.01 list cost；每次取整的 credits 与 total 以账本/快照为准，不由 Runtime 自报。tool/runtime credits 当前 0；`session.usage` 是本轮快照，可能在 idle 前发。详细公式见 [ADR-0004](../decisions/0004-credits-and-accounting.md)。
+- **预算/软上限**：Runtime 也在下一模型步前观察累计，但真实用量在调用返回后由宿主记录；因此一次调用可能跨过上限并被记账（脚本化测试预算 1 跨到 1.5，真实验收历史用例 0.6 到 0.65），之后停止发新调用。不要把它宣传成逐 token 硬限额。
 
-- **模型网关**：gateway.ts 将 catalog 中的 model_key 映射到提供方（OpenCode Go / DeepSeek 官方），必须已配置 Key 且可用，否则对应代码拒绝；OpenCode 请求带随机 `x-opencode-session` 头。流解析汇总 content、reasoning、tool_calls 与 usage。失败归为 GatewayError 并标 retryable（网络、429/5xx 等）；policy_restricted 等不可重试且标不可用。
-- **重试规则**：仅在可重试模型错误且 `retry<2` 时重试，总共最多 3 次尝试（初次 + 2 次）。每次重试把 Session 置 rescheduling 并发 `session.status_rescheduled`，等待 `800 * retry` 毫秒，再发 `status_running` 并重新索取；不为每次重试重发用户消息、不重复已记录的 usage。用尽后写 `session.error`（error.type/retry_status:{type:'exhausted'}，可能带 qoder_error_code），stop_reason 为 retries_exhausted（model_overloaded_error）或 error。失败模型调用不记费；成功调用以 ledger 记录。
-- **步数**：默认 `YANGCLOUD_MAX_STEPS=12`（可由部署 env 调整）；一次工具往返占一步。达到最后一步仍有工具调用 → max_turns（turn 状态 completed）；模型自身 finish_reason=length → max_tokens。参数 JSON 不合法/被截断时不执行工具：仍写 tool_use 与 is_error=true 的 tool_result 将错误反馈给模型。
-- **预算**：会话可选 budget = {type:'limit',max_credit_cost:正数}。在**每次外层模型步之前**比较已记 `model_credits >= cap` → stop=budget_reached，不发起下一步。它不是逐 token 硬停止，也不在每次重试与工具期间拦截，所以一次调用可能把总额推过上限（实测预算 0.6 最终 0.65）。超过后本轮停止；后续调整预算可继续。UI 用 usage/model+total 与进度展示。
-- **计时与用量**：Session `active_seconds` 累计每轮从 runTurn 开始到 finally 的取整秒数；usage 的 `model_credits` 等是快照而非可从 span 自行求和得出的唯一口径；`total_credits = model_credits + sandbox_runtime_credits`（当前 sandbox runtime 与 tool credits 仍记 0，未收这两类费用）。详细口径见[用量与计量](../reference/api.md#usage) 和 ADR-0004。
+## 6. 取消、超时、恢复、清理
 
-## 4. 工具执行与沙箱
+- **取消**：用户 ABORT → Runner abort → Supervisor 向 Runtime stdin 写 cancel；Runtime abort 在途请求、终止 Bash 进程组；supervisor 宽限后按 runtime token 及 uid1000 扫描清扫，确保无在途 late delta/后续模型请求；为被中断的 Bash 写 is_error 的 tool_result（含已由用户停止说明），随后 cancelled idle。真实 Docker 用例验证断在途 sleep 不残留、不再调模型；实测三轮前旧取消 518ms–638ms（历史），v2.4 Runtime 测试断言 <6s 上限。
+- **墙钟超时**：`YANGCLOUD_RUNTIME_WALL_MS` 默认 30 分钟（最小 30 秒）；到期发 cancel 并强杀，映射 runtime_timeout 错误收尾；与单次 Bash timeout 不同。Supervisor 有 stderr 截断/诊断与 finally 清理。
+- **请求错误退出/崩溃**：若 Runtime 意外退出/协议错误/同步失败，Runner 记录 `runtime_crashed`/`runtime_protocol_error`/`sandbox_sync_error` 等 session.error；不捏造模型答复。
+- **服务重启**：启动 `recoverTurns` 重置 running turn，清理本轮半成品工具消息，重新调度 queued turns。卷/宿主投影保留文件，被取消/失效容器下轮重建，runtime/技能重装。at-least-once 可能使中断边界重复模型费用或工具副作用；账本/事件是排查依据，非跨节点 exactly-once。
+- **后台进程与隔离**：turn 结束清理后台工具子进程；归档/删除或陈旧崩溃残留由清理任务回收（按实例 hash/session label 限定，不误伤其它安装），真实测试包括 foreign instance 不删除。真实三轮验收：升级重启后原 Session 旧文件保留、重建容器执行续写并由模型 Read 回显。
 
-1. 仅 agent 配置 enabled_tools 中的内建工具进入模型 tools 定义；支持 Bash、Read、Write、Edit、Glob、Grep。若 turn 开始解析出至少一个可用 Skill 绑定，额外暴露 `Skill` 工具（入参只有技能名）；名称缺失、未绑定或该轮不可用会返回工具错误并可供模型纠正，不能借此加载其他工作区/禁用技能。调用结果包含完整已激活正文；正文也会出现在本轮激活后的系统上下文。模型分派定义于 server/src/runner.ts，绑定与版本解析在 services/skill-service.ts。
-2. 第一次实际工具调用前 `ensureSandbox(session.id)` 启容器：镜像默认 yangcloud-sandbox:latest（环境可设 image 但应显式准备），容器名 `yc-sbx-<sessionId>`，named volume `yc-vol-<sessionId>` 挂 /workspace，非 root、drop caps、no-new-privileges、内存/CPU/pids 限制，network 可按环境设 disabled。每个会话的启动被进程内 promise 锁去重。
-3. Bash 用 `docker exec` 在容器中执行，超时由环境的 timeout_s 限制在 20–300 秒区间，外层 Bash 工具自身也有上限；输出有 60000 字符事件级截断并标记 is_error。Read/Write/Edit/Glob/Grep 由 runner 在宿主投影 /workspace 读取或写；路径解析拒绝 .. 与越界。工具卡在 UI 可折叠查看 input 与 result。
-4. **同步**：宿主 data/workspaces/<sessionId> 是控制台权威；Docker named volume 是容器运行视图。执行前把宿主同步入卷，执行后把卷同步回宿主。最初直接 bind mount 在本机 Docker Desktop 瘫痪，改为 docker cp + named volume，见 ADR-0005。
-5. **立即取消**：AbortSignal 传入 streamChat 和 executeTool；取消时先杀 docker exec 客户端，再用本次命令环境变量唯一 token 扫容器 /proc/*/environ，只对该次进程树发 SIGTERM 然后 SIGKILL，不误杀其他命令或容器本身。仍写 is_error=true 的 tool_result（“本轮执行已由用户停止，正在进行的命令已被终止。”），随后停止工具循环，不继续下一次模型。
-6. **工具结果**：每次调用写 tool_use→tool_result 两个事件并按模型 tool_call_id 回填上下文。权限：本版内建工具都 evaluated_permission='allow'；没有接入 canUseTool 审批循环、ask/deny 的人工确认路径，属于后续缺口。
+## 7. 如何从事件理解一轮
 
-## 5. 取消、失败与恢复
+典型成功顺序：`user.message → session.status_running → span.model_request_start → agent.thinking(可选) → agent.message/流式 delta → span.model_request_end → agent.tool_use → agent.tool_result → … → session.usage → session.status_idle (end_turn)`。实际顺序取决于模型是否工具调用、重试、取消；`event_start`/`event_delta` 是临时 SSE 帧，非持久事件，前端用最终事件 id 幂等替换草稿。图 8 状态机仍是会话状态参考，但工具与模型实际位置已以本页及沙箱运行时架构为准。
 
-- **取消**：控制台「停止本轮」→ POST /cancel → 202；命令被 token 定向终止；最终 Session idle、stop_reason cancelled、turn cancelled、usage 记已成功的调用；超时/模型请求中断走 Abort 不重试。取消后同会话可复用容器和上下文，下一轮正常。已在真实 Docker 环境验证 <1 秒从请求到 idle 并检查无 sleep 残留。
-- **进程重启恢复**：index.ts 启动调用 recoverTurns：查找 status=running 的 turn，删除其非 user 的 chat_messages（避免半截助手/工具消息作为上下文），置 queued、cancel_requested=0；所有 queued 从旧到新 schedule。用户消息不重复。已消耗的模型调用 ledger 保留；重新执行的调用另记账。**这是 at-least-once 恢复，不是分布式 exactly-once**；如果正好在 finalize 或写账边界崩溃，状态可能需按事件/ledger 人工核对。
-- **自动重试**仅覆盖模型调用的 retryable 错误（同一 turn 内）。工具失败（is_error result）不自动重试，由模型看到错误决定下一步；未知异常写 session.error unknown_error 并 error 收束。
-- **部署并发**：deployment run 进程内 Set 避免同一 tick 重复；后加数据库查询 deploymentHasActiveRun 处理已入队后 finally 清 Set 的窗口，手动重叠返回 409。此守卫与 turn 唯一索引共同工作。
-- **Webhook 投递**：独立于 turn 的 outbox+worker，失败有各自 backoff 与 ≤3 attempts，不阻塞回合。详见 [Webhook 投递](./webhooks.md)。
-- **关闭**：SIGTERM/SIGINT 停止 timers、webhook worker、abort 当前 runs、关闭 HTTP server、刷请求日志；不是优雅等待所有 turn 完成，进行中的轮依赖下次启动恢复。
+## 8. 验证锚点
 
-## 6. 从事件理解一轮：最小序列
-
-按 seq 顺序的**典型成功对话**：
-
-`user.message → session.status_running → span.model_request_start → agent.thinking（可选） → agent.message（可选） → span.model_request_end → agent.tool_use → agent.tool_result → …第二轮模型… → session.usage → session.status_idle {stop_reason:{type:'end_turn'}}`。
-
-结束原因变体：max_turns 在最后一步仍工具调用；budget_reached 不发新的模型调用；cancelled 的 tool_result is_error 真；error/retries_exhausted 前有 session.error；流式 `event_start`/`event_delta` 仅是 SSE 帧，不是持久事件类型。`session.usage` 是完整快照，可能只有最后一次且有先前累计，不要求每轮都有（本轮无计费调用时可能省略）。UI/集成测试按 id 幂等而非按“顺序固定就是成功”。
-
-## 7. 验证锚点
-
-- 契约测试 #13–#16 覆盖 session 形状、事件参数校验、SSE 无历史默认/Last-Event-ID 回补/直播、跨租户事件不可见；#25 可观测。全部在隔离临时数据库与无效供应商 Key 下执行。
-- 真实 E2E：v1.0 的 hello 写文件→Bash 验证；v2.0 的「销售数据分析」从 CSV 到 6 次工具调用/分析报告（0.54 credits）、取消测试 518ms–638ms；v2.1 模板任务到 /workspace/project/plan.md 与 status-update.md。数据、日期、截图见[验收报告](../verification/acceptance-report.md)。
-- 未做：跨节点队列/租约、模型请求级分布式追踪、不可信公网任意代码的安全认证（gVisor 等）；见 [路线与边界](../history/roadmap-and-limits.md)。
+- 隔离合同 25、Skill 隔离 9、真实 Docker Runtime 4 用例覆盖：内生工具位置/技能脚本/只读权限/密钥隔离；模型 credits 软预算；取消；归档/删除/陈旧崩溃/后台进程清理。
+- 真实模型三轮：live `sess_87edba4309baab187d0a5350` 在 `deepseek-v4.1-flash` 完成技能正文激活、脚本与文件工具交付，经服务重启/容器重建仍保留文件并追加验证，最终累计 0.67 credits。证据：[前两轮 JSON](../evidence/v2.4.0-real-sandbox-runtime.json)、[第三轮恢复 JSON](../evidence/v2.4.0-real-recovery.json)、[控制台截图](../evidence/v2.4.0-real-sandbox-session.jpg)。
+- 尚未做/不夸大：未测所有模型、未证明公有云/强 VM 隔离、无无外网但可访问宿主网关的细粒度网络策略、无跨主机恢复/exactly-once。详见 [路线与边界](../history/roadmap-and-limits.md)。
 
 ---
 
-继续：[前端架构](./frontend-architecture.md) · [Webhook 投递](./webhooks.md) · [API 参考](../reference/api.md) · 返回[文档中心](../README.md)
+继续：[沙箱运行时架构](./sandbox-runtime.md) · [数据模型](./data-model.md) · [API 参考](../reference/api.md) · [文档中心](../README.md)

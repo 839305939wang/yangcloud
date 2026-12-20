@@ -1,6 +1,6 @@
 # 配置参考
 
-> 2026-12-20 · v2.2.0 · 相关：[部署与升级](../operations/deployment-and-upgrade.md) · [运行手册](../operations/runbook.md) · [API 参考](./api.md)
+> 2026-12-20 · **v2.4.0** · 相关：[沙箱运行时架构](../architecture/sandbox-runtime.md) ·[部署与升级](../operations/deployment-and-upgrade.md) · [运行手册](../operations/runbook.md) · [API 参考](./api.md)
 
 **没有外部配置中心，也不自动加载 .env 文件。** 所有运行时配置通过启动进程的环境变量注入；业务配置（Agent、环境、Skill、记忆库、模板实例、Webhook、模型选择、预算等）来自控制台或 API，保存在 `data/yangcloud.db`。Secrets 只从进程环境或本机凭据文件读取，绝不通过 API 返回。
 
@@ -16,8 +16,13 @@
 | `YANGCLOUD_MAX_STEPS` | `12` | 一次 turn 的最大模型步数；超过得到 `max_turns`。想控制的是一次对话消耗的上界，不是模型总请求次数 |
 | `YANGCLOUD_MAX_OUTPUT_TOKENS` | `32768` | 每次模型请求的 output token 请求帽/上限（≥1024），实际值还受模型上限和请求里值约束 |
 | `YANGCLOUD_SANDBOX_RUNTIME` | `Docker` | 仅展示/标记用的运行时标签；**不会**把 Docker 切换成 gVisor 或别的 runtime |
-| `OPENCODE_GO_API_KEY` | 未设 | OpenCode Go 登录用的 Key。缺失时提供方显示 needs_key，文本调用返回 `provider_not_configured` |
-| `DEEPSEEK_API_KEY` | 未设 | DeepSeek 官方 API Key |
+| `OPENCODE_GO_API_KEY` | 未设 | OpenCode Go 的 Key，仅宿主 Model Gateway 读取后向 provider 发起请求。缺失时提供方显示 needs_key，文本调用返回 `provider_not_configured` |
+| `DEEPSEEK_API_KEY` | 未设 | DeepSeek 官方 API Key，同样仅在宿主使用 |
+| `YANGCLOUD_MODEL_GATEWAY_BIND` | `0.0.0.0` | **v2.4** 宿主 Model Gateway 监听地址。容器（Docker bridge）必须能到该临时端口；默认无 TLS、只以每 turn 随机 capability 授权，勿把该端口直接暴露公网，主机防火墙限制 Docker 网段访问 |
+| `YANGCLOUD_MODEL_GATEWAY_PORT` | `0` | **v2.4** 宿主 Model Gateway 端口；`0` 让 OS 分配临时端口并在启动时记一条内部日志。只有该 listen 日志给宿主运维看，不写入 Runtime init 之外的位置 |
+| `YANGCLOUD_MODEL_GATEWAY_URL` | 未设 | **v2.4** 发给容器的完整 Gateway URL；默认 `http://host.docker.internal:<临时端口>/v1/chat`。仅自定义拓扑使用，需容器可解析并网络可达 |
+| `YANGCLOUD_MODEL_CAPABILITY_TTL_MS` | `3600000` | **v2.4** turn-scoped capability 有效期，最小 60 秒；另受每次能力最多调用次数限制（`max(3, YANGCLOUD_MAX_STEPS*3+2)`），正常结束/取消即撤销 |
+| `YANGCLOUD_RUNTIME_WALL_MS` | `1800000` | **v2.4** 单个沙箱 Runtime 墙钟上限（30 分钟，最小 30 秒）；到点向 Runtime 发 cancel 帧，超宽限后强制终止 Runtime 与工具组。是进程清理界限，不是模型 token 上限 |
 
 **仅本地验收或调优（生产默认不要设置）：**
 
@@ -51,6 +56,7 @@ data/
 - Docker 沙箱的数据卷是 `yc-vol-<session_id>`，容器是 `yc-sbx-<session_id>`。宿主目录与卷同步；备份 `data/workspaces` 之外若也要保留容器内临时副作用，请记录卷名；正常交付文件会在同步回宿主后才可查看。
 - 生成的 `web/dist` 是构建产物，不是用户数据；更新前端后 `pnpm build`。`data/`、`node_modules`、`web/dist` 被 git 忽略。
 - `settings` 表缓存模型目录与 seeded 标记等；不要把密码/Key 写进 settings 或 `metadata`。
+- **v2.4** Runtime、全部六类工具与绑定技能的只读安装都在每会话 Docker 容器中；`data/workspaces/<sid>/` 是宿主持久投影。每个 Session 的 named volume `yc-vol-<sid>` 仍是Docker 管理的数据；Runtime 临时代码与技能在容器 tmpfs `/opt/yangcloud`，重建时重装；不要把 tmp 或进程状态当成持久卷。真实 provider key 只存在宿主进程环境/凭据读取层，Gateway capability 只在内存中短期有效。
 
 ## 4. 安全相关的推荐启动形态
 
@@ -77,8 +83,8 @@ HOST=127.0.0.1 PORT=4310 YANGCLOUD_COOKIE_SECURE=1 pnpm start
 |---|---|---|
 | 控制台的 Agent 编辑器 | model、effort、context_window、tools、skills、system prompt、temperature 的 UI 元数据 | 会话创建时保存 agent_snapshot/agent_version；更新不追溯旧 Session 的系统提示词状态 |
 | Session 向导/详情 | environment、memory_store、budget、title、metadata | budget 是软上限；新会话预算可改，不能通过改 Agent 改已有会话 |
-| 环境 | image、cpu、memory_mb、network、timeout_s | 必须存在对应 Docker 镜像（默认 `yangcloud-sandbox:latest`）；timeout 影响 Bash 工具默认超时，最终 clamp |
+| 环境 | image、cpu、memory_mb、network、timeout_s | 必须存在对应 Docker 镜像（默认 `yangcloud-sandbox:latest`）；这些规格约束整个会话容器（含 Runtime 与六类工具）。timeout 影响 Bash 工具默认超时，最终 clamp；`network=disabled` 使用 `--network none`，当前会使 Runtime 无法连接宿主 Gateway，仅适合不发起模型调用的诊断/离线场景 |
 | 模型页 | 在线刷新目录 | 失败回退 snapshot；要恢复内置快照可重新启动/离线刷新 |
 | 前端源码 | `web/src/styles.css` 的响应式断点/设计 tokens | 不是运行时配置文件 |
 
-到这儿还没列出但源码里出现过的环境开关以 `server/src/**` 的 `process.env` 读点为准；新增开关务必同时更新本表、[测试策略](../verification/test-strategy.md)的说明与 `tests`。
+到这儿还没列出但源码里出现过的环境开关以 `server/src/**` 的 `process.env` 读点为准；**v2.4 新增的 Gateway/Runtime 变量列在上表，取值以 `server/src/model-gateway.ts`、`runtime-supervisor.ts`、`sandbox.ts` 与 `runner.ts` 为准**。新增开关务必同时更新本表、[测试策略](../verification/test-strategy.md)的说明与 `tests`。生产开放容器出站前应另配防火墙/网络策略；Gateway 默认监听所有宿主机接口是为了 Docker 网桥可达，不是让公网直连。

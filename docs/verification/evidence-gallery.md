@@ -1,22 +1,30 @@
 # 证据图库
 
-> 2026-12-20 · v2.3.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-20 · v2.4.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：当前 v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：当前 v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **53 件原始证据 = 42 PNG + 1 JPEG + 10 JSON**；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-![v2.3 技能库：版本化 SKILL.md、启用状态与绑定智能体](../evidence/v2.3.0-skills-library.png)
+![v2.4 真实沙箱运行：三轮工具结果、文件恢复与用量](../evidence/v2.4.0-real-sandbox-session.jpg)
 
-*当前代表作：v2.3.0 真实控制台技能库。三条旧技能已物化为不可变版本并可启停；截图是当前快照，不表示每个技能都经过真实模型激活验收。*
+*当前代表作：v2.4.0 真实控制台，同一 Session 在真实 OpenCode Go 模型下完成前两轮并在容器重建后继续第三轮；右侧显示累计 0.67 credits / 预算 1.00、81 个事件。截图来自实际运行，不是 v2.3 历史截图改字。*
 
-## v2.3.0 版本化 Skills 与按需激活
+## v2.4.0 沙箱中心化 Runtime（真实 Docker + 真实模型）
 
 | 证据文件 | 内容 |
 |---|---|
-| [v2.3.0-skills-library.png](../evidence/v2.3.0-skills-library.png) | 最终 v2.3.0 构建后的 1600×850 真实桌面：3 个已启用技能（发布说明格式化、代码评审清单、结构化写作）、汇总 3/3/3、内容预览、版本/新版本/删除入口与侧栏 v2.3。开关标签已改为随状态说“停用 …”。 |
+| [v2.4.0-real-sandbox-runtime.json](../evidence/v2.4.0-real-sandbox-runtime.json) | live 会话与 Skill 绑定、前两轮脱敏事件、工具结果和宿主副本。模型按需激活技能、用容器内 Bash 执行只读脚本、读文件、写 `proof/runtime-result.md` 并核对；记录保存时累计 0.36 credits。动态 ID 不能当作今天的可登录凭据。 |
+| [v2.4.0-real-recovery.json](../evidence/v2.4.0-real-recovery.json) | 阶段间服务重启及容器重建后的第三轮真实运行：Bash 核验并追加标记、`id -u=1000`、`pwd=/workspace`、Read 全文；含 turn 事件、累计 0.67 credits、最终 proof 内容与 Docker inspect 的隔离/挂载事实。自动测试是脚本化 Gateway，这份才是真实 provider 代表调用。 |
+| [v2.4.0-real-sandbox-session.jpg](../evidence/v2.4.0-real-sandbox-session.jpg) | 最终 v2.4 控制台的真实 1600×850 JPEG（browser_screenshot jpeg q85）：三轮工具卡、最终中文交付、右侧用量/预算/环境与文件入口；由真实浏览器像素采集，保留 JPEG 而非冒充 PNG。 |
+
+## v2.3.0 版本化 Skills 与按需激活（历史实现）
+
+| 证据文件 | 内容 |
+|---|---|
+| [v2.3.0-skills-library.png](../evidence/v2.3.0-skills-library.png) | **历史 v2.3.0**：最终构建后的 1600×850 真实桌面：3 个已启用技能（发布说明格式化、代码评审清单、结构化写作）、汇总 3/3/3、内容预览、版本/新版本/删除入口与侧栏 v2.3。开关标签已改为随状态说“停用 …”。 |
 | [v2.3.0-axe-skills-library.json](../evidence/v2.3.0-axe-skills-library.json) | 最终 `/skills` 的 axe-core 4.10.2 检查：violations []、passes 23；1 个 `color-contrast` incomplete（渐变背景，不能当通过）。无本轮手机或读屏员认证声明。 |
-| [v2.3.0-skill-real-run.json](../evidence/v2.3.0-skill-real-run.json) | 第二个真实会话的两轮脱敏快照（20 个事件）：首轮先调用 Skill 激活绑定 v2 再作答，次轮无工具精确复述；总 0.10 credits。首个失败取消运行仍是诊断历史，见验收报告与 ADR-0016，不混入这份成功快照。 |
+| [v2.3.0-skill-real-run.json](../evidence/v2.3.0-skill-real-run.json) | **历史 v2.3.0**：第二个真实会话的两轮脱敏快照（20 个事件）：首轮先调用 Skill 激活绑定 v2 再作答，次轮无工具精确复述；总 0.10 credits。首个失败取消运行仍是诊断历史，见验收报告与 ADR-0016，不混入这份成功快照。该次只证明提示注入闭环，v2.4 才把技能包安装到沙箱并按需读配套文件。 |
 
 ## v2.2 可观测（v2.2 历史快照）
 

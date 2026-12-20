@@ -1,6 +1,6 @@
 {
   "name": "yangcloud",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "private": true,
   "type": "module",
   "description": "YangCloud — a local-first managed cloud agents platform",
@@ -10,9 +10,10 @@
     "build": "vite build",
     "typecheck": "tsc --noEmit",
     "test": "tsx tests/contract.test.ts && tsx tests/skills.test.ts",
+    "test:runtime": "tsx tests/runtime.test.ts",
     "sandbox": "bash sandbox/build.sh",
     "arch": "node scripts/check-architecture.mjs",
-    "verify": "pnpm typecheck && pnpm test && pnpm arch && pnpm build",
+    "verify": "pnpm typecheck && pnpm test && pnpm test:runtime && pnpm arch && pnpm build",
     "docs:diagrams": "node scripts/render-docs-diagrams.mjs",
     "docs:check": "node scripts/check-docs.mjs"
   },

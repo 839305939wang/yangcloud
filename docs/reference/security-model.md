@@ -1,6 +1,6 @@
 # 安全模型
 
-> 2026-12-20 · v2.3.0 · 相关：[文档中心](../README.md) · [API 参考](./api.md) · [配置参考](./configuration.md) · [系统可观测](../architecture/observability.md) · [系统架构](../architecture/data-model.md) · [运行手册](../operations/runbook.md)
+> 2026-12-20 · **v2.4.0** · 相关：[沙箱运行时架构](../architecture/sandbox-runtime.md) · [ADR-0017](../decisions/0017-sandbox-centered-runtime.md) ·[文档中心](../README.md) · [API 参考](./api.md) · [配置参考](./configuration.md) · [系统可观测](../architecture/observability.md) · [系统架构](../architecture/data-model.md) · [运行手册](../operations/runbook.md)
 
 ![身份与租户边界：凭据经认证得到工作区上下文，所有资源查询按 workspace_id 约束](../diagrams/09-auth-tenant-boundary.png)
 
@@ -10,7 +10,7 @@
 
 系统保护的是**一个 YangCloud 工作区的数据**：Agent 配置、Session/事件、文件工作区、用量账本、密钥与 Webhook 配置。部署预期是管理者控制的单机实例：HTTP 入口默认 `127.0.0.1`，由可信反向代理暴露时补 TLS 与限速；数据目录的 OS 权限属于部署者责任。
 
-**不能把“每个 Session 有 Docker”当成面向不可信互联网多租户的安全边界。** 只有 Bash 在 Docker 容器执行；Runner、模型循环与宿主文件工具不在该容器内，容器也不保存模型密钥或数据库。运行 Runner 的进程能调 Docker daemon，本身接近宿主机 root 能力；容器里运行模型生成代码并不受应用级 AppArmor/gVisor 保护。当前适合单运营者/可信团队自托管；向陌生客户提供多租户执行需先让全部执行面进入更硬的沙箱，并增加配额与专用宿主隔离。风险表见第 6 节。
+**v2.4 已将模型循环、全部工具与技能配套文件移入每会话 Docker，但仍不能把它当成面向不可信互联网多租户的强隔离。** 宿主控制面保留身份、租户、生命周期、事件、计费与真实 provider key；容器内是可信 Agent Runtime（root，仅 `CHOWN/SETUID/SETGID/DAC_OVERRIDE/KILL`），其发起的 Bash/文件工具降为 uid/gid1000 且工具进程无有效 capability。工具环境不继承 provider key、宿主环境或 Gateway capability。 Runtime 与工具共用宿主内核、默认 bridge 网络及 Docker daemon；没有 gVisor/microVM 或对抗恶意容器 root 的保证。风险表见第 6 节；单机自托管只建议可信团队使用。
 
 ## 2. 身份与凭据
 
@@ -19,7 +19,8 @@
 | 用户名+密码 | 浏览器使用者 | 密码用 Node `scryptSync`+每用户独立随机盐，64 字节输出，格式 `scrypt$salt$hash`；比较用 `timingSafeEqual` | 登录成功发 cookie；空密码/过短被拒；没有明文密码记录 |
 | `yc_session` Cookie | 登录会话 | DB `auth_sessions` 只存 token 的 SHA-256，明文只在 Set-Cookie | `HttpOnly`、`SameSite=Lax`、`Path=/`、Max-Age 30 天；HTTPS 或 `YANGCLOUD_COOKIE_SECURE=1` 加 Secure；图标、脚本读不到 |
 | API key `yc_live_…` | 自动化 / SDK | 创建响应一次性返回明文；DB `api_keys` 存 SHA-256、prefix/last4；可撤 | `Authorization: Bearer` 或 `x-api-key`；撤销后该 key 请求 401；与其他用户/工作区隔离 |
-| 模型供应商 key | 服务端进程 | 环境变量 / 本机凭据文件；只读调用 | 不进入前端 bundle、HTTP 响应或日志；改了要重启 |
+| 模型供应商 key | 宿主控制面 / Model Gateway 进程 | 宿主环境变量 / 本机凭据文件；只读调用 provider | 不进入前端 bundle、API、日志或沙箱；容器只拿短期 capability；改了要重启 |
+| Model Gateway capability | 本轮容器内可信 Runtime | 宿主内存签发，仅经私有 stdin init 协议发送；随机 32-byte hex，按 turn 限模型/次数/有效期 | 不能读取宿主文件或列出 key；只授权向宿主 Gateway 代理指定 provider model，结束/取消即 revoke；不是用户身份凭据，不写仓库/日志 |
 | Webhook secret `whsec_…` | service + 接收端 | DB 中保存用于 HMAC；UI 可显示前缀/复制 | 用 HMAC-SHA256 Standard Webhooks v1；需要访问 DB 权限即能签名；不是面向终端用户的密码 |
 
 **会话生命周期**：空库首次 Setup 建立一个 owner 与命名 workspace；之后 `/api/auth/register` 会开一个全新的 workspace 与 owner（不是加入现有 workspace）。登录选择该 user 最早的 membership；当前只有一个活动 workspace 上下文，没有完整的工作区切换器、邀请、团队角色管理。Session 有有效期与 `revoked_at`，退出撤销当前 token 并清 cookie；改密/找回、邮箱验证/MFA/SSO 未实现。登录失败按**用户名小写键**在 5 分钟内累计 5 次后返回 `429 login_locked`；它可以阻止该用户名的继续尝试，也意味着恶意者可故意锁定一个已知用户名，公网必须加网关限速。
@@ -37,11 +38,12 @@ Cookie 的 `SameSite=Lax` 降低跨站请求伪造面；另有一个写请求门
 
 ## 4. 输入、文件与沙箱边界
 
-- 路由 body 经 Express JSON 解析上限 **4 MiB**；JSON 错给通用 `400`，`413` 不写半截资源。文件路径做词法约束，拒绝 `..`、外部绝对路径、越过 `/workspace` 的路径；但宿主文件工具没有基于打开文件描述符的 realpath/防符号链接追踪，若 Bash 在容器挂载树写入指向宿主其他路径的软链接，宿主工具存在跟随风险，尚未做对抗性利用验证。当前边界不能防恶意模型代码攻击宿主，不建议把模型执行面当作已隔离的宿主进程。文件名由 UI 传给 console API 后按规范构造，不可信任 UI 校验。
-- Agent 执行工具为 whitelist 的 Bash/Read/Write/Edit/Glob/Grep，另有绑定后可用的 Skill（只读已存技能正文，不执行脚本）。**只有 Bash 经 `docker exec` 在对应 Session 容器执行**；Read/Write/Edit/Glob/Grep 由 Node 进程直接操作宿主 `data/workspaces/<sid>/` 投影，**不受容器降权、网络或内存限制**。容器内是非 root（uid/gid 1000）、`--cap-drop ALL`、`no-new-privileges`、`--init`、pids-limit 256，受 env 的 cpus/memory 限制。默认网络 enabled 可按环境设 disabled；**要想挡住 Bash 外联，需要环境显式关闭网络**（离线）并另设出口控制。容器和 named volume 是隔离和文件传递机制，不是宿主安全边界。
-- 工具输出与异常被截断（Bash 默认最多 60000 字符），工具超时来自 Environment timeout_s（20–300 秒）；取消用 `AbortSignal` + 每次执行随机 token，杀本次 Docker exec 匹配的进程，不杀其它进程。命令由模型生成，可能错误或破坏 workspace 文件，**不把它们当受审计批准的脚本**。没有用户逐工具审批；sandbox 里放任模型命令的后果由部署者接受。
+- 路由 body 经 Express JSON 解析上限 **4 MiB**；JSON 错给通用 `400`，`413` 不写半截资源。**v2.4 工具路径边界在容器 Runtime**：逻辑 `/workspace` 与只读 `/opt/yangcloud/skills` 映射到容器实际目录，工具逐段 `lstat` 拒绝符号链接、`..` 和越界路径，写文件后以 root 适度 `chown` 让 uid1000 可继续读写。宿主 Files API 仍仅绑定 `/workspace` 投影并拒绝词法越界/符号链接；宿主同步层删除出站 symlink，不把宿主任意路径挂进容器。Files API 与实时容器工作区并非同一文件系统，见运行时架构。模型生成代码本身仍可能在容器内破坏挂载树内数据，不把工具执行当经人工批准的脚本。
+- **v2.4 工具位置**：Agent 工具为 whitelist 的 Bash/Read/Write/Edit/Glob/Grep，另有绑定可用时的 `Skill`。六类工具、模型循环和 `Skill` 读取/激活都在每会话 Docker 沙箱由 Runtime 执行；Skill 附件由宿主校验不可变版本 ZIP 后按 turn 安装到容器 `/opt/yangcloud/skills/<dir>`（只读，脚本保留可执行位但不会自动运行）。Runtime/脚本/技能在 `/opt/yangcloud` tmpfs 由 root 拥有且运行时资产 0400/只读，工具降 uid/gid1000、`--cap-drop ALL`、`no-new-privileges`，无有效 capability；Runtime root 只加 `CHOWN/SETUID/SETGID/DAC_OVERRIDE/KILL` 以管理降权和进程清理。容器还有一个只用于终止 Runtime 进程的随机 `YANGCLOUD_RUNTIME_TOKEN`，与 Gateway capability 分离；Runtime 进程有独立识别 token，其 Bash/文件工具子进程使用精简 env 白名单，不继承它或 Gateway capability/provider key。**Runtime 在容器内仍是可信组件，内核共享、不是抗恶意 root。**
+- 工具输出与异常被截断（Bash 工具输出上限 60000 字符），工具超时来自 Environment timeout_s（20–300 秒）；Bash 进程组放在独立组，用户取消/墙钟到点由 Runtime 给工具组 TERM 再短宽限后 KILL，监督器对超时未退的 Runtime 进程用独立 token 清扫，并清理工具 uid 进程。宿主 wall 默认 30 分钟、可调且有下限。命令由模型生成，可能错误或破坏挂载目录内文件，**不把它们当受审计批准脚本**；没有用户逐工具审批。
 - Skill 包上传需登录、工作区归属查询和同源写门；解析限制 50 MiB/1000 文件、frontmatter 长度与 ZIP CRC/加密/符号链接/路径穿越，拒绝非法顶层目录。校验在内存完成，属于功能与资源上限而非抗恶意大并发 DoS 的网关；Skill 正文也是模型可违背的提示，不是权限控制。
-- 服务端请求附加 SSRF 防护：Webhook 目标 DNS 解析必须全部为公网地址，连接 pin 住已验证的 IP、不跟随重定向、超时 30s；仅 `YANGCLOUD_WEBHOOK_ALLOW_PRIVATE=1` 的本地验收允许私网。详见[Webhook 架构](../architecture/webhooks.md)。
+- **模型出口与网络**：真实 provider key 仅宿主 Model Gateway 持有，Runtime 经 `POST /v1/chat` 使用 turn capability；Gateway 校验随机 Bearer、TTL、最大调用数、绑定的模型与 workspace/session/turn 归属元数据，白名单纯文本角色/消息/tool 调用结构、请求上限与 tools 名，转发时移除客户端伪造的 provider 凭据。上游错误只回结构化错误。容器默认 bridge 网络可外联；工具子进程虽清除宿主/token env，仍可主动联网，若需离线必须设环境 `network=disabled` 并用出口策略，但当前 disabled 无法访问宿主 Gateway，不能在需要模型时启用。宿主 Gateway 的临时监听端口必须靠主机防火墙限制到 Docker 网段，不能裸露公网。
+- Webhook 目标 DNS 解析必须全部为公网地址，连接 pin 住已验证的 IP、不跟随重定向、超时 30s；仅 `YANGCLOUD_WEBHOOK_ALLOW_PRIVATE=1` 的本地验收允许私网。详见[Webhook 架构](../architecture/webhooks.md)。
 
 ## 5. Webhook 与日志的保密性
 
@@ -56,8 +58,8 @@ Cookie 的 `SameSite=Lax` 降低跨站请求伪造面；另有一个写请求门
 | 公网裸露 4310 | 默认仅 loopback | 反向代理 TLS；不直接暴露 4310；限速；尽可能关闭注册 |
 | 用户名可被故意锁定、无通用速率配额 | 5 次锁 5 分钟，递增计数 | 网关限流/告警；改按账户+IP 组合；认证加固待做 |
 | 无完整 RBAC/邀请、不能自助改密/找回 | 当前 owner/成员角色模型简单 | 正式多人营运前补齐身份生命周期、审计与 2FA |
-| Docker 共享内核、daemon 特权 | 容器降权/caps/pids/资源、named volume、取消 | 要面向不可信多租户时用 gVisor/微虚机、每租户专用宿主、出口策略 |
-| 宿主文件工具不在容器内、软链接面 | 词法路径约束、会话目录分离；Bash/文件工具仅可信团队自用 | 将五个文件工具移入沙箱并做 realpath/文件描述符约束与跨租户回归；再考虑不可信多租户 |
+| Docker 共享内核、daemon 特权；容器 Runtime 可信 root | 每会话容器只读根、tmpfs 临时区、受限 caps、工具 uid1000 清 env、取消/墙钟清扫；**不是恶意 root 隔离** | 面向不可信客户时用 gVisor/微虚机/专用宿主、容器出站策略与更强 daemon 隔离；不要把 Gateway 端口暴露公网 |
+| 默认 bridge 网络允许容器出站；离线环境无法连 Gateway | 工具清宿主凭证/Gateway capability，模型能力仅短期；网络规格由 Environment | 生产需外部网络策略/防火墙；离线模型需另行本地推理网关布置，当前未交付 |
 | API Key/Webhook secret 在本地 SQLite | 文件系统权限、短期/撤销；hash 存 cookie/key | 全盘加密、外部 KMS/Secret Manager；备份加密 |
 | 进程崩溃使运行 turn 重调度 | 重启 `recoverTurns` 从 queued 恢复，at-least-once，不重发原用户事件；副作用重复风险 | 工具幂等/补偿设计；对写文件与外部 API 的真实业务校验 |
 | 无集中 tracing/告警 | v2.2 单节点日志、/live /ready、请求相关计数 | 外部日志收集、指标抓取、SLO 与值班流程未交付 |

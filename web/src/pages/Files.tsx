@@ -33,6 +33,7 @@ export default function FilesPage() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [filter, setFilter] = useState('');
+  const [pendingSwitch, setPendingSwitch] = useState<{ kind: 'file'; path: string } | { kind: 'session'; id: string } | null>(null);
 
   const currentSession = sessions.find(s => s.id === sessionParam) || null;
 
@@ -68,8 +69,20 @@ export default function FilesPage() {
   const readOnly = !!file && (file.binary || file.truncated);
   const visibleFiles = filter.trim() ? files.filter(f => f.path.toLowerCase().includes(filter.trim().toLowerCase())) : files;
 
-  function chooseSession(id: string) { const next = new URLSearchParams(searchParams); next.set('session', id); setSearchParams(next); }
-  function chooseFile(path: string) { if (dirty && !window.confirm('当前文件有未保存的修改，切换文件会丢失这些修改。继续吗？')) return; setSelectedPath(path); }
+  useEffect(() => {
+    if (!dirty) return;
+    const warnBeforeLeave = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ''; };
+    window.addEventListener('beforeunload', warnBeforeLeave);
+    return () => window.removeEventListener('beforeunload', warnBeforeLeave);
+  }, [dirty]);
+
+  function chooseSession(id: string) { if (id === sessionParam) return; if (dirty) { setPendingSwitch({ kind: 'session', id }); return; } const next = new URLSearchParams(searchParams); next.set('session', id); setSearchParams(next); }
+  function chooseFile(path: string) { if (path === selectedPath) return; if (dirty) { setPendingSwitch({ kind: 'file', path }); return; } setSelectedPath(path); }
+  function confirmSwitch(): void {
+    const pending = pendingSwitch; setPendingSwitch(null); if (!pending) return;
+    if (pending.kind === 'file') { setSelectedPath(pending.path); return; }
+    const next = new URLSearchParams(searchParams); next.set('session', pending.id); setSearchParams(next);
+  }
   async function saveFile() {
     if (!file || !sessionParam || readOnly) return; setSaving(true); setFileError('');
     try { await consoleApi('/files/write', { method: 'POST', body: { session_id: sessionParam, path: file.path, content: editorValue } }); setEpoch(e => e + 1); setEditorValue(v => v); }
@@ -132,6 +145,7 @@ export default function FilesPage() {
         <div className="form-grid"><Field label="文件路径" required hint="相对 /data。可以包含子目录，例如 notes/todo.md。"><input className="input mono-input" value={newPath} onChange={e => setNewPath(e.target.value)} placeholder="notes/plan.md" autoFocus /></Field><Field label="初始内容"><textarea className="textarea file-new-content" rows={6} value={newContent} onChange={e => setNewContent(e.target.value)} placeholder="可以留空，之后再编辑。" spellCheck={false} /></Field>{newError ? <div className="form-error"><AlertCircle size={15} /> {newError}</div> : null}</div>
       </Modal>
       <ConfirmModal open={deleteOpen} onClose={() => setDeleteOpen(false)} onConfirm={() => void deleteFile()} title="删除这个文件？" description={<span>将永久删除 <b>{file?.path}</b>。这个操作不能撤销。</span>} confirmLabel="删除文件" danger loading={deleting} />
+      <ConfirmModal open={!!pendingSwitch} onClose={() => setPendingSwitch(null)} onConfirm={confirmSwitch} title="放弃未保存的修改？" description={<span>{pendingSwitch?.kind === 'file' ? <>文件 <b>{file?.path}</b> 的修改尚未保存。切换文件会丢失这些修改，且无法恢复。</> : <>当前文件 <b>{file?.path}</b> 的修改尚未保存。切换工作区会丢失这些修改，且无法恢复。</>}</span>} confirmLabel="放弃修改并切换" danger />
     </div>
   );
 }

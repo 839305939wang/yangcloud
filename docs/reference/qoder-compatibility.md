@@ -1,6 +1,6 @@
 # 与 Qoder Cloud Agents 的兼容性与差异
 
-> 2026-12-20 · v2.9.0 · 相关：[文档中心](../README.md) · [API 参考](./api.md) · [API/体验对标调研计划（归档）](../archive/research-plan-v2.md) · [边界与路线](../history/roadmap-and-limits.md)
+> 2026-12-20 · v3.0.0 · 相关：v3.0 为控制台交互与视觉加固，不扩大 Qoder 兼容面。[文档中心](../README.md) · [API 参考](./api.md) · [API/体验对标调研计划（归档）](../archive/research-plan-v2.md) · [边界与路线](../history/roadmap-and-limits.md)
 
 ## 0. 结论先行
 

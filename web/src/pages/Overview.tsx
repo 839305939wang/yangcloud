@@ -93,11 +93,13 @@ export default function OverviewPage() {
                 {dash.recent_sessions.map(s => (
                   <Link to={'/sessions/' + s.id} key={s.id} className="recent-row">
                     <AgentGlyph icon={s._ui?.icon} color={s._ui?.color} size="sm" />
-                    <div className="recent-main"><div className="recent-title">{s.title || '未命名会话'}</div><div className="recent-sub">{s.agent?.name} · {s._ui?.model_name || s.agent?.model?.id}</div></div>
-                    <div className="recent-status"><StatusBadge status={s.status} /></div>
-                    <div className="recent-credit">{credits(s.usage?.total_credits)} <span>cr</span></div>
-                    <div className="recent-time">{timeAgo(s.updated_at)}</div>
-                    <ArrowUpRight size={15} className="recent-arrow" />
+                    <div className="recent-main"><div className="recent-title" title={s.title || '未命名会话'}>{s.title || '未命名会话'}</div><div className="recent-sub" title={(s.agent?.name || '') + ' · ' + (s._ui?.model_name || s.agent?.model?.id || '')}>{s.agent?.name} · {s._ui?.model_name || s.agent?.model?.id}</div></div>
+                    <div className="recent-meta">
+                      <div className="recent-status"><StatusBadge status={s.status} /></div>
+                      <div className="recent-credit">{credits(s.usage?.total_credits)} <span>cr</span></div>
+                      <div className="recent-time">{timeAgo(s.updated_at)}</div>
+                      <ArrowUpRight size={15} className="recent-arrow" />
+                    </div>
                   </Link>
                 ))}
               </div>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AlertCircle, Check, Copy, KeyRound, Plus, ShieldCheck, Terminal, Trash2 } from 'lucide-react';
 import { consoleApi, errorMessage } from '../api';
 import { useApp } from '../store';
@@ -24,8 +24,10 @@ export default function ApiKeysPage() {
   const [newToken, setNewToken] = useState('');
   const [createdName, setCreatedName] = useState('');
   const [copiedToken, setCopiedToken] = useState(false);
+  const [closeTokenOpen, setCloseTokenOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<ApiKeyRow | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const createTriggerRef = useRef<HTMLButtonElement>(null);
 
   async function load(): Promise<void> { setLoading(true); try { const res = await consoleApi<{ data: ApiKeyRow[] }>('/api-keys'); setKeys(res.data || []); setError(''); } catch (e) { setError(errorMessage(e)); } finally { setLoading(false); } }
   useEffect(() => { void load(); }, []);
@@ -34,17 +36,18 @@ export default function ApiKeysPage() {
   async function create(): Promise<void> {
     if (!name.trim()) { setCreateError('请给这个 API Key 起个名字，例如「本地脚本」或「自动化集成」。'); return; }
     setCreating(true); setCreateError('');
-    try { const res = await consoleApi<{ data: ApiKeyRow; token: string }>('/api-keys', { method: 'POST', body: { name: name.trim() } }); setKeys(k => [res.data, ...k]); setCreateOpen(false); setNewToken(res.token); setCreatedName(res.data.name); setCopiedToken(false); toast('API Key 已创建，请立即保存'); }
+    try { const res = await consoleApi<{ data: ApiKeyRow; token: string }>('/api-keys', { method: 'POST', body: { name: name.trim() } }); setKeys(k => [res.data, ...k]); setCreateOpen(false); setCloseTokenOpen(false); setNewToken(res.token); setCreatedName(res.data.name); setCopiedToken(false); toast('API Key 已创建，请立即保存'); }
     catch (e) { setCreateError(errorMessage(e)); } finally { setCreating(false); }
   }
-  function closeToken(): void { if (!window.confirm('关闭后完整 Key 将无法再次查看。确认已经复制或保存了吗？')) return; setNewToken(''); setCopiedToken(false); }
+  function requestCloseToken(): void { if (newToken) setCloseTokenOpen(true); }
+  function closeToken(): void { setCloseTokenOpen(false); setNewToken(''); setCopiedToken(false); }
   async function copyNew(): Promise<void> { try { if (await copyText(newToken)) { setCopiedToken(true); toast('已复制完整 API Key'); } } catch { toast('复制失败，请手动选择并复制', 'error'); } }
   async function remove(): Promise<void> { if (!deleteTarget) return; setDeleting(true); try { await consoleApi('/api-keys/' + encodeURIComponent(deleteTarget.id), { method: 'DELETE' }); setKeys(k => k.filter(x => x.id !== deleteTarget.id)); toast('API Key 已撤销'); setDeleteTarget(null); } catch (e) { toast(errorMessage(e), 'error'); } finally { setDeleting(false); } }
 
   const endpoint = (typeof window !== 'undefined' ? window.location.origin : '') + '/api/v1/cloud';
   return (
     <div className="keys-page page">
-      <PageHeader eyebrow="ACCESS" title="API Keys" description="通过公开的 Cloud Agents API 操作你的 Agent 与 Session。密钥只在创建时显示一次；本服务只保存哈希。" actions={<Button variant="primary" onClick={openCreate}><Plus size={16} /> 新建 API Key</Button>} />
+      <PageHeader eyebrow="ACCESS" title="API Keys" description="通过公开的 Cloud Agents API 操作你的 Agent 与 Session。密钥只在创建时显示一次；本服务只保存哈希。" actions={<Button ref={createTriggerRef} variant="primary" onClick={openCreate}><Plus size={16} /> 新建 API Key</Button>} />
       <div className="keys-intro-grid">
         <section className="card keys-guide-card"><div className="keys-guide-icon"><ShieldCheck size={22} /></div><h2>像调用云端 API 一样使用</h2><p>在脚本、CI 或自己的应用中通过 <code>Authorization: Bearer</code> 请求头访问 <code>/api/v1/cloud</code>。当前工作区内的 Agent、Session、事件流、模型目录都会对 Key 可见。</p><div className="keys-guide-points"><span><Check size={14} /> 控制台不显示完整 Key，也不支持找回</span><span><Check size={14} /> 删除后立即失效</span><span><Check size={14} /> 请勿提交到 Git 或粘贴到公开位置</span></div></section>
         <section className="card keys-endpoint-card"><div className="eyebrow">BASE URL</div><CodeBlock code={endpoint} /><div className="keys-endpoint-meta"><Pill tone="green">Bearer Token</Pill><Pill tone="slate">Cloud API v1</Pill></div></section>
@@ -52,7 +55,7 @@ export default function ApiKeysPage() {
 
       <section className="card keys-table-card"><div className="section-head"><div><div className="eyebrow">WORKSPACE KEYS</div><h2>已创建的密钥</h2></div><span className="muted-text">{keys.length} 个</span></div>
         {loading ? <LoadingBlock label="正在读取 API Keys…" /> : error ? <EmptyState icon={<AlertCircle size={26} />} title="无法读取 API Keys" description={error} action={<Button onClick={() => void load()}>重试</Button>} /> : keys.length === 0 ? <EmptyState icon={<KeyRound size={28} />} title="还没有 API Key" description="创建一个密钥后，就可以在终端、脚本或外部集成中调用本服务。" action={<Button variant="primary" onClick={openCreate}><Plus size={15} /> 新建第一个 API Key</Button>} /> : (
-          <div className="table-wrap"><table className="data-table keys-table"><thead><tr><th>名称</th><th>密钥</th><th>创建时间</th><th>最近使用</th><th></th></tr></thead><tbody>{keys.map(k => <tr key={k.id}><td><div className="key-name"><span className="key-icon"><KeyRound size={14} /></span>{k.name}</div></td><td><code className="masked-key">{k.prefix}…{k.last4}</code></td><td>{formatDateTime(k.created_at)}</td><td>{k.last_used_at ? timeAgo(k.last_used_at) : <span className="muted-text">尚未使用</span>}</td><td className="align-right"><button type="button" className="icon-btn danger" aria-label={'撤销 ' + k.name} onClick={() => setDeleteTarget(k)}><Trash2 size={15} /></button></td></tr>)}</tbody></table></div>
+          <div className="table-wrap" role="region" aria-label="API Keys 列表，可横向滚动" tabIndex={0}><table className="data-table keys-table"><thead><tr><th scope="col">名称</th><th scope="col">密钥</th><th scope="col">创建时间</th><th scope="col">最近使用</th><th scope="col" className="align-right">操作</th></tr></thead><tbody>{keys.map(k => <tr key={k.id}><td><div className="key-name"><span className="key-icon"><KeyRound size={14} /></span>{k.name}</div></td><td><code className="masked-key">{k.prefix}…{k.last4}</code></td><td>{formatDateTime(k.created_at)}</td><td>{k.last_used_at ? timeAgo(k.last_used_at) : <span className="muted-text">尚未使用</span>}</td><td className="align-right"><button type="button" className="icon-btn danger" aria-label={'撤销 ' + k.name} onClick={() => setDeleteTarget(k)}><Trash2 size={15} /></button></td></tr>)}</tbody></table></div>
         )}
       </section>
 
@@ -64,12 +67,13 @@ export default function ApiKeysPage() {
         <div className="notice"><Terminal size={16} /><span>创建后完整密钥只显示一次。关闭弹窗前，请复制到安全的地方。</span></div>
       </Modal>
 
-      <Modal open={!!newToken} onClose={closeToken} title="保存你的 API Key" subtitle={'「' + createdName + '」已创建。完整密钥只显示这一次。'} footer={<><Button variant="ghost" onClick={closeToken}>我已保存，关闭</Button><Button variant="primary" onClick={() => void copyNew()}><Copy size={15} /> {copiedToken ? '已复制' : '复制完整 Key'}</Button></>}>
+      <Modal open={!!newToken} onClose={requestCloseToken} returnFocus={() => createTriggerRef.current} title="保存你的 API Key" subtitle={'「' + createdName + '」已创建。完整密钥只显示这一次。'} footer={<><Button variant="ghost" onClick={requestCloseToken}>我已保存，关闭</Button><Button variant="primary" onClick={() => void copyNew()}><Copy size={15} /> {copiedToken ? '已复制' : '复制完整 Key'}</Button></>}>
         <div className="notice notice-success"><ShieldCheck size={17} /><span>请把密钥保存在密码管理器或 CI Secret 中。离开此窗口后无法再次查看。</span></div>
         <div className="new-token-box"><code>{newToken}</code><button type="button" className="icon-btn" onClick={() => void copyNew()} aria-label="复制 API Key">{copiedToken ? <Check size={16} /> : <Copy size={16} />}</button></div>
         <div className="token-save-hint"><AlertCircle size={15} /><span>不要把 Key 发到聊天、截图或公开仓库里。若怀疑泄露，请立即撤销并重新创建。</span></div>
         <Field label="试试这样用"><CodeBlock code={'export YANGCLOUD_API_KEY="<上面的完整 Key>"\n' + CURL_SAMPLE} label="bash" /></Field>
       </Modal>
+      <ConfirmModal open={!!newToken && closeTokenOpen} onClose={() => setCloseTokenOpen(false)} onConfirm={closeToken} title="确认关闭密钥窗口？" description="完整 API Key 只会显示这一次；关闭后将无法再次查看。确认已经把它复制并保存到安全的位置了吗？" confirmLabel="我已保存，关闭" danger />
       <ConfirmModal open={!!deleteTarget} onClose={() => setDeleteTarget(null)} onConfirm={() => void remove()} title="撤销这个 API Key？" description={<span>使用 <b>{deleteTarget?.name}</b>（{deleteTarget?.prefix}…{deleteTarget?.last4}）的脚本和集成会立刻收到 401。此操作不能恢复。</span>} confirmLabel="撤销 Key" danger loading={deleting} />
     </div>
   );

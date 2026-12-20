@@ -58,7 +58,7 @@ export function StatCards({ data }: { data: ObservabilityOverview }) {
     { label: '正在运行的回合', value: num(r.turns.running), unit: '个', icon: <Cpu size={17} />, tone: r.turns.running > 0 ? 'green' : 'amber', note: '排队 ' + num(r.turns.queued) + ' · ' + num(r.sessions.running) + ' 个会话活跃', extra: '共 ' + num(r.sessions.total) + ' 个会话' },
   ];
   return (
-    <div className="obs-stats" aria-label="统计窗口关键指标">
+    <div className="obs-stats" role="group" aria-label="统计窗口关键指标">
       {items.map(item => (
         <div className="obs-stat card" key={item.label}>
           <div className="obs-stat-top"><span className="obs-stat-label">{item.label}</span><span className={cx('obs-stat-icon', 'tone-' + item.tone)} aria-hidden="true">{item.icon}</span></div>

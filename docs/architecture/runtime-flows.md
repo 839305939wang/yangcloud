@@ -1,4 +1,4 @@
-# 运行时流程：消息进入沙箱 turn 到持久化完结（v2.9.0 当前口径）
+# 运行时流程：消息进入沙箱 turn 到持久化完结（v3.0.0 当前口径；v3 仅控制台交互/视觉加固，运行时流程与 v2.9 相同）
 
 > 当前实现 **v2.9.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[沙箱运行时架构](./sandbox-runtime.md)、[数据模型](./data-model.md)、[API 参考](../reference/api.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)、[ADR-0021](../decisions/0021-multimodal-image-input.md)。
 >

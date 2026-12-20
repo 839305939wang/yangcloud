@@ -9,7 +9,7 @@ export function CopyButton({ text, label, className, ariaLabel }: { text: string
 }
 
 export function CodeBlock({ code, label, className }: { code: string; label?: string; className?: string }) {
-  return <div className={cx('code-wrap', className)}>{label ? <div className="code-label"><span>{label}</span><CopyButton text={code} ariaLabel={label ? '复制' + label : '复制代码'} /></div> : null}<pre className="code-block"><code>{code}</code></pre></div>;
+  return <div className={cx('code-wrap', className)}>{label ? <div className="code-label"><span>{label}</span><CopyButton text={code} ariaLabel={label ? '复制' + label : '复制代码'} /></div> : null}<pre className="code-block" role="group" aria-label={label ? label + ' 代码块' : '代码块'} tabIndex={0}><code>{code}</code></pre></div>;
 }
 
 export function Kbd({ children }: { children: ReactNode }) { return <kbd className="kbd">{children}</kbd>; }

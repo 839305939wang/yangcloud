@@ -1,10 +1,23 @@
 # 证据图库
 
-> 2026-12-20 · v2.9.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-20 · v3.0.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **63 件原始证据 = 42 PNG + 6 JPEG + 15 JSON**；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **73 件原始证据 = 42 PNG + 14 JPEG + 17 JSON**；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
+
+## v3.0.0 控制台交互与视觉加固（真实 Chrome）
+
+| 证据 | 观察 |
+|---|---|
+| [聚合审计 JSON](../evidence/v3.0.0-ui-audit.json) | 1440×900/390×844 各 19 路由布局：console/HTTP/runtime 问题 0、页面外层横溢出 0、小触控目标 0、未命名 0；axe 各 18 路由 violations 0、incomplete color-contrast 不当通过；49/49 真实指针/键盘交互与修复记录 |
+| ![桌面 Agents 受控菜单](../evidence/v3.0.0-ui-agents-menu-desktop.jpg) | [Agents 菜单桌面截图](../evidence/v3.0.0-ui-agents-menu-desktop.jpg)：更多操作弹出单一菜单，编辑/归档可通过方向键访问 |
+| ![Files 未保存确认](../evidence/v3.0.0-ui-files-discard-confirm.jpg) | [Files 页内丢弃确认](../evidence/v3.0.0-ui-files-discard-confirm.jpg)：切文件/会话遇到未保存内存修改，取消保留、确认只丢修改 |
+| ![手机 Agents 菜单](../evidence/v3.0.0-ui-agents-menu-mobile.jpg) | [390px 菜单截图](../evidence/v3.0.0-ui-agents-menu-mobile.jpg)：边界适配且每项命中高度 36px |
+| ![手机 API Keys](../evidence/v3.0.0-ui-api-keys-mobile.jpg) | [390px API Keys 表](../evidence/v3.0.0-ui-api-keys-mobile.jpg)：可见操作列、可聚焦内滚区，页面本身不横溢 |
+| ![手机概览修复后](../evidence/v3.0.0-ui-overview-mobile-fixed.jpg) | [390px 概览修复后](../evidence/v3.0.0-ui-overview-mobile-fixed.jpg)：最近会话标题/摘要不再被右侧状态、费用、时间压至约 53px |
+
+*证据范围：本机 Chrome、指定路由/交互与截图形状；非跨浏览器/全量读屏认证。Files 未保护侧栏 SPA 路由/历史前进后退的未保存编辑。*
 
 ![v2.8.0 真实控制台：刷新后用户上传的图片在持久对话气泡中显示](../evidence/v2.8.0-multimodal-persisted-image.jpg)
 

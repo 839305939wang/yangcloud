@@ -1,8 +1,14 @@
 # 控制台设计：克制、清楚、有温度的工作台
 
-> 视觉与交互设计说明 · 设计基线 **v2.2.0**（后续沿用；当前产品 **v2.9.0**；v2.6/v2.7 为后端恢复与准入加固，无新增页面或版式；v2.8 增图片缩略图/状态/发送与持久图气泡；v2.9 在空闲会话增深色 xterm 沙箱终端模态面板/连接与断开回执，仍复用暖白/墨绿前景与既有遮罩弹层语言，仅断开回执/状态用语义色，不新增顶层路由） · 返回 [文档中心](../README.md) · 相关 [产品设计](./product-design.md)、[用户指南](../guide/user-guide.md)、ADR-0008 / 0009 / 0014 / 0015。
+> 视觉与交互设计说明 · 设计基线 **v2.2.0**（后续沿用；当前产品 **v3.0.0**；v2.6/v2.7 为后端恢复与准入加固，无新增页面或版式；v2.8 增图片缩略图/状态/发送与持久图气泡；v2.9 在空闲会话增深色 xterm 沙箱终端模态面板/连接与断开回执，仍复用暖白/墨绿前景与既有遮罩弹层语言，仅断开回执/状态用语义色，不新增顶层路由） · 当前交互质量加固 **v3.0.0**（[ADR-0023](../decisions/0023-interaction-visual-hardening.md)：共享 Modal 栈/inert/焦点循环与归还、页内嵌套确认、Agents 受控菜单、Files 未保存切换确认与 beforeunload、手机概览最近会话布局、触控与对比度、滚动区域语义；无新页面）。 · 返回 [文档中心](../README.md) · 相关 [产品设计](./product-design.md)、[用户指南](../guide/user-guide.md)、ADR-0008 / 0009 / 0014 / 0015。
 
 YangCloud 的界面不是 Qoder 的复制品。我们吸收了它“暖白留白、信息分组克制、主按钮明确”的语气，在自有品牌、中文文案与 18 个可用页面上重新实现。设计目标只有三个：**让下一步清楚，让运行过程可信，让边界不靠猜。**
+
+## 0.2 v3.0.0 交互与视觉加固（阈值与限制）
+
+- **模态框**：打开即锁定 `#root` inert/禁止背景滚动；初始焦点在带 autoFocus 的字段，否则依次选 body 首个可操作项/页脚按钮/dialog。Tab/Shift+Tab 只在顶层 dialog 循环，Escape 只关顶层；关闭时优先归还真实 opener，经渲染过渡捕获，API Key 等页内替换用显式 returnFocus。原生 `window.confirm` 在 API Keys 令牌关闭与 Files 未保存切换中由页内 ConfirmModal 替代；取消保留，确认才执行。
+- **菜单、草稿与窄屏**：Agents「更多操作」单开受控菜单（aria-haspopup/expanded/controls、role=menu/menuitem、方向键/Home/End、Esc 回 trigger、外点关闭、归档移交确认）。Files 切文件或工作区如 dirty 先问，取消不切换；刷新用 beforeunload。390px 概览最近会话标题+摘要不再被 meta 列压成约 53px，meta 允许换行；数据表/代码只在自己的可聚焦滚动区域横滚，不扩大页面宽度。
+- **可读/触控与边界**：按钮/链接/开关/复制等交互命中区约 32px、菜单项 36px；状态计数、遮罩 Key 调整到 AA 对比；代码块 `role=group`、统计组 `role=group`、具名表格滚动 region。只为既有视觉语言落下操作阈值，不改品牌基调。真实 Chrome 49/49 交互通过及桌面/手机19路由审计见[验收报告](../verification/acceptance-report.md)；未拦侧栏 SPA 或历史导航丢编辑，axe color-contrast incomplete 不当通过。
 
 ## 0.1 v2.9.0 沙箱终端面板（增量）
 

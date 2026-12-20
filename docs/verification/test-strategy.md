@@ -1,6 +1,6 @@
 # 测试策略
 
-> 2026-12-20 · v2.9.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
+> 2026-12-20 · v3.0.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
 
 ![发布与质量循环：版本演进、自动门槛、真实场景验收与证据留档](../diagrams/12-release-quality-loop.png)
 
@@ -74,6 +74,10 @@
 - v2.6 故障演练：live `sess_a3b686cdbf90f86de7b0ace1` / Agent `agent_77ffcc9edb06566197227a40` / `opencode-go:deepseek-v4.1-flash`。第 1 步 Bash 写 `STEP1_DONE_V26DRILL_mxvj9ztu` 成功，执行第 2 步 `sleep 90` 时对宿主 Node 进程发 SIGKILL。容器/卷仍在，宿主投影没有步骤 1 文件。重启恢复日志显示 `resume after 1 completed step(s), discarded 1 partial message(s)`、`recovery salvaged named-volume workspace ... before host sync`、`resumed_steps=1 assets=reused`。同一容器 id/startedAt、restartCount 0，恢复后只重做被打断的步骤 2，再执行步骤 3；最终宿主文件里步骤 1 与步骤 3 标记各 1 次。同 Turn 最终 completed、attempts=2、6 次模型调用合计 0.19 credits、input 10,129/output 792、32 个事件。模型的最终文字错误宣称“没有发生中断”；不采信这段自述，报告如实记录机械证据。
 - v2.5 live：新环境 pip `six==1.16.0`，三轮 14 次调用/12 个成功工具/0 工具或会话错误/0.80 credits；前两轮同容器跳过 setup/startup，空闲删容器后第三轮重装重跑、旧 `/data` 文件仍在。它是空闲重建演练，不是 v2.6 的宿主 SIGKILL。
 - v2.4、v2.3、v2.2 及更早销售/模板/取消/Webhook/观测记录保留在[验收报告](./acceptance-report.md)与[证据图库](./evidence-gallery.md)。
+
+## 3.1 v3.0.0 控制台真实交互/视觉验证（浏览器证据层）
+
+后端 `pnpm verify` 仍为 57 项，视觉改动不伪增自动用例。另以本机 ignored 的 `.research/qa` 真实 Chrome CDP 探针验收并留存 [v3.0.0-ui-audit.json](../evidence/v3.0.0-ui-audit.json)：桌面 1440×900、手机 390×844 各 19 路由加载后量测运行时/console/HTTP 问题、页面外层溢出、可见文本裁剪、触控小目标、未命名交互；axe-core 各 18 路由输出 violations 与 incomplete（不当通过）；真实鼠标/键盘 49 项覆盖 Modal 焦点循环/Escape/backdrop/嵌套确认归还、API Keys 临时令牌流程与撤销、Agents 菜单键盘/切换/外点/归档交接、Files 编辑 dirty/文件与工作区切换/取消/丢弃/beforeunload、390px 菜单边界与可聚焦内滚表格。最终桌面/手机问题与页面溢出/小目标为 0，桌面2/手机5处有意省略带提示，49/49 通过。仅 Chrome 本机、脚本探针未纳入 CI、未全量读屏；未拦侧栏 SPA 路由或历史导航丢编辑，见 [ADR-0023](../decisions/0023-interaction-visual-hardening.md)。
 
 ## 4. 自动校验的边界
 

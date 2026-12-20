@@ -1,6 +1,6 @@
 # 前端架构：分层组件与按职责组织
 
-> 结构基线 **v2.2.0**（后续沿用；当前产品 **v2.9.0**）。v2.6/v2.7 为后端恢复与准入加固；v2.8.0 在既有会话 feature 中加入图片附件输入与持久显示；**v2.9.0 在同一会话 feature 增加懒加载 xterm 终端面板与 useSessionTerminal hook，不新增页面或路由**。 · 返回 [文档中心](../README.md) · 相关：[交互与视觉设计](../design/console-design.md)、[系统总览](./system-overview.md)、[模块边界](./module-boundaries.md)、[ADR-0008 设计系统](../decisions/0008-console-design-system.md)、[ADR-0021 图片多模态](../decisions/0021-multimodal-image-input.md)。
+> 结构基线 **v2.2.0**（后续沿用；当前产品 **v3.0.0**）。v2.6/v2.7 为后端恢复与准入加固；v2.8.0 在既有会话 feature 中加入图片附件输入与持久显示；**v2.9.0 在同一会话 feature 增加懒加载 xterm 终端面板与 useSessionTerminal hook，不新增页面或路由**。 · **v3.0.0 交互质量加固在同层内完成**：共享 `ui/Modal.tsx` 管顶层栈/inert/Tab循环/焦点归还，页面仅复用；`Agents.tsx` 自持单开受控菜单，`Files.tsx` 以 pendingSwitch 统一文件/工作区 dirty 确认，`Overview.tsx`/`styles.css`/`observability/panels.tsx`/`ui/Copy.tsx` 只为既有页面调整布局与语义，无新路由或状态库。验收与未覆盖边界见 [ADR-0023](../decisions/0023-interaction-visual-hardening.md)。 · 返回 [文档中心](../README.md) · 相关：[交互与视觉设计](../design/console-design.md)、[系统总览](./system-overview.md)、[模块边界](./module-boundaries.md)、[ADR-0008 设计系统](../decisions/0008-console-design-system.md)、[ADR-0021 图片多模态](../decisions/0021-multimodal-image-input.md)。
 
 控制台是 React 19 + React Router 7 + Vite 6 的单页应用，源码在 web/src。没有引入 Redux、Zustand、CSS-in-JS 或重型组件库；全局共享仅限于登录状态、启动数据、toast，其余状态靠页面与 feature hook 自己持有。以下结构来自 v2.1 的组件化重构并在 v2.2 新增观测 feature 后沿用。
 

@@ -1,6 +1,22 @@
-# 验收报告：v2.9.0 控制台沙箱终端 + v2.8.0 图片多模态输入及更早历史记录
+# 验收报告：v3.0.0 控制台交互与视觉加固 + v2.9.0 终端及更早历史记录
 
-> 最新事实：2026-12-20 · YangCloud **v2.9.0** · [文档中心](../README.md) · [ADR-0022](../decisions/0022-console-sandbox-terminal.md) · [终端架构](../architecture/console-terminal.md) · [沙箱运行时架构](../architecture/sandbox-runtime.md) · [真实终端交接 JSON](../evidence/v2.9.0-terminal.json) · [Agent 回读证据](../evidence/v2.9.0-terminal-agent-readback.jpg) · [自包含使用指南](../guide/user-guide.md)。本节记录 v2.9.0；下方 v2.8.0 及更早记录保留为历史阶段，旧计数、旧功能缺失描述不冒充当前。
+> 最新事实：2026-12-20 · YangCloud **v3.0.0** · [文档中心](../README.md) · [ADR-0023](../decisions/0023-interaction-visual-hardening.md) · [UI 聚合证据](../evidence/v3.0.0-ui-audit.json) · [终端架构](../architecture/console-terminal.md) · [沙箱运行时架构](../architecture/sandbox-runtime.md) · [ADR-0022](../decisions/0022-console-sandbox-terminal.md)。本节记录 v3.0.0；下方 v2.9.0/终端与 v2.8.0 等均保留为历史阶段，旧计数、旧 UI 缺陷描述不冒充当前。
+
+## 0. v3.0.0 控制台交互与视觉加固：真实操作、自动修复与浏览器证据
+
+**这轮交付的是实际可键盘操作的模态框、明确的确认/丢弃流程、稳定的窄屏可读性和可触达控件，不是仅凭静态截图宣称美观。** 在真实 Chrome 对生产控制台逐页面检查并修复；不改 API、数据库、沙箱/计费或新增依赖，后端自动门槛仍 57 项。
+
+| 验证项 | 已观察结果 | 证据/说明 |
+|---|---|---|
+| Modal 与嵌套确认 | 初始焦点进入 body 表单（确认框优先取消）；Tab/Shift+Tab 顶层循环；打开时 #root inert/body 锁滚；Escape 只关顶层；backdrop 指针关闭。真实交互发现 autoFocus 可在 useEffect 前移焦，改打开过渡 render 捕获 opener，关闭归还稳定 opener/returnFocus。API Keys 保存令牌改页内嵌套 ConfirmModal，取消/Esc 保留密钥，最终确认后撤销临时 key 并归还“新建”trigger | [ADR-0023](../decisions/0023-interaction-visual-hardening.md)；`web/src/ui/Modal.tsx`、`web/src/pages/ApiKeys.tsx`、[49 项交互原始结果](../evidence/v3.0.0-ui-audit.json) |
+| 菜单、未保存切换与移动布局 | Agents 操作菜单单开、方向键/Home/End/Escape/外点/Tab 关闭与焦点回退，归档交接确认；Files dirty 保护区分切文件/会话，取消保留编辑，确认仅丢内存修改，刷新由 beforeunload 再保护。手机概览最近会话标题不再挤到约 53px；表格/代码保留内滚容器；触控约 32px/菜单 36px；AA 色彩与语义修复 | [桌面菜单](../evidence/v3.0.0-ui-agents-menu-desktop.jpg)、[Files 丢弃确认](../evidence/v3.0.0-ui-files-discard-confirm.jpg)、[手机菜单](../evidence/v3.0.0-ui-agents-menu-mobile.jpg)、[手机 API Keys](../evidence/v3.0.0-ui-api-keys-mobile.jpg)、[手机概览](../evidence/v3.0.0-ui-overview-mobile-fixed.jpg) |
+| 布局/运行时与 axe | 1440×900、390×844 各 19 路由：运行时/console/HTTP 问题 0，桌面/手机外层页面横向溢出 0、触控小目标 0、未命名交互 0。桌面仅 2 处有意省略、手机 5 处有意省略（均有 title）；手机内滚表格/代码 49 项非页面溢出。axe 各 18 路由 violations 0；color-contrast incomplete 桌面113/手机586 节点仍保留不当通过 | 见聚合证据 layout/axe；仅 Chrome 159 headless 本机，不是全浏览器/读屏认证 |
+| 交互验收范围 | 真实 CDP 指针/键盘 49/49：API Keys 焦点/循环/Escape/backdrop/嵌套保存/撤销与清理；Agents 菜单键盘、切换、外点、归档交接；Files 文件/工作区切换、reload 的 beforeunload accept:false、确认丢弃内存编辑与加载新会话；390px 菜单边界/项高与 API Keys 内滚表头。只真实读取测试文件与输入临时 key（已清理），未保存产品项目文件 | [聚合 JSON](../evidence/v3.0.0-ui-audit.json)；本机 ignored QA harness 不纳入 pnpm CI |
+| 自动门槛与限制 | `pnpm verify` exit 0：Contract 26 + Skill 9 + Runtime 15（10 真实 Docker + 5 纯逻辑）+ Media 5 + Terminal 2 = **57 项**，架构 113 模块/0 环/0 违规，Vite 1903 modules 构建成功；仍仅 chunk 体积警告。**边界：**未拦侧栏 SPA 路由或历史前进后退丢未保存编辑；未全量 VoiceOver/跨浏览器；axe incomplete 不当通过；无新云/隔离/HA 能力 | [验证报告](../history/validation-report.md)、[测试策略](./test-strategy.md)、[安全模型](../reference/security-model.md) |
+
+**v3.0.0 最终自动校验**：后台 `pnpm verify` exit 0（日志本地 ignored）：tsc strict；Contract 26、Skill 9、Runtime 15、Media 5、Terminal 2 全通过；Architecture **113 TS/TSX modules / 113 graph nodes / 0 local cycles / 0 layer violations**；Vite 6.4.6 1903 modules，dist/index.html 0.46 kB；CSS **index-AcLjaM8t.css 169.64 kB (gzip 34.77)**；JS **index-pWbKaDCc.js 744.25 kB (gzip 223.20)**；懒加载 TerminalPanel JS **344.46 kB (gzip 88.82)** / CSS 5.24 kB；仅 chunk 提示。真实浏览器交互、布局、axe 与原始截图见 [v3.0.0-ui-audit.json](../evidence/v3.0.0-ui-audit.json)，文档实测证据共 **73 个原始文件=42 PNG+14 JPEG+17 JSON**（另 README 共 74）；最终 `pnpm docs:check` 退出 0：**67 个 Markdown（docs 下 66）、1242 条相对链接、66 篇 docs 可达、13 个图、55 张 PNG、0 代码围栏错误、0 疑似密钥、0 错误**。详见[文档校验报告](../history/validation-report.md)。
+
+## A.0 v2.9.0 控制台沙箱终端：同源租约、真实 PTY、显式断开同步与 Agent 回读（历史记录，原文保留）
 
 ## 0. v2.9.0 控制台沙箱终端：同源租约、真实 PTY、显式断开同步与 Agent 回读
 
@@ -16,7 +32,7 @@
 
 **v2.9.0 最终自动校验**：`pnpm verify` exit 0：tsc strict；Contract 26 passed、Skill 9 passed、Runtime 15 passed、Media 5 passed、Terminal 2 passed；Architecture 113 TypeScript modules/113 graph nodes/0 local cycles/0 layer violations、Session composition 11 cohesive modules；Vite 6.4.6 1903 modules；`dist/index.html` 0.46 kB，CSS `index-ZxMgBkdc.css` 165.14 kB(gzip 33.91)，JS `index-Co7rZEU1.js` 738.60 kB(gzip 221.41)，按需 `TerminalPanel-6GBZ9nXN.css` 5.24 kB(gzip 1.92) / `TerminalPanel-CchyfFmE.js` 344.46 kB(gzip 88.82)，仅 chunk 体积提示。生产服务已加载该代码并对照真实浏览器/数据库/宿主投影复核。最终 `pnpm docs:check` 退出 0：**64 个 Markdown（docs 下 63）、1133 条相对链接可达、63 篇 docs 可达、13 个图、55 张 PNG、0 代码围栏错误、0 疑似密钥、0 错误**；证据目录 **67 件原始文件 = 42 PNG + 9 JPEG + 16 JSON**（另有 README，共 68 个文件）。详见[验证报告](../history/validation-report.md)。
 
-## 0.1 v2.9.0 文档深化（docs-only，不改运行时）
+## A.0.1 v2.9.0 文档深化（docs-only，不改运行时）
 
 **这轮交付的是让读者不必读 Qoder 文档或源码也能在 YangCloud 完成任务的详细手册，不是产品功能、性能或新的模型验收。** 参考 Qoder 官方文档的任务导向、分步预期结果与排错组织方式，但所有命令、字段、错误码和路径都按本实例复核，三篇新正文自包含。产品代码、数据库、Docker 镜像和控制台构建产物未改动；本轮没有调用真实模型，也没有用文档检查代替代码测试。
 

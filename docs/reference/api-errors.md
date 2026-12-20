@@ -1,6 +1,6 @@
 # API 错误与排障：看懂失败、保留证据、做对重试
 
-适用版本：YangCloud v2.9.0。本文解释本机 Cloud Agents API、认证 API 与控制台扩展 API 的错误形状、常见 HTTP 状态和 JSON 错误码，以及如何区分“请求没有被接受”和“任务已接受但执行失败”。字段定义见 [API 参考](api.md)，端到端调用顺序见 [任务教程](../guide/task-walkthrough.md)。
+适用版本：YangCloud v3.0.0（本页错误契约与 v2.9.0 相同；v3.0 仅控制台交互/视觉修复）。本文解释本机 Cloud Agents API、认证 API 与控制台扩展 API 的错误形状、常见 HTTP 状态和 JSON 错误码，以及如何区分“请求没有被接受”和“任务已接受但执行失败”。字段定义见 [API 参考](api.md)，端到端调用顺序见 [任务教程](../guide/task-walkthrough.md)。
 
 ## 1. 统一错误信封
 

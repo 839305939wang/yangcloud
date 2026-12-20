@@ -1,4 +1,4 @@
-# 系统总览：沙箱中心化的单节点云 Agent（v2.9.0）
+# 系统总览：沙箱中心化的单节点云 Agent（v3.0.0）
 
 > 当前实现 **v2.9.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[沙箱运行时架构](./sandbox-runtime.md)、[运行时流程](./runtime-flows.md)、[数据模型](./data-model.md)、[模块边界](./module-boundaries.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)、[ADR-0018](../decisions/0018-environment-lifecycle.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)、[ADR-0021](../decisions/0021-multimodal-image-input.md)、[ADR-0022](../decisions/0022-console-sandbox-terminal.md)。
 
@@ -7,6 +7,8 @@ YangCloud 是一个**单进程宿主控制面 + 每会话独立 Docker 沙箱**�
 > 图 6/7/8 是 v2.3 及以前的设计快照，保留用于演进对照；当前进程、信任边界、时序与工具执行位置以下文、[沙箱运行时架构](./sandbox-runtime.md)、ADR-0017 与 ADR-0018 为准。
 
 > **v2.9.0 增量（当前）**：现有 Express/WS HTTP 服务器增加控制台沙箱终端。浏览器用 HttpOnly 同源 Cookie 经 `/api/console/sessions/<sid>/terminal` 升级 WebSocket；终端服务校验工作区归属、空闲/归档状态、每会话独占租约与有限全局名额，再通过 node-pty 执行 `docker exec -it --user 1000:1000 -w /data … /bin/bash -l`。它不改变 Runtime root、技能文件或 Model Gateway 的信任边界，也不把终端当 Agent 工具。终端活动时与 Agent turn/归档/预算改/宿主 Files 写互斥；关闭按 v2.7 工作区权威标记同步 `/data`，显式 disconnect 在清理与同步尝试后回执 `user_disconnected`/`workspace_synced`。只持久化 `terminal_sessions` 审计元数据与字节计数，IO 不进入事件/聊天/请求日志。详见[控制台沙箱终端架构](./console-terminal.md)。
+
+> **v3.0.0 增量（当前）**：不改执行架构或云/租户边界，只加固控制台交互/视觉：共享 Modal 焦点栈与归还、API Keys/Files 页内确认、Agents 单开受控菜单、窄屏概览/表格可读性、触控与语义。真实 Chrome 49 项交互通过、axe 各 18 路由 violations 0（incomplete 不当通过），限制见 [ADR-0023](../decisions/0023-interaction-visual-hardening.md) 与[验收报告](../verification/acceptance-report.md)。
 
 ## 1. 设计原则
 

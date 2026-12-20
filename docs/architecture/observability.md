@@ -2,6 +2,8 @@
 
 > 2026-12-20 · 观测域当前能力说明（正文验收数字是 v2.2.0 当时快照）· [文档中心](../README.md) · [系统总览](./system-overview.md) · [模块边界](./module-boundaries.md) · [归档：v2.1 生产化](../archive/v2.1-production.md) · [ADR-0014](../decisions/0014-observability-built-in.md)
 >
+> **v3.0 范围注**：只加固控制台交互与样式/版本，不改请求日志、SSE、观测 API、探针或生产依赖日志。
+>
 > **v2.4.0–v2.9.0 范围注**：界面、观测查询与日志/健康探针沿用（Environment 生命周期、v2.6 恢复检查点/资产缓存、v2.7 权威标记/FIFO 准入、v2.8 图片上传/多模态 Gateway 与附件物化、**v2.9 控制台终端**均未新增独立指标面板或公开队列位置接口；v2.9 终端 IO 不写入请求日志/事件，审计只在 `terminal_sessions` 查询元数据/字节计数，bin/closed 日志仅 session、reason、错误码等；没有终端录制、实时命令审计或生产级多模态监控）；测试现已包含 `pnpm test:runtime` / `pnpm test:media` 的真实 Docker Runtime 用例（见[当前测试策略](../verification/test-strategy.md)），下文的“不依赖 Docker”仅描述 v2.2.0 观测域交付时。当前 Runtime 在每会话容器内执行，不在宿主编排，见 [ADR-0017](../decisions/0017-sandbox-centered-runtime.md)；v2.7 恢复与 FIFO 日志可供排障，见[运维手册](../operations/runbook.md)。
 > 控制台 http://127.0.0.1:4310 · 页面 /observability · 当前版本与代码计数见 [验收报告](../verification/acceptance-report.md)
 

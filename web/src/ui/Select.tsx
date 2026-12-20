@@ -43,6 +43,7 @@ export function Select({ value, onChange, options, label, placeholder = '请选�
   const [activeIndex, setActiveIndex] = useState(-1);
   const [position, setPosition] = useState<CSSProperties>({});
   const selected = options.find(option => option.value === value);
+  const triggerTitle = selected ? (typeof selected.label === 'string' ? selected.label : selected.text || (typeof selected.description === 'string' ? selected.description : optionText(selected))) : undefined;
   const canSearch = searchable ?? options.length >= 8;
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -170,7 +171,7 @@ export function Select({ value, onChange, options, label, placeholder = '请选�
 
   return (
     <>
-      <button ref={triggerRef} type="button" role="combobox" className={cx('yselect-trigger', className)} aria-label={label} aria-expanded={open} aria-autocomplete={canSearch ? 'list' : undefined} aria-controls={open ? listId : undefined} aria-activedescendant={activeDescendant} disabled={disabled} title={typeof selected?.label === 'string' ? selected.label : undefined} onClick={() => { if (open) close(); else openMenu(); }} onKeyDown={onTriggerKeyDown}>
+      <button ref={triggerRef} type="button" role="combobox" className={cx('yselect-trigger', className)} aria-label={label} aria-expanded={open} aria-autocomplete={canSearch ? 'list' : undefined} aria-controls={open ? listId : undefined} aria-activedescendant={activeDescendant} disabled={disabled} title={triggerTitle} onClick={() => { if (open) close(); else openMenu(); }} onKeyDown={onTriggerKeyDown}>
         <span className={cx('yselect-value', !selected && 'is-placeholder')}>{selected ? selected.label : placeholder}</span>
         <ChevronDown size={15} aria-hidden="true" className="yselect-chevron" />
       </button>

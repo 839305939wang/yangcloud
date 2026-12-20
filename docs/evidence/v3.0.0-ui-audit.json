@@ -1,0 +1,1507 @@
+{
+  "schema": "yangcloud-evidence-v3.0.0-ui-interaction-visual",
+  "recorded_at": "2026-12-20T11:05:55.084Z",
+  "product_version": "3.0.0",
+  "scope": "Single-host self-hosted console: layout/runtime, axe-core, real Chrome pointer/keyboard interactions and focus restoration. No backend/API/database changes.",
+  "fixes": [
+    {
+      "area": "Modal",
+      "issue": "No stack-scoped Escape/Tab trap, root not inert, opener focus lost after autoFocus",
+      "fix": "Stacked dialogs, inert background, rendered opener capture, focus trap and usable opener/returnFocus restoration"
+    },
+    {
+      "area": "API Keys",
+      "issue": "Native confirm for token close; sr-only action header and non-focusable horizontal scroll",
+      "fix": "Nested ConfirmModal with explicit returnFocus to stable trigger; visible scoped column header; labelled focusable table region"
+    },
+    {
+      "area": "Agents",
+      "issue": "Native details action menu without menu semantics, keyboard handling or outside close",
+      "fix": "Single controlled ARIA menu, roving focus, Escape/Tab/outside close, stable trigger focus handoff to archive confirmation"
+    },
+    {
+      "area": "Files",
+      "issue": "Direct switch discarded dirty in-memory edits or used native confirm",
+      "fix": "Explicit pendingSwitch file/session guard with in-page discard confirmation; beforeunload remains for page reload"
+    },
+    {
+      "area": "Overview",
+      "issue": "Mobile recent-session title squeezed to ~53px by fixed metadata columns",
+      "fix": "Title/summary dedicated grid row with wrapped metadata below; ellipsis tooltips on long labels"
+    },
+    {
+      "area": "Touch and contrast",
+      "issue": "17–23px text/icon targets; tab-count and masked-key contrast below AA; undersized switch/swatch targets",
+      "fix": "Expanded hit areas (~32px or 36px menu items), 46×32 switch hit area, AA color tokens for key indicators"
+    },
+    {
+      "area": "Document semantics",
+      "issue": "Scrollable code/table regions inaccessible or duplicate landmarks; unlabeled status group",
+      "fix": "Named focusable scroll regions, scoped column headers, code role=group, status group label"
+    }
+  ],
+  "layout": {
+    "desktop": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "generated_at": "2026-12-20T10:57:57.766Z",
+      "raw_report": ".research/qa/desktop-v30-final-audit.json",
+      "routes": [
+        {
+          "route": "/",
+          "docW": 1440,
+          "document_scroll_w": 1440,
+          "overflow_count": 0,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [],
+          "internal_scroll_regions": 0
+        },
+        {
+          "route": "/templates",
+          "docW": 1440,
+          "document_scroll_w": 1440,
+          "overflow_count": 0,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [],
+          "internal_scroll_regions": 0
+        },
+        {
+          "route": "/agents",
+          "docW": 1440,
+          "document_scroll_w": 1440,
+          "overflow_count": 0,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [],
+          "internal_scroll_regions": 0
+        },
+        {
+          "route": "/agents/new",
+          "docW": 1440,
+          "document_scroll_w": 1440,
+          "overflow_count": 0,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [],
+          "internal_scroll_regions": 0
+        },
+        {
+          "route": "/agents/agt_fullstack",
+          "docW": 1440,
+          "document_scroll_w": 1440,
+          "overflow_count": 0,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [],
+          "internal_scroll_regions": 0
+        },
+        {
+          "route": "/sessions",
+          "docW": 1440,
+          "document_scroll_w": 1440,
+          "overflow_count": 0,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [],
+          "internal_scroll_regions": 0
+        },
+        {
+          "route": "/sessions/sess_b228d656b05c001a0cfe435e",
+          "docW": 1440,
+          "document_scroll_w": 1440,
+          "overflow_count": 0,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [],
+          "internal_scroll_regions": 0
+        },
+        {
+          "route": "/deployments",
+          "docW": 1440,
+          "document_scroll_w": 1440,
+          "overflow_count": 0,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [],
+          "internal_scroll_regions": 0
+        },
+        {
+          "route": "/environments",
+          "docW": 1440,
+          "document_scroll_w": 1440,
+          "overflow_count": 0,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [],
+          "internal_scroll_regions": 0
+        },
+        {
+          "route": "/files",
+          "docW": 1440,
+          "document_scroll_w": 1440,
+          "overflow_count": 0,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [
+            {
+              "cls": "yselect-value",
+              "text": "v2.9.0 控制台终端 · 真实沙箱验收 · fe435e",
+              "clientW": 210,
+              "scrollW": 257,
+              "title": null
+            }
+          ],
+          "internal_scroll_regions": 0
+        },
+        {
+          "route": "/skills",
+          "docW": 1440,
+          "document_scroll_w": 1440,
+          "overflow_count": 0,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [],
+          "internal_scroll_regions": 0
+        },
+        {
+          "route": "/memory",
+          "docW": 1440,
+          "document_scroll_w": 1440,
+          "overflow_count": 0,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [],
+          "internal_scroll_regions": 0
+        },
+        {
+          "route": "/api-keys",
+          "docW": 1440,
+          "document_scroll_w": 1440,
+          "overflow_count": 0,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [],
+          "internal_scroll_regions": 0
+        },
+        {
+          "route": "/webhooks",
+          "docW": 1440,
+          "document_scroll_w": 1440,
+          "overflow_count": 0,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [],
+          "internal_scroll_regions": 0
+        },
+        {
+          "route": "/models",
+          "docW": 1440,
+          "document_scroll_w": 1440,
+          "overflow_count": 0,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [],
+          "internal_scroll_regions": 0
+        },
+        {
+          "route": "/usage",
+          "docW": 1440,
+          "document_scroll_w": 1440,
+          "overflow_count": 0,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [],
+          "internal_scroll_regions": 0
+        },
+        {
+          "route": "/observability",
+          "docW": 1440,
+          "document_scroll_w": 1440,
+          "overflow_count": 0,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [
+            {
+              "cls": "",
+              "text": "Structured JSONL · 14 day retention",
+              "clientW": 176,
+              "scrollW": 200,
+              "title": null
+            }
+          ],
+          "internal_scroll_regions": 0
+        },
+        {
+          "route": "/api-reference",
+          "docW": 1440,
+          "document_scroll_w": 1440,
+          "overflow_count": 0,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [],
+          "internal_scroll_regions": 0
+        },
+        {
+          "route": "/this-page-does-not-exist",
+          "docW": 1440,
+          "document_scroll_w": 1440,
+          "overflow_count": 0,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [],
+          "internal_scroll_regions": 0
+        }
+      ],
+      "totals": {
+        "routes": 19,
+        "issues": 0,
+        "overflow": 0,
+        "tiny": 0,
+        "unlabeled": 0,
+        "clipped": 2
+      }
+    },
+    "mobile": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "generated_at": "2026-12-20T10:58:48.502Z",
+      "raw_report": ".research/qa/mobile-v30-final-audit.json",
+      "routes": [
+        {
+          "route": "/",
+          "docW": 390,
+          "document_scroll_w": 390,
+          "overflow_count": 0,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [],
+          "internal_scroll_regions": 0
+        },
+        {
+          "route": "/templates",
+          "docW": 390,
+          "document_scroll_w": 390,
+          "overflow_count": 0,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [],
+          "internal_scroll_regions": 0
+        },
+        {
+          "route": "/agents",
+          "docW": 390,
+          "document_scroll_w": 390,
+          "overflow_count": 0,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [],
+          "internal_scroll_regions": 0
+        },
+        {
+          "route": "/agents/new",
+          "docW": 390,
+          "document_scroll_w": 390,
+          "overflow_count": 0,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [],
+          "internal_scroll_regions": 0
+        },
+        {
+          "route": "/agents/agt_fullstack",
+          "docW": 390,
+          "document_scroll_w": 390,
+          "overflow_count": 0,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [],
+          "internal_scroll_regions": 0
+        },
+        {
+          "route": "/sessions",
+          "docW": 390,
+          "document_scroll_w": 390,
+          "overflow_count": 0,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [
+            {
+              "cls": "",
+              "text": "v2.6.0 宿主 SIGKILL 恢复演练 V26DRILL_mxvj9ztu",
+              "clientW": 282,
+              "scrollW": 312,
+              "title": null
+            },
+            {
+              "cls": "",
+              "text": "真实沙箱验收 · Runtime + Gateway + Skill 文件",
+              "clientW": 282,
+              "scrollW": 293,
+              "title": null
+            },
+            {
+              "cls": "",
+              "text": "Webhook 真实投递验收 · 市场简讯（重试验证）",
+              "clientW": 282,
+              "scrollW": 293,
+              "title": null
+            }
+          ],
+          "internal_scroll_regions": 0
+        },
+        {
+          "route": "/sessions/sess_b228d656b05c001a0cfe435e",
+          "docW": 390,
+          "document_scroll_w": 390,
+          "overflow_count": 0,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [
+            {
+              "cls": "tool-cmd",
+              "text": "/data/con ole-terminal-v29-proof.txt",
+              "clientW": 166,
+              "scrollW": 217,
+              "title": null
+            },
+            {
+              "cls": "tool-cmd",
+              "text": "/data/con ole-terminal-v29-ho t.txt",
+              "clientW": 166,
+              "scrollW": 211,
+              "title": null
+            }
+          ],
+          "internal_scroll_regions": 0
+        },
+        {
+          "route": "/deployments",
+          "docW": 390,
+          "document_scroll_w": 390,
+          "overflow_count": 0,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [],
+          "internal_scroll_regions": 0
+        },
+        {
+          "route": "/environments",
+          "docW": 390,
+          "document_scroll_w": 390,
+          "overflow_count": 0,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [],
+          "internal_scroll_regions": 0
+        },
+        {
+          "route": "/files",
+          "docW": 390,
+          "document_scroll_w": 390,
+          "overflow_count": 0,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [],
+          "internal_scroll_regions": 0
+        },
+        {
+          "route": "/skills",
+          "docW": 390,
+          "document_scroll_w": 390,
+          "overflow_count": 0,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [],
+          "internal_scroll_regions": 0
+        },
+        {
+          "route": "/memory",
+          "docW": 390,
+          "document_scroll_w": 390,
+          "overflow_count": 0,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [],
+          "internal_scroll_regions": 0
+        },
+        {
+          "route": "/api-keys",
+          "docW": 390,
+          "document_scroll_w": 390,
+          "overflow_count": 15,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [],
+          "internal_scroll_regions": 15
+        },
+        {
+          "route": "/webhooks",
+          "docW": 390,
+          "document_scroll_w": 390,
+          "overflow_count": 1,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [],
+          "internal_scroll_regions": 1
+        },
+        {
+          "route": "/models",
+          "docW": 390,
+          "document_scroll_w": 390,
+          "overflow_count": 0,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [],
+          "internal_scroll_regions": 0
+        },
+        {
+          "route": "/usage",
+          "docW": 390,
+          "document_scroll_w": 390,
+          "overflow_count": 15,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [],
+          "internal_scroll_regions": 15
+        },
+        {
+          "route": "/observability",
+          "docW": 390,
+          "document_scroll_w": 390,
+          "overflow_count": 15,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [],
+          "internal_scroll_regions": 15
+        },
+        {
+          "route": "/api-reference",
+          "docW": 390,
+          "document_scroll_w": 390,
+          "overflow_count": 3,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [],
+          "internal_scroll_regions": 3
+        },
+        {
+          "route": "/this-page-does-not-exist",
+          "docW": 390,
+          "document_scroll_w": 390,
+          "overflow_count": 0,
+          "tiny_count": 0,
+          "unlabeled_count": 0,
+          "issue_count": 0,
+          "clipped": [],
+          "internal_scroll_regions": 0
+        }
+      ],
+      "totals": {
+        "routes": 19,
+        "issues": 0,
+        "overflow": 49,
+        "tiny": 0,
+        "unlabeled": 0,
+        "clipped": 5
+      }
+    }
+  },
+  "axe": {
+    "desktop": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "routes": [
+        {
+          "route": "/",
+          "violations": 0,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 28
+            }
+          ]
+        },
+        {
+          "route": "/templates",
+          "violations": 0,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 18
+            }
+          ]
+        },
+        {
+          "route": "/agents",
+          "violations": 0,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 12
+            }
+          ]
+        },
+        {
+          "route": "/agents/new",
+          "violations": 0,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 4
+            }
+          ]
+        },
+        {
+          "route": "/agents/agt_fullstack",
+          "violations": 0,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 4
+            }
+          ]
+        },
+        {
+          "route": "/sessions",
+          "violations": 0,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 1
+            }
+          ]
+        },
+        {
+          "route": "/sessions/sess_b228d656b05c001a0cfe435e",
+          "violations": 0,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 5
+            }
+          ]
+        },
+        {
+          "route": "/deployments",
+          "violations": 0,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 1
+            }
+          ]
+        },
+        {
+          "route": "/environments",
+          "violations": 0,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 1
+            }
+          ]
+        },
+        {
+          "route": "/files",
+          "violations": 0,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 1
+            }
+          ]
+        },
+        {
+          "route": "/skills",
+          "violations": 0,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 1
+            }
+          ]
+        },
+        {
+          "route": "/memory",
+          "violations": 0,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 2
+            }
+          ]
+        },
+        {
+          "route": "/api-keys",
+          "violations": 0,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 1
+            }
+          ]
+        },
+        {
+          "route": "/webhooks",
+          "violations": 0,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 1
+            }
+          ]
+        },
+        {
+          "route": "/models",
+          "violations": 0,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 3
+            }
+          ]
+        },
+        {
+          "route": "/usage",
+          "violations": 0,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 3
+            }
+          ]
+        },
+        {
+          "route": "/observability",
+          "violations": 0,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 13
+            }
+          ]
+        },
+        {
+          "route": "/api-reference",
+          "violations": 0,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 14
+            }
+          ]
+        }
+      ],
+      "totals": {
+        "routes": 18,
+        "violations": 0,
+        "incomplete_nodes": 113
+      },
+      "note": "axe incomplete items, including color-contrast, are not treated as passes."
+    },
+    "mobile": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "routes": [
+        {
+          "route": "/",
+          "violations": 0,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 26
+            }
+          ]
+        },
+        {
+          "route": "/templates",
+          "violations": 0,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 17
+            }
+          ]
+        },
+        {
+          "route": "/agents",
+          "violations": 0,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 11
+            }
+          ]
+        },
+        {
+          "route": "/agents/new",
+          "violations": 0,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 3
+            }
+          ]
+        },
+        {
+          "route": "/agents/agt_fullstack",
+          "violations": 0,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 3
+            }
+          ]
+        },
+        {
+          "route": "/sessions",
+          "violations": 0,
+          "incomplete": []
+        },
+        {
+          "route": "/sessions/sess_b228d656b05c001a0cfe435e",
+          "violations": 0,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 2
+            }
+          ]
+        },
+        {
+          "route": "/deployments",
+          "violations": 0,
+          "incomplete": []
+        },
+        {
+          "route": "/environments",
+          "violations": 0,
+          "incomplete": []
+        },
+        {
+          "route": "/files",
+          "violations": 0,
+          "incomplete": []
+        },
+        {
+          "route": "/skills",
+          "violations": 0,
+          "incomplete": []
+        },
+        {
+          "route": "/memory",
+          "violations": 0,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 1
+            }
+          ]
+        },
+        {
+          "route": "/api-keys",
+          "violations": 0,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 5
+            }
+          ]
+        },
+        {
+          "route": "/webhooks",
+          "violations": 0,
+          "incomplete": []
+        },
+        {
+          "route": "/models",
+          "violations": 0,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 2
+            }
+          ]
+        },
+        {
+          "route": "/usage",
+          "violations": 0,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 140
+            }
+          ]
+        },
+        {
+          "route": "/observability",
+          "violations": 0,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 363
+            }
+          ]
+        },
+        {
+          "route": "/api-reference",
+          "violations": 0,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 13
+            }
+          ]
+        }
+      ],
+      "totals": {
+        "routes": 18,
+        "violations": 0,
+        "incomplete_nodes": 586
+      },
+      "note": "axe incomplete items, including color-contrast, are not treated as passes."
+    }
+  },
+  "interactions": {
+    "viewport": {
+      "w": 1440,
+      "h": 900,
+      "docW": 1440
+    },
+    "passed": 49,
+    "failed": 0,
+    "failures": [],
+    "checks": [
+      {
+        "name": "api-key create dialog opens",
+        "pass": true,
+        "detail": [
+          "新建 API Key"
+        ]
+      },
+      {
+        "name": "dialog initially focuses body text field",
+        "pass": true,
+        "detail": {
+          "tag": "INPUT",
+          "text": "本地脚本",
+          "aria": null,
+          "role": null,
+          "cls": "input"
+        }
+      },
+      {
+        "name": "dialog makes root inert and locks body",
+        "pass": true,
+        "detail": {}
+      },
+      {
+        "name": "Tab wraps from last dialog control to close button",
+        "pass": true,
+        "detail": {
+          "tag": "BUTTON",
+          "text": "关闭弹窗",
+          "aria": "关闭弹窗",
+          "role": null,
+          "cls": "icon-btn"
+        }
+      },
+      {
+        "name": "Shift+Tab wraps from first dialog control to last",
+        "pass": true,
+        "detail": {
+          "tag": "BUTTON",
+          "text": "创建 Key",
+          "aria": null,
+          "role": null,
+          "cls": "btn btn-primary btn-md"
+        }
+      },
+      {
+        "name": "Escape closes dialog",
+        "pass": true,
+        "detail": []
+      },
+      {
+        "name": "Escape restores focus to opener",
+        "pass": true,
+        "detail": {
+          "tag": "BUTTON",
+          "text": "新建 API Key",
+          "aria": null,
+          "role": null,
+          "cls": "btn btn-primary btn-md"
+        }
+      },
+      {
+        "name": "dialog cleanup unlocks page",
+        "pass": true,
+        "detail": {}
+      },
+      {
+        "name": "backdrop pointer closes dialog",
+        "pass": true,
+        "detail": []
+      },
+      {
+        "name": "backdrop dismissal restores focus",
+        "pass": true,
+        "detail": {
+          "tag": "BUTTON",
+          "text": "新建 API Key",
+          "aria": null,
+          "role": null,
+          "cls": "btn btn-primary btn-md"
+        }
+      },
+      {
+        "name": "typing enters key name",
+        "pass": true,
+        "detail": {
+          "entered": "QA 3.0 交互验收 1797764202662"
+        }
+      },
+      {
+        "name": "create returns one-time-key dialog",
+        "pass": true,
+        "detail": [
+          "保存你的 API Key"
+        ]
+      },
+      {
+        "name": "one-time secret exists only while dialog is open",
+        "pass": true,
+        "detail": {
+          "secretLogged": false
+        }
+      },
+      {
+        "name": "close attempt opens nested confirmation",
+        "pass": true,
+        "detail": [
+          "保存你的 API Key",
+          "确认关闭密钥窗口？"
+        ]
+      },
+      {
+        "name": "nested confirmation focuses cancel first",
+        "pass": true,
+        "detail": {
+          "tag": "BUTTON",
+          "text": "取消",
+          "aria": null,
+          "role": null,
+          "cls": "btn btn-secondary btn-md"
+        }
+      },
+      {
+        "name": "Escape closes only top confirmation",
+        "pass": true,
+        "detail": [
+          "保存你的 API Key"
+        ]
+      },
+      {
+        "name": "cancel keeps secret dialog open and restores its focus",
+        "pass": true,
+        "detail": {
+          "tag": "BUTTON",
+          "text": "我已保存，关闭",
+          "aria": null,
+          "role": null,
+          "cls": "btn btn-ghost btn-md"
+        }
+      },
+      {
+        "name": "confirming closes both dialogs and removes secret",
+        "pass": true,
+        "detail": []
+      },
+      {
+        "name": "closing token flow returns focus to stable create trigger",
+        "pass": true,
+        "detail": {
+          "tag": "BUTTON",
+          "text": "新建 API Key",
+          "aria": null,
+          "role": null,
+          "cls": "btn btn-primary btn-md"
+        }
+      },
+      {
+        "name": "created key appears in table",
+        "pass": true,
+        "detail": {
+          "nameFound": true
+        }
+      },
+      {
+        "name": "delete icon opens named revoke confirmation",
+        "pass": true,
+        "detail": [
+          "撤销这个 API Key？"
+        ]
+      },
+      {
+        "name": "revoke confirmation focuses cancel",
+        "pass": true,
+        "detail": {
+          "tag": "BUTTON",
+          "text": "取消",
+          "aria": null,
+          "role": null,
+          "cls": "btn btn-secondary btn-md"
+        }
+      },
+      {
+        "name": "cancel revoke restores focus to row trash button",
+        "pass": true,
+        "detail": {
+          "tag": "BUTTON",
+          "text": "撤销 QA 3.0 交互验收 1797764202662",
+          "aria": "撤销 QA 3.0 交互验收 1797764202662",
+          "role": null,
+          "cls": "icon-btn danger"
+        }
+      },
+      {
+        "name": "confirm revoke removes row",
+        "pass": true,
+        "detail": {
+          "rowStillVisible": false
+        }
+      },
+      {
+        "name": "agent menu opens with disclosure state and first item focused",
+        "pass": true,
+        "detail": {
+          "st": {
+            "menus": 1,
+            "expanded": 1,
+            "items": [
+              "编辑",
+              "归档智能体"
+            ],
+            "controls": 1
+          },
+          "active": {
+            "tag": "A",
+            "text": "编辑",
+            "aria": null,
+            "role": "menuitem",
+            "cls": "menu-item"
+          }
+        }
+      },
+      {
+        "name": "ArrowDown moves to archive item",
+        "pass": true,
+        "detail": {
+          "tag": "BUTTON",
+          "text": "归档智能体",
+          "aria": null,
+          "role": "menuitem",
+          "cls": "menu-item danger"
+        }
+      },
+      {
+        "name": "ArrowDown wraps to edit item",
+        "pass": true,
+        "detail": {
+          "tag": "A",
+          "text": "编辑",
+          "aria": null,
+          "role": "menuitem",
+          "cls": "menu-item"
+        }
+      },
+      {
+        "name": "ArrowUp wraps to archive item",
+        "pass": true,
+        "detail": {
+          "tag": "BUTTON",
+          "text": "归档智能体",
+          "aria": null,
+          "role": "menuitem",
+          "cls": "menu-item danger"
+        }
+      },
+      {
+        "name": "Escape closes menu and restores trigger focus",
+        "pass": true,
+        "detail": {
+          "st": {
+            "menus": 0,
+            "expanded": "false"
+          },
+          "active": {
+            "tag": "BUTTON",
+            "text": "更多操作：v2.6.0 crash recovery drill V26DRILL_mxvj9ztu",
+            "aria": "更多操作：v2.6.0 crash recovery drill V26DRILL_mxvj9ztu",
+            "role": null,
+            "cls": "icon-btn"
+          }
+        }
+      },
+      {
+        "name": "clicking another agent trigger switches the single open menu",
+        "pass": true,
+        "detail": {
+          "menus": 1,
+          "expanded": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "focusInside": "menuitem"
+        }
+      },
+      {
+        "name": "outside pointer press closes agent menu",
+        "pass": true,
+        "detail": {}
+      },
+      {
+        "name": "archive menu item hands off to confirmation",
+        "pass": true,
+        "detail": [
+          "归档这个智能体？"
+        ]
+      },
+      {
+        "name": "archive confirmation focuses cancel",
+        "pass": true,
+        "detail": {
+          "tag": "BUTTON",
+          "text": "取消",
+          "aria": null,
+          "role": null,
+          "cls": "btn btn-secondary btn-md"
+        }
+      },
+      {
+        "name": "cancel archive returns focus to stable agent trigger",
+        "pass": true,
+        "detail": {
+          "a": {
+            "tag": "BUTTON",
+            "text": "更多操作：v2.6.0 crash recovery drill V26DRILL_mxvj9ztu",
+            "aria": "更多操作：v2.6.0 crash recovery drill V26DRILL_mxvj9ztu",
+            "role": null,
+            "cls": "icon-btn"
+          },
+          "menuCount": 0
+        }
+      },
+      {
+        "name": "Tab closes menu without trapping focus",
+        "pass": true,
+        "detail": {
+          "menus": 0,
+          "activeText": "开始对话",
+          "aria": null
+        }
+      },
+      {
+        "name": "existing host text file opens in editor",
+        "pass": true,
+        "detail": {}
+      },
+      {
+        "name": "editing marks file unsaved and enables save",
+        "pass": true,
+        "detail": {
+          "dirty": "未保存"
+        }
+      },
+      {
+        "name": "switching files while dirty opens discard dialog",
+        "pass": true,
+        "detail": [
+          "放弃未保存的修改？"
+        ]
+      },
+      {
+        "name": "discard dialog names file-switch consequence",
+        "pass": true,
+        "detail": {
+          "desc": "文件 console-terminal-v29-host.txt 的修改尚未保存。切换文件会丢失这些修改，且无法恢复。"
+        }
+      },
+      {
+        "name": "discard dialog focuses cancel",
+        "pass": true,
+        "detail": {
+          "tag": "BUTTON",
+          "text": "取消",
+          "aria": null,
+          "role": null,
+          "cls": "btn btn-secondary btn-md"
+        }
+      },
+      {
+        "name": "cancel leaves dirty editor and selection intact",
+        "pass": true,
+        "detail": {}
+      },
+      {
+        "name": "reload while dirty asks beforeunload and dismissing preserves edits",
+        "pass": true,
+        "detail": {
+          "dialogs": [
+            "beforeunload"
+          ],
+          "dirtyAfter": true
+        }
+      },
+      {
+        "name": "confirming file switch discards only in-memory edit",
+        "pass": true,
+        "detail": {}
+      },
+      {
+        "name": "workspace Select opens with dirty editor",
+        "pass": true,
+        "detail": {}
+      },
+      {
+        "name": "switching workspace while dirty opens discard dialog with session consequence",
+        "pass": true,
+        "detail": {
+          "tv": [
+            "放弃未保存的修改？"
+          ],
+          "desc": "当前文件 console-terminal-v29-host.txt 的修改尚未保存。切换工作区会丢失这些修改，且无法恢复。"
+        }
+      },
+      {
+        "name": "cancel workspace switch keeps session and dirty edit",
+        "pass": true,
+        "detail": {
+          "url": "?session=sess_b228d656b05c001a0cfe435e"
+        }
+      },
+      {
+        "name": "confirming workspace switch navigates to another session and loads clean state",
+        "pass": true,
+        "detail": {
+          "from": "?session=sess_b228d656b05c001a0cfe435e",
+          "to": "?session=sess_37417a046da5dc7a22e777ee"
+        }
+      },
+      {
+        "name": "mobile agent menu stays inside viewport with usable items",
+        "pass": true,
+        "detail": {
+          "left": 197,
+          "right": 355,
+          "top": 427,
+          "bottom": 512,
+          "vw": 390,
+          "vh": 844,
+          "items": [
+            {
+              "t": "编辑",
+              "w": 146,
+              "h": 36,
+              "right": 349
+            },
+            {
+              "t": "归档智能体",
+              "w": 146,
+              "h": 36,
+              "right": 349
+            }
+          ]
+        }
+      },
+      {
+        "name": "mobile API keys table exposes visible action header and contained scroller",
+        "pass": true,
+        "detail": {
+          "vw": 390,
+          "docW": 390,
+          "wrapClient": 324,
+          "wrapScroll": 690,
+          "wrapLeft": 33,
+          "wrapRight": 357,
+          "tabindex": 0,
+          "role": "region",
+          "headers": [
+            "名称",
+            "密钥",
+            "创建时间",
+            "最近使用",
+            "操作"
+          ]
+        }
+      }
+    ],
+    "observations": {
+      "agentTab": {
+        "menus": 0,
+        "activeText": "开始对话",
+        "aria": null
+      },
+      "beforeunload": [
+        "beforeunload"
+      ]
+    },
+    "cleanup": {
+      "matching": 0
+    }
+  },
+  "screenshots": [
+    {
+      "path": "docs/evidence/v3.0.0-ui-agents-menu-desktop.jpg",
+      "description": "Agents 受控操作菜单，桌面 1440×900",
+      "bytes": 118782,
+      "sha256": "f2e8e0e0e35ac78e0141de5d6c3190c8d2425c3cdf115b7a0ef40d2b92ada8f8"
+    },
+    {
+      "path": "docs/evidence/v3.0.0-ui-files-discard-confirm.jpg",
+      "description": "Files 未保存修改丢弃确认，桌面 1440×900",
+      "bytes": 42353,
+      "sha256": "a591e8675621a92d56c1623bc5880870cfefa45b63a6a67fd95dfeaaa7d02fe1"
+    },
+    {
+      "path": "docs/evidence/v3.0.0-ui-agents-menu-mobile.jpg",
+      "description": "Agents 单菜单及键盘焦点，手机 390×844",
+      "bytes": 41445,
+      "sha256": "f963a3b40b837a0eb37dfad07e388bfafeb51d7b55457da521dca485e3c94e1a"
+    },
+    {
+      "path": "docs/evidence/v3.0.0-ui-api-keys-mobile.jpg",
+      "description": "API Keys 可见操作列与横向滚动区，手机 390×844",
+      "bytes": 44399,
+      "sha256": "ce16aeeeb0bde0ebee0859825d776d89e4402cda22272b936cd1dcf92bc49af2"
+    },
+    {
+      "path": "docs/evidence/v3.0.0-ui-overview-mobile-fixed.jpg",
+      "description": "概览最近会话修复后布局，手机 390×844",
+      "bytes": 38535,
+      "sha256": "6b309f9c68ce4a6d0fb4605ccfaba540742943f5435e4911857499f4d80ada0f"
+    }
+  ],
+  "verification": {
+    "final_verify_exit": 0,
+    "backend_gates": {
+      "contract": 26,
+      "skills": 9,
+      "runtime": 15,
+      "media": 5,
+      "terminal": 2,
+      "total": 57
+    },
+    "architecture": {
+      "ts_modules": 113,
+      "graph_nodes": 113,
+      "local_cycles": 0,
+      "layer_violations": 0
+    },
+    "build": {
+      "vite": "6.4.6",
+      "modules": 1903,
+      "main_js": "dist/assets/index-pWbKaDCc.js",
+      "main_js_kb": 744.25,
+      "gzip_kb": 223.2,
+      "css": "dist/assets/index-AcLjaM8t.css",
+      "css_kb": 169.64,
+      "css_gzip_kb": 34.77,
+      "warning": "chunks larger than 500kB warning only"
+    }
+  },
+  "limits": [
+    "Headless Chrome on this host only; not a cross-browser/mobile-device lab.",
+    "Real pointer/keyboard CDP checks cover the listed dialog/menu/files/table interactions, not every possible control or assistive technology.",
+    "axe violations zero does not mean axe incomplete color-contrast nodes passed; no full manual screen-reader audit.",
+    "Unsaved Files edits are protected on file/session switch and reload; sidebar SPA link navigation and browser history traversal are not intercepted.",
+    "Browser QA harness is local ignored .research tooling and is not executed by pnpm verify.",
+    "No screenshot or text here is a claim of production HA, sandbox isolation changes or new cloud features."
+  ]
+}

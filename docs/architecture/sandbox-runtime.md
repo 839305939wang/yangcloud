@@ -1,4 +1,4 @@
-# 沙箱中心化 Agent Runtime（v2.9.0 当前口径：容器运行时、Environment、恢复、准入、图片输入与控制台终端）
+# 沙箱中心化 Agent Runtime（v3.0.0 当前口径：容器运行时、Environment、恢复、准入、图片输入与控制台终端；v3 仅交互/视觉加固，不改运行时）
 
 > 当前实现 **v2.9.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[运行时流程](./runtime-flows.md)、[安全模型](../reference/security-model.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)、[ADR-0018](../decisions/0018-environment-lifecycle.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)、[ADR-0021](../decisions/0021-multimodal-image-input.md)、[ADR-0022](../decisions/0022-console-sandbox-terminal.md)。
 

@@ -55,7 +55,7 @@ export default function ChatEventItem({ ev, session, toolResults }: Props) {
                         <summary className="tool-summary">
                           <span className="tool-ic"><Terminal size={15} /></span>
                           <span className="tool-name">{ev.name}</span>
-                          <code className="tool-cmd">{toolSummary(ev.name, ev.input)}</code>
+                          <code className="tool-cmd" title={toolSummary(ev.name, ev.input)}>{toolSummary(ev.name, ev.input)}</code>
                           <span className={cx('tool-state', !res ? 'running' : isError ? 'err' : 'ok')}>{!res ? '运行中…' : isError ? '执行出错' : '已完成'}</span>
                           <ChevronDown size={15} className="tool-chevron" />
                         </summary>

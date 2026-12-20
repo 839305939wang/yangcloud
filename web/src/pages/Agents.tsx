@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Archive, Bot, Cpu, MoreHorizontal, Plus, Search, Sparkles, Wrench } from 'lucide-react';
 import { cloudApi, errorMessage } from '../api';
@@ -18,6 +18,10 @@ export default function AgentsPage() {
   const [tab, setTab] = useState<'active' | 'archived' | 'all'>('active');
   const [archiving, setArchiving] = useState<Agent | null>(null);
   const [busy, setBusy] = useState(false);
+  const [menuFor, setMenuFor] = useState<string | null>(null);
+  const triggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const menuRef = useRef<HTMLDivElement>(null);
+  const firstMenuRef = useRef<HTMLAnchorElement>(null);
   const agents = boot?.agents || [];
   const activeCount = agents.filter(a => !a.archived_at).length;
   const archivedCount = agents.filter(a => a.archived_at).length;
@@ -26,6 +30,38 @@ export default function AgentsPage() {
     return agents.filter(a => tab === 'all' ? true : tab === 'archived' ? !!a.archived_at : !a.archived_at)
       .filter(a => !q || (a.name + ' ' + (a.description || '') + ' ' + (a._ui?.model_name || '')).toLowerCase().includes(q));
   }, [agents, query, tab]);
+
+  useEffect(() => {
+    if (!menuFor) return;
+    firstMenuRef.current?.focus();
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (!target) return;
+      if (triggerRefs.current[menuFor]?.contains(target) || menuRef.current?.contains(target)) return;
+      setMenuFor(current => current === menuFor ? null : current);
+    };
+    document.addEventListener('pointerdown', onPointerDown, true);
+    return () => document.removeEventListener('pointerdown', onPointerDown, true);
+  }, [menuFor]);
+
+  function closeMenu(id: string, restoreFocus: boolean): void {
+    setMenuFor(null);
+    if (restoreFocus) window.requestAnimationFrame(() => triggerRefs.current[id]?.focus());
+  }
+
+  function onMenuKeyDown(event: ReactKeyboardEvent<HTMLDivElement>, id: string): void {
+    const items = Array.from(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') || []);
+    if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeMenu(id, true); return; }
+    if (event.key === 'Tab') { setMenuFor(null); triggerRefs.current[id]?.focus(); return; }
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key) || items.length === 0) return;
+    event.preventDefault();
+    const at = items.indexOf(document.activeElement as HTMLElement);
+    let next = 0;
+    if (event.key === 'End') next = items.length - 1;
+    else if (event.key === 'ArrowUp') next = at <= 0 ? items.length - 1 : at - 1;
+    else if (event.key === 'ArrowDown') next = at < 0 ? 0 : (at + 1) % items.length;
+    items[next].focus();
+  }
 
   async function archive() {
     if (!archiving) return;
@@ -61,13 +97,16 @@ export default function AgentsPage() {
                   <AgentGlyph icon={a._ui?.icon} color={a._ui?.color} size="md" name={a.name} />
                   <div className="agent-card-top-right">
                     <span className="version-tag">v{a.version}</span>
-                    <details className="action-menu">
-                      <summary className="icon-btn" aria-label="更多操作"><MoreHorizontal size={18} /></summary>
-                      <div className="action-menu-pop">
-                        <Link to={'/agents/' + a.id} className="menu-item"><Wrench size={15} /> 编辑</Link>
-                        {!archived ? <button type="button" className="menu-item danger" onClick={() => setArchiving(a)}><Archive size={15} /> 归档智能体</button> : null}
-                      </div>
-                    </details>
+                    <div className="action-menu">
+                      <button ref={el => { triggerRefs.current[a.id] = el; }} type="button" className="icon-btn" aria-label={'更多操作：' + a.name} aria-haspopup="menu" aria-expanded={menuFor === a.id} aria-controls={menuFor === a.id ? 'agent-actions-' + a.id : undefined} onClick={() => setMenuFor(current => current === a.id ? null : a.id)} onKeyDown={event => {
+                        if (event.key === 'Escape' && menuFor === a.id) { event.preventDefault(); event.stopPropagation(); closeMenu(a.id, true); }
+                        if (event.key === 'ArrowDown') { event.preventDefault(); if (menuFor !== a.id) setMenuFor(a.id); else firstMenuRef.current?.focus(); }
+                      }}><MoreHorizontal size={18} /></button>
+                      {menuFor === a.id ? <div ref={menuRef} id={'agent-actions-' + a.id} className="action-menu-pop" role="menu" aria-label={a.name + ' 的操作'} onKeyDown={event => onMenuKeyDown(event, a.id)}>
+                        <Link ref={firstMenuRef} to={'/agents/' + a.id} className="menu-item" role="menuitem" onClick={() => closeMenu(a.id, true)}><Wrench size={15} /> 编辑</Link>
+                        {!archived ? <button type="button" className="menu-item danger" role="menuitem" onClick={() => { closeMenu(a.id, true); setArchiving(a); }}><Archive size={15} /> 归档智能体</button> : null}
+                      </div> : null}
+                    </div>
                   </div>
                 </div>
                 <div className="agent-card-title"><h2>{a.name}</h2><p>{a.description || <span className="muted">还没有简介，带上它开始工作吧。</span>}</p></div>
@@ -84,7 +123,7 @@ export default function AgentsPage() {
       )}
 
       <div className="page-footnote"><Cpu size={14} /> 智能体每次被会话引用时都会固化版本快照；修改配置只影响之后的新会话与新 turn。</div>
-      <ConfirmModal open={!!archiving} onClose={() => setArchiving(null)} onConfirm={archive} loading={busy} danger title="归档这个智能体？" confirmLabel="归档智能体" description={<span>「{archiving?.name}」归档后将无法恢复，也不能再用于新建会话。已有的历史会话不受影响。</span>} />
+      <ConfirmModal open={!!archiving} onClose={() => setArchiving(null)} onConfirm={archive} loading={busy} danger returnFocus={() => archiving ? triggerRefs.current[archiving.id] : null} title="归档这个智能体？" confirmLabel="归档智能体" description={<span>「{archiving?.name}」归档后将无法恢复，也不能再用于新建会话。已有的历史会话不受影响。</span>} />
     </div>
   );
 }

@@ -1,0 +1,344 @@
+# 事件与流式参考
+
+> 基线 v4.2.0 · 2026-12-20 · 本页说明 Session 的事件写入（`POST …/events`）、历史读取（`GET …/events`）、SSE 订阅（`GET …/events/stream`）、Runner/Runtime 实际写入的事件类型与错误形态。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [Sessions 参考](./api-sessions.md) · [错误参考](./api-errors.md) · [运行边界](./api-boundaries.md) · [会话可靠性指南](../guide/session-reliability.md)。
+
+事件是 Session 的日志与输入通道：用户操作与其他输入以事件追加到 `events` 表；Runner 执行 turn 时再持续追加状态、模型调用、工具调用与错误事件。HTTP 订阅只推送数据库里的持久事件（可带可选的实时增量帧，增量帧不落库）。实现见 `server/src/routes/cloud/sessions.ts`、`server/src/services/session-service.ts`、`server/src/services/events.ts`、`server/src/runner.ts`、`server/src/sandbox/runtime/agent-runtime.mjs`、`server/src/attachments.ts`。
+
+## 1. 两类帧：持久事件与临时增量
+
+| 类别 | 是否入库 | 如何出现 | 主要用途 |
+|---|---|---|---|
+| 持久事件 | 是（`events` 表，自增内部 `seq`） | 写入后经进程事件总线推送给所有订阅者，并可从历史接口读取 | 状态机、消息、工具记录、错误、用量 |
+| 临时增量帧 `event_start` / `event_delta` | 否 | 仅当订阅请求显式带 `event_deltas=agent.message` / `agent.thinking`（或其组合）时，转发 Runtime 运行期的片段 | 打字机式展示；必须与最终持久 `agent.message` 合并 |
+
+内部 `seq` 只用于游标比较，**不**出现在任何 API 响应或帧里。所有公开 ID 前缀为 `evt_`（`evt_` + 32 位十六进制）。
+
+## 2. 写入事件：`POST /sessions/:id/events`
+
+请求体 JSON。`events` 必须是非空数组；可选 `busy_mode` 控制会话忙时的行为。成功为 `200`，响应 `{"data":[事件对象…]}`，顺序与输入一致。
+
+```bash
+curl -s -X POST -H "Authorization: Bearer $API_KEY" -H 'Content-Type: application/json' \
+  -d '{"events":[{"type":"user.message","content":[{"type":"text","text":"列出工作区文件，并用一句话总结"}]}]}' \
+  "$BASE/api/v1/cloud/sessions/$SESSION_ID/events"
+```
+
+```json
+{
+  "data": [
+    {
+      "id": "evt_0123456789abcdef0123456789abcdef",
+      "type": "user.message",
+      "content": [{ "type": "text", "text": "列出工作区文件，并用一句话总结" }],
+      "processed_at": "2026-12-20T08:01:00.000Z"
+    }
+  ]
+}
+```
+
+### 2.1 校验顺序与忙碌语义
+
+1. Session 必须可写：不存在、跨工作区、已软删或**已归档**统一 `404 not_found_error` `Session 不存在。`。
+2. `events` 缺失、非数组或为空 → `400 invalid_request_error` `events 必须是非空数组。`。
+3. `busy_mode` 省略时按 `reject` 处理；只接受字符串 `reject` 或 `steer`，其余 `400` `busy_mode 只能是 reject 或 steer。`。
+4. 存在活跃 turn（`status IN ('queued','running')`）且 `busy_mode` 为 `reject` → `409 conflict_error` `Session 当前正在运行一个 turn，请等待完成后再发送用户消息，或使用 busy_mode:"steer"。`。
+5. 活跃控制台终端占用沙箱 → `409 conflict_error`，`code: "terminal_active"`，消息 `控制台终端正在连接这个沙箱。请先关闭终端并等待工作区同步，再向 Agent 发送消息。`。
+6. 整批先预校验每个事件：必须是对象、`type` 为字符串且在 §2.2 的七种白名单内，否则 `400` `不支持的事件类型。`；`user.message` 还需 `content` 非空数组、每块为对象；`system.message` 的 `content` 必须是数组。通过后再按 §2.2 顺序执行。
+
+`busy_mode: "steer"` 在 v4.2.0 中**只绕过第 4 步的 409**。`user.message` 仍会被追加到事件历史并返回，但若已有活跃 turn：不会新建 turn、不会更新排队、**不会注入**运行中 turn 的模型上下文，也不会写入 `chat_messages`。它不是真正的插话/打断；需要中止当前执行时用 `user.interrupt`、取消接口或等 turn 结束。
+
+### 2.2 七种输入事件
+
+| `type` | 请求字段 | 是否建 turn | 实际效果 |
+|---|---|---|---|
+| `user.message` | `content`：非空块数组（见 §2.3） | 有，且整批最多一个 | 规范化内容后写事件；若是会话首条消息且标题为默认值之一，自动改标题（追加 `session.updated` 事件并发送同名 Webhook）；无活跃 turn 时创建 `queued` turn、写入 `chat_messages`（`role: user`）、刷新 `updated_at` / `last_message_at` 并调度 Runner；若已有活跃 turn（仅 `steer` 可到达）则只写事件不排程 |
+| `user.interrupt` | 可选 `session_thread_id` | 否 | 若存在活跃 turn，请求取消（与 `POST /sessions/:id/cancel` 共用取消标记/中止）；总是追加 `user.interrupt` 事件；仅当 `session_thread_id` 为非真值以外的值时才写入 payload |
+| `system.message` | `content`（必须为数组，可为空） | 否 | 仅追加 `{content}` 到事件历史；不进入聊天历史、不触发模型调用 |
+| `user.tool_confirmation` | 任意附加字段 | 否 | 兼容回显，仅存储，无执行效果 |
+| `user.tool_result` | 任意附加字段 | 否 | 兼容回显，仅存储，无执行效果 |
+| `user.custom_tool_result` | 任意附加字段 | 否 | 兼容回显，仅存储，无执行效果 |
+| `user.define_outcome` | 任意附加字段 | 否 | 兼容回显，仅存储，无执行效果 |
+
+后四种是**仅接收并存历史**的兼容输入：客户端额外字段会被复制进 payload（`id` 被丢弃并生成新的 `evt_…`，`type` 固定为该事件类型）；它们不创建 turn、不进入 `chat_messages`、不被 Runtime 消费，也没有待审批状态机。整批多个 `user.message` 会返回 `400` `一个批次中仅支持一个 user.message。`。
+
+典型批量示例（文本 + 立即打断，需分开请求时更清晰）：
+
+```bash
+# 同一会话已有活跃 turn 时直接中断，不另起 turn
+curl -s -X POST -H "Authorization: Bearer $API_KEY" -H 'Content-Type: application/json' \
+  -d '{"events":[{"type":"user.interrupt"}]}' \
+  "$BASE/api/v1/cloud/sessions/$SESSION_ID/events"
+```
+
+### 2.3 `user.message.content` 内容块与附件
+
+当前只支持 `text` 与 `image` 两种块。校验错误统一为 `400`（`type` 多为 `invalid_request_error` 或附件错误类型），`code` 为下列稳定值：
+
+| 规则 | 错误消息 / `code` |
+|---|---|
+| `text` 块须有非空（去空白后）字符串 `text` | `text 块必须包含非空文本。` / `invalid_content` |
+| 其它 `type`（含音频、视频、文档） | `暂仅支持 text 与 image 内容块；不支持 <type>。音频、视频和文档输入尚未实现。` / `unsupported_content_block` |
+| `image` 缺少对象形态的 `source` | `image 块缺少 source。` / `invalid_image_source` |
+| 单条消息超过 60 张图片 | `单条消息最多包含 60 张图片。` / `too_many_images` |
+| `source.type = "base64"` 的 `media_type` 不是 `image/png`、`image/jpeg`、`image/webp`、`image/gif` | `不支持的图片 media_type：仅支持 PNG、JPEG、WebP、GIF。` / `unsupported_image_type` |
+| base64 解码失败或字节魔数与声明 MIME 不符 | `声明的 media_type 与实际图片格式不一致。` / `image_mime_mismatch` |
+| 单张解码超过 7,864,320 字节（7.5 MiB） | `image_too_large` |
+| 宽或高超出 1–8000 像素 | `image_dimensions_invalid` |
+| `source.type = "file"` 缺少非空字符串 `file_id` | `file source 缺少 file_id。` / `invalid_image_source` |
+| `file_id` 不存在、已删除或不属于当前工作区 | `404 not_found_error` `图片附件不存在或无权访问。` / `attachment_not_found` |
+| 其它 `source.type`（远程 URL 等） | `本轮暂不支持 image.source.type=<t>；请上传图片文件或使用 base64（不支持远程 URL）。` / `unsupported_image_source` |
+| 单条消息累计解码/引用大小超过 32 MiB | `单轮图片总大小不能超过 32 MiB。` / `images_total_too_large` |
+| 消息含图片但当前会话模型 key 不在目录中 | `400` `未找到当前会话模型，无法发送图片。` / `model_not_found` |
+| 模型目录声明不支持该 MIME | `当前模型不支持该图片类型（<m>）。请切换到支持图片输入/工具的视觉模型，或改用 PNG/JPEG。` / `model_does_not_support_image` |
+
+通过校验后内容被规范化：`text` 保持 `{type:"text",text}`；`image` 统一变为文件引用块：
+
+```json
+{
+  "type": "image",
+  "source": { "type": "file", "file_id": "file_0123456789abcdef01234567" },
+  "media_type": "image/png",
+  "filename": "screenshot.png",
+  "width": 1280,
+  "height": 720,
+  "size_bytes": 245760
+}
+```
+
+base64 图片在校验时写入宿主文件并生成 `file_…` 附件记录，所以**事件历史、聊天记录、SSE 和响应里都不会出现 base64**，只有上述引用块。`file` 来源要求文件属于当前工作区。运行期每次模型请求最多携带 60 张图、解码总量 32 MiB；多轮历史 `loadChat` 从最新消息向前分配图片预算，较早放不下的图片在该次请求中以文字占位，原始事件与文件不被删除。文件上传与读取见 [记忆与文件参考](./api-memory-and-files.md)。
+
+## 3. 读取事件历史：`GET /sessions/:id/events`
+
+Session 须未删除（已归档仍可读，软删返回 `404 Session 不存在。`）。历史只返回持久事件。
+
+| 查询参数 | 默认 | 规则 |
+|---|---|---|
+| `limit` | 20 | 显式传入必须为 1–100 的整数，否则 `400` `limit 必须是 1–100 的整数。` |
+| `types` / `types[]` | 无过滤 | 可逗号分隔（`types=user.message,agent.message`），也可重复/数组形式；每项按逗号拆开、去空白、去空值。任一非空值按 `type IN (…)` 精确匹配（大小写敏感）。不需要白名单校验 |
+| `order` | `asc`（按内部 `seq`） | 字符串转大写后等于 `DESC` 才降序，其它任何值都按升序处理，**不报错** |
+| `after_id` | 无 | 必须是本会话已存在的 `evt_…`，否则 `404` `after_id 不存在。`；限定 `seq > 该事件 seq`，并**强制按升序**返回 |
+| `before_id` | 无 | 必须是本会话已存在的 `evt_…`，否则 `404` `before_id 不存在。`；限定 `seq < 该事件 seq`，排序遵循 `order`（向后翻页时显式 `order=desc`） |
+| `page` | 无 | 数值形式的**偏移量**（不是页号）。仅当 `Number(page)` 为大于 0 的整数时走 offset 分支；`page=0` 或非法值被忽略，按游标分支处理。Cloud 没有 `page_size` |
+
+响应的公共结构：
+
+```json
+{
+  "data": [
+    { "id": "evt_0123456789abcdef0123456789abcdef", "type": "user.message", "content": [{ "type": "text", "text": "列出工作区文件，并用一句话总结" }], "processed_at": "2026-12-20T08:01:00.000Z" },
+    { "id": "evt_fedcba9876543210fedcba9876543210", "type": "session.status_running" }
+  ],
+  "first_id": "evt_0123456789abcdef0123456789abcdef",
+  "last_id": "evt_fedcba9876543210fedcba9876543210",
+  "has_more": false,
+  "next_page": null
+}
+```
+
+每个元素都是 `{id, type, ...JSON.parse(payload)}`：payload 中的键（含 `null` 值）原样展开在顶层；没有 `seq`、`turn_id`、`created_at`、`processed_at`，除非 payload 自己带了这些键（例如 `user.message` 自带 `processed_at`，兼容事件保留客户端附加字段）。
+
+### 3.1 游标分支（未给正整数 `page`）
+
+- 取 `limit + 1` 行判断 `has_more`，返回前 `limit` 行；`data` 为空时 `first_id` 与 `last_id` 均为 `null`。
+- `next_page` 在有更多数据时等于**本页最后一条事件的 ID**（否则 `null`）。升序时把它作为下一页的 `after_id`；降序时作为 `before_id`。它永远是事件 ID，不是数字偏移。
+- `after_id` 与 `before_id` 可分别作为上/下界；两者都存在时会同时应用，`after_id` 的强制升序覆盖 `order`。不要无文档依据地混用多个方向。
+
+```bash
+# 第一页（升序）
+curl -s -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/sessions/$SESSION_ID/events?limit=20"
+# 下一页：以上一页 next_page 作为 after_id
+curl -s -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/sessions/$SESSION_ID/events?limit=20&after_id=$NEXT_PAGE"
+# 最新 20 条（降序），然后向前翻页
+curl -s -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/sessions/$SESSION_ID/events?order=desc&limit=20"
+curl -s -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/sessions/$SESSION_ID/events?order=desc&limit=20&before_id=$NEXT_PAGE"
+```
+
+### 3.2 `page` 数值偏移分支
+
+`page` 是跳过的事件条数：`page=20&limit=20` 返回第 21–40 条。内部用 `LIMIT limit OFFSET page` 取 seq 再回查排序；此时 `has_more` 仅表示“本次取到了满 `limit` 行”，`next_page` 是字符串形式的下一偏移 `page + 已取数量`（满页时）。偏移翻页在运行期间有新事件插入时可能重叠或遗漏，长期消费与断线恢复请用游标或 `after_id`。
+
+`types` 过滤示例：`?types=agent.message,agent.tool_use,agent.tool_result&order=desc&limit=50`；按类型取全部工具事件时注意 `after_id` 会改为升序。
+
+## 4. SSE 订阅：`GET /sessions/:id/events/stream`
+
+```bash
+curl -N -H "Authorization: Bearer $API_KEY" -H 'Accept: text/event-stream' \
+  "$BASE/api/v1/cloud/sessions/$SESSION_ID/events/stream?event_deltas=agent.message,agent.thinking"
+```
+
+### 4.1 请求、头部与初始行为
+
+- 可用 Cookie 或 API Key；浏览器原生 `EventSource` 不能自定义 `Authorization` 头，使用 API Key 时请用 `fetch` 读取 `ReadableStream` 或在同源控制台场景走 Cookie。
+- `event_deltas` / `event_deltas[]`：可选。各值再按逗号拆分、去空后，每个值必须属于 `agent.message`、`agent.thinking`，否则在建立流之前返回 `400` `无效的 event_deltas 类型：<d>。`。省略则完全不发送增量帧。
+- 续传头 `Last-Event-ID`：可为空（仅订阅**从此以后**的新持久事件，**不回放**已有历史；需要历史请先调用 §3）。非空时必须以 `evt_` 开头，否则 `400` `无效的 Last-Event-ID。`；该事件必须存在于本会话，否则 `404` `Last-Event-ID 不存在。`。成功时以它的内部 `seq` 为起点，只发送 `seq` 更大的事件；如果该事件已被删除或不属于本会话按不存在处理。
+- Session 不存在/已软删：`404 Session 不存在。`（归档可订阅，但不会再有新的执行事件）。
+- 成功响应 `200`，确切的响应头：`Content-Type: text/event-stream; charset=utf-8`、`Cache-Control: no-cache, no-transform`、`Connection: keep-alive`、`X-Accel-Buffering: no`（后者提示反向代理关闭缓冲）。
+- 订阅建立并完成历史追赶（若有）后立即发送注释帧 `: connected`，随后每 15,000 ms 发送 `: heartbeat`；注释帧可被 EventSource 忽略，用于探活和防止空闲断开。连接不因 turn 结束而关闭，直到客户端断开或服务端关闭。
+
+### 4.2 帧格式
+
+持久事件帧：`id` 为事件 ID，`event` 为事件类型，`data` 为事件 JSON（实时帧里的 `processed_at` 规则见 §5）。
+
+```text
+id: evt_fedcba9876543210fedcba9876543210
+event: session.status_running
+data: {"id":"evt_fedcba9876543210fedcba9876543210","type":"session.status_running","processed_at":"2026-12-20T08:01:00.123Z"}
+
+```
+
+增量帧只在请求了对应 `event_deltas` 时出现，SSE 的 `event:` 行固定为 `event_start` 或 `event_delta`；`id:` 是所属消息事件的 `evt_…`，与随后到达的持久 `agent.message` / `agent.thinking` 相同。增量帧本身不写入数据库。
+
+```text
+id: evt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+event: event_start
+data: {"type":"event_start","event":{"id":"evt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","type":"agent.message"}}
+
+id: evt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+event: event_delta
+data: {"type":"event_delta","event_id":"evt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","delta":{"type":"content_delta","index":0,"content":{"type":"text","text":"这是片段"}}}
+
+```
+
+- `event_start` 通知某条消息事件的 ID 与类型，便于在最终持久事件到达前按 ID 建立占位。
+- `event_delta` 仅透传 Runtime 发出的文本增量；客户端按 `event_id` 与 `index` 拼接。并非每个事件或每次模型输出都会产生增量帧，`agent.thinking` 也不会因此保存思考文本（见 §5）。
+- 增量帧可能**早于**对应的最终持久 `agent.message` 到达；持久 `agent.message` 的 `content[].text` 才是该步完整文本。消费方应以持久事件的 ID 合并并替换累积的临时片段，不能把两者重复计数。
+
+### 4.3 游标、顺序与断线恢复
+
+- 服务端先注册推送再回放 `seq > cursor` 的持久事件，实时帧与补历史事件之间按内部 `seq` 递增推进游标并去重；同一连接内持久事件按写入顺序到达。
+- 续传分两种：原生 `EventSource` 重连会自动带浏览器维护的 `Last-Event-ID`（但自定义头不支持时用 Cookie）；自建流或进程重启后，从最后处理过的持久事件 ID 重连并带上 `Last-Event-ID`。只应把持久事件的 `id` 当作可靠游标；增量帧与持久事件共用 ID，重复收到无害。
+- `Last-Event-ID` 只支持“该 ID 之后”，不支持从某个 ID **向前**补历史；也不存在服务端事件保留窗口或“Since-时间”参数。过期/漏收的持久事件用 `GET /events?after_id=…&limit=…` 游标分页补齐，再决定是否重连。
+- 去重键用事件 `id`；多次断线重拉历史与流内事件可能重叠，按 ID 合并。SSE 没有 `retry:` 指令，重连退避由客户端负责。
+
+## 5. 持久事件类型全集
+
+下表为 v4.2.0 Runner/Runtime 与 Session 服务实际写入 `events` 的 `type`（大小写敏感）。`processed_at` 列：`实时` 表示订阅帧（以及写入接口响应）带服务端处理时间，但 `GET /events` 历史不会带，除非 payload 自带。
+
+| `type` | 写入者 | payload 字段 | 说明与 `processed_at` |
+|---|---|---|---|
+| `user.message` | Session 服务 | `id`, `type`, `content`（规范化块数组）, `processed_at` | 输入事件；因为 `processed_at` 在 payload 内，历史与实时都有。写入后立即响应，不等待执行 |
+| `user.interrupt` | Session 服务 | 可选 `session_thread_id` | 输入事件；实时带 `processed_at`、历史通常没有。若有活跃 turn 会请求取消 |
+| `system.message` | Session 服务 | `content` | 输入事件；仅保存，不触发执行。实时带 `processed_at` |
+| `user.tool_confirmation`、`user.tool_result`、`user.custom_tool_result`、`user.define_outcome` | Session 服务 | 客户端附加字段（去掉 `id`、`type`） | 兼容输入，仅保存回显；无对应消费方、无审批效果。实时带 `processed_at` |
+| `session.updated` | Session 服务 | `{title}`（更新标题/自动标题）或 `{archived_at}`（归档） | 更新接口**每次**都会写 `{title}`；自动标题紧跟首条 `user.message` 另写一条，二者不出现在该 POST 的 `data` 中 |
+| `session.status_running` | Runner / Runtime 事件映射 | `{}`（无附加字段） | turn 被认领开始执行时写一次；每次重试 `resume` 再写一次（重试等待期间会话显示 `rescheduling`，随后回到 `running`） |
+| `session.status_rescheduled` | Runtime 事件映射 | `{}`（无附加字段） | 可重试的模型失败后进入退避等待时写 |
+| `session.status_idle` | Runner finalize | `{stop_reason:{type}}` | turn 终态；`type` 为 §6.1 的结束原因之一；写入后会话回到 `idle`。归档后的 turn 不再覆盖会话状态 |
+| `session.usage` | Runner finalize | `{model_credits, sandbox_runtime_credits, tool_credits, total_credits}` | 仅在本次累计 `model_credits > 0` 时写；字段金额两位小数向下取整；`sandbox_runtime_credits` 恒为 0、`tool_credits` 为 `{}` |
+| `session.error` | Runner / Runtime 事件映射 | `{error:{type, message, retry_status?, upstream_status_code?}}` | 失败、耗尽、运行时/同步故障或同步警告，见 §6；不代表 `sandbox_sync_warning` 一定是失败 |
+| `session.deleted` | Session 服务 | `{}` | 软删除时写入 |
+| `span.model_request_start` | Runtime 事件映射 | `{}`（空 payload） | 每次模型请求尝试（含重试）开始前写；不是 turn/tool span |
+| `span.model_request_end` | Runtime 事件映射 | `{model_request_start_id, is_error:boolean, model_usage:{credits}}` | 模型请求成功时 `is_error:false` 并带本次 credits；失败时 `is_error:true`；`model_request_start_id` 关联该次尝试的 start 事件 |
+| `agent.message` | Runtime 事件映射 | `{content:[{type:"text", text}]}` | 每个模型 step 完成后一条完整文本（可能为空串；不保存模型原始 reasoning）。即使用 `event_deltas` 实时看流，也以这条持久事件为最终内容 |
+| `agent.thinking` | Runtime 事件映射 | `{}`（空 payload） | 仅当模型响应带 reasoning 时写入的占位标记，**不持久化思考文本**；可选增量帧若出现也不能用于回放历史 |
+| `agent.tool_use` | Runtime 事件映射 | `{name, input, evaluated_permission:"allow"}` | 每次实际进入执行的工具调用；`input` 为解析后的参数对象；若参数 JSON 无法解析则 `input` 为 `{_raw: 原始字符串前 2000 字符}`，且该工具不会真正执行，其错误作为随后 `agent.tool_result` 返回 |
+| `agent.tool_result` | Runtime 事件映射 | `{tool_use_id, content:[{type:"text", text}], is_error:boolean}` | **没有** `name` 或 `call_id`；`tool_use_id` 等于对应 `agent.tool_use` 事件 ID；执行错误时 `is_error:true` 且文本为错误说明。超长输出会被截断（见 §7） |
+
+实时 SSE 帧与 `GET /events` 的差异仅在于实时帧顶层的 `processed_at`（以及降序等分页字段）；payload 内的键（包括值为 `null` 的键）两边一致。没有 `session.created` 会话事件（创建只发 Webhook）、没有 `turn.created`、`tool_permission_denied`、审批/计划/子 Agent 事件；工具权限当前恒为 allow，没有交互式审批流。`inflight`/执行中的片段也不落库。
+
+## 6. Runner、Runtime 与失败语义
+
+### 6.1 turn 结束原因与错误映射
+
+| `stop_reason.type` | 触发 | turn 终态 |
+|---|---|---|
+| `end_turn` | 模型回复无待执行工具调用且非长度截断 | `completed` |
+| `max_tokens` | `finish_reason === "length"`（无工具调用；或有工具调用且全部执行完仍为 length）；工具参数因截断不合法时该调用不执行 | `completed` |
+| `max_turns` | 达到最大模型步数（`YANGCLOUD_MAX_STEPS`，默认 12；非正/非有限回退 12）且最后一步仍需或刚执行工具 | `completed` |
+| `budget_reached` | 发起下一次模型请求前 `model_credits >= budget.max_credit_cost`（软上限；检查点在步进前，最后一次请求可越过上限；`model_credits` 为 0 或预算 `null` 时不命中） | `completed` |
+| `cancelled` | 取消请求/中止信号；取消发生在模型输出正常结束落点（`end_turn`/`max_tokens`/`max_turns`）也会被改记为 `cancelled` | `cancelled` |
+| `retries_exhausted` | 可重试的模型失败在重试耗尽（或 `model_overloaded_error`）；对应 `session.error.error.type` 为 `model_overloaded_error` 或 `model_request_failed_error` | `failed` |
+| `error` | 其它模型错误、环境禁用网络、Runtime 崩溃/超时/协议错误、沙箱同步失败、同步或安装异常等 | `failed` |
+
+取消时不会写 `session.error`（同步回传失败的警告除外）。`budget_reached` 也不写错误事件。`session.error` 的 `error.retry_status` 目前为 `{type:"exhausted"}`（源码中未设置其它值）；`upstream_status_code` 只有模型/网关失败带有 HTTP 状态时才出现，且是字符串形式。
+
+### 6.2 `session.error.error.type` 取值
+
+| `type` | 阶段 | `message`（实际写入的文本） |
+|---|---|---|
+| `model_request_failed_error` | 模型目录/请求不可重试失败 | 目录缺失：`未找到模型 <key>。请到模型页刷新目录并在 Agent 中选择可用模型。`；其它为网关/Runtime 返回的错误文本 |
+| `model_overloaded_error` | 模型失败经重试耗尽或属于重试类/网关 HTTP 类 | 最后一次失败的错误文本；`retries_exhausted` 常见类别 |
+| `environment_network_disabled_error` | 执行前环境校验 | `该 Environment 禁用了沙箱网络。单机版模型请求经宿主机 Model Gateway 转发，禁用网络后沙箱无法连接 Gateway；请改用允许出网的环境（模型服务商仍由宿主访问，不使用沙箱网络）。` |
+| `runtime_timeout` | Runtime 超过墙钟上限（`YANGCLOUD_RUNTIME_WALL_MS`，默认 30 分钟；最小 30 秒） | `Agent Runtime 超过本轮最长执行时间，已终止。` |
+| `runtime_protocol_error` | Runtime 协议异常 | `Runtime 输出了非 NDJSON 内容：<前 200 字符>`、`Runtime 协议记录缺少 type。` 或 `持久化 Runtime 事件失败：<原因>` |
+| `runtime_crashed` | Runtime 无 `done` 帧退出 | `Agent Runtime 意外退出（exit_code <code>）。`（可附 stderr 截尾） |
+| `sandbox_sync_error` | turn 结束但工作区同步回持久存储失败（非取消场景） | `无法把沙箱工作区同步回持久存储：<err>` 等 |
+| `sandbox_sync_warning` | 取消场景下同步回传失败 | 仅作为警告事件写入，不把取消改成失败 |
+| `sandbox_unavailable` | 准备/运行 Runtime 的其它异常、运行时安装失败 | `无法准备或运行沙箱 Agent Runtime：<err>` 等外层包装文本；Runtime 安装失败也可能以带 `code: runtime_install_failed` 的 503 呈现 |
+| `environment_startup_failed_error` | Environment `startup_script` 本次启动失败 | `startup_script 本次启动失败（不阻断任务，本次启动不会重试）：…`；不阻断本轮执行 |
+
+Environment 的 `setup_script` 失败使本轮以 `error` 结束、不启动 Runtime；具体错误类型未在本页逐一断言。外层 HTTP 错误（如创建/请求校验）见 [错误参考](./api-errors.md)。
+
+### 6.3 模型重试与预算检查顺序
+
+- 每个 step 开始前：若已取消 → `cancelled`；若存在数值上限且 `spent >= cap` → `budget_reached`（Runtime 内部在请求前检查）。此后才发起模型请求并写 `span.model_request_start`。
+- 可重试判定：网关错误码或 HTTP 状态属于 `408`、`409`、`425`、`429`、`>=500`，或错误对象显式 `retryable`；响应体缺失（`empty_response`）、读流出错（`stream_read_error`）、无完整结果（`stream_incomplete`）、流内错误（`gateway_stream_error`）默认按可重试处理。
+- 失败写 `span.model_request_end`（`is_error:true`）与（经 Runtime/Runner 映射的）错误事件；若可重试且已重试次数 `< 2`：发出 `session.status_rescheduled`，等待 800 ms（首次）或 1600 ms（第二次），期间可被取消；随后 `resume` 写 `session.status_running` 并再次尝试（`span.model_request_start` 新的 ID）。每个 step 的同一模型调用最多尝试 3 次。
+- 重试耗尽或不可重试：`session.error` 写入最终错误，turn 以 `retries_exhausted` 或 `error` 结束。模型目录缺失等前置错误在 Runner 层直接形成 `model_request_failed_error`。
+- 模型调用成功：记 `span.model_request_end` 与 `session.usage` 内的累计 credits、`agent.message`；若有工具调用则逐个执行并写 `agent.tool_use` / `agent.tool_result`；工具全部返回后若 `finish_reason === "length"` 则 `max_tokens`，若已达最大步数则 `max_turns`，否则进入下一步。
+
+## 7. 工具调用关联、错误与截断
+
+- **关联键**：`agent.tool_use` 事件的 `id` 即随后 `agent.tool_result.tool_use_id`；按此配对，时间顺序、并行工具可能交错，不要按出现顺序假定一一相邻。`agent.tool_use.input` 为对象或 `{_raw}`，`agent.tool_result` 没有工具名。`evaluated_permission` 目前恒为 `"allow"`，没有拒绝事件。
+- **参数错误**：模型返回的工具参数不是合法 JSON 时仍会写 `agent.tool_use`（`input: {_raw: 原始参数前 2000 字符}`），工具不执行，结果 `is_error:true`。若同时 `finish_reason` 为 `length`，错误文本为 `模型输出达到单次最大长度，工具调用参数被截断，未执行。请把本次写入或命令拆成较小步骤后重试。`；否则为 `工具参数不是合法 JSON：<解析错误>`。
+- **不支持/未启用工具**：结果 `is_error:true`，文本 `不支持的客户端工具或当前 Agent 未启用：<name>`。工具集合以创建 Session 时冻结的快照为准（默认仅六核心工具）。
+- **取消**：turn 取消时，已完成或进行中的工具结果在事件与聊天历史中被改写为错误文本 `本轮执行已由用户停止，正在进行的命令已被终止。`（`is_error:true`）；已发出命令会被终止。
+- **截断阈值**：Runtime 对单个工具输出文本在 60,000 字符处截断并追加 `\n…（输出已截断）`；Runner 再按 60,000 字符截断后写入 `agent.tool_result`；写入聊天历史供后续模型使用的工具文本在 30,000 字符截断并追加 `\n…（截断）`，错误结果前加 `[tool error]\n`。因此事件中的工具输出与模型后续看到的文本可能长度不同。
+- **Skill 执行错误**（通过工具调用 Skills）：`缺少参数 name。请从可用技能列表中选择。`、`当前 Agent 未绑定名为 <name> 的可用技能。请从以下列表选择：<列表>`、`无法从沙箱安装目录加载技能 <name>：<err>`。工具实际在 Docker 沙箱 `/data` 内执行，已激活技能目录在沙箱内只读可读。
+
+## 8. 集成模式与常见错误
+
+### 8.1 推荐消费流程
+
+1. 创建 Session 并记录 `id`；先 `GET /sessions/:id/events` 读已有历史，记住最后一条持久事件 `id`。
+2. 用该 ID 作为 `Last-Event-ID` 连接 `/events/stream`（需要实时草稿时加 `event_deltas=agent.message,agent.thinking`），同时准备按 ID 去重。
+3. 发送 `user.message`；POST 返回的就是持久 `user.message` 事件。运行过程中收集 `session.status_running`、`agent.message`、`agent.tool_use`、`agent.tool_result`、`session.error`、`session.usage`、`session.status_idle` 等。
+4. 收到 `session.status_idle` 后，以其中 `stop_reason.type` 判定结果；如需精确金额/状态再 `GET /sessions/:id`。断线期间用 `GET /events?after_id=…` 补拉，再以最后持久 ID 续传。
+5. 同一事件可能同时从补拉与流到达；用 `id` 去重。不要把临时增量帧写入长期存储，最终文本取持久 `agent.message`。
+
+### 8.2 流式消费骨架（伪代码，示意）
+
+```text
+cursor = last_id_from(GET /sessions/:id/events?order=desc&limit=1)
+open stream with Last-Event-ID: cursor (optional event_deltas=agent.message,agent.thinking)
+for each frame:
+  if event == event_delta: append text to draft[frame.id] at delta.index   # 临时，不落库
+  else if event == event_start: remember frame.id -> frame.event.type
+  else:
+    persist_once(frame.id, frame)                                        # 持久事件
+    if frame.type in (agent.message, agent.thinking): drafts.pop(frame.id) # 以最终持久文本为准
+    if frame.type == session.status_idle: finish(frame.stop_reason.type)
+on disconnect: backfill GET /events?after_id=<last persisted id>&limit=100 (repeat with next_page)
+               reconnect with Last-Event-ID: <last persisted id>
+```
+
+上面的 `draft` 合并与退避重连是客户端模式建议，不是服务端保证的帧顺序或交付语义。
+
+### 8.3 常见失败
+
+| 状态 | 消息 / `code` | 场景 |
+|---|---|---|
+| 400 | `events 必须是非空数组。` | `events` 缺失/空/非数组 |
+| 400 | `busy_mode 只能是 reject 或 steer。` | 忙碌模式非法 |
+| 400 | `不支持的事件类型。` | `type` 不在七种白名单，或事件非对象 |
+| 400 | `user.message.content 必须是非空内容块数组。` / `content 块格式无效。` | 消息内容结构非法 |
+| 400 | `一个批次中仅支持一个 user.message。` | 同一 `events` 数组里放了多条用户消息 |
+| 400 | `system.message.content 必须是数组。` | 系统消息内容非数组 |
+| 400 | `limit 必须是 1–100 的整数。` | 历史读取 `limit` 越界/非整数 |
+| 400 | `无效的 event_deltas 类型：<d>。` | SSE 请求了未知增量类型 |
+| 400 | `无效的 Last-Event-ID。` | 续传头不是 `evt_…` |
+| 404 | `Session 不存在。` | 读写/SSE 的 Session 不存在、跨工作区、已软删；写接口遇到已归档也 404 |
+| 404 | `after_id 不存在。` / `before_id 不存在。` / `Last-Event-ID 不存在。` | 游标 ID 不属于本会话或已被清理 |
+| 404 | `图片附件不存在或无权访问。`（`attachment_not_found`） | 图片 `source.type=file` 的 `file_id` 无效 |
+| 409 | `Session 当前正在运行一个 turn，…` 或终端占用（`terminal_active`） | 见 §2.1；等待 turn 结束/关闭终端，或按需改用 `user.interrupt`/取消 |
+| 409 | `已归档的 Session 不能接收用户消息。` 等 | 归档/软删后 `Session` 不可写（本接口读 Session 时归档已被 `sessionForWrite` 视作 404） |
+
+如果写入的 `user.message` 返回 `200` 不等于执行成功：它只说明事件被接受并已排程（或已写入事件历史）；是否执行、是否失败、花费多少以随后的持久事件与 `GET /sessions/:id` 为准。没有针对单个事件的“查询执行状态”接口，也没有撤回已写入历史事件或已发生费用的接口。
+
+## 9. 边界提醒
+
+- 只实现了文本与图片输入；音频/视频/文档块会以 `unsupported_content_block` 拒绝。远程图片 URL 不支持。
+- 只实现了标准事件流；兼容输入（`user.tool_confirmation`、`user.tool_result`、`user.custom_tool_result`、`user.define_outcome`）没有对应的执行/审批/结果注入逻辑，`busy_mode: "steer"` 不是注入。不要据此宣称可人工审批工具或中途接管。
+- 不使用 `event_deltas` 就没有任何实时 token；`agent.thinking` 的持久事件不含思考文本。不要把未声明的 `reasoning` 字段当成已保存。
+- 用量是近似快照口径（单次模型金额按上游列表成本/缓存目录估算并向下取整到两位），不是结算账单；`session.usage` 事件只在模型费用大于 0 时写入。终态后请以会话对象 `usage.total_credits` 为准。
+- 事件历史不会因为归档/软删除而擦除（归档可继续读取，软删后查询见 Session 接口的 404 规则）；本页不承诺保留期限或外部清理能力，也未实现事件删除 API。安全边界见 [安全模型](./security-model.md) 与 [API 与运行边界](./api-boundaries.md)。

@@ -1,0 +1,379 @@
+# Sessions 参考
+
+> 基线 v4.2.0 · 2026-12-20 · 本页覆盖 Session 的创建、查询、更新、取消、归档、删除、状态机、预算与用量字段，以及控制台终端与 turn 的互斥关系。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [事件与流式](./api-events-and-streaming.md) · [会话可靠性](../guide/session-reliability.md) · [Agent 参考](./api-agents.md)。
+
+Session 是对话与执行的历史容器：它绑定一枚冻结的 Agent 快照、一个 Environment、可选的记忆库和预算。用户消息不是直接打到 Session 上的孤立接口，而是以事件写入（`POST /sessions/:id/events`），由后台 Runner 在每会话 Docker 沙箱中执行成 turn。本页只描述 Session 资源本身；事件的输入、历史分页、SSE 与运行时错误细节见 [事件与流式](./api-events-and-streaming.md)。实现见 `server/src/routes/cloud/sessions.ts`、`server/src/services/session-service.ts`、`server/src/serialize.ts` 与 `server/src/runner.ts`。
+
+## 1. 最短生命周期
+
+```bash
+BASE=http://127.0.0.1:4310
+API_KEY="<控制台创建的 API Key>"
+AGENT_ID="agent_<24 位十六进制占位>"
+# 1) 创建 Session（200）
+curl -s -X POST -H "Authorization: Bearer $API_KEY" -H 'Content-Type: application/json' \
+  -d '{"agent":"'"$AGENT_ID"'","title":"整理周报","budget":{"type":"limit","max_credit_cost":"5.00"}}' \
+  "$BASE/api/v1/cloud/sessions"
+# 2) 记录返回的 id（sess_…）到 SESSION_ID，然后在事件接口发送消息
+curl -s -X POST -H "Authorization: Bearer $API_KEY" -H 'Content-Type: application/json' \
+  -d '{"events":[{"type":"user.message","content":[{"type":"text","text":"列出工作区文件并总结"}]}]}' \
+  "$BASE/api/v1/cloud/sessions/$SESSION_ID/events"
+# 3) 查询会话状态与用量快照
+curl -s -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/sessions/$SESSION_ID"
+# 4) 需要中止当前运行时
+curl -s -X POST -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/sessions/$SESSION_ID/cancel"
+```
+
+新建 Session 的初始状态为 `idle`，不会自启动。发送 `user.message` 后，若当时没有活跃 turn，会立即创建一个 `queued` 的 turn 并异步调度 Runner；HTTP 响应返回事件对象，不等待模型执行完成。执行进度通过 `GET /sessions/:id` 的状态字段或事件流观察。
+
+下文假设 `BASE`、`API_KEY`、`SESSION_ID` 已设置；响应里的 ID、时间与 `_ui` 值均为示意占位。用 Cookie 登录时把 `-H "Authorization: Bearer $API_KEY"` 换成 `-b yc.cookies`。
+
+## 2. Session 对象字段
+
+`sessionPublic` 用于创建、读取、更新、归档和列表中的每一项。下列键都会出现（除特别注明），默认值由序列化层补齐。
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `id` | string | `sess_` + 24 位十六进制 |
+| `type` | string | 固定 `"session"` |
+| `agent` | object | 冻结快照的嵌套 Agent 视图，见 §2.2；不是完整的 `publicAgent` |
+| `environment_id` | string \| null | 绑定的 Environment ID，形如 `env_…`；创建时总会解析出一个可用环境 |
+| `title` | string | 标题，缺省 `""`；任何接口写入时裁剪到 200 字符；首条用户消息在缺省标题时自动命名（见 §3） |
+| `status` | string | 当前状态：`idle`、`queued`？不——持久状态见 §4；已软删的行读取时显示 `terminated`，但软删后正常读取为 404 |
+| `metadata` | object | 调用方元数据，创建/更新时原样 JSON 化存储（不做类型校验），读取时解析失败回退 `{}` |
+| `resources` | array | 调用方传入的资源引用列表，原样存取，默认 `[]`；其中 `{type:"memory_store", memory_store_id}` 会被校验记忆库存在并参与记忆注入，其它元素仅存储 |
+| `vault_ids` | array | 仅存储的 ID 列表，默认 `[]`；当前没有公开 Vault API 或对应执行逻辑 |
+| `deployment_id` | null | 固定 `null`；部署运行产生的会话目前不在公开 Session 对象上回填 |
+| `outcome_evaluations` | array | 固定 `[]` |
+| `stats.active_seconds` | integer | 本 Session 历次 turn 实际运行墙钟秒数累计（每次 turn 结束时 `Math.round` 后累加），取整显示 |
+| `stats.duration_seconds` | integer | 从 `created_at` 到当前时刻的墙钟秒数（`Math.max(0, floor((now − created_at)/1000))`，动态计算）。它随时间增长，不等于运行时长，也不是活跃时间 |
+| `environment_variables` | object | 创建时的附加映射，默认 `{}`；原样存取，当前公开文档不宣称注入能力，按 [边界](./api-boundaries.md) 理解 |
+| `archived_at` | string \| null | 归档时间，未归档为 `null` |
+| `created_at` / `updated_at` | string | ISO 8601 UTC；消息入队、turn 状态变更、更新字段、归档都会刷新 `updated_at` |
+| `usage` | object | 用量快照 `{model_credits, sandbox_runtime_credits, tool_credits, total_credits}`，见 §6 |
+| `stop_reason` | object \| null | 最近一次结束的原因，形如 `{"type":"end_turn"}`；未运行过为 `null`（见 §4.3） |
+| `memory_store_id` | string \| null | 绑定的主记忆库 ID（`memstore_…`），未绑定为 `null` |
+| `budget` | object \| null | 形如 `{"type":"limit","max_credit_cost":"5.00"}`，未设置为 `null`，见 §6 |
+| `last_message_at` | string \| null | 最近一次有 turn 出队/完成执行时刷新；创建后尚无任何 turn 时为 `null` |
+| `input_tokens` / `output_tokens` | integer | 累计模型 token（由每次模型结果累加），初始 `0` |
+| `_ui` | object | 控制台展示辅助，不建议程序依赖，见 §2.3 |
+
+### 2.1 嵌套 Agent（`session.agent`，`nestedAgent`）
+
+```json
+{
+  "id": "agent_0123456789abcdef01234567",
+  "type": "agent",
+  "version": 2,
+  "name": "示例 Agent",
+  "description": "示例",
+  "model": { "id": "<模型 key>", "effective_context_window": 64000 },
+  "system": "你是示例助手。",
+  "tools": [{ "type": "agent_toolset_20260401", "enabled_tools": ["Bash", "Read", "Write", "Edit", "Glob", "Grep"] }],
+  "skills": [],
+  "mcp_servers": []
+}
+```
+
+| 字段 | 说明 |
+|---|---|
+| `id`、`name`、`description` | 取自冻结快照；`description` 缺省 `""` |
+| `type` | 固定 `"agent"` |
+| `version` | 快照版本号（创建会话时 Agent 的版本或指定版本），缺省 1 |
+| `model.id` | 冻结快照的模型 key |
+| `model.effective_context_window` | `快照 context_window || 模型目录 context_window || 0` |
+| `system` | 快照系统提示，缺省 `""`；运行期为空才回退默认提示 |
+| `tools` | 同 Agent 的 `agentToolset` 规则：空/缺失显示默认六工具，非空原样 |
+| `skills` / `mcp_servers` | 解码后的数组，缺省 `[]` |
+
+`session.agent` 不包含 Agent 的 `metadata`、`multiagent`、`archived_at`、时间戳、顶层 `effort`/`context_window` 或 `_ui`；`version` 在这里是嵌套 Agent 的版本号（与顶层无同名冲突）。快照原样冻结在创建时，之后 Agent 更新不会改变已经存在的 Session。
+
+### 2.2 快照回退
+
+读取 Session 时若 `agent_snapshot` 无法解析（不应在新会话发生），会回退读取当前 `agents` 表中的该 Agent 行；仍无则用最小占位 `{id, name:"未知智能体", model, system_prompt:""}`。这是容错行为，不应作为修改历史会话配置的手段。
+
+### 2.3 `_ui` 展示辅助
+
+| `_ui` 字段 | 说明 |
+|---|---|
+| `model_key`、`model_name`、`provider_name` | 由会话模型 key 与当前目录展示名派生；无目录信息时回退模型 key/空串 |
+| `color`、`icon` | 取冻结快照的展示色与图标名，缺省 `emerald` / `bot` |
+| `agent_name` | 冻结快照的 Agent 名称，缺省空串 |
+| `active_seconds_raw` | 未取整的 `active_seconds` 累计秒数 |
+
+`_ui` 可能随控制台演进；程序应读取 §2 的顶层字段。
+
+## 3. 创建：`POST /sessions`
+
+请求体（JSON）字段：
+
+| 字段 | 必填 | 规则与默认 |
+|---|---|---|
+| `agent` | 是 | Agent ID 字符串，或对象 `{ "id": "agent_…", "version": 可选整数 }`。缺失/假值返回 `400` `缺少必填字段 agent。`。Agent 不存在/跨工作区 `404` `Agent 不存在。`；已归档 `409 conflict_error` `不能使用已归档的 Agent 创建 Session。`；指定 `version` 不存在 `404` `Agent 版本不存在。` |
+| `environment_id` | 否 | 显式给定时必须属于当前工作区且未归档，否则 `404` `Environment 不存在。`。省略时取当前工作区 `is_default=1` 且未归档、按 `created_at ASC` 的第一条；没有可用环境返回 `400` `当前工作区没有可用环境，请先创建一个环境。` |
+| `title` | 否 | 若出现且不是字符串（包括 `null`、数字）则 `400` `title 必须是字符串。`；保存时 `(title || "").slice(0,200)` |
+| `budget` | 否 | 省略或显式 `null` 都保存为 `null`。非 `null` 时必须是对象，`type === "limit"` 且 `Number(max_credit_cost) > 0`，否则 `400` `budget 格式无效，应为 {type:"limit",max_credit_cost:"100.00"} 或 null。`。满足条件的对象整体 JSON 保存（多余键也保留，值不强制为数字字符串）；`max_credit_cost` 为纯软上限，见 §6 |
+| `memory_store_id` | 否 | 显式给定时必须属于当前工作区，否则 `404` `Memory Store 不存在。`。省略时取 `resources` 数组中首个 `{type:"memory_store"}` 的 `memory_store_id`，再没有则 `null` |
+| `resources` | 否 | 数组，默认 `[]`。其中每个 `type === "memory_store"` 且带非空 `memory_store_id` 的元素都会校验该记忆库存在（否则 `404 Memory Store 不存在。`）；其它内容原样保存，不校验类型 |
+| `metadata` | 否 | 默认 `{}`，`JSON.stringify(b.metadata || {})`，不做对象类型校验 |
+| `environment_variables` | 否 | 默认 `{}`，原样 JSON 保存 |
+| `vault_ids` | 否 | 默认 `[]`，原样 JSON 保存 |
+
+其它创建请求字段（如顶层 `model`、`system`、`tools`、`status`）不在处理范围，会被忽略；模型与系统提示来自冻结的 Agent 快照。
+
+创建时的写入顺序：插入 Session（初始 `status = 'idle'`、`model = 快照.model || Agent.model`、各计数为 0、`tool_credits = '{}'`、`agent_version = 快照.version || 1`、`stop_reason = null`、`archived_at = null`），然后发送 `session.created` Webhook。**没有名为 `session.created` 的会话事件**写入 `events` 表，也没有 turn 被创建。成功为 `200`（不是 `201`），返回 `sessionPublic`。
+
+```bash
+curl -s -X POST -H "Authorization: Bearer $API_KEY" -H 'Content-Type: application/json' \
+  -d '{"agent":{"id":"'"$AGENT_ID"'","version":1},"title":"周报整理","budget":{"type":"limit","max_credit_cost":"5.00"},"metadata":{"source":"script"}}' \
+  "$BASE/api/v1/cloud/sessions"
+```
+
+```json
+{
+  "id": "sess_0123456789abcdef01234567",
+  "type": "session",
+  "agent": { "id": "agent_0123456789abcdef01234567", "type": "agent", "version": 1, "name": "示例 Agent", "description": "示例", "model": { "id": "<模型 key>", "effective_context_window": 64000 }, "system": "你是示例助手。", "tools": [{"type": "agent_toolset_20260401", "enabled_tools": ["Bash", "Read", "Write", "Edit", "Glob", "Grep"]}], "skills": [], "mcp_servers": [] },
+  "environment_id": "env_0123456789abcdef01234567",
+  "title": "周报整理",
+  "status": "idle",
+  "metadata": { "source": "script" },
+  "resources": [],
+  "vault_ids": [],
+  "deployment_id": null,
+  "outcome_evaluations": [],
+  "stats": { "active_seconds": 0, "duration_seconds": 0 },
+  "environment_variables": {},
+  "archived_at": null,
+  "created_at": "2026-12-20T08:00:00.000Z",
+  "updated_at": "2026-12-20T08:00:00.000Z",
+  "usage": { "model_credits": 0, "sandbox_runtime_credits": 0, "tool_credits": {}, "total_credits": 0 },
+  "stop_reason": null,
+  "memory_store_id": null,
+  "budget": { "type": "limit", "max_credit_cost": "5.00" },
+  "last_message_at": null,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "_ui": { "model_key": "<模型 key>", "model_name": "示例模型", "provider_name": "<provider 展示名>", "color": "emerald", "icon": "bot", "agent_name": "示例 Agent", "active_seconds_raw": 0 }
+}
+```
+
+### 3.1 首条消息自动标题
+
+若 Session 的 `title` 为空串或 `新会话`、`新的会话`、`Untitled` 之一，且这是该 Session 的**第一条**用户消息（数据库尚无任何聊天消息），发送 `user.message` 时会把标题自动设为消息文本（图片块替换为 `[图片附件]`）折成单行空白后取前 48 个字符；文本为空则用 `新会话`。自动标题只发生一次：已有聊天记录或标题不是上述默认值时不覆盖。发送后会产生 `session.updated` 事件（payload 为 `{title}`）与 `session.updated` Webhook。细节见 [事件与流式](./api-events-and-streaming.md)。
+
+## 4. 状态、turn 与执行语义
+
+### 4.1 Session 持久状态
+
+| `status` | 含义 | 进入方式 | 离开方式 |
+|---|---|---|---|
+| `idle` | 空闲，可接收新的 `user.message` 创建 turn，可归档/删除 | 创建时；turn 终态 finalize 时（`WHERE archived_at IS NULL`） | 有 turn 开始或重试时变为 `running` / `rescheduling` |
+| `running` | 有 turn 正在执行（包括模型/工具步骤进行中） | Runner 认领 queued turn 时；模型重试的 `resume` 时 | 进入重试等待→`rescheduling`；终态→`idle`（或归档情况下保持原状态） |
+| `rescheduling` | 当前 turn 的一次模型请求失败但可重试，正在等待退避（800 ms 或 1600 ms） | Runtime 发出 `reschedule` 记录时 | 重试发起时 `resume`→`running`；取消或耗尽→终态流程→`idle` |
+| `terminated` | 软删除时将状态写为 `terminated`；列表的 `statuses` 过滤允许该值，但所有查询接口始终带 `deleted_at IS NULL`，正常 API 看不到软删行 | `DELETE /sessions/:id` | 无（不可恢复） |
+
+`canceling` **不是**数据库状态：它只出现在 `POST /sessions/:id/cancel` 的响应体里。取消是异步的，请求返回后 Session 仍可能短暂显示 `running`，直到 Runner 在步骤/工具/Runtime 边界响应中止并完成 finalize 才回到 `idle`（`stop_reason.type` 通常是 `cancelled`）。归档不改写 `status`。
+
+### 4.2 turn 与忙碌判定
+
+- 一个 turn 对应 `turns` 表中的一行：创建为 `queued`；Runner 认领后 `running`；最终为 `completed`、`failed` 或 `cancelled`。
+- “活跃 turn”（`activeTurn`）定义为该 Session 下 `status IN ('queued','running')` 的最新一条。重试等待期间 turn 本身仍是 `running`，Session 状态是 `rescheduling`。
+- 当 `activeTurn` 存在时：`POST /sessions/:id/events` 发送新的 `user.message` 默认返回 `409`（`busy_mode` 缺省 `reject`）；`cancel` 返回 `202` 并请求取消；归档/删除因 Session 非 `idle` 或存在活跃 turn 被拒（`409`）。
+- 若 Session 处于 `idle` 且没有活跃 turn，新的 `user.message` 原子地创建一个 `queued` turn、记录用户消息到聊天历史并调度 Runner（约 25 ms 后 `drain`）。响应中的 `data` 只包含持久事件对象；turn ID 不在响应体里公开返回（内部行是 `turn_…`，通常从后续事件/调试获得）。
+- 一个 turn 的结束原因（`RuntimeStopReason`）只能是：`end_turn`、`max_tokens`、`max_turns`、`budget_reached`、`cancelled`、`error`、`retries_exhausted`。终态映射：`cancelled`→turn `cancelled`；`error`/`retries_exhausted`→turn `failed`；其余→turn `completed`。用户取消若在 `end_turn`/`max_tokens`/`max_turns` 落点时被观察到，会被改记为 `cancelled`。
+- 一次 turn 中模型请求最大步数来自 `YANGCLOUD_MAX_STEPS`（默认 12）；达到步数上限且最后一步仍在调用工具时以 `max_turns` 结束。
+
+### 4.3 `stop_reason.type`
+
+| 值 | 含义 |
+|---|---|
+| `end_turn` | 模型正常结束、没有待执行工具调用 |
+| `max_tokens` | 单次模型输出因长度被截断（`finish_reason === "length"`）；若截断发生在工具调用参数上，该调用按参数解析错误回给模型后结束 |
+| `max_turns` | 达到最大步数，或最后一步仍有待执行工具调用 |
+| `budget_reached` | 预算上限检查命中：在下一步/新 turn 前 `model_credits >= max_credit_cost`，不再发起模型请求 |
+| `cancelled` | 收到取消（turn 的 `cancel_requested` 或中止信号）；运行中的工具会被终止 |
+| `error` | 本轮因非可重试模型错误、环境/网络/运行时失败等终止 |
+| `retries_exhausted` | 模型请求失败经重试后仍失败，或错误为可重试类别；`session.error` 中通常伴随 `model_overloaded_error` |
+
+新 Session 的 `stop_reason` 为 `null`；每次 turn finalize 后原子更新为 `{"type": <stop>}`。归档后再结束的 turn 由于 `WHERE archived_at IS NULL` 不会覆盖 Session 行，但归档要求 Session 先处于 `idle`，故正常 API 流程不会看到“归档中还有活跃 turn”的新终态。
+
+### 4.4 失败与重试（概览）
+
+模型请求失败时 Runtime 会发送 `model_failed`，并在可重试且重试次数未满 2 次时发送 `reschedule`，等待 800 ms（首次重试）/ 1600 ms（第二次重试）后 `resume`，因此每个模型请求最多尝试 3 次（初始 + 2 次重试）。期间会话状态在 `rescheduling` 与 `running` 间切换并写入相应事件。只有 `user.interrupt` 或 `cancel` 请求可中止等待。重试耗尽后 Runtime 返回 `retries_exhausted`（错误类别为可重试或网关 HTTP 错误）或 `error`，Runner 写入 `session.error`，其中 `error.type` 可能是 `model_overloaded_error`、`model_request_failed_error`，可带 `retry_status.type = "exhausted"` 与 `upstream_status_code`（字符串形式的上游数值状态，仅在有 HTTP 状态时出现）。预算上限命中时 `session.error` 不会作为失败写入。完整事件形态与错误码见 [事件与流式](./api-events-and-streaming.md)。
+
+### 4.5 取消、归档、删除前置条件速查
+
+| 操作 | 路由 | Session 必须 | 活跃 turn | 活跃控制台终端 | 成功响应 |
+|---|---|---|---|---|---|
+| 取消 | `POST /sessions/:id/cancel` | 存在、未删除、未归档 | 有则 `202` 并请求取消；无则 `200`（见下） | 无要求 | `{id,type:"session",status:"canceling"}`；活跃时 `202`，否则 `200` |
+| 归档 | `POST /sessions/:id/archive` | `status === "idle"` | 必须无 | 必须无（否则 `409 code terminal_active`） | `200` 与更新后的 `sessionPublic` |
+| 删除 | `DELETE /sessions/:id` | 未归档；`status === "idle"` | 必须无 | 必须无（否则 `409 code terminal_active`） | `200` `{id,type:"session",deleted:true}` |
+
+对已归档会话或已删除会话，写接口（更新、取消、归档、提交事件）都因 `sessionForWrite` 返回 `404 Session 不存在。`；`GET /sessions/:id` 对已归档仍返回 `200`，对已删除返回 `404`。取消空闲会话虽然返回 `200` 与 `status:"canceling"`，但不会修改数据库也不创建事件，随后的 `GET` 仍是 `idle`；Promise 客户端不要把它当真实状态。
+
+## 5. 查询、更新与删除接口
+
+### 5.1 `GET /sessions` 列出会话
+
+使用 Cloud 通用分页（`limit` 1–100 默认 20；`page` 为数值 offset，默认 0），返回 `{data:[sessionPublic], first_id, last_id, has_more, next_page, total}`。
+
+| 查询参数 | 规则 |
+|---|---|
+| `include_archived` | 仅当值严格为 `true` 时包含已归档会话；缺省隐藏（`archived_at IS NULL`）。**已软删会话无论何种参数都不出现**（始终 `deleted_at IS NULL`） |
+| `statuses` / `statuses[]` | 可逗号分隔写在 `statuses=idle,running`，也可重复或使用 `statuses[]=idle&statuses[]=running`；拆分后去空白与空值。每个值必须属于 `running`、`idle`、`rescheduling`、`terminated`，否则 `400` `无效的 status 过滤值：<值>`；多个值为 AND 内的 OR（`status IN (…)`） |
+| `agent_id` | 相等过滤 |
+| `environment_id` | 相等过滤 |
+| `memory_store_id` | 相等过滤 |
+| `created_at[gt]`、`created_at[gte]`、`created_at[lt]`、`created_at[lte]` | 字符串比较（ISO 8601 UTC 可直接用）；与数据库 `created_at` 比较 |
+| `order` | 默认 `desc`；仅接受 `asc` / `desc`（内部转小写比较），否则 `400` `order 只能是 asc 或 desc。`；排序 `created_at <ORDER>, rowid <ORDER>` |
+
+```bash
+curl -s -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/sessions?statuses=idle,running&order=desc&limit=20&page=0"
+```
+
+### 5.2 `GET /sessions/:id` 读取会话
+
+不存在、其它工作区或已软删：`404 not_found_error` `Session 不存在。`；已归档可读。成功返回 `sessionPublic`。
+
+```bash
+curl -s -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/sessions/$SESSION_ID"
+```
+
+### 5.3 `POST /sessions/:id` 更新会话（`POST`，不是 `PATCH`）
+
+只接受三个可变字段：
+
+| 字段 | 规则 |
+|---|---|
+| `title` | 出现时取 `String(b.title).slice(0,200)`；不要求先判类型，`null`/数字会被转成字符串；未提供保持原值 |
+| `metadata` | 出现时直接 `JSON.stringify(b.metadata)`，不做对象校验；之后读取可得到任意 JSON 值或 `{}`（解析失败回退） |
+| `budget` | `null` 清除预算；否则须非空对象、`type === "limit"` 且 `Number(max_credit_cost) > 0`，满足则整体 JSON 保存，否则 `400` 同上预算消息。预算降低不会中断进行中的模型请求，只影响后续检查 |
+
+若控制台终端正在连接该沙箱（`hasActiveTerminal`）且请求体出现了 `budget` 字段（即使想设为 `null`），返回 `409 conflict_error`、`code: "terminal_active"`、消息 `控制台终端正在使用这个沙箱；终端期间仅允许修改会话标题等元数据，不能修改预算。请先关闭终端。`。标题与元数据在终端活跃时仍可修改。
+
+其他字段（`status`、`agent`、`environment_id` 等）会被忽略。更新总是刷新 `updated_at`，并**无论是否改了标题**都追加一个 `session.updated` 事件、发送 `session.updated` Webhook；该事件的 payload 只含 `{title: 当前标题}`，不包含也看不出预算或元数据的变化。成功返回 `200` 与新的 `sessionPublic`。
+
+```bash
+curl -s -X POST -H "Authorization: Bearer $API_KEY" -H 'Content-Type: application/json' \
+  -d '{"title":"周报整理（修订）","budget":{"type":"limit","max_credit_cost":"2.50"}}' \
+  "$BASE/api/v1/cloud/sessions/$SESSION_ID"
+# 清除预算
+curl -s -X POST -H "Authorization: Bearer $API_KEY" -H 'Content-Type: application/json' \
+  -d '{"budget":null}' "$BASE/api/v1/cloud/sessions/$SESSION_ID"
+```
+
+### 5.4 `POST /sessions/:id/cancel` 请求取消
+
+对未删除、未归档的会话调用。若存在活跃 turn（`queued` 或 `running`），服务端将 turn 标记 `cancel_requested=1` 并触发中止信号，返回 `202`；若没有活跃 turn 但 Session 状态不是 `idle`（例如残留的 `rescheduling`），也会调用取消路径，但仍按“无活跃 turn”返回 `200`。空闲会话返回 `200` 且不修改任何数据。
+
+响应体固定：
+
+```json
+{ "id": "sess_0123456789abcdef01234567", "type": "session", "status": "canceling" }
+```
+
+- HTTP `202` 只表示取消请求已受理，不表示 turn 已经停止。取消在模型请求、重试等待、工具执行或 Runtime 边界生效；进行中的工具结果会带错误文本 `本轮执行已由用户停止，正在进行的命令已被终止。`，随后终态 `stop_reason` 通常为 `cancelled`。
+- 若请求在模型已正常产生最终回答后到达，finalize 会把 `end_turn` 改记为 `cancelled`（仅在观察到取消时）；`budget_reached`、`error`、`retries_exhausted` 不被改写。
+- 取消不删除历史事件或聊天记录；之后会话回到 `idle` 可继续发送新消息。没有暂停/恢复接口。
+
+```bash
+curl -s -i -X POST -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/sessions/$SESSION_ID/cancel"
+```
+
+### 5.5 `POST /sessions/:id/archive` 归档
+
+要求会话未删除、未归档且 `status === "idle"`、无活跃 turn，否则 `409 conflict_error` `只有空闲（idle）的 Session 可以归档。请等待当前 turn 完成或取消后再试。`。若终端活跃返回 `409` `请先关闭控制台终端并等待工作区同步，再归档 Session。`，`code: "terminal_active"`。
+
+成功时设置 `archived_at` 与 `updated_at`，追加 `session.updated` 事件（payload 含 `archived_at`），发送 `session.archived` Webhook，尽力停止沙箱（`stopSandbox`，失败被忽略），返回 `200` 与 `sessionPublic`。归档不改变 `status`（仍为 `idle`），不删除消息/事件/工作区文件。归档后：默认列表隐藏、`include_archived=true` 可见、`GET` 可读；更新、取消、发消息、删除均因 `sessionForWrite` 得到 `404`；不能取消归档。
+
+```bash
+curl -s -X POST -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/sessions/$SESSION_ID/archive"
+```
+
+### 5.6 `DELETE /sessions/:id` 软删除
+
+只允许未归档且 `status === "idle"`、无活跃 turn 的会话；否则 `409`（已归档专属消息 `已归档的 Session 不能删除。`；非空闲消息 `只有空闲的 Session 可以删除。`）。终端活跃时 `409` `请先关闭控制台终端并等待工作区同步，再删除 Session。`，`code: "terminal_active"`。
+
+成功时写 `deleted_at`、把 `status` 置 `terminated`、刷新 `updated_at`，追加 `session.deleted` 事件（payload `{}`），发送 `session.deleted` Webhook，尽力停止沙箱并返回 `200`：
+
+```json
+{ "id": "sess_0123456789abcdef01234567", "type": "session", "deleted": true }
+```
+
+删除是软删除：数据库行仍保留以维持历史引用，规范宿主工作区目录也保留（源码注释明确 canonical host workspace is retained）；但所有读写在 `findSession`/`sessionForWrite` 层都会返回 `404 Session 不存在。`，且无法通过 API 恢复。会话容量与磁盘清理不在本页承诺范围内。
+
+```bash
+curl -s -X DELETE -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/sessions/$SESSION_ID"
+```
+
+## 6. 预算、用量与统计字段
+
+### 6.1 `budget` 是软上限
+
+`budget` 的合法形态是非空对象且 `type === "limit"`、`Number(max_credit_cost) > 0`；服务端保存整个对象，读取时解析回对象或 `null`。
+
+- 检查点：Runner 在开始执行 turn 前、以及 Runtime 在每一步发起模型请求前，比较当前累计 `model_credits` 与 `max_credit_cost`。`model_credits >= max_credit_cost` 时不再发起下一次模型请求，以 `budget_reached` 结束。
+- 由于模型调用费用只有在请求返回后才记账，**最后一次调用可以把累计值推过上限**，超出量不受限；因此不能把 `budget` 当作财务硬封顶。需要硬性封顶时应在更外层按账本/余额另做限制与预留。
+- 预算只约束模型费用累计：`sandbox_runtime_credits` 与 `tool_credits` 目前不计入该上限判断（它们目前也不计费，见下）。重试与后续新消息产生的费用都累计到同一会话的 `model_credits`，不会重置。
+- 更新/清除预算只影响后续检查点，不会中断正在等待返回的模型请求，也不会回滚已经发生的费用。
+
+### 6.2 用量对象与计算口径
+
+`usage` 是会话行上的快照，不是实时聚合查询：
+
+| 字段 | 含义 | 当前行为 |
+|---|---|---|
+| `model_credits` | 模型费用累计 | 每次成功模型返回时按本次费用入账并累加；单价换算约定 1 credit 对应 USD $0.01 list cost，单次金额向下取整到两位，使用上游 `usage.list_cost_usd`，缺失时按缓存目录估算 |
+| `sandbox_runtime_credits` | 沙箱运行费用 | 目前恒为 0（未计费） |
+| `tool_credits` | 工具分项费用对象 | 目前恒为 `{}`；保留该键 |
+| `total_credits` | 总费用快照 | 每次模型记账时更新为 `model_credits + sandbox_runtime_credits`（当前即模型累计）；**读取时以该字段为准**，不要自行相加 span 事件里的分项或猜测其它费用 |
+
+其它用量字段：`input_tokens`、`output_tokens` 只累加模型返回的输入/输出 token（系统内部还会把缓存输入、推理 token 等写入 `usage_ledger`，但不在 Session 对象上单列）。每次模型调用后，Runner 在终态 faseemits `session.usage` 事件（仅当 `model_credits > 0` 时）供流式客户端观察；`span.model_request_end` 事件带单次 `model_usage.credits` 或失败时 0。`usage` 的最终准确值以 `GET /sessions/:id` 的字段为准，SSE 断线或漏收事件后应重新拉取。
+
+目前没有真实支付、发票或在线结算接口；`usage_ledger` 保留原始请求级用量用于核对，但由于取整与估算，不能承诺与账单逐分一致。
+
+### 6.3 统计与时间
+
+- `created_at`、`updated_at`、`last_message_at` 为 ISO 字符串；`last_message_at` 在 turn 出队/入队及 finalize 时更新，尚未运行过时为 `null`。
+- `stats.active_seconds` 在每次 turn 终态时增加 `Math.round((now − turn.started_at)/1000)`，含重试等待与工具运行墙钟；读取时再 `Math.round`。它不是 token 计费时长，也不包含排队等 Runner 准入的时间（turn `started_at` 在认领时设置）。
+- `stats.duration_seconds` 每次序列化按当前时间减 `created_at` 计算，永远随时间增长；它不是本次或累计运行时间。需要运行耗时时用 `active_seconds`。
+
+## 7. 控制台终端、Runner 与排队
+
+- 每个 Session 的 `/data` 工作区同一时刻只能由 Agent turn 或控制台沙箱终端之一修改。终端活跃期间（`hasActiveTerminal`），提交事件、归档/删除、以及更新中的 `budget` 字段会被 `409 code terminal_active` 拒绝；Runner 也不会启动该会话的 queued turn，直到终端关闭并完成工作区同步。
+- 目录规范是 `data/workspaces/<session id>/` 的宿主投影，由 Runner 在 turn 前后与每会话 Docker 命名卷同步；控制台终端也通过同一套同步与权威标记读写。API 客户端不能直接挂载该路径。
+- 路由内看到的“忙”不等于“立即执行”：Runner 受进程级活动 turn 并发上限控制，可排队的 queued turn 会等待准入；此时 Session 状态仍为 `idle` 直到 turn 被认领为 `running`（turn 创建后已是 `queued`，因此新消息会被 `409`拒绝而不是悄悄堆叠）。没有公开的排队位置字段，也没有“列出 turns”的公开接口；请以会话状态、事件和 `stop_reason` 为准。
+- 服务进程崩溃恢复属于控制面内部行为：重启后会恢复 interrupted turn 的检查点并按需重新执行，公开的 Session 字段和事件类型没有为此新增接口或状态值；不要依赖未公开的崩溃计数或中间恢复事件。
+
+## 8. 错误与校验汇总
+
+| 状态 | `error.type` | 消息 / `code` | 触发 |
+|---|---|---|---|
+| 400 | `invalid_request_error` | `缺少必填字段 agent。` | 创建缺少 `agent` |
+| 400 | `invalid_request_error` | `当前工作区没有可用环境，请先创建一个环境。` | 未指定环境且无默认可用环境 |
+| 400 | `invalid_request_error` | `title 必须是字符串。` | 创建时 `title` 非字符串 |
+| 400 | `invalid_request_error` | `budget 格式无效，应为 {type:"limit",max_credit_cost:"100.00"} 或 null。` | 创建/更新预算形态非法 |
+| 400 | `invalid_request_error` | `limit 必须是 1–100 的整数。` / `无效的 page 游标。` | 列表分页参数非法 |
+| 400 | `invalid_request_error` | `无效的 status 过滤值：<值>` | 列表 `statuses` 非法值 |
+| 400 | `invalid_request_error` | `order 只能是 asc 或 desc。` | 列表 `order` 非法 |
+| 404 | `not_found_error` | `Agent 不存在。` / `Agent 版本不存在。` / `Environment 不存在。` / `Memory Store 不存在。` | 创建时引用的资源不存在或跨工作区 |
+| 404 | `not_found_error` | `Session 不存在。` | 会话不存在、软删，或写接口遇到已归档会话；读取已归档会话可以成功 |
+| 409 | `conflict_error` | `不能使用已归档的 Agent 创建 Session。` | 用已归档 Agent |
+| 409 | `conflict_error` | `只有空闲（idle）的 Session 可以归档。请等待当前 turn 完成或取消后再试。` | 非空闲或存在活跃 turn 时归档 |
+| 409 | `conflict_error` | `已归档的 Session 不能删除。` | 删除已归档会话 |
+| 409 | `conflict_error` | `只有空闲的 Session 可以删除。` | 非空闲/有活跃 turn 时删除 |
+| 409 | `conflict_error` | `请先关闭控制台终端并等待工作区同步，再归档 Session。` / `…再删除 Session。`，`code: terminal_active` | 终端活跃时归档/删除 |
+| 409 | `conflict_error` | `控制台终端正在使用这个沙箱；终端期间仅允许修改会话标题等元数据，不能修改预算。请先关闭终端。`，`code: terminal_active` | 终端活跃时更新预算 |
+| 401 | `authentication_error` | 见 [通用约定](./api-conventions.md) | 凭据无效 |
+
+发送消息相关的 `409`（`Session 当前正在运行一个 turn…`、`已归档的 Session 不能接收用户消息。`、终端占用时 `控制台终端正在连接这个沙箱…`）由事件接口返回，详见 [事件与流式](./api-events-and-streaming.md)。成功响应一律为 `200`，取消有活跃 turn 时为 `202`；没有 `204`。
+
+## 9. 集成注意事项
+
+- 创建成功拿到 `id` 后再发消息；不要用响应中未出现的字段推断 turn ID。创建只发 Webhook `session.created`，不会产生 `session.created` 事件。
+- 轮询状态时同时看 `status` 与 `stop_reason`；`status` 回到 `idle` 后 `stop_reason` 才是本轮结束原因。若要实时观察，先读历史事件再连 SSE，见 [事件与流式](./api-events-and-streaming.md)。
+- 归档、删除前先等待 `status === "idle"` 且无活跃 turn；否则先 `cancel` 并等待回到 `idle`。终端活跃时先关闭终端服务。
+- 不要把 `stats.duration_seconds` 当计费时长，也不要自己把 `usage` 的字段相加替代 `total_credits`；预算按软上限处理。
+- 会话快照固定在创建时；需要改变模型/系统提示/技能绑定，请更新 [Agent](./api-agents.md) 后新建 Session（或用指定历史版本新建）。
+- 本页范围是已实现的公开 HTTP 行为；未实现的多 Agent、预算硬封顶、会话恢复/取消归档、文件删除、外部集成等见 [API 与运行边界](./api-boundaries.md)。错误排查与 v4.0 字段变化见 [错误参考](./api-errors.md)。

@@ -5,6 +5,8 @@
 
 **YangCloud 是一个可本地运行、单节点自托管的云 Agent 平台：每会话独立 Docker 沙箱内运行 Agent Runtime、模型循环、全部工具（Bash/Read/Write/Edit/Glob/Grep）与按需激活的 Skill 文件包；宿主控制面拥有身份、租户、事件、计费与真实 provider key，容器只凭每 turn 短期 capability 访问宿主 Model Gateway，由外部 OpenCode Go/DeepSeek 模型服务完成推理。** v2.5.0 起 Environment 可声明 apt/pip/npm 包、`setup_script` 与 `startup_script`，工作目录对齐 `/data`，宿主仍是轮末投影。v2.6.0 加入完整工具轮检查点、卷抢救、内容指纹资产复用与有界关闭；v2.7.0 用 SQLite `workspace_authoritative_at` 持久化工作区权威状态并加入进程级 FIFO 有界并发闸门；v2.8.0 加入端到端图片输入。**v2.9.0 加入控制台沙箱终端：同一工作区会话的空闲容器可由已认证用户经 WebSocket/PTY 进入，使用 uid1000、会话互斥、资源限额、审计元数据与显式断开回执；终端与 Agent 共享 `/data`，通过原有工作区权威协议交接**。**v3.0.0 加固控制台交互与视觉可访问性**：Modal 焦点栈与归还、受控键盘菜单、页内确认、触控目标、关键对比度、滚动区域语义与窄屏最近会话布局；不改变后端 API、数据模型或沙箱边界。**v4.0.0 是独立品牌版本**：控制台、对外文档、API 边界与示例统一使用 YangCloud 自有名称、路径与中文说明，不引用其他平台品牌、Logo 或外链；升级时 Skill 来源枚举与上游错误状态字段有受控变更，见[独立品牌发布 ADR](./decisions/0024-independent-yangcloud-release.md)。**v4.1.0 统一控制台服务端分页**：所有集合列表使用 1 起页码与每页条数、明确的页数/总数和上一页/下一页，共享分页器适配桌面与手机，完整规则、限制及验收见[统一分页 ADR](./decisions/0025-console-list-pagination.md)。**v4.2.0 加固远程访问**：`pnpm start:remote` 默认关闭公开注册、Secure Cookie 与 HSTS，Tailscale Serve 仅在 tailnet 内终止 HTTPS 并代理回环入口，不启用公网 Funnel；可逆 CLI 负责状态/健康/启停自有代理，选择、风险与验收见 [ADR-0026](./decisions/0026-remote-access-tailnet.md)。
 
+**按任务查阅的文档分层（本轮深化）**：想设计一个可靠的 Agent，从[Agent 编写指南](./guide/agent-authoring.md)的系统提示、工具白名单、技能固定与版本回滚读起；需要装系统包、写 setup/startup 或定位启动错误，读[环境配置手册](./guide/environment-cookbook.md)；会话卡住、请求取消或需要故障恢复，读[会话可靠性与恢复](./guide/session-reliability.md)；想把定时运行、事件通知与密钥接入接成稳定流程，读[自动化与集成实践](./guide/automation-recipes.md)。控制台各页的数字、按钮、失败提示按[控制台字段与操作指南](./guide/console-field-guide.md)解释，经 Tailscale 访问按[远程访问指南](./guide/remote-access.md)。调用接口时从[API 入口](./reference/api.md)进入：[通用约定](./reference/api-conventions.md)先解释认证、错误、分页与幂等边界，随后按 [Agents](./reference/api-agents.md)、[Sessions](./reference/api-sessions.md)、[事件与流式](./reference/api-events-and-streaming.md)、[Environments](./reference/api-environments.md)、[Skills](./reference/api-skills.md)、[记忆与文件](./reference/api-memory-and-files.md)、[部署、API Key 与 Webhook](./reference/api-automation.md) 与 [控制台 API](./reference/console-api.md) 查字段、示例与失败分支。这些页面按 v4.2.0 实现核对，不把预留字段或外部产品能力写成已支持。
+
 ![YangCloud 文档地图：从入口、指南到设计、架构、验证和决策](./diagrams/01-document-map.png)
 
 *图 1 · v2.2 文档地图（[可缩放 SVG](./diagrams/01-document-map.svg)）；阅读路线仍适用，架构细节以当前正文为准。*
@@ -17,9 +19,16 @@
 | 按任务从 API 做完环境准备 → Agent → 会话 → 验收，并处理重试/恢复 | [任务型教程：从 API 到可验收产物](./guide/task-walkthrough.md) | 20 分钟 |
 | 作为使用者操作控制台、理解每个页面 | [用户指南](./guide/user-guide.md) | 15 分钟 |
 | 搞清 Agent、Session、Turn、Event、credits 等名词 | [核心概念](./guide/concepts.md) | 8 分钟 |
+| 写好一个系统提示、选模型、限制工具、绑定技能并安全迭代 | [Agent 编写指南](./guide/agent-authoring.md) | 20 分钟 |
+| 配置镜像、apt/pip/npm 包与 setup/startup，定位环境初始化失败 | [环境配置手册](./guide/environment-cookbook.md) | 15 分钟 |
+| 会话运行中取消、断线后重连、处理重试/预算/重启恢复与排障 | [会话可靠性与恢复](./guide/session-reliability.md) | 15 分钟 |
+| 把定时部署、Webhook 通知、密钥轮换与脚本接入做成可核对流程 | [自动化与集成实践](./guide/automation-recipes.md) | 15 分钟 |
+| 看懂控制台的按钮、状态、数值和错误提示分别意味着什么 | [控制台字段与操作指南](./guide/console-field-guide.md) | 12 分钟 |
+| 在手机/其他 tailnet 设备打开加固 HTTPS 入口，安全启停与验收 | [远程访问指南](./guide/remote-access.md) | 10 分钟 |
 | 理解为什么这样设计、界面怎么来的 | [产品设计](./design/product-design.md) · [控制台设计](./design/console-design.md) | 20 分钟 |
 | 看系统结构、沙箱边界、终端入口、数据模型与一次运行的全过程 | [系统总览](./architecture/system-overview.md) · [沙箱运行时架构](./architecture/sandbox-runtime.md) · [控制台终端架构](./architecture/console-terminal.md) · [运行时流程](./architecture/runtime-flows.md) · [数据模型](./architecture/data-model.md) | 35 分钟 |
-| 调用 API、看认证/分页/SSE 规则 | [API 参考](./reference/api.md) · [安全模型](./reference/security-model.md) | 20 分钟 |
+| 调用 API、看认证/分页/SSE 规则 | [API 参考](./reference/api.md) · [API 通用约定](./reference/api-conventions.md) · [安全模型](./reference/security-model.md) | 20 分钟 |
+| 按资源查请求体、响应字段、状态机、错误码与完整示例 | [Agents](./reference/api-agents.md) · [Sessions](./reference/api-sessions.md) · [事件与流式](./reference/api-events-and-streaming.md) · [Environments](./reference/api-environments.md) · [Skills](./reference/api-skills.md) · [记忆与文件](./reference/api-memory-and-files.md) · [部署/Key/Webhook](./reference/api-automation.md) · [控制台 API](./reference/console-api.md) | 按需 |
 | 接口报错了，想知道「为什么失败、能不能重试、怎么排查」 | [API 错误与排查](./reference/api-errors.md) | 10 分钟 |
 | 修改代码、了解模块边界与前端组件化 | [模块边界](./architecture/module-boundaries.md) · [前端架构](./architecture/frontend-architecture.md) | 20 分钟 |
 | 部署、升级、备份或排障，处理故障与恢复 | [部署与升级](./operations/deployment-and-upgrade.md) · [运行手册](./operations/runbook.md) | 按需 |
@@ -53,11 +62,11 @@
 docs/
 ├── README.md                    ← 你在这里：总入口与阅读路线
 ├── AUTHORING.md                 文档分层、写作约定、检查与维护
-├── guide/                       上手：quickstart · task-walkthrough · user-guide · concepts
+├── guide/                       上手与任务：quickstart · task-walkthrough · user-guide · concepts · agent-authoring · environment-cookbook · session-reliability · automation-recipes · console-field-guide · remote-access
 ├── design/                      设计：product-design · console-design
 ├── architecture/                结构：system-overview · sandbox-runtime · console-terminal · data-model · runtime-flows
 │                                frontend-architecture · module-boundaries · webhooks · observability
-├── reference/                   查阅：api · api-errors · configuration · security-model · api-boundaries
+├── reference/                   查阅：api（入口）· api-conventions/agents/sessions/events-and-streaming/environments/skills/memory-and-files/automation · console-api · api-errors · configuration · security-model · api-boundaries
 ├── verification/                验证：test-strategy · acceptance-report · evidence-gallery
 ├── operations/                  运行：deployment-and-upgrade · runbook
 ├── history/                     历程：timeline · roadmap-and-limits · validation-report
@@ -69,10 +78,10 @@ docs/
 
 ## 全部阅读材料
 
-- **指南**：[快速开始](./guide/quickstart.md)、[任务型教程](./guide/task-walkthrough.md)、[用户指南](./guide/user-guide.md)、[核心概念](./guide/concepts.md)
+- **指南**：[快速开始](./guide/quickstart.md)、[任务型教程](./guide/task-walkthrough.md)、[用户指南](./guide/user-guide.md)、[核心概念](./guide/concepts.md)、[Agent 编写指南](./guide/agent-authoring.md)、[环境配置手册](./guide/environment-cookbook.md)、[会话可靠性与恢复](./guide/session-reliability.md)、[自动化与集成实践](./guide/automation-recipes.md)、[控制台字段与操作指南](./guide/console-field-guide.md)、[远程访问指南](./guide/remote-access.md)
 - **设计**：[产品设计](./design/product-design.md)、[控制台设计系统](./design/console-design.md)
 - **架构**：[系统总览](./architecture/system-overview.md)、[沙箱运行时架构](./architecture/sandbox-runtime.md)、[控制台终端架构](./architecture/console-terminal.md)、[数据模型](./architecture/data-model.md)、[运行时流程](./architecture/runtime-flows.md)、[前端架构](./architecture/frontend-architecture.md)、[模块边界](./architecture/module-boundaries.md)、[Webhook 投递](./architecture/webhooks.md)、[系统可观测](./architecture/observability.md)
-- **参考**：[API 参考](./reference/api.md)、[API 错误与排查](./reference/api-errors.md)、[配置参考](./reference/configuration.md)、[安全模型](./reference/security-model.md)、[API 与运行边界](./reference/api-boundaries.md)
+- **参考**：[API 入口](./reference/api.md)、[API 通用约定](./reference/api-conventions.md)、[Agents](./reference/api-agents.md)、[Sessions](./reference/api-sessions.md)、[事件与流式](./reference/api-events-and-streaming.md)、[Environments](./reference/api-environments.md)、[Skills](./reference/api-skills.md)、[记忆与文件](./reference/api-memory-and-files.md)、[部署、API Key 与 Webhook](./reference/api-automation.md)、[控制台 API](./reference/console-api.md)、[API 错误与排查](./reference/api-errors.md)、[配置参考](./reference/configuration.md)、[安全模型](./reference/security-model.md)、[API 与运行边界](./reference/api-boundaries.md)
 - **验证**：[测试策略](./verification/test-strategy.md)、[验收报告](./verification/acceptance-report.md)、[证据图库](./verification/evidence-gallery.md)
 - **运维**：[部署与升级](./operations/deployment-and-upgrade.md)、[运行手册](./operations/runbook.md)
 - **历史**：[版本历程](./history/timeline.md)、[文档校验报告](./history/validation-report.md)、[边界与路线](./history/roadmap-and-limits.md)、[归档说明](./archive/README.md)、[ADR 索引](./decisions/README.md)

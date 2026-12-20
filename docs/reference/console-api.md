@@ -1,0 +1,244 @@
+# 控制台 API 参考（Console API v4.2）
+
+> 面向自托管控制台前端、同源集成脚本与运维自动化的 HTTP 接口速查。它始终绑定**当前登录身份所在的工作区**，与公开的 Cloud API 共享数据库和领域服务，但不是另一套外部租户协议。字段与行为按 v4.2.0 源码核对；未实现的能力不在此文档中。相关：[Cloud API 入口](api.md)、[API 约定](api-conventions.md)、[安全边界](api-boundaries.md)、[控制台设计](../design/console-design.md)。
+
+## 1. 适用范围与选择建议
+
+| 目标 | 首选接口 | 原因 |
+| --- | --- | --- |
+| 创建/控制 Agent、会话、技能版本、记忆、部署或监听事件的外部集成 | `/api/v1/cloud/...` | 公开的 Cloud 资源模型、游标翻页、SSE 与 webhook 契约有独立文档和兼容测试 |
+| 加载控制台首屏、仪表盘、成本汇总、请求日志、模板库或终端审计 | `/api/console/...` | 返回面向界面的聚合与展示字段，避免浏览器多次拼装 |
+| 批量获取工作区文件 | 控制台 `/api/console/files` | 直接读取已发布的宿主镜像；注意它不等于沙箱内实时视图 |
+| 以脚本读取完整记忆条目 | Cloud memory store 接口 | 控制台 `/memory-stores` 列表只返回摘要 |
+
+控制台路由由 `server/src/routes/console/index.ts` 统一挂载在 `/api/console`。`/bootstrap`、`/dashboard` 等响应是**本版本控制台内部读模型**，主要服务 UI；它们遵守工作区隔离和认证，但字段可能为展示需要增减。若你的脚本要长期稳定运行，优先使用逐资源分页接口或 Cloud API。控制台不是管理员跨工作区视图：没有“切换任意租户”的查询参数。
+
+## 2. 认证、同源写入与响应约定
+
+- 每个端点（包括只读）都要求有效身份：浏览器会话 cookie `yc_session`，或 `Authorization: Bearer <API Key>` / `x-api-key`。API Key 只代表创建它的工作区；没有有效身份时返回 `401`。
+- 请使用部署地址的 HTTPS 入口；远程 Tailscale Serve 接入方式见[远程访问指南](../guide/remote-access.md)。不要在 Shell 历史、工单或日志中写入真实 API Key。
+- 浏览器写请求（非 GET/HEAD）受同源校验约束；跨源调用不会因为持有 cookie 而被放行。脚本应直接调用服务，而不是伪造 `Origin`。
+- JSON 响应带 `no-store`；全局安全头、请求体 4 MiB 上限和错误信封以 [API 约定](api-conventions.md) 为准。这里列出控制台最常见的 `400`（参数形状/范围错误）、`401`（未登录或密钥无效）、`404`（本工作区找不到资源）、`409`（终端占用等冲突）。
+- `POST` 成功常为 `200`；不要假定一定返回 `201`。删除资源通常是幂等的 `{ "deleted": true, ... }`；不会把其他工作区的同名 ID 作为可删除对象。
+
+```bash
+# 登录后的 cookie 方式（推荐浏览器同源场景）
+BASE="https://127.0.0.1:4310"
+curl -sS -c cookies.txt -H 'Content-Type: application/json' \
+  -d '{"username":"<用户名>","password":"<密码>"}' "$BASE/api/auth/login"
+curl -sS -b cookies.txt "$BASE/api/console/observability/overview?window=60"
+
+# 自动化方式：密钥只从环境读，不写进命令历史
+curl -sS -H "Authorization: Bearer $YANGCLOUD_API_KEY" \
+  "$BASE/api/console/usage/ledger?page=1&page_size=20"
+```
+
+## 3. 分页协议：统一的 `page` / `page_size`
+
+所有**分页控制台列表**使用 1 起始页码与 `pagination` 对象。它与公开 Cloud API 的 `offset/limit` 或游标不同，不能混用参数。
+
+```json
+{
+  "data": [],
+  "pagination": {
+    "page": 1,
+    "page_size": 12,
+    "total": 14,
+    "total_pages": 2,
+    "has_previous": false,
+    "has_next": true
+  }
+}
+```
+
+- `page`：默认 `1`，必须是整数且 `>= 1`；`page_size`：默认值因端点而异，必须是整数且落在 `1..max`。非数字、小数、0、负数或越界都返回 `400`，不会被悄悄截断。实现见 `server/src/http.ts` 的 `consolePaging` 与 `pageInfo`。
+- `total` 是资源过滤后的总数；`total_pages = ceil(total / page_size)`，空集合时为 `0`。`has_previous = page > 1`，`has_next = page * page_size < total`。请求合法但超出末页时返回 `data: []`、原总数，且 `total_pages` 不因请求页码改变；因此当 `total=0` 时 `has_previous` 仍可能由页码决定，客户端应先归一到第 1 页。
+- 搜索参数 `q` 会去掉首尾空白，原始长度上限为 120 字符，超长返回 `400`；SQL 搜索转义 `%`、`_`、`!`，按字面子串匹配。空字符串表示不筛选。各类 `status` 非法值也返回 `400`。
+- 更新筛选条件、`status` 或 `page_size` 后应把 `page` 重置为 1。列表顺序在文档中写明；更新时间相同以 `rowid` 让步，不承诺跨重启的稳定快照分页。翻页期间若新增/删除记录，相邻页可能出现移动或重复，这是 offset 分页的语义。
+- 控制台列表默认只含指定工作区数据。分页大小不会改变 `/agents` 等接口的 `counts`：它们是独立的工作区汇总，不受当前页或 `q` 影响。
+
+### 3.1 默认页大小与上限
+
+| 端点组 | 默认 `page_size` | 最大 `page_size` | 备注 |
+| --- | ---: | ---: | --- |
+| `/agents`、`/environments`、`/templates` | 12 | 100 | 模板分类计数另有语义 |
+| `/sessions`、`/api-keys`、`/usage/ledger`、`/usage/models`、`/webhooks`、`/webhooks/:id/deliveries` | 10 | 100 | 账本/模型用 `usage` 前缀 |
+| `/skills` | 9 | 100 | 版本列表默认 10 |
+| `/memory-stores`、每个记忆库的 `/entries` | 8 | 100 | 摘要列表不内联全部条目 |
+| `/files` | 20 | 100 | 先列目录再截页 |
+| `/observability/logs` | 20 | 200 | 仅带 `page` 或 `page_size` 的分页模式 |
+
+## 4. 工作区资源列表与模板
+
+### 4.1 列表概览
+
+| 方法与路径 | 主要筛选 | 返回内容与注意事项 |
+| --- | --- | --- |
+| `GET /api/console/agents` | `status=all\|active\|archived`、`q` | `data` 为 `publicAgent`；`counts:{all,active,archived}`；默认 `all`，匹配名称、描述、ID、模型，按更新时间倒序。`active` 表示未归档，不等于当前正在运行。 |
+| `GET /api/console/environments` | `q`、`include_archived=false` | 匹配名称/描述/ID/镜像；默认**包含**归档环境，只有精确的 `false` 才隐藏；默认环境优先，其余按创建时间正序。新建会话应只选未归档环境，脚本需检查 `archived_at`。 |
+| `GET /api/console/skills` | `status=all\|enabled\|disabled`、`q` | 匹配显示标题、包名、名称、描述、内容；`counts:{all,enabled,disabled,bound_agents}`。`bound_agents` 是“绑定了任意技能的未归档 Agent 数”，不是当前技能的绑定数。 |
+| `GET /api/console/skills/:id/versions` | 仅分页，无 `q/status` | 先确认技能属于本工作区，否则 404；按版本字符串长度降序、再按版本字符串降序返回，`data` 为版本视图。 |
+| `GET /api/console/memory-stores` | `q` | 名称/描述/ID 匹配；`data` 每项只有 `id,type:"memory_store",name,description,entries_count,created_at,updated_at`，**不含 `entries`**。按更新/创建时间倒序。 |
+| `GET /api/console/memory-stores/:id/entries` | `q` | 本工作区记忆库及其条目；匹配内容，按创建时间、`rowid` 正序；条目 `{id,content,created_at,updated_at}`。要一次取出完整库及其全部条目，请走 Cloud memory store 接口。 |
+| `GET /api/console/sessions` | `status=all\|active\|idle\|archived`、`q` | 默认 `all` 是“未归档的活动会话”，不含 `archived` 与软删除；`active` 是未归档且运行中/重调度中，`idle` 是未归档且空闲，`archived` 是已归档。永远排除 `deleted_at` 非空的记录。匹配标题、ID、嵌套 Agent 快照文本、环境与模型，按更新时间倒序。`counts` 同样区分活动、空闲与归档。 |
+| `GET /api/console/templates` | `q`、`category` | 返回场景模板 `data`、`pagination`、`categories`、固定模板目录 `version`、`catalog_total`、当前 `total`。`note` 说明模板只创建当前工作区自己的普通 Agent。 |
+
+Agent、环境、技能等序列化字段见对应 Cloud API：[智能体](api-agents.md)、[环境](api-environments.md)、[技能](api-skills.md)、[记忆与文件](api-memory-and-files.md)。控制台会在 `_ui` 等字段中附带颜色、图标、显示名与可用性，它是视图提示，不是额外授权。
+
+```bash
+curl -sS -b cookies.txt "$BASE/api/console/sessions?status=idle&page=1&page_size=10&q=报告"
+curl -sS -b cookies.txt "$BASE/api/console/memory-stores/<memory_store_id>/entries?page=2&page_size=8"
+```
+
+### 4.2 模板的分类计数不是一个普通筛选结果
+
+`GET /api/console/templates` 先按 `q`（对模板整体 JSON 转小写后的子串）搜索并按 `category` 筛选 `data`，但 `categories:[{id,label,count}]` 是**搜索命中的模板按分类汇总**，不进一步受 `category` 参数裁剪。因此点进一个分类后，其他分类的数字仍可保留，方便界面切换。`catalog_total` 是内置目录总数（v4.2 为 9），`total` 是最终过滤后的数量。未知分类只产生空列表，不会越权加载其他工作区模板。
+
+`POST /api/console/templates/:id/instantiate` 的实际效果：
+
+- 请求体可含 `name`（1–256 字符，省略时用模板名）、`model`（字符串或模型选择对象）、`effort` 等模板可接受覆盖项。未知模板返回 404；模型不可用、非对话模型或受提供方政策限制时返回 400（如 `model_not_available`、`policy_restricted`），不会创建半成品 Agent。
+- 创建的是当前工作区的普通可编辑 Agent，version 1；工具集合按 `agent_toolset_20260401` 包装，技能从模板默认值规范化到本工作区；`metadata` 记录模板 ID、版本与目录版本。响应 `{template_id,template_version,agent}`，`agent` 是完整公开对象。之后可像普通 Agent 一样修改或归档，模板更新不会回写已创建实例。
+- 模板不复制其他租户资源，也不会自动创建会话或运行任务。创建首会话的场景流程由控制台 UI 完成。
+
+```bash
+curl -sS -b cookies.txt -X POST "$BASE/api/console/templates/tpl_data_analysis/instantiate" \
+  -H 'Content-Type: application/json' -d '{"name":"销售周报分析","model":"deepseek:deepseek-flash"}'
+```
+
+## 5. 首屏、用量与模型目录
+
+### 5.1 控制台聚合读模型
+
+- `GET /api/console/bootstrap`：一次返回 `workspace`、`viewer`（API Key 调用时可为 null）、工作区 Agent/环境/技能/完整记忆、缓存模型目录、提供方摘要、最近 12 个会话，以及 `counts:{agents,sessions,running}` 和 `generated_at`。适合 UI 首屏；不要把它当作全量导出或跨工作区列表。
+- `GET /api/console/dashboard`：`totals` 汇总会话数、运行数、Agent 数、累计活动秒数与总积分；`recent_sessions` 最多 6 个；`top_models` 最多 5 项；`usage` 含调用数、积分、输入/输出 token 与按天序列；另有 `providers` 与 `generated_at`。`credits` 是已持久化快照之和；运行中的调用可能尚未入账，预算也最多可因单次模型调用越过软上限。
+
+### 5.2 用量账本与按模型聚合
+
+| 端点 | 语义 |
+| --- | --- |
+| `GET /api/console/usage` | **兼容用的有界汇总**：聚合统计外加最近最多 200 条 `ledger`，不是可分页完整账本。新集成应使用下面两个端点。 |
+| `GET /api/console/usage/ledger` | 真正的账本分页列表；默认 10、最大 100。`q` 按会话标题、会话 ID、模型键/显示名、账本 ID 等匹配；倒序展示。每行附 `session_title`、`model_name`，允许追溯是哪一个会话、模型和调用。成本与积分口径见 [计费与账本](../architecture/data-model.md) 及相关架构说明；原始美元成本与展示积分不是同一单位。 |
+| `GET /api/console/usage/models` | 按 `model_key, provider` 聚合后分页，按积分倒序、模型键正序；字段包括调用次数、积分、输入/输出 token、`cost_usd`、显示名。它是用量报表，不是可选模型目录。 |
+
+```json
+// GET /api/console/usage/ledger 的成功响应（省略单行其他字段）
+{
+  "data": [{ "id": "<ledger_id>", "session_id": "sess_<id>", "model_key": "deepseek:deepseek-flash", "credits": 2 }],
+  "pagination": { "page": 1, "page_size": 10, "total": 30, "total_pages": 3, "has_previous": false, "has_next": true }
+}
+```
+
+### 5.3 模型目录与提供方状态
+
+- `GET /api/console/models` 返回缓存的 `models`、`refreshed_at`、`live`、`note` 和 `providers`。它包含聊天、决策、嵌入等目录类型；实际能否发起聊天要看模型可用性，不能仅按总数推断。
+- `POST /api/console/models/refresh` 调用异步刷新并返回同一视图。提供方 `ready` 表示本机有可用的认证配置，不等于刚刚做了网络探活；上游可能仍然拒绝、限流或故障。provider key 来自服务进程环境或本机凭据文件，不会通过控制台 API 返回。
+- 模型键、上下文窗口、计费与故障分类见 [配置参考](configuration.md) 与 Cloud API 的模型章节。
+
+## 6. API Key 管理
+
+`GET /api/console/api-keys` 分页列出当前工作区密钥，每项只有 `id,name,prefix,last4,created_at,last_used_at`；不会返回完整 token、明文或哈希，默认 10、最大 100。
+
+`POST /api/console/api-keys` 创建密钥，可省略请求体或传 `{ "name": "CI 报表" }`（名称 1–100 字符，默认 `未命名 API Key`）。**明文 token 只在这一次创建响应中出现**：`data` 为 `{id,name,prefix,last4,created_at,last_used_at}`，同层 `token` 为完整密钥；服务只持久化哈希。请立即放入秘密管理器；丢失后不能找回，只能吊销重建。
+
+`DELETE /api/console/api-keys/:id` 是工作区限定的幂等删除，返回 `{"id":"...","deleted":true}`；已不存在的 ID 不泄露给其他工作区。吊销后旧 token 认证失败。v4.2 不提供权限 scope、过期策略或轮换接口。
+
+```bash
+curl -sS -b cookies.txt -X POST "$BASE/api/console/api-keys" -H 'Content-Type: application/json' -d '{"name":"月度报表"}'
+curl -sS -b cookies.txt -X DELETE "$BASE/api/console/api-keys/<api_key_id>"
+```
+
+## 7. 会话工作区文件与发布边界
+
+文件控制台读取/写入每会话**宿主侧持久化镜像**，不是正在运行的沙箱容器。Agent 运行时在沙箱内直接操作 `/data`；宿主镜像只在轮的完成/取消/失败边界，以及终端租约结束等安全边界同步。因此运行中查询可能落后于模型刚写的文件；不要用轮询该接口替代工具调用结果。
+
+| 方法与路径 | 参数 | 返回/错误边界 |
+| --- | --- | --- |
+| `GET /api/console/files` | 必填 `session_id`；可选 `q,page,page_size` | 列举该会话已发布镜像，排除符号链接及常见缓存目录，递归最多 600 项后截断。`q` 对相对路径大小写不敏感子串匹配。返回文件/目录元数据 `session_id,session_title,path,name,size,updated_at,ext,kind`，默认 20、最大 100。 |
+| `GET /api/console/files/read` | 必填 `session_id,path` | 读普通文件，返回 `{session_id,path,content,size,binary,truncated}`。只读取前 131072 字节；前 4096 字节含 NUL 判为二进制并返回空 `content`；非文件/不存在/越界分别报错。 |
+| `POST /api/console/files/write` | `session_id,path,content` | 将 `content` 当字符串写入镜像（缺省为空串），缺目录会创建；返回 `{session_id,path,size}`。 |
+| `POST /api/console/files/delete` | `session_id,path` | 删除文件或目录，不允许删除工作区根；返回 `{deleted:true,path}`（回显请求路径）。 |
+
+- 路径必须是该会话工作区相对路径，或可规范化的 `/data/...`、`/workspace/...` 前缀；绝对宿主路径、`..` 越界、经过符号链接的路径会被拒绝。错误码包括 `invalid_path`、`path_outside_workspace`、`path_contains_symlink`、`file_not_found`、`not_a_file`。
+- 若该会话当前有活动控制台终端，这组接口返回 `409 conflict_error`、`code: "terminal_active"`，提示先关闭终端，避免覆盖未同步的工作区。它不会因 Agent 轮正在运行而自动拒绝；调用者需理解此时镜像可能过期。
+- 会话必须属于当前工作区；跨租户 ID 不可用。此接口不是通用宿主文件浏览器，也不是沙箱运行时命令执行入口。
+
+```bash
+curl -sS -b cookies.txt "$BASE/api/console/files?session_id=sess_<id>&q=report&page=1&page_size=20"
+curl -sS -b cookies.txt "$BASE/api/console/files/read?session_id=sess_<id>&path=src/index.ts"
+curl -sS -b cookies.txt -X POST "$BASE/api/console/files/write" -H 'Content-Type: application/json' \
+  -d '{"session_id":"sess_<id>","path":"notes/todo.md","content":"- 验证发布\n"}'
+```
+
+## 8. 定时部署
+
+`GET /api/console/deployments` 默认每页 12、最多 100，按创建时间倒序；返回 `data`（部署视图）、`pagination` 与 `runs`。`runs` 不是另一个完整列表：它按返回的部署顺序平铺每个部署**最近最多 3 次**运行记录，`runs` 中每项有 `deployment_id` 可与 `data` 关联，界面用于卡片预览，不覆盖未返回的部署。`runs` 每项含 `id,deployment_id,session_id,status,created_at`；启动失败且没有会话时 `session_id` 可为 null，`status` 包含受限的失败原因摘要。v4.2 未提供独立的部署运行历史分页接口；可沿有值的 `session_id` 进入会话与事件接口，或查询用量账本。
+
+部署对象：`id,type:"deployment",name,description,agent_id,agent_name,environment_id,prompt,interval_minutes,enabled,last_run_at,next_run_at,created_at,updated_at`。
+
+- `POST /api/console/deployments` 创建：`name`（1–200 字符）与 `agent_id`（本工作区未归档 Agent）为必填；`environment_id` 省略时取默认未归档环境，无可用环境则 400；`prompt` 最长 20000，`description` 截断到 1000；`interval_minutes` 省略/null/空串表示无周期，否则取整数 1–10080；`enabled` 默认 true。有周期且启用时安排 `next_run_at`。
+- `POST /api/console/deployments/:id` 局部更新，只修改给出的字段并校验关联 Agent/环境仍可用。更改 `interval_minutes` 或 `enabled` 会重新计算或清空下一次运行时间；将 `enabled` 从 true 置 false 会清空调度，再启用会按周期（缺省 60 分钟）安排下一次。不会杀死已开始的运行。
+- `DELETE /api/console/deployments/:id` 幂等删除当前工作区的部署定义，返回 `{id,deleted:true}`。
+- `POST /api/console/deployments/:id/run` 立即运行：成功返回 `{session,session_id}`，会话为本次运行；同一部署已在运行时返回 `409`。它要求部署/关联配置有效，不应用于把“请求已受理”说成“执行已成功”。
+
+```bash
+curl -sS -b cookies.txt -X POST "$BASE/api/console/deployments" -H 'Content-Type: application/json' \
+  -d '{"name":"每日巡检","agent_id":"<agent_id>","prompt":"检查昨日指标并输出摘要","interval_minutes":1440}'
+curl -sS -b cookies.txt -X POST "$BASE/api/console/deployments/<deployment_id>/run"
+```
+
+## 9. Webhook 订阅端管理
+
+该组接口维护当前工作区的 Webhook 端点及投递记录，不是公网回调接收协议。事件信封、Standard Webhooks HMAC 签名校验、重试和 SSRF 限制请读[系统架构：Webhook 投递](../architecture/webhooks.md)及指南中的实现边界。
+
+### 9.1 端点管理
+
+- `GET /api/console/webhooks`：默认 10、最大 100，按创建时间倒序；每项包含端点配置、`enabled`、`events`、最近 3 条投递、`deliveries_total` 与 `pending_deliveries`；另附整个工作区的 `summary:{enabled,pending,deliveries}`。**响应包含该端点的签名 `secret` 字段**，只应交给工作区所有者/可信控制台，不要记录到日志或公开截图。投递记录只存元数据，不保存请求正文。
+- `POST /api/console/webhooks`：`name` 1–200 字符；`url` 必须是合法 `http(s)` 绝对 URL（最长 2000 字符）；`events` 省略时使用默认订阅集合 `session.status_idled`，若提供则必须是非空数组，去重并校验均为支持事件；`enabled` 仅显式 false 时关闭，否则默认启用。服务生成签名密钥，返回端点视图。
+- `POST /api/console/webhooks/:id`：局部更新 `name,url,events,enabled`；显式启用会清除 `disabled_reason`，不会自动重试以前耗尽的历史投递，也不会清除 `last_error`（下一次成功才会清空）。`secret` 不能更新。更改 URL 不会重写已入队 outbox；尚未投递的记录在投递时读取端点**当前** URL，因此也会发往新地址；已结束的历史投递不会被改写。
+- `DELETE /api/console/webhooks/:id`：幂等删除端点定义，返回 `{id,deleted:true}`；不是重放或事务回滚工具。
+
+### 9.2 投递记录
+
+`GET /api/console/webhooks/:id/deliveries`：先校验端点属于本工作区，否则 404；默认 10、最大 100，最新在前。每条记录 `id,webhook_id,event_type,event_id,attempt,status_code,ok,duration_ms,error,created_at`；`ok` 是布尔值。可用它定位失败尝试，但不要期待响应正文、手工重发或 exactly-once 保证。
+
+```bash
+curl -sS -b cookies.txt -X POST "$BASE/api/console/webhooks" -H 'Content-Type: application/json' \
+  -d '{"name":"运营通知","url":"https://hooks.example.com/yangcloud","events":["session.status_idled"]}'
+curl -sS -b cookies.txt "$BASE/api/console/webhooks/<webhook_id>/deliveries?page=1&page_size=10"
+```
+
+## 10. 可观测性查询
+
+### 10.1 总览
+
+`GET /api/console/observability/overview?window=60` 返回当前工作区的聚合读模型。`window` 单位为分钟，默认 60，只接受 5–1440 的整数；非整数或越界返回 400。结构见[可观测性架构](../architecture/observability.md)：
+
+- `traffic`：窗口内请求数、5xx/4xx 计数、错误率、状态码分布、字节、平均耗时及 p50/p95/p99/max；`series.buckets` 使用自适应桶大小；`routes` 是热点路由摘要，`recent_errors` 为最近错误样本。
+- `runtime`：会话各状态汇总、排队/运行轮数、24 小时错误、24 小时用量和 Webhook 运行概况；`health`：数据库与请求日志探针状态及日志保留天数；另有 `providers` 与 `process` 进程快照。
+- **`usage_24h` 固定是当前时刻向前 24 小时，不随 `window` 缩放**；流量、序列与错误统计才按所选窗口计算。扫描有行数/字节上限，命中上限会标记截断，不应当作全量审计。
+
+```bash
+curl -sS -b cookies.txt "$BASE/api/console/observability/overview?window=360"
+```
+
+### 10.2 请求日志检索
+
+`GET /api/console/observability/logs` 只返回当前工作区的脱敏元数据日志（不含 cookie、Authorization、请求体或响应体）。有两个互斥语义的模式：
+
+- **分页模式**：请求带 `page` 或 `page_size` 任一参数时启用。默认 20、最大 200，返回日志列表与 `pagination`；命中日志读取有界，截断时 `pagination.complete=false`，此时 `total` 只是已扫描范围内数字，不能宣称是完整历史总数。
+- **兼容预览模式**：两者都不带时，用 `limit`（默认 100，允许 1–200 的整数，否则 400）直接返回有界结果，不提供统一分页对象。新界面不依赖这个旧形状。
+- 过滤器：`q` 最多 120 字符；`method` 可指定 GET/POST/PUT/PATCH/DELETE/HEAD/OPTIONS（会转大写后校验）；`status_class` 只接受 `2xx|3xx|4xx|5xx`；`scope` 默认 `api`，可选 `all`。请求的 `request_id` 由服务入口生成或接受合法入站 ID，可用于把用户看到的错误与日志行关联。日志写失败不应让业务请求变成成功；以实际响应状态为准。
+
+```bash
+curl -sS -b cookies.txt "$BASE/api/console/observability/logs?page=1&page_size=50&method=POST&status_class=5xx&q=project"
+```
+
+## 11. 终端审计元数据
+
+`GET /api/console/sessions/:sessionId/terminals?limit=20` 返回某会话在本工作区的终端租约审计摘要 `{data,total}`。`limit` 会被有限数截断并夹到 `1..100`，非法或缺失回退到 20，而不是返回 400；会话不存在/跨租户为 404。记录不含用户键入内容或终端输出。交互式 WebSocket 终端、租约互斥和 PTY 行为由控制台前端连接受控服务完成，不属于这个只读端点；边界见[安全模型](../reference/security-model.md)与[运维手册](../operations/runbook.md)。
+
+## 12. 错误处理与兼容性检查
+
+- 用 HTTP 状态判断类别，再读统一信封里的 `error.type`、`error.message`、可选 `error.code`；`request_id` 用于在可观测性页面定位。不要解析中文提示文本写业务分支。
+- 列表分页中，`400` 是参数不合法；合法越界页是成功但空 `data`。单资源操作（如读取某记忆库条目）不受本工作区所有权时按 `404` 处理，不返回其他租户的存在信息。
+- 长期脚本优先用逐资源分页或公开 Cloud API；内部聚合字段升级时不要依赖未文档化字段。发布前的真实回归见[验收报告](../verification/acceptance-report.md)；接口整体范围见 [API 边界](api-boundaries.md)。

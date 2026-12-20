@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { AlertCircle } from 'lucide-react';
 import { LoadingBlock } from '../components';
@@ -9,6 +9,9 @@ import ChatComposer from '../features/session/ChatComposer';
 import SessionAside from '../features/session/SessionAside';
 import SessionDialogs from '../features/session/SessionDialogs';
 import SessionChatToolbar from '../features/session/SessionChatToolbar';
+import { useSessionTerminal } from '../features/session/useSessionTerminal';
+// xterm and its addons are only downloaded when the operator opens a terminal.
+const TerminalPanel = lazy(() => import('../features/session/TerminalPanel'));
 
 export default function SessionDetailPage() {
   const { id = '' } = useParams();
@@ -16,6 +19,7 @@ export default function SessionDetailPage() {
   const navigate = useNavigate();
   const starterPrompt = typeof (location.state as any)?.starterPrompt === 'string' ? (location.state as any).starterPrompt as string : '';
   const c = useSessionController(id, starterPrompt);
+  const terminal = useSessionTerminal(id, c.session);
   // One-shot navigation state seeds the composer once; it is never auto-sent.
   useEffect(() => { if (starterPrompt) navigate(location.pathname, { replace: true, state: null }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -28,7 +32,7 @@ export default function SessionDetailPage() {
 
   return (
     <div className="page session-page">
-      <SessionHeader session={session} connection={c.connection} onCopyTranscript={c.copyTranscript} onOpenRename={c.openRename} onOpenArchive={() => c.setArchiveOpen(true)} />
+      <SessionHeader session={session} connection={c.connection} onCopyTranscript={c.copyTranscript} onOpenRename={c.openRename} onOpenArchive={() => c.setArchiveOpen(true)} terminalAvailable={terminal.terminalAvailable} terminalHint={terminal.terminalHint} onOpenTerminal={terminal.openTerminal} />
       <div className="session-layout">
         <section className="session-main card">
 
@@ -39,6 +43,7 @@ export default function SessionDetailPage() {
         <SessionAside session={session} />
       </div>
       <SessionDialogs archiveOpen={c.archiveOpen} onCloseArchive={() => c.setArchiveOpen(false)} onConfirmArchive={c.archive} archiving={c.archiving} renameOpen={c.renameOpen} onCloseRename={() => c.setRenameOpen(false)} renameValue={c.renameValue} setRenameValue={c.setRenameValue} renaming={c.renaming} onRename={c.rename} />
+      {terminal.terminalOpen ? <Suspense fallback={<div className="terminal-overlay"><div className="terminal-panel terminal-loading" role="status">正在加载沙箱终端…</div></div>}><TerminalPanel session={session} onClose={terminal.closeTerminal} /></Suspense> : null}
     </div>
   );
 }

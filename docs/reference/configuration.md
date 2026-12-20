@@ -1,10 +1,12 @@
 # 配置参考
 
-> 2026-12-20 · **v2.8.0** · 相关：[沙箱运行时架构](../architecture/sandbox-runtime.md) ·[部署与升级](../operations/deployment-and-upgrade.md) · [运行手册](../operations/runbook.md) · [API 参考](./api.md)
+> 2026-12-20 · **v2.9.0** · 相关：[沙箱运行时架构](../architecture/sandbox-runtime.md) ·[部署与升级](../operations/deployment-and-upgrade.md) · [运行手册](../operations/runbook.md) · [API 参考](./api.md)
 
 **没有外部配置中心，也不自动加载 .env 文件。** 所有运行时配置通过启动进程的环境变量注入；业务配置（Agent、环境、Skill、记忆库、模板实例、Webhook、模型选择、预算等）来自控制台或 API，保存在 `data/yangcloud.db`。Secrets 只从进程环境或本机凭据文件读取，绝不通过 API 返回。
 
 **v2.8.0 多模态相关限制是代码常量，不是新环境变量**：入站 JSON 仍 4 MiB，宿主模型网关请求体上限 64 MiB，单图原文件 ≤7,864,320 字节、宽高 ≤8000、每请求 60 图/32 MiB 共享历史预算、Base64 文本 ≤10,485,760 字符；图片原文件持久在 `data/attachments/<workspace_id>/<file_id>.bin`，备份 `data/` 时必须包含。无附件删除/GC 配置项，不支持音频/视频/文档/远程 URL；`modalities.input` 与模型配置来自目录而非 env。
+
+> **v2.9.0 终端配置**：上述三项终端上限只在宿主 HTTP/WS 服务读；终端 IO 不写请求日志，`terminal_sessions` 只存大小与字节计数/原因，不改变 provider 密钥只留宿主的约束。终端使用与 Runtime 工具相同的 uid 1000 环境权限；不是命令白名单或强多租户边界，详见[终端架构](../architecture/console-terminal.md)与[ADR-0022](../decisions/0022-console-sandbox-terminal.md)。
 
 ## 1. 环境变量
 
@@ -28,9 +30,14 @@
 | `YANGCLOUD_SETUP_TIMEOUT_MS` | `600000` | **v2.5** Environment setup 脚本/包准备预算；正整数，上限 100 分钟；超时返回结构化 setup 失败并阻断该 turn |
 | `YANGCLOUD_STARTUP_TIMEOUT_MS` | `300000` | **v2.5** 每次新实例 startup 脚本预算；正整数，上限 100 分钟；超时只记录 startup 告警并清理脚本进程，不阻断 |
 | `YANGCLOUD_PACKAGES_TIMEOUT_MS` | `600000` | **v2.5** apt/pip/npm 包安装的预算；正整数，上限 100 分钟 |
+| `YANGCLOUD_MAX_ACTIVE_TERMINALS` | `4` | **v2.9** 控制台沙箱终端全局活跃租约上限；合法整数 1–16，否则回退 4。仅当前宿主进程内，不跨副本/集群，非准入配额；满载新连接 503。每会话始终最多 1 个终端（不因提高全局上限而允许同会话并行） |
+| `YANGCLOUD_TERMINAL_IDLE_MS` | `1800000` | **v2.9** 终端空闲超时毫秒，clamp 500–86,400,000（默认 30 分钟）；输入/resize 触碰计时 |
+| `YANGCLOUD_TERMINAL_MAX_MS` | `14400000` | **v2.9** 单终端连接最长毫秒，clamp 1000–86,400,000（默认 4 小时） |
 | `YANGCLOUD_SHUTDOWN_GRACE_MS` | `15000` | **v2.6** 收到 SIGTERM/SIGINT 后，停止新调度并请求取消活跃回合后的有界收尾等待毫秒数；clamp 0–300000（默认 15 秒）。超时会记录仍未完成的任务并交给下次启动恢复；不等于保留所有在途副作用 |
 | `YANGCLOUD_MAX_ACTIVE_TURNS` | `4` | **v2.7** 当前进程内同时运行 turn 的 FIFO 准入上限；合法整数 1–64，非法值回退 4。满载时 queued turn 等待，不插队；仅进程级，不跨副本/宿主，不改变软预算、SQLite 排队持久化或重启后的至少一次恢复；非吞吐配额或安全边界。关闭时唤醒等待并拒绝新准入，等待中的排队取消优先处理 |
 
+> **v2.7.0 恢复与并发补充**：`YANGCLOUD_MAX_ACTIVE_TURNS` 是进程内 FIFO 准入，不与 v2.9 终端租约共用名额；终端活跃期间阻止新 turn 调度，结束回执同步后 `scheduleRunner`。默认 4 不是线程/连接总上限，也不是防 DC/资源硬隔离。
+>
 > **v2.5.0 环境配置不是 env 变量**：每个 Environment 的 `config.packages/setup_script/startup_script`（JSON/文本，脚本 ≤64 KiB）经控制台环境表单或 Cloud API 存在 SQLite；包管理器安装需要 root 写容器 rootfs，因此当前 revision 5 容器根文件系统可写（非只读根）；脚本使用容器 uid1001。详见 [ADR-0018](../decisions/0018-environment-lifecycle.md) 与 [运行时架构第 9 节](../architecture/sandbox-runtime.md)。`network=disabled` 的容器无法访问宿主 Gateway；单机部署仍需限制 Gateway 端口只在 Docker 网段可达。
 
 > **v2.7.0 恢复与并发更新**：`sessions.workspace_authoritative_at` 是宿主/卷权威的持久标记（不是新表/公开字段）。同步清卷前先清标记；完整宿主投影复制进卷或轮末选择可信卷为权威时写标记；轮末完整发布回宿主后清除。崩溃后若有标记则先抢救可信命名卷，无标记则以完整宿主投影为准（v2.6 的无条件先抢救行为已被此协议取代）。

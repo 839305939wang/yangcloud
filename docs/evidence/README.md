@@ -1,11 +1,13 @@
 # 证据目录
 
-本目录保存可复核的视觉与机器证据（**63 个原始文件：42 张 PNG、6 张 JPEG、15 份 JSON**；连同本说明共 64 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
+本目录保存可复核的视觉与机器证据（**67 个原始文件：42 张 PNG、9 张 JPEG、16 份 JSON**；连同本说明共 68 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
 
 - 逐张说明与嵌入： [证据图册](../verification/evidence-gallery.md)。
 - 续跑自动化：在仓库根执行 `pnpm verify`。真实模型的 live 验收会花模型额度，不放进无头合同测试，记录见验收报告。
 - axe 文件是浏览器内 axe-core 4.10.2 对当时路由的结果摘要；incomplete 不等于通过。
 - v2.2-03 是合成 5xx 的演示夹具，不是真实事故；v1.0-03/04 的排队与失败卡是真实过程记录。
+
+2026-12-20 的 **v2.9.0 控制台沙箱终端** 新增 4 件证据：`v2.9.0-terminal.json`（生产控制台真实 PTY、uid1000、写文件、显式 `user_disconnected`、审计 `workspace_synced=1`，随后真实 Agent 用容器 Read×2/Bash 回读并正确汇报；含早期 `client_closed` 假错误根因与修复后的回执，不把失败历史删掉）、`v2.9.0-terminal-live.jpg`、`v2.9.0-terminal-synced-disconnect.jpg`、`v2.9.0-terminal-agent-readback.jpg`（真实控制台 1600×850 截图；最后一张为修复后 v2.9.0 构建）。验收用的真实模型仅为 OpenCode Go `deepseek-v4.1-flash`；自动终端测试使用真实 Docker 与无效模型 Key，不调用真实供应商。
 
 2026-12-20 的 **v2.8.0 图片多模态输入** 新增 4 件证据：`v2.8.0-live-multimodal-input.json`（真实控制台两轮：先上传 1100×680 PNG 后由真实 OpenCode Go `deepseek-v4.1-flash` 经宿主网关视觉理解，再以纯文本追问历史图片；两轮共 10 次模型请求、0.60 credits、56 事件，并记录刷新后持久缩略图失显的真实界面缺陷与修复）、`v2.8.0-multimodal-persisted-image.jpg`（修复后暗色用户气泡中完整显示原图与工具过程）、`v2.8.0-multimodal-vision-reply.jpg`（第一轮最终视觉答复）与 `v2.8.0-multimodal-followup.jpg`（第二轮真实追问、无工具答复与侧栏用量）。三张均为真实控制台 1600×850 JPEG 截图。该轮 live 只验证这一个代表模型，其它模型能力按目录标注；自动媒体套件的 Gateway 用脚本桩，不花真实供应商额度。
 

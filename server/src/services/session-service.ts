@@ -6,6 +6,7 @@ import { currentWorkspaceId } from '../tenant.ts';
 import { existsOr404, err } from '../http.ts';
 import { emitWebhookEvent } from '../webhooks.ts';
 import { normalizeUserContent, userBlocksText } from '../attachments.ts';
+import { hasActiveTerminal } from '../terminal-service.ts';
 
 export const ALLOWED_EVENTS = ['user.message', 'user.interrupt', 'user.tool_confirmation', 'user.tool_result', 'user.custom_tool_result', 'user.define_outcome', 'system.message'];
 export const SSE_DELTA_TYPES = ['agent.message', 'agent.thinking'];
@@ -54,6 +55,8 @@ export function blockText(blocks: any): string {
 const DEFAULT_NEW_TITLES = ['', '新会话', '新的会话', 'Untitled'];
 export function submitUserEvent(sessionId: string, blocks: any[]): { ev: any; turnId: string | null } {
   const s = findSession(sessionId);
+  if (s.archived_at) throw err(409, '已归档的 Session 不能接收用户消息。', 'conflict_error');
+  if (hasActiveTerminal(sessionId)) throw err(409, '控制台终端正在连接这个沙箱。请先关闭终端并等待工作区同步，再向 Agent 发送消息。', 'conflict_error', 'terminal_active');
   // Normalize before any durable write: base64 images become workspace attachments and events
   // contain only file references. This validates pure-image messages as well as text+image.
   const normalized = normalizeUserContent(s.workspace_id, blocks, s.model || (parseJson(s.agent_snapshot, {}) as any).model || '');

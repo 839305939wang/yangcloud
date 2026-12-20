@@ -1,10 +1,12 @@
-# 系统总览：沙箱中心化的单节点云 Agent（v2.8.0）
+# 系统总览：沙箱中心化的单节点云 Agent（v2.9.0）
 
-> 当前实现 **v2.8.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[沙箱运行时架构](./sandbox-runtime.md)、[运行时流程](./runtime-flows.md)、[数据模型](./data-model.md)、[模块边界](./module-boundaries.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)、[ADR-0018](../decisions/0018-environment-lifecycle.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)、[ADR-0021](../decisions/0021-multimodal-image-input.md)。
+> 当前实现 **v2.9.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[沙箱运行时架构](./sandbox-runtime.md)、[运行时流程](./runtime-flows.md)、[数据模型](./data-model.md)、[模块边界](./module-boundaries.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)、[ADR-0018](../decisions/0018-environment-lifecycle.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)、[ADR-0021](../decisions/0021-multimodal-image-input.md)、[ADR-0022](../decisions/0022-console-sandbox-terminal.md)。
 
 YangCloud 是一个**单进程宿主控制面 + 每会话独立 Docker 沙箱**的全栈 TypeScript 应用。浏览器通过同源 HTTP API/SSE 连接 Express 5；控制面以 Node 原生 SQLite 持久化身份、租户、事件、状态、用量与配置。**Agent Runtime、模型循环、全部内建工具以及技能包文件都在该会话的容器里**；模型推理仍由外部 OpenCode Go / DeepSeek 官方服务完成。容器只拿短期能力令牌，真实 provider key 仅在宿主内部的 Model Gateway 使用。**v2.6.0** 加固性能与恢复：完整工具轮检查点、SQLite 事务、命名卷抢救/续跑、Runtime/Skill 内容指纹缓存、有界关闭宽限与语句缓存。**v2.7.0** 用持久 `workspace_authoritative_at` 明确恢复权威：有标记才先抢救卷，无标记时保留完整宿主投影，避免未完成同步把空/半卷写回；并为活跃 turn 加进程内 FIFO 准入（默认 4，环境可调 1–64）。不改变六工具都在容器、Environment 与宿主 Model Gateway 的位置，也不把共享 Docker 内核变成 VM 级强隔离；FIFO 不是多节点调度或 SLA。**v2.8.0** 在不改变宿主/沙箱与密钥边界的前提下支持用户图片输入：控制面上传并把原图持久化在 `data/attachments/<workspace_id>/`，事件和聊天只存 `file_id` 引用与元数据；宿主按单次请求 60 图/32 MiB 的预算从最新历史展开为 data URL，Gateway 校验多模态结构、图片头/尺寸、模型视觉能力和调用预算；沙箱同时获得只读原图副本供工具检查。图片解析只验头与尺寸，不是完整解码/OCR/安全扫描，也不替代将来真正的 VM/恶意代码隔离。音频、文档、远程 URL 与图片生成仍未做。
 
 > 图 6/7/8 是 v2.3 及以前的设计快照，保留用于演进对照；当前进程、信任边界、时序与工具执行位置以下文、[沙箱运行时架构](./sandbox-runtime.md)、ADR-0017 与 ADR-0018 为准。
+
+> **v2.9.0 增量（当前）**：现有 Express/WS HTTP 服务器增加控制台沙箱终端。浏览器用 HttpOnly 同源 Cookie 经 `/api/console/sessions/<sid>/terminal` 升级 WebSocket；终端服务校验工作区归属、空闲/归档状态、每会话独占租约与有限全局名额，再通过 node-pty 执行 `docker exec -it --user 1000:1000 -w /data … /bin/bash -l`。它不改变 Runtime root、技能文件或 Model Gateway 的信任边界，也不把终端当 Agent 工具。终端活动时与 Agent turn/归档/预算改/宿主 Files 写互斥；关闭按 v2.7 工作区权威标记同步 `/data`，显式 disconnect 在清理与同步尝试后回执 `user_disconnected`/`workspace_synced`。只持久化 `terminal_sessions` 审计元数据与字节计数，IO 不进入事件/聊天/请求日志。详见[控制台沙箱终端架构](./console-terminal.md)。
 
 ## 1. 设计原则
 
@@ -103,12 +105,12 @@ YangCloud 是一个**单进程宿主控制面 + 每会话独立 Docker 沙箱**�
 | 检查 | 当前事实 |
 |---|---|
 | `pnpm typecheck` | TypeScript strict 通过 |
-| `pnpm test` | 25 项合同/隔离测试通过；9 项 Skill/快照/隔离测试通过；真实模型与生产 DB 不在这些测试内 |
-| `pnpm test:runtime` | v2.5.0 共 8 项 Runtime 套件用例通过（7 项真实 Docker 场景 + 1 项纯配置校验）：v2.4 的六工具/技能隔离、脚本化模型用量与软预算、取消、生命周期回收（4 项）；v2.5 新增 Environment 配置纯校验（不启动容器）及 3 项真实 Docker 场景：包安装、setup/startup 同容器跳跑/删容器重建重跑、setup 失败阻断、startup 失败不阻断与提示（共 4 项）。涉及模型的用例使用脚本化 Gateway，不调用真实 provider；只有显式真实模型验收才花额度 |
-| `pnpm arch` | 103 个 TS/TSX 模块、103 节点、0 本地循环、0 分层违规 |
-| `pnpm build` | Vite 6.4.6，1897 modules；chunk>500 kB 警告保留，构建成功 |
+| `pnpm test` | 26 项合同/隔离测试通过；9 项 Skill/快照/隔离测试通过；真实模型与生产 DB 不在这些测试内 |
+| `pnpm test:runtime` / `test:media` / `test:terminal` | v2.9 当前口径：15 项 Runtime（10 项真实 Docker 场景/演练 + 5 项纯逻辑/SQLite/配置）、5 项媒体（4 项文件/Gateway 逻辑 + 1 项真实 Docker Runtime 多轮脚本模型）、2 项终端（1 项限额/参数纯逻辑 + 1 项真实 Docker、真实服务/PTY 生命周期与手动断开回执）。涉及模型的自动用例用脚本化 Gateway 或无效 Key，不花真实额度；详见[测试策略](../verification/test-strategy.md) |
+| `pnpm arch` | 113 个 TS/TSX 模块、113 节点、0 本地循环、0 分层违规；SessionDetail 为薄编排，终端状态 hook 独立 |
+| `pnpm build` | Vite 6.4.6，1903 modules；仅 >500 kB chunk 警告；xterm 终端面板懒加载独立 chunk，构建成功 |
 | `pnpm docs:check` | 当前文档相对链接、图示结构、归档提示、围栏和疑似密钥检查；具体计数以最终命令输出与验收报告为准 |
-| 真实 E2E | v2.5.0 OpenCode Go `deepseek-v4.1-flash` 在一个 live 会话（新建对齐 Environment，pip six、setup/startup 脚本）三轮：同容器第二轮未重跑、删容器重建第三轮重新装/跑并保留卷文件，共 14 模型调用/12 工具/0 工具错误/0 session.error、总 0.80 credits；经过容器 Runtime→宿主 Gateway→外部模型，有脱敏事件和宿主投影证据。只验证这一个代表模型，不是逐模型认证 |
+| 真实 E2E | v2.9 生产控制台真实 PTY 以 uid1000 在 `/data` 写入两份 proof 文件，显式断开得到 `user_disconnected`/`workspace_synced:true` 回执；随后真实 Agent 轮由 OpenCode Go `deepseek-v4.1-flash` 用 Read×2/Bash 回读，2 模型调用/0.05 credits/17 事件。v2.8 图片两轮 10 调用/0.60 credits；更早 v2.7 同步中断 SIGKILL/limit=2 并发、v2.6 宿主 SIGKILL、v2.5 Environment 三轮 0.80 credits 均见证据库。只验证该代表模型与所述负载，不是逐模型认证或 SLA |
 
 证据、统计与未复查项见[验收报告](../verification/acceptance-report.md)、[证据图库](../verification/evidence-gallery.md)。
 

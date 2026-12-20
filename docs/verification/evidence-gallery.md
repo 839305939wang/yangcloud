@@ -1,14 +1,25 @@
 # 证据图库
 
-> 2026-12-20 · v2.8.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-20 · v2.9.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **63 件原始证据 = 42 PNG + 6 JPEG + 15 JSON**；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **63 件原始证据 = 42 PNG + 6 JPEG + 15 JSON**；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
 ![v2.8.0 真实控制台：刷新后用户上传的图片在持久对话气泡中显示](../evidence/v2.8.0-multimodal-persisted-image.jpg)
 
 *当前代表作：v2.8.0 真实浏览器控制台。用户上传的 1100×680 PNG 经宿主网关送至 OpenCode Go `deepseek-v4.1-flash`，此处显示修复缩略图尺寸/立即加载后刷新仍可见的原图；工具卡记录模型自主检查过程，最终视觉答案及第二轮纯文本历史图片追问见图库下方证据。真实两轮共 10 次请求/0.60 credits，只代表该模型。*
+
+## v2.9.0 控制台沙箱终端（真实浏览器输入 + 同步回执 + 真实 Agent 回读）
+
+| 证据文件 | 内容 |
+|---|---|
+| [v2.9.0-terminal-live.jpg](../evidence/v2.9.0-terminal-live.jpg) | 生产控制台真实会话空闲进入终端模态；真实 PTY 显示 `/data`、`uid=1000(node)`、容器 hostname 与 `/data` 文件清单。IO 不进入对话，截图仅验收快照。 |
+| [v2.9.0-terminal-synced-disconnect.jpg](../evidence/v2.9.0-terminal-synced-disconnect.jpg) | 修复后显式断开收到绿色回执 `user_disconnected/workspace_synced=true`，底部含终端租约已释放与字节计数；可见“已断开/重新连接”状态。 |
+| [v2.9.0-terminal-agent-readback.jpg](../evidence/v2.9.0-terminal-agent-readback.jpg) | 同一会话随后真实模型（OpenCode Go `deepseek-v4.1-flash`）通过 Read/Bash 成功回读人工终端写入：2 次模型请求/0.05 credits、17 事件，最终中文汇报 uid1000、`/data`、文件内容，无错误。 |
+| [v2.9.0-terminal.json](../evidence/v2.9.0-terminal.json) | 机械观测：Session/轮次/账单/2 条终端审计（保留首次 client_closed 失败与修复后 user_disconnected 成功）、宿主投影文件内容/哈希/权限、17 事件工具链、同容器重启前后、限制与早期假回执复盘；不保存 cookie/鉴权 token。 |
+
+自动 `tests/terminal.test.ts` 的 2 项（1 纯参数 + 1 真实 Docker server/PTY 集成）用无效 provider key，不调用真实模型，范围详见[测试策略](./test-strategy.md)。仅一个代表模型与一次 live 交接，不是终端功能全场景基准或 VM 隔离承诺；原始截图真实浏览器输出，未重绘。
 
 ## v2.8.0 图片多模态输入（真实浏览器上传 + 真实视觉模型）
 

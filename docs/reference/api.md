@@ -1,8 +1,8 @@
 # API 参考
 
-> 2026-12-20 · v2.8.0 · 相关：[文档中心](../README.md) · [快速开始](../guide/quickstart.md) · [安全模型](./security-model.md) · [Qoder 兼容性](./qoder-compatibility.md) · [运行时流程](../architecture/runtime-flows.md) · [沙箱运行时](../architecture/sandbox-runtime.md)
+> 2026-12-20 · v2.9.0 · 相关：[文档中心](../README.md) · [快速开始](../guide/quickstart.md) · [安全模型](./security-model.md) · [Qoder 兼容性](./qoder-compatibility.md) · [运行时流程](../architecture/runtime-flows.md) · [沙箱运行时](../architecture/sandbox-runtime.md)
 
-> v2.4.0 将模型调用、六个工具与技能安装/激活放入每会话 Docker 沙箱；v2.5.0 在同一契约上扩展 Environment 的 `config`（cloud 包清单、setup/startup 脚本），工作目录 canonical 路径改为 `/data`（`/workspace` 仍为别名）。模型出口是控制面内部受控网关，不是新增公开 API。**v2.6.0** 不新增公开路由/字段或表；恢复检查点、事务落库、资产指纹复用、SQLite 语句缓存与 SIGTERM 关闭宽限均是控制面/沙箱内部行为。**v2.7.0** 同样不新增公开路由或响应字段：`sessions.workspace_authoritative_at` 是内部 SQLite 权威标记（不由请求体写入），FIFO 准入由环境变量控制；排队/恢复通过既有 Session 状态与事件观察，不提供排队位置或手工改标记的 API。原 v2.6 “命名卷先抢救”已由 v2.7 的标记协议细化。现有事件列表可观察恢复后的新事件，用量账本仍按每次实际模型调用记账；API 的取消/归档/删除语义不变。**v2.8.0** 新增图片原件的上传/读取端点和消息中的 image 内容块（MySQL JSON 体上限仍是 4 MiB；图片上传走独立 multipart 路由）；不支持音频/视频/文档/远程 URL 或附件删除/GC，详见下文 §5.0.2。
+> v2.4.0 将模型调用、六个工具与技能安装/激活放入每会话 Docker 沙箱；v2.5.0 在同一契约上扩展 Environment 的 `config`（cloud 包清单、setup/startup 脚本），工作目录 canonical 路径改为 `/data`（`/workspace` 仍为别名）。模型出口是控制面内部受控网关，不是新增公开 API。**v2.6.0** 不新增公开路由/字段或表；恢复检查点、事务落库、资产指纹复用、SQLite 语句缓存与 SIGTERM 关闭宽限均是控制面/沙箱内部行为。**v2.7.0** 同样不新增公开路由或响应字段：`sessions.workspace_authoritative_at` 是内部 SQLite 权威标记（不由请求体写入），FIFO 准入由环境变量控制；排队/恢复通过既有 Session 状态与事件观察，不提供排队位置或手工改标记的 API。原 v2.6 “命名卷先抢救”已由 v2.7 的标记协议细化。现有事件列表可观察恢复后的新事件，用量账本仍按每次实际模型调用记账；API 的取消/归档/删除语义不变。**v2.8.0** 新增图片原件的上传/读取端点和消息中的 image 内容块（MySQL JSON 体上限仍是 4 MiB；图片上传走独立 multipart 路由）；不支持音频/视频/文档/远程 URL 或附件删除/GC，详见下文 §5.0.2。**v2.9.0** 不修改 `/api/v1/cloud` 的资源/事件契约；新增的是控制台扩展面的受鉴权沙箱终端（同源 Cookie WebSocket + 只读终端审计 GET），不替代事件、Files 或 Runtime 协议，见 §6 与[终端架构](../architecture/console-terminal.md)。
 
 本页是自托管实例的实用参考。资源字段、错误信封和分页沿用 Qoder Managed API 的命名习惯；怎么实现见[系统总览](../architecture/system-overview.md)。**当前不是 Qoder 官方云的客户端文档，也不能替代官方文档的全量契约。**
 
@@ -129,7 +129,11 @@ SSE：`GET /api/v1/cloud/sessions/:id/events/stream`，返回 `text/event-stream
 | 场景模板 | `GET /templates` · `POST /templates/:id/instantiate` |
 | Webhooks | `GET /webhooks` · `POST /webhooks` · `POST /webhooks/:id` · `DELETE /webhooks/:id` |
 | 可观测 | `GET /observability/overview?window=60` · `GET /observability/logs?limit=100&q=&method=&status_class=&scope=api` |
+| 沙箱终端（v2.9） | `GET /api/console/sessions/:sessionId/terminals?limit=20`（元数据审计） · `WS /api/console/sessions/:sessionId/terminal?cols=148&rows=32`（同源 Cookie） |
 
+**v2.9.0 控制台沙箱终端**：不是 Cloud API、不是 Runtime 的 Bash 工具调用，也不会自动发模型消息。仅当前工作区所有者/有效 cookie 且目标 Session 未归档、状态 `idle`、无活跃 turn/终端时可打开；默认每会话 1 个连接（独占），单进程全局默认 4（`YANGCLOUD_MAX_ACTIVE_TERMINALS`）。升级必须带同源 `Origin` 与有效 `yc_session`；跨租户/不存在 404，未登录 401，竞态冲突 409（`session_busy`/`terminal_active`/`session_archived`），满载 503，非 WebSocket 路径/协议错误 400/404；失败在升级前按服务器实际 HTTP 错误/`unexpected-response` 返回。
+
+连接后服务端先按 v2.7 权威标记同步宿主/命名卷并准备 Environment，再 `docker exec -it --user 1000:1000 -w /data` 启动 `/bin/bash -l` PTY；真实命令以容器内 uid 1000 执行，具有该用户和容器默认网络权限（不是命令白名单/堡垒机，不能取得 Runtime root）。服务端 JSON 文本帧：`ready{terminal_id,session_id,shell,cwd,user,cols,rows}`；客户端 `input{data:string}`、`resize{cols,rows}`、`ping`、`disconnect`；服务端 `output{data}`、`pong`、`exit{exit_code,signal?}`、`error{code,message}`、`closed{reason,workspace_synced,bytes_in,bytes_out,exit_code?,signal?,error?}`。二进制/非 JSON/未知 type 返回 `error`；输入超过每秒 256 KiB 以 WebSocket 4408 `input_rate_limited` 关闭；空闲默认 30 分钟（4001）、最长默认 4 小时（4002）、20 秒心跳无响应（4004）；宿主关闭 1001、启动/同步失败 1011。输入/输出不写入 events、chat_messages、请求日志或审计正文，只写 `terminal_sessions` 的字节计数/大小/关闭原因；不提供录制、回放、多人共享或 PTY 热恢复。显式 `disconnect` 是优雅关闭，服务端清理 PTY 并同步工作区，成功回执 `reason=user_disconnected,workspace_synced=true`；同步失败保留权威标记与错误码。终端关闭后才重新调度该会话的 queued turn；活跃期间写 Files、archive/delete、事件输入与 budget 更新被 409 `terminal_active` 互斥，metadata 重命名等可改。详见[ADR-0022](../decisions/0022-console-sandbox-terminal.md)、[终端架构](../architecture/console-terminal.md)与[使用指南](../guide/user-guide.md)。
 - 文件 `session_id` 必填；路径为宿主投影内的相对路径，`..` 与外部路径被拒；v2.7 宿主投影在可信卷恢复场景先按持久标记抢救，在未完成同步/无标记场景以完整宿主投影为准；这些操作仍不写内部标记；读返回内容/大小/truncated/binary。文件通过 `/files/read` 读取并非可执行 URL。v2.4.0 起运行中的读取、写入、编辑、Glob、Grep 与 Bash 都在会话容器内；这里列出的 Files API 读的是宿主同步投影，仅在轮次前后更新，不是对容器实时目录的浏览。v2.5.0 容器内工作目录为 `/data`（`/workspace` 指向它），宿主机仍使用原 `data/workspaces/<sid>/` 路径。路径拒绝符号链接，投影同步会移除指向外部的链接。
 
 ### 5.0.1 Environments 的 v2.5.0 `config`

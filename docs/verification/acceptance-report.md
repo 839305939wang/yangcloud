@@ -1,8 +1,23 @@
-# 验收报告：v2.8.0 图片多模态输入 + v2.7.0 / v2.6.0 / v2.5.0 / v2.4.0 / v2.3.0 / v2.2.0 历史记录
+# 验收报告：v2.9.0 控制台沙箱终端 + v2.8.0 图片多模态输入及更早历史记录
 
-> 最新事实：2026-12-20 · YangCloud **v2.8.0** · [文档中心](../README.md) · [ADR-0021](../decisions/0021-multimodal-image-input.md) · [沙箱运行时架构](../architecture/sandbox-runtime.md) · [真实多模态会话 JSON](../evidence/v2.8.0-live-multimodal-input.json) · [持久图片证据](../evidence/v2.8.0-multimodal-persisted-image.jpg) · [自包含使用指南](../guide/user-guide.md)。本节记录 v2.8.0；下方 v2.7.0 及更早记录保留为历史阶段，旧计数、旧有限范围不冒充当前。
+> 最新事实：2026-12-20 · YangCloud **v2.9.0** · [文档中心](../README.md) · [ADR-0022](../decisions/0022-console-sandbox-terminal.md) · [终端架构](../architecture/console-terminal.md) · [沙箱运行时架构](../architecture/sandbox-runtime.md) · [真实终端交接 JSON](../evidence/v2.9.0-terminal.json) · [Agent 回读证据](../evidence/v2.9.0-terminal-agent-readback.jpg) · [自包含使用指南](../guide/user-guide.md)。本节记录 v2.9.0；下方 v2.8.0 及更早记录保留为历史阶段，旧计数、旧功能缺失描述不冒充当前。
 
-## 0. v2.8.0 Agent 图片输入：从真实控制台到持久文件与两轮模型验收
+## 0. v2.9.0 控制台沙箱终端：同源租约、真实 PTY、显式断开同步与 Agent 回读
+
+**这轮交付的是让已授权的控制台使用者进入自己空闲会话的隔离沙箱，不是把 Agent 工具或通知当成终端。** 会话头部“沙箱终端”由 `useSessionTerminal` 管理 UI 状态，xterm 6/FitAddon 懒加载；实际权限、lease、进程、同步均由宿主 `terminal-service.ts` 校验与执行。升级只接受同源 Origin+cookie；需当前工作区归属、未归档、idle、无活跃 turn/终端；每会话唯一，全局默认 4 个（进程内、1–16 可调）。它在容器内用 uid1000 `/bin/bash -l` 与 `/data`，复用 v2.7 权威标记同步与 Environment 准备，不进入可信 Runtime root、不拿 provider key、不产生模型费用。
+
+| 验证项 | 已观察结果 | 证据/说明 |
+|---|---|---|
+| 最终自动门槛 | `pnpm verify` 退出 0：严格 TypeScript；契约 **26/26**、Skill **9/9**、Runtime **15/15**（10 真实 Docker+5 纯逻辑/配置）、Media **5/5**（4 纯/脚本网关+1 真实 Docker）、Terminal **2/2**（1 纯参数+1 真实 Docker server/PTY），合计 **57 项**；架构 113 模块/113 节点/0 环/0 层违规；Vite 6.4.6 1903 modules 构建成功，只有 chunk 体积提示 | 日志 `.research/verify-v290-final.log`（本地 ignored）；自动测试使用临时数据/无效 provider key，不耗真实模型额度，验证后无测试容器/卷孤儿 |
+| 真实终端与协议修复 | 真实浏览器以 xterm KeyboardEvent 输入命令；终端确实显示 `/data`、`uid=1000(node)`、容器 hostname 并写宿主同步文件。首次手动关连接错误停在 `client_closed` 暴露伪告警，修为显式 `{type:"disconnect"}` 协议帧，服务端先清 PTY/uid1000进程并按权威标记同步宿主，再回绿色 `closed.reason=user_disconnected,workspace_synced=true`，审计也记同原因。浏览器硬件输入空格受限走无空格 shell 命令；端子原生命令真实回显/文件/审计三方一致 | [实时截图](../evidence/v2.9.0-terminal-live.jpg)、[断开回执截图](../evidence/v2.9.0-terminal-synced-disconnect.jpg)、[JSON](../evidence/v2.9.0-terminal.json)；`terminal-service.ts` 与 `tests/terminal.test.ts` |
+| 真实模型交接回读 | 生产会话 `sess_b228d656b05c001a0cfe435e`，环境 `env_general`，OpenCode Go `deepseek-v4.1-flash`（仅此代表模型）。终端写入宿主投影 `console-terminal-v29-host.txt` 与 `console-terminal-v29-proof.txt`（含 uid1000/gid1000/groups1000）。随后真实对话提示 Agent 用 Read 两文件与 Bash `id && pwd`：1 turn completed、**2 次模型请求、0.05 credits/input2,764 output283/reasoning21、17 事件、6 条聊天**，3 个工具调用/3 个成功结果，最终正确汇报 uid1000、`/data`、两文件内容，无错误 | [回读截图](../evidence/v2.9.0-terminal-agent-readback.jpg)、[JSON](../evidence/v2.9.0-terminal.json)、[live 自动材料](../evidence/v2.9.0-terminal.json)；只验证一个模型的一轮真实交接 |
+| 租约/审计/并发互斥 | 自动真实 server 验证未登录/跨工作区/非 WebSocket 边界、容量/同会话竞争、二进制/JSON协议错误/resize/限速、`uid1000`、终端手动断开与宿主 SIGTERM 两种关闭、重启持久文件、reconcile 遗留租约 `host_restart` 与无 IO 泄漏。生产审计保留首次 `client_closed` 失败记录和修复后 `user_disconnected` 成功记录（ID/字节数/时间/同步标志） | 自动 2 项含真实 Docker；生产审计实读两次 terminal_sessions；`host_shutdown` 只回执清理与尝试同步，不是 PTY 热恢复 |
+| 诚实边界 | 终端是容器内 uid1000 任意命令入口并继承容器网络，不是命令白名单、审批、录制回放、堡垒机或 VM 强隔离；宿主/容器共享内核，可信 Runtime root 不在终端权限内；不持久化 IO、无多人共享/长期压测/多节点租约/跨机容灾；同步回执证明本次宿主投影成功，非 exactly-once，崩溃仍按 v2.7 权威恢复；无自动后台重连 | 见[ADR-0022](../decisions/0022-console-sandbox-terminal.md)、[终端架构](../architecture/console-terminal.md)、[安全模型](../reference/security-model.md)；生产 early client_closed 记录保留不抹除 |
+
+**v2.9.0 最终自动校验**：`pnpm verify` exit 0：tsc strict；Contract 26 passed、Skill 9 passed、Runtime 15 passed、Media 5 passed、Terminal 2 passed；Architecture 113 TypeScript modules/113 graph nodes/0 local cycles/0 layer violations、Session composition 11 cohesive modules；Vite 6.4.6 1903 modules；`dist/index.html` 0.46 kB，CSS `index-ZxMgBkdc.css` 165.14 kB(gzip 33.91)，JS `index-Co7rZEU1.js` 738.60 kB(gzip 221.41)，按需 `TerminalPanel-6GBZ9nXN.css` 5.24 kB(gzip 1.92) / `TerminalPanel-CchyfFmE.js` 344.46 kB(gzip 88.82)，仅 chunk 体积提示。生产服务已加载该代码并对照真实浏览器/数据库/宿主投影复核。最终 `pnpm docs:check` 退出 0：**64 个 Markdown（docs 下 63）、1133 条相对链接可达、63 篇 docs 可达、13 个图、55 张 PNG、0 代码围栏错误、0 疑似密钥、0 错误**；证据目录 **67 件原始文件 = 42 PNG + 9 JPEG + 16 JSON**（另有 README，共 68 个文件）。详见[验证报告](../history/validation-report.md)。
+
+## A.2 v2.8.0 Agent 图片输入：从真实控制台到持久文件与两轮模型验收（历史记录，原文保留）
+
 
 **这轮交付的是端到端静态图片输入，不是把 base64 拼进提示词。** 控制台上传进入按工作区隔离的附件存储；消息归一化把内联图转为不可变 `file_id` 引用，事件与聊天历史不保存 base64；宿主 Runner 装载历史时按每次请求 60 图/32 MiB 从最新向前分配，把可用图展开为 data URL，较早放不下的图用文字占位但原件保留；短期能力 token 只让沙箱 Runtime 访问宿主 Model Gateway，模型视觉能力与图片块在网关逐请求校验，真实 provider key 仍只在宿主。本轮只支持静态 PNG/JPEG/WebP/GIF；不支持音频/视频/文档、远程 URL 图片、图片生成、附件删除/GC 或 OCR。
 
@@ -54,7 +69,7 @@
 
 ## A. v2.5.0 Environment 对齐（历史阶段记录，原文保留）
 
-> 以下记录当时 v2.5.0 的 Environment 配置、真实包安装、脚本与 `/data` 生命周期验收；其计数和实时数据是历史快照，当时为 v2.5.0，其计数与实时数据是历史快照；当时为 v2.5.0 历史口径；当前 v2.8.0 以本节上方和[时间线](../history/timeline.md)为准。
+> 以下记录当时 v2.5.0 的 Environment 配置、真实包安装、脚本与 `/data` 生命周期验收；其计数和实时数据是历史快照，当时为 v2.5.0，其计数与实时数据是历史快照；当前 v2.9.0 以本节上方和[时间线](../history/timeline.md)为准。
 
 ## 0. v2.5.0 Environment 对齐：交付结论与证据
 

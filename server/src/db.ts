@@ -105,6 +105,16 @@ export function initDb(): void {
       id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, filename TEXT NOT NULL, mime_type TEXT NOT NULL, size_bytes INTEGER NOT NULL, width INTEGER NOT NULL, height INTEGER NOT NULL, sha256 TEXT NOT NULL, storage_key TEXT NOT NULL, created_at TEXT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS idx_attachments_workspace ON attachments(workspace_id, created_at);
+    -- v2.9: metadata-only audit of interactive sandbox terminals. Keystrokes and output are never persisted here.
+    CREATE TABLE IF NOT EXISTS terminal_sessions (
+      id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, session_id TEXT NOT NULL, user_id TEXT NOT NULL, auth_session_id TEXT NOT NULL,
+      status TEXT NOT NULL, close_reason TEXT, cols INTEGER NOT NULL, rows INTEGER NOT NULL,
+      bytes_in INTEGER NOT NULL DEFAULT 0, bytes_out INTEGER NOT NULL DEFAULT 0,
+      started_at TEXT NOT NULL, connected_at TEXT, closed_at TEXT, workspace_synced INTEGER NOT NULL DEFAULT 0,
+      error_code TEXT, error_message TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_terminal_sessions_session ON terminal_sessions(workspace_id, session_id, started_at DESC);
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_terminal_sessions_one_active ON terminal_sessions(session_id) WHERE status IN ('starting','active');
     CREATE TABLE IF NOT EXISTS usage_ledger (
       id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, session_id TEXT, agent_id TEXT, turn_id TEXT, model_key TEXT NOT NULL,
       provider TEXT NOT NULL, model TEXT NOT NULL, request_id TEXT, input_tokens INTEGER NOT NULL DEFAULT 0,

@@ -116,7 +116,7 @@ function killRuntimeProcesses(name: string, token: string, sig: 'TERM' | 'KILL')
  * to this sandbox: uid-1000 tools, and root node processes running the installed Runtime path.
  * The reaper shell itself is /bin/sh, so matching on comm=node cannot select this exec.
  */
-async function reapStaleSandboxProcesses(name: string): Promise<void> {
+export async function reapStaleSandboxProcesses(name: string): Promise<void> {
   const scan = 'for p in /proc/[0-9]*; do pid=${p##*/}; [ "$pid" = 1 ] && continue; [ "$(cat "$p/comm" 2>/dev/null)" = node ] || continue; uid=$(awk \'/^Uid:/{print $2; exit}\' "$p/status" 2>/dev/null) || continue; [ "$uid" = 0 ] || continue; grep -aFq -- "' + RUNTIME_TARGET + '" "$p/cmdline" 2>/dev/null || continue; kill -KILL "$pid" 2>/dev/null || true; done; true';
   await Promise.all([
     quiet(['exec', '--user', '0:0', name, 'sh', '-c', scan], 5000),

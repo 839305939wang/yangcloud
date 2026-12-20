@@ -9,6 +9,7 @@ import { stopSandbox } from '../../sandbox.ts';
 import { emitWebhookEvent } from '../../webhooks.ts';
 import { err, B, qs, qa, paging, paged } from '../../http.ts';
 import { ALLOWED_EVENTS, SSE_DELTA_TYPES, newSessionFromBody, findSession, sessionForWrite, submitUserEvent } from '../../services/session-service.ts';
+import { hasActiveTerminal } from '../../terminal-service.ts';
 
 export function registerSessionRoutes(router: express.Router): void {
 // ---- Sessions ----
@@ -43,6 +44,7 @@ router.post('/sessions/:id/cancel', (req, res) => {
 router.post('/sessions/:id/archive', (req, res) => {
   const s = sessionForWrite(req.params.id);
   if (s.status !== 'idle' || activeTurn(s.id)) throw err(409, '只有空闲（idle）的 Session 可以归档。请等待当前 turn 完成或取消后再试。');
+  if (hasActiveTerminal(s.id)) throw err(409, '请先关闭控制台终端并等待工作区同步，再归档 Session。', 'conflict_error', 'terminal_active');
   run('UPDATE sessions SET archived_at = ?, updated_at = ? WHERE id = ?', now(), now(), s.id);
   appendEvent(s.id, 'session.updated', { archived_at: now() });
   emitWebhookEvent(currentWorkspaceId(), 'session.archived', s.id);
@@ -53,6 +55,7 @@ router.delete('/sessions/:id', (req, res) => {
   const s = findSession(req.params.id);
   if (s.archived_at) throw err(409, '已归档的 Session 不能删除。');
   if (s.status !== 'idle' || activeTurn(s.id)) throw err(409, '只有空闲的 Session 可以删除。');
+  if (hasActiveTerminal(s.id)) throw err(409, '请先关闭控制台终端并等待工作区同步，再删除 Session。', 'conflict_error', 'terminal_active');
   run('UPDATE sessions SET deleted_at = ?, status = ?, updated_at = ? WHERE id = ?', now(), 'terminated', now(), s.id);
   appendEvent(s.id, 'session.deleted', {});
   emitWebhookEvent(currentWorkspaceId(), 'session.deleted', s.id);
@@ -63,6 +66,7 @@ router.delete('/sessions/:id', (req, res) => {
 });
 router.post('/sessions/:id', (req, res) => {
   const s = sessionForWrite(req.params.id); const b = B(req); const patch: any = { updated_at: now() };
+  if (hasActiveTerminal(s.id) && b.budget !== undefined) throw err(409, '控制台终端正在使用这个沙箱；终端期间仅允许修改会话标题等元数据，不能修改预算。请先关闭终端。', 'conflict_error', 'terminal_active');
   if (b.title !== undefined) { patch.title = String(b.title).slice(0, 200); }
   if (b.metadata !== undefined) { patch.metadata = JSON.stringify(b.metadata); }
   if (b.budget !== undefined) { if (b.budget === null) patch.budget = null; else if (b.budget && b.budget.type === 'limit' && Number(b.budget.max_credit_cost) > 0) patch.budget = JSON.stringify(b.budget); else throw err(400, 'budget 格式无效，应为 {type:"limit",max_credit_cost:"100.00"} 或 null。'); }
@@ -102,6 +106,7 @@ router.post('/sessions/:id/events', (req, res) => {
   const busyMode = b.busy_mode === undefined ? 'reject' : b.busy_mode;
   if (!['reject', 'steer'].includes(busyMode)) throw err(400, 'busy_mode 只能是 reject 或 steer。');
   if (activeTurn(s.id) && busyMode === 'reject') throw err(409, 'Session 当前正在运行一个 turn，请等待完成后再发送用户消息，或使用 busy_mode:"steer"。');
+  if (hasActiveTerminal(s.id)) throw err(409, '控制台终端正在连接这个沙箱。请先关闭终端并等待工作区同步，再向 Agent 发送消息。', 'conflict_error', 'terminal_active');
   // Validate the whole batch first.
   for (const ev of b.events) {
     if (!ev || typeof ev !== 'object' || typeof ev.type !== 'string' || !ALLOWED_EVENTS.includes(ev.type)) throw err(400, '不支持的事件类型。');

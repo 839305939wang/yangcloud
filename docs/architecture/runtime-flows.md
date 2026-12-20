@@ -1,8 +1,10 @@
-# 运行时流程：消息进入沙箱 turn 到持久化完结（v2.8.0 当前口径）
+# 运行时流程：消息进入沙箱 turn 到持久化完结（v2.9.0 当前口径）
 
-> 当前实现 **v2.8.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[沙箱运行时架构](./sandbox-runtime.md)、[数据模型](./data-model.md)、[API 参考](../reference/api.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)、[ADR-0021](../decisions/0021-multimodal-image-input.md)。
+> 当前实现 **v2.9.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[沙箱运行时架构](./sandbox-runtime.md)、[数据模型](./data-model.md)、[API 参考](../reference/api.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)、[ADR-0021](../decisions/0021-multimodal-image-input.md)。
 >
-> **v2.8.0 图片输入补充（当前）**：用户消息的 `content` 可含 text 与静态 image 图片块（PNG/JPEG/WebP/GIF）；入口按工作区与模型归一化，base64 先持久化为附件，事件与 `chat_messages.content_parts` 只存 `file_id` 引用及元数据。宿主 Gateway 在每次上游请求校验多模态形状、MIME/魔数/尺寸/字节、模型视觉能力与共享 60 图/32 MiB 预算。`loadChat` 对历史从最新消息向前填预算，较早超限图只以文字占位，不删原件。沙箱物化副本路径 `/data/.yangcloud/attachments/<file_id>/<filename>`，而原图权威在宿主 `attachments/`；这不是实时挂载或新的工具调用路径。详见 [ADR-0021](../decisions/0021-multimodal-image-input.md)与[运行时架构第 12 节](./sandbox-runtime.md)。
+> **v2.9.0 人工终端补充（当前）**：终端不是 turn 的入口，不经过 Agent 模型循环、Runtime、SSE 或 `events`。控制台会话页经 `/api/console/sessions/<sid>/terminal` 同源 Cookie WebSocket 进入独立 node-pty 进程（容器内 uid1000 `/bin/bash -l`、`/data`）。同一会话的 starting/active 终端与 Agent 互斥：drain 不启动新 turn，runTurn、submitUserEvent、归档、软删除、预算修改和宿主 Files 写均有服务端检查。终端关闭先清理 uid1000 PTY 与子进程，再按下面的权威标记规则同步 `/data` 并写 closed 审计；`user_disconnected` 是显式回执，`workspace_synced` 才是同步结果，IO 不持久化。协议、限额与恢复详见[控制台沙箱终端架构](./console-terminal.md)与 [ADR-0022](../decisions/0022-console-sandbox-terminal.md)。
+>
+> **v2.8.0 图片输入补充（v2.9 沿用）**：用户消息的 `content` 可含 text 与静态 image 图片块（PNG/JPEG/WebP/GIF）；入口按工作区与模型归一化，base64 先持久化为附件，事件与 `chat_messages.content_parts` 只存 `file_id` 引用及元数据。宿主 Gateway 在每次上游请求校验多模态形状、MIME/魔数/尺寸/字节、模型视觉能力与共享 60 图/32 MiB 预算。`loadChat` 对历史从最新消息向前填预算，较早超限图只以文字占位，不删原件。沙箱物化副本路径 `/data/.yangcloud/attachments/<file_id>/<filename>`，而原图权威在宿主 `attachments/`；这不是实时挂载或新的工具调用路径。详见 [ADR-0021](../decisions/0021-multimodal-image-input.md)与[运行时架构第 12 节](./sandbox-runtime.md)。
 >
 > 图 7/8 的 v2.2 时序与状态机仍是历史参考；本页更新了执行位置、监督协议、计费/取消语义。信用计量仍遵守 [ADR-0004](../decisions/0004-credits-and-accounting.md)。
 
@@ -95,7 +97,10 @@
 
 ## 8. 验证锚点
 
-- v2.8 最终：隔离合同 26、Skill 逻辑 9、Runtime 15 项（10 个真实 Docker 场景 + 5 个纯逻辑/配置检查）、Media 5 项（4 项纯逻辑/Gateway 校验 + 1 项真实 Docker 多轮图片/脚本化模型），合计 55；108 个 TS/TSX 模块，0 违规。
+- v2.9 最终：契约 26、Skill 9、Runtime 15（10 真实 Docker + 5 纯逻辑）、Media 5（含 1 真实 Docker Runtime 多轮脚本模型）、Terminal 2（1 纯解析 + 1 真实 Docker/服务进程 PTY 生命周期，含用户手动断开回执与重连）；合计 57；架构 113 模块，0 环/违规；Vite 1903 modules，终端面板懒加载。真实控制台 PTY 的 uid1000 写入由真实 Agent 轮通过 Read/Bash 回读，2 次模型调用/0.05 credits/17 事件；[证据](../evidence/v2.9.0-terminal.json)。自动终端套件用无效模型 Key，不代表真实模型评测。
+- v2.8 当时最终：隔离合同 26、Skill 逻辑 9、Runtime 15 项、Media 5 项，合计 55；108 个 TS/TSX 模块，0 违规。
+
+- v2.8 历史最终：隔离合同 26、Skill 逻辑 9、Runtime 15 项（10 个真实 Docker 场景 + 5 个纯逻辑/配置检查）、Media 5 项（4 项纯逻辑/Gateway 校验 + 1 项真实 Docker 多轮图片/脚本化模型），合计 55；108 个 TS/TSX 模块，0 违规。
 - v2.8 live：生产真实验收会话 `sess_37417a046da5dc7a22e777ee` 两轮，同一张图片经真实 UI 上传、持久显示，再被模型描述；第二轮仅文本追问历史图片，无工具、回答方向正确。累计 10 次真实模型调用、0.60 credits、56 事件，详情 [JSON](../evidence/v2.8.0-live-multimodal-input.json) 与截图见[证据图库](../verification/evidence-gallery.md)。仅代表 OpenCode Go `deepseek-v4.1-flash` 与本图样本。
 - v2.7 自动锚点：隔离合同 25、Skill 逻辑 9、Runtime 15 项（当时合计 49；10 个真实 Docker 场景 + 5 个纯逻辑/配置检查）覆盖：容器内六工具/Skill 脚本/权限/密钥隔离、软预算、取消、生命周期清理、Environment 配置校验与真实 pip/setup/startup 失败语义、检查点规划、资产缓存失效、有标记卷抢救、无标记恢复宿主权威、关闭宽限、SQLite 缓存及 FIFO 准入。涉及模型的 Docker 场景用脚本化 Gateway，不花真实额度。
 - 真实模型三轮：live `sess_87edba4309baab187d0a5350` 在 `deepseek-v4.1-flash` 完成技能正文激活、脚本与文件工具交付，经服务重启/容器重建仍保留文件并追加验证，最终累计 0.67 credits。证据：[前两轮 JSON](../evidence/v2.4.0-real-sandbox-runtime.json)、[第三轮恢复 JSON](../evidence/v2.4.0-real-recovery.json)、[控制台截图](../evidence/v2.4.0-real-sandbox-session.jpg)。

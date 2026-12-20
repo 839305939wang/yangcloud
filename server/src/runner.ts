@@ -14,6 +14,7 @@ import { waitForTasksWithGrace } from './shutdown-grace.ts';
 import { ConcurrencyGate, parseConcurrencyLimit } from './concurrency-gate.ts';
 import { getAttachment, attachmentBytes, materializeAttachments, MAX_IMAGES_PER_MESSAGE, MAX_TOTAL_IMAGE_BYTES } from './attachments.ts';
 import { workspaceDir } from './sandbox.ts';
+import { hasActiveTerminal } from './terminal-service.ts';
 
 const MAX_STEPS = Number(process.env.YANGCLOUD_MAX_STEPS || 12);
 const CORE_TOOLS = ['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep'];
@@ -229,6 +230,7 @@ export function scheduleRunner(sessionId: string): void {
 
 async function drain(sessionId: string): Promise<void> {
   while (!shuttingDown) {
+    if (hasActiveTerminal(sessionId)) break;
     const peek = get<any>("SELECT id FROM turns WHERE session_id = ? AND status = 'queued' ORDER BY created_at ASC LIMIT 1", sessionId);
     if (!peek) break;
     const waitingSince = Date.now();
@@ -261,6 +263,9 @@ function memoryLines(session: any): string[] {
 async function runTurn(turn: any): Promise<void> {
   const session = get<any>('SELECT * FROM sessions WHERE id = ?', turn.session_id);
   if (!session) { run("UPDATE turns SET status = 'failed', error = 'session missing', ended_at = ? WHERE id = ?", now(), turn.id); return; }
+  // The console terminal and Agent turns are mutually exclusive owners of /data. A turn that was
+  // queued concurrently stays queued; closing the terminal schedules it again.
+  if (hasActiveTerminal(session.id)) return;
   const t0 = now();
   run("UPDATE turns SET status = 'running', attempts = attempts + 1, started_at = COALESCE(started_at, ?) WHERE id = ? AND status = 'queued'", t0, turn.id);
   const claimed = get<any>('SELECT * FROM turns WHERE id = ?', turn.id);

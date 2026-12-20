@@ -26,7 +26,7 @@ function verifyPassword(password: string, stored: string): boolean {
 }
 const DUMMY_HASH = hashPassword(crypto.randomBytes(18).toString('hex'));
 
-export function authTokenFromRequest(req: express.Request): string | null {
+export function authTokenFromRequest(req: { headers: { cookie?: string } }): string | null {
   const header = String(req.headers.cookie || '');
   for (const piece of header.split(';')) {
     const i = piece.indexOf('='); if (i < 0) continue;
@@ -36,11 +36,12 @@ export function authTokenFromRequest(req: express.Request): string | null {
   return null;
 }
 
-type SessionRow = { auth_id: string; user_id: string; workspace_id: string; role: string; username: string; display_name: string; expires_at: string; created_at: string };
-function resolveSession(req: express.Request): SessionRow | null {
+export type ConsoleSession = { auth_id: string; user_id: string; workspace_id: string; role: string; username: string; display_name: string; expires_at: string; created_at: string };
+/** Cookie-only console principal. Also accepts a raw Node IncomingMessage during the WebSocket upgrade handshake. */
+export function resolveSession(req: { headers: { cookie?: string } }): ConsoleSession | null {
   const token = authTokenFromRequest(req);
   if (!token || token.length > 500) return null;
-  const row = get<SessionRow>(`SELECT a.id AS auth_id, a.user_id, a.workspace_id, COALESCE(m.role, 'member') AS role,
+  const row = get<ConsoleSession>(`SELECT a.id AS auth_id, a.user_id, a.workspace_id, COALESCE(m.role, 'member') AS role,
     u.username, u.display_name, a.expires_at, a.created_at FROM auth_sessions a
     JOIN users u ON u.id = a.user_id LEFT JOIN workspace_members m ON m.workspace_id = a.workspace_id AND m.user_id = a.user_id
     WHERE a.token_hash = ? AND a.revoked_at IS NULL`, hashToken(token));

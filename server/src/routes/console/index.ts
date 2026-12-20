@@ -8,6 +8,7 @@ import { registerFileRoutes } from './files.ts';
 import { registerDeploymentRoutes } from './deployments.ts';
 import { registerWebhookRoutes } from './webhooks.ts';
 import { registerObservabilityRoutes } from './observability.ts';
+import { registerTerminalRoutes } from './terminal.ts';
 
 /** Console BFF: aggregates and controls the workspace-facing product surfaces. */
 export function createConsoleRouter(): express.Router {
@@ -15,6 +16,6 @@ export function createConsoleRouter(): express.Router {
   router.use(authenticate);
   registerTemplateRoutes(router); registerOverviewRoutes(router); registerCatalogRoutes(router);
   registerApiKeyRoutes(router); registerFileRoutes(router); registerDeploymentRoutes(router); registerWebhookRoutes(router);
-  registerObservabilityRoutes(router);
+  registerObservabilityRoutes(router); registerTerminalRoutes(router);
   return router;
 }

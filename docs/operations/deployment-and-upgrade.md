@@ -1,6 +1,6 @@
 # 部署、备份与升级
 
-> 2026-12-20 · v2.8.0 · 相关：[配置参考](../reference/configuration.md) · [运行手册](./runbook.md) · [安全模型](../reference/security-model.md) · [系统架构](../architecture/system-overview.md) · [沙箱运行时](../architecture/sandbox-runtime.md)
+> 2026-12-20 · v2.9.0 · 相关：[配置参考](../reference/configuration.md) · [运行手册](./runbook.md) · [安全模型](../reference/security-model.md) · [系统架构](../architecture/system-overview.md) · [沙箱运行时](../architecture/sandbox-runtime.md)
 
  > v2.4.0 更新：每个活跃 turn 的模型循环、六个工具与只读技能安装都在会话 Docker 沙箱中；宿主进程还运行 Model Gateway 与 runtime supervisor。**v2.5.0**：容器 revision 5 根文件系统可写以安装 Environment 指定包，`/data` 是命名卷，`/workspace` 为别名；Environment 包/脚本存 SQLite。**v2.6.0**：完成步骤检查点、模型/用量与工具事件事务、资产指纹复用、SQLite 语句缓存与 SIGTERM 有界宽限。**v2.7.0**：以 `sessions.workspace_authoritative_at` 区分权威投影/卷，恢复不再无条件卷优先；新增 `YANGCLOUD_MAX_ACTIVE_TURNS`（默认 4、1–64）进程内 FIFO 准入。升级会自动添加 nullable 列且不重置业务数据，不需要手工迁移命令；升级后按运行手册核对标记与恢复日志。**v2.8.0**：升级自动创建 `attachments` 表与 `chat_messages.content_parts` 列，不重置数据；原始上传图持久在 `YANGCLOUD_DATA_DIR/attachments/<workspace_id>/<file_id>.bin`，**与 SQLite、`data/workspaces` 工作区投影一样必须一起备份/恢复**，否则聊天中的 file 引用会失效。宿主 Model Gateway 只接受有界图片块（≤64 MiB body），模型能力以目录与逐请求校验为准；不要用直连供应商绕过网关。下文的备份对象、单机边界和 RPC 前置仍然适用（备份清单已含附件目录）。
 
@@ -63,9 +63,9 @@ git rev-parse HEAD
 cat package.json | grep '"version"'     # 或读取 /api/health 的 version
 # 备份步骤见第 3 节；拿新代码后：
 pnpm install --frozen-lockfile
-pnpm verify                          # typecheck → 25契约+9Skill → 15 Runtime(10真实Docker+5纯) → arch → build
+pnpm verify                          # typecheck → 26契约+9Skill → 15 Runtime(10真实Docker+5纯) → 5多模态 → 2终端(真实Docker) → arch → build；当前共57，按实际版本输出为准
 pnpm docs:check                      # 文档结构；如果该版本引入
-# 重启进程管理器中的服务（旧进程退出后新进程用新环境启动）
+# 重启进程管理器中的服务（旧进程退出后新进程用新环境启动）；pnpm install 后执行原生终端 helper 准备，pnpm verify 包含终端自动测
 curl -fsS http://127.0.0.1:4310/api/health
 curl -fsS http://127.0.0.1:4310/api/health/ready
 # 登录后检查 bootstrap、最近会话、观测 overview，并跑一条低成本 smoke
@@ -73,6 +73,7 @@ curl -fsS http://127.0.0.1:4310/api/health/ready
 
 - 版本升级可能自动迁移数据库（`initDb` 幂等建表/加行）；**没有版本化 down migration、也不自动备份**。因此升级前备份是必须，回滚只能停服→回退代码→回退数据目录到升级前备份（升级之后新产生的数据会丢，应先另存）。不要把新 schema 的数据目录直接给旧代码用。
 - **重启语义（v2.7 权威标记；v2.6 检查点沿用）**：停/重启会中断正在跑的 turn。恢复只把从对话开头起完整连续助手工具调用与唯一匹配工具结果的前缀当检查点，重排未完成 turn；已落库步骤不重放，中断点上的工具副作用可能已发生但结果未落库，会重做一次，仍是 at-least-once，不是 exactly-once。模型结果/用量、工具调用、工具结果分别事务落库；资产指纹缓存与 SQLite 语句缓存是进程/容器临时加速，不是持久数据。v2.7 按持久标记恢复：只有卷已标为可信权威才先抢救并从卷同步回宿主；无标记说明未完成同步，使用完整宿主投影恢复，防止半份/清空卷覆盖。标记在清卷前清除、完整保存后写入、成功发布后清除；失败保留标记。轮末正常发布仍从卷同步到宿主，同步失败时保留标记供下次抢救，卷/宿主并非跨系统原子提交。升级宜选低流量时点，查 running Session；旧容器不兼容 revision 会被替换但命名卷保留，成功 startup 后台进程随容器丢失时在新容器重跑。
+- **v2.9.0 终端升级**：`pnpm install` 安装 `node-pty`/`ws` 与前端 xterm；postinstall 会确保 `node-pty` 预构建 `spawn-helper` 有执行位，服务启动时也做安全检查。升级自动创建 `terminal_sessions` 审计表（无破坏性迁移）；旧 v2.8 版本没有此 WS 路由，升级后需重启 Node 并构建前端才能在控制台看到“沙箱终端”。终端运行期间不要升级/重启宿主（会发 `host_shutdown` 并尝试同步，PTY 不热恢复）；先让操作者手动断开并看到同步回执，确认审计无 active 租约。启动时服务会把上次遗留租约标记为 `host_restart` 回收，不会恢复旧 PTY。WebSocket 入口 `/api/console/sessions/<sid>/terminal` 是控制台 Cookie 路由，不是 Cloud API；反向代理必须支持 Upgrade、保持同源 Host/Origin 与 Cookie，勿把该入口变成匿名公网入口。`YANGCLOUD_MAX_ACTIVE_TERMINALS`、`YANGCLOUD_TERMINAL_IDLE_MS`、`YANGCLOUD_TERMINAL_MAX_MS` 可调，名额为进程内而非 HA 配额。备份时除现有 SQLite/宿主投影/命名卷策略外，`terminal_sessions` 是审计元数据不是文件内容备份；文件权威/同步边界仍按 v2.7 权威标记协议。
 - **沙箱版本与清理**：容器带 `yangcloud.sandbox.revision=5` 标签，旧 revision 的容器不会直接复用（升级到 v2.5 后首轮会替换为可写根+`/data` 的新容器）；启动/定时清理会删除归档、软删或缺失会话的带标签容器并回收失联的旧实例，不删除 named volume 或宿主工作区。应用代码升级后如需彻底重建，可先确认没有活跃 turn，再只删除对应会话的 `yc-sbx-<sid>`；不要盲目批量删 `yc-vol-*`，历史卷可能仍含旧会话数据。
 - 新增 provider 模型目录之后可在 UI 模型页 `刷新目录`；这只触达上游目录，不调用收费推理。模型目录可退回 cached snapshot；模型静默改名/不可用需要看 `availability`/session.error。
 - 更新后若前端悬挂/旧 bundle：`pnpm build` 后浏览器硬刷新；服务读 `web/dist` 的静态文件。重启 Node 才能加载 server 代码，前端构建本身不重启 API。

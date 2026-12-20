@@ -1,6 +1,6 @@
 # 安全模型
 
-> 2026-12-20 · **v2.8.0** · 相关：[沙箱运行时架构](../architecture/sandbox-runtime.md) · [ADR-0017](../decisions/0017-sandbox-centered-runtime.md) ·[文档中心](../README.md) · [API 参考](./api.md) · [配置参考](./configuration.md) · [系统可观测](../architecture/observability.md) · [系统架构](../architecture/data-model.md) · [运行手册](../operations/runbook.md)
+> 2026-12-20 · **v2.9.0** · 相关：[沙箱运行时架构](../architecture/sandbox-runtime.md) · [ADR-0017](../decisions/0017-sandbox-centered-runtime.md) ·[文档中心](../README.md) · [API 参考](./api.md) · [配置参考](./configuration.md) · [系统可观测](../architecture/observability.md) · [系统架构](../architecture/data-model.md) · [运行手册](../operations/runbook.md)
 
 ![身份与租户边界：凭据经认证得到工作区上下文，所有资源查询按 workspace_id 约束](../diagrams/09-auth-tenant-boundary.png)
 
@@ -11,6 +11,12 @@
 系统保护的是**一个 YangCloud 工作区的数据**：Agent 配置、Session/事件、文件工作区、用量账本、密钥与 Webhook 配置。部署预期是管理者控制的单机实例：HTTP 入口默认 `127.0.0.1`，由可信反向代理暴露时补 TLS 与限速；数据目录的 OS 权限属于部署者责任。
 
 **v2.4 已将模型循环、全部工具与技能配套文件移入每会话 Docker，但仍不能把它当成面向不可信互联网多租户的强隔离。** 宿主控制面保留身份、租户、生命周期、事件、计费与真实 provider key；容器内是可信 Agent Runtime（root，仅 `CHOWN/SETUID/SETGID/DAC_OVERRIDE/KILL`），其发起的 Bash/文件工具降为 uid/gid1000 且工具进程无有效 capability。工具环境不继承 provider key、宿主环境或 Gateway capability。 Runtime 与工具共用宿主内核、默认 bridge 网络及 Docker daemon；没有 gVisor/microVM 或对抗恶意容器 root 的保证。**v2.5.0 起 Environment 支持 cloud 包清单与 setup/startup 脚本：容器根文件系统可写用于 root 装包，脚本/常驻服务改为专用 uid1001（工具 uid1000），这是功能对齐带来的权限面扩大；Environment 的配置只有具备当前工作区身份者能写，脚本属于受信管理员配置而非模型可审批代码。****v2.6.0 加固的是持久化完整性与恢复，不改变上述信任边界**：完整工具步骤检查点让中间崩溃后可续跑，但外部工具副作用仍是 at-least-once。**v2.7.0** 用持久权威标记消除“未完成同步的半份卷被误当可信成果”：有标记时只先抢救可信命名卷，无标记时用完整宿主投影覆盖恢复，若卷被删、daemon 不可用或同步失败仍不保证恢复数据。标记不是密钥/授权依据，不能防止宿主或 Docker 管理员的改写。SQLite 语句缓存与容器资产缓存仅性能/复用机制，不能当授权依据；进程内 FIFO 并发上限只控制本实例准入顺位，不是安全边界、限速/WAF 或租户配额；关闭宽限只给在途回合有限收尾时间。宿主数据目录、Docker daemon、命名卷与备份的访问控制仍是可信运维责任。**v2.8.0 图片多模态新增的信任边界**：上传文件按当前工作区鉴权并落盘为不可变原件（元数据入 SQLite，原图宿主 `data/attachments`，不进模型 prompt/事件原文）；读取按工作区 404 隔离。解析阶段对文件名、MIME、魔数/头尺寸、Base64 规范性与 60 图/32 MiB 等预算做校验，但仅头部检查并非完整安全解码或内容扫描，不能当恶意图片沙箱。宿主 Model Gateway 只接受受限 `image_url` data URL，不代理任意远程 URL；真实 provider key 仍只在宿主，图片不改变能力 token 的模型绑定/TTL/次数。历史图片按请求预算转成 data URL 或明确文字占位，旧图原件仍保存。沙箱读取的是本轮经 SHA-256 校验后物化到工作区投影的图片副本（`data/workspaces/<sid>/.yangcloud/attachments/...` → `/data/.yangcloud/attachments/...`），原件权威在宿主 `data/attachments`，工具无权修改原件。**仍不承诺强多租户、VM/gVisor 级隔离或对恶意媒体解码的强防护**；风险表见第 6 节；单机自托管只建议可信团队使用。
+
+## 1.1 v2.9.0 控制台沙箱终端边界
+
+v2.9.0 的终端是面向**已登录且拥有对应会话/工作区**的受控人工入口；不是 Runtime 或模型的工具调用，不产生模型费用。WebSocket 升级必须同源 `Origin` 且携带有效的 `yc_session` cookie；API key 不是此入口的身份凭据。租约在服务端事务中校验会话归属、未归档、idle、无活跃 turn/终端、每会话唯一及全局名额，不能靠前端禁用按钮代替授权。终端直接 `docker exec -u 1000:1000` 启动 `/bin/bash -l`，不进入可信 Runtime root，也不拿到 provider key/Gateway capability；但 uid1000 能在容器内执行任意命令、读该会话工作区/已装技能、继承容器网络能力，**没有命令白名单、审批、最小权限命令沙箱或堡垒机级隔离**。不要把它当作不受信任用户互相执行的强隔离环境。
+
+终端输入/输出仅在内存 PTY 与 WebSocket 间流转；**不写入** `events`、`chat_messages`、请求日志、SQLite 审计正文或 Webhook，不提供录制/回放。`terminal_sessions` 只记录会话/工作区、操作者 id/用户名/显示名、时间、cols/rows、bytes_in/out、关闭原因/错误码、`workspace_synced`；不存 `auth_session_id` 或命令。终端字节统计不是计费用量，`sandbox_runtime_credits` 仍为 0。终端活动时宿主 runner/输入/归档/删除/预算更新通过服务端检查互斥；Files 投影 API 与输入事件返回 409 `terminal_active`，metadata 更新允许。显式断开先清理 PTY/工具进程，再按 v2.7 标记同步；`closed.reason=user_disconnected` 且 `workspace_synced=true` 表示这一次宿主投影同步成功，**不是**输入记录、不是 at-least-once 之外的持久保证，也不代表宿主机与容器崩溃时热恢复 PTY。同步失败保留 marker 和错误码。终止终端后可重新打开（新 lease），旧进程不热恢复。传输断开与心跳超时/限额/宿主关闭原因区分；断网时看审计原因，不以浏览器画面代替服务端权威。
 
 ## 2. 身份与凭据
 
@@ -23,6 +29,7 @@
 | 图片附件原件（v2.8） | 上传者所在工作区 | 宿主 `data/attachments/<workspace>/<file_id>.bin`（0600）+ SQLite `attachments` 元数据 | 非凭据但属租户业务数据；GET/事件引用按 workspace_id 404 隔离；可含隐私，不自动加密/内容审查/GC；备份视为用户数据 |
 | Model Gateway capability | 本轮容器内可信 Runtime | 宿主内存签发，仅经私有 stdin init 协议发送；随机 32-byte hex，按 turn 限模型/次数/有效期 | 不能读取宿主文件或列出 key；只授权向宿主 Gateway 代理指定 provider model，结束/取消即 revoke；不是用户身份凭据，不写仓库/日志 |
 | Webhook secret `whsec_…` | service + 接收端 | DB 中保存用于 HMAC；UI 可显示前缀/复制 | 用 HMAC-SHA256 Standard Webhooks v1；需要访问 DB 权限即能签名；不是面向终端用户的密码 |
+| 终端租约/审计（v2.9） | 宿主 terminal-service | 内存 PTY/租约 + SQLite `terminal_sessions`（仅元数据/字节计数） | 用同源 cookie 授权、不单独发新密钥/不写输入输出；终端进程是 uid1000，不能读可信 Runtime 或 provider key |
 
 **会话生命周期**：空库首次 Setup 建立一个 owner 与命名 workspace；之后 `/api/auth/register` 会开一个全新的 workspace 与 owner（不是加入现有 workspace）。登录选择该 user 最早的 membership；当前只有一个活动 workspace 上下文，没有完整的工作区切换器、邀请、团队角色管理。Session 有有效期与 `revoked_at`，退出撤销当前 token 并清 cookie；改密/找回、邮箱验证/MFA/SSO 未实现。登录失败按**用户名小写键**在 5 分钟内累计 5 次后返回 `429 login_locked`；它可以阻止该用户名的继续尝试，也意味着恶意者可故意锁定一个已知用户名，公网必须加网关限速。
 
@@ -64,6 +71,7 @@ Cookie 的 `SameSite=Lax` 降低跨站请求伪造面；另有一个写请求门
 | API Key/Webhook secret 在本地 SQLite | 文件系统权限、短期/撤销；hash 存 cookie/key | 全盘加密、外部 KMS/Secret Manager；备份加密 |
 | 进程崩溃使运行 turn 重调度；同步中断的半份卷 | 重启从 queued 恢复，at-least-once，不重发原用户事件；SQLite 持久权威标记决定卷优先抢救（有标记）或完整宿主投影恢复（无标记）；v2.7 真实同步中断演练；FIFO 不改变崩溃语义 | 工具幂等/补偿设计；对写文件与外部 API 的真实业务校验；备份与卷/数据库一致性按运行手册；不要手工改标记 |
 | 突发并发耗尽宿主资源 | v2.7 进程内 FIFO 闸门默认 4 活跃 turn，排队等待不丢弃；非硬资源隔离 | 外部进程/容器资源限制与入口限速；多节点部署需独立分布式调度，未交付 |
+| v2.9 控制台终端是 uid1000 任意命令入口 | 同源 Cookie、归属/空闲/单租约/全局默认4、限时/空闲/输入限额、元数据审计、无 Runtime root/key | 终端用户按被授权的工作区操作者信任；需独立命令白名单/审批/录制或更强隔离须另行建设，不能当堡垒机；不要暴露到不可信公网 |
 | 无集中 tracing/告警 | v2.2 单节点日志、/live /ready、请求相关计数 | 外部日志收集、指标抓取、SLO 与值班流程未交付 |
 
 **报告安全问题**：这是本地开发/验收实例，默认包含 admin 账号的密码只通过交付消息告知。若你发现认证绕过、越权、SSRF、命令注入或密钥进入日志，请先停掉对外暴露并保留数据副本；修复与回归要连同 `tests/contract.test.ts` 的负向场景一起补，不要把 token 放进 issue/聊天。

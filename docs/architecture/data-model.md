@@ -1,6 +1,8 @@
 # 数据模型：租户内的对象、约束与账本
 
-> 当前参考 **v2.8.0**（数据模型页基线 v2.2.0；v2.3 增技能版本、v2.4/v2.5 增执行与环境字段、v2.6 增恢复与性能机制、v2.7 增会话权威工作区标记；**v2.8 新增 `attachments` 表及 `chat_messages.content_parts` 列，用于图片多模态**。ERD 仍只画核心实体，不重绘旧图）· 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[运行时流程](./runtime-flows.md)、[API 参考](../reference/api.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)、[ADR-0021](../decisions/0021-multimodal-image-input.md)。
+> 当前参考 **v2.9.0**（数据模型页基线 v2.2.0；v2.3 增技能版本、v2.4/v2.5 增执行与环境字段、v2.6 增恢复与性能机制、v2.7 增会话权威工作区标记；v2.8 新增 `attachments` 表及 `chat_messages.content_parts` 列；**v2.9 新增 `terminal_sessions` 审计/租约表，不改变图片/事件核心表**。ERD 仍只画核心实体，不重绘旧图）· 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[运行时流程](./runtime-flows.md)、[API 参考](../reference/api.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)、[ADR-0021](../decisions/0021-multimodal-image-input.md)。
+> **v2.9 当前增量**：`terminal_sessions` 记录终端租约/审计元数据、错误码、输入输出字节计数与同步标志，不保存 IO 正文；不是事件表或公开聊天内容。终端与 Agent 的互斥使用现有 turns/session 状态 + 该表活跃行，终端同步复用 `workspace_authoritative_at`。决策与测试见 [ADR-0022](../decisions/0022-console-sandbox-terminal.md) 与[终端架构](./console-terminal.md)。
+>
 > 唯一结构真相是 server/src/db.ts 的建表与迁移逻辑；本页解释对象关系与重要不变量。
 
 ![数据模型 ERD：工作区、身份、Agent、Session、Turn、事件、账本、部署与 Webhook](../diagrams/13-data-model.png)
@@ -55,7 +57,13 @@ API 中还出现 workspace/member 的对外投影（AuthStatus 等），不由�
 - 统计：active_seconds、model_credits、sandbox_runtime_credits、tool_credits、total_credits、input_tokens、output_tokens。对外 Session usage 由这些投影；total 是权威快照。
 - 索引：workspace/session 的查询走按 session、时间、归档等组合；id 是主键。
 
-### 4.2 turns（一次执行）
+### 4.2 terminal_sessions（v2.9 终端租约与审计）
+
+- 权限与审计归属：`id`（`term_…`）、`session_id`、`workspace_id`、操作者公开展示字段；内部若保存认证会话引用也不通过审计 API 输出。
+- 状态：`status`（starting/active/closed）、`close_reason`、`cols/rows`、`bytes_in/bytes_out`、`started_at/connected_at/closed_at`、`workspace_synced`、`error_code/error_message`。同一会话同时最多一个 starting/active；服务重启 reconcile 将遗留活跃行关闭为 `host_restart`，不伪造手动断开回执。
+- 只存审计元数据，**不存终端输入/输出、环境变量、命令历史或文件内容**。内存 PTY/WS 连接不是数据库状态；写入权限与互斥以服务端事务、当前会话 turn 状态及该表活跃行判断。终端复用 `sessions.workspace_authoritative_at` 权威协议，不新增第二份文件权威标记。
+
+### 4.3 turns（一次执行）
 
 | 字段 | 说明 |
 |---|---|

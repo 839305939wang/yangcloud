@@ -1,0 +1,604 @@
+{
+  "schema": "yangcloud-evidence-v2.9.0-terminal",
+  "recorded_at": "2026-12-20T09:59:12.690961+00:00",
+  "version": "2.9.0",
+  "result": "passed",
+  "scope": "Single-host self-hosted YangCloud on local Docker. A real production console WebSocket terminal connected to the session-owned sandbox as uid1000, wrote host-visible proofs, disconnected through the fixed graceful protocol, and a real OpenCode Go deepseek-v4.1-flash turn read them through sandbox Read/Bash tools. Scripted-node-pty integration tests separately verify rejection cases, resize, rate limiting, reconnect, and shutdown.",
+  "session": {
+    "id": "sess_b228d656b05c001a0cfe435e",
+    "workspace_id": "ws_local",
+    "agent_id": "agt_fullstack",
+    "environment_id": "env_general",
+    "model": "opencode-go:deepseek-v4.1-flash",
+    "status": "idle",
+    "model_credits": 0.05,
+    "sandbox_runtime_credits": 0.0,
+    "tool_credits": "{}",
+    "total_credits": 0.05,
+    "input_tokens": 2764,
+    "output_tokens": 283,
+    "active_seconds": 7,
+    "last_message_at": "2026-12-20T09:58:00.451Z",
+    "workspace_authoritative_at": null,
+    "stop_reason": "{\"type\":\"end_turn\"}",
+    "budget": "{\"type\":\"limit\",\"max_credit_cost\":1.5}"
+  },
+  "data_home": "/data canonical; /workspace is a compatibility symlink",
+  "turns": [
+    {
+      "id": "turn_9d8b9a034fe6bf5a35f230bb",
+      "status": "completed",
+      "attempts": 1,
+      "error": null,
+      "created_at": "2026-12-20T09:57:53.685Z",
+      "started_at": "2026-12-20T09:57:53.713Z",
+      "ended_at": "2026-12-20T09:58:00.451Z"
+    }
+  ],
+  "terminal_leases_public": [
+    {
+      "id": "term_bf8c14dc1591472664fd3040",
+      "session_id": "sess_b228d656b05c001a0cfe435e",
+      "status": "closed",
+      "close_reason": "client_closed",
+      "cols": 148,
+      "rows": 32,
+      "bytes_in": 353,
+      "bytes_out": 1271,
+      "started_at": "2026-12-20T09:50:14.185Z",
+      "connected_at": "2026-12-20T09:50:14.996Z",
+      "closed_at": "2026-12-20T09:53:49.993Z",
+      "workspace_synced": 1,
+      "error_code": null
+    },
+    {
+      "id": "term_72f9d80baa98e963aa339fb1",
+      "session_id": "sess_b228d656b05c001a0cfe435e",
+      "status": "closed",
+      "close_reason": "user_disconnected",
+      "cols": 148,
+      "rows": 32,
+      "bytes_in": 125,
+      "bytes_out": 510,
+      "started_at": "2026-12-20T09:56:14.729Z",
+      "connected_at": "2026-12-20T09:56:15.129Z",
+      "closed_at": "2026-12-20T09:57:07.613Z",
+      "workspace_synced": 1,
+      "error_code": null
+    }
+  ],
+  "host_workspace_files_after_agent": [
+    {
+      "path": "/data/console-terminal-v29-host.txt",
+      "host_relative": "data/workspaces/sess_b228d656b05c001a0cfe435e/console-terminal-v29-host.txt",
+      "bytes": 13,
+      "mode": "0o666",
+      "uid": 501,
+      "sha256": "291ebe15d48d07d9a795fff4ded99611f2fcf76a758188e08cb7caaffb189dea",
+      "text_exact": "730ea21c6983\n"
+    },
+    {
+      "path": "/data/console-terminal-v29-proof.txt",
+      "host_relative": "data/workspaces/sess_b228d656b05c001a0cfe435e/console-terminal-v29-proof.txt",
+      "bytes": 48,
+      "mode": "0o666",
+      "uid": 501,
+      "sha256": "2d22675cb177ffccd7ed6bb20bcf23d39bd9aea403f19139de999e3cd74c7d3c",
+      "text_exact": "uid=1000(node) gid=1000(node) groups=1000(node)\n"
+    }
+  ],
+  "agent_tool_chain": [
+    {
+      "event_seq": 647,
+      "type": "agent.tool_use",
+      "payload": {
+        "name": "Read",
+        "input": {
+          "file_path": "/data/console-terminal-v29-proof.txt"
+        },
+        "evaluated_permission": "allow"
+      }
+    },
+    {
+      "event_seq": 648,
+      "type": "agent.tool_result",
+      "payload": {
+        "tool_use_id": "evt_e13064bc557b0bc7dff4b88fae6c6eb2",
+        "content": [
+          {
+            "type": "text",
+            "text": "   1  uid=1000(node) gid=1000(node) groups=1000(node)"
+          }
+        ],
+        "is_error": false
+      }
+    },
+    {
+      "event_seq": 649,
+      "type": "agent.tool_use",
+      "payload": {
+        "name": "Read",
+        "input": {
+          "file_path": "/data/console-terminal-v29-host.txt"
+        },
+        "evaluated_permission": "allow"
+      }
+    },
+    {
+      "event_seq": 650,
+      "type": "agent.tool_result",
+      "payload": {
+        "tool_use_id": "evt_d42051282d2f0fd9e8c2baada7ca5915",
+        "content": [
+          {
+            "type": "text",
+            "text": "   1  730ea21c6983"
+          }
+        ],
+        "is_error": false
+      }
+    },
+    {
+      "event_seq": 651,
+      "type": "agent.tool_use",
+      "payload": {
+        "name": "Bash",
+        "input": {
+          "command": "id && pwd",
+          "description": "查看当前用户与目录"
+        },
+        "evaluated_permission": "allow"
+      }
+    },
+    {
+      "event_seq": 652,
+      "type": "agent.tool_result",
+      "payload": {
+        "tool_use_id": "evt_5e0050521d7d532f5768a58b6ed4dce9",
+        "content": [
+          {
+            "type": "text",
+            "text": "uid=1000(node) gid=1000(node) groups=1000(node)\n/data\n"
+          }
+        ],
+        "is_error": false
+      }
+    }
+  ],
+  "agent_final_reply": "两个文件都已同步到本轮可读的沙箱工作区：`/data/console-terminal-v29-proof.txt` 的内容是 `uid=1000(node) gid=1000(node) groups=1000(node)`，`/data/console-terminal-v29-host.txt` 的内容是 `730ea21c6983`；而 `id`/`pwd` 显示当前用户为 `uid=1000(node)`（gid=1000(node)，groups=1000(node)）、工作目录为 `/data`，与两个文件的内容一致，且未修改任何文件。",
+  "usage_ledger": [
+    {
+      "id": "usg_053f037a67175795b177505e",
+      "session_id": "sess_b228d656b05c001a0cfe435e",
+      "turn_id": "turn_9d8b9a034fe6bf5a35f230bb",
+      "model_key": "opencode-go:deepseek-v4.1-flash",
+      "provider": "opencode-go",
+      "model": "deepseek-v4.1-flash",
+      "request_id": "0217977606752680fff30dca92d5f275a0fb147aaa6e5732f2bf4",
+      "input_tokens": 1276,
+      "cached_input_tokens": 0,
+      "output_tokens": 144,
+      "reasoning_tokens": 11,
+      "credits": 0.02,
+      "cost_usd": 0.0002778,
+      "latency_ms": 1866,
+      "created_at": "2026-12-20T09:57:56.266Z"
+    },
+    {
+      "id": "usg_e236a6e86502a5eb4195b14f",
+      "session_id": "sess_b228d656b05c001a0cfe435e",
+      "turn_id": "turn_9d8b9a034fe6bf5a35f230bb",
+      "model_key": "opencode-go:deepseek-v4.1-flash",
+      "provider": "opencode-go",
+      "model": "deepseek-v4.1-flash",
+      "request_id": "gw-4532d3d93e3d-1206f7e",
+      "input_tokens": 1488,
+      "cached_input_tokens": 0,
+      "output_tokens": 139,
+      "reasoning_tokens": 10,
+      "credits": 0.03,
+      "cost_usd": 0.0003066,
+      "latency_ms": 3991,
+      "created_at": "2026-12-20T09:58:00.267Z"
+    }
+  ],
+  "events_count": 17,
+  "events": [
+    {
+      "seq": 642,
+      "id": "evt_9a60bf061574cb88d4c33560531b8187",
+      "type": "user.message",
+      "payload": {
+        "content": [
+          {
+            "type": "text",
+            "text": "请验证刚才控制台终端的写入已同步到本轮可读的沙箱工作区：调用 Read 读取 /data/console-terminal-v29-proof.txt 和 /data/console-terminal-v29-host.txt，再用 Bash 执行 id 和 pwd，并用一句话汇报两文件内容及当前用户/目录。不要修改文件。"
+          }
+        ],
+        "processed_at": "2026-12-20T09:57:53.684Z"
+      },
+      "turn_id": null,
+      "created_at": "2026-12-20T09:57:53.684Z"
+    },
+    {
+      "seq": 643,
+      "id": "evt_ff5ab18e1922fc30abc90dded46ba401",
+      "type": "session.status_running",
+      "payload": {},
+      "turn_id": "turn_9d8b9a034fe6bf5a35f230bb",
+      "created_at": "2026-12-20T09:57:53.713Z"
+    },
+    {
+      "seq": 644,
+      "id": "evt_60d2877bf8abc60c109c928bd02401ef",
+      "type": "span.model_request_start",
+      "payload": {},
+      "turn_id": "turn_9d8b9a034fe6bf5a35f230bb",
+      "created_at": "2026-12-20T09:57:54.400Z"
+    },
+    {
+      "seq": 645,
+      "id": "evt_a0193f61471ad5fb8a25d9b35cd58fdd",
+      "type": "agent.thinking",
+      "payload": {},
+      "turn_id": "turn_9d8b9a034fe6bf5a35f230bb",
+      "created_at": "2026-12-20T09:57:56.267Z"
+    },
+    {
+      "seq": 646,
+      "id": "evt_3938cba13a0cd6fd9f86cb19b5996009",
+      "type": "span.model_request_end",
+      "payload": {
+        "model_request_start_id": "evt_60d2877bf8abc60c109c928bd02401ef",
+        "is_error": false,
+        "model_usage": {
+          "credits": 0.02
+        }
+      },
+      "turn_id": "turn_9d8b9a034fe6bf5a35f230bb",
+      "created_at": "2026-12-20T09:57:56.267Z"
+    },
+    {
+      "seq": 647,
+      "id": "evt_e13064bc557b0bc7dff4b88fae6c6eb2",
+      "type": "agent.tool_use",
+      "payload": {
+        "name": "Read",
+        "input": {
+          "file_path": "/data/console-terminal-v29-proof.txt"
+        },
+        "evaluated_permission": "allow"
+      },
+      "turn_id": "turn_9d8b9a034fe6bf5a35f230bb",
+      "created_at": "2026-12-20T09:57:56.268Z"
+    },
+    {
+      "seq": 648,
+      "id": "evt_c4de804134ce69ea69fbbf502f49b9b9",
+      "type": "agent.tool_result",
+      "payload": {
+        "tool_use_id": "evt_e13064bc557b0bc7dff4b88fae6c6eb2",
+        "content": [
+          {
+            "type": "text",
+            "text": "   1  uid=1000(node) gid=1000(node) groups=1000(node)"
+          }
+        ],
+        "is_error": false
+      },
+      "turn_id": "turn_9d8b9a034fe6bf5a35f230bb",
+      "created_at": "2026-12-20T09:57:56.268Z"
+    },
+    {
+      "seq": 649,
+      "id": "evt_d42051282d2f0fd9e8c2baada7ca5915",
+      "type": "agent.tool_use",
+      "payload": {
+        "name": "Read",
+        "input": {
+          "file_path": "/data/console-terminal-v29-host.txt"
+        },
+        "evaluated_permission": "allow"
+      },
+      "turn_id": "turn_9d8b9a034fe6bf5a35f230bb",
+      "created_at": "2026-12-20T09:57:56.268Z"
+    },
+    {
+      "seq": 650,
+      "id": "evt_2c09431cec6cad65265cc4b5b87d4f29",
+      "type": "agent.tool_result",
+      "payload": {
+        "tool_use_id": "evt_d42051282d2f0fd9e8c2baada7ca5915",
+        "content": [
+          {
+            "type": "text",
+            "text": "   1  730ea21c6983"
+          }
+        ],
+        "is_error": false
+      },
+      "turn_id": "turn_9d8b9a034fe6bf5a35f230bb",
+      "created_at": "2026-12-20T09:57:56.269Z"
+    },
+    {
+      "seq": 651,
+      "id": "evt_5e0050521d7d532f5768a58b6ed4dce9",
+      "type": "agent.tool_use",
+      "payload": {
+        "name": "Bash",
+        "input": {
+          "command": "id && pwd",
+          "description": "查看当前用户与目录"
+        },
+        "evaluated_permission": "allow"
+      },
+      "turn_id": "turn_9d8b9a034fe6bf5a35f230bb",
+      "created_at": "2026-12-20T09:57:56.269Z"
+    },
+    {
+      "seq": 652,
+      "id": "evt_48230f3ef7aac6a2a94f98987e0a483a",
+      "type": "agent.tool_result",
+      "payload": {
+        "tool_use_id": "evt_5e0050521d7d532f5768a58b6ed4dce9",
+        "content": [
+          {
+            "type": "text",
+            "text": "uid=1000(node) gid=1000(node) groups=1000(node)\n/data\n"
+          }
+        ],
+        "is_error": false
+      },
+      "turn_id": "turn_9d8b9a034fe6bf5a35f230bb",
+      "created_at": "2026-12-20T09:57:56.275Z"
+    },
+    {
+      "seq": 653,
+      "id": "evt_f9d59a9d7ff8741a8798e7731379720b",
+      "type": "span.model_request_start",
+      "payload": {},
+      "turn_id": "turn_9d8b9a034fe6bf5a35f230bb",
+      "created_at": "2026-12-20T09:57:56.276Z"
+    },
+    {
+      "seq": 654,
+      "id": "evt_6e2acb3a6a82c7a68ea66b9f415c392b",
+      "type": "agent.thinking",
+      "payload": {},
+      "turn_id": "turn_9d8b9a034fe6bf5a35f230bb",
+      "created_at": "2026-12-20T09:58:00.267Z"
+    },
+    {
+      "seq": 655,
+      "id": "evt_447ad9c3ce6ca0a81b738a953971f7c5",
+      "type": "agent.message",
+      "payload": {
+        "content": [
+          {
+            "type": "text",
+            "text": "两个文件都已同步到本轮可读的沙箱工作区：`/data/console-terminal-v29-proof.txt` 的内容是 `uid=1000(node) gid=1000(node) groups=1000(node)`，`/data/console-terminal-v29-host.txt` 的内容是 `730ea21c6983`；而 `id`/`pwd` 显示当前用户为 `uid=1000(node)`（gid=1000(node)，groups=1000(node)）、工作目录为 `/data`，与两个文件的内容一致，且未修改任何文件。"
+          }
+        ]
+      },
+      "turn_id": "turn_9d8b9a034fe6bf5a35f230bb",
+      "created_at": "2026-12-20T09:58:00.267Z"
+    },
+    {
+      "seq": 656,
+      "id": "evt_4af7bcd1646ef89ad36ad0a0da3e43c7",
+      "type": "span.model_request_end",
+      "payload": {
+        "model_request_start_id": "evt_f9d59a9d7ff8741a8798e7731379720b",
+        "is_error": false,
+        "model_usage": {
+          "credits": 0.03
+        }
+      },
+      "turn_id": "turn_9d8b9a034fe6bf5a35f230bb",
+      "created_at": "2026-12-20T09:58:00.267Z"
+    },
+    {
+      "seq": 657,
+      "id": "evt_2bb1bea7acd947295c6f26fe3732f4d4",
+      "type": "session.usage",
+      "payload": {
+        "model_credits": 0.05,
+        "sandbox_runtime_credits": 0,
+        "tool_credits": {},
+        "total_credits": 0.05
+      },
+      "turn_id": "turn_9d8b9a034fe6bf5a35f230bb",
+      "created_at": "2026-12-20T09:58:00.451Z"
+    },
+    {
+      "seq": 658,
+      "id": "evt_b957ac1c956b7f4ceda24245f1fc9cf0",
+      "type": "session.status_idle",
+      "payload": {
+        "stop_reason": {
+          "type": "end_turn"
+        }
+      },
+      "turn_id": "turn_9d8b9a034fe6bf5a35f230bb",
+      "created_at": "2026-12-20T09:58:00.452Z"
+    }
+  ],
+  "chat_messages": [
+    {
+      "role": "user",
+      "name": null,
+      "tool_call_id": null,
+      "content": "请验证刚才控制台终端的写入已同步到本轮可读的沙箱工作区：调用 Read 读取 /data/console-terminal-v29-proof.txt 和 /data/console-terminal-v29-host.txt，再用 Bash 执行 id 和 pwd，并用一句话汇报两文件内容及当前用户/目录。不要修改文件。",
+      "tool_calls": null,
+      "source_event_id": "evt_9a60bf061574cb88d4c33560531b8187",
+      "created_at": "2026-12-20T09:57:53.686Z"
+    },
+    {
+      "role": "assistant",
+      "name": null,
+      "tool_call_id": null,
+      "content": null,
+      "tool_calls": [
+        {
+          "id": "call_00_aml8xwtjmg636022lefs8l97",
+          "type": "function",
+          "function": {
+            "name": "Read",
+            "arguments": "{\"file_path\": \"/data/console-terminal-v29-proof.txt\"}"
+          }
+        },
+        {
+          "id": "call_01_3y8lqh6eri84d7sqmv1nxktg",
+          "type": "function",
+          "function": {
+            "name": "Read",
+            "arguments": "{\"file_path\": \"/data/console-terminal-v29-host.txt\"}"
+          }
+        },
+        {
+          "id": "call_02_52peij23uwsara7i7w70n8em",
+          "type": "function",
+          "function": {
+            "name": "Bash",
+            "arguments": "{\"command\": \"id && pwd\", \"description\": \"查看当前用户与目录\"}"
+          }
+        }
+      ],
+      "source_event_id": null,
+      "created_at": "2026-12-20T09:57:56.267Z"
+    },
+    {
+      "role": "tool",
+      "name": "Read",
+      "tool_call_id": "call_00_aml8xwtjmg636022lefs8l97",
+      "content": "   1  uid=1000(node) gid=1000(node) groups=1000(node)",
+      "tool_calls": null,
+      "source_event_id": null,
+      "created_at": "2026-12-20T09:57:56.268Z"
+    },
+    {
+      "role": "tool",
+      "name": "Read",
+      "tool_call_id": "call_01_3y8lqh6eri84d7sqmv1nxktg",
+      "content": "   1  730ea21c6983",
+      "tool_calls": null,
+      "source_event_id": null,
+      "created_at": "2026-12-20T09:57:56.269Z"
+    },
+    {
+      "role": "tool",
+      "name": "Bash",
+      "tool_call_id": "call_02_52peij23uwsara7i7w70n8em",
+      "content": "uid=1000(node) gid=1000(node) groups=1000(node)\n/data\n",
+      "tool_calls": null,
+      "source_event_id": null,
+      "created_at": "2026-12-20T09:57:56.276Z"
+    },
+    {
+      "role": "assistant",
+      "name": null,
+      "tool_call_id": null,
+      "content": "两个文件都已同步到本轮可读的沙箱工作区：`/data/console-terminal-v29-proof.txt` 的内容是 `uid=1000(node) gid=1000(node) groups=1000(node)`，`/data/console-terminal-v29-host.txt` 的内容是 `730ea21c6983`；而 `id`/`pwd` 显示当前用户为 `uid=1000(node)`（gid=1000(node)，groups=1000(node)）、工作目录为 `/data`，与两个文件的内容一致，且未修改任何文件。",
+      "tool_calls": null,
+      "source_event_id": null,
+      "created_at": "2026-12-20T09:58:00.267Z"
+    }
+  ],
+  "container_inspect_safe_subset": {
+    "name": "yc-sbx-sess_b228d656b05c001a0cfe435e",
+    "id": "730ea21c6983e65d69b3de4054106c5c3f084a8de0f569c017424474470aa656",
+    "image": "yangcloud-sandbox:latest",
+    "image_id": "sha256:b68eef53c6a427886a5d78743f41507706d70734b4ea9f036d22dd6efdd435d2",
+    "running": true,
+    "started_at": "2026-12-20T09:50:14.333228465Z",
+    "restart_count": 0,
+    "revision": "5",
+    "instance": "ee4a9e3814aca9cc",
+    "session_label": "sess_b228d656b05c001a0cfe435e",
+    "readonly_rootfs": false,
+    "user": "0:0",
+    "workdir": "/data",
+    "security_opt": [
+      "no-new-privileges"
+    ],
+    "cap_drop": [
+      "ALL"
+    ],
+    "cap_add": [
+      "CAP_CHOWN",
+      "CAP_DAC_OVERRIDE",
+      "CAP_KILL",
+      "CAP_SETGID",
+      "CAP_SETUID"
+    ],
+    "network_mode": "bridge",
+    "tmpfs": [
+      "/opt/yangcloud",
+      "/tmp"
+    ],
+    "named_volume_mounts": [
+      {
+        "type": "volume",
+        "name": "yc-vol-sess_b228d656b05c001a0cfe435e",
+        "destination": "/data"
+      }
+    ]
+  },
+  "screenshots": [
+    {
+      "file": "docs/evidence/v2.9.0-terminal-live.jpg",
+      "caption": "真实浏览器：在已连接面板执行 pwd/id/hostname 并显示已连接",
+      "bytes": 67268,
+      "sha256": "05dc9846fbd9b4c8173219a7304f02c3a8702773498e8b15877c54af51ed1a9a"
+    },
+    {
+      "file": "docs/evidence/v2.9.0-terminal-synced-disconnect.jpg",
+      "caption": "修复后真实浏览器：手动断开收到 user_disconnected、工作区已同步且无假错误",
+      "bytes": 72823,
+      "sha256": "39f9ed6db875fa6f8f9193a1d7b2abd81ea8dc667c15ba0f5a756a68d5980ff4"
+    },
+    {
+      "file": "docs/evidence/v2.9.0-terminal-agent-readback.jpg",
+      "caption": "真实浏览器：终端断开后真实模型 Read/Bash 验证文件并回复",
+      "bytes": 129590,
+      "sha256": "1777d72eb89a3fdae9fdb484b3c4e70f4a3a109356462df8b3ac593835b196bf"
+    }
+  ],
+  "observed_ui_and_failure_history": [
+    {
+      "stage": "pre-fix first terminal",
+      "finding": "For a very long time the browser called ws.close(1000,user_disconnected); the transport closed before a server receipt, so the UI showed a false connection interruption although terminal_sessions already recorded workspace_synced=1.",
+      "evidence": "first audit row term_bf8c14dc1591472664fd3040 close_reason=client_closed workspace_synced=1 recorded earlier; screenshot v2.9.0-terminal-live.jpg is from that first live PTY session."
+    },
+    {
+      "stage": "fix",
+      "change": "Normal disconnect is now an application JSON frame. Server completes PTY/tool cleanup, publishes /data atomically, writes closed audit, sends closed{reason:user_disconnected,workspace_synced:true,...}, then closes with code 1000. The reconnect is tested after host service restart."
+    },
+    {
+      "stage": "post-fix manual disconnect",
+      "finding": "Real click on 断开 resulted in green receipt 已手动断开终端 / 工作区已同步回宿主持久存储, no error banner; first new terminal lease term_72f9d80baa98e963aa339fb1 closed with close_reason=user_disconnected, workspace_synced=1, error_code=null."
+    },
+    {
+      "stage": "post-disconnect Agent handoff",
+      "finding": "After a real production restart, a second terminal verified persisted files and was disconnected through the new protocol. A subsequent real user turn completed with two Read calls and one Bash id && pwd call; all three tool results succeeded and the model accurately reported uid=1000/node, /data, and both proof files. The container id and StartedAt remained stable across the host restart and both post-restart terminal connections."
+    }
+  ],
+  "limits": [
+    "Single-host self-hosted implementation; Docker shares the host kernel and is not a confidential-VM or gVisor boundary.",
+    "The PTY runs docker exec --user 1000:1000 as the same uid as ordinary file/command tools, not the trusted root Runtime. It uses the clean tool environment, not provider keys or Gateway capability tokens.",
+    "PTY input/output is streamed in memory only to the authorized owner websocket; bytes are audited on terminal_sessions, not persisted as events/chat/logs. Screenshot content was captured locally by the tester.",
+    "Only an idle, unarchived, owning-workspace session admits a terminal. One active terminal per session; default global capacity 4 (1..16). Session admission and all tool-file console guard checks are covered by tests/terminal.test.ts.",
+    "Automatic real model validation covers only this representative OpenCode Go model; scripted integration uses fake provider responses and spends no real credits."
+  ],
+  "quantitative": {
+    "terminal_leases_audited": 2,
+    "post_fix_user_disconnected_bytes_in": 125,
+    "post_fix_user_disconnected_bytes_out": 510,
+    "agent_turns": 1,
+    "agent_events": 17,
+    "agent_model_calls": 2,
+    "agent_credits": 0.05,
+    "agent_input_tokens": 2764,
+    "agent_output_tokens": 283
+  }
+}

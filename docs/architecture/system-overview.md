@@ -1,6 +1,6 @@
-# 系统总览：沙箱中心化的单节点云 Agent（v3.0.0）
+# 系统总览：沙箱中心化的单节点云 Agent（v4.0.0）
 
-> 当前实现 **v2.9.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[沙箱运行时架构](./sandbox-runtime.md)、[运行时流程](./runtime-flows.md)、[数据模型](./data-model.md)、[模块边界](./module-boundaries.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)、[ADR-0018](../decisions/0018-environment-lifecycle.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)、[ADR-0021](../decisions/0021-multimodal-image-input.md)、[ADR-0022](../decisions/0022-console-sandbox-terminal.md)。
+> 当前产品 **v4.0.0**（运行时实现自 v2.9.0 延续） · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[沙箱运行时架构](./sandbox-runtime.md)、[运行时流程](./runtime-flows.md)、[数据模型](./data-model.md)、[模块边界](./module-boundaries.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)、[ADR-0018](../decisions/0018-environment-lifecycle.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)、[ADR-0021](../decisions/0021-multimodal-image-input.md)、[ADR-0022](../decisions/0022-console-sandbox-terminal.md)、[ADR-0024](../decisions/0024-independent-yangcloud-release.md)。
 
 YangCloud 是一个**单进程宿主控制面 + 每会话独立 Docker 沙箱**的全栈 TypeScript 应用。浏览器通过同源 HTTP API/SSE 连接 Express 5；控制面以 Node 原生 SQLite 持久化身份、租户、事件、状态、用量与配置。**Agent Runtime、模型循环、全部内建工具以及技能包文件都在该会话的容器里**；模型推理仍由外部 OpenCode Go / DeepSeek 官方服务完成。容器只拿短期能力令牌，真实 provider key 仅在宿主内部的 Model Gateway 使用。**v2.6.0** 加固性能与恢复：完整工具轮检查点、SQLite 事务、命名卷抢救/续跑、Runtime/Skill 内容指纹缓存、有界关闭宽限与语句缓存。**v2.7.0** 用持久 `workspace_authoritative_at` 明确恢复权威：有标记才先抢救卷，无标记时保留完整宿主投影，避免未完成同步把空/半卷写回；并为活跃 turn 加进程内 FIFO 准入（默认 4，环境可调 1–64）。不改变六工具都在容器、Environment 与宿主 Model Gateway 的位置，也不把共享 Docker 内核变成 VM 级强隔离；FIFO 不是多节点调度或 SLA。**v2.8.0** 在不改变宿主/沙箱与密钥边界的前提下支持用户图片输入：控制面上传并把原图持久化在 `data/attachments/<workspace_id>/`，事件和聊天只存 `file_id` 引用与元数据；宿主按单次请求 60 图/32 MiB 的预算从最新历史展开为 data URL，Gateway 校验多模态结构、图片头/尺寸、模型视觉能力和调用预算；沙箱同时获得只读原图副本供工具检查。图片解析只验头与尺寸，不是完整解码/OCR/安全扫描，也不替代将来真正的 VM/恶意代码隔离。音频、文档、远程 URL 与图片生成仍未做。
 
@@ -8,7 +8,9 @@ YangCloud 是一个**单进程宿主控制面 + 每会话独立 Docker 沙箱**�
 
 > **v2.9.0 增量（当前）**：现有 Express/WS HTTP 服务器增加控制台沙箱终端。浏览器用 HttpOnly 同源 Cookie 经 `/api/console/sessions/<sid>/terminal` 升级 WebSocket；终端服务校验工作区归属、空闲/归档状态、每会话独占租约与有限全局名额，再通过 node-pty 执行 `docker exec -it --user 1000:1000 -w /data … /bin/bash -l`。它不改变 Runtime root、技能文件或 Model Gateway 的信任边界，也不把终端当 Agent 工具。终端活动时与 Agent turn/归档/预算改/宿主 Files 写互斥；关闭按 v2.7 工作区权威标记同步 `/data`，显式 disconnect 在清理与同步尝试后回执 `user_disconnected`/`workspace_synced`。只持久化 `terminal_sessions` 审计元数据与字节计数，IO 不进入事件/聊天/请求日志。详见[控制台沙箱终端架构](./console-terminal.md)。
 
-> **v3.0.0 增量（当前）**：不改执行架构或云/租户边界，只加固控制台交互/视觉：共享 Modal 焦点栈与归还、API Keys/Files 页内确认、Agents 单开受控菜单、窄屏概览/表格可读性、触控与语义。真实 Chrome 49 项交互通过、axe 各 18 路由 violations 0（incomplete 不当通过），限制见 [ADR-0023](../decisions/0023-interaction-visual-hardening.md) 与[验收报告](../verification/acceptance-report.md)。
+> **v3.0.0 增量（历史）**：不改执行架构或云/租户边界，只加固控制台交互/视觉：共享 Modal 焦点栈与归还、API Keys/Files 页内确认、Agents 单开受控菜单、窄屏概览/表格可读性、触控与语义。真实 Chrome 49 项交互通过、axe 各 18 路由 violations 0（incomplete 不当通过），限制见 [ADR-0023](../decisions/0023-interaction-visual-hardening.md) 与[验收报告](../verification/acceptance-report.md)。
+>
+> **v4.0.0 增量（当前）**：独立 YangCloud 品牌发布，移除旧第三方平台名称与外部品牌文档链接；API 参考仅保留本产品入口与内部下一步。Skills 列表 `source` 只接受 `custom`/`builtin`，模型失败事件用 `upstream_status_code`。不改容器、Runtime、Gateway、认证、数据库迁移或测试数，57 项自动门槛仍通过；见 [ADR-0024](../decisions/0024-independent-yangcloud-release.md) 与 [API 与运行边界](../reference/api-boundaries.md)。
 
 ## 1. 设计原则
 
@@ -100,7 +102,7 @@ YangCloud 是一个**单进程宿主控制面 + 每会话独立 Docker 沙箱**�
 - **网络**：默认 Docker bridge 使沙箱可到宿主 Gateway（且无细粒度外网域名 allowlist）；环境 `network=disabled` 使用 `--network none`，目前也会阻断访问宿主 Gateway，故不能在该网络设置下完成模型调用。需要无外网但访问内部网关时需后续网络隔离方案。
 - **凭据**：宿主持真实 provider key，模型沙箱只拿有限期的 bearer capability；capability 本身若被管理员窃取可被滥用至撤销/限额；不是硬件远程证明或 mTLS。
 - **模型能力**：真实模型可产生错误、幻觉、对工具结果的错误措辞；沙箱隔离执行不等于保证模型推理质量。软预算在调用前检查，可能超出一格；runtime/tool credits 目前恒 0。
-- **规模与生态**：单机 Node/SQLite+React bundle；不支持企业空间/Forward/扩展市场/Agentic Teams/Craft Studio 等 Qoder 产品全部外延，兼容自评仅限公开文档所覆盖 API 与自有 UI。
+- **规模与生态**：单机 Node/SQLite+React bundle；不支持企业空间、扩展市场、视频/标注/团队看板等工作台；对外承诺仅限本仓库已实现并验证的 API 与自有控制台。
 
 ## 7. 验证结果（当前版本）
 

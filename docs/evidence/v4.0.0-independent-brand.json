@@ -1,0 +1,732 @@
+{
+  "schema": "yangcloud-evidence-v4.0.0-independent-brand",
+  "recorded_at": "2026-12-20T11:30:16.529Z",
+  "product": {
+    "name": "YangCloud",
+    "version": "4.0.0",
+    "scope": "独立品牌发布；不改认证、租户、沙箱、Runtime、Gateway 或调度架构"
+  },
+  "source_brand_scan": {
+    "case_insensitive": true,
+    "legacy_token_not_repeated_here": true,
+    "paths": [
+      "web/dist",
+      "web/src",
+      "server/src",
+      "docs",
+      "sandbox",
+      "tests",
+      "scripts",
+      "package.json",
+      "README.md"
+    ],
+    "legacy_brand_hits": 0
+  },
+  "browser_audit": {
+    "method": "只读登录生产控制台的 Google Chrome headless CDP；逐路由导航并等待应用壳后读取可见文本、序列化 DOM、标题、链接与资源；未修改产品数据",
+    "desktop": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "generated_at": "2026-12-20T11:27:13.424Z",
+      "chrome": "本机 Google Chrome headless，原始 CDP 截图/求值",
+      "routes_checked": 19,
+      "runtime_console_http_issues": 0,
+      "visible_text_legacy_brand_hits": 0,
+      "serialized_dom_markup_legacy_brand_hits": 0,
+      "document_title_legacy_brand_hits": 0,
+      "external_http_links": 0,
+      "external_http_resources": 0,
+      "routes": [
+        {
+          "route": "/",
+          "name": "overview",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 1643,
+          "own_links": 23,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/templates",
+          "name": "templates",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 3972,
+          "own_links": 16,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/agents",
+          "name": "agents",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 1630,
+          "own_links": 39,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/agents/new",
+          "name": "agent-new",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 1197,
+          "own_links": 16,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/agents/agt_fullstack",
+          "name": "agent-detail",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 1309,
+          "own_links": 16,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/sessions",
+          "name": "sessions",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 1959,
+          "own_links": 30,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/sessions/sess_b228d656b05c001a0cfe435e",
+          "name": "session-detail",
+          "title": "v2.9.0 控制台终端 · 真实沙箱验收 · YangCloud",
+          "visible_text_chars": 1322,
+          "own_links": 18,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/deployments",
+          "name": "deployments",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 442,
+          "own_links": 16,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/environments",
+          "name": "environments",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 896,
+          "own_links": 16,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/files",
+          "name": "files",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 464,
+          "own_links": 16,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/skills",
+          "name": "skills",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 1725,
+          "own_links": 16,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/memory",
+          "name": "memory",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 549,
+          "own_links": 16,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/api-keys",
+          "name": "api-keys",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 1000,
+          "own_links": 16,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/webhooks",
+          "name": "webhooks",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 1186,
+          "own_links": 16,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/models",
+          "name": "models",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 3834,
+          "own_links": 16,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/usage",
+          "name": "usage",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 4580,
+          "own_links": 20,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/observability",
+          "name": "observability",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 11265,
+          "own_links": 16,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/api-reference",
+          "name": "api-reference",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 3346,
+          "own_links": 16,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/this-page-does-not-exist",
+          "name": "not-found",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 272,
+          "own_links": 16,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        }
+      ]
+    },
+    "mobile": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "generated_at": "2026-12-20T11:28:15.901Z",
+      "chrome": "本机 Google Chrome headless，原始 CDP 截图/求值",
+      "routes_checked": 19,
+      "runtime_console_http_issues": 0,
+      "visible_text_legacy_brand_hits": 0,
+      "serialized_dom_markup_legacy_brand_hits": 0,
+      "document_title_legacy_brand_hits": 0,
+      "external_http_links": 0,
+      "external_http_resources": 0,
+      "routes": [
+        {
+          "route": "/",
+          "name": "overview",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 1398,
+          "own_links": 23,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/templates",
+          "name": "templates",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 3757,
+          "own_links": 16,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/agents",
+          "name": "agents",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 1415,
+          "own_links": 39,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/agents/new",
+          "name": "agent-new",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 982,
+          "own_links": 16,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/agents/agt_fullstack",
+          "name": "agent-detail",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 1094,
+          "own_links": 16,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/sessions",
+          "name": "sessions",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 1718,
+          "own_links": 30,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/sessions/sess_b228d656b05c001a0cfe435e",
+          "name": "session-detail",
+          "title": "v2.9.0 控制台终端 · 真实沙箱验收 · YangCloud",
+          "visible_text_chars": 1107,
+          "own_links": 18,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/deployments",
+          "name": "deployments",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 227,
+          "own_links": 16,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/environments",
+          "name": "environments",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 681,
+          "own_links": 16,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/files",
+          "name": "files",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 249,
+          "own_links": 16,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/skills",
+          "name": "skills",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 1510,
+          "own_links": 16,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/memory",
+          "name": "memory",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 334,
+          "own_links": 16,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/api-keys",
+          "name": "api-keys",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 785,
+          "own_links": 16,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/webhooks",
+          "name": "webhooks",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 971,
+          "own_links": 16,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/models",
+          "name": "models",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 3585,
+          "own_links": 16,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/usage",
+          "name": "usage",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 4365,
+          "own_links": 20,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/observability",
+          "name": "observability",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 11044,
+          "own_links": 16,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/api-reference",
+          "name": "api-reference",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 3131,
+          "own_links": 16,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        },
+        {
+          "route": "/this-page-does-not-exist",
+          "name": "not-found",
+          "title": "YangCloud · Cloud Agents",
+          "visible_text_chars": 57,
+          "own_links": 16,
+          "legacy_hits": [
+            0,
+            0,
+            0
+          ],
+          "external_links": 0,
+          "external_resources": 0,
+          "issues": 0
+        }
+      ]
+    }
+  },
+  "production_probes": {
+    "health": {
+      "http": 200,
+      "ok": true,
+      "status": "ok",
+      "name": "yangcloud",
+      "version": "4.0.0"
+    },
+    "ready": {
+      "http": 200,
+      "ok": true,
+      "status": "ready",
+      "version": "4.0.0",
+      "checks": [
+        "database",
+        "request_log"
+      ]
+    },
+    "skills_source_filter": {
+      "non_enum_value": {
+        "value": "legacy-platform",
+        "http": 400,
+        "error_type": "invalid_request_error",
+        "message": "source 只能是 custom 或 builtin。"
+      },
+      "builtin": {
+        "http": 200
+      },
+      "custom": {
+        "http": 200
+      }
+    }
+  },
+  "screenshots": [
+    {
+      "file": "v4.0.0-api-reference-desktop.jpg",
+      "width": 1440,
+      "height": 900,
+      "format": "JPEG",
+      "bytes": 137484,
+      "sha256": "d7a85b45022d8318e9b267123dbc2e6b75c4f43ec241b794b9288261a8b0566c",
+      "observation": "桌面 1440×900 API 参考首屏：自有 YangCloud 品牌、内部“管理 API Key/打开会话”入口、仅本产品接口说明。"
+    },
+    {
+      "file": "v4.0.0-api-reference-next-steps.jpg",
+      "width": 1440,
+      "height": 900,
+      "format": "JPEG",
+      "bytes": 138695,
+      "sha256": "11a9536ed0d9db4db3f0fbdb2636c98231bd1ecf746eaa66d5a436c6f1e53028",
+      "observation": "同一桌面页滚动到 NEXT STEPS：仅内部 API Keys、会话、系统可观测、Webhooks 四个链接与自有文档口径。"
+    },
+    {
+      "file": "v4.0.0-api-reference-mobile.jpg",
+      "width": 390,
+      "height": 844,
+      "format": "JPEG",
+      "bytes": 51656,
+      "sha256": "532bd5753b02c7d993076426be5a17760a7cc8c62a0055eb512e3fc008b22267",
+      "observation": "390×844 移动端 API 参考首屏：响应式单列、自有品牌与内部入口，无外部品牌文档链接。"
+    }
+  ],
+  "automated_verify": {
+    "command": "pnpm verify",
+    "exit_code": 0,
+    "typescript": "strict pass",
+    "contract": 26,
+    "skill": 9,
+    "runtime": 15,
+    "runtime_scope": "10 真实 Docker 场景 + 5 纯逻辑/配置检查",
+    "media": 5,
+    "terminal": 2,
+    "total_passed": 57,
+    "failed": 0,
+    "architecture": {
+      "ts_modules": 113,
+      "graph_nodes": 113,
+      "local_cycles": 0,
+      "layer_violations": 0
+    },
+    "vite": {
+      "modules_transformed": 1903,
+      "index_html_kb": 0.46,
+      "css": "index-AcLjaM8t.css",
+      "css_kb": 169.64,
+      "css_gzip_kb": 34.77,
+      "js": "index-BC7Gw4sJ.js",
+      "js_kb": 743.37,
+      "js_gzip_kb": 222.99,
+      "terminal_lazy_js_kb": 344.46,
+      "terminal_lazy_css_kb": 5.24,
+      "warnings": "仅 chunk >500k 体积提示"
+    }
+  },
+  "limitations": [
+    "品牌审计证明本轮上线构建/浏览器可见范围没有旧第三方品牌字样或外部链接，不替代商标法律审查。",
+    "仅一个本机 Chrome 版本及两个视口；不声称所有浏览器或辅助技术。",
+    "字段移除/400 是 API 契约变更，未新增隔离/可靠性证明；57 项自动门槛沿用缓存/脚本化网关与真实 Docker 测试组合。",
+    "独立品牌不代表与其他平台 API 完全兼容、可无修改迁移或具有相同功能集。"
+  ]
+}

@@ -1,6 +1,6 @@
 # Webhook 投递：可靠队列、签名与 SSRF 防线
 
-> 投递域功能基线 **v2.2.0**（核心投递沿用；当前产品 **v3.0.0**；v3.0 只加固控制台交互/视觉、无 Webhook/投递变更，仍沿用 v2.9 终端规则；v2.6/v2.7/v2.8 的恢复、准入、图片多模态与 v2.9 控制台终端均未新增 Webhook 事件类型或投递语义，图片消息事件仍只携带 file 引用/元数据而非 base64 原图；终端 IO/断开不产生或扩大 Webhook 事件，审计另表查询） · 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[数据模型](./data-model.md)、[安全模型](../reference/security-model.md)、[ADR-0012 Webhook outbox](../decisions/0012-webhook-outbox-delivery.md)。
+> 投递域功能基线 **v2.2.0**（核心投递沿用；当前产品 **v4.0.0**；v3.0 只加固控制台交互/视觉、无 Webhook/投递变更，仍沿用 v2.9 终端规则；v2.6/v2.7/v2.8 的恢复、准入、图片多模态与 v2.9 控制台终端均未新增 Webhook 事件类型或投递语义，图片消息事件仍只携带 file 引用/元数据而非 base64 原图；终端 IO/断开不产生或扩大 Webhook 事件，审计另表查询） · 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[数据模型](./data-model.md)、[安全模型](../reference/security-model.md)、[ADR-0012 Webhook outbox](../decisions/0012-webhook-outbox-delivery.md)。
 
 控制台创建的 Webhook 不是只存配置：v2.1 起由同进程的 outbox worker 真正向 URL 发送已签名 HTTP POST，并记录每次尝试。入口在 server/src/webhooks.ts；数据表 webhooks / webhook_outbox / webhook_deliveries 定义在 server/src/db.ts；在资源生命周期与 runner 状态变化处调用 emitWebhookEvent 入队。
 
@@ -52,7 +52,7 @@ secret        = 去掉 whsec_ 前缀后的 Base64 解码字节
 signature     = "v1," + Base64(HMAC-SHA256(secret, webhook_id + "." + webhook_timestamp + "." + raw_body))
 ```
 
-验证要点必须使用收到的**原始请求字节**而非重新序列化 JSON；校验时间戳在可接受窗口内（Qoder 规范 5 分钟）避免重放；用常量时间比较；同一事件重试依赖 webhook-id 幂等。UI 透传展示的 Secret 属敏感配置，不写入操作日志；docs/evidence 只保留签名是否通过的脚本结果，不含真实 secret。
+验证要点必须使用收到的**原始请求字节**而非重新序列化 JSON；校验时间戳在可接受窗口内（本实现默认 5 分钟，属于签名容差而非安全认证）避免重放；用常量时间比较；同一事件重试依赖 webhook-id 幂等。UI 透传展示的 Secret 属敏感配置，不写入操作日志；docs/evidence 只保留签名是否通过的脚本结果，不含真实 secret。
 
 ## 4. 重试、暂停与审计
 

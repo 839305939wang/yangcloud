@@ -14,10 +14,10 @@
 
 - 多租户真实隔离、登录/成员/RBAC；仍是单 workspace ws_local；——用户早先的“多租户”是长期目标，本轮未完成。
 - gVisor；本轮用普通 Docker 沙箱加权限限制（ADR-0005）；早期“同意 gVisor”不等于已实现。
-- Qoder 体验额度采样/账单对账；未执行。
+- 外部平台体验额度采样/账单对账；未执行。
 - Forward API、Templates/Identities/Schedules/Channels、企业空间/SAT/扩展/QCA Realtime：沿早期决定仍 non-goal。
 - Outcome 评估、MCP 工具执行、多 Agent、Thread、人工审批 ask/deny、webhook HTTP 投递、对象存储级文件管理、完整 v2 契约面、分布式队列/HA 压力结论、移动端/自动浏览器回归；详见 docs/05 §6 与 docs/04 差距表。
-- sandbox_runtime_credits=0，tool_credits {}，无充值/发票；未说 credits 与 Qoder 逐分一致。
+- sandbox_runtime_credits=0，tool_credits {}，无充值/发票；未说 credits 与第三方账单逐分一致。
 
 ## 备选与后果
 

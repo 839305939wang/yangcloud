@@ -141,6 +141,6 @@ export function publicSkillView(s: SkillRow): any {
     // Console extension: stable skill identifier from SKILL.md, distinct from the display title.
     package_name: s.package_name || '',
     metadata: parseJson<Record<string, any>>(s.metadata, {}), created_at: s.created_at, updated_at: s.updated_at,
-    // Console compatibility extensions (not part of the Qoder shell contract).
+    // Additional Console fields for editing and display.
     name: title, description: latest?.description || '', content: latest?.content || '', enabled: !!s.enabled, version: s.latest_version || null };
 }

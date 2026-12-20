@@ -3,7 +3,7 @@ import path from 'node:path';
 import YAML from 'yaml';
 import yauzl from 'yauzl';
 
-/** Qoder-compatible Skill package limits (bytes, before compression and after extraction). */
+/** Skill package limits (bytes, before compression and after extraction). */
 export const SKILL_ARCHIVE_MAX = 50 * 1024 * 1024;
 export const SKILL_UNCOMPRESSED_MAX = 50 * 1024 * 1024;
 export const SKILL_MANIFEST_MAX = 512 * 1024;

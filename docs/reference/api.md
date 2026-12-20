@@ -1,17 +1,17 @@
 # API 参考
 
-> 2026-12-20 · v3.0.0 · 相关：[文档中心](../README.md) · [快速开始](../guide/quickstart.md) · [任务型教程](../guide/task-walkthrough.md) · [API 错误与排查](./api-errors.md) · [安全模型](./security-model.md) · [Qoder 兼容性](./qoder-compatibility.md) · [运行时流程](../architecture/runtime-flows.md) · [沙箱运行时](../architecture/sandbox-runtime.md)
+> 2026-12-20 · v4.0.0 · 相关：[文档中心](../README.md) · [快速开始](../guide/quickstart.md) · [任务型教程](../guide/task-walkthrough.md) · [API 错误与排查](./api-errors.md) · [安全模型](./security-model.md) · [API 与运行边界](./api-boundaries.md) · [运行时流程](../architecture/runtime-flows.md) · [沙箱运行时](../architecture/sandbox-runtime.md)
 
-> v2.4.0 将模型调用、六个工具与技能安装/激活放入每会话 Docker 沙箱；v2.5.0 在同一契约上扩展 Environment 的 `config`（cloud 包清单、setup/startup 脚本），工作目录 canonical 路径改为 `/data`（`/workspace` 仍为别名）。模型出口是控制面内部受控网关，不是新增公开 API。**v2.6.0** 不新增公开路由/字段或表；恢复检查点、事务落库、资产指纹复用、SQLite 语句缓存与 SIGTERM 关闭宽限均是控制面/沙箱内部行为。**v2.7.0** 同样不新增公开路由或响应字段：`sessions.workspace_authoritative_at` 是内部 SQLite 权威标记（不由请求体写入），FIFO 准入由环境变量控制；排队/恢复通过既有 Session 状态与事件观察，不提供排队位置或手工改标记的 API。原 v2.6 “命名卷先抢救”已由 v2.7 的标记协议细化。现有事件列表可观察恢复后的新事件，用量账本仍按每次实际模型调用记账；API 的取消/归档/删除语义不变。**v2.8.0** 新增图片原件的上传/读取端点和消息中的 image 内容块（普通 JSON 请求体上限仍是 4 MiB；图片上传走独立 multipart 路由）；不支持音频/视频/文档/远程 URL 或附件删除/GC，详见下文 §5.0.2。**v2.9.0** 不修改 `/api/v1/cloud` 的资源/事件契约；新增的是控制台扩展面的受鉴权沙箱终端（同源 Cookie WebSocket + 只读终端审计 GET），不替代事件、Files 或 Runtime 协议，见 §6 与[终端架构](../architecture/console-terminal.md)。
+> v2.4.0 将模型调用、六个工具与技能安装/激活放入每会话 Docker 沙箱；v2.5.0 在同一契约上扩展 Environment 的 `config`（cloud 包清单、setup/startup 脚本），工作目录 canonical 路径改为 `/data`（`/workspace` 仍为别名）。模型出口是控制面内部受控网关，不是新增公开 API。**v2.6.0** 不新增公开路由/字段或表；恢复检查点、事务落库、资产指纹复用、SQLite 语句缓存与 SIGTERM 关闭宽限均是控制面/沙箱内部行为。**v2.7.0** 同样不新增公开路由或响应字段：`sessions.workspace_authoritative_at` 是内部 SQLite 权威标记（不由请求体写入），FIFO 准入由环境变量控制；排队/恢复通过既有 Session 状态与事件观察，不提供排队位置或手工改标记的 API。原 v2.6 “命名卷先抢救”已由 v2.7 的标记协议细化。现有事件列表可观察恢复后的新事件，用量账本仍按每次实际模型调用记账；API 的取消/归档/删除语义不变。**v2.8.0** 新增图片原件的上传/读取端点和消息中的 image 内容块（普通 JSON 请求体上限仍是 4 MiB；图片上传走独立 multipart 路由）；不支持音频/视频/文档/远程 URL 或附件删除/GC，详见下文 §5.0.2。**v2.9.0** 不修改 `/api/v1/cloud` 的资源/事件契约；新增的是控制台扩展面的受鉴权沙箱终端（同源 Cookie WebSocket + 只读终端审计 GET），不替代事件、Files 或 Runtime 协议，见 §6 与[终端架构](../architecture/console-terminal.md)。**v4.0.0** 是独立品牌发布，不新增资源或路由，仅两处对外字段变更：Skills 列表的 `source` 过滤只接受 `custom` 或 `builtin`（其他值返回 400 `invalid_request_error`，旧别名移除）；模型调用失败写入的 `session.error.error` 用中性的 `upstream_status_code` 替代旧字段。无数据库迁移，`session.error` 仅在存在上游 HTTP 数值状态时携带新字段；详见 [ADR-0024](../decisions/0024-independent-yangcloud-release.md) 与 [错误参考](./api-errors.md)。
 
-本页是自托管实例的实用参考。资源字段、错误信封和分页沿用 Qoder Managed API 的命名习惯；怎么实现见[系统总览](../architecture/system-overview.md)。**当前不是 Qoder 官方云的客户端文档，也不能替代官方文档的全量契约。**
+本页是 YangCloud 当前版本的自包含 API 参考，定义资源路径、字段、错误信封、游标分页和示例。实现见[系统总览](../architecture/system-overview.md)，产品范围与未实现项见[API 与运行边界](./api-boundaries.md)。**本文只承诺仓库中已实现的接口，不表示覆盖第三方平台的完整 API。**
 
 ## 1. 入口与通用规则
 
 | 入口 | 地址 | 认证 | 说明 |
 |---|---|---|---|
 | 控制台（静态页面） | `http://127.0.0.1:4310/` | 登录 Cookie | React 构建产物 `web/dist`；未知路径回落 SPA |
-| Cloud API | `/api/v1/cloud` | Cookie、Bearer Key 或 `x-api-key` | 兼容形状的核心资源：models、agents、sessions、events、environments、skills、memory_stores、files（v2.8 图片附件） |
+| Cloud API | `/api/v1/cloud` | Cookie、Bearer Key 或 `x-api-key` | YangCloud 核心资源：models、agents、sessions、events、environments、skills、memory_stores、files（v2.8 图片附件） |
 | Console BFF | `/api/console` | Cookie 或 API Key | 产品控制台专用：bootstrap、概览、文件、部署、模板、Webhook、观测；不属于官方 Managed 契约 |
 | Identity | `/api/auth` | 除 status 外按接口 | 首启 setup、注册、登录、退出、会话状态 |
 | 健康探针 | `/api/health`、`/api/health/live`、`/api/health/ready` | 无 | 见[系统可观测](../architecture/observability.md) |
@@ -94,7 +94,7 @@ Cloud 列表一般返回 `{data, first_id, last_id, has_more, next_page}`。常�
 
 SSE：`GET /api/v1/cloud/sessions/:id/events/stream`，返回 `text/event-stream`。每帧 `id`、`event`、`data`；可选 `event_deltas` 订阅 `agent.message` 或 `agent.thinking`。事件 id 形如 `evt_…`。
 
-**2026-08-24 之后的 Qoder 规则同样适用于此实现**：没有 `Last-Event-ID` 的新连接从当前尾部开始，只收之后的新事件，不回放历史。正确客户端顺序是先用 `GET …/events` 拉历史，再连接 SSE；断线时用收到的 `evt_…` 作 `Last-Event-ID`，服务端回放该事件之后的事件；若游标不存在或不属于该 Session，返回 400/404，要回到历史重拉。客户端按 `event.id` 幂等合并。
+**YangCloud 的事件游标规则**：没有 `Last-Event-ID` 的新连接从当前尾部开始，只收之后的新事件，不回放历史。正确客户端顺序是先用 `GET …/events` 拉历史，再连接 SSE；断线时用收到的 `evt_…` 作 `Last-Event-ID`，服务端回放该事件之后的事件；若游标不存在或不属于该 Session，返回 400/404，要回到历史重拉。客户端按 `event.id` 幂等合并。
 
 典型事件：`user.message`；`session.status_running`、`session.status_rescheduled`、`session.status_idle`（`stop_reason.type`）、`session.error`；`agent.thinking`、`agent.message`（`content` 文本块）；`agent.tool_use`（`name`/`input`）、`agent.tool_result`（`tool_use_id` 对应 tool_use 事件的 `id`，`is_error`）；`session.usage`；`span.model_request_start` / `span.model_request_end`（各自带单次用量）；`session.updated`、`session.deleted`。完整列表和示例见源码 `server/src/services/session-service.ts` 与历史文档；面板渲染见 `web/src/features/session/sessionModel.ts`。
 
@@ -104,7 +104,7 @@ SSE：`GET /api/v1/cloud/sessions/:id/events/stream`，返回 `text/event-stream
 
 - `POST /skills` 与 `POST /skills/:id/versions` 接受 `multipart/form-data`：`files` 可为重复的裸文件（文件名带相对路径，如 `release-notes/SKILL.md`、`release-notes/refs/guide.md`），也可为单个 `.zip`；旧单文件字段 `file` 仍接受 ZIP。可选文本字段 `display_title`（展示标题）与 `metadata`（JSON 对象字符串）。成功 `201` 返回技能壳或版本对象；解压后总大小 ≤50 MiB、≤1000 文件，必须有唯一顶级目录 `<name>/` 且其中含 `SKILL.md`。
 - `SKILL.md` 以 YAML frontmatter 声明 `name` 与 `description`。`name` 是模型识别名（小写字母/数字/`-`/`_`，以字母或数字开头），创建后不可更改；后续版本必须沿用该 `name`。`description` 用于判断何时激活。正文可以包含 Markdown 流程、约束与参考资料。`display_title` 只影响控制台显示；缺省取 ZIP 基名或 `name`。
-- `GET /skills?limit=&page=&source=custom|qoder&display_title=&name=`：分页列出技能壳，保留 `display_title`、`package_name`、`latest_version`、`enabled` 等读取字段；旧 `after_id`/`before_id` 游标明确 400。`GET /skills/:id/versions?limit=1…1000&page=` 返回不可变版本列表。每个版本有服务端生成的十进制 `version`、`name`、`description`、`directory`、`content_size`、`content_sha256` 与时间。`GET /skills/:id/versions/:version/content` 返回存储的 `application/zip` 快照。删除版本是显式永久操作；若删除最新版，壳的 `latest_version` 回退到次新版本，删除全部后保留空壳。删除技能壳同时删除其全部版本。
+- `GET /skills?limit=&page=&source=custom|builtin&display_title=&name=`：分页列出技能壳，保留 `display_title`、`package_name`、`latest_version`、`enabled` 等读取字段；旧 `after_id`/`before_id` 游标明确 400。`GET /skills/:id/versions?limit=1…1000&page=` 返回不可变版本列表。每个版本有服务端生成的十进制 `version`、`name`、`description`、`directory`、`content_size`、`content_sha256` 与时间。`GET /skills/:id/versions/:version/content` 返回存储的 `application/zip` 快照。删除版本是显式永久操作；若删除最新版，壳的 `latest_version` 回退到次新版本，删除全部后保留空壳。删除技能壳同时删除其全部版本。
 - `POST /skills/:id` 在 YangCloud 中只接受 `{"enabled":true|false}`，用于停用/恢复绑定可用性，不覆盖内容；要改正文必须发布新版本。Agent 创建/更新的 `skills` 推荐 `[{"type":"custom","skill_id":"...","version":"可选数字版本"}]`；为兼容旧客户端也接收技能 ID 字符串并归一化为最新版本绑定。省略 `version` 是“每轮开始时取最新启用版本”，不是创建时钉住。模板实例化同样规范化这些绑定。
 - turn 开始时按冻结的 Agent 快照解析绑定；禁用、缺失或跨租户的技能不进入上下文。**历史 v2.3.0** 的交付只是提示注入：系统提示只列可用名/版本/描述，`Skill({"name":"…"})` 只把当轮正文加入提示，没有把技能文件安装到沙箱；**当前 v2.4.0 起（v2.7 沿用）**在此契约上改为真正安装：把本轮绑定版本的安全解压目录放到会话容器的只读 `/opt/yangcloud/skills/<directory>/`，`SKILL.md` 与配套文件一起可用。模型调用 `Skill` 后才完整读取该目录的正文；只有已激活技能的目录可被 `Read`/`Glob`/`Grep` 读取，配套脚本可在只读目录内由模型显式调用 `Bash` 执行，平台不会自动运行它们。激活不是永久状态，也不跨 turn。未激活技能不会全文进入提示，未绑定技能不安装。真实调用见[验收报告](../verification/acceptance-report.md)，机制见 [ADR-0017](../decisions/0017-sandbox-centered-runtime.md)（[ADR-0016](../decisions/0016-versioned-skills.md) 保留 v2.3 历史）。
 
@@ -117,7 +117,7 @@ SSE：`GET /api/v1/cloud/sessions/:id/events/stream`，返回 `text/event-stream
 
 ## 6. Console BFF 路由
 
-前缀 `/api/console`；这是 YangCloud 控制台用的产品 API，不是 Qoder 兼容面。`/bootstrap` 返回 boot（viewer、当前 workspace、agents、environments、skills、memory_stores、models、providers、recent_sessions、counts）；`/dashboard`、`/usage` 为统计；`/templates` 为 9 模板；`/templates/:id/instantiate` 实例化 Agent；`/api-keys` 发/撤 API Key；`/deployments` 增改删/立即运行；`/webhooks` 增改删、发事件在 outbox worker。
+前缀 `/api/console`；这是 YangCloud 控制台自用的第一方产品 API，不属于对外兼容承诺的一部分。`/bootstrap` 返回 boot（viewer、当前 workspace、agents、environments、skills、memory_stores、models、providers、recent_sessions、counts）；`/dashboard`、`/usage` 为统计；`/templates` 为 9 模板；`/templates/:id/instantiate` 实例化 Agent；`/api-keys` 发/撤 API Key；`/deployments` 增改删/立即运行；`/webhooks` 增改删、发事件在 outbox worker。
 
 | 域 | 路由 |
 |---|---|

@@ -1,8 +1,22 @@
-# 验收报告：v3.0.0 控制台交互与视觉加固 + v2.9.0 终端及更早历史记录
+# 验收报告：v4.0.0 独立品牌发布 + v3.0.0 交互加固及更早历史记录
 
-> 最新事实：2026-12-20 · YangCloud **v3.0.0** · [文档中心](../README.md) · [ADR-0023](../decisions/0023-interaction-visual-hardening.md) · [UI 聚合证据](../evidence/v3.0.0-ui-audit.json) · [终端架构](../architecture/console-terminal.md) · [沙箱运行时架构](../architecture/sandbox-runtime.md) · [ADR-0022](../decisions/0022-console-sandbox-terminal.md)。本节记录 v3.0.0；下方 v2.9.0/终端与 v2.8.0 等均保留为历史阶段，旧计数、旧 UI 缺陷描述不冒充当前。
+> 最新事实：2026-12-20 · YangCloud **v4.0.0** · [文档中心](../README.md) · [ADR-0024](../decisions/0024-independent-yangcloud-release.md) · [API 与运行边界](../reference/api-boundaries.md) · [独立品牌证据](../evidence/v4.0.0-independent-brand.json) · [沙箱运行时架构](../architecture/sandbox-runtime.md) · [ADR-0022](../decisions/0022-console-sandbox-terminal.md)。本节记录 v4.0.0 独立品牌发布；下方 v3.0.0 交互加固、v2.9.0 终端与更早阶段均保留为历史，旧计数、旧 UI 描述及旧字段不冒充当前。
 
-## 0. v3.0.0 控制台交互与视觉加固：真实操作、自动修复与浏览器证据
+## 0. v4.0.0 独立品牌发布：YangCloud 自有表达、自包含入口与明确字段契约
+
+**这轮交付的是独立产品的品牌与对外契约，不是新隔离或新模型能力。** 控制台、API 参考、错误说明、源树文案、注释/日志与文档统一为 YangCloud 自有表述；移除对其他平台的品牌引用、外部文档/社区链接和兼容性比较页。运行时仍承接 v2.9.0（每会话 Docker Runtime、宿主 Model Gateway、环境/工具/终端及恢复）；认证、工作区隔离、数据库表、计费与沙箱权限边界未变。
+
+| 验证项 | 已观察结果 | 证据/说明 |
+|---|---|---|
+| 源树与上线构建 | 大小写不敏感的旧第三方品牌 token 在 web/dist、web/src、server/src、docs、sandbox、tests、scripts、package.json、README.md 全部 0 命中；web/dist 5 个文件、1,263,174 字节扫描 0 命中。API 参考不再显示旧品牌、旧域名或外部文档入口 | [独立品牌证据](../evidence/v4.0.0-independent-brand.json)、[ADR-0024](../decisions/0024-independent-yangcloud-release.md)、[API 与运行边界](../reference/api-boundaries.md)。只是本轮品牌清理范围，不是商标法律审查 |
+| 真实 Chrome 桌面与手机 | 本机 Google Chrome headless 逐页访问生产 1440×900 与 390×844 各 19 路由：可见文本、序列化 DOM、页面标题旧品牌命中均 0；外部 HTTP 链接 0、外部 HTTP 资源 0；runtime/console/HTTP 问题 0。三张原始 JPEG 已目检：桌面首屏自有品牌/本产品 Base URL/内部操作，NEXT STEPS 只链内部 API Keys、会话、系统可观测、Webhooks；390px 单列完整 | [桌面 API 参考](../evidence/v4.0.0-api-reference-desktop.jpg)、[桌面下一步](../evidence/v4.0.0-api-reference-next-steps.jpg)、[手机 API 参考](../evidence/v4.0.0-api-reference-mobile.jpg)。仅一个本机浏览器与两个视口 |
+| Skills 来源与失败字段 | 生产 live 探针：`source=legacy-platform` HTTP 400 `invalid_request_error`（“source 只能是 custom 或 builtin。”）；`source=builtin` 与 `source=custom` HTTP 200。契约测试同样覆盖。会话 `session.error.error` 改存 `upstream_status_code`，不再写旧字段；无新表/列迁移 | [证据 JSON](../evidence/v4.0.0-independent-brand.json) production_probes、[API 错误 4.8](../reference/api-errors.md)；旧消费者需按变更说明适配 |
+| 自动门槛 | `pnpm verify` exit 0：严格类型；Contract 26 + Skill 9 + Runtime 15（10 真实 Docker + 5 纯逻辑）+ Media 5 + Terminal 2 = **57 项、0 失败**；架构 **113 TS/TSX 模块/113 图节点/0 本地环/0 分层违规**；Vite 6.4.6 构建 **1903 modules**，仅 chunk 体积警告。自动套件不调用真实供应商计费 | [验证报告](../history/validation-report.md)、[测试策略](./test-strategy.md)、[证据目录](../evidence/README.md) |
+| 范围与限制 | 本轮仅独立品牌/文案/入口/契约字段与文档/证据；未新增运行时隔离、恢复、多模态、终端或模型能力。真实浏览器审计只证明该构建、该 Chrome 与两个视口；自动门槛沿用脚本化 Gateway/无效 Key；独立品牌不等于与任何其他平台兼容或可无修改迁移 | [ADR-0024](../decisions/0024-independent-yangcloud-release.md)、[路线与边界](../history/roadmap-and-limits.md) |
+
+**v4.0.0 最终自动校验**：`pnpm verify` exit 0（本地日志 `.research/verify-v400.log`）：tsc strict；Contract 26、Skill 9、Runtime 15、Media 5、Terminal 2 全通过；Architecture **113 模块 / 113 节点 / 0 环 / 0 违规**；Vite 6.4.6 **1903 modules** 构建成功；dist/index.html 0.46 kB；CSS `index-AcLjaM8t.css` 169.64 kB（gzip 34.77）；JS `index-BC7Gw4sJ.js` 743.37 kB（gzip 222.99）；懒加载 TerminalPanel JS 344.46 kB（gzip 88.82）/ CSS 5.24 kB；仅 chunk 提示。生产 `/api/health` 与 `/api/health/ready` HTTP 200、版本 4.0.0、database/request_log ok。真实 Chrome 品牌审计、三张新原始 JPEG 与聚合 JSON 见[证据图册](./evidence-gallery.md)；证据目录 **77 个原始文件 = 42 PNG + 17 JPEG + 18 JSON**（另 README 共 78），本轮新增 **3 JPEG + 1 JSON**。文档校验：`pnpm docs:check` 退出 0：**67 个 Markdown（docs 下 66）、1308 条相对链接可达、66 篇 docs 可达、13 个图、55 张 PNG、0 代码围栏错误、0 疑似密钥、0 错误**（`markdown_files:67, docs_markdown:66, relative_links:1308, reachable_docs:66, diagrams:13, png_files:55, fence_errors:0, secret_hits:0, errors:0`）。详见[文档校验报告](../history/validation-report.md)。
+
+## A. v3.0.0 控制台交互与视觉加固：真实操作、自动修复与浏览器证据（历史记录，原文保留）
 
 **这轮交付的是实际可键盘操作的模态框、明确的确认/丢弃流程、稳定的窄屏可读性和可触达控件，不是仅凭静态截图宣称美观。** 在真实 Chrome 对生产控制台逐页面检查并修复；不改 API、数据库、沙箱/计费或新增依赖，后端自动门槛仍 57 项。
 
@@ -34,7 +48,7 @@
 
 ## A.0.1 v2.9.0 文档深化（docs-only，不改运行时）
 
-**这轮交付的是让读者不必读 Qoder 文档或源码也能在 YangCloud 完成任务的详细手册，不是产品功能、性能或新的模型验收。** 参考 Qoder 官方文档的任务导向、分步预期结果与排错组织方式，但所有命令、字段、错误码和路径都按本实例复核，三篇新正文自包含。产品代码、数据库、Docker 镜像和控制台构建产物未改动；本轮没有调用真实模型，也没有用文档检查代替代码测试。
+**这轮交付的是让读者不必查找外部资料或阅读源码也能在 YangCloud 完成任务的详细手册，不是产品功能、性能或新的模型验收。** 按任务导向、分步预期结果与排错闭环组织内容，但所有命令、字段、错误码和路径都按本实例复核，三篇新正文自包含。产品代码、数据库、Docker 镜像和控制台构建产物未改动；本轮没有调用真实模型，也没有用文档检查代替代码测试。
 
 | 交付 | 内容与可核对事实 |
 | --- | --- |
@@ -57,7 +71,7 @@
 | 真实模型第一轮：视觉描述与工具 | 生产控制台会话 `sess_37417a046da5dc7a22e777ee`，`agt_fullstack`，`opencode-go:deepseek-v4.1-flash`。真实浏览器选择本地 `yangcloud-v28-vision-input.png`，等到“已就绪”预览后发送；模型完成 **9 次模型请求、0.52 credits**。它自主调用 Bash/Read、尝试用 Pillow 做像素采样（3 个工具错误回喂后继续修正），最终回复正确识别深蓝标题 `YANGCLOUD V28`、`VISION CHECK · CODE IMG-742`、红色圆角方块 A、绿色圆 B、蓝色上三角 C、最右紫色五角星及底部灰字。该轮证明真实模型能收到并理解上传图片；同时用了工具辅助，不仅凭视觉一次答出，不把工具错误隐去 | [完整真实会话 JSON](../evidence/v2.8.0-live-multimodal-input.json) · [第一轮答辩](../evidence/v2.8.0-multimodal-vision-reply.jpg) · [持久图显示](../evidence/v2.8.0-multimodal-persisted-image.jpg) |
 | 真实模型第二轮：仅历史图片追问 | 同一生产会话真实输入文本追问，要求不调用工具，只看之前图片回答紫色五角星在蓝色三角形左边还是右边。该轮 **1 次模型请求、0.08 credits、无工具、2 completed turns 合计 0.60 credits / 10 次模型请求 / 56 事件 / input 35,535 output 2,673**；真实回复指出紫星在蓝色三角形（C）右侧。说明第一轮图片不仅用于当时回答，也进入后续历史请求预算；第二轮为纯文本追问 | 同上 · [历史图追问截图](../evidence/v2.8.0-multimodal-followup.jpg) · [运行时架构 §12](../architecture/sandbox-runtime.md) |
 | 浏览器持久显示真实缺陷与修复 | 第一轮真实发送后刷新页面，已持久化的用户图片气泡未加载（`loading=lazy` 且无固有尺寸/CSS 收缩，图像为 0/2 px）。修复为按图片宽高计算缩略图属性并立即加载，重新 `pnpm build` 后真实浏览器复验：`img.complete=true`、`naturalWidth=1100`、`naturalHeight=680`，可见于暗色用户气泡。之后才完成第二轮 live 与三张最终截图；这是实际界面验收发现并修复的问题 | [ADR-0021](../decisions/0021-multimodal-image-input.md) · [持久图片截图](../evidence/v2.8.0-multimodal-persisted-image.jpg) · `web/src/features/session/ChatEventItem.tsx` / `sessionModel.ts` / `styles.css` |
-| 交付边界与诚实限制 | 这是单机自托管，不是 Qoder 公有云等价实现或强多租户；Docker 共享内核，非 VM/gVisor 级隔离或抗恶意容器 root。图片支持仅四类静态格式，不提供音频/视频/文档、远程 URL、生成图、删除/GC 或管理端附件列表；上传未发送/失败可能留孤儿。`inspectImage` 只验头部/尺寸，不含 OCR 或恶意负载完整解码；工作区全量同步、宿主投影非实时，附件物化在本轮准备而非上传即同步；至少一次执行、软预算可超一格、runtime/tool credits 仍 0。真实模型仅验证 OpenCode Go `deepseek-v4.1-flash`，不是 DeepSeek 官方或全部 30 个 chat 模型逐一测试 | [安全模型](../reference/security-model.md) · [Qoder 兼容性](../reference/qoder-compatibility.md) · [边界与路线](../history/roadmap-and-limits.md) |
+| 交付边界与诚实限制 | 这是单机自托管，不是公有云等价实现或强多租户；Docker 共享内核，非 VM/gVisor 级隔离或抗恶意容器 root。图片支持仅四类静态格式，不提供音频/视频/文档、远程 URL、生成图、删除/GC 或管理端附件列表；上传未发送/失败可能留孤儿。`inspectImage` 只验头部/尺寸，不含 OCR 或恶意负载完整解码；工作区全量同步、宿主投影非实时，附件物化在本轮准备而非上传即同步；至少一次执行、软预算可超一格、runtime/tool credits 仍 0。真实模型仅验证 OpenCode Go `deepseek-v4.1-flash`，不是 DeepSeek 官方或全部 30 个 chat 模型逐一测试 | [安全模型](../reference/security-model.md) · [API 与运行边界](../reference/api-boundaries.md) · [边界与路线](../history/roadmap-and-limits.md) |
 
 **v2.8.0 最终自动校验**：`pnpm verify` 退出 0（TypeScript strict；26 contract + 9 Skill + 15 Runtime + 5 Media = 55 项通过；108 TS/TSX 模块、0 环、0 分层违规；Vite 6.4.6 1897 modules / `index-DLcfvbEg.js` + `index-BuF4b1ym.css`，仅 chunk 体积提示）。`pnpm docs:check` 退出 0：**62 个 Markdown（docs 下 61）、1056 条相对链接可达、61 篇 docs 可达、13 个图、55 张 PNG、0 代码围栏错误、0 疑似密钥、0 错误**。证据目录共 **63 件原始文件 = 42 PNG + 6 JPEG + 15 JSON**（另加目录 README 共 64 个文件）；本次新增 `v2.8.0-live-multimodal-input.json` 与三张 1600×850 JPEG。自动脚本化媒体场景不花真实供应商额度，真实两轮验收调用另行计入本地实例账本；机械绿灯不代替真实模型/视觉语义或全面安全认证。
 
@@ -113,7 +127,7 @@
 
 **已实现边界与代价**：为让包安装到系统路径，v2.5 容器根文件系统不再 `--read-only`，但 `/opt/yangcloud` 与 `/tmp` 仍为独立 tmpfs、`/data` 是独立命名卷；镜像层软件安装不是持久数据，重建需要重装。环境脚本与成功 startup 后台服务以专用 uid1001 运行，工具仍为 uid1000，可信 Runtime 为容器 root；工具轮末清理不再扫杀环境服务，失败/超时按环境进程归属回收。setup/startup 是管理员配置的可执行脚本，能修改容器可写层并可利用允许的出网访问软件源，不能当作不可信访客输入。包的安装依赖软件源网络；`network=disabled` 的容器会切断宿主 Model Gateway 路径，因此本版本拒绝其模型运行（自动契约覆盖，未做真实模型运行）。
 
-**仍未宣称**：不实现 `self_hosted` 执行器、自定义镜像仓库、OSS 存储桶、完整暂停/恢复或 rootfs 包快照回滚；`packages` 的 cargo/gem/go 只保留空字段，不接受非空值。不是 Qoder 全部 Environment 向量；官方内部沙箱实现未获取，固定 uid/tmpfs marker 是本机实现决定。仍是单机自托管、共享内核 Docker，不是 gVisor/microVM 或抗恶意容器 root；真实调用只验证 OpenCode Go 的这一代表模型，不代表 40 个目录模型或 DeepSeek 官方模型。投影仍在轮边界而非实时；预算是软上限，runtime/tool credits 仍为 0。
+**仍未宣称**：不实现 `self_hosted` 执行器、自定义镜像仓库、OSS 存储桶、完整暂停/恢复或 rootfs 包快照回滚；`packages` 的 cargo/gem/go 只保留空字段，不接受非空值。不覆盖外部平台的完整 Environment 功能；第三方内部沙箱实现不是本产品依据，固定 uid 与 tmpfs marker 是本机实现决定。仍是单机自托管、共享内核 Docker，不是 gVisor/microVM 或抗恶意容器 root；真实调用只验证 OpenCode Go 的这一代表模型，不代表 40 个目录模型或 DeepSeek 官方模型。投影仍在轮边界而非实时；预算是软上限，runtime/tool credits 仍为 0。
 
 **自动门槛（2026-12-20 最终执行）**：`pnpm verify` 退出 0——严格 TypeScript；契约 **25/25**、Skill **9/9**、Runtime 套件 **8/8**（7 项真实 Docker 场景 + 1 项纯配置校验；合计 **42 项，0 失败**）；架构守卫 **103 个 TS/TSX 模块、103 个图节点、0 本地环、0 分层违规**；Vite 1897 modules 构建成功，仅单 JS chunk >500 kB 提示。`pnpm docs:check` 退出 0：**59 个 Markdown（docs 下 58）、901 条相对链接、58 篇可达文档、13 张图、55 张 PNG、0 代码围栏错误/疑似密钥/错误**。证据目录当前 **56 件原始文件 = 42 PNG + 3 JPEG + 11 JSON**（另有本目录索引，不是原始证据）。机械校验不替代人工目检或语义复核。
 
@@ -131,7 +145,7 @@
 | 真实容器重建后的第三轮 | 阶段间升级代码、服务重启并重建同一会话容器；第三轮发出真实用户消息，模型用 Bash 核验旧文件标记计数并追加 `RECOVERY_TURN_3_V240_CONFIRMED`，确认 `id -u=1000`、`pwd=/workspace`，再用 Read 核对 23 行；`proof/runtime-result.md` 最终 834 bytes，宿主同步副本与容器输出一致。最终累计 **0.67 credits**、81 个事件、`end_turn`；第三轮新增 0.31 credits（4 次调用） | [第三轮恢复与 host artifact](../evidence/v2.4.0-real-recovery.json) · [最终页面截图](../evidence/v2.4.0-real-sandbox-session.jpg) |
 | 容器实际配置 | Docker inspect 核对：只读根文件系统、named volume 挂载 `/workspace`、`/opt/yangcloud` 96 MiB 与 `/tmp` 128 MiB tmpfs、dropped ALL 后只加五种受限能力、`no-new-privileges`、容器 `Config.Env` 中没有 provider key或 Gateway capability；Gateway capability 与 Runtime 进程识别 token 分离 | [恢复 JSON](../evidence/v2.4.0-real-recovery.json) · [运行时架构](../architecture/sandbox-runtime.md) |
 
-**已修真实缺陷与诚实边界**：真实运行暴露并修复了技能归档从 SQLite 取出为 `Uint8Array` 而非 Node `Buffer`、只读根无法直接 `docker cp` 写资产、资产 tar 安装路径、取消时进程组清理、归档/已删会话清理遗漏、软预算多步并发与跨实例清理误伤等问题；见 ADR-0017 与运行时架构。**仍未宣称**：不是 gVisor/microVM 或对抗恶意容器 root 的强隔离；Runtime 与工具共用容器内核/网络，默认 bridge 未禁止容器外联，Network disabled 环境当前也不能访问宿主 Gateway；宿主 `data/workspaces/<sid>` 是持久投影，文件工具不直接实时操作宿主目录，Files API/宿主侧变更按 turn 同步；Kernel/named volume/Docker daemon 仍由宿主运维保护。预算检查是软上限，可因一次多步调用超过一格；用量只按模型账本计费，`sandbox_runtime_credits/tool_credits` 仍为 0。仅一个真实提供方的代表模型经真实调用验证；OpenCode Go 其他模型、DeepSeek 官方真实调用、多节点高可用、企业空间/扩展/全部 Qoder 契约仍未由本轮证明。
+**已修真实缺陷与诚实边界**：真实运行暴露并修复了技能归档从 SQLite 取出为 `Uint8Array` 而非 Node `Buffer`、只读根无法直接 `docker cp` 写资产、资产 tar 安装路径、取消时进程组清理、归档/已删会话清理遗漏、软预算多步并发与跨实例清理误伤等问题；见 ADR-0017 与运行时架构。**仍未宣称**：不是 gVisor/microVM 或对抗恶意容器 root 的强隔离；Runtime 与工具共用容器内核/网络，默认 bridge 未禁止容器外联，Network disabled 环境当前也不能访问宿主 Gateway；宿主 `data/workspaces/<sid>` 是持久投影，文件工具不直接实时操作宿主目录，Files API/宿主侧变更按 turn 同步；Kernel/named volume/Docker daemon 仍由宿主运维保护。预算检查是软上限，可因一次多步调用超过一格；用量只按模型账本计费，`sandbox_runtime_credits/tool_credits` 仍为 0。仅一个真实提供方的代表模型经真实调用验证；OpenCode Go 其他模型、DeepSeek 官方真实调用、多节点高可用、企业空间/扩展/第三方平台的全量契约仍未由本轮证明。
 
 **自动门槛与测试清理复验（2026-12-20）**：最终 `pnpm verify` 退出 0——严格 TypeScript；契约 **25/25**、Skill **9/9**、真实 Docker Runtime **4/4**（合计 **38 项，0 失败**）；架构守卫 **101 个 TS/TSX 模块、101 图节点、0 本地环、0 分层违规**；Vite 1897 modules 构建成功，仅单 JS chunk >500 kB 提示。`pnpm docs:check` 退出 0：**58 个 Markdown（docs 57）、851 条相对链接、57 篇可达文档、13 张图、55 张 PNG、0 错误**（另有 10 份证据 JSON 与 1 张 JPEG；机械校验不替代人工目检）。
 
@@ -152,7 +166,7 @@
 | 修复后的真实两轮 | 同会话？不，是新会话 `sess_8cae806c6f76fe1ac00845bd`，绑定新快照。首轮模型先调用 `Skill({"name":"release-notes"})`，工具结果含 v2 正文标头/步骤，最终写出 v2 规定的标记、三类标题、人工复核与版本尾注；无 Bash/写文件工具。次轮不同任务不调用工具，准确复述指定句子。总 0.10 credits（0.07+0.03）、input 5160/output 479、预算未超、stop `end_turn` | [真实运行 JSON](../evidence/v2.3.0-skill-real-run.json)（20 个事件，两轮；截图为脱敏后的运行事实） |
 | 失败根因与隔离回归 | Runner 读到的是持久化后双重 JSON 编码的 `agent.skills`，结果可用绑定为空，系统提示/工具定义都不出现。修复 `agentSnapshot()` 解码后再写快照，运行时 `boundSkillsFromSnapshot()` 兼容旧字符串列；新增的第 9 项 Skill 测试直接调真实持久化/解析路径（不再只用构造数组）。合同 25 + Skill 9 = 34 全过 | `server/src/services/agent-service.ts`、`server/src/runner.ts`、`tests/skills.test.ts`；ADR-0016 |
 
-**诚实质量边界**：激活机制、正文注入与输出格式按 v2.3 生效可核验；真实模型首轮仍出现扩写式措辞（例如把给定事实改成更宽泛的版本文案），因此不宣称“零幻觉/语义逐字保真”。次轮精确句子是一次短回归，不足以证明任意指令都稳定遵守。Skill 是模型可忽略的提示上下文，不是权限强制；不执行技能脚本。仅一个真实目录模型被调用（OpenCode Go 的 DeepSeek V4.1 Flash）；发票 CSV/配置合并等只保留离线参考验证，其他模型/全 SKILL 生态与 Qoder 全量不是本轮结论。
+**诚实质量边界**：激活机制、正文注入与输出格式按 v2.3 生效可核验；真实模型首轮仍出现扩写式措辞（例如把给定事实改成更宽泛的版本文案），因此不宣称“零幻觉/语义逐字保真”。次轮精确句子是一次短回归，不足以证明任意指令都稳定遵守。Skill 是模型可忽略的提示上下文，不是权限强制；不执行技能脚本。仅一个真实目录模型被调用（OpenCode Go 的 DeepSeek V4.1 Flash）；发票 CSV/配置合并等只保留离线参考验证，其他模型、全技能生态与第三方平台全量功能不是本轮结论。
 
 以下 v2.3.0 与 v2.2.0 的数字、截图和“宿主 Runner/技能仅正文”描述记录当时版本，不是 v2.4.0 当前执行事实。
 
@@ -179,7 +193,7 @@
 
 ## 0. 结论先说清
 
-**这是一个可本地运行的完整可用版本：真实模型、真实容器、流式会话、可认证的多工作区平台，以及模板、Webhook、可观测、文档和质量门。** 自动门槛全部通过（25 个契约测试、严格 TypeScript、结构守卫、构建、文档链接/图示校验），并有代表性真实链路证据。不是 38 周 Qoder 全量 1:1 复刻完工证明，也不是面向不可信公网客户的红队认证；两项区分在[边界](../history/roadmap-and-limits.md)。
+**这是一个可本地运行的完整可用版本：真实模型、真实容器、流式会话、可认证的多工作区平台，以及模板、Webhook、可观测、文档和质量门。** 自动门槛全部通过（25 个契约测试、严格 TypeScript、结构守卫、构建、文档链接/图示校验），并有代表性真实链路证据。不是大型公有云平台完整功能集的完工证明，也不是面向不可信公网客户的红队认证；两项区分在[边界](../history/roadmap-and-limits.md)。
 
 本轮（文档归档）只改变 Markdown、图源 SVG/PNG、文档脚本与入口；不改 server/web 业务源码，不重置 `data`。可运行实例仍提供 v2.2.0：`http://127.0.0.1:4310`（loopback，管理员口令由交付消息告知，不能写进仓库或文档）。
 
@@ -231,7 +245,7 @@
 
 ## 5. 尚未验证／未交付的边界
 
-未实现：Qoder QCA 首页的 Craft Studio 视频工作台、Label Lab 标注、Agentic Teams 任务看板；Forward/企业空间/渠道/扩展，Vault、MCP/自定义工具/多 Agent 线程、Outcome 评测、Schedules；gVisor 真隔离、硬预算上限、sandbox runtime 计费、正式通知/邮局找回/SSO/完整 RBAC、OTLP 外部 trace/SLO。未做 30 个 chat 模型逐个真实推理、Qoder 付费 Session 逐字段 golden diff、公网压力/长稳/渗透、多副本高可用。自动测试覆盖固定样本，不能证明全部输入/并发无 bug；Webhooks 无人工重放队列、交付最多重试 3 次后 failed 只保审计，需对方按幂等键重放。完整清单与依据见[路线与边界](../history/roadmap-and-limits.md)。
+未实现：视频创作工作台、批量数据标注与团队任务看板等垂直场景；企业空间、渠道/扩展、凭据保管、MCP/自定义工具/多 Agent 线程、Outcome 评测、Schedules；gVisor 真隔离、硬预算上限、sandbox runtime 计费、正式通知/邮局找回/SSO/完整 RBAC、OTLP 外部 trace/SLO。未做 30 个 chat 模型逐个真实推理、外部平台付费会话逐字段对照、公网压力/长稳/渗透、多副本高可用。自动测试覆盖固定样本，不能证明全部输入/并发无 bug；Webhooks 无人工重放队列、交付最多重试 3 次后 failed 只保审计，需对方按幂等键重放。完整清单与依据见[路线与边界](../history/roadmap-and-limits.md)。
 
 ## 6. 复现方法
 

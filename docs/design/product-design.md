@@ -1,18 +1,20 @@
 # 产品设计：让 Agent 真正交付工作
 
-> 产品设计基础 **v2.2.0**，当前产品 **v3.0.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[控制台设计](./console-design.md)、[验收报告](../verification/acceptance-report.md)、[边界与路线](../history/roadmap-and-limits.md)。
+> 产品设计基础 **v2.2.0**，当前产品 **v4.0.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[控制台设计](./console-design.md)、[验收报告](../verification/acceptance-report.md)、[边界与路线](../history/roadmap-and-limits.md)。
 >
 > **范围注**：第 4 节保留 v2.2.0 参考取舍的历史落点；v2.3.0 增加版本化 Skills，v2.4.0 将 Runtime、模型循环、六类工具与 Skill 文件包全部放入每会话 Docker 沙箱，真实 provider Key 仅在宿主 Model Gateway（[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)）；v2.5.0 再对齐 cloud Environment 的包、setup/startup、受信脚本 uid1001、可写容器层与 `/data` 卷，见 [ADR-0018](../decisions/0018-environment-lifecycle.md) 与[沙箱运行时架构](../architecture/sandbox-runtime.md)；v2.6.0 加入检查点续跑与性能加固，v2.7.0 以持久权威标记修正同步中断恢复并加入进程内 FIFO 有界准入（[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)）；v2.8.0 在既有 Session Composer/消息气泡与 Files 附件模型上新增端到端静态图片输入，上传预览、租户隔离、请求预算和沙箱物化（[ADR-0021](../decisions/0021-multimodal-image-input.md)）。产品页面/路由未变；产品目标、用户旅程与诚实边界仍适用，下文旧版本号不代表当前实现。
 
 > **v2.9.0 产品增量**：在有沙箱/文件投影/恢复契约之上，增加控制台“沙箱终端”，让已授权操作者直接进入自己空闲会话的容器内 uid1000 `/data` shell，查目录、跑诊断、补文件，再显式断开带回同步回执并继续让 Agent 读；它是人工运维入口而非自动工具调用，无多人共享/命令白名单/录制，不能用来声称 VM 级强隔离。产品页面仍为既有 18 路由（终端以会话内模态面板提供，非新顶层路由）；见[ADR-0022](../decisions/0022-console-sandbox-terminal.md)、[终端架构](../architecture/console-terminal.md)。
 
+> **v4.0.0 独立品牌发布**：界面、API 参考、错误与文档只使用 YangCloud 自有品牌和边界，不引用外部品牌、Logo、文档外链或兼容承诺；Skills `source` 与上游失败状态字段更名，功能/页面/路由与隔离边界不变。决策见 [ADR-0024](../decisions/0024-independent-yangcloud-release.md)。
+>
 > **v3.0.0 交互质量增量**：产品范围/API/数据库/云隔离不变，对现有控制台做实际操作驱动的质量加固：共享模态焦点陷阱/归还、页内保存密钥与未保存文件切换确认、Agent 操作菜单键盘可达、手机概览/表格/触控与 AA 色彩语义。真实 Chrome 49 项交互通过，桌面/手机各 19 路由布局/运行时审计问题 0、axe 各 18 路由 violations 0（incomplete 不当通过）。不等于全量读屏/跨浏览器认证，也不自动保存草稿；见 [ADR-0023](../decisions/0023-interaction-visual-hardening.md) 与[验收报告](../verification/acceptance-report.md)。
 
 ## 1. 产品定位
 
 **YangCloud 是给个人和小团队自托管的云端智能体工作台。** 用户不必自己拼模型 SDK、执行沙箱、流式事件、账本和 Webhook：选一个场景模板或创建 Agent，发任务，Agent 就在每会话隔离的 Linux Docker 沙箱里请求模型、用真实工具读写文件、运行程序，最后把可带走的产物与全过程留在控制台。
 
-我们参考 Qoder Cloud Agents 的用户体验与 Managed API 契约独立实现，不复制其代码、品牌和视觉资源。目标不是做一个聊天壳，而是让“**有工具、有文件、有证据、有成本**”的任务闭环可用、可查、可重复。
+YangCloud 是自主设计、独立实现的云 Agent 产品。界面、接口、数据模型与文档使用自有名称和规则；设计目标不是做一个聊天壳，而是让“**有工具、有文件、有证据、有成本**”的任务闭环可用、可查、可重复。v4.0.0 起对外只以 YangCloud 自有契约与实测能力表述。
 
 ![产品能力地图：从需求进入到可交付、可审计、可集成的工作闭环](../diagrams/02-capability-map.png)
 
@@ -43,7 +45,7 @@
 
 ## 4. 从真实参考中取舍
 
-调研过 qoder.cn/cloud/agents 的产品面与 Cloud Home 的三种场景。它们给我们的启发与我们实际交付的对应：
+通用云 Agent 之外，外部产品探索过内容生产、数据集标注与团队协作三类专用工作台。这些只作为需求边界启发，不是 YangCloud 已交付能力；对照如下：
 
 | 参考观察 | 我们的判断 | v2.2.0 落点 |
 |---|---|---|
@@ -54,7 +56,7 @@
 | Agentic Teams：任务看板、认领、协作团队 | 多 Agent/团队任务是很明显的后续大缺口，需真实多人/多 Agent 语义 | **未实现**；当前单用户工作区+单 Session/Agent 无多智能体编排 UI |
 | 账号、资源、可观测、Webhook 是企业使用基础 | 先补齐身份隔离、可观测，再考虑专用工作台 | v2.1 账号、模板、Webhook；v2.2 指标日志健康 |
 
-我们没有把参考页面的截图放入产品界面；它是外部对照材料。Qoder 兼容范围与缺口在[Qoder 兼容性](../reference/qoder-compatibility.md)。
+产品界面不使用第三方截图或品牌资产。当前已交付范围与未实现边界见 [API 与运行边界](../reference/api-boundaries.md)。
 
 ## 5. 核心体验：五步闭环
 

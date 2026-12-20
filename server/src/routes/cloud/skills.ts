@@ -46,7 +46,7 @@ function uploadedFields(req: express.Request): { display_title?: string; metadat
 export function registerSkillRoutes(router: express.Router): void {
   router.get('/skills', (req, res) => {
     const p = paging(req); const ws = currentWorkspaceId(); const where: string[] = ['workspace_id = ?']; const args: any[] = [ws];
-    const source = qs(req, 'source'); if (source !== undefined) { if (source !== 'custom' && source !== 'qoder') throw err(400, 'source 只能是 custom 或 qoder。'); where.push('source = ?'); args.push(source); }
+    const source = qs(req, 'source'); if (source !== undefined) { if (source !== 'custom' && source !== 'builtin') throw err(400, 'source 只能是 custom 或 builtin。'); where.push('source = ?'); args.push(source); }
     const prefix = qs(req, 'display_title') ?? qs(req, 'name'); if (prefix !== undefined && prefix !== '') { where.push("display_title LIKE ? ESCAPE '!'"); args.push(escapeLike(prefix) + '%'); }
     if (qs(req, 'after_id') !== undefined || qs(req, 'before_id') !== undefined) throw err(400, 'after_id/before_id 游标已废弃；请使用 page 游标。');
     const total = get<any>('SELECT COUNT(*) AS n FROM skills WHERE ' + where.join(' AND '), ...args)?.n || 0;

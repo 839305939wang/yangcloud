@@ -4,7 +4,7 @@
 
 ## 背景
 
-Qoder 的 Session/Agent 交互依赖事件流；文档明确 2026-08-10 公告：自 2026-08-24 起，无 Last-Event-ID 的新 SSE 从建连时尾部开始，不回放历史；历史要 List Events 分页。还区分了 `event_start`、`event_delta` 临时流式帧与完整事件，若把 delta 当历史会破坏重放正确性。
+外部公开研究记录显示 Session/Agent 交互依赖事件流，并注明：自 2026-08-24 起，无 Last-Event-ID 的新 SSE 从建连时尾部开始，不回放历史；历史要 List Events 分页。还区分了 `event_start`、`event_delta` 临时流式帧与完整事件，若把 delta 当历史会破坏重放正确性。
 
 ## 决策
 

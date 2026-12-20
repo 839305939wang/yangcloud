@@ -1,6 +1,6 @@
 # 配置参考
 
-> 2026-12-20 · **v3.0.0** · 相关：v3.0 仅前端交互/样式与版本，变量/接口同 v2.9.0。[沙箱运行时架构](../architecture/sandbox-runtime.md) ·[部署与升级](../operations/deployment-and-upgrade.md) · [运行手册](../operations/runbook.md) · [API 参考](./api.md)
+> 2026-12-20 · **v4.0.0** · 相关：v4 是独立品牌与自有接口边界版本，无新环境变量、依赖或表迁移；两处 API 字段变更见 [ADR-0024](../decisions/0024-independent-yangcloud-release.md)。[沙箱运行时架构](../architecture/sandbox-runtime.md) ·[部署与升级](../operations/deployment-and-upgrade.md) · [运行手册](../operations/runbook.md) · [API 参考](./api.md)
 
 **没有外部配置中心，也不自动加载 .env 文件。** 所有运行时配置通过启动进程的环境变量注入；业务配置（Agent、环境、Skill、记忆库、模板实例、Webhook、模型选择、预算等）来自控制台或 API，保存在 `data/yangcloud.db`。Secrets 只从进程环境或本机凭据文件读取，绝不通过 API 返回。
 

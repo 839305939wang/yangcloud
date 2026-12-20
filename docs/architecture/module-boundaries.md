@@ -122,7 +122,7 @@ package.json 两处命令：pnpm arch 只跑结构检查；pnpm verify 依次是
 - **CSS 仍是一份共享样式表**（web/src/styles.css，1481 行）。它是全局设计令牌与页面/响应式规则，拆分需配套视觉与 axe 回归，本轮不冒改样式的风险；若以后做，可按 tokens/base、ui、layout、pages 顺序拆成入口 import 链并保留现有令牌名，再复跑 axe 与 390–2048 的截图/溢出检查。这不妨碍本轮 React 组件已按职责拆分。
 - **还有 pages 内的大表单页面**（如 AgentEditor、Templates、Usage）保留单页实现；它们已各自使用 ui 原语，若增加更多行为再把状态 hook 与视图拆开。只抽会话页是因为它同时拥有流式/轮询/动作同等复杂副作用，收益最高。
 - **结构检查是启发式、不是类型级防火墙**：它只解析相对 import、目录规则与文本样本；跨包/动态 import 不属于本地图。契约测试仍全在 tests/contract.test.ts，没有新增浏览器自动化 runner；上面真实 UI 回归的证据是这次实跑的截图和 JSON。面对下一次重构，应先跑 pnpm verify，再按受影响路径做真实场景与截图验证，不要只看行数变少。
-- 本轮没有改变 README 的边界：单节点、SQLite 单写者、Docker 非 gVisor、无外部队列/RBAC 管理面/严格 financial 封顶/全量 Qoder Forward 等事项依旧未交付。
+- 本轮没有改变 README 的边界：单节点、SQLite 单写者、Docker 非 gVisor、无外部队列/RBAC 管理面/严格 financial 封顶/第三方平台的全部企业扩展能力等事项依旧未交付。
 
 ## 7. 参考
 

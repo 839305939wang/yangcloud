@@ -1,6 +1,6 @@
 # API 错误与排障：看懂失败、保留证据、做对重试
 
-适用版本：YangCloud v3.0.0（本页错误契约与 v2.9.0 相同；v3.0 仅控制台交互/视觉修复）。本文解释本机 Cloud Agents API、认证 API 与控制台扩展 API 的错误形状、常见 HTTP 状态和 JSON 错误码，以及如何区分“请求没有被接受”和“任务已接受但执行失败”。字段定义见 [API 参考](api.md)，端到端调用顺序见 [任务教程](../guide/task-walkthrough.md)。
+适用版本：YangCloud v4.0.0（独立品牌；错误信封/HTTP 状态沿袭，Skills `source` 与上游失败状态字段的受控变更见 [ADR-0024](../decisions/0024-independent-yangcloud-release.md)）。本文解释本机 Cloud Agents API、认证 API 与控制台扩展 API 的错误形状、常见 HTTP 状态和 JSON 错误码，以及如何区分“请求没有被接受”和“任务已接受但执行失败”。字段定义见 [API 参考](api.md)，端到端调用顺序见 [任务教程](../guide/task-walkthrough.md)。
 
 ## 1. 统一错误信封
 
@@ -156,6 +156,15 @@ curl -sS -i -b "$COOKIE" -H 'Content-Type: application/json' \
 - `terminal_active` (409)：终端正使用该沙箱；先断开并确认同步。
 
 不要在宿主镜像侧手工覆盖正在使用的卷或软链；这可能破坏恢复权威标记所依赖的一致性。
+
+### 4.8 v4.0.0 独立品牌版本的两处字段变化
+
+这两处是显式契约变更，不是新增错误类，也没有数据库迁移：
+
+- **Skills 列表 `source` 过滤**：`GET /api/v1/cloud/skills?source=...` 只接受 `custom` 或 `builtin`。省略时取默认视图；其他值（包括旧别名）返回 400 `invalid_request_error`，错误消息为 `source 只能是 custom 或 builtin`。修复：只传这两个字面量之一，不要从旧客户端复制旧筛选值。
+- **模型请求失败的 `session.error`**：`error.type` 表示模型调用失败，错误对象中以 `upstream_status_code` 报告上游 HTTP 状态数值；旧字段已移除。失败没有上游 HTTP 数值状态（如本地网关或网络异常）时不伪造该字段。修复：读取 `error.upstream_status_code` 并按数值分类；不要依赖旧键名，也不要把它当稳定的业务错误码。
+
+两处均不改变认证模式、租户 404 边界、SSE 重新连接、用量计价或重试/预算语义。若客户端已发送旧值或读取旧字段，升级到 v4.0.0 后按上面的 400/缺字段表现修正即可；更多边界见 [API 与运行边界](./api-boundaries.md) 与 [ADR-0024](../decisions/0024-independent-yangcloud-release.md)。
 
 ## 5. 客户端实现建议
 

@@ -125,7 +125,7 @@ export default function SkillsPage() {
           {filtered.map(s => (
             <article key={s.id} className={cx('skill-card card', !s.enabled && 'is-disabled')}>
               <div className="skill-top"><span className="skill-icon"><Sparkles size={19} /></span><div className="skill-title"><h2>{s.display_title}</h2><span>{s.latest_version ? '最新版本 ' + shortVersion(s.latest_version) : '暂无版本快照'} · 更新于 {timeAgo(s.updated_at)}</span></div><Pill tone={s.enabled ? 'green' : 'slate'}>{s.enabled ? '已启用' : '已停用'}</Pill></div>
-              <div className="skill-id-row"><code>{s.package_name || s.name}</code><span className="mini-chip">{s.source === 'qoder' ? 'Qoder' : '自定义'}</span>{s.latest_version ? <span className="mini-chip">不可变快照</span> : null}</div>
+<div className="skill-id-row"><code>{s.package_name || s.name}</code><span className="mini-chip">{s.source === 'builtin' ? '内置' : '自定义'}</span>{s.latest_version ? <span className="mini-chip">不可变快照</span> : null}</div>
               <p className="skill-desc">{s.description || '未填写简介。'}</p>
               <pre className="skill-preview">{bodyOf(s.content).slice(0, 520) || '（暂无正文）'}</pre>
               <div className="skill-foot"><Switch checked={s.enabled} onChange={() => void toggle(s)} label={(s.enabled ? '停用 ' : '启用 ') + s.display_title} /><div className="skill-actions"><button type="button" className="text-link" onClick={() => openHistory(s)}><History size={14} /> 版本</button><button type="button" className="text-link" onClick={() => openEdit(s)}><Pencil size={14} /> 新版本</button><button type="button" className="text-link danger-link" onClick={() => setDeleteTarget(s)}><Trash2 size={14} /> 删除</button></div></div>

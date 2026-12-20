@@ -1,8 +1,8 @@
-# 系统可观测（v2.2.0）
+# 系统可观测（v2.2.0 基线，v4.0.0 沿用）
 
 > 2026-12-20 · 观测域当前能力说明（正文验收数字是 v2.2.0 当时快照）· [文档中心](../README.md) · [系统总览](./system-overview.md) · [模块边界](./module-boundaries.md) · [归档：v2.1 生产化](../archive/v2.1-production.md) · [ADR-0014](../decisions/0014-observability-built-in.md)
 >
-> **v3.0 范围注**：只加固控制台交互与样式/版本，不改请求日志、SSE、观测 API、探针或生产依赖日志。
+> **v3.0/v4.0 范围注**：v3 加固控制台交互，v4 独立品牌并更名受控字段/版本；均不改请求日志、SSE、观测 API、探针或生产依赖日志。
 >
 > **v2.4.0–v2.9.0 范围注**：界面、观测查询与日志/健康探针沿用（Environment 生命周期、v2.6 恢复检查点/资产缓存、v2.7 权威标记/FIFO 准入、v2.8 图片上传/多模态 Gateway 与附件物化、**v2.9 控制台终端**均未新增独立指标面板或公开队列位置接口；v2.9 终端 IO 不写入请求日志/事件，审计只在 `terminal_sessions` 查询元数据/字节计数，bin/closed 日志仅 session、reason、错误码等；没有终端录制、实时命令审计或生产级多模态监控）；测试现已包含 `pnpm test:runtime` / `pnpm test:media` 的真实 Docker Runtime 用例（见[当前测试策略](../verification/test-strategy.md)），下文的“不依赖 Docker”仅描述 v2.2.0 观测域交付时。当前 Runtime 在每会话容器内执行，不在宿主编排，见 [ADR-0017](../decisions/0017-sandbox-centered-runtime.md)；v2.7 恢复与 FIFO 日志可供排障，见[运维手册](../operations/runbook.md)。
 > 控制台 http://127.0.0.1:4310 · 页面 /observability · 当前版本与代码计数见 [验收报告](../verification/acceptance-report.md)
@@ -217,7 +217,7 @@ v2.2.0 **没有数据库 migration**（只在既有 usage_ledger、events、turn
 4. **脱敏元数据而非内容**：不记 query、正文、头部、Cookie、Authorization、具体客户端 IP/UA。业务排障仍看 Session events/usage_ledger；request ID 只关联同请求，不自动加入 session event schema。
 5. **运行时口径混合**：sessions/turns/outbox 是此刻，usage/errors/delivery 是过去 24h；别跨标签相加总成本。providers 只显示配置，不是远端 SLA；process 是 Node 进程而非主机/容器全指标，事件循环利用率不自动报警。
 6. **无压缩/离线归档/WORM/合规留存**：默认 14 天本地 JSONL，需额外备份导出和磁盘监控。日志目录坏会降级 readiness，但不会自动重建文件。
-7. **未测长时间高负载**：证据含 25 契约测试、真浏览器/HTTP 请求与合成 5xx 夹具恢复，无 10k RPS 压测、网络分区故障注入、跨版本日志兼容承诺或 Qoder 该能力逐像素对照。观测面为本系统原创。
+7. **未测长时间高负载**：证据含 25 契约测试、真浏览器/HTTP 请求与合成 5xx 夹具恢复，无 10k RPS 压测、网络分区故障注入或跨版本日志兼容承诺。观测面为本系统实现。
 8. 下一步：标准 OTLP/Prometheus 导出、可配置告警与外部通知、隐私授权的全局管理员安全审计、长期聚合与留存预算、请求→Session/模型 trace 关联。
 
 ## 9. 主要改动文件

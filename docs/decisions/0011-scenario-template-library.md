@@ -5,17 +5,17 @@
 
 ## 背景
 
-Qoder Cloud Home 的主入口不是空表单，而是“你想搭建什么？”加模板、场景与三步引导。v1.0 的 YangCloud 虽已能完整创建 Agent，但新用户必须先理解模型、工具与系统提示词，再从一个默认人设改起。这个配置成本高，也容易产出随意、互相重复的 Agent。
+参考云产品的主入口不是空表单，而是“你想搭建什么？”加模板、场景与三步引导。v1.0 的 YangCloud 虽已能完整创建 Agent，但新用户必须先理解模型、工具与系统提示词，再从一个默认人设改起。这个配置成本高，也容易产出随意、互相重复的 Agent。
 
-v2.1 同时调研了 Qoder 的三个垂直场景：Craft Studio 创作工作台、Label Lab 批量标注和 Agentic Teams 看板。它们分别依赖媒体工作流、并行批处理与任务协作状态，不是单靠改文案可以真实复刻。本轮选一个能诚实交付的切面：把产品模板做成可编辑、可验证、可立即运行的 Agent 资产。
+v2.1 同时调研了三类垂直场景：视频创作工作台、批量数据标注和团队任务看板。它们分别依赖媒体工作流、并行批处理与任务协作状态，不是单靠改文案可以真实交付。本轮选一个能诚实交付的切面：把产品模板做成可编辑、可验证、可立即运行的 Agent 资产。
 
 ## 决策
 
-1. **内置库而非空壳市场。** 模板集中在 server/src/scenario-templates.ts，库版本 2026-12-20.1，9 个原创中文模板、六个分类。每个模板含名称、一句话定位、类别、默认模型与 effort、工具白名单、默认技能、四段左右工作流、交付物、边界、首项任务、时间提示、原创 system prompt 与版本号。模板为项目原创，不复制 Qoder 品牌或文案。
+1. **内置库而非空壳市场。** 模板集中在 server/src/scenario-templates.ts，库版本 2026-12-20.1，9 个原创中文模板、六个分类。每个模板含名称、一句话定位、类别、默认模型与 effort、工具白名单、默认技能、四段左右工作流、交付物、边界、首项任务、时间提示、原创 system prompt 与版本号。模板为项目原创，不复制第三方品牌或文案。
 2. **只从已注册目录实例化。** GET /api/console/templates 在已登录的本租户上下文返回 data、categories、version、note；POST /api/console/templates/:id/instantiate 可覆盖 name 和 model。未知模板 404；模型必须是目录中可用的 chat（缺失、未知、非 chat 或 policy_restricted 返回 400）。缺省模型取自模板；只校验目录状态，不能保证上游瞬时可用。
 3. **模板产出普通 Agent，不是特殊运行时。** 实例化在当前 workspace 新建普通 Agent 记录：带模板的模型、系统提示词、工具与技能，metadata 记录 template_id、template_version、library_version。之后用户可在 Agent 编辑器改任何字段；执行完全走现有 Runner 与沙箱。模板版本不会追踪后续编辑，也不会把旧 Agent 静默迁移到新模板。
 4. **从模板到首任务的无缝但不自动发送。** UI 在 /templates 提供分类、搜索、详情弹窗和“使用模板”表单。创建 Agent 后刷新 bootstrap，跳到会话向导并选中它；向导带入 starter 作为输入框草稿与默认标题。“创建并开始”仍由用户确认，进入 Session 后 composer 只预填首任务，不自动消耗额度；读取后清除一次性路由 state，刷新或切换会话不会重复种子。
-5. **对外公开 Console 扩展，不改 Qoder Managed 核心。** 模板列表与实例化在 /api/console 下，不虚构 Qoder API 已有路径。用户仍可通过普通 Agents API 管理实例化结果。
+5. **对外公开 Console 扩展，不改 cloud 核心。** 模板列表与实例化在 /api/console 下，不虚构外部 API 已有路径。用户仍可通过普通 Agents API 管理实例化结果。
 
 ## 备选与为什么没有选
 

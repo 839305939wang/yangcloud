@@ -59,7 +59,7 @@ export default function ApiKeysPage() {
         )}
       </section>
 
-      <section className="card keys-sample-card"><div className="section-head"><div><div className="eyebrow">QUICK TEST</div><h2>用 curl 验证</h2></div><CopyButton text={CURL_SAMPLE} label="复制 cURL" /></div><p>把刚保存的 Key 放进环境变量 <code>YANGCLOUD_API_KEY</code>，然后列出会话：</p><CodeBlock code={CURL_SAMPLE} label="bash" /><p className="aside-note">控制台本身通过同源会话 Cookie 访问；外部调用请使用上面生成的 API Key。响应、错误信封与分页格式与 Qoder Cloud Agents 的公开契约保持一致。</p></section>
+      <section className="card keys-sample-card"><div className="section-head"><div><div className="eyebrow">QUICK TEST</div><h2>用 curl 验证</h2></div><CopyButton text={CURL_SAMPLE} label="复制 cURL" /></div><p>把刚保存的 Key 放进环境变量 <code>YANGCLOUD_API_KEY</code>，然后列出会话：</p><CodeBlock code={CURL_SAMPLE} label="bash" /><p className="aside-note">控制台本身通过同源会话 Cookie 访问；外部调用请使用上面生成的 API Key。接口使用 YangCloud 自己的路径、错误信封与分页约定；完整字段与示例见 API 参考。</p></section>
 
       <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="新建 API Key" subtitle="给密钥起一个容易辨认的名字，方便之后知道它被谁使用。" footer={<><Button variant="ghost" onClick={() => setCreateOpen(false)}>取消</Button><Button variant="primary" loading={creating} onClick={() => void create()}>创建 Key</Button></>}>
         <Field label="名称" hint="例如「本地脚本」「CI 流水线」。" required><input className="input" value={name} maxLength={100} autoFocus onChange={e => setName(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') void create(); }} placeholder="本地脚本" /></Field>

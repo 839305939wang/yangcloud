@@ -286,7 +286,7 @@ test('public model catalog mirrors internal catalog and exposes enabled flags', 
   expect(!!compatModel && !!altModel, 'available chat models for both providers');
 });
 
-test('malformed JSON returns the Qoder-style error envelope', async () => {
+test('malformed JSON returns the unified error envelope', async () => {
   const r = await req('/api/v1/cloud/agents', { method: 'POST', raw: '{' });
   expectError(r, 400, 'invalid_request_error', 'malformed JSON');
   eq(r.body.error.message, 'Request body must be valid JSON.', 'malformed JSON message');
@@ -417,6 +417,8 @@ test('skill multipart package, immutable versions, enable toggle and deletion', 
   r = await req('/api/v1/cloud/skills/' + skill.id + '/versions/999999999999999999999999'); expectError(r, 404, 'not_found_error', 'missing version');
   r = await req('/api/v1/cloud/skills/' + skill.id + '/versions?limit=0'); expectError(r, 400, 'invalid_request_error', 'invalid version limit');
   r = await req('/api/v1/cloud/skills?source=invalid'); expectError(r, 400, 'invalid_request_error', 'invalid source filter');
+  r = await req('/api/v1/cloud/skills?source=builtin'); expectStatus(r, 200, 'builtin source filter accepted'); expect(Array.isArray(r.body.data), 'builtin filter returns list');
+  r = await req('/api/v1/cloud/skills?source=custom'); expectStatus(r, 200, 'custom source filter accepted'); expect(r.body.data.some((x: any) => x.id === skill.id), 'custom filter finds uploaded skill');
   r = await req('/api/v1/cloud/skills?display_title=' + encodeURIComponent('契约')); expectStatus(r, 200, 'title prefix search'); expect(r.body.data.some((x: any) => x.id === skill.id), 'search finds skill');
   r = await req('/api/v1/cloud/skills/' + skill.id, { method: 'POST', body: { name: 'cannot rename' } }); expectError(r, 400, 'invalid_request_error', 'toggle endpoint refuses content mutation');
   r = await req('/api/v1/cloud/skills/' + skill.id, { method: 'POST', body: { enabled: false } }); expectStatus(r, 200, 'disable skill'); eq(r.body.enabled, false, 'disabled flag'); eq(r.body.latest_version, v2, 'toggle does not change version');

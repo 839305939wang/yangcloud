@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { AppError } from './util.ts';
 
-/** Qoder-compatible Environment config. The host may only schedule environments it can prepare here. */
+/** Sandbox Environment configuration. The host may only schedule environments it can prepare here. */
 export const ENV_SCRIPT_MAX_BYTES = 64 * 1024;
 export const ENV_PACKAGE_MAX_ITEMS = 128;
 export const ENV_PACKAGE_MAX_LENGTH = 256;

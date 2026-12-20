@@ -1,14 +1,14 @@
-# ADR-0018：按 Qoder Environment 公开契约执行包安装、Setup 与 Startup
+# ADR-0018：Environment 的包安装、Setup 与 Startup 生命周期
 
 - 状态：Accepted（2026-12-20，Asia/Shanghai）
 - 版本：v2.5.0
-- 相关：[沙箱运行时架构](../architecture/sandbox-runtime.md)、[配置参考](../reference/configuration.md)、[ADR-0017](./0017-sandbox-centered-runtime.md)、[Qoder 兼容性](../reference/qoder-compatibility.md)
+- 相关：[沙箱运行时架构](../architecture/sandbox-runtime.md)、[配置参考](../reference/configuration.md)、[ADR-0017](./0017-sandbox-centered-runtime.md)、[API 与运行边界](../reference/api-boundaries.md)
 
 ## 背景
 
-ADR-0017 已把 Runtime、模型循环、六类工具和按需 Skill 文件放进每个会话的 Docker 沙箱。但是 Environment 仍只是容器资源规格：不能声明系统包，没有每次启动前后要运行的准备脚本，也没有 Qoder 官方文档所述的 `/data` 工作目录。用户要求从不完全确定的公开文档推测实现，而不是把猜测写成事实。
+ADR-0017 已把 Runtime、模型循环、六类工具和按需 Skill 文件放进每个会话的 Docker 沙箱。但是 Environment 仍只是容器资源规格：不能声明系统包，没有每次启动前后要运行的准备脚本，也没有 `/data` 规范工作目录。实现以自有 cloud Environment 定义为准，不把外部推测写成事实。
 
-公开依据（Research 快照，不冒充官方源码）：`docs.qoder.cn/cloud-agents/environments` 及其容器/数据访问页面描述 cloud Environment 的 `config.packages`、`setup_script`、`startup_script`，以及每个沙箱启动先装包，setup 只成功一次，startup 每次执行；默认工作目录 `/data`，容器磁盘为临时层，持久产物应显式保存。
+公开设计参考（Research 快照，不是第三方源码）：外部文档描述 cloud Environment 的 `config.packages`、`setup_script`、`startup_script`，以及每个沙箱启动先装包，setup 只成功一次，startup 每次执行；默认工作目录 `/data`，容器磁盘为临时层，持久产物应显式保存。
 
 ## 决定
 
@@ -19,7 +19,7 @@ ADR-0017 已把 Runtime、模型循环、六类工具和按需 Skill 文件放�
 5. **专用 uid 1001 隔离环境脚本与守护进程。** 工具仍以 uid1000 运行；成功 startup 的后台服务属于环境，不能在被 turn 尾回收工具时误杀，也不能逃避失败/超时清理。Runtime 以可信 root 启动，两套子进程环境都使用白名单而非继承宿主/Gateway 能力；脚本由 `/bin/bash -lc` 语境的 stdin 传入，cwd `/data`。不依赖 root 读取其他 uid 的 `/proc/*/environ`（会因无 `CAP_SYS_PTRACE` 被拒绝）。
 6. **`/data` 成为当前 canonical 工作目录，`/workspace` 保留兼容别名。** 容器 named volume 挂载 `/data`，启动入口删除旧 `/workspace` 并指向 `/data`；Tools cwd 与系统提示使用 `/data`，Files API 和宿主投影仍映射到既有 `data/workspaces/<sid>/`。Projection 是 turn 边界同步，不是共享实时文件系统；Environment 安装到容器 rootfs 的包不会随工作卷持久化。
 7. **禁用网络仍意味着不能调用外部模型。** 单机版模型请求从容器经 Docker bridge 到宿主 Model Gateway；`network=disabled` 的 `--network none` 会断开这一路径。在独立代理/受限网络方案实现前，Runner 明确以 `environment_network_disabled_error` 拒绝该环境的模型步骤，而不是让其莫名超时。UI 与 API 文档说明该限制。
-8. **后向兼容。** 旧环境无配置列时默认空包与空脚本；DB 迁移仅增加列/默认值；原 API 创建/部分更新仍可用，环境列表返回 `config`，全局共享修改对后续 turn/启动生效，不声称是单 turn snapshot。当前测试只验证一个代表模型及脚本化 Gateway，不声称全部 Qoder Environment 功能。
+8. **后向兼容。** 旧环境无配置列时默认空包与空脚本；DB 迁移仅增加列/默认值；原 API 创建/部分更新仍可用，环境列表返回 `config`，全局共享修改对后续 turn/启动生效，不声称是单 turn snapshot。当前测试只验证一个代表模型及脚本化 Gateway，不声称全部外部 Environment 功能。
 
 ## 被放弃的选项
 

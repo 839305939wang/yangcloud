@@ -1,6 +1,6 @@
 # 部署、备份与升级
 
-> 2026-12-20 · v3.0.0 · 相关：v3.0 无数据库迁移或新服务，只需重建前端并刷新控制台。[配置参考](../reference/configuration.md) · [运行手册](./runbook.md) · [安全模型](../reference/security-model.md) · [系统架构](../architecture/system-overview.md) · [沙箱运行时](../architecture/sandbox-runtime.md)
+> 2026-12-20 · v4.0.0 · 相关：v4 独立品牌发布无数据库迁移、新依赖或新服务；重建前端并重启后端后核对版本，消费方须适配两处受控字段变更，见 [ADR-0024](../decisions/0024-independent-yangcloud-release.md)。[配置参考](../reference/configuration.md) · [运行手册](./runbook.md) · [安全模型](../reference/security-model.md) · [系统架构](../architecture/system-overview.md) · [沙箱运行时](../architecture/sandbox-runtime.md)
 
  > v2.4.0 更新：每个活跃 turn 的模型循环、六个工具与只读技能安装都在会话 Docker 沙箱中；宿主进程还运行 Model Gateway 与 runtime supervisor。**v2.5.0**：容器 revision 5 根文件系统可写以安装 Environment 指定包，`/data` 是命名卷，`/workspace` 为别名；Environment 包/脚本存 SQLite。**v2.6.0**：完成步骤检查点、模型/用量与工具事件事务、资产指纹复用、SQLite 语句缓存与 SIGTERM 有界宽限。**v2.7.0**：以 `sessions.workspace_authoritative_at` 区分权威投影/卷，恢复不再无条件卷优先；新增 `YANGCLOUD_MAX_ACTIVE_TURNS`（默认 4、1–64）进程内 FIFO 准入。升级会自动添加 nullable 列且不重置业务数据，不需要手工迁移命令；升级后按运行手册核对标记与恢复日志。**v2.8.0**：升级自动创建 `attachments` 表与 `chat_messages.content_parts` 列，不重置数据；原始上传图持久在 `YANGCLOUD_DATA_DIR/attachments/<workspace_id>/<file_id>.bin`，**与 SQLite、`data/workspaces` 工作区投影一样必须一起备份/恢复**，否则聊天中的 file 引用会失效。宿主 Model Gateway 只接受有界图片块（≤64 MiB body），模型能力以目录与逐请求校验为准；不要用直连供应商绕过网关。下文的备份对象、单机边界和 RPC 前置仍然适用（备份清单已含附件目录）。
 

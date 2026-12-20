@@ -4,7 +4,7 @@
   "generated_at": "2026-12-20",
   "canvas_width": 1600,
   "renderer": "scripts/render-docs-diagrams.mjs",
-  "note": "SVG 是唯一图源；PNG 由无头 Chrome 按 1600px 画布渲染。图是团队原创的示意/事实图，不引用 Qoder 截图或品牌素材。",
+  "note": "SVG 是唯一图源；PNG 由无头 Chrome 按 1600px 画布渲染。图为团队原创的示意/事实图，不含第三方截图或品牌素材。",
   "diagrams": [
     {
       "order": 1,

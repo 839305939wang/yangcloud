@@ -1,12 +1,23 @@
 # 证据图库
 
-> 2026-12-20 · v3.0.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-20 · v4.0.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **73 件原始证据 = 42 PNG + 14 JPEG + 17 JSON**；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **77 件原始证据 = 42 PNG + 17 JPEG + 18 JSON**；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v3.0.0 控制台交互与视觉加固（真实 Chrome）
+## v4.0.0 独立品牌发布（真实 Chrome + 构建/源树扫描）
+
+| 证据 | 观察 |
+|---|---|
+| [独立品牌聚合证据](../evidence/v4.0.0-independent-brand.json) | 源树/构建产物禁用旧第三方品牌词 0；真实 Chrome 1440×900 与 390×844 各 19 路由：可见文本、序列化 DOM、标题命中 0，外部 HTTP 链接/资源 0，console/HTTP/runtime 问题 0；生产 health/ready 均 200 `4.0.0`，Skills `source` 非枚举 `legacy-platform` 400，`builtin`/`custom` 200；最终 `pnpm verify` 57 项通过 |
+| ![桌面 API 参考首屏](../evidence/v4.0.0-api-reference-desktop.jpg) | [桌面 API 参考首屏](../evidence/v4.0.0-api-reference-desktop.jpg) · 1440×900：YangCloud 自有品牌、本产品 Base URL、内部“管理 API Key/打开会话” |
+| ![桌面 NEXT STEPS](../evidence/v4.0.0-api-reference-next-steps.jpg) | [桌面 API 参考下一步](../evidence/v4.0.0-api-reference-next-steps.jpg) · 同页下部：NEXT STEPS 只链内部 API Keys、会话、系统可观测、Webhooks，无外部平台文档 |
+| ![手机 API 参考首屏](../evidence/v4.0.0-api-reference-mobile.jpg) | [390px API 参考](../evidence/v4.0.0-api-reference-mobile.jpg) · 390×844 单列适配，标题、说明与自有入口完整可见 |
+
+*范围：品牌清理是产品表达与两个受控字段变化，不改认证、数据集、Runtime、Gateway 或隔离边界；品牌命中扫描不是商标法律意见，浏览器证据仅本机 Chrome headless。*
+
+## v3.0.0 控制台交互与视觉加固（历史，真实 Chrome）
 
 | 证据 | 观察 |
 |---|---|
@@ -21,7 +32,7 @@
 
 ![v2.8.0 真实控制台：刷新后用户上传的图片在持久对话气泡中显示](../evidence/v2.8.0-multimodal-persisted-image.jpg)
 
-*当前代表作：v2.8.0 真实浏览器控制台。用户上传的 1100×680 PNG 经宿主网关送至 OpenCode Go `deepseek-v4.1-flash`，此处显示修复缩略图尺寸/立即加载后刷新仍可见的原图；工具卡记录模型自主检查过程，最终视觉答案及第二轮纯文本历史图片追问见图库下方证据。真实两轮共 10 次请求/0.60 credits，只代表该模型。*
+*历史代表作：v2.8.0 真实浏览器控制台。用户上传的 1100×680 PNG 经宿主网关送至 OpenCode Go `deepseek-v4.1-flash`，此处显示修复缩略图尺寸/立即加载后刷新仍可见的原图；工具卡记录模型自主检查过程，最终视觉答案及第二轮纯文本历史图片追问见图库下方证据。真实两轮共 10 次请求/0.60 credits，只代表该模型。*
 
 ## v2.9.0 控制台沙箱终端（真实浏览器输入 + 同步回执 + 真实 Agent 回读）
 
@@ -38,7 +49,7 @@
 
 | 证据文件 | 内容 |
 |---|---|
-| [v2.8.0-live-multimodal-input.json](../evidence/v2.8.0-live-multimodal-input.json) | 生产 v2.8.0 控制台真实会话 `sess_37417a046da5dc7a22e777ee`，OpenCode Go `deepseek-v4.1-flash`。第一轮上传 1100×680、38,850 B PNG 后发送，9 次模型请求/0.52 credits，3 个工具错误回喂后最终正确视觉识别深蓝标题、CODE、几何图形与最右紫星；第二轮纯文本追问同一历史图，1 次请求/0.08 credits、无工具，正确回答紫星在蓝三角右侧。两轮合计 0.60 credits、56 事件、input 35,535/output 2,673。事件/聊天只保留 `file_id` 引用，SHA-256 与上传原件一致；报告同时记录刷新后缩略图失显的真实 UI 缺陷、根因、修复与浏览器复验。只代表该模型，不等于全模型或 Qoder 全部多模态能力。 |
+| [v2.8.0-live-multimodal-input.json](../evidence/v2.8.0-live-multimodal-input.json) | 生产 v2.8.0 控制台真实会话 `sess_37417a046da5dc7a22e777ee`，OpenCode Go `deepseek-v4.1-flash`。第一轮上传 1100×680、38,850 B PNG 后发送，9 次模型请求/0.52 credits，3 个工具错误回喂后最终正确视觉识别深蓝标题、CODE、几何图形与最右紫星；第二轮纯文本追问同一历史图，1 次请求/0.08 credits、无工具，正确回答紫星在蓝三角右侧。两轮合计 0.60 credits、56 事件、input 35,535/output 2,673。事件/聊天只保留 `file_id` 引用，SHA-256 与上传原件一致；报告同时记录刷新后缩略图失显的真实 UI 缺陷、根因、修复与浏览器复验。只代表该模型，不等于全模型多模态能力，也不覆盖音频、视频与文档输入。 |
 | [v2.8.0-multimodal-persisted-image.jpg](../evidence/v2.8.0-multimodal-persisted-image.jpg) | 修复后真实浏览器 1600×850 JPEG：暗色用户气泡内完整显示原图（218×134.76 CSS px 缩略图），历史工具卡含 Bash/Read 与 Pillow 尝试的错误回喂；侧栏此刻 0.52 credits。 |
 | [v2.8.0-multimodal-vision-reply.jpg](../evidence/v2.8.0-multimodal-vision-reply.jpg) | 第一轮最终答复真实截图：逐项报出 `YANGCLOUD V28`、`VISION CHECK · CODE IMG-742`、红圆角方块 A、绿圆 B、蓝上尖三角 C、右侧紫描边星与底部灰字。模型同时用了工具像素辅助，不描述成仅一次纯视觉猜中。 |
 | [v2.8.0-multimodal-followup.jpg](../evidence/v2.8.0-multimodal-followup.jpg) | 第二轮真实追问与答复截图：不调用工具，回复五角星在蓝色三角形（C）右侧；侧栏更新 0.60 credits、56 条事件、累计运行 41 秒。 |

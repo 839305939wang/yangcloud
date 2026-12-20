@@ -1,8 +1,8 @@
-# 沙箱中心化 Agent Runtime（v3.0.0 当前口径：容器运行时、Environment、恢复、准入、图片输入与控制台终端；v3 仅交互/视觉加固，不改运行时）
+# 沙箱中心化 Agent Runtime（v4.0.0 当前口径：容器运行时、Environment、恢复、准入、图片输入与控制台终端；v4 为独立品牌发布，不改运行时）
 
-> 当前实现 **v2.9.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[运行时流程](./runtime-flows.md)、[安全模型](../reference/security-model.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)、[ADR-0018](../decisions/0018-environment-lifecycle.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)、[ADR-0021](../decisions/0021-multimodal-image-input.md)、[ADR-0022](../decisions/0022-console-sandbox-terminal.md)。
+> 当前产品 **v4.0.0**（运行时实现自 v2.9.0 延续） · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[运行时流程](./runtime-flows.md)、[安全模型](../reference/security-model.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)、[ADR-0018](../decisions/0018-environment-lifecycle.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)、[ADR-0021](../decisions/0021-multimodal-image-input.md)、[ADR-0022](../decisions/0022-console-sandbox-terminal.md)、[ADR-0024](../decisions/0024-independent-yangcloud-release.md)。
 
-这一页第 1–8 节主体是 v2.4.0 沙箱中心化设计，已随 v2.5.0 修订当前路径、revision、能力面与测试计数；**Environment 生命期详细契约以第 9 节、[ADR-0018](../decisions/0018-environment-lifecycle.md) 为准；v2.6 的崩溃恢复、资产缓存、事务边界与关闭宽限以第 10 节、[ADR-0019](../decisions/0019-performance-stability-recovery.md) 为准**。**v2.7 的 SQLite 工作区权威 marker、同步中断恢复与 FIFO 有界准入以第 11 节、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md) 为准；v2.8 的用户图片附件、多模态 Gateway、历史预算、沙箱只读物化与证据以第 12 节、[ADR-0021](../decisions/0021-multimodal-image-input.md) 为准；v2.9 的控制台沙箱终端复用同一容器与权威同步，但不是 Agent 工具、不改 Runtime/Gateway 协议，以第 13 节、[ADR-0022](../decisions/0022-console-sandbox-terminal.md) 与[控制台沙箱终端架构](./console-terminal.md) 为准**。旧版图 6/7（v2.3 场景）是历史对照，旧 v2.4/v2.5/v2.6 验收证据保留为历史。
+这一页第 1–8 节主体是 v2.4.0 沙箱中心化设计，已随 v2.5.0 修订当前路径、revision、能力面与测试计数；**Environment 生命期详细契约以第 9 节、[ADR-0018](../decisions/0018-environment-lifecycle.md) 为准；v2.6 的崩溃恢复、资产缓存、事务边界与关闭宽限以第 10 节、[ADR-0019](../decisions/0019-performance-stability-recovery.md) 为准**。**v2.7 的 SQLite 工作区权威 marker、同步中断恢复与 FIFO 有界准入以第 11 节、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md) 为准；v2.8 的用户图片附件、多模态 Gateway、历史预算、沙箱只读物化与证据以第 12 节、[ADR-0021](../decisions/0021-multimodal-image-input.md) 为准；v2.9 的控制台沙箱终端复用同一容器与权威同步，但不是 Agent 工具、不改 Runtime/Gateway 协议，以第 13 节、[ADR-0022](../decisions/0022-console-sandbox-terminal.md) 与[控制台沙箱终端架构](./console-terminal.md) 为准**。旧版图 6/7（v2.3 场景）是历史对照，旧 v2.4/v2.5/v2.6 验收证据保留为历史。**v4.0.0 为独立品牌发布**：移除第三方平台品牌/外链并中性化 `source` 与失败事件字段，不改任何执行、恢复或隔离边界；见 [ADR-0024](../decisions/0024-independent-yangcloud-release.md) 与 [API 与运行边界](../reference/api-boundaries.md)。
 
 ## 0. v2.5.0 基准与 v2.7.0 当前速览
 
@@ -214,7 +214,7 @@ Environment 在原有资源规格（image、cpu、memory_mb、network、timeout_
 
 - `pnpm verify` 含纯配置校验与真实 Docker pip 安装、同实例 setup/startup 只一次、重建再运行、uid1001 daemon 存活、setup 阻断、startup 告警的自动 fixture，以及原有六工具、技能文件与脚本、软预算、取消、清理测试。自动 Runtime 测试使用脚本化 Gateway，不调用外部模型、不花 credits；最终数字以验收报告与测试策略为准。
 - 本机真实模型三轮（仅一个代表模型，不是全部模型）：新建 Environment 通过真实 UI/Cloud API 创建，`pip six==1.16.0` + setup/startup。真实容器 Runtime 三轮共 14 次模型请求、12 个工具调用、76 条事件、0.80 credits。前两轮同容器不重跑准备；验收者停止该 idle 容器后第三轮由新容器重跑 setup/startup，但同一 named volume 的 `six` 与历史产物继续可用。完整逐轮/脱敏 inspect/宿主投影见 [真实生命周期证据](../evidence/v2.5.0-real-environment-lifecycle.json) 与 [控制台截图](../evidence/v2.5.0-environment-console.jpg)。
-- 局限：真实证据只有 OpenCode Go 一个代表模型；第三轮是手动停止 idle 容器验证重建，不是带 daemon 的 pause/resume 或宿主机崩溃恢复；不是 Qoder 私有镜像/固定 UID；自动测试并非代码签名/恶意包防护。
+- 局限：真实证据只有 OpenCode Go 一个代表模型；第三轮是手动停止 idle 容器验证重建，不是带 daemon 的 pause/resume 或宿主机崩溃恢复；镜像为本仓库构建并带版本信息，不宣称为不可变云厂商镜像；自动测试并非代码签名/恶意包防护。
 
 ## 10. v2.6.0 性能、稳定性与宿主崩溃恢复
 

@@ -21,7 +21,7 @@ const PORT = Number(process.env.PORT || 4310);
 const HOST = process.env.HOST || '127.0.0.1';
 const server = app.listen(PORT, HOST, () => {
   console.log('[yangcloud] Cloud Agents console: http://' + HOST + ':' + PORT);
-  console.log('[yangcloud] Qoder-compatible API base: http://' + HOST + ':' + PORT + '/api/v1/cloud');
+  console.log('[yangcloud] Cloud API base: http://' + HOST + ':' + PORT + '/api/v1/cloud');
 });
 attachTerminalUpgrade(server);
 

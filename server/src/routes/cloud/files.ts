@@ -6,7 +6,7 @@ import { MAX_IMAGE_BYTES, attachmentBytes, createAttachment, getAttachment, publ
 
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_IMAGE_BYTES, files: 1, fields: 8, fieldSize: 16 * 1024, parts: 12, headerPairs: 200 } });
 
-/** Qoder-compatible workspace Files API for image upload and content retrieval. */
+/** Workspace-scoped Files API for image upload and content retrieval. */
 export function registerFileRoutes(router: express.Router): void {
   router.post('/files', (req, res, next) => {
     upload.single('file')(req, res, (uploadErr: any) => {

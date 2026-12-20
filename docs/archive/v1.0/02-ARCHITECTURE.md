@@ -12,12 +12,12 @@
 今晚的交付要留下一个真的能跑、能看、能复测的系统，而不是模块壳子。因此按以下优先级取舍：
 
 1. 完整闭环优先：能创建 Agent → 能聊 → 真模型调工具 → 真沙箱改文件 → 有事件、用量、产物可追溯。
-2. 对外契约优先：Qoder Cloud Agents Managed API 的路径、主要字段、错误信封、状态机与 SSE 语义尽量对齐；内部实现完全重写。
+2. 对外契约优先：外部公开云 Agent 参考 Managed API 的路径、主要字段、错误信封、状态机与 SSE 语义尽量对齐；内部实现完全重写。
 3. 单进程 + 本地存储优先于微服务：Express 5 + node:sqlite（Node 22 内置 SQLite，WAL）+ 本机 Docker。一个命令 pnpm start 就能起来，不依赖 Postgres / Redis / S3。
 4. 数据库是事实源，事件也是公开投影：事件持久化到 events，SSE 广播与 UI 从事件重建；状态行（sessions / turns）保存当前值用于查询与一致性。
 5. 工作区文件留在宿主：宿主 data/workspaces/<session_id>/ 是规范文件树，文件页与沙箱通过同步访问它。容器使用 Docker named volume 而非 host bind mount（见 `6）。
 
-这里的「1:1」是计划中定义的对外契约等价，不是逐行抄写 Qoder。
+这里的「1:1」是计划中定义的对外契约等价，不是逐行抄写 外部参考平台。
 
 ## 2. 运行时拓扑
 
@@ -27,7 +27,7 @@
                 Node 22 · Express 5 · server/src/index.ts
                  web/dist 静态资源 + SPA fallback
                  /api/health  cookie convenience
-                 /api/v1/cloud/*  Qoder-compatible Managed API (authenticate)
+                 /api/v1/cloud/*  外部参考平台-compatible Managed API (authenticate)
                  /api/console/*   控制台聚合 API (authenticate)
                          │
           ┌──────────────┼────────────────┐
@@ -57,7 +57,7 @@
 | server/src/model-catalog.ts | OpenCode 在线目录快照 + DeepSeek 官方两个模型；availability / policy_restricted；价格估算；refreshCatalog 与 settings 缓存；providers 配置状态 |
 | server/src/sandbox.ts | Docker start/inspect/rm；named volume；host ↔ sandbox 同步；exec 超时与输出截断；路径保护；文件树/读/写/删 |
 | server/src/events.ts | appendEvent 落库与 EventEmitter 广播；newEventId（evt_ + 16 字节 hex）；event_start/event_delta 帧；订阅/回放查询 |
-| server/src/serialize.ts | publicAgent / publicSession / publicEnvironment 等 Qoder 形状与 _ui 扩展字段 |
+| server/src/serialize.ts | publicAgent / publicSession / publicEnvironment 等 外部参考平台 形状与 _ui 扩展字段 |
 | server/src/util.ts | now/rid/sleep/数字/截断/AppError；providerCredential：环境变量优先，再只读 ~/.dsh/.credentials.yaml，不输出值 |
 | web/src | React 19 + React Router 7；15 页面；api.ts；types.ts；util.ts；components.tsx；store.tsx |
 | web/src/styles.css | 设计令牌、布局、全部组件与页面样式 |
@@ -155,7 +155,7 @@ runner.streamChat({modelKey,messages,tools,signal,onDelta})
 GET /api/v1/cloud/sessions/:id/events/stream：
 
 1. 验证 session 与 event_deltas[]（只允许 agent.message / agent.thinking）。
-2. 没有 Last-Event-ID：cursor=当前 MAX(seq)，**不从历史开始**，只推之后事件（Qoder 2026-08-24 起同类行为）；客户端必须先 GET /events 拉历史再连。
+2. 没有 Last-Event-ID：cursor=当前 MAX(seq)，**不从历史开始**，只推之后事件（外部参考平台 2026-08-24 起同类行为）；客户端必须先 GET /events 拉历史再连。
 3. 有 Last-Event-ID：必须以 evt_ 开头、存在且属于该 session（否则 400/404）；cursor=该 event.seq，先回放 seq>cursor 再推实时。
 4. 每帧形如 id: <evt id>
  event: <type>
@@ -198,9 +198,9 @@ running  ── 最多 MAX_STEPS=12 个工具回合 ──
 ## 10. 计量与用量
 
 - 1 credit = $0.01 list cost。单次模型 credits = floor2(cost_usd*100)（以分为粒度向下保留两位）；cost_usd 取 OpenCode usage.opencode.list_cost（有限 >=0），否则用目录价估算。recordModelUsage 写 usage_ledger 的一行并 UPDATE sessions.model_credits += credits；total_credits 重新 = model+sandbox+tool 的两位 round（当前只有模型）。
-- session.usage 事件在最终 idle 前（有模型消耗时）发累计快照 {model_credits,sandbox_runtime_credits:0,tool_credits:{},total_credits}。**total_credits 是权威快照**。span.model_request_end.model_usage.credits 是单次；不要用 span 求和来替代 total（Qoder 也如此）。
+- session.usage 事件在最终 idle 前（有模型消耗时）发累计快照 {model_credits,sandbox_runtime_credits:0,tool_credits:{},total_credits}。**total_credits 是权威快照**。span.model_request_end.model_usage.credits 是单次；不要用 span 求和来替代 total（外部参考平台 也如此）。
 - usage_ledger 每行还存 tokens（input/cached_input/output/reasoning）、model、provider、request_id、latency_ms、created_at。console usageSummary 返回总量、by_day（最近 30 天升序）、by_model、最近 200 条 ledger（含 session_title/model_name）。dashboard 再聚合 sessions active_seconds 与 usage credits。
-- **缺口**：sandbox_runtime_credits 与 tool_credits 未计量；未复刻 Qoder「按运行秒计 credits、失败不扣」的机制。DeepSeek 价格是静态估算，不是官方账单；OpenCode list_cost 也未必等于最终实际扣费。
+- **缺口**：sandbox_runtime_credits 与 tool_credits 未计量；未复刻 外部参考平台「按运行秒计 credits、失败不扣」的机制。DeepSeek 价格是静态估算，不是官方账单；OpenCode list_cost 也未必等于最终实际扣费。
 
 ## 11. 关键取舍与风险
 
@@ -217,7 +217,7 @@ running  ── 最多 MAX_STEPS=12 个工具回合 ──
 
 ## 12. 生产化建议（超出本晚交付）
 
-外置认证/OIDC/SSO + 租户级资源隔离限流；Turn 持久队列 + 独立 worker、租约、幂等、事件网关多副本与压测 SLO；gVisor/microVM 与出网默认拒绝、配额；对象存储工作区快照与预签名下载；完整 OpenAPI + Qoder parity golden fixture 逐条校验；沙箱秒级计费与账务对账；结构化日志、OpenTelemetry trace、告警、破产保护。
+外置认证/OIDC/SSO + 租户级资源隔离限流；Turn 持久队列 + 独立 worker、租约、幂等、事件网关多副本与压测 SLO；gVisor/microVM 与出网默认拒绝、配额；对象存储工作区快照与预签名下载；完整 OpenAPI + 外部参考平台 parity golden fixture 逐条校验；沙箱秒级计费与账务对账；结构化日志、OpenTelemetry trace、告警、破产保护。
 
 ## 13. 复现验证
 

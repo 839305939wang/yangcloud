@@ -37,7 +37,7 @@ YangCloud contract tests — isolated data dir, mock-free control plane
   ✓ unauthenticated cloud request returns typed 401 envelope
   ✓ bootstrap returns seeded workspace, 2 providers, 40-model catalog
   ✓ public model catalog mirrors internal catalog and exposes enabled flags
-  ✓ malformed JSON returns the Qoder-style error envelope
+  ✓ malformed JSON returns the 外部参考平台-style error envelope
   ✓ request body over 4MB is rejected with 413
   ✓ agent create, optimistic version conflict, update, and version history
   ✓ environment create, partial update, list
@@ -146,7 +146,7 @@ pnpm start                # http://127.0.0.1:4310（默认监听 127.0.0.1；POR
 
 | 项 | 状态 / 说明 |
 |---|---|
-| Qoder 云端 golden 对照 | **未做**。没有拿本实现去请求真实 Qoder 付费账号逐字段 diff；兼容结论来自其公开文档快照（320 篇）与本机契约测试。 |
+| 外部参考平台 云端 golden 对照 | **未做**。没有拿本实现去请求真实 外部参考平台 付费账号逐字段 diff；兼容结论来自其公开文档快照（320 篇）与本机契约测试。 |
 | v2 计划全 P0/P1 | **未完成**。本夜做了核心垂直切片（Agent/Session/events/SSE/folders 等常用面 + 控制台）；原计划 38 周范围含的更全资源、企业扩展、回放/Outcome/MCP/多 Agent、队列化部署/Webhook 执行器等没有全部实现。详见 01-PRODUCT `6 与 04 差距台账。 |
 | 多租户 / 真实登录 | 未交付：单 workspace ws_local；/api/health 设本地 HttpOnly yc_console=1 cookie，所有 console 同源可用。不能直接公开到互联网；本机 loopback 演示定位。 |
 | Forward API / 企业空间 / 扩展 / QCA Realtime | 明确 non_goal，本版不提供。 |

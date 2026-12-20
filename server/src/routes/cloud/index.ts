@@ -8,7 +8,7 @@ import { registerSkillRoutes } from './skills.ts';
 import { registerMemoryRoutes } from './memory.ts';
 import { registerFileRoutes } from './files.ts';
 
-/** Cloud API: the Qoder-compatible, workspace-scoped surface. */
+/** YangCloud API: the workspace-scoped surface under /api/v1/cloud. */
 export function createCloudRouter(): express.Router {
   const router = express.Router();
   router.use(authenticate);

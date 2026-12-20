@@ -1,6 +1,6 @@
 # 数据模型：租户内的对象、约束与账本
 
-> 当前参考 **v3.0.0**（v3.0 不改任何表/列/查询或 API，仍为前项 v2.9 模型；数据模型页基线 v2.2.0；v2.3 增技能版本、v2.4/v2.5 增执行与环境字段、v2.6 增恢复与性能机制、v2.7 增会话权威工作区标记；v2.8 新增 `attachments` 表及 `chat_messages.content_parts` 列；**v2.9 新增 `terminal_sessions` 审计/租约表，不改变图片/事件核心表**。ERD 仍只画核心实体，不重绘旧图）· 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[运行时流程](./runtime-flows.md)、[API 参考](../reference/api.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)、[ADR-0021](../decisions/0021-multimodal-image-input.md)。
+> 当前参考 **v4.0.0**（v4.0 独立品牌发布不改任何表/列/查询或 API 形状，仍为前项 v2.9 数据模型；数据模型页基线 v2.2.0；v2.3 增技能版本、v2.4/v2.5 增执行与环境字段、v2.6 增恢复与性能机制、v2.7 增会话权威工作区标记；v2.8 新增 `attachments` 表及 `chat_messages.content_parts` 列；**v2.9 新增 `terminal_sessions` 审计/租约表，不改变图片/事件核心表**。ERD 仍只画核心实体，不重绘旧图）· 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[运行时流程](./runtime-flows.md)、[API 参考](../reference/api.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)、[ADR-0021](../decisions/0021-multimodal-image-input.md)。
 > **v2.9 当前增量**：`terminal_sessions` 记录终端租约/审计元数据、错误码、输入输出字节计数与同步标志，不保存 IO 正文；不是事件表或公开聊天内容。终端与 Agent 的互斥使用现有 turns/session 状态 + 该表活跃行，终端同步复用 `workspace_authoritative_at`。决策与测试见 [ADR-0022](../decisions/0022-console-sandbox-terminal.md) 与[终端架构](./console-terminal.md)。
 >
 > 唯一结构真相是 server/src/db.ts 的建表与迁移逻辑；本页解释对象关系与重要不变量。

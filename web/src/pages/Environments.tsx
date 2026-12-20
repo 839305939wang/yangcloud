@@ -112,7 +112,7 @@ export default function EnvironmentsPage() {
             <div className="segmented"><button type="button" className={cx('seg-item', form.network === 'enabled' && 'active')} onClick={() => set('network', 'enabled')}><b>允许出网</b><span>可安装依赖、访问网页</span></button><button type="button" className={cx('seg-item', form.network === 'disabled' && 'active')} onClick={() => set('network', 'disabled')}><b>禁用出网</b><span>只看本地文件，更隔离</span></button></div>
           </Field>
           <section className="env-config-form" aria-label="Environment 配置">
-            <div className="env-config-heading"><b>Environment 配置</b><small>按 Qoder cloud Environment 契约；所有命令在沙箱里执行，不在宿主运行。</small></div>
+<div className="env-config-heading"><b>Environment 配置</b><small>声明包清单与生命周期脚本；所有命令都在会话沙箱里执行，不在宿主运行。</small></div>
             <div className="form-3col">
               <Field label="APT 包" hint="每行或逗号分隔一个包名，如 jq"><textarea className="textarea mono-input" rows={2} value={form.apt} onChange={ev => set('apt', ev.target.value)} placeholder="jq&#10;build-essential" /></Field>
               <Field label="Pip 包" hint="Python 包规格，如 requests==2.32.3"><textarea className="textarea mono-input" rows={2} value={form.pip} onChange={ev => set('pip', ev.target.value)} placeholder="requests&#10;pandas" /></Field>

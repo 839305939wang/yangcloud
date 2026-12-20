@@ -1,13 +1,15 @@
 # 证据目录
 
-本目录保存可复核的视觉与机器证据（**73 个原始文件：42 张 PNG、14 张 JPEG、17 份 JSON**；连同本说明共 74 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
+本目录保存可复核的视觉与机器证据（**77 个原始文件：42 张 PNG、17 张 JPEG、18 份 JSON**；连同本说明共 78 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
 
 - 逐张说明与嵌入： [证据图册](../verification/evidence-gallery.md)。
 - 续跑自动化：在仓库根执行 `pnpm verify`。真实模型的 live 验收会花模型额度，不放进无头合同测试，记录见验收报告。
 - axe 文件是浏览器内 axe-core 4.10.2 对当时路由的结果摘要；incomplete 不等于通过。
 - v2.2-03 是合成 5xx 的演示夹具，不是真实事故；v1.0-03/04 的排队与失败卡是真实过程记录。
 
-2026-12-20 的 **v3.0.0 控制台交互与视觉加固** 新增 6 件证据：`v3.0.0-ui-audit.json` 聚合桌面/手机 19 路由布局审计、18 路由 axe、49 项真实指针/键盘交互、修复表、截图元数据与最终 verify；5 张原始 Chrome JPEG 为 `v3.0.0-ui-agents-menu-desktop.jpg`、`v3.0.0-ui-files-discard-confirm.jpg`、`v3.0.0-ui-agents-menu-mobile.jpg`、`v3.0.0-ui-api-keys-mobile.jpg`、`v3.0.0-ui-overview-mobile-fixed.jpg`（对应菜单键盘、Files 未保存确认、390px 菜单/操作表头/最近会话修复后）。axe violations 0 不等于 incomplete 已通过；真实浏览器脚本为验收工具，不纳入 pnpm verify。
+2026-12-20 的 **v4.0.0 独立品牌发布** 新增 4 件证据：`v4.0.0-independent-brand.json`（源树/构建产物及真实 Chrome 桌面与手机各 19 路由的旧第三方品牌词命中 0、外部 HTTP 链接/资源 0；生产 `4.0.0` health/ready、Skills `source` 枚举探针与最终 `pnpm verify` 摘要）、`v4.0.0-api-reference-desktop.jpg`（1440×900 API 参考首屏，自有品牌与内部入口）、`v4.0.0-api-reference-next-steps.jpg`（同页滚动到 NEXT STEPS，仅内部 API Keys/会话/系统可观测/Webhooks 四入口）与 `v4.0.0-api-reference-mobile.jpg`（390×844 手机首屏）。三者均为原始 JPEG，不是缩略拼图；品牌审计只证明本轮可见/构建范围，不是商标法律审查，也不新增隔离或模型实测。
+
+2026-12-20 的 **v3.0.0 控制台交互与视觉加固（历史）** 新增 6 件证据：`v3.0.0-ui-audit.json` 聚合桌面/手机 19 路由布局审计、18 路由 axe、49 项真实指针/键盘交互、修复表、截图元数据与最终 verify；5 张原始 Chrome JPEG 为 `v3.0.0-ui-agents-menu-desktop.jpg`、`v3.0.0-ui-files-discard-confirm.jpg`、`v3.0.0-ui-agents-menu-mobile.jpg`、`v3.0.0-ui-api-keys-mobile.jpg`、`v3.0.0-ui-overview-mobile-fixed.jpg`（对应菜单键盘、Files 未保存确认、390px 菜单/操作表头/最近会话修复后）。axe violations 0 不等于 incomplete 已通过；真实浏览器脚本为验收工具，不纳入 pnpm verify。
 
 2026-12-20 的 **v2.9.0 控制台沙箱终端** 新增 4 件证据：`v2.9.0-terminal.json`（生产控制台真实 PTY、uid1000、写文件、显式 `user_disconnected`、审计 `workspace_synced=1`，随后真实 Agent 用容器 Read×2/Bash 回读并正确汇报；含早期 `client_closed` 假错误根因与修复后的回执，不把失败历史删掉）、`v2.9.0-terminal-live.jpg`、`v2.9.0-terminal-synced-disconnect.jpg`、`v2.9.0-terminal-agent-readback.jpg`（真实控制台 1600×850 截图；最后一张为修复后 v2.9.0 构建）。验收用的真实模型仅为 OpenCode Go `deepseek-v4.1-flash`；自动终端测试使用真实 Docker 与无效模型 Key，不调用真实供应商。
 

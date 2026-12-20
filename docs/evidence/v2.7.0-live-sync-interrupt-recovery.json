@@ -1,5 +1,6 @@
 {
   "schema": "yangcloud-evidence-v2.7.0-live-sync-drill",
+  "brand_normalization": "v4.0.0 文档中性化：仅替换日志中的第三方品牌表述，保留原始时间、计数、用量与测量值。",
   "created_at": "2026-12-20T08:11:21.762Z",
   "scope": "Isolated temporary DB/server on this host plus the configured OpenCode Go provider; production data not used.",
   "model": "opencode-go:deepseek-v4.1-flash",
@@ -763,7 +764,7 @@
       "[yangcloud] Sandbox Model Gateway listening on internal port",
       "[runner] recovered turn turn_76abfdcb2e539e3de7b983e4: resume after 0 completed step(s), discarded 0 partial message(s)",
       "[yangcloud] Cloud Agents console: http://127.0.0.1:52899",
-      "[yangcloud] Qoder-compatible API base: http://127.0.0.1:52899/api/v1/cloud",
+      "[yangcloud] Cloud API base: http://127.0.0.1:52899/api/v1/cloud",
       "[runtime] session=sess_5488f7216056598d2a97be55 turn=turn_76abfdcb2e539e3de7b983e4 resumed_steps=0 assets=reused assets_install_ms=54 duration_ms=5423 stop=end_turn"
     ]
   },

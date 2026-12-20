@@ -11,17 +11,17 @@
 
 今晚把 v2 调研计划收敛成一个能真实使用的 v0.1：React 19 控制台 + Node/TypeScript API + SQLite 账本 + Docker 沙箱 + OpenCode Go 与 DeepSeek 官方真实模型调用。最深的一条流程——创建智能体、开会话、流式聊天、模型调用工具、在隔离容器里读写文件、回到中文答案、看用量和文件——已经实际走通。
 
-**这不是把 38 周 v2 全范围说成做完。** 初始计划是 2 名全职工程师约 38 周；用户在当晚给出全权开发授权后，单次夜间交付选择了“优先打通并验证核心垂直切片”，未交付的范围在 README、docs/05 和本文件 `7 都明确列出。外部契约“1:1”只按已读 Qoder 文档实现到 documented surface，未做付费 Qoder golden diff。
+**这不是把 38 周 v2 全范围说成做完。** 初始计划是 2 名全职工程师约 38 周；用户在当晚给出全权开发授权后，单次夜间交付选择了“优先打通并验证核心垂直切片”，未交付的范围在 README、docs/05 和本文件 `7 都明确列出。外部契约“1:1”只按已读 公开研究笔记实现到 documented surface，未做付费 外部参考平台 golden diff。
 
 ## 1. 起点与关键取舍
 
-开工前目录里只有 v1/v2 调研计划、320 篇 Qoder 文档快照、Cookbook 与参考截图；`yangcloud/` 是从零建的工程，没有可继承的业务代码。用户消息 m00448 全权授权：产品、技术、视觉、开发、测试和回归都要做；遇到需要决策的地方按自己的理解决定；中间要有清晰的设计和文档记录；第二天早上要看到可用的成品；并且要支持 OpenCode Go 的全部模型和 DeepSeek 官方模型。
+开工前目录里只有 v1/v2 调研计划、320 篇 公开研究笔记快照、公开研究资料 与参考截图；`yangcloud/` 是从零建的工程，没有可继承的业务代码。用户消息 m00448 全权授权：产品、技术、视觉、开发、测试和回归都要做；遇到需要决策的地方按自己的理解决定；中间要有清晰的设计和文档记录；第二天早上要看到可用的成品；并且要支持 OpenCode Go 的全部模型和 DeepSeek 官方模型。
 
 决策顺序：
 
 1. **先保证真实闭环，再扩面。** 先做真实模型流 + 工具执行 + 文件落盘 + 成本账本，而不是先铺几十个空页面。理由：只有真实闭环能证明核心架构可用；一个好看的壳不能算产品。
 2. **本机单工作区 MVP 优先，而不是为了多租户的纸面完整拖垮可运行性。** 这对早先 v2 的“2 人、多租户、W1–38”是一次明确的范围收缩；不把 ws_local 包装成完整租户体系，不宣称已经满足多租户验收。数据表保留 workspace_id，控制台只使用一个本机工作区。
-3. **照文档实现对外形状，不照搬品牌和实现。** 使用独立的原创界面、中文名为 YangCloud、独立源码；保留 Qoder 风格路径、错误信封、状态语义等兼容点以承接 v2 调研。
+3. **照文档实现对外形状，不照搬品牌和实现。** 使用独立的原创界面、中文名为 YangCloud、独立源码；保留 参考风格路径、错误信封、状态语义等兼容点以承接 v2 调研。
 4. **真实成本与失败都显示。** 用户能在用量页看到实际请求与 list_cost；修沙箱前失败的旧工具卡保留在已完成会话里，不擦掉证据来制造漂亮截图。
 5. **模型接入做全目录、诚实标可用性。** OpenCode Go 取到 38 个条目（30 个 chat、2 个被上游策略限制、5 decision、3 embedding）；DeepSeek 官方 2 个 chat；共 40。只有真正可做对话的聊天模型才可选择用于 Agent；政策限制项明示原因，不绕过。
 
@@ -29,7 +29,7 @@
 
 | 阶段 | 做了什么 | 主要产出 / 证据 |
 |---|---|---|
-| A. 方案继承 | 读原 v2 计划、用户手册 Cookbook 证据、已抓 320 篇公开文档；确认 Managed 优先、Forward 不做、SSE 新连接不复播历史、usage.total_credits 为权威快照 | 调研计划 v2；`docs/01-PRODUCT.md`；`docs/04-API-AND-COMPATIBILITY.md` |
+| A. 方案继承 | 读原 v2 计划、用户手册 公开研究资料 证据、已抓 320 篇公开文档；确认 Managed 优先、Forward 不做、SSE 新连接不复播历史、usage.total_credits 为权威快照 | 调研计划 v2；`docs/01-PRODUCT.md`；`docs/04-API-AND-COMPATIBILITY.md` |
 | B. 技术选型与脚手架 | 选择 Node 22 + TypeScript + Express 5 + React 19 + Vite 6 + React Router 7；`node:sqlite` WAL；pnpm；设立 server/web/tests/sandbox | `package.json`、`tsconfig.json`、`vite.config.ts`、`server/src/db.ts` |
 | C. 模型通路实证 | 真实探测 OpenCode Go 模型目录；确认 OpenAI 兼容 chat/completions 流式入口与必需的 `x-opencode-session`；解析 final usage、list_cost、reasoning 与工具调用增量；验证 DeepSeek 官方流式 chat endpoint | `server/src/model-catalog.ts`、`server/src/gateway.ts`、`opencode-catalog.snapshot.json`；见 `4.1 |
 | D. 数据与契约 | 建 workspace/agents/environments/sessions/events/usage_ledger/skills/memory/secrets/deployments/webhooks/api_keys 等表和种子；实现 Cloud API 与 Console API；错误信封、分页、认证、预算、版本、归档 | `server/src/db.ts`、`api.ts`、`serialize.ts`、`events.ts`、`util.ts` |
@@ -114,7 +114,7 @@
 1. **真正的租户、登录、RBAC**：tenant_id 实际隔离测试、成员与项目、API key scope、审计；再谈公开 SaaS。
 2. **执行安全**：gVisor/microVM、网络/镜像供应链、workspace 强隔离、命令审批 evaluated_permission ask/deny 与人工确认事件流、可中断 exec。
 3. **全量成本**：sandbox_runtime_credits 秒级计量、tool credits、充值/余额/并发锁账、对账；消除 floor2 对账差异的说明与策略。
-4. **Qoder 全契约**：按 v2 的 P0/P1 清单补齐尚未完成端点与字段，建立自动 golden diff 或人工契约矩阵；只有达到才升级 1:1 声明。
+4. **外部参考平台 全契约**：按 v2 的 P0/P1 清单补齐尚未完成端点与字段，建立自动 golden diff 或人工契约矩阵；只有达到才升级 1:1 声明。
 5. **高可用运行**：Postgres 或 durable queue、分布式事件总线、多 worker 与 SSE gateway；有 200 sessions × 2k SSE 实际压测数据后再声称。
 6. **体验补完**：响应式、更多无障碍、自动浏览器 E2E、流式错误重连细节、API Reference 可执行示例完善、多模型全量 E2E 矩阵。
 
@@ -130,7 +130,7 @@
 
 用户要求不要停在“能跑”，而由我自行验证、修复界面还原与审美问题，交付完整可用结果且不再让用户测试。第二轮不扩 38 周业务范围，只用真实浏览器、真实 API、真实模型和 Docker 重新验收，并把发现的问题修完。版本 v1.0.0 表示这一轮自验加固完成，不表示产品范围扩大到 v2 全量。前 7 节是 v0.1 时点；其中响应式、无障碍、可中断 exec 等旧缺口已在第二轮补做，当前状态以 07 为准。
 
-- 参考基线：对照 Qoder Cloud Agents 11 张控制台参考截图，吸收暖白、窄侧栏、克制留白、黑色主按钮与绿色点缀；保留 YangCloud 品牌与自有中文信息架构，不复制 logo、图片、文案。宽屏主内容改为与 topbar 左缘对齐，侧栏收敛为五组。
+- 参考基线：对照 外部公开云 Agent 参考 11 张控制台参考截图，吸收暖白、窄侧栏、克制留白、黑色主按钮与绿色点缀；保留 YangCloud 品牌与自有中文信息架构，不复制 logo、图片、文案。宽屏主内容改为与 topbar 左缘对齐，侧栏收敛为五组。
 - 真实数据：概览 hero 去掉虚拟状态与金额，改为 dashboard 返回的真实 Agent / 会话 / credits / provider 状态。
 - 无障碍：axe-core 4.10.2 初始审计 701 个问题节点，修对比色、标题层级、landmark 与 CopyButton 名称；后来在有文件的工作区与打开的新建会话弹窗中继续修文件树小字、Modal aria-labelledby、select aria-label 与预算选项文字对比。最终 16 个路由状态和弹窗预算关/开均 0 violations。审计报告见 docs/evidence/axe-final-v1.json。
 - 响应式：新增四个宽度断点；1200 以下侧栏改带遮罩抽屉，Escape / 点链接 / 点遮罩可关闭，菜单有 aria-controls/aria-expanded；390×844 全 17 路由无横向溢出，768×1024、1024×768 全 16 路由无溢出与 console error，2048 宽检查通过。

@@ -10,14 +10,14 @@
 
 ## 1. 为什么做这个产品
 
-Qoder Cloud Agents 的核心不是「一个聊天框」，而是把四件通常分散的事放进同一条可追踪流水线：**定义 Agent → 把一次任务交给云端会话 → 在隔离环境里真正执行 → 用事件和账本复盘**。YangCloud 的目标是在一个本机可运行的系统里，把这四个环节完整跑通，并保留可被外部程序调用、可复制的 API 契约。
+外部公开云 Agent 参考 的核心不是「一个聊天框」，而是把四件通常分散的事放进同一条可追踪流水线：**定义 Agent → 把一次任务交给云端会话 → 在隔离环境里真正执行 → 用事件和账本复盘**。YangCloud 的目标是在一个本机可运行的系统里，把这四个环节完整跑通，并保留可被外部程序调用、可复制的 API 契约。
 
 2026-12-19 的用户决策把它收敛为一个可执行的范围：
 
-- 对外 API 路径和主要数据结构尽量与 Qoder Managed Cloud API 保持兼容（按「对外契约等价、内部独立实现」理解 1:1）；
+- 对外 API 路径和主要数据结构尽量与 外部托管云 API 参考 保持兼容（按「对外契约等价、内部独立实现」理解 1:1）；
 - v1 不包含 Forward API（Templates / Identities / Identities configs / Schedules / Channels 等）、企业空间和扩展市场 / QCA Realtime；
 - 平台以多租户为长期目标，但今晚的交付以可运行单一工作区为起点；
-- 使用 Docker 沙箱，并允许用体验额度做真实采样。今晚实际做的是在真实模型 + 真实本机 Docker 沙箱上的闭环，没有消耗外部 Qoder 账号额度；
+- 使用 Docker 沙箱，并允许用体验额度做真实采样。今晚实际做的是在真实模型 + 真实本机 Docker 沙箱上的闭环，没有消耗外部 外部参考平台 账号额度；
 - 完整过程要留下设计、交互视觉、实现、功能测试、回归验证的文档，早上能直接打开使用。
 
 ## 2. 用户与任务
@@ -46,7 +46,7 @@ Qoder Cloud Agents 的核心不是「一个聊天框」，而是把四件通常�
 9. **资源面**：环境；技能（可启用/停用、版本增长）；记忆库与条目；文件树与读写删（文本，二进制识别、大文件保护）；API Key。
 10. **可观测性与成本**：usage_ledger 每次调用入账、按天/模型汇总、会话 usage.total_credits、credits 快照事件。
 11. **自动化**：Deployments 手动运行 + 定时 tick（20 秒检查）；Webhooks 注册与配置（执行器未启用）。
-12. **开发者体验**：/api-reference 页 + 应用内 curl 示例；Qoder 风格的错误信封 {type:'error',request_id,error:{type,message,code?}}、请求 id 回传头。
+12. **开发者体验**：/api-reference 页 + 应用内 curl 示例；参考风格的错误信封 {type:'error',request_id,error:{type,message,code?}}、请求 id 回传头。
 
 ### 3.2 有实现但只到当前程度（P1/可继续完善）
 
@@ -59,8 +59,8 @@ Qoder Cloud Agents 的核心不是「一个聊天框」，而是把四件通常�
 
 ### 3.3 明确不做（non-goal）
 
-- Qoder Forward API 全组、Qoder 企业空间 / Service Accounts / SAT；
-- 真实 Qoder 数据导入导出、Qoder 控制台品牌复刻、视觉 1:1 像素；
+- 外部企业扩展能力 API 全组、外部参考平台 企业空间 / Service Accounts / SAT；
+- 真实 外部参考平台 数据导入导出、外部参考控制台品牌复刻、视觉 1:1 像素；
 - 扩展市场、Channels（Slack 等）、QCA Realtime、Outcome evaluator 引擎、多 Agent 编排 UI；
 - 公开互联网 SaaS 的防滥用、计费闭环、合规认证（SOC2 等）；
 - 把 Docker 作为不可信多租户的强隔离；若要多租户公网生产化，应换 gVisor / microVM 并配 per-tenant 网络与密钥管理。
@@ -87,7 +87,7 @@ Qoder Cloud Agents 的核心不是「一个聊天框」，而是把四件通常�
   API 参考 /api-reference
 ```
 
-侧栏「会话」带当前 running 数量 badge；右上角给「服务商连接数」与「新建会话」主按钮；顶部面包屑表达当前位置；页脚有服务运行指示与版本号。既有 Qoder 调研界面中「浅留白、窄侧栏、黑色主按钮、绿色次强调」的气质，但品牌是 YangCloud，没有复制 logo、插画或照片。
+侧栏「会话」带当前 running 数量 badge；右上角给「服务商连接数」与「新建会话」主按钮；顶部面包屑表达当前位置；页脚有服务运行指示与版本号。既有 外部参考平台 调研界面中「浅留白、窄侧栏、黑色主按钮、绿色次强调」的气质，但品牌是 YangCloud，没有复制 logo、插画或照片。
 
 ## 5. 核心对象与状态
 
@@ -121,7 +121,7 @@ include_archived=true 才在列表中返回。
 - **Environment**：image、cpu、memory_mb、network enabled/disabled、timeout_s、is_default、archived_at、last_used_at。
 - **Skill**：name、description、content、enabled。启用且被 Agent 绑定后，runner 把正文拼到系统提示的「已绑定的技能」段落里。
 - **Memory Store**：名称、描述、条目；Session 绑定的 store 和 session.resources 里的 memory_store 引用会被注入「长期记忆」段落。
-- **Event**：evt_ 前缀的稳定 id、session_id、seq（内部）、type、payload；本版本真实产生状态/消息/思考/tool/span/usage 等事件。36 类 Qoder 文档事件不是全部产生：只产生 Runner 相关的一批。用户可 POST 7 类允许的 user/system 事件。
+- **Event**：evt_ 前缀的稳定 id、session_id、seq（内部）、type、payload；本版本真实产生状态/消息/思考/tool/span/usage 等事件。36 类 公开研究笔记事件不是全部产生：只产生 Runner 相关的一批。用户可 POST 7 类允许的 user/system 事件。
 - **Usage**：会话有 model_credits / sandbox_runtime_credits / tool_credits / total_credits 快照；usage_ledger 是一调用一条。total_credits 是权威快照，不是把 model_request_end span 的消耗简单求和。
 
 ## 6. 关键用户旅程
@@ -161,7 +161,7 @@ include_archived=true 才在列表中返回。
 ## 8. 后续按键（如果要继续做到长期计划 v2）
 
 1. 多租户：租户 / 成员 / 角色 / SSO、tenant 级 token 与配额；现有 workspace_id 保持兼容。
-2. 真正的 Qoder 契约逐项对齐（按计划 parity.yaml 与 golden fixtures）：当前有 P0 常用路径与行为，但未覆盖所有 P1/P2 参数与事件。
+2. 真正的 参考接口约定逐项对齐（按计划 parity.yaml 与 golden fixtures）：当前有 P0 常用路径与行为，但未覆盖所有 P1/P2 参数与事件。
 3. 安全：gVisor / Firecracker microVM、出网策略、审批 allow/ask/deny、工具沙箱白名单与敏感信息脱敏。
 4. 成本：sandbox runtime 秒级计量、套餐、预算预警、退款 / 发票。
 5. 可靠性：独立 Turn Worker、Redis Streams、outbox、多副本、压测；现有 Sequelize? 不适用，本项目用 node:sqlite。

@@ -6,7 +6,7 @@ import net from 'node:net';
 import { all, get, run } from './db.ts';
 import { now, rid } from './util.ts';
 
-/** Qoder business-event names supported by this self-hosted build. */
+/** YangCloud business-event names supported by this self-hosted build. */
 export const WEBHOOK_EVENT_TYPES = [
   'session.created', 'session.updated', 'session.archived', 'session.deleted',
   'session.status_run_started', 'session.status_idled', 'session.status_rescheduled',

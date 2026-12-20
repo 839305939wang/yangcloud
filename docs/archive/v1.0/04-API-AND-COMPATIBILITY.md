@@ -5,19 +5,19 @@
 
 - 版本：v1.0.0 · 2026-12-19（第二轮自验后修订）
 - 本地 Base URL：http://127.0.0.1:4310/api/v1/cloud
-- 依据：2026-12-19 调研的 Qoder Cloud Agents 文档（docs-qoder-cloud-agents/pages/）与 Cookbook，不声称对真实 Qoder 做过逐请求 golden diff。原始调研见 ../Qoder-Cloud-Agents-1比1复刻-调研与实施计划.md。
+- 依据：2026-12-19 调研的 外部公开云 Agent 参考 文档（ignored-research/pages/）与 公开研究资料，不声称对真实 外部参考平台 做过逐请求 golden diff。原始调研见 ../外部参考平台-Cloud-Agents-1比1复刻-调研与实施计划.md。
 - 配套：[技术架构 `4/`8](02-ARCHITECTURE.md) · [测试验收](05-TEST-ACCEPTANCE.md)
 
 ## 1. 兼容性的准确含义
 
-本实现对齐的是 Qoder **Managed Cloud API** 的常用 P0/P1 面：路径、HTTP 方法、主要资源形状、错误信封、分页字段、Session 状态机、事件白名单、SSE 不回放历史 / Last-Event-ID。内部没有使用 Qoder 私有服务或代码。
+本实现对齐的是 外部参考平台 **Managed Cloud API** 的常用 P0/P1 面：路径、HTTP 方法、主要资源形状、错误信封、分页字段、Session 状态机、事件白名单、SSE 不回放历史 / Last-Event-ID。内部没有使用 外部参考平台 私有服务或代码。
 不是完整等价，也不是官方认证：
 
 - 不做 Forward API（Templates / Identities / Schedules / Channels 等）、企业空间 / Service Accounts / SAT、扩展 / QCA Realtime。
-- 已支持路径见 `4；Qoder 文档中的其它端点、Beta 头专属能力未实现。
+- 已支持路径见 `4；公开研究笔记中的其它端点、Beta 头专属能力未实现。
 - 36 种公开事件只有 Runner 用到的子集实际产生；thread / outcome_evaluation / mcp / custom tool 等不实现。
-- 未全面测 Qoder 的每一参数、错误 code、限流/幂等语义；计划中的 parity.yaml 与 golden fixtures 未建立。此处以「契约接近 + 行为已测」表述，不以「100% 兼容」作过度承诺。
-- Qoder 文档的托管域名是 api.qoder.com.cn（Cookbook 另有 api.qoder.com）；本地的 base 换成本地地址，客户端需 base URL 可配置。v1 不加版本 request header。
+- 未全面测 外部参考平台的每一参数、错误 code、限流/幂等语义；计划中的 parity.yaml 与 golden fixtures 未建立。此处以「契约接近 + 行为已测」表述，不以「100% 兼容」作过度承诺。
+- 公开研究笔记的托管域名是 reference-api.invalid（公开研究资料 另有 reference-api.invalid）；本地的 base 换成本地地址，客户端需 base URL 可配置。v1 不加版本 request header。
 
 ## 2. 认证与通用约定
 
@@ -35,7 +35,7 @@
 ```
 
 常见 HTTP：400 invalid_request_error（字段、JSON、参数）；401 authentication_error（无/错 Key）；404 *_not_found（缺资源，错误说明会写 Agent / Session 等）；409 conflict_error（状态冲突、版本冲突）；413 invalid_request_error（body > 4MB）；500 internal_error（未知）；503（沙箱镜像缺失/不可用）。4MB 超限由 express 限制；错 JSON 的 message 为 Request body must be valid JSON.。
-- 时间都是 ISO 8601 UTC 字符串；id 有前缀：Agent agt_、Session sess_、Event evt_、Environment env_、Skill skl_、Memory store 等。Qoder 契约里 Session id 的字符可能更长，客户端不应解析 id。
+- 时间都是 ISO 8601 UTC 字符串；id 有前缀：Agent agt_、Session sess_、Event evt_、Environment env_、Skill skl_、Memory store 等。参考接口约定里 Session id 的字符可能更长，客户端不应解析 id。
 - body 可有 busy_mode: 'reject' | 'steer'；**本版 UI 只用默认 reject**。steer 目前不会正确入 chat 上下文，不是可用功能，请勿依赖。
 - 无应用层 rate limit；多副本/高可用/幂等键不在本版。
 
@@ -45,7 +45,7 @@
 - GET /sessions 额外支持 first_id、last_id、next_page；过滤：statuses 逗号分隔、agent_id、environment_id、memory_store_id、order=asc|desc、include_archived=true|false，以及 created_at[gt|gte|lt|lte] 风格的日期条件（如该文档约定已实现；建议传 limit/page 并使用返回不能定义的 next_page 值）。注意：本版未在所有列表上都实现游标，使用 page 最简单。
 - GET /sessions/:id/events：limit、order=asc|desc、types（逗号分隔）、after_id、before_id、page；返回 data、first_id、last_id、has_more、next_page。升序默认。事件数据条是公开 object 展开形式 {id,type,...,processed_at?}，不含内部 seq。
 - GET /agents 支持 include_archived、search、limit、page；search 匹配 name description 或精确 id。
-- 文件、用量等 console 聚合不是 Qoder 公有契约，按 `5 的响应形状即可。
+- 文件、用量等 console 聚合不是 外部参考平台 公有契约，按 `5 的响应形状即可。
 
 ## 4. Cloud API 路径清单（/api/v1/cloud 下）
 
@@ -73,7 +73,7 @@
 | | **POST /sessions/:id/events** | 发用户系统事件。body 例如 {events:[{type:'user.message',content:[{type:'text',text:'...'}]}],busy_mode:'reject'}。返回 {data:[event...]}。事件只能 7 种白名单；user.message 必须有内容；忙碌默认 409 |
 | | **GET /sessions/:id/events/stream** | SSE；event_deltas[]=agent.message / agent.thinking；无 Last-Event-ID 不回溯，仅从连上后的 tail；有合法 Last-Event-ID 回放其后事件；详情见第 6 节 |
 
-未在此表中的 Qoder 资源（Vaults、Files as managed resources、Deployments、Dreams、Work、Threads、Webhooks、Models 之外的 Forward 等）未在 /api/v1/cloud 提供 Qoder 形状的 API。本项目的部署、Webhooks、文件、用量在 /api/console 私有控制台扩展里（界面使用）。
+未在此表中的 外部参考平台 资源（Vaults、Files as managed resources、Deployments、Dreams、Work、Threads、Webhooks、Models 之外的 Forward 等）未在 /api/v1/cloud 提供 外部参考平台 形状的 API。本项目的部署、Webhooks、文件、用量在 /api/console 私有控制台扩展里（界面使用）。
 
 ### 4.1 SessionPublic 形状
 
@@ -97,13 +97,13 @@
 
 允许的客户端事件：user.message、user.interrupt、user.tool_confirmation、user.tool_result、user.custom_tool_result、user.define_outcome、system.message。user.interrupt 便于 API 客户端取消活跃 turn；idle 时只写事件没有副作用。error 事件的 error.retry_status.type 可为 exhausted。
 
-主要服务端事件的 payload（其它见 Qoder 文档，本版不产生全部）：
+主要服务端事件的 payload（其它见 公开研究笔记，本版不产生全部）：
 
 | type | payload 要点 |
 |---|---|
 | session.status_running / status_rescheduled | {} |
 | session.status_idle | {stop_reason:{type: end_turn｜max_tokens｜max_turns｜cancelled｜error｜retries_exhausted｜budget_reached}} |
-| session.error | {error:{type,message,retry_status:{type:'exhausted'},qoder_error_code?}} |
+| session.error | {error:{type,message,retry_status:{type:'exhausted'},upstream_status_code?}} |
 | session.usage | {model_credits,sandbox_runtime_credits,tool_credits:{},total_credits} 累计快照 |
 | session.updated | 更新 Session 后固定发 {title:next.title}（即使只改 budget/metadata 也一样）；归档发 {archived_at}；首次自动标题也发 {title} |
 | agent.message | {content:[{type:'text',text}]}；流式过程中 event_delta 到同 id 的占位 |
@@ -113,7 +113,7 @@
 | span.model_request_start / end | start {}；end {model_request_start_id,is_error,model_usage:{credits}}，credits 是单次不是累计 |
 | session.deleted | DELETE 空闲未归档 Session 时产生 {}，同时 deleted_at 置值、status 置 terminated，之后 GET 404。session.status_terminated 在本版软删路径不单独产生 |
 
-## 5. 控制台扩展 API（/api/console，非 Qoder 公有契约）
+## 5. 控制台扩展 API（/api/console，非 外部参考平台 公有契约）
 
 这些是 UI 的聚合/便利接口，未来可能调整，不应作为第三方长期集成面。鉴权同 `2。主要：
 
@@ -195,27 +195,27 @@ curl -s -b 'yc_console=1' "http://127.0.0.1:4310/api/console/files?session_id=se
 
 关于最后一步：GET /api/console 及 /api/v1/cloud 也可以用 Key 的 Authorization 头（同名 authenticate）；示例用 cookie 只因浏览器。curl 调 /api/health 会得到 Set-Cookie 但不一定自动保存，可 -c /tmp/c.txt 或直接 Bearer。
 
-## 8. 与 Qoder 相比的差距台账（诚实列）
+## 8. 与 外部参考平台 相比的差距台账（诚实列）
 
-| 主题 | 本版 | 原 Qoder / 计划 |
+| 主题 | 本版 | 原 外部参考平台 / 计划 |
 |---|---|---|
 | API 路径 | 常用 Managed P0 路径与 Resources 已实现，见 `4 | 完整 Managed 资源（Vaults、Files 资源、Dreams、Work 等）尚未 |
 | 版本头 / Beta 头 | 不要求 | 文档未强制 v1 版本头；beta 有专门功能，本版不提供 |
 | 事件 | P0 lifecycle + 文本 + tool + span + usage 等子集 | 36 种公开事件 schema 并非全部生成 |
 | SSE | 无 Last-Event-ID 不回放，有则回放；delta 支持；15s 心跳 | 一致的核心语义；未做 Last-Event-ID 压测 |
-| 取消 | idle 200 no-op，活跃 202 status canceling；中断模型流，**不即时中断正在执行的 Docker 工具** | Qoder 也可能在工具边界停；不宣称已验证与其一致 |
+| 取消 | idle 200 no-op，活跃 202 status canceling；中断模型流，**不即时中断正在执行的 Docker 工具** | 外部参考平台 也可能在工具边界停；不宣称已验证与其一致 |
 | Steer | 仅接受 busy_mode 字段，无可用 E2E 语义 | 不交付 |
 | approval | evaluated_permission 始终 allow | ask/deny 与 user.tool_confirmation 交互未实现 |
 | 沙箱 | Docker 容器 + named volume | 计划想 gVisor / microVM；未实现更强的隔离 |
 | 计量 | 模型 list cost→credits，sandbox_runtime/tool 为 0 | 运行秒计费/退款/发票未实现；不宣称对账 1 分不差 |
 | 多租户 | workspace_id 留表，单 ws_local | 未交付登录、成员、RBAC、租户切换 |
-| Webhooks / Deploy / Files | 项目 /api/console 私有扩展可用（Webhooks 仅注册） | Qoder 公有云契约对应功能不提供，勿把它当同路径 |
+| Webhooks / Deploy / Files | 项目 /api/console 私有扩展可用（Webhooks 仅注册） | 外部参考平台 公有云契约对应功能不提供，勿把它当同路径 |
 | 鉴权 | API Key（SHA256）+ 本机 cookie | 无 OAuth/SSO/SA Key/SAT |
 | 幂等与限流 | 无应用层限流、无专门 Idempotency-Key | 未对齐未核实条款 |
-| 兼容验收 | 本地 18 项测试、v1.0 浏览器/API 回归与两个真实模型 E2E | 没有对 Qoder 真实请求做差分比对 |
+| 兼容验收 | 本地 18 项测试、v1.0 浏览器/API 回归与两个真实模型 E2E | 没有对 外部参考平台 真实请求做差分比对 |
 
 ## 9. 文档来源与可复查
 
-- 本地研究快照：/Users/mac/Desktop/AI/YangCloud/docs-qoder-cloud-agents/pages/（320 篇文档的 Markdown）；Cookbook：/Users/mac/Desktop/AI/YangCloud/cookbook-qoder/。
-- 原调研/实施计划：/Users/mac/Desktop/AI/YangCloud/Qoder-Cloud-Agents-1比1复刻-调研与实施计划.md（v2，用户确认的范围是 2 人、不含 Forward、多租户、允许采样）。
-- 本版没有用体验额度做 Qoder 真实 Session 采样，也没有向 Qoder 发出创建资源的请求；文档中 Qoder 的语义来自公开文档阅读。所有「实测」指本机 YangCloud 对本机服务或模型提供方。
+- 本地研究快照：/Users/mac/Desktop/AI/YangCloud/ignored-research/pages/（320 篇文档的 Markdown）；公开研究资料：外部研究资料（已移出产品交付）。
+- 原调研/实施计划：/Users/mac/Desktop/AI/YangCloud/外部参考平台-Cloud-Agents-1比1复刻-调研与实施计划.md（v2，用户确认的范围是 2 人、不含 Forward、多租户、允许采样）。
+- 本版没有用体验额度做 外部参考平台 真实 Session 采样，也没有向 外部参考平台 发出创建资源的请求；文档中 外部参考平台的语义来自公开文档阅读。所有「实测」指本机 YangCloud 对本机服务或模型提供方。

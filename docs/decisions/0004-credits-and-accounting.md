@@ -4,7 +4,7 @@
 
 ## 背景
 
-Qoder 的用量是 Credits，不是裸 token；文档说明 span `model_request_end.model_usage.credits` 是本次消耗、可能不覆盖全部计费调用，实测样例 span 4.05 而累计 `usage.total_credits` 是 4.63；所以不能把 span 值相加冒充账单。我们接的是 OpenCode Go 与 DeepSeek 官方两个真实服务，没拿到 Qoder 的账务结算 API。
+外部研究样本的用量单位是 Credits，不是裸 token；公开说明 span `model_request_end.model_usage.credits` 是本次消耗、可能不覆盖全部计费调用，实测样例 span 4.05 而累计 `usage.total_credits` 是 4.63；所以不能把 span 值相加冒充账单。我们接入 OpenCode Go 与 DeepSeek 官方两个服务，不接入第三方平台的账务结算 API。
 
 ## 决策
 
@@ -23,7 +23,7 @@ Qoder 的用量是 Credits，不是裸 token；文档说明 span `model_request_
 
 最终 10 次调用：OpenCode Go `deepseek-v4.1-flash` 9 次，credits 0.21（in 14912 / out 635），原始 list cost USD 0.0026178；DeepSeek 官方 `deepseek-flash` 1 次 credits 0.01（in 1020 / out 10），估算 cost USD 0.000159；会话总量分别是 0.21 与 0.01，用量页总计 0.22。逐次截断导致「credits × $0.01」与原 USD 小数的精确关系有差异（OpenCode 原 USD ×100 约 0.2628 而按次取整后为 0.21）；ledger 的 cost_usd 保留原值，所以可审计。DeepSeek 官方目录价标 `pricing_estimated:true`，不能当官方账单。
 
-代价/未做：没有 sandbox 秒级 runtime 计费、tool 成本、充值、余额冻结、并发锁账或发票；1 credit 只是平台显示口径而非 Qoder 商业汇率的声明。本轮未用 Qoder 体验额度做真实对账采样。
+代价/未做：没有 sandbox 秒级 runtime 计费、tool 成本、充值、余额冻结、并发锁账或发票；1 credit 只是平台显示口径而非某一商业平台的汇率声明。本轮未用外部平台体验额度做真实对账采样。
 
 ## 证据
 

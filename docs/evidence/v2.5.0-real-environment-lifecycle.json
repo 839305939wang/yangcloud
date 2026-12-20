@@ -1,5 +1,6 @@
 {
   "schema": "yangcloud.v2.5.0.real-environment-lifecycle/1",
+  "brand_normalization": "v4.0.0 文档中性化：仅替换比较性文字，保留原始时间、计数、用量与测量值。",
   "recorded_at": "2026-12-20T07:05:51.547Z",
   "scope": "Single-machine self-hosted real-Docker acceptance of Official Environment lifecycle using OpenCode Go deepseek-v4.1-flash through the host Model Gateway. Scripted strict assertions live in tests/runtime.test.ts; this file is a real-provider representative run, not proof for every provider or every failure mode.",
   "provider_model": "opencode-go:deepseek-v4.1-flash",
@@ -1232,7 +1233,7 @@
   "gaps": [
     "Only OpenCode Go deepseek-v4.1-flash was exercised against a real provider in this run.",
     "Container rebuild was simulated by deleting the idle container; a Docker daemon crash or host reboot was not exercised in this live run.",
-    "The evaluation image differs from Qoder hosted Ubuntu desktop/workstation internals; fixed uid choices here are YangCloud implementation details.",
+    "The evaluation image is a local sandbox build; fixed uid choices here are YangCloud implementation details.",
     "Environment scripts and tools are not a VM-grade security boundary: Docker shares the host kernel, and the trusted Runtime runs as container root with reduced capabilities.",
     "Network disabled cannot reach the host Model Gateway in this single-machine design; tested failure contract only, not live model under disabled network.",
     "Files API projection is synchronized at Runtime boundaries, not continuously; killed/crashed Runtime projection is best effort."

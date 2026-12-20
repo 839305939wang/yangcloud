@@ -7,7 +7,7 @@ import { promisify } from 'node:util';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { AppError } from './util.ts';
-import { ensureSandbox, sandboxName, sandboxVolumeExists, syncHostToSandbox, syncSandboxToHost } from './sandbox.ts';
+import { ensureSandbox, sandboxName, sandboxVolumeExists, syncHostToSandbox, syncSandboxToHost, markSandboxVolumeAuthoritative, clearSandboxVolumeAuthoritative } from './sandbox.ts';
 import { prepareSandboxEnvironment, killToolProcesses } from './environment-bootstrap.ts';
 import { extractSkillArchive, safeSkillPath } from './skill-package.ts';
 import { skillArchive, type ResolvedSkill } from './services/skill-service.ts';
@@ -134,19 +134,31 @@ export async function runSandboxRuntime(opts: RuntimeInitOptions): Promise<Runti
   let assetsCacheHit: boolean | undefined; let assetsInstallMs: number | undefined;
   let aborted = !!opts.signal.aborted;
   try {
-    // A crashed turn may have completed tools in the container whose files never reached the host mirror.
-    // Preserve an existing named volume, stop any orphaned Runtime/tool processes, then publish that volume
-    // BEFORE the normal host-to-sandbox copy. This keeps durable chat checkpoints and workspace files aligned.
+    // v2.7 workspace authority protocol:
+    // - A session marker means the named volume may contain writes not yet published to the host mirror.
+    //   Only recover from an existing volume in that state. Salvage it before any overwrite and keep the
+    //   marker until publication succeeds, so repeated host crashes cannot lose the authoritative copy.
+    // - With no marker the canonical host mirror is authoritative. Clear any stale marker BEFORE starting
+    //   the first destructive host-to-volume copy; a crash mid-copy is restored from the untouched host.
+    // - Mark the volume authoritative only AFTER a complete host-to-volume copy. Environment scripts and
+    //   Runtime/tools may then mutate it until the final volume-to-host export succeeds.
     const preserveVolume = !!opts.recoverWorkspace && await sandboxVolumeExists(opts.sessionId);
-    await ensureSandbox(opts.sessionId, { preserveExistingData: preserveVolume });
+    if (preserveVolume) markSandboxVolumeAuthoritative(opts.sessionId);
+    else clearSandboxVolumeAuthoritative(opts.sessionId);
+    // The supervisor performs the single authoritative copy below; avoid a duplicate start-up copy.
+    await ensureSandbox(opts.sessionId, { preserveExistingData: preserveVolume, syncOnStart: false });
     const name = sandboxName(opts.sessionId);
     await reapStaleSandboxProcesses(name);
     await new Promise(r => setTimeout(r, 60));
     if (preserveVolume) {
       await syncSandboxToHost(opts.sessionId, name);
+      markSandboxVolumeAuthoritative(opts.sessionId);
       console.log('[sandbox] recovery salvaged named-volume workspace for ' + opts.sessionId + ' before host sync');
-    } else await syncHostToSandbox(opts.sessionId, name);
-    if (aborted) return { stop_reason: 'cancelled', duration_ms: Date.now() - started };
+    } else {
+      await syncHostToSandbox(opts.sessionId, name);
+      markSandboxVolumeAuthoritative(opts.sessionId);
+    }
+    if (aborted) { clearSandboxVolumeAuthoritative(opts.sessionId); return { stop_reason: 'cancelled', duration_ms: Date.now() - started }; }
     const prepared = await prepareSandboxEnvironment(opts.sessionId, name);
     if (prepared.startupFailure) {
       opts.onEvent({ type: 'environment_error', error_type: 'environment_startup_failed_error', message: 'startup_script 本次启动失败（不阻断任务，本次启动不会重试）：' + prepared.startupFailure });
@@ -219,12 +231,19 @@ export async function runSandboxRuntime(opts: RuntimeInitOptions): Promise<Runti
     }
     let finalOutcome: RuntimeOutcome = outcome || { stop_reason: 'error', failure: { type: 'runtime_crashed', message: 'Agent Runtime 未返回终态。' }, duration_ms: Date.now() - started };
     if (assetsCacheHit !== undefined) finalOutcome = { ...finalOutcome, assets_cache_hit: assetsCacheHit, assets_install_ms: assetsInstallMs };
-    // The canonical host workspace is updated at the end of every turn, including cancellation/crash.
-    try { await syncSandboxToHost(opts.sessionId, name); }
+    // The canonical host workspace is published at the end of every turn. Keep the session
+    // authority marker when publication fails: the next turn (or a recovered turn after a crash)
+    // must salvage this volume rather than overwrite it with a stale host mirror.
+    let published = false;
+    try { await syncSandboxToHost(opts.sessionId, name); published = true; }
     catch (e: any) {
       const warning = '无法把沙箱工作区同步回持久存储：' + String(e?.message || e);
       if (finalOutcome.stop_reason === 'cancelled') finalOutcome = { ...finalOutcome, warning };
       else finalOutcome = { stop_reason: 'error', failure: { type: 'sandbox_sync_error', message: warning }, duration_ms: Date.now() - started };
+    }
+    if (published) {
+      try { clearSandboxVolumeAuthoritative(opts.sessionId); }
+      catch (e: any) { console.warn('[sandbox] workspace was published but its authority marker could not be cleared; a later salvage is still safe:', String(e?.message || e)); }
     }
     return finalOutcome;
   } catch (e: any) {

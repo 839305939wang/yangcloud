@@ -1,8 +1,8 @@
 # 运行手册
 
-> 2026-12-20 · v2.6.0 · 相关：[系统可观测](../architecture/observability.md) · [部署、备份与升级](./deployment-and-upgrade.md) · [配置参考](../reference/configuration.md) · [安全模型](../reference/security-model.md) · [沙箱运行时](../architecture/sandbox-runtime.md)
+> 2026-12-20 · v2.7.0 · 相关：[系统可观测](../architecture/observability.md) · [部署、备份与升级](./deployment-and-upgrade.md) · [配置参考](../reference/configuration.md) · [安全模型](../reference/security-model.md) · [沙箱运行时](../architecture/sandbox-runtime.md)
 
- > **v2.6.0 排查更新**：活跃 turn 的 Runtime/模型循环/工具/技能仍在每会话 Docker；v2.5 Environment 包与准备脚本在新容器首轮前执行，工具 uid1000、环境进程 uid1001、可信 Runtime root。v2.6 对完成步骤检查点续跑、结果/用量/工具事件事务化、被中断回合先抢救命名卷、资产同指纹复用，SIGTERM 有界宽限默认 15 秒。排查恢复先看**恢复日志、事件/账本、容器与命名卷、宿主投影**四类证据；模型自述“没有中断”不能推翻日志。以下旧可观测口径仍有效。
+ > **v2.6.0 排查更新**：活跃 turn 的 Runtime/模型循环/工具/技能仍在每会话 Docker；v2.5 Environment 包与准备脚本在新容器首轮前执行，工具 uid1000、环境进程 uid1001、可信 Runtime root。v2.6 对完成步骤检查点续跑、结果/用量/工具事件事务化、资产同指纹复用和 SIGTERM 默认 15 秒有界宽限；**v2.7 以持久标记决定恢复源**（有标记的可信命名卷先抢救，同步中清卷后无标记则用完整宿主投影），并以进程内 FIFO 闸门默认最多同时运行 4 个 turn。排查恢复先看**恢复日志、事件/账本、容器与命名卷、宿主投影**四类证据；模型自述“没有中断”不能推翻日志。以下旧可观测口径仍有效。
 
 ![可观测数据流：HTTP 请求、运行/账本、Webhook、进程与 SQLite/日志探针汇总到 Console](../diagrams/11-observability-pipeline.png)
 
@@ -48,16 +48,17 @@
 2. 若取消刚点过：等几百毫秒/几秒让工具进程终止与状态恢复。若仍长时间卡住，先看请求日志与服务 stderr、docker 进程（Docker Desktop 是否挂起）。**不要只发 SIGKILL 顶替取消**；正常关机会让 recovery 重调度，副作用工具要按 at-least-once 考虑。
 3. 正常 SIGTERM 时 Runner 先停止新调度、请求取消活跃回合并默认最多等 15 秒（`YANGCLOUD_SHUTDOWN_GRACE_MS`，范围 0–300000）；到点仍未完成会在服务日志记 `shutdown grace expired with N turn(s) still finalizing; leaving them for crash recovery`。重启后 `recoverPersistedTurns` 只保留完整连续助手工具调用+匹配工具结果的检查点，重排被中断回合。已落库的完整步骤不重放，但中断点工具的外部副作用可能已发生而结果未落库，仍按 at-least-once 可能重做；不要清库掩盖重复，保存 turns/events/usage_ledger/文件证据。
 
-#### D.1 v2.6 崩溃恢复的专用排查
+#### D.1 崩溃恢复的专用排查（v2.7 权威标记 + v2.6 检查点）
 
-1. **先停写并保留现场，不要重启前排障时手动同步宿主目录、删容器或删 `yc-vol-<sid>`。** 命名卷可能含有比宿主投影更新的已完成工具文件；清零卷会让已提交步骤引用的文件永久丢失。应查看宿主进程退出原因/日志（含 `shutdown grace` 或异常退出），保留 DB、WAL、容器 inspect 与卷名。
+1. **先停写并保留现场，不要重启前排障时手动同步宿主目录、删容器或删 `yc-vol-<sid>`，也不要手改权威标记。** 用只读 SQLite 查询看 `SELECT id, status, workspace_authoritative_at FROM sessions WHERE id = ?`：非空说明该卷已被保存为可信权威（例如上一轮已完成后轮末抢救尚未发布），恢复会先抢救卷；为空则没有可信卷交付给宿主，恢复用完整宿主投影覆盖未完成的同步，避免 SAVE 前把半份卷写回宿主。两种都可能含有未提交的临时副作用，外部 API 仍要按幂等排查。保留 DB、WAL、容器 inspect 与卷名。
 2. **读恢复日志**（服务 stdout/stderr 或进程管理器日志）：
    - `[runner] recovered turn <tid>: resume after N completed step(s), discarded M partial message(s)`：恢复计划只保留 N 个完整步骤，丢弃 M 条未完成消息；不是把整个历史重放。
-   - `[sandbox] recovery salvaged named-volume workspace for <sid> before host sync`：恢复回合保留已存在卷，先把它同步回宿主，再启动 Runtime；不能先让宿主旧目录覆盖卷。
+   - `[sandbox] recovery salvaged named-volume workspace for <sid> before host sync`：仅当持久标记指示卷权威时出现，恢复回合保留已存在卷，先同步回宿主，再启动 Runtime。
+   - `[sandbox] recovery restored canonical host workspace for <sid> after an unmarked interrupted sync` 或 `[runner] recovered turn` 之后正常从宿主投影启动：无标记时不抢救半份卷，宿主完整投影是恢复源。不要为了期待第一条日志而手写标记。
    - `[runtime] session=<sid> turn=<tid> resumed_steps=N assets=reused|installed assets_install_ms=<ms> duration_ms=<ms> stop=<reason>`：本轮实际跳过 N 步、资产复用或重装、墙钟与最终停止原因。
-3. **核对恢复结果**：查 `turns.status`/`attempts`、`events` 的状态/工具调用与结果、`usage_ledger` 真实调用、`chat_messages` 和最终宿主文件。v2.6 live 演练中恢复回合 `attempts=2`，步骤 1 只写一次、被打断的步骤 2 重做、步骤 3 再写；模型最终文字虽误称“未发生中断”，仍以这些机械证据为准。其他作业要按可能重复的步骤检查幂等键/外部副作用。
+3. **核对恢复结果**：查 `turns.status`/`attempts`、`events` 的状态/工具调用与结果、`usage_ledger` 真实调用、`chat_messages`、标记值和最终宿主/卷文件。v2.6 live 演练（有卷优先）恢复回合 `attempts=2`，步骤 1 只写一次、被打断步骤重做、步骤 3 再写；v2.7 隔离同步中断演练在无标记时真实 SIGKILL，宿主恢复已发布首行后重做中断轮并复用同容器，最终两行各一次、标记清空。模型最终文字不应当作机械事实，以事件、账本和文件核对；外部作业要按可能重复的步骤检查幂等键。
 4. **模型结果/用量、工具调用与结果各自提交事务**，避免半轮混合状态；`model_delta` 实时片段不写历史，`pendingTools` 映射只在本次 Runtime 进程有效。恢复后已激活 Skill 正文按完整历史重建供模型使用。若某步骤只有工具结果没有匹配调用、参数截断或工具在落库前崩溃，不能算已完成；这是至少一次而不是 exactly-once。
-5. **什么时候才可清理**：先确认回合已 idle/completed 或已停止、无活动 turn，备份目标文件/数据库后再处理故障容器。不要对“确认已归档/删除且无活跃 turn”以外的会话手工 `docker rm -f`；历史 `yc-vol-*` 不含自动垃圾回收承诺。完全损坏的卷需按备份恢复演练，不能靠宿主空目录重建后宣称数据未丢。
+5. **什么时候才可清理**：先确认回合已 idle/completed 或已停止、无活动 turn，备份目标文件/数据库后再处理故障容器。不要对“确认已归档/删除且无活跃 turn”以外的会话手工 `docker rm -f`；历史 `yc-vol-*` 不含自动垃圾回收承诺。完全损坏的卷需按备份恢复演练，不能靠宿主空目录重建后宣称数据未丢。并发满载先看本轮日志 `admitted session ... after waiting <ms>; active=<n> waiting=<n>`：上限由 `YANGCLOUD_MAX_ACTIVE_TURNS` 控制（1–64，默认 4），排队不是死锁；如队列长期不动先查 Runtime/Gateway/Docker，不要靠调大上限掩盖故障。
 
 ### E. Docker/沙箱错误、工具失败
 

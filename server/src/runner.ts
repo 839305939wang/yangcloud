@@ -11,6 +11,7 @@ import { issueModelCapability, revokeModelCapability } from './model-gateway.ts'
 import { runSandboxRuntime, type RuntimeOutcome, type RuntimeStopReason } from './runtime-supervisor.ts';
 import { planTurnRecovery } from './turn-checkpoint.ts';
 import { waitForTasksWithGrace } from './shutdown-grace.ts';
+import { ConcurrencyGate, parseConcurrencyLimit } from './concurrency-gate.ts';
 
 const MAX_STEPS = Number(process.env.YANGCLOUD_MAX_STEPS || 12);
 const CORE_TOOLS = ['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep'];
@@ -153,7 +154,6 @@ export function requestCancel(sessionId: string): boolean {
 }
 
 let recoveryDone = false;
-const recoveredTurnIds = new Set<string>();
 /** Reconcile interrupted turns transactionally. Separated from scheduling so crash fixtures can inspect the persisted result without a provider. */
 export function recoverPersistedTurns(): string[] {
   const recoveredSessions: string[] = [];
@@ -164,7 +164,6 @@ export function recoverPersistedTurns(): string[] {
       if (plan.discardIds.length) run("DELETE FROM chat_messages WHERE id IN (" + plan.discardIds.map(() => '?').join(',') + ")", ...plan.discardIds);
       const changed = run("UPDATE turns SET status = 'queued', cancel_requested = 0 WHERE id = ? AND status = 'running'", t.id);
       if (changed.changes) {
-        recoveredTurnIds.add(t.id);
         run("UPDATE sessions SET status = 'idle', updated_at = ? WHERE id = ? AND status IN ('running','rescheduling')", now(), t.session_id);
         recoveredSessions.push(t.session_id);
         console.log('[runner] recovered turn ' + t.id + ': resume after ' + plan.completedSteps + ' completed step(s), discarded ' + plan.discardIds.length + ' partial message(s)');
@@ -182,6 +181,10 @@ export function recoverTurns(): void {
 const draining = new Set<string>();
 const activeRuns = new Set<Promise<void>>();
 let shuttingDown = false;
+// v2.7: bound how many heavyweight Docker runtimes this single-host process admits at once.
+// FIFO handoff prevents one session with many queued turns from monopolizing the slots.
+const runtimeGate = new ConcurrencyGate(parseConcurrencyLimit(process.env.YANGCLOUD_MAX_ACTIVE_TURNS));
+export function runtimeSchedulerSnapshot() { return runtimeGate.snapshot(); }
 export function scheduleRunner(sessionId: string): void {
   if (shuttingDown || draining.has(sessionId)) return; draining.add(sessionId);
   setTimeout(() => { drain(sessionId).catch(e => console.error('[runner] drain failed', e)).finally(() => draining.delete(sessionId)); }, 25);
@@ -189,13 +192,24 @@ export function scheduleRunner(sessionId: string): void {
 
 async function drain(sessionId: string): Promise<void> {
   while (!shuttingDown) {
-    const t = get<any>("SELECT * FROM turns WHERE session_id = ? AND status = 'queued' ORDER BY created_at ASC LIMIT 1", sessionId);
-    if (!t) break;
-    const owner = get<any>('SELECT workspace_id FROM sessions WHERE id = ?', sessionId);
-    if (!owner) break;
-    const run = runWithContext({ workspaceId: owner.workspace_id, userId: null, role: 'system', auth: 'system', sessionId: null }, () => runTurn(t));
-    activeRuns.add(run);
-    try { await run; } finally { activeRuns.delete(run); }
+    const peek = get<any>("SELECT id FROM turns WHERE session_id = ? AND status = 'queued' ORDER BY created_at ASC LIMIT 1", sessionId);
+    if (!peek) break;
+    const waitingSince = Date.now();
+    const admitted = await runtimeGate.acquire();
+    try {
+      if (!admitted || shuttingDown) break;
+      const waited = Date.now() - waitingSince;
+      if (waited >= 100) { const g = runtimeGate.snapshot(); console.log('[runner] admitted session ' + sessionId + ' after waiting ' + waited + 'ms; active=' + g.active + ' waiting=' + g.waiting); }
+      const t = get<any>("SELECT * FROM turns WHERE session_id = ? AND status = 'queued' ORDER BY created_at ASC LIMIT 1", sessionId);
+      if (!t) break;
+      const owner = get<any>('SELECT workspace_id FROM sessions WHERE id = ?', sessionId);
+      if (!owner) break;
+      const run = runWithContext({ workspaceId: owner.workspace_id, userId: null, role: 'system', auth: 'system', sessionId: null }, () => runTurn(t));
+      activeRuns.add(run);
+      try { await run; } finally { activeRuns.delete(run); }
+    } finally {
+      if (admitted) runtimeGate.release();
+    }
   }
 }
 
@@ -234,7 +248,8 @@ async function runTurn(turn: any): Promise<void> {
     const sNow = get<any>('SELECT * FROM sessions WHERE id = ?', session.id);
     const budget: any = parseJson(sNow?.budget, null);
     const capRaw = budget && budget.type === 'limit' ? Number(budget.max_credit_cost) : NaN;
-    if (Number.isFinite(capRaw) && Number(sNow?.model_credits || 0) >= capRaw) stop = 'budget_reached';
+    if (abortCancelled()) stop = 'cancelled';
+    else if (Number.isFinite(capRaw) && Number(sNow?.model_credits || 0) >= capRaw) stop = 'budget_reached';
     else if (!info) throw new TurnError('model_request_failed_error', '未找到模型 ' + (session.model || agent.model) + '。请到模型页刷新目录并在 Agent 中选择可用模型。');
     else if (envRow?.network === 'disabled') throw new TurnError('environment_network_disabled_error', '该 Environment 禁用了沙箱网络。单机版模型请求经宿主机 Model Gateway 转发，禁用网络后沙箱无法连接 Gateway；请改用允许出网的环境（模型服务商仍由宿主访问，不使用沙箱网络）。');
     else {
@@ -255,7 +270,7 @@ async function runTurn(turn: any): Promise<void> {
         sessionId: session.id, workspaceId: session.workspace_id, turnId: turn.id, boundSkills, basePrompt: String(agent.system_prompt || agent.system || '你是一名云端 AI 工程师。'),
         modelKey: info.model_key, memories: memoryLines(session), history: loadChat(session.id), tools: defs, maxSteps, timeoutMs,
         budget: Number.isFinite(capRaw) ? { cap: capRaw, spentBefore: Number(sNow?.model_credits || 0) } : undefined,
-        completedSteps, recoverWorkspace: recoveredTurnIds.delete(turn.id),
+        completedSteps, recoverWorkspace: Boolean(sNow?.workspace_authoritative_at),
         gateway, signal: ac.signal, startedAt: new Date().toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false }) + '（Asia/Shanghai）',
         onEvent: (ev: any) => {
           const kind = String(ev?.type || '');
@@ -362,6 +377,7 @@ class TurnError extends Error { type: string; status?: number; constructor(type:
 /** Cancel active turns, stop starting queued ones, and let Runtime finalization finish within a bounded grace period. */
 export async function shutdownRunners(): Promise<void> {
   shuttingDown = true;
+  runtimeGate.close();
   for (const ac of controllers.values()) ac.abort();
   const grace = Math.max(0, Math.min(300_000, Number(process.env.YANGCLOUD_SHUTDOWN_GRACE_MS ?? 15_000) || 0));
   await waitForTasksWithGrace(activeRuns, grace, () => console.warn('[runner] shutdown grace expired with ' + activeRuns.size + ' turn(s) still finalizing; leaving them for crash recovery'));

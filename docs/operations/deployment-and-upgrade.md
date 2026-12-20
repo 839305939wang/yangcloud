@@ -1,8 +1,8 @@
 # 部署、备份与升级
 
-> 2026-12-20 · v2.6.0 · 相关：[配置参考](../reference/configuration.md) · [运行手册](./runbook.md) · [安全模型](../reference/security-model.md) · [系统架构](../architecture/system-overview.md) · [沙箱运行时](../architecture/sandbox-runtime.md)
+> 2026-12-20 · v2.7.0 · 相关：[配置参考](../reference/configuration.md) · [运行手册](./runbook.md) · [安全模型](../reference/security-model.md) · [系统架构](../architecture/system-overview.md) · [沙箱运行时](../architecture/sandbox-runtime.md)
 
- > v2.4.0 更新：每个活跃 turn 的模型循环、六个工具与只读技能安装都在会话 Docker 沙箱中；宿主进程还运行 Model Gateway 与 runtime supervisor。**v2.5.0**：容器 revision 5 根文件系统可写以安装 Environment 指定包，`/data` 是命名卷，`/workspace` 为别名；Environment 包/脚本存 SQLite。**v2.6.0**：完成步骤检查点、模型/用量与工具事件事务、恢复先抢救命名卷、资产指纹复用、SQLite 语句缓存与 SIGTERM 有界宽限；从旧版本升级后先读新恢复日志，不删除仍可能有较新文件的卷。下文的备份对象、单机边界和 RPC 前置仍然适用。
+ > v2.4.0 更新：每个活跃 turn 的模型循环、六个工具与只读技能安装都在会话 Docker 沙箱中；宿主进程还运行 Model Gateway 与 runtime supervisor。**v2.5.0**：容器 revision 5 根文件系统可写以安装 Environment 指定包，`/data` 是命名卷，`/workspace` 为别名；Environment 包/脚本存 SQLite。**v2.6.0**：完成步骤检查点、模型/用量与工具事件事务、资产指纹复用、SQLite 语句缓存与 SIGTERM 有界宽限。**v2.7.0**：以 `sessions.workspace_authoritative_at` 区分权威投影/卷，恢复不再无条件卷优先；新增 `YANGCLOUD_MAX_ACTIVE_TURNS`（默认 4、1–64）进程内 FIFO 准入。升级会自动添加 nullable 列且不重置业务数据，不需要手工迁移命令；升级后按运行手册核对标记与恢复日志。下文的备份对象、单机边界和 RPC 前置仍然适用。
 
 ![系统架构：浏览器/API、API 进程、SQLite、工作区、Docker 沙箱、模型提供方和 Webhook outbox](../diagrams/06-system-architecture.png)
 
@@ -14,7 +14,7 @@
 
 v2.4.0 引入（v2.5.0 沿用）的 Model Gateway 默认绑定 `0.0.0.0` 的临时端口（`YANGCLOUD_MODEL_GATEWAY_PORT=0`），由宿主进程启动，容器经 `host.docker.internal` 访问；启动日志会写内部监听端口，真实供应商 key 只在宿主网关使用。它是控制面内部 RPC、没有 TLS、不是公开 API：应限制在宿主/Docker 网段，不要把该端口经反代暴露公网；非默认网络拓扑要设 `YANGCLOUD_MODEL_GATEWAY_URL`。环境设置 `network=disabled` 的容器加 `--network none`，当前实现连 Gateway 也会被阻断，因此不能同时要求模型调用和断网；工具子进程默认可继承容器出站网络，需要外层网络策略。详见[配置参考](../reference/configuration.md)与[安全模型](../reference/security-model.md)。
 
-不提供：多副本共享 SQLite 的水平扩展、Kubernetes operator、托管数据库、高可用/自动故障切换、内置 HTTPS 终止。需要有可用性目标的团队在此单实例外自建进程守护、磁盘备份与反向代理。**不要用同一个数据目录并行起两个应用进程。** 数据库 WAL 与在途 turn 均是一条进程生命周期管理。
+不提供：多副本共享 SQLite 的水平扩展、Kubernetes operator、托管数据库、高可用/自动故障切换、内置 HTTPS 终止。需要有可用性目标的团队在此单实例外自建进程守护、磁盘备份与反向代理。**不要用同一个数据目录并行起两个应用进程。** 数据库 WAL 与在途 turn 均是一条进程生命周期管理；FIFO 并发上限是单进程配置，不是多副本许可或跨节点调度。
 
 ```bash
 # 在项目目录（下面用 <repo> 代指，当前本机是 /Users/mac/Desktop/AI/YangCloud/yangcloud）
@@ -51,7 +51,7 @@ cp -R data "/your/backup/root/yangcloud-data-$TS"
 # data 包含：yangcloud.db (+wal/shm)，workspaces/<session_id>/，logs/requests-YYYY-MM-DD.log
 ```
 
-- `data/workspaces/<session_id>/` 是 Files API/控制台读取的宿主投影；Docker named volume `yc-vol-<session_id>`（v2.5 起挂 `/data`）在宿主数据目录外，不随 `cp data` 备份。正常轮末会投影，但崩溃/重启窗口里卷可能持有比宿主投影更新的已完成步骤文件。v2.6 恢复回合会保留该卷并先抢救回宿主；**正常运维不要按“宿主目录优先”手删仍活跃会话的卷**。要保住未投影副作用，先让服务收尾或保留现场，记录 session/volume，自行在受控环境备份卷（没有内置卷备份命令）。数据库保存 Environment 包/脚本，可用于重建；可写容器根内临时安装的软件和进程不保证持久。只有确认会话已归档/删除、无活跃回合并已备份后，才可按变更流程处理对应容器/卷；删除卷是破坏性操作。
+- `data/workspaces/<session_id>/` 是 Files API/控制台读取的宿主投影；Docker named volume `yc-vol-<session_id>`（v2.5 起挂 `/data`）在宿主数据目录外，不随 `cp data` 备份。正常轮末会投影，但崩溃/重启窗口里可能有尚未发布的卷成果。v2.7 按 `sessions.workspace_authoritative_at` 判断：有标记先用可信卷抢救，无标记用完整宿主投影恢复未完成同步；**不要手改标记或手删仍活跃会话的卷**。要保住未投影副作用，先让服务收尾或保留现场，记录 session/volume，自行在受控环境备份卷（没有内置卷备份命令）。数据库保存 Environment 包/脚本，可用于重建；可写容器根内临时安装的软件和进程不保证持久。只有确认会话已归档/删除、无活跃回合并已备份后，才可按变更流程处理对应容器/卷；删除卷是破坏性操作。
 - 备份副本含账号密码哈希/auth session/API key 哈希、Webhook secret、Environment 脚本（可能含业务细节）和完整业务内容，应加密并限制权限，不提交 git、不贴附件。密钥值本身在进程环境，不在备份里。
 - 恢复练习至少一次：停服→把当前 `data` 移走（保留）→回拷备份到 `data`→确认运行用户读权限→启动→健康检查+登录 → 看会话/用量。路径如 `YANGCLOUD_DATA_DIR` 自定义或 `YANGCLOUD_LOG_DIR` 另设，也要一并考虑。
 
@@ -63,7 +63,7 @@ git rev-parse HEAD
 cat package.json | grep '"version"'     # 或读取 /api/health 的 version
 # 备份步骤见第 3 节；拿新代码后：
 pnpm install --frozen-lockfile
-pnpm verify                          # typecheck → 25契约+9Skill → 13 Runtime(9真实Docker+4纯) → arch → build
+pnpm verify                          # typecheck → 25契约+9Skill → 15 Runtime(10真实Docker+5纯) → arch → build
 pnpm docs:check                      # 文档结构；如果该版本引入
 # 重启进程管理器中的服务（旧进程退出后新进程用新环境启动）
 curl -fsS http://127.0.0.1:4310/api/health
@@ -72,7 +72,7 @@ curl -fsS http://127.0.0.1:4310/api/health/ready
 ```
 
 - 版本升级可能自动迁移数据库（`initDb` 幂等建表/加行）；**没有版本化 down migration、也不自动备份**。因此升级前备份是必须，回滚只能停服→回退代码→回退数据目录到升级前备份（升级之后新产生的数据会丢，应先另存）。不要把新 schema 的数据目录直接给旧代码用。
-- **重启语义（v2.6）**：停/重启会中断正在跑的 turn。恢复只把从对话开头起完整连续助手工具调用与唯一匹配工具结果的前缀当检查点，重排未完成 turn；已落库步骤不重放，中断点上的工具副作用可能已发生但结果未落库，会重做一次，仍是 at-least-once，不是 exactly-once。模型结果/用量、工具调用、工具结果分别事务落库；资产指纹缓存与 SQLite 语句缓存是进程/容器临时加速，不是持久数据。对带命名卷的中断回合，恢复先保留仍存在的卷并从卷同步到宿主再启动，避免旧宿主投影覆盖较新文件；普通轮次仍以宿主投影为同步方向，同步失败/跨卷并非分布式原子提交。升级宜选低流量时点，查 running Session；旧容器不兼容 revision 会被替换但命名卷保留，成功 startup 后台进程随容器丢失时在新容器重跑。
+- **重启语义（v2.7 权威标记；v2.6 检查点沿用）**：停/重启会中断正在跑的 turn。恢复只把从对话开头起完整连续助手工具调用与唯一匹配工具结果的前缀当检查点，重排未完成 turn；已落库步骤不重放，中断点上的工具副作用可能已发生但结果未落库，会重做一次，仍是 at-least-once，不是 exactly-once。模型结果/用量、工具调用、工具结果分别事务落库；资产指纹缓存与 SQLite 语句缓存是进程/容器临时加速，不是持久数据。v2.7 按持久标记恢复：只有卷已标为可信权威才先抢救并从卷同步回宿主；无标记说明未完成同步，使用完整宿主投影恢复，防止半份/清空卷覆盖。标记在清卷前清除、完整保存后写入、成功发布后清除；失败保留标记。轮末正常发布仍从卷同步到宿主，同步失败时保留标记供下次抢救，卷/宿主并非跨系统原子提交。升级宜选低流量时点，查 running Session；旧容器不兼容 revision 会被替换但命名卷保留，成功 startup 后台进程随容器丢失时在新容器重跑。
 - **沙箱版本与清理**：容器带 `yangcloud.sandbox.revision=5` 标签，旧 revision 的容器不会直接复用（升级到 v2.5 后首轮会替换为可写根+`/data` 的新容器）；启动/定时清理会删除归档、软删或缺失会话的带标签容器并回收失联的旧实例，不删除 named volume 或宿主工作区。应用代码升级后如需彻底重建，可先确认没有活跃 turn，再只删除对应会话的 `yc-sbx-<sid>`；不要盲目批量删 `yc-vol-*`，历史卷可能仍含旧会话数据。
 - 新增 provider 模型目录之后可在 UI 模型页 `刷新目录`；这只触达上游目录，不调用收费推理。模型目录可退回 cached snapshot；模型静默改名/不可用需要看 `availability`/session.error。
 - 更新后若前端悬挂/旧 bundle：`pnpm build` 后浏览器硬刷新；服务读 `web/dist` 的静态文件。重启 Node 才能加载 server 代码，前端构建本身不重启 API。

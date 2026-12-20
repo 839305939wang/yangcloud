@@ -1,0 +1,796 @@
+{
+  "schema": "yangcloud-evidence-v2.7.0-live-sync-drill",
+  "created_at": "2026-12-20T08:11:21.762Z",
+  "scope": "Isolated temporary DB/server on this host plus the configured OpenCode Go provider; production data not used.",
+  "model": "opencode-go:deepseek-v4.1-flash",
+  "environment": {},
+  "phases": [
+    {
+      "phase": "normal-turn1",
+      "pid": 20873,
+      "started_at": "2026-12-20T08:11:21.771Z",
+      "extra_env": {
+        "YANGCLOUD_MAX_ACTIVE_TURNS": "4"
+      },
+      "health": {
+        "ok": true,
+        "status": "ok",
+        "name": "yangcloud",
+        "version": "2.7.0",
+        "time": "2026-12-20T08:11:22.251Z",
+        "uptime_s": 0
+      },
+      "status_before_turn1": {
+        "session_status": {
+          "status": "idle",
+          "workspace_authoritative_at": null
+        },
+        "active_turns": 0
+      },
+      "exit": {
+        "code": 0,
+        "signal": null
+      },
+      "status_after_turn1": {
+        "status": "idle",
+        "workspace_authoritative_at": null,
+        "model_credits": 0.04,
+        "authority_clear": 1
+      }
+    },
+    {
+      "phase": "failpoint-turn2",
+      "pid": 21045,
+      "started_at": "2026-12-20T08:11:31.448Z",
+      "extra_env": {
+        "YANGCLOUD_TEST_SYNC_FAILPOINT": "after-volume-clear-before-host-copy",
+        "YANGCLOUD_TEST_SYNC_SESSION": "sess_5488f7216056598d2a97be55",
+        "YANGCLOUD_MAX_ACTIVE_TURNS": "4"
+      },
+      "health": {
+        "ok": true,
+        "status": "ok",
+        "name": "yangcloud",
+        "version": "2.7.0",
+        "time": "2026-12-20T08:11:31.753Z",
+        "uptime_s": 0
+      },
+      "status_at_failpoint": {
+        "session": {
+          "status": "running",
+          "workspace_authoritative_at": null
+        },
+        "turns": [
+          {
+            "id": "turn_0ba28be41ebe7fb55cc7ca04",
+            "status": "completed",
+            "attempts": 1,
+            "error": null,
+            "created_at": "2026-12-20T08:11:22.298Z",
+            "started_at": "2026-12-20T08:11:22.326Z",
+            "ended_at": "2026-12-20T08:11:31.343Z",
+            "cancel_requested": 0
+          },
+          {
+            "id": "turn_76abfdcb2e539e3de7b983e4",
+            "status": "running",
+            "attempts": 1,
+            "error": null,
+            "created_at": "2026-12-20T08:11:31.763Z",
+            "started_at": "2026-12-20T08:11:31.789Z",
+            "ended_at": null,
+            "cancel_requested": 0
+          }
+        ]
+      },
+      "events_during_failpoint": [
+        {
+          "seq": 13,
+          "type": "user.message",
+          "turn_id": null,
+          "payload": {
+            "content": [
+              {
+                "type": "text",
+                "text": "这是 v2.7 同步恢复演练的第二个回合。请严格只做以下事项：1) 调用 Bash 执行 printf 'RECOVERED_AFTER_SYNC_INTERRUPT_V27\\n' >> /data/drill-ledger.txt; cat /data/drill-ledger.txt; cat /data/baseline-meta.txt 。2) 不要修改其他文件。3) 最终用简短中文回复，包含标记 RECOVERY_TURN2_DONE 和命令实际输出，不要声称未执行的操作。"
+              }
+            ],
+            "processed_at": "2026-12-20T08:11:31.763Z"
+          }
+        },
+        {
+          "seq": 14,
+          "type": "session.status_running",
+          "turn_id": "turn_76abfdcb2e539e3de7b983e4",
+          "payload": {}
+        }
+      ],
+      "host_ledger_during_failpoint": "PUBLISHED_BEFORE_HOST_CRASH_V27\n",
+      "container_data_ls_A_during_failpoint": "",
+      "failpoint_log": "test sync failpoint reached: after-volume-clear-before-host-copy",
+      "exit": {
+        "code": null,
+        "signal": "SIGKILL"
+      }
+    },
+    {
+      "phase": "restart-recovery",
+      "pid": 21127,
+      "started_at": "2026-12-20T08:11:33.758Z",
+      "extra_env": {
+        "YANGCLOUD_MAX_ACTIVE_TURNS": "4"
+      },
+      "health": {
+        "ok": true,
+        "status": "ok",
+        "name": "yangcloud",
+        "version": "2.7.0",
+        "time": "2026-12-20T08:11:33.760Z",
+        "uptime_s": 2
+      }
+    }
+  ],
+  "checks": {},
+  "turns": {
+    "baseline": {
+      "id": "turn_0ba28be41ebe7fb55cc7ca04",
+      "status": "completed",
+      "attempts": 1,
+      "stop_reason": {
+        "type": "end_turn"
+      },
+      "host_ledger": "PUBLISHED_BEFORE_HOST_CRASH_V27\n",
+      "host_meta": "HOST_CANONICAL_PRESERVED_V27\n",
+      "usage": {
+        "model_credits": 0.04,
+        "sandbox_runtime_credits": 0,
+        "tool_credits": {},
+        "total_credits": 0.04
+      },
+      "events": [
+        {
+          "seq": 1,
+          "type": "user.message",
+          "turn_id": null,
+          "payload": {
+            "content": [
+              {
+                "type": "text",
+                "text": "这是 v2.7 沙箱同步恢复演练的正常基线回合。请严格只做以下事项：1) 调用 Bash 执行 printf 'PUBLISHED_BEFORE_HOST_CRASH_V27\\n' > /data/drill-ledger.txt; printf 'HOST_CANONICAL_PRESERVED_V27\\n' > /data/baseline-meta.txt; cat /data/drill-ledger.txt /data/baseline-meta.txt 。2) 不要修改其他文件。3) 最终用简短中文回复，包含标记 BASELINE_TURN1_DONE 和刚才命令的实际输出，不要声称未执行的操作。"
+              }
+            ],
+            "processed_at": "2026-12-20T08:11:22.298Z"
+          }
+        },
+        {
+          "seq": 2,
+          "type": "session.status_running",
+          "turn_id": "turn_0ba28be41ebe7fb55cc7ca04",
+          "payload": {}
+        },
+        {
+          "seq": 3,
+          "type": "span.model_request_start",
+          "turn_id": "turn_0ba28be41ebe7fb55cc7ca04",
+          "payload": {}
+        },
+        {
+          "seq": 4,
+          "type": "agent.thinking",
+          "turn_id": "turn_0ba28be41ebe7fb55cc7ca04",
+          "payload": {}
+        },
+        {
+          "seq": 5,
+          "type": "span.model_request_end",
+          "turn_id": "turn_0ba28be41ebe7fb55cc7ca04",
+          "payload": {
+            "model_request_start_id": "evt_fc163ce85a5e4fbf2ddaa091dd36e870",
+            "is_error": false,
+            "model_usage": {
+              "credits": 0.02
+            }
+          }
+        },
+        {
+          "seq": 6,
+          "type": "agent.tool_use",
+          "turn_id": "turn_0ba28be41ebe7fb55cc7ca04",
+          "payload": {
+            "name": "Bash",
+            "input": {
+              "command": "printf 'PUBLISHED_BEFORE_HOST_CRASH_V27\\n' > /data/drill-ledger.txt; printf 'HOST_CANONICAL_PRESERVED_V27\\n' > /data/baseline-meta.txt; cat /data/drill-ledger.txt /data/baseline-meta.txt",
+              "description": "写入演练台账与基线元数据并读取输出"
+            },
+            "evaluated_permission": "allow"
+          }
+        },
+        {
+          "seq": 7,
+          "type": "agent.tool_result",
+          "turn_id": "turn_0ba28be41ebe7fb55cc7ca04",
+          "payload": {
+            "tool_use_id": "evt_bb17197d28e5e64a78ec1c029477ba1f",
+            "content": [
+              {
+                "type": "text",
+                "text": "PUBLISHED_BEFORE_HOST_CRASH_V27\nHOST_CANONICAL_PRESERVED_V27\n"
+              }
+            ],
+            "is_error": false
+          }
+        },
+        {
+          "seq": 8,
+          "type": "span.model_request_start",
+          "turn_id": "turn_0ba28be41ebe7fb55cc7ca04",
+          "payload": {}
+        },
+        {
+          "seq": 9,
+          "type": "agent.message",
+          "turn_id": "turn_0ba28be41ebe7fb55cc7ca04",
+          "payload": {
+            "content": [
+              {
+                "type": "text",
+                "text": "已按要求执行，未修改其他文件。\n\nBASELINE_TURN1_DONE\n\n命令实际输出：\n```\nPUBLISHED_BEFORE_HOST_CRASH_V27\nHOST_CANONICAL_PRESERVED_V27\n```"
+              }
+            ]
+          }
+        },
+        {
+          "seq": 10,
+          "type": "span.model_request_end",
+          "turn_id": "turn_0ba28be41ebe7fb55cc7ca04",
+          "payload": {
+            "model_request_start_id": "evt_d46b644f16a476ab1efe619957b3c903",
+            "is_error": false,
+            "model_usage": {
+              "credits": 0.02
+            }
+          }
+        },
+        {
+          "seq": 11,
+          "type": "session.usage",
+          "turn_id": "turn_0ba28be41ebe7fb55cc7ca04",
+          "payload": {
+            "model_credits": 0.04,
+            "sandbox_runtime_credits": 0,
+            "tool_credits": {},
+            "total_credits": 0.04
+          }
+        },
+        {
+          "seq": 12,
+          "type": "session.status_idle",
+          "turn_id": "turn_0ba28be41ebe7fb55cc7ca04",
+          "payload": {
+            "stop_reason": {
+              "type": "end_turn"
+            }
+          }
+        }
+      ]
+    },
+    "recovery": {
+      "id": "turn_76abfdcb2e539e3de7b983e4",
+      "status": "completed",
+      "attempts": 2,
+      "error": null,
+      "stop_reason": {
+        "type": "end_turn"
+      },
+      "host_ledger": "PUBLISHED_BEFORE_HOST_CRASH_V27\nRECOVERED_AFTER_SYNC_INTERRUPT_V27\n",
+      "host_meta": "HOST_CANONICAL_PRESERVED_V27\n",
+      "final_session_row": {
+        "status": "idle",
+        "workspace_authoritative_at": null,
+        "model_credits": 0.1,
+        "total_credits": 0.1,
+        "input_tokens": 6034,
+        "output_tokens": 405,
+        "active_seconds": 17
+      },
+      "usage": {
+        "model_credits": 0.1,
+        "sandbox_runtime_credits": 0,
+        "tool_credits": {},
+        "total_credits": 0.1
+      },
+      "recovered_event_types": [
+        "session.status_running",
+        "session.status_running",
+        "span.model_request_start",
+        "agent.thinking",
+        "span.model_request_end",
+        "agent.tool_use",
+        "agent.tool_result",
+        "span.model_request_start",
+        "agent.message",
+        "span.model_request_end",
+        "session.usage",
+        "session.status_idle"
+      ]
+    }
+  },
+  "evidence": {
+    "agent": {
+      "id": "agent_e23b1fc102e2e659d54e7dd9",
+      "model": "opencode-go:deepseek-v4.1-flash",
+      "version": 1,
+      "tools": [
+        {
+          "type": "agent_toolset_20260401",
+          "enabled_tools": [
+            "Bash",
+            "Read",
+            "Write",
+            "Edit",
+            "Glob",
+            "Grep"
+          ]
+        }
+      ]
+    },
+    "session_id": "sess_5488f7216056598d2a97be55",
+    "environment": {
+      "id": "env_general",
+      "budget": {
+        "type": "limit",
+        "max_credit_cost": "1.00"
+      }
+    },
+    "container_name": "yc-sbx-sess_5488f7216056598d2a97be55",
+    "container_before_crash": "329ad09ee76c68ecd625156da17ed3ea3fa9f91b43ae1904404853c5f8a791ea|2026-12-20T08:11:22.473198595Z|0|5",
+    "container_after_sigkill": {
+      "status": 0,
+      "stdout": "329ad09ee76c68ecd625156da17ed3ea3fa9f91b43ae1904404853c5f8a791ea|true|2026-12-20T08:11:22.473198595Z|0",
+      "stderr": ""
+    },
+    "volume_after_host_sigkill": {
+      "exit": 0,
+      "entries": ""
+    },
+    "container_after_recovery": "329ad09ee76c68ecd625156da17ed3ea3fa9f91b43ae1904404853c5f8a791ea|2026-12-20T08:11:22.473198595Z|0|5",
+    "full_session": {
+      "id": "sess_5488f7216056598d2a97be55",
+      "type": "session",
+      "agent": {
+        "id": "agent_e23b1fc102e2e659d54e7dd9",
+        "type": "agent",
+        "version": 1,
+        "name": "v2.7 同步窗口故障演练 Agent",
+        "description": "真实沙箱同步 SIGKILL 恢复证据，仅临时数据库",
+        "model": {
+          "id": "opencode-go:deepseek-v4.1-flash",
+          "effective_context_window": 1000000
+        },
+        "system": "你是严谨的运维助手。用户要求执行某个 Bash 命令时，必须先实际调用工具，再依据真实工具结果简短汇报；不得虚构工具输出。",
+        "tools": [
+          {
+            "type": "agent_toolset_20260401",
+            "enabled_tools": [
+              "Bash",
+              "Read",
+              "Write",
+              "Edit",
+              "Glob",
+              "Grep"
+            ]
+          }
+        ],
+        "skills": [],
+        "mcp_servers": []
+      },
+      "environment_id": "env_general",
+      "title": "v2.7.0 同步中断恢复真实故障演练",
+      "status": "idle",
+      "metadata": {},
+      "resources": [],
+      "vault_ids": [],
+      "deployment_id": null,
+      "outcome_evaluations": [],
+      "stats": {
+        "active_seconds": 17,
+        "duration_seconds": 17
+      },
+      "environment_variables": {},
+      "archived_at": null,
+      "created_at": "2026-12-20T08:11:22.295Z",
+      "updated_at": "2026-12-20T08:11:39.667Z",
+      "usage": {
+        "model_credits": 0.1,
+        "sandbox_runtime_credits": 0,
+        "tool_credits": {},
+        "total_credits": 0.1
+      },
+      "stop_reason": {
+        "type": "end_turn"
+      },
+      "memory_store_id": null,
+      "budget": {
+        "type": "limit",
+        "max_credit_cost": "1.00"
+      },
+      "last_message_at": "2026-12-20T08:11:39.667Z",
+      "input_tokens": 6034,
+      "output_tokens": 405,
+      "_ui": {
+        "model_key": "opencode-go:deepseek-v4.1-flash",
+        "model_name": "DeepSeek V4.1 Flash 1214",
+        "provider_name": "OpenCode Go",
+        "color": "emerald",
+        "icon": "bot",
+        "agent_name": "v2.7 同步窗口故障演练 Agent",
+        "active_seconds_raw": 17
+      }
+    },
+    "full_events": [
+      {
+        "seq": 1,
+        "id": "evt_02a1f61907215c233d0dbf3cb96e8694",
+        "type": "user.message",
+        "turn_id": null,
+        "payload": {
+          "content": [
+            {
+              "type": "text",
+              "text": "这是 v2.7 沙箱同步恢复演练的正常基线回合。请严格只做以下事项：1) 调用 Bash 执行 printf 'PUBLISHED_BEFORE_HOST_CRASH_V27\\n' > /data/drill-ledger.txt; printf 'HOST_CANONICAL_PRESERVED_V27\\n' > /data/baseline-meta.txt; cat /data/drill-ledger.txt /data/baseline-meta.txt 。2) 不要修改其他文件。3) 最终用简短中文回复，包含标记 BASELINE_TURN1_DONE 和刚才命令的实际输出，不要声称未执行的操作。"
+            }
+          ],
+          "processed_at": "2026-12-20T08:11:22.298Z"
+        },
+        "created_at": "2026-12-20T08:11:22.298Z"
+      },
+      {
+        "seq": 2,
+        "id": "evt_d1ef1fcef07a9a8fe5ab6c656afb20e9",
+        "type": "session.status_running",
+        "turn_id": "turn_0ba28be41ebe7fb55cc7ca04",
+        "payload": {},
+        "created_at": "2026-12-20T08:11:22.326Z"
+      },
+      {
+        "seq": 3,
+        "id": "evt_fc163ce85a5e4fbf2ddaa091dd36e870",
+        "type": "span.model_request_start",
+        "turn_id": "turn_0ba28be41ebe7fb55cc7ca04",
+        "payload": {},
+        "created_at": "2026-12-20T08:11:23.418Z"
+      },
+      {
+        "seq": 4,
+        "id": "evt_fc491df1462ac4e8b0158ac0af34fc7a",
+        "type": "agent.thinking",
+        "turn_id": "turn_0ba28be41ebe7fb55cc7ca04",
+        "payload": {},
+        "created_at": "2026-12-20T08:11:28.738Z"
+      },
+      {
+        "seq": 5,
+        "id": "evt_7196f7957be424bf75aca52672cff6fc",
+        "type": "span.model_request_end",
+        "turn_id": "turn_0ba28be41ebe7fb55cc7ca04",
+        "payload": {
+          "model_request_start_id": "evt_fc163ce85a5e4fbf2ddaa091dd36e870",
+          "is_error": false,
+          "model_usage": {
+            "credits": 0.02
+          }
+        },
+        "created_at": "2026-12-20T08:11:28.739Z"
+      },
+      {
+        "seq": 6,
+        "id": "evt_bb17197d28e5e64a78ec1c029477ba1f",
+        "type": "agent.tool_use",
+        "turn_id": "turn_0ba28be41ebe7fb55cc7ca04",
+        "payload": {
+          "name": "Bash",
+          "input": {
+            "command": "printf 'PUBLISHED_BEFORE_HOST_CRASH_V27\\n' > /data/drill-ledger.txt; printf 'HOST_CANONICAL_PRESERVED_V27\\n' > /data/baseline-meta.txt; cat /data/drill-ledger.txt /data/baseline-meta.txt",
+            "description": "写入演练台账与基线元数据并读取输出"
+          },
+          "evaluated_permission": "allow"
+        },
+        "created_at": "2026-12-20T08:11:28.739Z"
+      },
+      {
+        "seq": 7,
+        "id": "evt_bb654150ebb5fdc6db1a46665e8084e6",
+        "type": "agent.tool_result",
+        "turn_id": "turn_0ba28be41ebe7fb55cc7ca04",
+        "payload": {
+          "tool_use_id": "evt_bb17197d28e5e64a78ec1c029477ba1f",
+          "content": [
+            {
+              "type": "text",
+              "text": "PUBLISHED_BEFORE_HOST_CRASH_V27\nHOST_CANONICAL_PRESERVED_V27\n"
+            }
+          ],
+          "is_error": false
+        },
+        "created_at": "2026-12-20T08:11:28.756Z"
+      },
+      {
+        "seq": 8,
+        "id": "evt_d46b644f16a476ab1efe619957b3c903",
+        "type": "span.model_request_start",
+        "turn_id": "turn_0ba28be41ebe7fb55cc7ca04",
+        "payload": {},
+        "created_at": "2026-12-20T08:11:28.757Z"
+      },
+      {
+        "seq": 9,
+        "id": "evt_cc92ce343af911eaafbec58c7ea3f8c9",
+        "type": "agent.message",
+        "turn_id": "turn_0ba28be41ebe7fb55cc7ca04",
+        "payload": {
+          "content": [
+            {
+              "type": "text",
+              "text": "已按要求执行，未修改其他文件。\n\nBASELINE_TURN1_DONE\n\n命令实际输出：\n```\nPUBLISHED_BEFORE_HOST_CRASH_V27\nHOST_CANONICAL_PRESERVED_V27\n```"
+            }
+          ]
+        },
+        "created_at": "2026-12-20T08:11:31.151Z"
+      },
+      {
+        "seq": 10,
+        "id": "evt_090dcd1aa9be8ea323fdf8f630b28760",
+        "type": "span.model_request_end",
+        "turn_id": "turn_0ba28be41ebe7fb55cc7ca04",
+        "payload": {
+          "model_request_start_id": "evt_d46b644f16a476ab1efe619957b3c903",
+          "is_error": false,
+          "model_usage": {
+            "credits": 0.02
+          }
+        },
+        "created_at": "2026-12-20T08:11:31.152Z"
+      },
+      {
+        "seq": 11,
+        "id": "evt_41ee0d353464a2b4406d9b8b9bde2da0",
+        "type": "session.usage",
+        "turn_id": "turn_0ba28be41ebe7fb55cc7ca04",
+        "payload": {
+          "model_credits": 0.04,
+          "sandbox_runtime_credits": 0,
+          "tool_credits": {},
+          "total_credits": 0.04
+        },
+        "created_at": "2026-12-20T08:11:31.343Z"
+      },
+      {
+        "seq": 12,
+        "id": "evt_7bbe57d8ce9d805b340335b0dcecd9dc",
+        "type": "session.status_idle",
+        "turn_id": "turn_0ba28be41ebe7fb55cc7ca04",
+        "payload": {
+          "stop_reason": {
+            "type": "end_turn"
+          }
+        },
+        "created_at": "2026-12-20T08:11:31.343Z"
+      },
+      {
+        "seq": 13,
+        "id": "evt_c5675c9b98937b139ea53aa9d377449c",
+        "type": "user.message",
+        "turn_id": null,
+        "payload": {
+          "content": [
+            {
+              "type": "text",
+              "text": "这是 v2.7 同步恢复演练的第二个回合。请严格只做以下事项：1) 调用 Bash 执行 printf 'RECOVERED_AFTER_SYNC_INTERRUPT_V27\\n' >> /data/drill-ledger.txt; cat /data/drill-ledger.txt; cat /data/baseline-meta.txt 。2) 不要修改其他文件。3) 最终用简短中文回复，包含标记 RECOVERY_TURN2_DONE 和命令实际输出，不要声称未执行的操作。"
+            }
+          ],
+          "processed_at": "2026-12-20T08:11:31.763Z"
+        },
+        "created_at": "2026-12-20T08:11:31.763Z"
+      },
+      {
+        "seq": 14,
+        "id": "evt_d3f69a61be57fba02fa36553d030b500",
+        "type": "session.status_running",
+        "turn_id": "turn_76abfdcb2e539e3de7b983e4",
+        "payload": {},
+        "created_at": "2026-12-20T08:11:31.789Z"
+      },
+      {
+        "seq": 15,
+        "id": "evt_9511c00405f517ca02137a07187859e9",
+        "type": "session.status_running",
+        "turn_id": "turn_76abfdcb2e539e3de7b983e4",
+        "payload": {},
+        "created_at": "2026-12-20T08:11:34.045Z"
+      },
+      {
+        "seq": 16,
+        "id": "evt_80040934e2aa5e69b2c7a7083e4e7288",
+        "type": "span.model_request_start",
+        "turn_id": "turn_76abfdcb2e539e3de7b983e4",
+        "payload": {},
+        "created_at": "2026-12-20T08:11:34.554Z"
+      },
+      {
+        "seq": 17,
+        "id": "evt_b1dd13552e7330484ba9d6aaf32e4eb4",
+        "type": "agent.thinking",
+        "turn_id": "turn_76abfdcb2e539e3de7b983e4",
+        "payload": {},
+        "created_at": "2026-12-20T08:11:36.686Z"
+      },
+      {
+        "seq": 18,
+        "id": "evt_2ba16d61ad742c75c6fa324b0de284ad",
+        "type": "span.model_request_end",
+        "turn_id": "turn_76abfdcb2e539e3de7b983e4",
+        "payload": {
+          "model_request_start_id": "evt_80040934e2aa5e69b2c7a7083e4e7288",
+          "is_error": false,
+          "model_usage": {
+            "credits": 0.03
+          }
+        },
+        "created_at": "2026-12-20T08:11:36.686Z"
+      },
+      {
+        "seq": 19,
+        "id": "evt_833c7e166ae1b5a3fd931a9761502702",
+        "type": "agent.tool_use",
+        "turn_id": "turn_76abfdcb2e539e3de7b983e4",
+        "payload": {
+          "name": "Bash",
+          "input": {
+            "command": "printf 'RECOVERED_AFTER_SYNC_INTERRUPT_V27\\n' >> /data/drill-ledger.txt; cat /data/drill-ledger.txt; cat /data/baseline-meta.txt",
+            "description": "追加恢复标记并查看台账与基线元数据"
+          },
+          "evaluated_permission": "allow"
+        },
+        "created_at": "2026-12-20T08:11:36.687Z"
+      },
+      {
+        "seq": 20,
+        "id": "evt_268e4204290ce36d8951480247a9f313",
+        "type": "agent.tool_result",
+        "turn_id": "turn_76abfdcb2e539e3de7b983e4",
+        "payload": {
+          "tool_use_id": "evt_833c7e166ae1b5a3fd931a9761502702",
+          "content": [
+            {
+              "type": "text",
+              "text": "PUBLISHED_BEFORE_HOST_CRASH_V27\nRECOVERED_AFTER_SYNC_INTERRUPT_V27\nHOST_CANONICAL_PRESERVED_V27\n"
+            }
+          ],
+          "is_error": false
+        },
+        "created_at": "2026-12-20T08:11:36.697Z"
+      },
+      {
+        "seq": 21,
+        "id": "evt_aa5d12dc3a02a3600a99c35d1bb998fb",
+        "type": "span.model_request_start",
+        "turn_id": "turn_76abfdcb2e539e3de7b983e4",
+        "payload": {},
+        "created_at": "2026-12-20T08:11:36.697Z"
+      },
+      {
+        "seq": 22,
+        "id": "evt_c43b10a113e2d94bde26afbcf6e4ac6f",
+        "type": "agent.message",
+        "turn_id": "turn_76abfdcb2e539e3de7b983e4",
+        "payload": {
+          "content": [
+            {
+              "type": "text",
+              "text": "已执行，未修改其他文件。\n\nRECOVERY_TURN2_DONE\n\n命令实际输出：\n```\nPUBLISHED_BEFORE_HOST_CRASH_V27\nRECOVERED_AFTER_SYNC_INTERRUPT_V27\nHOST_CANONICAL_PRESERVED_V27\n```"
+            }
+          ]
+        },
+        "created_at": "2026-12-20T08:11:39.478Z"
+      },
+      {
+        "seq": 23,
+        "id": "evt_ddcad8c329e987108e704b31d27cb607",
+        "type": "span.model_request_end",
+        "turn_id": "turn_76abfdcb2e539e3de7b983e4",
+        "payload": {
+          "model_request_start_id": "evt_aa5d12dc3a02a3600a99c35d1bb998fb",
+          "is_error": false,
+          "model_usage": {
+            "credits": 0.03
+          }
+        },
+        "created_at": "2026-12-20T08:11:39.478Z"
+      },
+      {
+        "seq": 24,
+        "id": "evt_e9ca5403953660c0ec374e618cecbf31",
+        "type": "session.usage",
+        "turn_id": "turn_76abfdcb2e539e3de7b983e4",
+        "payload": {
+          "model_credits": 0.1,
+          "sandbox_runtime_credits": 0,
+          "tool_credits": {},
+          "total_credits": 0.1
+        },
+        "created_at": "2026-12-20T08:11:39.667Z"
+      },
+      {
+        "seq": 25,
+        "id": "evt_dced8414dda16b1d18faca2e7da0cdb3",
+        "type": "session.status_idle",
+        "turn_id": "turn_76abfdcb2e539e3de7b983e4",
+        "payload": {
+          "stop_reason": {
+            "type": "end_turn"
+          }
+        },
+        "created_at": "2026-12-20T08:11:39.668Z"
+      }
+    ],
+    "all_turns": [
+      {
+        "id": "turn_0ba28be41ebe7fb55cc7ca04",
+        "status": "completed",
+        "attempts": 1,
+        "error": null,
+        "created_at": "2026-12-20T08:11:22.298Z",
+        "started_at": "2026-12-20T08:11:22.326Z",
+        "ended_at": "2026-12-20T08:11:31.343Z"
+      },
+      {
+        "id": "turn_76abfdcb2e539e3de7b983e4",
+        "status": "completed",
+        "attempts": 2,
+        "error": null,
+        "created_at": "2026-12-20T08:11:31.763Z",
+        "started_at": "2026-12-20T08:11:31.789Z",
+        "ended_at": "2026-12-20T08:11:39.667Z"
+      }
+    ],
+    "host_projection_files": {
+      "drill-ledger.txt": "PUBLISHED_BEFORE_HOST_CRASH_V27\nRECOVERED_AFTER_SYNC_INTERRUPT_V27\n",
+      "baseline-meta.txt": "HOST_CANONICAL_PRESERVED_V27\n"
+    },
+    "restart_log": [
+      "(node:21133) ExperimentalWarning: SQLite is an experimental feature and might change at any time",
+      "(Use `node --trace-warnings ...` to show where the warning was created)",
+      "[yangcloud] Sandbox Model Gateway listening on internal port",
+      "[runner] recovered turn turn_76abfdcb2e539e3de7b983e4: resume after 0 completed step(s), discarded 0 partial message(s)",
+      "[yangcloud] Cloud Agents console: http://127.0.0.1:52899",
+      "[yangcloud] Qoder-compatible API base: http://127.0.0.1:52899/api/v1/cloud",
+      "[runtime] session=sess_5488f7216056598d2a97be55 turn=turn_76abfdcb2e539e3de7b983e4 resumed_steps=0 assets=reused assets_install_ms=54 duration_ms=5423 stop=end_turn"
+    ]
+  },
+  "observations": [
+    "Turn 1 completed normally and published its host mirror; authority marker was NULL after publication.",
+    "Failpoint was reached after clearing /data and BEFORE docker cp host -> volume. At that instant host mirror was intact and SQLite marker was NULL; no model/tool events existed for turn 2.",
+    "Real host server process received SIGKILL and exited by signal; recovered turn 2 ran after a new host process started and completed using the same already-running container.",
+    "The ledger contains the published baseline line once and the recovered append line once. Authority marker is NULL after final publish."
+  ],
+  "cleanup": {
+    "drill_container_only": {
+      "container": "yc-sbx-sess_5488f7216056598d2a97be55",
+      "volume": "yc-vol-sess_5488f7216056598d2a97be55",
+      "temporary_data_root_removed": false
+    },
+    "removed_container": {
+      "status": 0,
+      "stdout": "yc-sbx-sess_5488f7216056598d2a97be55",
+      "stderr": ""
+    },
+    "removed_volume": {
+      "status": 0,
+      "stdout": "yc-vol-sess_5488f7216056598d2a97be55",
+      "stderr": ""
+    },
+    "remaining_drill_containers": "",
+    "remaining_drill_volumes": "",
+    "temporary_data_root_removed": true
+  }
+}

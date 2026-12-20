@@ -1,6 +1,6 @@
 # 配置参考
 
-> 2026-12-20 · **v2.6.0** · 相关：[沙箱运行时架构](../architecture/sandbox-runtime.md) ·[部署与升级](../operations/deployment-and-upgrade.md) · [运行手册](../operations/runbook.md) · [API 参考](./api.md)
+> 2026-12-20 · **v2.7.0** · 相关：[沙箱运行时架构](../architecture/sandbox-runtime.md) ·[部署与升级](../operations/deployment-and-upgrade.md) · [运行手册](../operations/runbook.md) · [API 参考](./api.md)
 
 **没有外部配置中心，也不自动加载 .env 文件。** 所有运行时配置通过启动进程的环境变量注入；业务配置（Agent、环境、Skill、记忆库、模板实例、Webhook、模型选择、预算等）来自控制台或 API，保存在 `data/yangcloud.db`。Secrets 只从进程环境或本机凭据文件读取，绝不通过 API 返回。
 
@@ -27,10 +27,13 @@
 | `YANGCLOUD_STARTUP_TIMEOUT_MS` | `300000` | **v2.5** 每次新实例 startup 脚本预算；正整数，上限 100 分钟；超时只记录 startup 告警并清理脚本进程，不阻断 |
 | `YANGCLOUD_PACKAGES_TIMEOUT_MS` | `600000` | **v2.5** apt/pip/npm 包安装的预算；正整数，上限 100 分钟 |
 | `YANGCLOUD_SHUTDOWN_GRACE_MS` | `15000` | **v2.6** 收到 SIGTERM/SIGINT 后，停止新调度并请求取消活跃回合后的有界收尾等待毫秒数；clamp 0–300000（默认 15 秒）。超时会记录仍未完成的任务并交给下次启动恢复；不等于保留所有在途副作用 |
+| `YANGCLOUD_MAX_ACTIVE_TURNS` | `4` | **v2.7** 当前进程内同时运行 turn 的 FIFO 准入上限；合法整数 1–64，非法值回退 4。满载时 queued turn 等待，不插队；仅进程级，不跨副本/宿主，不改变软预算、SQLite 排队持久化或重启后的至少一次恢复；非吞吐配额或安全边界。关闭时唤醒等待并拒绝新准入，等待中的排队取消优先处理 |
 
 > **v2.5.0 环境配置不是 env 变量**：每个 Environment 的 `config.packages/setup_script/startup_script`（JSON/文本，脚本 ≤64 KiB）经控制台环境表单或 Cloud API 存在 SQLite；包管理器安装需要 root 写容器 rootfs，因此当前 revision 5 容器根文件系统可写（非只读根）；脚本使用容器 uid1001。详见 [ADR-0018](../decisions/0018-environment-lifecycle.md) 与 [运行时架构第 9 节](../architecture/sandbox-runtime.md)。`network=disabled` 的容器无法访问宿主 Gateway；单机部署仍需限制 Gateway 端口只在 Docker 网段可达。
 
-> **v2.6.0 性能与恢复说明**：宿主 SQLite 热语句缓存最多 256 条（FIFO，仅进程内预编译，不改变数据结构/查询权限）；被中断 Turn 的检查点来自完整连续工具调用及匹配工具结果，模型结果/用量、工具调用/结果分事务落库。恢复 Turn 先保留并抢救仍在的命名卷，正常后续轮次仍按宿主投影同步；资产按 Runtime 源及绑定技能版本/内容指纹在容器 tmpfs `/opt/yangcloud` 复用。资产复用时延是本地样本不是 SLA；恢复是 at-least-once，不是 exactly-once。缓存与恢复均由宿主 supervisor/runner 自动完成，无额外公开 API 或持久配置项。
+> **v2.7.0 恢复与并发更新**：`sessions.workspace_authoritative_at` 是宿主/卷权威的持久标记（不是新表/公开字段）。同步清卷前先清标记；完整宿主投影复制进卷或轮末选择可信卷为权威时写标记；轮末完整发布回宿主后清除。崩溃后若有标记则先抢救可信命名卷，无标记则以完整宿主投影为准（v2.6 的无条件先抢救行为已被此协议取代）。
+>
+> **v2.6.0 性能与恢复基础（续用）**：宿主 SQLite 热语句缓存最多 256 条（FIFO，仅进程内预编译，不改变数据结构/查询权限）；被中断 Turn 的检查点来自完整连续工具调用及匹配工具结果，模型结果/用量、工具调用/结果分事务落库。恢复 Turn 按上述标记选择恢复来源，后续轮次仍按宿主投影同步；资产按 Runtime 源及绑定技能版本/内容指纹在容器 tmpfs `/opt/yangcloud` 复用。资产复用时延是本地样本不是 SLA；恢复是 at-least-once，不是 exactly-once。缓存与恢复均由宿主 supervisor/runner 自动完成，无额外公开 API 或持久配置项。
 
 **仅本地验收或调优（生产默认不要设置）：**（以下为历史/测试用；`YANGCLOUD_SHUTDOWN_GRACE_MS` 属于正常运行参数，但调大前先读运行手册和恢复语义）
 
@@ -43,6 +46,7 @@
 | `YANGCLOUD_LOG_RETENTION_DAYS` | `14` | JSONL 天保留（1–90）；启动/跨 UTC 日清理旧文件 |
 | `YANGCLOUD_LOG_SCAN_LINES` | `20000` | 每次日志读取最多扫描行数（100–200000） |
 | `YANGCLOUD_LOG_SCAN_BYTES` | `16777216` | 每次日志读取最大扫描字节（64 KiB–64 MiB），达到即 `truncated=true` |
+| `YANGCLOUD_TEST_SYNC_FAILPOINT` / `YANGCLOUD_TEST_SYNC_SESSION` | 未设 | **仅自动故障注入，生产禁用**：`after-volume-clear-before-host-copy` 在卷清空后、宿主复制入卷前阻塞，可限指定会话。不是公开 API/配置面，正常情况下不设 |
 
 数值被 clamp 到范围；非法或不存在的变量使用默认值。**不要把 `YANGCLOUD_WEBHOOK_ALLOW_PRIVATE=1` 带进生产进程**；本次 v2.2 交付进程未设置该变量，默认只允许公网目标。
 
@@ -55,7 +59,7 @@
 ```text
 data/
 ├── yangcloud.db           SQLite（WAL）：工作区、账号、Agent、Session、事件、账本、outbox、settings 等
-├── workspaces/<session_id>/   会话文件（宿主侧权威副本；UI 文件工作区和导出源）
+├── workspaces/<session_id>/   会话文件（宿主侧持久投影；与卷的权威关系见 sessions.workspace_authoritative_at；UI 文件工作区和导出源）
 ├── logs/requests-YYYY-MM-DD.log  UTC 日 JSONL 请求日志（只读、脱敏）
 └── 可能还有 SQLite -wal/-shm 文件：运行中不要单独拷走或删除
 ```

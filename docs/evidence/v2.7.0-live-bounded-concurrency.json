@@ -1,0 +1,2602 @@
+{
+  "schema": "yangcloud-evidence-v2.7.0-live-bounded-concurrency",
+  "created_at": "2026-12-20T08:13:30.557Z",
+  "scope": "Isolated temporary DB and host server plus real Docker containers and the configured OpenCode Go provider; production database and containers are not used.",
+  "model": "opencode-go:deepseek-v4.1-flash",
+  "configured_limit": 2,
+  "evidence": {
+    "server": {
+      "pid": 21463,
+      "started_at": "2026-12-20T08:13:30.565Z",
+      "scheduler_env": {
+        "YANGCLOUD_MAX_ACTIVE_TURNS": "2",
+        "YANGCLOUD_SHUTDOWN_GRACE_MS": "15000"
+      },
+      "health": {
+        "ok": true,
+        "status": "ok",
+        "name": "yangcloud",
+        "version": "2.7.0",
+        "time": "2026-12-20T08:13:31.042Z",
+        "uptime_s": 0
+      },
+      "shutdown": {
+        "code": 0,
+        "signal": null
+      }
+    },
+    "agent": {
+      "id": "agent_9cb01c3a92275dd2c336f474",
+      "model": "opencode-go:deepseek-v4.1-flash",
+      "version": 1,
+      "tools": [
+        {
+          "type": "agent_toolset_20260401",
+          "enabled_tools": [
+            "Bash",
+            "Read",
+            "Write",
+            "Edit",
+            "Glob",
+            "Grep"
+          ]
+        }
+      ]
+    },
+    "sessions": [
+      {
+        "slot": "A",
+        "id": "sess_5b24e4f49f4f633447771f1e",
+        "marker": "SCHED_A_V27",
+        "title": "v2.7.0 并发准入演练 A",
+        "budget": {
+          "type": "limit",
+          "max_credit_cost": "0.50"
+        },
+        "environment_id": "env_general",
+        "container": "yc-sbx-sess_5b24e4f49f4f633447771f1e"
+      },
+      {
+        "slot": "B",
+        "id": "sess_d2eea864fde06d555a41ec99",
+        "marker": "SCHED_B_V27",
+        "title": "v2.7.0 并发准入演练 B",
+        "budget": {
+          "type": "limit",
+          "max_credit_cost": "0.50"
+        },
+        "environment_id": "env_general",
+        "container": "yc-sbx-sess_d2eea864fde06d555a41ec99"
+      },
+      {
+        "slot": "C",
+        "id": "sess_495efa65bf33b561b77b8c1d",
+        "marker": "SCHED_C_V27",
+        "title": "v2.7.0 并发准入演练 C",
+        "budget": {
+          "type": "limit",
+          "max_credit_cost": "0.50"
+        },
+        "environment_id": "env_general",
+        "container": "yc-sbx-sess_495efa65bf33b561b77b8c1d"
+      }
+    ],
+    "submissions": [
+      {
+        "slot": "A",
+        "status": 200,
+        "event_id": null,
+        "response_excerpt": "accepted"
+      },
+      {
+        "slot": "B",
+        "status": 200,
+        "event_id": null,
+        "response_excerpt": "accepted"
+      },
+      {
+        "slot": "C",
+        "status": 200,
+        "event_id": null,
+        "response_excerpt": "accepted"
+      }
+    ],
+    "scheduler_log": {
+      "all_admitted": [
+        "[runner] admitted session sess_495efa65bf33b561b77b8c1d after waiting 7747ms; active=2 waiting=0"
+      ],
+      "delayed_admission": "[runner] admitted session sess_495efa65bf33b561b77b8c1d after waiting 7747ms; active=2 waiting=0"
+    },
+    "containers": [
+      {
+        "slot": "A",
+        "name": "yc-sbx-sess_5b24e4f49f4f633447771f1e",
+        "id": "ec659b3dbf6fafb7a70c672521ec52aa32a6dbe74f48fee8db48f5f961311857",
+        "running": true,
+        "restart_count": 0,
+        "revision": "5",
+        "volume": "yc-vol-sess_5b24e4f49f4f633447771f1e"
+      },
+      {
+        "slot": "B",
+        "name": "yc-sbx-sess_d2eea864fde06d555a41ec99",
+        "id": "5b78d60e4dbe59c3deb1b4b9016dfc7687ea1d85ed30cdef077c398906eabfce",
+        "running": true,
+        "restart_count": 0,
+        "revision": "5",
+        "volume": "yc-vol-sess_d2eea864fde06d555a41ec99"
+      },
+      {
+        "slot": "C",
+        "name": "yc-sbx-sess_495efa65bf33b561b77b8c1d",
+        "id": "86dfec290cc46b9fe78d1cf801c166704ff79e0e31c8558c7c033206c7967f2e",
+        "running": true,
+        "restart_count": 0,
+        "revision": "5",
+        "volume": "yc-vol-sess_495efa65bf33b561b77b8c1d"
+      }
+    ],
+    "events": {
+      "A": [
+        {
+          "seq": 1,
+          "id": "evt_83db35057d2d58e4337bbb311d935c26",
+          "type": "user.message",
+          "turn_id": null,
+          "payload": {
+            "content": [
+              {
+                "type": "text",
+                "text": "这是 v2.7.0 沙箱并发准入演练（实例 A）。请严格按以下顺序完成：1) 必须先调用 Bash 工具执行这一条命令：echo SCHED_A_V27 uid=$(id -u) > /data/concurrency-A.txt; echo SCHED_A_V27_READY >> /data/concurrency-A.txt; sleep 3; echo SCHED_A_V27_FINISHED >> /data/concurrency-A.txt; cat /data/concurrency-A.txt ；2) 不要读写其他文件，不要调用其他工具，也不要后台运行；3) 等工具返回后，用一句简短中文汇报实际工具输出，必须包含标记 SCHED_A_V27_DONE，不得声称未执行的操作。"
+              }
+            ],
+            "processed_at": "2026-12-20T08:13:31.091Z"
+          },
+          "created_at": "2026-12-20T08:13:31.091Z"
+        },
+        {
+          "seq": 4,
+          "id": "evt_83b422a08f51861b5c5ced25c0eba134",
+          "type": "session.status_running",
+          "turn_id": "turn_12441e643d5da944ee3a08b4",
+          "payload": {},
+          "created_at": "2026-12-20T08:13:31.119Z"
+        },
+        {
+          "seq": 6,
+          "id": "evt_2720731d8445ab58576140cb2797783e",
+          "type": "span.model_request_start",
+          "turn_id": "turn_12441e643d5da944ee3a08b4",
+          "payload": {},
+          "created_at": "2026-12-20T08:13:32.232Z"
+        },
+        {
+          "seq": 10,
+          "id": "evt_07cd748c3775c5a6863e09cf9b09e56d",
+          "type": "agent.thinking",
+          "turn_id": "turn_12441e643d5da944ee3a08b4",
+          "payload": {},
+          "created_at": "2026-12-20T08:13:34.572Z"
+        },
+        {
+          "seq": 11,
+          "id": "evt_2a37ec8a172ff7333fd6407af2326753",
+          "type": "span.model_request_end",
+          "turn_id": "turn_12441e643d5da944ee3a08b4",
+          "payload": {
+            "model_request_start_id": "evt_2720731d8445ab58576140cb2797783e",
+            "is_error": false,
+            "model_usage": {
+              "credits": 0.03
+            }
+          },
+          "created_at": "2026-12-20T08:13:34.572Z"
+        },
+        {
+          "seq": 12,
+          "id": "evt_06bb10aa705381fafcc842e885355ed7",
+          "type": "agent.tool_use",
+          "turn_id": "turn_12441e643d5da944ee3a08b4",
+          "payload": {
+            "name": "Bash",
+            "input": {
+              "command": "echo SCHED_A_V27 uid=$(id -u) > /data/concurrency-A.txt; echo SCHED_A_V27_READY >> /data/concurrency-A.txt; sleep 3; echo SCHED_A_V27_FINISHED >> /data/concurrency-A.txt; cat /data/concurrency-A.txt",
+              "description": "执行并发准入演练命令 A"
+            },
+            "evaluated_permission": "allow"
+          },
+          "created_at": "2026-12-20T08:13:34.573Z"
+        },
+        {
+          "seq": 15,
+          "id": "evt_2af8f8fd9d50c482afb210182e1854cf",
+          "type": "agent.tool_result",
+          "turn_id": "turn_12441e643d5da944ee3a08b4",
+          "payload": {
+            "tool_use_id": "evt_06bb10aa705381fafcc842e885355ed7",
+            "content": [
+              {
+                "type": "text",
+                "text": "SCHED_A_V27 uid=1000\nSCHED_A_V27_READY\nSCHED_A_V27_FINISHED\n"
+              }
+            ],
+            "is_error": false
+          },
+          "created_at": "2026-12-20T08:13:37.589Z"
+        },
+        {
+          "seq": 16,
+          "id": "evt_b0bd9892b7e293150cd37a86f6465103",
+          "type": "span.model_request_start",
+          "turn_id": "turn_12441e643d5da944ee3a08b4",
+          "payload": {},
+          "created_at": "2026-12-20T08:13:37.590Z"
+        },
+        {
+          "seq": 22,
+          "id": "evt_083e830f2debbf51eb485ad241d68621",
+          "type": "agent.message",
+          "turn_id": "turn_12441e643d5da944ee3a08b4",
+          "payload": {
+            "content": [
+              {
+                "type": "text",
+                "text": "命令已执行，实际输出为三行：SCHED_A_V27 uid=1000、SCHED_A_V27_READY、SCHED_A_V27_FINISHED；SCHED_A_V27_DONE。"
+              }
+            ]
+          },
+          "created_at": "2026-12-20T08:13:39.421Z"
+        },
+        {
+          "seq": 23,
+          "id": "evt_04f18150df1f163812e75d72292be352",
+          "type": "span.model_request_end",
+          "turn_id": "turn_12441e643d5da944ee3a08b4",
+          "payload": {
+            "model_request_start_id": "evt_b0bd9892b7e293150cd37a86f6465103",
+            "is_error": false,
+            "model_usage": {
+              "credits": 0.02
+            }
+          },
+          "created_at": "2026-12-20T08:13:39.421Z"
+        },
+        {
+          "seq": 24,
+          "id": "evt_cfdd4ed7a7d34dbadf29ffc1b64ee37e",
+          "type": "session.usage",
+          "turn_id": "turn_12441e643d5da944ee3a08b4",
+          "payload": {
+            "model_credits": 0.05,
+            "sandbox_runtime_credits": 0,
+            "tool_credits": {},
+            "total_credits": 0.05
+          },
+          "created_at": "2026-12-20T08:13:39.572Z"
+        },
+        {
+          "seq": 25,
+          "id": "evt_6de829b3e96dffc77e8596dc55f1fb01",
+          "type": "session.status_idle",
+          "turn_id": "turn_12441e643d5da944ee3a08b4",
+          "payload": {
+            "stop_reason": {
+              "type": "end_turn"
+            }
+          },
+          "created_at": "2026-12-20T08:13:39.572Z"
+        }
+      ],
+      "B": [
+        {
+          "seq": 2,
+          "id": "evt_07fd5107bd42c3f574862ecfe1310044",
+          "type": "user.message",
+          "turn_id": null,
+          "payload": {
+            "content": [
+              {
+                "type": "text",
+                "text": "这是 v2.7.0 沙箱并发准入演练（实例 B）。请严格按以下顺序完成：1) 必须先调用 Bash 工具执行这一条命令：echo SCHED_B_V27 uid=$(id -u) > /data/concurrency-B.txt; echo SCHED_B_V27_READY >> /data/concurrency-B.txt; sleep 3; echo SCHED_B_V27_FINISHED >> /data/concurrency-B.txt; cat /data/concurrency-B.txt ；2) 不要读写其他文件，不要调用其他工具，也不要后台运行；3) 等工具返回后，用一句简短中文汇报实际工具输出，必须包含标记 SCHED_B_V27_DONE，不得声称未执行的操作。"
+              }
+            ],
+            "processed_at": "2026-12-20T08:13:31.094Z"
+          },
+          "created_at": "2026-12-20T08:13:31.094Z"
+        },
+        {
+          "seq": 5,
+          "id": "evt_923e7b44c64b4f65e725108567463b00",
+          "type": "session.status_running",
+          "turn_id": "turn_30f7bb5287a90481ff6c0a86",
+          "payload": {},
+          "created_at": "2026-12-20T08:13:31.129Z"
+        },
+        {
+          "seq": 7,
+          "id": "evt_3b21c0fce807eae1109abe69f2a1f467",
+          "type": "span.model_request_start",
+          "turn_id": "turn_30f7bb5287a90481ff6c0a86",
+          "payload": {},
+          "created_at": "2026-12-20T08:13:32.233Z"
+        },
+        {
+          "seq": 8,
+          "id": "evt_5200742f79635997565ad351bc20d18e",
+          "type": "span.model_request_end",
+          "turn_id": "turn_30f7bb5287a90481ff6c0a86",
+          "payload": {
+            "model_request_start_id": "evt_3b21c0fce807eae1109abe69f2a1f467",
+            "is_error": false,
+            "model_usage": {
+              "credits": 0.02
+            }
+          },
+          "created_at": "2026-12-20T08:13:34.074Z"
+        },
+        {
+          "seq": 9,
+          "id": "evt_351bd03b817fa6e9648de476bdebfeb5",
+          "type": "agent.tool_use",
+          "turn_id": "turn_30f7bb5287a90481ff6c0a86",
+          "payload": {
+            "name": "Bash",
+            "input": {
+              "command": "echo SCHED_B_V27 uid=$(id -u) > /data/concurrency-B.txt; echo SCHED_B_V27_READY >> /data/concurrency-B.txt; sleep 3; echo SCHED_B_V27_FINISHED >> /data/concurrency-B.txt; cat /data/concurrency-B.txt",
+              "description": "执行并发准入演练命令并查看结果"
+            },
+            "evaluated_permission": "allow"
+          },
+          "created_at": "2026-12-20T08:13:34.075Z"
+        },
+        {
+          "seq": 13,
+          "id": "evt_6b77cc4c3a8fcb91f8acd83d8c858bdc",
+          "type": "agent.tool_result",
+          "turn_id": "turn_30f7bb5287a90481ff6c0a86",
+          "payload": {
+            "tool_use_id": "evt_351bd03b817fa6e9648de476bdebfeb5",
+            "content": [
+              {
+                "type": "text",
+                "text": "SCHED_B_V27 uid=1000\nSCHED_B_V27_READY\nSCHED_B_V27_FINISHED\n"
+              }
+            ],
+            "is_error": false
+          },
+          "created_at": "2026-12-20T08:13:37.096Z"
+        },
+        {
+          "seq": 14,
+          "id": "evt_adea349b2efd7bc9447f01c59f8e7e1b",
+          "type": "span.model_request_start",
+          "turn_id": "turn_30f7bb5287a90481ff6c0a86",
+          "payload": {},
+          "created_at": "2026-12-20T08:13:37.096Z"
+        },
+        {
+          "seq": 17,
+          "id": "evt_6beeda1965bddb9316aa11d60ec14aea",
+          "type": "agent.message",
+          "turn_id": "turn_30f7bb5287a90481ff6c0a86",
+          "payload": {
+            "content": [
+              {
+                "type": "text",
+                "text": "SCHED_B_V27_DONE：命令已执行，实际输出为三行：`SCHED_B_V27 uid=1000`、`SCHED_B_V27_READY`、`SCHED_B_V27_FINISHED`。"
+              }
+            ]
+          },
+          "created_at": "2026-12-20T08:13:38.696Z"
+        },
+        {
+          "seq": 18,
+          "id": "evt_a56e2e9d8a768e4bf0af310be58791e0",
+          "type": "span.model_request_end",
+          "turn_id": "turn_30f7bb5287a90481ff6c0a86",
+          "payload": {
+            "model_request_start_id": "evt_adea349b2efd7bc9447f01c59f8e7e1b",
+            "is_error": false,
+            "model_usage": {
+              "credits": 0.02
+            }
+          },
+          "created_at": "2026-12-20T08:13:38.696Z"
+        },
+        {
+          "seq": 19,
+          "id": "evt_b67c65494bd0884e0fece7bd484f7c59",
+          "type": "session.usage",
+          "turn_id": "turn_30f7bb5287a90481ff6c0a86",
+          "payload": {
+            "model_credits": 0.04,
+            "sandbox_runtime_credits": 0,
+            "tool_credits": {},
+            "total_credits": 0.04
+          },
+          "created_at": "2026-12-20T08:13:38.877Z"
+        },
+        {
+          "seq": 20,
+          "id": "evt_54e8cf7f18f5fdb216f5eb788ced6840",
+          "type": "session.status_idle",
+          "turn_id": "turn_30f7bb5287a90481ff6c0a86",
+          "payload": {
+            "stop_reason": {
+              "type": "end_turn"
+            }
+          },
+          "created_at": "2026-12-20T08:13:38.877Z"
+        }
+      ],
+      "C": [
+        {
+          "seq": 3,
+          "id": "evt_8ea028353bf0e3d8d10fdb63b915f88f",
+          "type": "user.message",
+          "turn_id": null,
+          "payload": {
+            "content": [
+              {
+                "type": "text",
+                "text": "这是 v2.7.0 沙箱并发准入演练（实例 C）。请严格按以下顺序完成：1) 必须先调用 Bash 工具执行这一条命令：echo SCHED_C_V27 uid=$(id -u) > /data/concurrency-C.txt; echo SCHED_C_V27_READY >> /data/concurrency-C.txt; sleep 3; echo SCHED_C_V27_FINISHED >> /data/concurrency-C.txt; cat /data/concurrency-C.txt ；2) 不要读写其他文件，不要调用其他工具，也不要后台运行；3) 等工具返回后，用一句简短中文汇报实际工具输出，必须包含标记 SCHED_C_V27_DONE，不得声称未执行的操作。"
+              }
+            ],
+            "processed_at": "2026-12-20T08:13:31.095Z"
+          },
+          "created_at": "2026-12-20T08:13:31.095Z"
+        },
+        {
+          "seq": 21,
+          "id": "evt_f95207da46e6fb87d01112b552f270e7",
+          "type": "session.status_running",
+          "turn_id": "turn_22c620642e6dc3de66b1999e",
+          "payload": {},
+          "created_at": "2026-12-20T08:13:38.878Z"
+        },
+        {
+          "seq": 26,
+          "id": "evt_a74dee979f7853e3c31ce10f8bd1b567",
+          "type": "span.model_request_start",
+          "turn_id": "turn_22c620642e6dc3de66b1999e",
+          "payload": {},
+          "created_at": "2026-12-20T08:13:39.888Z"
+        },
+        {
+          "seq": 27,
+          "id": "evt_abf093f809845cb672cdc43d82fd27fd",
+          "type": "agent.thinking",
+          "turn_id": "turn_22c620642e6dc3de66b1999e",
+          "payload": {},
+          "created_at": "2026-12-20T08:13:41.573Z"
+        },
+        {
+          "seq": 28,
+          "id": "evt_71368187b41e4907733b795a6c5d77ce",
+          "type": "span.model_request_end",
+          "turn_id": "turn_22c620642e6dc3de66b1999e",
+          "payload": {
+            "model_request_start_id": "evt_a74dee979f7853e3c31ce10f8bd1b567",
+            "is_error": false,
+            "model_usage": {
+              "credits": 0.02
+            }
+          },
+          "created_at": "2026-12-20T08:13:41.573Z"
+        },
+        {
+          "seq": 29,
+          "id": "evt_ce82f72aacf6ad6fdc1bdd31a52e09fe",
+          "type": "agent.tool_use",
+          "turn_id": "turn_22c620642e6dc3de66b1999e",
+          "payload": {
+            "name": "Bash",
+            "input": {
+              "command": "echo SCHED_C_V27 uid=$(id -u) > /data/concurrency-C.txt; echo SCHED_C_V27_READY >> /data/concurrency-C.txt; sleep 3; echo SCHED_C_V27_FINISHED >> /data/concurrency-C.txt; cat /data/concurrency-C.txt",
+              "description": "执行并发准入演练命令 C"
+            },
+            "evaluated_permission": "allow"
+          },
+          "created_at": "2026-12-20T08:13:41.574Z"
+        },
+        {
+          "seq": 30,
+          "id": "evt_187c31bc14ea8fe7f07d5301b6e7046e",
+          "type": "agent.tool_result",
+          "turn_id": "turn_22c620642e6dc3de66b1999e",
+          "payload": {
+            "tool_use_id": "evt_ce82f72aacf6ad6fdc1bdd31a52e09fe",
+            "content": [
+              {
+                "type": "text",
+                "text": "SCHED_C_V27 uid=1000\nSCHED_C_V27_READY\nSCHED_C_V27_FINISHED\n"
+              }
+            ],
+            "is_error": false
+          },
+          "created_at": "2026-12-20T08:13:44.586Z"
+        },
+        {
+          "seq": 31,
+          "id": "evt_eeb104e9a610dac2755750f9669bfe2f",
+          "type": "span.model_request_start",
+          "turn_id": "turn_22c620642e6dc3de66b1999e",
+          "payload": {},
+          "created_at": "2026-12-20T08:13:44.587Z"
+        },
+        {
+          "seq": 32,
+          "id": "evt_e4d86d1f7d2bc0dbf96993251c7af9fb",
+          "type": "agent.message",
+          "turn_id": "turn_22c620642e6dc3de66b1999e",
+          "payload": {
+            "content": [
+              {
+                "type": "text",
+                "text": "SCHED_C_V27_DONE：命令已按要求执行完毕，实际工具输出为三行：`SCHED_C_V27 uid=1000`、`SCHED_C_V27_READY`、`SCHED_C_V27_FINISHED`。"
+              }
+            ]
+          },
+          "created_at": "2026-12-20T08:13:46.365Z"
+        },
+        {
+          "seq": 33,
+          "id": "evt_52dbc03d2770c3a533ec7bb644764920",
+          "type": "span.model_request_end",
+          "turn_id": "turn_22c620642e6dc3de66b1999e",
+          "payload": {
+            "model_request_start_id": "evt_eeb104e9a610dac2755750f9669bfe2f",
+            "is_error": false,
+            "model_usage": {
+              "credits": 0.02
+            }
+          },
+          "created_at": "2026-12-20T08:13:46.365Z"
+        },
+        {
+          "seq": 34,
+          "id": "evt_c78d17cb2886e692a713102545704467",
+          "type": "session.usage",
+          "turn_id": "turn_22c620642e6dc3de66b1999e",
+          "payload": {
+            "model_credits": 0.04,
+            "sandbox_runtime_credits": 0,
+            "tool_credits": {},
+            "total_credits": 0.04
+          },
+          "created_at": "2026-12-20T08:13:46.567Z"
+        },
+        {
+          "seq": 35,
+          "id": "evt_efbe8b7b29117caae9a79c3f650bd116",
+          "type": "session.status_idle",
+          "turn_id": "turn_22c620642e6dc3de66b1999e",
+          "payload": {
+            "stop_reason": {
+              "type": "end_turn"
+            }
+          },
+          "created_at": "2026-12-20T08:13:46.567Z"
+        }
+      ]
+    }
+  },
+  "turns": {
+    "A": {
+      "session_id": "sess_5b24e4f49f4f633447771f1e",
+      "id": "turn_12441e643d5da944ee3a08b4",
+      "status": "completed",
+      "attempts": 1,
+      "error": null,
+      "created_at": "2026-12-20T08:13:31.092Z",
+      "started_at": "2026-12-20T08:13:31.118Z",
+      "ended_at": "2026-12-20T08:13:39.572Z",
+      "queued_ms": 26,
+      "run_ms": 8454,
+      "stop_reason": "{\"type\":\"end_turn\"}",
+      "usage": {
+        "model_credits": 0.05,
+        "sandbox_runtime_credits": 0,
+        "tool_credits": "{}",
+        "total_credits": 0.05,
+        "input_tokens": 2731,
+        "output_tokens": 254
+      },
+      "host_file": "concurrency-A.txt",
+      "host_projection": "SCHED_A_V27 uid=1000\nSCHED_A_V27_READY\nSCHED_A_V27_FINISHED\n"
+    },
+    "B": {
+      "session_id": "sess_d2eea864fde06d555a41ec99",
+      "id": "turn_30f7bb5287a90481ff6c0a86",
+      "status": "completed",
+      "attempts": 1,
+      "error": null,
+      "created_at": "2026-12-20T08:13:31.094Z",
+      "started_at": "2026-12-20T08:13:31.129Z",
+      "ended_at": "2026-12-20T08:13:38.877Z",
+      "queued_ms": 35,
+      "run_ms": 7748,
+      "stop_reason": "{\"type\":\"end_turn\"}",
+      "usage": {
+        "model_credits": 0.04,
+        "sandbox_runtime_credits": 0,
+        "tool_credits": "{}",
+        "total_credits": 0.04,
+        "input_tokens": 2733,
+        "output_tokens": 182
+      },
+      "host_file": "concurrency-B.txt",
+      "host_projection": "SCHED_B_V27 uid=1000\nSCHED_B_V27_READY\nSCHED_B_V27_FINISHED\n"
+    },
+    "C": {
+      "session_id": "sess_495efa65bf33b561b77b8c1d",
+      "id": "turn_22c620642e6dc3de66b1999e",
+      "status": "completed",
+      "attempts": 1,
+      "error": null,
+      "created_at": "2026-12-20T08:13:31.095Z",
+      "started_at": "2026-12-20T08:13:38.877Z",
+      "ended_at": "2026-12-20T08:13:46.567Z",
+      "queued_ms": 7782,
+      "run_ms": 7690,
+      "stop_reason": "{\"type\":\"end_turn\"}",
+      "usage": {
+        "model_credits": 0.04,
+        "sandbox_runtime_credits": 0,
+        "tool_credits": "{}",
+        "total_credits": 0.04,
+        "input_tokens": 2731,
+        "output_tokens": 193
+      },
+      "host_file": "concurrency-C.txt",
+      "host_projection": "SCHED_C_V27 uid=1000\nSCHED_C_V27_READY\nSCHED_C_V27_FINISHED\n"
+    }
+  },
+  "samples": [
+    {
+      "at": "2026-12-20T08:13:31.090Z",
+      "running": 0,
+      "queued": 0,
+      "states": {}
+    },
+    {
+      "at": "2026-12-20T08:13:31.170Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:31.252Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:31.333Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:31.414Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:31.497Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:31.578Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:31.659Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:31.741Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:31.823Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:31.905Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:31.986Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:32.067Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:32.150Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:32.233Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:32.315Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:32.398Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:32.481Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:32.565Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:32.647Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:32.729Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:32.812Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:32.895Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:32.978Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:33.061Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:33.144Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:33.227Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:33.310Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:33.392Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:33.475Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:33.559Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:33.640Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:33.723Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:33.806Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:33.890Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:33.972Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:34.053Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:34.136Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:34.219Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:34.302Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:34.385Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:34.469Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:34.551Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:34.633Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:34.716Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:34.799Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:34.882Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:34.965Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:35.047Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:35.130Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:35.213Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:35.296Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:35.379Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:35.461Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:35.544Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:35.624Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:35.708Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:35.791Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:35.874Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:35.957Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:36.040Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:36.123Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:36.206Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:36.290Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:36.371Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:36.453Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:36.536Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:36.620Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:36.704Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:36.787Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:36.869Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:36.952Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:37.036Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:37.119Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:37.202Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:37.285Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:37.368Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:37.451Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:37.534Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:37.616Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:37.699Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:37.782Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:37.865Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:37.948Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:38.031Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:38.112Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:38.195Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:38.278Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:38.361Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:38.444Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:38.527Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:38.610Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:38.691Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:38.773Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:38.856Z",
+      "running": 2,
+      "queued": 1,
+      "states": {
+        "A": "running",
+        "B": "running",
+        "C": "queued"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:38.939Z",
+      "running": 2,
+      "queued": 0,
+      "states": {
+        "A": "running",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:39.021Z",
+      "running": 2,
+      "queued": 0,
+      "states": {
+        "A": "running",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:39.104Z",
+      "running": 2,
+      "queued": 0,
+      "states": {
+        "A": "running",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:39.187Z",
+      "running": 2,
+      "queued": 0,
+      "states": {
+        "A": "running",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:39.268Z",
+      "running": 2,
+      "queued": 0,
+      "states": {
+        "A": "running",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:39.351Z",
+      "running": 2,
+      "queued": 0,
+      "states": {
+        "A": "running",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:39.432Z",
+      "running": 2,
+      "queued": 0,
+      "states": {
+        "A": "running",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:39.515Z",
+      "running": 2,
+      "queued": 0,
+      "states": {
+        "A": "running",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:39.597Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:39.680Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:39.762Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:39.845Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:39.926Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:40.009Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:40.091Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:40.172Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:40.256Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:40.339Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:40.422Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:40.505Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:40.588Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:40.672Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:40.754Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:40.838Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:40.920Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:41.003Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:41.086Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:41.169Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:41.254Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:41.337Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:41.421Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:41.502Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:41.585Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:41.666Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:41.749Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:41.833Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:41.914Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:41.997Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:42.080Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:42.164Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:42.247Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:42.330Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:42.412Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:42.495Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:42.579Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:42.662Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:42.745Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:42.828Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:42.911Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:42.994Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:43.077Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:43.159Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:43.243Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:43.326Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:43.410Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:43.492Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:43.575Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:43.658Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:43.740Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:43.821Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:43.905Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:43.987Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:44.069Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:44.153Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:44.236Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:44.319Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:44.403Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:44.483Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:44.567Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:44.650Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:44.732Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:44.816Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:44.899Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:44.981Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:45.064Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:45.147Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:45.230Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:45.314Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:45.395Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:45.478Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:45.561Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:45.645Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:45.728Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:45.810Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:45.892Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:45.973Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:46.053Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:46.134Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:46.217Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:46.298Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:46.381Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:46.464Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:46.546Z",
+      "running": 1,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "running"
+      }
+    },
+    {
+      "at": "2026-12-20T08:13:46.628Z",
+      "running": 0,
+      "queued": 0,
+      "states": {
+        "A": "completed",
+        "B": "completed",
+        "C": "completed"
+      }
+    }
+  ],
+  "observations": [
+    "Three user submissions were made concurrently against a host configured with YANGCLOUD_MAX_ACTIVE_TURNS=2. Exactly two turns were observed running together, never three; one remained queued.",
+    "The third turn was admitted only after an earlier turn finished, and the host admission log records its measured waiting time.",
+    "All three real-provider turns completed with real Docker tools/writeback, metered provider usage, distinct sandbox containers, and cleared authority markers."
+  ],
+  "cleanup": {
+    "sessions": [
+      {
+        "slot": "A",
+        "id": "sess_5b24e4f49f4f633447771f1e",
+        "removed_container": {
+          "status": 0,
+          "stdout": "yc-sbx-sess_5b24e4f49f4f633447771f1e",
+          "stderr": ""
+        },
+        "removed_volume": {
+          "status": 0,
+          "stdout": "yc-vol-sess_5b24e4f49f4f633447771f1e",
+          "stderr": ""
+        },
+        "remaining_containers": "",
+        "remaining_volumes": ""
+      },
+      {
+        "slot": "B",
+        "id": "sess_d2eea864fde06d555a41ec99",
+        "removed_container": {
+          "status": 0,
+          "stdout": "yc-sbx-sess_d2eea864fde06d555a41ec99",
+          "stderr": ""
+        },
+        "removed_volume": {
+          "status": 0,
+          "stdout": "yc-vol-sess_d2eea864fde06d555a41ec99",
+          "stderr": ""
+        },
+        "remaining_containers": "",
+        "remaining_volumes": ""
+      },
+      {
+        "slot": "C",
+        "id": "sess_495efa65bf33b561b77b8c1d",
+        "removed_container": {
+          "status": 0,
+          "stdout": "yc-sbx-sess_495efa65bf33b561b77b8c1d",
+          "stderr": ""
+        },
+        "removed_volume": {
+          "status": 0,
+          "stdout": "yc-vol-sess_495efa65bf33b561b77b8c1d",
+          "stderr": ""
+        },
+        "remaining_containers": "",
+        "remaining_volumes": ""
+      }
+    ],
+    "temporary_data_root_removed": true
+  },
+  "completed_at": "2026-12-20T08:13:47.908Z"
+}

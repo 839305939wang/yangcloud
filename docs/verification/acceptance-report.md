@@ -1,8 +1,22 @@
-# 验收报告：v2.6.0 性能、稳定性与恢复加固 + v2.5.0 / v2.4.0 / v2.3.0 / v2.2.0 历史记录
+# 验收报告：v2.7.0 权威工作区与有界准入 + v2.6.0 / v2.5.0 / v2.4.0 / v2.3.0 / v2.2.0 历史记录
 
-> 最新事实：2026-12-20 · YangCloud **v2.6.0**（提交见 `git log -1`）· [文档中心](../README.md) · [ADR-0019](../decisions/0019-performance-stability-recovery.md) · [沙箱运行时架构](../architecture/sandbox-runtime.md) · [真实宿主崩溃恢复演练 JSON](../evidence/v2.6.0-live-host-crash-recovery.json) · [自包含使用指南](../guide/user-guide.md)。本节记录 v2.6.0；下方 v2.5.0 起的记录保留为历史阶段，旧计数、旧权限/同步语义不冒充当前。
+> 最新事实：2026-12-20 · YangCloud **v2.7.0** · [文档中心](../README.md) · [ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md) · [沙箱运行时架构](../architecture/sandbox-runtime.md) · [同步中断恢复 JSON](../evidence/v2.7.0-live-sync-interrupt-recovery.json) · [有界并发 JSON](../evidence/v2.7.0-live-bounded-concurrency.json) · [自包含使用指南](../guide/user-guide.md)。本节记录 v2.7.0；下方 v2.6.0 及更早记录保留为历史阶段，旧计数、旧恢复语义不冒充当前。
 
-## 0. v2.6.0 云 Agent 性能、稳定性与恢复加固
+## 0. v2.7.0 云 Agent 权威工作区与有界准入
+
+**这轮把“恢复时先抢救卷”限定为有显式持久标记的状态，并为并发 turn 加进程内 FIFO 有界准入。** v2.6 的卷优先推理此前只在进程内 recovered 集合，无法区分宿主→卷完整复制后与中途中断（卷被清空但宿主仍完好）；v2.7 用 `sessions.workspace_authoritative_at` 在 SQLite 显式记录卷权威。同步删卷前清标记，已复制/选为抢救源后写标记，轮末发布成功清标记，失败保留。Runner 经 `ConcurrencyGate` 默认最多 4 个活动 turn（1–64 可调）；上限满则 FIFO 等待、不插队，关闭唤醒并只等待运行任务在宽限内收尾。仍是单机 Docker/共享内核；持久闸门不是分布式队列，不保证 SLA、精确一次或所有崩溃点。
+
+| 验证项 | 已观察结果 | 证据 |
+| --- | --- | --- |
+| 自动回归与范围 | Runtime **15 项 = 10 个真实 Docker 场景 + 5 项纯逻辑/配置检查**。v2.7 新增一条真实 Docker 无标记中断恢复、一个 FIFO 门纯逻辑检查，并补强既有卷抢救 marker 断言；其余沿用六工具/Skill、软预算、取消、生命周期、Environment 与失败、恢复/资产缓存。模型场景均用脚本化 Gateway，不花供应额度 | [测试策略](./test-strategy.md) · [ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md) · `tests/runtime.test.ts` |
+| 持久权威协议 | `workspace_authoritative_at` 是 SQLite 列；`ensureSandbox` 在 supervisor 中关闭隐式 host→volume 复制，恢复/新轮按持久 marker 选择抢救或宿主覆盖。测试实际以 root 制造卷内部分文件而标记为空，恢复后宿主 canonical 文件保留、卷中部分文件被完整宿主投影覆盖，成功发布后 marker 清空 | [架构第 11 节](../architecture/sandbox-runtime.md) · ADR-0020 · [无标记恢复用例](../evidence/v2.7.0-live-sync-interrupt-recovery.json) |
+| 真实同步中断恢复（真实模型） | 临时隔离 DB/服务、真实 Docker + OpenCode Go `deepseek-v4.1-flash`：首轮发布后，第二轮在清卷后复制前挂起（无标记），真实 SIGKILL 宿主；被杀前宿主 canonical 仍在、无第二轮模型/工具事件。第三个宿主正常启动恢复同一 queued/running turn，复用同容器，最终文件保留首行 `PUBLISHED_BEFORE_HOST_CRASH_V27` 并追加 `RECOVERED_AFTER_SYNC_INTERRUPT_V27`，marker 清空；临时容器/卷/目录清理 | [同步中断恢复 JSON](../evidence/v2.7.0-live-sync-interrupt-recovery.json) · ADR-0020 |
+| 真实有界并发（真实模型） | 临时隔离服务 `YANGCLOUD_MAX_ACTIVE_TURNS=2`，A/B/C 三会话同时发任务，真实 Docker 内 Bash 各写含 uid=1000 的标记并 sleep 约 3 秒；189 次约 80ms SQLite 采样，max running=2、max queued=1，C 等约 7.7 秒直到 B 完成。三 turn completed attempts=1、独立容器、各标记一次、真实宿主投影一致；共 0.13 credits，无错误/重排；临时资源清理 | [有界并发 JSON](../evidence/v2.7.0-live-bounded-concurrency.json) · ADR-0020 · [测试策略](./test-strategy.md) |
+| 边界 | 并发门只在单宿主 Runner 进程，排队状态仅现有 queued turns，无跨节点租约/权重公平/磁盘配额；工作区全量复制、非增量/非 POSIX 原子发布；Files API 仍宿主镜像、轮末才投影；至少一次、软预算可超一格、runtime/tool credits 仍 0。默认允许联网的沙箱可访问宿主机 Gateway 与外部网络；`disabled` 容器不能经宿主 Gateway 调模型。非 gVisor/VM/恶意 root 强隔离、非多租户强隔离或 HA。真实调用仅代表一个 OpenCode Go 模型，不是逐模型认证 | [边界与路线](../history/roadmap-and-limits.md) · [安全模型](../reference/security-model.md) |
+
+**自动门槛（2026-12-20 最终执行）**：最终代码树上 `pnpm verify` 退出 0——严格 TypeScript；契约 **25/25**、Skill **9/9**、Runtime **15/15**（真实 Docker 10 + 非容器 5），合计 **49 项、0 失败**；架构守卫 **106 个 TS/TSX 模块、106 图节点、0 本地环、0 分层违规**；Vite 6.4.6 构建 1897 modules，JS `index-4Ua0sH6k.js` 729.09 kB（gzip 217.65 kB）、CSS `index-CY9hm9xB.css` 154.94 kB（gzip 31.82 kB），仅 >500 kB chunk 警告。最终 `pnpm docs:check` 退出 0：**61 个 Markdown（docs 下 60）、997 条相对链接可达、60 篇 docs 可达、13 张图、55 张 PNG、0 代码围栏错误/疑似密钥/错误**。证据目录 **59 件原始文件 = 42 PNG + 3 JPEG + 14 JSON**，加目录 README 为 60 个文件。自动脚本化检查与真实模型 live 证据分开，机械绿灯不证明语义/隔离全面正确。
+
+## A.0 v2.6.0 云 Agent 性能、稳定性与恢复加固（历史记录）
 
 **这轮把“至少一次重跑整个回合”收窄为可检查的完成步骤续跑，并修复恢复时宿主旧投影覆盖沙箱卷的高风险路径。** 一个回合只有完整且连续的助手工具调用及匹配的工具响应才算完成步骤；宿主在模型结果/用量、工具调用与工具结果的持久化边界使用 SQLite 事务。被中断的 Turn 恢复时先保留仍存在的会话命名卷并从卷抢救较新的工作区到宿主，再启动沙箱；资产按 Runtime 与绑定技能指纹复用，SQLite 对有限热点语句预编译复用。仍是单机 Docker/共享内核、模型外部推理与宿主持钥，不是高可用或 VM 强隔离。
 
@@ -20,7 +34,7 @@
 
 ## A. v2.5.0 Environment 对齐（历史阶段记录，原文保留）
 
-> 以下记录当时 v2.5.0 的 Environment 配置、真实包安装、脚本与 `/data` 生命周期验收；其计数和实时数据是历史快照，当前 v2.6.0 以本节上方和[时间线](../history/timeline.md)为准。
+> 以下记录当时 v2.5.0 的 Environment 配置、真实包安装、脚本与 `/data` 生命周期验收；其计数和实时数据是历史快照，当时为 v2.5.0，其计数与实时数据是历史快照；当前 v2.7.0 以本节上方和[时间线](../history/timeline.md)为准。
 
 ## 0. v2.5.0 Environment 对齐：交付结论与证据
 

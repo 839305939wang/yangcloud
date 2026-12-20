@@ -1,6 +1,6 @@
 # 安全模型
 
-> 2026-12-20 · **v2.6.0** · 相关：[沙箱运行时架构](../architecture/sandbox-runtime.md) · [ADR-0017](../decisions/0017-sandbox-centered-runtime.md) ·[文档中心](../README.md) · [API 参考](./api.md) · [配置参考](./configuration.md) · [系统可观测](../architecture/observability.md) · [系统架构](../architecture/data-model.md) · [运行手册](../operations/runbook.md)
+> 2026-12-20 · **v2.7.0** · 相关：[沙箱运行时架构](../architecture/sandbox-runtime.md) · [ADR-0017](../decisions/0017-sandbox-centered-runtime.md) ·[文档中心](../README.md) · [API 参考](./api.md) · [配置参考](./configuration.md) · [系统可观测](../architecture/observability.md) · [系统架构](../architecture/data-model.md) · [运行手册](../operations/runbook.md)
 
 ![身份与租户边界：凭据经认证得到工作区上下文，所有资源查询按 workspace_id 约束](../diagrams/09-auth-tenant-boundary.png)
 
@@ -10,7 +10,7 @@
 
 系统保护的是**一个 YangCloud 工作区的数据**：Agent 配置、Session/事件、文件工作区、用量账本、密钥与 Webhook 配置。部署预期是管理者控制的单机实例：HTTP 入口默认 `127.0.0.1`，由可信反向代理暴露时补 TLS 与限速；数据目录的 OS 权限属于部署者责任。
 
-**v2.4 已将模型循环、全部工具与技能配套文件移入每会话 Docker，但仍不能把它当成面向不可信互联网多租户的强隔离。** 宿主控制面保留身份、租户、生命周期、事件、计费与真实 provider key；容器内是可信 Agent Runtime（root，仅 `CHOWN/SETUID/SETGID/DAC_OVERRIDE/KILL`），其发起的 Bash/文件工具降为 uid/gid1000 且工具进程无有效 capability。工具环境不继承 provider key、宿主环境或 Gateway capability。 Runtime 与工具共用宿主内核、默认 bridge 网络及 Docker daemon；没有 gVisor/microVM 或对抗恶意容器 root 的保证。**v2.5.0 起 Environment 支持 cloud 包清单与 setup/startup 脚本：容器根文件系统可写用于 root 装包，脚本/常驻服务改为专用 uid1001（工具 uid1000），这是功能对齐带来的权限面扩大；Environment 的配置只有具备当前工作区身份者能写，脚本属于受信管理员配置而非模型可审批代码。****v2.6.0 加固的是持久化完整性与恢复，不改变上述信任边界**：完整工具步骤检查点让中间崩溃后可续跑，但外部工具副作用仍是 at-least-once；恢复只抢救仍存在的会话命名卷并从卷同步到宿主，若卷被删、daemon 不可用或同步失败，不保证恢复数据。SQLite 语句缓存与容器资产缓存仅性能/复用机制，不能当授权依据；关闭宽限只给在途回合有限收尾时间。宿主数据目录、Docker daemon、命名卷与备份的访问控制仍是可信运维责任。风险表见第 6 节；单机自托管只建议可信团队使用。
+**v2.4 已将模型循环、全部工具与技能配套文件移入每会话 Docker，但仍不能把它当成面向不可信互联网多租户的强隔离。** 宿主控制面保留身份、租户、生命周期、事件、计费与真实 provider key；容器内是可信 Agent Runtime（root，仅 `CHOWN/SETUID/SETGID/DAC_OVERRIDE/KILL`），其发起的 Bash/文件工具降为 uid/gid1000 且工具进程无有效 capability。工具环境不继承 provider key、宿主环境或 Gateway capability。 Runtime 与工具共用宿主内核、默认 bridge 网络及 Docker daemon；没有 gVisor/microVM 或对抗恶意容器 root 的保证。**v2.5.0 起 Environment 支持 cloud 包清单与 setup/startup 脚本：容器根文件系统可写用于 root 装包，脚本/常驻服务改为专用 uid1001（工具 uid1000），这是功能对齐带来的权限面扩大；Environment 的配置只有具备当前工作区身份者能写，脚本属于受信管理员配置而非模型可审批代码。****v2.6.0 加固的是持久化完整性与恢复，不改变上述信任边界**：完整工具步骤检查点让中间崩溃后可续跑，但外部工具副作用仍是 at-least-once。**v2.7.0** 用持久权威标记消除“未完成同步的半份卷被误当可信成果”：有标记时只先抢救可信命名卷，无标记时用完整宿主投影覆盖恢复，若卷被删、daemon 不可用或同步失败仍不保证恢复数据。标记不是密钥/授权依据，不能防止宿主或 Docker 管理员的改写。SQLite 语句缓存与容器资产缓存仅性能/复用机制，不能当授权依据；进程内 FIFO 并发上限只控制本实例准入顺位，不是安全边界、限速/WAF 或租户配额；关闭宽限只给在途回合有限收尾时间。宿主数据目录、Docker daemon、命名卷与备份的访问控制仍是可信运维责任。风险表见第 6 节；单机自托管只建议可信团队使用。
 
 ## 2. 身份与凭据
 
@@ -38,7 +38,7 @@ Cookie 的 `SameSite=Lax` 降低跨站请求伪造面；另有一个写请求门
 
 ## 4. 输入、文件与沙箱边界
 
-- 路由 body 经 Express JSON 解析上限 **4 MiB**；JSON 错给通用 `400`，`413` 不写半截资源。**v2.4 工具路径边界在容器 Runtime；v2.5 起 canonical 工作目录为 `/data`（`/workspace` 为兼容符号链接）**：逻辑 `/data`、`/workspace` 与只读 `/opt/yangcloud/skills` 映射到容器实际目录，工具逐段 `lstat` 拒绝符号链接、`..` 和越界路径，写文件后以 root 适度 `chown` 让 uid1000 可继续读写。宿主 Files API 仍仅绑定宿主工作区投影（原 `data/workspaces/<sid>/`）并拒绝越界/符号链接；宿主同步层删除出站 symlink，不把宿主任意路径挂进容器。Files API 与实时容器工作区并非同一文件系统，见运行时架构。模型生成代码本身仍可能在容器内破坏挂载树内数据；并且 v2.5 系统根文件系统可写，属于容器的系统包/文件可被 root 安装步骤或（若模型诱导以工具）在权限范围内改写，不把工具执行当经人工批准的脚本。
+- 路由 body 经 Express JSON 解析上限 **4 MiB**；JSON 错给通用 `400`，`413` 不写半截资源。**v2.4 工具路径边界在容器 Runtime；v2.5 起 canonical 工作目录为 `/data`（`/workspace` 为兼容符号链接）**：逻辑 `/data`、`/workspace` 与只读 `/opt/yangcloud/skills` 映射到容器实际目录，工具逐段 `lstat` 拒绝符号链接、`..` 和越界路径，写文件后以 root 适度 `chown` 让 uid1000 可继续读写。宿主 Files API 仍仅绑定宿主工作区投影（原 `data/workspaces/<sid>/`）并拒绝越界/符号链接；宿主同步层删除出站 symlink，不把宿主任意路径挂进容器。v2.7 的权威标记为 SQLite `sessions.workspace_authoritative_at`，不由 HTTP 入参设置；无标记时的宿主投影恢复以完整写入替代被中断同步，卷抢救只用于标记存在的场景。Files API 与实时容器工作区并非同一文件系统，见运行时架构。模型生成代码本身仍可能在容器内破坏挂载树内数据；并且 v2.5 系统根文件系统可写，属于容器的系统包/文件可被 root 安装步骤或（若模型诱导以工具）在权限范围内改写，不把工具执行当经人工批准的脚本。
 - **v2.4 工具位置**：Agent 工具为 whitelist 的 Bash/Read/Write/Edit/Glob/Grep，另有绑定可用时的 `Skill`。六类工具、模型循环和 `Skill` 读取/激活都在每会话 Docker 沙箱由 Runtime 执行；Skill 附件由宿主校验不可变版本 ZIP 后按 turn 安装到容器 `/opt/yangcloud/skills/<dir>`（只读，脚本保留可执行位但不会自动运行）。Runtime/脚本/技能在 `/opt/yangcloud` tmpfs 由 root 拥有且运行时资产 0400/只读，工具降 uid/gid1000、`--cap-drop ALL`、`no-new-privileges`，无有效 capability；Runtime root 只加 `CHOWN/SETUID/SETGID/DAC_OVERRIDE/KILL` 以管理降权和进程清理。容器还有一个只用于终止 Runtime 进程的随机 `YANGCLOUD_RUNTIME_TOKEN`，与 Gateway capability 分离；Runtime 进程有独立识别 token，其 Bash/文件工具子进程使用精简 env 白名单，不继承它或 Gateway capability/provider key。**Runtime 在容器内仍是可信组件，内核共享、不是抗恶意 root。** v2.5.0 的 Environment 包安装由可信控制流程以容器 root 执行（写系统 rootfs）；setup/startup 与成功启动的常驻服务使用专用 uid1001，tools uid1000，故成功 startup 后台服务不会被工具轮末清理误杀；失败/超时的环境脚本只清理 uid1001 进程。环境脚本来自管理员/有工作区权限的 API 调用者，可在容器内按 uid1001 权限执行命令、安装/修改用户级文件并联网；不应接受不可信访客编辑。容器 rootfs 可写、`/data` named volume、`/opt/yangcloud` 与 `/tmp` tmpfs 是当前布局。
 - 工具输出与异常被截断（Bash 工具输出上限 60000 字符），工具超时来自 Environment timeout_s（20–300 秒）；Bash 进程组放在独立组，用户取消/墙钟到点由 Runtime 给工具组 TERM 再短宽限后 KILL，监督器对超时未退的 Runtime 进程用独立 token 清扫，并清理工具 uid 进程。宿主 wall 默认 30 分钟、可调且有下限。命令由模型生成，可能错误或破坏挂载目录内文件，**不把它们当受审计批准脚本**；没有用户逐工具审批。
 - Skill 包上传需登录、工作区归属查询和同源写门；解析限制 50 MiB/1000 文件、frontmatter 长度与 ZIP CRC/加密/符号链接/路径穿越，拒绝非法顶层目录。校验在内存完成，属于功能与资源上限而非抗恶意大并发 DoS 的网关；Skill 正文也是模型可违背的提示，不是权限控制。
@@ -61,7 +61,8 @@ Cookie 的 `SameSite=Lax` 降低跨站请求伪造面；另有一个写请求门
 | Docker 共享内核、daemon 特权；容器 Runtime 可信 root | 每会话容器、tmpfs 临时区、受限 caps、工具 uid1000 清 env、取消/墙钟清扫；**v2.5 根文件系统可写以支持 Environment 装包，环境脚本/daemon 用 uid1001**；**不是恶意 root 隔离** | 面向不可信客户时用 gVisor/微虚机/专用宿主、容器出站策略与更强 daemon 隔离；不要把 Gateway 端口暴露公网；只让受信管理员编辑 Environment 脚本 |
 | 默认 bridge 网络允许容器出站；离线环境无法连 Gateway | 工具清宿主凭证/Gateway capability，模型能力仅短期；网络规格由 Environment | 生产需外部网络策略/防火墙；离线模型需另行本地推理网关布置，当前未交付 |
 | API Key/Webhook secret 在本地 SQLite | 文件系统权限、短期/撤销；hash 存 cookie/key | 全盘加密、外部 KMS/Secret Manager；备份加密 |
-| 进程崩溃使运行 turn 重调度 | 重启 `recoverTurns` 从 queued 恢复，at-least-once，不重发原用户事件；副作用重复风险 | 工具幂等/补偿设计；对写文件与外部 API 的真实业务校验 |
+| 进程崩溃使运行 turn 重调度；同步中断的半份卷 | 重启从 queued 恢复，at-least-once，不重发原用户事件；SQLite 持久权威标记决定卷优先抢救（有标记）或完整宿主投影恢复（无标记）；v2.7 真实同步中断演练；FIFO 不改变崩溃语义 | 工具幂等/补偿设计；对写文件与外部 API 的真实业务校验；备份与卷/数据库一致性按运行手册；不要手工改标记 |
+| 突发并发耗尽宿主资源 | v2.7 进程内 FIFO 闸门默认 4 活跃 turn，排队等待不丢弃；非硬资源隔离 | 外部进程/容器资源限制与入口限速；多节点部署需独立分布式调度，未交付 |
 | 无集中 tracing/告警 | v2.2 单节点日志、/live /ready、请求相关计数 | 外部日志收集、指标抓取、SLO 与值班流程未交付 |
 
 **报告安全问题**：这是本地开发/验收实例，默认包含 admin 账号的密码只通过交付消息告知。若你发现认证绕过、越权、SSRF、命令注入或密钥进入日志，请先停掉对外暴露并保留数据副本；修复与回归要连同 `tests/contract.test.ts` 的负向场景一起补，不要把 token 放进 issue/聊天。

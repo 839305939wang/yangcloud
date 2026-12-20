@@ -1,10 +1,12 @@
-# 运行时流程：消息进入沙箱 turn 到持久化完结（v2.6.0 当前口径）
+# 运行时流程：消息进入沙箱 turn 到持久化完结（v2.7.0 当前口径）
 
-> 当前实现 **v2.6.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[沙箱运行时架构](./sandbox-runtime.md)、[数据模型](./data-model.md)、[API 参考](../reference/api.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)。
+> 当前实现 **v2.7.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[沙箱运行时架构](./sandbox-runtime.md)、[数据模型](./data-model.md)、[API 参考](../reference/api.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)。
 >
 > 图 7/8 的 v2.2 时序与状态机仍是历史参考；本页更新了执行位置、监督协议、计费/取消语义。信用计量仍遵守 [ADR-0004](../decisions/0004-credits-and-accounting.md)。
 
-> **v2.6.0 崩溃恢复与事务补充（当前）**：turn 领取后读完整工具轮检查点，只有 `assistant(tool_calls)` 与全部匹配 `tool` 响应持续化才计入 `completedSteps`，Runtime 从此步续跑。`tool_use`、`tool_result`、模型结果与 usage 各自与事件/chat/账本在 SQLite 事务中提交；`model_delta` 仍只走瞬时 SSE。宿主崩溃重启时 `recoverPersistedTurns` 丢弃不完整 round 并将 running turn 重排 queued；仅这些中断 turn 的恢复先保留并抢救 named volume，再同步宿主，避免旧宿主镜像抹掉已经完成的工具写入。外部工具为至少一次（成功工具到结果提交间的窗口可重放），不是 exactly-once。关闭时取消并由 `YANGCLOUD_SHUTDOWN_GRACE_MS` 有界等待收尾；超过后交下次恢复。详见[沙箱运行时架构第 10 节](./sandbox-runtime.md)与 [ADR-0019](../decisions/0019-performance-stability-recovery.md)。
+> **v2.7.0 权威工作区与有界准入补充（当前）**：中断 turn 恢复时不无条件“先抢救卷”。`sessions.workspace_authoritative_at` 持久标记决定恢复源：清卷同步前清除标记；宿主投影完整复制到卷后或轮末选择可信卷为权威时写入；完整发布回宿主成功后才清除，失败保留供下次抢救。无标记表示同步未完成，以完整宿主投影恢复，空卷/半卷不会覆盖它。Runner 的进程内 FIFO 准入默认最多 4 个活跃 turn（`YANGCLOUD_MAX_ACTIVE_TURNS`，1–64；单进程，不是多节点租约或 SLA）；等待的 queued turn 留在 SQLite，取消/重启后可重新排队。
+>
+> **v2.6.0 崩溃恢复与事务基础（续用；卷优先路径已被上面的持久标记条件化）**：turn 领取后读完整工具轮检查点，只有 `assistant(tool_calls)` 与全部匹配 `tool` 响应持续化才计入 `completedSteps`，Runtime 从此步续跑。`tool_use`、`tool_result`、模型结果与 usage 各自与事件/chat/账本在 SQLite 事务中提交；`model_delta` 仍只走瞬时 SSE。宿主崩溃重启时 `recoverPersistedTurns` 丢弃不完整 round 并将 running turn 重排 queued。外部工具为至少一次（成功工具到结果提交间的窗口可重放），不是 exactly-once。关闭时取消并由 `YANGCLOUD_SHUTDOWN_GRACE_MS` 有界等待收尾；超过后交下次恢复。详见[沙箱运行时架构第 10、11 节](./sandbox-runtime.md)与 [ADR-0019](../decisions/0019-performance-stability-recovery.md)。
 >
 > **v2.5.0 Environment 补充**：每个沙箱首次启动或重建后，Supervisor 在启动 Runtime 前安装声明的 apt/pip/npm 包，运行一次成功即标记的 `setup_script`，再运行每次启动的 `startup_script`（专用 uid1001，成功后的后台服务在 turn 尾保留）。setup 失败阻断本轮；startup 失败写 `environment_startup_failed_error`、向模型注入失败事实而不阻断。canonical 工作目录变为 `/data`（`/workspace` 是别名），根文件系统可写，revision 5；以下第 1–8 段旧的只读根或仅 `/workspace` 的描述以此补充为准。完整契约与证据见 [ADR-0018](../decisions/0018-environment-lifecycle.md) 与 [运行时架构第 9 节](./sandbox-runtime.md)。
 
@@ -81,7 +83,7 @@
 - **取消**：用户 ABORT → Runner abort → Supervisor 向 Runtime stdin 写 cancel；Runtime abort 在途请求、终止 Bash 进程组；supervisor 宽限后按 runtime token 及 uid1000 扫描清扫，确保无在途 late delta/后续模型请求；为被中断的 Bash 写 is_error 的 tool_result（含已由用户停止说明），随后 cancelled idle。真实 Docker 用例验证断在途 sleep 不残留、不再调模型；实测三轮前旧取消 518ms–638ms（历史），v2.4 Runtime 测试断言 <6s 上限。
 - **墙钟超时**：`YANGCLOUD_RUNTIME_WALL_MS` 默认 30 分钟（最小 30 秒）；到期发 cancel 并强杀，映射 runtime_timeout 错误收尾；与单次 Bash timeout 不同。Supervisor 有 stderr 截断/诊断与 finally 清理。
 - **请求错误退出/崩溃**：若 Runtime 意外退出/协议错误/同步失败，Runner 记录 `runtime_crashed`/`runtime_protocol_error`/`sandbox_sync_error` 等 session.error；不捏造模型答复。
-- **服务重启**：启动 `recoverTurns` 重置 running turn，清理本轮半成品工具消息，重新调度 queued turns。卷/宿主投影保留文件，被取消/失效容器下轮重建，runtime/技能重装。at-least-once 可能使中断边界重复模型费用或工具副作用；账本/事件是排查依据，非跨节点 exactly-once。
+- **服务重启**：启动 `recoverTurns` 重置 running turn，清理本轮半成品工具消息，重新调度 queued turns。v2.7 按 `workspace_authoritative_at` 决定：非空时保留可信命名卷并先抢救到宿主；空时保留完整宿主投影并用它覆盖未完成同步的卷。已完成的连续工具轮作为检查点，Runtime 重建激活态后续跑。at-least-once 可能使中断边界重复模型费用或工具副作用；账本/事件是排查依据，非跨节点 exactly-once。v2.7 live 证据：[同步中断恢复](../evidence/v2.7.0-live-sync-interrupt-recovery.json)、[有界并发](../evidence/v2.7.0-live-bounded-concurrency.json)。
 - **后台进程与隔离**：turn 结束清理后台工具子进程；归档/删除或陈旧崩溃残留由清理任务回收（按实例 hash/session label 限定，不误伤其它安装），真实测试包括 foreign instance 不删除。真实三轮验收：升级重启后原 Session 旧文件保留、重建容器执行续写并由模型 Read 回显。
 
 ## 7. 如何从事件理解一轮
@@ -90,7 +92,7 @@
 
 ## 8. 验证锚点
 
-- 隔离合同 25、Skill 隔离 9、真实 Docker Runtime 8 用例覆盖：内生工具位置/技能脚本/只读权限/密钥隔离；模型 credits 软预算；取消；归档/删除/陈旧崩溃/后台进程清理；v2.5 加入 Environment 配置校验、真实 pip 安装、setup/startup 一次/重建/失败语义与 uid1001 daemon 保留。
+- 隔离合同 25、Skill 逻辑 9、Runtime 15 项（v2.7 合计 49；10 个真实 Docker 场景 + 5 个纯逻辑/配置检查）覆盖：容器内六工具/Skill 脚本/权限/密钥隔离、软预算、取消、生命周期清理、Environment 配置校验与真实 pip/setup/startup 失败语义、检查点规划、资产缓存失效、有标记卷抢救、无标记恢复宿主权威、关闭宽限、SQLite 缓存及 FIFO 准入。涉及模型的 Docker 场景用脚本化 Gateway，不花真实额度。
 - 真实模型三轮：live `sess_87edba4309baab187d0a5350` 在 `deepseek-v4.1-flash` 完成技能正文激活、脚本与文件工具交付，经服务重启/容器重建仍保留文件并追加验证，最终累计 0.67 credits。证据：[前两轮 JSON](../evidence/v2.4.0-real-sandbox-runtime.json)、[第三轮恢复 JSON](../evidence/v2.4.0-real-recovery.json)、[控制台截图](../evidence/v2.4.0-real-sandbox-session.jpg)。
 - 尚未做/不夸大：未测所有模型、未证明公有云/强 VM 隔离、无无外网但可访问宿主网关的细粒度网络策略、无跨主机恢复/exactly-once。详见 [路线与边界](../history/roadmap-and-limits.md)。
 

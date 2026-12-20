@@ -1,8 +1,8 @@
 # 路线与边界：已做到什么、还不是什么
 
-> 2026-12-20 · v2.6.0 · 相关：[文档中心](../README.md) · [与 Qoder 的兼容性与差异](../reference/qoder-compatibility.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
+> 2026-12-20 · v2.7.0 · 相关：[文档中心](../README.md) · [与 Qoder 的兼容性与差异](../reference/qoder-compatibility.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
 
-**当前定位：可自托管的 YangCloud v2.6.0 把 Runtime、模型循环、六类工具与 Skill 只读安装放在每会话 Docker，并具备 Environment 准备脚本、完成步骤检查点、事务化落库、崩溃卷抢救、资产复用与有界关闭。模型仍经宿主 Model Gateway 调用外部供应商；它是单机自托管功能实现，不是 MVP 演示，也不是 Qoder 官方产品、VM 级强隔离或全部模型的验收认证。** 本文把已交付与缺口分开，避免把“生产化”“1:1 复刻”当无限保证；v2.5 的历史 Environment 记录保留在验收与时间线。
+**当前定位：可自托管的 YangCloud v2.7.0 把 Runtime、模型循环、六类工具与 Skill 只读安装放在每会话 Docker，并具备 Environment 准备脚本、完成步骤检查点、事务化落库、有持久权威标记的宿主/卷恢复、资产复用、有界关闭与进程内 FIFO 并发准入。模型仍经宿主 Model Gateway 调用外部供应商；它是单机自托管功能实现，不是 MVP 演示，也不是 Qoder 官方产品、VM 级强隔离或全部模型的验收认证。** 本文把已交付与缺口分开，避免把“生产化”“1:1 复刻”当无限保证；v2.5 的历史 Environment 记录保留在验收与时间线。
 
 ## 1. 现在能交付什么
 
@@ -10,13 +10,19 @@
 |---|---|---|
 | 身份/租户 | 空库首次 Setup 建 owner；注册新 owner 新 workspace；口令 scrypt、可撤销 session cookie、logout、失败锁；每个订单查询/文件/usage/观测按当前 workspace 隔离；可创建/撤销 API Key | 隔离/登出负向测试；真实设置和登录页 |
 | 模型 | 统一 OpenAI 兼容网关，OpenCode Go 目录（38 条：28 chat 可用+2 受 provider 数据政策限制+5 decision+3 embedding，后者非 chat 不能选 Agent）与 DeepSeek 官方 2 chat；模型列表、可用性说明、代价估算、刷新/cache fallback、按请求记录 usage 与真金额 | 真 OpenCode Go V4.1 Flash，与官方 DeepSeek Flash smoke；其他 28 可用模型未逐一调用 |
-| Agent 与会话 | 名称/系统提示词/模型/effort/context_window、工具启用、版本化技能（固定版本或逐轮 latest）与记忆绑定、版本历史；Session 消息 turn、纯文本输入、流式内容/思考/工具卡、取消、归档/软删除、软预算、事件 list+SSE 光标续传；管理 Console | 47 项自动测试（25 契约+9 Skill+13 Runtime，其中 9 真实 Docker/4 纯）+历史销售/模板/技能任务；v2.6 真实 SIGKILL 断点续跑。**当前没有多模态输入或控制台沙箱终端** |
+| Agent 与会话 | 名称/系统提示词/模型/effort/context_window、工具启用、版本化技能（固定版本或逐轮 latest）与记忆绑定、版本历史；Session 消息 turn、纯文本输入、流式内容/思考/工具卡、取消、归档/软删除、软预算、事件 list+SSE 光标续传；管理 Console | 49 项自动测试（25 契约+9 Skill+15 Runtime，其中 10 真实 Docker/5 纯）+历史销售/模板/技能任务；v2.6 真实 SIGKILL 断点续跑。**当前没有多模态输入或控制台沙箱终端** |
 | 执行 | **v2.6.0**：每会话 Docker 内纯 Node Runtime、宿主 Model Gateway（真 key 仅宿主）、短期 per-turn capability；六工具与按需 Skill 只读目录/脚本都在容器。v2.5 的 cloud Environment：apt/pip/npm、setup_script/startup_script≤64KiB、uid1001 脚本/成功后台服务、uid1000 工具、可信 Runtime root；setup 失败阻断，startup 失败只告警且本次不重试；可写根用于装包，canonical `/data` named volume（`/workspace` 别名），每次新容器重准备。v2.6 新增：仅完整连续助手工具调用+匹配工具结果为检查点；模型结果/用量与工具事件事务化；被中断 Turn 的命名卷先抢救到宿主再启动；Runtime/技能指纹资产缓存，同一容器固定指纹复用；SQLite prepared statement FIFO 256 缓存；SIGTERM 先停调度/取消/有界宽限默认 15s；取消与 Turn 尾进程清理 | v2.5 真实三轮 0.80 credits/14 调用/12 工具/0 错误；v2.6 live SIGKILL 同容器续跑 0.19 credits/6 调用，已完成步骤不重跑、被中断步骤重做，最终标记各一次；自动 Recovery/Skill/cache 用脚本化 Gateway；范围与限制见 ADR-0018/0019 |
 | 复用/自动化 | 9 个原创场景模板（6 类、详情/流程/交付物/starter/skill）实例化成可编辑 Agent，会话预填 starter 不自动发；Deployments 的定时/手动/记录（无需 cron 外挂）；Webhook outbox 真投递、签名、重试、3xx 暂停、历史 | Project Pilot 真实产物 25KB+2.9KB 文件；Webhook 9 条签名 POST、500/500/202、302 暂停 |
 | 可运营 | 请求级 JSONL、request_id 透传、运行/用量/队列/SQLite/日志探针、15m/1h/6h/24h 聚合；/observability 控制台、过滤检索、/live、/ready；观测/用量文档；响应 accessibility/contrast、移动抽屉 | 25 契约测试第25；真实 404 可按 request_id 查到；真 UI 观测、axe JSON、响应式截图 |
-| 工程与文档 | `pnpm verify`：tsc strict→25 合同+9 Skill+13 Runtime（9 真实 Docker+4 纯）→arch→build；105 TS/TSX 模块、0 环、0 层违规；ADR-0017/0018/0019、证据 JSON、13 张基础图保留 v2.2 冻结快照并有当前结构化架构/运维/验收文档；`pnpm docs:check`/`docs:diagrams` | 验收报告；三篇使用指南已整体重写为 YangCloud 自包含流程，不要求读者打开 Qoder 文档；未实现能力单列。旧归档保留 |
+| 工程与文档 | `pnpm verify`：tsc strict→25 合同+9 Skill+15 Runtime（10 真实 Docker+5 纯）→arch→build；106 TS/TSX 模块、0 环、0 层违规；ADR-0017/0018/0019/0020、证据 JSON、13 张基础图保留 v2.2 冻结快照并有当前结构化架构/运维/验收文档；`pnpm docs:check`/`docs:diagrams` | 验收报告；三篇使用指南已整体重写为 YangCloud 自包含流程，不要求读者打开 Qoder 文档；未实现能力单列。旧归档保留 |
 
 说明：OpenCode Go 目录有 40 总条目（38+2 官方），**28 个可直接用的 chat 加 2 个 policy_restricted**；2 个受限不是 bug 或忽略，界面保留原因“训练数据政策”，不绕过。具体可用状态以 `/models` 当前目录为准；模型是目录数据，不是对所有模型能力背书。
+
+### 1.1 v2.7.0 增量（2026-12-20）
+
+- **权威工作区协议**：`sessions.workspace_authoritative_at` 持久标记区分卷/宿主权威；清卷前清标记、完整复制或选为抢救源后标、轮末发布成功才清、失败保留。无标记时从宿主完整投影恢复，不再仅靠进程内 recovered 集合“先抢救卷”。真实 Docker 无标记同步中断 + OpenCode Go `deepseek-v4.1-flash` SIGKILL 后恢复留证。
+- **有界并发与关闭**：Runner 进程内 `ConcurrencyGate` 默认 4、可调 1–64；上限满时 FIFO 等待不插队，关闭唤醒等待并优先处理排队取消。隔离真实三会话 limit=2 采样最大 running=2/queued=1，0.13 credits。该闸门不跨节点、不承诺保守的吞吐/SLA，排队任务重启由 SQLite queued 状态重新竞争。
+- **边界**：未做分布式租约/调度、持久优先级/权重、每沙箱 I/O 或内存隔离配额、增量/原子目录同步、不受信多租户强隔离。自动 15 项 Runtime = 10 真实 Docker + 5 纯逻辑/配置；最终共 49 项、106 模块。两 live 证据与验收见 [ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)、[同步中断](../evidence/v2.7.0-live-sync-interrupt-recovery.json)、[有界并发](../evidence/v2.7.0-live-bounded-concurrency.json)。
 
 ## 2. 有意没做或未达到的路段（不要当已交付）
 
@@ -44,7 +50,7 @@ Qoder 页面的展示型 iframe 是它的 QCA 预览演示，并非我们实跑�
 
 - 沙箱是 Docker 容器+普通共享内核隔离，非 gVisor/Firecracker 微虚机强隔离。v2.5 可写根与可信 root 的包安装扩大了权限面；环境脚本/后台服务 uid1001，工具 uid1000，Runtime root 仅保留有限能力。模型外部供应商 key 不进入容器，但容器自身默认 bridge 可出站，`/opt/yangcloud` 的 tmpfs marker 不是安全认证。Runtime/tool credits 仍不计（0），预算仍是软上限，多步并发可超一格。请把管理员提交的 Environment 脚本当可执行受信配置，不是无审批访客代码。
 - 容器默认 bridge 网络，允许出站（包括模型源访问与用户脚本联网）；当前没有只放行 Gateway 其他全拒绝的专用网络策略。`network=disabled` 不仅工具无外网，同时断掉到宿主 Gateway 的通路，所以单机版禁用网络的环境不能调用模型（真实模型验收用 enabled；disabled 只走代码失败合同，未实机模型跑）。工具由 Runtime 降权但仍与可信 root Runtime/Environment 进程同容器共享内核、卷与临时区，不是每工具独立 VM；`/opt/yangcloud` 下 Runtime/技能/标记为 tmpfs，容器根可写层与进程不保留为持久数据，named volume `/data` 才跨重建持久，宿主 `data/workspaces` 与 Files API 是 turn 边界投影，非实时文件服务；崩溃/取消时最近写入可能未同步，恢复 at-least-once。加固/威胁边界与未做渗透测试范围见[安全模型](../reference/security-model.md)、[沙箱运行时](../architecture/sandbox-runtime.md)。
-- **单实例单进程 SQLite/WAL**，不能多副本共享数据目录，无 HA/自动故障切换/内置备份加密/KMS。v2.6 的事务保证单个 SQLite 提交一致，恢复从完整连续工具步骤续跑；跨命名卷/宿主同步不是分布式事务，中断点工具副作用可能重复，at-least-once 不等同 exactly-once。没有长时间压测/独立性能基准、恶意容器 root 红队或全模型验证。资产复用时延是本地小样本，不是 SLA。
+- **单实例单进程 SQLite/WAL**，不能多副本共享数据目录，无 HA/自动故障切换/内置备份加密/KMS。v2.6 的事务保证单个 SQLite 提交一致，恢复从完整连续工具步骤续跑；跨命名卷/宿主同步不是分布式事务，中断点工具副作用可能重复，at-least-once 不等同 exactly-once。v2.7 的持久 marker 与 FIFO 闸门只是单宿主协议/进程内准入，不是跨机共识、SLA 或抗 DDoS 配额；没有长时间压测/独立性能基准、恶意容器 root 红队或全模型验证。资产复用时延是本地小样本，不是 SLA。
 - 全部 30 chat 模型逐个 smoke/工具调用未做，只有代表模型（2 家 provider，若干任务）真实证据。OpenCode 上游目录/模型价格/命名会变；`pricing_estimated` 和缓存目录允许过时。一处目录价格 estimate 为替换后人工估值，不能作账单依据。
 - 仅验证 macOS arm64 + Chrome 无头模式；Linux 兼容性、系统服务安装包、备份一键化、跨平台 Docker 行为未逐一验收。测试是自有 Node 断言脚本，不是多环境矩阵或形式化证明；需要按你的部署再验。
 

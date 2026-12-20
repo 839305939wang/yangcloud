@@ -180,6 +180,9 @@ function migrate(): void {
   ensureColumn('sessions', 'vault_ids', "TEXT NOT NULL DEFAULT '[]'");
   ensureColumn('sessions', 'agent_snapshot', 'TEXT');
   ensureColumn('sessions', 'active_seconds', 'INTEGER NOT NULL DEFAULT 0');
+  // v2.7: non-null while the named sandbox volume is authoritative and has not been safely published
+  // to the canonical host mirror. Cleared before a host-to-sandbox copy, set after that copy completes.
+  ensureColumn('sessions', 'workspace_authoritative_at', 'TEXT');
   ensureColumn('sessions', 'model_credits', 'REAL NOT NULL DEFAULT 0');
   ensureColumn('sessions', 'sandbox_runtime_credits', 'REAL NOT NULL DEFAULT 0');
   ensureColumn('sessions', 'tool_credits', "TEXT NOT NULL DEFAULT '{}'");

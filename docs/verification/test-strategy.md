@@ -1,6 +1,6 @@
 # 测试策略
 
-> 2026-12-20 · v2.6.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
+> 2026-12-20 · v2.7.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
 
 ![发布与质量循环：版本演进、自动门槛、真实场景验收与证据留档](../diagrams/12-release-quality-loop.png)
 
@@ -10,15 +10,15 @@
 
 | 层次 | 工具/事实 | 验证什么 | 不验证什么 |
 |---|---|---|---|
-| 静态类型 | `pnpm typecheck` = `tsc --noEmit`（strict） | 编译器能发现的类型/接口不一致，含前后端 **105 个 TS/TSX 模块** | 运行时业务逻辑、数据库约束、沙箱内纯 JS Runtime |
-| 结构守卫 | `pnpm arch` = `scripts/check-architecture.mjs` | **105 个模块、105 图节点、0 本地 import 环、0 分层违规**；UI 不反向依赖 store/api，App/SessionDetail 保持薄壳。Runtime `.mjs` 由真实 Docker 测试守护，不计入 TS 模块数 | 任意样式的架构质量、性能 |
+| 静态类型 | `pnpm typecheck` = `tsc --noEmit`（strict） | 编译器能发现的类型/接口不一致，含前后端 **106 个 TS/TSX 模块** | 运行时业务逻辑、数据库约束、沙箱内纯 JS Runtime |
+| 结构守卫 | `pnpm arch` = `scripts/check-architecture.mjs` | **106 个模块、106 图节点、0 本地 import 环、0 分层违规**；UI 不反向依赖 store/api，App/SessionDetail 保持薄壳。Runtime `.mjs` 由真实 Docker 测试守护，不计入 TS 模块数 | 任意样式的架构质量、性能 |
 | 契约/集成 | `pnpm test` = `tsx tests/contract.test.ts && tsx tests/skills.test.ts` | **25 契约 + 9 Skill = 34 项**：认证、租户隔离、状态机、SSE、Files、API key、部署互斥、Webhook、模板、观测。使用临时库、随机端口、无效 provider key；“部署重叠”启动一个真实 Runtime 容器，退出前按临时实例标签回收容器/卷 | 不调用真实模型；除该互斥用例外，契约套件不启动 Docker；helper 不等于真实模型必遵守 Skill |
-| 真实 Docker Runtime | `pnpm test:runtime` = `tsx tests/runtime.test.ts`（纳入 `pnpm verify`） | **13 项：9 个真实 Docker 场景 + 4 个纯逻辑检查**。涉及模型的场景用进程内脚本化 Gateway，不花真实额度。新增加固覆盖见 `2.4 | 不证明抗恶意容器 root；不验证真实 provider 错误重试或全模型质量；不替代压力/长稳试验 |
-| 真实验收 | 独立会话、浏览器、终端记录，见验收报告与证据 | v2.6 live：真实 SIGKILL 宿主进程后的卷抢救/断点续跑；v2.5 live：cloud Environment 装包/脚本/重建；v2.4 live：容器 Runtime 技能与文件；v2.3/v2.2 历史 | 不是每次提交都跑真实模型；只覆盖代表模型与场景；预算/用量按实跑快照 |
+| 真实 Docker Runtime | `pnpm test:runtime` = `tsx tests/runtime.test.ts`（纳入 `pnpm verify`） | **15 项：10 个真实 Docker 场景 + 5 个纯逻辑/配置检查**。涉及模型的场景用进程内脚本化 Gateway，不花真实额度。v2.7 增无标记同步中断恢复及 FIFO 准入，见 `2.3`/`2.4` | 不证明抗恶意容器 root；不验证真实 provider 错误重试或全模型质量；不替代压力/长稳试验 |
+| 真实验收 | 独立会话、浏览器、终端记录，见验收报告与证据 | v2.7 live：同步中断真实 SIGKILL 恢复与 limit=2 三会话有界并发；v2.6 live：真实 SIGKILL 宿主进程后的卷抢救/断点续跑；v2.5 live：cloud Environment 装包/脚本/重建；v2.4 live：容器 Runtime 技能与文件；v2.3/v2.2 历史 | 不是每次提交都跑真实模型；只覆盖代表模型与场景；预算/用量按实跑快照 |
 | 界面/可访问性 | 真实浏览器、多视口 CDP 测量、axe-core 4.10.2 | 页面加载、视口溢出、组合框、焦点与结构性问题 | `incomplete` 不等于通过；未做人工读屏员全流程、跨浏览器全矩阵、v2.6 后端改动未新增 UI 版式 |
 | 文档可维护 | `pnpm docs:check` | 相对链接、可达性、围栏、图示 manifest/SVG/PNG、疑似密钥、归档标记 | 不验证论述或图片语义正确；需人工复核版本事实 |
 
-**提交前一次 `pnpm verify`，文档改动另跑 `pnpm docs:check`。** `verify` 顺序为 typecheck → test（25+9）→ test:runtime（13）→ arch → build；合计 **47 项自动测试**。脚本化 Gateway 不耗真实额度；live 验收与模型调用单独留证，不能把自动套件里的脚本响应当真实推理。
+**提交前一次 `pnpm verify`，文档改动另跑 `pnpm docs:check`。** `verify` 顺序为 typecheck → test（25+9）→ test:runtime（15）→ arch → build；合计 **49 项自动测试**。脚本化 Gateway 不耗真实额度；live 验收与模型调用单独留证，不能把自动套件里的脚本响应当真实推理。
 
 ## 2. 自动覆盖明细
 
@@ -36,27 +36,30 @@
 
 依次覆盖 YAML frontmatter 与大小/标识名边界；安全路径与确定性 ZIP；裸 multipart 目录契约；ZIP 回环/损坏包；标准 DEFLATE 夹具；旧 flat Skills 幂等物化；每轮 latest/固定版本、禁用与跨租户解析；激活 helper（初仅名称/描述，匹配才加入正文且下一轮重置）；双重 JSON 编码快照的持久化解码回归。 helper 测试不等于模型一定先调用 Skill。
 
-### 2.3 九个真实 Docker 场景
+### 2.3 十个真实 Docker 场景
 
-1. **六工具、技能安装与隔离边界**：在真实 `yangcloud-sandbox:latest` 中，Runtime 请求经宿主？不，经脚本化模型网关完成工具循环；Skill 配套 Node 脚本只读运行，Write/Edit/Read/Glob/Grep 在工作区往返，工具 uid1000、无宿主 sentinel/provider key/Gateway capability，越界/符号链接/宿主路径被拒，Runtime 资产对工具不可读不可写。
-2. **Runtime 自己请求模型与软预算**：脚本化 Gateway 收到 Runtime 的模型 HTTP，每次返回一个工具调用并记账 `0.75` credits；`cap=1` 时第二次允许把账推到 `1.50`，下一步前以 `budget_reached` 停止，两个工具都有结果。**此例未触发失败重试，不能当重试退避验证。**（该句指原 v2.4 用例范围；v2.6 验证的是记账/恢复。）
+1. **六工具、技能安装与隔离边界**：在真实 `yangcloud-sandbox:latest` 中，Runtime 经脚本化模型网关完成工具循环（不外呼真实供应商）；Skill 配套 Node 脚本只读运行，Write/Edit/Read/Glob/Grep 在工作区往返，工具 uid1000、无宿主 sentinel/provider key/Gateway capability，越界/符号链接/宿主路径被拒，Runtime 资产对工具不可读不可写。
+2. **Runtime 自己请求模型与软预算**：脚本化 Gateway 收到容器 Runtime 的模型 HTTP，第一次返回工具调用并记账 `0.75` credits，随后接受最终答复调用，`cap=1` 时允许账推到 `1.50`；下一步前以 `budget_reached` 停止。**此例未触发失败重试，不能当重试退避验证。**
 3. **取消运行中命令**：`sleep 30` 被中止，独立进程组终止、无迟到输出或残留进程。
 4. **生命周期、陈旧实例与工具清理**：归档/删除/旧 revision/失联实例回收，不误删其他宿主实例；轮末清工具子进程。
 5. **Environment 包/脚本生命周期**：真实 pip 安装 `six==1.16.0`，setup/startup 由 uid1001 在 `/data` 执行；同容器第二轮跳过（计数仍 1/1），删容器重建后计数重新到 2/2，成功的 startup 后台 daemon 在轮末保留，旧的 setup 残留不存留。
 6. **setup 失败阻断**：脚本写 stderr 标记并 `exit 5`，结果是 `environment_setup_failed_error`，不调用模型（Gateway 请求 0，事件 0）。
 7. **startup 失败不阻断**：setup 成功；startup `exit 7`，首轮模型仍执行并收到含 stderr 标记/退出码的系统提示，产生一条 `session.error`；本次不重试，同容器再准备跳过，下一轮提示不再含该失败。
-8. **崩溃恢复与卷抢救（v2.6 新增）**：中断前已完成步骤写文件；卷内还含宿主尚未投影的增量。以已完成步骤数和新选项恢复 Runtime：先hop从 named volume 抢救到宿主，再继续；断言已有步骤不重跑、卷内增量保留、后续写追加成功、资产缓存复用。脚本化 Gateway 不花额度。
+8. **崩溃恢复与卷抢救（v2.6 新增，历史语义）**：中断前已完成步骤写文件；卷内还含宿主尚未投影的增量。以已完成步骤数和可信卷恢复选项恢复 Runtime：从 named volume 抢救到宿主后继续；断言已有步骤不重跑、卷内增量保留、后续写追加成功、资产缓存复用。脚本化 Gateway 不花额度。v2.7 起“先抢救”以持久标记为前提；无标记窗口见下一场景。
 9. **Runtime 资产缓存（v2.6 新增）**：真实 Docker 中首装/装配、同容器同指纹复用、替换 Runtime 源后指纹失配重新安装、后续复用；输出 hit/ms，确认不是只靠空 if。
+10. **无标记同步窗口恢复（v2.7 新增）**：真实 Docker 中由 root 先在卷里放入部分文件模拟上次宿主→卷同步中断；宿主仍有 canonical/keep 文件且 `workspace_authoritative_at` 为空。恢复不再默认“卷优先”，以宿主完整投影覆盖，部分卷文件不得进入宿主或最终卷。真实模型 live 场景见 §3；FIFO 是独立的进程内纯逻辑检查。
 
-### 2.4 四个纯逻辑检查（v2.6 新增三个）
+### 2.4 五个纯逻辑/配置检查（v2.6 新增三个，v2.7 新增一个）
 
 1. **Environment 配置校验**：纯 normalize 检查，不启动容器；接受合法包与脚本、拒绝超 64 KiB、非法选项、超过 128 项、保留管理器/`self_hosted` 非空，并验证部分更新合并。真实 HTTP 落库见契约第 13 项。
 2. **恢复检查点规划**：只接受完整连续的 assistant `tool_calls` 与唯一匹配 tool 响应；拒绝缺调用、重复/错配 call id、悬空结果、partial/final 消息，不能把半截结果算成完成步骤。
 3. **关闭宽限等待**：验证 `waitForTasksWithGrace` 在任务完成、空集、超时截止与范围 clamp 下有界返回；是等待工具函数测试，不是线上长时间停机保证。
 4. **SQLite statement cache**：验证命中/未命中、最多 256 条、FIFO 淘汰与统计，不替代高并发数据库压测。
+5. **FIFO 准入闸门（v2.7 新增）**：验证上限、最早等待者先得、release 直接移交不插队、close 幂等唤醒等待者 false、非法参数抛 RangeError；Runner 环境解析仅允许 1–64、非法回退 4。是进程内门逻辑测试，不是多节点压测。
 
 ## 3. 真实验收证据与规则
 
+- v2.7 真实模型 live：**同步中断恢复**在临时隔离服务用真实 Docker/OpenCode Go `deepseek-v4.1-flash`；第一轮发布后，第二轮在清卷后、复制前挂起，持久标记为空，真实 SIGKILL 后由新宿主从 canonical 恢复并完成，最终文件含保留首行与恢复标记。**有界并发**设置上限 2、三会话同时执行真实 Bash，189 次采样最大 running=2/queued=1，三 turn completed。详见 [同步中断 JSON](../evidence/v2.7.0-live-sync-interrupt-recovery.json)、[并发 JSON](../evidence/v2.7.0-live-bounded-concurrency.json) 与 [架构第 11 节](../architecture/sandbox-runtime.md)。避免与 v2.6 的“有权威标记、从卷抢救”混为同一场景。
 - 可复现的脚本输入与明确停止条件；真实模型最终叙述只作记录，**状态、文件与账本以机械观测为准**。
 - v2.6 故障演练：live `sess_a3b686cdbf90f86de7b0ace1` / Agent `agent_77ffcc9edb06566197227a40` / `opencode-go:deepseek-v4.1-flash`。第 1 步 Bash 写 `STEP1_DONE_V26DRILL_mxvj9ztu` 成功，执行第 2 步 `sleep 90` 时对宿主 Node 进程发 SIGKILL。容器/卷仍在，宿主投影没有步骤 1 文件。重启恢复日志显示 `resume after 1 completed step(s), discarded 1 partial message(s)`、`recovery salvaged named-volume workspace ... before host sync`、`resumed_steps=1 assets=reused`。同一容器 id/startedAt、restartCount 0，恢复后只重做被打断的步骤 2，再执行步骤 3；最终宿主文件里步骤 1 与步骤 3 标记各 1 次。同 Turn 最终 completed、attempts=2、6 次模型调用合计 0.19 credits、input 10,129/output 792、32 个事件。模型的最终文字错误宣称“没有发生中断”；不采信这段自述，报告如实记录机械证据。
 - v2.5 live：新环境 pip `six==1.16.0`，三轮 14 次调用/12 个成功工具/0 工具或会话错误/0.80 credits；前两轮同容器跳过 setup/startup，空闲删容器后第三轮重装重跑、旧 `/data` 文件仍在。它是空闲重建演练，不是 v2.6 的宿主 SIGKILL。
@@ -66,4 +69,4 @@
 
 `docs:check` 解析相对链接、围栏、必需入口、图示 manifest、PNG 尺寸、SVG 元数据、疑似密钥和归档标记；`docs:diagrams` 只负责按 manifest 重渲。**机械绿灯不能证明图意/语义正确或没有泄漏**，每次仍需人工抽检关键版本事实与图片。Rust/Node/浏览器/数据库版本与依赖哈希在构建时读取；当前最终数字见验收报告，旧冻结核验值保存在[文档校验报告](../history/validation-report.md)。
 
-**没有做的验证**：多节点/多副本 HPA 或 SLA、长时间满载压测、真实多租户渗透、全 30 个 chat 模型逐项 E2E、每工具独立 VM、Docker daemon 完全挂死下的强制恢复、跨卷写入的原子事务保证。v2.6 的崩溃一致性是**至少一次 + 可验证的常见点恢复**，不是 exactly-once。
+**没有做的验证**：多节点/多副本 HPA 或 SLA、长时间满载压测、真实多租户渗透、全 30 个 chat 模型逐项 E2E、每工具独立 VM、Docker daemon 完全挂死下的强制恢复、跨卷写入的原子事务保证、所有同步中断点的完整状态空间、跨机共享准入。v2.7 是持久权威标记 + 进程内 FIFO 有界准入；恢复仍是**至少一次 + 可验证的常见点**，不是 exactly-once。

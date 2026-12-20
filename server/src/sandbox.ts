@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { DATA_DIR, WORKSPACES_DIR, get } from './db.ts';
+import { DATA_DIR, WORKSPACES_DIR, get, run } from './db.ts';
 import { AppError, sleep, now } from './util.ts';
 
 const pexec = promisify(execFile);
@@ -21,6 +21,25 @@ export type SandboxInfo = { session_id: string; container: string; status: 'runn
 export function sandboxName(sessionId: string): string { return 'yc-sbx-' + sessionId.replace(/[^a-zA-Z0-9_.-]/g, '-'); }
 export function workspaceDir(sessionId: string): string { return path.join(WORKSPACES_DIR, sessionId); }
 export function sandboxVolumeName(sessionId: string): string { return 'yc-vol-' + sessionId.replace(/[^a-zA-Z0-9_.-]/g, '-'); }
+
+/** The session volume is authoritative from a completed host-to-sandbox copy until a later successful export. */
+export function markSandboxVolumeAuthoritative(sessionId: string): void {
+  run('UPDATE sessions SET workspace_authoritative_at = ? WHERE id = ?', now(), sessionId);
+}
+
+/** Called BEFORE a destructive volume overwrite, or AFTER a successful volume-to-host publication. */
+export function clearSandboxVolumeAuthoritative(sessionId: string): void {
+  run('UPDATE sessions SET workspace_authoritative_at = NULL WHERE id = ?', sessionId);
+}
+
+/** Deterministic crash-test hook. It is inert unless the operator explicitly starts a test process with these env vars. */
+async function holdSyncFailpoint(sessionId: string, point: string): Promise<void> {
+  if (process.env.YANGCLOUD_TEST_SYNC_FAILPOINT !== point) return;
+  const target = process.env.YANGCLOUD_TEST_SYNC_SESSION;
+  if (target && target !== sessionId) return;
+  console.warn('[sandbox] test sync failpoint reached: ' + point + ' session=' + sessionId);
+  await new Promise<void>(() => { /* hold here until the test process is SIGKILLed */ });
+}
 
 async function docker(args: string[], timeout = DOCKER_TIMEOUT): Promise<{ stdout: string; stderr: string }> {
   const r = await pexec('docker', args, { timeout, maxBuffer: 8 * 1024 * 1024, killSignal: 'SIGKILL' });
@@ -52,6 +71,7 @@ export async function syncHostToSandbox(sessionId: string, name: string): Promis
   const dir = workspaceDir(sessionId); fs.mkdirSync(dir, { recursive: true });
   relaxHostPermissions(dir);
   await docker(['exec', name, 'bash', '-lc', 'find /data -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +'], 30000);
+  await holdSyncFailpoint(sessionId, 'after-volume-clear-before-host-copy');
   await docker(['cp', dir + '/.', name + ':/data'], 60000);
   // Runtime runs as container root with only CHOWN/SETUID/SETGID/DAC_OVERRIDE/KILL; tools run as uid 1000. KILL lets the trusted supervisor terminate its own uid-1000 process groups, never host processes.
   // chmod requires file ownership (or CAP_FOWNER, which we deliberately do not grant): temporarily
@@ -91,16 +111,16 @@ export async function sandboxVolumeExists(sessionId: string): Promise<boolean> {
 /** `preserveExistingData` is used only when salvaging an interrupted turn: it leaves the named /data volume
  * untouched, including when a replacement container is started for an old revision, so the caller can
  * publish the sandbox's latest files before any host-to-sandbox copy. */
-export async function ensureSandbox(sessionId: string, options: { preserveExistingData?: boolean } = {}): Promise<SandboxInfo> {
+export async function ensureSandbox(sessionId: string, options: { preserveExistingData?: boolean; syncOnStart?: boolean } = {}): Promise<SandboxInfo> {
   const existing = starts.get(sessionId); if (existing) await existing;
   else {
-    const p = startSandbox(sessionId, !!options.preserveExistingData).finally(() => starts.delete(sessionId));
+    const p = startSandbox(sessionId, !!options.preserveExistingData, options.syncOnStart !== false).finally(() => starts.delete(sessionId));
     starts.set(sessionId, p); await p;
   }
   return getSandboxInfo(sessionId);
 }
 
-async function startSandbox(sessionId: string, preserveExistingData = false): Promise<void> {
+async function startSandbox(sessionId: string, preserveExistingData = false, syncOnStart = true): Promise<void> {
   const ses = get('SELECT s.id, s.environment_id, e.image, e.cpu, e.memory_mb, e.network FROM sessions s LEFT JOIN environments e ON e.id = s.environment_id WHERE s.id = ?', sessionId);
   if (!ses) throw new AppError(404, 'Session 不存在。', { code: 'session_not_found' });
   const name = sandboxName(sessionId); const running = await dockerQuiet(['inspect', '--format', '{{.State.Running}}', name]);
@@ -133,7 +153,7 @@ async function startSandbox(sessionId: string, preserveExistingData = false): Pr
   if (chk.stdout.trim() !== 'true') throw new AppError(503, '沙箱容器已创建但未能运行。请检查 Docker Desktop 后重试。', { code: 'sandbox_unavailable' });
   // Legacy tools may still say /workspace. Keep it as an alias to the canonical /data workdir.
   await docker(['exec', '--user', '0:0', name, 'sh', '-c', 'rm -rf /workspace && ln -s /data /workspace'], 10000);
-  if (!preserveExistingData) await syncHostToSandbox(sessionId, name);
+  if (!preserveExistingData && syncOnStart) await syncHostToSandbox(sessionId, name);
 }
 
 export async function removeSandbox(sessionId: string): Promise<void> { await dockerQuiet(['rm', '-f', sandboxName(sessionId)]); }

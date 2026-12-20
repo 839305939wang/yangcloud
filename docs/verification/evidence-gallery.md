@@ -1,14 +1,23 @@
 # 证据图库
 
-> 2026-12-20 · v2.6.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-20 · v2.7.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **57 件原始证据 = 42 PNG + 3 JPEG + 12 JSON**；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **59 件原始证据 = 42 PNG + 3 JPEG + 14 JSON**；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
 ![v2.5.0 真实控制台环境页：新环境卡片与 v2.5 侧栏](../evidence/v2.5.0-environment-console.jpg)
 
 *当前代表作：v2.5.0 真实浏览器控制台。验收者通过页面创建含 pip 包与 setup/startup 脚本的 cloud Environment；该配置随后由真实 Docker + OpenCode Go 模型三轮运行验证。此图是环境配置页的证据，真实运行工具/用量与恢复事实见下方 JSON。*
+
+## v2.7.0 权威工作区同步中断与有界并发
+
+| 原始文件（JSON） | 机械观测与解读 |
+| --- | --- |
+| [v2.7.0-live-sync-interrupt-recovery.json](../evidence/v2.7.0-live-sync-interrupt-recovery.json) | 隔离临时 DB/服务、真实 Docker、OpenCode Go `deepseek-v4.1-flash`。第一轮完成后，第二轮在清卷后宿主→卷复制前由测试故障点停住且无权威标记；真实 SIGKILL 宿主。被杀前宿主 canonical 文件完好、容器卷已清空、第二轮无模型/工具/完成事件。新宿主启动自动恢复同一 turn，复用同容器，最终宿主与卷文件有序保留首行并追加恢复标记，marker 空、session idle。两个完成 turn 的报告总账 0.10 credits；调试另耗不计入证据。 |
+| [v2.7.0-live-bounded-concurrency.json](../evidence/v2.7.0-live-bounded-concurrency.json) | 隔离服务上限 2、真实 Docker + 真实模型，A/B/C 三会话各自 Bash 写包含 uid=1000 的文件、等待约 3 秒、再次追加后完成。189 次约 80ms SQLite 采样最大 running=2/queued=1，第三个会话等待约 7.7 秒后在 B 释放时开始；三独立容器、三轮各完成一次、无失败/重排；真实宿主投影每个含对应三步标记一次；报告合计 0.13 credits；临时容器、卷和数据根清理。 |
+
+两项是 **v2.7.0 新能力**的 live 证据，仍是至少一次、单机 Docker、单宿主进程级准入；不是 SLA、多节点调度或全崩溃点形式化证明。自动真实 Docker 的 15 项 Runtime 断言见验收报告；下方 v2.6 的卷优先恢复是另一种有权威标记场景，不能混同。
 
 ## v2.5.0 Environment 配置与真实生命周期
 

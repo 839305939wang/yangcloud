@@ -1,6 +1,6 @@
 # 数据模型：租户内的对象、约束与账本
 
-> 当前参考 **v2.6.0**（数据模型页基线 v2.2.0；v2.3 增技能版本、v2.4/v2.5 增执行与环境字段、v2.6 增恢复与性能机制但不增业务表，ERD 仍只画核心实体）· 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[运行时流程](./runtime-flows.md)、[API 参考](../reference/api.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)。
+> 当前参考 **v2.7.0**（数据模型页基线 v2.2.0；v2.3 增技能版本、v2.4/v2.5 增执行与环境字段、v2.6 增恢复与性能机制、v2.7 增会话权威工作区标记，均不新增业务表，ERD 仍只画核心实体）· 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[运行时流程](./runtime-flows.md)、[API 参考](../reference/api.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)。
 > 唯一结构真相是 server/src/db.ts 的建表与迁移逻辑；本页解释对象关系与重要不变量。
 
 ![数据模型 ERD：工作区、身份、Agent、Session、Turn、事件、账本、部署与 Webhook](../diagrams/13-data-model.png)
@@ -50,6 +50,7 @@ API 中还出现 workspace/member 的对外投影（AuthStatus 等），不由�
 - 身份/归属：id（sess_…）、workspace_id、agent_id、environment_id、memory_store_id、title、metadata、vault_ids、resources、environment_variables 等。
 - 配置快照：agent_snapshot、agent_version、model、budget（JSON，type limit + max_credit_cost）。
 - 状态：status（idle/running/rescheduling/terminated）、archived_at、deleted_at、stop_reason（JSON 或空）、created_at、updated_at、last_message_at、last_message_time 等。
+- v2.7 同步权威标记：`workspace_authoritative_at TEXT NULL`（增量迁移，不在公开 Session 响应中）。非空表示 named volume 已被完整写入宿主投影或被保存为轮末可信权威，崩溃恢复先抢救卷；空表示卷未被交付为权威，恢复以完整宿主投影为准。同步清卷前清标记，写入/选择卷后设标记，完整投影回宿主成功才清零；失败保留标记不冒称一致。它不是分布式锁或跨节点共识。
 - 统计：active_seconds、model_credits、sandbox_runtime_credits、tool_credits、total_credits、input_tokens、output_tokens。对外 Session usage 由这些投影；total 是权威快照。
 - 索引：workspace/session 的查询走按 session、时间、归档等组合；id 是主键。
 
@@ -95,7 +96,7 @@ API 中还出现 workspace/member 的对外投影（AuthStatus 等），不由�
 
 ## 6. 非数据库状态与保留
 
-- **文件工作区**：v2.5.0 起每 Session 的 `/data` → Docker named volume `yc-vol-xxx`（`/workspace` 是 `/data` 的兼容符号链接），控制台 Files API 读写在宿主 `data/workspaces/<session_id>/`，在 turn 边界同步，不是实时视图。数据库只存引用/事件，不存普通文件内容。
+- **文件工作区**：v2.5.0 起每 Session 的 `/data` → Docker named volume `yc-vol-xxx`（`/workspace` 是 `/data` 的兼容符号链接），控制台 Files API 读写在宿主 `data/workspaces/<session_id>/`，在 turn 边界同步，不是实时视图。v2.7 用上述权威标记区分同步未完成的卷与轮末可信卷；宿主投影通常是同步起点/终点，但中断且带标记时需先抢救卷。数据库只存配置、标记、引用与事件，不存普通文件内容。
 - **请求日志**：data/logs/requests-YYYY-MM-DD.log JSONL，默认 14 天，有界扫描（默认 20000 行/16MiB），不入 SQLite；/observability 聚合瞬时来源于日志文件与数据库。详情[观测架构](./observability.md)。
 - **模型密钥**：环境变量或只读 credential 文件，不入表、不入日志/前端响应。
 - **知识库原件/调研**：docs/ 下为仓库文档，不是运行时数据。

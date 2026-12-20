@@ -1,15 +1,16 @@
-# 沙箱中心化 Agent Runtime（v2.6.0 当前口径：容器运行时、Environment 与恢复）
+# 沙箱中心化 Agent Runtime（v2.7.0 当前口径：容器运行时、Environment、恢复与准入）
 
-> 当前实现 **v2.6.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[运行时流程](./runtime-flows.md)、[安全模型](../reference/security-model.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)、[ADR-0018](../decisions/0018-environment-lifecycle.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)。
+> 当前实现 **v2.7.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[运行时流程](./runtime-flows.md)、[安全模型](../reference/security-model.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)、[ADR-0018](../decisions/0018-environment-lifecycle.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)。
 
-这一页第 1–8 节主体是 v2.4.0 沙箱中心化设计，已随 v2.5.0 修订当前路径、revision、能力面与测试计数；**Environment 生命期详细契约以第 9 节、[ADR-0018](../decisions/0018-environment-lifecycle.md) 为准；v2.6 的崩溃恢复、资产缓存、事务边界与关闭宽限以第 10 节、[ADR-0019](../decisions/0019-performance-stability-recovery.md) 为准**。旧版图 6/7（v2.3 场景）是历史对照，旧 v2.4/v2.5 验收证据保留为历史。
+这一页第 1–8 节主体是 v2.4.0 沙箱中心化设计，已随 v2.5.0 修订当前路径、revision、能力面与测试计数；**Environment 生命期详细契约以第 9 节、[ADR-0018](../decisions/0018-environment-lifecycle.md) 为准；v2.6 的崩溃恢复、资产缓存、事务边界与关闭宽限以第 10 节、[ADR-0019](../decisions/0019-performance-stability-recovery.md) 为准**。**v2.7 的 SQLite 工作区权威 marker、同步中断恢复与 FIFO 有界准入以第 11 节、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md) 为准**。旧版图 6/7（v2.3 场景）是历史对照，旧 v2.4/v2.5/v2.6 验收证据保留为历史。
 
-## 0. v2.5.0 变更速览
+## 0. v2.5.0 基准与 v2.7.0 当前速览
 
 - 容器 revision 为 **5**；canonical 工作目录改为 `/data`，`/workspace` 在当前沙箱中是 `/data` 的符号链接，命名卷挂载在 `/data`。宿主投影路径 `data/workspaces/<sid>/` 不变。
 - 容器根文件系统可写，不再使用 `--read-only`，以便包管理器向镜像层安装 apt/pip/npm 包。`/tmp` 与 `/opt/yangcloud` 仍为独立 tmpfs；root Runtime/包安装、uid1001 Environment 脚本、uid1000 工具三者职责分开。
-- 每轮 Runtime 启动前，Supervisor 依次 ensure → 陈旧进程清理 → 宿主投影同步入卷 → `prepareSandboxEnvironment` → 安装本轮 Runtime/Skill 资产及启动 Runtime；准备失败分类见第 9 节。
-- v2.6.0 保留 revision 5 的容器与环境契约，新增：完整工具轮检查点、仅中断 turn 的卷优先抢救、事件/chat/usage 原子事务、Runtime/Skill 临时资产内容指纹复用、SQLite 有界语句缓存及关闭宽限。当前真实故障证据为 [v2.6.0 宿主 SIGKILL 恢复](../evidence/v2.6.0-live-host-crash-recovery.json)；v2.5.0 三轮环境生命周期与 v2.4 证据保留为历史。
+- v2.7 每轮 Runtime 启动前的控制面步骤：先依据持久 marker 决定卷或宿主权威并执行抢救/同步 → `ensureSandbox`（关闭隐式重复复制）→ 清理陈旧进程 → 按需首次从卷抢救 → `prepareSandboxEnvironment` → 按指纹安装本轮 Runtime/Skill 资产 → 启动 Runtime；并发 turn 需先获 FIFO 闸门槽位（默认 4），流程与故障语义见第 11 节。
+- v2.6.0 保留 revision 5 的容器与环境契约，新增：完整工具轮检查点、仅中断 turn 的卷优先抢救、事件/chat/usage 原子事务、Runtime/Skill 临时资产内容指纹复用、SQLite 有界语句缓存及关闭宽限。真实故障证据：[v2.6.0 宿主 SIGKILL 恢复](../evidence/v2.6.0-live-host-crash-recovery.json)。
+- v2.7.0 保留上述格式，新增 `sessions.workspace_authoritative_at` 持久权威标记、同步 failpoint 下的恢复规则、进程级默认 4 的 FIFO 并发闸门与排队取消优先处理；真实证据：[同步中断恢复](../evidence/v2.7.0-live-sync-interrupt-recovery.json)、[有界并发](../evidence/v2.7.0-live-bounded-concurrency.json)。旧 v2.4/v2.5 验收证据保留为历史。
 
 ## 1. 全景
 
@@ -19,13 +20,14 @@
    ▼
 宿主 Node 控制面（Express 5 + SQLite WAL + request JSONL）
    ├─ auth / tenant / console / cloud API / events / webhooks / observability
-   ├─ runner.ts  ← 仅控制面贡献者：持久化 turn/事件/上下文/计费，解析 binding
+   ├─ runner.ts  ← 控制面：持久化 turn/事件/上下文/计费，解析 binding；FIFO 闸门准入
    ├─ runtime-supervisor.ts
-   │     1) ensureSandbox(sessionId)
-   │     2) syncHostToSandbox → /data volume
+   │     0) 按 workspace_authoritative_at 决定卷/宿主权威；更新持久 marker
+   │     1) ensureSandbox(sessionId, {preserveExistingData, syncOnStart:false})
+   │     2) 有 marker：先 syncSandboxToHost 抢救；否则 syncHostToSandbox
    │     3) prepareSandboxEnvironment（新容器：包/setup/startup）
    │     4) installRuntimeAssets → /opt/yangcloud（root-only，tmpfs）
-   │     4) docker exec -i --user 0:0 … node agent-runtime.mjs
+   │     5) docker exec -i --user 0:0 … node agent-runtime.mjs
    │        stdin init/cancel JSON   stdout events JSON
    │
    ├─ Model Gateway（内部 HTTP /v1/chat，仅宿主有真实 provider key）
@@ -35,7 +37,7 @@
 Docker 容器 yc-sbx-<sessionId>（每 Session 一个）+ named volume yc-vol-<sessionId>
    ├─ /opt/yangcloud/agent-runtime.mjs（root-only 只读、tmpfs）
    ├─ /opt/yangcloud/skills/<directory>/（每轮绑定版本安装、只读）
-   ├─ /workspace（读写卷；宿主 data/workspaces/<sessionId> 是轮末镜像投影）
+   ├─ /data（读写 named volume；/workspace 是指向 /data 的兼容链接；宿主 data/workspaces/<sessionId> 是轮末镜像投影）
    └─ Agent Runtime（容器内可信 Node：模型循环、工具分派、Skill 激活）
          ├─ Bash：降权 uid 1000 独立进程组，仅白名单环境，超时/取消杀组
          └─ Read / Write / Edit / Glob / Grep：同一容器工具文件系统与路径守卫
@@ -43,16 +45,16 @@ Docker 容器 yc-sbx-<sessionId>（每 Session 一个）+ named volume yc-vol-<s
 外部服务：OpenCode Go / DeepSeek 官方模型推理，只接收宿主 Gateway 发出的请求。
 ```
 
-**一句话：** 宿主拥有身份、状态与密钥；沙箱拥有本轮模型循环、工具执行、技能文件；模型推理是外部网络依赖。
+**一句话：** 宿主拥有身份、状态、调度准入、密钥与持久权威标记；沙箱拥有本轮模型循环、工具执行、技能文件；模型推理是外部网络依赖。
 
 ## 2. 组件与职责
 
 | 组件 | 源文件 | 本轮职责 | 明确不做 |
 |---|---|---|---|
 | Cloud/Console API | `server/src/routes/`、`auth.ts`、`tenant.ts` | Cookie/Bearer 认证、工作区作用域、生命周期与读取 | 不执行模型工具 |
-| Runner | `server/src/runner.ts` | 领取 queued turn、冻结配置、签发 capability、消费协议事件、写 events/chat/usage | v2.4 后不直接调用 provider、不直接读写工作区文件 |
+| Runner | `server/src/runner.ts`、`concurrency-gate.ts` | 经 FIFO 有界闸门领取 queued turn、冻结配置、签发 capability、消费协议事件、写 events/chat/usage；按权威标记请求保护 | v2.4 后不直接调用 provider、不直接读写工作区文件；不是跨进程调度器 |
 | Model Gateway | `server/src/model-gateway.ts` | 验 capability、强制模型 key、将沙箱里的模型请求转为宿主 `streamChat` | 不暴露真实 key、不开放任意宿主代理 |
-| Supervisor | `server/src/runtime-supervisor.ts` | 启动沙箱、装 runtime/技能资产、NDJSON 双向管道、墙钟/取消强杀、轮末同步 | 不把 provider key 或 turn capability 通过 Docker args 透传 |
+| Supervisor | `server/src/runtime-supervisor.ts` | 按权威标记选择抢救或覆盖、启动沙箱、安装资产、NDJSON 双向管道、墙钟/取消强杀、轮末发布后才清 marker | 不把 provider key 透传；不把内存 recovered 集合当持久权威 |
 | Runtime | `sandbox/runtime/agent-runtime.mjs` | 容器内系统提示、模型循环、工具定义/派发、Skill 工具、重试/预算 | 不持久化业务账本；不长期持有宿主 provider key |
 | Sandbox 设施 | `server/src/sandbox.ts`、`environment-bootstrap.ts`、`sandbox/Dockerfile`、`sandbox/build.sh` | 容器/卷创建、可写根支持装包、tmpfs、Environment 引导、资产搬运、按实例清理 | 不宣称 VM 级隔离或跨主机调度 |
 | 技能服务 | `server/src/services/skill-service.ts`、`skill-package.ts` | 不可变版本快照、安全解包、冻结绑定 | 不把正文预先全部灌给模型 |
@@ -61,12 +63,12 @@ Docker 容器 yc-sbx-<sessionId>（每 Session 一个）+ named volume yc-vol-<s
 
 | 路径 | 介质/属性 | 写入者与用途 |
 |---|---|---|
-| `/workspace` | Docker named volume，uid 1000 可写 | Agent 产出；每轮开始从宿主投影复制入卷，结束从卷复制回宿主投影；Files API 读写投影 |
+| `/data`（`/workspace` 是同容器链接） | Docker named volume，uid 1000 可写 | Agent 产出；常规轮开始从宿主投影复制入卷，结束从卷复制回宿主投影；Files API 读写投影。v2.7 以持久 marker 判断崩溃中断后的副本权威 |
 | `/opt/yangcloud` | 独立 tmpfs，`rw,nosuid,nodev,exec,size=96m`；容器实例结束清除 | runtime 与技能派生物，启动后回收 root-only 只读 |
 | `/opt/yangcloud/agent-runtime.mjs` | root:root、0400（由宿主导入到 tmpfs） | Runtime 代码，仅可信 root runtime 可读；降权工具子进程不可读 |
 | `/opt/yangcloud/skills/<dir>/` | 只读、目录逐项解包校验 | 绑定技能 `SKILL.md`、模板、辅助脚本；技能工具能列/读已激活技能文件，Bash 可执行已安装脚本（若脚本权限允许） |
 | `/tmp` | tmpfs，`nosuid,nodev,exec,size=128m` | 临时文件；退出容器回收 |
-| 容器根 `/` | `--read-only` | 命令不能修改系统镜像层；阻止持久化篡改 |
+| 容器根 `/` | 可写（v2.5 起移除 `--read-only`） | 受信 root 为 Environment 安装 apt/pip/npm 包；安装层随容器重建丢失；不再是只读隔离 |
 
 安装流程：宿主在临时 staging 中写入 Runtime，并对去重后的可用绑定逐个读取不可变版本归档 → `extractSkillArchive` 验证条目路径、目录名、大小与 `SKILL.md` → 按白名单设置文件权限（脚本/可执行条目）→ tar 通过 `docker exec -i --user 0:0 … tar -xf -` 写入 `/opt/yangcloud` → chown/chmod 只读。下一步 Runtime 才被启动。宿主临时资产生命周期为单 turn，结束清理。这里加载的是模型这次可见的绑定版本；并非整个工作区所有启用技能自动安装。
 
@@ -92,19 +94,20 @@ API                  Runner            Supervisor        Docker Sandbox / Runtim
  │                     ├─── sync volume → host projection、收进程/清理退出 ─────────────────────►│                 │
 ```
 
-实际实现中模型流、工具结果与 SSE 以 stdout 的协议帧为驱动，上图为职责顺序；并非每个 delta 都单独持久化（最终正文/tool_calls 才进 events/chat）。同一模型响应中可能包含文本与多个工具调用；没有工具调用时进入完成分支，有调用则执行后继续模型循环。预算检查在模型调用前，因此一次已发出调用可能让累计值超过软上限。
+实际实现中模型流、工具结果与 SSE 以 stdout 的协议帧为驱动，上图为职责顺序；并非每个 delta 都单独持久化（最终正文/tool_calls 才进 events/chat）。同一模型响应中可能包含文本与多个工具调用；没有工具调用时进入完成分支，有调用则执行后继续模型循环。预算检查在模型调用前，因此一次已发出调用可能让累计值超过软上限。v2.7 在进入该流程前还需获 Runner 进程内的 FIFO 闸门槽位；真实并发由守卫限制，不由沙箱数自动保证。
 
 ### 4.1 Runtime 协议（受控内部通道）
 
 - 宿主 → 容器 stdin：仅 `init`（含工作区、已解析技能与模型名、allowed tools、预算、上下文消息、gateway URL/token 等）与 `cancel`。`YANGCLOUD_RUNTIME_TOKEN` 由 `docker exec -e` 传给根进程用于本 turn 进程清理，不是 Model Gateway capability；二者职责分开。
 - 容器 stdout → 宿主 supervisor：`model_start`、`model_delta`、`model_result`、`model_failed`、`reschedule`、`resume`、`tool_use`、`tool_result`、`done`。宿主把这些翻译为既有事件与状态，而不是把容器 stdout 当可信事件账本。stderr 仅限诊断并按需截断，不写密钥。
 - NDJSON 行定向解析和 timeout：supervisor 设有墙钟（默认 30 分钟，`YANGCLOUD_RUNTIME_WALL_MS` 最少 30 秒）与取消 aborter；超时先取消，宽限后扫描 runtime token 强杀，再清理 uid 1000 工具进程。进程组的 Bash 超时/取消由 Runtime 内部同时终止。
+- v2.7 启动前切换工作区权威：`markSandboxVolumeAuthoritative` 只在卷被选为抢救源或已完整复制入卷后调用；宿主→卷覆盖前先 `clearSandboxVolumeAuthoritative`。supervisor 传入 `syncOnStart:false` 避免 `ensureSandbox` 内隐式再复制一次；仅 `syncSandboxToHost` 发布成功后清 marker。若发布/抢救失败则保留 marker 并返回同步错误，下一次仍从卷读取。
 
 ### 4.2 工具在哪里执行
 
 | 工具 | 实际执行者 | 约束 |
 |---|---|---|
-| Bash | 容器内 Runtime spawn 子进程（uid/gid 1000、独立进程组） | 仅传入白名单环境，不继承 gateway/key；cwd `/workspace`；命令超时、取消时 TERM→短暂宽限→KILL；输出限长；尝试等机制由 Runtime 管理 |
+| Bash | 容器内 Runtime spawn 子进程（uid/gid 1000、独立进程组） | 仅传入白名单环境，不继承 gateway/key；cwd `/data`（`/workspace` 为入口链接）；命令超时、取消时 TERM→短暂宽限→KILL；输出限长；超时/取消机制由 Runtime 管理 |
 | Read / Write / Edit | 容器内 Runtime 的受限文件实现 | 路径解析/符号链接/边界检查，工具子进程 root 仍不等于安全沙箱；协议拒绝把宿主密钥或任意宿主路径作为文件访问面 |
 | Glob / Grep | 容器内 Runtime 直接遍历受限目录 | 跳过重型/隐藏无关目录，结果限长，只读技能与工作区；不调用宿主 fs 读取模型内容 |
 | Skill | 容器内 Runtime | 仅绑定名存在且版本已安装；首次激活正文附加到后续模型上下文，未激活不提前泄露完整正文；脚本可在只读技能目录下被 Bash 调用（若脚本权限允许），不因 Skill 调用自动任意执行所有脚本 |
@@ -120,9 +123,9 @@ API                  Runner            Supervisor        Docker Sandbox / Runtim
 
 ## 6. 生命周期、恢复与清理
 
-1. **首次 turn**：`ensureSandbox` 在当前实例按 session 去重；无镜像报 `sandbox_image_missing` 503 提示构建。默认镜像 `yangcloud-sandbox:latest`（Dockerfile Node 22 + bash/git/ripgrep 等），当前 proto Docker 容器而非 VM。
+1. **首次 turn**：`ensureSandbox` 在当前实例按 session 去重；无镜像报 `sandbox_image_missing` 503 提示构建。默认镜像 `yangcloud-sandbox:latest`（Dockerfile Node 22 + bash/git/ripgrep 等），当前是 Docker 容器而非 VM。无 marker 时以宿主投影初始化卷，完整复制成功后写入持久 authority marker。
 2. **后续 turn**：容器若在运行且 revision 匹配则复用；模型历史、事件和用量在宿主 SQLite 持久化，工作文件从卷在轮末同步，再开始下一轮前从宿主投影同步回卷。
-3. **服务重启**：`recoverTurns` 恢复中断的 turns；容器若已消失由下一 turn 重建（revision/instance label 不符会替换），技能/运行时重新安装。真实三轮证据确认：升级/重启后旧容器被 v2.4 新容器替换，先前文件仍能由 Runtime 内 Bash/Read 读取，并继续追加内容。
+3. **服务重启**：`recoverTurns` 恢复中断 turn；v2.7 是否从卷抢救由 SQLite `workspace_authoritative_at` 决定，不再依赖单进程内存的 recovered 集合。容器若已消失且卷存在，仍可先发布该卷；容器因 revision/instance label 不符被替换时保留其已选中的卷。真实 v2.5 三轮、v2.6 进程 SIGKILL 与 v2.7 同步中断 SIGKILL 证据分列各 ADR；旧 v2.4 三轮只证明当时升级重建行为。
 4. **取消**：API 设置 abort 后 Runner 通知 Supervisor，Supervisor 写 `cancel` 帧；超时/强制退出与 Runtime TERM/KILL 双保险，取消转为稳定 idle/stop_reason cancelled 并保留已发生 usage 的真实记录。
 5. **清理/隔离**：容器 label 含 `yangcloud.sandbox=1`、`yangcloud.instance=<hash>`、`yangcloud.session=<sid>`、`yangcloud.sandbox.revision=5`。清理只操作本实例且无对应活跃会话/归档孤儿，在超时前有界执行；测试的临时 DATA_DIR 与生产实例隔离。服务优雅退出时停止运行中的 turns 与资源；强杀后的异常容器由下次启动清理。历史残留卷可能仍存在，不能把未标明的卷全部当作测试孤儿删除。
 
@@ -143,8 +146,8 @@ API                  Runner            Supervisor        Docker Sandbox / Runtim
 
 ## 8. 验证锚点与限制
 
-- `pnpm verify`（最终输出见验收报告）：严格类型检查；25 项 HTTP/DB 合同、9 项 Skill/快照/隔离测试、**8 项 Runtime 套件测试（7 项真实 Docker 集成场景：六工具/技能隔离、软预算、取消、生命周期回收 4 项，以及包/setup/startup 生命周期 3 项；另有 1 项不启动容器的 Environment 纯配置校验）**；架构模块边界（103 个 TS/TSX 模块、0 本层循环、0 分层违规）与 Vite 生产构建。Runtime 测试在隔离临时 DB/端口/脚本化 Gateway 下运行，能证明真实 Docker 文件权限、技能脚本、六大工具、取消与协议，不是对真实模型质量或 provider 安全的独立证明。
-- 真实模型 E2E（会话 `sess_87edba4309baab187d0a5350`，OpenCode Go DeepSeek-V4.1-Flash，三轮累计 0.67 credits）：见 [前两轮 JSON](../evidence/v2.4.0-real-sandbox-runtime.json)、[恢复后第 3 轮 JSON](../evidence/v2.4.0-real-recovery.json) 与 [真实控制台截图](../evidence/v2.4.0-real-sandbox-session.jpg)。只能对应当前模型目录代表与提供的预算/镜像配置，不宣称所有 30 个可用 chat 模型逐一实测。
+- `pnpm verify`（v2.7.0 最终口径）：严格类型检查；25 项 HTTP/DB 合同、9 项 Skill/快照/隔离测试、**15 项 Runtime 套件测试（10 项真实 Docker 集成场景，另有 5 项不依赖容器的逻辑/配置校验：Environment normalize、检查点规划、关闭宽限、SQLite 语句缓存、FIFO 准入）**；架构模块边界（106 个 TS/TSX 模块、0 本层循环、0 分层违规）与 Vite 生产构建。Runtime 测试在隔离临时 DB/端口/脚本化 Gateway 下运行，不调用真实模型、不花 provider 额度；能证明真实 Docker 文件权限、技能脚本、工具、取消、恢复与协议，不是对模型质量或 provider 安全的独立证明。v2.4 历史基线为 8 项 Runtime、103 模块；v2.7 另增权威同步及 FIFO 闸门单测。
+- 真实模型 E2E：v2.4 三轮（OpenCode Go DeepSeek-V4.1-Flash，累计 0.67 credits）见 [前两轮 JSON](../evidence/v2.4.0-real-sandbox-runtime.json)、[恢复后第 3 轮 JSON](../evidence/v2.4.0-real-recovery.json) 与 [真实控制台截图](../evidence/v2.4.0-real-sandbox-session.jpg)；v2.6 宿主 SIGKILL 见 [恢复 JSON](../evidence/v2.6.0-live-host-crash-recovery.json)；v2.7 同步中断与有界并发见第 11 节。以上只代表该模型与对应配置，不宣称所有 30 个可用 chat 模型逐一实测。
 - 未验收清单与后续优先级见 [边界与路线](../history/roadmap-and-limits.md)。第 1–8 节所指容器为本机 Docker 共享内核隔离；公有云级隔离需另行加固 Runtime/内核层并重新做威胁建模。
 
 ## 9. v2.5.0 Environment：包、Setup 与 Startup 生命周期
@@ -256,3 +259,39 @@ Runner 宿主                               SQLite WAL (单库)
 ### 10.4 真实故障演练与边界
 
 2026-12-20 生产实例的隔离会话中，OpenCode Go deepseek-v4.1-flash 先通过 Bash 在 /data/recovery-ledger.txt 成功写入一个 STEP1 标记，再执行 sleep 90；验收者在工具运行中 SIGKILL 宿主。重启前宿主投影目录为空，旧容器卷仍有 STEP1。重启同版本进程后日志明确 resume after 1 completed step(s), discarded 1 partial message(s) 与卷抢救；同容器 id/startedAt 保持；旧 Runtime/工具进程被清；Runtime 复用资产并重做被中断步骤。最终两标记各 1 次、turn completed attempts=2，6 次真实模型调用共 0.19 credits（崩溃前 2 次，恢复后 4 次），以 end_turn 结束。模型最终自然语言误称未中断，故以 [原始证据 JSON](../evidence/v2.6.0-live-host-crash-recovery.json)、两段日志、事件与文件为准。只代表一个模型，不证明任意崩溃点都无重复。
+
+## 11. v2.7.0 工作区权威协议与有界准入
+
+### 11.1 持久权威不是内存推测
+
+同一会话有两个工作区副本：宿主 `data/workspaces/<sid>`（Files API 投影）与命名卷 `/data`。v2.7 在 `sessions` 增加可空 `workspace_authoritative_at`：非空表示卷已被选作恢复源或已从宿主完整复制，直到下一次宿主→卷覆盖前，都应先尝试从卷发布；为空表示宿主是默认权威。它不是备份完成时间，也不替代轮内 at-least-once 检查点。
+
+| 时点 | 操作与理由 |
+| --- | --- |
+| 正常新一轮，无标记 | 清标记（幂等）→ ensure 且 `syncOnStart:false` → 清理旧进程 → 宿主复制到卷 |
+| 恢复请求且标记非空、卷存在 | 保留卷启动/复用 → 宿主同步**之前**写标记 → 将卷抢救到宿主；不能再先以宿主覆盖卷 |
+| 卷被销毁且无标记 | 不把“无卷”当成可抢救；以宿主投影重建并完整复制，成功后写标记 |
+| 轮末发布 | `syncSandboxToHost` 成功后标记 `published` 才尝试清标记；发布失败保留标记，下次优先抢救并向调用者报同步失败 |
+| 错误/取消 | 未写为卷权威时取消须清标记；被取消但已写入清理点时不得留下“无标记却已破坏宿主副本”的歧义 |
+
+初始化/轮末复制仍为整目录同步，Files API 仍操作宿主投影，不是实时共享挂载。新 turn 与恢复使用同一协议；`recoverWorkspace = Boolean(session.workspace_authoritative_at)` 由 SQLite 读取，不靠进程内集合。标记管理在 `server/src/sandbox.ts` 的 `markSandboxVolumeAuthoritative` / `clearSandboxVolumeAuthoritative`；选择与发布顺序在 `runtime-supervisor.ts`。
+
+为验证真实中断窗口，`sandbox.ts` 仅在显式测试环境变量 `YANGCLOUD_TEST_SYNC_FAILPOINT=after-volume-clear-before-host-copy` 且可选的 `YANGCLOUD_TEST_SYNC_SESSION=<sid>` 匹配时，在已清空卷、宿主副本未动且尚未复制时挂起该同步。不是外部 HTTP 接口，生产不得启用；故障点前后若进程被杀，卷中可能为空或无本轮文件，而持久标记仍为空，所以下一宿主必须以宿主投影恢复而非抢救空卷。
+
+### 11.2 真实同步中断恢复
+
+隔离临时 DB/端口/工作区/真实 Docker 与 OpenCode Go deepseek-v4.1-flash 的演练见 [v2.7.0 同步中断证据](../evidence/v2.7.0-live-sync-interrupt-recovery.json)。第一轮将 `PUBLISHED_BEFORE_HOST_CRASH_V27` 写入 `/data` 并成功发布；第二轮刚完成基线、进入宿主→卷同步时，脚本用测试故障点停在该窗口并无标记，随后真实 SIGKILL 临时宿主（不是正常 SIGTERM）。被杀前宿主投影仍是第一轮内容，卷已清空，第二轮没有模型调用、工具或完成事件。第三个全新宿主进程正常启动，`recoverPersistedTurns` 与 supervisor 识别无标记，以宿主恢复，同会话已运行容器复用完成第二轮，最终文件顺序为原第一行、`RECOVERED_AFTER_SYNC_INTERRUPT_V27`；无重复执行，标记清空。中止的临时服务不替代生产进程，所有临时容器/卷/数据目录均在收尾删除。
+
+### 11.3 FIFO 有界准入与背压
+
+`server/src/concurrency-gate.ts` 实现 `ConcurrencyGate`：名额满时入 FIFO 等待队列；release 直接移交最早等待者，不让新来者插队（避免微任务间隙的 barging）；`close()` 幂等，唤醒全部等待者返回 false，已有任务计入活动直至释放；默认上限 4，`YANGCLOUD_MAX_ACTIVE_TURNS` 可调 1–64，非法值回退 4。Runner 仍是单宿主进程，drain 在取得名额后再选最早 queued turn；排队等待超过 100ms 记录准入日志。关闭时停止接收、取消/唤醒等待并仅在关闭宽限内等待已有运行。
+
+这是**进程级**稳定性和公平性保护，不是分布式租约、持久优先级队列、资源隔离的替代或 SLA：服务重启会重新从 SQLite queued 状态公平竞争；已运行模型请求与工具仍占外部配额；不同宿主部署不共享该闸门。默认上限适用于本机自托管，不应把它宣传为云平台全局限流。
+
+真实隔离演练见 [有界并发证据](../evidence/v2.7.0-live-bounded-concurrency.json)：临时服务上限 2、真实 Docker、真实 OpenCode Go 模型、三个会话 A/B/C 各执行一次约 3 秒 Bash。采样 189 次，最大 running=2、最大 queued=1；C 在 B 完成同一毫秒级才开始，排队约 7.7 秒。三个 turn 均 `completed`、attempts=1，真实宿主投影各有且仅有一次区分大小写的标记与 `uid=1000`，各自独立容器 id，三个临时容器及卷全部清理。该实验证明窗口内准入上限与排队，不足以推出吞吐线性扩展或零超时。
+
+### 11.4 自动覆盖与未做的部分
+
+`tests/runtime.test.ts` 的 15 项 = **10 个真实 Docker 场景 + 5 个纯逻辑/配置检查**：v2.6 有 9 个 Docker 场景和 4 个非容器检查；v2.7 增一项真实 Docker“中断宿主→卷同步且无权威标记时恢复宿主镜像而非抢救部分卷”（由 root 在卷中造部分文件，再恢复），以及 FIFO 纯逻辑检查（上限、顺序、无插队、关闭唤醒、非法参数）。最终 `pnpm verify` 49 项通过（25 契约 + 9 Skill + 15 Runtime），模块 106、架构 0 违规。
+
+未做：跨主机分布式调度/租约、每个沙箱磁盘 I/O 配额、工作区增量同步、POSIX 原子目录发布、精确一次计费/工具副作用、对外故障注入接口。状态机及取舍详见 [ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)。

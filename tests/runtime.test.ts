@@ -17,11 +17,12 @@ const { createSkill, appendSkillVersion, resolveBoundSkills } = await import('..
 const { runWithContext } = await import('../server/src/tenant.ts');
 const { newSessionFromBody } = await import('../server/src/services/session-service.ts');
 const { runSandboxRuntime } = await import('../server/src/runtime-supervisor.ts');
-const { removeSandbox, ensureSandbox, cleanupOrphanSandboxes, sandboxName, sandboxVolumeName, workspaceDir, readSandboxFile, SANDBOX_INSTANCE } = await import('../server/src/sandbox.ts');
+const { removeSandbox, ensureSandbox, cleanupOrphanSandboxes, sandboxName, sandboxVolumeName, workspaceDir, readSandboxFile, SANDBOX_INSTANCE, markSandboxVolumeAuthoritative, clearSandboxVolumeAuthoritative } = await import('../server/src/sandbox.ts');
 const { normalizeEnvironmentConfig } = await import('../server/src/environment-config.ts');
 const { prepareSandboxEnvironment } = await import('../server/src/environment-bootstrap.ts');
 const { planTurnRecovery } = await import('../server/src/turn-checkpoint.ts');
-const { recoverPersistedTurns } = await import('../server/src/runner.ts');
+const { recoverPersistedTurns, runtimeSchedulerSnapshot } = await import('../server/src/runner.ts');
+const { ConcurrencyGate, parseConcurrencyLimit, DEFAULT_MAX_ACTIVE_TURNS, MAX_ACTIVE_TURNS_LIMIT } = await import('../server/src/concurrency-gate.ts');
 const { waitForTasksWithGrace } = await import('../server/src/shutdown-grace.ts');
 initDb();
 const MODEL_KEY = 'opencode-go:deepseek-v4.1-flash';
@@ -382,16 +383,17 @@ try {
     await ensureSandbox(s.id);
     execFileSync('docker', ['exec', '--user', '0:0', sandboxName(s.id), 'sh', '-c', "printf 'SANDBOX_ONLY_BEFORE_CRASH\\n' > /data/sandbox-only.txt && chmod 0666 /data/sandbox-only.txt && printf 'PREV_FROM_VOLUME\\n' > /data/resume-count.txt"]);
     expect(!fs.existsSync(path.join(workspaceDir(s.id), 'sandbox-only.txt')), 'fixture unmirrored file exists only in live sandbox volume');
+    markSandboxVolumeAuthoritative(s.id); expect(Boolean(get<any>('SELECT workspace_authoritative_at FROM sessions WHERE id = ?', s.id)?.workspace_authoritative_at), 'container-written state marks the named volume authoritative');
     const events: any[] = []; const gw = new FakeGateway((index) => index === 0 ? { credits: 0.25, toolCalls: [call('resume_append', 'Bash', { command: "printf 'NEXT\n' >> /data/resume-count.txt; echo RESUME_BASH_OK" }), call('resume_guide', 'Read', { file_path: '/opt/yangcloud/skills/ops-kit/notes/guide.txt' })] } : { content: 'RESUME_DONE', delta: 'RESUME_DONE', credits: 0.25 }); await gw.start();
     const startedAt = new Date().toISOString();
-    const outcome = await runSandboxRuntime({ sessionId: s.id, workspaceId: 'ws_local', turnId: tid, boundSkills: resolved, basePrompt: BASE, modelKey: MODEL_KEY, memories: [], history, tools, maxSteps: 6, timeoutMs: 20000, completedSteps: plan.completedSteps, recoverWorkspace: true, budget: { cap: 100, spentBefore: 0.5 }, gateway: { url: gw.url, token: gw.token }, startedAt, signal: new AbortController().signal, onEvent: e => events.push(e) });
+    const outcome = await runSandboxRuntime({ sessionId: s.id, workspaceId: 'ws_local', turnId: tid, boundSkills: resolved, basePrompt: BASE, modelKey: MODEL_KEY, memories: [], history, tools, maxSteps: 6, timeoutMs: 20000, completedSteps: plan.completedSteps, recoverWorkspace: Boolean(get<any>('SELECT workspace_authoritative_at FROM sessions WHERE id = ?', s.id)?.workspace_authoritative_at), budget: { cap: 100, spentBefore: 0.5 }, gateway: { url: gw.url, token: gw.token }, startedAt, signal: new AbortController().signal, onEvent: e => events.push(e) });
     eq(outcome.stop_reason, 'end_turn', 'resumed Runtime completes turn'); eq(gw.requests.length, 2, 'only remaining calls made: one tool round plus final response');
     eq(fs.readFileSync(path.join(workspaceDir(s.id), 'sandbox-only.txt'), 'utf8'), 'SANDBOX_ONLY_BEFORE_CRASH\n', 'recovery salvages unmirrored container files to host before host-to-sandbox sync can overwrite them');
     const restoredSys = sysOf(gw.requests[0]); expect(restoredSys.includes(BODY_MARKER) && restoredSys.includes('已激活的技能'), 'completed Skill activation restored into system prompt without replay');
     expect(gw.requests[0].messages.length === 1 + history.length, 'all persisted checkpoint messages sent with system prompt'); expect(!JSON.stringify(gw.requests).includes('CRASH_A_PARTIAL_RESULT') && !JSON.stringify(gw.requests).includes('CRASH_A_SHOULD_NOT_REPLAY'), 'discarded partial round never reaches model');
     const starts = events.filter(e => e.type === 'model_start'); eq(starts[0].step, 2, 'Runtime loop starts at checkpoint step'); eq(events.filter(e => e.type === 'tool_use').length, 2, 'only two new tools run'); expect(!events.some(e => e.type === 'tool_use' && ['old_skill', 'old_bash', 'crash_a', 'crash_b'].includes(e.call_id)), 'persisted tool calls are not replayed');
     eq(toolResult(events, 'resume_append').is_error, false, 'resumed Bash succeeds'); expect(String(toolResult(events, 'resume_append').text).includes('RESUME_BASH_OK'), 'new Bash result'); eq(toolResult(events, 'resume_guide').is_error, false, 'read-only Skill supporting file remains available after activation rehydration'); expect(String(toolResult(events, 'resume_guide').text).includes('GUIDE_FILE_MARKER'), 'restored Skill guide contents');
-    eq(events.filter(e => e.type === 'model_result').length, 2, 'two new model results only'); eq(outcome.assets_cache_hit, false, 'first turn installs assets'); eq(fs.readFileSync(path.join(workspaceDir(s.id), 'resume-count.txt'), 'utf8'), 'PREV_FROM_VOLUME\nNEXT\n', 'workspace preserves container-side effects, appends exactly once, and never restores stale host copy'); eq(JSON.stringify(events.filter(e => e.type === 'tool_result').map(e => e.call_id)), JSON.stringify(['resume_append', 'resume_guide']), 'no old tool_result emitted');
+    eq(events.filter(e => e.type === 'model_result').length, 2, 'two new model results only'); eq(get<any>('SELECT workspace_authoritative_at FROM sessions WHERE id = ?', s.id)?.workspace_authoritative_at, null, 'successful host publish clears the authority marker'); eq(outcome.assets_cache_hit, false, 'first turn installs assets'); eq(fs.readFileSync(path.join(workspaceDir(s.id), 'resume-count.txt'), 'utf8'), 'PREV_FROM_VOLUME\nNEXT\n', 'workspace preserves container-side effects, appends exactly once, and never restores stale host copy'); eq(JSON.stringify(events.filter(e => e.type === 'tool_result').map(e => e.call_id)), JSON.stringify(['resume_append', 'resume_guide']), 'no old tool_result emitted');
   });
 
   await check('immutable Runtime/Skill assets install once per sandbox, reuse on the next turn, and invalidate on version change or rebuild', async () => {
@@ -418,6 +420,66 @@ try {
     console.log('    asset cache diagnostics: ' + timings.join(' | '));
   });
 
+
+  await check('interrupted host-to-volume sync without an authority marker restores the canonical host mirror instead of salvaging the partial volume', async () => {
+    const s = makeSession('runtime unmarked sync window');
+    fs.mkdirSync(workspaceDir(s.id), { recursive: true });
+    fs.writeFileSync(path.join(workspaceDir(s.id), 'canonical.txt'), 'HOST_CANONICAL_V27\n');
+    fs.writeFileSync(path.join(workspaceDir(s.id), 'keep.json'), '{"version":27}\n');
+    await ensureSandbox(s.id, { syncOnStart: true });
+    eq(get<any>('SELECT workspace_authoritative_at FROM sessions WHERE id = ?', s.id)?.workspace_authoritative_at, null, 'fresh unmarked session');
+    // A host crash during a previous sync can leave a truncated/partial /data volume while host stays intact.
+    execFileSync('docker', ['exec', '--user', '0:0', sandboxName(s.id), 'sh', '-c', "find /data -mindepth 1 -maxdepth 1 -exec rm -rf {} + && printf 'PARTIAL_UNMARKED_VOLUME\n' > /data/partial-from-interrupted-sync.txt"]);
+    const ts = new Date().toISOString(); const tid = 'turn_unmarked_sync_' + process.pid;
+    run('INSERT INTO turns (id, session_id, user_event_id, status, attempts, created_at, started_at) VALUES (?,?,?,?,?,?,?)', tid, s.id, 'evt_unmarked_seed', 'running', 1, ts, ts);
+    run("UPDATE sessions SET status = 'running', model = ? WHERE id = ?", MODEL_KEY, s.id);
+    expect(recoverPersistedTurns().includes(s.id), 'unfinished turn is recoverable');
+    eq(get<any>('SELECT status FROM turns WHERE id = ?', tid)?.status, 'queued', 'unfinished turn requeued without trusting the unmarked partial volume');
+    eq(get<any>('SELECT workspace_authoritative_at FROM sessions WHERE id = ?', s.id)?.workspace_authoritative_at, null, 'restart preserves unmarked state');
+    const gw = new FakeGateway(() => ({ content: 'HOST_AUTHORITY_RESTORED', delta: 'HOST_AUTHORITY_RESTORED', credits: 0.1 })); await gw.start();
+    let recoverWorkspace = Boolean(get<any>('SELECT workspace_authoritative_at FROM sessions WHERE id = ?', s.id)?.workspace_authoritative_at);
+    eq(recoverWorkspace, false, 'unmarked recovery does not request volume salvage');
+    const outcome = await runSandboxRuntime({ sessionId: s.id, workspaceId: 'ws_local', turnId: tid, boundSkills: [], basePrompt: BASE, modelKey: MODEL_KEY, memories: [], history: [{ role: 'user', content: 'verify canonical host state' }], tools, maxSteps: 2, timeoutMs: 20000, recoverWorkspace, budget: { cap: 100, spentBefore: 0 }, gateway: { url: gw.url, token: gw.token }, startedAt: new Date().toISOString(), signal: new AbortController().signal, onEvent: () => {} });
+    eq(outcome.stop_reason, 'end_turn', 'recovered Runtime turn completes from host-authoritative state');
+    eq(gw.requests.length, 1, 'one representative completed model step'); eq(get<any>('SELECT workspace_authoritative_at FROM sessions WHERE id = ?', s.id)?.workspace_authoritative_at, null, 'successful publish clears marker');
+    eq(fs.readFileSync(path.join(workspaceDir(s.id), 'canonical.txt'), 'utf8'), 'HOST_CANONICAL_V27\n', 'host canonical file preserved');
+    eq(fs.readFileSync(path.join(workspaceDir(s.id), 'keep.json'), 'utf8'), '{"version":27}\n', 'all host files preserved');
+    expect(!fs.existsSync(path.join(workspaceDir(s.id), 'partial-from-interrupted-sync.txt')), 'partial unmarked volume data is never salvaged over host');
+    const inSandbox = execFileSync('docker', ['exec', sandboxName(s.id), 'sh', '-c', 'cat /data/canonical.txt; test ! -e /data/partial-from-interrupted-sync.txt && echo PARTIAL_REPLACED'], { encoding: 'utf8' });
+    expect(inSandbox.includes('HOST_CANONICAL_V27') && inSandbox.includes('PARTIAL_REPLACED'), 'next turn replaces partial volume with complete host snapshot');
+    recoverWorkspace = Boolean(get<any>('SELECT workspace_authoritative_at FROM sessions WHERE id = ?', s.id)?.workspace_authoritative_at); eq(recoverWorkspace, false, 'marker is persisted clear after publish');
+  });
+
+  await check('runtime admission gate is FIFO, bounded, non-barging, close-safe and parses invalid limits conservatively', async () => {
+    const gate = new ConcurrencyGate(2);
+    eq(JSON.stringify(gate.snapshot()), JSON.stringify({ limit: 2, active: 0, waiting: 0, available: 2, closed: false }), 'initial snapshot');
+    eq(await gate.acquire(), true, 'permit A'); eq(await gate.acquire(), true, 'permit B'); eq(gate.snapshot().active, 2, 'two active'); eq(gate.snapshot().available, 0, 'capacity exhausted'); eq(gate.snapshot().waiting, 0, 'no waiters yet');
+    const order: string[] = [];
+    const oldest = gate.acquire().then(ok => { order.push('oldest:' + ok); return ok; });
+    const second = gate.acquire().then(ok => { order.push('second:' + ok); return ok; });
+    await delay(2); eq(gate.snapshot().waiting, 2, 'third and fourth callers wait');
+    gate.release();
+    eq(await oldest, true, 'first release hands its permit to oldest waiter'); eq(order.join(','), 'oldest:true', 'oldest completes first'); eq(gate.snapshot().active, 2, 'direct handoff keeps two active'); eq(gate.snapshot().waiting, 1, 'second still waits');
+    const newcomer = gate.acquire().then(ok => { order.push('newcomer:' + ok); return ok; }); eq(gate.snapshot().waiting, 2, 'newcomer queues behind older waiter');
+    gate.release(); eq(await second, true, 'next release serves second waiter'); eq(order.join(','), 'oldest:true,second:true', 'strict FIFO across waiters'); eq(gate.snapshot().waiting, 1, 'newcomer remains queued');
+    let newcomerSettled = false; void newcomer.then(() => { newcomerSettled = true; }); await delay(3); eq(newcomerSettled, false, 'newcomer cannot barge ahead of earlier waiter');
+    gate.release(); eq(await newcomer, true, 'newcomer admitted after capacity returns'); eq(order.join(','), 'oldest:true,second:true,newcomer:true', 'queued work eventually admitted'); eq(gate.snapshot().active, 2, 'still bounded by two');
+    gate.release(); gate.release(); eq(gate.snapshot().active, 0, 'releases return capacity to zero'); eq(gate.snapshot().available, 2, 'capacity fully available');
+    let emptyReleaseThrew = false; try { gate.release(); } catch { emptyReleaseThrew = true; } expect(emptyReleaseThrew, 'release without a held permit is rejected');
+
+    const closing = new ConcurrencyGate(1); eq(await closing.acquire(), true, 'closing fixture holds one permit');
+    const waiterOne = closing.acquire(); const waiterTwo = closing.acquire(); closing.close();
+    eq(await waiterOne, false, 'close wakes first waiter with false'); eq(await waiterTwo, false, 'close wakes second waiter with false');
+    eq(closing.snapshot().closed, true, 'closed snapshot'); eq(closing.snapshot().waiting, 0, 'no waiters survive close'); eq(closing.snapshot().active, 1, 'existing active permit still accounted');
+    eq(await closing.acquire(), false, 'later acquire rejected immediately'); closing.release(); eq(closing.snapshot().active, 0, 'active drain after close'); closing.close(); eq(closing.snapshot().closed, true, 'close is idempotent'); eq(closing.snapshot().active, 0, 'idempotent close does not disturb accounting');
+
+    for (const bad of [0, -1, 1.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1]) {
+      let rangeError = false; try { new ConcurrencyGate(bad as number); } catch (e) { rangeError = e instanceof RangeError; }
+      expect(rangeError, 'invalid gate limit rejected: ' + String(bad));
+    }
+    eq(DEFAULT_MAX_ACTIVE_TURNS, 4, 'default bound'); eq(MAX_ACTIVE_TURNS_LIMIT, 64, 'hard bound'); eq(parseConcurrencyLimit(undefined), 4, 'unset env defaults to 4'); eq(parseConcurrencyLimit('  '), 4, 'blank falls back'); eq(parseConcurrencyLimit('not-a-number'), 4, 'garbage falls back'); eq(parseConcurrencyLimit('0'), 4, 'zero falls back'); eq(parseConcurrencyLimit('-3'), 4, 'negative falls back'); eq(parseConcurrencyLimit('Infinity'), 4, 'infinity falls back'); eq(parseConcurrencyLimit('', 2), 2, 'custom fallback'); eq(parseConcurrencyLimit('1'), 1, 'min valid'); eq(parseConcurrencyLimit('2.9'), 2, 'fraction floors'); eq(parseConcurrencyLimit('999'), MAX_ACTIVE_TURNS_LIMIT, 'large values clamp'); eq(parseConcurrencyLimit('1e9'), MAX_ACTIVE_TURNS_LIMIT, 'finite huge values clamp'); eq(parseConcurrencyLimit('1e400'), 4, 'overflow infinity falls back');
+    const snapshot = runtimeSchedulerSnapshot(); eq(snapshot.limit, parseConcurrencyLimit(process.env.YANGCLOUD_MAX_ACTIVE_TURNS), 'runner uses configured admission bound'); eq(snapshot.active, 0, 'no turns active in isolated runtime fixture'); eq(snapshot.waiting, 0, 'no orphan admission waiters'); eq(snapshot.closed, false, 'runner gate is open during normal operation');
+  });
 } finally {
   for (const g of gatewayServers) { try { await g.stop(); } catch {} }
   for (const sid of createdSessions) { try { await removeSandbox(sid); } catch {} try { execFileSync('docker', ['volume', 'rm', '-f', sandboxVolumeName(sid)], { stdio: 'ignore' }); } catch {} }

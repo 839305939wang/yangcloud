@@ -1,0 +1,42 @@
+{
+  "command": "disable",
+  "checked_at": "2026-12-20T13:12:03.736Z",
+  "target": "http://127.0.0.1:4310",
+  "tailscale_bin": "/usr/local/bin/tailscale",
+  "serve": {
+    "empty": false,
+    "handlers": [
+      {
+        "host": "macmac-mini.tail3ee325.ts.net:443",
+        "path": "/",
+        "proxy": "http://127.0.0.1:4310"
+      }
+    ],
+    "tcpPorts": [
+      "443"
+    ],
+    "otherKeys": [],
+    "proxies": [
+      "http://127.0.0.1:4310"
+    ],
+    "allowFunnel": [],
+    "ours": true
+  },
+  "funnel_active": false,
+  "reset": {
+    "status": 0,
+    "stderr": ""
+  },
+  "serve_after": {
+    "empty": true,
+    "handlers": [],
+    "tcpPorts": [],
+    "otherKeys": [],
+    "proxies": [],
+    "allowFunnel": [],
+    "ours": false
+  },
+  "serve_config_after": {},
+  "active": false,
+  "ok": true
+}

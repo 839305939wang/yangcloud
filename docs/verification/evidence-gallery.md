@@ -1,12 +1,23 @@
 # 证据图库
 
-> 2026-12-20 · v4.1.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-20 · v4.2.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **84 件原始证据 = 42 PNG + 19 JPEG + 23 JSON**；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **92 件原始证据 = 46 PNG + 19 JPEG + 27 JSON**；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.1.0 控制台统一分页（最终构建，真实 Chrome 操作）
+## v4.2.0 仅 tailnet 的远程访问与安全加固（当前，真实 CLI + Chrome HTTPS）
+
+| 证据 | 观察 |
+|---|---|
+| [启用](../evidence/v4.2.0-remote-enable.json) · [doctor](../evidence/v4.2.0-remote-doctor.json) · [撤销/重启用](../evidence/v4.2.0-remote-disable.json) | `remote-access.mjs` 真实管理 `tailscale serve` 仅 tailnet 映射 `http://127.0.0.1:4310`：启用后健康版本 4.2.0、关闭注册/Secure Cookie/HSTS 加固且已初始化；doctor 显示在线、仅 tailnet、无 AllowFunnel true； disable 真实撤销后 HTTPS 不连接而本地健康，再启用恢复，交付时最终启用 |
+| ![桌面登录页](../evidence/v4.2.0-remote-desktop-login.png) | [HTTPS 桌面登录首屏](../evidence/v4.2.0-remote-desktop-login.png) · 1440×900：经 tailnet 域名 HTTPS，注册 CTA 不显示，底部注明注册已关闭与 v4.2；正常键盘凭据登录成功，无证书绕过 |
+| ![桌面概览](../evidence/v4.2.0-remote-desktop-overview.png) | [HTTPS 桌面概览](../evidence/v4.2.0-remote-desktop-overview.png) · 1440×900：真实同源 Secure 会话下加载概览与数据卡；右下短暂欢迎 toast 轻微覆盖边角，不挡核心操作 |
+| ![手机可观测](../evidence/v4.2.0-remote-mobile-observability.png) · ![手机概览](../evidence/v4.2.0-remote-mobile-overview.png) | [手机可观测深链重载](../evidence/v4.2.0-remote-mobile-observability.png) · [手机概览](../evidence/v4.2.0-remote-mobile-overview.png) · 390×844：真实 HTTPS 下两路由页面宽不溢 outer；axe/视觉仅这两视口验证，不将 incomplete 对比度检查当作通过 |
+
+*范围：macOS arm64、Tailscale 1.104.7、一个 tailnet/管理员/Chrome/两视口，真实 HTTPS/HTTP2/TLS1.3 与 Secure Cookie；无 Funnel/NAT/公网发布，无应用级 MFA/SSO/RBAC/HA。默认系统代理曾致 ERR_CONNECTION_CLOSED，仅 Ethernet 服务精确豁免此 tailnet 主机；证据为最终 `docs/evidence` 原始 JSON/PNG。自动 60 项与限制见[验收报告](./acceptance-report.md)，决策见 [ADR-0026](../decisions/0026-remote-access-tailnet.md)。*
+
+## v4.1.0 控制台统一分页（历史，最终构建，真实 Chrome 操作）
 
 | 证据 | 观察 |
 |---|---|

@@ -36,7 +36,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setBoot(b); setBootError(null); return b;
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) {
-        setAuth(a => a ? { ...a, authenticated: false } : { setupRequired: false, authenticated: false });
+        setAuth(a => a ? { ...a, authenticated: false } : { setupRequired: false, authenticated: false, registrationEnabled: false });
         setBoot(null); setBootError(null);
       } else setBootError(errorMessage(e));
       return null;
@@ -57,14 +57,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     try { await authApi('/logout', { method: 'POST' }); } catch { /* the local state is cleared even if the session already expired */ }
-    setAuth(a => a ? { ...a, authenticated: false } : { setupRequired: false, authenticated: false });
+    setAuth(a => a ? { ...a, authenticated: false } : { setupRequired: false, authenticated: false, registrationEnabled: false });
     setBoot(null); setBootError(null); setLoading(false);
   }, []);
 
   useEffect(() => { void refreshAuth(); }, [refreshAuth]);
   useEffect(() => {
     const onUnauthorized = () => {
-      setAuth(a => a ? { ...a, authenticated: false } : { setupRequired: false, authenticated: false });
+      setAuth(a => a ? { ...a, authenticated: false } : { setupRequired: false, authenticated: false, registrationEnabled: false });
       setBoot(null); setBootError(null); setLoading(false);
     };
     window.addEventListener(AUTH_UNAUTHORIZED_EVENT, onUnauthorized);

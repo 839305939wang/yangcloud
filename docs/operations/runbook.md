@@ -1,6 +1,6 @@
 # 运行手册
 
-> 2026-12-20 · v4.0.0 · 相关：v4 只改品牌文案、文档、受控字段名及版本标识；排障仍按既有 API/DB/容器证据，字段升级见 [ADR-0024](../decisions/0024-independent-yangcloud-release.md)。[系统可观测](../architecture/observability.md) · [部署、备份与升级](./deployment-and-upgrade.md) · [配置参考](../reference/configuration.md) · [安全模型](../reference/security-model.md) · [沙箱运行时](../architecture/sandbox-runtime.md)
+> 2026-12-20 · v4.2.0 · 当前新增**仅 tailnet 的远程 HTTPS 入口**与加固排障，见 [ADR-0026](../decisions/0026-remote-access-tailnet.md)；v4.0 独立品牌字段说明见 [ADR-0024](../decisions/0024-independent-yangcloud-release.md)。v4.1 分页不改变运行语义。[系统可观测](../architecture/observability.md) · [部署、备份与升级](./deployment-and-upgrade.md) · [配置参考](../reference/configuration.md) · [安全模型](../reference/security-model.md) · [沙箱运行时](../architecture/sandbox-runtime.md)
 
  > **v2.6.0 排查更新**：活跃 turn 的 Runtime/模型循环/工具/技能仍在每会话 Docker；v2.5 Environment 包与准备脚本在新容器首轮前执行，工具 uid1000、环境进程 uid1001、可信 Runtime root。v2.6 对完成步骤检查点续跑、结果/用量/工具事件事务化、资产同指纹复用和 SIGTERM 默认 15 秒有界宽限；**v2.7 以持久标记决定恢复源**（有标记的可信命名卷先抢救，同步中清卷后无标记则用完整宿主投影），并以进程内 FIFO 闸门默认最多同时运行 4 个 turn。排查恢复先看**恢复日志、事件/账本、容器与命名卷、宿主投影**四类证据；模型自述“没有中断”不能推翻日志。**v2.8.0 图片排障**：先核对上传响应 `file_id`、`mime_type`、宽高与 `size_bytes`，以及 SQLite `attachments` 元数据和宿主 `data/attachments/<workspace_id>/<file_id>.bin`（0600）的 SHA-256；事件/聊天只应保存 file 引用，不要求数据库存 base64。图片被拒绝时先区分：上传入口 400（MIME/规范 Base64/头部或尺寸不合格）、消息入口 400（模型无图片能力、超 60 图或 32 MiB 等）、或上游模型能力与内容识别问题；`inspectImage` 只验头/尺寸，不保证每个上游模型都正确识别。沙箱本轮副本位于 `/data/.yangcloud/attachments/<file_id>/<filename>`，系统提示只给路径，不自动 OCR。较早历史图在请求中变成文字占位是每次请求预算行为，不是原件丢失；原件仍在宿主权威目录。刷新后持久缩略图不可见先查最新前端构建与图片 `complete/naturalWidth`，不要误判为附件未保存。当前无附件 DELETE/列表/GC，清理孤儿须先停服备份并核对记录，切勿直接批量删 `data/attachments` 或当前轮工作区。以下旧可观测口径仍有效。
 
@@ -22,6 +22,14 @@
 ## 1.1 v2.9.0 终端排障入口
 
 控制台会话的“沙箱终端”仅 `idle`、未归档、无活跃 turn/终端时可打开。先看页面绿色/错误回执和 `GET /api/console/sessions/:id/terminals` 审计（需登录同工作区）；若 409 `session_busy`/`session_archived`/`terminal_active`，等当前回合或手动断开旧标签页，归档会话不能开终端。503 `terminal_capacity_reached` 是全局默认 4 个终端名额已满；检查是否有遗留标签页，不靠重启杀所有会话。`user_disconnected` + `workspace_synced=true` 才是显式断开且宿主投影同步成功的回执；`client_closed`/`idle_timeout`/`max_duration` 等也关闭租约，`sandbox_sync_error` 会保留 v2.7 权威标记供后续按协议抢救/重试，不要手改数据库标记或盲删卷。终端 IO 不落事件/请求日志，排障只查审计字节/关闭原因与服务日志，无命令录制可回放。终端是容器内 uid1000 `/bin/bash -l`，不是 Runtime/工具调用、不自动发送给 Agent；如需 Agent 读终端写入，断开并同步结束后再发消息。终端使用 `node-pty` 原生 `spawn-helper`；若启动报 helper 不可执行，运行 `pnpm install` 触发 postinstall 或 `node scripts/prepare-terminal-native.mjs` 恢复执行位后重启。宿主 SIGTERM 会在默认 20 秒内发 `host_shutdown` 并尝试同步，仍有界不是 PTY 热恢复。详见[终端架构](../architecture/console-terminal.md)。
+
+## 1.2 v4.2.0 远程入口（Tailscale Serve 仅 tailnet）排障
+
+- **先确认本地基线**：本机 `curl -fsS http://127.0.0.1:4310/api/health` 应 200，`remote_access.{secure_cookies,hsts,valid}` 在加固启动下为 true，`registration` 为 `closed`；未初始化则先只在本机回环完成首次 Setup。远程长期服务用 `pnpm start:remote`（不是普通 `pnpm start`）。`YANGCLOUD_REGISTRATION` 大小写不同可接受；非法值只会使加固姿态 `valid:false` 且关闭注册（进程仍启动），不回退 open。
+- **检查自有代理**：`tailscale serve status` 应指向精确目标 `http://127.0.0.1:4310` 且仅 tailnet；`node scripts/remote-access.mjs status --json` / `doctor --json` 汇总本地健康、加固、Tailscale 在线与 DNS、Serve/Funnel 配置。只有 `allowFunnel` 有 true 才说明启用了公网 Funnel，普通 `serve status --json` 显示配置不等于 Funnel。CLI `enable` 只接管无冲突且无 Funnel 的 Serve，随后从 HTTPS origin 实测；`disable` 只重置可识别为自身目标且无 Funnel 的配置。
+- **远程打不开但本地好**：核对远程设备已安装并登录同一 tailnet 且轴 ACL/DNS 可达、Tailscale 服务在线；检查 Serve 指向回环 4310 且没有误启 Funnel/端口裸露。再查客户端系统 HTTP/HTTPS/SOCKS 代理：本机 macOS `127.0.0.1:7897` 曾令 Chrome 报 `ERR_CONNECTION_CLOSED`，只在 Ethernet 服务 bypass 列表追加精确域名 `macmac-mini.tail3ee325.ts.net`，保留原 `*.local` 与 `169.254/16`；换网络/客户端需做同类精确例外或直连。不要绕过证书校验，不关闭同源防护/SSE 缓冲保护，不把 4310 直接映射公网，不启用 Funnel 作“修复”。
+- **Cookie/登录异常**：Secure Cookie 必须经 HTTPS 入口；在远程客户端直接访问 `http://127.0.0.1:4310` 明文 HTTP 不会带 Secure Cookie 是预期，本机调试可用普通 `pnpm start` 的开发姿态，勿把非加固配置当远程发布。关闭注册后 `POST /api/auth/register` 403 `registration_disabled`、登录页无注册 CTA 是预期；新成员当前只能由管理员以本地初始化/成员配置流程管理，没有邀请/自助找回/MFA。
+- **回滚入口不影响数据**：`node scripts/remote-access.mjs disable` 只撤销自有 Tailscale Serve 映射，不停本地应用，不删除数据库、容器、命名卷或宿主工作区；若 Funnel 或其他代理被人为改动，CLI 会拒绝接管，按变更流程人工确认归属后再处理。详见 [ADR-0026](../decisions/0026-remote-access-tailnet.md)。
 
 ## 2. 常见故障的排查顺序
 
@@ -88,4 +96,4 @@
 
 ## 3. 回滚止损
 
-先判断影响：认证/越权、数据损坏等安全事件立即停对外代理并保留 `data`、日志、使用中的版本与请求 ID 证据；不要先覆盖日志。若只是新版本回归且数据兼容，可按[部署升级](../operations/deployment-and-upgrade.md)先安全回滚到已知版本；**涉及 schema 升级则要恢复升级前完整数据目录**（新数据另存），不要手改 WAL/SQLite。回滚后通过健康/ready + 登录/低消耗 smoke 复验，再登记事件与根因。此手册给操作指引，不替代外部事故流程。
+先判断影响：认证/越权、数据损坏等安全事件立即停对外代理并保留 `data`、日志、使用中的版本与请求 ID 证据；不要先覆盖日志。若只是新版本回归且数据兼容，可按[部署升级](../operations/deployment-and-upgrade.md)先安全回滚到已知版本；**涉及 schema 升级则要恢复升级前完整数据目录**（新数据另存），不要手改 WAL/SQLite。回滚后通过健康/ready + 登录/低消耗 smoke 复验，再登记事件与根因。v4.2 远程入口可先用 `node scripts/remote-access.mjs disable` 只撤销自有 Tailscale Serve 代理，保留本地数据与回环服务；它不是数据回滚。不要用公网 Funnel 应急。此手册给操作指引，不替代外部事故流程。

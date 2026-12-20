@@ -1,0 +1,100 @@
+{
+  "command": "doctor",
+  "checked_at": "2026-12-20T13:12:04.272Z",
+  "target": "http://127.0.0.1:4310",
+  "tailscale_bin": "/usr/local/bin/tailscale",
+  "local": {
+    "reachable": true,
+    "url": "http://127.0.0.1:4310",
+    "version": "4.2.0",
+    "health": true,
+    "posture": {
+      "registration": "closed",
+      "registration_enabled": false,
+      "secure_cookies": true,
+      "hsts": true,
+      "valid": true
+    },
+    "hardened": true,
+    "initialized": true,
+    "registrationEnabled": false,
+    "setupRequired": false
+  },
+  "tailscale": {
+    "running": true,
+    "backendState": "Running",
+    "dnsName": "macmac-mini.tail3ee325.ts.net",
+    "online": true,
+    "hostName": "mac的Mac mini"
+  },
+  "serve": {
+    "empty": false,
+    "handlers": [
+      {
+        "host": "macmac-mini.tail3ee325.ts.net:443",
+        "path": "/",
+        "proxy": "http://127.0.0.1:4310"
+      }
+    ],
+    "tcpPorts": [
+      "443"
+    ],
+    "otherKeys": [],
+    "proxies": [
+      "http://127.0.0.1:4310"
+    ],
+    "allowFunnel": [],
+    "ours": true
+  },
+  "funnel_active": false,
+  "serve_config": {
+    "TCP": {
+      "443": {
+        "HTTPS": true
+      }
+    },
+    "Web": {
+      "macmac-mini.tail3ee325.ts.net:443": {
+        "Handlers": {
+          "/": {
+            "Proxy": "http://127.0.0.1:4310"
+          }
+        }
+      }
+    }
+  },
+  "remote": {
+    "url": "https://macmac-mini.tail3ee325.ts.net/",
+    "checked_at": "2026-12-20T13:12:04.422Z",
+    "version": "4.2.0",
+    "checks": {
+      "health_status_200": true,
+      "version_matches_local": true,
+      "hsts_15552000": true,
+      "frame_deny": true,
+      "nosniff": true,
+      "csp_frame_ancestors_none": true,
+      "registration_closed": true,
+      "secure_cookies_declared": true,
+      "setup_completed": true,
+      "root_status_200": true,
+      "auth_status_200": true,
+      "same_origin_anonymous_write_reached": true,
+      "write_clear_cookie_secure": true
+    },
+    "headers": {
+      "hsts": "max-age=15552000",
+      "frame": "DENY",
+      "nosniff": "nosniff",
+      "referrer": "no-referrer",
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+    },
+    "passed": true,
+    "write_probe": "anonymous POST /api/auth/logout; clears only the caller's nonexistent cookie",
+    "attempts": 1
+  },
+  "active": true,
+  "origin": "https://macmac-mini.tail3ee325.ts.net/",
+  "healthy": true,
+  "ok": true
+}

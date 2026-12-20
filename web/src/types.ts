@@ -2,7 +2,7 @@ export type Provider = { id: string; name: string; configured: boolean; status: 
 export type Viewer = { id: string; username: string; displayName: string; role?: string };
 export type AuthWorkspace = { id: string; name: string; role: string };
 export type AuthStatus = {
-  setupRequired: boolean; authenticated: boolean;
+  setupRequired: boolean; authenticated: boolean; registrationEnabled: boolean;
   user?: { id: string; username: string; displayName: string };
   workspace?: { id: string; name: string };
   workspaces?: AuthWorkspace[];

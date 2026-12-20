@@ -1,8 +1,8 @@
 # 路线与边界：已做到什么、还不是什么
 
-> 2026-12-20 · v4.1.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
+> 2026-12-20 · v4.2.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
 
-**当前定位：v4.1.0 是 YangCloud 的独立品牌版本，统一控制台列表的服务端分页表达。** 控制台、API 参考、运行指南、错误说明、运维手册与验收材料均以 YangCloud 自有名称、路径和中文内容表述，不引用其他平台品牌或外链，也不承诺与任何外部平台兼容。产品能力承接 v4.0.0 的独立自有接口边界、v3.0.0 的界面加固与 v2.4–v2.9 的沙箱中心化运行时：每会话独立 Docker 容器执行 Agent Runtime、模型循环、六类工具、Environment 生命周期脚本和按需激活的 Skill 文件；模型服务商的真实密钥仅在宿主，容器通过短期能力访问宿主 Model Gateway。仍提供受控控制台终端与端到端静态图片输入。
+**当前定位：v4.2.0 在独立品牌的 v4.0.0 与统一分页的 v4.1.0 之上，加入仅 tailnet 可达的加固 Tailscale Serve HTTPS 入口。** 默认本机回环入口不变；远程经已登录的 Tailscale 设备访问，关闭公开注册并启用 Secure Cookie/HSTS，不启用公网 Funnel、新增公网托管或绕过隔离。 控制台、API 参考、运行指南、错误说明、运维手册与验收材料均以 YangCloud 自有名称、路径和中文内容表述，不引用其他平台品牌或外链，也不承诺与任何外部平台兼容。产品能力承接 v4.0.0 的独立自有接口边界、v3.0.0 的界面加固与 v2.4–v2.9 的沙箱中心化运行时：每会话独立 Docker 容器执行 Agent Runtime、模型循环、六类工具、Environment 生命周期脚本和按需激活的 Skill 文件；模型服务商的真实密钥仅在宿主，容器通过短期能力访问宿主 Model Gateway。仍提供受控控制台终端与端到端静态图片输入。
 
 这是**单机自托管产品**：适合个人、小团队和私有部署验证，不是高可用公有云、微虚机强隔离平台或全部模型的验收认证。“已做”以可重复自动测试和代表模型证据为准，“未做”在下文单列。
 
@@ -20,34 +20,42 @@
 | 模板、部署与 Webhooks | 9 个原创场景模板可实例化为普通 Agent；部署按显式/间隔触发、立即运行与重叠防抖；20 类业务事件、outbox、HMAC 签名、最多三次退避重试、3xx 暂停、SSRF 防护 | 契约测试、真实场景产物与本地 Webhook 接收器；无人工重放、死信队列或多节点 fan-out 保障 |
 | 用量与可观测 | 逐请求用量账本与 credits 快照；软预算；脱敏请求日志、健康探针、按时间窗口聚合、延迟分位、路由与最近错误、最新日志筛选 | 契约测试与真实控制台；固定 24 小时使用摘要与可调流量窗口分别计算；无外部追踪或长期指标平台 |
 | 控制台列表分页（v4.1） | 集合接口统一 1 起 `page/page_size`，响应带总数/总页数/前后页；共享分页器显示摘要、上一页/下一页/页码间隔与可选页大小；取数 hooks 取消旧请求、缩页回有效页；总览最近项是有界预览，日志保留扫描上限与不完整标记 | 28 项契约含分页一致性与租户切片；最终构建真实 Chrome 两视口各 14 个含集合路由翻页/返回、真实 Select 改页大小、axe 18 路由 0 violations（incomplete 不当通过）。无跨请求快照、游标历史/导出/虚拟滚动或未做页面的自动分页 |
+| 远程访问（v4.2） | `pnpm start:remote` 加固姿态；Tailscale Serve tailnet-only TLS/HTTP2 终止与回环代理；`remote-access.mjs status/doctor/enable/disable` 只接管自有映射并实测 HTTPS；非法注册姿态失败关闭、健康姿态摘要不含秘密 | 1 项真实子进程加固测试；真实 CLI 启用/健康/停用/再启用；默认系统代理的真实 Chrome HTTPS 24 项检查、桌面与 390px 截图。仅一个 tailnet/入口/Chrome，无 Funnel/公网渗透/HA/MFA/RBAC/自动代理检测 |
 | 界面与交互 | 18 个产品路由、响应式抽屉、自绘可搜索 Select；弹窗焦点栈、Tab 循环、Esc 与关闭回焦；页内确认；受控键盘菜单；触控目标与窄屏布局修正 | 真实 Chrome 两视口 19 个路由、18 路由 axe、49 项真实指针/键盘交互；axe 未判定的颜色项目单独保留为 incomplete，不宣称全覆盖 |
 
 说明：模型目录是随时间变化的配置数据，可用聊天模型或能力以 `/models` 当前输出与供应商配置为准；不绕过数据政策受限模型。
 
-### 1.1 v4.1.0 分页边界（当前）
+### 1.1 v4.2.0 远程入口边界（当前）
+
+- **入口与信任**：本机 http://127.0.0.1:4310 默认只绑定回环；远程入口 https://macmac-mini.tail3ee325.ts.net/ 经 Tailscale Serve 仅在 tailnet 暴露，代理回环 4310。设备必须登录同一 tailnet 且被 ACL 放行；TLS 1.3/HTTP2 由 Tailscale 终止，应用不自行终止 TLS、不管理 tailnet 身份/ACL。不是匿名可访问的公网 Funnel，也没有端口转发、NAT/FRP/公共 relay 或公网 WAF/流量治理。
+- **加固与失败关闭**：`pnpm start:remote` 或等价环境变量关闭公开自助注册、Secure Cookie 与 HSTS。`YANGCLOUD_REGISTRATION` 仅接受 open/closed（大小写/首尾空白归一化），非法值失败关闭且健康姿态 `valid:false`；普通 `pnpm start` 仍默认 open 回环入口，不自动加固。首次空库 Setup 仍限本地回环先行完成。注册关闭时前端不显示注册 CTA，注册请求返回 403 `permission_error/registration_disabled`。HSTS 仅当 `YANGCLOUD_PUBLIC_HTTPS=1` 且经可信 HTTPS 入口才应启用；不可在明文回环直接打开后向本机浏览器声明 HSTS。
+- **CLI 与系统代理**：`node scripts/remote-access.mjs enable|doctor|disable` 不接管其他 Serve 配置/Funnel，enable 后经 HTTPS origin 验安全头/关闭注册/匿名同源写拒绝；disable 仅在识别到自有目标且未启 Funnel 时 reset。交付机只对 Ethernet 服务添加精确 tailnet 主机名代理例外（原 `*.local`、`169.254/16` 保留），不改全局代理；换网络/客户端需自行处理代理绕过，不自动探测、不绕过证书验证。
+- **边界**：不是多节点/HA/SLA；无应用级 SSO/MFA/密码找回/成员邀请/RBAC/全局限速或自动证书管理。Tailscale 控制面与本地管理员属信任域；停 Tailscale/登录过期则远程不可达，本地回环通常仍可用。验收集中的远程浏览器仅登录/读界面，未调用真实模型或改生产会话，详见 [ADR-0026](../decisions/0026-remote-access-tailnet.md)。
+
+### 1.2 v4.1.0 分页边界（历史）
 
 - 控制台所有集合列表使用服务端分页；接口 `page` 是 1 起页码（旧 `/api/v1/cloud` offset 语义不动）。默认/最大每页条数随资源不同，常规最大 100；观测日志最大 200 且有界扫描 2 万行/16 MiB 内可标记 `complete:false`，总数不代表全量历史。
 - 跨请求不冻结查询结果：翻页间新增/删除会改变总数或页内容，并发请求不是数据库快照。共享分页器提供摘要、上一页/下一页、邻近页码与省略间隔、页大小 Select；不提供历史游标导出、跳转任意输入、虚拟滚动/离线缓存。
 - 总览最近会话/模型故意只展示有界预览并提供完整列表入口；环境/记忆/模板等选择器不是集合列表；部署页可展示最近运行预览，完整记录看对应详情/API。
 - 真实验收为一个本机 Chrome 两视口，axe 的颜色对比项为 incomplete，未视为通过；分页不改变隔离、计费、沙箱、多模态、终端或 HA 边界，见[统一分页 ADR](../decisions/0025-console-list-pagination.md)。
 
-### 1.2 v4.0.0 品牌边界（历史）
+### 1.3 v4.0.0 品牌边界（历史）
 
 - **界面与文档自包含**：API 参考只描述 YangCloud 已实现接口，页面只提供本产品内部链接；原第三方兼容说明退役，由 [API 与运行边界](../reference/api-boundaries.md) 取代。
 - **受控接口调整**：Skill `source` 输入为 `custom|builtin`，展示为“自定义/内置”；上游失败事件字段为 `upstream_status_code`。不改变认证、租户、数据库表或沙箱边界；调用方升级前应检查是否解析旧字段或旧来源值。
 - **文档卫生**：外部调研计划不再属于交付目录。历史归档保留“当时设计判断”，但其中品牌表述已中性化；既往证据若只修正展示/日志标记会单独注明，测量数值不改。
 
-### 1.2 v3.0.0 界面质量（历史增量）
+### 1.4 v3.0.0 界面质量（历史增量）
 
 - 共享 Modal 维护打开栈、背景 inert、Tab 循环、Esc 只关闭最上层并可靠回焦至触发控件；API Keys 保存令牌的关闭确认改为页内嵌套确认；Agents 的“更多操作”改为单一受控菜单，支持方向键、Home/End、Esc 与外点关闭。
 - Files 切换文件或会话时若内存有未保存编辑，弹出明确的放弃确认，并注册 `beforeunload`；概览窄屏不再把“最近会话”标题压到约 53 px；若干参照低于 24 px 的触控目标提高到约 32 px；修正低对比计数/遮罩、表格/代码滚动区语义和小屏内部横滚。
 - 证据在[浏览器质量验收](../verification/evidence-gallery.md)与 ADR-0023；局限见 §2.3。
 
-### 1.3 v2.9.0 控制台沙箱终端（历史增量）
+### 1.5 v2.9.0 控制台沙箱终端（历史增量）
 
 控制台侧通过 `/api/console/sessions/:sid/terminal` 为所属空闲会话开受审计 PTY，容器内以 uid1000 进入 `/data`。JSON 文本帧支持 input、resize、ping、disconnect；输入限 256 KiB/s，空闲默认 30 分钟、最长默认 4 小时、20 秒心跳，进程或主机退出有明确关闭原因。显式断开仅在宿主投影同步成功后回 `user_disconnected + workspace_synced=true`，失败保留权威标记。终端与 Agent turn、Files 写投影、归档/删除、预算修改互斥。详见 [ADR-0022](../decisions/0022-console-sandbox-terminal.md) 与[终端架构](../architecture/console-terminal.md)。
 
-### 1.4 更早增量与证据索引
+### 1.6 更早增量与证据索引
 
 - **v2.8.0 图片输入**：`/api/v1/cloud/files` 上传持久原图，消息仅存 `file_id` 引用；宿主逐请求按最新历史向前分配 60 图/32 MiB 预算；网关核对 MIME、魔数、尺寸、模型能力；沙箱读取副本位于 `/data/.yangcloud/attachments/`。真实两轮共 0.60 credits，详见 [ADR-0021](../decisions/0021-multimodal-image-input.md)。
 - **v2.7.0 权威恢复与并发**：持久 marker 区分宿主/卷权威；FIFO 准入默认 4。真实同步中断及上限 2 并发证据见 [ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)。
@@ -83,12 +91,13 @@
 - **计费与模型范围**：预算是调用前软上限，可超出一格；`sandbox_runtime_credits` 与 `tool_credits` 仍为 0。credits 按目录成本取整，不是供应商实际账单；缓存/估算可能过时。真实证据只覆盖实际调用的代表模型与任务，不代表全部目录模型或供应商官方验收。
 - **验收范围**：自动与浏览器证据在 macOS arm64 + Docker + 真实 Chrome 的无头/手工场景下取得，没有跨操作系统、跨浏览器、长期容量、全故障矩阵或人工读屏员认证。测试是仓库内 Node 断言与针对性真实故障脚本，不是形式化证明或持续集成配置。
 - **界面边界**：axe 颜色对比 incomplete 没有逐项人工裁定；键盘/鼠标交互经真实浏览器验证但文件未保存拦截、自动保存与完整无障碍认证仍未做。品牌清理不改变上述运行时或界面功能范围。
+- **远程访问边界**：v4.2.0 只支持 Tailscale tailnet 内已授权设备经 Serve 的 HTTPS 入口；不启用 Funnel/公网匿名发布，不新增应用级 MFA/SSO/RBAC/HA/多节点或自动代理检测。远程安全依赖 Tailscale 的 TLS、设备身份和 ACL，应用只加固注册/Cookie/HSTS；真实浏览器验收覆盖一个 tailnet、一个入口与桌面/手机视口，不替代公网渗透或跨平台认证，见 [ADR-0026](../decisions/0026-remote-access-tailnet.md)。
 
 ## 3. 建议下一步（按风险优先）
 
 | 优先级 | 主题 | 可验收完成定义 |
 |---|---|---|
-| P0 | 身份、权限与部署加固 | 可关闭公开注册、成员邀请/角色、改密与会话管理、密钥轮换与审计导出；负向越权、爆破限速和恢复流程实测 |
+| P0 | 身份、权限与部署加固 | 已具备环境级关闭公开注册与加固远程启动（仅 tailnet 交付，不是公网）；继续做成员邀请/角色、改密与会话管理、密钥轮换与审计导出、全局限速及恢复；负向越权/爆破/恢复流程实测 |
 | P0 | 隔离、网络与持久性 | 评估更强容器/微虚机隔离；Gateway 私有通路与默认拒绝出口；幂等键/补偿处理重复工具副作用；卷与投影可验证备份恢复 |
 | P0 | 资源治理 | 硬预算/配额、终端/沙箱内存 IO 与 p95 延迟压测、日志与附件保留/清理策略；给出容量模型而非仅单点限额 |
 | P1 | 附件与文件治理 | 上传会话归属/孤儿回收、删除/列表、完整解码校验与入库安全策略；未保存编辑统一保护；统一上传取消与并发排序 |

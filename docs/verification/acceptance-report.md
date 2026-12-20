@@ -1,8 +1,21 @@
-# 验收报告：v4.1.0 控制台统一分页 + v4.0.0 独立品牌发布及更早历史记录
+# 验收报告：v4.2.0 仅 tailnet 远程访问 + v4.1.0 控制台统一分页及更早历史记录
 
-> 最新事实：2026-12-20 · YangCloud **v4.1.0** · [文档中心](../README.md) · [ADR-0025](../decisions/0025-console-list-pagination.md) · [分页证据](../evidence/README.md) · [ADR-0024](../decisions/0024-independent-yangcloud-release.md) · [API 与运行边界](../reference/api-boundaries.md) · [沙箱运行时架构](../architecture/sandbox-runtime.md)。本页顶部记录 v4.1.0 控制台分页；v4.0.0 品牌发布、v3.0.0 交互加固、v2.9.0 终端与更早阶段均保留为历史，旧计数、旧 UI 描述及旧字段不冒充当前。
+> 最新事实：2026-12-20 · YangCloud **v4.2.0** · [文档中心](../README.md) · [ADR-0026](../decisions/0026-remote-access-tailnet.md) · [远程证据](../evidence/README.md) · [ADR-0025](../decisions/0025-console-list-pagination.md) · [ADR-0024](../decisions/0024-independent-yangcloud-release.md) · [API 与运行边界](../reference/api-boundaries.md) · [沙箱运行时架构](../architecture/sandbox-runtime.md)。本页顶部记录 v4.2.0 远程访问加固；v4.1.0 分页、v4.0.0 品牌发布、v3.0.0 交互加固、v2.9.0 终端与更早阶段均保留为历史，旧计数、旧 UI 描述及旧字段不冒充当前。
 
-## 0. v4.1.0 控制台统一服务端分页：真实列表/手机分页/可访问性增量（当前）
+## 0. v4.2.0 仅 tailnet 远程访问：加固启动、真实 Tailscale Serve 与 HTTPS 浏览器验收（当前）
+
+**这轮交付的是已经在当前 Mac 上启用的可逆远程 HTTPS 入口，不是公网匿名发布或 VPN/SaaS 替代。** 应用仍只监听 `127.0.0.1:4310`；`pnpm start:remote` 以关闭自助注册、Secure Cookie 与 HSTS 加固姿态启动，Tailscale Serve 在 tailnet 内终止 TLS/HTTP2 后代理精确回环目标。不启用 Funnel、路由器端口映射或公共 relay；不新增数据库表、模型调用语义或依赖，详见 [ADR-0026](../decisions/0026-remote-access-tailnet.md)。
+
+| 验证项 | 已观察结果 | 证据/说明 |
+|---|---|---|
+| 远程加固自动测试 | 新增 `tests/remote-access.test.ts` **1 项**：纯配置与非法注册姿态失败关闭；真实临时子进程/端口/数据目录与无效 provider key 下验证加固 health、HSTS、frame/nosniff/CSP、空库 Setup Secure Cookie、登录、关闭注册 403 与跨源退出拒绝；不调用模型。最终 **28 契约 + 9 Skill + 15 Runtime + 5 Media + 2 Terminal + 1 Remote = 60 项通过** | [测试策略](./test-strategy.md)、[配置参考](../reference/configuration.md)、[安全模型](../reference/security-model.md)、[ADR-0026](../decisions/0026-remote-access-tailnet.md) |
+| 真实 CLI 生命周期 | 在 MAC arm64 / Tailscale 1.104.7 上 `scripts/remote-access.mjs enable` 实际创建 Serve，经真实 HTTPS 验证入口健康、安全头、关闭注册与 Secure 会话；`doctor` 确认仅 tailnet 且无 AllowFunnel true；`disable` 真实撤销后 HTTPS 不可达而本地回环健康，随后重新启用，交付保持启用。脚本早期误将普通 Serve 当 Funnel 的检测缺陷已修并重验；仅操作自有精确目标，不接管既有 Funnel/其他配置 | [启用](../evidence/v4.2.0-remote-enable.json)、[doctor](../evidence/v4.2.0-remote-doctor.json)、[撤销后重启用](../evidence/v4.2.0-remote-disable.json) |
+| 真实 Chrome HTTPS 与响应式 | 默认系统代理 Chrome 访问 `https://macmac-mini.tail3ee325.ts.net/`，**24 项检查全部通过**：真实 HTTPS/HTTP2、TLS 1.3 AES_128_GCM 与匹配域名的证书、无证书绕过、正常键盘输入用户名/密码登录、`yc_session` 为 Secure/HttpOnly/SameSite=Lax、同一 Cookie 认证 API、注册 POST 403 `registration_disabled`、SSE EventSource 连接、桌面 1440×900 与手机 390×844 深链重载和概览，问题/外层溢出/外部 origin/console 错误 0。macOS 默认系统代理曾使 Chrome 报 ERR_CONNECTION_CLOSED，仅为 Ethernet 服务加精确主机 bypass 并保留原 `*.local`、`169.254/16`；未关闭 TLS 校验或同源防护 | [浏览器报告](../evidence/v4.2.0-remote-browser.json)、[桌面登录](../evidence/v4.2.0-remote-desktop-login.png)、[桌面概览](../evidence/v4.2.0-remote-desktop-overview.png)、[手机可观测](../evidence/v4.2.0-remote-mobile-observability.png)、[手机概览](../evidence/v4.2.0-remote-mobile-overview.png) |
+| 范围与限制 | 远程设备须安装 Tailscale 并满足同一 tailnet 权限/ACL；应用本身未新增 MFA/SSO/RBAC/找回/邀请流或公网 WAF，不是高可用/多副本/SLA。未用公网 Funnel/NAT/FRP；未做公网渗透、压力或跨平台矩阵；Tailscale 登录失效/网络变化可能断开远程且客户端代理可能需要再次精确豁免。未以本轮验收调用真实模型或改动业务会话。证据总数 **92 原始 = 46 PNG + 19 JPEG + 27 JSON**（另有 README 共 93） | [路线与边界](../history/roadmap-and-limits.md)、[运行手册](../operations/runbook.md)、[部署与升级](../operations/deployment-and-upgrade.md)、[证据目录](../evidence/README.md) |
+
+**v4.2.0 最终自动校验**：`pnpm verify` exit 0：TypeScript strict；Contract 28、Skill 9、Runtime 15、Media 5、Terminal 2、Remote 1 全部通过（**60 项**）；Architecture **118 modules / 118 nodes / 0 cycles / 0 violations**，session composition 11；Vite 6.4.6 1905 modules，CSS `index-Ne_OIEpk.css` 171.53 kB（gzip 35.10）、JS `index-B1hUvK0p.js` 753.43 kB（gzip 226.03）、懒加载 TerminalPanel JS `344.46 kB`（gzip 88.82）/CSS 5.24 kB（gzip 1.92）；仅 chunk 提示。`pnpm docs:check` exit 0：69 个 Markdown（docs 下 68）、1451 条相对链接、68 篇 docs 可达、13 个图、59 张 PNG、0 错误。自动套件未调用真实模型，Live Chrome 验证的是加固登录与页面，不代表新增模型推理验收。
+
+## 0A. v4.1.0 控制台统一服务端分页：真实列表/手机分页/可访问性增量（历史）
 
 **这轮交付的是所有控制台集合列表一致的服务端页语义与可操作分页器，不是无限滚动或新运行时能力。** 后端 `consolePaging(req, defaultSize, maxSize)` 校验从 1 起的整数 `page/page_size`（非法 400），集合响应带 `{data,pagination}`；常规上限 100，观测日志上限 200 并有界扫描、`complete:false` 明示不完整。共享 `web/src/ui/Pagination.tsx` 仅依赖通用 UI 与结构 props；可取消、筛选变化/缩页回有效页的 `usePagedQuery` 在 `web/src/features/pagination.ts`。总览最近会话/模型是有界预览并链接完整分页列表；环境/记忆等选择器不冒充分页。旧 Cloud offset 契约、数据库、沙箱、模型与依赖未改，详见 [ADR-0025](../decisions/0025-console-list-pagination.md)。
 

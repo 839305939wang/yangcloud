@@ -18,7 +18,7 @@
 | operations/ | 如何部署、升级、排障？ | 运行拓扑、备份、runbook | 随运维事实更新 |
 | history/ | 怎么走到今天？下一步不做什么？ | 历程、边界路线 | 追加，不改写过去 |
 | diagrams/ | 一图胜千言 | SVG 源、PNG 预览、manifest | 随相关页面更新 |
-| decisions/ | 当时为何这样决定？ | ADR-0001…0023 | 不重写 |
+| decisions/ | 当时为何这样决定？ | ADR-0001…0026 | 不重写 |
 | archive/ | 当时的交付是什么样？ | v1.0/ v2.1 原文 | 只存档 |
 | evidence/ | 原始凭证在哪里？ | 截图、axe、回归 JSON | 只增不改 |
 
@@ -28,13 +28,13 @@
 
 - 当前页第一行是 H1，紧接着用 blockquote 写日期/版本/返回入口；例如本文。
 - 历史归档页在 H1 下保留醒目的 **历史快照** 提示，说明被什么替代、不要当当前手册。
-- 当前说明以 v4.1.0 为准：控制台统一服务端分页、共享原语与取数 hooks 边界由 [ADR-0025](./decisions/0025-console-list-pagination.md)定义；v4.0.0 的独立品牌与对外接口边界由 [ADR-0024](./decisions/0024-independent-yangcloud-release.md)定义。v3.0.0 的交互与可访问性边界由 [ADR-0023](./decisions/0023-interaction-visual-hardening.md) 补充（Modal 焦点栈、页内确认、受控菜单、触控/对比度/语义与窄屏布局；不改变后端/API）；v2.9.0 的控制台会话内受审计的 uid1000 沙箱终端、租约互斥与权威同步回执由 ADR-0022 补充，当前架构见 [控制台终端架构](./architecture/console-terminal.md)；执行位置由 ADR-0017 补充，Environment 配置、可写容器层、受信脚本与 `/data` 生命周期由 ADR-0018 补充，完成步骤检查点、事务落库、卷抢救、资产复用与有界关闭由 ADR-0019 补充，持久工作区权威 marker、无内存依赖的同步中断恢复、FIFO 有界准入与关闭唤醒由 ADR-0020 补充，端到端图片附件、Gateway 多模态边界、请求预算与历史占位由 ADR-0021 补充；v2.9 控制台终端与审计边界由 ADR-0022 补充。早期页首沿用 v2.2/v2.3 的 UI、观测或语法域历史说明；v2.2 图 1–13 是冻结图示快照。跨页引用统一用从当前文件出发的相对链接；尽量链接到具体页面即可，避免依赖脆弱的标题锚点。
+- 当前说明以 v4.2.0 为准：远程入口仅 tailnet 的 Tailscale Serve、加固启动/姿态摘要/可逆 CLI 与不回退边界由 [ADR-0026](./decisions/0026-remote-access-tailnet.md)定义；v4.1.0 控制台统一服务端分页、共享原语与取数 hooks 边界由 [ADR-0025](./decisions/0025-console-list-pagination.md)定义；v4.0.0 的独立品牌与对外接口边界由 [ADR-0024](./decisions/0024-independent-yangcloud-release.md)定义。v3.0.0 的交互与可访问性边界由 [ADR-0023](./decisions/0023-interaction-visual-hardening.md) 补充（Modal 焦点栈、页内确认、受控菜单、触控/对比度/语义与窄屏布局；不改变后端/API）；v2.9.0 的控制台会话内受审计的 uid1000 沙箱终端、租约互斥与权威同步回执由 ADR-0022 补充，当前架构见 [控制台终端架构](./architecture/console-terminal.md)；执行位置由 ADR-0017 补充，Environment 配置、可写容器层、受信脚本与 `/data` 生命周期由 ADR-0018 补充，完成步骤检查点、事务落库、卷抢救、资产复用与有界关闭由 ADR-0019 补充，持久工作区权威 marker、无内存依赖的同步中断恢复、FIFO 有界准入与关闭唤醒由 ADR-0020 补充，端到端图片附件、Gateway 多模态边界、请求预算与历史占位由 ADR-0021 补充；v2.9 控制台终端与审计边界由 ADR-0022 补充。早期页首沿用 v2.2/v2.3 的 UI、观测或语法域历史说明；v2.2 图 1–13 是冻结图示快照。跨页引用统一用从当前文件出发的相对链接；尽量链接到具体页面即可，避免依赖脆弱的标题锚点。
 - 正文里凡是提到已有文件，都以 Markdown 链接给出相对路径；图写 alt 文本；代码块标注语言（bash、text、json、ts、sql 等）。
 - 不含绝对本机路径作为唯一位置；可以说明“仓库根的 server/src/…”。
 
 ## 4. 事实、数字与证据
 
-1. **当前事实**写“v4.1.0 的统一控制台分页形状/上限与手机验收、v4.0.0 的独立产品版本与来源/事件字段变更、最近一次 pnpm verify 结果、契约/Skill/Runtime/Media/Terminal 测试名称与断言、当前 API/WS 形状”。可复现的路径：命令 → 输出 → 解读。
+1. **当前事实**写“v4.2.0 的加固远程姿态/仅 tailnet Serve/可逆 CLI 与真实验收、v4.1.0 的统一控制台分页形状/上限与手机验收、v4.0.0 的独立产品版本与来源/事件字段变更、最近一次 pnpm verify 结果、契约/Skill/Runtime/Media/Terminal/Remote 测试名称与断言、当前 API/WS 形状”。可复现的路径：命令 → 输出 → 解读。
 2. **当次实测**写清日期、输入、真实模型/沙箱、实际结果和异常；数字是快照，不承诺实时。实时值指到控制台或接口。
 3. **证据**放 docs/evidence/，名称前缀表示版本/主题。引用时说明它证明什么；**合成夹具**（人为注入）必须标注；历史失败的卡不删除，解释当时的修复。
 4. 禁止编造性能、并发、覆盖率、外部评测；没有跑过就写“未验收”，没有做的就写边界。`policy_restricted` 不绕过，不把目录收录写成“全部模型评测通过”。
@@ -58,7 +58,7 @@
 
 ```bash
 pnpm docs:check   # 文档：链接/孤儿/必读入口/图源清单/SVG 元数据/围栏/疑似密钥/归档标记
-pnpm verify       # 代码与交付：typecheck → test → test:runtime → test:media → test:terminal → arch → build
+pnpm verify       # 代码与交付：typecheck → test → test:runtime → test:media → test:terminal → test:remote → arch → build
 ```
 
 `docs:check` 是机械底线，不是内容正确性的替代。评审还应抽读当前关键数字与证据是否对应；新账号、密钥、Cookie、原始请求体与个人敏感数据绝不能进入文档或 Git。
@@ -85,4 +85,4 @@ pnpm verify       # 代码与交付：typecheck → test → test:runtime → te
 2026-12-20：按用户“统一归档、分层、图文并茂”的要求，将 task 阶段散落在 docs/01–10 与 adr/ 的 25 个 Markdown 重组为 guide/design/architecture/reference/verification/operations/history/decisions/archive 十类；旧 v1.0 与 v2.1 原文归档原样保留并加提示；新写当前入口、指南、设计、架构、参考、验收、运维与历程页，新增 13 张原创 SVG 图与 PNG 及自动文档校验。v2.2.0 归档完成；随后继续加入 v2.3.0 版本化 Skills、v2.4.0 沙箱中心化 Runtime 与 v2.5.0 Environment 配置/生命周期（ADR-0016/0017/0018/0019），当前范围与验证口径见验收报告。2026-12-20 后续按用户“使用文档全部重写、保持自包含”的要求，整体重写 guide/quickstart、user-guide、concepts 为 YangCloud 自包含流程（不依赖外部文档、明确多模态输入与控制台终端尚未实现）；v2.6 后端加固和证据另记 ADR-0019 与验收报告。2026-12-20 v2.7.0 新增 ADR-0020：显式 `workspace_authoritative_at` 权威状态、同步中断 failpoint 的真实 SIGKILL 恢复、FIFO `ConcurrencyGate`／`YANGCLOUD_MAX_ACTIVE_TURNS` 默认 4、15 项 Runtime 与 49 项自动门槛、两份 live JSON；历史 13 张图仍为冻结快照，当前恢复与调度以架构正文及 ADR-0020 为准。2026-12-20 v2.9.0 新增 ADR-0022：控制台沙箱终端（同源 HttpOnly Cookie WebSocket、uid1000 PTY、租约互斥、限额/审计、权威同步与显式断开回执）、架构页与 4 件 live 证据；自动 57 项（新增终端 2：1 纯逻辑 + 1 真实 Docker/进程），架构 113 模块，原 v2.2 图仍为历史快照。2026-12-20 v2.8.0 新增 ADR-0021：图片附件原图/元数据与 file 引用、Gateway 64 MiB 内部请求边界及跨历史图片预算、真实两轮视觉验收和三张界面截图与 1 份 JSON；自动 55 项（新增 5 媒体）与 108 模块，旧图不重画为 v2.8，正文以 ADR-0021 与验收报告为准。
 
 
-2026-12-20 文档深化（docs-only，产品保持 v2.9.0）：按任务导向、分步预期结果、可复制请求/响应与排错闭环的标准，重写 `docs/guide/quickstart.md` 为从安装到真实沙箱产物、第二轮追问、停止与清理的详细教程；新增 `docs/guide/task-walkthrough.md` 覆盖环境准备、Agent 不可变快照、事件投影/SSE 游标、图片与预算、外部副作用幂等及机械验收；新增 `docs/reference/api-errors.md` 说明统一错误信封、同步/异步失败、重试/幂等与分域排查。三页均自包含引用 YangCloud 页面，不要求读者跳转外部文档，也不把外部产品推测写成内部实现。未改代码/运行时/数据或新增真模型调用；旧版本验收与冻结图保留历史口径。2026-12-20 v3.0.0 新增 ADR-0023：控制台交互/视觉 QA 与自动修复（Modal 栈/inert/焦点归还、API Keys 嵌套确认、Agents 受控菜单、Files 未保存切换确认、触控/对比度/语义、概览窄屏），自动门槛仍 57 项，另以真实 Chrome 19 路由布局、18 路由 axe、49 项交互与 5 张原始截图 + 1 份聚合 JSON 为证据；无 API/DB/运行时变化。2026-12-20 v4.1.0 新增 ADR-0025：控制台所有集合列表服务端分页（1 起 `page/page_size`、`data+pagination`），`ui/Pagination.tsx` 仅保留结构 props，产品类型与 `usePagedQuery/useDebouncedValue/clientPage` 在 `features/pagination.ts`；修复手机翻页箭头独占一行和观测表格竖排，最终 59 项测试（契约 28）、117 模块、0 环/0 违规，证据为真实桌面/手机分页交互/页大小/axe JSON 与 2 张真实用量截图。
+2026-12-20 文档深化（docs-only，产品保持 v2.9.0）：按任务导向、分步预期结果、可复制请求/响应与排错闭环的标准，重写 `docs/guide/quickstart.md` 为从安装到真实沙箱产物、第二轮追问、停止与清理的详细教程；新增 `docs/guide/task-walkthrough.md` 覆盖环境准备、Agent 不可变快照、事件投影/SSE 游标、图片与预算、外部副作用幂等及机械验收；新增 `docs/reference/api-errors.md` 说明统一错误信封、同步/异步失败、重试/幂等与分域排查。三页均自包含引用 YangCloud 页面，不要求读者跳转外部文档，也不把外部产品推测写成内部实现。未改代码/运行时/数据或新增真模型调用；旧版本验收与冻结图保留历史口径。2026-12-20 v3.0.0 新增 ADR-0023：控制台交互/视觉 QA 与自动修复（Modal 栈/inert/焦点归还、API Keys 嵌套确认、Agents 受控菜单、Files 未保存切换确认、触控/对比度/语义、概览窄屏），自动门槛仍 57 项，另以真实 Chrome 19 路由布局、18 路由 axe、49 项交互与 5 张原始截图 + 1 份聚合 JSON 为证据；无 API/DB/运行时变化。2026-12-20 v4.2.0 新增 ADR-0026：默认本机回环入口不变，`pnpm start:remote` 以关闭公开注册、Secure Cookie、HSTS 加固；仅 tailnet 的 Tailscale Serve 终止 HTTPS 并代理回环，不启用 Funnel；`remote-access.mjs` 可逆启停/健康验收自有映射，姿态摘要不含秘密；真实 Chrome 默认系统代理经精确主机 bypass 完成 24 项 HTTPS 验收与 4 张 PNG，最终 60 项测试、118 模块/0 环/0 违规。2026-12-20 v4.1.0 新增 ADR-0025：控制台所有集合列表服务端分页（1 起 `page/page_size`、`data+pagination`），`ui/Pagination.tsx` 仅保留结构 props，产品类型与 `usePagedQuery/useDebouncedValue/clientPage` 在 `features/pagination.ts`；修复手机翻页箭头独占一行和观测表格竖排，最终 59 项测试（契约 28）、117 模块、0 环/0 违规，证据为真实桌面/手机分页交互/页大小/axe JSON 与 2 张真实用量截图。

@@ -3,6 +3,7 @@ import express from 'express';
 import { all, get, run, tx, provisionWorkspace, DEFAULT_WORKSPACE } from './db.ts';
 import { now, rid, AppError } from './util.ts';
 import { runWithContext } from './tenant.ts';
+import { remoteAccessPosture } from './remote-access.ts';
 
 export const AUTH_COOKIE = 'yc_session';
 const SESSION_DAYS = 30;
@@ -106,7 +107,7 @@ function createAuthSession(req: express.Request, res: express.Response, userId: 
   const ts = now(); const expires = new Date(Date.now() + SESSION_DAYS * 24 * 3600 * 1000).toISOString();
   run('INSERT INTO auth_sessions (id, token_hash, user_id, workspace_id, created_at, expires_at, last_seen_at, user_agent, ip) VALUES (?,?,?,?,?,?,?,?,?)',
     rid('auths'), hashToken(token), userId, workspaceId, ts, expires, ts, String(req.headers['user-agent'] || '').slice(0, 300), String(req.ip || req.socket.remoteAddress || '').slice(0, 64));
-  res.cookie(AUTH_COOKIE, token, { httpOnly: true, sameSite: 'lax', path: '/', maxAge: SESSION_DAYS * 24 * 3600 * 1000, secure: req.secure || process.env.YANGCLOUD_COOKIE_SECURE === '1' });
+  res.cookie(AUTH_COOKIE, token, { httpOnly: true, sameSite: 'lax', path: '/', maxAge: SESSION_DAYS * 24 * 3600 * 1000, secure: remoteAccessPosture().secureCookies });
   res.locals.telemetryWorkspaceId = workspaceId; res.locals.telemetryActor = 'session';
 }
 
@@ -114,18 +115,19 @@ function userOut(u: any): any { return { id: u.id, username: u.username, display
 function sessionPayload(userId: string, workspaceId: string): any {
   const u = get<any>('SELECT id, username, display_name FROM users WHERE id = ?', userId);
   const workspace = get<any>('SELECT id, name FROM workspaces WHERE id = ?', workspaceId);
-  return { setupRequired: false, authenticated: true, user: userOut(u), workspace, workspaces: workspacesFor(userId) };
+  return { setupRequired: false, authenticated: true, registrationEnabled: remoteAccessPosture().registrationEnabled, user: userOut(u), workspace, workspaces: workspacesFor(userId) };
 }
 function workspacesFor(userId: string): any[] {
   return all<any>('SELECT w.id, w.name, wm.role FROM workspace_members wm JOIN workspaces w ON w.id = wm.workspace_id WHERE wm.user_id = ? ORDER BY w.created_at ASC', userId);
 }
 function statusPayload(req: express.Request): any {
   const count = Number(get<any>('SELECT COUNT(*) AS n FROM users')?.n || 0);
-  if (!count) return { setupRequired: true, authenticated: false };
+  const registrationEnabled = remoteAccessPosture().registrationEnabled;
+  if (!count) return { setupRequired: true, authenticated: false, registrationEnabled };
   const s = resolveSession(req);
-  if (!s) return { setupRequired: false, authenticated: false };
+  if (!s) return { setupRequired: false, authenticated: false, registrationEnabled };
   const workspace = get<any>('SELECT id, name FROM workspaces WHERE id = ?', s.workspace_id);
-  return { setupRequired: false, authenticated: true, user: { id: s.user_id, username: s.username, displayName: s.display_name }, workspace, workspaces: workspacesFor(s.user_id) };
+  return { setupRequired: false, authenticated: true, registrationEnabled, user: { id: s.user_id, username: s.username, displayName: s.display_name }, workspace, workspaces: workspacesFor(s.user_id) };
 }
 
 function cleanUsername(v: any): string { const s = String(v ?? '').trim(); if (!/^[A-Za-z0-9_.-]{3,32}$/.test(s)) throw new AppError(400, '用户名需为 3–32 位字母、数字、点、下划线或短横线。'); return s; }
@@ -149,6 +151,7 @@ authRouter.post('/setup', (req, res) => {
   res.json(sessionPayload(userId, DEFAULT_WORKSPACE));
 });
 authRouter.post('/register', (req, res) => {
+  if (!remoteAccessPosture().registrationEnabled) throw new AppError(403, '管理员已关闭自助注册，请使用已有账号登录。', { type: 'permission_error', code: 'registration_disabled' });
   if (Number(get<any>('SELECT COUNT(*) AS n FROM users')?.n || 0) === 0) throw new AppError(409, '请先完成系统初始化。', { type: 'conflict_error' });
   const b = req.body || {}; const username = cleanUsername(b.username); const password = cleanPassword(b.password);
   if (get<any>('SELECT 1 AS x FROM users WHERE username = ?', username)) throw new AppError(409, '该用户名已被使用。', { type: 'conflict_error', code: 'username_taken' });
@@ -194,6 +197,6 @@ authRouter.post('/logout', (req, res) => {
     if (active) { res.locals.telemetryWorkspaceId = active.workspace_id; res.locals.telemetryActor = 'session'; }
     run('UPDATE auth_sessions SET revoked_at = ? WHERE token_hash = ? AND revoked_at IS NULL', now(), hashToken(token));
   }
-  res.cookie(AUTH_COOKIE, '', { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 0 });
+  res.cookie(AUTH_COOKIE, '', { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 0, secure: remoteAccessPosture().secureCookies });
   res.json({ ok: true });
 });

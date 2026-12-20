@@ -1,0 +1,657 @@
+{
+  "checked_at": "2026-12-20T13:17:12.181Z",
+  "browser": "local Google Chrome headless via system proxy settings; exact tailnet hostname exempted; real HTTPS with no certificate bypass",
+  "origin": "https://macmac-mini.tail3ee325.ts.net",
+  "checks": {
+    "remote_document_loaded": true,
+    "remote_login_page_visible": true,
+    "remote_registration_cta_disabled": true,
+    "remote_login_form_version": true,
+    "real_keyboard_username_entered": true,
+    "real_keyboard_password_entered": true,
+    "https_login_succeeded": true,
+    "authenticated_console_loaded_over_https": true,
+    "console_content_rendered": true,
+    "secure_cookie_sent_for_authenticated_api": true,
+    "browser_registration_rejected_with_typed_403": true,
+    "browser_session_cookie_secure_httponly_lax": true,
+    "remote_sse_stream_opened_with_cookie": true,
+    "remote_deep_link_observability": true,
+    "remote_observability_loaded_after_reload": true,
+    "remote_mobile_no_outer_overflow": true,
+    "remote_mobile_overview_reload": true,
+    "remote_mobile_console_authenticated": true,
+    "remote_mobile_overview_no_outer_overflow": true,
+    "remote_http2_tls_verified_without_bypass": true,
+    "no_unexpected_http_errors_in_browser": true,
+    "no_foreign_resource_origins": true,
+    "no_unexpected_network_failures": true,
+    "no_browser_console_errors_or_exceptions": true
+  },
+  "responses": [
+    {
+      "url": "https://macmac-mini.tail3ee325.ts.net/",
+      "status": 200,
+      "mime": "text/html",
+      "protocol": "h2",
+      "fromDiskCache": false,
+      "fromServiceWorker": false,
+      "tls": {
+        "protocol": "TLS 1.3",
+        "cipher": "AES_128_GCM",
+        "issuer": "YE1",
+        "subjectName": "macmac-mini.tail3ee325.ts.net",
+        "validFrom": 1794618196,
+        "validTo": 1802394195,
+        "sanList": [
+          "macmac-mini.tail3ee325.ts.net"
+        ]
+      }
+    },
+    {
+      "url": "https://macmac-mini.tail3ee325.ts.net/assets/index-Ne_OIEpk.css",
+      "status": 200,
+      "mime": "text/css",
+      "protocol": "h2",
+      "fromDiskCache": false,
+      "fromServiceWorker": false,
+      "tls": {
+        "protocol": "TLS 1.3",
+        "cipher": "AES_128_GCM",
+        "issuer": "YE1",
+        "subjectName": "macmac-mini.tail3ee325.ts.net",
+        "validFrom": 1794618196,
+        "validTo": 1802394195,
+        "sanList": [
+          "macmac-mini.tail3ee325.ts.net"
+        ]
+      }
+    },
+    {
+      "url": "https://macmac-mini.tail3ee325.ts.net/assets/index-B1hUvK0p.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "protocol": "h2",
+      "fromDiskCache": false,
+      "fromServiceWorker": false,
+      "tls": {
+        "protocol": "TLS 1.3",
+        "cipher": "AES_128_GCM",
+        "issuer": "YE1",
+        "subjectName": "macmac-mini.tail3ee325.ts.net",
+        "validFrom": 1794618196,
+        "validTo": 1802394195,
+        "sanList": [
+          "macmac-mini.tail3ee325.ts.net"
+        ]
+      }
+    },
+    {
+      "url": "https://macmac-mini.tail3ee325.ts.net/api/auth/status",
+      "status": 200,
+      "mime": "application/json",
+      "protocol": "h2",
+      "fromDiskCache": false,
+      "fromServiceWorker": false,
+      "tls": {
+        "protocol": "TLS 1.3",
+        "cipher": "AES_128_GCM",
+        "issuer": "YE1",
+        "subjectName": "macmac-mini.tail3ee325.ts.net",
+        "validFrom": 1794618196,
+        "validTo": 1802394195,
+        "sanList": [
+          "macmac-mini.tail3ee325.ts.net"
+        ]
+      }
+    },
+    {
+      "url": "https://macmac-mini.tail3ee325.ts.net/favicon.ico",
+      "status": 200,
+      "mime": "text/html",
+      "protocol": "h2",
+      "fromDiskCache": false,
+      "fromServiceWorker": false,
+      "tls": {
+        "protocol": "TLS 1.3",
+        "cipher": "AES_128_GCM",
+        "issuer": "YE1",
+        "subjectName": "macmac-mini.tail3ee325.ts.net",
+        "validFrom": 1794618196,
+        "validTo": 1802394195,
+        "sanList": [
+          "macmac-mini.tail3ee325.ts.net"
+        ]
+      }
+    },
+    {
+      "url": "https://macmac-mini.tail3ee325.ts.net/api/auth/login",
+      "status": 200,
+      "mime": "application/json",
+      "protocol": "h2",
+      "fromDiskCache": false,
+      "fromServiceWorker": false,
+      "tls": {
+        "protocol": "TLS 1.3",
+        "cipher": "AES_128_GCM",
+        "issuer": "YE1",
+        "subjectName": "macmac-mini.tail3ee325.ts.net",
+        "validFrom": 1794618196,
+        "validTo": 1802394195,
+        "sanList": [
+          "macmac-mini.tail3ee325.ts.net"
+        ]
+      }
+    },
+    {
+      "url": "https://macmac-mini.tail3ee325.ts.net/api/auth/status",
+      "status": 200,
+      "mime": "application/json",
+      "protocol": "h2",
+      "fromDiskCache": false,
+      "fromServiceWorker": false,
+      "tls": {
+        "protocol": "TLS 1.3",
+        "cipher": "AES_128_GCM",
+        "issuer": "YE1",
+        "subjectName": "macmac-mini.tail3ee325.ts.net",
+        "validFrom": 1794618196,
+        "validTo": 1802394195,
+        "sanList": [
+          "macmac-mini.tail3ee325.ts.net"
+        ]
+      }
+    },
+    {
+      "url": "https://macmac-mini.tail3ee325.ts.net/api/console/bootstrap",
+      "status": 200,
+      "mime": "application/json",
+      "protocol": "h2",
+      "fromDiskCache": false,
+      "fromServiceWorker": false,
+      "tls": {
+        "protocol": "TLS 1.3",
+        "cipher": "AES_128_GCM",
+        "issuer": "YE1",
+        "subjectName": "macmac-mini.tail3ee325.ts.net",
+        "validFrom": 1794618196,
+        "validTo": 1802394195,
+        "sanList": [
+          "macmac-mini.tail3ee325.ts.net"
+        ]
+      }
+    },
+    {
+      "url": "https://macmac-mini.tail3ee325.ts.net/api/console/dashboard",
+      "status": 200,
+      "mime": "application/json",
+      "protocol": "h2",
+      "fromDiskCache": false,
+      "fromServiceWorker": false,
+      "tls": {
+        "protocol": "TLS 1.3",
+        "cipher": "AES_128_GCM",
+        "issuer": "YE1",
+        "subjectName": "macmac-mini.tail3ee325.ts.net",
+        "validFrom": 1794618196,
+        "validTo": 1802394195,
+        "sanList": [
+          "macmac-mini.tail3ee325.ts.net"
+        ]
+      }
+    },
+    {
+      "url": "https://macmac-mini.tail3ee325.ts.net/api/auth/status",
+      "status": 200,
+      "mime": "application/json",
+      "protocol": "h2",
+      "fromDiskCache": false,
+      "fromServiceWorker": false,
+      "tls": {
+        "protocol": "TLS 1.3",
+        "cipher": "AES_128_GCM",
+        "issuer": "YE1",
+        "subjectName": "macmac-mini.tail3ee325.ts.net",
+        "validFrom": 1794618196,
+        "validTo": 1802394195,
+        "sanList": [
+          "macmac-mini.tail3ee325.ts.net"
+        ]
+      }
+    },
+    {
+      "url": "https://macmac-mini.tail3ee325.ts.net/api/auth/register",
+      "status": 403,
+      "mime": "application/json",
+      "protocol": "h2",
+      "fromDiskCache": false,
+      "fromServiceWorker": false,
+      "tls": {
+        "protocol": "TLS 1.3",
+        "cipher": "AES_128_GCM",
+        "issuer": "YE1",
+        "subjectName": "macmac-mini.tail3ee325.ts.net",
+        "validFrom": 1794618196,
+        "validTo": 1802394195,
+        "sanList": [
+          "macmac-mini.tail3ee325.ts.net"
+        ]
+      }
+    },
+    {
+      "url": "https://macmac-mini.tail3ee325.ts.net/api/v1/cloud/sessions/sess_b228d656b05c001a0cfe435e/events/stream",
+      "status": 200,
+      "mime": "text/event-stream",
+      "protocol": "h2",
+      "fromDiskCache": false,
+      "fromServiceWorker": false,
+      "tls": {
+        "protocol": "TLS 1.3",
+        "cipher": "AES_128_GCM",
+        "issuer": "YE1",
+        "subjectName": "macmac-mini.tail3ee325.ts.net",
+        "validFrom": 1794618196,
+        "validTo": 1802394195,
+        "sanList": [
+          "macmac-mini.tail3ee325.ts.net"
+        ]
+      }
+    },
+    {
+      "url": "https://macmac-mini.tail3ee325.ts.net/observability",
+      "status": 200,
+      "mime": "text/html",
+      "protocol": "h2",
+      "fromDiskCache": false,
+      "fromServiceWorker": false,
+      "tls": {
+        "protocol": "TLS 1.3",
+        "cipher": "AES_128_GCM",
+        "issuer": "YE1",
+        "subjectName": "macmac-mini.tail3ee325.ts.net",
+        "validFrom": 1794618196,
+        "validTo": 1802394195,
+        "sanList": [
+          "macmac-mini.tail3ee325.ts.net"
+        ]
+      }
+    },
+    {
+      "url": "https://macmac-mini.tail3ee325.ts.net/assets/index-Ne_OIEpk.css",
+      "status": 200,
+      "mime": "text/css",
+      "protocol": "h2",
+      "fromDiskCache": false,
+      "fromServiceWorker": false,
+      "tls": {
+        "protocol": "TLS 1.3",
+        "cipher": "AES_128_GCM",
+        "issuer": "YE1",
+        "subjectName": "macmac-mini.tail3ee325.ts.net",
+        "validFrom": 1794618196,
+        "validTo": 1802394195,
+        "sanList": [
+          "macmac-mini.tail3ee325.ts.net"
+        ]
+      }
+    },
+    {
+      "url": "https://macmac-mini.tail3ee325.ts.net/assets/index-B1hUvK0p.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "protocol": "h2",
+      "fromDiskCache": false,
+      "fromServiceWorker": false,
+      "tls": {
+        "protocol": "TLS 1.3",
+        "cipher": "AES_128_GCM",
+        "issuer": "YE1",
+        "subjectName": "macmac-mini.tail3ee325.ts.net",
+        "validFrom": 1794618196,
+        "validTo": 1802394195,
+        "sanList": [
+          "macmac-mini.tail3ee325.ts.net"
+        ]
+      }
+    },
+    {
+      "url": "https://macmac-mini.tail3ee325.ts.net/api/auth/status",
+      "status": 200,
+      "mime": "application/json",
+      "protocol": "h2",
+      "fromDiskCache": false,
+      "fromServiceWorker": false,
+      "tls": {
+        "protocol": "TLS 1.3",
+        "cipher": "AES_128_GCM",
+        "issuer": "YE1",
+        "subjectName": "macmac-mini.tail3ee325.ts.net",
+        "validFrom": 1794618196,
+        "validTo": 1802394195,
+        "sanList": [
+          "macmac-mini.tail3ee325.ts.net"
+        ]
+      }
+    },
+    {
+      "url": "https://macmac-mini.tail3ee325.ts.net/favicon.ico",
+      "status": 200,
+      "mime": "text/html",
+      "protocol": "h2",
+      "fromDiskCache": false,
+      "fromServiceWorker": false,
+      "tls": {
+        "protocol": "TLS 1.3",
+        "cipher": "AES_128_GCM",
+        "issuer": "YE1",
+        "subjectName": "macmac-mini.tail3ee325.ts.net",
+        "validFrom": 1794618196,
+        "validTo": 1802394195,
+        "sanList": [
+          "macmac-mini.tail3ee325.ts.net"
+        ]
+      }
+    },
+    {
+      "url": "https://macmac-mini.tail3ee325.ts.net/api/console/bootstrap",
+      "status": 200,
+      "mime": "application/json",
+      "protocol": "h2",
+      "fromDiskCache": false,
+      "fromServiceWorker": false,
+      "tls": {
+        "protocol": "TLS 1.3",
+        "cipher": "AES_128_GCM",
+        "issuer": "YE1",
+        "subjectName": "macmac-mini.tail3ee325.ts.net",
+        "validFrom": 1794618196,
+        "validTo": 1802394195,
+        "sanList": [
+          "macmac-mini.tail3ee325.ts.net"
+        ]
+      }
+    },
+    {
+      "url": "https://macmac-mini.tail3ee325.ts.net/api/console/observability/overview?window=60",
+      "status": 200,
+      "mime": "application/json",
+      "protocol": "h2",
+      "fromDiskCache": false,
+      "fromServiceWorker": false,
+      "tls": {
+        "protocol": "TLS 1.3",
+        "cipher": "AES_128_GCM",
+        "issuer": "YE1",
+        "subjectName": "macmac-mini.tail3ee325.ts.net",
+        "validFrom": 1794618196,
+        "validTo": 1802394195,
+        "sanList": [
+          "macmac-mini.tail3ee325.ts.net"
+        ]
+      }
+    },
+    {
+      "url": "https://macmac-mini.tail3ee325.ts.net/api/console/observability/logs?page=1&page_size=20&scope=api",
+      "status": 200,
+      "mime": "application/json",
+      "protocol": "h2",
+      "fromDiskCache": false,
+      "fromServiceWorker": false,
+      "tls": {
+        "protocol": "TLS 1.3",
+        "cipher": "AES_128_GCM",
+        "issuer": "YE1",
+        "subjectName": "macmac-mini.tail3ee325.ts.net",
+        "validFrom": 1794618196,
+        "validTo": 1802394195,
+        "sanList": [
+          "macmac-mini.tail3ee325.ts.net"
+        ]
+      }
+    },
+    {
+      "url": "https://macmac-mini.tail3ee325.ts.net/",
+      "status": 200,
+      "mime": "text/html",
+      "protocol": "h2",
+      "fromDiskCache": false,
+      "fromServiceWorker": false,
+      "tls": {
+        "protocol": "TLS 1.3",
+        "cipher": "AES_128_GCM",
+        "issuer": "YE1",
+        "subjectName": "macmac-mini.tail3ee325.ts.net",
+        "validFrom": 1794618196,
+        "validTo": 1802394195,
+        "sanList": [
+          "macmac-mini.tail3ee325.ts.net"
+        ]
+      }
+    },
+    {
+      "url": "https://macmac-mini.tail3ee325.ts.net/assets/index-Ne_OIEpk.css",
+      "status": 200,
+      "mime": "text/css",
+      "protocol": "h2",
+      "fromDiskCache": false,
+      "fromServiceWorker": false,
+      "tls": {
+        "protocol": "TLS 1.3",
+        "cipher": "AES_128_GCM",
+        "issuer": "YE1",
+        "subjectName": "macmac-mini.tail3ee325.ts.net",
+        "validFrom": 1794618196,
+        "validTo": 1802394195,
+        "sanList": [
+          "macmac-mini.tail3ee325.ts.net"
+        ]
+      }
+    },
+    {
+      "url": "https://macmac-mini.tail3ee325.ts.net/assets/index-B1hUvK0p.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "protocol": "h2",
+      "fromDiskCache": false,
+      "fromServiceWorker": false,
+      "tls": {
+        "protocol": "TLS 1.3",
+        "cipher": "AES_128_GCM",
+        "issuer": "YE1",
+        "subjectName": "macmac-mini.tail3ee325.ts.net",
+        "validFrom": 1794618196,
+        "validTo": 1802394195,
+        "sanList": [
+          "macmac-mini.tail3ee325.ts.net"
+        ]
+      }
+    },
+    {
+      "url": "https://macmac-mini.tail3ee325.ts.net/api/auth/status",
+      "status": 200,
+      "mime": "application/json",
+      "protocol": "h2",
+      "fromDiskCache": false,
+      "fromServiceWorker": false,
+      "tls": {
+        "protocol": "TLS 1.3",
+        "cipher": "AES_128_GCM",
+        "issuer": "YE1",
+        "subjectName": "macmac-mini.tail3ee325.ts.net",
+        "validFrom": 1794618196,
+        "validTo": 1802394195,
+        "sanList": [
+          "macmac-mini.tail3ee325.ts.net"
+        ]
+      }
+    },
+    {
+      "url": "https://macmac-mini.tail3ee325.ts.net/favicon.ico",
+      "status": 200,
+      "mime": "text/html",
+      "protocol": "h2",
+      "fromDiskCache": false,
+      "fromServiceWorker": false,
+      "tls": {
+        "protocol": "TLS 1.3",
+        "cipher": "AES_128_GCM",
+        "issuer": "YE1",
+        "subjectName": "macmac-mini.tail3ee325.ts.net",
+        "validFrom": 1794618196,
+        "validTo": 1802394195,
+        "sanList": [
+          "macmac-mini.tail3ee325.ts.net"
+        ]
+      }
+    },
+    {
+      "url": "https://macmac-mini.tail3ee325.ts.net/api/console/bootstrap",
+      "status": 200,
+      "mime": "application/json",
+      "protocol": "h2",
+      "fromDiskCache": false,
+      "fromServiceWorker": false,
+      "tls": {
+        "protocol": "TLS 1.3",
+        "cipher": "AES_128_GCM",
+        "issuer": "YE1",
+        "subjectName": "macmac-mini.tail3ee325.ts.net",
+        "validFrom": 1794618196,
+        "validTo": 1802394195,
+        "sanList": [
+          "macmac-mini.tail3ee325.ts.net"
+        ]
+      }
+    },
+    {
+      "url": "https://macmac-mini.tail3ee325.ts.net/api/console/dashboard",
+      "status": 200,
+      "mime": "application/json",
+      "protocol": "h2",
+      "fromDiskCache": false,
+      "fromServiceWorker": false,
+      "tls": {
+        "protocol": "TLS 1.3",
+        "cipher": "AES_128_GCM",
+        "issuer": "YE1",
+        "subjectName": "macmac-mini.tail3ee325.ts.net",
+        "validFrom": 1794618196,
+        "validTo": 1802394195,
+        "sanList": [
+          "macmac-mini.tail3ee325.ts.net"
+        ]
+      }
+    }
+  ],
+  "failures": [
+    {
+      "url": "https://macmac-mini.tail3ee325.ts.net/api/v1/cloud/sessions/sess_b228d656b05c001a0cfe435e/events/stream",
+      "method": "GET",
+      "error": "net::ERR_ABORTED",
+      "canceled": true,
+      "blockedReason": null
+    }
+  ],
+  "console": [],
+  "shots": [
+    "/Users/mac/Desktop/AI/YangCloud/yangcloud/.research/qa/remote-shots/remote-desktop-login.png",
+    "/Users/mac/Desktop/AI/YangCloud/yangcloud/.research/qa/remote-shots/remote-desktop-overview.png",
+    "/Users/mac/Desktop/AI/YangCloud/yangcloud/.research/qa/remote-shots/remote-mobile-observability.png",
+    "/Users/mac/Desktop/AI/YangCloud/yangcloud/.research/qa/remote-shots/remote-mobile-overview.png"
+  ],
+  "chrome": "Chrome/159.0.8154.110",
+  "login": {
+    "href": "https://macmac-mini.tail3ee325.ts.net/",
+    "title": "YangCloud · Cloud Agents",
+    "heading": "登录 YangCloud",
+    "description": "使用用户名和密码继续。你的会话、文件和用量会保留在所属工作区。",
+    "policy": "自助注册已由管理员关闭，请使用已有账号登录。",
+    "registerButton": false,
+    "labels": [
+      "用户名",
+      "密码"
+    ],
+    "passwordType": "password",
+    "version": "自托管控制台\nCloud Agents v4.2\n独立工作区"
+  },
+  "authenticatedShell": {
+    "href": "https://macmac-mini.tail3ee325.ts.net/",
+    "path": "/",
+    "shell": true,
+    "version": "v4.2",
+    "mainHeadings": [
+      "把任务交给云端，\n把时间留给思考。",
+      "最近会话",
+      "近 7 天用量"
+    ],
+    "navLinks": 15,
+    "authPanel": false,
+    "docWidth": 1440,
+    "innerWidth": 1440
+  },
+  "browser_auth": {
+    "authenticated": true,
+    "registrationEnabled": false,
+    "registerStatus": 403,
+    "registerCode": "registration_disabled",
+    "registerType": "error"
+  },
+  "session_cookie": {
+    "name": "yc_session",
+    "domain": "macmac-mini.tail3ee325.ts.net",
+    "path": "/",
+    "expires": 1800364634.159563,
+    "size": 53,
+    "httpOnly": true,
+    "secure": true,
+    "session": false,
+    "sameSite": "Lax",
+    "priority": "Medium",
+    "sourceScheme": "Secure",
+    "sourcePort": 443
+  },
+  "sse_handshake": {
+    "opened": true,
+    "got": false,
+    "timed_out": false
+  },
+  "mobile_observability": {
+    "path": "/observability",
+    "heading": "系统可观测",
+    "hasObservability": true,
+    "width": 390,
+    "scrollWidth": 390,
+    "authPanel": false
+  },
+  "mobile_overview": {
+    "path": "/",
+    "width": 390,
+    "scrollWidth": 390,
+    "heading": "把任务交给云端，\n把时间留给思考。",
+    "version": "v4.2",
+    "err": false
+  },
+  "main_document": {
+    "url": "https://macmac-mini.tail3ee325.ts.net/",
+    "status": 200,
+    "mime": "text/html",
+    "protocol": "h2",
+    "fromDiskCache": false,
+    "fromServiceWorker": false,
+    "tls": {
+      "protocol": "TLS 1.3",
+      "cipher": "AES_128_GCM",
+      "issuer": "YE1",
+      "subjectName": "macmac-mini.tail3ee325.ts.net",
+      "validFrom": 1794618196,
+      "validTo": 1802394195,
+      "sanList": [
+        "macmac-mini.tail3ee325.ts.net"
+      ]
+    }
+  },
+  "unexpected_error_responses": [],
+  "foreign_responses": [],
+  "unexpected_failures": [],
+  "passed": true
+}

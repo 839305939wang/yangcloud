@@ -81,7 +81,7 @@ export default function AuthPage() {
               <li><span className="auth-point-icon"><ShieldCheck size={18} /></span><div><b>每一次运行都有迹可循</b><span>实时事件流、用量账本与工作区隔离，默认为你准备好。</span></div></li>
             </ul>
           </div>
-          <div className="auth-showcase-foot"><span>自托管控制台</span><i /><span>Cloud Agents v4.1</span><span className="auth-foot-spacer" /><span className="auth-foot-ok"><Check size={13} /> 独立工作区</span></div>
+          <div className="auth-showcase-foot"><span>自托管控制台</span><i /><span>Cloud Agents v4.2</span><span className="auth-foot-spacer" /><span className="auth-foot-ok"><Check size={13} /> 独立工作区</span></div>
         </section>
 
         <section className="auth-panel" aria-labelledby="auth-title">
@@ -120,7 +120,7 @@ export default function AuthPage() {
               <Button type="submit" variant="primary" size="lg" className="auth-submit" loading={submitting} disabled={submitting}>{copy.submit}<ArrowRight size={16} /></Button>
             </form>
             <div className="auth-switch">
-              {mode === 'login' ? <><span>还没有账号？</span><button type="button" className="auth-link-btn" onClick={() => switchMode('register')}>创建独立工作区</button></> : null}
+              {mode === 'login' ? (auth?.registrationEnabled === false ? <span>自助注册已由管理员关闭，请使用已有账号登录。</span> : <><span>还没有账号？</span><button type="button" className="auth-link-btn" onClick={() => switchMode('register')}>创建独立工作区</button></>) : null}
               {mode === 'register' ? <><span>已经有账号了？</span><button type="button" className="auth-link-btn" onClick={() => switchMode('login')}>返回登录</button></> : null}
               {mode === 'setup' ? <span>数据与登录会话仅保存在此实例中。</span> : null}
             </div>

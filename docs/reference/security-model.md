@@ -1,6 +1,6 @@
 # 安全模型
 
-> 2026-12-20 · **v4.0.0** · 相关：v4 独立品牌发布不改变 API/DB/沙箱/Gateway/终端信任边界；执行位置仍以 [ADR-0017](../decisions/0017-sandbox-centered-runtime.md) 起各架构 ADR 为准。[沙箱运行时架构](../architecture/sandbox-runtime.md) · [ADR-0017](../decisions/0017-sandbox-centered-runtime.md) ·[文档中心](../README.md) · [API 参考](./api.md) · [配置参考](./configuration.md) · [系统可观测](../architecture/observability.md) · [系统架构](../architecture/data-model.md) · [运行手册](../operations/runbook.md)
+> 2026-12-20 · **v4.2.0** · 相关：v4.2 增加仅 tailnet 的 Tailscale Serve 入口与远程加固启动，不改变 API/DB/沙箱/Gateway/终端信任边界，见 [ADR-0026](../decisions/0026-remote-access-tailnet.md)。执行位置仍以 [ADR-0017](../decisions/0017-sandbox-centered-runtime.md) 起各架构 ADR 为准。[沙箱运行时架构](../architecture/sandbox-runtime.md) · [ADR-0017](../decisions/0017-sandbox-centered-runtime.md) ·[文档中心](../README.md) · [API 参考](./api.md) · [配置参考](./configuration.md) · [系统可观测](../architecture/observability.md) · [系统架构](../architecture/data-model.md) · [运行手册](../operations/runbook.md)
 
 ![身份与租户边界：凭据经认证得到工作区上下文，所有资源查询按 workspace_id 约束](../diagrams/09-auth-tenant-boundary.png)
 
@@ -18,12 +18,21 @@ v2.9.0 的终端是面向**已登录且拥有对应会话/工作区**的受控�
 
 终端输入/输出仅在内存 PTY 与 WebSocket 间流转；**不写入** `events`、`chat_messages`、请求日志、SQLite 审计正文或 Webhook，不提供录制/回放。`terminal_sessions` 只记录会话/工作区、操作者 id/用户名/显示名、时间、cols/rows、bytes_in/out、关闭原因/错误码、`workspace_synced`；不存 `auth_session_id` 或命令。终端字节统计不是计费用量，`sandbox_runtime_credits` 仍为 0。终端活动时宿主 runner/输入/归档/删除/预算更新通过服务端检查互斥；Files 投影 API 与输入事件返回 409 `terminal_active`，metadata 更新允许。显式断开先清理 PTY/工具进程，再按 v2.7 标记同步；`closed.reason=user_disconnected` 且 `workspace_synced=true` 表示这一次宿主投影同步成功，**不是**输入记录、不是 at-least-once 之外的持久保证，也不代表宿主机与容器崩溃时热恢复 PTY。同步失败保留 marker 和错误码。终止终端后可重新打开（新 lease），旧进程不热恢复。传输断开与心跳超时/限额/宿主关闭原因区分；断网时看审计原因，不以浏览器画面代替服务端权威。
 
+## 1.2 v4.2.0 加固远程入口边界
+
+远程交付形态是**同一 tailnet 内、由 Tailscale Serve 终止 HTTPS 的已认证访问**：本机应用仍只回环监听 4310；Tailscale 将 `https://macmac-mini.tail3ee325.ts.net/` 代理至回环。设备身份、入网、ACL、TLS1.3/HTTP2 与证书由 Tailscale 负责，应用信任回环代理传来的 Host/Origin；不是应用内置 TLS 或自管 CA/ACME，也不是 Tailscale 身份直接映射到应用账号。应用层仍要求 YangCloud 用户名密码或 API Key，当前无 SSO/MFA、密码找回、邀请/RBAC、全局限速或账号审计导出。
+
+`pnpm start:remote` 设置 `YANGCLOUD_REGISTRATION=closed YANGCLOUD_COOKIE_SECURE=1 YANGCLOUD_PUBLIC_HTTPS=1`。注册仅 `open|closed`（大小写/首尾空白归一化），非法值在健康摘要标 `registration:invalid/valid:false` 并失败关闭（`registration_enabled:false`）；不静默回退 open。关闭后 `/api/auth/status` 返回 `registrationEnabled:false`、前端不显示注册 CTA、`POST /api/auth/register` 返回 `403 permission_error/registration_disabled`；已有账号仍可登录。首次空库 Setup 仍只允许本地回环完成。Secure Cookie 使 `yc_session` 仅在 HTTPS 传回，HSTS 仅在显式可信 HTTPS 姿态返回 `max-age=15552000`；CSP、`frame-ancestors none`、X-Frame DENY、nosniff、referrer policy 和同源写 Origin 门保留。健康/登录只暴露非秘密姿态摘要。
+
+**不启用公网 Funnel/端口转发/公网隧道**：把管理面暴露给任意互联网访客不符合当前认证与限速能力。`scripts/remote-access.mjs enable|doctor|disable` 只识别/操作精确自有目标 `http://127.0.0.1:4310`；存在其他 Serve 配置、Funnel 或异常姿态时拒绝接管，停用仅在映射属于自身且未启 Funnel 时 reset。经 HTTPS origin 的探测不做证书校验绕过；验收机系统代理对精确域名加了本机 Ethernet 服务 bypass，不能外推为所有客户端网络自动可用。
+
+
 ## 2. 身份与凭据
 
 | 凭据 | 持有者 | 存储 | 属性 |
 |---|---|---|---|
 | 用户名+密码 | 浏览器使用者 | 密码用 Node `scryptSync`+每用户独立随机盐，64 字节输出，格式 `scrypt$salt$hash`；比较用 `timingSafeEqual` | 登录成功发 cookie；空密码/过短被拒；没有明文密码记录 |
-| `yc_session` Cookie | 登录会话 | DB `auth_sessions` 只存 token 的 SHA-256，明文只在 Set-Cookie | `HttpOnly`、`SameSite=Lax`、`Path=/`、Max-Age 30 天；HTTPS 或 `YANGCLOUD_COOKIE_SECURE=1` 加 Secure；图标、脚本读不到 |
+| `yc_session` Cookie | 登录会话 | DB `auth_sessions` 只存 token 的 SHA-256，明文只在 Set-Cookie | `HttpOnly`、`SameSite=Lax`、`Path=/`、Max-Age 30 天；HTTPS 入口用 `YANGCLOUD_COOKIE_SECURE=1`（`start:remote` 默认）加 Secure；图标、脚本读不到 |
 | API key `yc_live_…` | 自动化 / SDK | 创建响应一次性返回明文；DB `api_keys` 存 SHA-256、prefix/last4；可撤 | `Authorization: Bearer` 或 `x-api-key`；撤销后该 key 请求 401；与其他用户/工作区隔离 |
 | 模型供应商 key | 宿主控制面 / Model Gateway 进程 | 宿主环境变量 / 本机凭据文件；只读调用 provider | 不进入前端 bundle、API、日志或沙箱；容器只拿短期 capability；改了要重启 |
 | 图片附件原件（v2.8） | 上传者所在工作区 | 宿主 `data/attachments/<workspace>/<file_id>.bin`（0600）+ SQLite `attachments` 元数据 | 非凭据但属租户业务数据；GET/事件引用按 workspace_id 404 隔离；可含隐私，不自动加密/内容审查/GC；备份视为用户数据 |
@@ -33,7 +42,7 @@ v2.9.0 的终端是面向**已登录且拥有对应会话/工作区**的受控�
 
 **会话生命周期**：空库首次 Setup 建立一个 owner 与命名 workspace；之后 `/api/auth/register` 会开一个全新的 workspace 与 owner（不是加入现有 workspace）。登录选择该 user 最早的 membership；当前只有一个活动 workspace 上下文，没有完整的工作区切换器、邀请、团队角色管理。Session 有有效期与 `revoked_at`，退出撤销当前 token 并清 cookie；改密/找回、邮箱验证/MFA/SSO 未实现。登录失败按**用户名小写键**在 5 分钟内累计 5 次后返回 `429 login_locked`；它可以阻止该用户名的继续尝试，也意味着恶意者可故意锁定一个已知用户名，公网必须加网关限速。
 
-Cookie 的 `SameSite=Lax` 降低跨站请求伪造面；另有一个写请求门：**带了非同源 Origin 的写请求 403 `permission_error`**（连同源都不匹配时）。非浏览器客户端没有 Origin 时不构造此校验依赖，仍要有效凭据。API 响应设 `Cache-Control: no-store`、CSP、禁止 frame、nosniff、无 referrer、permissions-policy，并关闭 x-powered-by；认证和错误响应带 request ID。CSP 为静态页面部署，不只用于 API。
+Cookie 的 `SameSite=Lax` 降低跨站请求伪造面；另有一个写请求门：**带了非同源 Origin 的写请求 403 `permission_error`**（连同源都不匹配时）。非浏览器客户端没有 Origin 时不构造此校验依赖，仍要有效凭据。v4.2 关闭注册时登录页只保留已有账号入口，注册请求仍由服务端拒绝而非仅前端隐藏；日志/健康不公开用户列表或密钥。API 响应设 `Cache-Control: no-store`、CSP、禁止 frame、nosniff、无 referrer、permissions-policy，并关闭 x-powered-by；认证和错误响应带 request ID。CSP 为静态页面部署，不只用于 API。
 
 ## 3. 租户隔离如何执行
 
@@ -63,7 +72,8 @@ Cookie 的 `SameSite=Lax` 降低跨站请求伪造面；另有一个写请求门
 
 | 风险 | 当前控制 | 需要的外部措施/后续 |
 |---|---|---|
-| 公网裸露 4310 | 默认仅 loopback | 反向代理 TLS；不直接暴露 4310；限速；尽可能关闭注册 |
+| 公网裸露 4310 | 默认仅 loopback；远程交付用 tailnet-only Tailscale Serve，无 Funnel | 不直接暴露 4310，不启用公网 Funnel；另做入口限速、监控与访问评审 |
+| v4.2 远程入口依赖 Tailscale 与管理员配置 | `start:remote` 环境级关闭公开注册、Secure Cookie/HSTS，非法姿态失败关闭；CLI 拒绝接管其他 Serve/Funnel | 设备入网/ACL、Tailscale 控制面与系统管理员是信任域；无应用级 MFA/SSO/RBAC/HA/自动代理检测，不是公网匿名门户 |
 | 用户名可被故意锁定、无通用速率配额 | 5 次锁 5 分钟，递增计数 | 网关限流/告警；改按账户+IP 组合；认证加固待做 |
 | 无完整 RBAC/邀请、不能自助改密/找回 | 当前 owner/成员角色模型简单 | 正式多人营运前补齐身份生命周期、审计与 2FA |
 | Docker 共享内核、daemon 特权；容器 Runtime 可信 root | 每会话容器、tmpfs 临时区、受限 caps、工具 uid1000 清 env、取消/墙钟清扫；**v2.5 根文件系统可写以支持 Environment 装包，环境脚本/daemon 用 uid1001**；**不是恶意 root 隔离** | 面向不可信客户时用 gVisor/微虚机/专用宿主、容器出站策略与更强 daemon 隔离；不要把 Gateway 端口暴露公网；只让受信管理员编辑 Environment 脚本 |

@@ -11,6 +11,7 @@ import { createConsoleRouter } from './routes/console/index.ts';
 import { initRequestLogging, requestLoggingMiddleware } from './telemetry/request-log.ts';
 import { readinessSnapshot } from './telemetry/runtime.ts';
 import { APP_VERSION } from './version.ts';
+import { remoteAccessPosture, publicRemoteAccessSummary } from './remote-access.ts';
 
 /** Compose middleware and the three routers; no feature logic lives here. */
 export function createApp(): express.Express {
@@ -27,6 +28,7 @@ export function createApp(): express.Express {
     res.setHeader('referrer-policy', 'no-referrer');
     res.setHeader('permissions-policy', 'camera=(), microphone=(), geolocation=()');
     res.setHeader('content-security-policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
+    if (remoteAccessPosture().hsts) res.setHeader('strict-transport-security', 'max-age=15552000');
     if (req.path.startsWith('/api/')) res.setHeader('cache-control', 'no-store');
     next();
   });
@@ -42,7 +44,7 @@ export function createApp(): express.Express {
     next();
   });
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, status: 'ok', name: 'yangcloud', version: APP_VERSION, time: now(), uptime_s: Math.floor(process.uptime()) });
+    res.json({ ok: true, status: 'ok', name: 'yangcloud', version: APP_VERSION, time: now(), uptime_s: Math.floor(process.uptime()), remote_access: publicRemoteAccessSummary() });
   });
   app.get('/api/health/live', (_req, res) => { res.json({ ok: true, status: 'live', time: now() }); });
   app.get('/api/health/ready', (_req, res) => { const snapshot = readinessSnapshot(); res.status(snapshot.ok ? 200 : 503).json(snapshot); });

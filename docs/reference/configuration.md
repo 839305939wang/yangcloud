@@ -1,6 +1,6 @@
 # 配置参考
 
-> 2026-12-20 · **v4.0.0** · 相关：v4 是独立品牌与自有接口边界版本，无新环境变量、依赖或表迁移；两处 API 字段变更见 [ADR-0024](../decisions/0024-independent-yangcloud-release.md)。[沙箱运行时架构](../architecture/sandbox-runtime.md) ·[部署与升级](../operations/deployment-and-upgrade.md) · [运行手册](../operations/runbook.md) · [API 参考](./api.md)
+> 2026-12-20 · **v4.2.0** · 相关：v4.2 增加加固远程启动环境变量与仅 tailnet 的 Tailscale Serve 入口，无依赖或表迁移，见 [ADR-0026](../decisions/0026-remote-access-tailnet.md)；v4.0 独立品牌与字段迁移见 [ADR-0024](../decisions/0024-independent-yangcloud-release.md)。[沙箱运行时架构](../architecture/sandbox-runtime.md) ·[部署与升级](../operations/deployment-and-upgrade.md) · [运行手册](../operations/runbook.md) · [API 参考](./api.md)
 
 **没有外部配置中心，也不自动加载 .env 文件。** 所有运行时配置通过启动进程的环境变量注入；业务配置（Agent、环境、Skill、记忆库、模板实例、Webhook、模型选择、预算等）来自控制台或 API，保存在 `data/yangcloud.db`。Secrets 只从进程环境或本机凭据文件读取，绝不通过 API 返回。
 
@@ -16,7 +16,9 @@
 | `HOST` | `127.0.0.1` | 监听地址。默认只本机；暴露反向代理前读安全模型 |
 | `YANGCLOUD_DATA_DIR` | `./data` | SQLite、会话工作区、日志和密钥状态所在数据根。必须用绝对路径或从正确的工作目录启动 |
 | `YANGCLOUD_LOG_DIR` | `data/logs` | 结构化请求日志目录；不设则跟随数据目录 |
-| `YANGCLOUD_COOKIE_SECURE` | 未设 | 设为 `1` 时会话 Cookie 加 `Secure`；HTTPS 终止在反向代理后启用 |
+| `YANGCLOUD_COOKIE_SECURE` | 未设 | 仅设为 `1` 时会话 Cookie 加 `Secure`；HTTPS 终止在可信入口后启用，`pnpm start:remote` 自动设为 `1`。不要在本机明文 HTTP 上启用，否则浏览器不会回传会话 |
+| `YANGCLOUD_REGISTRATION` | `open` | **v4.2** 公开自助注册姿态：仅 `open`/`closed`（忽略大小写与首尾空白）。其他值记为 `invalid`、`valid:false` 且失败关闭注册，不回退 open；`open` 允许任何访客创建全新独立工作区，`closed` 返回 403 `registration_disabled`。普通 `pnpm start` 默认 open 供本机使用，`pnpm start:remote` 用 closed；首次空库 Setup 仍须先在本地回环完成 |
+| `YANGCLOUD_PUBLIC_HTTPS` | 未设 | **v4.2** 仅设为 `1` 时在响应加 HSTS `Strict-Transport-Security: max-age=15552000`；只应在可信 HTTPS 终止入口启用（`start:remote` 默认 `1`），不要在明文回环开发实例上打开。 |
 | `YANGCLOUD_MAX_STEPS` | `12` | 一次 turn 的最大模型步数；超过得到 `max_turns`。想控制的是一次对话消耗的上界，不是模型总请求次数 |
 | `YANGCLOUD_MAX_OUTPUT_TOKENS` | `32768` | 每次模型请求的 output token 请求帽/上限（≥1024），实际值还受模型上限和请求里值约束 |
 | `YANGCLOUD_SANDBOX_RUNTIME` | `Docker` | 仅展示/标记用的运行时标签；**不会**把 Docker 切换成 gVisor 或别的 runtime |
@@ -85,11 +87,16 @@ data/
 cd /Users/mac/Desktop/AI/YangCloud/yangcloud
 pnpm install
 pnpm build
-# 生产：只绑定本地，反向代理负责 TLS；由 systemd / 进程管理器守护并注入凭据
-HOST=127.0.0.1 PORT=4310 YANGCLOUD_COOKIE_SECURE=1 pnpm start
+# 已在本地回环完成首次初始化；加固远程模式（仍只回环监听 4310）
+pnpm start:remote
+# 另开终端：启用仅 tailnet 的 HTTPS 入口，并检查/停用自己的映射
+node scripts/remote-access.mjs enable   # 等价 tailscale serve --bg --yes http://127.0.0.1:4310
+node scripts/remote-access.mjs status --json
+node scripts/remote-access.mjs doctor
+node scripts/remote-access.mjs disable
 ```
 
-环境变量从 shell/systemd/容器 Secret 注入，仓库没有自动 `.env` 加载，也不会打印密钥。若要对外提供注册入口，当前没有“关闭公开注册”的内置开关；需在网关层限制访问。反向代理要保留/正确设置 `Host`（同源 Origin 校验依赖它）、转发流量到 4310，并自行做 TLS、请求体大小、限速与 WAF。默认实例是单进程，不要把它直接当多副本无状态服务扩缩。
+环境变量从 shell、进程管理器或容器 Secret 注入，仓库没有自动 `.env` 加载，也不会打印密钥。`start:remote` 等价于 `YANGCLOUD_REGISTRATION=closed YANGCLOUD_COOKIE_SECURE=1 YANGCLOUD_PUBLIC_HTTPS=1 pnpm start`；普通 `pnpm start` 默认 open 且不自动启用 Cookie Secure/HSTS。优先用 Tailscale Serve 仅 tailnet 入口，远程设备需登录同一 tailnet 且受 ACL 授权；不启用 Funnel。应用不自行终止 TLS、不做 ACME、全局限速或 WAF；若将来另用反向代理，必须保留正确 `Host`/同源 Origin 与 SSE 不缓冲，自行负责互联网暴露策略，不能仅靠新增环境变量宣称公网安全。健康 `GET /api/health` 与登录状态只公开不含秘密的 `remote_access{registration,registration_enabled,secure_cookies,hsts,valid}`，`POST /api/auth/register` 关闭时 403。默认实例是单进程，不要直接当多副本无状态服务扩缩。
 
 ## 5. 日志轮转与清理
 
@@ -107,5 +114,7 @@ HOST=127.0.0.1 PORT=4310 YANGCLOUD_COOKIE_SECURE=1 pnpm start
 | 环境 | image、cpu、memory_mb、network、timeout_s | 必须存在对应 Docker 镜像（默认 `yangcloud-sandbox:latest`）；这些规格约束整个会话容器（含 Runtime 与六类工具）。timeout 影响 Bash 工具默认超时，最终 clamp；`network=disabled` 使用 `--network none`，当前会使 Runtime 无法连接宿主 Gateway，仅适合不发起模型调用的诊断/离线场景 |
 | 模型页 | 在线刷新目录 | 失败回退 snapshot；要恢复内置快照可重新启动/离线刷新 |
 | 前端源码 | `web/src/styles.css` 的响应式断点/设计 tokens | 不是运行时配置文件 |
+
+远程加固/姿态值以 `server/src/remote-access.ts`、`scripts/remote-access.mjs` 与 `package.json` 的 `start:remote` 为准；机器验收命令 `node scripts/remote-access.mjs enable|doctor|disable|status --json` 不改代理/防火墙，只启停自己拥有的精确 Serve 目标。
 
 到这儿还没列出但源码里出现过的环境开关以 `server/src/**` 的 `process.env` 读点为准；**v2.4 新增的 Gateway/Runtime 变量列在上表，取值以 `server/src/model-gateway.ts`、`runtime-supervisor.ts`、`sandbox.ts` 与 `runner.ts` 为准**。新增开关务必同时更新本表、[测试策略](../verification/test-strategy.md)的说明与 `tests`。生产开放容器出站前应另配防火墙/网络策略；Gateway 默认监听所有宿主机接口是为了 Docker 网桥可达，不是让公网直连。

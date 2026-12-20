@@ -11,7 +11,7 @@
 | 层次 | 工具/事实 | 验证什么 | 不验证什么 |
 |---|---|---|---|
 | 静态类型 | `pnpm typecheck` = `tsc --noEmit`（strict） | 编译器能发现的类型/接口不一致，含前端 57 + 服务端 39 TS/TSX 模块 | 运行时业务逻辑、数据库外键/字段约束 |
-| 结构守卫 | `pnpm arch` = `scripts/check-architecture.mjs` | 96 个模块的本地 import 环=0、分层违规=0、UI 不反向依赖 feature/store、App 壳薄、SessionDetail 薄等 | 任意样式的架构质量、性能 |
+| 结构守卫 | `pnpm arch` = `scripts/check-architecture.mjs` | 97 个模块的本地 import 环=0、分层违规=0、UI 不反向依赖 feature/store、App 壳薄、SessionDetail 薄等 | 任意样式的架构质量、性能 |
 | 契约/集成 | `pnpm test` = `tsx tests/contract.test.ts` | 25 个场景：认证、租户隔离、CRUD/状态机、SSE、文件、API key、部署互斥、Webhook 重试、模板、观测日志/口径 | 不调用真实模型、不启动 Docker、不访问 Qoder；有界断言不是穷举证明 |
 | 真实验收 | 独立会话/浏览器/终端记录，见验收报告和证据 | 真模型→流式→工具→Docker→文件；真实模板、Webhook、观测页面；取消与恢复 | 不是每次改动都自动跑真实模型；需预算与人工确认语义，证据来自哪一版要可追溯 |
 | 界面/可访问性 | 真实浏览器走查、1440/2048/390/768/1024 响应式 CDP 测量、axe-core 4.10.2 | 关键页面能加载、无横向溢出、无障碍结构/对比度问题能在扫描范围暴露 | axe incomplete 项不能声称自动修好；未做人工读屏/跨浏览器全矩阵/全键盘流程认证 |

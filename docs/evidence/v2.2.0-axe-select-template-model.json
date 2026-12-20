@@ -1,0 +1,54 @@
+{
+  "generated_at": "2026-12-20T00:39:46.484Z",
+  "engine": "axe-core 4.10.2",
+  "url": "/templates",
+  "context": "使用「深度研究专家」模板弹窗 - 默认模型自绘下拉",
+  "rules": {
+    "runOnly": {
+      "type": "tag",
+      "values": [
+        "wcag2a",
+        "wcag2aa",
+        "wcag21a",
+        "wcag21aa",
+        "wcag22aa",
+        "best-practice"
+      ]
+    }
+  },
+  "measurement": "等待 entrance 动画结束后再扫描（open 状态为默认模型菜单打开、30 个选项）",
+  "closed": {
+    "violations": [],
+    "passes": 38,
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 26,
+        "helpers": [
+          "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+          "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element",
+          "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        ]
+      }
+    ],
+    "incompleteNodeCount": 26
+  },
+  "open": {
+    "violations": [],
+    "passes": 43,
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 26,
+        "helpers": [
+          "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+          "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element",
+          "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        ]
+      }
+    ],
+    "incompleteNodeCount": 26
+  }
+}

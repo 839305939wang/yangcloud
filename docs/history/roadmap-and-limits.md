@@ -14,7 +14,7 @@
 | 执行 | 6 工具 Bash/Read/Write/Edit/Glob/Grep；每 Session Docker 容器、CPU/内存/timeout、禁/允许网络、named volume 同步、宿主可读文件；Runner 重试/reschedule、崩溃 recover；files console 编辑/删除/新建 | 真实 Python 数据算出总和；重启与取消/继续测试；Docker 非 gVisor 边界见下 |
 | 复用/自动化 | 9 个原创场景模板（6 类、详情/流程/交付物/starter/skill）实例化成可编辑 Agent，会话预填 starter 不自动发；Deployments 的定时/手动/记录（无需 cron 外挂）；Webhook outbox 真投递、签名、重试、3xx 暂停、历史 | Project Pilot 真实产物 25KB+2.9KB 文件；Webhook 9 条签名 POST、500/500/202、302 暂停 |
 | 可运营 | 请求级 JSONL、request_id 透传、运行/用量/队列/SQLite/日志探针、15m/1h/6h/24h 聚合；/observability 控制台、过滤检索、/live、/ready；观测/用量文档；响应 accessibility/contrast、移动抽屉 | 25 契约测试第25；真实 404 可按 request_id 查到；真 UI 观测、axe JSON、响应式截图 |
-| 工程与文档 | `pnpm verify`（tsc strict→25 tests→arch→build）；分层/组件化、96 模块 0 环；文档统一入口和证据库、ADR、13 张设计/架构/流程/ER 图、`pnpm docs:check`/`docs:diagrams` | 验收报告；文档可重复校验；旧归档保留 |
+| 工程与文档 | `pnpm verify`（tsc strict→25 tests→arch→build）；分层/组件化、97 模块 0 环；文档统一入口和证据库、ADR、13 张设计/架构/流程/ER 图、`pnpm docs:check`/`docs:diagrams` | 验收报告；文档可重复校验；旧归档保留 |
 
 说明：OpenCode Go 目录有 40 总条目（38+2 官方），**28 个可直接用的 chat 加 2 个 policy_restricted**；2 个受限不是 bug 或忽略，界面保留原因“训练数据政策”，不绕过。具体可用状态以 `/models` 当前目录为准；模型是目录数据，不是对所有模型能力背书。
 

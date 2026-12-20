@@ -20,6 +20,19 @@
 | [v2.2-04-observability-mobile-390.png](../evidence/v2.2-04-observability-mobile-390.png) | 390×844 手机：观测摘要/卡片单列无横向溢出。 |
 | [v2.2-axe-observability.json](../evidence/v2.2-axe-observability.json) | axe-core 4.10.2 实测摘要：violations []、passes 48，incomplete 两类别仍待人工判断。 |
 
+## v2.2.0 后续 UI 自查：统一自绘 Select（2026-12-20）
+
+这一组是 v2.2.0 发布后的回归补录：5 个页面文件中的 8 个原生下拉替换为共享 Select，没有改变版本号、后端契约或数据。2048 桌面与 390 手机菜单均已实机检查，axe 的两个状态均确有 violations=[]，但 color-contrast optional/incomplete 仍待人工判断。
+
+| 文件 | 内容 |
+|---|---|
+| [v2.2.0-select-template-model.png](../evidence/v2.2.0-select-template-model.png) | 场景模板「使用深度研究专家」弹窗：默认模型的 30 项自绘菜单，含 provider 与 model_key 说明、搜索框与选中 check。 |
+| [v2.2.0-select-new-session-env.png](../evidence/v2.2.0-select-new-session-env.png) | 新建会话向导：执行环境自绘下拉，选项说明 CPU / 内存 / 超时 / 联网能力。 |
+| [v2.2.0-select-files-mobile.png](../evidence/v2.2.0-select-files-mobile.png) | 390×844：文件工作区的会话下拉；长标题与说明换行、不截断，选中值回显。 |
+| [v2.2.0-select-template-mobile.png](../evidence/v2.2.0-select-template-mobile.png) | 390×844：模板使用弹窗可搜索的模型菜单，菜单完整处于视口内。 |
+| [v2.2.0-axe-select-template-model.json](../evidence/v2.2.0-axe-select-template-model.json) | 自绘 Select 的 axe-core 4.10.2 结果：模板使用弹窗 closed 与 30 模型菜单 open，各 violations=[]、passes 38/43，并有 incomplete 26（color-contrast，不能当通过）。 |
+| [v2.2.0-select-mobile-audit.json](../evidence/v2.2.0-select-mobile-audit.json) | 390×844 CDP 几何与交互回归摘要：errors=[]；模板长文案无裁切、观测筛选菜单在视口内、部署两个触发可读、Files 的 6 个选项全部可读。 |
+
 ## v2.1 场景模板、Webhook、模块化
 
 | 证据文件 | 内容 |

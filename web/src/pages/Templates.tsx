@@ -4,7 +4,7 @@ import { AlertCircle, ArrowRight, BookOpen, Check, ChevronDown, Clock, Cpu, Flag
 import { consoleApi, errorMessage } from '../api';
 import { useApp } from '../store';
 import type { Agent, ScenarioTemplate } from '../types';
-import { AgentGlyph, Button, EmptyState, Field, LoadingBlock, Modal, PageHeader, Pill, cx } from '../components';
+import { AgentGlyph, Button, EmptyState, Field, LoadingBlock, Modal, PageHeader, Pill, Select, cx } from '../components';
 
 type Catalog = {
   data: ScenarioTemplate[];
@@ -181,9 +181,7 @@ export default function TemplatesPage() {
             <div className="tpl-use-preview"><AgentGlyph icon={useTpl.icon} color={useTpl.color} size="md" name={useTpl.name} /><div><b>{useTpl.name}</b><span>{useTpl.tagline}</span></div><Pill tone="green">{useTpl.category_label}</Pill></div>
             <Field label="智能体名称" required hint="这是你工作区里的 Agent 名称，之后可以在智能体编辑页修改。"><input className="input" aria-label="智能体名称" value={name} maxLength={80} onChange={e => setName(e.target.value)} /></Field>
             <Field label="默认模型" required hint="可以在创建后改成任意可用模型。模板的提示词与工具边界不依赖某个特定模型。">
-              <select className="select" aria-label="默认模型" value={usableModels.some(m => m.model_key === model) ? model : (usableModels[0]?.model_key || '')} onChange={e => setModel(e.target.value)}>
-                {usableModels.map(m => <option key={m.model_key} value={m.model_key}>{m.name} · {m.provider_name}</option>)}
-              </select>
+              <Select label="默认模型" value={usableModels.some(m => m.model_key === model) ? model : (usableModels[0]?.model_key || "")} onChange={setModel} options={usableModels.map(m => ({ value: m.model_key, label: m.name + " · " + m.provider_name, description: m.model_key, text: m.model_key + " " + m.name + " " + m.provider_name + " " + m.family }))} />
             </Field>
             <div className="tpl-use-facts"><span><Wrench size={14} /> {useTpl.tools.length} 种工具：{useTpl.tools.join(' / ')}</span><span><Sparkles size={14} /> {useTpl.skills.length ? '附带 ' + useTpl.skills.length + ' 项工作区技能' : '不附加额外技能'}</span><span><Clock size={14} /> {useTpl.time_hint}</span></div>
             <div className="tpl-use-starter"><div><Flag size={14} /> 会话向导会自动预填这条首项任务</div><p>{useTpl.starter_prompt}</p></div>

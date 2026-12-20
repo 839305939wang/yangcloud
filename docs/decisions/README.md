@@ -1,6 +1,6 @@
 # 架构决策记录（ADR）
 
-本目录记录 YangCloud 从 v0.1、v1.0 到 v2.1、v2.2 的关键决定、代价与后续方向。状态均为 Accepted；0001–0009 为 v1.0 阶段（2026-12-19 至 20 凌晨），0010–0012 为 2026-12-20 的 v2.1 生产化决定；0013 记录同日不改行为的模块化边界重构；0014 记录 v2.2 内置系统可观测的边界、探针、日志口径与取舍。当前范围与事实以 [README](../README.md)、[08 · v2.1 生产化迭代](../archive/v2.1-production.md)、[09 · 模块边界与可维护性](../architecture/module-boundaries.md) 和 [10 · 系统可观测](../architecture/observability.md) 为准；建议先读 ADR-0006、ADR-0010–0014。
+本目录记录 YangCloud 从 v0.1、v1.0 到 v2.1、v2.2 的关键决定、代价与后续方向。状态均为 Accepted；0001–0009 为 v1.0 阶段（2026-12-19 至 20 凌晨），0010–0012 为 2026-12-20 的 v2.1 生产化决定；0013 记录同日不改行为的模块化边界重构；0014 记录 v2.2 内置系统可观测的边界、探针、日志口径与取舍；0015 记录随后 UI 自查统一自绘可访问 Select 的形态、键盘语义与移动端取舍。当前范围与事实以 [README](../README.md)、[08 · v2.1 生产化迭代](../archive/v2.1-production.md)、[09 · 模块边界与可维护性](../architecture/module-boundaries.md) 和 [10 · 系统可观测](../architecture/observability.md) 为准；建议先读 ADR-0006、ADR-0010–0015。
 
 | ADR | 决定 | 主要后果 |
 |---|---|---|
@@ -18,6 +18,7 @@
 | [0012](0012-webhook-outbox-delivery.md) | 持久化 outbox + 20 个业务事件 + Standard Webhooks HMAC + 最多 3 次尝试 + 重定向暂停 + SSRF DNS pin | 单节点 at-least-once；无跨端点顺序、手工重放或多 worker 租约 |
 | [0013](0013-modular-boundaries.md) | 按域拆服务端路由/跨路由服务，按职责拆前端 UI、壳、路由表与会话特性；pnpm arch/verify 守护 | 86 模块 0 循环 0 分层违规、行为不变；CSS 仍单文件、守卫是启发式 |
 | [0014](0014-observability-built-in.md) | v2.2 内置请求账本、request ID、/live /ready 探针和租户观测视图；不先引入外部 APM | 请求与日志可关联、窗口口径明确；单节点有界扫描，无告警/OTLP/跨租户审计；日志不存正文与认证头 |
+| [0015](0015-select-combobox.md) | 用共享自绘可访问 Select 替代全站原生下拉；portal 定位、组合框/列表框语义、搜索、键盘、手机端换行 | 交互一致且可测；需维护键盘/ARIA 与 z-index；不支持多选和虚拟滚动 |
 
 ## 阅读与维护约定
 

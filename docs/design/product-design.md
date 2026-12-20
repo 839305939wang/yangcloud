@@ -87,7 +87,7 @@ Forward API、企业空间/SAT、扩展市场/QCA Realtime；成员邀请与完�
 | 问题 | 用什么回答 | 当前事实 |
 |---|---|---|
 | 功能真能用？ | 25 项契约/集成测试 + 真实模型/沙箱/浏览器验收 | pnpm test 25/0；真实用例与边界见[验收报告](../verification/acceptance-report.md) |
-| 结构能维护？ | pnpm arch（96 模块、0 环、0违规）+ typecheck/build | 全过；见[模块边界](../architecture/module-boundaries.md) |
+| 结构能维护？ | pnpm arch（97 模块、0 环、0违规）+ typecheck/build | 全过；见[模块边界](../architecture/module-boundaries.md) |
 | 用户体验？ | 真实登录态页面走查、axe、响应式、失败场景 | 多视口无溢出、关键页面 violations=[]；不声称全面认证 |
 | 运行可查？ | 真实请求 x-request-id 能在观测日志查到；健康/就绪；口径防回归 | v2.2 自验含 404 关联、24h 口径、合成 5xx 夹具仅作 UI 验证 |
 | 安全边界？ | 跨租户 404、cookie 撤销/Origin、API key、Webhook 签名/SSRF 测试 | 自动断言+规则说明；强沙箱不在范围 |

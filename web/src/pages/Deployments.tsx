@@ -4,7 +4,7 @@ import { AlertCircle, CalendarClock, ChevronRight, Clock, Pencil, Play, Plus, Ra
 import { consoleApi, errorMessage } from '../api';
 import { useApp } from '../store';
 import type { Deployment, DeploymentRun } from '../types';
-import { Button, ConfirmModal, EmptyState, Field, Modal, PageHeader, Pill, Switch, cx } from '../components';
+import { Button, ConfirmModal, EmptyState, Field, Modal, PageHeader, Pill, Select, Switch, cx } from '../components';
 import { formatDateTime, intervalText, timeAgo } from '../util';
 
 type DepForm = { name: string; description: string; agent_id: string; environment_id: string; prompt: string; interval: string; enabled: boolean };
@@ -106,7 +106,7 @@ export default function DeploymentsPage() {
         footer={<><Button variant="ghost" onClick={() => setFormOpen(false)}>取消</Button><Button variant="primary" loading={saving} onClick={() => void save()}>{editing ? '保存更改' : '创建部署'}</Button></>}>
         <div className="form-grid">
           <div className="grid-2"><Field label="部署名称" required><input className="input" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="例如：每日 AI 资讯简报" maxLength={200} /></Field><Field label="说明"><input className="input" value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="这个自动任务用来做什么？" /></Field></div>
-          <div className="grid-2"><Field label="执行智能体" required><select className="select" value={form.agent_id} onChange={e => setForm(f => ({ ...f, agent_id: e.target.value }))}>{agents.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select></Field><Field label="环境" required><select className="select" value={form.environment_id} onChange={e => setForm(f => ({ ...f, environment_id: e.target.value }))}>{environments.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}</select></Field></div>
+          <div className="grid-2"><Field label="执行智能体" required><Select label="执行智能体" value={form.agent_id} onChange={v => setForm(f => ({ ...f, agent_id: v }))} options={agents.map(a => ({ value: a.id, label: a.name, description: a._ui?.model_name || undefined, text: a.name + " " + a.description }))} /></Field><Field label="环境" required><Select label="部署执行环境" value={form.environment_id} onChange={v => setForm(f => ({ ...f, environment_id: v }))} options={environments.map(e => ({ value: e.id, label: e.name, description: e.cpu + " CPU · " + e.memory_mb + " MB · " + e.timeout_s + "s", text: e.name + " " + e.description }))} /></Field></div>
           <Field label="任务提示词" required hint="每次触发时作为用户消息发送给智能体。请写成自包含的指令。"><textarea className="textarea deployment-prompt-input" rows={6} value={form.prompt} onChange={e => setForm(f => ({ ...f, prompt: e.target.value }))} placeholder="请检查最新资讯，整理成 5 条要点…" spellCheck={false} /></Field>
           <div className="grid-2"><Field label="运行间隔（分钟）" hint="留空表示仅手动运行。1–10080 分钟，例如 60 表示每小时。"><input className="input" type="number" min={1} max={10080} value={form.interval} onChange={e => setForm(f => ({ ...f, interval: e.target.value }))} placeholder="留空 = 仅手动运行" /></Field><div className="field"><label className="field-label">调度状态</label><div className="switch-line compact"><Switch checked={form.enabled} onChange={v => setForm(f => ({ ...f, enabled: v }))} label="启用定时调度" /><div><b>启用定时调度</b><small>关闭后仍可随时手动「立即运行」。</small></div></div></div></div>
           {formError ? <div className="form-error" role="alert"><AlertCircle size={15} /> {formError}</div> : null}

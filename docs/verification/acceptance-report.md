@@ -18,9 +18,9 @@
 |---|---|---|
 | 严格类型 | `pnpm typecheck` · TypeScript 5.9 strict，noEmit | 退出 0，无类型错 |
 | 契约/集成 | `pnpm test` · `tests/contract.test.ts` | **25 passed / 0 failed**，无真实模型调用；临时数据目录、随机端口、无效测试 Key；第 25 项覆盖观测，第 24 项覆盖 Webhook 本地 receiver，第 23 项模板 |
-| 架构守卫 | `pnpm arch` · `scripts/check-architecture.mjs` | 96 个 TS/TSX 模块（server 39 + web 57）、96 图节点、0 本地 import 环、0 层违规；SessionDetail 已薄成 43 行壳，App 壳薄，UI 不反向引用 store/api |
-| 构建 | `pnpm build` · Vite 6.4.6 | 1896 modules 转译成功 → `dist/assets/index-DbPne-7E.css` 146.49 kB（gzip 30.14）；`index-Dbch0Yg7.js` 710.75 kB（gzip 211.78）；index.html 0.46 kB；仅单 JS >500kB 提示，不影响构建通过 |
-| 文档审核 | `pnpm docs:check` + `pnpm docs:diagrams` | **通过**：54 个 Markdown、704 条相对链接全部存在，53 篇 docs 文档均从根 README 可达；13 个图源 manifest、PNG 尺寸、SVG 元数据、围栏、疑似密钥与归档 banner 检查全过，errors=0。完整输出见[文档校验报告](../history/validation-report.md)。 |
+| 架构守卫 | `pnpm arch` · `scripts/check-architecture.mjs` | 97 个 TS/TSX 模块（server 39 + web 58）、97 图节点、0 本地 import 环、0 层违规；SessionDetail 已薄成 43 行壳，App 壳薄，UI 不反向引用 store/api |
+| 构建 | `pnpm build` · Vite 6.4.6 | 1897 modules 转译成功 → `dist/assets/index-DQqEdvsv.css` 150.61 kB（gzip 31.01）；`index-19UnOmiK.js` 716.50 kB（gzip 213.78）；index.html 0.46 kB；仅单 JS >500kB 提示，不影响构建通过 |
+| 文档审核 | `pnpm docs:check` + `pnpm docs:diagrams` | **通过**：55 个 Markdown、743 条相对链接全部存在，54 篇 docs 文档均从根 README 可达；13 个图源 manifest、PNG 尺寸、SVG 元数据、围栏、疑似密钥与归档 banner 检查全过，errors=0。完整输出见[文档校验报告](../history/validation-report.md)。 |
 
 `pnpm verify` = typecheck → test → arch → build，四项一条命令。自动证据的边界：契约测试有界、用自定义 Node 断言脚本而非全景集成平台；它不替代真实模型、Docker、浏览器、SSE 实测，后者见下。
 
@@ -51,6 +51,12 @@
 - axe-core 4.10.2 在 `/observability` 上检查 WCAG 2.0/2.1/2.2 A/AA 与 best-practice 组合：结果 `violations: []`，48 passes、2 类 incomplete（`aria-prohibited-attr` 1、`color-contrast` 13）。**incomplete 不等于通过**，只是 axe 不能自动判定；其余页面也有检查 JSON 而非声称逐条人工评审。历史其他页零违规的证据见 `docs/evidence/v1……axe` JSON。
 - 响应式经 CDP 设置视口测量，390×844 全 18 条菜单路由无横向溢出/未处理 console error（旧 17 条见 [v1.0 自验](../archive/v1.0/07-SELF-AUDIT.md)），新版观测页 390 手机截图在证据库；侧栏 ≤1200 变抽屉并可 Esc/遮罩/链接关闭；1440 笔电高度下导航区可滚动，2048 内容左缘与顶栏对齐。操作细节见[控制台设计](../design/console-design.md)。
 - 所有功能页中文标签；空态、错误提示、表单 aria/focus/对比度修过。未做线上真实读屏员全流程认证、Safari/Firefox 全矩阵，也没有 100% 全站全状态 axe 自动回归，别把单页 zero violation 说成全站合规。
+
+### 4.1 下拉选择自查（2026-12-20 补录）
+
+- 在 5 个页面文件中把 8 个原生下拉替换成共享自绘 Select（新建会话 2、部署 2、模板模型 1、文件会话 1、观测筛选 2），源码中原生 `select` 标签清零。组合框/列表框 ARIA、键盘搜索/方向键/Esc 与焦点归还、portal 的视口定位在 2048×1088 与 390×844 真浏览器中逐项检查。
+- 真实筛选：模板的 30 个模型输入 `claude` 后只剩 1 项并可 Enter 选择；观测方法 POST 后表为 5 条、状态 4xx 为 4 条、清除后 100 条。查出自查真问题两处：原生 dropdown 残留视觉不一致、手机端长选项仍被省略号截断及观测路由表被挤（前者由替换解决，后者通过 600px 换行与 920px 表格最小宽 700px 横滚解决）。390 重测 errors=[]，labelClipped/descClipped 均为 0。
+- axe-core 4.10.2 等待 Modal 动画结束后：模板使用弹窗 closed 的 `violations: []`（38 passes），30 模型菜单 open 的 `violations: []`（43 passes）；两者各有 26 个 `color-contrast` incomplete 节点，未宣称通过。证据：[模板菜单截图](../evidence/v2.2.0-select-template-model.png)、[新建会话环境截图](../evidence/v2.2.0-select-new-session-env.png)、[手机文件菜单](../evidence/v2.2.0-select-files-mobile.png)、[手机模板菜单](../evidence/v2.2.0-select-template-mobile.png)、[axe JSON](../evidence/v2.2.0-axe-select-template-model.json)、[390 几何审计 JSON](../evidence/v2.2.0-select-mobile-audit.json)。设计约束见[控制台设计 `4.2](../design/console-design.md#42-自绘-select统一选择控件)与 [ADR-0015](../decisions/0015-select-combobox.md)。未验证多选、虚拟滚动、真读屏员全流程或跨浏览器矩阵。
 
 ## 5. 尚未验证／未交付的边界
 

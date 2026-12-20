@@ -82,9 +82,9 @@ YangCloud 是一个**单进程、单节点、本地优先**的全栈 TypeScript 
 
 | 指标 | 当前 |
 |---|---|
-| TS/TSX 模块 | 96 个；本地 import 图 96 节点、0 环、0 分层违规 |
+| TS/TSX 模块 | 97 个；本地 import 图 97 节点、0 环、0 分层违规 |
 | 契约/集成测试 | 25 passed / 0 failed，隔离临时库+随机端口+测试假 Key，不调用真模型/Docker |
-| 构建 | Vite 6.4.6，1896 modules，dist JS 710.75kB gzip 211.78kB、CSS 146.49kB gzip 30.14kB |
+| 构建 | Vite 6.4.6，1897 modules，dist JS 716.50kB gzip 213.78kB、CSS 150.61kB gzip 31.01kB |
 | 真实 E2E | 真 OpenCode/DeepSeek 模型、真实 Docker 沙箱、浏览器登录态、Webhook 独立验签；数字与日期见[验收报告](../verification/acceptance-report.md) |
 
 命令：`pnpm verify` = typecheck → test → arch → build。架构绘制依据见[模块边界](./module-boundaries.md)；不宣称整个 Qoder 平台 1:1 复刻，详见[兼容性](../reference/qoder-compatibility.md)。

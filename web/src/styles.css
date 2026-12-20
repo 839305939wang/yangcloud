@@ -1628,7 +1628,6 @@ details[open] > .tool-summary > .tool-chevron { transform: rotate(180deg); }
 .obs-log-search input::placeholder { color: #646d65; opacity: 1; }
 .obs-log-filter { display: inline-flex; align-items: center; gap: 6px; flex: 0 1 auto; height: 34px; min-width: 0; padding: 0 7px 0 10px; border: 1px solid #d9d7ce; border-radius: 9px; background: #ffffff; }
 .obs-log-filter > span { color: #56645a; font-size: 10px; line-height: 1.5; white-space: nowrap; }
-.obs-log-filter select { min-width: 0; height: 100%; padding: 0 2px; border: 0; outline: 0; background: transparent; color: #25372d; font-size: 11px; font-weight: 560; line-height: 1.5; cursor: pointer; }
 .obs-log-filter:focus-within { border-color: #64917a; box-shadow: 0 0 0 3px rgba(45,108,78,.13); }
 .obs-text-btn { flex: 0 0 auto; padding: 4px 5px; border: 0; border-radius: 6px; background: transparent; color: #24553b; font-size: 10.75px; font-weight: 620; line-height: 1.5; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
 .obs-text-btn:hover { background: var(--accent-soft); }
@@ -1674,7 +1673,6 @@ details[open] > .tool-summary > .tool-chevron { transform: rotate(180deg); }
   .obs-control-meta { width: 100%; }
   .obs-log-search { flex-basis: 100%; }
   .obs-log-filter { flex: 1 1 140px; }
-  .obs-log-filter select { flex: 1; width: 100%; }
   .obs-log-count { white-space: normal; }
   .obs-log-foot-right { margin-left: 0; }
   .obs-latency-item { padding: 7px 8px; }
@@ -1733,4 +1731,64 @@ details[open] > .tool-summary > .tool-chevron { transform: rotate(180deg); }
   .nav-item { padding: 5px 10px; margin: 0; }
   .sidebar-foot { padding: 9px 17px 11px; }
   .sidebar-doc-link { margin-top: 7px; }
+}
+
+
+/* ——————————————————————————————————————————————
+   Select · 统一自绘下拉组件（v2.2.1）
+   触发器复用输入框节奏，菜单通过 portal 浮在模态之上。
+   —————————————————————————————————————————————— */
+.yselect-trigger { width: 100%; min-height: 37px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 10px 7px 11px; border: 1px solid var(--line-strong); border-radius: 10px; background: #fefefd; color: var(--ink); font-size: 13px; line-height: 1.4; text-align: left; transition: border-color .15s, box-shadow .15s, background .15s; }
+.yselect-trigger:hover { border-color: #c3c0b6; background: #fff; }
+.yselect-trigger:focus-visible { outline: none; border-color: #80a18a; box-shadow: 0 0 0 3px rgba(74,123,94,.1); }
+.yselect-trigger[aria-expanded="true"] { border-color: #80a18a; background: #fff; box-shadow: 0 0 0 3px rgba(74,123,94,.12); }
+.yselect-trigger:disabled { background: #f3f2ed; border-color: var(--line); color: #626b63; cursor: not-allowed; opacity: .78; }
+.yselect-value { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.yselect-value.is-placeholder { color: var(--muted); }
+.yselect-chevron { flex: 0 0 auto; color: #53635a; transition: transform .16s ease, color .16s; }
+.yselect-trigger[aria-expanded="true"] .yselect-chevron { transform: rotate(180deg); color: var(--accent); }
+.yselect-menu { position: fixed; z-index: 300; display: flex; flex-direction: column; overflow: hidden; padding: 6px; background: #fffefd; border: 1px solid #d5d2c8; border-radius: 14px; box-shadow: 0 24px 64px -22px rgba(17,29,22,.34), 0 4px 14px rgba(17,29,22,.08); animation: yselectMenuIn .13s ease-out; transform-origin: top; }
+@keyframes yselectMenuIn { from { opacity: 0; transform: translateY(-4px) scale(.985); } to { opacity: 1; transform: none; } }
+.yselect-search { flex: 0 0 auto; display: flex; align-items: center; gap: 7px; min-height: 34px; margin: 1px 1px 6px; padding: 0 10px; border: 1px solid #ddd9ce; border-radius: 9px; background: #f8f7f2; color: #526157; }
+.yselect-search:focus-within { border-color: #80a18a; background: #fff; box-shadow: 0 0 0 3px rgba(74,123,94,.1); }
+.yselect-search svg { flex: 0 0 auto; }
+.yselect-search input { flex: 1; min-width: 0; padding: 6px 0; border: 0; outline: none; background: transparent; color: var(--ink); font-size: 12px; line-height: 1.5; }
+.yselect-search input::placeholder { color: #626b63; }
+.yselect-list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 1px; padding: 0 1px 1px; }
+.yselect-option { display: grid; grid-template-columns: 18px minmax(0, 1fr); align-items: center; gap: 4px; padding: 7px 9px 7px 7px; border-radius: 9px; cursor: pointer; color: var(--ink); transition: background .1s; }
+.yselect-option-copy { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.yselect-option-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 1.45; font-weight: 510; }
+.yselect-option small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #556158; font-size: 11px; line-height: 1.4; font-weight: 400; }
+.yselect-check { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; color: var(--accent-deep); opacity: 0; }
+.yselect-option.is-selected { background: var(--accent-soft); color: #17452f; }
+.yselect-option.is-selected .yselect-check { opacity: 1; }
+.yselect-option.is-selected .yselect-option-label { font-weight: 650; }
+.yselect-option[data-active="true"] { background: #f0f3ec; }
+.yselect-option.is-selected[data-active="true"] { background: #e5f0e6; }
+.yselect-option.is-disabled { opacity: .48; cursor: not-allowed; }
+.yselect-empty { padding: 18px 10px; text-align: center; color: var(--muted); font-size: 12px; }
+
+/* 请求日志的紧凑筛选器沿用外圈描边，内部触发器不再套第二层边框。 */
+.obs-log-filter .yselect-trigger { flex: 1 1 auto; width: auto; min-width: 0; min-height: 0; height: 32px; padding: 0 2px; gap: 3px; justify-content: flex-start; border-color: transparent; border-radius: 0; background: transparent; box-shadow: none; color: #25372d; font-size: 11px; font-weight: 560; line-height: 1.5; }
+.obs-log-filter .yselect-trigger:hover { border-color: transparent; background: transparent; }
+.obs-log-filter .yselect-trigger:focus-visible,
+.obs-log-filter .yselect-trigger[aria-expanded="true"] { outline: none; border-color: transparent; background: transparent; box-shadow: none; }
+.obs-log-filter .yselect-value { flex: 0 1 auto; }
+.obs-log-filter .yselect-chevron { width: 13px; height: 13px; color: #40574a; }
+@media (max-width: 760px) {
+  .obs-log-filter .yselect-trigger { flex: 1; width: 100%; min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .yselect-menu { animation: none; }
+  .yselect-chevron { transition: none; }
+}
+
+/* 手机端：让较长的选项标题换行而不是截断；路由表保留列宽，在自身容器内横向滚动。 */
+@media (max-width: 600px) {
+  .yselect-option { align-items: start; }
+  .yselect-check { margin-top: 2px; }
+  .yselect-option-label, .yselect-option small { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+}
+@media (max-width: 920px) {
+  .obs-table { min-width: 700px; }
 }

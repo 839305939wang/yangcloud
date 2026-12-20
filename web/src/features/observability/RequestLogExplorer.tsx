@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Search } from 'lucide-react';
-import { Button, CopyButton, EmptyState, LoadingBlock, Spinner, cx } from '../../components';
+import { Button, CopyButton, EmptyState, LoadingBlock, Select, Spinner, cx } from '../../components';
 import { formatDateTime, num, shortId } from '../../util';
 import { actorLabel, fullTime, msText, statusClass } from './model';
 import { useRequestLogs } from './useObservability';
@@ -37,8 +37,8 @@ export default function RequestLogExplorer({ refreshToken, retentionDays }: { re
           <Search size={15} aria-hidden="true" />
           <input type="search" aria-label="搜索请求 ID、路由或错误码" placeholder="搜索请求 ID、路由或错误码…" value={q} onChange={e => setQ(e.target.value)} maxLength={120} autoComplete="off" spellCheck={false} />
         </label>
-        <label className="obs-log-filter"><span>方法</span><select aria-label="按 HTTP 方法筛选" value={method} onChange={e => setMethod(e.target.value)}>{METHOD_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
-        <label className="obs-log-filter"><span>状态</span><select aria-label="按状态码类别筛选" value={statusClassFilter} onChange={e => setStatusClassFilter(e.target.value)}>{STATUS_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
+        <div className="obs-log-filter"><span>方法</span><Select className="obs-log-select" label="按 HTTP 方法筛选" searchable={false} value={method} onChange={setMethod} options={METHOD_OPTIONS} /></div>
+        <div className="obs-log-filter"><span>状态</span><Select className="obs-log-select" label="按状态码类别筛选" searchable={false} value={statusClassFilter} onChange={setStatusClassFilter} options={STATUS_OPTIONS} /></div>
         {active ? <button type="button" className="obs-text-btn obs-clear-btn" onClick={resetFilters}>清除筛选</button> : null}
       </div>
       {logs.error ? (

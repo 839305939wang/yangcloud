@@ -13,7 +13,7 @@
 | 布局 | web/src/layout | Sidebar/Topbar/BrandMark/AccountCard/NotFound，navigation.tsx 只存 NAV_GROUPS 与 crumbsFor | 业务 API、模型调用 |
 | 页面 | web/src/pages/*.tsx | 组装页面 header / 数据 / UI 状态，路由级功能 | 可复用的底层按钮/弹窗 |
 | 功能域 | web/src/features/session、features/observability | 单个复杂业务域的控制器、纯函数模型、展示子组件 | 通用样式基础原语、跨域全局状态 |
-| 共享 UI | web/src/ui/* | Button、Card、Pill、Modal、ConfirmModal、Field、Switch、EmptyState、Spinner、PageHeader、CopyButton、CodeBlock、StatusBadge、AgentGlyph 等 | 调后端、理解 Session/Agent 业务规则 |
+| 共享 UI | web/src/ui/* | Button、Card、Pill、Modal、ConfirmModal、Field、Switch、EmptyState、Spinner、PageHeader、CopyButton、CodeBlock、StatusBadge、AgentGlyph、Select 等 | 调后端、理解 Session/Agent 业务规则 |
 | 兼容出口 | web/src/components.tsx | 只 `export * from './ui/index'`，无实现 | 任何新实现 |
 | 客户端数据层 | web/src/api.ts、types.ts、util.ts、store.tsx | fetch 包装与错误、共享类型、格式化、AppProvider | 页面 JSX、散落的后端 SQL 形状 |
 | 样式 | web/src/styles.css | 设计 tokens、布局/页面/观测样式、媒体查询与 reduced motion | 内联脚本、远端字体 |
@@ -36,7 +36,7 @@ web/src/
     session/           9 个模块：纯模型、控制器、聊天/时间线/输入/右栏/弹窗/工具条
     observability/     4 个模块：DTO/格式化、两个数据 hook、面板、请求日志浏览器
   pages/               19 个文件：17 页面 + SessionDetail 薄组合 + NewSessionModal
-  styles.css           单一全局样式表（1737 行；见 `6 取舍）
+  styles.css           单一全局样式表（1794 行；见 `6 取舍）
 ```
 
 ## 2. 启动、认证与路由
@@ -93,9 +93,11 @@ Auth 401 ──► window Event AUTH_UNAUTHORIZED_EVENT ──► AppProvider �
 
 ## 6. 样式与响应式
 
-`styles.css` 是单文件全局样式（1737 行），以 CSS 自定义属性立意：--bg 暖白 #f7f6f2、--surface #fff、--ink #171918、--muted #696969、--line #e7e5df、--accent 深绿 #2d6c4e、--accent-soft、--red、--amber、--mono 等。`ui/*` 用统一 cx 合并类名；页面类按功能域命名（.obs-*、.template-*、.session-* 等）。圆角卡片/轻边框/克制阴影/墨绿点缀与黑色主按钮来自对 Qoder 控制台的观察，但视觉不是复制品牌资产；见 [控制台设计](../design/console-design.md)。
+`styles.css` 是单文件全局样式（1794 行），以 CSS 自定义属性立意：--bg 暖白 #f7f6f2、--surface #fff、--ink #171918、--muted #696969、--line #e7e5df、--accent 深绿 #2d6c4e、--accent-soft、--red、--amber、--mono 等。`ui/*` 用统一 cx 合并类名；页面类按功能域命名（.obs-*、.template-*、.session-* 等）。圆角卡片/轻边框/克制阴影/墨绿点缀与黑色主按钮来自对 Qoder 控制台的观察，但视觉不是复制品牌资产；见 [控制台设计](../design/console-design.md)。
 
 响应式断点：1200（侧栏→可访问抽屉，内容边距收窄）、920（hero/主导航布局堆叠，usage/session/editor 单栏）、760（多列卡片降 1 列、表格横滚、表单/工具条换行、模态近全宽）、600（更紧 spacing、隐藏装饰终端）。`prefers-reduced-motion: reduce` 将动画/过渡压缩并关闭平滑滚动。可观测 v2.2 还修了 1440×900 侧栏导航遮挡（.sidebar-nav min-height:0，980 以下紧凑，活动链接自动滚入视口）。
+
+下拉选择统一使用共享 [Select](../../web/src/ui/Select.tsx) 而不是原生 `select`：触发器是 `button[role=combobox]`，菜单经 portal 以 fixed 定位，支持搜索阈值/`menuMinWidth`、方向键与 typeahead、焦点归还和视口夹取。它只依赖 React 与 `classNames`，选项是数据而非业务组件；8 个调用点（5 个页面）的语义、手机端换行与 axe 验证见[控制台设计 `4.2](../design/console-design.md#42-自绘-select统一选择控件) 和 [ADR-0015](../decisions/0015-select-combobox.md)。
 
 **取舍**：没有 CSS Modules/原子类迁移与视觉回归截图基线；全局样式仍可能被后续大迭代影响，靠命名约定、ui 原语和手工多视口检查缓解。样式拆分是后续候选，并不是已完成事实。
 

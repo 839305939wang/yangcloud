@@ -32,15 +32,15 @@
 | 模型 | 目录 **40 条**：OpenCode Go 38（28 个可用 chat + 2 个 policy_restricted + 5 decision + 3 embedding）＋ DeepSeek 官方 2 个 chat。共 30 条可选对话模型 |
 | 运行 | 每个 Session 的 Docker 沙箱可执行 Bash、Read、Write、Edit、Glob、Grep；真实 SSE 流式事件与 tool 卡；可取消；可重试恢复 |
 | 计量 | 每次模型调用写入 usage_ledger；1 credit = USD $0.01 模型 list cost；Session 的 total_credits 是权威快照；预算为**软上限** |
-| 架构 | 单节点 Express 5 + Node 原生 SQLite + React 19；96 个 TS/TSX 模块、0 本地循环、0 分层违规；25 项契约/集成测试通过 |
+| 架构 | 单节点 Express 5 + Node 原生 SQLite + React 19；97 个 TS/TSX 模块、0 本地循环、0 分层违规；25 项契约/集成测试通过 |
 | 可观测 | 每请求 x-request-id；脱敏 JSONL 访问日志默认 14 天；/api/health/live 与 /ready；15 分钟、1/6/24 小时窗口；延迟分位、错误、运行态、日志筛选 |
-| 证据 | docs/evidence/ 下 41 个原始文件：37 张 PNG 证据截图 + 4 份 axe / 路由回归 JSON；按版本归档，逐张见[证据图库](./verification/evidence-gallery.md)。当前结论见[验收报告](./verification/acceptance-report.md) |
+| 证据 | docs/evidence/ 下 47 个原始文件：41 张 PNG 证据截图 + 6 份 axe / 路由回归 JSON；按版本归档，逐张见[证据图库](./verification/evidence-gallery.md)。当前结论见[验收报告](./verification/acceptance-report.md) |
 
 > 上表是撰写时冻结的发布快照。本机 data/ 会继续累积验收会话；查看实时数字请打开控制台或读 /api/console/dashboard。不要把算例数字当成永恒常量。
 
 ## 四个阅读层次
 
-1. **理解为什么** → [产品设计](./design/product-design.md) 与 [ADR 索引](./decisions/README.md)。先读 ADR-0001、0003、0004、0010–0014。
+1. **理解为什么** → [产品设计](./design/product-design.md) 与 [ADR 索引](./decisions/README.md)。先读 ADR-0001、0003、0004、0010–0015。
 2. **理解是什么** → [核心概念](./guide/concepts.md)、[系统总览](./architecture/system-overview.md)、[数据模型](./architecture/data-model.md)。图 6 的系统架构与图 13 的 ERD 是最短路线。
 3. **使用与集成** → [用户指南](./guide/user-guide.md)、[API 参考](./reference/api.md)、[安全模型](./reference/security-model.md)、[配置参考](./reference/configuration.md)。
 4. **证明与运行** → [测试策略](./verification/test-strategy.md)、[验收报告](./verification/acceptance-report.md)、[运行手册](./operations/runbook.md)。结论有事实或证据支撑；未验证的边界单独列出。
@@ -60,7 +60,7 @@ docs/
 ├── operations/                  运行：deployment-and-upgrade · runbook
 ├── history/                     历程：timeline · roadmap-and-limits · validation-report
 ├── diagrams/                    图源（SVG + PNG 预览 + manifest）
-├── decisions/                   ADR-0001 至 0014，决策事实不随重构回写
+├── decisions/                   ADR-0001 至 0015，决策事实不随重构回写
 ├── archive/                     v1.0 历史快照与 v2.1 迭代原文（不再代表当前）
 └── evidence/                    截图、axe、真实回归 JSON 的原始证据库
 ```

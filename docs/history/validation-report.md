@@ -2,6 +2,8 @@
 
 > 2026-12-20 · v2.2.0 文档基线 · 相关：[文档中心](../README.md) · [验收报告](../verification/acceptance-report.md) · [编写约定](../AUTHORING.md)
 
+> 后续补录（2026-12-20）：在上述冻结快照之后，自绘 Select 自查新增 1 篇 ADR 与 4 张截图、2 份 JSON；docs:check 最新结果为 55 个 Markdown、743 条相对链接、54 篇可达文档、13 个图、54 张 PNG、0 错误。本文原始快照保留为当时记录，最新状态见[验收报告](../verification/acceptance-report.md)。
+
 ## 1. 这次文档工作做了什么
 
 把原先散落在 docs 根目录的 01–10、docs/adr 与旧证据路径，统一收进 docs/ 的四层结构：**guide（使用）→ design（设计）→ architecture（架构与流程）→ reference（契约与参考）→ verification（验证证据）→ operations（运维）→ history（历史）→ decisions（ADR）**。入口是 [docs/README.md](../README.md)；仓库根 README 改为薄导航。旧记录移到 docs/archive，并加“历史快照”提示，不覆写旧数字来假装当前。

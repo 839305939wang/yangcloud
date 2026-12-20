@@ -15,7 +15,7 @@
 | 健康探针 | /api/health、/api/health/live、/api/health/ready；ready 检查 SQLite SELECT 1 与请求日志存储，依赖异常返回 503 not_ready；不冒充远端模型探活 |
 | 指标 | 请求数、2xx/3xx/4xx/5xx、仅 5xx 计入的错误率、字节、平均/P50/P95/P99/最大延迟；时间分桶；Top 10 路由；最近 5xx；运行时与 24h 用量/错误/Webhook 发件箱；进程与事件循环快照 |
 | 控制台 | /observability：健康卡、4 KPI、请求趋势、运行时、最繁忙路由、最近 5xx、可筛选请求日志；15 分钟/1/6/24 小时窗口；可见时每 10 秒采样，可手动刷新 |
-| 自动验证 | pnpm verify 全绿：严格 typecheck；**25 passed / 0 failed**；arch 96 个 TS/TSX 模块、0 本地循环、0 分层违规；Vite 1896 modules |
+| 自动验证 | pnpm verify 全绿：严格 typecheck；**25 passed / 0 failed**；arch 97 个 TS/TSX 模块、0 本地循环、0 分层违规；Vite 1897 modules |
 | 真浏览器 | admin 登录态实走 /observability：切 24h、POST 与 /login 搜索、清空与刷新；真实 404 凭 x-request-id 查到；axe-core 4.10.2 violations=[]（48 passes、2 类 incomplete 未冒充通过） |
 | 数据快照 | 5 Agents、6 Sessions、0 running；账本 30 次模型调用 / 3.88 credits。页面 traffic 值随访问变化，截图中的瞬时请求数不是容量承诺 |
 
@@ -202,7 +202,7 @@ v2.2.0 **没有数据库 migration**（只在既有 usage_ledger、events、turn
 - 新 env（都有默认）：YANGCLOUD_LOG_DIR（data/logs）；YANGCLOUD_LOG_RETENTION_DAYS 1–90 默认14；YANGCLOUD_LOG_SCAN_LINES 100–200000 默认20000；YANGCLOUD_LOG_SCAN_BYTES 64KiB–64MiB 默认16MiB。原 PORT/HOST/YANGCLOUD_DATA_DIR、Webhook env 等不变。
 - data/logs 不可写时 request_log check 报错 → health degraded、/api/health/ready 503；业务读接口仍工作但失去可观测性，需要修权限。文件默认仅宿主用户读写。
 - 运维：/api/health/live 用于 liveness、/api/health/ready 用于 readiness；自行采集概述/健康结果用于长期保留；内置 UI 只算当前窗口，不做历史 TSDB。
-- 复跑 pnpm verify 最新：Vite 6.4.6 1896 modules → dist/assets/index-DbPne-7E.css 146.49kB/gzip30.14、index-Dbch0Yg7.js 710.75kB/gzip211.78（只有 >500kB chunk 提示）；arch 96 modules/96 nodes/0 cycles/0 violations。当前本机服务在 live data 上运行，请勿直接针对 live 数据跑会改数据的 E2E；pnpm verify 是隔离/只读构建标准。
+- 复跑 pnpm verify 最新：Vite 6.4.6 1897 modules → dist/assets/index-DQqEdvsv.css 150.61kB/gzip31.01、index-19UnOmiK.js 716.50kB/gzip213.78（只有 >500kB chunk 提示）；arch 97 modules/97 nodes/0 cycles/0 violations。当前本机服务在 live data 上运行，请勿直接针对 live 数据跑会改数据的 E2E；pnpm verify 是隔离/只读构建标准。
 - 升级后首见 /observability 的日志较少是正常：请求日志从新进程启动后才有；usage_24h 等由原 ledger 即时算。测试期生成日志/截图不作为业务数据入库。
 
 ## 8. 诚实边界与下一步

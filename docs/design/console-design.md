@@ -1,6 +1,6 @@
 # 控制台设计：克制、清楚、有温度的工作台
 
-> 视觉与交互设计说明 · 实现版本 **v2.2.0** · 返回 [文档中心](../README.md) · 相关 [产品设计](./product-design.md)、[用户指南](../guide/user-guide.md)、ADR-0008 / 0009 / 0014。
+> 视觉与交互设计说明 · 实现版本 **v2.2.0** · 返回 [文档中心](../README.md) · 相关 [产品设计](./product-design.md)、[用户指南](../guide/user-guide.md)、ADR-0008 / 0009 / 0014 / 0015。
 
 YangCloud 的界面不是 Qoder 的复制品。我们吸收了它“暖白留白、信息分组克制、主按钮明确”的语气，在自有品牌、中文文案与 18 个可用页面上重新实现。设计目标只有三个：**让下一步清楚，让运行过程可信，让边界不靠猜。**
 
@@ -93,6 +93,17 @@ YangCloud 的界面不是 Qoder 的复制品。我们吸收了它“暖白留白
 | 真实浏览器交互 | 首启 owner、登录/登出、模板详情→实例化→预填→发送、文件新建/编辑/删除、Webhook 启停/编辑/删除、日志筛选、历史 Modal 等均实际走过。 |
 
 证据位置：[axe-final-v1.json](../evidence/axe-final-v1.json)、[v2.2-axe-observability.json](../evidence/v2.2-axe-observability.json)、[v2.1-axe-webhooks.json](../evidence/v2.1-axe-webhooks.json)、[refactor-route-smoke.json](../evidence/v2.1-refactor-route-smoke.json)。
+
+### 4.2 自绘 Select：统一选择控件
+
+2026-12-20 的自查发现，仍有 8 个原生 `select` 分布在 5 个页面文件：新建会话（执行环境、记忆库）、部署（执行智能体、执行环境）、场景模板（默认模型）、文件工作区（会话）、请求日志（方法、状态）。原生弹层在 macOS 上是系统按钮与小字列表，不能承载模型的 provider 和 ID、环境资源摘要等辅助说明，也不符本页的视觉语言。现在全部经共享 [Select](../../web/src/ui/Select.tsx) 渲染，源码中原生 `<select` 标签清零，不引入第三方组件库；取舍见 [ADR-0015](../decisions/0015-select-combobox.md)。
+
+- **视觉与几何**：触发器是带 chevron 的一行控件，菜单 portal 到 `body` 后以 fixed 定位到触发器下方；软阴影、圆角、选中 check；最右与底部夹取到视口内，下方空间不足向上展开。选项可带第二行说明。`menuMinWidth` 解决会话工作区长标题截断——Files 选 480px，手机端改为标题与说明自然换行（390 实测 labelClipped=0、descClipped=0）。
+- **搜索**：选项 ≥8 自动启用，也可由调用方覆盖。场景模板默认模型的 30 个模型可按名称、model_key、provider 或说明的片段过滤（输入 `claude` 只剩 Claude Haiku 5.5 · OpenCode Go）；请求日志仅 5 个状态、8 个方法，所以显式 `searchable={false}` 避免无意义的搜索框。
+- **键盘与辅助技术**：触发器 `button[role=combobox]`，`aria-expanded`、仅在 open 时 `aria-controls` 和 `aria-activedescendant`；选项 `role=option` / `aria-selected`。支持 ↑↓ Home End Enter Space Esc Tab 与 typeahead，输入搜索时键盘仍能选，Enter 提交、Esc 只关菜单不关上层 Modal，选定后焦点回触发器；点击外部关闭、滚动或缩放时重定位。菜单为有名称的 `region`，列表为 `listbox`。未做跨读屏员全流程认证、多选、虚拟滚动。
+- **验收**：2048×1088 桌面与 390×844 CDP 实测通过几何断言，无障碍树可解析 `aria-controls` 引用。axe-core 4.10.2（WCAG A/AA + best-practice）等待过渡动画结束后检查：模板使用弹窗 closed `violations: []`，38 passes；30 模型菜单 open `violations: []`，43 passes；两次都有 26 个节点的 `color-contrast` incomplete，**未当成通过**。截图：[模板模型菜单](../evidence/v2.2.0-select-template-model.png) · [新建会话环境](../evidence/v2.2.0-select-new-session-env.png) · [手机文件选择](../evidence/v2.2.0-select-files-mobile.png) · [手机模板菜单](../evidence/v2.2.0-select-template-mobile.png)。机器证据：[axe JSON](../evidence/v2.2.0-axe-select-template-model.json) · [390 视口几何 JSON](../evidence/v2.2.0-select-mobile-audit.json)。
+- **手机端回归**：390 曾发现模板/Files 长标签仍被 ellipsis 截断、观测的路由表挤成竖排。已用 ≤600px 的换行规则与 ≤920px 的 `.obs-table` 最小宽 700px + 外层横滚修复；重跑四条菜单均无 label/描述裁切，无横向页面溢出。
+- **脚本筛选**：真实点击方法/状态筛选（POST 5 行，4xx 4 行，清除后 100 行），未因自绘控件破坏过滤。
 
 ## 5. 设计变更与保留意见
 

@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { AlertCircle, ChevronRight, FileText, Folder, FolderOpen, HardDrive, Plus, RefreshCw, Save, Trash2 } from 'lucide-react';
 import { cloudApi, consoleApi, errorMessage } from '../api';
 import type { FileEntry, Session } from '../types';
-import { Button, ConfirmModal, EmptyState, Field, Modal, PageHeader, Pill, cx } from '../components';
+import { Button, ConfirmModal, EmptyState, Field, Modal, PageHeader, Pill, Select, cx } from '../components';
 import { num, timeAgo } from '../util';
 
 type FileRead = { path: string; content: string; size: number; binary: boolean; truncated: boolean; session_id: string };
@@ -99,7 +99,7 @@ export default function FilesPage() {
       {sessionsLoaded && sessions.length === 0 ? <div className="card panel"><EmptyState icon={<FolderOpen size={28} />} title="还没有可浏览的工作区" description="每个会话有独立的工作区。先创建一个会话并让它开始工作，文件会出现在这里。" action={<Link to="/sessions?new=1" className="btn btn-primary btn-md">新建会话</Link>} /></div> : (
         <div className="file-layout">
           <aside className="file-side card" aria-label="工作区文件列表">
-            <div className="file-side-head"><div className="eyebrow">工作区</div><select className="select" value={sessionParam} onChange={e => chooseSession(e.target.value)} aria-label="选择会话工作区">{sessions.map(s => <option key={s.id} value={s.id}>{s.title || '未命名会话'} · {s.id.slice(-6)}</option>)}</select>{currentSession ? <div className="file-session-meta"><span className="status-dot offline" /> {currentSession.agent?.name || currentSession._ui?.agent_name || '智能体'} · {timeAgo(currentSession.updated_at)} 更新</div> : null}</div>
+            <div className="file-side-head"><div className="eyebrow">工作区</div><Select label="选择会话工作区" menuMinWidth={480} value={sessionParam} onChange={chooseSession} options={sessions.map(s => ({ value: s.id, label: (s.title || "未命名会话") + " · " + s.id.slice(-6), description: (s.agent?.name || s._ui?.agent_name || "智能体") + " · " + s.status + " · " + s.id, text: s.title + " " + s.id + " " + (s.agent?.name || s._ui?.agent_name || "") }))} />{currentSession ? <div className="file-session-meta"><span className="status-dot offline" /> {currentSession.agent?.name || currentSession._ui?.agent_name || '智能体'} · {timeAgo(currentSession.updated_at)} 更新</div> : null}</div>
             <div className="file-toolbar"><div className="search-box small"><FileText size={14} /><input value={filter} onChange={e => setFilter(e.target.value)} placeholder="筛选路径…" aria-label="筛选文件路径" /></div></div>
             {filesLoading ? <div className="file-list-loading"><span className="spinner" /> 正在读取…</div> : visibleFiles.length === 0 ? <div className="file-list-empty"><Folder size={22} /><span>{files.length === 0 ? '工作区还是空的' : '没有匹配的文件'}</span><small>{files.length === 0 ? '让智能体写入文件，或点击右上角新建。' : '换一个关键词看看。'}</small></div> : (
               <div className="file-tree">

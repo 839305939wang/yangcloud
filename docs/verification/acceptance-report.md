@@ -16,6 +16,19 @@
 
 **v2.9.0 最终自动校验**：`pnpm verify` exit 0：tsc strict；Contract 26 passed、Skill 9 passed、Runtime 15 passed、Media 5 passed、Terminal 2 passed；Architecture 113 TypeScript modules/113 graph nodes/0 local cycles/0 layer violations、Session composition 11 cohesive modules；Vite 6.4.6 1903 modules；`dist/index.html` 0.46 kB，CSS `index-ZxMgBkdc.css` 165.14 kB(gzip 33.91)，JS `index-Co7rZEU1.js` 738.60 kB(gzip 221.41)，按需 `TerminalPanel-6GBZ9nXN.css` 5.24 kB(gzip 1.92) / `TerminalPanel-CchyfFmE.js` 344.46 kB(gzip 88.82)，仅 chunk 体积提示。生产服务已加载该代码并对照真实浏览器/数据库/宿主投影复核。最终 `pnpm docs:check` 退出 0：**64 个 Markdown（docs 下 63）、1133 条相对链接可达、63 篇 docs 可达、13 个图、55 张 PNG、0 代码围栏错误、0 疑似密钥、0 错误**；证据目录 **67 件原始文件 = 42 PNG + 9 JPEG + 16 JSON**（另有 README，共 68 个文件）。详见[验证报告](../history/validation-report.md)。
 
+## 0.1 v2.9.0 文档深化（docs-only，不改运行时）
+
+**这轮交付的是让读者不必读 Qoder 文档或源码也能在 YangCloud 完成任务的详细手册，不是产品功能、性能或新的模型验收。** 参考 Qoder 官方文档的任务导向、分步预期结果与排错组织方式，但所有命令、字段、错误码和路径都按本实例复核，三篇新正文自包含。产品代码、数据库、Docker 镜像和控制台构建产物未改动；本轮没有调用真实模型，也没有用文档检查代替代码测试。
+
+| 交付 | 内容与可核对事实 |
+| --- | --- |
+| [快速开始](../guide/quickstart.md) · 435 行 | 从依赖、宿主凭据、启动健康、首次初始化/Cookie 到真实 curl 建 Environment、Agent、Session；发送首条文本任务并解释异步返回（图片上传作为可选扩展），用历史事件与 SSE 观察工具/用量，再检查宿主投影、续问、取消与清理；含可复制最小脚本、错误表与 FAQ。 |
+| [任务型教程](../guide/task-walkthrough.md) · 299 行 | 以“从 API 到可验收产物”为线索：租户边界、环境脚本幂等与包声明、Agent 版本快照、去重事件游标、多模态预算、软预算/排队、持久与外部副作用区分，以及机械验收清单；不把模型自然语言当唯一结果。 |
+| [API 错误与排查](../reference/api-errors.md) · 178 行 | 统一错误信封与 request ID 关联；区分同步 HTTP 失败、已入队后异步失败及客户端超时；分认证/租户/JSON/Agent/会话/事件/图片/终端列出实际错误码、原因与恢复动作；强调无通用幂等键、取消不回滚外部副作用与不记录凭据。 |
+| 导航与维护 | 根 README、[文档中心](../README.md)、用户指南、核心概念、API 参考与 [AUTHORING](../AUTHORING.md) 可发现新页；旧 13 图继续是 v2.2–v2.3 冻结图示，不为文字深化重画或冒充新实现。 |
+
+**最终文档自动检查**：在文档更新后实际运行 `pnpm docs:check` 退出 0：**66 个 Markdown（docs 下 65）、1192 条相对链接、65 篇 docs 可达、13 个图、55 张 PNG、0 代码围栏错误、0 疑似密钥、0 错误**。相较 v2.9 产品提交时的 64 个 Markdown / 1133 条链接，新增 2 篇正文与导航引用。机械检查只证明链接、图源、围栏与密钥扫描等不变量；详细人工复核范围是上述三页的字段、状态语义、限制与交叉链接。代码与产品验收仍以本节上方 v2.9.0 的最终 `pnpm verify` 57 项及真实终端证据为准；本轮 docs-only 未重新运行 `pnpm verify`，也未动用生产模型额度。
+
 ## A.2 v2.8.0 Agent 图片输入：从真实控制台到持久文件与两轮模型验收（历史记录，原文保留）
 
 

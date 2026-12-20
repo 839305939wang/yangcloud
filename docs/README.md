@@ -13,12 +13,14 @@
 
 | 你的目标 | 从这里开始 | 预计 |
 |---|---|---:|
-| 把本机实例跑起来、创建第一个 Agent | [快速开始](./guide/quickstart.md) | 5 分钟 |
+| 把本机实例跑起来、创建第一个 Agent，走通首个环境/会话/产物 | [快速开始](./guide/quickstart.md) | 10–20 分钟 |
+| 按任务从 API 做完环境准备 → Agent → 会话 → 验收，并处理重试/恢复 | [任务型教程：从 API 到可验收产物](./guide/task-walkthrough.md) | 20 分钟 |
 | 作为使用者操作控制台、理解每个页面 | [用户指南](./guide/user-guide.md) | 15 分钟 |
 | 搞清 Agent、Session、Turn、Event、credits 等名词 | [核心概念](./guide/concepts.md) | 8 分钟 |
 | 理解为什么这样设计、界面怎么来的 | [产品设计](./design/product-design.md) · [控制台设计](./design/console-design.md) | 20 分钟 |
 | 看系统结构、沙箱边界、终端入口、数据模型与一次运行的全过程 | [系统总览](./architecture/system-overview.md) · [沙箱运行时架构](./architecture/sandbox-runtime.md) · [控制台终端架构](./architecture/console-terminal.md) · [运行时流程](./architecture/runtime-flows.md) · [数据模型](./architecture/data-model.md) | 35 分钟 |
-| 调用 API、看认证/错误/分页/SSE 规则 | [API 参考](./reference/api.md) · [安全模型](./reference/security-model.md) | 20 分钟 |
+| 调用 API、看认证/分页/SSE 规则 | [API 参考](./reference/api.md) · [安全模型](./reference/security-model.md) | 20 分钟 |
+| 接口报错了，想知道「为什么失败、能不能重试、怎么排查」 | [API 错误与排查](./reference/api-errors.md) | 10 分钟 |
 | 修改代码、了解模块边界与前端组件化 | [模块边界](./architecture/module-boundaries.md) · [前端架构](./architecture/frontend-architecture.md) | 20 分钟 |
 | 部署、升级、备份或排障，处理故障与恢复 | [部署与升级](./operations/deployment-and-upgrade.md) · [运行手册](./operations/runbook.md) | 按需 |
 | 验证交付、追溯一条证据来自哪次真实验收 | [测试策略](./verification/test-strategy.md) · [验收报告](./verification/acceptance-report.md) · [证据图库](./verification/evidence-gallery.md) | 15 分钟 |
@@ -42,7 +44,7 @@
 
 1. **理解为什么** → [产品设计](./design/product-design.md) 与 [ADR 索引](./decisions/README.md)。先读 ADR-0001、0003、0004、0010–0022；v2.9 先看 [0022 控制台终端](./decisions/0022-console-sandbox-terminal.md) 与[控制台终端架构](./architecture/console-terminal.md)；v2.8 的 [0021](./decisions/0021-multimodal-image-input.md)、v2.7 的 [0020](./decisions/0020-authoritative-workspace-bounded-scheduling.md)、[0019](./decisions/0019-performance-stability-recovery.md)、[0018](./decisions/0018-environment-lifecycle.md) 与[沙箱运行时架构](./architecture/sandbox-runtime.md)仍为当前边界，执行位置由 [0017](./decisions/0017-sandbox-centered-runtime.md) 扩展。
 2. **理解是什么** → [核心概念](./guide/concepts.md)、[系统总览](./architecture/system-overview.md)、[数据模型](./architecture/data-model.md)。图 6 的系统架构与图 13 的 ERD 是最短路线，但它们是早期快照，当前边界读架构正文。
-3. **使用与集成** → [用户指南](./guide/user-guide.md)、[API 参考](./reference/api.md)、[安全模型](./reference/security-model.md)、[配置参考](./reference/configuration.md)。
+3. **使用与集成** → 从 [快速开始](./guide/quickstart.md) 安装，再按 [任务型教程](./guide/task-walkthrough.md) 逐步执行；查页面用 [用户指南](./guide/user-guide.md)，查字段与响应看 [API 参考](./reference/api.md)，失败时查 [API 错误与排查](./reference/api-errors.md)、[安全模型](./reference/security-model.md)、[配置参考](./reference/configuration.md)。
 4. **证明与运行** → [测试策略](./verification/test-strategy.md)、[验收报告](./verification/acceptance-report.md)、[运行手册](./operations/runbook.md)。结论有事实或证据支撑；未验证的边界单独列出。
 
 ## 目录结构（都在 docs/ 下）
@@ -51,11 +53,11 @@
 docs/
 ├── README.md                    ← 你在这里：总入口与阅读路线
 ├── AUTHORING.md                 文档分层、写作约定、检查与维护
-├── guide/                       上手：quickstart · user-guide · concepts
+├── guide/                       上手：quickstart · task-walkthrough · user-guide · concepts
 ├── design/                      设计：product-design · console-design
 ├── architecture/                结构：system-overview · sandbox-runtime · console-terminal · data-model · runtime-flows
 │                                frontend-architecture · module-boundaries · webhooks · observability
-├── reference/                   查阅：api · configuration · security-model · qoder-compatibility
+├── reference/                   查阅：api · api-errors · configuration · security-model · qoder-compatibility
 ├── verification/                验证：test-strategy · acceptance-report · evidence-gallery
 ├── operations/                  运行：deployment-and-upgrade · runbook
 ├── history/                     历程：timeline · roadmap-and-limits · validation-report
@@ -67,10 +69,10 @@ docs/
 
 ## 全部阅读材料
 
-- **指南**：[快速开始](./guide/quickstart.md)、[用户指南](./guide/user-guide.md)、[核心概念](./guide/concepts.md)
+- **指南**：[快速开始](./guide/quickstart.md)、[任务型教程](./guide/task-walkthrough.md)、[用户指南](./guide/user-guide.md)、[核心概念](./guide/concepts.md)
 - **设计**：[产品设计](./design/product-design.md)、[控制台设计系统](./design/console-design.md)
 - **架构**：[系统总览](./architecture/system-overview.md)、[沙箱运行时架构](./architecture/sandbox-runtime.md)、[控制台终端架构](./architecture/console-terminal.md)、[数据模型](./architecture/data-model.md)、[运行时流程](./architecture/runtime-flows.md)、[前端架构](./architecture/frontend-architecture.md)、[模块边界](./architecture/module-boundaries.md)、[Webhook 投递](./architecture/webhooks.md)、[系统可观测](./architecture/observability.md)
-- **参考**：[API 参考](./reference/api.md)、[配置参考](./reference/configuration.md)、[安全模型](./reference/security-model.md)、[Qoder 兼容性](./reference/qoder-compatibility.md)
+- **参考**：[API 参考](./reference/api.md)、[API 错误与排查](./reference/api-errors.md)、[配置参考](./reference/configuration.md)、[安全模型](./reference/security-model.md)、[Qoder 兼容性](./reference/qoder-compatibility.md)
 - **验证**：[测试策略](./verification/test-strategy.md)、[验收报告](./verification/acceptance-report.md)、[证据图库](./verification/evidence-gallery.md)
 - **运维**：[部署与升级](./operations/deployment-and-upgrade.md)、[运行手册](./operations/runbook.md)
 - **历史**：[版本历程](./history/timeline.md)、[文档校验报告](./history/validation-report.md)、[边界与路线](./history/roadmap-and-limits.md)、[归档说明](./archive/README.md)、[ADR 索引](./decisions/README.md)
@@ -100,7 +102,7 @@ docs/
 
 ## 版本与证据约定
 
-- **当前说明**：本页、[快速开始](./guide/quickstart.md)、[用户指南](./guide/user-guide.md)、[核心概念](./guide/concepts.md)、[系统总览](./architecture/system-overview.md)、[沙箱运行时架构](./architecture/sandbox-runtime.md)、[控制台终端架构](./architecture/console-terminal.md)、[运行时流程](./architecture/runtime-flows.md)、[验收报告](./verification/acceptance-report.md)、[测试策略](./verification/test-strategy.md) 描述当前 **v2.9.0** 及此前能力。frontend-architecture/webhooks/observability、design/console-design 与旧 ADR/图示保留 v2.2–v2.3 的原创设计事实；v2.4–v2.9 未改主导航信息架构；图片输入扩展会话 Composer/消息渲染与数据模型，终端在会话详情内增加懒加载面板与审计表。执行层、环境生命周期、崩溃恢复、权威/并发、多模态与终端分别以 ADR-0017/0018/0019/0020/0021/0022 为准。archive/ 与 history/validation-report.md 为历史记录，不冒充当前操作手册。
+- **当前说明**：本页、[快速开始](./guide/quickstart.md)、[任务型教程](./guide/task-walkthrough.md)、[用户指南](./guide/user-guide.md)、[核心概念](./guide/concepts.md)、[系统总览](./architecture/system-overview.md)、[沙箱运行时架构](./architecture/sandbox-runtime.md)、[控制台终端架构](./architecture/console-terminal.md)、[运行时流程](./architecture/runtime-flows.md)、[验收报告](./verification/acceptance-report.md)、[测试策略](./verification/test-strategy.md) 描述当前 **v2.9.0** 及此前能力。frontend-architecture/webhooks/observability、design/console-design 与旧 ADR/图示保留 v2.2–v2.3 的原创设计事实；v2.4–v2.9 未改主导航信息架构；图片输入扩展会话 Composer/消息渲染与数据模型，终端在会话详情内增加懒加载面板与审计表。执行层、环境生命周期、崩溃恢复、权威/并发、多模态与终端分别以 ADR-0017/0018/0019/0020/0021/0022 为准。archive/ 与 history/validation-report.md 为历史记录，不冒充当前操作手册。
 - **历史**：archive/v1.0/01…07 与 archive/v2.1-production.md 保留当轮原文和数字，顶部有历史提示。保留它们是为了追溯过程，不是当前操作手册。
 - **ADR** 是决策记录：Accepted 只说明当时决定并接受；后续被替代或范围变化时，新 ADR/当前说明会写明。数值型历史指标不热更新。
 - **证据**只证明当时发生什么，不夸大覆盖范围。合成夹具、历史失败和未验收边界都有标记。验收口径见 [AUTHORING](./AUTHORING.md) 与 [验收报告](./verification/acceptance-report.md)。

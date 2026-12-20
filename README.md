@@ -19,7 +19,7 @@ pnpm start        # 默认 http://127.0.0.1:4310；HOST / PORT 可配置
 
 1. 打开控制台，登录或首次创建所有者/工作区；可在「场景模板」选择并生成可编辑 Agent。
 2. 在「环境」配置 apt/pip/npm 包与 setup/startup 脚本（可选）；新建会话选择支持图片的模型（可以带图）、环境、可选记忆与预算，发送任务。该会话容器中的 Runtime 通过宿主 Gateway 请求外部模型并执行工具；SSE 把进度流回控制台。
-3. 在会话页看工具卡与最终答复；会话空闲时可点「沙箱终端」进入其容器 `/data`（uid1000），手动断开后收到 `user_disconnected` 回执并同步投影，再继续对话。也可在正常 Agent 轮中让它回读终端写入。Files 页面查看轮末投影的 `/data` 产物；停止后查看用量与运行历史。完整操作见[用户指南](./docs/guide/user-guide.md)，新装步骤见[快速开始](./docs/guide/quickstart.md)，终端原理与协议见[控制台终端架构](./docs/architecture/console-terminal.md)。
+3. 在会话页看工具卡与最终答复；会话空闲时可点「沙箱终端」进入其容器 `/data`（uid1000），手动断开后收到 `user_disconnected` 回执并同步投影，再继续对话。也可在正常 Agent 轮中让它回读终端写入。Files 页面查看轮末投影的 `/data` 产物；停止后查看用量与运行历史。完整操作见[用户指南](./docs/guide/user-guide.md)；新装并完成第一个任务看[快速开始](./docs/guide/quickstart.md)，按真实 API 任务逐段执行与验收看[任务型教程](./docs/guide/task-walkthrough.md)，失败时查[API 错误与排查](./docs/reference/api-errors.md)；终端原理与协议见[控制台终端架构](./docs/architecture/console-terminal.md)。
 
 ## 当前架构与已交付
 
@@ -45,7 +45,7 @@ pnpm start        # 默认 http://127.0.0.1:4310；HOST / PORT 可配置
 从 [YangCloud 文档中心](./docs/README.md) 按任务进入：
 
 - **理解架构**：[系统总览](./docs/architecture/system-overview.md) · [沙箱运行时](./docs/architecture/sandbox-runtime.md) · [控制台沙箱终端](./docs/architecture/console-terminal.md) · [数据模型](./docs/architecture/data-model.md) · [模块边界](./docs/architecture/module-boundaries.md) · [ADR-0001…0022](./docs/decisions/README.md)。
-- **使用与运维**：[快速开始](./docs/guide/quickstart.md) · [用户指南](./docs/guide/user-guide.md) · [概念](./docs/guide/concepts.md) · [API 参考](./docs/reference/api.md) · [部署升级](./docs/operations/deployment-and-upgrade.md) · [运行手册](./docs/operations/runbook.md)。
+- **使用与运维**：[快速开始](./docs/guide/quickstart.md) · [任务型教程](./docs/guide/task-walkthrough.md) · [用户指南](./docs/guide/user-guide.md) · [概念](./docs/guide/concepts.md) · [API 参考](./docs/reference/api.md) · [API 错误与排查](./docs/reference/api-errors.md) · [部署升级](./docs/operations/deployment-and-upgrade.md) · [运行手册](./docs/operations/runbook.md)。
 - **验收与过程**：[测试策略](./docs/verification/test-strategy.md) · [验收报告](./docs/verification/acceptance-report.md) · [证据图册](./docs/verification/evidence-gallery.md) · [时间线](./docs/history/timeline.md) · [历史归档](./docs/archive/README.md)。
 - **图文总览**：[13 张 SVG+PNG 图集](./docs/diagrams/README.md)；图 1–13 是 v2.2–v2.3 历史快照，当前执行、环境、恢复、图片输入与终端边界以本文所链架构页、ADR-0017–0022 及新证据为准。
 

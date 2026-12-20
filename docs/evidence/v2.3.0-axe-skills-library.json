@@ -1,0 +1,22 @@
+{
+  "url": "http://127.0.0.1:4310/skills",
+  "title": "YangCloud · Cloud Agents",
+  "auditedAt": "2026-12-20T04:06:48.964Z",
+  "tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22aa"
+  ],
+  "violations": [],
+  "incomplete": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 1
+    }
+  ],
+  "passes": 23,
+  "scope": "Skills library after v2.3.0 release and state-reflecting switch labels"
+}

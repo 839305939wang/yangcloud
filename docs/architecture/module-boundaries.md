@@ -2,7 +2,7 @@
 
 > 当前参考 · 主体是 v2.1 组件化重构的设计与验收记录，v2.2 沿用同一分层并新增可观测 feature。返回 [文档中心](../README.md) · [系统总览](./system-overview.md) · [前端架构](./frontend-architecture.md) · [可观测](./observability.md) · [ADR-0013](../decisions/0013-modular-boundaries.md)
 
-> **阅读提示**：下面第 0 节两列指标是 2026-12-20 重构当时的快照（86 modules、24 tests、Vite 1891 modules）。重构后 v2.2 增加观测域，现为 **97 个 TS/TSX 模块、25 项契约测试、Vite 1897 modules**；当前计数与验收以 [验收报告](../verification/acceptance-report.md) 为准。本文解释的横向分层、目录与架构守卫现在仍然有效。
+> **阅读提示**：下面第 0 节两列指标是 2026-12-20 重构当时的快照（86 modules、24 tests、Vite 1891 modules）。v2.2 增加观测域；v2.3.0 增加版本化 Skill 包与绑定服务，现为 **99 个 TS/TSX 模块、25 项契约测试 + 9 项 Skill 隔离测试**；当前计数与验收以 [验收报告](../verification/acceptance-report.md) 为准。本文解释的横向分层、目录与架构守卫现在仍然有效。
 
 **生产化功能长齐之后，本轮只做结构性重构：把服务端路由与业务服务分开，把前端共享原语、页面壳、路由表和会话页拆开，并用可重复的静态守护防止大文件重新耦合。** 没有新功能、没有数据库迁移、没有改变 API 字段或视觉语言；v2.1.0 的 24 项契约测试、真实模型发送、浏览器全路由访问均作为改完后的回归门槛。
 

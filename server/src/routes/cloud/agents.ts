@@ -6,6 +6,7 @@ import { currentWorkspaceId } from '../../tenant.ts';
 import { emitWebhookEvent } from '../../webhooks.ts';
 import { err, B, qs, strField, paging, paged, existsOr404 } from '../../http.ts';
 import { modelSpec, persistAgentSnapshot } from '../../services/agent-service.ts';
+import { normalizeSkillBindings } from '../../services/skill-service.ts';
 
 export function registerAgentRoutes(router: express.Router): void {
 // ---- Agents ----
@@ -27,11 +28,11 @@ router.post('/agents', (req, res) => {
   if (b.system !== undefined && b.system !== null) strField(b.system, 'system', 0, 100000);
   const system = b.system !== undefined ? String(b.system) : (b.system_prompt !== undefined ? String(b.system_prompt) : '');
   if (b.tools !== undefined && !Array.isArray(b.tools)) throw err(400, 'tools 必须是数组。');
-  if (b.skills !== undefined && !Array.isArray(b.skills)) throw err(400, 'skills 必须是数组。');
+  const normalizedSkills = b.skills !== undefined ? normalizeSkillBindings(currentWorkspaceId(), b.skills) : [];
   if (b.metadata !== undefined && (typeof b.metadata !== 'object' || b.metadata === null || Array.isArray(b.metadata))) throw err(400, 'metadata 必须是对象。');
   const id = rid('agent'); const ts = now();
   const a = { id, workspace_id: currentWorkspaceId(), name, description: typeof b.description === 'string' ? b.description : '', model: ms.key, system_prompt: system,
-    temperature: 0.7, color: b.color || 'emerald', icon: b.icon || 'bot', skills: JSON.stringify(b.skills || []), version: 1, archived_at: null,
+    temperature: 0.7, color: b.color || 'emerald', icon: b.icon || 'bot', skills: JSON.stringify(normalizedSkills), version: 1, archived_at: null,
     created_at: ts, updated_at: ts, tools: JSON.stringify(b.tools || []), mcp_servers: JSON.stringify(b.mcp_servers || []), metadata: JSON.stringify(b.metadata || {}),
     multiagent: b.multiagent === undefined ? null : JSON.stringify(b.multiagent), effort: ms.effort, context_window: ms.context_window };
   run('INSERT INTO agents (id,workspace_id,name,description,model,system_prompt,temperature,color,icon,skills,version,archived_at,created_at,updated_at,tools,mcp_servers,metadata,multiagent,effort,context_window) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
@@ -69,7 +70,7 @@ router.post('/agents/:id', (req, res) => {
   if (b.context_window !== undefined) patch.context_window = b.context_window ? Math.trunc(Number(b.context_window)) || null : null;
   if (b.tools !== undefined) { if (!Array.isArray(b.tools)) throw err(400, 'tools 必须是数组。'); patch.tools = JSON.stringify(b.tools); }
   if (b.mcp_servers !== undefined) patch.mcp_servers = JSON.stringify(b.mcp_servers);
-  if (b.skills !== undefined) { if (!Array.isArray(b.skills)) throw err(400, 'skills 必须是数组。'); patch.skills = JSON.stringify(b.skills); }
+  if (b.skills !== undefined) patch.skills = JSON.stringify(normalizeSkillBindings(currentWorkspaceId(), b.skills));
   if (b.metadata !== undefined) patch.metadata = JSON.stringify(b.metadata);
   if (b.multiagent !== undefined) patch.multiagent = b.multiagent === null ? null : JSON.stringify(b.multiagent);
   if (b.color !== undefined) patch.color = String(b.color).slice(0, 30);

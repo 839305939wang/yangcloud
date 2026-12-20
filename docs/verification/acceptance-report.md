@@ -1,4 +1,35 @@
-# 验收报告（v2.2.0 当前快照）
+# 验收报告：v2.3.0 增量验收（附 v2.2.0 冻结基线）
+
+> 最新事实：2026-12-20 · YangCloud v2.3.0（提交见 `git log -1`）· [文档中心](../README.md) · [ADR-0016](../decisions/0016-versioned-skills.md) · [真实运行 JSON](../evidence/v2.3.0-skill-real-run.json)。本页上半部是 v2.3.0 增量验收；原 v2.2.0 报告自下方分隔线起保留为历史快照，不把旧计数、旧截图改写成新版本。
+
+## A. 版本化 Skills 与按需激活：交付结论
+
+**真实交付了创建/版本化/绑定/按需激活闭环，不是规划稿。** Skill 壳保存展示标题、ASCII 识别名、启用开关与最新版本指针；每次发布形成不可变 ZIP 与 SKILL.md 快照，可下载/查看/明确删除，旧平铺技能幂等物化为版本。Agent 绑定可为固定版本或每轮开始时解析最新；只有本轮至少有一个可用绑定时才向模型暴露 `Skill` 工具，先列名称/描述，模型主动调用后才将全文加入本轮提示。
+
+| 验证项 | 已观察结果 | 证据 |
+|---|---|---|
+| 真实 UI 创建与发版 | 在线编写 `release-notes`（中文展示标题「发布说明格式化」），发布 v1 与 v2；历史查看/下载原始 ZIP 两次 200，大小/哈希与快照一致；停用、启用、删除有确认与错误提示路径 | [最终技能库截图](../evidence/v2.3.0-skills-library.png) · [axe 摘要](../evidence/v2.3.0-axe-skills-library.json) |
+| 旧数据迁移与手动绑定 | 启动时旧 flat Skills 仅物化一次，保留原 `skl_review`/`skl_report` 与内容摘要；版本 API/数据库计数符合预期。真实验收中把 Agent 绑定保存成版本 2 后新建隔离 Session | [ADR-0016](../decisions/0016-versioned-skills.md) · [真跑会话/事件](../evidence/v2.3.0-skill-real-run.json) |
+| 首次验收（失败，保留诊断） | `sess_8acd665af0772832d821125d` 预算 1.00；OpenCode Go `deepseek-v4.1-flash` 未先调用 Skill，而走 Bash×4/Write，随后取消：25 事件、0.14 credits、stop `cancelled`。**不作为成功验收** | 同 ADR 记录；根因、修复与回归见下 |
+| 修复后的真实两轮 | 同会话？不，是新会话 `sess_8cae806c6f76fe1ac00845bd`，绑定新快照。首轮模型先调用 `Skill({"name":"release-notes"})`，工具结果含 v2 正文标头/步骤，最终写出 v2 规定的标记、三类标题、人工复核与版本尾注；无 Bash/写文件工具。次轮不同任务不调用工具，准确复述指定句子。总 0.10 credits（0.07+0.03）、input 5160/output 479、预算未超、stop `end_turn` | [真实运行 JSON](../evidence/v2.3.0-skill-real-run.json)（20 个事件，两轮；截图为脱敏后的运行事实） |
+| 失败根因与隔离回归 | Runner 读到的是持久化后双重 JSON 编码的 `agent.skills`，结果可用绑定为空，系统提示/工具定义都不出现。修复 `agentSnapshot()` 解码后再写快照，运行时 `boundSkillsFromSnapshot()` 兼容旧字符串列；新增的第 9 项 Skill 测试直接调真实持久化/解析路径（不再只用构造数组）。合同 25 + Skill 9 = 34 全过 | `server/src/services/agent-service.ts`、`server/src/runner.ts`、`tests/skills.test.ts`；ADR-0016 |
+
+**诚实质量边界**：激活机制、正文注入与输出格式按 v2.3 生效可核验；真实模型首轮仍出现扩写式措辞（例如把给定事实改成更宽泛的版本文案），因此不宣称“零幻觉/语义逐字保真”。次轮精确句子是一次短回归，不足以证明任意指令都稳定遵守。Skill 是模型可忽略的提示上下文，不是权限强制；不执行技能脚本。仅一个真实目录模型被调用（OpenCode Go 的 DeepSeek V4.1 Flash）；发票 CSV/配置合并等只保留离线参考验证，其他模型/全 SKILL 生态与 Qoder 全量不是本轮结论。
+
+## B. v2.3.0 最终自动门槛
+
+- `pnpm verify` 退出 0：严格 `tsc --noEmit` 通过；**25 项合同 + 9 项 Skill 隔离测试通过（0 失败）**；架构守卫 **99 个 TS/TSX 模块、99 节点、0 本地循环、0 分层违规**；Vite 6.4.6 生产构建 1897 modules，`web/dist/assets/index-B2Sl-Bvg.js` 726.10 kB（gzip 216.70），`index-CaZfWDLB.css` 154.29 kB（gzip 31.68），index.html 0.46 kB；仅单 JS chunk >500 kB 警告。测试使用临时库、随机端口、无效 Key，不花真实模型预算、不依赖 Docker、不读写 live `data/`。
+- 真实服务重启后 `GET /api/health` 与 `/api/health/ready` 均 200：`version:"2.3.0"`、`name:"yangcloud"`，`checks.database.status=ok`、`checks.request_log.status=ok`；控制台侧栏/登录页版本徽标同步 v2.3。
+- 真实浏览器 axe-core 4.10.2（标签 `wcag2a,wcag2aa,wcag21a,wcag21aa,wcag22aa`）在最终 `/skills`：`violations: []`、23 passes；仍有 1 个 `color-contrast` incomplete（渐变背景上的文字，**incomplete 不等于通过**，未声称全站无障碍认证）。自查时把勾选状态下的开关可访问名从固定“启用 X”改为“停用 X”，并重截最终图；未另做本迭代 390 手机会话回归，不把此前 Select 的移动证据移花接木到新页面。
+- `pnpm docs:check` 退出 0：**56 个 Markdown（docs 55）、781 条相对链接可达、55 篇 docs 可达、13 个图、55 张 PNG（图与证据）、围栏/密钥/归档 banner 错误 0**；证据目录共 50 个原始文件=42 PNG+8 JSON。当前 v2.3.0 补录也写在 [文档校验报告](../history/validation-report.md)。文档校验只检查链接/结构/清单/密钥模式，不替代语义审阅。
+
+**遗留风险**：multipart 缓冲按单文件 50 MiB/最多 1000 文件并在内存聚合，未做流式配额/并发抗 DoS 网关；Skill 展示标题与标识不可在壳上原地改名，需删后重建；激活正文同时出现在工具结果与后续系统上下文有重复 token 开销；Skill 版本固定 UI 未做（API 已支持），绑定仅选最新；没有技能市场、依赖解析或自动调用保证。所有 v2.2 之前未验证边界仍然有效，见下方与[边界路线](../history/roadmap-and-limits.md)。
+
+---
+
+# 附：v2.2.0 文档归档基线（历史快照，冻结）
+
+> 以下保留当时原文。旧版本号、测试数、97 模块、旧构建哈希、55 个 Markdown/704 链接及当时数据计数都不是 v2.3.0 当前结果；当前以本页上方增量验收和实际命令输出为准。
 
 > 时间：2026-12-20（Asia/Shanghai）· 对象：YangCloud v2.2.0 源码提交 `c809d9a` + 本轮文档归档（文档提交见 git log）· 相关：[文档中心](../README.md) · [测试策略](./test-strategy.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
 

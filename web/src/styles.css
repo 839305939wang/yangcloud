@@ -1792,3 +1792,47 @@ details[open] > .tool-summary > .tool-chevron { transform: rotate(180deg); }
 @media (max-width: 920px) {
   .obs-table { min-width: 700px; }
 }
+
+/* ——— 版本化 Skill：作者态 / 上传 / 不可变历史 ——— */
+.skill-id-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -2px 0 10px; }
+.skill-id-row code { border: 1px solid #e6e9dd; border-radius: 6px; background: #f5f6ef; padding: 2px 7px; color: #40564a; font-family: var(--mono); font-size: 10.5px; overflow-wrap: anywhere; }
+.skill-id-row .mini-chip { margin: 0; background: #f7f6f1; color: #535d53; }
+.skill-form { display: flex; flex-direction: column; gap: 14px; }
+.skill-mode-tabs { margin: 0; border-bottom: 1px solid #efede6; padding-bottom: 10px; }
+.skill-lock { display: flex; align-items: flex-start; gap: 10px; padding: 11px 13px; border: 1px solid #e3e8d9; border-radius: 11px; background: #f6f8f1; color: #46604e; }
+.skill-lock > svg { flex: 0 0 auto; margin-top: 1px; }
+.skill-lock > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.skill-lock b { color: #2e4235; font-size: 12px; overflow-wrap: anywhere; }
+.skill-lock small { color: #55665a; font-size: 11px; line-height: 1.6; }
+.skill-lock code { font-family: var(--mono); font-size: 10.5px; background: #e9efe2; border-radius: 5px; padding: 1px 5px; color: #324c3b; overflow-wrap: anywhere; }
+.mono-input { font-family: var(--mono); font-size: 12px; }
+.skill-upload-box { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px dashed #cfd8c7; border-radius: 13px; background: #fafbf6; }
+.skill-upload-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.skill-file-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 37px; padding: 0 15px; border: 1px solid #d4d2c9; border-radius: 10px; background: #fff; color: #313b33; box-shadow: var(--shadow-xs); font-size: 12.5px; font-weight: 570; cursor: pointer; transition: border-color .13s, background .13s, box-shadow .13s; }
+.skill-file-btn:hover { background: #fcfbf8; border-color: #b9c5b3; }
+.skill-file-btn:focus-within { outline: 2px solid #2d6c4e; outline-offset: 2px; }
+.skill-file-btn input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; overflow: hidden; pointer-events: none; }
+.skill-file-list { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 12px; border: 1px solid #e3e7dc; border-radius: 10px; background: #fff; }
+.skill-file-list > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.skill-file-list b { font-size: 12px; font-weight: 580; color: #2d3b31; overflow-wrap: anywhere; }
+.skill-file-list small { font-size: 10.5px; color: #606c63; }
+.skill-upload-box .inline-hint { margin: 0; }
+.skill-version-list { display: flex; flex-direction: column; gap: 8px; }
+.skill-version-row { display: flex; align-items: flex-start; gap: 11px; padding: 12px; border: 1px solid #e7e7dd; border-radius: 12px; background: #fcfcf8; }
+.skill-version-ic { flex: 0 0 auto; display: grid; place-items: center; width: 31px; height: 31px; border-radius: 9px; background: #edf3e8; color: #476b54; }
+.skill-version-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.skill-version-main > div { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.skill-version-main b { font-family: var(--mono); font-size: 11px; font-weight: 580; color: #253b2f; overflow-wrap: anywhere; }
+.skill-version-main p { margin: 0; font-size: 12px; line-height: 1.6; color: #3f463f; overflow-wrap: anywhere; }
+.skill-version-main small { color: #5f675f; font-size: 10.5px; line-height: 1.55; overflow-wrap: anywhere; }
+.skill-version-actions { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 11px; padding-top: 4px; }
+.skill-version-actions .text-link { display: inline-flex; align-items: center; gap: 4px; border: none; background: transparent; padding: 0; color: #2d684d; font-size: 11.5px; text-decoration: none; cursor: pointer; }
+.skill-version-actions .danger-link { color: #9c4439; }
+.skill-version-actions a:hover, .skill-version-actions button:hover { text-decoration: underline; }
+@media (max-width: 600px) {
+  .skill-foot { flex-wrap: wrap; }
+  .skill-upload-actions { flex-direction: column; }
+  .skill-file-btn { width: 100%; }
+  .skill-version-row { flex-wrap: wrap; }
+  .skill-version-actions { margin-left: 42px; }
+}

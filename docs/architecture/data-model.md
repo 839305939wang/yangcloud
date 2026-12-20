@@ -10,7 +10,7 @@
 ## 1. 三条建模规则
 
 1. **所有权按工作区**：业务行带 workspace_id（或通过有 workspace 的父级归属）。认证中间件建立工作区上下文后，读/写都带 workspace_id；跨租户查询返回 404，不先泄露存在性。这是单库多租户隔离，不等同独立 DB。
-2. **配置/快照/事实分开**：agents 与 agent_versions 是可改配置与历史；sessions 保存本次绑定的 agent 快照与版本；turns 是对一次执行的追踪；events 是不可变过程事实；usage_ledger 是逐次计量账。不要用当前 Agent 的配置反推旧 Session 的样子。
+2. **配置/快照/事实分开**：agents 与 agent_versions 是可改配置与历史；sessions 保存本次绑定的 agent 快照与版本；turns 是对一次执行的追踪；events 是不可变过程事实；usage_ledger 是逐次计量账。不要用当前 Agent 的配置反推旧 Session 的样子。v2.3.0 新增的 skill_versions 是 Skill 包快照，不改变核心 ERD 的关系形状；图 13 保留核心实体关系，物理表清单以本节表格为准。
 3. **软删、归档与终态分开**：archived_at 是归档标记（默认列表隐藏）；deleted_at 是软删标记（删除 idle 未归档会话后列表消失且 GET 404）；Session.status 有 idle/running/rescheduling/terminated。存在不代表一定能修改——写操作按当前状态与版本拒绝。
 
 SQLite 开启 WAL、foreign_keys 与 busy_timeout；无外部 DB、ORM、迁移框架。JSON 字段（metadata、tools、agent_snapshot、event.payload 等）以 TEXT 读写，在 serialize/service 边界解析为对外形状。
@@ -35,7 +35,8 @@ API 中还出现 workspace/member 的对外投影（AuthStatus 等），不由�
 | agents | id、workspace_id、name、description、model、system_prompt、temperature、color、icon、skills、tools、mcp_servers、metadata、multiagent、effort、context_window、version、archived_at、created_at、updated_at | 可改配置；POST 更新需带正确 version，冲突 409；归档不可用于新会话 |
 | agent_versions | id、agent_id、version、created_at、agent 快照 | 每次保存追加版本；/agents/:id/versions 从新到旧可查 |
 | environments | id、workspace_id、name、description、image、cpu、memory_mb、network、timeout_s、is_default、archived_at、last_used_at | 沙箱规格；可设默认；被使用过的环境删除受限 |
-| skills | id、workspace_id、name、description、content、enabled、version、created_at、updated_at | 可复用提示词；更新 version+1，可删 |
+| skills | id、workspace_id、name、display_title、description、content、enabled、version、package_name、source、metadata、latest_version、created_at、updated_at | 技能壳与兼容投影；正文由版本快照发布，旧 version 字段与 content 仅保留兼容，不提供就地改正文 |
+| skill_versions | id、workspace_id、skill_id、version、name、directory、description、content、content_size、content_sha256、archive(BLOB)、created_at | 不可变 SKILL.md 正文与完整 ZIP；`(skill_id,version)` 唯一；按工作区显式过滤；删除最新版时壳回退指针 |
 | memory_stores | id、workspace_id、name、description、created_at、updated_at | 记忆库；被 session 绑定时删除冲突 409 |
 | memories | id、store_id、content、created_at、updated_at 等 | 条目；随库 CRUD；调用时注入提示上下文 |
 | settings | workspace_id、key、value | 本地设置（如 model_catalog 缓存、状态）；非通用用户偏好 API |

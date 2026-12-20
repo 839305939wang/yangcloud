@@ -3,6 +3,7 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { now, parseJson, rid } from './util.ts';
 import { currentWorkspaceId } from './tenant.ts';
+import { legacySkillPackage } from './skill-package.ts';
 
 export const DATA_DIR = process.env.YANGCLOUD_DATA_DIR || path.resolve(process.cwd(), 'data');
 export const WORKSPACES_DIR = path.join(DATA_DIR, 'workspaces');
@@ -45,6 +46,13 @@ export function initDb(): void {
       id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, name TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', content TEXT NOT NULL,
       enabled INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS skill_versions (
+      id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, skill_id TEXT NOT NULL, version TEXT NOT NULL,
+      name TEXT NOT NULL, description TEXT NOT NULL, directory TEXT NOT NULL, content TEXT NOT NULL,
+      content_size INTEGER NOT NULL, content_sha256 TEXT NOT NULL, archive BLOB NOT NULL, created_at TEXT NOT NULL,
+      UNIQUE(skill_id, version)
+    );
+    CREATE INDEX IF NOT EXISTS idx_skill_versions_skill ON skill_versions(skill_id, created_at DESC);
     CREATE TABLE IF NOT EXISTS memory_stores (id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, name TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS memories (id TEXT PRIMARY KEY, store_id TEXT NOT NULL, content TEXT NOT NULL, created_at TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS secrets (
@@ -127,6 +135,7 @@ export function initDb(): void {
   `);
   migrate();
   seed();
+  materializeLegacySkills();
   ensureAgentVersions();
 }
 
@@ -164,7 +173,30 @@ function migrate(): void {
   ensureColumn('webhook_deliveries', 'duration_ms', 'INTEGER');
   ensureColumn('webhook_deliveries', 'error', 'TEXT');
   ensureColumn('skills', 'version', 'INTEGER NOT NULL DEFAULT 1');
+  ensureColumn('skills', 'display_title', 'TEXT');
+  ensureColumn('skills', 'source', "TEXT NOT NULL DEFAULT 'custom'");
+  ensureColumn('skills', 'metadata', "TEXT NOT NULL DEFAULT '{}'");
+  ensureColumn('skills', 'latest_version', 'TEXT');
+  ensureColumn('skills', 'package_name', 'TEXT');
   ensureColumn('memories', 'updated_at', 'TEXT');
+}
+
+/** One-way migration of pre-versioning flat Skills into immutable, ZIP-backed snapshots. Idempotent. */
+export function materializeLegacySkills(workspaceId?: string): void {
+  const rows = workspaceId
+    ? all<any>('SELECT * FROM skills WHERE workspace_id = ? AND latest_version IS NULL', workspaceId)
+    : all<any>('SELECT * FROM skills WHERE latest_version IS NULL');
+  let i = 0;
+  for (const s of rows) {
+    const pkg = legacySkillPackage(s);
+    const version = (BigInt(Date.now()) * 1000n + BigInt(i++)).toString(); const ts = s.updated_at || s.created_at || now();
+    if (!get('SELECT 1 AS x FROM skill_versions WHERE skill_id = ? AND version = ?', s.id, version)) {
+      run('INSERT INTO skill_versions (id, workspace_id, skill_id, version, name, description, directory, content, content_size, content_sha256, archive, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
+        rid('skillver'), s.workspace_id, s.id, version, pkg.name, pkg.description, pkg.directory, pkg.manifest, pkg.contentSize, pkg.contentSha256, pkg.archive, ts);
+    }
+    run("UPDATE skills SET display_title = ?, source = COALESCE(source, 'custom'), metadata = COALESCE(metadata, '{}'), package_name = ?, latest_version = ?, name = ?, description = ?, content = ?, updated_at = ? WHERE id = ?",
+      s.display_title || String(s.name || '').trim().slice(0, 255) || pkg.displayTitle, pkg.name, version, pkg.displayTitle || s.name, pkg.description, pkg.manifest, ts, s.id);
+  }
 }
 
 export function ensureAgentVersions(): void {
@@ -238,6 +270,7 @@ export function provisionWorkspace(name: string): string {
   }
   run('INSERT INTO skills (id, workspace_id, name, description, content, enabled, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 1, ?, ?)', rid('skl'), id, '代码评审清单', '在交付前检查可维护性、边界与测试。', '交付代码前执行一轮评审：\n- 是否覆盖正常路径与边界条件？\n- 错误是否被妥善处理，不会静默失败？\n- 命名与结构是否足够清晰？\n- 是否运行了能得到真实反馈的验证？\n把发现的问题修正后再给用户总结。', ts, ts);
   run('INSERT INTO skills (id, workspace_id, name, description, content, enabled, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 1, ?, ?)', rid('skl'), id, '结构化写作', '让报告结论先行、层次分明。', '写报告时先给出一句话结论，再给关键证据。使用小标题组织内容，明确区分事实、假设与建议。避免空话。', ts, ts);
+  materializeLegacySkills(id);
   const store = rid('memstore'), m1 = rid('mem'), m2 = rid('mem');
   run('INSERT INTO memory_stores (id, workspace_id, name, description, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)', store, id, '个人偏好', '跨会话记住你的协作习惯。', ts, ts);
   run('INSERT INTO memories (id, store_id, content, created_at) VALUES (?, ?, ?, ?)', m1, store, '默认用简体中文沟通；交付代码时附带简短的运行方式。', ts);

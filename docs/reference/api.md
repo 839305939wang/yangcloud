@@ -1,6 +1,6 @@
 # API 参考
 
-> 2026-12-20 · v2.2.0 · 相关：[文档中心](../README.md) · [快速开始](../guide/quickstart.md) · [安全模型](./security-model.md) · [Qoder 兼容性](./qoder-compatibility.md) · [运行时流程](../architecture/runtime-flows.md)
+ > 2026-12-20 · v2.3.0 · 相关：[文档中心](../README.md) · [快速开始](../guide/quickstart.md) · [安全模型](./security-model.md) · [Qoder 兼容性](./qoder-compatibility.md) · [运行时流程](../architecture/runtime-flows.md)
 
 本页是自托管实例的实用参考。资源字段、错误信封和分页沿用 Qoder Managed API 的命名习惯；怎么实现见[系统总览](../architecture/system-overview.md)。**当前不是 Qoder 官方云的客户端文档，也不能替代官方文档的全量契约。**
 
@@ -74,7 +74,7 @@ Cloud 列表一般返回 `{data, first_id, last_id, has_more, next_page}`。常�
 | Sessions | `GET /sessions` · `POST /sessions` · `GET /sessions/:id` · `POST /sessions/:id` · `POST /sessions/:id/cancel` · `POST /sessions/:id/archive` · `DELETE /sessions/:id` |
 | Events / SSE | `GET /sessions/:id/events` · `POST /sessions/:id/events` · `GET /sessions/:id/events/stream` |
 | Environments | `GET /environments` · `POST /environments` · `GET /environments/:id` · `POST /environments/:id` · `POST /environments/:id/archive` · `DELETE /environments/:id` |
-| Skills | `GET /skills` · `POST /skills` · `GET /skills/:id` · `POST /skills/:id` · `DELETE /skills/:id` |
+| Skills | `GET /skills` · `POST /skills` · `GET /skills/:id` · `POST /skills/:id`（仅启停扩展）· `DELETE /skills/:id` · `GET/POST /skills/:id/versions` · `GET/DELETE /skills/:id/versions/:version` · `GET /skills/:id/versions/:version/content` |
 | Memory stores | `GET /memory_stores` · `POST /memory_stores` · `GET /memory_stores/:id` · `POST /memory_stores/:id` · `DELETE /memory_stores/:id` · `POST /memory_stores/:id/entries` · `POST /memory_stores/:id/entries/:mid` · `DELETE /memory_stores/:id/entries/:mid` |
 
 **写法的几个坑**
@@ -96,6 +96,14 @@ SSE：`GET /api/v1/cloud/sessions/:id/events/stream`，返回 `text/event-stream
 典型事件：`user.message`；`session.status_running`、`session.status_rescheduled`、`session.status_idle`（`stop_reason.type`）、`session.error`；`agent.thinking`、`agent.message`（`content` 文本块）；`agent.tool_use`（`name`/`input`）、`agent.tool_result`（`tool_use_id` 对应 tool_use 事件的 `id`，`is_error`）；`session.usage`；`span.model_request_start` / `span.model_request_end`（各自带单次用量）；`session.updated`、`session.deleted`。完整列表和示例见源码 `server/src/services/session-service.ts` 与历史文档；面板渲染见 `web/src/features/session/sessionModel.ts`。
 
 事件是 append-only；但 UI 的最终 `agent.message` 不是“每帧一份”，流式 delta 只用作临时显示，收到完整事件后用完整事件文本替换。`usage.total_credits` 是权威快照，不能用若干 span 的 credits 相加代替。
+
+### 5.2 版本化 Skills 与按需激活（v2.3.0）
+
+- `POST /skills` 与 `POST /skills/:id/versions` 接受 `multipart/form-data`：`files` 可为重复的裸文件（文件名带相对路径，如 `release-notes/SKILL.md`、`release-notes/refs/guide.md`），也可为单个 `.zip`；旧单文件字段 `file` 仍接受 ZIP。可选文本字段 `display_title`（展示标题）与 `metadata`（JSON 对象字符串）。成功 `201` 返回技能壳或版本对象；解压后总大小 ≤50 MiB、≤1000 文件，必须有唯一顶级目录 `<name>/` 且其中含 `SKILL.md`。
+- `SKILL.md` 以 YAML frontmatter 声明 `name` 与 `description`。`name` 是模型识别名（小写字母/数字/`-`/`_`，以字母或数字开头），创建后不可更改；后续版本必须沿用该 `name`。`description` 用于判断何时激活。正文可以包含 Markdown 流程、约束与参考资料。`display_title` 只影响控制台显示；缺省取 ZIP 基名或 `name`。
+- `GET /skills?limit=&page=&source=custom|qoder&display_title=&name=`：分页列出技能壳，保留 `display_title`、`package_name`、`latest_version`、`enabled` 等读取字段；旧 `after_id`/`before_id` 游标明确 400。`GET /skills/:id/versions?limit=1…1000&page=` 返回不可变版本列表。每个版本有服务端生成的十进制 `version`、`name`、`description`、`directory`、`content_size`、`content_sha256` 与时间。`GET /skills/:id/versions/:version/content` 返回存储的 `application/zip` 快照。删除版本是显式永久操作；若删除最新版，壳的 `latest_version` 回退到次新版本，删除全部后保留空壳。删除技能壳同时删除其全部版本。
+- `POST /skills/:id` 在 YangCloud 中只接受 `{"enabled":true|false}`，用于停用/恢复绑定可用性，不覆盖内容；要改正文必须发布新版本。Agent 创建/更新的 `skills` 推荐 `[{"type":"custom","skill_id":"...","version":"可选数字版本"}]`；为兼容旧客户端也接收技能 ID 字符串并归一化为最新版本绑定。省略 `version` 是“每轮开始时取最新启用版本”，不是创建时钉住。模板实例化同样规范化这些绑定。
+- turn 开始时按冻结的 Agent 快照解析绑定；禁用、缺失或跨租户的技能不进入上下文。系统提示先只列可用技能的 `name`、版本与 `description`；只有绑定非空时模型才获得 `Skill` 工具。模型调用 `Skill({"name":"..."})` 后，仅当前 turn 激活该技能，工具结果给出正文，后续模型提示包含完整正文；未激活技能不会全文进入提示。激活不是永久状态，也不跨 turn。真实调用见[验收报告](../verification/acceptance-report.md)，机制与限制见 [ADR-0016](../decisions/0016-versioned-skills.md)。
 
 ## 6. Console BFF 路由
 

@@ -1,6 +1,6 @@
 # 开发时间线与版本演进
 
-> 2026-12-20 · v2.2.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-20 · v2.3.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
@@ -17,9 +17,10 @@
 | 12-20 02:00 | `9ae0e91` | v2.1.0 生产化 | 9 个原创场景模板（含 Project Pilot 真实产出计划/状态）、Webhook outbox 真实签名投递/重试/3xx 暂停/SSRF 防 DNS rebinding、验收截图/axe/route smoke；测试 22→24；credits/runtime 边界诚实写明 |
 | 12-20 02:21 | `410a156` | 模块化重构 | server 733 行 api.ts 分 app/http/routes/services；SessionDetail 539→43 行组合壳，features/session 控制器和 UI 子组件，ui 基础件独立；`pnpm arch` 96 模块/0 环/0 层违规；行为回归与 24 测试、docs 09/ADR13 |
 | 12-20 03:08 | `c809d9a` | v2.2.0 系统可观测 | 最前请求日志中间件、关联 x-request-id、JSONL 有界扫描、overview/logs API、/live /ready、运行/队列/用量/Webhook/进程聚合、控制台 `/observability` 与 15m–24h 窗口、移动/1440 布局、25 测试、真 UI 搜索 request_id、24h 口径错误实证修复 |
-| 12-20 03:15 之后 | 本轮文档提交（见 `git log -1`） | 文档统一归档 | 旧文档迁入 archive/，建立 guide/design/architecture/reference/verification/operations/history/decisions/篇目地图、13 张原创 SVG+PNG 图、`pnpm docs:check/diagrams`、重写根 README 为薄入口；不改 server/web 行为 |
+| 12-20 03:15 之后 | `f8df102` 及 Select 自查提交 | 文档统一归档与 UI 补录 | 旧文档迁入 archive/，建立 guide/design/architecture/reference/verification/operations/history/decisions/篇目地图、13 张原创 SVG+PNG 图、`pnpm docs:check/diagrams`；随后 8 个原生下拉替换为自绘 Select，修移动端截断/观测表横挤并留 axe/390 证据 |
+| 12-20 04:06 之后 | 本轮 v2.3.0 提交（见 `git log -1`） | 版本化 Skills 与按需激活 | SQLite 不可变 ZIP 版本快照、multipart 发布/下载/启停、兼容旧平铺物化、Agent 绑定校验；Runner 首轮列名称/描述、模型调用 `Skill` 才激活正文。真实首次跑失败暴露双重编码快照，修后新会话两轮真跑总 0.10 credits；25+9=34 测试、99 模块、最终技能库截图与 axe；见 [ADR-0016](../decisions/0016-versioned-skills.md) 与[增量验收](../verification/acceptance-report.md) |
 
-**版本事实**：当前应用/二进制报告 v2.2.0；Sidebar footer 与 AuthPage footer v2.1 是文本版本徽标轮次，不参与 `/api/health` 的 version；文档中 v1.0 的“17 项测试/4 agents/4 sessions” 是当时快照，当前**25 测试**、**5 agents/6 sessions/30 calls/3.88 credits**（本轮只读 DB）；以后会随使用变化。运行时收到的值优先于静态文档示例。
+**版本事实**：v2.3.0 当前 `/api/health` 与 Sidebar/AuthPage 文本徽标均已同步 v2.3，自动化入口为 **34 项测试**（25 契约+9 Skill）、99 TS/TSX 模块。文档中 v1.0 的“17 项测试/4 agents/4 sessions”、v2.2 的“25 测试/5 agents/6 sessions/30 calls/3.88 credits”都是当时快照；本轮真实 feat 运行新增一个 Agent 与两次会话尝试、消耗 0.24 credits，但当前累计数和会话状态请读 live `/api/health`、控制台或 DB，不把快照文档当遥测。
 
 ## 2. 每一轮怎么来的（不是纯技术：产品判断也在里面）
 
@@ -40,5 +41,7 @@
 | 导航在 1440×900 遮挡、手机首页/flex压缩等 | 真机式多视口测量、截图目检、axe | 窄屏抽屉+Esc+scrim+aria-expanded，≤1200 隐藏固定栏，内容对齐 44px，侧栏 1440 高度紧凑可滚；axe 语义/对比度修 | [控制台设计](../design/console-design.md)、[自验](../archive/v1.0/07-SELF-AUDIT.md) |
 | Provider 429/瞬时网络错误导致无谓失败 | E2E 出现 `session.status_rescheduled` | 重试 2 次，事件 attempt/retries，保留失败错误不丢；用户消息不重发；模型目录可用性标限制（policy_restricted 不绕过） | [运行流](../architecture/runtime-flows.md)、源码 |
 | 文档链接/术语旧新混用、数字误写 | 本轮迁移全量链接检查、逐文档事实对照 | 统一归档+入口；历史快照标 banner；修正例如 UI 取消事件15→34 等，文档检查在 CI 外可跑 | [文档编写规范](../AUTHORING.md)、[文档校验报告](./validation-report.md) |
+| Skill 真实验收首跑完全没出现 Skill 工具 | 新建绑定 Agent 的第 1 版做真实任务，模型走 Bash×4/Write 后取消；读事件/提示/工具定义追踪 | Agent 行的 JSON 字段被原样再存进快照，运行时成为双重编码字符串，绑定解析为空。`agentSnapshot` 先解码再序列化，`boundSkillsFromSnapshot` 兼容旧快照；第 9 项回归、升 Agent 版本、新会话真跑总 0.10 credits 且先调用 Skill；首次失败留录不冒充通过 | [ADR-0016](../decisions/0016-versioned-skills.md)、[增量验收](../verification/acceptance-report.md) |
+| 启用中的技能开关读屏名称仍说“启用 X”；页面徽标仍展示旧 v2.2 | 最终界面真实 DOM/axe 自查 | 开关名称随状态改为“停用 X”/“启用 X”，徽标同步 v2.3；重建后截图与 axe 重新采集，不沿用 old build 截图 | [最终证据](../evidence/v2.3.0-skills-library.png) |
 
 尚未修复的边界不藏在本历史里：列在[路线与边界](./roadmap-and-limits.md)并保持验收“未验证/未做”的描述。本时间线只记录版本事实和关键纠正；细的逐轮长记录在 [v1.0 开发日志](../archive/v1.0/06-DEVELOPMENT-LOG.md)、[v2.1 生产记录](../archive/v2.1-production.md) 与各 ADR。

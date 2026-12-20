@@ -1,10 +1,10 @@
 # 快速开始
 
-> 5 分钟把 YangCloud 在本机跑起来 · 当前 **v2.2.0** · 返回 [文档中心](../README.md) · 遇到问题看 [运行手册](../operations/runbook.md)。
+> 5 分钟把 YangCloud 在本机跑起来 · 当前 **v2.3.0** · 返回 [文档中心](../README.md) · 遇到问题看 [运行手册](../operations/runbook.md)。
 
 ## 0. 你会得到什么
 
-一个已经构建、可以登录的控制台：创建 Agent → 新建 Session → 对模型说需求 → 模型在隔离沙箱里调用 Bash/Read/Write/Edit/Glob/Grep → 事件经 SSE 流回页面 → 文件落进工作区 → 每次模型调用进入用量账本。模板、Webhook、账号与可观测也随 v2.2.0 一起提供。
+一个已经构建、可以登录的控制台：创建 Agent → 新建 Session → 对模型说需求 → 模型通过 Bash 在 Docker 沙箱执行命令，并用 Read/Write/Edit/Glob/Grep 读写宿主投影工作区（绑定可用技能后可按需调用 Skill）→ 事件经 SSE 流回页面 → 文件落进工作区 → 每次模型调用进入用量账本。版本化技能、模板、Webhook、账号与可观测也随 v2.3.0 提供。
 
 **先看前提：** Node.js 22+、pnpm 10+、Docker Desktop 或 Docker Engine 在运行。当前在 macOS 26.7 arm64 / Node 22 验证；其他平台未做完整认证。真实调用模型需要 OpenCode Go 或 DeepSeek 官方的 API Key；不配 Key 仍能登录、查看目录与 UI，真正调模型会返回 provider_not_configured。
 
@@ -24,7 +24,7 @@ pnpm build                    # 构建 web/dist
 pnpm start                    # 默认 127.0.0.1:4310
 ```
 
-服务运行时用另一个终端观察健康：`curl -s http://127.0.0.1:4310/api/health`，期望里有 "ok":true、"version":"2.2.0"。
+服务运行时用另一个终端观察健康：`curl -s http://127.0.0.1:4310/api/health`，期望里有 "ok":true、"version":"2.3.0"。
 
 ### 干净目录的一次性试玩（不碰现有 data）
 
@@ -94,7 +94,7 @@ curl -s http://127.0.0.1:4310/api/health/live
 curl -s http://127.0.0.1:4310/api/health/ready
 ```
 
-- pnpm test 用临时数据目录、随机端口和无效测试 Key，25 项应全过；不调用真实模型、不依赖 Docker 或你的 live data。
+- pnpm test 用临时数据目录、随机端口和无效测试 Key，25 项合同 + 9 项技能测试应全过；不调用真实模型、不依赖 Docker 或你的 live data。
 - /api/health 是概览；/live 只要进程活着；/ready 检查 SQLite SELECT 1 与请求日志存储。
 - 运行期额外验证：登录后在 /observability 查看窗口切 24h、筛选请求；“系统可观测”的统计来自真实请求日志，合成夹具有显式标记。
 

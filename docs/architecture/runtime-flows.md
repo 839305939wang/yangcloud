@@ -12,9 +12,9 @@
 
 1. **发送**：控制台 / API 向 `POST /api/v1/cloud/sessions/{id}/events` 提交 `user.message`。服务校验会话归属、非归档、非删除、请求体形状与活跃 turn。默认 `busy_mode=reject` 时有活跃 turn 返回 409。成功则把用户事件写入 events（得到 evt_ id）、写入模型上下文所需的 chat_messages、创建 `queued` turn 并调度。HTTP 响应快速返回，不等模型完成。
 2. **领取 turn**：调度器（进程内 25ms 延时，每会话一个 `draining` Set）按 created_at 取最早 queued turn，标记 `running`、attempts=1，设置 Session `status=running`，写 `session.status_running` 事件。数据库部分唯一索引保证每会话最多一个 queued/running turn。
-3. **循环（默认最多 12 个模型步）**：每步调用一次模型。先检查取消、预算；记录 `span.model_request_start`；带系统提示、上下文消息与工具定义向模型网关发起流式 OpenAI-compatible 请求。
+3. **循环（默认最多 12 个模型步）**：进入 turn 时先从冻结 Agent 快照解码 `skills`，解析工作区内启用且存在的版本绑定得到本轮可用技能（固定版本取该快照，未固定取此时最新）；它不随运行中发布新版本而变。每步调用一次模型：先检查取消、预算；记录 `span.model_request_start`；带系统提示、上下文消息与工具定义向模型网关发起流式 OpenAI-compatible 请求。只有存在可用绑定时系统提示才列技能名/描述并暴露 `Skill` 工具；激活后的全文只在本轮后续步注入，跨轮不保留。
 4. **模型输出**：在 `onDelta` 时发 `event_start`（agent.message 或 agent.thinking）和 text 类型的 `event_delta`；thinking 只有开始，不公开思考内容。流结束后真实 token/cost 写 usage_ledger，若整段有 content 则写持久化 `agent.message` 完整事件与 chat 上下文（同 id 供 UI 替换流式草稿），再写 `span.model_request_end`（含 credits）。没有工具调用时本轮结束：`finish_reason=length` → max_tokens，否则 end_turn。
-5. **工具调用**：模型若返回 tool_calls，则先写 `agent.tool_use`（name/input/evaluated_permission='allow'），再在真实 Docker 沙箱执行。结束写 `agent.tool_result`（tool_use_id=对应 tool_use **事件 id**，content 文本，is_error），同一结果写工具 chat 消息。模型接下来基于结果再走第 3 步，直到最终文本、达到步数上限（max_turns）、取消或预算停止。
+5. **工具调用**：模型若返回 tool_calls，则先写 `agent.tool_use`（name/input/evaluated_permission='allow'），再分派执行。`Bash` 进入真实 Docker 沙箱；`Read/Write/Edit/Glob/Grep` 访问宿主投影工作区（隔离边界见第 4 节）；`Skill({name})` 只在宿主既有绑定集合内按名激活并返回快照正文，不执行脚本。结束写 `agent.tool_result`（tool_use_id=对应 tool_use **事件 id**，content 文本，is_error），同一结果写工具 chat 消息。模型接下来基于结果再走第 3 步，直到最终文本、达到步数上限（max_turns）、取消或预算停止。
 6. **收尾**：finally 中若本会话 model_credits>0，先发 `session.usage` 快照（model_credits / sandbox_runtime_credits / tool_credits / total_credits）；把 turn 设终态、累计 active_seconds、Session 置 idle 并保存 `stop_reason`，发 `session.status_idle`，再发对应业务 Webhook（session.status_idled）。此时 UI 才能把本轮视为完结。
 
 > 读取历史与实时不同：新开 SSE 不带 Last-Event-ID 时只推连接之后的新事件（自 2026-08-24 契约），因此前端先拉历史再连 SSE，并做事件 id 去重与轮询兜底。
@@ -46,7 +46,7 @@
 
 ## 4. 工具执行与沙箱
 
-1. 仅 agent 配置 enabled_tools 中的内建工具进入模型 tools 定义；支持 Bash、Read、Write、Edit、Glob、Grep。模型调用名与入参由 runner 分派定义于 server/src/runner.ts。
+1. 仅 agent 配置 enabled_tools 中的内建工具进入模型 tools 定义；支持 Bash、Read、Write、Edit、Glob、Grep。若 turn 开始解析出至少一个可用 Skill 绑定，额外暴露 `Skill` 工具（入参只有技能名）；名称缺失、未绑定或该轮不可用会返回工具错误并可供模型纠正，不能借此加载其他工作区/禁用技能。调用结果包含完整已激活正文；正文也会出现在本轮激活后的系统上下文。模型分派定义于 server/src/runner.ts，绑定与版本解析在 services/skill-service.ts。
 2. 第一次实际工具调用前 `ensureSandbox(session.id)` 启容器：镜像默认 yangcloud-sandbox:latest（环境可设 image 但应显式准备），容器名 `yc-sbx-<sessionId>`，named volume `yc-vol-<sessionId>` 挂 /workspace，非 root、drop caps、no-new-privileges、内存/CPU/pids 限制，network 可按环境设 disabled。每个会话的启动被进程内 promise 锁去重。
 3. Bash 用 `docker exec` 在容器中执行，超时由环境的 timeout_s 限制在 20–300 秒区间，外层 Bash 工具自身也有上限；输出有 60000 字符事件级截断并标记 is_error。Read/Write/Edit/Glob/Grep 由 runner 在宿主投影 /workspace 读取或写；路径解析拒绝 .. 与越界。工具卡在 UI 可折叠查看 input 与 result。
 4. **同步**：宿主 data/workspaces/<sessionId> 是控制台权威；Docker named volume 是容器运行视图。执行前把宿主同步入卷，执行后把卷同步回宿主。最初直接 bind mount 在本机 Docker Desktop 瘫痪，改为 docker cp + named volume，见 ADR-0005。

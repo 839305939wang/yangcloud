@@ -1,9 +1,9 @@
 # YangCloud 文档中心
 
-> **v2.2.0 · 文档基线 2026-12-20**
+> **v2.3.0 · 文档基线 2026-12-20**
 > 所有项目文档从这里进入。应用地址：http://127.0.0.1:4310（本机验收实例；默认绑定 127.0.0.1）。
 
-**YangCloud 是一个可本地运行、单节点生产化的云端智能体平台：给 Agent 模型、工具和隔离沙箱，它会真实读写文件、执行命令并交付结果。** 它参考 Qoder Cloud Agents 的 Managed API 契约独立实现，控制台、账号、场景模板和 Webhook 为 YangCloud 自有产品代码；不是 Qoder 官方产品，也未复制其品牌资源。
+**YangCloud 是一个可本地运行、单节点生产化的云端智能体平台：宿主编排模型与工作区文件，Bash 在 Docker 沙箱内执行；它会真实读写文件、执行命令并交付结果。** 它参考 Qoder Cloud Agents 的 Managed API 契约独立实现，控制台、账号、场景模板和 Webhook 为 YangCloud 自有产品代码；不是 Qoder 官方产品，也未复制其品牌资源。
 
 ![YangCloud 文档地图：从入口、指南到设计、架构、验证和决策](./diagrams/01-document-map.png)
 
@@ -26,21 +26,21 @@
 
 ## 当前版本一目了然
 
-| 维度 | v2.2.0 的事实基线 |
+| 维度 | v2.3.0 的事实基线 |
 |---|---|
-| 产品面 | 自托管账号/工作区隔离；9 个场景模板／6 类；18 个控制台页面路由；API Key；部署定时；文件工作区；Webhook；系统可观测 |
-| 模型 | 目录 **40 条**：OpenCode Go 38（28 个可用 chat + 2 个 policy_restricted + 5 decision + 3 embedding）＋ DeepSeek 官方 2 个 chat。共 30 条可选对话模型 |
-| 运行 | 每个 Session 的 Docker 沙箱可执行 Bash、Read、Write、Edit、Glob、Grep；真实 SSE 流式事件与 tool 卡；可取消；可重试恢复 |
+| 产品面 | 自托管账号/工作区隔离；9 个场景模板／6 类；18 个控制台页面路由；版本化技能包与按需激活；API Key；部署定时；文件工作区；Webhook；系统可观测 |
+| 模型 | 目录 **40 条**：OpenCode Go 38（28 个可用 chat + 2 个 policy_restricted + 5 decision + 3 embedding）＋ DeepSeek 官方 2 个 chat。共 30 条可选对话模型；v2.3.0 代表验收模型为 OpenCode Go 的 `deepseek-v4.1-flash` |
+| 运行 | Bash 在每 Session 独立 Docker 执行；Read/Write/Edit/Glob/Grep 在宿主投影工作区；绑定可用技能时模型另获按需 `Skill` 工具，激活正文只在本轮注入；真实 SSE 流式事件与 tool 卡；可取消；可重试恢复 |
 | 计量 | 每次模型调用写入 usage_ledger；1 credit = USD $0.01 模型 list cost；Session 的 total_credits 是权威快照；预算为**软上限** |
-| 架构 | 单节点 Express 5 + Node 原生 SQLite + React 19；97 个 TS/TSX 模块、0 本地循环、0 分层违规；25 项契约/集成测试通过 |
+| 架构 | 单节点 Express 5 + Node 原生 SQLite + React 19；99 个 TS/TSX 模块、0 本地循环、0 分层违规；25 项契约/集成测试 + 9 项 Skill 隔离测试通过 |
 | 可观测 | 每请求 x-request-id；脱敏 JSONL 访问日志默认 14 天；/api/health/live 与 /ready；15 分钟、1/6/24 小时窗口；延迟分位、错误、运行态、日志筛选 |
-| 证据 | docs/evidence/ 下 47 个原始文件：41 张 PNG 证据截图 + 6 份 axe / 路由回归 JSON；按版本归档，逐张见[证据图库](./verification/evidence-gallery.md)。当前结论见[验收报告](./verification/acceptance-report.md) |
+| 证据 | docs/evidence/ 下 50 个原始文件：42 张 PNG 证据截图 + 8 份 axe / 路由回归 / 真实运行 JSON；按版本归档，逐张见[证据图库](./verification/evidence-gallery.md)。当前结论见[验收报告](./verification/acceptance-report.md) |
 
 > 上表是撰写时冻结的发布快照。本机 data/ 会继续累积验收会话；查看实时数字请打开控制台或读 /api/console/dashboard。不要把算例数字当成永恒常量。
 
 ## 四个阅读层次
 
-1. **理解为什么** → [产品设计](./design/product-design.md) 与 [ADR 索引](./decisions/README.md)。先读 ADR-0001、0003、0004、0010–0015。
+1. **理解为什么** → [产品设计](./design/product-design.md) 与 [ADR 索引](./decisions/README.md)。先读 ADR-0001、0003、0004、0010–0016。
 2. **理解是什么** → [核心概念](./guide/concepts.md)、[系统总览](./architecture/system-overview.md)、[数据模型](./architecture/data-model.md)。图 6 的系统架构与图 13 的 ERD 是最短路线。
 3. **使用与集成** → [用户指南](./guide/user-guide.md)、[API 参考](./reference/api.md)、[安全模型](./reference/security-model.md)、[配置参考](./reference/configuration.md)。
 4. **证明与运行** → [测试策略](./verification/test-strategy.md)、[验收报告](./verification/acceptance-report.md)、[运行手册](./operations/runbook.md)。结论有事实或证据支撑；未验证的边界单独列出。
@@ -60,7 +60,7 @@ docs/
 ├── operations/                  运行：deployment-and-upgrade · runbook
 ├── history/                     历程：timeline · roadmap-and-limits · validation-report
 ├── diagrams/                    图源（SVG + PNG 预览 + manifest）
-├── decisions/                   ADR-0001 至 0015，决策事实不随重构回写
+├── decisions/                   ADR-0001 至 0016，决策事实不随重构回写
 ├── archive/                     v1.0 历史快照与 v2.1 迭代原文（不再代表当前）
 └── evidence/                    截图、axe、真实回归 JSON 的原始证据库
 ```
@@ -98,7 +98,7 @@ docs/
 
 ## 版本与证据约定
 
-- **当前说明**（本页、guide、design、architecture 的未标历史页、reference、verification 当前页、operations）描述 **v2.2.0**，以代码和当次 pnpm verify 为准。
+- **当前说明**（本页、guide、design、architecture 的未标历史页、reference、verification 当前页、operations）描述当前 **v2.3.0** 及此前能力；`architecture/observability.md`、v2.2.0 的 axe/选择器补录和 `history/validation-report.md` 保留各自历史快照，以代码和当次 pnpm verify 为准。
 - **历史**：archive/v1.0/01…07 与 archive/v2.1-production.md 保留当轮原文和数字，顶部有历史提示。保留它们是为了追溯过程，不是当前操作手册。
 - **ADR** 是决策记录：Accepted 只说明当时决定并接受；后续被替代或范围变化时，新 ADR/当前说明会写明。数值型历史指标不热更新。
 - **证据**只证明当时发生什么，不夸大覆盖范围。合成夹具、历史失败和未验收边界都有标记。验收口径见 [AUTHORING](./AUTHORING.md) 与 [验收报告](./verification/acceptance-report.md)。
@@ -108,7 +108,7 @@ docs/
 在仓库根目录执行：
 
 ```bash
-pnpm verify       # typecheck → 25 项契约测试 → 架构守卫 → 生产构建
+pnpm verify       # typecheck → 25 项契约 + 9 项 Skill 测试 → 架构守卫 → 生产构建
 pnpm docs:check   # 文档内链/交叉校验：相对链接、图示清单、必需章节、代码围栏、疑似密钥
 ```
 

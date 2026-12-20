@@ -7,6 +7,7 @@ import { currentWorkspaceId } from '../../tenant.ts';
 import { listScenarioTemplates, getScenarioTemplate, TEMPLATE_LIBRARY_VERSION } from '../../scenario-templates.ts';
 import { err, B, strField } from '../../http.ts';
 import { modelSpec, persistAgentSnapshot } from '../../services/agent-service.ts';
+import { normalizeSkillBindings } from '../../services/skill-service.ts';
 
 export function registerTemplateRoutes(router: express.Router): void {
 // ---- Scenario template library (curated, workspace-independent) ----
@@ -29,12 +30,12 @@ router.post('/templates/:id/instantiate', (req, res) => {
   if (info.type !== 'chat') throw err(400, '模板只能使用 chat 类型的对话模型。', 'invalid_request_error', 'model_not_available');
   if (info.availability === 'policy_restricted') throw err(400, info.availability_detail || '该模型已被策略限制。', 'invalid_request_error', 'model_not_available');
   if (b.effort !== undefined && b.effort !== null) { effort = String(b.effort); if (Array.isArray(info.effort) && info.effort.length && !info.effort.includes(effort)) throw err(400, '该模型不支持所选推理强度：' + effort + '。'); }
-  const skillIds = (t.skills || []).filter(id => !!get('SELECT 1 AS x FROM skills WHERE id = ? AND workspace_id = ?', id, currentWorkspaceId()));
+  const skills = normalizeSkillBindings(currentWorkspaceId(), t.skills || []);
   const tools = JSON.stringify([{ type: 'agent_toolset_20260401', enabled_tools: t.tools }]);
   const metadata = JSON.stringify({ template_id: t.id, template_version: t.version, library_version: TEMPLATE_LIBRARY_VERSION });
   const id = rid('agent'); const ts = now();
   run('INSERT INTO agents (id,workspace_id,name,description,model,system_prompt,temperature,color,icon,skills,version,archived_at,created_at,updated_at,tools,mcp_servers,metadata,multiagent,effort,context_window) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-    id, currentWorkspaceId(), name, t.description, model, t.system_prompt, 0.7, t.color, t.icon, JSON.stringify(skillIds), 1, null, ts, ts, tools, '[]', metadata, null, effort, info.context_window || null);
+    id, currentWorkspaceId(), name, t.description, model, t.system_prompt, 0.7, t.color, t.icon, JSON.stringify(skills), 1, null, ts, ts, tools, '[]', metadata, null, effort, info.context_window || null);
   persistAgentSnapshot(get('SELECT * FROM agents WHERE id = ?', id));
   res.json({ template_id: t.id, template_version: t.version, agent: publicAgent(get('SELECT * FROM agents WHERE id = ?', id)) });
 });

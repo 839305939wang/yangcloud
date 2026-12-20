@@ -1,0 +1,231 @@
+{
+  "capturedAt": "2026-12-20T03:58:32.109Z",
+  "session": {
+    "id": "sess_8cae806c6f76fe1ac00845bd",
+    "type": "session",
+    "agent": {
+      "id": "agent_134cd56108f01f9c33b06d2f",
+      "type": "agent",
+      "version": 2,
+      "name": "发布说明编辑 · Skill 验收",
+      "description": "仅用于把零散变更整理为发布说明，并在匹配任务中按需激活绑定技能。",
+      "model": {
+        "id": "opencode-go:deepseek-v4.1-flash",
+        "effective_context_window": 1000000
+      },
+      "system": "你是严谨的中文发布说明编辑。仅当用户明确要求整理、撰写或核对版本发布说明时才处理；遇到该任务，必须先调用 Skill 工具，name 使用可用技能列出的精确名称，再严格遵循已加载的最新版本步骤与禁止项。不要用 Bash、Read 等其他工具，不要编造用户未提供的变更或测试结果。\n\n如果用户的问题与发布说明无关（例如只问一句常识），不要调用任何工具，直接简短回答。\n\n完成后直接给出最终发布说明，不要复述内部推理。",
+      "tools": [
+        {
+          "type": "agent_toolset_20260401",
+          "enabled_tools": [
+            "Bash",
+            "Read",
+            "Write",
+            "Edit",
+            "Glob",
+            "Grep"
+          ]
+        }
+      ],
+      "skills": [
+        {
+          "type": "custom",
+          "skill_id": "skill_b85324bb3193bf0672310b18"
+        }
+      ],
+      "mcp_servers": []
+    },
+    "environment_id": "env_fast",
+    "title": "Skill 验收 · 按需激活真实运行",
+    "status": "idle",
+    "metadata": {},
+    "resources": [],
+    "vault_ids": [],
+    "deployment_id": null,
+    "outcome_evaluations": [],
+    "stats": {
+      "active_seconds": 6,
+      "duration_seconds": 65
+    },
+    "environment_variables": {},
+    "archived_at": null,
+    "created_at": "2026-12-20T03:57:26.941Z",
+    "updated_at": "2026-12-20T03:58:17.605Z",
+    "usage": {
+      "model_credits": 0.1,
+      "sandbox_runtime_credits": 0,
+      "tool_credits": {},
+      "total_credits": 0.1
+    },
+    "stop_reason": {
+      "type": "end_turn"
+    },
+    "memory_store_id": null,
+    "budget": {
+      "type": "limit",
+      "max_credit_cost": "1.00"
+    },
+    "last_message_at": "2026-12-20T03:58:17.605Z",
+    "input_tokens": 5160,
+    "output_tokens": 479,
+    "_ui": {
+      "model_key": "opencode-go:deepseek-v4.1-flash",
+      "model_name": "DeepSeek V4.1 Flash 1214",
+      "provider_name": "OpenCode Go",
+      "color": "emerald",
+      "icon": "bot",
+      "agent_name": "发布说明编辑 · Skill 验收",
+      "active_seconds_raw": 6
+    }
+  },
+  "events": [
+    {
+      "id": "evt_490bc88dd44164073a04a93b9ed089c0",
+      "type": "user.message",
+      "content": [
+        {
+          "type": "text",
+          "text": "请整理下面三项发布变更，输出可直接发布的 Markdown 发布说明，不要杜撰：1. 新增批量导出；2. 修复登录超时后的重试；3. 已知问题：CSV 导出暂不含公式。\n这是匹配 release-notes 技能的发布说明任务：开始前必须先调用 Skill 工具，参数 name 为 \"release-notes\"，读取技能正文，并严格按当前绑定版本的要求完成。不要调用 Bash、Read、Write、Edit、Glob 或 Grep，不要写文件或探索环境。最终答复只给发布说明，并在文末写明技能版本。"
+        }
+      ],
+      "processed_at": "2026-12-20T03:57:32.094Z"
+    },
+    {
+      "id": "evt_1c141514ee45b92a4a6bde32329022a9",
+      "type": "session.status_running"
+    },
+    {
+      "id": "evt_a248aef275d93242ea300bbdd1747f2a",
+      "type": "span.model_request_start"
+    },
+    {
+      "id": "evt_5051251284535a7a19e6706d0ac13edc",
+      "type": "span.model_request_end",
+      "model_request_start_id": "evt_a248aef275d93242ea300bbdd1747f2a",
+      "is_error": false,
+      "model_usage": {
+        "credits": 0.02
+      }
+    },
+    {
+      "id": "evt_6d3f674d8fa66ba2badc17b39ca7a5d6",
+      "type": "agent.tool_use",
+      "name": "Skill",
+      "input": {
+        "name": "release-notes"
+      },
+      "evaluated_permission": "allow"
+    },
+    {
+      "id": "evt_0b8b1f42a01c2b2e96866452f15a17e2",
+      "type": "agent.tool_result",
+      "tool_use_id": "evt_6d3f674d8fa66ba2badc17b39ca7a5d6",
+      "content": [
+        {
+          "type": "text",
+          "text": "已激活技能 release-notes（版本 1797738776148000，目录 release-notes/）。\n\n# 发布说明格式化\n\n## 触发条件\n当用户需要把零散变更整理为标准版本发布说明（Release Notes）并核对已知风险时使用。\n\n## 必需流程\n1. 先按「新增功能」「修复」「已知问题」三类归类，不虚构未提供的内容。\n2. 在回复第一行标注 SKILL-ACTIVE: release-notes-v2。\n3. 输出 Markdown，三节依次使用固定标题「新增功能」「修复」「已知问题」；每项用一句话，保留用户给出的专有名词。\n4. 最后一行写「请按清单复核风险，并指定唯一负责人」。\n5. 在末尾追加一行：检查方式：人工复核。\n\n## 禁止\n- 不要调用 Bash/Read 或编造测试结果。"
+        }
+      ],
+      "is_error": false
+    },
+    {
+      "id": "evt_203039b0b399da27e01707efb10d6d0d",
+      "type": "span.model_request_start"
+    },
+    {
+      "id": "evt_201a6cc794c2f9446798f6500823c710",
+      "type": "agent.thinking"
+    },
+    {
+      "id": "evt_183432ddde447ef49c9053767ec693ff",
+      "type": "agent.message",
+      "content": [
+        {
+          "type": "text",
+          "text": "SKILL-ACTIVE: release-notes-v2\n\n## 新增功能\n\n- 新增批量导出功能，支持一次性导出多条内容。\n\n## 修复\n\n- 修复登录超时后重试时出现异常的问题。\n\n## 已知问题\n\n- CSV 导出暂不支持导出公式。\n\n请按清单复核风险，并指定唯一负责人\n\n检查方式：人工复核\n\n技能版本：release-notes 1797738776148000"
+        }
+      ]
+    },
+    {
+      "id": "evt_5a48bcefd60bec24d4ff16a6e686d647",
+      "type": "span.model_request_end",
+      "model_request_start_id": "evt_203039b0b399da27e01707efb10d6d0d",
+      "is_error": false,
+      "model_usage": {
+        "credits": 0.05
+      }
+    },
+    {
+      "id": "evt_18f81bf54257568af21bbdba26fe397e",
+      "type": "session.usage",
+      "model_credits": 0.07,
+      "sandbox_runtime_credits": 0,
+      "tool_credits": {},
+      "total_credits": 0.07
+    },
+    {
+      "id": "evt_639b0b611ce6f7ce1c3c0a2f3dd83ebd",
+      "type": "session.status_idle",
+      "stop_reason": {
+        "type": "end_turn"
+      }
+    },
+    {
+      "id": "evt_416b5309f7e4f1e5299ba03ab5e05ce1",
+      "type": "user.message",
+      "content": [
+        {
+          "type": "text",
+          "text": "只做文字校对：下面是一句产品公告，请原样输出句子，不要归类、不要改写、不要调用任何工具，也不要输出发布说明模板。\n句子：自 12 月 20 日起，夜间维护窗口调整为 02:00–03:00。"
+        }
+      ],
+      "processed_at": "2026-12-20T03:58:16.161Z"
+    },
+    {
+      "id": "evt_9dee2a65be2599886324cbf89778c77d",
+      "type": "session.status_running"
+    },
+    {
+      "id": "evt_c6c7f58493c1fbb8a779f5c4537da3ad",
+      "type": "span.model_request_start"
+    },
+    {
+      "id": "evt_a37ce219a8becfb82269b03fc5f2c33f",
+      "type": "agent.thinking"
+    },
+    {
+      "id": "evt_9a960f42dddb8aade4da562623ef794c",
+      "type": "agent.message",
+      "content": [
+        {
+          "type": "text",
+          "text": "自 12 月 20 日起，夜间维护窗口调整为 02:00–03:00。"
+        }
+      ]
+    },
+    {
+      "id": "evt_40a2ca2caa2e4f7f95024bbea8d31ca9",
+      "type": "span.model_request_end",
+      "model_request_start_id": "evt_c6c7f58493c1fbb8a779f5c4537da3ad",
+      "is_error": false,
+      "model_usage": {
+        "credits": 0.03
+      }
+    },
+    {
+      "id": "evt_98a1cf69a45724149515b5b0e61e48e9",
+      "type": "session.usage",
+      "model_credits": 0.1,
+      "sandbox_runtime_credits": 0,
+      "tool_credits": {},
+      "total_credits": 0.1
+    },
+    {
+      "id": "evt_352f84919b96b88eccd0ceeb46670dfd",
+      "type": "session.status_idle",
+      "stop_reason": {
+        "type": "end_turn"
+      }
+    }
+  ]
+}

@@ -6,6 +6,7 @@ import net from 'node:net';
 import http from 'node:http';
 import crypto from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
+import { createSkillArchive } from '../server/src/skill-package.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 
@@ -53,6 +54,15 @@ async function req(pathname: string, opts: ReqOpts = {}): Promise<ReqResult> {
   try { body = text ? JSON.parse(text) : null; } catch { body = null; }
   return { status: response.status, text, body, headers: response.headers };
 }
+type UploadResult = { status: number; body: any; buffer: Buffer; headers: Headers; text: string };
+async function upload(pathname: string, parts: { name: string; data: string | Buffer }[], fields: Record<string,string> = {}, method = 'POST', cookie = ownerCookie): Promise<UploadResult> {
+  const form = new FormData(); for (const [k, v] of Object.entries(fields)) form.set(k, v);
+  for (const part of parts) form.append('files', new Blob([typeof part.data === 'string' ? part.data : Uint8Array.from(part.data)] as any, { type: 'application/octet-stream' }), part.name);
+  const response = await fetch(BASE + pathname, { method, headers: { Cookie: cookie }, body: form });
+  const buffer = Buffer.from(await response.arrayBuffer()); let body: any = null; try { body = JSON.parse(buffer.toString('utf8')); } catch {}
+  return { status: response.status, body, buffer, headers: response.headers, text: buffer.toString('utf8') };
+}
+function manifest(name: string, description: string, body = '按照步骤验证并汇报。'): string { return '---\nname: ' + name + '\ndescription: ' + description + '\n---\n\n' + body + '\n'; }
 function sessionCookieFrom(r: ReqResult): string {
   const h: any = r.headers;
   const values: string[] = typeof h.getSetCookie === 'function' ? h.getSetCookie() : [String(r.headers.get('set-cookie') || '')];
@@ -332,14 +342,47 @@ test('environment create, partial update, list', async () => {
   expect(r.body.data.some((x: any) => x.id === env.id), 'new env in list');
 });
 
-test('skill CRUD and version increment', async () => {
-  let r = await req('/api/v1/cloud/skills', { method: 'POST', body: { name: '契约测试技能', description: 'skill test', content: '# 技能\n请先验证。', enabled: true } });
-  expectStatus(r, 200, 'create skill'); skill = r.body;
-  eq(skill.name, '契约测试技能', 'skill name'); eq(skill.enabled, true, 'skill enabled'); eq(skill.version, 1, 'skill version');
-  r = await req('/api/v1/cloud/skills/' + skill.id, { method: 'POST', body: { name: '契约测试技能 v2', content: '# v2', enabled: false } });
-  expectStatus(r, 200, 'update skill'); eq(r.body.name, '契约测试技能 v2', 'skill updated name'); eq(r.body.enabled, false, 'skill disabled'); eq(r.body.version, 2, 'skill version bump');
-  r = await req('/api/v1/cloud/skills/' + skill.id, { method: 'DELETE' }); expectStatus(r, 200, 'delete skill'); eq(r.body.deleted, true, 'skill deleted flag');
+test('skill multipart package, immutable versions, enable toggle and deletion', async () => {
+  let r = await req('/api/v1/cloud/skills', { method: 'POST', body: { name: 'legacy json is not upload' } });
+  expectError(r, 400, 'invalid_request_error', 'JSON Skill create is rejected');
+  const name = 'contract-skill'; const first = manifest(name, '首版描述', '先核对事实。');
+  let u = await upload('/api/v1/cloud/skills', [{ name: name + '/SKILL.md', data: first }, { name: name + '/references/guide.md', data: '# 证据指南\n' }], { display_title: '契约测试技能', metadata: '{"owner":"qa","weight":2}' });
+  expectStatus(u, 201, 'create versioned skill'); skill = u.body;
+  expect(/^skill_[a-z0-9]+$/.test(skill.id), 'skill id prefix'); eq(skill.type, 'skill', 'skill shell type'); eq(skill.display_title, '契约测试技能', 'skill display title');
+  eq(skill.source, 'custom', 'custom source'); eq(skill.package_name, name, 'immutable package name'); eq(skill.metadata.owner, 'qa', 'metadata owner'); eq(skill.metadata.weight, 2, 'metadata number');
+  expect(typeof skill.latest_version === 'string' && /^\d+$/.test(skill.latest_version), 'microsecond version'); eq(skill.latest_version, skill.version, 'compat version aliases latest'); eq(skill.enabled, true, 'enabled by default');
+  eq(skill.name, '契约测试技能', 'compat name is display title'); expect(skill.description === '首版描述' && skill.content.includes('先核对事实。'), 'latest manifest compatibility fields');
+  const v1 = skill.latest_version;
+  r = await req('/api/v1/cloud/skills/' + skill.id + '/versions'); expectStatus(r, 200, 'versions list'); eq(r.body.data.length, 1, 'one immutable version'); eq(r.body.data[0].version, v1, 'v1 id'); eq(r.body.next_page, null, 'no next page');
+  expect(r.body.data[0].content_size > 0 && /^[a-f0-9]{64}$/.test(r.body.data[0].content_sha256), 'size and digest'); eq(r.body.data[0].directory, name, 'directory matches name');
+  let dl = await fetch(BASE + '/api/v1/cloud/skills/' + skill.id + '/versions/' + v1 + '/content', { headers: { Cookie: ownerCookie } }); const firstZip = Buffer.from(await dl.arrayBuffer());
+  expect(dl.status === 200, 'download v1'); eq(dl.headers.get('content-type'), 'application/zip', 'zip content type'); expect((dl.headers.get('content-disposition') || '').includes(name + '-' + v1 + '.zip'), 'download filename');
+  eq(crypto.createHash('sha256').update(firstZip).digest('hex'), r.body.data[0].content_sha256, 'download digest equals immutable snapshot'); eq(firstZip.length, r.body.data[0].content_size, 'download size'); expect(firstZip.subarray(0, 2).toString() === 'PK', 'zip magic');
+  u = await upload('/api/v1/cloud/skills/' + skill.id + '/versions', [{ name: name + '/SKILL.md', data: manifest(name, '第二版描述', '先运行测试，再报告结果。') }]); expectStatus(u, 201, 'append version'); const v2 = u.body.version;
+  expect(/^\d+$/.test(v2) && v2 !== v1 && BigInt(v2) > BigInt(v1), 'new monotonic version'); eq(u.body.name, name, 'version response name'); eq(u.body.type, 'skill_version', 'version response type');
+  r = await req('/api/v1/cloud/skills/' + skill.id); expectStatus(r, 200, 'get latest shell'); eq(r.body.latest_version, v2, 'latest moved'); eq(r.body.display_title, '契约测试技能', 'display title retained'); eq(r.body.description, '第二版描述', 'latest description'); expect(r.body.content.includes('先运行测试'), 'latest body');
+  r = await req('/api/v1/cloud/skills/' + skill.id + '/versions/' + v1); expectStatus(r, 200, 'pinned old version'); eq(r.body.description, '首版描述', 'old description immutable');
+  dl = await fetch(BASE + '/api/v1/cloud/skills/' + skill.id + '/versions/' + v1 + '/content', { headers: { Cookie: ownerCookie } }); eq(dl.status, 200, 'download old again'); expect(Buffer.from(await dl.arrayBuffer()).equals(firstZip), 'old archive byte-identical after append');
+  u = await upload('/api/v1/cloud/skills/' + skill.id + '/versions', [{ name: 'other-name/SKILL.md', data: manifest('other-name', '改名尝试') }]); expectStatus(u, 400, 'name immutable'); eq(u.body.error.type, 'invalid_request_error', 'name error type');
+  u = await upload('/api/v1/cloud/skills/' + skill.id + '/versions', [{ name: name + '/README.md', data: 'missing manifest' }]); expectStatus(u, 400, 'missing SKILL.md rejected');
+  r = await req('/api/v1/cloud/skills/' + skill.id + '/versions/' + encodeURIComponent('latest')); expectError(r, 400, 'invalid_request_error', 'latest version token rejected');
+  r = await req('/api/v1/cloud/skills/' + skill.id + '/versions/999999999999999999999999'); expectError(r, 404, 'not_found_error', 'missing version');
+  r = await req('/api/v1/cloud/skills/' + skill.id + '/versions?limit=0'); expectError(r, 400, 'invalid_request_error', 'invalid version limit');
+  r = await req('/api/v1/cloud/skills?source=invalid'); expectError(r, 400, 'invalid_request_error', 'invalid source filter');
+  r = await req('/api/v1/cloud/skills?display_title=' + encodeURIComponent('契约')); expectStatus(r, 200, 'title prefix search'); expect(r.body.data.some((x: any) => x.id === skill.id), 'search finds skill');
+  r = await req('/api/v1/cloud/skills/' + skill.id, { method: 'POST', body: { name: 'cannot rename' } }); expectError(r, 400, 'invalid_request_error', 'toggle endpoint refuses content mutation');
+  r = await req('/api/v1/cloud/skills/' + skill.id, { method: 'POST', body: { enabled: false } }); expectStatus(r, 200, 'disable skill'); eq(r.body.enabled, false, 'disabled flag'); eq(r.body.latest_version, v2, 'toggle does not change version');
+  r = await req('/api/v1/cloud/skills/' + skill.id, { method: 'POST', body: { enabled: true } }); expectStatus(r, 200, 're-enable skill'); eq(r.body.enabled, true, 'enabled again');
+  r = await req('/api/v1/cloud/agents/' + agent.id, { method: 'POST', body: { skills: [{ type: 'custom', skill_id: skill.id, version: 'missing' }] } }); expectError(r, 400, 'invalid_request_error', 'unknown pinned version binding rejected');
+  r = await req('/api/v1/cloud/agents/' + agent.id, { method: 'POST', body: { skills: [{ type: 'custom', skill_id: 'skill_missing' }] } }); expectError(r, 400, 'invalid_request_error', 'unknown skill binding rejected');
+  r = await req('/api/v1/cloud/agents/' + agent.id, { method: 'POST', body: { skills: [{ type: 'custom', skill_id: skill.id, version: v1 }, { type: 'custom', skill_id: skill.id, version: v1 }] } }); expectStatus(r, 200, 'pin exact version on agent'); agent = r.body; eq(r.body.skills.length, 1, 'duplicate binding deduped'); eq(r.body.skills[0].type, 'custom', 'normalized type'); eq(r.body.skills[0].skill_id, skill.id, 'normalized skill'); eq(r.body.skills[0].version, v1, 'normalized pinned version');
+  r = await req('/api/v1/cloud/skills/' + skill.id + '/versions/' + v2, { method: 'DELETE' }); expectStatus(r, 200, 'delete latest version'); eq(r.body.type, 'skill_version_deleted', 'version delete shape'); eq(r.body.id, v2, 'deleted version id');
+  r = await req('/api/v1/cloud/skills/' + skill.id); expectStatus(r, 200, 'skill survives version deletion'); eq(r.body.latest_version, v1, 'latest falls back to remaining snapshot'); eq(r.body.description, '首版描述', 'fallback description');
+  r = await req('/api/v1/cloud/skills/' + skill.id + '/versions/' + v1, { method: 'DELETE' }); expectStatus(r, 200, 'delete last version');
+  r = await req('/api/v1/cloud/skills/' + skill.id); expectStatus(r, 200, 'empty shell survives'); eq(r.body.latest_version, null, 'no latest snapshot'); eq(r.body.content, '', 'no stale manifest'); eq(r.body.version, null, 'no stale version'); eq(r.body.enabled, true, 'shell still enabled');
+  r = await req('/api/v1/cloud/skills/' + skill.id, { method: 'DELETE' }); expectStatus(r, 200, 'delete skill shell'); eq(r.body.type, 'skill_deleted', 'delete shape'); eq(r.body.id, skill.id, 'delete id'); eq(r.body.deleted, undefined, 'no non-contract deleted flag');
   r = await req('/api/v1/cloud/skills/' + skill.id); expectError(r, 404, 'not_found_error', 'deleted skill get');
+  r = await req('/api/v1/cloud/skills?limit=100'); expectStatus(r, 200, 'list after delete'); expect(!r.body.data.some((x: any) => x.id === skill.id), 'deleted skill absent');
 });
 
 test('memory store entries create/update/list and bound-store delete conflicts', async () => {
@@ -361,7 +404,7 @@ test('session create, update, idle cancel is a 200 no-op, archive semantics', as
   }});
   expectStatus(r, 200, 'create session'); sessionA = r.body;
   expect(String(sessionA.id).startsWith('sess_'), 'session id prefix');
-  eq(sessionA.status, 'idle', 'session idle'); eq(sessionA.agent.id, agent.id, 'session agent'); eq(sessionA.agent.version, 2, 'session snapshots agent version');
+  eq(sessionA.status, 'idle', 'session idle'); eq(sessionA.agent.id, agent.id, 'session agent'); eq(sessionA.agent.version, agent.version, 'session snapshots latest agent version after Skill binding update');
   eq(sessionA.environment_id, env.id, 'session environment'); eq(sessionA.memory_store_id, memoryStore.id, 'session memory store');
   eq(sessionA.title, '契约绑定会话', 'session title'); eq(sessionA.usage.total_credits, 0, 'new session credits'); eq(sessionA.metadata.tag, 'contract', 'session metadata');
   expect(Number(sessionA.budget?.max_credit_cost) === 1, 'session budget saved');
@@ -653,7 +696,7 @@ test('scenario template catalogue is private, validated and instantiates a works
   expect(templateAgent.system.startsWith('你是一名严谨'), 'template system prompt copied');
   expect(templateAgent.metadata?.template_id === tpl.id, 'template provenance retained in metadata');
   expect(Array.isArray(templateAgent.tools) && templateAgent.tools[0].enabled_tools.includes('Bash'), 'template tool allow-list copied');
-  expect(Array.isArray(templateAgent.skills) && templateAgent.skills.includes('skl_report'), 'known workspace skill attached');
+  expect(Array.isArray(templateAgent.skills) && templateAgent.skills.some((b: any) => b.type === 'custom' && b.skill_id === 'skl_report'), 'known workspace skill attached as normalized binding');
   r = await req('/api/v1/cloud/agents/' + templateAgent.id); expectStatus(r, 200, 'template-created agent is readable');
   r = await req('/api/v1/cloud/agents/' + templateAgent.id, { cookieValue: memberCookie }); expectError(r, 404, 'not_found_error', 'template agent is isolated to the owner workspace');
   r = await req('/api/v1/cloud/agents/' + templateAgent.id, { method: 'POST', body: { version: templateAgent.version, description: '模板创建后仍可继续编辑。' } }); expectStatus(r, 200, 'template-created agent is editable'); expect(r.body.description === '模板创建后仍可继续编辑。' && r.body.version === templateAgent.version + 1, 'template agent update advances version');

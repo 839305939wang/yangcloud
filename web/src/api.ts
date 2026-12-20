@@ -7,11 +7,12 @@ export class ApiError extends Error {
 
 export const AUTH_UNAUTHORIZED_EVENT = 'yangcloud:unauthorized';
 
-type RequestOptions = { method?: string; body?: any; signal?: AbortSignal };
+type RequestOptions = { method?: string; body?: any; form?: FormData; signal?: AbortSignal };
 
 async function request<T>(base: string, path: string, opts: RequestOptions = {}): Promise<T> {
   const init: RequestInit = { method: opts.method || 'GET', credentials: 'include', signal: opts.signal, headers: { Accept: 'application/json' } };
-  if (opts.body !== undefined) { init.headers = { ...(init.headers as Record<string, string>), 'Content-Type': 'application/json' }; init.body = JSON.stringify(opts.body); }
+  if (opts.form !== undefined) init.body = opts.form;
+  else if (opts.body !== undefined) { init.headers = { ...(init.headers as Record<string, string>), 'Content-Type': 'application/json' }; init.body = JSON.stringify(opts.body); }
   let res: Response;
   try { res = await fetch(base + path, init); } catch (e: any) {
     if (e?.name === 'AbortError') throw e;

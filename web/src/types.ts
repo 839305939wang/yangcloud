@@ -32,7 +32,8 @@ export type Environment = {
   last_used_at: string | null; created_at: string; updated_at: string;
 };
 
-export type Skill = { id: string; type: string; name: string; description: string; content: string; enabled: boolean; version: number; created_at: string; updated_at: string };
+export type Skill = { id: string; type: string; display_title: string; package_name?: string; source?: string; latest_version: string | null; metadata?: Record<string, any>; name: string; description: string; content: string; enabled: boolean; version: string | null; created_at: string; updated_at: string };
+export type SkillVersion = { id: string; type: 'skill_version'; skill_id: string; version: string; name: string; description: string; directory: string; content_size: number; content_sha256: string; status: string; created_at: string; updated_at: string };
 export type MemoryEntry = { id: string; content: string; created_at: string; updated_at: string };
 export type MemoryStore = { id: string; type: string; name: string; description: string; entries_count: number; entries: MemoryEntry[]; created_at: string; updated_at: string };
 

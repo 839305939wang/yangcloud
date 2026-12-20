@@ -9,8 +9,8 @@ YangCloud 是**参考 Qoder Cloud Agents Managed API 公开文档的独立实现
 ## 1. 我们的依据与验收口径
 
 - 研究依据是 2026-12-19 的 Qoder 控制台登录态观察、`docs.qoder.cn/cloud-agents` 的 320 篇文档快照、Cookbook 与公开 Cloud Home 交互。保留了原始调研计划于 [归档：Qoder 1:1 调研与实施计划](../archive/research-plan-v2.md)。
-- 原始目标是“契约等价”：路径、字段、错误码、状态机、SSE 续传、控制台信息结构、Credits 口径分为 L1–L6。v2 计划范围是只做 Managed P0+P1、2 名全职、目标约 38 周；**本项目是夜间自主开发迭代的 v2.2.0**，工期与范围不能假装满足那套计划。
-- 我们做了自己的契约测试（25 个集成场景）、真实模型/沙箱/浏览器回归和绑定数据的截图。**没有对官方 Qoder 运行动态 API 做 golden diff，没有重新发付费 Session 采样，也没有逐字段比较所有错误码。**所以下表是工程自评而非官方认证。
+- 原始目标是“契约等价”：路径、字段、错误码、状态机、SSE 续传、控制台信息结构、Credits 口径分为 L1–L6。v2 计划范围是只做 Managed P0+P1、2 名全职、目标约 38 周；**本项目是夜间自主开发迭代的 v2.3.0**，工期与范围不能假装满足那套计划。
+- 我们做了自己的契约测试（25 项合同 +9 项 Skill 隔离测试）、真实模型/沙箱/浏览器回归和绑定数据的截图。**没有对官方 Qoder 运行动态 API 做 golden diff，没有重新发付费 Session 采样，也没有逐字段比较所有错误码。**所以下表是工程自评而非官方认证。
 
 ## 2. 实现情况矩阵
 
@@ -18,11 +18,11 @@ YangCloud 是**参考 Qoder Cloud Agents Managed API 公开文档的独立实现
 |---|---|---|
 | 身份入口 | 自托管 admin 首启、注册独立工作区、HttpOnly 会话 Cookie、退出撤销、可发 `yc_live_` API Key | Qoder 的 hosted 企业/个人账户流、工作区切换治理没有照搬；本产品一个浏览器登录绑定最早 membership，仅 owner 角色，缺邀请/RBAC/找回密码等 |
 | Models | `GET /api/v1/cloud/models` 内部目录 40 条，公开字段包括 display_name、context_window、availability、pricing 等 | 不是 Qoder 网关模型清单；实际模型与政策由 OpenCode Go/DeepSeek 官方目录决定。字段并非每条与官方一一对应 |
-| Agents | 列表/创建/读/更新（版本乐观锁）/归档/版本历史；系统提示、model、tools、effort、context_window、skills、metadata 可用 | 仅官方 Managed 子集；自定义工具执行、Outcome、推荐器、旧版本回滚入口等未覆盖。不可用模型会被 400 拒绝 |
+| Agents | 列表/创建/读/更新（版本乐观锁）/归档/版本历史；系统提示、model、tools、effort、context_window、skills 绑定、metadata 可用；快照显式规范化各 JSON 字段 | 仅官方 Managed 子集；自定义工具执行、Outcome、推荐器、旧版本回滚入口等未覆盖。不可用模型会被 400 拒绝 |
 | Sessions | 创建（agent 可带版本快照）、改 title/budget/metadata、idle cancel、archive、软删、列过滤/分页、session.usage | 无完整官方多线程/共享文件句柄实现；归档不可逆；分页实际是 offset 的 page 设计，与官方若不同则属风险 |
 | Events / SSE | 7 种用户输入白名单；`appendEvent` 事件表 + SSE；`Last-Event-ID`、event_deltas、temp id；历史列表过滤；断线兜底 | 事件类型采用已观察的公开 36 种常见名字的常用子集（session/agent/span）；不是每一种都对齐／有真实用例。无外部事件总线或多节点广播 |
-| 工具与沙箱 | 每 Session 独立 Docker 容器，Bash/Read/Write/Edit/Glob/Grep 六工具；named volume + docker cp，非特权用户；可取消 | Qoder 的托管沙箱安全和规模不是 Docker Desktop；**不是 gVisor/Firecracker，不是多租户 hostile 隔离**。没有 per-tool 精细权限/审批流/Outcome evaluator，网络默认不是关闭的 |
-| Environments / Skills / Memory | CRUD、默认环境种子、Skill 内容启用版本；memory 注入系统提示 | 配置字段和限制比官方全量小；没有官方模版市场/环境预构建镜像体系 |
+| 工具与沙箱 | Bash 在每 Session 独立 Docker 容器（named volume + docker cp，非特权用户，可取消）；Read/Write/Edit/Glob/Grep 在宿主投影工作区读写；另加按需激活的 Skill 工具（不执行代码） | Qoder 的托管沙箱安全和规模不是 Docker Desktop；**不是 gVisor/Firecracker，不是多租户 hostile 隔离**，且五个宿主文件工具与容器内脚本不在同一隔离域。没有 per-tool 精细权限/审批流/Outcome evaluator，网络默认不是关闭的 |
+| Environments / Skills / Memory | 环境/记忆 CRUD；Skill multipart 创建、不可变版本快照、下载/删除与回退、Agent 固定/最新绑定、运行时按需激活；memory 注入系统提示 | 已补版本化包与按需激活，但不是官方完整市场、搜索发现或附件运行时；Skill 正文不是强制执行策略，模型可不遵守或扩写内容。其他配置字段和限制仍比官方全量小 |
 | Vaults / 文件 | Console 会话文件工作区读/编辑/新建/删 + 沙箱文件同步 | **不是 Qoder Vault 的通用密钥/文件资源语义**；没有附件上传对象上传、artifact delivery 全流程 |
 | Deployments / Schedules | 自建部署：定时/手动运行、并发守卫、run 走 Session | 不是官方 Forward Schedules 契约；没有重试策略、渠道投递、分布式调度 |
 | Webhooks | 自建 outbox、20 业务事件、Standard Webhooks v1 HMAC、重试、3xx 自动暂停、SSRF pin | 事件名称与官方事件目录不完全相同（例如 Qoder 下划线加 ed 等）；**不能把现有订阅直接当官方 Webhook**；无手动重放 |

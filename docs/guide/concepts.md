@@ -1,6 +1,6 @@
 # 核心概念：十个词读懂 YangCloud
 
-> 面向第一次接触平台的读者 · 当前 **v2.2.0** · 返回 [文档中心](../README.md) · 术语的 HTTP 形状查 [API 参考](../reference/api.md)。
+> 面向第一次接触平台的读者 · 当前 **v2.3.0** · 返回 [文档中心](../README.md) · 术语的 HTTP 形状查 [API 参考](../reference/api.md)。
 
 如果只记住一件事：**Agent 是配置，Session 是一次有状态的工作过程，Turn 是其中一轮从用户消息到最终回复的执行，Event 是过程的可回放账本；沙箱里的文件才是最终可带走的产物。**
 
@@ -26,8 +26,8 @@ Workspace（工作区/租户）
 | **Agent** | 可复用的“谁、会什么、用哪些工具与模型”的配置 | name、model、system prompt、tools、skills、mcp_servers 等；每次保存增加 version 并留快照 |
 | **Agent version** | 保存时冻结的配置 | /agents/:id/versions 可查；Session 绑定当时的 agent_snapshot 与版本，不随后来改 Agent 而悄然变 |
 | **Model / provider** | 模型目录条目与上游服务商 | key 形如 provider:model-id；OpenCode Go 与 DeepSeek 官方；availability 决定能否选用。目录 40 条，可选 chat 30 条 |
-| **Environment** | 执行工具的沙箱规格 | image、cpu、memory_mb、network、timeout_s、is_default；种子 env_general 与 env_fast；默认镜像 yangcloud-sandbox:latest |
-| **Skill** | 可复用的提示词段落 | 在自己的技能库管理，Agent 可绑定多个；模板会带技能 id |
+| **Environment** | Bash 使用的沙箱规格 | image、cpu、memory_mb、network、timeout_s、is_default；种子 env_general 与 env_fast；默认镜像 yangcloud-sandbox:latest；宿主文件工具不受容器资源/网络规格约束 |
+| **Skill** | 版本化的 SKILL.md 技能包与按需加载的能力说明 | 壳有展示标题、识别名、启停开关与最新版本指针；多份不可变 ZIP 快照可下载/回退；Agent 绑定固定或未指定版本。运行时先列名称/描述，模型通过 `Skill` 工具激活后才加载正文到本轮上下文 |
 | **MemoryStore** | 可绑定的记忆库与条目 | 新建 Session 时可选 memory_store_id；条目用于提示上下文；被会话绑定时删除会冲突 |
 | **Scenario template** | 给人用的原创 Agent 蓝图 | 9 个 / 6 类；含工作流、交付物、边界、首条任务；实例化后就是普通 Agent，不是封闭特例 |
 | **Session** | 一个 Agent 在一组环境/资源上的一段持续工作 | 用户看到聊天、工具卡、用量；有状态 idle/running/rescheduling/terminated；详见下节 |

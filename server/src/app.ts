@@ -4,6 +4,7 @@ import path from 'node:path';
 import express from 'express';
 import { now, AppError } from './util.ts';
 import { err } from './http.ts';
+import { SkillPackageError } from './skill-package.ts';
 import { authRouter, telemetryPrincipalForRequest } from './auth.ts';
 import { createCloudRouter } from './routes/cloud/index.ts';
 import { createConsoleRouter } from './routes/console/index.ts';
@@ -64,6 +65,7 @@ export function createApp(): express.Express {
   app.use((error: any, req: express.Request, res: express.Response, _next: express.NextFunction) => {
     if (res.headersSent) return;
     let status = Number(error?.status || 500); let type = error?.type; let message = String(error?.message || 'Internal server error');
+    if (error instanceof SkillPackageError) { status = 400; type = 'invalid_request_error'; }
     if (error?.type === 'entity.too.large') { status = 413; message = '请求体超过 4MB 上限。'; }
     if (error instanceof SyntaxError && status === 400) message = 'Request body must be valid JSON.';
     if (status < 400 || status > 599) status = 500;

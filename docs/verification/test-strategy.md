@@ -1,6 +1,6 @@
 # 测试策略
 
-> 2026-12-20 · v2.2.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
+> 2026-12-20 · v2.3.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
 
 ![发布与质量循环：版本演进、自动门槛、真实场景验收与证据留档](../diagrams/12-release-quality-loop.png)
 
@@ -10,28 +10,40 @@
 
 | 层次 | 工具/事实 | 验证什么 | 不验证什么 |
 |---|---|---|---|
-| 静态类型 | `pnpm typecheck` = `tsc --noEmit`（strict） | 编译器能发现的类型/接口不一致，含前端 57 + 服务端 39 TS/TSX 模块 | 运行时业务逻辑、数据库外键/字段约束 |
-| 结构守卫 | `pnpm arch` = `scripts/check-architecture.mjs` | 97 个模块的本地 import 环=0、分层违规=0、UI 不反向依赖 feature/store、App 壳薄、SessionDetail 薄等 | 任意样式的架构质量、性能 |
-| 契约/集成 | `pnpm test` = `tsx tests/contract.test.ts` | 25 个场景：认证、租户隔离、CRUD/状态机、SSE、文件、API key、部署互斥、Webhook 重试、模板、观测日志/口径 | 不调用真实模型、不启动 Docker、不访问 Qoder；有界断言不是穷举证明 |
+| 静态类型 | `pnpm typecheck` = `tsc --noEmit`（strict） | 编译器能发现的类型/接口不一致，含前后端 99 个 TS/TSX 模块（v2.3.0 架构守卫计数） | 运行时业务逻辑、数据库外键/字段约束 |
+| 结构守卫 | `pnpm arch` = `scripts/check-architecture.mjs` | v2.3.0 为 **99 个模块**、99 图节点、本地 import 环=0、分层违规=0、UI 不反向依赖 feature/store、App 壳薄、SessionDetail 薄等（旧 97 是 v2.2 快照） | 任意样式的架构质量、性能 |
+| 契约/集成 | `pnpm test` = `tsx tests/contract.test.ts && tsx tests/skills.test.ts` | **25 契约 + 9 Skill = 34 项**：认证、租户隔离、CRUD/状态机、SSE、文件、API key、部署互斥、Webhook 重试、模板、观测日志/口径；Skill 还覆盖包校验回环、版本/绑定解析、按需激活 helper 与持久化快照解码（随后真实模型 E2E 另见验收报告） | 不调用真实模型、不启动 Docker、不访问 Qoder；有界断言不是穷举证明，helper 回归不替代真实模型是否愿意先调用 Skill |
 | 真实验收 | 独立会话/浏览器/终端记录，见验收报告和证据 | 真模型→流式→工具→Docker→文件；真实模板、Webhook、观测页面；取消与恢复 | 不是每次改动都自动跑真实模型；需预算与人工确认语义，证据来自哪一版要可追溯 |
 | 界面/可访问性 | 真实浏览器走查、1440/2048/390/768/1024 响应式 CDP 测量、axe-core 4.10.2 | 关键页面能加载、无横向溢出、无障碍结构/对比度问题能在扫描范围暴露 | axe incomplete 项不能声称自动修好；未做人工读屏/跨浏览器全矩阵/全键盘流程认证 |
 | 文档可维护 | `pnpm docs:check` | 相对链接、代码围栏、文档可达性、图示 manifest/SVG/PNG、疑似 secret 模式 | 不等于内容全对；链接存在也可能语义过期，需要评审和版本事实复核 |
 
 **一次提交前跑 `pnpm verify`，文档改动额外跑 `pnpm docs:check` 与 `pnpm docs:diagrams`。** `pnpm verify` 顺序是 typecheck → test → arch → build；任一失败退出非零。测试用的临时数据目录和随机端口使其不碰本机 `data/`；故意注入无效 provider key 防自动模型花费。
 
-## 2. 25 个契约测试到底覆盖了什么
+## 2. 25 个契约测试 + 9 个 Skill 测试到底覆盖了什么
 
-它们不是 25 条 GET 200 冒烟，是一个自定义 Node 脚本/waiter 顺序开临时服务、发 HTTP、等待 SSE、断言错误信封。分组：
+它们不是 30 多条 GET 200 冒烟。25 个契约测试是自定义 Node 脚本/waiter 顺序开临时服务、发 HTTP、等待 SSE、断言错误信封；另 9 个 Skill 测试分两层：包/上传/ZIP 回环先走真实函数，落库层在临时 SQLite 验证服务与 Runner 边界。合同分组：
 
 1. **首次设置与身份（1–5、22）**：`/api/health` 不设旧 console cookie；初始 `setupRequired=true`；setup 建 owner 命名 workspace/named workspace、HttpOnly/Lax；匿名 Cloud 401 结构化信封；bootstrap viewer 与 2 providers/40 models；注册第二个 owner 独立工作区；错误密码 401、失败登录锁、logout 撤销后 401、Origin 跨站写 403、旧 token 失效。
 2. **协议与公共面（6–8）**：公共模型目录与内部镜像、enabled flags；畸形 JSON 400 的 Qoder 信封且 request ID；>4MB 413。
-3. **资源生命周期（9–14）**：Agent 创建/版本冲突 409/更新/history；environment 创建/部分更新/列表；skill CRUD/version+1；memory 条目更新/被 Session 绑定删除冲突；Session 创建/改/空闲 cancel 200/archive；事件白名单/过滤/字段错误；资源必须当前 workspace。
+3. **资源生命周期（9–14）**：Agent 创建/版本冲突 409/更新/history；environment 创建/部分更新/列表；Skill 改为 multipart 创建/追加不可变版本/内容与版本列表/启停/删除/名称不可变且跨 workspace 拒绝；memory 条目更新/被 Session 绑定删除冲突；Session 创建/改/空闲 cancel 200/archive；事件白名单/过滤/字段错误；资源必须当前 workspace。
 4. **隔离与数据路径（15–18）**：第二 owner 看不到/改不了别人的 agents、sessions、events、usage、files、memory store，也借不了 env；SSE 不带 Last-Event-ID 不回放，带后续游标可回补且 live push；文件 API 写入/列表/读/防 traversal/删；删除 idle soft delete 后 404/列表不返回。
 5. **运维面（19–21）**：API Key 发给、Bearer 调用、撤销后失败；dashboard/usage/deployments 形状；部署重叠手动触发 409。
 6. **v2.1 生产化（23–24）**：模板列表/分类私有、未知 404、policy 受限模型 400、instantiate 生成可编辑 workspace-owned agent、metadata template_id/skill/版本+1；本地 Webhook receiver 验证签名/重试 500-500-202/同 event id 重试/3xx 自动暂停/逐次审计/私网校验。
 7. **v2.2 观测（25）**：request ID correlation、日志不泄漏 body/header、workspace 范围、traffic/route/错误聚合、/live /ready、指标口径（尤其 24h 用量不随所选小窗口缩小）；合成测试账本避免把真实数据算进断言。
 
-测试文件就是 `tests/contract.test.ts`；改 API 形状时同步补正向+负向断言，不要把失败改成“跳过”。旧 v1.0 的首次自动化回归有 17 项，后续逐轮加到 25，历史数字不是当前计数。
+测试入口是 `tests/contract.test.ts` 与 `tests/skills.test.ts`；改 API 形状时同步补正向+负向断言，不要把失败改成“跳过”。旧 v1.0 的首次自动化回归有 17 项，v2.2 为 25，v2.3 当前合计 **34**（旧数字不是当前计数）。
+
+### 2.1 九个 Skill 专项回归覆盖
+
+1. YAML frontmatter：合法 ASCII 标识名/中文描述/正文、BOM、缺字段、重复键、超长或非对象输入。
+2. 路径与归档：拒绝 `..`、绝对/反斜杠/冒号/NUL、重复路径；同内容 ZIP 字节确定性。
+3. 裸 multipart 文件：单顶级目录、frontmatter 与目录名一致、展示标题与 metadata、总解压 50 MiB 上限及拒绝情形。
+4. ZIP 回环：保留不可变原字节、CRC 损坏/非法 ZIP/空包、压缩包内 traversal 文件名拒绝。
+5. 外部压缩器：标准 DEFLATE ZIP（yazl 夹具）可解码校验，不是只接受自造 STORE ZIP。
+6. 旧技能物化：每工作区旧 flat Skills 补成不可变初版，重复迁移幂等。
+7. 轮次解析：跟随最新 vs 固定旧版、禁用不解析、跨租户绑定拒绝、发布新版本不能改识别名。
+8. 按需激活 helper：初始只注入名称/描述，不把正文提前塞入提示；匹配 `Skill({name})` 只激活一个，错误/空/未绑定参数不改状态，重复调用安全，下一轮不继承上一轮激活 Map。**这是函数边界，不等于真模型必调用。**
+9. 真实持久化缺陷回归：`persistAgentSnapshot` 写入后快照内 `skills/tools/mcp_servers/metadata` 是解码后的正确结构；`boundSkillsFromSnapshot` 对规范数组和历史字符串编码快照都解析，缺失绑定为 0。首次真实 E2E 暴露的双重编码使第 8 项之外的全链路成为必要。
 
 ## 3. 真实 E2E 的选取与证据规矩
 

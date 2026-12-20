@@ -1,6 +1,6 @@
 # YangCloud · Cloud Agents
 
-> 自托管的云端 Agent 控制台 —— 在隔离的 Docker 沙箱里执行真实任务，模型、工具调用、事件流与成本都可追溯。当前版本 **v2.2.0**。
+> 自托管的云端 Agent 控制台 —— 宿主编排模型调用，Bash 在 Docker 沙箱执行、文件工具在宿主投影工作区读写，事件流与成本可追溯。当前版本 **v2.3.0**。
 
 **产品地址**：http://127.0.0.1:4310 （只监听本机 127.0.0.1）。首次启动在浏览器创建所有者账号；已有工作区请用管理员凭据登录（凭据在交付说明中，不在仓库）。
 
@@ -30,8 +30,9 @@ pnpm start            # http://127.0.0.1:4310，默认 HOST=127.0.0.1 PORT=4310
 | 能力 | 说明 | 深入阅读 |
 |---|---|---|
 | 身份与隔离 | 所有者首启、可注册独立工作区、HttpOnly 可撤销会话、可吊销 API Key；所有资源按 workspace_id 隔离，跨租户 404 | [安全模型](./docs/reference/security-model.md) · [ADR 0010](./docs/decisions/0010-accounts-workspaces-session-cookie.md) |
-| Agent 与会话 | Agent 版本、系统提示、6 个真实工具、环境/记忆/技能、预算与软停止、取消、归档、Runner 恢复 | [系统总览](./docs/architecture/system-overview.md) · [运行时流程](./docs/architecture/runtime-flows.md) |
-| 真实沙箱 | Docker named volume + docker cp；uid 1000、cap-drop ALL、no-new-privileges、pids 限额；取消会终止本次命令进程 | [ADR 0005](./docs/decisions/0005-sandbox-named-volume.md) |
+| Agent 与会话 | Agent 版本、系统提示、6 个执行工具 + 仅绑定后出现的 Skill 工具、环境/记忆、预算与软停止、取消、归档、Runner 恢复 | [系统总览](./docs/architecture/system-overview.md) · [运行时流程](./docs/architecture/runtime-flows.md) |
+| 版本化技能 | multipart 创建（在线编写 / 上传 ZIP 或目录）、不可变 ZIP 快照与历史下载、固定或最新绑定、启用开关、turn 开始解析且按需 `Skill` 激活；旧平铺技能幂等物化 | [ADR 0016](./docs/decisions/0016-versioned-skills.md) · [API §5.2](./docs/reference/api.md) · [真实运行证据](./docs/evidence/v2.3.0-skill-real-run.json) |
+| 工具执行边界 | Bash 在独立 Docker 容器（named volume + docker cp、uid 1000、cap-drop ALL、no-new-privileges、pids 限额），取消只杀本次命令进程；Read/Write/Edit/Glob/Grep 在宿主投影工作区，不等同于容器隔离 | [ADR 0005](./docs/decisions/0005-sandbox-named-volume.md) · [安全边界](./docs/reference/security-model.md) |
 | 场景模板 | 9 个原创场景、6 类；结构化提示词/工作流/交付物/守则；使用模板 → 可编辑 Agent → 会话首任务预填（不自动发） | [生产化记录](./docs/archive/v2.1-production.md) · [ADR 0011](./docs/decisions/0011-scenario-template-library.md) |
 | Webhook 出站 | 20 个事件类型、outbox、最多 3 次重试、HMAC 签名、逐次投递审计；3xx 自动暂停；SSRF 公网校验并固定 DNS | [Webhooks](./docs/architecture/webhooks.md) · [ADR 0012](./docs/decisions/0012-webhook-outbox-delivery.md) |
 | 可观测 | 请求 JSONL 日志（x-request-id）、5xx/延迟时间桶、按路由聚合、错误定位、运行时与依赖健康、/live /ready，控制台观察页 | [可观测](./docs/architecture/observability.md) · [ADR 0014](./docs/decisions/0014-observability-built-in.md) |
@@ -39,9 +40,9 @@ pnpm start            # http://127.0.0.1:4310，默认 HOST=127.0.0.1 PORT=4310
 
 ## 已验证与边界
 
-- 自动：`pnpm verify` = 严格 typecheck + **25 个合同测试全部通过** + 架构守卫（96 TS/TSX 模块、0 环、0 层违规）+ 生产构建。`pnpm docs:check` 校验文档与图。逐项与真实截图见 [验收报告](./docs/verification/acceptance-report.md)。
+- 自动：`pnpm verify` = 严格 typecheck + **25 项合同测试 + 9 项 Skill 隔离测试全部通过** + 架构守卫（99 TS/TSX 模块、0 环、0 层违规）+ 生产构建。`pnpm docs:check` 校验文档与图。逐项与真实截图见 [验收报告](./docs/verification/acceptance-report.md)。
 - 真实验证：用 OpenCode Go 的 DeepSeek V4.1 跑通文件/沙箱；用 DeepSeek 官方模型跑通最小会话；取消、项目推进模板、Webhook 重试/3xx 暂停、请求 404 按 ID 回查都有记录。测试数据保留为可回放的工作区。
-- **诚实边界**：这是可运行的自托管生产级单机版本，不是 Qoder 全量 38 周复刻，也没有多节点 HA；预算不是硬上限（超一格后下一次调用前停）；sandbox_runtime_credits 仍为 0；Docker 隔离不是 gVisor；Webhook 不保证 exactly-once、不提供重放 API；未接入 OTLP/外部告警；只有代表模型被真实调用，不是每个目录模型逐一验收。完整清单见 [路线与边界](./docs/history/roadmap-and-limits.md)。
+- **诚实边界**：这是可运行的自托管生产级单机版本，不是 Qoder 全量 38 周复刻，也没有多节点 HA；预算不是硬上限（超一格后下一次调用前停）；sandbox_runtime_credits 仍为 0；Docker 隔离不是 gVisor，且仅覆盖 Bash 而非宿主文件工具；Skill 是提示上下文，模型仍可能不遵守或扩写（真实验收已如实记录）；Webhook 不保证 exactly-once、不提供重放 API；未接入 OTLP/外部告警；只有代表模型被真实调用，不是每个目录模型逐一验收。完整清单见 [路线与边界](./docs/history/roadmap-and-limits.md)。
 
 ## 文档统一入口
 

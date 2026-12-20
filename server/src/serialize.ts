@@ -2,6 +2,7 @@ import { all, get } from './db.ts';
 import { parseJson } from './util.ts';
 function J(v:any,fb:any){ if(typeof v==='string') return parseJson(v,fb); return v ?? fb; }
 import { getModelInfo } from './model-catalog.ts';
+import { publicSkillView, type SkillRow } from './services/skill-service.ts';
 
 export function agentToolset(tools: any): any[] {
   const t = parseJson(tools, []);
@@ -61,7 +62,7 @@ export function publicEnvironment(e: any): any {
 }
 
 export function publicSkill(s: any): any {
-  return { id: s.id, type: 'skill', name: s.name, description: s.description || '', content: s.content, enabled: !!s.enabled, version: s.version || 1, created_at: s.created_at, updated_at: s.updated_at };
+  return publicSkillView(s as SkillRow);
 }
 
 export function publicMemoryStore(st: any): any {

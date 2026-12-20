@@ -8,6 +8,8 @@ import { getModelInfo, estimateCredits, markModelUnavailable } from './model-cat
 import { execInSandbox, ensureSandbox } from './sandbox.ts';
 import { listSessionFiles, readSandboxFile, writeSandboxFile, resolveWorkspacePath, workspaceDir } from './sandbox.ts';
 import { runWithContext } from './tenant.ts';
+import { resolveBoundSkills, type ResolvedSkill } from './services/skill-service.ts';
+import { skillBody } from './skill-package.ts';
 
 const MAX_STEPS = Number(process.env.YANGCLOUD_MAX_STEPS || 12);
 const CORE_TOOLS = ['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep'];
@@ -20,6 +22,12 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
   { name: 'Glob', description: '用 **、*、? 通配符在 /workspace 中查找文件，返回匹配的相对路径。', parameters: { type: 'object', properties: { pattern: { type: 'string', description: '例如 **/*.ts 或 src/**/*.tsx' }, path: { type: 'string', description: '可选，限制在某个子目录' } }, required: ['pattern'] } },
   { name: 'Grep', description: '在 /workspace 文本文件中用正则表达式搜索，返回 文件:行号:内容。', parameters: { type: 'object', properties: { pattern: { type: 'string', description: 'JavaScript 正则表达式' }, path: { type: 'string', description: '可选，文件或子目录' }, glob: { type: 'string', description: '可选，文件名通配符，例如 **/*.ts' }, case_insensitive: { type: 'boolean' } }, required: ['pattern'] } },
 ];
+
+export const SKILL_TOOL_DEFINITION: ToolDefinition = {
+  name: 'Skill',
+  description: '按需激活当前 Agent 已绑定的一个 Skill，并返回它的完整操作说明。仅当任务与“可用技能”列表中的描述匹配时调用；同一 turn 内激活后，说明会保留在后续系统上下文中。',
+  parameters: { type: 'object', properties: { name: { type: 'string', description: '可用技能列表中显示的 frontmatter name（小写字母、数字、连字符或下划线）' } }, required: ['name'] },
+};
 
 export function enabledToolNames(agent: any): string[] {
   const defs: any[] = parseJson<any[]>(agent?.tools, []);
@@ -71,14 +79,21 @@ function loadChat(sessionId: string): ChatMessage[] {
   });
 }
 
-function buildSystemPrompt(session: any, agent: any): string {
+/** Resolve once at turn start from the frozen Agent snapshot. Historical snapshots stored skills as a JSON string; current snapshots decode them to an array. */
+export function boundSkillsFromSnapshot(workspaceId: string, agent: any): ResolvedSkill[] {
+  const skills = typeof agent?.skills === 'string' ? parseJson<any[]>(agent.skills, []) : agent?.skills;
+  return resolveBoundSkills(workspaceId, skills);
+}
+
+export function buildSystemPrompt(session: any, agent: any, availableSkills: ResolvedSkill[] = [], activated: ReadonlyMap<string, ResolvedSkill> = new Map()): string {
   const parts: string[] = [];
   parts.push(String(agent.system_prompt || agent.system || '你是一名云端 AI 工程师。'));
-  const skills = parseJson(agent.skills, []);
-  const ids: string[] = Array.isArray(skills) ? skills.map((s: any) => typeof s === 'string' ? s : (s?.id || s?.skill_id)).filter(Boolean) : [];
-  if (ids.length) {
-    const rows = all<any>("SELECT name, content FROM skills WHERE id IN (" + ids.map(() => '?').join(',') + ") AND enabled = 1 AND workspace_id = ?", ...ids, session.workspace_id);
-    if (rows.length) parts.push('\n## 已绑定的技能\n' + rows.map(r => '### ' + r.name + '\n' + r.content).join('\n\n'));
+  if (availableSkills.length) {
+    parts.push('\n## 可用技能（按需激活）\n以下是已绑定技能的名称与用途，正文尚未加载。任务匹配时，先调用 Skill 工具并传入 name 激活对应技能，再按其中的流程操作；不要凭名称猜测步骤，也不要激活无关技能。\n' +
+      availableSkills.map(s => '- ' + s.name + '（版本 ' + s.version + '）：' + s.description).join('\n'));
+  }
+  if (activated.size) {
+    parts.push('\n## 已激活的技能\n' + [...activated.values()].map(s => '### ' + s.name + '（版本 ' + s.version + '）\n' + (skillBody(s.manifest) || s.manifest)).join('\n\n'));
   }
   const storeIds: string[] = [];
   if (session.memory_store_id) storeIds.push(session.memory_store_id);
@@ -87,8 +102,18 @@ function buildSystemPrompt(session: any, agent: any): string {
     const mems = all<any>('SELECT m.content FROM memories m JOIN memory_stores s ON s.id = m.store_id WHERE m.store_id IN (' + storeIds.map(() => '?').join(',') + ') AND s.workspace_id = ? ORDER BY m.created_at ASC', ...storeIds, session.workspace_id);
     if (mems.length) parts.push('\n## 长期记忆\n' + mems.map(m => '- ' + m.content).join('\n'));
   }
-  parts.push('\n## 运行环境\n- 你在 YangCloud 的独立 Docker 沙箱中工作，当前工作目录是 /workspace。\n- 工作区文件会持久保存；所有路径请使用 /workspace 下的相对路径。\n- 使用 Bash / Read / Write / Edit / Glob / Grep 实际操作文件并验证结果。\n- 当前时间：' + now() + '（Asia/Shanghai）');
+  parts.push('\n## 运行环境\n- Bash 命令在独立的 Docker 沙箱中执行，工作区根目录是 /workspace；Read / Write / Edit / Glob / Grep 操作持久化的工作区文件。\n- 工作区文件会持久保存；所有路径请使用 /workspace 下的相对路径。\n- 按 Agent 已启用的工具操作文件并验证结果。\n- 当前时间：' + now() + '（Asia/Shanghai）');
   return parts.join('\n');
+}
+
+/** Activate one bound Skill for this turn only. Unknown names never load unbound content. */
+export function activateBoundSkill(boundSkills: ResolvedSkill[], activated: Map<string, ResolvedSkill>, input: any): { text: string; isError: boolean } {
+  const wanted = typeof input?.name === 'string' ? input.name.trim() : '';
+  const found = boundSkills.find(s => s.name === wanted);
+  if (!wanted) return { text: '缺少参数 name。请从可用技能列表中选择。', isError: true };
+  if (!found) return { text: '当前 Agent 未绑定名为 ' + wanted + ' 的可用技能。请从以下列表选择：' + boundSkills.map(s => s.name).join('、'), isError: true };
+  activated.set(found.skill_id + '@' + found.version, found);
+  return { text: '已激活技能 ' + found.name + '（版本 ' + found.version + '，目录 ' + found.directory + '/）。\n\n' + (skillBody(found.manifest) || found.manifest), isError: false };
 }
 
 function floor2(n: number): number { return Math.floor((Number.isFinite(n) ? n : 0) * 100 + 1e-7) / 100; }
@@ -226,7 +251,10 @@ async function runTurn(turn: any): Promise<void> {
 
   const agent = parseJson(session.agent_snapshot, null) || get<any>('SELECT * FROM agents WHERE id = ? AND workspace_id = ?', session.agent_id, session.workspace_id) || {};
   const info = getModelInfo(session.model || agent.model || '');
-  const defs = TOOL_DEFINITIONS.filter(d => enabledToolNames(agent).includes(d.name));
+  const boundSkills = boundSkillsFromSnapshot(session.workspace_id, agent);
+  const activatedSkills = new Map<string, ResolvedSkill>();
+  const defs: ToolDefinition[] = TOOL_DEFINITIONS.filter(d => enabledToolNames(agent).includes(d.name));
+  if (boundSkills.length) defs.push(SKILL_TOOL_DEFINITION);
   const envRow = get<any>('SELECT timeout_s FROM environments WHERE id = ? AND workspace_id = ?', session.environment_id, session.workspace_id);
   const timeoutMs = Math.max(20000, Math.min(300000, Number(envRow?.timeout_s || 120) * 1000));
   let stop = 'end_turn'; let failure = '';
@@ -247,7 +275,7 @@ async function runTurn(turn: any): Promise<void> {
         const at = Date.now();
         try {
           res = await streamChat({
-            modelKey: info.model_key, messages: [{ role: 'system', content: buildSystemPrompt(session, agent) }, ...loadChat(session.id)], tools: defs, signal: ac.signal,
+            modelKey: info.model_key, messages: [{ role: 'system', content: buildSystemPrompt(session, agent, boundSkills, activatedSkills) }, ...loadChat(session.id)], tools: defs, signal: ac.signal,
             onDelta: (kind, text) => {
               if (kind === 'content') { if (!messageStarted) { sendEventStart(session.id, msgId, 'agent.message'); messageStarted = true; } sendContentDelta(session.id, msgId, text); }
               else if (!ac.signal.aborted) sendEventStart(session.id, thinkId, 'agent.thinking');
@@ -297,6 +325,7 @@ async function runTurn(turn: any): Promise<void> {
         const ev = appendEvent(session.id, 'agent.tool_use', { name: c.name, input: input || {}, evaluated_permission: 'allow' }, { turnId: turn.id });
         let result: { text: string; isError: boolean };
         if (parseError) result = { text: parseError, isError: true };
+        else if (c.name === 'Skill') result = activateBoundSkill(boundSkills, activatedSkills, input);
         else if (!CORE_TOOLS.includes(c.name)) result = { text: '不支持的客户端工具：' + c.name, isError: true };
         else result = await executeTool(session.id, c.name, input, timeoutMs, ac.signal);
         if (abortCancelled()) result = { text: '本轮执行已由用户停止，正在进行的命令已被终止。', isError: true };

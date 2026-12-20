@@ -1,8 +1,8 @@
 # 系统总览：单节点生产化的结构
 
-> 当前实现 **v2.2.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[运行时流程](./runtime-flows.md)、[数据模型](./data-model.md)、[前端架构](./frontend-architecture.md)、[模块边界](./module-boundaries.md)。
+> 当前实现 **v2.3.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[运行时流程](./runtime-flows.md)、[数据模型](./data-model.md)、[前端架构](./frontend-architecture.md)、[模块边界](./module-boundaries.md)。
 
-YangCloud 是一个**单进程、单节点、本地优先**的全栈 TypeScript 应用。浏览器（React 19 SPA）通过 HTTP API 与 SSE 和 Express 5 服务通信；服务内组合领域路由与服务，使用 Node 原生 SQLite 持久化，派生 Docker 沙箱执行工具，调用 OpenCode Go 与 DeepSeek 官方模型。可观测性同样内置：每个 API 请求有 request ID 与脱敏 JSONL 日志，/observability 从日志与数据库派生视图。
+YangCloud 是一个**单进程、单节点、本地优先**的全栈 TypeScript 应用。浏览器（React 19 SPA）通过 HTTP API 与 SSE 和 Express 5 服务通信；服务内组合领域路由与服务，使用 Node 原生 SQLite 持久化，派生 Docker 沙箱执行 Bash，其余文件工具直接在宿主投影工作区读写，并调用 OpenCode Go 与 DeepSeek 官方模型；v2.3.0 增加不可变 Skill 版本包与按需激活。可观测性同样内置：每个 API 请求有 request ID 与脱敏 JSONL 日志，/observability 从日志与数据库派生视图。
 
 ![系统架构：浏览器、API 进程、SQLite/文件、Docker 沙箱、模型服务商与 Webhook 接收端](../diagrams/06-system-architecture.png)
 
@@ -22,17 +22,17 @@ YangCloud 是一个**单进程、单节点、本地优先**的全栈 TypeScript 
 |---|---|---|
 | 进程入口 | server/src/index.ts | 初始化数据库、恢复中断 turn、启动 Webhook worker 与部署时钟、监听、优雅关闭 |
 | 应用组合 | server/src/app.ts | 请求日志→JSON→安全头/同源写校验→健康探针→API 挂载→404→统一错误信封→静态资源 |
-| Cloud API | server/src/routes/cloud/* | /api/v1/cloud：agents、sessions、events/SSE、environments、skills、memory_stores、models |
+| Cloud API | server/src/routes/cloud/* | /api/v1/cloud：agents、sessions、events/SSE、environments、版本化 skills、memory_stores、models |
 | Console API | server/src/routes/console/* | /api/console：bootstrap、dashboard、usage、files、api-keys、deployments、templates、webhooks、observability |
 | 认证路由 | server/src/auth.ts | /api/auth：status/setup/register/login/logout，Cookie 会话与失败限流 |
 | 模型网关 | server/src/gateway.ts + model-catalog.ts | 目录、可用性、流式 chat completions、usage 解析、错误分类重试语义 |
-| 执行器 | server/src/runner.ts + sandbox.ts + events.ts | 取 turn、流式调用模型、工具循环、取消/恢复、沙箱命令、事件与 ledger |
+| 执行器 | server/src/runner.ts + sandbox.ts + events.ts + services/skill-service.ts | 取 turn、解析并冻结本轮技能、流式调用模型、Bash/宿主文件/Skill 分派、取消/恢复、事件与 ledger |
 | 集成 | server/src/webhooks.ts + deployment 服务 | outbox、签名、SSRF 校验、重试/暂停 worker；部署到期与并发守卫 |
 | 可观测 | telemetry/request-log.ts、runtime.ts、services/observability-service.ts、routes/console/observability.ts | 请求 ID、JSONL、健康探针、聚合与日志过滤、运行态与进程快照 |
 | 数据访问 | server/src/db.ts、tenant.ts、serialize.ts | 原生 DatabaseSync；工作区上下文；对外形状与内部行分离 |
 | 前端 | web/src（React 19 SPA）+ Vite | 18 页面路由，store/api/types，ui/、layout/、features/session、features/observability、pages/ |
 | 沙箱镜像 | sandbox/Dockerfile + build.sh | yangcloud-sandbox:latest：Node、Python3、bash、git、ripgrep、jq 等 |
-| 契约测试与守护 | tests/contract.test.ts、scripts/check-architecture.mjs、scripts/check-docs.mjs | 隔离端到端 API 测试、模块依赖守卫、文档检查 |
+| 契约测试与守护 | tests/contract.test.ts、tests/skills.test.ts、scripts/check-architecture.mjs、scripts/check-docs.mjs | 25 项隔离端到端合同测试 + 9 项版本化技能/快照/运行时隔离测试、模块依赖守卫、文档检查 |
 
 默认绑定 **127.0.0.1:4310**（PORT/HOST 可覆盖）。前端构建产物 web/dist 由同一进程静态托管，/api 与页面同源，避免两套部署源；开发时仍用同一 tsx 入口不热重载（修改前端后 pnpm build 刷新；修改服务端需重启）。
 
@@ -82,8 +82,8 @@ YangCloud 是一个**单进程、单节点、本地优先**的全栈 TypeScript 
 
 | 指标 | 当前 |
 |---|---|
-| TS/TSX 模块 | 97 个；本地 import 图 97 节点、0 环、0 分层违规 |
-| 契约/集成测试 | 25 passed / 0 failed，隔离临时库+随机端口+测试假 Key，不调用真模型/Docker |
+| TS/TSX 模块 | 99 个；本地 import 图 99 节点、0 环、0 分层违规 |
+| 契约/集成测试 | 25 项合同 + 9 项 Skill，共 34 passed / 0 failed；隔离临时库+随机端口+测试假 Key，不调用真模型/Docker |
 | 构建 | Vite 6.4.6，1897 modules，dist JS 716.50kB gzip 213.78kB、CSS 150.61kB gzip 31.01kB |
 | 真实 E2E | 真 OpenCode/DeepSeek 模型、真实 Docker 沙箱、浏览器登录态、Webhook 独立验签；数字与日期见[验收报告](../verification/acceptance-report.md) |
 

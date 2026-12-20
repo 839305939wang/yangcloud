@@ -1,6 +1,6 @@
 # 安全模型
 
-> 2026-12-20 · **v4.2.0** · 相关：v4.2 增加仅 tailnet 的 Tailscale Serve 入口与远程加固启动，不改变 API/DB/沙箱/Gateway/终端信任边界，见 [ADR-0026](../decisions/0026-remote-access-tailnet.md)。执行位置仍以 [ADR-0017](../decisions/0017-sandbox-centered-runtime.md) 起各架构 ADR 为准。[沙箱运行时架构](../architecture/sandbox-runtime.md) · [ADR-0017](../decisions/0017-sandbox-centered-runtime.md) ·[文档中心](../README.md) · [API 参考](./api.md) · [配置参考](./configuration.md) · [系统可观测](../architecture/observability.md) · [系统架构](../architecture/data-model.md) · [运行手册](../operations/runbook.md)
+> 2026-12-20 · **v4.6.0 补充** · 相关：v4.6.0 可选公网 FRP HTTPS 入口由云主机 Caddy 公共 ACME TLS→回环 frps→frpc 隧道回环加固应用，控制经 WSS443 与私有客户端证书，CLI 只管理本机自有 LaunchAgent；[ADR-0030](../decisions/0030-frp-public-access.md) / [公网访问指南](../guide/public-access.md) 说明暴露面与运维责任，不改变 API/DB/沙箱/Gateway/终端信任边界，也无新增应用级 MFA/WAF/限速/HA。v4.2 仅 tailnet 的 Tailscale Serve 路径与加固启动见 [ADR-0026](../decisions/0026-remote-access-tailnet.md)。执行位置仍以 [ADR-0017](../decisions/0017-sandbox-centered-runtime.md) 起各架构 ADR 为准。[沙箱运行时架构](../architecture/sandbox-runtime.md) · [ADR-0017](../decisions/0017-sandbox-centered-runtime.md) ·[文档中心](../README.md) · [API 参考](./api.md) · [配置参考](./configuration.md) · [系统可观测](../architecture/observability.md) · [系统架构](../architecture/data-model.md) · [运行手册](../operations/runbook.md)
 
 ![身份与租户边界：凭据经认证得到工作区上下文，所有资源查询按 workspace_id 约束](../diagrams/09-auth-tenant-boundary.png)
 
@@ -24,7 +24,7 @@ v2.9.0 的终端是面向**已登录且拥有对应会话/工作区**的受控�
 
 `pnpm start:remote` 设置 `YANGCLOUD_REGISTRATION=closed YANGCLOUD_COOKIE_SECURE=1 YANGCLOUD_PUBLIC_HTTPS=1`。注册仅 `open|closed`（大小写/首尾空白归一化），非法值在健康摘要标 `registration:invalid/valid:false` 并失败关闭（`registration_enabled:false`）；不静默回退 open。关闭后 `/api/auth/status` 返回 `registrationEnabled:false`、前端不显示注册 CTA、`POST /api/auth/register` 返回 `403 permission_error/registration_disabled`；已有账号仍可登录。首次空库 Setup 仍只允许本地回环完成。Secure Cookie 使 `yc_session` 仅在 HTTPS 传回，HSTS 仅在显式可信 HTTPS 姿态返回 `max-age=15552000`；CSP、`frame-ancestors none`、X-Frame DENY、nosniff、referrer policy 和同源写 Origin 门保留。健康/登录只暴露非秘密姿态摘要。
 
-**不启用公网 Funnel/端口转发/公网隧道**：把管理面暴露给任意互联网访客不符合当前认证与限速能力。`scripts/remote-access.mjs enable|doctor|disable` 只识别/操作精确自有目标 `http://127.0.0.1:4310`；存在其他 Serve 配置、Funnel 或异常姿态时拒绝接管，停用仅在映射属于自身且未启 Funnel 时 reset。经 HTTPS origin 的探测不做证书校验绕过；验收机系统代理对精确域名加了本机 Ethernet 服务 bypass，不能外推为所有客户端网络自动可用。
+**Tailscale 路径不启用公网 Funnel、路由器端口转发或公共隧道**：该路径依赖 tailnet 身份边界。v4.6.0 另有文档化的可选公网 FRP HTTPS 路径（Caddy ACME→回环 frps→frpc→回环应用，WSS+mTLS 控制，不开放 7000，不直接映射 4310）；它会把登录面暴露给互联网且无应用级 MFA/WAF/HA，仍由 `start:remote` 关闭注册与启用 Secure Cookie/HSTS，管理员须按指南限速、补丁、监控、备份并撤销。`scripts/remote-access.mjs enable|doctor|disable` 只识别/操作精确自有目标 `http://127.0.0.1:4310`；存在其他 Serve 配置、Funnel 或异常姿态时拒绝接管，停用仅在映射属于自身且未启 Funnel 时 reset。经 HTTPS origin 的探测不做证书校验绕过；验收机系统代理对精确域名加了本机 Ethernet 服务 bypass，不能外推为所有客户端网络自动可用。
 
 
 ## 2. 身份与凭据
@@ -72,7 +72,7 @@ Cookie 的 `SameSite=Lax` 降低跨站请求伪造面；另有一个写请求门
 
 | 风险 | 当前控制 | 需要的外部措施/后续 |
 |---|---|---|
-| 公网裸露 4310 | 默认仅 loopback；远程交付用 tailnet-only Tailscale Serve，无 Funnel | 不直接暴露 4310，不启用公网 Funnel；另做入口限速、监控与访问评审 |
+| 公网裸露 4310 | 默认仅 loopback；远程交付可用 tailnet-only Tailscale Serve（无 Funnel）或 v4.6.0 可选 Caddy ACME→回环 frps→frpc HTTPS（控制 WSS+mTLS、CLI 只管理自有 LaunchAgent） | 不直接暴露 4310，不启用公网 Funnel；公网路径按 ADR-0030 限制注册、启用 Secure Cookie/HSTS，另做入口限速、监控与访问评审 |
 | v4.2 远程入口依赖 Tailscale 与管理员配置 | `start:remote` 环境级关闭公开注册、Secure Cookie/HSTS，非法姿态失败关闭；CLI 拒绝接管其他 Serve/Funnel | 设备入网/ACL、Tailscale 控制面与系统管理员是信任域；无应用级 MFA/SSO/RBAC/HA/自动代理检测，不是公网匿名门户 |
 | 用户名可被故意锁定、无通用速率配额 | 5 次锁 5 分钟，递增计数 | 网关限流/告警；改按账户+IP 组合；认证加固待做 |
 | 无完整 RBAC/邀请、不能自助改密/找回 | 当前 owner/成员角色模型简单 | 正式多人营运前补齐身份生命周期、审计与 2FA |

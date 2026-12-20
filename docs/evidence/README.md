@@ -1,12 +1,13 @@
 # 证据目录
 
-本目录保存可复核的视觉与机器证据（**136 个原始文件：46 张 PNG、52 张 JPEG、38 份 JSON**；连同本说明共 137 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
+本目录保存可复核的视觉与机器证据（**141 个原始文件：46 张 PNG、52 张 JPEG、43 份 JSON**；连同本说明共 142 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
 
 - 逐张说明与嵌入： [证据图册](../verification/evidence-gallery.md)。
 - 续跑自动化：在仓库根执行 `pnpm verify`。真实模型的 live 验收会花模型额度，不放进无头合同测试，记录见验收报告。
 - axe 文件是浏览器内 axe-core 4.10.2 对当时路由的结果摘要；incomplete 不等于通过。
 - v2.2-03 是合成 5xx 的演示夹具，不是真实事故；v1.0-03/04 的排队与失败卡是真实过程记录。
 
+2026-12-21 的 **v4.6.0 可选 FRP 公网 HTTPS 访问** 新增 5 份脱敏原始 JSON，无密码、Cookie、认证令牌或私钥：`v4.6.0-frp-cli-doctor-final.json` 是最终只读 doctor 的 `ok=true`、`healthy=true`（本机 frpc WSS 控制/客户端证书/回环目标、LaunchAgent 与远端姿态均通过）、`v4.6.0-frp-cli-disable-drill.json` 是实际执行 `disable` 并停掉自己 LaunchAgent 后本地仍 200、公网经 Caddy 得到 502 的 5 项验证、`v4.6.0-frp-cli-enable-refusal.json` 是未到运行端口且未检测到公网加固姿态时 `enable` 在调用 launchctl 前拒绝、`ok=false` 的证据、`v4.6.0-frp-cli-enable-drill.json` 是再次真实 `enable` 并恢复公网的 5 项验证、`v4.6.0-frp-live-acceptance-v460.json` 是恢复后经真实公网 HTTPS/SSE 的 12 项验收。机器检查属于脱敏本机姿态与验收投影，不是新浏览器视觉审计、全流量认证或自动云部署。
 2026-12-20 的 **v4.5.0 架构透视** 新增 14 件原始证据：`v4.5.0-architecture-live-overview.json` 是生产进程 15 分钟窗口的真实只读快照（验收一回合 Bash `printf` 与 HTTP；34 次完成、0 错/0 取消/0 活跃、8 观测节点/7 边、1 会话轨迹，排行模型/服务商 credits 0.05；只含元数据，不代表权威账单）。`v4.5.0-architecture-desktop-report.json` / `v4.5.0-architecture-mobile-report.json` 是最终构建在真实 Chrome 1440×900 / 390×844 的运行报告（23/23 与 24/24，issues/异常/非预期 API 空；含真实指针、键盘、窗口、轨迹分页、共享 Select 筛选、axe 结果）。两视口 axe violations 均空，但 color-contrast incomplete 默认/展开菜单分别桌面 63/62、手机 32/34 节点，不当通过；首次 axe 发现的图例 ARIA 角色缺陷修复后复测。11 张原始 JPEG：桌面 `v4.5.0-architecture-desktop-overview.jpg`、`topology`、`panels`、`trajectories`、`explorer`、`category-menu`；手机 `v4.5.0-architecture-mobile-overview.jpg`、`topology`、`trajectories`、`explorer`、`category-menu`（手机无单独 panels 图；全部是最终重跑原图，未拼接）。色块/动画/布局仅按报告、截图文件与所选视口验收，不代替读屏或所有模型实测。
 
 2026-12-20 的 **v4.4.0 未保存修改离开守卫与会话本地草稿（历史）** 新增 18 件证据，全部来自最终构建、真实 Chrome、隔离的临时验收身份：

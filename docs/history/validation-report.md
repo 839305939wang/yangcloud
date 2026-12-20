@@ -1,8 +1,10 @@
 # 文档归档与校验报告
 
-> 2026-12-20 · v2.2.0 文档归档基线，另有后续补录至 v4.2.0 · 相关：[文档中心](../README.md) · [验收报告](../verification/acceptance-report.md) · [编写约定](../AUTHORING.md)
+> 2026-12-20 · v2.2.0 文档归档基线，另有后续补录至 v4.6.0 · 相关：[文档中心](../README.md) · [验收报告](../verification/acceptance-report.md) · [编写约定](../AUTHORING.md)
 
-> **v4.2.0 补录（2026-12-20，最新）**：仅 tailnet 的 Tailscale Serve 加固远程访问新增 [ADR-0026](../decisions/0026-remote-access-tailnet.md)、4 份真实 JSON（CLI enable/doctor/disable 与 Chrome 24 项检查）与 4 张真实 HTTPS PNG（桌面登录/概览、手机概览/可观测）；证据目录 **92 个原始文件 = 46 PNG + 19 JPEG + 27 JSON**（另 README 共 93）。最终 `pnpm verify` exit 0：严格 TypeScript；**28 契约 + 9 Skill + 15 Runtime（10 真实 Docker + 5 纯逻辑/配置）+ 5 Media + 2 Terminal + 1 Remote = 60 项、0 失败**；架构 **118 TS/TSX 模块/118 节点/0 环/0 分层违规**，session composition 11；Vite 6.4.6 **1905 modules**，CSS `index-Ne_OIEpk.css` 171.53 kB（gzip 35.10）、JS `index-B1hUvK0p.js` 753.43 kB（gzip 226.03），懒加载 TerminalPanel JS `344.46 kB`/CSS `5.24 kB`（gzip 88.82/1.92），仅 chunk 体积警告。最终 `pnpm docs:check` exit 0：69 个 Markdown（docs 下 68）、1451 条相对链接、68 篇 docs 可达、13 个图、59 张 PNG、0 错误。远程验收使用真实 Tailscale 代理与默认代理 Chrome，未调用真实模型；本地回环/默认开发姿态边界不变（[验收报告](../verification/acceptance-report.md)）。
+> **v4.6.0 补录（2026-12-21，最新）**：可选公网 FRP HTTPS 入口新增 [ADR-0030](../decisions/0030-frp-public-access.md)、[公网访问指南](../guide/public-access.md)、[FRP 公网入口运维](../operations/frp-public-access.md)及 5 份脱敏真实 JSON（doctor、disable、错误端口拒绝、enable、公网 HTTPS 验收）；证据目录累计 **141 个原始文件 = 46 PNG + 52 JPEG + 43 JSON**（另 README 共 142）。最终 `pnpm verify` exit 0：严格 TypeScript；**119 项测试通过**（Contract 29 + Skill 9 + Runtime 15 + Media 5 + Terminal 2 + Remote 1 + Prompt 9 + Draft 10 + Architecture 7 + FRP 32），**136 TS/TSX 模块 / 136 节点 / 0 环 / 0 分层违规**，Vite 6.4.6 **1918 modules**。真实公网验收 10 步 12 项布尔全通过，未新增模型调用或浏览器自动化流程。本轮 `pnpm docs:check` 计数见文末 §6 补录，**不覆写 §5 的 v2.2.0 冻结快照**。
+>
+> **v4.2.0 补录（2026-12-20，历史）**：仅 tailnet 的 Tailscale Serve 加固远程访问新增 [ADR-0026](../decisions/0026-remote-access-tailnet.md)、4 份真实 JSON（CLI enable/doctor/disable 与 Chrome 24 项检查）与 4 张真实 HTTPS PNG（桌面登录/概览、手机概览/可观测）；证据目录 **92 个原始文件 = 46 PNG + 19 JPEG + 27 JSON**（另 README 共 93）。最终 `pnpm verify` exit 0：严格 TypeScript；**28 契约 + 9 Skill + 15 Runtime（10 真实 Docker + 5 纯逻辑/配置）+ 5 Media + 2 Terminal + 1 Remote = 60 项、0 失败**；架构 **118 TS/TSX 模块/118 节点/0 环/0 分层违规**，session composition 11；Vite 6.4.6 **1905 modules**，CSS `index-Ne_OIEpk.css` 171.53 kB（gzip 35.10）、JS `index-B1hUvK0p.js` 753.43 kB（gzip 226.03），懒加载 TerminalPanel JS `344.46 kB`/CSS `5.24 kB`（gzip 88.82/1.92），仅 chunk 体积警告。最终 `pnpm docs:check` exit 0：69 个 Markdown（docs 下 68）、1451 条相对链接、68 篇 docs 可达、13 个图、59 张 PNG、0 错误。远程验收使用真实 Tailscale 代理与默认代理 Chrome，未调用真实模型；本地回环/默认开发姿态边界不变（[验收报告](../verification/acceptance-report.md)）。
 >
 > **v4.1.0 补录（2026-12-20，历史）**：控制台集合统一分页新增 [ADR-0025](../decisions/0025-console-list-pagination.md)、7 件真实证据（2 张用量页 JPEG + 2 份分页交互 JSON + 1 份页大小 JSON + 2 份 axe JSON）；证据目录 **84 个原始文件 = 42 PNG + 19 JPEG + 23 JSON**（另 README 共 85）。最终 `pnpm verify` 退出 0：严格 TypeScript；**28 契约 + 9 Skill + 15 Runtime（10 真实 Docker + 5 纯逻辑/配置）+ 5 Media + 2 Terminal = 59 项、0 失败**；架构 **117 TS/TSX 模块/117 节点/0 环/0 违规**；Vite 6.4.6 **1905 modules**，CSS `index-Ne_OIEpk.css` 171.53 kB（gzip 35.10）、JS `index-BH4uEUfy.js` 753.22 kB（gzip 225.95），懒加载 TerminalPanel JS `344.46 kB`/CSS `5.24 kB`，仅 chunk 体积警告（[验收报告](../verification/acceptance-report.md)）。真实 Chrome 1440×900/390×844 探针各 14 个含集合路由，问题/外层溢出 0；逐页实际点上一页/下一页，用量页大小选 50→1/3 页共 106 条；axe 各 18 路由 violations 0，color-contrast incomplete 桌面 113/手机 343 节点不当通过。请求日志在探针操作期间继续增长（8085→8086→8088），不把总数变化写成快照恢复。最终 `pnpm docs:check` 退出 0：**68 个 Markdown（docs 下 67）、1370 条相对链接、67 篇 docs 可达、13 个图、55 张 PNG、0 代码围栏错误、0 疑似密钥、0 错误**（`markdown_files:68, docs_markdown:67, relative_links:1370, reachable_docs:67, diagrams:13, png_files:55, fence_errors:0, secret_hits:0, errors:0`）。
 >
@@ -68,3 +70,14 @@ docs:check passed: links, reachability, required entries, manifest, PNG dimensio
 ```
 
 （冻结在计划决定的重点片段。实际检查输出里若数字不同，以重跑为准并更新本快照。）
+
+## 6. v4.6.0 补录：docs:check 冻结结果（2026-12-21）
+
+本节是当前文档校验快照，保留 §5 的 v2.2.0 历史数字。完成公网 FRP 的 ADR、指南、运维手册、证据索引与版本同步后，在仓库根执行 `pnpm docs:check`，退出 0：
+
+```json
+{"markdown_files":92,"docs_markdown":91,"relative_links":2275,"reachable_docs":91,"diagrams":13,"png_files":59,"fence_errors":0,"secret_hits":0,"errors":0}
+docs:check passed: links, reachability, required entries, manifest, PNG dimensions, SVG metadata, fences, secrets, archive banners
+```
+
+本轮新增的 3 篇文档（ADR-0030、公网访问指南、FRP 公网入口运维）均从文档入口可达；相对链接 2,275 条、91 篇 docs Markdown、13 个图示条目和 59 张 PNG（含图示与证据）尺寸/metadata 校验通过，无围栏、疑似密钥或归档标记错误。中途发现并修正 `docs/operations/frp-public-access.md` 一个指向同目录却应为 `../guide/remote-access.md` 的链接，复跑全绿。机械校验不替代内容与图片目检；本轮没有新增截图或模型回合。

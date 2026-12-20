@@ -1,6 +1,6 @@
 # 部署、备份与升级
 
-> 2026-12-20 · v4.2.0 · 当前支持**仅 tailnet 的 Tailscale Serve 加固远程入口**（可选外层入口，不新增数据库/依赖），见 [ADR-0026](../decisions/0026-remote-access-tailnet.md)；v4.1 控制台分页与 v4.0 独立品牌见各自 ADR。[配置参考](../reference/configuration.md) · [运行手册](./runbook.md) · [安全模型](../reference/security-model.md) · [系统架构](../architecture/system-overview.md) · [沙箱运行时](../architecture/sandbox-runtime.md)
+> 2026-12-20 · v4.2.0 · 加固远程入口有两条独立可选路径：**仅 tailnet 的 Tailscale Serve**（见 [ADR-0026](../decisions/0026-remote-access-tailnet.md)）与 **v4.6.0 可选公网 FRP HTTPS**（云主机 Caddy ACME、WSS+mTLS 控制、回环 frps/frpc；见 [ADR-0030](../decisions/0030-frp-public-access.md) 和[公网访问指南](../guide/public-access.md)）；两条均不新增数据库或应用依赖、默认仍仅回环；v4.1 控制台分页与 v4.0 独立品牌见各自 ADR。[配置参考](../reference/configuration.md) · [运行手册](./runbook.md) · [安全模型](../reference/security-model.md) · [系统架构](../architecture/system-overview.md) · [沙箱运行时](../architecture/sandbox-runtime.md)
 
  > v2.4.0 更新：每个活跃 turn 的模型循环、六个工具与只读技能安装都在会话 Docker 沙箱中；宿主进程还运行 Model Gateway 与 runtime supervisor。**v2.5.0**：容器 revision 5 根文件系统可写以安装 Environment 指定包，`/data` 是命名卷，`/workspace` 为别名；Environment 包/脚本存 SQLite。**v2.6.0**：完成步骤检查点、模型/用量与工具事件事务、资产指纹复用、SQLite 语句缓存与 SIGTERM 有界宽限。**v2.7.0**：以 `sessions.workspace_authoritative_at` 区分权威投影/卷，恢复不再无条件卷优先；新增 `YANGCLOUD_MAX_ACTIVE_TURNS`（默认 4、1–64）进程内 FIFO 准入。升级会自动添加 nullable 列且不重置业务数据，不需要手工迁移命令；升级后按运行手册核对标记与恢复日志。**v2.8.0**：升级自动创建 `attachments` 表与 `chat_messages.content_parts` 列，不重置数据；原始上传图持久在 `YANGCLOUD_DATA_DIR/attachments/<workspace_id>/<file_id>.bin`，**与 SQLite、`data/workspaces` 工作区投影一样必须一起备份/恢复**，否则聊天中的 file 引用会失效。宿主 Model Gateway 只接受有界图片块（≤64 MiB body），模型能力以目录与逐请求校验为准；不要用直连供应商绕过网关。下文的备份对象、单机边界和 RPC 前置仍然适用（备份清单已含附件目录）。
 
@@ -14,7 +14,7 @@
 
 v2.4.0 引入（v2.5.0 沿用）的 Model Gateway 默认绑定 `0.0.0.0` 的临时端口（`YANGCLOUD_MODEL_GATEWAY_PORT=0`），由宿主进程启动，容器经 `host.docker.internal` 访问；启动日志会写内部监听端口，真实供应商 key 只在宿主网关使用。它是控制面内部 RPC、没有 TLS、不是公开 API：应限制在宿主/Docker 网段，不要把该端口经反代暴露公网；非默认网络拓扑要设 `YANGCLOUD_MODEL_GATEWAY_URL`。环境设置 `network=disabled` 的容器加 `--network none`，当前实现连 Gateway 也会被阻断，因此不能同时要求模型调用和断网；工具子进程默认可继承容器出站网络，需要外层网络策略。详见[配置参考](../reference/configuration.md)与[安全模型](../reference/security-model.md)。
 
-不提供：多副本共享 SQLite 的水平扩展、Kubernetes operator、托管数据库、高可用/自动故障切换、应用内置 TLS/ACME 终止（远程入口由外部仅 tailnet 的 Tailscale Serve 终止 TLS，应用不自行签证书）。需要有可用性目标的团队在此单实例外自建进程守护、磁盘备份与反向代理。**不要用同一个数据目录并行起两个应用进程。** 数据库 WAL 与在途 turn 均是一条进程生命周期管理；FIFO 并发上限是单进程配置，不是多副本许可或跨节点调度。
+不提供：多副本共享 SQLite 的水平扩展、Kubernetes operator、托管数据库、高可用/自动故障切换、应用内置 TLS/ACME 终止（远程入口由外部仅 tailnet 的 Tailscale Serve 或 v4.6.0 的云主机 Caddy ACME FRP 路径终止 TLS，应用不自行签证书）。需要有可用性目标的团队在此单实例外自建进程守护、磁盘备份与反向代理。**不要用同一个数据目录并行起两个应用进程。** 数据库 WAL 与在途 turn 均是一条进程生命周期管理；FIFO 并发上限是单进程配置，不是多副本许可或跨节点调度。
 
 ```bash
 # 在项目目录（下面用 <repo> 代指，当前本机是 /Users/mac/Desktop/AI/YangCloud/yangcloud）
@@ -32,11 +32,11 @@ pnpm start:remote
 
 环境变量语法只是示例；**没有自动加载 .env 的机制**，由 shell、systemd、launchd 或容器编排注入。供应商 key 仅在宿主进程的 Model Gateway 中用于调用模型，不下发容器或前端 bundle；Runtime 只收到当轮短期 capability。完整变量及默认见[配置参考](../reference/configuration.md)。v2.5.0 的 Environment apt/pip/npm 安装在容器启动时访问对应软件源，部署主机/Docker 网络需允许出站或提供内网镜像源；包安装写容器层，重建新容器会重新安装，不能当作持久卷。 **v2.6.0** 资产安装已支持同容器指纹复用，升级改 Runtime/技能仍自动失配重装；没有额外部署资产步骤。
 
-**首次访问** http://127.0.0.1:4310：空库 `GET /api/auth/status` 给 `setupRequired:true`，在设置页建 owner、密码（至少 8 个字符）与工作区。该入口只允许空用户库第一次完成；后续管理员账户的创建/登录走登录页。v4.2.0 支持 `YANGCLOUD_REGISTRATION=closed` 关闭公开自助注册（默认普通 `pnpm start` 仍为 `open` 便于本机开发）；远程请先完成本机 Setup，再用 `pnpm start:remote` 同时启用关闭注册、Secure Cookie 与 HSTS。不要直接把 4310 裸露公网；默认只回环，仅 tailnet 的 Serve 示例见下节。
+**首次访问** http://127.0.0.1:4310：空库 `GET /api/auth/status` 给 `setupRequired:true`，在设置页建 owner、密码（至少 8 个字符）与工作区。该入口只允许空用户库第一次完成；后续管理员账户的创建/登录走登录页。v4.2.0 支持 `YANGCLOUD_REGISTRATION=closed` 关闭公开自助注册（默认普通 `pnpm start` 仍为 `open` 便于本机开发）；远程请先完成本机 Setup，再用 `pnpm start:remote` 同时启用关闭注册、Secure Cookie 与 HSTS。不要直接把 4310 裸露公网；默认只回环，加固后远程的两条路径示例见 §1.1 与[公网访问指南](../guide/public-access.md)（FRP 运维与可逆 CLI 见[运维手册](./frp-public-access.md)）；
 
-### 1.1 v4.2.0 仅 tailnet 的远程拓扑
+### 1.1 v4.2.0 仅 tailnet 的远程拓扑（历史路径；v4.6.0 另有公网 FRP HTTPS）
 
-浏览器/Tailscale 客户端（已登录同一 tailnet 且满足 ACL）→ Tailscale Serve 终止 HTTPS/HTTP2/TLS → 仅回环 `http://127.0.0.1:4310` → 加固后的 YangCloud 单进程。应用不是公网入口，不监听 0.0.0.0，也未启用 Tailscale Funnel、路由器端口转发、公共 FRP 或内置 ACME。首次空库 Setup 保留在本机回环完成，然后长期运行 `pnpm start:remote`（等价于设置 `YANGCLOUD_REGISTRATION=closed YANGCLOUD_COOKIE_SECURE=1 YANGCLOUD_PUBLIC_HTTPS=1`）并启用指向该回环端口的 Serve。姿势非法值失败关闭，姿态摘要可在健康/认证状态读取。
+浏览器/Tailscale 客户端（已登录同一 tailnet 且满足 ACL）→ Tailscale Serve 终止 HTTPS/HTTP2/TLS → 仅回环 `http://127.0.0.1:4310` → 加固后的 YangCloud 单进程。这条 Tailscale 路径应用不是公网入口，不监听 0.0.0.0，也未启用 Tailscale Funnel、路由器端口转发或内置 ACME。v4.6.0 另有独立可选的公网 FRP HTTPS 路径：云主机 Caddy 用 ACME 公共证书终止浏览器 TLS，frps/frpc 隧道回到本机回环加固应用，frpc 控制经 WSS443+mTLS，`frp-access.mjs` 仅启停自有 LaunchAgent且 disable 不删数据/不动远端；不要把两条路径的配置混用。首次空库 Setup 保留在本机回环完成，然后长期运行 `pnpm start:remote`（等价于设置 `YANGCLOUD_REGISTRATION=closed YANGCLOUD_COOKIE_SECURE=1 YANGCLOUD_PUBLIC_HTTPS=1`）并启用指向该回环端口的 Serve。姿势非法值失败关闭，姿态摘要可在健康/认证状态读取。
 
 `node scripts/remote-access.mjs status --json` / `doctor --json` 只读核对健康/加固/初始化/Tailscale 与代理；`enable` 只在地址明确且不存在其他 Serve/Funnel 配置时设置精确目标，并从真实 HTTPS origin 核对响应头、关闭注册与 Secure Cookie；`disable` 只撤销可识别为自身目标且未启用手动 Funnel 的代理。映射可逆、无 schema 迁移、无新依赖，撤销后本地回环仍可运行；Tailscale 登录/ACL 与系统代理由外部管理。若客户端经系统代理 `ERR_CONNECTION_CLOSED`，只在对应服务 bypass 精确主机名（本机只改 Ethernet 并保留原 `*.local`、`169.254/16`；换网络需重新核对），不绕过证书/同源检查或公开 4310。见 [ADR-0026](../decisions/0026-remote-access-tailnet.md)。
 

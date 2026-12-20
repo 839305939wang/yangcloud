@@ -1,6 +1,6 @@
 # 测试策略
 
-> 2026-12-21 · v4.5.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
+> 2026-12-21 · v4.6.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
 
 ![发布与质量循环：版本演进、自动门槛、真实场景验收与证据留档](../diagrams/12-release-quality-loop.png)
 
@@ -19,11 +19,12 @@
 | 远程访问加固（v4.2） | `pnpm test:remote` = `tsx tests/remote-access.test.ts`（纳入 `pnpm verify`） | **1 项**独立真实 server 子进程、随机端口/临时数据目录、无效 provider key：纯配置与非法注册姿态失败关闭；健康/HSTS/防嵌/nosniff/CSP；空库首次 Setup Secure Cookie、登录、关闭注册 403、跨源退出拒绝。不调用模型 | 不验证公网 Funnel/NAT/多 tailnet/多位置；Live Tailscale 与真实 Chrome 验收另记 §3.3 |
 | 提示词辅助（v4.3） | `pnpm test:prompt` = `tsx tests/prompt-assist.test.ts`（纳入 `pnpm verify`） | **9 项：参数/上限与模型可用性、消息隔离/去外层围栏与 token/超时 clamp、流式成功独立记账不创建 Agent/Session/Event、非流式回退/估算价、空结果与 Gateway 失败不记账、内部超时与调用方取消不记账、真实路由认证 SSE 经加固 Gateway 无工具并记 `prompt_assist` 一次、HTTP 校验在 SSE 前 JSON 拒绝、上游错误 typed SSE 无 done/账本**；无效 key/脚本上游，不耗真实额度 | 不调用真实供应商、不评判生成内容事实正确性；真实模型/浏览器见验收报告；已记账后晚到的停止不能撤回 |
 | 架构透视（v4.5） | `pnpm test:architecture` = `tsx tests/architecture.test.ts`（纳入 `pnpm verify`） | **7 项**有界内存元数据、真实等待、元数据白名单、环/活跃淘汰、取消/TTL/64 工作区 LRU、模型调用只读投影/排行/桶/租户隔离；另有合同认证/窗口/隔离校验。隔离临时 DB、脚本化 fixture 或显式时钟，不调用真实模型 | 不验证持久历史、跨进程追踪、浏览器端到端或 APM；incomplete 不计通过；真实生产拓扑与 Chrome 交互另记 §3.6 |
+| 公网 FRP 入口（v4.6） | `pnpm test:frp` = `tsx tests/frp-access.test.ts`（纳入 `pnpm verify`） | **32 项**：origin/参数与帮助退出码、输出脱敏、本地姿态/权限的失败关闭、launchctl 状态解析及 enable/disable 拒绝/执行正负例、远端验收必要项。夹具或模拟系统调用，不调用真实模型、不访问外网 | 不自动部署远端 Caddy/frps、不验证证书轮换或任意网络；当前 Mac/VPS 的真机演练与 live HTTPS 单列 §3.7 |
 | 真实验收 | 独立会话、浏览器、终端记录，见验收报告与证据 | **v2.8 live：真实生产 UI 上传 1 张 PNG、持久显示，两轮真实模型：先识别图中内容，再仅凭历史图回答位置问题（第二轮无工具）；10 次模型调用/0.60 credits/56 事件。** 仅代表 OpenCode Go `deepseek-v4.1-flash`，非逐模型视觉基准。v2.7 live：同步中断真实 SIGKILL 恢复与 limit=2 三会话有界并发；v2.6 live：真实 SIGKILL 宿主进程后的卷抢救/断点续跑；v2.5 live：cloud Environment 装包/脚本/重建；v2.4 live：容器 Runtime 技能与文件；v2.3/v2.2 历史 | 不是每次提交都跑真实模型；只覆盖代表模型与场景；预算/用量按实跑快照 |
 | 界面/可访问性 | 真实浏览器、多视口 CDP 测量、axe-core 4.10.2 | 页面加载、视口溢出、组合框、焦点与结构性问题 | `incomplete` 不等于通过；v4.0.0 另以本机 Chrome 对上线构建在 1440×900 与 390×844 各跑 19 路由自有品牌/可见 DOM/标题/外链审计（旧品牌与外链 0、运行问题 0），仅两视口且不是 CI；未做人工读屏员全流程、跨浏览器全矩阵、v2.6 后端改动未新增 UI 版式 |
 | 文档可维护 | `pnpm docs:check` | 相对链接、可达性、围栏、图示 manifest/SVG/PNG、疑似密钥、归档标记 | 不验证论述或图片语义正确；需人工复核版本事实 |
 
-**提交前一次 `pnpm verify`，文档改动另跑 `pnpm docs:check`。** `verify` 顺序为 typecheck → test（29+9）→ test:runtime（15）→ test:media（5）→ test:terminal（2）→ test:remote（1）→ test:prompt（9）→ test:draft（10）→ test:architecture（7）→ arch → build；合计 **87 项自动测试**。v4.4 草稿编解码十项由 `tests/session-draft.test.ts` 纳入自动门槛；v4.4 离开守卫与草稿真实 Chrome 流程（桌面/手机分别 21/21 与 55/55）另见 §3.5，不计入自动门槛。v4.5 架构七项与合同探针属自动门槛；真实生产拓扑和 Chrome 23/24 项见 §3.6。v4.3 历史真实浏览器写作流程（各 26 项）见 §3.4。脚本化 Gateway 不耗真实额度；live 验收与模型调用单独留证，不能把自动套件里的脚本响应当真实推理。
+**提交前一次 `pnpm verify`，文档改动另跑 `pnpm docs:check`。** `verify` 当前顺序为 typecheck → test（29 契约 + 9 Skill）→ test:runtime（15）→ test:media（5）→ test:terminal（2）→ test:remote（1）→ test:frp（32）→ test:prompt（9）→ test:draft（10）→ test:architecture（7）→ arch → build；合计 **119 项自动测试**。v4.6 公网入口专项 32 项不花模型额度；v4.4 草稿编解码十项与 v4.5 架构七项仍纳入门槛，真实浏览器/公网验收另列。
 
 ## 2. 自动覆盖明细
 
@@ -99,9 +100,13 @@
 
 合同套件另加一项认证/窗口/隔离/敏感字段检查；其临时服务用无效 provider key，不调用模型。数据结构为进程内元数据环，不是持久化表、账单或 APM；真实 Chrome 链路见 §3.6。
 
+### 2.9 三十二项公网 FRP 入口检查（v4.6 新增）
+
+`pnpm test:frp`（`tests/frp-access.test.ts`）覆盖仅用 Node 内置依赖实现的 CLI：`status|doctor|enable|disable` 参数/帮助退出码与公开 origin 规范化、输出中不含认证材料的脱敏断言、本地私钥/配置权限与回环加固姿态的失败关闭、launchctl 输出的 loaded/running 解析、按实际 remote 检查条件拒绝不匹配配置且不调用启动，以及启用/停用所需条件与安全拒绝分支。它只读真实命令帮助或使用夹具，不调用供应商模型、不访问公网；`enable|disable` 的当前主机真机演练另见[验收报告](../verification/acceptance-report.md)与 §3.7。
+
 ## 3. 真实验收证据与规则
 
-- **v4.5 架构透视 live 与真实 Chrome（当前）**：见 §3.6；所有真实调用只代表所列代表模型与验收窗口，不能由拓扑节点推断全部模型质量或持久审计。
+- **v4.5 架构透视 live 与真实 Chrome（历史）**：见 §3.6；所有真实调用只代表所列代表模型与验收窗口，不能由拓扑节点推断全部模型质量或持久审计。
 - **v2.9 终端真实 live**：生产会话空闲，真实浏览器打开沙箱终端、连接并以浏览器按键输入 `pwd/id/hostname` 和写 `/data/console-terminal-v29-*.txt`；首次手动关连接出现错误回执暴露协议缺陷，修为显式 disconnect 帧并由服务端清理同步后回 `user_disconnected/workspace_synced=true`，重验绿色回执与审计 `term_72f9d80baa98e963aa339fb1`。随后真实模型 `opencode-go:deepseek-v4.1-flash`（只此代表）接受一轮提示，自主 Read 两个文件/Bash `id && pwd`，准确回报 `uid=1000(node)`、`/data` 与两文件内容；1 turn completed、2 模型请求/0.05 credits、17 事件、6 条聊天、无工具错误。`v2.9.0-terminal.json` 保留旧 lease 与失败历史，不把失败截图混为最终证据。
 - **v2.8 图片多模态自动与 live 分层**：`tests/media.test.ts` 5 项中，前 4 项为纯逻辑/工作区附件/进程内脚本化 Gateway HTTP，最后 1 项使用真实 Docker Runtime 与脚本化上游模拟多轮工具/图片；合计 55 项自动门槛见验收报告。live 验收在生产控制台会话上传真实 1100×680 PNG（38,850 字节），首轮真实模型可调用 Bash/Read/脚本分析文件后正确描述深蓝标题、字母与彩色图形；第二轮仅文本追问历史图片位置/方向，无工具且回答正确；含一次修复前真实 UI 持久图片未显示的缺陷（见 ADR-0021/验收报告）。它是端到端人工驱动＋机械观测证据，不是固定评测集，也没有证明所有模型/所有图片格式或抗恶意图像。
 - v2.7 真实模型 live：**同步中断恢复**在临时隔离服务用真实 Docker/OpenCode Go `deepseek-v4.1-flash`；第一轮发布后，第二轮在清卷后、复制前挂起，持久标记为空，真实 SIGKILL 后由新宿主从 canonical 恢复并完成，最终文件含保留首行与恢复标记。**有界并发**设置上限 2、三会话同时执行真实 Bash，189 次采样最大 running=2/queued=1，三 turn completed。详见 [同步中断 JSON](../evidence/v2.7.0-live-sync-interrupt-recovery.json)、[并发 JSON](../evidence/v2.7.0-live-bounded-concurrency.json) 与 [架构第 11 节](../architecture/sandbox-runtime.md)。避免与 v2.6 的“有权威标记、从卷抢救”混为同一场景。
@@ -143,13 +148,17 @@
 
 最终 axe-core 4.10.2 对四个真实状态（本地草稿已保存、放弃环境修改、放弃提示词辅助输入、注销确认）在两视口 `violations=[]`、passes 桌面/手机依次 **25/23/24/21**；`color-contrast` incomplete 节点桌面 **15/6/3/1**、手机 **8/3/3/1**，是未判定而非通过。真实浏览器结果不代表读屏员全流程或跨浏览器认证；原生 beforeunload 文案不可自定义，强杀/断电无保存保证，本地草稿是浏览器明文、无跨标签同步/过期清理。设计取舍与数据边界见 [ADR-0028](../decisions/0028-unsaved-work-local-drafts.md)，截图见[证据图册](./evidence-gallery.md)。
 
-### 3.6 v4.5.0 架构透视：生产内存快照、真实 Chrome 与 axe（当前）
+### 3.6 v4.5.0 架构透视：生产内存快照、真实 Chrome 与 axe（历史）
 
 最终构建在真实 Chrome 1440×900 与 390×844 分别通过 **23/23、24/24** 项（手机多一项画布可横滚检查），`issues`、未捕获运行异常、意外对话框空。报告 [桌面](../evidence/v4.5.0-architecture-desktop-report.json) / [手机](../evidence/v4.5.0-architecture-mobile-report.json)，按真实观察核对概览四统计、库存、拓扑观测节点/边、流光与 reduced-motion、窗口选择、节点指针与 Tab+Enter 操作、邻接跳转、节律/排行、会话轨迹链接、调用分页/搜索/类别与结果筛选。滚动和坐标只针对所列两视口；未做人工读屏员全流程。
 
 生产进程的真实只读 [15 分钟快照](../evidence/v4.5.0-architecture-live-overview.json)（2026-12-20T16:45:07.804Z）记录 34 次完成/0 错/0 取消/0 活跃、8 节点/7 边、60 桶、1 轨迹、模型 Flash 2 次 0.05 credits 与 Bash 1 次。它来自 OpenCode Go `deepseek-v4.1-flash` 实际执行一次 Bash `printf` 验收回合加认证 HTTP 采样；是内存快照，不是账本或逐模型基准。真实截图、源 JSON 与边界见[证据图册](./evidence-gallery.md)和[验收报告 §0](./acceptance-report.md)。
 
 axe-core 4.10.2 初测发现两处通用 `div` 图例带 `aria-label` 缺角色的 `aria-prohibited-attr`，改为 `role=group` 后复测，两视口默认与展开菜单均 `violations=[]`，通过规则桌面 31/34、手机 32/35。`color-contrast` incomplete 节点桌面默认/菜单 63/62、手机 32/34，属遮挡等未判定，**不当作通过**；也非跨浏览器/读屏认证。
+
+### 3.7 v4.6.0 公网 FRP HTTPS：可逆 CLI 演练与真实公网认证/SSE 验收（当前）
+
+最终 v4.6.0 构建的 5 份脱敏 JSON：最终 [doctor 通过](../evidence/v4.6.0-frp-cli-doctor-final.json) `healthy:true`；[真实 disable 演练](../evidence/v4.6.0-frp-cli-disable-drill.json) 停自有 LaunchAgent 后公网健康为 HTTP 502 而本机仍 200；[错误端口 enable 拒绝](../evidence/v4.6.0-frp-cli-enable-refusal.json) 在启动前失败关闭；[正确 enable 演练](../evidence/v4.6.0-frp-cli-enable-drill.json) 恢复自有代理；[公网 live 验收](../evidence/v4.6.0-frp-live-acceptance-v460.json) 10 步 12 项布尔检查全部通过、`failed:[]`，覆盖实际登录 Secure Cookie 属性、bootstrap、架构页/API、既有会话列表、SSE `: connected` 和注销后 401，且 `cookie_not_recorded:true`。这些是远程接入与登录层的真实请求验收，**本轮没有新增真实模型回合或浏览器自动化截图**，不把 v4.5 的 Chrome 结果冒作 v4.6；公网只有一个入口，受第三方 DNS、云主机、Caddy、FRP 与本机网络影响。
 
 ## 4. 自动校验的边界
 

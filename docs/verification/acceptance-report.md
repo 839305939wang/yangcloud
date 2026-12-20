@@ -1,8 +1,20 @@
-# 验收报告：v4.5.0 运行态架构透视 + v4.4.0 及更早版本历史记录
+# 验收报告：v4.6.0 可选公网 FRP HTTPS + v4.5.0 及更早版本历史记录
 
-> 最新事实：2026-12-21（Asia/Shanghai）· YangCloud **v4.5.0** · [文档中心](../README.md) · [ADR-0029](../decisions/0029-architecture-perspective.md) · [架构透视指南](../architecture/architecture-perspective.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部记录 v4.5.0 进程内架构透视的真实调用、拓扑交互与 axe 验收；v4.4.0 离开守卫/本地草稿、v4.3.0 AI 写作辅助及更早阶段保留为历史，其计数与 UI 不冒充当前。
+> 最新事实：2026-12-21（Asia/Shanghai）· YangCloud **v4.6.0** · [文档中心](../README.md) · [ADR-0030](../decisions/0030-frp-public-access.md) · [公网访问指南](../guide/public-access.md) · [FRP 公网入口运维](../operations/frp-public-access.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部记录 v4.6.0 公网 FRP HTTPS 的真实信任链、可逆 CLI 演练与公网认证/SSE 验收；v4.5.0 架构透视、v4.4.0 离开守卫/本地草稿、v4.3.0 AI 写作辅助及更早阶段保留为历史，其计数与 UI 不冒充当前。
 
-## 0. v4.5.0 架构透视：真实调用投影、可访问拓扑与有界旁路观测（当前）
+## 0. v4.6.0 可选公网 FRP HTTPS：两条加密段、可逆 CLI 与真实公网登录/SSE 验收（当前）
+
+**本轮交付的是可供外部访问的已加固公网 HTTPS 入口，不是匿名发布、应用内置 TLS、MFA、HA 或 SLA。** 公网地址 `https://47-93-83-205.sslip.io/` 由自有云主机 Caddy 443 以 ACME 公共证书终止浏览器 TLS，经 WSS443+mTLS 控制的 frps/frpc 隧道返回仍仅监听 `127.0.0.1:4310` 的加固应用。公网保留关闭自助注册、Secure Cookie、HSTS 与原有同源写校验；默认本机与 tailnet Serve 路径不变。见 [ADR-0030](../decisions/0030-frp-public-access.md)、[公网访问指南](../guide/public-access.md)、[FRP 公网入口运维](../operations/frp-public-access.md)。本轮未新增应用依赖、数据库表或模型能力。
+
+| 验证项 | 已观察结果 | 证据/说明 |
+|---|---|---|
+| 自动 FRP 专项 | `tests/frp-access.test.ts` **32 项通过**并纳入 `pnpm verify`：origin/参数/帮助退出码、输出脱敏、本地姿态和权限检查的失败关闭、launchctl 状态解析及 enable/disable 正负例、远端验收必要项。测试用夹具和模拟系统调用，不调用真实模型或访问外网 | [ADR-0030](../decisions/0030-frp-public-access.md)、[测试策略 §2.9](./test-strategy.md) |
+| 可逆 CLI 真机演练 | [最终 doctor](../evidence/v4.6.0-frp-cli-doctor-final.json) `ok:true,healthy:true`；[真实 disable](../evidence/v4.6.0-frp-cli-disable-drill.json) 后本机代理 LaunchAgent 卸载、loaded/running 为假，公网入口健康实际 HTTP **502**，本机健康仍 **200**；[错误端口拒绝](../evidence/v4.6.0-frp-cli-enable-refusal.json) 对不满足本地加固/初始化前提的端口返回失败，enable 在执行 LaunchAgent 启动前拒绝；[正确 enable](../evidence/v4.6.0-frp-cli-enable-drill.json) 后活动状态恢复、远端检查通过 | 4 份脱敏原始 JSON；CLI `status|doctor|enable|disable` 只管理本机自有 LaunchAgent，不代管远端服务，disable 不删数据/配置 |
+| 真实公网 HTTPS | [检查报告](../evidence/v4.6.0-frp-live-acceptance-v460.json) `passed:true,failed:[]`：**10 步、12 项布尔检查全部为真**（耗时 991 ms），覆盖实际健康/登录页、登录响应 Secure+HttpOnly+SameSite=Lax Cookie 属性、认证 bootstrap、架构页与 API、会话列表、SSE 200 `text/event-stream` 且收到 `: connected` 注释、同源匿名退出后 401；`cookie_not_recorded:true`。健康报告 `name:yangcloud,version:4.6.0`，注册关闭、HSTS 15552000、CSP、`X-Frame-Options:DENY` 生效 | [验收原始 JSON](../evidence/v4.6.0-frp-live-acceptance-v460.json)；测试只读列出既有空闲会话，不改会话内容、不调用模型、不重建生产库 |
+| 最终自动门槛 | `pnpm verify` exit 0：严格 TypeScript；Contract 29 + Skill 9 + Runtime 15 + Media 5 + Terminal 2 + Remote 1 + FRP 32 + Prompt 9 + Draft 10 + Architecture 7 = **119 项通过**；架构 **136 模块 / 136 节点 / 0 本地环 / 0 分层违规**，Vite 6.4.6 构建 **1918 modules**（主 JS `index-CIwvm5s1.js`、CSS `index-CtQhsqQ5.css`；仅 >500 kB chunk 提示） | `.research/verify-v460-final.log`（忽略的最终运行输出）、[ADR-0030](../decisions/0030-frp-public-access.md) |
+| 证据与边界 | v4.6.0 新增 **5 份脱敏 JSON**，证据目录累计 **141 原始文件 = 46 PNG + 52 JPEG + 43 JSON**（另 README 共 142）。本轮没有新增截图、真实模型回合或 Chrome 自动化流程；公网验收是单一当前 Mac/VPS/入口和真实 HTTPS 请求，CLI 演练只在当前 macOS，不能证明全部网络、浏览器、抗渗透或容灾。未交付自动证书续期监控、MFA、全局限速/WAF、HA、节点监控或流量治理；撤销公网入口还须按运维手册处理远端 Caddy/frps/凭据 | [证据索引](../evidence/README.md)、[证据图册](./evidence-gallery.md)、[边界与路线](../history/roadmap-and-limits.md) |
+
+## 0. v4.5.0 架构透视：真实调用投影、可访问拓扑与有界旁路观测（历史）
 
 **本轮交付的是 YangCloud 自有、运行时的只读架构透视，不是静态系统示意图、持久 APM 或完整分布式追踪。** `/architecture` 是第 19 个控制台路由，位于“可观测性”首项；`GET /api/console/architecture/overview?window=<秒>` 仅按当前控制台登录工作区读取。服务端在真实 HTTP、会话编排、部署调度、Runtime/工作区同步、模型网关上下行、工具结果与 Webhook 投递边界采集纯元数据，进程内有界保存，读取时按租户聚合；仅在窗口内实际观测到的节点/边出现。设计取舍见 [ADR-0029](../decisions/0029-architecture-perspective.md)，操作与统计口径见[架构透视指南](../architecture/architecture-perspective.md)。本轮未修改数据库 schema、模型路由、沙箱权限、账本或预算规则。
 

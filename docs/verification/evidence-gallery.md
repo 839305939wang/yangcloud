@@ -1,12 +1,27 @@
 # 证据图库
 
-> 2026-12-21 · v4.5.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-21 · v4.6.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **136 件原始证据 = 46 PNG + 52 JPEG + 38 JSON**；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **141 件原始证据 = 46 PNG + 52 JPEG + 43 JSON**；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.5.0 运行态架构透视：真实调用、节律、轨迹与调用流水（当前，真实 Chrome）
+## v4.6.0 可选公网 FRP HTTPS：脱敏 CLI 演练与真实公网认证/SSE 证据（当前，真实 JSON）
+
+本轮是公网入口与可逆启停的真实机器证据，**没有新增截图、模型调用或浏览器自动化**；公开入口 `https://47-93-83-205.sslip.io/` 与 v4.5 页面图不是同一验收，不将旧 Chrome 证据冒充本轮。以下 5 份均为脱敏后的原始 JSON：
+
+| 证据 | 实际验收 |
+|---|---|
+| [最终 doctor JSON](../evidence/v4.6.0-frp-cli-doctor-final.json) | 本机私有配置权限、来源/端口、本地加固与远端检查结果；`ok:true,healthy:true`，输出不含认证令牌、Cookie、口令或私钥。 |
+| [disable 真机演练 JSON](../evidence/v4.6.0-frp-cli-disable-drill.json) | 实际卸载自有 LaunchAgent 后 loaded/running 为假，公网健康 HTTP **502**、本机健康仍 **200**，证明隧道路径而非应用进程被停。 |
+| [错误端口 enable 拒绝 JSON](../evidence/v4.6.0-frp-cli-enable-refusal.json) | 端口 4999 不满足本地加固/初始化前提，`ok:false`，enable 在 launchctl 启动前拒绝；不是一次成功启用。 |
+| [enable 真机演练 JSON](../evidence/v4.6.0-frp-cli-enable-drill.json) | 正确配置下恢复自有 LaunchAgent，活动状态与远端必要检查通过；仅管理本机代理，不自动部署 Caddy/frps、不删数据。 |
+| [真实公网 HTTPS 验收 JSON](../evidence/v4.6.0-frp-live-acceptance-v460.json) | 10 步、12 项布尔检查全部为真，`passed:true,failed:[]`、耗时 991 ms。覆盖 health v4.6.0 姿态、登录页与 Secure HttpOnly SameSite=Lax Cookie 属性、认证 bootstrap、架构页/API、既有会话清单、SSE `text/event-stream` 的 `: connected` 帧与注销后 401；`cookie_not_recorded:true`。只读验收，不改会话、不调用模型。 |
+
+**信任链与限界**：自有 VPS 的 Caddy 443 终止浏览器 TLS（ACME 证书）；frpc 控制使用 WSS443 + 私有 CA 客户端证书双向校验（普通 7000 TCP 原型不作最终配置），隧道回到本机回环加固应用。关闭注册、Secure Cookie 与 HSTS 已实测，但互联网登录面仍没有应用 MFA/全局限速/WAF/HA；`sslip.io` 是第三方 DNS。CLI 真机演练只在当前 macOS，HTTPS 验收只覆盖当前 Mac/VPS/网络/入口；撤销必须按运维手册处理远端 Caddy、frps 与凭据，`disable` 仅停本机代理。详见 [ADR-0030](../decisions/0030-frp-public-access.md)、[公网访问指南](../guide/public-access.md)、[FRP 运维](../operations/frp-public-access.md)与[验收报告 §0](./acceptance-report.md)。
+
+## v4.5.0 运行态架构透视：真实调用、节律、轨迹与调用流水（历史，真实 Chrome）
+
 
 真实生产 v4.5.0 进程的 15 分钟只读 [原始快照](../evidence/v4.5.0-architecture-live-overview.json)（34 次完成、0 错/取消/活跃，8 节点 7 边、60 桶、1 会话轨迹；只代表该代表 Flash 回合与采样）。最终构建真实 Chrome 桌面 1440×900 **23/23**、手机 390×844 **24/24**，issues 空、外层溢出 0，手机拓扑画布在可聚焦容器内横滚。两视口 axe 复测 `violations=[]`（初测两条图例 `aria-prohibited-attr` 修为 `role=group`）；color-contrast incomplete 桌面默认/菜单 63/62、手机 32/34 节点，**不当作通过**。以下 11 张为最终构建的原始 JPEG，不是示意图或拼图。
 

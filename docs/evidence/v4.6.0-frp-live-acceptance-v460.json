@@ -1,0 +1,171 @@
+{
+  "base": "https://47-93-83-205.sslip.io",
+  "checked_at": "2026-12-20T23:38:19.782Z",
+  "steps": [
+    {
+      "name": "health",
+      "status": 200
+    },
+    {
+      "name": "login_page",
+      "status": 200
+    },
+    {
+      "name": "login",
+      "status": 200
+    },
+    {
+      "name": "bootstrap",
+      "status": 200
+    },
+    {
+      "name": "architecture_page",
+      "status": 200
+    },
+    {
+      "name": "session_list",
+      "status": 200
+    },
+    {
+      "name": "architecture_api",
+      "status": 200
+    },
+    {
+      "name": "sse",
+      "status": 200
+    },
+    {
+      "name": "logout",
+      "status": 200
+    },
+    {
+      "name": "after_logout",
+      "status": 401
+    }
+  ],
+  "health": {
+    "status": 200,
+    "version": "4.6.0",
+    "valid": true,
+    "secure_cookies": true,
+    "hsts": true,
+    "registration": "closed",
+    "headers": {
+      "hsts": "max-age=15552000",
+      "csp": true,
+      "frame": "DENY",
+      "nosniff": "nosniff",
+      "server": null,
+      "via": "1.1 Caddy"
+    }
+  },
+  "login_page": {
+    "status": 200,
+    "html": true,
+    "bytes": 463
+  },
+  "login": {
+    "status": 200,
+    "ok": true,
+    "sets_cookie": true,
+    "cookie_attrs": [
+      "max-age=2592000",
+      "path=/",
+      "expires=tue, 19 jan 2027 23:38:19 gmt",
+      "httponly",
+      "secure",
+      "samesite=lax"
+    ],
+    "has_secure": true,
+    "has_httponly": true,
+    "has_path": true,
+    "has_samesite_lax": true
+  },
+  "bootstrap": {
+    "status": 200,
+    "ok": true,
+    "authenticated": true,
+    "keys": [
+      "workspace",
+      "viewer",
+      "agents",
+      "environments",
+      "skills",
+      "memory_stores",
+      "models",
+      "models_meta",
+      "providers",
+      "recent_sessions",
+      "counts",
+      "generated_at"
+    ]
+  },
+  "architecture_page": {
+    "status": 200,
+    "is_html": true,
+    "bytes": 463
+  },
+  "session_list": {
+    "status": 200,
+    "ok": true,
+    "count": 1,
+    "total": 14,
+    "has_more": true,
+    "keys": [
+      "data",
+      "first_id",
+      "last_id",
+      "has_more",
+      "next_page",
+      "total"
+    ]
+  },
+  "session_id": "sess_b228d656b05c001a0cfe435e",
+  "session": {
+    "id": "sess_b228d656b05c001a0cfe435e",
+    "status": "idle",
+    "title": "v2.9.0 控制台终端 · 真实沙箱验收"
+  },
+  "architecture_api": {
+    "status": 200,
+    "ok": false,
+    "has_summary": true,
+    "nodes": 2,
+    "window": 60
+  },
+  "sse": {
+    "status": 200,
+    "content_type": "text/event-stream; charset=utf-8",
+    "cache_control": "no-cache, no-transform",
+    "headers_ms": 63,
+    "first_frame_ms": 64,
+    "connected_comment": true,
+    "first_line": ": connected"
+  },
+  "logout": {
+    "status": 200,
+    "ok": true
+  },
+  "after_logout": {
+    "status": 401,
+    "unauthorized": true
+  },
+  "cookie_not_recorded": true,
+  "checks": {
+    "health": true,
+    "posture": true,
+    "headers": true,
+    "login_page": true,
+    "login": true,
+    "bootstrap": true,
+    "architecture_page": true,
+    "session_list": true,
+    "architecture_api": true,
+    "sse": true,
+    "logout": true,
+    "after_logout": true
+  },
+  "passed": true,
+  "failed": [],
+  "elapsed_ms": 991
+}

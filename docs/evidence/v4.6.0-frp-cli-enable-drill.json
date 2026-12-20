@@ -1,0 +1,125 @@
+{
+  "command": "enable",
+  "checked_at": "2026-12-20T23:34:47.191Z",
+  "origin": "https://47-93-83-205.sslip.io",
+  "local_port": 4310,
+  "config_path": "/Users/mac/.config/yangcloud/frp/frpc.toml",
+  "plist_path": "/Users/mac/Library/LaunchAgents/com.yangcloud.frpc.plist",
+  "label": "com.yangcloud.frpc",
+  "frpc": {
+    "passed": true,
+    "checks": {
+      "private_config": true,
+      "wss_control": true,
+      "control_name_present": true,
+      "client_certificate_private": true,
+      "frps_token_configured": true,
+      "loopback_tunnel_target": true,
+      "tcp_proxy_named": true
+    },
+    "view": {
+      "server_addr": "frp.47-93-83-205.sslip.io",
+      "server_port": 443,
+      "protocol": "wss",
+      "server_name": "frp.47-93-83-205.sslip.io",
+      "local_port": 4310,
+      "remote_port": 4321,
+      "auth_token_configured": true,
+      "client_certificate_configured": true
+    }
+  },
+  "local": {
+    "url": "http://127.0.0.1:4310",
+    "checked_at": "2026-12-20T23:34:47.216Z",
+    "status": 200,
+    "reachable": true,
+    "version": "4.5.0",
+    "hardened": true,
+    "initialized": true,
+    "posture": {
+      "registration": "closed",
+      "registration_enabled": false,
+      "secure_cookies": true,
+      "hsts": true,
+      "valid": true
+    },
+    "registrationEnabled": false,
+    "checks": {
+      "health_200": true,
+      "hardened_posture": true,
+      "initialized_workspace": true
+    }
+  },
+  "launch": {
+    "loaded": true,
+    "running": true,
+    "pid": 68521,
+    "state": "running"
+  },
+  "actions": [
+    {
+      "action": "bootstrap",
+      "ok": true,
+      "status": 0,
+      "stderr": ""
+    }
+  ],
+  "remote": {
+    "origin": "https://47-93-83-205.sslip.io",
+    "url": "https://47-93-83-205.sslip.io/",
+    "checked_at": "2026-12-20T23:34:48.325Z",
+    "status": 200,
+    "health": {
+      "ok": true,
+      "status": "ok",
+      "name": "yangcloud",
+      "version": "4.5.0",
+      "time": "2026-12-20T23:34:48.047Z",
+      "uptime_s": 26244,
+      "remote_access": {
+        "registration": "closed",
+        "registration_enabled": false,
+        "secure_cookies": true,
+        "hsts": true,
+        "valid": true
+      }
+    },
+    "auth": {
+      "setupRequired": false,
+      "authenticated": false,
+      "registrationEnabled": false
+    },
+    "headers": {
+      "hsts": "max-age=15552000",
+      "frame": "DENY",
+      "nosniff": "nosniff",
+      "referrer": "no-referrer",
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+    },
+    "rootStatus": 200,
+    "authStatus": 200,
+    "writeStatus": 200,
+    "writeOk": true,
+    "writeCookieSecure": true,
+    "attempts": 1,
+    "checks": {
+      "https_origin": true,
+      "health_200": true,
+      "version_matches_local": true,
+      "upgrade_hsts": true,
+      "frame_deny": true,
+      "nosniff": true,
+      "csp_frame_ancestors_none": true,
+      "registration_closed": true,
+      "secure_cookies_declared": true,
+      "setup_completed": true,
+      "root_status_200": true,
+      "auth_status_200": true,
+      "same_origin_anonymous_write_reached": true,
+      "write_clear_cookie_secure": true
+    },
+    "passed": true
+  },
+  "active": true,
+  "ok": true
+}

@@ -1,0 +1,82 @@
+{
+  "command": "disable",
+  "checked_at": "2026-12-20T23:34:35.860Z",
+  "origin": "https://47-93-83-205.sslip.io",
+  "local_port": 4310,
+  "config_path": "/Users/mac/.config/yangcloud/frp/frpc.toml",
+  "plist_path": "/Users/mac/Library/LaunchAgents/com.yangcloud.frpc.plist",
+  "label": "com.yangcloud.frpc",
+  "frpc": {
+    "passed": true,
+    "checks": {
+      "private_config": true,
+      "wss_control": true,
+      "control_name_present": true,
+      "client_certificate_private": true,
+      "frps_token_configured": true,
+      "loopback_tunnel_target": true,
+      "tcp_proxy_named": true
+    },
+    "view": {
+      "server_addr": "frp.47-93-83-205.sslip.io",
+      "server_port": 443,
+      "protocol": "wss",
+      "server_name": "frp.47-93-83-205.sslip.io",
+      "local_port": 4310,
+      "remote_port": 4321,
+      "auth_token_configured": true,
+      "client_certificate_configured": true
+    }
+  },
+  "local": {
+    "url": "http://127.0.0.1:4310",
+    "checked_at": "2026-12-20T23:34:35.880Z",
+    "status": 200,
+    "reachable": true,
+    "version": "4.5.0",
+    "hardened": true,
+    "initialized": true,
+    "posture": {
+      "registration": "closed",
+      "registration_enabled": false,
+      "secure_cookies": true,
+      "hsts": true,
+      "valid": true
+    },
+    "registrationEnabled": false,
+    "checks": {
+      "health_200": true,
+      "hardened_posture": true,
+      "initialized_workspace": true
+    }
+  },
+  "launch": {
+    "loaded": true,
+    "running": true,
+    "pid": 67704,
+    "state": "running"
+  },
+  "actions": [
+    {
+      "action": "bootout",
+      "ok": true,
+      "status": 0,
+      "stderr": ""
+    }
+  ],
+  "launch_after": {
+    "loaded": false,
+    "running": false,
+    "pid": null,
+    "state": "not_loaded"
+  },
+  "active": false,
+  "remote_after_disable": {
+    "origin": "https://47-93-83-205.sslip.io",
+    "url": "https://47-93-83-205.sslip.io/",
+    "checked_at": "2026-12-20T23:34:36.010Z",
+    "passed": false,
+    "error": "/api/health HTTP 502"
+  },
+  "ok": true
+}

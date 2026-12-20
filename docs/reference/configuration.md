@@ -4,6 +4,8 @@
 
 **没有外部配置中心，也不自动加载 .env 文件。** 所有运行时配置通过启动进程的环境变量注入；业务配置（Agent、环境、Skill、记忆库、模板实例、Webhook、模型选择、预算等）来自控制台或 API，保存在 `data/yangcloud.db`。Secrets 只从进程环境或本机凭据文件读取，绝不通过 API 返回。
 
+**v4.6.0 公网 FRP 不增加应用环境变量、数据库表或依赖**：它复用同一 `pnpm start:remote` 的关闭注册、Secure Cookie、HSTS 姿态，由云主机 Caddy 以公共 ACME 证书终止 TLS、frps/frpc 隧道回到仍只回环监听的 `127.0.0.1:4310`；本机 `node scripts/frp-access.mjs status|doctor|enable|disable` 只读/管理自己的 macOS LaunchAgent，不打印密码/令牌/Cookie/私钥。实际配置文件、证书/密钥存放、远端拓扑与撤销轮换见[公网访问指南](../guide/public-access.md)及[FRP 运维](../operations/frp-public-access.md)；不要将「加 FRP」误认为应用内置 TLS、全局限速/WAF、MFA 或 HA。
+
 **v2.8.0 多模态相关限制是代码常量，不是新环境变量**：入站 JSON 仍 4 MiB，宿主模型网关请求体上限 64 MiB，单图原文件 ≤7,864,320 字节、宽高 ≤8000、每请求 60 图/32 MiB 共享历史预算、Base64 文本 ≤10,485,760 字符；图片原文件持久在 `data/attachments/<workspace_id>/<file_id>.bin`，备份 `data/` 时必须包含。无附件删除/GC 配置项，不支持音频/视频/文档/远程 URL；`modalities.input` 与模型配置来自目录而非 env。
 
 > **v2.9.0 终端配置**：上述三项终端上限只在宿主 HTTP/WS 服务读；终端 IO 不写请求日志，`terminal_sessions` 只存大小与字节计数/原因，不改变 provider 密钥只留宿主的约束。终端使用与 Runtime 工具相同的 uid 1000 环境权限；不是命令白名单或强多租户边界，详见[终端架构](../architecture/console-terminal.md)与[ADR-0022](../decisions/0022-console-sandbox-terminal.md)。
@@ -98,7 +100,7 @@ node scripts/remote-access.mjs doctor
 node scripts/remote-access.mjs disable
 ```
 
-环境变量从 shell、进程管理器或容器 Secret 注入，仓库没有自动 `.env` 加载，也不会打印密钥。`start:remote` 等价于 `YANGCLOUD_REGISTRATION=closed YANGCLOUD_COOKIE_SECURE=1 YANGCLOUD_PUBLIC_HTTPS=1 pnpm start`；普通 `pnpm start` 默认 open 且不自动启用 Cookie Secure/HSTS。优先用 Tailscale Serve 仅 tailnet 入口，远程设备需登录同一 tailnet 且受 ACL 授权；不启用 Funnel。应用不自行终止 TLS、不做 ACME、全局限速或 WAF；若将来另用反向代理，必须保留正确 `Host`/同源 Origin 与 SSE 不缓冲，自行负责互联网暴露策略，不能仅靠新增环境变量宣称公网安全。健康 `GET /api/health` 与登录状态只公开不含秘密的 `remote_access{registration,registration_enabled,secure_cookies,hsts,valid}`，`POST /api/auth/register` 关闭时 403。默认实例是单进程，不要直接当多副本无状态服务扩缩。
+环境变量从 shell、进程管理器或容器 Secret 注入，仓库没有自动 `.env` 加载，也不会打印密钥。`start:remote` 等价于 `YANGCLOUD_REGISTRATION=closed YANGCLOUD_COOKIE_SECURE=1 YANGCLOUD_PUBLIC_HTTPS=1 pnpm start`；普通 `pnpm start` 默认 open 且不自动启用 Cookie Secure/HSTS。远程可选用 Tailscale Serve 仅 tailnet 入口（远程设备需登录同一 tailnet 且受 ACL 授权；不启用 Funnel），或 v4.6.0 的公网 FRP HTTPS 入口（云主机 Caddy ACME→回环 frps→本机 frpc；frpc 控制经 WSS+mTLS，本机 `frp-access.mjs` 只管理自有 LaunchAgent，见[公网访问指南](../guide/public-access.md)与 [ADR-0030](../decisions/0030-frp-public-access.md)）。此入口不新增应用环境变量或内置 TLS/全局限速/WAF。应用不自行终止 TLS、不做 ACME、全局限速或 WAF；若将来另用反向代理，必须保留正确 `Host`/同源 Origin 与 SSE 不缓冲，自行负责互联网暴露策略，不能仅靠新增环境变量宣称公网安全。健康 `GET /api/health` 与登录状态只公开不含秘密的 `remote_access{registration,registration_enabled,secure_cookies,hsts,valid}`，`POST /api/auth/register` 关闭时 403。默认实例是单进程，不要直接当多副本无状态服务扩缩。
 
 ## 5. 日志轮转与清理
 

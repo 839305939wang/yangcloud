@@ -1,7 +1,8 @@
 # 远程访问运行手册：从本地初始化到手机 tailnet HTTPS
+> **v4.6.0 范围说明**：本页只讲 v4.2.0 Tailscale Serve 仅 tailnet 路径；v4.6.0 另有独立可选的[公网 FRP HTTPS 入口](./public-access.md)与[运维手册](../operations/frp-public-access.md)，由云主机 Caddy 的 ACME 公共证书终止浏览器 TLS，FRP 控制经 WSS+mTLS，frpc 只管理本机自有 LaunchAgent。本页旧文中“仅 tailnet/唯一方式/不启用公网隧道/FRP”均只限本 Tailscale 路径，不再排除 v4.6.0 的已文档化入口。
 > YangCloud v4.2.0 · 2026-12-20。本文把 v4.2.0 的 Tailscale Serve 仅 tailnet 远程入口串成可执行流程，覆盖初始化、启用、终端验证、手机访问、代理排障和回退；设计依据与完整验收以 [ADR-0026](../decisions/0026-remote-access-tailnet.md) 和 [运行手册 §1.2](../operations/runbook.md) 为准，返回 [文档首页](../README.md)。
 
-适用对象是运行 YangCloud 的主机管理员和要在手机上使用控制台的工作区用户。**默认且唯一受支持的远程方式**是：主机上的 YangCloud 只监听 `127.0.0.1:4310`，用加固姿态启动；Tailscale Serve 在同一 tailnet 内提供 HTTPS，终止 TLS 后代理回环 HTTP。不要把 4310 映射到公网，不要启用 Tailscale Funnel，不要用端口转发、DDNS、FRP 或公共隧道替代。若你只需要本机使用，不需要本文任何 Serve 步骤。
+适用对象是运行 YangCloud 的主机管理员和要在手机上使用控制台的工作区用户。**本页 Tailscale 路径的远程方式**是：主机上的 YangCloud 只监听 `127.0.0.1:4310`，用加固姿态启动；Tailscale Serve 在同一 tailnet 内提供 HTTPS，终止 TLS 后代理回环 HTTP。不要把 4310 直接映射公网，不要启用 Tailscale Funnel，不要用端口转发、DDNS 或明文 FRP 替代这条 tailnet 路径；需要公网访问时改按 v4.6.0 的[公网 FRP HTTPS 指南](./public-access.md)操作。若你只需要本机使用，不需要本文任何 Serve 步骤。
 
 ## 1. 开始前核对前提与信任边界
 
@@ -201,7 +202,7 @@ node scripts/remote-access.mjs disable
 这是**特定 macOS/Chrome/代理配置下的观察与修复**，不是所有客户端都必须改代理，也不代表加一条 bypass 能修 DNS/证书/ACL 故障。遇到同类症状时：先用 `curl` 或关闭代理的浏览器对照确认是代理路径问题，再只给正在使用的网络服务和精确 `https://<你的 MagicDNS 名称>` 加例外（macOS 的系统设置网络代理详情里可维护忽略的主机）；保留原有最小例外，不要用大范围通配、不要临时关闭系统防火墙/全局 TLS 验证，更不要把 `YANGCLOUD_PUBLIC_HTTPS=0` 或 Funnel 当修复。换 Wi-Fi、蜂窝、其他 macOS 版本、公司代理或其他设备都需要独立验证；无法 bypass 时使用直连/支持的客户端网络，或者留在本机使用。
 
 ## 8. 安全边界与不支持的能力
-- **不开放公网。** 仅 tailnet Serve；严禁 Funnel、路由器 4310 端口转发、公网 NAT/DDNS、FRP 或公共 relay。Tailscale 账号、控制面、主机本地管理员本身是信任根；本方案不把它们替换成零信任平台。
+- **这条 Tailscale 路径不开放公网。** 仅 tailnet Serve；严禁 Funnel、路由器 4310 端口转发、公网 NAT/DDNS 或公共 relay。需要公网时采用 v4.6.0 自己的[公网 FRP HTTPS 入口](./public-access.md)：云主机 Caddy ACME→回环 frps→本机 frpc，WSS+mTLS 控制、不裸露 7000，不将 Tailscale Funnel 或无证书隧道当替代。Tailscale 账号、控制面、主机本地管理员本身是信任根；本方案不把它们替换成零信任平台。
 - **应用不做 TLS、不处理证书。** Tailscale 终止 TLS 1.3/HTTP2 后回环 HTTP；应用安全头/Cookie 姿态须由启动环境变量开启。不要把自签 HTTPS 或任意反向代理当作已支持替代；将来额外代理必须保留 HTTPS、正确 Host/Origin、安全头、SSE 无缓冲，当前未实现自动检测。
 - **没有应用多因素、密码找回或成员自助。** 控制台无找回密码、修改密码、MFA、邀请或管理员审批界面；注册关闭后 `/api/auth/register` 403 `registration_disabled`，登录页没有注册入口是预期。已有成员如何配置属于部署运营，不是本页发明一个 UI。登录锁定 5 次/5 分钟只降低在线猜测速度，不能阻止已入网设备访问登录页。
 - **没有细粒度 RBAC/审计报表。** 所有者/成员是展示身份；没有可配置角色矩阵、跨工作区查看、请求体审计或日志导出 UI。Tailscale ACL 控制设备/用户能否到 4310，不等于 YangCloud 内项目权限。

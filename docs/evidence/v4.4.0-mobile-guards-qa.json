@@ -1,0 +1,436 @@
+{
+  "feature": "unsaved-work-protection",
+  "version": "4.4.0",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "prefix": "v44-guards-mobile",
+  "generatedAt": "2026-12-20T15:22:08.568Z",
+  "issues": [],
+  "steps": {
+    "templates": true,
+    "environments": true,
+    "nativeBeforeUnloadDialog": [
+      {
+        "type": "beforeunload",
+        "message": ""
+      }
+    ],
+    "beforeunload": true,
+    "skills-memory": true,
+    "deploy-webhook-apikey": true,
+    "newSessionSecondDialogs": [
+      "新建会话\n\n选择一位智能体和执行环境，之后就可以在聊天框里布置任务了。\n\n选择智能体\n*\nv2.6.0 cra h recovery drill V26DRILL_mxvj9ztu\nDeepSeek V4.1 Fla h 1214\n真实宿主 SIGKILL 与沙箱卷抢救验收智能体\nEnvironment 生命周期验收 Agent v2.5\nDeepSeek V4.1 Fla h 1214\n受控实机验收：真实 Environment 包安装、 etup/ tartup 与 /data 恢复。\n沙箱运行时验收 · v2.4\nDeepSeek V4.1 Fla h 1214\n通过真实模型验证沙箱内工具执行、Skill 文件安装与模型网关。\n发布说明编辑 · Skill 验收\nDeepSeek V4.1 Fla h 1214\n仅用于把零散变更整理为发布说明，并在匹配任务中按需激活绑定技能。\nFixProof 修复工程师 · billing-retry\nDeepSeek V4.1 Fla h 1214\nFixProof 的一次性修复代理，只在该案例的隔离会话里工作。\n客服知识库助手\nDeepSeek V4.1 Fla h 1214\n检索提供的产品文档与客服政策，生成带出处的客户回复、内部备注与知识库缺口清单。\n项目推进经理 · 官网发布验收\nDeepSeek V4.1 Fla h 1214\n把月份或季度目标拆成里程碑、RACI、依赖、风险台账、验收标准与简洁周报。\n数据分析师\nDeepSeek V4.1 Fla h 1214\n把 CSV 与业务问题转化为可复现的分析脚本、指标和清晰结论。\nDeepSeek 官方接入验收\nDeepSeek-V4.1-Fla h\nDeepSeek 官方模型最小可用性验收用智能体，可保留供复测。\n全栈工程师\nDeepSeek V4.1 Fla h 1214\n从零搭建、修改并验证你的产品与代码。\n产品研究员\nQwen3.8 Max\n把模糊的问题变成有证据、有结论的研究报告。\n每个智能体有独立的模型、系统提示词与工具权限。\n会话标题\n可以留空；之后也能在会话里重命名。\n执行环境\n通用开发环境（默认）\n1 CPU\n1536 MB 内存\n120 秒超时 / 命令\n可联网\nyangcloud- andbox:late t\n记忆库（可选）\n不使用记忆库\n智能体会读取这里保存的长期偏好与事实。\nCredit  预算\n限制本次会话的开销\n超过上限时自动停止\n创建后，在会话里发送第一条消息才会开始执行。模型按目录单价结算（1 Credit = $0.01 USD），工具在隔离的 Docker 沙箱中运行。\n已选择 v2.6.0 cra h recovery drill V26DRILL_mxvj9ztu · DeepSeek V4.1 Fla h 1214 · 6 种工具\n就绪\n取消\n创建并开始",
+      "放弃新建会话的修改？\n已选择的智能体、环境、记忆库、标题或预算还没有用于创建会话。关闭后这些选择会丢失。\n取消\n放弃选择并关闭"
+    ],
+    "newSessionSecondButtons": [
+      {
+        "t": "取消",
+        "disabled": false,
+        "rects": 1,
+        "inert": false
+      },
+      {
+        "t": "创建并开始",
+        "disabled": false,
+        "rects": 1,
+        "inert": false
+      },
+      {
+        "t": "取消",
+        "disabled": false,
+        "rects": 1,
+        "inert": false
+      },
+      {
+        "t": "放弃选择并关闭",
+        "disabled": false,
+        "rects": 1,
+        "inert": false
+      }
+    ],
+    "newSessionAfterDiscard": [],
+    "new-session": true,
+    "session-rename": true,
+    "agent-route": true,
+    "prompt-assistant": true,
+    "logoutStatus": {
+      "setupRequired": false,
+      "authenticated": false,
+      "registrationEnabled": false
+    },
+    "reloginStatus": {
+      "setupRequired": false,
+      "authenticated": true,
+      "registrationEnabled": false,
+      "user": {
+        "id": "usr_66e4a95e58d3d76ac6846e18",
+        "username": "admin",
+        "displayName": "YangCloud 管理员"
+      },
+      "workspace": {
+        "id": "ws_local",
+        "name": "YangCloud 工作空间"
+      },
+      "workspaces": [
+        {
+          "id": "ws_local",
+          "name": "YangCloud 工作空间",
+          "role": "owner"
+        }
+      ]
+    },
+    "agentsAfterRelogin": 11,
+    "logout-relogin": true
+  },
+  "checks": {
+    "templateOpened": true,
+    "templateEdited": true,
+    "templateCloseGuarded": true,
+    "templateDiscardNoAgent": true,
+    "envCleanCancelImmediate": true,
+    "envEdited": true,
+    "envCancelGuarded": true,
+    "envCancelKeepsEdit": true,
+    "envEscGuarded": true,
+    "envEscCancelKeepsEdit": true,
+    "envBackdropGuarded": true,
+    "envBackdropCancelKeepsEdit": true,
+    "envXGuarded": true,
+    "envDiscardClosed": true,
+    "envDiscardNoCreate": true,
+    "beforeUnloadPrompted": true,
+    "beforeUnloadStayedWithEdit": true,
+    "skillXGuarded": true,
+    "skillDiscardNoCreate": true,
+    "memoryStoreXGuarded": true,
+    "memoryStoreDiscardNoCreate": true,
+    "memoryEntryOpened": true,
+    "memoryEntryXGuarded": true,
+    "memoryEntryDiscardClosed": true,
+    "deploymentXGuarded": true,
+    "deploymentDiscardNoCreate": true,
+    "webhookXGuarded": true,
+    "webhookDiscardNoCreate": true,
+    "apiKeyXGuarded": true,
+    "apiKeyDiscardNoCreate": true,
+    "newSessionCleanCancelImmediate": true,
+    "newSessionTitleEdited": true,
+    "newSessionXGuarded": true,
+    "newSessionCancelKeepsTitle": true,
+    "newSessionDiscardNoCreate": true,
+    "renameEdited": true,
+    "renameCancelGuarded": true,
+    "renameDiscardKeepsServerTitle": true,
+    "agentRouteGuarded": true,
+    "agentRouteStayed": true,
+    "agentRouteCancelKeepsEdit": true,
+    "agentRouteEscKeepsEdit": true,
+    "agentRouteConfirmedLeaves": true,
+    "agentRouteDiscardNoCreate": true,
+    "promptOpened": true,
+    "promptBriefEdited": true,
+    "promptXGuarded": true,
+    "promptCancelKeepsBrief": true,
+    "promptFooterCancelGuarded": true,
+    "promptDiscardClearsBrief": true,
+    "logoutDirtyGuarded": true,
+    "logoutCancelKeepsWork": true,
+    "logoutConfirmLeavesConsole": true,
+    "realLoginRestoresConsole": true,
+    "reloginNoCreatedAgent": true
+  },
+  "notes": {
+    "templateOpened": [
+      "使用「事故复盘指挥官」\n\n先创建你自己的专属智能体，再进入会话向导确认首项任务。\n\n事故复盘指挥官\n从日志到时间线、根因假设、整改与无责复盘。\n运维保障\n智能体名称\n*\n这是你工作区里的 Agent 名称，之后可以在智能体编辑页修改。\n默认模型\n*\nDeepSeek V4.1 Fla h 1214 · OpenCode Go\n可以在创建后改成任意可用模型。模板的提示词与工具边界不依赖某个特定模型。\n6 种工具：Ba h / Read / Write / Edit / Glob / Grep\n不附加额外技能\n没有遥测证据时只列待验证假设\n 会话向导会自动预填这条首项任务\n\n请基于 /work pace 中的事故资料做一次无责复盘：先列出你实际找到的日志/事件文件并报告缺失的数据；用证据重建带时区和出处的时间线、影响、触发因素、根因与促成因素，区分事实和假设；提出按优先级排序、可验证的整改与演练计划。完整报告写到 /work pace/po tmortem.md。不要编造日志、指标或未提供的生产访问能力。\n\n只会在当前工作区创建 1 个可编辑 Agent 和 1 条准备就绪的任务，不会自动调用模型或消耗 Credit 。你可以在会话向导里调整环境、预算后再发送。\n取消\n创建智能体并准备任务"
+    ],
+    "templateEdited": "QA 模板定制草稿",
+    "templateCloseGuarded": [
+      "使用「事故复盘指挥官」\n\n先创建你自己的专属智能体，再进入会话向导确认首项任务。\n\n事故复盘指挥官\n从日志到时间线、根因假设、整改与无责复盘。\n运维保障\n智能体名称\n*\n这是你工作区里的 Agent 名称，之后可以在智能体编辑页修改。\n默认模型\n*\nDeepSeek V4.1 Fla h 1214 · OpenCode Go\n可以在创建后改成任意可用模型。模板的提示词与工具边界不依赖某个特定模型。\n6 种工具：Ba h / Read / Write / Edit / Glob / Grep\n不附加额外技能\n没有遥测证据时只列待验证假设\n 会话向导会自动预填这条首项任务\n\n请基于 /work pace 中的事故资料做一次无责复盘：先列出你实际找到的日志/事件文件并报告缺失的数据；用证据重建带时区和出处的时间线、影响、触发因素、根因与促成因素，区分事实和假设；提出按优先级排序、可验证的整改与演练计划。完整报告写到 /work pace/po tmortem.md。不要编造日志、指标或未提供的生产访问能力。\n\n只会在当前工作区创建 1 个可编辑 Agent 和 1 条准备就绪的任务，不会自动调用模型或消耗 Credit 。你可以在会话向导里调整环境、预算后再发送。\n取消\n创建智能体并准备任务",
+      "放弃模板定制修改？\n修改后的智能体名称或默认模型还没有用于创建智能体。关闭后这些修改会丢失；尚未创建任何智能体。\n取消\n放弃修改并关闭"
+    ],
+    "envCancelGuarded": [
+      "新建环境\n\n这些设置会用于新建的会话；已有会话继续使用自己的环境记录。\n\n名称\n*\nDocker 镜像\n*\n必须在本机 Docker 中已经存在；可填写 tag。\n说明\nCPU 核数\n*\n内存 (MB)\n*\n命令超时 (秒)\n*\n沙箱出网\n允许出网\n可安装依赖、访问网页\n禁用出网\n只看本地文件，更隔离\n禁用后，沙箱内既不能联网，也不能连接宿主机 Model Gateway，因此无法开始需要模型调用的新轮次；已有文件保留。\nEnvironment 配置\n声明包清单与生命周期脚本；所有命令都在会话沙箱里执行，不在宿主运行。\nAPT 包\n每行或逗号分隔一个包名，如 jq\nPip 包\nPython 包规格，如 reque t ==2.32.3\nNPM 全局包\n全局安装的 npm 包，如 type cript@5.7.2\nSetup  cript\n首次创建沙箱时安装包后执行一次，10 分钟超时；失败会阻止 Se ion 启动。\nStartup  cript\n每次沙箱启动（含暂停恢复）时执行，5 分钟超时；失败只记录提示，不阻断任务且本次不重试。\n设为默认环境新建会话时会被预先选中。\n取消\n创建环境",
+      "放弃未保存的环境修改？\n镜像、资源配置、依赖包或初始化脚本还有尚未保存的修改。本次修改会丢失，但不会影响已有会话。\n取消\n放弃修改并关闭"
+    ],
+    "envEscGuarded": [
+      "新建环境\n\n这些设置会用于新建的会话；已有会话继续使用自己的环境记录。\n\n名称\n*\nDocker 镜像\n*\n必须在本机 Docker 中已经存在；可填写 tag。\n说明\nCPU 核数\n*\n内存 (MB)\n*\n命令超时 (秒)\n*\n沙箱出网\n允许出网\n可安装依赖、访问网页\n禁用出网\n只看本地文件，更隔离\n禁用后，沙箱内既不能联网，也不能连接宿主机 Model Gateway，因此无法开始需要模型调用的新轮次；已有文件保留。\nEnvironment 配置\n声明包清单与生命周期脚本；所有命令都在会话沙箱里执行，不在宿主运行。\nAPT 包\n每行或逗号分隔一个包名，如 jq\nPip 包\nPython 包规格，如 reque t ==2.32.3\nNPM 全局包\n全局安装的 npm 包，如 type cript@5.7.2\nSetup  cript\n首次创建沙箱时安装包后执行一次，10 分钟超时；失败会阻止 Se ion 启动。\nStartup  cript\n每次沙箱启动（含暂停恢复）时执行，5 分钟超时；失败只记录提示，不阻断任务且本次不重试。\n设为默认环境新建会话时会被预先选中。\n取消\n创建环境",
+      "放弃未保存的环境修改？\n镜像、资源配置、依赖包或初始化脚本还有尚未保存的修改。本次修改会丢失，但不会影响已有会话。\n取消\n放弃修改并关闭"
+    ],
+    "envBackdropGuarded": [
+      "新建环境\n\n这些设置会用于新建的会话；已有会话继续使用自己的环境记录。\n\n名称\n*\nDocker 镜像\n*\n必须在本机 Docker 中已经存在；可填写 tag。\n说明\nCPU 核数\n*\n内存 (MB)\n*\n命令超时 (秒)\n*\n沙箱出网\n允许出网\n可安装依赖、访问网页\n禁用出网\n只看本地文件，更隔离\n禁用后，沙箱内既不能联网，也不能连接宿主机 Model Gateway，因此无法开始需要模型调用的新轮次；已有文件保留。\nEnvironment 配置\n声明包清单与生命周期脚本；所有命令都在会话沙箱里执行，不在宿主运行。\nAPT 包\n每行或逗号分隔一个包名，如 jq\nPip 包\nPython 包规格，如 reque t ==2.32.3\nNPM 全局包\n全局安装的 npm 包，如 type cript@5.7.2\nSetup  cript\n首次创建沙箱时安装包后执行一次，10 分钟超时；失败会阻止 Se ion 启动。\nStartup  cript\n每次沙箱启动（含暂停恢复）时执行，5 分钟超时；失败只记录提示，不阻断任务且本次不重试。\n设为默认环境新建会话时会被预先选中。\n取消\n创建环境",
+      "放弃未保存的环境修改？\n镜像、资源配置、依赖包或初始化脚本还有尚未保存的修改。本次修改会丢失，但不会影响已有会话。\n取消\n放弃修改并关闭"
+    ],
+    "envXGuarded": [
+      "新建环境\n\n这些设置会用于新建的会话；已有会话继续使用自己的环境记录。\n\n名称\n*\nDocker 镜像\n*\n必须在本机 Docker 中已经存在；可填写 tag。\n说明\nCPU 核数\n*\n内存 (MB)\n*\n命令超时 (秒)\n*\n沙箱出网\n允许出网\n可安装依赖、访问网页\n禁用出网\n只看本地文件，更隔离\n禁用后，沙箱内既不能联网，也不能连接宿主机 Model Gateway，因此无法开始需要模型调用的新轮次；已有文件保留。\nEnvironment 配置\n声明包清单与生命周期脚本；所有命令都在会话沙箱里执行，不在宿主运行。\nAPT 包\n每行或逗号分隔一个包名，如 jq\nPip 包\nPython 包规格，如 reque t ==2.32.3\nNPM 全局包\n全局安装的 npm 包，如 type cript@5.7.2\nSetup  cript\n首次创建沙箱时安装包后执行一次，10 分钟超时；失败会阻止 Se ion 启动。\nStartup  cript\n每次沙箱启动（含暂停恢复）时执行，5 分钟超时；失败只记录提示，不阻断任务且本次不重试。\n设为默认环境新建会话时会被预先选中。\n取消\n创建环境",
+      "放弃未保存的环境修改？\n镜像、资源配置、依赖包或初始化脚本还有尚未保存的修改。本次修改会丢失，但不会影响已有会话。\n取消\n放弃修改并关闭"
+    ],
+    "beforeUnloadPrompted": [
+      {
+        "type": "beforeunload",
+        "message": ""
+      }
+    ],
+    "beforeUnloadStayedWithEdit": {
+      "value": "QA 刷新保护环境",
+      "path": "http://127.0.0.1:4310/environments"
+    },
+    "skillXGuarded": [
+      "新建技能\n\n创建第一份 SKILL.md 快照。可在线编写，也可导入 ZIP 或技能目录。\n\n在线编写\n上传技能包\n展示标题\n*\n显示在控制台；创建后不可更改。\n模型识别名\n*\n来自 SKILL.md frontmatter.name；小写字母、数字、- 或 _，创建后不可更改。\n触发描述\n*\n模型据此判断任务是否需要激活该技能；写明能力边界与典型触发场景。\nSKILL.md 正文\n*\n支持 Markdown。模型只会先看到名称与触发描述；调用 Skill 后才读取这里的完整步骤。\n控制台会生成  kill-name/SKILL.md 并以 multipart 裸文件树提交；需要附带脚本、参考资料或模板时，请使用上传技能包。\n取消\n创建技能",
+      "放弃未保存的技能内容？\n标题、触发描述、SKILL.md 正文或待上传的技能包还没有提交。关闭后本次输入会丢失，不会影响已有版本。\n取消\n放弃内容并关闭"
+    ],
+    "memoryStoreXGuarded": [
+      "新建记忆库\n\n用一句话说明这个记忆库保存的是哪一类长期信息。\n\n名称\n*\n说明\n取消\n创建记忆库",
+      "放弃未保存的记忆库修改？\n记忆库的名称或说明还没有保存。关闭后本次修改会丢失，已有记忆不受影响。\n取消\n放弃修改并关闭"
+    ],
+    "memoryEntryOpened": [
+      "添加记忆\n\n保存到「个人偏好」。写成可以独立理解的完整句子。\n\n记忆内容\n*\n例如：回答用户时优先使用简体中文；在给出结论之前先验证实际结果。\n取消\n添加记忆"
+    ],
+    "memoryEntryXGuarded": [
+      "添加记忆\n\n保存到「个人偏好」。写成可以独立理解的完整句子。\n\n记忆内容\n*\n例如：回答用户时优先使用简体中文；在给出结论之前先验证实际结果。\n取消\n添加记忆",
+      "放弃未保存的记忆内容？\n这段记忆还没有保存。关闭后输入的文字会丢失，已有记忆不受影响。\n取消\n放弃内容并关闭"
+    ],
+    "deploymentXGuarded": [
+      "新建部署\n\n每次触发都会用这里的提示词创建一个新的会话；不会复用上一次的上下文。\n\n部署名称\n*\n说明\n执行智能体\n*\nv2.6.0 cra h recovery drill V26DRILL_mxvj9ztu\n环境\n*\n通用开发环境\n任务提示词\n*\n每次触发时作为用户消息发送给智能体。请写成自包含的指令。\n运行间隔（分钟）\n留空表示仅手动运行。1–10080 分钟，例如 60 表示每小时。\n调度状态\n启用定时调度关闭后仍可随时手动「立即运行」。\n取消\n创建部署",
+      "放弃未保存的部署修改？\n任务提示词、运行间隔、智能体或环境还有尚未保存的修改。关闭后本次修改会丢失，不会影响已有部署和会话。\n取消\n放弃修改并关闭"
+    ],
+    "webhookXGuarded": [
+      "新建 Webhook\n\n端点会收到所选事件的 JSON 通知。\n\n名称\n*\n接收地址\n*\n必须是有效的 http( ) URL。生产环境请使用 HTTPS，并在接收端验证签名。\n创建后立即启用暂停期间不会触发新投递；已排队事件仍按 outbox 重试计划投递。\n订阅事件\n*\nSESSION\n e ion.created\nSe ion 已创建\n e ion.updated\nSe ion 标题或 metadata 更新\n e ion.archived\nSe ion 已归档\n e ion.deleted\nSe ion 已永久删除\n e ion. tatu _run_ tarted\nSe ion 开始或恢复运行\n e ion. tatu _idled\nSe ion 回到 idle，等待下一步\n e ion. tatu _re cheduled\n可重试错误后正在重新调度\nAGENT\nagent.created\nAgent 已创建\nagent.updated\nAgent 新版本已发布\nagent.archived\nAgent 已归档\nDEPLOYMENT\ndeployment.created\nDeployment 已创建\ndeployment.updated\nDeployment 配置更新\ndeployment.pau ed\nDeployment 已暂停\ndeployment.unpau ed\nDeployment 已恢复\nENVIRONMENT\nenvironment.created\nExecution Environment 已创建\nenvironment.updated\nExecution Environment 已更新\nenvironment.archived\nExecution Environment 已归档\nenvironment.deleted\nExecution Environment 已删除\nMEMORY STORE\nmemory_ tore.created\nMemory Store 已创建\nmemory_ tore.deleted\nMemory Store 已删除\n已选择 1 个事件\n取消\n创建 Webhook",
+      "放弃未保存的 Webhook 修改？\n端点名称、接收地址、启用状态或订阅事件还有尚未保存的修改。关闭后本次修改会丢失，已有端点的投递不受影响。\n取消\n放弃修改并关闭"
+    ],
+    "apiKeyXGuarded": [
+      "新建 API Key\n\n给密钥起一个容易辨认的名字，方便之后知道它被谁使用。\n\n名称\n*\n例如「本地脚本」「CI 流水线」。\n创建后完整密钥只显示一次。关闭弹窗前，请复制到安全的地方。\n取消\n创建 Key",
+      "放弃新建 API Key？\n已填写的密钥名称还没有用于创建 API Key。关闭后不会创建任何密钥。\n取消\n放弃并关闭"
+    ],
+    "newSessionXGuarded": [
+      "新建会话\n\n选择一位智能体和执行环境，之后就可以在聊天框里布置任务了。\n\n选择智能体\n*\nv2.6.0 cra h recovery drill V26DRILL_mxvj9ztu\nDeepSeek V4.1 Fla h 1214\n真实宿主 SIGKILL 与沙箱卷抢救验收智能体\nEnvironment 生命周期验收 Agent v2.5\nDeepSeek V4.1 Fla h 1214\n受控实机验收：真实 Environment 包安装、 etup/ tartup 与 /data 恢复。\n沙箱运行时验收 · v2.4\nDeepSeek V4.1 Fla h 1214\n通过真实模型验证沙箱内工具执行、Skill 文件安装与模型网关。\n发布说明编辑 · Skill 验收\nDeepSeek V4.1 Fla h 1214\n仅用于把零散变更整理为发布说明，并在匹配任务中按需激活绑定技能。\nFixProof 修复工程师 · billing-retry\nDeepSeek V4.1 Fla h 1214\nFixProof 的一次性修复代理，只在该案例的隔离会话里工作。\n客服知识库助手\nDeepSeek V4.1 Fla h 1214\n检索提供的产品文档与客服政策，生成带出处的客户回复、内部备注与知识库缺口清单。\n项目推进经理 · 官网发布验收\nDeepSeek V4.1 Fla h 1214\n把月份或季度目标拆成里程碑、RACI、依赖、风险台账、验收标准与简洁周报。\n数据分析师\nDeepSeek V4.1 Fla h 1214\n把 CSV 与业务问题转化为可复现的分析脚本、指标和清晰结论。\nDeepSeek 官方接入验收\nDeepSeek-V4.1-Fla h\nDeepSeek 官方模型最小可用性验收用智能体，可保留供复测。\n全栈工程师\nDeepSeek V4.1 Fla h 1214\n从零搭建、修改并验证你的产品与代码。\n产品研究员\nQwen3.8 Max\n把模糊的问题变成有证据、有结论的研究报告。\n每个智能体有独立的模型、系统提示词与工具权限。\n会话标题\n可以留空；之后也能在会话里重命名。\n执行环境\n通用开发环境（默认）\n1 CPU\n1536 MB 内存\n120 秒超时 / 命令\n可联网\nyangcloud- andbox:late t\n记忆库（可选）\n不使用记忆库\n智能体会读取这里保存的长期偏好与事实。\nCredit  预算\n限制本次会话的开销\n超过上限时自动停止\n创建后，在会话里发送第一条消息才会开始执行。模型按目录单价结算（1 Credit = $0.01 USD），工具在隔离的 Docker 沙箱中运行。\n已选择 v2.6.0 cra h recovery drill V26DRILL_mxvj9ztu · DeepSeek V4.1 Fla h 1214 · 6 种工具\n就绪\n取消\n创建并开始",
+      "放弃新建会话的修改？\n已选择的智能体、环境、记忆库、标题或预算还没有用于创建会话。关闭后这些选择会丢失。\n取消\n放弃选择并关闭"
+    ],
+    "renameCancelGuarded": [
+      "重命名会话\n会话标题\n*\n取消\n保存",
+      "放弃新的会话标题？\n新的会话标题还没有保存。关闭后仍会保留原标题。\n取消\n放弃标题并关闭"
+    ],
+    "agentRouteGuarded": [
+      "放弃未保存的智能体修改？\n名称、提示词、模型、工具或技能绑定还有尚未保存的修改。离开后这些修改会丢失。\n取消\n放弃修改并离开"
+    ],
+    "promptOpened": [
+      "AI 辅助写提示词\n\n把你的想法变成可执行的角色与工作规则；先在弹窗内预览、修改，再决定是否应用。\n\n将参考的智能体配置\n未命名智能体\n\n尚未填写简介，提示词会以任务说明为主。\n\n工具 Ba h · Read · Write · Edit · Glob · Grep\n技能 未绑定\n从零起草\n优化现有提示词\n生成模型\nDeepSeek V4.1 Fla h 1214\n可用\n01\n描述你希望智能体做什么\n\n从职责、典型任务、工作边界和交付物说起，具体例子比形容词更有用。\n\n任务说明\n0 / 2,000\n没想好？从示例开始\n代码评审助手\n深度调研简报\n数据清洗助手\n生成提示词\n至少输入 2 个字符的任务说明\n02\n预览并调整生成结果\n\n生成完成后可以在这里直接编辑；只有点击“应用到提示词”才会写入左侧表单。\n\n等待输入\n生成结果，可预览和编辑\n还没有生成内容。填好左侧材料后点击“生成提示词”。\n说明与现有提示词只发送给所选模型用于本次生成，YangCloud 不额外保存输入或生成结果。模型输出仅供参考，请核对后保存。\n成功生成计入用量账本，不计入任何会话 · 应用后仍需保存智能体\n取消\n应用到提示词"
+    ],
+    "promptXGuarded": [
+      "AI 辅助写提示词\n\n把你的想法变成可执行的角色与工作规则；先在弹窗内预览、修改，再决定是否应用。\n\n将参考的智能体配置\n未命名智能体\n\n尚未填写简介，提示词会以任务说明为主。\n\n工具 Ba h · Read · Write · Edit · Glob · Grep\n技能 未绑定\n从零起草\n优化现有提示词\n生成模型\nDeepSeek V4.1 Fla h 1214\n可用\n01\n描述你希望智能体做什么\n\n从职责、典型任务、工作边界和交付物说起，具体例子比形容词更有用。\n\n任务说明\n14 / 2,000\n没想好？从示例开始\n代码评审助手\n深度调研简报\n数据清洗助手\n生成提示词\n至少输入 2 个字符的任务说明\n02\n预览并调整生成结果\n\n生成完成后可以在这里直接编辑；只有点击“应用到提示词”才会写入左侧表单。\n\n等待输入\n生成结果，可预览和编辑\n还没有生成内容。填好左侧材料后点击“生成提示词”。\n说明与现有提示词只发送给所选模型用于本次生成，YangCloud 不额外保存输入或生成结果。模型输出仅供参考，请核对后保存。\n成功生成计入用量账本，不计入任何会话 · 应用后仍需保存智能体\n取消\n应用到提示词",
+      "放弃提示词辅助内容？\n这次填写或生成的提示词还没有应用到编辑器。关闭后会丢失，且无法恢复；成功生成的调用仍会计费用量。\n取消\n放弃内容并关闭"
+    ],
+    "promptFooterCancelGuarded": [
+      "AI 辅助写提示词\n\n把你的想法变成可执行的角色与工作规则；先在弹窗内预览、修改，再决定是否应用。\n\n将参考的智能体配置\n未命名智能体\n\n尚未填写简介，提示词会以任务说明为主。\n\n工具 Ba h · Read · Write · Edit · Glob · Grep\n技能 未绑定\n从零起草\n优化现有提示词\n生成模型\nDeepSeek V4.1 Fla h 1214\n可用\n01\n描述你希望智能体做什么\n\n从职责、典型任务、工作边界和交付物说起，具体例子比形容词更有用。\n\n任务说明\n14 / 2,000\n没想好？从示例开始\n代码评审助手\n深度调研简报\n数据清洗助手\n生成提示词\n至少输入 2 个字符的任务说明\n02\n预览并调整生成结果\n\n生成完成后可以在这里直接编辑；只有点击“应用到提示词”才会写入左侧表单。\n\n等待输入\n生成结果，可预览和编辑\n还没有生成内容。填好左侧材料后点击“生成提示词”。\n说明与现有提示词只发送给所选模型用于本次生成，YangCloud 不额外保存输入或生成结果。模型输出仅供参考，请核对后保存。\n成功生成计入用量账本，不计入任何会话 · 应用后仍需保存智能体\n取消\n应用到提示词",
+      "放弃提示词辅助内容？\n这次填写或生成的提示词还没有应用到编辑器。关闭后会丢失，且无法恢复；成功生成的调用仍会计费用量。\n取消\n放弃内容并关闭"
+    ],
+    "logoutDirtyGuarded": [
+      "放弃未保存的修改并退出登录？\n当前表单、弹窗或文件中的修改尚未保存。退出登录会放弃这些修改，且无法恢复。会话输入框的本地草稿不含在内，仅在原账户重新登录后恢复。\n取消\n放弃修改并退出登录"
+    ]
+  },
+  "javascriptDialogs": [
+    {
+      "type": "beforeunload",
+      "message": ""
+    }
+  ],
+  "responses": [
+    {
+      "status": 200,
+      "url": "/api/auth/status"
+    },
+    {
+      "status": 200,
+      "url": "/api/console/bootstrap"
+    },
+    {
+      "status": 200,
+      "url": "/api/console/templates?page=1&page_size=12"
+    },
+    {
+      "status": 200,
+      "url": "/api/auth/status"
+    },
+    {
+      "status": 200,
+      "url": "/api/console/bootstrap"
+    },
+    {
+      "status": 200,
+      "url": "/api/console/environments?include_archived=true&page=1&page_size=12"
+    },
+    {
+      "status": 200,
+      "url": "/api/auth/status"
+    },
+    {
+      "status": 200,
+      "url": "/api/console/bootstrap"
+    },
+    {
+      "status": 200,
+      "url": "/api/console/environments?include_archived=true&page=1&page_size=12"
+    },
+    {
+      "status": 200,
+      "url": "/api/auth/status"
+    },
+    {
+      "status": 200,
+      "url": "/api/console/bootstrap"
+    },
+    {
+      "status": 200,
+      "url": "/api/console/skills?page=1&page_size=9&status=all"
+    },
+    {
+      "status": 200,
+      "url": "/api/auth/status"
+    },
+    {
+      "status": 200,
+      "url": "/api/console/bootstrap"
+    },
+    {
+      "status": 200,
+      "url": "/api/console/memory-stores?page=1&page_size=8"
+    },
+    {
+      "status": 200,
+      "url": "/api/console/memory-stores/mem_default/entries?page=1&page_size=8"
+    },
+    {
+      "status": 200,
+      "url": "/api/auth/status"
+    },
+    {
+      "status": 200,
+      "url": "/api/console/bootstrap"
+    },
+    {
+      "status": 200,
+      "url": "/api/console/deployments?page=1&page_size=12"
+    },
+    {
+      "status": 200,
+      "url": "/api/auth/status"
+    },
+    {
+      "status": 200,
+      "url": "/api/console/bootstrap"
+    },
+    {
+      "status": 200,
+      "url": "/api/console/webhooks?page=1&page_size=10"
+    },
+    {
+      "status": 200,
+      "url": "/api/auth/status"
+    },
+    {
+      "status": 200,
+      "url": "/api/console/bootstrap"
+    },
+    {
+      "status": 200,
+      "url": "/api/console/api-keys?page=1&page_size=10"
+    },
+    {
+      "status": 200,
+      "url": "/api/auth/status"
+    },
+    {
+      "status": 200,
+      "url": "/api/console/bootstrap"
+    },
+    {
+      "status": 200,
+      "url": "/api/console/sessions?page=1&page_size=10&status=all"
+    },
+    {
+      "status": 200,
+      "url": "/api/auth/status"
+    },
+    {
+      "status": 200,
+      "url": "/api/console/bootstrap"
+    },
+    {
+      "status": 200,
+      "url": "/api/v1/cloud/sessions/sess_942ba2c58b758cc03ce4882f"
+    },
+    {
+      "status": 200,
+      "url": "/api/v1/cloud/sessions/sess_942ba2c58b758cc03ce4882f/events?limit=100&order=desc"
+    },
+    {
+      "status": 200,
+      "url": "/api/v1/cloud/sessions/sess_942ba2c58b758cc03ce4882f/events?limit=100&order=desc"
+    },
+    {
+      "status": 200,
+      "url": "/api/v1/cloud/sessions/sess_942ba2c58b758cc03ce4882f/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking"
+    },
+    {
+      "status": 200,
+      "url": "/api/v1/cloud/sessions/sess_942ba2c58b758cc03ce4882f/events?limit=100&order=desc"
+    },
+    {
+      "status": 200,
+      "url": "/api/auth/status"
+    },
+    {
+      "status": 200,
+      "url": "/api/console/bootstrap"
+    },
+    {
+      "status": 200,
+      "url": "/api/console/agents?status=active&page=1&page_size=12"
+    },
+    {
+      "status": 200,
+      "url": "/api/auth/status"
+    },
+    {
+      "status": 200,
+      "url": "/api/console/bootstrap"
+    },
+    {
+      "status": 200,
+      "url": "/api/auth/logout"
+    },
+    {
+      "status": 200,
+      "url": "/api/auth/status"
+    },
+    {
+      "status": 200,
+      "url": "/api/auth/login"
+    },
+    {
+      "status": 200,
+      "url": "/api/auth/status"
+    },
+    {
+      "status": 200,
+      "url": "/api/console/bootstrap"
+    },
+    {
+      "status": 200,
+      "url": "/api/console/dashboard"
+    },
+    {
+      "status": 200,
+      "url": "/api/auth/status"
+    },
+    {
+      "status": 200,
+      "url": "/api/console/agents"
+    },
+    {
+      "status": 200,
+      "url": "/api/auth/logout"
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import { cloudApi, consoleApi, errorMessage } from '../api';
 import type { FileEntry, PageResponse, Session } from '../types';
 import { Button, ConfirmModal, EmptyState, Field, Modal, PageHeader, Pagination, Pill, Select, cx, useDebouncedValue, usePagedQuery } from '../components';
 import { num, timeAgo } from '../util';
+import { useUnsavedChanges } from '../unsaved';
 
 type FileRead = { path: string; content: string; size: number; binary: boolean; truncated: boolean; session_id: string };
 
@@ -30,7 +31,7 @@ export default function FilesPage() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [filter, setFilter] = useState('');
-  const [pendingSwitch, setPendingSwitch] = useState<{ kind: 'file'; path: string } | { kind: 'session'; id: string } | null>(null);
+  const [pendingSwitch, setPendingSwitch] = useState<{ kind: 'file'; path: string } | { kind: 'session'; id: string } | { kind: 'new' } | null>(null);
   const debouncedFilter = useDebouncedValue(filter.trim());
   const filesPaged = usePagedQuery<FileEntry>((page, size, signal) => sessionParam
     ? consoleApi<PageResponse<FileEntry>>('/files?session_id=' + encodeURIComponent(sessionParam) + '&page=' + page + '&page_size=' + size + (debouncedFilter ? '&q=' + encodeURIComponent(debouncedFilter) : ''), { signal })
@@ -65,24 +66,32 @@ export default function FilesPage() {
 
   const dirty = !!file && editorValue !== file.content;
   const readOnly = !!file && (file.binary || file.truncated);
-
-  useEffect(() => {
-    if (!dirty) return;
-    const warnBeforeLeave = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ''; };
-    window.addEventListener('beforeunload', warnBeforeLeave);
-    return () => window.removeEventListener('beforeunload', warnBeforeLeave);
-  }, [dirty]);
+  const newDirty = newOpen && (newPath.length > 0 || newContent.length > 0);
+  const releaseFile = useUnsavedChanges(dirty, {
+    title: '放弃未保存的文件修改？',
+    description: <>文件 <b>{file?.path}</b> 的修改还没有保存。离开后这些修改会丢失，且无法从工作区恢复。</>,
+    confirmLabel: '放弃修改并离开',
+  });
+  const releaseNew = useUnsavedChanges(newDirty, {
+    title: '放弃新建文件的内容？',
+    description: '填写的文件路径或初始内容还没有保存。离开后不会在当前工作区创建这个文件。',
+    confirmLabel: '放弃新文件并离开',
+  });
 
   function chooseSession(id: string) { if (id === sessionParam) return; if (dirty) { setPendingSwitch({ kind: 'session', id }); return; } const next = new URLSearchParams(searchParams); next.set('session', id); filesPaged.setPage(1); filesPaged.setPageSize(filesPaged.pageSize); setSearchParams(next); }
   function chooseFile(path: string) { if (path === selectedPath) return; if (dirty) { setPendingSwitch({ kind: 'file', path }); return; } setSelectedPath(path); }
+  function openNewFile() { if (dirty) { setPendingSwitch({ kind: 'new' }); return; } setNewPath(''); setNewContent(''); setNewError(''); setNewOpen(true); }
   function confirmSwitch(): void {
     const pending = pendingSwitch; setPendingSwitch(null); if (!pending) return;
-    if (pending.kind === 'file') { setSelectedPath(pending.path); return; }
+    if (pending.kind === 'new') { releaseFile(); if (file) setEditorValue(file.content); setNewPath(''); setNewContent(''); setNewError(''); setNewOpen(true); return; }
+    releaseFile();
+    if (pending.kind === 'file') { setFile(null); setEditorValue(''); setSelectedPath(pending.path); return; }
+    setSelectedPath(''); setFile(null); setEditorValue('');
     const next = new URLSearchParams(searchParams); next.set('session', pending.id); filesPaged.setPageSize(filesPaged.pageSize); setSearchParams(next);
   }
   async function saveFile() {
-    if (!file || !sessionParam || readOnly) return; setSaving(true); setFileError('');
-    try { await consoleApi('/files/write', { method: 'POST', body: { session_id: sessionParam, path: file.path, content: editorValue } }); setEpoch(e => e + 1); setEditorValue(v => v); }
+    if (!file || !sessionParam || readOnly || saving) return; const targetPath = file.path; const content = editorValue; setSaving(true); setFileError('');
+    try { await consoleApi('/files/write', { method: 'POST', body: { session_id: sessionParam, path: targetPath, content } }); releaseFile(); setFile(prev => prev && prev.path === targetPath ? { ...prev, content } : prev); setEpoch(e => e + 1); }
     catch (e) { setFileError(errorMessage(e)); }
     finally { setSaving(false); }
   }
@@ -90,13 +99,13 @@ export default function FilesPage() {
     let path = newPath.trim().replace(/^\/+/, ''); if (!path) { setNewError('请输入文件路径，例如 notes/plan.md'); return; }
     if (path.includes('..')) { setNewError('路径不能包含 ..。'); return; }
     setCreating(true); setNewError('');
-    try { const res = await consoleApi<{ path: string }>('/files/write', { method: 'POST', body: { session_id: sessionParam, path, content: newContent } }); setNewOpen(false); setEpoch(e => e + 1); setSelectedPath(res.path || path); }
+    try { const res = await consoleApi<{ path: string }>('/files/write', { method: 'POST', body: { session_id: sessionParam, path, content: newContent } }); releaseNew(); setNewOpen(false); setEpoch(e => e + 1); setSelectedPath(res.path || path); }
     catch (e) { setNewError(errorMessage(e)); }
     finally { setCreating(false); }
   }
   async function deleteFile() {
     if (!file) return; setDeleting(true);
-    try { await consoleApi('/files/delete', { method: 'POST', body: { session_id: sessionParam, path: file.path } }); setDeleteOpen(false); setSelectedPath(''); setFile(null); setEpoch(e => e + 1); }
+    try { await consoleApi('/files/delete', { method: 'POST', body: { session_id: sessionParam, path: file.path } }); releaseFile(); setDeleteOpen(false); setSelectedPath(''); setFile(null); setEpoch(e => e + 1); }
     catch (e) { setFileError(errorMessage(e)); setDeleteOpen(false); }
     finally { setDeleting(false); }
   }
@@ -104,7 +113,7 @@ export default function FilesPage() {
   const brand = 'files-page';
   return (
     <div className={brand + ' page'}>
-      <PageHeader eyebrow="WORKSPACE" title="文件" description="浏览器里的实际工作区。智能体在 /data 中生成、修改的文件会持久保存在本机，沙箱停止后仍可查看。" actions={<><button type="button" className="btn btn-ghost btn-md" onClick={() => setEpoch(e => e + 1)}><RefreshCw size={15} /> 刷新</button><Button variant="primary" disabled={!sessionParam} onClick={() => { setNewPath(''); setNewContent(''); setNewError(''); setNewOpen(true); }}><Plus size={16} /> 新建文件</Button></>} />
+      <PageHeader eyebrow="WORKSPACE" title="文件" description="浏览器里的实际工作区。智能体在 /data 中生成、修改的文件会持久保存在本机，沙箱停止后仍可查看。" actions={<><button type="button" className="btn btn-ghost btn-md" disabled={saving || creating || deleting} onClick={() => setEpoch(e => e + 1)}><RefreshCw size={15} /> 刷新</button><Button variant="primary" disabled={!sessionParam} onClick={openNewFile}><Plus size={16} /> 新建文件</Button></>} />
 
       {sessionsLoaded && sessions.length === 0 ? <div className="card panel"><EmptyState icon={<FolderOpen size={28} />} title="还没有可浏览的工作区" description="每个会话有独立的工作区。先创建一个会话并让它开始工作，文件会出现在这里。" action={<Link to="/sessions?new=1" className="btn btn-primary btn-md">新建会话</Link>} /></div> : (
         <div className="file-layout">
@@ -125,13 +134,13 @@ export default function FilesPage() {
           </aside>
 
           <section className="file-main card">
-            {!sessionParam ? <div className="loading-block"><span className="spinner" /> 正在准备工作区…</div> : fileLoading ? <div className="loading-block"><span className="spinner" /> 正在打开文件…</div> : !selectedPath ? <EmptyState icon={<FolderOpen size={28} />} title={totalFiles ? '请选择一个文件' : '这个工作区是空的'} description={totalFiles ? '选择文件查看内容，或编辑后保存。' : '让智能体开始写文件，或点击「新建文件」直接创建一个。'} action={totalFiles ? undefined : <Button variant="primary" size="sm" onClick={() => { setNewPath(''); setNewContent(''); setNewError(''); setNewOpen(true); }}><Plus size={14} /> 新建文件</Button>} /> : fileError && !file ? <div className="notice notice-error"><AlertCircle size={16} /><span>{fileError}</span></div> : file ? <>
+            {!sessionParam ? <div className="loading-block"><span className="spinner" /> 正在准备工作区…</div> : fileLoading ? <div className="loading-block"><span className="spinner" /> 正在打开文件…</div> : !selectedPath ? <EmptyState icon={<FolderOpen size={28} />} title={totalFiles ? '请选择一个文件' : '这个工作区是空的'} description={totalFiles ? '选择文件查看内容，或编辑后保存。' : '让智能体开始写文件，或点击「新建文件」直接创建一个。'} action={totalFiles ? undefined : <Button variant="primary" size="sm" onClick={openNewFile}><Plus size={14} /> 新建文件</Button>} /> : fileError && !file ? <div className="notice notice-error"><AlertCircle size={16} /><span>{fileError}</span></div> : file ? <>
               <div className="file-main-head">
                 <div className="file-path"><span className="file-path-root">/data</span><ChevronRight size={14} /><span>{file.path}</span></div>
                 <div className="file-head-actions">{dirty ? <Pill tone="amber">未保存</Pill> : <Pill tone="slate">已保存</Pill>}<Button variant="secondary" size="sm" disabled={!dirty || saving || readOnly} loading={saving} onClick={() => void saveFile()}><Save size={14} /> 保存</Button><button type="button" className="icon-btn danger" aria-label="删除文件" onClick={() => setDeleteOpen(true)}><Trash2 size={15} /></button></div>
               </div>
               <div className="file-info-bar"><span><FileText size={14} /> {file.binary ? '二进制文件' : '文本文件'}</span><span>{fileSize(file.size)}</span>{file.truncated ? <span className="file-warn">仅显示前 128 KB，当前为只读预览</span> : null}{file.binary ? <span className="file-warn">二进制内容不支持在浏览器中编辑</span> : null}</div>
-              {file.binary ? <div className="file-binary"><FileText size={36} /><h3>这是一个二进制文件</h3><p>可以在沙箱中通过命令行处理它，这里暂不支持预览与编辑。</p><code>{file.path}</code></div> : <textarea className="file-editor" spellCheck={false} value={editorValue} readOnly={readOnly} onChange={e => setEditorValue(e.target.value)} aria-label="文件内容编辑器" />}
+              {file.binary ? <div className="file-binary"><FileText size={36} /><h3>这是一个二进制文件</h3><p>可以在沙箱中通过命令行处理它，这里暂不支持预览与编辑。</p><code>{file.path}</code></div> : <textarea className="file-editor" spellCheck={false} value={editorValue} readOnly={readOnly || saving} onChange={e => setEditorValue(e.target.value)} aria-label="文件内容编辑器" />}
               {fileError ? <div className="form-error file-error"><AlertCircle size={15} /> {fileError}</div> : null}
               <div className="file-main-foot"><span>{dirty ? '有修改尚未保存' : readOnly ? '只读预览' : '在文本编辑器中直接修改；保存后智能体下一次调用 Read 会看到新内容。'}</span><span>{num(editorValue.length)} 字符</span></div>
             </> : <div className="loading-block"><span className="spinner" /> 正在打开文件…</div>}
@@ -139,11 +148,11 @@ export default function FilesPage() {
         </div>
       )}
 
-      <Modal open={newOpen} onClose={() => setNewOpen(false)} title="新建文件" subtitle={'将在 ' + (currentSession?.title || '当前会话') + ' 的 /data 下创建。'} footer={<><Button variant="ghost" onClick={() => setNewOpen(false)}>取消</Button><Button variant="primary" loading={creating} onClick={() => void createFile()}>创建文件</Button></>}>
+      <Modal open={newOpen} onClose={() => setNewOpen(false)} title="新建文件" subtitle={'将在 ' + (currentSession?.title || '当前会话') + ' 的 /data 下创建。'} closeGuard={newDirty ? { title: '放弃新建文件的内容？', description: '填写的文件路径或初始内容还没有保存。关闭后不会在当前工作区创建这个文件。', confirmLabel: '放弃新文件并关闭' } : undefined} footer={requestClose => <><Button variant="ghost" onClick={() => requestClose()}>取消</Button><Button variant="primary" loading={creating} onClick={() => void createFile()}>创建文件</Button></>}>
         <div className="form-grid"><Field label="文件路径" required hint="相对 /data。可以包含子目录，例如 notes/todo.md。"><input className="input mono-input" value={newPath} onChange={e => setNewPath(e.target.value)} placeholder="notes/plan.md" autoFocus /></Field><Field label="初始内容"><textarea className="textarea file-new-content" rows={6} value={newContent} onChange={e => setNewContent(e.target.value)} placeholder="可以留空，之后再编辑。" spellCheck={false} /></Field>{newError ? <div className="form-error"><AlertCircle size={15} /> {newError}</div> : null}</div>
       </Modal>
       <ConfirmModal open={deleteOpen} onClose={() => setDeleteOpen(false)} onConfirm={() => void deleteFile()} title="删除这个文件？" description={<span>将永久删除 <b>{file?.path}</b>。这个操作不能撤销。</span>} confirmLabel="删除文件" danger loading={deleting} />
-      <ConfirmModal open={!!pendingSwitch} onClose={() => setPendingSwitch(null)} onConfirm={confirmSwitch} title="放弃未保存的修改？" description={<span>{pendingSwitch?.kind === 'file' ? <>文件 <b>{file?.path}</b> 的修改尚未保存。切换文件会丢失这些修改，且无法恢复。</> : <>当前文件 <b>{file?.path}</b> 的修改尚未保存。切换工作区会丢失这些修改，且无法恢复。</>}</span>} confirmLabel="放弃修改并切换" danger />
+      <ConfirmModal open={!!pendingSwitch} onClose={() => setPendingSwitch(null)} onConfirm={confirmSwitch} title="放弃未保存的修改？" description={<span>{pendingSwitch?.kind === 'file' ? <>文件 <b>{file?.path}</b> 的修改尚未保存。切换文件会丢失这些修改，且无法恢复。</> : pendingSwitch?.kind === 'new' ? <>当前文件 <b>{file?.path}</b> 的修改尚未保存。打开新建文件窗口会还原未保存的编辑。新的文件创建后会切换到新文件。</> : <>当前文件 <b>{file?.path}</b> 的修改尚未保存。切换工作区会丢失这些修改，且无法恢复。</>}</span>} confirmLabel={pendingSwitch?.kind === 'new' ? '放弃修改并新建' : '放弃修改并切换'} danger />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { AlertTriangle, Check, Info, Lightbulb, RefreshCw, ShieldCheck, Sparkles
 import { errorMessage } from '../../api';
 import { Button, ConfirmModal, Modal, Pill } from '../../components';
 import { useApp } from '../../store';
+import { useUnsavedChanges } from '../../unsaved';
 import { cost, credits, tokens } from '../../util';
 import { streamPromptAssist, type PromptAssistCompletion, type PromptAssistMode } from './prompt-assist-client';
 
@@ -32,6 +33,7 @@ export function PromptAssistant({ initialMode, model, modelName, modelAvailable,
   const [error, setError] = useState('');
   const [completion, setCompletion] = useState<PromptAssistCompletion | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [pendingMode, setPendingMode] = useState<PromptAssistMode | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const sequence = useRef(0);
   const briefRef = useRef<HTMLTextAreaElement>(null);
@@ -42,6 +44,19 @@ export function PromptAssistant({ initialMode, model, modelName, modelAvailable,
   const inputReady = mode === 'create' ? brief.trim().length >= 2 : canRefine;
   const canGenerate = modelAvailable && inputReady && !streaming;
   const resultReady = !!result.trim() && !streaming;
+  const hasContent = !!brief.trim() || !!instructions.trim() || !!result.trim();
+  useUnsavedChanges(hasContent, {
+    title: '放弃提示词辅助内容？',
+    description: '这次填写或生成的提示词还没有应用到编辑器。离开后这些内容会丢失，且无法恢复。',
+    confirmLabel: '放弃内容并离开',
+  });
+
+  function requestSwitchMode(next: PromptAssistMode) {
+    if (next === mode || streaming) return;
+    if (next === 'refine' && !canRefine) { toast('请先在系统提示词中填写需要优化的现有内容', 'error'); return; }
+    if (result.trim()) { setPendingMode(next); return; }
+    switchMode(next);
+  }
 
   function switchMode(next: PromptAssistMode) {
     if (next === mode || streaming) return;
@@ -108,12 +123,12 @@ export function PromptAssistant({ initialMode, model, modelName, modelAvailable,
   const statusLabel = status === 'done' ? '已生成预览' : status === 'stopped' ? '已停止' : status === 'error' ? '生成中断' : status === 'streaming' ? '正在生成' : '等待输入';
 
   return <>
-    <Modal open={true} onClose={close} size="xl" className="modal-prompt-assistant"
+<Modal open={true} onClose={close} size="xl" className="modal-prompt-assistant" closeGuard={hasContent ? { title: '放弃提示词辅助内容？', description: '这次填写或生成的提示词还没有应用到编辑器。关闭后会丢失，且无法恢复；成功生成的调用仍会计费用量。', confirmLabel: '放弃内容并关闭' } : undefined}
       title={<span className="pa-modal-title"><span className="pa-title-icon"><Sparkles size={17} /></span>AI 辅助写提示词</span>}
       subtitle="把你的想法变成可执行的角色与工作规则；先在弹窗内预览、修改，再决定是否应用。"
-      footer={<div className="pa-footer">
+      footer={requestClose => <div className="pa-footer">
         <span className="pa-footnote"><ShieldCheck size={14} /> 成功生成计入用量账本，不计入任何会话 · 应用后仍需保存智能体</span>
-        <div className="pa-footer-actions"><Button onClick={close}>取消</Button><Button variant="primary" disabled={!resultReady} onClick={requestApply}><Check size={15} /> 应用到提示词</Button></div>
+        <div className="pa-footer-actions"><Button onClick={() => requestClose()}>取消</Button><Button variant="primary" disabled={!resultReady} onClick={requestApply}><Check size={15} /> 应用到提示词</Button></div>
       </div>}>
       <div className="prompt-assistant">
         <div className="pa-context" role="group" aria-label="本次辅助参考的智能体配置">
@@ -130,8 +145,8 @@ export function PromptAssistant({ initialMode, model, modelName, modelAvailable,
 
         <div className="pa-mode-row">
           <div className="pa-modes" role="group" aria-label="写作方式">
-            <button type="button" className={mode === 'create' ? 'active' : ''} aria-pressed={mode === 'create'} disabled={streaming} onClick={() => switchMode('create')}><Sparkles size={14} /><span><b>从零起草</b><small>描述任务，生成完整提示词</small></span></button>
-            <button type="button" className={mode === 'refine' ? 'active' : ''} aria-pressed={mode === 'refine'} disabled={streaming || !canRefine} title={!canRefine ? '请先在编辑器中填写现有系统提示词' : undefined} onClick={() => switchMode('refine')}><RefreshCw size={14} /><span><b>优化现有提示词</b><small>{canRefine ? '保留意图，让规则更清晰' : '需先填写现有提示词'}</small></span></button>
+            <button type="button" className={mode === 'create' ? 'active' : ''} aria-pressed={mode === 'create'} disabled={streaming} onClick={() => requestSwitchMode('create')}><Sparkles size={14} /><span><b>从零起草</b><small>描述任务，生成完整提示词</small></span></button>
+            <button type="button" className={mode === 'refine' ? 'active' : ''} aria-pressed={mode === 'refine'} disabled={streaming || !canRefine} title={!canRefine ? '请先在编辑器中填写现有系统提示词' : undefined} onClick={() => requestSwitchMode('refine')}><RefreshCw size={14} /><span><b>优化现有提示词</b><small>{canRefine ? '保留意图，让规则更清晰' : '需先填写现有提示词'}</small></span></button>
           </div>
           <div className="pa-model-chip"><small>生成模型</small><b title={modelName}>{modelName || model || '未选择'}</b>{modelAvailable ? <Pill tone="green">可用</Pill> : <Pill tone="amber">不可用</Pill>}</div>
         </div>
@@ -166,6 +181,7 @@ export function PromptAssistant({ initialMode, model, modelName, modelAvailable,
         </div>
       </div>
     </Modal>
+    <ConfirmModal open={!!pendingMode} onClose={() => setPendingMode(null)} onConfirm={() => { const next = pendingMode; setPendingMode(null); if (next) switchMode(next); }} title="切换写作方式并清空生成预览？" description="当前预览是本次生成的草稿，可能已经修改。切换后会清空预览；已填写的任务说明或修改要求会保留。应用并关闭辅助窗口不受影响。" confirmLabel="清空预览并切换" danger />
     <ConfirmModal open={confirmOpen} onClose={() => setConfirmOpen(false)} onConfirm={apply} title="替换现有系统提示词？" confirmLabel="替换并应用" description={'应用后将替换编辑器中现有的系统提示词（' + system.length.toLocaleString('zh-CN') + ' 字符）。原始提示词不会被保存为历史版本；只有随后点击“保存智能体”才会创建新版本。'} />
   </>;
 }

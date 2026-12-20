@@ -1,6 +1,6 @@
 # 前端架构：分层组件与按职责组织
 
-> 结构基线 **v2.2.0**（后续沿用；当前产品 **v4.1.0**）。v2.6/v2.7 为后端恢复与准入加固；v2.8.0 在既有会话 feature 中加入图片附件输入与持久显示；**v2.9.0 在同一会话 feature 增加懒加载 xterm 终端面板与 useSessionTerminal hook，不新增页面或路由**。 · **v3.0.0 交互质量加固在同层内完成**：共享 `ui/Modal.tsx` 管顶层栈/inert/Tab循环/焦点归还，页面仅复用；`Agents.tsx` 自持单开受控菜单，`Files.tsx` 以 pendingSwitch 统一文件/工作区 dirty 确认，`Overview.tsx`/`styles.css`/`observability/panels.tsx`/`ui/Copy.tsx` 只为既有页面调整布局与语义，无新路由或状态库。验收与未覆盖边界见 [ADR-0023](../decisions/0023-interaction-visual-hardening.md)。**v4.1.0** 将控制台所有集合列表接入共享 `ui/Pagination.tsx` 与 `features/pagination.ts` 的取数/页码 hooks，不新增路由或状态库。 · 返回 [文档中心](../README.md) · 相关：[交互与视觉设计](../design/console-design.md)、[系统总览](./system-overview.md)、[模块边界](./module-boundaries.md)、[ADR-0008 设计系统](../decisions/0008-console-design-system.md)、[ADR-0021 图片多模态](../decisions/0021-multimodal-image-input.md)。
+> 结构基线 **v2.2.0**（后续沿用；当前产品 **v4.4.0**）。v2.6/v2.7 为后端恢复与准入加固；v2.8.0 在既有会话 feature 中加入图片附件输入与持久显示；**v2.9.0 在同一会话 feature 增加懒加载 xterm 终端面板与 useSessionTerminal hook，不新增页面或路由**。 · **v3.0.0 交互质量加固在同层内完成**：共享 `ui/Modal.tsx` 管顶层栈/inert/Tab循环/焦点归还，页面仅复用；`Agents.tsx` 自持单开受控菜单，`Files.tsx` 以 pendingSwitch 统一文件/工作区 dirty 确认，`Overview.tsx`/`styles.css`/`observability/panels.tsx`/`ui/Copy.tsx` 只为既有页面调整布局与语义，无新路由或状态库。验收与未覆盖边界见 [ADR-0023](../decisions/0023-interaction-visual-hardening.md)。**v4.1.0** 将控制台所有集合列表接入共享 `ui/Pagination.tsx` 与 `features/pagination.ts` 的取数/页码 hooks，不新增路由或状态库。**v4.4.0** 引入全局共享 `unsaved.tsx` 离开守卫（数据路由 blocker、嵌套关闭确认、原生 beforeunload）与 Composer 本地纯文字草稿（`session-draft.ts`/`useSessionDraft.ts`），不改变路由表或 API。 · 返回 [文档中心](../README.md) · 相关：[交互与视觉设计](../design/console-design.md)、[系统总览](./system-overview.md)、[模块边界](./module-boundaries.md)、[ADR-0008 设计系统](../decisions/0008-console-design-system.md)、[ADR-0021 图片多模态](../decisions/0021-multimodal-image-input.md)。
 
 控制台是 React 19 + React Router 7 + Vite 6 的单页应用，源码在 web/src。没有引入 Redux、Zustand、CSS-in-JS 或重型组件库；全局共享仅限于登录状态、启动数据、toast，其余状态靠页面与 feature hook 自己持有。以下结构来自 v2.1 的组件化重构并在 v2.2 新增观测 feature 后沿用。
 
@@ -12,12 +12,13 @@
 
 | 层 | 位置 | 放什么 | 不该放什么 |
 |---|---|---|---|
-| 启动薄壳 | web/src/main.tsx、App.tsx | StrictMode、BrowserRouter、AppProvider、Auth/Boot 门禁、Shell 组合 | 业务细节、页面内数据请求 |
+| 启动薄壳 | web/src/main.tsx、App.tsx | StrictMode、data router（createBrowserRouter/RouterProvider）、AppProvider、UnsavedChangesProvider、Auth/Boot 门禁、Shell 组合 | 业务细节、页面内数据请求 |
 | 路由表 | web/src/routes.tsx | 路径 → 页面元素的一张大表、NotFound fallback | 页面实现、导航样式 |
 | 布局 | web/src/layout | Sidebar/Topbar/BrandMark/AccountCard/NotFound，navigation.tsx 只存 NAV_GROUPS 与 crumbsFor | 业务 API、模型调用 |
 | 页面 | web/src/pages/*.tsx | 组装页面 header / 数据 / UI 状态，路由级功能 | 可复用的底层按钮/弹窗 |
 | 功能域 | web/src/features/session、features/observability | 单个复杂业务域的控制器、纯函数模型、展示子组件 | 通用样式基础原语、跨域全局状态 |
 | 共享 UI | web/src/ui/* | Button、Card、Pill、Modal、ConfirmModal、Field、Switch、EmptyState、Spinner、PageHeader、CopyButton、CodeBlock、StatusBadge、AgentGlyph、Select 等 | 调后端、理解 Session/Agent 业务规则 |
+| 未保存守卫 | web/src/unsaved.tsx | `UnsavedChangesProvider` 注册页面 guard、单路由 blocker、原生 beforeunload、非导航动作的嵌套确认；`useUnsavedChanges`/`useGuardedAction` | 自动保存、业务校验、发起 API 写入 |
 | 兼容出口 | web/src/components.tsx | 只 `export * from './ui/index'`，无实现 | 任何新实现 |
 | 客户端数据层 | web/src/api.ts、types.ts、util.ts、store.tsx | fetch 包装与错误、共享类型、格式化、AppProvider | 页面 JSX、散落的后端 SQL 形状 |
 | 样式 | web/src/styles.css | 设计 tokens、布局/页面/观测样式、媒体查询与 reduced motion | 内联脚本、远端字体 |
@@ -27,28 +28,29 @@
 ```text
 web/src/
   main.tsx             createRoot(<StrictMode><App /></StrictMode>)
-  App.tsx              BrowserRouter → AppProvider → Shell（登录/启动门禁）
+  App.tsx              createBrowserRouter → AppProvider → UnsavedChangesProvider → Shell
   routes.tsx           APP_ROUTES 与 AppRoutes
   store.tsx            AppContext：auth、boot、refreshBoot、logout、refreshAuth、toast
   api.ts               authApi、consoleApi、cloudApi、ApiError、401 全局事件
   types.ts             共享 DTO 形状
   util.ts              时间、数字、credits、tokens、buildQuery 等纯函数
+  unsaved.tsx          共享离开守卫、原生 beforeunload 与嵌套放弃确认
   components.tsx       → ./ui/index 的兼容 barrel
-  ui/                  11 个无业务的基础组件模块
+  ui/                  13 个模块文件（基础组件、classNames、barrel）
   layout/              导航配置、外壳、导航栏、面包屑、账号卡、404
   features/
-    session/           9 个模块：纯模型、控制器、聊天/时间线/输入/右栏/弹窗/工具条
+    session/           13 个模块：纯模型、控制器、聊天/时间线/输入/右栏/弹窗/工具条、终端、本地草稿
     observability/     4 个模块：DTO/格式化、两个数据 hook、面板、请求日志浏览器
   pages/               19 个文件：17 页面 + SessionDetail 薄组合 + NewSessionModal
-  styles.css           单一全局样式表（2061 行；见 `6 取舍）
+  styles.css           单一全局样式表（2193 行；见 §6 取舍）
 ```
 
 ## 2. 启动、认证与路由
 
-`main.tsx` 挂载 `<App />`；`App.tsx` 只做组合：`BrowserRouter` → `AppProvider` → 门禁组件 `Shell`。AppProvider 首次调用 `GET /api/auth/status`：首次安装时显示 AuthPage 的 setup 模式，其余未登录显示 login；已登录后再去 `/api/console/bootstrap` 获取当前 workspace、agents、environments、skills、memory stores、models、providers、counts 与最近会话。加载中呈现 boot screen，错误呈现可重试的错误态，不渲染半截控制台。认证顶栏/侧栏账号卡读取 boot.viewer 与 workspace。
+`main.tsx` 挂载 `<App />`；`App.tsx` 只做组合：用 `createBrowserRouter([{path:"*",element:<AppProvider><UnsavedChangesProvider><Shell/></...>}])` 建数据路由，再以 `RouterProvider` 渲染；`AppProvider` → 门禁组件 `Shell`。AppProvider 首次调用 `GET /api/auth/status`：首次安装时显示 AuthPage 的 setup 模式，其余未登录显示 login；已登录后再去 `/api/console/bootstrap` 获取当前 workspace、agents、environments、skills、memory stores、models、providers、counts 与最近会话。加载中呈现 boot screen，错误呈现可重试的错误态，不渲染半截控制台。认证顶栏/侧栏账号卡读取 boot.viewer 与 workspace。
 
 - 认证 endpoint 封装在 **authApi**，路径前缀 /api/auth；不把旧 `yc_console=1` 开发 Cookie 当登录（该机制已删除）。Cookie `yc_session` 是 HttpOnly，浏览器脚本读不到，fetch 自动 `credentials: 'include'`。
-- 任何非 auth 请求收到 401 时，api.ts 派发 `AUTH_UNAUTHORIZED_EVENT`，AppProvider 清空 boot/auth 回到登录门；退出 `logout()` 调 POST /api/auth/logout，撤销会话并回登录。当前会话不提供成员切换或 RBAC 管理界面。
+- 任何非 auth 请求收到 401 时，api.ts 派发 `AUTH_UNAUTHORIZED_EVENT`，AppProvider 清空 boot/auth 回到登录门；退出先经 `useGuardedAction()`：有未保存编辑时取消保留现场，确认才放弃编辑并继续 POST /api/auth/logout 撤销会话回登录（本地会话文字草稿不属于该放弃集合）。当前会话不提供成员切换或 RBAC 管理界面。
 - **路由表是唯一清单**：`APP_ROUTES` 映射 18 条页面路径：/、/templates、/agents、/agents/new、/agents/:id、/sessions、/sessions/:id、/deployments、/environments、/files、/skills、/memory、/api-keys、/models、/usage、/observability、/webhooks、/api-reference，再加末尾 `*` 404 fallback。共 19 条路由记录（18 页面模式 + 1 fallback），以 routes.tsx 为准。
 - `navigation.tsx` 存五组导航（开始、智能体平台、资源、配置、可观测性）与 `crumbsFor(pathname)`。新增页面需要同时加 routes、NAV_GROUPS、crumbsFor 和页面本身。
 - 断点 <=1200 时固定侧栏收起为抽屉（#app-sidebar）；顶栏菜单按钮带 aria-controls/aria-expanded，Esc、遮罩点击、选择导航链接均关闭；活动导航项在路由切换时滚入可见区。
@@ -72,9 +74,10 @@ web/src/
 **Session**（web/src/features/session）：
 
 - `sessionModel.ts`：无 React 依赖的纯函数与类型，如事件常量 EVENT_TYPES、STOP_LABELS、SUGGESTIONS、mergeEvents、eventsToText、stopLabel、textOf、toolSummary、StreamEntry、EventsPage。去重、排序、工具结果关联等逻辑可单测。
-- `useSessionController.ts`：唯一状态协调中心。负责初始 `GET /sessions/:id` 与最近事件、`EventSource` 连接 `/sessions/:id/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking`、事件逐个 `addEventListener`（含 event_start/event_delta）、按 id 合并完整事件、6 秒轮询兜底（页面隐藏/重连有处理）、连接态、停止/归档/重命名动作、滚动与草稿。返回给薄页面所需的派生值（busy、cannotSend、toolResult 映射等）。
+- `useSessionController.ts`：状态协调入口（调用 `useSessionDraft` 和 `useGuardedAction`，由只按会话路由参数 key 的详情页保证切换会话清空内存状态；文本由本地草稿 hook 初始化，不再由控制器直接 `useState(starterPrompt)`）。负责初始 `GET /sessions/:id` 与最近事件、`EventSource` 连接 `/sessions/:id/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking`、事件逐个 `addEventListener`（含 event_start/event_delta）、按 id 合并完整事件、6 秒轮询兜底（页面隐藏/重连有处理）、连接态、停止/归档/重命名动作、滚动与草稿。返回给薄页面所需的派生值（busy、cannotSend、toolResult 映射等）。
 - 展示拆件：`ChatTimeline.tsx` 管列表/空状态/加载更多/流式占位；`ChatEventItem.tsx` 用 react-markdown（remark-gfm）区分 user/agent 气泡、tool_use/tool_result 折叠卡、thinking、错误、分隔线；`ChatComposer.tsx` 是 textarea+发送/停止；`SessionHeader.tsx`、`SessionChatToolbar.tsx`、`SessionAside.tsx`、`SessionDialogs.tsx` 分别负责顶栏、工具条、右栏用量/环境/文件入口、确认与重命名对话框。页面传给子组件明确 props，children 不隐式依赖一个巨型 context。
-- **首项模板任务**经 router location.state 带 starterPrompt 到新会话，只预填、不自动发送；SessionDetail 初始化输入后 `navigate(pathname,{replace:true,state:null})` 避免刷新/回退重复带入。输入框每次提交后清空，切换 session 也重置草稿。
+- **首项模板任务**经 router location.state 带 starterPrompt 到新会话，只预填、不自动发送；SessionDetail 初始化输入后 `navigate(pathname,{replace:true,state:null})` 避免刷新/回退重复带入。v4.4.0 起，`session-draft.ts` 是无 React/API 依赖的纯 codec：键带 `yangcloud.session-draft.v1` 前缀并按工作区/查看者/会话编码隔离，记录 `{v:1,text,updated_at}`，每作用域最多保留最新 20 段、单段上限 200,000 字符，超限/损坏/配额失败会移除不可靠草稿。`useSessionDraft.ts` 首次可用本地值优先于首项模板任务，250 ms 防抖写入；最新值由 ref 保护，SPA 卸载清理同步冲刷未到期的防抖，保存结果状态为 saving/saved/restored/unavailable。它不等同服务端状态、不存附件、不跨标签页同步，空文本提交/切换会话清空内存输入，其他会话的可恢复本地草稿由下一次打开该会话读取。
+- **离开守卫与嵌套确认**：`unsaved.tsx` 的数据路由 blocker 在路径或查询变化、或任一注册 guard 存活时拦截；`Modal` 导出 `CloseGuard`/函数式 footer 与 `closeGuard`，X/遮罩/Esc 最后都走 `requestClose`，守卫开启时只经 `ConfirmModal` 二次确认，取消保留原表单/弹窗；prompt 辅助的关闭/放弃保留显式选择，不清空结果作为无提示保存。`SessionDialogs.tsx` 的重命名只在标题实际改动时阻止丢弃，注销动作单列，原生 beforeunload 仅作刷新/关闭页签的第二层，文案由浏览器决定。完整取舍、覆盖与不保证的中断窗口见 [ADR-0028](../decisions/0028-unsaved-work-local-drafts.md)。
 
 **Observability**（web/src/features/observability）：
 
@@ -97,7 +100,7 @@ Auth 401 ──► window Event AUTH_UNAUTHORIZED_EVENT ──► AppProvider �
 
 ## 6. 样式与响应式
 
-`styles.css` 是单文件全局样式（2061 行），以 CSS 自定义属性立意：--bg 暖白 #f7f6f2、--surface #fff、--ink #171918、--muted #696969、--line #e7e5df、--accent 深绿 #2d6c4e、--accent-soft、--red、--amber、--mono 等。`ui/*` 用统一 cx 合并类名；页面类按功能域命名（.obs-*、.template-*、.session-* 等）。圆角卡片、轻边框、克制阴影、墨绿点缀与黑色主按钮构成本产品自有的暖白墨绿视觉语言；见 [控制台设计](../design/console-design.md)。
+`styles.css` 是单文件全局样式（2193 行），以 CSS 自定义属性立意：--bg 暖白 #f7f6f2、--surface #fff、--ink #171918、--muted #696969、--line #e7e5df、--accent 深绿 #2d6c4e、--accent-soft、--red、--amber、--mono 等。`ui/*` 用统一 cx 合并类名；页面类按功能域命名（.obs-*、.template-*、.session-* 等）。圆角卡片、轻边框、克制阴影、墨绿点缀与黑色主按钮构成本产品自有的暖白墨绿视觉语言；见 [控制台设计](../design/console-design.md)。
 
 响应式断点：1200（侧栏→可访问抽屉，内容边距收窄）、920（hero/主导航布局堆叠，usage/session/editor 单栏）、760（多列卡片降 1 列、表格横滚、表单/工具条换行、模态近全宽）、600（更紧 spacing、隐藏装饰终端）。`prefers-reduced-motion: reduce` 将动画/过渡压缩并关闭平滑滚动。可观测 v2.2 还修了 1440×900 侧栏导航遮挡（.sidebar-nav min-height:0，980 以下紧凑，活动链接自动滚入视口）。
 

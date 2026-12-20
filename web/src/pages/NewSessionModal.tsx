@@ -4,6 +4,7 @@ import { ArrowRight, Check, Coins, Flag, Info, Plus } from 'lucide-react';
 import { cloudApi, errorMessage } from '../api';
 import { useApp } from '../store';
 import type { Session } from '../types';
+import { useUnsavedChanges } from '../unsaved';
 import { AgentGlyph, Button, Field, Modal, Pill, Select } from '../components';
 
 export default function NewSessionModal({ open, onClose, presetAgent, starterPrompt, starterTitle }: { open: boolean; onClose: () => void; presetAgent?: string | null; starterPrompt?: string | null; starterTitle?: string | null }) {
@@ -18,15 +19,20 @@ export default function NewSessionModal({ open, onClose, presetAgent, starterPro
   const [budget, setBudget] = useState('');
   const [creating, setCreating] = useState(false);
   const [err, setErr] = useState('');
+  const [baseline, setBaseline] = useState('');
 
   useEffect(() => {
     if (!open || !boot) return;
     const aa = boot.agents.filter(a => !a.archived_at); const ee = boot.environments.filter(e => !e.archived_at);
-    setAgentId(presetAgent && aa.some(a => a.id === presetAgent) ? presetAgent : (aa[0]?.id || ''));
-    setEnvId(ee.find(e => e.is_default)?.id || ee[0]?.id || '');
-    setMemoryId(''); setTitle(starterTitle || ''); setBudgetOn(false); setBudget(''); setErr(''); setCreating(false);
+    const initial = { agentId: presetAgent && aa.some(a => a.id === presetAgent) ? presetAgent : (aa[0]?.id || ''), envId: ee.find(e => e.is_default)?.id || ee[0]?.id || '', memoryId: '', title: starterTitle || '', budgetOn: false, budget: '' };
+    setAgentId(initial.agentId); setEnvId(initial.envId); setMemoryId(''); setTitle(initial.title); setBudgetOn(false); setBudget(''); setErr(''); setCreating(false);
+    setBaseline(open ? JSON.stringify(initial) : '');
   }, [open, presetAgent, starterPrompt, starterTitle]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const dirty = open && baseline !== '' && JSON.stringify({ agentId, envId, memoryId, title, budgetOn, budget }) !== baseline;
+  const release = useUnsavedChanges(dirty, { title: '放弃新建会话的修改？', description: '已选择的智能体、环境、记忆库、标题或预算还没有用于创建会话。离开后这些选择会丢失。', confirmLabel: '放弃选择并离开' });
+  // 关闭向导会移除 ?new 查询参数并触发一次路由导航；先同步注销守卫，避免把确认后的关闭再次拦下来。
+  const closeModal = () => { release(); onClose(); };
   if (!boot) return null;
   const agents = boot.agents.filter(a => !a.archived_at);
   const envs = boot.environments.filter(e => !e.archived_at);
@@ -45,14 +51,15 @@ export default function NewSessionModal({ open, onClose, presetAgent, starterPro
       if (title.trim()) body.title = title.trim();
       if (budgetOn && max != null) body.budget = { type: 'limit', max_credit_cost: max };
       const s = await cloudApi<Session>('/sessions', { method: 'POST', body });
-      onClose(); toast(starter ? '会话已创建，首项任务已填入输入框，请确认后发送。' : '会话已创建，可以开始任务了'); void refreshBoot(); navigate('/sessions/' + s.id, { state: starter ? { starterPrompt: starter } : null });
+      release();
+      closeModal(); toast(starter ? '会话已创建，首项任务已填入输入框，请确认后发送。' : '会话已创建，可以开始任务了'); void refreshBoot(); navigate('/sessions/' + s.id, { state: starter ? { starterPrompt: starter } : null });
     } catch (e) { setErr(errorMessage(e)); }
     finally { setCreating(false); }
   }
 
   return (
-    <Modal open={open} onClose={onClose} title="新建会话" subtitle="选择一位智能体和执行环境，之后就可以在聊天框里布置任务了。" size="lg"
-      footer={<><Button onClick={onClose}>取消</Button><Button variant="primary" onClick={create} loading={creating} disabled={!agentId}><Plus size={16} /> 创建并开始</Button></>}>
+    <Modal open={open} onClose={closeModal} title="新建会话" subtitle="选择一位智能体和执行环境，之后就可以在聊天框里布置任务了。" size="lg" closeGuard={dirty ? { title: '放弃新建会话的修改？', description: '已选择的智能体、环境、记忆库、标题或预算还没有用于创建会话。关闭后这些选择会丢失。', confirmLabel: '放弃选择并关闭' } : undefined}
+      footer={requestClose => <><Button onClick={() => requestClose()}>取消</Button><Button variant="primary" onClick={create} loading={creating} disabled={!agentId}><Plus size={16} /> 创建并开始</Button></>}>
       {agents.length === 0 ? <div className="modal-empty"><p>还没有可用的智能体。</p><Link to="/agents/new" className="text-link">去创建一个智能体 →</Link></div> : (
         <>
           <Field label="选择智能体" required hint="每个智能体有独立的模型、系统提示词与工具权限。">

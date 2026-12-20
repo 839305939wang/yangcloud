@@ -6,12 +6,16 @@ import type { PageResponse, Skill, SkillVersion } from '../types';
 import { Button, ConfirmModal, EmptyState, Field, Modal, PageHeader, Pagination, Pill, Switch, cx, useDebouncedValue, usePagedQuery } from '../components';
 type SkillCounts = { all: number; enabled: number; disabled: number; bound_agents: number }; type SkillListResponse = PageResponse<Skill> & { counts: SkillCounts };
 import { timeAgo } from '../util';
+import { useUnsavedChanges } from '../unsaved';
 
 type SkillForm = { title: string; identifier: string; description: string; body: string };
 type EntryMode = 'write' | 'upload';
 const SKELETON = '## 什么时候使用\n\n描述触发这项技能的任务。\n\n## 工作流程\n\n1. 先收集必要信息。\n2. 按步骤执行并核对结果。\n\n## 输出要求\n\n说明交付物的结构与检查项。';
 const EMPTY: SkillForm = { title: '', identifier: '', description: '', body: SKELETON };
 const IDENTIFIER = /^[a-z0-9][a-z0-9_-]*$/;
+function draftFingerprint(mode: EntryMode, form: SkillForm, files: File[]): string {
+  return JSON.stringify({ mode, form, files: mode === 'upload' ? files.map(f => ({ name: f.name, size: f.size, relative: (f as any).webkitRelativePath || '' })) : [] });
+}
 
 function bodyOf(manifest: string): string {
   const m = String(manifest || '').replace(/^\uFEFF/, '').match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)([\s\S]*)$/);
@@ -34,6 +38,7 @@ export default function SkillsPage() {
   const [entryMode, setEntryMode] = useState<EntryMode>('write');
   const [form, setForm] = useState<SkillForm>(EMPTY);
   const [files, setFiles] = useState<File[]>([]);
+  const [baseline, setBaseline] = useState(() => draftFingerprint('write', EMPTY, []));
   const [fileInputKey, setFileInputKey] = useState(0);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
@@ -45,13 +50,19 @@ export default function SkillsPage() {
   const debouncedQuery = useDebouncedValue(query.trim());
   const paged = usePagedQuery<Skill, SkillListResponse>((page, size, signal) => consoleApi('/skills?page=' + page + '&page_size=' + size + '&status=' + filter + (debouncedQuery ? '&q=' + encodeURIComponent(debouncedQuery) : ''), { signal }), [filter, debouncedQuery], 9);
   const versionsPaged = usePagedQuery<SkillVersion>((page, size, signal) => historyFor ? consoleApi('/skills/' + historyFor.id + '/versions?page=' + page + '&page_size=' + size, { signal }) : Promise.resolve({ data: [], pagination: { page: 1, page_size: size, total: 0, total_pages: 0, has_previous: false, has_next: false } }), [historyFor?.id], 6);
+  const dirty = formOpen && draftFingerprint(entryMode, form, files) !== baseline;
+  const releaseUnsaved = useUnsavedChanges(dirty, {
+    title: '放弃未保存的技能内容？',
+    description: '标题、触发描述、SKILL.md 正文或待上传的技能包还没有提交。关闭后本次输入会丢失。',
+    confirmLabel: '放弃内容并离开',
+  });
   if (!boot) return null;
   const skills = paged.data; const filtered = skills; const counts = paged.response?.counts || { all: 0, enabled: 0, disabled: 0, bound_agents: 0 };
   const versions = versionsPaged.data; const historyLoading = versionsPaged.loading && !versionsPaged.response; const historyError = versionsPaged.error;
   const historyVersions = historyLoading ? [] : versions;
 
-  function openCreate() { setEditing(null); setEntryMode('write'); setForm(EMPTY); setFiles([]); setFileInputKey(k => k + 1); setFormError(''); setFormOpen(true); }
-  function openEdit(s: Skill) { setEditing(s); setEntryMode('write'); setForm({ title: s.display_title, identifier: s.package_name || s.name, description: s.description || '', body: bodyOf(s.content) || SKELETON }); setFormError(''); setFormOpen(true); }
+  function openCreate() { setEditing(null); setEntryMode('write'); setForm(EMPTY); setBaseline(draftFingerprint('write', EMPTY, [])); setFiles([]); setFileInputKey(k => k + 1); setFormError(''); setFormOpen(true); }
+  function openEdit(s: Skill) { const next: SkillForm = { title: s.display_title, identifier: s.package_name || s.name, description: s.description || '', body: bodyOf(s.content) || SKELETON }; setEditing(s); setEntryMode('write'); setForm(next); setBaseline(draftFingerprint('write', next, [])); setFiles([]); setFileInputKey(k => k + 1); setFormError(''); setFormOpen(true); }
   function switchMode(mode: EntryMode) { setEntryMode(mode); setFiles([]); setFileInputKey(k => k + 1); setFormError(''); }
 
   async function save() {
@@ -80,7 +91,7 @@ export default function SkillsPage() {
         if (!editing) fd.append('display_title', form.title.trim());
       }
       await cloudApi(url, { method, form: fd });
-      await refreshBoot(); paged.reload(); toast(editing ? '已创建不可变新版本' : '技能已创建'); setFormOpen(false);
+      await refreshBoot(); paged.reload(); toast(editing ? '已创建不可变新版本' : '技能已创建'); releaseUnsaved(); setFormOpen(false);
     } catch (e) { setFormError(errorMessage(e)); }
     finally { setSaving(false); }
   }
@@ -126,8 +137,8 @@ export default function SkillsPage() {
       )}
       <Pagination pagination={paged.pagination} onPageChange={paged.setPage} onPageSizeChange={paged.setPageSize} label="技能列表分页" />
 
-      <Modal open={formOpen} onClose={() => setFormOpen(false)} title={editing ? '为「' + editing.display_title + '」创建新版本' : '新建技能'} subtitle={editing ? '每次保存都会生成独立的不可变快照；已钉住旧版本的绑定不受影响。' : '创建第一份 SKILL.md 快照。可在线编写，也可导入 ZIP 或技能目录。'} size="xl"
-        footer={<><Button variant="ghost" onClick={() => setFormOpen(false)}>取消</Button><Button variant="primary" loading={saving} onClick={() => void save()}>{editing ? '发布新版本' : '创建技能'}</Button></>}>
+      <Modal open={formOpen} onClose={() => setFormOpen(false)} closeGuard={dirty ? { title: '放弃未保存的技能内容？', description: '标题、触发描述、SKILL.md 正文或待上传的技能包还没有提交。关闭后本次输入会丢失，不会影响已有版本。', confirmLabel: '放弃内容并关闭' } : undefined} title={editing ? '为「' + editing.display_title + '」创建新版本' : '新建技能'} subtitle={editing ? '每次保存都会生成独立的不可变快照；已钉住旧版本的绑定不受影响。' : '创建第一份 SKILL.md 快照。可在线编写，也可导入 ZIP 或技能目录。'} size="xl"
+        footer={requestClose => <><Button variant="ghost" onClick={requestClose}>取消</Button><Button variant="primary" loading={saving} onClick={() => void save()}>{editing ? '发布新版本' : '创建技能'}</Button></>}>
         <div className="skill-form">
           <div className="tab-row skill-mode-tabs" role="tablist" aria-label="录入方式">
             <button type="button" role="tab" aria-selected={entryMode === 'write'} className={cx('tab-pill', entryMode === 'write' && 'active')} onClick={() => switchMode('write')}>{editing ? '编写新版本' : '在线编写'}</button>

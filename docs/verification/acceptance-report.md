@@ -1,8 +1,24 @@
-# 验收报告：v4.3.0 AI 提示词辅助 + 更早版本历史记录
+# 验收报告：v4.4.0 未保存修改离开守卫与会话本地草稿 + 更早版本历史记录
 
-> 最新事实：2026-12-20 · YangCloud **v4.3.0** · [文档中心](../README.md) · [ADR-0027](../decisions/0027-ai-prompt-writing.md) · [提示词辅助 API](../reference/api-prompt-assist.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部记录 v4.3.0 AI 写作辅助真实验收；v4.2.0 远程访问、v4.1.0 分页、v4.0.0 品牌发布、v3.0.0 交互加固、v2.9.0 终端与更早阶段保留为历史，旧计数、旧 UI 描述及旧字段不冒充当前。
+> 最新事实：2026-12-20 · YangCloud **v4.4.0** · [文档中心](../README.md) · [ADR-0028](../decisions/0028-unsaved-work-local-drafts.md) · [用户指南 §会话与草稿](../guide/user-guide.md#会话与本地草稿) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部记录 v4.4.0 未保存修改离开守卫、Composer 本地草稿与浏览器验收；v4.3.0 AI 写作辅助、v4.2.0 远程访问、v4.1.0 分页、v4.0.0 品牌发布、v3.0.0 交互加固、v2.9.0 终端与更早阶段保留为历史，旧计数、旧 UI 描述及旧字段不冒充当前。
 
-## 0. v4.3.0 AI 辅助写提示词：真实生成、确认应用、停止片段与独立账本（当前）
+## 0. v4.4.0 未保存修改的离开守卫与会话文字草稿（当前）
+
+**本轮交付的是浏览器内的未保存工作保护，不新增服务端草稿、自动保存、会话状态或模型调用。** 表单、编辑中的文件、临时预览与新建选择仍只在内存；离开有未保存修改的页面、关闭受保护弹窗、切换当前文件或注销时，统一提示取消或明确放弃，绝不自动保存。会话 Composer 另提供按工作区/登录查看者/会话隔离的纯文字本地草稿：250 ms 防抖写入，SPA 离开卸载时同步冲刷，重载后恢复，配额等存储失败明确警告并清掉不可信旧内容。提示词辅助预览仍是临时输出，不当作本地草稿。范围、设计取舍与边界以 [ADR-0028](../decisions/0028-unsaved-work-local-drafts.md) 为准；后端路由、schema、沙箱和 Gateway 不改。
+
+| 验证项 | 已观察结果 | 证据/说明 |
+|---|---|---|
+| 草稿纯逻辑专项 | 新增 `tests/session-draft.test.ts` **10 项**并纳入 `pnpm verify`：作用域必须同时有工作区与登录查看者并编码分隔符、文字跨会话和跨作用域隔离/往返、会话 ID 编码键、损坏 JSON/错版本/非字符串/超长读为空、包含 200,000 字符上限、空文本或缺失清除索引、写失败不留下可恢复旧值、索引写失败清半成品、每作用域最新 20 段且更新不占槽、坏索引不阻断新写入。纯内存存储桩，不调用真实模型 | [ADR-0028](../decisions/0028-unsaved-work-local-drafts.md)、[测试策略](./test-strategy.md) |
+| 最终自动门槛 | `pnpm verify` exit 0：严格 TypeScript；Contract 28 + Skill 9 + Runtime 15 + Media 5 + Terminal 2 + Remote 1 + Prompt 9 + Draft 10 = **79 项通过**；架构 **125 模块/125 节点/0 环/0 违规**；Vite 6.4.6 构建 **1910 modules**。自动套件不调用真实供应商，不能替代真实浏览器交互验收 | [桌面草稿报告](../evidence/v4.4.0-desktop-drafts-qa.json)、[ADR-0028](../decisions/0028-unsaved-work-local-drafts.md) |
+| 真实桌面/手机草稿 | 最终构建用真实 Chrome 1440×900 / 390×844 各完成 **21/21 项**检查，issues/未捕获异常/非预期 API 请求均空。输入含中文、标点、空格、换行、emoji；本地键与记录精确一致；真实 reload 恢复并在再次编辑前显示已恢复。保存后不等防抖即 SPA 离开（桌面 6 ms、手机 8 ms），卸载同步写入最新追加文字，返回仍精确恢复。同一会话仍 idle，标题/updated_at 不变，事件 59、用量 calls 118 均未变 | [桌面草稿报告](../evidence/v4.4.0-desktop-drafts-qa.json)、[手机草稿报告](../evidence/v4.4.0-mobile-drafts-qa.json)、[桌面已保存](../evidence/v4.4.0-desktop-draft-saved.jpg)、[手机恢复](../evidence/v4.4.0-mobile-draft-restored.jpg) |
+| 存储失败与边界 | 在真实页面注入 `Storage.prototype.setItem` 抛 `QuotaExceededError` 后，界面明确显示“草稿未保存，请自行记下文字”，旧草稿键被移除，重载不恢复陈旧文字；不把内存中仍可见的输入说成已持久化。保护不等于服务端保险箱：草稿是浏览器本地明文、仅该 profile/作用域、不跨设备/标签页同步、注销不专门清除；刷新/关闭前的 250 ms 防抖窗口与硬崩溃不能保证落盘，图片附件不进入草稿 | [ADR-0028](../decisions/0028-unsaved-work-local-drafts.md)、[桌面报告](../evidence/v4.4.0-desktop-drafts-qa.json)、[手机报告](../evidence/v4.4.0-mobile-drafts-qa.json) |
+| 真实桌面/手机离开守卫 | 最终重建站点在 1440×900 / 390×844 各 **55/55 项**通过，issues/异常/非预期 API 请求空。逐路径验证：模板、环境（X/Esc/遮罩/取消及脏刷新）、技能、记忆库与条目、部署、Webhook、API Key、新建会话（取消/关闭/放弃且不创建）、会话标题、智能体路由、提示词辅助输入/关闭/放弃、注销确认与真实重新登录。无修改取消不误报；取消保留输入、原生或产品确认后的放弃不新建 Agent；有脏修改时真实 beforeunload 每轮各出现一次浏览器原生提示，不冒充定制 Modal | [桌面守卫报告](../evidence/v4.4.0-desktop-guards-qa.json)、[手机守卫报告](../evidence/v4.4.0-mobile-guards-qa.json)、[环境确认](../evidence/v4.4.0-desktop-guard-environment.jpg)、[手机新建会话](../evidence/v4.4.0-mobile-guard-new-session.jpg) |
+| 可访问性与未判定 | axe-core 4.10.2 对四状态 violations 均空：已保存草稿 passes 25、环境放弃确认 23、提示词辅助放弃确认 24、注销确认 21；`color-contrast` incomplete 节点桌面依次 **15/6/3/1**、手机 **8/3/3/1**（遮挡、滚动、部分背景等无法确定），**不当通过**。共享 Modal 保留焦点限制与确认递归关闭，Field 关联标签/提示，消息滚动区可聚焦；未做完整读屏员流程或跨浏览器认证 | [桌面 axe](../evidence/v4.4.0-desktop-axe.json)、[手机 axe](../evidence/v4.4.0-mobile-axe.json)、[ADR-0028](../decisions/0028-unsaved-work-local-drafts.md) |
+| 原始证据与范围 | 新增 **12 JPEG + 6 JSON = 18 件**；目录共 **122 原始文件 = 46 PNG + 41 JPEG + 35 JSON**（另有 README 共 123）。草稿/守卫真实浏览器 QA 跑在隔离临时身份与最终构建，不记作真实模型写作验收；本轮只已观察到的 Chrome/两视口，未证明所有输入法、全部控件组合、强杀/断电、存储清理策略或未来 UI 自动不回归 | [证据索引](../evidence/README.md)、[证据图册](./evidence-gallery.md)、[桌面草稿](../evidence/v4.4.0-desktop-drafts-qa.json)、[手机守卫](../evidence/v4.4.0-mobile-guards-qa.json) |
+
+**v4.4.0 最终自动校验**：`pnpm verify` exit 0；Vite 6.4.6 1910 modules；JS `index-BI3kyR0a.js` 844.19 kB（gzip 254.91）、CSS `index-DXG4CYVS.css` 182.09 kB（gzip 37.09），懒加载 TerminalPanel JS 344.46 kB（gzip 88.82）/CSS 5.24 kB（gzip 1.92）；仅 chunk 体积提示。真实 Chrome 报告为同一最终构建的归档快照，之后其它任务可能改变 live 用量；服务版本以 `/api/health` 为准。
+
+## 0A. v4.3.0 AI 辅助写提示词：真实生成、确认应用、停止片段与独立账本（历史）
 
 **本轮交付的是智能体新建/编辑页的宿主侧写作辅助，不是新的 Agent 执行器、会话或提示词历史。** 编辑器可从零起草或优化现有系统提示词；宿主用两消息、指令与资料隔离、无工具的模型调用返回临时 SSE 预览。生成草稿不写入数据库，预览可编辑与停止；应用到表单需显式点击，非空系统提示词需确认替换，应用后仍须保存 Agent。成功调用独立写 `usage_ledger.category=prompt_assist`（会话、智能体、turn 为空），计真实额度和总用量但不扣会话预算。正常停止不写账本；若上游先完成并记账后取消才到，不能撤回。仅一个代表真实模型、两视口与 Chrome；不保证事实正确性、所有模型写作质量或停止绝对零计费。详见 [ADR-0027](../decisions/0027-ai-prompt-writing.md)、[提示词辅助 API](../reference/api-prompt-assist.md) 与[配置参考](../reference/configuration.md)。
 

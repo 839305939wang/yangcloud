@@ -1,0 +1,309 @@
+{
+  "feature": "local-session-drafts",
+  "version": "4.4.0",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "prefix": "v44-drafts-mobile",
+  "generatedAt": "2026-12-20T15:25:29.523Z",
+  "issues": [],
+  "steps": {
+    "identity": {
+      "workspace": "ws_local",
+      "viewer": "usr_66e4a95e58d3d76ac6846e18"
+    },
+    "sessionBefore": {
+      "status": "idle",
+      "updated_at": "2026-12-20T07:23:07.154Z",
+      "title": "DeepSeek 官方接入验收：最小回复"
+    },
+    "eventsBefore": 59,
+    "usageCallsBefore": 118,
+    "savingIndicatorObserved": "正在保存草稿…",
+    "storageKeys": [
+      "yangcloud.session-draft.v1:ws_local:usr_66e4a95e58d3d76ac6846e18:__index__",
+      "yangcloud.session-draft.v1:ws_local:usr_66e4a95e58d3d76ac6846e18:draft:sess_942ba2c58b758cc03ce4882f"
+    ],
+    "savedLayout": {
+      "width": 390,
+      "scrollWidth": 390
+    },
+    "restoredLayout": {
+      "width": 390,
+      "scrollWidth": 390
+    },
+    "immediateLeaveElapsedMs": 8,
+    "sessionAfter": {
+      "status": "idle",
+      "updated_at": "2026-12-20T07:23:07.154Z",
+      "title": "DeepSeek 官方接入验收：最小回复"
+    },
+    "eventsAfter": 59,
+    "usageCallsAfter": 118,
+    "quotaUnavailable": {
+      "label": "草稿未保存，请自行记下文字",
+      "cls": "composer-draft is-unavailable"
+    },
+    "serverUnchangedAcrossRun": true,
+    "complete": true
+  },
+  "checks": {
+    "startsClean": true,
+    "editingShowsSavingStatus": true,
+    "inputKeepsExactText": true,
+    "savedIndicatorShown": true,
+    "browserOnlyNamespacedStorage": true,
+    "draftRecordExact": true,
+    "draftIndexUpdated": true,
+    "savedLayoutNoOverflow": true,
+    "reloadRestoresExactText": true,
+    "restoredIndicatorShown": true,
+    "restoredLayoutNoOverflow": true,
+    "spaLeaveBeforeDebounce": true,
+    "unmountFlushSavesLatestText": true,
+    "returnRestoresImmediateLeaveText": true,
+    "sessionUntouchedOnServer": true,
+    "noEventsOrUsageFromDraft": true,
+    "otherScopeAbsentInFreshProfile": true,
+    "storageFailureShowsWarning": true,
+    "storageFailureRemovesStaleDraft": true,
+    "failedDraftNeverRestored": true,
+    "allDraftWorkLocalOnly": true
+  },
+  "notes": {
+    "editingShowsSavingStatus": {
+      "keys": [
+        "yangcloud.session-draft.v1:ws_local:usr_66e4a95e58d3d76ac6846e18:__index__"
+      ],
+      "drafts": {
+        "yangcloud.session-draft.v1:ws_local:usr_66e4a95e58d3d76ac6846e18:__index__": "[]"
+      },
+      "label": "正在保存草稿…",
+      "cls": "composer-draft is-saving",
+      "width": 390,
+      "scroll": 390,
+      "path": "/sessions/sess_942ba2c58b758cc03ce4882f"
+    },
+    "savedIndicatorShown": {
+      "keys": [
+        "yangcloud.session-draft.v1:ws_local:usr_66e4a95e58d3d76ac6846e18:__index__",
+        "yangcloud.session-draft.v1:ws_local:usr_66e4a95e58d3d76ac6846e18:draft:sess_942ba2c58b758cc03ce4882f"
+      ],
+      "drafts": {
+        "yangcloud.session-draft.v1:ws_local:usr_66e4a95e58d3d76ac6846e18:__index__": "[\"sess_942ba2c58b758cc03ce4882f\"]",
+        "yangcloud.session-draft.v1:ws_local:usr_66e4a95e58d3d76ac6846e18:draft:sess_942ba2c58b758cc03ce4882f": "{\"v\":1,\"text\":\"本地草稿验收 v4.4.0：这是一段没有发送的消息。\\n第二行保留标点、空格与 emoji ✅\",\"updated_at\":\"2026-12-20T15:25:24.124Z\"}"
+      },
+      "label": "草稿保存在此浏览器",
+      "cls": "composer-draft is-saved",
+      "width": 390,
+      "scroll": 390,
+      "path": "/sessions/sess_942ba2c58b758cc03ce4882f"
+    },
+    "browserOnlyNamespacedStorage": [
+      "yangcloud.session-draft.v1:ws_local:usr_66e4a95e58d3d76ac6846e18:__index__",
+      "yangcloud.session-draft.v1:ws_local:usr_66e4a95e58d3d76ac6846e18:draft:sess_942ba2c58b758cc03ce4882f"
+    ],
+    "draftRecordExact": {
+      "v": 1,
+      "text": "本地草稿验收 v4.4.0：这是一段没有发送的消息。\n第二行保留标点、空格与 emoji ✅",
+      "updated_at": "2026-12-20T15:25:24.124Z"
+    },
+    "draftIndexUpdated": [
+      "sess_942ba2c58b758cc03ce4882f"
+    ],
+    "savedLayoutNoOverflow": {
+      "scroll": 390,
+      "width": 390
+    },
+    "reloadRestoresExactText": "本地草稿验收 v4.4.0：这是一段没有发送的消息。\n第二行保留标点、空格与 emoji ✅",
+    "restoredIndicatorShown": {
+      "keys": [
+        "yangcloud.session-draft.v1:ws_local:usr_66e4a95e58d3d76ac6846e18:__index__",
+        "yangcloud.session-draft.v1:ws_local:usr_66e4a95e58d3d76ac6846e18:draft:sess_942ba2c58b758cc03ce4882f"
+      ],
+      "drafts": {
+        "yangcloud.session-draft.v1:ws_local:usr_66e4a95e58d3d76ac6846e18:__index__": "[\"sess_942ba2c58b758cc03ce4882f\"]",
+        "yangcloud.session-draft.v1:ws_local:usr_66e4a95e58d3d76ac6846e18:draft:sess_942ba2c58b758cc03ce4882f": "{\"v\":1,\"text\":\"本地草稿验收 v4.4.0：这是一段没有发送的消息。\\n第二行保留标点、空格与 emoji ✅\",\"updated_at\":\"2026-12-20T15:25:25.043Z\"}"
+      },
+      "label": "已恢复本地草稿",
+      "cls": "composer-draft is-saved",
+      "width": 390,
+      "scroll": 390,
+      "path": "/sessions/sess_942ba2c58b758cc03ce4882f"
+    },
+    "restoredLayoutNoOverflow": {
+      "scroll": 390,
+      "width": 390
+    },
+    "spaLeaveBeforeDebounce": {
+      "elapsedMs": 8,
+      "path": "/agents"
+    },
+    "unmountFlushSavesLatestText": "本地草稿验收 v4.4.0：这是一段没有发送的消息。\n第二行保留标点、空格与 emoji ✅（离开前补写，尚未等防抖计时）",
+    "returnRestoresImmediateLeaveText": {
+      "value": "本地草稿验收 v4.4.0：这是一段没有发送的消息。\n第二行保留标点、空格与 emoji ✅（离开前补写，尚未等防抖计时）",
+      "label": "已恢复本地草稿"
+    },
+    "sessionUntouchedOnServer": {
+      "before": {
+        "status": "idle",
+        "updated_at": "2026-12-20T07:23:07.154Z",
+        "title": "DeepSeek 官方接入验收：最小回复"
+      },
+      "after": {
+        "status": "idle",
+        "updated_at": "2026-12-20T07:23:07.154Z",
+        "title": "DeepSeek 官方接入验收：最小回复"
+      }
+    },
+    "noEventsOrUsageFromDraft": {
+      "eventsBefore": 59,
+      "eventsAfter": 59,
+      "usageBefore": 118,
+      "usageAfter": 118
+    },
+    "otherScopeAbsentInFreshProfile": [
+      "yangcloud.session-draft.v1:ws_local:usr_66e4a95e58d3d76ac6846e18:__index__",
+      "yangcloud.session-draft.v1:ws_local:usr_66e4a95e58d3d76ac6846e18:draft:sess_942ba2c58b758cc03ce4882f"
+    ],
+    "storageFailureShowsWarning": {
+      "keys": [
+        "yangcloud.session-draft.v1:ws_local:usr_66e4a95e58d3d76ac6846e18:__index__"
+      ],
+      "drafts": {
+        "yangcloud.session-draft.v1:ws_local:usr_66e4a95e58d3d76ac6846e18:__index__": "[\"sess_942ba2c58b758cc03ce4882f\"]"
+      },
+      "label": "草稿未保存，请自行记下文字",
+      "cls": "composer-draft is-unavailable",
+      "width": 390,
+      "scroll": 390,
+      "path": "/sessions/sess_942ba2c58b758cc03ce4882f"
+    },
+    "storageFailureRemovesStaleDraft": null,
+    "failedDraftNeverRestored": ""
+  },
+  "javascriptDialogs": [],
+  "responses": [
+    {
+      "status": 200,
+      "url": "/api/auth/status"
+    },
+    {
+      "status": 200,
+      "url": "/api/console/bootstrap"
+    },
+    {
+      "status": 200,
+      "url": "/api/v1/cloud/sessions/sess_942ba2c58b758cc03ce4882f"
+    },
+    {
+      "status": 200,
+      "url": "/api/v1/cloud/sessions/sess_942ba2c58b758cc03ce4882f/events?limit=100&order=desc"
+    },
+    {
+      "status": 200,
+      "url": "/api/v1/cloud/sessions/sess_942ba2c58b758cc03ce4882f/events?limit=100&order=desc"
+    },
+    {
+      "status": 200,
+      "url": "/api/v1/cloud/sessions/sess_942ba2c58b758cc03ce4882f/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking"
+    },
+    {
+      "status": 200,
+      "url": "/api/v1/cloud/sessions/sess_942ba2c58b758cc03ce4882f/events?limit=100&order=desc"
+    },
+    {
+      "status": 200,
+      "url": "/api/auth/status"
+    },
+    {
+      "status": 200,
+      "url": "/api/auth/status"
+    },
+    {
+      "status": 200,
+      "url": "/api/console/bootstrap"
+    },
+    {
+      "status": 200,
+      "url": "/api/v1/cloud/sessions/sess_942ba2c58b758cc03ce4882f"
+    },
+    {
+      "status": 200,
+      "url": "/api/v1/cloud/sessions/sess_942ba2c58b758cc03ce4882f/events?limit=100&order=desc"
+    },
+    {
+      "status": 200,
+      "url": "/api/v1/cloud/sessions/sess_942ba2c58b758cc03ce4882f/events?limit=100&order=desc"
+    },
+    {
+      "status": 200,
+      "url": "/api/v1/cloud/sessions/sess_942ba2c58b758cc03ce4882f/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking"
+    },
+    {
+      "status": 200,
+      "url": "/api/v1/cloud/sessions/sess_942ba2c58b758cc03ce4882f/events?limit=100&order=desc"
+    },
+    {
+      "status": 200,
+      "url": "/api/console/agents?status=active&page=1&page_size=12"
+    },
+    {
+      "status": 200,
+      "url": "/api/auth/status"
+    },
+    {
+      "status": 200,
+      "url": "/api/console/bootstrap"
+    },
+    {
+      "status": 200,
+      "url": "/api/v1/cloud/sessions/sess_942ba2c58b758cc03ce4882f"
+    },
+    {
+      "status": 200,
+      "url": "/api/v1/cloud/sessions/sess_942ba2c58b758cc03ce4882f/events?limit=100&order=desc"
+    },
+    {
+      "status": 200,
+      "url": "/api/v1/cloud/sessions/sess_942ba2c58b758cc03ce4882f/events?limit=100&order=desc"
+    },
+    {
+      "status": 200,
+      "url": "/api/v1/cloud/sessions/sess_942ba2c58b758cc03ce4882f/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking"
+    },
+    {
+      "status": 200,
+      "url": "/api/v1/cloud/sessions/sess_942ba2c58b758cc03ce4882f/events?limit=100&order=desc"
+    },
+    {
+      "status": 200,
+      "url": "/api/auth/status"
+    },
+    {
+      "status": 200,
+      "url": "/api/console/bootstrap"
+    },
+    {
+      "status": 200,
+      "url": "/api/v1/cloud/sessions/sess_942ba2c58b758cc03ce4882f"
+    },
+    {
+      "status": 200,
+      "url": "/api/v1/cloud/sessions/sess_942ba2c58b758cc03ce4882f/events?limit=100&order=desc"
+    },
+    {
+      "status": 200,
+      "url": "/api/v1/cloud/sessions/sess_942ba2c58b758cc03ce4882f/events?limit=100&order=desc"
+    },
+    {
+      "status": 200,
+      "url": "/api/v1/cloud/sessions/sess_942ba2c58b758cc03ce4882f/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking"
+    },
+    {
+      "status": 200,
+      "url": "/api/v1/cloud/sessions/sess_942ba2c58b758cc03ce4882f/events?limit=100&order=desc"
+    }
+  ]
+}

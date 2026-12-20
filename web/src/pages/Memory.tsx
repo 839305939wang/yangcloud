@@ -5,6 +5,7 @@ import { useApp } from '../store';
 import type { MemoryEntry, MemoryStore, PageResponse } from '../types';
 import { Button, ConfirmModal, EmptyState, Field, LoadingBlock, Modal, PageHeader, Pagination, Pill, cx, useDebouncedValue, usePagedQuery } from '../components';
 import { timeAgo } from '../util';
+import { useUnsavedChanges } from '../unsaved';
 
 type StoreForm = { name: string; description: string };
 
@@ -14,6 +15,7 @@ export default function MemoryPage() {
   const [storeModal, setStoreModal] = useState(false);
   const [storeEditing, setStoreEditing] = useState<MemoryStore | null>(null);
   const [storeForm, setStoreForm] = useState<StoreForm>({ name: '', description: '' });
+  const [storeBaseline, setStoreBaseline] = useState(() => JSON.stringify({ name: '', description: '' }));
   const [storeSaving, setStoreSaving] = useState(false);
   const [storeError, setStoreError] = useState('');
   const [deleteStore, setDeleteStore] = useState<MemoryStore | null>(null);
@@ -21,12 +23,17 @@ export default function MemoryPage() {
   const [entryOpen, setEntryOpen] = useState(false);
   const [entryEditing, setEntryEditing] = useState<MemoryEntry | null>(null);
   const [entryText, setEntryText] = useState('');
+  const [entryBaseline, setEntryBaseline] = useState('');
   const [entrySaving, setEntrySaving] = useState(false);
   const [entryError, setEntryError] = useState('');
   const [deleteEntry, setDeleteEntry] = useState<MemoryEntry | null>(null);
   const [deletingEntry, setDeletingEntry] = useState(false);
   const [query, setQuery] = useState('');
   const entryQuery = useDebouncedValue(query.trim(), 240);
+  const storeDirty = storeModal && JSON.stringify(storeForm) !== storeBaseline;
+  const entryDirty = entryOpen && entryText !== entryBaseline;
+  const releaseStore = useUnsavedChanges(storeDirty, { title: '放弃未保存的记忆库修改？', description: '记忆库的名称或说明还没有保存，离开后本次修改会丢失。', confirmLabel: '放弃修改并离开' });
+  const releaseEntry = useUnsavedChanges(entryDirty, { title: '放弃未保存的记忆内容？', description: '这段记忆还没有保存，离开后输入的文字会丢失。', confirmLabel: '放弃内容并离开' });
 
   const storesPaged = usePagedQuery<MemoryStore>((page, size, signal) => consoleApi<PageResponse<MemoryStore>>('/memory-stores?page=' + page + '&page_size=' + size, { signal }), [], 8);
   const stores = storesPaged.data;
@@ -50,8 +57,8 @@ export default function MemoryPage() {
   const storesBusy = storesPaged.loading;
   const entriesBusy = entriesPaged.loading;
 
-  function openCreateStore() { setStoreEditing(null); setStoreForm({ name: '', description: '' }); setStoreError(''); setStoreModal(true); }
-  function openEditStore(s: MemoryStore) { setStoreEditing(s); setStoreForm({ name: s.name, description: s.description || '' }); setStoreError(''); setStoreModal(true); }
+  function openCreateStore() { const next: StoreForm = { name: '', description: '' }; setStoreEditing(null); setStoreForm(next); setStoreBaseline(JSON.stringify(next)); setStoreError(''); setStoreModal(true); }
+  function openEditStore(s: MemoryStore) { const next: StoreForm = { name: s.name, description: s.description || '' }; setStoreEditing(s); setStoreForm(next); setStoreBaseline(JSON.stringify(next)); setStoreError(''); setStoreModal(true); }
   async function saveStore() {
     if (!storeForm.name.trim()) { setStoreError('请填写记忆库名称。'); return; }
     setStoreSaving(true); setStoreError('');
@@ -59,7 +66,7 @@ export default function MemoryPage() {
       const body = { name: storeForm.name.trim(), description: storeForm.description.trim() };
       if (storeEditing) { await consoleApi('/memory_stores/' + storeEditing.id, { method: 'POST', body }); storesPaged.reload(); }
       else { const created = await consoleApi<MemoryStore>('/memory_stores', { method: 'POST', body }); setSelectedId(created.id); setQuery(''); storesPaged.setPage(1); storesPaged.reload(); }
-      await refreshBoot(); toast(storeEditing ? '记忆库已更新' : '记忆库已创建'); setStoreModal(false);
+      await refreshBoot(); toast(storeEditing ? '记忆库已更新' : '记忆库已创建'); releaseStore(); setStoreModal(false);
     } catch (e) { setStoreError(errorMessage(e)); }
     finally { setStoreSaving(false); }
   }
@@ -70,8 +77,8 @@ export default function MemoryPage() {
     finally { setDeletingStore(false); }
   }
   function selectStore(id: string) { if (id === store?.id) return; setSelectedId(id); setQuery(''); entriesPaged.setPage(1); }
-  function openNewEntry() { setEntryEditing(null); setEntryText(''); setEntryError(''); setEntryOpen(true); }
-  function openEditEntry(e: MemoryEntry) { setEntryEditing(e); setEntryText(e.content); setEntryError(''); setEntryOpen(true); }
+  function openNewEntry() { setEntryEditing(null); setEntryText(''); setEntryBaseline(''); setEntryError(''); setEntryOpen(true); }
+  function openEditEntry(e: MemoryEntry) { setEntryEditing(e); setEntryText(e.content); setEntryBaseline(e.content); setEntryError(''); setEntryOpen(true); }
   async function saveEntry() {
     if (!store) return;
     if (!entryText.trim()) { setEntryError('请填写要记住的内容。'); return; }
@@ -79,7 +86,7 @@ export default function MemoryPage() {
     try {
       if (entryEditing) await consoleApi('/memory_stores/' + store.id + '/entries/' + entryEditing.id, { method: 'POST', body: { content: entryText.trim() } });
       else await consoleApi('/memory_stores/' + store.id + '/entries', { method: 'POST', body: { content: entryText.trim() } });
-      setEntryOpen(false); entriesPaged.reload(); storesPaged.reload(); await refreshBoot(); toast(entryEditing ? '记忆已更新' : '已添加到记忆库');
+      releaseEntry(); setEntryOpen(false); entriesPaged.reload(); storesPaged.reload(); await refreshBoot(); toast(entryEditing ? '记忆已更新' : '已添加到记忆库');
     } catch (e) { setEntryError(errorMessage(e)); }
     finally { setEntrySaving(false); }
   }
@@ -130,11 +137,11 @@ export default function MemoryPage() {
         </div>
       )}
 
-      <Modal open={storeModal} onClose={() => setStoreModal(false)} title={storeEditing ? '编辑记忆库' : '新建记忆库'} subtitle="用一句话说明这个记忆库保存的是哪一类长期信息。" footer={<><Button variant="ghost" onClick={() => setStoreModal(false)}>取消</Button><Button variant="primary" loading={storeSaving} onClick={() => void saveStore()}>{storeEditing ? '保存' : '创建记忆库'}</Button></>}>
+      <Modal open={storeModal} onClose={() => setStoreModal(false)} closeGuard={storeDirty ? { title: '放弃未保存的记忆库修改？', description: '记忆库的名称或说明还没有保存。关闭后本次修改会丢失，已有记忆不受影响。', confirmLabel: '放弃修改并关闭' } : undefined} title={storeEditing ? '编辑记忆库' : '新建记忆库'} subtitle="用一句话说明这个记忆库保存的是哪一类长期信息。" footer={requestClose => <><Button variant="ghost" onClick={requestClose}>取消</Button><Button variant="primary" loading={storeSaving} onClick={() => void saveStore()}>{storeEditing ? '保存' : '创建记忆库'}</Button></>}>
         <div className="form-grid"><Field label="名称" required><input className="input" value={storeForm.name} onChange={e => setStoreForm(f => ({ ...f, name: e.target.value }))} placeholder="例如：项目约定" maxLength={200} autoFocus /></Field><Field label="说明"><textarea className="textarea" rows={3} value={storeForm.description} onChange={e => setStoreForm(f => ({ ...f, description: e.target.value }))} placeholder="这个记忆库用于…" /></Field>{storeError ? <div className="form-error"><AlertCircle size={15} /> {storeError}</div> : null}</div>
       </Modal>
 
-      <Modal open={entryOpen} onClose={() => setEntryOpen(false)} title={entryEditing ? '编辑记忆' : '添加记忆'} subtitle={'保存到「' + (store?.name || '') + '」。写成可以独立理解的完整句子。'} footer={<><Button variant="ghost" onClick={() => setEntryOpen(false)}>取消</Button><Button variant="primary" loading={entrySaving} onClick={() => void saveEntry()}>{entryEditing ? '保存' : '添加记忆'}</Button></>}>
+      <Modal open={entryOpen} onClose={() => setEntryOpen(false)} closeGuard={entryDirty ? { title: '放弃未保存的记忆内容？', description: '这段记忆还没有保存。关闭后输入的文字会丢失，已有记忆不受影响。', confirmLabel: '放弃内容并关闭' } : undefined} title={entryEditing ? '编辑记忆' : '添加记忆'} subtitle={'保存到「' + (store?.name || '') + '」。写成可以独立理解的完整句子。'} footer={requestClose => <><Button variant="ghost" onClick={requestClose}>取消</Button><Button variant="primary" loading={entrySaving} onClick={() => void saveEntry()}>{entryEditing ? '保存' : '添加记忆'}</Button></>}>
         <div className="form-grid"><Field label="记忆内容" required hint="例如：回答用户时优先使用简体中文；在给出结论之前先验证实际结果。"><textarea className="textarea" rows={5} value={entryText} onChange={e => setEntryText(e.target.value)} placeholder="请始终…" autoFocus /></Field>{entryError ? <div className="form-error"><AlertCircle size={15} /> {entryError}</div> : null}</div>
       </Modal>
 

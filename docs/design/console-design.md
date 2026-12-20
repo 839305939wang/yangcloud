@@ -1,14 +1,25 @@
 # 控制台设计：克制、清楚、有温度的工作台
 
-> 视觉与交互设计说明 · 设计基线 **v2.2.0**（后续沿用；当前产品 **v4.0.0**；v2.6/v2.7 为后端恢复与准入加固，无新增页面或版式；v2.8 增图片缩略图/状态/发送与持久图气泡；v2.9 在空闲会话增深色 xterm 沙箱终端模态面板/连接与断开回执，仍复用暖白/墨绿前景与既有遮罩弹层语言，仅断开回执/状态用语义色，不新增顶层路由） · 当前交互质量加固 **v3.0.0**（[ADR-0023](../decisions/0023-interaction-visual-hardening.md)：共享 Modal 栈/inert/焦点循环与归还、页内嵌套确认、Agents 受控菜单、Files 未保存切换确认与 beforeunload、手机概览最近会话布局、触控与对比度、滚动区域语义；无新页面）。 · 返回 [文档中心](../README.md) · 相关 [产品设计](./product-design.md)、[用户指南](../guide/user-guide.md)、ADR-0008 / 0009 / 0014 / 0015。
+> 视觉与交互设计说明 · 设计基线 **v2.2.0**（后续沿用；当前产品 **v4.4.0**；v2.6/v2.7 为后端恢复与准入加固，无新增页面或版式；v2.8 增图片缩略图/状态/发送与持久图气泡；v2.9 在空闲会话增深色 xterm 沙箱终端模态面板/连接与断开回执，仍复用暖白/墨绿前景与既有遮罩弹层语言，仅断开回执/状态用语义色，不新增顶层路由） · **v3.0.0 交互加固（历史增量）**（[ADR-0023](../decisions/0023-interaction-visual-hardening.md)：共享 Modal 栈/inert/焦点循环与归还、页内嵌套确认、Agents 受控菜单、Files 未保存切换确认与 beforeunload、手机概览最近会话布局、触控与对比度、滚动区域语义；无新页面）；**v4.4.0** 把修改保护扩展为共享离开守卫、Modal 函数式 footer/closeGuard 嵌套确认与 Composer 本地文字草稿，见 §0.3 与 [ADR-0028](../decisions/0028-unsaved-work-local-drafts.md)。 · 返回 [文档中心](../README.md) · 相关 [产品设计](./product-design.md)、[用户指南](../guide/user-guide.md)、ADR-0008 / 0009 / 0014 / 0015。
 
 YangCloud 控制台采用原创的暖白留白、分组克制、主按钮明确的设计语言，以自有品牌、中文文案与 18 个路由组织交互。设计目标只有三个：**让下一步清楚，让运行过程可信，让边界不靠猜。**
+
+## 0.3 v4.4.0 未保存工作保护与本地文字草稿（增量）
+
+**不靠自动保存解决会丢的编辑，而是把“放弃”变成明确选择。**
+
+- **统一离开确认**：`unsaved.tsx` 只维护轻量守卫注册与单路由 blocker，不保存业务表单。干净弹窗/没有改动的输入仍立即关闭；有编辑时路由切换、受保护弹窗的取消/X/遮罩/Esc、新建或切换会话、注销都先展示页内确认。取消或关闭上层确认保留原来的编辑与下层弹窗，确认才执行放弃并继续动作。表单字段、会话重命名与文件编辑沿用页面自己的 dirty 判定。PromptAssistant 的生成结果也纳入保护：保留可编辑/显式应用的草稿，不因误触 X 静默丢掉，不自动写回 Agent。
+- **嵌套与反馈层级**：Modal footer 可为函数，接收同一 `requestClose`；守卫触发时由 Modal 渲染独立 `ConfirmModal`（danger 确认按钮写清放弃对象），最上层捕获焦点/Esc/Tab，取消后回到原子弹窗。注销有单独确认文案并明确“会话输入框的本地草稿不含在放弃范围”。刷新或关闭页签再叠加原生 `beforeunload`，其文字由浏览器控制；它是第二层，不是持久化成功提示。
+- **本地文字草稿的视觉与可访问性**：仅在会话 Composer 增加小状态行（`.composer-draft.is-<status>`，非仅颜色、带说明 title），空/不可发送时不抢空间。状态为“正在保存草稿…”（saving）→“草稿保存在此浏览器”（saved）；重开恢复显示“已恢复本地草稿”（restored）；存储失败显示“草稿未保存，请自行记下文字”（unavailable）。它是同源 `localStorage` 的纯文字，不含图片/上传中附件；作用域为工作区/查看者/会话，刷新同账户重开可读取。250 ms 防抖减少键入时写入；SPA 离开同步冲刷，但整页刷新/关闭前未完成的窗口、强杀/断电不保证无损。字段、codec、数量上限与失败语义见 [用户指南 §会话与本地草稿](../guide/user-guide.md#会话与本地草稿) 与 [ADR-0028](../decisions/0028-unsaved-work-local-drafts.md)。
+- **保密与不打扰的边界**：明文本地草稿不是 E2E 加密或云端备份，注销不替用户清除，重复标签页无冲突合并，也不自动发送/写事件/用量；提交成功后清理该会话文字。未保存保护不把 prompt 辅助的临时预览变成服务端草稿，不保证强杀恢复所有内存表单。
+- **真实验收**：最终构建 Chrome 1440×900/390×844，草稿各 **21/21**、守卫各 **55/55** 通过，issues/异常/非预期 API 请求 0；配额失败注入后旧草稿不可恢复、清除后重载不返回；同步 SPA 离开实测 6/8 ms 冲刷最新后缀，服务端会话 `idle` 与事件/用量未变。axe-core 4.10.2 四态（草稿已保存、环境放弃确认、提示词放弃确认、注销确认）桌面/手机 violations 均为空，passes 分别 25/23/24/21；每态仍有 color-contrast incomplete（桌面 15/6/3/1、手机 8/3/3/1 节点），**不当作通过**，详见[验收报告](../verification/acceptance-report.md)。
+- **代表画面**：[桌面草稿已保存](../evidence/v4.4.0-desktop-draft-saved.jpg) · [桌面已恢复](../evidence/v4.4.0-desktop-draft-restored.jpg) · [桌面环境放弃确认](../evidence/v4.4.0-desktop-guard-environment.jpg) · [桌面注销确认](../evidence/v4.4.0-desktop-guard-logout.jpg) · [手机草稿已恢复](../evidence/v4.4.0-mobile-draft-restored.jpg) · [手机新建会话放弃确认](../evidence/v4.4.0-mobile-guard-new-session.jpg)。机器报告：[桌面草稿](../evidence/v4.4.0-desktop-drafts-qa.json) · [手机草稿](../evidence/v4.4.0-mobile-drafts-qa.json) · [桌面守卫](../evidence/v4.4.0-desktop-guards-qa.json) · [手机守卫](../evidence/v4.4.0-mobile-guards-qa.json) · [桌面 axe](../evidence/v4.4.0-desktop-axe.json) · [手机 axe](../evidence/v4.4.0-mobile-axe.json)；全部 12 张见[图文证据](../verification/evidence-gallery.md)。
 
 ## 0.2 v3.0.0 交互与视觉加固（阈值与限制）
 
 - **模态框**：打开即锁定 `#root` inert/禁止背景滚动；初始焦点在带 autoFocus 的字段，否则依次选 body 首个可操作项/页脚按钮/dialog。Tab/Shift+Tab 只在顶层 dialog 循环，Escape 只关顶层；关闭时优先归还真实 opener，经渲染过渡捕获，API Key 等页内替换用显式 returnFocus。原生 `window.confirm` 在 API Keys 令牌关闭与 Files 未保存切换中由页内 ConfirmModal 替代；取消保留，确认才执行。
-- **菜单、草稿与窄屏**：Agents「更多操作」单开受控菜单（aria-haspopup/expanded/controls、role=menu/menuitem、方向键/Home/End、Esc 回 trigger、外点关闭、归档移交确认）。Files 切文件或工作区如 dirty 先问，取消不切换；刷新用 beforeunload。390px 概览最近会话标题+摘要不再被 meta 列压成约 53px，meta 允许换行；数据表/代码只在自己的可聚焦滚动区域横滚，不扩大页面宽度。
-- **可读/触控与边界**：按钮/链接/开关/复制等交互命中区约 32px、菜单项 36px；状态计数、遮罩 Key 调整到 AA 对比；代码块 `role=group`、统计组 `role=group`、具名表格滚动 region。只为既有视觉语言落下操作阈值，不改品牌基调。真实 Chrome 49/49 交互通过及桌面/手机19路由审计见[验收报告](../verification/acceptance-report.md)；未拦侧栏 SPA 或历史导航丢编辑，axe color-contrast incomplete 不当通过。
+- **菜单、草稿与窄屏**：Agents「更多操作」单开受控菜单（aria-haspopup/expanded/controls、role=menu/menuitem、方向键/Home/End、Esc 回 trigger、外点关闭、归档移交确认）。Files 切文件或工作区如 dirty 先问，取消不切换；刷新用 beforeunload（v3.0 当时仅 Files；v4.4 的统一守卫扩展见 §0.3）。390px 概览最近会话标题+摘要不再被 meta 列压成约 53px，meta 允许换行；数据表/代码只在自己的可聚焦滚动区域横滚，不扩大页面宽度。
+- **可读/触控与边界**：按钮/链接/开关/复制等交互命中区约 32px、菜单项 36px；状态计数、遮罩 Key 调整到 AA 对比；代码块 `role=group`、统计组 `role=group`、具名表格滚动 region。只为既有视觉语言落下操作阈值，不改品牌基调。v3.0 当时真实 Chrome 49/49 交互通过及桌面/手机 19 路由审计见[验收报告](../verification/acceptance-report.md)；当时未拦侧栏 SPA 或历史导航丢编辑（v4.4 已补共享守卫，见 §0.3），axe color-contrast incomplete 不当通过。
 
 ## 0.1 v2.9.0 沙箱终端面板（增量）
 

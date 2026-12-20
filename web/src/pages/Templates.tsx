@@ -4,6 +4,7 @@ import { AlertCircle, ArrowRight, BookOpen, Check, ChevronDown, Clock, Cpu, Flag
 import { consoleApi, errorMessage } from '../api';
 import { useApp } from '../store';
 import type { Agent, PageResponse, ScenarioTemplate } from '../types';
+import { useUnsavedChanges } from '../unsaved';
 import { AgentGlyph, Button, EmptyState, Field, LoadingBlock, Modal, PageHeader, Pagination, Pill, Select, cx, useDebouncedValue, usePagedQuery } from '../components';
 
 type Catalog = PageResponse<ScenarioTemplate> & {
@@ -25,6 +26,7 @@ export default function TemplatesPage() {
   const [model, setModel] = useState('');
   const [creating, setCreating] = useState(false);
   const [useError, setUseError] = useState('');
+  const [useBaseline, setUseBaseline] = useState('');
   const debouncedQuery = useDebouncedValue(query.trim());
   const paged = usePagedQuery<ScenarioTemplate, Catalog>((page, size, signal) => consoleApi('/templates?page=' + page + '&page_size=' + size + (category !== 'all' ? '&category=' + encodeURIComponent(category) : '') + (debouncedQuery ? '&q=' + encodeURIComponent(debouncedQuery) : ''), { signal }), [category, debouncedQuery], 12);
   const catalog = paged.response; const loading = paged.loading && !catalog; const refreshing = paged.loading && !!catalog; const error = paged.error;
@@ -36,9 +38,11 @@ export default function TemplatesPage() {
   function chooseQuery(next: string): void { setQuery(next); paged.setPage(1); }
 
   function openUse(t: ScenarioTemplate) {
-    setView(null); setUseTpl(t); setName(t.name); setModel(t.model); setUseError(''); setCreating(false);
+    setView(null); setUseTpl(t); setName(t.name); setModel(t.model); setUseError(''); setCreating(false); setUseBaseline(JSON.stringify({ name: t.name, model: t.model }));
   }
   function closeUse() { if (!creating) { setUseTpl(null); setUseError(''); } }
+  const useDirty = !!useTpl && JSON.stringify({ name, model }) !== useBaseline;
+  const releaseUse = useUnsavedChanges(useDirty, { title: '放弃模板定制修改？', description: '修改后的智能体名称或默认模型还没有用于创建智能体。离开后这些修改会丢失；尚未创建任何智能体。', confirmLabel: '放弃修改并离开' });
 
   async function instantiate() {
     if (!useTpl) return;
@@ -51,6 +55,7 @@ export default function TemplatesPage() {
       await refreshBoot();
       toast('已创建专属智能体，并把第一项任务放进输入框。');
       const starter = useTpl.starter_prompt;
+      releaseUse();
       setUseTpl(null);
       navigate('/sessions?new=1&agent=' + encodeURIComponent(res.agent.id), { state: { starterPrompt: starter, starterTitle: trimmed } });
     } catch (e) { setUseError(errorMessage(e)); setCreating(false); }
@@ -159,8 +164,8 @@ export default function TemplatesPage() {
         ) : null}
       </Modal>
 
-      <Modal open={!!useTpl} onClose={closeUse} title={useTpl ? '使用「' + useTpl.name + '」' : '使用模板'} subtitle="先创建你自己的专属智能体，再进入会话向导确认首项任务。" size="lg"
-        footer={<><Button onClick={closeUse} disabled={creating}>取消</Button><Button variant="primary" onClick={() => void instantiate()} loading={creating}><Sparkles size={15} /> 创建智能体并准备任务</Button></>}>
+      <Modal open={!!useTpl} onClose={closeUse} title={useTpl ? '使用「' + useTpl.name + '」' : '使用模板'} subtitle="先创建你自己的专属智能体，再进入会话向导确认首项任务。" size="lg" closeGuard={useDirty ? { title: '放弃模板定制修改？', description: '修改后的智能体名称或默认模型还没有用于创建智能体。关闭后这些修改会丢失；尚未创建任何智能体。', confirmLabel: '放弃修改并关闭' } : undefined}
+        footer={requestClose => <><Button onClick={() => requestClose()} disabled={creating}>取消</Button><Button variant="primary" onClick={() => void instantiate()} loading={creating}><Sparkles size={15} /> 创建智能体并准备任务</Button></>}>
         {useTpl ? (
           <div className="tpl-use">
             <div className="tpl-use-preview"><AgentGlyph icon={useTpl.icon} color={useTpl.color} size="md" name={useTpl.name} /><div><b>{useTpl.name}</b><span>{useTpl.tagline}</span></div><Pill tone="green">{useTpl.category_label}</Pill></div>

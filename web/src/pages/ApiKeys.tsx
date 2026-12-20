@@ -3,6 +3,7 @@ import { AlertCircle, Check, Copy, KeyRound, Plus, ShieldCheck, Terminal, Trash2
 import { consoleApi, errorMessage } from '../api';
 import { useApp } from '../store';
 import type { ApiKeyRow, PageResponse } from '../types';
+import { useUnsavedChanges } from '../unsaved';
 import { Button, CodeBlock, ConfirmModal, CopyButton, EmptyState, Field, LoadingBlock, Modal, PageHeader, Pagination, Pill, usePagedQuery } from '../components';
 import { copyText, formatDateTime, timeAgo } from '../util';
 
@@ -30,16 +31,19 @@ export default function ApiKeysPage() {
   const [deleteTarget, setDeleteTarget] = useState<ApiKeyRow | null>(null);
   const [deleting, setDeleting] = useState(false);
   const createTriggerRef = useRef<HTMLButtonElement>(null);
+  const createDirty = createOpen && name.length > 0;
+  const releaseCreate = useUnsavedChanges(createDirty, { title: '放弃新建 API Key？', description: '已填写的密钥名称还没有用于创建 API Key。离开后不会创建任何密钥。', confirmLabel: '放弃并离开' });
+  const releaseToken = useUnsavedChanges(!!newToken, { title: '离开并放弃尚未保存的 API Key？', description: '完整 API Key 只会显示这一次。离开后即使再次进入也无法找回；请确认已复制并保存到安全位置。', confirmLabel: '我未保存，仍要离开' });
 
   function openCreate() { setName(''); setCreateError(''); setCreateOpen(true); }
   async function create(): Promise<void> {
     if (!name.trim()) { setCreateError('请给这个 API Key 起个名字，例如「本地脚本」或「自动化集成」。'); return; }
     setCreating(true); setCreateError('');
-    try { const res = await consoleApi<{ data: ApiKeyRow; token: string }>('/api-keys', { method: 'POST', body: { name: name.trim() } }); setCreateOpen(false); setCloseTokenOpen(false); setNewToken(res.token); setCreatedName(res.data.name); setCopiedToken(false); toast('API Key 已创建，请立即保存'); paged.reload(); }
+    try { const res = await consoleApi<{ data: ApiKeyRow; token: string }>('/api-keys', { method: 'POST', body: { name: name.trim() } }); releaseCreate(); setCreateOpen(false); setCloseTokenOpen(false); setNewToken(res.token); setCreatedName(res.data.name); setCopiedToken(false); toast('API Key 已创建，请立即保存'); paged.reload(); }
     catch (e) { setCreateError(errorMessage(e)); } finally { setCreating(false); }
   }
   function requestCloseToken(): void { if (newToken) setCloseTokenOpen(true); }
-  function closeToken(): void { setCloseTokenOpen(false); setNewToken(''); setCopiedToken(false); }
+  function closeToken(): void { releaseToken(); setCloseTokenOpen(false); setNewToken(''); setCopiedToken(false); }
   async function copyNew(): Promise<void> { try { if (await copyText(newToken)) { setCopiedToken(true); toast('已复制完整 API Key'); } } catch { toast('复制失败，请手动选择并复制', 'error'); } }
   async function remove(): Promise<void> { if (!deleteTarget) return; setDeleting(true); try { await consoleApi('/api-keys/' + encodeURIComponent(deleteTarget.id), { method: 'DELETE' }); toast('API Key 已撤销'); setDeleteTarget(null); paged.reload(); } catch (e) { toast(errorMessage(e), 'error'); } finally { setDeleting(false); } }
 
@@ -61,7 +65,7 @@ export default function ApiKeysPage() {
 
       <section className="card keys-sample-card"><div className="section-head"><div><div className="eyebrow">QUICK TEST</div><h2>用 curl 验证</h2></div><CopyButton text={CURL_SAMPLE} label="复制 cURL" /></div><p>把刚保存的 Key 放进环境变量 <code>YANGCLOUD_API_KEY</code>，然后列出会话：</p><CodeBlock code={CURL_SAMPLE} label="bash" /><p className="aside-note">控制台本身通过同源会话 Cookie 访问；外部调用请使用上面生成的 API Key。接口使用 YangCloud 自己的路径、错误信封与分页约定；完整字段与示例见 API 参考。</p></section>
 
-      <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="新建 API Key" subtitle="给密钥起一个容易辨认的名字，方便之后知道它被谁使用。" footer={<><Button variant="ghost" onClick={() => setCreateOpen(false)}>取消</Button><Button variant="primary" loading={creating} onClick={() => void create()}>创建 Key</Button></>}>
+      <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="新建 API Key" subtitle="给密钥起一个容易辨认的名字，方便之后知道它被谁使用。" closeGuard={createDirty ? { title: '放弃新建 API Key？', description: '已填写的密钥名称还没有用于创建 API Key。关闭后不会创建任何密钥。', confirmLabel: '放弃并关闭' } : undefined} footer={requestClose => <><Button variant="ghost" onClick={() => requestClose()}>取消</Button><Button variant="primary" loading={creating} onClick={() => void create()}>创建 Key</Button></>}>
         <Field label="名称" hint="例如「本地脚本」「CI 流水线」。" required><input className="input" value={name} maxLength={100} autoFocus onChange={e => setName(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') void create(); }} placeholder="本地脚本" /></Field>
         {createError ? <div className="form-error"><AlertCircle size={15} /> {createError}</div> : null}
         <div className="notice"><Terminal size={16} /><span>创建后完整密钥只显示一次。关闭弹窗前，请复制到安全的地方。</span></div>

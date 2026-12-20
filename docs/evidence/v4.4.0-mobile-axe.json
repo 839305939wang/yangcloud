@@ -1,0 +1,85 @@
+{
+  "version": "4.4.0",
+  "feature": "unsaved-work-protection",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "generatedAt": "2026-12-20T15:28:42.846Z",
+  "note": "Automatic axe-core WCAG checks; incomplete contrast items are recorded separately and never counted as passes.",
+  "states": {
+    "draftSaved": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 8,
+          "details": [
+            "<span class=\"crumb\">会话</span>",
+            "<span class=\"crumb current\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentCo"
+          ]
+        }
+      ],
+      "passes": 25,
+      "incompleteNodes": 8,
+      "observed": {
+        "label": "草稿保存在此浏览器",
+        "cls": "composer-draft is-saved",
+        "scrollWidth": 390,
+        "width": 390
+      }
+    },
+    "environmentDiscardConfirm": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 3,
+          "details": [
+            "<p class=\"modal-sub\">这些设置会用于新建的会话；已有会话继续使用自己的环境记录。</p>",
+            "<textarea class=\"textarea\" placeholder=\"这个环境适合做什么？\" rows=\"2\" id=\"_r_8_\"></textarea>"
+          ]
+        }
+      ],
+      "passes": 23,
+      "incompleteNodes": 3
+    },
+    "promptAssistDiscardConfirm": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 3,
+          "details": [
+            "<textarea id=\"pa-brief\" class=\"textarea pa-textarea\" maxlength=\"2000\" rows=\"5\" placeholder=\"例如：做一个面向运营团队的周报助手。先核对本周指标的变化与原因，再给出三个下周行动建议；没有数据",
+            "<span class=\"pa-footnote\">"
+          ]
+        }
+      ],
+      "passes": 24,
+      "incompleteNodes": 3
+    },
+    "logoutGuardConfirm": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 1,
+          "details": [
+            "<div class=\"confirm-text\">当前表单、弹窗或文件中的修改尚未保存。退出登录会放弃这些修改，且无法恢复。会话输入框的本地草稿不含在内，仅在原账户重新登录后恢复。</div>"
+          ]
+        }
+      ],
+      "passes": 21,
+      "incompleteNodes": 1,
+      "observed": {
+        "dialogs": 1,
+        "text": [
+          "放弃未保存的修改并退出登录？ 当前表单、弹窗或文件中的修改尚未保存。退出登录会放弃这些修改，且无法恢复。会话输入框的本地草稿不含在内，仅在原账户重新登录后恢复。 取消 放弃修改并退出登录"
+        ],
+        "value": "QA 可访问性验收草稿"
+      }
+    }
+  },
+  "issues": []
+}

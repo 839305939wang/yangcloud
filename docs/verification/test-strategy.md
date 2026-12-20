@@ -1,6 +1,6 @@
 # 测试策略
 
-> 2026-12-20 · v4.3.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
+> 2026-12-20 · v4.4.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
 
 ![发布与质量循环：版本演进、自动门槛、真实场景验收与证据留档](../diagrams/12-release-quality-loop.png)
 
@@ -10,8 +10,8 @@
 
 | 层次 | 工具/事实 | 验证什么 | 不验证什么 |
 |---|---|---|---|
-| 静态类型 | `pnpm typecheck` = `tsc --noEmit`（strict） | 编译器能发现的类型/接口不一致，含前后端 **122 个 TS/TSX 模块** | 运行时业务逻辑、数据库约束、沙箱内纯 JS Runtime |
-| 结构守卫 | `pnpm arch` = `scripts/check-architecture.mjs` | **122 个模块、122 图节点、0 本地 import 环、0 分层违规**；UI 不反向依赖 store/api，App/SessionDetail 保持薄壳。Runtime `.mjs` 由真实 Docker 测试守护，不计入 TS 模块数 | 任意样式的架构质量、性能 |
+| 静态类型 | `pnpm typecheck` = `tsc --noEmit`（strict） | 编译器能发现的类型/接口不一致，含前后端 **125 个 TS/TSX 模块** | 运行时业务逻辑、数据库约束、沙箱内纯 JS Runtime |
+| 结构守卫 | `pnpm arch` = `scripts/check-architecture.mjs` | **125 个模块、125 图节点、0 本地 import 环、0 分层违规**；UI 不反向依赖 store/api，App/SessionDetail 保持薄壳。Runtime `.mjs` 由真实 Docker 测试守护，不计入 TS 模块数 | 任意样式的架构质量、性能 |
 | 契约/集成 | `pnpm test` = `tsx tests/contract.test.ts && tsx tests/skills.test.ts` | **28 契约 + 9 Skill = 37 项**：认证、租户隔离、状态机、SSE、Files、API key、部署互斥、Webhook、模板、观测、v2.8 图片上传/读取与消息归一，以及 v4.1 控制台分页边界/元数据/稳定租户切片。使用临时库、随机端口、无效 provider key；“部署重叠”启动一个真实 Runtime 容器，退出前按临时实例标签回收容器/卷 | 不调用真实模型；除该互斥用例外，契约套件不启动 Docker；helper 不等于真实模型必遵守 Skill |
 | 真实 Docker Runtime | `pnpm test:runtime` = `tsx tests/runtime.test.ts`（纳入 `pnpm verify`） | **15 项：10 个真实 Docker 场景 + 5 个纯逻辑/配置检查**。涉及模型的场景用进程内脚本化 Gateway，不花真实额度。v2.7 增无标记同步中断恢复及 FIFO 准入，见 `2.3`/`2.4` | 不证明抗恶意容器 root；不验证真实 provider 错误重试或全模型质量；不替代压力/长稳试验 |
 | 图片多模态 | `pnpm test:media` = `tsx tests/media.test.ts`（纳入 `pnpm verify`） | **5 项：4 项纯逻辑/宿主 Gateway 脚本校验 + 1 项真实 Docker Runtime 文本+图片多轮**：图片头/Base64/文件名边界，工作区归属/SHA-256/symlink，上游请求结构/预算/模型能力，历史图片装载预算；真实 Docker 场景只验证图片经脚本化上游到达 Runtime 并可读文件 | 不等于真实模型视觉质量、不逐一验证全部模型；不是图像安全解码/OCR；不覆盖音频/视频/文档/远程 URL/生成或附件删除 GC |
@@ -22,7 +22,7 @@
 | 界面/可访问性 | 真实浏览器、多视口 CDP 测量、axe-core 4.10.2 | 页面加载、视口溢出、组合框、焦点与结构性问题 | `incomplete` 不等于通过；v4.0.0 另以本机 Chrome 对上线构建在 1440×900 与 390×844 各跑 19 路由自有品牌/可见 DOM/标题/外链审计（旧品牌与外链 0、运行问题 0），仅两视口且不是 CI；未做人工读屏员全流程、跨浏览器全矩阵、v2.6 后端改动未新增 UI 版式 |
 | 文档可维护 | `pnpm docs:check` | 相对链接、可达性、围栏、图示 manifest/SVG/PNG、疑似密钥、归档标记 | 不验证论述或图片语义正确；需人工复核版本事实 |
 
-**提交前一次 `pnpm verify`，文档改动另跑 `pnpm docs:check`。** `verify` 顺序为 typecheck → test（28+9）→ test:runtime（15）→ test:media（5）→ test:terminal（2）→ test:remote（1）→ test:prompt（9）→ arch → build；合计 **69 项自动测试**。v4.3 真实 Chrome 写作流程（桌面/手机各 26 项）另见 §3.4，不计入自动 69。脚本化 Gateway 不耗真实额度；live 验收与模型调用单独留证，不能把自动套件里的脚本响应当真实推理。
+**提交前一次 `pnpm verify`，文档改动另跑 `pnpm docs:check`。** `verify` 顺序为 typecheck → test（28+9）→ test:runtime（15）→ test:media（5）→ test:terminal（2）→ test:remote（1）→ test:prompt（9）→ test:draft（10）→ arch → build；合计 **79 项自动测试**。v4.4 草稿编解码十项由 `tests/session-draft.test.ts` 纳入自动门槛；v4.4 离开守卫与草稿真实 Chrome 流程（桌面/手机分别 21/21 与 55/55）另见 §3.5，不计入自动 79。v4.3 历史真实浏览器写作流程（各 26 项）见 §3.4。脚本化 Gateway 不耗真实额度；live 验收与模型调用单独留证，不能把自动套件里的脚本响应当真实推理。
 
 ## 2. 自动覆盖明细
 
@@ -80,6 +80,10 @@
 8. **HTTP 前置校验**：未认证、畸形、非 chat、`policy_restricted` 等在 SSE 发射前按 JSON 错误拒绝，不发上游。
 9. **上游错误**：已进入流后上游失败返回 typed SSE error，无 done/账本。
 
+### 2.7 浏览器本地草稿十项（v4.4 新增）
+
+`pnpm test:draft` = `tsx tests/session-draft.test.ts`（纳入 `pnpm verify`）：纯内存存储桩，覆盖双身份作用域与编码分隔符、文字跨会话/跨作用域隔离与往返、编码会话 ID 键、损坏/错版本/非字符串/超长读空、包含上限 200,000 字符、空文本/缺失清索引、配额失败不留可恢复旧值、写草稿后索引失败删除半成品、每作用域最新 20 段且更新不占槽、坏索引不阻断新写入。它验证客户端 codec，不启动浏览器、不调用真实模型，也不证明卸载冲刷、焦点或确认层；这些由 §3.5 真实 Chrome 验收补充。
+
 ## 3. 真实验收证据与规则
 
 - **v2.9 终端真实 live**：生产会话空闲，真实浏览器打开沙箱终端、连接并以浏览器按键输入 `pwd/id/hostname` 和写 `/data/console-terminal-v29-*.txt`；首次手动关连接出现错误回执暴露协议缺陷，修为显式 disconnect 帧并由服务端清理同步后回 `user_disconnected/workspace_synced=true`，重验绿色回执与审计 `term_72f9d80baa98e963aa339fb1`。随后真实模型 `opencode-go:deepseek-v4.1-flash`（只此代表）接受一轮提示，自主 Read 两个文件/Bash `id && pwd`，准确回报 `uid=1000(node)`、`/data` 与两文件内容；1 turn completed、2 模型请求/0.05 credits、17 事件、6 条聊天、无工具错误。`v2.9.0-terminal.json` 保留旧 lease 与失败历史，不把失败截图混为最终证据。
@@ -98,7 +102,7 @@
 
 自动层由第 27–28 项契约覆盖分页元数据、边界及租户切片；真实层以最终生产构建在本机 Chrome 1440×900/390×844 跑 `/agents`、`/usage`、`/observability` 等 14 个含集合路由，真实鼠标点共享分页器上一页/下一页并核对页码、内容、返回，页面脚本问题/外层溢出 0。`/agents` 真实点页大小 Select 选 10 条/页，`/usage` 选 50 条/页，实测 1/2 页共 11 条与 1/3 页共 106 条。axe-core 4.10.2 两视口各 18 路由 violations 0；color-contrast 为 incomplete（桌面 113/手机 343 节点），不当作通过。探针自身的访问会写请求日志，观测总数与页数增长时不把它当稳定快照。证据：[桌面交互](../evidence/v4.1.0-pagination-desktop.json)、[手机交互](../evidence/v4.1.0-pagination-mobile.json)、[页大小](../evidence/v4.1.0-pagination-sizing.json)、[桌面 axe](../evidence/v4.1.0-axe-desktop.json)、[手机 axe](../evidence/v4.1.0-axe-mobile.json)。脚本不入 CI，只证明一个本机浏览器与两视口。
 
-## 3.3 v4.2.0 远程访问与真实 HTTPS 浏览器验收（当前）
+## 3.3 v4.2.0 远程访问与真实 HTTPS 浏览器验收（历史）
 
 自动层：`tests/remote-access.test.ts` 一项在隔离数据目录启动真实服务子进程，检查非法姿态失败关闭、加固响应头/Secure Cookie、空库初始化、关闭注册与同源防护；不调用模型，列入 60 项门槛。真实层：macOS arm64、Tailscale 1.104.7、已登录管理员；CLI `enable` 真正设置 `tailscale serve --bg --yes http://127.0.0.1:4310` 并在入口实测加固健康/安全响应头/Secure 会话，`doctor` 验证仅 tailnet、无 AllowFunnel true、初始化完成；`disable` 真实撤销使 HTTPS 不再连接而本地回环仍可用，随后重新启用，交付时最终保持启用。明确在 `enable` 前先修复脚本误把普通 Serve 配置当成 Funnel 的检测问题；最终三份报告均通过。
 
@@ -106,7 +110,7 @@
 
 证据：[启用报告](../evidence/v4.2.0-remote-enable.json)、[doctor](../evidence/v4.2.0-remote-doctor.json)、[撤销/重启用报告](../evidence/v4.2.0-remote-disable.json)、[真实 Chrome 报告](../evidence/v4.2.0-remote-browser.json)、[桌面登录](../evidence/v4.2.0-remote-desktop-login.png)、[桌面概览](../evidence/v4.2.0-remote-desktop-overview.png)、[手机可观测](../evidence/v4.2.0-remote-mobile-observability.png)、[手机概览](../evidence/v4.2.0-remote-mobile-overview.png)。探针脚本与原始截图在 ignored `.research/` 可复现但不作为唯一证据。
 
-## 3.4 v4.3.0 AI 辅助写提示词真实验收（当前）
+## 3.4 v4.3.0 AI 辅助写提示词真实验收（历史）
 
 真实 Chrome 1440×900 与 390×844 各一轮完整操作，最终构建、真实 OpenCode Go `deepseek-v4.1-flash`（仅此代表模型）。桌面先起草并应用到新建表单，检查 Agent 数量未变；再优化已有草稿、触发替换确认、取消保留、确认后应用；最后发起一次生成并在中途点停止，确认已收到片段保留、可显式应用、状态写明可能不完整未计账。手机重复同一工作流并检查无页面外层溢出。两轮各 **26/26 项检查通过**，console/page 异常和非预期 API 请求均 0。
 
@@ -116,6 +120,12 @@
 | 手机 390×844 | 首次 output 913 tokens、0.06 credits、$0.00062；优化 output 约 2.0K tokens、0.13 credits、$0.00136；calls 116→118、credits 13.86→14.05，同样新增两行独立分类 | 停止后保留 37 字符、同样可编辑/应用且未记成功行；弹窗 axe violations 0、incomplete 仅 color-contrast；用量 violations 0 但 color-contrast incomplete 143 节点（主要可滚动表格区域），不当作通过 |
 
 证据：[桌面原始报告](../evidence/v4.3.0-desktop-qa.json)、[手机原始报告](../evidence/v4.3.0-mobile-qa.json)、10 张代表 JPEG 与观察见[证据图册](./evidence-gallery.md)。范围：两视口/一个 Chrome/一个代表模型，不证明所有模型质量、事实正确性或跨浏览器；正常停止不计费，但若上游已完成且账本先写再收到取消，该行可能保留且不可撤回；没有长稳/并发停止压力统计、没有共享草稿历史或自动保存。
+
+## 3.5 v4.4.0 离开守卫、本地文字草稿与可访问性真实验收（当前）
+
+真实 Chrome 在最终构建上分别以 1440×900 与 390×844 执行两组被忽略的 CDP 验收脚本，报告原样归档：[桌面草稿](../evidence/v4.4.0-desktop-drafts-qa.json)、[手机草稿](../evidence/v4.4.0-mobile-drafts-qa.json) 各 **21/21**；[桌面守卫](../evidence/v4.4.0-desktop-guards-qa.json)、[手机守卫](../evidence/v4.4.0-mobile-guards-qa.json) 各 **55/55**，issues/未捕获异常/非预期 API 请求均空。草稿组真实输入中文/标点/空格/换行/emoji，核对作用域键与精确记录、真实 reload 恢复与已恢复标签、保存后不等 250 ms 防抖即 SPA 离开的同步卸载冲刷（桌面 6 ms / 手机 8 ms，返回仍含最新追加文字）、服务端会话 idle/标题/`updated_at`/59 事件/118 calls 不变；注入 `Storage.prototype.setItem` 配额异常后警告可见、旧草稿移除且重载不恢复。守卫组覆盖模板、Environment X/Esc/backdrop/取消、技能、记忆库/条目、部署、Webhook、API Key、新建会话、会话重命名、智能体 SPA 路由、提示词辅助输入/结果、注销确认与隔离真实重新登录；含一次原生 `beforeunload` 提示、无修改不误报、取消保留工作与确认放弃不创建资源。脚本为 QA 工具，不纳入 `pnpm verify`，没有覆盖全部控件/输入法或压力测试。
+
+最终 axe-core 4.10.2 对四个真实状态（本地草稿已保存、放弃环境修改、放弃提示词辅助输入、注销确认）在两视口 `violations=[]`、passes 桌面/手机依次 **25/23/24/21**；`color-contrast` incomplete 节点桌面 **15/6/3/1**、手机 **8/3/3/1**，是未判定而非通过。真实浏览器结果不代表读屏员全流程或跨浏览器认证；原生 beforeunload 文案不可自定义，强杀/断电无保存保证，本地草稿是浏览器明文、无跨标签同步/过期清理。设计取舍与数据边界见 [ADR-0028](../decisions/0028-unsaved-work-local-drafts.md)，截图见[证据图册](./evidence-gallery.md)。
 
 ## 4. 自动校验的边界
 

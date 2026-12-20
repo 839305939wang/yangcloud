@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { AlertCircle } from 'lucide-react';
 import { LoadingBlock } from '../components';
 import { useSessionController } from '../features/session/useSessionController';
+import type { DraftStatus } from '../features/session/useSessionDraft';
 import SessionHeader from '../features/session/SessionHeader';
 import ChatTimeline from '../features/session/ChatTimeline';
 import ChatComposer from '../features/session/ChatComposer';
@@ -16,8 +17,14 @@ const TerminalPanel = lazy(() => import('../features/session/TerminalPanel'));
 export default function SessionDetailPage() {
   const { id = '' } = useParams();
   const location = useLocation();
-  const navigate = useNavigate();
   const starterPrompt = typeof (location.state as any)?.starterPrompt === 'string' ? (location.state as any).starterPrompt as string : '';
+  // Remount on id change so viewer text, stream projection, images, and terminal leases never leak between sessions.
+  return <SessionDetailSession key={id} id={id} starterPrompt={starterPrompt} />;
+}
+
+function SessionDetailSession({ id, starterPrompt }: { id: string; starterPrompt: string }) {
+  const location = useLocation();
+  const navigate = useNavigate();
   const c = useSessionController(id, starterPrompt);
   const terminal = useSessionTerminal(id, c.session);
   // One-shot navigation state seeds the composer once; it is never auto-sent.
@@ -38,11 +45,11 @@ export default function SessionDetailPage() {
 
           <SessionChatToolbar busy={busy} status={session.status} eventCount={c.events.length} hasMore={c.hasMore} />
           <ChatTimeline session={session} events={c.events} streamEntries={c.streamEntries} toolResults={c.toolResults} busy={busy} cannotSend={cannotSend} sending={c.sending} hasMore={c.hasMore} loadingOlder={c.loadingOlder} typing={c.typing} onLoadOlder={c.loadOlder} onSuggestion={c.submit} scrollRef={c.scrollRef} onScroll={c.onScroll} />
-          <ChatComposer session={session} busy={busy} cannotSend={cannotSend} input={c.input} setInput={c.setInput} sending={c.sending} stopping={c.stopping} actionError={c.actionError} onSend={() => void c.submit()} onStop={() => void c.stopTurn()} pendingImages={c.pendingImages} uploadingImages={c.uploadingImages} onAddImages={c.uploadImages} onRemoveImage={c.removeImage} onRetryImage={c.retryImage} />
+          <ChatComposer session={session} busy={busy} cannotSend={cannotSend} input={c.input} setInput={c.setInput} draftStatus={c.draftStatus} draftRestored={c.draftRestored} sending={c.sending} stopping={c.stopping} actionError={c.actionError} onSend={() => void c.submit()} onStop={() => void c.stopTurn()} pendingImages={c.pendingImages} uploadingImages={c.uploadingImages} onAddImages={c.uploadImages} onRemoveImage={c.removeImage} onRetryImage={c.retryImage} />
         </section>
         <SessionAside session={session} />
       </div>
-      <SessionDialogs archiveOpen={c.archiveOpen} onCloseArchive={() => c.setArchiveOpen(false)} onConfirmArchive={c.archive} archiving={c.archiving} renameOpen={c.renameOpen} onCloseRename={() => c.setRenameOpen(false)} renameValue={c.renameValue} setRenameValue={c.setRenameValue} renaming={c.renaming} onRename={c.rename} />
+      <SessionDialogs archiveOpen={c.archiveOpen} onCloseArchive={() => c.setArchiveOpen(false)} onConfirmArchive={c.archive} archiving={c.archiving} renameOpen={c.renameOpen} onCloseRename={() => c.setRenameOpen(false)} originalTitle={session.title || ''} renameValue={c.renameValue} setRenameValue={c.setRenameValue} renaming={c.renaming} onRename={c.rename} />
       {terminal.terminalOpen ? <Suspense fallback={<div className="terminal-overlay"><div className="terminal-panel terminal-loading" role="status">正在加载沙箱终端…</div></div>}><TerminalPanel session={session} onClose={terminal.closeTerminal} /></Suspense> : null}
     </div>
   );

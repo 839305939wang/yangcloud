@@ -4,11 +4,13 @@ import { cloudApi, consoleApi, errorMessage } from '../api';
 import { useApp } from '../store';
 import type { Environment, PageResponse } from '../types';
 import { Button, ConfirmModal, EmptyState, Field, Modal, PageHeader, Pagination, Pill, Switch, cx, usePagedQuery } from '../components';
+import { useUnsavedChanges } from '../unsaved';
 
 type EnvForm = { name: string; description: string; image: string; cpu: string; memory_mb: string; timeout_s: string; network: string; is_default: boolean; apt: string; npm: string; pip: string; setup_script: string; startup_script: string };
 const EMPTY: EnvForm = { name: '', description: '', image: 'yangcloud-sandbox:latest', cpu: '1', memory_mb: '1536', timeout_s: '120', network: 'enabled', is_default: false, apt: '', npm: '', pip: '', setup_script: '', startup_script: '' };
 function packageLines(values: string[] | undefined): string { return (values || []).join('\n'); }
 function parsePackageLines(value: string): string[] { return value.split(/[\n,]+/).map(v => v.trim()).filter(Boolean); }
+const fingerprint = (f: EnvForm) => JSON.stringify(f);
 
 export default function EnvironmentsPage() {
   const { refreshBoot, toast } = useApp();
@@ -17,6 +19,7 @@ export default function EnvironmentsPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Environment | null>(null);
   const [form, setForm] = useState<EnvForm>(EMPTY);
+  const [baseline, setBaseline] = useState(() => fingerprint(EMPTY));
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
   const [archiveTarget, setArchiveTarget] = useState<Environment | null>(null);
@@ -24,8 +27,14 @@ export default function EnvironmentsPage() {
 
   function load(): void { paged.reload(); }
 
-  function openCreate() { setEditing(null); setForm(EMPTY); setFormError(''); setFormOpen(true); }
-  function openEdit(e: Environment) { setEditing(e); setForm({ name: e.name, description: e.description, image: e.image, cpu: String(e.cpu), memory_mb: String(e.memory_mb), timeout_s: String(e.timeout_s), network: e.network, is_default: !!e.is_default, apt: packageLines(e.config?.packages?.apt), npm: packageLines(e.config?.packages?.npm), pip: packageLines(e.config?.packages?.pip), setup_script: e.config?.setup_script || '', startup_script: e.config?.startup_script || '' }); setFormError(''); setFormOpen(true); }
+  const dirty = formOpen && fingerprint(form) !== baseline;
+  const releaseUnsaved = useUnsavedChanges(dirty, {
+    title: '放弃未保存的环境修改？',
+    description: '镜像、资源配置、依赖包或初始化脚本还有尚未保存的修改。已有会话不受影响，但本次修改会丢失。',
+    confirmLabel: '放弃修改并离开',
+  });
+  function openCreate() { setEditing(null); setForm(EMPTY); setBaseline(fingerprint(EMPTY)); setFormError(''); setFormOpen(true); }
+  function openEdit(e: Environment) { const next: EnvForm = { name: e.name, description: e.description, image: e.image, cpu: String(e.cpu), memory_mb: String(e.memory_mb), timeout_s: String(e.timeout_s), network: e.network, is_default: !!e.is_default, apt: packageLines(e.config?.packages?.apt), npm: packageLines(e.config?.packages?.npm), pip: packageLines(e.config?.packages?.pip), setup_script: e.config?.setup_script || '', startup_script: e.config?.startup_script || '' }; setEditing(e); setForm(next); setBaseline(fingerprint(next)); setFormError(''); setFormOpen(true); }
   function set<K extends keyof EnvForm>(k: K, v: EnvForm[K]) { setForm(f => ({ ...f, [k]: v })); }
 
   async function save() {
@@ -37,7 +46,7 @@ export default function EnvironmentsPage() {
       if (editing) await cloudApi('/environments/' + editing.id, { method: 'POST', body });
       else await cloudApi('/environments', { method: 'POST', body });
       toast(editing ? '环境已更新' : '环境已创建');
-      setFormOpen(false); load(); await refreshBoot();
+      releaseUnsaved(); setFormOpen(false); load(); await refreshBoot();
     } catch (e) { setFormError(errorMessage(e)); }
     finally { setSaving(false); }
   }
@@ -91,8 +100,8 @@ export default function EnvironmentsPage() {
       )}
       <Pagination pagination={paged.pagination} onPageChange={paged.setPage} onPageSizeChange={paged.setPageSize} label="环境列表分页" />
 
-      <Modal open={formOpen} onClose={() => setFormOpen(false)} title={editing ? '编辑环境' : '新建环境'} subtitle="这些设置会用于新建的会话；已有会话继续使用自己的环境记录。" size="lg"
-        footer={<><Button variant="ghost" onClick={() => setFormOpen(false)}>取消</Button><Button variant="primary" loading={saving} onClick={() => void save()}>{editing ? '保存更改' : '创建环境'}</Button></>}>
+      <Modal open={formOpen} onClose={() => setFormOpen(false)} closeGuard={dirty ? { title: '放弃未保存的环境修改？', description: '镜像、资源配置、依赖包或初始化脚本还有尚未保存的修改。本次修改会丢失，但不会影响已有会话。', confirmLabel: '放弃修改并关闭' } : undefined} title={editing ? '编辑环境' : '新建环境'} subtitle="这些设置会用于新建的会话；已有会话继续使用自己的环境记录。" size="lg"
+        footer={requestClose => <><Button variant="ghost" onClick={requestClose}>取消</Button><Button variant="primary" loading={saving} onClick={() => void save()}>{editing ? '保存更改' : '创建环境'}</Button></>}>
         <div className="form-grid">
           <Field label="名称" required><input className="input" value={form.name} onChange={ev => set('name', ev.target.value)} placeholder="例如：数据分析环境" maxLength={120} /></Field>
           <Field label="Docker 镜像" required hint="必须在本机 Docker 中已经存在；可填写 tag。"><input className="input mono-input" value={form.image} onChange={ev => set('image', ev.target.value)} placeholder="yangcloud-sandbox:latest" /></Field>

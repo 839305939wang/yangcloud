@@ -17,7 +17,7 @@ export default function ChatTimeline(props: ChatTimelineProps) {
   const { session, events, streamEntries, toolResults, busy, cannotSend, sending, hasMore, loadingOlder, typing, onLoadOlder, onSuggestion, scrollRef, onScroll } = props;
   const hasConversation = events.length > 0 || streamEntries.length > 0;
   return (
-          <div className="chat-scroll" ref={scrollRef} onScroll={onScroll}>
+          <div className="chat-scroll" ref={scrollRef} onScroll={onScroll} tabIndex={0} role="region" aria-label="会话消息">
             {hasMore ? <div className="load-older"><Button variant="ghost" size="sm" loading={loadingOlder} onClick={onLoadOlder}>加载更早历史</Button></div> : null}
             {!hasConversation ? (
               <div className="chat-welcome">

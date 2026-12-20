@@ -8,6 +8,7 @@ import { timeAgo, tokens } from '../util';
 import { AGENT_COLORS, AGENT_ICONS, AgentGlyph, btnClass, Button, Card, ConfirmModal, CopyButton, EmptyState, Field, LoadingBlock, Modal, PageHeader, Pill, Switch } from '../components';
 import { enabledTools as getEnabledTools } from './Agents';
 import { PromptAssistant } from '../features/agent-editor/PromptAssistant';
+import { useUnsavedChanges } from '../unsaved';
 
 const ALL_TOOLS = ['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep'];
 const TOOL_DEFS: { name: string; label: string; hint: string; icon: any }[] = [
@@ -42,6 +43,11 @@ function newForm(bootModels: ModelInfo[], preferred?: string | null): Form {
   return { name: '', description: '', system: '', model: chosen?.model_key || '', effort: chosen?.effort?.[0] || null, contextWindow: chosen?.context_window || null, color: 'emerald', icon: 'code', skills: [], enabledTools: [...ALL_TOOLS], version: 0, archived_at: null };
 }
 
+function formFingerprint(f: Form | null): string {
+  if (!f) return '';
+  return JSON.stringify({ name: f.name, description: f.description, system: f.system, model: f.model, effort: f.effort, contextWindow: f.contextWindow, color: f.color, icon: f.icon, skills: [...f.skills].sort(), enabledTools: ALL_TOOLS.filter(tool => f.enabledTools.includes(tool)) });
+}
+
 const EFFORT_LABEL: Record<string, string> = { low: '轻量', medium: '均衡', high: '深度', max: '极致' };
 function modelTypeLabel(t: string): string { return t === 'embedding' ? '向量模型' : t === 'decision' ? '决策模型' : t === 'chat' ? '对话模型' : t; }
 
@@ -52,6 +58,7 @@ export default function AgentEditorPage() {
   const [searchParams] = useSearchParams();
   const isNew = !id;
   const [form, setForm] = useState<Form | null>(() => id || !boot ? null : newForm(boot.models, searchParams.get('model')));
+  const [baseline, setBaseline] = useState(() => formFingerprint(form));
   const [loadError, setLoadError] = useState('');
   const [versions, setVersions] = useState<any[]>([]);
   const [saving, setSaving] = useState(false);
@@ -65,10 +72,17 @@ export default function AgentEditorPage() {
   useEffect(() => {
     if (!id) return;
     let alive = true; setForm(null); setLoadError(''); setVersions([]);
-    cloudApi<Agent>('/agents/' + id).then(a => { if (alive) setForm(fromAgent(a)); }).catch(e => { if (alive) setLoadError(errorMessage(e)); });
+    cloudApi<Agent>('/agents/' + id).then(a => { if (alive) { const loaded = fromAgent(a); setForm(loaded); setBaseline(formFingerprint(loaded)); } }).catch(e => { if (alive) setLoadError(errorMessage(e)); });
     cloudApi<{ data: any[] }>('/agents/' + id + '/versions').then(r => { if (alive) setVersions(r.data || []); }).catch(() => {});
     return () => { alive = false; };
   }, [id]);
+
+  const dirty = !!boot && !!form && !form.archived_at && formFingerprint(form) !== baseline;
+  const releaseUnsaved = useUnsavedChanges(dirty, {
+    title: '放弃未保存的智能体修改？',
+    description: '名称、提示词、模型、工具或技能绑定还有尚未保存的修改。离开后这些修改会丢失。',
+    confirmLabel: '放弃修改并离开',
+  });
 
   const info: ModelInfo | undefined = useMemo(() => boot?.models.find(m => m.model_key === form?.model), [boot, form?.model]);
   const usable = (m: ModelInfo) => m.type === 'chat' && m.availability === 'available';
@@ -91,7 +105,7 @@ export default function AgentEditorPage() {
   if (!form) return <div className="page"><LoadingBlock label="正在读取智能体配置…" /></div>;
 
   const readOnly = !!form.archived_at;
-  const hasDirty = !isNew && !readOnly;
+  const hasDirty = dirty;
   function set<K extends keyof Form>(key: K, value: Form[K]) { setForm(f => f ? { ...f, [key]: value } : f); }
   function toggleTool(name: string) { setForm(f => { if (!f) return f; const on = f.enabledTools.includes(name); if (on && f.enabledTools.length === 1) { toast('至少启用一种工具', 'error'); return f; } return { ...f, enabledTools: on ? f.enabledTools.filter(x => x !== name) : [...f.enabledTools, name] }; }); }
   function toggleSkill(sid: string) { setForm(f => { if (!f) return f; return { ...f, skills: f.skills.includes(sid) ? f.skills.filter(x => x !== sid) : [...f.skills, sid] }; }); }
@@ -116,11 +130,12 @@ export default function AgentEditorPage() {
       };
       if (isNew) {
         const saved = await cloudApi<Agent>('/agents', { method: 'POST', body });
+        releaseUnsaved();
         await refreshBoot(); toast('已创建智能体「' + saved.name + '」'); navigate('/agents/' + saved.id);
       } else {
         body.version = form.version;
         const saved = await cloudApi<Agent>('/agents/' + id, { method: 'POST', body });
-        setForm(fromAgent(saved)); void refreshBoot();
+        const savedForm = fromAgent(saved); releaseUnsaved(); setForm(savedForm); setBaseline(formFingerprint(savedForm)); void refreshBoot();
         cloudApi<{ data: any[] }>('/agents/' + id + '/versions').then(r => setVersions(r.data || [])).catch(() => {});
         toast('更改已保存 · 版本 v' + saved.version);
       }
@@ -130,7 +145,7 @@ export default function AgentEditorPage() {
 
   async function archiveAgent() {
     if (!id) return; setArchiving(true);
-    try { await cloudApi('/agents/' + id + '/archive', { method: 'POST' }); toast('智能体已归档'); setArchiveOpen(false); await refreshBoot(); navigate('/agents'); }
+    try { await cloudApi('/agents/' + id + '/archive', { method: 'POST' }); toast('智能体已归档'); releaseUnsaved(); setArchiveOpen(false); await refreshBoot(); navigate('/agents'); }
     catch (e) { toast(errorMessage(e), 'error'); }
     finally { setArchiving(false); }
   }

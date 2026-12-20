@@ -5,6 +5,7 @@ import { useApp } from '../store';
 import type { PageResponse, WebhookDelivery, WebhookRow } from '../types';
 import { Button, CodeBlock, ConfirmModal, CopyButton, EmptyState, Field, LoadingBlock, Modal, PageHeader, Pagination, Pill, Switch, cx, usePagedQuery } from '../components';
 import { formatDateTime, timeAgo } from '../util';
+import { useUnsavedChanges } from '../unsaved';
 
 type EventOption = { type: string; label: string; group: string };
 const EVENT_OPTIONS: EventOption[] = [
@@ -82,6 +83,14 @@ export default function WebhooksPage() {
   const [url, setUrl] = useState('');
   const [enabled, setEnabled] = useState(true);
   const [selected, setSelected] = useState<string[]>(['session.status_idled']);
+  const [baseline, setBaseline] = useState('');
+  const draftFingerprint = (n: string, u: string, e: boolean, ev: string[]) => JSON.stringify({ name: n, url: u, enabled: e, events: [...ev].sort() });
+  const dirty = open && draftFingerprint(name, url, enabled, selected) !== baseline;
+  const releaseUnsaved = useUnsavedChanges(dirty, {
+    title: '放弃未保存的 Webhook 修改？',
+    description: '端点名称、接收地址、启用状态或订阅事件还有尚未保存的修改。关闭后本次修改会丢失，已有端点的投递不受影响。',
+    confirmLabel: '放弃修改并离开',
+  });
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<WebhookRow | null>(null);
@@ -113,15 +122,15 @@ export default function WebhooksPage() {
   function openDetail(id: string): void { setDetailId(id); detailPaged.setPage(1); }
   function closeDetail(): void { setDetailId(null); }
 
-  function openCreate(): void { setEditing(null); setName(''); setUrl(''); setEnabled(true); setSelected(['session.status_idled']); setFormError(''); setOpen(true); }
-  function openEdit(w: WebhookRow): void { setEditing(w); setName(w.name || ''); setUrl(w.url || ''); setEnabled(Boolean(w.enabled)); setSelected(Array.isArray(w.events) ? w.events : []); setFormError(''); setOpen(true); }
+  function openCreate(): void { const events = ['session.status_idled']; setEditing(null); setName(''); setUrl(''); setEnabled(true); setSelected(events); setBaseline(draftFingerprint('', '', true, events)); setFormError(''); setOpen(true); }
+  function openEdit(w: WebhookRow): void { const events = Array.isArray(w.events) ? w.events : []; setEditing(w); setName(w.name || ''); setUrl(w.url || ''); setEnabled(Boolean(w.enabled)); setSelected(events); setBaseline(draftFingerprint(w.name || '', w.url || '', Boolean(w.enabled), events)); setFormError(''); setOpen(true); }
   function toggleEvent(type: string): void { setSelected(s => s.includes(type) ? s.filter(x => x !== type) : [...s, type]); }
   async function save(): Promise<void> {
     if (!name.trim()) { setFormError('请填写端点名称。'); return; }
     try { const u = new URL(url); if (!['http:', 'https:'].includes(u.protocol)) throw new Error(); } catch { setFormError('请输入有效的 http(s) 接收地址。'); return; }
     if (selected.length === 0) { setFormError('至少选择一个要订阅的事件，否则端点永远不会收到通知。'); return; }
     setSaving(true); setFormError('');
-    try { await consoleApi<WebhookRow>(editing ? '/webhooks/' + editing.id : '/webhooks', { method: 'POST', body: { name: name.trim(), url: url.trim(), enabled, events: selected } }); webhooksPaged.reload(); toast(editing ? 'Webhook 已更新' : 'Webhook 已创建'); setOpen(false); }
+    try { await consoleApi<WebhookRow>(editing ? '/webhooks/' + editing.id : '/webhooks', { method: 'POST', body: { name: name.trim(), url: url.trim(), enabled, events: selected } }); webhooksPaged.reload(); toast(editing ? 'Webhook 已更新' : 'Webhook 已创建'); releaseUnsaved(); setOpen(false); }
     catch (e) { setFormError(errorMessage(e)); } finally { setSaving(false); }
   }
   async function toggleEnabled(w: WebhookRow, value: boolean): Promise<void> { setToggling(w.id); try { await consoleApi<WebhookRow>('/webhooks/' + w.id, { method: 'POST', body: { enabled: value } }); webhooksPaged.reload(); toast(value ? '已启用 Webhook' : '已暂停 Webhook'); } catch (e) { toast(errorMessage(e), 'error'); } finally { setToggling(null); } }
@@ -159,7 +168,7 @@ export default function WebhooksPage() {
 
       <section className="card webhook-guide"><div className="section-head"><div><div className="eyebrow">DELIVERY CONTRACT</div><h2>签名、重试与幂等</h2></div><Pill tone="green">出站投递运行中</Pill></div><div className="webhook-guide-grid"><div><span className="step-num">01</span><h3>事件信封</h3><p>向你的 HTTP(S) 端点 POST 一个 JSON 信封：顶层含 <code>id</code>（whe_…）、<code>created_at</code>、<code>type: "event"</code> 和 <code>data</code>（<code>id</code> 资源 ID 与 <code>type</code> 事件名）。</p></div><div><span className="step-num">02</span><h3>每次尝试重新签名</h3><p>请求带 <code>Webhook-Id</code>、<code>Webhook-Timestamp</code>、<code>Webhook-Signature</code> 与 <code>Webhook-Event-Type</code>。签名是 Standard Webhooks v1：以密钥 base64 解码后对 <code>id.timestamp.rawBody</code> 做 HMAC-SHA256；重试会刷新时间戳，请拒绝超过 5 分钟的请求。</p></div><div><span className="step-num">03</span><h3>快速确认并去重</h3><p>请用 2xx 尽快确认。失败时最多 3 次尝试：首次失败等 5–10 秒，再次失败等 10–20 秒；重试共享同一个 <code>Webhook-Id</code> 和信封 <code>id</code>，请据此幂等。3xx 不跟随重定向并自动暂停端点；2xx 不会重试。</p></div></div><details className="webhook-verify"><summary>查看 Node.js 验签示例</summary><CodeBlock code={VERIFY_SAMPLE} label="verify.example.js · Standard Webhooks v1" /></details><div className="notice"><ShieldCheck size={16} /><span>安全默认值：出站前解析目标并阻止回环、内网、链路本地等非公网地址，不跟随重定向。本地联调可在服务器环境设置 <code>YANGCLOUD_WEBHOOK_ALLOW_PRIVATE=1</code>（仅限开发）。修改地址后开启开关即可重新启用；暂停期间不会产生新投递。收到 <code>session.status_idled</code> 后用 <code>data.id</code> 回查 <code>GET /api/v1/cloud/sessions/{'{id}'}/events</code> 获取最新输出。</span></div></section>
 
-      <Modal open={open} onClose={() => setOpen(false)} title={editing ? '编辑 Webhook' : '新建 Webhook'} subtitle="端点会收到所选事件的 JSON 通知。" size="lg" footer={<><Button variant="ghost" onClick={() => setOpen(false)}>取消</Button><Button variant="primary" loading={saving} onClick={() => void save()}>{editing ? '保存修改' : '创建 Webhook'}</Button></>}>
+      <Modal open={open} onClose={() => setOpen(false)} closeGuard={dirty ? { title: '放弃未保存的 Webhook 修改？', description: '端点名称、接收地址、启用状态或订阅事件还有尚未保存的修改。关闭后本次修改会丢失，已有端点的投递不受影响。', confirmLabel: '放弃修改并关闭' } : undefined} title={editing ? '编辑 Webhook' : '新建 Webhook'} subtitle="端点会收到所选事件的 JSON 通知。" size="lg" footer={requestClose => <><Button variant="ghost" onClick={requestClose}>取消</Button><Button variant="primary" loading={saving} onClick={() => void save()}>{editing ? '保存修改' : '创建 Webhook'}</Button></>}>
         <div className="form-grid"><Field label="名称" required><input className="input" value={name} autoFocus maxLength={200} onChange={e => setName(e.target.value)} placeholder="通知到我的自动化服务" /></Field><Field label="接收地址" required hint="必须是有效的 http(s) URL。生产环境请使用 HTTPS，并在接收端验证签名。"><input className="input mono-input" value={url} onChange={e => setUrl(e.target.value)} placeholder="https://example.com/webhooks/yangcloud" /></Field><div className="switch-row"><div><b>创建后立即启用</b><span>暂停期间不会触发新投递；已排队事件仍按 outbox 重试计划投递。</span></div><Switch checked={enabled} onChange={setEnabled} label="启用 Webhook" /></div><Field label={'订阅事件'} hint={'已选择 ' + selected.length + ' 个事件'} required><div className="event-picker">{grouped.map(g => <div key={g.group} className="event-picker-group"><div className="event-picker-title">{GROUP_LABELS[g.group]}</div>{g.items.map(o => { const on = selected.includes(o.type); return <button type="button" aria-pressed={on} key={o.type} className={cx('event-choice', on && 'on')} onClick={() => toggleEvent(o.type)}><span className="event-choice-box">{on ? <Check size={12} /> : null}</span><span className="event-choice-copy"><b>{o.type}</b><small>{o.label}</small></span></button>; })}</div>)}</div></Field>{editing?.secret ? <Field label="签名密钥"><div className="secret-line"><code>{editing.secret}</code><CopyButton text={editing.secret} /></div></Field> : null}{formError ? <div className="form-error"><AlertCircle size={15} /> {formError}</div> : null}</div>
       </Modal>
       <Modal open={Boolean(detailHook)} onClose={closeDetail} title={detailHook ? '投递记录 · ' + detailHook.name : '投递记录'} subtitle="全部投递尝试按时间倒序分页。重试共享同一个事件 ID 与 Webhook-Id。" size="xl" footer={<Button variant="secondary" onClick={closeDetail}>关闭</Button>}>

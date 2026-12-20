@@ -3,14 +3,15 @@ import { AlertCircle, Archive, ImagePlus, RotateCw, Send, Square, X } from 'luci
 import type { Session } from '../../types';
 import { Button, cx } from '../../components';
 import type { PendingImage } from './useSessionController';
+import type { DraftStatus } from './useSessionDraft';
 
 type Props = {
-  session: Session; busy: boolean; cannotSend: boolean; input: string; setInput: (value: string) => void;
+  session: Session; busy: boolean; cannotSend: boolean; input: string; setInput: (value: string) => void; draftStatus: DraftStatus; draftRestored: boolean;
   sending: boolean; stopping: boolean; actionError: string; onSend: () => void; onStop: () => void;
   pendingImages: PendingImage[]; uploadingImages: boolean; onAddImages: (files: File[]) => void; onRemoveImage: (localId: string) => void; onRetryImage: (localId: string) => void;
 };
 
-export default function ChatComposer({ session, busy, cannotSend, input, setInput, sending, stopping, actionError, onSend, onStop, pendingImages, uploadingImages, onAddImages, onRemoveImage, onRetryImage }: Props) {
+export default function ChatComposer({ session, busy, cannotSend, input, setInput, draftStatus, draftRestored, sending, stopping, actionError, onSend, onStop, pendingImages, uploadingImages, onAddImages, onRemoveImage, onRetryImage }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const archived = !!session.archived_at;
   const terminated = session.status === 'terminated';
@@ -40,7 +41,7 @@ export default function ChatComposer({ session, busy, cannotSend, input, setInpu
             <div className={cx('composer-box', busy && 'is-busy')}>
               <textarea className="composer-input" value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if (!busy) void onSend(); } }} rows={2} disabled={cannotSend} placeholder={cannotSend ? '这个会话不能继续发送消息。' : busy ? '智能体正在工作… 你可以先把下一条消息写在这里' : '告诉智能体要做什么，Enter 发送，Shift + Enter 换行；也可以只发图片…'} />
               <div className="composer-foot">
-                <div className="composer-hints"><span><span className="kbd-mini">Enter</span> 发送</span><span><span className="kbd-mini">Shift</span> + <span className="kbd-mini">Enter</span> 换行</span><span className="composer-model">{modelName}</span>{readyCount > 0 ? <span className="composer-image-count">{readyCount} 张图片</span> : null}</div>
+                <div className="composer-hints"><span><span className="kbd-mini">Enter</span> 发送</span><span><span className="kbd-mini">Shift</span> + <span className="kbd-mini">Enter</span> 换行</span><span className="composer-model">{modelName}</span>{readyCount > 0 ? <span className="composer-image-count">{readyCount} 张图片</span> : null}{!cannotSend && draftStatus !== 'empty' ? <span className={'composer-draft is-' + draftStatus} title="仅保存文字草稿，不会上传到服务端；图片附件不会保存。"><span className="composer-draft-dot" aria-hidden="true" />{draftStatus === 'saving' ? '正在保存草稿…' : draftStatus === 'unavailable' ? '草稿未保存，请自行记下文字' : draftRestored ? '已恢复本地草稿' : '草稿保存在此浏览器'}</span> : null}</div>
                 <div className="composer-actions">
                   <input ref={fileInputRef} className="composer-file-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple aria-label="选择图片文件" tabIndex={-1} disabled={pickDisabled} onChange={e => { const files = Array.from(e.currentTarget.files || []); e.currentTarget.value = ''; if (files.length) onAddImages(files); }} />
                   <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()} disabled={pickDisabled} aria-label="添加图片" title="添加图片（PNG、JPEG、WebP、GIF；单张不超过 7.5 MiB）"><ImagePlus size={15} /> 添加图片</Button>

@@ -4,6 +4,7 @@ import { cloudApi, errorMessage } from '../../api';
 import { useApp } from '../../store';
 import type { ApiEvent, Session } from '../../types';
 import { EVENT_TYPES, eventsToText, mergeEvents, type EventsPage, type StreamEntry } from './sessionModel';
+import { useSessionDraft } from './useSessionDraft';
 
 export type PendingImage = { localId: string; name: string; previewUrl: string; status: 'uploading' | 'ready' | 'error'; fileId?: string; mimeType?: string; width?: number; height?: number; sizeBytes?: number; error?: string; file?: File };
 
@@ -26,7 +27,9 @@ export function useSessionController(id: string, starterPrompt: string) {
   const [hasMore, setHasMore] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [connection, setConnection] = useState<'connecting' | 'live' | 'reconnecting' | 'closed'>('connecting');
-  const [input, setInput] = useState(starterPrompt);
+  const draft = useSessionDraft(id, starterPrompt);
+  const input = draft.text;
+  const setInput = draft.setText;
   const [pendingImages, setPendingImages] = useState<PendingImage[]>([]);
   const pendingImagesRef = useRef<PendingImage[]>([]);
   pendingImagesRef.current = pendingImages;
@@ -332,7 +335,7 @@ export function useSessionController(id: string, starterPrompt: string) {
   return {
     session, events, streams, streamEntries, toolResults, hasConversation, typing,
     loading, loadError, hasMore, loadingOlder, connection,
-    input, setInput, pendingImages, uploadingImages, uploadImages, removeImage, retryImage, sending, stopping, actionError,
+    input, setInput, draftStatus: draft.status, draftRestored: draft.restored, pendingImages, uploadingImages, uploadImages, removeImage, retryImage, sending, stopping, actionError,
     archiveOpen, setArchiveOpen, archiving, renameOpen, setRenameOpen, renameValue, setRenameValue, renaming,
     scrollRef, onScroll, loadOlder, submit, stopTurn, archive, openRename, rename, copyTranscript,
   };

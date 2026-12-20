@@ -6,6 +6,7 @@ import { useApp } from '../store';
 import type { Deployment, DeploymentRun, PageResponse } from '../types';
 import { Button, ConfirmModal, EmptyState, Field, Modal, PageHeader, Pagination, Pill, Select, Switch, cx, usePagedQuery } from '../components';
 import { formatDateTime, intervalText, timeAgo } from '../util';
+import { useUnsavedChanges } from '../unsaved';
 
 type DepForm = { name: string; description: string; agent_id: string; environment_id: string; prompt: string; interval: string; enabled: boolean };
 type DeploymentPage = PageResponse<Deployment> & { runs: DeploymentRun[] };
@@ -22,11 +23,18 @@ export default function DeploymentsPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Deployment | null>(null);
   const [form, setForm] = useState<DepForm>({ name: '', description: '', agent_id: '', environment_id: '', prompt: '', interval: '', enabled: true });
+  const [baseline, setBaseline] = useState(() => JSON.stringify(form));
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<Deployment | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [runningId, setRunningId] = useState('');
+  const dirty = formOpen && JSON.stringify(form) !== baseline;
+  const releaseUnsaved = useUnsavedChanges(dirty, {
+    title: '放弃未保存的部署修改？',
+    description: '任务提示词、运行间隔、智能体或环境还有尚未保存的修改。关闭后本次修改会丢失，已有部署和会话不受影响。',
+    confirmLabel: '放弃修改并离开',
+  });
 
   useEffect(() => { const t = window.setInterval(() => { if (document.visibilityState === 'visible') reloadRef.current(); }, 15000); return () => window.clearInterval(t); }, []);
   if (!boot) return null;
@@ -36,9 +44,9 @@ export default function DeploymentsPage() {
 
   function openCreate() {
     const ag = agents[0]; const env = environments.find(e => e.is_default) || environments[0];
-    setEditing(null); setForm({ name: '', description: '', agent_id: ag?.id || '', environment_id: env?.id || '', prompt: '', interval: '', enabled: true }); setFormError(''); setFormOpen(true);
+    const next: DepForm = { name: '', description: '', agent_id: ag?.id || '', environment_id: env?.id || '', prompt: '', interval: '', enabled: true }; setEditing(null); setForm(next); setBaseline(JSON.stringify(next)); setFormError(''); setFormOpen(true);
   }
-  function openEdit(d: Deployment) { setEditing(d); setForm({ name: d.name, description: d.description || '', agent_id: d.agent_id, environment_id: d.environment_id || '', prompt: d.prompt || '', interval: d.interval_minutes ? String(d.interval_minutes) : '', enabled: d.enabled }); setFormError(''); setFormOpen(true); }
+  function openEdit(d: Deployment) { const next: DepForm = { name: d.name, description: d.description || '', agent_id: d.agent_id, environment_id: d.environment_id || '', prompt: d.prompt || '', interval: d.interval_minutes ? String(d.interval_minutes) : '', enabled: d.enabled }; setEditing(d); setForm(next); setBaseline(JSON.stringify(next)); setFormError(''); setFormOpen(true); }
 
   async function save() {
     if (!form.name.trim()) { setFormError('请填写部署名称。'); return; }
@@ -51,7 +59,7 @@ export default function DeploymentsPage() {
     try {
       const body = { name: form.name.trim(), description: form.description.trim(), agent_id: form.agent_id, environment_id: form.environment_id, prompt: form.prompt, interval_minutes: interval, enabled: form.enabled };
       if (editing) await consoleApi('/deployments/' + editing.id, { method: 'POST', body }); else await consoleApi('/deployments', { method: 'POST', body });
-      paged.reload(); toast(editing ? '部署已更新' : '部署已创建'); setFormOpen(false);
+      paged.reload(); toast(editing ? '部署已更新' : '部署已创建'); releaseUnsaved(); setFormOpen(false);
     } catch (e) { setFormError(errorMessage(e)); }
     finally { setSaving(false); }
   }
@@ -100,8 +108,8 @@ export default function DeploymentsPage() {
         </div>
       )}
 
-      <Modal open={formOpen} onClose={() => setFormOpen(false)} title={editing ? '编辑部署' : '新建部署'} subtitle="每次触发都会用这里的提示词创建一个新的会话；不会复用上一次的上下文。" size="xl"
-        footer={<><Button variant="ghost" onClick={() => setFormOpen(false)}>取消</Button><Button variant="primary" loading={saving} onClick={() => void save()}>{editing ? '保存更改' : '创建部署'}</Button></>}>
+      <Modal open={formOpen} onClose={() => setFormOpen(false)} closeGuard={dirty ? { title: '放弃未保存的部署修改？', description: '任务提示词、运行间隔、智能体或环境还有尚未保存的修改。关闭后本次修改会丢失，不会影响已有部署和会话。', confirmLabel: '放弃修改并关闭' } : undefined} title={editing ? '编辑部署' : '新建部署'} subtitle="每次触发都会用这里的提示词创建一个新的会话；不会复用上一次的上下文。" size="xl"
+        footer={requestClose => <><Button variant="ghost" onClick={requestClose}>取消</Button><Button variant="primary" loading={saving} onClick={() => void save()}>{editing ? '保存更改' : '创建部署'}</Button></>}>
         <div className="form-grid">
           <div className="grid-2"><Field label="部署名称" required><input className="input" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="例如：每日 AI 资讯简报" maxLength={200} /></Field><Field label="说明"><input className="input" value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="这个自动任务用来做什么？" /></Field></div>
           <div className="grid-2"><Field label="执行智能体" required><Select label="执行智能体" value={form.agent_id} onChange={v => setForm(f => ({ ...f, agent_id: v }))} options={agents.map(a => ({ value: a.id, label: a.name, description: a._ui?.model_name || undefined, text: a.name + " " + a.description }))} /></Field><Field label="环境" required><Select label="部署执行环境" value={form.environment_id} onChange={v => setForm(f => ({ ...f, environment_id: v }))} options={environments.map(e => ({ value: e.id, label: e.name, description: e.cpu + " CPU · " + e.memory_mb + " MB · " + e.timeout_s + "s", text: e.name + " " + e.description }))} /></Field></div>

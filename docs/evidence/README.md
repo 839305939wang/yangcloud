@@ -1,11 +1,18 @@
 # 证据目录
 
-本目录保存可复核的视觉与机器证据（**104 个原始文件：46 张 PNG、29 张 JPEG、29 份 JSON**；连同本说明共 105 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
+本目录保存可复核的视觉与机器证据（**122 个原始文件：46 张 PNG、41 张 JPEG、35 份 JSON**；连同本说明共 123 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
 
 - 逐张说明与嵌入： [证据图册](../verification/evidence-gallery.md)。
 - 续跑自动化：在仓库根执行 `pnpm verify`。真实模型的 live 验收会花模型额度，不放进无头合同测试，记录见验收报告。
 - axe 文件是浏览器内 axe-core 4.10.2 对当时路由的结果摘要；incomplete 不等于通过。
 - v2.2-03 是合成 5xx 的演示夹具，不是真实事故；v1.0-03/04 的排队与失败卡是真实过程记录。
+
+2026-12-20 的 **v4.4.0 未保存修改离开守卫与会话本地草稿** 新增 18 件证据，全部来自最终构建、真实 Chrome、隔离的临时验收身份：
+
+- 草稿：`v4.4.0-desktop-drafts-qa.json` / `v4.4.0-mobile-drafts-qa.json`（1440×900 / 390×844 各 21/21 项检查、issues 空）。记录真实输入中文/标点/换行/emoji、带作用域的本地键与精确记录、真实刷新恢复、250 ms 防抖未到即 SPA 离开时 6/8 ms 的卸载冲刷、返回后最新文字仍在、`setItem` 抛配额失败时警告并移除旧记录、以及服务端会话 idle/`updated_at`/事件/用量不变。正文是 QA 合成输入，只来自被忽略测试会话，不是生产用户内容。
+- 守卫：`v4.4.0-desktop-guards-qa.json` / `v4.4.0-mobile-guards-qa.json`（两视口各 55/55 项检查、issues 空）。实测模板、Environment、技能、记忆库/条目、部署、Webhook、API Key、新会话、会话标题、智能体路由、提示词辅助与注销/重新登录的取消/确认路径；含一次真实刷新原生 `beforeunload` 提示与无修改取消不误报。它们证明报告列出的操作，不是所有控件/浏览器的穷尽认证。
+- 无障碍原始结果：`v4.4.0-desktop-axe.json` / `v4.4.0-mobile-axe.json`。四状态（已保存草稿、弃改环境、弃改提示词预览、注销确认）violations 均空，通过规则数均为 25/23/24/21；color-contrast incomplete 节点桌面 15/6/3/1、手机 8/3/3/1，未判定不等于通过。
+- 原始 JPEG 12 张：`v4.4.0-desktop-draft-saved.jpg`、`v4.4.0-desktop-draft-restored.jpg`、`v4.4.0-desktop-guard-environment.jpg`、`v4.4.0-desktop-guard-prompt.jpg`、`v4.4.0-desktop-guard-logout.jpg`、`v4.4.0-desktop-guard-agent.jpg`；`v4.4.0-mobile-draft-saved.jpg`、`v4.4.0-mobile-draft-restored.jpg`、`v4.4.0-mobile-guard-environment.jpg`、`v4.4.0-mobile-guard-logout.jpg`、`v4.4.0-mobile-guard-new-session.jpg`、`v4.4.0-mobile-guard-agent.jpg`。均是最终重跑后保存的真实视口截图，未拼图、未把旧构建当当前；更多截图留在忽略的 QA 工作目录。
 
 2026-12-20 的 **v4.3.0 AI 辅助写提示词** 新增 12 件证据：`v4.3.0-desktop-qa.json` / `v4.3.0-mobile-qa.json` 是最终构建在真实 Chrome 1440×900 / 390×844 完成的完整工作流报告（各 26 项检查、issues/异常/非预期 API 请求均空）；真实 OpenCode Go `deepseek-v4.1-flash` 依次用于起草并应用到新建表单、优化现有草稿并确认替换后应用、停止保留片段并核对账本（模型/用量仅代表该代表模型本轮）。报告同时记录 axe violations 0 但 color-contrast incomplete（桌面大窗格/小弹窗、手机用量表等未判定节点不当通过）。每视口从 13 张原始 JPEG 中选 5 张以 `v4.3.0-<desktop|mobile>-<slug>.jpg` 归档，共 10 张：`01` 系列保留在工作目录；归档后缀为 `03-create-done`（首次生成并应用）、`07-refine-done`（优化后的预览）、`08-confirm-replace`（非空草稿替换确认，仅桌面）、`11-stopped`（停止后的保留片段与说明）、`13-usage-ledger`（用量账本包含独立的 violet `提示词辅助` 分类）；手机另归档 `02-create-open`（390 宽入口）。十张 JPEG 与两份 JSON 无生产密码/Cookie/鉴权头/真实供应商 Key；草稿正文只在实际产品表单中，不作为证据归档。报告记录桌面成功两调用 .05+.08=.13 credits、手机 .06+.13=.19 credits；失败/停止行未入账，晚到完成竞态不能保证撤回。
 

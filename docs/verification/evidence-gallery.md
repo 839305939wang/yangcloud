@@ -1,12 +1,33 @@
 # 证据图库
 
-> 2026-12-20 · v4.3.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-20 · v4.4.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **104 件原始证据 = 46 PNG + 29 JPEG + 29 JSON**；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **122 件原始证据 = 46 PNG + 41 JPEG + 35 JSON**；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.3.0 AI 辅助写提示词（当前，真实 Chrome + 真实模型）
+## v4.4.0 未保存修改离开守卫与会话本地草稿（当前，真实 Chrome）
+
+最终重建的站点在 Chrome 1440×900 与 390×844 上各跑草稿 **21/21** 与守卫 **55/55** 项真实交互检查；四份报告 issues、异常、非预期 API 请求均空。原生 beforeunload 每轮真实弹出一次，文案由浏览器控制；其他产品确认使用同一可访问 Modal。axe 对四状态 violations 均空，但 color-contrast incomplete 仍如实归档，未判定不当通过。下列 12 张为归档的原始 JPEG（每张直接来自最终构建的对应视口，不是旧构建或缩略拼图）。
+
+| 证据 | 观察 |
+|---|---|
+| ![桌面本地草稿已保存](../evidence/v4.4.0-desktop-draft-saved.jpg) | [桌面：草稿保存到本地](../evidence/v4.4.0-desktop-draft-saved.jpg) · 已有空闲会话 Composer 中输入未发送文字，状态显示草稿保存在此浏览器；DOM/localStorage 含同名作用域记录与输入完全一致。 |
+| ![桌面恢复本地草稿](../evidence/v4.4.0-desktop-draft-restored.jpg) | [桌面：重载后恢复](../evidence/v4.4.0-desktop-draft-restored.jpg) · 真实刷新同一会话后草稿仍在并显示已恢复本地草稿，服务端 updated_at/事件/用量未因草稿改变。 |
+| ![桌面放弃环境修改确认](../evidence/v4.4.0-desktop-guard-environment.jpg) | [桌面：环境弹窗关闭确认](../evidence/v4.4.0-desktop-guard-environment.jpg) · 编辑过 Environment 后在 X/Escape/遮罩/取消路径尝试关闭，出现显式取消与放弃按钮；取消保留输入，确认才离开且未创建环境。 |
+| ![桌面放弃提示词辅助确认](../evidence/v4.4.0-desktop-guard-prompt.jpg) | [桌面：提示词辅助放弃确认](../evidence/v4.4.0-desktop-guard-prompt.jpg) · 提示词辅助弹窗有未应用任务输入或结果时退出先确认；取消保留，确认放弃并清空预览，不自动应用到父表单。 |
+| ![桌面放弃修改并注销确认](../evidence/v4.4.0-desktop-guard-logout.jpg) | [桌面：注销确认](../evidence/v4.4.0-desktop-guard-logout.jpg) · 脏表单下退出登录进入明确确认，说明会放弃未保存修改，也明确本地会话草稿不包含在放弃范围；确认注销后真实重新登录可恢复工作台。 |
+| ![桌面离开智能体编辑确认](../evidence/v4.4.0-desktop-guard-agent.jpg) | [桌面：离开未保存的智能体编辑](../evidence/v4.4.0-desktop-guard-agent.jpg) · 有未保存修改时点击 SPA 导航被共享守卫拦下；取消留原编辑，确认离路由且没有新建智能体。 |
+| ![手机草稿已保存](../evidence/v4.4.0-mobile-draft-saved.jpg) | [手机：390 宽本地保存状态](../evidence/v4.4.0-mobile-draft-saved.jpg) · 窄屏 Composer 中保存状态有文字且无外层溢出；草稿只存在于该浏览器作用域。 |
+| ![手机恢复本地草稿](../evidence/v4.4.0-mobile-draft-restored.jpg) | [手机：真实重载恢复](../evidence/v4.4.0-mobile-draft-restored.jpg) · 390×844 下刷新后完整恢复到 Composer，并显示已恢复；不是从服务端事件重建。 |
+| ![手机放弃环境修改确认](../evidence/v4.4.0-mobile-guard-environment.jpg) | [手机：窄屏环境离开确认](../evidence/v4.4.0-mobile-guard-environment.jpg) · 手机宽度下仍可读到放弃确认与两级操作，不嵌套错误弹窗、不因点击确认层而穿透关闭父层。 |
+| ![手机放弃修改并注销确认](../evidence/v4.4.0-mobile-guard-logout.jpg) | [手机：注销与草稿说明](../evidence/v4.4.0-mobile-guard-logout.jpg) · 手机注销确认可读，取消保留脏工作；确认离开后验收脚本用隔离真实登录恢复。 |
+| ![手机新建会话离开确认](../evidence/v4.4.0-mobile-guard-new-session.jpg) | [手机：新建会话未保存选择](../evidence/v4.4.0-mobile-guard-new-session.jpg) · 新建会话弹窗填写标题/选择后，关闭、取消与放弃按未保存工作处理；清理取消不误弹，确认放弃不创建会话。 |
+| ![手机离开智能体编辑确认](../evidence/v4.4.0-mobile-guard-agent.jpg) | [手机：390 宽路由守卫](../evidence/v4.4.0-mobile-guard-agent.jpg) · 手机 SPA 导航同样被拦截并保留编辑；截图说明这是共享离开确认，不是自动保存。 |
+
+*原始机器报告：[桌面草稿](../evidence/v4.4.0-desktop-drafts-qa.json) · [手机草稿](../evidence/v4.4.0-mobile-drafts-qa.json) · [桌面守卫](../evidence/v4.4.0-desktop-guards-qa.json) · [手机守卫](../evidence/v4.4.0-mobile-guards-qa.json) · axe [桌面](../evidence/v4.4.0-desktop-axe.json) / [手机](../evidence/v4.4.0-mobile-axe.json)。范围为所列最终构建、两个视口与一个 Chrome；硬崩溃、写入失败、刷新与防抖窗口、明文边界、切换/注销后的本地存储和无障碍未判定项见 [ADR-0028](../decisions/0028-unsaved-work-local-drafts.md)。*
+
+## v4.3.0 AI 辅助写提示词（历史，真实 Chrome + 真实模型）
 
 真实最终构建在 Chrome 1440×900 与 390×844 各跑完整起草/应用、优化/替换确认/应用、停止保留片段与用量账本核对，各 26 项检查通过，原始报告：[桌面](../evidence/v4.3.0-desktop-qa.json) · [手机](../evidence/v4.3.0-mobile-qa.json)。真实模型只有一个代表 OpenCode Go `deepseek-v4.1-flash`；桌面成功两调用 0.05+0.08 credits、手机 0.06+0.13 credits。正常停止不扣费，但晚到完成竞态可能已扣不可撤回；axe 的 color-contrast incomplete 不当通过。下列为每视口从 13 张原始 JPEG 中精选的原始截图（无缩放拼图）。
 

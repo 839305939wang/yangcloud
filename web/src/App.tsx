@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BrowserRouter, Link, useLocation } from 'react-router-dom';
+import { RouterProvider, createBrowserRouter, useLocation } from 'react-router-dom';
 import { RefreshCw } from 'lucide-react';
 import { AppProvider, useApp } from './store';
 import { Button } from './components';
@@ -8,6 +8,7 @@ import Topbar from './layout/Topbar';
 import BrandMark from './layout/BrandMark';
 import AppRoutes from './routes';
 import AuthPage from './pages/AuthPage';
+import { UnsavedChangesProvider } from './unsaved';
 
 function Shell() {
   const { boot, bootError, loading, refreshBoot, auth, authChecking, authError, refreshAuth } = useApp();
@@ -40,6 +41,9 @@ function Shell() {
   </div>;
 }
 
+// A data router exposes in-app navigation blocking for every editor, not only tab close/reload.
+const router = createBrowserRouter([{ path: '*', element: <AppProvider><UnsavedChangesProvider><Shell /></UnsavedChangesProvider></AppProvider> }]);
+
 export default function App() {
-  return <BrowserRouter><AppProvider><Shell /></AppProvider></BrowserRouter>;
+  return <RouterProvider router={router} />;
 }

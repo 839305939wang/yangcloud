@@ -2181,3 +2181,13 @@ body.modal-open { overflow: hidden; }
   .pa-footer-actions { width: 100%; }
   .pa-footer-actions .btn { flex: 1; min-height: 40px; }
 }
+
+/* Local composer drafts: the status dot supplements the text; it is never the only signal. */
+.composer-draft { display: inline-flex; align-items: flex-start; gap: 4px; color: #465a4b; font-weight: 600; line-height: 1.55; overflow-wrap: anywhere; }
+.composer-draft-dot { display: inline-block; flex: 0 0 auto; width: 6px; height: 6px; margin-top: 4px; border-radius: 50%; background: #3e7557; }
+.composer-draft.is-saving .composer-draft-dot { background: #8b6a22; }
+.composer-draft.is-unavailable { color: #7c3a30; }
+.composer-draft.is-unavailable .composer-draft-dot { background: #a34e3e; }
+@media (max-width: 600px) {
+  .composer-draft { flex-basis: 100%; margin-top: 1px; font-size: 11px; }
+}

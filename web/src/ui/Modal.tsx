@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { Button } from './Button';
@@ -25,11 +25,19 @@ function unlockBehindModals(): void {
   document.getElementById('root')?.removeAttribute('inert');
 }
 
-export function Modal({ open, onClose, title, subtitle, children, footer, size = 'md', className, returnFocus }: { open: boolean; onClose: () => void; title: ReactNode; subtitle?: ReactNode; children: ReactNode; footer?: ReactNode; size?: 'sm' | 'md' | 'lg' | 'xl'; className?: string; returnFocus?: () => HTMLElement | null }) {
+export type ModalFooter = ReactNode | ((requestClose: () => void) => ReactNode);
+export type CloseGuard = { title?: string; description: ReactNode; confirmLabel?: string };
+
+export function Modal({ open, onClose, title, subtitle, children, footer, size = 'md', className, returnFocus, closeGuard }: { open: boolean; onClose: () => void; title: ReactNode; subtitle?: ReactNode; children: ReactNode; footer?: ModalFooter; size?: 'sm' | 'md' | 'lg' | 'xl'; className?: string; returnFocus?: () => HTMLElement | null; closeGuard?: CloseGuard }) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  const [confirmingClose, setConfirmingClose] = useState(false);
+  const guarded = !!closeGuard;
+  // A guarded dialog routes its own X, backdrop, Escape, and supplied footer through one confirmation.
+  const requestClose = () => { if (guarded) setConfirmingClose(true); else onCloseRef.current(); };
+  useEffect(() => { if (!open) setConfirmingClose(false); }, [open]);
   // Capture during the open transition render, before a child autoFocus or a portal mount can move focus away from the opener.
   const wasOpenRef = useRef(false);
   const openerRef = useRef<HTMLElement | null>(null);
@@ -58,7 +66,7 @@ export function Modal({ open, onClose, title, subtitle, children, footer, size =
       if (event.key === 'Escape') {
         if (event.defaultPrevented) return;
         event.preventDefault();
-        onCloseRef.current();
+        if (guarded) setConfirmingClose(true); else onCloseRef.current();
         return;
       }
       if (event.key !== 'Tab') return;
@@ -86,21 +94,24 @@ export function Modal({ open, onClose, title, subtitle, children, footer, size =
         if (usable(target)) target.focus({ preventScroll: true });
       });
     };
-  }, [open]);
+  }, [open, guarded]);
   if (!open) return null;
-  return createPortal(
-    <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
+  const content = (
+    <>
+    <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) requestClose(); }}>
       <div ref={dialogRef} tabIndex={-1} className={'modal modal-' + size + (className ? ' ' + className : '')} role="dialog" aria-modal="true" aria-labelledby={titleId}>
         <div className="modal-head">
           <div><h2 id={titleId}>{title}</h2>{subtitle ? <p className="modal-sub">{subtitle}</p> : null}</div>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="关闭弹窗"><X size={19} /></button>
+          <button type="button" className="icon-btn" onClick={requestClose} aria-label="关闭弹窗"><X size={19} /></button>
         </div>
         <div className="modal-body">{children}</div>
-        {footer ? <div className="modal-foot">{footer}</div> : null}
+        {footer ? <div className="modal-foot">{typeof footer === 'function' ? footer(requestClose) : footer}</div> : null}
       </div>
-    </div>,
-    document.body,
+    </div>
+    {closeGuard ? <ConfirmModal open={confirmingClose} onClose={() => setConfirmingClose(false)} onConfirm={() => { setConfirmingClose(false); onCloseRef.current(); }} title={closeGuard.title || '放弃未保存的修改？'} description={closeGuard.description} confirmLabel={closeGuard.confirmLabel || '放弃修改并关闭'} danger /> : null}
+    </>
   );
+  return createPortal(content, document.body);
 }
 
 export function ConfirmModal({ open, onClose, onConfirm, title, description, confirmLabel = '确认', danger, loading, returnFocus }: { open: boolean; onClose: () => void; onConfirm: () => void; title: string; description: ReactNode; confirmLabel?: string; danger?: boolean; loading?: boolean; returnFocus?: () => HTMLElement | null }) {

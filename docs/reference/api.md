@@ -1,8 +1,8 @@
 # API 参考
 
-> 2026-12-20 · v2.7.0 · 相关：[文档中心](../README.md) · [快速开始](../guide/quickstart.md) · [安全模型](./security-model.md) · [Qoder 兼容性](./qoder-compatibility.md) · [运行时流程](../architecture/runtime-flows.md) · [沙箱运行时](../architecture/sandbox-runtime.md)
+> 2026-12-20 · v2.8.0 · 相关：[文档中心](../README.md) · [快速开始](../guide/quickstart.md) · [安全模型](./security-model.md) · [Qoder 兼容性](./qoder-compatibility.md) · [运行时流程](../architecture/runtime-flows.md) · [沙箱运行时](../architecture/sandbox-runtime.md)
 
-> v2.4.0 将模型调用、六个工具与技能安装/激活放入每会话 Docker 沙箱；v2.5.0 在同一契约上扩展 Environment 的 `config`（cloud 包清单、setup/startup 脚本），工作目录 canonical 路径改为 `/data`（`/workspace` 仍为别名）。模型出口是控制面内部受控网关，不是新增公开 API。**v2.6.0** 不新增公开路由/字段或表；恢复检查点、事务落库、资产指纹复用、SQLite 语句缓存与 SIGTERM 关闭宽限均是控制面/沙箱内部行为。**v2.7.0** 同样不新增公开路由或响应字段：`sessions.workspace_authoritative_at` 是内部 SQLite 权威标记（不由请求体写入），FIFO 准入由环境变量控制；排队/恢复通过既有 Session 状态与事件观察，不提供排队位置或手工改标记的 API。原 v2.6 “命名卷先抢救”已由 v2.7 的标记协议细化。现有事件列表可观察恢复后的新事件，用量账本仍按每次实际模型调用记账；API 的取消/归档/删除语义不变。
+> v2.4.0 将模型调用、六个工具与技能安装/激活放入每会话 Docker 沙箱；v2.5.0 在同一契约上扩展 Environment 的 `config`（cloud 包清单、setup/startup 脚本），工作目录 canonical 路径改为 `/data`（`/workspace` 仍为别名）。模型出口是控制面内部受控网关，不是新增公开 API。**v2.6.0** 不新增公开路由/字段或表；恢复检查点、事务落库、资产指纹复用、SQLite 语句缓存与 SIGTERM 关闭宽限均是控制面/沙箱内部行为。**v2.7.0** 同样不新增公开路由或响应字段：`sessions.workspace_authoritative_at` 是内部 SQLite 权威标记（不由请求体写入），FIFO 准入由环境变量控制；排队/恢复通过既有 Session 状态与事件观察，不提供排队位置或手工改标记的 API。原 v2.6 “命名卷先抢救”已由 v2.7 的标记协议细化。现有事件列表可观察恢复后的新事件，用量账本仍按每次实际模型调用记账；API 的取消/归档/删除语义不变。**v2.8.0** 新增图片原件的上传/读取端点和消息中的 image 内容块（MySQL JSON 体上限仍是 4 MiB；图片上传走独立 multipart 路由）；不支持音频/视频/文档/远程 URL 或附件删除/GC，详见下文 §5.0.2。
 
 本页是自托管实例的实用参考。资源字段、错误信封和分页沿用 Qoder Managed API 的命名习惯；怎么实现见[系统总览](../architecture/system-overview.md)。**当前不是 Qoder 官方云的客户端文档，也不能替代官方文档的全量契约。**
 
@@ -11,7 +11,7 @@
 | 入口 | 地址 | 认证 | 说明 |
 |---|---|---|---|
 | 控制台（静态页面） | `http://127.0.0.1:4310/` | 登录 Cookie | React 构建产物 `web/dist`；未知路径回落 SPA |
-| Cloud API | `/api/v1/cloud` | Cookie、Bearer Key 或 `x-api-key` | 兼容形状的核心资源：models、agents、sessions、events、environments、skills、memory_stores |
+| Cloud API | `/api/v1/cloud` | Cookie、Bearer Key 或 `x-api-key` | 兼容形状的核心资源：models、agents、sessions、events、environments、skills、memory_stores、files（v2.8 图片附件） |
 | Console BFF | `/api/console` | Cookie 或 API Key | 产品控制台专用：bootstrap、概览、文件、部署、模板、Webhook、观测；不属于官方 Managed 契约 |
 | Identity | `/api/auth` | 除 status 外按接口 | 首启 setup、注册、登录、退出、会话状态 |
 | 健康探针 | `/api/health`、`/api/health/live`、`/api/health/ready` | 无 | 见[系统可观测](../architecture/observability.md) |
@@ -78,6 +78,7 @@ Cloud 列表一般返回 `{data, first_id, last_id, has_more, next_page}`。常�
 | Environments | `GET /environments` · `POST /environments` · `GET /environments/:id` · `POST /environments/:id` · `POST /environments/:id/archive` · `DELETE /environments/:id` |
 | Skills | `GET /skills` · `POST /skills` · `GET /skills/:id` · `POST /skills/:id`（仅启停扩展）· `DELETE /skills/:id` · `GET/POST /skills/:id/versions` · `GET/DELETE /skills/:id/versions/:version` · `GET /skills/:id/versions/:version/content` |
 | Memory stores | `GET /memory_stores` · `POST /memory_stores` · `GET /memory_stores/:id` · `POST /memory_stores/:id` · `DELETE /memory_stores/:id` · `POST /memory_stores/:id/entries` · `POST /memory_stores/:id/entries/:mid` · `DELETE /memory_stores/:id/entries/:mid` |
+| Files（v2.8.0 图片） | `POST /files`（multipart 字段 `file`）· `GET /files/:id`（元数据）· `GET /files/:id/content`（原图字节） |
 
 **写法的几个坑**
 
@@ -86,7 +87,7 @@ Cloud 列表一般返回 `{data, first_id, last_id, has_more, next_page}`。常�
 - `POST /sessions/:id` 可改 `title`、`metadata`、`budget`。预算形如 `{"type":"limit","max_credit_cost":1}`，必须 > 0；`null` 清除。它是软上限（见 `7）。
 - 归档仅允许 idle：活跃 turn 时 `409`；已归档不出现在默认 list，要 `include_archived=true`。删除仅允许 idle 且未归档；成功后软删、发 `session.deleted`、后续 GET 404。归档不会顶替 `status` 字段。
 - `POST /sessions/:id/cancel`：有活跃 turn 返回 **202** 和 `{"id","type":"session","status":"canceling"}`，真正取消后 finally 才回到 idle；空闲时是 **200** 幂等 no-op。`canceling` **不是**可查询的持久状态。正在执行的 Bash 会被终止，见[运行时流程](../architecture/runtime-flows.md)。
-- 发送事件体 `{"events":[{"type":"user.message","content":[{"type":"text","text":"..."}]}]}`。仅在活跃 turn 不允许再次 user.message 时返回 `409`；没有在界面开放的 steer/并行注入捷径。可选 `user.interrupt` 调用取消语义。当前只开放 7 种 user/system 输入类型，其余会 400。
+- 发送事件体 `{"events":[{"type":"user.message","content":[{"type":"text","text":"..."}]}]}`。v2.8.0 起 content 可混排 text 与静态 image 块（PNG/JPEG/WebP/GIF），可只发图片；支持模型须有该 MIME 的图输入能力，具体见 §5.0.2。仅在活跃 turn 不允许再次 user.message 时返回 `409`；没有在界面开放的 steer/并行注入捷径。可选 `user.interrupt` 调用取消语义。当前只开放 7 种 user/system 输入类型，其余会 400。
 - 权限在路由内检查，跨工作区资源统一 404；不要把“知道 ID”当授权。
 
 ### 5.1 事件与 SSE
@@ -105,7 +106,14 @@ SSE：`GET /api/v1/cloud/sessions/:id/events/stream`，返回 `text/event-stream
 - `SKILL.md` 以 YAML frontmatter 声明 `name` 与 `description`。`name` 是模型识别名（小写字母/数字/`-`/`_`，以字母或数字开头），创建后不可更改；后续版本必须沿用该 `name`。`description` 用于判断何时激活。正文可以包含 Markdown 流程、约束与参考资料。`display_title` 只影响控制台显示；缺省取 ZIP 基名或 `name`。
 - `GET /skills?limit=&page=&source=custom|qoder&display_title=&name=`：分页列出技能壳，保留 `display_title`、`package_name`、`latest_version`、`enabled` 等读取字段；旧 `after_id`/`before_id` 游标明确 400。`GET /skills/:id/versions?limit=1…1000&page=` 返回不可变版本列表。每个版本有服务端生成的十进制 `version`、`name`、`description`、`directory`、`content_size`、`content_sha256` 与时间。`GET /skills/:id/versions/:version/content` 返回存储的 `application/zip` 快照。删除版本是显式永久操作；若删除最新版，壳的 `latest_version` 回退到次新版本，删除全部后保留空壳。删除技能壳同时删除其全部版本。
 - `POST /skills/:id` 在 YangCloud 中只接受 `{"enabled":true|false}`，用于停用/恢复绑定可用性，不覆盖内容；要改正文必须发布新版本。Agent 创建/更新的 `skills` 推荐 `[{"type":"custom","skill_id":"...","version":"可选数字版本"}]`；为兼容旧客户端也接收技能 ID 字符串并归一化为最新版本绑定。省略 `version` 是“每轮开始时取最新启用版本”，不是创建时钉住。模板实例化同样规范化这些绑定。
-- turn 开始时按冻结的 Agent 快照解析绑定；禁用、缺失或跨租户的技能不进入上下文。**历史 v2.3.0** 的交付只是提示注入：系统提示只列可用名/版本/描述，`Skill({"name":"..."})` 只把当轮正文加入提示，没有把技能文件安装到沙箱；**当前 v2.4.0 起（v2.7 沿用）**在此契约上改为真正安装：把本轮绑定版本的安全解压目录放到会话容器的只读 `/opt/yangcloud/skills/<directory>/`，`SKILL.md` 与配套文件一起可用。模型调用 `Skill` 后才完整读取该目录的正文；只有已激活技能的目录可被 `Read`/`Glob`/`Grep` 读取，配套脚本可在只读目录内由模型显式调用 `Bash` 执行，平台不会自动运行它们。激活不是永久状态，也不跨 turn。未激活技能不会全文进入提示，未绑定技能不安装。真实调用见[验收报告](../verification/acceptance-report.md)，机制见 [ADR-0017](../decisions/0017-sandbox-centered-runtime.md)（[ADR-0016](../decisions/0016-versioned-skills.md) 保留 v2.3 历史）。
+- turn 开始时按冻结的 Agent 快照解析绑定；禁用、缺失或跨租户的技能不进入上下文。**历史 v2.3.0** 的交付只是提示注入：系统提示只列可用名/版本/描述，`Skill({"name":"…"})` 只把当轮正文加入提示，没有把技能文件安装到沙箱；**当前 v2.4.0 起（v2.7 沿用）**在此契约上改为真正安装：把本轮绑定版本的安全解压目录放到会话容器的只读 `/opt/yangcloud/skills/<directory>/`，`SKILL.md` 与配套文件一起可用。模型调用 `Skill` 后才完整读取该目录的正文；只有已激活技能的目录可被 `Read`/`Glob`/`Grep` 读取，配套脚本可在只读目录内由模型显式调用 `Bash` 执行，平台不会自动运行它们。激活不是永久状态，也不跨 turn。未激活技能不会全文进入提示，未绑定技能不安装。真实调用见[验收报告](../verification/acceptance-report.md)，机制见 [ADR-0017](../decisions/0017-sandbox-centered-runtime.md)（[ADR-0016](../decisions/0016-versioned-skills.md) 保留 v2.3 历史）。
+
+### 5.0.2 v2.8.0 图片输入与 Files
+
+- 上传：`POST /api/v1/cloud/files`，`multipart/form-data` 单文件字段 `file`，需当前身份（Cookie/API Key）与同源写校验；仅 MIME 为 `image/png`、`image/jpeg`、`image/webp`、`image/gif` 的合法图片头/尺寸，单图 ≤7,864,320 字节、宽高 ≤8000；超过单图大小返回 413（`request_too_large_error`），缺失/非法图 400。成功 201 返回 `{"id":"file_…","type":"file","filename":"…","size_bytes":…,"mime_type":"…","width":…,"height":…,"created_at":"…","downloadable":true,"content_url":"/api/v1/cloud/files/file_…/content"}`；元数据保存于 SQLite `attachments`，原图在宿主 `data/attachments/<workspace>/<id>.bin`。
+- 读取：`GET /api/v1/cloud/files/:id` 返回元数据；`GET /api/v1/cloud/files/:id/content` 以对应 MIME、`Content-Disposition: inline`（UTF-8 文件名）、`ETag`（SHA-256）与 `Cache-Control: private,no-cache` 返回原始字节。两个 GET 按当前工作区查询，跨租户一律 404，不泄露存在性。当前**没有**文件列表、DELETE、音频/视频/PDF、远程 URL 代理或自动 GC；上传但未发送或发送失败可能留下孤儿，备份/清理责任见 [ADR-0021](../decisions/0021-multimodal-image-input.md)。
+- 发图事件：`user.message.content` 块可为 `{"type":"image","source":{"type":"base64","media_type":"image/png","data":"<规范 Base64，无 data URL 前缀>"}}`，或引用同工作区的 `{"type":"image","source":{"type":"file","file_id":"file_…"}}`（可选 `filename` 为内联新建图片命名）。base64 文本上限 10,485,760 字符；`normalizeUserContent` 会先完整校验，把 base64 持久化为不可变附件，最终事件与 `chat_messages.content_parts` 仅保存 file 引用和元数据，不保存 base64；响应投影的图片块形如 `{"type":"image","source":{"type":"file","file_id":"file_…"},"media_type":"image/png","filename":"…","width":…,"height":…,"size_bytes":…}`。
+- 单消息/每模型请求最多 **60 张图**，总解码后大小 **32 MiB**；多轮历史由 `loadChat` 从最新向前分配该请求预算，较早放不下的图片替换为明确文字占位但 DB/UI 原件保留。模型列表 `modalities.input` 决定允许的 MIME；无视觉能力模型返回 400 `model_does_not_support_image`。整图字节经宿主 Model Gateway 校验，单请求体上限 64 MiB；入站 JSON 仍 4 MiB，所以内联 base64 图片实际受两者之间更小者约束，推荐先上传 `file_id`。仅检查图片魔数/头部尺寸，非完整解码定位恶意负载/OCR；详见 [ADR-0021](../decisions/0021-multimodal-image-input.md) 与[运行时架构](../architecture/sandbox-runtime.md)。
 
 ## 6. Console BFF 路由
 

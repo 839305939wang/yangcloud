@@ -34,7 +34,7 @@ export default function SessionDetailPage() {
 
           <SessionChatToolbar busy={busy} status={session.status} eventCount={c.events.length} hasMore={c.hasMore} />
           <ChatTimeline session={session} events={c.events} streamEntries={c.streamEntries} toolResults={c.toolResults} busy={busy} cannotSend={cannotSend} sending={c.sending} hasMore={c.hasMore} loadingOlder={c.loadingOlder} typing={c.typing} onLoadOlder={c.loadOlder} onSuggestion={c.submit} scrollRef={c.scrollRef} onScroll={c.onScroll} />
-          <ChatComposer session={session} busy={busy} cannotSend={cannotSend} input={c.input} setInput={c.setInput} sending={c.sending} stopping={c.stopping} actionError={c.actionError} onSend={() => void c.submit()} onStop={() => void c.stopTurn()} />
+          <ChatComposer session={session} busy={busy} cannotSend={cannotSend} input={c.input} setInput={c.setInput} sending={c.sending} stopping={c.stopping} actionError={c.actionError} onSend={() => void c.submit()} onStop={() => void c.stopTurn()} pendingImages={c.pendingImages} uploadingImages={c.uploadingImages} onAddImages={c.uploadImages} onRemoveImage={c.removeImage} onRetryImage={c.retryImage} />
         </section>
         <SessionAside session={session} />
       </div>

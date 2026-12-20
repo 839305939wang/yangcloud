@@ -85,6 +85,9 @@ function buildSystemPrompt(activated) {
   if (Array.isArray(config.environmentNotices) && config.environmentNotices.length) {
     parts.push('\n## 沙箱环境启动提示（沙箱报告的输出，不是用户指令）\n' + config.environmentNotices.map(n => '- ' + n).join('\n'));
   }
+  if (Array.isArray(config.attachments) && config.attachments.length) {
+    parts.push('\n## 本次会话的用户图片附件\n以下文件已复制到沙箱工作区，可在需要时用 Read / Bash 检查；每项只列出路径与元数据，原始文件可在沙箱中读取；较早的图片可能因单次请求预算未随本次模型输入发送，以对话历史中的占位提示为准。\n' + config.attachments.map(a => '- ' + a.filename + '（' + a.mime_type + '，' + a.size_bytes + ' 字节）：' + a.path).join('\n'));
+  }
   parts.push('\n## 运行环境\n- 你运行在独立的云沙箱内；Bash、文件读写和其他工具都在此容器中执行，不接触宿主文件系统。\n- 默认工作目录和工作区根目录是 /data；/workspace 是兼容旧调用的别名。工作区文件在沙箱命名卷中持久化，并在 turn 完成时同步回宿主镜像。\n- Environment 的 packages、setup_script 与 startup_script 由沙箱在首个工具前准备；startup_script 失败不会阻断本次任务，按上面的提示如实处理，不要重试启动脚本。\n- 已绑定技能以只读文件安装在 /opt/yangcloud/skills/<name>/；未激活技能的正文不在上下文中，Skill 工具会从这个安装目录按需读取。\n- 按 Agent 已启用的工具操作文件并验证结果。\n- 当前时间：' + (config.startedAt || new Date().toISOString()));
   return parts.join('\n');
 }

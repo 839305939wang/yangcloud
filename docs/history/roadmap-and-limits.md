@@ -1,8 +1,8 @@
 # 路线与边界：已做到什么、还不是什么
 
-> 2026-12-20 · v2.7.0 · 相关：[文档中心](../README.md) · [与 Qoder 的兼容性与差异](../reference/qoder-compatibility.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
+> 2026-12-20 · v2.8.0 · 相关：[文档中心](../README.md) · [与 Qoder 的兼容性与差异](../reference/qoder-compatibility.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
 
-**当前定位：可自托管的 YangCloud v2.7.0 把 Runtime、模型循环、六类工具与 Skill 只读安装放在每会话 Docker，并具备 Environment 准备脚本、完成步骤检查点、事务化落库、有持久权威标记的宿主/卷恢复、资产复用、有界关闭与进程内 FIFO 并发准入。模型仍经宿主 Model Gateway 调用外部供应商；它是单机自托管功能实现，不是 MVP 演示，也不是 Qoder 官方产品、VM 级强隔离或全部模型的验收认证。** 本文把已交付与缺口分开，避免把“生产化”“1:1 复刻”当无限保证；v2.5 的历史 Environment 记录保留在验收与时间线。
+**当前定位：可自托管的 YangCloud v2.8.0 把 Runtime、模型循环、六类工具与 Skill 只读安装放在每会话 Docker，并具备 Environment 准备脚本、完成步骤检查点、事务化落库、有持久权威标记的宿主/卷恢复、资产复用、有界关闭与进程内 FIFO 并发准入；v2.8 增加端到端静态图片输入：宿主隔离存储原图与不可变引用、按请求预算展开历史视觉输入、模型能力校验和沙箱物化只读副本。模型仍经宿主 Model Gateway 调用外部供应商；它是单机自托管功能实现，不是 MVP 演示，也不是 Qoder 官方产品、VM 级强隔离或全部模型的验收认证。** 本文把已交付与缺口分开，避免把“生产化”“1:1 复刻”当无限保证；v2.5 的历史 Environment 记录保留在验收与时间线。
 
 ## 1. 现在能交付什么
 
@@ -10,19 +10,26 @@
 |---|---|---|
 | 身份/租户 | 空库首次 Setup 建 owner；注册新 owner 新 workspace；口令 scrypt、可撤销 session cookie、logout、失败锁；每个订单查询/文件/usage/观测按当前 workspace 隔离；可创建/撤销 API Key | 隔离/登出负向测试；真实设置和登录页 |
 | 模型 | 统一 OpenAI 兼容网关，OpenCode Go 目录（38 条：28 chat 可用+2 受 provider 数据政策限制+5 decision+3 embedding，后者非 chat 不能选 Agent）与 DeepSeek 官方 2 chat；模型列表、可用性说明、代价估算、刷新/cache fallback、按请求记录 usage 与真金额 | 真 OpenCode Go V4.1 Flash，与官方 DeepSeek Flash smoke；其他 28 可用模型未逐一调用 |
-| Agent 与会话 | 名称/系统提示词/模型/effort/context_window、工具启用、版本化技能（固定版本或逐轮 latest）与记忆绑定、版本历史；Session 消息 turn、纯文本输入、流式内容/思考/工具卡、取消、归档/软删除、软预算、事件 list+SSE 光标续传；管理 Console | 49 项自动测试（25 契约+9 Skill+15 Runtime，其中 10 真实 Docker/5 纯）+历史销售/模板/技能任务；v2.6 真实 SIGKILL 断点续跑。**当前没有多模态输入或控制台沙箱终端** |
+| Agent 与会话 | 名称/系统提示词/模型/effort/context_window、工具启用、版本化技能（固定版本或逐轮 latest）与记忆绑定、版本历史；Session 消息 turn、文本与静态图片输入（base64/file 归一化，拒绝音频/视频/文档/URL 图）、流式内容/思考/工具卡、取消、归档/软删除、软预算、事件 list+SSE 光标续传；管理 Console | 55 项自动测试（26 契约+9 Skill+15 Runtime+5 Media；其中真实 Docker 共 11 项、其余纯逻辑/脚本网关）+历史销售/模板/技能任务；v2.6/v2.7 真实 SIGKILL 恢复、v2.8 真实浏览器两轮视觉与历史图追问（仅代表模型）。**静态图输入已做；音频/视频/文档/远程 URL、生成图和控制台沙箱终端未做** |
 | 执行 | **v2.6.0**：每会话 Docker 内纯 Node Runtime、宿主 Model Gateway（真 key 仅宿主）、短期 per-turn capability；六工具与按需 Skill 只读目录/脚本都在容器。v2.5 的 cloud Environment：apt/pip/npm、setup_script/startup_script≤64KiB、uid1001 脚本/成功后台服务、uid1000 工具、可信 Runtime root；setup 失败阻断，startup 失败只告警且本次不重试；可写根用于装包，canonical `/data` named volume（`/workspace` 别名），每次新容器重准备。v2.6 新增：仅完整连续助手工具调用+匹配工具结果为检查点；模型结果/用量与工具事件事务化；被中断 Turn 的命名卷先抢救到宿主再启动；Runtime/技能指纹资产缓存，同一容器固定指纹复用；SQLite prepared statement FIFO 256 缓存；SIGTERM 先停调度/取消/有界宽限默认 15s；取消与 Turn 尾进程清理 | v2.5 真实三轮 0.80 credits/14 调用/12 工具/0 错误；v2.6 live SIGKILL 同容器续跑 0.19 credits/6 调用，已完成步骤不重跑、被中断步骤重做，最终标记各一次；自动 Recovery/Skill/cache 用脚本化 Gateway；范围与限制见 ADR-0018/0019 |
 | 复用/自动化 | 9 个原创场景模板（6 类、详情/流程/交付物/starter/skill）实例化成可编辑 Agent，会话预填 starter 不自动发；Deployments 的定时/手动/记录（无需 cron 外挂）；Webhook outbox 真投递、签名、重试、3xx 暂停、历史 | Project Pilot 真实产物 25KB+2.9KB 文件；Webhook 9 条签名 POST、500/500/202、302 暂停 |
 | 可运营 | 请求级 JSONL、request_id 透传、运行/用量/队列/SQLite/日志探针、15m/1h/6h/24h 聚合；/observability 控制台、过滤检索、/live、/ready；观测/用量文档；响应 accessibility/contrast、移动抽屉 | 25 契约测试第25；真实 404 可按 request_id 查到；真 UI 观测、axe JSON、响应式截图 |
-| 工程与文档 | `pnpm verify`：tsc strict→25 合同+9 Skill+15 Runtime（10 真实 Docker+5 纯）→arch→build；106 TS/TSX 模块、0 环、0 层违规；ADR-0017/0018/0019/0020、证据 JSON、13 张基础图保留 v2.2 冻结快照并有当前结构化架构/运维/验收文档；`pnpm docs:check`/`docs:diagrams` | 验收报告；三篇使用指南已整体重写为 YangCloud 自包含流程，不要求读者打开 Qoder 文档；未实现能力单列。旧归档保留 |
+| 工程与文档 | `pnpm verify`：tsc strict→26 合同+9 Skill+15 Runtime（10 真实 Docker+5 纯）+5 Media（4 纯/脚本网关+1 真实 Docker）→arch→build；108 TS/TSX 模块、0 环、0 层违规；ADR-0017/0018/0019/0020/0021、证据 JSON、13 张基础图保留 v2.2 冻结快照并有当前结构化架构/运维/验收文档；`pnpm docs:check`/`docs:diagrams` | 验收报告；三篇使用指南已整体重写为 YangCloud 自包含流程，不要求读者打开 Qoder 文档；未实现能力单列。旧归档保留 |
 
 说明：OpenCode Go 目录有 40 总条目（38+2 官方），**28 个可直接用的 chat 加 2 个 policy_restricted**；2 个受限不是 bug 或忽略，界面保留原因“训练数据政策”，不绕过。具体可用状态以 `/models` 当前目录为准；模型是目录数据，不是对所有模型能力背书。
 
-### 1.1 v2.7.0 增量（2026-12-20）
+### 1.1 v2.8.0 增量（2026-12-20）
+
+- **图片入站闭环**：POST /api/v1/cloud/files multipart 单文件（字段 file），校验支持 MIME、头部/尺寸与规范 Base64 后写宿主 `data/attachments/<workspace_id>/<file_id>.bin`（0600）并在 SQLite 记元数据；GET 元数据/content 按当前工作区隔离，跨租户 404。事件与 `chat_messages.content_parts` 只落 `file_id` 引用与尺寸，不落内联图。
+- **每次请求预算与可追溯性**：单图 ≤7,864,320 B、宽高 ≤8000、单条消息最多 60 图、图片总量 ≤32 MiB；宿主 Runner `loadChat` 为每次模型请求从最新历史向前分配图片预算，超预算旧图改文字占位但数据库、UI 与原件保留。宿主 Model Gateway 校验每个 `image_url` 的 data URI/魔数/MIME/能力/共享预算再调用真实供应商，真实 key 仅宿主；短期 capability 仍限当轮模型/token/次数。沙箱当轮物化副本位于 `/data/.yangcloud/attachments/<file_id>/<filename>`，系统提示列出路径，不自动 OCR、不修改附件原件。
+- **界面与真实缺陷**：Composer 支持添加图片、待发送缩略图/状态、移除重试、可纯图无文字发送；刷新已持久用户图时发现 `loading=lazy` + 无固有尺寸导致 0/2 px 的塌缩，已按已知宽高立即加载并复验 `naturalWidth=1100`。表单元数据/缩略图/气泡显示持久图，无删除/列表/GC 页面。
+- **验证与边界**：最终 `pnpm verify` 55 项（26 契约+9 Skill+15 Runtime+5 Media）、108 模块/0 环/0 违规；真实两轮 OpenCode Go `deepseek-v4.1-flash` 共 10 请求/0.60 credits/56 事件，第一轮用了工具像素辅助且 3 个工具错误回喂，第二轮无工具正确追问历史图；只代表该模型。详见 [ADR-0021](../decisions/0021-multimodal-image-input.md)、[验收报告](../verification/acceptance-report.md) 与 [live JSON](../evidence/v2.8.0-live-multimodal-input.json)。
+
+### 1.2 v2.7.0 增量（历史）
 
 - **权威工作区协议**：`sessions.workspace_authoritative_at` 持久标记区分卷/宿主权威；清卷前清标记、完整复制或选为抢救源后标、轮末发布成功才清、失败保留。无标记时从宿主完整投影恢复，不再仅靠进程内 recovered 集合“先抢救卷”。真实 Docker 无标记同步中断 + OpenCode Go `deepseek-v4.1-flash` SIGKILL 后恢复留证。
 - **有界并发与关闭**：Runner 进程内 `ConcurrencyGate` 默认 4、可调 1–64；上限满时 FIFO 等待不插队，关闭唤醒等待并优先处理排队取消。隔离真实三会话 limit=2 采样最大 running=2/queued=1，0.13 credits。该闸门不跨节点、不承诺保守的吞吐/SLA，排队任务重启由 SQLite queued 状态重新竞争。
-- **边界**：未做分布式租约/调度、持久优先级/权重、每沙箱 I/O 或内存隔离配额、增量/原子目录同步、不受信多租户强隔离。自动 15 项 Runtime = 10 真实 Docker + 5 纯逻辑/配置；最终共 49 项、106 模块。两 live 证据与验收见 [ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)、[同步中断](../evidence/v2.7.0-live-sync-interrupt-recovery.json)、[有界并发](../evidence/v2.7.0-live-bounded-concurrency.json)。
+- **历史边界**：未做分布式租约/调度、持久优先级/权重、每沙箱 I/O 或内存隔离配额、增量/原子目录同步、不受信多租户强隔离。自动 15 项 Runtime = 10 真实 Docker + 5 纯逻辑/配置；最终共 49 项、106 模块。两 live 证据与验收见 [ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)、[同步中断](../evidence/v2.7.0-live-sync-interrupt-recovery.json)、[有界并发](../evidence/v2.7.0-live-bounded-concurrency.json)。
 
 ## 2. 有意没做或未达到的路段（不要当已交付）
 
@@ -65,6 +72,6 @@ Qoder 页面的展示型 iframe 是它的 QCA 预览演示，并非我们实跑�
 | P2 垂直场景 | Label Lab/批量数据集先做 in-repo 小批试点（schema、progress、concurrency、export），绝不是“预览即完工”；Craft Studio 等媒体链单独规划 | 端到端真实一批样本/短片和成本控制 |
 
 
-当前优先补齐的用户产品缺口：**多模态输入**（真实上传、预览、持久化、租户隔离、按模型能力适配并让工具读取附件）与**受控沙箱终端**（只读审计、会话归属、降权、只允许进入自己的沙箱，不能暴露宿主 Docker/root Runtime）；两者尚未实现，不能由纯文本聊天或 Files 页冒充。
+v2.8 已补齐**静态图片输入**的一条代表闭环；仍未支持音频、视频、PDF/文档、远程图片 URL、图片生成/OCR 服务、附件删除/GC/管理列表，也没有**受控沙箱终端**（只读审计、会话归属、降权、只允许进入自己的沙箱，不能暴露宿主 Docker/root Runtime）。不能由文本聊天、Files 页或图片工具读取冒充音频/文档/终端；多图拖拽排序、跨节点对象存储同样未做。
 
 **停止线**：不为冒充 1:1 抢做空壳按钮；不编造支付/企业/视频功能；每个新功能必须有一条可重复真实证据、明确负向边界和文档更新。每次推进以用户和可验证价值为先，更值得先补安全和可靠性，而不是复制展示性的概念。

@@ -2,9 +2,10 @@ import crypto from 'node:crypto';
 import { providerCredential } from './util.ts';
 import { getModelInfo, type ModelInfo } from './model-catalog.ts';
 
+export type ChatContentPart = { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } };
 export type ChatMessage = {
   role: 'system' | 'user' | 'assistant' | 'tool';
-  content: string | null;
+  content: string | null | ChatContentPart[];
   tool_calls?: Array<{ id: string; type: 'function'; function: { name: string; arguments: string } }>;
   tool_call_id?: string;
   name?: string;

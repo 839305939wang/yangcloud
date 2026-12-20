@@ -750,6 +750,32 @@ test('scenario template catalogue is private, validated and instantiates a works
   r = await req('/api/v1/cloud/agents/' + templateAgent.id, { method: 'POST', body: { version: templateAgent.version, description: '模板创建后仍可继续编辑。' } }); expectStatus(r, 200, 'template-created agent is editable'); expect(r.body.description === '模板创建后仍可继续编辑。' && r.body.version === templateAgent.version + 1, 'template agent update advances version');
 });
 
+test('image Files API validates uploads, returns binary content, and isolates attachments by workspace', async () => {
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64');
+  const uploadImage = async (bytes: Buffer, filename: string, cookie: string, mime = 'application/octet-stream') => {
+    const form = new FormData(); form.append('file', new Blob([Uint8Array.from(bytes)], { type: mime }), filename);
+    const response = await fetch(BASE + '/api/v1/cloud/files', { method: 'POST', headers: { Cookie: cookie }, body: form });
+    const text = await response.text(); let body: any = null; try { body = JSON.parse(text); } catch {}
+    return { status: response.status, body, text };
+  };
+  const anon = await uploadImage(png, 'pixel.png', ''); expectStatus(anon, 401, 'attachment upload requires authentication');
+  const created = await uploadImage(png, 'pixel.png', ownerCookie, 'image/png'); expectStatus(created, 201, 'valid PNG upload');
+  const meta = created.body;
+  expect(/^file_[A-Za-z0-9]+$/.test(meta?.id || ''), 'upload returns a file id');
+  eq(meta.type, 'file', 'public object type'); eq(meta.filename, 'pixel.png', 'filename'); eq(meta.mime_type, 'image/png', 'detected MIME');
+  eq(meta.width, 1, 'PNG width'); eq(meta.height, 1, 'PNG height'); eq(meta.size_bytes, png.length, 'PNG byte size'); eq(meta.downloadable, true, 'downloadable');
+  expect(!created.text.includes(png.toString('base64')), 'metadata must not echo image base64');
+  let r = await req('/api/v1/cloud/files/' + meta.id); expectStatus(r, 200, 'metadata GET'); eq(r.body.id, meta.id, 'metadata id'); eq(r.body.content_url, '/api/v1/cloud/files/' + meta.id + '/content', 'content URL');
+  const content = await fetch(BASE + meta.content_url, { headers: { Cookie: ownerCookie } });
+  eq(content.status, 200, 'binary content GET'); eq(content.headers.get('content-type'), 'image/png', 'content type'); eq(content.headers.get('x-content-type-options'), 'nosniff', 'nosniff');
+  expect((content.headers.get('cache-control') || '').includes('private') && (content.headers.get('cache-control') || '').includes('no-cache'), 'private no-cache');
+  expect(!!content.headers.get('etag'), 'content has an ETag'); expect((await content.arrayBuffer()).byteLength === png.length, 'content byte length');
+  r = await req('/api/v1/cloud/files/' + meta.id, { cookieValue: memberCookie }); expectError(r, 404, 'not_found_error', 'another tenant cannot read metadata');
+  const foreignContent = await fetch(BASE + meta.content_url, { headers: { Cookie: memberCookie } }); eq(foreignContent.status, 404, 'another tenant cannot download the binary');
+  r = await req('/api/v1/cloud/files/' + meta.id + '/content', { cookie: false }); expectError(r, 401, 'authentication_error', 'anonymous content request');
+  const bogus = await uploadImage(Buffer.from('not an image at all, just text'), 'note.txt', ownerCookie, 'image/png'); expectStatus(bogus, 400, 'non-image upload'); eq(bogus.body?.error?.code, 'unsupported_image_type', 'declared multipart MIME is not trusted');
+});
+
 test('observability exposes correlated tenant-scoped request logs and live health metrics without leaking payloads', async () => {
   const nonce = crypto.randomBytes(6).toString('hex');
   const marker = 'observability-query-marker-' + nonce;

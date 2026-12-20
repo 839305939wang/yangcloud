@@ -94,7 +94,7 @@ export default function FilesPage() {
   const brand = 'files-page';
   return (
     <div className={brand + ' page'}>
-      <PageHeader eyebrow="WORKSPACE" title="文件" description="浏览器里的实际工作区。智能体在 /workspace 中生成、修改的文件会持久保存在本机，沙箱停止后仍可查看。" actions={<><button type="button" className="btn btn-ghost btn-md" onClick={() => setEpoch(e => e + 1)}><RefreshCw size={15} /> 刷新</button><Button variant="primary" disabled={!sessionParam} onClick={() => { setNewPath(''); setNewContent(''); setNewError(''); setNewOpen(true); }}><Plus size={16} /> 新建文件</Button></>} />
+      <PageHeader eyebrow="WORKSPACE" title="文件" description="浏览器里的实际工作区。智能体在 /data 中生成、修改的文件会持久保存在本机，沙箱停止后仍可查看。" actions={<><button type="button" className="btn btn-ghost btn-md" onClick={() => setEpoch(e => e + 1)}><RefreshCw size={15} /> 刷新</button><Button variant="primary" disabled={!sessionParam} onClick={() => { setNewPath(''); setNewContent(''); setNewError(''); setNewOpen(true); }}><Plus size={16} /> 新建文件</Button></>} />
 
       {sessionsLoaded && sessions.length === 0 ? <div className="card panel"><EmptyState icon={<FolderOpen size={28} />} title="还没有可浏览的工作区" description="每个会话有独立的工作区。先创建一个会话并让它开始工作，文件会出现在这里。" action={<Link to="/sessions?new=1" className="btn btn-primary btn-md">新建会话</Link>} /></div> : (
         <div className="file-layout">
@@ -116,7 +116,7 @@ export default function FilesPage() {
           <section className="file-main card">
             {!sessionParam ? <div className="loading-block"><span className="spinner" /> 正在准备工作区…</div> : fileLoading ? <div className="loading-block"><span className="spinner" /> 正在打开文件…</div> : !selectedPath ? <EmptyState icon={<FolderOpen size={28} />} title={files.length ? '请选择一个文件' : '这个工作区是空的'} description={files.length ? '选择文件查看内容，或编辑后保存。' : '让智能体开始写文件，或点击「新建文件」直接创建一个。'} action={files.length ? undefined : <Button variant="primary" size="sm" onClick={() => { setNewPath(''); setNewContent(''); setNewError(''); setNewOpen(true); }}><Plus size={14} /> 新建文件</Button>} /> : fileError && !file ? <div className="notice notice-error"><AlertCircle size={16} /><span>{fileError}</span></div> : file ? <>
               <div className="file-main-head">
-                <div className="file-path"><span className="file-path-root">/workspace</span><ChevronRight size={14} /><span>{file.path}</span></div>
+                <div className="file-path"><span className="file-path-root">/data</span><ChevronRight size={14} /><span>{file.path}</span></div>
                 <div className="file-head-actions">{dirty ? <Pill tone="amber">未保存</Pill> : <Pill tone="slate">已保存</Pill>}<Button variant="secondary" size="sm" disabled={!dirty || saving || readOnly} loading={saving} onClick={() => void saveFile()}><Save size={14} /> 保存</Button><button type="button" className="icon-btn danger" aria-label="删除文件" onClick={() => setDeleteOpen(true)}><Trash2 size={15} /></button></div>
               </div>
               <div className="file-info-bar"><span><FileText size={14} /> {file.binary ? '二进制文件' : '文本文件'}</span><span>{fileSize(file.size)}</span>{file.truncated ? <span className="file-warn">仅显示前 128 KB，当前为只读预览</span> : null}{file.binary ? <span className="file-warn">二进制内容不支持在浏览器中编辑</span> : null}</div>
@@ -128,8 +128,8 @@ export default function FilesPage() {
         </div>
       )}
 
-      <Modal open={newOpen} onClose={() => setNewOpen(false)} title="新建文件" subtitle={'将在 ' + (currentSession?.title || '当前会话') + ' 的 /workspace 下创建。'} footer={<><Button variant="ghost" onClick={() => setNewOpen(false)}>取消</Button><Button variant="primary" loading={creating} onClick={() => void createFile()}>创建文件</Button></>}>
-        <div className="form-grid"><Field label="文件路径" required hint="相对 /workspace。可以包含子目录，例如 notes/todo.md。"><input className="input mono-input" value={newPath} onChange={e => setNewPath(e.target.value)} placeholder="notes/plan.md" autoFocus /></Field><Field label="初始内容"><textarea className="textarea file-new-content" rows={6} value={newContent} onChange={e => setNewContent(e.target.value)} placeholder="可以留空，之后再编辑。" spellCheck={false} /></Field>{newError ? <div className="form-error"><AlertCircle size={15} /> {newError}</div> : null}</div>
+      <Modal open={newOpen} onClose={() => setNewOpen(false)} title="新建文件" subtitle={'将在 ' + (currentSession?.title || '当前会话') + ' 的 /data 下创建。'} footer={<><Button variant="ghost" onClick={() => setNewOpen(false)}>取消</Button><Button variant="primary" loading={creating} onClick={() => void createFile()}>创建文件</Button></>}>
+        <div className="form-grid"><Field label="文件路径" required hint="相对 /data。可以包含子目录，例如 notes/todo.md。"><input className="input mono-input" value={newPath} onChange={e => setNewPath(e.target.value)} placeholder="notes/plan.md" autoFocus /></Field><Field label="初始内容"><textarea className="textarea file-new-content" rows={6} value={newContent} onChange={e => setNewContent(e.target.value)} placeholder="可以留空，之后再编辑。" spellCheck={false} /></Field>{newError ? <div className="form-error"><AlertCircle size={15} /> {newError}</div> : null}</div>
       </Modal>
       <ConfirmModal open={deleteOpen} onClose={() => setDeleteOpen(false)} onConfirm={() => void deleteFile()} title="删除这个文件？" description={<span>将永久删除 <b>{file?.path}</b>。这个操作不能撤销。</span>} confirmLabel="删除文件" danger loading={deleting} />
     </div>

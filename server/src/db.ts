@@ -98,9 +98,13 @@ export function initDb(): void {
     );
     CREATE INDEX IF NOT EXISTS idx_events_session ON events(session_id, seq);
     CREATE TABLE IF NOT EXISTS chat_messages (
-      id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT NOT NULL, turn_id TEXT, role TEXT NOT NULL, content TEXT, tool_calls TEXT, tool_call_id TEXT, name TEXT, source_event_id TEXT UNIQUE, created_at TEXT NOT NULL
+      id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT NOT NULL, turn_id TEXT, role TEXT NOT NULL, content TEXT, content_parts TEXT, tool_calls TEXT, tool_call_id TEXT, name TEXT, source_event_id TEXT UNIQUE, created_at TEXT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS idx_chat_messages_session ON chat_messages(session_id, id);
+    CREATE TABLE IF NOT EXISTS attachments (
+      id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, filename TEXT NOT NULL, mime_type TEXT NOT NULL, size_bytes INTEGER NOT NULL, width INTEGER NOT NULL, height INTEGER NOT NULL, sha256 TEXT NOT NULL, storage_key TEXT NOT NULL, created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_attachments_workspace ON attachments(workspace_id, created_at);
     CREATE TABLE IF NOT EXISTS usage_ledger (
       id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, session_id TEXT, agent_id TEXT, turn_id TEXT, model_key TEXT NOT NULL,
       provider TEXT NOT NULL, model TEXT NOT NULL, request_id TEXT, input_tokens INTEGER NOT NULL DEFAULT 0,
@@ -163,6 +167,7 @@ function ensureColumn(table: string, column: string, definition: string): void {
 }
 
 function migrate(): void {
+  ensureColumn('chat_messages', 'content_parts', 'TEXT');
   ensureColumn('environments', 'packages', "TEXT NOT NULL DEFAULT '{\"apt\":[],\"npm\":[],\"pip\":[]}'");
   ensureColumn('environments', 'setup_script', "TEXT NOT NULL DEFAULT ''");
   ensureColumn('environments', 'startup_script', "TEXT NOT NULL DEFAULT ''");

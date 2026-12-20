@@ -8,7 +8,7 @@ import { currentWorkspaceId } from '../../tenant.ts';
 import { stopSandbox } from '../../sandbox.ts';
 import { emitWebhookEvent } from '../../webhooks.ts';
 import { err, B, qs, qa, paging, paged } from '../../http.ts';
-import { ALLOWED_EVENTS, SSE_DELTA_TYPES, newSessionFromBody, findSession, sessionForWrite, blockText, submitUserEvent } from '../../services/session-service.ts';
+import { ALLOWED_EVENTS, SSE_DELTA_TYPES, newSessionFromBody, findSession, sessionForWrite, submitUserEvent } from '../../services/session-service.ts';
 
 export function registerSessionRoutes(router: express.Router): void {
 // ---- Sessions ----
@@ -108,7 +108,6 @@ router.post('/sessions/:id/events', (req, res) => {
     if (ev.type === 'user.message') {
       if (!Array.isArray(ev.content) || !ev.content.length) throw err(400, 'user.message.content 必须是非空内容块数组。');
       if (!ev.content.every((c: any) => c && typeof c === 'object')) throw err(400, 'content 块格式无效。');
-      if (!blockText(ev.content)) throw err(400, 'user.message.content 必须包含文本。');
     }
   }
   if (busyMode === 'reject' && b.events.filter((e: any) => e.type === 'user.message').length > 1) {

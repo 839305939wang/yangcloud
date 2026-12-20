@@ -1,8 +1,8 @@
 # 运行手册
 
-> 2026-12-20 · v2.7.0 · 相关：[系统可观测](../architecture/observability.md) · [部署、备份与升级](./deployment-and-upgrade.md) · [配置参考](../reference/configuration.md) · [安全模型](../reference/security-model.md) · [沙箱运行时](../architecture/sandbox-runtime.md)
+> 2026-12-20 · v2.8.0 · 相关：[系统可观测](../architecture/observability.md) · [部署、备份与升级](./deployment-and-upgrade.md) · [配置参考](../reference/configuration.md) · [安全模型](../reference/security-model.md) · [沙箱运行时](../architecture/sandbox-runtime.md)
 
- > **v2.6.0 排查更新**：活跃 turn 的 Runtime/模型循环/工具/技能仍在每会话 Docker；v2.5 Environment 包与准备脚本在新容器首轮前执行，工具 uid1000、环境进程 uid1001、可信 Runtime root。v2.6 对完成步骤检查点续跑、结果/用量/工具事件事务化、资产同指纹复用和 SIGTERM 默认 15 秒有界宽限；**v2.7 以持久标记决定恢复源**（有标记的可信命名卷先抢救，同步中清卷后无标记则用完整宿主投影），并以进程内 FIFO 闸门默认最多同时运行 4 个 turn。排查恢复先看**恢复日志、事件/账本、容器与命名卷、宿主投影**四类证据；模型自述“没有中断”不能推翻日志。以下旧可观测口径仍有效。
+ > **v2.6.0 排查更新**：活跃 turn 的 Runtime/模型循环/工具/技能仍在每会话 Docker；v2.5 Environment 包与准备脚本在新容器首轮前执行，工具 uid1000、环境进程 uid1001、可信 Runtime root。v2.6 对完成步骤检查点续跑、结果/用量/工具事件事务化、资产同指纹复用和 SIGTERM 默认 15 秒有界宽限；**v2.7 以持久标记决定恢复源**（有标记的可信命名卷先抢救，同步中清卷后无标记则用完整宿主投影），并以进程内 FIFO 闸门默认最多同时运行 4 个 turn。排查恢复先看**恢复日志、事件/账本、容器与命名卷、宿主投影**四类证据；模型自述“没有中断”不能推翻日志。**v2.8.0 图片排障**：先核对上传响应 `file_id`、`mime_type`、宽高与 `size_bytes`，以及 SQLite `attachments` 元数据和宿主 `data/attachments/<workspace_id>/<file_id>.bin`（0600）的 SHA-256；事件/聊天只应保存 file 引用，不要求数据库存 base64。图片被拒绝时先区分：上传入口 400（MIME/规范 Base64/头部或尺寸不合格）、消息入口 400（模型无图片能力、超 60 图或 32 MiB 等）、或上游模型能力与内容识别问题；`inspectImage` 只验头/尺寸，不保证每个上游模型都正确识别。沙箱本轮副本位于 `/data/.yangcloud/attachments/<file_id>/<filename>`，系统提示只给路径，不自动 OCR。较早历史图在请求中变成文字占位是每次请求预算行为，不是原件丢失；原件仍在宿主权威目录。刷新后持久缩略图不可见先查最新前端构建与图片 `complete/naturalWidth`，不要误判为附件未保存。当前无附件 DELETE/列表/GC，清理孤儿须先停服备份并核对记录，切勿直接批量删 `data/attachments` 或当前轮工作区。以下旧可观测口径仍有效。
 
 ![可观测数据流：HTTP 请求、运行/账本、Webhook、进程与 SQLite/日志探针汇总到 Console](../diagrams/11-observability-pipeline.png)
 

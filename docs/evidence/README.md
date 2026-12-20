@@ -1,11 +1,13 @@
 # 证据目录
 
-本目录保存可复核的视觉与机器证据（**59 个原始文件：42 张 PNG、3 张 JPEG、14 份 JSON**；连同本说明共 60 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
+本目录保存可复核的视觉与机器证据（**63 个原始文件：42 张 PNG、6 张 JPEG、15 份 JSON**；连同本说明共 64 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
 
 - 逐张说明与嵌入： [证据图册](../verification/evidence-gallery.md)。
 - 续跑自动化：在仓库根执行 `pnpm verify`。真实模型的 live 验收会花模型额度，不放进无头合同测试，记录见验收报告。
 - axe 文件是浏览器内 axe-core 4.10.2 对当时路由的结果摘要；incomplete 不等于通过。
 - v2.2-03 是合成 5xx 的演示夹具，不是真实事故；v1.0-03/04 的排队与失败卡是真实过程记录。
+
+2026-12-20 的 **v2.8.0 图片多模态输入** 新增 4 件证据：`v2.8.0-live-multimodal-input.json`（真实控制台两轮：先上传 1100×680 PNG 后由真实 OpenCode Go `deepseek-v4.1-flash` 经宿主网关视觉理解，再以纯文本追问历史图片；两轮共 10 次模型请求、0.60 credits、56 事件，并记录刷新后持久缩略图失显的真实界面缺陷与修复）、`v2.8.0-multimodal-persisted-image.jpg`（修复后暗色用户气泡中完整显示原图与工具过程）、`v2.8.0-multimodal-vision-reply.jpg`（第一轮最终视觉答复）与 `v2.8.0-multimodal-followup.jpg`（第二轮真实追问、无工具答复与侧栏用量）。三张均为真实控制台 1600×850 JPEG 截图。该轮 live 只验证这一个代表模型，其它模型能力按目录标注；自动媒体套件的 Gateway 用脚本桩，不花真实供应商额度。
 
 2026-12-20 的 **v2.7.0 权威工作区与有界并发** 新增 2 份 JSON：`v2.7.0-live-sync-interrupt-recovery.json` 是隔离临时服务、真实 Docker 与 OpenCode Go `deepseek-v4.1-flash` 下的宿主→卷同步中段中断演练，第二轮在卷已清空且无持久权威标记时被真实 SIGKILL，第三个宿主正常启动后从完整宿主投影恢复并复用同容器完成，文件保留首行并追加恢复标记；`v2.7.0-live-bounded-concurrency.json` 是上限 2 的三会话真实并发，189 次 SQLite 采样最大 running=2/queued=1，三会话各完成一次、独立容器、共 0.13 credits。两份报告均由隔离临时目录采集并在结束时删除演练资源与临时数据；调试耗用不计入报告，只代表该模型与对应配置。自动套件使用脚本化 Gateway，不冒充真实模型推理。
 

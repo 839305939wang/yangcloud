@@ -1,8 +1,10 @@
 # 前端架构：分层组件与按职责组织
 
-> 结构基线 **v2.2.0**（后续沿用；当前产品 **v2.7.0**；v2.6/v2.7 为后端恢复与准入加固，不改前端路由/组件结构） · 返回 [文档中心](../README.md) · 相关：[交互与视觉设计](../design/console-design.md)、[系统总览](./system-overview.md)、[模块边界](./module-boundaries.md)、[ADR-0008 设计系统](../decisions/0008-console-design-system.md)。
+> 结构基线 **v2.2.0**（后续沿用；当前产品 **v2.8.0**）。v2.6/v2.7 为后端恢复与准入加固；**v2.8.0 在既有会话 feature 中加入图片附件输入与持久显示，不新增页面或路由**。 · 返回 [文档中心](../README.md) · 相关：[交互与视觉设计](../design/console-design.md)、[系统总览](./system-overview.md)、[模块边界](./module-boundaries.md)、[ADR-0008 设计系统](../decisions/0008-console-design-system.md)、[ADR-0021 图片多模态](../decisions/0021-multimodal-image-input.md)。
 
 控制台是 React 19 + React Router 7 + Vite 6 的单页应用，源码在 web/src。没有引入 Redux、Zustand、CSS-in-JS 或重型组件库；全局共享仅限于登录状态、启动数据、toast，其余状态靠页面与 feature hook 自己持有。以下结构来自 v2.1 的组件化重构并在 v2.2 新增观测 feature 后沿用。
+
+**v2.8 图片输入的分层落点**：`features/session/useSessionController.ts` 新增待发送图片状态（上传中/就绪/失败）、上传到 `POST /api/v1/cloud/files`、移除/重试与随消息提交；`ChatComposer.tsx` 只负责隐藏文件选择器、缩略图/状态/移除/重试与发送控件（无文本允许纯图，有上传或忙时禁发）；`sessionModel.ts` 从持久 user.message 的 file 引用生成显示 URL 与尺寸；`ChatEventItem.tsx` 以固定宽高属性渲染缩略图，避免刷新后失图；`SessionDetail.tsx` 只接线，`styles.css` 增设附件条/气泡图片规则。ADR-0021 记录输入/预算/限制；共享底栏与表单原语不变。
 
 ## 1. 分层一览
 

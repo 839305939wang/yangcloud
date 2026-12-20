@@ -1,6 +1,6 @@
 # 数据模型：租户内的对象、约束与账本
 
-> 当前参考 **v2.7.0**（数据模型页基线 v2.2.0；v2.3 增技能版本、v2.4/v2.5 增执行与环境字段、v2.6 增恢复与性能机制、v2.7 增会话权威工作区标记，均不新增业务表，ERD 仍只画核心实体）· 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[运行时流程](./runtime-flows.md)、[API 参考](../reference/api.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)。
+> 当前参考 **v2.8.0**（数据模型页基线 v2.2.0；v2.3 增技能版本、v2.4/v2.5 增执行与环境字段、v2.6 增恢复与性能机制、v2.7 增会话权威工作区标记；**v2.8 新增 `attachments` 表及 `chat_messages.content_parts` 列，用于图片多模态**。ERD 仍只画核心实体，不重绘旧图）· 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[运行时流程](./runtime-flows.md)、[API 参考](../reference/api.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)、[ADR-0021](../decisions/0021-multimodal-image-input.md)。
 > 唯一结构真相是 server/src/db.ts 的建表与迁移逻辑；本页解释对象关系与重要不变量。
 
 ![数据模型 ERD：工作区、身份、Agent、Session、Turn、事件、账本、部署与 Webhook](../diagrams/13-data-model.png)
@@ -39,6 +39,7 @@ API 中还出现 workspace/member 的对外投影（AuthStatus 等），不由�
 | skill_versions | id、workspace_id、skill_id、version、name、directory、description、content、content_size、content_sha256、archive(BLOB)、created_at | 不可变 SKILL.md 正文与完整 ZIP；`(skill_id,version)` 唯一；按工作区显式过滤；删除最新版时壳回退指针 |
 | memory_stores | id、workspace_id、name、description、created_at、updated_at | 记忆库；被 session 绑定时删除冲突 409 |
 | memories | id、store_id、content、created_at、updated_at 等 | 条目；随库 CRUD；调用时注入提示上下文 |
+| attachments（v2.8） | id（file_…）、workspace_id、filename、mime_type、size_bytes、width、height、sha256、storage_key、created_at | 租户隔离的不可变图片原件元数据；仅 image/png、image/jpeg、image/webp、image/gif，单图 ≤7,864,320 字节、宽高 ≤8000；文件字节在宿主 `data/attachments/<workspace_id>/<file_id>.bin`，不进 SQLite；API 跨工作区 404。无删除/GC 路由，上传未发送或失败可留孤儿 |
 | settings | workspace_id、key、value | 本地设置（如 model_catalog 缓存、状态）；非通用用户偏好 API |
 
 场景模板内建在 server/src/scenario-templates.ts（版本 2026-12-20.1，9 个模板/6 类/all），不另建数据库表；实例化创建普通 agents 行并写入 metadata.template_id。模型目录的静态种子在 model-catalog/opencode-catalog.snapshot.json，刷新合并结果存 settings。
@@ -65,10 +66,10 @@ API 中还出现 workspace/member 的对外投影（AuthStatus 等），不由�
 
 ### 4.3 events（append-only 过程事实）
 
-- 列：seq INTEGER PRIMARY KEY AUTOINCREMENT、id UNIQUE（evt_ 前缀）、workspace_id、session_id、turn_id、type、payload（JSON）、created_at。还有对外返回的 processed_at 由序列化形成（实时 SSE 与 DB list 的差异在 API 文档解释）。
+- 列：seq INTEGER PRIMARY KEY AUTOINCREMENT、id UNIQUE（evt_ 前缀）、workspace_id、session_id、turn_id、type、payload（JSON）、created_at。还有对外返回的 processed_at 由序列化形成（实时 SSE 与 DB list 的差异在 API 文档解释）。v2.8 图片多模态不改 events 的形状：最终 `user.message.content` 的图片块为 `{type:"image",source:{type:"file",file_id},media_type,filename,width,height,size_bytes}` 引用；base64 原文只在请求进入时解码并保存为附件，不写进 events。
 - 外键式归属：session_id 配 workspace 查询，越租户读不到。seq 提供会话内顺序/游标；id 用于去重、Last-Event-ID 与 SSE 帧 id。**事件不因删除 Session 被清空**，是审计与 UI 恢复的基础。
 - payload 按 type 定义：user.message/agent.message 的 content 块；agent.tool_use 的 name/input/evaluated_permission；agent.tool_result 的 tool_use_id（对应 tool_use 的 event.id）、content、is_error；session.usage 快照；session.error 的 error/retry_status 等。状态和 span 约定见[运行时流程](./runtime-flows.md)与[API 参考](../reference/api.md)。
-- chat_messages 是 runner 为上下文维护的对话消息，source_event_id UNIQUE 防同一用户事件重复入库；它与 events 分工不同，不要混作一份数据。
+- chat_messages 是 runner 为上下文维护的对话消息，source_event_id UNIQUE 防同一用户事件重复入库；它与 events 分工不同，不要混作一份数据。v2.8 增加 `content_parts TEXT` 存规范化的多模态内容块（与文本 `content` 并存）；`loadChat` 每请求从最新向旧按 60 图/32 MiB 展开可放入的 data URL，更早的用文字占位，不回写删除持久引用。
 
 ### 4.4 usage_ledger（不可变计量明细）
 
@@ -97,6 +98,7 @@ API 中还出现 workspace/member 的对外投影（AuthStatus 等），不由�
 ## 6. 非数据库状态与保留
 
 - **文件工作区**：v2.5.0 起每 Session 的 `/data` → Docker named volume `yc-vol-xxx`（`/workspace` 是 `/data` 的兼容符号链接），控制台 Files API 读写在宿主 `data/workspaces/<session_id>/`，在 turn 边界同步，不是实时视图。v2.7 用上述权威标记区分同步未完成的卷与轮末可信卷；宿主投影通常是同步起点/终点，但中断且带标记时需先抢救卷。数据库只存配置、标记、引用与事件，不存普通文件内容。
+- **图片原件**：v2.8 的 `data/attachments/<workspace_id>/<file_id>.bin` 是上传权威副本（创建 0600），`attachments` 行只存元数据/SHA-256/存储键；备份与迁移 data/ 时必须包含此目录。每轮准备把本轮聊天所用的图校验哈希后物化至宿主工作区投影的 `.yangcloud/attachments/<file_id>/<filename>`，随投影进入沙箱 `/data/.yangcloud/attachments/…` 供工具检查；原件不改写，不宣称对模型图像内容有 OCR 或安全扫描。当前无附件删除/清孤儿接口，详见 [ADR-0021](../decisions/0021-multimodal-image-input.md)。
 - **请求日志**：data/logs/requests-YYYY-MM-DD.log JSONL，默认 14 天，有界扫描（默认 20000 行/16MiB），不入 SQLite；/observability 聚合瞬时来源于日志文件与数据库。详情[观测架构](./observability.md)。
 - **模型密钥**：环境变量或只读 credential 文件，不入表、不入日志/前端响应。
 - **知识库原件/调研**：docs/ 下为仓库文档，不是运行时数据。

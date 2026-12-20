@@ -1844,3 +1844,32 @@ details[open] > .tool-summary > .tool-chevron { transform: rotate(180deg); }
 .env-config-heading small { color: var(--muted); font-size: 12px; }
 .env-config-form textarea.mono-input { width: 100%; min-height: 54px; resize: vertical; }
 @media (max-width: 600px) { .env-config-form { padding: 10px; } .env-config-heading { display: grid; } }
+
+/* Multimodal input: image thumbnails in user messages and pending upload tray (v2.8.0). */
+.user-bubble.has-images { white-space: normal; max-width: min(100%, 540px); }
+.user-bubble-text { white-space: pre-wrap; }
+.user-images { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
+.user-bubble-text + .user-images { margin-top: 9px; }
+.user-image-link { display: block; max-width: min(220px, 100%); line-height: 0; border-radius: 9px; overflow: hidden; border: 1px solid rgba(255,255,255,.22); background: #18201a; }
+.user-image-link img { display: block; height: auto; max-width: 100%; max-height: 190px; object-fit: contain; }
+.user-image-link:hover { border-color: #a8c9ae; }
+.user-image-link:focus-visible, .composer-attachment-btn:focus-visible { outline: 2px solid #8ec49c; outline-offset: 2px; }
+.composer-attachments { display: flex; flex-wrap: wrap; gap: 7px; max-height: 148px; overflow-y: auto; margin-bottom: 8px; padding: 2px; }
+.composer-attachment { display: flex; align-items: center; gap: 8px; flex: 0 1 236px; min-width: 0; padding: 6px 6px 6px 7px; border: 1px solid #dcdacf; border-radius: 12px; background: #fff; }
+.composer-attachment.is-error { border-color: #e5beb5; background: #fff9f7; }
+.composer-attachment.is-ready { border-color: #c8ddcd; background: #fbfdfa; }
+.composer-thumb { flex: 0 0 auto; width: 44px; height: 44px; object-fit: cover; border-radius: 8px; background: #eeece3; border: 1px solid #e4e1d6; }
+.composer-attachment-info { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
+.composer-attachment-name { color: #36433a; font-size: 11px; font-weight: 560; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.composer-attachment-state { color: #626c60; font-size: 10.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.composer-attachment-state.is-ready { color: #2d684d; }
+.composer-attachment-state.is-error { color: #984235; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.composer-attachment-btn { flex: 0 0 auto; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: 8px; background: #f1f0e9; color: #4e5e50; cursor: pointer; }
+.composer-attachment-btn:hover:not(:disabled) { background: #e7ebe2; color: #263d2e; }
+.composer-attachment-btn:disabled { opacity: .45; cursor: not-allowed; }
+.composer-file-input { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.composer-image-count { display: inline-block; color: #2d684d; background: #eaf3ec; border-radius: 5px; padding: 1px 6px; font-size: 10px; white-space: nowrap; }
+@media (max-width: 600px) {
+  .composer-attachment { flex-basis: 100%; }
+  .user-image-link img { max-height: 160px; }
+}

@@ -1,6 +1,6 @@
 # 测试策略
 
-> 2026-12-20 · v2.7.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
+> 2026-12-20 · v2.8.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
 
 ![发布与质量循环：版本演进、自动门槛、真实场景验收与证据留档](../diagrams/12-release-quality-loop.png)
 
@@ -10,19 +10,20 @@
 
 | 层次 | 工具/事实 | 验证什么 | 不验证什么 |
 |---|---|---|---|
-| 静态类型 | `pnpm typecheck` = `tsc --noEmit`（strict） | 编译器能发现的类型/接口不一致，含前后端 **106 个 TS/TSX 模块** | 运行时业务逻辑、数据库约束、沙箱内纯 JS Runtime |
-| 结构守卫 | `pnpm arch` = `scripts/check-architecture.mjs` | **106 个模块、106 图节点、0 本地 import 环、0 分层违规**；UI 不反向依赖 store/api，App/SessionDetail 保持薄壳。Runtime `.mjs` 由真实 Docker 测试守护，不计入 TS 模块数 | 任意样式的架构质量、性能 |
-| 契约/集成 | `pnpm test` = `tsx tests/contract.test.ts && tsx tests/skills.test.ts` | **25 契约 + 9 Skill = 34 项**：认证、租户隔离、状态机、SSE、Files、API key、部署互斥、Webhook、模板、观测。使用临时库、随机端口、无效 provider key；“部署重叠”启动一个真实 Runtime 容器，退出前按临时实例标签回收容器/卷 | 不调用真实模型；除该互斥用例外，契约套件不启动 Docker；helper 不等于真实模型必遵守 Skill |
+| 静态类型 | `pnpm typecheck` = `tsc --noEmit`（strict） | 编译器能发现的类型/接口不一致，含前后端 **108 个 TS/TSX 模块** | 运行时业务逻辑、数据库约束、沙箱内纯 JS Runtime |
+| 结构守卫 | `pnpm arch` = `scripts/check-architecture.mjs` | **108 个模块、108 图节点、0 本地 import 环、0 分层违规**；UI 不反向依赖 store/api，App/SessionDetail 保持薄壳。Runtime `.mjs` 由真实 Docker 测试守护，不计入 TS 模块数 | 任意样式的架构质量、性能 |
+| 契约/集成 | `pnpm test` = `tsx tests/contract.test.ts && tsx tests/skills.test.ts` | **26 契约 + 9 Skill = 35 项**：认证、租户隔离、状态机、SSE、Files、API key、部署互斥、Webhook、模板、观测，以及 v2.8 图片上传/读取与消息归一。使用临时库、随机端口、无效 provider key；“部署重叠”启动一个真实 Runtime 容器，退出前按临时实例标签回收容器/卷 | 不调用真实模型；除该互斥用例外，契约套件不启动 Docker；helper 不等于真实模型必遵守 Skill |
 | 真实 Docker Runtime | `pnpm test:runtime` = `tsx tests/runtime.test.ts`（纳入 `pnpm verify`） | **15 项：10 个真实 Docker 场景 + 5 个纯逻辑/配置检查**。涉及模型的场景用进程内脚本化 Gateway，不花真实额度。v2.7 增无标记同步中断恢复及 FIFO 准入，见 `2.3`/`2.4` | 不证明抗恶意容器 root；不验证真实 provider 错误重试或全模型质量；不替代压力/长稳试验 |
-| 真实验收 | 独立会话、浏览器、终端记录，见验收报告与证据 | v2.7 live：同步中断真实 SIGKILL 恢复与 limit=2 三会话有界并发；v2.6 live：真实 SIGKILL 宿主进程后的卷抢救/断点续跑；v2.5 live：cloud Environment 装包/脚本/重建；v2.4 live：容器 Runtime 技能与文件；v2.3/v2.2 历史 | 不是每次提交都跑真实模型；只覆盖代表模型与场景；预算/用量按实跑快照 |
+| 图片多模态 | `pnpm test:media` = `tsx tests/media.test.ts`（纳入 `pnpm verify`） | **5 项：4 项纯逻辑/宿主 Gateway 脚本校验 + 1 项真实 Docker Runtime 文本+图片多轮**：图片头/Base64/文件名边界，工作区归属/SHA-256/symlink，上游请求结构/预算/模型能力，历史图片装载预算；真实 Docker 场景只验证图片经脚本化上游到达 Runtime 并可读文件 | 不等于真实模型视觉质量、不逐一验证全部模型；不是图像安全解码/OCR；不覆盖音频/视频/文档/远程 URL/生成或附件删除 GC |
+| 真实验收 | 独立会话、浏览器、终端记录，见验收报告与证据 | **v2.8 live：真实生产 UI 上传 1 张 PNG、持久显示，两轮真实模型：先识别图中内容，再仅凭历史图回答位置问题（第二轮无工具）；10 次模型调用/0.60 credits/56 事件。** 仅代表 OpenCode Go `deepseek-v4.1-flash`，非逐模型视觉基准。v2.7 live：同步中断真实 SIGKILL 恢复与 limit=2 三会话有界并发；v2.6 live：真实 SIGKILL 宿主进程后的卷抢救/断点续跑；v2.5 live：cloud Environment 装包/脚本/重建；v2.4 live：容器 Runtime 技能与文件；v2.3/v2.2 历史 | 不是每次提交都跑真实模型；只覆盖代表模型与场景；预算/用量按实跑快照 |
 | 界面/可访问性 | 真实浏览器、多视口 CDP 测量、axe-core 4.10.2 | 页面加载、视口溢出、组合框、焦点与结构性问题 | `incomplete` 不等于通过；未做人工读屏员全流程、跨浏览器全矩阵、v2.6 后端改动未新增 UI 版式 |
 | 文档可维护 | `pnpm docs:check` | 相对链接、可达性、围栏、图示 manifest/SVG/PNG、疑似密钥、归档标记 | 不验证论述或图片语义正确；需人工复核版本事实 |
 
-**提交前一次 `pnpm verify`，文档改动另跑 `pnpm docs:check`。** `verify` 顺序为 typecheck → test（25+9）→ test:runtime（15）→ arch → build；合计 **49 项自动测试**。脚本化 Gateway 不耗真实额度；live 验收与模型调用单独留证，不能把自动套件里的脚本响应当真实推理。
+**提交前一次 `pnpm verify`，文档改动另跑 `pnpm docs:check`。** `verify` 顺序为 typecheck → test（26+9）→ test:runtime（15）→ test:media（5）→ arch → build；合计 **55 项自动测试**。脚本化 Gateway 不耗真实额度；live 验收与模型调用单独留证，不能把自动套件里的脚本响应当真实推理。
 
 ## 2. 自动覆盖明细
 
-### 2.1 25 个契约测试
+### 2.1 26 个契约测试（v2.8 新增图片 Files/输入契约）
 
 1. **首次设置与身份（1–5、22）**：空库 `setupRequired`、建 owner 与隔离 workspace、HttpOnly/Lax Cookie；匿名 401 的错误信封；bootstrap 目录 2 providers/40 models；注册第二个 owner；错误密码、失败锁、logout 撤销、同源写门禁。
 2. **协议与公共面（6–8）**：模型目录及内部镜像、enabled flags；畸形 JSON 的 400 与 request ID；>4 MiB 的 413。
@@ -31,6 +32,7 @@
 5. **运维面（19–21）**：API Key 创建、Bearer 调用、撤销；dashboard/usage/deployments；重叠部署 409。
 6. **v2.1 自动化出口（23–24）**：模板私有/未知 404/受限模型 400/实例化归属工作区；本地 Webhook 接收器验证签名、500→500→202 同 event id、3xx 暂停、私网拒绝。
 7. **v2.2 观测（25）**：request ID 关联；日志不含 body/header；工作区范围；traffic/路由/错误聚合；/live、/ready；24h 用量口径不随所选小窗口缩小。
+8. **v2.8 图片上传与多模态契约（26）**：真实临时 DB/随机端口/脚本化或无效 provider；覆盖 multipart 图片上传、像素头尺寸/文件名/MIME、响应 content_url、同工作区元数据/原图读取与跨租户 404、非法/超大图拒绝、消息图片归一化为 file 引用不内联 base64、不支持模型拒绝；真实模型不参与该自动用例。
 
 ### 2.2 九个 Skill 专项回归
 
@@ -59,6 +61,7 @@
 
 ## 3. 真实验收证据与规则
 
+- **v2.8 图片多模态自动与 live 分层**：`tests/media.test.ts` 5 项中，前 4 项为纯逻辑/工作区附件/进程内脚本化 Gateway HTTP，最后 1 项使用真实 Docker Runtime 与脚本化上游模拟多轮工具/图片；合计 55 项自动门槛见验收报告。live 验收在生产控制台会话上传真实 1100×680 PNG（38,850 字节），首轮真实模型可调用 Bash/Read/脚本分析文件后正确描述深蓝标题、字母与彩色图形；第二轮仅文本追问历史图片位置/方向，无工具且回答正确；含一次修复前真实 UI 持久图片未显示的缺陷（见 ADR-0021/验收报告）。它是端到端人工驱动＋机械观测证据，不是固定评测集，也没有证明所有模型/所有图片格式或抗恶意图像。
 - v2.7 真实模型 live：**同步中断恢复**在临时隔离服务用真实 Docker/OpenCode Go `deepseek-v4.1-flash`；第一轮发布后，第二轮在清卷后、复制前挂起，持久标记为空，真实 SIGKILL 后由新宿主从 canonical 恢复并完成，最终文件含保留首行与恢复标记。**有界并发**设置上限 2、三会话同时执行真实 Bash，189 次采样最大 running=2/queued=1，三 turn completed。详见 [同步中断 JSON](../evidence/v2.7.0-live-sync-interrupt-recovery.json)、[并发 JSON](../evidence/v2.7.0-live-bounded-concurrency.json) 与 [架构第 11 节](../architecture/sandbox-runtime.md)。避免与 v2.6 的“有权威标记、从卷抢救”混为同一场景。
 - 可复现的脚本输入与明确停止条件；真实模型最终叙述只作记录，**状态、文件与账本以机械观测为准**。
 - v2.6 故障演练：live `sess_a3b686cdbf90f86de7b0ace1` / Agent `agent_77ffcc9edb06566197227a40` / `opencode-go:deepseek-v4.1-flash`。第 1 步 Bash 写 `STEP1_DONE_V26DRILL_mxvj9ztu` 成功，执行第 2 步 `sleep 90` 时对宿主 Node 进程发 SIGKILL。容器/卷仍在，宿主投影没有步骤 1 文件。重启恢复日志显示 `resume after 1 completed step(s), discarded 1 partial message(s)`、`recovery salvaged named-volume workspace ... before host sync`、`resumed_steps=1 assets=reused`。同一容器 id/startedAt、restartCount 0，恢复后只重做被打断的步骤 2，再执行步骤 3；最终宿主文件里步骤 1 与步骤 3 标记各 1 次。同 Turn 最终 completed、attempts=2、6 次模型调用合计 0.19 credits、input 10,129/output 792、32 个事件。模型的最终文字错误宣称“没有发生中断”；不采信这段自述，报告如实记录机械证据。
@@ -67,6 +70,6 @@
 
 ## 4. 自动校验的边界
 
-`docs:check` 解析相对链接、围栏、必需入口、图示 manifest、PNG 尺寸、SVG 元数据、疑似密钥和归档标记；`docs:diagrams` 只负责按 manifest 重渲。**机械绿灯不能证明图意/语义正确或没有泄漏**，每次仍需人工抽检关键版本事实与图片。Rust/Node/浏览器/数据库版本与依赖哈希在构建时读取；当前最终数字见验收报告，旧冻结核验值保存在[文档校验报告](../history/validation-report.md)。
+`docs:check` 解析相对链接、围栏、必需入口、图示 manifest、PNG 尺寸、SVG 元数据、疑似密钥和归档标记；v2.8 后 `docs/evidence` 原始证据含 PNG/JPEG/JSON，旧图只按原 manifest 核验。`docs:diagrams` 只负责按 manifest 重渲。**机械绿灯不能证明图意/语义正确或没有泄漏**，每次仍需人工抽检关键版本事实与图片。Rust/Node/浏览器/数据库版本与依赖哈希在构建时读取；当前最终数字见验收报告，旧冻结核验值保存在[文档校验报告](../history/validation-report.md)。
 
 **没有做的验证**：多节点/多副本 HPA 或 SLA、长时间满载压测、真实多租户渗透、全 30 个 chat 模型逐项 E2E、每工具独立 VM、Docker daemon 完全挂死下的强制恢复、跨卷写入的原子事务保证、所有同步中断点的完整状态空间、跨机共享准入。v2.7 是持久权威标记 + 进程内 FIFO 有界准入；恢复仍是**至少一次 + 可验证的常见点**，不是 exactly-once。

@@ -1,10 +1,11 @@
 import { all, get, run } from '../db.ts';
-import { rid, now } from '../util.ts';
+import { rid, now, parseJson } from '../util.ts';
 import { appendEvent } from '../events.ts';
 import { activeTurn, recordUserMessage, scheduleRunner } from '../runner.ts';
 import { currentWorkspaceId } from '../tenant.ts';
 import { existsOr404, err } from '../http.ts';
 import { emitWebhookEvent } from '../webhooks.ts';
+import { normalizeUserContent, userBlocksText } from '../attachments.ts';
 
 export const ALLOWED_EVENTS = ['user.message', 'user.interrupt', 'user.tool_confirmation', 'user.tool_result', 'user.custom_tool_result', 'user.define_outcome', 'system.message'];
 export const SSE_DELTA_TYPES = ['agent.message', 'agent.thinking'];
@@ -48,15 +49,18 @@ export function sessionForWrite(id: string): any {
   return s;
 }
 export function blockText(blocks: any): string {
-  return (Array.isArray(blocks) ? blocks : []).map((b: any) => b?.type === 'text' ? String(b.text || '') : b?.type ? '[' + b.type + ']' : '').join('').trim();
+  return userBlocksText(blocks);
 }
 const DEFAULT_NEW_TITLES = ['', '新会话', '新的会话', 'Untitled'];
 export function submitUserEvent(sessionId: string, blocks: any[]): { ev: any; turnId: string | null } {
   const s = findSession(sessionId);
+  // Normalize before any durable write: base64 images become workspace attachments and events
+  // contain only file references. This validates pure-image messages as well as text+image.
+  const normalized = normalizeUserContent(s.workspace_id, blocks, s.model || (parseJson(s.agent_snapshot, {}) as any).model || '');
   const isFirst = !all<any>('SELECT id FROM chat_messages WHERE session_id = ? LIMIT 1', sessionId).length;
-  const ev = appendEvent(sessionId, 'user.message', { content: blocks, processed_at: now() }, { processed: true });
+  const ev = appendEvent(sessionId, 'user.message', { content: normalized, processed_at: now() }, { processed: true });
   if (DEFAULT_NEW_TITLES.includes(s.title || '') && isFirst) {
-    const t = (blockText(blocks) || '新会话').replace(/\s+/g, ' ').trim().slice(0, 48);
+    const t = (blockText(normalized) || '新会话').replace(/\s+/g, ' ').trim().slice(0, 48);
     run('UPDATE sessions SET title = ?, updated_at = ? WHERE id = ?', t, now(), sessionId);
     appendEvent(sessionId, 'session.updated', { title: t });
     emitWebhookEvent(currentWorkspaceId(), 'session.updated', sessionId);
@@ -65,7 +69,7 @@ export function submitUserEvent(sessionId: string, blocks: any[]): { ev: any; tu
   if (active) return { ev, turnId: active.id };
   const turnId = rid('turn');
   run('INSERT INTO turns (id, session_id, user_event_id, status, created_at) VALUES (?, ?, ?, ?, ?)', turnId, sessionId, ev.event.id, 'queued', now());
-  recordUserMessage(sessionId, turnId, ev.event.id, blocks);
+  recordUserMessage(sessionId, turnId, ev.event.id, normalized);
   run('UPDATE sessions SET updated_at = ?, last_message_at = ? WHERE id = ?', now(), now(), sessionId);
   scheduleRunner(sessionId);
   return { ev, turnId };

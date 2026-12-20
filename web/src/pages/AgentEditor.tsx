@@ -10,7 +10,7 @@ import { enabledTools as getEnabledTools } from './Agents';
 
 const ALL_TOOLS = ['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep'];
 const TOOL_DEFS: { name: string; label: string; hint: string; icon: any }[] = [
-  { name: 'Bash', label: '运行命令', hint: '在 /workspace 中执行 Shell 命令', icon: Terminal },
+  { name: 'Bash', label: '运行命令', hint: '在 /data 中执行 Shell 命令', icon: Terminal },
   { name: 'Read', label: '读取文件', hint: '查看工作区文件内容', icon: FileText },
   { name: 'Write', label: '写入文件', hint: '创建新文件或整体写入内容', icon: Save },
   { name: 'Edit', label: '编辑文件', hint: '对文件做精确的字符串替换', icon: PenLine },
@@ -186,12 +186,12 @@ export default function AgentEditorPage() {
 
           <FormSection num="03" title="系统提示词" desc="它定义了 Agent 的角色、工作方式与交付标准。每一次 turn 都会把这段文字放在对话最前面。">
             <div className="prompt-wrap">
-              <textarea className="textarea prompt-area" value={form.system} disabled={readOnly} onChange={e => set('system', e.target.value)} placeholder={'你是一位可靠的云端工程师。先理解目标，再制定简洁的计划。\n所有工作都在 /workspace 中完成；修改文件前先阅读相关内容。\n完成任务后，用中文总结结果与验证方式。'} spellCheck={false} />
+              <textarea className="textarea prompt-area" value={form.system} disabled={readOnly} onChange={e => set('system', e.target.value)} placeholder={'你是一位可靠的云端工程师。先理解目标，再制定简洁的计划。\n所有工作都在 /data 中完成；修改文件前先阅读相关内容。\n完成任务后，用中文总结结果与验证方式。'} spellCheck={false} />
               <div className="prompt-foot"><span>支持 Markdown 与普通文本 · 最多 100,000 字符</span><span>{form.system.length.toLocaleString('zh-CN')} 字符</span></div>
             </div>
           </FormSection>
 
-          <FormSection num="04" title="工具权限" desc="开启的工具会提供给模型调用，并在隔离沙箱的 /workspace 中执行。默认允许全部六项。">
+          <FormSection num="04" title="工具权限" desc="开启的工具会提供给模型调用，并在隔离沙箱的 /data 中执行。默认允许全部六项。">
             <div className="tool-list">
               {TOOL_DEFS.map(t => { const on = form.enabledTools.includes(t.name); const Icon = t.icon; const last = on && form.enabledTools.length === 1; return <div className={'tool-row' + (on ? ' on' : '')} key={t.name}><span className="tool-ic"><Icon size={17} /></span><div className="tool-text"><b>{t.label} <code>{t.name}</code></b><small>{t.hint}</small></div><Switch checked={on} disabled={readOnly || last} label={t.label} onChange={() => toggleTool(t.name)} /></div>; })}
             </div>

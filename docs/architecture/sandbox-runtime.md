@@ -1,8 +1,8 @@
-# 沙箱中心化 Agent Runtime（v2.7.0 当前口径：容器运行时、Environment、恢复与准入）
+# 沙箱中心化 Agent Runtime（v2.8.0 当前口径：容器运行时、Environment、恢复、准入与图片输入）
 
-> 当前实现 **v2.7.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[运行时流程](./runtime-flows.md)、[安全模型](../reference/security-model.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)、[ADR-0018](../decisions/0018-environment-lifecycle.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)。
+> 当前实现 **v2.8.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[运行时流程](./runtime-flows.md)、[安全模型](../reference/security-model.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)、[ADR-0018](../decisions/0018-environment-lifecycle.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)、[ADR-0021](../decisions/0021-multimodal-image-input.md)。
 
-这一页第 1–8 节主体是 v2.4.0 沙箱中心化设计，已随 v2.5.0 修订当前路径、revision、能力面与测试计数；**Environment 生命期详细契约以第 9 节、[ADR-0018](../decisions/0018-environment-lifecycle.md) 为准；v2.6 的崩溃恢复、资产缓存、事务边界与关闭宽限以第 10 节、[ADR-0019](../decisions/0019-performance-stability-recovery.md) 为准**。**v2.7 的 SQLite 工作区权威 marker、同步中断恢复与 FIFO 有界准入以第 11 节、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md) 为准**。旧版图 6/7（v2.3 场景）是历史对照，旧 v2.4/v2.5/v2.6 验收证据保留为历史。
+这一页第 1–8 节主体是 v2.4.0 沙箱中心化设计，已随 v2.5.0 修订当前路径、revision、能力面与测试计数；**Environment 生命期详细契约以第 9 节、[ADR-0018](../decisions/0018-environment-lifecycle.md) 为准；v2.6 的崩溃恢复、资产缓存、事务边界与关闭宽限以第 10 节、[ADR-0019](../decisions/0019-performance-stability-recovery.md) 为准**。**v2.7 的 SQLite 工作区权威 marker、同步中断恢复与 FIFO 有界准入以第 11 节、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md) 为准；v2.8 的用户图片附件、多模态 Gateway、历史预算、沙箱只读物化与证据以第 12 节、[ADR-0021](../decisions/0021-multimodal-image-input.md) 为准**。旧版图 6/7（v2.3 场景）是历史对照，旧 v2.4/v2.5/v2.6 验收证据保留为历史。
 
 ## 0. v2.5.0 基准与 v2.7.0 当前速览
 
@@ -10,7 +10,7 @@
 - 容器根文件系统可写，不再使用 `--read-only`，以便包管理器向镜像层安装 apt/pip/npm 包。`/tmp` 与 `/opt/yangcloud` 仍为独立 tmpfs；root Runtime/包安装、uid1001 Environment 脚本、uid1000 工具三者职责分开。
 - v2.7 每轮 Runtime 启动前的控制面步骤：先依据持久 marker 决定卷或宿主权威并执行抢救/同步 → `ensureSandbox`（关闭隐式重复复制）→ 清理陈旧进程 → 按需首次从卷抢救 → `prepareSandboxEnvironment` → 按指纹安装本轮 Runtime/Skill 资产 → 启动 Runtime；并发 turn 需先获 FIFO 闸门槽位（默认 4），流程与故障语义见第 11 节。
 - v2.6.0 保留 revision 5 的容器与环境契约，新增：完整工具轮检查点、仅中断 turn 的卷优先抢救、事件/chat/usage 原子事务、Runtime/Skill 临时资产内容指纹复用、SQLite 有界语句缓存及关闭宽限。真实故障证据：[v2.6.0 宿主 SIGKILL 恢复](../evidence/v2.6.0-live-host-crash-recovery.json)。
-- v2.7.0 保留上述格式，新增 `sessions.workspace_authoritative_at` 持久权威标记、同步 failpoint 下的恢复规则、进程级默认 4 的 FIFO 并发闸门与排队取消优先处理；真实证据：[同步中断恢复](../evidence/v2.7.0-live-sync-interrupt-recovery.json)、[有界并发](../evidence/v2.7.0-live-bounded-concurrency.json)。旧 v2.4/v2.5 验收证据保留为历史。
+- v2.7.0 保留上述格式，新增 `sessions.workspace_authoritative_at` 持久权威标记、同步 failpoint 下的恢复规则、进程级默认 4 的 FIFO 并发闸门与排队取消优先处理；真实证据：[同步中断恢复](../evidence/v2.7.0-live-sync-interrupt-recovery.json)、[有界并发](../evidence/v2.7.0-live-bounded-concurrency.json)。**v2.8.0** 保留 revision 5 与上述生命周期，在宿主输入路径、SQLite chat 行、宿主 Gateway 与沙箱物化处增加图片多模态支持。v2.8 live 证据：[两轮真实图片会话](../evidence/v2.8.0-live-multimodal-input.json) 与三张控制台截图（见[证据图库](../verification/evidence-gallery.md)）。旧 v2.4/v2.5 验收证据保留为历史。
 
 ## 1. 全景
 
@@ -146,7 +146,7 @@ API                  Runner            Supervisor        Docker Sandbox / Runtim
 
 ## 8. 验证锚点与限制
 
-- `pnpm verify`（v2.7.0 最终口径）：严格类型检查；25 项 HTTP/DB 合同、9 项 Skill/快照/隔离测试、**15 项 Runtime 套件测试（10 项真实 Docker 集成场景，另有 5 项不依赖容器的逻辑/配置校验：Environment normalize、检查点规划、关闭宽限、SQLite 语句缓存、FIFO 准入）**；架构模块边界（106 个 TS/TSX 模块、0 本层循环、0 分层违规）与 Vite 生产构建。Runtime 测试在隔离临时 DB/端口/脚本化 Gateway 下运行，不调用真实模型、不花 provider 额度；能证明真实 Docker 文件权限、技能脚本、工具、取消、恢复与协议，不是对模型质量或 provider 安全的独立证明。v2.4 历史基线为 8 项 Runtime、103 模块；v2.7 另增权威同步及 FIFO 闸门单测。
+- `pnpm verify`（v2.8.0 最终口径）：严格类型检查；26 项 HTTP/DB 合同、9 项 Skill/快照/隔离测试、**15 项 Runtime 套件测试（10 项真实 Docker 集成场景，另有 5 项不依赖容器的逻辑/配置校验：Environment normalize、检查点规划、关闭宽限、SQLite 语句缓存、FIFO 准入）**、**5 项图片多模态套件（图片头/文件名/Base64 边界、工作区附件与 SHA-256/symlink 完整性、宿主 Gateway 请求结构/预算/能力验证、多轮历史预算装载纯逻辑，以及 1 项真实 Docker Runtime 文本+图片多轮脚本化测试）**；架构模块边界（108 个 TS/TSX 模块、0 本层循环、0 分层违规）与 Vite 生产构建。最终共 55 项；v2.7 时49项/106模块是历史快照。Runtime 测试在隔离临时 DB/端口/脚本化 Gateway 下运行，不调用真实模型、不花 provider 额度；能证明真实 Docker 文件权限、技能脚本、工具、取消、恢复与协议，不是对模型质量或 provider 安全的独立证明。v2.4 历史基线为 8 项 Runtime、103 模块；v2.7 另增权威同步及 FIFO 闸门单测。
 - 真实模型 E2E：v2.4 三轮（OpenCode Go DeepSeek-V4.1-Flash，累计 0.67 credits）见 [前两轮 JSON](../evidence/v2.4.0-real-sandbox-runtime.json)、[恢复后第 3 轮 JSON](../evidence/v2.4.0-real-recovery.json) 与 [真实控制台截图](../evidence/v2.4.0-real-sandbox-session.jpg)；v2.6 宿主 SIGKILL 见 [恢复 JSON](../evidence/v2.6.0-live-host-crash-recovery.json)；v2.7 同步中断与有界并发见第 11 节。以上只代表该模型与对应配置，不宣称所有 30 个可用 chat 模型逐一实测。
 - 未验收清单与后续优先级见 [边界与路线](../history/roadmap-and-limits.md)。第 1–8 节所指容器为本机 Docker 共享内核隔离；公有云级隔离需另行加固 Runtime/内核层并重新做威胁建模。
 
@@ -292,6 +292,26 @@ Runner 宿主                               SQLite WAL (单库)
 
 ### 11.4 自动覆盖与未做的部分
 
-`tests/runtime.test.ts` 的 15 项 = **10 个真实 Docker 场景 + 5 个纯逻辑/配置检查**：v2.6 有 9 个 Docker 场景和 4 个非容器检查；v2.7 增一项真实 Docker“中断宿主→卷同步且无权威标记时恢复宿主镜像而非抢救部分卷”（由 root 在卷中造部分文件，再恢复），以及 FIFO 纯逻辑检查（上限、顺序、无插队、关闭唤醒、非法参数）。最终 `pnpm verify` 49 项通过（25 契约 + 9 Skill + 15 Runtime），模块 106、架构 0 违规。
+`tests/runtime.test.ts` 的 15 项 = **10 个真实 Docker 场景 + 5 个纯逻辑/配置检查**：v2.6 有 9 个 Docker 场景和 4 个非容器检查；v2.7 增一项真实 Docker“中断宿主→卷同步且无权威标记时恢复宿主镜像而非抢救部分卷”（由 root 在卷中造部分文件，再恢复），以及 FIFO 纯逻辑检查（上限、顺序、无插队、关闭唤醒、非法参数）。v2.7 当时 `pnpm verify` 49 项通过（25 契约 + 9 Skill + 15 Runtime），模块 106、架构 0 违规；v2.8 最终为 55 项、108 模块（见第 8 节与第 12 节）。
 
 未做：跨主机分布式调度/租约、每个沙箱磁盘 I/O 配额、工作区增量同步、POSIX 原子目录发布、精确一次计费/工具副作用、对外故障注入接口。状态机及取舍详见 [ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)。
+## 12. v2.8.0 图片多模态输入与持久附件
+
+### 12.1 数据、接口与信任边界
+
+- **上传**：`POST /api/v1/cloud/files` multipart 字段 `file`，路径放在云 API `/files` 下；内存接收并限制单图 7,864,320 字节（multer 上限），返回 `{id:'file_…',type:'file',filename,size_bytes,mime_type,width,height,created_at,downloadable:true,content_url}`。`GET /files/:id` 与 `/files/:id/content` 都按当前工作区和 ID 查询；别的租户按 404。content 返回原 MIME 字节、inline 文件名、ETag（SHA-256）、`private,no-cache`。当前无 DELETE/列表/GC 路由；上传但从未发送或发送失败的原图可能留在服务端。
+- **原图与引用**：`server/src/attachments.ts` 校验 MIME 为 PNG/JPEG/WebP/GIF、magic/文件头尺寸、单图/单消息/总预算与模型视觉能力；`inspectImage` 仅检查头与尺寸，不是完整解码、转码、OCR 或内容安全扫描。文件名限 UTF-8 160 字节并剔除路径/控制字符，单图宽高 ≤8000。SQLite 新 `attachments` 表存归属、文件名、MIME、大小、尺寸、SHA-256、存储键、时间；原图字节存 `data/attachments/<workspace_id>/<file_id>.bin`（0600）。`chat_messages.content_parts` 持久最终图片块，事件与聊天只留 `file_id` 引用与元数据，不持久 Base64。
+- **输入规范化**：`normalizeUserContent` 对 `block.type=text`（非空）或 `image.source.type=base64|file` 处理；现有 file 引用必须同工作区；base64 纯文本有上限并严格校验规范编码，受支持图片会先存为不可变附件再在事件/聊天写引用。**暂不支持音频、视频、文档/PDF、远程 URL 图片或生成图片**，未知类型/来源明确 400。模型目录的 `is_vl`/`modalities.input` 决定哪些模型与 MIME 可接收；不受支持的模型返回 `model_does_not_support_image`，不是把图片丢掉继续伪装成功。
+- **宿主 Gateway**：内部 `/v1/chat` 请求体上限 64 MiB。沿用短期 turn capability、模型绑定、TTL 与 maxCalls；校验非 system/assistant 的图片内容块结构和角色，只允许 `image_url` 的严格 `data:image/<png|jpeg|webp|gif>;base64,…`，检查 MIME 与解码魔数一致、尺寸、单图字节、共享预算与模型能力。真实 provider key 仍只在宿主 `gateway.ts`，上游请求保留多模态 `content` 数组，OpenCode 与 DeepSeek 官方路径都走同一校验。校验拒绝不调用 provider；恶意/损坏图、资源耗尽型声明与超额请求不因是“图片”绕过边界。
+
+### 12.2 请求预算、历史与沙箱可读性
+
+- **单次请求预算**：所有用户消息共享每模型请求最多 **60 图 / 解码后 32 MiB**；单图上限 7,864,320 字节；入口还限制输入文件。UI 上传暂存同样提示 60 张/32 MiB。`loadChat` 从最新用户消息向前分配，在预算内的图片展开为 data URL；较早放不下的图变成明确文字占位（附件因单次请求图片预算未发送，原文件仍在工作区），DB 附件引用、用户气泡和原图不删。这样长多轮会话仍可继续，而不是第十几张图后任何请求都超 32 MiB。
+- **物化**：每轮 supervisor 在实际执行前把 `chat_messages.content_parts` 用到的附件从宿主原件校验 SHA-256 后复制到宿主投影 `data/workspaces/<session>/.yangcloud/attachments/<file_id>/<filename>`；随本轮投影进入沙箱 `/data/.yangcloud/attachments/…`，并列在 Runtime 系统提示的附件元数据里，供 Read/Bash 检查该会话的图片副本。该物化只在本轮准备时进行，不是上传即实时同步；原始权威是 `data/attachments`，不要依靠编辑投影副本修改原图。篡改原件哈希不符则 `attachment_corrupt` 中止，不把损坏内容当初上传图。
+- **显示与持久**：控制台 `ChatComposer` 提供“添加图片”、缩略图/状态/重试/移除；先上传，成功就绪才提交。`ChatEventItem` 用 `file_id` 内容地址显示持久用户图，并写固有宽高避免懒加载塌缩；刷新/重开仍显示。服务端自动测试覆盖真实临时工作区和脚本化 Gateway；真实模型两轮在同一生产会话验证首轮描述图片、第二轮只追问历史图（无工具）；工具错误可被回喂后模型修正，模型是否调用 Bash/像素分析不是固定流程。
+
+### 12.3 验证证据与未覆盖范围
+
+- 自动：契约 26、Skill 9、Runtime 15（10 Docker + 5 纯逻辑）、Media 5；总计 **55** 项。媒体套件 4 项纯逻辑/Gateway 进程内校验加 1 项真实 Docker Runtime 多轮夹具；严格类型检查、108 TS 模块/0 环/0 违规、Vite 生产构建全过。脚本化模型与真实模型不混称；自动测试不消耗真实 provider 额度。最终原始实测数字见[验收报告](../verification/acceptance-report.md)与[测试策略](../verification/test-strategy.md)。
+- live：2026-12-20 生产隔离会话 `sess_37417a046da5dc7a22e777ee`，仅代表 OpenCode Go `deepseek-v4.1-flash`，真实 UI 上传一张 1100×680 PNG，两轮：首轮识别图中布局/颜色/字母与右侧紫色五角星（9 次模型调用、实际工具含 Bash/Read/像素采样，3 个工具报错后修正），追问只答方向且无工具（1 次调用）；累计 10 次模型请求、0.60 credits、56 事件、2 completed turns。证据 [JSON](../evidence/v2.8.0-live-multimodal-input.json)、[持久用户图片](../evidence/v2.8.0-multimodal-persisted-image.jpg)、[真实视觉答复](../evidence/v2.8.0-multimodal-vision-reply.jpg)、[历史图追问](../evidence/v2.8.0-multimodal-followup.jpg)。只代表该模型/样本，不是所有 30 个模型或 DeepSeek 官方本轮实测，也不证明图像安全识别或所有 provider 的多模态上线状态。
+- 仍未做：音频/视频/文档输入、图片生成、远程 URL、提及文件/资源删除/GC、攻击性图片解码的独立进程/资源严格隔离、多模型逐一实测；不宣称 VM 级隔离、公有云 SLA 或 exactly-once。原始边界表见 [ADR-0021](../decisions/0021-multimodal-image-input.md)。

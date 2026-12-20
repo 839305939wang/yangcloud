@@ -1,8 +1,8 @@
-# 系统总览：沙箱中心化的单节点云 Agent（v2.7.0）
+# 系统总览：沙箱中心化的单节点云 Agent（v2.8.0）
 
-> 当前实现 **v2.7.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[沙箱运行时架构](./sandbox-runtime.md)、[运行时流程](./runtime-flows.md)、[数据模型](./data-model.md)、[模块边界](./module-boundaries.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)、[ADR-0018](../decisions/0018-environment-lifecycle.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)。
+> 当前实现 **v2.8.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[沙箱运行时架构](./sandbox-runtime.md)、[运行时流程](./runtime-flows.md)、[数据模型](./data-model.md)、[模块边界](./module-boundaries.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)、[ADR-0018](../decisions/0018-environment-lifecycle.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)、[ADR-0021](../decisions/0021-multimodal-image-input.md)。
 
-YangCloud 是一个**单进程宿主控制面 + 每会话独立 Docker 沙箱**的全栈 TypeScript 应用。浏览器通过同源 HTTP API/SSE 连接 Express 5；控制面以 Node 原生 SQLite 持久化身份、租户、事件、状态、用量与配置。**Agent Runtime、模型循环、全部内建工具以及技能包文件都在该会话的容器里**；模型推理仍由外部 OpenCode Go / DeepSeek 官方服务完成。容器只拿短期能力令牌，真实 provider key 仅在宿主内部的 Model Gateway 使用。**v2.6.0** 加固性能与恢复：完整工具轮检查点、SQLite 事务、命名卷抢救/续跑、Runtime/Skill 内容指纹缓存、有界关闭宽限与语句缓存。**v2.7.0** 用持久 `workspace_authoritative_at` 明确恢复权威：有标记才先抢救卷，无标记时保留完整宿主投影，避免未完成同步把空/半卷写回；并为活跃 turn 加进程内 FIFO 准入（默认 4，环境可调 1–64）。不改变六工具都在容器、Environment 与宿主 Model Gateway 的位置，也不把共享 Docker 内核变成 VM 级强隔离；FIFO 不是多节点调度或 SLA。
+YangCloud 是一个**单进程宿主控制面 + 每会话独立 Docker 沙箱**的全栈 TypeScript 应用。浏览器通过同源 HTTP API/SSE 连接 Express 5；控制面以 Node 原生 SQLite 持久化身份、租户、事件、状态、用量与配置。**Agent Runtime、模型循环、全部内建工具以及技能包文件都在该会话的容器里**；模型推理仍由外部 OpenCode Go / DeepSeek 官方服务完成。容器只拿短期能力令牌，真实 provider key 仅在宿主内部的 Model Gateway 使用。**v2.6.0** 加固性能与恢复：完整工具轮检查点、SQLite 事务、命名卷抢救/续跑、Runtime/Skill 内容指纹缓存、有界关闭宽限与语句缓存。**v2.7.0** 用持久 `workspace_authoritative_at` 明确恢复权威：有标记才先抢救卷，无标记时保留完整宿主投影，避免未完成同步把空/半卷写回；并为活跃 turn 加进程内 FIFO 准入（默认 4，环境可调 1–64）。不改变六工具都在容器、Environment 与宿主 Model Gateway 的位置，也不把共享 Docker 内核变成 VM 级强隔离；FIFO 不是多节点调度或 SLA。**v2.8.0** 在不改变宿主/沙箱与密钥边界的前提下支持用户图片输入：控制面上传并把原图持久化在 `data/attachments/<workspace_id>/`，事件和聊天只存 `file_id` 引用与元数据；宿主按单次请求 60 图/32 MiB 的预算从最新历史展开为 data URL，Gateway 校验多模态结构、图片头/尺寸、模型视觉能力和调用预算；沙箱同时获得只读原图副本供工具检查。图片解析只验头与尺寸，不是完整解码/OCR/安全扫描，也不替代将来真正的 VM/恶意代码隔离。音频、文档、远程 URL 与图片生成仍未做。
 
 > 图 6/7/8 是 v2.3 及以前的设计快照，保留用于演进对照；当前进程、信任边界、时序与工具执行位置以下文、[沙箱运行时架构](./sandbox-runtime.md)、ADR-0017 与 ADR-0018 为准。
 
@@ -12,7 +12,7 @@ YangCloud 是一个**单进程宿主控制面 + 每会话独立 Docker 沙箱**�
 2. **单写者先正确**：SQLite WAL 与文件系统命名卷保住单机可靠性；不假装高可用，也不将宿主机写者或密钥塞进模型沙箱。
 3. **能力最小化**：每个 turn 的 Model Gateway bearer 能力有 TTL、次数、模型绑定并可撤销；真实 provider key 不进入容器、命令行或工具环境变量。
 4. **可核对的事实**：事件账本、用量账本和工具事件 id 关联是权威；模型最后的自然语言只是输出之一。
-5. **可观测与文档可验证**：每个请求有 request id 与脱敏 JSONL；每次发布经类型、契约、Skill、Runtime Docker、架构、构建与文档检查。
+5. **可观测与文档可验证**：每个请求有 request id 与脱敏 JSONL；每次发布经类型、契约、Skill、Runtime Docker、媒体输入、架构、构建与文档检查。
 
 ## 2. 进程与组件地图
 

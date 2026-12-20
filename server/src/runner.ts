@@ -12,6 +12,8 @@ import { runSandboxRuntime, type RuntimeOutcome, type RuntimeStopReason } from '
 import { planTurnRecovery } from './turn-checkpoint.ts';
 import { waitForTasksWithGrace } from './shutdown-grace.ts';
 import { ConcurrencyGate, parseConcurrencyLimit } from './concurrency-gate.ts';
+import { getAttachment, attachmentBytes, materializeAttachments, MAX_IMAGES_PER_MESSAGE, MAX_TOTAL_IMAGE_BYTES } from './attachments.ts';
+import { workspaceDir } from './sandbox.ts';
 
 const MAX_STEPS = Number(process.env.YANGCLOUD_MAX_STEPS || 12);
 const CORE_TOOLS = ['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep'];
@@ -60,25 +62,60 @@ function blocksText(content: any): string {
   return out.join('\n');
 }
 
-export function addChatMessage(sessionId: string, turnId: string | null, msg: ChatMessage, sourceEventId?: string): void {
+export function addChatMessage(sessionId: string, turnId: string | null, msg: ChatMessage, sourceEventId?: string, contentParts?: any[]): void {
   if (sourceEventId && get('SELECT id FROM chat_messages WHERE source_event_id = ?', sourceEventId)) return;
-  run('INSERT INTO chat_messages (session_id, turn_id, role, content, tool_calls, tool_call_id, name, source_event_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-    sessionId, turnId, msg.role, msg.content ?? null, msg.tool_calls ? JSON.stringify(msg.tool_calls) : null, msg.tool_call_id || null, msg.name || null, sourceEventId || null, now());
+  run('INSERT INTO chat_messages (session_id, turn_id, role, content, content_parts, tool_calls, tool_call_id, name, source_event_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    sessionId, turnId, msg.role, typeof msg.content === 'string' || msg.content === null ? msg.content : msg.content ?? null, contentParts ? JSON.stringify(contentParts) : null,
+    msg.tool_calls ? JSON.stringify(msg.tool_calls) : null, msg.tool_call_id || null, msg.name || null, sourceEventId || null, now());
 }
 
 export function recordUserMessage(sessionId: string, turnId: string, eventId: string, content: any): void {
-  const text = blocksText(content).trim() || '（用户发送了附件）';
-  addChatMessage(sessionId, turnId, { role: 'user', content: text }, eventId);
+  const text = blocksText(content).trim() || '（用户发送了图片附件）';
+  addChatMessage(sessionId, turnId, { role: 'user', content: text }, eventId, Array.isArray(content) ? content : undefined);
 }
 
-function loadChat(sessionId: string): ChatMessage[] {
+/** Build provider messages from durable history. User image references are expanded from their
+ * workspace-scoped originals only in host memory; base64 never enters events, chat rows or SSE.
+ * A single provider request may carry at most 60 images / 32 MiB total, including history from
+ * earlier turns. Newest images get the budget; older over-budget images become explicit text
+ * placeholders instead of rejecting the new turn or silently losing the message. Durable events,
+ * chat rows and files keep every original. */
+export function loadChat(sessionId: string, workspaceId: string): ChatMessage[] {
   const rows = all<any>('SELECT * FROM chat_messages WHERE session_id = ? ORDER BY id ASC', sessionId);
-  return rows.map(r => {
+  const messages: ChatMessage[] = new Array(rows.length);
+  let remainingImages = MAX_IMAGES_PER_MESSAGE; let remainingBytes = MAX_TOTAL_IMAGE_BYTES;
+  for (let index = rows.length - 1; index >= 0; index--) {
+    const r = rows[index];
     const m: ChatMessage = { role: r.role, content: r.content ?? null };
+    if (r.role === 'user' && r.content_parts) {
+      try {
+        const parts = JSON.parse(r.content_parts);
+        if (Array.isArray(parts) && parts.some((b: any) => b?.type === 'image')) {
+          const content: any[] = [];
+          for (const b of parts) {
+            if (b?.type === 'text' && typeof b.text === 'string') { if (b.text.length) content.push({ type: 'text', text: b.text }); continue; }
+            if (b?.type !== 'image' || b.source?.type !== 'file') continue;
+            const row = getAttachment(workspaceId, String(b.source.file_id));
+            if (!row) { content.push({ type: 'text', text: '[图片附件不可用]' }); continue; }
+            try {
+              const bytes = attachmentBytes(row);
+              if (remainingImages <= 0 || remainingBytes < bytes.length) {
+                content.push({ type: 'text', text: '[较早的图片附件因单次请求图片预算未发送：' + row.filename + '；原始文件仍保存在工作区。]' });
+                continue;
+              }
+              remainingImages--; remainingBytes -= bytes.length;
+              content.push({ type: 'image_url', image_url: { url: 'data:' + row.mime_type + ';base64,' + bytes.toString('base64') } });
+            } catch { content.push({ type: 'text', text: '[图片附件不可用]' }); }
+          }
+          if (content.length) m.content = content;
+        }
+      } catch { /* retain legacy textual fallback if parts are corrupt */ }
+    }
     if (r.role === 'assistant' && r.tool_calls) m.tool_calls = JSON.parse(r.tool_calls);
     if (r.role === 'tool') { m.tool_call_id = r.tool_call_id; m.name = r.name || undefined; }
-    return m;
-  });
+    messages[index] = m;
+  }
+  return messages;
 }
 
 function completedStepsForTurn(sessionId: string, turnId: string): number {
@@ -268,7 +305,8 @@ async function runTurn(turn: any): Promise<void> {
       };
       const outcome: RuntimeOutcome = await runSandboxRuntime({
         sessionId: session.id, workspaceId: session.workspace_id, turnId: turn.id, boundSkills, basePrompt: String(agent.system_prompt || agent.system || '你是一名云端 AI 工程师。'),
-        modelKey: info.model_key, memories: memoryLines(session), history: loadChat(session.id), tools: defs, maxSteps, timeoutMs,
+        modelKey: info.model_key, memories: memoryLines(session), history: loadChat(session.id, session.workspace_id), tools: defs, maxSteps, timeoutMs,
+        attachments: materializeAttachments(session.workspace_id, workspaceDir(session.id), all<any>("SELECT id, content_parts FROM chat_messages WHERE session_id = ? AND role = 'user' AND content_parts IS NOT NULL ORDER BY id ASC", session.id)),
         budget: Number.isFinite(capRaw) ? { cap: capRaw, spentBefore: Number(sNow?.model_credits || 0) } : undefined,
         completedSteps, recoverWorkspace: Boolean(sNow?.workspace_authoritative_at),
         gateway, signal: ac.signal, startedAt: new Date().toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false }) + '（Asia/Shanghai）',

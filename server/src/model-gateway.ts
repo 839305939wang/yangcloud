@@ -2,6 +2,7 @@ import http from 'node:http';
 import crypto from 'node:crypto';
 import { streamChat, GatewayError } from './gateway.ts';
 import { getModelInfo, estimateCredits } from './model-catalog.ts';
+import { decodeStrictBase64, inspectImage, supportsImage, IMAGE_MIME_TYPES, MAX_IMAGES_PER_MESSAGE, MAX_IMAGE_BYTES, MAX_TOTAL_IMAGE_BYTES } from './attachments.ts';
 
 /**
  * Host-only Model Gateway for the sandbox Runtime.
@@ -18,7 +19,8 @@ let boundPort = 0;
 let boundHost = '';
 let starting: Promise<void> | null = null;
 
-const MAX_BODY = 8 * 1024 * 1024;
+// Base64 inflates 32 MiB of images by ~4/3, plus JSON and conversation history.
+const MAX_BODY = 64 * 1024 * 1024;
 function floor2(n: number): number { return Math.floor((Number.isFinite(n) ? n : 0) * 100 + 1e-7) / 100; }
 
 function json(res: http.ServerResponse, status: number, obj: any): void {
@@ -86,15 +88,56 @@ function bearer(req: http.IncomingMessage): string {
 async function readBody(req: http.IncomingMessage): Promise<any> {
   return await new Promise((resolve, reject) => {
     let size = 0; const chunks: Buffer[] = []; let failed = false;
-    req.on('data', (c: Buffer) => { if (failed) return; size += c.length; if (size > MAX_BODY) { failed = true; reject(new GatewayError('模型请求超过 8MB 上限。', { status: 413, code: 'request_too_large' })); req.destroy(); return; } chunks.push(c); });
+    req.on('data', (c: Buffer) => { if (failed) return; size += c.length; if (size > MAX_BODY) { failed = true; reject(new GatewayError('模型请求超过 64MB 上限。', { status: 413, code: 'request_too_large' })); req.destroy(); return; } chunks.push(c); });
     req.on('error', (e) => { if (!failed) { failed = true; reject(e); } });
     req.on('end', () => { if (failed) return; try { const parsed = JSON.parse(Buffer.concat(chunks).toString('utf8')); resolve(parsed); } catch { reject(new GatewayError('请求体不是合法 JSON。', { status: 400, code: 'invalid_json' })); } });
   });
 }
-function sanitizeMessages(value: any): any[] {
+function multimodalError(message: string, code = 'invalid_multimodal_content'): GatewayError {
+  return new GatewayError(message, { status: 400, code });
+}
+// The public multimodal contract limits the WHOLE provider request to 60 images / 32 MiB,
+// not each user message independently. Counters are shared across every user message.
+type ImageBudget = { images: number; bytes: number };
+function validateUserParts(content: any[], modelKey: string, budget: ImageBudget): void {
+  const model = getModelInfo(modelKey);
+  if (!content.length) throw multimodalError('user.content 数组不能为空。');
+  let images = 0; let decodedBytes = 0;
+  for (const p of content) {
+    if (!p || typeof p !== 'object' || Array.isArray(p)) throw multimodalError('user.content 包含无效内容块。');
+    if (p.type === 'text') {
+      if (typeof p.text !== 'string' || !p.text.trim()) throw multimodalError('text 内容块必须包含非空文本。');
+      continue;
+    }
+    if (p.type !== 'image_url') throw multimodalError('仅支持 text 与 image_url 内容块；音频、文档和其他类型尚未实现。');
+    if (!p.image_url || typeof p.image_url !== 'object' || Array.isArray(p.image_url) || typeof p.image_url.url !== 'string') throw multimodalError('image_url 格式无效。');
+    const url = p.image_url.url;
+    const m = /^data:(image\/(?:png|jpeg|webp|gif));base64,([\s\S]*)$/.exec(url);
+    if (!m) throw multimodalError('image_url 仅支持 data:image 图片的 base64 数据 URL，不接受远程 URL。');
+    const mime = m[1];
+    if (!(IMAGE_MIME_TYPES as readonly string[]).includes(mime)) throw multimodalError('不支持的图片类型：' + mime);
+    let bytes: Buffer; let detected: { mime: string; width: number; height: number };
+    try { bytes = decodeStrictBase64(m[2]); detected = inspectImage(bytes); }
+    catch (e: any) { throw multimodalError(String(e?.message || '图片内容无效。')); }
+    if (detected.mime !== mime) throw multimodalError('image_url 声明的图片类型与实际内容不一致。');
+    if (!bytes.length || bytes.length > MAX_IMAGE_BYTES) throw multimodalError('单张图片解码后大小超出上限。', 'image_too_large');
+    images++; decodedBytes += bytes.length;
+    if (images > MAX_IMAGES_PER_MESSAGE || budget.images + images > MAX_IMAGES_PER_MESSAGE) throw multimodalError('单次模型请求最多包含 ' + MAX_IMAGES_PER_MESSAGE + ' 张图片。', 'too_many_images');
+    if (decodedBytes > MAX_TOTAL_IMAGE_BYTES || budget.bytes + decodedBytes > MAX_TOTAL_IMAGE_BYTES) throw multimodalError('单次模型请求图片总大小不能超过 32 MiB。', 'images_total_too_large');
+    if (!model || !supportsImage(model, mime)) throw multimodalError('当前模型不支持该图片输入类型。模型能力以模型目录为准。', 'model_does_not_support_image');
+  }
+  budget.images += images; budget.bytes += decodedBytes;
+}
+function sanitizeMessages(value: any, modelKey: string): any[] {
   if (!Array.isArray(value) || !value.length || value.length > 400) throw new GatewayError('messages 必须是非空数组且不超过 400 条。', { status: 400, code: 'invalid_messages' });
+  const budget: ImageBudget = { images: 0, bytes: 0 };
   for (const m of value) {
     if (!m || typeof m !== 'object' || !['system', 'user', 'assistant', 'tool'].includes(m.role)) throw new GatewayError('messages 包含不支持的 role。', { status: 400, code: 'invalid_messages' });
+    const c = m.content;
+    if (Array.isArray(c)) {
+      if (m.role !== 'user') throw new GatewayError('只有 user 消息可以使用多模态内容数组。', { status: 400, code: 'invalid_multimodal_content' });
+      validateUserParts(c, modelKey, budget);
+    } else if (!(typeof c === 'string' || c === null || c === undefined)) throw new GatewayError('message.content 必须是字符串、null 或多模态数组。', { status: 400, code: 'invalid_messages' });
     if (m.role === 'tool' && typeof m.tool_call_id !== 'string') throw new GatewayError('tool 消息缺少 tool_call_id。', { status: 400, code: 'invalid_messages' });
     if (m.tool_calls !== undefined && !Array.isArray(m.tool_calls)) throw new GatewayError('assistant.tool_calls 必须是数组。', { status: 400, code: 'invalid_messages' });
   }
@@ -120,7 +163,7 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse): Prom
   cap.calls++;
   let body: any; let messages: any[]; let tools: any[] | undefined;
   try {
-    body = await readBody(req); messages = sanitizeMessages(body?.messages); tools = sanitizeTools(body?.tools);
+    body = await readBody(req); messages = sanitizeMessages(body?.messages, cap.modelKey); tools = sanitizeTools(body?.tools);
     if (body?.model !== undefined && body.model !== cap.modelKey) { return ndjsonError(res, 403, 'capability_model_mismatch', 'Model capability cannot call another model.'); }
   } catch (e: any) {
     return ndjsonError(res, Number(e?.status) || 400, e?.code || 'invalid_request', String(e?.message || e));

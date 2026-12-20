@@ -48,7 +48,7 @@ export default function SessionAside({ session }: { session: Session }) {
 
           <section className="aside-card">
             <div className="aside-card-title"><Folder size={15} /> 工作区文件</div>
-            <p className="aside-note">智能体在隔离沙箱的 /workspace 中创建和修改的文件会持久保存在这里，会话结束后仍然可以查看。</p>
+            <p className="aside-note">智能体在隔离沙箱的 /data 中创建和修改的文件会持久保存在这里，会话结束后仍然可以查看。</p>
             <Link to={'/files?session=' + session.id} className="btn btn-outline btn-sm aside-file-link"><Folder size={14} /> 打开文件工作区</Link>
           </section>
         </aside>

@@ -1,8 +1,10 @@
 # 配置参考
 
-> 2026-12-20 · **v2.7.0** · 相关：[沙箱运行时架构](../architecture/sandbox-runtime.md) ·[部署与升级](../operations/deployment-and-upgrade.md) · [运行手册](../operations/runbook.md) · [API 参考](./api.md)
+> 2026-12-20 · **v2.8.0** · 相关：[沙箱运行时架构](../architecture/sandbox-runtime.md) ·[部署与升级](../operations/deployment-and-upgrade.md) · [运行手册](../operations/runbook.md) · [API 参考](./api.md)
 
 **没有外部配置中心，也不自动加载 .env 文件。** 所有运行时配置通过启动进程的环境变量注入；业务配置（Agent、环境、Skill、记忆库、模板实例、Webhook、模型选择、预算等）来自控制台或 API，保存在 `data/yangcloud.db`。Secrets 只从进程环境或本机凭据文件读取，绝不通过 API 返回。
+
+**v2.8.0 多模态相关限制是代码常量，不是新环境变量**：入站 JSON 仍 4 MiB，宿主模型网关请求体上限 64 MiB，单图原文件 ≤7,864,320 字节、宽高 ≤8000、每请求 60 图/32 MiB 共享历史预算、Base64 文本 ≤10,485,760 字符；图片原文件持久在 `data/attachments/<workspace_id>/<file_id>.bin`，备份 `data/` 时必须包含。无附件删除/GC 配置项，不支持音频/视频/文档/远程 URL；`modalities.input` 与模型配置来自目录而非 env。
 
 ## 1. 环境变量
 

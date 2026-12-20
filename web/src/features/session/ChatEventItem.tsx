@@ -4,19 +4,28 @@ import { AlertCircle, ChevronDown, Terminal } from 'lucide-react';
 import type { ApiEvent, Session } from '../../types';
 import { AgentGlyph, cx } from '../../components';
 import { formatDateTime } from '../../util';
-import { stopLabel, textOf, toolSummary } from './sessionModel';
+import { stopLabel, textOf, toolSummary, userMessageParts } from './sessionModel';
 
 type Props = { ev: ApiEvent; session: Session; toolResults: Record<string, ApiEvent> };
 
 export default function ChatEventItem({ ev, session, toolResults }: Props) {
                   if (ev.type === 'user.message') {
-                    const text = textOf(ev.content);
-                    if (!text) return null;
+                    const { text, images } = userMessageParts(ev.content);
+                    if (!text.trim() && !images.length) return null;
                     return (
                       <div className="chat-msg chat-msg-user" key={ev.id}>
                         <div className="chat-msg-main">
                           <div className="chat-meta"><span>{ev.processed_at ? formatDateTime(ev.processed_at) : ''}</span><span>你</span></div>
-                          <div className="chat-bubble user-bubble">{text.split(String.fromCharCode(10)).map((line, i) => <span key={i}>{line}<br /></span>)}</div>
+                          <div className={cx('chat-bubble', 'user-bubble', images.length > 0 && 'has-images')}>
+                            {text.trim() ? <div className="user-bubble-text">{text.split(String.fromCharCode(10)).map((line, i) => <span key={i}>{line}<br /></span>)}</div> : null}
+{images.length > 0 ? <div className="user-images">{images.map((img, i) => {
+                              // Give persisted thumbnails intrinsic dimensions before download. Lazy loading an auto-sized image can collapse it to zero pixels inside the virtualized chat.
+                              const scale = img.width && img.height ? Math.min(1, 220 / img.width, 190 / img.height) : 1;
+                              const width = img.width ? Math.max(1, Math.round(img.width * scale)) : undefined;
+                              const height = img.height ? Math.max(1, Math.round(img.height * scale)) : undefined;
+                              return <a key={i} className="user-image-link" href={img.src} target="_blank" rel="noopener noreferrer" title={img.alt + ' — 在新标签页打开原图'}><img src={img.src} alt={img.alt} width={width} height={height} decoding="async" /></a>;
+                            })}</div> : null}
+                          </div>
                         </div>
                         <div className="chat-avatar user-avatar">你</div>
                       </div>

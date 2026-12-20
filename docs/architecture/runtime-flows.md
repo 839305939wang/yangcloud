@@ -1,6 +1,8 @@
-# 运行时流程：消息进入沙箱 turn 到持久化完结（v2.7.0 当前口径）
+# 运行时流程：消息进入沙箱 turn 到持久化完结（v2.8.0 当前口径）
 
-> 当前实现 **v2.7.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[沙箱运行时架构](./sandbox-runtime.md)、[数据模型](./data-model.md)、[API 参考](../reference/api.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)。
+> 当前实现 **v2.8.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[沙箱运行时架构](./sandbox-runtime.md)、[数据模型](./data-model.md)、[API 参考](../reference/api.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)、[ADR-0021](../decisions/0021-multimodal-image-input.md)。
+>
+> **v2.8.0 图片输入补充（当前）**：用户消息的 `content` 可含 text 与静态 image 图片块（PNG/JPEG/WebP/GIF）；入口按工作区与模型归一化，base64 先持久化为附件，事件与 `chat_messages.content_parts` 只存 `file_id` 引用及元数据。宿主 Gateway 在每次上游请求校验多模态形状、MIME/魔数/尺寸/字节、模型视觉能力与共享 60 图/32 MiB 预算。`loadChat` 对历史从最新消息向前填预算，较早超限图只以文字占位，不删原件。沙箱物化副本路径 `/data/.yangcloud/attachments/<file_id>/<filename>`，而原图权威在宿主 `attachments/`；这不是实时挂载或新的工具调用路径。详见 [ADR-0021](../decisions/0021-multimodal-image-input.md)与[运行时架构第 12 节](./sandbox-runtime.md)。
 >
 > 图 7/8 的 v2.2 时序与状态机仍是历史参考；本页更新了执行位置、监督协议、计费/取消语义。信用计量仍遵守 [ADR-0004](../decisions/0004-credits-and-accounting.md)。
 
@@ -19,11 +21,12 @@
                          创建 queued turn（唯一活跃约束）
  ◄── 快速响应 ──────────── scheduleRunner
                           领取 turn：status=running, attempts=1
-                          冻结 agent/skills 配置，解析版本
-                          pre-check model_credits >= soft cap → budget_reached
+                          冻结 agent/skills 配置，解析版本；normalize 图片引用至本工作区附件
+                          预检 model_credits >= soft cap → budget_reached
                           issue capability（模型/TTL/次数绑定）
-                          ensureSandbox + 安装只读 runtime/技能
-                          sync host projection → named volume
+                          loadChat：按 60 图/32 MiB 历史预算转 data URL 或旧图文字占位
+                          ensureSandbox：装 Environment 包/脚本 + 安装只读 runtime/技能
+                          materializeAttachments 到宿主投影 .yangcloud/attachments → sync 到 /data
                           docker exec node agent-runtime.mjs
                                        ───── init NDJSON ───► 构建系统提示与可用技能摘要
                                                                 模型请求（Bearer capability）
@@ -56,9 +59,9 @@
 
 ## 3. 一次 turn 的宿主职责
 
-1. **输入与快照**：事件入账、聊天上下文持久化；Session 冻结当时 Agent 配置，技能绑定按开始 turn 时解析（固定版本保留，遵循 `latest`/未固定语义）。之后发布的新版本不会热改正在运行的 turn。
+1. **输入与快照**：`POST .../sessions/:id/events` 的 user.message 可含 text 与 image 块；`submitUserEvent` 先调用 `normalizeUserContent(workspaceId, blocks, modelKey)`，拒绝非白名单内容块、不支持的模型、越界大小/数量、跨工作区 file 引用。base64 通过校验后会写成当前工作区不可变附件，最终事件与聊天中的图片只保留 `file_id` 引用与 MIME/宽度/高度/字节/文件名等元数据，不存 base64。Session 冻结当时 Agent 配置，技能绑定按开始 turn 时解析（固定版本保留，遵循 `latest`/未固定语义）；之后发布的新版本不会热改正在运行的 turn。
 2. **预算前置检查**：`session.model_credits >= budget.max_credit_cost` 则直接 `budget_reached`，不发新模型调用。软上限可能因已执行的一次调用超出一格。
-3. **签发能力**：Runner 通过宿主 `issueModelCapability`（工作区、session、turn、modelKey、TTL、maxCalls），仅 URL 与 token 经可信 supervisor 的 init 协议传容器 Runtime，绝不进入 provider 请求或 Bash 工具环境。
+3. **历史装载、签发能力**：`loadChat(sessionId, workspaceId)` 取持久聊天；对用户图片引用查当前工作区附件并将原图展开为 data URL，每请求共享 60 图/32 MiB 预算且优先最新历史，较早放不下的图用文字占位保留上下文但不上送超大 payload。supervisor 在启动前校验 SHA-256 并把本轮用户图物化到宿主投影 `.yangcloud/attachments/<file_id>/<filename>`，随同步进入沙箱 `/data`。Runner 通过宿主 `issueModelCapability`（工作区、session、turn、modelKey、TTL、maxCalls），仅 URL 与 token 经可信 supervisor 的 init 协议传容器 Runtime，绝不进入 provider 请求或 Bash 工具环境。
 4. **监督与持久化**：`runSandboxRuntime` 启动并读取容器内 Runtime 的 NDJSON，逐条回调。模型 `model_start` 记 span start；content delta 触发 SSE 草稿帧；`model_result` 记真实模型用量/credits 与最终事件；工具 `tool_use`/`tool_result` 形成可审计事件；`done` 给出 stop_reason/failure。宿主仅信任此受控协议作为控制面观测，最终模型请求仍由宿主 Gateway 向外部 provider 发起并校验。
 5. **收尾**：超时/取消时终止 Runtime 和工具子进程，撤销 capability，同步工作卷回宿主投影，写 usage 快照、turn/Session 终态、idle、session.status_idle 与业务 Webhook。异常结果有 `session.error`；错误不是隐藏的成功结束。
 
@@ -67,13 +70,13 @@
 - **系统提示**：基础提示 + 当前可用绑定技能的名称/版本/描述 + 长期记忆 + 环境信息；未激活技能不把完整正文都注入。模型调用 `Skill({name})` 后激活该绑定技能（重复激活安全；未知/未绑定返回工具错误且不泄露其他正文），返回已激活正文/版本/安装目录；之后后续模型步可用其内容。每个 turn 的激活状态独立，跨轮不自动继承。
 - **工具白名单**：Bash、Read、Write、Edit、Glob、Grep 六类在容器内；若存在可用绑定则额外暴露 `Skill`。模型 arguments JSON 非法/截断不执行工具，而把错误作为 tool_result 回喂。工具调用均以 `agent.tool_use`（name/input/evaluated_permission='allow'）和 `agent.tool_result`（tool_use_id 指向调用事件 id）呈现。本版没有 ask/deny 人工审批流。
 - **Bash**：Runtime spawn 独立进程组，降 uid1000、env 最小白名单，不含 provider 密钥、Runtime token、gateway capability。超时/取消杀工具组（TERM→宽限→KILL）；turn 结束还要清理 uid1000 后台工具子进程，但保留成功 startup 的 uid1001 环境服务。v2.5 环境为可写根容器，canonical 可写 `/data`（`/workspace` 兼容别名）与受限 tmpfs；v2.4 的只读根仅作历史。
-- **文件工具**：Read/Write/Edit/Glob/Grep 都在容器内直接操作可见文件系统（工作区卷与只读技能目录）。路径解析拒绝越界与符号链接逃逸；不提供宿主文件系统浏览能力。可以读取已安装的 Skill 配套模板，也可由 Bash 执行脚本。
+- **文件工具**：Read/Write/Edit/Glob/Grep 都在容器内直接操作可见文件系统（工作区卷与只读技能目录）。路径解析拒绝越界与符号链接逃逸；不提供宿主文件系统浏览能力。可以读取已安装的 Skill 配套模板，也可由 Bash 执行脚本。v2.8 的本轮用户图片附件位于 `/data/.yangcloud/attachments/<file_id>/<filename>`，供模型自行用 Read/Bash 查看字节/哈希等；系统提示列出路径的事实不表示图片内容被 OCR，也不替代 Gateway 向模型发送图片。
 - **回喂与步数**：工具结果写 chat_messages（错误前缀/标记 is_error），下一次模型调用携带；默认最多 `YANGCLOUD_MAX_STEPS=12` 步。达到上限仍有调用 → max_turns；上游 finish_reason=length → max_tokens。
 - **SKILL 安装**：每 turn 只安装当前绑定可解析且启用版本；由 `services/skill-service.ts` 取不可变归档，`skill-package.ts` 安全解包，Supervisor 以只读方式放入 `/opt/yangcloud/skills`。技能文件生命周期随 Runtime 安装/turn 临时层与新容器重建。
 
 ## 5. 模型网关、计量与重试
 
-- **Gateway 路径**：Runtime → 内部 `/v1/chat`（Bearer turn capability）→ 宿主 `model-gateway.ts`（验 token/次数/期限/模型；NDJSON 流式转发）→ `gateway.ts` `streamChat` → 外部 OpenCode Go 或 DeepSeek 官方 HTTP API（真实 key 仅宿主环境/凭据）。OpenCode 请求需随机 `x-opencode-session` 等既有适配。Gateway 将 delta/result/error 以受限协议返回，不把真实 provider key 或原始敏感错误直接暴露容器。
+- **Gateway 路径**：Runtime → 内部 `/v1/chat`（Bearer turn capability）→ 宿主 `model-gateway.ts`（验 token/次数/期限/模型；体上限 64 MiB；只允许规范 `image_url` data URL、匹配 MIME png/jpeg/webp/gif、有效文件头与 ≤8000 宽高、≤7,864,320 字节/图、每请求 60 图/32 MiB 全 user 消息共享预算、模型 `modalities.input` 支持；错误 4xx 不转发；NDJSON 流式转发）→ `gateway.ts` `streamChat` → 外部 OpenCode Go 或 DeepSeek 官方 HTTP API（真实 key 仅宿主环境/凭据）。OpenCode 请求需随机 `x-opencode-session` 等既有适配。Gateway 将 delta/result/error 以受限协议返回，不把真实 provider key 或原始敏感错误直接暴露容器。
 - **重试**：模型网络/限流/5xx/流中断等可重试错误使 Runtime 发 `reschedule`（最多默认 2 次重试），宿主映为相同 turn 的 rescheduling/wait，可再次 `running`；不重发用户消息、不重复记录已成功调用的 usage。耗尽后失败（`retries_exhausted` 等）；policy_restricted/auth 不可重试。模型或工具失败不会让宿主重放前半段工具副作用；恢复重跑为 at-least-once 边界。
 - **用量账本**：每次模型调用成功后写 usage_ledger 与 sessions 累积（input/output/cache 等 token、model_credits）。1 credit=USD $0.01 list cost；每次取整的 credits 与 total 以账本/快照为准，不由 Runtime 自报。tool/runtime credits 当前 0；`session.usage` 是本轮快照，可能在 idle 前发。详细公式见 [ADR-0004](../decisions/0004-credits-and-accounting.md)。
 - **预算/软上限**：Runtime 也在下一模型步前观察累计，但真实用量在调用返回后由宿主记录；因此一次调用可能跨过上限并被记账（脚本化测试预算 1 跨到 1.5，真实验收历史用例 0.6 到 0.65），之后停止发新调用。不要把它宣传成逐 token 硬限额。
@@ -92,7 +95,9 @@
 
 ## 8. 验证锚点
 
-- 隔离合同 25、Skill 逻辑 9、Runtime 15 项（v2.7 合计 49；10 个真实 Docker 场景 + 5 个纯逻辑/配置检查）覆盖：容器内六工具/Skill 脚本/权限/密钥隔离、软预算、取消、生命周期清理、Environment 配置校验与真实 pip/setup/startup 失败语义、检查点规划、资产缓存失效、有标记卷抢救、无标记恢复宿主权威、关闭宽限、SQLite 缓存及 FIFO 准入。涉及模型的 Docker 场景用脚本化 Gateway，不花真实额度。
+- v2.8 最终：隔离合同 26、Skill 逻辑 9、Runtime 15 项（10 个真实 Docker 场景 + 5 个纯逻辑/配置检查）、Media 5 项（4 项纯逻辑/Gateway 校验 + 1 项真实 Docker 多轮图片/脚本化模型），合计 55；108 个 TS/TSX 模块，0 违规。
+- v2.8 live：生产真实验收会话 `sess_37417a046da5dc7a22e777ee` 两轮，同一张图片经真实 UI 上传、持久显示，再被模型描述；第二轮仅文本追问历史图片，无工具、回答方向正确。累计 10 次真实模型调用、0.60 credits、56 事件，详情 [JSON](../evidence/v2.8.0-live-multimodal-input.json) 与截图见[证据图库](../verification/evidence-gallery.md)。仅代表 OpenCode Go `deepseek-v4.1-flash` 与本图样本。
+- v2.7 自动锚点：隔离合同 25、Skill 逻辑 9、Runtime 15 项（当时合计 49；10 个真实 Docker 场景 + 5 个纯逻辑/配置检查）覆盖：容器内六工具/Skill 脚本/权限/密钥隔离、软预算、取消、生命周期清理、Environment 配置校验与真实 pip/setup/startup 失败语义、检查点规划、资产缓存失效、有标记卷抢救、无标记恢复宿主权威、关闭宽限、SQLite 缓存及 FIFO 准入。涉及模型的 Docker 场景用脚本化 Gateway，不花真实额度。
 - 真实模型三轮：live `sess_87edba4309baab187d0a5350` 在 `deepseek-v4.1-flash` 完成技能正文激活、脚本与文件工具交付，经服务重启/容器重建仍保留文件并追加验证，最终累计 0.67 credits。证据：[前两轮 JSON](../evidence/v2.4.0-real-sandbox-runtime.json)、[第三轮恢复 JSON](../evidence/v2.4.0-real-recovery.json)、[控制台截图](../evidence/v2.4.0-real-sandbox-session.jpg)。
 - 尚未做/不夸大：未测所有模型、未证明公有云/强 VM 隔离、无无外网但可访问宿主网关的细粒度网络策略、无跨主机恢复/exactly-once。详见 [路线与边界](../history/roadmap-and-limits.md)。
 

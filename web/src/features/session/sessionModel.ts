@@ -48,5 +48,38 @@ export function toolSummary(name: string, input: any): string {
 }
 
 export function eventsToText(events: ApiEvent[]): string {
-  return events.map(e => (e.type === 'user.message' ? '用户：' : '智能体：') + textOf(e.content)).join(String.fromCharCode(10));
+  return events.map(e => {
+    if (e.type === 'user.message') {
+      const p = userMessageParts(e.content);
+      return '用户：' + [p.text, ...p.images.map(i => '[' + i.alt + ']')].filter(Boolean).join(' ');
+    }
+    return '智能体：' + textOf(e.content);
+  }).join(String.fromCharCode(10));
+}
+
+export type UserImage = { src: string; alt: string; width?: number; height?: number };
+
+// User messages may mix text with file-backed images. Only the API content URL or a typed image data URL is rendered.
+export function userMessageParts(value: any): { text: string; images: UserImage[] } {
+  if (typeof value === 'string') return { text: value, images: [] };
+  if (!Array.isArray(value)) return { text: '', images: [] };
+  let text = '';
+  const images: UserImage[] = [];
+  for (const block of value) {
+    if (!block || typeof block !== 'object') continue;
+    if (block.type === 'text' && typeof block.text === 'string') { text += block.text; continue; }
+    if (block.type !== 'image' || !block.source) continue;
+    let src = '';
+    if (block.source.type === 'file' && typeof block.source.file_id === 'string' && /^file_[A-Za-z0-9]+$/.test(block.source.file_id)) {
+      src = '/api/v1/cloud/files/' + encodeURIComponent(block.source.file_id) + '/content';
+    } else if (block.source.type === 'base64' && typeof block.source.data === 'string' && /^(image\/(png|jpeg|webp|gif))$/.test(block.media_type)) {
+      src = 'data:' + block.media_type + ';base64,' + block.source.data;
+    }
+    if (src) {
+      const width = typeof block.width === 'number' && Number.isFinite(block.width) && block.width > 0 ? block.width : undefined;
+      const height = typeof block.height === 'number' && Number.isFinite(block.height) && block.height > 0 ? block.height : undefined;
+      images.push({ src, alt: '用户上传图片：' + (typeof block.filename === 'string' && block.filename ? block.filename : '图片'), width, height });
+    }
+  }
+  return { text, images };
 }

@@ -1,27 +1,50 @@
-import { AlertCircle, Archive, Send, Square } from 'lucide-react';
+import { useRef } from 'react';
+import { AlertCircle, Archive, ImagePlus, RotateCw, Send, Square, X } from 'lucide-react';
 import type { Session } from '../../types';
 import { Button, cx } from '../../components';
+import type { PendingImage } from './useSessionController';
 
 type Props = {
   session: Session; busy: boolean; cannotSend: boolean; input: string; setInput: (value: string) => void;
   sending: boolean; stopping: boolean; actionError: string; onSend: () => void; onStop: () => void;
+  pendingImages: PendingImage[]; uploadingImages: boolean; onAddImages: (files: File[]) => void; onRemoveImage: (localId: string) => void; onRetryImage: (localId: string) => void;
 };
 
-export default function ChatComposer({ session, busy, cannotSend, input, setInput, sending, stopping, actionError, onSend, onStop }: Props) {
+export default function ChatComposer({ session, busy, cannotSend, input, setInput, sending, stopping, actionError, onSend, onStop, pendingImages, uploadingImages, onAddImages, onRemoveImage, onRetryImage }: Props) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const archived = !!session.archived_at;
   const terminated = session.status === 'terminated';
   const modelName = session._ui?.model_name || session.agent?.model?.id || '';
+  const readyCount = pendingImages.filter(p => p.status === 'ready' && p.fileId).length;
+  const pickDisabled = cannotSend || busy || sending;
   return (
           <div className="composer-area">
             {actionError ? <div className="composer-error"><AlertCircle size={14} /> {actionError}</div> : null}
             {archived ? <div className="composer-locked"><Archive size={15} /> 这个会话已归档，历史记录仍然可以查看，但不能再发送消息。</div> : null}
             {terminated ? <div className="composer-locked"><AlertCircle size={15} /> 这个会话已经终止，请创建一个新会话来继续。</div> : null}
+            {pendingImages.length > 0 ? (
+              <div className="composer-attachments" role="list" aria-label="待发送图片">
+                {pendingImages.map(item => (
+                  <div className={cx('composer-attachment', 'is-' + item.status)} role="listitem" key={item.localId}>
+                    <img className="composer-thumb" src={item.previewUrl} alt={'待发送图片预览：' + item.name} />
+                    <div className="composer-attachment-info">
+                      <span className="composer-attachment-name" title={item.name}>{item.name}</span>
+                      {item.status === 'uploading' ? <span className="composer-attachment-state" role="status">上传中…</span> : item.status === 'ready' ? <span className="composer-attachment-state is-ready" role="status">已就绪</span> : <span className="composer-attachment-state is-error" role="alert">{item.error || '上传失败'}</span>}
+                    </div>
+                    {item.status === 'error' && item.file ? <button type="button" className="composer-attachment-btn" onClick={() => onRetryImage(item.localId)} disabled={sending || cannotSend} aria-label={'重试上传 ' + item.name} title="重试上传"><RotateCw size={13} /></button> : null}
+                    <button type="button" className="composer-attachment-btn" onClick={() => onRemoveImage(item.localId)} disabled={sending || cannotSend} aria-label={'移除图片 ' + item.name} title="移除图片"><X size={14} /></button>
+                  </div>
+                ))}
+              </div>
+            ) : null}
             <div className={cx('composer-box', busy && 'is-busy')}>
-              <textarea className="composer-input" value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if (!busy) void onSend(); } }} rows={2} disabled={cannotSend} placeholder={cannotSend ? '这个会话不能继续发送消息。' : busy ? '智能体正在工作… 你可以先把下一条消息写在这里' : '告诉智能体要做什么，Enter 发送，Shift + Enter 换行…'} />
+              <textarea className="composer-input" value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if (!busy) void onSend(); } }} rows={2} disabled={cannotSend} placeholder={cannotSend ? '这个会话不能继续发送消息。' : busy ? '智能体正在工作… 你可以先把下一条消息写在这里' : '告诉智能体要做什么，Enter 发送，Shift + Enter 换行；也可以只发图片…'} />
               <div className="composer-foot">
-                <div className="composer-hints"><span><span className="kbd-mini">Enter</span> 发送</span><span><span className="kbd-mini">Shift</span> + <span className="kbd-mini">Enter</span> 换行</span><span className="composer-model">{modelName}</span></div>
+                <div className="composer-hints"><span><span className="kbd-mini">Enter</span> 发送</span><span><span className="kbd-mini">Shift</span> + <span className="kbd-mini">Enter</span> 换行</span><span className="composer-model">{modelName}</span>{readyCount > 0 ? <span className="composer-image-count">{readyCount} 张图片</span> : null}</div>
                 <div className="composer-actions">
-                  {busy ? <Button variant="outline" size="sm" onClick={onStop} loading={stopping} disabled={stopping}><Square size={12} /> 停止本轮</Button> : <Button variant="primary" size="sm" onClick={() => onSend()} loading={sending} disabled={cannotSend || !input.trim()}><Send size={14} /> 发送</Button>}
+                  <input ref={fileInputRef} className="composer-file-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple aria-label="选择图片文件" tabIndex={-1} disabled={pickDisabled} onChange={e => { const files = Array.from(e.currentTarget.files || []); e.currentTarget.value = ''; if (files.length) onAddImages(files); }} />
+                  <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()} disabled={pickDisabled} aria-label="添加图片" title="添加图片（PNG、JPEG、WebP、GIF；单张不超过 7.5 MiB）"><ImagePlus size={15} /> 添加图片</Button>
+                  {busy ? <Button variant="outline" size="sm" onClick={onStop} loading={stopping} disabled={stopping}><Square size={12} /> 停止本轮</Button> : <Button variant="primary" size="sm" onClick={() => onSend()} loading={sending} disabled={cannotSend || uploadingImages || (!input.trim() && readyCount === 0)}><Send size={14} /> 发送</Button>}
                 </div>
               </div>
             </div>

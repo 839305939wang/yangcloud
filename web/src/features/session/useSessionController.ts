@@ -5,6 +5,16 @@ import { useApp } from '../../store';
 import type { ApiEvent, Session } from '../../types';
 import { EVENT_TYPES, eventsToText, mergeEvents, type EventsPage, type StreamEntry } from './sessionModel';
 
+export type PendingImage = { localId: string; name: string; previewUrl: string; status: 'uploading' | 'ready' | 'error'; fileId?: string; mimeType?: string; width?: number; height?: number; sizeBytes?: number; error?: string; file?: File };
+
+const IMAGE_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+const MAX_IMAGE_FILE_BYTES = 7_864_320;
+const MAX_IMAGES_PER_MESSAGE = 60;
+const MAX_TOTAL_IMAGE_BYTES = 32 * 1024 * 1024;
+let imageSequence = 0;
+
+function releasePreview(url: string) { if (url.startsWith('blob:')) URL.revokeObjectURL(url); }
+
 export function useSessionController(id: string, starterPrompt: string) {
   const navigate = useNavigate();
   const { boot, refreshBoot, toast } = useApp();
@@ -17,6 +27,9 @@ export function useSessionController(id: string, starterPrompt: string) {
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [connection, setConnection] = useState<'connecting' | 'live' | 'reconnecting' | 'closed'>('connecting');
   const [input, setInput] = useState(starterPrompt);
+  const [pendingImages, setPendingImages] = useState<PendingImage[]>([]);
+  const pendingImagesRef = useRef<PendingImage[]>([]);
+  pendingImagesRef.current = pendingImages;
   const [sending, setSending] = useState(false);
   const [stopping, setStopping] = useState(false);
   const [actionError, setActionError] = useState('');
@@ -50,8 +63,14 @@ export function useSessionController(id: string, starterPrompt: string) {
   }, [id]);
   // In-place navigation to another session must clear the draft. A freshly mounted session may have a template starter task.
   useEffect(() => {
-    if (prevIdRef.current !== id) { prevIdRef.current = id; setInput(''); }
+    if (prevIdRef.current !== id) {
+      prevIdRef.current = id; setInput(''); setActionError('');
+      for (const item of pendingImagesRef.current) releasePreview(item.previewUrl);
+      setPendingImages([]);
+    }
   }, [id]);
+
+  useEffect(() => () => { for (const item of pendingImagesRef.current) releasePreview(item.previewUrl); }, []);
 
   useEffect(() => {
     if (!session) return;
@@ -194,14 +213,70 @@ export function useSessionController(id: string, starterPrompt: string) {
     finally { setLoadingOlder(false); }
   };
 
+  const uploadImage = async (localId: string, file: File, name: string) => {
+    try {
+      const form = new FormData();
+      form.append('file', file, name);
+      const att = await cloudApi<any>('/files', { method: 'POST', form });
+      setPendingImages(prev => prev.map(p => p.localId === localId ? {
+        ...p, status: 'ready', fileId: att.id, mimeType: att.mime_type, width: att.width, height: att.height, sizeBytes: att.size_bytes, file: undefined, error: undefined,
+      } : p));
+    } catch (e) {
+      setPendingImages(prev => prev.map(p => p.localId === localId ? { ...p, status: 'error', error: errorMessage(e) } : p));
+    }
+  };
+
+  const uploadImages = (files: File[]) => {
+    if (!files.length) return;
+    setActionError('');
+    const current = pendingImagesRef.current;
+    const slots = Math.max(0, MAX_IMAGES_PER_MESSAGE - current.length);
+    if (files.length > slots) setActionError('每条消息最多添加 ' + MAX_IMAGES_PER_MESSAGE + ' 张图片。');
+    let total = current.reduce((n, p) => n + (p.status === 'ready' ? (p.sizeBytes || 0) : (p.file?.size || 0)), 0);
+    const accepted: PendingImage[] = [];
+    for (const file of files.slice(0, slots)) {
+      if (!IMAGE_MIME_TYPES.includes(file.type)) { setActionError('仅支持 PNG、JPEG、WebP、GIF 图片：' + file.name); continue; }
+      if (file.size <= 0) { setActionError('图片文件为空：' + file.name); continue; }
+      if (file.size > MAX_IMAGE_FILE_BYTES) { setActionError('图片 ' + file.name + ' 超过单张 7.5 MiB 上限。'); continue; }
+      if (total + file.size > MAX_TOTAL_IMAGE_BYTES) { setActionError('图片 ' + file.name + ' 会使本消息附件超过 32 MiB 上限。'); continue; }
+      total += file.size;
+      accepted.push({ localId: 'pending_' + Date.now().toString(36) + '_' + (++imageSequence), name: file.name, previewUrl: URL.createObjectURL(file), status: 'uploading', sizeBytes: file.size, file });
+    }
+    if (!accepted.length) return;
+    setPendingImages(prev => [...prev, ...accepted]);
+    for (const item of accepted) void uploadImage(item.localId, item.file as File, item.name);
+  };
+
+  const removeImage = (localId: string) => {
+    const found = pendingImagesRef.current.find(p => p.localId === localId);
+    if (found) releasePreview(found.previewUrl);
+    setPendingImages(prev => prev.filter(p => p.localId !== localId));
+  };
+
+  const retryImage = (localId: string) => {
+    const item = pendingImagesRef.current.find(p => p.localId === localId);
+    if (!item || !item.file || item.status === 'uploading') return;
+    setPendingImages(prev => prev.map(p => p.localId === localId ? { ...p, status: 'uploading', error: undefined } : p));
+    void uploadImage(localId, item.file, item.name);
+  };
+
+  const uploadingImages = pendingImages.some(p => p.status === 'uploading');
+
   const submit = async (override?: string) => {
     const text = (override ?? input).trim();
-    if (!text || sending || busy || cannotSend) return;
+    const ready = pendingImages.filter(p => p.status === 'ready' && p.fileId);
+    if ((!text && !ready.length) || sending || uploadingImages || busy || cannotSend) return;
+    const content: any[] = [];
+    if (text) content.push({ type: 'text', text });
+    for (const img of ready) content.push({ type: 'image', source: { type: 'file', file_id: img.fileId } });
     setSending(true); setActionError(''); stickRef.current = true;
     try {
-      const res = await cloudApi<{ data: ApiEvent[] }>('/sessions/' + id + '/events', { method: 'POST', body: { events: [{ type: 'user.message', content: [{ type: 'text', text }] }] } });
+      const res = await cloudApi<{ data: ApiEvent[] }>('/sessions/' + id + '/events', { method: 'POST', body: { events: [{ type: 'user.message', content }] } });
       setEvents(prev => mergeEvents(prev, res.data || []));
       if (override === undefined) setInput('');
+      const sent = new Set(ready.map(img => img.localId));
+      for (const img of ready) releasePreview(img.previewUrl);
+      setPendingImages(prev => prev.filter(img => !sent.has(img.localId)));
       setSession(s => s ? { ...s, status: 'running' } : s);
       void refreshQuiet();
     } catch (e) { setActionError(errorMessage(e)); }
@@ -257,7 +332,7 @@ export function useSessionController(id: string, starterPrompt: string) {
   return {
     session, events, streams, streamEntries, toolResults, hasConversation, typing,
     loading, loadError, hasMore, loadingOlder, connection,
-    input, setInput, sending, stopping, actionError,
+    input, setInput, pendingImages, uploadingImages, uploadImages, removeImage, retryImage, sending, stopping, actionError,
     archiveOpen, setArchiveOpen, archiving, renameOpen, setRenameOpen, renameValue, setRenameValue, renaming,
     scrollRef, onScroll, loadOlder, submit, stopTurn, archive, openRename, rename, copyTranscript,
   };

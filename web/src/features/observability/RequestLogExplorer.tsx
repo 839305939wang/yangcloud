@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Search } from 'lucide-react';
-import { Button, CopyButton, EmptyState, LoadingBlock, Select, Spinner, cx } from '../../components';
+import { Button, CopyButton, EmptyState, LoadingBlock, Pagination, Select, Spinner, cx } from '../../components';
 import { formatDateTime, num, shortId } from '../../util';
 import { actorLabel, fullTime, msText, statusClass } from './model';
 import { useRequestLogs } from './useObservability';
@@ -16,14 +16,16 @@ export default function RequestLogExplorer({ refreshToken, retentionDays }: { re
   const [q, setQ] = useState('');
   const [method, setMethod] = useState('');
   const [statusClassFilter, setStatusClassFilter] = useState('');
-  const [limit, setLimit] = useState(100);
-  const logs = useRequestLogs({ q, method, statusClass: statusClassFilter, limit }, refreshToken);
+  const [pageNumber, setPageNumber] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+  const logs = useRequestLogs({ q, method, statusClass: statusClassFilter, page: pageNumber, pageSize }, refreshToken);
   const page = logs.page;
+  const pagination = page?.pagination || null;
   const active = Boolean(q.trim() || method || statusClassFilter);
   const busy = logs.loading || logs.refreshing;
 
   function resetFilters(): void {
-    setQ(''); setMethod(''); setStatusClassFilter(''); setLimit(100);
+    setQ(''); setMethod(''); setStatusClassFilter(''); setPageNumber(1);
   }
 
   return (
@@ -35,10 +37,10 @@ export default function RequestLogExplorer({ refreshToken, retentionDays }: { re
       <div className="obs-log-filters" role="search" aria-label="筛选请求日志">
         <label className="obs-log-search">
           <Search size={15} aria-hidden="true" />
-          <input type="search" aria-label="搜索请求 ID、路由或错误码" placeholder="搜索请求 ID、路由或错误码…" value={q} onChange={e => setQ(e.target.value)} maxLength={120} autoComplete="off" spellCheck={false} />
+          <input type="search" aria-label="搜索请求 ID、路由或错误码" placeholder="搜索请求 ID、路由或错误码…" value={q} onChange={e => { setQ(e.target.value); setPageNumber(1); }} maxLength={120} autoComplete="off" spellCheck={false} />
         </label>
-        <div className="obs-log-filter"><span>方法</span><Select className="obs-log-select" label="按 HTTP 方法筛选" searchable={false} value={method} onChange={setMethod} options={METHOD_OPTIONS} /></div>
-        <div className="obs-log-filter"><span>状态</span><Select className="obs-log-select" label="按状态码类别筛选" searchable={false} value={statusClassFilter} onChange={setStatusClassFilter} options={STATUS_OPTIONS} /></div>
+        <div className="obs-log-filter"><span>方法</span><Select className="obs-log-select" label="按 HTTP 方法筛选" searchable={false} value={method} onChange={value => { setMethod(value); setPageNumber(1); }} options={METHOD_OPTIONS} /></div>
+        <div className="obs-log-filter"><span>状态</span><Select className="obs-log-select" label="按状态码类别筛选" searchable={false} value={statusClassFilter} onChange={value => { setStatusClassFilter(value); setPageNumber(1); }} options={STATUS_OPTIONS} /></div>
         {active ? <button type="button" className="obs-text-btn obs-clear-btn" onClick={resetFilters}>清除筛选</button> : null}
       </div>
       {logs.error ? (
@@ -50,13 +52,12 @@ export default function RequestLogExplorer({ refreshToken, retentionDays }: { re
       <div className="obs-log-summary">
         {logs.loading && !page ? <span>正在读取请求日志…</span> : page ? (
           <>
-            <span>显示 <b>{num(page.data.length)}</b> 条{page.has_more ? '（还有更多）' : ''}</span>
+            <span>本页 <b>{num(page.data.length)}</b> 条 · 共 <b>{num(pagination?.total || 0)}</b> 条匹配记录</span>
             <span>已扫描 {num(page.scanned)} 条工作区日志</span>
             <span>采样于 {formatDateTime(page.generated_at)}</span>
           </>
         ) : null}
         {busy && page ? <span className="obs-log-syncing"><Spinner size={12} /> 更新中</span> : null}
-        {page?.has_more && limit < 200 ? <button type="button" className="obs-text-btn" onClick={() => setLimit(200)}>显示更多 · 上限 200 条</button> : null}
         {active ? <span className="obs-filter-state">{active ? '筛选生效中' : ''}</span> : null}
       </div>
       <div aria-busy={busy}>
@@ -78,6 +79,7 @@ export default function RequestLogExplorer({ refreshToken, retentionDays }: { re
             </table>
           </div>
         ) : null}
+        <Pagination pagination={pagination} onPageChange={setPageNumber} onPageSizeChange={size => { setPageSize(size); setPageNumber(1); }} label="请求日志分页" />
       </div>
       <div className="obs-log-foot">
         <span>隐私边界：不记录请求体、查询字符串、Cookie 或 Authorization。</span>

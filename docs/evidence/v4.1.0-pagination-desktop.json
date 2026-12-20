@@ -1,0 +1,909 @@
+{
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "prefix": "v41-release2-desktop",
+  "generatedAt": "2026-12-20T12:27:18.722Z",
+  "routes": [
+    {
+      "route": "/",
+      "name": "overview",
+      "before": {
+        "navs": [],
+        "hash": 2128725095,
+        "mainSample": "YANGCLOUD CLOUD AGENTS 把任务交给云端， 把时间留给思考。 选择一个智能体，描述你要完成的事。YangCloud 会在隔离的云端环境中调用模型、运行工具，并把每一步实时呈现在你面前。 开始新任务 浏览场景模板 隔离沙箱 · SSE 实时事件 · 可续传 >_ v2.6.0 crash recove",
+        "mainLength": 1406,
+        "docW": 1440,
+        "innerW": 1440
+      },
+      "navs": [],
+      "issues": []
+    },
+    {
+      "route": "/templates",
+      "name": "templates",
+      "before": {
+        "navs": [
+          {
+            "label": "场景模板列表分页",
+            "summary": "第 1 / 1 页 · 共 9 条",
+            "pageSize": "每页显示条数",
+            "buttons": [
+              {
+                "name": "每页显示条数",
+                "current": null,
+                "disabled": false,
+                "w": 112,
+                "h": 34
+              },
+              {
+                "name": "上一页",
+                "current": null,
+                "disabled": true,
+                "w": 73,
+                "h": 32
+              },
+              {
+                "name": "第 1 页",
+                "current": "page",
+                "disabled": false,
+                "w": 32,
+                "h": 32
+              },
+              {
+                "name": "下一页",
+                "current": null,
+                "disabled": true,
+                "w": 73,
+                "h": 32
+              }
+            ]
+          }
+        ],
+        "hash": 3837095928,
+        "mainSample": "SCENARIO LIBRARY 场景模板 从经过设计的工作流出发，而不是面对一张空白页。每个模板都会在你的工作区里创建一个可编辑的专属智能体，并准备好第一项真实任务。 刷新目录 精选工作流 · 9 个场景 · v2026-12-20.1 把成熟的做事方法，交给你的智能体。 提示词、工具权限、步骤与交付物都已写进模板—",
+        "mainLength": 3745,
+        "docW": 1440,
+        "innerW": 1440
+      },
+      "navs": [
+        {
+          "label": "场景模板列表分页",
+          "initial": "第 1 / 1 页 · 共 9 条",
+          "pageSize": "每页显示条数",
+          "totalPages": 1,
+          "next": null,
+          "back": null,
+          "select": null
+        }
+      ],
+      "issues": []
+    },
+    {
+      "route": "/agents",
+      "name": "agents",
+      "before": {
+        "navs": [
+          {
+            "label": "智能体列表分页",
+            "summary": "第 1 / 1 页 · 共 11 条",
+            "pageSize": "每页显示条数",
+            "buttons": [
+              {
+                "name": "每页显示条数",
+                "current": null,
+                "disabled": false,
+                "w": 112,
+                "h": 34
+              },
+              {
+                "name": "上一页",
+                "current": null,
+                "disabled": true,
+                "w": 73,
+                "h": 32
+              },
+              {
+                "name": "第 1 页",
+                "current": "page",
+                "disabled": false,
+                "w": 32,
+                "h": 32
+              },
+              {
+                "name": "下一页",
+                "current": null,
+                "disabled": true,
+                "w": 73,
+                "h": 32
+              }
+            ]
+          }
+        ],
+        "hash": 2653913986,
+        "mainSample": "AGENT STUDIO 智能体 为不同任务配置专属的云端工程师：选择模型、编写系统提示词、决定它可以使用的工具。 新建智能体 运行中 11 已归档 0 全部 11 v1 v2.6.0 crash recovery drill V26DRILL_mxvj9ztu 真实宿主 SIGKILL 与沙箱卷抢救验收智能体 Dee",
+        "mainLength": 1416,
+        "docW": 1440,
+        "innerW": 1440
+      },
+      "navs": [
+        {
+          "label": "智能体列表分页",
+          "initial": "第 1 / 1 页 · 共 11 条",
+          "pageSize": "每页显示条数",
+          "totalPages": 1,
+          "next": null,
+          "back": null,
+          "select": null
+        }
+      ],
+      "issues": []
+    },
+    {
+      "route": "/sessions",
+      "name": "sessions",
+      "before": {
+        "navs": [
+          {
+            "label": "会话列表分页",
+            "summary": "第 1 / 2 页 · 共 14 条",
+            "pageSize": "每页显示条数",
+            "buttons": [
+              {
+                "name": "每页显示条数",
+                "current": null,
+                "disabled": false,
+                "w": 112,
+                "h": 34
+              },
+              {
+                "name": "上一页",
+                "current": null,
+                "disabled": true,
+                "w": 73,
+                "h": 32
+              },
+              {
+                "name": "第 1 页",
+                "current": "page",
+                "disabled": false,
+                "w": 32,
+                "h": 32
+              },
+              {
+                "name": "第 2 页",
+                "current": null,
+                "disabled": false,
+                "w": 32,
+                "h": 32
+              },
+              {
+                "name": "下一页",
+                "current": null,
+                "disabled": false,
+                "w": 73,
+                "h": 32
+              }
+            ]
+          }
+        ],
+        "hash": 1759947066,
+        "mainSample": "CONVERSATIONS 会话 给智能体一个任务，它会读取上下文、调用工具，在独立沙箱中把事情做完。 刷新 新建会话 全部 14 运行中 0 空闲 14 已归档 0 会话 状态 Credits Tokens 最近更新 v2.9.0 控制台终端 · 真实沙箱验收 全栈工程师 DeepSeek V4.1 Flash 12",
+        "mainLength": 1352,
+        "docW": 1440,
+        "innerW": 1440
+      },
+      "navs": [
+        {
+          "label": "会话列表分页",
+          "initial": "第 1 / 2 页 · 共 14 条",
+          "pageSize": "每页显示条数",
+          "totalPages": 2,
+          "next": {
+            "summary": "第 2 / 2 页 · 共 14 条",
+            "current": "第 2 页",
+            "mainChanged": true,
+            "mainSample": "CONVERSATIONS 会话 给智能体一个任务，它会读取上下文、调用工具，在独立沙箱中把事情做完。 刷新 新建会话 全部 14 运行中 0 空闲 14 已归档 0 会话 状态 Credits Tokens 最近更新 项目推进经理 · 官网发布验收 项目推进经理 · 官网发布验收 DeepSeek V4.1 Flas"
+          },
+          "back": {
+            "summary": "第 1 / 2 页 · 共 14 条",
+            "restored": true
+          },
+          "select": null
+        }
+      ],
+      "issues": []
+    },
+    {
+      "route": "/deployments",
+      "name": "deployments",
+      "before": {
+        "navs": [],
+        "hash": 1730039110,
+        "mainSample": "AUTOMATION 部署 把一条任务交给智能体，让它按计划自动开始新的会话。每次运行都会创建独立 Session，保留完整的执行记录。 刷新 新建部署 定时调度由 YangCloud 服务进程每 20 秒检查一次，仅在服务运行时生效。最小间隔 1 分钟。部署目前支持固定间隔，不支持复杂的 cron 表达式。 还没有部",
+        "mainLength": 211,
+        "docW": 1440,
+        "innerW": 1440
+      },
+      "navs": [],
+      "issues": []
+    },
+    {
+      "route": "/environments",
+      "name": "environments",
+      "before": {
+        "navs": [
+          {
+            "label": "环境列表分页",
+            "summary": "第 1 / 1 页 · 共 3 条",
+            "pageSize": "每页显示条数",
+            "buttons": [
+              {
+                "name": "每页显示条数",
+                "current": null,
+                "disabled": false,
+                "w": 112,
+                "h": 34
+              },
+              {
+                "name": "上一页",
+                "current": null,
+                "disabled": true,
+                "w": 73,
+                "h": 32
+              },
+              {
+                "name": "第 1 页",
+                "current": "page",
+                "disabled": false,
+                "w": 32,
+                "h": 32
+              },
+              {
+                "name": "下一页",
+                "current": null,
+                "disabled": true,
+                "w": 73,
+                "h": 32
+              }
+            ]
+          }
+        ],
+        "hash": 1907744623,
+        "mainSample": "RUNTIME 环境 定义每个会话的沙箱资源、系统与语言依赖，以及初始化/启动脚本。工作目录为 /data，环境在容器首次创建或重建时自动准备。 刷新 新建环境 环境镜像需要在本机已有 Docker 镜像。默认镜像 yangcloud-sandbox:latest 可使用项目根目录的 pnpm run sandbox ",
+        "mainLength": 698,
+        "docW": 1440,
+        "innerW": 1440
+      },
+      "navs": [
+        {
+          "label": "环境列表分页",
+          "initial": "第 1 / 1 页 · 共 3 条",
+          "pageSize": "每页显示条数",
+          "totalPages": 1,
+          "next": null,
+          "back": null,
+          "select": null
+        }
+      ],
+      "issues": []
+    },
+    {
+      "route": "/files",
+      "name": "files",
+      "before": {
+        "navs": [
+          {
+            "label": "工作区文件分页",
+            "summary": "第 1 / 1 页 · 共 2 条",
+            "pageSize": "每页显示条数",
+            "buttons": [
+              {
+                "name": "每页显示条数",
+                "current": null,
+                "disabled": false,
+                "w": 112,
+                "h": 34
+              },
+              {
+                "name": "上一页",
+                "current": null,
+                "disabled": true,
+                "w": 73,
+                "h": 32
+              },
+              {
+                "name": "第 1 页",
+                "current": "page",
+                "disabled": false,
+                "w": 32,
+                "h": 32
+              },
+              {
+                "name": "下一页",
+                "current": null,
+                "disabled": true,
+                "w": 73,
+                "h": 32
+              }
+            ]
+          }
+        ],
+        "hash": 3694450293,
+        "mainSample": "WORKSPACE 文件 浏览器里的实际工作区。智能体在 /data 中生成、修改的文件会持久保存在本机，沙箱停止后仍可查看。 刷新 新建文件 工作区 v2.9.0 控制台终端 · 真实沙箱验收 · fe435e 全栈工程师 · 2 小时前 更新 console-terminal-v29-host.txt TXT co",
+        "mainLength": 271,
+        "docW": 1440,
+        "innerW": 1440
+      },
+      "navs": [
+        {
+          "label": "工作区文件分页",
+          "initial": "第 1 / 1 页 · 共 2 条",
+          "pageSize": "每页显示条数",
+          "totalPages": 1,
+          "next": null,
+          "back": null,
+          "select": null
+        }
+      ],
+      "issues": []
+    },
+    {
+      "route": "/skills",
+      "name": "skills",
+      "before": {
+        "navs": [
+          {
+            "label": "技能列表分页",
+            "summary": "第 1 / 1 页 · 共 4 条",
+            "pageSize": "每页显示条数",
+            "buttons": [
+              {
+                "name": "每页显示条数",
+                "current": null,
+                "disabled": false,
+                "w": 112,
+                "h": 34
+              },
+              {
+                "name": "上一页",
+                "current": null,
+                "disabled": true,
+                "w": 73,
+                "h": 32
+              },
+              {
+                "name": "第 1 页",
+                "current": "page",
+                "disabled": false,
+                "w": 32,
+                "h": 32
+              },
+              {
+                "name": "下一页",
+                "current": null,
+                "disabled": true,
+                "w": 73,
+                "h": 32
+              }
+            ]
+          }
+        ],
+        "hash": 2027253341,
+        "mainSample": "CAPABILITIES 技能 用 SKILL.md 固化领域方法，按版本快照管理，再由模型在任务需要时通过 Skill 工具按需激活。 新建技能 技能总数 4 已启用 4 已绑定智能体 4 全部 已启用 已停用 沙箱验收流程 · v2.4 最新版本 …894000 · 更新于 6 小时前 已启用 sandbox-pr",
+        "mainLength": 1520,
+        "docW": 1440,
+        "innerW": 1440
+      },
+      "navs": [
+        {
+          "label": "技能列表分页",
+          "initial": "第 1 / 1 页 · 共 4 条",
+          "pageSize": "每页显示条数",
+          "totalPages": 1,
+          "next": null,
+          "back": null,
+          "select": null
+        }
+      ],
+      "issues": []
+    },
+    {
+      "route": "/memory",
+      "name": "memory",
+      "before": {
+        "navs": [
+          {
+            "label": "记忆库列表分页",
+            "summary": "第 1 / 1 页 · 共 1 条",
+            "pageSize": "每页显示条数",
+            "buttons": [
+              {
+                "name": "每页显示条数",
+                "current": null,
+                "disabled": false,
+                "w": 112,
+                "h": 34
+              },
+              {
+                "name": "上一页",
+                "current": null,
+                "disabled": true,
+                "w": 73,
+                "h": 32
+              },
+              {
+                "name": "第 1 页",
+                "current": "page",
+                "disabled": false,
+                "w": 32,
+                "h": 32
+              },
+              {
+                "name": "下一页",
+                "current": null,
+                "disabled": true,
+                "w": 73,
+                "h": 32
+              }
+            ]
+          },
+          {
+            "label": "记忆条目列表分页",
+            "summary": "第 1 / 1 页 · 共 2 条",
+            "pageSize": "每页显示条数",
+            "buttons": [
+              {
+                "name": "每页显示条数",
+                "current": null,
+                "disabled": false,
+                "w": 112,
+                "h": 34
+              },
+              {
+                "name": "上一页",
+                "current": null,
+                "disabled": true,
+                "w": 73,
+                "h": 32
+              },
+              {
+                "name": "第 1 页",
+                "current": "page",
+                "disabled": false,
+                "w": 32,
+                "h": 32
+              },
+              {
+                "name": "下一页",
+                "current": null,
+                "disabled": true,
+                "w": 73,
+                "h": 32
+              }
+            ]
+          }
+        ],
+        "hash": 1653926592,
+        "mainSample": "LONG-TERM CONTEXT 记忆 把长期偏好、项目约定和可靠事实保存下来。会话绑定记忆库后，这些内容会被带入智能体的上下文。 新建记忆库 一条记忆是一段自然语言文本。会话挂载记忆库后，其中的内容会在每次组织上下文时注入，不需要重新说明。 记忆库 1 个人偏好 2 条记忆 · 23 小时前 2 第 1 / 1 页",
+        "mainLength": 376,
+        "docW": 1440,
+        "innerW": 1440
+      },
+      "navs": [
+        {
+          "label": "记忆库列表分页",
+          "initial": "第 1 / 1 页 · 共 1 条",
+          "pageSize": "每页显示条数",
+          "totalPages": 1,
+          "next": null,
+          "back": null,
+          "select": null
+        },
+        {
+          "label": "记忆条目列表分页",
+          "initial": "第 1 / 1 页 · 共 2 条",
+          "pageSize": "每页显示条数",
+          "totalPages": 1,
+          "next": null,
+          "back": null,
+          "select": null
+        }
+      ],
+      "issues": []
+    },
+    {
+      "route": "/api-keys",
+      "name": "api-keys",
+      "before": {
+        "navs": [
+          {
+            "label": "API Keys 列表分页",
+            "summary": "第 1 / 1 页 · 共 1 条",
+            "pageSize": "每页显示条数",
+            "buttons": [
+              {
+                "name": "每页显示条数",
+                "current": null,
+                "disabled": false,
+                "w": 112,
+                "h": 34
+              },
+              {
+                "name": "上一页",
+                "current": null,
+                "disabled": true,
+                "w": 73,
+                "h": 32
+              },
+              {
+                "name": "第 1 页",
+                "current": "page",
+                "disabled": false,
+                "w": 32,
+                "h": 32
+              },
+              {
+                "name": "下一页",
+                "current": null,
+                "disabled": true,
+                "w": 73,
+                "h": 32
+              }
+            ]
+          }
+        ],
+        "hash": 4218712072,
+        "mainSample": "ACCESS API Keys 通过公开的 Cloud Agents API 操作你的 Agent 与 Session。密钥只在创建时显示一次；本服务只保存哈希。 新建 API Key 像调用云端 API 一样使用 在脚本、CI 或自己的应用中通过 Authorization: Bearer 请求头访问 /api/v1",
+        "mainLength": 789,
+        "docW": 1440,
+        "innerW": 1440
+      },
+      "navs": [
+        {
+          "label": "API Keys 列表分页",
+          "initial": "第 1 / 1 页 · 共 1 条",
+          "pageSize": "每页显示条数",
+          "totalPages": 1,
+          "next": null,
+          "back": null,
+          "select": null
+        }
+      ],
+      "issues": []
+    },
+    {
+      "route": "/webhooks",
+      "name": "webhooks",
+      "before": {
+        "navs": [],
+        "hash": 2335197259,
+        "mainSample": "EXTENSIBILITY Webhooks 订阅智能体与 Session 生命周期变化，异步通知你的服务。用事件驱动自动化，而不是不断轮询。 刷新 新建 Webhook 出站投递已启用。 事件进入持久化 outbox，每个订阅端点独立重试，最多 3 次尝试；响应、耗时与错误逐次记录。默认阻止回环与内网地址，防止 SS",
+        "mainLength": 943,
+        "docW": 1440,
+        "innerW": 1440
+      },
+      "navs": [],
+      "issues": []
+    },
+    {
+      "route": "/models",
+      "name": "models",
+      "before": {
+        "navs": [
+          {
+            "label": "模型目录分页",
+            "summary": "第 1 / 4 页 · 共 40 条",
+            "pageSize": "每页显示条数",
+            "buttons": [
+              {
+                "name": "每页显示条数",
+                "current": null,
+                "disabled": false,
+                "w": 112,
+                "h": 34
+              },
+              {
+                "name": "上一页",
+                "current": null,
+                "disabled": true,
+                "w": 73,
+                "h": 32
+              },
+              {
+                "name": "第 1 页",
+                "current": "page",
+                "disabled": false,
+                "w": 32,
+                "h": 32
+              },
+              {
+                "name": "第 2 页",
+                "current": null,
+                "disabled": false,
+                "w": 32,
+                "h": 32
+              },
+              {
+                "name": "第 3 页",
+                "current": null,
+                "disabled": false,
+                "w": 32,
+                "h": 32
+              },
+              {
+                "name": "第 4 页",
+                "current": null,
+                "disabled": false,
+                "w": 32,
+                "h": 32
+              },
+              {
+                "name": "下一页",
+                "current": null,
+                "disabled": false,
+                "w": 73,
+                "h": 32
+              }
+            ]
+          }
+        ],
+        "hash": 1573253608,
+        "mainSample": "MODELS 模型 你的模型目录，来自服务端实时获取的 OpenCode Go 目录与 DeepSeek 官方接入。智能体可按模型能力、成本和任务需要自由选择。 刷新模型目录 OpenCode Go 已连接 一个 API Key 调用全部 OpenCode Go 模型。 https://opencode.ai/infe",
+        "mainLength": 1302,
+        "docW": 1440,
+        "innerW": 1440
+      },
+      "navs": [
+        {
+          "label": "模型目录分页",
+          "initial": "第 1 / 4 页 · 共 40 条",
+          "pageSize": "每页显示条数",
+          "totalPages": 4,
+          "next": {
+            "summary": "第 2 / 4 页 · 共 40 条",
+            "current": "第 2 页",
+            "mainChanged": true,
+            "mainSample": "MODELS 模型 你的模型目录，来自服务端实时获取的 OpenCode Go 目录与 DeepSeek 官方接入。智能体可按模型能力、成本和任务需要自由选择。 刷新模型目录 OpenCode Go 已连接 一个 API Key 调用全部 OpenCode Go 模型。 https://opencode.ai/infe"
+          },
+          "back": {
+            "summary": "第 1 / 4 页 · 共 40 条",
+            "restored": true
+          },
+          "select": null
+        }
+      ],
+      "issues": []
+    },
+    {
+      "route": "/usage",
+      "name": "usage",
+      "before": {
+        "navs": [
+          {
+            "label": "按模型统计分页",
+            "summary": "第 1 / 1 页 · 共 3 条",
+            "pageSize": "每页显示条数",
+            "buttons": [
+              {
+                "name": "每页显示条数",
+                "current": null,
+                "disabled": false,
+                "w": 112,
+                "h": 34
+              },
+              {
+                "name": "上一页",
+                "current": null,
+                "disabled": true,
+                "w": 73,
+                "h": 32
+              },
+              {
+                "name": "第 1 页",
+                "current": "page",
+                "disabled": false,
+                "w": 32,
+                "h": 32
+              },
+              {
+                "name": "下一页",
+                "current": null,
+                "disabled": true,
+                "w": 73,
+                "h": 32
+              }
+            ]
+          },
+          {
+            "label": "调用明细分页",
+            "summary": "第 1 / 6 页 · 共 106 条",
+            "pageSize": "每页显示条数",
+            "buttons": [
+              {
+                "name": "每页显示条数",
+                "current": null,
+                "disabled": false,
+                "w": 112,
+                "h": 34
+              },
+              {
+                "name": "上一页",
+                "current": null,
+                "disabled": true,
+                "w": 73,
+                "h": 32
+              },
+              {
+                "name": "第 1 页",
+                "current": "page",
+                "disabled": false,
+                "w": 32,
+                "h": 32
+              },
+              {
+                "name": "第 2 页",
+                "current": null,
+                "disabled": false,
+                "w": 32,
+                "h": 32
+              },
+              {
+                "name": "第 3 页",
+                "current": null,
+                "disabled": false,
+                "w": 32,
+                "h": 32
+              },
+              {
+                "name": "第 4 页",
+                "current": null,
+                "disabled": false,
+                "w": 32,
+                "h": 32
+              },
+              {
+                "name": "第 5 页",
+                "current": null,
+                "disabled": false,
+                "w": 32,
+                "h": 32
+              },
+              {
+                "name": "第 6 页",
+                "current": null,
+                "disabled": false,
+                "w": 32,
+                "h": 32
+              },
+              {
+                "name": "下一页",
+                "current": null,
+                "disabled": false,
+                "w": 73,
+                "h": 32
+              }
+            ]
+          }
+        ],
+        "hash": 1355152336,
+        "mainSample": "USAGE 用量与成本 每次模型调用完成后写入的不可变账本。数据保存在本机，不依赖外部计费后台。 刷新 Credits 口径：按模型调用返回的 OpenCode Go 列表成本（USD）折算，1 credit = $0.01。DeepSeek 官方接入为目录估算价。它是本机账本视图，不等于服务商实际账单；Session",
+        "mainLength": 4293,
+        "docW": 1440,
+        "innerW": 1440
+      },
+      "navs": [
+        {
+          "label": "按模型统计分页",
+          "initial": "第 1 / 1 页 · 共 3 条",
+          "pageSize": "每页显示条数",
+          "totalPages": 1,
+          "next": null,
+          "back": null,
+          "select": null
+        },
+        {
+          "label": "调用明细分页",
+          "initial": "第 1 / 6 页 · 共 106 条",
+          "pageSize": "每页显示条数",
+          "totalPages": 6,
+          "next": {
+            "summary": "第 2 / 6 页 · 共 106 条",
+            "current": "第 2 页",
+            "mainChanged": true,
+            "mainSample": "USAGE 用量与成本 每次模型调用完成后写入的不可变账本。数据保存在本机，不依赖外部计费后台。 刷新 Credits 口径：按模型调用返回的 OpenCode Go 列表成本（USD）折算，1 credit = $0.01。DeepSeek 官方接入为目录估算价。它是本机账本视图，不等于服务商实际账单；Session"
+          },
+          "back": {
+            "summary": "第 1 / 6 页 · 共 106 条",
+            "restored": true
+          },
+          "select": null
+        }
+      ],
+      "issues": []
+    },
+    {
+      "route": "/observability",
+      "name": "observability",
+      "before": {
+        "navs": [
+          {
+            "label": "请求日志分页",
+            "summary": "第 1 / 405 页 · 共 8,085 条",
+            "pageSize": "每页显示条数",
+            "buttons": [
+              {
+                "name": "每页显示条数",
+                "current": null,
+                "disabled": false,
+                "w": 112,
+                "h": 34
+              },
+              {
+                "name": "上一页",
+                "current": null,
+                "disabled": true,
+                "w": 73,
+                "h": 32
+              },
+              {
+                "name": "第 1 页",
+                "current": "page",
+                "disabled": false,
+                "w": 32,
+                "h": 32
+              },
+              {
+                "name": "第 2 页",
+                "current": null,
+                "disabled": false,
+                "w": 32,
+                "h": 32
+              },
+              {
+                "name": "第 405 页",
+                "current": null,
+                "disabled": false,
+                "w": 40,
+                "h": 32
+              },
+              {
+                "name": "下一页",
+                "current": null,
+                "disabled": false,
+                "w": 73,
+                "h": 32
+              }
+            ]
+          }
+        ],
+        "hash": 234698336,
+        "mainSample": "OBSERVABILITY 系统可观测 从请求、错误到运行态和进程健康：用同一条关联 ID 看清每一次调用。 刷新采样 LIVE SYSTEM HEALTH 系统运行正常 数据库与请求日志探针全部通过；指标直接来自真实请求日志与运行时。 数据库探针 正常 SQLite 连通性与查询延迟 SQLite SELECT 1 ",
+        "mainLength": 3737,
+        "docW": 1440,
+        "innerW": 1440
+      },
+      "navs": [
+        {
+          "label": "请求日志分页",
+          "initial": "第 1 / 405 页 · 共 8,085 条",
+          "pageSize": "每页显示条数",
+          "totalPages": 405,
+          "next": {
+            "summary": "第 2 / 405 页 · 共 8,086 条",
+            "current": "第 2 页",
+            "mainChanged": true,
+            "mainSample": "OBSERVABILITY 系统可观测 从请求、错误到运行态和进程健康：用同一条关联 ID 看清每一次调用。 刷新采样 LIVE SYSTEM HEALTH 系统运行正常 数据库与请求日志探针全部通过；指标直接来自真实请求日志与运行时。 数据库探针 正常 SQLite 连通性与查询延迟 SQLite SELECT 1 "
+          },
+          "back": {
+            "summary": "第 1 / 405 页 · 共 8,088 条",
+            "restored": false
+          },
+          "select": null
+        }
+      ],
+      "issues": []
+    }
+  ]
+}

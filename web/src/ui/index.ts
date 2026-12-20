@@ -9,3 +9,4 @@ export * from './Feedback';
 export * from './PageHeader';
 export * from './Copy';
 export * from './Select';
+export * from './Pagination';

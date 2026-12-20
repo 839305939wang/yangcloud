@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { AlertCircle, Check, Copy, KeyRound, Plus, ShieldCheck, Terminal, Trash2 } from 'lucide-react';
 import { consoleApi, errorMessage } from '../api';
 import { useApp } from '../store';
-import type { ApiKeyRow } from '../types';
-import { Button, CodeBlock, ConfirmModal, CopyButton, EmptyState, Field, LoadingBlock, Modal, PageHeader, Pill } from '../components';
+import type { ApiKeyRow, PageResponse } from '../types';
+import { Button, CodeBlock, ConfirmModal, CopyButton, EmptyState, Field, LoadingBlock, Modal, PageHeader, Pagination, Pill, usePagedQuery } from '../components';
 import { copyText, formatDateTime, timeAgo } from '../util';
 
 const CURL_SAMPLE = [
@@ -14,9 +14,11 @@ const CURL_SAMPLE = [
 
 export default function ApiKeysPage() {
   const { toast } = useApp();
-  const [keys, setKeys] = useState<ApiKeyRow[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const paged = usePagedQuery<ApiKeyRow>((page, size, signal) => consoleApi<PageResponse<ApiKeyRow>>('/api-keys?page=' + page + '&page_size=' + size, { signal }), [], 10);
+  const keys = paged.data;
+  const loading = paged.loading && !paged.response;
+  const error = paged.error;
+  const total = paged.response?.pagination.total ?? 0;
   const [name, setName] = useState('');
   const [createOpen, setCreateOpen] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -29,20 +31,17 @@ export default function ApiKeysPage() {
   const [deleting, setDeleting] = useState(false);
   const createTriggerRef = useRef<HTMLButtonElement>(null);
 
-  async function load(): Promise<void> { setLoading(true); try { const res = await consoleApi<{ data: ApiKeyRow[] }>('/api-keys'); setKeys(res.data || []); setError(''); } catch (e) { setError(errorMessage(e)); } finally { setLoading(false); } }
-  useEffect(() => { void load(); }, []);
-
   function openCreate() { setName(''); setCreateError(''); setCreateOpen(true); }
   async function create(): Promise<void> {
     if (!name.trim()) { setCreateError('请给这个 API Key 起个名字，例如「本地脚本」或「自动化集成」。'); return; }
     setCreating(true); setCreateError('');
-    try { const res = await consoleApi<{ data: ApiKeyRow; token: string }>('/api-keys', { method: 'POST', body: { name: name.trim() } }); setKeys(k => [res.data, ...k]); setCreateOpen(false); setCloseTokenOpen(false); setNewToken(res.token); setCreatedName(res.data.name); setCopiedToken(false); toast('API Key 已创建，请立即保存'); }
+    try { const res = await consoleApi<{ data: ApiKeyRow; token: string }>('/api-keys', { method: 'POST', body: { name: name.trim() } }); setCreateOpen(false); setCloseTokenOpen(false); setNewToken(res.token); setCreatedName(res.data.name); setCopiedToken(false); toast('API Key 已创建，请立即保存'); paged.reload(); }
     catch (e) { setCreateError(errorMessage(e)); } finally { setCreating(false); }
   }
   function requestCloseToken(): void { if (newToken) setCloseTokenOpen(true); }
   function closeToken(): void { setCloseTokenOpen(false); setNewToken(''); setCopiedToken(false); }
   async function copyNew(): Promise<void> { try { if (await copyText(newToken)) { setCopiedToken(true); toast('已复制完整 API Key'); } } catch { toast('复制失败，请手动选择并复制', 'error'); } }
-  async function remove(): Promise<void> { if (!deleteTarget) return; setDeleting(true); try { await consoleApi('/api-keys/' + encodeURIComponent(deleteTarget.id), { method: 'DELETE' }); setKeys(k => k.filter(x => x.id !== deleteTarget.id)); toast('API Key 已撤销'); setDeleteTarget(null); } catch (e) { toast(errorMessage(e), 'error'); } finally { setDeleting(false); } }
+  async function remove(): Promise<void> { if (!deleteTarget) return; setDeleting(true); try { await consoleApi('/api-keys/' + encodeURIComponent(deleteTarget.id), { method: 'DELETE' }); toast('API Key 已撤销'); setDeleteTarget(null); paged.reload(); } catch (e) { toast(errorMessage(e), 'error'); } finally { setDeleting(false); } }
 
   const endpoint = (typeof window !== 'undefined' ? window.location.origin : '') + '/api/v1/cloud';
   return (
@@ -53,10 +52,11 @@ export default function ApiKeysPage() {
         <section className="card keys-endpoint-card"><div className="eyebrow">BASE URL</div><CodeBlock code={endpoint} /><div className="keys-endpoint-meta"><Pill tone="green">Bearer Token</Pill><Pill tone="slate">Cloud API v1</Pill></div></section>
       </div>
 
-      <section className="card keys-table-card"><div className="section-head"><div><div className="eyebrow">WORKSPACE KEYS</div><h2>已创建的密钥</h2></div><span className="muted-text">{keys.length} 个</span></div>
-        {loading ? <LoadingBlock label="正在读取 API Keys…" /> : error ? <EmptyState icon={<AlertCircle size={26} />} title="无法读取 API Keys" description={error} action={<Button onClick={() => void load()}>重试</Button>} /> : keys.length === 0 ? <EmptyState icon={<KeyRound size={28} />} title="还没有 API Key" description="创建一个密钥后，就可以在终端、脚本或外部集成中调用本服务。" action={<Button variant="primary" onClick={openCreate}><Plus size={15} /> 新建第一个 API Key</Button>} /> : (
+      <section className="card keys-table-card"><div className="section-head"><div><div className="eyebrow">WORKSPACE KEYS</div><h2>已创建的密钥</h2></div><span className="muted-text">{total} 个</span></div>
+        {loading ? <LoadingBlock label="正在读取 API Keys…" /> : error ? <EmptyState icon={<AlertCircle size={26} />} title="无法读取 API Keys" description={error} action={<Button onClick={paged.reload}>重试</Button>} /> : keys.length === 0 ? <EmptyState icon={<KeyRound size={28} />} title="还没有 API Key" description="创建一个密钥后，就可以在终端、脚本或外部集成中调用本服务。" action={<Button variant="primary" onClick={openCreate}><Plus size={15} /> 新建第一个 API Key</Button>} /> : (
           <div className="table-wrap" role="region" aria-label="API Keys 列表，可横向滚动" tabIndex={0}><table className="data-table keys-table"><thead><tr><th scope="col">名称</th><th scope="col">密钥</th><th scope="col">创建时间</th><th scope="col">最近使用</th><th scope="col" className="align-right">操作</th></tr></thead><tbody>{keys.map(k => <tr key={k.id}><td><div className="key-name"><span className="key-icon"><KeyRound size={14} /></span>{k.name}</div></td><td><code className="masked-key">{k.prefix}…{k.last4}</code></td><td>{formatDateTime(k.created_at)}</td><td>{k.last_used_at ? timeAgo(k.last_used_at) : <span className="muted-text">尚未使用</span>}</td><td className="align-right"><button type="button" className="icon-btn danger" aria-label={'撤销 ' + k.name} onClick={() => setDeleteTarget(k)}><Trash2 size={15} /></button></td></tr>)}</tbody></table></div>
         )}
+        <Pagination pagination={paged.pagination} onPageChange={paged.setPage} onPageSizeChange={paged.setPageSize} label="API Keys 列表分页" />
       </section>
 
       <section className="card keys-sample-card"><div className="section-head"><div><div className="eyebrow">QUICK TEST</div><h2>用 curl 验证</h2></div><CopyButton text={CURL_SAMPLE} label="复制 cURL" /></div><p>把刚保存的 Key 放进环境变量 <code>YANGCLOUD_API_KEY</code>，然后列出会话：</p><CodeBlock code={CURL_SAMPLE} label="bash" /><p className="aside-note">控制台本身通过同源会话 Cookie 访问；外部调用请使用上面生成的 API Key。接口使用 YangCloud 自己的路径、错误信封与分页约定；完整字段与示例见 API 参考。</p></section>

@@ -1,12 +1,22 @@
 # 证据图库
 
-> 2026-12-20 · v4.0.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-20 · v4.1.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **77 件原始证据 = 42 PNG + 17 JPEG + 18 JSON**；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **84 件原始证据 = 42 PNG + 19 JPEG + 23 JSON**；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.0.0 独立品牌发布（真实 Chrome + 构建/源树扫描）
+## v4.1.0 控制台统一分页（最终构建，真实 Chrome 操作）
+
+| 证据 | 观察 |
+|---|---|
+| [桌面分页交互 JSON](../evidence/v4.1.0-pagination-desktop.json) · [手机分页交互 JSON](../evidence/v4.1.0-pagination-mobile.json) | 最终生产构建 1440×900 与 390×844：14 个含集合路由，脚本问题 0、外层溢出 0。逐页实际点下一页/上一页：会话 14 条、模型 40 条、用量明细 106 条均页码与内容变化并能返回；单页集合显示 1/1；总览/空列表无空壳分页器 |
+| [页大小实测 JSON](../evidence/v4.1.0-pagination-sizing.json) · [桌面用量页](../evidence/v4.1.0-pagination-usage-desktop.jpg) · [手机用量页](../evidence/v4.1.0-pagination-usage-mobile.jpg) | 真实点击自绘 Select：Agents 10 条/页→第 1/2 页共 11 条；用量 50 条/页→第 1/3 页共 106 条。截图分别为 1440×900 与 390×844：摘要、上一页/下一页、当前页与真实账本同屏；手机箭头不再独占一行，观测表格自身横向滚动 |
+| [桌面 axe](../evidence/v4.1.0-axe-desktop.json) · [手机 axe](../evidence/v4.1.0-axe-mobile.json) | 各 18 路由 axe-core 4.10.2 violations 0；color-contrast 仍 incomplete（桌面 113/手机 343 节点），不视为通过。真实探针访问期间请求日志持续增长，观测页总数会随之变化；不是跨请求快照证明 |
+
+*范围：分页是控制台查询/展示能力，不新增数据库表、依赖或运行时语义，旧 Cloud offset 接口未改。真实浏览器只覆盖本机一个 Chrome 与这两个视口；自动分页契约/verify 结果见[验收报告](./acceptance-report.md)。*
+
+## v4.0.0 独立品牌发布（历史，真实 Chrome + 构建/源树扫描）
 
 | 证据 | 观察 |
 |---|---|

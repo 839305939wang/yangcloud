@@ -3,7 +3,7 @@ import { AlertTriangle, BrainCircuit, Check, CheckCircle2, Cpu, Eye, RefreshCw, 
 import { consoleApi, errorMessage } from '../api';
 import { useApp } from '../store';
 import type { ModelInfo, Provider } from '../types';
-import { Button, EmptyState, PageHeader, Pill, cx } from '../components';
+import { Button, EmptyState, PageHeader, Pagination, Pill, clientPage, cx } from '../components';
 import { formatDateTime, num } from '../util';
 
 type ModelsResponse = { models: ModelInfo[]; refreshed_at: number | string; live: boolean; note: string; providers: Provider[] };
@@ -23,6 +23,8 @@ export default function ModelsPage() {
   const [query, setQuery] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   useEffect(() => { if (!boot) return; setLive({ models: boot.models, refreshed_at: boot.models_meta.refreshed_at, live: boot.models_meta.live, note: boot.models_meta.note, providers: boot.providers }); }, [boot]);
 
@@ -38,10 +40,14 @@ export default function ModelsPage() {
     if (query.trim()) { const q = query.trim().toLowerCase(); return (m.name + ' ' + m.model_key + ' ' + (m.family || '') + ' ' + (m.description || '')).toLowerCase().includes(q); }
     return true;
   }), [models, provider, filter, query]);
+  const visiblePage = clientPage(visible, page, pageSize);
+  function chooseProvider(next: string): void { setProvider(next); setPage(1); }
+  function chooseFilter(next: Filter): void { setFilter(next); setPage(1); }
+  function chooseQuery(next: string): void { setQuery(next); setPage(1); }
 
   async function refresh() {
     setRefreshing(true);
-    try { const res = await consoleApi<ModelsResponse>('/models/refresh', { method: 'POST' }); setLive(res); setProvider('all'); toast('模型目录已刷新'); await refreshBoot(); }
+    try { const res = await consoleApi<ModelsResponse>('/models/refresh', { method: 'POST' }); setLive(res); chooseProvider('all'); toast('模型目录已刷新'); await refreshBoot(); }
     catch (e) { toast('刷新失败：' + errorMessage(e), 'error'); }
     finally { setRefreshing(false); }
   }
@@ -54,23 +60,23 @@ export default function ModelsPage() {
       </div>
 
       <div className="model-summary-row">
-        <button type="button" className={cx('model-summary', filter === 'all' && 'active')} onClick={() => setFilter('all')}><span className="model-summary-num">{counts.all}</span><span>目录总量</span></button>
-        <button type="button" className={cx('model-summary', filter === 'available' && 'active')} onClick={() => setFilter('available')}><span className="model-summary-num green">{counts.available}</span><span>可用于智能体</span></button>
-        <button type="button" className={cx('model-summary', filter === 'policy_restricted' && 'active')} onClick={() => setFilter('policy_restricted')}><span className="model-summary-num amber">{counts.restricted}</span><span>策略受限</span></button>
-        <button type="button" className={cx('model-summary', filter === 'other' && 'active')} onClick={() => setFilter('other')}><span className="model-summary-num muted">{counts.other}</span><span>向量 / 决策</span></button>
+        <button type="button" className={cx('model-summary', filter === 'all' && 'active')} onClick={() => chooseFilter('all')}><span className="model-summary-num">{counts.all}</span><span>目录总量</span></button>
+        <button type="button" className={cx('model-summary', filter === 'available' && 'active')} onClick={() => chooseFilter('available')}><span className="model-summary-num green">{counts.available}</span><span>可用于智能体</span></button>
+        <button type="button" className={cx('model-summary', filter === 'policy_restricted' && 'active')} onClick={() => chooseFilter('policy_restricted')}><span className="model-summary-num amber">{counts.restricted}</span><span>策略受限</span></button>
+        <button type="button" className={cx('model-summary', filter === 'other' && 'active')} onClick={() => chooseFilter('other')}><span className="model-summary-num muted">{counts.other}</span><span>向量 / 决策</span></button>
       </div>
 
       <div className="model-toolbar card">
-        <div className="segmented" role="tablist" aria-label="按服务商筛选">{(['all', ...providers.map(p => p.id)] as string[]).map(id => <button key={id} type="button" role="tab" aria-selected={provider === id} className={cx(provider === id && 'active')} onClick={() => setProvider(id)}>{id === 'all' ? '全部服务商' : (providerNames[id] || id)}</button>)}</div>
-        <div className="search-box"><Search size={15} /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="搜索模型名称、ID 或能力…" aria-label="搜索模型" /></div>
+        <div className="segmented" role="tablist" aria-label="按服务商筛选">{(['all', ...providers.map(p => p.id)] as string[]).map(id => <button key={id} type="button" role="tab" aria-selected={provider === id} className={cx(provider === id && 'active')} onClick={() => chooseProvider(id)}>{id === 'all' ? '全部服务商' : (providerNames[id] || id)}</button>)}</div>
+        <div className="search-box"><Search size={15} /><input value={query} onChange={e => chooseQuery(e.target.value)} placeholder="搜索模型名称、ID 或能力…" aria-label="搜索模型" /></div>
         <div className="model-meta">{live?.live ? <Pill tone="green">实时目录</Pill> : <Pill tone="slate">内置快照</Pill>}<span>{live?.refreshed_at ? '刷新于 ' + formatDateTime(typeof live.refreshed_at === 'number' ? new Date(live.refreshed_at).toISOString() : live.refreshed_at) : ''}</span></div>
       </div>
       {live?.note ? <div className="model-note">{live.note}</div> : null}
 
-      {visible.length === 0 ? <div className="card"><EmptyState icon={<Search size={28} />} title="没有匹配的模型" description="换一个服务商或搜索词。也可以点击「刷新模型目录」重新获取。" action={<Button onClick={() => { setQuery(''); setFilter('all'); setProvider('all'); }}>清除筛选</Button>} /></div> : (
-        <div className="model-list card">
+      {visible.length === 0 ? <div className="card"><EmptyState icon={<Search size={28} />} title="没有匹配的模型" description="换一个服务商或搜索词。也可以点击「刷新模型目录」重新获取。" action={<Button onClick={() => { setQuery(''); setFilter('all'); setProvider('all'); setPage(1); }}>清除筛选</Button>} /></div> : (
+        <><div className="model-list card">
           <div className="model-list-head"><span>模型</span><span>类型</span><span>上下文</span><span>输入 / 输出 · 每百万 tokens</span><span>状态</span></div>
-          {visible.map(m => {
+          {visiblePage.items.map(m => {
             const chat = m.type === 'chat'; const open = expanded === m.model_key;
             return <div className={cx('model-item', open && 'open')} key={m.model_key}>
               <button type="button" className="model-row" onClick={() => setExpanded(open ? null : m.model_key)} aria-expanded={open}>
@@ -88,7 +94,7 @@ export default function ModelsPage() {
               </div> : null}
             </div>;
           })}
-        </div>
+        </div><Pagination pagination={visiblePage.pagination} onPageChange={setPage} onPageSizeChange={setPageSize} label="模型目录分页" /></>
       )}
       <p className="page-footnote">价格为目录返回的 USD 列表价估算；实际计费与抵扣以模型服务商账单为准。Credits 换算：1 credit = $0.01 列表成本。</p>
     </div>

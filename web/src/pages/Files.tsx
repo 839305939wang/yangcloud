@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AlertCircle, ChevronRight, FileText, Folder, FolderOpen, HardDrive, Plus, RefreshCw, Save, Trash2 } from 'lucide-react';
 import { cloudApi, consoleApi, errorMessage } from '../api';
-import type { FileEntry, Session } from '../types';
-import { Button, ConfirmModal, EmptyState, Field, Modal, PageHeader, Pill, Select, cx } from '../components';
+import type { FileEntry, PageResponse, Session } from '../types';
+import { Button, ConfirmModal, EmptyState, Field, Modal, PageHeader, Pagination, Pill, Select, cx, useDebouncedValue, usePagedQuery } from '../components';
 import { num, timeAgo } from '../util';
 
 type FileRead = { path: string; content: string; size: number; binary: boolean; truncated: boolean; session_id: string };
@@ -15,15 +15,12 @@ export default function FilesPage() {
   const sessionParam = searchParams.get('session') || '';
   const [sessions, setSessions] = useState<Session[]>([]);
   const [sessionsLoaded, setSessionsLoaded] = useState(false);
-  const [files, setFiles] = useState<FileEntry[]>([]);
-  const [filesLoading, setFilesLoading] = useState(false);
   const [selectedPath, setSelectedPath] = useState('');
   const [file, setFile] = useState<FileRead | null>(null);
   const [editorValue, setEditorValue] = useState('');
   const [fileLoading, setFileLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [epoch, setEpoch] = useState(0);
-  const [error, setError] = useState('');
   const [fileError, setFileError] = useState('');
   const [newOpen, setNewOpen] = useState(false);
   const [newPath, setNewPath] = useState('');
@@ -34,12 +31,20 @@ export default function FilesPage() {
   const [deleting, setDeleting] = useState(false);
   const [filter, setFilter] = useState('');
   const [pendingSwitch, setPendingSwitch] = useState<{ kind: 'file'; path: string } | { kind: 'session'; id: string } | null>(null);
+  const debouncedFilter = useDebouncedValue(filter.trim());
+  const filesPaged = usePagedQuery<FileEntry>((page, size, signal) => sessionParam
+    ? consoleApi<PageResponse<FileEntry>>('/files?session_id=' + encodeURIComponent(sessionParam) + '&page=' + page + '&page_size=' + size + (debouncedFilter ? '&q=' + encodeURIComponent(debouncedFilter) : ''), { signal })
+    : Promise.resolve({ data: [], pagination: { page: 1, page_size: size, total: 0, total_pages: 1, has_previous: false, has_next: false } }), [sessionParam, debouncedFilter, epoch], 20);
+  const files = filesPaged.data;
+  const filesLoading = filesPaged.loading && !filesPaged.response;
+  const filingError = filesPaged.error;
+  const totalFiles = filesPaged.pagination?.total ?? 0;
 
   const currentSession = sessions.find(s => s.id === sessionParam) || null;
 
   useEffect(() => {
     let alive = true;
-    cloudApi<{ data: Session[] }>('/sessions?limit=100&order=desc&include_archived=true').then(res => { if (alive) { setSessions(res.data || []); setSessionsLoaded(true); } }).catch(e => { if (alive) { setSessions([]); setSessionsLoaded(true); setError(errorMessage(e)); } });
+    cloudApi<{ data: Session[] }>('/sessions?limit=100&order=desc&include_archived=true').then(res => { if (alive) { setSessions(res.data || []); setSessionsLoaded(true); } }).catch(e => { if (alive) { setSessions([]); setSessionsLoaded(true); } });
     return () => { alive = false; };
   }, []);
 
@@ -49,14 +54,7 @@ export default function FilesPage() {
     if (!sessionParam || !sessions.some(s => s.id === sessionParam)) { const next = new URLSearchParams(searchParams); next.set('session', sessions[0].id); setSearchParams(next, { replace: true }); }
   }, [sessionsLoaded, sessions, sessionParam, searchParams, setSearchParams]);
 
-  useEffect(() => { setSelectedPath(''); setFile(null); setError(''); setFilter(''); }, [sessionParam]);
-
-  useEffect(() => {
-    if (!sessionParam) { setFiles([]); return; }
-    let alive = true; setFilesLoading(true);
-    consoleApi<{ data: FileEntry[] }>('/files?session_id=' + encodeURIComponent(sessionParam)).then(res => { if (alive) { const list = res.data || []; setFiles(list); setSelectedPath(prev => prev && list.some(f => f.path === prev) ? prev : ''); setError(''); } }).catch(e => { if (alive) setError(errorMessage(e)); }).finally(() => { if (alive) setFilesLoading(false); });
-    return () => { alive = false; };
-  }, [sessionParam, epoch]);
+  useEffect(() => { setSelectedPath(''); setFile(null); setFilter(''); filesPaged.setPage(1); }, [sessionParam]);
 
   useEffect(() => {
     if (!sessionParam || !selectedPath) { setFile(null); setEditorValue(''); return; }
@@ -67,7 +65,6 @@ export default function FilesPage() {
 
   const dirty = !!file && editorValue !== file.content;
   const readOnly = !!file && (file.binary || file.truncated);
-  const visibleFiles = filter.trim() ? files.filter(f => f.path.toLowerCase().includes(filter.trim().toLowerCase())) : files;
 
   useEffect(() => {
     if (!dirty) return;
@@ -76,12 +73,12 @@ export default function FilesPage() {
     return () => window.removeEventListener('beforeunload', warnBeforeLeave);
   }, [dirty]);
 
-  function chooseSession(id: string) { if (id === sessionParam) return; if (dirty) { setPendingSwitch({ kind: 'session', id }); return; } const next = new URLSearchParams(searchParams); next.set('session', id); setSearchParams(next); }
+  function chooseSession(id: string) { if (id === sessionParam) return; if (dirty) { setPendingSwitch({ kind: 'session', id }); return; } const next = new URLSearchParams(searchParams); next.set('session', id); filesPaged.setPage(1); filesPaged.setPageSize(filesPaged.pageSize); setSearchParams(next); }
   function chooseFile(path: string) { if (path === selectedPath) return; if (dirty) { setPendingSwitch({ kind: 'file', path }); return; } setSelectedPath(path); }
   function confirmSwitch(): void {
     const pending = pendingSwitch; setPendingSwitch(null); if (!pending) return;
     if (pending.kind === 'file') { setSelectedPath(pending.path); return; }
-    const next = new URLSearchParams(searchParams); next.set('session', pending.id); setSearchParams(next);
+    const next = new URLSearchParams(searchParams); next.set('session', pending.id); filesPaged.setPageSize(filesPaged.pageSize); setSearchParams(next);
   }
   async function saveFile() {
     if (!file || !sessionParam || readOnly) return; setSaving(true); setFileError('');
@@ -113,21 +110,22 @@ export default function FilesPage() {
         <div className="file-layout">
           <aside className="file-side card" aria-label="工作区文件列表">
             <div className="file-side-head"><div className="eyebrow">工作区</div><Select label="选择会话工作区" menuMinWidth={480} value={sessionParam} onChange={chooseSession} options={sessions.map(s => ({ value: s.id, label: (s.title || "未命名会话") + " · " + s.id.slice(-6), description: (s.agent?.name || s._ui?.agent_name || "智能体") + " · " + s.status + " · " + s.id, text: s.title + " " + s.id + " " + (s.agent?.name || s._ui?.agent_name || "") }))} />{currentSession ? <div className="file-session-meta"><span className="status-dot offline" /> {currentSession.agent?.name || currentSession._ui?.agent_name || '智能体'} · {timeAgo(currentSession.updated_at)} 更新</div> : null}</div>
-            <div className="file-toolbar"><div className="search-box small"><FileText size={14} /><input value={filter} onChange={e => setFilter(e.target.value)} placeholder="筛选路径…" aria-label="筛选文件路径" /></div></div>
-            {filesLoading ? <div className="file-list-loading"><span className="spinner" /> 正在读取…</div> : visibleFiles.length === 0 ? <div className="file-list-empty"><Folder size={22} /><span>{files.length === 0 ? '工作区还是空的' : '没有匹配的文件'}</span><small>{files.length === 0 ? '让智能体写入文件，或点击右上角新建。' : '换一个关键词看看。'}</small></div> : (
-              <div className="file-tree">
-                {visibleFiles.map(f => {
+            <div className="file-toolbar"><div className="search-box small"><FileText size={14} /><input value={filter} onChange={e => { setFilter(e.target.value); filesPaged.setPage(1); }} placeholder="筛选路径…" aria-label="筛选文件路径" /></div></div>
+            {filesLoading ? <div className="file-list-loading"><span className="spinner" /> 正在读取…</div> : filingError && !filesPaged.response ? <div className="file-list-empty"><AlertCircle size={20} /><span>文件列表加载失败</span><small>{filingError}</small></div> : files.length === 0 ? <div className="file-list-empty"><Folder size={22} /><span>{filter.trim() ? '没有匹配的文件' : '工作区还是空的'}</span><small>{filter.trim() ? '换一个关键词看看。' : '让智能体写入文件，或点击右上角新建。'}</small></div> : (
+              <div className={cx('file-tree', filesPaged.loading && 'is-loading')} aria-busy={filesPaged.loading}>
+                {files.map(f => {
                   const isDir = f.kind === 'directory' || f.path.endsWith('/');
                   const depth = (f.path.match(/\//g) || []).length;
                   return isDir ? <div key={f.path} className="file-tree-dir" style={{ paddingLeft: 12 + depth * 14 }}><Folder size={15} /><span>{f.name}</span></div> : <button key={f.path} type="button" className={cx('file-tree-item', selectedPath === f.path && 'active')} style={{ paddingLeft: 12 + depth * 14 }} onClick={() => chooseFile(f.path)}><FileText size={15} /><span>{f.name}</span><small>{f.ext ? f.ext.toUpperCase() : fileSize(f.size)}</small></button>;
                 })}
               </div>
             )}
+            <Pagination pagination={filesPaged.pagination} onPageChange={filesPaged.setPage} onPageSizeChange={filesPaged.setPageSize} label="工作区文件分页" />
             <div className="file-side-foot"><HardDrive size={13} /> 文件保存在会话独立的工作区目录中</div>
           </aside>
 
           <section className="file-main card">
-            {!sessionParam ? <div className="loading-block"><span className="spinner" /> 正在准备工作区…</div> : fileLoading ? <div className="loading-block"><span className="spinner" /> 正在打开文件…</div> : !selectedPath ? <EmptyState icon={<FolderOpen size={28} />} title={files.length ? '请选择一个文件' : '这个工作区是空的'} description={files.length ? '选择文件查看内容，或编辑后保存。' : '让智能体开始写文件，或点击「新建文件」直接创建一个。'} action={files.length ? undefined : <Button variant="primary" size="sm" onClick={() => { setNewPath(''); setNewContent(''); setNewError(''); setNewOpen(true); }}><Plus size={14} /> 新建文件</Button>} /> : fileError && !file ? <div className="notice notice-error"><AlertCircle size={16} /><span>{fileError}</span></div> : file ? <>
+            {!sessionParam ? <div className="loading-block"><span className="spinner" /> 正在准备工作区…</div> : fileLoading ? <div className="loading-block"><span className="spinner" /> 正在打开文件…</div> : !selectedPath ? <EmptyState icon={<FolderOpen size={28} />} title={totalFiles ? '请选择一个文件' : '这个工作区是空的'} description={totalFiles ? '选择文件查看内容，或编辑后保存。' : '让智能体开始写文件，或点击「新建文件」直接创建一个。'} action={totalFiles ? undefined : <Button variant="primary" size="sm" onClick={() => { setNewPath(''); setNewContent(''); setNewError(''); setNewOpen(true); }}><Plus size={14} /> 新建文件</Button>} /> : fileError && !file ? <div className="notice notice-error"><AlertCircle size={16} /><span>{fileError}</span></div> : file ? <>
               <div className="file-main-head">
                 <div className="file-path"><span className="file-path-root">/data</span><ChevronRight size={14} /><span>{file.path}</span></div>
                 <div className="file-head-actions">{dirty ? <Pill tone="amber">未保存</Pill> : <Pill tone="slate">已保存</Pill>}<Button variant="secondary" size="sm" disabled={!dirty || saving || readOnly} loading={saving} onClick={() => void saveFile()}><Save size={14} /> 保存</Button><button type="button" className="icon-btn danger" aria-label="删除文件" onClick={() => setDeleteOpen(true)}><Trash2 size={15} /></button></div>

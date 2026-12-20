@@ -20,11 +20,13 @@ export type RequestLogEntry = {
 export type RequestLogFilter = {
   workspaceId: string; limit?: number; q?: string; method?: string;
   statusClass?: '2xx' | '3xx' | '4xx' | '5xx'; scope?: 'api' | 'all';
+  page?: number; pageSize?: number;
 };
 
 export type RequestLogPage = {
   data: RequestLogEntry[]; limit: number; scanned: number;
   truncated: boolean; has_more: boolean; generated_at: string;
+  total: number; page: number; page_size: number;
 };
 
 function intEnv(name: string, fallback: number, min: number, max: number): number {
@@ -190,6 +192,8 @@ async function scanNewest(workspaceId: string, sinceMs: number | null, visit: (e
 export async function queryRequestLogs(filter: RequestLogFilter): Promise<RequestLogPage> {
   const limit = filter.limit ?? 100; const term = (filter.q || '').trim().toLowerCase();
   const scope = filter.scope || 'api'; const cls = filter.statusClass; const method = filter.method?.toUpperCase();
+  const pagedMode = filter.page !== undefined || filter.pageSize !== undefined;
+  const page = filter.page ?? 1; const pageSize = filter.pageSize ?? limit; const offset = (page - 1) * pageSize;
   const data: RequestLogEntry[] = []; let hasMore = false; let counted = 0;
   const scan = await scanNewest(filter.workspaceId, null, entry => {
     if (scope === 'api' && entry.kind !== 'api') return true;
@@ -197,10 +201,18 @@ export async function queryRequestLogs(filter: RequestLogFilter): Promise<Reques
     if (cls) { const code = Math.floor(Number(entry.status) / 100); if (String(code) + 'xx' !== cls) return true; }
     if (term) { const hay = [entry.request_id, entry.request_id, entry.route, entry.path, entry.error_code || '', entry.error_type || '', entry.method, String(entry.status)].join(' ').toLowerCase(); if (!hay.includes(term)) return true; }
     counted++;
+    if (pagedMode) {
+      if (counted > offset && data.length < pageSize) data.push(entry);
+      return true;
+    }
     if (data.length >= limit) { hasMore = true; return false; }
     data.push(entry); return true;
   });
-  return { data, limit, scanned: scan.scanned, truncated: scan.truncated, has_more: hasMore, generated_at: new Date().toISOString() };
+  if (pagedMode) hasMore = offset + data.length < counted || (scan.truncated && data.length >= pageSize);
+  return {
+    data, limit: pagedMode ? pageSize : limit, scanned: scan.scanned, truncated: scan.truncated,
+    has_more: hasMore, generated_at: new Date().toISOString(), total: counted, page: pagedMode ? page : 1, page_size: pagedMode ? pageSize : limit,
+  };
 }
 
 /** Read only API requests attributed to the current workspace and inside [sinceMs, now]. */

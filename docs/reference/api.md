@@ -1,8 +1,8 @@
 # API 参考
 
-> 2026-12-20 · v4.0.0 · 相关：[文档中心](../README.md) · [快速开始](../guide/quickstart.md) · [任务型教程](../guide/task-walkthrough.md) · [API 错误与排查](./api-errors.md) · [安全模型](./security-model.md) · [API 与运行边界](./api-boundaries.md) · [运行时流程](../architecture/runtime-flows.md) · [沙箱运行时](../architecture/sandbox-runtime.md)
+> 2026-12-20 · v4.1.0 · 相关：[文档中心](../README.md) · [快速开始](../guide/quickstart.md) · [任务型教程](../guide/task-walkthrough.md) · [API 错误与排查](./api-errors.md) · [安全模型](./security-model.md) · [API 与运行边界](./api-boundaries.md) · [运行时流程](../architecture/runtime-flows.md) · [沙箱运行时](../architecture/sandbox-runtime.md)
 
-> v2.4.0 将模型调用、六个工具与技能安装/激活放入每会话 Docker 沙箱；v2.5.0 在同一契约上扩展 Environment 的 `config`（cloud 包清单、setup/startup 脚本），工作目录 canonical 路径改为 `/data`（`/workspace` 仍为别名）。模型出口是控制面内部受控网关，不是新增公开 API。**v2.6.0** 不新增公开路由/字段或表；恢复检查点、事务落库、资产指纹复用、SQLite 语句缓存与 SIGTERM 关闭宽限均是控制面/沙箱内部行为。**v2.7.0** 同样不新增公开路由或响应字段：`sessions.workspace_authoritative_at` 是内部 SQLite 权威标记（不由请求体写入），FIFO 准入由环境变量控制；排队/恢复通过既有 Session 状态与事件观察，不提供排队位置或手工改标记的 API。原 v2.6 “命名卷先抢救”已由 v2.7 的标记协议细化。现有事件列表可观察恢复后的新事件，用量账本仍按每次实际模型调用记账；API 的取消/归档/删除语义不变。**v2.8.0** 新增图片原件的上传/读取端点和消息中的 image 内容块（普通 JSON 请求体上限仍是 4 MiB；图片上传走独立 multipart 路由）；不支持音频/视频/文档/远程 URL 或附件删除/GC，详见下文 §5.0.2。**v2.9.0** 不修改 `/api/v1/cloud` 的资源/事件契约；新增的是控制台扩展面的受鉴权沙箱终端（同源 Cookie WebSocket + 只读终端审计 GET），不替代事件、Files 或 Runtime 协议，见 §6 与[终端架构](../architecture/console-terminal.md)。**v4.0.0** 是独立品牌发布，不新增资源或路由，仅两处对外字段变更：Skills 列表的 `source` 过滤只接受 `custom` 或 `builtin`（其他值返回 400 `invalid_request_error`，旧别名移除）；模型调用失败写入的 `session.error.error` 用中性的 `upstream_status_code` 替代旧字段。无数据库迁移，`session.error` 仅在存在上游 HTTP 数值状态时携带新字段；详见 [ADR-0024](../decisions/0024-independent-yangcloud-release.md) 与 [错误参考](./api-errors.md)。
+> v2.4.0 将模型调用、六个工具与技能安装/激活放入每会话 Docker 沙箱；v2.5.0 在同一契约上扩展 Environment 的 `config`（cloud 包清单、setup/startup 脚本），工作目录 canonical 路径改为 `/data`（`/workspace` 仍为别名）。模型出口是控制面内部受控网关，不是新增公开 API。**v2.6.0** 不新增公开路由/字段或表；恢复检查点、事务落库、资产指纹复用、SQLite 语句缓存与 SIGTERM 关闭宽限均是控制面/沙箱内部行为。**v2.7.0** 同样不新增公开路由或响应字段：`sessions.workspace_authoritative_at` 是内部 SQLite 权威标记（不由请求体写入），FIFO 准入由环境变量控制；排队/恢复通过既有 Session 状态与事件观察，不提供排队位置或手工改标记的 API。原 v2.6 “命名卷先抢救”已由 v2.7 的标记协议细化。现有事件列表可观察恢复后的新事件，用量账本仍按每次实际模型调用记账；API 的取消/归档/删除语义不变。**v2.8.0** 新增图片原件的上传/读取端点和消息中的 image 内容块（普通 JSON 请求体上限仍是 4 MiB；图片上传走独立 multipart 路由）；不支持音频/视频/文档/远程 URL 或附件删除/GC，详见下文 §5.0.2。**v2.9.0** 不修改 `/api/v1/cloud` 的资源/事件契约；新增的是控制台扩展面的受鉴权沙箱终端（同源 Cookie WebSocket + 只读终端审计 GET），不替代事件、Files 或 Runtime 协议，见 §6 与[终端架构](../architecture/console-terminal.md)。**v4.0.0** 是独立品牌发布，不新增资源或路由，仅两处对外字段变更：Skills 列表的 `source` 过滤只接受 `custom` 或 `builtin`（其他值返回 400 `invalid_request_error`，旧别名移除）；模型调用失败写入的 `session.error.error` 用中性的 `upstream_status_code` 替代旧字段。无数据库迁移，`session.error` 仅在存在上游 HTTP 数值状态时携带新字段；详见 [ADR-0024](../decisions/0024-independent-yangcloud-release.md) 与 [错误参考](./api-errors.md)。**v4.1.0** 不修改 Cloud 资源或 SSE 形状，控制台集合接口新增统一服务端 `page/page_size` 与 `pagination` 响应，旧 Cloud `limit/offset` 保持；见 §4.1。
 
 本页是 YangCloud 当前版本的自包含 API 参考，定义资源路径、字段、错误信封、游标分页和示例。实现见[系统总览](../architecture/system-overview.md)，产品范围与未实现项见[API 与运行边界](./api-boundaries.md)。**本文只承诺仓库中已实现的接口，不表示覆盖第三方平台的完整 API。**
 
@@ -64,6 +64,20 @@ Cloud 列表一般返回 `{data, first_id, last_id, has_more, next_page}`。常�
 - sessions 支持 `statuses`、`agent_id`、`environment_id`、`memory_store_id`、`created_at[gt|gte|lt|lte]`、`order=asc|desc`、`include_archived=true`。已删除（软删）的会话默认不出现且详情 404。
 - 事件的 `order` 默认 asc；`types` 可逗号分隔或重复参数；`limit` 1–100。建议取最新：`order=desc` 后反转。
 - 观测日志支持 `limit`（1–200，默认 100）、`q`、`method`、`status_class`、`scope`；窗口 `window`（5–1440 分钟）。详见[可观测](../architecture/observability.md)。
+
+### 4.1 控制台集合分页（v4.1.0）
+
+`/api/console` 的 Agent、Environment、Skill/版本、记忆库/条目、会话、文件、API Keys、部署、模板、Webhook 端点/投递、用量模型/账本、请求日志等集合使用**从 1 起的页码**，不是旧 Cloud `page` offset：
+
+```text
+GET /api/console/agents?page=2&page_size=10
+```
+
+- `page ≥ 1`、`page_size ≥ 1` 必须为整数；非法值 HTTP 400 `invalid_request_error`。默认 `page=1`；默认/最大页大小随资源：多数 10 或 12，Files 20，观测日志/请求日志默认 20/100、最大 200；最大常规 100。越界正整数返回空 `data`、仍带计数，不是 404。
+- 成功响应 `{ data: [...], pagination: {page, page_size, total, total_pages, has_previous, has_next} }`，部分资源另有自己的汇总字段。`total_pages = ceil(total/page_size)`；空集合 `total_pages=0` 且前后页均 false。这是当前请求的计数，不是跨请求快照：直播观测期间日志总数可变；页大小/过滤/排序改变后客户端回第一页或夹到有效页。
+- 请求日志/观测日志只统计有界扫描窗口（最多 2 万行、16 MiB 与保留期限），`pagination.complete=false` 表示窗口内非完整证据，界面显示限制提示；不扫描全部历史。
+- 总览最近会话/模型是有界预览并链接完整列表，环境/记忆等选择器与部署的最近运行预览不是集合列表。权限/工作区隔离规则不变，其他租户资源不会出现在 `data` 或 `total`。旧 Cloud §4 形状与规则不变。
+
 
 ## 5. Cloud API 路由
 

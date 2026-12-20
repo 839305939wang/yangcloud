@@ -3,7 +3,7 @@ import { consoleApi, errorMessage } from '../../api';
 import { buildQuery } from '../../util';
 import type { ObservabilityOverview, RequestLogPage } from './model';
 
-export type RequestLogFilters = { q: string; method: string; statusClass: string; limit: number };
+export type RequestLogFilters = { q: string; method: string; statusClass: string; page: number; pageSize: number };
 
 export function useObservabilityOverview(windowMinutes: number, refreshToken: number) {
   const [data, setData] = useState<ObservabilityOverview | null>(null);
@@ -50,7 +50,7 @@ export function useRequestLogs(filters: RequestLogFilters, refreshToken: number)
   const [localTick, setLocalTick] = useState(0);
   const pageRef = useRef<RequestLogPage | null>(null);
   const seq = useRef(0);
-  const q = filters.q; const method = filters.method; const statusClass = filters.statusClass; const limit = filters.limit;
+  const q = filters.q; const method = filters.method; const statusClass = filters.statusClass; const pageNumber = filters.page; const pageSize = filters.pageSize;
 
   useEffect(() => {
     const mine = ++seq.current;
@@ -58,7 +58,7 @@ export function useRequestLogs(filters: RequestLogFilters, refreshToken: number)
     setError('');
     if (pageRef.current) setRefreshing(true); else setLoading(true);
     const timer = window.setTimeout(() => {
-      consoleApi<RequestLogPage>('/observability/logs' + buildQuery({ q: q.trim(), method, status_class: statusClass, limit, scope: 'api' }), { signal: ctrl.signal })
+      consoleApi<RequestLogPage>('/observability/logs' + buildQuery({ q: q.trim(), method, status_class: statusClass, page: pageNumber, page_size: pageSize, scope: 'api' }), { signal: ctrl.signal })
         .then(result => {
           if (mine !== seq.current) return;
           pageRef.current = result; setPage(result); setError('');
@@ -73,7 +73,7 @@ export function useRequestLogs(filters: RequestLogFilters, refreshToken: number)
         });
     }, 240);
     return () => { window.clearTimeout(timer); ctrl.abort(); };
-  }, [q, method, statusClass, limit, refreshToken, localTick]);
+  }, [q, method, statusClass, pageNumber, pageSize, refreshToken, localTick]);
 
   return { page, loading, refreshing, error, retry: () => setLocalTick(n => n + 1) };
 }

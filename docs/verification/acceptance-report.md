@@ -1,8 +1,21 @@
-# 验收报告：v4.0.0 独立品牌发布 + v3.0.0 交互加固及更早历史记录
+# 验收报告：v4.1.0 控制台统一分页 + v4.0.0 独立品牌发布及更早历史记录
 
-> 最新事实：2026-12-20 · YangCloud **v4.0.0** · [文档中心](../README.md) · [ADR-0024](../decisions/0024-independent-yangcloud-release.md) · [API 与运行边界](../reference/api-boundaries.md) · [独立品牌证据](../evidence/v4.0.0-independent-brand.json) · [沙箱运行时架构](../architecture/sandbox-runtime.md) · [ADR-0022](../decisions/0022-console-sandbox-terminal.md)。本节记录 v4.0.0 独立品牌发布；下方 v3.0.0 交互加固、v2.9.0 终端与更早阶段均保留为历史，旧计数、旧 UI 描述及旧字段不冒充当前。
+> 最新事实：2026-12-20 · YangCloud **v4.1.0** · [文档中心](../README.md) · [ADR-0025](../decisions/0025-console-list-pagination.md) · [分页证据](../evidence/README.md) · [ADR-0024](../decisions/0024-independent-yangcloud-release.md) · [API 与运行边界](../reference/api-boundaries.md) · [沙箱运行时架构](../architecture/sandbox-runtime.md)。本页顶部记录 v4.1.0 控制台分页；v4.0.0 品牌发布、v3.0.0 交互加固、v2.9.0 终端与更早阶段均保留为历史，旧计数、旧 UI 描述及旧字段不冒充当前。
 
-## 0. v4.0.0 独立品牌发布：YangCloud 自有表达、自包含入口与明确字段契约
+## 0. v4.1.0 控制台统一服务端分页：真实列表/手机分页/可访问性增量（当前）
+
+**这轮交付的是所有控制台集合列表一致的服务端页语义与可操作分页器，不是无限滚动或新运行时能力。** 后端 `consolePaging(req, defaultSize, maxSize)` 校验从 1 起的整数 `page/page_size`（非法 400），集合响应带 `{data,pagination}`；常规上限 100，观测日志上限 200 并有界扫描、`complete:false` 明示不完整。共享 `web/src/ui/Pagination.tsx` 仅依赖通用 UI 与结构 props；可取消、筛选变化/缩页回有效页的 `usePagedQuery` 在 `web/src/features/pagination.ts`。总览最近会话/模型是有界预览并链接完整分页列表；环境/记忆等选择器不冒充分页。旧 Cloud offset 契约、数据库、沙箱、模型与依赖未改，详见 [ADR-0025](../decisions/0025-console-list-pagination.md)。
+
+| 验证项 | 已观察结果 | 证据/说明 |
+|---|---|---|
+| 自动分页契约 | 新增真实临时库契约：所有分页资源非法 page/page_size 400、巨大页空切片、稳定 total/页数/不重叠；5 个 fixture Agent 等租户切片、成员看不到 owner 数据、Skills 多版本、文件查询/记忆条目/密钥/部署/用量/日志；最终 **28 契约 + 9 Skill + 15 Runtime + 5 Media + 2 Terminal = 59 项通过**，严格 TS，架构 **117 模块/0 环/0 违规**，Vite 1905 modules | [验证报告](../history/validation-report.md)、[测试策略](./test-strategy.md)、[ADR-0025](../decisions/0025-console-list-pagination.md) |
+| 桌面/手机真实列表分页 | 最终构建本机 Chrome 1440×900 与 390×844，各 14 个含集合路由，issues 0/外层溢出 0。会话 14 条→2 页、模型 40 条→4 页、用量明细 106 条→6 页，真实鼠标下一页/上一页、内容与页码改变、返回页码；单页集合 1/1，空/仅预览区域不渲染分页器；观测日志有界页在探针自身持续访问时 total 增长（8085→8086→8088），不当作稳定快照 | [桌面交互 JSON](../evidence/v4.1.0-pagination-desktop.json)、[手机交互 JSON](../evidence/v4.1.0-pagination-mobile.json) |
+| 页大小与真实展示 | 鼠标通过共享自绘 Select：Agents 选 10 条/页→第 1/2 页共 11 条；用量明细选 50 条/页→第 1/3 页共 106 条。人工查看两张真实用量页 JPEG：1440px 宽摘要与按钮完整，390px 手机上一页/当前页/下一页单行紧凑不溢出，观测表格在自身容器横向滚动 | [页大小 JSON](../evidence/v4.1.0-pagination-sizing.json)、[桌面用量页](../evidence/v4.1.0-pagination-usage-desktop.jpg)、[手机用量页](../evidence/v4.1.0-pagination-usage-mobile.jpg) |
+| axe 与局限 | 两视口各 18 路由 axe-core 4.10.2 violations 0；color-contrast 仍为 incomplete（桌面 113/手机 343 节点），不当作通过。仅单个本机 Chrome 与两视口、非 CI/人工读屏全流程；不提供跨请求快照、游标历史/导出/虚拟滚动、未来新页面自动改造或 HA。总计证据 **84 原始 = 42 PNG + 19 JPEG + 23 JSON** | [桌面 axe](../evidence/v4.1.0-axe-desktop.json)、[手机 axe](../evidence/v4.1.0-axe-mobile.json)、[证据目录](../evidence/README.md) |
+
+**v4.1.0 最终自动校验**：`pnpm verify` exit 0：TypeScript strict；Contract 28、Skill 9、Runtime 15、Media 5、Terminal 2 全通过；Architecture **117 modules / 117 nodes / 0 cycles / 0 violations**；Vite 6.4.6 1905 modules，CSS `index-Ne_OIEpk.css` 171.53 kB（gzip 35.10）、JS `index-BH4uEUfy.js` 753.22 kB（gzip 225.95）、懒加载 TerminalPanel JS `344.46 kB`（gzip 88.82）/CSS 5.24 kB；仅 chunk 提示。最终 `pnpm docs:check` exit 0：**68 个 Markdown（docs 下 67）、1370 条相对链接、67 篇 docs 可达、13 个图、55 张 PNG、0 错误**。
+
+## 1. v4.0.0 独立品牌发布：YangCloud 自有表达、自包含入口与明确字段契约（历史）
 
 **这轮交付的是独立产品的品牌与对外契约，不是新隔离或新模型能力。** 控制台、API 参考、错误说明、源树文案、注释/日志与文档统一为 YangCloud 自有表述；移除对其他平台的品牌引用、外部文档/社区链接和兼容性比较页。运行时仍承接 v2.9.0（每会话 Docker Runtime、宿主 Model Gateway、环境/工具/终端及恢复）；认证、工作区隔离、数据库表、计费与沙箱权限边界未变。
 

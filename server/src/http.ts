@@ -20,6 +20,16 @@ export function strField(v: any, name: string, min = 0, max = 100000): string {
   if (v.length < min || v.length > max) throw err(400, name + ' 长度必须在 ' + min + ' 到 ' + max + ' 之间。');
   return v;
 }
+/** Escape a user-authored substring for a parameterised SQL LIKE ... ESCAPE '!' clause. */
+export function likePattern(value: string): string {
+  return '%' + value.replace(/[%_!]/g, '!$&') + '%';
+}
+/** Optional, bounded search text for console list endpoints. */
+export function searchTerm(req: AnyReq, max = 120): string {
+  const raw = qs(req, 'q') ?? '';
+  if (raw.length > max) throw err(400, 'q 长度不能超过 ' + max + ' 个字符。');
+  return raw.trim();
+}
 export function paging(req: AnyReq): { limit: number; offset: number; page: string | null } {
   let limit = 20;
   if (req.query.limit !== undefined) { const n = Number(qs(req, 'limit')); if (!Number.isInteger(n) || n < 1 || n > 100) throw err(400, 'limit 必须是 1–100 的整数。'); limit = n; }
@@ -29,6 +39,20 @@ export function paging(req: AnyReq): { limit: number; offset: number; page: stri
 }
 export function paged(data: any[], total: number, p: { limit: number; offset: number }): any {
   const r = listResponse(data, total, p.offset, p.limit);
-  return { ...r, next_page: r.has_more ? String(p.offset + data.length) : null };
+  return { ...r, total, next_page: r.has_more ? String(p.offset + data.length) : null };
+}
+
+export type PageInfo = { page: number; page_size: number; total: number; total_pages: number; has_previous: boolean; has_next: boolean };
+
+/** Console UI pagination. `page` is 1-based; `page_size` is bounded and validated. */
+export function consolePaging(req: AnyReq, defaultSize = 10, maxSize = 100): { page: number; pageSize: number; limit: number; offset: number } {
+  let page = 1;
+  if (req.query.page !== undefined) { const n = Number(qs(req, 'page')); if (!Number.isInteger(n) || n < 1) throw err(400, 'page 必须是不小于 1 的整数。'); page = n; }
+  let pageSize = defaultSize;
+  if (req.query.page_size !== undefined) { const n = Number(qs(req, 'page_size')); if (!Number.isInteger(n) || n < 1 || n > maxSize) throw err(400, 'page_size 必须是 1–' + maxSize + ' 的整数。'); pageSize = n; }
+  return { page, pageSize, limit: pageSize, offset: (page - 1) * pageSize };
+}
+export function pageInfo(total: number, page: number, pageSize: number): PageInfo {
+  return { page, page_size: pageSize, total, total_pages: Math.ceil(total / pageSize), has_previous: page > 1, has_next: page * pageSize < total };
 }
 export function existsOr404<T>(row: T | undefined, what: string): T { if (!row) throw err(404, what + ' 不存在。'); return row as T; }

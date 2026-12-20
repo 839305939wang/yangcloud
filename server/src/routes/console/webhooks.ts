@@ -3,7 +3,7 @@ import { all, get, run } from '../../db.ts';
 import { rid, now, parseJson } from '../../util.ts';
 import { currentWorkspaceId } from '../../tenant.ts';
 import { WEBHOOK_EVENT_TYPES, WEBHOOK_DEFAULT_EVENTS, newWebhookSecret } from '../../webhooks.ts';
-import { err, B, strField, existsOr404 } from '../../http.ts';
+import { err, B, strField, existsOr404, consolePaging, pageInfo } from '../../http.ts';
 
 export function registerWebhookRoutes(router: express.Router): void {
 // Webhooks
@@ -19,12 +19,27 @@ function webhookUrl(input: any): string {
   try { const u = new URL(value); if (!['http:', 'https:'].includes(u.protocol)) throw new Error('protocol'); } catch { throw err(400, 'url 必须是有效的 http(s) URL。'); }
   return value;
 }
-function webhookOut(w: any) {
-  const deliveries = all<any>('SELECT id, webhook_id, event_type, event_id, attempt, status_code, ok, duration_ms, error, created_at FROM webhook_deliveries WHERE webhook_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 100', w.id).map(d => ({ ...d, ok: !!d.ok }));
+function webhookOut(w: any, deliveryLimit = 3) {
+  const deliveries = all<any>('SELECT id, webhook_id, event_type, event_id, attempt, status_code, ok, duration_ms, error, created_at FROM webhook_deliveries WHERE webhook_id = ? ORDER BY created_at DESC, rowid DESC LIMIT ?', w.id, deliveryLimit).map(d => ({ ...d, ok: !!d.ok }));
+  const deliveriesTotal = get<any>('SELECT COUNT(*) AS n FROM webhook_deliveries WHERE webhook_id = ?', w.id)?.n || 0;
   const pending = get<any>("SELECT COUNT(*) AS n FROM webhook_outbox WHERE webhook_id = ? AND status = 'pending'", w.id)?.n || 0;
-  return { ...w, events: parseJson(w.events, []), enabled: !!w.enabled, deliveries, pending_deliveries: pending };
+  return { ...w, events: parseJson(w.events, []), enabled: !!w.enabled, deliveries, deliveries_total: deliveriesTotal, pending_deliveries: pending };
 }
-router.get('/webhooks', (_req, res) => res.json({ data: all<any>('SELECT * FROM webhooks WHERE workspace_id = ? ORDER BY created_at DESC', currentWorkspaceId()).map(webhookOut) }));
+router.get('/webhooks', (req, res) => {
+  const p = consolePaging(req, 10, 100); const ws = currentWorkspaceId();
+  const total = get<any>('SELECT COUNT(*) AS n FROM webhooks WHERE workspace_id = ?', ws)?.n || 0;
+  const rows = all<any>('SELECT * FROM webhooks WHERE workspace_id = ? ORDER BY created_at DESC, rowid DESC LIMIT ? OFFSET ?', ws, p.limit, p.offset);
+  const deliveriesTotal = get<any>('SELECT COUNT(*) AS n FROM webhook_deliveries dd JOIN webhooks w ON w.id = dd.webhook_id WHERE w.workspace_id = ?', ws)?.n || 0;
+  const summary = { enabled: get<any>('SELECT COUNT(*) AS n FROM webhooks WHERE workspace_id = ? AND enabled = 1', ws)?.n || 0, pending: get<any>("SELECT COUNT(*) AS n FROM webhook_outbox WHERE workspace_id = ? AND status = 'pending'", ws)?.n || 0, deliveries: deliveriesTotal };
+  res.json({ data: rows.map((w: any) => webhookOut(w, 3)), pagination: pageInfo(total, p.page, p.pageSize), summary });
+});
+router.get('/webhooks/:id/deliveries', (req, res) => {
+  const p = consolePaging(req, 10, 100); const ws = currentWorkspaceId();
+  existsOr404(get<any>('SELECT id FROM webhooks WHERE id = ? AND workspace_id = ?', req.params.id, ws), 'Webhook');
+  const total = get<any>('SELECT COUNT(*) AS n FROM webhook_deliveries WHERE webhook_id = ?', req.params.id)?.n || 0;
+  const data = all<any>('SELECT id, webhook_id, event_type, event_id, attempt, status_code, ok, duration_ms, error, created_at FROM webhook_deliveries WHERE webhook_id = ? ORDER BY created_at DESC, rowid DESC LIMIT ? OFFSET ?', req.params.id, p.limit, p.offset).map(d => ({ ...d, ok: !!d.ok }));
+  res.json({ data, pagination: pageInfo(total, p.page, p.pageSize) });
+});
 router.post('/webhooks', (req, res) => {
   const b = B(req); const name = strField(b.name, 'name', 1, 200); const url = webhookUrl(b.url);
   const events = webhookEvents(b.events); const ts = now(); const id = rid('whk');

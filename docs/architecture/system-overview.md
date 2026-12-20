@@ -1,6 +1,6 @@
-# 系统总览：沙箱中心化的单节点云 Agent（v4.0.0）
+# 系统总览：沙箱中心化的单节点云 Agent（v4.1.0）
 
-> 当前产品 **v4.0.0**（运行时实现自 v2.9.0 延续） · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[沙箱运行时架构](./sandbox-runtime.md)、[运行时流程](./runtime-flows.md)、[数据模型](./data-model.md)、[模块边界](./module-boundaries.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)、[ADR-0018](../decisions/0018-environment-lifecycle.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)、[ADR-0021](../decisions/0021-multimodal-image-input.md)、[ADR-0022](../decisions/0022-console-sandbox-terminal.md)、[ADR-0024](../decisions/0024-independent-yangcloud-release.md)。
+> 当前产品 **v4.1.0**（运行时实现自 v2.9.0 延续） · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[沙箱运行时架构](./sandbox-runtime.md)、[运行时流程](./runtime-flows.md)、[数据模型](./data-model.md)、[模块边界](./module-boundaries.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)、[ADR-0018](../decisions/0018-environment-lifecycle.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)、[ADR-0021](../decisions/0021-multimodal-image-input.md)、[ADR-0022](../decisions/0022-console-sandbox-terminal.md)、[ADR-0024](../decisions/0024-independent-yangcloud-release.md)、[ADR-0025](../decisions/0025-console-list-pagination.md)。
 
 YangCloud 是一个**单进程宿主控制面 + 每会话独立 Docker 沙箱**的全栈 TypeScript 应用。浏览器通过同源 HTTP API/SSE 连接 Express 5；控制面以 Node 原生 SQLite 持久化身份、租户、事件、状态、用量与配置。**Agent Runtime、模型循环、全部内建工具以及技能包文件都在该会话的容器里**；模型推理仍由外部 OpenCode Go / DeepSeek 官方服务完成。容器只拿短期能力令牌，真实 provider key 仅在宿主内部的 Model Gateway 使用。**v2.6.0** 加固性能与恢复：完整工具轮检查点、SQLite 事务、命名卷抢救/续跑、Runtime/Skill 内容指纹缓存、有界关闭宽限与语句缓存。**v2.7.0** 用持久 `workspace_authoritative_at` 明确恢复权威：有标记才先抢救卷，无标记时保留完整宿主投影，避免未完成同步把空/半卷写回；并为活跃 turn 加进程内 FIFO 准入（默认 4，环境可调 1–64）。不改变六工具都在容器、Environment 与宿主 Model Gateway 的位置，也不把共享 Docker 内核变成 VM 级强隔离；FIFO 不是多节点调度或 SLA。**v2.8.0** 在不改变宿主/沙箱与密钥边界的前提下支持用户图片输入：控制面上传并把原图持久化在 `data/attachments/<workspace_id>/`，事件和聊天只存 `file_id` 引用与元数据；宿主按单次请求 60 图/32 MiB 的预算从最新历史展开为 data URL，Gateway 校验多模态结构、图片头/尺寸、模型视觉能力和调用预算；沙箱同时获得只读原图副本供工具检查。图片解析只验头与尺寸，不是完整解码/OCR/安全扫描，也不替代将来真正的 VM/恶意代码隔离。音频、文档、远程 URL 与图片生成仍未做。
 
@@ -10,7 +10,9 @@ YangCloud 是一个**单进程宿主控制面 + 每会话独立 Docker 沙箱**�
 
 > **v3.0.0 增量（历史）**：不改执行架构或云/租户边界，只加固控制台交互/视觉：共享 Modal 焦点栈与归还、API Keys/Files 页内确认、Agents 单开受控菜单、窄屏概览/表格可读性、触控与语义。真实 Chrome 49 项交互通过、axe 各 18 路由 violations 0（incomplete 不当通过），限制见 [ADR-0023](../decisions/0023-interaction-visual-hardening.md) 与[验收报告](../verification/acceptance-report.md)。
 >
-> **v4.0.0 增量（当前）**：独立 YangCloud 品牌发布，移除旧第三方平台名称与外部品牌文档链接；API 参考仅保留本产品入口与内部下一步。Skills 列表 `source` 只接受 `custom`/`builtin`，模型失败事件用 `upstream_status_code`。不改容器、Runtime、Gateway、认证、数据库迁移或测试数，57 项自动门槛仍通过；见 [ADR-0024](../decisions/0024-independent-yangcloud-release.md) 与 [API 与运行边界](../reference/api-boundaries.md)。
+> **v4.1.0 增量（当前）**：控制台所有集合列表统一服务端 1 起 `page/page_size` 与 `pagination` 元数据，常规上限 100、日志上限 200 并保留有界扫描 `complete:false`；共享分页原语、可取消 hooks 与真实桌面/手机验收见 [ADR-0025](../decisions/0025-console-list-pagination.md)。不改数据库、沙箱运行时、Gateway/认证/计费语义，旧 Cloud offset 契约保留；自动门槛 **59 项**、**117 模块**、Vite **1905 modules**。
+>
+> **v4.0.0 增量（历史）**：独立 YangCloud 品牌发布，移除旧第三方平台名称与外部品牌文档链接；API 参考仅保留本产品入口与内部下一步。Skills 列表 `source` 只接受 `custom`/`builtin`，模型失败事件用 `upstream_status_code`。不改容器、Runtime、Gateway、认证、数据库迁移或测试数，57 项自动门槛仍通过；见 [ADR-0024](../decisions/0024-independent-yangcloud-release.md) 与 [API 与运行边界](../reference/api-boundaries.md)。
 
 ## 1. 设计原则
 
@@ -111,8 +113,8 @@ YangCloud 是一个**单进程宿主控制面 + 每会话独立 Docker 沙箱**�
 | `pnpm typecheck` | TypeScript strict 通过 |
 | `pnpm test` | 26 项合同/隔离测试通过；9 项 Skill/快照/隔离测试通过；真实模型与生产 DB 不在这些测试内 |
 | `pnpm test:runtime` / `test:media` / `test:terminal` | v2.9 当前口径：15 项 Runtime（10 项真实 Docker 场景/演练 + 5 项纯逻辑/SQLite/配置）、5 项媒体（4 项文件/Gateway 逻辑 + 1 项真实 Docker Runtime 多轮脚本模型）、2 项终端（1 项限额/参数纯逻辑 + 1 项真实 Docker、真实服务/PTY 生命周期与手动断开回执）。涉及模型的自动用例用脚本化 Gateway 或无效 Key，不花真实额度；详见[测试策略](../verification/test-strategy.md) |
-| `pnpm arch` | 113 个 TS/TSX 模块、113 节点、0 本地循环、0 分层违规；SessionDetail 为薄编排，终端状态 hook 独立 |
-| `pnpm build` | Vite 6.4.6，1903 modules；仅 >500 kB chunk 警告；xterm 终端面板懒加载独立 chunk，构建成功 |
+| `pnpm arch` | 117 个 TS/TSX 模块、117 节点、0 本地循环、0 分层违规；SessionDetail 为薄编排，终端状态 hook 独立；共享分页 UI 不 import 产品层，取数 hooks 独立 |
+| `pnpm build` | Vite 6.4.6，1905 modules；仅 >500 kB chunk 警告；xterm 终端面板懒加载独立 chunk，构建成功 |
 | `pnpm docs:check` | 当前文档相对链接、图示结构、归档提示、围栏和疑似密钥检查；具体计数以最终命令输出与验收报告为准 |
 | 真实 E2E | v2.9 生产控制台真实 PTY 以 uid1000 在 `/data` 写入两份 proof 文件，显式断开得到 `user_disconnected`/`workspace_synced:true` 回执；随后真实 Agent 轮由 OpenCode Go `deepseek-v4.1-flash` 用 Read×2/Bash 回读，2 模型调用/0.05 credits/17 事件。v2.8 图片两轮 10 调用/0.60 credits；更早 v2.7 同步中断 SIGKILL/limit=2 并发、v2.6 宿主 SIGKILL、v2.5 Environment 三轮 0.80 credits 均见证据库。只验证该代表模型与所述负载，不是逐模型认证或 SLA |
 

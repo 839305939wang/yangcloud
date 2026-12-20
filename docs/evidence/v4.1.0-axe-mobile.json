@@ -1,0 +1,170 @@
+{
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "routes": [
+    {
+      "route": "/",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 26
+        }
+      ]
+    },
+    {
+      "route": "/templates",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 17
+        }
+      ]
+    },
+    {
+      "route": "/agents",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 11
+        }
+      ]
+    },
+    {
+      "route": "/agents/new",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        }
+      ]
+    },
+    {
+      "route": "/agents/agt_fullstack",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        }
+      ]
+    },
+    {
+      "route": "/sessions",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "route": "/sessions/sess_b228d656b05c001a0cfe435e",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 2
+        }
+      ]
+    },
+    {
+      "route": "/deployments",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "route": "/environments",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "route": "/files",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "route": "/skills",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "route": "/memory",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "route": "/api-keys",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 5
+        }
+      ]
+    },
+    {
+      "route": "/webhooks",
+      "violations": [],
+      "incomplete": []
+    },
+    {
+      "route": "/models",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 2
+        }
+      ]
+    },
+    {
+      "route": "/usage",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 140
+        }
+      ]
+    },
+    {
+      "route": "/observability",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 120
+        }
+      ]
+    },
+    {
+      "route": "/api-reference",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 13
+        }
+      ]
+    }
+  ]
+}

@@ -1,25 +1,22 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertCircle, ArrowRight, BookOpen, Check, ChevronDown, Clock, Cpu, Flag, Layers, RefreshCw, Search, ShieldCheck, Sparkles, Wrench } from 'lucide-react';
 import { consoleApi, errorMessage } from '../api';
 import { useApp } from '../store';
-import type { Agent, ScenarioTemplate } from '../types';
-import { AgentGlyph, Button, EmptyState, Field, LoadingBlock, Modal, PageHeader, Pill, Select, cx } from '../components';
+import type { Agent, PageResponse, ScenarioTemplate } from '../types';
+import { AgentGlyph, Button, EmptyState, Field, LoadingBlock, Modal, PageHeader, Pagination, Pill, Select, cx, useDebouncedValue, usePagedQuery } from '../components';
 
-type Catalog = {
+type Catalog = PageResponse<ScenarioTemplate> & {
   data: ScenarioTemplate[];
   categories: { id: string; label: string; count: number }[];
   version: string;
   note: string;
+  catalog_total: number;
 };
 
 export default function TemplatesPage() {
   const { boot, refreshBoot, toast } = useApp();
   const navigate = useNavigate();
-  const [catalog, setCatalog] = useState<Catalog | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState('');
   const [category, setCategory] = useState('all');
   const [query, setQuery] = useState('');
   const [view, setView] = useState<ScenarioTemplate | null>(null);
@@ -28,29 +25,15 @@ export default function TemplatesPage() {
   const [model, setModel] = useState('');
   const [creating, setCreating] = useState(false);
   const [useError, setUseError] = useState('');
-
-  async function load(soft = false) {
-    if (soft) setRefreshing(true); else setLoading(true);
-    setError('');
-    try {
-      const res = await consoleApi<Catalog>('/templates');
-      setCatalog(res);
-    } catch (e) { setError(errorMessage(e)); }
-    finally { setLoading(false); setRefreshing(false); }
-  }
-  useEffect(() => { void load(); }, []);
+  const debouncedQuery = useDebouncedValue(query.trim());
+  const paged = usePagedQuery<ScenarioTemplate, Catalog>((page, size, signal) => consoleApi('/templates?page=' + page + '&page_size=' + size + (category !== 'all' ? '&category=' + encodeURIComponent(category) : '') + (debouncedQuery ? '&q=' + encodeURIComponent(debouncedQuery) : ''), { signal }), [category, debouncedQuery], 12);
+  const catalog = paged.response; const loading = paged.loading && !catalog; const refreshing = paged.loading && !!catalog; const error = paged.error;
 
   const modelName = (key: string) => boot?.models.find(m => m.model_key === key)?.name || key.split(':').pop() || key;
   const usableModels = useMemo(() => (boot?.models || []).filter(m => m.type === 'chat' && m.availability === 'available'), [boot]);
-  const filtered = useMemo(() => {
-    const list = catalog?.data || [];
-    const q = query.trim().toLowerCase();
-    return list.filter(t => {
-      if (category !== 'all' && t.category !== category) return false;
-      if (!q) return true;
-      return [t.name, t.tagline, t.description, t.category_label, t.starter_prompt, ...t.tools].some(v => String(v || '').toLowerCase().includes(q));
-    });
-  }, [catalog, category, query]);
+  const filtered = paged.data;
+  function chooseCategory(next: string): void { setCategory(next); paged.setPage(1); }
+  function chooseQuery(next: string): void { setQuery(next); paged.setPage(1); }
 
   function openUse(t: ScenarioTemplate) {
     setView(null); setUseTpl(t); setName(t.name); setModel(t.model); setUseError(''); setCreating(false);
@@ -75,15 +58,15 @@ export default function TemplatesPage() {
 
   return (
     <div className="page templates-page">
-      <PageHeader eyebrow="SCENARIO LIBRARY" title="场景模板" description="从经过设计的工作流出发，而不是面对一张空白页。每个模板都会在你的工作区里创建一个可编辑的专属智能体，并准备好第一项真实任务。" actions={<Button variant="ghost" onClick={() => void load(true)} loading={refreshing}><RefreshCw size={15} /> 刷新目录</Button>} />
+      <PageHeader eyebrow="SCENARIO LIBRARY" title="场景模板" description="从经过设计的工作流出发，而不是面对一张空白页。每个模板都会在你的工作区里创建一个可编辑的专属智能体，并准备好第一项真实任务。" actions={<Button variant="ghost" onClick={paged.reload} loading={refreshing}><RefreshCw size={15} /> 刷新目录</Button>} />
 
-      {loading ? <div className="card"><LoadingBlock label="正在载入场景模板…" /></div> : error ? (
-        <div className="notice notice-error" role="alert"><AlertCircle size={16} /><span>模板目录加载失败：{error}</span><Button variant="ghost" size="sm" onClick={() => void load()}>重试</Button></div>
+      {loading ? <div className="card"><LoadingBlock label="正在载入场景模板…" /></div> : error && !catalog ? (
+        <div className="notice notice-error" role="alert"><AlertCircle size={16} /><span>模板目录加载失败：{error}</span><Button variant="ghost" size="sm" onClick={paged.reload}>重试</Button></div>
       ) : catalog ? (
         <>
           <section className="templates-lead">
             <div className="templates-lead-copy">
-              <div className="templates-kicker"><Sparkles size={13} /> 精选工作流 <span>·</span> {catalog.data.length} 个场景 <span>·</span> v{catalog.version}</div>
+              <div className="templates-kicker"><Sparkles size={13} /> 精选工作流 <span>·</span> {catalog.catalog_total} 个场景 <span>·</span> v{catalog.version}</div>
               <h2>把成熟的做事方法，交给你的智能体。</h2>
               <p>提示词、工具权限、步骤与交付物都已写进模板——但创建出来的仍是你自己的普通 Agent。它可以继续编辑，所有文件与会话都只属于当前工作区。</p>
               <div className="templates-lead-chips">
@@ -101,15 +84,16 @@ export default function TemplatesPage() {
 
           <div className="list-toolbar templates-toolbar">
             <div className="tab-row templates-cats" role="group" aria-label="按场景分类筛选">
-              <button type="button" className={cx('tab-pill', category === 'all' && 'active')} aria-pressed={category === 'all'} onClick={() => setCategory('all')}>全部<span className="tab-count">{catalog.data.length}</span></button>
-              {catalog.categories.map(c => <button type="button" key={c.id} className={cx('tab-pill', category === c.id && 'active')} aria-pressed={category === c.id} onClick={() => setCategory(c.id)}>{c.label}<span className="tab-count">{c.count}</span></button>)}
+              <button type="button" className={cx('tab-pill', category === 'all' && 'active')} aria-pressed={category === 'all'} onClick={() => chooseCategory('all')}>全部<span className="tab-count">{paged.pagination?.total ?? 0}</span></button>
+              {catalog.categories.map(c => <button type="button" key={c.id} className={cx('tab-pill', category === c.id && 'active')} aria-pressed={category === c.id} onClick={() => chooseCategory(c.id)}>{c.label}<span className="tab-count">{c.count}</span></button>)}
             </div>
-            <div className="search-box"><Search size={15} /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="搜索场景、任务或工具，例如：数据、复盘、研究报告…" aria-label="搜索场景模板" /></div>
+            <div className="search-box"><Search size={15} /><input value={query} onChange={e => chooseQuery(e.target.value)} placeholder="搜索场景、任务或工具，例如：数据、复盘、研究报告…" aria-label="搜索场景模板" /></div>
           </div>
-          <div className="templates-result-line"><span>显示 {filtered.length} / {catalog.data.length} 个场景{category !== 'all' ? ' · 已按分类筛选' : ''}</span><span>{catalog.note}</span></div>
+          <div className="templates-result-line"><span>本页 {filtered.length} 条 · 匹配 {paged.pagination?.total ?? 0} 个场景（目录共 {catalog.catalog_total} 个）</span><span>{catalog.note}</span></div>
+          {error ? <div className="notice notice-error" role="alert"><AlertCircle size={16} /><span>刷新失败，保留上次结果：{error}</span><Button variant="ghost" size="sm" onClick={paged.reload}>重试</Button></div> : null}
 
           {filtered.length === 0 ? (
-            <div className="card"><EmptyState icon={<Search size={26} />} title="没有找到匹配的场景" description="试试别的关键词，或切回全部分类。" action={<Button variant="outline" onClick={() => { setQuery(''); setCategory('all'); }}>清除筛选</Button>} /></div>
+            <div className="card"><EmptyState icon={<Search size={26} />} title="没有找到匹配的场景" description="试试别的关键词，或切回全部分类。" action={<Button variant="outline" onClick={() => { setQuery(''); setCategory('all'); paged.setPage(1); }}>清除筛选</Button>} /></div>
           ) : (
             <div className="template-grid">
               {filtered.map(t => {
@@ -143,6 +127,7 @@ export default function TemplatesPage() {
               })}
             </div>
           )}
+          <Pagination pagination={paged.pagination} onPageChange={paged.setPage} onPageSizeChange={paged.setPageSize} label="场景模板列表分页" />
           <div className="page-footnote templates-footnote"><Layers size={13} /><span>模板目录版本 {catalog.version}。所有模板都由 YangCloud 编写和维护，不包含第三方远程代码或共享数据。</span></div>
         </>
       ) : null}

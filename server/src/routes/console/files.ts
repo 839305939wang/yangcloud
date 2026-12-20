@@ -2,7 +2,7 @@ import express from 'express';
 import path from 'node:path';
 import { get } from '../../db.ts';
 import { listSessionFiles, readSandboxFile, writeSandboxFile, deleteSandboxFile } from '../../sandbox.ts';
-import { err, B, qs } from '../../http.ts';
+import { err, B, qs, consolePaging, pageInfo, searchTerm } from '../../http.ts';
 import { findSession } from '../../services/session-service.ts';
 import { hasActiveTerminal } from '../../terminal-service.ts';
 
@@ -17,7 +17,9 @@ router.get('/files', (req, res) => {
   const sid = qs(req, 'session_id'); if (!sid) throw err(400, '缺少 session_id。');
   const s = findSession(sid); assertWorkspaceMirrorIdle(s.id); let files;
   try { files = listSessionFiles(sid); } catch (e: any) { throw err(500, '读取工作区文件失败：' + e.message, 'api_error'); }
-  res.json({ data: files.map(f => ({ ...f, session_title: s.title || '' })) });
+  const p = consolePaging(req, 20, 100); const q = searchTerm(req).toLowerCase();
+  const matched = files.filter(f => !q || f.path.toLowerCase().includes(q));
+  res.json({ data: matched.slice(p.offset, p.offset + p.limit).map(f => ({ ...f, session_title: s.title || '' })), pagination: pageInfo(matched.length, p.page, p.pageSize) });
 });
 router.get('/files/read', (req, res) => {
   const sid = qs(req, 'session_id'); const fp = qs(req, 'path'); if (!sid || !fp) throw err(400, '缺少 session_id 或 path。'); findSession(sid); assertWorkspaceMirrorIdle(sid);

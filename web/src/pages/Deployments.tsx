@@ -1,21 +1,24 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertCircle, CalendarClock, ChevronRight, Clock, Pencil, Play, Plus, RadioTower, RefreshCw, Trash2 } from 'lucide-react';
 import { consoleApi, errorMessage } from '../api';
 import { useApp } from '../store';
-import type { Deployment, DeploymentRun } from '../types';
-import { Button, ConfirmModal, EmptyState, Field, Modal, PageHeader, Pill, Select, Switch, cx } from '../components';
+import type { Deployment, DeploymentRun, PageResponse } from '../types';
+import { Button, ConfirmModal, EmptyState, Field, Modal, PageHeader, Pagination, Pill, Select, Switch, cx, usePagedQuery } from '../components';
 import { formatDateTime, intervalText, timeAgo } from '../util';
 
 type DepForm = { name: string; description: string; agent_id: string; environment_id: string; prompt: string; interval: string; enabled: boolean };
+type DeploymentPage = PageResponse<Deployment> & { runs: DeploymentRun[] };
 
 export default function DeploymentsPage() {
   const { boot, refreshBoot, toast } = useApp();
   const navigate = useNavigate();
-  const [deployments, setDeployments] = useState<Deployment[]>([]);
-  const [runs, setRuns] = useState<DeploymentRun[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const paged = usePagedQuery<Deployment, DeploymentPage>((page, size, signal) => consoleApi<DeploymentPage>('/deployments?page=' + page + '&page_size=' + size, { signal }), [], 12);
+  const deployments = paged.data;
+  const runs = paged.response?.runs || [];
+  const loading = paged.loading && !paged.response;
+  const error = paged.error;
+  const reloadRef = useRef(paged.reload); reloadRef.current = paged.reload;
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Deployment | null>(null);
   const [form, setForm] = useState<DepForm>({ name: '', description: '', agent_id: '', environment_id: '', prompt: '', interval: '', enabled: true });
@@ -25,13 +28,7 @@ export default function DeploymentsPage() {
   const [deleting, setDeleting] = useState(false);
   const [runningId, setRunningId] = useState('');
 
-  async function load(quiet = false) {
-    if (!quiet) setLoading(true);
-    try { const res = await consoleApi<{ data: Deployment[]; runs: DeploymentRun[] }>('/deployments'); setDeployments(res.data || []); setRuns(res.runs || []); setError(''); }
-    catch (e) { setError(errorMessage(e)); }
-    finally { setLoading(false); }
-  }
-  useEffect(() => { void load(); const t = window.setInterval(() => { if (document.visibilityState === 'visible') void load(true); }, 15000); return () => window.clearInterval(t); }, []);
+  useEffect(() => { const t = window.setInterval(() => { if (document.visibilityState === 'visible') reloadRef.current(); }, 15000); return () => window.clearInterval(t); }, []);
   if (!boot) return null;
 
   const agents = boot.agents.filter(a => !a.archived_at);
@@ -54,28 +51,28 @@ export default function DeploymentsPage() {
     try {
       const body = { name: form.name.trim(), description: form.description.trim(), agent_id: form.agent_id, environment_id: form.environment_id, prompt: form.prompt, interval_minutes: interval, enabled: form.enabled };
       if (editing) await consoleApi('/deployments/' + editing.id, { method: 'POST', body }); else await consoleApi('/deployments', { method: 'POST', body });
-      await load(); toast(editing ? '部署已更新' : '部署已创建'); setFormOpen(false);
+      paged.reload(); toast(editing ? '部署已更新' : '部署已创建'); setFormOpen(false);
     } catch (e) { setFormError(errorMessage(e)); }
     finally { setSaving(false); }
   }
-  async function toggle(d: Deployment) { try { await consoleApi('/deployments/' + d.id, { method: 'POST', body: { enabled: !d.enabled } }); await load(true); toast(!d.enabled ? '定时调度已开启' : '定时调度已暂停'); } catch (e) { toast(errorMessage(e), 'error'); } }
+  async function toggle(d: Deployment) { try { await consoleApi('/deployments/' + d.id, { method: 'POST', body: { enabled: !d.enabled } }); paged.reload(); toast(!d.enabled ? '定时调度已开启' : '定时调度已暂停'); } catch (e) { toast(errorMessage(e), 'error'); } }
   async function runNow(d: Deployment) {
     setRunningId(d.id);
     try { const res = await consoleApi<{ session_id: string }>('/deployments/' + d.id + '/run', { method: 'POST' }); toast('已开始运行，正在打开新会话…'); await refreshBoot(); navigate('/sessions/' + res.session_id); }
-    catch (e) { toast(errorMessage(e), 'error'); await load(true); }
+    catch (e) { toast(errorMessage(e), 'error'); paged.reload(); }
     finally { setRunningId(''); }
   }
-  async function remove() { if (!deleteTarget) return; setDeleting(true); try { await consoleApi('/deployments/' + deleteTarget.id, { method: 'DELETE' }); await load(); toast('部署已删除'); setDeleteTarget(null); } catch (e) { toast(errorMessage(e), 'error'); } finally { setDeleting(false); } }
+  async function remove() { if (!deleteTarget) return; setDeleting(true); try { await consoleApi('/deployments/' + deleteTarget.id, { method: 'DELETE' }); paged.reload(); toast('部署已删除'); setDeleteTarget(null); } catch (e) { toast(errorMessage(e), 'error'); } finally { setDeleting(false); } }
 
   const runsFor = (id: string) => runs.filter(r => r.deployment_id === id).slice(0, 3);
 
   return (
     <div className="page">
       <PageHeader eyebrow="AUTOMATION" title="部署" description="把一条任务交给智能体，让它按计划自动开始新的会话。每次运行都会创建独立 Session，保留完整的执行记录。"
-        actions={<><button type="button" className="btn btn-ghost btn-md" onClick={() => void load()}><RefreshCw size={15} /> 刷新</button><Button variant="primary" onClick={openCreate} disabled={agents.length === 0 || environments.length === 0}><Plus size={16} /> 新建部署</Button></>} />
+        actions={<><button type="button" className="btn btn-ghost btn-md" onClick={paged.reload}><RefreshCw size={15} /> 刷新</button><Button variant="primary" onClick={openCreate} disabled={agents.length === 0 || environments.length === 0}><Plus size={16} /> 新建部署</Button></>} />
       <div className="notice notice-info"><CalendarClock size={16} /><span>定时调度由 YangCloud 服务进程每 20 秒检查一次，仅在服务运行时生效。最小间隔 1 分钟。部署目前支持固定间隔，不支持复杂的 cron 表达式。</span></div>
-      {error ? <div className="notice notice-error"><AlertCircle size={16} /><span>{error}</span><Button variant="ghost" size="sm" onClick={() => void load()}>重试</Button></div> : null}
-      {loading && deployments.length === 0 ? <div className="card panel"><div className="loading-block"><span className="spinner" /> 正在读取部署…</div></div> : deployments.length === 0 ? <div className="card panel"><EmptyState icon={<RadioTower size={28} />} title="还没有部署" description="创建一个部署，让智能体按固定间隔自动运行任务——例如每天整理资讯，或每小时检查一次状态。" action={<Button variant="primary" onClick={openCreate} disabled={agents.length === 0 || environments.length === 0}><Plus size={16} /> 新建部署</Button>} /></div> : (
+      {error ? <div className="notice notice-error"><AlertCircle size={16} /><span>{error}</span><Button variant="ghost" size="sm" onClick={paged.reload}>重试</Button></div> : null}
+      {loading ? <div className="card panel"><div className="loading-block"><span className="spinner" /> 正在读取部署…</div></div> : deployments.length === 0 ? <div className="card panel"><EmptyState icon={<RadioTower size={28} />} title="还没有部署" description="创建一个部署，让智能体按固定间隔自动运行任务——例如每天整理资讯，或每小时检查一次状态。" action={<Button variant="primary" onClick={openCreate} disabled={agents.length === 0 || environments.length === 0}><Plus size={16} /> 新建部署</Button>} /></div> : (
         <div className="deployment-list">
           {deployments.map(d => {
             const dsRuns = runsFor(d.id);
@@ -99,6 +96,7 @@ export default function DeploymentsPage() {
               </div>
             </article>;
           })}
+          <Pagination pagination={paged.pagination} onPageChange={paged.setPage} onPageSizeChange={paged.setPageSize} label="部署列表分页" />
         </div>
       )}
 

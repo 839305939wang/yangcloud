@@ -1,6 +1,6 @@
 # 架构决策记录（ADR）
 
-本目录记录 YangCloud 从 v0.1、v1.0 到 v2.1–v3.0 的关键决定、代价与后续方向，均为 Accepted。0001–0009 为 v1.0 阶段；0010–0012 为 v2.1 生产化；0013 为模块边界重构；0014 为 v2.2 内置可观测；0015 为自绘 Select；0016 为 v2.3 版本化 Skills；**0017 为 v2.4 沙箱中心化 Runtime**，**0018 为 v2.5 Environment 配置、包安装、setup/startup 与 `/data` 生命周期**，**0019 为 v2.6 性能、稳定性、崩溃检查点与 named-volume 抢救助推**，**0020 为 v2.7 显式工作区权威状态与 FIFO 有界并发闸门**，**0021 为 v2.8 端到端图片多模态、工作区附件持久化与请求预算**，**0022 为 v2.9 控制台受审计沙箱终端、租约互斥与显式断开同步回执**，**0023 为 v3.0 控制台交互与视觉可访问性加固（Modal 焦点管理、确认流程、受控菜单、触控/对比度/语义与窄屏）**，**0024 为 v4.0 独立品牌、去除外部品牌/外链、自有接口边界与 Skills/错误字段的受控升级**；补充 0005/0016/0019 的执行位置、信任边界、工作目录、恢复、用户输入与人工接入语义。当前范围与事实以 [README](../README.md)、[验收报告](../verification/acceptance-report.md) 与各架构页为准；建议先读 ADR-0006、ADR-0010–0024、[沙箱运行时架构](../architecture/sandbox-runtime.md) 与 [控制台终端架构](../architecture/console-terminal.md)。
+本目录记录 YangCloud 从 v0.1、v1.0 到 v2.1–v4.1 的关键决定、代价与后续方向，均为 Accepted。0001–0009 为 v1.0 阶段；0010–0012 为 v2.1 生产化；0013 为模块边界重构；0014 为 v2.2 内置可观测；0015 为自绘 Select；0016 为 v2.3 版本化 Skills；**0017 为 v2.4 沙箱中心化 Runtime**，**0018 为 v2.5 Environment 配置、包安装、setup/startup 与 `/data` 生命周期**，**0019 为 v2.6 性能、稳定性、崩溃检查点与 named-volume 抢救助推**，**0020 为 v2.7 显式工作区权威状态与 FIFO 有界并发闸门**，**0021 为 v2.8 端到端图片多模态、工作区附件持久化与请求预算**，**0022 为 v2.9 控制台受审计沙箱终端、租约互斥与显式断开同步回执**，**0023 为 v3.0 控制台交互与视觉可访问性加固（Modal 焦点管理、确认流程、受控菜单、触控/对比度/语义与窄屏）**，**0024 为 v4.0 独立品牌、去除外部品牌/外链、自有接口边界与 Skills/错误字段的受控升级**，**0025 为 v4.1 控制台统一服务端分页、共享分页原语与取数 hooks 的依赖边界**；补充 0005/0016/0019 的执行位置、信任边界、工作目录、恢复、用户输入与人工接入语义。当前范围与事实以 [README](../README.md)、[验收报告](../verification/acceptance-report.md) 与各架构页为准；建议先读 ADR-0006、ADR-0010–0025、[沙箱运行时架构](../architecture/sandbox-runtime.md) 与 [控制台终端架构](../architecture/console-terminal.md)。
 
 | ADR | 决定 | 主要后果 |
 |---|---|---|
@@ -29,6 +29,7 @@
 | [0022](0022-console-sandbox-terminal.md) | v2.9 控制台通过同源 Cookie WebSocket + node-pty 进入当前会话容器，以 uid1000 运行 `/bin/bash -l`；单会话独占并与 Agent turn/归档/预算改/Files 写互斥，默认全局 4 个、空闲 30 分钟/最长 4 小时/输入限流；仅审计元数据；复用工作区权威 marker，手动 disconnect 先清理/同步再回执 | 用户可在容器内执行 uid1000 任意命令与默认网络访问，不是命令白名单堡垒机；与 Agent 互斥而非协同；无录制回放/多终端共享/HA；同步失败保留 marker、回执 false；非 VM/gVisor 强隔离 |
 
 | [0024](0024-independent-yangcloud-release.md) | v4.0 只用 YangCloud 自有品牌与文档；Skills `source` 输入仅 `custom`/`builtin`（旧值 400），上游错误字段改 `upstream_status_code`；中性化历史标签/图源并保留事实；无新依赖、无表迁移 | 消费方需适配两处字段变更；旧归档语气经中性化；独立品牌不等于新增隔离/HA 或外部兼容承诺；验收与真实浏览器品牌审计见证据 |
+| [0025](0025-console-list-pagination.md) | v4.1 控制台集合统一服务端 1 起分页 `page/page_size`，响应带 `data+pagination`；共享分页原语只依赖通用 UI，取数 hooks 独立于特性层；旧 Cloud offset 不变 | 无新表/依赖/运行时语义；跨请求总数可变、日志仅统计有界扫描；hooks/分页器不自动覆盖未来新页面；手机分页不换行、axe incomplete 不当通过 |
 
 ## 阅读与维护约定
 

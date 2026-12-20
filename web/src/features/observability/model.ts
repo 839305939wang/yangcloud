@@ -16,7 +16,7 @@ export type RequestLogEntry = {
 };
 export type RequestLogPage = {
   data: RequestLogEntry[]; limit: number; scanned: number;
-  truncated: boolean; has_more: boolean; generated_at: string;
+  truncated: boolean; has_more: boolean; generated_at: string; pagination?: import('../../types').PageInfo;
 };
 export type ObservabilityBucket = {
   bucket: string; requests: number; server_errors: number; client_errors: number; avg_ms: number; p95_ms: number;

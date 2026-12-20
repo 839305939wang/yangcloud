@@ -1,6 +1,6 @@
 # 测试策略
 
-> 2026-12-20 · v4.0.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
+> 2026-12-20 · v4.1.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
 
 ![发布与质量循环：版本演进、自动门槛、真实场景验收与证据留档](../diagrams/12-release-quality-loop.png)
 
@@ -10,9 +10,9 @@
 
 | 层次 | 工具/事实 | 验证什么 | 不验证什么 |
 |---|---|---|---|
-| 静态类型 | `pnpm typecheck` = `tsc --noEmit`（strict） | 编译器能发现的类型/接口不一致，含前后端 **113 个 TS/TSX 模块** | 运行时业务逻辑、数据库约束、沙箱内纯 JS Runtime |
-| 结构守卫 | `pnpm arch` = `scripts/check-architecture.mjs` | **113 个模块、113 图节点、0 本地 import 环、0 分层违规**；UI 不反向依赖 store/api，App/SessionDetail 保持薄壳。Runtime `.mjs` 由真实 Docker 测试守护，不计入 TS 模块数 | 任意样式的架构质量、性能 |
-| 契约/集成 | `pnpm test` = `tsx tests/contract.test.ts && tsx tests/skills.test.ts` | **26 契约 + 9 Skill = 35 项**：认证、租户隔离、状态机、SSE、Files、API key、部署互斥、Webhook、模板、观测，以及 v2.8 图片上传/读取与消息归一。使用临时库、随机端口、无效 provider key；“部署重叠”启动一个真实 Runtime 容器，退出前按临时实例标签回收容器/卷 | 不调用真实模型；除该互斥用例外，契约套件不启动 Docker；helper 不等于真实模型必遵守 Skill |
+| 静态类型 | `pnpm typecheck` = `tsc --noEmit`（strict） | 编译器能发现的类型/接口不一致，含前后端 **117 个 TS/TSX 模块** | 运行时业务逻辑、数据库约束、沙箱内纯 JS Runtime |
+| 结构守卫 | `pnpm arch` = `scripts/check-architecture.mjs` | **117 个模块、117 图节点、0 本地 import 环、0 分层违规**；UI 不反向依赖 store/api，App/SessionDetail 保持薄壳。Runtime `.mjs` 由真实 Docker 测试守护，不计入 TS 模块数 | 任意样式的架构质量、性能 |
+| 契约/集成 | `pnpm test` = `tsx tests/contract.test.ts && tsx tests/skills.test.ts` | **28 契约 + 9 Skill = 37 项**：认证、租户隔离、状态机、SSE、Files、API key、部署互斥、Webhook、模板、观测、v2.8 图片上传/读取与消息归一，以及 v4.1 控制台分页边界/元数据/稳定租户切片。使用临时库、随机端口、无效 provider key；“部署重叠”启动一个真实 Runtime 容器，退出前按临时实例标签回收容器/卷 | 不调用真实模型；除该互斥用例外，契约套件不启动 Docker；helper 不等于真实模型必遵守 Skill |
 | 真实 Docker Runtime | `pnpm test:runtime` = `tsx tests/runtime.test.ts`（纳入 `pnpm verify`） | **15 项：10 个真实 Docker 场景 + 5 个纯逻辑/配置检查**。涉及模型的场景用进程内脚本化 Gateway，不花真实额度。v2.7 增无标记同步中断恢复及 FIFO 准入，见 `2.3`/`2.4` | 不证明抗恶意容器 root；不验证真实 provider 错误重试或全模型质量；不替代压力/长稳试验 |
 | 图片多模态 | `pnpm test:media` = `tsx tests/media.test.ts`（纳入 `pnpm verify`） | **5 项：4 项纯逻辑/宿主 Gateway 脚本校验 + 1 项真实 Docker Runtime 文本+图片多轮**：图片头/Base64/文件名边界，工作区归属/SHA-256/symlink，上游请求结构/预算/模型能力，历史图片装载预算；真实 Docker 场景只验证图片经脚本化上游到达 Runtime 并可读文件 | 不等于真实模型视觉质量、不逐一验证全部模型；不是图像安全解码/OCR；不覆盖音频/视频/文档/远程 URL/生成或附件删除 GC |
 | 控制台终端（v2.9） | `pnpm test:terminal` = `tsx tests/terminal.test.ts`（纳入 `pnpm verify`） | **2 项：1 纯参数/限额检查 + 1 真实 Docker 与真实 server 子进程 PTY 集成**：同源 Cookie/Origin、租户/归属/409/401 负向、JSON 协议/大小/cwd/uid1000、显式 disconnect 回执与真实投影同步、审计无 IO、SIGTERM host_shutdown 与重启回收。无效 provider key，不耗真实额度 | 不是长期压力/多节点并发/SLA；不证明终端可作命令白名单/审批/强隔离；默认 WS 心跳/速度限制以自动局部检查+代码为准 |
@@ -20,11 +20,11 @@
 | 界面/可访问性 | 真实浏览器、多视口 CDP 测量、axe-core 4.10.2 | 页面加载、视口溢出、组合框、焦点与结构性问题 | `incomplete` 不等于通过；v4.0.0 另以本机 Chrome 对上线构建在 1440×900 与 390×844 各跑 19 路由自有品牌/可见 DOM/标题/外链审计（旧品牌与外链 0、运行问题 0），仅两视口且不是 CI；未做人工读屏员全流程、跨浏览器全矩阵、v2.6 后端改动未新增 UI 版式 |
 | 文档可维护 | `pnpm docs:check` | 相对链接、可达性、围栏、图示 manifest/SVG/PNG、疑似密钥、归档标记 | 不验证论述或图片语义正确；需人工复核版本事实 |
 
-**提交前一次 `pnpm verify`，文档改动另跑 `pnpm docs:check`。** `verify` 顺序为 typecheck → test（26+9）→ test:runtime（15）→ test:media（5）→ test:terminal（2）→ arch → build；合计 **57 项自动测试**。脚本化 Gateway 不耗真实额度；live 验收与模型调用单独留证，不能把自动套件里的脚本响应当真实推理。
+**提交前一次 `pnpm verify`，文档改动另跑 `pnpm docs:check`。** `verify` 顺序为 typecheck → test（28+9）→ test:runtime（15）→ test:media（5）→ test:terminal（2）→ arch → build；合计 **59 项自动测试**。脚本化 Gateway 不耗真实额度；live 验收与模型调用单独留证，不能把自动套件里的脚本响应当真实推理。
 
 ## 2. 自动覆盖明细
 
-### 2.1 26 个契约测试（v2.8 新增图片 Files/输入契约）
+### 2.1 28 个契约测试（v4.1 新增控制台分页，v2.8 图片契约沿用）
 
 1. **首次设置与身份（1–5、22）**：空库 `setupRequired`、建 owner 与隔离 workspace、HttpOnly/Lax Cookie；匿名 401 的错误信封；bootstrap 目录 2 providers/40 models；注册第二个 owner；错误密码、失败锁、logout 撤销、同源写门禁。
 2. **协议与公共面（6–8）**：模型目录及内部镜像、enabled flags；畸形 JSON 的 400 与 request ID；>4 MiB 的 413。
@@ -34,6 +34,7 @@
 6. **v2.1 自动化出口（23–24）**：模板私有/未知 404/受限模型 400/实例化归属工作区；本地 Webhook 接收器验证签名、500→500→202 同 event id、3xx 暂停、私网拒绝。
 7. **v2.2 观测（25）**：request ID 关联；日志不含 body/header；工作区范围；traffic/路由/错误聚合；/live、/ready；24h 用量口径不随所选小窗口缩小。
 8. **v2.8 图片上传与多模态契约（26）**：真实临时 DB/随机端口/脚本化或无效 provider；覆盖 multipart 图片上传、像素头尺寸/文件名/MIME、响应 content_url、同工作区元数据/原图读取与跨租户 404、非法/超大图拒绝、消息图片归一化为 file 引用不内联 base64、不支持模型拒绝；真实模型不参与该自动用例。
+9. **v4.1 控制台分页（27–28，临时 DB/随机端口/无真实 provider）**：第 27 项检查控制台各分页资源的 `{page,page_size,total,total_pages,has_previous,has_next}`、非法 page/page_size 400、大页码空切片、单页/缺省/上限（日志 200）、观测日志有界标记；第 28 项建 owner 5 个 Agent 与独立工作区 3 个 fixture，逐页验证 8 条稳定无重叠、成员看不到 owner 数据、环境/会话/记忆条目/文件/多版本 Skill/密钥/软删部署/用量/日志按租户切片，Webhook 投递仅验证已有端点。
 
 ### 2.2 九个 Skill 专项回归
 
@@ -78,6 +79,10 @@
 ## 3.1 v3.0.0 控制台真实交互/视觉验证（浏览器证据层）
 
 后端 `pnpm verify` 仍为 57 项，视觉改动不伪增自动用例。另以本机 ignored 的 `.research/qa` 真实 Chrome CDP 探针验收并留存 [v3.0.0-ui-audit.json](../evidence/v3.0.0-ui-audit.json)：桌面 1440×900、手机 390×844 各 19 路由加载后量测运行时/console/HTTP 问题、页面外层溢出、可见文本裁剪、触控小目标、未命名交互；axe-core 各 18 路由输出 violations 与 incomplete（不当通过）；真实鼠标/键盘 49 项覆盖 Modal 焦点循环/Escape/backdrop/嵌套确认归还、API Keys 临时令牌流程与撤销、Agents 菜单键盘/切换/外点/归档交接、Files 编辑 dirty/文件与工作区切换/取消/丢弃/beforeunload、390px 菜单边界与可聚焦内滚表格。最终桌面/手机问题与页面溢出/小目标为 0，桌面2/手机5处有意省略带提示，49/49 通过。仅 Chrome 本机、脚本探针未纳入 CI、未全量读屏；未拦侧栏 SPA 路由或历史导航丢编辑，见 [ADR-0023](../decisions/0023-interaction-visual-hardening.md)。
+
+## 3.2 v4.1.0 分页真实浏览器验收（当前）
+
+自动层由第 27–28 项契约覆盖分页元数据、边界及租户切片；真实层以最终生产构建在本机 Chrome 1440×900/390×844 跑 `/agents`、`/usage`、`/observability` 等 14 个含集合路由，真实鼠标点共享分页器上一页/下一页并核对页码、内容、返回，页面脚本问题/外层溢出 0。`/agents` 真实点页大小 Select 选 10 条/页，`/usage` 选 50 条/页，实测 1/2 页共 11 条与 1/3 页共 106 条。axe-core 4.10.2 两视口各 18 路由 violations 0；color-contrast 为 incomplete（桌面 113/手机 343 节点），不当作通过。探针自身的访问会写请求日志，观测总数与页数增长时不把它当稳定快照。证据：[桌面交互](../evidence/v4.1.0-pagination-desktop.json)、[手机交互](../evidence/v4.1.0-pagination-mobile.json)、[页大小](../evidence/v4.1.0-pagination-sizing.json)、[桌面 axe](../evidence/v4.1.0-axe-desktop.json)、[手机 axe](../evidence/v4.1.0-axe-mobile.json)。脚本不入 CI，只证明一个本机浏览器与两视口。
 
 ## 4. 自动校验的边界
 

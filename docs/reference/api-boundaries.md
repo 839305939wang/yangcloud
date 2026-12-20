@@ -1,6 +1,6 @@
 # API 与运行边界
 
-> 2026-12-20 · v4.0.0 · 相关：[文档中心](../README.md) · [API 参考](./api.md) · [API 错误与排查](./api-errors.md) · [安全模型](./security-model.md) · [边界与路线](../history/roadmap-and-limits.md)
+> 2026-12-20 · v4.1.0 · 相关：[文档中心](../README.md) · [API 参考](./api.md) · [API 错误与排查](./api-errors.md) · [安全模型](./security-model.md) · [边界与路线](../history/roadmap-and-limits.md) · [统一分页 ADR](../decisions/0025-console-list-pagination.md)
 
 ## 1. 产品边界
 
@@ -31,10 +31,10 @@ YangCloud 是独立开发的单机自托管云 Agent 平台。控制台、场景
 
 ## 3. 自动化与实测边界
 
-- `pnpm verify` 包含严格 TypeScript、26 项契约、9 项 Skill、15 项 Runtime（10 个真实 Docker 场景 + 5 个纯逻辑/配置检查）、5 项 Media（含 1 个真实 Docker Runtime 场景）与 2 项 Terminal（1 个纯参数 + 1 个真实 Docker PTY/服务进程场景），即 **57 项**；架构守卫覆盖 113 个 TS/TSX 模块并检查零环/分层；随后构建前端。
+- `pnpm verify` 包含严格 TypeScript、**28 项契约**、9 项 Skill、15 项 Runtime（10 个真实 Docker 场景 + 5 个纯逻辑/配置检查）、5 项 Media（含 1 个真实 Docker Runtime 场景）与 2 项 Terminal（1 个纯参数 + 1 个真实 Docker PTY/服务进程场景），即 **59 项**；架构守卫覆盖 **117 个 TS/TSX 模块**并检查零环/分层；随后构建前端（Vite 1905 modules）。
 - 自动 Runtime/Media/Terminal 模型调用使用脚本化网关或无效凭据，不产生供应商标账费用。真实模型验收只代表实际调用的 OpenCode Go `deepseek-v4.1-flash` 样本，不代表目录全部模型或 DeepSeek 官方模型。
 - 真实环境演练覆盖宿主 SIGKILL、同步中断恢复、三会话并发上限 2、真实图片输入与真实控制台终端回读；不是全故障矩阵、长时间压测、吞吐 SLA 或跨节点验证。
-- 控制台视觉/交互 QA 使用真实 Chrome 在 1440×900 与 390×844 检查 19 个路由、18 路由 axe 与 49 项真实指针/键盘交互；不代表跨浏览器、全读屏员认证，也未拦截浏览器历史/SPA 导航丢失未保存的 Files 编辑。
+- 控制台视觉/交互 QA 使用真实 Chrome 在 1440×900 与 390×844 检查 19 个路由、18 路由 axe 与 49 项真实指针/键盘交互；v4.1.0 另在两视口各 14 个含集合路由真实点击上一页/下一页/返回与页大小选择，axe 各 18 路由 violations 0，color-contrast incomplete 不当通过；不代表跨浏览器、全读屏员认证，也未拦截浏览器历史/SPA 导航丢失未保存的 Files 编辑。分页仅保证有界查询/当前结果，不是跨请求数据库快照。
 
 ## 4. v4.0.0 独立品牌边界
 
@@ -45,4 +45,4 @@ YangCloud 是独立开发的单机自托管云 Agent 平台。控制台、场景
 
 ## 5. 下一步方向
 
-后续优先级是补齐存储与文件生命周期、端到端多模态的治理能力、访问控制与更细的隔离/可观测性，而非扩展对外兼容宣称。当前未实现清单见[边界与路线](../history/roadmap-and-limits.md)。
+后续优先级是补齐存储与文件生命周期、端到端多模态的治理能力、访问控制与更细的隔离/可观测性，而非扩展对外兼容宣称。当前未实现清单见[边界与路线](../history/roadmap-and-limits.md) · [统一分页 ADR](../decisions/0025-console-list-pagination.md)。

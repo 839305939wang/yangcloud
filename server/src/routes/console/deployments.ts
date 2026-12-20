@@ -4,7 +4,7 @@ import { rid, now } from '../../util.ts';
 import { sessionPublic, publicDeployment } from '../../serialize.ts';
 import { currentWorkspaceId } from '../../tenant.ts';
 import { emitWebhookEvent } from '../../webhooks.ts';
-import { err, B, strField, existsOr404 } from '../../http.ts';
+import { err, B, strField, existsOr404, consolePaging, pageInfo } from '../../http.ts';
 import { runDeploymentNow } from '../../services/deployment-service.ts';
 
 export function registerDeploymentRoutes(router: express.Router): void {
@@ -20,7 +20,13 @@ function deploymentFields(b: any, cur?: any): any {
   if (b.enabled !== undefined) out.enabled = b.enabled ? 1 : 0;
   return out;
 }
-router.get('/deployments', (_req, res) => res.json({ data: all<any>('SELECT * FROM deployments WHERE workspace_id = ? ORDER BY created_at DESC', currentWorkspaceId()).map(publicDeployment), runs: all<any>('SELECT dr.* FROM deployment_runs dr JOIN deployments d ON d.id = dr.deployment_id WHERE d.workspace_id = ? ORDER BY dr.created_at DESC LIMIT 60', currentWorkspaceId()) }));
+router.get('/deployments', (req, res) => {
+  const p = consolePaging(req, 12, 100); const ws = currentWorkspaceId();
+  const total = get<any>('SELECT COUNT(*) AS n FROM deployments WHERE workspace_id = ?', ws)?.n || 0;
+  const rows = all<any>('SELECT * FROM deployments WHERE workspace_id = ? ORDER BY created_at DESC, rowid DESC LIMIT ? OFFSET ?', ws, p.limit, p.offset);
+  const runs = rows.flatMap((d: any) => all<any>('SELECT * FROM deployment_runs WHERE deployment_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 3', d.id));
+  res.json({ data: rows.map(publicDeployment), runs, pagination: pageInfo(total, p.page, p.pageSize) });
+});
 router.post('/deployments', (req, res) => {
   const f = deploymentFields(B(req)); const id = rid('dep'); const ts = now();
   run('INSERT INTO deployments (id,workspace_id,name,agent_id,environment_id,prompt,description,interval_minutes,enabled,last_run_at,next_run_at,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)', id, currentWorkspaceId(), f.name, f.agent_id, f.environment_id, f.prompt, f.description, f.interval_minutes, f.enabled ?? 1, null, f.interval_minutes && (f.enabled ?? 1) ? new Date(Date.now() + f.interval_minutes * 60000).toISOString() : null, ts, ts);

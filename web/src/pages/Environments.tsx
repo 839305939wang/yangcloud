@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { AlertCircle, Boxes, Check, Cpu, HardDrive, Network, Pencil, Plus, RefreshCw, Star, Timer, Archive } from 'lucide-react';
-import { cloudApi, errorMessage } from '../api';
+import { cloudApi, consoleApi, errorMessage } from '../api';
 import { useApp } from '../store';
-import type { Environment } from '../types';
-import { Button, ConfirmModal, EmptyState, Field, Modal, PageHeader, Pill, Switch, cx } from '../components';
+import type { Environment, PageResponse } from '../types';
+import { Button, ConfirmModal, EmptyState, Field, Modal, PageHeader, Pagination, Pill, Switch, cx, usePagedQuery } from '../components';
 
 type EnvForm = { name: string; description: string; image: string; cpu: string; memory_mb: string; timeout_s: string; network: string; is_default: boolean; apt: string; npm: string; pip: string; setup_script: string; startup_script: string };
 const EMPTY: EnvForm = { name: '', description: '', image: 'yangcloud-sandbox:latest', cpu: '1', memory_mb: '1536', timeout_s: '120', network: 'enabled', is_default: false, apt: '', npm: '', pip: '', setup_script: '', startup_script: '' };
@@ -12,9 +12,8 @@ function parsePackageLines(value: string): string[] { return value.split(/[\n,]+
 
 export default function EnvironmentsPage() {
   const { refreshBoot, toast } = useApp();
-  const [items, setItems] = useState<Environment[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const paged = usePagedQuery<Environment>((page, size, signal) => consoleApi<PageResponse<Environment>>('/environments?include_archived=true&page=' + page + '&page_size=' + size, { signal }), [], 12);
+  const items = paged.data; const loading = paged.loading && !paged.response; const error = paged.error;
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Environment | null>(null);
   const [form, setForm] = useState<EnvForm>(EMPTY);
@@ -23,13 +22,7 @@ export default function EnvironmentsPage() {
   const [archiveTarget, setArchiveTarget] = useState<Environment | null>(null);
   const [archiving, setArchiving] = useState(false);
 
-  async function load() {
-    setError('');
-    try { const res = await cloudApi<{ data: Environment[] }>('/environments?limit=100&include_archived=true'); setItems(res.data || []); }
-    catch (e) { setError(errorMessage(e)); }
-    finally { setLoading(false); }
-  }
-  useEffect(() => { void load(); }, []);
+  function load(): void { paged.reload(); }
 
   function openCreate() { setEditing(null); setForm(EMPTY); setFormError(''); setFormOpen(true); }
   function openEdit(e: Environment) { setEditing(e); setForm({ name: e.name, description: e.description, image: e.image, cpu: String(e.cpu), memory_mb: String(e.memory_mb), timeout_s: String(e.timeout_s), network: e.network, is_default: !!e.is_default, apt: packageLines(e.config?.packages?.apt), npm: packageLines(e.config?.packages?.npm), pip: packageLines(e.config?.packages?.pip), setup_script: e.config?.setup_script || '', startup_script: e.config?.startup_script || '' }); setFormError(''); setFormOpen(true); }
@@ -44,18 +37,18 @@ export default function EnvironmentsPage() {
       if (editing) await cloudApi('/environments/' + editing.id, { method: 'POST', body });
       else await cloudApi('/environments', { method: 'POST', body });
       toast(editing ? '环境已更新' : '环境已创建');
-      setFormOpen(false); await load(); await refreshBoot();
+      setFormOpen(false); load(); await refreshBoot();
     } catch (e) { setFormError(errorMessage(e)); }
     finally { setSaving(false); }
   }
 
   async function makeDefault(e: Environment) {
-    try { await cloudApi('/environments/' + e.id, { method: 'POST', body: { is_default: true } }); toast('已设为默认环境'); await load(); await refreshBoot(); }
+    try { await cloudApi('/environments/' + e.id, { method: 'POST', body: { is_default: true } }); toast('已设为默认环境'); load(); await refreshBoot(); }
     catch (err) { toast(errorMessage(err), 'error'); }
   }
   async function archive() {
     if (!archiveTarget) return; setArchiving(true);
-    try { await cloudApi('/environments/' + archiveTarget.id + '/archive', { method: 'POST' }); toast('环境已归档'); setArchiveTarget(null); await load(); await refreshBoot(); }
+    try { await cloudApi('/environments/' + archiveTarget.id + '/archive', { method: 'POST' }); toast('环境已归档'); setArchiveTarget(null); load(); await refreshBoot(); }
     catch (e) { toast(errorMessage(e), 'error'); }
     finally { setArchiving(false); }
   }
@@ -63,9 +56,9 @@ export default function EnvironmentsPage() {
   return (
     <div className="page">
       <PageHeader eyebrow="RUNTIME" title="环境" description="定义每个会话的沙箱资源、系统与语言依赖，以及初始化/启动脚本。工作目录为 /data，环境在容器首次创建或重建时自动准备。"
-        actions={<><button type="button" className="btn btn-ghost btn-md" onClick={() => { setLoading(true); void load(); }}>{loading ? <RefreshCw size={15} className="spin" /> : <RefreshCw size={15} />} 刷新</button><Button variant="primary" onClick={openCreate}><Plus size={16} /> 新建环境</Button></>} />
+        actions={<><button type="button" className="btn btn-ghost btn-md" onClick={() => load()}>{paged.loading ? <RefreshCw size={15} className="spin" /> : <RefreshCw size={15} />} 刷新</button><Button variant="primary" onClick={openCreate}><Plus size={16} /> 新建环境</Button></>} />
       <div className="notice notice-info"><Boxes size={16} /><span>环境镜像需要在本机已有 Docker 镜像。默认镜像 <code>yangcloud-sandbox:latest</code> 可使用项目根目录的 <code>pnpm run sandbox</code> 构建。</span></div>
-      {error ? <div className="notice notice-error"><AlertCircle size={16} /><span>{error}</span><Button variant="ghost" size="sm" onClick={() => { setLoading(true); void load(); }}>重试</Button></div> : null}
+      {error ? <div className="notice notice-error"><AlertCircle size={16} /><span>{error}</span><Button variant="ghost" size="sm" onClick={() => load()}>重试</Button></div> : null}
       {loading ? <div className="card panel"><div className="loading-block"><span className="spinner" /> 正在读取环境…</div></div> : items.length === 0 ? <div className="card panel"><EmptyState icon={<Boxes size={28} />} title="还没有环境" description="创建一个环境，指定镜像与资源限额，就可以开始新的会话。" action={<Button variant="primary" onClick={openCreate}><Plus size={16} /> 新建环境</Button>} /></div> : (
         <div className="env-grid">
           {items.map(e => {
@@ -96,6 +89,7 @@ export default function EnvironmentsPage() {
           })}
         </div>
       )}
+      <Pagination pagination={paged.pagination} onPageChange={paged.setPage} onPageSizeChange={paged.setPageSize} label="环境列表分页" />
 
       <Modal open={formOpen} onClose={() => setFormOpen(false)} title={editing ? '编辑环境' : '新建环境'} subtitle="这些设置会用于新建的会话；已有会话继续使用自己的环境记录。" size="lg"
         footer={<><Button variant="ghost" onClick={() => setFormOpen(false)}>取消</Button><Button variant="primary" loading={saving} onClick={() => void save()}>{editing ? '保存更改' : '创建环境'}</Button></>}>

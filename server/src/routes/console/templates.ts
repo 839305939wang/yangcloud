@@ -5,17 +5,21 @@ import { getModelInfo } from '../../model-catalog.ts';
 import { publicAgent } from '../../serialize.ts';
 import { currentWorkspaceId } from '../../tenant.ts';
 import { listScenarioTemplates, getScenarioTemplate, TEMPLATE_LIBRARY_VERSION } from '../../scenario-templates.ts';
-import { err, B, strField } from '../../http.ts';
+import { err, B, strField, qs, consolePaging, pageInfo, searchTerm } from '../../http.ts';
 import { modelSpec, persistAgentSnapshot } from '../../services/agent-service.ts';
 import { normalizeSkillBindings } from '../../services/skill-service.ts';
 
 export function registerTemplateRoutes(router: express.Router): void {
 // ---- Scenario template library (curated, workspace-independent) ----
-router.get('/templates', (_req, res) => {
-  const data = listScenarioTemplates();
+router.get('/templates', (req, res) => {
+  const p = consolePaging(req, 12, 100); const all = listScenarioTemplates(); const q = searchTerm(req).toLowerCase();
+  const category = qs(req, 'category') || '';
+  const searched = q ? all.filter((t: any) => JSON.stringify(t).toLowerCase().includes(q)) : all;
   const cats = new Map<string, { id: string; label: string; count: number }>();
-  for (const t of data) { const c = cats.get(t.category) || { id: t.category, label: t.category_label, count: 0 }; c.count++; cats.set(t.category, c); }
-  res.json({ data, categories: Array.from(cats.values()), version: TEMPLATE_LIBRARY_VERSION, note: '模板只创建当前工作区自己的普通 Agent；不会跨租户共享会话或文件。' });
+  for (const t of searched) { const c = cats.get(t.category) || { id: t.category, label: t.category_label, count: 0 }; c.count++; cats.set(t.category, c); }
+  const filtered = category ? searched.filter((t: any) => t.category === category) : searched;
+  const data = filtered.slice(p.offset, p.offset + p.limit);
+  res.json({ data, categories: Array.from(cats.values()), version: TEMPLATE_LIBRARY_VERSION, note: '模板只创建当前工作区自己的普通 Agent；不会跨租户共享会话或文件。', catalog_total: all.length, total: filtered.length, pagination: pageInfo(filtered.length, p.page, p.pageSize) });
 });
 router.post('/templates/:id/instantiate', (req, res) => {
   const t = getScenarioTemplate(req.params.id);

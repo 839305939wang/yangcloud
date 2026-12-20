@@ -117,6 +117,16 @@ YangCloud 控制台采用原创的暖白留白、分组克制、主按钮明确�
 - **手机端回归**：390 曾发现模板/Files 长标签仍被 ellipsis 截断、观测的路由表挤成竖排。已用 ≤600px 的换行规则与 ≤920px 的 `.obs-table` 最小宽 700px + 外层横滚修复；重跑四条菜单均无 label/描述裁切，无横向页面溢出。
 - **脚本筛选**：真实点击方法/状态筛选（POST 5 行，4xx 4 行，清除后 100 行），未因自绘控件破坏过滤。
 
+### 4.3 服务端分页与共享分页器（v4.1.0）
+
+**列表的可变性用明确分页表达，不用“加载更多/无限滚动”掩盖总数和位置。** 控制台全部集合读取使用服务端 `page/page_size`（从 1 起），响应统一 `data + pagination{page,page_size,total,total_pages,has_previous,has_next}`；旧 Cloud offset 契约不动。常规 max 100，观测请求日志 max 200 且有界扫描，必须显示 `complete:false` 的不完整说明。契约/租户切片与边界见 [ADR-0025](../decisions/0025-console-list-pagination.md)。
+
+- **页面信息层级**：表格或集合下方共享分页器由三部分组成——`aria-live=polite` 摘要（当前页/总页数、总条数，非完整日志追加提示）、可选的每页条数 [Select]（10/20/50 与当前值并集）、上一页/下一页与页码按钮。上一页/下一页有可读文本或 `aria-label` 且边界 disabled；当前页 `aria-current=page`；超过 7 页只保留首尾和当前页邻域，连续区间用省略号间隔而不是可点击假页。`total<=0` 不渲染空壳。
+- **取数与响应式反馈**：`usePagedQuery` 在筛选、页大小或刷新变化时中止旧请求并忽略过期响应；页大小变化回第一页；删除后总页数缩小时夹到最后一个有效页。仅真实成功后替换行，加载/错误显示在集合区域而不把分页器变为无反馈死按钮。`files` 与 `models` 中 40 条有界目录可用 `clientPage`，其他集合以服务端分页为准。
+- **大小屏布局**：桌面摘要左、页大小选择右，页码与方向按钮居右并有间距；≤600px 时分页条允许摘要/页大小先换行，但方向与页码**保持单行**（数字 min-width 32px、方向按钮 36px compact padding），不把下一页箭头单独挤到第二行；观测表格在 ≤920px 保留 min-width 700px 由 `.table-wrap` 自身横滚，不撑开整页。
+- **验收而不是猜测**：最终构建真实 Chrome 1440×900/390×844 各 14 个含集合路由，逐页真点下一页/上一页与内容切换，页面问题/外层溢出 0；/agents 真实 Select 选 10 条/页→1/2 共 11 条，/usage 选 50 条/页→1/3 共 106 条。axe 两视口各 18 路由 violations 0，color-contrast incomplete 桌面 113/手机 343 节点不当通过。截图：[桌面用量页](../evidence/v4.1.0-pagination-usage-desktop.jpg) · [手机用量页](../evidence/v4.1.0-pagination-usage-mobile.jpg)；机器报告：[桌面分页](../evidence/v4.1.0-pagination-desktop.json) · [手机分页](../evidence/v4.1.0-pagination-mobile.json) · [页大小](../evidence/v4.1.0-pagination-sizing.json) · [桌面 axe](../evidence/v4.1.0-axe-desktop.json) · [手机 axe](../evidence/v4.1.0-axe-mobile.json)。
+- **保留意见与不冒充**：探测访问会新增实时请求日志，观测长列表的总数在翻页之间可变；只承诺有界访问的当前结果，不是数据库快照或跨节点一致性。非完整日志不能宣称覆盖所有历史；当前无任意页输入/游标导出/虚拟滚动；真实浏览器验收仅一个本机 Chrome 与两个视口，未来新增集合需复用本分页器。
+
 ## 5. 设计变更与保留意见
 
 - v1.0 自验发现大屏内容居中留空过宽→宽屏左对齐；小屏没有规则→补 1200/920/760/600 四层响应式与抽屉；首页装饰假数字→改真实 dash；可访问性从 701 个节点违规到扫描 0。

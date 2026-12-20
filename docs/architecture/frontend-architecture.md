@@ -1,6 +1,6 @@
 # 前端架构：分层组件与按职责组织
 
-> 结构基线 **v2.2.0**（后续沿用；当前产品 **v4.0.0**）。v2.6/v2.7 为后端恢复与准入加固；v2.8.0 在既有会话 feature 中加入图片附件输入与持久显示；**v2.9.0 在同一会话 feature 增加懒加载 xterm 终端面板与 useSessionTerminal hook，不新增页面或路由**。 · **v3.0.0 交互质量加固在同层内完成**：共享 `ui/Modal.tsx` 管顶层栈/inert/Tab循环/焦点归还，页面仅复用；`Agents.tsx` 自持单开受控菜单，`Files.tsx` 以 pendingSwitch 统一文件/工作区 dirty 确认，`Overview.tsx`/`styles.css`/`observability/panels.tsx`/`ui/Copy.tsx` 只为既有页面调整布局与语义，无新路由或状态库。验收与未覆盖边界见 [ADR-0023](../decisions/0023-interaction-visual-hardening.md)。 · 返回 [文档中心](../README.md) · 相关：[交互与视觉设计](../design/console-design.md)、[系统总览](./system-overview.md)、[模块边界](./module-boundaries.md)、[ADR-0008 设计系统](../decisions/0008-console-design-system.md)、[ADR-0021 图片多模态](../decisions/0021-multimodal-image-input.md)。
+> 结构基线 **v2.2.0**（后续沿用；当前产品 **v4.1.0**）。v2.6/v2.7 为后端恢复与准入加固；v2.8.0 在既有会话 feature 中加入图片附件输入与持久显示；**v2.9.0 在同一会话 feature 增加懒加载 xterm 终端面板与 useSessionTerminal hook，不新增页面或路由**。 · **v3.0.0 交互质量加固在同层内完成**：共享 `ui/Modal.tsx` 管顶层栈/inert/Tab循环/焦点归还，页面仅复用；`Agents.tsx` 自持单开受控菜单，`Files.tsx` 以 pendingSwitch 统一文件/工作区 dirty 确认，`Overview.tsx`/`styles.css`/`observability/panels.tsx`/`ui/Copy.tsx` 只为既有页面调整布局与语义，无新路由或状态库。验收与未覆盖边界见 [ADR-0023](../decisions/0023-interaction-visual-hardening.md)。**v4.1.0** 将控制台所有集合列表接入共享 `ui/Pagination.tsx` 与 `features/pagination.ts` 的取数/页码 hooks，不新增路由或状态库。 · 返回 [文档中心](../README.md) · 相关：[交互与视觉设计](../design/console-design.md)、[系统总览](./system-overview.md)、[模块边界](./module-boundaries.md)、[ADR-0008 设计系统](../decisions/0008-console-design-system.md)、[ADR-0021 图片多模态](../decisions/0021-multimodal-image-input.md)。
 
 控制台是 React 19 + React Router 7 + Vite 6 的单页应用，源码在 web/src。没有引入 Redux、Zustand、CSS-in-JS 或重型组件库；全局共享仅限于登录状态、启动数据、toast，其余状态靠页面与 feature hook 自己持有。以下结构来自 v2.1 的组件化重构并在 v2.2 新增观测 feature 后沿用。
 
@@ -40,7 +40,7 @@ web/src/
     session/           9 个模块：纯模型、控制器、聊天/时间线/输入/右栏/弹窗/工具条
     observability/     4 个模块：DTO/格式化、两个数据 hook、面板、请求日志浏览器
   pages/               19 个文件：17 页面 + SessionDetail 薄组合 + NewSessionModal
-  styles.css           单一全局样式表（1794 行；见 `6 取舍）
+  styles.css           单一全局样式表（2061 行；见 `6 取舍）
 ```
 
 ## 2. 启动、认证与路由
@@ -97,11 +97,13 @@ Auth 401 ──► window Event AUTH_UNAUTHORIZED_EVENT ──► AppProvider �
 
 ## 6. 样式与响应式
 
-`styles.css` 是单文件全局样式（1794 行），以 CSS 自定义属性立意：--bg 暖白 #f7f6f2、--surface #fff、--ink #171918、--muted #696969、--line #e7e5df、--accent 深绿 #2d6c4e、--accent-soft、--red、--amber、--mono 等。`ui/*` 用统一 cx 合并类名；页面类按功能域命名（.obs-*、.template-*、.session-* 等）。圆角卡片、轻边框、克制阴影、墨绿点缀与黑色主按钮构成本产品自有的暖白墨绿视觉语言；见 [控制台设计](../design/console-design.md)。
+`styles.css` 是单文件全局样式（2061 行），以 CSS 自定义属性立意：--bg 暖白 #f7f6f2、--surface #fff、--ink #171918、--muted #696969、--line #e7e5df、--accent 深绿 #2d6c4e、--accent-soft、--red、--amber、--mono 等。`ui/*` 用统一 cx 合并类名；页面类按功能域命名（.obs-*、.template-*、.session-* 等）。圆角卡片、轻边框、克制阴影、墨绿点缀与黑色主按钮构成本产品自有的暖白墨绿视觉语言；见 [控制台设计](../design/console-design.md)。
 
 响应式断点：1200（侧栏→可访问抽屉，内容边距收窄）、920（hero/主导航布局堆叠，usage/session/editor 单栏）、760（多列卡片降 1 列、表格横滚、表单/工具条换行、模态近全宽）、600（更紧 spacing、隐藏装饰终端）。`prefers-reduced-motion: reduce` 将动画/过渡压缩并关闭平滑滚动。可观测 v2.2 还修了 1440×900 侧栏导航遮挡（.sidebar-nav min-height:0，980 以下紧凑，活动链接自动滚入视口）。
 
 下拉选择统一使用共享 [Select](../../web/src/ui/Select.tsx) 而不是原生 `select`：触发器是 `button[role=combobox]`，菜单经 portal 以 fixed 定位，支持搜索阈值/`menuMinWidth`、方向键与 typeahead、焦点归还和视口夹取。它只依赖 React 与 `classNames`，选项是数据而非业务组件；8 个调用点（5 个页面）的语义、手机端换行与 axe 验证见[控制台设计 `4.2](../design/console-design.md#42-自绘-select统一选择控件) 和 [ADR-0015](../decisions/0015-select-combobox.md)。
+
+列表分页统一使用共享 [Pagination](../../web/src/ui/Pagination.tsx) 与 [pagination feature](../../web/src/features/pagination.ts)。`Pagination` 是无取数的纯 UI 原语，只接收结构 `PaginationInfo` 与回调，依赖通用图标和 Select；`usePagedQuery`/`clientPage` 属产品 feature 层，由 `components.tsx` barrel 向页面导出。`usePagedQuery` 请求 `/api/console` 的从 1 起 `page/page_size`，取消过期请求、筛选变化不接收旧响应、删除导致总页数缩小时自动退回最后有效页，并支持延迟查询；`clientPage` 仅用于有界的内存模型目录。显示逻辑（摘要、上一页/下一页、带省略间隔页码、页大小 Select）与网络逻辑分开，避免 UI 基础件反向 import API/业务类型；规则见[控制台设计 §4.3](../design/console-design.md#43-服务端分页与共享分页器v410) 与 [ADR-0025](../decisions/0025-console-list-pagination.md)。
 
 **取舍**：没有 CSS Modules/原子类迁移与视觉回归截图基线；全局样式仍可能被后续大迭代影响，靠命名约定、ui 原语和手工多视口检查缓解。样式拆分是后续候选，并不是已完成事实。
 

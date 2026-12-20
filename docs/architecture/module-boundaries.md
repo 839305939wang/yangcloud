@@ -115,7 +115,12 @@ package.json 两处命令：pnpm arch 只跑结构检查；pnpm verify 依次是
 ## 5.1 v2.9.0 终端迭代后的结构守卫补充
 
 - 初次把面板/租约状态直接写进 `web/src/pages/SessionDetail.tsx` 时，`pnpm arch` 的 Rule 3 报 `SessionDetail contains transport or state logic instead of delegating to its controller hook`。提取 `useSessionTerminal.ts` 后，SessionDetail 保持薄编排；`TerminalPanel.tsx` 由 React.lazy 单独加载 xterm 与 fit addon，主 bundle 不静态引入终端库。最终 `pnpm verify` 服务端分层与前端规则均通过；`useSessionTerminal.ts` 只管理界面展开条件/提示，真实准入与互斥始终在服务端。
-- v2.9 当前计数是 **113 模块 / 57 自动项**，上面的 86/24/55 等均为对应版本历史记录；PNG/JPEG 等媒体证据不因前端拆分或终端加入而改写。
+- v2.9 当时计数是 **113 模块 / 57 自动项**，上面的 86/24/55 等均为对应版本历史记录；PNG/JPEG 等媒体证据不因前端拆分或终端加入而改写。
+
+## 5.2 v4.1.0 分页后的结构守卫补充
+
+- 分页初次实现的 `web/src/ui/Pagination.tsx` 同时放取数 hooks，直接 import 产品层 `api.ts`/`types.ts`，被 `pnpm arch` 以 `Shared UI primitive imports product layer` 拦截，完整 `pnpm verify` 因此失败。修复不是放松规则：将 `usePagedQuery`/`useDebouncedValue`/`clientPage` 与网络/产品类型迁至 `web/src/features/pagination.ts`，共享 UI 仅依赖通用图标、`Select` 和结构 `PaginationInfo`；页面继续经组件 barrel 使用 hooks。
+- 最终架构 **117 TS/TSX 模块 / 117 节点 / 0 本地环 / 0 分层违规**；自动 **59 项**（28 契约 + 9 Skill + 15 Runtime + 5 Media + 2 Terminal），Vite **1905 modules**，仅 chunk 体积提示。证据与限制见 [ADR-0025](../decisions/0025-console-list-pagination.md)，本页前面的 86/24/113 数字保持对应版本历史。
 
 ## 6. 本轮没有做、后续怎么继续
 

@@ -844,6 +844,129 @@ test('observability exposes correlated tenant-scoped request logs and live healt
   const live = await req('/api/health/live'); expectStatus(live, 200, 'liveness probe'); eq(live.body.ok, true, 'live probe ok');
 });
 
+function assertPagination(page: any, expected: { page: number; page_size: number; total?: number }, label: string): void {
+  expect(page && typeof page === 'object', label + ' pagination object');
+  for (const key of ['page', 'page_size', 'total', 'total_pages']) expect(Number.isInteger(page[key]) && page[key] >= 0, label + ' ' + key + ' is a non-negative integer');
+  eq(page.page, expected.page, label + ' page');
+  eq(page.page_size, expected.page_size, label + ' page_size');
+  if (expected.total !== undefined) eq(page.total, expected.total, label + ' total');
+  eq(page.total_pages, Math.ceil(page.total / page.page_size), label + ' total_pages');
+  eq(page.has_previous, page.page > 1, label + ' has_previous');
+  eq(page.has_next, page.page * page.page_size < page.total, label + ' has_next');
+}
+
+async function collectPages(pathname: string, cookieValue: string | undefined, size = 2): Promise<{ items: any[]; total: number }> {
+  const items: any[] = []; let total = 0;
+  for (let page = 1; page <= 100; page++) {
+    const sep = pathname.includes('?') ? '&' : '?';
+    const r = await req(pathname + sep + 'page=' + page + '&page_size=' + size, { cookieValue });
+    expectStatus(r, 200, 'collect ' + pathname + ' page ' + page);
+    assertPagination(r.body.pagination, { page, page_size: size }, 'collect ' + pathname);
+    expect(r.body.data.length <= size, pathname + ' page stays within page_size');
+    if (page === 1) total = r.body.pagination.total;
+    else eq(r.body.pagination.total, total, pathname + ' total stable between pages');
+    items.push(...r.body.data);
+    if (!r.body.pagination.has_next) { eq(items.length, total, pathname + ' last page completes total'); return { items, total }; }
+  }
+  throw new Error(pathname + ' did not finish within 100 pages');
+}
+
+function sorted(values: string[]): string[] { return [...values].sort((a, b) => a.localeCompare(b)); }
+
+test('console pagination validates bounds and provides consistent metadata for every paginated resource', async () => {
+  const shapeName = 'pagination-shape-' + Date.now().toString(36);
+  const shapeUpload = await upload('/api/v1/cloud/skills', [{ name: shapeName + '/SKILL.md', data: manifest(shapeName, '分页契约临时技能', '仅用于分页元数据验证。') }], { display_title: '分页契约临时技能' });
+  expectStatus(shapeUpload, 201, 'create skill for pagination metadata');
+  const ownerEndpoints = [
+    '/api/console/agents', '/api/console/environments', '/api/console/skills', '/api/console/skills/' + shapeUpload.body.id + '/versions',
+    '/api/console/templates', '/api/console/memory-stores', '/api/console/memory-stores/' + memoryStore.id + '/entries',
+    '/api/console/sessions', '/api/console/deployments', '/api/console/api-keys', '/api/console/webhooks',
+    '/api/console/usage/ledger', '/api/console/usage/models', '/api/console/observability/logs',
+  ];
+  for (const pathname of ownerEndpoints) {
+    const r = await req(pathname + '?page=1&page_size=2'); expectStatus(r, 200, 'paginated ' + pathname);
+    expect(Array.isArray(r.body.data) && r.body.data.length <= 2, pathname + ' returns a bounded data array');
+    assertPagination(r.body.pagination, { page: 1, page_size: 2 }, pathname);
+    eq(r.body.pagination.total_pages, Math.ceil(r.body.pagination.total / 2), pathname + ' page count');
+  }
+  for (const bad of ['page=0', 'page=-1', 'page=1.5', 'page=abc', 'page_size=0', 'page_size=-2', 'page_size=1.5', 'page_size=abc', 'page_size=101']) {
+    const r = await req('/api/console/agents?' + bad); expectError(r, 400, 'invalid_request_error', 'invalid pagination ' + bad);
+  }
+  let r = await req('/api/console/agents?page=' + Number.MAX_SAFE_INTEGER + '&page_size=100'); expectStatus(r, 200, 'large page number'); eq(r.body.data.length, 0, 'out-of-range page is empty'); eq(r.body.pagination.page, Number.MAX_SAFE_INTEGER, 'out-of-range page preserved'); eq(r.body.pagination.has_next, false, 'out-of-range page has no next');
+  r = await req('/api/console/observability/logs?page=1&page_size=201'); expectError(r, 400, 'invalid_request_error', 'request log page_size above 200');
+  r = await req('/api/console/observability/logs?page=1&page_size=1'); expectStatus(r, 200, 'request log smallest page'); eq(r.body.data.length <= 1, true, 'request log page respects size one'); assertPagination(r.body.pagination, { page: 1, page_size: 1 }, 'request log smallest page');
+});
+
+test('console pagination returns stable tenant-scoped slices for agents, environments, sessions, memories, files, keys and deployments', async () => {
+  const tag = '分页契约-' + Date.now().toString(36);
+  const enc = encodeURIComponent;
+  const ids: string[] = [];
+  for (let i = 0; i < 5; i++) {
+    const r = await req('/api/v1/cloud/agents', { method: 'POST', body: { name: tag + ' 智能体 ' + i, description: '分页夹具', model: compatModel.model_key } });
+    expectStatus(r, 200, 'create pagination agent ' + i); ids.push(r.body.id);
+  }
+  for (let i = 0; i < 3; i++) {
+    const r = await req('/api/v1/cloud/agents', { method: 'POST', body: { name: tag + ' 隔离探针 ' + i, description: 'member isolation', model: compatModel.model_key } });
+    expectStatus(r, 200, 'create tenant probe agent ' + i);
+  }
+  let r = await req('/api/console/agents?q=' + enc(tag) + '&page=1&page_size=2'); expectStatus(r, 200, 'agents first page');
+  eq(r.body.pagination.total, 8, 'agent search total includes created fixtures'); assertPagination(r.body.pagination, { page: 1, page_size: 2, total: 8 }, 'agents first page');
+  const agentPages = [r.body.data.map((a: any) => a.id)];
+  for (const pno of [2, 3]) { r = await req('/api/console/agents?q=' + enc(tag) + '&page=' + pno + '&page_size=2'); expectStatus(r, 200, 'agents middle page ' + pno); assertPagination(r.body.pagination, { page: pno, page_size: 2, total: 8 }, 'agents middle page'); eq(r.body.data.length, 2, 'middle page full'); agentPages.push(r.body.data.map((a: any) => a.id)); }
+  r = await req('/api/console/agents?q=' + enc(tag) + '&page=4&page_size=2'); expectStatus(r, 200, 'agents last page'); assertPagination(r.body.pagination, { page: 4, page_size: 2, total: 8 }, 'agents last page'); agentPages.push(r.body.data.map((a: any) => a.id));
+  eq(new Set(agentPages.flat()).size, 8, 'agent slices do not overlap'); expect(ids.every(id => agentPages.flat().includes(id)), 'all five fixture agents appear across pages');
+  r = await req('/api/console/agents?q=' + enc(tag) + '&page=1&page_size=2', { cookieValue: memberCookie }); expectStatus(r, 200, 'member agent search'); eq(r.body.pagination.total, 0, 'member sees no owner fixture agents'); eq(r.body.data.length, 0, 'member fixture data empty');
+
+  const envIds: string[] = [];
+  for (let i = 0; i < 3; i++) {
+    const created = await req('/api/v1/cloud/environments', { method: 'POST', body: { name: tag + ' 环境 ' + i, description: '分页夹具', image: 'yangcloud-sandbox:latest', cpu: 0.5, memory_mb: 512, network: 'disabled', timeout_s: 30 } });
+    expectStatus(created, 200, 'create pagination environment ' + i); envIds.push(created.body.id);
+  }
+  const envPages = await collectPages('/api/console/environments?q=' + enc(tag), ownerCookie); eq(envPages.total, 3, 'environment search total'); eq(sorted(envPages.items.map((e: any) => e.id)).join(','), sorted(envIds).join(','), 'environment slices cover exact fixtures');
+
+  const storeIds: string[] = [];
+  for (let i = 0; i < 3; i++) {
+    const created = await req('/api/v1/cloud/memory_stores', { method: 'POST', body: { name: tag + ' 记忆库 ' + i, description: '分页夹具' } }); expectStatus(created, 200, 'create pagination memory store ' + i); storeIds.push(created.body.id);
+  }
+  for (let i = 0; i < 3; i++) { const added = await req('/api/v1/cloud/memory_stores/' + storeIds[0] + '/entries', { method: 'POST', body: { content: tag + ' 条目 ' + i } }); expectStatus(added, 200, 'create pagination memory entry ' + i); }
+  const storePages = await collectPages('/api/console/memory-stores?q=' + enc(tag), ownerCookie); eq(storePages.total, 3, 'memory store search total'); eq(sorted(storePages.items.map((s: any) => s.id)).join(','), sorted(storeIds).join(','), 'memory store slices exact');
+  const entryPages = await collectPages('/api/console/memory-stores/' + storeIds[0] + '/entries', ownerCookie); eq(entryPages.total, 3, 'memory entry total'); eq(entryPages.items.map((e: any) => e.content).join('|'), [0, 1, 2].map(i => tag + ' 条目 ' + i).join('|'), 'memory entries keep ascending order across pages');
+
+  const sessionIds: string[] = [];
+  for (let i = 0; i < 3; i++) {
+    const created = await req('/api/v1/cloud/sessions', { method: 'POST', body: { agent: ids[0], environment_id: envIds[0], title: tag + ' 会话 ' + i } }); expectStatus(created, 200, 'create pagination session ' + i); eq(created.body.status, 'idle', 'fixture stays idle'); sessionIds.push(created.body.id);
+  }
+  const sessionPages = await collectPages('/api/console/sessions?q=' + enc(tag), ownerCookie); eq(sessionPages.total, 3, 'session search total'); eq(sorted(sessionPages.items.map((s: any) => s.id)).join(','), sorted(sessionIds).join(','), 'session slices exact');
+  r = await req('/api/console/sessions?q=' + enc(tag), { cookieValue: memberCookie }); expectStatus(r, 200, 'member session search'); eq(r.body.pagination.total, 0, 'member session total zero');
+
+  for (let i = 0; i < 3; i++) { const wrote = await req('/api/console/files/write', { method: 'POST', body: { session_id: sessionIds[0], path: 'pagination-fixture-' + i + '.txt', content: 'page fixture ' + i } }); expectStatus(wrote, 200, 'write pagination file ' + i); }
+  const filePages = await collectPages('/api/console/files?session_id=' + sessionIds[0] + '&q=pagination-fixture-', ownerCookie); eq(filePages.total, 3, 'workspace file query total'); eq(filePages.items.map((f: any) => f.path).join('|'), [0, 1, 2].map(i => 'pagination-fixture-' + i + '.txt').join('|'), 'workspace files keep path order across pages');
+  r = await req('/api/console/files?session_id=' + sessionIds[0] + '&q=pagination-fixture-', { cookieValue: memberCookie }); expect(r.status === 404 || r.status === 403, 'member cannot list owner workspace files');
+
+  const keyIds: string[] = [];
+  for (let i = 0; i < 3; i++) { const created = await req('/api/console/api-keys', { method: 'POST', body: { name: tag + ' Key ' + i } }); expectStatus(created, 200, 'create pagination API key ' + i); keyIds.push(created.body.data.id); }
+  const keyPages = await collectPages('/api/console/api-keys', ownerCookie, 2); expect(keyPages.total >= 3, 'API keys total includes new rows'); expect(keyIds.every(id => keyPages.items.some((k: any) => k.id === id)), 'API key slices include all created rows'); expect(keyPages.items.every((k: any) => !('token_hash' in k) && !('token' in k)), 'API key pagination never returns secrets'); eq(new Set(keyPages.items.map((k: any) => k.id)).size, keyPages.total, 'API key pages no duplicates');
+
+  const deploymentIds: string[] = [];
+  for (let i = 0; i < 3; i++) { const created = await req('/api/console/deployments', { method: 'POST', body: { name: tag + ' 部署 ' + i, description: 'pagination fixture, disabled', agent_id: ids[0], environment_id: envIds[0], prompt: '仅供分页契约测试，不运行。', interval_minutes: null, enabled: false } }); expectStatus(created, 200, 'create pagination deployment ' + i); deploymentIds.push(created.body.id); }
+  const deploymentPages = await collectPages('/api/console/deployments', ownerCookie, 2); expect(deploymentPages.total >= 3, 'deployments total includes new rows'); expect(deploymentIds.every(id => deploymentPages.items.some((d: any) => d.id === id)), 'deployment slices include all created rows'); eq(new Set(deploymentPages.items.map((d: any) => d.id)).size, deploymentPages.total, 'deployment pages no duplicates');
+
+  const templatePages = await collectPages('/api/console/templates', ownerCookie, 4); expect(templatePages.total >= 9, 'template catalogue has multiple pages'); eq(new Set(templatePages.items.map((t: any) => t.id)).size, templatePages.total, 'template pages no duplicates');
+
+  const ledgerPages = await collectPages('/api/console/usage/ledger', ownerCookie, 1); expect(ledgerPages.total >= 1, 'owner ledger has data from earlier contract tests'); eq(new Set(ledgerPages.items.map((l: any) => l.id)).size, ledgerPages.total, 'usage ledger pages no duplicates');
+  const modelUsagePages = await collectPages('/api/console/usage/models', ownerCookie, 1); expect(modelUsagePages.total >= 1, 'model usage totals exist'); eq(new Set(modelUsagePages.items.map((m: any) => m.model_key)).size, modelUsagePages.total, 'model usage pages no duplicates');
+  r = await req('/api/console/usage/ledger?page=1&page_size=2', { cookieValue: memberCookie }); expectStatus(r, 200, 'member usage ledger'); eq(r.body.pagination.total, 0, 'member usage total zero'); eq(r.body.data.length, 0, 'member usage empty');
+
+  const pageSkillName = 'pagination-versions-' + Date.now().toString(36);
+  const firstUpload = await upload('/api/v1/cloud/skills', [{ name: pageSkillName + '/SKILL.md', data: manifest(pageSkillName, '分页版本夹具', '版本一。') }], { display_title: '分页版本夹具' });
+  expectStatus(firstUpload, 201, 'create versioned skill fixture');
+  for (const n of ['二', '三']) { const more = await upload('/api/v1/cloud/skills/' + firstUpload.body.id + '/versions', [{ name: pageSkillName + '/SKILL.md', data: manifest(pageSkillName, '分页版本夹具', '版本' + n + '。') }]); expectStatus(more, 201, 'append pagination skill version ' + n); }
+  const versionPages = await collectPages('/api/console/skills/' + firstUpload.body.id + '/versions', ownerCookie, 1); eq(versionPages.total, 3, 'skill versions span three pages at size one'); eq(new Set(versionPages.items.map((v: any) => v.version)).size, 3, 'skill versions no duplicates');
+
+  r = await req('/api/console/webhooks?page=1&page_size=1'); expectStatus(r, 200, 'webhook list page one'); assertPagination(r.body.pagination, { page: 1, page_size: 1 }, 'webhooks');
+  if (r.body.pagination.total > 0) { const deliveryPages = await collectPages('/api/console/webhooks/' + r.body.data[0].id + '/deliveries', ownerCookie, 1); eq(deliveryPages.items.length, deliveryPages.total, 'webhook deliveries match total'); }
+});
+
 async function main(): Promise<void> {
   console.log('YangCloud contract tests — isolated data dir, mock-free control plane');
   await startServer();

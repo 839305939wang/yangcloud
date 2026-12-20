@@ -4,6 +4,7 @@ import { now } from '../../util.ts';
 import { getCachedCatalog, getModelInfo, providers } from '../../model-catalog.ts';
 import { sessionPublic, publicAgent, publicEnvironment, publicSkill, publicMemoryStore } from '../../serialize.ts';
 import { currentWorkspaceId, currentContext } from '../../tenant.ts';
+import { consolePaging, pageInfo, likePattern, searchTerm } from '../../http.ts';
 
 export function registerOverviewRoutes(router: express.Router): void {
 function usageSummary() {
@@ -39,5 +40,20 @@ router.get('/usage', (_req, res) => {
   const usage = usageSummary();
   const ledger = all<any>('SELECT l.*, s.title AS session_title FROM usage_ledger l LEFT JOIN sessions s ON s.id = l.session_id WHERE l.workspace_id = ? ORDER BY l.created_at DESC LIMIT 200', currentWorkspaceId()).map((x: any) => ({ ...x, model_name: getModelInfo(x.model_key)?.name || x.model }));
   res.json({ ...usage, ledger });
+});
+router.get('/usage/ledger', (req, res) => {
+  const p = consolePaging(req, 10, 100); const ws = currentWorkspaceId(); const q = searchTerm(req);
+  const where = ['l.workspace_id = ?']; const args: any[] = [ws];
+  if (q) { where.push("(COALESCE(s.title,'') LIKE ? ESCAPE '!' OR l.session_id LIKE ? ESCAPE '!' OR l.model_key LIKE ? ESCAPE '!' OR l.model LIKE ? ESCAPE '!' OR l.id LIKE ? ESCAPE '!')"); const like = likePattern(q); args.push(like, like, like, like, like); }
+  const from = ' FROM usage_ledger l LEFT JOIN sessions s ON s.id = l.session_id WHERE ' + where.join(' AND ');
+  const total = get<any>('SELECT COUNT(*) AS n' + from, ...args)?.n || 0;
+  const data = all<any>('SELECT l.*, s.title AS session_title' + from + ' ORDER BY l.created_at DESC, l.rowid DESC LIMIT ? OFFSET ?', ...args, p.limit, p.offset).map((x: any) => ({ ...x, model_name: getModelInfo(x.model_key)?.name || x.model }));
+  res.json({ data, pagination: pageInfo(total, p.page, p.pageSize) });
+});
+router.get('/usage/models', (req, res) => {
+  const p = consolePaging(req, 10, 100);
+  const grouped = all<any>('SELECT model_key, provider, COUNT(*) AS calls, ROUND(COALESCE(SUM(credits),0),2) AS credits, SUM(input_tokens) AS input_tokens, SUM(output_tokens) AS output_tokens, SUM(cost_usd) AS cost_usd FROM usage_ledger WHERE workspace_id = ? GROUP BY model_key, provider ORDER BY credits DESC, model_key ASC', currentWorkspaceId());
+  const data = grouped.slice(p.offset, p.offset + p.limit).map((m: any) => ({ ...m, name: getModelInfo(m.model_key)?.name || m.model_key, credits: Number(m.credits || 0), cost_usd: Number(m.cost_usd || 0) }));
+  res.json({ data, pagination: pageInfo(grouped.length, p.page, p.pageSize) });
 });
 }

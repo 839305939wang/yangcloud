@@ -3,14 +3,15 @@ import { Link } from 'react-router-dom';
 import { Activity, ArrowUpRight, BarChart3, CircleDollarSign, Coins, Cpu, Database, RefreshCw, Search, Sparkles, Timer, Zap } from 'lucide-react';
 import { consoleApi, errorMessage } from '../api';
 import { useApp } from '../store';
-import type { UsageData, UsageRow } from '../types';
-import { Button, EmptyState, LoadingBlock, PageHeader, Pill, cx } from '../components';
+import type { PageResponse, UsageData, UsageRow } from '../types';
+import { Button, EmptyState, LoadingBlock, PageHeader, Pagination, Pill, cx, useDebouncedValue, usePagedQuery } from '../components';
 import { cost, credits, formatDateTime, num, tokens } from '../util';
+
+type UsageModelRow = UsageData['by_model'][number] & { name?: string };
 
 function StatCard({ icon, label, value, note }: { icon: any; label: string; value: string; note?: string }) {
   return <div className="usage-stat card"><div className="usage-stat-icon">{icon}</div><div className="usage-stat-label">{label}</div><div className="usage-stat-value">{value}</div>{note ? <div className="usage-stat-note">{note}</div> : null}</div>;
 }
-function modelName(data: UsageData, key: string): string { const m = data.by_model.find(x => x.model_key === key); return m ? m.model_key.split(':').pop() || key : key; }
 
 export default function UsagePage() {
   const { boot } = useApp();
@@ -19,34 +20,40 @@ export default function UsagePage() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
-  const [showAll, setShowAll] = useState(false);
+  const ledgerQuery = useDebouncedValue(query.trim(), 240);
+  const modelsPaged = usePagedQuery<UsageModelRow>((page, size, signal) => consoleApi<PageResponse<UsageModelRow>>('/usage/models?page=' + page + '&page_size=' + size, { signal }), [], 10);
+  const ledgerPaged = usePagedQuery<UsageRow>((page, size, signal) => {
+    const params = new URLSearchParams({ page: String(page), page_size: String(size) });
+    if (ledgerQuery) params.set('q', ledgerQuery);
+    return consoleApi<PageResponse<UsageRow>>('/usage/ledger?' + params.toString(), { signal });
+  }, [ledgerQuery], 20);
 
   async function load(initial = false): Promise<void> {
     if (initial) setLoading(true); else setRefreshing(true);
-    try { const res = await consoleApi<UsageData>('/usage'); setData(res); setError(''); }
+    try { setData(await consoleApi<UsageData>('/usage')); setError(''); }
     catch (e) { setError(errorMessage(e)); }
     finally { setLoading(false); setRefreshing(false); }
   }
   useEffect(() => { void load(true); }, []);
+  function refresh(): void { void load(); modelsPaged.reload(); ledgerPaged.reload(); }
+  function searchLedger(value: string): void { setQuery(value); ledgerPaged.setPage(1); }
 
+  const names = useMemo(() => Object.fromEntries((boot?.models || []).map(m => [m.model_key, m.name])), [boot]);
   const byDay = data?.by_day || [];
   const recentDays = byDay.slice(-14);
   const maxCredits = Math.max(1, ...recentDays.map(d => Number(d.credits) || 0));
-  const names = useMemo(() => Object.fromEntries((boot?.models || []).map(m => [m.model_key, m.name])), [boot]);
-  const ledger = data?.ledger || [];
-  const filtered = useMemo(() => ledger.filter(r => {
-    if (!query.trim()) return true; const q = query.trim().toLowerCase();
-    return (r.model_key + ' ' + (names[r.model_key] || r.model_name || '') + ' ' + (r.session_title || '') + ' ' + r.session_id + ' ' + r.model_name).toLowerCase().includes(q);
-  }), [ledger, query, names]);
-  const visibleLedger = showAll ? filtered : filtered.slice(0, 20);
   const unbilled = data ? Math.max(0, Number(data.credits || 0) - byDay.reduce((s, d) => s + Number(d.credits || 0), 0)) : 0;
+  const models = modelsPaged.data;
+  const ledger = ledgerPaged.data;
+  const ledgerTotal = ledgerPaged.pagination?.total ?? 0;
 
   if (loading && !data) return <div className="usage-page page"><PageHeader eyebrow="USAGE" title="用量与成本" description="查看模型调用、token 与 Credits 的本地账本。" /><div className="card"><LoadingBlock label="正在汇总用量…" /></div></div>;
   if (error && !data) return <div className="usage-page page"><PageHeader eyebrow="USAGE" title="用量与成本" /><div className="card"><EmptyState icon={<Activity size={28} />} title="用量没有加载出来" description={error} action={<Button onClick={() => void load(true)}>重试</Button>} /></div></div>;
   if (!data) return null;
 
   return <div className="usage-page page">
-    <PageHeader eyebrow="USAGE" title="用量与成本" description="每次模型调用完成后写入的不可变账本。数据保存在本机，不依赖外部计费后台。" actions={<Button variant="secondary" loading={refreshing} onClick={() => void load()}><RefreshCw size={15} /> 刷新</Button>} />
+    <PageHeader eyebrow="USAGE" title="用量与成本" description="每次模型调用完成后写入的不可变账本。数据保存在本机，不依赖外部计费后台。" actions={<Button variant="secondary" loading={refreshing} onClick={refresh}><RefreshCw size={15} /> 刷新</Button>} />
+    {error ? <div className="notice notice-error" role="alert"><span>用量刷新失败：{error}</span><Button variant="ghost" size="sm" onClick={refresh}>重试</Button></div> : null}
     <div className="notice usage-notice"><Coins size={17} /><span><b>Credits 口径：</b>按模型调用返回的 OpenCode Go 列表成本（USD）折算，1 credit = $0.01。DeepSeek 官方接入为目录估算价。它是本机账本视图，不等于服务商实际账单；Session 的 <code>usage.total_credits</code> 才是会话侧权威快照。</span></div>
 
     <div className="usage-stats-grid">
@@ -66,15 +73,20 @@ export default function UsagePage() {
     </div>
 
     <section className="card usage-models-card"><div className="section-head"><div><div className="eyebrow">MODEL BREAKDOWN</div><h2>按模型统计</h2></div><span className="muted-text">按 Credits 从高到低</span></div>
-      {data.by_model.length === 0 ? <EmptyState icon={<Cpu size={26} />} title="暂无按模型拆分" description="完成第一次模型调用后，这里会列出每个模型的花费、调用次数与 token。" /> : (
-        <div className="table-wrap" role="region" aria-label="按模型用量表，可横向滚动" tabIndex={0}><table className="data-table usage-table"><thead><tr><th scope="col">模型</th><th scope="col">服务商</th><th scope="col" className="num-col">调用</th><th scope="col" className="num-col">输入 tokens</th><th scope="col" className="num-col">输出 tokens</th><th scope="col" className="num-col">Credits</th><th scope="col" className="num-col">估算成本</th></tr></thead><tbody>{data.by_model.map(m => <tr key={m.model_key}><td><div className="table-primary">{names[m.model_key] || m.model_key.split(':').pop()}</div><div className="table-secondary mono">{m.model_key}</div></td><td>{m.provider === 'deepseek' ? 'DeepSeek 官方' : 'OpenCode Go'}</td><td className="num-col">{num(m.calls)}</td><td className="num-col">{tokens(Number(m.input_tokens || 0))}</td><td className="num-col">{tokens(Number(m.output_tokens || 0))}</td><td className="num-col"><b>{credits(Number(m.credits || 0))}</b></td><td className="num-col">{cost(Number(m.cost_usd || 0))}</td></tr>)}</tbody></table></div>
-      )}
+      {modelsPaged.error ? <div className="notice notice-error" role="alert"><span>按模型统计加载失败：{modelsPaged.error}</span><Button variant="ghost" size="sm" onClick={modelsPaged.reload}>重试</Button></div> : null}
+      {modelsPaged.loading && !modelsPaged.response ? <LoadingBlock label="正在读取模型用量…" /> : !modelsPaged.response && modelsPaged.error ? null : models.length === 0 ? <EmptyState icon={<Cpu size={26} />} title="暂无按模型拆分" description="完成第一次模型调用后，这里会列出每个模型的花费、调用次数与 token。" /> : (<>
+        <div className={cx('table-wrap', modelsPaged.loading && 'is-loading')} role="region" aria-label="按模型用量表，可横向滚动" tabIndex={0}><table className="data-table usage-table"><thead><tr><th scope="col">模型</th><th scope="col">服务商</th><th scope="col" className="num-col">调用</th><th scope="col" className="num-col">输入 tokens</th><th scope="col" className="num-col">输出 tokens</th><th scope="col" className="num-col">Credits</th><th scope="col" className="num-col">估算成本</th></tr></thead><tbody>{models.map(m => <tr key={m.model_key}><td><div className="table-primary">{names[m.model_key] || m.name || m.model_key.split(':').pop()}</div><div className="table-secondary mono">{m.model_key}</div></td><td>{m.provider === 'deepseek' ? 'DeepSeek 官方' : 'OpenCode Go'}</td><td className="num-col">{num(m.calls)}</td><td className="num-col">{tokens(Number(m.input_tokens || 0))}</td><td className="num-col">{tokens(Number(m.output_tokens || 0))}</td><td className="num-col"><b>{credits(Number(m.credits || 0))}</b></td><td className="num-col">{cost(Number(m.cost_usd || 0))}</td></tr>)}</tbody></table></div>
+        <Pagination pagination={modelsPaged.pagination} onPageChange={modelsPaged.setPage} onPageSizeChange={modelsPaged.setPageSize} pageSizeOptions={[10, 20, 50]} label="按模型统计分页" />
+      </>)}
     </section>
 
-    <section className="card usage-ledger-card"><div className="section-head"><div><div className="eyebrow">LEDGER</div><h2>调用明细</h2></div><div className="search-box"><Search size={15} /><input value={query} onChange={e => { setQuery(e.target.value); setShowAll(false); }} placeholder="按会话、模型、ID 搜索…" aria-label="搜索用量明细" /></div></div>
-      {filtered.length === 0 ? <EmptyState icon={<Zap size={26} />} title={ledger.length ? '没有匹配的调用' : '还没有调用明细'} description={ledger.length ? '换一个关键词，或清空搜索。' : '每次真实的模型请求结束后，会分账记录 input/output token、耗时与 credits。'} /> : (
-        <div className="table-wrap" role="region" aria-label="调用明细表，可横向滚动" tabIndex={0}><table className="data-table ledger-table"><thead><tr><th scope="col">时间</th><th scope="col">会话</th><th scope="col">模型</th><th scope="col" className="num-col">输入 / 输出</th><th scope="col" className="num-col">Credits</th><th scope="col" className="num-col">耗时</th></tr></thead><tbody>{visibleLedger.map(r => <LedgerRow key={r.id} row={r} name={names[r.model_key] || r.model_name || r.model_key.split(':').pop() || r.model_key} />)}</tbody></table>{filtered.length > 20 ? <div className="table-more"><Button variant="ghost" size="sm" onClick={() => setShowAll(s => !s)}>{showAll ? '收起明细' : '显示全部 ' + filtered.length + ' 条明细'}</Button></div> : null}</div>
-      )}
+    <section className="card usage-ledger-card"><div className="section-head"><div><div className="eyebrow">LEDGER</div><h2>调用明细</h2></div><div className="search-box"><Search size={15} /><input value={query} onChange={e => searchLedger(e.target.value)} placeholder="按会话、模型、ID 搜索…" aria-label="搜索用量明细" /></div></div>
+      {ledgerPaged.error ? <div className="notice notice-error" role="alert"><span>调用明细加载失败：{ledgerPaged.error}</span><Button variant="ghost" size="sm" onClick={ledgerPaged.reload}>重试</Button></div> : null}
+      {ledgerPaged.loading && !ledgerPaged.response ? <LoadingBlock label="正在读取调用明细…" /> : !ledgerPaged.response && ledgerPaged.error ? null : ledger.length === 0 ? <EmptyState icon={<Zap size={26} />} title={ledgerQuery ? '没有匹配的调用' : '还没有调用明细'} description={ledgerQuery ? '换一个关键词，或清空搜索。' : '每次真实的模型请求结束后，会分账记录 input/output token、耗时与 credits。'} /> : (<>
+        <div aria-busy={ledgerPaged.loading}><div className={cx('table-wrap', ledgerPaged.loading && 'is-loading')} role="region" aria-label="调用明细表，可横向滚动" tabIndex={0}><table className="data-table ledger-table"><thead><tr><th scope="col">时间</th><th scope="col">会话</th><th scope="col">模型</th><th scope="col" className="num-col">输入 / 输出</th><th scope="col" className="num-col">Credits</th><th scope="col" className="num-col">耗时</th></tr></thead><tbody>{ledger.map(r => <LedgerRow key={r.id} row={r} name={names[r.model_key] || r.model_name || r.model_key.split(':').pop() || r.model_key} />)}</tbody></table></div></div>
+        {ledgerPaged.loading && ledgerPaged.response ? <div className="muted-text" role="status">正在更新本页明细…</div> : null}
+        <Pagination pagination={ledgerPaged.pagination} onPageChange={ledgerPaged.setPage} onPageSizeChange={ledgerPaged.setPageSize} pageSizeOptions={[10, 20, 50]} label="调用明细分页" />
+      </>)}
     </section>
     <p className="page-footnote">Credits 与成本是本地用量账本；实际支付取决于你为 OpenCode Go / DeepSeek 账户配置的套餐。暂时没有单独的工具调用计费项。</p>
   </div>;

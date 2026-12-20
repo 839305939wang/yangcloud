@@ -1,6 +1,6 @@
 # 安全模型
 
-> 2026-12-20 · **v2.4.0** · 相关：[沙箱运行时架构](../architecture/sandbox-runtime.md) · [ADR-0017](../decisions/0017-sandbox-centered-runtime.md) ·[文档中心](../README.md) · [API 参考](./api.md) · [配置参考](./configuration.md) · [系统可观测](../architecture/observability.md) · [系统架构](../architecture/data-model.md) · [运行手册](../operations/runbook.md)
+> 2026-12-20 · **v2.5.0** · 相关：[沙箱运行时架构](../architecture/sandbox-runtime.md) · [ADR-0017](../decisions/0017-sandbox-centered-runtime.md) ·[文档中心](../README.md) · [API 参考](./api.md) · [配置参考](./configuration.md) · [系统可观测](../architecture/observability.md) · [系统架构](../architecture/data-model.md) · [运行手册](../operations/runbook.md)
 
 ![身份与租户边界：凭据经认证得到工作区上下文，所有资源查询按 workspace_id 约束](../diagrams/09-auth-tenant-boundary.png)
 
@@ -10,7 +10,7 @@
 
 系统保护的是**一个 YangCloud 工作区的数据**：Agent 配置、Session/事件、文件工作区、用量账本、密钥与 Webhook 配置。部署预期是管理者控制的单机实例：HTTP 入口默认 `127.0.0.1`，由可信反向代理暴露时补 TLS 与限速；数据目录的 OS 权限属于部署者责任。
 
-**v2.4 已将模型循环、全部工具与技能配套文件移入每会话 Docker，但仍不能把它当成面向不可信互联网多租户的强隔离。** 宿主控制面保留身份、租户、生命周期、事件、计费与真实 provider key；容器内是可信 Agent Runtime（root，仅 `CHOWN/SETUID/SETGID/DAC_OVERRIDE/KILL`），其发起的 Bash/文件工具降为 uid/gid1000 且工具进程无有效 capability。工具环境不继承 provider key、宿主环境或 Gateway capability。 Runtime 与工具共用宿主内核、默认 bridge 网络及 Docker daemon；没有 gVisor/microVM 或对抗恶意容器 root 的保证。风险表见第 6 节；单机自托管只建议可信团队使用。
+**v2.4 已将模型循环、全部工具与技能配套文件移入每会话 Docker，但仍不能把它当成面向不可信互联网多租户的强隔离。** 宿主控制面保留身份、租户、生命周期、事件、计费与真实 provider key；容器内是可信 Agent Runtime（root，仅 `CHOWN/SETUID/SETGID/DAC_OVERRIDE/KILL`），其发起的 Bash/文件工具降为 uid/gid1000 且工具进程无有效 capability。工具环境不继承 provider key、宿主环境或 Gateway capability。 Runtime 与工具共用宿主内核、默认 bridge 网络及 Docker daemon；没有 gVisor/microVM 或对抗恶意容器 root 的保证。**v2.5.0 起 Environment 支持 cloud 包清单与 setup/startup 脚本：容器根文件系统可写用于 root 装包，脚本/常驻服务改为专用 uid1001（工具 uid1000），这是功能对齐带来的权限面扩大；Environment 的配置只有具备当前工作区身份者能写，脚本属于受信管理员配置而非模型可审批代码。**风险表见第 6 节；单机自托管只建议可信团队使用。
 
 ## 2. 身份与凭据
 
@@ -38,8 +38,8 @@ Cookie 的 `SameSite=Lax` 降低跨站请求伪造面；另有一个写请求门
 
 ## 4. 输入、文件与沙箱边界
 
-- 路由 body 经 Express JSON 解析上限 **4 MiB**；JSON 错给通用 `400`，`413` 不写半截资源。**v2.4 工具路径边界在容器 Runtime**：逻辑 `/workspace` 与只读 `/opt/yangcloud/skills` 映射到容器实际目录，工具逐段 `lstat` 拒绝符号链接、`..` 和越界路径，写文件后以 root 适度 `chown` 让 uid1000 可继续读写。宿主 Files API 仍仅绑定 `/workspace` 投影并拒绝词法越界/符号链接；宿主同步层删除出站 symlink，不把宿主任意路径挂进容器。Files API 与实时容器工作区并非同一文件系统，见运行时架构。模型生成代码本身仍可能在容器内破坏挂载树内数据，不把工具执行当经人工批准的脚本。
-- **v2.4 工具位置**：Agent 工具为 whitelist 的 Bash/Read/Write/Edit/Glob/Grep，另有绑定可用时的 `Skill`。六类工具、模型循环和 `Skill` 读取/激活都在每会话 Docker 沙箱由 Runtime 执行；Skill 附件由宿主校验不可变版本 ZIP 后按 turn 安装到容器 `/opt/yangcloud/skills/<dir>`（只读，脚本保留可执行位但不会自动运行）。Runtime/脚本/技能在 `/opt/yangcloud` tmpfs 由 root 拥有且运行时资产 0400/只读，工具降 uid/gid1000、`--cap-drop ALL`、`no-new-privileges`，无有效 capability；Runtime root 只加 `CHOWN/SETUID/SETGID/DAC_OVERRIDE/KILL` 以管理降权和进程清理。容器还有一个只用于终止 Runtime 进程的随机 `YANGCLOUD_RUNTIME_TOKEN`，与 Gateway capability 分离；Runtime 进程有独立识别 token，其 Bash/文件工具子进程使用精简 env 白名单，不继承它或 Gateway capability/provider key。**Runtime 在容器内仍是可信组件，内核共享、不是抗恶意 root。**
+- 路由 body 经 Express JSON 解析上限 **4 MiB**；JSON 错给通用 `400`，`413` 不写半截资源。**v2.4 工具路径边界在容器 Runtime；v2.5 起 canonical 工作目录为 `/data`（`/workspace` 为兼容符号链接）**：逻辑 `/data`、`/workspace` 与只读 `/opt/yangcloud/skills` 映射到容器实际目录，工具逐段 `lstat` 拒绝符号链接、`..` 和越界路径，写文件后以 root 适度 `chown` 让 uid1000 可继续读写。宿主 Files API 仍仅绑定宿主工作区投影（原 `data/workspaces/<sid>/`）并拒绝越界/符号链接；宿主同步层删除出站 symlink，不把宿主任意路径挂进容器。Files API 与实时容器工作区并非同一文件系统，见运行时架构。模型生成代码本身仍可能在容器内破坏挂载树内数据；并且 v2.5 系统根文件系统可写，属于容器的系统包/文件可被 root 安装步骤或（若模型诱导以工具）在权限范围内改写，不把工具执行当经人工批准的脚本。
+- **v2.4 工具位置**：Agent 工具为 whitelist 的 Bash/Read/Write/Edit/Glob/Grep，另有绑定可用时的 `Skill`。六类工具、模型循环和 `Skill` 读取/激活都在每会话 Docker 沙箱由 Runtime 执行；Skill 附件由宿主校验不可变版本 ZIP 后按 turn 安装到容器 `/opt/yangcloud/skills/<dir>`（只读，脚本保留可执行位但不会自动运行）。Runtime/脚本/技能在 `/opt/yangcloud` tmpfs 由 root 拥有且运行时资产 0400/只读，工具降 uid/gid1000、`--cap-drop ALL`、`no-new-privileges`，无有效 capability；Runtime root 只加 `CHOWN/SETUID/SETGID/DAC_OVERRIDE/KILL` 以管理降权和进程清理。容器还有一个只用于终止 Runtime 进程的随机 `YANGCLOUD_RUNTIME_TOKEN`，与 Gateway capability 分离；Runtime 进程有独立识别 token，其 Bash/文件工具子进程使用精简 env 白名单，不继承它或 Gateway capability/provider key。**Runtime 在容器内仍是可信组件，内核共享、不是抗恶意 root。** v2.5.0 的 Environment 包安装由可信控制流程以容器 root 执行（写系统 rootfs）；setup/startup 与成功启动的常驻服务使用专用 uid1001，tools uid1000，故成功 startup 后台服务不会被工具轮末清理误杀；失败/超时的环境脚本只清理 uid1001 进程。环境脚本来自管理员/有工作区权限的 API 调用者，可在容器内按 uid1001 权限执行命令、安装/修改用户级文件并联网；不应接受不可信访客编辑。容器 rootfs 可写、`/data` named volume、`/opt/yangcloud` 与 `/tmp` tmpfs 是当前布局。
 - 工具输出与异常被截断（Bash 工具输出上限 60000 字符），工具超时来自 Environment timeout_s（20–300 秒）；Bash 进程组放在独立组，用户取消/墙钟到点由 Runtime 给工具组 TERM 再短宽限后 KILL，监督器对超时未退的 Runtime 进程用独立 token 清扫，并清理工具 uid 进程。宿主 wall 默认 30 分钟、可调且有下限。命令由模型生成，可能错误或破坏挂载目录内文件，**不把它们当受审计批准脚本**；没有用户逐工具审批。
 - Skill 包上传需登录、工作区归属查询和同源写门；解析限制 50 MiB/1000 文件、frontmatter 长度与 ZIP CRC/加密/符号链接/路径穿越，拒绝非法顶层目录。校验在内存完成，属于功能与资源上限而非抗恶意大并发 DoS 的网关；Skill 正文也是模型可违背的提示，不是权限控制。
 - **模型出口与网络**：真实 provider key 仅宿主 Model Gateway 持有，Runtime 经 `POST /v1/chat` 使用 turn capability；Gateway 校验随机 Bearer、TTL、最大调用数、绑定的模型与 workspace/session/turn 归属元数据，白名单纯文本角色/消息/tool 调用结构、请求上限与 tools 名，转发时移除客户端伪造的 provider 凭据。上游错误只回结构化错误。容器默认 bridge 网络可外联；工具子进程虽清除宿主/token env，仍可主动联网，若需离线必须设环境 `network=disabled` 并用出口策略，但当前 disabled 无法访问宿主 Gateway，不能在需要模型时启用。宿主 Gateway 的临时监听端口必须靠主机防火墙限制到 Docker 网段，不能裸露公网。
@@ -58,7 +58,7 @@ Cookie 的 `SameSite=Lax` 降低跨站请求伪造面；另有一个写请求门
 | 公网裸露 4310 | 默认仅 loopback | 反向代理 TLS；不直接暴露 4310；限速；尽可能关闭注册 |
 | 用户名可被故意锁定、无通用速率配额 | 5 次锁 5 分钟，递增计数 | 网关限流/告警；改按账户+IP 组合；认证加固待做 |
 | 无完整 RBAC/邀请、不能自助改密/找回 | 当前 owner/成员角色模型简单 | 正式多人营运前补齐身份生命周期、审计与 2FA |
-| Docker 共享内核、daemon 特权；容器 Runtime 可信 root | 每会话容器只读根、tmpfs 临时区、受限 caps、工具 uid1000 清 env、取消/墙钟清扫；**不是恶意 root 隔离** | 面向不可信客户时用 gVisor/微虚机/专用宿主、容器出站策略与更强 daemon 隔离；不要把 Gateway 端口暴露公网 |
+| Docker 共享内核、daemon 特权；容器 Runtime 可信 root | 每会话容器、tmpfs 临时区、受限 caps、工具 uid1000 清 env、取消/墙钟清扫；**v2.5 根文件系统可写以支持 Environment 装包，环境脚本/daemon 用 uid1001**；**不是恶意 root 隔离** | 面向不可信客户时用 gVisor/微虚机/专用宿主、容器出站策略与更强 daemon 隔离；不要把 Gateway 端口暴露公网；只让受信管理员编辑 Environment 脚本 |
 | 默认 bridge 网络允许容器出站；离线环境无法连 Gateway | 工具清宿主凭证/Gateway capability，模型能力仅短期；网络规格由 Environment | 生产需外部网络策略/防火墙；离线模型需另行本地推理网关布置，当前未交付 |
 | API Key/Webhook secret 在本地 SQLite | 文件系统权限、短期/撤销；hash 存 cookie/key | 全盘加密、外部 KMS/Secret Manager；备份加密 |
 | 进程崩溃使运行 turn 重调度 | 重启 `recoverTurns` 从 queued 恢复，at-least-once，不重发原用户事件；副作用重复风险 | 工具幂等/补偿设计；对写文件与外部 API 的真实业务校验 |

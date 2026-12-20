@@ -1,8 +1,8 @@
 # API 参考
 
- > 2026-12-20 · v2.4.0 · 相关：[文档中心](../README.md) · [快速开始](../guide/quickstart.md) · [安全模型](./security-model.md) · [Qoder 兼容性](./qoder-compatibility.md) · [运行时流程](../architecture/runtime-flows.md) · [沙箱运行时](../architecture/sandbox-runtime.md)
+> 2026-12-20 · v2.5.0 · 相关：[文档中心](../README.md) · [快速开始](../guide/quickstart.md) · [安全模型](./security-model.md) · [Qoder 兼容性](./qoder-compatibility.md) · [运行时流程](../architecture/runtime-flows.md) · [沙箱运行时](../architecture/sandbox-runtime.md)
 
- > v2.4.0 将模型调用、六个工具与技能安装/激活放入每会话 Docker 沙箱；公有 REST 契约与 v2.3.0 相同。模型出口是控制面内部的受控网关，不是新增的公开 API。
+> v2.4.0 将模型调用、六个工具与技能安装/激活放入每会话 Docker 沙箱；v2.5.0 在同一契约上扩展 Environment 的 `config`（cloud 包清单、setup/startup 脚本），工作目录 canonical 路径改为 `/data`（`/workspace` 仍为别名）。模型出口是控制面内部受控网关，不是新增公开 API。
 
 本页是自托管实例的实用参考。资源字段、错误信封和分页沿用 Qoder Managed API 的命名习惯；怎么实现见[系统总览](../architecture/system-overview.md)。**当前不是 Qoder 官方云的客户端文档，也不能替代官方文档的全量契约。**
 
@@ -122,7 +122,23 @@ SSE：`GET /api/v1/cloud/sessions/:id/events/stream`，返回 `text/event-stream
 | Webhooks | `GET /webhooks` · `POST /webhooks` · `POST /webhooks/:id` · `DELETE /webhooks/:id` |
 | 可观测 | `GET /observability/overview?window=60` · `GET /observability/logs?limit=100&q=&method=&status_class=&scope=api` |
 
-- 文件 `session_id` 必填；路径只能是会话工作区的相对路径，`..` 与外部路径被拒；读返回内容/大小/truncated/binary。文件通过 `/files/read` 读取并非可执行 URL。v2.4.0 起运行中的读取、写入、编辑、Glob、Grep 与 Bash 都在会话容器内；这里列出的 Files API 读的是宿主同步投影，仅在轮次前后更新，不是对容器实时目录的浏览。路径拒绝符号链接，投影同步会移除指向外部的链接。
+- 文件 `session_id` 必填；路径为宿主投影内的相对路径，`..` 与外部路径被拒；读返回内容/大小/truncated/binary。文件通过 `/files/read` 读取并非可执行 URL。v2.4.0 起运行中的读取、写入、编辑、Glob、Grep 与 Bash 都在会话容器内；这里列出的 Files API 读的是宿主同步投影，仅在轮次前后更新，不是对容器实时目录的浏览。v2.5.0 容器内工作目录为 `/data`（`/workspace` 指向它），宿主机仍使用原 `data/workspaces/<sid>/` 路径。路径拒绝符号链接，投影同步会移除指向外部的链接。
+
++### 5.0.1 Environments 的 v2.5.0 `config`
+
+- 环境创建 `POST /api/v1/cloud/environments` 与更新 `POST .../environments/:id` 在资源规格外接受 `config`（更新也可只传 `config` 的部分字段）：
+
+```json
+{ "config": { "type": "cloud",
+  "packages": { "type": "packages", "apt": ["jq"], "pip": ["six==1.16.0"], "npm": ["typescript@5.7.2"], "cargo": [], "gem": [], "go": [] },
+  "setup_script": "set -eu\npython3 -c \"import six; print(six.__version__)\"",
+  "startup_script": "nohup sh -c 'sleep 300' >/dev/null 2>&1 &" } }
+```
+
+- 每个包列表最多 128 项；项须满足包名白名单（字母/数字/@ 开头，允许 `._+=<>~^:/[]-` 等，禁空白），`cargo/gem/go` 目前只接受空数组；`setup_script/startup_script` 均为 UTF-8 ≤64 KiB，默认空串。`self_hosted` 或其它执行器返回 `400 invalid_environment_config`，不会假装写入。
+- 响应 `environment.config` 是补齐默认值的公开形状（packages 带 `type: "packages"` 及保留空管理器数组，`config.type: "cloud"`）；非法资源数值、包规格或脚本返回既有 `invalid_request_error`。
+- 语义：安装包/setup 在每次**新沙箱容器**首次 Runtime 前执行（setup 成功后标记，同容器不重跑）；startup 每次新容器执行，失败写 `session.error` 与下一次系统提示但本次不重试。工作时 cwd `/data`，`/workspace` 是别名。详见 [ADR-0018](../decisions/0018-environment-lifecycle.md)。
+
 - 部署 `interval_minutes` 不是固定起始时间；后台每 20s tick 查到期项。两路重叠触发由 DB 活跃 turn 检查 + 进程内集合双重防抖，冲突 `409`。见[运行手册](../operations/runbook.md#部署调度).
 - Webhook `events` 必须是非空且支持的 20 种业务事件（不是 SSE 事件名字，例如 webhook 用 `session.status_idled`）。详见[Webhook 架构](../architecture/webhooks.md)。
 

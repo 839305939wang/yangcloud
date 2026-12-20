@@ -1,8 +1,8 @@
 # 路线与边界：已做到什么、还不是什么
 
-> 2026-12-20 · v2.4.0 · 相关：[文档中心](../README.md) · [与 Qoder 的兼容性与差异](../reference/qoder-compatibility.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
+> 2026-12-20 · v2.5.0 · 相关：[文档中心](../README.md) · [与 Qoder 的兼容性与差异](../reference/qoder-compatibility.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
 
-**当前定位：可自托管的 YangCloud v2.4 已把每个活跃 turn 的 Agent Runtime、模型循环、全部六个工具和按需 Skill 文件安装放入每会话 Docker 沙箱，模型只经宿主 Model Gateway 使用外部供应商，是已跑通真实闭环、可继续运营迭代的完整自托管版本；不是 MVP 演示，不是 Qoder 的生产级强隔离云，也不是其全产品线的 1:1 完工认证。** 本文把缺口写清，避免“生产级”“1:1 复刻”被当成无限保证。
+**当前定位：可自托管的 YangCloud v2.5.0 已把每个活跃 turn 的 Agent Runtime、模型循环、全部六个工具和按需 Skill 文件安装放入每会话 Docker 沙箱，并在真实沙箱生命周期上对齐 Qoder 公开文档的 cloud Environment 子集（包清单、一次性 setup、每次启动 startup、/data 与失败语义）。模型只经宿主 Model Gateway 使用外部供应商。它不是 MVP 演示，不是 Qoder 的生产级强隔离云，也不是其全产品线的 1:1 完工认证。** 本文把缺口写清，避免“生产级”“1:1 复刻”被当成无限保证。
 
 ## 1. 现在能交付什么
 
@@ -11,10 +11,10 @@
 | 身份/租户 | 空库首次 Setup 建 owner；注册新 owner 新 workspace；口令 scrypt、可撤销 session cookie、logout、失败锁；每个订单查询/文件/usage/观测按当前 workspace 隔离；可创建/撤销 API Key | 隔离/登出负向测试；真实设置和登录页 |
 | 模型 | 统一 OpenAI 兼容网关，OpenCode Go 目录（38 条：28 chat 可用+2 受 provider 数据政策限制+5 decision+3 embedding，后者非 chat 不能选 Agent）与 DeepSeek 官方 2 chat；模型列表、可用性说明、代价估算、刷新/cache fallback、按请求记录 usage 与真金额 | 真 OpenCode Go V4.1 Flash，与官方 DeepSeek Flash smoke；其他 28 可用模型未逐一调用 |
 | Agent 与会话 | 名称/系统提示词/模型/effort/context_window、工具启用、版本化技能（固定版本或逐轮 latest）与记忆绑定、版本历史；Session 消息 turn、流式内容/思考/工具卡、取消、归档/软删除、软预算、事件 list+SSE 光标续传、SSE 无历史默认从 tail；管理 Console | 38 自动测试（含4项真实 Docker Runtime）+历史销售/模板/技能任务与 v2.4 真实三轮；按需激活/容器恢复真跑；取消与恢复 |
-| 执行 | v2.4.0：每会话独立 Docker 沙箱内运行纯 Node Runtime，控制面以 NDJSON 监督；六个工具 Bash/Read/Write/Edit/Glob/Grep 与按需 Skill 都操作容器；模型循环在容器、请求经宿主 Model Gateway（真 key 仅宿主、短期 capability）；只读根、named volume `/workspace`、tmpfs、工具 uid1000/drop caps/清环境；Runner 重试/reschedule、墙钟与取消进程清理、崩溃 recover；宿主投影按轮同步 | 真实三轮 0.67 credits、恢复第三轮追写并同步；Docker 自动隔离/只读技能脚本/取消/软预算/生命周期4项；仍有 trusted Runtime 与共享内核边界见下 |
+| 执行 | **v2.5.0**：每会话独立 Docker 沙箱内运行纯 Node Runtime，控制面以 NDJSON 监督；六工具 Bash/Read/Write/Edit/Glob/Grep 与按需 Skill 都操作容器；模型循环在容器、请求经宿主 Model Gateway（真 key 仅宿主、短期 capability）；Environment 保存 cloud `packages`（apt/pip/npm）、`setup_script`≤64KiB、`startup_script`≤64KiB；新容器先装包、uid1001 跑一次 setup，成功写 tmpfs 标记并清残留，startup 每次沙箱启动执行，成功后台服务保留、失败不阻断且本次不重试；setup 失败直接阻断本轮不调用模型。canonical `/data` named volume（`/workspace` symlink），revision5 根可写支持装包、tmpfs `/tmp`128MiB 与 `/opt/yangcloud`96MiB，可信 Runtime root / 环境 uid1001 / 工具 uid1000。Runner 重试/reschedule、墙钟与取消进程清理、崩溃 recover；宿主投影轮边界同步 | v2.5 真实三轮 0.80 credits/14 模型调用/12 工具/0 错误：同容器第二轮 setup/startup 不重跑，删容器重建第三轮重新装包/脚本且保留 `/data` 文件；自动 8 项 Runtime 含 Environment 4 项，范围与限制见 [ADR-0018](../decisions/0018-environment-lifecycle.md) |
 | 复用/自动化 | 9 个原创场景模板（6 类、详情/流程/交付物/starter/skill）实例化成可编辑 Agent，会话预填 starter 不自动发；Deployments 的定时/手动/记录（无需 cron 外挂）；Webhook outbox 真投递、签名、重试、3xx 暂停、历史 | Project Pilot 真实产物 25KB+2.9KB 文件；Webhook 9 条签名 POST、500/500/202、302 暂停 |
 | 可运营 | 请求级 JSONL、request_id 透传、运行/用量/队列/SQLite/日志探针、15m/1h/6h/24h 聚合；/observability 控制台、过滤检索、/live、/ready；观测/用量文档；响应 accessibility/contrast、移动抽屉 | 25 契约测试第25；真实 404 可按 request_id 查到；真 UI 观测、axe JSON、响应式截图 |
-| 工程与文档 | `pnpm verify`（tsc strict→25 合同+9 Skill 逻辑+4 真实 Docker→arch→build）；分层/组件化、101 模块 0 环；文档统一入口与证据库、ADR-0017、13 张冻结基础图+沙箱运行时结构化图文、`pnpm docs:check`/`docs:diagrams` | 验收报告；文档可重复校验；旧归档保留 |
+| 工程与文档 | `pnpm verify`（tsc strict→25 合同+9 Skill 逻辑+8 Runtime 套件（7 真实 Docker 场景+1 纯配置校验）→arch→build）；分层/组件化、103 模块 0 环；文档统一入口与证据库、ADR-0017/0018、13 张基础图保留 v2.2 冻结快照并有 v2.4/v2.5 当前结构化图文、`pnpm docs:check`/`docs:diagrams` | 验收报告；文档可重复校验；旧归档保留 |
 
 说明：OpenCode Go 目录有 40 总条目（38+2 官方），**28 个可直接用的 chat 加 2 个 policy_restricted**；2 个受限不是 bug 或忽略，界面保留原因“训练数据政策”，不绕过。具体可用状态以 `/models` 当前目录为准；模型是目录数据，不是对所有模型能力背书。
 
@@ -32,7 +32,7 @@ Qoder 页面的展示型 iframe 是它的 QCA 预览演示，并非我们实跑�
 
 ### 2.2 平台/协议缺口
 
-- **Forward API、企业空间、Channels、Extensions、QCA Realtime** 均在计划 non-goal；只实现 Managed 的一个子集并加自己的控制台扩展。Vault、Outcome 定义与独立评估线程、多 Agent threads、自定义工具/MCP、tool_confirmation/approval 门、Dreams、Work API、Batch 原子等未做。不是“Qoder API 全兼容”。
+- **Forward API、企业空间、Channels、Extensions、QCA Realtime** 均在计划 non-goal；只实现 Managed 的一个子集并加自己的控制台扩展。Vault、Outcome 定义与独立评估线程、多 Agent threads、自定义工具/MCP、tool_confirmation/approval 门、Dreams、Work API、Batch 原子等未做。不是“Qoder API 全兼容”。Environment 只实现 `type:cloud` 的 `packages`(apt/pip/npm)、`setup_script`/`startup_script` 与 `/data` 工作目录：`self_hosted` runner、cargo/gem/go 非空包和更多语言、自定义镜像仓库、OSS buckets、官方固定镜像内部布局/UID、真实 pause/resume/DeliverArtifacts 产品链路均未做；Qoder 官方 Runtime 是否固定 UID/是否也采用这些内部机制属于从公开文档推测，不是其内部源码证明。
 - API shape 按已读文档实现代表性接口（路径、错误信封、分页、SSE 等），没有对 Qoder 付费实跑 golden diff；模型目录数、credits、Webhook 是本实现自定，可能不等同 Qoder 规则。精确见[兼容性](../reference/qoder-compatibility.md)。
 - Skills v2.4 做到单技能 ZIP/SKILL.md 不可变版本、绑定/启停；每轮把绑定版本实际安装到容器只读目录，模型调用 `Skill` 才读正文，配套文件/脚本可由模型显式使用，平台不自动执行。仍没有技能市场、依赖解析、独立沙箱脚本执行器/权限、图形编辑器、固定版本绑定 UI/回滚一键、跨技能检索排序或自动调用保证。正文/描述是上下文和提示，不是强制执行策略；multipart 仍在内存缓冲，50 MiB/1000 文件不等于抗 DoS。`latest` 缺失版本在每轮开始解析，不是官方会话冻结或全套更新语义。首次 v2.3 真跑曾因快照双重编码未暴露技能（已修留回归），不要把这个历史 bug 说成全产品从未失败。
 - Deployments 用本机 timer 调（有 last/next 显示、手动 409 并发守卫）；没有 cron 表达、日历时区高级策略、分布式独占调度。多进程并发不在支持内。
@@ -42,8 +42,8 @@ Qoder 页面的展示型 iframe 是它的 QCA 预览演示，并非我们实跑�
 
 ### 2.3 安全、规模、质量
 
-- 沙箱是 Docker 容器+普通共享内核隔离，非 gVisor/Firecracker 微虚机强隔离；容器需要宿主 Docker 权限并不等于不可信 Runtime。v2.4 把可信 Runtime 以 root（仅必要 caps）放容器、工具降 uid1000/drop caps、限制路径与只读资产；真正外部供应商 key 仅宿主 Model Gateway，容器只拿短期 capability。仍请视为自托管/可信团队环境，不向不可信公网客户承诺抗恶意 Runtime/多租户强隔离。sandbox runtime/tool credits 未计（保持 0），budget 软上限在多步前检查仍可超一格（历史 0.6→0.65；脚本化网关实测 1.0→1.5），没有强制硬额度或组织配额。
-- 容器默认可经 bridge 出站；`network=disabled` 当前同时断掉 Gateway，不能既断网又调用外部模型。工具由 Runtime 降权但仍与可信 root Runtime 同容器，不是将每个工具分离成独立 VM；宿主 data/workspaces 与 Files API 是轮次前后投影，不是实时文件服务。取消/崩溃时最近工具写入可能仍只在卷中或未同步，恢复是 at-least-once。加固/威胁边界与未做渗透测试范围见[安全模型](../reference/security-model.md)、[沙箱运行时](../architecture/sandbox-runtime.md)。
+- 沙箱是 Docker 容器+普通共享内核隔离，非 gVisor/Firecracker 微虚机强隔离；容器需要宿主 Docker 权限并不等于不可信 Runtime。v2.5 Environment 带来更大权限面：为支持可信包安装，容器根文件系统可写而非只读，包安装/装包流程与 Runtime 以可信 root 执行（仅受限 caps），Environment 脚本/setup/startup/成功常驻服务降 uid1001，工具 uid1000/drop caps；Environment 配置可由有工作区写权限的 API 调用者/管理员提交，脚本可执行命令、修改用户级文件并联网，不能视为不可信访客提交的安全代码或经模型审批的权限边界。真正外部供应商 key 仅宿主 Model Gateway，容器只拿短期 capability。仍请视为自托管/可信团队环境，不向不可信公网客户承诺抗恶意 Runtime/多租户强隔离。sandbox runtime/tool credits 未计（保持 0）；runner 的 runtime 用量字段暂未计费但仍保留预算软上限、多步并发可超一格（历史 0.6→0.65；脚本化网关实测 1.0→1.5），没有强制硬额度或组织配额。
+- 容器默认 bridge 网络，允许出站（包括模型源访问与用户脚本联网）；当前没有只放行 Gateway 其他全拒绝的专用网络策略。`network=disabled` 不仅工具无外网，同时断掉到宿主 Gateway 的通路，所以单机版禁用网络的环境不能调用模型（真实模型验收用 enabled；disabled 只走代码失败合同，未实机模型跑）。工具由 Runtime 降权但仍与可信 root Runtime/Environment 进程同容器共享内核、卷与临时区，不是每工具独立 VM；`/opt/yangcloud` 下 Runtime/技能/标记为 tmpfs，容器根可写层与进程不保留为持久数据，named volume `/data` 才跨重建持久，宿主 `data/workspaces` 与 Files API 是 turn 边界投影，非实时文件服务；崩溃/取消时最近写入可能未同步，恢复 at-least-once。加固/威胁边界与未做渗透测试范围见[安全模型](../reference/security-model.md)、[沙箱运行时](../architecture/sandbox-runtime.md)。
 - **单实例单进程 SQLite/WAL**，不能用多副本共享数据目录；无 HA/failover、备份自动化、数据加密/KMS、外部队列、自动密钥轮换。崩溃恢复 at-least-once，正在执行的工具副作用可能重复。负载、长稳、并发压测、故障注入、真实渗透/审计、多浏览器/真实读屏全员认证、所有 UI 状态全覆盖尚未做。
 - 全部 30 chat 模型逐个 smoke/工具调用未做，只有代表模型（2 家 provider，若干任务）真实证据。OpenCode 上游目录/模型价格/命名会变；`pricing_estimated` 和缓存目录允许过时。一处目录价格 estimate 为替换后人工估值，不能作账单依据。
 - 仅验证 macOS arm64 + Chrome 无头模式；Linux 兼容性、系统服务安装包、备份一键化、跨平台 Docker 行为未逐一验收。测试是自有 Node 断言脚本，不是多环境矩阵或形式化证明；需要按你的部署再验。
@@ -53,7 +53,7 @@ Qoder 页面的展示型 iframe 是它的 QCA 预览演示，并非我们实跑�
 | 优先级 | 主题 | 完成定义（可验收） |
 |---|---|---|
 | P0 生产运营 | 工作区邀请/切换/RBAC 最小完备、可关闭注册、登录限流、改密/恢复、密钥轮换；配额与预算硬上限（并发限流/配额分层） | 负向越权测试、锁定与足迹、Admin UI、计费边界实测 |
-| P0 隔离与生命周期 | 在现有容器 Runtime/只读资产/临时 capability 基础上，评估 gVisor/微虚机、出口默认 deny 与可控模型专用通路、卷回收与投影崩溃一致性、真正多租户威胁模型 | 不可信代码/恶意 Runtime 边界回归、资源耗尽与离线出口测试、宿主隔离测量 |
+| P0 隔离与生命周期 | 在现有容器 Runtime、受限 caps、临时 capability 与 v2.5 Environment 基础上，评估 gVisor/微虚机、可写根快照/回滚与环境脚本隔离、出口默认 deny 与可控模型专用通路、卷回收与投影崩溃一致性、真正多租户威胁模型；补真实 pause/resume、self_hosted（若产品需要） | 不可信代码/恶意 Runtime 边界回归、资源耗尽与离线出口测试、宿主隔离测量 |
 | P1 自动化 | Webhook 死信与白名单重放、定时和通知；外部指标/tracing、错误预算告警；部署下发多实例执行器 | 幂等重放、规模化 worker、真实故障演练 |
 | P1 任务产品 | 把会话产物变成可管理任务/项目：至少用 Teams 的收件箱/看板/审核/负责人路径验证；共享知识库引用 | 用户故事+可用页面+权限/审核证据 |
 | P2 垂直场景 | Label Lab/批量数据集先做 in-repo 小批试点（schema、progress、concurrency、export），绝不是“预览即完工”；Craft Studio 等媒体链单独规划 | 端到端真实一批样本/短片和成本控制 |

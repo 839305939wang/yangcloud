@@ -1,8 +1,8 @@
 # 部署、备份与升级
 
-> 2026-12-20 · v2.4.0 · 相关：[配置参考](../reference/configuration.md) · [运行手册](./runbook.md) · [安全模型](../reference/security-model.md) · [系统架构](../architecture/system-overview.md) · [沙箱运行时](../architecture/sandbox-runtime.md)
+> 2026-12-20 · v2.5.0 · 相关：[配置参考](../reference/configuration.md) · [运行手册](./runbook.md) · [安全模型](../reference/security-model.md) · [系统架构](../architecture/system-overview.md) · [沙箱运行时](../architecture/sandbox-runtime.md)
 
- > v2.4.0 更新：每个活跃 turn 的模型循环、六个工具与只读技能安装都在会话 Docker 沙箱中；宿主进程还运行 Model Gateway 与 runtime supervisor。下文的备份/恢复对象和单机边界不变，RPC 与网络前置见下方新增说明。
+ > v2.4.0 更新：每个活跃 turn 的模型循环、六个工具与只读技能安装都在会话 Docker 沙箱中；宿主进程还运行 Model Gateway 与 runtime supervisor。**v2.5.0 更新**：容器 revision 5 根文件系统可写以安装 Environment 指定包，`/data` 为工作卷（`/workspace` 别名）；Environment 的 `packages/setup_script/startup_script` 存 SQLite，每个新容器首轮前准备，setup 失败阻断任务而 startup 失败只告警。下文的备份/恢复对象和单机边界不变，RPC 与网络前置见下方说明。
 
 ![系统架构：浏览器/API、API 进程、SQLite、工作区、Docker 沙箱、模型提供方和 Webhook outbox](../diagrams/06-system-architecture.png)
 
@@ -12,7 +12,7 @@
 
 这是**单机单进程自托管**架构。已验证环境是 macOS arm64（Node 22.22.3、pnpm 10.33.0、Docker Desktop）；Node ≥ 22（`node:sqlite` 必需）、pnpm 10、可运行的 Docker daemon（构建并运行 `yangcloud-sandbox:latest`，每个活跃 turn 的沙箱 Runtime 和全部工具都依赖它）是实际前置。Linux 同类环境预计可用但不在本轮逐项测试范围；Docker 缺失时仍可启动并查看历史/配置，但发送或恢复 turn 无法建立运行沙箱，会进入错误路径而不是退回宿主执行模型/工具。
 
-v2.4.0 的 Model Gateway 默认绑定 `0.0.0.0` 的临时端口（`YANGCLOUD_MODEL_GATEWAY_PORT=0`），由宿主进程启动，容器经 `host.docker.internal` 访问；启动日志会写内部监听端口，真实供应商 key 只在宿主网关使用。它是控制面内部 RPC、没有 TLS、不是公开 API：应限制在宿主/Docker 网段，不要把该端口经反代暴露公网；非默认网络拓扑要设 `YANGCLOUD_MODEL_GATEWAY_URL`。环境设置 `network=disabled` 的容器加 `--network none`，当前实现连 Gateway 也会被阻断，因此不能同时要求模型调用和断网；工具子进程默认可继承容器出站网络，需要外层网络策略。详见[配置参考](../reference/configuration.md)与[安全模型](../reference/security-model.md)。
+v2.4.0 引入（v2.5.0 沿用）的 Model Gateway 默认绑定 `0.0.0.0` 的临时端口（`YANGCLOUD_MODEL_GATEWAY_PORT=0`），由宿主进程启动，容器经 `host.docker.internal` 访问；启动日志会写内部监听端口，真实供应商 key 只在宿主网关使用。它是控制面内部 RPC、没有 TLS、不是公开 API：应限制在宿主/Docker 网段，不要把该端口经反代暴露公网；非默认网络拓扑要设 `YANGCLOUD_MODEL_GATEWAY_URL`。环境设置 `network=disabled` 的容器加 `--network none`，当前实现连 Gateway 也会被阻断，因此不能同时要求模型调用和断网；工具子进程默认可继承容器出站网络，需要外层网络策略。详见[配置参考](../reference/configuration.md)与[安全模型](../reference/security-model.md)。
 
 不提供：多副本共享 SQLite 的水平扩展、Kubernetes operator、托管数据库、高可用/自动故障切换、内置 HTTPS 终止。需要有可用性目标的团队在此单实例外自建进程守护、磁盘备份与反向代理。**不要用同一个数据目录并行起两个应用进程。** 数据库 WAL 与在途 turn 均是一条进程生命周期管理。
 
@@ -27,7 +27,7 @@ pnpm build                # 生成 web/dist（若没构建，API 可用、浏览
 OPENCODE_GO_API_KEY=... DEEPSEEK_API_KEY=...   HOST=127.0.0.1 PORT=4310 YANGCLOUD_COOKIE_SECURE=1 pnpm start
 ```
 
-环境变量语法只是示例；**没有自动加载 .env 的机制**，由 shell、systemd、launchd 或容器编排注入。供应商 key 仅在宿主进程的 Model Gateway 中用于调用模型，不下发容器或前端 bundle；Runtime 只收到当轮短期 capability。完整变量及默认见[配置参考](../reference/configuration.md)。
+环境变量语法只是示例；**没有自动加载 .env 的机制**，由 shell、systemd、launchd 或容器编排注入。供应商 key 仅在宿主进程的 Model Gateway 中用于调用模型，不下发容器或前端 bundle；Runtime 只收到当轮短期 capability。完整变量及默认见[配置参考](../reference/configuration.md)。v2.5.0 的 Environment apt/pip/npm 安装在容器启动时访问对应软件源，部署主机/Docker 网络需允许出站或提供内网镜像源；包安装写容器层，重建新容器会重新安装，不能当作持久卷。
 
 **首次访问** http://127.0.0.1:4310：空库 `GET /api/auth/status` 给 `setupRequired:true`，在设置页建 owner、密码（至少 8 个字符）与工作区。该入口只允许空用户库第一次完成；后续管理员账户的创建/登录走登录页。**公开注册没有内置开关**。当前默认安全形态是本机回环，不要直接把 4310 裸露公网；若由反向代理服务公网，至少补 TLS、认证限速、注册控制与备份。
 
@@ -51,8 +51,8 @@ cp -R data "/your/backup/root/yangcloud-data-$TS"
 # data 包含：yangcloud.db (+wal/shm)，workspaces/<session_id>/，logs/requests-YYYY-MM-DD.log
 ```
 
-- `data/workspaces` 是用户可见文件权威副本。Docker named volume `yc-vol-<session_id>` 在 `/var/lib/docker` 外部，不随 `cp data` 备份；它只用于沙箱挂载和同步，正常已同步产物都在 workspaces。要保留未同步/容器内临时副作用，先停并记录 volume 名，自行做 volume 备份（没有内置备份命令）。恢复时若宿主工作区回退、旧 volume 仍留有更新数据，可能造成新任务看到旧文件；**冲突时以回退的宿主目录为准**，可在停服后移除对应 `yc-vol-<session_id>`，让新容器从宿主目录重建（这是破坏性清除，先确认 session 与 volume 名）。
-- 备份副本含账号密码哈希/auth session/API key 哈希、Webhook secret 和完整业务内容，应加密并限制权限，不提交 git、不贴附件。密钥值本身在进程环境，不在备份里。
+- `data/workspaces` 是用户可见文件权威副本。Docker named volume `yc-vol-<session_id>`（v2.5 挂 `/data`）在 `/var/lib/docker` 外部，不随 `cp data` 备份；它只用于沙箱挂载和同步，正常已同步产物都在 workspaces。数据库里保存 Environment 包/脚本配置，是重建后可再次应用的配置来源；容器可写根内手动装的额外包/临时文件不属于备份，也不自动迁移到新容器。要保留未同步/容器内临时副作用，先停并记录 volume 名，自行做 volume 备份（没有内置备份命令）。恢复时若宿主工作区回退、旧 volume 仍留有更新数据，可能造成新任务看到旧文件；**冲突时以回退的宿主目录为准**，可在停服后移除对应 `yc-vol-<session_id>`，让新容器从宿主目录重建（这是破坏性清除，先确认 session 与 volume 名）。
+- 备份副本含账号密码哈希/auth session/API key 哈希、Webhook secret、Environment 脚本（可能含业务细节）和完整业务内容，应加密并限制权限，不提交 git、不贴附件。密钥值本身在进程环境，不在备份里。
 - 恢复练习至少一次：停服→把当前 `data` 移走（保留）→回拷备份到 `data`→确认运行用户读权限→启动→健康检查+登录 → 看会话/用量。路径如 `YANGCLOUD_DATA_DIR` 自定义或 `YANGCLOUD_LOG_DIR` 另设，也要一并考虑。
 
 ## 4. 升级与回滚
@@ -72,8 +72,8 @@ curl -fsS http://127.0.0.1:4310/api/health/ready
 ```
 
 - 版本升级可能自动迁移数据库（`initDb` 幂等建表/加列）；**没有版本化 down migration、也不自动备份**。因此升级前备份是必须，回滚只能停服→回退代码→回退数据目录到升级前备份（升级之后新产生的数据会丢，应先另存）。不要把新 schema 的数据目录直接给旧代码用。
-- **重启语义**：停/重启会中断正在跑的 turn。`recoverTurns` 在下次启动把 running 的未完成消息转 queued 并重新调度；工具副作用可能已经发生再执行一次（at-least-once）。v2.4.0 的 Runtime 在容器内，容器又可能被重建，所以不要把容器内存或「已发送流片段」当持久记录：事件/最终消息在宿主 SQLite；每轮开始前宿主目录投影进挂载卷，工具只操作容器 `/workspace`，轮次结束（以及 supervisor 最终清理）才同步回宿主 `workspaces/<sid>`。崩溃时最近未投影的工具写入可能尚未到宿主目录，Files API/控制台读取的是宿主投影而非实时容器内容。升级宜选低流量时点，查有无 running Session，让用户等待或确认取消。
-- **沙箱版本与清理**：容器带 `yangcloud.sandbox.revision=4` 标签，旧 revision 的容器不会直接复用；启动/定时清理会删除归档、软删或缺失会话的带标签容器并回收失联的旧实例，不删除 named volume 或宿主工作区。应用代码升级后如需彻底重建，可先确认没有活跃 turn，再只删除对应会话的 `yc-sbx-<sid>`；不要盲目批量删 `yc-vol-*`，历史卷可能仍含旧会话数据。
+- **重启语义**：停/重启会中断正在跑的 turn。`recoverTurns` 在下次启动把 running 的未完成消息转 queued 并重新调度；工具副作用可能已经发生再执行一次（at-least-once）。v2.4.0 起的 Runtime 在容器内，容器又可能被重建，所以不要把容器内存或「已发送流片段」当持久记录：事件/最终消息在宿主 SQLite；每轮开始前宿主目录投影进 `/data` 挂载卷，工具只操作容器 `/data`（兼容 `/workspace` 别名），轮次结束（以及 supervisor 最终清理）才同步回宿主 `workspaces/<sid>`。崩溃时最近未投影的工具写入可能尚未到宿主目录，Files API/控制台读取的是宿主投影而非实时容器内容。升级宜选低流量时点，查有无 running Session，让用户等待或确认取消。**v2.5.0 环境准备**也在新容器首轮前发生，属 at-least-once 的额外副作用：setup 成功标记只存在 tmpfs，服务重启不会清除现有容器，但容器被回收/重建时 setup 会重跑；完整进程 pause/resume 尚未实现。成功的 startup 后台服务可能随容器被删而丢失并在下次新建时再起。
+- **沙箱版本与清理**：容器带 `yangcloud.sandbox.revision=5` 标签，旧 revision 的容器不会直接复用（升级到 v2.5 后首轮会替换为可写根+`/data` 的新容器）；启动/定时清理会删除归档、软删或缺失会话的带标签容器并回收失联的旧实例，不删除 named volume 或宿主工作区。应用代码升级后如需彻底重建，可先确认没有活跃 turn，再只删除对应会话的 `yc-sbx-<sid>`；不要盲目批量删 `yc-vol-*`，历史卷可能仍含旧会话数据。
 - 新增 provider 模型目录之后可在 UI 模型页 `刷新目录`；这只触达上游目录，不调用收费推理。模型目录可退回 cached snapshot；模型静默改名/不可用需要看 `availability`/session.error。
 - 更新后若前端悬挂/旧 bundle：`pnpm build` 后浏览器硬刷新；服务读 `web/dist` 的静态文件。重启 Node 才能加载 server 代码，前端构建本身不重启 API。
 

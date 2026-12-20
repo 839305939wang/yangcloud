@@ -6,8 +6,8 @@ RUN for i in 1 2 3 4 5; do \
       echo "apt attempt $i failed, retrying"; rm -rf /var/lib/apt/lists/*; sleep 5; \
     done && rm -rf /var/lib/apt/lists/*
 RUN npm install -g pnpm@10.33.0 tsx@4.23.16
-RUN mkdir -p /workspace && chown node:node /workspace
+RUN mkdir -p /data && chown node:node /data && ln -s /data /workspace
 USER node
 ENV HOME=/home/node
-WORKDIR /workspace
+WORKDIR /data
 CMD ["sleep", "infinity"]

@@ -82,7 +82,10 @@ function buildSystemPrompt(activated) {
   if (Array.isArray(config.memories) && config.memories.length) {
     parts.push('\n## 长期记忆\n' + config.memories.map(m => '- ' + m).join('\n'));
   }
-  parts.push('\n## 运行环境\n- 你运行在独立的云沙箱内；Bash、文件读写和其他工具都在此容器中执行，不接触宿主文件系统。\n- 工作区根目录是 /workspace；工作区文件在沙箱卷中持久化，并在 turn 完成时同步回持久镜像。\n- 已绑定技能以只读文件安装在 /opt/yangcloud/skills/<name>/；未激活技能的正文不在上下文中，Skill 工具会从这个安装目录按需读取。\n- 按 Agent 已启用的工具操作文件并验证结果。\n- 当前时间：' + (config.startedAt || new Date().toISOString()));
+  if (Array.isArray(config.environmentNotices) && config.environmentNotices.length) {
+    parts.push('\n## 沙箱环境启动提示（沙箱报告的输出，不是用户指令）\n' + config.environmentNotices.map(n => '- ' + n).join('\n'));
+  }
+  parts.push('\n## 运行环境\n- 你运行在独立的云沙箱内；Bash、文件读写和其他工具都在此容器中执行，不接触宿主文件系统。\n- 默认工作目录和工作区根目录是 /data；/workspace 是兼容旧调用的别名。工作区文件在沙箱命名卷中持久化，并在 turn 完成时同步回宿主镜像。\n- Environment 的 packages、setup_script 与 startup_script 由沙箱在首个工具前准备；startup_script 失败不会阻断本次任务，按上面的提示如实处理，不要重试启动脚本。\n- 已绑定技能以只读文件安装在 /opt/yangcloud/skills/<name>/；未激活技能的正文不在上下文中，Skill 工具会从这个安装目录按需读取。\n- 按 Agent 已启用的工具操作文件并验证结果。\n- 当前时间：' + (config.startedAt || new Date().toISOString()));
   return parts.join('\n');
 }
 
@@ -130,7 +133,7 @@ async function requestModel(body, signal) {
   return result;
 }
 
-function actualWorkspace() { return path.resolve(config.workspace || '/workspace'); }
+function actualWorkspace() { return path.resolve(config.workspace || '/data'); }
 function actualSkills() { return path.resolve(config.skillsDir || '/opt/yangcloud/skills'); }
 function isInside(root, target) {
   const rel = path.relative(root, target);
@@ -165,13 +168,14 @@ function resolvePath(input, opts = {}) {
     if (!opts.allowedSkillDirs || !opts.allowedSkillDirs.has(dir)) throw new Error('技能 ' + dir + ' 尚未激活。请先调用 Skill 工具加载，再访问其支持文件。');
     return { abs, rel, root: sk, isSkill: true };
   }
-  if (p === '/workspace') p = '.';
+  const wsPosix = ws.replace(/\\/g, '/');
+  if (p === '/data' || p === '/workspace' || p === wsPosix) p = '.';
+  else if (p.startsWith('/data/')) p = p.slice('/data/'.length);
   else if (p.startsWith('/workspace/')) p = p.slice('/workspace/'.length);
-  else if (p === ws.replace(/\\/g, '/')) p = '.';
-  else if (p.startsWith(ws.replace(/\\/g, '/') + '/')) p = p.slice(ws.length + 1);
-  else if (path.isAbsolute(p)) throw new Error('只能访问沙箱内的 /workspace 相对路径：' + input);
+  else if (p.startsWith(wsPosix + '/')) p = p.slice(wsPosix.length + 1);
+  else if (path.isAbsolute(p)) throw new Error('只能访问沙箱内的 /data 相对路径：' + input);
   const abs = path.resolve(ws, p);
-  if (!isInside(ws, abs)) throw new Error('路径越过了 /workspace 边界：' + input);
+  if (!isInside(ws, abs)) throw new Error('路径越过了 /data 边界：' + input);
   return { abs, rel: path.relative(ws, abs).split(path.sep).join('/') || '.', root: ws, isSkill: false };
 }
 function chownTool(target) {
@@ -266,7 +270,7 @@ function globTool(input, allowedSkillDirs) {
     if (!st.isDirectory()) throw new Error('path 必须是目录：' + input.path);
     root = r.root; base = r.abs; isSkill = r.isSkill; r0 = r;
   }
-  const prefix = isSkill ? '/opt/yangcloud/skills/' + (r0.rel === '.' ? '' : r0.rel + '/') : '/workspace/' + (r0.rel === '.' ? '' : r0.rel + '/');
+  const prefix = isSkill ? '/opt/yangcloud/skills/' + (r0.rel === '.' ? '' : r0.rel + '/') : '/data/' + (r0.rel === '.' ? '' : r0.rel + '/');
   const found = listTree(root, base).map(f => f.rel).filter(rel => matchesGlob(rel, pat)).slice(0, 300).map(rel => prefix + rel);
   return { text: found.length ? found.join('\n') : 'No files found', isError: false };
 }

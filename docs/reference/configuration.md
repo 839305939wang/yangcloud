@@ -1,6 +1,6 @@
 # 配置参考
 
-> 2026-12-20 · **v2.4.0** · 相关：[沙箱运行时架构](../architecture/sandbox-runtime.md) ·[部署与升级](../operations/deployment-and-upgrade.md) · [运行手册](../operations/runbook.md) · [API 参考](./api.md)
+> 2026-12-20 · **v2.5.0** · 相关：[沙箱运行时架构](../architecture/sandbox-runtime.md) ·[部署与升级](../operations/deployment-and-upgrade.md) · [运行手册](../operations/runbook.md) · [API 参考](./api.md)
 
 **没有外部配置中心，也不自动加载 .env 文件。** 所有运行时配置通过启动进程的环境变量注入；业务配置（Agent、环境、Skill、记忆库、模板实例、Webhook、模型选择、预算等）来自控制台或 API，保存在 `data/yangcloud.db`。Secrets 只从进程环境或本机凭据文件读取，绝不通过 API 返回。
 
@@ -23,6 +23,11 @@
 | `YANGCLOUD_MODEL_GATEWAY_URL` | 未设 | **v2.4** 发给容器的完整 Gateway URL；默认 `http://host.docker.internal:<临时端口>/v1/chat`。仅自定义拓扑使用，需容器可解析并网络可达 |
 | `YANGCLOUD_MODEL_CAPABILITY_TTL_MS` | `3600000` | **v2.4** turn-scoped capability 有效期，最小 60 秒；另受每次能力最多调用次数限制（`max(3, YANGCLOUD_MAX_STEPS*3+2)`），正常结束/取消即撤销 |
 | `YANGCLOUD_RUNTIME_WALL_MS` | `1800000` | **v2.4** 单个沙箱 Runtime 墙钟上限（30 分钟，最小 30 秒）；到点向 Runtime 发 cancel 帧，超宽限后强制终止 Runtime 与工具组。是进程清理界限，不是模型 token 上限 |
+| `YANGCLOUD_SETUP_TIMEOUT_MS` | `600000` | **v2.5** Environment setup 脚本/包准备预算；正整数，上限 100 分钟；超时返回结构化 setup 失败并阻断该 turn |
+| `YANGCLOUD_STARTUP_TIMEOUT_MS` | `300000` | **v2.5** 每次新实例 startup 脚本预算；正整数，上限 100 分钟；超时只记录 startup 告警并清理脚本进程，不阻断 |
+| `YANGCLOUD_PACKAGES_TIMEOUT_MS` | `600000` | **v2.5** apt/pip/npm 包安装的预算；正整数，上限 100 分钟 |
+
+> **v2.5.0 环境配置不是 env 变量**：每个 Environment 的 `config.packages/setup_script/startup_script`（JSON/文本，脚本 ≤64 KiB）经控制台环境表单或 Cloud API 存在 SQLite；包管理器安装需要 root 写容器 rootfs，因此当前 revision 5 容器根文件系统可写（非只读根）；脚本使用容器 uid1001。详见 [ADR-0018](../decisions/0018-environment-lifecycle.md) 与 [运行时架构第 9 节](../architecture/sandbox-runtime.md)。`network=disabled` 的容器无法访问宿主 Gateway；单机部署仍需限制 Gateway 端口只在 Docker 网段可达。
 
 **仅本地验收或调优（生产默认不要设置）：**
 

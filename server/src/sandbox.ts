@@ -8,7 +8,9 @@ import { AppError, sleep, now } from './util.ts';
 
 const pexec = promisify(execFile);
 const DOCKER_TIMEOUT = 20000;
-const SANDBOX_REVISION = '4';
+const SANDBOX_REVISION = '5';
+export const SANDBOX_WORKDIR = '/data';
+export const LEGACY_SANDBOX_WORKDIR = '/workspace';
 // Docker is shared by every local YangCloud process. Scope destructive orphan cleanup to this
 // database/workspace root so an isolated test or second instance can never remove another
 // installation's live session containers.
@@ -49,12 +51,12 @@ function relaxHostPermissions(root: string): void {
 export async function syncHostToSandbox(sessionId: string, name: string): Promise<void> {
   const dir = workspaceDir(sessionId); fs.mkdirSync(dir, { recursive: true });
   relaxHostPermissions(dir);
-  await docker(['exec', name, 'bash', '-lc', 'find /workspace -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +'], 30000);
-  await docker(['cp', dir + '/.', name + ':/workspace'], 60000);
+  await docker(['exec', name, 'bash', '-lc', 'find /data -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +'], 30000);
+  await docker(['cp', dir + '/.', name + ':/data'], 60000);
   // Runtime runs as container root with only CHOWN/SETUID/SETGID/DAC_OVERRIDE/KILL; tools run as uid 1000. KILL lets the trusted supervisor terminate its own uid-1000 process groups, never host processes.
   // chmod requires file ownership (or CAP_FOWNER, which we deliberately do not grant): temporarily
   // hand the directory root ownership through CAP_CHOWN, set its mode, then return it to tools.
-  await docker(['exec', '--user', '0:0', name, 'sh', '-c', 'chown 0:0 /workspace && chmod 0777 /workspace && chown 1000:1000 /workspace'], 10000);
+  await docker(['exec', '--user', '0:0', name, 'sh', '-c', 'chown 0:0 /data && chmod 0777 /data && chown 1000:1000 /data'], 10000);
 }
 
 export async function syncSandboxToHost(sessionId: string, name: string): Promise<void> {
@@ -64,8 +66,8 @@ export async function syncSandboxToHost(sessionId: string, name: string): Promis
   fs.rmSync(staging, { recursive: true, force: true }); fs.mkdirSync(staging, { recursive: true });
   // Strip model-created symlinks in the container before exporting. Host staging also rejects them;
   // this pre-clean is defence in depth against archive extraction following a link.
-  await docker(['exec', '--user', '0:0', name, 'sh', '-c', 'find /workspace -type l -exec rm -f -- {} +'], 30000);
-  await docker(['cp', name + ':/workspace/.', staging], 60000);
+  await docker(['exec', '--user', '0:0', name, 'sh', '-c', 'find /data -type l -exec rm -f -- {} +'], 30000);
+  await docker(['cp', name + ':/data/.', staging], 60000);
   relaxHostPermissions(staging);
   fs.rmSync(dir, { recursive: true, force: true });
   fs.renameSync(staging, dir);
@@ -108,19 +110,22 @@ async function startSandbox(sessionId: string): Promise<void> {
   const mem = Math.max(256, Number(ses.memory_mb || 1536));
   const cpu = Math.max(0.25, Number(ses.cpu || 1));
   // Container root hosts only the trusted Runtime (needed to install root-owned read-only Skills and drop
-  // tools to uid 1000). The filesystem is read-only except /tmp and /workspace, and capabilities are minimal.
+  // tools to uid 1000). The root filesystem stays writable so Environment package managers can install
+  // system dependencies; /tmp and /opt/yangcloud are tmpfs and /data is an isolated named volume. Capabilities stay minimal.
   const args = ['run', '-d', '--name', name, '--label', 'yangcloud.sandbox=1', '--label', 'yangcloud.instance=' + SANDBOX_INSTANCE, '--label', 'yangcloud.session=' + sessionId,
     '--label', 'yangcloud.sandbox.revision=' + SANDBOX_REVISION,
     '--init', '--memory', mem + 'm', '--memory-swap', mem + 'm', '--cpus', String(cpu), '--pids-limit', '256',
-    '--add-host', 'host.docker.internal:host-gateway', '--read-only', '--tmpfs', '/tmp:rw,nosuid,nodev,exec,size=128m',
+    '--add-host', 'host.docker.internal:host-gateway', '--tmpfs', '/tmp:rw,nosuid,nodev,exec,size=128m',
     '--tmpfs', '/opt/yangcloud:rw,nosuid,nodev,exec,size=96m',
     '--user', '0:0', '--security-opt', 'no-new-privileges', '--cap-drop', 'ALL', '--cap-add', 'CHOWN', '--cap-add', 'SETUID', '--cap-add', 'SETGID', '--cap-add', 'DAC_OVERRIDE', '--cap-add', 'KILL',
-    '--workdir', '/workspace', '--volume', sandboxVolumeName(sessionId) + ':/workspace', image, 'sleep', 'infinity'];
+    '--workdir', '/data', '--volume', sandboxVolumeName(sessionId) + ':/data', image, 'sleep', 'infinity'];
   if (ses.network === 'disabled') { args.splice(args.indexOf('--workdir'), 0, '--network', 'none'); }
   await docker(args, 60000);
   await sleep(150);
   const chk = await docker(['inspect', '--format', '{{.State.Running}}', name], 10000);
   if (chk.stdout.trim() !== 'true') throw new AppError(503, '沙箱容器已创建但未能运行。请检查 Docker Desktop 后重试。', { code: 'sandbox_unavailable' });
+  // Legacy tools may still say /workspace. Keep it as an alias to the canonical /data workdir.
+  await docker(['exec', '--user', '0:0', name, 'sh', '-c', 'rm -rf /workspace && ln -s /data /workspace'], 10000);
   await syncHostToSandbox(sessionId, name);
 }
 
@@ -142,11 +147,12 @@ export async function cleanupOrphanSandboxes(): Promise<void> {
 export function resolveWorkspacePath(sessionId: string, input: string, mustExist = false): { abs: string; rel: string } {
   if (typeof input !== 'string' || !input.trim()) throw new AppError(400, '文件路径不能为空。', { code: 'invalid_path' });
   let p = input.trim().replace(/\\/g, '/');
-  if (p === '/workspace') p = '.';
+  if (p === '/data' || p === '/workspace') p = '.';
+  else if (p.startsWith('/data/')) p = p.slice('/data/'.length);
   else if (p.startsWith('/workspace/')) p = p.slice('/workspace/'.length);
-  else if (path.isAbsolute(p)) throw new AppError(400, '只能访问沙箱内 /workspace 的相对路径：' + input, { code: 'path_outside_workspace' });
+  else if (path.isAbsolute(p)) throw new AppError(400, '只能访问沙箱内 /data 的相对路径：' + input, { code: 'path_outside_workspace' });
   const root = path.resolve(workspaceDir(sessionId)); const abs = path.resolve(root, p);
-  if (abs !== root && !abs.startsWith(root + path.sep)) throw new AppError(400, '路径越过了 /workspace 边界：' + input, { code: 'path_outside_workspace' });
+  if (abs !== root && !abs.startsWith(root + path.sep)) throw new AppError(400, '路径越过了 /data 边界：' + input, { code: 'path_outside_workspace' });
   // A model-controlled sandbox command can create symlinks. Never let the host-side Files API follow
   // one into a host path; outbound mirror sync also strips them before publishing the canonical copy.
   let cursor = root;

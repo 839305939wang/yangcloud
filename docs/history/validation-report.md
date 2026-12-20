@@ -6,7 +6,9 @@
 >
 > **v2.3.0 补录（2026-12-20，历史）**：版本化 Skills 迭代新增 ADR-0016、相关文档及 3 件证据（1 PNG+2 JSON），当时 `pnpm docs:check` 退出 0：**56 个 Markdown（docs 55）、781 条相对链接、55 篇可达文档、13 个图、55 张 PNG（含图与证据）、0 错误**；证据目录共 **50 个原始文件=42 PNG+8 JSON**。同一轮 `pnpm verify` 退出 0：34 测试、99 模块/0 环/0 层违规、1897 modules 转译（详见[增量验收](../verification/acceptance-report.md)）。这些是 v2.3 当时计数。
 >
-> **v2.4.0 最新补录（2026-12-20）**：沙箱中心化 Runtime 迭代新增共享 Runtime 架构、ADR-0017、运行/配置/安全/兼容/运维等文档与 3 件真实证据（1 JPEG+2 JSON），现证据目录 **53 个原始文件=42 PNG+1 JPEG+10 JSON**（另有 README，共 54 个文件）。最终 `pnpm docs:check` 退出 0：**58 个 Markdown（docs 57）、851 条相对链接、57 篇可达文档、13 个图、55 张 PNG（13 图 + 42 证据 PNG）、0 错误**；`pnpm verify` 退出 0：**25 契约 + 9 Skill + 4 真实 Docker Runtime = 38 项全部通过**、严格类型检查、架构 **101 模块/0 环/0 层违规**、Vite 1897 modules 构建，详见[验收报告](../verification/acceptance-report.md)。机械校验不证明图/文档语义正确；13 张图是 v2.2 图表快照，当前执行架构以 ADR-0017 与 v2.4 架构文字/真实运行证据为准。
+> **v2.5.0 最新补录（2026-12-20）**：Environment 配置与生命周期迭代新增 ADR-0018、相关指南/架构/参考/验收文档与 3 件真实证据（2 JPEG + 1 JSON），证据目录现 **56 个原始文件 = 42 PNG + 3 JPEG + 11 JSON**（另有 README，共 57 个文件）。最终 `pnpm verify` 退出 0：严格类型检查，**25 契约 + 9 Skill + 8 项 Runtime 套件（7 真实 Docker 场景 + 1 纯配置校验）= 42 项全部通过**，架构 **103 模块/103 节点/0 环/0 层违规**，Vite 1897 modules 构建成功。最终 `pnpm docs:check` 退出 0：**59 个 Markdown（docs 下 58）、901 条相对链接、58 篇可达文档、13 张图、55 张 PNG、0 代码围栏错误/疑似密钥/错误**。旧的 v2.2/v2.3/v2.4 记录与冻结输出保留为当时事实；机械校验证不了语义，真实三轮仅代表 OpenCode Go 的一个模型。详见[验收报告](../verification/acceptance-report.md)。
+>
+> **v2.4.0 补录（2026-12-20，历史记录）**：沙箱中心化 Runtime 迭代新增共享 Runtime 架构、ADR-0017、运行/配置/安全/兼容/运维等文档与 3 件真实证据（1 JPEG+2 JSON），现证据目录 **53 个原始文件=42 PNG+1 JPEG+10 JSON**（另有 README，共 54 个文件）。最终 `pnpm docs:check` 退出 0：**58 个 Markdown（docs 57）、851 条相对链接、57 篇可达文档、13 个图、55 张 PNG（13 图 + 42 证据 PNG）、0 错误**；`pnpm verify` 退出 0：**25 契约 + 9 Skill + 4 真实 Docker Runtime = 38 项全部通过**、严格类型检查、架构 **101 模块/0 环/0 层违规**、Vite 1897 modules 构建，详见[验收报告](../verification/acceptance-report.md)。机械校验不证明图/文档语义正确；13 张图是 v2.2 图表快照，当前执行架构以 ADR-0017 与 v2.4 架构文字/真实运行证据为准。
 
 ## 1. 这次文档工作做了什么
 

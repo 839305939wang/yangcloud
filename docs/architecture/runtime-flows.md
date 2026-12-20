@@ -4,6 +4,8 @@
 >
 > 图 7/8 的 v2.2 时序与状态机仍是历史参考；本页更新了执行位置、监督协议、计费/取消语义。信用计量仍遵守 [ADR-0004](../decisions/0004-credits-and-accounting.md)。
 
+> **v2.5.0 Environment 补充**：每个沙箱首次启动或重建后，Supervisor 在启动 Runtime 前安装声明的 apt/pip/npm 包，运行一次成功即标记的 `setup_script`，再运行每次启动的 `startup_script`（专用 uid1001，成功后的后台服务在 turn 尾保留）。setup 失败阻断本轮；startup 失败写 `environment_startup_failed_error`、向模型注入失败事实而不阻断。canonical 工作目录变为 `/data`（`/workspace` 是别名），根文件系统可写，revision 5；以下第 1–8 段旧的只读根或仅 `/workspace` 的描述以此补充为准。完整契约与证据见 [ADR-0018](../decisions/0018-environment-lifecycle.md) 与 [运行时架构第 9 节](./sandbox-runtime.md)。
+
 ## 1. 模型循环实际在容器中
 
 ```text
@@ -60,7 +62,7 @@
 
 - **系统提示**：基础提示 + 当前可用绑定技能的名称/版本/描述 + 长期记忆 + 环境信息；未激活技能不把完整正文都注入。模型调用 `Skill({name})` 后激活该绑定技能（重复激活安全；未知/未绑定返回工具错误且不泄露其他正文），返回已激活正文/版本/安装目录；之后后续模型步可用其内容。每个 turn 的激活状态独立，跨轮不自动继承。
 - **工具白名单**：Bash、Read、Write、Edit、Glob、Grep 六类在容器内；若存在可用绑定则额外暴露 `Skill`。模型 arguments JSON 非法/截断不执行工具，而把错误作为 tool_result 回喂。工具调用均以 `agent.tool_use`（name/input/evaluated_permission='allow'）和 `agent.tool_result`（tool_use_id 指向调用事件 id）呈现。本版没有 ask/deny 人工审批流。
-- **Bash**：Runtime spawn 独立进程组，降 uid1000、env 最小白名单，不含 provider 密钥、Runtime token、gateway capability。超时/取消杀工具组（TERM→宽限→KILL）；turn 结束还要清理后台子进程。运行环境是只读根容器，可写 `/workspace` 与受限 tmpfs。
+- **Bash**：Runtime spawn 独立进程组，降 uid1000、env 最小白名单，不含 provider 密钥、Runtime token、gateway capability。超时/取消杀工具组（TERM→宽限→KILL）；turn 结束还要清理 uid1000 后台工具子进程，但保留成功 startup 的 uid1001 环境服务。v2.5 环境为可写根容器，canonical 可写 `/data`（`/workspace` 兼容别名）与受限 tmpfs；v2.4 的只读根仅作历史。
 - **文件工具**：Read/Write/Edit/Glob/Grep 都在容器内直接操作可见文件系统（工作区卷与只读技能目录）。路径解析拒绝越界与符号链接逃逸；不提供宿主文件系统浏览能力。可以读取已安装的 Skill 配套模板，也可由 Bash 执行脚本。
 - **回喂与步数**：工具结果写 chat_messages（错误前缀/标记 is_error），下一次模型调用携带；默认最多 `YANGCLOUD_MAX_STEPS=12` 步。达到上限仍有调用 → max_turns；上游 finish_reason=length → max_tokens。
 - **SKILL 安装**：每 turn 只安装当前绑定可解析且启用版本；由 `services/skill-service.ts` 取不可变归档，`skill-package.ts` 安全解包，Supervisor 以只读方式放入 `/opt/yangcloud/skills`。技能文件生命周期随 Runtime 安装/turn 临时层与新容器重建。
@@ -86,7 +88,7 @@
 
 ## 8. 验证锚点
 
-- 隔离合同 25、Skill 隔离 9、真实 Docker Runtime 4 用例覆盖：内生工具位置/技能脚本/只读权限/密钥隔离；模型 credits 软预算；取消；归档/删除/陈旧崩溃/后台进程清理。
+- 隔离合同 25、Skill 隔离 9、真实 Docker Runtime 8 用例覆盖：内生工具位置/技能脚本/只读权限/密钥隔离；模型 credits 软预算；取消；归档/删除/陈旧崩溃/后台进程清理；v2.5 加入 Environment 配置校验、真实 pip 安装、setup/startup 一次/重建/失败语义与 uid1001 daemon 保留。
 - 真实模型三轮：live `sess_87edba4309baab187d0a5350` 在 `deepseek-v4.1-flash` 完成技能正文激活、脚本与文件工具交付，经服务重启/容器重建仍保留文件并追加验证，最终累计 0.67 credits。证据：[前两轮 JSON](../evidence/v2.4.0-real-sandbox-runtime.json)、[第三轮恢复 JSON](../evidence/v2.4.0-real-recovery.json)、[控制台截图](../evidence/v2.4.0-real-sandbox-session.jpg)。
 - 尚未做/不夸大：未测所有模型、未证明公有云/强 VM 隔离、无无外网但可访问宿主网关的细粒度网络策略、无跨主机恢复/exactly-once。详见 [路线与边界](../history/roadmap-and-limits.md)。
 

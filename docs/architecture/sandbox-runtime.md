@@ -1,8 +1,15 @@
-# 沙箱中心化 Agent Runtime（v2.4.0）
+# 沙箱中心化 Agent Runtime（v2.4.0 基线 + v2.5.0 Environment）
 
-> 当前实现 **v2.4.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[运行时流程](./runtime-flows.md)、[安全模型](../reference/security-model.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)、[真实恢复证据](../evidence/v2.4.0-real-recovery.json)。
+> 当前实现 **v2.5.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[运行时流程](./runtime-flows.md)、[安全模型](../reference/security-model.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)、[ADR-0018](../decisions/0018-environment-lifecycle.md)。
 
-这一页是主机控制面、每会话 Docker 沙箱、可信 Agent Runtime、宿主 Model Gateway 之间的职责与数据流。旧版图 6/7（v2.3 场景）保留为架构演进对照，**当前执行路径以本页与 ADR-0017 为准**。
+这一页第 1–8 节主体是 v2.4.0 沙箱中心化设计，已随 v2.5.0 修订当前路径、revision、能力面与测试计数；**Environment 生命期详细契约以第 9 节、[ADR-0018](../decisions/0018-environment-lifecycle.md) 为准**。旧版图 6/7（v2.3 场景）是历史对照，旧 v2.4 验收证据保留为历史。
+
+## 0. v2.5.0 变更速览
+
+- 容器 revision 为 **5**；canonical 工作目录改为 `/data`，`/workspace` 在当前沙箱中是 `/data` 的符号链接，命名卷挂载在 `/data`。宿主投影路径 `data/workspaces/<sid>/` 不变。
+- 容器根文件系统可写，不再使用 `--read-only`，以便包管理器向镜像层安装 apt/pip/npm 包。`/tmp` 与 `/opt/yangcloud` 仍为独立 tmpfs；root Runtime/包安装、uid1001 Environment 脚本、uid1000 工具三者职责分开。
+- 每轮 Runtime 启动前，Supervisor 依次 ensure → 陈旧进程清理 → 宿主投影同步入卷 → `prepareSandboxEnvironment` → 安装本轮 Runtime/Skill 资产及启动 Runtime；准备失败分类见第 9 节。
+- 当前真实模型证据是 [v2.5.0 三轮环境生命周期](../evidence/v2.5.0-real-environment-lifecycle.json)，v2.4 证据保留为上一版。
 
 ## 1. 全景
 
@@ -15,8 +22,9 @@
    ├─ runner.ts  ← 仅控制面贡献者：持久化 turn/事件/上下文/计费，解析 binding
    ├─ runtime-supervisor.ts
    │     1) ensureSandbox(sessionId)
-   │     2) syncHostToSandbox → /workspace volume
-   │     3) installRuntimeAssets → /opt/yangcloud（只读）
+   │     2) syncHostToSandbox → /data volume
+   │     3) prepareSandboxEnvironment（新容器：包/setup/startup）
+   │     4) installRuntimeAssets → /opt/yangcloud（root-only，tmpfs）
    │     4) docker exec -i --user 0:0 … node agent-runtime.mjs
    │        stdin init/cancel JSON   stdout events JSON
    │
@@ -46,7 +54,7 @@ Docker 容器 yc-sbx-<sessionId>（每 Session 一个）+ named volume yc-vol-<s
 | Model Gateway | `server/src/model-gateway.ts` | 验 capability、强制模型 key、将沙箱里的模型请求转为宿主 `streamChat` | 不暴露真实 key、不开放任意宿主代理 |
 | Supervisor | `server/src/runtime-supervisor.ts` | 启动沙箱、装 runtime/技能资产、NDJSON 双向管道、墙钟/取消强杀、轮末同步 | 不把 provider key 或 turn capability 通过 Docker args 透传 |
 | Runtime | `sandbox/runtime/agent-runtime.mjs` | 容器内系统提示、模型循环、工具定义/派发、Skill 工具、重试/预算 | 不持久化业务账本；不长期持有宿主 provider key |
-| Sandbox 设施 | `server/src/sandbox.ts`、`sandbox/Dockerfile`、`sandbox/build.sh` | 容器/卷创建、只读根、临时文件系统、资产搬运、按实例清理 | 不宣称 VM 级隔离或跨主机调度 |
+| Sandbox 设施 | `server/src/sandbox.ts`、`environment-bootstrap.ts`、`sandbox/Dockerfile`、`sandbox/build.sh` | 容器/卷创建、可写根支持装包、tmpfs、Environment 引导、资产搬运、按实例清理 | 不宣称 VM 级隔离或跨主机调度 |
 | 技能服务 | `server/src/services/skill-service.ts`、`skill-package.ts` | 不可变版本快照、安全解包、冻结绑定 | 不把正文预先全部灌给模型 |
 
 ## 3. 沙箱文件系统与资产安装
@@ -116,14 +124,14 @@ API                  Runner            Supervisor        Docker Sandbox / Runtim
 2. **后续 turn**：容器若在运行且 revision 匹配则复用；模型历史、事件和用量在宿主 SQLite 持久化，工作文件从卷在轮末同步，再开始下一轮前从宿主投影同步回卷。
 3. **服务重启**：`recoverTurns` 恢复中断的 turns；容器若已消失由下一 turn 重建（revision/instance label 不符会替换），技能/运行时重新安装。真实三轮证据确认：升级/重启后旧容器被 v2.4 新容器替换，先前文件仍能由 Runtime 内 Bash/Read 读取，并继续追加内容。
 4. **取消**：API 设置 abort 后 Runner 通知 Supervisor，Supervisor 写 `cancel` 帧；超时/强制退出与 Runtime TERM/KILL 双保险，取消转为稳定 idle/stop_reason cancelled 并保留已发生 usage 的真实记录。
-5. **清理/隔离**：容器 label 含 `yangcloud.sandbox=1`、`yangcloud.instance=<hash>`、`yangcloud.session=<sid>`、`yangcloud.sandbox.revision=4`。清理只操作本实例且无对应活跃会话/归档孤儿，在超时前有界执行；测试的临时 DATA_DIR 与生产实例隔离。服务优雅退出时停止运行中的 turns 与资源；强杀后的异常容器由下次启动清理。历史残留卷可能仍存在，不能把未标明的卷全部当作测试孤儿删除。
+5. **清理/隔离**：容器 label 含 `yangcloud.sandbox=1`、`yangcloud.instance=<hash>`、`yangcloud.session=<sid>`、`yangcloud.sandbox.revision=5`。清理只操作本实例且无对应活跃会话/归档孤儿，在超时前有界执行；测试的临时 DATA_DIR 与生产实例隔离。服务优雅退出时停止运行中的 turns 与资源；强杀后的异常容器由下次启动清理。历史残留卷可能仍存在，不能把未标明的卷全部当作测试孤儿删除。
 
 ## 7. 威胁模型（不能夸大的部分）
 
 | 威胁 | 当前缓解 | 残余风险/未覆盖 |
 |---|---|---|
 | 模型生成的命令读取 provider key | key 只在宿主；Runtime 只给 capability；工具子进程清空环境 | capability 是 bearer，泄漏可在有效期内耗尽限额；目前未做硬件证明 |
-| 任意命令逃出工作区/写系统 | 只读根、独立 tmpfs、工作卷目录约束、uid 1000、capability drop；路径与 symlink 检查 | 共享内核 Docker 隔离强度不等同 VM；root 容器 Runtime 与 Docker daemon 属于管理员信任域 |
+| 任意命令逃出工作区/写系统 | 工作卷目录约束、uid1000、capability drop、路径与 symlink 检查；v2.5 为装包保留可写根，Environment 脚本用 uid1001 | 共享内核 Docker 隔离强度不等同 VM；root 容器 Runtime 与 Docker daemon 属于管理员信任域 |
 | 工具运行越权 root | Runtime root 只负责可信运行时；Bash/文件写落 uid 1000；读不到 root-only runtime 资产 | container root 的信任边界仍需管理员维护；不是无特权 Runtime |
 | 文件工具读取宿主路径 | 全部迁入容器；宿主行不直接按模型路径读写 | 宿主 → 卷/投影同步在边界发生，需继续维护 tar/cp 路径与链接防线；投影非容器文件系统实时视图 |
 | 外网滥用/数据外带 | 默认 Docker bridge 提供调用网关的网络；可选网络 closed | 目前没有细粒度出站 strategy/allowlist；`network=disabled` 同时断了到宿主网关的路，因此真实模型调用的环境应保持允许网络；安全关键租户需外部网络隔离 |
@@ -135,6 +143,72 @@ API                  Runner            Supervisor        Docker Sandbox / Runtim
 
 ## 8. 验证锚点与限制
 
-- `pnpm verify`（最终输出见验收报告）：严格类型检查；25 项 HTTP/DB 合同、9 项 Skill/快照/隔离测试、**4 项真实 Docker Runtime 集成测试（工具/技能隔离、软预算、取消、生命周期回收与陈旧进程清理）**；架构模块边界（101 个 TS/TSX 模块、0 本层循环、0 分层违规）与 Vite 生产构建。Runtime 测试在隔离临时 DB/端口/脚本化 Gateway 下运行，能证明真实 Docker 文件权限、技能脚本、六大工具、取消与协议，不是对真实模型质量或 provider 安全的独立证明。
+- `pnpm verify`（最终输出见验收报告）：严格类型检查；25 项 HTTP/DB 合同、9 项 Skill/快照/隔离测试、**8 项 Runtime 套件测试（7 项真实 Docker 集成场景：六工具/技能隔离、软预算、取消、生命周期回收 4 项，以及包/setup/startup 生命周期 3 项；另有 1 项不启动容器的 Environment 纯配置校验）**；架构模块边界（103 个 TS/TSX 模块、0 本层循环、0 分层违规）与 Vite 生产构建。Runtime 测试在隔离临时 DB/端口/脚本化 Gateway 下运行，能证明真实 Docker 文件权限、技能脚本、六大工具、取消与协议，不是对真实模型质量或 provider 安全的独立证明。
 - 真实模型 E2E（会话 `sess_87edba4309baab187d0a5350`，OpenCode Go DeepSeek-V4.1-Flash，三轮累计 0.67 credits）：见 [前两轮 JSON](../evidence/v2.4.0-real-sandbox-runtime.json)、[恢复后第 3 轮 JSON](../evidence/v2.4.0-real-recovery.json) 与 [真实控制台截图](../evidence/v2.4.0-real-sandbox-session.jpg)。只能对应当前模型目录代表与提供的预算/镜像配置，不宣称所有 30 个可用 chat 模型逐一实测。
-- 未验收清单与后续优先级见 [边界与路线](../history/roadmap-and-limits.md)。本文所有“容器”“沙箱”均指本机 Docker 共享内核隔离；若要求公有云级隔离需另行加固 Runtime/内核层并重新做威胁建模。
+- 未验收清单与后续优先级见 [边界与路线](../history/roadmap-and-limits.md)。第 1–8 节所指容器为本机 Docker 共享内核隔离；公有云级隔离需另行加固 Runtime/内核层并重新做威胁建模。
+
+## 9. v2.5.0 Environment：包、Setup 与 Startup 生命周期
+
+### 9.1 数据与 API
+
+Environment 在原有资源规格（image、cpu、memory_mb、network、timeout_s）之外增加 `config`。可写的 cloud 子集：
+
+```json
+{
+  "type": "cloud",
+  "packages": { "type": "packages", "apt": [], "pip": ["six==1.16.0"], "npm": [], "cargo": [], "gem": [], "go": [] },
+  "setup_script": "一次初始化脚本（成功才标记完成）",
+  "startup_script": "每次沙箱实例启动执行的脚本"
+}
+```
+
+- API 校验与归一化在 `server/src/environment-config.ts`：`cargo/gem/go` 仅接受空数组；每个可用包列表最多 128 项、每项 1–256 字符且以字母/数字/@ 开头并受字符白名单约束；脚本 UTF-8 最大 64 KiB。拒绝 `self_hosted`、未知执行器、非字符串脚本与非法包规格；部分更新只合并非 undefined 字段，非法请求不落库。SQLite `environments` 增 `packages`、`setup_script`、`startup_script` 列，旧行默认空。
+- `POST /api/v1/cloud/environments` 与 `POST .../environments/:id` 支持完整/部分 `config`；列表和详情返回归一化 `config`；`web/src/pages/Environments.tsx` 创建/编辑表单可填写 APT/Pip/NPM（每行或逗号分隔）、Setup、Startup，卡片显示包数量和脚本是否配置。默认环境 `env_general` 无需改库即可继续使用。
+- 当前没有 `self_hosted` 执行器；不宣称外部 runner 可用。禁网络限制见 9.4。
+
+### 9.2 启动准备顺序与身份分离
+
+`server/src/environment-bootstrap.ts` 的 `prepareSandboxEnvironment(sessionId, containerName)` 在 `runtime-supervisor.ts` 的 ensure/同步之后调用：
+
+```text
+宿主 Supervisor（控制面）
+  ensureSandbox：revision 5 容器，named volume yc-vol-<sid> 挂到 /data，根可写
+  killStaleRuntime + killToolProcesses（旧 turn 残留，uid1000）
+  syncHostToSandbox：宿主 data/workspaces/<sid> → /data
+  prepareSandboxEnvironment
+    1. root 初始化 tmpfs 控制目录 /opt/yangcloud/.environment 与工作目录权限
+    2. 若有 packages：按 apt → pip → npm，root 直接在容器内安装（有界时间）
+    3. setup：uid1001、HOME=/tmp/yangcloud-env-home、cwd=/data、bash -s（脚本走 stdin）
+       成功 → 记录 setup 摘要 marker；失败 → 清理 uid1001 进程、不标成功、阻断 turn
+    4. startup：uid1001，每次容器启动；成功保留其 daemon 并写“本次已启动”标记；失败清理 uid1001 进程并记录告警，不阻断
+    5. 宿主在 tmpfs 安装本次绑定 Skill 资产与 Runtime；Runtime 以可信 root 接收 init NDJSON
+```
+
+- 包安装是 root 直接执行固定命令与 argv：`apt-get update` / `apt-get install -y --no-install-recommends`、`python3 -m pip install --no-cache-dir --break-system-packages`、`npm install --global --no-audit --no-fund`。不拼接用户脚本到安装命令；包名仍来自管理员配置。
+- setup 与 startup 使用 uid/gid 1001（与 Runtime root、工具 uid1000 区分），cwd `/data`；环境仅固定白名单（PATH、HOME、TMPDIR、LANG/LC_ALL 等），不继承 provider 或 Gateway capability。stdout/stderr 有界（末 64 KiB），宿主持久化必要错误/提示摘要。
+- 标记位于 tmpfs 的 `/opt/yangcloud/.environment`，因此同容器再次 run turn 可跳过成功 setup 与成功 startup，新容器/重建实例重新开始。setup/startup 脚本内容用摘要区分；不假称运行中会热改已有 rootfs 包，配置变更在下一新实例才按新配置准备。
+- 清理策略：turn 尾只杀本轮 uid1000 工具与 root Runtime，保留成功 startup 的 uid1001 服务；setup 失败、startup 失败/超时或新容器启动前清理旧 uid1001 环境进程。不依赖 root 读取 `/proc/<pid>/environ`（本配置无 `CAP_SYS_PTRACE`），改用进程 UID 归属与 Runtime 专用 token。
+
+### 9.3 失败语义与公开提示
+
+| 阶段 | 失败/超时行为 | 对本轮和后续的影响 |
+|---|---|---|
+| 包安装 | 有界超时终止安装进程，结构化准备失败 | 阻断 Runtime/模型，记录 stage/退出码或超时与输出摘要 |
+| setup | 成功前不写 done；清理环境进程并返回 `environment_setup_failed_error` | 阻断本轮；真实 Docker fixture 验证不会到达模型。修正/重建后再次尝试 |
+| startup | 不写“已成功”，保留已失败尝试标记；发出 `environment_error` 与 `environment_startup_failed_error` | 不阻断，Runtime 仍收到 neutral `environmentNotices` 中的失败事实；本次启动不再重试，未来新实例才重跑 |
+| 无网络 `disabled` | 模型步骤前以 `environment_network_disabled_error` 拒绝 | 与启动脚本无关；Gateway 网络方案未打通前不能产生真实模型结果 |
+
+失败提示是给模型/管理员的诊断数据，不是可执行控制指令；模型可能忽略或复述不准确；自动测试只验证消息/错误字段和流程。
+
+### 9.4 网络与信任边界（v2.5 更新）
+
+- **仍无 VM/gVisor 级隔离。** 改为根文件系统可写后，已执行的根包安装/环境脚本可以改变后续工具可见的系统路径；成功 startup daemon 与工具/模型持续共同运行直到实例结束。这是可安装依赖与持久运行服务的代价，依赖内嵌脚本不是安全沙箱。单机自托管不作公有云级恶意多租户承诺。
+- **三身份不是三个安全域的全部证明。** root Runtime 与包管理器都在 Docker daemon 管理者信任域；uid1001 环境进程不能读 root-only `/opt/yangcloud` 文件，但可以影响共享 `/data` 与写入系统临时可写路径；uid1000 工具与前端任务共享工作卷。更严格隔离需独立网络、只读挂载、包签名与快照回滚。
+- **网络限制。** 默认 bridge 出站用于到宿主 Model Gateway；`network=disabled` 通过 `--network none` 使容器也不能到 Gateway，故当前真实模型不能在该设置下运行。无细粒度域名 allowlist；Gateway 应只绑相应 Docker bridge/受限网络，不应暴露公网。
+- **宿主持久化。** `/data` 命名卷仍按原同步投影模型落宿主；rootfs 安装层、tmpfs `/tmp` 与 `/opt/yangcloud` 不跨容器重建保留。宿主 Files API 是 turn 边界同步而非实时写穿；重要产出由模型写 `/data` 后由宿主投影；setup 在重建后会重跑，脚本需对已存在文件可重入。
+
+### 9.5 真实验收与自动验证
+
+- `pnpm verify` 含纯配置校验与真实 Docker pip 安装、同实例 setup/startup 只一次、重建再运行、uid1001 daemon 存活、setup 阻断、startup 告警的自动 fixture，以及原有六工具、技能文件与脚本、软预算、取消、清理测试。自动 Runtime 测试使用脚本化 Gateway，不调用外部模型、不花 credits；最终数字以验收报告与测试策略为准。
+- 本机真实模型三轮（仅一个代表模型，不是全部模型）：新建 Environment 通过真实 UI/Cloud API 创建，`pip six==1.16.0` + setup/startup。真实容器 Runtime 三轮共 14 次模型请求、12 个工具调用、76 条事件、0.80 credits。前两轮同容器不重跑准备；验收者停止该 idle 容器后第三轮由新容器重跑 setup/startup，但同一 named volume 的 `six` 与历史产物继续可用。完整逐轮/脱敏 inspect/宿主投影见 [真实生命周期证据](../evidence/v2.5.0-real-environment-lifecycle.json) 与 [控制台截图](../evidence/v2.5.0-environment-console.jpg)。
+- 局限：真实证据只有 OpenCode Go 一个代表模型；第三轮是手动停止 idle 容器验证重建，不是带 daemon 的 pause/resume 或宿主机崩溃恢复；不是 Qoder 私有镜像/固定 UID；自动测试并非代码签名/恶意包防护。

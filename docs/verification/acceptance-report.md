@@ -1,8 +1,27 @@
-# 验收报告：v2.4.0 沙箱中心化 + v2.3.0 / v2.2.0 冻结记录
+# 验收报告：v2.5.0 Environment 对齐 + v2.4.0 / v2.3.0 / v2.2.0 冻结记录
 
-> 最新事实：2026-12-20 · YangCloud **v2.4.0**（提交见 `git log -1`）· [文档中心](../README.md) · [ADR-0017](../decisions/0017-sandbox-centered-runtime.md) · [沙箱运行时架构](../architecture/sandbox-runtime.md) · [真实恢复 JSON](../evidence/v2.4.0-real-recovery.json)。下面先列本轮真实 Docker 与三轮真模型验收；其后 v2.3.0 与 v2.2.0 记录保留为历史快照，不把旧执行架构、旧计数或旧截图改成当前。
+> 最新事实：2026-12-20 · YangCloud **v2.5.0**（提交见 `git log -1`）· [文档中心](../README.md) · [ADR-0018](../decisions/0018-environment-lifecycle.md) · [沙箱运行时架构](../architecture/sandbox-runtime.md) · [真实 Environment 生命周期 JSON](../evidence/v2.5.0-real-environment-lifecycle.json)。下面先列 v2.5.0 的 Environment 配置、真实包安装、脚本与 `/data` 生命周期验收；v2.4.0、v2.3.0、v2.2.0 记录保留为历史阶段，不把旧只读根、旧执行架构、旧计数或旧截图改成当前。
 
-## 0. v2.4.0 沙箱中心化 Agent Runtime：交付结论与证据
+## 0. v2.5.0 Environment 对齐：交付结论与证据
+
+**交付的是可配置、会真实执行的云 Environment，不只是新增表单。** 每个会话仍在独立 `yc-sbx-<sid>` Docker 沙箱中运行 Runtime 与全部工具；本轮把环境从资源规格扩展为官方公开文档所述的结构：`config.type="cloud"`、`apt/pip/npm` 包列表、`setup_script`、`startup_script`。包安装与 setup 在容器准备时执行，setup 成功后才进入 Runtime；startup 每次新容器启动执行，成功保留后台服务，失败只产生可见错误与提示。工作目录改为 `/data`，named volume 挂载于 `/data`，`/workspace` 保留为兼容符号链接；宿主 `data/workspaces/<sid>/` 仍是轮末投影。数据库/API/控制台、创建与脚本生命周期、Docker 运行时均已接通并有真实运行证据。
+
+| 验证项 | 已观察结果 | 证据 |
+|---|---|---|
+| Environment 配置与 HTTP 契约 | `packages` 的 apt/pip/npm 字符串数组、字节上限 64 KiB 的 setup/startup；部分更新保留未提交字段；非法包参数、保留管理器非空、超长脚本、`self_hosted` 均 400 `invalid_environment_config` 且不落库。v2.5 新增 4 个 Runtime 套件用例：1 个纯配置边界、3 个真实 Docker 场景；HTTP 创建/部分更新/不变量由合同测试第 13 项覆盖 | [ADR-0018](../decisions/0018-environment-lifecycle.md) · [API 参考](../reference/api.md) · [真实生命周期 JSON](../evidence/v2.5.0-real-environment-lifecycle.json) |
+| 真实 Docker 环境准备 | `pnpm verify` 内 8 个 Runtime 套件用例（7 个使用真实 Docker + 进程内脚本化 Gateway，1 个纯配置校验不启动容器）：新增用例覆盖配置校验、实际安装 `pip six==1.16.0`、包/setup/startup 的首次执行与同容器跳过、删容器重建重跑、startup 的 uid1001 后台服务存活、setup 失败阻断无模型请求、startup 失败仅记录提示且不重试。脚本化 Gateway 不花真实模型额度；它不是真实 provider 推理测试 | [测试策略](./test-strategy.md) · `tests/runtime.test.ts` · [ADR-0018](../decisions/0018-environment-lifecycle.md) |
+| 真实模型三轮：包、setup/startup 与 `/data` | live 会话 `sess_614ca8c38db738dfae97b6e6`，环境 `env_6be5cc7efe0d2261873bf680`，模型 `opencode-go:deepseek-v4.1-flash`。真实控制台创建 Environment：`pip six==1.16.0`，setup 追加日志、写就绪与 six 版本文件；startup 追加日志、写工作目录证明并用 nohup 启动休眠服务。三轮 **14 次模型调用、12 个工具均成功、0 工具错误/会话异常、76 事件、累计 0.80 credits**，事件按轮为 21/30/25。前两轮确认为同一容器，第二轮未重跑 setup/startup，日志计数保持 1/1，six 可导入，startup 后台进程仍在；真实文件工具完成写、读、改 | [真实生命周期 JSON](../evidence/v2.5.0-real-environment-lifecycle.json) · [控制台环境页截图](../evidence/v2.5.0-environment-console.jpg) |
+| 删除容器后的第三轮 | 前两轮后空闲时由验收者 `docker rm -f` 当前验收容器模拟重建（不是宿主机崩溃测试，未删命名卷/数据库）。第三轮新容器实例、新 PID；packages/setup/startup 再次执行，日志由 2 行变 4 行（setup/startup 各两次），新后台服务存活；旧 `/data` 投影文件仍可读，真实模型用 Bash 核验并追加第三轮标记，再 Read/Edit 交付。最终宿主投影 6 个文件，`env-run-log.txt` 四行；生命周期记录含第三轮 Docker 实际配置 | [真实生命周期 JSON](../evidence/v2.5.0-real-environment-lifecycle.json) · [Environment 编辑回填截图](../evidence/v2.5.0-environment-form.jpg) |
+
+**已实现边界与代价**：为让包安装到系统路径，v2.5 容器根文件系统不再 `--read-only`，但 `/opt/yangcloud` 与 `/tmp` 仍为独立 tmpfs、`/data` 是独立命名卷；镜像层软件安装不是持久数据，重建需要重装。环境脚本与成功 startup 后台服务以专用 uid1001 运行，工具仍为 uid1000，可信 Runtime 为容器 root；工具轮末清理不再扫杀环境服务，失败/超时按环境进程归属回收。setup/startup 是管理员配置的可执行脚本，能修改容器可写层并可利用允许的出网访问软件源，不能当作不可信访客输入。包的安装依赖软件源网络；`network=disabled` 的容器会切断宿主 Model Gateway 路径，因此本版本拒绝其模型运行（自动契约覆盖，未做真实模型运行）。
+
+**仍未宣称**：不实现 `self_hosted` 执行器、自定义镜像仓库、OSS 存储桶、完整暂停/恢复或 rootfs 包快照回滚；`packages` 的 cargo/gem/go 只保留空字段，不接受非空值。不是 Qoder 全部 Environment 向量；官方内部沙箱实现未获取，固定 uid/tmpfs marker 是本机实现决定。仍是单机自托管、共享内核 Docker，不是 gVisor/microVM 或抗恶意容器 root；真实调用只验证 OpenCode Go 的这一代表模型，不代表 40 个目录模型或 DeepSeek 官方模型。投影仍在轮边界而非实时；预算是软上限，runtime/tool credits 仍为 0。
+
+**自动门槛（2026-12-20 最终执行）**：`pnpm verify` 退出 0——严格 TypeScript；契约 **25/25**、Skill **9/9**、Runtime 套件 **8/8**（7 项真实 Docker 场景 + 1 项纯配置校验；合计 **42 项，0 失败**）；架构守卫 **103 个 TS/TSX 模块、103 个图节点、0 本地环、0 分层违规**；Vite 1897 modules 构建成功，仅单 JS chunk >500 kB 提示。`pnpm docs:check` 退出 0：**59 个 Markdown（docs 下 58）、901 条相对链接、58 篇可达文档、13 张图、55 张 PNG、0 代码围栏错误/疑似密钥/错误**。证据目录当前 **56 件原始文件 = 42 PNG + 3 JPEG + 11 JSON**（另有本目录索引，不是原始证据）。机械校验不替代人工目检或语义复核。
+
+**本轮真实缺陷与修复**：Docker exec 未加 `-i` 时 stdin 脚本静默未送达，测试一度“exit 0”却没有落文件；改用 `-i` 后真实 pip 安装及计数通过。root 进程无 `CAP_SYS_PTRACE` 不能读取工具 uid1000 的 environ 做归属标记，改为专用 uid1001 与 UID 扫描区分环境守护进程/工具；安装资产、缓存测试与图像布局也由实际 Docker 用例验证。详见 [版本历程](../history/timeline.md) 与 [ADR-0018](../decisions/0018-environment-lifecycle.md)。
+
+## B. v2.4.0 沙箱中心化 Agent Runtime：历史阶段记录
 
 **交付的是执行位置的整体切换，不是给 Bash 再包一层。** 每 Session 的 revision 4 Docker 容器只读根、独立 named volume `/workspace`、tmpfs `/opt/yangcloud` 与 `/tmp`；可信 Agent Runtime 以容器 root 启动，但只获有限的 `CHOWN/SETUID/SETGID/DAC_OVERRIDE/KILL` 能力，自己发起的 Bash 与文件工具降为 uid/gid 1000。模型请求、工具循环、Skill 激活、全部六类工具（Bash/Read/Write/Edit/Glob/Grep）与技能的 ZIP 解包、配套文件/脚本都在容器中完成。模型推理仍由外部 OpenCode Go / DeepSeek 服务商执行；宿主 Model Gateway 持有真实 provider key，容器只获得一个 turn 的短期随机 capability，不能读取宿主环境或密钥文件。宿主保留认证、租户、事件账本、持久化、用量与预算检查；这是单机自托管架构，不是公有云控制面或 VM 级隔离。
 
@@ -19,7 +38,7 @@
 
 **本轮发现并修复的测试隔离缺陷**：首次最终 `verify` 后，Docker 中出现一个临时数据目录的契约测试容器。定位为「部署互斥」用例实际触发真实 turn → Runtime 沙箱，而容器按设计跨 turn 存活；测试退出未回收自己的容器，删除临时 DB 后即无法自愈。修复 `tests/contract.test.ts`：`stopServer` 在删除临时目录前以本次 `YANGCLOUD_DATA_DIR` 的 SHA-256 前 16 位匹配 `yangcloud.instance` 标签，只删除该实例的容器和对应会话卷；已手工清掉已确认的单个遗留容器/卷。单独重跑契约 25/25 及最终全套验证后，仅生产会话容器仍在；20 个已有命名卷（生产 1 个 + 19 个历史/其他调用卷）创建时间均早于本轮测试，未新增测试卷、未触碰任何已有卷。自动测试不能替代 live 三轮真实模型验收，脚本化 Gateway 不花真实额度。
 
-## A. 以下为 v2.3.0 版本化 Skills 增量验收（历史记录）
+## C. v2.3.0 版本化 Skills 增量验收（历史阶段记录）
 
 
 ## A. 版本化 Skills 与按需激活：交付结论

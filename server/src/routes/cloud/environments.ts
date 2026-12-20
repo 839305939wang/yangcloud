@@ -5,6 +5,7 @@ import { publicEnvironment } from '../../serialize.ts';
 import { currentWorkspaceId } from '../../tenant.ts';
 import { emitWebhookEvent } from '../../webhooks.ts';
 import { err, B, qs, strField, paging, paged, existsOr404 } from '../../http.ts';
+import { environmentConfigFromRow, normalizeEnvironmentConfig } from '../../environment-config.ts';
 
 export function registerEnvironmentRoutes(router: express.Router): void {
 // ---- Environments ----
@@ -18,6 +19,8 @@ function envFields(b: any, current: any = {}): any {
   if (b.network !== undefined || !current.id) { const n = b.network ?? 'enabled'; if (!['enabled', 'disabled'].includes(n)) throw err(400, 'network 只能是 enabled 或 disabled。'); out.network = n; }
   if (b.timeout_s !== undefined || !current.id) { const t = Math.trunc(Number(b.timeout_s ?? 120)); if (!(t >= 5 && t <= 3600)) throw err(400, 'timeout_s 必须在 5–3600 之间。'); out.timeout_s = t; }
   if (b.is_default !== undefined) out.is_default = b.is_default ? 1 : 0;
+  const cfg = normalizeEnvironmentConfig(b.config === undefined ? {} : b.config, environmentConfigFromRow(current));
+  out.packages = JSON.stringify(cfg.packages); out.setup_script = cfg.setup_script; out.startup_script = cfg.startup_script;
   return out;
 }
 router.get('/environments', (req, res) => {
@@ -30,7 +33,7 @@ router.get('/environments', (req, res) => {
 router.post('/environments', (req, res) => {
   const f = envFields(B(req)); const id = rid('env'); const ts = now();
   if (f.is_default) run('UPDATE environments SET is_default = 0 WHERE workspace_id = ?', currentWorkspaceId());
-  run('INSERT INTO environments (id,workspace_id,name,description,image,cpu,memory_mb,network,timeout_s,is_default,archived_at,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)', id, currentWorkspaceId(), f.name, f.description, f.image, f.cpu, f.memory_mb, f.network, f.timeout_s, f.is_default || 0, null, ts, ts);
+  run('INSERT INTO environments (id,workspace_id,name,description,image,cpu,memory_mb,network,timeout_s,is_default,archived_at,created_at,updated_at,packages,setup_script,startup_script) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', id, currentWorkspaceId(), f.name, f.description, f.image, f.cpu, f.memory_mb, f.network, f.timeout_s, f.is_default || 0, null, ts, ts, f.packages, f.setup_script, f.startup_script);
   emitWebhookEvent(currentWorkspaceId(), 'environment.created', id);
   res.json(publicEnvironment(get('SELECT * FROM environments WHERE id = ?', id)));
 });

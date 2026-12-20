@@ -1,16 +1,24 @@
 # 证据图库
 
-> 2026-12-20 · v2.4.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-20 · v2.5.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：当前 v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **53 件原始证据 = 42 PNG + 1 JPEG + 10 JSON**；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：当前 v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **56 件原始证据 = 42 PNG + 3 JPEG + 11 JSON**；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-![v2.4 真实沙箱运行：三轮工具结果、文件恢复与用量](../evidence/v2.4.0-real-sandbox-session.jpg)
+![v2.5.0 真实控制台环境页：新环境卡片与 v2.5 侧栏](../evidence/v2.5.0-environment-console.jpg)
 
-*当前代表作：v2.4.0 真实控制台，同一 Session 在真实 OpenCode Go 模型下完成前两轮并在容器重建后继续第三轮；右侧显示累计 0.67 credits / 预算 1.00、81 个事件。截图来自实际运行，不是 v2.3 历史截图改字。*
+*当前代表作：v2.5.0 真实浏览器控制台。验收者通过页面创建含 pip 包与 setup/startup 脚本的 cloud Environment；该配置随后由真实 Docker + OpenCode Go 模型三轮运行验证。此图是环境配置页的证据，真实运行工具/用量与恢复事实见下方 JSON。*
 
-## v2.4.0 沙箱中心化 Runtime（真实 Docker + 真实模型）
+## v2.5.0 Environment 配置与真实生命周期
+
+| 证据文件 | 内容 |
+|---|---|
+| [v2.5.0-real-environment-lifecycle.json](../evidence/v2.5.0-real-environment-lifecycle.json) | 真实模型三轮与 Docker inspect：主控台创建 cloud Environment（pip `six==1.16.0`，setup 写就绪/版本/日志，startup 写工作目录/日志并起后台服务）；前两轮同容器跳跑、第三轮删容器后重装重跑，命名卷 `/data` 既有文件与追加标记保留。三轮 14 次调用、12 工具且 0 工具错误、76 事件、0.80 credits。删除 idle 容器模拟重建，不是宿主机崩溃测试；只代表该模型。 |
+| [v2.5.0-environment-console.jpg](../evidence/v2.5.0-environment-console.jpg) | v2.5.0 真实浏览器控制台 1600×850 JPEG：侧栏 v2.5 与已创建环境卡片（包数量、Setup/Startup 配置摘要、资源与编辑/归档入口）。不是运行期间工具卡截图；运行事实看 JSON。 |
+| [v2.5.0-environment-form.jpg](../evidence/v2.5.0-environment-form.jpg) | 同一控制台编辑环境的真实 1600×850 JPEG：Pip 包列表、Setup Script、Startup Script 与资源字段经 API 回读后回填。 |
+
+## v2.4.0 沙箱中心化 Runtime（历史阶段，真实 Docker + 真实模型）
 
 | 证据文件 | 内容 |
 |---|---|

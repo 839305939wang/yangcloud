@@ -1,4 +1,5 @@
 import { all, get } from './db.ts';
+import { environmentConfigFromRow, publicEnvironmentConfig } from './environment-config.ts';
 import { parseJson } from './util.ts';
 function J(v:any,fb:any){ if(typeof v==='string') return parseJson(v,fb); return v ?? fb; }
 import { getModelInfo } from './model-catalog.ts';
@@ -58,6 +59,7 @@ export function publicEnvironment(e: any): any {
     id: e.id, type: 'environment', name: e.name, description: e.description || '', image: e.image, cpu: e.cpu, memory_mb: e.memory_mb,
     network: e.network, timeout_s: e.timeout_s, is_default: !!e.is_default, archived_at: e.archived_at || null,
     last_used_at: e.last_used_at || null, created_at: e.created_at, updated_at: e.updated_at,
+    config: publicEnvironmentConfig(environmentConfigFromRow(e)),
   };
 }
 

@@ -1,8 +1,8 @@
 # 用户指南：把工作交给云端 Agent
 
-> 面向控制台使用者 · 当前 **v2.4.0** · 返回 [文档中心](../README.md) · 第一次来请先看 [快速开始](./quickstart.md)。
+> 面向控制台使用者 · 当前 **v2.5.0** · 返回 [文档中心](../README.md) · 第一次来请先看 [快速开始](./quickstart.md)。
 
-本指南按真实工作流解释每个页面怎么配合：从登录到创建一个可运行的 Agent，给任务、看执行、取交付物，再到查用量与可观测信息。更细的字段定义在 [API 参考](../reference/api.md)；“为什么这样设计”在[产品设计](../design/product-design.md)。
+本指南按真实工作流解释每个页面怎么配合：从登录到创建一个可运行的 Agent，给任务、看执行、取交付物，再到查用量与可观测信息。**v2.5.0 新增**：在“环境”配置 apt/pip/npm 包清单与 `setup_script/startup_script`（每个新容器首轮前准备 `/data`；同容器后续轮不重跑成功 setup/startup，setup 失败阻断，startup 失败只告警）；详见下文“环境页面”与 [ADR-0018](../decisions/0018-environment-lifecycle.md)。更细的字段定义在 [API 参考](../reference/api.md)；“为什么这样设计”在[产品设计](../design/product-design.md)。
 
 ## 1. 登录、工作区与角色
 
@@ -20,8 +20,8 @@
 | 智能体平台 | 智能体 | /agents · /agents/new · /agents/:id | 创建、编辑模型/提示词/工具/技能、看版本历史 |
 | 智能体平台 | 会话 | /sessions · /sessions/:id | 新建会话、流式聊天、工具卡、停止、归档、文件 |
 | 智能体平台 | 部署 | /deployments | 定时/手动重复执行 Agent 任务；有并发守卫 |
-| 资源 | 环境 | /environments | 沙箱镜像、CPU、内存、网络、超时 |
-| 资源 | 文件 | /files?session=… | 按会话浏览、阅读、编辑、新建、删除 /workspace 文件 |
+| 资源 | 环境 | /environments | 容器规格 + v2.5 `config`：apt/pip/npm 包清单、setup/startup 脚本、`/data` 准备 |
+| 资源 | 文件 | /files?session=… | 按会话浏览、阅读、编辑、新建、删除宿主投影中的文件（容器内 `/data`、`/workspace` 别名） |
 | 资源 | 技能 | /skills | 版本化 SKILL.md 技能库：新建/上传、发新版本、查看历史与下载、启停、删除；绑定后由模型按需激活 |
 | 资源 | API Keys | /api-keys | 创建一次显示的 Bearer Key，记录前缀/last4，可撤销 |
 | 资源 | 记忆 | /memory | 记忆库与条目；绑定会话后注入系统提示 |
@@ -41,7 +41,7 @@
 2. 点“查看详情”：看说明、模型、工具、工作流步骤、交付物、边界、逐字系统提示词与首条任务。
 3. 点“使用模板”：给 Agent 起名字，默认模型只能选可用的 chat 模型；点创建。生成的是**普通可编辑 Agent**（metadata 记录 template_id，版本从 v1 开始），不是锁死的功能。
 4. 页面跳到“会话 → 新建向导”并带入首条任务。填写会话标题、选定环境（默认通用开发环境）、可选记忆库与预算；点“创建并开始”。首任务只是**预填**在输入框，页面上会提示“已准备好首项任务，仅预填尚未发送”，请检查再点发送。
-5. 等待运行结束；在右侧查看 credits / 预算 / 文件数，点“打开文件工作区”。计划等产物就是 /workspace 下的真实文件，可继续编辑或用于下一次任务。
+5. 等待运行结束；在右侧查看 credits / 预算 / 文件数，点“打开文件工作区”。计划等产物就是容器 `/data` 下的真实文件（`/workspace` 是兼容别名），可继续编辑或用于下一次任务。
 
 模板正文与实例化规则见 [参考：产品模板](../design/product-design.md)；真正跑过 Project Pilot 的数据与异常见[验收报告](../verification/acceptance-report.md)。
 
@@ -53,7 +53,7 @@
 - **模型**：下拉含 30 个可用 chat 条目，按服务商分组显示上下文。policy_restricted（上游训练数据政策限制）显示原因但不可选；decision/embedding 不是对话模型。选错模型类别会被 API 拒绝。可以在编辑页改 effort 与 context_window（模型支持时）。
 - **系统提示词**：角色、工作方式、输出格式与安全边界；技能与此处都会进入系统上下文。
 - **工具**：可启用 Bash、Read、Write、Edit、Glob、Grep。留空会回退系统默认工具集；建议至少保留能完成任务的工具。v2.4 中这些工具全部在该 Session 的 Docker 沙箱内运行，模型调用循环也由容器内 Runtime 持有；模型绑定可用技能时还会获得 `Skill` 工具，不需要在工作区文件里另放一份技能。
-- **技能**：从技能库勾选，建议每个只绑定本职需要的技能。每 turn 开始宿主把绑定版本的技能包安装到容器只读目录 `/opt/yangcloud/skills/`。系统提示先只提供技能名和描述；模型判断当前任务适用后调用 `Skill`，才把对应版本正文加入本轮上下文，并可在激活后用 Read/Glob/Grep 读同技能的说明、模板与示例文件，用 Bash 执行只读配套脚本；不会自动运行技能，下一轮重新判断。正文是模型遵循的内容，不是强制工具拦截规则。**记忆库**则在新建会话时绑定，把该库条目注入系统提示（v2.4 仍是提示文本，不挂载到沙箱文件系统）。
+- **技能**：从技能库勾选，建议每个只绑定本职需要的技能。每 turn 开始宿主把绑定版本的技能包安装到容器只读目录 `/opt/yangcloud/skills/`。系统提示先只提供技能名和描述；模型判断当前任务适用后调用 `Skill`，才把对应版本正文加入本轮上下文，并可在激活后用 Read/Glob/Grep 读同技能的说明、模板与示例文件，用 Bash 执行只读配套脚本；不会自动运行技能，下一轮重新判断。正文是模型遵循的内容，不是强制工具拦截规则。**记忆库**则在新建会话时绑定，把该库条目注入系统提示（v2.5 仍是提示文本，不挂载到沙箱文件系统）。
 - 保存后版本号增加，版本历史中保留快照；并发更新带 version 预期不一致时返回 409，避免覆盖别人的改法。
 
 > 想要“每次任务都一样好”的团队，先把交付物/步骤/禁止项写进提示词或带固定版本的技能，再用固定模板与模型；提示词不是代码执行沙箱，模型仍可能不采纳或扩写，所以关键产物要读文件或做事后验收。
@@ -85,11 +85,11 @@
 
 ## 6. 文件工作区
 
-每个 Session 有独立的容器工作区 `/workspace`（named volume），**Bash 与 Read/Write/Edit/Glob/Grep 六类工具都在容器内读写它**。宿主 `data/workspaces/<session_id>/` 是持久投影：宿主 Runtime 监督器在 turn 开始前把宿主投影同步进容器，结束后再从容器卷同步回宿主；中途工具运行中 Files API 看到的仍是宿主投影，并非与容器实时共享。页面入口在会话右侧“打开文件工作区”；这里编辑的是宿主投影，会在下一 turn 开始同步进容器。
+每个 Session 有独立的容器工作区 `/data`（named volume；v2.5.0 起 `/workspace` 是到 `/data` 的符号链接），**Bash 与 Read/Write/Edit/Glob/Grep 六类工具都在容器内读写它**。宿主 `data/workspaces/<session_id>/` 是持久投影：宿主 Runtime 监督器在 turn 开始前把宿主投影同步进容器 `/data`，结束后再从容器卷同步回宿主；中途工具运行中 Files API 看到的仍是宿主投影，并非与容器实时共享。页面入口在会话右侧“打开文件工作区”；这里编辑的是宿主投影，会在下一 turn 开始同步进容器。
 
 - 文件页按会话显示；可以筛选路径、点选文件、在编辑器里修改并保存（“未保存”提示会消失）、新建文本文件、删除文件。
-- 路径只接受 /workspace 内相对路径；越界或 .. 被拒。二进制与超大预览只读以免损坏；目录与文本类型有标记。
-- 文件由容器工具写入，宿主投影的权限会被同步层放宽（目录 0777、普通文件 0666，保留可执行位），以便容器工具（uid1000）与 next turn 的卷读写；这是可信单机的取舍，**不是运行不可信公网代码的强隔离**。长命令被取消或服务崩溃时，最近片段可能尚未投影；下一 turn 的恢复从最近同步的宿主投影继续。
+- 宿主 Files API 路径只接受原宿主工作区（`data/workspaces/<sid>`）内相对路径，越界或符号链接被拒；容器工具以逻辑 `/data` 为根（也兼容 `/workspace` 别名及相对路径）。二进制与超大预览只读以免损坏；目录与文本类型有标记。
+- 文件由容器工具写入，宿主投影的权限会被同步层放宽（目录 0777、普通文件 0666，保留可执行位），以便容器工具（uid1000）与 next turn 的卷读写；这是可信单机的取舍，**不是运行不可信公网代码的强隔离**。v2.5 的根文件系统可写以装 Environment 包，但临时安装物不保证持久。长命令被取消或服务崩溃时，最近片段可能尚未投影；下一 turn 的恢复从最近同步的宿主投影继续。
 - 打开文件页时若 ?session 缺失，会自动选一个可用会话；要切看另外的会话用页内选择器。
 
 ## 7. 可观测：出了问题先看这里
@@ -120,7 +120,14 @@
 ## 10. 本版本不要误用的四件事
 
 1. 预算不是硬额度（见第 5 节），credits 是模型 list cost 台账，不含 runtime 计费，不是可结算账单。
-2. 沙箱是每会话独立 Docker 容器，不是 gVisor/microVM；可信 Runtime 在容器内以受限 root 运行、工具降 uid1000，但共享宿主内核与 Docker daemon。默认 bridge 网络，工具环境清除宿主/provider/Gateway 凭证但工具子进程仍可联网；`network=disabled` 当前无法访问宿主 Model Gateway。只适合可信单机/团队。
+2. 沙箱是每会话独立 Docker 容器，不是 gVisor/microVM；可信 Runtime 在容器内以受限 root 运行（v2.5 可写根用于装包）、工具降 uid1000、setup/startup 与常驻服务用 uid1001，但共享宿主内核与 Docker daemon。默认 bridge 网络，工具环境清除宿主/provider/Gateway 凭证但工具子进程仍可联网；`network=disabled` 当前无法访问宿主 Model Gateway。只适合可信单机/团队。
+
+### 环境页面（v2.5.0）
+
+1. 到“环境”点新建或编辑：除名称、镜像、CPU、内存、超时、联网外，可填写 APT / Pip / NPM 包（每行或逗号分隔）与 `setup_script`、`startup_script` 两段多行脚本。保存后卡片标出安装包数量、Setup/Startup 是否已配置；配置由控制面保存，不改写已有会话的镜像/资源字段。
+2. 每新容器第一次活跃 turn：宿主先同步投影到 `/data`，再由可信控制流程以 root 安装指定包（apt/pip/npm），随后以 uid1001、cwd `/data` 执行 setup。setup 成功写本次容器临时标记并停掉它启动的前台/后台残留；再次同容器发消息不再装包或跑 setup。失败会写 `session.error`（`environment_setup_failed_error`，带退出码或超时及输出尾部），本轮阻断、不调用模型。
+3. 每次**新容器启动**都先记 started 再执行 startup（uid1001，cwd `/data`）。成功时其 nohup 后台服务保留，供本轮工具/后续轮使用；失败只记 `environment_startup_failed_error` 并给后续系统提示，不阻断本轮模型（本次启动不重试）。容器被删除/重建后 tmpfs 标记丢失，会重新执行包安装/setup/startup，named volume `/data` 中的持久文件仍在。
+4. 当前 `config.type` 只支持 `cloud`；`self_hosted`、非空 cargo/gem/go 或格式错误返回 400 `invalid_environment_config`，不落库。包名有字符白名单与长度/数量限制，脚本文本 ≤64 KiB。真实两轮同容器与删容器重建第三轮验收见[验收报告](../verification/acceptance-report.md)及 [v2.5 原始证据](../evidence/v2.5.0-real-environment-lifecycle.json)。
 3. Webhook 是 at-least-once，同一 Webhook-Id 可能重投；接收端必须按 ID 幂等并验签；没有手动重放。
 4. 没有团队成员邀请/RBAC/SSO、密码找回/2FA、多节点高可用、OTel/Prometheus 接入。完整清单与排序见[边界与路线](../history/roadmap-and-limits.md)。
 

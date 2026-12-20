@@ -1,10 +1,10 @@
-# 系统总览：沙箱中心化的单节点云 Agent（v2.4.0）
+# 系统总览：沙箱中心化的单节点云 Agent（v2.4.0 基线 + v2.5.0 Environment）
 
-> 当前实现 **v2.4.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[沙箱运行时架构](./sandbox-runtime.md)、[运行时流程](./runtime-flows.md)、[数据模型](./data-model.md)、[模块边界](./module-boundaries.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)。
+> 当前实现 **v2.5.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[沙箱运行时架构](./sandbox-runtime.md)、[运行时流程](./runtime-flows.md)、[数据模型](./data-model.md)、[模块边界](./module-boundaries.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)、[ADR-0018](../decisions/0018-environment-lifecycle.md)。
 
 YangCloud 是一个**单进程宿主控制面 + 每会话独立 Docker 沙箱**的全栈 TypeScript 应用。浏览器通过同源 HTTP API/SSE 连接 Express 5；控制面以 Node 原生 SQLite 持久化身份、租户、事件、状态、用量与配置。**Agent Runtime、模型循环、全部内建工具以及技能包文件都在该会话的容器里**；模型推理仍由外部 OpenCode Go / DeepSeek 官方服务完成。容器只拿短期能力令牌，真实 provider key 仅在宿主内部的 Model Gateway 使用。
 
-> 图 6/7/8 是 v2.3 及以前的设计快照，保留用于演进对照；当前进程、信任边界、时序与工具执行位置以下文、[沙箱运行时架构](./sandbox-runtime.md) 及 ADR-0017 为准。
+> 图 6/7/8 是 v2.3 及以前的设计快照，保留用于演进对照；当前进程、信任边界、时序与工具执行位置以下文、[沙箱运行时架构](./sandbox-runtime.md)、ADR-0017 与 ADR-0018 为准。
 
 ## 1. 设计原则
 
@@ -24,7 +24,7 @@ YangCloud 是一个**单进程宿主控制面 + 每会话独立 Docker 沙箱**�
   ├─ Express 5 App：日志→JSON→安全头→同源写校验→认证/租户→API
   ├─ Console / Cloud routes → services → SQLite WAL / usage / events
   ├─ runner.ts：领取 turn、签发能力、消费 Runtime 协议并持久化、计费、取消
-  ├─ runtime-supervisor.ts：沙箱准备、资产安装、NDJSON、超时/强杀、卷同步
+  ├─ runtime-supervisor.ts：沙箱准备（Environment 包/setup/startup、资产安装）、NDJSON、超时/强杀、卷同步
   ├─ Model Gateway（仅内部 HTTP）：验证能力 → streamChat → 外部模型服务商
   ├─ Webhook outbox worker + 部署时钟 + 孤儿清理 + request log
   └─ Docker Engine
@@ -32,7 +32,7 @@ YangCloud 是一个**单进程宿主控制面 + 每会话独立 Docker 沙箱**�
 每 Session 一个 Docker 沙箱（yc-sbx-<sid>）+ named volume yc-vol-<sid>
   ├─ 可信 Agent Runtime（容器内 root-only 只读代码）
   ├─ 技能目录（每轮解析绑定、只读安装）
-  ├─ /workspace 可写卷
+  ├─ /data 可写卷（/workspace 别名）；可写根供 Environment 装包
   └─ 不受信工具子进程（Bash uid1000/独立进程组、文件工具）
 ```
 
@@ -43,13 +43,13 @@ YangCloud 是一个**单进程宿主控制面 + 每会话独立 Docker 沙箱**�
 | 认证与租户 | `auth.ts`、`tenant.ts` | cookie/Bearer、工作区身份、scrypt 登录、过期会话、同源 Origin 写校验；授权查询限定 workspace |
 | 领域路由/服务 | `routes/cloud`、`routes/console`、`services` | Cloud Managed API 与管理 API；租户隔离、分页、校验；共享业务服务 |
 | Runner | `runner.ts`、`runtime-supervisor.ts` | 宿主只做 turn 协调、能力签发、事件/账本/状态持久化；Runtime 责任在容器；超级监督器解析协议和同步 |
-| 沙箱与 Runtime | `sandbox.ts`、`sandbox/runtime/agent-runtime.mjs`、`sandbox/Dockerfile` | revision 4 容器、卷、只读根、技能安装、隔离工具；运行模型循环与六类工具 |
+| 沙箱与 Runtime | `sandbox.ts`、`environment-bootstrap.ts`、`sandbox/runtime/agent-runtime.mjs`、`sandbox/Dockerfile` | v2.5 revision 5 容器可写根、`/data` 卷、Environment 包/setup/startup 引导、技能安装、隔离工具；运行模型循环与六类工具 |
 | Model Gateway | `model-gateway.ts`、`gateway.ts`、`model-catalog.ts` | 宿主内网入口、能力校验与撤销；真实 provider 凭据与流式 chat completions/usage/错误语义 |
 | Webhook/部署 | `webhooks.ts`、`services/deployment-service.ts`、相关 routes | outbox、HMAC 签名、SSRF 防空、重试/暂停；部署定时并发守卫 |
 | 可观测 | `telemetry/request-log.ts`、`runtime.ts`、`services/observability-service.ts`、`routes/console/observability.ts` | 请求关联、脱敏 JSONL、探针、聚合与日志筛选；导出 runtime/运行态 |
 | 数据访问 | `db.ts`、`tenant.ts`、`serialize.ts` | SQLite 原生 Driver、迁移、显式 workspace 条件、行/API 形状 |
 | 前端 | `web/src` | 18 个路由、暖白墨绿自有设计系统、共享自绘 Select、会话 SSE/事件卡；无重型 UI/state 库 |
-| 测试与守卫 | `tests/contract.test.ts`、`skills.test.ts`、`runtime.test.ts`、`scripts/{check-architecture,check-docs,render-docs-diagrams}.mjs` | 25 合同 + 9 Skill + 4 Runtime 真实 Docker 隔离测试；模块边界、文档/图示校验 |
+| 测试与守卫 | `tests/contract.test.ts`、`skills.test.ts`、`runtime.test.ts`、`scripts/{check-architecture,check-docs,render-docs-diagrams}.mjs` | 25 合同 + 9 Skill + 8 项 Runtime 套件测试（7 项真实 Docker 场景 + 1 项纯配置校验；模型场景脚本化 Gateway）；模块边界、文档/图示校验 |
 
 默认绑定 **127.0.0.1:4310**（`PORT`/`HOST`）。Vite 生产产物 `web/dist` 由同一进程托管。开发不自动热重载；服务端需重启，前端重建后刷新。Model Gateway 使用内部 HTTP 独立端口（默认 ephemeral），不应原样暴露到不可信网络。
 
@@ -57,7 +57,7 @@ YangCloud 是一个**单进程宿主控制面 + 每会话独立 Docker 沙箱**�
 
 1. **API 接受**：认证/租户校验后，`POST /api/v1/cloud/sessions/:id/events` 写用户消息与 queued turn，快速返回；执行异步发生在之后。
 2. **取 turn 与签发能力**：Runner 冻结本轮 Agent 配置/版本绑定并解析可用技能；计算最大模型步数与预算；为本次 turn 申请短期 Model Gateway capability。
-3. **沙箱准备**：Supervisor 异步 `ensureSandbox`，将宿主工作区投影同步至 named volume，安装本轮 runtime 与解析到的技能版本到只读 tmpfs，随后用 `docker exec` 启动容器内 Runtime 并写 `init` 协议帧。
+3. **沙箱准备（v2.5.0）**：Supervisor 异步 `ensureSandbox`，先同步宿主工作区投影至 `/data` 卷；若为新容器，安装 Environment 的 apt/pip/npm 包（可信 root，10 分钟默认预算），再以 uid1001 运行 `setup_script`（成功后写 tmpfs 标记并清理残留）与 `startup_script`（成功保留后台服务；失败只写 `session.error` 并作为下次提示）；setup 失败则本轮直接失败且不装 Runtime/不调用模型。否则安装本轮 Runtime 与解析到的技能版本到只读 tmpfs，用 `docker exec` 启动容器内 Runtime 并写 `init` 协议帧。
 4. **容器内模型循环**：Runtime 构造系统提示并调模型：工具与历史在容器内管理，通过 `/v1/chat` 以 Bearer capability 发往宿主 Gateway。Gateway 将已校验请求交给宿主 provider 适配器，返回流式 NDJSON；runtime 决定继续工具/完成/取消。
 5. **持久化与流式 UI**：宿主 Supervisor 解析 stdout NDJSON，Runner 将其映射到持久事件、chat_messages、spans、usage_ledger 与 webhooks；SSE 向前端推增量；前端用事件 id 幂等合并。模型生成的内容是模型输出，不是宿主指令。
 6. **收尾与同步**：Runtime 返回 stop_reason 后 Supervisor 终止残留工具、同步卷回宿主投影、Runner 写用量快照/收束 turn/Session idle 并撤销 capability；Files API 读同步后的投影。
@@ -81,8 +81,8 @@ YangCloud 是一个**单进程宿主控制面 + 每会话独立 Docker 沙箱**�
 |---|---|---|
 | `data/yangcloud.db`（SQLite WAL） | 用户/工作区、agents 版本/绑定、sessions、turns、events、chat_messages、usage_ledger、skills/skill_versions、webhooks/outbox/deliveries、deployments 等 | 控制面权威；启动迁移；备份与升级需包含 DB |
 | `data/workspaces/<sid>/` | Files API 可见的宿主工作区投影 | 每 turn 开始灌入卷、结束从卷取出（同宿主文件系统 cp/tar 语义）；轮末对齐，不是并发共享实时盘 |
-| Docker volume `yc-vol-<sid>` | 容器 `/workspace` 的可写持久层 | 与沙箱复用/恢复相关；代码安装目录与运行时在独立 tmpfs；运维清理须按实例/session 校验 |
-| Docker 容器 `yc-sbx-<sid>` | 每会话执行环境 | revision 4；只读根、资源/能力限制；镜像缺失则明确 503 |
+| Docker volume `yc-vol-<sid>` | 挂载容器 `/data` 的可写持久层（`/workspace` 为兼容别名） | 与沙箱复用/恢复相关；代码安装目录与运行时在独立 tmpfs；Environment 成功标记在 tmpfs；运维清理须按实例/session 校验 |
+| Docker 容器 `yc-sbx-<sid>` | 每会话执行环境 | revision 5；根文件系统可写以装包、资源/能力限制；tmpfs `/tmp`128 MiB 与 `/opt/yangcloud`96 MiB（含环境标记、Runtime、技能）；镜像缺失则明确 503 |
 | `data/logs/requests-YYYY-MM-DD.log` | 脱敏请求 JSONL | 默认 14 天；有界扫描；不记录 query/body/header/cookie/IP |
 | `web/dist`、`docs/evidence`、`.research` | 构建产物、文档证据、本地研究 | 不属于运行权威；仓库忽略运行时 data/dist/research |
 
@@ -91,7 +91,8 @@ YangCloud 是一个**单进程宿主控制面 + 每会话独立 Docker 沙箱**�
 ## 6. 诚实边界与代价
 
 - **不是公有云控制面/SaaS 平台**：单机单写者，无多节点、主备、分布式队列/租约、跨节点高可用；SQLite 与本地卷可恢复性不等于零 RPO。
-- **隔离级别**：Docker 共享宿主内核，不是 gVisor/Firecracker 或强 VM；容器内可信 Runtime 以 root 启动、工具降 uid1000。共享宿主/Docker daemon 的威胁不在本版防护范围内；不承诺抵御恶意公网多租户或内核逃逸。
+- **Environment（v2.5.0）**：每环境可声明 cloud 型包列表与 setup/startup 脚本（≤64 KiB）；沙箱每个新容器先安装包，再运行成功即标记的 setup，再运行每次启动的 startup。`/data` 是当前 canonical 工作目录、命名卷挂载点（`/workspace` 为别名）；环境脚本以 uid1001 运行，工具仍 uid1000，成功 startup 的后台服务在 turn 尾保留。setup 失败阻断本轮；startup 失败写 `environment_startup_failed_error` 并向模型提供失败提示，不阻断且本次不重试。为安装系统包，容器根文件系统不再只读，增加 rootfs 被改写风险。`network=disabled` 同时阻断到宿主 Gateway，不能完成真实模型调用；`self_hosted`、自定义镜像与完整 pause/resume 未实现。详见 [ADR-0018](../decisions/0018-environment-lifecycle.md)。
+- **隔离级别**：Docker 共享宿主内核，不是 gVisor/Firecracker 或强 VM；容器内可信 Runtime 以 root 启动、工具降 uid1000、环境脚本 uid1001。v2.5 的根文件系统可写以装入依赖；共享宿主/Docker daemon 的威胁不在本版防护范围内；不承诺抵御恶意公网多租户或内核逃逸。
 - **网络**：默认 Docker bridge 使沙箱可到宿主 Gateway（且无细粒度外网域名 allowlist）；环境 `network=disabled` 使用 `--network none`，目前也会阻断访问宿主 Gateway，故不能在该网络设置下完成模型调用。需要无外网但访问内部网关时需后续网络隔离方案。
 - **凭据**：宿主持真实 provider key，模型沙箱只拿有限期的 bearer capability；capability 本身若被管理员窃取可被滥用至撤销/限额；不是硬件远程证明或 mTLS。
 - **模型能力**：真实模型可产生错误、幻觉、对工具结果的错误措辞；沙箱隔离执行不等于保证模型推理质量。软预算在调用前检查，可能超出一格；runtime/tool credits 目前恒 0。
@@ -103,11 +104,11 @@ YangCloud 是一个**单进程宿主控制面 + 每会话独立 Docker 沙箱**�
 |---|---|
 | `pnpm typecheck` | TypeScript strict 通过 |
 | `pnpm test` | 25 项合同/隔离测试通过；9 项 Skill/快照/隔离测试通过；真实模型与生产 DB 不在这些测试内 |
-| `pnpm test:runtime` | 4 项真实 Docker 集成用例通过：六类工具与技能脚本/只读权限/密钥隔离；模型软预算与 credits 归属；运行中 Bash 进程组取消止损；归档/删除/陈旧崩溃/外场实例隔离与 turn 末后台子进程回收。使用脚本化 Gateway，不调用真实 provider |
-| `pnpm arch` | 101 个 TS/TSX 模块、101 节点、0 本地循环、0 分层违规 |
+| `pnpm test:runtime` | v2.5.0 共 8 项 Runtime 套件用例通过（7 项真实 Docker 场景 + 1 项纯配置校验）：v2.4 的六工具/技能隔离、脚本化模型用量与软预算、取消、生命周期回收（4 项）；v2.5 新增 Environment 配置纯校验（不启动容器）及 3 项真实 Docker 场景：包安装、setup/startup 同容器跳跑/删容器重建重跑、setup 失败阻断、startup 失败不阻断与提示（共 4 项）。涉及模型的用例使用脚本化 Gateway，不调用真实 provider；只有显式真实模型验收才花额度 |
+| `pnpm arch` | 103 个 TS/TSX 模块、103 节点、0 本地循环、0 分层违规 |
 | `pnpm build` | Vite 6.4.6，1897 modules；chunk>500 kB 警告保留，构建成功 |
 | `pnpm docs:check` | 当前文档相对链接、图示结构、归档提示、围栏和疑似密钥检查；具体计数以最终命令输出与验收报告为准 |
-| 真实 E2E | OpenCode Go `deepseek-v4.1-flash` 在一个 live 会话三轮经过容器 Runtime→宿主 Gateway→外部模型，技能脚本、文件工具、流式 SSE 与真实 provider 用量均有脱敏证据 |
+| 真实 E2E | v2.5.0 OpenCode Go `deepseek-v4.1-flash` 在一个 live 会话（新建对齐 Environment，pip six、setup/startup 脚本）三轮：同容器第二轮未重跑、删容器重建第三轮重新装/跑并保留卷文件，共 14 模型调用/12 工具/0 工具错误/0 session.error、总 0.80 credits；经过容器 Runtime→宿主 Gateway→外部模型，有脱敏事件和宿主投影证据。只验证这一个代表模型，不是逐模型认证 |
 
 证据、统计与未复查项见[验收报告](../verification/acceptance-report.md)、[证据图库](../verification/evidence-gallery.md)。
 

@@ -357,6 +357,37 @@ test('environment create, partial update, list', async () => {
   eq(env.name, '契约测试环境 v2', 'env updated name'); eq(env.cpu, 1, 'env updated cpu'); eq(env.memory_mb, 768, 'env updated memory'); eq(env.timeout_s, 45, 'env updated timeout');
   r = await req('/api/v1/cloud/environments?limit=100'); expectStatus(r, 200, 'list envs');
   expect(r.body.data.some((x: any) => x.id === env.id), 'new env in list');
+  eq(env.config.type, 'cloud', 'env cloud type'); eq(env.config.packages.type, 'packages', 'env packages type');
+  for (const manager of ['apt', 'npm', 'pip', 'cargo', 'gem', 'go']) eq(env.config.packages[manager].length, 0, 'env default ' + manager);
+  eq(env.config.setup_script, '', 'env default setup script'); eq(env.config.startup_script, '', 'env default startup script');
+  r = await req('/api/v1/cloud/environments/' + env.id, { method: 'POST', body: { name: '契约测试环境 v2', cpu: 1, memory_mb: 768, timeout_s: 45, config: { packages: { npm: ['typescript@5.7.2'] }, setup_script: 'echo setup > ready.txt\n' } } });
+  expectStatus(r, 200, 'update env'); env = r.body;
+  eq(env.name, '契约测试环境 v2', 'env updated name'); eq(env.cpu, 1, 'env updated cpu'); eq(env.memory_mb, 768, 'env updated memory'); eq(env.timeout_s, 45, 'env updated timeout');
+  eq(env.config.packages.npm[0], 'typescript@5.7.2', 'env npm package'); eq(env.config.packages.apt.length, 0, 'env omitted package manager defaults empty');
+  eq(env.config.setup_script, 'echo setup > ready.txt\n', 'env setup script'); eq(env.config.startup_script, '', 'env omitted script retained');
+  r = await req('/api/v1/cloud/environments/' + env.id, { method: 'POST', body: { description: 'partial metadata update' } });
+  expectStatus(r, 200, 'partial update without config'); eq(r.body.config.packages.npm[0], 'typescript@5.7.2', 'partial update retains packages');
+  eq(r.body.config.setup_script, 'echo setup > ready.txt\n', 'partial update retains setup');
+  r = await req('/api/v1/cloud/environments/' + env.id, { method: 'POST', body: { config: { startup_script: 'echo boot\n' } } });
+  expectStatus(r, 200, 'partial config update'); env = r.body; eq(env.config.packages.npm[0], 'typescript@5.7.2', 'config update retains packages');
+  eq(env.config.setup_script, 'echo setup > ready.txt\n', 'config update retains setup'); eq(env.config.startup_script, 'echo boot\n', 'config update sets startup');
+  for (const [label, config] of [
+    ['self_hosted unsupported', { type: 'self_hosted' }],
+    ['option-looking package', { packages: { apt: ['--option=bad'] } }],
+    ['reserved cargo package', { packages: { cargo: ['serde'] } }],
+    ['oversize script', { setup_script: 'x'.repeat(65537) }],
+  ] as [string, any][]) {
+    r = await req('/api/v1/cloud/environments/' + env.id, { method: 'POST', body: { name: ' MUST NOT PERSIST ', config } });
+    expectError(r, 400, 'invalid_request_error', label); eq(r.body.error.code, 'invalid_environment_config', label + ' code');
+  }
+  r = await req('/api/v1/cloud/environments/' + env.id); expectStatus(r, 200, 'reload env after invalid updates');
+  eq(r.body.name, '契约测试环境 v2', 'invalid updates do not persist'); eq(r.body.config.packages.npm[0], 'typescript@5.7.2', 'invalid updates preserve packages');
+  eq(r.body.config.startup_script, 'echo boot\n', 'invalid updates preserve scripts');
+  r = await req('/api/v1/cloud/environments/' + env.id + '/archive', { method: 'POST', cookieValue: memberCookie }); expectError(r, 404, 'not_found_error', 'other workspace cannot mutate environment');
+  r = await req('/api/v1/cloud/environments/' + env.id, { cookieValue: memberCookie }); expectError(r, 404, 'not_found_error', 'other workspace cannot read environment config');
+  r = await req('/api/v1/cloud/environments?limit=100'); expectStatus(r, 200, 'list envs');
+  const listed = r.body.data.find((x: any) => x.id === env.id);
+  expect(!!listed, 'new env in list'); eq(listed.config.packages.npm[0], 'typescript@5.7.2', 'listed env carries config'); eq(listed.config.startup_script, 'echo boot\n', 'listed env startup');
 });
 
 test('skill multipart package, immutable versions, enable toggle and deletion', async () => {

@@ -8,6 +8,7 @@ import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { AppError } from './util.ts';
 import { ensureSandbox, sandboxName, syncHostToSandbox, syncSandboxToHost } from './sandbox.ts';
+import { prepareSandboxEnvironment, killToolProcesses } from './environment-bootstrap.ts';
 import { extractSkillArchive, safeSkillPath } from './skill-package.ts';
 import { skillArchive, type ResolvedSkill } from './services/skill-service.ts';
 
@@ -94,11 +95,6 @@ function killRuntimeProcesses(name: string, token: string, sig: 'TERM' | 'KILL')
   const scan = 'for p in /proc/[0-9]*; do [ -r "$p/environ" ] || continue; if grep -qz "YANGCLOUD_RUNTIME_TOKEN=' + token + '" "$p/environ" 2>/dev/null; then kill -' + sig + ' "${p##*/}" 2>/dev/null || true; fi; done; true';
   return quiet(['exec', '--user', '0:0', name, 'sh', '-c', scan], 5000);
 }
-/** Emergency cleanup when a Runtime ignores cancellation. Tools run as uid 1000; PID 1 is Docker init. */
-function killToolProcesses(name: string): Promise<void> {
-  const scan = 'for p in /proc/[0-9]*; do pid=${p##*/}; [ "$pid" = 1 ] && continue; uid=$(awk \'/^Uid:/{print $2; exit}\' "$p/status" 2>/dev/null) || continue; [ "$uid" = 1000 ] && kill -KILL "$pid" 2>/dev/null || true; done; true';
-  return quiet(['exec', '--user', '0:0', name, 'sh', '-c', scan], 5000);
-}
 
 /**
  * A host crash can leave the previous turn's root Runtime and uid-1000 tool children alive in the
@@ -130,17 +126,24 @@ export async function runSandboxRuntime(opts: RuntimeInitOptions): Promise<Runti
     await new Promise(r => setTimeout(r, 60));
     await syncHostToSandbox(opts.sessionId, name);
     if (aborted) return { stop_reason: 'cancelled', duration_ms: Date.now() - started };
+    const prepared = await prepareSandboxEnvironment(opts.sessionId, name);
+    if (prepared.startupFailure) {
+      opts.onEvent({ type: 'environment_error', error_type: 'environment_startup_failed_error', message: 'startup_script 本次启动失败（不阻断任务，本次启动不会重试）：' + prepared.startupFailure });
+    }
+    if (prepared.setupFailure) {
+      outcome = { stop_reason: 'error', failure: prepared.setupFailure, duration_ms: Date.now() - started };
+    } else {
     const { staging, boundSkills } = await installRuntimeAssets(opts);
     try {
       const runtimeToken = crypto.randomBytes(8).toString('hex');
       const init = {
-        type: 'init', workspace: '/workspace', skillsDir: SKILLS_DIR,
+        type: 'init', workspace: '/data', skillsDir: SKILLS_DIR, environmentNotices: prepared.notices,
         basePrompt: opts.basePrompt, model: { key: opts.modelKey }, memories: opts.memories,
         boundSkills: boundSkills.map(s => ({ skill_id: s.skill_id, version: s.version, name: s.name, description: s.description, directory: s.directory })),
         history: opts.history, tools: opts.tools, maxSteps: opts.maxSteps, timeoutMs: opts.timeoutMs,
         budget: opts.budget, gateway: opts.gateway, startedAt: opts.startedAt,
       };
-      const child = spawn('docker', ['exec', '-i', '--user', '0:0', '-w', '/workspace', '-e', 'YANGCLOUD_RUNTIME_TOKEN=' + runtimeToken,
+      const child = spawn('docker', ['exec', '-i', '--user', '0:0', '-w', '/data', '-e', 'YANGCLOUD_RUNTIME_TOKEN=' + runtimeToken,
         name, 'node', RUNTIME_TARGET], { stdio: ['pipe', 'pipe', 'pipe'] });
       // Runtime is passive until it receives the private init frame over stdin (never argv/env).
       child.stdin.write(JSON.stringify(init) + '\n');
@@ -190,6 +193,7 @@ export async function runSandboxRuntime(opts: RuntimeInitOptions): Promise<Runti
       // or racing the final workspace mirror. Runtime has already returned its terminal frame.
       await Promise.all([killRuntimeProcesses(name, runtimeToken, 'KILL'), killToolProcesses(name)]);
     } finally { try { fs.rmSync(staging, { recursive: true, force: true }); } catch {} }
+    }
     let finalOutcome: RuntimeOutcome = outcome || { stop_reason: 'error', failure: { type: 'runtime_crashed', message: 'Agent Runtime 未返回终态。' }, duration_ms: Date.now() - started };
     // The canonical host workspace is updated at the end of every turn, including cancellation/crash.
     try { await syncSandboxToHost(opts.sessionId, name); }

@@ -1,6 +1,6 @@
 # 架构决策记录（ADR）
 
-本目录记录 YangCloud 从 v0.1、v1.0 到 v2.1–v2.4 的关键决定、代价与后续方向，均为 Accepted。0001–0009 为 v1.0 阶段；0010–0012 为 v2.1 生产化；0013 为模块边界重构；0014 为 v2.2 内置可观测；0015 为自绘 Select；0016 为 v2.3 版本化 Skills；**0017 为 v2.4 沙箱中心化 Runtime 的决定**，补充 0005/0016 的执行位置与信任边界。当前范围与事实以 [README](../README.md)、[验收报告](../verification/acceptance-report.md) 与各架构页为准；建议先读 ADR-0006、ADR-0010–0017 与 [沙箱运行时架构](../architecture/sandbox-runtime.md)。
+本目录记录 YangCloud 从 v0.1、v1.0 到 v2.1–v2.5 的关键决定、代价与后续方向，均为 Accepted。0001–0009 为 v1.0 阶段；0010–0012 为 v2.1 生产化；0013 为模块边界重构；0014 为 v2.2 内置可观测；0015 为自绘 Select；0016 为 v2.3 版本化 Skills；**0017 为 v2.4 沙箱中心化 Runtime**，**0018 为 v2.5 Environment 配置、包安装、setup/startup 与 `/data` 生命周期**，补充 0005/0016 的执行位置、信任边界与工作目录。当前范围与事实以 [README](../README.md)、[验收报告](../verification/acceptance-report.md) 与各架构页为准；建议先读 ADR-0006、ADR-0010–0018 与 [沙箱运行时架构](../architecture/sandbox-runtime.md)。
 
 | ADR | 决定 | 主要后果 |
 |---|---|---|
@@ -21,6 +21,7 @@
 | [0015](0015-select-combobox.md) | 用共享自绘可访问 Select 替代全站原生下拉；portal 定位、组合框/列表框语义、搜索、键盘、手机端换行 | 交互一致且可测；需维护键盘/ARIA 与 z-index；不支持多选和虚拟滚动 |
 | [0016](0016-versioned-skills.md) | Skill 拆为可启停的壳与不可变 ZIP 版本快照；turn 开始解析绑定，模型按需调用 `Skill` 才注入全文 | 旧平铺技能幂等物化；模型仍可不遵守/扩写。v2.3 时仅正文，v2.4 由 0017 扩展为容器内文件安装与脚本执行 |
 | [0017](0017-sandbox-centered-runtime.md) | 每会话 Docker 沙箱内运行可信 Agent Runtime、模型循环、全部工具与技能文件；宿主只持密钥/状态/计费并经受控 Model Gateway 代理模型请求 | 真 key 不进容器、一次 turn 一能力；软预算仍可超一格、共享内核非 VM 级、网络边界与 Files 投影非实时见限制 |
+| [0018](0018-environment-lifecycle.md) | 对齐 Qoder 公开 cloud Environment：apt/pip/npm、setup/startup、/data canonical；可写容器 rootfs、可信 root 装包、环境脚本/服务 uid1001、工具 uid1000、tmpfs 标记按容器生命周期 | 每次容器启动执行，setup 失败阻断、startup 失败只提示不阻断；/data 卷持久但镜像层包非持久，禁用网络不能到 Gateway；共享内核非 VM，不实现 self_hosted 等 |
 
 ## 阅读与维护约定
 

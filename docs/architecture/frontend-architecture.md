@@ -1,6 +1,6 @@
 # 前端架构：分层组件与按职责组织
 
-> 当前实现 **v2.2.0** · 返回 [文档中心](../README.md) · 相关：[交互与视觉设计](../design/console-design.md)、[系统总览](./system-overview.md)、[模块边界](./module-boundaries.md)、[ADR-0008 设计系统](../decisions/0008-console-design-system.md)。
+> 结构基线 **v2.2.0**（后续沿用；当前产品 **v2.5.0**） · 返回 [文档中心](../README.md) · 相关：[交互与视觉设计](../design/console-design.md)、[系统总览](./system-overview.md)、[模块边界](./module-boundaries.md)、[ADR-0008 设计系统](../decisions/0008-console-design-system.md)。
 
 控制台是 React 19 + React Router 7 + Vite 6 的单页应用，源码在 web/src。没有引入 Redux、Zustand、CSS-in-JS 或重型组件库；全局共享仅限于登录状态、启动数据、toast，其余状态靠页面与 feature hook 自己持有。以下结构来自 v2.1 的组件化重构并在 v2.2 新增观测 feature 后沿用。
 

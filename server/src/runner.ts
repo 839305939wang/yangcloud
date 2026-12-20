@@ -14,12 +14,12 @@ const MAX_STEPS = Number(process.env.YANGCLOUD_MAX_STEPS || 12);
 const CORE_TOOLS = ['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep'];
 
 export const TOOL_DEFINITIONS: ToolDefinition[] = [
-  { name: 'Bash', description: '在隔离 Docker 沙箱的 /workspace 中执行 Bash 命令。用于安装依赖、运行程序、测试和检查环境。', parameters: { type: 'object', properties: { command: { type: 'string', description: '要执行的 Bash 命令' }, timeout: { type: 'number', description: '超时秒数，最大 300' }, description: { type: 'string', description: '简短说明这次命令的用途' } }, required: ['command'] } },
-  { name: 'Read', description: '读取 /workspace 内的文本文件，可指定起始行和行数。', parameters: { type: 'object', properties: { file_path: { type: 'string', description: '工作区相对路径，例如 src/index.ts' }, offset: { type: 'number', description: '起始行号（1 开始）' }, limit: { type: 'number', description: '最多读取行数' } }, required: ['file_path'] } },
-  { name: 'Write', description: '在 /workspace 写入或覆盖一个文件；必要时自动创建目录。', parameters: { type: 'object', properties: { file_path: { type: 'string' }, content: { type: 'string' } }, required: ['file_path', 'content'] } },
-  { name: 'Edit', description: '精确替换 /workspace 文本文件中的一段内容。old_string 必须在文件中唯一，除非 replace_all 为 true。', parameters: { type: 'object', properties: { file_path: { type: 'string' }, old_string: { type: 'string' }, new_string: { type: 'string' }, replace_all: { type: 'boolean' } }, required: ['file_path', 'old_string', 'new_string'] } },
-  { name: 'Glob', description: '用 **、*、? 通配符在 /workspace 中查找文件，返回匹配的相对路径。', parameters: { type: 'object', properties: { pattern: { type: 'string', description: '例如 **/*.ts 或 src/**/*.tsx' }, path: { type: 'string', description: '可选，限制在某个子目录' } }, required: ['pattern'] } },
-  { name: 'Grep', description: '在 /workspace 文本文件中用正则表达式搜索，返回 文件:行号:内容。', parameters: { type: 'object', properties: { pattern: { type: 'string', description: 'JavaScript 正则表达式' }, path: { type: 'string', description: '可选，文件或子目录' }, glob: { type: 'string', description: '可选，文件名通配符，例如 **/*.ts' }, case_insensitive: { type: 'boolean' } }, required: ['pattern'] } },
+  { name: 'Bash', description: '在隔离 Docker 沙箱的 /data 中执行 Bash 命令。用于安装依赖、运行程序、测试和检查环境。', parameters: { type: 'object', properties: { command: { type: 'string', description: '要执行的 Bash 命令' }, timeout: { type: 'number', description: '超时秒数，最大 300' }, description: { type: 'string', description: '简短说明这次命令的用途' } }, required: ['command'] } },
+  { name: 'Read', description: '读取 /data 内的文本文件，可指定起始行和行数。', parameters: { type: 'object', properties: { file_path: { type: 'string', description: '/data 相对路径或 /data 别名，例如 src/index.ts' }, offset: { type: 'number', description: '起始行号（1 开始）' }, limit: { type: 'number', description: '最多读取行数' } }, required: ['file_path'] } },
+  { name: 'Write', description: '在 /data 写入或覆盖一个文件；必要时自动创建目录。', parameters: { type: 'object', properties: { file_path: { type: 'string' }, content: { type: 'string' } }, required: ['file_path', 'content'] } },
+  { name: 'Edit', description: '精确替换 /data 文本文件中的一段内容。old_string 必须在文件中唯一，除非 replace_all 为 true。', parameters: { type: 'object', properties: { file_path: { type: 'string' }, old_string: { type: 'string' }, new_string: { type: 'string' }, replace_all: { type: 'boolean' } }, required: ['file_path', 'old_string', 'new_string'] } },
+  { name: 'Glob', description: '用 **、*、? 通配符在 /data 中查找文件，返回匹配的相对路径。', parameters: { type: 'object', properties: { pattern: { type: 'string', description: '例如 **/*.ts 或 src/**/*.tsx' }, path: { type: 'string', description: '可选，限制在某个子目录' } }, required: ['pattern'] } },
+  { name: 'Grep', description: '在 /data 文本文件中用正则表达式搜索，返回 文件:行号:内容。', parameters: { type: 'object', properties: { pattern: { type: 'string', description: 'JavaScript 正则表达式' }, path: { type: 'string', description: '可选，文件或子目录' }, glob: { type: 'string', description: '可选，文件名通配符，例如 **/*.ts' }, case_insensitive: { type: 'boolean' } }, required: ['pattern'] } },
 ];
 
 export const SKILL_TOOL_DEFINITION: ToolDefinition = {
@@ -101,7 +101,7 @@ export function buildSystemPrompt(session: any, agent: any, availableSkills: Res
     const mems = all<any>('SELECT m.content FROM memories m JOIN memory_stores s ON s.id = m.store_id WHERE m.store_id IN (' + storeIds.map(() => '?').join(',') + ') AND s.workspace_id = ? ORDER BY m.created_at ASC', ...storeIds, session.workspace_id);
     if (mems.length) parts.push('\n## 长期记忆\n' + mems.map(m => '- ' + m.content).join('\n'));
   }
-  parts.push('\n## 运行环境\n- Bash 命令在独立的 Docker 沙箱中执行，工作区根目录是 /workspace；Read / Write / Edit / Glob / Grep 操作持久化的工作区文件。\n- 工作区文件会持久保存；所有路径请使用 /workspace 下的相对路径。\n- 按 Agent 已启用的工具操作文件并验证结果。\n- 当前时间：' + now() + '（Asia/Shanghai）');
+  parts.push('\n## 运行环境\n- Bash 命令在独立的 Docker 沙箱中执行，工作区根目录是 /data；Read / Write / Edit / Glob / Grep 操作持久化的工作区文件。\n- 工作区文件会持久保存；所有路径请使用 /data 下的相对路径。\n- 按 Agent 已启用的工具操作文件并验证结果。\n- 当前时间：' + now() + '（Asia/Shanghai）');
   return parts.join('\n');
 }
 
@@ -197,7 +197,7 @@ async function runTurn(turn: any): Promise<void> {
   const boundSkills = boundSkillsFromSnapshot(session.workspace_id, agent);
   const defs: ToolDefinition[] = TOOL_DEFINITIONS.filter(d => enabledToolNames(agent).includes(d.name));
   if (boundSkills.length) defs.push(SKILL_TOOL_DEFINITION);
-  const envRow = get<any>('SELECT timeout_s FROM environments WHERE id = ? AND workspace_id = ?', session.environment_id, session.workspace_id);
+  const envRow = get<any>('SELECT timeout_s, network FROM environments WHERE id = ? AND workspace_id = ?', session.environment_id, session.workspace_id);
   const timeoutMs = Math.max(20000, Math.min(300000, Number(envRow?.timeout_s || 120) * 1000));
   let stop: RuntimeStopReason = 'end_turn'; let failure = ''; let capabilityToken: string | null = null;
   const abortCancelled = (): boolean => ac.signal.aborted || !!get<any>('SELECT cancel_requested FROM turns WHERE id = ?', turn.id)?.cancel_requested;
@@ -208,6 +208,7 @@ async function runTurn(turn: any): Promise<void> {
     const capRaw = budget && budget.type === 'limit' ? Number(budget.max_credit_cost) : NaN;
     if (Number.isFinite(capRaw) && Number(sNow?.model_credits || 0) >= capRaw) stop = 'budget_reached';
     else if (!info) throw new TurnError('model_request_failed_error', '未找到模型 ' + (session.model || agent.model) + '。请到模型页刷新目录并在 Agent 中选择可用模型。');
+    else if (envRow?.network === 'disabled') throw new TurnError('environment_network_disabled_error', '该 Environment 禁用了沙箱网络。单机版模型请求经宿主机 Model Gateway 转发，禁用网络后沙箱无法连接 Gateway；请改用允许出网的环境（模型服务商仍由宿主访问，不使用沙箱网络）。');
     else {
       // The host issues only a turn-scoped, model-bound capability. The Runtime and all tools never see provider keys.
       const gateway = issueModelCapability({ workspaceId: session.workspace_id, sessionId: session.id, turnId: turn.id, modelKey: info.model_key });
@@ -255,6 +256,8 @@ async function runTurn(turn: any): Promise<void> {
             if (requestStartId) appendEvent(session.id, 'span.model_request_end', { model_request_start_id: requestStartId, is_error: true, model_usage: { credits: 0 } }, { turnId: turn.id });
             requestStartId = '';
             if (ev.code === 'policy_restricted') void markModelUnavailable(info.model_key, String(ev.message || '')).catch(() => {});
+          } else if (kind === 'environment_error') {
+            appendEvent(session.id, 'session.error', { error: { type: String(ev.error_type || 'environment_startup_failed_error'), message: String(ev.message || 'Environment startup failed.') } }, { turnId: turn.id });
           } else if (kind === 'reschedule') {
             run('UPDATE turns SET attempts = attempts + 1 WHERE id = ?', turn.id);
             run("UPDATE sessions SET status = 'rescheduling', updated_at = ? WHERE id = ?", now(), session.id);

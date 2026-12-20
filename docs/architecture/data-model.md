@@ -1,6 +1,6 @@
 # 数据模型：租户内的对象、约束与账本
 
-> 当前 schema **v2.2.0** · 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[运行时流程](./runtime-flows.md)、[API 参考](../reference/api.md)。
+> 当前参考 **v2.5.0**（数据模型页基线 v2.2.0；v2.3 增技能版本、v2.4/v2.5 增执行相关字段，ERD 仍只画核心实体）· 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[运行时流程](./runtime-flows.md)、[API 参考](../reference/api.md)。
 > 唯一结构真相是 server/src/db.ts 的建表与迁移逻辑；本页解释对象关系与重要不变量。
 
 ![数据模型 ERD：工作区、身份、Agent、Session、Turn、事件、账本、部署与 Webhook](../diagrams/13-data-model.png)
@@ -34,7 +34,7 @@ API 中还出现 workspace/member 的对外投影（AuthStatus 等），不由�
 |---|---|---|
 | agents | id、workspace_id、name、description、model、system_prompt、temperature、color、icon、skills、tools、mcp_servers、metadata、multiagent、effort、context_window、version、archived_at、created_at、updated_at | 可改配置；POST 更新需带正确 version，冲突 409；归档不可用于新会话 |
 | agent_versions | id、agent_id、version、created_at、agent 快照 | 每次保存追加版本；/agents/:id/versions 从新到旧可查 |
-| environments | id、workspace_id、name、description、image、cpu、memory_mb、network、timeout_s、is_default、archived_at、last_used_at | 沙箱规格；可设默认；被使用过的环境删除受限 |
+| environments | id、workspace_id、name、description、image、cpu、memory_mb、network、timeout_s、is_default、archived_at、last_used_at、packages、setup_script、startup_script（v2.5） | 沙箱规格 + cloud Environment 配置；packages 为 JSON 三列表（旧行默认空），脚本各 ≤64 KiB；部分更新合并保留，实际包安装/启动行为见 [ADR-0018](../decisions/0018-environment-lifecycle.md) |
 | skills | id、workspace_id、name、display_title、description、content、enabled、version、package_name、source、metadata、latest_version、created_at、updated_at | 技能壳与兼容投影；正文由版本快照发布，旧 version 字段与 content 仅保留兼容，不提供就地改正文 |
 | skill_versions | id、workspace_id、skill_id、version、name、directory、description、content、content_size、content_sha256、archive(BLOB)、created_at | 不可变 SKILL.md 正文与完整 ZIP；`(skill_id,version)` 唯一；按工作区显式过滤；删除最新版时壳回退指针 |
 | memory_stores | id、workspace_id、name、description、created_at、updated_at | 记忆库；被 session 绑定时删除冲突 409 |
@@ -95,7 +95,7 @@ API 中还出现 workspace/member 的对外投影（AuthStatus 等），不由�
 
 ## 6. 非数据库状态与保留
 
-- **文件工作区**：每 Session 的 /workspace → Docker named volume yc-vol-xxx，控制台读写在宿主 data/workspaces/<session_id>/，工具执行前/后同步。数据库只存引用/事件，不存文件内容。
+- **文件工作区**：v2.5.0 起每 Session 的 `/data` → Docker named volume `yc-vol-xxx`（`/workspace` 是 `/data` 的兼容符号链接），控制台 Files API 读写在宿主 `data/workspaces/<session_id>/`，在 turn 边界同步，不是实时视图。数据库只存引用/事件，不存普通文件内容。
 - **请求日志**：data/logs/requests-YYYY-MM-DD.log JSONL，默认 14 天，有界扫描（默认 20000 行/16MiB），不入 SQLite；/observability 聚合瞬时来源于日志文件与数据库。详情[观测架构](./observability.md)。
 - **模型密钥**：环境变量或只读 credential 文件，不入表、不入日志/前端响应。
 - **知识库原件/调研**：docs/ 下为仓库文档，不是运行时数据。

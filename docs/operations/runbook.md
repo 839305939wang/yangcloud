@@ -1,8 +1,8 @@
 # 运行手册
 
-> 2026-12-20 · v2.4.0 · 相关：[系统可观测](../architecture/observability.md) · [部署、备份与升级](./deployment-and-upgrade.md) · [配置参考](../reference/configuration.md) · [安全模型](../reference/security-model.md) · [沙箱运行时](../architecture/sandbox-runtime.md)
+> 2026-12-20 · v2.5.0 · 相关：[系统可观测](../architecture/observability.md) · [部署、备份与升级](./deployment-and-upgrade.md) · [配置参考](../reference/configuration.md) · [安全模型](../reference/security-model.md) · [沙箱运行时](../architecture/sandbox-runtime.md)
 
- > v2.4.0 更新：活跃 turn 的 Runtime、模型循环、全部工具和技能文件在会话 Docker 沙箱；宿主运行控制面与内部 Model Gateway。运行中的模型/工具错误不仅看 `tool_result`，也要看 `session.error`、轮次 stop_reason 与服务日志。本节其余可观测/探针口径仍适用。
+ > v2.4.0 更新：活跃 turn 的 Runtime、模型循环、全部工具和技能文件在会话 Docker 沙箱；宿主运行控制面与内部 Model Gateway。**v2.5.0 补充**：Environment 包/setup/startup 由控制面在每个新容器首轮前准备，根文件系统可写；环境脚本/daemon 为 uid1001，工具为 uid1000，工作目录 `/data`。运行中的模型/工具错误不仅看 `tool_result`，也要看 `session.error`、轮次 stop_reason 与服务日志。本节其余可观测/探针口径仍适用。
 
 ![可观测数据流：HTTP 请求、运行/账本、Webhook、进程与 SQLite/日志探针汇总到 Console](../diagrams/11-observability-pipeline.png)
 
@@ -50,10 +50,11 @@
 
 ### E. Docker/沙箱错误、工具失败
 
-- `docker info`、`docker image inspect yangcloud-sandbox:latest`；首次用先 `pnpm run sandbox`（构建 `sandbox/Dockerfile`）。镜像/daemon 不可用时，宿主能启动和读历史，但发起 turn 的 supervisor 无法建立运行环境，应看 API `error` 与 `session.error`/轮次失败，不是期待退回宿主工具。查 `docker ps -a --filter label=yangcloud.sandbox=1`、`docker logs yc-sbx-<session_id>`（可能含命令文本，注意隐私）。容器名固定 `yc-sbx-<session_id>`，卷 `yc-vol-<session_id>`。
-- 确认 daemon 磁盘/内存够，环境 `memory_mb`/`cpu` 合理、`timeout_s`在 20–300 秒。宿主的 `YANGCLOUD_MAX_STEPS`（默认 12）限制一轮步骤，`YANGCLOUD_MAX_OUTPUT_TOKENS` 等模型上限也由宿主约束；Runtime 墙钟 `YANGCLOUD_RUNTIME_WALL_MS` 默认 30 分钟。容器只读根、`/workspace` named volume、`/tmp`128 MiB 与 `/opt/yangcloud`96 MiB tmpfs；Runtime 资产与只读技能每轮由 supervisor 安装。工具失败不总是“模型不会”：把 `agent.tool_use.input` 与 `agent.tool_result.content`（按 `tool_use_id`对应）放一起看，模型请求失败看 `session.error`/`span`/usage；超时/非零退出是正常工具错误，不是平台崩溃。
-- **不要手删 `data/workspaces/<sid>` 来“释空间”**（那是用户文件与 Files API 的权威投影）。活跃 turn 内读写发生在容器 `/workspace`（named volume），宿主查看/备份看到的是上轮同步后的投影，不是文件系统的实时镜像；不要通过宿主改正在运行的容器文件来“修”任务。正常轮末会同步回宿主，但取消/崩溃/失去 daemon 时最近副作用可能只在卷中或未保留。需要清理时只对确认归档/删除且无活跃 turn 的会话移除 `yc-sbx-<sid>`；带标签的过期 revision/失联实例由清理器回收，不要盲删历史 `yc-vol-*` 或数据库行，先停写、保留证据再决定。
+- `docker info`、`docker image inspect yangcloud-sandbox:latest`；首次用先 `pnpm run sandbox`（构建 `sandbox/Dockerfile`）。镜像/daemon 不可用时，宿主能启动和读历史，但发起 turn 的 supervisor 无法建立运行环境，应看 API `error` 与 `session.error`/轮次失败，不是期待退回宿主工具。查 `docker ps -a --filter label=yangcloud.sandbox=1`、`docker logs yc-sbx-<session_id>`（可能含命令文本，注意隐私）。容器名固定 `yc-sbx-<session_id>`，卷 `yc-vol-<session_id>`（v2.5 挂载 `/data`，`/workspace` 为别名）。
+- 确认 daemon 磁盘/内存够，环境 `memory_mb`/`cpu` 合理、`timeout_s`在 20–300 秒。宿主的 `YANGCLOUD_MAX_STEPS`（默认 12）限制一轮步骤，`YANGCLOUD_MAX_OUTPUT_TOKENS` 等模型上限也由宿主约束；Runtime 墙钟 `YANGCLOUD_RUNTIME_WALL_MS` 默认 30 分钟。v2.5 revision 5 为可写根（用于 apt/pip/npm 包安装）、`/data` named volume、`/tmp`128 MiB 与 `/opt/yangcloud`96 MiB tmpfs；Runtime 资产与只读技能每轮由 supervisor 安装。包/setup/startup 临时标记在 tmpfs `/opt/yangcloud/.environment`，所以新容器自动重跑准备，已成功 setup/startup 的同容器后续轮跳过。工具失败不总是“模型不会”：把 `agent.tool_use.input` 与 `agent.tool_result.content`（按 `tool_use_id`对应）放一起看，模型请求失败看 `session.error`/`span`/usage；超时/非零退出是正常工具错误，不是平台崩溃。
+- **不要手删 `data/workspaces/<sid>` 来“释空间”**（那是用户文件与 Files API 的权威投影）。活跃 turn 内读写发生在容器 `/data`（named volume），宿主查看/备份看到的是上轮同步后的投影，不是文件系统的实时镜像；不要通过宿主改正在运行的容器文件来“修”任务。正常轮末会同步回宿主，但取消/崩溃/失去 daemon 时最近副作用可能只在卷中或未保留。需要清理时只对确认归档/删除且无活跃 turn 的会话移除 `yc-sbx-<sid>`；带标签的过期 revision/失联实例由清理器回收，不要盲删历史 `yc-vol-*` 或数据库行，先停写、保留证据再决定。
 - 长 Bash 取消在 v1.0 已实测；v2.4.0 的 Runtime 用独立进程组与 uid 1000 终止工具，宿主监督器超时强制收尾并只同步已知容器投影。如果是 Docker daemon 本身完全挂起，cgroup/exec 都可能无响应；先保留证据、重启 Docker/服务并观察 recover（at-least-once，可能有重复副作用）。
+- **Environment 准备失败**：`session.error` 的 `environment_setup_failed_error` 表示装包或 `setup_script` 失败，该 turn 阻断、模型未调用；查看事件 message 的 stage/退出码、超时标记及 stderr/stdout 尾部，以及服务日志。修复 DB Environment 配置或脚本后，同一容器下一轮会重新尝试（失败 setup 不写成功标记），或删容器后新一轮重建时重新应用；Docker 本身故障时先重启容器/服务再看。`environment_startup_failed_error` 表示 `startup_script` 本次失败，不阻断任务、不自动重试；它的输出尾部和“不影响继续”的提示会进 `session.error` 及下一轮系统提示。默认 timeout 包/setup 10 分钟、startup 5 分钟，可用 `YANGCLOUD_SETUP_TIMEOUT_MS`/`YANGCLOUD_STARTUP_TIMEOUT_MS`/`YANGCLOUD_PACKAGES_TIMEOUT_MS` 调整（正整数、上限 100 分钟）。脚本以 uid1001 运行，工具是 uid1000；成功 startup 的 uid1001 后台常驻服务在轮末清理中保留，失败/超时会按该身份清理。
 - **模型请求在容器内发起但经宿主网关**：检查服务日志的 Model Gateway 内部监听端口、宿主防火墙/Docker 到 `host.docker.internal` 可达性，以及环境是否设了 `YANGCLOUD_MODEL_GATEWAY_URL`。capability 是随轮生成的短期随机凭据，不存数据库；`401 capability_expired`/`429 capability_exhausted` 或 gateway 连接失败通常意味着超时/过期/达到最大调用数，重启当前轮不要靠复制容器内 token。容器 `network=disabled` 会同时断掉 Gateway，需宿主网络拓扑允许才会走模型；默认桥接网络出站风险见安全模型。真实供应商 key 只在 Node 宿主进程，不要在容器 env、命令输出或工单中寻找/粘贴。
 
 ### F. Webhook 没有收到 / 一直重试 / 被暂停

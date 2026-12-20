@@ -1,6 +1,6 @@
 # Webhook 投递：可靠队列、签名与 SSRF 防线
 
-> 当前实现 **v2.2.0** · 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[数据模型](./data-model.md)、[安全模型](../reference/security-model.md)、[ADR-0012 Webhook outbox](../decisions/0012-webhook-outbox-delivery.md)。
+> 投递域功能基线 **v2.2.0**（核心投递沿用；当前产品 **v2.5.0**） · 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[数据模型](./data-model.md)、[安全模型](../reference/security-model.md)、[ADR-0012 Webhook outbox](../decisions/0012-webhook-outbox-delivery.md)。
 
 控制台创建的 Webhook 不是只存配置：v2.1 起由同进程的 outbox worker 真正向 URL 发送已签名 HTTP POST，并记录每次尝试。入口在 server/src/webhooks.ts；数据表 webhooks / webhook_outbox / webhook_deliveries 定义在 server/src/db.ts；在资源生命周期与 runner 状态变化处调用 emitWebhookEvent 入队。
 

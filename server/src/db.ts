@@ -145,6 +145,9 @@ function ensureColumn(table: string, column: string, definition: string): void {
 }
 
 function migrate(): void {
+  ensureColumn('environments', 'packages', "TEXT NOT NULL DEFAULT '{\"apt\":[],\"npm\":[],\"pip\":[]}'");
+  ensureColumn('environments', 'setup_script', "TEXT NOT NULL DEFAULT ''");
+  ensureColumn('environments', 'startup_script', "TEXT NOT NULL DEFAULT ''");
   ensureColumn('agents', 'tools', "TEXT NOT NULL DEFAULT '[]'");
   ensureColumn('agents', 'mcp_servers', "TEXT NOT NULL DEFAULT '[]'");
   ensureColumn('agents', 'metadata', "TEXT NOT NULL DEFAULT '{}'");

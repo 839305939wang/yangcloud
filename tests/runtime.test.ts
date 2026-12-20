@@ -18,6 +18,8 @@ const { runWithContext } = await import('../server/src/tenant.ts');
 const { newSessionFromBody } = await import('../server/src/services/session-service.ts');
 const { runSandboxRuntime } = await import('../server/src/runtime-supervisor.ts');
 const { removeSandbox, ensureSandbox, cleanupOrphanSandboxes, sandboxName, sandboxVolumeName, workspaceDir, readSandboxFile, SANDBOX_INSTANCE } = await import('../server/src/sandbox.ts');
+const { normalizeEnvironmentConfig } = await import('../server/src/environment-config.ts');
+const { prepareSandboxEnvironment } = await import('../server/src/environment-bootstrap.ts');
 initDb();
 const MODEL_KEY = 'opencode-go:deepseek-v4.1-flash';
 const TOKEN = 'a'.repeat(64);
@@ -69,6 +71,12 @@ function makeSession(title: string): any {
   createdSessions.push(s.id); return s;
 }
 const call = (id: string, name: string, args: any) => ({ id, name, args });
+let envCounter = 0;
+function configureEnv(session: any, config: any): string {
+  const id = 'env_v25_' + process.pid + '_' + (++envCounter); const cfg = normalizeEnvironmentConfig(config) as any; const ts = new Date().toISOString();
+  run('INSERT INTO environments (id,workspace_id,name,description,image,cpu,memory_mb,network,timeout_s,is_default,created_at,updated_at,packages,setup_script,startup_script) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', id, 'ws_local', 'Environment test ' + id, '', 'yangcloud-sandbox:latest', 1, 1536, 'enabled', 120, 0, ts, ts, JSON.stringify(cfg.packages), cfg.setup_script, cfg.startup_script);
+  run('UPDATE sessions SET environment_id = ? WHERE id = ?', id, session.id); return id;
+}
 const toolResult = (events: any[], callId: string): any => {
   const uses = events.filter(e => e.type === 'tool_use' && e.call_id === callId); const results = events.filter(e => e.type === 'tool_result' && e.call_id === callId);
   expect(uses.length === 1 && results.length === 1, 'exactly one tool_use/result pair for ' + callId + ', got ' + uses.length + '/' + results.length); return results[0];
@@ -126,7 +134,7 @@ try {
         call('edit1', 'Edit', { file_path: 'work/draft.txt', old_string: 'alpha beta', new_string: 'alpha omega' }),
         call('glob1', 'Glob', { pattern: '**/*.md', path: '/opt/yangcloud/skills/ops-kit' }),
         call('grep1', 'Grep', { pattern: BODY_MARKER, path: '/opt/yangcloud/skills/ops-kit' }),
-        call('host1', 'Bash', { command: "test ! -e /Users/mac/Desktop/AI/YangCloud && echo HOST_PATH_ABSENT; test -w /workspace && echo WORKSPACE_WRITABLE" }),
+        call('host1', 'Bash', { command: "test ! -e /Users/mac/Desktop/AI/YangCloud && echo HOST_PATH_ABSENT; test -w /workspace && test /workspace -ef /data && cd /workspace && test \"$(pwd -P)\" = /data && echo WORKSPACE_WRITABLE" }),
         call('writeoutside2', 'Write', { file_path: '../escape.txt', content: 'nope' }),
       ] };
       return { delta: 'DONE_ALL_TOOLS', content: 'DONE_ALL_TOOLS', finish: 'stop', credits: 0.25 };
@@ -169,12 +177,12 @@ try {
     const dir = workspaceDir(s.id); eq(fs.readFileSync(path.join(dir, 'work/draft.txt'), 'utf8'), 'alpha omega\nsecond line\n', 'host mirror has real Write+Edit result');
     for (const link of ['escape-passwd', 'escape-etc', 'skill-root-link']) expect(!fs.existsSync(path.join(dir, link)), 'outbound sync removed sandbox symlink ' + link);
     const info = JSON.parse(execFileSync('docker', ['inspect', sandboxName(s.id)], { encoding: 'utf8' }))[0];
-    eq(info.HostConfig.ReadonlyRootfs, true, 'container rootfs read-only'); eq(info.Config.User, '0:0', 'trusted Runtime user');
+    eq(info.HostConfig.ReadonlyRootfs, false, 'root filesystem is writable for official cloud Environment package installs'); eq(info.Config.User, '0:0', 'trusted Runtime user'); eq(info.Config.WorkingDir, '/data', 'canonical workdir is /data');
     eq(info.Config.Labels['yangcloud.instance'], SANDBOX_INSTANCE, 'container is scoped to this installation instance');
     expect(info.HostConfig.CapDrop.includes('ALL'), 'drop all capabilities'); for (const c of ['CAP_CHOWN', 'CAP_SETUID', 'CAP_SETGID', 'CAP_DAC_OVERRIDE', 'CAP_KILL']) expect(info.HostConfig.CapAdd.includes(c), 'minimal cap ' + c);
     expect(info.HostConfig.Tmpfs['/opt/yangcloud'] && info.HostConfig.Tmpfs['/tmp'], 'tmpfs Runtime/skills/tmp');
     expect(info.HostConfig.Tmpfs['/opt/yangcloud'].includes('exec') && info.HostConfig.Tmpfs['/tmp'].includes('exec'), 'tmpfs permits installed Skill scripts to execute');
-    const mount = info.Mounts.find((m: any) => m.Destination === '/workspace'); expect(mount?.Type === 'volume' && mount?.Name === sandboxVolumeName(s.id), 'workspace is a named Docker volume');
+    const mount = info.Mounts.find((m: any) => m.Destination === '/data'); expect(mount?.Type === 'volume' && mount?.Name === sandboxVolumeName(s.id), 'canonical /data is a named Docker volume');
     expect(info.HostConfig.SecurityOpt.includes('no-new-privileges') && !info.HostConfig.NetworkDisabled, 'hardened network-enabled default sandbox');
     expect(!fs.readFileSync(path.join(dir, 'work/draft.txt'), 'utf8').includes('hacked'), 'skill mutation did not reach workspace');
     fs.symlinkSync('/etc/passwd', path.join(dir, 'planted-host-link')); let rejected: any; try { readSandboxFile(s.id, 'planted-host-link'); } catch (e: any) { rejected = e; }
@@ -250,6 +258,62 @@ try {
     const dir = workspaceDir(s.id);
     expect(!fs.existsSync(path.join(dir, 'stale-tool.txt')), 'pre-turn stale writer output never reaches the canonical mirror');
     eq(fs.readdirSync(dir).length, 0, 'canonical workspace contains no stale writer artifacts before or after the recovered turn');
+  });
+  await check('Environment config validates package specs, script bytes, reserved self_hosted and partial updates', async () => {
+    const base: any = normalizeEnvironmentConfig({ packages: { apt: ['jq=1.6'], pip: ['six==1.16.0'], npm: ['typescript@5.7.2'] }, setup_script: 'echo ok', startup_script: 'echo hi' });
+    eq(base.packages.apt[0], 'jq=1.6', 'apt version spec retained'); eq(base.packages.pip[0], 'six==1.16.0', 'pip spec retained'); eq(base.packages.npm[0], 'typescript@5.7.2', 'npm spec retained');
+    const partial: any = normalizeEnvironmentConfig({ startup_script: 'changed' }, base); eq(partial.setup_script, 'echo ok', 'partial update retains setup'); eq(partial.startup_script, 'changed', 'partial update replaces startup'); eq(partial.packages.pip[0], 'six==1.16.0', 'partial update retains packages');
+    const bad = (cfg: any, label: string, needle: string): void => { let error: any; try { normalizeEnvironmentConfig(cfg); } catch (e: any) { error = e; } expect(error?.code === 'invalid_environment_config' && String(error.message).includes(needle), label + ' rejected: ' + String(error?.message)); };
+    bad({ type: 'self_hosted' }, 'self_hosted', 'self_hosted'); bad({ packages: { apt: ['--option=bad'] } }, 'option-like package', '无效'); bad({ packages: { pip: Array.from({ length: 129 }, (_, i) => 'pkg' + i) } }, 'package count', '最多'); bad({ setup_script: 'x'.repeat(65537) }, 'oversized setup', '64 KB'); bad({ packages: { cargo: ['serde'] } }, 'reserved cargo', '保留');
+  });
+
+  await check('Environment packages, setup_script and startup_script run once per sandbox start; same container skips, rebuilt sandbox repeats', async () => {
+    const s = makeSession('runtime environment lifecycle');
+    const setupScript = ['set -eu', 'cd /data', '[ "$(pwd -P)" = "/data" ]', "n=$(cat setup-count.txt 2>/dev/null || echo 0)", 'echo $((n+1)) > setup-count.txt', 'nohup sleep 45 </dev/null >/dev/null 2>&1 &', 'echo SETUP_SCRIPT_STDOUT_OK'].join('\n');
+    const startupScript = ['set -eu', 'cd /data', "n=$(cat startup-count.txt 2>/dev/null || echo 0)", 'echo $((n+1)) > startup-count.txt', "nohup sh -c 'echo STARTUP_BG_OK; sleep 60' </dev/null >/tmp/yc-startup-daemon.log 2>&1 &", 'echo $! > /tmp/yc-startup-daemon.pid'].join('\n');
+    configureEnv(s, { packages: { type: 'packages', apt: [], pip: ['six==1.16.0'], npm: [] }, setup_script: setupScript, startup_script: startupScript });
+    const probe = "set -e\nprintf 'SETUP_COUNT='; cat /data/setup-count.txt\nprintf 'STARTUP_COUNT='; cat /data/startup-count.txt\npython3 -c 'import six; print(\"SIX_VERSION=\" + six.__version__)'\nps -o pid=,uid=,args= -p \"$(cat /tmp/yc-startup-daemon.pid)\" | grep -q \'[s]leep 60\'\ncat /tmp/yc-startup-daemon.log\ncd /workspace && test \"$(readlink -f /workspace)\" = /data && test \"$(pwd -P)\" = /data && echo DATA_ALIAS_OK\nif ps -eo args= | grep -q '[s]leep 45'; then echo SETUP_BACKGROUND_SURVIVED; exit 1; fi\necho ENV_READY";
+    const runProbe = async (turn: string, label: string): Promise<{ text: string; events: any[] }> => {
+      const events: any[] = []; const gw = new FakeGateway((index) => index === 0 ? { credits: 0.1, toolCalls: [call('envprobe_' + turn, 'Bash', { command: probe })] } : { delta: 'ENV_DONE_' + label, credits: 0.1 });
+      await gw.start();
+      const outcome = await runSandboxRuntime({ sessionId: s.id, workspaceId: 'ws_local', turnId: 'turn_' + turn, boundSkills: [], basePrompt: BASE, modelKey: MODEL_KEY, memories: [], history: [{ role: 'user', content: 'probe environment' }],
+        tools, maxSteps: 4, timeoutMs: 20000, budget: { cap: 100, spentBefore: 0 }, gateway: { url: gw.url, token: gw.token }, startedAt: new Date().toISOString(), signal: new AbortController().signal, onEvent: e => events.push(e) });
+      eq(outcome.stop_reason, 'end_turn', label + ' outcome'); eq(outcome.failure, undefined, label + ' no failure'); eq(gw.requests.length, 2, label + ' two model calls'); return { text: String(toolResult(events, 'envprobe_' + turn).text), events };
+    };
+    const first = await runProbe('first', 'first'); const ft = first.text;
+    for (const expected of ['SETUP_COUNT=1', 'STARTUP_COUNT=1', 'SIX_VERSION=1.16.0', 'STARTUP_BG_OK', 'DATA_ALIAS_OK', 'ENV_READY']) expect(ft.includes(expected), 'first turn includes ' + expected + ': ' + ft);
+    expect(!ft.includes('SETUP_BACKGROUND_SURVIVED'), 'setup background was cleaned: ' + ft);
+    eq(fs.readFileSync(path.join(workspaceDir(s.id), 'setup-count.txt'), 'utf8').trim(), '1', 'host mirror has setup output');
+    eq(fs.readFileSync(path.join(workspaceDir(s.id), 'startup-count.txt'), 'utf8').trim(), '1', 'host mirror has startup output');
+    const again = await prepareSandboxEnvironment(s.id, sandboxName(s.id)); eq(again.setup_ran, false, 'same container does not rerun setup'); eq(again.startup_ran, false, 'same container does not rerun startup'); eq(again.notices.length, 0, 'successful environment has no notices');
+    const second = await runProbe('second', 'second'); expect(second.text.includes('SETUP_COUNT=1') && second.text.includes('STARTUP_COUNT=1') && second.text.includes('STARTUP_BG_OK'), 'second turn reuses counted setup/startup and running service: ' + second.text);
+    // Removing the container keeps the named /data volume but discards tmpfs completion markers. The next turn must rebuild and rerun Environment preparation before the model/tool starts.
+    await removeSandbox(s.id);
+    const third = await runProbe('third', 'third');
+    for (const expected of ['SETUP_COUNT=2', 'STARTUP_COUNT=2', 'SIX_VERSION=1.16.0', 'STARTUP_BG_OK', 'ENV_READY']) expect(third.text.includes(expected), 'rebuilt turn includes ' + expected + ': ' + third.text);
+    const leaked = execFileSync('docker', ['exec', sandboxName(s.id), 'sh', '-c', "ps -eo uid=,args= | grep '[s]leep 45' || true"], { encoding: 'utf8' }).trim(); eq(leaked, '', 'setup background child remains absent after rebuild');
+  });
+
+  await check('Environment setup failure stops before any model request with exit code and stderr', async () => {
+    const s = makeSession('runtime setup failure'); configureEnv(s, { setup_script: 'echo SETUP_STDERR_MARKER >&2\nexit 5', startup_script: 'echo SHOULD_NOT_RUN' });
+    const events: any[] = []; const gw = new FakeGateway(() => ({ content: 'MUST_NOT_REACH_MODEL', credits: 0.1 })); await gw.start();
+    const outcome = await runSandboxRuntime({ sessionId: s.id, workspaceId: 'ws_local', turnId: 'turn_setup_failure', boundSkills: [], basePrompt: BASE, modelKey: MODEL_KEY, memories: [], history: [{ role: 'user', content: 'setup will fail' }], tools, maxSteps: 2, timeoutMs: 15000, budget: { cap: 100, spentBefore: 0 }, gateway: { url: gw.url, token: gw.token }, startedAt: new Date().toISOString(), signal: new AbortController().signal, onEvent: e => events.push(e) });
+    eq(outcome.stop_reason, 'error', 'setup failure stops runtime'); eq(outcome.failure?.type, 'environment_setup_failed_error', 'structured setup failure type'); const msg = String(outcome.failure?.message); expect(msg.includes('exit code 5') && msg.includes('SETUP_STDERR_MARKER'), 'failure includes exit code and stderr: ' + msg); eq(gw.requests.length, 0, 'setup failure makes no model request'); eq(events.length, 0, 'failed setup never starts Runtime streaming');
+  });
+
+  await check('Environment startup failure is non-blocking, reported once as a notice, and not retried in the same sandbox start', async () => {
+    const s = makeSession('runtime startup failure'); configureEnv(s, { setup_script: 'echo setup-pass > setup-pass.txt', startup_script: 'echo STARTUP_STDERR_TAG >&2\nexit 7' });
+    const firstEvents: any[] = []; const gw1 = new FakeGateway(() => ({ content: 'STARTUP_FAILURE_TURN_COMPLETED', credits: 0.1 })); await gw1.start();
+    const opts = { sessionId: s.id, workspaceId: 'ws_local', boundSkills: [], basePrompt: BASE, modelKey: MODEL_KEY, memories: [], history: [{ role: 'user', content: 'continue despite startup failure' }], tools, maxSteps: 2, timeoutMs: 15000, budget: { cap: 100, spentBefore: 0 }, startedAt: new Date().toISOString(), signal: new AbortController().signal };
+    const first = await runSandboxRuntime({ ...opts, turnId: 'turn_startup_failure_1', gateway: { url: gw1.url, token: gw1.token }, onEvent: e => firstEvents.push(e) });
+    eq(first.stop_reason, 'end_turn', 'startup failure does not stop model turn'); eq(gw1.requests.length, 1, 'model request proceeds after startup failure'); const sys = sysOf(gw1.requests[0]);
+    expect(sys.includes('沙箱环境启动提示') && sys.includes('STARTUP_STDERR_TAG') && sys.includes('exit code 7') && sys.includes('本次启动不会重试'), 'Runtime receives structured startup notice: ' + sys.slice(-700));
+    const notices = firstEvents.filter(e => e.type === 'environment_error'); eq(notices.length, 1, 'one startup failure event'); eq(notices[0].error_type, 'environment_startup_failed_error', 'startup failed error type'); expect(String(notices[0].message).includes('STARTUP_STDERR_TAG'), 'event carries stderr tail');
+    eq(fs.readFileSync(path.join(workspaceDir(s.id), 'setup-pass.txt'), 'utf8').trim(), 'setup-pass', 'setup succeeded before startup failure');
+    const again = await prepareSandboxEnvironment(s.id, sandboxName(s.id)); eq(again.setup_ran, false, 'failed startup does not rerun setup'); eq(again.startup_ran, false, 'failed startup is not retried on next turn/preparation'); eq(again.startupFailure, undefined, 'no repeated startup failure');
+    const secondEvents: any[] = []; const gw2 = new FakeGateway(() => ({ content: 'SECOND_TURN_NO_REPEATED_NOTICE', credits: 0.1 })); await gw2.start();
+    const second = await runSandboxRuntime({ ...opts, turnId: 'turn_startup_failure_2', gateway: { url: gw2.url, token: gw2.token }, onEvent: e => secondEvents.push(e) });
+    eq(second.stop_reason, 'end_turn', 'second turn completes'); expect(!sysOf(gw2.requests[0]).includes('STARTUP_STDERR_TAG'), 'second model turn has no repeated startup notice'); eq(secondEvents.filter(e => e.type === 'environment_error').length, 0, 'second turn emits no repeated startup failure');
   });
 } finally {
   for (const g of gatewayServers) { try { await g.stop(); } catch {} }

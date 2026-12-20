@@ -1,6 +1,6 @@
 # 开发时间线与版本演进
 
-> 2026-12-20 · v2.4.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-20 · v2.5.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
@@ -19,9 +19,10 @@
 | 12-20 03:08 | `c809d9a` | v2.2.0 系统可观测 | 最前请求日志中间件、关联 x-request-id、JSONL 有界扫描、overview/logs API、/live /ready、运行/队列/用量/Webhook/进程聚合、控制台 `/observability` 与 15m–24h 窗口、移动/1440 布局、25 测试、真 UI 搜索 request_id、24h 口径错误实证修复 |
 | 12-20 03:15 之后 | `f8df102` 及 Select 自查提交 | 文档统一归档与 UI 补录 | 旧文档迁入 archive/，建立 guide/design/architecture/reference/verification/operations/history/decisions/篇目地图、13 张原创 SVG+PNG 图、`pnpm docs:check/diagrams`；随后 8 个原生下拉替换为自绘 Select，修移动端截断/观测表横挤并留 axe/390 证据 |
 | 12-20 04:06 之后 | 本轮 v2.3.0 提交（见 `git log -1`） | 版本化 Skills 与按需激活 | SQLite 不可变 ZIP 版本快照、multipart 发布/下载/启停、兼容旧平铺物化、Agent 绑定校验；Runner 首轮列名称/描述、模型调用 `Skill` 才激活正文。真实首次跑失败暴露双重编码快照，修后新会话两轮真跑总 0.10 credits；25+9=34 测试、99 模块、最终技能库截图与 axe；见 [ADR-0016](../decisions/0016-versioned-skills.md) 与[增量验收](../verification/acceptance-report.md) |
-| 12-20 14:06 之后 | v2.4.0 提交（见 `git log -1 --oneline`） | 沙箱中心化云 Agent Runtime | 纯 Node Runtime、宿主 Model Gateway（真实 provider key 不下发）与每轮短期 capability、supervisor NDJSON 监督、只读根容器 + named volume、六个文件/命令工具与按需 Skill 只读安装均进入每会话 Docker；容器 revision4/实例清理；真实 Docker 4 项与脚本化网关；真实三轮 0.67 credits、升级重启后第三轮恢复并追加 834B proof；101 模块、38 测试、ADR-0017 与[增量验收](../verification/acceptance-report.md) |
+| 12-20 14:06 之后 | `371da35` | v2.4.0 沙箱中心化云 Agent Runtime | 纯 Node Runtime、宿主 Model Gateway（真实 provider key 不下发）与每轮短期 capability、supervisor NDJSON 监督、只读根容器 + named volume、六个文件/命令工具与按需 Skill 只读安装均进入每会话 Docker；容器 revision4/实例清理；真实 Docker 4 项与脚本化网关；真实三轮 0.67 credits、升级重启后第三轮恢复并追加 834B proof；101 模块、38 测试、ADR-0017 |
+| 12-20 15:10 前后 | v2.5.0 提交（见 `git log -1 --oneline`） | Environment 配置与生命周期对齐 | 对照官方公开 Environment 文档实现 cloud `config.packages`（apt/pip/npm）、`setup_script`≤64KiB 一次初始化、`startup_script`每次沙箱启动执行；`/data` canonical、`/workspace` 别名，revision5 根可写支持装包，Runtime root / 环境脚本与常驻服务 uid1001 / 工具 uid1000；setup 失败阻断无模型、startup 失败仅提示且本次不重试。真实 Docker 自动 4 个新用例（总计 8/42），live `sess_614ca8c38db738dfae97b6e6`/`env_6be5cc7efe0d2261873bf680` pip six：三轮 14 次模型调用、12 次工具、0 错误、0.80 credits；第二轮同容器 setup/startup 跳过，删容器重建第三轮重新 pip/setup/startup，卷保留前三轮 `/data` 文件，103 模块，ADR-0018 与[验收](../verification/acceptance-report.md) |
 
-**版本事实**：v2.4.0 当前 `/api/health`、控制台侧栏与登录页徽标同步 v2.4；自动化入口为 **38 项测试**（25 契约+9 Skill 逻辑+4 真实 Docker Runtime）、101 个 TS/TSX 模块（Runtime 为 `sandbox/runtime/agent-runtime.mjs`）。文档中 v1.0 的“17 项测试/4 agents/4 sessions”、v2.2 的“25 测试/5 agents/6 sessions/30 calls/3.88 credits”都是当时快照；本轮真实 feat 运行新增一个 Agent 与两次会话尝试、消耗 0.24 credits，但当前累计数和会话状态请读 live `/api/health`、控制台或 DB，不把快照文档当遥测。
+**版本事实**：v2.5.0 当前 `/api/health`、控制台侧栏与登录页徽标同步 v2.5；自动化入口为 **42 项测试**（25 契约+9 Skill 逻辑+8 项 Runtime 套件：7 项真实 Docker 场景+1 项纯配置校验）、103 个 TS/TSX 模块（Runtime 为 `sandbox/runtime/agent-runtime.mjs`），架构守卫 103 节点、0 环、0 层违规；`/api/health/ready` 报告 database/request_log ok。v2.3 的 34 测试/99 模块、v2.4 的 38 测试/101 模块以及更早的 v1.0/v2.2 数字都是当时快照；v2.5 真实验收另花 0.80 credits、新增 1 Agent、1 Session、1 Environment，但当前累计数、预算与会话状态必须读 live `/api/health`、控制台或 DB，不把快照文档当遥测。
 
 ## 2. 每一轮怎么来的（不是纯技术：产品判断也在里面）
 
@@ -46,5 +47,6 @@
 | 启用中的技能开关读屏名称仍说“启用 X”；页面徽标仍展示旧 v2.2 | 最终界面真实 DOM/axe 自查 | 开关名称随状态改为“停用 X”/“启用 X”，徽标同步 v2.3；重建后截图与 axe 重新采集，不沿用 old build 截图 | [最终证据](../evidence/v2.3.0-skills-library.png) |
 | Docker 资产安装与 Runtime 启动曾失败 | v2.4 真 Docker 集成运行观察 | SQLite BLOB 以 Uint8Array 读出导致解压复制失败→`Buffer.from`；只读根不能写 tmpfs→tar 经 stdin 解包到 `/opt/yangcloud`；supervisor 漏写 init 帧使 Runtime 等待→spawn 后写 NDJSON init；`timeout` 与不可杀组进程→直接按进程组取消并由宿主清场，保留最小 KILL 能力 | [ADR-0017](../decisions/0017-sandbox-centered-runtime.md)、[运行时流程](../architecture/runtime-flows.md) |
 | 沙箱清理曾在活跃会话升级重启后误删运行容器 | 真实三轮间重启发现容器消失；仍保留 named volume 与宿主投影 | 容器标签加入宿主实例域，清理只回收本实例的过期/归档/无会话容器；重启后真实第三轮重建容器，读取旧 proof、追加恢复标记并同步宿主 | [真实恢复证据](../evidence/v2.4.0-real-recovery.json)、[验收报告](../verification/acceptance-report.md) |
+| Environment 脚本/包“看似成功”但实际没有执行；脚本权限与清理身份冲突 | v2.5 真 Docker 集成调试：输入脚本文本后 DB 行正常却没有产物；root 扫 uid1000 environ 得 Permission denied | `docker exec` stdin 必须加 `-i`；Environment 脚本、setup/startup 进程与成功常驻服务专用 uid1001，工具 uid1000，可信 Runtime root；避免把成功 startup 的 daemon 当工具残留清理，失败/超时只按 uid1001 清进程。真实验收：pip six 1.16.0、两轮计数 `setup,startup`、重建后四行且后台 daemon 新 PID | [ADR-0018](../decisions/0018-environment-lifecycle.md)、[真实证据](../evidence/v2.5.0-real-environment-lifecycle.json) |
 
 尚未修复的边界不藏在本历史里：列在[路线与边界](./roadmap-and-limits.md)并保持验收“未验证/未做”的描述。本时间线只记录版本事实和关键纠正；细的逐轮长记录在 [v1.0 开发日志](../archive/v1.0/06-DEVELOPMENT-LOG.md)、[v2.1 生产记录](../archive/v2.1-production.md) 与各 ADR。

@@ -1,0 +1,1241 @@
+{
+  "schema": "yangcloud.v2.5.0.real-environment-lifecycle/1",
+  "recorded_at": "2026-12-20T07:05:51.547Z",
+  "scope": "Single-machine self-hosted real-Docker acceptance of Official Environment lifecycle using OpenCode Go deepseek-v4.1-flash through the host Model Gateway. Scripted strict assertions live in tests/runtime.test.ts; this file is a real-provider representative run, not proof for every provider or every failure mode.",
+  "provider_model": "opencode-go:deepseek-v4.1-flash",
+  "agent": {
+    "id": "agent_dc05679f9e99e9140606f590",
+    "name": "Environment 生命周期验收 Agent v2.5"
+  },
+  "environment": {
+    "id": "env_6be5cc7efe0d2261873bf680",
+    "type": "environment",
+    "name": "Environment 对齐 · 真实生命周期 2.5",
+    "description": "v2.5.0 真实验收：pip 安装、/data 初始化与每次启动的 startup_script。",
+    "image": "yangcloud-sandbox:latest",
+    "cpu": 0.5,
+    "memory_mb": 1024,
+    "network": "enabled",
+    "timeout_s": 90,
+    "is_default": false,
+    "archived_at": null,
+    "last_used_at": null,
+    "created_at": "2026-12-20T07:00:18.221Z",
+    "updated_at": "2026-12-20T07:00:18.221Z",
+    "config": {
+      "type": "cloud",
+      "packages": {
+        "type": "packages",
+        "apt": [],
+        "npm": [],
+        "pip": [
+          "six==1.16.0"
+        ],
+        "cargo": [],
+        "gem": [],
+        "go": []
+      },
+      "setup_script": "set -eu\nprintf 'setup\\n' >> /data/env-run-log.txt\npython3 -c \"import six; open('/data/six-version.txt','w').write(six.__version__)\"\nprintf 'ready\\n' > /data/setup-ready.txt",
+      "startup_script": "set -eu\nprintf 'startup\\n' >> /data/env-run-log.txt\nprintf 'started from %s\\n' \"$PWD\" > /data/startup-proof.txt\nnohup sh -c 'echo STARTUP_DAEMON_OK > /data/startup-daemon.txt; sleep 300' >/dev/null 2>&1 &"
+    }
+  },
+  "session": {
+    "id": "sess_614ca8c38db738dfae97b6e6",
+    "type": "session",
+    "agent": {
+      "id": "agent_dc05679f9e99e9140606f590",
+      "type": "agent",
+      "version": 1,
+      "name": "Environment 生命周期验收 Agent v2.5",
+      "description": "受控实机验收：真实 Environment 包安装、setup/startup 与 /data 恢复。",
+      "model": {
+        "id": "opencode-go:deepseek-v4.1-flash",
+        "effective_context_window": 1000000
+      },
+      "system": "你是 YangCloud 云沙箱实机验收助手。必须使用工具查看真实系统与文件；只报告实际观察结果，不编造执行输出。不要手动修改 setup/startup 日志或脚本；只有用户明确要求时才写指定 proof 文件。",
+      "tools": [
+        {
+          "type": "agent_toolset_20260401",
+          "enabled_tools": [
+            "Bash",
+            "Read",
+            "Write",
+            "Edit",
+            "Glob",
+            "Grep"
+          ]
+        }
+      ],
+      "skills": [],
+      "mcp_servers": []
+    },
+    "environment_id": "env_6be5cc7efe0d2261873bf680",
+    "title": "v2.5.0 Environment 生命周期真实验收",
+    "status": "idle",
+    "metadata": {
+      "suite": "v2.5.0-environment-live-acceptance"
+    },
+    "resources": [],
+    "vault_ids": [],
+    "deployment_id": null,
+    "outcome_evaluations": [],
+    "stats": {
+      "active_seconds": 55,
+      "duration_seconds": 172
+    },
+    "environment_variables": {},
+    "archived_at": null,
+    "created_at": "2026-12-20T07:02:36.763Z",
+    "updated_at": "2026-12-20T07:05:20.550Z",
+    "usage": {
+      "model_credits": 0.8,
+      "sandbox_runtime_credits": 0,
+      "tool_credits": {},
+      "total_credits": 0.8
+    },
+    "stop_reason": {
+      "type": "end_turn"
+    },
+    "memory_store_id": null,
+    "budget": {
+      "type": "limit",
+      "max_credit_cost": "2.00"
+    },
+    "last_message_at": "2026-12-20T07:05:20.550Z",
+    "input_tokens": 52501,
+    "output_tokens": 2880,
+    "_ui": {
+      "model_key": "opencode-go:deepseek-v4.1-flash",
+      "model_name": "DeepSeek V4.1 Flash 1214",
+      "provider_name": "OpenCode Go",
+      "color": "emerald",
+      "icon": "bot",
+      "agent_name": "Environment 生命周期验收 Agent v2.5",
+      "active_seconds_raw": 55
+    }
+  },
+  "totals": {
+    "turns": 3,
+    "events": 76,
+    "credits": 0.8,
+    "model_requests": 14,
+    "tools": [
+      "Bash",
+      "Write",
+      "Read",
+      "Bash",
+      "Read",
+      "Edit",
+      "Read",
+      "Read",
+      "Bash",
+      "Read",
+      "Edit",
+      "Read"
+    ],
+    "tool_errors": 0,
+    "provider_or_session_error_events": 0
+  },
+  "rounds": [
+    {
+      "event_range": {
+        "from_index": 1,
+        "to_index": 21,
+        "first_id": "evt_c390a86f5441dc25610b532d347ad184",
+        "last_id": "evt_3e159a098a8a73b839fc1ad4e56522c5"
+      },
+      "event_count": 21,
+      "model_requests": [
+        {
+          "event_id": "evt_2a0a6b990f0d3e8dea42f887529cd79d",
+          "model_request_start_id": "evt_a8f7bb18d8c0fc5d59ff14ad36f52b9b",
+          "is_error": false,
+          "credits": 0.03
+        },
+        {
+          "event_id": "evt_884a30c46357ce4af64f4b396ed5c31e",
+          "model_request_start_id": "evt_99eed74fa1dd606f781c166c30404389",
+          "is_error": false,
+          "credits": 0.01
+        },
+        {
+          "event_id": "evt_4138eb7e3e6351ed4bf34621438b295a",
+          "model_request_start_id": "evt_a7963b9e7ae0cd322c91ecdbfa944eb6",
+          "is_error": false,
+          "credits": 0.01
+        },
+        {
+          "event_id": "evt_deabf324a0262e22bd2f90a9ea569ea1",
+          "model_request_start_id": "evt_8f240e586e009f33c694c5b0a87c18b2",
+          "is_error": false,
+          "credits": 0.05
+        }
+      ],
+      "tools": [
+        {
+          "tool_use_event_id": "evt_b0bddb149012c9f3eb7c9e3fc9a9e8ac",
+          "name": "Bash",
+          "input": {
+            "command": "id -u; pwd; pwd -P; readlink -f /workspace; python3 -c \"import six; print('SIX='+six.__version__)\"; printf 'LOG:\\n'; cat /data/env-run-log.txt; printf 'SIXFILE:\\n'; cat /data/six-version.txt; printf 'SETUPDONE:\\n'; cat /data/setup-ready.txt; printf 'STARTUP:\\n'; cat /data/startup-proof.txt; printf 'DAEMON:\\n'; cat /data/startup-daemon.txt",
+            "description": "观察沙箱运行时与日志文件"
+          },
+          "evaluated_permission": "allow",
+          "tool_result_event_id": "evt_5b15148487461bbad1f418fa32e0eceb",
+          "is_error": false,
+          "result": [
+            {
+              "type": "text",
+              "text": "1000\n/data\n/data\n/data\nSIX=1.16.0\nLOG:\nsetup\nstartup\nSIXFILE:\n1.16.0SETUPDONE:\nready\nSTARTUP:\nstarted from /data\nDAEMON:\nSTARTUP_DAEMON_OK\n"
+            }
+          ]
+        },
+        {
+          "tool_use_event_id": "evt_49434c57a5e14aa69b71e5b072cfa525",
+          "name": "Write",
+          "input": {
+            "content": "# ENVRUN25_ROUND1_5D8C\n# Round 1\n\n## 实机观察结果\n\n- uid (id -u): 1000\n- pwd: /data\n- pwd -P: /data\n- readlink -f /workspace: /data\n- SIX 版本 (python3 -c \"import six; print('SIX='+six.__version__)\"): SIX=1.16.0\n\n## /data/env-run-log.txt 全文\n\n```\nsetup\nstartup\n```\n\n## /data/six-version.txt\n\n```\n1.16.0\n```\n\n## /data/setup-ready.txt\n\n```\nready\n```\n\n## /data/startup-proof.txt\n\n```\nstarted from /data\n```\n\n## /data/startup-daemon.txt\n\n```\nSTARTUP_DAEMON_OK\n```\n",
+            "file_path": "/data/runtime-proof-env25.md"
+          },
+          "evaluated_permission": "allow",
+          "tool_result_event_id": "evt_a572922379e04fcd3a22ca7fc6ed8248",
+          "is_error": false,
+          "result": [
+            {
+              "type": "text",
+              "text": "已写入 runtime-proof-env25.md（471 bytes）"
+            }
+          ]
+        },
+        {
+          "tool_use_event_id": "evt_aa4808ac36c379c07d792c4955c97ee2",
+          "name": "Read",
+          "input": {
+            "file_path": "/data/runtime-proof-env25.md"
+          },
+          "evaluated_permission": "allow",
+          "tool_result_event_id": "evt_9fb01124ca1f15de210566681fca0fbd",
+          "is_error": false,
+          "result": [
+            {
+              "type": "text",
+              "text": "   1  # ENVRUN25_ROUND1_5D8C\n   2  # Round 1\n   3  \n   4  ## 实机观察结果\n   5  \n   6  - uid (id -u): 1000\n   7  - pwd: /data\n   8  - pwd -P: /data\n   9  - readlink -f /workspace: /data\n  10  - SIX 版本 (python3 -c \"import six; print('SIX='+six.__version__)\"): SIX=1.16.0\n  11  \n  12  ## /data/env-run-log.txt 全文\n  13  \n  14  ```\n  15  setup\n  16  startup\n  17  ```\n  18  \n  19  ## /data/six-version.txt\n  20  \n  21  ```\n  22  1.16.0\n  23  ```\n  24  \n  25  ## /data/setup-ready.txt\n  26  \n  27  ```\n  28  ready\n  29  ```\n  30  \n  31  ## /data/startup-proof.txt\n  32  \n  33  ```\n  34  started from /data\n  35  ```\n  36  \n  37  ## /data/startup-daemon.txt\n  38  \n  39  ```\n  40  STARTUP_DAEMON_OK\n  41  ```"
+            }
+          ]
+        }
+      ],
+      "assistant_messages": [
+        {
+          "event_id": "evt_122012a9816f90d1c0c6eba497736c2c",
+          "content": [
+            {
+              "type": "text",
+              "text": "第 1 轮实机观察完成：\n\n- **uid**：`id -u` 输出 `1000`；`pwd` 和 `pwd -P` 都输出 `/data`，`readlink -f /workspace` 的结果也是 `/data`。\n- **six 版本**：`SIX=1.16.0`，与 `/data/six-version.txt` 的内容 `1.16.0` 一致。\n- **env-run-log 内容**：共两行，依次为 `setup` 和 `startup`。\n- **其他日志文件**：`setup-ready.txt` 的内容是 `ready`，`startup-proof.txt` 的内容是 `started from /data`，`startup-daemon.txt` 的内容是 `STARTUP_DAEMON_OK`；这些文件都存在，没有缺失。\n- **proof 文件**：`/data/runtime-proof-env25.md` 已经写入并已回读确认，文件大小为 471 bytes；开头两行是唯一标记 `ENVRUN25_ROUND1_5D8C` 和 `Round 1`，文中记录的各项值均来自实机输出。"
+            }
+          ]
+        }
+      ],
+      "terminal_events": [
+        {
+          "id": "evt_e754cde3bfc08bb2d79033e7a451652a",
+          "type": "session.usage"
+        },
+        {
+          "id": "evt_3e159a098a8a73b839fc1ad4e56522c5",
+          "type": "session.status_idle",
+          "stop_reason": {
+            "type": "end_turn"
+          }
+        }
+      ]
+    },
+    {
+      "event_range": {
+        "from_index": 22,
+        "to_index": 51,
+        "first_id": "evt_2f71869b0f7b4880870bc9be46db02c8",
+        "last_id": "evt_d110f1aa86d61e6fff6b96e9943e2723"
+      },
+      "event_count": 30,
+      "model_requests": [
+        {
+          "event_id": "evt_b3f0abdab629f29ccd900b33c7fad0ae",
+          "model_request_start_id": "evt_8fb4409697874ebb01018ae39dacf6ad",
+          "is_error": false,
+          "credits": 0.05
+        },
+        {
+          "event_id": "evt_c13077ca42ae9e59d41c97f3561c45b5",
+          "model_request_start_id": "evt_c92c852d63bd76d14d6d487cf3d9f678",
+          "is_error": false,
+          "credits": 0.05
+        },
+        {
+          "event_id": "evt_f68ba3d75fb3f2e12bd9d328caf7e37e",
+          "model_request_start_id": "evt_06bac2a5e5d32a0a32eeb244e6b74595",
+          "is_error": false,
+          "credits": 0.06
+        },
+        {
+          "event_id": "evt_f06d00b6cf82dec30adf336610c90840",
+          "model_request_start_id": "evt_3e32de09dfb8659e03207ed01e0a59c3",
+          "is_error": false,
+          "credits": 0
+        },
+        {
+          "event_id": "evt_498ba9e8b5c417819e334de4ed2a0fc0",
+          "model_request_start_id": "evt_95ef238c6fb829d3084b2530f799074a",
+          "is_error": false,
+          "credits": 0.06
+        },
+        {
+          "event_id": "evt_c9a99ae36a9b92061e350e9d79f74a09",
+          "model_request_start_id": "evt_5e51fa61f0f3cc24f33175ddd559a0dd",
+          "is_error": false,
+          "credits": 0.08
+        }
+      ],
+      "tools": [
+        {
+          "tool_use_event_id": "evt_e53d9efcb7494a8ca5646ac2e1032361",
+          "name": "Bash",
+          "input": {
+            "command": "printf 'UID='; id -u; printf 'PWD='; pwd; printf 'LOG:\\n'; cat /data/env-run-log.txt; printf 'LOG_LINES='; wc -l < /data/env-run-log.txt; printf 'SIX='; python3 -c \"import six; print(six.__version__)\"; printf 'SIXFILE='; cat /data/six-version.txt; printf 'STARTUP='; cat /data/startup-proof.txt; printf 'DAEMON='; cat /data/startup-daemon.txt; printf 'ENV_PROCS:\\n'; ps -o pid=,uid=,args= -u 1001",
+            "description": "读取第 2 轮实机证据"
+          },
+          "evaluated_permission": "allow",
+          "tool_result_event_id": "evt_e6b9861a9233ac9c1d5c659341b62b5a",
+          "is_error": false,
+          "result": [
+            {
+              "type": "text",
+              "text": "UID=1000\nPWD=/data\nLOG:\nsetup\nstartup\nLOG_LINES=2\nSIX=1.16.0\nSIXFILE=1.16.0STARTUP=started from /data\nDAEMON=STARTUP_DAEMON_OK\nENV_PROCS:\n  141  1001 sh -c echo STARTUP_DAEMON_OK > /data/startup-daemon.txt; sleep 300\n  142  1001 sleep 300\n"
+            }
+          ]
+        },
+        {
+          "tool_use_event_id": "evt_5236197f156346f97e25e5928bc761e5",
+          "name": "Read",
+          "input": {
+            "file_path": "/data/runtime-proof-env25.md"
+          },
+          "evaluated_permission": "allow",
+          "tool_result_event_id": "evt_49af4b51e7d46b9aa9b7972d5431cf24",
+          "is_error": false,
+          "result": [
+            {
+              "type": "text",
+              "text": "   1  # ENVRUN25_ROUND1_5D8C\n   2  # Round 1\n   3  \n   4  ## 实机观察结果\n   5  \n   6  - uid (id -u): 1000\n   7  - pwd: /data\n   8  - pwd -P: /data\n   9  - readlink -f /workspace: /data\n  10  - SIX 版本 (python3 -c \"import six; print('SIX='+six.__version__)\"): SIX=1.16.0\n  11  \n  12  ## /data/env-run-log.txt 全文\n  13  \n  14  ```\n  15  setup\n  16  startup\n  17  ```\n  18  \n  19  ## /data/six-version.txt\n  20  \n  21  ```\n  22  1.16.0\n  23  ```\n  24  \n  25  ## /data/setup-ready.txt\n  26  \n  27  ```\n  28  ready\n  29  ```\n  30  \n  31  ## /data/startup-proof.txt\n  32  \n  33  ```\n  34  started from /data\n  35  ```\n  36  \n  37  ## /data/startup-daemon.txt\n  38  \n  39  ```\n  40  STARTUP_DAEMON_OK\n  41  ```"
+            }
+          ]
+        },
+        {
+          "tool_use_event_id": "evt_55db18bc6a60765248362d4b5f8c7e29",
+          "name": "Edit",
+          "input": {
+            "file_path": "/data/runtime-proof-env25.md",
+            "new_string": "# Round 1\n# ENVRUN25_ROUND2_SAME_CONTAINER_4F7A · Round 2",
+            "old_string": "# Round 1"
+          },
+          "evaluated_permission": "allow",
+          "tool_result_event_id": "evt_271cc2424d119ad5caed3e595ac9eb58",
+          "is_error": false,
+          "result": [
+            {
+              "type": "text",
+              "text": "已编辑 runtime-proof-env25.md（替换 1 处）"
+            }
+          ]
+        },
+        {
+          "tool_use_event_id": "evt_c8480fcbb11a086ff32a21c17a1d4b8f",
+          "name": "Read",
+          "input": {
+            "file_path": "/data/runtime-proof-env25.md",
+            "limit": 10
+          },
+          "evaluated_permission": "allow",
+          "tool_result_event_id": "evt_d221402ba001979b7b48e2c27afa50fa",
+          "is_error": false,
+          "result": [
+            {
+              "type": "text",
+              "text": "   1  # ENVRUN25_ROUND1_5D8C\n   2  # Round 1\n   3  # ENVRUN25_ROUND2_SAME_CONTAINER_4F7A · Round 2\n   4  \n   5  ## 实机观察结果\n   6  \n   7  - uid (id -u): 1000\n   8  - pwd: /data\n   9  - pwd -P: /data\n  10  - readlink -f /workspace: /data"
+            }
+          ]
+        },
+        {
+          "tool_use_event_id": "evt_01a96421bf2dd1b750d7fa2a0257f3f7",
+          "name": "Read",
+          "input": {
+            "file_path": "/data/runtime-proof-env25.md",
+            "offset": 10,
+            "limit": 40
+          },
+          "evaluated_permission": "allow",
+          "tool_result_event_id": "evt_9a9eb7f00e0979efb1cf6ca0c580f562",
+          "is_error": false,
+          "result": [
+            {
+              "type": "text",
+              "text": "  10  - readlink -f /workspace: /data\n  11  - SIX 版本 (python3 -c \"import six; print('SIX='+six.__version__)\"): SIX=1.16.0\n  12  \n  13  ## /data/env-run-log.txt 全文\n  14  \n  15  ```\n  16  setup\n  17  startup\n  18  ```\n  19  \n  20  ## /data/six-version.txt\n  21  \n  22  ```\n  23  1.16.0\n  24  ```\n  25  \n  26  ## /data/setup-ready.txt\n  27  \n  28  ```\n  29  ready\n  30  ```\n  31  \n  32  ## /data/startup-proof.txt\n  33  \n  34  ```\n  35  started from /data\n  36  ```\n  37  \n  38  ## /data/startup-daemon.txt\n  39  \n  40  ```\n  41  STARTUP_DAEMON_OK\n  42  ```"
+            }
+          ]
+        }
+      ],
+      "assistant_messages": [
+        {
+          "event_id": "evt_10296c794e747b75ff3613f6647f5a83",
+          "content": [
+            {
+              "type": "text",
+              "text": "第 2 轮实机观察（同一容器、同一 Session）：\n\n- **uid 与 pwd**：当前 shell 为 `UID=1000`（root 账号下的默认用户），`PWD=/data`；six 仍为 `SIX=1.16.0`。\n- **env-run-log**：共 2 行，内容仍是 `setup`、`startup`，与第 1 轮一致，没有新增行。\n- **startup-proof**：`started from /data`；**daemon 标记**：`STARTUP_DAEMON_OK`。\n- **uid 1001 的进程**：共两个，`141 1001 sh -c echo STARTUP_DAEMON_OK > /data/startup-daemon.txt; sleep 300` 与 `142 1001 sleep 300`，即 startup 阶段以 1001 身份写 daemon 标记后持续 sleep 的后台进程，仍在运行，说明容器未被重建。\n- **proof 文件**：第 1 轮标记 `ENVRUN25_ROUND1_5D8C` 与全部原有事实均保留；Edit 精确替换 `# Round 1` 一处成功，已追加 `# ENVRUN25_ROUND2_SAME_CONTAINER_4F7A · Round 2`（现位于第 3 行）。"
+            }
+          ]
+        }
+      ],
+      "terminal_events": [
+        {
+          "id": "evt_b53c370b0b987e401a5a824f3275b1d7",
+          "type": "session.usage"
+        },
+        {
+          "id": "evt_d110f1aa86d61e6fff6b96e9943e2723",
+          "type": "session.status_idle",
+          "stop_reason": {
+            "type": "end_turn"
+          }
+        }
+      ]
+    },
+    {
+      "event_range": {
+        "from_index": 52,
+        "to_index": 76,
+        "first_id": "evt_8bc9762251303c5c226e47833e00aadf",
+        "last_id": "evt_d7de0ba483784fdd5844ee8ec9454018"
+      },
+      "event_count": 25,
+      "model_requests": [
+        {
+          "event_id": "evt_a0b85f352c0479c973b1773d227313e5",
+          "model_request_start_id": "evt_4560bfae345180df2f59e5d94f4e0d74",
+          "is_error": false,
+          "credits": 0.09
+        },
+        {
+          "event_id": "evt_62fc8ee5d6c9df5dadacddbf90ee6ab6",
+          "model_request_start_id": "evt_308316d77a65dcf3716fac40f761133f",
+          "is_error": false,
+          "credits": 0.09
+        },
+        {
+          "event_id": "evt_b322fab59e7e4f41d8a27bf674a1411a",
+          "model_request_start_id": "evt_d841268e5daf99411966c5c49fda1635",
+          "is_error": false,
+          "credits": 0.09
+        },
+        {
+          "event_id": "evt_4545505c624529d195b5346d577ee1d7",
+          "model_request_start_id": "evt_8ad224f57a8800fcaf679290f6e94dfe",
+          "is_error": false,
+          "credits": 0.13
+        }
+      ],
+      "tools": [
+        {
+          "tool_use_event_id": "evt_d7fa7efddfbd34c650ba0363286df2f4",
+          "name": "Bash",
+          "input": {
+            "command": "printf 'UID='; id -u; printf 'PWD='; pwd; printf 'LINKS='; readlink -f /workspace; printf 'SIX='; python3 -c \"import six; print(six.__version__)\"; printf 'LOG_LINES='; wc -l < /data/env-run-log.txt; printf 'LOG:\\n'; cat /data/env-run-log.txt; printf 'SIXFILE='; cat /data/six-version.txt; printf 'STARTUP='; cat /data/startup-proof.txt; printf 'DAEMON='; cat /data/startup-daemon.txt; printf 'ENV_PROCS:\\n'; ps -o pid=,uid=,args= -u 1001",
+            "description": "观察重建后沙箱状态与证据"
+          },
+          "evaluated_permission": "allow",
+          "tool_result_event_id": "evt_22061850e0545c081a862439ee167530",
+          "is_error": false,
+          "result": [
+            {
+              "type": "text",
+              "text": "UID=1000\nPWD=/data\nLINKS=/data\nSIX=1.16.0\nLOG_LINES=4\nLOG:\nsetup\nstartup\nsetup\nstartup\nSIXFILE=1.16.0STARTUP=started from /data\nDAEMON=STARTUP_DAEMON_OK\nENV_PROCS:\n  143  1001 sh -c echo STARTUP_DAEMON_OK > /data/startup-daemon.txt; sleep 300\n  144  1001 sleep 300\n"
+            }
+          ]
+        },
+        {
+          "tool_use_event_id": "evt_d3e974e88a274a78cbf046666eb4ef24",
+          "name": "Read",
+          "input": {
+            "file_path": "/data/runtime-proof-env25.md",
+            "limit": 15
+          },
+          "evaluated_permission": "allow",
+          "tool_result_event_id": "evt_f31524ab707b0d91471ed47a6027e206",
+          "is_error": false,
+          "result": [
+            {
+              "type": "text",
+              "text": "   1  # ENVRUN25_ROUND1_5D8C\n   2  # Round 1\n   3  # ENVRUN25_ROUND2_SAME_CONTAINER_4F7A · Round 2\n   4  \n   5  ## 实机观察结果\n   6  \n   7  - uid (id -u): 1000\n   8  - pwd: /data\n   9  - pwd -P: /data\n  10  - readlink -f /workspace: /data\n  11  - SIX 版本 (python3 -c \"import six; print('SIX='+six.__version__)\"): SIX=1.16.0\n  12  \n  13  ## /data/env-run-log.txt 全文\n  14  \n  15  ```"
+            }
+          ]
+        },
+        {
+          "tool_use_event_id": "evt_ade70d1f26e4b1b9acfdcf63fa2f9d44",
+          "name": "Edit",
+          "input": {
+            "file_path": "/data/runtime-proof-env25.md",
+            "old_string": "# ENVRUN25_ROUND2_SAME_CONTAINER_4F7A · Round 2",
+            "new_string": "# ENVRUN25_ROUND2_SAME_CONTAINER_4F7A · Round 2\n# ENVRUN25_ROUND3_REBUILT_SANDBOX_7C2E · Round 3"
+          },
+          "evaluated_permission": "allow",
+          "tool_result_event_id": "evt_fb196a22fdd70f99d2ddf03f16583bb0",
+          "is_error": false,
+          "result": [
+            {
+              "type": "text",
+              "text": "已编辑 runtime-proof-env25.md（替换 1 处）"
+            }
+          ]
+        },
+        {
+          "tool_use_event_id": "evt_3d47109a984f372de414c7df4c3a8ec0",
+          "name": "Read",
+          "input": {
+            "file_path": "/data/runtime-proof-env25.md",
+            "limit": 8
+          },
+          "evaluated_permission": "allow",
+          "tool_result_event_id": "evt_1e733db585707498da32108084b43e9f",
+          "is_error": false,
+          "result": [
+            {
+              "type": "text",
+              "text": "   1  # ENVRUN25_ROUND1_5D8C\n   2  # Round 1\n   3  # ENVRUN25_ROUND2_SAME_CONTAINER_4F7A · Round 2\n   4  # ENVRUN25_ROUND3_REBUILT_SANDBOX_7C2E · Round 3\n   5  \n   6  ## 实机观察结果\n   7  \n   8  - uid (id -u): 1000"
+            }
+          ]
+        }
+      ],
+      "assistant_messages": [
+        {
+          "event_id": "evt_6578b33b0c434b81a0287638346e7d60",
+          "content": [
+            {
+              "type": "text",
+              "text": "第 3 轮观察（重建后）：\n\n- **env-run-log**：现在 **4 行**，逐行为 `setup` / `startup` / `setup` / `startup`。前两行是第 1 轮留下的；后两行是重建后 setup 和 startup 各自重新追加的一次，这符合容器重建后生命周期脚本重新执行的表现。\n- **startup 标记是否重新产生**：是。`/data/startup-proof.txt` 内容为 `started from /data`，`/data/startup-daemon.txt` 为 `STARTUP_DAEMON_OK`，`/data/six-version.txt` 为 `1.16.0`。这些文件都仍存在，说明 startup 脚本在重建后还有一次写入。\n- **uid1001 进程**：PID 为 `143` 和 `144`，命令分别是 `sh -c echo STARTUP_DAEMON_OK > /data/startup-daemon.txt; sleep 300` 与 `sleep 300`。它们比第 2 轮的 141/142 新，说明沙箱容器确已重建，并且新的 startup 守护进程正在运行。\n- **uid、pwd 与 six**：`UID=1000`，`PWD=/data`，`readlink -f /workspace` 输出 `/data`，`SIX=1.16.0`。\n- **旧 Round 2 proof 是否保留**：是。通过 Read 已确认文件前几行中 `# ENVRUN25_ROUND1_5D8C`、`# Round 1`、`# ENVRUN25_ROUND2_SAME_CONTAINER_4F7A · Round 2` 都存在，所有旧事实未被改动。注：我在本沙箱内只能看到 `/data` 工作区，未读取任何宿主机路径；工作区文件在第 3 轮之前已存在，说明之前的 proof 内容被保留。\n- **proof 文件新标记**：Edit 编辑成功，已将标记行 `# ENVRUN25_ROUND2_SAME_CONTAINER_4F7A · Round 2` 扩展为它本身，并加上新的一行 `# ENVRUN25_ROUND3_REBUILT_SANDBOX_7C2E · Round 3`。现在这些标记位于第 1 到第 4 行，文件已回读确认。"
+            }
+          ]
+        }
+      ],
+      "terminal_events": [
+        {
+          "id": "evt_2fcd1b3ab5811b696477268efa2e93e7",
+          "type": "session.usage"
+        },
+        {
+          "id": "evt_d7de0ba483784fdd5844ee8ec9454018",
+          "type": "session.status_idle",
+          "stop_reason": {
+            "type": "end_turn"
+          }
+        }
+      ]
+    }
+  ],
+  "container_after_round_3": {
+    "name": "yc-sbx-sess_614ca8c38db738dfae97b6e6",
+    "id": "6c6db10b96ef1cd6d379e248802e8f10e4f748254f6d17cb6140e6064772c75d",
+    "created": "2026-12-20T07:04:58.403039792Z",
+    "started_at": "2026-12-20T07:04:58.438159917Z",
+    "status": "running",
+    "restart_count": 0,
+    "image": "yangcloud-sandbox:latest",
+    "user": "0:0",
+    "working_dir": "/data",
+    "labels": {
+      "yangcloud.instance": "ee4a9e3814aca9cc",
+      "yangcloud.sandbox": "1",
+      "yangcloud.sandbox.revision": "5",
+      "yangcloud.session": "sess_614ca8c38db738dfae97b6e6"
+    },
+    "readonly_rootfs": false,
+    "network_mode": "bridge",
+    "memory_bytes": 1073741824,
+    "nano_cpus": 500000000,
+    "pids_limit": 256,
+    "cap_drop": [
+      "ALL"
+    ],
+    "cap_add": [
+      "CAP_CHOWN",
+      "CAP_DAC_OVERRIDE",
+      "CAP_KILL",
+      "CAP_SETGID",
+      "CAP_SETUID"
+    ],
+    "security_opt": [
+      "no-new-privileges"
+    ],
+    "tmpfs": {
+      "/opt/yangcloud": "rw,nosuid,nodev,exec,size=96m",
+      "/tmp": "rw,nosuid,nodev,exec,size=128m"
+    },
+    "mounts": [
+      {
+        "type": "volume",
+        "name": "yc-vol-sess_614ca8c38db738dfae97b6e6",
+        "destination": "/data",
+        "rw": true
+      }
+    ],
+    "env_names_only": [
+      "PATH",
+      "NODE_VERSION",
+      "YARN_VERSION",
+      "HOME"
+    ],
+    "scheme": "http"
+  },
+  "container_loss_observation": {
+    "action": "Acceptance operator removed the verified live test container with docker rm -f while the Session was idle; no volume was removed and no backend was restarted.",
+    "round_2_container_id_prefix": "85e274773d9b",
+    "round_2_started_at": "2026-12-20T07:02:50.93562822Z",
+    "round_3_container_id_prefix": "6c6db10b96ef",
+    "round_3_started_at": "2026-12-20T07:04:58.438159917Z",
+    "round_2_env_pids": [
+      141,
+      142
+    ],
+    "round_3_env_pids": [
+      143,
+      144
+    ],
+    "interpretation": "A new container ID/start time and new uid-1001 startup daemon PIDs were observed; proof from earlier rounds survived and setup/startup each appended one new log entry on rebuild (4 lines total)."
+  },
+  "events": [
+    {
+      "id": "evt_c390a86f5441dc25610b532d347ad184",
+      "type": "user.message",
+      "content": [
+        {
+          "type": "text",
+          "text": "这是 YangCloud v2.5.0 Environment 生命周期实机验收的第 1 轮。请用真实工具观察当前沙箱，不要凭猜测作答，也不要运行 setup_script 或 startup_script，不要手工写入 /data/env-run-log.txt。\n\n1. 用一次 Bash 执行并观察：`id -u; pwd; pwd -P; readlink -f /workspace; python3 -c \"import six; print('SIX='+six.__version__)\"; printf 'LOG:\\n'; cat /data/env-run-log.txt; printf 'SIXFILE:\\n'; cat /data/six-version.txt; printf 'SETUPDONE:\\n'; cat /data/setup-ready.txt; printf 'STARTUP:\\n'; cat /data/startup-proof.txt; printf 'DAEMON:\\n'; cat /data/startup-daemon.txt`。\n2. 使用 Write 新建 `/data/runtime-proof-env25.md`，写入你上面真实观察到的 uid、pwd、SIX 版本、env-run-log 全文、setup-ready、startup-proof、startup-daemon 值，并在开头写唯一标记 `ENVRUN25_ROUND1_5D8C` 和 `Round 1`。只报告实际输出，缺失就写缺失。\n3. 最后用简短中文回答：uid、six 版本、env-run-log 的内容、proof 文件是否写入。不要调用 Skill，不要读取宿主机路径，不要手动修改环境日志。"
+        }
+      ],
+      "processed_at": "2026-12-20T07:02:50.770Z"
+    },
+    {
+      "id": "evt_180cf24e8f4753b032b69db40f3f60a7",
+      "type": "session.status_running"
+    },
+    {
+      "id": "evt_a8f7bb18d8c0fc5d59ff14ad36f52b9b",
+      "type": "span.model_request_start"
+    },
+    {
+      "id": "evt_2a0a6b990f0d3e8dea42f887529cd79d",
+      "type": "span.model_request_end",
+      "model_request_start_id": "evt_a8f7bb18d8c0fc5d59ff14ad36f52b9b",
+      "is_error": false,
+      "model_usage": {
+        "credits": 0.03
+      }
+    },
+    {
+      "id": "evt_b0bddb149012c9f3eb7c9e3fc9a9e8ac",
+      "type": "agent.tool_use",
+      "name": "Bash",
+      "input": {
+        "command": "id -u; pwd; pwd -P; readlink -f /workspace; python3 -c \"import six; print('SIX='+six.__version__)\"; printf 'LOG:\\n'; cat /data/env-run-log.txt; printf 'SIXFILE:\\n'; cat /data/six-version.txt; printf 'SETUPDONE:\\n'; cat /data/setup-ready.txt; printf 'STARTUP:\\n'; cat /data/startup-proof.txt; printf 'DAEMON:\\n'; cat /data/startup-daemon.txt",
+        "description": "观察沙箱运行时与日志文件"
+      },
+      "evaluated_permission": "allow"
+    },
+    {
+      "id": "evt_5b15148487461bbad1f418fa32e0eceb",
+      "type": "agent.tool_result",
+      "tool_use_id": "evt_b0bddb149012c9f3eb7c9e3fc9a9e8ac",
+      "content": [
+        {
+          "type": "text",
+          "text": "1000\n/data\n/data\n/data\nSIX=1.16.0\nLOG:\nsetup\nstartup\nSIXFILE:\n1.16.0SETUPDONE:\nready\nSTARTUP:\nstarted from /data\nDAEMON:\nSTARTUP_DAEMON_OK\n"
+        }
+      ],
+      "is_error": false
+    },
+    {
+      "id": "evt_99eed74fa1dd606f781c166c30404389",
+      "type": "span.model_request_start"
+    },
+    {
+      "id": "evt_a8775f7bd06f2b9bf66b9ffa451edaa1",
+      "type": "agent.thinking"
+    },
+    {
+      "id": "evt_884a30c46357ce4af64f4b396ed5c31e",
+      "type": "span.model_request_end",
+      "model_request_start_id": "evt_99eed74fa1dd606f781c166c30404389",
+      "is_error": false,
+      "model_usage": {
+        "credits": 0.01
+      }
+    },
+    {
+      "id": "evt_49434c57a5e14aa69b71e5b072cfa525",
+      "type": "agent.tool_use",
+      "name": "Write",
+      "input": {
+        "content": "# ENVRUN25_ROUND1_5D8C\n# Round 1\n\n## 实机观察结果\n\n- uid (id -u): 1000\n- pwd: /data\n- pwd -P: /data\n- readlink -f /workspace: /data\n- SIX 版本 (python3 -c \"import six; print('SIX='+six.__version__)\"): SIX=1.16.0\n\n## /data/env-run-log.txt 全文\n\n```\nsetup\nstartup\n```\n\n## /data/six-version.txt\n\n```\n1.16.0\n```\n\n## /data/setup-ready.txt\n\n```\nready\n```\n\n## /data/startup-proof.txt\n\n```\nstarted from /data\n```\n\n## /data/startup-daemon.txt\n\n```\nSTARTUP_DAEMON_OK\n```\n",
+        "file_path": "/data/runtime-proof-env25.md"
+      },
+      "evaluated_permission": "allow"
+    },
+    {
+      "id": "evt_a572922379e04fcd3a22ca7fc6ed8248",
+      "type": "agent.tool_result",
+      "tool_use_id": "evt_49434c57a5e14aa69b71e5b072cfa525",
+      "content": [
+        {
+          "type": "text",
+          "text": "已写入 runtime-proof-env25.md（471 bytes）"
+        }
+      ],
+      "is_error": false
+    },
+    {
+      "id": "evt_a7963b9e7ae0cd322c91ecdbfa944eb6",
+      "type": "span.model_request_start"
+    },
+    {
+      "id": "evt_a71305d76a6142135ba2ba7f8b7f12dd",
+      "type": "agent.thinking"
+    },
+    {
+      "id": "evt_4138eb7e3e6351ed4bf34621438b295a",
+      "type": "span.model_request_end",
+      "model_request_start_id": "evt_a7963b9e7ae0cd322c91ecdbfa944eb6",
+      "is_error": false,
+      "model_usage": {
+        "credits": 0.01
+      }
+    },
+    {
+      "id": "evt_aa4808ac36c379c07d792c4955c97ee2",
+      "type": "agent.tool_use",
+      "name": "Read",
+      "input": {
+        "file_path": "/data/runtime-proof-env25.md"
+      },
+      "evaluated_permission": "allow"
+    },
+    {
+      "id": "evt_9fb01124ca1f15de210566681fca0fbd",
+      "type": "agent.tool_result",
+      "tool_use_id": "evt_aa4808ac36c379c07d792c4955c97ee2",
+      "content": [
+        {
+          "type": "text",
+          "text": "   1  # ENVRUN25_ROUND1_5D8C\n   2  # Round 1\n   3  \n   4  ## 实机观察结果\n   5  \n   6  - uid (id -u): 1000\n   7  - pwd: /data\n   8  - pwd -P: /data\n   9  - readlink -f /workspace: /data\n  10  - SIX 版本 (python3 -c \"import six; print('SIX='+six.__version__)\"): SIX=1.16.0\n  11  \n  12  ## /data/env-run-log.txt 全文\n  13  \n  14  ```\n  15  setup\n  16  startup\n  17  ```\n  18  \n  19  ## /data/six-version.txt\n  20  \n  21  ```\n  22  1.16.0\n  23  ```\n  24  \n  25  ## /data/setup-ready.txt\n  26  \n  27  ```\n  28  ready\n  29  ```\n  30  \n  31  ## /data/startup-proof.txt\n  32  \n  33  ```\n  34  started from /data\n  35  ```\n  36  \n  37  ## /data/startup-daemon.txt\n  38  \n  39  ```\n  40  STARTUP_DAEMON_OK\n  41  ```"
+        }
+      ],
+      "is_error": false
+    },
+    {
+      "id": "evt_8f240e586e009f33c694c5b0a87c18b2",
+      "type": "span.model_request_start"
+    },
+    {
+      "id": "evt_122012a9816f90d1c0c6eba497736c2c",
+      "type": "agent.message",
+      "content": [
+        {
+          "type": "text",
+          "text": "第 1 轮实机观察完成：\n\n- **uid**：`id -u` 输出 `1000`；`pwd` 和 `pwd -P` 都输出 `/data`，`readlink -f /workspace` 的结果也是 `/data`。\n- **six 版本**：`SIX=1.16.0`，与 `/data/six-version.txt` 的内容 `1.16.0` 一致。\n- **env-run-log 内容**：共两行，依次为 `setup` 和 `startup`。\n- **其他日志文件**：`setup-ready.txt` 的内容是 `ready`，`startup-proof.txt` 的内容是 `started from /data`，`startup-daemon.txt` 的内容是 `STARTUP_DAEMON_OK`；这些文件都存在，没有缺失。\n- **proof 文件**：`/data/runtime-proof-env25.md` 已经写入并已回读确认，文件大小为 471 bytes；开头两行是唯一标记 `ENVRUN25_ROUND1_5D8C` 和 `Round 1`，文中记录的各项值均来自实机输出。"
+        }
+      ]
+    },
+    {
+      "id": "evt_deabf324a0262e22bd2f90a9ea569ea1",
+      "type": "span.model_request_end",
+      "model_request_start_id": "evt_8f240e586e009f33c694c5b0a87c18b2",
+      "is_error": false,
+      "model_usage": {
+        "credits": 0.05
+      }
+    },
+    {
+      "id": "evt_e754cde3bfc08bb2d79033e7a451652a",
+      "type": "session.usage",
+      "model_credits": 0.1,
+      "sandbox_runtime_credits": 0,
+      "tool_credits": {},
+      "total_credits": 0.1
+    },
+    {
+      "id": "evt_3e159a098a8a73b839fc1ad4e56522c5",
+      "type": "session.status_idle",
+      "stop_reason": {
+        "type": "end_turn"
+      }
+    },
+    {
+      "id": "evt_2f71869b0f7b4880870bc9be46db02c8",
+      "type": "user.message",
+      "content": [
+        {
+          "type": "text",
+          "text": "YangCloud v2.5.0 Environment 生命周期真实验收第 2 轮（同一个 Environment、同一个 Session）。请不要手动执行 setup_script/startup_script，也不要直接改写 /data/env-run-log.txt。\n1. 先用一次 Bash 读取下列真实证据：`printf 'UID='; id -u; printf 'PWD='; pwd; printf 'LOG:\\n'; cat /data/env-run-log.txt; printf 'LOG_LINES='; wc -l < /data/env-run-log.txt; printf 'SIX='; python3 -c \"import six; print(six.__version__)\"; printf 'SIXFILE='; cat /data/six-version.txt; printf 'STARTUP='; cat /data/startup-proof.txt; printf 'DAEMON='; cat /data/startup-daemon.txt; printf 'ENV_PROCS:\\n'; ps -o pid=,uid=,args= -u 1001`。\n2. 用 Read 读取 `/data/runtime-proof-env25.md`，确认第 1 轮标记 `ENVRUN25_ROUND1_5D8C` 仍在。\n3. 用 Edit 在 proof 文件中把第一处 `# Round 1` 精确替换为两行：`# Round 1` 和 `# ENVRUN25_ROUND2_SAME_CONTAINER_4F7A · Round 2`，保持第 1 轮已有事实不删不改；如果工具报不唯一或未找到，请据实报告，不要用 Bash 代改。\n4. 最后用简短中文回答实际观察：env-run-log 的行数和内容、startup-proof、daemon 标记、uid1001 进程是什么、proof 是否成功追加第 2 轮标记。"
+        }
+      ],
+      "processed_at": "2026-12-20T07:04:04.842Z"
+    },
+    {
+      "id": "evt_7dc4feef6de7f5656155d68f2fb54c6f",
+      "type": "session.status_running"
+    },
+    {
+      "id": "evt_8fb4409697874ebb01018ae39dacf6ad",
+      "type": "span.model_request_start"
+    },
+    {
+      "id": "evt_b3f0abdab629f29ccd900b33c7fad0ae",
+      "type": "span.model_request_end",
+      "model_request_start_id": "evt_8fb4409697874ebb01018ae39dacf6ad",
+      "is_error": false,
+      "model_usage": {
+        "credits": 0.05
+      }
+    },
+    {
+      "id": "evt_e53d9efcb7494a8ca5646ac2e1032361",
+      "type": "agent.tool_use",
+      "name": "Bash",
+      "input": {
+        "command": "printf 'UID='; id -u; printf 'PWD='; pwd; printf 'LOG:\\n'; cat /data/env-run-log.txt; printf 'LOG_LINES='; wc -l < /data/env-run-log.txt; printf 'SIX='; python3 -c \"import six; print(six.__version__)\"; printf 'SIXFILE='; cat /data/six-version.txt; printf 'STARTUP='; cat /data/startup-proof.txt; printf 'DAEMON='; cat /data/startup-daemon.txt; printf 'ENV_PROCS:\\n'; ps -o pid=,uid=,args= -u 1001",
+        "description": "读取第 2 轮实机证据"
+      },
+      "evaluated_permission": "allow"
+    },
+    {
+      "id": "evt_e6b9861a9233ac9c1d5c659341b62b5a",
+      "type": "agent.tool_result",
+      "tool_use_id": "evt_e53d9efcb7494a8ca5646ac2e1032361",
+      "content": [
+        {
+          "type": "text",
+          "text": "UID=1000\nPWD=/data\nLOG:\nsetup\nstartup\nLOG_LINES=2\nSIX=1.16.0\nSIXFILE=1.16.0STARTUP=started from /data\nDAEMON=STARTUP_DAEMON_OK\nENV_PROCS:\n  141  1001 sh -c echo STARTUP_DAEMON_OK > /data/startup-daemon.txt; sleep 300\n  142  1001 sleep 300\n"
+        }
+      ],
+      "is_error": false
+    },
+    {
+      "id": "evt_c92c852d63bd76d14d6d487cf3d9f678",
+      "type": "span.model_request_start"
+    },
+    {
+      "id": "evt_c12db5bca38c92406d134cd813d1d332",
+      "type": "agent.thinking"
+    },
+    {
+      "id": "evt_c13077ca42ae9e59d41c97f3561c45b5",
+      "type": "span.model_request_end",
+      "model_request_start_id": "evt_c92c852d63bd76d14d6d487cf3d9f678",
+      "is_error": false,
+      "model_usage": {
+        "credits": 0.05
+      }
+    },
+    {
+      "id": "evt_5236197f156346f97e25e5928bc761e5",
+      "type": "agent.tool_use",
+      "name": "Read",
+      "input": {
+        "file_path": "/data/runtime-proof-env25.md"
+      },
+      "evaluated_permission": "allow"
+    },
+    {
+      "id": "evt_49af4b51e7d46b9aa9b7972d5431cf24",
+      "type": "agent.tool_result",
+      "tool_use_id": "evt_5236197f156346f97e25e5928bc761e5",
+      "content": [
+        {
+          "type": "text",
+          "text": "   1  # ENVRUN25_ROUND1_5D8C\n   2  # Round 1\n   3  \n   4  ## 实机观察结果\n   5  \n   6  - uid (id -u): 1000\n   7  - pwd: /data\n   8  - pwd -P: /data\n   9  - readlink -f /workspace: /data\n  10  - SIX 版本 (python3 -c \"import six; print('SIX='+six.__version__)\"): SIX=1.16.0\n  11  \n  12  ## /data/env-run-log.txt 全文\n  13  \n  14  ```\n  15  setup\n  16  startup\n  17  ```\n  18  \n  19  ## /data/six-version.txt\n  20  \n  21  ```\n  22  1.16.0\n  23  ```\n  24  \n  25  ## /data/setup-ready.txt\n  26  \n  27  ```\n  28  ready\n  29  ```\n  30  \n  31  ## /data/startup-proof.txt\n  32  \n  33  ```\n  34  started from /data\n  35  ```\n  36  \n  37  ## /data/startup-daemon.txt\n  38  \n  39  ```\n  40  STARTUP_DAEMON_OK\n  41  ```"
+        }
+      ],
+      "is_error": false
+    },
+    {
+      "id": "evt_06bac2a5e5d32a0a32eeb244e6b74595",
+      "type": "span.model_request_start"
+    },
+    {
+      "id": "evt_ef2bf09f5fc8fb07ce3a43b4d1679718",
+      "type": "agent.thinking"
+    },
+    {
+      "id": "evt_f68ba3d75fb3f2e12bd9d328caf7e37e",
+      "type": "span.model_request_end",
+      "model_request_start_id": "evt_06bac2a5e5d32a0a32eeb244e6b74595",
+      "is_error": false,
+      "model_usage": {
+        "credits": 0.06
+      }
+    },
+    {
+      "id": "evt_55db18bc6a60765248362d4b5f8c7e29",
+      "type": "agent.tool_use",
+      "name": "Edit",
+      "input": {
+        "file_path": "/data/runtime-proof-env25.md",
+        "new_string": "# Round 1\n# ENVRUN25_ROUND2_SAME_CONTAINER_4F7A · Round 2",
+        "old_string": "# Round 1"
+      },
+      "evaluated_permission": "allow"
+    },
+    {
+      "id": "evt_271cc2424d119ad5caed3e595ac9eb58",
+      "type": "agent.tool_result",
+      "tool_use_id": "evt_55db18bc6a60765248362d4b5f8c7e29",
+      "content": [
+        {
+          "type": "text",
+          "text": "已编辑 runtime-proof-env25.md（替换 1 处）"
+        }
+      ],
+      "is_error": false
+    },
+    {
+      "id": "evt_3e32de09dfb8659e03207ed01e0a59c3",
+      "type": "span.model_request_start"
+    },
+    {
+      "id": "evt_f06d00b6cf82dec30adf336610c90840",
+      "type": "span.model_request_end",
+      "model_request_start_id": "evt_3e32de09dfb8659e03207ed01e0a59c3",
+      "is_error": false,
+      "model_usage": {
+        "credits": 0
+      }
+    },
+    {
+      "id": "evt_c8480fcbb11a086ff32a21c17a1d4b8f",
+      "type": "agent.tool_use",
+      "name": "Read",
+      "input": {
+        "file_path": "/data/runtime-proof-env25.md",
+        "limit": 10
+      },
+      "evaluated_permission": "allow"
+    },
+    {
+      "id": "evt_d221402ba001979b7b48e2c27afa50fa",
+      "type": "agent.tool_result",
+      "tool_use_id": "evt_c8480fcbb11a086ff32a21c17a1d4b8f",
+      "content": [
+        {
+          "type": "text",
+          "text": "   1  # ENVRUN25_ROUND1_5D8C\n   2  # Round 1\n   3  # ENVRUN25_ROUND2_SAME_CONTAINER_4F7A · Round 2\n   4  \n   5  ## 实机观察结果\n   6  \n   7  - uid (id -u): 1000\n   8  - pwd: /data\n   9  - pwd -P: /data\n  10  - readlink -f /workspace: /data"
+        }
+      ],
+      "is_error": false
+    },
+    {
+      "id": "evt_95ef238c6fb829d3084b2530f799074a",
+      "type": "span.model_request_start"
+    },
+    {
+      "id": "evt_ed246c3b36cceb12c939f4881ce2deb5",
+      "type": "agent.thinking"
+    },
+    {
+      "id": "evt_498ba9e8b5c417819e334de4ed2a0fc0",
+      "type": "span.model_request_end",
+      "model_request_start_id": "evt_95ef238c6fb829d3084b2530f799074a",
+      "is_error": false,
+      "model_usage": {
+        "credits": 0.06
+      }
+    },
+    {
+      "id": "evt_01a96421bf2dd1b750d7fa2a0257f3f7",
+      "type": "agent.tool_use",
+      "name": "Read",
+      "input": {
+        "file_path": "/data/runtime-proof-env25.md",
+        "offset": 10,
+        "limit": 40
+      },
+      "evaluated_permission": "allow"
+    },
+    {
+      "id": "evt_9a9eb7f00e0979efb1cf6ca0c580f562",
+      "type": "agent.tool_result",
+      "tool_use_id": "evt_01a96421bf2dd1b750d7fa2a0257f3f7",
+      "content": [
+        {
+          "type": "text",
+          "text": "  10  - readlink -f /workspace: /data\n  11  - SIX 版本 (python3 -c \"import six; print('SIX='+six.__version__)\"): SIX=1.16.0\n  12  \n  13  ## /data/env-run-log.txt 全文\n  14  \n  15  ```\n  16  setup\n  17  startup\n  18  ```\n  19  \n  20  ## /data/six-version.txt\n  21  \n  22  ```\n  23  1.16.0\n  24  ```\n  25  \n  26  ## /data/setup-ready.txt\n  27  \n  28  ```\n  29  ready\n  30  ```\n  31  \n  32  ## /data/startup-proof.txt\n  33  \n  34  ```\n  35  started from /data\n  36  ```\n  37  \n  38  ## /data/startup-daemon.txt\n  39  \n  40  ```\n  41  STARTUP_DAEMON_OK\n  42  ```"
+        }
+      ],
+      "is_error": false
+    },
+    {
+      "id": "evt_5e51fa61f0f3cc24f33175ddd559a0dd",
+      "type": "span.model_request_start"
+    },
+    {
+      "id": "evt_10296c794e747b75ff3613f6647f5a83",
+      "type": "agent.message",
+      "content": [
+        {
+          "type": "text",
+          "text": "第 2 轮实机观察（同一容器、同一 Session）：\n\n- **uid 与 pwd**：当前 shell 为 `UID=1000`（root 账号下的默认用户），`PWD=/data`；six 仍为 `SIX=1.16.0`。\n- **env-run-log**：共 2 行，内容仍是 `setup`、`startup`，与第 1 轮一致，没有新增行。\n- **startup-proof**：`started from /data`；**daemon 标记**：`STARTUP_DAEMON_OK`。\n- **uid 1001 的进程**：共两个，`141 1001 sh -c echo STARTUP_DAEMON_OK > /data/startup-daemon.txt; sleep 300` 与 `142 1001 sleep 300`，即 startup 阶段以 1001 身份写 daemon 标记后持续 sleep 的后台进程，仍在运行，说明容器未被重建。\n- **proof 文件**：第 1 轮标记 `ENVRUN25_ROUND1_5D8C` 与全部原有事实均保留；Edit 精确替换 `# Round 1` 一处成功，已追加 `# ENVRUN25_ROUND2_SAME_CONTAINER_4F7A · Round 2`（现位于第 3 行）。"
+        }
+      ]
+    },
+    {
+      "id": "evt_c9a99ae36a9b92061e350e9d79f74a09",
+      "type": "span.model_request_end",
+      "model_request_start_id": "evt_5e51fa61f0f3cc24f33175ddd559a0dd",
+      "is_error": false,
+      "model_usage": {
+        "credits": 0.08
+      }
+    },
+    {
+      "id": "evt_b53c370b0b987e401a5a824f3275b1d7",
+      "type": "session.usage",
+      "model_credits": 0.4,
+      "sandbox_runtime_credits": 0,
+      "tool_credits": {},
+      "total_credits": 0.4
+    },
+    {
+      "id": "evt_d110f1aa86d61e6fff6b96e9943e2723",
+      "type": "session.status_idle",
+      "stop_reason": {
+        "type": "end_turn"
+      }
+    },
+    {
+      "id": "evt_8bc9762251303c5c226e47833e00aadf",
+      "type": "user.message",
+      "content": [
+        {
+          "type": "text",
+          "text": "YangCloud v2.5.0 Environment 生命周期真实验收第 3 轮：原沙箱容器已由验收者在 Session 空闲时移除，现在继续使用同一个 Session 和同一个 Environment；不要手动执行 setup_script/startup_script，也不要手工改写 /data/env-run-log.txt。\n1. 用一次 Bash 观察当前真正运行的沙箱：`printf 'UID='; id -u; printf 'PWD='; pwd; printf 'LINKS='; readlink -f /workspace; printf 'SIX='; python3 -c \"import six; print(six.__version__)\"; printf 'LOG_LINES='; wc -l < /data/env-run-log.txt; printf 'LOG:\\n'; cat /data/env-run-log.txt; printf 'SIXFILE='; cat /data/six-version.txt; printf 'STARTUP='; cat /data/startup-proof.txt; printf 'DAEMON='; cat /data/startup-daemon.txt; printf 'ENV_PROCS:\\n'; ps -o pid=,uid=,args= -u 1001`。\n2. 用 Read 读取 `/data/runtime-proof-env25.md` 的头部，确认第 2 轮已落盘标记 `ENVRUN25_ROUND2_SAME_CONTAINER_4F7A` 仍存在，也要看 host 侧之前保存的 proof。\n3. 用 Edit 精确替换该第 2 轮标记行为它本身再加上新的一行 `# ENVRUN25_ROUND3_REBUILT_SANDBOX_7C2E · Round 3`，保留旧事实不删。不要用 Bash Write/sed 代改。\n4. 最后简短中文据实报告：env-run-log 的新行数与逐行内容、startup script 是否在重建后重新产生标记、uid1001 进程、six 版本、old Round2 proof 是否保留，以及 proof 文件新标记是否成功写入。"
+        }
+      ],
+      "processed_at": "2026-12-20T07:04:58.292Z"
+    },
+    {
+      "id": "evt_0b2b7a8f52df2c9079adf9ce5698ed0d",
+      "type": "session.status_running"
+    },
+    {
+      "id": "evt_4560bfae345180df2f59e5d94f4e0d74",
+      "type": "span.model_request_start"
+    },
+    {
+      "id": "evt_0d7aa2dc72fa664c578ec85a72172337",
+      "type": "agent.thinking"
+    },
+    {
+      "id": "evt_a0b85f352c0479c973b1773d227313e5",
+      "type": "span.model_request_end",
+      "model_request_start_id": "evt_4560bfae345180df2f59e5d94f4e0d74",
+      "is_error": false,
+      "model_usage": {
+        "credits": 0.09
+      }
+    },
+    {
+      "id": "evt_d7fa7efddfbd34c650ba0363286df2f4",
+      "type": "agent.tool_use",
+      "name": "Bash",
+      "input": {
+        "command": "printf 'UID='; id -u; printf 'PWD='; pwd; printf 'LINKS='; readlink -f /workspace; printf 'SIX='; python3 -c \"import six; print(six.__version__)\"; printf 'LOG_LINES='; wc -l < /data/env-run-log.txt; printf 'LOG:\\n'; cat /data/env-run-log.txt; printf 'SIXFILE='; cat /data/six-version.txt; printf 'STARTUP='; cat /data/startup-proof.txt; printf 'DAEMON='; cat /data/startup-daemon.txt; printf 'ENV_PROCS:\\n'; ps -o pid=,uid=,args= -u 1001",
+        "description": "观察重建后沙箱状态与证据"
+      },
+      "evaluated_permission": "allow"
+    },
+    {
+      "id": "evt_22061850e0545c081a862439ee167530",
+      "type": "agent.tool_result",
+      "tool_use_id": "evt_d7fa7efddfbd34c650ba0363286df2f4",
+      "content": [
+        {
+          "type": "text",
+          "text": "UID=1000\nPWD=/data\nLINKS=/data\nSIX=1.16.0\nLOG_LINES=4\nLOG:\nsetup\nstartup\nsetup\nstartup\nSIXFILE=1.16.0STARTUP=started from /data\nDAEMON=STARTUP_DAEMON_OK\nENV_PROCS:\n  143  1001 sh -c echo STARTUP_DAEMON_OK > /data/startup-daemon.txt; sleep 300\n  144  1001 sleep 300\n"
+        }
+      ],
+      "is_error": false
+    },
+    {
+      "id": "evt_d3e974e88a274a78cbf046666eb4ef24",
+      "type": "agent.tool_use",
+      "name": "Read",
+      "input": {
+        "file_path": "/data/runtime-proof-env25.md",
+        "limit": 15
+      },
+      "evaluated_permission": "allow"
+    },
+    {
+      "id": "evt_f31524ab707b0d91471ed47a6027e206",
+      "type": "agent.tool_result",
+      "tool_use_id": "evt_d3e974e88a274a78cbf046666eb4ef24",
+      "content": [
+        {
+          "type": "text",
+          "text": "   1  # ENVRUN25_ROUND1_5D8C\n   2  # Round 1\n   3  # ENVRUN25_ROUND2_SAME_CONTAINER_4F7A · Round 2\n   4  \n   5  ## 实机观察结果\n   6  \n   7  - uid (id -u): 1000\n   8  - pwd: /data\n   9  - pwd -P: /data\n  10  - readlink -f /workspace: /data\n  11  - SIX 版本 (python3 -c \"import six; print('SIX='+six.__version__)\"): SIX=1.16.0\n  12  \n  13  ## /data/env-run-log.txt 全文\n  14  \n  15  ```"
+        }
+      ],
+      "is_error": false
+    },
+    {
+      "id": "evt_308316d77a65dcf3716fac40f761133f",
+      "type": "span.model_request_start"
+    },
+    {
+      "id": "evt_d22d5950b60149621b7789de7746834e",
+      "type": "agent.thinking"
+    },
+    {
+      "id": "evt_62fc8ee5d6c9df5dadacddbf90ee6ab6",
+      "type": "span.model_request_end",
+      "model_request_start_id": "evt_308316d77a65dcf3716fac40f761133f",
+      "is_error": false,
+      "model_usage": {
+        "credits": 0.09
+      }
+    },
+    {
+      "id": "evt_ade70d1f26e4b1b9acfdcf63fa2f9d44",
+      "type": "agent.tool_use",
+      "name": "Edit",
+      "input": {
+        "file_path": "/data/runtime-proof-env25.md",
+        "old_string": "# ENVRUN25_ROUND2_SAME_CONTAINER_4F7A · Round 2",
+        "new_string": "# ENVRUN25_ROUND2_SAME_CONTAINER_4F7A · Round 2\n# ENVRUN25_ROUND3_REBUILT_SANDBOX_7C2E · Round 3"
+      },
+      "evaluated_permission": "allow"
+    },
+    {
+      "id": "evt_fb196a22fdd70f99d2ddf03f16583bb0",
+      "type": "agent.tool_result",
+      "tool_use_id": "evt_ade70d1f26e4b1b9acfdcf63fa2f9d44",
+      "content": [
+        {
+          "type": "text",
+          "text": "已编辑 runtime-proof-env25.md（替换 1 处）"
+        }
+      ],
+      "is_error": false
+    },
+    {
+      "id": "evt_d841268e5daf99411966c5c49fda1635",
+      "type": "span.model_request_start"
+    },
+    {
+      "id": "evt_09392bde5e316cbfa525af1f92f3d3af",
+      "type": "agent.thinking"
+    },
+    {
+      "id": "evt_b322fab59e7e4f41d8a27bf674a1411a",
+      "type": "span.model_request_end",
+      "model_request_start_id": "evt_d841268e5daf99411966c5c49fda1635",
+      "is_error": false,
+      "model_usage": {
+        "credits": 0.09
+      }
+    },
+    {
+      "id": "evt_3d47109a984f372de414c7df4c3a8ec0",
+      "type": "agent.tool_use",
+      "name": "Read",
+      "input": {
+        "file_path": "/data/runtime-proof-env25.md",
+        "limit": 8
+      },
+      "evaluated_permission": "allow"
+    },
+    {
+      "id": "evt_1e733db585707498da32108084b43e9f",
+      "type": "agent.tool_result",
+      "tool_use_id": "evt_3d47109a984f372de414c7df4c3a8ec0",
+      "content": [
+        {
+          "type": "text",
+          "text": "   1  # ENVRUN25_ROUND1_5D8C\n   2  # Round 1\n   3  # ENVRUN25_ROUND2_SAME_CONTAINER_4F7A · Round 2\n   4  # ENVRUN25_ROUND3_REBUILT_SANDBOX_7C2E · Round 3\n   5  \n   6  ## 实机观察结果\n   7  \n   8  - uid (id -u): 1000"
+        }
+      ],
+      "is_error": false
+    },
+    {
+      "id": "evt_8ad224f57a8800fcaf679290f6e94dfe",
+      "type": "span.model_request_start"
+    },
+    {
+      "id": "evt_639d35b0a93fbce27718100acf2892cc",
+      "type": "agent.thinking"
+    },
+    {
+      "id": "evt_6578b33b0c434b81a0287638346e7d60",
+      "type": "agent.message",
+      "content": [
+        {
+          "type": "text",
+          "text": "第 3 轮观察（重建后）：\n\n- **env-run-log**：现在 **4 行**，逐行为 `setup` / `startup` / `setup` / `startup`。前两行是第 1 轮留下的；后两行是重建后 setup 和 startup 各自重新追加的一次，这符合容器重建后生命周期脚本重新执行的表现。\n- **startup 标记是否重新产生**：是。`/data/startup-proof.txt` 内容为 `started from /data`，`/data/startup-daemon.txt` 为 `STARTUP_DAEMON_OK`，`/data/six-version.txt` 为 `1.16.0`。这些文件都仍存在，说明 startup 脚本在重建后还有一次写入。\n- **uid1001 进程**：PID 为 `143` 和 `144`，命令分别是 `sh -c echo STARTUP_DAEMON_OK > /data/startup-daemon.txt; sleep 300` 与 `sleep 300`。它们比第 2 轮的 141/142 新，说明沙箱容器确已重建，并且新的 startup 守护进程正在运行。\n- **uid、pwd 与 six**：`UID=1000`，`PWD=/data`，`readlink -f /workspace` 输出 `/data`，`SIX=1.16.0`。\n- **旧 Round 2 proof 是否保留**：是。通过 Read 已确认文件前几行中 `# ENVRUN25_ROUND1_5D8C`、`# Round 1`、`# ENVRUN25_ROUND2_SAME_CONTAINER_4F7A · Round 2` 都存在，所有旧事实未被改动。注：我在本沙箱内只能看到 `/data` 工作区，未读取任何宿主机路径；工作区文件在第 3 轮之前已存在，说明之前的 proof 内容被保留。\n- **proof 文件新标记**：Edit 编辑成功，已将标记行 `# ENVRUN25_ROUND2_SAME_CONTAINER_4F7A · Round 2` 扩展为它本身，并加上新的一行 `# ENVRUN25_ROUND3_REBUILT_SANDBOX_7C2E · Round 3`。现在这些标记位于第 1 到第 4 行，文件已回读确认。"
+        }
+      ]
+    },
+    {
+      "id": "evt_4545505c624529d195b5346d577ee1d7",
+      "type": "span.model_request_end",
+      "model_request_start_id": "evt_8ad224f57a8800fcaf679290f6e94dfe",
+      "is_error": false,
+      "model_usage": {
+        "credits": 0.13
+      }
+    },
+    {
+      "id": "evt_2fcd1b3ab5811b696477268efa2e93e7",
+      "type": "session.usage",
+      "model_credits": 0.8,
+      "sandbox_runtime_credits": 0,
+      "tool_credits": {},
+      "total_credits": 0.8
+    },
+    {
+      "id": "evt_d7de0ba483784fdd5844ee8ec9454018",
+      "type": "session.status_idle",
+      "stop_reason": {
+        "type": "end_turn"
+      }
+    }
+  ],
+  "host_projection": {
+    "path_relative_to_session": "runtime-proof-env25.md",
+    "text": "# ENVRUN25_ROUND1_5D8C\n# Round 1\n# ENVRUN25_ROUND2_SAME_CONTAINER_4F7A · Round 2\n# ENVRUN25_ROUND3_REBUILT_SANDBOX_7C2E · Round 3\n\n## 实机观察结果\n\n- uid (id -u): 1000\n- pwd: /data\n- pwd -P: /data\n- readlink -f /workspace: /data\n- SIX 版本 (python3 -c \"import six; print('SIX='+six.__version__)\"): SIX=1.16.0\n\n## /data/env-run-log.txt 全文\n\n```\nsetup\nstartup\n```\n\n## /data/six-version.txt\n\n```\n1.16.0\n```\n\n## /data/setup-ready.txt\n\n```\nready\n```\n\n## /data/startup-proof.txt\n\n```\nstarted from /data\n```\n\n## /data/startup-daemon.txt\n\n```\nSTARTUP_DAEMON_OK\n```\n",
+    "bytes": 570,
+    "env_run_log": "/data/env-run-log.txt",
+    "env_run_log_text": "setup\nstartup\nsetup\nstartup\n",
+    "env_run_log_lines": 4,
+    "host_files": [
+      "env-run-log.txt",
+      "runtime-proof-env25.md",
+      "setup-ready.txt",
+      "six-version.txt",
+      "startup-daemon.txt",
+      "startup-proof.txt"
+    ]
+  },
+  "gaps": [
+    "Only OpenCode Go deepseek-v4.1-flash was exercised against a real provider in this run.",
+    "Container rebuild was simulated by deleting the idle container; a Docker daemon crash or host reboot was not exercised in this live run.",
+    "The evaluation image differs from Qoder hosted Ubuntu desktop/workstation internals; fixed uid choices here are YangCloud implementation details.",
+    "Environment scripts and tools are not a VM-grade security boundary: Docker shares the host kernel, and the trusted Runtime runs as container root with reduced capabilities.",
+    "Network disabled cannot reach the host Model Gateway in this single-machine design; tested failure contract only, not live model under disabled network.",
+    "Files API projection is synchronized at Runtime boundaries, not continuously; killed/crashed Runtime projection is best effort."
+  ],
+  "excluded": "No session cookies, API keys, provider credentials or gateway capabilities are recorded in this evidence."
+}

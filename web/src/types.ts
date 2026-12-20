@@ -30,6 +30,7 @@ export type Environment = {
   id: string; type: string; name: string; description: string; image: string; cpu: number; memory_mb: number;
   network: 'enabled' | 'disabled' | string; timeout_s: number; is_default: boolean; archived_at: string | null;
   last_used_at: string | null; created_at: string; updated_at: string;
+  config: { type: 'cloud'; packages: { type: 'packages'; apt: string[]; npm: string[]; pip: string[]; cargo: string[]; gem: string[]; go: string[] }; setup_script: string; startup_script: string };
 };
 
 export type Skill = { id: string; type: string; display_title: string; package_name?: string; source?: string; latest_version: string | null; metadata?: Record<string, any>; name: string; description: string; content: string; enabled: boolean; version: string | null; created_at: string; updated_at: string };

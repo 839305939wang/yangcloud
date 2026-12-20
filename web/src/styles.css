@@ -1836,3 +1836,11 @@ details[open] > .tool-summary > .tool-chevron { transform: rotate(180deg); }
   .skill-version-row { flex-wrap: wrap; }
   .skill-version-actions { margin-left: 42px; }
 }
+
+/* Environment bootstrap: package/script editing (v2.5.0). */
+.env-config-summary { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line, #e6e4de); color: var(--muted); font-size: 12px; }
+.env-config-form { display: grid; gap: 14px; padding: 14px; border: 1px solid var(--line, #e6e4de); border-radius: 14px; background: color-mix(in srgb, var(--bg, #f7f6f2) 60%, white); }
+.env-config-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.env-config-heading small { color: var(--muted); font-size: 12px; }
+.env-config-form textarea.mono-input { width: 100%; min-height: 54px; resize: vertical; }
+@media (max-width: 600px) { .env-config-form { padding: 10px; } .env-config-heading { display: grid; } }

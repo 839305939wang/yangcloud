@@ -14,7 +14,7 @@ export type ToolDefinition = { name: string; description: string; parameters: Re
 export type ModelUsage = { input_tokens: number; output_tokens: number; cached_input_tokens: number; reasoning_tokens: number; list_cost_usd: number };
 export type ToolCall = { id: string; name: string; arguments: string };
 export type StreamResult = { content: string; reasoning: string; toolCalls: ToolCall[]; usage: ModelUsage; finish_reason: string; request_id: string; model: string };
-export type StreamOptions = { modelKey: string; messages: ChatMessage[]; tools?: ToolDefinition[]; signal?: AbortSignal; maxTokens?: number; onDelta?: (kind: 'content' | 'reasoning', text: string) => void };
+export type StreamOptions = { modelKey: string; messages: ChatMessage[]; tools?: ToolDefinition[]; signal?: AbortSignal; maxTokens?: number; onDelta?: (kind: 'content' | 'reasoning', text: string) => void; allowWithoutTools?: boolean };
 
 export class GatewayError extends Error {
   status?: number; code: string; retryable: boolean; detail?: string;
@@ -45,7 +45,7 @@ function isRetryableStatus(status: number): boolean { return status === 408 || s
 export async function streamChat(opts: StreamOptions): Promise<StreamResult> {
   const info = getModelInfo(opts.modelKey);
   if (!info) throw new GatewayError('未找到模型 ' + opts.modelKey + '，请刷新模型目录。', { code: 'model_not_found' });
-  if (info.type !== 'chat' || !info.tools) throw new GatewayError('该模型不适用于 Agent 对话（缺少工具调用能力）。', { code: 'model_not_chat' });
+  if (info.type !== 'chat' || (!info.tools && !opts.allowWithoutTools)) throw new GatewayError('该模型不适用于 Agent 对话（缺少工具调用能力）。', { code: 'model_not_chat' });
   if (info.availability === 'policy_restricted') throw new GatewayError(info.availability_detail || '该模型需要先在 OpenCode 设置中允许训练型端点。', { status: 400, code: 'policy_restricted', detail: info.availability_detail });
   const providerKeyName = info.provider === 'opencode-go' ? 'OPENCODE_GO_API_KEY' : 'DEEPSEEK_API_KEY';
   const key = providerCredential(providerKeyName);

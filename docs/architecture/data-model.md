@@ -87,9 +87,10 @@ API 中还出现 workspace/member 的对外投影（AuthStatus 等），不由�
 | model_key、provider、model、request_id | 目录键与上游模型/请求标识 |
 | input_tokens、cached_input_tokens、output_tokens、reasoning_tokens | 本次调用 token 统计 |
 | credits、cost_usd、latency_ms、created_at | YangCloud credits（1=USD$0.01 list cost）、真实/原始成本 USD、耗时 |
+| category、session_id、agent_id、turn_id、request_id（v4.3） | `category` 为 `agent`（默认）或 `prompt_assist`；输入也接受显式 request id。提示词辅助成功调用写独立行，session/agent/turn 可为空，仍按模型/时间/工作区聚合总用量；不计会话预算快照 |
 | 是否计费相关标记/错误 | 每次真实模型调用账实对应；模型调用失败不扣，无凭空记账 |
 
-对外 /usage 与 /api/console/dashboard / observability runtime 使用聚合查询（总量、按日、按模型、最近 ledger）。Session 的 total_credits 不是把 span 求和的派生物；以会话快照为准，ledger 用于逐次解释与成本分析。
+`category` 由 v4.3 启动迁移 `ensureColumn` 幂等增量添加，已有 Agent 调用保持默认 `agent`，无需重写历史行。成功提示词辅助正常中止不写，已完成后取消晚到的行不撤回。对外 /usage 与 /api/console/dashboard / observability runtime 使用聚合查询（总量、按日、按模型、最近 ledger）。Session 的 total_credits 不是把 span 求和的派生物；以会话快照为准，ledger 用于逐次解释与成本分析。
 
 ## 5. 自动化与出站
 

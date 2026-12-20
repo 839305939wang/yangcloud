@@ -1,11 +1,13 @@
 # 证据目录
 
-本目录保存可复核的视觉与机器证据（**92 个原始文件：46 张 PNG、19 张 JPEG、27 份 JSON**；连同本说明共 93 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
+本目录保存可复核的视觉与机器证据（**104 个原始文件：46 张 PNG、29 张 JPEG、29 份 JSON**；连同本说明共 105 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
 
 - 逐张说明与嵌入： [证据图册](../verification/evidence-gallery.md)。
 - 续跑自动化：在仓库根执行 `pnpm verify`。真实模型的 live 验收会花模型额度，不放进无头合同测试，记录见验收报告。
 - axe 文件是浏览器内 axe-core 4.10.2 对当时路由的结果摘要；incomplete 不等于通过。
 - v2.2-03 是合成 5xx 的演示夹具，不是真实事故；v1.0-03/04 的排队与失败卡是真实过程记录。
+
+2026-12-20 的 **v4.3.0 AI 辅助写提示词** 新增 12 件证据：`v4.3.0-desktop-qa.json` / `v4.3.0-mobile-qa.json` 是最终构建在真实 Chrome 1440×900 / 390×844 完成的完整工作流报告（各 26 项检查、issues/异常/非预期 API 请求均空）；真实 OpenCode Go `deepseek-v4.1-flash` 依次用于起草并应用到新建表单、优化现有草稿并确认替换后应用、停止保留片段并核对账本（模型/用量仅代表该代表模型本轮）。报告同时记录 axe violations 0 但 color-contrast incomplete（桌面大窗格/小弹窗、手机用量表等未判定节点不当通过）。每视口从 13 张原始 JPEG 中选 5 张以 `v4.3.0-<desktop|mobile>-<slug>.jpg` 归档，共 10 张：`01` 系列保留在工作目录；归档后缀为 `03-create-done`（首次生成并应用）、`07-refine-done`（优化后的预览）、`08-confirm-replace`（非空草稿替换确认，仅桌面）、`11-stopped`（停止后的保留片段与说明）、`13-usage-ledger`（用量账本包含独立的 violet `提示词辅助` 分类）；手机另归档 `02-create-open`（390 宽入口）。十张 JPEG 与两份 JSON 无生产密码/Cookie/鉴权头/真实供应商 Key；草稿正文只在实际产品表单中，不作为证据归档。报告记录桌面成功两调用 .05+.08=.13 credits、手机 .06+.13=.19 credits；失败/停止行未入账，晚到完成竞态不能保证撤回。
 
 2026-12-20 的 **v4.2.0 仅 tailnet 的远程访问** 新增 8 件证据：`v4.2.0-remote-enable.json` / `v4.2.0-remote-doctor.json` / `v4.2.0-remote-disable.json`（真实 Tailscale Serve 仅 tailnet 映射、加固健康/在线/非 Funnel 检查、真实撤销后本地健康再重新启用，最终保持启用）；`v4.2.0-remote-desktop-login.png`、`v4.2.0-remote-desktop-overview.png`（1440×900）、`v4.2.0-remote-mobile-observability.png`、`v4.2.0-remote-mobile-overview.png`（390×844）为真实默认系统代理 Chrome 经 HTTPS 的原始画面；`v4.2.0-remote-browser.json` 记录 24 项检查全通过：HTTPS HTTP2/TLS1.3 匹配证书无绕过、真实键盘登录 Secure HttpOnly Lax Cookie、认证 API、关闭注册 403、SSE、桌面/手机深链，无脚本/HTTP/外部 origin 异常。认证证据不含密码/token；浏览器未调用模型。限制：一个 tailnet/主机/Chrome/两视口，不启用 Funnel/NAT，不含 MFA/SSO/RBAC/HA；本机只对 Ethernet 服务加了精确 tailnet 主机代理例外，原值保留。
 

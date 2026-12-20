@@ -7,6 +7,7 @@ import type { Agent, ModelInfo } from '../types';
 import { timeAgo, tokens } from '../util';
 import { AGENT_COLORS, AGENT_ICONS, AgentGlyph, btnClass, Button, Card, ConfirmModal, CopyButton, EmptyState, Field, LoadingBlock, Modal, PageHeader, Pill, Switch } from '../components';
 import { enabledTools as getEnabledTools } from './Agents';
+import { PromptAssistant } from '../features/agent-editor/PromptAssistant';
 
 const ALL_TOOLS = ['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep'];
 const TOOL_DEFS: { name: string; label: string; hint: string; icon: any }[] = [
@@ -59,6 +60,7 @@ export default function AgentEditorPage() {
   const [providerFilter, setProviderFilter] = useState('all');
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [archiving, setArchiving] = useState(false);
+  const [promptAssistOpen, setPromptAssistOpen] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -189,6 +191,10 @@ export default function AgentEditorPage() {
               <textarea className="textarea prompt-area" value={form.system} disabled={readOnly} onChange={e => set('system', e.target.value)} placeholder={'你是一位可靠的云端工程师。先理解目标，再制定简洁的计划。\n所有工作都在 /data 中完成；修改文件前先阅读相关内容。\n完成任务后，用中文总结结果与验证方式。'} spellCheck={false} />
               <div className="prompt-foot"><span>支持 Markdown 与普通文本 · 最多 100,000 字符</span><span>{form.system.length.toLocaleString('zh-CN')} 字符</span></div>
             </div>
+            <div className="prompt-assist-entry">
+              <div className="prompt-assist-copy"><span className="prompt-assist-mark"><Sparkles size={16} /></span><div><b>不知道怎么写？让 AI 帮你起草或优化</b><p>参考名称、简介、已选工具和启用技能的名称，先在弹窗中预览、编辑，再决定是否应用。</p></div></div>
+              <Button variant="green" size="sm" disabled={readOnly} title={readOnly ? '已归档的智能体不可编辑提示词' : undefined} onClick={() => setPromptAssistOpen(true)}><Sparkles size={15} /> AI 辅助写提示词</Button>
+            </div>
           </FormSection>
 
           <FormSection num="04" title="工具权限" desc="开启的工具会提供给模型调用，并在隔离沙箱的 /data 中执行。默认允许全部六项。">
@@ -235,6 +241,20 @@ export default function AgentEditorPage() {
       </Modal>
 
       <ConfirmModal open={archiveOpen} onClose={() => setArchiveOpen(false)} onConfirm={archiveAgent} loading={archiving} danger title="归档这个智能体？" confirmLabel="归档" description="归档后将无法恢复，也不能再用于新建会话。已有会话中的版本快照不受影响。" />
+      {promptAssistOpen ? <PromptAssistant
+        initialMode={form.system.trim() ? 'refine' : 'create'}
+        model={form.model} modelName={info?.name || form.model}
+        modelAvailable={!!info && usable(info)}
+        modelBlockedReason={!form.model ? '尚未选择模型，请先在“模型与推理”中选择一个可用的对话模型。' : !info ? '当前模型不在模型目录中，请先更换为一个可用的对话模型。' : disabledReason(info)}
+        system={form.system}
+        context={{
+          name: form.name, description: form.description,
+          tools: ALL_TOOLS.filter(tool => form.enabledTools.includes(tool)),
+          skills: boot.skills.filter(skill => skill.enabled && form.skills.includes(skill.id)).map(skill => skill.name.trim()).filter(Boolean),
+        }}
+        onApply={prompt => set('system', prompt)}
+        onClose={() => setPromptAssistOpen(false)}
+      /> : null}
     </div>
   );
 }

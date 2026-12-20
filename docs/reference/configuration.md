@@ -1,6 +1,6 @@
 # 配置参考
 
-> 2026-12-20 · **v4.2.0** · 相关：v4.2 增加加固远程启动环境变量与仅 tailnet 的 Tailscale Serve 入口，无依赖或表迁移，见 [ADR-0026](../decisions/0026-remote-access-tailnet.md)；v4.0 独立品牌与字段迁移见 [ADR-0024](../decisions/0024-independent-yangcloud-release.md)。[沙箱运行时架构](../architecture/sandbox-runtime.md) ·[部署与升级](../operations/deployment-and-upgrade.md) · [运行手册](../operations/runbook.md) · [API 参考](./api.md)
+> 2026-12-20 · **v4.3.0** · 相关：v4.3 增加提示词辅助输出上限/超时两项可选环境变量及 `usage_ledger.category` 增量迁移，见 [ADR-0027](../decisions/0027-ai-prompt-writing.md) 与[提示词辅助 API](./api-prompt-assist.md)；v4.2 加固远程启动环境变量与仅 tailnet 的 Tailscale Serve 入口见 [ADR-0026](../decisions/0026-remote-access-tailnet.md)；v4.0 独立品牌与字段迁移见 [ADR-0024](../decisions/0024-independent-yangcloud-release.md)。[沙箱运行时架构](../architecture/sandbox-runtime.md) ·[部署与升级](../operations/deployment-and-upgrade.md) · [运行手册](../operations/runbook.md) · [API 参考](./api.md)
 
 **没有外部配置中心，也不自动加载 .env 文件。** 所有运行时配置通过启动进程的环境变量注入；业务配置（Agent、环境、Skill、记忆库、模板实例、Webhook、模型选择、预算等）来自控制台或 API，保存在 `data/yangcloud.db`。Secrets 只从进程环境或本机凭据文件读取，绝不通过 API 返回。
 
@@ -32,6 +32,8 @@
 | `YANGCLOUD_SETUP_TIMEOUT_MS` | `600000` | **v2.5** Environment setup 脚本/包准备预算；正整数，上限 100 分钟；超时返回结构化 setup 失败并阻断该 turn |
 | `YANGCLOUD_STARTUP_TIMEOUT_MS` | `300000` | **v2.5** 每次新实例 startup 脚本预算；正整数，上限 100 分钟；超时只记录 startup 告警并清理脚本进程，不阻断 |
 | `YANGCLOUD_PACKAGES_TIMEOUT_MS` | `600000` | **v2.5** apt/pip/npm 包安装的预算；正整数，上限 100 分钟 |
+| `YANGCLOUD_PROMPT_ASSIST_MAX_TOKENS` | `3072` | **v4.3** 单次 AI 辅助写作请求的输出 token 上限；正有限数截断整数后 clamp 256–8192，非法回退 3072。仍需遵循所选模型请求/输出能力，超限会提示可能未完整收束 |
+| `YANGCLOUD_PROMPT_ASSIST_TIMEOUT_MS` | `120000` | **v4.3** 单次提示词辅助内部超时毫秒；正有限数截断整数后 clamp 5000–300000，非法回退 120000。超时向 SSE 发 `prompt_assist_timeout`、中止上游且不记成功账本；客户端断开也中止/不记账，晚到完成竞态另见 API 页 |
 | `YANGCLOUD_MAX_ACTIVE_TERMINALS` | `4` | **v2.9** 控制台沙箱终端全局活跃租约上限；合法整数 1–16，否则回退 4。仅当前宿主进程内，不跨副本/集群，非准入配额；满载新连接 503。每会话始终最多 1 个终端（不因提高全局上限而允许同会话并行） |
 | `YANGCLOUD_TERMINAL_IDLE_MS` | `1800000` | **v2.9** 终端空闲超时毫秒，clamp 500–86,400,000（默认 30 分钟）；输入/resize 触碰计时 |
 | `YANGCLOUD_TERMINAL_MAX_MS` | `14400000` | **v2.9** 单终端连接最长毫秒，clamp 1000–86,400,000（默认 4 小时） |

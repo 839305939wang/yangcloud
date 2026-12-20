@@ -1,6 +1,6 @@
 # 测试策略
 
-> 2026-12-20 · v4.2.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
+> 2026-12-20 · v4.3.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
 
 ![发布与质量循环：版本演进、自动门槛、真实场景验收与证据留档](../diagrams/12-release-quality-loop.png)
 
@@ -10,18 +10,19 @@
 
 | 层次 | 工具/事实 | 验证什么 | 不验证什么 |
 |---|---|---|---|
-| 静态类型 | `pnpm typecheck` = `tsc --noEmit`（strict） | 编译器能发现的类型/接口不一致，含前后端 **118 个 TS/TSX 模块** | 运行时业务逻辑、数据库约束、沙箱内纯 JS Runtime |
-| 结构守卫 | `pnpm arch` = `scripts/check-architecture.mjs` | **118 个模块、118 图节点、0 本地 import 环、0 分层违规**；UI 不反向依赖 store/api，App/SessionDetail 保持薄壳。Runtime `.mjs` 由真实 Docker 测试守护，不计入 TS 模块数 | 任意样式的架构质量、性能 |
+| 静态类型 | `pnpm typecheck` = `tsc --noEmit`（strict） | 编译器能发现的类型/接口不一致，含前后端 **122 个 TS/TSX 模块** | 运行时业务逻辑、数据库约束、沙箱内纯 JS Runtime |
+| 结构守卫 | `pnpm arch` = `scripts/check-architecture.mjs` | **122 个模块、122 图节点、0 本地 import 环、0 分层违规**；UI 不反向依赖 store/api，App/SessionDetail 保持薄壳。Runtime `.mjs` 由真实 Docker 测试守护，不计入 TS 模块数 | 任意样式的架构质量、性能 |
 | 契约/集成 | `pnpm test` = `tsx tests/contract.test.ts && tsx tests/skills.test.ts` | **28 契约 + 9 Skill = 37 项**：认证、租户隔离、状态机、SSE、Files、API key、部署互斥、Webhook、模板、观测、v2.8 图片上传/读取与消息归一，以及 v4.1 控制台分页边界/元数据/稳定租户切片。使用临时库、随机端口、无效 provider key；“部署重叠”启动一个真实 Runtime 容器，退出前按临时实例标签回收容器/卷 | 不调用真实模型；除该互斥用例外，契约套件不启动 Docker；helper 不等于真实模型必遵守 Skill |
 | 真实 Docker Runtime | `pnpm test:runtime` = `tsx tests/runtime.test.ts`（纳入 `pnpm verify`） | **15 项：10 个真实 Docker 场景 + 5 个纯逻辑/配置检查**。涉及模型的场景用进程内脚本化 Gateway，不花真实额度。v2.7 增无标记同步中断恢复及 FIFO 准入，见 `2.3`/`2.4` | 不证明抗恶意容器 root；不验证真实 provider 错误重试或全模型质量；不替代压力/长稳试验 |
 | 图片多模态 | `pnpm test:media` = `tsx tests/media.test.ts`（纳入 `pnpm verify`） | **5 项：4 项纯逻辑/宿主 Gateway 脚本校验 + 1 项真实 Docker Runtime 文本+图片多轮**：图片头/Base64/文件名边界，工作区归属/SHA-256/symlink，上游请求结构/预算/模型能力，历史图片装载预算；真实 Docker 场景只验证图片经脚本化上游到达 Runtime 并可读文件 | 不等于真实模型视觉质量、不逐一验证全部模型；不是图像安全解码/OCR；不覆盖音频/视频/文档/远程 URL/生成或附件删除 GC |
 | 控制台终端（v2.9） | `pnpm test:terminal` = `tsx tests/terminal.test.ts`（纳入 `pnpm verify`） | **2 项：1 纯参数/限额检查 + 1 真实 Docker 与真实 server 子进程 PTY 集成**：同源 Cookie/Origin、租户/归属/409/401 负向、JSON 协议/大小/cwd/uid1000、显式 disconnect 回执与真实投影同步、审计无 IO、SIGTERM host_shutdown 与重启回收。无效 provider key，不耗真实额度 | 不是长期压力/多节点并发/SLA；不证明终端可作命令白名单/审批/强隔离；默认 WS 心跳/速度限制以自动局部检查+代码为准 |
 | 远程访问加固（v4.2） | `pnpm test:remote` = `tsx tests/remote-access.test.ts`（纳入 `pnpm verify`） | **1 项**独立真实 server 子进程、随机端口/临时数据目录、无效 provider key：纯配置与非法注册姿态失败关闭；健康/HSTS/防嵌/nosniff/CSP；空库首次 Setup Secure Cookie、登录、关闭注册 403、跨源退出拒绝。不调用模型 | 不验证公网 Funnel/NAT/多 tailnet/多位置；Live Tailscale 与真实 Chrome 验收另记 §3.3 |
+| 提示词辅助（v4.3） | `pnpm test:prompt` = `tsx tests/prompt-assist.test.ts`（纳入 `pnpm verify`） | **9 项：参数/上限与模型可用性、消息隔离/去外层围栏与 token/超时 clamp、流式成功独立记账不创建 Agent/Session/Event、非流式回退/估算价、空结果与 Gateway 失败不记账、内部超时与调用方取消不记账、真实路由认证 SSE 经加固 Gateway 无工具并记 `prompt_assist` 一次、HTTP 校验在 SSE 前 JSON 拒绝、上游错误 typed SSE 无 done/账本**；无效 key/脚本上游，不耗真实额度 | 不调用真实供应商、不评判生成内容事实正确性；真实模型/浏览器见验收报告；已记账后晚到的停止不能撤回 |
 | 真实验收 | 独立会话、浏览器、终端记录，见验收报告与证据 | **v2.8 live：真实生产 UI 上传 1 张 PNG、持久显示，两轮真实模型：先识别图中内容，再仅凭历史图回答位置问题（第二轮无工具）；10 次模型调用/0.60 credits/56 事件。** 仅代表 OpenCode Go `deepseek-v4.1-flash`，非逐模型视觉基准。v2.7 live：同步中断真实 SIGKILL 恢复与 limit=2 三会话有界并发；v2.6 live：真实 SIGKILL 宿主进程后的卷抢救/断点续跑；v2.5 live：cloud Environment 装包/脚本/重建；v2.4 live：容器 Runtime 技能与文件；v2.3/v2.2 历史 | 不是每次提交都跑真实模型；只覆盖代表模型与场景；预算/用量按实跑快照 |
 | 界面/可访问性 | 真实浏览器、多视口 CDP 测量、axe-core 4.10.2 | 页面加载、视口溢出、组合框、焦点与结构性问题 | `incomplete` 不等于通过；v4.0.0 另以本机 Chrome 对上线构建在 1440×900 与 390×844 各跑 19 路由自有品牌/可见 DOM/标题/外链审计（旧品牌与外链 0、运行问题 0），仅两视口且不是 CI；未做人工读屏员全流程、跨浏览器全矩阵、v2.6 后端改动未新增 UI 版式 |
 | 文档可维护 | `pnpm docs:check` | 相对链接、可达性、围栏、图示 manifest/SVG/PNG、疑似密钥、归档标记 | 不验证论述或图片语义正确；需人工复核版本事实 |
 
-**提交前一次 `pnpm verify`，文档改动另跑 `pnpm docs:check`。** `verify` 顺序为 typecheck → test（28+9）→ test:runtime（15）→ test:media（5）→ test:terminal（2）→ test:remote（1）→ arch → build；合计 **60 项自动测试**。脚本化 Gateway 不耗真实额度；live 验收与模型调用单独留证，不能把自动套件里的脚本响应当真实推理。
+**提交前一次 `pnpm verify`，文档改动另跑 `pnpm docs:check`。** `verify` 顺序为 typecheck → test（28+9）→ test:runtime（15）→ test:media（5）→ test:terminal（2）→ test:remote（1）→ test:prompt（9）→ arch → build；合计 **69 项自动测试**。v4.3 真实 Chrome 写作流程（桌面/手机各 26 项）另见 §3.4，不计入自动 69。脚本化 Gateway 不耗真实额度；live 验收与模型调用单独留证，不能把自动套件里的脚本响应当真实推理。
 
 ## 2. 自动覆盖明细
 
@@ -67,6 +68,18 @@
 1. **纯参数与限额**：解析全局终端名额/空闲/最长时限的默认与范围，非法输入回退，验证 1–16 与毫秒 clamp；这是纯逻辑检查，不代替进程级资源限制。
 2. **真实 Docker PTY/协议/主权**：临时 SQLite/日志/端口启动真实 server；配置无效 provider key。设置全局上限验证唯一/容量争用，members 与跨租户拒绝；实际 WebSocket 在同源 Cookie 下接受 JSON `ready/input/resize/ping`、拒绝 binary/未知 type、限速；`docker exec` uid1000 `/tmp`/`/data` 真实 stdout；手动 `disconnect` 返回 `closed.reason=user_disconnected/workspace_synced=true` 并释放，重新读取宿主投影确有终端文件；SIGTERM 给 `host_shutdown` 后再同步，重启遗留租约标记 `host_restart` 回收。终端 IO 不写入事件/聊天/请求日志/审计正文。
 
+### 2.6 提示词辅助九项（v4.3 新增）
+
+1. **输入整理**：裁剪 model/brief/draft/context、去重并排序工具/技能名称、create 忽略 draft、边界拒绝与非 chat/policy 受限模型拒绝（纯函数）。
+2. **提示框架**：资料标不可信、仅列选中上下文；只剥离整个答案的首尾围栏，不剥正文内部代码围栏；token 256–8192、超时 5–300 秒 clamp（纯函数）。
+3. **独立记账**：脚本 Gateway 的流成功只写一次 `usage_ledger`，`category=prompt_assist`、session/agent/turn 为空，不创建 Agent/Session/Event；费用用 list cost 或目录估算，credits 保留两位向上取整。
+4. **回退与价格**：Gateway 不流式时只补发尾部；无 list cost 时用估算价仍记账。
+5. **空结果/Gateway 失败**：typed SSE error，无 done，不记账。
+6. **超时与取消**：内部期限/调用方 abort 使模型调用取消，无 done、无账本；真实现用缩小的服务超时，不做长时间调度或真实上游延迟竞态统计。
+7. **真实路由 SSE**：临时隔离服务、认证同源请求经宿主 Gateway 转脚本上游，确认无工具、事件流与成功账本一行且不建资源。
+8. **HTTP 前置校验**：未认证、畸形、非 chat、`policy_restricted` 等在 SSE 发射前按 JSON 错误拒绝，不发上游。
+9. **上游错误**：已进入流后上游失败返回 typed SSE error，无 done/账本。
+
 ## 3. 真实验收证据与规则
 
 - **v2.9 终端真实 live**：生产会话空闲，真实浏览器打开沙箱终端、连接并以浏览器按键输入 `pwd/id/hostname` 和写 `/data/console-terminal-v29-*.txt`；首次手动关连接出现错误回执暴露协议缺陷，修为显式 disconnect 帧并由服务端清理同步后回 `user_disconnected/workspace_synced=true`，重验绿色回执与审计 `term_72f9d80baa98e963aa339fb1`。随后真实模型 `opencode-go:deepseek-v4.1-flash`（只此代表）接受一轮提示，自主 Read 两个文件/Bash `id && pwd`，准确回报 `uid=1000(node)`、`/data` 与两文件内容；1 turn completed、2 模型请求/0.05 credits、17 事件、6 条聊天、无工具错误。`v2.9.0-terminal.json` 保留旧 lease 与失败历史，不把失败截图混为最终证据。
@@ -92,6 +105,17 @@
 真实 Chrome 使用默认系统代理访问 `https://macmac-mini.tail3ee325.ts.net/`，24 项检查全通过：正常 HTTPS/HTTP2、TLS 1.3 AES_128_GCM 与匹配该域名的证书、无证书绕过；正常键盘输入用户名/密码登录，响应为 `Secure; HttpOnly; SameSite=Lax` 的同源会话；控制台首页、已认证 API、关闭注册 403 `registration_disabled`、真实 SSE EventSource 连接、桌面 1440×900 与手机 390×844 深层路由重载均正常，无外层溢出、无意外 HTTP/console 错误或外部 origin。此前默认代理下 Chrome `ERR_CONNECTION_CLOSED` 的根因是 macOS 系统代理未豁免 tailnet 域名；仅为 Ethernet 服务追加精确主机例外（保留原 `*.local`、`169.254/16`），未关闭同源/CSP/HTTPS 校验。远程验收不调用真实模型；仅验证一个 tailnet、一套 macOS/Chrome、两视口与一个管理员，不是公网 Funnel、NAT、MFA/SSO、HA 或跨浏览器矩阵。
 
 证据：[启用报告](../evidence/v4.2.0-remote-enable.json)、[doctor](../evidence/v4.2.0-remote-doctor.json)、[撤销/重启用报告](../evidence/v4.2.0-remote-disable.json)、[真实 Chrome 报告](../evidence/v4.2.0-remote-browser.json)、[桌面登录](../evidence/v4.2.0-remote-desktop-login.png)、[桌面概览](../evidence/v4.2.0-remote-desktop-overview.png)、[手机可观测](../evidence/v4.2.0-remote-mobile-observability.png)、[手机概览](../evidence/v4.2.0-remote-mobile-overview.png)。探针脚本与原始截图在 ignored `.research/` 可复现但不作为唯一证据。
+
+## 3.4 v4.3.0 AI 辅助写提示词真实验收（当前）
+
+真实 Chrome 1440×900 与 390×844 各一轮完整操作，最终构建、真实 OpenCode Go `deepseek-v4.1-flash`（仅此代表模型）。桌面先起草并应用到新建表单，检查 Agent 数量未变；再优化已有草稿、触发替换确认、取消保留、确认后应用；最后发起一次生成并在中途点停止，确认已收到片段保留、可显式应用、状态写明可能不完整未计账。手机重复同一工作流并检查无页面外层溢出。两轮各 **26/26 项检查通过**，console/page 异常和非预期 API 请求均 0。
+
+| 视口 | 成功真实调用与用量 | 停止与 axe 边界 |
+|---|---|---|
+| 桌面 1440×900 | 首次生成 output 918 tokens、0.05 credits、$0.00058；优化 output 约 1.1K tokens、0.08 credits、$0.00085；用量 calls 114→116、credits 13.73→13.86，新增两行同为 `prompt_assist` 且无会话/智能体/turn 归属 | 停止后保留 29 字符、明确写明可能未完整且未计入账本；用量 calls 未因停止增加。弹窗三状态与用量页 axe violations 0；incomplete 仅 color-contrast（两弹窗各 2 节点、用量 3 节点），不当通过 |
+| 手机 390×844 | 首次 output 913 tokens、0.06 credits、$0.00062；优化 output 约 2.0K tokens、0.13 credits、$0.00136；calls 116→118、credits 13.86→14.05，同样新增两行独立分类 | 停止后保留 37 字符、同样可编辑/应用且未记成功行；弹窗 axe violations 0、incomplete 仅 color-contrast；用量 violations 0 但 color-contrast incomplete 143 节点（主要可滚动表格区域），不当作通过 |
+
+证据：[桌面原始报告](../evidence/v4.3.0-desktop-qa.json)、[手机原始报告](../evidence/v4.3.0-mobile-qa.json)、10 张代表 JPEG 与观察见[证据图册](./evidence-gallery.md)。范围：两视口/一个 Chrome/一个代表模型，不证明所有模型质量、事实正确性或跨浏览器；正常停止不计费，但若上游已完成且账本先写再收到取消，该行可能保留且不可撤回；没有长稳/并发停止压力统计、没有共享草稿历史或自动保存。
 
 ## 4. 自动校验的边界
 

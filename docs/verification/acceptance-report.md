@@ -1,8 +1,22 @@
-# 验收报告：v4.2.0 仅 tailnet 远程访问 + v4.1.0 控制台统一分页及更早历史记录
+# 验收报告：v4.3.0 AI 提示词辅助 + 更早版本历史记录
 
-> 最新事实：2026-12-20 · YangCloud **v4.2.0** · [文档中心](../README.md) · [ADR-0026](../decisions/0026-remote-access-tailnet.md) · [远程证据](../evidence/README.md) · [ADR-0025](../decisions/0025-console-list-pagination.md) · [ADR-0024](../decisions/0024-independent-yangcloud-release.md) · [API 与运行边界](../reference/api-boundaries.md) · [沙箱运行时架构](../architecture/sandbox-runtime.md)。本页顶部记录 v4.2.0 远程访问加固；v4.1.0 分页、v4.0.0 品牌发布、v3.0.0 交互加固、v2.9.0 终端与更早阶段均保留为历史，旧计数、旧 UI 描述及旧字段不冒充当前。
+> 最新事实：2026-12-20 · YangCloud **v4.3.0** · [文档中心](../README.md) · [ADR-0027](../decisions/0027-ai-prompt-writing.md) · [提示词辅助 API](../reference/api-prompt-assist.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部记录 v4.3.0 AI 写作辅助真实验收；v4.2.0 远程访问、v4.1.0 分页、v4.0.0 品牌发布、v3.0.0 交互加固、v2.9.0 终端与更早阶段保留为历史，旧计数、旧 UI 描述及旧字段不冒充当前。
 
-## 0. v4.2.0 仅 tailnet 远程访问：加固启动、真实 Tailscale Serve 与 HTTPS 浏览器验收（当前）
+## 0. v4.3.0 AI 辅助写提示词：真实生成、确认应用、停止片段与独立账本（当前）
+
+**本轮交付的是智能体新建/编辑页的宿主侧写作辅助，不是新的 Agent 执行器、会话或提示词历史。** 编辑器可从零起草或优化现有系统提示词；宿主用两消息、指令与资料隔离、无工具的模型调用返回临时 SSE 预览。生成草稿不写入数据库，预览可编辑与停止；应用到表单需显式点击，非空系统提示词需确认替换，应用后仍须保存 Agent。成功调用独立写 `usage_ledger.category=prompt_assist`（会话、智能体、turn 为空），计真实额度和总用量但不扣会话预算。正常停止不写账本；若上游先完成并记账后取消才到，不能撤回。仅一个代表真实模型、两视口与 Chrome；不保证事实正确性、所有模型写作质量或停止绝对零计费。详见 [ADR-0027](../decisions/0027-ai-prompt-writing.md)、[提示词辅助 API](../reference/api-prompt-assist.md) 与[配置参考](../reference/configuration.md)。
+
+| 验证项 | 已观察结果 | 证据/说明 |
+|---|---|---|
+| 自动门槛 | `pnpm verify` exit 0：TypeScript strict；Contract 28、Skill 9、Runtime 15、Media 5、Terminal 2、Remote 1、**Prompt 9** 全部通过，共 **69 项**。提示词辅助九项覆盖输入规范化/模型准入、不可信资料框架与围栏剥离/环境上限 clamp、流式独立记账不创建 Agent/Session/Event、非流式回退与估算价、空/失败不记账、超时/取消、真实认证 HTTP SSE 经无工具 Gateway、SSE 前 JSON 拒绝、上游错误事件。架构 **122 模块 / 122 节点 / 0 环 / 0 违规**；Vite 6.4.6 构建通过。自动套件使用脚本上游/无效 Key，不花真实额度，也不代表真实模型质量 | [ADR-0027](../decisions/0027-ai-prompt-writing.md)、[测试策略 §2.6 / §3.4](./test-strategy.md)、[验收脚本](../evidence/v4.3.0-desktop-qa.json) |
+| 真实桌面工作流 | 最终构建真实 Chrome 1440×900，经 OpenCode Go `deepseek-v4.1-flash`：从零起草成功 918 output tokens、0.05 credits、$0.00058；应用到新建表单不自动保存、Agent 数量不变。再优化草稿成功约 1.1K output tokens、0.08 credits、$0.00085；确认替换前取消不改表单，再确认应用成功。用量 calls 114→116、credits 13.73→13.86，成本 $0.14231936→$0.14375023；新增两行均为独立 `prompt_assist`，不是会话调用。**26/26 项检查通过**，运行时/控制台异常/非预期 API 请求 0 | [完整报告](../evidence/v4.3.0-desktop-qa.json)、[起草应用后](../evidence/v4.3.0-desktop-03-create-done.jpg)、[优化预览](../evidence/v4.3.0-desktop-07-refine-done.jpg)、[替换确认](../evidence/v4.3.0-desktop-08-confirm-replace.jpg)、[账本](../evidence/v4.3.0-desktop-13-usage-ledger.jpg) |
+| 停止与不完整提示 | 桌面第三次生成中途停止，保留 29 字符、用户可编辑或显式应用但不自动写入；状态写明已停止/可能不完整/未计入账本，calls 不因该次停止增加。手机另轮真实成功生成后同样停止，保留 37 字符；已实现输出命中 token 上限时展示原始 finish_reason 与可能不完整提示，本轮未把截断夹具当真实长输出验收 | [桌面停止](../evidence/v4.3.0-desktop-11-stopped.jpg)、[手机停止](../evidence/v4.3.0-mobile-11-stopped.jpg)、[提示词辅助 API](../reference/api-prompt-assist.md) |
+| 真实手机工作流 | 最终构建真实 Chrome 390×844 重复起草/应用/优化/替换确认/应用/停止/账本核对，**26/26 项检查通过**，issues 与外层溢出 0。真实首次生成 913 output tokens、0.06 credits、$0.00062；优化约 2.0K output tokens、0.13 credits、$0.00136；calls 116→118、credits 13.86→14.05、成本 $0.14375023→$0.14572978；停止未新增成功账本行 | [手机完整报告](../evidence/v4.3.0-mobile-qa.json)、[起草入口](../evidence/v4.3.0-mobile-02-create-open.jpg)、[优化预览](../evidence/v4.3.0-mobile-07-refine-done.jpg)、[账本](../evidence/v4.3.0-mobile-13-usage-ledger.jpg) |
+| 可访问性与范围 | axe-core 4.10.2 对桌面三弹窗状态与用量页 violations 0；手机弹窗 violations 0、用量 violations 0，但 color-contrast **incomplete** 分别为弹窗 2 节点、桌面用量 3 节点、手机用量 143 节点（多与滚动表格/部分遮挡有关），不当作通过，已人工计算关键色对比并记录在 ADR-0027。只验两视口/Chrome/一真实模型；无提示词历史、比较或自动评测/正确性基准，无所有模型逐一验收或并发中止账本压力测试；正常停止不收费，晚到完成竞态例外且不退款。总计 **104 原始证据 = 46 PNG + 29 JPEG + 29 JSON**（另 README 共 105） | [ADR-0027](../decisions/0027-ai-prompt-writing.md)、[证据索引](../evidence/README.md)、[证据图册](./evidence-gallery.md) |
+
+**v4.3.0 最终自动校验**：`pnpm verify` exit 0；Vite 6.4.6 1907 modules，JS `index-CpNX8b2M.js` 770.82 kB（gzip 232.18）、CSS `index-Dy6TPMNz.css` 181.56 kB（gzip 37.00），懒加载 TerminalPanel JS 344.46 kB（gzip 88.82）/CSS 5.24 kB（gzip 1.92）；仅 chunk 体积提示。最终运行编号和账本为当次真实快照，后续其它任务会改变用量。
+
+## 0B. v4.2.0 仅 tailnet 远程访问：加固启动、真实 Tailscale Serve 与 HTTPS 浏览器验收（历史）
 
 **这轮交付的是已经在当前 Mac 上启用的可逆远程 HTTPS 入口，不是公网匿名发布或 VPN/SaaS 替代。** 应用仍只监听 `127.0.0.1:4310`；`pnpm start:remote` 以关闭自助注册、Secure Cookie 与 HSTS 加固姿态启动，Tailscale Serve 在 tailnet 内终止 TLS/HTTP2 后代理精确回环目标。不启用 Funnel、路由器端口映射或公共 relay；不新增数据库表、模型调用语义或依赖，详见 [ADR-0026](../decisions/0026-remote-access-tailnet.md)。
 

@@ -1,6 +1,6 @@
-# 控制台 API 参考（Console API v4.2）
+# 控制台 API 参考（Console API v4.3）
 
-> 面向自托管控制台前端、同源集成脚本与运维自动化的 HTTP 接口速查。它始终绑定**当前登录身份所在的工作区**，与公开的 Cloud API 共享数据库和领域服务，但不是另一套外部租户协议。字段与行为按 v4.2.0 源码核对；未实现的能力不在此文档中。相关：[Cloud API 入口](api.md)、[API 约定](api-conventions.md)、[安全边界](api-boundaries.md)、[控制台设计](../design/console-design.md)。
+> 面向自托管控制台前端、同源集成脚本与运维自动化的 HTTP 接口速查。它始终绑定**当前登录身份所在的工作区**，与公开的 Cloud API 共享数据库和领域服务，但不是另一套外部租户协议。字段与行为按 v4.3.0 源码核对；未实现的能力不在此文档中。相关：[Cloud API 入口](api.md)、[API 约定](api-conventions.md)、[安全边界](api-boundaries.md)、[控制台设计](../design/console-design.md)。
 
 ## 1. 适用范围与选择建议
 
@@ -10,6 +10,7 @@
 | 加载控制台首屏、仪表盘、成本汇总、请求日志、模板库或终端审计 | `/api/console/...` | 返回面向界面的聚合与展示字段，避免浏览器多次拼装 |
 | 批量获取工作区文件 | 控制台 `/api/console/files` | 直接读取已发布的宿主镜像；注意它不等于沙箱内实时视图 |
 | 以脚本读取完整记忆条目 | Cloud memory store 接口 | 控制台 `/memory-stores` 列表只返回摘要 |
+| 从零起草或优化系统提示词（v4.3） | `POST /api/console/agents/prompt-assist` | 需要宿主 Gateway 内部调用模型与临时 SSE；详见[提示词辅助 API](./api-prompt-assist.md)。它不创建/修改 Agent 或会话，也不是 Cloud Agents API 的保存动作 |
 
 控制台路由由 `server/src/routes/console/index.ts` 统一挂载在 `/api/console`。`/bootstrap`、`/dashboard` 等响应是**本版本控制台内部读模型**，主要服务 UI；它们遵守工作区隔离和认证，但字段可能为展示需要增减。若你的脚本要长期稳定运行，优先使用逐资源分页接口或 Cloud API。控制台不是管理员跨工作区视图：没有“切换任意租户”的查询参数。
 
@@ -117,7 +118,7 @@ curl -sS -b cookies.txt -X POST "$BASE/api/console/templates/tpl_data_analysis/i
 | 端点 | 语义 |
 | --- | --- |
 | `GET /api/console/usage` | **兼容用的有界汇总**：聚合统计外加最近最多 200 条 `ledger`，不是可分页完整账本。新集成应使用下面两个端点。 |
-| `GET /api/console/usage/ledger` | 真正的账本分页列表；默认 10、最大 100。`q` 按会话标题、会话 ID、模型键/显示名、账本 ID 等匹配；倒序展示。每行附 `session_title`、`model_name`，允许追溯是哪一个会话、模型和调用。成本与积分口径见 [计费与账本](../architecture/data-model.md) 及相关架构说明；原始美元成本与展示积分不是同一单位。 |
+| `GET /api/console/usage/ledger` | 真正的账本分页列表；默认 10、最大 100。`q` 按会话标题、会话 ID、模型键/显示名、账本 ID 等匹配；倒序展示。每行附 `session_title`、`model_name`，允许追溯是哪一个会话、模型和调用。v4.3 的 `category` 缺省为 `agent`，AI 辅助成功调用为 `prompt_assist`，其 `session_id`、`agent_id`、`turn_id` 可为 `null`；界面展示“提示词辅助”，总用量包含它但不计入会话预算。成本与积分口径见 [计费与账本](../architecture/data-model.md)；原始美元成本与展示积分不是同一单位。 |
 | `GET /api/console/usage/models` | 按 `model_key, provider` 聚合后分页，按积分倒序、模型键正序；字段包括调用次数、积分、输入/输出 token、`cost_usd`、显示名。它是用量报表，不是可选模型目录。 |
 
 ```json
@@ -232,6 +233,10 @@ curl -sS -b cookies.txt "$BASE/api/console/observability/overview?window=360"
 ```bash
 curl -sS -b cookies.txt "$BASE/api/console/observability/logs?page=1&page_size=50&method=POST&status_class=5xx&q=project"
 ```
+
+### 10.3 提示词辅助（v4.3）
+
+`POST /api/console/agents/prompt-assist` 是受认证与同源写校验的 Console 内部路由，不是 Cloud 资源创建。校验通过后返回 `text/event-stream`，典型事件为 `delta`、`done`、`error`（含 typed error 与超时）；完整请求字段/上限、错误形状和记账边界见[提示词辅助 API](./api-prompt-assist.md)，不要在未检查 `response.ok`/错误事件时把流当作成功结果。
 
 ## 11. 终端审计元数据
 

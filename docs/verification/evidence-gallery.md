@@ -1,12 +1,31 @@
 # 证据图库
 
-> 2026-12-20 · v4.2.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-20 · v4.3.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **92 件原始证据 = 46 PNG + 19 JPEG + 27 JSON**；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **104 件原始证据 = 46 PNG + 29 JPEG + 29 JSON**；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.2.0 仅 tailnet 的远程访问与安全加固（当前，真实 CLI + Chrome HTTPS）
+## v4.3.0 AI 辅助写提示词（当前，真实 Chrome + 真实模型）
+
+真实最终构建在 Chrome 1440×900 与 390×844 各跑完整起草/应用、优化/替换确认/应用、停止保留片段与用量账本核对，各 26 项检查通过，原始报告：[桌面](../evidence/v4.3.0-desktop-qa.json) · [手机](../evidence/v4.3.0-mobile-qa.json)。真实模型只有一个代表 OpenCode Go `deepseek-v4.1-flash`；桌面成功两调用 0.05+0.08 credits、手机 0.06+0.13 credits。正常停止不扣费，但晚到完成竞态可能已扣不可撤回；axe 的 color-contrast incomplete 不当通过。下列为每视口从 13 张原始 JPEG 中精选的原始截图（无缩放拼图）。
+
+| 证据 | 观察 |
+|---|---|
+| ![桌面起草并应用](../evidence/v4.3.0-desktop-03-create-done.jpg) | [桌面：首次起草并应用](../evidence/v4.3.0-desktop-03-create-done.jpg) · 真实模型完成预览，内容可编辑，应用后回填新建 Agent 表单；尚未保存，Agent 数量不变。用法和账本边界在页脚与通知中说明。 |
+| ![桌面优化预览](../evidence/v4.3.0-desktop-07-refine-done.jpg) | [桌面：优化现有提示词](../evidence/v4.3.0-desktop-07-refine-done.jpg) · 带当前草稿和修改要求生成的第二次真实预览，应用前仍是临时内容，不自动覆盖表单或保存。 |
+| ![桌面替换确认](../evidence/v4.3.0-desktop-08-confirm-replace.jpg) | [桌面：非空系统提示词替换确认](../evidence/v4.3.0-desktop-08-confirm-replace.jpg) · 点击应用先出现独立确认层；取消不改表单，确认才回填，仍须保存智能体。 |
+| ![桌面停止保留片段](../evidence/v4.3.0-desktop-11-stopped.jpg) | [桌面：中途停止](../evidence/v4.3.0-desktop-11-stopped.jpg) · 保留已收到片段并标明可能不完整/未计入账本；可显式应用或重新生成，不把停止包装成完整结果。 |
+| ![桌面用量账本](../evidence/v4.3.0-desktop-13-usage-ledger.jpg) | [桌面：用量账本](../evidence/v4.3.0-desktop-13-usage-ledger.jpg) · 两个成功调用分别入账，标为紫色的“提示词辅助”分类，说明独立调用、不计入会话；无会话链接是正确语义。停止尝试未新增调用行。 |
+| ![手机起草入口](../evidence/v4.3.0-mobile-02-create-open.jpg) | [手机：起草入口](../evidence/v4.3.0-mobile-02-create-open.jpg) · 390×844 的智能体编辑器内打开 AI 辅助弹窗，模式、输入、生成/停止与应用控件在窄屏可操作且页面不横向溢出。 |
+| ![手机起草完成](../evidence/v4.3.0-mobile-03-create-done.jpg) | [手机：真实生成完成](../evidence/v4.3.0-mobile-03-create-done.jpg) · 手机真实模型生成 913 output tokens；预览与应用路径与桌面一致，草稿仍未保存。 |
+| ![手机优化完成](../evidence/v4.3.0-mobile-07-refine-done.jpg) | [手机：优化结果](../evidence/v4.3.0-mobile-07-refine-done.jpg) · 390 宽下再次经真实模型优化，替换确认与应用均实际验证；不因为手机窄而省略确认。 |
+| ![手机停止片段](../evidence/v4.3.0-mobile-11-stopped.jpg) | [手机：停止后保留片段](../evidence/v4.3.0-mobile-11-stopped.jpg) · 保留 37 字符，可编辑或应用但不自动保存；明确可能未完整，停止尝试不增加成功账本行。 |
+| ![手机用量账本](../evidence/v4.3.0-mobile-13-usage-ledger.jpg) | [手机：独立记账](../evidence/v4.3.0-mobile-13-usage-ledger.jpg) · 两次成功调用 0.06+0.13 credits 记入总用量；无会话归属的辅助调用不应从会话预算里找。axe violations 0 但 color-contrast incomplete 143 节点，不当通过。 |
+
+*范围：一个 Chrome、两种视口、一个真实模型；不保证所有模型写作质量或事实正确；无历史/比较/自动评测/自动保存，不把片段可应用写成可保证完整或绝不扣费。完整边界见[验收报告](./acceptance-report.md)与 [ADR-0027](../decisions/0027-ai-prompt-writing.md)。*
+
+## v4.2.0 仅 tailnet 的远程访问与安全加固（历史，真实 CLI + Chrome HTTPS）
 
 | 证据 | 观察 |
 |---|---|

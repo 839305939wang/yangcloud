@@ -178,6 +178,7 @@ function ensureColumn(table: string, column: string, definition: string): void {
 
 function migrate(): void {
   ensureColumn('chat_messages', 'content_parts', 'TEXT');
+  ensureColumn('usage_ledger', 'category', "TEXT NOT NULL DEFAULT 'agent'");
   ensureColumn('environments', 'packages', "TEXT NOT NULL DEFAULT '{\"apt\":[],\"npm\":[],\"pip\":[]}'");
   ensureColumn('environments', 'setup_script', "TEXT NOT NULL DEFAULT ''");
   ensureColumn('environments', 'startup_script', "TEXT NOT NULL DEFAULT ''");

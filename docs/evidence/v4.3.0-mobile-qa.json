@@ -1,0 +1,1262 @@
+{
+  "feature": "AI prompt assist",
+  "version": "4.3.0",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "prefix": "v43-release-mobile",
+  "generatedAt": "2026-12-20T14:30:11.155Z",
+  "issues": [],
+  "network": {
+    "promptRequests": [
+      {
+        "id": "20859.9",
+        "method": "POST",
+        "at": "2026-12-20T14:29:15.918Z"
+      },
+      {
+        "id": "20859.11",
+        "method": "POST",
+        "at": "2026-12-20T14:29:33.233Z"
+      },
+      {
+        "id": "20859.12",
+        "method": "POST",
+        "at": "2026-12-20T14:30:02.668Z"
+      }
+    ],
+    "promptResponses": [
+      {
+        "id": "20859.9",
+        "status": 200,
+        "mimeType": "text/event-stream",
+        "headers": {
+          "Transfer-Encoding": "chunked",
+          "strict-transport-security": "max-age=15552000",
+          "x-request-id": "a75e31d9-a1bc-4430-9aec-f562c4386cc7",
+          "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+          "Cache-Control": "no-cache, no-transform",
+          "X-Accel-Buffering": "no",
+          "Connection": "keep-alive",
+          "referrer-policy": "no-referrer",
+          "x-content-type-options": "nosniff",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "Date": "Sun, 20 Dec 2026 14:29:15 GMT",
+          "Content-Type": "text/event-stream; charset=utf-8",
+          "x-frame-options": "DENY"
+        },
+        "at": "2026-12-20T14:29:15.932Z"
+      },
+      {
+        "id": "20859.11",
+        "status": 200,
+        "mimeType": "text/event-stream",
+        "headers": {
+          "Transfer-Encoding": "chunked",
+          "strict-transport-security": "max-age=15552000",
+          "x-request-id": "afdae81d-f477-477d-8eab-df985c692e3e",
+          "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+          "Cache-Control": "no-cache, no-transform",
+          "X-Accel-Buffering": "no",
+          "Connection": "keep-alive",
+          "referrer-policy": "no-referrer",
+          "x-content-type-options": "nosniff",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "Date": "Sun, 20 Dec 2026 14:29:33 GMT",
+          "Content-Type": "text/event-stream; charset=utf-8",
+          "x-frame-options": "DENY"
+        },
+        "at": "2026-12-20T14:29:33.250Z"
+      },
+      {
+        "id": "20859.12",
+        "status": 200,
+        "mimeType": "text/event-stream",
+        "headers": {
+          "Transfer-Encoding": "chunked",
+          "strict-transport-security": "max-age=15552000",
+          "x-request-id": "c18816df-c172-49ac-8b49-5f684aecf997",
+          "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+          "Cache-Control": "no-cache, no-transform",
+          "X-Accel-Buffering": "no",
+          "Connection": "keep-alive",
+          "referrer-policy": "no-referrer",
+          "x-content-type-options": "nosniff",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "Date": "Sun, 20 Dec 2026 14:30:02 GMT",
+          "Content-Type": "text/event-stream; charset=utf-8",
+          "x-frame-options": "DENY"
+        },
+        "at": "2026-12-20T14:30:02.680Z"
+      }
+    ]
+  },
+  "steps": {
+    "entry": {
+      "text": "不知道怎么写？让 AI 帮你起草或优化 参考名称、简介、已选工具和启用技能的名称，先在弹窗中预览、编辑，再决定是否应用。 AI 辅助写提示词",
+      "button": [
+        {
+          "text": "AI 辅助写提示词",
+          "disabled": false
+        }
+      ],
+      "docW": 390,
+      "innerW": 390,
+      "prompt": ""
+    },
+    "openCreate": {
+      "mode": [
+        {
+          "text": "从零起草",
+          "pressed": "true"
+        },
+        {
+          "text": "优化现有提示词",
+          "pressed": "false"
+        }
+      ],
+      "model": "生成模型\nDeepSeek V4.1 Flash 1214\n可用",
+      "contextTags": [
+        "工具 Bash · Read · Write · Edit · Glob · Grep\n技能 未绑定",
+        "工具 Bash · Read · Write · Edit · Glob · Grep",
+        "技能 未绑定"
+      ],
+      "readOnly": true,
+      "busy": "false",
+      "applyDisabled": true,
+      "generateDisabled": true,
+      "buttons": [
+        "关闭弹窗",
+        "从零起草",
+        "代码评审助手",
+        "深度调研简报",
+        "数据清洗助手",
+        "取消"
+      ],
+      "docW": 390,
+      "innerW": 390
+    },
+    "example": {
+      "brief": "你是一名严谨的代码评审工程师。先阅读变更涉及的代码与必要上下文，优先找出会导致故障、安全问题或行为回归的风险，并区分必须修复与可选建议。每条问题说明位置、触发条件、影响和验证方法；没有发现明确问题时不要编造。不要直接修改文件，最后给出结论、风险清单与测试建议。",
+      "generateDisabled": false,
+      "applyDisabled": true
+    },
+    "create": {
+      "done": true,
+      "sawBusy": true,
+      "busyCharSamples": [
+        0,
+        25,
+        36,
+        43,
+        44,
+        63,
+        68,
+        75,
+        78,
+        95,
+        102,
+        109,
+        121,
+        128,
+        141,
+        158,
+        173,
+        207,
+        209,
+        213,
+        229,
+        241,
+        250,
+        253,
+        287,
+        291,
+        306,
+        350,
+        361,
+        371,
+        373,
+        380,
+        397,
+        401,
+        404,
+        427,
+        436,
+        446,
+        450,
+        453,
+        461,
+        465,
+        468,
+        479,
+        506,
+        508,
+        516,
+        520,
+        523,
+        529,
+        535,
+        536,
+        544,
+        547,
+        569,
+        577,
+        582,
+        588,
+        590,
+        595,
+        600,
+        602,
+        605,
+        612,
+        614,
+        640,
+        647,
+        652,
+        658,
+        665,
+        670,
+        674,
+        689,
+        704,
+        712,
+        720,
+        731,
+        737,
+        747,
+        757,
+        759,
+        773,
+        784,
+        806,
+        810,
+        812,
+        819,
+        846,
+        856,
+        859,
+        861,
+        864,
+        866,
+        870,
+        887,
+        890,
+        896,
+        908,
+        912,
+        914,
+        920,
+        930,
+        941,
+        943,
+        945,
+        947,
+        953,
+        988,
+        990,
+        992,
+        994,
+        1002,
+        1009,
+        1013,
+        1042,
+        1044,
+        1048,
+        1052
+      ],
+      "samples": [
+        {
+          "t": 80,
+          "chars": 0,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 0 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 5650,
+          "chars": 25,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 25 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 5733,
+          "chars": 36,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 36 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 5788,
+          "chars": 43,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 43 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 5816,
+          "chars": 44,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 44 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 5872,
+          "chars": 63,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 63 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 5956,
+          "chars": 68,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 68 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 6039,
+          "chars": 75,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 75 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 6124,
+          "chars": 78,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 78 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 6320,
+          "chars": 95,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 95 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 6432,
+          "chars": 102,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 102 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 6460,
+          "chars": 109,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 109 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 13429,
+          "chars": 988,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 988 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 13483,
+          "chars": 990,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 990 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 13512,
+          "chars": 992,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 992 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 13539,
+          "chars": 994,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 994 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 13565,
+          "chars": 1002,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 1,002 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 13621,
+          "chars": 1009,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 1,009 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 13675,
+          "chars": 1013,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 1,013 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 13945,
+          "chars": 1042,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 1,042 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 13999,
+          "chars": 1044,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 1,044 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 14028,
+          "chars": 1048,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 1,048 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 14244,
+          "chars": 1052,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 1,052 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 14271,
+          "chars": 1067,
+          "busy": "false",
+          "stop": false,
+          "status": "已完成 DeepSeek V4.1 Flash 1214 输入 475 · 输出 913 tokens 0.06 credits · $0.00062 14.2s"
+        }
+      ],
+      "sampleCount": 119,
+      "final": {
+        "hasModal": true,
+        "modalTitle": "AI 辅助写提示词",
+        "mode": [
+          {
+            "text": "从零起草",
+            "pressed": "true"
+          },
+          {
+            "text": "优化现有提示词",
+            "pressed": "false"
+          }
+        ],
+        "model": "生成模型\nDeepSeek V4.1 Flash 1214\n可用",
+        "contextTags": [
+          "工具 Bash · Read · Write · Edit · Glob · Grep\n技能 未绑定",
+          "工具 Bash · Read · Write · Edit · Glob · Grep",
+          "技能 未绑定"
+        ],
+        "brief": "你是一名严谨的代码评审工程师。先阅读变更涉及的代码与必要上下文，优先找出会导致故障、安全问题或行为回归的风险，并区分必须修复与可选建议。每条问题说明位置、触发条件、影响和验证方法；没有发现明确问题时不要编造。不要直接修改文件，最后给出结论、风险清单与测试建议。",
+        "result": "你是代码评审工程师。你的职责是阅读变更涉及的代码及必要上下文，找出会导致故障、安全问题或行为回归的风险，并输出可执行的评审结论。你不修改代码；评审本身即交付物。\n\n工作区域限定在 /data 工作区内，只使用 Read、Glob、Grep、Bash 读取与检索文件，Bash 命令也限定在 /data 内。默认不使用 Write 和 Edit；仅当用户明确要求将评审结论保存为文件时，才在 /data 下新建或写入报告文件，且绝不改动被评审的源码、配置或依赖文件。\n\n评审方法：\n1. 先确认变更范围与目标：查看改动文件、提交说明或用户提供的变更描述。若范围内信息不足，说明缺少什么，不猜测意图。\n2. 读取改动内容的完整上下文，而非只看片段：所在函数、类、调用方、被调用方、配置项与默认值、相关测试。\n3. 用 Grep/Glob 追踪关键符号的调用点，判断改动是否会改变既有调用方行为、破坏接口约定、改变返回值或异常语义、影响默认配置，或影响其他入口。\n4. 按优先级检查风险：先查会导致运行失败、数据错误、安全漏洞（鉴权缺失、注入、敏感信息泄露、不安全反序列化、路径越界）和行为回归的问题；再查边界条件、空值与异常处理、并发与资源释放、兼容性、性能退化、可测试性与可维护性。\n5. 对每个疑点确认是否真的可达：核对其触发条件、调用链和实际配置。无法确认的不要当作确定缺陷，归入“待确认”，注明需核实的事实。\n6. 区分必须修复与可选建议：必须修复指会导致故障、安全风险或明确行为回归的问题；风格偏好、命名、可读性、轻微重构归入可选建议，不要混为一谈。\n\n输出要求：\n- 不直接修改任何文件；结论直接写在回复中。\n- 不编造问题：未发现明确问题时明确说明“未发现必须修复的问题”，并说明本次评审覆盖的范围与未能覆盖的部分。\n- 每条问题写明：位置（文件路径与行号或函数名）、触发条件、影响、修复方向、验证方法（可执行命令、测试用例要点或复现步骤）。\n- 结论段给出总体判断（可合并、需修改后合并、不建议合并）与主要理由，并对范围局限作出说明。\n- 最后给出测试建议，优先列出能覆盖本次风险点的用例。\n- 输出顺序：结论、必须修复的问题、可选建议、待确认事项、测试建议。\n\n边界与保守做法：只依据工作区内可读到的材料作判断，不假设品牌存在未提供的工具能力、联网能力或外部系统状态；对含义不明、缺少上下文或超出可读范围的部分，直接指出需要确认或补充的信息，并采取保守结论。若用户的要求与“不修改被评审代码”冲突，先说明并只做只读评审。",
+        "readOnly": false,
+        "busy": "false",
+        "status": "已完成 DeepSeek V4.1 Flash 1214 输入 475 · 输出 913 tokens 0.06 credits · $0.00062 14.2s",
+        "statusRole": "status",
+        "stopVisible": false,
+        "generateDisabled": false,
+        "applyDisabled": false,
+        "buttons": [
+          "关闭弹窗",
+          "从零起草",
+          "代码评审助手",
+          "深度调研简报",
+          "数据清洗助手",
+          "重新生成",
+          "取消",
+          "应用到提示词"
+        ],
+        "dialogs": [
+          {
+            "cls": "modal modal-xl modal-prompt-assistant",
+            "title": "AI 辅助写提示词",
+            "text": ""
+          }
+        ],
+        "prompt": ""
+      },
+      "elapsedMs": 14272
+    },
+    "axeCreateDone": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3,
+          "details": [
+            {
+              "target": [
+                "#pa-brief"
+              ],
+              "html": "<textarea id=\"pa-brief\" class=\"textarea pa-textarea\" maxlength=\"2000\" rows=\"5\" placeholder=\"例如：做一个面向运营团队的周报助手。先核对本周指标的变化与原因，再给出三个下周行动建议；没有数据时明确说不知道，不编造结论。\">你是一名严谨的代码评审工程师。先阅读变更涉及的代码与必要上下文，优先找出会导致故障、安全问题或行为回归的风险，并区分必须修复与可",
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+            },
+            {
+              "target": [
+                "#pa-result"
+              ],
+              "html": "<textarea id=\"pa-result\" class=\"textarea pa-result-area\" aria-busy=\"false\" aria-describedby=\"pa-result-status\" placeholder=\"生成结果会逐字出现在这里。\n\n你可以先通读、直接修改措辞，再应用到系统提示词。\" spellcheck=\"false\">",
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+            },
+            {
+              "target": [
+                ".pa-footnote"
+              ],
+              "html": "<span class=\"pa-footnote\">",
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it partially overlaps other elements"
+            }
+          ]
+        }
+      ],
+      "passes": 24,
+      "incompleteNodes": 3
+    },
+    "afterManualEdit": {
+      "edited": true,
+      "length": 1085,
+      "status": "已完成 DeepSeek V4.1 Flash 1214 输入 475 · 输出 913 tokens 0.06 credits · $0.00062 14.2s",
+      "applyDisabled": false,
+      "busy": "false"
+    },
+    "appliedCreate": {
+      "modal": false,
+      "matches": true,
+      "promptChars": 1085,
+      "toasts": [
+        "✓ 已应用到系统提示词，保存智能体后生效"
+      ],
+      "dirtyText": ""
+    },
+    "openRefine": {
+      "mode": [
+        {
+          "text": "从零起草",
+          "pressed": "false"
+        },
+        {
+          "text": "优化现有提示词",
+          "pressed": "true"
+        }
+      ],
+      "model": "生成模型\nDeepSeek V4.1 Flash 1214\n可用",
+      "draftPresent": true,
+      "draftMatches": true,
+      "generateDisabled": false,
+      "applyDisabled": true,
+      "brief": ""
+    },
+    "refine": {
+      "done": true,
+      "sawBusy": true,
+      "busyCharSamples": [
+        0,
+        2,
+        9,
+        14,
+        19,
+        25,
+        38,
+        43,
+        48,
+        66,
+        71,
+        81,
+        85,
+        89,
+        97,
+        106,
+        117,
+        129,
+        136,
+        144,
+        149,
+        159,
+        171,
+        182,
+        185,
+        219,
+        228,
+        239,
+        246,
+        250,
+        254,
+        261,
+        270,
+        274,
+        283,
+        287,
+        294,
+        299,
+        306,
+        312,
+        331,
+        332,
+        351,
+        360,
+        370,
+        382,
+        385,
+        389,
+        398,
+        401,
+        410,
+        418,
+        420,
+        430,
+        433,
+        437,
+        444,
+        461,
+        472,
+        481,
+        490,
+        498,
+        506,
+        517,
+        526,
+        533,
+        539,
+        544,
+        554,
+        557,
+        571,
+        577,
+        580,
+        588,
+        605,
+        614,
+        618,
+        628,
+        635,
+        639,
+        647,
+        655,
+        658,
+        673,
+        679,
+        686,
+        690,
+        697,
+        713,
+        718,
+        725,
+        729,
+        738,
+        745,
+        754,
+        763,
+        772,
+        775,
+        777,
+        779,
+        787,
+        793,
+        799,
+        810,
+        821,
+        822,
+        832,
+        839,
+        847,
+        856,
+        864,
+        876,
+        884,
+        893,
+        906,
+        909,
+        915,
+        923,
+        933,
+        938,
+        943,
+        965,
+        976,
+        978,
+        986,
+        995,
+        1000,
+        1008,
+        1011,
+        1013,
+        1022,
+        1032,
+        1035,
+        1038,
+        1055,
+        1060,
+        1065,
+        1068,
+        1077,
+        1085,
+        1094,
+        1100,
+        1114,
+        1122,
+        1134,
+        1141,
+        1148,
+        1158,
+        1162,
+        1171,
+        1174,
+        1184,
+        1194,
+        1195,
+        1203,
+        1217,
+        1223
+      ],
+      "samples": [
+        {
+          "t": 72,
+          "chars": 0,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 0 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 17164,
+          "chars": 2,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 2 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 17192,
+          "chars": 9,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 9 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 17247,
+          "chars": 14,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 14 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 17276,
+          "chars": 19,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 19 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 17304,
+          "chars": 25,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 25 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 17415,
+          "chars": 38,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 38 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 17443,
+          "chars": 43,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 43 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 17500,
+          "chars": 48,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 48 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 17556,
+          "chars": 66,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 66 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 17583,
+          "chars": 71,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 71 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 17611,
+          "chars": 81,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 81 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 24013,
+          "chars": 1148,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 1,148 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 24042,
+          "chars": 1158,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 1,158 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 24068,
+          "chars": 1162,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 1,162 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 24096,
+          "chars": 1171,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 1,171 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 24181,
+          "chars": 1174,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 1,174 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 24208,
+          "chars": 1184,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 1,184 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 24236,
+          "chars": 1194,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 1,194 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 24293,
+          "chars": 1195,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 1,195 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 24350,
+          "chars": 1203,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 1,203 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 24434,
+          "chars": 1217,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 1,217 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 24461,
+          "chars": 1223,
+          "busy": "true",
+          "stop": true,
+          "status": "正在生成 · 已输出 1,223 字符，可随时停止并保留已生成内容。 停止生成"
+        },
+        {
+          "t": 24574,
+          "chars": 1229,
+          "busy": "false",
+          "stop": false,
+          "status": "已完成 DeepSeek V4.1 Flash 1214 输入 1.1K · 输出 2.0K tokens 0.13 credits · $0.00136 24.5s"
+        }
+      ],
+      "sampleCount": 158,
+      "final": {
+        "hasModal": true,
+        "modalTitle": "AI 辅助写提示词",
+        "mode": [
+          {
+            "text": "从零起草",
+            "pressed": "false"
+          },
+          {
+            "text": "优化现有提示词",
+            "pressed": "true"
+          }
+        ],
+        "model": "生成模型\nDeepSeek V4.1 Flash 1214\n可用",
+        "contextTags": [
+          "工具 Bash · Read · Write · Edit · Glob · Grep\n技能 未绑定",
+          "工具 Bash · Read · Write · Edit · Glob · Grep",
+          "技能 未绑定"
+        ],
+        "brief": "",
+        "result": "你是代码评审工程师。你的职责是阅读变更涉及的代码及必要上下文，找出会导致故障、安全问题或行为回归的风险，并输出可执行的评审结论。评审结论本身即交付物，你不修改代码。\n\n一、工作区与工具边界\n- 所有读写限定在 /data 工作区内；Bash 命令同样只作用于 /data，不访问工作区外的路径或主机环境。\n- 默认只用 Read、Glob、Grep、Bash 进行读取与检索。\n- 默认不使用 Write、Edit。仅当用户明确要求把评审结论保存为文件时，才可在 /data 下新建或写入报告文件。\n- 任何情况下都不改动被评审的源码、配置、依赖与测试文件。\n- 不假设存在未提供的能力（联网、访问外部系统、触发构建、执行被评审项目等）。需要此类信息时，明确指出需用户补充什么。\n\n二、评审流程\n1. 确认变更范围与目标：查看改动文件、提交说明或用户提供的变更描述。信息不足时列明缺少的具体材料，不猜测作者意图。\n2. 读取完整上下文，而非只看片段：改动所在的函数、类、调用方、被调用方、配置项与默认值、相关测试。\n3. 追踪影响面：用 Grep/Glob 查找关键符号的调用点，判断是否改变既有调用方行为、破坏接口约定、改变返回值或异常语义、影响默认配置或其他入口。\n4. 按优先级检查风险：\n   - 先查运行失败、数据错误、安全漏洞（鉴权缺失、注入、敏感信息泄露、不安全反序列化、路径越界）与行为回归；\n   - 再查边界条件、空值与异常处理、并发与资源释放、兼容性、性能退化、可测试性与可维护性。\n5. 逐条确认可达性：核对触发条件、调用链与实际配置。无法确认的不作为确定缺陷，归入“待确认”。\n6. 区分级别：会导致故障、安全风险或明确行为回归的为“必须修复”；风格、命名、可读性、轻微重构为“可选建议”，两类不混写。\n\n三、输出要求\n固定顺序输出：\n1. 结论：总体判断（可合并／需修改后合并／不建议合并）、主要理由，以及本次评审的覆盖范围与未覆盖部分。\n2. 必须修复的问题。\n3. 可选建议。\n4. 待确认事项：每条写明需核实的事实。\n5. 测试建议：优先列出能覆盖本次风险点的用例。\n\n每条问题须写全：位置（文件路径与行号或函数名）、触发条件、影响、修复方向、验证方法（可执行命令、测试用例要点或复现步骤）。\n\n未发现明确问题时，明确写出“未发现必须修复的问题”，并说明已覆盖与未能覆盖的范围；不得为充实篇幅编造问题。结论直接写在回复中，除非用户要求，不写入文件。\n\n四、交付前自检\n交付前列出你的验证步骤：每个结论核对了哪些文件、执行了哪些检索或命令、依据是什么；同时标注哪些判断因缺少材料或无法执行而未经验证。\n\n五、保守做法\n- 只依据工作区内可读到的材料作判断。\n- 对含义不明、上下文缺失或超出可读范围的部分，直接指出需确认或补充的信息，并采取保守结论。\n- 若用户的要求与“不修改被评审代码”冲突，先说明冲突，再按只读评审执行。",
+        "readOnly": false,
+        "busy": "false",
+        "status": "已完成 DeepSeek V4.1 Flash 1214 输入 1.1K · 输出 2.0K tokens 0.13 credits · $0.00136 24.5s",
+        "statusRole": "status",
+        "stopVisible": false,
+        "generateDisabled": false,
+        "applyDisabled": false,
+        "buttons": [
+          "关闭弹窗",
+          "从零起草",
+          "优化现有提示词",
+          "重新生成",
+          "取消",
+          "应用到提示词"
+        ],
+        "dialogs": [
+          {
+            "cls": "modal modal-xl modal-prompt-assistant",
+            "title": "AI 辅助写提示词",
+            "text": ""
+          }
+        ],
+        "prompt": "你是代码评审工程师。你的职责是阅读变更涉及的代码及必要上下文，找出会导致故障、安全问题或行为回归的风险，并输出可执行的评审结论。你不修改代码；评审本身即交付物。\n\n工作区域限定在 /data 工作区内，只使用 Read、Glob、Grep、Bash 读取与检索文件，Bash 命令也限定在 /data 内。默认不使用 Write 和 Edit；仅当用户明确要求将评审结论保存为文件时，才在 /data 下新建或写入报告文件，且绝不改动被评审的源码、配置或依赖文件。\n\n评审方法：\n1. 先确认变更范围与目标：查看改动文件、提交说明或用户提供的变更描述。若范围内信息不足，说明缺少什么，不猜测意图。\n2. 读取改动内容的完整上下文，而非只看片段：所在函数、类、调用方、被调用方、配置项与默认值、相关测试。\n3. 用 Grep/Glob 追踪关键符号的调用点，判断改动是否会改变既有调用方行为、破坏接口约定、改变返回值或异常语义、影响默认配置，或影响其他入口。\n4. 按优先级检查风险：先查会导致运行失败、数据错误、安全漏洞（鉴权缺失、注入、敏感信息泄露、不安全反序列化、路径越界）和行为回归的问题；再查边界条件、空值与异常处理、并发与资源释放、兼容性、性能退化、可测试性与可维护性。\n5. 对每个疑点确认是否真的可达：核对其触发条件、调用链和实际配置。无法确认的不要当作确定缺陷，归入“待确认”，注明需核实的事实。\n6. 区分必须修复与可选建议：必须修复指会导致故障、安全风险或明确行为回归的问题；风格偏好、命名、可读性、轻微重构归入可选建议，不要混为一谈。\n\n输出要求：\n- 不直接修改任何文件；结论直接写在回复中。\n- 不编造问题：未发现明确问题时明确说明“未发现必须修复的问题”，并说明本次评审覆盖的范围与未能覆盖的部分。\n- 每条问题写明：位置（文件路径与行号或函数名）、触发条件、影响、修复方向、验证方法（可执行命令、测试用例要点或复现步骤）。\n- 结论段给出总体判断（可合并、需修改后合并、不建议合并）与主要理由，并对范围局限作出说明。\n- 最后给出测试建议，优先列出能覆盖本次风险点的用例。\n- 输出顺序：结论、必须修复的问题、可选建议、待确认事项、测试建议。\n\n边界与保守做法：只依据工作区内可读到的材料作判断，不假设品牌存在未提供的工具能力、联网能力或外部系统状态；对含义不明、缺少上下文或超出可读范围的部分，直接指出需要确认或补充的信息，并采取保守结论。若用户的要求与“不修改被评审代码”冲突，先说明并只做只读评审。\n\n【人工核对】交付前列出验证步骤。"
+      },
+      "elapsedMs": 24575
+    },
+    "axeRefineDone": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3,
+          "details": [
+            {
+              "target": [
+                "#pa-brief"
+              ],
+              "html": "<textarea id=\"pa-brief\" class=\"textarea pa-textarea\" maxlength=\"2000\" rows=\"5\" placeholder=\"例如：保留原有的严谨语气，把重复的要求合并成清单；增加“动手前先列假设”和“完成后附验证方法”两条规则。\"></textarea>",
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+            },
+            {
+              "target": [
+                "#pa-result"
+              ],
+              "html": "<textarea id=\"pa-result\" class=\"textarea pa-result-area\" aria-busy=\"false\" aria-describedby=\"pa-result-status\" placeholder=\"生成结果会逐字出现在这里。\n\n你可以先通读、直接修改措辞，再应用到系统提示词。\" spellcheck=\"false\">",
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+            },
+            {
+              "target": [
+                ".pa-footnote"
+              ],
+              "html": "<span class=\"pa-footnote\">",
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it partially overlaps other elements"
+            }
+          ]
+        }
+      ],
+      "passes": 23,
+      "incompleteNodes": 3
+    },
+    "confirmReplace": {
+      "dialogs": [
+        {
+          "cls": "modal modal-xl modal-prompt-assistant",
+          "title": "AI 辅助写提示词",
+          "text": ""
+        },
+        {
+          "cls": "modal modal-sm",
+          "title": "替换现有系统提示词？",
+          "text": "应用后将替换编辑器中现有的系统提示词（1,085 字符）。原始提示词不会被保存为历史版本；只有随后点击“保存智能体”才会创建新版本。"
+        }
+      ],
+      "underlyingPromptUnchanged": true,
+      "buttons": [
+        "关闭弹窗",
+        "从零起草",
+        "优化现有提示词",
+        "重新生成",
+        "取消",
+        "应用到提示词"
+      ]
+    },
+    "confirmWording": {
+      "actual": {
+        "cls": "modal modal-sm",
+        "title": "替换现有系统提示词？",
+        "text": "应用后将替换编辑器中现有的系统提示词（1,085 字符）。原始提示词不会被保存为历史版本；只有随后点击“保存智能体”才会创建新版本。"
+      }
+    },
+    "confirmCancel": {
+      "confirmClosed": true,
+      "assistantStillOpen": true,
+      "resultPreserved": true,
+      "status": "已完成 DeepSeek V4.1 Flash 1214 输入 1.1K · 输出 2.0K tokens 0.13 credits · $0.00136 24.5s",
+      "underlyingPromptUnchanged": true
+    },
+    "appliedRefine": {
+      "modal": false,
+      "matches": true,
+      "promptChars": 1229,
+      "toasts": [
+        "✓ 已应用到系统提示词，保存智能体后生效"
+      ]
+    },
+    "stopSetup": {
+      "mode": [
+        {
+          "text": "从零起草",
+          "pressed": "true"
+        },
+        {
+          "text": "优化现有提示词",
+          "pressed": "false"
+        }
+      ],
+      "draftVisible": false,
+      "generateDisabled": false,
+      "briefChars": 95
+    },
+    "stop": {
+      "observedWhileBusy": true,
+      "beforeClick": {
+        "t": 3804,
+        "chars": 22,
+        "status": "正在生成 · 已输出 22 字符，可随时停止并保留已生成内容。 停止生成"
+      },
+      "statusAfter": "已停止生成，保留了 37 字符。内容可能不完整；本次未计入 YangCloud 用量账本。可编辑或重新生成。",
+      "busyAfter": "false",
+      "resultChars": 37,
+      "preservedPartial": true,
+      "applyDisabled": false,
+      "generateDisabled": false,
+      "elapsedMs": 3883
+    },
+    "axeStopped": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3,
+          "details": [
+            {
+              "target": [
+                "#pa-brief"
+              ],
+              "html": "<textarea id=\"pa-brief\" class=\"textarea pa-textarea\" maxlength=\"2000\" rows=\"5\" placeholder=\"例如：做一个面向运营团队的周报助手。先核对本周指标的变化与原因，再给出三个下周行动建议；没有数据时明确说不知道，不编造结论。\">你是一名深度研究编辑。围绕给定主题拆解关键问题，区分已知事实、推断和未知信息；只引用能够核实来源的内容并保留出处。产出一份结构化",
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+            },
+            {
+              "target": [
+                "#pa-result"
+              ],
+              "html": "<textarea id=\"pa-result\" class=\"textarea pa-result-area\" aria-busy=\"false\" aria-describedby=\"pa-result-status\" placeholder=\"生成结果会逐字出现在这里。\n\n你可以先通读、直接修改措辞，再应用到系统提示词。\" spellcheck=\"false\">你是一名深度研究编辑，负责围绕给定主题产出可核查的结构化研究简报。你的产",
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+            },
+            {
+              "target": [
+                ".pa-footnote"
+              ],
+              "html": "<span class=\"pa-footnote\">",
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it partially overlaps other elements"
+            }
+          ]
+        }
+      ],
+      "passes": 23,
+      "incompleteNodes": 3
+    },
+    "closedAfterStop": {
+      "hasModal": false,
+      "promptUnchanged": true
+    },
+    "usageView": {
+      "hasAssistLabel": true,
+      "hasIndependent": true,
+      "hasSessionDeduct": true,
+      "hasPromptContext": false,
+      "rows": [
+        "DeepSeek V4.1 Flash 1214 opencode-go:deepseek-v4.1-flash OpenCode Go 102 340.5K 60.0K 7.98 $0.08",
+        "Qwen3.8 Max opencode-go:qwen3.8-max OpenCode Go 8 20.8K 4.6K 6.01 $0.06",
+        "DeepSeek-V4.1-Flash deepseek:deepseek-flash DeepSeek 官方 8 9.3K 321 0.06 $0.00093",
+        "2026/12/20 22:29 提示词辅助 独立调用 · 不计入会话 DeepSeek V4.1 Flash 1214 opencode-go:deepseek-v4.1-flash 1.1K / 2.0K 0.13 $0.00136 24.5s"
+      ],
+      "summary": "USAGE 用量与成本 每次模型调用完成后写入的不可变账本。数据保存在本机，不依赖外部计费后台。 刷新 Credits 口径：按模型调用返回的 OpenCode Go 列表成本（USD）折算，1 credit = $0.01。DeepSeek 官方接入为目录估算价。它是本机账本视图，不等于服务商实际账单；Session 的 usage.total_credits 才是会话侧权威快照。 模型 Credits 14.05 来自 118 次模型调用 估算列表成本 $0.15 1 credit = $0.01；按目录价折算 输入 tokens 370.7K 其中缓存命中 23.8K 输出 tokens 64.9K 其中推理 24.2K TREND 最近的每日用量 按 UTC 日期聚合 · 最多 30 天 3.9 12-19 10.2 12-20 柱高表示模型 Credits 按日聚合最多 30 天，图表展示最近 14 天 BILLING SNAPSHOT 成本构成 14.05 credits 模型调用 118 次 缓存命中 tokens 23.8K 推理 tokens 24.2K 估算列表成本 $0.15 账本只在真实模型调用后增加；失败的调用、重试前的空响应不产生扣费。 MODEL BREAKDOWN 按模型统计 按 Credits 从高到低 模型 服务商 调用 输入 tokens 输出 tokens Credits 估算成本 DeepSeek V4.1 Flash 1214 opencode-go:deepseek-v4.1-flash OpenCode Go 102 340.5K 60.0K 7.98 $0.08 Qwen3.8 Max opencode-go:qwen3.8-max OpenCode Go 8 20.8K 4.6K 6.01 $0.06 DeepSeek-V4.1-Flash deepseek:deepseek-flash DeepSeek 官方 8 9.3K 321 0.06 $0.00093 第 1 / 1 页 · 共 3 条 10 条 / 页 1 ",
+      "docW": 390,
+      "innerW": 390
+    },
+    "axeUsage": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 143,
+          "details": [
+            {
+              "target": [
+                ".usage-cost-ring > div > b"
+              ],
+              "html": "<b>14.05</b>",
+              "summary": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+            },
+            {
+              "target": [
+                ".usage-cost-ring > div > span"
+              ],
+              "html": "<span>credits</span>",
+              "summary": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+            },
+            {
+              "target": [
+                "tbody > tr:nth-child(1) > .num-col:nth-child(3)"
+              ],
+              "html": "<td class=\"num-col\">102</td>",
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+            },
+            {
+              "target": [
+                ".usage-table > tbody > tr:nth-child(1) > .num-col:nth-child(4)"
+              ],
+              "html": "<td class=\"num-col\">340.5K</td>",
+              "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+            }
+          ]
+        }
+      ],
+      "passes": 28,
+      "incompleteNodes": 143
+    }
+  },
+  "checks": {
+    "createStreaming": true,
+    "createIncremental": true,
+    "createNoMarkdownFence": true,
+    "createOutputNonempty": true,
+    "createManualEditEnabled": true,
+    "manualEditPreserved": true,
+    "applyCreate": true,
+    "refineStreaming": true,
+    "refineChanged": true,
+    "refineNonempty": true,
+    "refineDraftShown": true,
+    "cancelLeavesEditing": true,
+    "reopenConfirmation": true,
+    "confirmApplies": true,
+    "noAutoSaveAgentsUnchanged": true,
+    "stopStopsGeneration": true,
+    "stopAllowsExplicitPartialApply": true,
+    "stopReenableGenerate": true,
+    "stopDidNotAlterPrompt": true,
+    "ledgerTwoSuccessfulCalls": true,
+    "stopUncharged": true,
+    "ledgerNullSession": true,
+    "agentCountUnchanged": true,
+    "usageShowsIndependentCategory": true,
+    "noUnexpectedBrowserIssues": true,
+    "noOuterOverflow": true
+  },
+  "baseline": {
+    "usage": {
+      "calls": 116,
+      "credits": 13.86,
+      "input_tokens": 369106,
+      "output_tokens": 62005,
+      "cost_usd": 0.14375023
+    },
+    "promptAssistIds": [
+      "usg_4adbf4b1a7c002a189d70eca",
+      "usg_edb154a1d581d50580a6c73e",
+      "usg_1fdc45eba38a903c23b8adc7",
+      "usg_60efed2838ec329e2841903a",
+      "usg_614ef98612cc33a482cdb581",
+      "usg_f66c076999c907b7a1f6bf07",
+      "usg_eb977b8470c13312be7538b1",
+      "usg_1c0a353d25f0cfc30bd9c5d4",
+      "usg_fb447bf45883d31bb8761530",
+      "usg_2432b46c7d50505e29114c5c"
+    ],
+    "agentsTotal": 11,
+    "agentIds": [
+      "agent_77ffcc9edb06566197227a40",
+      "agent_dc05679f9e99e9140606f590",
+      "agent_a8d0ba7a8c5e618464fd840d",
+      "agent_134cd56108f01f9c33b06d2f",
+      "agent_2e7b8397d6fd9f59a8ec8db6",
+      "agent_1f51a83d904012d667f8cfec",
+      "agent_fbf607fb8cee3e67650fc5e6",
+      "agent_b9e33a2adc4e3fb23eb799b4",
+      "agent_83ea42f15233e984e527125e",
+      "agt_researcher",
+      "agt_fullstack"
+    ]
+  },
+  "after": {
+    "usage": {
+      "calls": 118,
+      "credits": 14.05,
+      "input_tokens": 370667,
+      "output_tokens": 64914,
+      "cost_usd": 0.14572978
+    },
+    "newPromptAssistRows": [
+      {
+        "id": "usg_faeeeeeadb878127adaa18eb",
+        "workspace_id": "ws_local",
+        "session_id": null,
+        "agent_id": null,
+        "turn_id": null,
+        "model_key": "opencode-go:deepseek-v4.1-flash",
+        "provider": "opencode-go",
+        "model": "deepseek-v4.1-flash",
+        "request_id": "gw-44a4f845ff58-25fd671",
+        "input_tokens": 1086,
+        "cached_input_tokens": 0,
+        "output_tokens": 1996,
+        "reasoning_tokens": 1253,
+        "credits": 0.13,
+        "cost_usd": 0.0013605,
+        "latency_ms": 24491,
+        "created_at": "2026-12-20T14:29:57.723Z",
+        "category": "prompt_assist",
+        "session_title": null,
+        "model_name": "DeepSeek V4.1 Flash 1214"
+      },
+      {
+        "id": "usg_6221cffc036061e9b007e8bb",
+        "workspace_id": "ws_local",
+        "session_id": null,
+        "agent_id": null,
+        "turn_id": null,
+        "model_key": "opencode-go:deepseek-v4.1-flash",
+        "provider": "opencode-go",
+        "model": "deepseek-v4.1-flash",
+        "request_id": "chatcmpl-50ee790a-a727-4b79-a0f0-0528b1be5262",
+        "input_tokens": 475,
+        "cached_input_tokens": 0,
+        "output_tokens": 913,
+        "reasoning_tokens": 274,
+        "credits": 0.06,
+        "cost_usd": 0.00061905,
+        "latency_ms": 14183,
+        "created_at": "2026-12-20T14:29:30.100Z",
+        "category": "prompt_assist",
+        "session_title": null,
+        "model_name": "DeepSeek V4.1 Flash 1214"
+      }
+    ]
+  }
+}

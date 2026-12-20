@@ -1,6 +1,6 @@
 # YangCloud API 门户
 
-> 基线 v4.2.0 · 2026-12-20 · 这是 YangCloud HTTP API 的入口页，帮助你选对入口、完成认证、发出第一批请求，并按领域找到精确参考。相关：[文档中心](../README.md) · [通用约定](./api-conventions.md) · [错误参考](./api-errors.md) · [API 与运行边界](./api-boundaries.md) · [安全模型](./security-model.md)。
+> 基线 v4.3.0 · 2026-12-20 · 这是 YangCloud HTTP API 的入口页，帮助你选对入口、完成认证、发出第一批请求，并按领域找到精确参考。相关：[文档中心](../README.md) · [通用约定](./api-conventions.md) · [错误参考](./api-errors.md) · [API 与运行边界](./api-boundaries.md) · [安全模型](./security-model.md)。
 
 本页只覆盖仓库中已经实现的公开接口，不代替各子页的字段表、边界与失败样例。示例统一使用 `$BASE`、`$API_KEY`、`$COOKIE`、`$AGENT_ID` 等占位符；不要把自己的真实 API Key、Cookie 或上游密钥写进脚本仓库、截图或工单。
 
@@ -12,7 +12,7 @@ YangCloud 有两条 JSON API 面和一个静态控制台。它们共用监听地
 |---|---|---|---|
 | 控制台页面 | `http://127.0.0.1:4310/` | 登录 Cookie | 静态前端（`web/dist`），带创建 Agent、运行会话、文件与终端等界面；构建产物不存在时仅显示文本提示 |
 | Cloud API | `http://127.0.0.1:4310/api/v1/cloud` | Cookie、`Authorization: Bearer <API Key>` 或 `x-api-key` | 本文档的主契约：模型目录、Agents、Sessions、Events/SSE、Environments、Skills、Memory Stores、Files |
-| Console BFF | `http://127.0.0.1:4310/api/console` | 同源登录 Cookie 或 API Key | 控制台自用的管理面：引导数据、API Key 管理、模型刷新、文件读写、部署、模板、Webhook、可观测、终端与集合分页。不是第三方兼容契约，随控制台演进而非独立版本化资源 API |
+| Console BFF | `http://127.0.0.1:4310/api/console` | 同源登录 Cookie 或 API Key | 控制台自用的管理面：引导数据、API Key 管理、模型刷新、文件读写、部署、模板、Webhook、可观测、终端、集合分页与 v4.3 智能体提示词辅助 SSE。不是第三方兼容契约，随控制台演进而非独立版本化资源 API |
 | 身份接口 | `http://127.0.0.1:4310/api/auth` | 依接口而定 | 首启初始化、登录/退出、注册（可被配置关闭）、会话状态；见 [通用约定](./api-conventions.md) |
 | 健康探针 | `/api/health`、`/api/health/live`、`/api/health/ready` | 无 | 存活与就绪检查，不返回业务数据 |
 
@@ -142,6 +142,7 @@ Environment 与 Skills 的字段细节、哪些行为已实现以及环境脚本
 | 模板 | `GET`、`POST` | `GET /templates`、`POST /templates/:id/instantiate` | 读取模板与实例化 |
 | Webhook | `GET`、`POST`、`DELETE` | `GET/POST /webhooks`、`POST /webhooks/:id`、`DELETE /webhooks/:id`、`GET /webhooks/:id/deliveries` | 订阅管理与投递记录查询；签名与重试细节见控制台参考 |
 | 可观测 | `GET` | `/observability/overview`、`/observability/logs` | 概览统计与脱敏日志查询 |
+| 提示词辅助（v4.3） | `POST` | `/agents/prompt-assist` | 宿主侧无工具文本生成，成功返回 `text/event-stream`；不创建或保存 Agent/会话、草稿不落库，成功调用独立记入用量账本。见[提示词辅助 API](./api-prompt-assist.md) |
 | 集合列表 | `GET` | `/agents`、`/environments`、`/skills`、`/skills/:id/versions`、`/memory-stores`、`/memory-stores/:id/entries`、`/sessions` | 控制台集合视图，服务端 `page/page_size` 分页 |
 | 终端 | `GET`、WebSocket | `GET /sessions/:sessionId/terminals`、`WS /sessions/:sessionId/terminal` | 列出终端会话与连接同源沙箱终端；终端活跃期间部分 Cloud 写操作会被 `409 terminal_active` 拒绝 |
 
@@ -229,7 +230,7 @@ Environment 与 Skills 的字段细节、哪些行为已实现以及环境脚本
 | SSE 没有回放旧消息或断线丢帧 | 不加 `Last-Event-ID` 只订阅新事件；断线用 `GET /events` 的 `after_id` 游标补拉后再续传 | [事件与流式](./api-events-and-streaming.md) |
 | 模型不可选、图片被拒 | 目录 `availability`/`is_vl`/`modalities` 与模型支持 MIME；图片单条 ≤ 60 张、单图 ≤ 7.5 MiB、累计 ≤ 32 MiB | [Agents](./api-agents.md) · [事件与流式](./api-events-and-streaming.md) |
 | `413`/`400 Request body must be valid JSON.` | 普通 JSON 超过 4 MiB，或上传接口超过自身限制；上传走 multipart | [通用约定](./api-conventions.md) |
-| 费用/余额与预期不一致 | `budget` 是软上限、usage 为估算口径；核对 `GET /sessions/:id` 的 `usage.total_credits` 与账本 | [Sessions](./api-sessions.md) · [错误参考](./api-errors.md) |
+| 费用/余额与预期不一致 | `budget` 是软上限、usage 为估算口径；核对 `GET /sessions/:id` 的 `usage.total_credits` 与账本；v4.3 AI 写作成功调用在总用量有独立的 `category=prompt_assist` 行，不扣会话预算 | [Sessions](./api-sessions.md) · [错误参考](./api-errors.md) · [提示词辅助](./api-prompt-assist.md) |
 
 若上面不能解释，保留错误信封里的 `request_id` 再查控制台日志；不要为排障在共享环境里复现真实付费调用或写入生产数据。
 
@@ -238,6 +239,7 @@ Environment 与 Skills 的字段细节、哪些行为已实现以及环境脚本
 按任务选择下一页，而不是在一页里拼凑全部字段：
 
 - **写客户端前先读**：[通用约定](./api-conventions.md)（入口、认证、错误信封、分页、字段缺省）与 [错误参考](./api-errors.md)（状态码、`type`/`code`、v4.0 字段迁移、排查）。
+- **提示词辅助**：[提示词辅助 API](./api-prompt-assist.md)（宿主侧临时 SSE、无工具与不落库、独立用量记账）；原生集成见 [Agents](./api-agents.md)。
 - **资源契约**：[Agents](./api-agents.md) · [Sessions](./api-sessions.md) · [事件与流式](./api-events-and-streaming.md) · [Environments](./api-environments.md) · [Skills](./api-skills.md) · [记忆与文件](./api-memory-and-files.md)。
 - **控制台与自动化**：[Console BFF](./console-api.md) · [自动化参考](./api-automation.md)（部署、模板、Webhook、用量/观测等的公开边界）。
 - **边界与安全**：[API 与运行边界](./api-boundaries.md) · [安全模型](./security-model.md) · [配置参考](./configuration.md)。这些页面说明哪些字段只存储、哪些兼容输入不执行、模型网关与沙箱边界、单机/单租户范围与未实现能力。

@@ -1,7 +1,9 @@
 # 文档归档与校验报告
 
-> 2026-12-20 · v2.2.0 文档归档基线 · 相关：[文档中心](../README.md) · [验收报告](../verification/acceptance-report.md) · [编写约定](../AUTHORING.md)
+> 2026-12-20 · v2.2.0 文档归档基线，另有后续补录至 v2.6.0 · 相关：[文档中心](../README.md) · [验收报告](../verification/acceptance-report.md) · [编写约定](../AUTHORING.md)
 
+> **v2.6.0 最新补录（2026-12-20）**：性能、稳定性、崩溃恢复加固新增 [ADR-0019](../decisions/0019-performance-stability-recovery.md)、证据 `v2.6.0-live-host-crash-recovery.json`（真实模型 live SIGKILL 后卷抢救与断点续跑），并整体重写 [快速开始](../guide/quickstart.md)、[用户指南](../guide/user-guide.md)、[核心概念](../guide/concepts.md) 为自包含操作说明，不把读者外链到 Qoder 文档，明确多模态输入与控制台沙箱终端尚未实现。最终 `pnpm verify` 退出 0：严格 TypeScript；**25 契约 + 9 Skill + 13 Runtime 套件 = 47 项、0 失败**（Runtime 为 9 真实 Docker + 4 纯逻辑检查，模型场景用脚本化 Gateway）；架构 **105 模块/105 节点/0 环/0 层违规**；Vite 1897 modules。最终 `pnpm docs:check`：**60 个 Markdown（docs 下 59）、946 条相对链接可达、59 篇 docs 可达、13 个图、55 张 PNG（图与证据）、0 错误**；证据 **57 原始文件 = 42 PNG + 3 JPEG + 12 JSON**（另有 README）。旧的 v2.2/v2.3/v2.4/v2.5 冻结数字保留为历史；机械校验不证明语义或截图内容正确，当前验收事实以[验收报告](../verification/acceptance-report.md)为准。
+>
 > 后续补录（2026-12-20）：在上述冻结快照之后，自绘 Select 自查新增 1 篇 ADR 与 4 张截图、2 份 JSON；该轮 `pnpm docs:check` 为 55 个 Markdown、743 条相对链接、54 篇可达文档、13 个图、54 张 PNG、0 错误。本文原始快照保留为当时记录。
 >
 > **v2.3.0 补录（2026-12-20，历史）**：版本化 Skills 迭代新增 ADR-0016、相关文档及 3 件证据（1 PNG+2 JSON），当时 `pnpm docs:check` 退出 0：**56 个 Markdown（docs 55）、781 条相对链接、55 篇可达文档、13 个图、55 张 PNG（含图与证据）、0 错误**；证据目录共 **50 个原始文件=42 PNG+8 JSON**。同一轮 `pnpm verify` 退出 0：34 测试、99 模块/0 环/0 层违规、1897 modules 转译（详见[增量验收](../verification/acceptance-report.md)）。这些是 v2.3 当时计数。

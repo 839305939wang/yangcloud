@@ -12,14 +12,17 @@ process.env.YANGCLOUD_DATA_DIR = temp;
 process.env.OPENCODE_GO_API_KEY = 'invalid-runtime-provider-key';
 process.env.DEEPSEEK_API_KEY = 'invalid-runtime-provider-key';
 process.env.YANGCLOUD_TEST_SENTINEL_SECRET = 'host-only-sentinel-9f3b1c';
-const { initDb, db, tx, run } = await import('../server/src/db.ts');
-const { createSkill, resolveBoundSkills } = await import('../server/src/services/skill-service.ts');
+const { initDb, db, tx, run, get, all, statementCacheStats } = await import('../server/src/db.ts');
+const { createSkill, appendSkillVersion, resolveBoundSkills } = await import('../server/src/services/skill-service.ts');
 const { runWithContext } = await import('../server/src/tenant.ts');
 const { newSessionFromBody } = await import('../server/src/services/session-service.ts');
 const { runSandboxRuntime } = await import('../server/src/runtime-supervisor.ts');
 const { removeSandbox, ensureSandbox, cleanupOrphanSandboxes, sandboxName, sandboxVolumeName, workspaceDir, readSandboxFile, SANDBOX_INSTANCE } = await import('../server/src/sandbox.ts');
 const { normalizeEnvironmentConfig } = await import('../server/src/environment-config.ts');
 const { prepareSandboxEnvironment } = await import('../server/src/environment-bootstrap.ts');
+const { planTurnRecovery } = await import('../server/src/turn-checkpoint.ts');
+const { recoverPersistedTurns } = await import('../server/src/runner.ts');
+const { waitForTasksWithGrace } = await import('../server/src/shutdown-grace.ts');
 initDb();
 const MODEL_KEY = 'opencode-go:deepseek-v4.1-flash';
 const TOKEN = 'a'.repeat(64);
@@ -315,6 +318,106 @@ try {
     const second = await runSandboxRuntime({ ...opts, turnId: 'turn_startup_failure_2', gateway: { url: gw2.url, token: gw2.token }, onEvent: e => secondEvents.push(e) });
     eq(second.stop_reason, 'end_turn', 'second turn completes'); expect(!sysOf(gw2.requests[0]).includes('STARTUP_STDERR_TAG'), 'second model turn has no repeated startup notice'); eq(secondEvents.filter(e => e.type === 'environment_error').length, 0, 'second turn emits no repeated startup failure');
   });
++
+  await check('checkpoint planner retains only complete assistant-tool rounds and discards partial or final rows', async () => {
+    const assistant = (id: number, calls: any[]) => ({ id, role: 'assistant', tool_calls: JSON.stringify(calls.map(c => ({ id: c.id, type: c.function ? 'function' : 'bad', function: c.function }))) });
+    const tool = (id: number, callId: any) => ({ id, role: 'tool', tool_call_id: callId });
+    const a1 = assistant(11, [{ id: 'a1', function: { name: 'Bash', arguments: '{}' } }]);
+    const a2 = assistant(13, [{ id: 'b1', function: { name: 'Read', arguments: '{}' } }, { id: 'b2', function: { name: 'Write', arguments: '{}' } }]);
+    const complete = [a1, tool(12, 'a1'), a2, tool(14, 'b1'), tool(15, 'b2')];
+    let plan = planTurnRecovery(complete); eq(JSON.stringify(plan), JSON.stringify({ keepIds: [11, 12, 13, 14, 15], discardIds: [], completedSteps: 2 }), 'two complete rounds kept');
+    const partial = [...complete, assistant(16, [{ id: 'c1', function: { name: 'Edit', arguments: '{}' } }, { id: 'c2', function: { name: 'Bash', arguments: '{}' } }]), tool(17, 'c1')];
+    plan = planTurnRecovery(partial); eq(JSON.stringify(plan.keepIds), '[11,12,13,14,15]', 'complete prefix survives crash mid-round'); eq(JSON.stringify(plan.discardIds), '[16,17]', 'partial round discarded atomically'); eq(plan.completedSteps, 2, 'only complete rounds count');
+    const missingFirst = [tool(21, 'x1'), assistant(22, [{ id: 'x2', function: { name: 'Read', arguments: '{}' } }]), tool(23, 'x2')];
+    eq(planTurnRecovery(missingFirst).completedSteps, 0, 'round without its assistant is not trusted'); eq(planTurnRecovery(missingFirst).discardIds.length, 3, 'all incomplete rows discard');
+    const mismatched = [assistant(31, [{ id: 'm1', function: { name: 'Bash', arguments: '{}' } }]), tool(32, 'other')];
+    eq(planTurnRecovery(mismatched).completedSteps, 0, 'wrong tool_call_id cannot close round'); eq(planTurnRecovery(mismatched).discardIds.length, 2, 'mismatched round discarded');
+    const duplicate = [assistant(41, [{ id: 'd1', function: { name: 'Bash', arguments: '{}' } }, { id: 'd1', function: { name: 'Read', arguments: '{}' } }]), tool(42, 'd1')];
+    eq(planTurnRecovery(duplicate).completedSteps, 0, 'duplicate call IDs are unsafe'); eq(planTurnRecovery(duplicate).discardIds.length, 2, 'duplicate round discarded');
+    const finalOnly = [...complete, { id: 51, role: 'assistant', content: 'already generated but not committed', tool_calls: null }];
+    plan = planTurnRecovery(finalOnly); eq(plan.completedSteps, 2, 'final text row is not a checkpoint'); eq(JSON.stringify(plan.discardIds), '[51]', 'uncommitted final text discarded');
+    const malformed = [assistant(61, []), assistant(62, [{ id: 'z1', function: { name: '', arguments: '{}' } }])]; eq(planTurnRecovery(malformed).completedSteps, 0, 'empty or unnamed calls are not a checkpoint');
+    eq(JSON.stringify(planTurnRecovery([])), JSON.stringify({ keepIds: [], discardIds: [], completedSteps: 0 }), 'empty suffix');
+  });
+
+  await check('shutdown drain waits for settling turns within grace and reports timeout without hanging', async () => {
+    let release!: () => void; const active = new Promise<void>(resolve => { release = resolve; }); let expired = 0;
+    const waiting = waitForTasksWithGrace([active, Promise.resolve()], 500, () => expired++);
+    await delay(25); eq(expired, 0, 'no expiry while work is finalizing'); release(); eq(await waiting, false, 'settled before grace returns false'); eq(expired, 0, 'settled work emits no timeout warning');
+    const started = Date.now(); const hung = await waitForTasksWithGrace([new Promise<void>(() => {})], 40, () => expired++); const waited = Date.now() - started;
+    eq(hung, true, 'outstanding turn reports grace expiry'); eq(expired, 1, 'expiry callback once'); expect(waited >= 30 && waited < 1000, 'bounded wait was approximately grace ms: ' + waited);
+    eq(await waitForTasksWithGrace([], 500, () => expired++), false, 'no active work returns immediately'); eq(await waitForTasksWithGrace([new Promise<void>(() => {})], 0, () => expired++), true, 'zero grace does not block'); eq(expired, 2, 'zero grace reports expiry');
+  });
+
+  await check('SQLite prepared statements are reused from a bounded cache after migrations', async () => {
+    const before = statementCacheStats(); expect(before.enabled && before.max === 256, 'cache enabled with fixed bound');
+    const probeSql = 'SELECT ? AS cached_probe_value /* unique runtime-test shape */';
+    eq(get<{ cached_probe_value: number }>(probeSql, 7341)?.cached_probe_value, 7341, 'cached prepared statement returns bind value'); eq(get(probeSql, 8123)?.cached_probe_value, 8123, 'same statement accepts new bound params');
+    const reused = statementCacheStats(); eq(reused.misses, before.misses + 1, 'one compilation for repeated shape'); eq(reused.hits, before.hits + 1, 'second call cache hit'); eq(get(probeSql, 9001)?.cached_probe_value, 9001, 'third binding is correct'); eq(statementCacheStats().hits, reused.hits + 1, 'third call hits cache');
+    for (let i = 0; i < 300; i++) eq(all<{ n: number }>('SELECT ' + i + ' AS n /* bounded cache probe */')[0].n, i, 'shape ' + i + ' returns its own value');
+    const bounded = statementCacheStats(); eq(bounded.size, bounded.max, 'cache never exceeds max'); expect(bounded.misses >= before.misses + 301 && bounded.hits >= before.hits + 2, 'misses and hits counted');
+  });
+
+  await check('host crash recovery keeps durable completed rounds and sandbox Runtime resumes without replaying tools or Skill activation', async () => {
+    const s = makeSession('runtime crash recovery'); const ts = new Date().toISOString(); const tid = 'turn_resume_' + process.pid; const callId = (name: string, args: any) => [{ id: name, type: 'function', function: { name, arguments: JSON.stringify(args) } }];
+    run('INSERT INTO turns (id, session_id, user_event_id, status, attempts, created_at, started_at) VALUES (?,?,?,?,?,?,?)', tid, s.id, 'evt_resume_seed', 'running', 1, ts, ts);
+    run('UPDATE sessions SET status = ?, model = ? WHERE id = ?', 'running', MODEL_KEY, s.id);
+    const insertChat = (turnId: string, role: string, content: string | null, calls: any = null, callIdValue: string | null = null): number => Number(run('INSERT INTO chat_messages (session_id, turn_id, role, content, tool_calls, tool_call_id, name, source_event_id, created_at) VALUES (?,?,?,?,?,?,?,?,?)', s.id, turnId, role, content, calls ? JSON.stringify(calls) : null, callIdValue, callIdValue ? 'Bash' : null, null, ts).lastInsertRowid);
+    insertChat(tid, 'user', '从已完成步骤继续，不要重放旧工具。');
+    insertChat(tid, 'assistant', null, [{ id: 'old_skill', type: 'function', function: { name: 'Skill', arguments: JSON.stringify({ name }) } }]); insertChat(tid, 'tool', '已激活技能 ' + name + '（版本 ' + created.version.version + '，目录 /opt/yangcloud/skills/' + name + '/）。\n\n' + body, null, 'old_skill');
+    insertChat(tid, 'assistant', null, [...callId('old_bash', { command: 'printf \'PREV\\n\' >> /data/resume-count.txt' }), { id: 'old_write', type: 'function', function: { name: 'Write', arguments: JSON.stringify({ file_path: 'previous.txt', content: 'PREV\n' }) } }]); insertChat(tid, 'tool', 'PREV\n', null, 'old_bash'); insertChat(tid, 'tool', 'previous write result', null, 'old_write');
+    // The interrupted third round has a model/tool call A persisted, but its second call B never returned. Both must be discarded together.
+    insertChat(tid, 'assistant', null, [...callId('crash_a', { command: 'echo CRASH_A_SHOULD_NOT_REPLAY' }), ...callId('crash_b', { command: 'echo CRASH_B' })]);
+    insertChat(tid, 'tool', 'CRASH_A_PARTIAL_RESULT', null, 'crash_a');
+    const rowsBefore = all<any>('SELECT id FROM chat_messages WHERE session_id = ? AND turn_id = ? ORDER BY id ASC', s.id, tid);
+    eq(rowsBefore.length, 8, 'fixture persisted user + two kept rounds + partial third round');
+    const recovered = recoverPersistedTurns(); expect(recovered.includes(s.id), 'interrupted turn session identified for recovery');
+    eq(get<any>('SELECT status, cancel_requested, attempts FROM turns WHERE id = ?', tid)?.status, 'queued', 'turn requeued'); eq(get<any>('SELECT status FROM sessions WHERE id = ?', s.id)?.status, 'idle', 'session leaves stale running state');
+    const kept = all<any>('SELECT * FROM chat_messages WHERE session_id = ? ORDER BY id ASC', s.id); eq(kept.length, 6, 'user plus five rows of two complete tool rounds survive; partial third round removed'); expect(!kept.some(r => String(r.content || '').includes('CRASH_')), 'partial round artifacts deleted');
+    eq(recoverPersistedTurns().length, 0, 'recovery pass is idempotent after requeue'); eq(get<any>('SELECT status, cancel_requested FROM turns WHERE id = ?', tid)?.cancel_requested, 0, 'old cancel flag cleared on recovery');
+    const plan = planTurnRecovery(kept.filter(r => r.role !== 'user')); eq(plan.completedSteps, 2, 'two completed steps restored');
+    const history = kept.map(r => { const m: any = { role: r.role, content: r.content ?? null }; if (r.role === 'assistant' && r.tool_calls) m.tool_calls = JSON.parse(r.tool_calls); if (r.role === 'tool') { m.tool_call_id = r.tool_call_id; m.name = r.name || undefined; } return m; });
+    fs.mkdirSync(workspaceDir(s.id), { recursive: true }); fs.writeFileSync(path.join(workspaceDir(s.id), 'resume-count.txt'), 'PREV\n');
+    // Simulate a host crash mid-turn: the container named volume has durable tool output newer than the host mirror.
+    await ensureSandbox(s.id);
+    execFileSync('docker', ['exec', '--user', '0:0', sandboxName(s.id), 'sh', '-c', "printf 'SANDBOX_ONLY_BEFORE_CRASH\\n' > /data/sandbox-only.txt && chmod 0666 /data/sandbox-only.txt && printf 'PREV_FROM_VOLUME\\n' > /data/resume-count.txt"]);
+    expect(!fs.existsSync(path.join(workspaceDir(s.id), 'sandbox-only.txt')), 'fixture unmirrored file exists only in live sandbox volume');
+    const events: any[] = []; const gw = new FakeGateway((index) => index === 0 ? { credits: 0.25, toolCalls: [call('resume_append', 'Bash', { command: "printf 'NEXT\n' >> /data/resume-count.txt; echo RESUME_BASH_OK" }), call('resume_guide', 'Read', { file_path: '/opt/yangcloud/skills/ops-kit/notes/guide.txt' })] } : { content: 'RESUME_DONE', delta: 'RESUME_DONE', credits: 0.25 }); await gw.start();
+    const startedAt = new Date().toISOString();
+    const outcome = await runSandboxRuntime({ sessionId: s.id, workspaceId: 'ws_local', turnId: tid, boundSkills: resolved, basePrompt: BASE, modelKey: MODEL_KEY, memories: [], history, tools, maxSteps: 6, timeoutMs: 20000, completedSteps: plan.completedSteps, recoverWorkspace: true, budget: { cap: 100, spentBefore: 0.5 }, gateway: { url: gw.url, token: gw.token }, startedAt, signal: new AbortController().signal, onEvent: e => events.push(e) });
+    eq(outcome.stop_reason, 'end_turn', 'resumed Runtime completes turn'); eq(gw.requests.length, 2, 'only remaining calls made: one tool round plus final response');
+    eq(fs.readFileSync(path.join(workspaceDir(s.id), 'sandbox-only.txt'), 'utf8'), 'SANDBOX_ONLY_BEFORE_CRASH\n', 'recovery salvages unmirrored container files to host before host-to-sandbox sync can overwrite them');
+    const restoredSys = sysOf(gw.requests[0]); expect(restoredSys.includes(BODY_MARKER) && restoredSys.includes('已激活的技能'), 'completed Skill activation restored into system prompt without replay');
+    expect(gw.requests[0].messages.length === 1 + history.length, 'all persisted checkpoint messages sent with system prompt'); expect(!JSON.stringify(gw.requests).includes('CRASH_A_PARTIAL_RESULT') && !JSON.stringify(gw.requests).includes('CRASH_A_SHOULD_NOT_REPLAY'), 'discarded partial round never reaches model');
+    const starts = events.filter(e => e.type === 'model_start'); eq(starts[0].step, 2, 'Runtime loop starts at checkpoint step'); eq(events.filter(e => e.type === 'tool_use').length, 2, 'only two new tools run'); expect(!events.some(e => e.type === 'tool_use' && ['old_skill', 'old_bash', 'crash_a', 'crash_b'].includes(e.call_id)), 'persisted tool calls are not replayed');
+    eq(toolResult(events, 'resume_append').is_error, false, 'resumed Bash succeeds'); expect(String(toolResult(events, 'resume_append').text).includes('RESUME_BASH_OK'), 'new Bash result'); eq(toolResult(events, 'resume_guide').is_error, false, 'read-only Skill supporting file remains available after activation rehydration'); expect(String(toolResult(events, 'resume_guide').text).includes('GUIDE_FILE_MARKER'), 'restored Skill guide contents');
+    eq(events.filter(e => e.type === 'model_result').length, 2, 'two new model results only'); eq(outcome.assets_cache_hit, false, 'first turn installs assets'); eq(fs.readFileSync(path.join(workspaceDir(s.id), 'resume-count.txt'), 'utf8'), 'PREV_FROM_VOLUME\nNEXT\n', 'workspace preserves container-side effects, appends exactly once, and never restores stale host copy'); eq(JSON.stringify(events.filter(e => e.type === 'tool_result').map(e => e.call_id)), JSON.stringify(['resume_append', 'resume_guide']), 'no old tool_result emitted');
+  });
+
+  await check('immutable Runtime/Skill assets install once per sandbox, reuse on the next turn, and invalidate on version change or rebuild', async () => {
+    const s = makeSession('runtime asset cache'); const timings: string[] = [];
+    const installProbe = async (label: string, boundSkills: any): Promise<any> => {
+      const events: any[] = []; const gw = new FakeGateway(() => ({ content: 'INSTALL_PROBE_' + label, credits: 0.1 })); await gw.start();
+      const outcome = await runSandboxRuntime({ sessionId: s.id, workspaceId: 'ws_local', turnId: 'turn_cache_' + label, boundSkills, basePrompt: BASE, modelKey: MODEL_KEY, memories: [], history: [{ role: 'user', content: 'cache probe ' + label }],
+        tools, maxSteps: 2, timeoutMs: 20000, budget: { cap: 100, spentBefore: 0 }, gateway: { url: gw.url, token: gw.token }, startedAt: new Date().toISOString(), signal: new AbortController().signal, onEvent: e => events.push(e) });
+      eq(outcome.stop_reason, 'end_turn', label + ' probe completes'); expect(typeof outcome.assets_install_ms === 'number' && outcome.assets_cache_hit === false || outcome.assets_cache_hit === true, label + ' diagnostics present'); timings.push(label + '=hit:' + outcome.assets_cache_hit + ',ms:' + outcome.assets_install_ms); return outcome;
+    };
+    const first = await installProbe('first', resolved); eq(first.assets_cache_hit, false, 'fresh tmpfs installs Runtime and bound Skill');
+    const warm = await installProbe('warm', resolved); eq(warm.assets_cache_hit, true, 'same immutable Runtime and Skill version reuse installed assets without rewriting tmpfs');
+    const updatedBody = body + '\n\nCACHE_INVALIDATION_V2_MARKER';
+    const updatedPkg = await readSkillUpload([{ originalname: name + '/SKILL.md', buffer: Buffer.from(buildSkillManifest(name, '更新后的运维检查流程', updatedBody)) }]);
+    const v2 = appendSkillVersion('ws_local', created.skill.id, updatedPkg); expect(v2.version !== created.version.version, 'new immutable version identity');
+    const resolvedV2 = resolveBoundSkills('ws_local', [{ type: 'custom', skill_id: created.skill.id, version: v2.version }]);
+    const changed = await installProbe('changed', resolvedV2); eq(changed.assets_cache_hit, false, 'changed bound Skill version invalidates cached assets');
+    const installed = execFileSync('docker', ['exec', sandboxName(s.id), 'cat', '/opt/yangcloud/skills/ops-kit/SKILL.md'], { encoding: 'utf8' }); expect(installed.includes('CACHE_INVALIDATION_V2_MARKER'), 'same sandbox now contains only the newly bound Skill version');
+    expect(!fs.existsSync(path.join(workspaceDir(s.id), 'ops-kit')) && String(execFileSync('docker', ['exec', sandboxName(s.id), 'sh', '-c', 'test ! -e /opt/yangcloud/skills/ops-kit/scripts/check.sh && echo OLD_SCRIPT_REPLACED'], { encoding: 'utf8' })).includes('OLD_SCRIPT_REPLACED'), 'new version assets replaced old archive contents, not merged');
+    const changedWarm = await installProbe('changed_warm', resolvedV2); eq(changedWarm.assets_cache_hit, true, 'new version becomes the reusable cache key');
+    await removeSandbox(s.id); // tmpfs gone; named /data volume remains. The next turn rebuilds and must reinstall even for the same fingerprint.
+    const rebuilt = await installProbe('rebuilt', resolvedV2); eq(rebuilt.assets_cache_hit, false, 'rebuilt container has empty tmpfs and reinstalls assets');
+    const rebuiltInstalled = execFileSync('docker', ['exec', sandboxName(s.id), 'cat', '/opt/yangcloud/skills/ops-kit/SKILL.md'], { encoding: 'utf8' }); expect(rebuiltInstalled.includes('CACHE_INVALIDATION_V2_MARKER'), 'rebuilt sandbox restores the bound Skill file');
+    console.log('    asset cache diagnostics: ' + timings.join(' | '));
+  });
+
 } finally {
   for (const g of gatewayServers) { try { await g.stop(); } catch {} }
   for (const sid of createdSessions) { try { await removeSandbox(sid); } catch {} try { execFileSync('docker', ['volume', 'rm', '-f', sandboxVolumeName(sid)], { stdio: 'ignore' }); } catch {} }

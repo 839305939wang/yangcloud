@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import type { StatementSync } from 'node:sqlite';
 import { now, parseJson, rid } from './util.ts';
 import { currentWorkspaceId } from './tenant.ts';
 import { legacySkillPackage } from './skill-package.ts';
@@ -14,10 +15,27 @@ fs.mkdirSync(SHARED_DIR, { recursive: true });
 export const db = new DatabaseSync(path.join(DATA_DIR, 'yangcloud.db'));
 db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
 
-export function all<T = any>(sql: string, ...params: any[]): T[] { return db.prepare(sql).all(...params) as T[]; }
-export function get<T = any>(sql: string, ...params: any[]): T | undefined { return db.prepare(sql).get(...params) as T | undefined; }
+export const STATEMENT_CACHE_MAX = 256;
+const statementCache = new Map<string, StatementSync>();
+let cacheEnabled = false; let statementCacheHits = 0; let statementCacheMisses = 0;
+function statement(sql: string): StatementSync {
+  if (!cacheEnabled) return db.prepare(sql);
+  const cached = statementCache.get(sql);
+  if (cached) { statementCacheHits++; return cached; }
+  statementCacheMisses++;
+  const compiled = db.prepare(sql);
+  if (statementCache.size >= STATEMENT_CACHE_MAX) statementCache.delete(statementCache.keys().next().value!);
+  statementCache.set(sql, compiled);
+  return compiled;
+}
+/** Prepared statements are bounded by SQL shape (never by user values) and reset when initDb completes migrations. */
+export function statementCacheStats(): { enabled: boolean; size: number; max: number; hits: number; misses: number } {
+  return { enabled: cacheEnabled, size: statementCache.size, max: STATEMENT_CACHE_MAX, hits: statementCacheHits, misses: statementCacheMisses };
+}
+export function all<T = any>(sql: string, ...params: any[]): T[] { return statement(sql).all(...params) as T[]; }
+export function get<T = any>(sql: string, ...params: any[]): T | undefined { return statement(sql).get(...params) as T | undefined; }
 export function run(sql: string, ...params: any[]): { changes: number; lastInsertRowid: number } {
-  const r = db.prepare(sql).run(...params) as any; return { changes: r.changes ?? 0, lastInsertRowid: Number(r.lastInsertRowid ?? 0) };
+  const r = statement(sql).run(...params) as any; return { changes: r.changes ?? 0, lastInsertRowid: Number(r.lastInsertRowid ?? 0) };
 }
 export function exec(sql: string): void { db.exec(sql); }
 export function tx<T>(fn: () => T): T {
@@ -241,6 +259,8 @@ export function seed(): void {
   if (!get('SELECT 1 AS x FROM settings WHERE workspace_id = ? AND key = ?', DEFAULT_WORKSPACE, 'seeded_at')) {
     run('INSERT INTO settings (workspace_id, key, value) VALUES (?, ?, ?)', DEFAULT_WORKSPACE, 'seeded_at', ts);
   }
+  // Enable after every migration/seed; any statement compiled earlier from old DDL is discarded.
+  statementCache.clear(); statementCacheHits = 0; statementCacheMisses = 0; cacheEnabled = true;
 }
 
 export function workspace(id: string = DEFAULT_WORKSPACE): any { return get('SELECT * FROM workspaces WHERE id = ?', id); }

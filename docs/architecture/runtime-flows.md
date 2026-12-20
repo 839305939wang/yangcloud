@@ -1,9 +1,11 @@
-# 运行时流程：消息进入沙箱 turn 到持久化完结（v2.4.0）
+# 运行时流程：消息进入沙箱 turn 到持久化完结（v2.6.0 当前口径）
 
-> 当前实现 **v2.4.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[沙箱运行时架构](./sandbox-runtime.md)、[数据模型](./data-model.md)、[API 参考](../reference/api.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)。
+> 当前实现 **v2.6.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[沙箱运行时架构](./sandbox-runtime.md)、[数据模型](./data-model.md)、[API 参考](../reference/api.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)。
 >
 > 图 7/8 的 v2.2 时序与状态机仍是历史参考；本页更新了执行位置、监督协议、计费/取消语义。信用计量仍遵守 [ADR-0004](../decisions/0004-credits-and-accounting.md)。
 
+> **v2.6.0 崩溃恢复与事务补充（当前）**：turn 领取后读完整工具轮检查点，只有 `assistant(tool_calls)` 与全部匹配 `tool` 响应持续化才计入 `completedSteps`，Runtime 从此步续跑。`tool_use`、`tool_result`、模型结果与 usage 各自与事件/chat/账本在 SQLite 事务中提交；`model_delta` 仍只走瞬时 SSE。宿主崩溃重启时 `recoverPersistedTurns` 丢弃不完整 round 并将 running turn 重排 queued；仅这些中断 turn 的恢复先保留并抢救 named volume，再同步宿主，避免旧宿主镜像抹掉已经完成的工具写入。外部工具为至少一次（成功工具到结果提交间的窗口可重放），不是 exactly-once。关闭时取消并由 `YANGCLOUD_SHUTDOWN_GRACE_MS` 有界等待收尾；超过后交下次恢复。详见[沙箱运行时架构第 10 节](./sandbox-runtime.md)与 [ADR-0019](../decisions/0019-performance-stability-recovery.md)。
+>
 > **v2.5.0 Environment 补充**：每个沙箱首次启动或重建后，Supervisor 在启动 Runtime 前安装声明的 apt/pip/npm 包，运行一次成功即标记的 `setup_script`，再运行每次启动的 `startup_script`（专用 uid1001，成功后的后台服务在 turn 尾保留）。setup 失败阻断本轮；startup 失败写 `environment_startup_failed_error`、向模型注入失败事实而不阻断。canonical 工作目录变为 `/data`（`/workspace` 是别名），根文件系统可写，revision 5；以下第 1–8 段旧的只读根或仅 `/workspace` 的描述以此补充为准。完整契约与证据见 [ADR-0018](../decisions/0018-environment-lifecycle.md) 与 [运行时架构第 9 节](./sandbox-runtime.md)。
 
 ## 1. 模型循环实际在容器中

@@ -1,6 +1,6 @@
 # 安全模型
 
-> 2026-12-20 · **v2.5.0** · 相关：[沙箱运行时架构](../architecture/sandbox-runtime.md) · [ADR-0017](../decisions/0017-sandbox-centered-runtime.md) ·[文档中心](../README.md) · [API 参考](./api.md) · [配置参考](./configuration.md) · [系统可观测](../architecture/observability.md) · [系统架构](../architecture/data-model.md) · [运行手册](../operations/runbook.md)
+> 2026-12-20 · **v2.6.0** · 相关：[沙箱运行时架构](../architecture/sandbox-runtime.md) · [ADR-0017](../decisions/0017-sandbox-centered-runtime.md) ·[文档中心](../README.md) · [API 参考](./api.md) · [配置参考](./configuration.md) · [系统可观测](../architecture/observability.md) · [系统架构](../architecture/data-model.md) · [运行手册](../operations/runbook.md)
 
 ![身份与租户边界：凭据经认证得到工作区上下文，所有资源查询按 workspace_id 约束](../diagrams/09-auth-tenant-boundary.png)
 
@@ -10,7 +10,7 @@
 
 系统保护的是**一个 YangCloud 工作区的数据**：Agent 配置、Session/事件、文件工作区、用量账本、密钥与 Webhook 配置。部署预期是管理者控制的单机实例：HTTP 入口默认 `127.0.0.1`，由可信反向代理暴露时补 TLS 与限速；数据目录的 OS 权限属于部署者责任。
 
-**v2.4 已将模型循环、全部工具与技能配套文件移入每会话 Docker，但仍不能把它当成面向不可信互联网多租户的强隔离。** 宿主控制面保留身份、租户、生命周期、事件、计费与真实 provider key；容器内是可信 Agent Runtime（root，仅 `CHOWN/SETUID/SETGID/DAC_OVERRIDE/KILL`），其发起的 Bash/文件工具降为 uid/gid1000 且工具进程无有效 capability。工具环境不继承 provider key、宿主环境或 Gateway capability。 Runtime 与工具共用宿主内核、默认 bridge 网络及 Docker daemon；没有 gVisor/microVM 或对抗恶意容器 root 的保证。**v2.5.0 起 Environment 支持 cloud 包清单与 setup/startup 脚本：容器根文件系统可写用于 root 装包，脚本/常驻服务改为专用 uid1001（工具 uid1000），这是功能对齐带来的权限面扩大；Environment 的配置只有具备当前工作区身份者能写，脚本属于受信管理员配置而非模型可审批代码。**风险表见第 6 节；单机自托管只建议可信团队使用。
+**v2.4 已将模型循环、全部工具与技能配套文件移入每会话 Docker，但仍不能把它当成面向不可信互联网多租户的强隔离。** 宿主控制面保留身份、租户、生命周期、事件、计费与真实 provider key；容器内是可信 Agent Runtime（root，仅 `CHOWN/SETUID/SETGID/DAC_OVERRIDE/KILL`），其发起的 Bash/文件工具降为 uid/gid1000 且工具进程无有效 capability。工具环境不继承 provider key、宿主环境或 Gateway capability。 Runtime 与工具共用宿主内核、默认 bridge 网络及 Docker daemon；没有 gVisor/microVM 或对抗恶意容器 root 的保证。**v2.5.0 起 Environment 支持 cloud 包清单与 setup/startup 脚本：容器根文件系统可写用于 root 装包，脚本/常驻服务改为专用 uid1001（工具 uid1000），这是功能对齐带来的权限面扩大；Environment 的配置只有具备当前工作区身份者能写，脚本属于受信管理员配置而非模型可审批代码。****v2.6.0 加固的是持久化完整性与恢复，不改变上述信任边界**：完整工具步骤检查点让中间崩溃后可续跑，但外部工具副作用仍是 at-least-once；恢复只抢救仍存在的会话命名卷并从卷同步到宿主，若卷被删、daemon 不可用或同步失败，不保证恢复数据。SQLite 语句缓存与容器资产缓存仅性能/复用机制，不能当授权依据；关闭宽限只给在途回合有限收尾时间。宿主数据目录、Docker daemon、命名卷与备份的访问控制仍是可信运维责任。风险表见第 6 节；单机自托管只建议可信团队使用。
 
 ## 2. 身份与凭据
 

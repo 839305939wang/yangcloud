@@ -1,8 +1,8 @@
 # 运行手册
 
-> 2026-12-20 · v2.5.0 · 相关：[系统可观测](../architecture/observability.md) · [部署、备份与升级](./deployment-and-upgrade.md) · [配置参考](../reference/configuration.md) · [安全模型](../reference/security-model.md) · [沙箱运行时](../architecture/sandbox-runtime.md)
+> 2026-12-20 · v2.6.0 · 相关：[系统可观测](../architecture/observability.md) · [部署、备份与升级](./deployment-and-upgrade.md) · [配置参考](../reference/configuration.md) · [安全模型](../reference/security-model.md) · [沙箱运行时](../architecture/sandbox-runtime.md)
 
- > v2.4.0 更新：活跃 turn 的 Runtime、模型循环、全部工具和技能文件在会话 Docker 沙箱；宿主运行控制面与内部 Model Gateway。**v2.5.0 补充**：Environment 包/setup/startup 由控制面在每个新容器首轮前准备，根文件系统可写；环境脚本/daemon 为 uid1001，工具为 uid1000，工作目录 `/data`。运行中的模型/工具错误不仅看 `tool_result`，也要看 `session.error`、轮次 stop_reason 与服务日志。本节其余可观测/探针口径仍适用。
+ > **v2.6.0 排查更新**：活跃 turn 的 Runtime/模型循环/工具/技能仍在每会话 Docker；v2.5 Environment 包与准备脚本在新容器首轮前执行，工具 uid1000、环境进程 uid1001、可信 Runtime root。v2.6 对完成步骤检查点续跑、结果/用量/工具事件事务化、被中断回合先抢救命名卷、资产同指纹复用，SIGTERM 有界宽限默认 15 秒。排查恢复先看**恢复日志、事件/账本、容器与命名卷、宿主投影**四类证据；模型自述“没有中断”不能推翻日志。以下旧可观测口径仍有效。
 
 ![可观测数据流：HTTP 请求、运行/账本、Webhook、进程与 SQLite/日志探针汇总到 Console](../diagrams/11-observability-pipeline.png)
 
@@ -46,7 +46,18 @@
 
 1. 看 `/sessions/:id`、控制台会话页与右边事件；状态 `running` 时默认拒绝新的 `user.message`（409），别轮询发送。用**停止本轮**按钮（`POST /api/v1/cloud/sessions/:id/cancel`）：活跃 turn 回 202 `{status:"canceling"}`，持续状态随后 idle/`stop_reason.type=cancelled`；空闲时 cancel 是 200 no-op。
 2. 若取消刚点过：等几百毫秒/几秒让工具进程终止与状态恢复。若仍长时间卡住，先看请求日志与服务 stderr、docker 进程（Docker Desktop 是否挂起）。**不要只发 SIGKILL 顶替取消**；正常关机会让 recovery 重调度，副作用工具要按 at-least-once 考虑。
-3. 重启后 `recoverTurns` 会在启动时恢复被中断的 queued/running 工作。之前取消的 turn 不应被重新调度成新任务；如果你发现重复，保存 `sessions/turns/events` 证据与时间线，不要清库掩盖。
+3. 正常 SIGTERM 时 Runner 先停止新调度、请求取消活跃回合并默认最多等 15 秒（`YANGCLOUD_SHUTDOWN_GRACE_MS`，范围 0–300000）；到点仍未完成会在服务日志记 `shutdown grace expired with N turn(s) still finalizing; leaving them for crash recovery`。重启后 `recoverPersistedTurns` 只保留完整连续助手工具调用+匹配工具结果的检查点，重排被中断回合。已落库的完整步骤不重放，但中断点工具的外部副作用可能已发生而结果未落库，仍按 at-least-once 可能重做；不要清库掩盖重复，保存 turns/events/usage_ledger/文件证据。
+
+#### D.1 v2.6 崩溃恢复的专用排查
+
+1. **先停写并保留现场，不要重启前排障时手动同步宿主目录、删容器或删 `yc-vol-<sid>`。** 命名卷可能含有比宿主投影更新的已完成工具文件；清零卷会让已提交步骤引用的文件永久丢失。应查看宿主进程退出原因/日志（含 `shutdown grace` 或异常退出），保留 DB、WAL、容器 inspect 与卷名。
+2. **读恢复日志**（服务 stdout/stderr 或进程管理器日志）：
+   - `[runner] recovered turn <tid>: resume after N completed step(s), discarded M partial message(s)`：恢复计划只保留 N 个完整步骤，丢弃 M 条未完成消息；不是把整个历史重放。
+   - `[sandbox] recovery salvaged named-volume workspace for <sid> before host sync`：恢复回合保留已存在卷，先把它同步回宿主，再启动 Runtime；不能先让宿主旧目录覆盖卷。
+   - `[runtime] session=<sid> turn=<tid> resumed_steps=N assets=reused|installed assets_install_ms=<ms> duration_ms=<ms> stop=<reason>`：本轮实际跳过 N 步、资产复用或重装、墙钟与最终停止原因。
+3. **核对恢复结果**：查 `turns.status`/`attempts`、`events` 的状态/工具调用与结果、`usage_ledger` 真实调用、`chat_messages` 和最终宿主文件。v2.6 live 演练中恢复回合 `attempts=2`，步骤 1 只写一次、被打断的步骤 2 重做、步骤 3 再写；模型最终文字虽误称“未发生中断”，仍以这些机械证据为准。其他作业要按可能重复的步骤检查幂等键/外部副作用。
+4. **模型结果/用量、工具调用与结果各自提交事务**，避免半轮混合状态；`model_delta` 实时片段不写历史，`pendingTools` 映射只在本次 Runtime 进程有效。恢复后已激活 Skill 正文按完整历史重建供模型使用。若某步骤只有工具结果没有匹配调用、参数截断或工具在落库前崩溃，不能算已完成；这是至少一次而不是 exactly-once。
+5. **什么时候才可清理**：先确认回合已 idle/completed 或已停止、无活动 turn，备份目标文件/数据库后再处理故障容器。不要对“确认已归档/删除且无活跃 turn”以外的会话手工 `docker rm -f`；历史 `yc-vol-*` 不含自动垃圾回收承诺。完全损坏的卷需按备份恢复演练，不能靠宿主空目录重建后宣称数据未丢。
 
 ### E. Docker/沙箱错误、工具失败
 

@@ -1,15 +1,17 @@
 # 证据目录
 
-本目录保存可复核的视觉与机器证据（**56 个原始文件：42 张 PNG、3 张 JPEG、11 份 JSON**；连同本说明共 57 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
+本目录保存可复核的视觉与机器证据（**57 个原始文件：42 张 PNG、3 张 JPEG、12 份 JSON**；连同本说明共 58 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
 
 - 逐张说明与嵌入： [证据图册](../verification/evidence-gallery.md)。
-- 续跑自动化：在仓库根执行 `pnpm verify`。真实模型的 Scene E2E 会花模型额度，不放进无头合同测试，记录见验收报告。
+- 续跑自动化：在仓库根执行 `pnpm verify`。真实模型的 live 验收会花模型额度，不放进无头合同测试，记录见验收报告。
 - axe 文件是浏览器内 axe-core 4.10.2 对当时路由的结果摘要；incomplete 不等于通过。
 - v2.2-03 是合成 5xx 的演示夹具，不是真实事故；v1.0-03/04 的排队与失败卡是真实过程记录。
 
-2026-12-20 的 **v2.5.0 Environment 对齐** 新增 3 件证据：`v2.5.0-real-environment-lifecycle.json`（真实模型三轮：pip 安装 six、setup/startup 执行计数、同容器第二轮跳过、空闲删容器后重建重跑且 `/data` 保留，14 次调用/0.80 credits）、`v2.5.0-environment-console.jpg`（真实控制台环境页与已创建环境卡片）、`v2.5.0-environment-form.jpg`（同一控制台打开编辑弹窗，回填包与脚本）。它们证明代表模型的真实生命周期；`pnpm test:runtime` 的 8 个自动用例中 7 个使用真实 Docker、1 个为纯配置校验；涉及模型的用例使用脚本化 Gateway，不冒充真实 provider 验收。
+2026-12-20 的 **v2.6.0 性能、稳定性与恢复加固** 新增 1 件证据：`v2.6.0-live-host-crash-recovery.json`（真实模型 live 故障演练：步骤 1 成功后对生产宿主进程 SIGKILL，恢复时先从仍在的 named volume 抢救工作区，保留已完成步骤、重做被中断步骤；同容器实例，最终文件标记各一次，6 次模型调用/0.19 credits）。这是 live 真实供应商代表模型一次执行；自动套件用脚本化 Gateway 驱动恢复逻辑，不冒充真实模型验证。
 
-2026-12-20 的 **v2.4.0 沙箱中心化 Runtime（历史阶段）** 新增 3 件证据：`v2.4.0-real-sandbox-runtime.json`（前两轮 live 运行与 host artifact）、`v2.4.0-real-recovery.json`（第三轮真实模型经容器重建后继续，累计 0.67 credits、最终文件与 Docker inspect）、`v2.4.0-real-sandbox-session.jpg`（最终 1600×850 控制台截图）。这些是真实 Docker + 真实 OpenCode Go 代表模型验收；自动 `pnpm test:runtime` 的 4 用例另用脚本化 Gateway，不花额度。
+2026-12-20 的 **v2.5.0 Environment 对齐（历史阶段）** 曾新增 3 件证据：`v2.5.0-real-environment-lifecycle.json`（真实模型三轮：pip 安装 six、setup/startup 执行计数、同容器第二轮跳过、空闲删容器后重建重跑且 `/data` 保留，14 次调用/0.80 credits）、`v2.5.0-environment-console.jpg`（真实控制台环境页与已创建环境卡片）、`v2.5.0-environment-form.jpg`（同一控制台打开编辑弹窗，回填包与脚本）。它们证明代表模型的真实生命周期；当时 Runtime 自动套件为 8 个用例（7 个真实 Docker、1 个纯配置校验）。
+
+2026-12-20 的 **v2.4.0 沙箱中心化 Runtime（历史阶段）** 新增 3 件证据：`v2.4.0-real-sandbox-runtime.json`（前两轮 live 运行与 host artifact）、`v2.4.0-real-recovery.json`（第三轮真实模型经容器重建后继续，累计 0.67 credits、最终文件与 Docker inspect）、`v2.4.0-real-sandbox-session.jpg`（最终 1600×850 控制台截图）。这些是真实 Docker + 真实 OpenCode Go 代表模型验收；自动 `pnpm test:runtime` 的模型场景用脚本化 Gateway，不花额度。
 
 2026-12-20 的 v2.3.0 Skills 迭代新增最终库页截图 `v2.3.0-skills-library.png`、axe 摘要 `v2.3.0-axe-skills-library.json`，以及脱敏的真实两轮运行 `v2.3.0-skill-real-run.json`。技能页截图在最终 v2.3.0 构建与服务重启后重截，包含状态自述的开关名称；axe 的 `violations=[]` 不等于 `incomplete` 已通过。
 

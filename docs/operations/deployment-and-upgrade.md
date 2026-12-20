@@ -1,8 +1,8 @@
 # 部署、备份与升级
 
-> 2026-12-20 · v2.5.0 · 相关：[配置参考](../reference/configuration.md) · [运行手册](./runbook.md) · [安全模型](../reference/security-model.md) · [系统架构](../architecture/system-overview.md) · [沙箱运行时](../architecture/sandbox-runtime.md)
+> 2026-12-20 · v2.6.0 · 相关：[配置参考](../reference/configuration.md) · [运行手册](./runbook.md) · [安全模型](../reference/security-model.md) · [系统架构](../architecture/system-overview.md) · [沙箱运行时](../architecture/sandbox-runtime.md)
 
- > v2.4.0 更新：每个活跃 turn 的模型循环、六个工具与只读技能安装都在会话 Docker 沙箱中；宿主进程还运行 Model Gateway 与 runtime supervisor。**v2.5.0 更新**：容器 revision 5 根文件系统可写以安装 Environment 指定包，`/data` 为工作卷（`/workspace` 别名）；Environment 的 `packages/setup_script/startup_script` 存 SQLite，每个新容器首轮前准备，setup 失败阻断任务而 startup 失败只告警。下文的备份/恢复对象和单机边界不变，RPC 与网络前置见下方说明。
+ > v2.4.0 更新：每个活跃 turn 的模型循环、六个工具与只读技能安装都在会话 Docker 沙箱中；宿主进程还运行 Model Gateway 与 runtime supervisor。**v2.5.0**：容器 revision 5 根文件系统可写以安装 Environment 指定包，`/data` 是命名卷，`/workspace` 为别名；Environment 包/脚本存 SQLite。**v2.6.0**：完成步骤检查点、模型/用量与工具事件事务、恢复先抢救命名卷、资产指纹复用、SQLite 语句缓存与 SIGTERM 有界宽限；从旧版本升级后先读新恢复日志，不删除仍可能有较新文件的卷。下文的备份对象、单机边界和 RPC 前置仍然适用。
 
 ![系统架构：浏览器/API、API 进程、SQLite、工作区、Docker 沙箱、模型提供方和 Webhook outbox](../diagrams/06-system-architecture.png)
 
@@ -27,7 +27,7 @@ pnpm build                # 生成 web/dist（若没构建，API 可用、浏览
 OPENCODE_GO_API_KEY=... DEEPSEEK_API_KEY=...   HOST=127.0.0.1 PORT=4310 YANGCLOUD_COOKIE_SECURE=1 pnpm start
 ```
 
-环境变量语法只是示例；**没有自动加载 .env 的机制**，由 shell、systemd、launchd 或容器编排注入。供应商 key 仅在宿主进程的 Model Gateway 中用于调用模型，不下发容器或前端 bundle；Runtime 只收到当轮短期 capability。完整变量及默认见[配置参考](../reference/configuration.md)。v2.5.0 的 Environment apt/pip/npm 安装在容器启动时访问对应软件源，部署主机/Docker 网络需允许出站或提供内网镜像源；包安装写容器层，重建新容器会重新安装，不能当作持久卷。
+环境变量语法只是示例；**没有自动加载 .env 的机制**，由 shell、systemd、launchd 或容器编排注入。供应商 key 仅在宿主进程的 Model Gateway 中用于调用模型，不下发容器或前端 bundle；Runtime 只收到当轮短期 capability。完整变量及默认见[配置参考](../reference/configuration.md)。v2.5.0 的 Environment apt/pip/npm 安装在容器启动时访问对应软件源，部署主机/Docker 网络需允许出站或提供内网镜像源；包安装写容器层，重建新容器会重新安装，不能当作持久卷。 **v2.6.0** 资产安装已支持同容器指纹复用，升级改 Runtime/技能仍自动失配重装；没有额外部署资产步骤。
 
 **首次访问** http://127.0.0.1:4310：空库 `GET /api/auth/status` 给 `setupRequired:true`，在设置页建 owner、密码（至少 8 个字符）与工作区。该入口只允许空用户库第一次完成；后续管理员账户的创建/登录走登录页。**公开注册没有内置开关**。当前默认安全形态是本机回环，不要直接把 4310 裸露公网；若由反向代理服务公网，至少补 TLS、认证限速、注册控制与备份。
 
@@ -36,7 +36,7 @@ OPENCODE_GO_API_KEY=... DEEPSEEK_API_KEY=...   HOST=127.0.0.1 PORT=4310 YANGCLOU
 - 代理需把 public Host 原样/正确传给应用，保留与浏览器地址同源的 `Origin`；非同源写请求会被 403 拦。启用 TLS 后设置 `YANGCLOUD_COOKIE_SECURE=1`（Express 未见 trust proxy，别只依赖自动 `req.secure`）。只代理到 loopback。
 - **SSE 不能缓冲**：为 `/api/v1/cloud/sessions/:id/events/stream` 关 proxy buffering，延长读超时，保留 `Last-Event-ID` 请求头，勿改写流 body。普通 API JSON 保持原样。
 - 公网限制请求体 ≤4MiB；代理访问日志不要重复记录 Authorization/Cookie（按隐私规范配置）。API/Web 同域部署最省事；若不是，需要正确 CORS/Origin 策略，当前默认同源。
-- 守护进程管理请用你环境里的 systemd/launchd/进程管理器，确保：只一个实例、`WorkingDirectory` 是 repo 根、Node 22/pnpm 路径可达、注入环境、`SIGTERM` 可到达（优雅停：停新投递、收尾在途、关服务器、flush 请求日志）。**没有随仓库交付 systemd unit/launchd plist**；因此这里只给操作步骤，不宣称开箱安装系统服务。
+- 守护进程管理请用你环境里的 systemd/launchd/进程管理器，确保：只一个实例、`WorkingDirectory` 是 repo 根、Node 22/pnpm 路径可达、注入环境、`SIGTERM` 可到达。v2.6 收到 SIGTERM/SIGINT 后停止新投递/调度、请求取消活跃回合，并等待至多 `YANGCLOUD_SHUTDOWN_GRACE_MS`（默认 15000 ms，范围 0–300000）；这是有界尽力收尾，超时会日志记录并把未完成任务留待恢复。不要用 `SIGKILL` 当正常停止；强杀后按至少一次恢复，已启动工具的外部副作用可能重做。**没有随仓库交付 systemd unit/launchd plist**；因此这里只给操作步骤，不宣称开箱安装系统服务。
 - 本机 Docker Desktop 必须保持运行；构建沙箱镜像后可 `docker ps -a --filter label=yangcloud.sandbox=1` 看 `yc-sbx-<sid>` 容器。Docker 是工具执行依赖，不是应用健康探针前提。
 
 ## 3. 备份（可恢复而不是只拷贝数据库）
@@ -51,7 +51,7 @@ cp -R data "/your/backup/root/yangcloud-data-$TS"
 # data 包含：yangcloud.db (+wal/shm)，workspaces/<session_id>/，logs/requests-YYYY-MM-DD.log
 ```
 
-- `data/workspaces` 是用户可见文件权威副本。Docker named volume `yc-vol-<session_id>`（v2.5 挂 `/data`）在 `/var/lib/docker` 外部，不随 `cp data` 备份；它只用于沙箱挂载和同步，正常已同步产物都在 workspaces。数据库里保存 Environment 包/脚本配置，是重建后可再次应用的配置来源；容器可写根内手动装的额外包/临时文件不属于备份，也不自动迁移到新容器。要保留未同步/容器内临时副作用，先停并记录 volume 名，自行做 volume 备份（没有内置备份命令）。恢复时若宿主工作区回退、旧 volume 仍留有更新数据，可能造成新任务看到旧文件；**冲突时以回退的宿主目录为准**，可在停服后移除对应 `yc-vol-<session_id>`，让新容器从宿主目录重建（这是破坏性清除，先确认 session 与 volume 名）。
+- `data/workspaces/<session_id>/` 是 Files API/控制台读取的宿主投影；Docker named volume `yc-vol-<session_id>`（v2.5 起挂 `/data`）在宿主数据目录外，不随 `cp data` 备份。正常轮末会投影，但崩溃/重启窗口里卷可能持有比宿主投影更新的已完成步骤文件。v2.6 恢复回合会保留该卷并先抢救回宿主；**正常运维不要按“宿主目录优先”手删仍活跃会话的卷**。要保住未投影副作用，先让服务收尾或保留现场，记录 session/volume，自行在受控环境备份卷（没有内置卷备份命令）。数据库保存 Environment 包/脚本，可用于重建；可写容器根内临时安装的软件和进程不保证持久。只有确认会话已归档/删除、无活跃回合并已备份后，才可按变更流程处理对应容器/卷；删除卷是破坏性操作。
 - 备份副本含账号密码哈希/auth session/API key 哈希、Webhook secret、Environment 脚本（可能含业务细节）和完整业务内容，应加密并限制权限，不提交 git、不贴附件。密钥值本身在进程环境，不在备份里。
 - 恢复练习至少一次：停服→把当前 `data` 移走（保留）→回拷备份到 `data`→确认运行用户读权限→启动→健康检查+登录 → 看会话/用量。路径如 `YANGCLOUD_DATA_DIR` 自定义或 `YANGCLOUD_LOG_DIR` 另设，也要一并考虑。
 
@@ -63,7 +63,7 @@ git rev-parse HEAD
 cat package.json | grep '"version"'     # 或读取 /api/health 的 version
 # 备份步骤见第 3 节；拿新代码后：
 pnpm install --frozen-lockfile
-pnpm verify                          # typecheck → test → arch → build
+pnpm verify                          # typecheck → 25契约+9Skill → 13 Runtime(9真实Docker+4纯) → arch → build
 pnpm docs:check                      # 文档结构；如果该版本引入
 # 重启进程管理器中的服务（旧进程退出后新进程用新环境启动）
 curl -fsS http://127.0.0.1:4310/api/health
@@ -71,8 +71,8 @@ curl -fsS http://127.0.0.1:4310/api/health/ready
 # 登录后检查 bootstrap、最近会话、观测 overview，并跑一条低成本 smoke
 ```
 
-- 版本升级可能自动迁移数据库（`initDb` 幂等建表/加列）；**没有版本化 down migration、也不自动备份**。因此升级前备份是必须，回滚只能停服→回退代码→回退数据目录到升级前备份（升级之后新产生的数据会丢，应先另存）。不要把新 schema 的数据目录直接给旧代码用。
-- **重启语义**：停/重启会中断正在跑的 turn。`recoverTurns` 在下次启动把 running 的未完成消息转 queued 并重新调度；工具副作用可能已经发生再执行一次（at-least-once）。v2.4.0 起的 Runtime 在容器内，容器又可能被重建，所以不要把容器内存或「已发送流片段」当持久记录：事件/最终消息在宿主 SQLite；每轮开始前宿主目录投影进 `/data` 挂载卷，工具只操作容器 `/data`（兼容 `/workspace` 别名），轮次结束（以及 supervisor 最终清理）才同步回宿主 `workspaces/<sid>`。崩溃时最近未投影的工具写入可能尚未到宿主目录，Files API/控制台读取的是宿主投影而非实时容器内容。升级宜选低流量时点，查有无 running Session，让用户等待或确认取消。**v2.5.0 环境准备**也在新容器首轮前发生，属 at-least-once 的额外副作用：setup 成功标记只存在 tmpfs，服务重启不会清除现有容器，但容器被回收/重建时 setup 会重跑；完整进程 pause/resume 尚未实现。成功的 startup 后台服务可能随容器被删而丢失并在下次新建时再起。
+- 版本升级可能自动迁移数据库（`initDb` 幂等建表/加行）；**没有版本化 down migration、也不自动备份**。因此升级前备份是必须，回滚只能停服→回退代码→回退数据目录到升级前备份（升级之后新产生的数据会丢，应先另存）。不要把新 schema 的数据目录直接给旧代码用。
+- **重启语义（v2.6）**：停/重启会中断正在跑的 turn。恢复只把从对话开头起完整连续助手工具调用与唯一匹配工具结果的前缀当检查点，重排未完成 turn；已落库步骤不重放，中断点上的工具副作用可能已发生但结果未落库，会重做一次，仍是 at-least-once，不是 exactly-once。模型结果/用量、工具调用、工具结果分别事务落库；资产指纹缓存与 SQLite 语句缓存是进程/容器临时加速，不是持久数据。对带命名卷的中断回合，恢复先保留仍存在的卷并从卷同步到宿主再启动，避免旧宿主投影覆盖较新文件；普通轮次仍以宿主投影为同步方向，同步失败/跨卷并非分布式原子提交。升级宜选低流量时点，查 running Session；旧容器不兼容 revision 会被替换但命名卷保留，成功 startup 后台进程随容器丢失时在新容器重跑。
 - **沙箱版本与清理**：容器带 `yangcloud.sandbox.revision=5` 标签，旧 revision 的容器不会直接复用（升级到 v2.5 后首轮会替换为可写根+`/data` 的新容器）；启动/定时清理会删除归档、软删或缺失会话的带标签容器并回收失联的旧实例，不删除 named volume 或宿主工作区。应用代码升级后如需彻底重建，可先确认没有活跃 turn，再只删除对应会话的 `yc-sbx-<sid>`；不要盲目批量删 `yc-vol-*`，历史卷可能仍含旧会话数据。
 - 新增 provider 模型目录之后可在 UI 模型页 `刷新目录`；这只触达上游目录，不调用收费推理。模型目录可退回 cached snapshot；模型静默改名/不可用需要看 `availability`/session.error。
 - 更新后若前端悬挂/旧 bundle：`pnpm build` 后浏览器硬刷新；服务读 `web/dist` 的静态文件。重启 Node 才能加载 server 代码，前端构建本身不重启 API。

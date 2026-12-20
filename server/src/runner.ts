@@ -1,4 +1,4 @@
-import { all, get, run } from './db.ts';
+import { all, get, run, tx } from './db.ts';
 import { now, rid, parseJson } from './util.ts';
 import { appendEvent, newEventId, sendEventStart, sendContentDelta } from './events.ts';
 import { emitSessionStatusWebhook } from './webhooks.ts';
@@ -9,6 +9,8 @@ import { resolveBoundSkills, type ResolvedSkill } from './services/skill-service
 import { skillBody } from './skill-package.ts';
 import { issueModelCapability, revokeModelCapability } from './model-gateway.ts';
 import { runSandboxRuntime, type RuntimeOutcome, type RuntimeStopReason } from './runtime-supervisor.ts';
+import { planTurnRecovery } from './turn-checkpoint.ts';
+import { waitForTasksWithGrace } from './shutdown-grace.ts';
 
 const MAX_STEPS = Number(process.env.YANGCLOUD_MAX_STEPS || 12);
 const CORE_TOOLS = ['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep'];
@@ -76,6 +78,11 @@ function loadChat(sessionId: string): ChatMessage[] {
     if (r.role === 'tool') { m.tool_call_id = r.tool_call_id; m.name = r.name || undefined; }
     return m;
   });
+}
+
+function completedStepsForTurn(sessionId: string, turnId: string): number {
+  const rows = all<any>('SELECT * FROM chat_messages WHERE session_id = ? AND turn_id = ? AND role != \'user\' ORDER BY id ASC', sessionId, turnId);
+  return planTurnRecovery(rows).completedSteps;
 }
 
 /** Resolve once at turn start from the frozen Agent snapshot. Historical snapshots stored skills as a JSON string; current snapshots decode them to an array. */
@@ -146,28 +153,49 @@ export function requestCancel(sessionId: string): boolean {
 }
 
 let recoveryDone = false;
+const recoveredTurnIds = new Set<string>();
+/** Reconcile interrupted turns transactionally. Separated from scheduling so crash fixtures can inspect the persisted result without a provider. */
+export function recoverPersistedTurns(): string[] {
+  const recoveredSessions: string[] = [];
+  for (const t of all<any>("SELECT * FROM turns WHERE status = 'running' ORDER BY created_at ASC")) {
+    tx(() => {
+      const rows = all<any>("SELECT * FROM chat_messages WHERE session_id = ? AND turn_id = ? AND role != 'user' ORDER BY id ASC", t.session_id, t.id);
+      const plan = planTurnRecovery(rows);
+      if (plan.discardIds.length) run("DELETE FROM chat_messages WHERE id IN (" + plan.discardIds.map(() => '?').join(',') + ")", ...plan.discardIds);
+      const changed = run("UPDATE turns SET status = 'queued', cancel_requested = 0 WHERE id = ? AND status = 'running'", t.id);
+      if (changed.changes) {
+        recoveredTurnIds.add(t.id);
+        run("UPDATE sessions SET status = 'idle', updated_at = ? WHERE id = ? AND status IN ('running','rescheduling')", now(), t.session_id);
+        recoveredSessions.push(t.session_id);
+        console.log('[runner] recovered turn ' + t.id + ': resume after ' + plan.completedSteps + ' completed step(s), discarded ' + plan.discardIds.length + ' partial message(s)');
+      }
+    });
+  }
+  return recoveredSessions;
+}
 export function recoverTurns(): void {
   if (recoveryDone) return; recoveryDone = true;
-  for (const t of all<any>("SELECT * FROM turns WHERE status = 'running'")) {
-    run("DELETE FROM chat_messages WHERE session_id = ? AND turn_id = ? AND role != 'user'", t.session_id, t.id);
-    run("UPDATE turns SET status = 'queued', cancel_requested = 0 WHERE id = ?", t.id);
-  }
+  recoverPersistedTurns();
   for (const t of all<any>("SELECT * FROM turns WHERE status = 'queued' ORDER BY created_at ASC")) scheduleRunner(t.session_id);
 }
 
 const draining = new Set<string>();
+const activeRuns = new Set<Promise<void>>();
+let shuttingDown = false;
 export function scheduleRunner(sessionId: string): void {
-  if (draining.has(sessionId)) return; draining.add(sessionId);
+  if (shuttingDown || draining.has(sessionId)) return; draining.add(sessionId);
   setTimeout(() => { drain(sessionId).catch(e => console.error('[runner] drain failed', e)).finally(() => draining.delete(sessionId)); }, 25);
 }
 
 async function drain(sessionId: string): Promise<void> {
-  while (true) {
+  while (!shuttingDown) {
     const t = get<any>("SELECT * FROM turns WHERE session_id = ? AND status = 'queued' ORDER BY created_at ASC LIMIT 1", sessionId);
     if (!t) break;
     const owner = get<any>('SELECT workspace_id FROM sessions WHERE id = ?', sessionId);
     if (!owner) break;
-    await runWithContext({ workspaceId: owner.workspace_id, userId: null, role: 'system', auth: 'system', sessionId: null }, () => runTurn(t));
+    const run = runWithContext({ workspaceId: owner.workspace_id, userId: null, role: 'system', auth: 'system', sessionId: null }, () => runTurn(t));
+    activeRuns.add(run);
+    try { await run; } finally { activeRuns.delete(run); }
   }
 }
 
@@ -216,6 +244,7 @@ async function runTurn(turn: any): Promise<void> {
       const maxSteps = Number.isFinite(MAX_STEPS) && MAX_STEPS > 0 ? Math.floor(MAX_STEPS) : 12;
       let msgId = ''; let thinkId = ''; let messageStarted = false; let reasoningStarted = false;
       let requestStartId = ''; let requestStartedAt = 0;
+      const completedSteps = completedStepsForTurn(session.id, turn.id);
       const pendingTools = new Map<string, { eventId: string; name: string }>();
       const freshModelAttempt = (): void => {
         msgId = newEventId(); thinkId = newEventId(); messageStarted = false; reasoningStarted = false;
@@ -226,11 +255,13 @@ async function runTurn(turn: any): Promise<void> {
         sessionId: session.id, workspaceId: session.workspace_id, turnId: turn.id, boundSkills, basePrompt: String(agent.system_prompt || agent.system || '你是一名云端 AI 工程师。'),
         modelKey: info.model_key, memories: memoryLines(session), history: loadChat(session.id), tools: defs, maxSteps, timeoutMs,
         budget: Number.isFinite(capRaw) ? { cap: capRaw, spentBefore: Number(sNow?.model_credits || 0) } : undefined,
+        completedSteps, recoverWorkspace: recoveredTurnIds.delete(turn.id),
         gateway, signal: ac.signal, startedAt: new Date().toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false }) + '（Asia/Shanghai）',
         onEvent: (ev: any) => {
           const kind = String(ev?.type || '');
-          if (kind === 'model_start') freshModelAttempt();
-          else if (kind === 'model_delta') {
+          // Deltas are transient SSE frames, never durable rows. Every persisted Runtime event is committed as one
+          // SQLite transaction (usage/event/chat checkpoint together), so a host crash cannot leave half a round.
+          if (kind === 'model_delta') {
             if (ac.signal.aborted) return;
             if (ev.kind === 'content') {
               if (!messageStarted) { sendEventStart(session.id, msgId, 'agent.message'); messageStarted = true; }
@@ -238,7 +269,11 @@ async function runTurn(turn: any): Promise<void> {
             } else if (ev.kind === 'reasoning') {
               if (!reasoningStarted) { sendEventStart(session.id, thinkId, 'agent.thinking'); reasoningStarted = true; }
             }
-          } else if (kind === 'model_result') {
+            return;
+          }
+          const applyEvent = (): void => {
+          if (kind === 'model_start') freshModelAttempt();
+          else if (kind === 'model_result') {
             const res: any = ev.result || {};
             const credits = recordModelUsage(session, turn.id, info, { model: res.model, request_id: res.request_id, usage: res.usage || {} }, requestStartedAt || Date.now());
             if (res.reasoning) appendEvent(session.id, 'agent.thinking', {}, { id: thinkId, turnId: turn.id });
@@ -280,9 +315,13 @@ async function runTurn(turn: any): Promise<void> {
             appendEvent(session.id, 'agent.tool_result', { tool_use_id: use.eventId, content: [{ type: 'text', text: outText }], is_error: isError }, { turnId: turn.id });
             addChatMessage(session.id, turn.id, { role: 'tool', tool_call_id: callId, name, content: (isError ? '[tool error]\n' : '') + (outText.length > 30000 ? outText.slice(0, 30000) + '\n…（截断）' : outText) });
           }
+          };
+          if (['model_start', 'model_result', 'model_failed', 'environment_error', 'reschedule', 'resume', 'tool_use', 'tool_result'].includes(kind)) tx(applyEvent);
+          else applyEvent();
         },
       });
       stop = outcome.stop_reason;
+      if (outcome.assets_cache_hit !== undefined) console.log('[runtime] session=' + session.id + ' turn=' + turn.id + ' resumed_steps=' + completedSteps + ' assets=' + (outcome.assets_cache_hit ? 'reused' : 'installed') + ' assets_install_ms=' + outcome.assets_install_ms + ' duration_ms=' + outcome.duration_ms + ' stop=' + outcome.stop_reason);
       if (outcome.failure) {
         failure = outcome.failure.message;
         appendEvent(session.id, 'session.error', { error: { type: outcome.failure.type, message: failure, retry_status: { type: 'exhausted' }, ...(outcome.failure.status ? { qoder_error_code: String(outcome.failure.status) } : {}) } }, { turnId: turn.id });
@@ -320,4 +359,10 @@ async function runTurn(turn: any): Promise<void> {
 
 class TurnError extends Error { type: string; status?: number; constructor(type: string, message: string, status?: number, _exhausted = true) { super(message); this.type = type; this.status = status; } }
 
-export async function shutdownRunners(): Promise<void> { for (const ac of controllers.values()) ac.abort(); }
+/** Cancel active turns, stop starting queued ones, and let Runtime finalization finish within a bounded grace period. */
+export async function shutdownRunners(): Promise<void> {
+  shuttingDown = true;
+  for (const ac of controllers.values()) ac.abort();
+  const grace = Math.max(0, Math.min(300_000, Number(process.env.YANGCLOUD_SHUTDOWN_GRACE_MS ?? 15_000) || 0));
+  await waitForTasksWithGrace(activeRuns, grace, () => console.warn('[runner] shutdown grace expired with ' + activeRuns.size + ' turn(s) still finalizing; leaving them for crash recovery'));
+}

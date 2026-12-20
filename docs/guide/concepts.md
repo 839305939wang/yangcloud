@@ -1,81 +1,117 @@
-# 核心概念：十个词读懂 YangCloud
+# 核心概念：读懂 YangCloud 的一次任务
 
-> 面向第一次接触平台的读者 · 当前 **v2.5.0** · 返回 [文档中心](../README.md) · 术语的 HTTP 形状查 [API 参考](../reference/api.md)。
+> 适用版本：**v2.6.0，单机自托管**。本文用一张关系图、几组对照和常见问题说明 YangCloud 的核心名词，读完后可以直接打开[用户指南](./user-guide.md)操作。
 
-如果只记住一件事：**Agent 是配置，Session 是一次有状态的工作过程，Turn 是其中一轮从用户消息到最终回复的执行，Event 是过程的可回放账本；沙箱里的文件才是最终可带走的产物。**
-
-## 1. 关系速览
+## 1. 一张图看懂
 
 ```text
-Workspace（工作区/租户）
- ├─ Agent  ──版本快照──▶ Session.agent
- ├─ Environment（容器规格 + cloud 包/脚本配置）  └─ Session ── Turn ── Event 流（SSE） ── usage_ledger
- ├─ Skill / MemoryStore / 模板 / API Key ── 引用/绑定 ──▶ Session / Agent
- ├─ Deployment ──按计划触发──▶ 多个 Session
- └─ Webhook outbox ◀── 事件 ── Session / Agent / Environment / Deployment / MemoryStore
+你 / API Key
+  │ 所属 Workspace，只能看见这个工作区
+  ▼
+Agent 的某个不可变版本（模型、提示词、工具、Skill 绑定）
+  │ 新建 Session 时快照下来
+  ▼
+Session（环境、记忆库、预算；可连续很多轮）
+  │ 你发一条消息，产生一个 Turn
+  ▼
+宿主可信控制面 ──启动/复用──▶ 该 Session 的 Docker 沙箱
+  │                           ├─ Agent Runtime：模型循环与工具调度
+  │                           ├─ 六类工具：Bash/Read/Write/Edit/Glob/Grep
+  │                           ├─ /opt/yangcloud/skills：绑定技能的只读文件
+  │                           └─ /data：工作区，/workspace 是兼容软链接
+  │
+  ├─ 信任边界：宿主 Model Gateway 持真实模型密钥
+  │       ▲  沙箱 Runtime 只持本轮短期凭证，请求受模型/次数/TTL 限制
+  │       └──── 外部模型服务（OpenCode Go / DeepSeek 官方）做推理
+  │
+  └─ 落库：SQLite（会话/版本/事件/消息/账本/配置）
+          Docker 命名卷 /data 与宿主 data/workspaces/<sid> 在轮边界同步
 ```
 
-更完整的关系见[数据模型 ERD](../diagrams/13-data-model.png)；生命周期图见[会话状态机](../diagrams/08-session-state-machine.png)。
+关键点：**模型服务在外部，工具和文件执行在沙箱，身份/租户/账本/密钥在宿主控制面。** “Runtime 在沙箱”指决定调用工具、处理结果和发起模型请求的循环运行在容器里，不是模型权重跑在容器里。
 
-## 2. 平台名词
+## 2. 名词表
 
-| 概念 | 一句话 | 关键事实 |
+| 概念 | 它是什么 | 容易混淆的地方 |
 |---|---|---|
-| **Workspace 工作区** | 一个隔离边界，所有业务行都带 workspace_id | 当前账号登录后绑定一个工作区；交叉租户读写返回 404。这是平台多租户，不是 Qoder 企业空间 |
-| **User 与 membership** | 登录主体与工作区关系 | 密码 scrypt；cookie 会话撤销；角色字段存在但完整 RBAC/邀请 UI 未做 |
-| **Agent** | 可复用的“谁、会什么、用哪些工具与模型”的配置 | name、model、system prompt、tools、skills、mcp_servers 等；每次保存增加 version 并留快照 |
-| **Agent version** | 保存时冻结的配置 | /agents/:id/versions 可查；Session 绑定当时的 agent_snapshot 与版本，不随后来改 Agent 而悄然变 |
-| **Model / provider** | 模型目录条目与上游服务商 | key 形如 provider:model-id；OpenCode Go 与 DeepSeek 官方；availability 决定能否选用。目录 40 条，可选 chat 30 条 |
-| **Environment** | 每会话沙箱规格与首次准备 | v2.5.0 增加 `config`：type 仅 cloud，`packages` 含 apt/pip/npm 清单（cargo/gem/go 须空），`setup_script` 与 `startup_script` 各 ≤64 KiB；`self_hosted` 暂 400。另有 image、cpu、memory_mb、network、timeout_s、is_default；种子 env_general/env_fast。runtime root 先装指定包、再以 uid1001 跑 setup 一次/新容器，成功写标记；startup 每次新容器跑一次，成功后的常驻服务保留，失败只写 session.error 和下次提示、本次不重试。工具与 Runtime 都在该容器；`network=disabled` 会断开容器网络，当前也因此不能访问宿主 Model Gateway |
-| **Skill** | 版本化技能包，按需安装/激活到会话沙箱 | 壳有展示标题、识别名、启停开关与最新版本指针；不可变 ZIP 可下载/回退；绑定固定或未指定版本。turn 开始宿主把所绑定版本安装到容器 `/opt/yangcloud/skills/`（只读），初始上下文只列名称/描述；模型先调用 `Skill` 才激活正文，并可用 Read/Glob/Grep 读只读配套文件，Bash 可执行只读脚本（不会自动运行技能）。v2.5.0 的 Environment 脚本也不是技能，是控制面配置的容器准备流程 | |
-| **MemoryStore** | 可绑定的记忆库与条目 | 新建 Session 时可选 memory_store_id；条目用于提示上下文；被会话绑定时删除会冲突 |
-| **Scenario template** | 给人用的原创 Agent 蓝图 | 9 个 / 6 类；含工作流、交付物、边界、首条任务；实例化后就是普通 Agent，不是封闭特例 |
-| **Session** | 一个 Agent 在一组环境/资源上的一段持续工作 | 用户看到聊天、工具卡、用量；有状态 idle/running/rescheduling/terminated；详见下节 |
-| **Turn** | Session 的一次执行轮 | 由 user.message 触发；queued → running → 终态；单会话同时最多一个活跃 turn（唯一索引） |
-| **Event** | 过程中发生的不可变事实 | evt_ 前缀、session 内单调 seq；user/agent/session/span 等公开类型；SSE 推新事件与增量 |
-| **Artifact / workspace file** | /data 内的真实产物文件 | v2.5.0 canonical `/data` 是每 Session 独立 named volume，`/workspace` 符号链接到它（旧包仍可用别名），容器内工具直接读写；宿主 `data/workspaces/<sid>/` 是持久投影，Runtime 监督器在 turn 开始/结束同步，控制台文件页经 Files API 读写宿主投影；不是数据库里的假展示 |
-| **Credits 与 usage_ledger** | Credits 是计量，ledger 是逐次调用原始账 | 1 credit = USD $0.01 的模型 list cost；有 list_cost 则换算按次向下取整 2 位，否则估算。当前 sandbox_runtime_credits=0、tool_credits={} |
-| **Budget** | Session 的软预算 | type limit、max_credit_cost；下一步调用前检查。一次模型调用可超软上限（实测 0.6→0.65），不是财务封顶 |
-| **Deployment** | 可定时/手动触发的 Agent 模板任务 | 每次执行产生一个新 Session；interval_minutes 或仅手动；重复触发 409；后台每 20 秒看一次到期项 |
-| **API Key** | 给程序用的 Bearer 凭证 | yc_live_ 前缀、只显示一次、库中存 hash、可撤销；其租户就是所属工作区 |
-| **Webhook** | 把业务事件推到外部 HTTP 接收端 | 20 种订阅事件、outbox 持久化、重试/暂停/逐次审计。事件名与 SSE 名称不同，见下 |
-| **Request log** | 观测用的逐请求元数据 | x-request-id 贯穿响应与错误；JSONL 收紧；不存 body/query/header/cookie/IP |
+| **Workspace 工作区** | 数据隔离边界；每个业务资源都有归属工作区 | 不是操作系统目录。`/data` 是会话沙箱目录；工作区下可以有许多 Session |
+| **User 用户** | 登录账号；新注册会获得自己的工作区 | 当前没有团队邀请和完整 RBAC。不要把拥有工作区理解为可共享成员管理 |
+| **Agent 智能体** | 可复用的配置：模型、系统提示词、工具、技能、记忆引用等 | 保存修改会增加不可变版本。改 Agent 不会回写旧 Session 的快照 |
+| **Skill 技能** | 可版本化的技能包：必需 `SKILL.md` 与可选配套文件/脚本 | 模型按需激活后才取正文；不是自动运行的插件，也不是权限规则 |
+| **Environment 环境** | 容器规格 + 包清单 + setup/startup 脚本 | 包与脚本运行在容器内；宿主镜像不是它们的执行位置。系统临时层不保证持久 |
+| **Memory 记忆** | 多条可跨会话引用的文字条目 | v2.6.0 仍是注入系统提示的上下文，不是挂载进沙箱的文件，更不是强制规则 |
+| **Session 会话** | 一段持续的任务线程，拥有 Agent 快照、环境、可选记忆和预算 | 容器可能因崩溃/重启/升级而重建；会话与命名卷里的持久数据不因此消失。页面/API 中的 Session 状态不同于“容器是否还在” |
+| **Turn 回合** | Session 中的一次执行，从一条用户消息开始到停止原因为止 | 活跃回合最多一个。工具执行和多次模型调用都属于同一个 Turn，不是每次模型请求一个 Turn |
+| **Event 事件** | 追加式业务事实：消息、状态、工具调用/结果、错误、用量等 | 是审计与页面恢复的依据；`status_running` 只是某一时刻的投影，不是当前状态本身 |
+| **Credits / Usage** | 模型调用用量与产品内记账单位 | 1 credit 对应 USD $0.01 的模型 list cost；是模型账本度量，不是可结算账单，也不含 runtime/tool 计费 |
+| **Model Gateway** | 宿主上的内部模型转发服务 | 容器运行时通过短期 bearer capability 调它；真实服务商密钥只在宿主。用户不直接调它 |
+| **Projection 工作区投影** | 宿主 `data/workspaces/<sid>/` 中的持久副本 | 在 Turn 前后同步，不是正在运行容器的实时挂载盘。Files API 读写这份投影 |
+| **API Key** | 给程序调用控制面 API 的凭证，通常 `yc_live_…` | 只显示一次，库中只存哈希；与模型服务商 Key 不同 |
+| **Webhook** | 向外推送业务事件的订阅与投递机制 | 与浏览器实时 SSE 不同：有持久 outbox、签名、重试、暂停，接收端需要幂等 |
+| **Request log** | 每个 HTTP 请求的脱敏元数据日志 | 默认保留 14 天；可用 request ID 和错误关联；不保存 body/query/cookie/IP |
 
-## 3. Session 与 Turn：最容易混淆的两层
+## 3. 谁在什么时候做什么
 
-- **Session 状态**是持久字段：`idle`（无活跃轮）、`running`、`rescheduling`、`terminated`（终态视角）。归档是由 archived_at 非空表达，**不是一种 status**。`canceling` 只是 cancel 请求被接受后的响应/瞬时视图，不是持久状态。
-- **Turn 状态**属于一次执行：queued → running → 终态（completed/failed/cancelled 等；API 不把它当用户必须理解的标签）。数据库用部分唯一索引约束每个 session 最多一个 queued/running turn。
-- 用户消息、模型增量、工具调用与结果、状态变化、用量与 span 都发 Event。**Event 是事实**，Session.status 是从执行过程中投影出来的当前状态；不要用较早的一条 status_running 事件否掉后来已经 idle 的事实。
-- 一轮内：宿主启动/复用该 Session 容器并向 Runtime 发私有 init → **Runtime 在容器内解析绑定并调模型**（上游请求经宿主 Model Gateway 持 Key 执行）→ Runtime 执行工具、追加结果再调模型 → 直到最终文本/上限/取消/错误，把协议帧写回宿主落入事件账本。最多 12 步默认，部署用 `YANGCLOUD_MAX_STEPS` 调整；详见[运行时流程](../architecture/runtime-flows.md)与[沙箱运行时架构](../architecture/sandbox-runtime.md)。
+1. **创建 Agent**：保存配置并形成版本。模板实例化得到的也是普通 Agent，没有独立运行时。
+2. **新建 Session**：记录 Agent 快照、环境、可选记忆、预算等，状态空闲（idle）。
+3. **用户发消息**：宿主记一条用户事件并创建 queued Turn；有唯一活跃 Turn 的约束。
+4. **准备沙箱**：按 Session 所需的资源和 Environment 确保容器存在或重建，同步工作区投影，安装包并跑准备脚本。setup 失败会在模型调用之前停止；startup 失败只给提示。
+5. **沙箱内执行 turn**：Runtime 申请本轮短期模型凭证，从系统提示和对话历史组装请求。经由宿主 Gateway 拿到外部模型结果后，若模型要求工具就执行，再把结果作为工具消息继续下一次模型调用。最多到步数/token/预算等边界。
+6. **流式与落库**：模型文字和思考状态可以实时经 SSE 展示；工具调用、工具结果、模型用量、错误和状态是持久事件。每次模型调用都由宿主记一条用量和对应 credits。
+7. **收尾与投影**：Turn 结束为 completed/failed/cancelled 等结果，Session 回到 idle 或错误停止原因；宿主把容器 `/data` 同步回工作区投影，撤销本轮模型 capability。
 
-## 4. Event、SSE 与两个“事件名”
+## 4. Session 状态、停止与恢复
 
-- 公开事件包括 user.message 等 7 种用户/系统事件，agent.message/agent.thinking/agent.tool_use/agent.tool_result 等，session.status_*/session.error/session.usage/session.updated/session.deleted，以及 span.* 等。完整 schema 参考原 Qoder 契约。
-- **SSE** 路径 /sessions/:id/events/stream：每帧带 id、event、data；event_deltas 可请求 agent.message/agent.thinking 的 text 增量帧（event_start/event_delta）。**不带 Last-Event-ID 的新连接从当前末尾开始，不回放历史**；历史走 events 列表，断线重连带已见 id（或重拉后按 id 幂等去重）。详见 [API 参考](../reference/api.md)。
-- **Webhook 事件名**是面向集成的另一套名字，如 session.status_run_started、session.status_idled、session.status_rescheduled、session.deleted、agent.updated 等，共 20 种。别把 webhook 的 status_idled 写成 SSE 的 session.status_idle。默认订阅 session.status_idled。
+- 持久状态常见为 `idle`（可发下一轮）、`running`（执行中）、`rescheduling`（可重试错误后暂时等待重试）、`terminated`（终止视角）。归档是单独的时间标记，不是状态值。API 接受取消请求时可能立即返回 `canceling`，这只是请求回执，不代表进程已经停止。
+- 取消回合返回并终止该回合工具及其子进程；已写文件不会自动撤销，已输出片段和事件仍保留。再次发消息会开启新的 Turn，不是在旧 Turn 内追加并发任务。
+- 超出默认步数、输出 token、重试次数或软预算时有明确 `stop_reason`；预算在发起下一步前检查，因此最后一个已启动调用仍可把额度稍稍推过上限，不能当硬性财务封顶。
+- **v2.6.0 崩溃恢复**：如果宿主进程在回合中途消失，恢复只把“完整的助手工具调用 + 匹配工具结果”的连续前缀当检查点，重排未完成 Turn，并先从仍存在的容器命名卷抢救工作区再同步。已完整保存的步骤不重放；中断点上的步骤可能重做，因为副作用可能已发出但结果未落库。保证是**至少一次**，不是 exactly-once。详见[沙箱运行时架构](../architecture/sandbox-runtime.md)。
 
-## 5. 模型与计量的几个边界
+## 5. 三种机制：实时流、业务事件、Webhook
 
-- 模型 key 的 provider 决定 gateway 端点与凭证：OpenCode Go 统一 OpenAI 兼容流式入口并需 session 头；DeepSeek 官方走官方 /chat/completions；不把上游 key 发到前端。
-- 目录条目 availability：`available` 的 chat 才可选；`policy_restricted` 不绕过；decision/embedding 非 chat 不会出现在 Agent 选择器。目录刷新失败回退内置快照。
-- 一次模型请求会产生 usage_ledger 一行（tokens、cached、reasoning、credits、cost_usd、latency、request_id、model 等）。Session 上的 total_credits 是权威**快照**；一次 span credits 不一定落到总数，禁止假设总和等于 total。
-- **预算检查是调用前**：用完上一个工具结果决定下一步时如果已到额度就停为 budget_reached；额度检查无法阻止进行中的一次模型调用超额。要硬财务封顶须另行预留/拦截，本版未做。
+| 用途 | 路径/机制 | 行为 |
+|---|---|---|
+| 页面实时输出 | `GET /api/v1/cloud/sessions/:id/events/stream`；SSE 帧如 `event_start`/`event_delta` | 增量是瞬时的。不带 Last-Event-ID 只订阅之后的新增量，不回放历史；断线可带已读位置或从历史列表补齐。只推送公开的 agent.message/agent.thinking 增量 |
+| 业务历史 | 事件列表 API 与控制台时间线 | 已落库的 user.message、agent.message、agent.thinking、agent.tool_use、agent.tool_result、状态、用量、错误等；由事件 ID/序号定位，可按类型筛选 |
+| 外部系统集成 | Webhook 投递 | 约 20 种业务订阅事件，例如 `session.status_idled`、`session.created`；名称与 SSE 的不完全一样。持久队列，至少一次重试，签名为 HMAC-SHA256；3xx 不跟随且暂停；不提供手工重放 |
 
-## 6. 三种“执行身份”与信任边界
+SSE 是“我现在看到什么”，事件是“已经发生了什么”，Webhook 是“把某个发生的事通知其他系统”。排查问题时以持久事件、工具结果和文件为事实，不要用较早的瞬时流判断最终状态。
 
-- 控制台登录用 HttpOnly yc_session cookie；API 用 Bearer/x-api-key；API Key 或成员凭证都只是身份，最终查询必须落在相同 workspace_id。跨租户统一 404，不泄露资源是否存在。
-- 宿主控制面是可信边界：持有真实 provider key、发短期 capability、记事件/账本/计费；容器只是受限执行域。容器 root 运行可信 Runtime（只获 CHOWN/SETUID/SETGID/DAC_OVERRIDE/KILL），工具 Bash 与文件操作降 uid/gid1000、无 capability；v2.5.0 Environment 包安装由可信控制流程执行，setup/startup 与常驻服务用专用 uid1001，与工具 uid1000 分离。根文件系统可写以装包（revision 5，不再宣称只读根），Runtime 资产和技能目录只读，临时区 tmpfs。模型输出的命令与文件操作不能读取 provider key/Gateway token；这是共享宿主内核的 Docker 单机隔离，不是 VM 级或对恶意容器 root 的强安全边界。
-- Skill 与记忆是上下文/文件，不是权限系统：Skill 可提供说明和只读脚本，模型仍可忽略或扩写；记忆条目是注入提示的文本，不等同于第三方沙箱挂载；Environment 的 setup/startup 失败消息也作为 session.error/系统提示上下文，不自动给模型提权。
-- Webhook secret 是出站签名密钥；接收端用 Standard Webhooks v1 HMAC-SHA256 校验 id.timestamp.rawBody，超过 5 分钟的 timestamp 应拒绝。与登录 key 不同用途，不混存、不入日志。
+## 6. 数据存在哪里
 
-## 7. 典型词之间的关系题
+- **SQLite**：用户、工作区、登录会话、Agent/版本、技能包与不可变版本、Environment 配置、记忆文字、Session、Turn、聊天消息、事件、用量账本、部署、Webhook 队列等。WAL 模式，必须把数据库连同 WAL 文件一起纳入备份。
+- **Docker 命名卷 `yc-vol-<sid>`**：挂载到该 Session 容器的 `/data`，保存正在运行/最近一次的工作文件；`/workspace` 指向它。容器重建后卷仍在。
+- **宿主工作区投影**：`data/workspaces/<sid>/` 是持久同步副本，控制台文件页和 Files API 操作它；只在 Turn 边界同步，不是容器实时共享目录。
+- **容器临时区**：可信 Runtime 和只读技能在 `/opt/yangcloud`（tmpfs），`/tmp` 也是临时空间。v2.5.0 起根文件系统可写，Environment 的包可装进系统路径，但这些安装物和手工改的系统文件不保证跨容器重建持久；要重复就写进 Environment 配置。
+- **日志**：宿主 `data/logs` 下是脱敏请求/运行相关 JSONL，默认保留期 14 天。它们不是业务审计事件的替代。
 
-- **改 Agent 会影响旧 Session 吗？** 不会重写它已绑定的 agent_snapshot；新开 Session 才用新版（会话列表读的是快照语义）。
-- **文件在数据库里吗？** 不在。文件在每 Session 容器的 `/data`（named volume `yc-vol-<sid>`；`/workspace` 指向它）；宿主 `data/workspaces/<sid>/` 是 turn 末同步的持久投影，控制台通过 Files API 访问投影。数据库保存会话、事件、Environment 配置、账本。备份必须整个 data/，卷与宿主投影不是实时共享文件系统；容器可写根里的临时包/文件不保证持久，重建后由 DB 配置重新准备。
-- **归档等于删除吗？** 不是。归档标志使默认列表不显示；删除 idle 未归档 Session 是软删，从 API 读不到但事件仍在。活跃时两者按 API 会 409。
-- **模板是一种新 Agent 类型吗？** 不是。实例化只创建带 metadata.template_id 的普通 Agent，之后自由编辑。
-- **为什么有两个 24 小时数字？** 观测页运行态 usage_24h 固定过去 24h，来自 usage_ledger；顶部请求窗口是请求日志聚合。两者不是同一数据源，读数正常可能不同（30 calls/3.88 vs 窗口小值）。
+备份/灾备边界：宿主投影不是整份卷的实时镜像；崩溃后 v2.6.0 会先抢救仍存在的命名卷，但主动手工删除容器/卷/数据库行会破坏恢复条件。整机灾备要按[运行手册](../operations/runbook.md)同时考虑数据库、工作区投影和命名卷。
 
----
+## 7. 信任边界与能力边界
 
-继续：[用户指南](./user-guide.md) · [系统总览](../architecture/system-overview.md) · [运行时流程](../architecture/runtime-flows.md) · [文档中心](../README.md)
+- **宿主可信**：账号认证、同源写保护、所有查询按当前工作区过滤（跨租户按不存在返回 404）、服务商密钥、模型网关、计费与持久化都在这里。
+- **容器内的可信 Runtime 以受限 root 运行**：它需要安装资产和布置沙箱；只保留所需有限能力（CHOWN/SETUID/SETGID/DAC_OVERRIDE/KILL 等），不是完整宿主 root。Agent 发起的 Bash/文件工具通常降为 uid 1000；Environment 的准备脚本/成功后台服务用 uid 1001。工具环境清掉宿主凭据和 Gateway token。
+- **工具不是强隔离的不可信代码沙箱**：Docker 共享宿主内核，默认容器有出网能力，可信 Runtime 本身若被攻陷也不受容器内权限降级保护。不要把它宣传成 VM/gVisor、抗恶意 root 或多租户公有云强边界。`network=disabled` 虽能断出网，但本版连宿主 Gateway 也进不去，所以不能用来跑模型任务。
+- **Skill、Memory、系统提示词是上下文而不是权限**：模型可能忽略、扩写或错误地总结。规则要靠工具边界、输出验收和最小权限实现。成功 startup 留下的后台服务是管理员配置的环境服务，和工具回合结束时会回收的普通工具子进程不同。
+
+## 8. 计费口径与预算
+
+- 每次模型请求写一条用量：输入/输出/缓存/推理 token（提供方返回多少记多少）、cost USD、credits、延迟、请求 ID、模型。1 credit = $0.01 的模型 list cost；另有原始成本字段，服务商实际账单可能因套餐/折扣不同。
+- `total_credits` 是 Session 累计快照，不能要求它等于明细某几行相加；当前 runtime 与 tool credits 恒为 0，只模型调用计费。
+- 预算是“下一次调用前看是否已达到 cap”，达到就 `budget_reached`；已经在途的调用可以越过软上限。当前没有硬性财务封顶。取消和失败可能留下已计费的部分调用，所以“失败”不等于零用费。
+- 页面或文档里的累计数字是当时快照，当前数据看控制台/实时 API；验收会话刷新和模型重试都可能增加真实用量。
+
+## 9. 快速排错十条
+
+1. Agent 改了旧会话没变？新版本只用于新 Session；先看旧会话的快照。
+2. 会话结束但文件页看不见新文件？先确认是否真的收尾、是否在看正确的工作区；投影不是实时盘，崩溃恢复场景别先手动清理容器。
+3. 重启后模型说“没有中断”？模型只看到重排后的上下文，可能忽略或总结错；看宿主恢复日志、事件和文件。
+4. 自动重试或恢复会重复付款吗？模型调用按每次实际请求记账；工具至少一次可能重做外部副作用，需要幂等。
+5. Skill 没按步骤做？先确认它被绑定且激活，再看正文；它只是提示内容，无强制执行，也不自动执行技能脚本。
+6. 记忆里写秘密可以吗？它是系统提示文字，不应当作保险箱；敏感数据应保持最小授权。
+7. 为什么有两个使用量数字？可观测页的 24h 用量是独立固定窗口；流量图的 15m/1h/6h/24h 窗口是另一维度。
+8. API Key 能看别的工作区吗？不能；跨租户按 404。API Key 与模型服务商密钥用途不同。
+9. 为什么本地回调收不到？默认 SSRF 防护拒绝私网/回环地址；由管理员在部署层显式放开，别对公网裸奔。
+10. 能发图片、接语音模型或通过控制台开 shell 吗？当前版本不能：输入是纯文本，控制台没有容器终端。多模态与受控终端属于后续能力，未实现前不会假装可用。
+
+继续阅读：[用户指南](./user-guide.md) · [快速开始](./quickstart.md) · [沙箱运行时架构](../architecture/sandbox-runtime.md) · [API 参考](../reference/api.md)。

@@ -1,15 +1,15 @@
-# 沙箱中心化 Agent Runtime（v2.4.0 基线 + v2.5.0 Environment）
+# 沙箱中心化 Agent Runtime（v2.6.0 当前口径：容器运行时、Environment 与恢复）
 
-> 当前实现 **v2.5.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[运行时流程](./runtime-flows.md)、[安全模型](../reference/security-model.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)、[ADR-0018](../decisions/0018-environment-lifecycle.md)。
+> 当前实现 **v2.6.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[运行时流程](./runtime-flows.md)、[安全模型](../reference/security-model.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)、[ADR-0018](../decisions/0018-environment-lifecycle.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)。
 
-这一页第 1–8 节主体是 v2.4.0 沙箱中心化设计，已随 v2.5.0 修订当前路径、revision、能力面与测试计数；**Environment 生命期详细契约以第 9 节、[ADR-0018](../decisions/0018-environment-lifecycle.md) 为准**。旧版图 6/7（v2.3 场景）是历史对照，旧 v2.4 验收证据保留为历史。
+这一页第 1–8 节主体是 v2.4.0 沙箱中心化设计，已随 v2.5.0 修订当前路径、revision、能力面与测试计数；**Environment 生命期详细契约以第 9 节、[ADR-0018](../decisions/0018-environment-lifecycle.md) 为准；v2.6 的崩溃恢复、资产缓存、事务边界与关闭宽限以第 10 节、[ADR-0019](../decisions/0019-performance-stability-recovery.md) 为准**。旧版图 6/7（v2.3 场景）是历史对照，旧 v2.4/v2.5 验收证据保留为历史。
 
 ## 0. v2.5.0 变更速览
 
 - 容器 revision 为 **5**；canonical 工作目录改为 `/data`，`/workspace` 在当前沙箱中是 `/data` 的符号链接，命名卷挂载在 `/data`。宿主投影路径 `data/workspaces/<sid>/` 不变。
 - 容器根文件系统可写，不再使用 `--read-only`，以便包管理器向镜像层安装 apt/pip/npm 包。`/tmp` 与 `/opt/yangcloud` 仍为独立 tmpfs；root Runtime/包安装、uid1001 Environment 脚本、uid1000 工具三者职责分开。
 - 每轮 Runtime 启动前，Supervisor 依次 ensure → 陈旧进程清理 → 宿主投影同步入卷 → `prepareSandboxEnvironment` → 安装本轮 Runtime/Skill 资产及启动 Runtime；准备失败分类见第 9 节。
-- 当前真实模型证据是 [v2.5.0 三轮环境生命周期](../evidence/v2.5.0-real-environment-lifecycle.json)，v2.4 证据保留为上一版。
+- v2.6.0 保留 revision 5 的容器与环境契约，新增：完整工具轮检查点、仅中断 turn 的卷优先抢救、事件/chat/usage 原子事务、Runtime/Skill 临时资产内容指纹复用、SQLite 有界语句缓存及关闭宽限。当前真实故障证据为 [v2.6.0 宿主 SIGKILL 恢复](../evidence/v2.6.0-live-host-crash-recovery.json)；v2.5.0 三轮环境生命周期与 v2.4 证据保留为历史。
 
 ## 1. 全景
 
@@ -212,3 +212,47 @@ Environment 在原有资源规格（image、cpu、memory_mb、network、timeout_
 - `pnpm verify` 含纯配置校验与真实 Docker pip 安装、同实例 setup/startup 只一次、重建再运行、uid1001 daemon 存活、setup 阻断、startup 告警的自动 fixture，以及原有六工具、技能文件与脚本、软预算、取消、清理测试。自动 Runtime 测试使用脚本化 Gateway，不调用外部模型、不花 credits；最终数字以验收报告与测试策略为准。
 - 本机真实模型三轮（仅一个代表模型，不是全部模型）：新建 Environment 通过真实 UI/Cloud API 创建，`pip six==1.16.0` + setup/startup。真实容器 Runtime 三轮共 14 次模型请求、12 个工具调用、76 条事件、0.80 credits。前两轮同容器不重跑准备；验收者停止该 idle 容器后第三轮由新容器重跑 setup/startup，但同一 named volume 的 `six` 与历史产物继续可用。完整逐轮/脱敏 inspect/宿主投影见 [真实生命周期证据](../evidence/v2.5.0-real-environment-lifecycle.json) 与 [控制台截图](../evidence/v2.5.0-environment-console.jpg)。
 - 局限：真实证据只有 OpenCode Go 一个代表模型；第三轮是手动停止 idle 容器验证重建，不是带 daemon 的 pause/resume 或宿主机崩溃恢复；不是 Qoder 私有镜像/固定 UID；自动测试并非代码签名/恶意包防护。
+
+## 10. v2.6.0 性能、稳定性与宿主崩溃恢复
+
+本节是 v2.6.0 当前行为的增补，不改变前文容器 revision、工具权限与 Environment 契约。完整取舍与未保证项见 [ADR-0019](../decisions/0019-performance-stability-recovery.md)。
+
+### 10.1 持久化与事务边界
+
+```text
+Runner 宿主                               SQLite WAL (单库)
+  │ 领取 running turn
+  │ supervisor → Runtime init {completedSteps, ...}
+  │ ◄── agent.tool_use(call_id) ─────────► tx: events
+  │ ◄── agent.tool_result(call_id) ──────► tx: events + chat assistant(tool_calls) + tool
+  │                                         两者都持久化才是完整检查点
+  │ ◄── model_result + usage ────────────► tx: usage_ledger + session credits + events + chat
+  │ ◄── model_delta（临时 SSE；不落库、不进事务）
+  │
+  ├─ SIGKILL：running turn 未完结，宿主投影可能仍旧
+  └─ 重启：recoverPersistedTurns（SQLite 事务）
+       删除最后不完整 round 的行、turn 重排 queued、会话回 idle
+       → 仅被重排 turn 带 recoverWorkspace=true
+       → supervisor：ensure 不覆盖已有卷 → 清旧 Runtime/工具进程
+       → sandboxVolumeExists？先 syncSandboxToHost 抢救卷 → 安装或复用资产
+       → Runtime init {completedSteps}：跳过已完整持久化工具轮，续跑未完成步
+```
+普通连续 turn 仍先按宿主投影同步沙箱；Files API 写宿主镜像，不是实时 named volume。只有中断恢复的 turn 先以卷为抢救来源。
+
+### 10.2 检查点与恢复保证
+
+- [turn-checkpoint.ts](../../server/src/turn-checkpoint.ts) 的 planTurnRecovery 只认完整、连续的 assistant tool_calls 与全部匹配 tool 结果；最终答复、不完整调用、重复或缺失响应不计检查点。completedSteps 只计这些完整工具轮。
+- [runner.ts](../../server/src/runner.ts) 的 recoverPersistedTurns 先处理行与 turn 状态再调度。每次 tool_use/tool_result 与模型用量持久化各有事务；工具成功与结果提交之间仍可重放，所以是 **至少一次**，不是 exactly-once。
+- [sandbox.ts](../../server/src/sandbox.ts) 增加 sandboxVolumeExists 与 ensureSandbox(sessionId,{preserveExistingData})：保留已有卷，不执行常规 host→sandbox 覆盖。抢救失败不会用旧宿主替掉卷；Runtime 由 supervisor 启动并从 completedSteps 继续。抢救助手日志为 [sandbox] recovery salvaged named-volume workspace for sid before host sync。
+- Runtime 的历史中若已成功激活 Skill，它只根据真实 Skill tool_calls 与对应结果重建已激活集合，不重复工具。完成诊断日志为 [runtime] ... resumed_steps=... assets=reused|installed assets_install_ms=... duration_ms=... stop=...。
+- 不保证：模型半截流式 token 重播；外部工具副作用 exactly-once；Docker 卷损坏后的内容恢复；跨机恢复；SSE 历史回放。
+
+### 10.3 资产复用、SQLite 与关闭宽限
+
+- installRuntimeAssets 对 Runtime 源码与绑定 Skill 的 id/version/directory/content_sha256 计算指纹；容器 tmpfs /opt/yangcloud/.assets-key 命中且文件存在时复用。新容器无此标记；版本变化改变 key 自动重装。只缓存临时资产，不包括可写容器根层的 apt/pip/npm 包。
+- 运行时套件共 13 个检查：9 个需要真实 Docker（六工具/Skill 隔离、脚本化模型软预算、取消、清理、Environment 正常生命周期、setup 阻断、startup 告警不阻断、中断恢复卷、资产缓存复用与失效），4 个纯检查（Environment 配置、检查点规划器、宽限等待、SQLite 语句缓存）。脚本化模型测试不调用真实供应商。
+- 语句缓存位于进程内、FIFO 上限 256，不改变磁盘格式。shutdownRunners 在关闭时禁止新 drain、取消向在途 turn 发 abort，并最多等 YANGCLOUD_SHUTDOWN_GRACE_MS（默认 15000，范围 0–300000）；超时留下 turn 交下次恢复，不保证在时限内一定写完。
+
+### 10.4 真实故障演练与边界
+
+2026-12-20 生产实例的隔离会话中，OpenCode Go deepseek-v4.1-flash 先通过 Bash 在 /data/recovery-ledger.txt 成功写入一个 STEP1 标记，再执行 sleep 90；验收者在工具运行中 SIGKILL 宿主。重启前宿主投影目录为空，旧容器卷仍有 STEP1。重启同版本进程后日志明确 resume after 1 completed step(s), discarded 1 partial message(s) 与卷抢救；同容器 id/startedAt 保持；旧 Runtime/工具进程被清；Runtime 复用资产并重做被中断步骤。最终两标记各 1 次、turn completed attempts=2，6 次真实模型调用共 0.19 credits（崩溃前 2 次，恢复后 4 次），以 end_turn 结束。模型最终自然语言误称未中断，故以 [原始证据 JSON](../evidence/v2.6.0-live-host-crash-recovery.json)、两段日志、事件与文件为准。只代表一个模型，不证明任意崩溃点都无重复。

@@ -1,6 +1,6 @@
 # 数据模型：租户内的对象、约束与账本
 
-> 当前参考 **v2.5.0**（数据模型页基线 v2.2.0；v2.3 增技能版本、v2.4/v2.5 增执行相关字段，ERD 仍只画核心实体）· 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[运行时流程](./runtime-flows.md)、[API 参考](../reference/api.md)。
+> 当前参考 **v2.6.0**（数据模型页基线 v2.2.0；v2.3 增技能版本、v2.4/v2.5 增执行与环境字段、v2.6 增恢复与性能机制但不增业务表，ERD 仍只画核心实体）· 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[运行时流程](./runtime-flows.md)、[API 参考](../reference/api.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)。
 > 唯一结构真相是 server/src/db.ts 的建表与迁移逻辑；本页解释对象关系与重要不变量。
 
 ![数据模型 ERD：工作区、身份、Agent、Session、Turn、事件、账本、部署与 Webhook](../diagrams/13-data-model.png)

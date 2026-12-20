@@ -411,11 +411,28 @@ async function runTurn(init) {
   const activated = new Map();
   const messages = Array.isArray(init.history) ? init.history.slice() : [];
   const maxSteps = Math.max(1, Number(init.maxSteps) || MAX_STEPS_DEFAULT);
+  const completedSteps = Math.max(0, Math.floor(Number(init.completedSteps) || 0));
+  if (completedSteps > 0) {
+    // A recovered turn already contains its successful assistant/tool rounds in history. Rebuild
+    // in-memory Skill activation from those recorded calls so the next model step regains the
+    // same instructions and read-only Skill paths without replaying any tool or model request.
+    let currentTurnStart = 0;
+    for (let i = messages.length - 1; i >= 0; i--) if (messages[i]?.role === 'user') { currentTurnStart = i + 1; break; }
+    for (let i = currentTurnStart; i < messages.length; i++) {
+      const assistant = messages[i]; if (assistant?.role !== 'assistant' || !Array.isArray(assistant.tool_calls)) continue;
+      for (const call of assistant.tool_calls) {
+        if (call?.function?.name !== 'Skill') continue;
+        const recorded = messages.find(m => m?.role === 'tool' && m.tool_call_id === call.id);
+        if (!recorded || !String(recorded.content || '').startsWith('已激活技能 ')) continue;
+        try { await activateSkill(JSON.parse(call.function.arguments || '{}'), activated); } catch {}
+      }
+    }
+  }
   const timeoutMs = Math.max(1000, Math.min(300000, Number(init.timeoutMs) || 120000));
   const cap = init.budget && Number.isFinite(Number(init.budget.cap)) ? Number(init.budget.cap) : NaN;
   let spent = Number(init.budget?.spentBefore) || 0;
   prepareToolHome();
-  for (let step = 0; step < maxSteps; step++) {
+  for (let step = completedSteps; step < maxSteps; step++) {
     if (signal.aborted) return { stop_reason: 'cancelled' };
     if (Number.isFinite(cap) && spent >= cap) return { stop_reason: 'budget_reached' };
     let res = null; let retry = 0;

@@ -84,16 +84,23 @@ export async function getSandboxInfo(sessionId: string): Promise<SandboxInfo> {
 
 const starts = new Map<string, Promise<void>>();
 
-export async function ensureSandbox(sessionId: string): Promise<SandboxInfo> {
+export async function sandboxVolumeExists(sessionId: string): Promise<boolean> {
+  return dockerQuiet(['volume', 'inspect', sandboxVolumeName(sessionId)], 10000);
+}
+
+/** `preserveExistingData` is used only when salvaging an interrupted turn: it leaves the named /data volume
+ * untouched, including when a replacement container is started for an old revision, so the caller can
+ * publish the sandbox's latest files before any host-to-sandbox copy. */
+export async function ensureSandbox(sessionId: string, options: { preserveExistingData?: boolean } = {}): Promise<SandboxInfo> {
   const existing = starts.get(sessionId); if (existing) await existing;
   else {
-    const p = startSandbox(sessionId).finally(() => starts.delete(sessionId));
+    const p = startSandbox(sessionId, !!options.preserveExistingData).finally(() => starts.delete(sessionId));
     starts.set(sessionId, p); await p;
   }
   return getSandboxInfo(sessionId);
 }
 
-async function startSandbox(sessionId: string): Promise<void> {
+async function startSandbox(sessionId: string, preserveExistingData = false): Promise<void> {
   const ses = get('SELECT s.id, s.environment_id, e.image, e.cpu, e.memory_mb, e.network FROM sessions s LEFT JOIN environments e ON e.id = s.environment_id WHERE s.id = ?', sessionId);
   if (!ses) throw new AppError(404, 'Session 不存在。', { code: 'session_not_found' });
   const name = sandboxName(sessionId); const running = await dockerQuiet(['inspect', '--format', '{{.State.Running}}', name]);
@@ -126,7 +133,7 @@ async function startSandbox(sessionId: string): Promise<void> {
   if (chk.stdout.trim() !== 'true') throw new AppError(503, '沙箱容器已创建但未能运行。请检查 Docker Desktop 后重试。', { code: 'sandbox_unavailable' });
   // Legacy tools may still say /workspace. Keep it as an alias to the canonical /data workdir.
   await docker(['exec', '--user', '0:0', name, 'sh', '-c', 'rm -rf /workspace && ln -s /data /workspace'], 10000);
-  await syncHostToSandbox(sessionId, name);
+  if (!preserveExistingData) await syncHostToSandbox(sessionId, name);
 }
 
 export async function removeSandbox(sessionId: string): Promise<void> { await dockerQuiet(['rm', '-f', sandboxName(sessionId)]); }

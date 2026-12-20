@@ -7,7 +7,7 @@ import { promisify } from 'node:util';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { AppError } from './util.ts';
-import { ensureSandbox, sandboxName, syncHostToSandbox, syncSandboxToHost } from './sandbox.ts';
+import { ensureSandbox, sandboxName, sandboxVolumeExists, syncHostToSandbox, syncSandboxToHost } from './sandbox.ts';
 import { prepareSandboxEnvironment, killToolProcesses } from './environment-bootstrap.ts';
 import { extractSkillArchive, safeSkillPath } from './skill-package.ts';
 import { skillArchive, type ResolvedSkill } from './services/skill-service.ts';
@@ -19,12 +19,14 @@ const RUNTIME_TARGET = '/opt/yangcloud/agent-runtime.mjs';
 
 export type RuntimeFailure = { type: string; message: string; status?: number };
 export type RuntimeStopReason = 'end_turn' | 'max_tokens' | 'max_turns' | 'budget_reached' | 'cancelled' | 'error' | 'retries_exhausted';
-export type RuntimeOutcome = { stop_reason: RuntimeStopReason; failure?: RuntimeFailure; warning?: string; duration_ms: number };
+export type RuntimeOutcome = { stop_reason: RuntimeStopReason; failure?: RuntimeFailure; warning?: string; duration_ms: number; assets_cache_hit?: boolean; assets_install_ms?: number };
 export type RuntimeInitOptions = {
   sessionId: string; workspaceId: string; turnId: string;
   boundSkills: ResolvedSkill[];
   basePrompt: string; modelKey: string; memories: string[];
   history: any[]; tools: any[]; maxSteps: number; timeoutMs: number;
+  /** Completed assistant-tool rounds restored from a crash checkpoint. */ completedSteps?: number;
+  /** The turn was recovered after a host crash. Publish the live named volume to the canonical host mirror before any further writes. */ recoverWorkspace?: boolean;
   budget?: { cap: number; spentBefore: number };
   gateway: { url: string; token: string };
   startedAt: string;
@@ -42,19 +44,31 @@ function quiet(args: string[], timeout = 5000): Promise<void> { return docker(ar
  * root-owned/read-only. Only metadata (never manifest bodies) is sent to the Runtime init.
  * Returns the bindings that were actually installed (first wins on duplicate directory).
  */
-async function installRuntimeAssets(opts: RuntimeInitOptions): Promise<{ staging: string; boundSkills: ResolvedSkill[] }> {
+async function installRuntimeAssets(opts: RuntimeInitOptions): Promise<{ staging: string; boundSkills: ResolvedSkill[]; cacheHit: boolean }> {
   const name = sandboxName(opts.sessionId);
-  const staging = fs.mkdtempSync(path.join(os.tmpdir(), 'yangcloud-runtime-'));
+  const onlyLogical = fs.mkdtempSync(path.join(os.tmpdir(), 'yangcloud-runtime-plan-'));
   try {
-    const skillRoot = path.join(staging, 'skills');
-    fs.mkdirSync(skillRoot, { recursive: true, mode: 0o755 });
-    const runtimeSource = fs.readFileSync(RUNTIME_SOURCE);
-    fs.writeFileSync(path.join(staging, 'agent-runtime.mjs'), runtimeSource, { mode: 0o600 });
     const installed: ResolvedSkill[] = []; const seenDirs = new Set<string>();
     for (const skill of opts.boundSkills) {
       let dir = skill.directory;
       try { safeSkillPath(dir + '/x'); } catch { throw new AppError(500, 'Skill 安装目录无效：' + skill.directory, { code: 'skill_install_failed' }); }
       if (seenDirs.has(dir)) continue; seenDirs.add(dir);
+      installed.push(skill);
+    }
+    const runtimeSource = fs.readFileSync(RUNTIME_SOURCE);
+    // The key covers Runtime bytes and every immutable Skill version installed in /opt/yangcloud.
+    // This directory is tmpfs, so a rebuilt container has no marker and always takes a fresh install.
+    const fingerprint = crypto.createHash('sha256').update(runtimeSource);
+    for (const s of installed) { fingerprint.update('\0' + [s.skill_id, s.version, s.directory, s.content_sha256].join(':')); }
+    const key = fingerprint.digest('hex');
+    const probe = await pexec('docker', ['exec', '--user', '0:0', name, 'sh', '-c', 'cat /opt/yangcloud/.assets-key 2>/dev/null && test -f /opt/yangcloud/agent-runtime.mjs && test -d /opt/yangcloud/skills'], { timeout: 5000, maxBuffer: 4096 }).then(r => String(r.stdout || '').trim()).catch(() => '');
+    if (probe === key) return { staging: '', boundSkills: installed, cacheHit: true };
+    const staging = path.join(onlyLogical, 'assets'); fs.mkdirSync(staging, { mode: 0o700 });
+    const skillRoot = path.join(staging, 'skills');
+    fs.mkdirSync(skillRoot, { recursive: true, mode: 0o755 });
+    fs.writeFileSync(path.join(staging, 'agent-runtime.mjs'), runtimeSource, { mode: 0o600 });
+    for (const skill of installed) {
+      const dir = skill.directory;
       const archive = skillArchive(opts.workspaceId, skill.skill_id, skill.version);
       const files = await extractSkillArchive(archive);
       if (!files.some(f => f.path === dir + '/SKILL.md')) throw new AppError(500, 'Skill 归档缺少 ' + dir + '/SKILL.md', { code: 'skill_install_failed' });
@@ -68,7 +82,6 @@ async function installRuntimeAssets(opts: RuntimeInitOptions): Promise<{ staging
         const executable = /\/(scripts|bin)\//i.test(clean) || /\.(sh|bash|py|js|mjs|cjs|pl)$/i.test(clean);
         fs.writeFileSync(target, f.data, { mode: executable ? 0o755 : 0o644 });
       }
-      installed.push(skill);
     }
     // The container root filesystem is read-only; `/opt/yangcloud` is a tmpfs. `docker cp` writes through
     // the container's rootfs layer and refuses tmpfs targets, so stream one private tar archive into
@@ -82,10 +95,10 @@ async function installRuntimeAssets(opts: RuntimeInitOptions): Promise<{ staging
     try { await pipeline(fs.createReadStream(tarPath), extractor.stdin); } catch (e) { try { extractor.kill('SIGKILL'); } catch {} throw e; }
     const extractCode = await extractClosed;
     if (extractCode !== 0) throw new Error('tar 解包到沙箱失败（exit ' + extractCode + '）：' + extractErr.trim());
-    await docker(['exec', '--user', '0:0', name, 'sh', '-c', 'chown -R 0:0 /opt/yangcloud && chmod 0400 ' + RUNTIME_TARGET + ' && chmod -R a-w /opt/yangcloud/skills'], 30000);
-    return { staging, boundSkills: installed };
+    await docker(['exec', '--user', '0:0', name, 'sh', '-c', 'chown -R 0:0 /opt/yangcloud && chmod 0400 ' + RUNTIME_TARGET + ' && chmod -R a-w /opt/yangcloud/skills && printf %s ' + key + ' > /opt/yangcloud/.assets-key'], 30000);
+    return { staging: onlyLogical, boundSkills: installed, cacheHit: false };
   } catch (e) {
-    try { fs.rmSync(staging, { recursive: true, force: true }); } catch {}
+    try { fs.rmSync(onlyLogical, { recursive: true, force: true }); } catch {}
     if (e instanceof AppError) throw e;
     throw new AppError(503, '无法把 Agent Runtime 与技能文件安装到沙箱：' + String((e as Error)?.message || e), { code: 'runtime_install_failed' });
   }
@@ -118,13 +131,21 @@ async function reapStaleSandboxProcesses(name: string): Promise<void> {
 export async function runSandboxRuntime(opts: RuntimeInitOptions): Promise<RuntimeOutcome> {
   const started = Date.now();
   let outcome: RuntimeOutcome | null = null;
+  let assetsCacheHit: boolean | undefined; let assetsInstallMs: number | undefined;
   let aborted = !!opts.signal.aborted;
   try {
-    await ensureSandbox(opts.sessionId);
+    // A crashed turn may have completed tools in the container whose files never reached the host mirror.
+    // Preserve an existing named volume, stop any orphaned Runtime/tool processes, then publish that volume
+    // BEFORE the normal host-to-sandbox copy. This keeps durable chat checkpoints and workspace files aligned.
+    const preserveVolume = !!opts.recoverWorkspace && await sandboxVolumeExists(opts.sessionId);
+    await ensureSandbox(opts.sessionId, { preserveExistingData: preserveVolume });
     const name = sandboxName(opts.sessionId);
     await reapStaleSandboxProcesses(name);
     await new Promise(r => setTimeout(r, 60));
-    await syncHostToSandbox(opts.sessionId, name);
+    if (preserveVolume) {
+      await syncSandboxToHost(opts.sessionId, name);
+      console.log('[sandbox] recovery salvaged named-volume workspace for ' + opts.sessionId + ' before host sync');
+    } else await syncHostToSandbox(opts.sessionId, name);
     if (aborted) return { stop_reason: 'cancelled', duration_ms: Date.now() - started };
     const prepared = await prepareSandboxEnvironment(opts.sessionId, name);
     if (prepared.startupFailure) {
@@ -133,14 +154,16 @@ export async function runSandboxRuntime(opts: RuntimeInitOptions): Promise<Runti
     if (prepared.setupFailure) {
       outcome = { stop_reason: 'error', failure: prepared.setupFailure, duration_ms: Date.now() - started };
     } else {
-    const { staging, boundSkills } = await installRuntimeAssets(opts);
+    const assetsStarted = Date.now();
+    const { staging, boundSkills, cacheHit } = await installRuntimeAssets(opts);
+    assetsCacheHit = cacheHit; assetsInstallMs = Date.now() - assetsStarted;
     try {
       const runtimeToken = crypto.randomBytes(8).toString('hex');
       const init = {
         type: 'init', workspace: '/data', skillsDir: SKILLS_DIR, environmentNotices: prepared.notices,
         basePrompt: opts.basePrompt, model: { key: opts.modelKey }, memories: opts.memories,
         boundSkills: boundSkills.map(s => ({ skill_id: s.skill_id, version: s.version, name: s.name, description: s.description, directory: s.directory })),
-        history: opts.history, tools: opts.tools, maxSteps: opts.maxSteps, timeoutMs: opts.timeoutMs,
+        history: opts.history, tools: opts.tools, maxSteps: opts.maxSteps, timeoutMs: opts.timeoutMs, completedSteps: Math.max(0, Math.floor(Number(opts.completedSteps) || 0)),
         budget: opts.budget, gateway: opts.gateway, startedAt: opts.startedAt,
       };
       const child = spawn('docker', ['exec', '-i', '--user', '0:0', '-w', '/data', '-e', 'YANGCLOUD_RUNTIME_TOKEN=' + runtimeToken,
@@ -192,9 +215,10 @@ export async function runSandboxRuntime(opts: RuntimeInitOptions): Promise<Runti
       // Normal completion must not leave background shell children consuming sandbox resources
       // or racing the final workspace mirror. Runtime has already returned its terminal frame.
       await Promise.all([killRuntimeProcesses(name, runtimeToken, 'KILL'), killToolProcesses(name)]);
-    } finally { try { fs.rmSync(staging, { recursive: true, force: true }); } catch {} }
+    } finally { if (staging) try { fs.rmSync(staging, { recursive: true, force: true }); } catch {} }
     }
     let finalOutcome: RuntimeOutcome = outcome || { stop_reason: 'error', failure: { type: 'runtime_crashed', message: 'Agent Runtime 未返回终态。' }, duration_ms: Date.now() - started };
+    if (assetsCacheHit !== undefined) finalOutcome = { ...finalOutcome, assets_cache_hit: assetsCacheHit, assets_install_ms: assetsInstallMs };
     // The canonical host workspace is updated at the end of every turn, including cancellation/crash.
     try { await syncSandboxToHost(opts.sessionId, name); }
     catch (e: any) {

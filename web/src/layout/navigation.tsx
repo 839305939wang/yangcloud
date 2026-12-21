@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Activity, BarChart3, Bot, Boxes, BookOpen, Clock, Cpu, FolderOpen, KeyRound, LayoutDashboard, LayoutTemplate, MessageSquareText, Network, ScrollText, ShieldCheck, Sparkles, UsersRound, Webhook } from 'lucide-react';
+import { Activity, BarChart3, Bot, Boxes, BookOpen, Clock, Cpu, FolderOpen, Images, KeyRound, LayoutDashboard, LayoutTemplate, MessageSquareText, Network, ScrollText, ShieldCheck, Sparkles, UsersRound, Webhook } from 'lucide-react';
 
 type NavItem = { to: string; label: string; icon: ReactNode; end?: boolean; badge?: boolean };
 type NavGroup = { label: string; items: NavItem[] };
@@ -17,6 +17,7 @@ export const NAV_GROUPS: NavGroup[] = [
   { label: '资源', items: [
     { to: '/environments', label: '环境', icon: <Boxes size={17} /> },
     { to: '/files', label: '文件', icon: <FolderOpen size={17} /> },
+    { to: '/attachments', label: '图片附件', icon: <Images size={17} /> },
     { to: '/skills', label: '技能', icon: <Sparkles size={17} /> },
     { to: '/api-keys', label: 'API Keys', icon: <KeyRound size={17} /> },
     { to: '/memory', label: '记忆', icon: <ScrollText size={17} /> },
@@ -43,6 +44,6 @@ export function crumbsFor(pathname: string): string[] {
   if (pathname.startsWith('/agents/')) return ['智能体', '编辑智能体'];
   if (pathname === '/sessions') return ['工作区', '会话'];
   if (pathname.startsWith('/sessions/')) return ['会话', '会话详情'];
-  const map: Record<string, string> = { '/architecture': '架构透视', '/observability': '系统可观测', '/environments': '环境', '/files': '文件', '/skills': '技能', '/memory': '记忆', '/api-keys': 'API Keys', '/deployments': '部署', '/workspace': '工作区与成员', '/account': '账号与安全', '/webhooks': 'Webhooks', '/models': '模型', '/usage': '用量与成本', '/api-reference': 'API 参考' };
+  const map: Record<string, string> = { '/architecture': '架构透视', '/observability': '系统可观测', '/environments': '环境', '/files': '文件', '/attachments': '图片附件', '/skills': '技能', '/memory': '记忆', '/api-keys': 'API Keys', '/deployments': '部署', '/workspace': '工作区与成员', '/account': '账号与安全', '/webhooks': 'Webhooks', '/models': '模型', '/usage': '用量与成本', '/api-reference': 'API 参考' };
   return ['工作区', map[pathname] || '未找到页面'];
 }

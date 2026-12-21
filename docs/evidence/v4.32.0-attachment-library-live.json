@@ -1,0 +1,796 @@
+{
+  "format": "yangcloud.test-evidence-summary",
+  "version": 1,
+  "productVersion": "4.32.0",
+  "capturedAt": "2026-12-21T23:28:39.843Z",
+  "startedAt": "2026-12-21T23:28:17.319Z",
+  "source": {
+    "browser": "Chrome/159.0.8154.110",
+    "protocol": "1.3",
+    "viewports": [
+      "1440x900",
+      "390x844"
+    ],
+    "server": "real local YangCloud production process on 127.0.0.1:4310",
+    "fixture": "QA-owned images in the local workspace: 15 uploaded test originals plus one pre-existing own QA original. Three QA-owned sessions provide active, archived, and soft-deleted references. No model call was made. Only the four newly unreferenced test originals chosen by the run were deleted."
+  },
+  "privacy": "Content-minimized summary. Raw browser output with URLs, session identifiers, cookies, and DOM remains local and is not published. This summary stores only check booleans, test-owned filenames, bounded layout measurements, response metadata, hashes and accessibility totals.",
+  "summary": {
+    "checks": 41,
+    "passed": 41,
+    "failed": 0,
+    "expectedBrowserErrors": 2,
+    "unexpectedBrowserErrors": 0,
+    "galleryResponses": 20,
+    "getResponses": 17,
+    "deleteResponses": 3,
+    "deleteStatuses": [
+      200,
+      409,
+      200
+    ],
+    "allResponsesJson": true,
+    "allNoStore": true,
+    "axeStates": 14,
+    "automatedViolations": 0,
+    "statesWithIncompleteRules": 14,
+    "incompleteRule": "color-contrast",
+    "incompleteImpact": "serious",
+    "incompleteNodesPerState": [
+      25,
+      9,
+      11,
+      5,
+      1,
+      25,
+      1,
+      25,
+      25,
+      24,
+      24,
+      4,
+      1,
+      2
+    ],
+    "totalPassingRules": 562,
+    "archivedScreenshots": 14
+  },
+  "checks": {
+    "desktop.currentVersionNavigationAndGalleryHeading": true,
+    "desktop.overviewMatchesAllWorkspaceTotals": true,
+    "desktop.firstPageIsNewestTwelveAndKeepsLayout": true,
+    "desktop.thumbnailsLoadRealPrivateOriginalsAndLinksAreScoped": true,
+    "desktop.actionsReflectReferenceProtection": true,
+    "desktop.filenameSearchIsLiteralAndCaseInsensitive": true,
+    "desktop.percentIsSearchedLiterallyNotAsWildcard": true,
+    "desktop.clearSearchRestoresEntireFirstPage": true,
+    "filterMenuExplainsAllThreeReferenceStates": true,
+    "desktop.referencedFilterIncludesActiveArchivedAndDeletedSessions": true,
+    "desktop.archivedAndDeletedReferencesAreClearlyProtected": true,
+    "desktop.multiReferenceCardShowsEachSessionOnce": true,
+    "desktop.unreferencedFilterOffersCleanupOnlyForUnusedImages": true,
+    "desktop.filtersCombineAndLongFilenameWrapsWithoutOverlap": true,
+    "desktop.emptyFilteredStateExplainsScopeAndOffersReset": true,
+    "desktop.clearFiltersRestoresAllImagesAndControls": true,
+    "desktop.refreshFailureKeepsLoadedImagesAndOffersRetry": true,
+    "desktop.retryRecoversFromRefreshFailure": true,
+    "desktop.deleteConfirmNamesImageTypeSizeAndIrreversibility": true,
+    "desktop.escapeCancelsDeleteAndReturnsFocusToTrigger": true,
+    "desktop.successfulDeleteShowsFocusedStatusAndUpdatedTotals": true,
+    "desktop.deletedImageLeavesGalleryAndMakesRoomForNextNewest": true,
+    "desktop.deleteRemovesOriginalRowBlobAndContentEndpoint": true,
+    "desktop.raceReferenceReturnsReadableErrorAndRefreshesProtection": true,
+    "desktop.raceErrorAlertReceivesFocusAndTotalsRefresh": true,
+    "desktop.raceConflictLeavesProtectedOriginalIntactAndServerAuthoritative": true,
+    "serverRefusesDirectDeleteOfReferencedOriginalWithoutRemovingBlob": true,
+    "mobile.galleryFits390WithoutOuterOverflow": true,
+    "mobile.searchFilterAndCardsExposeTouchSizedTargets": true,
+    "mobile.longFilenameWrapsBesideStatusWithoutClippingOrOverlap": true,
+    "mobile.stateMenuItemsFitViewportAndExplainScope": true,
+    "mobile.combinedFilenameAndStateFilterStillFitsViewport": true,
+    "mobile.deleteDialogExplainsConsequencesAndFitsViewport": true,
+    "mobile.deleteSuccessWrapsNoticeUpdatesTotalsAndLeavesOtherMatch": true,
+    "mobile.successBoxIsContainedAndWrapped": true,
+    "finalApiMatchesAllGuardedUiOutcomesAndLeavesOldAttachmentUntouched": true,
+    "network.galleryListAndDeletesAreSameOriginJsonNoStore": true,
+    "network.filteredRequestsActuallyReachedServer": true,
+    "axe.allStatesRecorded": true,
+    "axe.noAutomatedViolationsAnyState": true,
+    "browser.noUnexpectedErrors": true
+  },
+  "responses": [
+    {
+      "method": "GET",
+      "status": 200,
+      "mime": "application/json",
+      "cacheControl": "no-store"
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "mime": "application/json",
+      "cacheControl": "no-store"
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "mime": "application/json",
+      "cacheControl": "no-store"
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "mime": "application/json",
+      "cacheControl": "no-store"
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "mime": "application/json",
+      "cacheControl": "no-store"
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "mime": "application/json",
+      "cacheControl": "no-store"
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "mime": "application/json",
+      "cacheControl": "no-store"
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "mime": "application/json",
+      "cacheControl": "no-store"
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "mime": "application/json",
+      "cacheControl": "no-store"
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "mime": "application/json",
+      "cacheControl": "no-store"
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "mime": "application/json",
+      "cacheControl": "no-store"
+    },
+    {
+      "method": "DELETE",
+      "status": 200,
+      "mime": "application/json",
+      "cacheControl": "no-store"
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "mime": "application/json",
+      "cacheControl": "no-store"
+    },
+    {
+      "method": "DELETE",
+      "status": 409,
+      "mime": "application/json",
+      "cacheControl": "no-store"
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "mime": "application/json",
+      "cacheControl": "no-store"
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "mime": "application/json",
+      "cacheControl": "no-store"
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "mime": "application/json",
+      "cacheControl": "no-store"
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "mime": "application/json",
+      "cacheControl": "no-store"
+    },
+    {
+      "method": "DELETE",
+      "status": 200,
+      "mime": "application/json",
+      "cacheControl": "no-store"
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "mime": "application/json",
+      "cacheControl": "no-store"
+    }
+  ],
+  "axe": {
+    "desktop.initial": {
+      "violations": 0,
+      "passingRules": 43,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 25
+        }
+      ],
+      "inapplicableRules": 46
+    },
+    "desktop.searchCover": {
+      "violations": 0,
+      "passingRules": 43,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 9
+        }
+      ],
+      "inapplicableRules": 46
+    },
+    "desktop.referenced": {
+      "violations": 0,
+      "passingRules": 43,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 11
+        }
+      ],
+      "inapplicableRules": 46
+    },
+    "desktop.filteredCover": {
+      "violations": 0,
+      "passingRules": 43,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 5
+        }
+      ],
+      "inapplicableRules": 46
+    },
+    "desktop.empty": {
+      "violations": 0,
+      "passingRules": 38,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "inapplicableRules": 51
+    },
+    "desktop.refreshError": {
+      "violations": 0,
+      "passingRules": 43,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 25
+        }
+      ],
+      "inapplicableRules": 46
+    },
+    "desktop.deleteConfirm": {
+      "violations": 0,
+      "passingRules": 28,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "inapplicableRules": 61
+    },
+    "desktop.deleted": {
+      "violations": 0,
+      "passingRules": 44,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 25
+        }
+      ],
+      "inapplicableRules": 45
+    },
+    "desktop.raceError": {
+      "violations": 0,
+      "passingRules": 44,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 25
+        }
+      ],
+      "inapplicableRules": 45
+    },
+    "mobile.initial": {
+      "violations": 0,
+      "passingRules": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 24
+        }
+      ],
+      "inapplicableRules": 48
+    },
+    "mobile.longName": {
+      "violations": 0,
+      "passingRules": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 24
+        }
+      ],
+      "inapplicableRules": 48
+    },
+    "mobile.filteredCover": {
+      "violations": 0,
+      "passingRules": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 4
+        }
+      ],
+      "inapplicableRules": 48
+    },
+    "mobile.deleteConfirm": {
+      "violations": 0,
+      "passingRules": 28,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "inapplicableRules": 61
+    },
+    "mobile.deleted": {
+      "violations": 0,
+      "passingRules": 42,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 2
+        }
+      ],
+      "inapplicableRules": 47
+    }
+  },
+  "observations": {
+    "fixture": {
+      "initialSummary": {
+        "total": 16,
+        "referenced": 5,
+        "unreferenced": 11,
+        "total_bytes": 477591
+      },
+      "finalSummary": {
+        "total": 14,
+        "referenced": 6,
+        "unreferenced": 8,
+        "total_bytes": 446177
+      },
+      "existingUnrelatedOriginalPreserved": true,
+      "cleanupOnlyOfTestOwnedImages": true
+    },
+    "desktop": {
+      "initial": {
+        "version": "v4.32.0",
+        "h1": "图片附件",
+        "navigationItems": 23,
+        "pagination": "第 1 / 2 页 · 共 16 条 12 条 / 页 上一页 1 2 下一页",
+        "statCards": [
+          {
+            "label": "全部原始图片",
+            "count": "16 张",
+            "note": "共 466.4 KB"
+          },
+          {
+            "label": "使用中",
+            "count": "5 张",
+            "note": "被会话引用 · 受保护"
+          },
+          {
+            "label": "可清理",
+            "count": "11 张",
+            "note": "没有会话引用"
+          }
+        ],
+        "shownNames": [
+          "可清理-删除目标乙.png",
+          "可清理-删除目标甲.png",
+          "可清理-重复大写.PNG",
+          "可清理-几何图标.png",
+          "可清理-山间晨雾.png",
+          "可清理-海边日落.jpg",
+          "可清理-这是一张名字特别长用于检查窄屏幕下文件名是否能够自然换行而不会遮挡状态标签的封面图片最终版.png",
+          "可清理-Review 100%_done.png",
+          "可清理-空图 0%.png",
+          "可清理-草稿配色.gif",
+          "可清理-待发布封面.webp",
+          "已删除会话-旧图.jpg"
+        ],
+        "originalBytesAndDimensionsChecked": 12,
+        "originalChecksMatched": 12
+      },
+      "searchCover": {
+        "matched": "匹配 4 张",
+        "names": [
+          "可清理-这是一张名字特别长用于检查窄屏幕下文件名是否能够自然换行而不会遮挡状态标签的封面图片最终版.png",
+          "可清理-待发布封面.webp",
+          "归档灵感-旧封面.png",
+          "发布计划-星图封面.png"
+        ],
+        "overviewTotalsRemain": [
+          "16 张",
+          "5 张",
+          "11 张"
+        ]
+      },
+      "filters": {
+        "menu": [
+          "全部图片 显示使用中与可清理的所有原始图片。",
+          "使用中 仍被会话记录引用，原始图片受保护。",
+          "可清理 当前没有会话记录引用，可以删除。"
+        ],
+        "referencedState": "使用中",
+        "referencedMatched": "匹配 5 张",
+        "referencedNames": [
+          "已删除会话-旧图.jpg",
+          "归档灵感-旧封面.png",
+          "发布计划-架构草图.png",
+          "发布计划-星图封面.png",
+          "yangcloud-v28-vision-input.png"
+        ],
+        "combinedState": "可清理",
+        "combinedQuery": "封面",
+        "combinedNames": [
+          "可清理-这是一张名字特别长用于检查窄屏幕下文件名是否能够自然换行而不会遮挡状态标签的封面图片最终版.png",
+          "可清理-待发布封面.webp"
+        ],
+        "emptyTitle": "没有符合条件的图片",
+        "emptyText": "没有符合条件的图片 可以换一个文件名，或清除搜索与使用状态筛选查看工作区里的全部原始图片。 清除筛选条件",
+        "hasResetAction": true
+      },
+      "refreshFailure": {
+        "mode": "controlled browser network failure via Fetch.failRequest; not a server error simulation",
+        "role": "alert",
+        "text": "网络请求失败：Failed to fetch 重试",
+        "retryLabel": "重试",
+        "cardsRetained": 12,
+        "recovered": true
+      },
+      "deleteConfirmation": {
+        "title": "永久删除这张原始图片？",
+        "text": "永久删除这张原始图片？ 将从附件库永久删除 可清理-删除目标甲.png（PNG，11.5 KB）。删除后无法恢复，原图链接也将失效。会话工作区里已经复制的文件不受影响；未发送的图片草稿若引用这张附件，预览可能失效。 取消 永久删除原图",
+        "box": {
+          "x": 485,
+          "y": 334.9,
+          "w": 470,
+          "h": 230.3,
+          "right": 955,
+          "bottom": 565.1
+        },
+        "confirmVariant": "btn-danger",
+        "confirmHeight": 37,
+        "escapeRestoresFocusToDeleteTrigger": true
+      },
+      "success": {
+        "notice": "已删除「可清理-删除目标甲.png」的原始图片。会话工作区中已复制的文件不受影响。",
+        "role": "status",
+        "focused": true,
+        "duplicateToastAbsent": true,
+        "totals": [
+          "15 张",
+          "5 张",
+          "10 张"
+        ],
+        "afterApiSummary": {
+          "total": 15,
+          "referenced": 5,
+          "unreferenced": 10,
+          "total_bytes": 465779
+        },
+        "oldContentStatus": 404,
+        "oldContentCode": "attachment_not_found",
+        "oldBlobExists": false
+      },
+      "race": {
+        "kind": "another session durable image reference inserted while the delete confirmation was open",
+        "notice": "删除未完成：图片附件已被会话记录引用，不能删除。 列表已重新读取，请根据最新引用状态再决定是否重试。",
+        "role": "alert",
+        "focused": true,
+        "duplicateToastAbsent": true,
+        "totals": [
+          "15 张",
+          "6 张",
+          "9 张"
+        ],
+        "targetState": "referenced",
+        "targetReferenceCount": 1,
+        "targetBlobBytes": 15847,
+        "targetBlobSha256": "b05fac38b7b8f3391fdf772113af1c42946a106973c6f3a911a23047b7caa47c"
+      },
+      "directDeleteReferenced": {
+        "status": 409,
+        "code": "attachment_in_use",
+        "contentStillReadableStatus": 200,
+        "blobStillPresent": true
+      }
+    },
+    "mobile": {
+      "innerWidth": 390,
+      "documentWidth": 390,
+      "bodyWidth": 390,
+      "initial": {
+        "h1": "图片附件",
+        "statCards": [
+          {
+            "label": "全部原始图片",
+            "count": "15 张"
+          },
+          {
+            "label": "使用中",
+            "count": "6 张"
+          },
+          {
+            "label": "可清理",
+            "count": "9 张"
+          }
+        ],
+        "searchBox": {
+          "x": 29,
+          "y": 596.1,
+          "w": 332,
+          "h": 44,
+          "right": 361,
+          "bottom": 640.1
+        },
+        "stateSelectBox": {
+          "x": 29,
+          "y": 650.1,
+          "w": 332,
+          "h": 44,
+          "right": 361,
+          "bottom": 694.1
+        },
+        "firstCardsHave44pxTargets": true
+      },
+      "longFilename": {
+        "textLength": 53,
+        "nameBox": {
+          "x": 46,
+          "y": 784.3,
+          "w": 238.5,
+          "h": 82.9,
+          "right": 284.5,
+          "bottom": 867.2
+        },
+        "pillBox": {
+          "x": 294.5,
+          "y": 785.3,
+          "w": 49.5,
+          "h": 22.8,
+          "right": 344,
+          "bottom": 808.1
+        },
+        "overlap": false,
+        "clipped": false,
+        "whiteSpace": "normal",
+        "openButton": {
+          "x": 46,
+          "y": 990.6,
+          "w": 145,
+          "h": 44,
+          "right": 191,
+          "bottom": 1034.6
+        }
+      },
+      "filtered": {
+        "query": "封面",
+        "state": "可清理",
+        "matched": "匹配 2 张",
+        "names": [
+          "可清理-这是一张名字特别长用于检查窄屏幕下文件名是否能够自然换行而不会遮挡状态标签的封面图片最终版.png",
+          "可清理-待发布封面.webp"
+        ],
+        "stateMenuOptionHeights": [
+          49.2,
+          49.2,
+          49.2
+        ]
+      },
+      "deleteConfirm": {
+        "title": "永久删除这张原始图片？",
+        "text": "永久删除这张原始图片？ 将从附件库永久删除 可清理-待发布封面.webp（WebP，19.1 KB）。删除后无法恢复，原图链接也将失效。会话工作区里已经复制的文件不受影响；未发送的图片草稿若引用这张附件，预览可能失效。 取消 永久删除原图",
+        "box": {
+          "x": 12,
+          "y": 297,
+          "w": 366,
+          "h": 250,
+          "right": 378,
+          "bottom": 547
+        },
+        "buttons": [
+          {
+            "text": "取消",
+            "box": {
+              "x": 185.1,
+              "y": 487,
+              "w": 57.5,
+              "h": 44,
+              "right": 242.6,
+              "bottom": 531
+            }
+          },
+          {
+            "text": "永久删除原图",
+            "box": {
+              "x": 250.6,
+              "y": 487,
+              "w": 108.4,
+              "h": 44,
+              "right": 359,
+              "bottom": 531
+            }
+          }
+        ]
+      },
+      "success": {
+        "notice": "已删除「可清理-待发布封面.webp」的原始图片。会话工作区中已复制的文件不受影响。",
+        "role": "status",
+        "focused": true,
+        "duplicateToastAbsent": true,
+        "box": {
+          "x": 14,
+          "y": 127.4,
+          "w": 362,
+          "h": 64,
+          "right": 376,
+          "bottom": 191.4
+        },
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "totals": [
+          "14 张",
+          "6 张",
+          "8 张"
+        ],
+        "remainingNames": [
+          "可清理-这是一张名字特别长用于检查窄屏幕下文件名是否能够自然换行而不会遮挡状态标签的封面图片最终版.png"
+        ]
+      }
+    },
+    "finalApi": {
+      "summary": {
+        "total": 14,
+        "referenced": 6,
+        "unreferenced": 8,
+        "total_bytes": 446177
+      },
+      "firstDeletedOriginalMissing": false,
+      "secondDeletedOriginalMissing": true,
+      "secondDeletedContentStatus": 404,
+      "referencedTargetStillPresent": true,
+      "preExistingUnrelatedOriginalStillPresent": true
+    },
+    "automatedAxe": "All automated axe violations are empty in all 14 states. Every state also reported one or more color-contrast incomplete nodes; these were not cleared, not counted as passing, and are not a WCAG certification.",
+    "expectedBrowserErrors": [
+      "Failed to load resource: net::ERR_FAILED",
+      "Failed to load resource: the server responded with a status of 409 (Conflict)"
+    ],
+    "unexpectedBrowserErrors": []
+  },
+  "screenshots": [
+    {
+      "file": "v4.32.0-attachment-library-desktop-initial.png",
+      "bytes": 227822,
+      "sha256": "46739d455dcd6dcc64498f6eafe6f7e41312e985b2a69cd3d235e5e59588cbd8"
+    },
+    {
+      "file": "v4.32.0-attachment-library-desktop-search-cover.png",
+      "bytes": 264816,
+      "sha256": "2c2407aeac36749a82eaea65a481177052c04416b179dbed1261c77e3269147b"
+    },
+    {
+      "file": "v4.32.0-attachment-library-desktop-referenced.png",
+      "bytes": 243751,
+      "sha256": "c8cab95f517bd6638cdf817fae478f6cf3ec8d617bb6219fe424533adcf6f16e"
+    },
+    {
+      "file": "v4.32.0-attachment-library-desktop-filtered-cover.png",
+      "bytes": 230246,
+      "sha256": "42377bd468b356a72a2603ad2a65e71496805651aeb567321a71d14a279f2922"
+    },
+    {
+      "file": "v4.32.0-attachment-library-desktop-empty.png",
+      "bytes": 167904,
+      "sha256": "758a64dba56d783712ab34457d29cdbcf08b302db214856b455935f3185ddeed"
+    },
+    {
+      "file": "v4.32.0-attachment-library-desktop-refresh-error.png",
+      "bytes": 225713,
+      "sha256": "b9294fa43043c1c201d1fd4bf9e1856d6ec589d3f44f8320ae7dd33dc93f7322"
+    },
+    {
+      "file": "v4.32.0-attachment-library-desktop-delete-confirm.png",
+      "bytes": 354917,
+      "sha256": "9f1a445622e11d7ee5447c9d7c82fc757ad98095797fef86fbc243fc5461e31d"
+    },
+    {
+      "file": "v4.32.0-attachment-library-desktop-deleted.png",
+      "bytes": 248590,
+      "sha256": "79e18d07a83b7bb157abb31884acc2240e977742d35ea7cbffbe0d8a3ac0dbe4"
+    },
+    {
+      "file": "v4.32.0-attachment-library-desktop-race-error.png",
+      "bytes": 255956,
+      "sha256": "65f5ee2d5581670659db536725b465dffded0cafdc72996f3e4652802d943434"
+    },
+    {
+      "file": "v4.32.0-attachment-library-mobile-initial.png",
+      "bytes": 75364,
+      "sha256": "5f4d3c07775f85c6b7f1d03677a185ad45bc10ab8dc9f7c2524de673454453a0"
+    },
+    {
+      "file": "v4.32.0-attachment-library-mobile-long-name.png",
+      "bytes": 93552,
+      "sha256": "111351e7c72b22eead82f65c1a1d0d34529f9b2470973c94dc2dd08ed037ef3c"
+    },
+    {
+      "file": "v4.32.0-attachment-library-mobile-filtered-cover.png",
+      "bytes": 83079,
+      "sha256": "a42a1b656c0fbb5e5f60f90d2824843ccbee7bac2ff319f68bb3125dbc798da2"
+    },
+    {
+      "file": "v4.32.0-attachment-library-mobile-delete-confirm.png",
+      "bytes": 100399,
+      "sha256": "f4573926e09d9f9871e9b0e87de9f3fc1fc30f436662b019c8ab2efbc0804cc3"
+    },
+    {
+      "file": "v4.32.0-attachment-library-mobile-deleted.png",
+      "bytes": 72704,
+      "sha256": "4127a8cc342e08ae906d5c23a2796f7ceae5f0d62eba667eede8abaa4805a7a4"
+    }
+  ],
+  "limitations": [
+    "Automated axe results do not certify WCAG. All 14 states contain color-contrast rules marked incomplete (node counts recorded per state); none were manually cleared or counted as passing.",
+    "The refresh-failure state used a controlled browser Fetch.failRequest. The eventual HTTP 409 delete conflict was real: a durable reference was inserted into one QA-owned session while the confirm dialog was open.",
+    "Only one Chrome version, two viewports, and one test-owned workspace were exercised. Thumbnail fetch dimensions and UI behavior do not test every historical attachment or corrupt-image case.",
+    "Deletion is permanent original-asset cleanup; existing extracted workspace copies are not deleted, and unsent composer drafts that reference a deleted original may lose their preview. No model was invoked."
+  ]
+}

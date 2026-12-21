@@ -264,13 +264,42 @@ export function attachmentSweepIntervalMs(): number {
   return Math.max(ATTACHMENT_SWEEP_MIN_MS, Math.min(ATTACHMENT_SWEEP_MAX_MS, Math.floor(n)));
 }
 
+function referencedAttachmentIds(blocks: unknown): string[] {
+  if (!Array.isArray(blocks)) return [];
+  const ids: string[] = [];
+  for (const b of blocks) if (b?.type === 'image' && b?.source?.type === 'file' && typeof b.source.file_id === 'string' && b.source.file_id) ids.push(b.source.file_id);
+  return ids;
+}
+
 function parsedBlocksReferenceAttachment(raw: string | null | undefined, id: string): boolean {
   if (!raw) return false;
-  try {
-    const blocks = JSON.parse(raw);
-    if (!Array.isArray(blocks)) return false;
-    return blocks.some((b: any) => b?.type === 'image' && b?.source?.type === 'file' && b.source.file_id === id);
-  } catch { return false; }
+  try { return referencedAttachmentIds(JSON.parse(raw)).includes(id); } catch { return false; }
+}
+
+export type AttachmentReferenceSession = { session_id: string; title: string; state: 'active' | 'archived' | 'deleted' };
+
+/** Read-only map of durable image references, deduplicated by session. The same rules as
+ * attachmentIsReferenced apply: only parsed image/file blocks count, never plain text or a malformed payload. */
+export function attachmentReferenceIndex(workspaceId: string): Map<string, AttachmentReferenceSession[]> {
+  const sessions = all<{ id: string; title: string; archived_at: string | null; deleted_at: string | null }>(
+    'SELECT id, title, archived_at, deleted_at FROM sessions WHERE workspace_id = ? ORDER BY updated_at DESC, rowid DESC', workspaceId);
+  const bySession = new Map(sessions.map(s => [s.id, s]));
+  const found = new Map<string, Map<string, AttachmentReferenceSession>>();
+  const note = (sessionId: string, ids: string[]) => {
+    const session = bySession.get(sessionId); if (!session) return;
+    const reference: AttachmentReferenceSession = { session_id: session.id, title: session.title || '未命名会话', state: session.deleted_at ? 'deleted' : session.archived_at ? 'archived' : 'active' };
+    for (const id of ids) { let refs = found.get(id); if (!refs) { refs = new Map(); found.set(id, refs); } refs.set(session.id, reference); }
+  };
+  for (const m of all<{ session_id: string; content_parts: string | null }>(
+    'SELECT cm.session_id AS session_id, cm.content_parts AS content_parts FROM chat_messages cm JOIN sessions s ON s.id = cm.session_id WHERE s.workspace_id = ? AND cm.content_parts LIKE ?', workspaceId, '%file_id%')) {
+    try { note(m.session_id, referencedAttachmentIds(JSON.parse(m.content_parts || 'null'))); } catch { /* malformed history does not prove a reference */ }
+  }
+  for (const ev of all<{ session_id: string; payload: string }>(
+    "SELECT e.session_id AS session_id, e.payload AS payload FROM events e JOIN sessions s ON s.id = e.session_id WHERE s.workspace_id = ? AND e.type = 'user.message' AND e.payload LIKE ?", workspaceId, '%file_id%')) {
+    try { const payload = JSON.parse(ev.payload); note(ev.session_id, referencedAttachmentIds(payload?.content)); } catch { /* same fail-closed display rule as delete protection */ }
+  }
+  const rank = { active: 0, archived: 1, deleted: 2 } as const;
+  return new Map([...found].map(([id, refs]) => [id, [...refs.values()].sort((a, b) => rank[a.state] - rank[b.state])]));
 }
 
 /** True only for durable user.message image references in this workspace. A filename or text that

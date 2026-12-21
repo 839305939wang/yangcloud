@@ -9,6 +9,7 @@ import SessionDetailPage from './pages/SessionDetail';
 import DeploymentsPage from './pages/Deployments';
 import EnvironmentsPage from './pages/Environments';
 import FilesPage from './pages/Files';
+import AttachmentsPage from './pages/Attachments';
 import SkillsPage from './pages/Skills';
 import MemoryPage from './pages/Memory';
 import ApiKeysPage from './pages/ApiKeys';
@@ -35,6 +36,7 @@ const APP_ROUTES: AppRoute[] = [
   { path: '/deployments', element: <DeploymentsPage /> },
   { path: '/environments', element: <EnvironmentsPage /> },
   { path: '/files', element: <FilesPage /> },
+  { path: '/attachments', element: <AttachmentsPage /> },
   { path: '/skills', element: <SkillsPage /> },
   { path: '/memory', element: <MemoryPage /> },
   { path: '/api-keys', element: <ApiKeysPage /> },

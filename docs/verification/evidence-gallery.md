@@ -1,12 +1,36 @@
 # 证据图库
 
-> 2026-12-22 · v4.31.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-22 · v4.32.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **355 件原始证据 = 226 PNG + 52 JPEG + 77 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **370 件原始证据 = 240 PNG + 52 JPEG + 78 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.31.0 Files 内容搜索（当前，10 PNG + 1 JSON）
+## v4.32.0 图片附件库与受保护清理（当前，14 PNG + 1 JSON）
+
+真实 Chrome159 两视口对已认证本机服务、自建三 QA 会话、15张新上传测试原图与1张既有自有原图：**41/41 checks**、20 次附件响应全 JSON/no-store（17 GET200；DELETE 200/409/200）、2条预期浏览器网络错误、意外0。图片原件字节和尺寸以真实内容 URL核对，列表初始16张/5引用/11可清理/477591 B；删除一张后15/5/10/465779 B，随后真实引用插入使确认删除返回409并重读为15/6/9、保留目标；手机清理后14/6/8/446177 B。走查发现成功删除同时弹全局toast会让下一次409时旧成功反馈仍与错误并存；已去掉重复toast、保留可聚焦持久 status 与错误 alert。**14个 axe 状态自动 violations 均为空但每一态各余1条 serious color-contrast incomplete（共182节点）**，未人工清除、**不当通过**、不是WCAG认证；562条通过规则。未调用模型。
+
+| 证据 | 说明 |
+|---|---|
+| [脱敏验收 JSON](../evidence/v4.32.0-attachment-library-live.json) | 41布尔检查、20响应元数据、14张截图hash、逐态axe计数；不含 session ID/Cookie/令牌/生产会话；受控断网与真实409明确区分。 |
+| [desktop-initial.png](../evidence/v4.32.0-attachment-library-desktop-initial.png) | 桌面初始：1440×900；资源导航选中「图片附件」，三张汇总卡与12张原图卡片、分页可见。 |
+| [desktop-search-cover.png](../evidence/v4.32.0-attachment-library-desktop-search-cover.png) | 桌面文件名搜索：按「封面」匹配4张；空结果提示、文件名不匹配正文只字面匹配。 |
+| [desktop-referenced.png](../evidence/v4.32.0-attachment-library-desktop-referenced.png) | 桌面使用中筛选：5张活动/归档/软删除会话引用；使用中 Pill、来源状态、锁定保护与无删除按钮。 |
+| [desktop-filtered-cover.png](../evidence/v4.32.0-attachment-library-desktop-filtered-cover.png) | 桌面组合过滤：状态可清理+封面为2张，长名重排不遮状态；汇总保持全工作区。 |
+| [desktop-empty.png](../evidence/v4.32.0-attachment-library-desktop-empty.png) | 桌面空结果：没有符合条件的图片与可清除过滤。 |
+| [desktop-refresh-error.png](../evidence/v4.32.0-attachment-library-desktop-refresh-error.png) | 桌面刷新错误：受控断网后可见「网络请求失败：Failed to fetch」与重试，原卡片保留。 |
+| [desktop-delete-confirm.png](../evidence/v4.32.0-attachment-library-desktop-delete-confirm.png) | 桌面删除确认：危险确认解释永久删原图、不删已复制文件、草稿失预览风险。 |
+| [desktop-deleted.png](../evidence/v4.32.0-attachment-library-desktop-deleted.png) | 桌面删除成功后的真实列表：15/5/10与454.9 KB，行内可聚焦成功回执；无重复 toast。 |
+| [desktop-race-error.png](../evidence/v4.32.0-attachment-library-desktop-race-error.png) | 桌面409保护：持有确认弹窗期间插入持久引用：红色错误可聚焦，目标转使用中，数量15/6/9，原图保留。 |
+| [mobile-initial.png](../evidence/v4.32.0-attachment-library-mobile-initial.png) | 手机初始：390×844；统计卡单列、搜索与筛选44px高，无外层横滚。 |
+| [mobile-long-name.png](../evidence/v4.32.0-attachment-library-mobile-long-name.png) | 手机长文件名：长名多行自然换行，Pill与打开按钮可达（卡片宽332）。 |
+| [mobile-filtered-cover.png](../evidence/v4.32.0-attachment-library-mobile-filtered-cover.png) | 手机组合过滤：状态菜单三项、搜索+可清理2结果，卡片仍在390px内。 |
+| [mobile-delete-confirm.png](../evidence/v4.32.0-attachment-library-mobile-delete-confirm.png) | 手机删除确认：366×250弹窗完整落在390视口，取消57.5×44与永久删除108.4×44。 |
+| [mobile-deleted.png](../evidence/v4.32.0-attachment-library-mobile-deleted.png) | 手机删除成功：成功回执换行完整，14/6/8与435.7 KB，无重复toast；筛选下余1张。 |
+
+原始截图只展示自写 QA 图片/测试文案；含生产会话 URL/ID 的原始响应仅本地，不归档。详见[验收报告](./acceptance-report.md)、[ADR-0056](../decisions/0056-attachment-library.md)与[附件库架构](../architecture/attachment-library.md)。
+
+## v4.31.0 Files 内容搜索（历史，10 PNG + 1 JSON）
 
 在 Files 侧栏「文件名 / 文件内容」中对当前会话已保存的宿主工作区文本做有界、只读、字面子串搜索。新接口 `GET /api/console/files/search` 返回命中文件分页、完整原始字节 SHA-256 revision、至多3段带行号上下文及扫描/跳过计数。真实 Chrome159.0.8154.110 对已认证本机服务与自写 `v431-qa/` 夹具，1440×900 / 390×844 **30/30 checks**、14 次搜索 HTTP 200 / no-store、1次受控断网预期网络错误；命中文字（含原样 `<b>`、`&`、正则符号）作为 React 文本显示，未保存草稿切换需确认保留，最终打开文件不改字节。手机结果真实可见可点、分页44px并可到第三页。走查修复矮侧栏裁切结果、分页够小和当前页hover变白；最终**10 个 axe 状态自动 violations 均为空但每个各余1条 serious color-contrast incomplete**，未人工清除、**不当通过**。手机/桌面截图仅自写测试文件，原始带会话URL的输出不归档；详见[验收报告](./acceptance-report.md)、[ADR-0055](../decisions/0055-workspace-content-search.md)与[搜索架构](../architecture/workspace-content-search.md)。
 

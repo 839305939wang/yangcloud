@@ -3235,3 +3235,107 @@ body.modal-open { overflow: hidden; }
   .file-side.file-side-search { max-height: none; }
   .file-side.file-side-search .file-results-list { flex: 0 1 auto; max-height: min(52dvh, 480px); }
 }
+
+/* v4.32.0 workspace image attachment library */
+.attachments-feedback { margin: 0 0 16px; align-items: flex-start; }
+.attachments-feedback > svg { flex: 0 0 auto; margin-top: 2px; }
+.attachments-feedback:focus { outline-offset: 3px; }
+.attachments-overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+.attachment-stat { display: flex; align-items: center; flex-wrap: wrap; gap: 11px 12px; min-width: 0; padding: 16px 18px; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow-xs); }
+.attachment-stat-icon { width: 42px; height: 42px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; background: #edf3ec; color: #28573d; }
+.attachment-stat-used .attachment-stat-icon { background: #e9f3ec; color: #205b3d; }
+.attachment-stat-clean .attachment-stat-icon { background: #fbf2df; color: #765017; }
+.attachment-stat-copy { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.attachment-stat-label { font-size: 12px; font-weight: 600; line-height: 1.45; color: #4e5950; letter-spacing: .01em; }
+.attachment-stat-count { font-size: 27px; font-weight: 660; line-height: 1.1; color: var(--ink); letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.attachment-stat-count small { margin-left: 2px; font-size: 12px; font-weight: 550; color: #505c52; letter-spacing: 0; }
+.attachment-stat-note { margin-left: auto; padding: 4px 9px; border: 1px solid #e1e8dc; border-radius: 999px; background: #f2f5ef; color: #46594a; font-size: 11px; font-weight: 570; line-height: 1.5; white-space: nowrap; }
+.attachment-stat-used .attachment-stat-note { background: #eef5ef; border-color: #d8e7da; color: #27563c; }
+.attachment-stat-clean .attachment-stat-note { background: #fcf5e5; border-color: #efdfbf; color: #6b4b17; }
+.attachments-library { padding: 22px 22px 14px; }
+.attachments-library-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 14px; margin-bottom: 14px; }
+.attachments-library-head h2 { margin-top: 2px; font-size: 18px; font-weight: 660; letter-spacing: -.02em; }
+.attachments-match { display: inline-flex; align-items: center; gap: 6px; color: #536157; font-size: 12px; line-height: 1.6; white-space: nowrap; }
+.attachments-match strong { color: var(--ink); font-weight: 660; }
+.attachments-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.attachments-search { flex: 1 1 340px; min-width: 210px; height: 42px; border-radius: 11px; background: #fdfcf9; }
+.attachments-search input { font-size: 13px; }
+.attachments-search input::placeholder { color: #656e65; }
+.attachments-search-clear { width: 28px; height: 28px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 8px; background: transparent; color: #4f5d52; }
+.attachments-search-clear:hover { background: #eaf1e9; color: #1e4c36; }
+.attachments-filter { flex: 0 0 auto; min-width: 176px; }
+.attachments-filter .yselect-trigger { height: 42px; background: #fdfcf9; }
+.attachments-guidance { display: flex; align-items: flex-start; gap: 7px; margin: 11px 1px 14px; color: #4e5b51; font-size: 11.5px; line-height: 1.65; }
+.attachments-guidance svg { flex: 0 0 auto; margin-top: 2px; color: #4c6e59; }
+.attachments-inline-error { align-items: center; flex-wrap: wrap; margin: 0 0 14px; }
+.attachments-inline-error > svg { flex: 0 0 auto; }
+.attachments-inline-error > span { flex: 1 1 220px; min-width: 0; }
+.attachments-inline-error .btn { margin-left: auto; }
+.attachment-grid { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 2px 0 4px; }
+.attachment-grid > li { min-width: 0; }
+.attachment-card { display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid #e5e4dc; border-radius: 16px; background: #fff; box-shadow: 0 1px 2px rgba(24,25,21,.025); }
+.attachment-thumb { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid #e8e5dd; background-color: #f5f3ed; background-image: radial-gradient(rgba(45,108,78,.12) 1px, transparent 1.2px), linear-gradient(140deg, #fbfaf6, #efeee7); background-size: 14px 14px, 100% 100%; }
+.attachment-thumb > a { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 12px; cursor: zoom-in; }
+.attachment-thumb img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 15px rgba(24,34,27,.12)); }
+.attachment-thumb > a:focus-visible { outline-offset: -4px; border-radius: 10px; }
+.attachment-thumb-fallback { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 100%; color: #4d5e53; font-size: 11.5px; font-weight: 550; }
+.attachment-card-body { display: flex; flex-direction: column; flex: 1; gap: 9px; min-width: 0; padding: 15px 16px 16px; }
+.attachment-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; min-width: 0; }
+.attachment-name { flex: 1; min-width: 0; font-size: 14.5px; line-height: 1.43; font-weight: 660; letter-spacing: -.01em; overflow-wrap: anywhere; word-break: break-word; }
+.attachment-title-row .pill { flex: 0 0 auto; margin-top: 1px; }
+.attachment-state-copy { color: #4d5a51; font-size: 11.5px; line-height: 1.55; }
+.attachment-specs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; color: #47564c; font-size: 11.5px; font-weight: 550; line-height: 1.5; }
+.attachment-specs > span[aria-hidden="true"] { color: #768178; }
+.attachment-created { display: flex; align-items: center; gap: 5px; color: #4e5d53; font-size: 11px; line-height: 1.55; }
+.attachment-created svg { flex: 0 0 auto; }
+.attachment-sha { align-self: flex-start; max-width: 100%; display: inline-block; padding: 1px 6px; border: 1px solid #e5e9e0; border-radius: 6px; background: #f5f6f1; color: #47564c; font-size: 10.5px; line-height: 1.65; overflow-wrap: anywhere; }
+.attachment-refs { margin-top: 1px; padding: 9px 10px 10px; border: 1px solid #dce7dc; border-radius: 11px; background: #f6f9f5; }
+.attachment-refs-label { display: flex; align-items: center; gap: 5px; margin-bottom: 5px; color: #2d523c; font-size: 11px; font-weight: 660; line-height: 1.5; letter-spacing: .015em; }
+.attachment-refs-label svg { flex: 0 0 auto; }
+.attachment-refs ul { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+.attachment-ref-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; color: #33483a; font-size: 11.5px; line-height: 1.5; }
+.attachment-ref-row a, .attachment-ref-row > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.attachment-ref-row a { color: #1b5238; font-weight: 600; text-decoration: underline; text-decoration-color: #94b69f; text-underline-offset: 2px; }
+.attachment-ref-row a:hover { color: #113d29; text-decoration-color: currentColor; }
+.attachment-ref-state { flex: 0 0 auto; padding: 1px 6px; border: 1px solid #dce4d8; border-radius: 999px; background: #edf0e9; color: #465849; font-size: 10px; font-weight: 550; line-height: 1.55; white-space: nowrap; }
+.attachment-ref-state.is-deleted { border-color: #efd9d2; background: #fbf1ee; color: #773f35; }
+.attachment-refs-more { margin-top: 5px; color: #485b4e; font-size: 10.5px; line-height: 1.6; }
+.attachment-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; padding-top: 5px; }
+.attachment-open { flex: 0 0 auto; text-decoration: none; }
+.attachment-open:hover { text-decoration: none; }
+.attachments-page .attachment-delete { flex: 0 0 auto; margin-left: auto; color: #86382e; }
+.attachments-page .attachment-delete:hover:not(:disabled) { border-color: #efd3cb; background: #fbefec; color: #792d23; }
+.attachment-protected { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; color: #4b5d51; font-size: 11px; font-weight: 550; line-height: 1.5; }
+.attachment-protected svg { flex: 0 0 auto; }
+.attachments-footnote { display: flex; align-items: flex-start; gap: 8px; margin: 16px 2px 0; color: #4c5a50; font-size: 11.5px; line-height: 1.7; }
+.attachments-footnote svg { flex: 0 0 auto; margin-top: 3px; color: #466752; }
+.attachments-footnote p { max-width: 980px; }
+@media (max-width: 1180px) {
+  .attachment-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 1000px) {
+  .attachments-overview { grid-template-columns: 1fr; }
+  .attachment-stat { padding: 13px 15px; }
+}
+@media (max-width: 700px) {
+  .attachments-overview { gap: 10px; margin-bottom: 14px; }
+  .attachment-stat { gap: 10px 11px; padding: 12px 14px; border-radius: 14px; }
+  .attachment-stat-icon { width: 38px; height: 38px; border-radius: 11px; }
+  .attachment-stat-count { font-size: 24px; }
+  .attachments-library { padding: 17px 14px 10px; }
+  .attachments-library-head { margin-bottom: 12px; }
+  .attachments-search { flex: 1 1 100%; height: 44px; min-width: 0; }
+  .attachments-search-clear { width: 44px; height: 44px; border-radius: 10px; }
+  .attachments-filter { flex: 1 1 100%; min-width: 0; }
+  .attachments-filter .yselect-trigger { min-height: 44px; }
+  .attachments-guidance { margin-top: 10px; font-size: 11px; }
+  .attachments-inline-error .btn { margin-left: 0; }
+  .attachment-grid { grid-template-columns: 1fr; gap: 14px; }
+  .attachment-card-actions > .btn { flex: 1 1 120px; min-height: 44px; justify-content: center; }
+  .attachments-page .attachment-delete { margin-left: 0; }
+  .attachment-protected { width: 100%; margin-left: 0; }
+  .attachments-page .shared-pagination .pagination-btn { min-width: 44px; min-height: 44px; }
+  .attachments-page .shared-pagination .pagination-size .yselect-trigger { min-height: 44px; }
+  .attachments-page .shared-pagination .pagination-buttons, .attachments-page .shared-pagination .pagination-numbers { flex-wrap: wrap; max-width: 100%; }
+  .attachments-footnote { margin-top: 13px; font-size: 11px; }
+}

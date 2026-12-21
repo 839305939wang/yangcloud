@@ -1,9 +1,25 @@
 
-# 验收报告：v4.31.0 Files 有界文件内容搜索 + v4.30.0 及更早历史记录
+# 验收报告：v4.32.0 图片附件原始库与受保护清理 + v4.31.0 及更早历史记录
 
-> 最新事实：2026-12-22（Asia/Shanghai；live capturedAt 为 UTC 2026-12-21）· YangCloud **v4.31.0** · [文档中心](../README.md) · [ADR-0055](../decisions/0055-workspace-content-search.md) · [内容搜索架构](../architecture/workspace-content-search.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.31.0 Files 文件内容搜索；v4.30.0 及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
+> 最新事实：2026-12-22（Asia/Shanghai；live capturedAt 为 UTC 2026-12-21）· YangCloud **v4.32.0** · [文档中心](../README.md) · [ADR-0056](../decisions/0056-attachment-library.md) · [图片附件库架构](../architecture/attachment-library.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.32.0 工作区图片附件原始库与受保护清理；v4.31.0 及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.31.0 Files 内的有界字面内容搜索（当前）
+## 0. v4.32.0 图片附件原始库与受保护清理（当前）
+
+图片输入把原件保存在私有工作区附件库，但入口一直只有会话历史里的缩略图与 v4.15 的孤儿清扫。v4.32.0 增加控制台资源页 `/attachments`（「图片附件」）与 `GET /api/console/attachments?state=…&q=…&page=…&page_size=…`，让使用者看到当前工作区仍有哪张原图、占用、哪些被历史使用、哪些可以清理。实现见 [attachment-library.ts](../../server/src/attachment-library.ts)、[attachments.ts 路由](../../server/src/routes/console/attachments.ts)、[attachments 引用投影](../../server/src/attachments.ts)、[Attachments.tsx](../../web/src/pages/Attachments.tsx)。页面只做原始附件的读取、引用投影与显式删除，不是新的图片生成、OCR 或会话编辑器。
+
+**引用与只读列表。** 引用仅在当前工作区持久 `chat_messages.content_parts` 与 `user.message` 事件 payload 中识别结构化 `image`/`file` 块，按会话去重；活动优先，其后归档、软删除，最多展示前3个引用并标明有更多。归档/软删除仍保留引用并受保护，文字中恰好出现文件 ID、文件名、畸形块都不算；仅当前工作区，不返回其它租户的存储键。汇总 `summary{total,referenced,unreferenced,total_bytes}` 始终是整个工作区，不随搜索/筛选缩小；`data` 按创建时间新到旧分页。`state` 只接受 `all|referenced|unreferenced`（否则400 `invalid_attachment_state`），`q` 仅按文件名做最多120字符的字面子串不区分大小写搜索，不是正则、FTS、OCR、内容识别或会话正文搜索。共享 `consolePaging` 默认每页12、最大48。每卡显示真实原图缩略图、文件名、MIME、宽高、字节、相对/绝对时间、完整 SHA 摘要、Pill使用中/可清理及引用会话状态链接。无新表、依赖、ENV、迁移、后台任务、模型调用或事件/usage 写入。
+
+**显式清理与失败保护。** 控制台 `DELETE /api/console/attachments/:id` 复用既有工作区范围 `deleteAttachment`：首次删未引用原件返回200 `{id,deleted:true}`；仍被引用返回409 `conflict_error`/`attachment_in_use`，不改原图；不存在、已删或其它租户统一404 `attachment_not_found`；认证、同源写、API Key边界沿用控制台。删除前引用检查与记录删除在同一 Node 进程同步步骤，先删持久行再清理 blob；blob unlink 失败只留无索引孤儿，不会留下可查到却被清空的已引用原件。这不是撤销、回收站、安全擦除或跨文件系统事务；已抽取到工作区的图片副本不随之删除，未发送 Composer 草稿可能失去预览。归档/软删除会话仍有引用，不自动清。成功只保留可聚焦持久行内 status 回执并重读列表，失败用可聚焦 alert 说明并重读真实引用状态。
+
+**真实界面与修复。** Chrome 走查发现删除成功同时显示持久成功回执和全局成功 toast，下一次409时旧绿 toast仍与红色错误并存。已删除 `useApp`/`toast("原始图片已删除")` 调用，仅保留持久行内回执；重测成功、冲突与手机均没有重复/陈旧 toast。新建页的暖白/墨绿风格、原图缩略图/打开原图、状态自绘 Select、搜索清除、空态重置、危险确认（取消/Escape焦点归还）、加载守卫均真实走过；390×844无外层横滚，长文件名自然换行不遮Pill，搜索/清除/状态选择、卡片操作和确认按钮触控44px，冲突错误完整可读。
+
+**自动验证。** 新 [attachment-library.test.ts](../../tests/attachment-library.test.ts) **3 项通过**（临时 dataDir、随机端口、无效 provider key；无模型/Docker/生产数据）：(1) 工作区范围元数据、引用数去重与活动/归档/软删除状态；(2) 分页、状态筛选、字面文件名搜索和非法/越界边界；(3) 只删除未引用原件，拒绝已引用、跨租户、匿名、跨源删除，归档/软删除仍保护并保留字节。`pnpm verify` exit0（`.research/qa/v432-final-verify.log`）：**270 项**（v4.31 的267 + 新增3；架构7项在内），严格 TS，**162 TS/TSX 模块 / 162 图节点 / 0 本地环 / 0 层违规**，Vite **1927 modules**、built1.57s；资产 `index-dLJsKjdR.css` 280.64 kB / gzip54.82，`index-CACkTCaC.js` 1013.75 kB / gzip301.49，`TerminalPanel-3bdmfGvq.js` 344.46 / 88.82，`TerminalPanel-6GBZ9nXN.css` 5.24 /1.92，`index.html`0.46 /0.30；只有既有 >500 kB chunk 警告。测试与构建之后仅文档改动。
+
+**真实验收与边界。** Chrome159.0.8154.110 对已认证本机 v4.32.0 服务、自有三 QA 会话、15张新上传测试原图与1张既有自有原图在1440×900/390×844：**41/41 checks**、**14 张归档截图**、**20 次附件 API 响应**（17 GET200，DELETE依次200/409/200；全 application/json 与 Cache-Control:no-store）、2条预期浏览器网络日志（受控断网 Fetch.failRequest 与真实409），其余意外错误0。初始16张/5引用/11可清理/477591 B（466.4 KB）；桌面删一张未引用图后15/5/10/465779 B，旧内容404且blob移除；随后在删除确认期间向活跃 QA 会话插入真实持久引用，DELETE返回409并重读为15/6/9、目标使用中且原图字节/摘要保留。手机再下载清理一张可清理图后14/6/8/446177 B（435.7 KB），只移除未引用测试图，不删除其它原图。归档、软删除、活动多会话引用卡有正确状态与保护，原始12张全部以真实内容 URL核对字节与宽高；文件名%与HTML/正则符号均按字面处理，筛选/搜索组合、空态、刷新失败重试与分页均有实际观察。未调用模型。
+
+**axe 口径与归档。** 14态（桌面9、手机5）自动 violations 均为空，但14态每态各余1条 serious color-contrast incomplete，节点桌面25/9/11/5/1/25/1/25/25、手机24/24/4/1/2（共182），562条通过规则；未人工清除，**不当作通过**，也不是 WCAG 认证。证据存 [v4.32.0 脱敏 JSON](../evidence/v4.32.0-attachment-library-live.json) 与14张 `v4.32.0-attachment-library-*.png`（逐张见[图册](./evidence-gallery.md)）。原始包含生产 QA URL/ID 的响应和 Cookie仅本地；JSON只留格式、检查布尔、自有测试文件/摘要、边界几何、响应元数据与 axe 计数，不含令牌/生产对话。风险边界：刷新失败由受控浏览器断网注入，409由真实持久引用触发；单Chrome两视口、测试自有附件，不是所有历史附件/损坏图/多进程删除/性能基准；永久删除无撤销且不级联抽取副本。详见 [ADR-0056](../decisions/0056-attachment-library.md) 与[附件库架构](../architecture/attachment-library.md)。
+
+## 0.1 v4.31.0 Files 内的有界字面内容搜索（历史）
 
 v4.30 的 Files 已能按路径筛选、读写并打包下载文件，但想找“哪个已保存文件写了这句话”仍需逐个打开。v4.31.0 在文件列表侧栏加入「文件名 / 文件内容」切换及只读 `GET /api/console/files/search?session_id=…&q=…&page=…&page_size=…`。实现见 [workspace-content-search.ts](../../server/src/workspace-content-search.ts)、[files.ts](../../server/src/routes/console/files.ts)、[Files.tsx](../../web/src/pages/Files.tsx) 与 [api.ts](../../web/src/api.ts)。这是当前会话宿主发布镜像的即席只读扫描，不是后台索引、跨会话搜索或模型问答。
 

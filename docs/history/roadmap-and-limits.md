@@ -1,8 +1,9 @@
 # 路线与边界：已做到什么、还不是什么
 
-> 2026-12-22 · v4.31.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
+> 2026-12-22 · v4.32.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
 
-**当前定位（v4.31.0，2026-12-22）：** 单机自托管的 YangCloud 具备每会话 Docker Runtime、控制台、可观测、账号/API Key 生命周期、工作区协作、会话搜索/导出、有并发保护与有限恢复点的文件读写，还能在 Files 侧栏按已保存文件**内容**做即席字面搜索并定位命中片段。内容搜索是单会话、只读、有界的原文扫描，返回上下文和字节版本但不提供索引、语义排名、跨会话或草稿内容；手机结果可点与分页44px已真实验收。自动 **267项/159模块**，真实 Chrome **30/30**。详见[验收报告](../verification/acceptance-report.md)、[ADR-0055](../decisions/0055-workspace-content-search.md)与[搜索架构](../architecture/workspace-content-search.md)。
+**当前定位（v4.32.0，2026-12-22）：** 单机自托管的 YangCloud 除每会话 Docker Runtime、控制台、可观测、账号与 API Key、工作区文件治理外，现在有一个稀疏而可用的原始图片附件库：同一工作区的已上传原图能分页、按文件名查找、看被哪些活跃/归档/已删会话引用，并永久清理没有会话引用的原图。原始图片库不是工作区文件浏览器，不编辑图片、不跨租户、不恢复已删原图、不清理工作区已复制的文件，也不替代完整备份。自动 **270 项/162 模块**，真实 Chrome159 **41/41**；详见[验收报告](../verification/acceptance-report.md)、[ADR-0056](../decisions/0056-attachment-library.md)与[附件库架构](../architecture/attachment-library.md)。
+**此前定位（v4.31.0，2026-12-22；历史）：** 单机自托管的 YangCloud 具备每会话 Docker Runtime、控制台、可观测、账号/API Key 生命周期、工作区协作、会话搜索/导出、有并发保护与有限恢复点的文件读写，还能在 Files 侧栏按已保存文件**内容**做即席字面搜索并定位命中片段。内容搜索是单会话、只读、有界的原文扫描，返回上下文和字节版本但不提供索引、语义排名、跨会话或草稿内容；手机结果可点与分页44px已真实验收。自动 **267项/159模块**，真实 Chrome **30/30**。详见[验收报告](../verification/acceptance-report.md)、[ADR-0055](../decisions/0055-workspace-content-search.md)与[搜索架构](../architecture/workspace-content-search.md)。
 **此前定位（v4.30.0，2026-12-22；历史）：** 单机自托管的 YangCloud 具备每会话 Docker Runtime、控制台、可观测、账号/API Key 生命周期、工作区协作、会话搜索/导出、有并发保护及恢复点的文件读写，并可一次打包下载当前工作区。v4.30.0 以单次最多2000个文件与显式目录条目、64 MiB普通文件原始字节为硬界，流式生成 ZIP，只读宿主镜像且不含未保存草稿，扫描后变更/异常就断流，不承诺跨文件冻结快照。真实 Chrome **21/21**，自动 **263项/158模块**。详见[验收报告](../verification/acceptance-report.md)、[ADR-0054](../decisions/0054-workspace-archive.md)与[归档架构](../architecture/workspace-archive.md)。
 **此前定位（v4.29.0，2026-12-22；历史）：** 单机自托管的 YangCloud 具备每会话 Docker Runtime、控制台、可观测、账号/API Key、工作区协作、有限恢复点及安全文件读写。v4.29.0 在按用户名 5 次失败锁之外增加客户端地址 20 次/5 分钟密码校验失败预算；用户可用密码/改密成功清除自身地址预算，但共享 NAT/IPv6 /64 会互相影响。只防护登录/当前密码重认证，不是 WAF/DDoS、不限制注册、不持久、不分布式共享。真实 Chrome 11/11、自动 258 项/157 模块。详见[验收报告](../verification/acceptance-report.md)、[ADR-0053](../decisions/0053-login-client-rate-limit.md)与[登录限流架构](../architecture/client-login-rate-limit.md)。
 **此前定位（v4.28.0，2026-12-22；历史）：** 单机自托管的 YangCloud 具备每会话 Docker Runtime、控制台、可观测、账号/API Key、工作区协作、会话搜索/导出及文件下载、上传、移动、并发保护和有限恢复点。v4.28.0 让恢复点可由用户定向删除一条或清空当前会话全部，仍不影响工作区当前文件、草稿与已恢复副本；失败明示、未完成条目可重试，移动端与键盘可达。清理是不可撤销永久删除，不是安全擦除、自动保留策略、跨会话批量清理或完整备份。最终自动门槛 251 项、156 模块；真实 Chrome 42/42。详见[验收报告](../verification/acceptance-report.md)、[ADR-0052](../decisions/0052-recovery-point-cleanup.md)与[清理架构](../architecture/workspace-file-history-cleanup.md)。
@@ -30,7 +31,13 @@
 
 **v4.7.0 当时定位（历史）**：在已交付的可选公网 FRP HTTPS 入口上，补齐 macOS 当前用户图形登录会话的自我恢复与只读体检。 三个用户级 LaunchAgent 让 Docker → 本地 YangCloud 健康与安全姿态 → 自有 frpc → 公网同版本按顺序就绪；登录与之后每 60 秒运行自检，保留最近一次状态，失败可见并用 doctor 非零退出。它不重启 Docker、不删容器/卷/数据、不接管其他进程，不是未登录的 root 物理开机服务、HA 或长期告警；Docker 未运行的打开分支仅有模拟测试，本轮没有物理重启或停 Docker 真机验收。工程及真实数据已经迁到非受保护 canonical 目录 `~/YangCloud/yangcloud`，桌面旧路径为符号链接，安装前拒绝受保护运行目录，未关闭 SIP/TCC。v4.6.0 的 Caddy 公网 TLS 与 WSS+mTLS 控制隧道、关闭注册/Secure Cookie/HSTS 保持不变；v4.5.0 的只读进程内架构透视、v4.4.0 的未保存保护与本地文字草稿、v4.3.0 的 AI 提示词辅助仍保留。早期 §1.2 只写 v4.2 tailnet 路径，不能当作 v4.7 禁止公网入口或未配置登录自启动的事实。
 
-### 1.0 v4.31.0 文件内容搜索边界（当前）
+### 1.0 v4.32.0 原始图片附件库边界（当前）
+
+- **可以**：在同一工作区的「图片附件」页按页看到上传的原始 PNG/JPEG/WebP/GIF 元数据、缩略图、尺寸、大小、SHA-256、创建时间和原图链接；按“使用中/可清理”筛选、按文件名不区分大小写做字面包含查询（120字符上限）。引用只按持久会话消息/事件里的 file 型图片，去重到会话；活跃、已归档或已删除会话甚至已删会话的引用都会保护，不会因会话删除而自动允许删原图。只有当前确无引用的原图可经危险确认删除，删除原始行与 blob 后原图和内容链接失效。
+- **不可以/不保证**：不是会话聊天、工作区文件或备份的替代；不扫描工作区已复制出的 `.yangcloud/attachments` 副本，不级联删消息/事件/文件，也不停止正在上传或删除临时草稿。已删原图不可恢复；页面不编辑/旋转/压缩图片、不批量删、不新建附件；归档/删除会话不会自动回收原图。引用扫描是当前单机数据库同步检查；无法恢复被外部删掉的 blob，也不提供全局附件配额、跨工作区搜索或清理审计。
+- **验证边界**：`attachment-library.test.ts` 3项通过与全量 **270项/162 TS 模块/162节点/0环/0违规/Vite1927**。真实 Chrome159 对自建15张新图+3个自建会话的已认证夹具，1440×900/390×844 **41/41**；20次响应为17 GET与3 DELETE（200、并发竞争409、重试200），1次受控断网+1次预期409；14 PNG+1脱敏JSON。删除真实未引用两张后统计从16/5/11变14/6/8，受保护图和现有其他附件保留。修复成功删除后残留旧toast与红错并存：现只留页内状态/错误回执。14态自动违规空但各有 color-contrast incomplete，未人工清除不计通过或WCAG；详见[验收报告](../verification/acceptance-report.md)、[ADR-0056](../decisions/0056-attachment-library.md)与[附件库架构](../architecture/attachment-library.md)。
+
+### 1.1 v4.31.0 文件内容搜索边界（历史）
 
 - **可以**：在 Files 当前会话的侧栏切换「文件内容」，输入 1–80 Unicode 字符后只读搜索宿主发布镜像内可见 UTF-8 普通文本；NFKC 规范化且忽略大小写、保留字面标点/空白/HTML文本，无正则解析。按命中文件分页，返回每文件最大计数、最多3段带行号与±100 UTF-16单位摘录和整份原始字节 SHA-256 revision；点结果定位到已保存文件（脏稿切换先确认）。可看到扫描/跳过统计与截断提示；活跃终端返回409，不写文件或历史，不调模型。
 - **不可以/不保证**：不是 FTS、数据库索引、缓存、语义/模糊搜索或问答，不搜未保存草稿、沙箱实时未写回内容、二进制/无效UTF-8、文件名/路径（有独立模式）、隐藏忽略项目、符号链接或工作区外文件。单文件最多1 MiB、最多检查600个候选且累计读取原始字节≤8 MiB、每文件最多计数100，超限会漏结果并只标 truncated，没有全量保证/性能SLA；不跨会话/工作区，也不解析HTML/脚本、不给出上下文之外全文、不修改文件或替代备份。

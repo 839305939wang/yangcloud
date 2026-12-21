@@ -1,6 +1,7 @@
-# 控制台 API 参考（Console API v4.31）
+# 控制台 API 参考（Console API v4.32）
 >
-> **v4.31.0（当前）**：第 7 节新增只读文件内容搜索 `GET /api/console/files/search?session_id=…&q=…` 与 Files「文件内容」模式。在当前工作区所属会话的已发布宿主镜像中做有界、不建索引的字面文本匹配：返回每文件命中次数、全文 SHA-256 修订、至多 3 段纯文本上下文、扫描/跳过统计与分页；查询 trim+NFKC 后 1–80 字符，最多 600 候选、单文件 1 MiB/累计 8 MiB、每文件最多计 100 次命中。活跃终端 409；空/非法关键词 400 `invalid_content_query`、根读取失败 500 `workspace_search_unreadable`。无新公开 Cloud API、模型、事件、用量或持久化；不搜索未保存草稿或运行中沙箱的未同步写入。详见本节第 7 项、[搜索架构](../architecture/workspace-content-search.md)与 [ADR-0055](../decisions/0055-workspace-content-search.md)。
+> **v4.32.0（当前）**：第 16 节新增「图片附件」原始图片库。`GET /api/console/attachments` 分页（默认12、最大48）返回当前工作区原图的安全元数据、原图链接、`state=referenced|unreferenced`、`reference_count`、最多3条 `references`（会话标题与 active/archived/deleted 状态）及截断标志；`summary` 始终统计筛选前的整个工作区（总数/使用中/可清理/总字节）。可选 `state` 与 `q`（≤120字符，文件名小写字面包含，`%`/`_` 不是通配符），非法 state 400 `invalid_attachment_state`。引用只认持久会话的 `chat_messages.content_parts` 与 `user.message` 的 file 型 image 来源，按会话去重，归档/软删会话仍计数；普通文本、未发送草稿或工作区复制件不算。`DELETE /api/console/attachments/:id` 仅删除所指原图当前未被引用的行与 blob，成功 `{id,deleted:true}`，并发新引用 409 `conflict_error` / `attachment_in_use`，未知/外租户 404 `attachment_not_found`；不级联删消息/事件/投影副本，删后不可恢复。仅 Console BFF 与 `/attachments` 页面，公开 Cloud API、计量、模型和数据库表不变。详见本节第16节、[附件库架构](../architecture/attachment-library.md)与 [ADR-0056](../decisions/0056-attachment-library.md)。
+> **v4.31.0（历史）**：第 7 节新增只读文件内容搜索 `GET /api/console/files/search?session_id=…&q=…` 与 Files「文件内容」模式。在当前工作区所属会话的已发布宿主镜像中做有界、不建索引的字面文本匹配：返回每文件命中次数、全文 SHA-256 修订、至多 3 段纯文本上下文、扫描/跳过统计与分页；查询 trim+NFKC 后 1–80 字符，最多 600 候选、单文件 1 MiB/累计 8 MiB、每文件最多计 100 次命中。活跃终端 409；空/非法关键词 400 `invalid_content_query`、根读取失败 500 `workspace_search_unreadable`。无新公开 Cloud API、模型、事件、用量或持久化；不搜索未保存草稿或运行中沙箱的未同步写入。详见本节第 7 项、[搜索架构](../architecture/workspace-content-search.md)与 [ADR-0055](../decisions/0055-workspace-content-search.md)。
 > **v4.30.0（历史）**：第 7 节新增 `GET /api/console/files/archive?session_id=…` 与 Files『打包下载』，只读将当前工作区会话的已保存宿主镜像流式打成 ZIP；有界条目/原始字节，受登录/同权 API Key、同租户与活动终端约束，不含草稿/恢复点。缺参数/坏名、空/忽略后无可见普通文件、超预算、扫描/读失败与流中变化有明确边界；其余 Console 资源契约未变。详见[归档架构](../architecture/workspace-archive.md)与 [ADR-0054](../decisions/0054-workspace-archive.md)。
 > **v4.29.0（历史）**：无新增或改变的 Console 资源端点和字段。认证沿用 `/api/auth/login`、改密等通用接口，新增客户端地址密码失败预算的 429 / `Retry-After` 行为及可信本机代理地址解析；控制台现有 `.auth-alert` 显示服务端消息。普通控制台 API 不消耗该预算，也无全站通用配额；见[通用约定 §3.4](./api-conventions.md#34-登录失败锁定)、[限流架构](../architecture/client-login-rate-limit.md)与 [ADR-0053](../decisions/0053-login-client-rate-limit.md)。
 > **v4.28.0（历史）**：恢复点可手动清理。`DELETE /api/console/files/history/:history_id?session_id=…` 永久删除当前工作区会话的一条恢复点及其 blob；`DELETE /api/console/files/history?session_id=…` 按旧到新删除整个会话的恢复点。只删历史副本，不影响工作区当前文件、未保存草稿或已恢复副本；没有空闲/终端占用检查。单条响应 `{deleted:true,history_id,removed_bytes,session_id}`，全清响应 `{deleted_count,removed_bytes,session_id}`。删错无法恢复；未知/非法 ID 404，存储失败 500 `file_history_cleanup_failed`，全清中途失败时前面的删除已生效且可重试。详见 [ADR-0052](../decisions/0052-recovery-point-cleanup.md) 与[清理架构](../architecture/workspace-file-history-cleanup.md)。
@@ -416,5 +417,21 @@ curl -sS -b cookies.txt "$BASE/api/console/architecture/overview?window=300"
 `items` 的 kind：`user_message{text,images}`（多个 text 块以换行拼接，images 仅安全元数据）；`assistant_message{text}`；`tool_call{name,input}`（input 为模型传入 JSON 值，`null` 保留未知）；`tool_result{tool_use_id,is_error,output}`（文本内容拼接，非文本块转占位文本；is_error 只在严格 `true` 时为真）；`error{error_type,message,upstream_status_code?}`；`round_end{reason}`。每项还有 `event_id,created_at`。没有会话标题/工具输出脱敏保证，导出前应检查内容；这是阅读/归档用的快照，不是可恢复备份，不含工作区文件、图片原图、私有思考、系统提示或环境变量。
 
 `session.updated_at`、事件表与账本在导出前后保持不变；同步读取一致到查询执行时点，不是冻结会话的跨轮事务。前端通过 `downloadConsoleFile` 解析文件名并读 blob 下载；模态关闭/成功保留键盘焦点（`aria-disabled` 与 `inFlight` 防重入），错误就地显示。界面在 `/sessions/:id` 的“导出记录”，不新增顶层路由。真实 Chrome 与合同测试边界见[验收报告](../verification/acceptance-report.md)顶部和 [ADR-0044](../decisions/0044-session-export.md)。
+
+## 16. 原始图片附件库（v4.32.0）
+
+`GET /api/console/attachments` 是只读的同源控制台资源列表；`DELETE /api/console/attachments/:id` 是唯一新写接口。二者要求当前控制台登录 Cookie 或同权 API Key，沿用租户当前工作区边界；写请求还经过同源来源校验。它们不是公开 Cloud 附件 API，不改变 `/api/v1/cloud/files` 上传/元数据/内容读取契约。
+
+| 项 | 契约与边界 |
+| --- | --- |
+| 查询 | `page`（1起始，默认1）、`page_size`（默认12、最大48）、`state=all|referenced|unreferenced`（默认all；其他400 `invalid_attachment_state`）、`q`（可省略；trim后≤120字符，对文件名小写字面包含，不解析 `%`/`_`/正则）。非法分页为普通400。 |
+| 200 响应 | `{data, pagination, state, q, summary}`；`pagination` 是 Console 统一形态（当前筛选后的 `total,total_pages,has_next…`）；`summary:{total,referenced,unreferenced,total_bytes}` 始终是整个当前工作区、筛选前的摘要。按 `created_at DESC,rowid DESC` 排列。无新表、无模型或计量。 |
+| 图片项 | `{id,filename,mime_type,size_bytes,width,height,sha256,created_at,content_url,state,reference_count,references,references_truncated}`。`content_url` 是既有 `/api/v1/cloud/files/<id>/content`；不返回宿主路径/storage_key。`state=referenced` 当且仅当持久引用会话数 >0；`references` 最多3个 `{session_id,title,state}`，标题缺失用既有回退名，同一会话多条引用只计一次；更多时 `references_truncated:true`。 |
+| 引用口径 | 只扫描本工作区会话的 `chat_messages.content_parts` 与 `events.type='user.message'` 的 `payload.content`，寻找 `type:'image'` 且 `source.type:'file'` 的字符串 `source.file_id`；不是文件名字符串、普通聊天文本或未发送的 Composer 草稿。会话 active/archived/deleted 的持久引用都计入；已归档/软删会话不会自动使原图可删。 |
+| DELETE 成功 | `DELETE /api/console/attachments/:id` 仅当该原图当前无引用且归属当前工作区：删除附件元数据行并尽力删除宿主 `data/attachments` 原图 blob，返回 `{id,deleted:true}`。bytes 统计为名义 `size_bytes`；删后原图链接404。不删聊天/事件/工作区 `.yangcloud/attachments` 复制件、已恢复副本或沙箱卷。 |
+| DELETE 拒绝 | 当前仍被任意持久会话引用返回409 `conflict_error` / `attachment_in_use`（即便列表刚显示可清理）；未知、格式不符或外租户附件返回404 `attachment_not_found`；匿名401、跨源403 `permission_error` / `cross_origin_forbidden`。删除后重试同一ID同样404。 |
+| 原子性与恢复 | 单机同步“检查引用→删行→unlink 原图”，不是预留锁、事务垃圾回收或跨进程协调；并发新持久引用若晚于检查，不能保证回溯保护。先删元数据、异常 unlink 可留下未索引孤儿；UI 新引用竞争收到409后重读实际状态。删原图不可恢复、不是回收站/批量清理；历史恢复点仅存工作区文件旧版本，不保存原图库。 |
+
+页面 `/attachments` 属资源导航「图片附件」，只列当前工作区原图：统计卡（全部/使用中/可清理）、文件名搜索与状态 Select、原图缩略图/规格、引用会话链接或已删除文字、仅未引用卡片的危险删除。删除成功用页内可聚焦 `role=status`，失败用 `role=alert` 并重读；移除旧全局 toast，避免过期成功回执与红色错误矛盾。网页移动端单列、操作至少44px。真实截图、41/41验收与 axe incomplete 限制见[验收报告](../verification/acceptance-report.md)顶部、[附件库架构](../architecture/attachment-library.md)与 [ADR-0056](../decisions/0056-attachment-library.md)。
 
 - **客户端约定**：类型与表格见 [前端架构](../architecture/frontend-architecture.md)。不要缓存登录会话响应或在 URL/日志记录密码；密码字段清空后再次提交，失败时保留已填内容以便修正。

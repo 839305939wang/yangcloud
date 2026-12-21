@@ -1,8 +1,9 @@
 # 路线与边界：已做到什么、还不是什么
 
-> 2026-12-22 · v4.24.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
+> 2026-12-22 · v4.25.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
 
-**当前定位（v4.24.0，2026-12-22）：** 单机自托管的 YangCloud 在每会话 Docker Runtime、控制台、可观测投递、账号安全、工作区协作、历史恢复、会话搜索、会话导出与文件下载之上，补齐工作区文件上传：Files 页可把本地文件原始字节写入当前会话的宿主发布镜像，单文件 0–32 MiB，沿用租户/路径/终端守卫；同名先 409，显式确认后整体替换并使用原子发布。它不执行文件、不作为消息附件或自动发送，也没有批量/目录/ZIP、断点续传、配额、扫描、版本或回收站；替换不可撤销，普通回合进行时镜像仍可能被后续同步覆盖，只有活跃终端一定 409，不是实时容器卷或冻结快照。真实 Chrome 36/36、自动门槛 230 项；详见[验收报告](../verification/acceptance-report.md)、[ADR-0048](../decisions/0048-workspace-file-upload.md) 与[上传架构](../architecture/workspace-file-upload.md)。
+**当前定位（v4.25.0，2026-12-22）：** 单机自托管的 YangCloud 在每会话 Docker Runtime、控制台、可观测投递、账号安全、工作区协作、历史恢复、搜索、导出、文件下载/上传之上，补上工作区文件重命名/移动：Files 可把已保存普通文件在同一工作区改名或移到已有/新子目录；默认不覆盖同名，显式危险确认后整体原子替换，缺父目录自动创建但目录自身不移动，二进制可移动且字节保留，未保存文字不会跟着移动。活跃终端 409，只改宿主发布镜像路径，不写事件/用量，不跨会话，也没有批量/撤销/回收站或回合级全局锁。同步修复共享 Button 加载后丢焦，改善冲突重试键盘操作。真实 Chrome 32/32、自动门槛 234 项；详见[验收报告](../verification/acceptance-report.md)、[ADR-0049](../decisions/0049-workspace-file-move.md) 与[移动架构](../architecture/workspace-file-move.md)。
+**v4.24.0 当时定位（历史，2026-12-22）：** 单机自托管的 YangCloud 在每会话 Docker Runtime、控制台、可观测投递、账号安全、工作区协作、历史恢复、会话搜索、会话导出与文件下载之上，补齐工作区文件上传：Files 页可把本地文件原始字节写入当前会话的宿主发布镜像，单文件 0–32 MiB，沿用租户/路径/终端守卫；同名先 409，显式确认后整体替换并使用原子发布。它不执行文件、不作为消息附件或自动发送，也没有批量/目录/ZIP、断点续传、配额、扫描、版本或回收站；替换不可撤销，普通回合进行时镜像仍可能被后续同步覆盖，只有活跃终端一定 409，不是实时容器卷或冻结快照。真实 Chrome 36/36、自动门槛 230 项；详见[验收报告](../verification/acceptance-report.md)、[ADR-0048](../decisions/0048-workspace-file-upload.md) 与[上传架构](../architecture/workspace-file-upload.md)。
 **v4.23.0 当时定位（历史，2026-12-22）：** 单机自托管的 YangCloud 在每会话 Docker Runtime、控制台、可观测投递、账号安全、工作区协作、历史恢复与会话搜索之上，补齐工作区文件完整下载：Files 页不再只提供前 128 KiB 只读预览，认证用户可取得已保存的单个文件原始字节（上限 32 MiB，含二进制），保留 Unicode 文件名并用 SHA-256 核对长报告、Unicode/CRLF 与二进制。未保存编辑不进入下载；内容来自宿主发布镜像而非冻结快照，只对活跃终端加锁，不是实时容器卷、ZIP/Range/续传或恶意文件扫描。详见[验收报告](../verification/acceptance-report.md)、[ADR-0047](../decisions/0047-workspace-file-download.md) 与[下载架构](../architecture/workspace-file-download.md)。
 **v4.22.0 当时定位（历史，2026-12-21）：** 单机自托管的 YangCloud 在每会话 Docker Runtime、控制台、可观测投递、账号安全、工作区协作、只读导出与可逆历史恢复之上，为会话列表补上当前工作区内的用户/助手文字搜索。它是受租户/状态/分页约束的宿主 SQLite 派生索引查询，不是企业搜索或模型能力升级；旧部署首次加载时补建派生表，原有事件和运行语义不变，详见[验收报告](../verification/acceptance-report.md)、[ADR-0046](../decisions/0046-session-text-search.md)与[会话文字搜索架构](../architecture/session-text-search.md)。
 **v4.21.0 当时定位（历史）：** 单机自托管的 YangCloud 在每会话 Docker Runtime、控制台、可观测投递、账号安全、工作区协作及 Agent/Skill 历史恢复之上，继续把工具权限留给运行时、把联网策略留给所选 Environment。v4.21.0 是提示词辅助的文案与写作指引修正：引导作者写角色、职责、流程、质量与交付，不生成工具参数教程或基于工具名推断“默认断网”；没有新增工具、联网搜索或权限。真实 Chrome/代表模型已验收，规则非确定性过滤，存量提示词不自动改，详见[验收报告](../verification/acceptance-report.md)、[ADR-0045](../decisions/0045-prompt-role-scope-and-connectivity.md)与[提示词辅助架构](../architecture/prompt-assist.md)。
@@ -23,7 +24,13 @@
 
 **v4.7.0 当时定位（历史）**：在已交付的可选公网 FRP HTTPS 入口上，补齐 macOS 当前用户图形登录会话的自我恢复与只读体检。 三个用户级 LaunchAgent 让 Docker → 本地 YangCloud 健康与安全姿态 → 自有 frpc → 公网同版本按顺序就绪；登录与之后每 60 秒运行自检，保留最近一次状态，失败可见并用 doctor 非零退出。它不重启 Docker、不删容器/卷/数据、不接管其他进程，不是未登录的 root 物理开机服务、HA 或长期告警；Docker 未运行的打开分支仅有模拟测试，本轮没有物理重启或停 Docker 真机验收。工程及真实数据已经迁到非受保护 canonical 目录 `~/YangCloud/yangcloud`，桌面旧路径为符号链接，安装前拒绝受保护运行目录，未关闭 SIP/TCC。v4.6.0 的 Caddy 公网 TLS 与 WSS+mTLS 控制隧道、关闭注册/Secure Cookie/HSTS 保持不变；v4.5.0 的只读进程内架构透视、v4.4.0 的未保存保护与本地文字草稿、v4.3.0 的 AI 提示词辅助仍保留。早期 §1.2 只写 v4.2 tailnet 路径，不能当作 v4.7 禁止公网入口或未配置登录自启动的事实。
 
-### 1.0 v4.24.0 工作区文件上传边界（当前）
+### 1.0 v4.25.0 工作区文件移动与加载焦点恢复边界（当前）
+
+- **可以**：Files 页对已保存普通文件点“移动”，调用受认证 `POST /api/console/files/move` 在同一会话工作区原地改名或移到已有/新子目录；新目录自动建，Unicode 路径、二进制、0 B 文件可移动。默认同名返回 409 且不改盘，明确危险确认才以 `overwrite:true` 整体替换整份目标；显式覆盖保留源可执行位。移动后仅路径关系更新、内容字节不变、旧路径不存在，树/编辑器/回执刷新。草稿先确认，移动只用已保存版本；活跃终端 409 `terminal_active`。共享 Button 在 loading 结束且没有其他控件接管焦点时还焦，改善新旧冲突确认的键盘可用性。
+- **不可以/不保证**：只改已发布宿主镜像路径，不是实时容器卷；下一次既有同步/ensure 才带入，普通回合没有全局锁。目录不移动/替换，不能跨会话复制、批量移动、备份覆盖目标、撤销/回收站或恢复历史版本；移动写元数据但不产生事件/账本或模型调用。并发无覆盖恰一位胜出，显式覆盖是最后完成者生效而非事务串行。无跨节点一致、崩溃断电测试、完整 WCAG/所有读屏或浏览器保证；未用真实模型轮次。
+- **验证边界**：新增隔离 HTTP/SQLite 测试 4 项（共 234 项），`pnpm verify` 绿、架构 153 模块/153 节点/0 环/0 违规、Vite 1926 modules。真实 Chrome 159 自建会话 1440×900/390×844 **32/32**，7 次移动响应 409,409,200,200,200,409,200（3 个预期冲突），意外错误 0；桌面和手机冲突后确认按钮回焦，第二次冲突后真实 Enter 确认。原上传回归 **36/36**。9 个 axe 状态 violations 空但 8 个各余 1 个 color-contrast incomplete，不当通过；归档 9 PNG + 2 JSON。见[验收报告](../verification/acceptance-report.md)、[ADR-0049](../decisions/0049-workspace-file-move.md) 与[移动架构](../architecture/workspace-file-move.md)。
+
+### 1.0 v4.24.0 工作区文件上传边界（历史）
 
 - **可以**：在 Files 页选中当前工作区的一个会话，点“上传文件”选择一个本地文件并指定工作区内的目标目录；经认证的 `PUT /api/console/files/upload` 把原始 `application/octet-stream` 字节写入该会话的宿主发布镜像，单文件 0–32 MiB，允许含 NUL 的二进制和 Unicode 名称，自动建立普通父目录。同名第一次返回 409 且不改原文件，再次明确确认才以 `overwrite=true` 整份替换；新建/覆盖都在同目录隐藏临时文件写完后原子发布，覆盖保留可执行位。编辑器有未保存文字先确认丢弃，取消不改编辑；成功有就地回执并选中新文件。
 - **不可以/不保证**：不执行上传内容，不将其加入聊天图片附件、自动发消息、写事件/账本或消耗模型预算；没有目录/多选/ZIP、批量、断点续传、配额、病毒扫描、文本转码、文件版本或回收站。只写已发布宿主镜像，不是实时容器卷；下一既有 ensure/同步才可能把宿主内容带入沙箱，普通回合进行时不提供全局锁，只有活跃终端一定 409 `terminal_active`。覆盖不可撤销且当时未确认的并发后来者可能再替换；不保证多文件事务、跨平台 Windows 链接语义或所有浏览器。

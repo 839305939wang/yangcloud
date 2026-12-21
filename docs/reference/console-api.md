@@ -1,6 +1,7 @@
-# 控制台 API 参考（Console API v4.24）
+# 控制台 API 参考（Console API v4.25）
 >
-> **v4.24.0（当前）**：第 7 节新增工作区文件上传 `PUT /api/console/files/upload?session_id=…&path=…[&overwrite=true]`：正文是 `application/octet-stream` 原始字节（单个文件 0–33,554,432 B，不是 JSON/Base64/multipart），写入当前工作区会话的宿主发布镜像并返回 `{session_id,path,size,overwritten}`。同名默认 409 `conflict_error` / `file_exists`，只有显式 `overwrite=true` 才整体原子替换；沿用租户、路径/符号链接保护、活跃终端 409，不执行上传内容、不写事件或用量。仍是 Console BFF 管理路由，公开 Cloud API 与聊天图片附件的契约不变；见本节第 7 项、[上传架构](../architecture/workspace-file-upload.md)与 [ADR-0048](../decisions/0048-workspace-file-upload.md)。
+> **v4.25.0（当前）**：第 7 节新增工作区文件移动 `POST /api/console/files/move`，JSON `{session_id,from,to,overwrite?}` 在当前工作区会话的已发布宿主镜像内原地改名/移动到已有或新子目录，成功 `{from,to,size,overwritten,session_id}`。普通文件最近完整路径、默认 `overwrite=false`，同名 409 `conflict_error` / `file_exists` 两端不改；显式 `overwrite=true` 才整体原子替换（保留源可执行位），并发无覆盖恰一位成功。文件目录不移动、不跨会话复制；活跃终端 409 `terminal_active`，不写事件/用量、不调模型，仍是 Console BFF。详见本节第 7 项、[移动架构](../architecture/workspace-file-move.md)与 [ADR-0049](../decisions/0049-workspace-file-move.md)。
+> **v4.24.0（历史）**：第 7 节新增工作区文件上传 `PUT /api/console/files/upload?session_id=…&path=…[&overwrite=true]`：正文是 `application/octet-stream` 原始字节（单个文件 0–33,554,432 B，不是 JSON/Base64/multipart），写入当前工作区会话的宿主发布镜像并返回 `{session_id,path,size,overwritten}`。同名默认 409 `conflict_error` / `file_exists`，只有显式 `overwrite=true` 才整体原子替换；沿用租户、路径/符号链接保护、活跃终端 409，不执行上传内容、不写事件或用量。仍是 Console BFF 管理路由，公开 Cloud API 与聊天图片附件的契约不变；见本节第 7 项、[上传架构](../architecture/workspace-file-upload.md)与 [ADR-0048](../decisions/0048-workspace-file-upload.md)。
 > **v4.23.0（历史）**：第 7 节新增 `GET /api/console/files/download?session_id=…&path=…`，只读取当前工作区该会话宿主发布镜像中单个普通文件的原始字节，返回附件（`Content-Disposition: attachment`）、`application/octet-stream`、`Content-Length`、`Cache-Control: private,no-store`，允许 0 字节、上限 32 MiB。这是只读 Console BFF 路由，不是公开 Cloud API，不创建事件/用量/账本或写工作区；普通回合仍在并发时不冻结快照。
 >
 > **v4.22.0（历史）**：会话列表 `GET /api/console/sessions?q=` 增加当前工作区消息文字匹配；原元数据搜索保留，响应中的 `matches` 只在有 `user.message` 或 `agent.message` 文本命中时出现。它是同源只读列表字段，不是额外搜索端点、写操作或 Cloud API 契约变更；算法、隔离、字段校验与限制见[会话文字搜索架构](../architecture/session-text-search.md)与 [ADR-0046](../decisions/0046-session-text-search.md)。
@@ -196,6 +197,7 @@ curl -sS -X POST "$BASE/api/console/api-keys/key_…/rotate" \
 | `GET /api/console/files/read` | 必填 `session_id,path` | 读普通文件，返回 `{session_id,path,content,size,binary,truncated}`。只读取前 131072 字节；前 4096 字节含 NUL 判为二进制并返回空 `content`；非文件/不存在/越界分别报错。 |
 | `GET /api/console/files/download` | 必填 `session_id,path` | 从已发布镜像读取单个普通文件并流式返回原始字节；成功 `200`、`application/octet-stream`、`Content-Length`、`Content-Disposition: attachment`（ASCII fallback + RFC 5987 UTF-8 `filename*`）、`Cache-Control: private,no-store`、`X-YangCloud-Download-Max-Bytes: 33554432`。单文件上限 32 MiB；0 字节可下载；文件过大 413 `invalid_request_error` / `code: file_too_large`，非文件 400 `not_a_file`；路径校验同本节说明；会话跨租户/未知/软删 404，活动终端 409 `conflict_error` / `code: terminal_active`。无 ZIP、续传、扫描或历史，不写业务状态。 |
 | `PUT /api/console/files/upload` | 查询必填 `session_id,path`；可选 `overwrite` 仅 `true`/`false`（默认 false）。正文为 `application/octet-stream` 原始字节（可带媒体类型参数），无 JSON 包装。 | 写当前会话已发布宿主镜像的单个普通文件，0 字节合法，上限 33,554,432 B；自动创建父目录（不能是文件或符号链接）。成功 200 `{session_id,path,size,overwritten}`，`path` 为归一后相对路径。媒体类型缺失或不符 415 `unsupported_media_type`；声明或实际超限 413 `invalid_request_error` / `file_too_large`；参数非法 400 `invalid_overwrite`、`invalid_upload_body`、`invalid_path` 等；已有目标且未确认覆盖 409 `conflict_error` / `file_exists`，目标不是普通文件 400 `not_a_file`；会话跨租户/未知/软删 404，活动终端 409 `terminal_active`。覆盖前整份替换且不可撤销，不写事件/用量、不执行/不自动发送；见上行边界。 |
+| `POST /api/console/files/move` | JSON 必填 `session_id,from,to` 字符串；`overwrite` 可选布尔（缺省 false，仅接受布尔，不接受字符串） | 在当前会话已发布宿主镜像中重命名/移动一个已保存普通文件。`from`/`to` 可带工作区相对或可规范化的 `/data/...`、`/workspace/...` 前缀；成功 200 `{from,to,size,overwritten,session_id}`，前两者为归一后相对路径。缺父目录递归创建；不存在或非普通源 404 `file_not_found` / 400 `not_a_file`，原路径等于新路径 400 `same_path`。目标占名默认 409 `conflict_error` / `file_exists`，目录/特殊文件占位不能覆盖 `destination_not_file`；只有明确 `overwrite:true` 才用原子 rename 整份替换普通目标并保留源可执行位。无效路径 400 `invalid_path`、非法覆盖值 400 `invalid_overwrite`；未知/跨租户/软删会话 404，活跃终端 409 `terminal_active`。不移动目录、不跨会话复制、不写事件/用量、不触发模型；无历史、撤销或覆盖备份。 |
 | `POST /api/console/files/write` | `session_id,path,content` | 将 `content` 当字符串写入镜像（缺省为空串），缺目录会创建；返回 `{session_id,path,size}`。 |
 | `POST /api/console/files/delete` | `session_id,path` | 删除文件或目录，不允许删除工作区根；返回 `{deleted:true,path}`（回显请求路径）。 |
 
@@ -203,6 +205,8 @@ curl -sS -X POST "$BASE/api/console/api-keys/key_…/rotate" \
 - 若该会话当前有活动控制台终端，这组接口返回 `409 conflict_error`、`code: "terminal_active"`，提示先关闭终端，避免覆盖未同步的工作区。它不会因 Agent 轮正在运行而自动拒绝；调用者需理解此时镜像可能过期。
 - 下载的字节来自宿主发布镜像而非实时容器；普通回合中并发修改/投影可能导致文件变化，Content-Length 来自初始 stat，下载未对普通回合冻结快照，仅活跃控制台终端触发 409。控制台下载已保存版本，不发送编辑区未保存草稿；预览仍只读前 128 KiB。
 - 上传先独占写入同目录隐藏临时文件，再发布：新建以硬链接原子出现，并发新建只有一位胜者（其余 409）；已有普通文件仅在 `overwrite=true` 时用重命名整体替换，保留可执行位。一次只保证一个文件完整，不保证多文件/目录事务，不扫描或执行内容；同名确认针对当时看到的普通文件，没有版本锁。
+- 移动/重命名只接受普通文件；原路径必须是已有的普通文件，不能是目录或工作区根，新路径必须完整且不能以斜杠结尾。路径校验/符号链接与租户同本节；缺父目录递归创建。目标是否有文件在提交时判断：占位目录/特殊文件返回 409 `destination_not_file`，不删除或替换它；普通同名默认 409 `file_exists` 且两端不改，必须明确 `overwrite=true` 才替换。显式覆盖是一次原子 `rename`，整份替换且不可恢复，保留源 inode 与可执行位，不跟随符号链接；没有备份或版本锁。
+- 无覆盖移动先在目标以原子硬链接发布（存在即 EEXIST，不会覆盖并发赢家），再移除旧名；若移除旧名失败会尝试撤回新链接，失败则保留原错误。并发无覆盖恰一位成功，显式覆盖是最后一个完成者生效，不是多文件事务。成功只改变路径关系，内容/字节/大小不变（`size` 回显源大小），不写事件、用量、会话更新时间或调用模型；允许二进制与 0 字节。活跃终端 409，普通回合进行中仍不冻结镜像，只对宿主发布镜像生效；下一次既有 ensure/同步才带入运行卷。
 - 会话必须属于当前工作区；跨租户 ID 不可用。此接口不是通用宿主文件浏览器，也不是沙箱运行时命令执行入口。
 
 ```bash
@@ -211,6 +215,9 @@ curl -sS -b cookies.txt "$BASE/api/console/files/read?session_id=sess_<id>&path=
 # 上传本地文件为原始字节（-T/--data-binary 保留原内容；同名默认 409，确认后追加 overwrite=true）
 curl -sS -b cookies.txt -X PUT --data-binary @./summary.md -H 'Content-Type: application/octet-stream' \
   "$BASE/api/console/files/upload?session_id=sess_<id>&path=notes%2Fsummary.md"
+# 重命名/移动已保存文件（默认同名 409；只有明确覆盖才在 JSON 传 overwrite:true）
+curl -sS -b cookies.txt -X POST "$BASE/api/console/files/move" -H 'Content-Type: application/json' \
+  -d '{"session_id":"sess_<id>","from":"notes/old.md","to":"archive/new.md"}'
 # 下载已保存原文件（-OJ 会依据响应 Content-Disposition 命名；包含中文的路径请正确 URL 编码）
 curl -sS -b cookies.txt -OJ "$BASE/api/console/files/download?session_id=sess_<id>&path=reports%2Fsummary.md"
 curl -sS -b cookies.txt -X POST "$BASE/api/console/files/write" -H 'Content-Type: application/json' \

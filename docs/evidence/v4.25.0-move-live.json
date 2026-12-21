@@ -1,0 +1,656 @@
+{
+  "format": "yangcloud.test-evidence-summary",
+  "version": 1,
+  "productVersion": "4.25.0",
+  "capturedAt": "2026-12-21T18:14:12.102Z",
+  "source": {
+    "kind": "real-local-browser",
+    "endpoint": "http://127.0.0.1:4310/files",
+    "browser": "Chrome/159.0.8154.110"
+  },
+  "privacy": {
+    "identifiers": false,
+    "credentials": false,
+    "unrelatedProductionConversations": false,
+    "note": "本轮自建的 QA 会话、目录和文件是浏览器验收及截图的唯一业务素材。归档不含会话 ID、请求 URL/query、Cookie、令牌或原始响应；自写文件名、文本、哈希与界面观测保留。原始 QA 结果及中间截图仅在仓库外本地保留。"
+  },
+  "summary": {
+    "checks": 32,
+    "passed": 32,
+    "failed": 0,
+    "moveResponses": 7,
+    "responseStatuses": [
+      409,
+      409,
+      200,
+      200,
+      200,
+      409,
+      200
+    ],
+    "expected409NetworkLogEntries": 3,
+    "unexpectedBrowserErrors": 0,
+    "cleanupStatus": 200,
+    "archivedScreenshots": 9
+  },
+  "checks": {
+    "desktop.fixtureAndVersionVisible": true,
+    "desktop.sourceSelectedAndMoveActionAvailable": true,
+    "desktop.dialogPrepopulatesPathAndExplainsMove": true,
+    "desktop.escapeOnUntouchedDialogClosesWithoutMove": true,
+    "desktop.conflictNeedsExplicitDangerConfirmationAndLeavesBothFilesUntouched": true,
+    "desktop.conflictRestoresFocusToDestructiveAction": true,
+    "desktop.conflictLeavesSourceAndTargetOnDiskUnchanged": true,
+    "desktop.editingPathClearsConflictWithoutRequest": true,
+    "desktop.secondConflictRestoresFocusToDestructiveAction": true,
+    "desktop.secondSubmitStillConflictsUntilExplicitConfirmation": true,
+    "desktop.explicitOverwriteMovesSourceBytesAndRefreshesEditor": true,
+    "desktop.firstMoveUsedOne409PerSubmitThenOne200": true,
+    "desktop.dirtyGuardExplainsMoveUsesSavedFileOnly": true,
+    "desktop.dirtyConfirmRestoresSavedDraftBeforeOpeningMove": true,
+    "desktop.renameIntoNewParentLeavesDirtyEditsBehind": true,
+    "desktop.movedDraftDidNotCarryUnsavedText": true,
+    "desktop.renameWasFourthAndFinalDesktopResponse200": true,
+    "desktop.binarySeedHasNoTextEditor": true,
+    "desktop.binaryCanOpenMoveWithSameSavedPath": true,
+    "desktop.binaryMovePreservesEveryByteAndPreviewBoundary": true,
+    "desktop.finalResponseSequence": true,
+    "mobile.headerActionsStayVisibleTouchSizedWithoutOuterOverflow": true,
+    "mobile.moveDialogFitsViewportBeforeEditing": true,
+    "mobile.conflictRestoresFocusInsideDialog": true,
+    "mobile.conflictWrapsInsideDialogAndKeepsBothFilesUntouched": true,
+    "mobile.conflictSubmitWas409": true,
+    "mobile.confirmOverwritesAndShowsContainedWrappedSuccessNotice": true,
+    "network.finalExpectedResponseSequence": true,
+    "workspace.noTemporaryFilesRemain": true,
+    "axe.noAutomatedViolationsAnyState": true,
+    "axe.allStatesRecorded": true,
+    "browser.noUnexpectedErrors": true
+  },
+  "observations": {
+    "desktop": {
+      "sidebar": "v4.25.0",
+      "title": "YangCloud · Cloud Agents",
+      "moveButtonBeforeSelectingFile": false,
+      "actions": [
+        "下载",
+        "保存",
+        "移动"
+      ],
+      "selectedPath": "/data v425-qa/验收 目录/季度 计划.txt",
+      "info": "文本文件\n87 B"
+    },
+    "dialog": {
+      "title": "重命名或移动文件",
+      "subtitle": "在 v4.23.0 工作区下载 · 真实验收 的工作区内选择新位置。",
+      "currentPath": "/data/v425-qa/验收 目录/季度 计划.txt",
+      "inputValue": "v425-qa/验收 目录/季度 计划.txt",
+      "inputFocused": true,
+      "inputLabel": "新路径 *",
+      "describedByMatches": true,
+      "hint": "输入完整的新路径，也可只修改文件名。相对于 /data；不存在的子目录会自动创建。",
+      "note": "移动只改变文件在工作区内的路径，不会修改内容。活跃终端正在使用工作区时不能移动；操作完成后，旧路径不再指向这个文件。",
+      "actions": [
+        {
+          "text": "取消",
+          "disabled": false,
+          "variant": "btn btn-ghost btn-md"
+        },
+        {
+          "text": "移动文件",
+          "disabled": true,
+          "variant": "btn btn-primary btn-md"
+        }
+      ],
+      "desktopModalRect": {
+        "x": 415,
+        "y": 249,
+        "right": 1025,
+        "bottom": 651,
+        "width": 610,
+        "height": 403,
+        "scrollWidth": 608,
+        "clientWidth": 608,
+        "scrollHeight": 401,
+        "clientHeight": 401
+      },
+      "escapeOnUntouchedClosesWithoutRequest": true
+    },
+    "firstConflict": {
+      "text": "新位置已有同名文件\n\nv425-qa/验收 目录/归档 目录/年度 总结.txt 已存在。继续会以当前文件的原始内容完整替换它；当前文件将使用新路径，目标位置原有的内容无法恢复。也可以修改新路径或取消。",
+      "actions": [
+        {
+          "text": "取消",
+          "disabled": false,
+          "variant": "btn btn-ghost btn-md"
+        },
+        {
+          "text": "确认替换并移动",
+          "disabled": false,
+          "variant": "btn btn-danger btn-md"
+        }
+      ],
+      "desktopModalRect": {
+        "x": 415,
+        "y": 196,
+        "right": 1025,
+        "bottom": 704,
+        "width": 610,
+        "height": 508,
+        "scrollWidth": 608,
+        "clientWidth": 608,
+        "scrollHeight": 506,
+        "clientHeight": 506
+      },
+      "sourceBytesStill": 87,
+      "targetBytesStill": 86,
+      "statusAfterFirstSubmit": [
+        409
+      ],
+      "responseAfterEditingPath": 1,
+      "statusAfterSecondSubmit": [
+        409,
+        409
+      ],
+      "focusAfterFirstConflict": {
+        "focusTag": "BUTTON",
+        "focusText": "确认替换并移动",
+        "focusInsideDialog": true
+      },
+      "focusAfterSecondConflict": {
+        "focusTag": "BUTTON",
+        "focusText": "确认替换并移动",
+        "focusInsideDialog": true
+      }
+    },
+    "overwrite": {
+      "notice": "已替换并移动 v425-qa/验收 目录/季度 计划.txt → v425-qa/验收 目录/归档 目录/年度 总结.txt（87 B）",
+      "path": "/data v425-qa/验收 目录/归档 目录/年度 总结.txt",
+      "info": "文本文件\n87 B",
+      "pill": "已保存",
+      "sourceRemoved": true,
+      "destBytes": 87,
+      "desktopStatuses": [
+        409,
+        409,
+        200
+      ]
+    },
+    "dirtyGuard": {
+      "title": "放弃未保存的修改？",
+      "text": "放弃未保存的修改？\n当前文件 v425-qa/验收 目录/重命名 手记.txt 的修改尚未保存。确认后会还原这些未保存的编辑并打开移动窗口；移动只改变已保存文件的路径，不包含编辑器里的内容。\n取消\n放弃修改并移动",
+      "actions": [
+        "取消",
+        "放弃修改并移动"
+      ],
+      "restoredPill": "已保存",
+      "restoredMoveInputFocused": true,
+      "restoredMoveInputValue": "v425-qa/验收 目录/重命名 手记.txt"
+    },
+    "renameIntoNewParent": {
+      "notice": "已移动 v425-qa/验收 目录/重命名 手记.txt → v425-qa/验收 目录/已处理/重命名 手记.txt（47 B）",
+      "path": "/data v425-qa/验收 目录/已处理/重命名 手记.txt",
+      "info": "文本文件\n47 B",
+      "pill": "已保存",
+      "oldPathExists": false,
+      "bytesOnDisk": 47,
+      "sha256": "6b624010eef6901769ef22e0c7b9cfd5be7473beb8c81c46296e2c153632b5e5",
+      "statuses": [
+        409,
+        409,
+        200,
+        200
+      ]
+    },
+    "binary": {
+      "notice": "已移动 v425-qa/验收 目录/binary-seed.bin → v425-qa/验收 目录/归档 二进制/移动后的样本.bin（4.0 KB）",
+      "path": "/data v425-qa/验收 目录/归档 二进制/移动后的样本.bin",
+      "info": "二进制文件\n4.0 KB\n不支持在线编辑，可下载原始文件",
+      "binaryTitle": "二进制文件不支持在线预览",
+      "hasTextarea": false,
+      "originalBytes": 4096,
+      "sha256": "b2fa26a6082513d5c78df063faf8bf1bd6a9b36f6c9c2eb91a0b5af73b8f092a"
+    },
+    "files": [
+      {
+        "path": "v425-qa/验收 目录/季度 计划.txt",
+        "startingBytes": 87,
+        "startingSha256": "d22d8b7e2fd1b1d0e98aac3e6f481100e1762c70deb1c1f54441fe50f1f53ac7"
+      },
+      {
+        "path": "v425-qa/验收 目录/归档 目录/年度 总结.txt",
+        "startingBytes": 86,
+        "startingSha256": "45919fdcf5c910b87a397ac8e79ab38672ece3b8599276584b8c2d9680b2ee4f"
+      },
+      {
+        "path": "v425-qa/验收 目录/重命名 手记.txt",
+        "startingBytes": 47,
+        "startingSha256": "6b624010eef6901769ef22e0c7b9cfd5be7473beb8c81c46296e2c153632b5e5"
+      },
+      {
+        "path": "v425-qa/验收 目录/binary-seed.bin",
+        "startingBytes": 4096,
+        "startingSha256": "b2fa26a6082513d5c78df063faf8bf1bd6a9b36f6c9c2eb91a0b5af73b8f092a"
+      },
+      {
+        "path": "v425-qa/验收 目录/mobile-source.txt",
+        "startingBytes": 67,
+        "startingSha256": "3de90de2c056ea5ba64a98d7c2f57ee44a7465bef1cab96affbc7f3f9b112ea5"
+      },
+      {
+        "path": "v425-qa/验收 目录/mobile-dest.txt",
+        "startingBytes": 34,
+        "startingSha256": "dd6af835622c8419e8c05f54f544d80d32a167c3c3b3f7b8f4ba73c41eebceb9"
+      },
+      {
+        "path": "/data v425-qa/验收 目录/已处理/重命名 手记.txt",
+        "finalBytes": 47,
+        "sha256": "6b624010eef6901769ef22e0c7b9cfd5be7473beb8c81c46296e2c153632b5e5"
+      },
+      {
+        "path": "/data v425-qa/验收 目录/归档 二进制/移动后的样本.bin",
+        "finalBytes": 4096,
+        "sha256": "b2fa26a6082513d5c78df063faf8bf1bd6a9b36f6c9c2eb91a0b5af73b8f092a"
+      }
+    ],
+    "temporaryFilesAfterRun": [],
+    "mobile": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentAndBodyScrollWidth": 390,
+      "actionsBefore": [
+        {
+          "text": "下载",
+          "box": {
+            "x": 84,
+            "y": 642,
+            "right": 151,
+            "bottom": 686,
+            "width": 68,
+            "height": 44,
+            "scrollWidth": 66,
+            "clientWidth": 66
+          }
+        },
+        {
+          "text": "保存",
+          "box": {
+            "x": 156,
+            "y": 642,
+            "right": 224,
+            "bottom": 686,
+            "width": 68,
+            "height": 44,
+            "scrollWidth": 66,
+            "clientWidth": 66
+          }
+        },
+        {
+          "text": "移动",
+          "box": {
+            "x": 229,
+            "y": 642,
+            "right": 297,
+            "bottom": 686,
+            "width": 68,
+            "height": 44,
+            "scrollWidth": 66,
+            "clientWidth": 66
+          }
+        },
+        {
+          "text": "删除文件",
+          "box": {
+            "x": 302,
+            "y": 642,
+            "right": 346,
+            "bottom": 686,
+            "width": 44,
+            "height": 44,
+            "scrollWidth": 44,
+            "clientWidth": 44
+          }
+        }
+      ],
+      "readyModal": {
+        "x": 12,
+        "y": 183,
+        "right": 378,
+        "bottom": 661,
+        "width": 366,
+        "height": 479,
+        "scrollWidth": 364,
+        "clientWidth": 364,
+        "scrollHeight": 477,
+        "clientHeight": 477
+      },
+      "readyForm": {
+        "x": 31,
+        "y": 293,
+        "right": 359,
+        "bottom": 570,
+        "width": 328,
+        "height": 277,
+        "scrollWidth": 328,
+        "clientWidth": 328,
+        "scrollHeight": 277,
+        "clientHeight": 277
+      },
+      "readyButtons": [
+        {
+          "text": "取消",
+          "disabled": false,
+          "box": {
+            "x": 211,
+            "y": 601,
+            "right": 268,
+            "bottom": 645,
+            "width": 57,
+            "height": 44,
+            "scrollWidth": 55,
+            "clientWidth": 55,
+            "scrollHeight": 42,
+            "clientHeight": 42
+          }
+        },
+        {
+          "text": "移动文件",
+          "disabled": true,
+          "box": {
+            "x": 276,
+            "y": 601,
+            "right": 359,
+            "bottom": 645,
+            "width": 83,
+            "height": 44,
+            "scrollWidth": 81,
+            "clientWidth": 81,
+            "scrollHeight": 42,
+            "clientHeight": 42
+          }
+        }
+      ],
+      "conflictModal": {
+        "x": 12,
+        "y": 111,
+        "right": 378,
+        "bottom": 733,
+        "width": 366,
+        "height": 621,
+        "scrollWidth": 364,
+        "clientWidth": 364,
+        "scrollHeight": 619,
+        "clientHeight": 619
+      },
+      "conflictAlert": {
+        "x": 31,
+        "y": 442,
+        "right": 359,
+        "bottom": 570,
+        "width": 328,
+        "height": 128,
+        "scrollWidth": 326,
+        "clientWidth": 326,
+        "scrollHeight": 126,
+        "clientHeight": 126
+      },
+      "conflictText": "新位置已有同名文件\n\nv425-qa/验收 目录/mobile-dest.txt 已存在。继续会以当前文件的原始内容完整替换它；当前文件将使用新路径，目标位置原有的内容无法恢复。也可以修改新路径或取消。",
+      "conflictButtons": [
+        {
+          "text": "取消",
+          "variant": "btn btn-ghost btn-md",
+          "box": {
+            "x": 172,
+            "y": 673,
+            "right": 230,
+            "bottom": 717,
+            "width": 57,
+            "height": 44,
+            "scrollWidth": 55,
+            "clientWidth": 55,
+            "scrollHeight": 42,
+            "clientHeight": 42
+          }
+        },
+        {
+          "text": "确认替换并移动",
+          "variant": "btn btn-danger btn-md",
+          "box": {
+            "x": 238,
+            "y": 673,
+            "right": 359,
+            "bottom": 717,
+            "width": 121,
+            "height": 44,
+            "scrollWidth": 119,
+            "clientWidth": 119,
+            "scrollHeight": 42,
+            "clientHeight": 42
+          }
+        }
+      ],
+      "conflictFocus": {
+        "focusTag": "BUTTON",
+        "focusText": "确认替换并移动",
+        "focusInsideDialog": true
+      },
+      "successNotice": {
+        "x": 29,
+        "y": 394,
+        "right": 361,
+        "bottom": 449,
+        "width": 332,
+        "height": 55,
+        "scrollWidth": 330,
+        "clientWidth": 330,
+        "text": "已替换并移动 v425-qa/验收 目录/mobile-source.txt → v425-qa/验收 目录/mobile-dest.txt（67 B）"
+      },
+      "successPath": "/data v425-qa/验收 目录/mobile-dest.txt",
+      "successPill": "已保存",
+      "oldPathExists": false,
+      "hostSha256": "3de90de2c056ea5ba64a98d7c2f57ee44a7465bef1cab96affbc7f3f9b112ea5",
+      "actionsAfter": [
+        {
+          "text": "下载",
+          "box": {
+            "x": 84,
+            "y": 300,
+            "right": 151,
+            "bottom": 344,
+            "width": 68,
+            "height": 44,
+            "scrollWidth": 66,
+            "clientWidth": 66
+          }
+        },
+        {
+          "text": "保存",
+          "box": {
+            "x": 156,
+            "y": 300,
+            "right": 224,
+            "bottom": 344,
+            "width": 68,
+            "height": 44,
+            "scrollWidth": 66,
+            "clientWidth": 66
+          }
+        },
+        {
+          "text": "移动",
+          "box": {
+            "x": 229,
+            "y": 300,
+            "right": 297,
+            "bottom": 344,
+            "width": 68,
+            "height": 44,
+            "scrollWidth": 66,
+            "clientWidth": 66
+          }
+        },
+        {
+          "text": "删除文件",
+          "box": {
+            "x": 302,
+            "y": 300,
+            "right": 346,
+            "bottom": 344,
+            "width": 44,
+            "height": 44,
+            "scrollWidth": 44,
+            "clientWidth": 44
+          }
+        }
+      ]
+    },
+    "network": {
+      "statusSequence": [
+        409,
+        409,
+        200,
+        200,
+        200,
+        409,
+        200
+      ],
+      "beforeFinal": [
+        409,
+        409,
+        200,
+        200,
+        200
+      ],
+      "expected409NetworkLogEntries": 3,
+      "unexpectedBrowserErrors": 0
+    }
+  },
+  "axe": {
+    "move.desktop.ready": {
+      "violations": 0,
+      "passes": 32,
+      "incomplete": 1,
+      "incompleteRuleIds": [
+        "color-contrast"
+      ],
+      "inapplicable": 57
+    },
+    "move.desktop.conflict": {
+      "violations": 0,
+      "passes": 32,
+      "incomplete": 1,
+      "incompleteRuleIds": [
+        "color-contrast"
+      ],
+      "inapplicable": 57
+    },
+    "move.desktop.overwritten": {
+      "violations": 0,
+      "passes": 38,
+      "incomplete": 1,
+      "incompleteRuleIds": [
+        "color-contrast"
+      ],
+      "inapplicable": 51
+    },
+    "move.desktop.dirtyConfirm": {
+      "violations": 0,
+      "passes": 28,
+      "incomplete": 1,
+      "incompleteRuleIds": [
+        "color-contrast"
+      ],
+      "inapplicable": 61
+    },
+    "move.desktop.renamed": {
+      "violations": 0,
+      "passes": 38,
+      "incomplete": 1,
+      "incompleteRuleIds": [
+        "color-contrast"
+      ],
+      "inapplicable": 51
+    },
+    "move.desktop.binary": {
+      "violations": 0,
+      "passes": 38,
+      "incomplete": 1,
+      "incompleteRuleIds": [
+        "color-contrast"
+      ],
+      "inapplicable": 51
+    },
+    "move.mobile.ready": {
+      "violations": 0,
+      "passes": 32,
+      "incomplete": 1,
+      "incompleteRuleIds": [
+        "color-contrast"
+      ],
+      "inapplicable": 57
+    },
+    "move.mobile.conflict": {
+      "violations": 0,
+      "passes": 32,
+      "incomplete": 1,
+      "incompleteRuleIds": [
+        "color-contrast"
+      ],
+      "inapplicable": 57
+    },
+    "move.mobile.success": {
+      "violations": 0,
+      "passes": 38,
+      "incomplete": 0,
+      "incompleteRuleIds": [],
+      "inapplicable": 51
+    }
+  },
+  "archivedScreenshots": [
+    {
+      "path": "v4.25.0-move-desktop-ready.png",
+      "bytes": 225114
+    },
+    {
+      "path": "v4.25.0-move-desktop-conflict.png",
+      "bytes": 245774
+    },
+    {
+      "path": "v4.25.0-move-desktop-overwritten.png",
+      "bytes": 166835
+    },
+    {
+      "path": "v4.25.0-move-desktop-dirty-confirm.png",
+      "bytes": 211972
+    },
+    {
+      "path": "v4.25.0-move-desktop-renamed.png",
+      "bytes": 161998
+    },
+    {
+      "path": "v4.25.0-move-desktop-binary.png",
+      "bytes": 174652
+    },
+    {
+      "path": "v4.25.0-move-mobile-ready.png",
+      "bytes": 77031
+    },
+    {
+      "path": "v4.25.0-move-mobile-conflict.png",
+      "bytes": 90432
+    },
+    {
+      "path": "v4.25.0-move-mobile-success.png",
+      "bytes": 52185
+    }
+  ],
+  "limits": [
+    "真实本机 Chrome 159.0.8154.110 的 1440×900 与 390×844 两视口；非跨浏览器矩阵或人工读屏测试。",
+    "仅针对本轮自建 QA 会话与文件，未调用模型或验证模型输出。",
+    "axe 无自动违规不是 WCAG 合规认证；各状态仍报告 color-contrast incomplete，未人工清除，不计为通过。",
+    "不验证超过 32 MiB 的移动、跨卷、灾难恢复或并发移动竞态。",
+    "原始观测仅保存在本地 .research；本摘要去除了会话 ID 与原始 URL。"
+  ]
+}

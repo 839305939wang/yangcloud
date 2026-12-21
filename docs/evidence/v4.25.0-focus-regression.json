@@ -1,0 +1,159 @@
+{
+  "format": "yangcloud.test-evidence-summary",
+  "version": 1,
+  "productVersion": "4.25.0",
+  "capturedAt": "2026-12-21T18:14:42.870Z",
+  "source": {
+    "kind": "real-local-browser",
+    "endpoint": "http://127.0.0.1:4310/files",
+    "browser": "Chrome/159.0.8154.110"
+  },
+  "privacy": {
+    "identifiers": false,
+    "credentials": false,
+    "unrelatedProductionConversations": false,
+    "note": "真实浏览器回归复用自建 QA 会话与文件；仅保留焦点位置聚合、检查布尔值及非敏感计数，不含会话 ID、文件名、原始观测、URL/query、Cookie 或原始响应。"
+  },
+  "summary": {
+    "checks": 36,
+    "passed": 36,
+    "failed": 0,
+    "uploadResponses": [
+      200,
+      409,
+      200,
+      200,
+      200,
+      200,
+      409,
+      200
+    ],
+    "expected409NetworkLogEntries": 2,
+    "unexpectedBrowserErrors": 0,
+    "cleanupStatus": 200,
+    "sanitizedNewScreenshots": 0
+  },
+  "checks": {
+    "desktop.fixtureAndVersionVisible": true,
+    "dialog.initialStateAndFileAccessible": true,
+    "dialog.readyShowsSelectedFileTargetAndEnabledAction": true,
+    "upload.firstWritesExactBytesAndShowsPreservedText": true,
+    "upload.firstHostFileByteIdentical": true,
+    "temporaryFilesNoneAfterFirstUpload": true,
+    "dialog.dirtyGuardExplainsUploadDiscardsEditsAndUsesOnlyChosenFile": true,
+    "dialog.confirmRestoresOriginalThenOpensCleanUploadAtCurrentDirectory": true,
+    "dialog.sameNameReplacementIsASelectionUntilSubmitted": true,
+    "conflict.requiresExplicitOverwriteWithoutChangingDisk": true,
+    "conflict.diskStillHasOriginalBytes": true,
+    "conflict.uploadResponseWas409": true,
+    "overwrite.replacesFileOnceAndEditorMatchesNewBytes": true,
+    "overwrite.hostContainsOnlyReplacementBytes": true,
+    "temporariesNoneAfterOverwrite": true,
+    "binary.readyPreviewAndTarget": true,
+    "binary.uploadAcceptsNulBytesAndExplainsNoEditing": true,
+    "binary.hostByteIdenticalToOriginal": true,
+    "network.desktopUsedSixExpectedResponses": true,
+    "limit.oversizeIsRejectedInBrowserBeforeAnyRequest": true,
+    "limit.clickingStillOversizeDoesNotSendRequestOrCloseDialog": true,
+    "selection.changingFileClearsStaleOversizeError": true,
+    "empty.zeroByteFileUploadsAndIsEditable": true,
+    "unicode.previewKeepsFilenameSpacesAndCharacters": true,
+    "unicode.uploadPreservesFilenameAndContent": true,
+    "unicode.hostFilenameAndOriginalBytes": true,
+    "network.desktopUsedSixExpectedResponsesFinal": true,
+    "workspace.noTemporaryUploadFilesRemain": true,
+    "mobile.dialogFitsViewportBeforeInput": true,
+    "mobile.readyShowsNoHorizontalOverflowInDialog": true,
+    "mobile.conflictFitsWithoutOuterOrDialogOverflowAndActionsAreTouchSized": true,
+    "mobile.overwriteSucceedsAndSuccessNoticeWrapsInsideViewport": true,
+    "mobile.hostFileStillExactAfterMobileOverwrite": true,
+    "network.finalExpectedResponseSequence": true,
+    "axe.noAutomatedViolationsAnyState": true,
+    "browser.noUnexpectedErrors": true
+  },
+  "observations": {
+    "focusStates": {
+      "uploadInitial": {
+        "focusedTag": "INPUT",
+        "focusInsideDialog": true
+      },
+      "uploadReady": {
+        "focusedTag": "INPUT",
+        "focusInsideDialog": true
+      },
+      "dirtyConfirm": {
+        "focusedTag": "BUTTON",
+        "focusInsideDialog": true
+      },
+      "uploadConflict": {
+        "focusedTag": "BUTTON",
+        "focusInsideDialog": true
+      },
+      "oversize": {
+        "focusedTag": "INPUT",
+        "focusInsideDialog": true
+      },
+      "mobileInitial": {
+        "focusedTag": "INPUT",
+        "focusInsideDialog": true
+      },
+      "mobileReady": {
+        "focusedTag": "INPUT",
+        "focusInsideDialog": true
+      },
+      "mobileConflict": {
+        "focusedTag": "BUTTON",
+        "focusInsideDialog": true
+      }
+    },
+    "regressionAssertion": "与修复前同一真实上传流程比较：点击确认后请求返回409，焦点从BODY回到对话框内BUTTON，而不是离开模态；桌面与手机各一次。"
+  },
+  "axe": {
+    "upload.desktop.ready": {
+      "violations": 0,
+      "passes": 31,
+      "incomplete": 1,
+      "inapplicable": 58
+    },
+    "upload.desktop.success": {
+      "violations": 0,
+      "passes": 38,
+      "incomplete": 1,
+      "inapplicable": 51
+    },
+    "upload.desktop.dirtyConfirm": {
+      "violations": 0,
+      "passes": 28,
+      "incomplete": 1,
+      "inapplicable": 61
+    },
+    "upload.desktop.conflict": {
+      "violations": 0,
+      "passes": 31,
+      "incomplete": 1,
+      "inapplicable": 58
+    },
+    "upload.desktop.binary": {
+      "violations": 0,
+      "passes": 38,
+      "incomplete": 1,
+      "inapplicable": 51
+    },
+    "upload.mobile.conflict": {
+      "violations": 0,
+      "passes": 31,
+      "incomplete": 1,
+      "inapplicable": 58
+    },
+    "upload.mobile.success": {
+      "violations": 0,
+      "passes": 38,
+      "incomplete": 0,
+      "inapplicable": 51
+    }
+  },
+  "limits": [
+    "既有上传功能回归36/36；不是另一轮新增的证据截图，也不替代移动流程32项验收。",
+    "axe incomplete 未计入通过；不构成 WCAG 认证。"
+  ]
+}

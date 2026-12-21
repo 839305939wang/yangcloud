@@ -40,6 +40,11 @@ export function uploadConsoleFile(sessionId: string, targetPath: string, file: F
 }
 
 
+export type ConsoleMoveResult = { from: string; to: string; size: number; overwritten: boolean; session_id: string };
+export function moveConsoleFile(sessionId: string, from: string, to: string, overwrite = false): Promise<ConsoleMoveResult> {
+  return consoleApi<ConsoleMoveResult>('/files/move', { method: 'POST', body: { session_id: sessionId, from, to, overwrite } });
+}
+
 export type ConsoleDownloadResult = { filename: string; bytes: number; items: number | null };
 
 function downloadFilename(disposition: string | null, fallback: string): string {

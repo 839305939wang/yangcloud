@@ -9,6 +9,7 @@ import { findSession } from '../../services/session-service.ts';
 import { hasActiveTerminal } from '../../terminal-service.ts';
 import { isWorkspaceDownloadWithinLimit, workspaceDownloadContentDisposition, WORKSPACE_DOWNLOAD_MAX_BYTES } from '../../workspace-download.ts';
 import { WORKSPACE_UPLOAD_MAX_BYTES, isWorkspaceUploadWithinLimit, uploadWorkspaceFile } from '../../workspace-upload.ts';
+import { moveWorkspaceFile } from '../../workspace-move.ts';
 
 /** The Files console reads/writes the host mirror, which is only published at a turn/terminal boundary. */
 function assertWorkspaceMirrorIdle(sessionId: string): void {
@@ -88,6 +89,14 @@ router.put('/files/upload', validateUploadRequest, checkDeclaredUploadSize, pars
   if (!isWorkspaceUploadWithinLimit(bytes.length)) throw err(413, '文件超过控制台单文件上传上限（32 MiB），未写入工作区。', 'invalid_request_error', 'file_too_large');
   const r = uploadWorkspaceFile(sid, fp, bytes, { overwrite: overwriteRaw === 'true' });
   res.json({ ...r, session_id: sid });
+});
+router.post('/files/move', (req, res) => {
+  const b = B(req); if (!b.session_id || !b.from || !b.to) throw err(400, '缺少 session_id、from 或 to。');
+  if (typeof b.from !== 'string' || typeof b.to !== 'string') throw err(400, 'from 和 to 必须是文件路径字符串。');
+  if (b.overwrite !== undefined && typeof b.overwrite !== 'boolean') throw err(400, 'overwrite 只能为 true 或 false。', 'invalid_request_error', 'invalid_overwrite');
+  findSession(b.session_id); assertWorkspaceMirrorIdle(b.session_id);
+  const r = moveWorkspaceFile(b.session_id, b.from, b.to, { overwrite: b.overwrite === true });
+  res.json({ ...r, session_id: b.session_id });
 });
 router.post('/files/delete', (req, res) => {
   const b = B(req); if (!b.session_id || !b.path) throw err(400, '缺少 session_id 或 path。'); findSession(b.session_id); assertWorkspaceMirrorIdle(b.session_id); deleteSandboxFile(b.session_id, b.path); res.json({ deleted: true, path: b.path });

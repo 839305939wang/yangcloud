@@ -768,7 +768,7 @@ details[open] > .tool-summary > .tool-chevron { transform: rotate(180deg); }
 .file-path { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; font-family: var(--mono); font-size: 10.5px; color: #556255; min-width: 0; overflow-wrap: anywhere; }
 .file-path-root { color: #5d6a5e; }
 .file-path svg { color: #b1b5a8; flex: 0 0 auto; }
-.file-head-actions { display: flex; align-items: center; gap: 5px; flex: 0 0 auto; }
+.file-head-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; flex: 0 0 auto; }
 .file-info-bar { display: flex; align-items: center; gap: 13px; flex-wrap: wrap; padding: 7px 14px; border-bottom: 1px solid #f0eee7; background: #fcfbf7; color: #566357; font-size: 10.2px; }
 .file-info-bar > span { display: inline-flex; align-items: center; gap: 4px; }
 .file-warn { color: #7c5918; }

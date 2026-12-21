@@ -1,5 +1,7 @@
 # 安全模型
 
+> **v4.11.0 账号安全补充**：已登录用户可在 `/account` 自助查看自己有效登录会话的元数据并对旧会话逐个撤销或一次退出其他所有设备；列表只属于当前用户，不返回令牌或哈希。密码更新必须验证当前密码（与登录共用按用户名 5 次失败锁 5 分钟）、校验新密码长度且不得与当前相同；成功时同事务写入新 scrypt 哈希、撤销该用户全部旧会话并给当前浏览器换发同工作区 Cookie，旧密码与旧会话失效。撤销会关闭本进程匹配到该认证会话 id 的沙箱终端；这只是服端关闭回执与审计，不证明远端浏览器立刻反应。IP 与 User-Agent 是可伪造/共享线索，不是设备证明。仍无忘记密码/邮件恢复、管理员代改、MFA/SSO 或登录审计导出；API Key 是工作区级凭据，不随个人会话撤销或改密自动吊销。详见 [ADR-0035](../decisions/0035-account-sessions-password.md) 与[账号安全架构](../architecture/account-security.md)。
+>
 > **v4.10.0 工作区协作补充**：登录 Cookie 绑定一个工作区与用户；`resolveSession` 每次从实时 `workspace_members` 读取角色，没有 membership 就撤销该会话，不再默认 `member`。owner 可创建 7 天有效、一次性、可撤销、只存 SHA-256 的邀请（原文只在 URL 片段与创建响应显示一次），调整角色、移除成员；member 只读名册并可离开。不能降级/移除/让最后一位 owner 离开，移出或离开会撤销该成员在本工作区的登录会话并关闭其终端；零 membership 的账号得到独立个人工作区。切换工作区会换新 Cookie 并撤销旧会话。管理写入要求同源的控制台登录会话，工作区级 API Key 不能管理成员或邀请，也不因成员被移除而自动吊销。**这是 owner/member 工作区级授权，不是资源级 RBAC、企业身份治理或匿名共享。**
 >
 > **v4.7.0 登录期补充**：macOS 当前用户图形登录期的 Docker/本地 YangCloud/FRP 自我恢复与只读 doctor 见 [本地登录自启动与自检](../operations/local-autostart.md) 和 [ADR-0031](../decisions/0031-local-login-bootstrap.md)。它只启动自有标签/同用户服务并检查本地/公网健康及 hardening，不扩权到 root 持久守护、不停止 Docker、不绕过 TCC/SIP；运行工程迁到非受保护 canonical `~/YangCloud/yangcloud`，原桌面路径仅符号链接。这不是新网络入口、MFA/WAF 或安全审计，公网暴露责任和秘钥仍沿 v4.6.0 的 Caddy/frps 路径。
@@ -44,7 +46,7 @@ v2.9.0 的终端是面向**已登录且拥有对应会话/工作区**的受控�
 | Webhook secret `whsec_…` | service + 接收端 | DB 中保存用于 HMAC；UI 可显示前缀/复制 | 用 HMAC-SHA256 Standard Webhooks v1；需要访问 DB 权限即能签名；不是面向终端用户的密码 |
 | 终端租约/审计（v2.9） | 宿主 terminal-service | 内存 PTY/租约 + SQLite `terminal_sessions`（仅元数据/字节计数） | 用同源 cookie 授权、不单独发新密钥/不写输入输出；终端进程是 uid1000，不能读可信 Runtime 或 provider key |
 
-**会话生命周期**：空库首次 Setup 建立一个 owner 与命名 workspace；公开 `/api/auth/register` 仍创建新 workspace 与 owner，只有有效邀请才能加入已有 workspace。每条 Cookie 会话只绑定一个活动 workspace 与用户；`/api/auth/switch-workspace` 只允许切到自己在册的工作区，成功后发新 token 并撤销旧会话，失败不切。实时 membership 是角色真相，缺 membership 的 Cookie 会话被撤销；最后 owner 不可被降级、移除或离开。被移除或会员离开时该工作区所有该用户会话撤销、终端租约被关闭；无其他 membership 的账号得到新的完整个人 owner 工作区，避免受邀加入者退出即锁死。Session 有有效期与 `revoked_at`，退出撤销当前 token 并清 cookie；改密/找回、邮箱验证/MFA/SSO 未实现。登录失败按**用户名小写键**在 5 分钟内累计 5 次后返回 `429 login_locked`；它可以阻止该用户名的继续尝试，也意味着恶意者可故意锁定一个已知用户名，公网必须加网关限速。
+**会话生命周期**：空库首次 Setup 建立一个 owner 与命名 workspace；公开 `/api/auth/register` 仍创建新 workspace 与 owner，只有有效邀请才能加入已有 workspace。每条 Cookie 会话只绑定一个活动 workspace 与用户；`/api/auth/switch-workspace` 只允许切到自己在册的工作区，成功后发新 token 并撤销旧会话，失败不切。实时 membership 是角色真相，缺 membership 的 Cookie 会话被撤销；最后 owner 不可被降级、移除或离开。被移除或会员离开时该工作区所有该用户会话撤销、终端租约被关闭；无其他 membership 的账号得到新的完整个人 owner 工作区，避免受邀加入者退出即锁死。Session 有有效期与 `revoked_at`，退出撤销当前 token 并清 cookie；v4.11 起可在 `/account` 查看与撤销自己的有效登录会话，并凭当前密码改密——成功撤销全部旧会话、轮换当前浏览器 Cookie；忘记密码/邮件恢复、邮箱验证/MFA/SSO 仍未实现。会话列表只返回元数据与来自登录记录的 IP/User-Agent，不返回 token 原文或哈希；改密验证当前密码与登录共享按用户名 5 次失败锁 5 分钟的限速，撤销单个旧会话或退出其他设备保留当前 Cookie。登录失败按**用户名小写键**在 5 分钟内累计 5 次后返回 `429 login_locked`；它可以阻止该用户名的继续尝试，也意味着恶意者可故意锁定一个已知用户名，公网必须加网关限速。
 
 Cookie 的 `SameSite=Lax` 降低跨站请求伪造面；另有一个写请求门：**带了非同源 Origin 的写请求 403 `permission_error`**（连同源都不匹配时）。非浏览器客户端没有 Origin 时不构造此校验依赖，仍要有效凭据。v4.2 关闭注册时登录页只保留已有账号入口，注册请求仍由服务端拒绝而非仅前端隐藏；日志/健康不公开用户列表或密钥。API 响应设 `Cache-Control: no-store`、CSP、禁止 frame、nosniff、无 referrer、permissions-policy，并关闭 x-powered-by；认证和错误响应带 request ID。CSP 为静态页面部署，不只用于 API。
 
@@ -79,7 +81,7 @@ Cookie 的 `SameSite=Lax` 降低跨站请求伪造面；另有一个写请求门
 | 公网裸露 4310 | 默认仅 loopback；远程交付可用 tailnet-only Tailscale Serve（无 Funnel）或 v4.6.0 可选 Caddy ACME→回环 frps→frpc HTTPS（控制 WSS+mTLS、CLI 只管理自有 LaunchAgent） | 不直接暴露 4310，不启用公网 Funnel；公网路径按 ADR-0030 限制注册、启用 Secure Cookie/HSTS，另做入口限速、监控与访问评审 |
 | v4.2 远程入口依赖 Tailscale 与管理员配置 | `start:remote` 环境级关闭公开注册、Secure Cookie/HSTS，非法姿态失败关闭；CLI 拒绝接管其他 Serve/Funnel | 设备入网/ACL、Tailscale 控制面与系统管理员是信任域；无应用级 MFA/SSO/RBAC/HA/自动代理检测，不是公网匿名门户 |
 | 用户名可被故意锁定、无通用速率配额 | 5 次锁 5 分钟，递增计数 | 网关限流/告警；改按账户+IP 组合；认证加固待做 |
-| 仅 owner/member 两级协作，不能自助改密/找回 | 邀请为一次性 7 天、单机手动分享；共享工作区资源与费用；无资源级 ACL、按成员账单、SSO/MFA、邮件或邀请自动 GC | 面向正式企业前补齐细粒度权限与身份生命周期、审计导出、2FA/SSO 与成员凭据回收；API Key 不随成员移除自动吊销 |
+| 仅 owner/member 两级协作；可自助改密/撤销设备但无找回 | v4.11 会话列表仅限本人有效记录，改密轮换当前 Cookie 并撤销旧会话，撤销尝试关闭匹配的沙箱终端；IP/UA 不可信，不能证明设备身份；invite 仍一次性 7 天、单机手动分享；共享工作区资源与费用；无资源级 ACL、按成员账单、SSO/MFA、邮件或邀请自动 GC | 面向正式企业前补齐细粒度权限与身份生命周期、审计导出、2FA/SSO 与成员凭据回收；API Key 不随成员移除自动吊销 |
 | Docker 共享内核、daemon 特权；容器 Runtime 可信 root | 每会话容器、tmpfs 临时区、受限 caps、工具 uid1000 清 env、取消/墙钟清扫；**v2.5 根文件系统可写以支持 Environment 装包，环境脚本/daemon 用 uid1001**；**不是恶意 root 隔离** | 面向不可信客户时用 gVisor/微虚机/专用宿主、容器出站策略与更强 daemon 隔离；不要把 Gateway 端口暴露公网；只让受信管理员编辑 Environment 脚本 |
 | 默认 bridge 网络允许容器出站；离线环境无法连 Gateway | 工具清宿主凭证/Gateway capability，模型能力仅短期；网络规格由 Environment | 生产需外部网络策略/防火墙；离线模型需另行本地推理网关布置，当前未交付 |
 | API Key/Webhook secret 在本地 SQLite | 文件系统权限、短期/撤销；hash 存 cookie/key | 全盘加密、外部 KMS/Secret Manager；备份加密 |

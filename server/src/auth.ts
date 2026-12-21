@@ -4,6 +4,8 @@ import { all, get, run, tx, provisionWorkspace, DEFAULT_WORKSPACE } from './db.t
 import { now, rid, AppError } from './util.ts';
 import { runWithContext } from './tenant.ts';
 import { remoteAccessPosture } from './remote-access.ts';
+import { closeAuthSessionTerminals, type AuthSessionCloseReason } from './auth-session-terminals.ts';
+import { consolePaging, pageInfo } from './http.ts';
 
 export const AUTH_COOKIE = 'yc_session';
 const SESSION_DAYS = 30;
@@ -139,8 +141,93 @@ export function cleanUsername(v: any): string { const s = String(v ?? '').trim()
 export function cleanPassword(v: any): string { const s = String(v ?? ''); if (s.length < 8 || s.length > 200) throw new AppError(400, '密码长度需为 8–200 个字符。'); return s; }
 export function cleanText(v: any, fallback: string, max: number): string { const s = String(v ?? '').trim(); return (s || fallback).slice(0, max); }
 
+function attemptKey(username: string): string { return hashToken('login:' + username.trim().toLowerCase()); }
+function assertLoginAllowed(key: string): void {
+  const at = get<any>('SELECT locked_until FROM login_attempts WHERE attempt_key = ?', key);
+  if (!at?.locked_until) return;
+  if (Date.parse(at.locked_until) > Date.now()) throw new AppError(429, '尝试次数过多，请 5 分钟后再试。', { type: 'rate_limit_error', code: 'login_locked' });
+  run('DELETE FROM login_attempts WHERE attempt_key = ?', key);
+}
+/** Login and password re-authentication share one per-username throttle. */
+function recordAttemptFailure(key: string, error: AppError): AppError {
+  const prev = get<any>('SELECT failures FROM login_attempts WHERE attempt_key = ?', key);
+  const failures = Number(prev?.failures || 0) + 1;
+  const lock = failures >= MAX_FAILURES ? new Date(Date.now() + LOCK_MS).toISOString() : null;
+  const ts = now();
+  if (prev) run('UPDATE login_attempts SET failures = ?, locked_until = ?, updated_at = ? WHERE attempt_key = ?', failures, lock, ts, key);
+  else run('INSERT INTO login_attempts (attempt_key, failures, locked_until, updated_at) VALUES (?,?,?,?)', key, failures, lock, ts);
+  return error;
+}
+function clearAttemptFailures(key: string): void { run('DELETE FROM login_attempts WHERE attempt_key = ?', key); }
 export const authRouter = express.Router();
 authRouter.use((_req, res, next) => { res.setHeader('Cache-Control', 'no-store'); next(); });
+
+function activeOwnSessions(userId: string, exceptId = ''): Array<{ id: string }> {
+  return all<{ id: string }>('SELECT id FROM auth_sessions WHERE user_id = ? AND revoked_at IS NULL AND expires_at > ? AND id <> ? ORDER BY last_seen_at DESC, created_at DESC', userId, now(), exceptId);
+}
+
+authRouter.get('/sessions', (req, res) => {
+  const session = resolveSession(req);
+  if (!session) throw new AppError(401, '请先登录，再查看登录会话。', { type: 'authentication_error' });
+  const { page, pageSize, limit, offset } = consolePaging(req, 10, 100);
+  const ts = now();
+  const total = Number(get<{ total: number }>(`SELECT COUNT(*) AS total FROM auth_sessions a
+    WHERE a.user_id = ? AND a.revoked_at IS NULL AND a.expires_at > ?`, session.user_id, ts)?.total || 0);
+  const rows = all<any>(`SELECT a.id, a.workspace_id, a.created_at, a.last_seen_at, a.expires_at, a.user_agent, a.ip,
+    w.name AS workspace_name, m.role AS workspace_role FROM auth_sessions a JOIN workspaces w ON w.id = a.workspace_id
+    LEFT JOIN workspace_members m ON m.workspace_id = a.workspace_id AND m.user_id = a.user_id
+    WHERE a.user_id = ? AND a.revoked_at IS NULL AND a.expires_at > ?
+    ORDER BY CASE WHEN a.id = ? THEN 0 ELSE 1 END, a.last_seen_at DESC, a.created_at DESC, a.id ASC
+    LIMIT ? OFFSET ?`, session.user_id, ts, session.auth_id, limit, offset);
+  res.json({ data: rows.map(row => ({ ...row, current: row.id === session.auth_id })), pagination: pageInfo(total, page, pageSize), current_session_id: session.auth_id });
+});
+
+authRouter.post('/sessions/revoke-others', async (req, res) => {
+  const session = resolveSession(req);
+  if (!session) throw new AppError(401, '请先登录，再管理登录会话。', { type: 'authentication_error' });
+  const rows = activeOwnSessions(session.user_id, session.auth_id);
+  const ts = now();
+  tx(() => { for (const row of rows) run('UPDATE auth_sessions SET revoked_at = ? WHERE id = ? AND user_id = ? AND revoked_at IS NULL', ts, row.id, session.user_id); });
+  const closed_terminals = await closeAuthSessionTerminals(rows.map(row => row.id), 'session_revoked');
+  res.json({ revoked: true, revoked_sessions: rows.length, closed_terminals, current_session_id: session.auth_id });
+});
+
+authRouter.post('/sessions/:id/revoke', async (req, res) => {
+  const session = resolveSession(req);
+  if (!session) throw new AppError(401, '请先登录，再管理登录会话。', { type: 'authentication_error' });
+  const id = String(req.params.id);
+  if (id === session.auth_id) throw new AppError(400, '当前设备正在使用此会话。请使用「退出登录」结束它。', { type: 'invalid_request_error', code: 'current_session' });
+  const revoked = run('UPDATE auth_sessions SET revoked_at = ? WHERE id = ? AND user_id = ? AND revoked_at IS NULL AND expires_at > ?', now(), id, session.user_id, now()).changes;
+  if (revoked !== 1) throw new AppError(404, '没有找到可撤销的登录会话。', { type: 'not_found_error', code: 'session_not_found' });
+  const closed_terminals = await closeAuthSessionTerminals([id], 'session_revoked');
+  res.json({ revoked: true, revoked_sessions: revoked, closed_terminals, session_id: id });
+});
+
+authRouter.post('/password', async (req, res) => {
+  const session = resolveSession(req);
+  if (!session) throw new AppError(401, '请先登录，再修改密码。', { type: 'authentication_error' });
+  const b = req.body || {};
+  const currentPassword = String(b.currentPassword ?? '');
+  if (!currentPassword) throw new AppError(400, '请输入当前密码。', { type: 'invalid_request_error', code: 'current_password_required' });
+  const newPassword = cleanPassword(b.newPassword);
+  const key = attemptKey(session.username);
+  assertLoginAllowed(key);
+  const user = get<any>('SELECT password_hash FROM users WHERE id = ?', session.user_id);
+  if (!user || !verifyPassword(currentPassword, user.password_hash)) throw recordAttemptFailure(key, new AppError(401, '当前密码不正确。', { type: 'authentication_error', code: 'invalid_current_password' }));
+  if (newPassword === currentPassword) throw new AppError(400, '新密码不能与当前密码相同。', { type: 'invalid_request_error', code: 'password_unchanged' });
+  let revokedIds: string[] = [];
+  const ts = now(); const nextHash = hashPassword(newPassword);
+  tx(() => {
+    revokedIds = activeOwnSessions(session.user_id).map(row => row.id);
+    run('UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?', nextHash, ts, session.user_id);
+    run('UPDATE auth_sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL', ts, session.user_id);
+    clearAttemptFailures(key);
+  });
+  createAuthSession(req, res, session.user_id, session.workspace_id);
+  const closed_terminals = await closeAuthSessionTerminals(revokedIds, 'password_changed');
+  res.json({ ...sessionPayload(session.user_id, session.workspace_id), password_changed: true, rotated: true, revoked_sessions: revokedIds.length, closed_terminals });
+});
+
 authRouter.get('/status', (req, res) => { res.json(statusPayload(req)); });
 authRouter.post('/setup', (req, res) => {
   if (Number(get<any>('SELECT COUNT(*) AS n FROM users')?.n || 0) > 0) throw new AppError(409, '系统已经完成初始化，请直接登录。', { type: 'conflict_error' });
@@ -174,48 +261,45 @@ authRouter.post('/register', (req, res) => {
 authRouter.post('/login', (req, res) => {
   const b = req.body || {}; const username = String(b.username ?? '').trim(); const password = String(b.password ?? '');
   if (!username || !password) throw new AppError(400, '请输入用户名和密码。');
-  const key = hashToken('login:' + username.toLowerCase()); const ts = now();
-  const at = get<any>('SELECT * FROM login_attempts WHERE attempt_key = ?', key);
-  if (at?.locked_until && Date.parse(at.locked_until) > Date.now()) throw new AppError(429, '尝试次数过多，请 5 分钟后再试。', { type: 'rate_limit_error', code: 'login_locked' });
-  if (at?.locked_until && Date.parse(at.locked_until) <= Date.now()) run('DELETE FROM login_attempts WHERE attempt_key = ?', key);
+  const key = attemptKey(username);
+  assertLoginAllowed(key);
   const u = get<any>('SELECT * FROM users WHERE username = ?', username);
   const ok = verifyPassword(password, u?.password_hash || DUMMY_HASH) && !!u;
   if (!ok) {
-    const prev = get<any>('SELECT failures FROM login_attempts WHERE attempt_key = ?', key);
-    const failures = Number(prev?.failures || 0) + 1;
-    const lock = failures >= MAX_FAILURES ? new Date(Date.now() + LOCK_MS).toISOString() : null;
-    if (prev) run('UPDATE login_attempts SET failures = ?, locked_until = ?, updated_at = ? WHERE attempt_key = ?', failures, lock, ts, key);
-    else run('INSERT INTO login_attempts (attempt_key, failures, locked_until, updated_at) VALUES (?,?,?,?)', key, failures, lock, ts);
-    throw new AppError(401, '用户名或密码不正确。', { type: 'authentication_error', code: 'invalid_credentials' });
+    throw recordAttemptFailure(key, new AppError(401, '用户名或密码不正确。', { type: 'authentication_error', code: 'invalid_credentials' }));
   }
-  run('DELETE FROM login_attempts WHERE attempt_key = ?', key);
+  clearAttemptFailures(key);
   const membership = get<any>('SELECT workspace_id FROM workspace_members WHERE user_id = ? ORDER BY created_at ASC LIMIT 1', u.id);
   if (!membership) throw new AppError(403, '该账号尚未加入任何工作区。', { type: 'permission_error' });
   createAuthSession(req, res, u.id, membership.workspace_id);
   res.json(sessionPayload(u.id, membership.workspace_id));
 });
 
-authRouter.post('/switch-workspace', (req, res) => {
+authRouter.post('/switch-workspace', async (req, res) => {
   const session = resolveSession(req);
   if (!session) throw new AppError(401, '请先登录，再切换工作区。', { type: 'authentication_error' });
   const workspaceId = String(req.body?.workspaceId ?? '').trim();
   if (!workspaceId) throw new AppError(400, '请选择要进入的工作区。');
   const member = get<any>('SELECT role FROM workspace_members WHERE workspace_id = ? AND user_id = ?', workspaceId, session.user_id);
   if (!member) throw new AppError(404, '工作区不存在，或你已不是该工作区成员。', { type: 'not_found_error', code: 'workspace_not_found' });
+  let closed_terminals = 0;
   if (session.workspace_id !== workspaceId) {
     run('UPDATE auth_sessions SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL', now(), session.auth_id);
+    closed_terminals = await closeAuthSessionTerminals([session.auth_id], 'workspace_switched');
     createAuthSession(req, res, session.user_id, workspaceId);
   }
-  res.json(sessionPayload(session.user_id, workspaceId));
+  res.json({ ...sessionPayload(session.user_id, workspaceId), closed_terminals });
 });
 
-authRouter.post('/logout', (req, res) => {
+authRouter.post('/logout', async (req, res) => {
   const token = authTokenFromRequest(req);
+  let closed_terminals = 0;
   if (token) {
-    const active = get<any>('SELECT workspace_id FROM auth_sessions WHERE token_hash = ?', hashToken(token));
+    const active = get<any>('SELECT id, workspace_id FROM auth_sessions WHERE token_hash = ? AND revoked_at IS NULL', hashToken(token));
     if (active) { res.locals.telemetryWorkspaceId = active.workspace_id; res.locals.telemetryActor = 'session'; }
     run('UPDATE auth_sessions SET revoked_at = ? WHERE token_hash = ? AND revoked_at IS NULL', now(), hashToken(token));
+    if (active) closed_terminals = await closeAuthSessionTerminals([active.id], 'logout');
   }
   res.cookie(AUTH_COOKIE, '', { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 0, secure: remoteAccessPosture().secureCookies });
-  res.json({ ok: true });
+  res.json({ ok: true, closed_terminals });
 });

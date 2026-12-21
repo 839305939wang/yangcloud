@@ -1,0 +1,819 @@
+{
+  "startedAt": "2026-12-21T06:57:15.690Z",
+  "mode": "isolated temporary server and database; no production data changed; no paid model calls",
+  "checks": {
+    "version411": {
+      "pass": true,
+      "detail": {
+        "ok": true,
+        "status": "ready",
+        "name": "yangcloud",
+        "version": "4.11.0",
+        "time": "2026-12-21T06:57:16.022Z",
+        "checks": {
+          "database": {
+            "status": "ok",
+            "latency_ms": 0.01,
+            "detail": "SQLite SELECT 1"
+          },
+          "request_log": {
+            "status": "ok",
+            "latency_ms": 0,
+            "detail": "Structured JSONL · 14 day retention"
+          }
+        }
+      }
+    },
+    "setup": {
+      "pass": true,
+      "detail": 200
+    },
+    "login.other.safari_iphone": {
+      "pass": true,
+      "detail": 200
+    },
+    "login.other.chrome_windows": {
+      "pass": true,
+      "detail": 200
+    },
+    "login.other.edge_windows": {
+      "pass": true,
+      "detail": 200
+    },
+    "login.other.chrome_android": {
+      "pass": true,
+      "detail": 200
+    },
+    "login.other.opera_windows": {
+      "pass": true,
+      "detail": 200
+    },
+    "login.other.firefox_linux": {
+      "pass": true,
+      "detail": 200
+    },
+    "login.current": {
+      "pass": true,
+      "detail": 200
+    },
+    "session.listShapeBeforeUi": {
+      "pass": true
+    },
+    "accountLink.target": {
+      "pass": true,
+      "detail": {
+        "x": 117.5,
+        "y": 793.1875,
+        "href": "/account",
+        "title": "打开账号与安全",
+        "aria": "打开账号与安全",
+        "text": "账号安全验收\n@account_owner · 所有者"
+      }
+    },
+    "accountLink.pointerNavigates": {
+      "pass": true
+    },
+    "initial.titleAndIdentity": {
+      "pass": true,
+      "detail": {
+        "title": "账号与安全",
+        "displayName": "账号安全验收",
+        "workspace": "账号安全验收工作区"
+      }
+    },
+    "initial.currentRowFirst": {
+      "pass": true,
+      "detail": "Chrome · macOS\n当前设备\nMozilla/5.0 (Macinto h; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36\n\t127.0.0.1\t\n账号安全验收工作区\n所有者\n\t刚刚\n登录于 2026/12/21 14:57\n\t2027/01/20 14:57\t\n当前会话"
+    },
+    "initial.pagination": {
+      "pass": true,
+      "detail": [
+        "第 1 / 2 页 · 共 8 条"
+      ]
+    },
+    "initial.customSelectOnly": {
+      "pass": true,
+      "detail": 0
+    },
+    "initial.sidebarVersion411": {
+      "pass": true,
+      "detail": "服务运行正常\nv4.11\nAPI 参考与开发者文档"
+    },
+    "initial.activeNav": {
+      "pass": true,
+      "detail": [
+        {
+          "text": "账号与安全",
+          "href": "/account"
+        }
+      ]
+    },
+    "accountDesktopLayout.noOverflow": {
+      "pass": true,
+      "detail": {
+        "innerWidth": 1440,
+        "scrollWidth": 1440,
+        "hscroll": false,
+        "bad": [],
+        "wrap": {
+          "x": 304,
+          "w": 1068,
+          "right": 1372,
+          "clientWidth": 1068,
+          "scrollWidth": 1068,
+          "overflowX": "auto"
+        }
+      }
+    },
+    "axe.desktop.initial": {
+      "pass": true,
+      "detail": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 14,
+            "targets": [
+              [
+                ".workspace-avatar"
+              ],
+              [
+                ".account-identity-avatar"
+              ],
+              [
+                ".account-identity-copy > .eyebrow"
+              ]
+            ]
+          }
+        ],
+        "passes": 29,
+        "inapplicable": 33,
+        "url": "/account"
+      }
+    },
+    "revoke.buttonFocused": {
+      "pass": true,
+      "detail": {
+        "label": "退出 Firefox · Linux 的登录会话",
+        "x": 1307.1484375,
+        "y": 641.03125
+      }
+    },
+    "revokeDialog.copy": {
+      "pass": true,
+      "detail": "退出这个设备？\n设备「Firefox · Linux」会立即失去对此账号的访问权限，已打开的控制台终端也会关闭。该设备需要重新登录。\n取消\n退出此设备"
+    },
+    "axe.desktop.revokeDialog": {
+      "pass": true,
+      "detail": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 1,
+            "targets": [
+              [
+                ".confirm-text > span"
+              ]
+            ]
+          }
+        ],
+        "passes": 20,
+        "inapplicable": 42,
+        "url": "/account"
+      }
+    },
+    "revokeDialog.escapeAndFocus": {
+      "pass": true,
+      "detail": {
+        "expected": "退出 Firefox · Linux 的登录会话",
+        "actual": "退出 Firefox · Linux 的登录会话"
+      }
+    },
+    "singleRevoke.exactlyOne": {
+      "pass": true,
+      "detail": [
+        "firefox_linux"
+      ]
+    },
+    "singleRevoke.currentStillActive": {
+      "pass": true
+    },
+    "singleRevoke.currentCookieNotRotated": {
+      "pass": true
+    },
+    "revokeOthers.copy": {
+      "pass": true,
+      "detail": "退出其他所有设备？\n将退出其余 6 个登录会话，并关闭它们打开的控制台终端。当前浏览器保持登录，不受影响。\n取消\n退出其他所有设备"
+    },
+    "revokeOthers.allInvalid": {
+      "pass": true,
+      "detail": []
+    },
+    "revokeOthers.currentKept": {
+      "pass": true
+    },
+    "revokeOthers.currentCookieNotRotated": {
+      "pass": true
+    },
+    "revokeOthers.ui": {
+      "pass": true,
+      "detail": {
+        "rows": 1,
+        "current": 1,
+        "otherDisabled": true,
+        "emptyText": true,
+        "pager": ""
+      }
+    },
+    "relogin.firefox_linux": {
+      "pass": true,
+      "detail": 200
+    },
+    "relogin.safari_iphone": {
+      "pass": true,
+      "detail": 200
+    },
+    "relogin.chrome_windows": {
+      "pass": true,
+      "detail": 200
+    },
+    "validation.blankCurrent": {
+      "pass": true,
+      "detail": {
+        "text": "请输入当前密码。",
+        "focusedId": "account-current-password",
+        "describedBy": "account-password-error _r_2_-hint",
+        "invalid": "true"
+      }
+    },
+    "validation.shortNew": {
+      "pass": true,
+      "detail": {
+        "text": "新密码长度需为 8–200 个字符。",
+        "focusedId": "account-new-password",
+        "describedBy": "account-password-error _r_3_-hint",
+        "invalid": "true"
+      }
+    },
+    "validation.mismatch": {
+      "pass": true,
+      "detail": {
+        "text": "两次输入的新密码不一致。",
+        "focusedId": "account-confirm-password",
+        "describedBy": "account-password-error",
+        "invalid": "true"
+      }
+    },
+    "validation.wrongCurrent": {
+      "pass": true,
+      "detail": {
+        "text": "当前密码不正确。",
+        "focusedId": "account-current-password",
+        "describedBy": "account-password-error _r_2_-hint",
+        "invalid": "true"
+      }
+    },
+    "validation.wrongCurrentKeepsSessions": {
+      "pass": true
+    },
+    "password.successCopy": {
+      "pass": true,
+      "detail": "密码已更新，当前浏览器保持登录。已退出其他 3 个登录会话。"
+    },
+    "password.currentCookieRotated": {
+      "pass": true,
+      "detail": {
+        "rotated": true,
+        "httpOnly": true,
+        "sameSite": "Lax"
+      }
+    },
+    "password.oldCurrentInvalid": {
+      "pass": true
+    },
+    "password.otherSessionsInvalid": {
+      "pass": true,
+      "detail": []
+    },
+    "password.currentStillAuthenticated": {
+      "pass": true
+    },
+    "password.cookieNotInDom": {
+      "pass": true,
+      "detail": {
+        "newCookie": false,
+        "oldCookie": false
+      }
+    },
+    "password.sessionsDoNotLeakSecrets": {
+      "pass": true,
+      "detail": {
+        "keys": [
+          "data",
+          "pagination",
+          "current_session_id"
+        ],
+        "leaksHash": false,
+        "length": 581
+      }
+    },
+    "password.formCleared": {
+      "pass": true,
+      "detail": [
+        0,
+        0,
+        0
+      ]
+    },
+    "password.oldPasswordRejected": {
+      "pass": true,
+      "detail": 401
+    },
+    "password.newPasswordLoginWorks": {
+      "pass": true,
+      "detail": 200
+    },
+    "password.newLoginCanReadOwnSessions": {
+      "pass": true
+    },
+    "password.newLoginLogoutCleanup": {
+      "pass": true
+    },
+    "mobile.cardsContained": {
+      "pass": true,
+      "detail": [
+        {
+          "cls": "card account-identity",
+          "x": 14,
+          "w": 362,
+          "right": 376
+        },
+        {
+          "cls": "card account-sessions-card",
+          "x": 14,
+          "w": 362,
+          "right": 376
+        },
+        {
+          "cls": "card account-password-card",
+          "x": 14,
+          "w": 362,
+          "right": 376
+        },
+        {
+          "cls": "card account-advice",
+          "x": 14,
+          "w": 362,
+          "right": 376
+        }
+      ]
+    },
+    "mobile.passwordStacked": {
+      "pass": true,
+      "detail": [
+        {
+          "x": 29,
+          "w": 332,
+          "h": 44,
+          "top": 992
+        },
+        {
+          "x": 29,
+          "w": 332,
+          "h": 44,
+          "top": 1099
+        },
+        {
+          "x": 29,
+          "w": 332,
+          "h": 44,
+          "top": 1207
+        }
+      ]
+    },
+    "mobile.touchTargets": {
+      "pass": true,
+      "detail": [
+        {
+          "text": "刷新",
+          "w": 162,
+          "h": 44
+        },
+        {
+          "text": "退出其他所有设备",
+          "w": 162,
+          "h": 44
+        },
+        {
+          "text": "更新密码",
+          "w": 332,
+          "h": 44
+        }
+      ]
+    },
+    "accountMobileLayout.noOverflow": {
+      "pass": true,
+      "detail": {
+        "innerWidth": 390,
+        "scrollWidth": 390,
+        "hscroll": false,
+        "bad": [],
+        "wrap": {
+          "x": 28,
+          "w": 334,
+          "right": 362,
+          "clientWidth": 334,
+          "scrollWidth": 1042,
+          "overflowX": "auto"
+        }
+      }
+    },
+    "mobile.tableScrollOnly": {
+      "pass": true,
+      "detail": {
+        "x": 28,
+        "w": 334,
+        "right": 362,
+        "clientWidth": 334,
+        "scrollWidth": 1042,
+        "overflowX": "auto"
+      }
+    },
+    "axe.mobile.initial": {
+      "pass": true,
+      "detail": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 18,
+            "targets": [
+              [
+                ".account-identity-avatar"
+              ],
+              [
+                ".account-identity-copy > .eyebrow"
+              ],
+              [
+                ".account-identity-copy > h2"
+              ]
+            ]
+          }
+        ],
+        "passes": 29,
+        "inapplicable": 33,
+        "url": "/account"
+      }
+    },
+    "noRuntimeErrors": {
+      "pass": true,
+      "detail": []
+    },
+    "noServerErrors": {
+      "pass": true,
+      "detail": []
+    },
+    "noUnexpectedDialogs": {
+      "pass": true,
+      "detail": []
+    }
+  },
+  "screenshots": [
+    "shots/v411-account-desktop.png",
+    "shots/v411-account-desktop-full.png",
+    "shots/v411-account-revoke-dialog.png",
+    "shots/v411-account-single-session-desktop.png",
+    "shots/v411-account-password-validation.png",
+    "shots/v411-account-password-success.png",
+    "shots/v411-account-mobile.png",
+    "shots/v411-account-mobile-full.png",
+    "shots/v411-account-mobile-password.png"
+  ],
+  "runtimeErrors": [],
+  "serverErrors": [],
+  "unexpectedDialogs": [],
+  "health": {
+    "ok": true,
+    "status": "ready",
+    "name": "yangcloud",
+    "version": "4.11.0",
+    "time": "2026-12-21T06:57:16.022Z",
+    "checks": {
+      "database": {
+        "status": "ok",
+        "latency_ms": 0.01,
+        "detail": "SQLite SELECT 1"
+      },
+      "request_log": {
+        "status": "ok",
+        "latency_ms": 0,
+        "detail": "Structured JSONL · 14 day retention"
+      }
+    }
+  },
+  "identity": {
+    "ownerUserId": "usr_73aeb8ecc75f339a2c7c19b7",
+    "username": "account_owner",
+    "workspaceName": "账号安全验收工作区",
+    "activeSessionsBefore": 8
+  },
+  "accountLink": {
+    "x": 117.5,
+    "y": 793.1875,
+    "href": "/account",
+    "title": "打开账号与安全",
+    "aria": "打开账号与安全",
+    "text": "账号安全验收\n@account_owner · 所有者"
+  },
+  "initialDesktop": {
+    "title": "账号与安全",
+    "displayName": "账号安全验收",
+    "workspace": "账号安全验收工作区",
+    "rowCount": 5,
+    "currentFirst": true,
+    "currentCount": 1,
+    "currentRow": "Chrome · macOS\n当前设备\nMozilla/5.0 (Macinto h; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36\n\t127.0.0.1\t\n账号安全验收工作区\n所有者\n\t刚刚\n登录于 2026/12/21 14:57\n\t2027/01/20 14:57\t\n当前会话",
+    "deviceNames": [
+      "Chrome · macOS",
+      "Firefox · Linux",
+      "Opera · Windows",
+      "Chrome · Android",
+      "Microsoft Edge · Windows"
+    ],
+    "pager": [
+      "第 1 / 2 页 · 共 8 条"
+    ],
+    "nativeSelects": 0,
+    "accountInfo": "账号安全验收\n@account_owner · 所有者",
+    "sidebarFoot": "服务运行正常\nv4.11\nAPI 参考与开发者文档",
+    "activeNav": [
+      {
+        "text": "账号与安全",
+        "href": "/account"
+      }
+    ],
+    "tableClientWidth": 1068,
+    "tableScrollWidth": 1068,
+    "viewport": {
+      "w": 1440,
+      "h": 900
+    }
+  },
+  "accountDesktopLayout": {
+    "innerWidth": 1440,
+    "scrollWidth": 1440,
+    "hscroll": false,
+    "bad": [],
+    "wrap": {
+      "x": 304,
+      "w": 1068,
+      "right": 1372,
+      "clientWidth": 1068,
+      "scrollWidth": 1068,
+      "overflowX": "auto"
+    }
+  },
+  "desktopFull": {
+    "w": 1440,
+    "h": 1471
+  },
+  "axe": {
+    "desktop.initial": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 14,
+          "targets": [
+            [
+              ".workspace-avatar"
+            ],
+            [
+              ".account-identity-avatar"
+            ],
+            [
+              ".account-identity-copy > .eyebrow"
+            ]
+          ]
+        }
+      ],
+      "passes": 29,
+      "inapplicable": 33,
+      "url": "/account"
+    },
+    "desktop.revokeDialog": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1,
+          "targets": [
+            [
+              ".confirm-text > span"
+            ]
+          ]
+        }
+      ],
+      "passes": 20,
+      "inapplicable": 42,
+      "url": "/account"
+    },
+    "mobile.initial": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 18,
+          "targets": [
+            [
+              ".account-identity-avatar"
+            ],
+            [
+              ".account-identity-copy > .eyebrow"
+            ],
+            [
+              ".account-identity-copy > h2"
+            ]
+          ]
+        }
+      ],
+      "passes": 29,
+      "inapplicable": 33,
+      "url": "/account"
+    }
+  },
+  "revokeDialog": {
+    "keyboardOpened": "退出 Firefox · Linux 的登录会话",
+    "text": "退出这个设备？\n设备「Firefox · Linux」会立即失去对此账号的访问权限，已打开的控制台终端也会关闭。该设备需要重新登录。\n取消\n退出此设备",
+    "focusAfterEscape": "退出 Firefox · Linux 的登录会话"
+  },
+  "singleRevoke": {
+    "revokedKeys": [
+      "firefox_linux"
+    ],
+    "total": 7
+  },
+  "revokeOthersDialog": {
+    "text": "退出其他所有设备？\n将退出其余 6 个登录会话，并关闭它们打开的控制台终端。当前浏览器保持登录，不受影响。\n取消\n退出其他所有设备"
+  },
+  "revokeOthers": {
+    "remainingOtherActive": 0,
+    "total": 1,
+    "noOtherButtonDisabled": true,
+    "disabledState": true
+  },
+  "afterRevokeAll": {
+    "rows": 1,
+    "current": 1,
+    "otherDisabled": true,
+    "emptyText": true,
+    "pager": ""
+  },
+  "refreshButton": {
+    "works": true,
+    "rows": 4
+  },
+  "validation": {
+    "blankCurrent": {
+      "text": "请输入当前密码。",
+      "focusedId": "account-current-password",
+      "describedBy": "account-password-error _r_2_-hint",
+      "invalid": "true"
+    },
+    "shortNew": {
+      "text": "新密码长度需为 8–200 个字符。",
+      "focusedId": "account-new-password",
+      "describedBy": "account-password-error _r_3_-hint",
+      "invalid": "true"
+    },
+    "mismatch": {
+      "text": "两次输入的新密码不一致。",
+      "focusedId": "account-confirm-password",
+      "describedBy": "account-password-error",
+      "invalid": "true"
+    },
+    "wrongCurrent": {
+      "text": "当前密码不正确。",
+      "focusedId": "account-current-password",
+      "describedBy": "account-password-error _r_2_-hint",
+      "invalid": "true"
+    }
+  },
+  "passwordChange": {
+    "successText": "密码已更新，当前浏览器保持登录。已退出其他 3 个登录会话。",
+    "cookieRotated": true,
+    "currentHttpOnly": true,
+    "currentSameSite": "Lax",
+    "currentStatus": {
+      "authenticated": true,
+      "workspace": "账号安全验收工作区"
+    },
+    "sessionResponse": {
+      "keys": [
+        "data",
+        "pagination",
+        "current_session_id"
+      ],
+      "leaksHash": false,
+      "length": 581
+    },
+    "formCleared": [
+      0,
+      0,
+      0
+    ],
+    "oldPasswordLoginStatus": 401,
+    "newPasswordLoginStatus": 200
+  },
+  "mobile": {
+    "cards": [
+      {
+        "cls": "card account-identity",
+        "x": 14,
+        "w": 362,
+        "right": 376
+      },
+      {
+        "cls": "card account-sessions-card",
+        "x": 14,
+        "w": 362,
+        "right": 376
+      },
+      {
+        "cls": "card account-password-card",
+        "x": 14,
+        "w": 362,
+        "right": 376
+      },
+      {
+        "cls": "card account-advice",
+        "x": 14,
+        "w": 362,
+        "right": 376
+      }
+    ],
+    "ins": [
+      {
+        "x": 29,
+        "w": 332,
+        "h": 44,
+        "top": 992
+      },
+      {
+        "x": 29,
+        "w": 332,
+        "h": 44,
+        "top": 1099
+      },
+      {
+        "x": 29,
+        "w": 332,
+        "h": 44,
+        "top": 1207
+      }
+    ],
+    "buttons": [
+      {
+        "text": "刷新",
+        "w": 162,
+        "h": 44
+      },
+      {
+        "text": "退出其他所有设备",
+        "w": 162,
+        "h": 44
+      },
+      {
+        "text": "更新密码",
+        "w": 332,
+        "h": 44
+      }
+    ],
+    "docH": 1744,
+    "scrollY": 0,
+    "gridCols": "332px"
+  },
+  "accountMobileLayout": {
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "hscroll": false,
+    "bad": [],
+    "wrap": {
+      "x": 28,
+      "w": 334,
+      "right": 362,
+      "clientWidth": 334,
+      "scrollWidth": 1042,
+      "overflowX": "auto"
+    }
+  },
+  "success": true,
+  "finishedAt": "2026-12-21T06:57:24.385Z"
+}

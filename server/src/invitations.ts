@@ -2,6 +2,7 @@ import type express from 'express';
 import { all, get, run, tx } from './db.ts';
 import { now, rid, AppError } from './util.ts';
 import { resolveSession, createAuthSession, sessionPayload, cleanUsername, cleanPassword, cleanText, hashPassword, hashToken } from './auth.ts';
+import { closeAuthSessionTerminals } from './auth-session-terminals.ts';
 import { B } from './http.ts';
 
 export const INVITATION_DAYS = 7;
@@ -64,7 +65,7 @@ export function invitationPreview(tokenInput: any): any {
 }
 
 /** Existing signed-in account joins the inviting workspace; an existing role in that workspace is never downgraded. */
-export function acceptInvitationAsSession(req: express.Request, res: express.Response): any {
+export async function acceptInvitationAsSession(req: express.Request, res: express.Response): Promise<any> {
   const session = resolveSession(req);
   if (!session) throw new AppError(401, '请先登录或创建账号，再接受邀请。', { type: 'authentication_error', code: 'invitation_login_required' });
   const token = String(B(req).token ?? '').trim();
@@ -84,12 +85,13 @@ export function acceptInvitationAsSession(req: express.Request, res: express.Res
     if (consumed.changes !== 1) throw new AppError(409, '邀请状态已变化，请刷新后重试。', { type: 'conflict_error', code: 'invitation_conflict' });
   });
   run('UPDATE auth_sessions SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL', now(), session.auth_id);
+  const closed_terminals = await closeAuthSessionTerminals([session.auth_id], 'workspace_switched');
   createAuthSession(req, res, session.user_id, preview.workspace_id);
-  return { ...sessionPayload(session.user_id, preview.workspace_id), invitation: { accepted: true, already_member: wasMember, workspace_id: preview.workspace_id, role } };
+  return { ...sessionPayload(session.user_id, preview.workspace_id), closed_terminals, invitation: { accepted: true, already_member: wasMember, workspace_id: preview.workspace_id, role } };
 }
 
 /** A valid invitation is the only way a new account can be created while public registration is closed. */
-export function registerWithInvitation(req: express.Request, res: express.Response): any {
+export async function registerWithInvitation(req: express.Request, res: express.Response): Promise<any> {
   const b = B(req); const token = String(b.token ?? '').trim();
   if (!/^[A-Za-z0-9_-]{20,200}$/.test(token)) throw invalidInvitation();
   const preview = get<any>(INVITATION_SELECT + ' WHERE i.token_hash = ?', hashToken(token));
@@ -112,13 +114,14 @@ export function registerWithInvitation(req: express.Request, res: express.Respon
     if (consumed.changes !== 1) throw new AppError(409, '邀请状态已变化，请刷新后重试。', { type: 'conflict_error', code: 'invitation_conflict' });
   });
   if (prior) run('UPDATE auth_sessions SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL', now(), prior.auth_id);
+  const closed_terminals = prior ? await closeAuthSessionTerminals([prior.auth_id], 'workspace_switched') : 0;
   createAuthSession(req, res, userId, preview.workspace_id);
-  return { ...sessionPayload(userId, preview.workspace_id), invitation: { accepted: true, already_member: false, workspace_id: preview.workspace_id, role: preview.role } };
+  return { ...sessionPayload(userId, preview.workspace_id), closed_terminals, invitation: { accepted: true, already_member: false, workspace_id: preview.workspace_id, role: preview.role } };
 }
 
 /** Mounted on the public /api/auth router before require-auth console routes. Token travels only in JSON or URL fragment. */
 export function registerInvitationAuthRoutes(authRouter: express.Router): void {
   authRouter.post('/invitations/preview', (req, res) => { res.json(invitationPreview(B(req).token)); });
-  authRouter.post('/invitations/accept', (req, res) => { res.json(acceptInvitationAsSession(req, res)); });
-  authRouter.post('/invitations/register', (req, res) => { res.json(registerWithInvitation(req, res)); });
+  authRouter.post('/invitations/accept', async (req, res) => { res.json(await acceptInvitationAsSession(req, res)); });
+  authRouter.post('/invitations/register', async (req, res) => { res.json(await registerWithInvitation(req, res)); });
 }

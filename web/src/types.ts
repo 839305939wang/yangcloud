@@ -1,6 +1,10 @@
 export type Provider = { id: string; name: string; configured: boolean; status: string; api_base: string; description: string };
 export type Viewer = { id: string; username: string; displayName: string; role?: string };
 export type AuthWorkspace = { id: string; name: string; role: string };
+export type AuthSessionRow = { id: string; workspace_id: string; workspace_name: string; workspace_role: string; created_at: string; last_seen_at: string; expires_at: string; user_agent: string; ip: string | null; current: boolean };
+export type AuthSessionsResponse = PageResponse<AuthSessionRow> & { current_session_id: string };
+export type AuthSessionRevokeResult = { revoked: boolean; revoked_sessions: number; closed_terminals: number; current_session_id?: string; session_id?: string };
+export type AuthPasswordChangeResult = { password_changed: boolean; rotated: boolean; revoked_sessions: number; closed_terminals: number };
 export type AuthStatus = {
   setupRequired: boolean; authenticated: boolean; registrationEnabled: boolean;
   user?: { id: string; username: string; displayName: string };

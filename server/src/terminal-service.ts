@@ -9,6 +9,7 @@ import type { IPty, IDisposable } from 'node-pty';
 import { all, get, run, tx } from './db.ts';
 import { AppError, now, rid } from './util.ts';
 import { resolveSession, type ConsoleSession } from './auth.ts';
+import { registerAuthSessionTerminalCloser, type AuthSessionCloseReason } from './auth-session-terminals.ts';
 import { runWithContext } from './tenant.ts';
 import { ensureSandbox, sandboxName, sandboxVolumeExists, syncHostToSandbox, syncSandboxToHost, markSandboxVolumeAuthoritative, clearSandboxVolumeAuthoritative, markSandboxIdle, withSandboxLifecycleLock } from './sandbox.ts';
 import { prepareSandboxEnvironment, killToolProcesses } from './environment-bootstrap.ts';
@@ -206,6 +207,7 @@ class TerminalConnection {
   }
 
   belongsTo(workspaceId: string, userId: string): boolean { return this.principal.workspace_id === workspaceId && this.principal.user_id === userId; }
+  get authId(): string { return this.principal.auth_id; }
 
   start(): void { void this.run(); }
 
@@ -442,6 +444,20 @@ export async function revokeMemberTerminals(workspaceId: string, userId: string)
   await Promise.allSettled(targets.map(c => c.shutdown('membership_revoked', { code: 4003, errorCode: 'membership_revoked', errorMessage: '你已不再是该工作区成员，终端连接已关闭。' })));
   return targets.length;
 }
+/** Revoking an auth session also ends any console terminal opened by that exact session. */
+const AUTH_TERMINAL_CLOSE: Record<AuthSessionCloseReason, { message: string }> = {
+  logout: { message: '你已退出登录，终端连接已关闭。' },
+  session_revoked: { message: '该登录会话已被撤销，终端连接已关闭。' },
+  password_changed: { message: '密码已修改，原有登录会话的终端连接已关闭。' },
+  workspace_switched: { message: '当前登录会话已切换工作区，原终端连接已关闭。' },
+};
+export async function revokeAuthSessionTerminals(authIds: string[], reason: AuthSessionCloseReason): Promise<number> {
+  const ids = new Set(authIds);
+  const targets = Array.from(terminalConnections.values()).filter(c => ids.has(c.authId));
+  await Promise.allSettled(targets.map(c => c.shutdown(reason, { code: 4003, errorCode: 'auth_session_revoked', errorMessage: AUTH_TERMINAL_CLOSE[reason].message })));
+  return targets.length;
+}
+registerAuthSessionTerminalCloser(revokeAuthSessionTerminals);
 let attachedServer: http.Server | null = null; let wss: WebSocketServer | null = null; let acceptingTerminals = true;
 let upgradeListener: ((req: any, socket: Duplex, head: Buffer) => void) | null = null;
 

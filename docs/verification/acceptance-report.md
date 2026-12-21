@@ -1,9 +1,24 @@
 
-# 验收报告：v4.10.0 工作区协作 + v4.9.0 及更早版本历史记录
+# 验收报告：v4.11.0 账号与安全 + v4.10.0 及更早版本历史记录
 
-> 最新事实：2026-12-21（Asia/Shanghai）· YangCloud **v4.10.0** · [文档中心](../README.md) · [ADR-0034](../decisions/0034-workspace-collaboration.md) · [工作区协作架构](../architecture/workspace-collaboration.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部记录 v4.10.0 如何把「有角色字段但没有真实共享入口」补成可验证的邀请、成员角色、离开后个人工作区与切换；此前 v4.9.0 的 Credits 核对及其余版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
+> 最新事实：2026-12-21（Asia/Shanghai）· YangCloud **v4.11.0** · [文档中心](../README.md) · [ADR-0035](../decisions/0035-account-sessions-password.md) · [账号安全架构](../architecture/account-security.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部记录 v4.11.0 的登录设备管理、选择性撤销与密码更新；v4.10.0 的工作区协作、v4.9.0 的 Credits 核对及其余版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.10.0 工作区协作：邀请链接、实时角色、离开退路与工作区切换（当前）
+## 0. v4.11.0 账号与安全：登录设备管理、选择性撤销与密码更新（当前）
+
+**本轮把已有数据库登录会话变成用户能看见、能收尾的账号入口。** `/account`（「账号与安全」）只列当前登录用户自己有效的会话，当前会话优先、每页 5/10/20 条；显示从 User-Agent 解析的设备、原始 UA 明细、IP、工作区角色、登录/最近活动/到期时间，不返回或展示令牌/哈希。可以撤销单个旧会话，或退出其他所有设备：服务端立即撤销所选令牌，当前 Cookie 不轮换；同一认证会话 id 已打开的沙箱终端也会尝试关闭（`auth_session_revoked`，关闭原因区分 logout、session_revoked、password_changed、workspace_switched）。改密必须验证当前密码，新密码 8–200 且不得与当前相同；与登录共享按用户名 5 次失败锁 5 分钟的限速，成功后在同一事务写入新 scrypt 哈希、撤销全部旧会话并给当前浏览器换发同工作区的 Cookie，旧密码与旧会话失效而当前浏览器保持登录。无忘记密码/邮件恢复、管理员代改、MFA/SSO 或经过验证的设备身份；IP/UA 只是可伪造或共享的线索。设计与边界见 [ADR-0035](../decisions/0035-account-sessions-password.md) 和[账号安全架构](../architecture/account-security.md)。
+
+| 验证项 | 已观察结果 | 证据/说明 |
+|---|---|---|
+| 自动门槛与最终构建 | `pnpm verify` exit 0：**181 项通过** = Contract 30 + Architecture 7 + Skill 9 + Runtime 15 + Lifecycle 5 + Collaboration 9 + **Account Security 7（新增）** + Media 5 + Terminal 2 + Remote 1 + FRP 32 + LocalBoot 40 + Prompt 9 + Draft 10；`pnpm arch` **142 模块 / 142 节点 / 0 本地环 / 0 分层违规**。严格类型检查与 Vite 6.4.6 生产构建通过（1921 modules；仅既有大 chunk 警告） | [测试策略 §2.14、§3.12](./test-strategy.md)、[新增测试](../../tests/account-security.test.ts)；自动测试为临时数据/随机端口/无效 Key，不调用付费模型、不碰生产库或容器 |
+| 登录会话与密码 API 集成 | `pnpm test:account-security` **7/7 通过**。真实隔离 Node 服务 + 临时 SQLite：会话列表分页与非法页参数、默认/最大分页边界；当前会话不可由单行撤销接口撤销（400），未知/他人/失效 id 为 404；单行撤销立即让所选旧 Cookie 401，不轮换当前 Cookie；退出其他所有设备只留当前会话；当前密码留空/新密码过短/相同/确认；错误当前密码 401 并按用户名限速；成功改密轮换 HttpOnly Cookie，旧密码 401、旧 Cookie 失效、新密码可登录；响应与列表不含 `password_hash`、`token_hash` 或令牌原文 | [测试文件](../../tests/account-security.test.ts)、[控制台 API §14](../reference/console-api.md)、[安全模型](../reference/security-model.md) |
+| 真实 Docker 终端上的撤销 | 新建真实隔离会话与 PTY WebSocket 后，用同一 owner 的另一登录会话在设备列表中撤销该客户端：响应 `closed_terminals:1`，终端收到带 `reason:"session_revoked"`、`workspace_synced:true`、错误 code `auth_session_revoked` 的关闭帧并关闭（4003）；审计行写相同关闭原因/错误码及 `workspace_synced:true`，公开审计不含认证会话 id。证明不是仅凭代码阅读推定终端关闭 | [测试文件「revoking another login session...」](../../tests/account-security.test.ts)、[账号安全架构 §3](../architecture/account-security.md) |
+| 隔离真实 Chrome 两视口 | 临时数据目录/随机端口/closed 注册/无效 Key 的真实 server，真实 Chrome 1440×900 与 390×844：**61/61 checks、`success:true`、运行时与服务器错误为空**。从账号卡指针进入 `/account`；键盘 Enter 打开撤销弹窗、Esc 关闭并归还焦点；单行撤销只让所选 Cookie 失效，退出其他设备后当前 Cookie 不变、仅剩当前行且按钮禁用；表单空白/过短/不一致/错误当前密码的字段错误与焦点、成功改密后 Cookie 轮换与旧会话/旧密码失效、表单清空与成功文案；DOM/会话响应无密码或哈希。没有对生产做撤销、改密或创建测试账号 | [隔离 live JSON](../evidence/v4.11.0-account-security-live.json)、[证据图库](./evidence-gallery.md)；只代表此 Chrome 两视口，不证明全浏览器/完整读屏 |
+| 实测 UI 修正与可访问性 | 真实手机流程发现两个动作按钮高 40/42px，统一修至 44px（重构建 1921 modules）并重跑通过。最终 390px 卡片内容宽 362 且无外层溢出，密码字段与更新按钮 44px；只有会话表在自身可聚焦区域横滚。axe 桌面初始 **violations:[] / passes 29 / incomplete color-contrast 14**；撤销弹窗 **[] / 20 / 1**；手机初始 **[] / 29 / 18**。**incomplete 不当通过**；人工查看桌面、弹窗、校验、成功与手机截图 | [图库中的 v4.11.0 表](./evidence-gallery.md)、[live JSON 的 axe/overflow 字段](../evidence/v4.11.0-account-security-live.json)、[ADR-0035](../decisions/0035-account-sessions-password.md) |
+| 改动范围与证据计数 | 新增 1 个账号安全测试文件及 `pnpm test:account-security`（纳入 verify）；新增 `auth-session-terminals.ts` 关闭回调注册，终端关闭原因扩展到四处，改密/批量或单行撤销/退出/切区路径复用；控制台新增 `/account` 与导航入口（共 21 路由）。不改 schema/依赖/计费/模型，无新环境变量与迁移。v4.11.0 新增 **10 份原始证据 = 9 PNG + 1 JSON**；累计 **175 原始 = 68 PNG + 52 JPEG + 55 JSON**（连同 README 共 176 文件） | [证据目录](../evidence/README.md)、[测试策略](./test-strategy.md)、[用户指南](../guide/user-guide.md)、[部署与升级](../operations/deployment-and-upgrade.md) |
+
+**边界**：这是已登录用户的自助会话与密码入口，不是账号找回系统或设备信任平台。它不提供忘记密码、邮件重置、管理员代改、MFA/SSO、登录威胁检测或跨用户会话浏览；被盗用的仍有效当前浏览器会话不能靠这个页面自证可信。撤销聊天终端是通知与清理动作，`closed_terminals` 只表示本进程匹配到的终端数，不能当作断网客户端已立刻反应的证明；撤销本身在服务端数据库提交后生效。API Key 是工作区级凭据，不随个人会话撤销或改密自动吊销。单机 SQLite、无 HA 与公网仍需入口限速的边界不变。
+
+## 0. v4.10.0 工作区协作：邀请链接、实时角色、离开退路与工作区切换（历史）
 
 **本轮交付的是让受信的小团队安全地共用同一个工作区，同时保留各自登录身份。** v4.9.0 虽然数据库已有 `workspace_members.role`，但只有首启/独立注册的 owner，没有邀请、成员管理或切区入口；关闭注册后，第二个人只能共享账号或另开孤立实例。v4.10.0 新增「工作区与成员」页面和邀请落地页：owner 创建 **7 天有效、一次性、可撤销**邀请（`member` 或 `owner`，可选备注）；原文仅创建成功时显示一次，以 URL 片段交给浏览器，服务端只存 SHA-256 哈希。没有邮件投递，需 owner 以可信渠道手动分享；原文不写入数据库明文、服务日志、DOM 持久存储或证据文件。闭站注册仍关闭自发注册，但有效邀请可让新用户名创建账号，或已有账号显式登录后接受。该链接是邀请凭证，不是匿名公网注册开关，也不替代 Tailscale/入口访问控制。见 [ADR-0034](../decisions/0034-workspace-collaboration.md) 与 [协作架构](../architecture/workspace-collaboration.md)。
 

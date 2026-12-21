@@ -1,8 +1,10 @@
 # 文档归档与校验报告
 
-> 2026-12-20 · v2.2.0 文档归档基线，另有后续补录至 v4.10.0 · 相关：[文档中心](../README.md) · [验收报告](../verification/acceptance-report.md) · [编写约定](../AUTHORING.md)
+> 2026-12-20 · v2.2.0 文档归档基线，另有后续补录至 v4.11.0 · 相关：[文档中心](../README.md) · [验收报告](../verification/acceptance-report.md) · [编写约定](../AUTHORING.md)
 
-> **v4.10.0 补录（2026-12-21，最新）**：小团队工作区协作新增 [ADR-0034](../decisions/0034-workspace-collaboration.md) 与 [工作区协作架构](../architecture/workspace-collaboration.md)、9 项真实 HTTP/隔离 SQLite Collaboration 测试，以及真实 Chrome 的 66/66 项检查与 6 张 PNG + 3 份脱敏 JSON（隔离 live、发布前/后只读生产快照）。最终 `pnpm verify` exit 0：严格 TypeScript、**174 项通过**（Contract 30 + Skill 9 + Runtime 15 + Lifecycle 5 + Collaboration 9 + Media 5 + Terminal 2 + Remote 1 + FRP 32 + LocalBoot 40 + Prompt 9 + Draft 10 + Architecture 7），140 TS/TSX 模块/140 节点/0 环/0 违规，Vite 6.4.6 1920 modules。改的是两角色邀请/成员/切换、失去资格实时拒绝与移除后的会话/终端收口，不改变模型、计费、沙箱或网络隔离；隔离 Chrome 的 8 次 axe violations 为空，color-contrast incomplete 不当通过。证据目录累计 **165 原始 = 59 PNG + 52 JPEG + 54 JSON**（另 README 共 166）。最新 `pnpm docs:check` 见 §9；未覆盖的邮件、SSO/2FA、资源级 ACL、企业审计或浏览器读屏认证见[验收报告 §0](../verification/acceptance-report.md)，不覆写旧冻结快照。
+> **v4.11.0 补录（2026-12-21，最新）**：账号与安全新增 [ADR-0035](../decisions/0035-account-sessions-password.md)、[账号安全架构](../architecture/account-security.md)、可自助分页查看/撤销登录会话与验证当前密码的改密界面，以及 7 项真实隔离账号安全集成（含最后一项真实 Docker PTY 终端撤销），纳入 `pnpm test:account-security`。最终 `pnpm verify` exit 0：严格 TypeScript、**181 项通过**（Contract 30 + Skill 9 + Runtime 15 + Lifecycle 5 + Collaboration 9 + AccountSecurity 7 + Media 5 + Terminal 2 + Remote 1 + FRP 32 + LocalBoot 40 + Prompt 9 + Draft 10 + Architecture 7），142 TS/TSX 模块/142 节点/0 环/0 违规，Vite 6.4.6 1921 modules。隔离真实 Chrome 两视口 61/61 项检查；发现手机账号动作按钮 42px 后修正，最终 44px；3 次 axe violations 为空，color-contrast incomplete 14/1/18 不当通过。证据目录累计 **175 原始 = 68 PNG + 52 JPEG + 55 JSON**（另 README 共 176），本轮新增 9 PNG + 1 JSON。改密轮换当前 Cookie、撤销全部旧会话，旧密码与令牌失效；撤销仅影响自己的登录会话、不吊销 API Key，不含密码找回、MFA/SSO、设备证明或跨用户审计。没有 schema、依赖、模型或计费变更；最新 `pnpm docs:check` 见 §10。
+>
+> **v4.10.0 补录（2026-12-21，历史）**：小团队工作区协作新增 [ADR-0034](../decisions/0034-workspace-collaboration.md) 与 [工作区协作架构](../architecture/workspace-collaboration.md)、9 项真实 HTTP/隔离 SQLite Collaboration 测试，以及真实 Chrome 的 66/66 项检查与 6 张 PNG + 3 份脱敏 JSON（隔离 live、发布前/后只读生产快照）。最终 `pnpm verify` exit 0：严格 TypeScript、**174 项通过**（Contract 30 + Skill 9 + Runtime 15 + Lifecycle 5 + Collaboration 9 + Media 5 + Terminal 2 + Remote 1 + FRP 32 + LocalBoot 40 + Prompt 9 + Draft 10 + Architecture 7），140 TS/TSX 模块/140 节点/0 环/0 违规，Vite 6.4.6 1920 modules。改的是两角色邀请/成员/切换、失去资格实时拒绝与移除后的会话/终端收口，不改变模型、计费、沙箱或网络隔离；隔离 Chrome 的 8 次 axe violations 为空，color-contrast incomplete 不当通过。证据目录累计 **165 原始 = 59 PNG + 52 JPEG + 54 JSON**（另 README 共 166）。最新 `pnpm docs:check` 见 §9；未覆盖的邮件、SSO/2FA、资源级 ACL、企业审计或浏览器读屏认证见[验收报告 §0](../verification/acceptance-report.md)，不覆写旧冻结快照。
 >
 > **v4.9.0 补录（2026-12-21，历史）**：真实走查发现概览 Credits 15.21 与用量账本 17.28 的范围混淆，差额 2.07 来自 18 次无会话归属的提示词辅助。新增 [ADR-0033](../decisions/0033-usage-credit-reconciliation.md)、`usage_summary.by_category` 对账（dashboard/usage 同源镜像）、概览主数字改用模型账本并明示含辅助金额、UTC 日期和图脚同一组 7 天、用量页“按用途核对 Credits”取代装饰环；会话 `usage.total_credits` 与兼容 `totals.credits` 快照含义不变。最终 `pnpm verify` exit 0：严格 TypeScript、**165 项通过**（Contract 30 + Skill 9 + Runtime 15 + Lifecycle 5 + Media 5 + Terminal 2 + Remote 1 + FRP 32 + LocalBoot 40 + Prompt 9 + Draft 10 + Architecture 7），136 TS/TSX 模块/136 节点/0 环/0 违规，Vite 6.4.6 1918 modules。隔离真实 Chrome 两视口 35/35 项检查、axe violations 空但 color-contrast incomplete 不当通过；证据新增 4 PNG + 3 JSON（隔离 live、发布前/后只读生产快照）。证据目录累计 **156 原始 = 53 PNG + 52 JPEG + 51 JSON**（另 README 共 157）。本轮不改 schema、单价、预算或模型，没有新增真实付费调用。最终 docs:check 见 §8。
 > **v4.8.0 补录（2026-12-21，历史）**：可配置空闲沙箱回收与按需复活新增 [ADR-0032](../decisions/0032-sandbox-recycle-revive.md)、[沙箱生命周期](../architecture/sandbox-lifecycle.md)、5 项隔离真实 Docker 生命周期测试、隔离真实终端 UI 证据（1 JSON + 3 PNG）、上线补丁只读生产重启前后证据（1 JSON）与配置/API/运维文档。最终 `pnpm verify` exit 0：严格 TypeScript、**164 项通过**（新增 Lifecycle 5）、136 TS/TSX 模块/136 节点/0 环/0 违规，Vite 6.4.6 1918 modules。证据目录累计 **149 原始 = 49 PNG + 52 JPEG + 48 JSON**（另 README 共 150）。隔离真实验收中回收后宿主与命名卷均保留 YC_V48_PERSISTED，重新打开终端容器透明复活并读回数据，隔离验收不触碰生产数据。上线补丁另做只读生产升级核对：仅重启自有服务并读取启动清扫状态，6 个搬迁前旧标签空闲容器由生命周期 NULL 被接管为 running+idle 计时，6 命名卷仍在（[只读生产证据](../evidence/v4.8.0-lifecycle-relocation.json)）；不改用户工作区，未新增模型调用，也未等 30 分钟验证生产自动回收。最新 `pnpm docs:check` 计数与边界见文末 §7 与[验收报告 §0](../verification/acceptance-report.md)，**不覆写 §5 的 v2.2.0 冻结快照**。
@@ -109,7 +111,7 @@ docs:check passed: links, reachability, required entries, manifest, PNG dimensio
 
 `docs:check passed: links, reachability, required entries, manifest, PNG dimensions, SVG metadata, fences, secrets, archive banners`。v4.8 新增 [ADR-0032](../decisions/0032-sandbox-recycle-revive.md) 与 [沙箱生命周期](../architecture/sandbox-lifecycle.md) 两篇文档，均从入口可达；文档总数由 v4.7 的 94 增至 96（docs 下 95），95 篇 docs Markdown 全部可达；13 个图与 62 张 PNG（含图示与证据）的元数据/尺寸通过。证据原始总数为 149（另 README 共 150），新增 2 份脱敏 JSON（1 份隔离 live + 1 份上线补丁只读生产升级）与 3 张真实截图。相对链接由 v4.7 的 2,379 增至 2,487。机械校验不证明文字语义、实际回收行为或可访问性；本轮隔离真实容器与 Chrome 验收的事实、上线补丁只读观察 6 个旧标签空闲容器被接管计时及 6 命名卷仍在的实况和边界以[验收报告 §0](../verification/acceptance-report.md)与 ADR-0032 为准，§5 的 v2.2.0 冻结数字不覆写。
 
-## 8. v4.9.0 补录：docs:check 最终结果（2026-12-21，最新）
+## 8. v4.9.0 补录：docs:check 最终结果（2026-12-21，历史）
 
 本轮在真实仓库根执行 `pnpm docs:check`，退出 0，结果为：
 
@@ -119,7 +121,7 @@ docs:check passed: links, reachability, required entries, manifest, PNG dimensio
 
 `docs:check passed: links, reachability, required entries, manifest, PNG dimensions, SVG metadata, fences, secrets, archive banners`。v4.9 新增 [ADR-0033](../decisions/0033-usage-credit-reconciliation.md) 与 [验收报告](../verification/acceptance-report.md) 的当前轮记录、用量字段指南及三份新证据说明，首页与用量页职责可从入口定位；全部 96 篇 docs Markdown 可达，13 个图与 66 张 PNG 元数据/尺寸通过。证据目录累计 156 个原始文件（53 PNG + 52 JPEG + 51 JSON，另 README 共 157）；本轮新增 4 张隔离 Chrome PNG 与 3 份 JSON（live、生产发布前、发布后只读）。自动测试仍为**165 项通过**（新增 1 项账本用途对账契约），136 模块/0 环/0 违规；本轮无 schema、单价格式、预算或模型供应商变动。机械校验不证明文字语义、真实计费份额或全浏览器无障碍认证，边界以当前验收报告顶部为准。
 
-## 9. v4.10.0 补录：docs:check 最终结果（2026-12-21，最新）
+## 9. v4.10.0 补录：docs:check 最终结果（2026-12-21，历史）
 
 本轮在真实仓库根执行 `pnpm docs:check`，退出 0，结果为：
 
@@ -128,3 +130,13 @@ docs:check passed: links, reachability, required entries, manifest, PNG dimensio
 ```
 
 `docs:check passed: links, reachability, required entries, manifest, PNG dimensions, SVG metadata, fences, secrets, archive banners`。v4.10 新增 ADR-0034、工作区协作架构、操作指南与 API 参考的邀请入口说明；99 个 Markdown（docs 下 98）全部可达，13 个图与 72 张 PNG 的元数据/尺寸通过。证据目录累计 165 个原始文件（59 PNG + 52 JPEG + 54 JSON，另 README 共 166）；本轮新增 6 张隔离 Chrome PNG 与 3 份 JSON（隔离 live、生产只读发布前/后快照）。自动测试为**174 项通过**（新增 9 项协作合同），140 模块/0 环/0 违规；本轮真实 Chrome 两视口 66/66、8 次 axe violations 空但 color-contrast incomplete 不当通过。机械校验不证明文字语义、越权防护的穷尽性或无障碍认证，边界以当前验收报告顶部为准。
+
+## 10. v4.11.0 补录：docs:check 最终结果（2026-12-21，最新）
+
+本轮在真实仓库根执行 `pnpm docs:check`，退出 0，结果为：
+
+```json
+{"markdown_files":101,"docs_markdown":100,"relative_links":2732,"reachable_docs":100,"diagrams":13,"png_files":81,"fence_errors":0,"secret_hits":0,"errors":0}
+```
+
+`docs:check passed: links, reachability, required entries, manifest, PNG dimensions, SVG metadata, fences, secrets, archive banners`。v4.11 新增 ADR-0035、账号安全架构、安全模型/API 参考/运维与测试指南中的账号安全说明；101 个 Markdown（docs 下 100）均可从入口到达，13 个图与 81 张 PNG 的元数据/尺寸通过。证据目录累计 175 个原始文件（68 PNG + 52 JPEG + 55 JSON，另 README 共 176）；本轮新增 9 张隔离 Chrome PNG 与 1 份脱敏隔离 live JSON。自动测试为**181 项通过**（新增 7 项账号安全集成），142 模块/0 环/0 违规；真实 Chrome 两视口 61/61、3 次 axe violations 空但 color-contrast incomplete 14/1/18 不当通过。机械校验不证明文字语义、越权防护的穷尽性或无障碍认证；轮换/撤销与终端收口的实测边界以[验收报告](../verification/acceptance-report.md)顶部为准。

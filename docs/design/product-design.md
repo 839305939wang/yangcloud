@@ -1,10 +1,12 @@
 # 产品设计：让 Agent 真正交付工作
 
-> 产品设计基础 **v2.2.0**，当前产品 **v4.10.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[控制台设计](./console-design.md)、[验收报告](../verification/acceptance-report.md)、[边界与路线](../history/roadmap-and-limits.md)。
+> 产品设计基础 **v2.2.0**，当前产品 **v4.11.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[控制台设计](./console-design.md)、[验收报告](../verification/acceptance-report.md)、[边界与路线](../history/roadmap-and-limits.md)。
 >
 > **范围注**：第 4 节保留 v2.2.0 参考取舍的历史落点；v2.3.0 增加版本化 Skills，v2.4.0 将 Runtime、模型循环、六类工具与 Skill 文件包全部放入每会话 Docker 沙箱，真实 provider Key 仅在宿主 Model Gateway（[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)）；v2.5.0 再对齐 cloud Environment 的包、setup/startup、受信脚本 uid1001、可写容器层与 `/data` 卷，见 [ADR-0018](../decisions/0018-environment-lifecycle.md) 与[沙箱运行时架构](../architecture/sandbox-runtime.md)；v2.6.0 加入检查点续跑与性能加固，v2.7.0 以持久权威标记修正同步中断恢复并加入进程内 FIFO 有界准入（[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)）；v2.8.0 在既有 Session Composer/消息气泡与 Files 附件模型上新增端到端静态图片输入，上传预览、租户隔离、请求预算和沙箱物化（[ADR-0021](../decisions/0021-multimodal-image-input.md)）。产品页面/路由未变；产品目标、用户旅程与诚实边界仍适用，下文旧版本号不代表当前实现。
 
 > **v2.9.0 产品增量**：在有沙箱/文件投影/恢复契约之上，增加控制台“沙箱终端”，让已授权操作者直接进入自己空闲会话的容器内 uid1000 `/data` shell，查目录、跑诊断、补文件，再显式断开带回同步回执并继续让 Agent 读；它是人工运维入口而非自动工具调用，无多人共享/命令白名单/录制，不能用来声称 VM 级强隔离。产品页面仍为既有 18 路由（终端以会话内模态面板提供，非新顶层路由）；见[ADR-0022](../decisions/0022-console-sandbox-terminal.md)、[终端架构](../architecture/console-terminal.md)。
+
+> **v4.11.0 账号与安全**：在「配置」中新增 `/account`「账号与安全」，把已有但用户无法自助收尾的登录会话变成可辨识、可管理的入口：当前用户可看自己的有效会话（当前优先、设备/浏览器线索、IP、工作区、活动/到期时间）并撤销一条旧会话或退出其他所有设备；当前浏览器保持登录，服务端撤销旧 Cookie 并尝试关闭匹配的沙箱终端。密码更新须验证当前密码，新密码 8–200 且不能相同，与登录共用按用户名 5 次锁 5 分钟的限速；成功后撤销旧会话、轮换当前 Cookie、旧密码与旧令牌失效。它是单用户自助安全页，不提供忘记密码/邮箱恢复、管理员代改、MFA/SSO、设备证明或跨用户审计，IP/UA 可伪造或共享；撤销个人会话不吊销工作区 API Key。见 [ADR-0035](../decisions/0035-account-sessions-password.md)、[账号安全架构](../architecture/account-security.md) 与[验收报告](../verification/acceptance-report.md)。
 
 > **v4.10.0 工作区协作**：`/workspace` 与 `/invite` 让受信的小团队共享一个工作区而不共享密码；owner 的邀请链接手动发送、7 天一次性可撤销，实时 membership 决定 owner/member，成员可只读名册并离开/切换自己所属工作区。移出/离开撤销本工作区会话与终端，无其他成员的受邀账号得到独立个人工作区。边界仍是两级角色、共享业务资源与费用、无资源级 ACL/成员账单/邮件投递；见 [ADR-0034](../decisions/0034-workspace-collaboration.md) 与[架构](../architecture/workspace-collaboration.md)。
 

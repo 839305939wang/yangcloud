@@ -1,6 +1,6 @@
-# 控制台 API 参考（Console API v4.10）
+# 控制台 API 参考（Console API v4.11）
 
-> 面向自托管控制台前端、同源集成脚本与运维自动化的 HTTP 接口速查。它始终绑定**当前登录身份所在的工作区**，与公开的 Cloud API 共享数据库和领域服务，但不是另一套外部租户协议。字段与行为按 v4.10.0 源码核对（v4.10 新增工作区协作：实时成员角色、邀请落地、工作区切换与成员离开/移除，见 §13；v4.9 的 `/dashboard` 与 `/usage` 在既有用量汇总中新增按用途 `by_category`：概览的 Credits 已用改读模型账本累计而非会话快照合计，旧兼容字段保留；v4.5 新增只读架构透视 `/api/console/architecture/overview`；v4.4 的离开确认与本地会话草稿为浏览器行为，不新增控制台 API；v4.3 提示词辅助为独立 Cloud API，见[提示词辅助参考](api-prompt-assist.md)）；未实现的能力不在此文档中。相关：[Cloud API 入口](api.md)、[API 约定](api-conventions.md)、[安全边界](api-boundaries.md)、[控制台设计](../design/console-design.md)。
+> 面向自托管控制台前端、同源集成脚本与运维自动化的 HTTP 接口速查。它始终绑定**当前登录身份所在的工作区**，与公开的 Cloud API 共享数据库和领域服务，但不是另一套外部租户协议。字段与行为按 v4.11.0 源码核对（v4.11 新增 `/account` 登录会话管理、选择性撤销与凭当前密码改密，见 §14；v4.10 工作区协作：实时成员角色、邀请落地、工作区切换与成员离开/移除，见 §13；v4.9 的 `/dashboard` 与 `/usage` 在既有用量汇总中新增按用途 `by_category`：概览的 Credits 已用改读模型账本累计而非会话快照合计，旧兼容字段保留；v4.5 新增只读架构透视 `/api/console/architecture/overview`；v4.4 的离开确认与本地会话草稿为浏览器行为，不新增控制台 API；v4.3 提示词辅助为独立 Cloud API，见[提示词辅助参考](api-prompt-assist.md)）；未实现的能力不在此文档中。相关：[Cloud API 入口](api.md)、[API 约定](api-conventions.md)、[安全边界](api-boundaries.md)、[控制台设计](../design/console-design.md)。
 
 ## 1. 适用范围与选择建议
 
@@ -284,3 +284,19 @@ curl -sS -b cookies.txt "$BASE/api/console/architecture/overview?window=300"
 - `POST /api/auth/switch-workspace {workspaceId}`：详 §3 的表与[API 约定](api-conventions.md)。切换只允许自己的 membership；成功时撤销旧会话、发新 Cookie，失败不改会话。
 
 协作功能不改变公开 Cloud API 的资源契约；转移工作区后使用新 Cookie 才可读取该工作区的 Console 资源。邀请的 token 仅通过 URL 片段由前端解析，不放进查询串或日志；不要归档原始邀请链接或其截图。
+
+
+## 14. 账号安全：自己的登录会话与密码（v4.11.0）
+
+以下均在 `/api/auth` 下，使用**当前浏览器登录 Cookie**；控制台 API Key 不是这些账号自助操作的凭据。错误沿用统一 error 信封；`sessions` 列表仅返回当前用户尚未撤销且未过期的会话元数据，不包含 token 原文或哈希。写操作要求同源 Origin。相关：[账号安全架构](../architecture/account-security.md)、[ADR-0035](../decisions/0035-account-sessions-password.md)、[安全模型](./security-model.md)。
+
+| 方法与路径 | 请求/响应要点 |
+| --- | --- |
+| `GET /sessions?page&page_size` | 任何已验证的 Cookie 会话。`page` 默认 1，`page_size` 默认 10、范围 1–100；非法值 400。响应 `{data:[AuthSessionRow],pagination,current_session_id}`，按当前会话优先、最近活动倒序。行含 `id,workspace_id,workspace_name,workspace_role,created_at,last_seen_at,expires_at,user_agent,ip,current`；`ip` 可为 null。这里的角色为本登录所选工作区的当前 role。 |
+| `POST /sessions/revoke-others` | 撤销当前用户除当前会话外的所有有效登录会话，返回 `{revoked:true,revoked_sessions,closed_terminals,current_session_id}`。当前 Cookie 不轮换，其他旧 Cookie 立即不能认证；无可撤销会话时成功且计数为 0。 |
+| `POST /sessions/:id/revoke` | 只允许当前用户的有效非当前会话。成功 `{revoked:true,revoked_sessions:1,closed_terminals,session_id}`；试图撤销当前会话 400 `current_session`，未知/已撤销/已过期/非本人 id 统一 404 `session_not_found`。当前 Cookie 不轮换。 |
+| `POST /password` | body `{currentPassword,newPassword}`，两者为字符串；新密码 8–200 个字符。当前密码不行则 401 `invalid_current_password`，与登录失败共用按用户名 5 次 / 5 分钟的锁定，可能返回 429 `login_locked`。新密码须与当前密码不同（400 `password_unchanged`）。成功响应含通常的会话载荷与 `{password_changed:true,rotated:true,revoked_sessions,closed_terminals}`，通过 `Set-Cookie` 轮换当前浏览器同工作区会话；该用户全部旧会话/旧密码失效，当前浏览器保持登录。 |
+
+- **撤销与终端**：服务端先持久撤销所选认证会话，再尝试关闭本进程按该认证会话 id 匹配到的沙箱终端；关闭原因会是 `session_revoked` 或 `password_changed`，终端关闭帧带错误码 `auth_session_revoked`。`closed_terminals` 是匹配到的本地终端数，不是远端设备确认断开的凭据；不代表历史审计删除，也不自动吊销工作区 API Key 或加入/切换工作区的其他语义。`revoke-others` 不限制当前会话被保留，自己不可用单行端点撤销自己。
+- **密码生命周期**：成功改密在同一事务更新 scrypt 哈希、撤销该用户所有旧登录会话并清除登录失败状态，随后创建轮换 Cookie；同邮箱/用户名无额外恢复入口。管理员不能代改用户密码；没有忘记密码、邮件恢复、MFA/SSO、设备证明或跨用户会话浏览。User-Agent 与 IP 只供本人辨识，可能被伪造或共享，不应作为权限依据。
+- **客户端约定**：类型与表格见 [前端架构](../architecture/frontend-architecture.md)。不要缓存登录会话响应或在 URL/日志记录密码；密码字段清空后再次提交，失败时保留已填内容以便修正。

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { LogOut } from 'lucide-react';
 import { useApp } from '../store';
 import { useGuardedAction } from '../unsaved';
@@ -26,7 +26,7 @@ function AccountCard() {
   }
   return <div className="sidebar-account">
     <span className="account-avatar" aria-hidden="true">{(viewer.displayName || viewer.username).slice(0, 1).toUpperCase()}</span>
-    <div className="account-info"><b title={viewer.displayName}>{viewer.displayName}</b><span>@{viewer.username} · {roleLabel}</span></div>
+    <Link to="/account" className="account-info account-info-link" title="打开账号与安全" aria-label="打开账号与安全"><b title={viewer.displayName}>{viewer.displayName}</b><span>@{viewer.username} · {roleLabel}</span></Link>
     <button type="button" className="account-logout" onClick={() => void handleLogout()} disabled={busy} aria-label="退出登录" title="退出登录"><LogOut size={15} /></button>
   </div>;
 }

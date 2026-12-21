@@ -79,6 +79,10 @@ export function deleteConsoleFileHistory(sessionId: string, historyId: string): 
 export function clearConsoleFileHistory(sessionId: string): Promise<ConsoleFileHistoryClearResult> {
   return consoleApi<ConsoleFileHistoryClearResult>('/files/history?session_id=' + encodeURIComponent(sessionId), { method: 'DELETE' });
 }
+export type ConsoleFileSearchResponse = PageResponse<{ path: string; size: number; revision: string; match_count: number; matches: { line: number; text: string }[] }> & { query: string; total: number; scan: { files_scanned: number; bytes_scanned: number; skipped_large: number; skipped_binary: number; skipped_unreadable: number; truncated: boolean } };
+export function getConsoleFileContentSearch(sessionId: string, query: string, page: number, pageSize: number, signal?: AbortSignal): Promise<ConsoleFileSearchResponse> {
+  return consoleApi<ConsoleFileSearchResponse>('/files/search?session_id=' + encodeURIComponent(sessionId) + '&q=' + encodeURIComponent(query) + '&page=' + page + '&page_size=' + pageSize, { signal });
+}
 
 export type ConsoleArchiveInfo = { files: number; directories: number; original_bytes: number };
 export type ConsoleDownloadResult = { filename: string; bytes: number; items: number | null; archive?: ConsoleArchiveInfo };

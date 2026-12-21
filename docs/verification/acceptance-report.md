@@ -1,9 +1,21 @@
 
-# 验收报告：v4.30.0 工作区 ZIP 归档下载 + v4.29.0 及更早历史记录
+# 验收报告：v4.31.0 Files 有界文件内容搜索 + v4.30.0 及更早历史记录
 
-> 最新事实：2026-12-22（Asia/Shanghai；live capturedAt 为 UTC 2026-12-21）· YangCloud **v4.30.0** · [文档中心](../README.md) · [ADR-0054](../decisions/0054-workspace-archive.md) · [归档架构](../architecture/workspace-archive.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.30.0 工作区 ZIP 归档；v4.29.0 及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
+> 最新事实：2026-12-22（Asia/Shanghai；live capturedAt 为 UTC 2026-12-21）· YangCloud **v4.31.0** · [文档中心](../README.md) · [ADR-0055](../decisions/0055-workspace-content-search.md) · [内容搜索架构](../architecture/workspace-content-search.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.31.0 Files 文件内容搜索；v4.30.0 及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.30.0 工作区为界的流式 ZIP 归档下载（当前）
+## 0. v4.31.0 Files 内的有界字面内容搜索（当前）
+
+v4.30 的 Files 已能按路径筛选、读写并打包下载文件，但想找“哪个已保存文件写了这句话”仍需逐个打开。v4.31.0 在文件列表侧栏加入「文件名 / 文件内容」切换及只读 `GET /api/console/files/search?session_id=…&q=…&page=…&page_size=…`。实现见 [workspace-content-search.ts](../../server/src/workspace-content-search.ts)、[files.ts](../../server/src/routes/console/files.ts)、[Files.tsx](../../web/src/pages/Files.tsx) 与 [api.ts](../../web/src/api.ts)。这是当前会话宿主发布镜像的即席只读扫描，不是后台索引、跨会话搜索或模型问答。
+
+**查询与边界。** 搜索词经 trim 与 NFKC 规范化后须为 1–80 个 Unicode 字符，空、非字符串或含 NUL 返回 400 `invalid_content_query`；非关键词内部空白与标点按字面保留，匹配用 Unicode 小写规则进行字面子串比较，不是正则、通配、模糊、FTS 或语义搜索。只遍历当前会话工作区中按既有规则可见的普通 UTF-8 文本文件，忽略依赖/缓存/上传临时项、跳过符号链接/特殊文件并按 dev/ino 防环。单文件上限 **1 MiB**（超过计 `skipped_large`）；最多扫描 **600** 个文件候选，累计读取原始字节上限 **8 MiB**（包含已读到的二进制）；首 8 KiB 有 NUL 或严格 UTF-8 解码失败计入 `skipped_binary`，读错误计入 `skipped_unreadable`。每文件最多计数 100 个互不重叠字面命中，只返回最先匹配的最多 3 行上下文，每段取该行首个命中的前后各至多 100 个 UTF-16 代码单位，不把截断摘录当完整行；命中文件以完整原始字节 SHA-256 `revision` 表示版本，大小和匹配路径均来自实际扫描。返回 `data`、`pagination`、规范化 `query`、命中文件总数 `total` 与 `scan.{files_scanned,bytes_scanned,skipped_large,skipped_binary,skipped_unreadable,truncated}`；默认每页 10 个命中文件、最大 30，按 worker 的 `consolePaging` 校验。达到扫描上限、或目录读取/统计有问题时 `truncated:true` 表示结果可能不完整，不是服务器错误；根工作区不可读返回 500 `workspace_search_unreadable`。认证、同租户归属、同源保护沿用；活跃终端 409 `terminal_active`，普通回合不冻结宿主镜像。搜索不读未保存草稿、未写回宿主镜像的运行时内容、思考、工具日志、附件 OCR 或工作区外文件；不写数据库、索引、缓存、事件、usage 或模型调用。
+
+**自动验证。** 新 [workspace-content-search.test.ts](../../tests/workspace-content-search.test.ts) **4 项通过**（临时 dataDir、随机端口、无效 provider key，无模型/Docker/生产数据）：字面/Unicode 忽略大小写、查询内空白与 HTML/正则元字符原样处理、行号和 ±100 字符上下文与完整字节 revision；文件级分页及 1 MiB+/二进制/忽略项/外部符号链接跳过；601 个文件只检查前 600 且 `truncated` 为真；匿名 401、跨租户隐藏 404、空或 81 字符/NUL 查询 400、坏分页 400、只读无副作用。最终 `pnpm verify` exit 0：**267 项通过**（v4.30 的 263 + 4；既有架构7项包含在内），严格 TS，架构 **159 TS/TSX 模块 / 159 图节点 / 0 本地环 / 0 层违规**，Vite **1926 modules**、built 1.49s。资产 `index-ODyWsAfT.css` 271.80 kB / gzip 53.17、`index-tp3ClPUx.js` 1000.04 kB / gzip 298.06、`TerminalPanel-6GBZ9nXN.css` 5.24/1.92、`TerminalPanel-sXcCilQi.js` 344.46/88.82、`index.html` 0.46/0.30；仅有既有 >500 kB chunk 警告。详见[验证报告](../history/validation-report.md)。
+
+**真实浏览器。** Chrome 159.0.8154.110 对已认证本机 v4.31.0 服务与自写 `v431-qa/` 夹具（最终32个可搜索文本，含无匹配文档、多个命中文件、正则元字符与字面 HTML 文本）在 1440×900 与 390×844 走查 **30/30 checks**、**14 次搜索响应全部 200**（同源 JSON、`charset=utf-8`、`Cache-Control: no-store`），仅 1 次刻意断网的预期网络错误，无意外浏览器错误。桌面验证「文件名/文件内容」切换、240 ms 防抖、查询与摘要/上下文/计数/完整 revision、最多 3 条摘录且 HTML 只显示为文本，按文件分页与每页 5/10/20；命中位于未保存草稿的文件时，真实指针点结果先弹既有「放弃未保存的修改？」确认，取消/Escape 保留草稿，确认才打开已保存内容；空查询提示、无命中空态、受控断网显示 `role=alert` 失败与重试（此错误提示可读但没有程序化焦点移入），重试恢复并在改关键词时回第1页且保留页大小。手机390宽无外层溢出，结果显示且实际可点，分页控件和可点行触控合适，逐页可到第三页并打开结果，只读打开已保存原文不改内容。搜索前后工作区32文件及哈希不变，未调用模型、未改生产对话；原始带 QA 会话标识的响应/页面仅本地内部使用，归档脱敏 JSON 与10张只有自写夹具/产品界面的 PNG。
+
+**真实修复与 axe。** 自动和真实指针走查发现并修复三处 UI 缺陷：手机有结果时沿用普通侧栏 `max-height:360px` 将新增工具条/统计/分页之后的结果列表压到不可见且不可点，现内容结果态解除该高度并按视口给结果列表独立可滚动上限；手机共享分页按钮沿用桌面36px，现 Files 侧栏内分页数字/前后页按钮及页大小选择器至少44px并允许换行；选完页大小后停在当前页按钮上，通用 hover 规则会以白字盖掉强调色背景，现保持强调色背景与白字。最终10个 axe 状态自动 `violations:[]`；各状态通过规则数桌面 prompt38/results40/dirty28/error38/empty38，手机 prompt37/results39/empty37/page40/threePages40；**10 个状态各仍余1条 serious color-contrast incomplete**，未人工清除、不计通过，更不是完整 WCAG 或读屏认证。未做百万文件、真实 8 MiB 压力、并发改写/索引一致性、恶意内容扫描或语义相关性评测；准入边界由隔离测试与浏览器受控断网分别覆盖。详见 [ADR-0055](../decisions/0055-workspace-content-search.md)、[内容搜索架构](../architecture/workspace-content-search.md)与[v4.31.0 脱敏实况](../evidence/v4.31.0-content-search-live.json)。
+
+## 0.1 v4.30.0 工作区为界的流式 ZIP 归档下载（历史）
 
 此前可按文件下载 0–32 MiB 原始字节，但一次导出含嵌套目录的工作区仍需逐项操作。v4.30.0 新增只读 `GET /api/console/files/archive?session_id=…` 和 Files『打包下载』：当前认证用户/同权 API Key 可对所属会话已保存的宿主发布镜像取得 `application/zip`，不改内容、不发消息、不调模型、不写事件/用量或新文件。读取仍受工作区归属、同源保护与活跃终端互斥（409 `terminal_active`）约束；普通回合中不冻结镜像，未保存的编辑器草稿不会进入归档。实现见 [workspace-archive.ts](../../server/src/workspace-archive.ts)、路由 [files.ts](../../server/src/routes/console/files.ts) 与 [Files.tsx](../../web/src/pages/Files.tsx)。
 

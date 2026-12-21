@@ -1,12 +1,30 @@
 # 证据图库
 
-> 2026-12-22 · v4.30.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-22 · v4.31.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **344 件原始证据 = 216 PNG + 52 JPEG + 76 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **355 件原始证据 = 226 PNG + 52 JPEG + 77 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.30.0 工作区 ZIP 归档下载（当前，7 PNG + 1 JSON）
+## v4.31.0 Files 内容搜索（当前，10 PNG + 1 JSON）
+
+在 Files 侧栏「文件名 / 文件内容」中对当前会话已保存的宿主工作区文本做有界、只读、字面子串搜索。新接口 `GET /api/console/files/search` 返回命中文件分页、完整原始字节 SHA-256 revision、至多3段带行号上下文及扫描/跳过计数。真实 Chrome159.0.8154.110 对已认证本机服务与自写 `v431-qa/` 夹具，1440×900 / 390×844 **30/30 checks**、14 次搜索 HTTP 200 / no-store、1次受控断网预期网络错误；命中文字（含原样 `<b>`、`&`、正则符号）作为 React 文本显示，未保存草稿切换需确认保留，最终打开文件不改字节。手机结果真实可见可点、分页44px并可到第三页。走查修复矮侧栏裁切结果、分页够小和当前页hover变白；最终**10 个 axe 状态自动 violations 均为空但每个各余1条 serious color-contrast incomplete**，未人工清除、**不当通过**。手机/桌面截图仅自写测试文件，原始带会话URL的输出不归档；详见[验收报告](./acceptance-report.md)、[ADR-0055](../decisions/0055-workspace-content-search.md)与[搜索架构](../architecture/workspace-content-search.md)。
+
+| 证据 | 实际观测与边界 |
+|---|---|
+| [v4.31.0-content-search-live.json · 脱敏摘要](../evidence/v4.31.0-content-search-live.json) | 30/30 布尔检查、14 响应状态/缓存、字面上下文与摘要、分页/空态/错误/手机触控几何、只读字节核对、10 状态 axe 与未清 incomplete 限制；无会话ID/Cookie/密钥/生产正文。 |
+| [v4.31.0-content-search-desktop-prompt.png · 桌面内容搜索说明](../evidence/v4.31.0-content-search-desktop-prompt.png) | 1440×900 Files v4.31.0：模式切换与中文提示说明只搜已保存文本、不匹配路径。 |
+| [v4.31.0-content-search-desktop-results.png · 桌面字面命中与上下文](../evidence/v4.31.0-content-search-desktop-results.png) | 两命中文件、大小/摘要前缀、命中次数与最多3段带行号上下文；字面 HTML/正则符号不执行。 |
+| [v4.31.0-content-search-desktop-dirty-confirm.png · 命中切换保留草稿确认](../evidence/v4.31.0-content-search-desktop-dirty-confirm.png) | 有未保存编辑时点击另一命中文件出现页内确认，取消/Escape 保留草稿，确认才打开已保存命中。 |
+| [v4.31.0-content-search-desktop-error.png · 受控断网错误态](../evidence/v4.31.0-content-search-desktop-error.png) | 浏览器网络层拦截后的可读 `role=alert`：「内容搜索暂时失败」、实际错误与重试；不是服务端崩溃，不声称程序化焦点移入。 |
+| [v4.31.0-content-search-desktop-empty.png · 无命中与改查询](../evidence/v4.31.0-content-search-desktop-empty.png) | 重试后无结果空态，说明仅匹配已保存文本；改词保留页大小并回第1页。 |
+| [v4.31.0-content-search-mobile-prompt.png · 手机内容搜索说明](../evidence/v4.31.0-content-search-mobile-prompt.png) | 390×844 内容模式与输入可用，44px 模式按钮，说明清晰且无外层横滚。 |
+| [v4.31.0-content-search-mobile-results.png · 手机结果与上下文](../evidence/v4.31.0-content-search-mobile-results.png) | 修复矮侧栏裁切后，结果行可见且真实指针可点，摘要/上下文无溢出。 |
+| [v4.31.0-content-search-mobile-empty.png · 手机空态](../evidence/v4.31.0-content-search-mobile-empty.png) | 手机无命中提示完整，输入和模式仍可用。 |
+| [v4.31.0-content-search-mobile-page.png · 手机分页与下一页结果](../evidence/v4.31.0-content-search-mobile-page.png) | 手机结果分页控件至少44px且布局不溢宽，可实际翻至下一页并看到后续命中。 |
+| [v4.31.0-content-search-mobile-three-pages.png · 手机5条每页三页末页](../evidence/v4.31.0-content-search-mobile-three-pages.png) | 每页5条共3页的末页由真实指针到达；当前页保持强调色底白字，前后页/页码触控44px并自然换行。 |
+
+## v4.30.0 工作区 ZIP 归档下载（历史，7 PNG + 1 JSON）
 
 Files 新增『打包下载』：`GET /api/console/files/archive?session_id=…` 预扫描将有界可见工作区流式打成 ZIP。真实 Chrome159.0.8154.110 对已认证本机服务与自写 QA 夹具走查 1440×900 / 390×844 **21/21 checks**：5 次 GET（2 次由 Fetch 注入受控413，3 次真实下载），成功回执含归档名/大小/17文件/11目录；3 个 ZIP 同为 **15641 B**、SHA-256 `cac73908f6527f9fcc52af52f46d3966a73de530ba0babdbf847544caa73b873`，28 个条目（17 文件+11 目录）逐项名称/mode/字节等于宿主，原始 391853 B，未保存草稿不入包而仍留在编辑器。归档等待态锁定互斥控件、保留草稿并呈现 spinner；测试发现并修复禁用文件树后 `scrollable-region-focusable`，最终9个 axe 状态 violations 空，5个桌面状态各余1条 color-contrast incomplete（不当通过），手机4态无 incomplete。归档图仅含自写夹具与产品界面，原始响应/会话标识不公开。详见[验收报告](./acceptance-report.md)、[ADR-0054](../decisions/0054-workspace-archive.md)与[归档架构](../architecture/workspace-archive.md)。
 

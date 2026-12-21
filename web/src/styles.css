@@ -3181,3 +3181,57 @@ body.modal-open { overflow: hidden; }
 @media (max-width: 600px) {
   .file-archive-notice { margin: -6px 0 14px; padding: 10px; font-size: 11px; line-height: 1.7; }
 }
+
+/* v4.31.0 — bounded workspace text-content search */
+.file-toolbar { display: flex; flex-direction: column; gap: 8px; }
+.file-search-modes { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 2px; padding: 3px; border: 1px solid #e6e4da; border-radius: 10px; background: #f4f3ec; }
+.file-search-modes button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; padding: 6px 5px; border: none; border-radius: 7px; background: transparent; color: #556356; font: inherit; font-size: 10.5px; font-weight: 560; line-height: 1.4; cursor: pointer; }
+.file-search-modes button:hover { color: #294f3b; background: #fafbf6; }
+.file-search-modes button.active { background: #fff; color: #254e39; box-shadow: 0 1px 3px rgba(39,61,43,.10), inset 0 0 0 1px #dce5d8; }
+.file-search-modes button:focus-visible { outline: 2px solid #2d6c4e; outline-offset: 1px; }
+.file-search-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 6px; padding: 1px 2px 6px; color: #536353; font-size: 10.5px; line-height: 1.6; }
+.file-search-summary strong { color: #304b3b; font-weight: 630; }
+.file-search-updating { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; color: #5d6d5d; white-space: nowrap; }
+.file-search-updating .spinner { width: 11px; height: 11px; border-width: 1.5px; }
+.file-search-limit { display: flex; align-items: flex-start; gap: 5px; margin: 0 0 7px; padding: 7px 8px; border: 1px solid #e5d7b2; border-radius: 8px; background: #fbf5e7; color: #6d501a; font-size: 10.3px; line-height: 1.6; }
+.file-search-limit svg { flex: 0 0 auto; margin-top: 1px; }
+.file-results-list { list-style: none; margin: 0; padding: 0 2px 0 0; flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.file-results-list:focus-visible { outline: 2px solid #2d6c4e; outline-offset: 2px; }
+.file-results-list.is-loading .file-result { opacity: .6; }
+.file-results-list li { margin: 0; padding: 0; }
+.file-result { display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: 100%; padding: 9px 10px; border: 1px solid #e8e6dc; border-radius: 10px; background: #fff; color: #37453b; text-align: left; font: inherit; cursor: pointer; transition: border-color .14s, background .14s; }
+.file-result:hover { border-color: #bccfc0; background: #fafcf7; }
+.file-result.active { border-color: #9ebca1; background: #eff6ec; box-shadow: inset 0 0 0 1px rgba(100,147,110,.10); }
+.file-result:focus-visible { outline: 2px solid #2d6c4e; outline-offset: 1px; }
+.file-result:disabled { cursor: default; opacity: .65; }
+.file-result-head { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 2px 8px; justify-content: space-between; min-width: 0; }
+.file-result-path { flex: 1 1 120px; min-width: 0; color: #284c39; font-family: var(--mono); font-size: 10.4px; font-weight: 620; line-height: 1.55; overflow-wrap: anywhere; }
+.file-result-count { flex: 0 0 auto; color: #596759; font-size: 9.5px; line-height: 1.7; white-space: nowrap; }
+.file-result-meta { color: #616e61; font-size: 9.5px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.file-result-contexts { display: flex; flex-direction: column; gap: 5px; min-width: 0; margin-top: 3px; }
+.file-result-match { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.file-result-line { color: #4f6555; font-size: 9.5px; font-weight: 610; line-height: 1.55; }
+.file-result-match code { padding: 5px 7px; border-left: 2px solid #b8ccb6; border-radius: 0 6px 6px 0; background: #f7f8f1; color: #344439; font-family: var(--mono); font-size: 10.3px; line-height: 1.68; white-space: pre-wrap; overflow-wrap: anywhere; }
+.file-search-scan { flex: 0 0 auto; padding: 7px 2px 0; color: #5d6d5d; font-size: 9.8px; line-height: 1.65; }
+.file-content-error .btn { margin-top: 7px; }
+@media (max-width: 600px) {
+  .file-search-modes button { min-height: 44px; padding: 8px 6px; font-size: 11.5px; gap: 5px; }
+  .file-toolbar .search-box input { min-height: 44px; }
+  .file-search-summary { font-size: 11px; }
+  .file-search-limit, .file-search-scan { font-size: 10.5px; }
+  .file-result { padding: 10px; }
+  .file-result-path { font-size: 11px; }
+  .file-result-match code { font-size: 11px; line-height: 1.72; }
+  /* Content-search results can span many pages: keep every pager target 44px and allow wrapping. */
+  .file-side .shared-pagination .pagination-btn { min-width: 44px; min-height: 44px; }
+  .file-side .shared-pagination .pagination-size .yselect-trigger { min-height: 44px; }
+  .file-side .shared-pagination .pagination-buttons, .file-side .shared-pagination .pagination-numbers { flex-wrap: wrap; }
+  .file-side .shared-pagination .pagination-buttons { max-width: 100%; }
+}
+/* Keep the selected pager action legible while the pointer still rests where a menu item was. */
+.file-side .shared-pagination .pagination-btn.is-current:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: #fff; }
+@media (max-width: 760px) {
+  /* Search adds toolbar, summary, pagination and a scan note around the scrollable hits. Let the mobile sidebar grow with those controls and cap only the hit list itself. */
+  .file-side.file-side-search { max-height: none; }
+  .file-side.file-side-search .file-results-list { flex: 0 1 auto; max-height: min(52dvh, 480px); }
+}

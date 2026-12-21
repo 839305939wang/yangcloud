@@ -2,7 +2,8 @@
 
 > 基线 v4.2.0 · 2026-12-20 · 本页约定 YangCloud Cloud API 与 Console BFF 共用的地址、认证、错误、分页和字段规则，供编写客户端前统一核对。相关：[文档中心](../README.md) · [API 门户](./api.md) · [错误参考](./api-errors.md) · [安全模型](./security-model.md) · [API 与运行边界](./api-boundaries.md)。
 
-> **v4.30.0 归档路由约定**：工作区 ZIP 归档仍是 Console BFF 的 `GET /api/console/files/archive?session_id=…`，成功为 `application/zip` 附件流而非 JSON；错误在未发成功头前仍返回统一 JSON 错误信封，发头后的流故障只能断开，不能追加 JSON 或视为完整 ZIP。详见[控制台 API §7](./console-api.md#7-会话工作区文件与发布边界)。
+> **v4.31.0 文件内容搜索约定（当前）**：`GET /api/console/files/search?session_id=…&q=…&page=1&page_size=10` 是 Console BFF 只读 JSON 端点，不走公开 Cloud API。`page` 是 1 起始页码（默认10条/页、最大30），与 Cloud 的 offset 游标不同；`data` 是命中文件而不是命中行，`total` 是命中文件数，`pagination` 沿用 Console 形态。`q` trim+NFKC 后须1–80个Unicode字符且无NUL，空、超长或类型错误返回400 `invalid_content_query`；`scan`只统计本次有界扫描，未扫描/被截断不等于文件里没有内容。活动终端 409，错误仍用统一JSON信封（发成功头前）。详见[控制台 API `7](./console-api.md#7-会话工作区文件与发布边界)。
+> **v4.30.0 归档路由约定（历史）**：工作区 ZIP 归档仍是 Console BFF 的 `GET /api/console/files/archive?session_id=…`，成功为 `application/zip` 附件流而非 JSON；错误在未发成功头前仍返回统一 JSON 错误信封，发头后的流故障只能断开，不能追加 JSON 或视为完整 ZIP。详见[控制台 API §7](./console-api.md#7-会话工作区文件与发布边界)。
 
 本页只描述当前仓库已实现的 HTTP 行为。字段名、状态码与提示文本以 `server/src/http.ts`、`server/src/auth.ts`、`server/src/app.ts` 和对应路由为准；示例中的 ID、令牌和填写内容都是占位值，不代表可以直接使用的真实凭据。
 
@@ -198,7 +199,9 @@ Cloud API 与 Console BFF 的每个路由组都在入口挂载同一套 `authent
 | `login_rate_limited` | 429 | v4.29 同一真实客户端地址的登录/当前密码校验失败达到 20 次/5 分钟后，密码校验前的拦截；带 `Retry-After` |
 | `invalid_credentials` | 401 | 登录用户名或密码错误 |
 | `model_not_available` | 400 | 选择 `policy_restricted` 模型；消息取 `availability_detail` 或默认策略限制提示 |
-| `terminal_active` | 409 | 控制台终端占用沙箱期间：提交用户消息、归档/删除会话、在终端活跃时修改预算 |
+| `terminal_active` | 409 | 控制台终端占用沙箱期间：提交用户消息、归档/删除会话、在终端活跃时修改预算、Files 内容搜索 |
+| `invalid_content_query` | 400 | v4.31 Files 内容搜索缺少/空/超长（80 Unicode 字符）/含 NUL 的关键词，或查询类型不是字符串 |
+| `workspace_search_unreadable` | 500 | v4.31 Files 内容搜索无法读取当前会话工作区根目录 |
 | `sandbox_unavailable` | 运行期 | Runner 准备/启动沙箱失败写入 `session.error` 的 `error.type`，不是 HTTP code |
 | `attachment_not_found` | 404 | 引用不在当前工作区的图片附件，或 Files `GET /files/:id` 找不到 |
 | `invalid_image_source` / `unsupported_image_type` / `image_mime_mismatch` / `image_too_large` / `image_dimensions_invalid` / `too_many_images` / `images_total_too_large` / `model_does_not_support_image` / `unsupported_image_source` | 400 | `user.message` 图片块校验，详见 [事件与流式](./api-events-and-streaming.md) |

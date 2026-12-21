@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { AlertCircle, Archive, CheckCircle2, ChevronRight, Download, FileText, Folder, FolderOpen, HardDrive, History, Pencil, Plus, RefreshCw, RotateCcw, Save, Trash2, Upload } from 'lucide-react';
-import { cloudApi, consoleApi, clearConsoleFileHistory, deleteConsoleFile, deleteConsoleFileHistory, downloadConsoleFile, errorMessage, getConsoleFileHistory, moveConsoleFile, restoreConsoleFileHistory, uploadConsoleFile, writeConsoleFile } from '../api';
-import type { ConsoleFileHistoryEntry, ConsoleFileHistoryReason, ConsoleFileHistoryResponse } from '../api';
+import { AlertCircle, Archive, CheckCircle2, ChevronRight, Download, FileText, Folder, FolderOpen, HardDrive, History, Pencil, Plus, RefreshCw, RotateCcw, Save, Search, Trash2, Upload } from 'lucide-react';
+import { cloudApi, consoleApi, clearConsoleFileHistory, deleteConsoleFile, deleteConsoleFileHistory, downloadConsoleFile, errorMessage, getConsoleFileContentSearch, getConsoleFileHistory, moveConsoleFile, restoreConsoleFileHistory, uploadConsoleFile, writeConsoleFile } from '../api';
+import type { ConsoleFileHistoryEntry, ConsoleFileHistoryReason, ConsoleFileSearchResponse, ConsoleFileHistoryResponse } from '../api';
 import type { FileEntry, PageResponse, Session } from '../types';
 import { Button, ConfirmModal, EmptyState, Field, Modal, PageHeader, Pagination, Pill, Select, cx, useDebouncedValue, usePagedQuery } from '../components';
 import { num, timeAgo } from '../util';
@@ -76,6 +76,15 @@ export default function FilesPage() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [filter, setFilter] = useState('');
+  const [searchMode, setSearchMode] = useState<'path' | 'content'>('path');
+  const [contentQuery, setContentQuery] = useState('');
+  const debouncedContentQuery = useDebouncedValue(contentQuery.trim());
+  const [contentPage, setContentPage] = useState(1);
+  const [contentPageSize, setContentPageSize] = useState(10);
+  const [contentResult, setContentResult] = useState<ConsoleFileSearchResponse | null>(null);
+  const [contentLoading, setContentLoading] = useState(false);
+  const [contentError, setContentError] = useState('');
+  const [contentReload, setContentReload] = useState(0);
   const [pendingSwitch, setPendingSwitch] = useState<{ kind: 'file'; path: string } | { kind: 'session'; id: string } | { kind: 'new' } | { kind: 'upload' } | { kind: 'move' } | { kind: 'history'; entry: ConsoleFileHistoryEntry } | null>(null);
   const debouncedFilter = useDebouncedValue(filter.trim());
   const filesPaged = usePagedQuery<FileEntry>((page, size, signal) => sessionParam
@@ -107,7 +116,19 @@ export default function FilesPage() {
     if (!sessionParam || !sessions.some(s => s.id === sessionParam)) { const next = new URLSearchParams(searchParams); next.set('session', sessions[0].id); setSearchParams(next, { replace: true }); }
   }, [sessionsLoaded, sessions, sessionParam, searchParams, setSearchParams]);
 
-  useEffect(() => { setSelectedPath(''); setFile(null); setFilter(''); setHistoryOpen(false); setHistoryError(''); setHistoryRestoringId(null); setHistoryCleaning(false); setHistoryCleanupTarget(null); setHistoryNotice(''); setArchiveNotice(''); setArchiveError(''); filesPaged.setPage(1); }, [sessionParam]);
+  useEffect(() => { setSelectedPath(''); setFile(null); setFilter(''); setSearchMode('path'); setContentQuery(''); setContentPage(1); setContentPageSize(10); setContentResult(null); setContentLoading(false); setContentError(''); setHistoryOpen(false); setHistoryError(''); setHistoryRestoringId(null); setHistoryCleaning(false); setHistoryCleanupTarget(null); setHistoryNotice(''); setArchiveNotice(''); setArchiveError(''); filesPaged.setPage(1); }, [sessionParam]);
+
+  useEffect(() => {
+    if (searchMode !== 'content' || !sessionParam || !debouncedContentQuery) { setContentResult(null); setContentLoading(false); setContentError(''); return; }
+    const controller = new AbortController(); let alive = true;
+    setContentLoading(true); setContentError('');
+    getConsoleFileContentSearch(sessionParam, debouncedContentQuery, contentPage, contentPageSize, controller.signal).then(result => {
+      if (alive) setContentResult(result);
+    }).catch(e => {
+      if (alive && !controller.signal.aborted) { setContentResult(null); setContentError(errorMessage(e)); }
+    }).finally(() => { if (alive) setContentLoading(false); });
+    return () => { alive = false; controller.abort(); };
+  }, [sessionParam, searchMode, debouncedContentQuery, contentPage, contentPageSize, epoch, contentReload]);
 
   useEffect(() => {
     if (!sessionParam || !selectedPath) { setFile(null); setEditorValue(''); setFileError(''); setFileConflict(null); return; }
@@ -295,6 +316,9 @@ export default function FilesPage() {
     } catch (e) { setArchiveError(errorMessage(e)); }
     finally { setArchiving(false); }
   }
+  function changeSearchMode(mode: 'path' | 'content') { if (searchMode === mode) return; setSearchMode(mode); setContentPage(1); setContentError(''); }
+  function chooseContentHit(path: string) { if (archiving) return; if (dirty) { setPendingSwitch({ kind: 'file', path }); return; } setFileNotice(''); setSelectedPath(path); }
+
   async function createFile() {
     if (!sessionParam || creating || archiving) return;
     let path = newPath.trim().replace(/^\/+/, ''); if (!path) { setNewError('请输入文件路径，例如 notes/plan.md'); return; }
@@ -325,9 +349,16 @@ export default function FilesPage() {
 
       {sessionsLoaded && sessions.length === 0 ? <div className="card panel"><EmptyState icon={<FolderOpen size={28} />} title="还没有可浏览的工作区" description="每个会话有独立的工作区。先创建一个会话并让它开始工作，文件会出现在这里。" action={<Link to="/sessions?new=1" className="btn btn-primary btn-md">新建会话</Link>} /></div> : (
         <div className="file-layout" aria-busy={archiving}>
-          <aside className="file-side card" aria-label="工作区文件列表">
+          <aside className={cx('file-side card', searchMode === 'content' && contentResult && 'file-side-search')} aria-label="工作区文件列表">
             <div className="file-side-head"><div className="eyebrow">工作区</div><Select label="选择会话工作区" disabled={archiving} menuMinWidth={480} value={sessionParam} onChange={chooseSession} options={sessions.map(s => ({ value: s.id, label: (s.title || "未命名会话") + " · " + s.id.slice(-6), description: (s.agent?.name || s._ui?.agent_name || "智能体") + " · " + s.status + " · " + s.id, text: s.title + " " + s.id + " " + (s.agent?.name || s._ui?.agent_name || "") }))} />{currentSession ? <div className="file-session-meta"><span className="status-dot offline" /> {currentSession.agent?.name || currentSession._ui?.agent_name || '智能体'} · {timeAgo(currentSession.updated_at)} 更新</div> : null}</div>
-            <div className="file-toolbar"><div className="search-box small"><FileText size={14} /><input value={filter} onChange={e => { setFilter(e.target.value); filesPaged.setPage(1); }} placeholder="筛选路径…" aria-label="筛选文件路径" /></div></div>
+            <div className="file-toolbar">
+              <div className="file-search-modes" role="group" aria-label="搜索范围">
+                <button type="button" className={cx(searchMode === 'path' && 'active')} aria-pressed={searchMode === 'path'} onClick={() => changeSearchMode('path')}><FileText size={13} aria-hidden="true" /> 文件名</button>
+                <button type="button" className={cx(searchMode === 'content' && 'active')} aria-pressed={searchMode === 'content'} onClick={() => changeSearchMode('content')}><Search size={13} aria-hidden="true" /> 文件内容</button>
+              </div>
+              {searchMode === 'path' ? <div className="search-box small"><FileText size={14} aria-hidden="true" /><input value={filter} onChange={e => { setFilter(e.target.value); filesPaged.setPage(1); }} placeholder="筛选路径…" aria-label="筛选文件路径" /></div> : <div className="search-box small"><Search size={14} aria-hidden="true" /><input value={contentQuery} onChange={e => { setContentQuery(e.target.value); setContentPage(1); setContentError(''); }} placeholder="搜索已保存的文件内容…" aria-label="搜索文件内容" autoComplete="off" spellCheck={false} /></div>}
+            </div>
+            {searchMode === 'path' ? <>
             {filesLoading ? <div className="file-list-loading"><span className="spinner" /> 正在读取…</div> : filingError && !filesPaged.response ? <div className="file-list-empty"><AlertCircle size={20} /><span>文件列表加载失败</span><small>{filingError}</small></div> : files.length === 0 ? <div className="file-list-empty"><Folder size={22} /><span>{filter.trim() ? '没有匹配的文件' : '工作区还是空的'}</span><small>{filter.trim() ? '换一个关键词看看。' : '让智能体写入文件，或点击右上角新建或上传。'}</small></div> : (
               <div className={cx('file-tree', filesPaged.loading && 'is-loading')} role="group" aria-label="工作区文件列表" aria-busy={filesPaged.loading || archiving} tabIndex={archiving ? 0 : undefined}>
                 {files.map(f => {
@@ -337,7 +368,22 @@ export default function FilesPage() {
                 })}
               </div>
             )}
-            <Pagination pagination={filesPaged.pagination} onPageChange={filesPaged.setPage} onPageSizeChange={filesPaged.setPageSize} label="工作区文件分页" />
+            </> : !contentQuery.trim() ? <div className="file-list-empty file-content-prompt"><Search size={22} /><span>搜索文件里写了什么</span><small>输入关键词，在当前工作区已保存的文本文件中做不区分大小写的字面搜索。不会搜索文件名，也不会发送给智能体。</small></div> : contentError && !contentLoading ? <div className="file-list-empty file-content-error" role="alert"><AlertCircle size={20} /><span>内容搜索暂时失败</span><small>{contentError}</small><Button variant="outline" size="sm" onClick={() => setContentReload(n => n + 1)}><RefreshCw size={13} aria-hidden="true" /> 重试</Button></div> : contentLoading && !contentResult ? <div className="file-list-loading"><span className="spinner" /> 正在扫描文件内容…</div> : contentResult && contentResult.total === 0 ? <div className="file-list-empty"><Search size={22} /><span>没有找到包含这段文字的文件</span><small>只匹配已保存的纯文本内容。换一个关键词，或切到「文件名」搜索路径。</small></div> : contentResult ? <>
+              <div className="file-search-summary" role="status" aria-live="polite"><strong>找到 {contentResult.total} 个匹配文件</strong>{contentLoading ? <span className="file-search-updating"><span className="spinner" aria-hidden="true" /> 正在更新…</span> : null}</div>
+              {contentResult.scan.truncated ? <div className="file-search-limit"><AlertCircle size={14} aria-hidden="true" /><span>为保持响应，本次最多检查 600 个文件、8 MiB 原始内容。结果可能不完整；可减少工作区中的大文件后再试。</span></div> : null}
+              <ul className={cx('file-results-list', contentLoading && 'is-loading')} aria-label="内容匹配文件" aria-busy={contentLoading || archiving} tabIndex={archiving ? 0 : undefined}>
+                {contentResult.data.map(hit => <li key={hit.path}>
+                  <button type="button" disabled={archiving} className={cx('file-result', selectedPath === hit.path && 'active')} onClick={() => chooseContentHit(hit.path)} aria-label={'打开匹配文件：' + hit.path}>
+                    <span className="file-result-head"><code className="file-result-path">{hit.path}</code><span className="file-result-count">{hit.match_count} 处{hit.match_count > hit.matches.length ? ' · 显示前 ' + hit.matches.length + ' 处' : ''}</span></span>
+                    <span className="file-result-meta">{fileSize(hit.size)} · {hit.revision.slice(0, 19)}…</span>
+                    <span className="file-result-contexts">{hit.matches.map(match => <span key={match.line} className="file-result-match"><span className="file-result-line">第 {match.line} 行</span><code>{match.text}</code></span>)}</span>
+                  </button>
+                </li>)}
+              </ul>
+              <div className="file-search-scan">已检查 {contentResult.scan.files_scanned} 个文件 / {fileSize(contentResult.scan.bytes_scanned)}{contentResult.scan.skipped_large ? ' · 跳过 ' + contentResult.scan.skipped_large + ' 个大于 1 MiB 的文件' : ''}{contentResult.scan.skipped_binary ? ' · 跳过 ' + contentResult.scan.skipped_binary + ' 个二进制或非 UTF-8 文件' : ''}{contentResult.scan.skipped_unreadable ? ' · ' + contentResult.scan.skipped_unreadable + ' 个文件不可读取' : ''}</div>
+              <Pagination pagination={contentResult.pagination} onPageChange={setContentPage} onPageSizeChange={size => { setContentPageSize(size); setContentPage(1); }} label="内容搜索结果分页" pageSizeOptions={[5, 10, 20]} />
+            </> : null}
+            {searchMode === 'path' ? <Pagination pagination={filesPaged.pagination} onPageChange={filesPaged.setPage} onPageSizeChange={filesPaged.setPageSize} label="工作区文件分页" /> : null}
             <div className="file-side-foot"><HardDrive size={13} /> 文件保存在会话独立的工作区目录中</div>
           </aside>
 

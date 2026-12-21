@@ -1,0 +1,1620 @@
+{
+  "format": "yangcloud.test-evidence-summary",
+  "version": 1,
+  "productVersion": "4.31.0",
+  "capturedAt": "2026-12-21T22:38:10.381Z",
+  "startedAt": "2026-12-21T22:37:56.181Z",
+  "source": {
+    "browser": "Chrome/159.0.8154.110",
+    "protocol": "1.3",
+    "viewports": [
+      "1440x900",
+      "390x844"
+    ],
+    "server": "real local YangCloud production process on 127.0.0.1:4310",
+    "fixture": "QA-owned idle session; 32 saved files (17 pre-existing self-authored QA fixtures plus 15 v431-qa files added through authenticated Console API); no model call; all viewing and searches were read-only"
+  },
+  "privacy": "Content-minimized summary. Raw QA output (URLs, session identifier, cookies and full DOM) remains local and is not published. This file contains only check booleans, own fixture text snippets/paths, bounded geometry, response metadata and automated accessibility totals. No credentials or production conversation content are included.",
+  "summary": {
+    "checks": 30,
+    "passed": 30,
+    "failed": 0,
+    "expectedBrowserErrors": 1,
+    "unexpectedBrowserErrors": 0,
+    "searchResponses": 14,
+    "allResponses200": true,
+    "allNoStore": true,
+    "axeStates": 10,
+    "automatedViolations": 0,
+    "statesWithIncompleteRules": 10,
+    "incompleteRule": "color-contrast",
+    "incompleteImpact": "serious",
+    "incompleteNodesPerState": 1,
+    "totalPassingRules": 375,
+    "archivedScreenshots": 10
+  },
+  "checks": {
+    "desktop.currentVersionAndFilesLoaded": true,
+    "desktop.contentModeProvidesPromptAndLiteralScope": true,
+    "desktop.caseInsensitiveLiteralResultsAndContexts": true,
+    "desktop.plainTextContextsEscapeMarkup": true,
+    "desktop.scanScopeVisible": true,
+    "desktop.queryPreservedInInput": true,
+    "desktop.matchingHitOpensSavedFileWithFullRevision": true,
+    "desktop.switchingMatchesWhileDirtyRequiresConfirmation": true,
+    "desktop.cancelKeepsDraftAndResultSelection": true,
+    "desktop.confirmDiscardsDraftAndOpensSelectedMatch": true,
+    "desktop.regexCharactersAreLiteralNotPattern": true,
+    "desktop.pagedContentResultsDefaultTenOfTwelve": true,
+    "desktop.nextPageShowsRemainingTwoMatches": true,
+    "desktop.pageSizeMenuOffersFiveTenTwenty": true,
+    "desktop.pageSizeFiveResetsToOneOfThree": true,
+    "desktop.networkFailureShowsVisibleAlertAndRetry": true,
+    "desktop.retryClearsErrorAndShowsEmptyState": true,
+    "desktop.newQueryResetsToFirstPageAndKeepsPageSize": true,
+    "mobile.promptAndModeToggleFitWithoutOuterOverflow": true,
+    "mobile.resultsWrapInsideViewportWithoutOverflow": true,
+    "mobile.noResultStateFitsAndNamesScope": true,
+    "mobile.paginationAndResultsStayContained": true,
+    "mobile.threePagePagerIsTouchSizedAndContained": true,
+    "mobile.thirdPageShowsTwoTouchSizedMatches": true,
+    "mobile.selectingMatchOpensSavedFileWithoutChangingIt": true,
+    "workspace.contentSearchAndOpeningAreStrictlyReadOnly": true,
+    "network.searchResponsesAreSameOriginNoStoreJson": true,
+    "axe.allStatesRecorded": true,
+    "axe.noAutomatedViolationsAnyState": true,
+    "browser.noUnexpectedErrors": true
+  },
+  "responses": [
+    {
+      "status": 200,
+      "query": "v431LUMEN",
+      "page": 1,
+      "pageSize": 10,
+      "mime": "application/json",
+      "cacheControl": "no-store",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "status": 200,
+      "query": "qzx+a[b]{2}",
+      "page": 1,
+      "pageSize": 10,
+      "mime": "application/json",
+      "cacheControl": "no-store",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "status": 200,
+      "query": "v431PEGASUS",
+      "page": 1,
+      "pageSize": 10,
+      "mime": "application/json",
+      "cacheControl": "no-store",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "status": 200,
+      "query": "v431PEGASUS",
+      "page": 2,
+      "pageSize": 10,
+      "mime": "application/json",
+      "cacheControl": "no-store",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "status": 200,
+      "query": "v431PEGASUS",
+      "page": 1,
+      "pageSize": 5,
+      "mime": "application/json",
+      "cacheControl": "no-store",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "status": 200,
+      "query": "v431ERRORPROBE",
+      "page": 1,
+      "pageSize": 5,
+      "mime": "application/json",
+      "cacheControl": "no-store",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "status": 200,
+      "query": "v431PEGASUS",
+      "page": 1,
+      "pageSize": 5,
+      "mime": "application/json",
+      "cacheControl": "no-store",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "status": 200,
+      "query": "v431LUMEN",
+      "page": 1,
+      "pageSize": 10,
+      "mime": "application/json",
+      "cacheControl": "no-store",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "status": 200,
+      "query": "v431NOTFOUND",
+      "page": 1,
+      "pageSize": 10,
+      "mime": "application/json",
+      "cacheControl": "no-store",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "status": 200,
+      "query": "v431PEGASUS",
+      "page": 1,
+      "pageSize": 10,
+      "mime": "application/json",
+      "cacheControl": "no-store",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "status": 200,
+      "query": "v431PEGASUS",
+      "page": 1,
+      "pageSize": 5,
+      "mime": "application/json",
+      "cacheControl": "no-store",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "status": 200,
+      "query": "v431PEGASUS",
+      "page": 3,
+      "pageSize": 5,
+      "mime": "application/json",
+      "cacheControl": "no-store",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "status": 200,
+      "query": "v431PEGASUS",
+      "page": 1,
+      "pageSize": 5,
+      "mime": "application/json",
+      "cacheControl": "no-store",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "status": 200,
+      "query": "v431LUMEN",
+      "page": 1,
+      "pageSize": 5,
+      "mime": "application/json",
+      "cacheControl": "no-store",
+      "contentType": "application/json; charset=utf-8"
+    }
+  ],
+  "observations": {
+    "baseline": {
+      "files": 32,
+      "bytes": 32
+    },
+    "desktopInitial": {
+      "version": "v4.31.0",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "docW": 1440,
+      "bodyW": 1440,
+      "mode": "文件名",
+      "contentValue": null,
+      "pathInput": true,
+      "contentInput": null,
+      "modeButtons": [
+        {
+          "text": "文件名",
+          "pressed": "true",
+          "box": {
+            "x": 298,
+            "y": 355.2,
+            "right": 422,
+            "bottom": 381.9,
+            "w": 124,
+            "h": 26.7,
+            "sw": 124,
+            "cw": 124,
+            "sh": 27,
+            "ch": 27
+          }
+        },
+        {
+          "text": "文件内容",
+          "pressed": "false",
+          "box": {
+            "x": 424,
+            "y": 355.2,
+            "right": 548,
+            "bottom": 381.9,
+            "w": 124,
+            "h": 26.7,
+            "sw": 124,
+            "cw": 124,
+            "sh": 27,
+            "ch": 27
+          }
+        }
+      ],
+      "prompt": null,
+      "empty": null,
+      "loadingText": null,
+      "summary": null,
+      "rows": [],
+      "scan": null,
+      "limit": null,
+      "list": null,
+      "error": null,
+      "modal": null,
+      "filePath": null,
+      "ta": null,
+      "pill": null,
+      "pagination": {
+        "text": "第 1 / 3 页 · 共 45 条\n\n20 条 / 页\n上一页\n1\n2\n3\n下一页",
+        "box": {
+          "x": 294,
+          "y": 743.7,
+          "right": 552,
+          "bottom": 914.9,
+          "w": 258,
+          "h": 171.2,
+          "sw": 256,
+          "cw": 256,
+          "sh": 169,
+          "ch": 169
+        },
+        "trigger": {
+          "text": "20 条 / 页",
+          "box": {
+            "x": 309,
+            "y": 787.9,
+            "right": 421,
+            "bottom": 821.9,
+            "w": 112,
+            "h": 34,
+            "sw": 110,
+            "cw": 110,
+            "sh": 32,
+            "ch": 32
+          }
+        },
+        "next": {
+          "disabled": false,
+          "box": {
+            "x": 309,
+            "y": 869.9,
+            "right": 382,
+            "bottom": 901.9,
+            "w": 73,
+            "h": 32,
+            "sw": 71,
+            "cw": 71,
+            "sh": 30,
+            "ch": 30
+          }
+        }
+      },
+      "notice": null
+    },
+    "desktopPrompt": {
+      "version": "v4.31.0",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "docW": 1440,
+      "bodyW": 1440,
+      "mode": "文件内容",
+      "contentValue": "",
+      "pathInput": false,
+      "contentInput": {
+        "box": {
+          "x": 327,
+          "y": 399.2,
+          "right": 540,
+          "bottom": 420.5,
+          "w": 213,
+          "h": 21.4,
+          "sw": 209,
+          "cw": 209,
+          "sh": 21,
+          "ch": 21
+        },
+        "placeholder": "搜索已保存的文件内容…"
+      },
+      "modeButtons": [
+        {
+          "text": "文件名",
+          "pressed": "false",
+          "box": {
+            "x": 298,
+            "y": 355.2,
+            "right": 422,
+            "bottom": 381.9,
+            "w": 124,
+            "h": 26.7,
+            "sw": 124,
+            "cw": 124,
+            "sh": 27,
+            "ch": 27
+          }
+        },
+        {
+          "text": "文件内容",
+          "pressed": "true",
+          "box": {
+            "x": 424,
+            "y": 355.2,
+            "right": 548,
+            "bottom": 381.9,
+            "w": 124,
+            "h": 26.7,
+            "sw": 124,
+            "cw": 124,
+            "sh": 27,
+            "ch": 27
+          }
+        }
+      ],
+      "prompt": {
+        "text": "搜索文件里写了什么\n输入关键词，在当前工作区已保存的文本文件中做不区分大小写的字面搜索。不会搜索文件名，也不会发送给智能体。",
+        "box": {
+          "x": 294,
+          "y": 433.9,
+          "right": 552,
+          "bottom": 601.3,
+          "w": 258,
+          "h": 167.5,
+          "sw": 258,
+          "cw": 258,
+          "sh": 167,
+          "ch": 167
+        }
+      },
+      "empty": null,
+      "loadingText": null,
+      "summary": null,
+      "rows": [],
+      "scan": null,
+      "limit": null,
+      "list": null,
+      "error": null,
+      "modal": null,
+      "filePath": null,
+      "ta": null,
+      "pill": null,
+      "pagination": null,
+      "notice": null
+    },
+    "desktopLumen": {
+      "version": "v4.31.0",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "docW": 1440,
+      "bodyW": 1440,
+      "mode": "文件内容",
+      "contentValue": "v431LUMEN",
+      "pathInput": false,
+      "contentInput": {
+        "box": {
+          "x": 327,
+          "y": 399.2,
+          "right": 540,
+          "bottom": 420.5,
+          "w": 213,
+          "h": 21.4,
+          "sw": 209,
+          "cw": 209,
+          "sh": 21,
+          "ch": 21
+        },
+        "placeholder": "搜索已保存的文件内容…"
+      },
+      "modeButtons": [
+        {
+          "text": "文件名",
+          "pressed": "false",
+          "box": {
+            "x": 298,
+            "y": 355.2,
+            "right": 422,
+            "bottom": 381.9,
+            "w": 124,
+            "h": 26.7,
+            "sw": 124,
+            "cw": 124,
+            "sh": 27,
+            "ch": 27
+          }
+        },
+        {
+          "text": "文件内容",
+          "pressed": "true",
+          "box": {
+            "x": 424,
+            "y": 355.2,
+            "right": 548,
+            "bottom": 381.9,
+            "w": 124,
+            "h": 26.7,
+            "sw": 124,
+            "cw": 124,
+            "sh": 27,
+            "ch": 27
+          }
+        }
+      ],
+      "prompt": null,
+      "empty": null,
+      "loadingText": null,
+      "summary": "找到 2 个匹配文件",
+      "rows": [
+        {
+          "path": "v431-qa/alpha-notes.md",
+          "count": "5 处 · 显示前 3 处",
+          "meta": "191 B · sha256:8482ae112095…",
+          "aria": "打开匹配文件：v431-qa/alpha-notes.md",
+          "disabled": false,
+          "active": false,
+          "box": {
+            "x": 294,
+            "y": 457.7,
+            "right": 550,
+            "bottom": 675.4,
+            "w": 256,
+            "h": 217.7,
+            "sw": 254,
+            "cw": 254,
+            "sh": 216,
+            "ch": 216
+          },
+          "matches": [
+            {
+              "line": "第 1 行",
+              "text": "v431LUMEN first appearance.",
+              "html": "v431LUMEN first appearance."
+            },
+            {
+              "line": "第 2 行",
+              "text": "A second v431lumen appears on line two with <b>raw & markup</b>.",
+              "html": "A second v431lumen appears on line two with &lt;b&gt;raw &amp; markup&lt;/b&gt;."
+            },
+            {
+              "line": "第 4 行",
+              "text": "v431lumen third.",
+              "html": "v431lumen third."
+            }
+          ],
+          "injected": 0
+        },
+        {
+          "path": "v431-qa/second-copy.txt",
+          "count": "1 处",
+          "meta": "55 B · sha256:81d70bb4ff80…",
+          "aria": "打开匹配文件：v431-qa/second-copy.txt",
+          "disabled": false,
+          "active": false,
+          "box": {
+            "x": 294,
+            "y": 681.4,
+            "right": 550,
+            "bottom": 803.1,
+            "w": 256,
+            "h": 121.7,
+            "sw": 254,
+            "cw": 254,
+            "sh": 120,
+            "ch": 120
+          },
+          "matches": [
+            {
+              "line": "第 2 行",
+              "text": "v431LUMEN is case-insensitive here too.",
+              "html": "v431LUMEN is case-insensitive here too."
+            }
+          ],
+          "injected": 0
+        }
+      ],
+      "scan": "已检查 32 个文件 / 383.2 KB · 跳过 2 个二进制或非 UTF-8 文件",
+      "limit": null,
+      "list": {
+        "box": {
+          "x": 294,
+          "y": 457.7,
+          "right": 552,
+          "bottom": 724.4,
+          "w": 258,
+          "h": 266.7,
+          "sw": 258,
+          "cw": 258,
+          "sh": 345,
+          "ch": 267
+        },
+        "busy": "false",
+        "tabIndex": null
+      },
+      "error": null,
+      "modal": null,
+      "filePath": null,
+      "ta": null,
+      "pill": null,
+      "pagination": {
+        "text": "第 1 / 1 页 · 共 2 条\n\n10 条 / 页\n上一页\n1\n下一页",
+        "box": {
+          "x": 294,
+          "y": 781.7,
+          "right": 552,
+          "bottom": 914.9,
+          "w": 258,
+          "h": 133.2,
+          "sw": 256,
+          "cw": 256,
+          "sh": 131,
+          "ch": 131
+        },
+        "trigger": {
+          "text": "10 条 / 页",
+          "box": {
+            "x": 309,
+            "y": 825.9,
+            "right": 421,
+            "bottom": 859.9,
+            "w": 112,
+            "h": 34,
+            "sw": 110,
+            "cw": 110,
+            "sh": 32,
+            "ch": 32
+          }
+        },
+        "next": {
+          "disabled": true,
+          "box": {
+            "x": 426,
+            "y": 869.9,
+            "right": 499,
+            "bottom": 901.9,
+            "w": 73,
+            "h": 32,
+            "sw": 71,
+            "cw": 71,
+            "sh": 30,
+            "ch": 30
+          }
+        }
+      },
+      "notice": null
+    },
+    "desktopDirty": {
+      "version": "v4.31.0",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "docW": 1440,
+      "bodyW": 1440,
+      "mode": "文件内容",
+      "contentValue": "v431LUMEN",
+      "pathInput": false,
+      "contentInput": {
+        "box": {
+          "x": 327,
+          "y": 267.2,
+          "right": 540,
+          "bottom": 288.5,
+          "w": 213,
+          "h": 21.4,
+          "sw": 209,
+          "cw": 209,
+          "sh": 21,
+          "ch": 21
+        },
+        "placeholder": "搜索已保存的文件内容…"
+      },
+      "modeButtons": [
+        {
+          "text": "文件名",
+          "pressed": "false",
+          "box": {
+            "x": 298,
+            "y": 223.2,
+            "right": 422,
+            "bottom": 249.9,
+            "w": 124,
+            "h": 26.7,
+            "sw": 124,
+            "cw": 124,
+            "sh": 27,
+            "ch": 27
+          }
+        },
+        {
+          "text": "文件内容",
+          "pressed": "true",
+          "box": {
+            "x": 424,
+            "y": 223.2,
+            "right": 548,
+            "bottom": 249.9,
+            "w": 124,
+            "h": 26.7,
+            "sw": 124,
+            "cw": 124,
+            "sh": 27,
+            "ch": 27
+          }
+        }
+      ],
+      "prompt": null,
+      "empty": null,
+      "loadingText": null,
+      "summary": "找到 2 个匹配文件",
+      "rows": [
+        {
+          "path": "v431-qa/alpha-notes.md",
+          "count": "5 处 · 显示前 3 处",
+          "meta": "191 B · sha256:8482ae112095…",
+          "aria": "打开匹配文件：v431-qa/alpha-notes.md",
+          "disabled": false,
+          "active": true,
+          "box": {
+            "x": 294,
+            "y": 247.7,
+            "right": 550,
+            "bottom": 465.4,
+            "w": 256,
+            "h": 217.7,
+            "sw": 254,
+            "cw": 254,
+            "sh": 216,
+            "ch": 216
+          },
+          "matches": [
+            {
+              "line": "第 1 行",
+              "text": "v431LUMEN first appearance.",
+              "html": "v431LUMEN first appearance."
+            },
+            {
+              "line": "第 2 行",
+              "text": "A second v431lumen appears on line two with <b>raw & markup</b>.",
+              "html": "A second v431lumen appears on line two with &lt;b&gt;raw &amp; markup&lt;/b&gt;."
+            },
+            {
+              "line": "第 4 行",
+              "text": "v431lumen third.",
+              "html": "v431lumen third."
+            }
+          ],
+          "injected": 0
+        },
+        {
+          "path": "v431-qa/second-copy.txt",
+          "count": "1 处",
+          "meta": "55 B · sha256:81d70bb4ff80…",
+          "aria": "打开匹配文件：v431-qa/second-copy.txt",
+          "disabled": false,
+          "active": false,
+          "box": {
+            "x": 294,
+            "y": 471.4,
+            "right": 550,
+            "bottom": 593.1,
+            "w": 256,
+            "h": 121.7,
+            "sw": 254,
+            "cw": 254,
+            "sh": 120,
+            "ch": 120
+          },
+          "matches": [
+            {
+              "line": "第 2 行",
+              "text": "v431LUMEN is case-insensitive here too.",
+              "html": "v431LUMEN is case-insensitive here too."
+            }
+          ],
+          "injected": 0
+        }
+      ],
+      "scan": "已检查 32 个文件 / 383.2 KB · 跳过 2 个二进制或非 UTF-8 文件",
+      "limit": null,
+      "list": {
+        "box": {
+          "x": 294,
+          "y": 325.7,
+          "right": 552,
+          "bottom": 592.4,
+          "w": 258,
+          "h": 266.7,
+          "sw": 258,
+          "cw": 258,
+          "sh": 345,
+          "ch": 267
+        },
+        "busy": "false",
+        "tabIndex": null
+      },
+      "error": null,
+      "modal": {
+        "title": "放弃未保存的修改？",
+        "text": "放弃未保存的修改？\n文件 v431-qa/alpha-notes.md 的修改尚未保存。切换文件会丢失这些修改，且无法恢复。\n取消\n放弃修改并切换",
+        "box": {
+          "x": 485,
+          "y": 346.3,
+          "right": 955,
+          "bottom": 553.8,
+          "w": 470,
+          "h": 207.5,
+          "sw": 468,
+          "cw": 468,
+          "sh": 206,
+          "ch": 206
+        },
+        "buttons": [
+          {
+            "text": "",
+            "aria": "关闭弹窗",
+            "disabled": false,
+            "box": {
+              "x": 899,
+              "y": 368.3,
+              "right": 931,
+              "bottom": 400.3,
+              "w": 32,
+              "h": 32,
+              "sw": 32,
+              "cw": 32,
+              "sh": 32,
+              "ch": 32
+            }
+          },
+          {
+            "text": "取消",
+            "aria": null,
+            "disabled": false,
+            "box": {
+              "x": 744.4,
+              "y": 498.8,
+              "right": 801.8,
+              "bottom": 535.8,
+              "w": 57.5,
+              "h": 37,
+              "sw": 55,
+              "cw": 55,
+              "sh": 35,
+              "ch": 35
+            }
+          },
+          {
+            "text": "放弃修改并切换",
+            "aria": null,
+            "disabled": false,
+            "box": {
+              "x": 809.8,
+              "y": 498.8,
+              "right": 931,
+              "bottom": 535.8,
+              "w": 121.2,
+              "h": 37,
+              "sw": 119,
+              "cw": 119,
+              "sh": 35,
+              "ch": 35
+            }
+          }
+        ]
+      },
+      "filePath": "/data\nv431-qa/alpha-notes.md",
+      "ta": {
+        "value": "未保存的搜索验收草稿 — 不应进入磁盘，也不应随搜索消失。\n",
+        "length": 30,
+        "readOnly": false
+      },
+      "pill": "未保存",
+      "pagination": {
+        "text": "第 1 / 1 页 · 共 2 条\n\n10 条 / 页\n上一页\n1\n下一页",
+        "box": {
+          "x": 294,
+          "y": 649.7,
+          "right": 552,
+          "bottom": 782.9,
+          "w": 258,
+          "h": 133.2,
+          "sw": 256,
+          "cw": 256,
+          "sh": 131,
+          "ch": 131
+        },
+        "trigger": {
+          "text": "10 条 / 页",
+          "box": {
+            "x": 309,
+            "y": 693.9,
+            "right": 421,
+            "bottom": 727.9,
+            "w": 112,
+            "h": 34,
+            "sw": 110,
+            "cw": 110,
+            "sh": 32,
+            "ch": 32
+          }
+        },
+        "next": {
+          "disabled": true,
+          "box": {
+            "x": 426,
+            "y": 737.9,
+            "right": 499,
+            "bottom": 769.9,
+            "w": 73,
+            "h": 32,
+            "sw": 71,
+            "cw": 71,
+            "sh": 30,
+            "ch": 30
+          }
+        }
+      },
+      "notice": null
+    },
+    "pageSizeOptions": [
+      {
+        "text": "5 条 / 页",
+        "box": {
+          "x": 317,
+          "y": 579.4375,
+          "w": 134,
+          "h": 32.84375
+        }
+      },
+      {
+        "text": "10 条 / 页",
+        "box": {
+          "x": 317,
+          "y": 613.28125,
+          "w": 134,
+          "h": 32.84375
+        }
+      },
+      {
+        "text": "20 条 / 页",
+        "box": {
+          "x": 317,
+          "y": 647.125,
+          "w": 134,
+          "h": 32.84375
+        }
+      }
+    ],
+    "desktopError": {
+      "version": "v4.31.0",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "docW": 1440,
+      "bodyW": 1440,
+      "mode": "文件内容",
+      "contentValue": "v431ERRORPROBE",
+      "pathInput": false,
+      "contentInput": {
+        "box": {
+          "x": 327,
+          "y": 382.2,
+          "right": 540,
+          "bottom": 403.5,
+          "w": 213,
+          "h": 21.4,
+          "sw": 209,
+          "cw": 209,
+          "sh": 21,
+          "ch": 21
+        },
+        "placeholder": "搜索已保存的文件内容…"
+      },
+      "modeButtons": [
+        {
+          "text": "文件名",
+          "pressed": "false",
+          "box": {
+            "x": 298,
+            "y": 338.2,
+            "right": 422,
+            "bottom": 364.9,
+            "w": 124,
+            "h": 26.7,
+            "sw": 124,
+            "cw": 124,
+            "sh": 27,
+            "ch": 27
+          }
+        },
+        {
+          "text": "文件内容",
+          "pressed": "true",
+          "box": {
+            "x": 424,
+            "y": 338.2,
+            "right": 548,
+            "bottom": 364.9,
+            "w": 124,
+            "h": 26.7,
+            "sw": 124,
+            "cw": 124,
+            "sh": 27,
+            "ch": 27
+          }
+        }
+      ],
+      "prompt": null,
+      "empty": null,
+      "loadingText": null,
+      "summary": null,
+      "rows": [],
+      "scan": null,
+      "limit": null,
+      "list": null,
+      "error": {
+        "text": "内容搜索暂时失败\n网络请求失败：Failed to fetch\n重试",
+        "box": {
+          "x": 294,
+          "y": 416.9,
+          "right": 552,
+          "bottom": 591.3,
+          "w": 258,
+          "h": 174.5,
+          "sw": 258,
+          "cw": 258,
+          "sh": 174,
+          "ch": 174
+        },
+        "role": "alert",
+        "retry": {
+          "text": "重试",
+          "box": {
+            "x": 389.5,
+            "y": 527.3,
+            "right": 456.4,
+            "bottom": 558.3,
+            "w": 66.9,
+            "h": 31,
+            "sw": 65,
+            "cw": 65,
+            "sh": 29,
+            "ch": 29
+          }
+        }
+      },
+      "modal": null,
+      "filePath": null,
+      "ta": null,
+      "pill": null,
+      "pagination": null,
+      "notice": null
+    },
+    "mobilePrompt": {
+      "version": null,
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "docW": 390,
+      "bodyW": 390,
+      "mode": "文件内容",
+      "contentValue": "",
+      "pathInput": false,
+      "contentInput": {
+        "box": {
+          "x": 61,
+          "y": 450.4,
+          "right": 350,
+          "bottom": 494.4,
+          "w": 289,
+          "h": 44,
+          "sw": 285,
+          "cw": 285,
+          "sh": 44,
+          "ch": 44
+        },
+        "placeholder": "搜索已保存的文件内容…"
+      },
+      "modeButtons": [
+        {
+          "text": "文件名",
+          "pressed": "false",
+          "box": {
+            "x": 32,
+            "y": 400.4,
+            "right": 194,
+            "bottom": 444.4,
+            "w": 162,
+            "h": 44,
+            "sw": 162,
+            "cw": 162,
+            "sh": 44,
+            "ch": 44
+          }
+        },
+        {
+          "text": "文件内容",
+          "pressed": "true",
+          "box": {
+            "x": 196,
+            "y": 400.4,
+            "right": 358,
+            "bottom": 444.4,
+            "w": 162,
+            "h": 44,
+            "sw": 162,
+            "cw": 162,
+            "sh": 44,
+            "ch": 44
+          }
+        }
+      ],
+      "prompt": {
+        "text": "搜索文件里写了什么\n输入关键词，在当前工作区已保存的文本文件中做不区分大小写的字面搜索。不会搜索文件名，也不会发送给智能体。",
+        "box": {
+          "x": 28,
+          "y": 496.4,
+          "right": 362,
+          "bottom": 647.3,
+          "w": 334,
+          "h": 151,
+          "sw": 334,
+          "cw": 334,
+          "sh": 151,
+          "ch": 151
+        }
+      },
+      "empty": null,
+      "loadingText": null,
+      "summary": null,
+      "rows": [],
+      "scan": null,
+      "limit": null,
+      "list": null,
+      "error": null,
+      "modal": null,
+      "filePath": null,
+      "ta": null,
+      "pill": null,
+      "pagination": null,
+      "notice": null
+    },
+    "mobileResults": {
+      "version": null,
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "docW": 390,
+      "bodyW": 390,
+      "mode": "文件内容",
+      "contentValue": "v431LUMEN",
+      "pathInput": false,
+      "contentInput": {
+        "box": {
+          "x": 61,
+          "y": 450.4,
+          "right": 350,
+          "bottom": 494.4,
+          "w": 289,
+          "h": 44,
+          "sw": 285,
+          "cw": 285,
+          "sh": 44,
+          "ch": 44
+        },
+        "placeholder": "搜索已保存的文件内容…"
+      },
+      "modeButtons": [
+        {
+          "text": "文件名",
+          "pressed": "false",
+          "box": {
+            "x": 32,
+            "y": 400.4,
+            "right": 194,
+            "bottom": 444.4,
+            "w": 162,
+            "h": 44,
+            "sw": 162,
+            "cw": 162,
+            "sh": 44,
+            "ch": 44
+          }
+        },
+        {
+          "text": "文件内容",
+          "pressed": "true",
+          "box": {
+            "x": 196,
+            "y": 400.4,
+            "right": 358,
+            "bottom": 444.4,
+            "w": 162,
+            "h": 44,
+            "sw": 162,
+            "cw": 162,
+            "sh": 44,
+            "ch": 44
+          }
+        }
+      ],
+      "prompt": null,
+      "empty": null,
+      "loadingText": null,
+      "summary": "找到 2 个匹配文件",
+      "rows": [
+        {
+          "path": "v431-qa/alpha-notes.md",
+          "count": "5 处 · 显示前 3 处",
+          "meta": "191 B · sha256:8482ae112095…",
+          "aria": "打开匹配文件：v431-qa/alpha-notes.md",
+          "disabled": false,
+          "active": false,
+          "box": {
+            "x": 28,
+            "y": 521,
+            "right": 360,
+            "bottom": 748,
+            "w": 332,
+            "h": 227.1,
+            "sw": 330,
+            "cw": 330,
+            "sh": 225,
+            "ch": 225
+          },
+          "matches": [
+            {
+              "line": "第 1 行",
+              "text": "v431LUMEN first appearance.",
+              "html": "v431LUMEN first appearance."
+            },
+            {
+              "line": "第 2 行",
+              "text": "A second v431lumen appears on line two with <b>raw & markup</b>.",
+              "html": "A second v431lumen appears on line two with &lt;b&gt;raw &amp; markup&lt;/b&gt;."
+            },
+            {
+              "line": "第 4 行",
+              "text": "v431lumen third.",
+              "html": "v431lumen third."
+            }
+          ],
+          "injected": 0
+        },
+        {
+          "path": "v431-qa/second-copy.txt",
+          "count": "1 处",
+          "meta": "55 B · sha256:81d70bb4ff80…",
+          "aria": "打开匹配文件：v431-qa/second-copy.txt",
+          "disabled": false,
+          "active": false,
+          "box": {
+            "x": 28,
+            "y": 754,
+            "right": 360,
+            "bottom": 863,
+            "w": 332,
+            "h": 108.9,
+            "sw": 330,
+            "cw": 330,
+            "sh": 107,
+            "ch": 107
+          },
+          "matches": [
+            {
+              "line": "第 2 行",
+              "text": "v431LUMEN is case-insensitive here too.",
+              "html": "v431LUMEN is case-insensitive here too."
+            }
+          ],
+          "injected": 0
+        }
+      ],
+      "scan": "已检查 32 个文件 / 383.2 KB · 跳过 2 个二进制或非 UTF-8 文件",
+      "limit": null,
+      "list": {
+        "box": {
+          "x": 28,
+          "y": 521,
+          "right": 362,
+          "bottom": 863,
+          "w": 334,
+          "h": 342,
+          "sw": 334,
+          "cw": 334,
+          "sh": 342,
+          "ch": 342
+        },
+        "busy": "false",
+        "tabIndex": null
+      },
+      "error": null,
+      "modal": null,
+      "filePath": null,
+      "ta": null,
+      "pill": null,
+      "pagination": {
+        "text": "第 1 / 1 页 · 共 2 条\n\n10 条 / 页\n1",
+        "box": {
+          "x": 28,
+          "y": 905.3,
+          "right": 362,
+          "bottom": 1001.5,
+          "w": 334,
+          "h": 96.2,
+          "sw": 332,
+          "cw": 332,
+          "sh": 94,
+          "ch": 94
+        },
+        "trigger": {
+          "text": "10 条 / 页",
+          "box": {
+            "x": 39,
+            "y": 945.5,
+            "right": 151,
+            "bottom": 989.5,
+            "w": 112,
+            "h": 44,
+            "sw": 110,
+            "cw": 110,
+            "sh": 42,
+            "ch": 42
+          }
+        },
+        "next": {
+          "disabled": true,
+          "box": {
+            "x": 307,
+            "y": 945.5,
+            "right": 351,
+            "bottom": 989.5,
+            "w": 44,
+            "h": 44,
+            "sw": 42,
+            "cw": 42,
+            "sh": 42,
+            "ch": 42
+          }
+        }
+      },
+      "notice": null
+    },
+    "mobileThreePages": {
+      "root": {
+        "x": 28,
+        "y": 360.140625,
+        "w": 334,
+        "h": 148.1875,
+        "right": 362,
+        "sw": 332,
+        "cw": 332
+      },
+      "buttons": [
+        {
+          "name": "上一页",
+          "box": {
+            "x": 39,
+            "y": 452.328125,
+            "w": 44,
+            "h": 44,
+            "right": 83
+          },
+          "disabled": true
+        },
+        {
+          "name": "第 1 页",
+          "box": {
+            "x": 87,
+            "y": 452.328125,
+            "w": 44,
+            "h": 44,
+            "right": 131
+          },
+          "disabled": false
+        },
+        {
+          "name": "第 2 页",
+          "box": {
+            "x": 133,
+            "y": 452.328125,
+            "w": 44,
+            "h": 44,
+            "right": 177
+          },
+          "disabled": false
+        },
+        {
+          "name": "第 3 页",
+          "box": {
+            "x": 179,
+            "y": 452.328125,
+            "w": 44,
+            "h": 44,
+            "right": 223
+          },
+          "disabled": false
+        },
+        {
+          "name": "下一页",
+          "box": {
+            "x": 227,
+            "y": 452.328125,
+            "w": 44,
+            "h": 44,
+            "right": 271
+          },
+          "disabled": false
+        }
+      ],
+      "select": {
+        "x": 39,
+        "y": 400.328125,
+        "w": 112,
+        "h": 44,
+        "right": 151
+      },
+      "docW": 390,
+      "bodyW": 390,
+      "pagination": {
+        "text": "第 1 / 3 页 · 共 12 条\n\n5 条 / 页\n1\n2\n3",
+        "box": {
+          "x": 28,
+          "y": 360.1,
+          "right": 362,
+          "bottom": 508.3,
+          "w": 334,
+          "h": 148.2,
+          "sw": 332,
+          "cw": 332,
+          "sh": 146,
+          "ch": 146
+        },
+        "trigger": {
+          "text": "5 条 / 页",
+          "box": {
+            "x": 39,
+            "y": 400.3,
+            "right": 151,
+            "bottom": 444.3,
+            "w": 112,
+            "h": 44,
+            "sw": 110,
+            "cw": 110,
+            "sh": 42,
+            "ch": 42
+          }
+        },
+        "next": {
+          "disabled": false,
+          "box": {
+            "x": 227,
+            "y": 452.3,
+            "right": 271,
+            "bottom": 496.3,
+            "w": 44,
+            "h": 44,
+            "sw": 42,
+            "cw": 42,
+            "sh": 42,
+            "ch": 42
+          }
+        }
+      },
+      "rows": [
+        {
+          "path": "v431-qa/pages/record-01.txt",
+          "box": {
+            "x": 28,
+            "y": -121,
+            "right": 360,
+            "bottom": -12.1,
+            "w": 332,
+            "h": 108.9,
+            "sw": 330,
+            "cw": 330,
+            "sh": 107,
+            "ch": 107
+          }
+        },
+        {
+          "path": "v431-qa/pages/record-02.txt",
+          "box": {
+            "x": 28,
+            "y": -6.1,
+            "right": 360,
+            "bottom": 102.8,
+            "w": 332,
+            "h": 108.9,
+            "sw": 330,
+            "cw": 330,
+            "sh": 107,
+            "ch": 107
+          }
+        },
+        {
+          "path": "v431-qa/pages/record-03.txt",
+          "box": {
+            "x": 28,
+            "y": 108.8,
+            "right": 360,
+            "bottom": 217.7,
+            "w": 332,
+            "h": 108.9,
+            "sw": 330,
+            "cw": 330,
+            "sh": 107,
+            "ch": 107
+          }
+        },
+        {
+          "path": "v431-qa/pages/record-04.txt",
+          "box": {
+            "x": 28,
+            "y": 223.7,
+            "right": 360,
+            "bottom": 332.6,
+            "w": 332,
+            "h": 108.9,
+            "sw": 330,
+            "cw": 330,
+            "sh": 107,
+            "ch": 107
+          }
+        },
+        {
+          "path": "v431-qa/pages/record-05.txt",
+          "box": {
+            "x": 28,
+            "y": 338.6,
+            "right": 360,
+            "bottom": 447.6,
+            "w": 332,
+            "h": 108.9,
+            "sw": 330,
+            "cw": 330,
+            "sh": 107,
+            "ch": 107
+          }
+        }
+      ]
+    },
+    "finalWorkspace": {
+      "files": 32,
+      "changed": []
+    },
+    "expectedFailedRequests": 1,
+    "unexpectedBrowserErrors": []
+  },
+  "axe": {
+    "desktop.prompt": {
+      "violations": 0,
+      "passingRules": 38,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "inapplicableRules": 51
+    },
+    "desktop.results": {
+      "violations": 0,
+      "passingRules": 40,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "inapplicableRules": 49
+    },
+    "desktop.dirty": {
+      "violations": 0,
+      "passingRules": 28,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "inapplicableRules": 61
+    },
+    "desktop.error": {
+      "violations": 0,
+      "passingRules": 38,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "inapplicableRules": 51
+    },
+    "desktop.empty": {
+      "violations": 0,
+      "passingRules": 38,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "inapplicableRules": 51
+    },
+    "mobile.prompt": {
+      "violations": 0,
+      "passingRules": 37,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "inapplicableRules": 52
+    },
+    "mobile.results": {
+      "violations": 0,
+      "passingRules": 39,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "inapplicableRules": 50
+    },
+    "mobile.empty": {
+      "violations": 0,
+      "passingRules": 37,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "inapplicableRules": 52
+    },
+    "mobile.page": {
+      "violations": 0,
+      "passingRules": 40,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "inapplicableRules": 49
+    },
+    "mobile.threePages": {
+      "violations": 0,
+      "passingRules": 40,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "inapplicableRules": 49
+    }
+  },
+  "limitations": [
+    "Automated axe checks do not certify WCAG or resolve incomplete color-contrast rules; all 10 audited states retained one serious incomplete node and are not counted as passing those rules.",
+    "Controlled network failure used one Fetch.failRequest on a keyword probe; server error envelope behavior was not simulated here.",
+    "Only one Chrome version, two viewports and one self-authored workspace were exercised. No performance benchmark, fuzzy search, regex, semantic search or full-text index is claimed.",
+    "Browser-local QA searches, opening and failed requests were read-only; no production conversation content was used and no model was invoked."
+  ]
+}

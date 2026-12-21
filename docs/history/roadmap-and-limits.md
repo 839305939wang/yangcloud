@@ -1,8 +1,9 @@
 # 路线与边界：已做到什么、还不是什么
 
-> 2026-12-22 · v4.30.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
+> 2026-12-22 · v4.31.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
 
-**当前定位（v4.30.0，2026-12-22）：** 单机自托管的 YangCloud 具备每会话 Docker Runtime、控制台、可观测、账号/API Key 生命周期、工作区协作、会话搜索/导出、有并发保护及恢复点的文件读写，并可一次打包下载当前工作区。v4.30.0 以单次最多2000个文件与显式目录条目、64 MiB普通文件原始字节为硬界，流式生成 ZIP，只读宿主镜像且不含未保存草稿，扫描后变更/异常就断流，不承诺跨文件冻结快照。真实 Chrome **21/21**，自动 **263项/158模块**。详见[验收报告](../verification/acceptance-report.md)、[ADR-0054](../decisions/0054-workspace-archive.md)与[归档架构](../architecture/workspace-archive.md)。
+**当前定位（v4.31.0，2026-12-22）：** 单机自托管的 YangCloud 具备每会话 Docker Runtime、控制台、可观测、账号/API Key 生命周期、工作区协作、会话搜索/导出、有并发保护与有限恢复点的文件读写，还能在 Files 侧栏按已保存文件**内容**做即席字面搜索并定位命中片段。内容搜索是单会话、只读、有界的原文扫描，返回上下文和字节版本但不提供索引、语义排名、跨会话或草稿内容；手机结果可点与分页44px已真实验收。自动 **267项/159模块**，真实 Chrome **30/30**。详见[验收报告](../verification/acceptance-report.md)、[ADR-0055](../decisions/0055-workspace-content-search.md)与[搜索架构](../architecture/workspace-content-search.md)。
+**此前定位（v4.30.0，2026-12-22；历史）：** 单机自托管的 YangCloud 具备每会话 Docker Runtime、控制台、可观测、账号/API Key 生命周期、工作区协作、会话搜索/导出、有并发保护及恢复点的文件读写，并可一次打包下载当前工作区。v4.30.0 以单次最多2000个文件与显式目录条目、64 MiB普通文件原始字节为硬界，流式生成 ZIP，只读宿主镜像且不含未保存草稿，扫描后变更/异常就断流，不承诺跨文件冻结快照。真实 Chrome **21/21**，自动 **263项/158模块**。详见[验收报告](../verification/acceptance-report.md)、[ADR-0054](../decisions/0054-workspace-archive.md)与[归档架构](../architecture/workspace-archive.md)。
 **此前定位（v4.29.0，2026-12-22；历史）：** 单机自托管的 YangCloud 具备每会话 Docker Runtime、控制台、可观测、账号/API Key、工作区协作、有限恢复点及安全文件读写。v4.29.0 在按用户名 5 次失败锁之外增加客户端地址 20 次/5 分钟密码校验失败预算；用户可用密码/改密成功清除自身地址预算，但共享 NAT/IPv6 /64 会互相影响。只防护登录/当前密码重认证，不是 WAF/DDoS、不限制注册、不持久、不分布式共享。真实 Chrome 11/11、自动 258 项/157 模块。详见[验收报告](../verification/acceptance-report.md)、[ADR-0053](../decisions/0053-login-client-rate-limit.md)与[登录限流架构](../architecture/client-login-rate-limit.md)。
 **此前定位（v4.28.0，2026-12-22；历史）：** 单机自托管的 YangCloud 具备每会话 Docker Runtime、控制台、可观测、账号/API Key、工作区协作、会话搜索/导出及文件下载、上传、移动、并发保护和有限恢复点。v4.28.0 让恢复点可由用户定向删除一条或清空当前会话全部，仍不影响工作区当前文件、草稿与已恢复副本；失败明示、未完成条目可重试，移动端与键盘可达。清理是不可撤销永久删除，不是安全擦除、自动保留策略、跨会话批量清理或完整备份。最终自动门槛 251 项、156 模块；真实 Chrome 42/42。详见[验收报告](../verification/acceptance-report.md)、[ADR-0052](../decisions/0052-recovery-point-cleanup.md)与[清理架构](../architecture/workspace-file-history-cleanup.md)。
 **此前定位（v4.27.0，2026-12-22；历史）：** 单机自托管的 YangCloud 具备每会话 Docker Runtime、控制台、可观测、账号/API Key 生命周期、工作区协作、会话搜索/导出、文件下载/上传/移动/保存并发保护。v4.27.0 增加**有限恢复点**：保存、删除、显式覆盖上传/移动和运行时写回前保留旧原始字节及权限位，存储失败拒绝破坏；Files 按页浏览并核验后创建从不覆盖实时文件的新副本。默认每会话 20 条/64 MiB、单文件旧内容 32 MiB，不是完整备份/回收站/回滚。最终自动门槛 247 项、156 模块；真实 Chrome 26/26。详见[验收报告](../verification/acceptance-report.md)、[ADR-0051](../decisions/0051-workspace-file-history.md)与[恢复点架构](../architecture/workspace-file-history.md)。
@@ -29,7 +30,13 @@
 
 **v4.7.0 当时定位（历史）**：在已交付的可选公网 FRP HTTPS 入口上，补齐 macOS 当前用户图形登录会话的自我恢复与只读体检。 三个用户级 LaunchAgent 让 Docker → 本地 YangCloud 健康与安全姿态 → 自有 frpc → 公网同版本按顺序就绪；登录与之后每 60 秒运行自检，保留最近一次状态，失败可见并用 doctor 非零退出。它不重启 Docker、不删容器/卷/数据、不接管其他进程，不是未登录的 root 物理开机服务、HA 或长期告警；Docker 未运行的打开分支仅有模拟测试，本轮没有物理重启或停 Docker 真机验收。工程及真实数据已经迁到非受保护 canonical 目录 `~/YangCloud/yangcloud`，桌面旧路径为符号链接，安装前拒绝受保护运行目录，未关闭 SIP/TCC。v4.6.0 的 Caddy 公网 TLS 与 WSS+mTLS 控制隧道、关闭注册/Secure Cookie/HSTS 保持不变；v4.5.0 的只读进程内架构透视、v4.4.0 的未保存保护与本地文字草稿、v4.3.0 的 AI 提示词辅助仍保留。早期 §1.2 只写 v4.2 tailnet 路径，不能当作 v4.7 禁止公网入口或未配置登录自启动的事实。
 
-### 1.0 v4.30.0 工作区 ZIP 归档下载边界（当前）
+### 1.0 v4.31.0 文件内容搜索边界（当前）
+
+- **可以**：在 Files 当前会话的侧栏切换「文件内容」，输入 1–80 Unicode 字符后只读搜索宿主发布镜像内可见 UTF-8 普通文本；NFKC 规范化且忽略大小写、保留字面标点/空白/HTML文本，无正则解析。按命中文件分页，返回每文件最大计数、最多3段带行号与±100 UTF-16单位摘录和整份原始字节 SHA-256 revision；点结果定位到已保存文件（脏稿切换先确认）。可看到扫描/跳过统计与截断提示；活跃终端返回409，不写文件或历史，不调模型。
+- **不可以/不保证**：不是 FTS、数据库索引、缓存、语义/模糊搜索或问答，不搜未保存草稿、沙箱实时未写回内容、二进制/无效UTF-8、文件名/路径（有独立模式）、隐藏忽略项目、符号链接或工作区外文件。单文件最多1 MiB、最多检查600个候选且累计读取原始字节≤8 MiB、每文件最多计数100，超限会漏结果并只标 truncated，没有全量保证/性能SLA；不跨会话/工作区，也不解析HTML/脚本、不给出上下文之外全文、不修改文件或替代备份。
+- **验证边界**：隔离 `workspace-content-search.test.ts` 4项与全量 **267项/159 TS模块/159节点/0环/0违规/Vite1926**。真实 Chrome159 对已认证本机服务和自写夹具两视口 **30/30**、14搜索全200、1次受控断网错误；工作区32文件重复核对无修改，修手机列表不可点、分页触控过小和当前页hover白字。10状态自动 violations为空但各余1条 serious color-contrast incomplete，未清不宣称WCAG；详见[验收报告](../verification/acceptance-report.md)、[ADR-0055](../decisions/0055-workspace-content-search.md)与[搜索架构](../architecture/workspace-content-search.md)。
+
+### 1.1 v4.30.0 工作区 ZIP 归档下载边界（历史）
 
 - **可以**：在 Files 对当前所属会话点“打包下载”，从宿主已发布工作区镜像流式取得 ZIP，含嵌套目录、Unicode 名称、文本/二进制、零字节及 mode；空目录也保留，忽略规则和只读认证/租户隔离沿用。输入上限为含边界的2000条目与64 MiB普通文件原始数据，异常在发成功头前拒绝；扫描后单文件变更或不可读就断流不混入。与上传/归档等写操作互斥，归档中锁定其他编辑控件与只读编辑器，保留草稿且不打包草稿，呈现进度和可聚焦回执。
 - **不可以/不保证**：不是完整备份、跨多个文件的原子快照、历史/回收站、版本差异或原位恢复；不从运行中的实改卷取文件，不与所有回合/外部文件修改互斥。没有密码保护/加密、恶意文件扫描、压缩比保证、断点续传/Range、后台任务、服务端归档留存、定时任务、单目录下载或配额/管理界面；受控413只验证UI，真实64 MiB+不通过浏览器大包验收。扫描后文件变动导致已发头时只能断流，浏览器/代理可能留下不完整下载；没有跨平台所有浏览器/大文件性能/长期读屏认证。

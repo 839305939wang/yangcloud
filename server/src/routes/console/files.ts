@@ -14,6 +14,7 @@ import { moveWorkspaceFile } from '../../workspace-move.ts';
 import { FILE_HISTORY_MAX_BYTES, FILE_HISTORY_MAX_ENTRIES, FILE_HISTORY_MAX_FILE_BYTES, countWorkspaceFileHistory, listWorkspaceFileHistory, deleteWorkspaceFileHistory, clearWorkspaceFileHistory } from '../../workspace-file-history.ts';
 import { restoreWorkspaceFileHistory } from '../../workspace-file-recovery.ts';
 import { createWorkspaceArchive, scanWorkspaceArchive, workspaceArchiveContentDisposition, WORKSPACE_ARCHIVE_MAX_ENTRIES, WORKSPACE_ARCHIVE_MAX_TOTAL_BYTES } from '../../workspace-archive.ts';
+import { searchWorkspaceContents } from '../../workspace-content-search.ts';
 
 /** The Files console reads/writes the host mirror, which is only published at a turn/terminal boundary. */
 function assertWorkspaceMirrorIdle(sessionId: string): void {
@@ -50,6 +51,11 @@ router.get('/files', (req, res) => {
   const p = consolePaging(req, 20, 100); const q = searchTerm(req).toLowerCase();
   const matched = files.filter(f => !q || f.path.toLowerCase().includes(q));
   res.json({ data: matched.slice(p.offset, p.offset + p.limit).map(f => ({ ...f, session_title: s.title || '' })), pagination: pageInfo(matched.length, p.page, p.pageSize) });
+});
+router.get('/files/search', (req, res) => {
+  const sid = qs(req, 'session_id'); if (!sid) throw err(400, '缺少 session_id。'); const s = findSession(sid); assertWorkspaceMirrorIdle(s.id);
+  const p = consolePaging(req, 10, 30); const scanned = searchWorkspaceContents(s.id, req.query.q);
+  res.json({ data: scanned.data.slice(p.offset, p.offset + p.limit), pagination: pageInfo(scanned.total, p.page, p.pageSize), query: String(req.query.q).trim().normalize('NFKC'), total: scanned.total, scan: scanned.scan });
 });
 router.get('/files/history', (req, res) => {
   const sid = qs(req, 'session_id'); if (!sid) throw err(400, '缺少 session_id。'); findSession(sid);

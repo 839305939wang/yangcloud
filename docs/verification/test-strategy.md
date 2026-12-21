@@ -1,17 +1,19 @@
 # 测试策略
 
-> 2026-12-21 · v4.15.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
+> 2026-12-21 · v4.16.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
 
 ![发布与质量循环：版本演进、自动门槛、真实场景验收与证据留档](../diagrams/12-release-quality-loop.png)
 
 *图 12 · 质量不是一句“已验证”：每次都按同一组门槛跑，再把结果和没验证的部分一起留档。该图为 v2.2 图示快照，当前机制说明以本文和架构页为准。*
 
+**v4.16.0 Agent 版本恢复补录（最新）**：`tests/agent-version-restore.test.ts`（`pnpm test:agent-restore`，纳入 verify）新增 3 项真实隔离 HTTP/SQLite 用例：完整 14 字段恢复/新快照与源快照字节不变/固定旧会话、非法与越权/归档/不可用模型/坏快照拒绝、`expected_version` 并发仅一次追加。无付费模型调用。真实隔离 Chrome 1440×900/390×844 走查 **44/44** 项：历史入口、只读差异、键盘/Esc 焦点归还、嵌套确认、脏编辑守卫、相同版本禁用、手机叠放与 44px 触控。8 个 axe 状态 violations 为空，部分 color-contrast incomplete 不当通过。自动门槛总计 **198 项**，详见[验收报告](./acceptance-report.md)与[版本恢复架构](../architecture/agent-version-restore.md)。
+
 ## 1. 分层，不把所有验证推给模型
 
 | 层次 | 工具/事实 | 验证什么 | 不验证什么 |
 |---|---|---|---|
-| 静态类型 | `pnpm typecheck` = `tsc --noEmit`（strict） | 编译器能发现的类型/接口不一致，含前后端 **142 个 TS/TSX 模块** | 运行时业务逻辑、数据库约束、沙箱内纯 JS Runtime |
-| 结构守卫 | `pnpm arch` = `scripts/check-architecture.mjs` | **142 个模块、142 图节点、0 本地 import 环、0 分层违规**；UI 不反向依赖 store/api，App/SessionDetail 保持薄壳。Runtime `.mjs` 由真实 Docker 测试守护，不计入 TS 模块数 | 任意样式的架构质量、性能 |
+| 静态类型 | `pnpm typecheck` = `tsc --noEmit`（strict） | 编译器能发现的类型/接口不一致，含前后端 **143 个 TS/TSX 模块** | 运行时业务逻辑、数据库约束、沙箱内纯 JS Runtime |
+| 结构守卫 | `pnpm arch` = `scripts/check-architecture.mjs` | **143 个模块、143 图节点、0 本地 import 环、0 分层违规**；UI 不反向依赖 store/api，App/SessionDetail 保持薄壳。Runtime `.mjs` 由真实 Docker 测试守护，不计入 TS 模块数 | 任意样式的架构质量、性能 |
 | 契约/集成 | `pnpm test` = `tsx tests/contract.test.ts && tsx tests/skills.test.ts` | **30 契约 + 9 Skill = 39 项**：认证、租户隔离、状态机、SSE、Files、API key、部署互斥、Webhook、模板、观测、v2.8 图片上传/读取与消息归一，以及 v4.1 控制台分页边界/元数据/稳定租户切片、v4.5 架构透视的认证/窗口范围/成员隔离/禁止敏感字段，以及 v4.9 用量用途分类与账本/快照兼容分离。使用临时库、随机端口、无效 provider key；“部署重叠”启动一个真实 Runtime 容器，退出前按临时实例标签回收容器/卷 | 不调用真实模型；除该互斥用例外，契约套件不启动 Docker；helper 不等于真实模型必遵守 Skill |
 | 真实 Docker Runtime | `pnpm test:runtime` = `tsx tests/runtime.test.ts`（纳入 `pnpm verify`） | **15 项：10 个真实 Docker 场景 + 5 个纯逻辑/配置检查**。涉及模型的场景用进程内脚本化 Gateway，不花真实额度。v2.7 增无标记同步中断恢复及 FIFO 准入，见 `2.3`/`2.4` | 不证明抗恶意容器 root；不验证真实 provider 错误重试或全模型质量；不替代压力/长稳试验 |
 | 图片多模态 | `pnpm test:media` = `tsx tests/media.test.ts`（纳入 `pnpm verify`） | **5 项：4 项纯逻辑/宿主 Gateway 脚本校验 + 1 项真实 Docker Runtime 文本+图片多轮**：图片头/Base64/文件名边界，工作区归属/SHA-256/symlink，上游请求结构/预算/模型能力，历史图片装载预算；真实 Docker 场景只验证图片经脚本化上游到达 Runtime 并可读文件 | 不等于真实模型视觉质量、不逐一验证全部模型；不是图像安全解码/OCR；不覆盖音频/视频/文档/远程 URL/生成或附件删除 GC |

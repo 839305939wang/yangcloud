@@ -1,0 +1,1586 @@
+{
+  "startedAt": "2026-12-21T10:57:24.868Z",
+  "mode": "isolated temporary server/database/Chrome with dummy invalid provider keys; no production data, no paid model calls, no message turns",
+  "cleanup": {
+    "finalDb": {
+      "agentVersions": 4,
+      "activeVersion": 4,
+      "sessionVersions": [
+        {
+          "id": "pinned",
+          "agent_version": 3
+        }
+      ],
+      "pinnedSessionStillExists": true
+    },
+    "ownServerAlive": false,
+    "chromeAlive": false,
+    "tempDataRemoved": true,
+    "profileRemoved": true
+  },
+  "checks": {
+    "health.version416": {
+      "pass": true,
+      "detail": {
+        "ok": true,
+        "status": "ready",
+        "name": "yangcloud",
+        "version": "4.16.0",
+        "time": "2026-12-21T10:57:25.203Z",
+        "checks": {
+          "database": {
+            "status": "ok",
+            "latency_ms": 0.03,
+            "detail": "SQLite SELECT 1"
+          },
+          "request_log": {
+            "status": "ok",
+            "latency_ms": 0,
+            "detail": "Structured JSONL · 14 day retention"
+          }
+        }
+      }
+    },
+    "setup.owner": {
+      "pass": true,
+      "detail": 200
+    },
+    "setup.httpOnly": {
+      "pass": true
+    },
+    "bootstrap.models": {
+      "pass": true,
+      "detail": 200
+    },
+    "models.atLeastTwoAvailable": {
+      "pass": true,
+      "detail": 30
+    },
+    "environment.fixture": {
+      "pass": true,
+      "detail": 200
+    },
+    "agent.createV1": {
+      "pass": true,
+      "detail": 200
+    },
+    "agent.updateV2": {
+      "pass": true,
+      "detail": 200
+    },
+    "agent.updateV3": {
+      "pass": true,
+      "detail": 200
+    },
+    "agent.threeSnapshots": {
+      "pass": true,
+      "detail": 3
+    },
+    "session.pinnedBeforeRestore": {
+      "pass": true,
+      "detail": 200
+    },
+    "desktop.initialUi": {
+      "pass": true,
+      "detail": {
+        "path": "/agents/agent_9e71566d4bb76e31dc9338ce",
+        "sidebar": "v4.16",
+        "h1": "版本恢复验收智能体 v3",
+        "rows": [
+          {
+            "text": "v3当前\n刚刚",
+            "button": false,
+            "aria": null,
+            "disabled": false,
+            "active": true,
+            "rect": {
+              "x": 1112,
+              "y": 516.40625,
+              "w": 266,
+              "h": 47.078125,
+              "top": 516.40625,
+              "bottom": 563.484375,
+              "right": 1378
+            }
+          },
+          {
+            "text": "v2\n刚刚",
+            "button": true,
+            "aria": "预览并恢复 v2，刚刚保存",
+            "disabled": false,
+            "active": false,
+            "rect": {
+              "x": 1106,
+              "y": 567.484375,
+              "w": 266,
+              "h": 49.078125,
+              "top": 567.484375,
+              "bottom": 616.5625,
+              "right": 1372
+            }
+          },
+          {
+            "text": "v1\n刚刚",
+            "button": true,
+            "aria": "预览并恢复 v1，刚刚保存",
+            "disabled": false,
+            "active": false,
+            "rect": {
+              "x": 1106,
+              "y": 620.5625,
+              "w": 266,
+              "h": 49.078125,
+              "top": 620.5625,
+              "bottom": 669.640625,
+              "right": 1372
+            }
+          }
+        ]
+      }
+    },
+    "desktop.initialHistoryLabels": {
+      "pass": true,
+      "detail": {
+        "rows": [
+          {
+            "text": "v3当前\n刚刚",
+            "aria": null
+          },
+          {
+            "text": "v2\n刚刚",
+            "aria": "预览并恢复 v2，刚刚保存"
+          },
+          {
+            "text": "v1\n刚刚",
+            "aria": "预览并恢复 v1，刚刚保存"
+          }
+        ],
+        "note": "每次保存都会生成不可变的版本快照。选择历史版本可预览差异并恢复为新版本。"
+      }
+    },
+    "desktop.previewOpened": {
+      "pass": true,
+      "detail": {
+        "count": 1,
+        "title": "恢复历史版本",
+        "picker": [
+          {
+            "text": "v3\n当前",
+            "pressed": "false",
+            "disabled": true
+          },
+          {
+            "text": "v2\n刚刚",
+            "pressed": "false",
+            "disabled": false
+          },
+          {
+            "text": "v1\n刚刚",
+            "pressed": "true",
+            "disabled": false
+          }
+        ]
+      }
+    },
+    "desktop.previewSelectionAndTarget": {
+      "pass": true,
+      "detail": [
+        {
+          "text": "恢复来源\nv1 历史快照\n2026/12/21 18:57 保存",
+          "rect": {
+            "x": 339,
+            "y": 218.703125,
+            "left": 339,
+            "right": 701,
+            "top": 218.703125,
+            "bottom": 298.109375,
+            "w": 362,
+            "h": 79.40625
+          }
+        },
+        {
+          "text": "保存为\nv4 新版本\n当前 v3 保持不变，历史快照不会被改写",
+          "rect": {
+            "x": 739,
+            "y": 218.703125,
+            "left": 739,
+            "right": 1101,
+            "top": 218.703125,
+            "bottom": 298.109375,
+            "w": 362,
+            "h": 79.40625
+          }
+        }
+      ]
+    },
+    "desktop.previewAllDiffs": {
+      "pass": true,
+      "detail": [
+        "名称",
+        "一句话简介",
+        "对话模型",
+        "推理强度",
+        "上下文窗口",
+        "图标与主题色",
+        "系统提示词",
+        "启用工具",
+        "MCP 服务器",
+        "扩展元数据",
+        "多智能体配置"
+      ]
+    },
+    "desktop.previewModelBothSides": {
+      "pass": true,
+      "detail": {
+        "label": "对话模型",
+        "current": "当前 v3\nDeepSeek V4 Proopencode-go:deepseek-v4-pro",
+        "source": "恢复为 v1\nDeepSeek V4.1 Flash 1214opencode-go:deepseek-v4.1-flash"
+      }
+    },
+    "desktop.previewExactPrompts": {
+      "pass": true,
+      "detail": [
+        {
+          "aria": "当前版本 · 系统提示词全文",
+          "tabIndex": "0",
+          "text": "【v3】当前生效版本。\n先验证，再汇报。"
+        },
+        {
+          "aria": "历史版本 · 系统提示词全文",
+          "tabIndex": "0",
+          "text": "【v1】先阅读，再写下结论。\n保留换行与标点，也保留谨慎。"
+        },
+        {
+          "aria": "当前版本 · MCP 服务器配置",
+          "tabIndex": "0",
+          "text": "[\n  {\n    \"name\": \"ops-v2\",\n    \"url\": \"https://example.invalid/mcp-v2\"\n  }\n]"
+        },
+        {
+          "aria": "历史版本 · MCP 服务器配置",
+          "tabIndex": "0",
+          "text": "[\n  {\n    \"name\": \"docs-v1\",\n    \"url\": \"https://example.invalid/mcp-v1\"\n  }\n]"
+        },
+        {
+          "aria": "当前版本 · 扩展元数据配置",
+          "tabIndex": "0",
+          "text": "{\n  \"release\": \"v2\"\n}"
+        },
+        {
+          "aria": "历史版本 · 扩展元数据配置",
+          "tabIndex": "0",
+          "text": "{\n  \"release\": \"v1\",\n  \"nested\": {\n    \"count\": 1\n  }\n}"
+        },
+        {
+          "aria": "当前版本 · 多智能体配置配置",
+          "tabIndex": "0",
+          "text": "{\n  \"mode\": \"parallel\",\n  \"handoffs\": [\n    \"Bash\"\n  ]\n}"
+        },
+        {
+          "aria": "历史版本 · 多智能体配置配置",
+          "tabIndex": "0",
+          "text": "{\n  \"mode\": \"serial\",\n  \"handoffs\": [\n    \"Read\"\n  ]\n}"
+        }
+      ]
+    },
+    "desktop.previewPrimaryEnabled": {
+      "pass": true,
+      "detail": [
+        {
+          "text": "取消",
+          "disabled": false
+        },
+        {
+          "text": "恢复 v1 为新版本",
+          "disabled": false
+        }
+      ]
+    },
+    "desktop.escapeReturnsFocus": {
+      "pass": true,
+      "detail": {
+        "tag": "BUTTON",
+        "aria": "预览并恢复 v1，刚刚保存",
+        "text": "v1\n刚刚"
+      }
+    },
+    "desktop.enterReopens": {
+      "pass": true,
+      "detail": {
+        "tag": "BUTTON",
+        "text": "v2\n刚刚",
+        "aria": null
+      }
+    },
+    "desktop.confirmNested": {
+      "pass": true
+    },
+    "desktop.confirmButtons": {
+      "pass": true,
+      "detail": [
+        {
+          "text": "取消",
+          "disabled": false
+        },
+        {
+          "text": "确认恢复为 v4",
+          "disabled": false
+        }
+      ]
+    },
+    "desktop.cancelConfirmKeepsPreviewAndHistory": {
+      "pass": true,
+      "detail": {
+        "dialogs": [
+          "恢复历史版本"
+        ],
+        "version": 3
+      }
+    },
+    "desktop.uiAppendedV4": {
+      "pass": true,
+      "detail": {
+        "h1": "版本恢复验收智能体",
+        "rows": [
+          "v4当前\n刚刚",
+          "v3\n刚刚",
+          "v2\n刚刚",
+          "v1\n刚刚"
+        ],
+        "toast": [
+          "✓\n已从 v1 恢复配置，并保存为 v4"
+        ],
+        "promptMatches": true
+      }
+    },
+    "api.activeRestored": {
+      "pass": true,
+      "detail": {
+        "version": 4,
+        "model": "opencode-go:deepseek-v4.1-flash",
+        "effort": "high",
+        "context_window": 32768,
+        "ui": {
+          "color": "amber",
+          "icon": "search",
+          "temperature": 0.7,
+          "model_name": "DeepSeek V4.1 Flash 1214",
+          "provider": "opencode-go",
+          "provider_name": "OpenCode Go",
+          "availability": "available"
+        }
+      }
+    },
+    "api.fourSnapshotsOldImmutable": {
+      "pass": true,
+      "detail": {
+        "versions": [
+          4,
+          3,
+          2,
+          1
+        ],
+        "oldUnchanged": [
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    "api.v4SnapshotMatchesV1Exact": {
+      "pass": true,
+      "detail": {
+        "mismatches": [],
+        "version": 4,
+        "keysChecked": 14
+      }
+    },
+    "api.pinnedSessionStillV3": {
+      "pass": true,
+      "detail": {
+        "version": 3,
+        "name": "版本恢复验收智能体 v3",
+        "promptUnchanged": true
+      }
+    },
+    "api.freshSessionUsesV4": {
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "version": 4,
+        "name": "版本恢复验收智能体"
+      }
+    },
+    "api.cleanupFreshSession": {
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "body": {
+          "id": "sess_c6aa25ccc1f33f50019ddbca",
+          "type": "session",
+          "deleted": true
+        }
+      }
+    },
+    "api.sessionCleanupNoExtraVersions": {
+      "pass": true
+    },
+    "dirty.fixtureTyped": {
+      "pass": true
+    },
+    "dirty.previewBlocked": {
+      "pass": true,
+      "detail": {
+        "notices": [
+          "你有未保存的修改。请先保存或放弃这些修改，再恢复历史版本。"
+        ],
+        "button": {
+          "text": "恢复 v2 为新版本",
+          "disabled": true,
+          "rect": {
+            "x": 949.15625,
+            "y": 821,
+            "left": 949.15625,
+            "right": 1101,
+            "top": 821,
+            "bottom": 858,
+            "w": 151.84375,
+            "h": 37
+          }
+        },
+        "diffs": [
+          "名称",
+          "一句话简介",
+          "对话模型",
+          "推理强度",
+          "上下文窗口",
+          "图标与主题色",
+          "系统提示词",
+          "启用工具",
+          "MCP 服务器",
+          "扩展元数据",
+          "多智能体配置"
+        ]
+      }
+    },
+    "dirty.revertedAllowsPreview": {
+      "pass": true,
+      "detail": {
+        "notices": [],
+        "diffs": 11
+      }
+    },
+    "identical.noRestoreNeeded": {
+      "pass": true,
+      "detail": {
+        "same": "所选 v1 的各项可编辑配置与当前 v4 完全相同，无需恢复。",
+        "summary": "配置差异\n完全一致",
+        "footer": [
+          {
+            "text": "取消",
+            "disabled": false
+          },
+          {
+            "text": "恢复 v1 为新版本",
+            "disabled": true
+          }
+        ]
+      }
+    },
+    "mobile.layoutAndTargets": {
+      "pass": true,
+      "detail": {
+        "docW": 390,
+        "bodyW": 390,
+        "rows": [
+          {
+            "text": "v4当前\n刚刚",
+            "w": 326,
+            "h": 47.078125
+          },
+          {
+            "text": "v3\n刚刚",
+            "w": 326,
+            "h": 49.078125
+          },
+          {
+            "text": "v2\n刚刚",
+            "w": 326,
+            "h": 49.078125
+          },
+          {
+            "text": "v1\n刚刚",
+            "w": 326,
+            "h": 49.078125
+          }
+        ]
+      }
+    },
+    "mobile.previewFitsViewport": {
+      "pass": true,
+      "detail": {
+        "rect": {
+          "x": 12,
+          "y": 12,
+          "left": 12,
+          "right": 378,
+          "top": 12,
+          "bottom": 832,
+          "w": 366,
+          "h": 820
+        },
+        "docW": 390,
+        "bodyW": 390,
+        "overflowing": [],
+        "modalBody": {
+          "clientHeight": 642,
+          "scrollHeight": 3265,
+          "scrollTop": 0,
+          "overflowY": "auto"
+        }
+      }
+    },
+    "mobile.previewPickerTargets": {
+      "pass": true,
+      "detail": [
+        {
+          "text": "v4\n当前",
+          "pressed": "false",
+          "disabled": true,
+          "w": 63.734375,
+          "h": 44
+        },
+        {
+          "text": "v3\n刚刚",
+          "pressed": "false",
+          "disabled": false,
+          "w": 63.734375,
+          "h": 44
+        },
+        {
+          "text": "v2\n刚刚",
+          "pressed": "true",
+          "disabled": false,
+          "w": 82.734375,
+          "h": 44
+        },
+        {
+          "text": "v1\n刚刚",
+          "pressed": "false",
+          "disabled": false,
+          "w": 61.546875,
+          "h": 44
+        }
+      ]
+    },
+    "mobile.previewStackedCompare": {
+      "pass": true,
+      "detail": {
+        "sides": [
+          {
+            "x": 31,
+            "y": 228.703125,
+            "left": 31,
+            "right": 359,
+            "top": 228.703125,
+            "bottom": 306.109375,
+            "w": 328,
+            "h": 77.40625
+          },
+          {
+            "x": 31,
+            "y": 336.109375,
+            "left": 31,
+            "right": 359,
+            "top": 336.109375,
+            "bottom": 413.515625,
+            "w": 328,
+            "h": 77.40625
+          }
+        ],
+        "values": [
+          {
+            "x": 42,
+            "y": 508.109375,
+            "left": 42,
+            "right": 348,
+            "top": 508.109375,
+            "bottom": 561.625,
+            "w": 306,
+            "h": 53.515625
+          },
+          {
+            "x": 42,
+            "y": 588.625,
+            "left": 42,
+            "right": 348,
+            "top": 588.625,
+            "bottom": 642.140625,
+            "w": 306,
+            "h": 53.515625
+          }
+        ]
+      }
+    },
+    "mobile.previewFooterButtons": {
+      "pass": true,
+      "detail": [
+        {
+          "text": "取消",
+          "disabled": false,
+          "rect": {
+            "x": 141.671875,
+            "y": 772,
+            "left": 141.671875,
+            "right": 199.15625,
+            "top": 772,
+            "bottom": 816,
+            "w": 57.484375,
+            "h": 44
+          }
+        },
+        {
+          "text": "恢复 v2 为新版本",
+          "disabled": false,
+          "rect": {
+            "x": 207.15625,
+            "y": 772,
+            "left": 207.15625,
+            "right": 359,
+            "top": 772,
+            "bottom": 816,
+            "w": 151.84375,
+            "h": 44
+          }
+        }
+      ]
+    },
+    "mobile.confirmFits": {
+      "pass": true,
+      "detail": {
+        "count": 2,
+        "title": "恢复 v2 并保存为 v5？",
+        "rect": {
+          "x": 12,
+          "y": 294.75,
+          "left": 12,
+          "right": 378,
+          "top": 294.75,
+          "bottom": 549.25,
+          "w": 366,
+          "h": 254.5
+        },
+        "footer": [
+          {
+            "text": "取消",
+            "disabled": false,
+            "rect": {
+              "x": 179.59375,
+              "y": 489.25,
+              "left": 179.59375,
+              "right": 237.078125,
+              "top": 489.25,
+              "bottom": 533.25,
+              "w": 57.484375,
+              "h": 44
+            }
+          },
+          {
+            "text": "确认恢复为 v5",
+            "disabled": false,
+            "rect": {
+              "x": 245.078125,
+              "y": 489.25,
+              "left": 245.078125,
+              "right": 359,
+              "top": 489.25,
+              "bottom": 533.25,
+              "w": 113.921875,
+              "h": 44
+            }
+          }
+        ],
+        "confirmText": "将用 v2 的快照配置生成全新的 v5，并替换当前生效的配置。\n\n历史版本 v1–v4 全部保留，已有会话使用的版本快照不会被改写。恢复后如需回退，可再次选择当前 v4 恢复。"
+      }
+    },
+    "mobile.escapeKeepsPreviewAndData": {
+      "pass": true,
+      "detail": {
+        "dialogs": [
+          "恢复历史版本"
+        ],
+        "version": 4
+      }
+    },
+    "mobile.escapeFocusReturn": {
+      "pass": true,
+      "detail": "focus returned to v2 history button"
+    }
+  },
+  "facts": {
+    "fixture": {
+      "m1": "opencode-go:deepseek-v4.1-flash",
+      "m1Name": "DeepSeek V4.1 Flash 1214",
+      "m2": "opencode-go:deepseek-v4-pro",
+      "m2Name": "DeepSeek V4 Pro",
+      "agentId": "agent_9e71566d4bb76e31dc9338ce",
+      "pinnedId": "sess_8b2037fa4bc9820a9d7fae09"
+    },
+    "initial": {
+      "path": "/agents/agent_9e71566d4bb76e31dc9338ce",
+      "sidebar": "v4.16",
+      "h1": "版本恢复验收智能体 v3",
+      "prompt": "【v3】当前生效版本。\n先验证，再汇报。",
+      "rows": [
+        {
+          "text": "v3当前\n刚刚",
+          "button": false,
+          "aria": null,
+          "disabled": false,
+          "active": true,
+          "rect": {
+            "x": 1112,
+            "y": 516.40625,
+            "w": 266,
+            "h": 47.078125,
+            "top": 516.40625,
+            "bottom": 563.484375,
+            "right": 1378
+          }
+        },
+        {
+          "text": "v2\n刚刚",
+          "button": true,
+          "aria": "预览并恢复 v2，刚刚保存",
+          "disabled": false,
+          "active": false,
+          "rect": {
+            "x": 1106,
+            "y": 567.484375,
+            "w": 266,
+            "h": 49.078125,
+            "top": 567.484375,
+            "bottom": 616.5625,
+            "right": 1372
+          }
+        },
+        {
+          "text": "v1\n刚刚",
+          "button": true,
+          "aria": "预览并恢复 v1，刚刚保存",
+          "disabled": false,
+          "active": false,
+          "rect": {
+            "x": 1106,
+            "y": 620.5625,
+            "w": 266,
+            "h": 49.078125,
+            "top": 620.5625,
+            "bottom": 669.640625,
+            "right": 1372
+          }
+        }
+      ],
+      "summary": "版本\nv3\n工具\n2 / 6\n技能\n0\n模型\nDeepSeek V4 Pro",
+      "note": "每次保存都会生成不可变的版本快照。选择历史版本可预览差异并恢复为新版本。",
+      "docW": 1440,
+      "bodyW": 1440,
+      "innerW": 1440,
+      "innerH": 900,
+      "toast": []
+    },
+    "desktopPreview": {
+      "count": 1,
+      "activeElement": {
+        "tag": "BUTTON",
+        "aria": null,
+        "text": "v2\n刚刚"
+      },
+      "dialogs": [
+        {
+          "title": "恢复历史版本",
+          "rect": {
+            "x": 315,
+            "y": 24,
+            "left": 315,
+            "right": 1125,
+            "top": 24,
+            "bottom": 876,
+            "w": 810,
+            "h": 852
+          },
+          "modalBody": {
+            "clientHeight": 694,
+            "scrollHeight": 2015,
+            "scrollTop": 0,
+            "overflowY": "auto"
+          },
+          "active": {
+            "tag": "BUTTON",
+            "text": "v2\n刚刚",
+            "aria": null
+          },
+          "footer": [
+            {
+              "text": "取消",
+              "disabled": false,
+              "rect": {
+                "x": 886.09375,
+                "y": 821,
+                "left": 886.09375,
+                "right": 943.578125,
+                "top": 821,
+                "bottom": 858,
+                "w": 57.484375,
+                "h": 37
+              }
+            },
+            {
+              "text": "恢复 v1 为新版本",
+              "disabled": false,
+              "rect": {
+                "x": 951.578125,
+                "y": 821,
+                "left": 951.578125,
+                "right": 1101,
+                "top": 821,
+                "bottom": 858,
+                "w": 149.421875,
+                "h": 37
+              }
+            }
+          ],
+          "confirmText": null
+        }
+      ],
+      "restore": {
+        "title": "恢复历史版本",
+        "subtitle": "先比较历史快照与当前配置，再把所选配置另存为新版本。",
+        "selected": 1,
+        "picker": [
+          {
+            "text": "v3\n当前",
+            "pressed": "false",
+            "disabled": true,
+            "h": 36
+          },
+          {
+            "text": "v2\n刚刚",
+            "pressed": "false",
+            "disabled": false,
+            "h": 36
+          },
+          {
+            "text": "v1\n刚刚",
+            "pressed": "true",
+            "disabled": false,
+            "h": 36
+          }
+        ],
+        "summary": "配置差异\n11 项不同",
+        "diffs": [
+          {
+            "label": "名称",
+            "current": "当前 v3\n版本恢复验收智能体 v3",
+            "source": "恢复为 v1\n版本恢复验收智能体"
+          },
+          {
+            "label": "一句话简介",
+            "current": "当前 v3\nv2 更新描述",
+            "source": "恢复为 v1\nv1 描述：保留值得回退的可靠配置。"
+          },
+          {
+            "label": "对话模型",
+            "current": "当前 v3\nDeepSeek V4 Proopencode-go:deepseek-v4-pro",
+            "source": "恢复为 v1\nDeepSeek V4.1 Flash 1214opencode-go:deepseek-v4.1-flash"
+          },
+          {
+            "label": "推理强度",
+            "current": "当前 v3\n轻量",
+            "source": "恢复为 v1\n深度"
+          },
+          {
+            "label": "上下文窗口",
+            "current": "当前 v3\n8.2K",
+            "source": "恢复为 v1\n32.8K"
+          },
+          {
+            "label": "图标与主题色",
+            "current": "当前 v3\n终端 · 紫罗兰",
+            "source": "恢复为 v1\n研究 · 琥珀黄"
+          },
+          {
+            "label": "系统提示词",
+            "current": "当前 v3\n【v3】当前生效版本。\n先验证，再汇报。",
+            "source": "恢复为 v1\n【v1】先阅读，再写下结论。\n保留换行与标点，也保留谨慎。"
+          },
+          {
+            "label": "启用工具",
+            "current": "当前 v3\nBash、Grep",
+            "source": "恢复为 v1\nRead、Write"
+          },
+          {
+            "label": "MCP 服务器",
+            "current": "当前 v3\n[\n  {\n    \"name\": \"ops-v2\",\n    \"url\": \"https://example.invalid/mcp-v2\"\n  }\n]",
+            "source": "恢复为 v1\n[\n  {\n    \"name\": \"docs-v1\",\n    \"url\": \"https://example.invalid/mcp-v1\"\n  }\n]"
+          },
+          {
+            "label": "扩展元数据",
+            "current": "当前 v3\n{\n  \"release\": \"v2\"\n}",
+            "source": "恢复为 v1\n{\n  \"release\": \"v1\",\n  \"nested\": {\n    \"count\": 1\n  }\n}"
+          },
+          {
+            "label": "多智能体配置",
+            "current": "当前 v3\n{\n  \"mode\": \"parallel\",\n  \"handoffs\": [\n    \"Bash\"\n  ]\n}",
+            "source": "恢复为 v1\n{\n  \"mode\": \"serial\",\n  \"handoffs\": [\n    \"Read\"\n  ]\n}"
+          }
+        ],
+        "sides": [
+          {
+            "text": "恢复来源\nv1 历史快照\n2026/12/21 18:57 保存",
+            "rect": {
+              "x": 339,
+              "y": 218.703125,
+              "left": 339,
+              "right": 701,
+              "top": 218.703125,
+              "bottom": 298.109375,
+              "w": 362,
+              "h": 79.40625
+            }
+          },
+          {
+            "text": "保存为\nv4 新版本\n当前 v3 保持不变，历史快照不会被改写",
+            "rect": {
+              "x": 739,
+              "y": 218.703125,
+              "left": 739,
+              "right": 1101,
+              "top": 218.703125,
+              "bottom": 298.109375,
+              "w": 362,
+              "h": 79.40625
+            }
+          }
+        ],
+        "values": [
+          {
+            "x": 352,
+            "y": 418.203125,
+            "left": 352,
+            "right": 704.5,
+            "top": 418.203125,
+            "bottom": 471.71875,
+            "w": 352.5,
+            "h": 53.515625
+          },
+          {
+            "x": 735.5,
+            "y": 418.203125,
+            "left": 735.5,
+            "right": 1088,
+            "top": 418.203125,
+            "bottom": 471.71875,
+            "w": 352.5,
+            "h": 53.515625
+          }
+        ],
+        "pre": [
+          {
+            "aria": "当前版本 · 系统提示词全文",
+            "tabIndex": "0",
+            "text": "【v3】当前生效版本。\n先验证，再汇报。"
+          },
+          {
+            "aria": "历史版本 · 系统提示词全文",
+            "tabIndex": "0",
+            "text": "【v1】先阅读，再写下结论。\n保留换行与标点，也保留谨慎。"
+          },
+          {
+            "aria": "当前版本 · MCP 服务器配置",
+            "tabIndex": "0",
+            "text": "[\n  {\n    \"name\": \"ops-v2\",\n    \"url\": \"https://example.invalid/mcp-v2\"\n  }\n]"
+          },
+          {
+            "aria": "历史版本 · MCP 服务器配置",
+            "tabIndex": "0",
+            "text": "[\n  {\n    \"name\": \"docs-v1\",\n    \"url\": \"https://example.invalid/mcp-v1\"\n  }\n]"
+          },
+          {
+            "aria": "当前版本 · 扩展元数据配置",
+            "tabIndex": "0",
+            "text": "{\n  \"release\": \"v2\"\n}"
+          },
+          {
+            "aria": "历史版本 · 扩展元数据配置",
+            "tabIndex": "0",
+            "text": "{\n  \"release\": \"v1\",\n  \"nested\": {\n    \"count\": 1\n  }\n}"
+          },
+          {
+            "aria": "当前版本 · 多智能体配置配置",
+            "tabIndex": "0",
+            "text": "{\n  \"mode\": \"parallel\",\n  \"handoffs\": [\n    \"Bash\"\n  ]\n}"
+          },
+          {
+            "aria": "历史版本 · 多智能体配置配置",
+            "tabIndex": "0",
+            "text": "{\n  \"mode\": \"serial\",\n  \"handoffs\": [\n    \"Read\"\n  ]\n}"
+          }
+        ],
+        "same": null,
+        "notices": [],
+        "note": "只恢复上列 Agent 配置。恢复后会生成 v4，并用于之后的新会话与新 turn；已有会话仍使用创建时固定的版本快照，历史版本记录保持不变。",
+        "docW": 1440,
+        "bodyW": 1440,
+        "overflowing": []
+      }
+    },
+    "desktopConfirm": {
+      "count": 2,
+      "confirm": {
+        "title": "恢复 v1 并保存为 v4？",
+        "text": "将用 v1 的快照配置生成全新的 v4，并替换当前生效的配置。\n\n历史版本 v1–v3 全部保留，已有会话使用的版本快照不会被改写。恢复后如需回退，可再次选择当前 v3 恢复。",
+        "footer": [
+          {
+            "text": "取消",
+            "disabled": false
+          },
+          {
+            "text": "确认恢复为 v4",
+            "disabled": false
+          }
+        ]
+      },
+      "underlying": "恢复历史版本",
+      "active": {
+        "tag": "BUTTON",
+        "aria": null,
+        "text": "取消"
+      }
+    },
+    "desktopAfter": {
+      "path": "/agents/agent_9e71566d4bb76e31dc9338ce",
+      "sidebar": "v4.16",
+      "h1": "版本恢复验收智能体",
+      "prompt": "【v1】先阅读，再写下结论。\n保留换行与标点，也保留谨慎。",
+      "rows": [
+        {
+          "text": "v4当前\n刚刚",
+          "button": false,
+          "aria": null,
+          "disabled": false,
+          "active": true,
+          "rect": {
+            "x": 1112,
+            "y": 345.265625,
+            "w": 266,
+            "h": 47.078125,
+            "top": 345.265625,
+            "bottom": 392.34375,
+            "right": 1378
+          }
+        },
+        {
+          "text": "v3\n刚刚",
+          "button": true,
+          "aria": "预览并恢复 v3，刚刚保存",
+          "disabled": false,
+          "active": false,
+          "rect": {
+            "x": 1106,
+            "y": 396.34375,
+            "w": 266,
+            "h": 49.078125,
+            "top": 396.34375,
+            "bottom": 445.421875,
+            "right": 1372
+          }
+        },
+        {
+          "text": "v2\n刚刚",
+          "button": true,
+          "aria": "预览并恢复 v2，刚刚保存",
+          "disabled": false,
+          "active": false,
+          "rect": {
+            "x": 1106,
+            "y": 449.421875,
+            "w": 266,
+            "h": 49.078125,
+            "top": 449.421875,
+            "bottom": 498.5,
+            "right": 1372
+          }
+        },
+        {
+          "text": "v1\n刚刚",
+          "button": true,
+          "aria": "预览并恢复 v1，刚刚保存",
+          "disabled": false,
+          "active": false,
+          "rect": {
+            "x": 1106,
+            "y": 502.5,
+            "w": 266,
+            "h": 49.078125,
+            "top": 502.5,
+            "bottom": 551.578125,
+            "right": 1372
+          }
+        }
+      ],
+      "summary": "版本\nv4\n工具\n2 / 6\n技能\n0\n模型\nDeepSeek V4.1 Fla h 1214",
+      "note": "每次保存都会生成不可变的版本快照。选择历史版本可预览差异并恢复为新版本。",
+      "docW": 1440,
+      "bodyW": 1440,
+      "innerW": 1440,
+      "innerH": 900,
+      "toast": [
+        "✓\n已从 v1 恢复配置，并保存为 v4"
+      ]
+    },
+    "desktopDirty": {
+      "selected": [
+        "v2\n刚刚"
+      ],
+      "notices": [
+        "你有未保存的修改。请先保存或放弃这些修改，再恢复历史版本。"
+      ],
+      "diffs": [
+        "名称",
+        "一句话简介",
+        "对话模型",
+        "推理强度",
+        "上下文窗口",
+        "图标与主题色",
+        "系统提示词",
+        "启用工具",
+        "MCP 服务器",
+        "扩展元数据",
+        "多智能体配置"
+      ],
+      "button": {
+        "text": "恢复 v2 为新版本",
+        "disabled": true,
+        "rect": {
+          "x": 949.15625,
+          "y": 821,
+          "left": 949.15625,
+          "right": 1101,
+          "top": 821,
+          "bottom": 858,
+          "w": 151.84375,
+          "h": 37
+        }
+      }
+    },
+    "desktopSame": {
+      "same": "所选 v1 的各项可编辑配置与当前 v4 完全相同，无需恢复。",
+      "summary": "配置差异\n完全一致",
+      "footer": [
+        {
+          "text": "取消",
+          "disabled": false
+        },
+        {
+          "text": "恢复 v1 为新版本",
+          "disabled": true
+        }
+      ]
+    },
+    "mobileInitial": {
+      "path": "/agents/agent_9e71566d4bb76e31dc9338ce",
+      "sidebar": null,
+      "h1": "版本恢复验收智能体",
+      "prompt": "【v1】先阅读，再写下结论。\n保留换行与标点，也保留谨慎。",
+      "rows": [
+        {
+          "text": "v4当前\n刚刚",
+          "button": false,
+          "aria": null,
+          "disabled": false,
+          "active": true,
+          "rect": {
+            "x": 32,
+            "y": 2936.9375,
+            "w": 326,
+            "h": 47.078125,
+            "top": 2936.9375,
+            "bottom": 2984.015625,
+            "right": 358
+          }
+        },
+        {
+          "text": "v3\n刚刚",
+          "button": true,
+          "aria": "预览并恢复 v3，刚刚保存",
+          "disabled": false,
+          "active": false,
+          "rect": {
+            "x": 26,
+            "y": 2988.015625,
+            "w": 326,
+            "h": 49.078125,
+            "top": 2988.015625,
+            "bottom": 3037.09375,
+            "right": 352
+          }
+        },
+        {
+          "text": "v2\n刚刚",
+          "button": true,
+          "aria": "预览并恢复 v2，刚刚保存",
+          "disabled": false,
+          "active": false,
+          "rect": {
+            "x": 26,
+            "y": 3041.09375,
+            "w": 326,
+            "h": 49.078125,
+            "top": 3041.09375,
+            "bottom": 3090.171875,
+            "right": 352
+          }
+        },
+        {
+          "text": "v1\n刚刚",
+          "button": true,
+          "aria": "预览并恢复 v1，刚刚保存",
+          "disabled": false,
+          "active": false,
+          "rect": {
+            "x": 26,
+            "y": 3094.171875,
+            "w": 326,
+            "h": 49.078125,
+            "top": 3094.171875,
+            "bottom": 3143.25,
+            "right": 352
+          }
+        }
+      ],
+      "summary": "版本\nv4\n工具\n2 / 6\n技能\n0\n模型\nDeepSeek V4.1 Fla h 1214",
+      "note": "每次保存都会生成不可变的版本快照。选择历史版本可预览差异并恢复为新版本。",
+      "docW": 390,
+      "bodyW": 390,
+      "innerW": 390,
+      "innerH": 844,
+      "toast": []
+    },
+    "mobilePreview": {
+      "count": 1,
+      "rect": {
+        "x": 12,
+        "y": 12,
+        "left": 12,
+        "right": 378,
+        "top": 12,
+        "bottom": 832,
+        "w": 366,
+        "h": 820
+      },
+      "body": {
+        "clientHeight": 642,
+        "scrollHeight": 3265,
+        "scrollTop": 0,
+        "overflowY": "auto"
+      },
+      "selected": 1,
+      "diffs": [
+        "名称",
+        "一句话简介",
+        "对话模型",
+        "推理强度",
+        "上下文窗口",
+        "图标与主题色",
+        "系统提示词",
+        "启用工具",
+        "MCP 服务器",
+        "扩展元数据",
+        "多智能体配置"
+      ],
+      "picker": [
+        {
+          "text": "v4\n当前",
+          "pressed": "false",
+          "disabled": true,
+          "w": 63.734375,
+          "h": 44
+        },
+        {
+          "text": "v3\n刚刚",
+          "pressed": "false",
+          "disabled": false,
+          "w": 63.734375,
+          "h": 44
+        },
+        {
+          "text": "v2\n刚刚",
+          "pressed": "true",
+          "disabled": false,
+          "w": 82.734375,
+          "h": 44
+        },
+        {
+          "text": "v1\n刚刚",
+          "pressed": "false",
+          "disabled": false,
+          "w": 61.546875,
+          "h": 44
+        }
+      ],
+      "sides": [
+        {
+          "x": 31,
+          "y": 228.703125,
+          "left": 31,
+          "right": 359,
+          "top": 228.703125,
+          "bottom": 306.109375,
+          "w": 328,
+          "h": 77.40625
+        },
+        {
+          "x": 31,
+          "y": 336.109375,
+          "left": 31,
+          "right": 359,
+          "top": 336.109375,
+          "bottom": 413.515625,
+          "w": 328,
+          "h": 77.40625
+        }
+      ],
+      "values": [
+        {
+          "x": 42,
+          "y": 508.109375,
+          "left": 42,
+          "right": 348,
+          "top": 508.109375,
+          "bottom": 561.625,
+          "w": 306,
+          "h": 53.515625
+        },
+        {
+          "x": 42,
+          "y": 588.625,
+          "left": 42,
+          "right": 348,
+          "top": 588.625,
+          "bottom": 642.140625,
+          "w": 306,
+          "h": 53.515625
+        }
+      ],
+      "footer": [
+        {
+          "text": "取消",
+          "disabled": false,
+          "rect": {
+            "x": 141.671875,
+            "y": 772,
+            "left": 141.671875,
+            "right": 199.15625,
+            "top": 772,
+            "bottom": 816,
+            "w": 57.484375,
+            "h": 44
+          }
+        },
+        {
+          "text": "恢复 v2 为新版本",
+          "disabled": false,
+          "rect": {
+            "x": 207.15625,
+            "y": 772,
+            "left": 207.15625,
+            "right": 359,
+            "top": 772,
+            "bottom": 816,
+            "w": 151.84375,
+            "h": 44
+          }
+        }
+      ],
+      "docW": 390,
+      "bodyW": 390,
+      "overflowing": [],
+      "notices": [],
+      "pre": [
+        "【v1】先阅读，再写下结论。\n保留换行与标点，也保留谨慎。",
+        "【v2】只输出 JSON。\n不添加解释。",
+        "[\n  {\n    \"name\": \"docs-v1\",\n    \"url\": \"https://example.invalid/mcp-v1\"\n  }\n]",
+        "[\n  {\n    \"name\": \"ops-v2\",\n    \"url\": \"https://example.invalid/mcp-v2\"\n  }\n]",
+        "{\n  \"release\": \"v1\",\n  \"nested\": {\n    \"count\": 1\n  }\n}",
+        "{\n  \"release\": \"v2\"\n}",
+        "{\n  \"mode\": \"serial\",\n  \"handoffs\": [\n    \"Read\"\n  ]\n}",
+        "{\n  \"mode\": \"parallel\",\n  \"handoffs\": [\n    \"Bash\"\n  ]\n}"
+      ]
+    },
+    "mobileConfirm": {
+      "count": 2,
+      "title": "恢复 v2 并保存为 v5？",
+      "rect": {
+        "x": 12,
+        "y": 294.75,
+        "left": 12,
+        "right": 378,
+        "top": 294.75,
+        "bottom": 549.25,
+        "w": 366,
+        "h": 254.5
+      },
+      "footer": [
+        {
+          "text": "取消",
+          "disabled": false,
+          "rect": {
+            "x": 179.59375,
+            "y": 489.25,
+            "left": 179.59375,
+            "right": 237.078125,
+            "top": 489.25,
+            "bottom": 533.25,
+            "w": 57.484375,
+            "h": 44
+          }
+        },
+        {
+          "text": "确认恢复为 v5",
+          "disabled": false,
+          "rect": {
+            "x": 245.078125,
+            "y": 489.25,
+            "left": 245.078125,
+            "right": 359,
+            "top": 489.25,
+            "bottom": 533.25,
+            "w": 113.921875,
+            "h": 44
+          }
+        }
+      ],
+      "confirmText": "将用 v2 的快照配置生成全新的 v5，并替换当前生效的配置。\n\n历史版本 v1–v4 全部保留，已有会话使用的版本快照不会被改写。恢复后如需回退，可再次选择当前 v4 恢复。"
+    }
+  },
+  "axe": {
+    "desktop.initial": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 6
+        }
+      ],
+      "passes": 38
+    },
+    "desktop.preview": {
+      "violations": [],
+      "incomplete": [],
+      "passes": 32
+    },
+    "desktop.confirm": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 2
+        }
+      ],
+      "passes": 32
+    },
+    "desktop.restored": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 7
+        }
+      ],
+      "passes": 38
+    },
+    "desktop.dirty": {
+      "violations": [],
+      "incomplete": [],
+      "passes": 32
+    },
+    "desktop.identical": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        }
+      ],
+      "passes": 29
+    },
+    "mobile.preview": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "passes": 32
+    },
+    "mobile.confirm": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        }
+      ],
+      "passes": 32
+    }
+  },
+  "screenshots": [
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v416-restore-initial-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v416-restore-preview-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v416-restore-preview-diff-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v416-restore-preview-advanced-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v416-restore-confirm-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v416-restore-restored-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v416-restore-dirty-guard-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v416-restore-identical-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v416-restore-preview-mobile.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v416-restore-preview-diff-mobile.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v416-restore-preview-advanced-mobile.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v416-restore-confirm-mobile.png"
+  ],
+  "errors": [],
+  "runtimeErrors": [],
+  "serverErrors": [],
+  "unexpectedDialogs": [],
+  "health": {
+    "ok": true,
+    "status": "ready",
+    "name": "yangcloud",
+    "version": "4.16.0",
+    "time": "2026-12-21T10:57:25.203Z",
+    "checks": {
+      "database": {
+        "status": "ok",
+        "latency_ms": 0.03,
+        "detail": "SQLite SELECT 1"
+      },
+      "request_log": {
+        "status": "ok",
+        "latency_ms": 0,
+        "detail": "Structured JSONL · 14 day retention"
+      }
+    }
+  },
+  "completed": true,
+  "passCount": 44,
+  "failCount": 0,
+  "ok": true,
+  "finishedAt": "2026-12-21T10:57:38.148Z"
+}

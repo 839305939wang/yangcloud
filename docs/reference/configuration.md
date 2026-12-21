@@ -1,5 +1,7 @@
 # 配置参考
 
+**v4.16.0 补充**：Agent 历史版本恢复不新增或修改任何环境变量、数据库表或依赖；恢复模型可用性按当前目录/策略检查，不绕过既有 provider 凭据与政策限制。沿用现有服务配置即可，详见[版本恢复架构](../architecture/agent-version-restore.md)。
+
 > **v4.15.0 补充**：未发送图片附件释放与孤儿清扫新增两个可选环境变量 `YANGCLOUD_ATTACHMENT_ORPHAN_TTL_MS`（默认 7 天；`0` 关闭全部清扫；其余有效正值 floor 后截到 1 秒–90 天；缺失/空白/非法/负数回退默认）与 `YANGCLOUD_ATTACHMENT_SWEEP_MS`（默认 1 小时；正值 floor 后截到 250 ms–24 小时；缺失/空白/非法/`<=0` 回退默认）。按调用读取，修改后需实际重启。启动同步清扫并设置 unref 定时器；`DELETE /api/v1/cloud/files/:id` 不新增变量。无新表、依赖或手工迁移；历史引用保护，只删宿主原件，不清卷/物化副本。见[附件生命周期架构](../architecture/attachment-lifecycle.md)与 [ADR-0039](../decisions/0039-attachment-orphan-lifecycle.md)。
 
 > **v4.14.0 补充**：Webhook 失败事件人工重投不新增环境变量。启动自动以 `ensureColumn` 为旧库补两列：`webhook_outbox.replay_count INTEGER NOT NULL DEFAULT 0`、`last_replayed_at TEXT`（可空）；无新表、依赖或手工迁移。重试退避、超时、SSRF 与 worker 轮询仍用既有变量。见[Webhook 重投架构](../architecture/webhook-replay.md)与 [ADR-0038](../decisions/0038-webhook-failed-event-replay.md)。

@@ -5,7 +5,7 @@ import { publicAgent } from '../../serialize.ts';
 import { currentWorkspaceId } from '../../tenant.ts';
 import { emitWebhookEvent } from '../../webhooks.ts';
 import { err, B, qs, strField, paging, paged, existsOr404 } from '../../http.ts';
-import { modelSpec, persistAgentSnapshot } from '../../services/agent-service.ts';
+import { modelSpec, persistAgentSnapshot, restoreAgentVersion } from '../../services/agent-service.ts';
 import { normalizeSkillBindings } from '../../services/skill-service.ts';
 
 export function registerAgentRoutes(router: express.Router): void {
@@ -45,6 +45,15 @@ router.get('/agents/:id/versions', (req, res) => {
   existsOr404(get<any>('SELECT id FROM agents WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Agent');
   const rows = all<any>('SELECT id, agent_id, version, created_at, snapshot FROM agent_versions WHERE agent_id = ? ORDER BY version DESC', req.params.id);
   res.json({ data: rows.map(r => ({ id: r.id, type: 'agent_version', agent_id: r.agent_id, version: r.version, created_at: r.created_at, agent: r.snapshot ? JSON.parse(r.snapshot) : null })), has_more: false });
+});
+router.post('/agents/:id/versions/:version/restore', (req, res) => {
+  const a = existsOr404(get<any>('SELECT id FROM agents WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Agent');
+  if (!/^[1-9]\d*$/.test(req.params.version) || !Number.isSafeInteger(Number(req.params.version))) throw err(400, 'version 必须是正整数。', 'invalid_request_error', 'invalid_agent_version');
+  const b = B(req);
+  if (typeof b.expected_version !== 'number' || !Number.isInteger(b.expected_version) || b.expected_version < 1) throw err(400, 'expected_version 必须是当前 Agent 版本号。', 'invalid_request_error', 'expected_version_required');
+  const next = restoreAgentVersion(a.id, currentWorkspaceId(), Number(req.params.version), b.expected_version);
+  emitWebhookEvent(currentWorkspaceId(), 'agent.updated', a.id);
+  res.json(publicAgent(next));
 });
 router.post('/agents/:id/archive', (req, res) => {
   const a = existsOr404(get<any>('SELECT * FROM agents WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Agent');

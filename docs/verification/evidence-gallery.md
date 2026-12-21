@@ -1,12 +1,31 @@
 # 证据图库
 
-> 2026-12-21 · v4.15.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-21 · v4.16.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **210 件原始证据 = 99 PNG + 52 JPEG + 59 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **223 件原始证据 = 111 PNG + 52 JPEG + 60 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.15.0 未发送图片附件释放与孤儿生命周期：移除即删原件、离页释放与手机触控修正（当前，6 PNG + 1 JSON）
+## v4.16.0 Agent 历史版本预览与恢复为新版本：追加新快照、固定旧会话与完整配置差异（当前，12 PNG + 1 JSON）
+
+旧版 API 只能更新当前 Agent；v4.16.0 新增 `POST /api/v1/cloud/agents/:id/versions/:version/restore`，以当前版本作为 `expected_version` 在一个事务内追加新版本与完整只读快照，不覆盖历史、不迁移已有会话。编辑器历史列表点击任一旧版本显示与当前配置的差异并支持确认恢复。设计取舍见 [ADR-0040](../decisions/0040-agent-version-restore.md)、[版本恢复架构](../architecture/agent-version-restore.md)，汇总见[验收报告](./acceptance-report.md)。
+
+| 证据 | 实际验收与边界 |
+|---|---|
+| [隔离 live JSON](../evidence/v4.16.0-version-restore-live.json) | 临时数据目录、随机端口、关闭注册、无效 provider Key 的真实隔离 server 与 Chrome 1440×900/390×844：**44/44 checks、completed:true、errors/runtimeErrors/serverErrors/unexpectedDialogs 空**。无付费模型、无 Docker turn、不写生产；归档 JSON 不含临时密码、Cookie、令牌或密钥。 |
+| [历史列表初始态 · 桌面](../evidence/v4.16.0-restore-initial-desktop.png) | 当前 v3，历史可点 v2/v1；用于初始 axe 与入口检查。 |
+| [历史版本差异预览 · 桌面](../evidence/v4.16.0-restore-preview-desktop.png) | v1 对比当前，11 项差异覆盖名称、简介、模型、强度、上下文、外观、系统提示词、工具；长提示词全文可读并可聚焦滚动；恢复主按钮可用。 |
+| [高级配置差异 · 桌面](../evidence/v4.16.0-restore-preview-advanced-desktop.png) | 同一预览滚到温度/MCP/元数据/多智能体等高级字段，pretty JSON 并排明确当前与历史值；修复缺陷后预览覆盖后端恢复的全部字段。 |
+| [确认追加新版本 · 桌面](../evidence/v4.16.0-restore-confirm-desktop.png) | 嵌套确认说明将保存为 v4、旧版本与已固定会话保留；Esc 只取消确认，不改状态。 |
+| [恢复后的历史列表 · 桌面](../evidence/v4.16.0-restore-restored-desktop.png) | v4 为当前且保存完整快照，v3/v2/v1 字节不变；API/DOM 与 pinned 旧会话/新会话读取一致，持久化 toast 与列表同步。 |
+| [未保存修改守卫 · 桌面](../evidence/v4.16.0-restore-dirty-guard-desktop.png) | 脏编辑时展示提示并禁用恢复以保护本地保存；还原后预览与操作恢复可用。 |
+| [相同配置无需恢复 · 桌面](../evidence/v4.16.0-restore-identical-desktop.png) | v1 等于当前 v4 时展示完全一致、无需恢复，主按钮禁用；不产生无意义版本。 |
+| [手机差异预览与叠放 · 390×844](../evidence/v4.16.0-restore-preview-mobile.png) · [高级字段](../evidence/v4.16.0-restore-preview-advanced-mobile.png) · [差异对照](../evidence/v4.16.0-restore-preview-diff-mobile.png) | 真实手机视口：版本选择按钮 44px 高，布局堆叠，长 JSON/提示词在卡片内换行，无文档外层溢出，固定底栏取消/恢复按钮 44px。 |
+| [手机恢复确认 · 390×844](../evidence/v4.16.0-restore-confirm-mobile.png) | 嵌套确认居中可读，按钮高 44px；两次 Esc 依次关闭确认与预览且归还焦点，不修改数据。 |
+
+**可访问性与边界**：8 个 axe 状态的 `violations` 均为空（初始 passes 38、预览/确认/守卫/最终/手机各 29–38 passes 不等，详 JSON）。`incomplete` 仅 `color-contrast` 节点 6/0/2/7/0/3/1/3，未人工判定、不当通过。真实 Chrome 走查只代表隔离夹具；差异预览新增温度、MCP、扩展元数据、多智能体等高级项后，role=group 标注消除了 aria-prohibited-attr。只支持追加恢复，不提供版本删除、回滚聊天/文件/现场、真实推理验证或跨实例审计；并发测试在后端证明两请求只有一个追加，前端不宣称分布式锁。
+
+## v4.15.0 未发送图片附件释放与孤儿生命周期：移除即删原件、离页释放与手机触控修正（历史，6 PNG + 1 JSON）
 
 图片上传后即使未发送也会成为宿主原件；此前从 Composer 移除只清本地预览。v4.15.0 新增 `DELETE /api/v1/cloud/files/:id`，仅允许释放未被持久消息/事件引用的附件；移除、SPA 离开与非 BFCache 页面关闭尽力丢弃未发送上传，上传晚到不会复活已移除项。宿主启动与定时器按默认 7 天 TTL、每小时清扫孤儿，历史引用（包括归档/软删会话）保护且不删已物化副本或沙箱卷。设计、限制与配置见 [ADR-0039](../decisions/0039-attachment-orphan-lifecycle.md)、[附件生命周期架构](../architecture/attachment-lifecycle.md)，汇总见[验收报告](./acceptance-report.md)。
 

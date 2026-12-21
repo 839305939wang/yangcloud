@@ -1,5 +1,7 @@
 # 安全模型
 
+> **v4.16.0 历史版本恢复补充**：只有当前工作区已认证调用者（现有控制台 Cookie 或 API Key 权限）才能预览/恢复该工作区 Agent 历史版本，无新增角色、分享或跨租户读取。恢复事务用 `expected_version` 拒绝陈旧并发，校验源快照、当前模型可用性与归档状态；只追加新版本，不改源快照/旧会话，不提供删除、文件/聊天/现场回滚或密钥读取。版本快照与历史仍按既有工作区存储与访问控制；写入触发既有 `agent.updated` 事件，不发送到模型网关执行。详见[版本恢复架构](../architecture/agent-version-restore.md)与 [ADR-0040](../decisions/0040-agent-version-restore.md)。
+>
 > **v4.15.0 附件释放与孤儿清扫补充**：宿主原件上传即存在，尚被当前工作区聊天 `content_parts` 或 `user.message` 事件 payload 引用的图片不可经公开 DELETE 删除（409）；已归档或软删会话的引用仍保护，不改历史。跨租户与缺失同为 404，不能借此探测。未引用附件可由同工作区认证调用者删除宿主元数据与 blob，Composer 移除/离开才触发尽力清理；删除不回收历史中已物化的副本或沙箱卷，因此不是按用户/来源删除数据、合规擦除、配额或强制保留策略。孤儿清扫只删超龄且精确无引用原件；普通文件删除异常仅告警并计失败，可能留下未索引 blob；单节点定时器无跨进程锁。上传仍为配额前校验、原文件非加密与病毒扫描，路径受租户/文件 ID 约束；multipart UTF-8 文件名修复只影响名称显示与保存，不是内容校验。见[附件生命周期架构](../architecture/attachment-lifecycle.md)与 [ADR-0039](../decisions/0039-attachment-orphan-lifecycle.md)。
 
 > **v4.14.0 Webhook 失败事件重投补充**：仅当前工作区的已登录控制台用户或同权 API Key 可列出最终失败 outbox，并对仍启用的自有端点显式触发一条失败事件的人工重投。人工每点击一次只多给一次立即尝试，不绕过端点停用、自动 SSRF 固定公网解析、不跟随 3xx、超时或当前签名；复用原事件 ID/原始请求体与当前 URL/secret 不等于接收端只收一次，仍要求接收端验签并在 2xx 前持久幂等。outbox 管理 DTO 不返回 secret、目标 URL 或 `workspace_id`；既有端点管理 GET 返回本工作区 secret 的行为未变。无 import/回调正文、批量重投、自动死信 worker 或绕过暂停的管理后门。详见 [ADR-0038](../decisions/0038-webhook-failed-event-replay.md) 与[Webhook 重投架构](../architecture/webhook-replay.md)。

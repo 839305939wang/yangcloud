@@ -3,11 +3,12 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Bot, ChevronRight, FileText, FolderOpen, History, Info, PenLine, Plus, Save, Search, ShieldCheck, Sparkles, Terminal, Wrench } from 'lucide-react';
 import { cloudApi, errorMessage } from '../api';
 import { useApp } from '../store';
-import type { Agent, ModelInfo } from '../types';
+import type { Agent, AgentVersion, ModelInfo } from '../types';
 import { timeAgo, tokens } from '../util';
 import { AGENT_COLORS, AGENT_ICONS, AgentGlyph, btnClass, Button, Card, ConfirmModal, CopyButton, EmptyState, Field, LoadingBlock, Modal, PageHeader, Pill, Switch } from '../components';
 import { enabledTools as getEnabledTools } from './Agents';
 import { PromptAssistant } from '../features/agent-editor/PromptAssistant';
+import { VersionRestoreModal } from '../features/agent-editor/VersionRestoreModal';
 import { useUnsavedChanges } from '../unsaved';
 
 const ALL_TOOLS = ['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep'];
@@ -60,7 +61,8 @@ export default function AgentEditorPage() {
   const [form, setForm] = useState<Form | null>(() => id || !boot ? null : newForm(boot.models, searchParams.get('model')));
   const [baseline, setBaseline] = useState(() => formFingerprint(form));
   const [loadError, setLoadError] = useState('');
-  const [versions, setVersions] = useState<any[]>([]);
+  const [versions, setVersions] = useState<AgentVersion[]>([]);
+  const [restoreRequest, setRestoreRequest] = useState<number | 'all' | null>(null);
   const [saving, setSaving] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [modelQuery, setModelQuery] = useState('');
@@ -71,9 +73,9 @@ export default function AgentEditorPage() {
 
   useEffect(() => {
     if (!id) return;
-    let alive = true; setForm(null); setLoadError(''); setVersions([]);
+    let alive = true; setForm(null); setLoadError(''); setVersions([]); setRestoreRequest(null);
     cloudApi<Agent>('/agents/' + id).then(a => { if (alive) { const loaded = fromAgent(a); setForm(loaded); setBaseline(formFingerprint(loaded)); } }).catch(e => { if (alive) setLoadError(errorMessage(e)); });
-    cloudApi<{ data: any[] }>('/agents/' + id + '/versions').then(r => { if (alive) setVersions(r.data || []); }).catch(() => {});
+    cloudApi<{ data: AgentVersion[] }>('/agents/' + id + '/versions').then(r => { if (alive) setVersions(r.data || []); }).catch(() => {});
     return () => { alive = false; };
   }, [id]);
 
@@ -136,11 +138,21 @@ export default function AgentEditorPage() {
         body.version = form.version;
         const saved = await cloudApi<Agent>('/agents/' + id, { method: 'POST', body });
         const savedForm = fromAgent(saved); releaseUnsaved(); setForm(savedForm); setBaseline(formFingerprint(savedForm)); void refreshBoot();
-        cloudApi<{ data: any[] }>('/agents/' + id + '/versions').then(r => setVersions(r.data || [])).catch(() => {});
+        cloudApi<{ data: AgentVersion[] }>('/agents/' + id + '/versions').then(r => setVersions(r.data || [])).catch(() => {});
         toast('更改已保存 · 版本 v' + saved.version);
       }
     } catch (e) { toast(errorMessage(e), 'error'); }
     finally { setSaving(false); }
+  }
+
+  async function restoreAgentVersion(sourceVersion: number, expectedVersion: number): Promise<void> {
+    if (!id) throw new Error('缺少智能体 ID。');
+    const saved = await cloudApi<Agent>('/agents/' + id + '/versions/' + sourceVersion + '/restore', { method: 'POST', body: { expected_version: expectedVersion } });
+    const savedForm = fromAgent(saved);
+    releaseUnsaved(); setForm(savedForm); setBaseline(formFingerprint(savedForm));
+    cloudApi<{ data: AgentVersion[] }>('/agents/' + id + '/versions').then(r => setVersions(r.data || [])).catch(() => {});
+    void refreshBoot();
+    toast('已从 v' + sourceVersion + ' 恢复配置，并保存为 v' + saved.version);
   }
 
   async function archiveAgent() {
@@ -230,7 +242,12 @@ export default function AgentEditorPage() {
             <div className="summary-list"><div><span>版本</span><b>v{form.version || 1}</b></div><div><span>工具</span><b>{form.enabledTools.length} / {ALL_TOOLS.length}</b></div><div><span>技能</span><b>{form.skills.length}</b></div><div><span>模型</span><b className="ellipsis">{info?.name || form.model}</b></div></div>
             {form.updated_at ? <div className="side-updated">上次更新 {timeAgo(form.updated_at)}</div> : <div className="side-updated">尚未保存</div>}
           </Card>
-          {!isNew ? <Card className="side-panel"><div className="side-title"><History size={16} /> 版本历史</div><div className="version-list">{(versions.length ? versions.slice(0, 6) : [{ version: form.version, created_at: form.updated_at, current: true }]).map(v => <div className="version-row" key={v.version}><span className={'v-dot' + (v.version === form.version ? ' active' : '')} /><div><b>v{v.version}{v.version === form.version ? <small>当前</small> : null}</b><span>{timeAgo(v.created_at)}</span></div></div>)}</div><div className="side-note">每次保存都会生成一个不可变的版本快照。</div></Card> : null}
+          {!isNew ? <Card className="side-panel"><div className="side-title"><History size={16} /> 版本历史</div>
+            <div className="version-list">{versions.length ? versions.slice(0, 6).map(v => v.version === form.version ?
+              <div className="version-row" key={v.version}><span className="v-dot active" /><div><b>v{v.version}<small>当前</small></b><span>{timeAgo(v.created_at)}</span></div></div> :
+              <button type="button" className="version-row version-row-button" key={v.version} disabled={readOnly} aria-label={'预览并恢复 v' + v.version + '，' + timeAgo(v.created_at) + '保存'} title={'预览 v' + v.version + ' 与当前配置的差异'} onClick={() => setRestoreRequest(v.version)}><span className="v-dot" /><div><b>v{v.version}</b><span>{timeAgo(v.created_at)}</span></div><ChevronRight size={13} className="version-row-chevron" aria-hidden="true" /></button>) : <div className="version-row"><span className="v-dot active" /><div><b>v{form.version}<small>当前</small></b><span>{timeAgo(form.updated_at)}</span></div></div>}</div>
+            {versions.length > 6 ? <button type="button" className="version-more" disabled={readOnly} onClick={() => setRestoreRequest('all')}>查看全部 {versions.length} 个版本 <ChevronRight size={13} aria-hidden="true" /></button> : null}
+            <div className="side-note">每次保存都会生成不可变的版本快照。选择历史版本可预览差异并恢复为新版本。</div></Card> : null}
           {!isNew ? <Card className="side-panel"><div className="side-title"><Info size={16} /> 标识</div><div className="id-row"><code>{form.version ? '' : ''}{id}</code><CopyButton text={id || ''} ariaLabel="复制智能体 ID" /></div></Card> : null}
           {!isNew && !readOnly ? <Card className="side-panel danger-panel"><div className="side-title">危险区域</div><p>归档后无法恢复，也不能再用于新的会话。</p><Button variant="danger" onClick={() => setArchiveOpen(true)}>归档智能体</Button></Card> : null}
         </aside>
@@ -256,6 +273,26 @@ export default function AgentEditorPage() {
       </Modal>
 
       <ConfirmModal open={archiveOpen} onClose={() => setArchiveOpen(false)} onConfirm={archiveAgent} loading={archiving} danger title="归档这个智能体？" confirmLabel="归档" description="归档后将无法恢复，也不能再用于新建会话。已有会话中的版本快照不受影响。" />
+      {!isNew ? <VersionRestoreModal
+        open={restoreRequest !== null}
+        versions={versions}
+        currentVersion={form.version}
+        initialSource={typeof restoreRequest === 'number' ? restoreRequest : null}
+        dirty={dirty}
+        archived={readOnly}
+        modelLabel={key => boot.models.find(m => m.model_key === key)?.name || key}
+        modelBlockReason={key => {
+          const m = boot.models.find(x => x.model_key === key);
+          if (!m) return '该历史版本使用的模型已不在目录中，无法恢复。';
+          if (m.availability === 'policy_restricted') return m.availability_detail || '该历史版本使用的模型当前受端点策略限制，无法恢复。';
+          if (m.type !== 'chat') return '该历史版本使用的不是对话模型，无法恢复。';
+          if (m.availability !== 'available') return '该历史版本使用的模型当前不可用，无法恢复。';
+          return '';
+        }}
+        skillLabel={skillId => boot.skills.find(s => s.id === skillId)?.name || skillId}
+        onClose={() => setRestoreRequest(null)}
+        onRestore={restoreAgentVersion}
+      /> : null}
       {promptAssistOpen ? <PromptAssistant
         initialMode={form.system.trim() ? 'refine' : 'create'}
         model={form.model} modelName={info?.name || form.model}

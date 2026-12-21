@@ -30,6 +30,8 @@ export type Agent = {
   _ui: { color?: string; icon?: string; temperature?: number; model_name?: string; provider?: string; provider_name?: string; availability?: string };
 };
 
+export type AgentVersion = { id: string; type?: string; agent_id: string; version: number; created_at: string; agent: Record<string, any> | null };
+
 export type Environment = {
   id: string; type: string; name: string; description: string; image: string; cpu: number; memory_mb: number;
   network: 'enabled' | 'disabled' | string; timeout_s: number; is_default: boolean; archived_at: string | null;

@@ -1,9 +1,24 @@
 
-# 验收报告：v4.15.0 未发送图片附件释放与孤儿生命周期 + v4.14.0 及更早历史记录
+# 验收报告：v4.16.0 Agent 历史版本预览与恢复为新版本 + v4.15.0 及更早历史记录
 
-> 最新事实：2026-12-21（Asia/Shanghai）· YangCloud **v4.15.0** · [文档中心](../README.md) · [ADR-0039](../decisions/0039-attachment-orphan-lifecycle.md) · [附件生命周期架构](../architecture/attachment-lifecycle.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部记录 v4.15.0 未发送图片附件的显式释放、引用保护与孤儿清扫；v4.14.0 的 Webhook 人工重投及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
+> 最新事实：2026-12-21（Asia/Shanghai）· YangCloud **v4.16.0** · [文档中心](../README.md) · [ADR-0040](../decisions/0040-agent-version-restore.md) · [版本恢复架构](../architecture/agent-version-restore.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部记录 v4.16.0 Agent 历史版本预览与追加式恢复；v4.15.0 的附件生命周期及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.15.0 未发送图片附件释放与孤儿生命周期（当前）
+## 0. v4.16.0 Agent 历史版本只读对比与恢复为新版本（当前）
+
+**本轮把不可变 Agent 历史快照变成可用的恢复入口，而不是重写历史。** 历史列表点击旧版本即可只读查看它与当前配置的差异；真正恢复需要进入嵌套确认，后端用当前 `version` 作 `expected_version` 做乐观并发检查，在一个事务中追加下一版本及完整快照。恢复覆盖 14 个保存字段（名称、简介、模型、推理强度、上下文窗口、图标/颜色、系统提示词、绑定技能、工具、采样温度、MCP 服务器、扩展元数据、多智能体配置，其中 ID/版本号/时间另由服务端维护）；界面合并外观为 13 个差异展示项，夹具实测 11 项不同（该夹具的采样温度与绑定技能恰好相同）。旧版本、旧快照、固定旧版本的历史会话、工作区文件与卷都不改。
+
+| 验证项 | 已观察结果 | 证据/说明 |
+|---|---|---|
+| 自动门槛与最终构建 | 最终 `pnpm verify` exit 0：**198 项通过** = 原 v4.15.0 195 项 + **Agent 版本恢复 3 项（新增）**；原 v4.15.0 分项为 Contract 30 + Skill 9 + Runtime 15 + Lifecycle 5 + Sandbox Reclaim 3 + Collaboration 9 + Account Security 7 + API Key Lifecycle 3 + Webhook Replay 4 + Attachment Lifecycle 4 + Media 5 + Terminal 2 + Remote 1 + FRP 32 + LocalBoot 40 + Prompt 9 + Draft 10 + Architecture 7。`pnpm arch` **143 模块 / 143 节点 / 0 本地环 / 0 分层违规**；strict typecheck 与 Vite 6.4.6 build 通过（**1922 modules**，仅既有大 chunk 警告；最终 CSS/JS gzip 另以构建输出为准）。 | [新增测试](../../tests/agent-version-restore.test.ts)、[ADR-0040](../decisions/0040-agent-version-restore.md)、[架构页](../architecture/agent-version-restore.md)；最终 verify 实际结果见交付记录 |
+| 版本恢复隔离集成 | `pnpm test:agent-restore` **3/3 通过**：完整配置 v1→v2→v3 后恢复 v1 追加 v4，核对名称、简介、系统提示词、模型、强度、上下文、温度、工具、技能、MCP、元数据与多智能体等字段及新 v4 快照，源 v1/v2/v3 字节不变；恢复前固定 v3 的会话保持不变，新会话固定恢复后的 v4。非法/未知版本、非法 `expected_version`、陈旧版本、其他工作区/匿名、归档、不可用模型（策略限制与未知）、畸形或空白快照均拒绝且无状态变化。同一 `expected_version` 并发两个恢复只有一个追加 v3、另一个 409，源快照不变。 | [测试](../../tests/agent-version-restore.test.ts)、[架构页](../architecture/agent-version-restore.md)；隔离临时 server/SQLite，无效 Key，无付费模型调用；夹具直接损坏快照仅用于验证失败不落库，异常响应未当作已恢复 |
+| 隔离真实 Chrome 恢复闭环 | 临时数据、随机端口、注册关闭、无效 Key 的真实服务与 Chrome 1440×900/390×844：**44/44 checks、completed:true、errors/runtimeErrors/serverErrors/unexpectedDialogs 空**。真实指针点历史版本打开预览，Esc 关闭归还打开者焦点、Enter 再开；点击后显示只读差异与提示词全文；脏编辑阻止恢复并提示保存或还原，还原后可预览，完全一致时显示无需恢复且主按钮禁用；确认恢复 v1 后 UI/API 为 v4、历史出现 v4、旧 v1–v3 快照字节不变，原 pinned v3 会话仍旧、新会话固定 v4；嵌套确认 Esc 只取消确认，不改版本。全程无模型调用、无 Docker turn、未写生产。 | [隔离 live JSON](../evidence/v4.16.0-version-restore-live.json)、[验收图库](./evidence-gallery.md)；临时夹具模型 Key 无效，不证明真实模型推理质量或全浏览器行为 |
+| 完整差异与真实缺陷修复 | 对照后端 14 个恢复字段，预览现在覆盖全部字段：基础 8 个展示项 + 采样温度/MCP/元数据/多智能体；先前版本缺漏的高级配置可能误报“完全相同”，已修复并以夹具中实际不同的 MCP `ops-v2`/`docs-v1`、元数据 `release:v2`/`release:v1`、多智能体 parallel+Bash/serial+Read 验证。该夹具 11 项不同，提示词按实际换行全文展示；长 JSON 用格式化只读块，role=group 修复 aria-prohibited-attr incomplete；预览页 axe incomplete 已为空。 | [live JSON](../evidence/v4.16.0-version-restore-live.json)、[高级桌面](../evidence/v4.16.0-restore-preview-advanced-desktop.png)、[高级手机](../evidence/v4.16.0-restore-preview-advanced-mobile.png)；夹具未让温度/技能不同，不能把 11 项误述为所有 13 展示项都在该夹具出现 |
+| 手机布局与触控 | 真实 390×844：预览外层严格 390 宽、无外层横向溢出；历史版本按钮高 44px，差异卡片上下叠放，长提示词/JSON 可读，固定底栏取消与恢复按钮高 44px；嵌套确认居中、可读，Esc 先只关闭确认，再关闭预览并归还历史按钮焦点，恢复与取消均不写数据。人工查看桌面与手机最终截图，层次、滚动区域、固定底栏和确认遮罩清楚。 | [预览手机](../evidence/v4.16.0-restore-preview-mobile.png)、[差异手机](../evidence/v4.16.0-restore-preview-diff-mobile.png)、[确认手机](../evidence/v4.16.0-restore-confirm-mobile.png) |
+| 八态 axe 可访问性 | 8 个真实状态全部 **violations: []**：桌面初始 passes 38 / incomplete color-contrast 6；预览 32 / 0；确认 32 / 2；恢复后 38 / 7；脏守卫 32 / 0；相同态 29 / 3；手机预览 32 / 1；手机确认 32 / 3。其余 incomplete 仅剩未人工判定的 color-contrast，**不当通过**；role=group 标注的语义与键盘焦点归还经真实浏览器走查。 | [live JSON](../evidence/v4.16.0-version-restore-live.json)、[v4.16.0 证据图库](./evidence-gallery.md)；单一 Chrome 视口结果，不宣称所有读屏器或全量 WCAG 认证 |
+
+**范围与边界**：`POST /api/v1/cloud/agents/:id/versions/:version/restore` 只对当前工作区 Agent 的既有版本生效；`expected_version` 必须等于当前版本，缺失/非法 400，源版本缺失 404，陈旧/归档/畸形快照 409，模型未知或策略限制 400；跨租户/匿名不泄露存在性。恢复以新版本号保存完整只读快照，并触发既有 `agent.updated` Webhook，不实现版本删除、旧会话迁移、聊天/工作区/文件/执行现场回滚或模型可用性保证；没有新表、依赖、环境变量。新增证据 13 份 = 12 PNG + 1 JSON（223 原始文件：111 PNG、52 JPEG、60 JSON；含 README 共 224），见[证据目录](../evidence/README.md)。
+
+## 0. v4.15.0 未发送图片附件释放与孤儿生命周期（历史）
 
 **本轮补齐图片上传后的清理退路，同时不删仍被历史需要的数据。** 用户选图后上传立即落宿主原件，发送前移除此前只清浏览器预览，原图会一直留在服务器。v4.15.0 新增 `DELETE /api/v1/cloud/files/:id`：只删除当前工作区未被任何聊天消息 `content_parts` 或 `user.message` 事件 payload 的图片 `source.file_id` 精确引用的原件，仍被引用（含归档/软删会话）返回 409 `attachment_in_use`，缺失/跨租户 404 `attachment_not_found`。Composer 在移除图片、切换会话/组件卸载或非 BFCache `pagehide` 时尽力丢弃未发送上传（页面关闭用 `keepalive`）；移除时若上传尚未完成，晚到成功结果也会补发删除而不会复活。宿主启动及定时清扫孤儿：默认 TTL 7 天、周期 1 小时，分别由 `YANGCLOUD_ATTACHMENT_ORPHAN_TTL_MS` 与 `YANGCLOUD_ATTACHMENT_SWEEP_MS` 控制，并修正 multipart 中文文件名。
 

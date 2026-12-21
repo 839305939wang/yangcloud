@@ -1,4 +1,4 @@
-import { get, run } from '../db.ts';
+import { get, run, tx } from '../db.ts';
 import { rid, now, parseJson } from '../util.ts';
 import { getModelInfo } from '../model-catalog.ts';
 import { err } from '../http.ts';
@@ -21,4 +21,40 @@ export function agentSnapshot(a: any): any {
 export function persistAgentSnapshot(a: any): void {
   if (!get('SELECT 1 AS x FROM agent_versions WHERE agent_id = ? AND version = ?', a.id, a.version))
     run('INSERT INTO agent_versions (id, agent_id, version, snapshot, created_at) VALUES (?, ?, ?, ?, ?)', rid('agv'), a.id, a.version, JSON.stringify(agentSnapshot(a)), now());
+}
+
+const RESTORE_JSON_DEFAULTS: Record<string, any> = { skills: [], tools: [], mcp_servers: [], metadata: {}, multiagent: null };
+const RESTORE_FIELDS = ['name', 'description', 'model', 'system_prompt', 'temperature', 'color', 'icon', 'skills', 'tools', 'mcp_servers', 'metadata', 'multiagent', 'effort', 'context_window'];
+
+/** Restore a stored configuration snapshot as a new immutable Agent version. Never rewrites history or sessions. */
+export function restoreAgentVersion(agentId: string, workspaceId: string, sourceVersion: number, expectedVersion: number): any {
+  return tx(() => {
+    const a = get<any>('SELECT * FROM agents WHERE id = ? AND workspace_id = ?', agentId, workspaceId);
+    if (!a) throw err(404, 'Agent 不存在。', 'not_found_error');
+    if (a.archived_at) throw err(409, '已归档的 Agent 不能恢复历史版本。', 'conflict_error', 'agent_archived');
+    if (Number(a.version) !== expectedVersion) throw err(409, 'Agent 版本冲突，请先获取最新版本。', 'conflict_error', 'agent_version_conflict');
+    const source = get<any>('SELECT snapshot FROM agent_versions WHERE agent_id = ? AND version = ?', a.id, sourceVersion);
+    if (!source) throw err(404, '目标历史版本不存在。', 'not_found_error', 'agent_version_not_found');
+    let snap: any;
+    try { snap = JSON.parse(source.snapshot); } catch { snap = null; }
+    if (!snap || typeof snap !== 'object' || Array.isArray(snap) || typeof snap.name !== 'string' || !snap.name.trim() || typeof snap.model !== 'string' || !snap.model) {
+      throw err(409, '历史版本快照不完整，无法恢复。', 'conflict_error', 'agent_version_invalid');
+    }
+    const info = getModelInfo(snap.model);
+    if (!info) throw err(400, '该历史版本使用的模型已不在目录中，无法恢复。', 'invalid_request_error', 'model_not_available');
+    if (info.availability === 'policy_restricted') throw err(400, info.availability_detail || '该历史版本使用的模型已被策略限制，无法恢复。', 'invalid_request_error', 'model_not_available');
+    const patch: Record<string, any> = { updated_at: now(), version: Number(a.version) + 1 };
+    for (const field of RESTORE_FIELDS) {
+      if (!Object.prototype.hasOwnProperty.call(snap, field)) continue;
+      if (Object.prototype.hasOwnProperty.call(RESTORE_JSON_DEFAULTS, field)) {
+        const value = snap[field] ?? RESTORE_JSON_DEFAULTS[field];
+        patch[field] = field === 'multiagent' && value === null ? null : JSON.stringify(value);
+      } else patch[field] = snap[field];
+    }
+    const keys = Object.keys(patch);
+    run('UPDATE agents SET ' + keys.map(k => k + ' = ?').join(', ') + ' WHERE id = ? AND workspace_id = ?', ...keys.map(k => patch[k]), a.id, workspaceId);
+    const next = get<any>('SELECT * FROM agents WHERE id = ? AND workspace_id = ?', a.id, workspaceId);
+    persistAgentSnapshot(next);
+    return next;
+  });
 }

@@ -1,6 +1,6 @@
 # Agents 参考
 
-> 基线 v4.2.0 · 2026-12-20 · 本页说明 Cloud API 中 Agent 的创建、查询、更新、归档、版本快照、模型/工具/技能绑定，以及哪些配置会真正进入运行时。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [模型目录与选择](#4-模型选择与模型目录) · [Sessions](./api-sessions.md) · [Agent 编写指南](../guide/agent-authoring.md)。
+> 基线 v4.2.0；v4.16.0 增补版本恢复 §7.6 · 2026-12-21 · 本页说明 Cloud API 中 Agent 的创建、查询、更新、归档、版本快照、模型/工具/技能绑定，以及哪些配置会真正进入运行时。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [模型目录与选择](#4-模型选择与模型目录) · [Sessions](./api-sessions.md) · [Agent 编写指南](../guide/agent-authoring.md)。
 
 Agent 是一份可复用的工作区级配置：名称、系统提示词、模型与可选 effort/context window、工具配置、技能绑定、元数据等。它本身不会主动运行；只有在创建 Session 时冻结一份快照，由该 Session 的 turn 执行。路由实现见 `server/src/routes/cloud/agents.ts`，序列化见 `server/src/serialize.ts`，模型解析见 `server/src/services/agent-service.ts`。示例中的 ID、名称与说明均为占位。
 
@@ -425,6 +425,20 @@ curl -s -X POST -H "Authorization: Bearer $API_KEY" -H 'Content-Type: applicatio
 ```bash
 curl -s -X POST -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/agents/$AGENT_ID/archive"
 ```
+
+### 7.6 `POST /agents/:id/versions/:version/restore` 恢复历史版本为新版本（v4.16.0）
+
+路径 `version` 必须是 10 进制正整数（`^[1-9]\d*$` 且安全整数），否则 `400 invalid_agent_version`。JSON 体仅需 `expected_version`：必须是 ≥1 的整数并与 Agent 当前 `version` 相等，缺失/类型错误/非正/小数 `400 expected_version_required`，陈旧值 `409 agent_version_conflict`。先按工作区解析 Agent（未知/跨租户统一 `404 not_found_error`），归档 `409 agent_archived`；不存在的源版本 `404 agent_version_not_found`，源快照非对象、空名称、无模型或 JSON 损坏 `409 agent_version_invalid`，模型未知或策略受限 `400 model_not_available`。
+
+成功后返回 `200 publicAgent(next)`，`version` 为当前版本加一、写入完整只读新快照，原快照与固定旧版本的既有会话不变；事件 `agent.updated` 沿用既有 Webhook。恢复字段为 `name,description,model,system_prompt,temperature,color,icon,skills,tools,mcp_servers,metadata,multiagent,effort,context_window`，不恢复 `id/workspace_id/created_at/archived_at/version`。GUI 先显示可滚动只读差异并支持确认；相同配置禁用，未保存编辑先保存或还原。不提供版本删除、会话/聊天/文件回滚或模型调用保证；并发两请求只有一次追加成功。
+
+```bash
+curl -s -X POST -H "Authorization: Bearer $API_KEY" -H 'Content-Type: application/json' \
+  -d '{"expected_version":3}' \
+  "$BASE/api/v1/cloud/agents/$AGENT_ID/versions/1/restore"
+```
+
+完整设计与真实隔离验收见 [ADR-0040](../decisions/0040-agent-version-restore.md)、[版本恢复架构](../architecture/agent-version-restore.md)。
 
 ## 8. 错误与校验汇总
 

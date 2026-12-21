@@ -1,8 +1,10 @@
 # 路线与边界：已做到什么、还不是什么
 
-> 2026-12-21 · v4.15.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
+> 2026-12-21 · v4.16.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
 
-**当前定位（v4.15.0，2026-12-21）：** 单机自托管的 YangCloud 在既有控制台、每会话 Runtime、协作与可观测投递之上，补齐未发送图片附件的释放退路：显式移除会尽力立即删除尚未被会话记录引用的宿主原件，切换/离开页面尽力清理，宿主定期清扫最终释放过期孤儿；已发送/历史/归档/软删记录中的引用与卷内已物化副本受保护。它不提供附件管理页、配额、强制历史擦除、秒级回收保证、多进程清扫协调或跨机文件系统；完整证据看[验收报告](../verification/acceptance-report.md)、[时间线](./timeline.md) 与 [ADR-0039](../decisions/0039-attachment-orphan-lifecycle.md)。
+**当前定位（v4.16.0，2026-12-21）：** 单机自托管的 YangCloud 在每会话 Docker Runtime、可观测投递、账号/API Key 生命周期与手动资源治理之上，把 Agent 不可变历史快照变成可预览、可确认的追加式恢复入口：不改旧快照、不迁移旧会话，不提供聊天/文件/现场回滚、版本删除、跨实例一致或真实模型推理保证；完整证据见[验收报告](../verification/acceptance-report.md)、[时间线](./timeline.md)、[ADR-0040](../decisions/0040-agent-version-restore.md) 与[版本恢复架构](../architecture/agent-version-restore.md)。
+
+**v4.15.0 当时定位（历史）：** 单机自托管的 YangCloud 在既有控制台、每会话 Runtime、协作与可观测投递之上，补齐未发送图片附件的释放退路：显式移除会尽力立即删除尚未被会话记录引用的宿主原件，切换/离开页面尽力清理，宿主定期清扫最终释放过期孤儿；已发送/历史/归档/软删记录中的引用与卷内已物化副本受保护。它不提供附件管理页、配额、强制历史擦除、秒级回收保证、多进程清扫协调或跨机文件系统；完整证据看[验收报告](../verification/acceptance-report.md)、[时间线](./timeline.md) 与 [ADR-0039](../decisions/0039-attachment-orphan-lifecycle.md)。
 
 **v4.14.0 当时定位（历史）：** 单机自托管的 YangCloud 在可观测投递、手动资源回收、账号/API Key 生命周期之上，新增最终失败 Webhook 事件的人工单次重投：可按已启用端点逐条确认一次立即尝试，稳定事件 ID/原始请求体并当前签名。它不提供自动死信重排、批量重投、exactly-once、配额、企业 IAM 或多节点高可用；完整证据看[验收报告](../verification/acceptance-report.md)、[时间线](./timeline.md) 与 [ADR-0038](../decisions/0038-webhook-failed-event-replay.md)。
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { AlertCircle, ChevronRight, FileText, Folder, FolderOpen, HardDrive, Plus, RefreshCw, Save, Trash2 } from 'lucide-react';
-import { cloudApi, consoleApi, errorMessage } from '../api';
+import { AlertCircle, CheckCircle2, ChevronRight, Download, FileText, Folder, FolderOpen, HardDrive, Plus, RefreshCw, Save, Trash2 } from 'lucide-react';
+import { cloudApi, consoleApi, downloadConsoleFile, errorMessage } from '../api';
 import type { FileEntry, PageResponse, Session } from '../types';
 import { Button, ConfirmModal, EmptyState, Field, Modal, PageHeader, Pagination, Pill, Select, cx, useDebouncedValue, usePagedQuery } from '../components';
 import { num, timeAgo } from '../util';
@@ -21,6 +21,8 @@ export default function FilesPage() {
   const [editorValue, setEditorValue] = useState('');
   const [fileLoading, setFileLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [downloadNotice, setDownloadNotice] = useState('');
   const [epoch, setEpoch] = useState(0);
   const [fileError, setFileError] = useState('');
   const [newOpen, setNewOpen] = useState(false);
@@ -59,7 +61,7 @@ export default function FilesPage() {
 
   useEffect(() => {
     if (!sessionParam || !selectedPath) { setFile(null); setEditorValue(''); return; }
-    let alive = true; setFileLoading(true); setFileError('');
+    let alive = true; setFileLoading(true); setFileError(''); setDownloadNotice('');
     consoleApi<FileRead>('/files/read?session_id=' + encodeURIComponent(sessionParam) + '&path=' + encodeURIComponent(selectedPath)).then(res => { if (alive) { setFile(res); setEditorValue(res.content || ''); } }).catch(e => { if (alive) { setFileError(errorMessage(e)); setFile(null); } }).finally(() => { if (alive) setFileLoading(false); });
     return () => { alive = false; };
   }, [sessionParam, selectedPath, epoch]);
@@ -94,6 +96,13 @@ export default function FilesPage() {
     try { await consoleApi('/files/write', { method: 'POST', body: { session_id: sessionParam, path: targetPath, content } }); releaseFile(); setFile(prev => prev && prev.path === targetPath ? { ...prev, content } : prev); setEpoch(e => e + 1); }
     catch (e) { setFileError(errorMessage(e)); }
     finally { setSaving(false); }
+  }
+  async function downloadFile() {
+    if (!file || !sessionParam || downloading || saving) return;
+    const targetPath = file.path; setDownloading(true); setFileError(''); setDownloadNotice('');
+    try { const result = await downloadConsoleFile('/files/download?session_id=' + encodeURIComponent(sessionParam) + '&path=' + encodeURIComponent(targetPath), targetPath.split('/').pop() || 'download'); setDownloadNotice('已下载 ' + result.filename + '（' + fileSize(result.bytes) + '）'); }
+    catch (e) { setFileError(errorMessage(e)); }
+    finally { setDownloading(false); }
   }
   async function createFile() {
     let path = newPath.trim().replace(/^\/+/, ''); if (!path) { setNewError('请输入文件路径，例如 notes/plan.md'); return; }
@@ -137,10 +146,11 @@ export default function FilesPage() {
             {!sessionParam ? <div className="loading-block"><span className="spinner" /> 正在准备工作区…</div> : fileLoading ? <div className="loading-block"><span className="spinner" /> 正在打开文件…</div> : !selectedPath ? <EmptyState icon={<FolderOpen size={28} />} title={totalFiles ? '请选择一个文件' : '这个工作区是空的'} description={totalFiles ? '选择文件查看内容，或编辑后保存。' : '让智能体开始写文件，或点击「新建文件」直接创建一个。'} action={totalFiles ? undefined : <Button variant="primary" size="sm" onClick={openNewFile}><Plus size={14} /> 新建文件</Button>} /> : fileError && !file ? <div className="notice notice-error"><AlertCircle size={16} /><span>{fileError}</span></div> : file ? <>
               <div className="file-main-head">
                 <div className="file-path"><span className="file-path-root">/data</span><ChevronRight size={14} /><span>{file.path}</span></div>
-                <div className="file-head-actions">{dirty ? <Pill tone="amber">未保存</Pill> : <Pill tone="slate">已保存</Pill>}<Button variant="secondary" size="sm" disabled={!dirty || saving || readOnly} loading={saving} onClick={() => void saveFile()}><Save size={14} /> 保存</Button><button type="button" className="icon-btn danger" aria-label="删除文件" onClick={() => setDeleteOpen(true)}><Trash2 size={15} /></button></div>
+                <div className="file-head-actions">{dirty ? <Pill tone="amber">未保存</Pill> : <Pill tone="slate">已保存</Pill>}<Button variant="outline" size="sm" disabled={downloading || saving} loading={downloading} title={dirty ? '下载已保存版本，不包含未保存的修改' : file.binary ? '下载原始二进制文件' : '下载已保存的完整原始文件'} onClick={() => void downloadFile()}><Download size={14} aria-hidden="true" /> 下载</Button><Button variant="secondary" size="sm" disabled={!dirty || saving || readOnly} loading={saving} onClick={() => void saveFile()}><Save size={14} /> 保存</Button><button type="button" className="icon-btn danger" aria-label="删除文件" onClick={() => setDeleteOpen(true)}><Trash2 size={15} /></button></div>
               </div>
-              <div className="file-info-bar"><span><FileText size={14} /> {file.binary ? '二进制文件' : '文本文件'}</span><span>{fileSize(file.size)}</span>{file.truncated ? <span className="file-warn">仅显示前 128 KB，当前为只读预览</span> : null}{file.binary ? <span className="file-warn">二进制内容不支持在浏览器中编辑</span> : null}</div>
-              {file.binary ? <div className="file-binary"><FileText size={36} /><h3>这是一个二进制文件</h3><p>可以在沙箱中通过命令行处理它，这里暂不支持预览与编辑。</p><code>{file.path}</code></div> : <textarea className="file-editor" spellCheck={false} value={editorValue} readOnly={readOnly || saving} onChange={e => setEditorValue(e.target.value)} aria-label="文件内容编辑器" />}
+              <div className="file-info-bar"><span><FileText size={14} /> {file.binary ? '二进制文件' : '文本文件'}</span><span>{fileSize(file.size)}</span>{file.truncated ? <span className="file-warn">仅显示前 128 KiB，下载可获取完整已保存文件</span> : null}{file.binary ? <span className="file-warn">不支持在线编辑，可下载原始文件</span> : null}</div>
+              {downloadNotice ? <div className="notice notice-success file-transfer-notice" role="status"><CheckCircle2 size={15} aria-hidden="true" /><span>{downloadNotice}</span></div> : null}
+              {file.binary ? <div className="file-binary"><FileText size={36} aria-hidden="true" /><h2>二进制文件不支持在线预览</h2><p>点击上方「下载」保存原始内容；如需分析或修改，请打开终端在沙箱中处理。</p><code>{file.path}</code></div> : <textarea className="file-editor" spellCheck={false} value={editorValue} readOnly={readOnly || saving} onChange={e => setEditorValue(e.target.value)} aria-label="文件内容编辑器" />}
               {fileError ? <div className="form-error file-error"><AlertCircle size={15} /> {fileError}</div> : null}
               <div className="file-main-foot"><span>{dirty ? '有修改尚未保存' : readOnly ? '只读预览' : '在文本编辑器中直接修改；保存后智能体下一次调用 Read 会看到新内容。'}</span><span>{num(editorValue.length)} 字符</span></div>
             </> : <div className="loading-block"><span className="spinner" /> 正在打开文件…</div>}

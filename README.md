@@ -22,7 +22,9 @@
 
 **v4.13.0 手动立即回收空闲沙箱**：会话侧栏在空闲运行态提供「立即回收空闲沙箱」，先确认会停止临时进程并丢失未保存内存状态，再调用 `POST /api/v1/cloud/sessions/:id/sandbox/reclaim` 立即移除容器；历史、宿主工作区与命名 `/data` 卷保留，下一条消息或打开终端透明复活。回收与自动 TTL 共用生命周期锁与条件写回，忙碌回合、活跃终端或同步中返回 409；重复调用为无副作用 200，事件区分 `manual`/`idle_timeout`，TTL=0 时手动作业仍可用。这是单会话、自我托管生命周期操作，不是配额、批量清理、卷删除或 HA。见[手动回收架构](./docs/architecture/manual-sandbox-reclaim.md)与 [ADR-0037](./docs/decisions/0037-manual-idle-sandbox-reclaim.md)。
 
-**v4.22.0 会话文字搜索**：会话列表搜索框同时在当前工作区的用户/助手文字消息中查找规范化后的字面子串，并在命中的会话卡内显示总条数及最多两条带高亮的有界摘录；原有标题/ID/智能体/模型/环境匹配、生命周期与分页仍生效。索引是宿主 SQLite 的可重建派生表，启动自动补建；不检索思考、工具内容、图片字节或跨租户内容，不是语义搜索/全文引擎，也不改写历史事件。最终自动验证 **220 项**、真实 Chrome 只读 **14/14**；脱敏证据未包含生产聊天截图。见[验收报告](./docs/verification/acceptance-report.md)、[ADR-0046](./docs/decisions/0046-session-text-search.md)与[会话文字搜索架构](./docs/architecture/session-text-search.md)。
+**v4.23.0 工作区文件完整下载**：文件页可一键下载已保存的完整原始文件（上限 32 MiB，含二进制/Unicode 文件名），不再是只读前 128 KiB 的预览或编辑区当前草稿。服务端只读该会话宿主镜像，不写事件、用量或沙箱；成功显示页内回执，失败可重试。同步修复只读元数据对比度、标题层级、手机触控目标与侧栏/登录页版本号，版本由构建从 package.json 注入。最终自动 **225 项**、真实 Chrome **22/22**、3 PNG + 1 脱敏 JSON；不含批量/ZIP/续传或冻结快照。见[验收报告](./docs/verification/acceptance-report.md)、[ADR-0047](./docs/decisions/0047-workspace-file-download.md)与[下载架构](./docs/architecture/workspace-file-download.md)。
+
+**v4.22.0 会话文字搜索（历史）**：会话列表搜索框同时在当前工作区的用户/助手文字消息中查找规范化后的字面子串，并在命中的会话卡内显示总条数及最多两条带高亮的有界摘录；原有标题/ID/智能体/模型/环境匹配、生命周期与分页仍生效。索引是宿主 SQLite 的可重建派生表，启动自动补建；不检索思考、工具内容、图片字节或跨租户内容，不是语义搜索/全文引擎，也不改写历史事件。最终自动验证 **220 项**、真实 Chrome 只读 **14/14**；脱敏证据未包含生产聊天截图。见[验收报告](./docs/verification/acceptance-report.md)、[ADR-0046](./docs/decisions/0046-session-text-search.md)与[会话文字搜索架构](./docs/architecture/session-text-search.md)。
 
 **v4.21.0 提示词辅助：写角色，而不是写工具教程（历史）**：新建或优化 Agent 提示词时，助手围绕职责、工作方法、质量标准、边界与交付物写作；工具名由运行时提供、联网策略由所选 Environment 决定，不再把“没有专用搜索工具”误写成“默认不能联网”。实时信息以当前可用途径核实，明确事实/推断/未知；老提示词可在编辑器点“优化现有提示词”得到清理稿，确认替换并保存后才生效。规则是软指引，非输出过滤；没有新增 WebSearch、工具或权限。最终 **215 项**自动测试、真实 Chrome 22/22、代表模型 DeepSeek V4.1 Flash 两条路径，见[验收报告](./docs/verification/acceptance-report.md)、[ADR-0045](./docs/decisions/0045-prompt-role-scope-and-connectivity.md)、[提示词辅助架构](./docs/architecture/prompt-assist.md)。
 

@@ -59,11 +59,11 @@ export async function downloadConsoleFile(path: string, fallbackName: string): P
     let payload: any = null; try { payload = text ? JSON.parse(text) : null; } catch { /* non-JSON proxy error */ }
     const er = payload?.error;
     if (res.status === 401 && typeof window !== 'undefined') window.dispatchEvent(new Event(AUTH_UNAUTHORIZED_EVENT));
-    throw new ApiError(er?.message || ('导出失败（HTTP ' + res.status + '）'), res.status, er?.type || 'api_error', er?.code, payload?.request_id);
+    throw new ApiError(er?.message || ('下载失败（HTTP ' + res.status + '）'), res.status, er?.type || 'api_error', er?.code, payload?.request_id);
   }
   let blob: Blob;
   try { blob = await res.blob(); }
-  catch (e: any) { throw new ApiError('下载未完成：' + (e?.message || '读取导出文件时连接中断。'), 0, 'network_error'); }
+  catch (e: any) { throw new ApiError('下载未完成：' + (e?.message || '读取下载文件时连接中断。'), 0, 'network_error'); }
   const filename = downloadFilename(res.headers.get('Content-Disposition'), fallbackName);
   const count = Number.parseInt(res.headers.get('X-YangCloud-Export-Items') || '', 10);
   const url = URL.createObjectURL(blob);

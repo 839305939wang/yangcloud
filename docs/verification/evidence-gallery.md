@@ -1,12 +1,23 @@
 # 证据图库
 
-> 2026-12-21 · v4.22.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-22 · v4.23.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **277 件原始证据 = 159 PNG + 52 JPEG + 66 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **281 件原始证据 = 162 PNG + 52 JPEG + 67 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.22.0 会话文字搜索：真实控制台只读走查与隐私最小化（当前，0 PNG + 1 JSON）
+## v4.23.0 工作区文件完整下载：大文本、Unicode 与二进制真实操作（当前，3 PNG + 1 JSON）
+
+Files 页现在是只读有界预览 + 完整已保存文件下载，不再让长报告或二进制止于查看。真实 Chrome 159 对已认证本机服务、本轮自建验收会话走查 1440×900 / 390×844：22/22 checks、浏览器错误 0、5 次下载全 200；原字节、Unicode/CRLF/字面 HTML 与文件名均保留，未保存编辑不混入，注入失败可重试。测试夹具、原始响应与其余截图只本地保留；归档仅含本轮自写文件内容的 3 张截图和脱敏 JSON，不展示生产对话。4 个 axe 状态无自动违规但各有 1 个 incomplete（未判、不当通过）。详见[验收报告](./acceptance-report.md)、[ADR-0047](../decisions/0047-workspace-file-download.md)、[下载架构](../architecture/workspace-file-download.md)。
+
+| 证据 | 实际观测与边界 |
+|---|---|
+| [v4.23.0-files-download-live.json · 脱敏摘要](../evidence/v4.23.0-files-download-live.json) | **22/22、failed 0、browserErrors 0、5 次下载响应均 200**；长报告 366,443 B、Unicode 文件 62 B、二进制 38,850 B 均与源 SHA-256 一致。单项观察：预览只读 70,825 字符；脏编辑下载仍为已保存 104 B 原字节；注入失败出现错误，恢复后重试成功；手机宽 390 无外层溢出、操作目标 68×44/44×44、回执在框内换行。axe 四状态 violations 0，各 38 passes/incomplete 1、inapplicable 51，incomplete 不当通过。 |
+| [v4.23.0-files-desktop-long-report.png · 桌面长报告](../evidence/v4.23.0-files-desktop-long-report.png) | 1440×900，真实 Files：仅前 128 KiB 的只读预览、完整大小/截断说明与“已下载 v423-long-report.md（357.9 KB）”回执同屏；非完整报告显示为预览，下载的完整 SHA-256 已核对。 |
+| [v4.23.0-files-desktop-unicode-download.png · 桌面 Unicode 下载](../evidence/v4.23.0-files-desktop-unicode-download.png) | 1440×900，中文文件名与空格/括号可读，CRLF、字面 <证据> 不被当作 HTML；62 B 下载成功、通知与已保存状态清晰。 |
+| [v4.23.0-files-mobile-long-report.png · 手机长报告下载](../evidence/v4.23.0-files-mobile-long-report.png) | 390×844，下载按钮高 44px，成功通知在 332px 宽内完整换行；文档宽=body 宽=390，无外层横溢；只读编辑区内部横向滚动（scrollWidth 560 / clientWidth 360），内容不撑开外层。 |
+
+## v4.22.0 会话文字搜索：真实控制台只读走查与隐私最小化（历史，0 PNG + 1 JSON）
 
 本轮只归档脱敏观测摘要，不归档生产截图。真实 Chrome 1440×1024 / 390×844 对已登录的原有工作区只读测试标题/正文搜索、命中总数与最新两条有界摘录、用户/智能体角色、纯文本高亮、全角与大小写归一、仅元数据命中无摘录、无结果范围说明、清除恢复、手机无溢出及 axe；不写入生产消息或索引、不调用模型。原始 DOM/截图含真实会话标题与正文，只保留在仓库外 `.research/`，5 张截图人工看过但不入公开证据；本 JSON 仅含版本、来源说明、布尔检查、计数、样式/布局观测与 axe 统计，不含会话 ID、查询正文、Cookie 或密钥。详见[验收报告](./acceptance-report.md)、[ADR-0046](../decisions/0046-session-text-search.md)与[架构边界](../architecture/session-text-search.md)。
 

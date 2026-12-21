@@ -1,6 +1,8 @@
-# 控制台 API 参考（Console API v4.22）
+# 控制台 API 参考（Console API v4.23）
 >
-> **v4.22.0**：会话列表 `GET /api/console/sessions?q=` 增加当前工作区消息文字匹配；原元数据搜索保留，响应中的 `matches` 只在有 `user.message` 或 `agent.message` 文本命中时出现。它是同源只读列表字段，不是额外搜索端点、写操作或 Cloud API 契约变更；算法、隔离、字段校验与限制见[会话文字搜索架构](../architecture/session-text-search.md)与 [ADR-0046](../decisions/0046-session-text-search.md)。
+> **v4.23.0（当前）**：第 7 节新增 `GET /api/console/files/download?session_id=…&path=…`，只读取当前工作区该会话宿主发布镜像中单个普通文件的原始字节，返回附件（`Content-Disposition: attachment`）、`application/octet-stream`、`Content-Length`、`Cache-Control: private,no-store`，允许 0 字节、上限 32 MiB。这是只读 Console BFF 路由，不是公开 Cloud API，不创建事件/用量/账本或写工作区；普通回合仍在并发时不冻结快照。
+>
+> **v4.22.0（历史）**：会话列表 `GET /api/console/sessions?q=` 增加当前工作区消息文字匹配；原元数据搜索保留，响应中的 `matches` 只在有 `user.message` 或 `agent.message` 文本命中时出现。它是同源只读列表字段，不是额外搜索端点、写操作或 Cloud API 契约变更；算法、隔离、字段校验与限制见[会话文字搜索架构](../architecture/session-text-search.md)与 [ADR-0046](../decisions/0046-session-text-search.md)。
 > **v4.21.0（历史）**：控制台提示词辅助改为引导作者写角色与工作规则，不再让模型写工具参数教程或未经核实的联网限制；请求字段、响应、独立账本与控制台读接口不变，见[提示词辅助架构](../architecture/prompt-assist.md)与 [ADR-0045](../decisions/0045-prompt-role-scope-and-connectivity.md)。
 > **v4.20.0（历史）**：新增只读会话导出 `GET /api/console/sessions/:id/export?format=markdown`（默认）或 `format=json`，服务会话页「导出记录」。它是当前工作区的同步下载，不是备份/恢复、不是事件历史接口的替代。原有列表/写接口的分页与权限语义不变，详见第 15 节与[会话导出架构](../architecture/session-export.md)。
 > **v4.19.0（历史）**：控制台版本历史的「恢复为新版本」通过既有同源调用公开 Cloud API `POST /api/v1/cloud/skills/:id/versions/:version/restore`（见 [Skills API §7](api-skills.md)）；本参考不新增控制台路由、角色或密钥读取接口。请求带 `expected_latest_version`，只复制同一工作区技能的非最新版本为新的不可变版本，旧版本和包不变，停用保持；冲突 409 后界面重读卡片与历史。详见[版本恢复架构](../architecture/skill-version-restore.md)。
@@ -191,16 +193,20 @@ curl -sS -X POST "$BASE/api/console/api-keys/key_…/rotate" \
 | --- | --- | --- |
 | `GET /api/console/files` | 必填 `session_id`；可选 `q,page,page_size` | 列举该会话已发布镜像，排除符号链接及常见缓存目录，递归最多 600 项后截断。`q` 对相对路径大小写不敏感子串匹配。返回文件/目录元数据 `session_id,session_title,path,name,size,updated_at,ext,kind`，默认 20、最大 100。 |
 | `GET /api/console/files/read` | 必填 `session_id,path` | 读普通文件，返回 `{session_id,path,content,size,binary,truncated}`。只读取前 131072 字节；前 4096 字节含 NUL 判为二进制并返回空 `content`；非文件/不存在/越界分别报错。 |
+| `GET /api/console/files/download` | 必填 `session_id,path` | 从已发布镜像读取单个普通文件并流式返回原始字节；成功 `200`、`application/octet-stream`、`Content-Length`、`Content-Disposition: attachment`（ASCII fallback + RFC 5987 UTF-8 `filename*`）、`Cache-Control: private,no-store`、`X-YangCloud-Download-Max-Bytes: 33554432`。单文件上限 32 MiB；0 字节可下载；文件过大 413 `invalid_request_error` / `code: file_too_large`，非文件 400 `not_a_file`；路径校验同本节说明；会话跨租户/未知/软删 404，活动终端 409 `conflict_error` / `code: terminal_active`。无 ZIP、续传、扫描或历史，不写业务状态。 |
 | `POST /api/console/files/write` | `session_id,path,content` | 将 `content` 当字符串写入镜像（缺省为空串），缺目录会创建；返回 `{session_id,path,size}`。 |
 | `POST /api/console/files/delete` | `session_id,path` | 删除文件或目录，不允许删除工作区根；返回 `{deleted:true,path}`（回显请求路径）。 |
 
 - 路径必须是该会话工作区相对路径，或可规范化的 `/data/...`、`/workspace/...` 前缀；绝对宿主路径、`..` 越界、经过符号链接的路径会被拒绝。错误码包括 `invalid_path`、`path_outside_workspace`、`path_contains_symlink`、`file_not_found`、`not_a_file`。
 - 若该会话当前有活动控制台终端，这组接口返回 `409 conflict_error`、`code: "terminal_active"`，提示先关闭终端，避免覆盖未同步的工作区。它不会因 Agent 轮正在运行而自动拒绝；调用者需理解此时镜像可能过期。
+- 下载的字节来自宿主发布镜像而非实时容器；普通回合中并发修改/投影可能导致文件变化，Content-Length 来自初始 stat，下载未对普通回合冻结快照，仅活跃控制台终端触发 409。控制台下载已保存版本，不发送编辑区未保存草稿；预览仍只读前 128 KiB。
 - 会话必须属于当前工作区；跨租户 ID 不可用。此接口不是通用宿主文件浏览器，也不是沙箱运行时命令执行入口。
 
 ```bash
 curl -sS -b cookies.txt "$BASE/api/console/files?session_id=sess_<id>&q=report&page=1&page_size=20"
 curl -sS -b cookies.txt "$BASE/api/console/files/read?session_id=sess_<id>&path=src/index.ts"
+# 下载已保存原文件（-OJ 会依据响应 Content-Disposition 命名；包含中文的路径请正确 URL 编码）
+curl -sS -b cookies.txt -OJ "$BASE/api/console/files/download?session_id=sess_<id>&path=reports%2Fsummary.md"
 curl -sS -b cookies.txt -X POST "$BASE/api/console/files/write" -H 'Content-Type: application/json' \
   -d '{"session_id":"sess_<id>","path":"notes/todo.md","content":"- 验证发布\n"}'
 ```

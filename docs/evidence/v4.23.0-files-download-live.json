@@ -1,0 +1,229 @@
+{
+  "format": "yangcloud.test-evidence-summary",
+  "version": 1,
+  "productVersion": "4.23.0",
+  "capturedAt": "2026-12-21T16:34:12.250Z",
+  "source": {
+    "kind": "real-local-browser",
+    "endpoint": "http://127.0.0.1:4310/files",
+    "browser": "Chrome/159.0.8154.110",
+    "downloadMode": "Browser.setDownloadBehavior"
+  },
+  "privacy": {
+    "identifiers": false,
+    "credentials": false,
+    "unrelatedProductionConversations": false,
+    "note": "Only fixture file content created for this QA, sanitized check booleans and bounded observations are archived. Raw responses, query session IDs, download buffers and other screenshots remain local."
+  },
+  "summary": {
+    "checks": 22,
+    "passed": 22,
+    "failed": 0,
+    "browserErrors": 0,
+    "downloadResponses": 5,
+    "allDownloadResponsesOk": true,
+    "archivedScreenshots": 3
+  },
+  "checks": {
+    "desktop.workspaceSelectorShowsFixture": true,
+    "long.previewIsReadOnlyAndExplicitlyPartial": true,
+    "long.infoShowsFullSizeAndWarning": true,
+    "long.downloadIsCompleteOriginal": true,
+    "long.successNoticeAndPreviewUnchanged": true,
+    "dirty.initialCleanSavedState": true,
+    "dirty.downloadWarnsSavedVersionOnly": true,
+    "dirty.downloadMatchesSavedOriginalNotEditor": true,
+    "dirty.downloadPreservesUnsavedEdit": true,
+    "dirty.revertRestoresCleanState": true,
+    "unicode.filenameAndSafeTextRendered": true,
+    "error.inlineFeedbackAndRecoverableControls": true,
+    "unicode.downloadPreservesFilenameAndCRLFBytes": true,
+    "unicode.retryClearsErrorShowsSuccessAndKeepsText": true,
+    "binary.previewExplainsUnsupportedEditingAndOffersDownload": true,
+    "binary.downloadIsByteIdenticalToOriginal": true,
+    "binary.noticeAndBoundaryVisible": true,
+    "mobile.downloadCompleteOriginal": true,
+    "mobile.noOuterOverflowAndControlsReadable": true,
+    "axe.noAutomatedViolationsAnyState": true,
+    "network.allDownloadResponsesOk": true,
+    "browser.noUnexpectedErrors": true
+  },
+  "observations": {
+    "selectedWorkspace": {
+      "text": "v4.23.0 工作区下载 · 真实验收 · e034b5",
+      "expanded": "false"
+    },
+    "longPreview": {
+      "readOnly": true,
+      "textareaLength": 70825,
+      "warnings": [
+        "仅显示前 128 KiB，下载可获取完整已保存文件"
+      ],
+      "info": "文本文件\n357.9 KB\n仅显示前 128 KiB，下载可获取完整已保存文件",
+      "endsAtActualTail": false
+    },
+    "longDownload": {
+      "notice": "已下载 v423-long-report.md（357.9 KB）",
+      "bytes": 366443,
+      "sha256": "ab64cc0f6d13c6093369392b52852b04e0657b1e9c507846a75fe9847e61ca8c",
+      "previewChars": 70825
+    },
+    "savedVersionDownload": {
+      "notice": "已下载 download-dirty.txt（104 B）",
+      "outputBytes": 104,
+      "outputMatchesSavedOriginal": true,
+      "dirtyAfterDownload": true,
+      "unsavedTextIncluded": false
+    },
+    "networkErrorInjected": {
+      "error": "下载未完成：Failed to fetch",
+      "notice": null,
+      "downloadEnabled": true
+    },
+    "unicodeDownload": {
+      "notice": "已下载 季度 复盘 (终版).md（62 B）",
+      "bytes": 62,
+      "sha256": "076361ee2e7d4a8aefe8987daa232c9b9b77f97a7eac4e67c6b60d0991aeb236",
+      "filenamePreserved": true,
+      "containsCRLF": true,
+      "literalHtmlTextUnescaped": true
+    },
+    "binaryDownload": {
+      "notice": "已下载 yangcloud-v28-vision-input.png（37.9 KB）",
+      "bytes": 38850,
+      "sha256": "9a21c48c6017d825b7eb05bee043ce9a40b00759c5aabbb4f3708ea879202047",
+      "equalsSource": true,
+      "source": "existing QA workspace PNG"
+    },
+    "mobile": {
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "docClientWidth": 390,
+      "docScrollWidth": 390,
+      "bodyScrollWidth": 390,
+      "bad": [],
+      "notice": {
+        "x": 29,
+        "y": 412,
+        "width": 332,
+        "height": 36,
+        "right": 361,
+        "bottom": 449,
+        "scrollWidth": 330,
+        "clientWidth": 330
+      },
+      "noticeText": "已下载 v423-long-report.md（357.9 KB）",
+      "noticeWrapsWithinBox": true,
+      "actions": [
+        {
+          "text": "下载",
+          "x": 84,
+          "y": 289,
+          "width": 68,
+          "height": 44,
+          "right": 151,
+          "bottom": 333,
+          "scrollWidth": 66,
+          "clientWidth": 66
+        },
+        {
+          "text": "保存",
+          "x": 156,
+          "y": 289,
+          "width": 68,
+          "height": 44,
+          "right": 224,
+          "bottom": 333,
+          "scrollWidth": 66,
+          "clientWidth": 66
+        },
+        {
+          "text": "",
+          "x": 229,
+          "y": 289,
+          "width": 44,
+          "height": 44,
+          "right": 273,
+          "bottom": 333,
+          "scrollWidth": 44,
+          "clientWidth": 44
+        }
+      ],
+      "editor": {
+        "x": 15,
+        "y": 449,
+        "width": 360,
+        "height": 320,
+        "right": 375,
+        "bottom": 769,
+        "scrollWidth": 560,
+        "clientWidth": 360
+      },
+      "info": {
+        "x": 15,
+        "y": 344,
+        "width": 360,
+        "height": 60,
+        "right": 375,
+        "bottom": 403,
+        "scrollWidth": 360,
+        "clientWidth": 360
+      },
+      "pill": "已保存"
+    },
+    "expectedInjectedErrorsAccountedFor": 0
+  },
+  "axe": {
+    "states": {
+      "long.desktop": {
+        "passingRuleCount": 38,
+        "incompleteRuleCount": 1,
+        "inapplicableRuleCount": 51,
+        "violations": 0
+      },
+      "unicode.error": {
+        "passingRuleCount": 38,
+        "incompleteRuleCount": 1,
+        "inapplicableRuleCount": 51,
+        "violations": 0
+      },
+      "binary.desktop": {
+        "passingRuleCount": 38,
+        "incompleteRuleCount": 1,
+        "inapplicableRuleCount": 51,
+        "violations": 0
+      },
+      "long.mobile": {
+        "passingRuleCount": 38,
+        "incompleteRuleCount": 1,
+        "inapplicableRuleCount": 51,
+        "violations": 0
+      }
+    },
+    "policy": "Automated axe checks do not certify WCAG or screen-reader usability. Incomplete rule results were not manually cleared and are not treated as passing."
+  },
+  "archivedScreenshots": [
+    {
+      "file": "v4.23.0-files-desktop-long-report.png",
+      "viewport": "1440x900",
+      "state": "partial read-only preview and downloaded full text SHA-256"
+    },
+    {
+      "file": "v4.23.0-files-desktop-unicode-download.png",
+      "viewport": "1440x900",
+      "state": "Unicode path and literal HTML characters preserved as text"
+    },
+    {
+      "file": "v4.23.0-files-mobile-long-report.png",
+      "viewport": "390x844",
+      "state": "complete mobile download, wrapped notice, 44px controls, no outer overflow"
+    }
+  ],
+  "limits": [
+    "Single owner self-hosted Chromium QA, not a cross-browser or multi-user test.",
+    "No model calls or model-provider verification in this run.",
+    "Fixture files and one QA session were written through the normal Console API; download checks did not modify saved file bytes.",
+    "Network failure was injected at browser transport level to verify error UI and retry.",
+    "See docs/verification/acceptance-report.md for scope and untested cases."
+  ]
+}

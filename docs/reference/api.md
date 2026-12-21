@@ -2,6 +2,7 @@
 
 > 基线 v4.3.0 · 2026-12-20 · 这是 YangCloud HTTP API 的入口页，帮助你选对入口、完成认证、发出第一批请求，并按领域找到精确参考。相关：[文档中心](../README.md) · [通用约定](./api-conventions.md) · [错误参考](./api-errors.md) · [API 与运行边界](./api-boundaries.md) · [安全模型](./security-model.md)。
 
+> **v4.23.0（当前增量）**：控制台 Files 增加只读 `GET /api/console/files/download?session_id=…&path=…`，从当前工作区该会话的宿主发布镜像流式下载单个已保存原文件（32 MiB 静态上限、原始字节/附件头，无写入）。这是 Console BFF 的内部管理路由，Cloud API 的会话、事件、文件附件契约不变；详见[控制台 API](./console-api.md) §7 与[下载架构](../architecture/workspace-file-download.md)。
 > **v4.22.0（历史增量）**：控制台会话列表 `GET /api/console/sessions?q=` 现在也可命中当前工作区用户/助手文字消息，并在该项附加有界的 `matches` 摘录；这是宿主 Console BFF 只读字段，无新公开 Cloud API 动作、参数、错误码或写权限。实现与限制见[会话文字搜索架构](../architecture/session-text-search.md)、[ADR-0046](../decisions/0046-session-text-search.md)与 [控制台 API](./console-api.md)。
 > **v4.21.0（历史增量）**：提示词辅助的写作规则与文案改为聚焦角色/工作边界，不把工具教程或未经核实的断网限制写入角色提示词；`POST /api/console/agents/prompt-assist` 的字段、SSE、计量与环境均未改变。见[提示词辅助架构](../architecture/prompt-assist.md)与 [ADR-0045](../decisions/0045-prompt-role-scope-and-connectivity.md)。
 > **v4.20.0（历史增量）**：控制台会话页“导出记录”读取 `GET /api/console/sessions/:id/export?format=markdown`（默认）或 `format=json`，返回只读可下载快照；它是同源控制台接口，不是 Cloud Events/备份 API。字段、大小/条数上限与错误见 [控制台 API](./console-api.md) §15 与[会话导出架构](../architecture/session-export.md)。
@@ -146,7 +147,7 @@ Environment 与 Skills 的字段细节、哪些行为已实现以及环境脚本
 | 用量 | `GET` | `/usage`、`/usage/ledger`、`/usage/models` | 用量汇总、请求级账本与按模型聚合 |
 | 模型管理 | `GET`、`POST` | `GET /models`、`POST /models/refresh` | 读取目录与触发在线刷新（失败回退已有快照） |
 | API Key 管理 | GET、POST、DELETE | GET /api-keys、POST /api-keys、POST /api-keys/:id/rotate、DELETE /api-keys/:id | 列出、创建（支持可选期限，仅创建/轮换响应返回明文）、轮换（旧 Key 立即失效）、吊销 |
-| 文件管理 | `GET`、`POST` | `GET /files`、`GET /files/read`、`POST /files/write`、`POST /files/delete` | 控制台文件浏览与读写；与 Cloud 的附件资源职责不同 |
+| 文件管理 | `GET`、`POST` | `GET /files`、`GET /files/read`、`GET /files/download`、`POST /files/write`、`POST /files/delete` | 控制台文件浏览、读写与完整已保存文件下载；与 Cloud 的附件资源职责不同 |
 | 部署 | `GET`、`POST`、`DELETE` | `GET/POST /deployments`、`POST /deployments/:id`、`DELETE /deployments/:id`、`POST /deployments/:id/run` | 部署配置管理与手动运行入口；公开 Cloud 资源里没有对应完整部署 API |
 | 模板 | `GET`、`POST` | `GET /templates`、`POST /templates/:id/instantiate` | 读取模板与实例化 |
 | Webhook | `GET`、`POST`、`DELETE` | `GET/POST /webhooks`、`POST /webhooks/:id`、`DELETE /webhooks/:id`、`GET /webhooks/:id/deliveries` | 订阅管理与投递记录查询；签名与重试细节见控制台参考 |

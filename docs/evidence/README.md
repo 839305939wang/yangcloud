@@ -1,13 +1,15 @@
 # 证据目录
 
-本目录保存可复核的视觉与机器证据（**277 个原始文件：159 张 PNG、52 张 JPEG、66 份 JSON**；连同本说明共 278 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
+本目录保存可复核的视觉与机器证据（**281 个原始文件：162 张 PNG、52 张 JPEG、67 份 JSON**；连同本说明共 282 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
 
 - 逐张说明与嵌入： [证据图册](../verification/evidence-gallery.md)。
 - 续跑自动化：在仓库根执行 `pnpm verify`。真实模型的 live 验收会花模型额度，不放进无头合同测试，记录见验收报告。
 - axe 文件是浏览器内 axe-core 4.10.2 对当时路由的结果摘要；incomplete 不等于通过。
 - v2.2-03 是合成 5xx 的演示夹具，不是真实事故；v1.0-03/04 的排队与失败卡是真实过程记录。
 
-2026-12-21 的 **v4.22.0 会话文字搜索只读观测（当前）** 新增 **1 份脱敏 JSON，无新增 PNG/JPEG**。`v4.22.0-session-search-live.json` 是真实 Chrome 对已认证本机控制台、已有所有者工作区的只读观测；两视口 1440×1024 / 390×844 共 14 项检查、8 次 sessions API 全 200、浏览器错误空。归档仅保留格式/版本/检查布尔值、计数、角色名、高亮颜色与布局统计、axe 统计；去除真实会话 ID、标题、对话正文、Cookie 与令牌。多命中只渲染最新 2 条，纯文本高亮与角色/总数可读；完整命中数、仅元数据不伪造摘录、查询切换、归一化、空态与清除可复核。手机 document/body 宽 390、无布局/裁切发现，摘要和条数与桌面一致。axe desktop `violations: []`/37 passes、mobile `violations: []`/35 passes，但桌面仍有 1 个 serious color-contrast incomplete，未人工判定，**不当通过，也不是完整 WCAG/读屏认证**。5 张原始截图只本地检查，因展示已有真实对话不入公开仓库，也未计入归档数量；没有向生产写入消息、索引或调用模型。详见 [ADR-0046](../decisions/0046-session-text-search.md)、[搜索架构](../architecture/session-text-search.md)与[验收报告](../verification/acceptance-report.md)。
+2026-12-21 的 **v4.23.0 文件完整下载真实浏览器验收（当前）** 新增 **4 件原始证据 = 3 张 PNG + 1 份脱敏 JSON**。`v4.23.0-files-download-live.json` 是 Chrome 159 对已认证本机服务上自建验收会话的真实 Files 操作，不是模型或隔离 provider 测试：1440×900 / 390×844，**22/22 checks**、`browserErrors=[]`、5 次下载全部 HTTP 200。只读预览仍有界；实际下载 366,443 B 长报告、62 B Unicode CRLF 文件、38,850 B 二进制，三者 SHA-256 与各自源一致、文件名/字面 HTML 保留；单行未保存编辑不进入下载，注入网络失败后恢复重试。测试夹具文件、原始响应和其余截图只在本地，不提交；归档 JSON 无会话 ID、Cookie 或密钥。4 个 axe 状态 `violations: []`（各 38 passes / 1 incomplete），**incomplete 不当通过，也不是完整 WCAG 认证**。修复文件页对比度/标题层级/手机 44px 并让 UI 版本号由构建读取 package.json。截图只展示本轮自写夹具，已目检：`v4.23.0-files-desktop-long-report.png`、`v4.23.0-files-desktop-unicode-download.png`、`v4.23.0-files-mobile-long-report.png`。详见 [ADR-0047](../decisions/0047-workspace-file-download.md)、[下载架构](../architecture/workspace-file-download.md)与[验收报告](../verification/acceptance-report.md)。
+
+2026-12-21 的 **v4.22.0 会话文字搜索只读观测（历史）** 新增 **1 份脱敏 JSON，无新增 PNG/JPEG**。`v4.22.0-session-search-live.json` 是真实 Chrome 对已认证本机控制台、已有所有者工作区的只读观测；两视口 1440×1024 / 390×844 共 14 项检查、8 次 sessions API 全 200、浏览器错误空。归档仅保留格式/版本/检查布尔值、计数、角色名、高亮颜色与布局统计、axe 统计；去除真实会话 ID、标题、对话正文、Cookie 与令牌。多命中只渲染最新 2 条，纯文本高亮与角色/总数可读；完整命中数、仅元数据不伪造摘录、查询切换、归一化、空态与清除可复核。手机 document/body 宽 390、无布局/裁切发现，摘要和条数与桌面一致。axe desktop `violations: []`/37 passes、mobile `violations: []`/35 passes，但桌面仍有 1 个 serious color-contrast incomplete，未人工判定，**不当通过，也不是完整 WCAG/读屏认证**。5 张原始截图只本地检查，因展示已有真实对话不入公开仓库，也未计入归档数量；没有向生产写入消息、索引或调用模型。详见 [ADR-0046](../decisions/0046-session-text-search.md)、[搜索架构](../architecture/session-text-search.md)与[验收报告](../verification/acceptance-report.md)。
 
 2026-12-21 的 **v4.21.0 提示词辅助写作范围与文案（历史）** 新增 5 件原始证据 = 4 张 PNG + 1 份脱敏 live JSON。`v4.21.0-prompt-assist-live.json` 是真实 Chrome 对已认证 YangCloud 控制台的两条真实流程，不是隔离或脚本化 provider：1440×1024 新建“阿森纳队草”从零起草，再把含旧工具教程/断网断言的合成坏稿放进编辑器并真实选中“优化现有提示词”；390×844 检查优化弹窗及滚动到结果。最终 22/22 项通过、`ok:true`、浏览器运行时错误与失败 API 均为空；两次流式生成 DeepSeek V4.1 Flash 成功，最终合计 0.17 credits / $0.00184380，输入 1,688、输出 2,651（其中推理 1,542）tokens，延迟 15.3 s/12.8 s。两次结果分别 1,069 与 773 字符，扫描无工具名/工具教程/断网声明，角色目标与来源核验规则保留；旧稿只作为底稿预览，优化稿零命中不代表系统过滤。真实填写、生成、应用/替换只改临时表单，不保存 Agent；成功独立账本行计入总用量，不计会话预算。3 个 axe 状态 `violations: []`、通过 33/34/34 条规则，但各有 color-contrast incomplete 4/5/3 个节点，未当作通过。没有密码、Cookie 或上游密钥写入归档 JSON。
 

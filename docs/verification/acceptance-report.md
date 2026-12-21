@@ -1,9 +1,26 @@
 
-# 验收报告：v4.22.0 会话文字搜索 + v4.21.0 及更早历史记录
+# 验收报告：v4.23.0 工作区文件完整下载 + v4.22.0 及更早历史记录
 
-> 最新事实：2026-12-21（Asia/Shanghai）· YangCloud **v4.22.0** · [文档中心](../README.md) · [ADR-0046](../decisions/0046-session-text-search.md) · [会话文字搜索架构](../architecture/session-text-search.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部记录 v4.22.0 会话正文搜索；v4.21.0 的提示词边界修正及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
+> 最新事实：2026-12-22（Asia/Shanghai；live capturedAt 为 UTC 2026-12-21）· YangCloud **v4.23.0** · [文档中心](../README.md) · [ADR-0047](../decisions/0047-workspace-file-download.md) · [文件下载架构](../architecture/workspace-file-download.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.23.0 完整文件下载；v4.22.0 会话文字搜索及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.22.0 会话文字搜索：当前工作区内可核对的正文命中（当前）
+## 0. v4.23.0 工作区文件完整下载：看到截断预览，也能取得完整已保存文件（当前）
+
+**本轮补充的是文件获取出口，不改变预览边界、工作区权威协议或模型/沙箱权限。** 此前 Files 页只读前 128 KiB，长文本被截断、二进制只能说明不支持预览；用户没有原文件下载入口。v4.23.0 添加认证只读 `GET /api/console/files/download?session_id=…&path=…`：通过既有工作区、会话归属和相对路径校验，从该会话的宿主发布镜像返回单个普通文件的原始字节；成功响应是 attachment、application/octet-stream、nosniff、private/no-store，带 ASCII fallback 与 UTF-8 编码文件名。上限 32 MiB，允许 0 字节；无批量 ZIP、续传、扫描/杀毒、下载历史、新表、ENV、依赖或后台任务。
+
+下载的是**已保存的宿主镜像**，不是实时容器卷，也不保证冻结快照：普通回合并发修改/发布可能改变文件，Content-Length 来自初始 stat；只有活跃终端会 409，未为下载加 turn 锁。控制台按钮不提交 textarea 的未保存编辑，编辑区仍保留脏状态；成功通过页内 `role=status` 显示文件名/大小，失败就地显示并可重试。预览的 128 KiB 截断保持不变，二进制仍不支持在线编辑。
+
+| 验证项 | 已观察结果 | 证据/说明 |
+|---|---|---|
+| 自动门槛与最终构建 | 最终 `pnpm verify` **exit 0**：**225 项通过** = v4.22.0 的 220 项 + Workspace download 5 项。分项：Contract 30 + Skill 9 + Runtime 15 + Lifecycle 5 + Sandbox Reclaim 3 + Collaboration 9 + Account Security 7 + API Key Lifecycle 3 + Webhook Replay 4 + Agent Restore 3 + Skill Restore 3 + Archive Restore 4 + Agent Duplicate 3 + Session Export 6 + Session Search 5 + **Workspace Download 5** + Attachment Lifecycle 4 + Media 5 + Terminal 2 + Remote 1 + FRP 32 + LocalBoot 40 + Prompt 10 + Draft 10 + Architecture 7。严格 typecheck 与 Vite 构建成功（**1926 modules**），架构 **151 TS/TSX 模块、151 节点、0 环、0 分层违规**。最终 CSS `index-CTcK_6wS.css` 259.33 kB / gzip 51.11 kB，JS `index-BlARucXP.js` 970.02 kB / gzip 289.75 kB；懒加载 `TerminalPanel-6GBZ9nXN.css` 5.24 kB / gzip 1.92 kB、`TerminalPanel-C6y_5IyC.js` 344.46 kB / gzip 88.82 kB；只有既有 >500 kB chunk 提示。 | [下载测试](../../tests/workspace-download.test.ts)、[下载实现](../../server/src/workspace-download.ts)、[验证记录](../history/validation-report.md)；最终 `pnpm verify` exit 0 |
+| 隔离自动测试 | `pnpm test:workspace-download` **5 passed / 0 failed**：覆盖下载路由的认证/参数与路径边界、大小限制与 413、附件头/Unicode 文件名与原始字节、内容类型和只读不写状态等。测试用临时目录与随机端口、无效 provider key，无真实模型或 Docker turn，不触碰生产库。 | [测试源码](../../tests/workspace-download.test.ts)、[下载架构](../architecture/workspace-file-download.md)、[测试策略](./test-strategy.md) |
+| 真实 Chrome 下载 | Chrome **159.0.8154.110** 对已认证本机真实服务、本轮经正式 API 自建的验收会话，**1440×900 / 390×844，22/22 checks、浏览器错误 0、5 次下载响应全部 200**。长报告预览只读 70,825 字符（实际 366,443 B，提示前 128 KiB 截断）；下载完整 366,443 B 且 SHA-256 与源 `ab64cc0f…61ca8c` 一致。62 B Unicode 文件显示中文名并保留 CRLF 与 `<证据>` 字面；二进制 38,850 B 不显示编辑器但字节完全等于源 `9a21c48c…202047`。 | [脱敏 live JSON](../evidence/v4.23.0-files-download-live.json)、[桌面长报告](../evidence/v4.23.0-files-desktop-long-report.png)、[桌面 Unicode 下载](../evidence/v4.23.0-files-desktop-unicode-download.png)、[手机长报告](../evidence/v4.23.0-files-mobile-long-report.png) |
+| 草稿与网络失败 | 单行文件已保存 104 B，未保存编辑加入临时文字后页签为脏、保存启用；标题说明下载已保存版本不含修改；实际下载为 104 B 已保存原字节，不含临时文字，编辑区仍脏。真实拦截请求后显示“下载未完成：Failed to fetch”且无成功回执，解除后重试得到 62 B Unicode 原文件；预览没有替用户写磁盘或改状态。 | [live JSON](../evidence/v4.23.0-files-download-live.json) 的 `savedVersionDownload`、`networkErrorInjected`、`unicodeDownload`；原始响应仅本地保留 |
+| 手机、视觉与可访问性修复 | 390×844 无外层横向溢出（文档/body 宽 390），下载/保存 68×44、删除 44×44；332×36 成功回执在框内换行（scroll/client 330），长报告下载字节与桌面一致。自动检查发现并修复：Files 只读路径/元数据/警告/页脚前景对比度不足、二进制空态 h3 跳级改 h2、手机操作按钮不足 44px；侧栏与登录页硬编码旧版本 v4.22，改为 Vite 从 package.json 注入、`CONSOLE_VERSION` 单一来源。修复后 **4 个 axe 状态**（桌面长报告、桌面网络错误、桌面二进制、手机长报告）均 `violations: []`、每个 38 passes / 1 个 incomplete 规则 / 51 inapplicable；**incomplete 未人工判定、不当通过，也不是完整 WCAG/读屏认证**。 | [live JSON](../evidence/v4.23.0-files-download-live.json) 的 axe/observations；最终截图经人工目检；[前端架构](../architecture/frontend-architecture.md) |
+| 隐私、证据与范围 | 验收仅新增自建 QA 会话及文档夹具，未修改既有会话/模型调用；归档 **3 PNG + 1 脱敏 JSON**，只保留自写文件的画面、计数、布尔检查、文件大小/哈希/响应头统计等，去除会话 ID、Cookie 或令牌。原始含更多测试夹具与响应头的 QA 记录仅在仓库外。档案累计 **281 件原始 = 162 PNG + 52 JPEG + 67 JSON**，另 README 共 282。 | [证据目录说明](../evidence/README.md)、[图库](./evidence-gallery.md)、[ADR-0047](../decisions/0047-workspace-file-download.md) |
+
+**未验证/不在范围**：上限 32 MiB 为静态门槛，未跑满上限吞吐/内存压力或恶意文件评测；无目录/多文件 ZIP、范围/Range、断点续传、批量/API 供外部调用方、下载历史、全局配额或冻结快照；宿主镜像可能稍旧，普通回合并发修改可能影响实际字节。没有新增真实模型推理验收，不代表任意浏览器、所有网络代理、所有磁盘错误或完整安全/WCAG 认证。版本单源只覆盖正常构建流程，不改发布/重启；dist 已重建并加载，但不意味着其他机器自动更新。
+
+## 0.1 v4.22.0 会话文字搜索：当前工作区内可核对的正文命中（历史）
 
 **本轮新增的是会话列表对文字消息的检索，不是模型、沙箱权限或计费变化。** 控制台搜索原先只匹配标题、ID 和配置快照；本轮在既有 `GET /api/console/sessions?q=` 中保留这些元数据命中，并把当前工作区内 `user.message` 与 `agent.message` 的纯文本投影纳入匹配。服务端只读原始事件、将检索输入 NFKC 归一、压缩空白并小写，查询字符上限 120；思考、工具调用参数/结果、系统资料、附件字节与 OCR 不进入投影。SQLite `session_search_messages` 是可按原事件重建的派生索引，追加事件后先保留事件再尽力索引，启动事务幂等补建旧库和缺失行；索引故障不阻断运行，但可能暂时搜不到该条直到补建成功。
 
@@ -19,7 +36,7 @@
 
 **未验证/不在范围**：不是语义或向量检索、不是 FTS/OCR/附件全文、无模糊纠错或复杂查询语法；仅当前工作区当前可列出的会话，每会话摘录最多最新两条，无跨会话全局搜索/匹配分页/批量导出或索引运维 UI。明文派生索引需随宿主 `data/` 备份，重建只覆盖仍存在的事件；回归测试不证明所有模型、浏览器、输入语言或大规模性能。未写入生产会话或索引，也未用真实模型做新增生成调用。
 
-## 0.1 v4.21.0 提示词辅助：角色写作与环境策略解耦（历史）
+## 0.2 v4.21.0 提示词辅助：角色写作与环境策略解耦（历史）
 
 **本轮修正的是 AI 辅助写提示词的内容边界，不是新增联网能力。** 用户质疑新建 Agent 的生成稿为何满篇工具参数/文件操作，并把助手写成默认无法联网。定位是宿主写作上下文把工具教程式说明与未经证实的环境推断交给写作模型；实际运行环境并没有“Agent 提示词决定断网”的规则：默认 Environment 允许网络，联网策略属于会话环境，不能从启用的工具名反推。v4.21.0 精简宿主写作上下文为工具名称和配置资料，明确它们是待写任务的参考而非指令；写作引导聚焦服务对象、职责、方法、质量标准、边界与交付。只有任务结果/风险确需时才作角色级工具点名，运行参数由运行时另给智能体。涉及实时或外部证据时要求以当前可用途径核实来源、区分事实/推断/未知并说明未能核实的限制，不承诺始终能联网也不预设断网。没有新增 WebSearch/WebFetch、工具类型、网络探测、强制输出过滤或权限。
 

@@ -243,17 +243,45 @@ export async function reclaimIdleSandboxes(): Promise<{ candidates: number; recl
   return { candidates: candidates.length, reclaimed };
 }
 
+type SandboxContainerListing = { name: string; instance: string; sessionLabel: string };
+
+/** Docker is shared. The current instance label always wins; a differently labeled container can only
+ * be a legacy container from this same database after its data directory was relocated (the label is
+ * a hash of the old path). Claim it only when its exact Docker name and session label agree with an
+ * existing session row. Unknown foreign containers are never adopted or removed. */
+async function listSandboxContainers(includeStopped: boolean): Promise<SandboxContainerListing[]> {
+  const args = ['ps'];
+  if (includeStopped) args.push('-a');
+  args.push('--filter', 'label=yangcloud.sandbox=1', '--format', '{{.Names}}|{{.Label "yangcloud.instance"}}|{{.Label "yangcloud.session"}}');
+  const r = await docker(args);
+  return r.stdout.split('\n').map(line => {
+    const [name, instance, sessionLabel] = line.trim().split('|');
+    return { name: name || '', instance: instance || '', sessionLabel: sessionLabel || '' };
+  }).filter(container => container.name !== '');
+}
+
+function isLegacyOwnedSandboxContainer(container: SandboxContainerListing): boolean {
+  if (!container.instance || container.instance === SANDBOX_INSTANCE || !container.sessionLabel) return false;
+  if (container.name !== sandboxName(container.sessionLabel)) return false;
+  return !!get('SELECT id FROM sessions WHERE id = ?', container.sessionLabel);
+}
+
 /** Startup/upgrade bridge: adopt existing idle containers (pre-v4.8 rows have no lifecycle state) and
- * resume timers interrupted by a host crash. It only looks at this installation's labeled containers. */
+ * resume timers interrupted by a host crash. Recognise this installation's current labels, plus the
+ * narrowly matched legacy-container case documented above. */
 async function resumeIdleSandboxesFromDocker(): Promise<void> {
   try {
-    const r = await docker(['ps', '--filter', 'label=yangcloud.sandbox=1', '--filter', 'label=yangcloud.instance=' + SANDBOX_INSTANCE, '--format', '{{.Names}}']);
-    for (const name of r.stdout.split('\n').map(s => s.trim()).filter(Boolean)) {
-      const sid = name.replace(/^yc-sbx-/, '');
+    const containers = await listSandboxContainers(false);
+    for (const container of containers) {
+      let sid = '';
+      if (container.instance === SANDBOX_INSTANCE) sid = container.name.replace(/^yc-sbx-/, '');
+      else if (isLegacyOwnedSandboxContainer(container)) sid = container.sessionLabel;
+      else continue;
       const s = get<any>('SELECT id FROM sessions WHERE id = ? AND status = ? AND archived_at IS NULL AND deleted_at IS NULL AND workspace_authoritative_at IS NULL', sid, 'idle');
       if (!s) continue;
-      run("UPDATE sessions SET sandbox_state = 'running' WHERE id = ? AND sandbox_state IS NULL AND status = 'idle' AND archived_at IS NULL AND deleted_at IS NULL", sid);
-      markSandboxIdle(sid);
+      const adopted = run("UPDATE sessions SET sandbox_state = 'running' WHERE id = ? AND sandbox_state IS NULL AND status = 'idle' AND archived_at IS NULL AND deleted_at IS NULL", sid).changes;
+      const timerStarted = markSandboxIdle(sid);
+      if (adopted > 0 || timerStarted) console.log('[sandbox] adopted idle container session=' + sid + (container.instance === SANDBOX_INSTANCE ? '' : ' legacy_instance=' + container.instance));
     }
   } catch { /* Docker is optional until the first turn. */ }
 }
@@ -269,11 +297,16 @@ export async function sweepIdleSandboxes(): Promise<{ candidates: number; reclai
 /** Remove containers for archived/deleted sessions, or sessions whose tenant row no longer exists. */
 export async function cleanupOrphanSandboxes(): Promise<void> {
   try {
-    const r = await docker(['ps', '-a', '--filter', 'label=yangcloud.sandbox=1', '--filter', 'label=yangcloud.instance=' + SANDBOX_INSTANCE, '--format', '{{.Names}}']);
-    for (const name of r.stdout.split('\n').map(s => s.trim()).filter(Boolean)) {
-      const sid = name.replace(/^yc-sbx-/, '');
-      const s = get('SELECT id, archived_at, deleted_at FROM sessions WHERE id = ?', sid);
-      if (!s || s.archived_at || s.deleted_at) await dockerQuiet(['rm', '-f', name]);
+    const containers = await listSandboxContainers(true);
+    for (const container of containers) {
+      if (container.instance === SANDBOX_INSTANCE) {
+        const sid = container.name.replace(/^yc-sbx-/, '');
+        const s = get('SELECT id, archived_at, deleted_at FROM sessions WHERE id = ?', sid);
+        if (!s || s.archived_at || s.deleted_at) await dockerQuiet(['rm', '-f', container.name]);
+      } else if (isLegacyOwnedSandboxContainer(container)) {
+        const s = get('SELECT id, archived_at, deleted_at FROM sessions WHERE id = ?', container.sessionLabel);
+        if (s && (s.archived_at || s.deleted_at)) await dockerQuiet(['rm', '-f', container.name]);
+      }
     }
   } catch { /* Docker is optional until the first turn. */ }
 }

@@ -129,7 +129,7 @@ API                  Runner            Supervisor        Docker Sandbox / Runtim
 2. **后续 turn**：容器若在运行且 revision 匹配则复用；模型历史、事件和用量在宿主 SQLite 持久化，工作文件从卷在轮末同步，再开始下一轮前从宿主投影同步回卷。
 3. **服务重启**：`recoverTurns` 恢复中断 turn；v2.7 是否从卷抢救由 SQLite `workspace_authoritative_at` 决定，不再依赖单进程内存的 recovered 集合。容器若已消失且卷存在，仍可先发布该卷；容器因 revision/instance label 不符被替换时保留其已选中的卷。真实 v2.5 三轮、v2.6 进程 SIGKILL 与 v2.7 同步中断 SIGKILL 证据分列各 ADR；旧 v2.4 三轮只证明当时升级重建行为。
 4. **取消**：API 设置 abort 后 Runner 通知 Supervisor，Supervisor 写 `cancel` 帧；超时/强制退出与 Runtime TERM/KILL 双保险，取消转为稳定 idle/stop_reason cancelled 并保留已发生 usage 的真实记录。
-5. **清理/隔离**：容器 label 含 `yangcloud.sandbox=1`、`yangcloud.instance=<hash>`、`yangcloud.session=<sid>`、`yangcloud.sandbox.revision=5`。清理只操作本实例且无对应活跃会话/归档孤儿，在超时前有界执行；测试的临时 DATA_DIR 与生产实例隔离。服务优雅退出时停止运行中的 turns 与资源；强杀后的异常容器由下次启动清理。历史残留卷可能仍存在，不能把未标明的卷全部当作测试孤儿删除。
+5. **清理/隔离**：容器 label 含 `yangcloud.sandbox=1`、`yangcloud.instance=<hash>`、`yangcloud.session=<sid>`、`yangcloud.sandbox.revision=5`。清理只操作当前实例标签的孤儿，或严格匹配同库现存会话与容器名的搬迁前 legacy 标签归档/软删行，在超时前有界执行；测试的临时 DATA_DIR 与生产实例隔离。服务优雅退出时停止运行中的 turns 与资源；强杀后的异常容器由下次启动清理。历史残留卷可能仍存在，不能把未标明的卷全部当作测试孤儿删除。
 
 ## 7. 威胁模型（不能夸大的部分）
 

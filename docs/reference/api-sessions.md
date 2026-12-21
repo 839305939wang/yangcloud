@@ -108,7 +108,7 @@ curl -s -X POST -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/sessions
 
 创建、读取、更新、归档与列表使用的 `sessionPublic` 新增 `sandbox` 对象：`{state, idle_since, idle_deadline, idle_ttl_ms, recycled_at, recycle_count}`。它是宿主对持久状态与当前条件的展示，非独立配置接口；`state` 优先级为 `deleted` → `archived` → 有活跃 turn（`status=running/rescheduling`）时 `running` → 持久内部 `recycled` → 内部 `running` → `not_started`（旧行 NULL）。`idle_since` 只在干净空闲的运行容器存在时返回；`idle_deadline` 仅在有效 TTL > 0 且时间可解析时给出，否则 `null`。`idle_ttl_ms` 是当前有效 TTL，`recycled_at` 与 `recycle_count` 保留最近回收和累计次数（未回收则空/0）。
 
-独立空闲时间超过 TTL 时，自有实例清扫可只移除容器并保留宿主投影、named 卷、会话与历史；下一次消息或终端透明复活。忙碌 turn、终端租约、归档/删或同步中的权威标记均可阻止自动回收。响应不暴露内部容器名/锁/标记；没有新的公开恢复/回收动作端点。
+独立空闲时间超过 TTL 时，按当前实例标签或严格搬迁前 legacy 归属规则的清扫可只移除容器并保留宿主投影、named 卷、会话与历史；下一次消息或终端透明复活。忙碌 turn、终端租约、归档/删或同步中的权威标记均可阻止自动回收。响应不暴露内部容器名/锁/标记；没有新的公开恢复/回收动作端点。
 
 状态转换另外写普通事件账本：`session.sandbox_recycled` payload `{recycled_at, recycle_count, idle_since}`；`session.sandbox_revived` payload `{revived_at, recycled_at, recycle_count, duration_ms}`。只有 recycled→running 的 ensure 才记复活，普通 ensure、轮询和重复调用不追加。它们是会话历史事件，不是 Webhook 事件类型；事件分页与 SSE 仍走原有路由。详见[沙箱生命周期](../architecture/sandbox-lifecycle.md)、[ADR-0032](../decisions/0032-sandbox-recycle-revive.md)与[配置参考](./configuration.md)。
 

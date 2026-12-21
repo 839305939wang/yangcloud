@@ -41,6 +41,7 @@ function sweep(value: string | undefined): void { setEnv('YANGCLOUD_SANDBOX_SWEE
 const tools = ['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep'].map(name => ({ name, description: 'test ' + name, parameters: { type: 'object', properties: {} } }));
 const call = (id: string, name: string, args: any) => ({ id, name, args });
 const createdSessions: string[] = [];
+const foreignContainerNames: string[] = [];
 const gatewayServers: FakeGateway[] = [];
 type FakeReply = { delta?: string; reasoning?: string; content?: string; toolCalls?: any[]; finish?: string; credits?: number };
 class FakeGateway {
@@ -194,6 +195,28 @@ try {
     run('UPDATE sessions SET sandbox_state = NULL, sandbox_idle_since = NULL, sandbox_recycle_count = 0 WHERE id = ?', s.id);
     // A pre-v4.8 process could have a running container with no lifecycle state. The first sweep adopts it and starts the idle deadline.
     const adopted = await lifecycle.sweepIdleSandboxes(); eq(adopted.reclaimed, 0, 'newly adopted fresh timer not immediately reclaimed'); eq(row(s.id).sandbox_state, 'running', 'sweep adopted legacy running container'); expect(typeof row(s.id).sandbox_idle_since === 'string', 'sweep started idle timer for legacy container'); expect(containerRunning(s.id), 'legacy container retained');
+
+    // The label is a hash of DATA_DIR. A project-directory move changes it for containers that are
+    // still alive from before the move. With the same Docker name and session label as an existing
+    // row, this sweep must adopt it instead of leaving it unmanaged forever. This creates a real
+    // container with a different instance label (not just a synthetic database fixture).
+    execFileSync('docker', ['rm', '-f', lifecycle.sandboxName(s.id)], { stdio: 'ignore' });
+    execFileSync('docker', ['run', '-d', '--name', lifecycle.sandboxName(s.id), '--label', 'yangcloud.sandbox=1', '--label', 'yangcloud.instance=legacy-relocated-installation', '--label', 'yangcloud.session=' + s.id, '--label', 'yangcloud.sandbox.revision=5', '--volume', lifecycle.sandboxVolumeName(s.id) + ':/data', IMAGE, 'sleep', 'infinity'], { stdio: 'ignore' });
+    run('UPDATE sessions SET sandbox_state = NULL, sandbox_idle_since = NULL WHERE id = ?', s.id);
+    const relocated = await lifecycle.sweepIdleSandboxes();
+    eq(relocated.reclaimed, 0, 'relocated legacy container with fresh timer is not immediately reclaimed');
+    eq(row(s.id).sandbox_state, 'running', 'sweep adopts a differently labeled container proven by its session labels and name');
+    expect(typeof row(s.id).sandbox_idle_since === 'string', 'relocated legacy container receives an idle deadline');
+    expect(containerRunning(s.id), 'relocated legacy container stays running until TTL expiry');
+
+    // A foreign legacy-looking container without a matching row in this database must remain
+    // untouched. Matching only a Docker label or only a name prefix would be too broad.
+    const foreignSid = 'sess_lifecycle_foreign_' + process.pid + '_' + Date.now();
+    const foreignName = lifecycle.sandboxName(foreignSid); foreignContainerNames.push(foreignName);
+    execFileSync('docker', ['run', '-d', '--name', foreignName, '--label', 'yangcloud.sandbox=1', '--label', 'yangcloud.instance=legacy-relocated-installation', '--label', 'yangcloud.session=' + foreignSid, IMAGE, 'sleep', 'infinity'], { stdio: 'ignore' });
+    await lifecycle.cleanupOrphanSandboxes();
+    eq(spawnSync('docker', ['inspect', '--format', '{{.State.Running}}', foreignName], { encoding: 'utf8' }).status, 0, 'unknown foreign legacy-looking container is not removed by cleanup');
+
     ageIdle(s.id, 120000); ttl('1000'); execFileSync('docker', ['rm', '-f', lifecycle.sandboxName(s.id)], { stdio: 'ignore' });
     expect(!containerExists(s.id), 'operator/external deletion simulated'); const missing = await lifecycle.reclaimIdleSandboxes(); eq(missing.reclaimed, 1, 'absent container reconciles to recycled instead of sticking forever'); eq(row(s.id).sandbox_state, 'recycled', 'missing-container session recorded recycled'); eq(row(s.id).sandbox_recycle_count, 1, 'missing-container reclaim counted'); expect(volumeExists(s.id), 'missing-container reconciliation keeps named volume');
     retire(s.id);
@@ -201,6 +224,7 @@ try {
 } finally {
   for (const g of gatewayServers) { try { await g.stop(); } catch {} }
   for (const sid of createdSessions) { try { await lifecycle.removeSandbox(sid); } catch {} try { execFileSync('docker', ['volume', 'rm', '-f', lifecycle.sandboxVolumeName(sid)], { stdio: 'ignore' }); } catch {} }
+  for (const name of foreignContainerNames) { try { execFileSync('docker', ['rm', '-f', name], { stdio: 'ignore' }); } catch {} }
   try { db.close(); } catch {}
 }
 console.log('\nSandbox lifecycle integration: ' + passed + ' passed, ' + failed + ' failed');

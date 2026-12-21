@@ -83,7 +83,7 @@ YangCloud 是一个**单进程宿主控制面 + 每会话独立 Docker 沙箱**�
 - **Model Gateway**：内部入口独立于主端口；issuance/revocation 由 Runner finally 处理。能力限制模型、TTL 与调用次数，不替代宿主 credit 账本；预算为调用前软上限。
 - **Webhook**：业务状态变化写 outbox，worker 异步投递签名 POST；2xx 成功，失败按退避重试≤3 次，3xx 立即暂停端点并记录原因；默认验证公网地址与固定解析防 SSRF。详见 [Webhook](./webhooks.md)。
 - **部署**：20s 定时扫描到期 enabled deployment 创建 Session，与手动触发共享并发守卫；不支持跨节点调度。
-- **清理**：容器带实例 hash/revision/session labels；仅清理本实例孤儿，避免隔离测试误伤 live。取消或墙钟到期由 supervisor 发 cancel 并按 runtime token/uid 清理进程；残留容器/卷作为运维边界见运行手册。
+- **清理**：容器带实例 hash/revision/session labels；仅清理当前实例标签或严格匹配同库会话与容器名的搬迁前 legacy 标签孤儿，避免隔离测试误伤 live。取消或墙钟到期由 supervisor 发 cancel 并按 runtime token/uid 清理进程；残留容器/卷作为运维边界见运行手册。
 - **请求日志**：最外层中间件记录脱敏元数据到 JSONL，退出前 flush；`/api/health/live`、`/ready` 与观测 API 提供运行探针。详见 [系统可观测](./observability.md)。
 
 ## 5. 数据与持久化

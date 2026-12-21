@@ -224,7 +224,7 @@ data: {"type":"event_delta","event_id":"evt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","d
 | `session.status_running` | Runner / Runtime 事件映射 | `{}`（无附加字段） | turn 被认领开始执行时写一次；每次重试 `resume` 再写一次（重试等待期间会话显示 `rescheduling`，随后回到 `running`） |
 | `session.status_rescheduled` | Runtime 事件映射 | `{}`（无附加字段） | 可重试的模型失败后进入退避等待时写 |
 | `session.status_idle` | Runner finalize | `{stop_reason:{type}}` | turn 终态；`type` 为 §6.1 的结束原因之一；写入后会话回到 `idle`。归档后的 turn 不再覆盖会话状态 |
-| `session.sandbox_recycled` | Sandbox 生命周期清扫 | `{recycled_at, recycle_count, idle_since}` | **v4.8.0** 仅在本实例空闲容器被清扫移除并 CAS 写 `sandbox_state=recycled` 后追加；不含容器噪声或文件正文。不是可供客户端投递的输入事件，也不属于 Webhook 目录 |
+| `session.sandbox_recycled` | Sandbox 生命周期清扫 | `{recycled_at, recycle_count, idle_since}` | **v4.8.0** 仅在归属本实例的空闲容器（当前标签或严格匹配同库会话与容器名的搬迁前 legacy 标签）被清扫移除并 CAS 写 `sandbox_state=recycled` 后追加；不含容器噪声或文件正文。不是可供客户端投递的输入事件，也不属于 Webhook 目录 |
 | `session.sandbox_revived` | Sandbox ensure | `{revived_at, recycled_at, recycle_count, duration_ms}` | **v4.8.0** 仅 recycled→running 的透明 ensure 成功后写一次；普通初始/已有容器调用不重复写。`duration_ms` 是 ensure 调用起至成功的时间，不含上一回合结束；保留回收时间和累计次数，同样不改变 Webhook 类型目录 |
 | `session.usage` | Runner finalize | `{model_credits, sandbox_runtime_credits, tool_credits, total_credits}` | 仅在本次累计 `model_credits > 0` 时写；字段金额两位小数向下取整；`sandbox_runtime_credits` 恒为 0、`tool_credits` 为 `{}` |
 | `session.error` | Runner / Runtime 事件映射 | `{error:{type, message, retry_status?, upstream_status_code?}}` | 失败、耗尽、运行时/同步故障或同步警告，见 §6；不代表 `sandbox_sync_warning` 一定是失败 |

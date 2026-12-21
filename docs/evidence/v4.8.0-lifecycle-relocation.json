@@ -1,0 +1,284 @@
+{
+  "schema": "yangcloud-evidence/v1",
+  "title": "v4.8.0 production restart: relocated legacy sandbox containers adopted by strict same-database ownership",
+  "recorded_at": "2026-12-21T04:01:04.929Z",
+  "version": "4.8.0",
+  "scope": "Read-only production observation before/after restarting only the owned com.yangcloud.server LaunchAgent. No production message, terminal, model call, workspace write, container removal, or Docker volume operation was issued for this evidence; the fixed server startup sweep performed the six lifecycle adoption updates.",
+  "methodology": {
+    "snapshot_script": ".research/qa/v48-relocation-snapshot.mjs (ignored local QA tool)",
+    "database": "Node node:sqlite DatabaseSync readOnly:true on canonical data/yangcloud.db",
+    "containers": "docker ps filtered by label yangcloud.sandbox=1; labels read via docker format",
+    "current_instance_hash": "first 16 hex characters of sha256(realpath(data directory))",
+    "health": "GET http://127.0.0.1:4310/api/health",
+    "service_pid": "launchctl print gui/<uid>/com.yangcloud.server"
+  },
+  "before": {
+    "observed_at": "2026-12-21T03:59:34.957Z",
+    "phase": "before",
+    "service": {
+      "launchd_pid": 22245,
+      "health": {
+        "http": 200,
+        "ok": true,
+        "status": "ok",
+        "name": "yangcloud",
+        "version": "4.8.0",
+        "time": "2026-12-21T03:59:34.946Z"
+      }
+    },
+    "data_directory": "/Users/mac/YangCloud/yangcloud/data",
+    "current_instance_hash": "3119fe1524ee3f6a",
+    "lifecycle_columns": [
+      "sandbox_runtime_credits",
+      "sandbox_state",
+      "sandbox_idle_since",
+      "sandbox_recycled_at",
+      "sandbox_recycle_count"
+    ],
+    "sessions_total": 15,
+    "sandbox_state_counts": {
+      "NULL": 15
+    },
+    "active_turns": 0,
+    "active_terminals": 0,
+    "running_sandbox_containers": 6,
+    "same_instance_containers": 0,
+    "legacy_matching_this_database": [
+      {
+        "container": "yc-sbx-sess_b228d656b05c001a0cfe435e",
+        "instance": "ee4a9e3814aca9cc",
+        "container_state": "running",
+        "session_id": "sess_b228d656b05c001a0cfe435e",
+        "session_status": "idle",
+        "archived": false,
+        "deleted": false,
+        "sandbox_state": null,
+        "idle_since": null,
+        "recycled_at": null,
+        "recycle_count": 0
+      },
+      {
+        "container": "yc-sbx-sess_37417a046da5dc7a22e777ee",
+        "instance": "ee4a9e3814aca9cc",
+        "container_state": "running",
+        "session_id": "sess_37417a046da5dc7a22e777ee",
+        "session_status": "idle",
+        "archived": false,
+        "deleted": false,
+        "sandbox_state": null,
+        "idle_since": null,
+        "recycled_at": null,
+        "recycle_count": 0
+      },
+      {
+        "container": "yc-sbx-sess_a3b686cdbf90f86de7b0ace1",
+        "instance": "ee4a9e3814aca9cc",
+        "container_state": "running",
+        "session_id": "sess_a3b686cdbf90f86de7b0ace1",
+        "session_status": "idle",
+        "archived": false,
+        "deleted": false,
+        "sandbox_state": null,
+        "idle_since": null,
+        "recycled_at": null,
+        "recycle_count": 0
+      },
+      {
+        "container": "yc-sbx-sess_942ba2c58b758cc03ce4882f",
+        "instance": "ee4a9e3814aca9cc",
+        "container_state": "running",
+        "session_id": "sess_942ba2c58b758cc03ce4882f",
+        "session_status": "idle",
+        "archived": false,
+        "deleted": false,
+        "sandbox_state": null,
+        "idle_since": null,
+        "recycled_at": null,
+        "recycle_count": 0
+      },
+      {
+        "container": "yc-sbx-sess_614ca8c38db738dfae97b6e6",
+        "instance": "ee4a9e3814aca9cc",
+        "container_state": "running",
+        "session_id": "sess_614ca8c38db738dfae97b6e6",
+        "session_status": "idle",
+        "archived": false,
+        "deleted": false,
+        "sandbox_state": null,
+        "idle_since": null,
+        "recycled_at": null,
+        "recycle_count": 0
+      },
+      {
+        "container": "yc-sbx-sess_87edba4309baab187d0a5350",
+        "instance": "ee4a9e3814aca9cc",
+        "container_state": "running",
+        "session_id": "sess_87edba4309baab187d0a5350",
+        "session_status": "idle",
+        "archived": false,
+        "deleted": false,
+        "sandbox_state": null,
+        "idle_since": null,
+        "recycled_at": null,
+        "recycle_count": 0
+      }
+    ],
+    "legacy_adopted": false
+  },
+  "after": {
+    "observed_at": "2026-12-21T03:59:53.424Z",
+    "phase": "after",
+    "service": {
+      "launchd_pid": 24264,
+      "health": {
+        "http": 200,
+        "ok": true,
+        "status": "ok",
+        "name": "yangcloud",
+        "version": "4.8.0",
+        "time": "2026-12-21T03:59:53.405Z"
+      }
+    },
+    "data_directory": "/Users/mac/YangCloud/yangcloud/data",
+    "current_instance_hash": "3119fe1524ee3f6a",
+    "lifecycle_columns": [
+      "sandbox_runtime_credits",
+      "sandbox_state",
+      "sandbox_idle_since",
+      "sandbox_recycled_at",
+      "sandbox_recycle_count"
+    ],
+    "sessions_total": 15,
+    "sandbox_state_counts": {
+      "NULL": 9,
+      "running": 6
+    },
+    "active_turns": 0,
+    "active_terminals": 0,
+    "running_sandbox_containers": 6,
+    "same_instance_containers": 0,
+    "legacy_matching_this_database": [
+      {
+        "container": "yc-sbx-sess_b228d656b05c001a0cfe435e",
+        "instance": "ee4a9e3814aca9cc",
+        "container_state": "running",
+        "session_id": "sess_b228d656b05c001a0cfe435e",
+        "session_status": "idle",
+        "archived": false,
+        "deleted": false,
+        "sandbox_state": "running",
+        "idle_since": "2026-12-21T03:59:45.525Z",
+        "recycled_at": null,
+        "recycle_count": 0
+      },
+      {
+        "container": "yc-sbx-sess_37417a046da5dc7a22e777ee",
+        "instance": "ee4a9e3814aca9cc",
+        "container_state": "running",
+        "session_id": "sess_37417a046da5dc7a22e777ee",
+        "session_status": "idle",
+        "archived": false,
+        "deleted": false,
+        "sandbox_state": "running",
+        "idle_since": "2026-12-21T03:59:45.525Z",
+        "recycled_at": null,
+        "recycle_count": 0
+      },
+      {
+        "container": "yc-sbx-sess_a3b686cdbf90f86de7b0ace1",
+        "instance": "ee4a9e3814aca9cc",
+        "container_state": "running",
+        "session_id": "sess_a3b686cdbf90f86de7b0ace1",
+        "session_status": "idle",
+        "archived": false,
+        "deleted": false,
+        "sandbox_state": "running",
+        "idle_since": "2026-12-21T03:59:45.525Z",
+        "recycled_at": null,
+        "recycle_count": 0
+      },
+      {
+        "container": "yc-sbx-sess_942ba2c58b758cc03ce4882f",
+        "instance": "ee4a9e3814aca9cc",
+        "container_state": "running",
+        "session_id": "sess_942ba2c58b758cc03ce4882f",
+        "session_status": "idle",
+        "archived": false,
+        "deleted": false,
+        "sandbox_state": "running",
+        "idle_since": "2026-12-21T03:59:45.525Z",
+        "recycled_at": null,
+        "recycle_count": 0
+      },
+      {
+        "container": "yc-sbx-sess_614ca8c38db738dfae97b6e6",
+        "instance": "ee4a9e3814aca9cc",
+        "container_state": "running",
+        "session_id": "sess_614ca8c38db738dfae97b6e6",
+        "session_status": "idle",
+        "archived": false,
+        "deleted": false,
+        "sandbox_state": "running",
+        "idle_since": "2026-12-21T03:59:45.525Z",
+        "recycled_at": null,
+        "recycle_count": 0
+      },
+      {
+        "container": "yc-sbx-sess_87edba4309baab187d0a5350",
+        "instance": "ee4a9e3814aca9cc",
+        "container_state": "running",
+        "session_id": "sess_87edba4309baab187d0a5350",
+        "session_status": "idle",
+        "archived": false,
+        "deleted": false,
+        "sandbox_state": "running",
+        "idle_since": "2026-12-21T03:59:45.525Z",
+        "recycled_at": null,
+        "recycle_count": 0
+      }
+    ],
+    "legacy_adopted": true
+  },
+  "supplemental": {
+    "observed_at": "2026-12-21T04:01:04.931Z",
+    "named_volume_checks": [
+      {
+        "name": "yc-vol-sess_b228d656b05c001a0cfe435e",
+        "present": true
+      },
+      {
+        "name": "yc-vol-sess_37417a046da5dc7a22e777ee",
+        "present": true
+      },
+      {
+        "name": "yc-vol-sess_a3b686cdbf90f86de7b0ace1",
+        "present": true
+      },
+      {
+        "name": "yc-vol-sess_942ba2c58b758cc03ce4882f",
+        "present": true
+      },
+      {
+        "name": "yc-vol-sess_614ca8c38db738dfae97b6e6",
+        "present": true
+      },
+      {
+        "name": "yc-vol-sess_87edba4309baab187d0a5350",
+        "present": true
+      }
+    ],
+    "adoption_log_lines_matching_six_sessions": 6
+  },
+  "checks": {
+    "before_all_15_null": true,
+    "before_six_legacy_running_idle": true,
+    "before_same_instance_zero": true,
+    "restart_new_launchd_pid": true,
+    "after_same_database_sessions": true,
+    "same_six_containers_still_running": true,
+    "after_six_adopted_with_idle_timer": true,
+    "no_active_turn_or_terminal_interrupted": true,
+    "six_named_volumes_still_exist": true,
+    "adoption_log_matches_six": true
+  }
+}

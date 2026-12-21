@@ -62,7 +62,8 @@ Runner 的**领取**短锁里仍保留原有活跃终端冲突检查，再更新
 
 ## 5. 清扫、失败与单实例边界
 
-- `sweepIdleSandboxes()`（`server/src/sandbox.ts:263–267`）顺序：`cleanupOrphanSandboxes()` 清退本实例标签指向已归档/删除/无租户的孤儿容器 → `resumeIdleSandboxesFromDocker()` 从 `docker ps` 按本安装 `SANDBOX_INSTANCE` 标签枚举仅本实例容器 → `reclaimIdleSandboxes()` 回收。旧 v4.7 的 idle 行内部 NULL 补为 running 并开计时；已有计时因宿主重启中断则开表恢复。该接管只对运行中且属于本数据库活跃空闲会话的容器，不碰其他安装、其他应用或未标签容器。
+- `sweepIdleSandboxes()`（`server/src/sandbox.ts:289–295`）顺序：`cleanupOrphanSandboxes()` 清退归属容器的归档/删除/无租户行 → `resumeIdleSandboxesFromDocker()` 从带 `yangcloud.sandbox=1` 的运行容器中按归属规则接管 → `reclaimIdleSandboxes()` 回收。当前 `SANDBOX_INSTANCE` 标签走原有名字派生 sid；异标签只在满足下面窄 legacy 规则时使用 `yangcloud.session`。旧 v4.7 的 idle 行内部 NULL 补为 running 并开计时；已有计时因宿主重启中断则开表恢复。该接管只对真正运行且属于本数据库活跃空闲会话的容器。
+- **搬迁后的窄 legacy 归属（v4.8.0 升级补丁）。** 实例标签是数据目录绝对路径哈希前缀；v4.7.0 从 Desktop 迁至 `~/YangCloud/yangcloud` 后旧容器仍带旧路径 hash。首次 v4.8.0 上线时只读实况发现 6 个旧空闲容器、15 行仍 NULL、同当前标签容器为 0：旧规则会漏掉它们。`isLegacyOwnedSandboxContainer` 只在标签非空且不同于当前实例、`yangcloud.session` 非空且匹配现存 `sessions.id`、容器名严格等于 `yc-sbx-<sid>` 时认作同一数据库的 legacy；接管仍须该行活跃空闲且无权威标记，清理仅归档/软删行。无对应会话行的仿 legacy 标签、其他实例标签和未标签容器不接管、不删除；不是任意实例/全局清理。
 - `index.ts` 启动和按 `sandboxSweepIntervalMs()` 的 unref 定时器触发清扫；入口会串行处理并捕获错误，不能因为一个 Docker 错误让整个进程崩。初次容器启动尚未完成前 Docker 可以不存在，错误不当游标。
 - 回收 `docker rm -f` timeout 60 秒。Docker 明确报 `No such container/object` 视为外部已移除的待收敛情形并继续 CAS；其他错误只 warn，不改状态不记成功事件，下一次清扫重试。CAS 若失败不先记成功。成功后增 `recycle_count`、设 `recycled_at`、清空计时、追加事件；`updated_at` 不因回收被改写。
 - 内存 `withSandboxLifecycleLock`（`server/src/sandbox.ts:42–52`）只串行同一会话的短状态转换（领取、ensure/回收）；不覆盖整个 turn、工具、终端连接，故不同会话可并行，同会话可完整重查。只有单主进程有该锁；没有跨副本/多进程共识、leader election 或分布式回收，两个进程共享同一库/标签不是支持模式。
@@ -78,6 +79,7 @@ Runner 的**领取**短锁里仍保留原有活跃终端冲突检查，再更新
 
 ## 7. 验证、失败注入与未承诺
 
-- `pnpm test:lifecycle` 的 5 项在临时 `YANGCLOUD_DATA_DIR`、自建实例标签和真实 Docker 上运行，Runtime Gateway 为脚本化上游，不消耗模型额度。覆盖：默认/禁用/clamp 与 DTO 优先级；两轮真实 Runtime 先写 host 投影、回收后原始 host 与 named volume bytes 不变，新容器由脚本 Runtime 读取原文件再写；所有忙碌、终端、权威 marker、未到 TTL、归档/删与 janitor/claim 双向竞态；旧运行容器接管；外部缺失容器 rm 的 No such 收敛。
+- `pnpm test:lifecycle` 的 5 项在临时 `YANGCLOUD_DATA_DIR`、自建实例标签和真实 Docker 上运行，Runtime Gateway 为脚本化上游，不消耗模型额度。覆盖：默认/禁用/clamp 与 DTO 优先级；两轮真实 Runtime 先写 host 投影、回收后原始 host 与 named volume bytes 不变，新容器由脚本 Runtime 读取原文件再写；所有忙碌、终端、权威 marker、未到 TTL、归档/删与 janitor/claim 双向竞态；旧运行容器接管（当前标签与真实 Docker 搬迁前 legacy 标签；无同库会话行的仿 legacy 外来容器保持不动）；外部缺失容器 rm 的 No such 收敛。
 - 独立 live 验收使用隔离 server、TTL 20 秒、sweep 300 ms、真实终端与真实 Chrome：写文件→断开同步→到期回收→检查原数据→打开终端透明新容器且读回文件。；最终状态与截图见[原始 JSON](../evidence/v4.8.0-lifecycle-live.json)与[验收报告 §0](../verification/acceptance-report.md)。axe 两状态的 violations 空，但 color-contrast incomplete 没有判定，不能当全量无障碍通过。
+- 上线补丁另有真实生产只读观察：首次 v4.8.0 漏接的 6 个旧 hash 空闲容器，按第 5 节窄归属修复并仅重启自有 launchd 后由 6 条日志接管为 running；重启前后同库 15 会话、0 活跃 turn、0 终端，6 容器仍运行、6 个命名卷仍在。详见[只读生产证据](../evidence/v4.8.0-lifecycle-relocation.json)。该观察未等待 30 分钟，不冒充生产自动回收实测。
 - 自动门槛的 v4.8.0 结果为 **164 项通过**（含 5 项新 lifecycle）、136 个 TS/TSX 模块/0 环/0 分层违规、1918 Vite modules。真实 Docker 与 Chrome 验收仍只代表本机/当前单模型需求范围；本轮没有新增真实供应商调用、模型质量测试或全部 Chrome 组合认证。

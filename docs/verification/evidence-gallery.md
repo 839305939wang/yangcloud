@@ -2,13 +2,13 @@
 
 > 2026-12-21 · v4.8.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **148 件原始证据 = 49 PNG + 52 JPEG + 47 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **149 件原始证据 = 49 PNG + 52 JPEG + 48 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.8.0 沙箱空闲回收与按需复活：真实 Docker、终端回读与桌面/手机截图（当前，3 PNG + 1 JSON）
+## v4.8.0 沙箱空闲回收与按需复活：真实 Docker、终端回读与桌面/手机截图（当前，3 PNG + 2 JSON）
 
-这 4 份原始证据来自隔离临时数据目录、独立端口与自有标签实例，**没有触碰生产会话/卷/数据库，也没有新增真实模型调用**。live 设置 `idleTtlMs:20000`、`sweepMs:300`，真实 server/终端 PTY/Docker 与真实 Chrome 协同验证：先由终端写文件并同步，到期回收后检查宿主与 named volume 原数据，再由新终端透明复活读取原文件。JSON 保留 DTO、真实断开回执、原始卷读数、事件计数、两状态 axe 与逐项 pass；`completed:true`、`errors:[]`。详见[沙箱生命周期](../architecture/sandbox-lifecycle.md)、[ADR-0032](../decisions/0032-sandbox-recycle-revive.md)与[验收报告 §0（当前 v4.8）](./acceptance-report.md)。
+前 4 份（live JSON 与 3 张截图）来自隔离临时数据目录、独立端口与自有标签实例，**没有触碰生产会话/卷/数据库，也没有新增真实模型调用**。另 1 份 relocation JSON 是上线补丁只读生产升级证据，见本表末行与[只读生产证据](../evidence/v4.8.0-lifecycle-relocation.json)。live 设置 `idleTtlMs:20000`、`sweepMs:300`，真实 server/终端 PTY/Docker 与真实 Chrome 协同验证：先由终端写文件并同步，到期回收后检查宿主与 named volume 原数据，再由新终端透明复活读取原文件。JSON 保留 DTO、真实断开回执、原始卷读数、事件计数、两状态 axe 与逐项 pass；`completed:true`、`errors:[]`。详见[沙箱生命周期](../architecture/sandbox-lifecycle.md)、[ADR-0032](../decisions/0032-sandbox-recycle-revive.md)与[验收报告 §0（当前 v4.8）](./acceptance-report.md)。
 
 | 证据 | 实际验收与边界 |
 |---|---|
@@ -16,8 +16,9 @@
 | [已回收 · 桌面 1440×900](../evidence/v4.8.0-lifecycle-recycled-desktop.png) | 空闲到期真实页面：侧栏「沙箱生命周期」显示已回收/等待按需恢复，累计回收 1 次、最近回收时间正确、说明下一消息或终端自动复活；无外层横向溢出、运行时错误空 |
 | [已回收 · 手机 390×844](../evidence/v4.8.0-lifecycle-recycled-mobile.png) | 真实回收后的手机视口，生命周期卡完整可读，未截关键状态/次数；仅这一浏览器与视口，不冒充跨浏览器验收 |
 | [运行中 · 桌面 1440×900](../evidence/v4.8.0-lifecycle-revived-desktop.png) | 打开终端由 recycled 透明复活后页面：「运行中 · 空闲计时」、最早可回收、累计回收 1 次和最近回收保留；终端关闭后下一次计时的 API 事实见 live JSON。自动 Runtime 测试为脚本 Gateway，这不等于真实模型质量/付费调用验证 |
+| [上线补丁只读生产证据 JSON](../evidence/v4.8.0-lifecycle-relocation.json) | 只读生产升级前后快照：首次 v4.8.0 启动后 15 行生命周期全 NULL、同当前实例标签容器 0，却有 6 个运行中空闲容器带搬迁前旧标签 hash ee4a9e3814aca9cc。按严格同库现有会话 id + 容器名恰为 yc-sbx-sid + 非空不同实例标签窄归属修复并扩真实 Docker 回归后，仅重启自有 launchd（PID 22245→24264）；6 条 adoption 日志、同 6 行 state running + idle_since=2026-12-21T03:59:45.525Z + count 0、同 6 容器仍 running、6 named volumes 仍在、15 会话与 0 活跃 turn/terminal 前后不变，checks 10/10 true。是重启后接管计时实况，不是等 30 分钟的回收实测 |
 
-**边界**：装置验证的是单主实例内的空闲时间回收/透明复活与本机 Chrome 两视口。没有内存或容量压力逐出、named volume/附件清理、跨节点协调、跨主机迁移、HA 或新模型供应商调用。5 项独立 lifecycle 自动测试（总 164 项）与[测试策略 §2.11、§3.9](./test-strategy.md)互为补充；旧 v4.7 的 159 项和 144 原始证据是当时快照，历史保留不覆盖。
+**边界**：装置验证的是单主实例内的空闲时间回收/透明复活与本机 Chrome 两视口。没有内存或容量压力逐出、named volume/附件清理、跨节点协调、跨主机迁移、HA 或新模型供应商调用。5 项独立 lifecycle 自动测试（总 164 项）与[测试策略 §2.11、§3.9](./test-strategy.md)互为补充；旧 v4.7 的 159 项和 144 原始证据是当时快照，历史保留不覆盖。上线补丁的真实生产观察只做接管计时核对，不动用户工作区、不新增模型调用，不当成 30 分钟后的生产自动回收证明。
 
 ## v4.7.0 macOS 登录期自启动与自检：受保护目录、真实恢复与最终 doctor（历史，脱敏 JSON，无新截图）
 

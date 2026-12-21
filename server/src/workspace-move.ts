@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { AppError } from './util.ts';
 import { resolveWorkspacePath } from './sandbox.ts';
+import { captureExistingWorkspaceFile } from './workspace-file-history.ts';
 
 export type WorkspaceMoveResult = { from: string; to: string; size: number; overwritten: boolean };
 
@@ -58,6 +59,7 @@ export function moveWorkspaceFile(sessionId: string, fromInput: string, toInput:
   if (existing && !existing.isFile()) refuseOccupiedDestination(destination.rel, existing);
   if (existing && !opts.overwrite) refuseOccupiedDestination(destination.rel, existing);
   ensureDestinationParent(destination.abs);
+  if (existing && opts.overwrite) captureExistingWorkspaceFile(sessionId, destination.abs, destination.rel, 'move');
   if (opts.overwrite) {
     try { fs.renameSync(source.abs, destination.abs); }
     catch (cause: any) {

@@ -1,9 +1,25 @@
 
-# 验收报告：v4.26.0 工作区文件乐观并发与冲突恢复 + 更早版本历史记录
+# 验收报告：v4.27.0 工作区文件恢复点 + v4.26.0 及更早历史记录
 
-> 最新事实：2026-12-22（Asia/Shanghai；live capturedAt 为 UTC 2026-12-21）· YangCloud **v4.26.0** · [文档中心](../README.md) · [ADR-0050](../decisions/0050-workspace-file-concurrency.md) · [并发保护架构](../architecture/workspace-file-concurrency.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.26.0 工作区文件乐观并发与冲突恢复；v4.25.0 文件移动与加载焦点恢复、v4.24.0 文件上传、v4.23.0 完整下载、v4.22.0 会话文字搜索及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
+> 最新事实：2026-12-22（Asia/Shanghai；live capturedAt 为 UTC 2026-12-21）· YangCloud **v4.27.0** · [文档中心](../README.md) · [ADR-0051](../decisions/0051-workspace-file-history.md) · [恢复点架构](../architecture/workspace-file-history.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.27.0 工作区文件恢复点；v4.26.0 乐观并发与 v4.25.0 文件移动与加载焦点恢复、v4.24.0 文件上传、v4.23.0 完整下载、v4.22.0 会话文字搜索及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.26.0 工作区文件乐观并发与冲突恢复（当前）
+## 0. v4.27.0 工作区文件的有限恢复点（当前）
+
+v4.26.0 防止旧草稿覆盖新版，但显式覆盖与删除仍让旧内容消失。v4.27.0 在保存、删除、显式覆盖上传、覆盖移动与运行时写回**提交前**保留被替换的旧普通文件：真实原始字节、权限低位、相对路径、大小、SHA-256、原因与 UTC 时间。元数据存 SQLite `workspace_file_history`，blob 在 `data/file-history/<session>/`，与工作区目录隔离，不进入文件树、搜索或模型上下文。存储不可用时破坏性操作返回 500 `file_history_unavailable` 且原文件不改；快照保存成功而后续操作失败可留下未使用恢复点，清理失败只记录，不回撤原操作。
+
+保留默认每会话 **20 条 / 64 MiB**、单文件旧内容最多 **32 MiB**；可用 `YANGCLOUD_FILE_HISTORY_MAX_ENTRIES`（1–100）与 `YANGCLOUD_FILE_HISTORY_MAX_BYTES`（1024–1 GiB）启动时配置，非法值回退默认，始终至少保留最新一条；超过 32 MiB 的旧文件跳过而不阻止原操作。原因包括 `write`、`delete`、`upload`、`move`、`sync`。新建 `create_only`、无覆盖移动、未变化的同步不捕获；没有当前最后成功版本、定时快照、原位回滚、手动清理、差异比较或完整备份。
+
+`GET /api/console/files/history?session_id=…&page=…&page_size=…` 按当前登录工作区的会话返回新到旧的分页与 `retention:{max_entries,max_bytes,max_file_bytes}`，默认 20/最大 100，列表只读无需空闲终端。`POST /api/console/files/history/restore` 以 JSON `{session_id,history_id}` 请求；重新读取并校验 blob 长度与摘要后用独占创建写同目录 `<stem>.recovered-<ID后六位>.ext`，重名换序号（原目录及 `recovered/` 各最多 50 个候选），从不覆盖实时文件，返回新 `{path,size,revision,history_id,session_id}`。恢复不产生历史；未知或跨会话 ID 404 `file_history_not_found`；校验失败 500 `file_history_damaged` 且不写出；候选耗尽 409 `recovery_destination_unavailable`；活动终端 409 `terminal_active`（列表只读不受此守卫阻止）。路径/符号链接、认证、租户和同源写边界沿用；恢复可并发得到不同副本，跨文件系统仍不是锁或事务。
+
+Files 页新增页头“恢复点”入口：lg Modal 内按页显示原因、路径、大小、摘要前缀、相对/绝对时间与保留上限；共享 Pagination/Select/Modal。浏览与翻页只读且允许保留草稿；选择恢复时有未保存文字先走危险确认，明确丢弃草稿才发出请求，副本不含草稿。恢复中行按钮和关闭禁用，Esc/X 打开“正在创建恢复副本”关闭守卫；成功后显示包含新路径与大小的绿色回执、选中并打开新副本，二进制仍不可编辑但可下载。失败保留模态，`role=alert` 错误可见且聚焦，行按钮解锁，用户显式重试（不自动重建/重复 POST）。
+
+**自动验证：** 新 `tests/workspace-file-history.test.ts` **8 项通过**（`pnpm test:workspace-file-history`，纳入 verify）：旧/受保护保存与删除保留准确字节/mode、恢复不覆盖且重名递增；上传/移动覆盖捕获旧目标、新目标不捕获；按条数和字节清理及超限旧文件跳过；历史存储故障拒绝保存/删除/覆盖上传/覆盖移动且不改盘；认证/租户/跨源/分页/未知非法 ID 无副作用；缺失或篡改 blob 绝不恢复且备用目录命名正确；同步前仅捕获改动/删除旧文件并跳过内部目录/临时文件/符号链接、失败拒绝发布；三个并发恢复均成功且各得不同路径、仍只有一条历史。最终 `pnpm verify` exit 0：**247 项通过**（v4.26.0 的 239 + 8）、严格 TS、架构 **156 模块 / 156 节点 / 0 本地环 / 0 分层违规**、Vite **1926 modules**；资产见 [验证报告](../history/validation-report.md)，只有既有大 chunk 警告。
+
+**真实浏览器：** Chrome 159.0.8154.110 对本机 4.27.0、已登录自建 QA 会话（不调用模型、不触碰生产文件）在 1440×900 和 390×844 走查：**26/26 checks**、**16 次历史请求全 200**（10 列表、6 恢复），意外浏览器错误 0。8 个恢复点分页 5+3；六个实际副本（含同一快照重恢复的 `-2`）与原快照字节及 mode 匹配，实时原文件保留；关闭守卫可取消/继续；脏稿确认取消不写副本，确认后新建副本不含草稿文字；阻断恢复请求时错误显示并聚焦、恢复计数不增、不写副本，解除后可重试；二进制 256 B 全部保持且不显示 textarea。手机冲突/恢复无外层溢出，恢复按钮至少 44 px 高。验收中发现的真实缺陷已修复并重测：错误提示的 `preventScroll` 聚焦留在被裁区域→改为原生聚焦滚动；新增页头操作令 390 px 页面变 421 px→≤600 窄屏让 Files 页头操作整行换行。
+
+**可访问性与归档：** 9 个 axe 状态（桌面列表、创建中守卫、恢复文本、脏稿确认、错误、手机列表/文本/确认/二进制）**violations 全为空**；4 个仍各有 1 条 `color-contrast` incomplete（未清除、不计通过，非 WCAG 完整认证）。归档 **9 PNG + 1 脱敏 JSON** = `docs/evidence/v4.27.0-history-*`；原始响应含会话 ID 不公开，真实原图仅自写夹具和界面，数字见 [脱敏观测](../evidence/v4.27.0-history-live.json)、[证据图库](./evidence-gallery.md)。本功能不声称解决备份/崩溃恢复/配额性能/所有人任意并发写入，也不保证所有写入口或所有读屏器。未做真实模型调用。
+
+## 0.1 v4.26.0 工作区文件乐观并发与冲突恢复（历史）
 
 此前的 Files 保存、新建和删除是盲写：若文件在打开后已被外部改动，保存旧草稿会静默盖掉新内容，新建同名也可能覆盖上传或移动留下的文件。v4.26.0 给已保存文件增加基于**完整原始字节 SHA-256** 的修订标识。`GET /api/console/files/read` 返回 `revision`（`sha256:` 加 64 位小写十六进制），即使 131072 字符预览被截断，也按全部磁盘字节计算。`POST /api/console/files/write` 可带 `expected_revision` 与/或 `create_only:true`；`POST /api/console/files/delete` 可带 `expected_revision`。不带的旧调用保持 v4.25 的无条件兼容，新建/删除可继续不先读文件。成功写返回 `{path,size,revision,session_id}`，带修订的删除只删除匹配修订的普通文件。
 

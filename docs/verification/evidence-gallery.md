@@ -1,12 +1,29 @@
 # 证据图库
 
-> 2026-12-22 · v4.26.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-22 · v4.27.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **311 件原始证据 = 187 PNG + 52 JPEG + 72 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **321 件原始证据 = 196 PNG + 52 JPEG + 73 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.26.0 工作区文件乐观并发与冲突恢复（当前，9 PNG + 2 JSON）
+## v4.27.0 工作区文件恢复点（当前，9 PNG + 1 JSON）
+
+Files 在保存、删除、显式覆盖上传/移动和运行时写回前捕获旧普通文件；默认每会话 20 条/64 MiB，单文件旧内容最多 32 MiB，存储失败拒绝破坏。恢复点只读分页，恢复先校验长度/摘要再独占创建带 `.recovered-<后缀>` 的新文件，不覆盖实时内容。真实 Chrome 159.0.8154.110 在本机已认证服务、自建 QA 会话的自写文件上走查 1440×900/390×844：**26/26 checks**、**16 次历史 API 全 200**（10 列表、6 恢复）、意外浏览器错误 0，6 个副本字节和 mode 实际核对；未调用模型、未触碰生产文件。最终 **247 项通过**、**156 模块 / 156 节点 / 0 环 / 0 违规**、Vite **1926 modules**。9 个 axe 状态 violations 全为空，4 个各余 1 条 color-contrast incomplete（桌面恢复文本、桌面脏稿确认、手机列表、手机脏稿确认），未清除、**不当通过**，不是完整 WCAG/读屏认证。本轮修复失败提示聚焦被裁与手机页头溢出后重测。原始响应/URL 含会话 ID，不公开；下方 9 张只显示自写 `v427-qa/` 夹具，1 份 JSON 已脱敏。详见[验收报告](./acceptance-report.md)、[ADR-0051](../decisions/0051-workspace-file-history.md)与[恢复点架构](../architecture/workspace-file-history.md)。
+
+| 证据 | 实际观测与边界 |
+|---|---|
+| [v4.27.0-history-live.json · 脱敏摘要](../evidence/v4.27.0-history-live.json) | 26/26、16 次历史响应、8 条列表分页与字节/mode 观测、恢复守卫/错误/手机几何、9 状态 axe 计数；仅选定安全字段，无会话 ID、URL query、Cookie、密钥或原始页面转储。 |
+| [v4.27.0-history-desktop-list.png · 桌面恢复点列表](../evidence/v4.27.0-history-desktop-list.png) | 1440×900：模态解释捕获范围、保留上限与限制；5 条新到旧历史带原因徽标、路径、大小、摘要前缀、时间与恢复按钮，底部分页使用共享自绘 Select。 |
+| [v4.27.0-history-desktop-restoring-guard.png · 恢复中的关闭守卫](../evidence/v4.27.0-history-desktop-restoring-guard.png) | 服务端恢复请求被暂挂时全部恢复/关闭控件禁用，按 Esc 打开嵌套确认“正在创建恢复副本”，取消保持原弹窗和请求，继续等待保持等待态。 |
+| [v4.27.0-history-desktop-restored.png · 文本副本生成成功](../evidence/v4.27.0-history-desktop-restored.png) | 恢复校验通过后新路径出现于树和编辑器，绿色回执含路径/大小；实时原文件和另一先前副本未被覆盖，恢复自身不再新增恢复点。 |
+| [v4.27.0-history-desktop-dirty-confirm.png · 恢复前放弃草稿确认](../evidence/v4.27.0-history-desktop-dirty-confirm.png) | 当前编辑器有未保存草稿时选择恢复，红危险确认说明丢弃草稿、副本来自修改前磁盘版本、不包含本地文字；Escape/取消保留草稿，确认后才请求。 |
+| [v4.27.0-history-desktop-error.png · 恢复网络失败的可见错误](../evidence/v4.27.0-history-desktop-error.png) | 临时阻断恢复请求后错误在模态内完整可见并聚焦（修复前被滚动裁切），恢复按钮解锁、计数不增、副本未创建；解除后显式重试可成功。 |
+| [v4.27.0-history-mobile-list.png · 手机恢复点列表](../evidence/v4.27.0-history-mobile-list.png) | 390×844：模态/列表不超出视口，原因、路径、摘要与时间可读，每行恢复操作方便触控；修复新增页头操作造成的外层 421 px 溢出。 |
+| [v4.27.0-history-mobile-restored-text.png · 手机文本恢复成功](../evidence/v4.27.0-history-mobile-restored-text.png) | 手机恢复副本后自动选择新路径，回执完整换行在页面内，编辑器保持已保存状态，页面宽度 390 px 无外层横滚。 |
+| [v4.27.0-history-mobile-dirty-confirm.png · 手机脏稿确认](../evidence/v4.27.0-history-mobile-dirty-confirm.png) | 手机模态内说明当前草稿与目标快照，两个操作在视口内高度 44 px，焦点在取消，确认文案明确新副本、不覆盖原文件。 |
+| [v4.27.0-history-mobile-restored-binary.png · 手机二进制副本](../evidence/v4.27.0-history-mobile-restored-binary.png) | 二进制恢复为 256 B 原始字节、不显示 textarea、保留不可预览说明与下载入口；恢复回执仍可见且不溢出。 |
+
+## v4.26.0 工作区文件乐观并发与冲突恢复（历史，9 PNG + 2 JSON）
 
 Files 页现在用完整原始字节的 SHA-256 修订保护已保存文件的保存与删除，新建同名必须先改名，保存冲突保留草稿并可显式载入最新内容或覆盖，删除冲突必须先载入当前修订。真实 Chrome 159 在本机已认证服务、自建 QA 会话和自写夹具上走查 1440×900 / 390×844：**30/30 checks**，8 次写/删响应为 `409,200,409,409,200,409,200,409`（5 条预期 409 网络日志，无其他浏览器错误），未调模型、未触碰既有生产文件。隔离契约测试 5 项与全量 **239 项通过**、**154 模块 / 154 节点 / 0 环 / 0 违规**、Vite **1926 modules**。8 个 axe 状态 `violations: []`，其中 7 个仍各余 1 个 color-contrast incomplete（手机保存冲突态为 0）；未清除、**不当通过**，不是完整 WCAG/读屏认证。恢复成功后原焦点控件已被移除，活动元素可落回 body，不宣称完整焦点交接。原始机器结果含会话 ID，不公开；下面 9 张仅显示自写夹具与产品界面，2 份 JSON 已脱敏。详见[验收报告](./acceptance-report.md)、[ADR-0050](../decisions/0050-workspace-file-concurrency.md)与[并发保护架构](../architecture/workspace-file-concurrency.md)。
 

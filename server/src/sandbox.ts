@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { DATA_DIR, WORKSPACES_DIR, all, get, run } from './db.ts';
+import { captureWorkspaceChangesBeforeSync } from './workspace-file-history.ts';
 import { appendEvent } from './events.ts';
 import { AppError, sleep, now } from './util.ts';
 
@@ -124,6 +125,9 @@ export async function syncSandboxToHost(sessionId: string, name: string): Promis
   await docker(['exec', '--user', '0:0', name, 'sh', '-c', 'find /data -type l -exec rm -f -- {} +'], 30000);
   await docker(['cp', name + ':/data/.', staging], 60000);
   relaxHostPermissions(staging);
+  // Publishing the sandbox view replaces the host mirror. Keep bounded copies of old files that this sync changes or deletes.
+  try { captureWorkspaceChangesBeforeSync(sessionId, dir, staging); }
+  catch (cause) { try { fs.rmSync(staging, { recursive: true, force: true }); } catch { /* the capture error is more useful */ } throw cause; }
   fs.rmSync(dir, { recursive: true, force: true });
   fs.renameSync(staging, dir);
 }

@@ -11,6 +11,8 @@ import { hasActiveTerminal } from '../../terminal-service.ts';
 import { isWorkspaceDownloadWithinLimit, workspaceDownloadContentDisposition, WORKSPACE_DOWNLOAD_MAX_BYTES } from '../../workspace-download.ts';
 import { WORKSPACE_UPLOAD_MAX_BYTES, isWorkspaceUploadWithinLimit, uploadWorkspaceFile } from '../../workspace-upload.ts';
 import { moveWorkspaceFile } from '../../workspace-move.ts';
+import { FILE_HISTORY_MAX_BYTES, FILE_HISTORY_MAX_ENTRIES, FILE_HISTORY_MAX_FILE_BYTES, countWorkspaceFileHistory, listWorkspaceFileHistory } from '../../workspace-file-history.ts';
+import { restoreWorkspaceFileHistory } from '../../workspace-file-recovery.ts';
 
 /** The Files console reads/writes the host mirror, which is only published at a turn/terminal boundary. */
 function assertWorkspaceMirrorIdle(sessionId: string): void {
@@ -47,6 +49,16 @@ router.get('/files', (req, res) => {
   const p = consolePaging(req, 20, 100); const q = searchTerm(req).toLowerCase();
   const matched = files.filter(f => !q || f.path.toLowerCase().includes(q));
   res.json({ data: matched.slice(p.offset, p.offset + p.limit).map(f => ({ ...f, session_title: s.title || '' })), pagination: pageInfo(matched.length, p.page, p.pageSize) });
+});
+router.get('/files/history', (req, res) => {
+  const sid = qs(req, 'session_id'); if (!sid) throw err(400, '缺少 session_id。'); findSession(sid);
+  const p = consolePaging(req, 20, 100); const total = countWorkspaceFileHistory(sid);
+  res.json({ data: listWorkspaceFileHistory(sid, p.offset, p.limit), pagination: pageInfo(total, p.page, p.pageSize), retention: { max_entries: FILE_HISTORY_MAX_ENTRIES, max_bytes: FILE_HISTORY_MAX_BYTES, max_file_bytes: FILE_HISTORY_MAX_FILE_BYTES } });
+});
+router.post('/files/history/restore', (req, res) => {
+  const b = B(req); if (typeof b.session_id !== 'string' || !b.session_id || typeof b.history_id !== 'string' || !b.history_id) throw err(400, '缺少 session_id 或 history_id。');
+  findSession(b.session_id); assertWorkspaceMirrorIdle(b.session_id);
+  const r = restoreWorkspaceFileHistory(b.session_id, b.history_id); res.json({ ...r, session_id: b.session_id });
 });
 router.get('/files/read', (req, res) => {
   const sid = qs(req, 'session_id'); const fp = qs(req, 'path'); if (!sid || !fp) throw err(400, '缺少 session_id 或 path。'); findSession(sid); assertWorkspaceMirrorIdle(sid);

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { AppError } from './util.ts';
 import { deleteSandboxFile, resolveWorkspacePath, workspaceFileRevision, writeSandboxFile } from './sandbox.ts';
+import { captureExistingWorkspaceFile, captureWorkspaceFileHistory } from './workspace-file-history.ts';
 
 const REVISION_RE = /^sha256:[0-9a-f]{64}$/;
 export type WorkspaceFileWriteResult = { path: string; size: number; revision: string };
@@ -61,6 +62,8 @@ export function writeWorkspaceFile(sessionId: string, input: string, content: st
     return writeFresh(target.abs, target.rel, content);
   }
   if (expected === undefined) {
+    const target = resolveTarget(sessionId, input);
+    captureExistingWorkspaceFile(sessionId, target.abs, target.rel, 'write');
     const result = writeSandboxFile(sessionId, input, content);
     return { path: result.path, size: result.size, revision: workspaceFileRevision(content) };
   }
@@ -71,13 +74,18 @@ export function writeWorkspaceFile(sessionId: string, input: string, content: st
   try { current = fs.readFileSync(target.abs); }
   catch (cause: any) { if (cause?.code === 'ENOENT') throw conflict('文件已被移动、删除或替换，本次保存未写入。请重新载入最新内容后再决定。', 'file_revision_conflict'); throw cause; }
   if (workspaceFileRevision(current) !== expected) throw conflict('文件在你打开后已被其他操作修改，本次保存未写入。请重新载入最新内容后再决定。', 'file_revision_conflict');
+  captureWorkspaceFileHistory(sessionId, target.rel, current, 'write', before.mode & 0o777);
   fs.writeFileSync(target.abs, content, 'utf8');
   return { path: target.rel, size: fs.statSync(target.abs).size, revision: workspaceFileRevision(content) };
 }
 
 /** Protect an editor delete with the revision it was viewing. No revision keeps the legacy recursive delete. */
 export function deleteWorkspaceFile(sessionId: string, input: string, expectedRevision?: unknown): void {
-  if (expectedRevision === undefined) { deleteSandboxFile(sessionId, input); return; }
+  if (expectedRevision === undefined) {
+    const target = resolveTarget(sessionId, input);
+    captureExistingWorkspaceFile(sessionId, target.abs, target.rel, 'delete');
+    deleteSandboxFile(sessionId, input); return;
+  }
   const expected = checkedRevision(expectedRevision);
   const target = resolveTarget(sessionId, input);
   const before = existing(target.abs);
@@ -86,6 +94,7 @@ export function deleteWorkspaceFile(sessionId: string, input: string, expectedRe
   try { current = fs.readFileSync(target.abs); }
   catch (cause: any) { if (cause?.code === 'ENOENT') throw conflict('文件已被移动、删除或替换，本次删除未执行。请重新载入最新内容后再决定。', 'file_revision_conflict'); throw cause; }
   if (workspaceFileRevision(current) !== expected) throw conflict('文件在你打开后已被其他操作修改，本次删除未执行。请重新载入最新内容后再决定。', 'file_revision_conflict');
+  captureWorkspaceFileHistory(sessionId, target.rel, current, 'delete', before.mode & 0o777);
   try { fs.unlinkSync(target.abs); }
   catch (cause: any) { if (cause?.code === 'ENOENT') throw conflict('文件已被移动或删除，本次删除未执行。', 'file_revision_conflict'); throw cause; }
 }

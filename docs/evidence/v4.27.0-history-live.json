@@ -1,0 +1,790 @@
+{
+  "format": "yangcloud.test-evidence-summary",
+  "version": 1,
+  "productVersion": "4.27.0",
+  "capturedAt": "2026-12-21T19:58:19.262Z",
+  "startedAt": "2026-12-21T19:57:38.107Z",
+  "source": {
+    "kind": "real-local-browser",
+    "endpoint": "http://127.0.0.1:4310/files",
+    "browser": "Chrome/159.0.8154.110",
+    "protocol": "1.3"
+  },
+  "privacy": {
+    "identifiers": false,
+    "credentials": false,
+    "unrelatedProductionConversations": false,
+    "note": "只操作本轮自建的 QA 会话、v427-qa 文件与它们自动生成的恢复点；未调用模型。归档只保留自建文件路径、原始字节尺寸和 SHA-256、界面反馈及几何观测；不含会话 ID、浏览器会话凭据、令牌、请求体或原始响应。九张截图只显示本轮自写夹具。"
+  },
+  "summary": {
+    "checks": 26,
+    "passed": 26,
+    "failed": 0,
+    "browserErrors": 0,
+    "historyResponses": 16,
+    "listResponses": 10,
+    "restoreResponses": 6,
+    "allHistoryResponses200": true,
+    "archivedScreenshots": 9,
+    "axeStates": 9,
+    "axeAutomatedViolations": 0,
+    "axeStatesWithIncomplete": 4,
+    "restoredCopies": 6,
+    "latestOriginalsChecked": 4
+  },
+  "checks": {
+    "desktop.fixtureAndVersionVisible": true,
+    "desktop.historyListsNewestFirstWithReasonsPathsAndDigests": true,
+    "desktop.historyExplainsCopiesAndRetentionLimits": true,
+    "desktop.historyPaginatesRemainingOlderPoints": true,
+    "desktop.historyReturnsToNewestPage": true,
+    "desktop.escapeClosesHistoryAndReturnsFocusToOpener": true,
+    "desktop.restoreShowsBusyStateAndLocksDuplicateActions": true,
+    "desktop.restoreCannotBeClosedOrRepeatedWhileRequestIsPending": true,
+    "desktop.dismissingGuardKeepsPendingRestoreLocked": true,
+    "desktop.restoreCreatesSiblingWithoutOverwritingLiveFile": true,
+    "desktop.repeatRestoreUsesAnotherNameAndKeepsBothCopies": true,
+    "desktop.draftIsUnsavedBeforeOpeningHistory": true,
+    "desktop.dirtyDraftNeedsExplicitDiscardAndExplainsRecoveryCopy": true,
+    "desktop.cancelDirtyRestoreKeepsDraftAndCreatesNothing": true,
+    "desktop.confirmDropsDraftThenCreatesNewCopyAndSwitchesEditor": true,
+    "desktop.failedRestoreShowsVisibleFocusedErrorAndKeepsFiles": true,
+    "desktop.retryAfterNetworkRecoverySucceedsAndClearsError": true,
+    "mobile.historyListFitsViewportAndRestoreActionsAreTouchSized": true,
+    "mobile.restoreCreatesOriginalSiblingAndWrapsNoticeWithinViewport": true,
+    "mobile.dirtyConfirmationFitsViewportAndExplainsDiscard": true,
+    "mobile.binaryRestorePreservesEveryByteAndExplainsUnsupportedPreview": true,
+    "network.restoreSuccessStatusSequence": true,
+    "workspace.allRestoredCopiesMatchAndLiveOriginalsRemainUntouched": true,
+    "browser.noUnexpectedErrors": true,
+    "axe.noAutomatedViolationsAnyState": true,
+    "axe.allStatesRecorded": true
+  },
+  "responses": {
+    "sequence": [
+      {
+        "kind": "list",
+        "status": 200
+      },
+      {
+        "kind": "list",
+        "status": 200
+      },
+      {
+        "kind": "list",
+        "status": 200
+      },
+      {
+        "kind": "list",
+        "status": 200
+      },
+      {
+        "kind": "restore",
+        "status": 200
+      },
+      {
+        "kind": "list",
+        "status": 200
+      },
+      {
+        "kind": "restore",
+        "status": 200
+      },
+      {
+        "kind": "list",
+        "status": 200
+      },
+      {
+        "kind": "list",
+        "status": 200
+      },
+      {
+        "kind": "restore",
+        "status": 200
+      },
+      {
+        "kind": "list",
+        "status": 200
+      },
+      {
+        "kind": "restore",
+        "status": 200
+      },
+      {
+        "kind": "list",
+        "status": 200
+      },
+      {
+        "kind": "restore",
+        "status": 200
+      },
+      {
+        "kind": "list",
+        "status": 200
+      },
+      {
+        "kind": "restore",
+        "status": 200
+      }
+    ],
+    "restoreHeaders": [
+      {
+        "status": 200,
+        "mime": "application/json",
+        "contentType": "application/json; charset=utf-8",
+        "cacheControl": "no-store"
+      }
+    ]
+  },
+  "history": {
+    "expectedNewestFirst": [
+      "F0",
+      "E0",
+      "D0",
+      "C0",
+      "B1",
+      "B0",
+      "A1",
+      "A0"
+    ],
+    "desktop": {
+      "title": "文件恢复点",
+      "modalBox": {
+        "x": 315,
+        "y": 24,
+        "right": 1125,
+        "bottom": 876,
+        "width": 810,
+        "height": 852,
+        "scrollWidth": 808,
+        "clientWidth": 808,
+        "scrollHeight": 850,
+        "clientHeight": 850
+      },
+      "summary": "共 8 个恢复点",
+      "intro": "在保存、覆盖上传、覆盖移动、删除已有文件或智能体写回前，系统会先保留被替换或删除的旧内容；如果恢复点暂时无法写入，原文件不会被改动。未保存的草稿不包含在内，这里也不是完整备份。",
+      "note": "恢复只会创建一份新文件，不会覆盖或删除现有内容。副本优先放在原内容所在目录；该目录不可用时放入工作区的 recovered/。 每个会话最多保留 20 个恢复点，合计不超过 64 MiB；修改前大于 32 MiB 的文件不保留。达到上限时会先清理较旧记录。",
+      "firstPageRows": [
+        {
+          "pill": "上传覆盖前",
+          "path": "v427-qa/图像/样本.bin",
+          "time": "20 分钟前",
+          "meta": [
+            "256 B",
+            "·",
+            "sha256 d110e6a75434…"
+          ]
+        },
+        {
+          "pill": "删除前版本",
+          "path": "v427-qa/待删除/草稿.txt",
+          "time": "20 分钟前",
+          "meta": [
+            "54 B",
+            "·",
+            "sha256 e7e1b40420f9…"
+          ]
+        },
+        {
+          "pill": "移动覆盖前",
+          "path": "v427-qa/已归档/旧摘要.txt",
+          "time": "20 分钟前",
+          "meta": [
+            "68 B",
+            "·",
+            "sha256 6d661ac1b4bf…"
+          ]
+        },
+        {
+          "pill": "保存前版本",
+          "path": "v427-qa/归档/年度 计划.txt",
+          "time": "20 分钟前",
+          "meta": [
+            "62 B",
+            "·",
+            "sha256 47b2381a4da2…"
+          ]
+        },
+        {
+          "pill": "保存前版本",
+          "path": "v427-qa/notes/研究 笔记.md",
+          "time": "20 分钟前",
+          "meta": [
+            "72 B",
+            "·",
+            "sha256 298e4eb09abf…"
+          ]
+        }
+      ],
+      "firstPage": "第 1 / 2 页 · 共 8 条",
+      "secondPage": {
+        "summary": "共 8 个恢复点",
+        "pagination": "第 2 / 2 页 · 共 8 条",
+        "rows": [
+          {
+            "pill": "保存前版本",
+            "path": "v427-qa/notes/研究 笔记.md",
+            "meta": [
+              "75 B",
+              "·",
+              "sha256 4ea9fc0ebaa3…"
+            ],
+            "index": 0
+          },
+          {
+            "pill": "上传覆盖前",
+            "path": "v427-qa/报告 终稿.txt",
+            "meta": [
+              "67 B",
+              "·",
+              "sha256 e5f4a7bd19f6…"
+            ],
+            "index": 1
+          },
+          {
+            "pill": "上传覆盖前",
+            "path": "v427-qa/报告 终稿.txt",
+            "meta": [
+              "78 B",
+              "·",
+              "sha256 7bbd69294bbc…"
+            ],
+            "index": 2
+          }
+        ]
+      },
+      "allVisibleRecordRowsWithinWidth": true
+    },
+    "pending": {
+      "restoreResponseCount": 0,
+      "closeGuardTitles": [
+        "文件恢复点",
+        "正在创建恢复副本"
+      ],
+      "guardText": "正在创建恢复副本\n服务端正在校验快照并写入新文件，请等待这次恢复完成。\n取消\n继续等待",
+      "guardButtons": [
+        {
+          "text": "",
+          "disabled": false
+        },
+        {
+          "text": "取消",
+          "disabled": false
+        },
+        {
+          "text": "继续等待",
+          "disabled": false
+        }
+      ],
+      "allHistoryRestoreButtonsLocked": true,
+      "footerCloseDisabled": true
+    },
+    "restored": [
+      {
+        "path": "v427-qa/归档/年度 计划.recovered-6078a7.txt",
+        "notice": "已从恢复点创建副本 v427-qa/归档/年度 计划.recovered-6078a7.txt（62 B）",
+        "pill": "已保存",
+        "restoreStatus": 200,
+        "view": {
+          "innerWidth": 1440,
+          "innerHeight": 900,
+          "docScrollWidth": 1440,
+          "bodyScrollWidth": 1440,
+          "scrollX": 0,
+          "scrollY": 0
+        }
+      },
+      {
+        "path": "v427-qa/归档/年度 计划.recovered-6078a7-2.txt",
+        "notice": "已从恢复点创建副本 v427-qa/归档/年度 计划.recovered-6078a7-2.txt（62 B）",
+        "statuses": [
+          200,
+          200
+        ]
+      }
+    ],
+    "dirtyConfirm": {
+      "modalCount": 2,
+      "topText": "放弃未保存的修改？\n当前文件 v427-qa/报告 终稿.txt 的修改尚未保存。确认后会放弃这些未保存的编辑，并从恢复点 v427-qa/报告 终稿.txt 创建一份新副本。原文件和其他已有文件不会被覆盖；创建后编辑器会切换到这份副本。\n取消\n放弃修改并恢复副本",
+      "focus": {
+        "tag": "BUTTON",
+        "text": "取消",
+        "ariaLabel": null,
+        "className": "btn btn-secondary btn-md",
+        "insideTop": true
+      },
+      "buttons": [
+        {
+          "text": "取消",
+          "disabled": false
+        },
+        {
+          "text": "放弃修改并恢复副本",
+          "disabled": false
+        }
+      ],
+      "discardedDraftExcluded": true,
+      "originalPreserved": true,
+      "path": "v427-qa/报告 终稿.recovered-52d3eb.txt",
+      "notice": "已从恢复点创建副本 v427-qa/报告 终稿.recovered-52d3eb.txt（78 B）",
+      "pill": "已保存"
+    },
+    "error": {
+      "message": "网络请求失败：Failed to fetch",
+      "role": "alert",
+      "tabIndex": "-1",
+      "focus": {
+        "tag": "DIV",
+        "text": "网络请求失败：Failed to fetch",
+        "ariaLabel": null,
+        "className": "form-error file-history-error",
+        "insideTop": true
+      },
+      "alertBox": {
+        "x": 339,
+        "y": 173,
+        "right": 1101,
+        "bottom": 213,
+        "width": 762,
+        "height": 39,
+        "scrollWidth": 760,
+        "clientWidth": 760,
+        "scrollHeight": 37,
+        "clientHeight": 37
+      },
+      "modalBox": {
+        "x": 315,
+        "y": 24,
+        "right": 1125,
+        "bottom": 876,
+        "width": 810,
+        "height": 852,
+        "scrollWidth": 808,
+        "clientWidth": 808,
+        "scrollHeight": 850,
+        "clientHeight": 850
+      },
+      "bodyBox": {
+        "x": 316,
+        "y": 113,
+        "right": 1124,
+        "bottom": 807,
+        "width": 808,
+        "height": 694,
+        "scrollWidth": 808,
+        "clientWidth": 808,
+        "scrollHeight": 817,
+        "clientHeight": 694
+      },
+      "bodyScrollTop": 0,
+      "restoreResponseCountAtFailure": 3,
+      "allRestoreButtonsEnabled": true,
+      "alertFullyInsideBody": true
+    },
+    "retry": {
+      "path": "v427-qa/notes/研究 笔记.recovered-a7c935.md",
+      "notice": "已从恢复点创建副本 v427-qa/notes/研究 笔记.recovered-a7c935.md（72 B）",
+      "alertStillPresent": false,
+      "status": 200,
+      "livePreserved": true
+    },
+    "mobile": {
+      "list": {
+        "view": {
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "docScrollWidth": 390,
+          "bodyScrollWidth": 390,
+          "scrollX": 0,
+          "scrollY": 0
+        },
+        "modalBox": {
+          "x": 12,
+          "y": 12,
+          "right": 378,
+          "bottom": 832,
+          "width": 366,
+          "height": 820,
+          "scrollWidth": 364,
+          "clientWidth": 364,
+          "scrollHeight": 818,
+          "clientHeight": 818
+        },
+        "summary": "共 8 个恢复点",
+        "rowsWithoutOverflow": true,
+        "restoreButtons": [
+          {
+            "path": "v427-qa/图像/样本.bin",
+            "box": {
+              "x": 45,
+              "y": 341,
+              "right": 345,
+              "bottom": 385,
+              "width": 300,
+              "height": 44,
+              "scrollWidth": 298,
+              "clientWidth": 298,
+              "scrollHeight": 42,
+              "clientHeight": 42
+            }
+          },
+          {
+            "path": "v427-qa/待删除/草稿.txt",
+            "box": {
+              "x": 45,
+              "y": 498,
+              "right": 345,
+              "bottom": 542,
+              "width": 300,
+              "height": 44,
+              "scrollWidth": 298,
+              "clientWidth": 298,
+              "scrollHeight": 42,
+              "clientHeight": 42
+            }
+          },
+          {
+            "path": "v427-qa/已归档/旧摘要.txt",
+            "box": {
+              "x": 45,
+              "y": 655,
+              "right": 345,
+              "bottom": 699,
+              "width": 300,
+              "height": 44,
+              "scrollWidth": 298,
+              "clientWidth": 298,
+              "scrollHeight": 42,
+              "clientHeight": 42
+            }
+          },
+          {
+            "path": "v427-qa/归档/年度 计划.txt",
+            "box": {
+              "x": 45,
+              "y": 812,
+              "right": 345,
+              "bottom": 856,
+              "width": 300,
+              "height": 44,
+              "scrollWidth": 298,
+              "clientWidth": 298,
+              "scrollHeight": 42,
+              "clientHeight": 42
+            }
+          },
+          {
+            "path": "v427-qa/notes/研究 笔记.md",
+            "box": {
+              "x": 45,
+              "y": 969,
+              "right": 345,
+              "bottom": 1013,
+              "width": 300,
+              "height": 44,
+              "scrollWidth": 298,
+              "clientWidth": 298,
+              "scrollHeight": 42,
+              "clientHeight": 42
+            }
+          }
+        ],
+        "allRestoreButtons44": true
+      },
+      "restoredD": {
+        "path": "v427-qa/已归档/旧摘要.recovered-5d4c9c.txt",
+        "notice": "已从恢复点创建副本 v427-qa/已归档/旧摘要.recovered-5d4c9c.txt（68 B）",
+        "pill": "已保存",
+        "view": {
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "docScrollWidth": 390,
+          "bodyScrollWidth": 390,
+          "scrollX": 0,
+          "scrollY": 0
+        }
+      },
+      "dirtyConfirm": {
+        "modalCount": 2,
+        "topText": "放弃未保存的修改？\n当前文件 v427-qa/已归档/旧摘要.recovered-5d4c9c.txt 的修改尚未保存。确认后会放弃这些未保存的编辑，并从恢复点 v427-qa/图像/样本.bin 创建一份新副本。原文件和其他已有文件不会被覆盖；创建后编辑器会切换到这份副本。\n取消\n放弃修改并恢复副本",
+        "topBox": {
+          "x": 12,
+          "y": 286,
+          "right": 378,
+          "bottom": 558,
+          "width": 366,
+          "height": 273,
+          "scrollWidth": 364,
+          "clientWidth": 364,
+          "scrollHeight": 271,
+          "clientHeight": 271
+        },
+        "view": {
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "docScrollWidth": 390,
+          "bodyScrollWidth": 390,
+          "scrollX": 0,
+          "scrollY": 0
+        },
+        "initialFocus": {
+          "tag": "BUTTON",
+          "text": "取消",
+          "ariaLabel": null,
+          "className": "btn btn-secondary btn-md",
+          "insideTop": true
+        },
+        "buttons": [
+          {
+            "text": "取消",
+            "box": {
+              "x": 147,
+              "y": 498,
+              "right": 204,
+              "bottom": 542,
+              "width": 57,
+              "height": 44,
+              "scrollWidth": 55,
+              "clientWidth": 55,
+              "scrollHeight": 42,
+              "clientHeight": 42
+            },
+            "className": "btn btn-secondary btn-md",
+            "disabled": false
+          },
+          {
+            "text": "放弃修改并恢复副本",
+            "box": {
+              "x": 212,
+              "y": 498,
+              "right": 359,
+              "bottom": 542,
+              "width": 147,
+              "height": 44,
+              "scrollWidth": 145,
+              "clientWidth": 145,
+              "scrollHeight": 42,
+              "clientHeight": 42
+            },
+            "className": "btn btn-danger btn-md",
+            "disabled": false
+          }
+        ]
+      },
+      "restoredBinary": {
+        "path": "v427-qa/图像/样本.recovered-f21efc.bin",
+        "notice": "已从恢复点创建副本 v427-qa/图像/样本.recovered-f21efc.bin（256 B）",
+        "binaryTitle": "二进制文件不支持在线预览",
+        "hasTextarea": false,
+        "pill": "已保存",
+        "view": {
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "docScrollWidth": 390,
+          "bodyScrollWidth": 390,
+          "scrollX": 0,
+          "scrollY": 0
+        },
+        "bytes": 256,
+        "sha256": "d110e6a7543464047e08d6f8bc9e1cd2ec1e87e19f6526020307adbb76fd4238"
+      }
+    }
+  },
+  "bytes": {
+    "latestOriginals": [
+      {
+        "path": "v427-qa/报告 终稿.txt",
+        "bytes": 83,
+        "sha256": "9385e90de3a332fa0c60a4b44f6abfaf2dea95558706b9b70f17dd83c100d73c",
+        "matches": true
+      },
+      {
+        "path": "v427-qa/notes/研究 笔记.md",
+        "bytes": 63,
+        "sha256": "74c26bbc140d9eff40a377e6cf846052e37e57a909485c8f0505983ec83f88be",
+        "matches": true
+      },
+      {
+        "path": "v427-qa/归档/年度 计划.txt",
+        "bytes": 59,
+        "sha256": "ce3f445781b36d9efed67ddd171f1faae588a30cfae155dc7ece8286331fbf5b",
+        "matches": true
+      },
+      {
+        "path": "v427-qa/图像/样本.bin",
+        "bytes": 256,
+        "sha256": "b4d477a77188ed7c53df3162e9c7f1d8d75d8f57996a4ceff884a6e1d0434d56",
+        "matches": true
+      }
+    ],
+    "restoredCopies": [
+      {
+        "path": "v427-qa/归档/年度 计划.recovered-6078a7.txt",
+        "bytes": 62,
+        "sha256": "47b2381a4da2a08e8889a1d20925a174db13be9c4ac36e8a5feed56bed35abb5",
+        "matches": true
+      },
+      {
+        "path": "v427-qa/归档/年度 计划.recovered-6078a7-2.txt",
+        "bytes": 62,
+        "sha256": "47b2381a4da2a08e8889a1d20925a174db13be9c4ac36e8a5feed56bed35abb5",
+        "matches": true
+      },
+      {
+        "path": "v427-qa/报告 终稿.recovered-52d3eb.txt",
+        "bytes": 78,
+        "sha256": "7bbd69294bbcda459a1a49bdbebfedaf3259219020e1f8eb5f410516b8fc393a",
+        "matches": true
+      },
+      {
+        "path": "v427-qa/notes/研究 笔记.recovered-a7c935.md",
+        "bytes": 72,
+        "sha256": "298e4eb09abf2054bfb5456dc59677b70f9862c3b0a13286ff4957e910fee2df",
+        "matches": true
+      },
+      {
+        "path": "v427-qa/已归档/旧摘要.recovered-5d4c9c.txt",
+        "bytes": 68,
+        "sha256": "6d661ac1b4bf3c48b7d3d11cd4c8a3806969c6ebc2dcd359eefc2ae309b610cb",
+        "matches": true
+      },
+      {
+        "path": "v427-qa/图像/样本.recovered-f21efc.bin",
+        "bytes": 256,
+        "sha256": "d110e6a7543464047e08d6f8bc9e1cd2ec1e87e19f6526020307adbb76fd4238",
+        "matches": true
+      }
+    ]
+  },
+  "axe": {
+    "states": {
+      "desktop.history.list": {
+        "passingRuleCount": 32,
+        "incompleteRuleCount": 0,
+        "incompleteRuleIds": [],
+        "inapplicableRuleCount": 57
+      },
+      "desktop.history.restore-guard": {
+        "passingRuleCount": 32,
+        "incompleteRuleCount": 0,
+        "incompleteRuleIds": [],
+        "inapplicableRuleCount": 57
+      },
+      "desktop.history.restored": {
+        "passingRuleCount": 38,
+        "incompleteRuleCount": 1,
+        "incompleteRuleIds": [
+          "color-contrast"
+        ],
+        "inapplicableRuleCount": 51
+      },
+      "desktop.history.dirty-confirm": {
+        "passingRuleCount": 31,
+        "incompleteRuleCount": 1,
+        "incompleteRuleIds": [
+          "color-contrast"
+        ],
+        "inapplicableRuleCount": 58
+      },
+      "desktop.history.restore-error": {
+        "passingRuleCount": 32,
+        "incompleteRuleCount": 0,
+        "incompleteRuleIds": [],
+        "inapplicableRuleCount": 57
+      },
+      "mobile.history.list": {
+        "passingRuleCount": 32,
+        "incompleteRuleCount": 1,
+        "incompleteRuleIds": [
+          "color-contrast"
+        ],
+        "inapplicableRuleCount": 57
+      },
+      "mobile.history.restored": {
+        "passingRuleCount": 38,
+        "incompleteRuleCount": 0,
+        "incompleteRuleIds": [],
+        "inapplicableRuleCount": 51
+      },
+      "mobile.history.dirty-confirm": {
+        "passingRuleCount": 32,
+        "incompleteRuleCount": 1,
+        "incompleteRuleIds": [
+          "color-contrast"
+        ],
+        "inapplicableRuleCount": 57
+      },
+      "mobile.history.restored-binary": {
+        "passingRuleCount": 38,
+        "incompleteRuleCount": 0,
+        "incompleteRuleIds": [],
+        "inapplicableRuleCount": 51
+      }
+    },
+    "violationsByState": {
+      "desktop.history.list": 0,
+      "desktop.history.restore-guard": 0,
+      "desktop.history.restored": 0,
+      "desktop.history.dirty-confirm": 0,
+      "desktop.history.restore-error": 0,
+      "mobile.history.list": 0,
+      "mobile.history.restored": 0,
+      "mobile.history.dirty-confirm": 0,
+      "mobile.history.restored-binary": 0
+    },
+    "note": "自动检查的 violations 数组均为空；尚未人工清除的 incomplete 项不计通过，也不构成 WCAG 认证。"
+  },
+  "limitations": [
+    "真实 Chrome 单机、1440×900 与 390×844 两视口；不代表所有浏览器或屏幕阅读器。",
+    "只验自建 QA 会话，未调用模型，未验证真实外部用户并发。",
+    "历史仅在服务端定义的文件变更前按上限保留；不是完整备份或版本控制，副本创建本身不新增恢复点。",
+    "网络失败由浏览器拦截模拟，不代表外部网络故障。验证中曾有旧焦点未滚动到错误提示与手机头部横向溢出，修复后完成最终26项；详见验收报告。"
+  ],
+  "screenshots": [
+    {
+      "path": "v4.27.0-history-desktop-list.png",
+      "kind": "own-fixture-ui",
+      "archived": true
+    },
+    {
+      "path": "v4.27.0-history-desktop-restoring-guard.png",
+      "kind": "own-fixture-ui",
+      "archived": true
+    },
+    {
+      "path": "v4.27.0-history-desktop-restored.png",
+      "kind": "own-fixture-ui",
+      "archived": true
+    },
+    {
+      "path": "v4.27.0-history-desktop-dirty-confirm.png",
+      "kind": "own-fixture-ui",
+      "archived": true
+    },
+    {
+      "path": "v4.27.0-history-desktop-error.png",
+      "kind": "own-fixture-ui",
+      "archived": true
+    },
+    {
+      "path": "v4.27.0-history-mobile-list.png",
+      "kind": "own-fixture-ui",
+      "archived": true
+    },
+    {
+      "path": "v4.27.0-history-mobile-restored-text.png",
+      "kind": "own-fixture-ui",
+      "archived": true
+    },
+    {
+      "path": "v4.27.0-history-mobile-dirty-confirm.png",
+      "kind": "own-fixture-ui",
+      "archived": true
+    },
+    {
+      "path": "v4.27.0-history-mobile-restored-binary.png",
+      "kind": "own-fixture-ui",
+      "archived": true
+    }
+  ]
+}

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { AlertCircle, CheckCircle2, ChevronRight, Download, FileText, Folder, FolderOpen, HardDrive, Pencil, Plus, RefreshCw, Save, Trash2, Upload } from 'lucide-react';
-import { cloudApi, consoleApi, deleteConsoleFile, downloadConsoleFile, errorMessage, moveConsoleFile, uploadConsoleFile, writeConsoleFile } from '../api';
+import { AlertCircle, CheckCircle2, ChevronRight, Download, FileText, Folder, FolderOpen, HardDrive, History, Pencil, Plus, RefreshCw, RotateCcw, Save, Trash2, Upload } from 'lucide-react';
+import { cloudApi, consoleApi, deleteConsoleFile, downloadConsoleFile, errorMessage, getConsoleFileHistory, moveConsoleFile, restoreConsoleFileHistory, uploadConsoleFile, writeConsoleFile } from '../api';
+import type { ConsoleFileHistoryEntry, ConsoleFileHistoryReason, ConsoleFileHistoryResponse } from '../api';
 import type { FileEntry, PageResponse, Session } from '../types';
 import { Button, ConfirmModal, EmptyState, Field, Modal, PageHeader, Pagination, Pill, Select, cx, useDebouncedValue, usePagedQuery } from '../components';
 import { num, timeAgo } from '../util';
@@ -14,6 +15,10 @@ function parentDirectory(filePath: string): string { const slash = filePath.last
 function normalizeUploadDir(value: string): string { return value.trim().replace(/\\/g, '/').replace(/^\/+|\/+$/g, '').replace(/\/{2,}/g, '/'); }
 
 function fileSize(n: number): string { if (n < 1024) return n + ' B'; if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB'; return (n / 1024 / 1024).toFixed(1) + ' MB'; }
+function capacitySize(n: number): string { return (n / 1024 / 1024).toFixed(n % (1024 * 1024) === 0 ? 0 : 1) + ' MiB'; }
+const HISTORY_REASON_META: Record<ConsoleFileHistoryReason, { label: string; tone: 'slate' | 'green' | 'violet' | 'amber' | 'blue' }> = {
+  write: { label: '保存前版本', tone: 'slate' }, delete: { label: '删除前版本', tone: 'amber' }, upload: { label: '上传覆盖前', tone: 'blue' }, move: { label: '移动覆盖前', tone: 'violet' }, sync: { label: '智能体写回前', tone: 'green' },
+};
 
 export default function FilesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -48,6 +53,10 @@ export default function FilesPage() {
   const [overwriteConfirmOpen, setOverwriteConfirmOpen] = useState(false);
   const [refreshConfirmOpen, setRefreshConfirmOpen] = useState(false);
   const conflictRef = useRef<HTMLDivElement>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [historyError, setHistoryError] = useState('');
+  const [historyRestoringId, setHistoryRestoringId] = useState<string | null>(null);
+  const historyErrorRef = useRef<HTMLDivElement>(null);
   const selectedPathRef = useRef(selectedPath);
   selectedPathRef.current = selectedPath;
   const [newOpen, setNewOpen] = useState(false);
@@ -58,11 +67,18 @@ export default function FilesPage() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [filter, setFilter] = useState('');
-  const [pendingSwitch, setPendingSwitch] = useState<{ kind: 'file'; path: string } | { kind: 'session'; id: string } | { kind: 'new' } | { kind: 'upload' } | { kind: 'move' } | null>(null);
+  const [pendingSwitch, setPendingSwitch] = useState<{ kind: 'file'; path: string } | { kind: 'session'; id: string } | { kind: 'new' } | { kind: 'upload' } | { kind: 'move' } | { kind: 'history'; entry: ConsoleFileHistoryEntry } | null>(null);
   const debouncedFilter = useDebouncedValue(filter.trim());
   const filesPaged = usePagedQuery<FileEntry>((page, size, signal) => sessionParam
     ? consoleApi<PageResponse<FileEntry>>('/files?session_id=' + encodeURIComponent(sessionParam) + '&page=' + page + '&page_size=' + size + (debouncedFilter ? '&q=' + encodeURIComponent(debouncedFilter) : ''), { signal })
     : Promise.resolve({ data: [], pagination: { page: 1, page_size: size, total: 0, total_pages: 1, has_previous: false, has_next: false } }), [sessionParam, debouncedFilter, epoch], 20);
+  const historyPaged = usePagedQuery<ConsoleFileHistoryEntry, ConsoleFileHistoryResponse>((page, size, signal) => historyOpen && sessionParam
+    ? getConsoleFileHistory(sessionParam, page, size, signal)
+    : Promise.resolve({ data: [], pagination: { page: 1, page_size: size, total: 0, total_pages: 1, has_previous: false, has_next: false }, retention: { max_entries: 0, max_bytes: 0, max_file_bytes: 0 } }), [sessionParam, epoch, historyOpen], 5);
+  const historyEntries = historyPaged.data.filter(entry => entry.session_id === sessionParam);
+  const historyRetention = historyPaged.response?.retention;
+  const historyLoading = historyPaged.loading && !historyPaged.response;
+  const historyAlert = historyError || historyPaged.error;
   const files = filesPaged.data;
   const filesLoading = filesPaged.loading && !filesPaged.response;
   const filingError = filesPaged.error;
@@ -82,7 +98,7 @@ export default function FilesPage() {
     if (!sessionParam || !sessions.some(s => s.id === sessionParam)) { const next = new URLSearchParams(searchParams); next.set('session', sessions[0].id); setSearchParams(next, { replace: true }); }
   }, [sessionsLoaded, sessions, sessionParam, searchParams, setSearchParams]);
 
-  useEffect(() => { setSelectedPath(''); setFile(null); setFilter(''); filesPaged.setPage(1); }, [sessionParam]);
+  useEffect(() => { setSelectedPath(''); setFile(null); setFilter(''); setHistoryOpen(false); setHistoryError(''); setHistoryRestoringId(null); filesPaged.setPage(1); }, [sessionParam]);
 
   useEffect(() => {
     if (!sessionParam || !selectedPath) { setFile(null); setEditorValue(''); setFileError(''); setFileConflict(null); return; }
@@ -92,6 +108,7 @@ export default function FilesPage() {
   }, [sessionParam, selectedPath, epoch]);
 
   useEffect(() => { if (fileConflict) conflictRef.current?.focus({ preventScroll: true }); }, [fileConflict]);
+  useEffect(() => { if (historyAlert && historyOpen) historyErrorRef.current?.focus(); }, [historyAlert, historyOpen]);
 
   const dirty = !!file && editorValue !== file.content;
   const readOnly = !!file && (file.binary || file.truncated);
@@ -117,6 +134,19 @@ export default function FilesPage() {
   function beginMove(): void { if (!file) return; setMoveFrom(file.path); setMoveTo(file.path); setMoveError(''); setMoveConflict(false); setFileNotice(''); setDownloadNotice(''); setMoveOpen(true); }
   function openMove(): void { if (!file || saving || downloading || moving) return; if (dirty) { setPendingSwitch({ kind: 'move' }); return; } beginMove(); }
   function closeMove(): void { if (moving) return; setMoveOpen(false); setMoveError(''); setMoveConflict(false); }
+  function openHistory(): void { if (!sessionParam || saving || downloading || creating || deleting || moving || uploading || reloading || historyRestoringId) return; setHistoryError(''); historyPaged.setPage(1); setHistoryOpen(true); }
+  function closeHistory(): void { if (historyRestoringId) return; setHistoryOpen(false); setHistoryError(''); }
+  function requestRestoreHistory(entry: ConsoleFileHistoryEntry): void { if (!sessionParam || historyRestoringId || historyPaged.loading || saving || downloading || creating || deleting || moving || uploading || reloading) return; setHistoryError(''); if (dirty) { setPendingSwitch({ kind: 'history', entry }); return; } void restoreHistoryNow(entry); }
+  async function restoreHistoryNow(entry: ConsoleFileHistoryEntry): Promise<void> {
+    if (!sessionParam || historyRestoringId) return;
+    setHistoryRestoringId(entry.id); setHistoryError('');
+    try {
+      const result = await restoreConsoleFileHistory(sessionParam, entry.id);
+      releaseFile(); setHistoryOpen(false); setHistoryError(''); setPendingSwitch(null); setFilter(''); filesPaged.setPage(1); filesPaged.setPageSize(filesPaged.pageSize);
+      setFileNotice('已从恢复点创建副本 ' + result.path + '（' + fileSize(result.size) + '）'); setDownloadNotice(''); setFileError(''); setFileConflict(null); setEpoch(e => e + 1); setSelectedPath(result.path);
+    } catch (e) { setHistoryError(errorMessage(e)); }
+    finally { setHistoryRestoringId(null); }
+  }
   function changeMoveTo(value: string): void { setMoveTo(value); setMoveError(''); setMoveConflict(false); }
   function closeUpload(): void { if (uploading) return; setUploadOpen(false); setUploadFile(null); setUploadError(''); setUploadConflict(false); }
   function chooseUploadFile(next: File | null): void { setUploadFile(next); setUploadConflict(false); setUploadError(next && next.size > UPLOAD_MAX_BYTES ? '文件超过 32 MiB 的单文件上传上限，请选择更小的文件。' : ''); }
@@ -126,6 +156,7 @@ export default function FilesPage() {
     if (pending.kind === 'new') { releaseFile(); if (file) setEditorValue(file.content); setNewPath(''); setNewContent(''); setNewError(''); setNewOpen(true); return; }
     if (pending.kind === 'upload') { releaseFile(); if (file) setEditorValue(file.content); beginUpload(); return; }
     if (pending.kind === 'move') { releaseFile(); if (file) { setEditorValue(file.content); beginMove(); } return; }
+    if (pending.kind === 'history') { releaseFile(); if (file) setEditorValue(file.content); void restoreHistoryNow(pending.entry); return; }
     releaseFile();
     if (pending.kind === 'file') { setFile(null); setEditorValue(''); setSelectedPath(pending.path); return; }
     setSelectedPath(''); setFile(null); setEditorValue('');
@@ -234,7 +265,7 @@ export default function FilesPage() {
   const brand = 'files-page';
   return (
     <div className={brand + ' page'}>
-      <PageHeader eyebrow="WORKSPACE" title="文件" description="浏览器里的实际工作区。智能体在 /data 中生成、修改的文件会持久保存在本机，沙箱停止后仍可查看。" actions={<><button type="button" className="btn btn-ghost btn-md" disabled={saving || creating || deleting || moving || reloading} onClick={requestRefresh}><RefreshCw size={15} /> 刷新</button><Button variant="outline" disabled={!sessionParam || saving || !!fileConflict || reloading} onClick={openUpload}><Upload size={15} aria-hidden="true" /> 上传文件</Button><Button variant="primary" disabled={!sessionParam} onClick={openNewFile}><Plus size={16} /> 新建文件</Button></>} />
+      <PageHeader eyebrow="WORKSPACE" title="文件" description="浏览器里的实际工作区。智能体在 /data 中生成、修改的文件会持久保存在本机，沙箱停止后仍可查看。" actions={<><button type="button" className="btn btn-ghost btn-md" disabled={saving || creating || deleting || moving || reloading} onClick={requestRefresh}><RefreshCw size={15} /> 刷新</button><Button variant="outline" disabled={!sessionParam || saving || downloading || creating || deleting || moving || uploading || reloading || !!historyRestoringId} onClick={openHistory} title="查看自动保留的修改前版本并创建恢复副本"><History size={15} aria-hidden="true" /> 恢复点</Button><Button variant="outline" disabled={!sessionParam || saving || !!fileConflict || reloading} onClick={openUpload}><Upload size={15} aria-hidden="true" /> 上传文件</Button><Button variant="primary" disabled={!sessionParam} onClick={openNewFile}><Plus size={16} /> 新建文件</Button></>} />
 
       {sessionsLoaded && sessions.length === 0 ? <div className="card panel"><EmptyState icon={<FolderOpen size={28} />} title="还没有可浏览的工作区" description="每个会话有独立的工作区。先创建一个会话并让它开始工作，文件会出现在这里。" action={<Link to="/sessions?new=1" className="btn btn-primary btn-md">新建会话</Link>} /></div> : (
         <div className="file-layout">
@@ -317,11 +348,36 @@ export default function FilesPage() {
           <p className="workspace-upload-note">移动只改变文件在工作区内的路径，不会修改内容。活跃终端正在使用工作区时不能移动；操作完成后，旧路径不再指向这个文件。</p>
         </div>
       </Modal>
+      <Modal open={historyOpen} onClose={closeHistory} size="lg" title="文件恢复点" subtitle={'浏览 ' + (currentSession?.title || '当前会话') + ' 自动保留的修改前版本。'} closeGuard={historyRestoringId ? { title: '正在创建恢复副本', description: '服务端正在校验快照并写入新文件，请等待这次恢复完成。', confirmLabel: '继续等待' } : undefined} footer={requestClose => <Button variant="ghost" disabled={!!historyRestoringId} onClick={() => requestClose()}>关闭</Button>}>
+        <div className="file-history">
+          <p className="file-history-intro">在保存、覆盖上传、覆盖移动、删除已有文件或智能体写回前，系统会先保留被替换或删除的旧内容；如果恢复点暂时无法写入，原文件不会被改动。未保存的草稿不包含在内，这里也不是完整备份。</p>
+          {historyAlert ? <div ref={historyErrorRef} className="form-error file-history-error" role="alert" tabIndex={-1}><AlertCircle size={15} aria-hidden="true" /> <span>{historyAlert}</span></div> : null}
+          {historyLoading ? <div className="file-history-loading-block"><span className="spinner" aria-hidden="true" /> 正在读取恢复点…</div> : !historyPaged.response && historyPaged.error ? null : <>
+            <div className="file-history-summary"><span>共 <strong>{historyPaged.pagination?.total ?? 0}</strong> 个恢复点</span>{historyPaged.loading ? <span className="file-history-refreshing" role="status"><span className="spinner" aria-hidden="true" /> 正在更新…</span> : null}</div>
+            {historyEntries.length === 0 ? <div className="file-history-empty"><span className="file-history-empty-icon" aria-hidden="true"><History size={24} /></span><strong>还没有可恢复的历史版本</strong><p>替换或删除已有文件时，系统会先保留一份修改前副本。之后可以在这里把某个旧版本恢复为一份新文件。</p></div> : <>
+              <ul className={cx('file-history-list', historyPaged.loading && 'is-loading')} aria-busy={historyPaged.loading}>
+                {historyEntries.map(entry => { const meta = HISTORY_REASON_META[entry.reason] || { label: entry.reason, tone: 'slate' as const }; return (
+                  <li key={entry.id} className="file-history-item">
+                    <div className="file-history-copy">
+                      <div className="file-history-top"><Pill tone={meta.tone}>{meta.label}</Pill><time dateTime={entry.created_at} title={new Date(entry.created_at).toLocaleString('zh-CN')}>{timeAgo(entry.created_at)}</time></div>
+                      <code className="file-history-path">{entry.path}</code>
+                      <div className="file-history-meta"><span>{fileSize(entry.size)}</span><span aria-hidden="true">·</span><span title={entry.sha256}>sha256 {entry.sha256.slice(0, 12)}…</span></div>
+                    </div>
+                    <Button variant="outline" size="sm" loading={historyRestoringId === entry.id} disabled={!!historyRestoringId || historyPaged.loading} onClick={() => requestRestoreHistory(entry)} title="创建一份新副本，不会覆盖现有文件" aria-label={'从恢复点创建副本：' + entry.path}><RotateCcw size={14} aria-hidden="true" /> 恢复副本</Button>
+                  </li>
+                ); })}
+              </ul>
+              <Pagination pagination={historyPaged.pagination} onPageChange={historyPaged.setPage} onPageSizeChange={historyPaged.setPageSize} label="恢复点分页" pageSizeOptions={[5, 10, 20]} />
+            </>}
+          </>}
+          <p className="file-history-note">恢复只会创建一份新文件，不会覆盖或删除现有内容。副本优先放在原内容所在目录；该目录不可用时放入工作区的 recovered/。{historyRetention ? <> 每个会话最多保留 <strong>{historyRetention.max_entries}</strong> 个恢复点，合计不超过 <strong>{capacitySize(historyRetention.max_bytes)}</strong>；修改前大于 <strong>{capacitySize(historyRetention.max_file_bytes)}</strong> 的文件不保留。达到上限时会先清理较旧记录。</> : null}</p>
+        </div>
+      </Modal>
       <ConfirmModal open={reloadConfirmOpen} onClose={() => setReloadConfirmOpen(false)} onConfirm={() => { setReloadConfirmOpen(false); void reloadLatestFile(); }} title="载入最新内容并丢弃本地草稿？" description={<span>将重新读取 <b>{file?.path}</b> 的最新内容并替换编辑器里尚未保存的草稿。这些本地修改会丢失，且无法恢复。</span>} confirmLabel="放弃草稿并载入" danger />
       <ConfirmModal open={overwriteConfirmOpen} onClose={() => { if (!saving) setOverwriteConfirmOpen(false); }} onConfirm={() => void saveFile(true)} title="覆盖磁盘上的最新内容？" description={<span>会用编辑器里的当前草稿完整替换 <b>{file?.path}</b> 的最新版本。其他操作在这段时间写入的内容将被覆盖，且无法恢复。</span>} confirmLabel="覆盖并保存" danger loading={saving} />
       <ConfirmModal open={refreshConfirmOpen} onClose={() => setRefreshConfirmOpen(false)} onConfirm={() => { setRefreshConfirmOpen(false); refreshNow(); }} title="放弃修改并刷新工作区？" description="刷新会载入磁盘上的最新内容，当前编辑器中尚未保存的修改会丢失，且无法恢复。" confirmLabel="放弃修改并刷新" danger />
       <ConfirmModal open={deleteOpen} onClose={() => setDeleteOpen(false)} onConfirm={() => void deleteFile()} title="删除这个文件？" description={<span>将永久删除 <b>{file?.path}</b>。这个操作不能撤销。</span>} confirmLabel="删除文件" danger loading={deleting} />
-      <ConfirmModal open={!!pendingSwitch} onClose={() => setPendingSwitch(null)} onConfirm={confirmSwitch} title="放弃未保存的修改？" description={<span>{pendingSwitch?.kind === 'file' ? <>文件 <b>{file?.path}</b> 的修改尚未保存。切换文件会丢失这些修改，且无法恢复。</> : pendingSwitch?.kind === 'new' ? <>当前文件 <b>{file?.path}</b> 的修改尚未保存。打开新建文件窗口会还原未保存的编辑。新的文件创建后会切换到新文件。</> : pendingSwitch?.kind === 'upload' ? <>当前文件 <b>{file?.path}</b> 的修改尚未保存。确认后会还原这些未保存的编辑并打开上传窗口；上传只使用随后选择的本地文件，不包含编辑器里的内容。</> : pendingSwitch?.kind === 'move' ? <>当前文件 <b>{file?.path}</b> 的修改尚未保存。确认后会还原这些未保存的编辑并打开移动窗口；移动只改变已保存文件的路径，不包含编辑器里的内容。</> : <>当前文件 <b>{file?.path}</b> 的修改尚未保存。切换工作区会丢失这些修改，且无法恢复。</>}</span>} confirmLabel={pendingSwitch?.kind === 'new' ? '放弃修改并新建' : pendingSwitch?.kind === 'upload' ? '放弃修改并上传' : pendingSwitch?.kind === 'move' ? '放弃修改并移动' : '放弃修改并切换'} danger />
+      <ConfirmModal open={!!pendingSwitch} onClose={() => setPendingSwitch(null)} onConfirm={confirmSwitch} title="放弃未保存的修改？" description={<span>{pendingSwitch?.kind === 'file' ? <>文件 <b>{file?.path}</b> 的修改尚未保存。切换文件会丢失这些修改，且无法恢复。</> : pendingSwitch?.kind === 'new' ? <>当前文件 <b>{file?.path}</b> 的修改尚未保存。打开新建文件窗口会还原未保存的编辑。新的文件创建后会切换到新文件。</> : pendingSwitch?.kind === 'upload' ? <>当前文件 <b>{file?.path}</b> 的修改尚未保存。确认后会还原这些未保存的编辑并打开上传窗口；上传只使用随后选择的本地文件，不包含编辑器里的内容。</> : pendingSwitch?.kind === 'move' ? <>当前文件 <b>{file?.path}</b> 的修改尚未保存。确认后会还原这些未保存的编辑并打开移动窗口；移动只改变已保存文件的路径，不包含编辑器里的内容。</> : pendingSwitch?.kind === 'history' ? <>当前文件 <b>{file?.path}</b> 的修改尚未保存。确认后会放弃这些未保存的编辑，并从恢复点 <b>{pendingSwitch.entry.path}</b> 创建一份新副本。原文件和其他已有文件不会被覆盖；创建后编辑器会切换到这份副本。</> : <>当前文件 <b>{file?.path}</b> 的修改尚未保存。切换工作区会丢失这些修改，且无法恢复。</>}</span>} confirmLabel={pendingSwitch?.kind === 'new' ? '放弃修改并新建' : pendingSwitch?.kind === 'upload' ? '放弃修改并上传' : pendingSwitch?.kind === 'move' ? '放弃修改并移动' : pendingSwitch?.kind === 'history' ? '放弃修改并恢复副本' : '放弃修改并切换'} danger />
     </div>
   );
 }

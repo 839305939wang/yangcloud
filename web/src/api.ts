@@ -1,3 +1,5 @@
+import type { PageResponse } from './types';
+
 export class ApiError extends Error {
   status: number; type: string; code?: string; requestId?: string;
   constructor(message: string, status = 0, type = 'network_error', code?: string, requestId?: string) {
@@ -57,6 +59,17 @@ export function uploadConsoleFile(sessionId: string, targetPath: string, file: F
 export type ConsoleMoveResult = { from: string; to: string; size: number; overwritten: boolean; session_id: string };
 export function moveConsoleFile(sessionId: string, from: string, to: string, overwrite = false): Promise<ConsoleMoveResult> {
   return consoleApi<ConsoleMoveResult>('/files/move', { method: 'POST', body: { session_id: sessionId, from, to, overwrite } });
+}
+
+export type ConsoleFileHistoryReason = 'write' | 'delete' | 'upload' | 'move' | 'sync';
+export type ConsoleFileHistoryEntry = { id: string; session_id: string; path: string; size: number; sha256: string; reason: ConsoleFileHistoryReason; created_at: string; mode: number };
+export type ConsoleFileHistoryResponse = PageResponse<ConsoleFileHistoryEntry> & { retention: { max_entries: number; max_bytes: number; max_file_bytes: number } };
+export type ConsoleFileHistoryRestoreResult = { path: string; size: number; revision: string; history_id: string; session_id: string };
+export function getConsoleFileHistory(sessionId: string, page: number, pageSize: number, signal?: AbortSignal): Promise<ConsoleFileHistoryResponse> {
+  return consoleApi<ConsoleFileHistoryResponse>('/files/history?session_id=' + encodeURIComponent(sessionId) + '&page=' + page + '&page_size=' + pageSize, { signal });
+}
+export function restoreConsoleFileHistory(sessionId: string, historyId: string): Promise<ConsoleFileHistoryRestoreResult> {
+  return consoleApi<ConsoleFileHistoryRestoreResult>('/files/history/restore', { method: 'POST', body: { session_id: sessionId, history_id: historyId } });
 }
 
 export type ConsoleDownloadResult = { filename: string; bytes: number; items: number | null };

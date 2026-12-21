@@ -4,6 +4,7 @@ import path from 'node:path';
 import { AppError } from './util.ts';
 import { resolveWorkspacePath } from './sandbox.ts';
 import { WORKSPACE_DOWNLOAD_MAX_BYTES } from './workspace-download.ts';
+import { captureExistingWorkspaceFile } from './workspace-file-history.ts';
 
 /** Console uploads use the same bound as complete downloads and land in the published host mirror. */
 export const WORKSPACE_UPLOAD_MAX_BYTES = WORKSPACE_DOWNLOAD_MAX_BYTES;
@@ -36,6 +37,8 @@ export function uploadWorkspaceFile(sessionId: string, input: string, content: U
   if (existing && !opts.overwrite) throw new AppError(409, '目标位置已有同名文件：' + rel + '。请确认是否覆盖。', { type: 'conflict_error', code: 'file_exists' });
   try { fs.mkdirSync(path.dirname(abs), { recursive: true }); }
   catch (cause: any) { if (cause?.code === 'ENOTDIR' || cause?.code === 'EEXIST') throw new AppError(400, '目标目录无效：它的上级路径不是目录。', { code: 'invalid_path' }); throw cause; }
+  // Keep the bytes that an explicit overwrite is about to replace. A failed capture refuses the upload.
+  if (existing) captureExistingWorkspaceFile(sessionId, abs, rel, 'upload');
   const temporary = path.join(path.dirname(abs), '.yangcloud-upload-' + crypto.randomUUID() + '.tmp');
   let renamed = false;
   try {

@@ -1,6 +1,6 @@
 # Sessions 参考
 
-> 基线 v4.2.0 · 2026-12-20 · 本页覆盖 Session 的创建、查询、更新、取消、归档、删除、状态机、预算与用量字段，以及控制台终端与 turn 的互斥关系。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [事件与流式](./api-events-and-streaming.md) · [会话可靠性](../guide/session-reliability.md) · [Agent 参考](./api-agents.md)。
+> 基线 v4.8.0 · 2026-12-21 · 本页覆盖 Session 的创建、查询、更新、取消、归档、删除、状态机、预算与用量字段，以及控制台终端与 turn 的互斥关系。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [事件与流式](./api-events-and-streaming.md) · [会话可靠性](../guide/session-reliability.md) · [Agent 参考](./api-agents.md)。
 
 Session 是对话与执行的历史容器：它绑定一枚冻结的 Agent 快照、一个 Environment、可选的记忆库和预算。用户消息不是直接打到 Session 上的孤立接口，而是以事件写入（`POST /sessions/:id/events`），由后台 Runner 在每会话 Docker 沙箱中执行成 turn。本页只描述 Session 资源本身；事件的输入、历史分页、SSE 与运行时错误细节见 [事件与流式](./api-events-and-streaming.md)。实现见 `server/src/routes/cloud/sessions.ts`、`server/src/services/session-service.ts`、`server/src/serialize.ts` 与 `server/src/runner.ts`。
 
@@ -51,6 +51,7 @@ curl -s -X POST -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/sessions
 | `archived_at` | string \| null | 归档时间，未归档为 `null` |
 | `created_at` / `updated_at` | string | ISO 8601 UTC；消息入队、turn 状态变更、更新字段、归档都会刷新 `updated_at` |
 | `usage` | object | 用量快照 `{model_credits, sandbox_runtime_credits, tool_credits, total_credits}`，见 §6 |
+| `sandbox` | object | **v4.8.0** 沙箱生命周期只读投影，见 §2.4；不是资源调度 API，也不替代终端或事件历史 |
 | `stop_reason` | object \| null | 最近一次结束的原因，形如 `{"type":"end_turn"}`；未运行过为 `null`（见 §4.3） |
 | `memory_store_id` | string \| null | 绑定的主记忆库 ID（`memstore_…`），未绑定为 `null` |
 | `budget` | object \| null | 形如 `{"type":"limit","max_credit_cost":"5.00"}`，未设置为 `null`，见 §6 |
@@ -102,6 +103,14 @@ curl -s -X POST -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/sessions
 | `active_seconds_raw` | 未取整的 `active_seconds` 累计秒数 |
 
 `_ui` 可能随控制台演进；程序应读取 §2 的顶层字段。
+
+### 2.4 `sandbox` 生命周期投影（v4.8.0）
+
+创建、读取、更新、归档与列表使用的 `sessionPublic` 新增 `sandbox` 对象：`{state, idle_since, idle_deadline, idle_ttl_ms, recycled_at, recycle_count}`。它是宿主对持久状态与当前条件的展示，非独立配置接口；`state` 优先级为 `deleted` → `archived` → 有活跃 turn（`status=running/rescheduling`）时 `running` → 持久内部 `recycled` → 内部 `running` → `not_started`（旧行 NULL）。`idle_since` 只在干净空闲的运行容器存在时返回；`idle_deadline` 仅在有效 TTL > 0 且时间可解析时给出，否则 `null`。`idle_ttl_ms` 是当前有效 TTL，`recycled_at` 与 `recycle_count` 保留最近回收和累计次数（未回收则空/0）。
+
+独立空闲时间超过 TTL 时，自有实例清扫可只移除容器并保留宿主投影、named 卷、会话与历史；下一次消息或终端透明复活。忙碌 turn、终端租约、归档/删或同步中的权威标记均可阻止自动回收。响应不暴露内部容器名/锁/标记；没有新的公开恢复/回收动作端点。
+
+状态转换另外写普通事件账本：`session.sandbox_recycled` payload `{recycled_at, recycle_count, idle_since}`；`session.sandbox_revived` payload `{revived_at, recycled_at, recycle_count, duration_ms}`。只有 recycled→running 的 ensure 才记复活，普通 ensure、轮询和重复调用不追加。它们是会话历史事件，不是 Webhook 事件类型；事件分页与 SSE 仍走原有路由。详见[沙箱生命周期](../architecture/sandbox-lifecycle.md)、[ADR-0032](../decisions/0032-sandbox-recycle-revive.md)与[配置参考](./configuration.md)。
 
 ## 3. 创建：`POST /sessions`
 

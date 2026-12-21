@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Clock, Coins, Cpu, Folder } from 'lucide-react';
+import { ArrowUpRight, Box, Clock, Coins, Cpu, Folder } from 'lucide-react';
 import type { Session } from '../../types';
 import { useApp } from '../../store';
-import { credits, duration, tokens } from '../../util';
+import { credits, duration, formatDateTime, tokens } from '../../util';
 import { stopLabel } from './sessionModel';
 
 export default function SessionAside({ session }: { session: Session }) {
@@ -14,6 +14,17 @@ export default function SessionAside({ session }: { session: Session }) {
   const budgetMax = session.budget && session.budget.max_credit_cost != null ? Number(session.budget.max_credit_cost) : null;
   const usedPct = budgetMax && budgetMax > 0 ? Math.min(100, (Number(usage.total_credits || 0) / budgetMax) * 100) : 0;
   const stop = stopLabel(session.stop_reason);
+  const sandbox = session.sandbox;
+  const sandboxState = sandbox?.state || 'not_started';
+  const sandboxLabel = archived || sandboxState === 'archived' ? '已归档'
+    : sandboxState === 'deleted' ? '已删除'
+    : sandboxState === 'recycled' ? '已回收 · 等待按需恢复'
+    : sandboxState === 'running' ? (status === 'idle' ? (sandbox?.idle_since ? '运行中 · 空闲计时' : '运行中 · 收尾中') : '运行中 · 正在使用')
+    : '尚未启动 · 首次使用时创建';
+  const sandboxNote = archived || sandboxState === 'archived' ? '归档会话不会复活；已保存的工作区文件与会话记录仍被保留。'
+    : sandboxState === 'recycled' ? '已释放沙箱容器；工作区文件与会话记录已保留。下一条消息或打开终端时会自动复活，并从持久工作区继续。'
+    : sandboxState === 'running' ? '空闲达到设定时长后自动回收容器，权威工作区与历史记录保留；下一条消息或打开终端时自动复活。'
+    : '尚未占用沙箱容器。首次发送消息或打开终端时按需创建。';
   return (
         <aside className="session-aside" aria-label="会话用量与信息">
           <section className="aside-card">
@@ -38,6 +49,18 @@ export default function SessionAside({ session }: { session: Session }) {
               {stop ? <div><span>结束原因</span><b>{stop}</b></div> : null}
             </div>
             <div className="aside-note">模型按实际 token 目录成本结算，沙箱空闲时不计费。</div>
+          </section>
+
+          <section className="aside-card sandbox-lifecycle" data-sandbox-state={sandboxState} aria-label="沙箱生命周期">
+            <div className="aside-card-title"><Box size={15} /> 沙箱生命周期</div>
+            <div className="sandbox-state-line"><span className={'sandbox-state-dot state-' + sandboxState} aria-hidden="true" /><b>{sandboxLabel}</b></div>
+            <div className="kv-list">
+              {sandboxState === 'running' && sandbox?.idle_since && sandbox.idle_deadline && sandbox.idle_ttl_ms > 0 ? <div><span>最早可回收</span><b>{formatDateTime(sandbox.idle_deadline)}</b></div> : null}
+              {sandbox?.idle_ttl_ms === 0 && !archived ? <div><span>空闲自动回收</span><b>已关闭</b></div> : null}
+              {sandbox && sandbox.recycle_count > 0 ? <div><span>累计回收</span><b>{sandbox.recycle_count} 次</b></div> : null}
+              {sandbox && sandbox.recycle_count > 0 && sandbox.recycled_at ? <div><span>最近回收</span><b>{formatDateTime(sandbox.recycled_at)}</b></div> : null}
+            </div>
+            <p className="aside-note">{sandboxNote}</p>
           </section>
 
           <section className="aside-card">

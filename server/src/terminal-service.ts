@@ -10,7 +10,7 @@ import { all, get, run, tx } from './db.ts';
 import { AppError, now, rid } from './util.ts';
 import { resolveSession, type ConsoleSession } from './auth.ts';
 import { runWithContext } from './tenant.ts';
-import { ensureSandbox, sandboxName, sandboxVolumeExists, syncHostToSandbox, syncSandboxToHost, markSandboxVolumeAuthoritative, clearSandboxVolumeAuthoritative } from './sandbox.ts';
+import { ensureSandbox, sandboxName, sandboxVolumeExists, syncHostToSandbox, syncSandboxToHost, markSandboxVolumeAuthoritative, clearSandboxVolumeAuthoritative, markSandboxIdle, withSandboxLifecycleLock } from './sandbox.ts';
 import { prepareSandboxEnvironment, killToolProcesses } from './environment-bootstrap.ts';
 import { reapStaleSandboxProcesses } from './runtime-supervisor.ts';
 
@@ -121,6 +121,9 @@ function acquireTerminalLease(principal: ConsoleSession, sessionId: string, cols
     const limit = parseMaxActiveTerminals(process.env.YANGCLOUD_MAX_ACTIVE_TERMINALS);
     const active = Number(get<any>('SELECT COUNT(*) AS n FROM terminal_sessions WHERE status IN ' + TERMINAL_STATES)?.n || 0);
     if (active >= limit) throw new AppError(503, '控制台终端并发名额已满（' + active + '/' + limit + '）。请关闭暂不使用的终端后再试。', { code: 'terminal_capacity_reached' });
+    // Same lifecycle lock as the turn claim/reclaim path: this starting lease blocks the janitor
+    // until it is closed, and the idle timer stops before the terminal can become an owner.
+    run('UPDATE sessions SET sandbox_idle_since = NULL WHERE id = ?', sessionId);
     const id = rid('term');
     run("INSERT INTO terminal_sessions (id, workspace_id, session_id, user_id, auth_session_id, status, cols, rows, started_at) VALUES (?,?,?,?,?, 'starting', ?, ?, ?)", id, principal.workspace_id, sessionId, principal.user_id, principal.auth_id, cols, rows, now());
     return id;
@@ -134,6 +137,17 @@ function writeHttpReject(socket: Duplex, status: number, code: string, message: 
     const labels: Record<number, string> = { 400: 'Bad Request', 401: 'Unauthorized', 403: 'Forbidden', 404: 'Not Found', 409: 'Conflict', 429: 'Too Many Requests', 503: 'Service Unavailable' };
     if (socket.writable) socket.write('HTTP/1.1 ' + status + ' ' + (labels[status] || 'Error') + '\r\nConnection: close\r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: ' + Buffer.byteLength(body) + '\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\n\r\n' + body);
   } catch { /* the socket may already be gone */ } finally { try { socket.destroy(); } catch {} }
+}
+
+/** A lease is created only after an async lifecycle-lock wait. If the client vanished during that
+ * wait, no TerminalConnection exists to run cleanup, so close the never-started audit row and
+ * release the session for both idle reclaim and any queued turn. */
+function closeUnstartedLease(leaseId: string, sessionId: string, reason: string): void {
+  try {
+    run("UPDATE terminal_sessions SET status = 'closed', close_reason = ?, closed_at = ?, workspace_synced = 0, error_message = ? WHERE id = ? AND status = 'starting'", reason, now(), '终端连接在升级完成前关闭，没有启动 PTY，也未取得工作区所有权。', leaseId);
+  } catch (e: any) { console.warn('[terminal] pending lease close warning:', String(e?.message || e)); }
+  try { markSandboxIdle(sessionId); } catch (e: any) { console.warn('[terminal] pending lease idle warning:', String(e?.message || e)); }
+  try { void import('./runner.ts').then(r => r.scheduleRunner(sessionId)).catch(() => {}); } catch {}
 }
 
 function clampInt(value: number, min: number, max: number): number { return Math.max(min, Math.min(max, Math.trunc(value))); }
@@ -392,6 +406,9 @@ class TerminalConnection {
       run("UPDATE terminal_sessions SET status = 'closed', close_reason = ?, bytes_in = ?, bytes_out = ?, cols = ?, rows = ?, closed_at = ?, workspace_synced = ?, error_code = ?, error_message = ? WHERE id = ? AND status IN " + TERMINAL_STATES,
         info.reason, this.bytesIn, this.bytesOut, this.cols, this.rows, now(), synced ? 1 : 0, errorCode || null, errorMessage ? errorMessage.slice(0, 1000) : null, this.leaseId);
     } catch (e: any) { console.error('[terminal] final audit update failed lease=' + this.leaseId + ': ' + String(e?.message || e)); }
+    // The lease is now closed. The conditional SQL starts an idle window only for a clean,
+    // published workspace with no active turn; a retained authority marker still blocks it.
+    try { markSandboxIdle(this.sessionId); } catch (e: any) { console.warn('[terminal] idle timer warning:', String(e?.message || e)); }
     const err = this.finalError(closedInfo);
     if (err) { this.send({ type: 'error', code: err.code, message: err.message }); console.warn('[terminal] closed session=' + this.sessionId + ' reason=' + info.reason + ' code=' + err.code); }
     this.send({ type: 'closed', reason: info.reason, workspace_synced: synced, bytes_in: this.bytesIn, bytes_out: this.bytesOut, ...(this.exitInfo ? { exit_code: this.exitInfo.exitCode, ...(this.exitInfo.signal !== undefined ? { signal: this.exitInfo.signal } : {}) } : {}), ...(err ? { error: err } : {}) });
@@ -416,7 +433,7 @@ const terminalConnections = new Map<string, TerminalConnection>();
 let attachedServer: http.Server | null = null; let wss: WebSocketServer | null = null; let acceptingTerminals = true;
 let upgradeListener: ((req: any, socket: Duplex, head: Buffer) => void) | null = null;
 
-function handleUpgrade(req: any, socket: Duplex, head: Buffer): void {
+async function handleUpgrade(req: any, socket: Duplex, head: Buffer): Promise<void> {
   const rawUrl = String(req.url || '/');
   let url: URL; try { url = new URL(rawUrl, 'http://localhost'); } catch { writeHttpReject(socket, 400, 'invalid_request', 'WebSocket 升级请求地址无效。'); return; }
   const match = /^\/api\/console\/sessions\/([^/]+)\/terminal$/.exec(url.pathname);
@@ -436,21 +453,27 @@ function handleUpgrade(req: any, socket: Duplex, head: Buffer): void {
   let leaseId = '';
   try {
     const auth = principal;
-    runWithContext({ workspaceId: auth.workspace_id, userId: auth.user_id, role: auth.role as any, auth: 'session', sessionId: auth.auth_id }, () => {
-      leaseId = acquireTerminalLease(auth, sessionId, cols, rows);
+    await withSandboxLifecycleLock(sessionId, () => {
+      runWithContext({ workspaceId: auth.workspace_id, userId: auth.user_id, role: auth.role as any, auth: 'session', sessionId: auth.auth_id }, () => {
+        leaseId = acquireTerminalLease(auth, sessionId, cols, rows);
+      });
     });
   } catch (e: any) {
     const status = e instanceof AppError ? e.status : 500; const code = e instanceof AppError && e.code ? e.code : 'terminal_open_failed'; const message = e instanceof AppError ? e.message : '无法建立控制台终端。';
     writeHttpReject(socket, status, code, message); return;
   }
-  if (!wss) { try { run("UPDATE terminal_sessions SET status = 'closed', close_reason = 'server_shutting_down', closed_at = ? WHERE id = ?", now(), leaseId); } catch {} writeHttpReject(socket, 503, 'server_shutting_down', '控制台终端服务尚未就绪。'); return; }
+  // The lifecycle wait deliberately yields to Docker removal/adoption. A browser can disappear
+  // during that window, before ws has attached its socket listeners. Never hand a dead socket to
+  // handleUpgrade: it could leave a 'starting' lease forever and block reclaim and queued turns.
+  if (socket.destroyed || !socket.writable) { closeUnstartedLease(leaseId, sessionId, 'client_closed_before_upgrade'); return; }
+  if (!wss) { closeUnstartedLease(leaseId, sessionId, 'server_shutting_down'); writeHttpReject(socket, 503, 'server_shutting_down', '控制台终端服务尚未就绪。'); return; }
   try {
     wss.handleUpgrade(req, socket, head, (ws) => {
       const conn = new TerminalConnection(ws, principal as ConsoleSession, leaseId, sessionId, cols, rows);
       terminalConnections.set(leaseId, conn); conn.start();
     });
   } catch (e: any) {
-    try { run("UPDATE terminal_sessions SET status = 'closed', close_reason = 'start_failed', closed_at = ? WHERE id = ?", now(), leaseId); } catch {}
+    closeUnstartedLease(leaseId, sessionId, 'start_failed');
     writeHttpReject(socket, 500, 'terminal_open_failed', '无法升级 WebSocket 终端连接。');
   }
 }
@@ -461,7 +484,17 @@ export function attachTerminalUpgrade(server: http.Server): void {
   acceptingTerminals = true;
   attachedServer = server;
   wss = new WebSocketServer({ noServer: true, maxPayload: TERMINAL_MAX_PAYLOAD_BYTES, perMessageDeflate: false, clientTracking: false });
-  upgradeListener = (req: any, socket: Duplex, head: Buffer) => handleUpgrade(req, socket, head);
+  upgradeListener = (req: any, socket: Duplex, head: Buffer) => {
+    // Until ws attaches its own error handler, a reset during the lifecycle wait would otherwise
+    // be an unhandled socket error. The no-op listener is removed as soon as the async handler
+    // settles; ws keeps its own listener after a successful upgrade.
+    const pendingSocketError = () => {};
+    socket.once('error', pendingSocketError);
+    void handleUpgrade(req, socket, head).catch((e: any) => {
+      console.warn('[terminal] upgrade handler failed:', String(e?.message || e));
+      if (!socket.destroyed) writeHttpReject(socket, 500, 'terminal_open_failed', '无法建立控制台终端。');
+    }).finally(() => { try { socket.off('error', pendingSocketError); } catch {} });
+  };
   server.on('upgrade', upgradeListener);
 }
 

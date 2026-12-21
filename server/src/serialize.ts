@@ -4,6 +4,22 @@ import { parseJson } from './util.ts';
 function J(v:any,fb:any){ if(typeof v==='string') return parseJson(v,fb); return v ?? fb; }
 import { getModelInfo } from './model-catalog.ts';
 import { publicSkillView, type SkillRow } from './services/skill-service.ts';
+import { sandboxIdleTtlMs } from './sandbox.ts';
+
+export function sandboxLifecyclePublic(s: any): any {
+  const ttl = sandboxIdleTtlMs();
+  let state = 'not_started';
+  if (s.deleted_at) state = 'deleted';
+  else if (s.archived_at) state = 'archived';
+  else if (s.status === 'running' || s.status === 'rescheduling') state = 'running';
+  else if (s.sandbox_state === 'recycled') state = 'recycled';
+  else if (s.sandbox_state === 'running') state = 'running';
+  // The idle clock exists only while the session is truly idle. A live turn or terminal hides it.
+  const idleSince = state === 'running' && s.status === 'idle' ? (s.sandbox_idle_since || null) : null;
+  let idleDeadline: string | null = null;
+  if (idleSince && ttl > 0) { const parsed = Date.parse(idleSince); if (Number.isFinite(parsed)) idleDeadline = new Date(parsed + ttl).toISOString(); }
+  return { state, idle_since: idleSince, idle_deadline: idleDeadline, idle_ttl_ms: ttl, recycled_at: s.sandbox_recycled_at || null, recycle_count: Number(s.sandbox_recycle_count || 0) };
+}
 
 export function agentToolset(tools: any): any[] {
   const t = parseJson(tools, []);
@@ -47,6 +63,7 @@ export function sessionPublic(s: any): any {
     environment_variables: J(s.environment_variables, {}), archived_at: s.archived_at || null,
     created_at: s.created_at, updated_at: s.updated_at,
     usage: { model_credits: Number(s.model_credits || 0), sandbox_runtime_credits: Number(s.sandbox_runtime_credits || 0), tool_credits: J(s.tool_credits, {}), total_credits: Number(s.total_credits || 0) },
+    sandbox: sandboxLifecyclePublic(s),
     // Console presentation extras; not required for API clients.
     stop_reason: parseJson(s.stop_reason, null), memory_store_id: s.memory_store_id || null,
     budget: parseJson(s.budget, null), last_message_at: s.last_message_at || null, input_tokens: s.input_tokens || 0, output_tokens: s.output_tokens || 0,

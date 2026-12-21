@@ -199,6 +199,12 @@ function migrate(): void {
   // v2.7: non-null while the named sandbox volume is authoritative and has not been safely published
   // to the canonical host mirror. Cleared before a host-to-sandbox copy, set after that copy completes.
   ensureColumn('sessions', 'workspace_authoritative_at', 'TEXT');
+  // v4.8: nullable lifecycle state for pre-existing rows. The startup sweep adopts live idle
+  // containers; 'recycled' is set only after the container is removed, never for a marked volume.
+  ensureColumn('sessions', 'sandbox_state', 'TEXT');
+  ensureColumn('sessions', 'sandbox_idle_since', 'TEXT');
+  ensureColumn('sessions', 'sandbox_recycled_at', 'TEXT');
+  ensureColumn('sessions', 'sandbox_recycle_count', 'INTEGER NOT NULL DEFAULT 0');
   ensureColumn('sessions', 'model_credits', 'REAL NOT NULL DEFAULT 0');
   ensureColumn('sessions', 'sandbox_runtime_credits', 'REAL NOT NULL DEFAULT 0');
   ensureColumn('sessions', 'tool_credits', "TEXT NOT NULL DEFAULT '{}'");

@@ -1,10 +1,19 @@
 # 路线与边界：已做到什么、还不是什么
 
-> 2026-12-21 · v4.7.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
+> 2026-12-21 · v4.8.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
 
-**当前定位：v4.7.0 在已交付的可选公网 FRP HTTPS 入口上，补齐 macOS 当前用户图形登录会话的自我恢复与只读体检。** 三个用户级 LaunchAgent 让 Docker → 本地 YangCloud 健康与安全姿态 → 自有 frpc → 公网同版本按顺序就绪；登录与之后每 60 秒运行自检，保留最近一次状态，失败可见并用 doctor 非零退出。它不重启 Docker、不删容器/卷/数据、不接管其他进程，不是未登录的 root 物理开机服务、HA 或长期告警；Docker 未运行的打开分支仅有模拟测试，本轮没有物理重启或停 Docker 真机验收。工程及真实数据已经迁到非受保护 canonical 目录 `~/YangCloud/yangcloud`，桌面旧路径为符号链接，安装前拒绝受保护运行目录，未关闭 SIP/TCC。v4.6.0 的 Caddy 公网 TLS 与 WSS+mTLS 控制隧道、关闭注册/Secure Cookie/HSTS 保持不变；v4.5.0 的只读进程内架构透视、v4.4.0 的未保存保护与本地文字草稿、v4.3.0 的 AI 提示词辅助仍保留。早期 §1.2 只写 v4.2 tailnet 路径，不能当作 v4.7 禁止公网入口或未配置登录自启动的事实。
+**当前定位（v4.8.0，2026-12-21）：在 v4.7.0 本地登录自启动与可选公网 FRP HTTPS 入口之上，补齐空闲沙箱容器的时间阈值自动回收和下一次使用的透明复活。** 默认空闲 TTL 30 分钟（`YANGCLOUD_SANDBOX_IDLE_TTL_MS=0` 关闭，正值截断 1 秒–30 天）、清扫间隔 60 秒（`YANGCLOUD_SANDBOX_SWEEP_MS` 正 250 ms–1 小时）；只在单主实例内把无活跃 turn、终端租约和同步权威标记的自有会话容器 `docker rm -f`，保留宿主权威投影、named `/data` 卷、历史/附件。下一消息或终端透明建新容器续用原工作区，并写一次回收/复活事件；`session.sandbox` DTO 与侧栏生命周期卡展示状态。旧 v4.7.0 的登录期恢复/doctor、v4.6.0 公网隧道、v4.5.0 进程内架构透视、v4.4.0 未保存保护/本地草稿、v4.3.0 提示词辅助等仍保留；本页旧的小节标为历史不全重复。
 
-### 1.0 v4.7.0 本地登录期自启动与分层自检边界（当前）
+**v4.7.0 当时定位（历史）**：在已交付的可选公网 FRP HTTPS 入口上，补齐 macOS 当前用户图形登录会话的自我恢复与只读体检。 三个用户级 LaunchAgent 让 Docker → 本地 YangCloud 健康与安全姿态 → 自有 frpc → 公网同版本按顺序就绪；登录与之后每 60 秒运行自检，保留最近一次状态，失败可见并用 doctor 非零退出。它不重启 Docker、不删容器/卷/数据、不接管其他进程，不是未登录的 root 物理开机服务、HA 或长期告警；Docker 未运行的打开分支仅有模拟测试，本轮没有物理重启或停 Docker 真机验收。工程及真实数据已经迁到非受保护 canonical 目录 `~/YangCloud/yangcloud`，桌面旧路径为符号链接，安装前拒绝受保护运行目录，未关闭 SIP/TCC。v4.6.0 的 Caddy 公网 TLS 与 WSS+mTLS 控制隧道、关闭注册/Secure Cookie/HSTS 保持不变；v4.5.0 的只读进程内架构透视、v4.4.0 的未保存保护与本地文字草稿、v4.3.0 的 AI 提示词辅助仍保留。早期 §1.2 只写 v4.2 tailnet 路径，不能当作 v4.7 禁止公网入口或未配置登录自启动的事实。
+
+### 1.0 v4.8.0 空闲沙箱回收与按需复活边界（当前）
+
+- **时间阈值而非资源压力调度**：只按会话干净空闲的持续时间触发；默认 30 分钟，`YANGCLOUD_SANDBOX_IDLE_TTL_MS=0` 关闭自动回收，有效正值截断 1 秒–30 天。到期前不回收；`YANGCLOUD_SANDBOX_SWEEP_MS` 仅决定扫描周期（默认 60 秒，250 ms–1 小时，非法/非正回退），不改变资格。没有按内存/CPU/卷占用逐出、全局容量配额/LRU、卷/附件自动清理、快照/迁移或立即手动回收端点。容器回收不保证释放所有磁盘占用，named volume 仍占盘。
+- **忙时保护、数据权威与失败**：只有 `status=idle`、内部 `sandbox_state=running`、未归档/软删、无 `workspace_authoritative_at`、无 queued/running turn、无 starting/active 终端的行才可计时或回收。领取 turn/终端租约清计时、干净收尾重新开表；同会话短锁内重查条件并 CAS 提交。锁只覆盖短状态转换，不覆盖整个 turn/终端/模型循环；单进程内存锁不是分布式共识，停机时无清扫，双主进程共享库/实例标签不是支持模式。清扫只操作本安装 `SANDBOX_INSTANCE` 标签的自有 `yc-sbx-<sid>`；外部已不存在容器以 Docker No such 收敛，其他 rm 错误只留待下次重试。
+- **只删容器，原数据保留；透明复活**：`recycled` 后宿主 `data/workspaces/<sid>/` 与 named `yc-vol-<sid>` 不删，下一消息/终端 `ensureSandbox` 建替换容器并按原同步/权威协议读取；回收计数递增、最近回收时间保留，回收后下一次 ensure 只对 recycled→running 写一条 `session.sandbox_revived`、次数不增。普通首次 ensure 不写复活事件。没有自动重发导致回收前的消息，也不会自动恢复用户已经删除的会话/卷。已归档/删除容器原清理策略不变，本机制不新增卷删除/恢复留档。
+- **真实性与发布验收边界**：新增 `pnpm test:lifecycle` 5 项（真实 Docker Runtime 脚本 Gateway、临时目录、自有标签），最终 `pnpm verify` **164 项通过** = Contract 29+Skill 9+Runtime 15+Lifecycle 5+Media 5+Terminal 2+Remote 1+FRP 32+LocalBoot 40+Prompt 9+Draft 10+Architecture 7；136 模块/0 环/0 违规、Vite 1918 modules。隔离 live 以 TTL 20 秒/清扫 300 ms 用真实 server/终端 PTY/Docker/Chrome：到期后宿主与 named volume 原字节仍在，约 20.229 秒观察到回收、再开终端透明复活新容器读回 `YC_V48_PERSISTED`、回收/复活事件各 1、关闭后再计时；1440×900 与 390×844 无外层溢出，axe violations 空但 color-contrast incomplete 5/6 未判定，不当通过。新增 4 原始证据（3 PNG+1 JSON），总 148=49 PNG+52 JPEG+47 JSON（另 README）。本轮没有新增真实供应商模型推理、全量 Chrome 组合/读屏认证或破坏性生产验收；不证明模型质量、SLA 或高可用。
+
+### 1.0 v4.7.0 本地登录期自启动与分层自检边界（历史）
 
 - **登录期而非物理开机阶段**：`com.yangcloud.boot` 是 `RunAtLoad=true`、`StartInterval=60` 的当前用户 LaunchAgent，`com.yangcloud.server` 由它按序加载并由 launchd 在异常退出时托管；已有 `com.yangcloud.frpc` 继续唯一。它们只在 macOS 用户图形登录会话运行，不服务未登录的登录界面，不做 root LaunchDaemon、自动登录、systemd/Windows 支持或远程配置分发。有限等待及失败阶段只能报告/恢复顺序，不是长稳 SLA。
 - **小权限、可逆、保留真实运行态**：助手只用 Node 内置模块及系统自带 `launchctl`/`open`/Docker CLI；安装前拒绝 Desktop/Documents/Downloads/Mobile Documents/CloudStorage 的真实路径，实际工程与数据迁到 canonical 非受保护 `~/YangCloud/yangcloud`、旧桌面路径仅符号链接，不靠关 SIP/改 TCC。只有 `enable` 主动启动/加载自有标签，`install`只写校验 plist，`uninstall`只动两个自有标签/文件，不删数据、卷、Docker、frp 或日志；不嵌入/打印 provider key、令牌、Cookie、私钥。
@@ -18,6 +27,7 @@
 
 | 域 | 可用能力 | 验证范围 |
 |---|---|---|
+| 空闲沙箱回收与复活（v4.8.0） | 默认 30 分钟空闲 TTL（0 关闭）、60 秒清扫；单会话短锁+CAS、忙时/权威标记排除，仅移除自有容器并保留宿主投影与 named 卷；下一消息/终端透明复活，DTO 与 UI 生命周期卡、持久回收/复活事件 | 5 项真实 Docker 隔离测试（总164）、136 模块/0 环/0 违规；隔离 live TTL20s/清扫300ms、真实终端与 Chrome 两视口、axe violations 空但 incomplete 未判定。无真实模型调用、无内存压力/卷 GC/分布式协调，详见 §1.0 |
 | 本地登录自启动（v4.7） | macOS 当前用户图形登录期三个自有 launchd 标签：Docker→本地 YangCloud 健康与加固→frpc→公网同版本、失败可复查、最近状态；实际迁出受保护桌面 | 40 项自动检查、真实 LaunchAgent 冷启/周期恢复与最终 doctor；未验物理重启、未登录 LaunchDaemon、Docker 实停、跨平台、HA 或持久告警 |
 | 架构透视（v4.5） | `/architecture` 观测控制台→API→编排→Runtime→网关→服务商及工具/工作区/调度/Webhook 的真实调用路径；七类信号、节点透视、流线动画、60 桶节律与三类排行、会话轨迹、可分页/筛选/搜索的调用流水；尊重 reduced-motion 与键盘操作 | 7 项带界元数据/投影单测 + 合同认证/窗口/隔离；真实生产 15 分钟快照 34 完成/8 节点/7 边/1 轨迹（一个代表 Flash 回合+验收 HTTP）；Chrome 桌面 23/23、手机 24/24，axe violations 0、incomplete 不当通过。仅内存、无持久 APM/告警/导出/跨进程、非账单；单一模型/两视口 |
 | 未保存工作保护（v4.4） | 共享 data-router 离开守卫与原生 beforeunload 第二层，非路由动作显式确认，Modal 关闭守卫独立确认；会话 Composer 按作用域本地保存纯文字（每段≤200,000 字符、每作用域最新 20 段）、250 ms 防抖、SPA 卸载冲刷、恢复与保存状态、失败警告并清旧草稿 | 纯 codec 10 项纳入 verify；最终构建真实 Chrome 两视口草稿各 21/21、守卫各 55/55，含真实重载恢复、立即 SPA 离开冲刷、配额失败、原生对话框与重新登录；四态 axe violations 0 但 contrast incomplete 不当通过。无服务端草稿/自动保存；不保证强制崩溃、未到保存时机、隐私加密或跨标签同步 |

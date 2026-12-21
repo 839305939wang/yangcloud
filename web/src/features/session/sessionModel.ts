@@ -4,7 +4,7 @@ import { extractText } from '../../util';
 export const EVENT_TYPES = [
   'user.message', 'user.interrupt', 'user.tool_confirmation', 'user.tool_result', 'user.custom_tool_result', 'user.define_outcome', 'system.message',
   'agent.message', 'agent.thinking', 'agent.tool_use', 'agent.tool_result', 'agent.mcp_tool_use', 'agent.mcp_tool_result', 'agent.custom_tool_use', 'agent.thread_context_compacted', 'agent.thread_message_sent', 'agent.thread_message_received', 'agent.artifact_delivered',
-  'session.status_running', 'session.status_idle', 'session.status_rescheduled', 'session.status_terminated', 'session.error', 'session.usage', 'session.updated', 'session.deleted',
+  'session.status_running', 'session.status_idle', 'session.status_rescheduled', 'session.status_terminated', 'session.error', 'session.usage', 'session.updated', 'session.deleted', 'session.sandbox_recycled', 'session.sandbox_revived',
   'session.thread_created', 'session.thread_status_running', 'session.thread_status_rescheduled', 'session.thread_status_idle', 'session.thread_status_terminated', 'session.thread_status_idle',
   'span.model_request_start', 'span.model_request_end', 'span.outcome_evaluation_start', 'span.outcome_evaluation_ongoing', 'span.outcome_evaluation_end'
 ];

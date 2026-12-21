@@ -1,6 +1,6 @@
 {
   "name": "yangcloud",
-  "version": "4.7.0",
+  "version": "4.8.0",
   "private": true,
   "type": "module",
   "description": "YangCloud — a local-first managed cloud agents platform",
@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx tests/contract.test.ts && tsx tests/skills.test.ts",
     "test:runtime": "tsx tests/runtime.test.ts",
+    "test:lifecycle": "tsx tests/sandbox-lifecycle.test.ts",
     "test:media": "tsx tests/media.test.ts",
     "test:terminal": "tsx tests/terminal.test.ts",
     "test:remote": "tsx tests/remote-access.test.ts",
@@ -22,7 +23,7 @@
     "test:architecture": "tsx tests/architecture.test.ts",
     "sandbox": "bash sandbox/build.sh",
     "arch": "node scripts/check-architecture.mjs",
-    "verify": "pnpm typecheck && pnpm test && pnpm test:runtime && pnpm test:media && pnpm test:terminal && pnpm test:remote && pnpm test:frp && pnpm test:local-boot && pnpm test:prompt && pnpm test:draft && pnpm test:architecture && pnpm arch && pnpm build",
+    "verify": "pnpm typecheck && pnpm test && pnpm test:runtime && pnpm test:lifecycle && pnpm test:media && pnpm test:terminal && pnpm test:remote && pnpm test:frp && pnpm test:local-boot && pnpm test:prompt && pnpm test:draft && pnpm test:architecture && pnpm arch && pnpm build",
     "docs:diagrams": "node scripts/render-docs-diagrams.mjs",
     "docs:check": "node scripts/check-docs.mjs",
     "test:local-boot": "tsx tests/local-boot.test.ts"

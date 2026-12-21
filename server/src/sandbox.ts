@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { DATA_DIR, WORKSPACES_DIR, get, run } from './db.ts';
+import { DATA_DIR, WORKSPACES_DIR, all, get, run } from './db.ts';
+import { appendEvent } from './events.ts';
 import { AppError, sleep, now } from './util.ts';
 
 const pexec = promisify(execFile);
@@ -15,6 +16,40 @@ export const LEGACY_SANDBOX_WORKDIR = '/workspace';
 // database/workspace root so an isolated test or second instance can never remove another
 // installation's live session containers.
 export const SANDBOX_INSTANCE = createHash('sha256').update(path.resolve(DATA_DIR)).digest('hex').slice(0, 16);
+
+export const SANDBOX_IDLE_TTL_DEFAULT_MS = 30 * 60_000;
+export const SANDBOX_IDLE_TTL_MIN_MS = 1000;
+export const SANDBOX_IDLE_TTL_MAX_MS = 30 * 24 * 60 * 60_000;
+export const SANDBOX_SWEEP_DEFAULT_MS = 60_000;
+export const SANDBOX_SWEEP_MIN_MS = 250;
+export const SANDBOX_SWEEP_MAX_MS = 3_600_000;
+
+/** 0 disables automatic idle reclaim; positive values are clamped to a safe one-second…thirty-day range. */
+export function sandboxIdleTtlMs(): number {
+  const raw = process.env.YANGCLOUD_SANDBOX_IDLE_TTL_MS;
+  if (raw === undefined || raw.trim() === '') return SANDBOX_IDLE_TTL_DEFAULT_MS;
+  const n = Number(raw); if (!Number.isFinite(n) || n < 0) return SANDBOX_IDLE_TTL_DEFAULT_MS;
+  if (n === 0) return 0;
+  return Math.max(SANDBOX_IDLE_TTL_MIN_MS, Math.min(SANDBOX_IDLE_TTL_MAX_MS, Math.floor(n)));
+}
+export function sandboxSweepIntervalMs(): number {
+  const raw = process.env.YANGCLOUD_SANDBOX_SWEEP_MS;
+  if (raw === undefined || raw.trim() === '') return SANDBOX_SWEEP_DEFAULT_MS;
+  const n = Number(raw); if (!Number.isFinite(n) || n <= 0) return SANDBOX_SWEEP_DEFAULT_MS;
+  return Math.max(SANDBOX_SWEEP_MIN_MS, Math.min(SANDBOX_SWEEP_MAX_MS, Math.floor(n)));
+}
+
+// Serialises only short lifecycle transitions (claim, ensure, reclaim) for one session. A full turn or
+// terminal connection is never held under this lock. The SQL guards remain the source of eligibility.
+const lifecycleTails = new Map<string, Promise<void>>();
+export function withSandboxLifecycleLock<T>(sessionId: string, fn: () => Promise<T> | T): Promise<T> {
+  const previous = lifecycleTails.get(sessionId) || Promise.resolve();
+  const result = previous.catch(() => {}).then(fn);
+  const tail = result.then(() => undefined, () => undefined);
+  lifecycleTails.set(sessionId, tail);
+  void tail.finally(() => { if (lifecycleTails.get(sessionId) === tail) lifecycleTails.delete(sessionId); });
+  return result;
+}
 
 export type SandboxInfo = { session_id: string; container: string; status: 'running' | 'stopped' | 'missing' | 'unavailable'; runtime: string; image: string };
 
@@ -102,8 +137,6 @@ export async function getSandboxInfo(sessionId: string): Promise<SandboxInfo> {
   } catch { return { session_id: sessionId, container: sandboxName(sessionId), status: 'missing', runtime: process.env.YANGCLOUD_SANDBOX_RUNTIME || 'Docker', image }; }
 }
 
-const starts = new Map<string, Promise<void>>();
-
 export async function sandboxVolumeExists(sessionId: string): Promise<boolean> {
   return dockerQuiet(['volume', 'inspect', sandboxVolumeName(sessionId)], 10000);
 }
@@ -112,12 +145,17 @@ export async function sandboxVolumeExists(sessionId: string): Promise<boolean> {
  * untouched, including when a replacement container is started for an old revision, so the caller can
  * publish the sandbox's latest files before any host-to-sandbox copy. */
 export async function ensureSandbox(sessionId: string, options: { preserveExistingData?: boolean; syncOnStart?: boolean } = {}): Promise<SandboxInfo> {
-  const existing = starts.get(sessionId); if (existing) await existing;
-  else {
-    const p = startSandbox(sessionId, !!options.preserveExistingData, options.syncOnStart !== false).finally(() => starts.delete(sessionId));
-    starts.set(sessionId, p); await p;
-  }
-  return getSandboxInfo(sessionId);
+  return withSandboxLifecycleLock(sessionId, async () => {
+    const before = get<any>('SELECT sandbox_state, sandbox_recycled_at, sandbox_recycle_count, archived_at, deleted_at FROM sessions WHERE id = ?', sessionId);
+    const wasRecycled = before?.sandbox_state === 'recycled' && !before.archived_at && !before.deleted_at;
+    const revivalStarted = Date.now();
+    await startSandbox(sessionId, !!options.preserveExistingData, options.syncOnStart !== false);
+    if (before && !before.archived_at && !before.deleted_at) {
+      run("UPDATE sessions SET sandbox_state = 'running', sandbox_idle_since = NULL WHERE id = ? AND archived_at IS NULL AND deleted_at IS NULL", sessionId);
+      if (wasRecycled) appendEvent(sessionId, 'session.sandbox_revived', { revived_at: now(), recycled_at: before.sandbox_recycled_at || null, recycle_count: Number(before.sandbox_recycle_count || 0), duration_ms: Date.now() - revivalStarted });
+    }
+    return getSandboxInfo(sessionId);
+  });
 }
 
 async function startSandbox(sessionId: string, preserveExistingData = false, syncOnStart = true): Promise<void> {
@@ -151,6 +189,9 @@ async function startSandbox(sessionId: string, preserveExistingData = false, syn
   await sleep(150);
   const chk = await docker(['inspect', '--format', '{{.State.Running}}', name], 10000);
   if (chk.stdout.trim() !== 'true') throw new AppError(503, '沙箱容器已创建但未能运行。请检查 Docker Desktop 后重试。', { code: 'sandbox_unavailable' });
+  // Track the container as soon as it exists. Even if a later copy or setup step fails, an idle
+  // window (or the normal next ensure) can now account for it; archived/deleted rows stay retired.
+  run("UPDATE sessions SET sandbox_state = 'running', sandbox_idle_since = NULL WHERE id = ? AND archived_at IS NULL AND deleted_at IS NULL", sessionId);
   // Legacy tools may still say /workspace. Keep it as an alias to the canonical /data workdir.
   await docker(['exec', '--user', '0:0', name, 'sh', '-c', 'rm -rf /workspace && ln -s /data /workspace'], 10000);
   if (!preserveExistingData && syncOnStart) await syncHostToSandbox(sessionId, name);
@@ -158,6 +199,72 @@ async function startSandbox(sessionId: string, preserveExistingData = false, syn
 
 export async function removeSandbox(sessionId: string): Promise<void> { await dockerQuiet(['rm', '-f', sandboxName(sessionId)]); }
 export async function stopSandbox(sessionId: string): Promise<void> { await dockerQuiet(['stop', '-t', '2', sandboxName(sessionId)]); }
+
+/** Begin (or leave) the idle window only when no turn, terminal, or unsynced volume owns /data. */
+export function markSandboxIdle(sessionId: string): boolean {
+  const r = run("UPDATE sessions SET sandbox_idle_since = ? WHERE id = ? AND status = 'idle' AND sandbox_state = 'running' AND sandbox_idle_since IS NULL AND archived_at IS NULL AND deleted_at IS NULL AND workspace_authoritative_at IS NULL AND NOT EXISTS (SELECT 1 FROM turns WHERE turns.session_id = sessions.id AND turns.status IN ('queued','running')) AND NOT EXISTS (SELECT 1 FROM terminal_sessions WHERE terminal_sessions.session_id = sessions.id AND terminal_sessions.status IN ('starting','active'))", now(), sessionId);
+  return r.changes > 0;
+}
+
+const RECLAIMABLE_IDLE_WHERE = "s.status = 'idle' AND s.sandbox_state = 'running' AND s.sandbox_idle_since IS NOT NULL AND s.archived_at IS NULL AND s.deleted_at IS NULL AND s.workspace_authoritative_at IS NULL AND NOT EXISTS (SELECT 1 FROM turns t WHERE t.session_id = s.id AND t.status IN ('queued','running')) AND NOT EXISTS (SELECT 1 FROM terminal_sessions ts WHERE ts.session_id = s.id AND ts.status IN ('starting','active'))";
+
+/** Reclaim only the idle container. The canonical host mirror and the named /data volume are never deleted. */
+export async function reclaimIdleSandboxes(): Promise<{ candidates: number; reclaimed: number }> {
+  const ttl = sandboxIdleTtlMs(); if (ttl === 0) return { candidates: 0, reclaimed: 0 };
+  const cutoff = new Date(Date.now() - ttl).toISOString();
+  const candidates = all<any>('SELECT s.id FROM sessions s WHERE ' + RECLAIMABLE_IDLE_WHERE + ' AND s.sandbox_idle_since <= ?', cutoff);
+  let reclaimed = 0;
+  for (const candidate of candidates) {
+    await withSandboxLifecycleLock(candidate.id, async () => {
+      const s = get<any>('SELECT s.sandbox_idle_since, s.sandbox_recycle_count FROM sessions s WHERE s.id = ? AND ' + RECLAIMABLE_IDLE_WHERE + ' AND s.sandbox_idle_since <= ?', candidate.id, cutoff);
+      if (!s) return;
+      let containerRemoved = false;
+      try {
+        await docker(['rm', '-f', sandboxName(candidate.id)], 60000);
+        containerRemoved = true;
+      } catch (error: any) {
+        // An operator may already have removed the container. Reconcile that absence as a successful
+        // reclaim instead of leaving a permanently stuck idle timer; daemon errors still remain retryable.
+        const detail = String(error?.stderr || error?.message || '');
+        if (/No such (container|object)/i.test(detail)) containerRemoved = true;
+      }
+      if (!containerRemoved) {
+        console.warn('[sandbox] idle reclaim could not remove container for session=' + candidate.id + '; it remains eligible for the next sweep');
+        return;
+      }
+      const recycledAt = now(); const recycleCount = Number(s.sandbox_recycle_count || 0) + 1;
+      const changed = run("UPDATE sessions SET sandbox_state = 'recycled', sandbox_idle_since = NULL, sandbox_recycled_at = ?, sandbox_recycle_count = ? WHERE id = ? AND status = 'idle' AND sandbox_state = 'running' AND sandbox_idle_since = ? AND archived_at IS NULL AND deleted_at IS NULL AND workspace_authoritative_at IS NULL", recycledAt, recycleCount, candidate.id, s.sandbox_idle_since);
+      if (!changed.changes) return;
+      reclaimed++;
+      appendEvent(candidate.id, 'session.sandbox_recycled', { recycled_at: recycledAt, recycle_count: recycleCount, idle_since: s.sandbox_idle_since });
+      console.log('[sandbox] idle container reclaimed session=' + candidate.id + ' recycle_count=' + recycleCount);
+    });
+  }
+  return { candidates: candidates.length, reclaimed };
+}
+
+/** Startup/upgrade bridge: adopt existing idle containers (pre-v4.8 rows have no lifecycle state) and
+ * resume timers interrupted by a host crash. It only looks at this installation's labeled containers. */
+async function resumeIdleSandboxesFromDocker(): Promise<void> {
+  try {
+    const r = await docker(['ps', '--filter', 'label=yangcloud.sandbox=1', '--filter', 'label=yangcloud.instance=' + SANDBOX_INSTANCE, '--format', '{{.Names}}']);
+    for (const name of r.stdout.split('\n').map(s => s.trim()).filter(Boolean)) {
+      const sid = name.replace(/^yc-sbx-/, '');
+      const s = get<any>('SELECT id FROM sessions WHERE id = ? AND status = ? AND archived_at IS NULL AND deleted_at IS NULL AND workspace_authoritative_at IS NULL', sid, 'idle');
+      if (!s) continue;
+      run("UPDATE sessions SET sandbox_state = 'running' WHERE id = ? AND sandbox_state IS NULL AND status = 'idle' AND archived_at IS NULL AND deleted_at IS NULL", sid);
+      markSandboxIdle(sid);
+    }
+  } catch { /* Docker is optional until the first turn. */ }
+}
+
+/** One bounded maintenance sweep: remove retired or tenantless containers, adopt legacy idle
+ * containers, then reclaim only containers whose complete idle predicate still holds inside the lock. */
+export async function sweepIdleSandboxes(): Promise<{ candidates: number; reclaimed: number }> {
+  await cleanupOrphanSandboxes();
+  await resumeIdleSandboxesFromDocker();
+  return reclaimIdleSandboxes();
+}
 
 /** Remove containers for archived/deleted sessions, or sessions whose tenant row no longer exists. */
 export async function cleanupOrphanSandboxes(): Promise<void> {

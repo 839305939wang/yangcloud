@@ -1,6 +1,6 @@
 # 测试策略
 
-> 2026-12-21 · v4.7.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
+> 2026-12-21 · v4.8.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
 
 ![发布与质量循环：版本演进、自动门槛、真实场景验收与证据留档](../diagrams/12-release-quality-loop.png)
 
@@ -21,11 +21,12 @@
 | 架构透视（v4.5） | `pnpm test:architecture` = `tsx tests/architecture.test.ts`（纳入 `pnpm verify`） | **7 项**有界内存元数据、真实等待、元数据白名单、环/活跃淘汰、取消/TTL/64 工作区 LRU、模型调用只读投影/排行/桶/租户隔离；另有合同认证/窗口/隔离校验。隔离临时 DB、脚本化 fixture 或显式时钟，不调用真实模型 | 不验证持久历史、跨进程追踪、浏览器端到端或 APM；incomplete 不计通过；真实生产拓扑与 Chrome 交互另记 §3.6 |
 | 公网 FRP 入口（v4.6） | `pnpm test:frp` = `tsx tests/frp-access.test.ts`（纳入 `pnpm verify`） | **32 项**：origin/参数与帮助退出码、输出脱敏、本地姿态/权限的失败关闭、launchctl 状态解析及 enable/disable 拒绝/执行正负例、远端验收必要项。夹具或模拟系统调用，不调用真实模型、不访问外网 | 不自动部署远端 Caddy/frps、不验证证书轮换或任意网络；当前 Mac/VPS 的真机演练与 live HTTPS 单列 §3.7 |
 | 本地登录自启动与自检（v4.7） | `pnpm test:local-boot` = `tsx tests/local-boot.test.ts`（纳入 `pnpm verify`） | **40 项**：受保护目录的解析/前缀假阳性与首装拒绝不写 plist、自有绝对路径与无秘密输出、Docker 未运行只请求打开并等待的注入调用、分层等待/失败关闭与最近状态摘要、launchctl 状态解析。纯逻辑与夹具，不调用真实模型或停止任何 Docker/生产服务 | 不等于物理重启、Docker 实停恢复、未登录 LaunchDaemon 或多平台；当前 Mac 的真机 boot 顺序/周期演练与 doctor 另见 §3.8 |
+| 沙箱空闲回收与复活（v4.8） | `pnpm test:lifecycle` = `tsx tests/sandbox-lifecycle.test.ts`（纳入 `pnpm verify`） | **5 项**：TTL/清扫默认、禁用、clamp 与 DTO 优先级；真实 Docker 两轮脚本化 Runtime 的回收后续写、宿主原字节与 named volume 保留、回收/复活事件；忙碌/终端/权威标记/归档 guard 与 janitor/claim 竞态；旧运行容器由本实例标签接管计时；外部缺失容器的 No such 收敛。全部临时数据目录+自有实例标签，不调用付费模型 | 只按时间阈值，不验证内存/容量压力淘汰、卷自动 GC、多主进程协调、跨机共享、所有 Docker 错误注入、真实供应商模型或全量 Chrome 组合 |
 | 真实验收 | 独立会话、浏览器、终端记录，见验收报告与证据 | **v2.8 live：真实生产 UI 上传 1 张 PNG、持久显示，两轮真实模型：先识别图中内容，再仅凭历史图回答位置问题（第二轮无工具）；10 次模型调用/0.60 credits/56 事件。** 仅代表 OpenCode Go `deepseek-v4.1-flash`，非逐模型视觉基准。v2.7 live：同步中断真实 SIGKILL 恢复与 limit=2 三会话有界并发；v2.6 live：真实 SIGKILL 宿主进程后的卷抢救/断点续跑；v2.5 live：cloud Environment 装包/脚本/重建；v2.4 live：容器 Runtime 技能与文件；v2.3/v2.2 历史 | 不是每次提交都跑真实模型；只覆盖代表模型与场景；预算/用量按实跑快照 |
 | 界面/可访问性 | 真实浏览器、多视口 CDP 测量、axe-core 4.10.2 | 页面加载、视口溢出、组合框、焦点与结构性问题 | `incomplete` 不等于通过；v4.0.0 另以本机 Chrome 对上线构建在 1440×900 与 390×844 各跑 19 路由自有品牌/可见 DOM/标题/外链审计（旧品牌与外链 0、运行问题 0），仅两视口且不是 CI；未做人工读屏员全流程、跨浏览器全矩阵、v2.6 后端改动未新增 UI 版式 |
 | 文档可维护 | `pnpm docs:check` | 相对链接、可达性、围栏、图示 manifest/SVG/PNG、疑似密钥、归档标记 | 不验证论述或图片语义正确；需人工复核版本事实 |
 
-**提交前一次 `pnpm verify`，文档改动另跑 `pnpm docs:check`。** `verify` 当前顺序为 typecheck → test（29 契约 + 9 Skill）→ test:runtime（15）→ test:media（5）→ test:terminal（2）→ test:remote（1）→ test:frp（32）→ test:local-boot（40）→ test:prompt（9）→ test:draft（10）→ test:architecture（7）→ arch → build；合计 **159 项自动测试**。v4.7 本地自启动专项 40 项不花模型额度、不停止 Docker；v4.6 公网 FRP 32 项、v4.4 草稿十项与 v4.5 架构七项仍纳入门槛，真实机器/浏览器/公网验收另列。
+**提交前一次 `pnpm verify`，文档改动另跑 `pnpm docs:check`。** `verify` 当前顺序为 typecheck → test（29 契约 + 9 Skill）→ test:runtime（15）→ test:lifecycle（5）→ test:media（5）→ test:terminal（2）→ test:remote（1）→ test:frp（32）→ test:local-boot（40）→ test:prompt（9）→ test:draft（10）→ test:architecture（7）→ arch → build；合计 **164 项自动测试**。v4.8 lifecycle 5 项真实 Docker 隔离测试不调用模型；v4.7 本地自启动专项 40 项不花模型额度、不停止 Docker；v4.6 公网 FRP 32 项、v4.4 草稿十项与 v4.5 架构七项仍纳入门槛，真实机器/浏览器/公网验收另列。
 
 ## 2. 自动覆盖明细
 
@@ -109,6 +110,10 @@
 
 `pnpm test:local-boot`（`tests/local-boot.test.ts`）覆盖仅用 Node 内置模块的 `scripts/local-boot.mjs`：受保护目录真实路径判断（Desktop/Documents/Downloads/Mobile Documents/CloudStorage 及名字只是前缀相似的允许目录）；首装拒绝时不创建/修改 plist、标签归属校验；server 与 boot plist 的绝对 Node/入口、有界等待、无 provider key/Cookie/frpc 秘密；Docker 已运行时只探测、未运行时只请求打开并等待的外部调用注入分支；顺序等待、失败关闭、最近状态字段和人类/JSON doctor 摘要。它不启动真实 Docker、不 stop 容器、不请求供应商模型，也不把注入分支当作真机 Docker 重启；本机实际 LaunchAgent 演练与最终 doctor 见 `3.8。
 
+### 2.11 五项沙箱空闲回收与复活（v4.8 新增）
+
+`pnpm test:lifecycle`（`tests/sandbox-lifecycle.test.ts`）使用独立 `mkdtemp` 数据目录、无效 provider key、本安装实例标签与真实 Docker，不碰生产库/容器/卷：① TTL 默认 30 分钟、有效正值 floor/clamp、恰好 0 禁用，sweep 默认 60 秒、非法或非正值回退、正 clamp，DTO 的 deleted/archived/busy/recycled/running/not_started 优先级与计时；② 两轮真实 Runtime（脚本化 Gateway）第一轮 Write 后投影到宿主、手工 markIdle/age 后清扫只删容器，named volume 原始读取与宿主文件都保留，第二轮新容器 Read 旧文件并写续跑标记，事件/计数恰一次；③ 新计时、TTL0、活跃 turn、权威 marker、queued turn 行、活跃 terminal 行、归档/软删候选不回收，并验 janitor 先落回收后 claim 的 ensure 复活、claim 先赢后清扫跳过两个方向；④ v4.7 遗留 NULL 状态的运行容器由本实例标签接管并开始计时；⑤ 外部手工移除容器时 Docker No such container/object 被当作消失收敛，不误记成其他 Docker 错误。用例名称、逐断言与 docker 结果见验收报告；真实终端的独立 Chrome/终端 live 属 §3.9。
+
 ## 3. 真实验收证据与规则
 
 - **v4.5 架构透视 live 与真实 Chrome（历史）**：见 §3.6；所有真实调用只代表所列代表模型与验收窗口，不能由拓扑节点推断全部模型质量或持久审计。
@@ -165,11 +170,17 @@ axe-core 4.10.2 初测发现两处通用 `div` 图例带 `aria-label` 缺角色�
 
 最终 v4.6.0 构建的 5 份脱敏 JSON：最终 [doctor 通过](../evidence/v4.6.0-frp-cli-doctor-final.json) `healthy:true`；[真实 disable 演练](../evidence/v4.6.0-frp-cli-disable-drill.json) 停自有 LaunchAgent 后公网健康为 HTTP 502 而本机仍 200；[错误端口 enable 拒绝](../evidence/v4.6.0-frp-cli-enable-refusal.json) 在启动前失败关闭；[正确 enable 演练](../evidence/v4.6.0-frp-cli-enable-drill.json) 恢复自有代理；[公网 live 验收](../evidence/v4.6.0-frp-live-acceptance-v460.json) 10 步 12 项布尔检查全部通过、`failed:[]`，覆盖实际登录 Secure Cookie 属性、bootstrap、架构页/API、既有会话列表、SSE `: connected` 和注销后 401，且 `cookie_not_recorded:true`。这些是远程接入与登录层的真实请求验收，**本轮没有新增真实模型回合或浏览器自动化截图**，不把 v4.5 的 Chrome 结果冒作 v4.6；公网只有一个入口，受第三方 DNS、云主机、Caddy、FRP 与本机网络影响。
 
-### 3.8 v4.7.0 登录期 LaunchAgent 恢复：真实冷启与周期自愈（当前）
+### 3.8 v4.7.0 登录期 LaunchAgent 恢复：真实冷启与周期自愈（历史）
 
 最终生产 `doctor` 的脱敏输出 [v4.7.0-local-boot-doctor.json](../evidence/v4.7.0-local-boot-doctor.json) 显示 `ok:true,healthy:true`、12 项检查为真，含 Docker 就绪、三个自有 LaunchAgent/健康/加固/同版本公网/FRP 脱敏报告/运行目录允许。[登录期冷恢复演练](../evidence/v4.7.0-login-recovery-drill.json) 在下线 boot/server/frpc 并确认本地不可连与公网 502 后，只 `bootstrap` boot agent 即按依赖顺序恢复至本地与公网 200 `v4.7.0`，约 3.7 秒，无手工服务重启命令。[周期恢复演练](../evidence/v4.7.0-periodic-recovery-drill.json) 仅下线 server，Launcher 的 60 秒周期在约 46.4 秒观察到新的 `source:"launchd"`、`healthy:true` 状态并恢复，无人工 `enable`。工程实际迁移到 canonical 非受保护 `~/YangCloud/yangcloud`，安装前拒绝桌面等受保护位置，旧路径只为符号链接；不靠关闭 SIP/TCC。
 
 这些是当前 Mac 的单用户图形登录会话真实受控演练：**没有物理重启 Mac、没有退出 Docker Desktop 或停 Docker daemon、没有新增模型调用/Chrome 验收**。Docker 未运行时的 `open` 分支只有模拟外部调用测试，不能证明真实冷启动；也无 HA、远程告警、跨平台、未登录 LaunchDaemon。详见 [ADR-0031](../decisions/0031-local-login-bootstrap.md)、[运维手册](../operations/local-autostart.md)与[验收报告 `0](../verification/acceptance-report.md)。
+
+### 3.9 v4.8.0 空闲回收、按需复活：真实 Docker + 终端 + Chrome 验收（当前）
+
+最终隔离 live 证据 [v4.8.0-lifecycle-live.json](../evidence/v4.8.0-lifecycle-live.json) 的 `config.idleTtlMs:20000`、`sweepMs:300`，`checks` 全 pass、`errors:[]`、`completed:true`，`finishedAt:"2026-12-21T03:31:57.622Z"`。真实 server、独立临时数据目录与自有标签 Docker 上，通过真实终端以 uid1000/cwd `/data` 写文件，显式断开拿到 `reason:"user_disconnected",workspace_synced:true` 回执并确认宿主投影。TTL 前断言 timer/deadline；约 20.229 秒后观察到 `state:"recycled"`、timer 空、count 1、容器移除，宿主文件仍在、named volume 原始读取内容仍是 `YC_V48_PERSISTED`。随后经真实终端透明建新容器（新 id），读回同一文件；`recycle_count` 仍为 1，回收与复活事件各自恰 1 条；终端关闭后再次开始计时。实时状态并非只凭截图：每个转换的 DTO 与事件来自 API，操作来自真实终端 PTY 与浏览器。
+
+1440×900 桌面与 390×844 回收卡截图、复活桌面图归档为 [回收桌面](../evidence/v4.8.0-lifecycle-recycled-desktop.png)、[回收手机](../evidence/v4.8.0-lifecycle-recycled-mobile.png)、[复活桌面](../evidence/v4.8.0-lifecycle-revived-desktop.png)。两种状态副标题、累计次数、回收/复活前计时文案正确，外层 `horizontalOverflow:false`、运行时 errors 空；axe-core 两个状态的 `violations:[]`、`passes:38`，但 `incomplete` 是 color-contrast serious 5/6 节点，**未人工判定，不当通过**。live 只覆盖本机这两视口、当前 Chrome、本实例标签与临时数据；它不证明真实模型回复质量、跨机协调或所有失败路径。测试 Scripted Gateway 而非付费模型，本轮无新增模型调用；生产发布只做健康/版本检查，不向生产会话写入回收测试。
 
 ## 4. 自动校验的边界
 

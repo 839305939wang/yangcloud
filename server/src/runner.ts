@@ -13,7 +13,7 @@ import { planTurnRecovery } from './turn-checkpoint.ts';
 import { waitForTasksWithGrace } from './shutdown-grace.ts';
 import { ConcurrencyGate, parseConcurrencyLimit } from './concurrency-gate.ts';
 import { getAttachment, attachmentBytes, materializeAttachments, MAX_IMAGES_PER_MESSAGE, MAX_TOTAL_IMAGE_BYTES } from './attachments.ts';
-import { workspaceDir } from './sandbox.ts';
+import { markSandboxIdle, withSandboxLifecycleLock, workspaceDir } from './sandbox.ts';
 import { hasActiveTerminal } from './terminal-service.ts';
 import { beginArchitectureCall, cancelArchitectureTurn, type ArchitectureHandle } from './telemetry/architecture.ts';
 
@@ -265,17 +265,24 @@ async function runTurn(turn: any): Promise<void> {
   const session = get<any>('SELECT * FROM sessions WHERE id = ?', turn.session_id);
   if (!session) { run("UPDATE turns SET status = 'failed', error = 'session missing', ended_at = ? WHERE id = ?", now(), turn.id); return; }
   // The console terminal and Agent turns are mutually exclusive owners of /data. A turn that was
-  // queued concurrently stays queued; closing the terminal schedules it again.
-  if (hasActiveTerminal(session.id)) return;
+  // queued concurrently stays queued; closing the terminal schedules it again. Claiming and the
+  // idle-reclaim decision share one lifecycle lock: either the janitor removes the idle container
+  // first (this claim then revives it), or clearing the idle timer here makes reclaim ineligible.
   const t0 = now();
-  run("UPDATE turns SET status = 'running', attempts = attempts + 1, started_at = COALESCE(started_at, ?) WHERE id = ? AND status = 'queued'", t0, turn.id);
-  const claimed = get<any>('SELECT * FROM turns WHERE id = ?', turn.id);
-  if (!claimed || claimed.status !== 'running') return;
-  const startedAt = Date.parse(claimed.started_at || t0);
-  const ac = new AbortController(); controllers.set(session.id, ac);
-  run("UPDATE sessions SET status = 'running', updated_at = ? WHERE id = ?", now(), session.id);
-  appendEvent(session.id, 'session.status_running', {}, { turnId: turn.id });
-  emitSessionStatusWebhook(session.id, 'session.status_running');
+  const claim = await withSandboxLifecycleLock(session.id, () => {
+    if (hasActiveTerminal(session.id)) return null;
+    run("UPDATE turns SET status = 'running', attempts = attempts + 1, started_at = COALESCE(started_at, ?) WHERE id = ? AND status = 'queued'", t0, turn.id);
+    const claimed = get<any>('SELECT * FROM turns WHERE id = ?', turn.id);
+    if (!claimed || claimed.status !== 'running') return null;
+    const startedAt = Date.parse(claimed.started_at || t0);
+    const ac = new AbortController(); controllers.set(session.id, ac);
+    run("UPDATE sessions SET status = 'running', sandbox_idle_since = NULL, updated_at = ? WHERE id = ?", now(), session.id);
+    appendEvent(session.id, 'session.status_running', {}, { turnId: turn.id });
+    emitSessionStatusWebhook(session.id, 'session.status_running');
+    return { startedAt, ac };
+  });
+  if (!claim) return;
+  const { startedAt, ac } = claim;
 
   const agent = parseJson(session.agent_snapshot, null) || get<any>('SELECT * FROM agents WHERE id = ? AND workspace_id = ?', session.agent_id, session.workspace_id) || {};
   const info = getModelInfo(session.model || agent.model || '');
@@ -418,6 +425,9 @@ async function runTurn(turn: any): Promise<void> {
       run('UPDATE turns SET status = ?, error = ?, ended_at = ? WHERE id = ?', stop === 'cancelled' ? 'cancelled' : failed ? 'failed' : 'completed', failure || null, now(), turn.id);
       const activeSecs = Math.max(0, Math.round((Date.now() - startedAt) / 1000));
       run("UPDATE sessions SET status = 'idle', stop_reason = ?, active_seconds = active_seconds + ?, updated_at = ?, last_message_at = ? WHERE id = ? AND archived_at IS NULL", JSON.stringify({ type: stop }), activeSecs, now(), now(), session.id);
+      // The idle clock starts only after the ordinary turn-finalization write. If a prior workspace
+      // publication failed and its authority marker remains, the SQL guard deliberately declines.
+      markSandboxIdle(session.id);
       appendEvent(session.id, 'session.status_idle', { stop_reason: { type: stop } }, { turnId: turn.id });
       emitSessionStatusWebhook(session.id, 'session.status_idle');
     } catch (finalErr) { console.error('[runner] finalization error', finalErr); }

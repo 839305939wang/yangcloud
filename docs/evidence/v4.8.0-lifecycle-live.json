@@ -1,0 +1,338 @@
+{
+  "startedAt": "2026-12-21T03:31:16.762Z",
+  "config": {
+    "idleTtlMs": 20000,
+    "sweepMs": 300
+  },
+  "checks": {
+    "setup": {
+      "pass": true,
+      "detail": 200
+    },
+    "sessionCookieHttpOnly": {
+      "pass": true
+    },
+    "bootstrap": {
+      "pass": true
+    },
+    "seed": {
+      "pass": true
+    },
+    "createSession": {
+      "pass": true,
+      "detail": 200
+    },
+    "sessionId": {
+      "pass": true
+    },
+    "initialNotStarted": {
+      "pass": true,
+      "detail": {
+        "state": "not_started",
+        "idle_since": null,
+        "idle_deadline": null,
+        "idle_ttl_ms": 20000,
+        "recycled_at": null,
+        "recycle_count": 0
+      }
+    },
+    "first.ready": {
+      "pass": true,
+      "user": "uid=1000",
+      "cwd": "/data"
+    },
+    "first.containerCreated": {
+      "pass": true,
+      "detail": "381744b7a75a"
+    },
+    "first.commandWritten": {
+      "pass": true
+    },
+    "first.closedReceipt": {
+      "pass": true,
+      "detail": {
+        "reason": "user_disconnected",
+        "workspace_synced": true
+      }
+    },
+    "first.socketClosed": {
+      "pass": true,
+      "detail": {
+        "code": 1000,
+        "reason": "user_disconnected"
+      }
+    },
+    "first.noClientError": {
+      "pass": true
+    },
+    "hostPersistedOnClose": {
+      "pass": true
+    },
+    "idleTimerSet": {
+      "pass": true
+    },
+    "recycledTimerCleared": {
+      "pass": true
+    },
+    "containerRemoved": {
+      "pass": true
+    },
+    "hostPreservedAfterRecycle": {
+      "pass": true
+    },
+    "namedVolumePreservedAfterRecycle": {
+      "pass": true,
+      "detail": "YC_V48_PERSISTED"
+    },
+    "ui.recycled": {
+      "pass": true,
+      "found": true,
+      "state": "recycled",
+      "aria": "沙箱生命周期",
+      "line": "已回收 · 等待按需恢复",
+      "text": "沙箱生命周期 已回收 · 等待按需恢复 累计回收 1 次 最近回收 2026/12/21 11:31 已释放沙箱容器；工作区文件与会话记录已保留。下一条消息或打开终端时会自动复活，并从持久工作区继续。",
+      "dot": "rgb(128, 99, 47)",
+      "rect": {
+        "x": 1118,
+        "y": 349,
+        "w": 278,
+        "h": 199,
+        "bottom": 548
+      },
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "docWidth": 1440,
+      "horizontalOverflow": false,
+      "visible": true
+    },
+    "ui.recycledCopy": {
+      "pass": true
+    },
+    "ui.recycledNoOverflowDesktop": {
+      "pass": true,
+      "detail": {
+        "w": 1440,
+        "h": 900
+      }
+    },
+    "axe.recycledDesktop": {
+      "pass": true,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 5
+        }
+      ],
+      "passes": 38
+    },
+    "ui.recycledMobile": {
+      "pass": true,
+      "found": true,
+      "state": "recycled",
+      "aria": "沙箱生命周期",
+      "line": "已回收 · 等待按需恢复",
+      "text": "沙箱生命周期 已回收 · 等待按需恢复 累计回收 1 次 最近回收 2026/12/21 11:31 已释放沙箱容器；工作区文件与会话记录已保留。下一条消息或打开终端时会自动复活，并从持久工作区继续。",
+      "dot": "rgb(128, 99, 47)",
+      "rect": {
+        "x": 14,
+        "y": 405,
+        "w": 362,
+        "h": 182,
+        "bottom": 587
+      },
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "docWidth": 390,
+      "horizontalOverflow": false,
+      "visible": true
+    },
+    "ui.mobileNoOverflow": {
+      "pass": true,
+      "detail": {
+        "w": 390,
+        "h": 844
+      }
+    },
+    "second.readyAfterRecycle": {
+      "pass": true
+    },
+    "revivedContainerCreated": {
+      "pass": true
+    },
+    "reviveCountNotIncremented": {
+      "pass": true
+    },
+    "revivedWorkspaceReadback": {
+      "pass": true,
+      "detail": "node@22315a251e87:/data$ cat lifecycle-proof.txt; printf '\\nREADBACK_%s\\n' OK\nYC_V48_PERSISTED\nREADBACK_OK\nnode@22315a251e87:/data$ "
+    },
+    "second.closedReceipt": {
+      "pass": true,
+      "detail": {
+        "reason": "user_disconnected",
+        "workspace_synced": true
+      }
+    },
+    "second.socketClosed": {
+      "pass": true,
+      "detail": {
+        "code": 1000,
+        "reason": "user_disconnected"
+      }
+    },
+    "second.noClientError": {
+      "pass": true
+    },
+    "ui.revived": {
+      "pass": true,
+      "found": true,
+      "state": "running",
+      "aria": "沙箱生命周期",
+      "line": "运行中 · 空闲计时",
+      "text": "沙箱生命周期 运行中 · 空闲计时 最早可回收 2026/12/21 11:32 累计回收 1 次 最近回收 2026/12/21 11:31 空闲达到设定时长后自动回收容器，权威工作区与历史记录保留；下一条消息或打开终端时自动复活。",
+      "dot": "rgb(45, 108, 78)",
+      "rect": {
+        "x": 1118,
+        "y": 344,
+        "w": 278,
+        "h": 211,
+        "bottom": 555
+      },
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "docWidth": 1440,
+      "horizontalOverflow": false,
+      "visible": true
+    },
+    "ui.revivedCopy": {
+      "pass": true
+    },
+    "ui.revivedNoOverflowDesktop": {
+      "pass": true,
+      "detail": {
+        "w": 1440,
+        "h": 900
+      }
+    },
+    "axe.revivedDesktop": {
+      "pass": true,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 6
+        }
+      ],
+      "passes": 38
+    },
+    "lifecycleEventsPersisted": {
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "sandboxRecycled": 1,
+        "sandboxRevived": 1
+      }
+    }
+  },
+  "screenshots": [
+    "v48-lifecycle-recycled-desktop.png",
+    "v48-lifecycle-recycled-mobile.png",
+    "v48-lifecycle-revived-desktop.png"
+  ],
+  "errors": [],
+  "health": {
+    "version": "4.8.0",
+    "status": "ready"
+  },
+  "afterClose": {
+    "status": "idle",
+    "sandbox": {
+      "state": "running",
+      "idle_since": "2026-12-21T03:31:33.180Z",
+      "idle_deadline": "2026-12-21T03:31:53.180Z",
+      "idle_ttl_ms": 20000,
+      "recycled_at": null,
+      "recycle_count": 0
+    }
+  },
+  "recycled": {
+    "observedAfterMs": 20229,
+    "at": "2026-12-21T03:31:53.447Z",
+    "status": "idle",
+    "sandbox": {
+      "state": "recycled",
+      "idle_since": null,
+      "idle_deadline": null,
+      "idle_ttl_ms": 20000,
+      "recycled_at": "2026-12-21T03:31:53.430Z",
+      "recycle_count": 1
+    }
+  },
+  "axeRecycled": {
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 5
+      }
+    ],
+    "passes": 38,
+    "inapplicable": 51,
+    "url": "http://127.0.0.1:64607/sessions/sess_c0daf381fb8075920c97dc71"
+  },
+  "afterRevive": {
+    "status": "idle",
+    "sandbox": {
+      "state": "running",
+      "idle_since": null,
+      "idle_deadline": null,
+      "idle_ttl_ms": 20000,
+      "recycled_at": "2026-12-21T03:31:53.430Z",
+      "recycle_count": 1
+    }
+  },
+  "afterReviveClose": {
+    "status": "idle",
+    "sandbox": {
+      "state": "running",
+      "idle_since": "2026-12-21T03:31:56.671Z",
+      "idle_deadline": "2026-12-21T03:32:16.671Z",
+      "idle_ttl_ms": 20000,
+      "recycled_at": "2026-12-21T03:31:53.430Z",
+      "recycle_count": 1
+    }
+  },
+  "axeRevived": {
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 6
+      }
+    ],
+    "passes": 38,
+    "inapplicable": 51,
+    "url": "http://127.0.0.1:64607/sessions/sess_c0daf381fb8075920c97dc71"
+  },
+  "events": {
+    "status": 200,
+    "sandboxRecycled": 1,
+    "sandboxRevived": 1
+  },
+  "completed": true,
+  "finishedAt": "2026-12-21T03:31:57.622Z",
+  "cleanup": {
+    "ownContainerRemaining": false
+  }
+}

@@ -2,7 +2,7 @@ import { initDb } from './db.ts';
 import { recoverTurns, shutdownRunners } from './runner.ts';
 import { createApp } from './app.ts';
 import { runDueDeployments } from './services/deployment-service.ts';
-import { cleanupOrphanSandboxes } from './sandbox.ts';
+import { sandboxSweepIntervalMs, sweepIdleSandboxes } from './sandbox.ts';
 import { startWebhookWorker, stopWebhookWorker } from './webhooks.ts';
 import { flushRequestLogs } from './telemetry/request-log.ts';
 import { startModelGateway, stopModelGateway } from './model-gateway.ts';
@@ -27,10 +27,18 @@ attachTerminalUpgrade(server);
 
 const deployTimer = setInterval(() => { try { runDueDeployments(); } catch (e: any) { console.error('[deployments] tick failed', e?.message || e); } }, 20_000);
 deployTimer.unref();
-const cleanup = (): void => { cleanupOrphanSandboxes().catch((e: any) => console.warn('[sandbox] cleanup skipped:', e?.message || e)); };
-cleanup();
-// Archived/deleted containers release memory promptly; reap leftovers at most once a minute.
-const sandboxCleanupTimer = setInterval(cleanup, 60_000);
+let sandboxSweepRunning = false;
+const cleanup = async (): Promise<void> => {
+  if (sandboxSweepRunning) return; sandboxSweepRunning = true;
+  try {
+    const result = await sweepIdleSandboxes();
+    if (result.reclaimed > 0) console.log('[sandbox] maintenance sweep reclaimed ' + result.reclaimed + ' idle container(s); workspace volumes and host canonical files remain');
+  } catch (e: any) { console.warn('[sandbox] cleanup skipped:', e?.message || e); }
+  finally { sandboxSweepRunning = false; }
+};
+void cleanup();
+// Archived/deleted containers release memory promptly; eligible idle containers are reclaimed by TTL.
+const sandboxCleanupTimer = setInterval(() => { void cleanup(); }, sandboxSweepIntervalMs());
 sandboxCleanupTimer.unref();
 
 let closing = false;

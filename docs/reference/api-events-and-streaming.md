@@ -1,6 +1,6 @@
 # 事件与流式参考
 
-> 基线 v4.2.0 · 2026-12-20 · 本页说明 Session 的事件写入（`POST …/events`）、历史读取（`GET …/events`）、SSE 订阅（`GET …/events/stream`）、Runner/Runtime 实际写入的事件类型与错误形态。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [Sessions 参考](./api-sessions.md) · [错误参考](./api-errors.md) · [运行边界](./api-boundaries.md) · [会话可靠性指南](../guide/session-reliability.md)。
+> 基线 v4.8.0 · 2026-12-20 · 本页说明 Session 的事件写入（`POST …/events`）、历史读取（`GET …/events`）、SSE 订阅（`GET …/events/stream`）、Runner/Runtime 实际写入的事件类型与错误形态。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [Sessions 参考](./api-sessions.md) · [错误参考](./api-errors.md) · [运行边界](./api-boundaries.md) · [会话可靠性指南](../guide/session-reliability.md)。
 
 事件是 Session 的日志与输入通道：用户操作与其他输入以事件追加到 `events` 表；Runner 执行 turn 时再持续追加状态、模型调用、工具调用与错误事件。HTTP 订阅只推送数据库里的持久事件（可带可选的实时增量帧，增量帧不落库）。实现见 `server/src/routes/cloud/sessions.ts`、`server/src/services/session-service.ts`、`server/src/services/events.ts`、`server/src/runner.ts`、`server/src/sandbox/runtime/agent-runtime.mjs`、`server/src/attachments.ts`。
 
@@ -212,7 +212,7 @@ data: {"type":"event_delta","event_id":"evt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","d
 
 ## 5. 持久事件类型全集
 
-下表为 v4.2.0 Runner/Runtime 与 Session 服务实际写入 `events` 的 `type`（大小写敏感）。`processed_at` 列：`实时` 表示订阅帧（以及写入接口响应）带服务端处理时间，但 `GET /events` 历史不会带，除非 payload 自带。
+下表为 v4.8.0 Runner/Runtime、生命周期服务与 Session 服务实际写入 `events` 的 `type`（大小写敏感）。`processed_at` 列：`实时` 表示订阅帧（以及写入接口响应）带服务端处理时间，但 `GET /events` 历史不会带，除非 payload 自带。
 
 | `type` | 写入者 | payload 字段 | 说明与 `processed_at` |
 |---|---|---|---|
@@ -224,6 +224,8 @@ data: {"type":"event_delta","event_id":"evt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","d
 | `session.status_running` | Runner / Runtime 事件映射 | `{}`（无附加字段） | turn 被认领开始执行时写一次；每次重试 `resume` 再写一次（重试等待期间会话显示 `rescheduling`，随后回到 `running`） |
 | `session.status_rescheduled` | Runtime 事件映射 | `{}`（无附加字段） | 可重试的模型失败后进入退避等待时写 |
 | `session.status_idle` | Runner finalize | `{stop_reason:{type}}` | turn 终态；`type` 为 §6.1 的结束原因之一；写入后会话回到 `idle`。归档后的 turn 不再覆盖会话状态 |
+| `session.sandbox_recycled` | Sandbox 生命周期清扫 | `{recycled_at, recycle_count, idle_since}` | **v4.8.0** 仅在本实例空闲容器被清扫移除并 CAS 写 `sandbox_state=recycled` 后追加；不含容器噪声或文件正文。不是可供客户端投递的输入事件，也不属于 Webhook 目录 |
+| `session.sandbox_revived` | Sandbox ensure | `{revived_at, recycled_at, recycle_count, duration_ms}` | **v4.8.0** 仅 recycled→running 的透明 ensure 成功后写一次；普通初始/已有容器调用不重复写。`duration_ms` 是 ensure 调用起至成功的时间，不含上一回合结束；保留回收时间和累计次数，同样不改变 Webhook 类型目录 |
 | `session.usage` | Runner finalize | `{model_credits, sandbox_runtime_credits, tool_credits, total_credits}` | 仅在本次累计 `model_credits > 0` 时写；字段金额两位小数向下取整；`sandbox_runtime_credits` 恒为 0、`tool_credits` 为 `{}` |
 | `session.error` | Runner / Runtime 事件映射 | `{error:{type, message, retry_status?, upstream_status_code?}}` | 失败、耗尽、运行时/同步故障或同步警告，见 §6；不代表 `sandbox_sync_warning` 一定是失败 |
 | `session.deleted` | Session 服务 | `{}` | 软删除时写入 |
@@ -234,7 +236,7 @@ data: {"type":"event_delta","event_id":"evt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","d
 | `agent.tool_use` | Runtime 事件映射 | `{name, input, evaluated_permission:"allow"}` | 每次实际进入执行的工具调用；`input` 为解析后的参数对象；若参数 JSON 无法解析则 `input` 为 `{_raw: 原始字符串前 2000 字符}`，且该工具不会真正执行，其错误作为随后 `agent.tool_result` 返回 |
 | `agent.tool_result` | Runtime 事件映射 | `{tool_use_id, content:[{type:"text", text}], is_error:boolean}` | **没有** `name` 或 `call_id`；`tool_use_id` 等于对应 `agent.tool_use` 事件 ID；执行错误时 `is_error:true` 且文本为错误说明。超长输出会被截断（见 §7） |
 
-实时 SSE 帧与 `GET /events` 的差异仅在于实时帧顶层的 `processed_at`（以及降序等分页字段）；payload 内的键（包括值为 `null` 的键）两边一致。没有 `session.created` 会话事件（创建只发 Webhook）、没有 `turn.created`、`tool_permission_denied`、审批/计划/子 Agent 事件；工具权限当前恒为 allow，没有交互式审批流。`inflight`/执行中的片段也不落库。
+实时 SSE 帧与 `GET /events` 的差异仅在于实时帧顶层的 `processed_at`（以及降序等分页字段）；payload 内的键（包括值为 `null` 的键）两边一致。没有 `session.created` 会话事件（创建只发 Webhook）、没有 `turn.created`、`tool_permission_denied`、审批/计划/子 Agent 事件；工具权限当前恒为 allow，没有交互式审批流。`inflight`/执行中的片段也不落库。 生命周期两条事件由宿主清扫/ensure 写普通事件账本，不是 POST events 的输入白名单，也不触发新增 Webhook 类型。
 
 ## 6. Runner、Runtime 与失败语义
 

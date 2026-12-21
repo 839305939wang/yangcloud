@@ -77,6 +77,8 @@ export default function ChatEventItem({ ev, session, toolResults }: Props) {
                     const kind = ev.error && ev.error.type ? String(ev.error.type) : 'unknown_error';
                     return <div className="chat-error-card" key={ev.id}><div className="chat-error-title"><AlertCircle size={16} /> 运行出错 · {kind}</div><div className="chat-error-msg">{message}</div></div>;
                   }
+                  if (ev.type === 'session.sandbox_recycled') return <div className="chat-divider" key={ev.id}><span className="chat-divider-line" /><span className="chat-divider-text">沙箱空闲已回收 · 工作区已保留，下一条消息会自动恢复</span><span className="chat-divider-line" /></div>;
+                  if (ev.type === 'session.sandbox_revived') return <div className="chat-divider" key={ev.id}><span className="chat-divider-line" /><span className="chat-divider-text">{ev.duration_ms != null ? '沙箱已恢复 · 用时 ' + (Number(ev.duration_ms) / 1000).toFixed(1) + ' 秒从持久工作区继续' : '沙箱已恢复 · 从持久工作区继续'}</span><span className="chat-divider-line" /></div>;
                   if (ev.type === 'session.status_idle') {
                     const label = stopLabel(ev.stop_reason) || '本轮结束';
                     const stoppedByCancel = !!ev.stop_reason && ev.stop_reason.type === 'cancelled';

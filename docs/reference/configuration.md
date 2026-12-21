@@ -1,5 +1,7 @@
 # 配置参考
 
+> **v4.8.0 沙箱生命周期配置**：新增空闲回收 TTL 与清扫间隔两个可选环境变量（见下表）；只按会话真正空闲的时间回收容器，保留宿主投影、named `/data` 卷、历史与附件，不提供内存/容量压力淘汰。默认 TTL 30 分钟，`0` 关闭自动回收；清扫间隔不决定会话资格。守卫、锁、状态与事件详见[沙箱生命周期](../architecture/sandbox-lifecycle.md)、[ADR-0032](../decisions/0032-sandbox-recycle-revive.md)和[运行手册](../operations/runbook.md)。
+
 > **v4.7.0 登录期补充**：本地自动恢复不增加应用环境变量、数据库表、模型密钥或云端配置依赖；macOS 用户 LaunchAgent 用安装时的 Node/工程绝对路径、`~/.config/yangcloud/frp/public-origin` 与现有 4310/remote 配置启动，凭据仍从环境/凭据文件读取且不进 plist。`node scripts/local-boot.mjs --help` 的 `--port/--origin/--state-file` 等是 CLI 参数，不是新服务 env。迁移或换 Node 后重装；见 [本机登录自启动与自检](../operations/local-autostart.md) / [ADR-0031](../decisions/0031-local-login-bootstrap.md)。
 
 > 2026-12-20 · **v4.3.0** · 相关：v4.3 增加提示词辅助输出上限/超时两项可选环境变量及 `usage_ledger.category` 增量迁移，见 [ADR-0027](../decisions/0027-ai-prompt-writing.md) 与[提示词辅助 API](./api-prompt-assist.md)；v4.2 加固远程启动环境变量与仅 tailnet 的 Tailscale Serve 入口见 [ADR-0026](../decisions/0026-remote-access-tailnet.md)；v4.0 独立品牌与字段迁移见 [ADR-0024](../decisions/0024-independent-yangcloud-release.md)。[沙箱运行时架构](../architecture/sandbox-runtime.md) ·[部署与升级](../operations/deployment-and-upgrade.md) · [运行手册](../operations/runbook.md) · [API 参考](./api.md)
@@ -26,6 +28,8 @@
 | `YANGCLOUD_MAX_STEPS` | `12` | 一次 turn 的最大模型步数；超过得到 `max_turns`。想控制的是一次对话消耗的上界，不是模型总请求次数 |
 | `YANGCLOUD_MAX_OUTPUT_TOKENS` | `32768` | 每次模型请求的 output token 请求帽/上限（≥1024），实际值还受模型上限和请求里值约束 |
 | `YANGCLOUD_SANDBOX_RUNTIME` | `Docker` | 仅展示/标记用的运行时标签；**不会**把 Docker 切换成 gVisor 或别的 runtime |
+| `YANGCLOUD_SANDBOX_IDLE_TTL_MS` | `1800000` | **v4.8.0** 无活跃 turn、终端租约且没有 `workspace_authoritative_at` 权威标记的运行容器空闲多久后可回收（30 分钟）。空白、非有限值或负值回退默认；正值 floor 后截断到 `1000`–`2592000000` ms（1 秒–30 天）；恰好 `0` 关闭自动回收。按调用读 `process.env`，改值实际重启生效；响应 `session.sandbox.idle_ttl_ms` 是当前有效值 |
+| `YANGCLOUD_SANDBOX_SWEEP_MS` | `60000` | **v4.8.0** 接管旧自有标签空闲容器并回收 TTL 到期容器的周期；默认 60 秒，正值截断到 `250`–`3600000` ms，空白、非有限值或 `<=0` 回退默认（不是禁用开关）。单主实例内启动即触发一次并按 unref 定时器重扫；TTL `0` 时仍运行接管但不回收。只控制自有 `SANDBOX_INSTANCE` 容器 |
 | `OPENCODE_GO_API_KEY` | 未设 | OpenCode Go 的 Key，仅宿主 Model Gateway 读取后向 provider 发起请求。缺失时提供方显示 needs_key，文本调用返回 `provider_not_configured` |
 | `DEEPSEEK_API_KEY` | 未设 | DeepSeek 官方 API Key，同样仅在宿主使用 |
 | `YANGCLOUD_MODEL_GATEWAY_BIND` | `0.0.0.0` | **v2.4** 宿主 Model Gateway 监听地址。容器（Docker bridge）必须能到该临时端口；默认无 TLS、只以每 turn 随机 capability 授权，勿把该端口直接暴露公网，主机防火墙限制 Docker 网段访问 |

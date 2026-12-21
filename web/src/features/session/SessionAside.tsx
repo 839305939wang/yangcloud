@@ -1,11 +1,14 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Box, Clock, Coins, Cpu, Folder } from 'lucide-react';
+import { ArrowUpRight, Box, Clock, Coins, Cpu, Folder, RefreshCw } from 'lucide-react';
 import type { Session } from '../../types';
 import { useApp } from '../../store';
 import { credits, duration, formatDateTime, tokens } from '../../util';
 import { stopLabel } from './sessionModel';
+import { Button } from '../../components';
 
-export default function SessionAside({ session }: { session: Session }) {
+type Props = { session: Session; onReclaim: () => void; reclaiming: boolean; terminalOpen?: boolean };
+
+export default function SessionAside({ session, onReclaim, reclaiming, terminalOpen = false }: Props) {
   const { boot } = useApp();
   const status = session.status;
   const archived = !!session.archived_at;
@@ -16,6 +19,11 @@ export default function SessionAside({ session }: { session: Session }) {
   const stop = stopLabel(session.stop_reason);
   const sandbox = session.sandbox;
   const sandboxState = sandbox?.state || 'not_started';
+  const canReclaim = !archived && status === 'idle' && sandboxState === 'running' && !!sandbox?.idle_since && !terminalOpen;
+  const reclaimHint = terminalOpen ? '请先关闭控制台终端，再回收沙箱。'
+    : status === 'idle' && !sandbox?.idle_since ? '沙箱正在完成工作区同步，请稍后重试。'
+    : canReclaim ? '只释放沙箱容器，工作区文件会保留。沙箱内的临时进程会停止；下一条消息或再次打开终端时自动恢复。'
+    : '会话回合结束后才能回收空闲沙箱。';
   const sandboxLabel = archived || sandboxState === 'archived' ? '已归档'
     : sandboxState === 'deleted' ? '已删除'
     : sandboxState === 'recycled' ? '已回收 · 等待按需恢复'
@@ -61,6 +69,10 @@ export default function SessionAside({ session }: { session: Session }) {
               {sandbox && sandbox.recycle_count > 0 && sandbox.recycled_at ? <div><span>最近回收</span><b>{formatDateTime(sandbox.recycled_at)}</b></div> : null}
             </div>
             <p className="aside-note">{sandboxNote}</p>
+            {sandboxState === 'running' && !archived ? <div className="sandbox-reclaim">
+              <Button type="button" variant="outline" size="sm" className="sandbox-reclaim-button" loading={reclaiming} disabled={!canReclaim || reclaiming} aria-describedby="sandbox-reclaim-note" onClick={onReclaim}>{!reclaiming ? <RefreshCw size={14} aria-hidden="true" /> : null}立即回收空闲沙箱</Button>
+              <p id="sandbox-reclaim-note" className="sandbox-reclaim-note">{reclaimHint}</p>
+            </div> : null}
           </section>
 
           <section className="aside-card">

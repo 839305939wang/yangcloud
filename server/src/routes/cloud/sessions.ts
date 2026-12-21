@@ -5,7 +5,7 @@ import { appendEvent, getEvent, subscribeEvents, subscribeFrames, latestEventSeq
 import { sessionPublic } from '../../serialize.ts';
 import { activeTurn, requestCancel } from '../../runner.ts';
 import { currentWorkspaceId } from '../../tenant.ts';
-import { stopSandbox } from '../../sandbox.ts';
+import { stopSandbox, reclaimIdleSandboxNow } from '../../sandbox.ts';
 import { emitWebhookEvent } from '../../webhooks.ts';
 import { err, B, qs, qa, paging, paged } from '../../http.ts';
 import { ALLOWED_EVENTS, SSE_DELTA_TYPES, newSessionFromBody, findSession, sessionForWrite, submitUserEvent } from '../../services/session-service.ts';
@@ -40,6 +40,19 @@ router.post('/sessions/:id/cancel', (req, res) => {
   if (active) requestCancel(s.id);
   else if (s.status !== 'idle') requestCancel(s.id);
   res.status(active ? 202 : 200).json({ id: s.id, type: 'session', status: 'canceling' });
+});
+router.post('/sessions/:id/sandbox/reclaim', async (req, res) => {
+  const s = findSession(req.params.id);
+  const outcome = await reclaimIdleSandboxNow(s.id);
+  if (outcome.reason === 'not_found') throw err(404, 'Session 不存在。', 'invalid_request_error', 'session_not_found');
+  if (outcome.reason === 'archived') throw err(409, '已归档的 Session 不能回收空闲沙箱。', 'conflict_error', 'session_archived');
+  if (outcome.reason === 'busy') throw err(409, '会话正在执行或恢复回合，请等待它结束后再回收沙箱。', 'conflict_error', 'sandbox_busy');
+  if (outcome.reason === 'terminal_active') throw err(409, '请先关闭控制台终端并等待工作区同步，再回收沙箱。', 'conflict_error', 'terminal_active');
+  if (outcome.reason === 'workspace_unsyncing') throw err(409, '沙箱工作区正在同步，请等待同步完成后重试。', 'conflict_error', 'workspace_unsyncing');
+  if (outcome.reason === 'not_idle') throw err(409, '当前没有正在运行且已空闲计时的沙箱可回收。', 'conflict_error', 'sandbox_not_idle');
+  if (outcome.reason === 'state_changed') throw err(409, '会话状态已变化，请刷新会话后重试。', 'conflict_error', 'session_changed');
+  // Repeating the request after an already-recycled result is a harmless no-op and reflects current state.
+  res.json(sessionPublic(findSession(s.id)));
 });
 router.post('/sessions/:id/archive', (req, res) => {
   const s = sessionForWrite(req.params.id);

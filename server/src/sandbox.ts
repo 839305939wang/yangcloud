@@ -208,6 +208,33 @@ export function markSandboxIdle(sessionId: string): boolean {
 
 const RECLAIMABLE_IDLE_WHERE = "s.status = 'idle' AND s.sandbox_state = 'running' AND s.sandbox_idle_since IS NOT NULL AND s.archived_at IS NULL AND s.deleted_at IS NULL AND s.workspace_authoritative_at IS NULL AND NOT EXISTS (SELECT 1 FROM turns t WHERE t.session_id = s.id AND t.status IN ('queued','running')) AND NOT EXISTS (SELECT 1 FROM terminal_sessions ts WHERE ts.session_id = s.id AND ts.status IN ('starting','active'))";
 
+type SandboxReclaimTrigger = 'idle_timeout' | 'manual';
+type VerifiedReclaimResult = 'reclaimed' | 'docker_failed' | 'state_changed';
+
+/** Caller holds the lifecycle lock and has verified this container is a clean idle candidate. */
+async function reclaimVerifiedIdleSandbox(sessionId: string, idleSince: string, previousCount: number, trigger: SandboxReclaimTrigger): Promise<VerifiedReclaimResult> {
+  let containerRemoved = false;
+  try {
+    await docker(['rm', '-f', sandboxName(sessionId)], 60000);
+    containerRemoved = true;
+  } catch (error: any) {
+    // An operator may already have removed the container. Reconcile that absence as a successful
+    // reclaim instead of leaving a permanently stuck idle timer; daemon errors still remain retryable.
+    const detail = String(error?.stderr || error?.message || '');
+    if (/No such (container|object)/i.test(detail)) containerRemoved = true;
+  }
+  if (!containerRemoved) {
+    console.warn('[sandbox] ' + trigger + ' reclaim could not remove container for session=' + sessionId + '; it remains eligible for retry');
+    return 'docker_failed';
+  }
+  const recycledAt = now(); const recycleCount = Number(previousCount || 0) + 1;
+  const changed = run("UPDATE sessions SET sandbox_state = 'recycled', sandbox_idle_since = NULL, sandbox_recycled_at = ?, sandbox_recycle_count = ? WHERE id = ? AND status = 'idle' AND sandbox_state = 'running' AND sandbox_idle_since = ? AND archived_at IS NULL AND deleted_at IS NULL AND workspace_authoritative_at IS NULL", recycledAt, recycleCount, sessionId, idleSince);
+  if (!changed.changes) return 'state_changed';
+  appendEvent(sessionId, 'session.sandbox_recycled', { recycled_at: recycledAt, recycle_count: recycleCount, idle_since: idleSince, trigger });
+  console.log('[sandbox] ' + (trigger === 'manual' ? 'manual' : 'idle') + ' container reclaimed session=' + sessionId + ' recycle_count=' + recycleCount);
+  return 'reclaimed';
+}
+
 /** Reclaim only the idle container. The canonical host mirror and the named /data volume are never deleted. */
 export async function reclaimIdleSandboxes(): Promise<{ candidates: number; reclaimed: number }> {
   const ttl = sandboxIdleTtlMs(); if (ttl === 0) return { candidates: 0, reclaimed: 0 };
@@ -218,29 +245,39 @@ export async function reclaimIdleSandboxes(): Promise<{ candidates: number; recl
     await withSandboxLifecycleLock(candidate.id, async () => {
       const s = get<any>('SELECT s.sandbox_idle_since, s.sandbox_recycle_count FROM sessions s WHERE s.id = ? AND ' + RECLAIMABLE_IDLE_WHERE + ' AND s.sandbox_idle_since <= ?', candidate.id, cutoff);
       if (!s) return;
-      let containerRemoved = false;
-      try {
-        await docker(['rm', '-f', sandboxName(candidate.id)], 60000);
-        containerRemoved = true;
-      } catch (error: any) {
-        // An operator may already have removed the container. Reconcile that absence as a successful
-        // reclaim instead of leaving a permanently stuck idle timer; daemon errors still remain retryable.
-        const detail = String(error?.stderr || error?.message || '');
-        if (/No such (container|object)/i.test(detail)) containerRemoved = true;
-      }
-      if (!containerRemoved) {
-        console.warn('[sandbox] idle reclaim could not remove container for session=' + candidate.id + '; it remains eligible for the next sweep');
-        return;
-      }
-      const recycledAt = now(); const recycleCount = Number(s.sandbox_recycle_count || 0) + 1;
-      const changed = run("UPDATE sessions SET sandbox_state = 'recycled', sandbox_idle_since = NULL, sandbox_recycled_at = ?, sandbox_recycle_count = ? WHERE id = ? AND status = 'idle' AND sandbox_state = 'running' AND sandbox_idle_since = ? AND archived_at IS NULL AND deleted_at IS NULL AND workspace_authoritative_at IS NULL", recycledAt, recycleCount, candidate.id, s.sandbox_idle_since);
-      if (!changed.changes) return;
-      reclaimed++;
-      appendEvent(candidate.id, 'session.sandbox_recycled', { recycled_at: recycledAt, recycle_count: recycleCount, idle_since: s.sandbox_idle_since });
-      console.log('[sandbox] idle container reclaimed session=' + candidate.id + ' recycle_count=' + recycleCount);
+      const result = await reclaimVerifiedIdleSandbox(candidate.id, s.sandbox_idle_since, s.sandbox_recycle_count, 'idle_timeout');
+      if (result === 'reclaimed') reclaimed++;
     });
   }
   return { candidates: candidates.length, reclaimed };
+}
+
+export type ManualSandboxReclaimReason = 'not_found' | 'archived' | 'busy' | 'terminal_active' | 'workspace_unsyncing' | 'already_recycled' | 'not_idle' | 'state_changed';
+export type ManualSandboxReclaimResult = { reclaimed: boolean; reason: ManualSandboxReclaimReason | null };
+
+/** User-requested immediate reclaim. Unlike the TTL sweep this never depends on the elapsed idle time or
+ * whether automatic reclaim is disabled. It shares the same lock, clean-idle guards and container-only removal. */
+export async function reclaimIdleSandboxNow(sessionId: string): Promise<ManualSandboxReclaimResult> {
+  return withSandboxLifecycleLock(sessionId, async () => {
+    const s = get<any>('SELECT * FROM sessions WHERE id = ?', sessionId);
+    if (!s || s.deleted_at) return { reclaimed: false, reason: 'not_found' };
+    if (s.archived_at) return { reclaimed: false, reason: 'archived' };
+    if (s.status !== 'idle' || get<any>("SELECT 1 AS n FROM turns WHERE session_id = ? AND status IN ('queued', 'running') LIMIT 1", sessionId)) return { reclaimed: false, reason: 'busy' };
+    if (get<any>("SELECT 1 AS n FROM terminal_sessions WHERE session_id = ? AND status IN ('starting', 'active') LIMIT 1", sessionId)) return { reclaimed: false, reason: 'terminal_active' };
+    if (s.workspace_authoritative_at) return { reclaimed: false, reason: 'workspace_unsyncing' };
+    if (s.sandbox_state === 'recycled') return { reclaimed: false, reason: 'already_recycled' };
+    if (s.sandbox_state !== 'running' || !s.sandbox_idle_since) return { reclaimed: false, reason: 'not_idle' };
+    const result = await reclaimVerifiedIdleSandbox(sessionId, s.sandbox_idle_since, s.sandbox_recycle_count, 'manual');
+    if (result === 'docker_failed') throw new AppError(503, '沙箱容器回收失败，请稍后重试。', { code: 'sandbox_reclaim_failed' });
+    if (result === 'state_changed') {
+      const current = get<any>('SELECT * FROM sessions WHERE id = ?', sessionId);
+      if (!current || current.deleted_at) return { reclaimed: false, reason: 'not_found' };
+      if (current.archived_at) return { reclaimed: false, reason: 'archived' };
+      if (current.sandbox_state === 'recycled') return { reclaimed: false, reason: 'already_recycled' };
+      return { reclaimed: false, reason: 'state_changed' };
+    }
+    return { reclaimed: true, reason: null };
+  });
 }
 
 type SandboxContainerListing = { name: string; instance: string; sessionLabel: string };

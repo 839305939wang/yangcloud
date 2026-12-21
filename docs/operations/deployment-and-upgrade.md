@@ -1,6 +1,8 @@
 # 部署、备份与升级
 
-> **v4.12.0 API Key 生命周期升级说明（2026-12-21）**：启动时 `initDb` 以 `ensureColumn` 为旧库补上可空 `api_keys.expires_at`（无默认值，既有 Key 为 NULL）；升级不改既有 Key 的哈希、最近使用时间或撤销状态，也不强制旧 Key 失效。没有新环境变量、依赖或手工迁移。升级前照常备份 `data`，重启自有服务加载 v4.12 后核对 `/api/health`、`/api/health/ready` 版本与本地/公网认证；不要为测试到期/轮换改动生产 Key，隔离证据见[验收报告](../verification/acceptance-report.md)、[ADR-0036](../decisions/0036-api-key-lifecycle.md) 与 [API Key 生命周期架构](../architecture/api-key-lifecycle.md)。
+> **v4.13.0 手动空闲沙箱回收升级说明（2026-12-21）**：本轮没有 schema 迁移、新依赖、新环境变量或手工配置；只在现有会话生命周期路由中增加一个手动作业及侧栏按钮/确认层。升级前照常备份 `data`，升级时仅重启自有 YangCloud 服务（现网由自有 launchd 管理，不要重启无关进程或 Docker 全部容器）加载 v4.13；旧库既有 `sandbox_state=NULL` 空闲容器仍按原接管规则处理。`YANGCLOUD_SANDBOX_IDLE_TTL_MS=0` 只关闭自动回收，不阻止用户显式手动回收；手动动作只删容器保留卷/宿主文件。升级后核对 `/api/health` 与 `/api/health/ready` 版本及侧栏 v4.13 标识；不要为验收对生产会话/终端制造回收，隔离 live 见[验收报告](../verification/acceptance-report.md)、[ADR-0037](../decisions/0037-manual-idle-sandbox-reclaim.md)与[手动回收架构](../architecture/manual-sandbox-reclaim.md)。
+
+> **v4.12.0 API Key 生命周期升级说明（2026-12-21）**> **v4.12.0 API Key 生命周期升级说明（2026-12-21）**：启动时 `initDb` 以 `ensureColumn` 为旧库补上可空 `api_keys.expires_at`（无默认值，既有 Key 为 NULL）；升级不改既有 Key 的哈希、最近使用时间或撤销状态，也不强制旧 Key 失效。没有新环境变量、依赖或手工迁移。升级前照常备份 `data`，重启自有服务加载 v4.12 后核对 `/api/health`、`/api/health/ready` 版本与本地/公网认证；不要为测试到期/轮换改动生产 Key，隔离证据见[验收报告](../verification/acceptance-report.md)、[ADR-0036](../decisions/0036-api-key-lifecycle.md) 与 [API Key 生命周期架构](../architecture/api-key-lifecycle.md)。
 
 > **v4.11.0 账号安全升级说明（2026-12-21）**：本轮只新增登录设备管理、撤销与改密的路由/界面及会话关闭接线，**没有数据库 schema 变更、依赖新增、手工迁移或新环境变量**。重启自有服务加载 v4.11 后沿用现有数据与 auth_sessions；旧的有效登录会话继续有效，页面的「当前登录会话」按真实 Cookie 身份判断。升级前照常备份 `data`，升级后核对 `/api/health`、`/api/health/ready` 版本与本地/公网认证；不要用生产账号做撤销或改密来验收，隔离实例的真实 Chrome 证据见 [验收报告](../verification/acceptance-report.md)，决策与边界见 [ADR-0035](../decisions/0035-account-sessions-password.md) 与[账号安全架构](../architecture/account-security.md)。
 >

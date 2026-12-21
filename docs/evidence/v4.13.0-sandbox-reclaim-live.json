@@ -1,0 +1,800 @@
+{
+  "startedAt": "2026-12-21T08:48:50.665Z",
+  "config": {
+    "idleTtlMs": 20000,
+    "sweepMs": 300
+  },
+  "checks": {
+    "health.version413": {
+      "pass": true,
+      "detail": {
+        "ok": true,
+        "status": "ready",
+        "name": "yangcloud",
+        "version": "4.13.0",
+        "time": "2026-12-21T08:48:50.996Z",
+        "checks": {
+          "database": {
+            "status": "ok",
+            "latency_ms": 0.02,
+            "detail": "SQLite SELECT 1"
+          },
+          "request_log": {
+            "status": "ok",
+            "latency_ms": 0,
+            "detail": "Structured JSONL · 14 day retention"
+          }
+        }
+      }
+    },
+    "setup.owner": {
+      "pass": true,
+      "detail": 200
+    },
+    "setup.cookieHttpOnly": {
+      "pass": true
+    },
+    "bootstrap.load": {
+      "pass": true,
+      "detail": 200
+    },
+    "bootstrap.seed": {
+      "pass": true,
+      "detail": {
+        "env": "通用开发环境",
+        "agent": "全栈工程师"
+      }
+    },
+    "session.create": {
+      "pass": true,
+      "detail": 200
+    },
+    "session.initialNotStarted": {
+      "pass": true,
+      "detail": {
+        "state": "not_started",
+        "idle_since": null,
+        "idle_deadline": null,
+        "idle_ttl_ms": 0,
+        "recycled_at": null,
+        "recycle_count": 0
+      }
+    },
+    "seed.terminalReady": {
+      "pass": true,
+      "detail": {
+        "type": "ready",
+        "terminal_id": "term_373694ddb74f92e6ade6f73e",
+        "session_id": "sess_44cd6809670e73ae844a3302",
+        "shell": "/bin/bash",
+        "cwd": "/data",
+        "user": "uid=1000",
+        "cols": 100,
+        "rows": 30
+      }
+    },
+    "seed.containerExists": {
+      "pass": true,
+      "detail": true
+    },
+    "seed.commandWritten": {
+      "pass": true,
+      "detail": "node@5af5d74f4ad3:/data$ printf 'YC_V413_SURVIVES_RECLAIM\\n' > lifecycle-proof.txt; echo WROTE_V413_RECLAIM_OK\nWROTE_V413_RECLAIM_OK\nnode@5af5d74f4ad3:/data$ "
+    },
+    "seed.closedReceipt": {
+      "pass": true,
+      "detail": {
+        "reason": "user_disconnected",
+        "workspace_synced": true
+      }
+    },
+    "seed.socketClosed": {
+      "pass": true,
+      "detail": {
+        "code": 1000,
+        "reason": "user_disconnected"
+      }
+    },
+    "seed.noClientError": {
+      "pass": true
+    },
+    "seed.ttlDisabled": {
+      "pass": true,
+      "detail": {
+        "state": "running",
+        "idle_since": "2026-12-21T08:48:52.137Z",
+        "idle_deadline": null,
+        "idle_ttl_ms": 0,
+        "recycled_at": null,
+        "recycle_count": 0
+      }
+    },
+    "seed.hostFileSaved": {
+      "pass": true,
+      "detail": true
+    },
+    "seed.namedVolumeSaved": {
+      "pass": true,
+      "detail": "YC_V413_SURVIVES_RECLAIM"
+    },
+    "idleUi.runningState": {
+      "pass": true,
+      "detail": "沙箱生命周期 运行中 · 空闲计时 空闲自动回收 已关闭 空闲达到设定时长后自动回收容器，权威工作区与历史记录保留；下一条消息或打开终端时自动复活。 立即回收空闲沙箱 只释放沙箱容器，工作区文件会保留。沙箱内的临时进程会停止；下一条消息或再次打开终端时自动恢复。"
+    },
+    "idleUi.buttonSemantics": {
+      "pass": true,
+      "detail": {
+        "text": "立即回收空闲沙箱",
+        "type": "button",
+        "disabled": false,
+        "describedBy": "sandbox-reclaim-note",
+        "noteText": "只释放沙箱容器，工作区文件会保留。沙箱内的临时进程会停止；下一条消息或再次打开终端时自动恢复。",
+        "rect": {
+          "x": 1133,
+          "y": 889.921875,
+          "w": 248,
+          "h": 36,
+          "left": 1133,
+          "top": 889.921875,
+          "right": 1381,
+          "bottom": 925.921875
+        }
+      }
+    },
+    "idleUi.noteExplained": {
+      "pass": true,
+      "detail": "只释放沙箱容器，工作区文件会保留。沙箱内的临时进程会停止；下一条消息或再次打开终端时自动恢复。"
+    },
+    "idleUi.version413": {
+      "pass": true,
+      "detail": "v4.13"
+    },
+    "idleUi.noOverflowDesktop": {
+      "pass": true,
+      "detail": {
+        "docWidth": 1440,
+        "bodyWidth": 1440,
+        "innerWidth": 1440
+      }
+    },
+    "idleUi.buttonFitsDesktop": {
+      "pass": true,
+      "detail": {
+        "x": 1257,
+        "y": 449.921875,
+        "w": 248,
+        "h": 36,
+        "left": 1133,
+        "top": 431.921875,
+        "right": 1381,
+        "bottom": 467.921875,
+        "hit": true,
+        "vw": 1440,
+        "vh": 900,
+        "scrollY": 458
+      }
+    },
+    "axe.idleDesktop": {
+      "pass": true,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 6
+        }
+      ],
+      "passes": 39
+    },
+    "dialog.desktopCopy": {
+      "pass": true,
+      "detail": "立即回收这个空闲沙箱？ 这会立即停止并移除空闲的沙箱容器，释放运行资源。会话历史、工作区文件与命名卷会保留；内存中未保存的进程状态会丢失。下一条消息或打开终端时，会从持久工作区自动恢复。 取消 回收空闲沙箱"
+    },
+    "dialog.desktopFocus": {
+      "pass": true,
+      "detail": {
+        "activeTag": "BUTTON",
+        "activeText": "取消"
+      }
+    },
+    "axe.dialogDesktop": {
+      "pass": true,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "passes": 29
+    },
+    "dialog.escapeReturnsFocus": {
+      "pass": true,
+      "detail": "立即回收空闲沙箱"
+    },
+    "dialog.keyboardOpened": {
+      "pass": true
+    },
+    "reclaim.toast": {
+      "pass": true,
+      "detail": "✓\n空闲沙箱已回收，工作区文件已保留。"
+    },
+    "reclaim.uiRecycled": {
+      "pass": true,
+      "detail": "沙箱生命周期 已回收 · 等待按需恢复 空闲自动回收 已关闭 累计回收 1 次 最近回收 2026/12/21 16:48 已释放沙箱容器；工作区文件与会话记录已保留。下一条消息或打开终端时会自动复活，并从持久工作区继续。"
+    },
+    "reclaim.manualDividerCopy": {
+      "pass": true,
+      "detail": [
+        "已手动回收空闲沙箱 · 工作区已保留，下一条消息会自动恢复"
+      ]
+    },
+    "reclaim.apiState": {
+      "pass": true,
+      "detail": {
+        "state": "recycled",
+        "idle_since": null,
+        "idle_deadline": null,
+        "idle_ttl_ms": 0,
+        "recycled_at": "2026-12-21T08:48:55.284Z",
+        "recycle_count": 1
+      }
+    },
+    "reclaim.containerRemoved": {
+      "pass": true
+    },
+    "reclaim.hostFilePreserved": {
+      "pass": true
+    },
+    "reclaim.namedVolumePreserved": {
+      "pass": true,
+      "detail": "YC_V413_SURVIVES_RECLAIM"
+    },
+    "reclaim.eventTriggerManual": {
+      "pass": true,
+      "detail": [
+        {
+          "type": "session.sandbox_recycled",
+          "trigger": "manual",
+          "recycle_count": 1,
+          "idle_since": "2026-12-21T08:48:52.137Z"
+        }
+      ]
+    },
+    "revive.terminalReady": {
+      "pass": true,
+      "detail": {
+        "type": "ready",
+        "terminal_id": "term_5ab06e77509c673bff4ab89c",
+        "session_id": "sess_44cd6809670e73ae844a3302",
+        "shell": "/bin/bash",
+        "cwd": "/data",
+        "user": "uid=1000",
+        "cols": 100,
+        "rows": 30
+      }
+    },
+    "revive.newContainer": {
+      "pass": true,
+      "detail": true
+    },
+    "revive.workspaceReadback": {
+      "pass": true,
+      "detail": "node@70cee967b9a0:/data$ cat lifecycle-proof.txt; echo READ_V413_PROOF_OK\nYC_V413_SURVIVES_RECLAIM\nREAD_V413_PROOF_OK\nnode@70cee967b9a0:/data$ "
+    },
+    "revive.closedReceipt": {
+      "pass": true,
+      "detail": {
+        "reason": "user_disconnected",
+        "workspace_synced": true
+      }
+    },
+    "revive.socketClosed": {
+      "pass": true,
+      "detail": {
+        "code": 1000,
+        "reason": "user_disconnected"
+      }
+    },
+    "revive.noClientError": {
+      "pass": true
+    },
+    "revive.uiRunningAgain": {
+      "pass": true,
+      "detail": "沙箱生命周期 运行中 · 空闲计时 空闲自动回收 已关闭 累计回收 1 次 最近回收 2026/12/21 16:48 空闲达到设定时长后自动回收容器，权威工作区与历史记录保留；下一条消息或打开终端时自动复活。 立即回收空闲沙箱 只释放沙箱容器，工作区文件会保留。沙箱内的临时进程会停止；下一条消息或再次打开终端时自动恢复。"
+    },
+    "mobile.buttonTouchSize": {
+      "pass": true,
+      "detail": {
+        "x": 195,
+        "y": 421.578125,
+        "w": 332,
+        "h": 44,
+        "left": 29,
+        "top": 399.578125,
+        "right": 361,
+        "bottom": 443.578125,
+        "hit": true,
+        "vw": 390,
+        "vh": 844,
+        "scrollY": 1209
+      }
+    },
+    "mobile.idleNoOverflow": {
+      "pass": true,
+      "detail": {
+        "docWidth": 390,
+        "bodyWidth": 390,
+        "button": {
+          "text": "立即回收空闲沙箱",
+          "type": "button",
+          "disabled": false,
+          "describedBy": "sandbox-reclaim-note",
+          "noteText": "只释放沙箱容器，工作区文件会保留。沙箱内的临时进程会停止；下一条消息或再次打开终端时自动恢复。",
+          "rect": {
+            "x": 29,
+            "y": 399.578125,
+            "w": 332,
+            "h": 44,
+            "left": 29,
+            "top": 399.578125,
+            "right": 361,
+            "bottom": 443.578125
+          }
+        }
+      }
+    },
+    "axe.idleMobile": {
+      "pass": true,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 2
+        }
+      ],
+      "passes": 38
+    },
+    "mobile.dialogContained": {
+      "pass": true,
+      "detail": {
+        "x": 12,
+        "y": 297,
+        "w": 366,
+        "h": 250,
+        "left": 12,
+        "top": 297,
+        "right": 378,
+        "bottom": 547
+      }
+    },
+    "mobile.dialogTouchTargets": {
+      "pass": true,
+      "detail": [
+        {
+          "text": "取消",
+          "w": 57.484375,
+          "h": 44,
+          "left": 185.09375,
+          "right": 242.578125,
+          "top": 487,
+          "bottom": 531,
+          "disabled": false
+        },
+        {
+          "text": "回收空闲沙箱",
+          "w": 108.421875,
+          "h": 44,
+          "left": 250.578125,
+          "right": 359,
+          "top": 487,
+          "bottom": 531,
+          "disabled": false
+        }
+      ]
+    },
+    "mobile.dialogCopy": {
+      "pass": true,
+      "detail": "立即回收这个空闲沙箱？ 这会立即停止并移除空闲的沙箱容器，释放运行资源。会话历史、工作区文件与命名卷会保留；内存中未保存的进程状态会丢失。下一条消息或打开终端时，会从持久工作区自动恢复。 取消 回收空闲沙箱"
+    },
+    "axe.dialogMobile": {
+      "pass": true,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "passes": 29
+    },
+    "mobile.escapeRestoresFocus": {
+      "pass": true,
+      "detail": "立即回收空闲沙箱"
+    },
+    "mobile.notReclaimedAfterEscape": {
+      "pass": true,
+      "detail": {
+        "state": "running",
+        "button": false
+      }
+    },
+    "browser.runtimeErrorsNone": {
+      "pass": true,
+      "detail": []
+    },
+    "browser.serverErrorsNone": {
+      "pass": true,
+      "detail": []
+    },
+    "browser.unexpectedDialogsNone": {
+      "pass": true,
+      "detail": []
+    }
+  },
+  "screenshots": [
+    "v413-reclaim-idle-desktop.png",
+    "v413-reclaim-dialog-desktop.png",
+    "v413-reclaim-recycled-desktop.png",
+    "v413-reclaim-revived-desktop.png",
+    "v413-reclaim-idle-mobile.png",
+    "v413-reclaim-dialog-mobile.png"
+  ],
+  "errors": [],
+  "mode": "isolated temporary server/database/Chrome, real Docker sandbox, no production data changed, no paid model calls",
+  "health": {
+    "ok": true,
+    "status": "ready",
+    "name": "yangcloud",
+    "version": "4.13.0",
+    "time": "2026-12-21T08:48:50.996Z",
+    "checks": {
+      "database": {
+        "status": "ok",
+        "latency_ms": 0.02,
+        "detail": "SQLite SELECT 1"
+      },
+      "request_log": {
+        "status": "ok",
+        "latency_ms": 0,
+        "detail": "Structured JSONL · 14 day retention"
+      }
+    }
+  },
+  "beforeReclaim": {
+    "status": "idle",
+    "sandbox": {
+      "state": "running",
+      "idle_since": "2026-12-21T08:48:52.137Z",
+      "idle_deadline": null,
+      "idle_ttl_ms": 0,
+      "recycled_at": null,
+      "recycle_count": 0
+    }
+  },
+  "runtimeErrors": [],
+  "serverErrors": [],
+  "unexpectedDialogs": [],
+  "idleUi": {
+    "state": "running",
+    "cardText": "沙箱生命周期 运行中 · 空闲计时 空闲自动回收 已关闭 空闲达到设定时长后自动回收容器，权威工作区与历史记录保留；下一条消息或打开终端时自动复活。 立即回收空闲沙箱 只释放沙箱容器，工作区文件会保留。沙箱内的临时进程会停止；下一条消息或再次打开终端时自动恢复。",
+    "button": {
+      "text": "立即回收空闲沙箱",
+      "type": "button",
+      "disabled": false,
+      "describedBy": "sandbox-reclaim-note",
+      "noteText": "只释放沙箱容器，工作区文件会保留。沙箱内的临时进程会停止；下一条消息或再次打开终端时自动恢复。",
+      "rect": {
+        "x": 1133,
+        "y": 889.921875,
+        "w": 248,
+        "h": 36,
+        "left": 1133,
+        "top": 889.921875,
+        "right": 1381,
+        "bottom": 925.921875
+      }
+    },
+    "docWidth": 1440,
+    "bodyWidth": 1440,
+    "innerWidth": 1440,
+    "innerHeight": 900,
+    "version": "v4.13",
+    "scrollY": 0,
+    "dialog": false
+  },
+  "idlePoint": {
+    "x": 1257,
+    "y": 449.921875,
+    "w": 248,
+    "h": 36,
+    "left": 1133,
+    "top": 431.921875,
+    "right": 1381,
+    "bottom": 467.921875,
+    "hit": true,
+    "vw": 1440,
+    "vh": 900,
+    "scrollY": 458
+  },
+  "axeIdleDesktop": {
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 6
+      }
+    ],
+    "passes": 39,
+    "inapplicable": 50,
+    "url": "http://127.0.0.1:63630/sessions/sess_44cd6809670e73ae844a3302"
+  },
+  "dialogDesktop": {
+    "title": "立即回收这个空闲沙箱？",
+    "text": "立即回收这个空闲沙箱？ 这会立即停止并移除空闲的沙箱容器，释放运行资源。会话历史、工作区文件与命名卷会保留；内存中未保存的进程状态会丢失。下一条消息或打开终端时，会从持久工作区自动恢复。 取消 回收空闲沙箱",
+    "role": "dialog",
+    "modal": "true",
+    "rect": {
+      "x": 485,
+      "y": 334.875,
+      "w": 470,
+      "h": 230.25,
+      "left": 485,
+      "top": 334.875,
+      "right": 955,
+      "bottom": 565.125
+    },
+    "clientWidth": 468,
+    "clientHeight": 228,
+    "scrollWidth": 468,
+    "scrollHeight": 228,
+    "overflowY": "hidden",
+    "buttons": [
+      {
+        "text": "取消",
+        "w": 57.484375,
+        "h": 37,
+        "left": 757.09375,
+        "right": 814.578125,
+        "top": 510.125,
+        "bottom": 547.125,
+        "disabled": false
+      },
+      {
+        "text": "回收空闲沙箱",
+        "w": 108.421875,
+        "h": 37,
+        "left": 822.578125,
+        "right": 931,
+        "top": 510.125,
+        "bottom": 547.125,
+        "disabled": false
+      }
+    ],
+    "activeTag": "BUTTON",
+    "activeText": "取消"
+  },
+  "axeDialogDesktop": {
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 1
+      }
+    ],
+    "passes": 29,
+    "inapplicable": 60,
+    "url": "http://127.0.0.1:63630/sessions/sess_44cd6809670e73ae844a3302"
+  },
+  "confirmPoint": {
+    "x": 876.7890625,
+    "y": 528.625,
+    "w": 108.421875,
+    "h": 37,
+    "left": 822.578125,
+    "top": 510.125,
+    "right": 931,
+    "bottom": 547.125,
+    "hit": true,
+    "vw": 1440,
+    "vh": 900,
+    "scrollY": 458
+  },
+  "toastReclaimed": "✓\n空闲沙箱已回收，工作区文件已保留。",
+  "afterReclaimUi": {
+    "state": "recycled",
+    "cardText": "沙箱生命周期 已回收 · 等待按需恢复 空闲自动回收 已关闭 累计回收 1 次 最近回收 2026/12/21 16:48 已释放沙箱容器；工作区文件与会话记录已保留。下一条消息或打开终端时会自动复活，并从持久工作区继续。",
+    "button": null,
+    "docWidth": 1440,
+    "bodyWidth": 1440,
+    "innerWidth": 1440,
+    "innerHeight": 900,
+    "version": "v4.13",
+    "scrollY": 427,
+    "dialog": false
+  },
+  "reclaimDividers": [
+    "已手动回收空闲沙箱 · 工作区已保留，下一条消息会自动恢复"
+  ],
+  "afterReclaim": {
+    "status": "idle",
+    "sandbox": {
+      "state": "recycled",
+      "idle_since": null,
+      "idle_deadline": null,
+      "idle_ttl_ms": 0,
+      "recycled_at": "2026-12-21T08:48:55.284Z",
+      "recycle_count": 1
+    }
+  },
+  "reclaimEvents": [
+    {
+      "type": "session.sandbox_recycled",
+      "trigger": "manual",
+      "recycle_count": 1,
+      "idle_since": "2026-12-21T08:48:52.137Z"
+    }
+  ],
+  "afterRevive": {
+    "status": "idle",
+    "sandbox": {
+      "state": "running",
+      "idle_since": "2026-12-21T08:48:57.291Z",
+      "idle_deadline": null,
+      "idle_ttl_ms": 0,
+      "recycled_at": "2026-12-21T08:48:55.284Z",
+      "recycle_count": 1
+    }
+  },
+  "revivedUi": {
+    "state": "running",
+    "cardText": "沙箱生命周期 运行中 · 空闲计时 空闲自动回收 已关闭 累计回收 1 次 最近回收 2026/12/21 16:48 空闲达到设定时长后自动回收容器，权威工作区与历史记录保留；下一条消息或打开终端时自动复活。 立即回收空闲沙箱 只释放沙箱容器，工作区文件会保留。沙箱内的临时进程会停止；下一条消息或再次打开终端时自动恢复。",
+    "button": {
+      "text": "立即回收空闲沙箱",
+      "type": "button",
+      "disabled": false,
+      "describedBy": "sandbox-reclaim-note",
+      "noteText": "只释放沙箱容器，工作区文件会保留。沙箱内的临时进程会停止；下一条消息或再次打开终端时自动恢复。",
+      "rect": {
+        "x": 1133,
+        "y": 948.015625,
+        "w": 248,
+        "h": 36,
+        "left": 1133,
+        "top": 948.015625,
+        "right": 1381,
+        "bottom": 984.015625
+      }
+    },
+    "docWidth": 1440,
+    "bodyWidth": 1440,
+    "innerWidth": 1440,
+    "innerHeight": 900,
+    "version": "v4.13",
+    "scrollY": 0,
+    "dialog": false
+  },
+  "mobileIdlePoint": {
+    "x": 195,
+    "y": 421.578125,
+    "w": 332,
+    "h": 44,
+    "left": 29,
+    "top": 399.578125,
+    "right": 361,
+    "bottom": 443.578125,
+    "hit": true,
+    "vw": 390,
+    "vh": 844,
+    "scrollY": 1209
+  },
+  "mobileIdleUi": {
+    "state": "running",
+    "cardText": "沙箱生命周期 运行中 · 空闲计时 空闲自动回收 已关闭 累计回收 1 次 最近回收 2026/12/21 16:48 空闲达到设定时长后自动回收容器，权威工作区与历史记录保留；下一条消息或打开终端时自动复活。 立即回收空闲沙箱 只释放沙箱容器，工作区文件会保留。沙箱内的临时进程会停止；下一条消息或再次打开终端时自动恢复。",
+    "button": {
+      "text": "立即回收空闲沙箱",
+      "type": "button",
+      "disabled": false,
+      "describedBy": "sandbox-reclaim-note",
+      "noteText": "只释放沙箱容器，工作区文件会保留。沙箱内的临时进程会停止；下一条消息或再次打开终端时自动恢复。",
+      "rect": {
+        "x": 29,
+        "y": 399.578125,
+        "w": 332,
+        "h": 44,
+        "left": 29,
+        "top": 399.578125,
+        "right": 361,
+        "bottom": 443.578125
+      }
+    },
+    "docWidth": 390,
+    "bodyWidth": 390,
+    "innerWidth": 390,
+    "innerHeight": 844,
+    "version": "",
+    "scrollY": 1209,
+    "dialog": false
+  },
+  "axeMobileIdle": {
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 2
+      }
+    ],
+    "passes": 38,
+    "inapplicable": 51,
+    "url": "http://127.0.0.1:63630/sessions/sess_44cd6809670e73ae844a3302"
+  },
+  "dialogMobile": {
+    "title": "立即回收这个空闲沙箱？",
+    "text": "立即回收这个空闲沙箱？ 这会立即停止并移除空闲的沙箱容器，释放运行资源。会话历史、工作区文件与命名卷会保留；内存中未保存的进程状态会丢失。下一条消息或打开终端时，会从持久工作区自动恢复。 取消 回收空闲沙箱",
+    "role": "dialog",
+    "modal": "true",
+    "rect": {
+      "x": 12,
+      "y": 297,
+      "w": 366,
+      "h": 250,
+      "left": 12,
+      "top": 297,
+      "right": 378,
+      "bottom": 547
+    },
+    "clientWidth": 364,
+    "clientHeight": 248,
+    "scrollWidth": 364,
+    "scrollHeight": 248,
+    "overflowY": "hidden",
+    "buttons": [
+      {
+        "text": "取消",
+        "w": 57.484375,
+        "h": 44,
+        "left": 185.09375,
+        "right": 242.578125,
+        "top": 487,
+        "bottom": 531,
+        "disabled": false
+      },
+      {
+        "text": "回收空闲沙箱",
+        "w": 108.421875,
+        "h": 44,
+        "left": 250.578125,
+        "right": 359,
+        "top": 487,
+        "bottom": 531,
+        "disabled": false
+      }
+    ],
+    "activeTag": "BUTTON",
+    "activeText": "取消"
+  },
+  "axeMobileDialog": {
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": 1
+      }
+    ],
+    "passes": 29,
+    "inapplicable": 60,
+    "url": "http://127.0.0.1:63630/sessions/sess_44cd6809670e73ae844a3302"
+  },
+  "completed": true,
+  "finishedAt": "2026-12-21T08:48:59.507Z",
+  "cleanup": {
+    "ownContainerRemaining": false
+  }
+}

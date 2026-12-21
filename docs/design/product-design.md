@@ -1,12 +1,14 @@
 # 产品设计：让 Agent 真正交付工作
 
-> 产品设计基础 **v2.2.0**，当前产品 **v4.12.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[控制台设计](./console-design.md)、[验收报告](../verification/acceptance-report.md)、[边界与路线](../history/roadmap-and-limits.md)。
+> 产品设计基础 **v2.2.0**，当前产品 **v4.13.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[控制台设计](./console-design.md)、[验收报告](../verification/acceptance-report.md)、[边界与路线](../history/roadmap-and-limits.md)。
 >
 > **范围注**：第 4 节保留 v2.2.0 参考取舍的历史落点；v2.3.0 增加版本化 Skills，v2.4.0 将 Runtime、模型循环、六类工具与 Skill 文件包全部放入每会话 Docker 沙箱，真实 provider Key 仅在宿主 Model Gateway（[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)）；v2.5.0 再对齐 cloud Environment 的包、setup/startup、受信脚本 uid1001、可写容器层与 `/data` 卷，见 [ADR-0018](../decisions/0018-environment-lifecycle.md) 与[沙箱运行时架构](../architecture/sandbox-runtime.md)；v2.6.0 加入检查点续跑与性能加固，v2.7.0 以持久权威标记修正同步中断恢复并加入进程内 FIFO 有界准入（[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)）；v2.8.0 在既有 Session Composer/消息气泡与 Files 附件模型上新增端到端静态图片输入，上传预览、租户隔离、请求预算和沙箱物化（[ADR-0021](../decisions/0021-multimodal-image-input.md)）。产品页面/路由未变；产品目标、用户旅程与诚实边界仍适用，下文旧版本号不代表当前实现。
 
 > **v2.9.0 产品增量**：在有沙箱/文件投影/恢复契约之上，增加控制台“沙箱终端”，让已授权操作者直接进入自己空闲会话的容器内 uid1000 `/data` shell，查目录、跑诊断、补文件，再显式断开带回同步回执并继续让 Agent 读；它是人工运维入口而非自动工具调用，无多人共享/命令白名单/录制，不能用来声称 VM 级强隔离。产品页面仍为既有 18 路由（终端以会话内模态面板提供，非新顶层路由）；见[ADR-0022](../decisions/0022-console-sandbox-terminal.md)、[终端架构](../architecture/console-terminal.md)。
 
-> **v4.12.0 API Key 生命周期**：API Keys 新建与轮换都允许选择 30/90/365 天或永不过期（界面默认 90 天），列表显示期限；到期后 API 请求 401，成功鉴权才更新最近使用。轮换是显式确认后的一次性代换，服务端同一事务生成同名新 Key 并立即作废旧 Key，新明文只在弹窗显示一次，没有宽限期、提醒或自动续期。页面仍为 21 个路由，新增能力留在既有 `/api-keys` 页面中；完整取舍见 [ADR-0036](../decisions/0036-api-key-lifecycle.md) 与[API Key 生命周期架构](../architecture/api-key-lifecycle.md)。
+> **v4.13.0 手动空闲沙箱回收**：会话详情右栏的「沙箱生命周期」在空闲运行态提供「立即回收空闲沙箱」，先由确认层说明会停止并移除临时容器、未保存内存状态丢失；宿主工作区/命名卷/历史保留，下一条消息或打开终端自动透明恢复。它独立于自动 TTL，复用单会话锁与所有忙/终端/同步守卫，不引入会话级 TTL、配额、批量回收或卷删除；页面路由仍 21 个。详见 [ADR-0037](../decisions/0037-manual-idle-sandbox-reclaim.md)与[手动回收架构](../architecture/manual-sandbox-reclaim.md)。
+>
+> **v4.12.0 API Key 生命周期**> **v4.12.0 API Key 生命周期**：API Keys 新建与轮换都允许选择 30/90/365 天或永不过期（界面默认 90 天），列表显示期限；到期后 API 请求 401，成功鉴权才更新最近使用。轮换是显式确认后的一次性代换，服务端同一事务生成同名新 Key 并立即作废旧 Key，新明文只在弹窗显示一次，没有宽限期、提醒或自动续期。页面仍为 21 个路由，新增能力留在既有 `/api-keys` 页面中；完整取舍见 [ADR-0036](../decisions/0036-api-key-lifecycle.md) 与[API Key 生命周期架构](../architecture/api-key-lifecycle.md)。
 
 > **v4.11.0 账号与安全**：在「配置」中新增 `/account`「账号与安全」，把已有但用户无法自助收尾的登录会话变成可辨识、可管理的入口：当前用户可看自己的有效会话（当前优先、设备/浏览器线索、IP、工作区、活动/到期时间）并撤销一条旧会话或退出其他所有设备；当前浏览器保持登录，服务端撤销旧 Cookie 并尝试关闭匹配的沙箱终端。密码更新须验证当前密码，新密码 8–200 且不能相同，与登录共用按用户名 5 次锁 5 分钟的限速；成功后撤销旧会话、轮换当前 Cookie、旧密码与旧令牌失效。它是单用户自助安全页，不提供忘记密码/邮箱恢复、管理员代改、MFA/SSO、设备证明或跨用户审计，IP/UA 可伪造或共享；撤销个人会话不吊销工作区 API Key。见 [ADR-0035](../decisions/0035-account-sessions-password.md)、[账号安全架构](../architecture/account-security.md) 与[验收报告](../verification/acceptance-report.md)。
 

@@ -1,6 +1,8 @@
 # 配置参考
 
-> **v4.8.0 沙箱生命周期配置**：新增空闲回收 TTL 与清扫间隔两个可选环境变量（见下表）；只按会话真正空闲的时间回收容器，保留宿主投影、named `/data` 卷、历史与附件，不提供内存/容量压力淘汰。归属以当前实例标签为主，并严格匹配同库会话与容器名兼容数据目录搬迁前 legacy 标签。默认 TTL 30 分钟，`0` 关闭自动回收；清扫间隔不决定会话资格。守卫、锁、状态与事件详见[沙箱生命周期](../architecture/sandbox-lifecycle.md)、[ADR-0032](../decisions/0032-sandbox-recycle-revive.md)和[运行手册](../operations/runbook.md)。
+> **v4.13.0 补充**：新增手动立即回收空闲沙箱不增加环境变量；`YANGCLOUD_SANDBOX_IDLE_TTL_MS=0` 仍只关闭自动到期回收，手动按钮/API 在空闲运行会话上仍可用。见[手动回收架构](../architecture/manual-sandbox-reclaim.md)与 [ADR-0037](../decisions/0037-manual-idle-sandbox-reclaim.md)。
+>
+> **v4.8.0 沙箱生命周期配置**> **v4.8.0 沙箱生命周期配置**：新增空闲回收 TTL 与清扫间隔两个可选环境变量（见下表）；只按会话真正空闲的时间回收容器，保留宿主投影、named `/data` 卷、历史与附件，不提供内存/容量压力淘汰。归属以当前实例标签为主，并严格匹配同库会话与容器名兼容数据目录搬迁前 legacy 标签。默认 TTL 30 分钟，`0` 关闭自动回收；清扫间隔不决定会话资格。守卫、锁、状态与事件详见[沙箱生命周期](../architecture/sandbox-lifecycle.md)、[ADR-0032](../decisions/0032-sandbox-recycle-revive.md)和[运行手册](../operations/runbook.md)。
 
 > **v4.7.0 登录期补充**：本地自动恢复不增加应用环境变量、数据库表、模型密钥或云端配置依赖；macOS 用户 LaunchAgent 用安装时的 Node/工程绝对路径、`~/.config/yangcloud/frp/public-origin` 与现有 4310/remote 配置启动，凭据仍从环境/凭据文件读取且不进 plist。`node scripts/local-boot.mjs --help` 的 `--port/--origin/--state-file` 等是 CLI 参数，不是新服务 env。迁移或换 Node 后重装；见 [本机登录自启动与自检](../operations/local-autostart.md) / [ADR-0031](../decisions/0031-local-login-bootstrap.md)。
 

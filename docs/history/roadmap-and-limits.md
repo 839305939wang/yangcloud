@@ -1,8 +1,8 @@
 # 路线与边界：已做到什么、还不是什么
 
-> 2026-12-21 · v4.12.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
+> 2026-12-21 · v4.13.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
 
-**当前定位（v4.12.0，2026-12-21）：** 单机自托管的 YangCloud 已是有控制台、每会话 Docker Runtime、工作区协作、登录会话与账号安全、可到期并可显式轮换的 API Key 的云 Agent 工作台。v4.11 的账号安全与 v4.12 的 API Key 生命周期都解决“凭据泄露或不再使用如何收口”，没有扩大隔离或高可用边界。当前仍是单机、两角色自托管，不是多节点、企业 IAM 或强隔离；完整交付证据看[验收报告](../verification/acceptance-report.md)、[时间线](./timeline.md) 与 [ADR-0036](../decisions/0036-api-key-lifecycle.md)。
+**当前定位（v4.13.0，2026-12-21）：** 单机自托管的 YangCloud 已是有控制台、每会话 Docker Runtime、工作区协作、登录会话与账号安全、可到期并可显式轮换的 API Key 的云 Agent 工作台。v4.11 的账号安全与 v4.12 的 API Key 生命周期都解决“凭据泄露或不再使用如何收口”，没有扩大隔离或高可用边界。当前仍是单机、两角色自托管，不是多节点、企业 IAM 或强隔离；完整交付证据看[验收报告](../verification/acceptance-report.md)、[时间线](./timeline.md) 与 [ADR-0036](../decisions/0036-api-key-lifecycle.md)。
 
 **v4.10.0 当时定位（历史）：在自有 20 页控制台与单机运行时之上，补齐封闭注册下的真实小团队协作。** 所有者在“工作区与成员”生成默认 7 天、单次使用、可撤销的邀请链接并手工分享；受邀者预览后注册或登录加入，既有成员保留原角色。所有者可邀请、撤回、改角色和移除成员，成员只读名单并可退出；不能移除自己或让工作区失去最后一位所有者。成员退出且无其他归属时自动得到独立个人工作区；被移除者的该工作区会话与终端租约被撤销，切换工作区轮换 Cookie 并重新绑定身份。没有邮件发送、资源级 ACL、SSO/2FA、企业审计或计费归因，仍是自托管两角色协作，不是企业 IAM 或实时多人编辑。详见 [ADR-0034](../decisions/0034-workspace-collaboration.md)、[架构说明](../architecture/workspace-collaboration.md)、[验收报告](../verification/acceptance-report.md) 与 [测试策略](../verification/test-strategy.md)。
 
@@ -11,7 +11,13 @@
 
 **v4.7.0 当时定位（历史）**：在已交付的可选公网 FRP HTTPS 入口上，补齐 macOS 当前用户图形登录会话的自我恢复与只读体检。 三个用户级 LaunchAgent 让 Docker → 本地 YangCloud 健康与安全姿态 → 自有 frpc → 公网同版本按顺序就绪；登录与之后每 60 秒运行自检，保留最近一次状态，失败可见并用 doctor 非零退出。它不重启 Docker、不删容器/卷/数据、不接管其他进程，不是未登录的 root 物理开机服务、HA 或长期告警；Docker 未运行的打开分支仅有模拟测试，本轮没有物理重启或停 Docker 真机验收。工程及真实数据已经迁到非受保护 canonical 目录 `~/YangCloud/yangcloud`，桌面旧路径为符号链接，安装前拒绝受保护运行目录，未关闭 SIP/TCC。v4.6.0 的 Caddy 公网 TLS 与 WSS+mTLS 控制隧道、关闭注册/Secure Cookie/HSTS 保持不变；v4.5.0 的只读进程内架构透视、v4.4.0 的未保存保护与本地文字草稿、v4.3.0 的 AI 提示词辅助仍保留。早期 §1.2 只写 v4.2 tailnet 路径，不能当作 v4.7 禁止公网入口或未配置登录自启动的事实。
 
-### 1.0 v4.12.0 API Key 生命周期边界（当前）
+### 1.0 v4.13.0 手动立即回收空闲沙箱边界（当前）
+
+- **手动释放资源，不是配额/批处理调度。** v4.13.0 在空闲运行态会话右栏给出「立即回收空闲沙箱」，确认后只移除该会话容器，保留宿主工作区、named volume、历史、累计次数及最近回收时间。可独立于自动 TTL 工作，TTL=0 仍可手动；没有会话级自定义 TTL、全局容量/内存阈值、批量清理、卷回收、进程 checkpoint、暂停忙碌 turn 或自动保存内存态。
+- **同一守卫与单实例语义。** 仅 `idle`、内部 running 且有计时、无活跃/排队 turn、无 starting/active 终端、无 `workspace_authoritative_at` 且未归档/删除时允许；其他返回 409/404，重复对已回收会话调用 200 但无新事件/次数。Docker 移除后在同一短锁内按原状态/计时/活跃性条件更新并写一条 `session.sandbox_recycled`（`trigger=manual`）；容器已不存在按收敛处理，其他 Docker 失败 503 不改状态/不记成功、可重试。锁与 CAS 只在本机单主进程有效，不是分布式互斥或 exactly-once。
+- **透明复活与可观察边界。** 下一条消息、终端或其他既有 ensure 入口创建替换容器并沿用工作区同步/权威协议；只对 recycled→running 写一条 `session.sandbox_revived`，不递增回收次数、不自动重发消息。UI 解释内存未保存状态会丢失；`idle_timeout` 自动路径保持原语义并同样带 `trigger`，旧事件缺字段显示通用文案。3 项真实隔离 HTTP/Docker 自动测试与 55/55 隔离 Chrome 两视口验证容器移除、宿主和卷原始字节保留、重复无副作用与真实 PTY 恢复；手机 37→44px 已修。未注入任意 Docker 失败/穷尽真实并发；只代表隔离 Chrome 两视口，不保证物理断电或读屏全流程。见[ADR-0037](../decisions/0037-manual-idle-sandbox-reclaim.md)、[手动回收架构](../architecture/manual-sandbox-reclaim.md)、[验收报告](../verification/acceptance-report.md)。
+
+### 1.0 v4.12.0 API Key 生命周期边界（历史）### 1.0 v4.12.0 API Key 生命周期边界（当前）
 
 - **到期是可选的，旧键不强制失效。** `expires_at` NULL 永久有效；创建/轮换可指定 1–365 天，界面默认 90 天并给 30/90/365/永不过期快捷选项。服务端每次鉴权检查格式与日期，过期/异常 401，失败请求不推迟 `last_used_at`。没有到期前提醒、通知、自动续期或自动清理。
 - **轮换是显式的一次性代换，不是双 Key 无缝过渡。** 同一事务删旧插同名新 Key，旧明文立即 401，新明文只在轮换响应/弹窗展示一次；省略期限保留原绝对时刻（过期者仍过期），null 清空，显式天数重算。非法天数 400 不撤销旧 Key。未知 id 404，归属按当前工作区限定；没有编辑已有到期时间、scope、配额或 IP 白名单。
@@ -32,7 +38,7 @@
 
 ### 1.0 v4.8.0 空闲沙箱回收与按需复活边界（历史）
 
-- **时间阈值而非资源压力调度**：只按会话干净空闲的持续时间触发；默认 30 分钟，`YANGCLOUD_SANDBOX_IDLE_TTL_MS=0` 关闭自动回收，有效正值截断 1 秒–30 天。到期前不回收；`YANGCLOUD_SANDBOX_SWEEP_MS` 仅决定扫描周期（默认 60 秒，250 ms–1 小时，非法/非正回退），不改变资格。没有按内存/CPU/卷占用逐出、全局容量配额/LRU、卷/附件自动清理、快照/迁移或立即手动回收端点。容器回收不保证释放所有磁盘占用，named volume 仍占盘。
+- **时间阈值而非资源压力调度**：只按会话干净空闲的持续时间触发；默认 30 分钟，`YANGCLOUD_SANDBOX_IDLE_TTL_MS=0` 关闭自动回收，有效正值截断 1 秒–30 天。到期前不回收；`YANGCLOUD_SANDBOX_SWEEP_MS` 仅决定扫描周期（默认 60 秒，250 ms–1 小时，非法/非正回退），不改变资格。当时没有按内存/CPU/卷占用逐出、全局容量配额/LRU、卷/附件自动清理、快照/迁移或立即手动回收端点；立即手动回收在 v4.13.0 新增，见 [ADR-0037](../decisions/0037-manual-idle-sandbox-reclaim.md)。容器回收不保证释放所有磁盘占用，named volume 仍占盘。
 - **忙时保护、数据权威与失败**：只有 `status=idle`、内部 `sandbox_state=running`、未归档/软删、无 `workspace_authoritative_at`、无 queued/running turn、无 starting/active 终端的行才可计时或回收。领取 turn/终端租约清计时、干净收尾重新开表；同会话短锁内重查条件并 CAS 提交。锁只覆盖短状态转换，不覆盖整个 turn/终端/模型循环；单进程内存锁不是分布式共识，停机时无清扫，双主进程共享库/实例标签不是支持模式。清扫只操作当前 `SANDBOX_INSTANCE` 标签，或标签非当前但不为空、`yangcloud.session` 匹配现存 `sessions.id`、容器名严格等于 `yc-sbx-<sid>` 的搬迁前 legacy 容器；外部已不存在容器以 Docker No such 收敛，其他 rm 错误只留待下次重试。
 - **只删容器，原数据保留；透明复活**：`recycled` 后宿主 `data/workspaces/<sid>/` 与 named `yc-vol-<sid>` 不删，下一消息/终端 `ensureSandbox` 建替换容器并按原同步/权威协议读取；回收计数递增、最近回收时间保留，回收后下一次 ensure 只对 recycled→running 写一条 `session.sandbox_revived`、次数不增。普通首次 ensure 不写复活事件。没有自动重发导致回收前的消息，也不会自动恢复用户已经删除的会话/卷。已归档/删除容器原清理策略不变，本机制不新增卷删除/恢复留档。
 - **真实性与发布验收边界**：新增 `pnpm test:lifecycle` 5 项（真实 Docker Runtime 脚本 Gateway、临时目录、自有标签），最终 `pnpm verify` **164 项通过** = Contract 29+Skill 9+Runtime 15+Lifecycle 5+Media 5+Terminal 2+Remote 1+FRP 32+LocalBoot 40+Prompt 9+Draft 10+Architecture 7；136 模块/0 环/0 违规、Vite 1918 modules。隔离 live 以 TTL 20 秒/清扫 300 ms 用真实 server/终端 PTY/Docker/Chrome：到期后宿主与 named volume 原字节仍在，约 20.229 秒观察到回收、再开终端透明复活新容器读回 `YC_V48_PERSISTED`、回收/复活事件各 1、关闭后再计时；1440×900 与 390×844 无外层溢出，axe violations 空但 color-contrast incomplete 5/6 未判定，不当通过。新增 5 原始证据（3 PNG+2 JSON），总 149=49 PNG+52 JPEG+48 JSON（另 README）。上线补丁为搬迁前旧 hash 标签加同库会话/容器名窄归属并用真实 Docker 回归，另只读观察到 6 个旧空闲容器修复前 NULL、修复后 running+idle 计时、6 命名卷仍在（见[只读生产证据](../evidence/v4.8.0-lifecycle-relocation.json)）；未等 30 分钟验证生产自动回收。本轮没有新增真实供应商模型推理、全量 Chrome 组合/读屏认证或破坏性生产验收；不证明模型质量、SLA 或高可用。

@@ -1,6 +1,6 @@
 # Sessions 参考
 
-> 基线 v4.8.0 · 2026-12-21 · 本页覆盖 Session 的创建、查询、更新、取消、归档、删除、状态机、预算与用量字段，以及控制台终端与 turn 的互斥关系。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [事件与流式](./api-events-and-streaming.md) · [会话可靠性](../guide/session-reliability.md) · [Agent 参考](./api-agents.md)。
+> 基线 v4.13.0 · 2026-12-21 · 本页覆盖 Session 的创建、查询、更新、取消、归档、删除、状态机、预算与用量字段，以及控制台终端与 turn 的互斥关系。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [事件与流式](./api-events-and-streaming.md) · [会话可靠性](../guide/session-reliability.md) · [Agent 参考](./api-agents.md)。
 
 Session 是对话与执行的历史容器：它绑定一枚冻结的 Agent 快照、一个 Environment、可选的记忆库和预算。用户消息不是直接打到 Session 上的孤立接口，而是以事件写入（`POST /sessions/:id/events`），由后台 Runner 在每会话 Docker 沙箱中执行成 turn。本页只描述 Session 资源本身；事件的输入、历史分页、SSE 与运行时错误细节见 [事件与流式](./api-events-and-streaming.md)。实现见 `server/src/routes/cloud/sessions.ts`、`server/src/services/session-service.ts`、`server/src/serialize.ts` 与 `server/src/runner.ts`。
 
@@ -108,9 +108,9 @@ curl -s -X POST -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/sessions
 
 创建、读取、更新、归档与列表使用的 `sessionPublic` 新增 `sandbox` 对象：`{state, idle_since, idle_deadline, idle_ttl_ms, recycled_at, recycle_count}`。它是宿主对持久状态与当前条件的展示，非独立配置接口；`state` 优先级为 `deleted` → `archived` → 有活跃 turn（`status=running/rescheduling`）时 `running` → 持久内部 `recycled` → 内部 `running` → `not_started`（旧行 NULL）。`idle_since` 只在干净空闲的运行容器存在时返回；`idle_deadline` 仅在有效 TTL > 0 且时间可解析时给出，否则 `null`。`idle_ttl_ms` 是当前有效 TTL，`recycled_at` 与 `recycle_count` 保留最近回收和累计次数（未回收则空/0）。
 
-独立空闲时间超过 TTL 时，按当前实例标签或严格搬迁前 legacy 归属规则的清扫可只移除容器并保留宿主投影、named 卷、会话与历史；下一次消息或终端透明复活。忙碌 turn、终端租约、归档/删或同步中的权威标记均可阻止自动回收。响应不暴露内部容器名/锁/标记；没有新的公开恢复/回收动作端点。
+独立空闲时间超过 TTL 时，按当前实例标签或严格搬迁前 legacy 归属规则的清扫可只移除容器并保留宿主投影、named 卷、会话与历史；下一次消息或终端透明复活。忙碌 turn、终端租约、归档/删或同步中的权威标记均可阻止自动回收。响应不暴露内部容器名/锁/标记。v4.13.0 新增显式 `POST /api/v1/cloud/sessions/:id/sandbox/reclaim`（见 §5.7）用于空闲 running 沙箱立即回收；透明复活仍由后续消息/终端经既有 `ensureSandbox` 自动发生，不是独立恢复端点。
 
-状态转换另外写普通事件账本：`session.sandbox_recycled` payload `{recycled_at, recycle_count, idle_since}`；`session.sandbox_revived` payload `{revived_at, recycled_at, recycle_count, duration_ms}`。只有 recycled→running 的 ensure 才记复活，普通 ensure、轮询和重复调用不追加。它们是会话历史事件，不是 Webhook 事件类型；事件分页与 SSE 仍走原有路由。详见[沙箱生命周期](../architecture/sandbox-lifecycle.md)、[ADR-0032](../decisions/0032-sandbox-recycle-revive.md)与[配置参考](./configuration.md)。
+状态转换另外写普通事件账本：`session.sandbox_recycled` payload `{recycled_at, recycle_count, idle_since, trigger}`（v4.13.0 起 `trigger` 为 `manual` 或 `idle_timeout`；旧事件无该字段仍可读）；`session.sandbox_revived` payload `{revived_at, recycled_at, recycle_count, duration_ms}`。只有 recycled→running 的 ensure 才记复活，普通 ensure、轮询和重复调用不追加。它们是会话历史事件，不是 Webhook 事件类型；事件分页与 SSE 仍走原有路由。详见[沙箱生命周期](../architecture/sandbox-lifecycle.md)、[ADR-0032](../decisions/0032-sandbox-recycle-revive.md)与[配置参考](./configuration.md)。
 
 ## 3. 创建：`POST /sessions`
 
@@ -316,7 +316,29 @@ curl -s -X POST -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/sessions
 curl -s -X DELETE -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/sessions/$SESSION_ID"
 ```
 
-## 6. 预算、用量与统计字段
+### 5.7 `POST /sessions/:id/sandbox/reclaim` 手动立即回收空闲沙箱（v4.13.0）
+
+仅对当前工作区未删除、未归档、`status="idle"`、无 queued/running turn 的会话，且内部沙箱正在运行并已有空闲计时、无 starting/active 控制台终端、没有 `workspace_authoritative_at` 权威标记时生效。请求无新增 body；`$BASE/api/v1/cloud/sessions/<id>/sandbox/reclaim`。手动回收**不等待也不受 TTL 是否到期限制**，即使 `sandbox.idle_ttl_ms=0` 也可用。成功/已是 recycled 重复调用返回 `200` 与更新/当前 `sessionPublic`；第一次真正移除写入 `state="recycled"`、清空 `idle_since/idle_deadline`、保留并更新 `recycled_at`/累计 `recycle_count`，追加一条 `session.sandbox_recycled` 事件且 payload `trigger="manual"`。后续消息或终端经既有路径透明复活，不重发原消息。
+
+```bash
+curl -s -X POST -H "Authorization: Bearer $API_KEY" \
+  "$BASE/api/v1/cloud/sessions/$SESSION_ID/sandbox/reclaim"
+```
+
+| 场景 | HTTP | `error.code` | 行为边界 |
+|---|---:|---|---|
+| 会话不存在、跨工作区或已软删 | 404 | `session_not_found` | 不泄露他人会话，无容器或事件变更 |
+| 已归档 | 409 | `session_archived` | 归档会话不能手动回收；无状态改变 |
+| 有活跃/排队/恢复回合，或 `status` 非 idle | 409 | `sandbox_busy` | 不打断当前任务，不停止容器 |
+| 存在 starting/active 控制台终端 | 409 | `terminal_active` | 先关闭终端并等同步回执，不能强行回收 |
+| 工作区权威投影同步中 | 409 | `workspace_unsyncing` | 等同步完成，不冒丢卷/宿主新数据风险 |
+| 未运行、尚未计时或未启动 | 409 | `sandbox_not_idle` | 没有可回收的 running 空闲容器；未启动沙箱无操作 |
+| 已回收或条件竞争后状态改变 | 200 / 409 | — / `session_changed` | 已 recycled 无副作用；竞争失败可读取刷新后重试 |
+| Docker 移除失败（非已知不存在） | 503 | `sandbox_reclaim_failed` | 不改状态、不计回收次数、不追加成功事件，可重试 |
+
+成功是驱逐容器，不是清理会话/卷。`docker rm -f` 不带 `--volumes`：宿主 `data/workspaces/<sid>/` 与命名卷保留；内存中未保存进程状态会丢失，历史、附件、用量与事件保留。重复调用不会追加事件、推进 `recycled_at` 或增加 `recycle_count`。仅移除脚本运行时的临时进程状态，不提供内存热迁移、暂停恢复、配额或批量回收；API 鉴权沿用现有会话工作区范围。细节见[手动回收架构](../architecture/manual-sandbox-reclaim.md)、[ADR-0037](../decisions/0037-manual-idle-sandbox-reclaim.md)、[沙箱生命周期](../architecture/sandbox-lifecycle.md)。
+
+## 6. 预算、用量与统计字段## 6. 预算、用量与统计字段
 
 ### 6.1 `budget` 是软上限
 

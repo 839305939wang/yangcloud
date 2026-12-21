@@ -47,9 +47,9 @@ function SessionDetailSession({ id, starterPrompt }: { id: string; starterPrompt
           <ChatTimeline session={session} events={c.events} streamEntries={c.streamEntries} toolResults={c.toolResults} busy={busy} cannotSend={cannotSend} sending={c.sending} hasMore={c.hasMore} loadingOlder={c.loadingOlder} typing={c.typing} onLoadOlder={c.loadOlder} onSuggestion={c.submit} scrollRef={c.scrollRef} onScroll={c.onScroll} />
           <ChatComposer session={session} busy={busy} cannotSend={cannotSend} input={c.input} setInput={c.setInput} draftStatus={c.draftStatus} draftRestored={c.draftRestored} sending={c.sending} stopping={c.stopping} actionError={c.actionError} onSend={() => void c.submit()} onStop={() => void c.stopTurn()} pendingImages={c.pendingImages} uploadingImages={c.uploadingImages} onAddImages={c.uploadImages} onRemoveImage={c.removeImage} onRetryImage={c.retryImage} />
         </section>
-        <SessionAside session={session} />
+        <SessionAside session={session} onReclaim={() => c.setReclaimOpen(true)} reclaiming={c.reclaiming} terminalOpen={terminal.terminalOpen} />
       </div>
-      <SessionDialogs archiveOpen={c.archiveOpen} onCloseArchive={() => c.setArchiveOpen(false)} onConfirmArchive={c.archive} archiving={c.archiving} renameOpen={c.renameOpen} onCloseRename={() => c.setRenameOpen(false)} originalTitle={session.title || ''} renameValue={c.renameValue} setRenameValue={c.setRenameValue} renaming={c.renaming} onRename={c.rename} />
+      <SessionDialogs archiveOpen={c.archiveOpen} onCloseArchive={() => c.setArchiveOpen(false)} onConfirmArchive={c.archive} archiving={c.archiving} reclaimOpen={c.reclaimOpen} onCloseReclaim={() => c.setReclaimOpen(false)} onConfirmReclaim={c.reclaimSandbox} reclaiming={c.reclaiming} renameOpen={c.renameOpen} onCloseRename={() => c.setRenameOpen(false)} originalTitle={session.title || ''} renameValue={c.renameValue} setRenameValue={c.setRenameValue} renaming={c.renaming} onRename={c.rename} />
       {terminal.terminalOpen ? <Suspense fallback={<div className="terminal-overlay"><div className="terminal-panel terminal-loading" role="status">正在加载沙箱终端…</div></div>}><TerminalPanel session={session} onClose={terminal.closeTerminal} /></Suspense> : null}
     </div>
   );

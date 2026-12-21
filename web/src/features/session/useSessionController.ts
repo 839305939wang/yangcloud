@@ -38,6 +38,8 @@ export function useSessionController(id: string, starterPrompt: string) {
   const [actionError, setActionError] = useState('');
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [archiving, setArchiving] = useState(false);
+  const [reclaimOpen, setReclaimOpen] = useState(false);
+  const [reclaiming, setReclaiming] = useState(false);
   const [renameOpen, setRenameOpen] = useState(false);
   const [renameValue, setRenameValue] = useState('');
   const [renaming, setRenaming] = useState(false);
@@ -306,6 +308,15 @@ export function useSessionController(id: string, starterPrompt: string) {
   };
 
   const openRename = () => { setRenameValue(session?.title || ''); setRenameOpen(true); };
+  const reclaimSandbox = async () => {
+    if (reclaiming) return;
+    setReclaiming(true);
+    try {
+      const s = await cloudApi<Session>('/sessions/' + id + '/sandbox/reclaim', { method: 'POST' });
+      setSession(s); setReclaimOpen(false); toast('空闲沙箱已回收，工作区文件已保留。'); void refreshBoot();
+    } catch (e) { setReclaimOpen(false); toast(errorMessage(e), 'error'); void refreshQuiet(); }
+    finally { setReclaiming(false); }
+  };
   const rename = async () => {
     const t = renameValue.trim(); if (!t) return;
     setRenaming(true);
@@ -336,7 +347,7 @@ export function useSessionController(id: string, starterPrompt: string) {
     session, events, streams, streamEntries, toolResults, hasConversation, typing,
     loading, loadError, hasMore, loadingOlder, connection,
     input, setInput, draftStatus: draft.status, draftRestored: draft.restored, pendingImages, uploadingImages, uploadImages, removeImage, retryImage, sending, stopping, actionError,
-    archiveOpen, setArchiveOpen, archiving, renameOpen, setRenameOpen, renameValue, setRenameValue, renaming,
-    scrollRef, onScroll, loadOlder, submit, stopTurn, archive, openRename, rename, copyTranscript,
+    archiveOpen, setArchiveOpen, archiving, reclaimOpen, setReclaimOpen, reclaiming, renameOpen, setRenameOpen, renameValue, setRenameValue, renaming,
+    scrollRef, onScroll, loadOlder, submit, stopTurn, archive, reclaimSandbox, openRename, rename, copyTranscript,
   };
 }

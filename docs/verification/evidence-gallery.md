@@ -1,12 +1,28 @@
 # 证据图库
 
-> 2026-12-21 · v4.12.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-21 · v4.13.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **184 件原始证据 = 76 PNG + 52 JPEG + 56 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **191 件原始证据 = 82 PNG + 52 JPEG + 57 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.12.0 API Key 有效期与轮换：共享 Select、到期状态与一次性新密钥（当前，8 PNG + 1 JSON）
+## v4.13.0 手动立即回收空闲沙箱：确认、真删容器、保留文件与透明复活（当前，6 PNG + 1 JSON）
+
+v4.8.0 之后沙箱可在空闲 TTL 到期自动回收，但没有用户可触发的立即回收。v4.13.0 在会话详情右栏空闲且 running 时给出明确按钮与确认层，调用 `POST /api/v1/cloud/sessions/:id/sandbox/reclaim` 立即移除容器；保留宿主工作区、命名卷、历史与累计次数，下条消息/终端透明复活。设计见 [ADR-0037](../decisions/0037-manual-idle-sandbox-reclaim.md) 与[手动回收架构](../architecture/manual-sandbox-reclaim.md)，验收汇总见[验收报告](./acceptance-report.md)。
+
+| 证据 | 实际验收与边界 |
+|---|---|
+| [隔离 live JSON](../evidence/v4.13.0-sandbox-reclaim-live.json) | 临时数据目录/随机端口/closed 注册/无效 provider Key/真实 Docker 与真实 Chrome 1440×900、390×844：**55/55 checks、completed:true、所有错误数组为空**，隔离真实终端写文件并同步，只在临时服务/容器/卷操作，无付费模型或生产写入。覆盖确认开启/取消/键盘 Enter/Esc 归还焦点、空闲回收/已回收状态/次数/时间线、TTL=0 的手动成功、容器缺失与宿主/命名卷原始字节保留、仅一条手动事件、重复调用不改次数/不追加、真实终端透明复活并读回文件、手机布局/触控高度与 4 个 axe 摘要。摘要不含 Cookie/密码/API Key 原文或响应密文。 |
+| [空闲会话等待手动回收 · 桌面 1440×900](../evidence/v4.13.0-reclaim-idle-desktop.png) | 桌面右栏「沙箱生命周期」：运行中 · 空闲计时、自动回收已关闭（隔离服务器 TTL=0）、累计/最近回收、说明与可操作的「立即回收空闲沙箱」按钮。 |
+| [立即回收确认弹窗 · 桌面](../evidence/v4.13.0-reclaim-dialog-desktop.png) | 指针对话框 `role=dialog`，标题「立即回收这个空闲沙箱？」，正文说明立刻停止/移除空闲容器、保留历史/宿主工作区/命名卷，内存中未保存的进程状态丢失，下条消息或终端会自动从持久工作区恢复。此时尚未提交回收。 |
+| [回收后的桌面卡片与时间线](../evidence/v4.13.0-reclaim-recycled-desktop.png) | 成功 toast、已回收 · 等待按需恢复、累计回收 1 次、最近回收时间，时间线「已手动回收空闲沙箱 · 工作区已保留，下一条消息会自动恢复」。同期 API 已 recycled、容器不存在、文件在宿主和命名卷保持不变。 |
+| [终端自动复活后的桌面](../evidence/v4.13.0-reclaim-revived-desktop.png) | 用真实终端重新进入会话透明创建新容器并读回 `YC_V413_SURVIVES_RECLAIM`；关闭终端同步后回到运行中 · 空闲计时，累计仍 1 次，最近回收时间保留。无重发消息或手工上传。 |
+| [空闲回收卡与按钮 · 手机 390×844](../evidence/v4.13.0-reclaim-idle-mobile.png) | 390px 完整可读的侧栏状态/说明及满宽按钮。流程中曾发现默认确认按钮高度 37px，已修至 44px 后重跑；最终页面宽 390 无外层溢出。 |
+| [手机确认层 · 390×844](../evidence/v4.13.0-reclaim-dialog-mobile.png) | 手机视口下确认层完整不裁切，标题/说明/取消/回收按钮均可读；实测取消与确认按钮均 44px 高，焦点受控且 Esc 关闭归还到触发按钮。 |
+
+以上 **4 个 axe 状态 violations 均为空**：桌面空闲、桌面确认弹窗、手机空闲、手机确认；passes 分别为 39/29/38/29，color-contrast incomplete 节点分别为 6/1/2/1，未人工判定，**不当通过**。6 张 PNG 来自最终构建的真实 Chrome 两视口；完整自动门槛 187 项 via `pnpm verify`。只代表此 Chrome 两视口与隔离真实 Docker，不能当作跨浏览器、读屏全链路、物理断电或并发压力认证。
+
+## v4.12.0 API Key 有效期与轮换：共享 Select、到期状态与一次性新密钥（历史，8 PNG + 1 JSON）
 
 API Key 原本只能创建、列表和撤销，不能设置到期时间，也不能用轮换代替删除重建。此版为 `/api-keys` 增加有效期列与自绘 Select，新建可选 30/90/365 天（界面默认 90 天）或永不过期；轮换先说明旧 Key 立即 401、不可撤回，再生成同名新 id/token。设计见 [ADR-0036](../decisions/0036-api-key-lifecycle.md) 与[API Key 生命周期架构](../architecture/api-key-lifecycle.md)，验收汇总见[验收报告](./acceptance-report.md)。
 

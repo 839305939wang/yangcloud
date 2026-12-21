@@ -1,11 +1,11 @@
 # Memory 与 Files API：长期记忆、图片附件与图片内容块
 
-> v4.2.0 · 2026-12-20 · 本页说明工作区长期记忆库（Memory Store）与图片附件（Files）的 REST 契约、Session 绑定和每轮注入语义，以及 `user.message` 中图片内容块的校验与预算。返回 [文档中心](../README.md)。相关：[API 约定](./api-conventions.md) · [Session API](./api-sessions.md) · [事件与流式输出](./api-events-and-streaming.md) · [ADR-0021](../decisions/0021-multimodal-image-input.md)。
+> 基线 v4.2.0 · **v4.15.0 更新 Files 删除/清扫** · 2026-12-20 · 本页说明工作区长期记忆库（Memory Store）与图片附件（Files）的 REST 契约、Session 绑定和每轮注入语义，以及 `user.message` 中图片内容块的校验与预算。返回 [文档中心](../README.md)。相关：[API 约定](./api-conventions.md) · [Session API](./api-sessions.md) · [事件与流式输出](./api-events-and-streaming.md) · [ADR-0021](../decisions/0021-multimodal-image-input.md) · [ADR-0039](../decisions/0039-attachment-orphan-lifecycle.md)。
 
 ## 1. 两类资源分别是什么
 
 - **Memory Store** 是工作区级的纯文本条目集合。Session 在创建时绑定一个（或通过 `resources` 追加引用）记忆库，之后每一轮模型调用都会把所有绑定条目的全文拼进 system prompt。它不是向量库，没有 embedding、语义检索、自动摘要或自动写入。
-- **Files** 是工作区级、不可变的图片附件。上传后得到 `file_…` 的 ID，可在 `user.message` 的 `image` 内容块中以 `source.type = "file"` 引用；也可以直接发 `source.type = "base64"`，服务端在写入事件时把它转存为新的附件。
+- **Files** 是工作区级图片附件（内容不可替换；v4.15.0 可释放未引用原件）。上传后得到 `file_…` 的 ID，可在 `user.message` 的 `image` 内容块中以 `source.type = "file"` 引用；也可以直接发 `source.type = "base64"`，服务端在写入事件时把它转存为新的附件。
 - 两者都不属于 Session 的工作区文件投影。Session 的 `/data` 文件请见 [Session API](./api-sessions.md)；控制台自己的文件浏览和读写是 `/api/console/files` 等另一组 BFF 接口，不是本页的 `/api/v1/cloud/files`。
 - 所有端点都要求当前工作区身份（登录 cookie 或 `Authorization: Bearer $API_KEY`），并按工作区隔离；跨工作区访问按“不存在”处理。完整错误封套与鉴权约定见 [API 约定](./api-conventions.md) 和 [错误参考](./api-errors.md)。
 - Memory Store 只有 `memory_store.created` / `memory_store.deleted` 两个 webhook 事件；条目新增、修改、删除以及 store 改名都不发事件。Files 没有 webhook 事件。
@@ -211,8 +211,11 @@ curl -s -X POST "$BASE/api/v1/cloud/memory_stores/$STORE_ID/entries" \
 | `POST /files` | `multipart/form-data` 上传一张图片，字段名 `file` | **201** `publicAttachment` |
 | `GET /files/:id` | 读取附件元数据 | `publicAttachment` |
 | `GET /files/:id/content` | 读取原始图片字节 | 200 图片二进制 |
+| `DELETE /files/:id` | **v4.15.0** 释放当前工作区未被持久历史引用的原件 | **200** `{ "id": "file_…", "deleted": true }` |
 
-**没有**文件列表、删除、重命名、替换、去重或 GC/TTL 接口；也没有音频、视频、PDF、Office 文档的上传接口。元数据/内容不属于当前工作区时统一 404 `附件不存在。`（`attachment_not_found`），不泄露存在性。
+**v4.15.0 删除边界**：`DELETE /files/:id` 只允许当前工作区且未被聊天 `content_parts` 或 `user.message` 事件 payload 的 `image.source.file_id` 精确引用的附件。缺失或属于其他工作区返回 404 `attachment_not_found`，未认证 401；被引用返回 **409** `attachment_in_use`（含已归档或软删会话的持久引用），均不改数据。成功会删 `attachments` 行与宿主原件 blob，之后读取内容也 404；不查删聊天记录、物化副本或沙箱卷。没有强制删除参数。发送前移除/离页时 Composer 会尽力调用；没有强制保留锁，后端接口也不要求请求来自控制台。详细清扫与残余边界见 §5.5 与[附件生命周期架构](../architecture/attachment-lifecycle.md)。
+
+**没有**强制删除、文件列表、重命名、替换、去重或按需 GC/保留策略接口；也没有音频、视频、PDF、Office 文档的上传接口。元数据/内容不属于当前工作区时统一 404 `附件不存在。`（`attachment_not_found`），不泄露存在性。
 
 ### 5.3 上传示例与校验
 
@@ -262,7 +265,9 @@ curl -s -X POST "$BASE/api/v1/cloud/files" \
 ### 5.5 存储、隐私与生命周期
 
 - 附件按工作区隔离：元数据在 SQLite `attachments` 表，原图在宿主 `data/attachments/<workspace_id>/<id>.bin`，数据库和文件都只通过当前工作区的鉴权端点访问。
-- 没有“删除附件”的 API，也没有 TTL、孤儿清理、引用计数或按 Session 清理。上传但从未发送、发送失败，或删除 Session 之后，附件仍留在工作区；备份和清理由运维自行处理。
+- **v4.15.0 生命周期**：未发送的原件可由上述 DELETE 显式删除；浏览器移除/离开是尽力而为。被持久聊天消息或 `user.message` 事件引用的附件（含归档/软删会话）受保护，已发送图片及其历史物化副本/卷内副本保留。
+- 孤儿清扫在宿主启动时及周期定时器运行，默认只处理创建超过 7 天且无持久引用的 `attachments` 行/blob；`YANGCLOUD_ATTACHMENT_ORPHAN_TTL_MS=0` 关闭，`YANGCLOUD_ATTACHMENT_SWEEP_MS` 调周期（默认 1 小时）。它是最终兜底，不是按 Session 即时批量清空，也没有配额或跨进程锁；普通文件删除异常只告警并计失败，可能留下孤儿 blob。
+- 同一张图上传两次仍得到两个附件 ID；`multipart` 的中文 UTF-8 文件名会被还原并随元数据保存。无加密/内容审查；运维备份与恢复仍以 `data/` 整体为准。
 - 同一张图上传两次会得到两个附件 ID，不去重。
 - 没有签名 URL、公开分享链接、图片 OCR、转码缩略图或内容审核接口。
 

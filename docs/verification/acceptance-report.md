@@ -1,9 +1,24 @@
 
-# 验收报告：v4.14.0 Webhook 最终失败事件人工重投 + v4.13.0 及更早历史记录
+# 验收报告：v4.15.0 未发送图片附件释放与孤儿生命周期 + v4.14.0 及更早历史记录
 
-> 最新事实：2026-12-21（Asia/Shanghai）· YangCloud **v4.14.0** · [文档中心](../README.md) · [ADR-0038](../decisions/0038-webhook-failed-event-replay.md) · [Webhook 重投架构](../architecture/webhook-replay.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部记录 v4.14.0 的 Webhook 最终失败事件一次性人工重投；v4.13.0 的手动回收及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
+> 最新事实：2026-12-21（Asia/Shanghai）· YangCloud **v4.15.0** · [文档中心](../README.md) · [ADR-0039](../decisions/0039-attachment-orphan-lifecycle.md) · [附件生命周期架构](../architecture/attachment-lifecycle.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部记录 v4.15.0 未发送图片附件的显式释放、引用保护与孤儿清扫；v4.14.0 的 Webhook 人工重投及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.14.0 Webhook 最终失败事件：查看与一次性人工重投（当前）
+## 0. v4.15.0 未发送图片附件释放与孤儿生命周期（当前）
+
+**本轮补齐图片上传后的清理退路，同时不删仍被历史需要的数据。** 用户选图后上传立即落宿主原件，发送前移除此前只清浏览器预览，原图会一直留在服务器。v4.15.0 新增 `DELETE /api/v1/cloud/files/:id`：只删除当前工作区未被任何聊天消息 `content_parts` 或 `user.message` 事件 payload 的图片 `source.file_id` 精确引用的原件，仍被引用（含归档/软删会话）返回 409 `attachment_in_use`，缺失/跨租户 404 `attachment_not_found`。Composer 在移除图片、切换会话/组件卸载或非 BFCache `pagehide` 时尽力丢弃未发送上传（页面关闭用 `keepalive`）；移除时若上传尚未完成，晚到成功结果也会补发删除而不会复活。宿主启动及定时清扫孤儿：默认 TTL 7 天、周期 1 小时，分别由 `YANGCLOUD_ATTACHMENT_ORPHAN_TTL_MS` 与 `YANGCLOUD_ATTACHMENT_SWEEP_MS` 控制，并修正 multipart 中文文件名。
+
+| 验证项 | 已观察结果 | 证据/说明 |
+|---|---|---|
+| 自动门槛与最终构建 | 最终 `pnpm verify` exit 0：**195 项通过** = Contract 30 + Skill 9 + Runtime 15 + Lifecycle 5 + Sandbox Reclaim 3 + Collaboration 9 + Account Security 7 + API Key Lifecycle 3 + Webhook Replay 4 + **Attachment Lifecycle 4（新增）** + Media 5 + Terminal 2 + Remote 1 + FRP 32 + LocalBoot 40 + Prompt 9 + Draft 10 + Architecture 7。`pnpm arch` **142 模块 / 142 节点 / 0 本地环 / 0 分层违规**；strict typecheck 与 Vite 6.4.6 build 通过（1921 modules，仅既有大 chunk 警告）。 | [新增测试](../../tests/attachment-lifecycle.test.ts)、[ADR-0039](../decisions/0039-attachment-orphan-lifecycle.md)、[架构页](../architecture/attachment-lifecycle.md)；最终 verify 实际结果见交付记录 |
+| 附件生命周期自动集成 | `pnpm test:attachment-lifecycle` **4/4 通过**：真实隔离上传/读取后匿名 DELETE 401、其他工作区 404 且不丢行与二进制、属主删除 200 后元数据与 blob 消失、内容及重复删除 404；聊天 `content_parts`、用户事件 payload、归档与软删会话的持久引用均 409 且仍可读，仅含相同文本的诱饵块不阻止删除；默认/非法/边界 TTL 与清扫间隔解析；固定时间直接 sweep 两次与过期新孤儿计数（候选 5→删 2/保留引用 3→再扫候选 3/删 0；新增旧孤儿后候选 4/删 1/保留 3），TTL=0 保留旧孤儿且返回零。临时 server/DB、无效 provider Key、无付费模型调用。 | [测试](../../tests/attachment-lifecycle.test.ts)、[架构页](../architecture/attachment-lifecycle.md)；直接 sweep 覆盖陈旧状态，不证明多进程锁或磁盘 unlink 异常恢复 |
+| 隔离真实 Chrome 两视口 | 临时数据/随机端口/注册关闭/无效 Key 的真实服务与 Chrome 1440×900、390×844：**24/24 checks、completed:true、errors/runtimeErrors/unexpectedDialogs 为空**。真实文件输入上传两张中文名 PNG 后 Composer 显示两张就绪预览并落库；点移除第一张立即删除对应宿主行/blob，第二张保留；SPA 点侧栏离开自动清掉剩余；回会话重新上传后整页导航（禁用 BFCache）走 `pagehide(persisted=false)`，观察到 `DELETE /api/v1/cloud/files/file_…` 且 `keepalive:true`，数据库归零、原尺寸 1×1 PNG 字节正确。没有实际发送含图消息、没有付费模型调用、未触碰生产。 | [隔离 live JSON](../evidence/v4.15.0-attachment-lifecycle-live.json)、[验收图库](./evidence-gallery.md)；脚本化隔离数据，不证明崩溃/断电或所有浏览器卸载行为 |
+| 手机修正与三态可访问性 | 真实手机 390×844 检查发现移除按钮仅 28×28，随后「添加图片」与「发送」实测约 31px 高；最终为附件移除及 Composer 操作按钮补 ≥44px 规则并重建重跑。最终无外层横向溢出，两个附件卡与移除按钮 44×44、添加/发送 44px 高，长中文名可见并完整保存。3 个 axe 状态 **violations:[]**：桌面初始 passes 39 / color-contrast incomplete 3、桌面两张就绪 43/3、手机两张就绪 43/2；**incomplete 未人工判定，不当通过**。人工逐张查看 4 张桌面 + 2 张手机最终原图。 | [live JSON 的 axe/checks](../evidence/v4.15.0-attachment-lifecycle-live.json)、[v4.15.0 图库](./evidence-gallery.md)；仅代表该 Chrome 与视口，不等同读屏或全浏览器认证 |
+| 删除与清扫边界 | `DELETE` 先做工作区条件查询；仍被归档或软删会话引用同样保留；删除只移除宿主 `attachments` 行和 `data/attachments/<ws>/<file>.bin`，不改聊天/事件、物化副本、沙箱卷或正在使用的文件；被引用、跨租户与缺失不改数据。清扫在启动及 unref 定时器执行，TTL=0 整体关闭（含启动），默认 7 天；每行前再做精确引用检查，普通 fs 删除异常告警并计失败，非 ENOENT 不能保证不遗留孤儿 blob。BFCache `persisted=true` 故意不丢弃以便恢复，不缓存或已关闭页面由上界清扫兜底。 | [附件生命周期架构](../architecture/attachment-lifecycle.md)、[ADR-0039](../decisions/0039-attachment-orphan-lifecycle.md)、[配置参考](../reference/configuration.md)；无队列/分布式锁，不声称即时全清或强制回收 |
+| 改动范围与证据计数 | 无新表/迁移或依赖，附件表与事件格式沿用；新增 DELETE 文件路由，服务新增启动/周期清扫，两个可选环境变量及约束在配置文档记录；前端修改 Composer、会话控制器、版本标识与响应式按钮样式。v4.15.0 新增 **7 份原始证据 = 6 PNG + 1 JSON**；累计 **210 原始 = 99 PNG + 52 JPEG + 59 JSON**（连同 README 共 211）。 | [证据目录](../evidence/README.md)、[部署与升级](../operations/deployment-and-upgrade.md)、[前端架构](../architecture/frontend-architecture.md)、[ADR-0039](../decisions/0039-attachment-orphan-lifecycle.md) |
+
+**边界**：本轮是未发送附件的显式/尽力释放与宿主原件的有界孤儿清扫，不是附件管理器、配额、批量清空、版本历史、加密/病毒扫描、跨节点协调、云对象存储 GC 或备份清理。已发送图片仍按历史保存，不随其原件删除；宿主原件与消息内物化副本/卷内副本是不同数据。页面卸载网络失败、非 ENOENT 文件错误、BFCache 淘汰时机及多进程同时清理尚未由真实故障演练证明；TTL 与周期可调但不会超过 90 天 / 24 小时上界。自动测试只使用隔离临时目录、SQLite 与无效 Key，浏览器验收不调用模型，均不等同生产 SLA 或真实模型质量评测。见[附件生命周期架构](../architecture/attachment-lifecycle.md)、[路线图边界](../history/roadmap-and-limits.md)与[文档中心](../README.md)。
+
+## 0. v4.14.0 Webhook 最终失败事件：查看与一次性人工重投（历史）
 
 **本轮把已有自动重试终态变成可核对、可选择重投的一条事件。** Webhook 自动三次失败后仍留持久 outbox，但此前没有控制台入口让它再试一次。v4.14.0 新增认证的分页 outbox 查询与单条 `POST /api/console/webhooks/:id/outbox/:eventId/replay`：只有该工作区已启用端点的 `failed` 行可重投；一次操作只把 `max_attempts` 提为 `attempts+1` 并记一次重投元数据，worker 尝试一次后 2xx 为 `delivered`，再次失败即终态，不重启三次自动循环。原 `whe_…` 事件 ID、`Webhook-Id` 与原始请求体不变，目标取端点当前 URL、用当前密钥与本次时间戳重签，仍走公网地址 SSRF 校验、不跟随重定向。暂停端点先修复地址并启用；pending/请求在途与 delivered 不会重复发送。UI 的失败数/查看失败事件、脱敏 outbox 分页筛选、一次性确认及轮询状态让操作能看到结果。设计见 [ADR-0038](../decisions/0038-webhook-failed-event-replay.md) 与 [Webhook 重投架构](../architecture/webhook-replay.md)。
 

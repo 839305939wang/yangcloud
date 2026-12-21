@@ -239,3 +239,95 @@ export function materializeAttachments(workspaceId: string, hostWorkspaceDir: st
   }
   return manifest;
 }
+
+// v4.15.0: uploaded originals are durable only while a user.message references them. The composer
+// can explicitly release a removed preview; an old unreferenced upload is reclaimed by the janitor.
+export const ATTACHMENT_ORPHAN_TTL_DEFAULT_MS = 7 * 24 * 60 * 60_000;
+export const ATTACHMENT_ORPHAN_TTL_MIN_MS = 1000;
+export const ATTACHMENT_ORPHAN_TTL_MAX_MS = 90 * 24 * 60 * 60_000;
+export const ATTACHMENT_SWEEP_DEFAULT_MS = 60 * 60_000;
+export const ATTACHMENT_SWEEP_MIN_MS = 250;
+export const ATTACHMENT_SWEEP_MAX_MS = 24 * 60 * 60_000;
+
+/** 0 disables orphan reclamation; positive values are clamped to one second…ninety days. */
+export function attachmentOrphanTtlMs(): number {
+  const raw = process.env.YANGCLOUD_ATTACHMENT_ORPHAN_TTL_MS;
+  if (raw === undefined || raw.trim() === '') return ATTACHMENT_ORPHAN_TTL_DEFAULT_MS;
+  const n = Number(raw); if (!Number.isFinite(n) || n < 0) return ATTACHMENT_ORPHAN_TTL_DEFAULT_MS;
+  if (n === 0) return 0;
+  return Math.max(ATTACHMENT_ORPHAN_TTL_MIN_MS, Math.min(ATTACHMENT_ORPHAN_TTL_MAX_MS, Math.floor(n)));
+}
+export function attachmentSweepIntervalMs(): number {
+  const raw = process.env.YANGCLOUD_ATTACHMENT_SWEEP_MS;
+  if (raw === undefined || raw.trim() === '') return ATTACHMENT_SWEEP_DEFAULT_MS;
+  const n = Number(raw); if (!Number.isFinite(n) || n <= 0) return ATTACHMENT_SWEEP_DEFAULT_MS;
+  return Math.max(ATTACHMENT_SWEEP_MIN_MS, Math.min(ATTACHMENT_SWEEP_MAX_MS, Math.floor(n)));
+}
+
+function parsedBlocksReferenceAttachment(raw: string | null | undefined, id: string): boolean {
+  if (!raw) return false;
+  try {
+    const blocks = JSON.parse(raw);
+    if (!Array.isArray(blocks)) return false;
+    return blocks.some((b: any) => b?.type === 'image' && b?.source?.type === 'file' && b.source.file_id === id);
+  } catch { return false; }
+}
+
+/** True only for durable user.message image references in this workspace. A filename or text that
+ * happens to contain the file id is not a reference; archived and soft-deleted sessions still retain theirs. */
+export function attachmentIsReferenced(workspaceId: string, id: string): boolean {
+  const prefilter = '%"file_id":"' + id + '"%';
+  const messages = all<{ content_parts: string | null }>(
+    'SELECT cm.content_parts AS content_parts FROM chat_messages cm JOIN sessions s ON s.id = cm.session_id WHERE s.workspace_id = ? AND cm.content_parts LIKE ?', workspaceId, prefilter);
+  for (const m of messages) if (parsedBlocksReferenceAttachment(m.content_parts, id)) return true;
+  const events = all<{ payload: string }>(
+    "SELECT e.payload AS payload FROM events e JOIN sessions s ON s.id = e.session_id WHERE s.workspace_id = ? AND e.type = 'user.message' AND e.payload LIKE ?", workspaceId, prefilter);
+  for (const ev of events) {
+    try {
+      const payload = JSON.parse(ev.payload);
+      if (Array.isArray(payload?.content) && parsedBlocksReferenceAttachment(JSON.stringify(payload.content), id)) return true;
+    } catch { /* malformed historical payload cannot prove a reference */ }
+  }
+  return false;
+}
+
+function removeAttachmentRow(row: AttachmentRow): boolean {
+  const deleted = run('DELETE FROM attachments WHERE id = ? AND workspace_id = ?', row.id, row.workspace_id).changes === 1;
+  if (!deleted) return false;
+  const file = path.join(ATTACHMENTS_DIR, row.workspace_id, row.id + '.bin');
+  try { fs.unlinkSync(file); }
+  catch (e: any) { if (e?.code !== 'ENOENT') console.warn('[attachments] metadata removed but blob unlink failed for ' + row.workspace_id + '/' + row.id + ': ' + String(e?.message || e)); }
+  return true;
+}
+
+/** Explicitly discard one workspace upload. Referenced originals are immutable history; unknown and
+ * foreign-workspace ids are indistinguishable. Filesystem cleanup follows the committed row deletion,
+ * so a crash can leave at most an unindexed blob, never a dangling referenced attachment. */
+export function deleteAttachment(workspaceId: string, id: string): 'deleted' | 'not_found' | 'referenced' {
+  const row = getAttachment(workspaceId, id);
+  if (!row) return 'not_found';
+  if (attachmentIsReferenced(workspaceId, id)) return 'referenced';
+  return removeAttachmentRow(row) ? 'deleted' : 'not_found';
+}
+
+/** Delete only unreferenced uploads older than the TTL. Synchronous by design: no turn can attach a
+ * candidate between the reference check and row deletion in this single-threaded process. */
+export function sweepOrphanAttachments(nowMs = Date.now()): { candidates: number; deleted: number; referenced: number; failed: number } {
+  const ttl = attachmentOrphanTtlMs();
+  const summary = { candidates: 0, deleted: 0, referenced: 0, failed: 0 };
+  if (ttl === 0) return summary;
+  const cutoff = new Date(nowMs - ttl).toISOString();
+  const rows = all<AttachmentRow>('SELECT id, workspace_id, filename, mime_type, size_bytes, width, height, sha256, created_at FROM attachments WHERE created_at < ? ORDER BY created_at ASC, id ASC', cutoff);
+  summary.candidates = rows.length;
+  for (const row of rows) {
+    try {
+      if (attachmentIsReferenced(row.workspace_id, row.id)) { summary.referenced++; continue; }
+      const deleted = removeAttachmentRow(row);
+      if (deleted) summary.deleted++; else summary.failed++;
+    } catch (e: any) {
+      summary.failed++;
+      console.warn('[attachments] orphan sweep failed for ' + row.workspace_id + '/' + row.id + ': ' + String(e?.message || e));
+    }
+  }
+  return summary;
+}

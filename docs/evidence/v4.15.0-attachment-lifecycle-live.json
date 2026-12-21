@@ -1,0 +1,1187 @@
+{
+  "startedAt": "2026-12-21T10:00:51.754Z",
+  "mode": "isolated temporary server/database/Chrome with dummy provider keys; no production data, no paid model calls, no message send",
+  "cleanup": {
+    "ownServerAlive": false,
+    "chromeAlive": false,
+    "tempDataRemoved": true,
+    "profileRemoved": true
+  },
+  "checks": {
+    "health.version415": {
+      "pass": true,
+      "detail": {
+        "ok": true,
+        "status": "ready",
+        "name": "yangcloud",
+        "version": "4.15.0",
+        "time": "2026-12-21T10:00:52.192Z",
+        "checks": {
+          "database": {
+            "status": "ok",
+            "latency_ms": 0.03,
+            "detail": "SQLite SELECT 1"
+          },
+          "request_log": {
+            "status": "ok",
+            "latency_ms": 0,
+            "detail": "Structured JSONL · 14 day retention"
+          }
+        }
+      }
+    },
+    "setup.owner": {
+      "pass": true,
+      "detail": 200
+    },
+    "setup.httpOnly": {
+      "pass": true
+    },
+    "environment.fixture": {
+      "pass": true,
+      "detail": 200
+    },
+    "bootstrap.agent": {
+      "pass": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    "session.fixture": {
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "id": "sess_4fc027a81b937a4944c91c46"
+      }
+    },
+    "db.initialEmpty": {
+      "pass": true,
+      "detail": []
+    },
+    "desktop.initialEmpty": {
+      "pass": true,
+      "detail": {
+        "path": "/sessions/sess_4fc027a81b937a4944c91c46",
+        "version": "v4.15",
+        "inputCount": 1,
+        "attachments": [],
+        "count": null,
+        "listRect": null,
+        "composerRect": {
+          "x": 281,
+          "y": 779.296875,
+          "w": 822,
+          "h": 121,
+          "right": 1103,
+          "bottom": 900.296875
+        },
+        "boxRect": {
+          "x": 295,
+          "y": 789.296875,
+          "w": 794,
+          "h": 99,
+          "right": 1089,
+          "bottom": 888.296875
+        },
+        "buttons": [
+          {
+            "text": "添加图片",
+            "aria": "添加图片",
+            "disabled": false,
+            "rect": {
+              "x": 910.34375,
+              "y": 849.296875,
+              "w": 92.765625,
+              "h": 31,
+              "right": 1003.109375,
+              "bottom": 880.296875
+            }
+          },
+          {
+            "text": "发送",
+            "aria": null,
+            "disabled": true,
+            "rect": {
+              "x": 1008.109375,
+              "y": 849.296875,
+              "w": 67.890625,
+              "h": 31,
+              "right": 1076,
+              "bottom": 880.296875
+            }
+          }
+        ],
+        "textareaDisabled": false,
+        "placeholder": "告诉智能体要做什么，Enter 发送，Shift + Enter 换行；也可以只发图片…",
+        "mainRect": {
+          "x": 236,
+          "y": 0,
+          "w": 1204,
+          "h": 1251.53125,
+          "right": 1440
+        },
+        "docW": 1440,
+        "bodyW": 1440,
+        "innerW": 1440,
+        "innerH": 900
+      }
+    },
+    "axe.desktop.initial": {
+      "pass": true,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        }
+      ],
+      "passes": 39
+    },
+    "desktop.twoReady": {
+      "pass": true,
+      "detail": {
+        "count": "2 张图片",
+        "attachments": [
+          {
+            "name": "研究截图-像素一.png",
+            "state": "已就绪",
+            "removeLabel": "移除未发送的图片 研究截图-像素一.png",
+            "img": {
+              "src": "blob:http://127.0.0.",
+              "alt": "待发送图片预览：研究截图-像素一.png",
+              "complete": true,
+              "w": 1,
+              "h": 1,
+              "rect": {
+                "x": 305,
+                "y": 728.296875,
+                "w": 44,
+                "h": 44
+              }
+            }
+          },
+          {
+            "name": "设计稿-像素二.png",
+            "state": "已就绪",
+            "removeLabel": "移除未发送的图片 设计稿-像素二.png",
+            "img": {
+              "src": "blob:http://127.0.0.",
+              "alt": "待发送图片预览：设计稿-像素二.png",
+              "complete": true,
+              "w": 1,
+              "h": 1,
+              "rect": {
+                "x": 548,
+                "y": 728.296875,
+                "w": 44,
+                "h": 44
+              }
+            }
+          }
+        ]
+      }
+    },
+    "desktop.namesAndPreviews": {
+      "pass": true,
+      "detail": [
+        {
+          "name": "研究截图-像素一.png",
+          "title": "研究截图-像素一.png",
+          "img": {
+            "src": "blob:http://127.0.0.",
+            "alt": "待发送图片预览：研究截图-像素一.png",
+            "complete": true,
+            "w": 1,
+            "h": 1,
+            "rect": {
+              "x": 305,
+              "y": 728.296875,
+              "w": 44,
+              "h": 44
+            }
+          }
+        },
+        {
+          "name": "设计稿-像素二.png",
+          "title": "设计稿-像素二.png",
+          "img": {
+            "src": "blob:http://127.0.0.",
+            "alt": "待发送图片预览：设计稿-像素二.png",
+            "complete": true,
+            "w": 1,
+            "h": 1,
+            "rect": {
+              "x": 548,
+              "y": 728.296875,
+              "w": 44,
+              "h": 44
+            }
+          }
+        }
+      ]
+    },
+    "desktop.storedBytesChineseNames": {
+      "pass": true,
+      "detail": [
+        {
+          "id": "file_115e6138cf556789800e6ba9",
+          "workspace_id": "ws_local",
+          "filename": "研究截图-像素一.png",
+          "mime_type": "image/png",
+          "size_bytes": 68,
+          "width": 1,
+          "height": 1,
+          "created_at": "2026-12-21T10:00:53.369Z"
+        },
+        {
+          "id": "file_c0c4336a9c0e77ffdb8acb98",
+          "workspace_id": "ws_local",
+          "filename": "设计稿-像素二.png",
+          "mime_type": "image/png",
+          "size_bytes": 68,
+          "width": 1,
+          "height": 1,
+          "created_at": "2026-12-21T10:00:53.371Z"
+        }
+      ]
+    },
+    "desktop.noOverflow": {
+      "pass": true,
+      "detail": {
+        "docW": 1440,
+        "bodyW": 1440,
+        "rects": [
+          {
+            "x": 297,
+            "y": 721.296875,
+            "w": 236,
+            "h": 58,
+            "right": 533,
+            "bottom": 779.296875
+          },
+          {
+            "x": 540,
+            "y": 721.296875,
+            "w": 236,
+            "h": 58,
+            "right": 776,
+            "bottom": 779.296875
+          }
+        ]
+      }
+    },
+    "axe.desktop.ready": {
+      "pass": true,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        }
+      ],
+      "passes": 43
+    },
+    "desktop.removeDeletesImmediately": {
+      "pass": true,
+      "detail": {
+        "names": [
+          "设计稿-像素二.png"
+        ],
+        "count": "1 张图片",
+        "remaining": [
+          {
+            "id": "file_c0c4336a9c0e77ffdb8acb98",
+            "workspace_id": "ws_local",
+            "filename": "设计稿-像素二.png",
+            "mime_type": "image/png",
+            "size_bytes": 68,
+            "width": 1,
+            "height": 1,
+            "created_at": "2026-12-21T10:00:53.371Z"
+          }
+        ]
+      }
+    },
+    "desktop.spaUnmountCleanup": {
+      "pass": true,
+      "detail": {
+        "path": "/agents",
+        "rows": [],
+        "removedExists": false,
+        "abandonedId": "file_c0c4336a9c0e77ffdb8acb98"
+      }
+    },
+    "beforeHardNav.uploadValid": {
+      "pass": true,
+      "detail": {
+        "id": "file_d38925c11dfafba22d62325f",
+        "workspace_id": "ws_local",
+        "filename": "页面离开-待发送.png",
+        "mime_type": "image/png",
+        "size_bytes": 68,
+        "width": 1,
+        "height": 1,
+        "created_at": "2026-12-21T10:00:54.443Z"
+      }
+    },
+    "desktop.pagehideCleanup": {
+      "pass": true,
+      "detail": {
+        "path": "/agents",
+        "rows": [],
+        "removedExists": false,
+        "abandonedId": "file_d38925c11dfafba22d62325f"
+      }
+    },
+    "mobile.layoutContained": {
+      "pass": true,
+      "detail": {
+        "docW": 390,
+        "bodyW": 390,
+        "main": {
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 1868.59375,
+          "right": 390
+        },
+        "list": {
+          "x": 25,
+          "y": 599.265625,
+          "w": 340,
+          "h": 127,
+          "right": 365,
+          "bottom": 726.265625,
+          "scrollHeight": 127,
+          "clientHeight": 127
+        },
+        "cards": [
+          {
+            "x": 27,
+            "y": 601.265625,
+            "w": 336,
+            "h": 58,
+            "right": 363,
+            "bottom": 659.265625
+          },
+          {
+            "x": 27,
+            "y": 666.265625,
+            "w": 336,
+            "h": 58,
+            "right": 363,
+            "bottom": 724.265625
+          }
+        ]
+      }
+    },
+    "mobile.touchTargets": {
+      "pass": true,
+      "detail": {
+        "removeButtons": [
+          {
+            "x": 312,
+            "y": 608.265625,
+            "w": 44,
+            "h": 44,
+            "right": 356,
+            "bottom": 652.265625
+          },
+          {
+            "x": 312,
+            "y": 673.265625,
+            "w": 44,
+            "h": 44,
+            "right": 356,
+            "bottom": 717.265625
+          }
+        ],
+        "actions": [
+          {
+            "text": "添加图片",
+            "aria": "添加图片",
+            "disabled": false,
+            "rect": {
+              "x": 188.34375,
+              "y": 841.359375,
+              "w": 92.765625,
+              "h": 44,
+              "right": 281.109375,
+              "bottom": 885.359375
+            }
+          },
+          {
+            "text": "发送",
+            "aria": null,
+            "disabled": false,
+            "rect": {
+              "x": 286.109375,
+              "y": 841.359375,
+              "w": 67.890625,
+              "h": 44,
+              "right": 354,
+              "bottom": 885.359375
+            }
+          }
+        ]
+      }
+    },
+    "mobile.namesAndStorage": {
+      "pass": true,
+      "detail": {
+        "names": [
+          "移动端-界面设计评审截图-最终确认版.png",
+          "第二张待发送的图片.png"
+        ],
+        "count": "2 张图片"
+      }
+    },
+    "axe.mobile.ready": {
+      "pass": true,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 2
+        }
+      ],
+      "passes": 43
+    },
+    "mobile.removeStillContained": {
+      "pass": true,
+      "detail": {
+        "names": [
+          "移动端-界面设计评审截图-最终确认版.png"
+        ],
+        "docW": 390,
+        "button": {
+          "x": 312,
+          "y": 400.265625,
+          "w": 44,
+          "h": 44,
+          "right": 356,
+          "bottom": 444.265625
+        }
+      }
+    },
+    "final.noRuntimeErrors": {
+      "pass": true,
+      "detail": {
+        "runtimeErrors": [],
+        "unexpectedDialogs": []
+      }
+    }
+  },
+  "screenshots": [
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v415-attachments-initial-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v415-attachments-ready-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v415-attachments-after-remove-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v415-attachments-ready-mobile.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v415-attachments-ready-mobile-composer.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v415-attachments-after-remove-mobile.png"
+  ],
+  "errors": [],
+  "runtimeErrors": [],
+  "serverErrors": [],
+  "unexpectedDialogs": [],
+  "health": {
+    "ok": true,
+    "status": "ready",
+    "name": "yangcloud",
+    "version": "4.15.0",
+    "time": "2026-12-21T10:00:52.192Z",
+    "checks": {
+      "database": {
+        "status": "ok",
+        "latency_ms": 0.03,
+        "detail": "SQLite SELECT 1"
+      },
+      "request_log": {
+        "status": "ok",
+        "latency_ms": 0,
+        "detail": "Structured JSONL · 14 day retention"
+      }
+    }
+  },
+  "desktopInitial": {
+    "path": "/sessions/sess_4fc027a81b937a4944c91c46",
+    "version": "v4.15",
+    "inputCount": 1,
+    "attachments": [],
+    "count": null,
+    "listRect": null,
+    "composerRect": {
+      "x": 281,
+      "y": 779.296875,
+      "w": 822,
+      "h": 121,
+      "right": 1103,
+      "bottom": 900.296875
+    },
+    "boxRect": {
+      "x": 295,
+      "y": 789.296875,
+      "w": 794,
+      "h": 99,
+      "right": 1089,
+      "bottom": 888.296875
+    },
+    "buttons": [
+      {
+        "text": "添加图片",
+        "aria": "添加图片",
+        "disabled": false,
+        "rect": {
+          "x": 910.34375,
+          "y": 849.296875,
+          "w": 92.765625,
+          "h": 31,
+          "right": 1003.109375,
+          "bottom": 880.296875
+        }
+      },
+      {
+        "text": "发送",
+        "aria": null,
+        "disabled": true,
+        "rect": {
+          "x": 1008.109375,
+          "y": 849.296875,
+          "w": 67.890625,
+          "h": 31,
+          "right": 1076,
+          "bottom": 880.296875
+        }
+      }
+    ],
+    "textareaDisabled": false,
+    "placeholder": "告诉智能体要做什么，Enter 发送，Shift + Enter 换行；也可以只发图片…",
+    "mainRect": {
+      "x": 236,
+      "y": 0,
+      "w": 1204,
+      "h": 1251.53125,
+      "right": 1440
+    },
+    "docW": 1440,
+    "bodyW": 1440,
+    "innerW": 1440,
+    "innerH": 900
+  },
+  "desktopTwoReady": {
+    "ui": {
+      "path": "/sessions/sess_4fc027a81b937a4944c91c46",
+      "version": "v4.15",
+      "inputCount": 1,
+      "attachments": [
+        {
+          "name": "研究截图-像素一.png",
+          "nameTitle": "研究截图-像素一.png",
+          "state": "已就绪",
+          "aria": null,
+          "title": "移除图片；尚未发送的上传会立即释放",
+          "removeLabel": "移除未发送的图片 研究截图-像素一.png",
+          "removeDisabled": false,
+          "rect": {
+            "x": 297,
+            "y": 721.296875,
+            "w": 236,
+            "h": 58,
+            "right": 533,
+            "bottom": 779.296875
+          },
+          "button": {
+            "x": 498,
+            "y": 736.296875,
+            "w": 28,
+            "h": 28,
+            "right": 526,
+            "bottom": 764.296875
+          },
+          "img": {
+            "src": "blob:http://127.0.0.",
+            "alt": "待发送图片预览：研究截图-像素一.png",
+            "complete": true,
+            "w": 1,
+            "h": 1,
+            "rect": {
+              "x": 305,
+              "y": 728.296875,
+              "w": 44,
+              "h": 44
+            }
+          }
+        },
+        {
+          "name": "设计稿-像素二.png",
+          "nameTitle": "设计稿-像素二.png",
+          "state": "已就绪",
+          "aria": null,
+          "title": "移除图片；尚未发送的上传会立即释放",
+          "removeLabel": "移除未发送的图片 设计稿-像素二.png",
+          "removeDisabled": false,
+          "rect": {
+            "x": 540,
+            "y": 721.296875,
+            "w": 236,
+            "h": 58,
+            "right": 776,
+            "bottom": 779.296875
+          },
+          "button": {
+            "x": 741,
+            "y": 736.296875,
+            "w": 28,
+            "h": 28,
+            "right": 769,
+            "bottom": 764.296875
+          },
+          "img": {
+            "src": "blob:http://127.0.0.",
+            "alt": "待发送图片预览：设计稿-像素二.png",
+            "complete": true,
+            "w": 1,
+            "h": 1,
+            "rect": {
+              "x": 548,
+              "y": 728.296875,
+              "w": 44,
+              "h": 44
+            }
+          }
+        }
+      ],
+      "count": "2 张图片",
+      "listRect": {
+        "x": 295,
+        "y": 719.296875,
+        "w": 794,
+        "h": 62,
+        "right": 1089,
+        "bottom": 781.296875,
+        "scrollHeight": 62,
+        "clientHeight": 62
+      },
+      "composerRect": {
+        "x": 281,
+        "y": 709.296875,
+        "w": 822,
+        "h": 191,
+        "right": 1103,
+        "bottom": 900.296875
+      },
+      "boxRect": {
+        "x": 295,
+        "y": 789.296875,
+        "w": 794,
+        "h": 99,
+        "right": 1089,
+        "bottom": 888.296875
+      },
+      "buttons": [
+        {
+          "text": "添加图片",
+          "aria": "添加图片",
+          "disabled": false,
+          "rect": {
+            "x": 910.34375,
+            "y": 849.296875,
+            "w": 92.765625,
+            "h": 31,
+            "right": 1003.109375,
+            "bottom": 880.296875
+          }
+        },
+        {
+          "text": "发送",
+          "aria": null,
+          "disabled": false,
+          "rect": {
+            "x": 1008.109375,
+            "y": 849.296875,
+            "w": 67.890625,
+            "h": 31,
+            "right": 1076,
+            "bottom": 880.296875
+          }
+        }
+      ],
+      "textareaDisabled": false,
+      "placeholder": "告诉智能体要做什么，Enter 发送，Shift + Enter 换行；也可以只发图片…",
+      "mainRect": {
+        "x": 236,
+        "y": 0,
+        "w": 1204,
+        "h": 1251.53125,
+        "right": 1440
+      },
+      "docW": 1440,
+      "bodyW": 1440,
+      "innerW": 1440,
+      "innerH": 900
+    },
+    "stored": [
+      {
+        "id": "file_115e6138cf556789800e6ba9",
+        "workspace_id": "ws_local",
+        "filename": "研究截图-像素一.png",
+        "mime_type": "image/png",
+        "size_bytes": 68,
+        "width": 1,
+        "height": 1,
+        "created_at": "2026-12-21T10:00:53.369Z"
+      },
+      {
+        "id": "file_c0c4336a9c0e77ffdb8acb98",
+        "workspace_id": "ws_local",
+        "filename": "设计稿-像素二.png",
+        "mime_type": "image/png",
+        "size_bytes": 68,
+        "width": 1,
+        "height": 1,
+        "created_at": "2026-12-21T10:00:53.371Z"
+      }
+    ]
+  },
+  "desktopAfterRemove": {
+    "ui": {
+      "path": "/sessions/sess_4fc027a81b937a4944c91c46",
+      "version": "v4.15",
+      "inputCount": 1,
+      "attachments": [
+        {
+          "name": "设计稿-像素二.png",
+          "nameTitle": "设计稿-像素二.png",
+          "state": "已就绪",
+          "aria": null,
+          "title": "移除图片；尚未发送的上传会立即释放",
+          "removeLabel": "移除未发送的图片 设计稿-像素二.png",
+          "removeDisabled": false,
+          "rect": {
+            "x": 297,
+            "y": 421.296875,
+            "w": 236,
+            "h": 58,
+            "right": 533,
+            "bottom": 479.296875
+          },
+          "button": {
+            "x": 498,
+            "y": 436.296875,
+            "w": 28,
+            "h": 28,
+            "right": 526,
+            "bottom": 464.296875
+          },
+          "img": {
+            "src": "blob:http://127.0.0.",
+            "alt": "待发送图片预览：设计稿-像素二.png",
+            "complete": true,
+            "w": 1,
+            "h": 1,
+            "rect": {
+              "x": 305,
+              "y": 428.296875,
+              "w": 44,
+              "h": 44
+            }
+          }
+        }
+      ],
+      "count": "1 张图片",
+      "listRect": {
+        "x": 295,
+        "y": 419.296875,
+        "w": 794,
+        "h": 62,
+        "right": 1089,
+        "bottom": 481.296875,
+        "scrollHeight": 62,
+        "clientHeight": 62
+      },
+      "composerRect": {
+        "x": 281,
+        "y": 409.296875,
+        "w": 822,
+        "h": 191,
+        "right": 1103,
+        "bottom": 600.296875
+      },
+      "boxRect": {
+        "x": 295,
+        "y": 489.296875,
+        "w": 794,
+        "h": 99,
+        "right": 1089,
+        "bottom": 588.296875
+      },
+      "buttons": [
+        {
+          "text": "添加图片",
+          "aria": "添加图片",
+          "disabled": false,
+          "rect": {
+            "x": 910.34375,
+            "y": 549.296875,
+            "w": 92.765625,
+            "h": 31,
+            "right": 1003.109375,
+            "bottom": 580.296875
+          }
+        },
+        {
+          "text": "发送",
+          "aria": null,
+          "disabled": false,
+          "rect": {
+            "x": 1008.109375,
+            "y": 549.296875,
+            "w": 67.890625,
+            "h": 31,
+            "right": 1076,
+            "bottom": 580.296875
+          }
+        }
+      ],
+      "textareaDisabled": false,
+      "placeholder": "告诉智能体要做什么，Enter 发送，Shift + Enter 换行；也可以只发图片…",
+      "mainRect": {
+        "x": 236,
+        "y": -300,
+        "w": 1204,
+        "h": 1251.53125,
+        "right": 1440
+      },
+      "docW": 1440,
+      "bodyW": 1440,
+      "innerW": 1440,
+      "innerH": 900
+    },
+    "remaining": [
+      {
+        "id": "file_c0c4336a9c0e77ffdb8acb98",
+        "workspace_id": "ws_local",
+        "filename": "设计稿-像素二.png",
+        "mime_type": "image/png",
+        "size_bytes": 68,
+        "width": 1,
+        "height": 1,
+        "created_at": "2026-12-21T10:00:53.371Z"
+      }
+    ],
+    "removedId": "file_115e6138cf556789800e6ba9"
+  },
+  "desktopSpaAbandon": {
+    "path": "/agents",
+    "rows": [],
+    "removedExists": false,
+    "abandonedId": "file_c0c4336a9c0e77ffdb8acb98"
+  },
+  "hardDiag": {
+    "fetchCall": "{\"url\":\"/api/v1/cloud/files/file_d38925c11dfafba22d62325f\",\"method\":\"DELETE\",\"keepalive\":true}",
+    "pagehide": "{\"persisted\":false,\"pending\":1}"
+  },
+  "desktopHardAbandon": {
+    "path": "/agents",
+    "rows": [],
+    "removedExists": false,
+    "abandonedId": "file_d38925c11dfafba22d62325f"
+  },
+  "mobileTwoReady": {
+    "ui": {
+      "path": "/sessions/sess_4fc027a81b937a4944c91c46",
+      "version": null,
+      "inputCount": 1,
+      "attachments": [
+        {
+          "name": "移动端-界面设计评审截图-最终确认版.png",
+          "nameTitle": "移动端-界面设计评审截图-最终确认版.png",
+          "state": "已就绪",
+          "aria": null,
+          "title": "移除图片；尚未发送的上传会立即释放",
+          "removeLabel": "移除未发送的图片 移动端-界面设计评审截图-最终确认版.png",
+          "removeDisabled": false,
+          "rect": {
+            "x": 27,
+            "y": 601.265625,
+            "w": 336,
+            "h": 58,
+            "right": 363,
+            "bottom": 659.265625
+          },
+          "button": {
+            "x": 312,
+            "y": 608.265625,
+            "w": 44,
+            "h": 44,
+            "right": 356,
+            "bottom": 652.265625
+          },
+          "img": {
+            "src": "blob:http://127.0.0.",
+            "alt": "待发送图片预览：移动端-界面设计评审截图-最终确认版.png",
+            "complete": true,
+            "w": 1,
+            "h": 1,
+            "rect": {
+              "x": 35,
+              "y": 608.265625,
+              "w": 44,
+              "h": 44
+            }
+          }
+        },
+        {
+          "name": "第二张待发送的图片.png",
+          "nameTitle": "第二张待发送的图片.png",
+          "state": "已就绪",
+          "aria": null,
+          "title": "移除图片；尚未发送的上传会立即释放",
+          "removeLabel": "移除未发送的图片 第二张待发送的图片.png",
+          "removeDisabled": false,
+          "rect": {
+            "x": 27,
+            "y": 666.265625,
+            "w": 336,
+            "h": 58,
+            "right": 363,
+            "bottom": 724.265625
+          },
+          "button": {
+            "x": 312,
+            "y": 673.265625,
+            "w": 44,
+            "h": 44,
+            "right": 356,
+            "bottom": 717.265625
+          },
+          "img": {
+            "src": "blob:http://127.0.0.",
+            "alt": "待发送图片预览：第二张待发送的图片.png",
+            "complete": true,
+            "w": 1,
+            "h": 1,
+            "rect": {
+              "x": 35,
+              "y": 673.265625,
+              "w": 44,
+              "h": 44
+            }
+          }
+        }
+      ],
+      "count": "2 张图片",
+      "listRect": {
+        "x": 25,
+        "y": 599.265625,
+        "w": 340,
+        "h": 127,
+        "right": 365,
+        "bottom": 726.265625,
+        "scrollHeight": 127,
+        "clientHeight": 127
+      },
+      "composerRect": {
+        "x": 15,
+        "y": 590.265625,
+        "w": 360,
+        "h": 312.09375,
+        "right": 375,
+        "bottom": 902.359375
+      },
+      "boxRect": {
+        "x": 25,
+        "y": 734.265625,
+        "w": 340,
+        "h": 158.09375,
+        "right": 365,
+        "bottom": 892.359375
+      },
+      "buttons": [
+        {
+          "text": "添加图片",
+          "aria": "添加图片",
+          "disabled": false,
+          "rect": {
+            "x": 188.34375,
+            "y": 841.359375,
+            "w": 92.765625,
+            "h": 44,
+            "right": 281.109375,
+            "bottom": 885.359375
+          }
+        },
+        {
+          "text": "发送",
+          "aria": null,
+          "disabled": false,
+          "rect": {
+            "x": 286.109375,
+            "y": 841.359375,
+            "w": 67.890625,
+            "h": 44,
+            "right": 354,
+            "bottom": 885.359375
+          }
+        }
+      ],
+      "textareaDisabled": false,
+      "placeholder": "告诉智能体要做什么，Enter 发送，Shift + Enter 换行；也可以只发图片…",
+      "mainRect": {
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 1868.59375,
+        "right": 390
+      },
+      "docW": 390,
+      "bodyW": 390,
+      "innerW": 390,
+      "innerH": 844
+    },
+    "stored": [
+      {
+        "id": "file_248fd22bd7c0f25163ea6085",
+        "workspace_id": "ws_local",
+        "filename": "移动端-界面设计评审截图-最终确认版.png",
+        "mime_type": "image/png",
+        "size_bytes": 68,
+        "width": 1,
+        "height": 1,
+        "created_at": "2026-12-21T10:00:56.471Z"
+      },
+      {
+        "id": "file_4960d20998136825e761b63f",
+        "workspace_id": "ws_local",
+        "filename": "第二张待发送的图片.png",
+        "mime_type": "image/png",
+        "size_bytes": 68,
+        "width": 1,
+        "height": 1,
+        "created_at": "2026-12-21T10:00:56.473Z"
+      }
+    ]
+  },
+  "mobileAfterRemove": {
+    "path": "/sessions/sess_4fc027a81b937a4944c91c46",
+    "version": null,
+    "inputCount": 1,
+    "attachments": [
+      {
+        "name": "移动端-界面设计评审截图-最终确认版.png",
+        "nameTitle": "移动端-界面设计评审截图-最终确认版.png",
+        "state": "已就绪",
+        "aria": null,
+        "title": "移除图片；尚未发送的上传会立即释放",
+        "removeLabel": "移除未发送的图片 移动端-界面设计评审截图-最终确认版.png",
+        "removeDisabled": false,
+        "rect": {
+          "x": 27,
+          "y": 393.265625,
+          "w": 336,
+          "h": 58,
+          "right": 363,
+          "bottom": 451.265625
+        },
+        "button": {
+          "x": 312,
+          "y": 400.265625,
+          "w": 44,
+          "h": 44,
+          "right": 356,
+          "bottom": 444.265625
+        },
+        "img": {
+          "src": "blob:http://127.0.0.",
+          "alt": "待发送图片预览：移动端-界面设计评审截图-最终确认版.png",
+          "complete": true,
+          "w": 1,
+          "h": 1,
+          "rect": {
+            "x": 35,
+            "y": 400.265625,
+            "w": 44,
+            "h": 44
+          }
+        }
+      }
+    ],
+    "count": "1 张图片",
+    "listRect": {
+      "x": 25,
+      "y": 391.265625,
+      "w": 340,
+      "h": 62,
+      "right": 365,
+      "bottom": 453.265625,
+      "scrollHeight": 62,
+      "clientHeight": 62
+    },
+    "composerRect": {
+      "x": 15,
+      "y": 382.265625,
+      "w": 360,
+      "h": 247.09375,
+      "right": 375,
+      "bottom": 629.359375
+    },
+    "boxRect": {
+      "x": 25,
+      "y": 461.265625,
+      "w": 340,
+      "h": 158.09375,
+      "right": 365,
+      "bottom": 619.359375
+    },
+    "buttons": [
+      {
+        "text": "添加图片",
+        "aria": "添加图片",
+        "disabled": false,
+        "rect": {
+          "x": 188.34375,
+          "y": 568.359375,
+          "w": 92.765625,
+          "h": 44,
+          "right": 281.109375,
+          "bottom": 612.359375
+        }
+      },
+      {
+        "text": "发送",
+        "aria": null,
+        "disabled": false,
+        "rect": {
+          "x": 286.109375,
+          "y": 568.359375,
+          "w": 67.890625,
+          "h": 44,
+          "right": 354,
+          "bottom": 612.359375
+        }
+      }
+    ],
+    "textareaDisabled": false,
+    "placeholder": "告诉智能体要做什么，Enter 发送，Shift + Enter 换行；也可以只发图片…",
+    "mainRect": {
+      "x": 0,
+      "y": -273,
+      "w": 390,
+      "h": 1868.59375,
+      "right": 390
+    },
+    "docW": 390,
+    "bodyW": 390,
+    "innerW": 390,
+    "innerH": 844
+  },
+  "completed": true,
+  "finalRows": 1,
+  "finishedAt": "2026-12-21T10:00:57.690Z",
+  "ok": true,
+  "passCount": 24,
+  "failCount": 0
+}

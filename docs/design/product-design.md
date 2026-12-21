@@ -1,8 +1,10 @@
 # 产品设计：让 Agent 真正交付工作
 
-> 产品设计基础 **v2.2.0**，当前产品 **v4.14.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[控制台设计](./console-design.md)、[验收报告](../verification/acceptance-report.md)、[边界与路线](../history/roadmap-and-limits.md)。
+> 产品设计基础 **v2.2.0**，当前产品 **v4.15.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[控制台设计](./console-design.md)、[验收报告](../verification/acceptance-report.md)、[边界与路线](../history/roadmap-and-limits.md)。
 >
 > **范围注**：第 4 节保留 v2.2.0 参考取舍的历史落点；v2.3.0 增加版本化 Skills，v2.4.0 将 Runtime、模型循环、六类工具与 Skill 文件包全部放入每会话 Docker 沙箱，真实 provider Key 仅在宿主 Model Gateway（[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)）；v2.5.0 再对齐 cloud Environment 的包、setup/startup、受信脚本 uid1001、可写容器层与 `/data` 卷，见 [ADR-0018](../decisions/0018-environment-lifecycle.md) 与[沙箱运行时架构](../architecture/sandbox-runtime.md)；v2.6.0 加入检查点续跑与性能加固，v2.7.0 以持久权威标记修正同步中断恢复并加入进程内 FIFO 有界准入（[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)）；v2.8.0 在既有 Session Composer/消息气泡与 Files 附件模型上新增端到端静态图片输入，上传预览、租户隔离、请求预算和沙箱物化（[ADR-0021](../decisions/0021-multimodal-image-input.md)）。产品页面/路由未变；产品目标、用户旅程与诚实边界仍适用，下文旧版本号不代表当前实现。
+
+> **v4.15.0 产品增量**：Composer 对尚未发送的图片提供真正的移除退路：移除即释放服务端未引用原件，切换/离开会话尽力清理，关闭页签用 `keepalive`；已上传但未完成发送的卡仍显示就绪/失败状态。历史仍需要的附件受保护，归档/软删会话引用不丢；孤儿由宿主启动与周期清扫最终兜底。用户不需要也不能通过本功能删除已发送图片或历史副本，没有附件管理页、配额、批量清空或强制删除；产品文案如实说明仅释放未发送原件及最终兜底。见 [ADR-0039](../decisions/0039-attachment-orphan-lifecycle.md)、[附件生命周期架构](../architecture/attachment-lifecycle.md)与[验收报告](../verification/acceptance-report.md)。
 
 > **v4.14.0 产品增量**：控制台「Webhooks」在保留自动退避与投递历史之上，显示全工作区和每端点最终失败数；打开端点失败区可筛选/翻页核对失败 outbox、尝试次数、最近错误及人工重投次数。只有已启用的端点可按单条事件显式确认“一次立即尝试”，沿用原事件 ID/请求体并用当前 URL/secret 签名；确认层说明再次失败仍会回到最终失败，停用端点须先修复并启用。没有批量重投、自动死信队列或 exactly-once 承诺；详见 [ADR-0038](../decisions/0038-webhook-failed-event-replay.md)、[Webhook 重投架构](../architecture/webhook-replay.md) 与[验收报告](../verification/acceptance-report.md)。
 >

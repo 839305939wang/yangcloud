@@ -1,12 +1,28 @@
 # 证据图库
 
-> 2026-12-21 · v4.14.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-21 · v4.15.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **203 件原始证据 = 93 PNG + 52 JPEG + 58 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **210 件原始证据 = 99 PNG + 52 JPEG + 59 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.14.0 Webhook 最终失败事件：查看 outbox、暂停守卫与一次性人工重投（当前，11 PNG + 1 JSON）
+## v4.15.0 未发送图片附件释放与孤儿生命周期：移除即删原件、离页释放与手机触控修正（当前，6 PNG + 1 JSON）
+
+图片上传后即使未发送也会成为宿主原件；此前从 Composer 移除只清本地预览。v4.15.0 新增 `DELETE /api/v1/cloud/files/:id`，仅允许释放未被持久消息/事件引用的附件；移除、SPA 离开与非 BFCache 页面关闭尽力丢弃未发送上传，上传晚到不会复活已移除项。宿主启动与定时器按默认 7 天 TTL、每小时清扫孤儿，历史引用（包括归档/软删会话）保护且不删已物化副本或沙箱卷。设计、限制与配置见 [ADR-0039](../decisions/0039-attachment-orphan-lifecycle.md)、[附件生命周期架构](../architecture/attachment-lifecycle.md)，汇总见[验收报告](./acceptance-report.md)。
+
+| 证据 | 实际验收与边界 |
+|---|---|
+| [隔离 live JSON](../evidence/v4.15.0-attachment-lifecycle-live.json) | 临时数据目录、随机端口、关闭注册、无效 provider Key 的真实隔离 server 与 Chrome 1440×900/390×844：**24/24 checks、completed:true、errors/runtimeErrors/unexpectedDialogs 空**。真实文件输入两张中文名 PNG，等待就绪并核对宿主行/原字节；界面移除后立即核对行/blob 消失；SPA 点侧栏离开清空其余未发送上传；回到会话重新上传、整页导航后 DB 归零且 `keepalive:true` DELETE 已发出。临时 1×1 测试 PNG，不实际发送带图消息，无付费调用或生产写入，密码/Cookie/令牌不归档。 |
+| [会话初始态 · 桌面 1440×900](../evidence/v4.15.0-attachments-initial-desktop.png) | 真实会话页 v4.15，Composer 尚无附件，发送不可用；用于初始布局与 axe。 |
+| [两张就绪附件 · 桌面](../evidence/v4.15.0-attachments-ready-desktop.png) | 上传两张中文命名测试 PNG 后显示真实缩略预览、完整文件名 title、就绪状态和「2 张图片」计数；发送未触发。 |
+| [移除第一张后 · 桌面](../evidence/v4.15.0-attachments-after-remove-desktop.png) | 点第一张移除按钮，宿主对应行与原二进制立即消失，第二张及其原字节仍保留；第一张不再显示。 |
+| [两张就绪附件 · 手机 390×844](../evidence/v4.15.0-attachments-ready-mobile.png) | 手机顶部会话/附件区域无外层横滚，两张卡及中文名称可读，状态与计数在窄屏保留。 |
+| [Composer 与操作按钮 · 手机](../evidence/v4.15.0-attachments-ready-mobile-composer.png) | 滚动到 Composer 后两张就绪卡完整可见，移除按钮实测 44×44、添加图片与发送按钮 44px 高，底部操作不溢出。 |
+| [手机移除第一张后](../evidence/v4.15.0-attachments-after-remove-mobile.png) | 剩余一张附件显示与「1 张图片」计数正确，移除及操作触控目标仍满足 44px，布局保持收束。 |
+
+**3 个 axe 状态 violations 均为空**：桌面初始 passes 39 / color-contrast incomplete 3，桌面两张就绪 43/3，手机两张就绪 43/2。color-contrast incomplete 未人工判定，**不当通过**；6 张最终 PNG 均为最终构建的真实 Chrome 产物并逐张查看。手机检查发现 28×28 移除与约 31px 操作按钮后已改 CSS 重建复测，完整自动门槛为 `pnpm verify` 195 项；结果只代表隔离脚本、本机 Chrome 两视口与所列测试，不证明持久化 BFCache 恢复、断电/崩溃、其他浏览器或磁盘异常处理。
+
+## v4.14.0 Webhook 最终失败事件：查看 outbox、暂停守卫与一次性人工重投（历史，11 PNG + 1 JSON）
 
 自动重试耗尽的 Webhook 事件此前只能留在数据库，修正接收端或重新启用端点不会让旧失败再发。v4.14.0 增加认证分页 outbox 清单与单条重投：保持原 `whe_…` 事件 ID、`Webhook-Id` 与原始请求体，按当前端点 URL/密钥/新时间戳重新签名，只允许已启用端点的最终失败行；每次人工动作只加一次立即尝试，再次失败仍终态。UI 在 Webhooks 页显示失败计数，以共享 Modal 筛选查看并确认重投；结束后的真实 pending/delivered/failed 状态由轮询刷新。设计与边界见 [ADR-0038](../decisions/0038-webhook-failed-event-replay.md) 与 [Webhook 重投架构](../architecture/webhook-replay.md)，汇总见[验收报告](./acceptance-report.md)。
 

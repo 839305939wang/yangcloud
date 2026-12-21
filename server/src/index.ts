@@ -7,8 +7,11 @@ import { startWebhookWorker, stopWebhookWorker } from './webhooks.ts';
 import { flushRequestLogs } from './telemetry/request-log.ts';
 import { startModelGateway, stopModelGateway } from './model-gateway.ts';
 import { attachTerminalUpgrade, reconcileTerminalSessions, shutdownTerminals } from './terminal-service.ts';
+import { attachmentSweepIntervalMs, sweepOrphanAttachments } from './attachments.ts';
 
 initDb();
+const startupAttachmentSweep = sweepOrphanAttachments();
+if (startupAttachmentSweep.deleted > 0 || startupAttachmentSweep.failed > 0) console.log('[attachments] startup orphan sweep deleted ' + startupAttachmentSweep.deleted + ', referenced retained ' + startupAttachmentSweep.referenced + ', failed ' + startupAttachmentSweep.failed);
 const staleTerminals = reconcileTerminalSessions();
 if (staleTerminals) console.log('[terminal] reconciled ' + staleTerminals + ' stale terminal audit lease(s) after host restart; workspace authority markers are preserved');
 await startModelGateway();
@@ -40,6 +43,13 @@ void cleanup();
 // Archived/deleted containers release memory promptly; eligible idle containers are reclaimed by TTL.
 const sandboxCleanupTimer = setInterval(() => { void cleanup(); }, sandboxSweepIntervalMs());
 sandboxCleanupTimer.unref();
+const attachmentSweepTimer = setInterval(() => {
+  try {
+    const swept = sweepOrphanAttachments();
+    if (swept.deleted > 0 || swept.failed > 0) console.log('[attachments] orphan sweep deleted ' + swept.deleted + ', referenced retained ' + swept.referenced + ', failed ' + swept.failed);
+  } catch (e: any) { console.warn('[attachments] orphan sweep skipped: ' + (e?.message || e)); }
+}, attachmentSweepIntervalMs());
+attachmentSweepTimer.unref();
 
 let closing = false;
 async function shutdown(signal: string): Promise<void> {
@@ -47,6 +57,7 @@ async function shutdown(signal: string): Promise<void> {
   console.log('[yangcloud] ' + signal + ' received; shutting down...');
   clearInterval(deployTimer);
   clearInterval(sandboxCleanupTimer);
+  clearInterval(attachmentSweepTimer);
   stopWebhookWorker();
   await Promise.all([
     shutdownRunners().catch(() => {}),

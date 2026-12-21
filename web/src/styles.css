@@ -1883,6 +1883,8 @@ details[open] > .tool-summary > .tool-chevron { transform: rotate(180deg); }
 .composer-image-count { display: inline-block; color: #2d684d; background: #eaf3ec; border-radius: 5px; padding: 1px 6px; font-size: 10px; white-space: nowrap; }
 @media (max-width: 600px) {
   .composer-attachment { flex-basis: 100%; }
+  .composer-attachment-btn { width: 44px; height: 44px; }
+  .composer-actions .btn { min-height: 44px; }
   .user-image-link img { max-height: 160px; }
 }
 

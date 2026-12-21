@@ -1,6 +1,6 @@
 # 测试策略
 
-> 2026-12-21 · v4.14.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
+> 2026-12-21 · v4.15.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
 
 ![发布与质量循环：版本演进、自动门槛、真实场景验收与证据留档](../diagrams/12-release-quality-loop.png)
 
@@ -154,7 +154,15 @@
 
 `pnpm test:webhook-replay`（`tests/webhook-replay.test.ts`）用临时数据目录、随机端口、隔离 SQLite/真实 HTTP 子进程和本机脱敏测试接收端（仅测试显式允许私网）验证 4 项，不调用真实模型、不触碰生产端点或 secret。按顺序核对：① 正常自动重试（两次 500 后恢复 202）共用同一 Webhook-Id/原始事件体与时间戳窗内合法签名；三端点 A/B/C 三种结果耗尽后 failed_outbox 为 3，分别保留终止错误/状态（500、500、302 自动停用），公开 outbox DTO 不含 secret、URL 或 workspace_id，非法 status/页码 400；② 只有启用端点可人工重新排队一个最终失败事件，未知端点/事件 404，停用 409，pending/delivered 409；③ 人工重投仅新增一次尝试且保留稳定 ID/原始请求体：恢复的端点接收第 4 次成功变为 delivered，attempts/max_attempts 4、replay_count 1、last_status 202 并清错误，重复对 delivered 重投 409；另一个端点若该次仍 500 就回 failed，不会继续自动重试；④ 正在等待自动退避/投递的 pending 拒绝人工重投且不会多发请求或累加次数。改为持久化/隔离文件名测试，不使用生产中真实 Webhook secret；没有证明任意崩溃窗口 exactly-once、所有公网 SSRF 变体或跨主机并发。
 
-### 3.15 v4.14.0 Webhook 人工重投：真实接收端、Chrome 两视口与 axe（当前）
+### 2.18 四项未发送图片附件生命周期自动回归（v4.15 新增）
+
+`pnpm test:attachment-lifecycle`（`tests/attachment-lifecycle.test.ts`）在临时数据目录、随机端口、隔离 SQLite/HTTP 子进程与无效 provider Key 下运行，不调用模型、不碰生产数据。① 真实上传/内容读取、公开 DTO 不含 storage_key/workspace_id，匿名删除 401、异租户 404 `attachment_not_found` 且不删他人行/blob；所有者 DELETE 200 `{id,deleted:true}` 后元数据与原文件移除、重读 404、重复删 404。② 被 `chat_messages.content_parts`、`user.message` 事件、归档会话、软删会话引用的附件一律 409 `attachment_in_use` 仍可读；仅文本伪装相同字符不构成引用的附件可删。③ 孤儿 TTL 默认 7 天、缺失/非法/负值回默认、上下限与 0 关闭，清扫间隔取默认/下限/上限/默认值。④ 固定时钟直接扫描：首次候选 5、删除 2、引用保留 3、失败 0；再次扫描只余 3 个被引用；新过期孤儿补删 1；TTL=0 返回全零并保留旧孤儿。边界：不模拟非 ENOENT unlink 失败、多进程清扫锁、配额或跨机文件系统；真实浏览器证据见 §3.16。
+
+### 3.16 v4.15.0 未发送图片释放与孤儿清扫：真实 Chrome 两视口与 axe（当前）
+
+2026-12-21 的隔离实测 `.research/qa/qa-v415-attachments.mjs` 使用临时数据目录/随机端口/无效 Key 的真实 server、真实 Chrome 1440×900/390×844 与真实 DB blob 核对；[live JSON](../evidence/v4.15.0-attachment-lifecycle-live.json) `ok:true`、`completed:true`、**24/24 checks**，运行时/服务端错误与非预期对话框为空，未发送会话消息、无付费模型调用、未写生产。桌面真实文件选择器上传两张含中文名 PNG 到 1×1 就绪卡片，服务端保存解码后的名称与真字节；点第一张移除后其元数据和宿主文件立即消失、第二张保留。再用指针经侧栏离开 `/agents` 触发卸载清理，剩余上传即删；重载回会话再经整页导航时，为真实覆盖非持久 `pagehide` 的 `fetch keepalive:true` DELETE，禁用 BFCache 后实测调用成功、临时 DB 归零。移动端真实指针与卡片布局无外层溢出；发现移除按钮 28px 及“添加图片/发送”高 31px 小于 44px，修改 CSS 将移除按钮与 `.composer-actions .btn` 提到 44px 并重建后复测通过。最终三个 axe 状态 violations 均为空：桌面初始 passes 39 / incomplete color-contrast 3、桌面两图就绪 43 / 3、手机两图就绪 43 / 2；**incomplete 不当通过**。证据 6 PNG + 1 JSON，详见[验收报告](./acceptance-report.md)、[证据画廊](./evidence-gallery.md)、[ADR-0039](../decisions/0039-attachment-orphan-lifecycle.md) 与[附件生命周期架构](../architecture/attachment-lifecycle.md)。范围仅本机 Chrome/一个隔离实例/1×1 PNG，不证明所有浏览器或崩溃/断电清理，不代表发送已测或配额存在。
+
+### 3.15 v4.14.0 Webhook 人工重投：真实接收端、Chrome 两视口与 axe（历史）
 
 2026-12-21 的隔离实测 `.research/qa/qa-v414-webhook-replay.mjs` 用临时数据目录、随机端口、真实 server、真实本地 HTTP 接收端和真实 Chrome 1440×900/390×844；[live JSON](../evidence/v4.14.0-webhook-replay-live.json) `ok:true`、`completed:true`、**45/45 checks**、运行时/服务端错误与非预期对话框为空，不触碰生产数据、无付费模型调用。真实接收端最终命中：终态失败 4、恢复成功 4、重定向 1、修复端点 0；三个端点 A/B/C 耗尽后 failed 3/pending 0、summary failed 3。UI 指针打开 A 的失败 outbox、Esc 关闭归还焦点、Enter 重开、切换筛选；A 人工确认仅再尝试一次（仍 500，failed、attempts/max 4、replay_count 1）并显示提示；B 修复后确认，新一次 202、delivered、replay_count 1、last_status 202，主列表轮询清除失败项；C 302 自动停用保持暂停，禁用提示与不可点击重投按钮。手机布局无页面外层溢出，可见按钮/筛选目标至少 44px，确认层与 outbox 对话框可内部滚动，Esc 先关闭确认层。最终 6 个 axe 状态 violations 均为空：桌面页 passes37/incomplete color-contrast4、桌面失败 outbox 31/4、桌面确认 31/6、手机页 35/3、手机 outbox 32/1、手机确认 32/3；**incomplete 未人工判定，不当通过**。本轮未发现产品缺陷，11 PNG + 1 脱敏 JSON 见[验收报告](./acceptance-report.md)、[证据画廊](./evidence-gallery.md)与 [ADR-0038](../decisions/0038-webhook-failed-event-replay.md)。只代表本机 Chrome 两视口、本机允许私网的测试接收端与指定流程，不代替公网真实接收端、全部浏览器或读屏认证。
 

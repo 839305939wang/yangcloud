@@ -1,5 +1,7 @@
 # 安全模型
 
+> **v4.15.0 附件释放与孤儿清扫补充**：宿主原件上传即存在，尚被当前工作区聊天 `content_parts` 或 `user.message` 事件 payload 引用的图片不可经公开 DELETE 删除（409）；已归档或软删会话的引用仍保护，不改历史。跨租户与缺失同为 404，不能借此探测。未引用附件可由同工作区认证调用者删除宿主元数据与 blob，Composer 移除/离开才触发尽力清理；删除不回收历史中已物化的副本或沙箱卷，因此不是按用户/来源删除数据、合规擦除、配额或强制保留策略。孤儿清扫只删超龄且精确无引用原件；普通文件删除异常仅告警并计失败，可能留下未索引 blob；单节点定时器无跨进程锁。上传仍为配额前校验、原文件非加密与病毒扫描，路径受租户/文件 ID 约束；multipart UTF-8 文件名修复只影响名称显示与保存，不是内容校验。见[附件生命周期架构](../architecture/attachment-lifecycle.md)与 [ADR-0039](../decisions/0039-attachment-orphan-lifecycle.md)。
+
 > **v4.14.0 Webhook 失败事件重投补充**：仅当前工作区的已登录控制台用户或同权 API Key 可列出最终失败 outbox，并对仍启用的自有端点显式触发一条失败事件的人工重投。人工每点击一次只多给一次立即尝试，不绕过端点停用、自动 SSRF 固定公网解析、不跟随 3xx、超时或当前签名；复用原事件 ID/原始请求体与当前 URL/secret 不等于接收端只收一次，仍要求接收端验签并在 2xx 前持久幂等。outbox 管理 DTO 不返回 secret、目标 URL 或 `workspace_id`；既有端点管理 GET 返回本工作区 secret 的行为未变。无 import/回调正文、批量重投、自动死信 worker 或绕过暂停的管理后门。详见 [ADR-0038](../decisions/0038-webhook-failed-event-replay.md) 与[Webhook 重投架构](../architecture/webhook-replay.md)。
 >
 > **v4.13.0 手动空闲沙箱回收补充**：`POST /api/v1/cloud/sessions/:id/sandbox/reclaim` 沿用现有登录 Cookie 或 API Key 的租户/工作区归属，不是无认证的管理员接口，也不新增角色、委托或终端能力。仅允许对本人所属工作区、未归档、`idle`、沙箱内部 `running` 且有空闲计时、无活跃/排队 turn、无活跃或启动中终端、无权威同步标记的会话动作；其他租约/同步忙返回 409。它只执行不带卷的容器移除以释放临时运行状态，保留宿主工作区、命名卷、历史和附件；容器内未保存内存状态可能丢失，不会停止正在运行的任务或将终端升级为 root。动作不提供配额、批量回收、跨用户操作、撤销 API Key、自定义 TTL 或分布式锁；只读审计为既有事件 `session.sandbox_recycled` 的 `trigger=manual`，不代表进程已安全 checkpoint。详见 [ADR-0037](../decisions/0037-manual-idle-sandbox-reclaim.md) 与[手动回收架构](../architecture/manual-sandbox-reclaim.md)。
@@ -47,7 +49,7 @@ v2.9.0 的终端是面向**已登录且拥有对应会话/工作区**的受控�
 | `yc_session` Cookie | 登录会话 | DB `auth_sessions` 只存 token 的 SHA-256，明文只在 Set-Cookie | `HttpOnly`、`SameSite=Lax`、`Path=/`、Max-Age 30 天；HTTPS 入口用 `YANGCLOUD_COOKIE_SECURE=1`（`start:remote` 默认）加 Secure；图标、脚本读不到 |
 | API key `yc_live_…` | 自动化 / SDK、已认证的密钥管理调用 | 创建响应一次性返回明文；DB `api_keys` 存 SHA-256、prefix/last4；`expires_at` 为 NULL 或未来时间才有效，成功鉴权更新 last_used_at；可撤销或显式轮换，旧 Key 立即失效 | `Authorization: Bearer` 或 `x-api-key`；无效、已撤销、格式异常或到期返回 401；轮换/撤销按工作区隔离，不能登录浏览器终端 |
 | 模型供应商 key | 宿主控制面 / Model Gateway 进程 | 宿主环境变量 / 本机凭据文件；只读调用 provider | 不进入前端 bundle、API、日志或沙箱；容器只拿短期 capability；改了要重启 |
-| 图片附件原件（v2.8） | 上传者所在工作区 | 宿主 `data/attachments/<workspace>/<file_id>.bin`（0600）+ SQLite `attachments` 元数据 | 非凭据但属租户业务数据；GET/事件引用按 workspace_id 404 隔离；可含隐私，不自动加密/内容审查/GC；备份视为用户数据 |
+| 图片附件原件（v2.8） | 上传者所在工作区 | 宿主 `data/attachments/<workspace>/<file_id>.bin`（0600）+ SQLite `attachments` 元数据 | 非凭据但属租户业务数据；GET/事件引用按 workspace_id 404 隔离；可含隐私，不自动加密或内容审查；v4.15.0 起未引用原件显式 DELETE/超龄孤儿清扫会从宿主移除，历史已物化副本另存；仍无自动静态加密/配额/强制擦除，备份视为用户数据 |
 | Model Gateway capability | 本轮容器内可信 Runtime | 宿主内存签发，仅经私有 stdin init 协议发送；随机 32-byte hex，按 turn 限模型/次数/有效期 | 不能读取宿主文件或列出 key；只授权向宿主 Gateway 代理指定 provider model，结束/取消即 revoke；不是用户身份凭据，不写仓库/日志 |
 | Webhook secret `whsec_…` | service + 接收端 | DB 中保存用于 HMAC；UI 可显示前缀/复制 | 用 HMAC-SHA256 Standard Webhooks v1；需要访问 DB 权限即能签名；不是面向终端用户的密码 |
 | 终端租约/审计（v2.9） | 宿主 terminal-service | 内存 PTY/租约 + SQLite `terminal_sessions`（仅元数据/字节计数） | 用同源 cookie 授权、不单独发新密钥/不写输入输出；终端进程是 uid1000，不能读可信 Runtime 或 provider key |

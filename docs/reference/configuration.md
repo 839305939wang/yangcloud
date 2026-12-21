@@ -1,5 +1,7 @@
 # 配置参考
 
+> **v4.15.0 补充**：未发送图片附件释放与孤儿清扫新增两个可选环境变量 `YANGCLOUD_ATTACHMENT_ORPHAN_TTL_MS`（默认 7 天；`0` 关闭全部清扫；其余有效正值 floor 后截到 1 秒–90 天；缺失/空白/非法/负数回退默认）与 `YANGCLOUD_ATTACHMENT_SWEEP_MS`（默认 1 小时；正值 floor 后截到 250 ms–24 小时；缺失/空白/非法/`<=0` 回退默认）。按调用读取，修改后需实际重启。启动同步清扫并设置 unref 定时器；`DELETE /api/v1/cloud/files/:id` 不新增变量。无新表、依赖或手工迁移；历史引用保护，只删宿主原件，不清卷/物化副本。见[附件生命周期架构](../architecture/attachment-lifecycle.md)与 [ADR-0039](../decisions/0039-attachment-orphan-lifecycle.md)。
+
 > **v4.14.0 补充**：Webhook 失败事件人工重投不新增环境变量。启动自动以 `ensureColumn` 为旧库补两列：`webhook_outbox.replay_count INTEGER NOT NULL DEFAULT 0`、`last_replayed_at TEXT`（可空）；无新表、依赖或手工迁移。重试退避、超时、SSRF 与 worker 轮询仍用既有变量。见[Webhook 重投架构](../architecture/webhook-replay.md)与 [ADR-0038](../decisions/0038-webhook-failed-event-replay.md)。
 >
 > **v4.13.0 补充**：新增手动立即回收空闲沙箱不增加环境变量；`YANGCLOUD_SANDBOX_IDLE_TTL_MS=0` 仍只关闭自动到期回收，手动按钮/API 在空闲运行会话上仍可用。见[手动回收架构](../architecture/manual-sandbox-reclaim.md)与 [ADR-0037](../decisions/0037-manual-idle-sandbox-reclaim.md)。
@@ -14,7 +16,7 @@
 
 **v4.6.0 公网 FRP 不增加应用环境变量、数据库表或依赖**：它复用同一 `pnpm start:remote` 的关闭注册、Secure Cookie、HSTS 姿态，由云主机 Caddy 以公共 ACME 证书终止 TLS、frps/frpc 隧道回到仍只回环监听的 `127.0.0.1:4310`；本机 `node scripts/frp-access.mjs status|doctor|enable|disable` 只读/管理自己的 macOS LaunchAgent，不打印密码/令牌/Cookie/私钥。实际配置文件、证书/密钥存放、远端拓扑与撤销轮换见[公网访问指南](../guide/public-access.md)及[FRP 运维](../operations/frp-public-access.md)；不要将「加 FRP」误认为应用内置 TLS、全局限速/WAF、MFA 或 HA。
 
-**v2.8.0 多模态相关限制是代码常量，不是新环境变量**：入站 JSON 仍 4 MiB，宿主模型网关请求体上限 64 MiB，单图原文件 ≤7,864,320 字节、宽高 ≤8000、每请求 60 图/32 MiB 共享历史预算、Base64 文本 ≤10,485,760 字符；图片原文件持久在 `data/attachments/<workspace_id>/<file_id>.bin`，备份 `data/` 时必须包含。无附件删除/GC 配置项，不支持音频/视频/文档/远程 URL；`modalities.input` 与模型配置来自目录而非 env。
+**v2.8.0 多模态相关限制是代码常量，不是新环境变量**：入站 JSON 仍 4 MiB，宿主模型网关请求体上限 64 MiB，单图原文件 ≤7,864,320 字节、宽高 ≤8000、每请求 60 图/32 MiB 共享历史预算、Base64 文本 ≤10,485,760 字符；图片原文件持久在 `data/attachments/<workspace_id>/<file_id>.bin`，备份 `data/` 时必须包含。v4.15.0 起未发送原件可经 DELETE 释放，孤儿清理有 TTL/周期两个配置项（见上）；不支持音频/视频/文档/远程 URL；`modalities.input` 与模型配置来自目录而非 env。
 
 > **v2.9.0 终端配置**：上述三项终端上限只在宿主 HTTP/WS 服务读；终端 IO 不写请求日志，`terminal_sessions` 只存大小与字节计数/原因，不改变 provider 密钥只留宿主的约束。终端使用与 Runtime 工具相同的 uid 1000 环境权限；不是命令白名单或强多租户边界，详见[终端架构](../architecture/console-terminal.md)与[ADR-0022](../decisions/0022-console-sandbox-terminal.md)。
 
@@ -34,6 +36,8 @@
 | `YANGCLOUD_SANDBOX_RUNTIME` | `Docker` | 仅展示/标记用的运行时标签；**不会**把 Docker 切换成 gVisor 或别的 runtime |
 | `YANGCLOUD_SANDBOX_IDLE_TTL_MS` | `1800000` | **v4.8.0** 无活跃 turn、终端租约且没有 `workspace_authoritative_at` 权威标记的运行容器空闲多久后可回收（30 分钟）。空白、非有限值或负值回退默认；正值 floor 后截断到 `1000`–`2592000000` ms（1 秒–30 天）；恰好 `0` 关闭自动回收。按调用读 `process.env`，改值实际重启生效；响应 `session.sandbox.idle_ttl_ms` 是当前有效值 |
 | `YANGCLOUD_SANDBOX_SWEEP_MS` | `60000` | **v4.8.0** 接管旧自有标签空闲容器并回收 TTL 到期容器的周期；默认 60 秒，正值截断到 `250`–`3600000` ms，空白、非有限值或 `<=0` 回退默认（不是禁用开关）。单主实例内启动即触发一次并按 unref 定时器重扫；TTL `0` 时仍运行接管但不回收。控制当前 `SANDBOX_INSTANCE` 容器，以及标签非当前但不为空、`yangcloud.session` 匹配现存 `sessions.id`、名字严格为 `yc-sbx-<sid>` 的搬迁前 legacy 容器；其他标签不碰 |
+| `YANGCLOUD_ATTACHMENT_ORPHAN_TTL_MS` | `604800000` | **v4.15.0** 孤儿附件清扫时间阈值（默认 7 天即 604,800,000 ms）。缺失、空白、非有限值或负值回退默认；`0` 完全关闭启动与周期清扫；正值 floor 后截到 `1000`–`7776000000` ms（1 秒–90 天）。只有早于 now−TTL 创建且无持久引用的宿主 `attachments` 行与 blob 才被考虑 |
+| `YANGCLOUD_ATTACHMENT_SWEEP_MS` | `3600000` | **v4.15.0** 孤儿附件清扫定时器周期（默认 1 小时即 3,600,000 ms）。缺失、空白、非有限值或 `<=0` 回退默认；正值 floor 后截到 `250`–`86400000` ms（250 ms–24 小时）。服务启动也同步扫一次（受 TTL 是否 `0` 约束）；单进程定时器，无跨进程锁 |
 | `OPENCODE_GO_API_KEY` | 未设 | OpenCode Go 的 Key，仅宿主 Model Gateway 读取后向 provider 发起请求。缺失时提供方显示 needs_key，文本调用返回 `provider_not_configured` |
 | `DEEPSEEK_API_KEY` | 未设 | DeepSeek 官方 API Key，同样仅在宿主使用 |
 | `YANGCLOUD_MODEL_GATEWAY_BIND` | `0.0.0.0` | **v2.4** 宿主 Model Gateway 监听地址。容器（Docker bridge）必须能到该临时端口；默认无 TLS、只以每 turn 随机 capability 授权，勿把该端口直接暴露公网，主机防火墙限制 Docker 网段访问 |

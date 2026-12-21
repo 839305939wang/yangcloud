@@ -33,7 +33,7 @@ export default function ChatComposer({ session, busy, cannotSend, input, setInpu
                       {item.status === 'uploading' ? <span className="composer-attachment-state" role="status">上传中…</span> : item.status === 'ready' ? <span className="composer-attachment-state is-ready" role="status">已就绪</span> : <span className="composer-attachment-state is-error" role="alert">{item.error || '上传失败'}</span>}
                     </div>
                     {item.status === 'error' && item.file ? <button type="button" className="composer-attachment-btn" onClick={() => onRetryImage(item.localId)} disabled={sending || cannotSend} aria-label={'重试上传 ' + item.name} title="重试上传"><RotateCw size={13} /></button> : null}
-                    <button type="button" className="composer-attachment-btn" onClick={() => onRemoveImage(item.localId)} disabled={sending || cannotSend} aria-label={'移除图片 ' + item.name} title="移除图片"><X size={14} /></button>
+                    <button type="button" className="composer-attachment-btn" onClick={() => onRemoveImage(item.localId)} disabled={sending || cannotSend} aria-label={'移除未发送的图片 ' + item.name} title="移除图片；尚未发送的上传会立即释放"><X size={14} /></button>
                   </div>
                 ))}
               </div>

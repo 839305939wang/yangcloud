@@ -33,7 +33,23 @@ export function useSessionController(id: string, starterPrompt: string) {
   const [pendingImages, setPendingImages] = useState<PendingImage[]>([]);
   const pendingImagesRef = useRef<PendingImage[]>([]);
   pendingImagesRef.current = pendingImages;
+  const removedImageIdsRef = useRef<Set<string>>(new Set());
+  const sendingRef = useRef(false);
+  const discardUploaded = (fileId?: string) => {
+    if (!fileId) return;
+    // keepalive lets an explicit removal or SPA navigation finish even while the composer unmounts.
+    void fetch('/api/v1/cloud/files/' + encodeURIComponent(fileId), { method: 'DELETE', credentials: 'include', keepalive: true, headers: { Accept: 'application/json' } }).catch(() => { /* best effort; the server janitor reclaims old unreferenced uploads */ });
+  };
+  const abandonPendingImages = (items: PendingImage[]) => {
+    for (const item of items) {
+      removedImageIdsRef.current.add(item.localId);
+      releasePreview(item.previewUrl);
+      // Never delete an upload while a send for it may be in flight; its durable message retains it, or GC reclaims it.
+      if (!sendingRef.current) discardUploaded(item.fileId);
+    }
+  };
   const [sending, setSending] = useState(false);
+  sendingRef.current = sending;
   const [stopping, setStopping] = useState(false);
   const [actionError, setActionError] = useState('');
   const [archiveOpen, setArchiveOpen] = useState(false);
@@ -70,12 +86,16 @@ export function useSessionController(id: string, starterPrompt: string) {
   useEffect(() => {
     if (prevIdRef.current !== id) {
       prevIdRef.current = id; setInput(''); setActionError('');
-      for (const item of pendingImagesRef.current) releasePreview(item.previewUrl);
+      abandonPendingImages(pendingImagesRef.current);
       setPendingImages([]);
     }
   }, [id]);
 
-  useEffect(() => () => { for (const item of pendingImagesRef.current) releasePreview(item.previewUrl); }, []);
+  useEffect(() => {
+    const onPageHide = (event: PageTransitionEvent) => { if (!event.persisted) abandonPendingImages(pendingImagesRef.current); };
+    window.addEventListener('pagehide', onPageHide);
+    return () => { window.removeEventListener('pagehide', onPageHide); abandonPendingImages(pendingImagesRef.current); };
+  }, []);
 
   useEffect(() => {
     if (!session) return;
@@ -223,6 +243,7 @@ export function useSessionController(id: string, starterPrompt: string) {
       const form = new FormData();
       form.append('file', file, name);
       const att = await cloudApi<any>('/files', { method: 'POST', form });
+      if (removedImageIdsRef.current.has(localId)) { discardUploaded(att.id); return; }
       setPendingImages(prev => prev.map(p => p.localId === localId ? {
         ...p, status: 'ready', fileId: att.id, mimeType: att.mime_type, width: att.width, height: att.height, sizeBytes: att.size_bytes, file: undefined, error: undefined,
       } : p));
@@ -254,7 +275,10 @@ export function useSessionController(id: string, starterPrompt: string) {
 
   const removeImage = (localId: string) => {
     const found = pendingImagesRef.current.find(p => p.localId === localId);
-    if (found) releasePreview(found.previewUrl);
+    if (!found) return;
+    removedImageIdsRef.current.add(localId);
+    releasePreview(found.previewUrl);
+    discardUploaded(found.fileId);
     setPendingImages(prev => prev.filter(p => p.localId !== localId));
   };
 

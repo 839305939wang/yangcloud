@@ -60,6 +60,15 @@ router.post('/agents/:id/archive', (req, res) => {
   if (!a.archived_at) { run('UPDATE agents SET archived_at = ?, updated_at = ? WHERE id = ?', now(), now(), a.id); emitWebhookEvent(currentWorkspaceId(), 'agent.archived', a.id); }
   res.json(publicAgent(get('SELECT * FROM agents WHERE id = ?', a.id)));
 });
+router.post('/agents/:id/unarchive', (req, res) => {
+  const a = existsOr404(get<any>('SELECT * FROM agents WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Agent');
+  if (a.archived_at) {
+    const ts = now();
+    const changed = run('UPDATE agents SET archived_at = NULL, updated_at = ? WHERE id = ? AND workspace_id = ? AND archived_at IS NOT NULL', ts, a.id, currentWorkspaceId()).changes;
+    if (changed === 1) emitWebhookEvent(currentWorkspaceId(), 'agent.updated', a.id);
+  }
+  res.json(publicAgent(get('SELECT * FROM agents WHERE id = ?', a.id)));
+});
 router.get('/agents/:id', (req, res) => {
   const a = existsOr404(get<any>('SELECT * FROM agents WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Agent');
   res.json(publicAgent(a));

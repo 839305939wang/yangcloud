@@ -419,7 +419,7 @@ img, svg { display: inline-block; vertical-align: middle; }
 .agent-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
 .agent-card { padding: 20px; display: flex; flex-direction: column; min-width: 0; transition: border-color .16s, box-shadow .16s, transform .16s; }
 .agent-card:hover { border-color: #d0d8cd; box-shadow: var(--shadow-sm); transform: translateY(-1px); }
-.agent-card.is-archived { background: #fbfaf7; opacity: .8; }
+.agent-card.is-archived { background: #fbfaf7; }
 .agent-card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
 .agent-card-top-right { display: flex; align-items: center; gap: 3px; position: relative; }
 .version-tag { font: 10px var(--mono); color: #686868; background: #f5f4ee; padding: 2px 6px; border-radius: 6px; border: 1px solid #ebe9e2; }
@@ -511,7 +511,7 @@ img, svg { display: inline-block; vertical-align: middle; }
 /* ——— Environments ——— */
 .env-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 15px; }
 .env-card { padding: 19px; display: flex; flex-direction: column; gap: 9px; min-width: 0; }
-.env-card.is-default { border-color: #d7e7d4; box-shadow: 0 12px 30px -26px rgba(57,103,64,.4); }.env-card.is-archived { opacity: .72; background: #fbfaf7; }
+.env-card.is-default { border-color: #d7e7d4; box-shadow: 0 12px 30px -26px rgba(57,103,64,.4); }.env-card.is-archived { background: #fbfaf7; }
 .env-card-top { display: flex; align-items: center; gap: 10px; }
 .env-icon { width: 39px; height: 39px; border-radius: 11px; background: #f2f4ec; border: 1px solid #e5e9dc; display: grid; place-items: center; color: #637e66; flex: 0 0 auto; }
 .env-title { flex: 1; min-width: 0; }.env-title h2 { font-size: 16px; font-weight: 630; letter-spacing: -.015em; }.env-badges { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 2px; }
@@ -575,7 +575,7 @@ img, svg { display: inline-block; vertical-align: middle; }
 .session-list-head { display: grid; grid-template-columns: minmax(260px,1fr) 86px 72px 72px 118px 20px; gap: 12px; align-items: center; padding: 0 17px 5px; color: #696969; font-size: 10px; letter-spacing: .035em; }
 .session-row-card { display: grid; grid-template-columns: minmax(260px,1fr) 86px 72px 72px 118px 20px; gap: 12px; align-items: center; padding: 14px 17px; min-width: 0; transition: border-color .15s, box-shadow .15s, transform .15s; }
 .session-row-card:hover { border-color: #d4d9cd; box-shadow: var(--shadow-sm); text-decoration: none; }
-.session-row-card.is-archived { background: #fbfaf7; opacity: .78; }
+.session-row-card.is-archived { background: #fbfaf7; }
 .session-row-identity { display: flex; align-items: center; gap: 11px; min-width: 0; }
 .session-row-copy { min-width: 0; }
 .session-row-copy h2 { font-size: 13.5px; font-weight: 610; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -2974,4 +2974,10 @@ body.modal-open { overflow: hidden; }
   .restore-char-count { padding: 0 10px 9px; text-align: left; }
   .restore-side { padding: 10px 12px; }
   .restore-diff-summary { margin-top: 13px; }
+}
+
+/* v4.17: restore controls remain comfortable touch targets on small screens. */
+@media (max-width: 760px) {
+  .agent-card-foot .btn, .env-card-foot .btn, .session-actions .btn { min-height: 44px; }
+  .agent-editor-page .page-header-actions .btn { min-height: 44px; }
 }

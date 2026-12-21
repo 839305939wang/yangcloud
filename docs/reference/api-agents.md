@@ -1,6 +1,6 @@
 # Agents 参考
 
-> 基线 v4.2.0；v4.16.0 增补版本恢复 §7.6 · 2026-12-21 · 本页说明 Cloud API 中 Agent 的创建、查询、更新、归档、版本快照、模型/工具/技能绑定，以及哪些配置会真正进入运行时。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [模型目录与选择](#4-模型选择与模型目录) · [Sessions](./api-sessions.md) · [Agent 编写指南](../guide/agent-authoring.md)。
+> 基线 v4.2.0；v4.16.0 增补版本恢复 §7.6；v4.17.0 增补可逆归档 §7.7 · 2026-12-21 · 本页说明 Cloud API 中 Agent 的创建、查询、更新、归档、版本快照、模型/工具/技能绑定，以及哪些配置会真正进入运行时。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [模型目录与选择](#4-模型选择与模型目录) · [Sessions](./api-sessions.md) · [Agent 编写指南](../guide/agent-authoring.md)。
 
 Agent 是一份可复用的工作区级配置：名称、系统提示词、模型与可选 effort/context window、工具配置、技能绑定、元数据等。它本身不会主动运行；只有在创建 Session 时冻结一份快照，由该 Session 的 turn 执行。路由实现见 `server/src/routes/cloud/agents.ts`，序列化见 `server/src/serialize.ts`，模型解析见 `server/src/services/agent-service.ts`。示例中的 ID、名称与说明均为占位。
 
@@ -420,7 +420,7 @@ curl -s -X POST -H "Authorization: Bearer $API_KEY" -H 'Content-Type: applicatio
 
 不存在/跨工作区返回 `404 Agent 不存在。`。未归档时设置 `archived_at`、刷新 `updated_at`，`version` 不变，写 `agent.archived` Webhook 并返回 `publicAgent`。已归档时重复调用是幂等的：返回当前对象，不改时间、不再发事件、不报错。
 
-归档不会删除 Agent 或其版本快照；归档后：`GET /agents/:id` 仍可读；列表默认不显示（`include_archived=true` 可见）；更新返回 `409`；不能再用于创建新 Session。版本历史仍可查询。
+归档不会删除 Agent 或其版本快照；归档后：`GET /agents/:id` 仍可读；列表默认不显示（`include_archived=true` 可见）；更新返回 `409`；不能再用于创建新 Session。版本历史仍可查询；v4.17.0 起可调用 §7.7 `POST /agents/:id/unarchive` 解除归档，原配置、版本与已有会话不丢。
 
 ```bash
 curl -s -X POST -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/agents/$AGENT_ID/archive"
@@ -439,6 +439,19 @@ curl -s -X POST -H "Authorization: Bearer $API_KEY" -H 'Content-Type: applicatio
 ```
 
 完整设计与真实隔离验收见 [ADR-0040](../decisions/0040-agent-version-restore.md)、[版本恢复架构](../architecture/agent-version-restore.md)。
+
+### 7.7 `POST /agents/:id/unarchive` 恢复已归档 Agent（v4.17.0）
+
+路径 `$BASE/api/v1/cloud/agents/<id>/unarchive`，无请求体。只按当前工作区查找（`existsOr404`）；不存在、跨租户或已软删除统一 `404 not_found_error`，不会泄露名称或版本。
+
+- 已归档的 Agent：清空 `archived_at`、刷新 `updated_at`；`version` 不增加、不追加版本快照，配置、技能绑定与旧版本原样保留。成功后发既有 `agent.updated` Webhook，不新增事件类型，返回 `200` 与最新 `publicAgent`。
+- 已活跃的 Agent（含首次归档前状态）：幂等空操作，`200`，不刷新任何时间、不发事件。外部并发已恢复时以数据库条件更新结果为准。
+- 恢复后回到活跃列表，可继续编辑（下一次保存才追加新版本），并可用于新建 Session；归档期间被拒的更新/版本恢复不会自动重放。
+- 不改变既有已建 Session 固定的 Agent 快照、工作区归属或 API Key 权限；没有批量恢复、物理删除、文件回滚或备份还原。GUI 归档智能体卡和只读编辑器显示「恢复使用」，具体见[可逆归档架构](../architecture/reversible-archive.md)。
+
+```bash
+curl -s -X POST -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/agents/$AGENT_ID/unarchive"
+```
 
 ## 8. 错误与校验汇总
 

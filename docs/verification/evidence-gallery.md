@@ -1,12 +1,37 @@
 # 证据图库
 
-> 2026-12-21 · v4.16.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-21 · v4.17.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **223 件原始证据 = 111 PNG + 52 JPEG + 60 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **239 件原始证据 = 126 PNG + 52 JPEG + 61 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.16.0 Agent 历史版本预览与恢复为新版本：追加新快照、固定旧会话与完整配置差异（当前，12 PNG + 1 JSON）
+## v4.17.0 可逆归档：Agent、Environment 与 Session 显式恢复（当前，15 PNG + 1 JSON）
+
+v4.17.0 给三类归档资源增加显式恢复。Agent 保留版本历史和配置，Environment 保留包/脚本并不自动抢回默认，Session 只在空闲恢复：生命周期锁内清理归档遗留容器并记一次 `trigger=archive_restore` 的回收，再解除只读，下一次消息或终端透明复活。真实 Chrome 走查发现并修复三处缺陷：归档整卡降透明度导致颜色对比度问题、归档列表空态误判、手机恢复按钮低于 44px；只读归档编辑器也改为准确说明。设计见 [ADR-0041](../decisions/0041-reversible-archive.md) 与[可逆归档架构](../architecture/reversible-archive.md)，汇总见[验收报告](./acceptance-report.md)。
+
+| 证据 | 实际验收与边界 |
+|---|---|
+| [隔离 live JSON](../evidence/v4.17.0-archive-restore-live.json) | 临时数据目录、随机端口、关闭注册、无效 provider Key、隔离 server 与真实 Chrome 1440×900/390×844：**49/49 checks、completed:true、errors/runtimeErrors/consoleMessages/serverErrors/unexpectedDialogs 空**。Session 后端集成真实 Docker 归档停容器→恢复清容器记 `archive_restore` 一次→透明复活，保留宿主与命名卷字节；无付费模型、无生产写入，归档 JSON 不含临时密码、Cookie、令牌或密钥。 |
+| [agents-archived · 桌面](../evidence/v4.17.0-archive-agents-archived-desktop.png) | 1440×900，Chrome 真实指针操作与 Esc 焦点归还；归档恢复前。 |
+| [agents-restored · 桌面](../evidence/v4.17.0-archive-agents-restored-desktop.png) | 1440×900，点击恢复后的列表与成功提示，归档已解除。 |
+| [env-archived · 桌面](../evidence/v4.17.0-archive-env-archived-desktop.png) | 1440×900，含归档和默认环境，检查保留配置且不改默认。 |
+| [env-restored · 桌面](../evidence/v4.17.0-archive-env-restored-desktop.png) | 1440×900，恢复后可编辑并保留配置，重复操作无新增副作用。 |
+| [editor-archived · 桌面](../evidence/v4.17.0-archive-editor-archived-desktop.png) | 1440×900，归档 Agent 只读入口与可恢复说明。 |
+| [editor-restored · 桌面](../evidence/v4.17.0-archive-editor-restored-desktop.png) | 1440×900，恢复后的可编辑 Agent 编辑器。 |
+| [sessions-list · 桌面](../evidence/v4.17.0-archive-sessions-list-desktop.png) | 1440×900，会话列表含归档视图，验证不再误报空态。 |
+| [session-archived · 桌面](../evidence/v4.17.0-archive-session-archived-desktop.png) | 1440×900，归档会话只读操作区与恢复入口。 |
+| [session-restored · 桌面](../evidence/v4.17.0-archive-session-restored-desktop.png) | 1440×900，恢复后可发送的 Composer 与成功提示。 |
+| [agents-archived · 手机](../evidence/v4.17.0-archive-agents-archived-mobile.png) | 390×844，归档 Agent 恢复按钮触控 44px。 |
+| [env-archived · 手机](../evidence/v4.17.0-archive-env-archived-mobile.png) | 390×844，环境恢复按钮触控 44px 与可读配置。 |
+| [editor-archived · 手机](../evidence/v4.17.0-archive-editor-archived-mobile.png) | 390×844，只读编辑器恢复按钮与说明布局。 |
+| [editor-restored · 手机](../evidence/v4.17.0-archive-editor-restored-mobile.png) | 390×844，恢复后编辑器可编辑与成功提示。 |
+| [session-archived · 手机](../evidence/v4.17.0-archive-session-archived-mobile.png) | 390×844，会话恢复按钮与禁用 Composer。 |
+| [session-restored · 手机](../evidence/v4.17.0-archive-session-restored-mobile.png) | 390×844，恢复后可发送状态与成功提示。 |
+
+13 个 axe 状态 violations 全为空，但部分状态仍有 color-contrast incomplete（10 个有节点，三处为 0），**不当通过、不宣称全量无障碍认证**；实际节点数见验收报告与 [live JSON](../evidence/v4.17.0-archive-restore-live.json)。
+
+## v4.16.0 Agent 历史版本预览与恢复为新版本：追加新快照、固定旧会话与完整配置差异（历史，12 PNG + 1 JSON）
 
 旧版 API 只能更新当前 Agent；v4.16.0 新增 `POST /api/v1/cloud/agents/:id/versions/:version/restore`，以当前版本作为 `expected_version` 在一个事务内追加新版本与完整只读快照，不覆盖历史、不迁移已有会话。编辑器历史列表点击任一旧版本显示与当前配置的差异并支持确认恢复。设计取舍见 [ADR-0040](../decisions/0040-agent-version-restore.md)、[版本恢复架构](../architecture/agent-version-restore.md)，汇总见[验收报告](./acceptance-report.md)。
 

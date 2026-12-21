@@ -52,6 +52,14 @@ router.post('/environments/:id/archive', (req, res) => {
   emitWebhookEvent(currentWorkspaceId(), 'environment.archived', e.id);
   res.json(publicEnvironment(get('SELECT * FROM environments WHERE id = ?', e.id)));
 });
+router.post('/environments/:id/unarchive', (req, res) => {
+  const e = existsOr404(get<any>('SELECT * FROM environments WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Environment');
+  if (e.archived_at) {
+    const changed = run('UPDATE environments SET archived_at = NULL, updated_at = ? WHERE id = ? AND workspace_id = ? AND archived_at IS NOT NULL', now(), e.id, currentWorkspaceId()).changes;
+    if (changed === 1) emitWebhookEvent(currentWorkspaceId(), 'environment.updated', e.id);
+  }
+  res.json(publicEnvironment(get('SELECT * FROM environments WHERE id = ?', e.id)));
+});
 router.delete('/environments/:id', (req, res) => {
   const e = existsOr404(get<any>('SELECT * FROM environments WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Environment');
   const used = get<any>('SELECT COUNT(*) AS n FROM sessions WHERE environment_id = ? AND workspace_id = ?', e.id, currentWorkspaceId())?.n || 0;

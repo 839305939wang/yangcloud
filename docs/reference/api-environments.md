@@ -1,6 +1,6 @@
 # Environment API：环境配置、归档与沙箱准备
 
-> v4.2.0 · 2026-12-20 · 本页说明 `/api/v1/cloud/environments` 的字段、校验、默认环境解析与沙箱准备语义。返回 [文档中心](../README.md)。相关：[API 参考](./api.md) · [错误参考](./api-errors.md) · [API 边界](./api-boundaries.md) · [沙箱运行时](../architecture/sandbox-runtime.md) · [ADR-0018](../decisions/0018-environment-lifecycle.md)。
+> v4.2.0 基线，v4.17.0 增补可逆归档 §6.4 · 2026-12-21 · 本页说明 `/api/v1/cloud/environments` 的字段、校验、默认环境解析与沙箱准备语义。返回 [文档中心](../README.md)。相关：[API 参考](./api.md) · [错误参考](./api-errors.md) · [API 边界](./api-boundaries.md) · [沙箱运行时](../architecture/sandbox-runtime.md) · [ADR-0018](../decisions/0018-environment-lifecycle.md)。
 
 ## 1. 这页解决什么问题
 
@@ -50,9 +50,10 @@ v4.2.0 的 Environment 只有 `type: "cloud"` 一种执行模型。源码里保�
 | `GET /environments/:id` | 读取；归档环境也可读 | Environment |
 | `POST /environments/:id` | 局部更新（不是 PATCH） | Environment |
 | `POST /environments/:id/archive` | 归档 | Environment |
+| `POST /environments/:id/unarchive` | 恢复已归档环境（v4.17.0，见 §6.4） | Environment |
 | `DELETE /environments/:id` | 删除从未被 Session 引用的环境 | `{ id, deleted: true }` |
 
-没有 `PATCH`、没有取消归档、没有克隆或导出接口。列表按 `is_default DESC, created_at ASC` 排序；默认每页 20，`limit` 取 1–100，`page` 是 **0 起始的数字偏移量**（不是页码）：
+没有 `PATCH`、没有克隆或导出接口；取消归档在 v4.17.0 起由 `POST /environments/:id/unarchive` 提供（§6.4），不是 `DELETE`。列表按 `is_default DESC, created_at ASC` 排序；默认每页 20，`limit` 取 1–100，`page` 是 **0 起始的数字偏移量**（不是页码）：
 
 ```bash
 curl -sS "$BASE/api/v1/cloud/environments?limit=20&page=0&include_archived=true" \
@@ -196,7 +197,7 @@ curl -sS -X POST "$BASE/api/v1/cloud/environments/env_..." \
 - `archived_at` 设为当前时间，`is_default` 清零，`updated_at` 更新；响应返回归档后的 Environment。
 - 重复归档不报错，会刷新 `archived_at`。
 - 默认列表不再返回它，`?include_archived=true` 与 `GET /environments/:id` 仍可看到。
-- 归档后不能更新（409）。**没有取消归档接口**。
+- 归档后不能更新（409）、不能作为新 Session / Deployment 的显式环境；需要恢复时调用 §6.4 `POST /environments/:id/unarchive`（v4.17.0）。
 - 归档不删除已有 Session，也不清空它们的 `environment_id`；但新 Session / 新 Deployment 显式引用已归档环境时会被 404 `Environment 不存在。`拒绝（查询条件包含 `archived_at IS NULL`），默认环境解析也会跳过它。
 - 会发 `environment.archived` 事件。
 
@@ -209,6 +210,19 @@ curl -sS -X POST "$BASE/api/v1/cloud/environments/env_..." \
 ```
 
 成功返回 `{"id":"env_...","deleted":true}` 并发 `environment.deleted` 事件。删除**不检查 Deployment 引用**：仍指向该环境的部署在下一次手动或定时运行时会在创建 Session 时失败（404），并在运行记录中留一条 `failed: …`；需要先改指向或删除这些部署。没有批量删除、没有级联删除 Session 的选项。
+
+### 6.4 `POST /environments/:id/unarchive` 恢复已归档环境（v4.17.0）
+
+`$BASE/api/v1/cloud/environments/<id>/unarchive`，无新增请求体。仅当前工作区（未知、跨租户或删除均 `404 Environment 不存在。`）。
+
+- 归档行：`archived_at` 清为 `NULL`，刷新 `updated_at`；`packages`（apt/pip/npm）、`setup_script`、`startup_script`、镜像、资源与网络参数原样保留，可继续更新与原位使用。**不恢复默认位**：归档已清 `is_default`，恢复后保持 `0`；需要默认时另通过既有更新接口设置。
+- 成功清除归档的请求发既有 `environment.updated`，不发新的归档事件；返回 `200` 与恢复后的 Environment。
+- 对已经活跃的环境是幂等空操作：`200`，不改字段、不刷新时间、不发事件。不自动重跑 setup/startup；环境脚本在下一次沙箱进入或重建时按既有的配置摘要规则执行。
+- 归档期间既有的 Session 引用保留；历史文件与卷不因恢复删除。没有批量恢复、克隆、导出或回滚历史数据。
+
+```bash
+curl -s -X POST -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/environments/$ENV_ID/unarchive"
+```
 
 ## 7. 默认环境如何解析
 

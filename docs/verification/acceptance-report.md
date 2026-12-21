@@ -1,9 +1,24 @@
 
-# 验收报告：v4.16.0 Agent 历史版本预览与恢复为新版本 + v4.15.0 及更早历史记录
+# 验收报告：v4.17.0 可逆归档与恢复 + v4.16.0 及更早历史记录
 
-> 最新事实：2026-12-21（Asia/Shanghai）· YangCloud **v4.16.0** · [文档中心](../README.md) · [ADR-0040](../decisions/0040-agent-version-restore.md) · [版本恢复架构](../architecture/agent-version-restore.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部记录 v4.16.0 Agent 历史版本预览与追加式恢复；v4.15.0 的附件生命周期及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
+> 最新事实：2026-12-21（Asia/Shanghai）· YangCloud **v4.17.0** · [文档中心](../README.md) · [ADR-0041](../decisions/0041-reversible-archive.md) · [可逆归档架构](../architecture/reversible-archive.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部记录 v4.17.0 可逆归档与恢复；v4.16.0 的版本恢复及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.16.0 Agent 历史版本只读对比与恢复为新版本（当前）
+## 0. v4.17.0 Agent、Environment 与 Session 可逆归档（当前）
+
+**本轮让已归档的资源真正可恢复，而不是单向冻结。** 三个资源新增工作区隔离的 `POST …/:id/unarchive`：Agent 恢复保留全部配置和历史版本，Environment 恢复保留包声明/setup/startup 且不自动重新成为默认，Session 只允许在空闲时恢复，并在生命周期锁中清理归档遗留容器、记录一次 `archive_restore` 回收计数/事件后解除只读；下一条消息或终端从宿主工作区与命名卷透明复活。恢复不删除历史、不重写快照、不回滚聊天/文件、不重新执行旧模型调用。
+
+| 验证项 | 已观察结果 | 证据/说明 |
+|---|---|---|
+| 自动门槛与最终构建 | 最终 `pnpm verify` exit 0：**202 项通过** = v4.16.0 的 198 项 + **归档恢复 4 项（新增）**。分项：Contract 30 + Skill 9 + Runtime 15 + Lifecycle 5 + Sandbox Reclaim 3 + Collaboration 9 + Account Security 7 + API Key Lifecycle 3 + Webhook Replay 4 + Agent Restore 3 + **Archive Restore 4（新增）** + Attachment Lifecycle 4 + Media 5 + Terminal 2 + Remote 1 + FRP 32 + LocalBoot 40 + Prompt 9 + Draft 10 + Architecture 7。`pnpm arch` **143 模块 / 143 节点 / 0 本地环 / 0 分层违规**；strict typecheck 与 Vite 6.4.6 build 通过（**1922 modules**，仅既有 >500kB chunk 警告）。最终产物：`index-EqSyUEtJ.css` 253.44kB / gzip 50.03kB，`index-BERe2Qlf.js` 957.06kB / gzip 285.65kB，懒加载 `TerminalPanel-6GBZ9nXN.css` 5.24kB / gzip 1.92kB、`TerminalPanel-DqVUjc2A.js` 344.46kB / gzip 88.82kB。 | [新增测试](../../tests/archive-restore.test.ts)、[ADR-0041](../decisions/0041-reversible-archive.md)、[架构页](../architecture/reversible-archive.md)；最终 verify 实际 exit 0 |
+| 归档恢复隔离集成 | `pnpm test:archive-restore` **4/4 通过**：真实临时 server/随机端口/SQLite，Session 用例用真实 Docker。Agent/Environment 归档隐藏、读/改受限，恢复保留配置与全部不可变版本，可继续编辑并用于新会话；Environment 不抢默认。Session 归档停容器后恢复：容器清理、一次 `archive_restore` 回收计数与事件、`session.updated`，宿主和命名卷字节保留，下一次 `ensureSandbox` 真正复活并可回读；其他租户/匿名/未知/软删 404/401 不外泄，未空闲 409 不改状态，重复恢复幂等 200 不追加事件。 | [测试](../../tests/archive-restore.test.ts)、[live JSON](../evidence/v4.17.0-archive-restore-live.json)；无付费模型调用，隔离数据与生产无关 |
+| 隔离真实 Chrome 闭环 | 临时数据、随机端口、closed 注册、无效 Key、真实服务与 Chrome 1440×900/390×844：**49/49 checks、completed:true、errors/runtimeErrors/consoleMessages/serverErrors/unexpectedDialogs 全空**。桌面/手机真实指针、键盘/Esc 焦点归还、归档/恢复 Agent 卡、Environment、只读归档编辑器恢复可编辑、归档 Session 头部恢复与 Composer 解锁；核对 API 与数据库归档字段解除、版本数与默认位保持。无付费模型调用、无生产写入。 | [隔离 live JSON](../evidence/v4.17.0-archive-restore-live.json)、[验收图库](./evidence-gallery.md)、[桌面归档环境](../evidence/v4.17.0-archive-env-archived-desktop.png)、[手机归档编辑器](../evidence/v4.17.0-archive-editor-archived-mobile.png) |
+| 真实 UI 缺陷修复与回归 | 真实验收发现并修复：归档卡整体 `opacity` 导致颜色对比度问题（移除整体透明度，保留低调背景）；归档列表空态误判导致已有归档会话却显示空（修正判断并给出查看已归档入口）；手机恢复按钮仅 31–37px（Agent/Environment 卡恢复、只读编辑器头部、Session 头部统一不低于 44px）；只读归档编辑器标题改为真实只读说明。最终真实 Chrome 复测恢复流程与 axe 通过，不把修复前的失败截图当最终证据。 | [归档卡截图](../evidence/v4.17.0-archive-env-archived-desktop.png)、[只读编辑器](../evidence/v4.17.0-archive-editor-archived-desktop.png)、[归档会话](../evidence/v4.17.0-archive-session-archived-desktop.png)、[手机恢复态](../evidence/v4.17.0-archive-session-restored-mobile.png) |
+| 手机布局与触控 | 390×844 恢复入口与卡布局可读、无外层溢出；Agent 卡恢复、Environment 卡恢复、只读编辑器恢复、Session 恢复以及恢复后的发送区均可用；只读归档会话 Composer 禁用并说明不能继续发送，恢复后可发送且提示状态变化。恢复/归档不清空工作区或版本历史，确认不再有旧整卡透明降低对比度现象。 | 15 张截图中的六张手机图，见[证据图库](./evidence-gallery.md)与 [live JSON](../evidence/v4.17.0-archive-restore-live.json) |
+| 十三态 axe 可访问性 | 13 个真实状态全部 **violations: []**；passes 与 incomplete（仅 color-contrast 未判定节点）分别为：桌面归档 Agent 37/4、恢复 Agent 37/4、归档 Environment 34/5、恢复 Environment 34/6、归档编辑器 38/6、恢复后编辑器 38/7、归档会话 39/1、恢复会话 39/2；手机归档 Agent 35/1、归档 Environment 32/0、归档编辑器 37/5、归档会话 38/0、恢复会话 38/1。**incomplete 不当通过**，不声称所有读屏器/全量无障碍认证。 | [live JSON](../evidence/v4.17.0-archive-restore-live.json)、[证据图库](./evidence-gallery.md)；真实 Chrome 视口结果 |
+
+**范围与边界**：新增 3 个显式恢复动作，无新表/迁移/依赖/环境变量/Webhook 事件类型。Agent/Environment 清 `archived_at` 并复用 `agent.updated`/`environment.updated`；Session 仅在 idle 且无活跃 turn 时由生命周期锁保护，容器清理失败仍可重试回收，命名卷与宿主文件不删除；恢复不保证物理机重启/HA/多节点一致性，也不是批量恢复、版本回滚、备份还原或重跑模型。故障/竞争/租户后端用例与真实 Chrome UI 分别验证，未把脚本模拟写成全部生产模型验证。新增证据 16 份 = 15 PNG + 1 JSON（累计 239 原始文件：126 PNG、52 JPEG、61 JSON；加 README 240 个文件），见[证据目录](../evidence/README.md)。
+
+## 0. v4.16.0 Agent 历史版本只读对比与恢复为新版本（历史）
 
 **本轮把不可变 Agent 历史快照变成可用的恢复入口，而不是重写历史。** 历史列表点击旧版本即可只读查看它与当前配置的差异；真正恢复需要进入嵌套确认，后端用当前 `version` 作 `expected_version` 做乐观并发检查，在一个事务中追加下一版本及完整快照。恢复覆盖 14 个保存字段（名称、简介、模型、推理强度、上下文窗口、图标/颜色、系统提示词、绑定技能、工具、采样温度、MCP 服务器、扩展元数据、多智能体配置，其中 ID/版本号/时间另由服务端维护）；界面合并外观为 13 个差异展示项，夹具实测 11 项不同（该夹具的采样温度与绑定技能恰好相同）。旧版本、旧快照、固定旧版本的历史会话、工作区文件与卷都不改。
 

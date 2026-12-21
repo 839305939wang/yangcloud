@@ -1,5 +1,7 @@
 # 配置参考
 
+**v4.17.0 补充**：可逆归档恢复（Agent/Environment/Session 的 `POST …/:id/unarchive`）不新增或修改环境变量、数据库表、依赖或手工迁移。沿用既有服务与沙箱配置即可；Session 恢复守卫、回收与按需复活复用 v4.8 生命周期配置，不另设 TTL/并发旋钮。见[可逆归档架构](../architecture/reversible-archive.md)与 [ADR-0041](../decisions/0041-reversible-archive.md)。
+
 **v4.16.0 补充**：Agent 历史版本恢复不新增或修改任何环境变量、数据库表或依赖；恢复模型可用性按当前目录/策略检查，不绕过既有 provider 凭据与政策限制。沿用现有服务配置即可，详见[版本恢复架构](../architecture/agent-version-restore.md)。
 
 > **v4.15.0 补充**：未发送图片附件释放与孤儿清扫新增两个可选环境变量 `YANGCLOUD_ATTACHMENT_ORPHAN_TTL_MS`（默认 7 天；`0` 关闭全部清扫；其余有效正值 floor 后截到 1 秒–90 天；缺失/空白/非法/负数回退默认）与 `YANGCLOUD_ATTACHMENT_SWEEP_MS`（默认 1 小时；正值 floor 后截到 250 ms–24 小时；缺失/空白/非法/`<=0` 回退默认）。按调用读取，修改后需实际重启。启动同步清扫并设置 unref 定时器；`DELETE /api/v1/cloud/files/:id` 不新增变量。无新表、依赖或手工迁移；历史引用保护，只删宿主原件，不清卷/物化副本。见[附件生命周期架构](../architecture/attachment-lifecycle.md)与 [ADR-0039](../decisions/0039-attachment-orphan-lifecycle.md)。

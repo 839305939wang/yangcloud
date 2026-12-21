@@ -1,8 +1,8 @@
 # 路线与边界：已做到什么、还不是什么
 
-> 2026-12-21 · v4.16.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
+> 2026-12-21 · v4.17.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
 
-**当前定位（v4.16.0，2026-12-21）：** 单机自托管的 YangCloud 在每会话 Docker Runtime、可观测投递、账号/API Key 生命周期与手动资源治理之上，把 Agent 不可变历史快照变成可预览、可确认的追加式恢复入口：不改旧快照、不迁移旧会话，不提供聊天/文件/现场回滚、版本删除、跨实例一致或真实模型推理保证；完整证据见[验收报告](../verification/acceptance-report.md)、[时间线](./timeline.md)、[ADR-0040](../decisions/0040-agent-version-restore.md) 与[版本恢复架构](../architecture/agent-version-restore.md)。
+**当前定位（v4.17.0，2026-12-21）：** 单机自托管的 YangCloud 在每会话 Docker Runtime、可观测投递、账号/API Key 生命周期与手动资源治理之上，为 Agent、Environment 与 Session 补齐可逆归档：显式恢复保留版本、配置、包声明、历史与持久文件，Session 恢复清理归档遗留容器后按需透明复活。它不提供批量恢复、版本/聊天/执行现场回滚、跨实例一致或模型推理保证；完整证据见[验收报告](../verification/acceptance-report.md)、[时间线](./timeline.md)、[ADR-0041](../decisions/0041-reversible-archive.md) 与[可逆归档架构](../architecture/reversible-archive.md)。
 
 **v4.15.0 当时定位（历史）：** 单机自托管的 YangCloud 在既有控制台、每会话 Runtime、协作与可观测投递之上，补齐未发送图片附件的释放退路：显式移除会尽力立即删除尚未被会话记录引用的宿主原件，切换/离开页面尽力清理，宿主定期清扫最终释放过期孤儿；已发送/历史/归档/软删记录中的引用与卷内已物化副本受保护。它不提供附件管理页、配额、强制历史擦除、秒级回收保证、多进程清扫协调或跨机文件系统；完整证据看[验收报告](../verification/acceptance-report.md)、[时间线](./timeline.md) 与 [ADR-0039](../decisions/0039-attachment-orphan-lifecycle.md)。
 
@@ -17,7 +17,13 @@
 
 **v4.7.0 当时定位（历史）**：在已交付的可选公网 FRP HTTPS 入口上，补齐 macOS 当前用户图形登录会话的自我恢复与只读体检。 三个用户级 LaunchAgent 让 Docker → 本地 YangCloud 健康与安全姿态 → 自有 frpc → 公网同版本按顺序就绪；登录与之后每 60 秒运行自检，保留最近一次状态，失败可见并用 doctor 非零退出。它不重启 Docker、不删容器/卷/数据、不接管其他进程，不是未登录的 root 物理开机服务、HA 或长期告警；Docker 未运行的打开分支仅有模拟测试，本轮没有物理重启或停 Docker 真机验收。工程及真实数据已经迁到非受保护 canonical 目录 `~/YangCloud/yangcloud`，桌面旧路径为符号链接，安装前拒绝受保护运行目录，未关闭 SIP/TCC。v4.6.0 的 Caddy 公网 TLS 与 WSS+mTLS 控制隧道、关闭注册/Secure Cookie/HSTS 保持不变；v4.5.0 的只读进程内架构透视、v4.4.0 的未保存保护与本地文字草稿、v4.3.0 的 AI 提示词辅助仍保留。早期 §1.2 只写 v4.2 tailnet 路径，不能当作 v4.7 禁止公网入口或未配置登录自启动的事实。
 
-### 1.0 v4.15.0 未发送图片附件释放与孤儿清扫边界（当前）
+### 1.0 v4.17.0 可逆归档边界（当前）
+
+- **恢复是显式新动作，不改写归档前历史。** `POST /api/v1/cloud/agents/:id/unarchive` 保留 Agent 配置、Skill 绑定与全部不可变版本；Environment 恢复保留包声明/setup/startup 且不自动回到默认位；两者仍按当前工作区鉴权，重复调用幂等 200。没有批量恢复、自动降级、强制激活策略绕过的模型、版本回滚或重跑旧会话。
+- **Session 只允许空闲恢复，持久文件不删。** `POST /api/v1/cloud/sessions/:id/unarchive` 在生命周期锁中拒绝活跃 turn/排队、归档遗留终端/同步中或状态变化；清理归档停止后遗留的容器并记一次 `trigger=archive_restore` 回收计数与事件，下一条消息或终端透明复活。工作区、命名卷、事件/消息与版本历史保留；Docker 清理失败有重试路径，不保证崩溃瞬间内存内进程状态保留，也不把此机制当备份/HA/批量容量管理。
+- **验证范围。** 4 项隔离 HTTP/SQLite/Docker 测试覆盖设置恢复、租户/匿名、竞争保护、幂等和真实容器复活；真实 Chrome 1440×900/390×844 49/49，修复归档整体透明度、空态误判与手机恢复按钮触控缺陷，13 个 axe 状态 violations 空但部分 color-contrast incomplete 不当通过。无新表/依赖/ENV；见[ADR-0041](../decisions/0041-reversible-archive.md)与[可逆归档架构](../architecture/reversible-archive.md)。
+
+### 1.0 v4.15.0 未发送图片附件释放与孤儿清扫边界（历史）
 
 - **只释放未发送、未被引用的宿主原件，不是历史撤回或磁盘配额。** `DELETE /api/v1/cloud/files/:id` 仅允许删除当前工作区中未被任何聊天记录/事件图片块引用的附件；归档或软删会话历史中仍存在的精确引用继续保护，返回 409 `attachment_in_use`。已发送消息可继续读原件；不回删沙箱 `/data/.yangcloud/attachments` 里的物化副本、聊天记录、事件或卷。没有附件管理页、配额、批量清空、管理员强删、恢复站或对已发送图片的撤回。
 - **客户端清理是尽力而为，宿主清扫是最终兜底。** 移除按钮、会话切换卸载及非持久 `pagehide` 尽力 DELETE（关闭整页依赖浏览器 `keepalive`），浏览器崩溃/断网/后台失败可能留下无引用附件。默认 TTL 7 天（`YANGCLOUD_ATTACHMENT_ORPHAN_TTL_MS` 有效 1000–7776000000 ms，0 完全关闭），启动扫描一次并默认每小时（`YANGCLOUD_ATTACHMENT_SWEEP_MS` 250–86400000 ms）清理；只单进程范围、无分布式锁/跨机 FS，非 ENOENT 删除错误可能留下已失去索引的 blob，需要运维排查。

@@ -1,0 +1,1545 @@
+{
+  "startedAt": "2026-12-21T11:48:13.363Z",
+  "mode": "isolated temporary server/database/Chrome with invalid provider keys and timeout disabled; reversible archive UI only, no production data, no model turns, no paid calls",
+  "cleanup": {
+    "finalDb": {
+      "agents": [
+        {
+          "versions": 2,
+          "archived_at": null
+        },
+        {
+          "versions": 2,
+          "archived_at": null
+        },
+        {
+          "versions": 1,
+          "archived_at": null
+        }
+      ],
+      "envArchived": {
+        "archived_at": null,
+        "is_default": 0
+      },
+      "mobileEnvArchived": {
+        "archived_at": null,
+        "is_default": 0
+      },
+      "sessions": [
+        {
+          "archived_at": null,
+          "status": "idle",
+          "sandbox_state": null
+        },
+        {
+          "archived_at": null,
+          "status": "idle",
+          "sandbox_state": null
+        }
+      ]
+    },
+    "ownServerAlive": false,
+    "chromeAlive": false,
+    "tempDataRemoved": true,
+    "profileRemoved": true
+  },
+  "checks": {
+    "health.version417": {
+      "pass": true,
+      "detail": {
+        "name": "yangcloud",
+        "version": "4.17.0",
+        "status": "ready",
+        "ok": true,
+        "checks": {
+          "database": {
+            "status": "ok",
+            "latency_ms": 0.03,
+            "detail": "SQLite SELECT 1"
+          },
+          "request_log": {
+            "status": "ok",
+            "latency_ms": 0,
+            "detail": "Structured JSONL · 14 day retention"
+          }
+        }
+      }
+    },
+    "setup.owner": {
+      "pass": true,
+      "detail": 200
+    },
+    "setup.httpOnly": {
+      "pass": true
+    },
+    "bootstrap.fixtures": {
+      "pass": true,
+      "detail": 200
+    },
+    "models.available": {
+      "pass": true,
+      "detail": 30
+    },
+    "env.activeFixture": {
+      "pass": true,
+      "detail": true
+    },
+    "fixture.agentList.create": {
+      "pass": true,
+      "detail": 200
+    },
+    "fixture.agentList.updateV2": {
+      "pass": true,
+      "detail": 200
+    },
+    "fixture.agentList.archive": {
+      "pass": true,
+      "detail": 200
+    },
+    "fixture.agentEditor.create": {
+      "pass": true,
+      "detail": 200
+    },
+    "fixture.agentEditor.archive": {
+      "pass": true,
+      "detail": 200
+    },
+    "fixture.env.create": {
+      "pass": true,
+      "detail": "200: {\"id\":\"env_03788177305fbb28a4159fae\",\"type\":\"environment\",\"name\":\"可恢复归档验收环境\",\"description\":\"验证配置保留\",\"image\":\"yangcloud-sandbox:latest\",\"cpu\":1,\"memory_mb\":512,\"network\":\"enabled\",\"timeout_s\":30,\"is_default\":false,\"archived_at\":null,\"last_used_at\":null,\"created_at\":\"2026-12-21T11:48:13.760Z\",\"updated"
+    },
+    "fixture.env.archive": {
+      "pass": true,
+      "detail": 200
+    },
+    "fixture.sessionAgent.create": {
+      "pass": true,
+      "detail": 200
+    },
+    "fixture.session.create": {
+      "pass": true,
+      "detail": "200: {\"id\":\"sess_de3feefaaa19d0f04775f6b5\",\"type\":\"session\",\"agent\":{\"id\":\"agent_c431a8ec742a3adb994b0253\",\"type\":\"agent\",\"version\":1,\"name\":\"归档会话使用智能体\",\"description\":\"\",\"model\":{\"id\":\"opencode-go:deepseek-v4.1-flash\",\"effective_context_window\":1000000},\"system\":\"会话固定版本\",\"tools\":[{\"type\":\"agent_toolset_2"
+    },
+    "fixture.session.archive": {
+      "pass": true,
+      "detail": 200
+    },
+    "fixture.mobileAgent.移动归档验收智能体": {
+      "pass": true,
+      "detail": 200
+    },
+    "fixture.mobileAgent.archive.移动归档验收智能体": {
+      "pass": true,
+      "detail": 200
+    },
+    "fixture.mobileEnv.create": {
+      "pass": true,
+      "detail": 200
+    },
+    "fixture.mobileEnv.archive": {
+      "pass": true,
+      "detail": 200
+    },
+    "fixture.mobileSession.create": {
+      "pass": true,
+      "detail": 200
+    },
+    "fixture.mobileSession.archive": {
+      "pass": true,
+      "detail": 200
+    },
+    "desktop.agentsInitial": {
+      "pass": true,
+      "detail": {
+        "sidebar": "v4.17",
+        "h1": "智能体",
+        "cards": [
+          "移动归档会话智能体",
+          "归档会话使用智能体",
+          "产品研究员",
+          "全栈工程师"
+        ]
+      }
+    },
+    "desktop.agentsArchivedUi": {
+      "pass": true,
+      "detail": {
+        "cards": [
+          {
+            "name": "移动归档验收智能体",
+            "archived": true,
+            "text": "v1\n移动归档验收智能体\n\n还没有简介，带上它开始工作吧。\n\nDeepSeek V4.1 Fla h 1214\nOpenCode Go · 默认推理\n6 种工具\n已归档\n恢复使用\n配置\n→"
+          },
+          {
+            "name": "可恢复归档编辑智能体",
+            "archived": true,
+            "text": "v1\n可恢复归档编辑智能体\n\n只读恢复后继续编辑\n\nDeepSeek V4.1 Fla h 1214\nOpenCode Go · 默认推理\n6 种工具\n已归档\n恢复使用\n配置\n→"
+          },
+          {
+            "name": "可恢复归档列表智能体",
+            "archived": true,
+            "text": "v2\n可恢复归档列表智能体\n\n恢复后保留版本和配置\n\nDeepSeek V4.1 Fla h 1214\nOpenCode Go · 默认推理\n2 种工具\n已归档\n恢复使用\n配置\n→"
+          }
+        ],
+        "docW": 1440
+      }
+    },
+    "desktop.agentsRestoredUi": {
+      "pass": true,
+      "detail": {
+        "cards": [
+          "移动归档验收智能体",
+          "可恢复归档编辑智能体"
+        ],
+        "toast": [
+          "✓\n已恢复「可恢复归档列表智能体」，可用于新建会话。"
+        ]
+      }
+    },
+    "api.agentRestoredPreservesVersions": {
+      "pass": true,
+      "detail": {
+        "version": 2,
+        "archived_at": null,
+        "versions": [
+          2,
+          1
+        ]
+      }
+    },
+    "desktop.envArchivedUi": {
+      "pass": true,
+      "detail": {
+        "card": {
+          "name": "可恢复归档验收环境",
+          "archived": true,
+          "isDefault": false,
+          "text": "可恢复归档验收环境\n已归档\n\n验证配置保留\n\nyangcloud- andbox:late t\nCPU\n1 核\n内存\n512 MB\n命令超时\n30 秒\n出网\n允许\n安装 2 个包\nSetup 已配置\nStartup 已配置\n已归档，可随时恢复\n恢复使用",
+          "button": {
+            "text": "恢复使用",
+            "rect": {
+              "x": 718.734375,
+              "y": 909.40625,
+              "left": 718.734375,
+              "right": 810.5,
+              "top": 909.40625,
+              "bottom": 940.40625,
+              "w": 91.765625,
+              "h": 31
+            }
+          },
+          "card": {
+            "x": 280,
+            "y": 628.40625,
+            "left": 280,
+            "right": 830.5,
+            "top": 628.40625,
+            "bottom": 960.40625,
+            "w": 550.5,
+            "h": 332
+          }
+        },
+        "docW": 1440
+      }
+    },
+    "desktop.envRestoredUi": {
+      "pass": true,
+      "detail": {
+        "card": {
+          "name": "可恢复归档验收环境",
+          "archived": false,
+          "isDefault": false,
+          "text": "可恢复归档验收环境\n可用\n\n验证配置保留\n\nyangcloud- andbox:late t\nCPU\n1 核\n内存\n512 MB\n命令超时\n30 秒\n出网\n允许\n安装 2 个包\nSetup 已配置\nStartup 已配置\n尚未使用\n设为默认\n归档",
+          "button": {
+            "text": "设为默认",
+            "rect": {
+              "x": 696.5,
+              "y": 697.40625,
+              "left": 696.5,
+              "right": 766.5,
+              "top": 697.40625,
+              "bottom": 729.40625,
+              "w": 70,
+              "h": 32
+            }
+          },
+          "card": {
+            "x": 280,
+            "y": 422.40625,
+            "left": 280,
+            "right": 830.5,
+            "top": 422.40625,
+            "bottom": 754.40625,
+            "w": 550.5,
+            "h": 332
+          }
+        },
+        "toast": [
+          "✓\n环境「可恢复归档验收环境」已恢复可用"
+        ]
+      }
+    },
+    "api.envRestoredPreservesConfigNotDefault": {
+      "pass": true,
+      "detail": {
+        "archived_at": null,
+        "is_default": false,
+        "packages": {
+          "type": "packages",
+          "apt": [
+            "jq"
+          ],
+          "npm": [],
+          "pip": [
+            "six==1.16.0"
+          ],
+          "cargo": [],
+          "gem": [],
+          "go": []
+        }
+      }
+    },
+    "desktop.editorArchivedUi": {
+      "pass": true,
+      "detail": {
+        "sidebar": "v4.17",
+        "notice": "此智能体已归档，配置为只读，暂时不能用于新会话。点击「恢复使用」后可继续编辑，版本与历史会话都会保留。",
+        "prompt": "编辑恢复验收原始提示词",
+        "promptDisabled": true,
+        "actions": {
+          "restore": {
+            "text": "恢复使用",
+            "disabled": false,
+            "rect": {
+              "x": 1290.046875,
+              "y": 186.140625,
+              "left": 1290.046875,
+              "right": 1396,
+              "top": 186.140625,
+              "bottom": 223.140625,
+              "w": 105.953125,
+              "h": 37
+            }
+          },
+          "save": null,
+          "cancel": null,
+          "back": null
+        },
+        "docW": 1440
+      }
+    },
+    "desktop.editorRestoredEditable": {
+      "pass": true,
+      "detail": {
+        "toast": [
+          "✓\n智能体已恢复，可继续编辑并用于新建会话"
+        ],
+        "actions": {
+          "restore": null,
+          "save": {
+            "text": "保存更改",
+            "disabled": false,
+            "rect": {
+              "x": 1290.046875,
+              "y": 185.140625,
+              "left": 1290.046875,
+              "right": 1396,
+              "top": 185.140625,
+              "bottom": 222.140625,
+              "w": 105.953125,
+              "h": 37
+            }
+          },
+          "cancel": null,
+          "back": null
+        },
+        "docW": 1440,
+        "apiVersion": 1
+      }
+    },
+    "desktop.editorInputAccepted": {
+      "pass": true
+    },
+    "desktop.editorSavedAfterRestore": {
+      "pass": true,
+      "detail": {
+        "version": 2,
+        "versions": [
+          2,
+          1
+        ],
+        "archived_at": null
+      }
+    },
+    "desktop.sessionsArchivedFilter": {
+      "pass": true,
+      "detail": {
+        "rows": [
+          {
+            "title": "移动归档验收会话",
+            "text": "移动归档验收会话\n移动归档会话智能体\nDeepSeek V4.1 Fla h 1214\n e _54cc19fafc…\n已归档\n0.00\ncredit \n0\ntoken \n10 秒前"
+          },
+          {
+            "title": "可恢复归档验收会话",
+            "text": "可恢复归档验收会话\n归档会话使用智能体\nDeepSeek V4.1 Fla h 1214\n e _de3feefaaa…\n已归档\n0.00\ncredit \n0\ntoken \n10 秒前"
+          }
+        ]
+      }
+    },
+    "desktop.sessionArchivedUi": {
+      "pass": true,
+      "detail": {
+        "path": "/sessions/sess_de3feefaaa19d0f04775f6b5",
+        "h1": "可恢复归档验收会话",
+        "head": "可恢复归档验收会话\n已归档\n归档会话使用智能体\n/\nDeepSeek V4.1 Fla h 1214\n/\n e _de3feefaaa…\n实时连接\n12 秒前更新",
+        "restore": {
+          "text": "恢复会话",
+          "disabled": false,
+          "rect": {
+            "x": 1304.234375,
+            "y": 89.5,
+            "left": 1304.234375,
+            "right": 1396,
+            "top": 89.5,
+            "bottom": 120.5,
+            "w": 91.765625,
+            "h": 31
+          }
+        },
+        "archive": null,
+        "composer": {
+          "disabled": true,
+          "placeholder": "这个会话不能继续发送消息。",
+          "rect": {
+            "x": 308,
+            "y": 799.296875,
+            "left": 308,
+            "right": 1076,
+            "top": 799.296875,
+            "bottom": 845.296875,
+            "w": 768,
+            "h": 46
+          }
+        },
+        "topActions": [
+          {
+            "text": "复制对话",
+            "disabled": false,
+            "rect": {
+              "x": 1048.875,
+              "y": 89.5,
+              "left": 1048.875,
+              "right": 1120.640625,
+              "top": 89.5,
+              "bottom": 120.5,
+              "w": 71.765625,
+              "h": 31
+            }
+          },
+          {
+            "text": "重命名",
+            "disabled": true,
+            "rect": {
+              "x": 1124.640625,
+              "y": 89.5,
+              "left": 1124.640625,
+              "right": 1204.46875,
+              "top": 89.5,
+              "bottom": 120.5,
+              "w": 79.828125,
+              "h": 31
+            }
+          },
+          {
+            "text": "沙箱终端",
+            "disabled": true,
+            "rect": {
+              "x": 1208.46875,
+              "y": 89.5,
+              "left": 1208.46875,
+              "right": 1300.234375,
+              "top": 89.5,
+              "bottom": 120.5,
+              "w": 91.765625,
+              "h": 31
+            }
+          },
+          {
+            "text": "恢复会话",
+            "disabled": false,
+            "rect": {
+              "x": 1304.234375,
+              "y": 89.5,
+              "left": 1304.234375,
+              "right": 1396,
+              "top": 89.5,
+              "bottom": 120.5,
+              "w": 91.765625,
+              "h": 31
+            }
+          }
+        ],
+        "docW": 1440
+      }
+    },
+    "desktop.sessionRestoredUi": {
+      "pass": true,
+      "detail": {
+        "head": "可恢复归档验收会话\n空闲\n归档会话使用智能体\n/\nDeepSeek V4.1 Fla h 1214\n/\n e _de3feefaaa…\n实时连接\n刚刚更新",
+        "restore": null,
+        "archive": {
+          "text": "归档",
+          "disabled": false,
+          "rect": {
+            "x": 1328.109375,
+            "y": 88.5,
+            "left": 1328.109375,
+            "right": 1396,
+            "top": 88.5,
+            "bottom": 119.5,
+            "w": 67.890625,
+            "h": 31
+          }
+        },
+        "composer": {
+          "disabled": false,
+          "placeholder": "告诉智能体要做什么，Enter 发送，Shift + Enter 换行；也可以只发图片…",
+          "rect": {
+            "x": 308,
+            "y": 799.296875,
+            "left": 308,
+            "right": 1076,
+            "top": 799.296875,
+            "bottom": 845.296875,
+            "w": 768,
+            "h": 46
+          }
+        },
+        "toast": [
+          "✓\n会话已恢复，可以继续发送消息。"
+        ],
+        "docW": 1440
+      }
+    },
+    "api.sessionRestoredNoDockerNeeded": {
+      "pass": true,
+      "detail": {
+        "status": "idle",
+        "archived_at": null,
+        "sandbox": {
+          "state": "not_started",
+          "idle_since": null,
+          "idle_deadline": null,
+          "idle_ttl_ms": 0,
+          "recycled_at": null,
+          "recycle_count": 0
+        }
+      }
+    },
+    "mobile.agentsArchivedUi": {
+      "pass": true,
+      "detail": {
+        "sidebar": null,
+        "card": {
+          "x": 14,
+          "y": 372.953125,
+          "left": 14,
+          "right": 376,
+          "top": 372.953125,
+          "bottom": 707.1875,
+          "w": 362,
+          "h": 334.234375
+        },
+        "button": {
+          "text": "恢复使用",
+          "rect": {
+            "x": 35,
+            "y": 642.1875,
+            "left": 35,
+            "right": 127.765625,
+            "top": 642.1875,
+            "bottom": 686.1875,
+            "w": 92.765625,
+            "h": 44
+          }
+        }
+      }
+    },
+    "mobile.agentsArchived.target44": {
+      "pass": true,
+      "detail": {
+        "w": 92.765625,
+        "h": 44
+      }
+    },
+    "mobile.envArchivedUi": {
+      "pass": true,
+      "detail": {
+        "card": "移动归档验收环境\n已归档\n\n没有填写说明。\n\nyangcloud- andbox:late t\nCPU\n1 核\n内存\n1536 MB\n命令超时\n120 秒\n出网\n允许\n安装 0 个包\nSetup 未配置\nStartup 未配置\n已归档，可随时恢复\n恢复使用"
+      }
+    },
+    "mobile.envArchived.target44": {
+      "pass": true,
+      "detail": {
+        "w": 91.765625,
+        "h": 44
+      }
+    },
+    "mobile.envRestored": {
+      "pass": true,
+      "detail": {
+        "toast": [
+          "✓\n环境「移动归档验收环境」已恢复可用"
+        ],
+        "docW": 390
+      }
+    },
+    "mobile.editorArchivedUi": {
+      "pass": true,
+      "detail": {
+        "actions": {
+          "restore": {
+            "text": "恢复使用",
+            "disabled": false,
+            "rect": {
+              "x": 104.953125,
+              "y": 230.359375,
+              "left": 104.953125,
+              "right": 210.90625,
+              "top": 230.359375,
+              "bottom": 274.359375,
+              "w": 105.953125,
+              "h": 44
+            }
+          },
+          "save": null,
+          "cancel": null,
+          "back": null
+        },
+        "notice": "此智能体已归档，配置为只读，暂时不能用于新会话。点击「恢复使用」后可继续编辑，版本与历史会话都会保留。"
+      }
+    },
+    "mobile.editorArchived.target44": {
+      "pass": true,
+      "detail": {
+        "w": 105.953125,
+        "h": 44
+      }
+    },
+    "mobile.editorRestored": {
+      "pass": true,
+      "detail": {
+        "restore": null,
+        "save": {
+          "w": 105.95,
+          "h": 44,
+          "left": 79.48,
+          "right": 185.44,
+          "top": 229.36,
+          "bottom": 273.36
+        },
+        "docW": 390
+      }
+    },
+    "mobile.agentsRestoredAfterEditor": {
+      "pass": true,
+      "detail": {
+        "toast": [
+          "✓\n智能体已恢复，可继续编辑并用于新建会话"
+        ],
+        "version": 1,
+        "archived_at": null,
+        "actions": {
+          "restore": null,
+          "save": {
+            "text": "保存更改",
+            "disabled": false,
+            "rect": {
+              "x": 79.484375,
+              "y": 229.359375,
+              "left": 79.484375,
+              "right": 185.4375,
+              "top": 229.359375,
+              "bottom": 273.359375,
+              "w": 105.953125,
+              "h": 44
+            }
+          },
+          "cancel": null,
+          "back": null
+        },
+        "docW": 390
+      }
+    },
+    "mobile.sessionArchivedUi": {
+      "pass": true,
+      "detail": {
+        "head": "移动归档验收会话\n已归档\n移动归档会话智能体\n/\nDeepSeek V4.1 Fla h 1214\n/\n e _54cc19fafc…\n实时连接\n20 秒前更新",
+        "restore": {
+          "text": "恢复会话",
+          "disabled": false,
+          "rect": {
+            "x": 269.359375,
+            "y": 114,
+            "left": 269.359375,
+            "right": 361.125,
+            "top": 114,
+            "bottom": 158,
+            "w": 91.765625,
+            "h": 44
+          }
+        },
+        "composer": {
+          "disabled": true,
+          "placeholder": "这个会话不能继续发送消息。",
+          "rect": {
+            "x": 36,
+            "y": 782.765625,
+            "left": 36,
+            "right": 354,
+            "top": 782.765625,
+            "bottom": 828.765625,
+            "w": 318,
+            "h": 46
+          }
+        }
+      }
+    },
+    "mobile.sessionArchived.target44": {
+      "pass": true,
+      "detail": {
+        "w": 91.765625,
+        "h": 44
+      }
+    },
+    "mobile.sessionRestored": {
+      "pass": true,
+      "detail": {
+        "archive": {
+          "text": "归档",
+          "disabled": false,
+          "rect": {
+            "x": 269.359375,
+            "y": 113,
+            "left": 269.359375,
+            "right": 337.25,
+            "top": 113,
+            "bottom": 157,
+            "w": 67.890625,
+            "h": 44
+          }
+        },
+        "composer": {
+          "disabled": false,
+          "placeholder": "告诉智能体要做什么，Enter 发送，Shift + Enter 换行；也可以只发图片…",
+          "rect": {
+            "x": 36,
+            "y": 782.765625,
+            "left": 36,
+            "right": 354,
+            "top": 782.765625,
+            "bottom": 828.765625,
+            "w": 318,
+            "h": 46
+          }
+        },
+        "toast": [
+          "✓\n会话已恢复，可以继续发送消息。"
+        ]
+      }
+    }
+  },
+  "facts": {},
+  "axe": {
+    "desktop.agentsArchived": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 4
+        }
+      ],
+      "passes": 37
+    },
+    "desktop.agentsRestored": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 4
+        }
+      ],
+      "passes": 37
+    },
+    "desktop.envArchived": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 5
+        }
+      ],
+      "passes": 34
+    },
+    "desktop.envRestored": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 6
+        }
+      ],
+      "passes": 34
+    },
+    "desktop.editorArchived": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 6
+        }
+      ],
+      "passes": 38
+    },
+    "desktop.editorRestored": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 7
+        }
+      ],
+      "passes": 38
+    },
+    "desktop.sessionArchived": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "passes": 39
+    },
+    "desktop.sessionRestored": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 2
+        }
+      ],
+      "passes": 39
+    },
+    "mobile.agentsArchived": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "passes": 35
+    },
+    "mobile.envArchived": {
+      "violations": [],
+      "incomplete": [],
+      "passes": 32
+    },
+    "mobile.editorArchived": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 5
+        }
+      ],
+      "passes": 37
+    },
+    "mobile.sessionArchived": {
+      "violations": [],
+      "incomplete": [],
+      "passes": 38
+    },
+    "mobile.sessionRestored": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "passes": 38
+    }
+  },
+  "screenshots": [
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v417-archive-agents-archived-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v417-archive-agents-restored-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v417-archive-env-archived-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v417-archive-env-restored-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v417-archive-editor-archived-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v417-archive-editor-restored-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v417-archive-sessions-list-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v417-archive-session-archived-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v417-archive-session-restored-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v417-archive-agents-archived-mobile.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v417-archive-env-archived-mobile.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v417-archive-editor-archived-mobile.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v417-archive-editor-restored-mobile.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v417-archive-session-archived-mobile.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v417-archive-session-restored-mobile.png"
+  ],
+  "errors": [],
+  "runtimeErrors": [],
+  "consoleMessages": [],
+  "serverErrors": [],
+  "unexpectedDialogs": [],
+  "health": {
+    "name": "yangcloud",
+    "version": "4.17.0",
+    "status": "ready",
+    "ok": true,
+    "checks": {
+      "database": {
+        "status": "ok",
+        "latency_ms": 0.03,
+        "detail": "SQLite SELECT 1"
+      },
+      "request_log": {
+        "status": "ok",
+        "latency_ms": 0,
+        "detail": "Structured JSONL · 14 day retention"
+      }
+    }
+  },
+  "fixture": {
+    "agentA": "agent_0551511e5de07cc677137202",
+    "agentB": "agent_7af6978cd39a45b9d480741c",
+    "envA": "env_03788177305fbb28a4159fae",
+    "sessionA": "sess_de3feefaaa19d0f04775f6b5",
+    "mobileAgent": "agent_1b22e7eab736c768dbe9fb82",
+    "mobileEnv": "env_0dc2e56b3b5756d3e6a5b8d7",
+    "mobileSession": "sess_54cc19fafcf051aa5e973cc0"
+  },
+  "desktopAgentsArchived": {
+    "cards": [
+      {
+        "name": "移动归档验收智能体",
+        "text": "v1\n移动归档验收智能体\n\n还没有简介，带上它开始工作吧。\n\nDeepSeek V4.1 Fla h 1214\nOpenCode Go · 默认推理\n6 种工具\n已归档\n恢复使用\n配置\n→",
+        "button": {
+          "w": 92.77,
+          "h": 31,
+          "left": 301,
+          "right": 393.77,
+          "top": 538.38,
+          "bottom": 569.38
+        }
+      },
+      {
+        "name": "可恢复归档编辑智能体",
+        "text": "v1\n可恢复归档编辑智能体\n\n只读恢复后继续编辑\n\nDeepSeek V4.1 Fla h 1214\nOpenCode Go · 默认推理\n6 种工具\n已归档\n恢复使用\n配置\n→",
+        "button": {
+          "w": 92.77,
+          "h": 31,
+          "left": 866.5,
+          "right": 959.27,
+          "top": 538.38,
+          "bottom": 569.38
+        }
+      },
+      {
+        "name": "可恢复归档列表智能体",
+        "text": "v2\n可恢复归档列表智能体\n\n恢复后保留版本和配置\n\nDeepSeek V4.1 Fla h 1214\nOpenCode Go · 默认推理\n2 种工具\n已归档\n恢复使用\n配置\n→",
+        "button": {
+          "w": 92.77,
+          "h": 31,
+          "left": 301,
+          "right": 393.77,
+          "top": 874.61,
+          "bottom": 905.61
+        }
+      }
+    ]
+  },
+  "desktopEnvArchived": {
+    "card": {
+      "name": "可恢复归档验收环境",
+      "text": "可恢复归档验收环境\n已归档\n\n验证配置保留\n\nyangcloud- andbox:late t\nCPU\n1 核\n内存\n512 MB\n命令超时\n30 秒\n出网\n允许\n安装 2 个包\nSetup 已配置\nStartup 已配置\n已归档，可随时恢复\n恢复使用",
+      "button": {
+        "w": 91.77,
+        "h": 31,
+        "left": 718.73,
+        "right": 810.5,
+        "top": 909.41,
+        "bottom": 940.41
+      }
+    },
+    "defaults": [
+      "通用开发环境"
+    ]
+  },
+  "envAfterClickDebug": {
+    "clicked": {
+      "x": 764.6171875,
+      "y": 718.90625,
+      "left": 718.734375,
+      "right": 810.5,
+      "top": 703.40625,
+      "bottom": 734.40625,
+      "width": 91.765625,
+      "height": 31,
+      "vw": 1440,
+      "vh": 900,
+      "hit": true,
+      "hitTag": "BUTTON",
+      "disabled": false
+    },
+    "state": {
+      "path": "/environments",
+      "sidebar": "v4.17",
+      "h1": "环境",
+      "docW": 1440,
+      "bodyW": 1440,
+      "vw": 1440,
+      "toast": [
+        "✓\n环境「可恢复归档验收环境」已恢复可用"
+      ],
+      "cards": [
+        {
+          "name": "通用开发环境",
+          "archived": false,
+          "isDefault": true,
+          "text": "通用开发环境\n默认\n可用\n\nNode.j  22 · Python 3 · Git · curl · ripgrep。适合绝大多数软件工程任务。\n\nyangcloud- andbox:late t\nCPU\n1 核\n内存\n1536 MB\n命令超时\n120 秒\n出网\n允许\n安装 0 个包\nSetup 未配置\nStartup 未配置\n尚未使用\n归档",
+          "button": {
+            "text": "归档",
+            "rect": {
+              "x": 767.5,
+              "y": 361.40625,
+              "left": 767.5,
+              "right": 815.5,
+              "top": 361.40625,
+              "bottom": 393.40625,
+              "w": 48,
+              "h": 32
+            }
+          },
+          "card": {
+            "x": 280,
+            "y": 86.40625,
+            "left": 280,
+            "right": 830.5,
+            "top": 86.40625,
+            "bottom": 407.40625,
+            "w": 550.5,
+            "h": 321
+          }
+        },
+        {
+          "name": "轻量分析环境",
+          "archived": false,
+          "isDefault": false,
+          "text": "轻量分析环境\n可用\n\n更少的资源占用，适合数据整理、文本处理与快速脚本。\n\nyangcloud- andbox:late t\nCPU\n0.5 核\n内存\n768 MB\n命令超时\n90 秒\n出网\n允许\n安装 0 个包\nSetup 未配置\nStartup 未配置\n尚未使用\n设为默认\n归档",
+          "button": {
+            "text": "设为默认",
+            "rect": {
+              "x": 1262,
+              "y": 361.40625,
+              "left": 1262,
+              "right": 1332,
+              "top": 361.40625,
+              "bottom": 393.40625,
+              "w": 70,
+              "h": 32
+            }
+          },
+          "card": {
+            "x": 845.5,
+            "y": 86.40625,
+            "left": 845.5,
+            "right": 1396,
+            "top": 86.40625,
+            "bottom": 407.40625,
+            "w": 550.5,
+            "h": 321
+          }
+        },
+        {
+          "name": "可恢复归档验收环境",
+          "archived": false,
+          "isDefault": false,
+          "text": "可恢复归档验收环境\n可用\n\n验证配置保留\n\nyangcloud- andbox:late t\nCPU\n1 核\n内存\n512 MB\n命令超时\n30 秒\n出网\n允许\n安装 2 个包\nSetup 已配置\nStartup 已配置\n尚未使用\n设为默认\n归档",
+          "button": {
+            "text": "设为默认",
+            "rect": {
+              "x": 696.5,
+              "y": 697.40625,
+              "left": 696.5,
+              "right": 766.5,
+              "top": 697.40625,
+              "bottom": 729.40625,
+              "w": 70,
+              "h": 32
+            }
+          },
+          "card": {
+            "x": 280,
+            "y": 422.40625,
+            "left": 280,
+            "right": 830.5,
+            "top": 422.40625,
+            "bottom": 754.40625,
+            "w": 550.5,
+            "h": 332
+          }
+        },
+        {
+          "name": "移动归档验收环境",
+          "archived": true,
+          "isDefault": false,
+          "text": "移动归档验收环境\n已归档\n\n没有填写说明。\n\nyangcloud- andbox:late t\nCPU\n1 核\n内存\n1536 MB\n命令超时\n120 秒\n出网\n允许\n安装 0 个包\nSetup 未配置\nStartup 未配置\n已归档，可随时恢复\n恢复使用",
+          "button": {
+            "text": "恢复使用",
+            "rect": {
+              "x": 1284.234375,
+              "y": 703.40625,
+              "left": 1284.234375,
+              "right": 1376,
+              "top": 703.40625,
+              "bottom": 734.40625,
+              "w": 91.765625,
+              "h": 31
+            }
+          },
+          "card": {
+            "x": 845.5,
+            "y": 422.40625,
+            "left": 845.5,
+            "right": 1396,
+            "top": 422.40625,
+            "bottom": 754.40625,
+            "w": 550.5,
+            "h": 332
+          }
+        }
+      ]
+    },
+    "api": {
+      "id": "env_03788177305fbb28a4159fae",
+      "type": "environment",
+      "name": "可恢复归档验收环境",
+      "description": "验证配置保留",
+      "image": "yangcloud-sandbox:latest",
+      "cpu": 1,
+      "memory_mb": 512,
+      "network": "enabled",
+      "timeout_s": 30,
+      "is_default": false,
+      "archived_at": null,
+      "last_used_at": null,
+      "created_at": "2026-12-21T11:48:13.760Z",
+      "updated_at": "2026-12-21T11:48:18.262Z",
+      "config": {
+        "type": "cloud",
+        "packages": {
+          "type": "packages",
+          "apt": [
+            "jq"
+          ],
+          "npm": [],
+          "pip": [
+            "six==1.16.0"
+          ],
+          "cargo": [],
+          "gem": [],
+          "go": []
+        },
+        "setup_script": "echo archive-ui-setup",
+        "startup_script": "echo archive-ui-startup"
+      }
+    }
+  },
+  "desktopEditorArchived": {
+    "notice": "此智能体已归档，配置为只读，暂时不能用于新会话。点击「恢复使用」后可继续编辑，版本与历史会话都会保留。",
+    "promptDisabled": true,
+    "restore": {
+      "w": 105.95,
+      "h": 37,
+      "left": 1290.05,
+      "right": 1396,
+      "top": 186.14,
+      "bottom": 223.14
+    },
+    "rows": [
+      "v1当前\n刚刚"
+    ]
+  },
+  "sessionBeforeTab": {
+    "path": "/sessions",
+    "tabs": [
+      {
+        "text": "全部\n0",
+        "pressed": "true",
+        "rect": {
+          "x": 283,
+          "y": 216.34375,
+          "left": 283,
+          "right": 350,
+          "top": 216.34375,
+          "bottom": 244.9375,
+          "w": 67,
+          "h": 28.59375
+        }
+      },
+      {
+        "text": "运行中\n0",
+        "pressed": "false",
+        "rect": {
+          "x": 353,
+          "y": 216.34375,
+          "left": 353,
+          "right": 432,
+          "top": 216.34375,
+          "bottom": 244.9375,
+          "w": 79,
+          "h": 28.59375
+        }
+      },
+      {
+        "text": "空闲\n0",
+        "pressed": "false",
+        "rect": {
+          "x": 435,
+          "y": 216.34375,
+          "left": 435,
+          "right": 502,
+          "top": 216.34375,
+          "bottom": 244.9375,
+          "w": 67,
+          "h": 28.59375
+        }
+      },
+      {
+        "text": "已归档\n2",
+        "pressed": "false",
+        "rect": {
+          "x": 505,
+          "y": 216.34375,
+          "left": 505,
+          "right": 584,
+          "top": 216.34375,
+          "bottom": 244.9375,
+          "w": 79,
+          "h": 28.59375
+        }
+      }
+    ],
+    "rows": [],
+    "docW": 1440,
+    "vw": 1440
+  },
+  "sessionAfterTab": {
+    "point": {
+      "x": 544.5,
+      "y": 230.640625,
+      "left": 505,
+      "right": 584,
+      "top": 216.34375,
+      "bottom": 244.9375,
+      "width": 79,
+      "height": 28.59375,
+      "vw": 1440,
+      "vh": 900,
+      "hit": true,
+      "hitTag": "BUTTON",
+      "disabled": false
+    },
+    "state": {
+      "path": "/sessions",
+      "tabs": [
+        {
+          "text": "全部\n0",
+          "pressed": "false",
+          "rect": {
+            "x": 283,
+            "y": 216.34375,
+            "left": 283,
+            "right": 350,
+            "top": 216.34375,
+            "bottom": 244.9375,
+            "w": 67,
+            "h": 28.59375
+          }
+        },
+        {
+          "text": "运行中\n0",
+          "pressed": "false",
+          "rect": {
+            "x": 353,
+            "y": 216.34375,
+            "left": 353,
+            "right": 432,
+            "top": 216.34375,
+            "bottom": 244.9375,
+            "w": 79,
+            "h": 28.59375
+          }
+        },
+        {
+          "text": "空闲\n0",
+          "pressed": "false",
+          "rect": {
+            "x": 435,
+            "y": 216.34375,
+            "left": 435,
+            "right": 502,
+            "top": 216.34375,
+            "bottom": 244.9375,
+            "w": 67,
+            "h": 28.59375
+          }
+        },
+        {
+          "text": "已归档\n2",
+          "pressed": "true",
+          "rect": {
+            "x": 505,
+            "y": 216.34375,
+            "left": 505,
+            "right": 584,
+            "top": 216.34375,
+            "bottom": 244.9375,
+            "w": 79,
+            "h": 28.59375
+          }
+        }
+      ],
+      "rows": [
+        {
+          "title": "移动归档验收会话",
+          "href": "/sessions/sess_54cc19fafcf051aa5e973cc0",
+          "text": "移动归档验收会话\n移动归档会话智能体\nDeepSeek V4.1 Fla h 1214\n e _54cc19fafc…\n已归档\n0.00\ncredit \n0\ntoken \n10 秒前",
+          "rect": {
+            "x": 280,
+            "y": 294.640625,
+            "left": 280,
+            "right": 1396,
+            "top": 294.640625,
+            "bottom": 365.828125,
+            "w": 1116,
+            "h": 71.1875
+          }
+        },
+        {
+          "title": "可恢复归档验收会话",
+          "href": "/sessions/sess_de3feefaaa19d0f04775f6b5",
+          "text": "可恢复归档验收会话\n归档会话使用智能体\nDeepSeek V4.1 Fla h 1214\n e _de3feefaaa…\n已归档\n0.00\ncredit \n0\ntoken \n10 秒前",
+          "rect": {
+            "x": 280,
+            "y": 372.828125,
+            "left": 280,
+            "right": 1396,
+            "top": 372.828125,
+            "bottom": 444.015625,
+            "w": 1116,
+            "h": 71.1875
+          }
+        }
+      ],
+      "docW": 1440,
+      "vw": 1440
+    },
+    "perfSessions": [
+      {
+        "name": "http://127.0.0.1:52565/api/console/sessions?page=1&page_size=10&status=all",
+        "start": 29.399999976158142,
+        "duration": 1.600000023841858,
+        "transfer": 466
+      },
+      {
+        "name": "http://127.0.0.1:52565/api/console/sessions?page=1&page_size=10&status=archived",
+        "start": 1254.3999999761581,
+        "duration": 2.5,
+        "transfer": 3182
+      }
+    ],
+    "api": {
+      "status": 200,
+      "total": {
+        "page": 1,
+        "page_size": 10,
+        "total": 2,
+        "total_pages": 1,
+        "has_previous": false,
+        "has_next": false
+      },
+      "titles": [
+        "移动归档验收会话",
+        "可恢复归档验收会话"
+      ],
+      "head": "{\"data\":[{\"id\":\"sess_54cc19fafcf051aa5e973cc0\",\"type\":\"session\",\"agent\":{\"id\":\"agent_62515524fd457e9c53f6cbfe\",\"type\":\"agent\",\"version\":1,\"name\":\"移动归档会话智能体\",\"description\":\"\",\"model\":{\"id\":\"opencode-go:deepseek-v4.1-flash\",\"effective_context_window\":1000000},\"system\":\"移动会话固定版本\",\"tools\":[{\"type\":\"agen"
+    },
+    "bodyTextArchived": "CONVERSATIONS\n会话\n\n给智能体一个任务，它会读取上下文、调用工具，在独立沙箱中把事情做完。\n\n刷新\n新建会话\n全部\n0\n运行中\n0\n空闲\n0\n已归档\n2\n会话\n状态\nCredits\nTokens\n最近更新\n移动归档验收会话\n移动归档会话智能体\nDeepSeek V4.1 Flash 1214\nsess_54cc19fafc…\n已归档\n0.00\ncredits\n0\ntokens\n10 秒前\n可恢复归档验收会话\n归档会话使用智能体\nDeepSeek V4.1 Flash 1214\nsess_de3feefaaa…\n已归档\n0.00\ncredits\n0\ntokens\n10 秒前\n\n第 1 / 1 页 · 共 2 条\n\n10 条 / 页\n上一页\n1\n下一页"
+  },
+  "desktopSessionArchived": {
+    "restore": {
+      "w": 91.77,
+      "h": 31,
+      "left": 1304.23,
+      "right": 1396,
+      "top": 89.5,
+      "bottom": 120.5
+    },
+    "composer": {
+      "disabled": true,
+      "h": 46
+    },
+    "topActions": [
+      {
+        "text": "复制对话",
+        "disabled": false,
+        "h": 31
+      },
+      {
+        "text": "重命名",
+        "disabled": true,
+        "h": 31
+      },
+      {
+        "text": "沙箱终端",
+        "disabled": true,
+        "h": 31
+      },
+      {
+        "text": "恢复会话",
+        "disabled": false,
+        "h": 31
+      }
+    ]
+  },
+  "mobileAgentsArchived": {
+    "sidebar": null,
+    "card": {
+      "w": 362,
+      "h": 334.23,
+      "left": 14,
+      "right": 376,
+      "top": 372.95,
+      "bottom": 707.19
+    },
+    "button": {
+      "w": 92.77,
+      "h": 44,
+      "left": 35,
+      "right": 127.77,
+      "top": 642.19,
+      "bottom": 686.19
+    },
+    "text": "v1\n移动归档验收智能体\n\n还没有简介，带上它开始工作吧。\n\nDeepSeek V4.1 Fla h 1214\nOpenCode Go · 默认推理\n6 种工具\n已归档\n恢复使用\n配置\n→"
+  },
+  "mobileEnvArchived": {
+    "card": {
+      "w": 362,
+      "h": 384.55,
+      "left": 14,
+      "right": 376,
+      "top": 1495.64,
+      "bottom": 1880.19
+    },
+    "button": {
+      "w": 91.77,
+      "h": 44,
+      "left": 264.23,
+      "right": 356,
+      "top": 1816.19,
+      "bottom": 1860.19
+    },
+    "text": "移动归档验收环境\n已归档\n\n没有填写说明。\n\nyangcloud- andbox:late t\nCPU\n1 核\n内存\n1536 MB\n命令超时\n120 秒\n出网\n允许\n安装 0 个包\nSetup 未配置\nStartup 未配置\n已归档，可随时恢复\n恢复使用"
+  },
+  "mobileEditorArchived": {
+    "docW": 390,
+    "restore": {
+      "w": 105.95,
+      "h": 44,
+      "left": 104.95,
+      "right": 210.91,
+      "top": 230.36,
+      "bottom": 274.36
+    },
+    "back": null,
+    "notice": "此智能体已归档，配置为只读，暂时不能用于新会话。点击「恢复使用」后可继续编辑，版本与历史会话都会保留。"
+  },
+  "mobileSessionArchived": {
+    "docW": 390,
+    "bodyW": 390,
+    "restore": {
+      "w": 91.77,
+      "h": 44,
+      "left": 269.36,
+      "right": 361.13,
+      "top": 114,
+      "bottom": 158
+    },
+    "head": "移动归档验收会话\n已归档\n移动归档会话智能体\n/\nDeepSeek V4.1 Fla h 1214\n/\n e _54cc19fafc…\n实时连接\n20 秒前更新",
+    "topActions": [
+      {
+        "text": "复制对话",
+        "disabled": false,
+        "h": 44,
+        "w": 71.765625,
+        "right": 85.765625,
+        "left": 14
+      },
+      {
+        "text": "重命名",
+        "disabled": true,
+        "h": 44,
+        "w": 79.828125,
+        "right": 169.59375,
+        "left": 89.765625
+      },
+      {
+        "text": "沙箱终端",
+        "disabled": true,
+        "h": 44,
+        "w": 91.765625,
+        "right": 265.359375,
+        "left": 173.59375
+      },
+      {
+        "text": "恢复会话",
+        "disabled": false,
+        "h": 44,
+        "w": 91.765625,
+        "right": 361.125,
+        "left": 269.359375
+      }
+    ],
+    "composer": {
+      "disabled": true,
+      "rect": {
+        "w": 318,
+        "h": 46,
+        "left": 36,
+        "right": 354,
+        "top": 782.77,
+        "bottom": 828.77
+      }
+    }
+  },
+  "completed": true,
+  "passCount": 49,
+  "failCount": 0,
+  "ok": true,
+  "finishedAt": "2026-12-21T11:48:37.071Z"
+}

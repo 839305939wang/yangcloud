@@ -1,6 +1,8 @@
 # 控制台设计：克制、清楚、有温度的工作台
 
-> 视觉与交互设计说明 · 设计基线 **v2.2.0**（后续沿用；当前产品 **v4.5.0**；v2.6/v2.7 为后端恢复与准入加固，无新增页面或版式；v2.8 增图片缩略图/状态/发送与持久图气泡；v2.9 在空闲会话增深色 xterm 沙箱终端模态面板/连接与断开回执，仍复用暖白/墨绿前景与既有遮罩弹层语言，仅断开回执/状态用语义色，不新增顶层路由） · **v3.0.0 交互加固（历史增量）**（[ADR-0023](../decisions/0023-interaction-visual-hardening.md)：共享 Modal 栈/inert/焦点循环与归还、页内嵌套确认、Agents 受控菜单、Files 未保存切换确认与 beforeunload、手机概览最近会话布局、触控与对比度、滚动区域语义；无新页面）；**v4.4.0** 把修改保护扩展为共享离开守卫、Modal 函数式 footer/closeGuard 嵌套确认与 Composer 本地文字草稿，见 §0.3 与 [ADR-0028](../decisions/0028-unsaved-work-local-drafts.md)。 · 返回 [文档中心](../README.md) · 相关 [产品设计](./product-design.md)、[用户指南](../guide/user-guide.md)、ADR-0008 / 0009 / 0014 / 0015。
+> 视觉与交互设计说明 · 设计基线 **v2.2.0**（后续沿用；当前产品 **v4.17.0**；v2.6/v2.7 为后端恢复与准入加固，无新增页面或版式；v2.8 增图片缩略图/状态/发送与持久图气泡；v2.9 在空闲会话增深色 xterm 沙箱终端模态面板/连接与断开回执，仍复用暖白/墨绿前景与既有遮罩弹层语言，仅断开回执/状态用语义色，不新增顶层路由） · **v3.0.0 交互加固（历史增量）**（[ADR-0023](../decisions/0023-interaction-visual-hardening.md)：共享 Modal 栈/inert/焦点循环与归还、页内嵌套确认、Agents 受控菜单、Files 未保存切换确认与 beforeunload、手机概览最近会话布局、触控与对比度、滚动区域语义；无新页面）；**v4.4.0** 把修改保护扩展为共享离开守卫、Modal 函数式 footer/closeGuard 嵌套确认与 Composer 本地文字草稿，见 §0.3 与 [ADR-0028](../decisions/0028-unsaved-work-local-drafts.md)。 · 返回 [文档中心](../README.md) · 相关 [产品设计](./product-design.md)、[用户指南](../guide/user-guide.md)、ADR-0008 / 0009 / 0014 / 0015。
+
+> **v4.17.0 归档态增量**：可逆归档界面不使用整卡 opacity 压灰，保留文本对比度；归档卡、只读编辑器顶栏与会话头部的恢复入口用共享 Button/ConfirmModal，手机最小高度 44px。恢复成功通过既有 toast 与状态更新反馈，不引入新色彩体系、顶层路由或第三方组件。真实 Chrome 49/49 与 13 状态 axe 结果见[验收报告](../verification/acceptance-report.md)（incomplete 不当通过）。
 
 YangCloud 控制台采用原创的暖白留白、分组克制、主按钮明确的设计语言，以自有品牌、中文文案与 18 个路由组织交互。设计目标只有三个：**让下一步清楚，让运行过程可信，让边界不靠猜。**
 

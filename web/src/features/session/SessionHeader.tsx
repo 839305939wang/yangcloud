@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom';
-import { Archive, ArrowLeft, Pencil, Terminal } from 'lucide-react';
+import { Archive, ArrowLeft, Pencil, RotateCcw, Terminal } from 'lucide-react';
 import type { Session } from '../../types';
 import { AgentGlyph, Button, CopyButton, StatusBadge } from '../../components';
 import { shortId, timeAgo } from '../../util';
 
-type Props = { session: Session; connection: string; onCopyTranscript: () => void; onOpenRename: () => void; onOpenArchive: () => void; terminalAvailable: boolean; terminalHint: string; onOpenTerminal: () => void };
+type Props = { session: Session; connection: string; onCopyTranscript: () => void; onOpenRename: () => void; onOpenArchive: () => void; onRestore: () => void; restoring: boolean; terminalAvailable: boolean; terminalHint: string; onOpenTerminal: () => void };
 
-export default function SessionHeader({ session, connection, onCopyTranscript, onOpenRename, onOpenArchive, terminalAvailable, terminalHint, onOpenTerminal }: Props) {
+export default function SessionHeader({ session, connection, onCopyTranscript, onOpenRename, onOpenArchive, onRestore, restoring, terminalAvailable, terminalHint, onOpenTerminal }: Props) {
   const status = session.status;
   const archived = !!session.archived_at;
   const modelName = session._ui?.model_name || session.agent?.model?.id || '';
@@ -18,7 +18,7 @@ export default function SessionHeader({ session, connection, onCopyTranscript, o
           <Button variant="ghost" size="sm" onClick={onCopyTranscript}>复制对话</Button>
           <Button variant="outline" size="sm" onClick={onOpenRename} disabled={archived}><Pencil size={14} /> 重命名</Button>
           <Button variant="outline" size="sm" onClick={onOpenTerminal} disabled={!terminalAvailable} title={terminalHint} aria-label="打开沙箱终端"><Terminal size={14} /> 沙箱终端</Button>
-          <Button variant="outline" size="sm" onClick={onOpenArchive} disabled={archived || status !== 'idle'}><Archive size={14} /> 归档</Button>
+          {archived ? <Button variant="primary" size="sm" loading={restoring} onClick={onRestore}><RotateCcw size={14} /> 恢复会话</Button> : <Button variant="outline" size="sm" onClick={onOpenArchive} disabled={status !== 'idle'}><Archive size={14} /> 归档</Button>}
         </div>
       </div>
 

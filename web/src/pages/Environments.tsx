@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertCircle, Boxes, Check, Cpu, HardDrive, Network, Pencil, Plus, RefreshCw, Star, Timer, Archive } from 'lucide-react';
+import { AlertCircle, Boxes, Check, Cpu, HardDrive, Network, Pencil, Plus, RefreshCw, RotateCcw, Star, Timer, Archive } from 'lucide-react';
 import { cloudApi, consoleApi, errorMessage } from '../api';
 import { useApp } from '../store';
 import type { Environment, PageResponse } from '../types';
@@ -24,6 +24,7 @@ export default function EnvironmentsPage() {
   const [formError, setFormError] = useState('');
   const [archiveTarget, setArchiveTarget] = useState<Environment | null>(null);
   const [archiving, setArchiving] = useState(false);
+  const [restoring, setRestoring] = useState<string | null>(null);
 
   function load(): void { paged.reload(); }
 
@@ -62,6 +63,17 @@ export default function EnvironmentsPage() {
     finally { setArchiving(false); }
   }
 
+  async function restoreEnvironment(e: Environment) {
+    if (restoring) return;
+    setRestoring(e.id);
+    try {
+      await cloudApi('/environments/' + e.id + '/unarchive', { method: 'POST' });
+      toast('环境「' + e.name + '」已恢复可用');
+      load(); await refreshBoot();
+    } catch (err) { toast(errorMessage(err), 'error'); }
+    finally { setRestoring(null); }
+  }
+
   return (
     <div className="page">
       <PageHeader eyebrow="RUNTIME" title="环境" description="定义每个会话的沙箱资源、系统与语言依赖，以及初始化/启动脚本。工作目录为 /data，环境在容器首次创建或重建时自动准备。"
@@ -92,7 +104,7 @@ export default function EnvironmentsPage() {
                   <span>Setup {e.config?.setup_script ? '已配置' : '未配置'}</span>
                   <span>Startup {e.config?.startup_script ? '已配置' : '未配置'}</span>
                 </div>
-                {!archived ? <div className="env-card-foot"><span className="env-used">{e.last_used_at ? '最近使用 ' + e.last_used_at.slice(0, 10) : '尚未使用'}</span><div className="env-actions">{!e.is_default ? <button type="button" className="text-link" onClick={() => void makeDefault(e)}><Star size={13} /> 设为默认</button> : null}<button type="button" className="text-link danger-link" onClick={() => setArchiveTarget(e)}><Archive size={13} /> 归档</button></div></div> : null}
+                {!archived ? <div className="env-card-foot"><span className="env-used">{e.last_used_at ? '最近使用 ' + e.last_used_at.slice(0, 10) : '尚未使用'}</span><div className="env-actions">{!e.is_default ? <button type="button" className="text-link" onClick={() => void makeDefault(e)}><Star size={13} /> 设为默认</button> : null}<button type="button" className="text-link danger-link" onClick={() => setArchiveTarget(e)}><Archive size={13} /> 归档</button></div></div> : <div className="env-card-foot"><span className="env-used">已归档，可随时恢复</span><div className="env-actions"><Button variant="outline" size="sm" loading={restoring === e.id} onClick={() => void restoreEnvironment(e)}><RotateCcw size={14} /> 恢复使用</Button></div></div>}
               </article>
             );
           })}
@@ -129,7 +141,7 @@ export default function EnvironmentsPage() {
         </div>
       </Modal>
 
-      <ConfirmModal open={!!archiveTarget} onClose={() => setArchiveTarget(null)} onConfirm={() => void archive()} title="归档这个环境？" description={<span>将归档 <b>{archiveTarget?.name}</b>。归档后不能再用于新会话，也不能恢复；已有会话不受影响。</span>} confirmLabel="归档环境" danger loading={archiving} />
+      <ConfirmModal open={!!archiveTarget} onClose={() => setArchiveTarget(null)} onConfirm={() => void archive()} title="归档这个环境？" description={<span>将归档 <b>{archiveTarget?.name}</b>。归档后不能再用于新会话，已有会话与环境配置不受影响；之后可随时恢复，恢复后不会自动设为默认。</span>} confirmLabel="归档环境" danger loading={archiving} />
     </div>
   );
 }

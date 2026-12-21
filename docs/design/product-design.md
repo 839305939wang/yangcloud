@@ -1,6 +1,8 @@
 # 产品设计：让 Agent 真正交付工作
 
-> 产品设计基础 **v2.2.0**，当前产品 **v4.16.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[控制台设计](./console-design.md)、[验收报告](../verification/acceptance-report.md)、[边界与路线](../history/roadmap-and-limits.md)。
+> 产品设计基础 **v2.2.0**，当前产品 **v4.17.0** · 2026-12-21 · 返回 [文档中心](../README.md) · 相关：[控制台设计](./console-design.md)、[验收报告](../verification/acceptance-report.md)、[边界与路线](../history/roadmap-and-limits.md)。
+> **v4.17.0 产品增量**：归档成为可撤回操作。Agent 历史卡、Environment 卡/只读编辑器与空闲 Session 头部都提供显式恢复使用/恢复会话；恢复 `POST …/:id/unarchive` 保留版本、配置、包声明、聊天历史与宿主工作区，Environment 不自动抢默认。归档不再是坏状态：卡片保持可读对比度，手机恢复目标 44px；Session 归档 Composer 明确只读，恢复后透明续用持久工作区，不承诺保留上轮内存进程或重跑模型。无新页面、依赖、表或环境变量，见 [ADR-0041](../decisions/0041-reversible-archive.md)与[可逆归档架构](../architecture/reversible-archive.md)。
+>
 > **v4.16.0 产品增量**：Agent 编辑器历史版本可点开只读差异预览，覆盖后端恢复的全部配置字段；确认后只追加新版本及完整快照，不覆盖历史、不改变旧会话固定版本。未保存修改先守卫，相同版本禁用，跨租户/畸形快照/不可用模型/陈旧并发拒绝。它不是聊天/文件/现场回滚，不删除历史版本或保证模型真实可用；见 [ADR-0040](../decisions/0040-agent-version-restore.md)、[版本恢复架构](../architecture/agent-version-restore.md)与[验收报告](../verification/acceptance-report.md)。
 >
 > **范围注**：第 4 节保留 v2.2.0 参考取舍的历史落点；v2.3.0 增加版本化 Skills，v2.4.0 将 Runtime、模型循环、六类工具与 Skill 文件包全部放入每会话 Docker 沙箱，真实 provider Key 仅在宿主 Model Gateway（[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)）；v2.5.0 再对齐 cloud Environment 的包、setup/startup、受信脚本 uid1001、可写容器层与 `/data` 卷，见 [ADR-0018](../decisions/0018-environment-lifecycle.md) 与[沙箱运行时架构](../architecture/sandbox-runtime.md)；v2.6.0 加入检查点续跑与性能加固，v2.7.0 以持久权威标记修正同步中断恢复并加入进程内 FIFO 有界准入（[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)）；v2.8.0 在既有 Session Composer/消息气泡与 Files 附件模型上新增端到端静态图片输入，上传预览、租户隔离、请求预算和沙箱物化（[ADR-0021](../decisions/0021-multimodal-image-input.md)）。产品页面/路由未变；产品目标、用户旅程与诚实边界仍适用，下文旧版本号不代表当前实现。

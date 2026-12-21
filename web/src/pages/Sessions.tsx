@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
-import { AlertCircle, ArrowUpRight, MessageSquareText, Plus, RefreshCw, Search } from 'lucide-react';
+import { AlertCircle, Archive, ArrowUpRight, MessageSquareText, Plus, RefreshCw, Search } from 'lucide-react';
 import { consoleApi } from '../api';
 import type { PageResponse, Session } from '../types';
 import NewSessionModal from './NewSessionModal';
@@ -63,10 +63,14 @@ export default function SessionsPage() {
 
       {loading ? <LoadingBlock label="正在读取会话…" /> : !paged.response && loadError ? (
         <div className="notice notice-error"><AlertCircle size={16} /> <span>{loadError}</span><Button variant="ghost" size="sm" onClick={paged.reload}>重试</Button></div>
-      ) : counts.all === 0 ? (
+      ) : counts.all === 0 && counts.archived === 0 ? (
         <div className="card sessions-empty-wrap"><EmptyState icon={<MessageSquareText size={28} />} title="还没有会话" description="选一位智能体，给它一个任务。第一次对话会在全新的隔离沙箱里开始，你可以实时看到每一步。" action={<Button variant="primary" onClick={showModal}><Plus size={16} /> 新建第一个会话</Button>} /></div>
       ) : sessions.length === 0 ? (
-        <div className="card sessions-empty-wrap"><EmptyState icon={<Search size={26} />} title="没有符合条件的会话" description="换个关键词或筛选条件试试。" action={<Button variant="outline" onClick={clearFilters}>清除筛选</Button>} /></div>
+        tab === 'all' && counts.archived > 0 ? (
+          <div className="card sessions-empty-wrap"><EmptyState icon={<Archive size={26} />} title="暂无活跃会话" description="其他会话已归档，可随时查看并恢复。恢复后会话历史和文件仍会保留。" action={<Button variant="outline" onClick={() => chooseTab('archived')}>查看已归档会话</Button>} /></div>
+        ) : (
+          <div className="card sessions-empty-wrap"><EmptyState icon={<Search size={26} />} title="没有符合条件的会话" description="换个关键词或筛选条件试试。" action={<Button variant="outline" onClick={clearFilters}>清除筛选</Button>} /></div>
+        )
       ) : (
         <div className="session-list">
           {loadError ? <div className="notice notice-error" role="alert"><AlertCircle size={16} /> <span>{loadError}</span><Button variant="ghost" size="sm" onClick={paged.reload}>重试</Button></div> : null}

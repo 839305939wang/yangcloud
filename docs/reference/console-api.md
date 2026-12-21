@@ -1,4 +1,6 @@
-# 控制台 API 参考（Console API v4.16）
+# 控制台 API 参考（Console API v4.17）
+>
+> **v4.17.0**：可逆归档使用公开 Cloud API 的 `POST /api/v1/cloud/agents/:id/unarchive`、`POST /api/v1/cloud/environments/:id/unarchive` 与 `POST /api/v1/cloud/sessions/:id/unarchive`；控制台列表仍走既有分页读接口，不新增控制台写路由或权限角色。Agent/Environment 恢复卡片及 Session 恢复按钮调用后刷新 boot，详细守卫与事件见[可逆归档架构](../architecture/reversible-archive.md)。
 >
 > **v4.16.0**：Agent 历史版本预览与恢复使用既有登录控制台调用公开 Cloud API `GET /api/v1/cloud/agents/:id/versions` 和 `POST /api/v1/cloud/agents/:id/versions/:version/restore`（见 [Agents §7.6](api-agents.md)）；本参考不新增控制台路由。恢复需要 `expected_version` 与确认，只追加新版本，不提供版本删除或现场回滚。
 

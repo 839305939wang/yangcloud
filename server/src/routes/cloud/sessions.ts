@@ -5,7 +5,7 @@ import { appendEvent, getEvent, subscribeEvents, subscribeFrames, latestEventSeq
 import { sessionPublic } from '../../serialize.ts';
 import { activeTurn, requestCancel } from '../../runner.ts';
 import { currentWorkspaceId } from '../../tenant.ts';
-import { stopSandbox, reclaimIdleSandboxNow } from '../../sandbox.ts';
+import { stopSandbox, reclaimIdleSandboxNow, removeSandbox, withSandboxLifecycleLock } from '../../sandbox.ts';
 import { emitWebhookEvent } from '../../webhooks.ts';
 import { err, B, qs, qa, paging, paged } from '../../http.ts';
 import { ALLOWED_EVENTS, SSE_DELTA_TYPES, newSessionFromBody, findSession, sessionForWrite, submitUserEvent } from '../../services/session-service.ts';
@@ -62,6 +62,28 @@ router.post('/sessions/:id/archive', (req, res) => {
   appendEvent(s.id, 'session.updated', { archived_at: now() });
   emitWebhookEvent(currentWorkspaceId(), 'session.archived', s.id);
   stopSandbox(s.id).catch(() => {});
+  res.json(sessionPublic(get<any>('SELECT * FROM sessions WHERE id = ?', s.id)));
+});
+router.post('/sessions/:id/unarchive', async (req, res) => {
+  const s = findSession(req.params.id);
+  await withSandboxLifecycleLock(s.id, async () => {
+    const current = get<any>('SELECT * FROM sessions WHERE id = ? AND workspace_id = ? AND deleted_at IS NULL', s.id, s.workspace_id);
+    if (!current || !current.archived_at) return;
+    if (current.status !== 'idle' || activeTurn(current.id)) throw err(409, '只有空闲（idle）的 Session 可以取消归档。请等待当前 turn 完成后重试。');
+    const wasRunning = current.sandbox_state === 'running';
+    // Archive stops the container; drop that retired container before making the session writable.
+    // The canonical host workspace and named /data volume stay untouched, so the next use revives from them.
+    if (wasRunning) await removeSandbox(current.id);
+    const ts = now();
+    const recycleCount = Number(current.sandbox_recycle_count || 0) + (wasRunning ? 1 : 0);
+    const sandboxState = wasRunning ? 'recycled' : current.sandbox_state;
+    const recycledAt = wasRunning ? ts : current.sandbox_recycled_at;
+    const changed = run("UPDATE sessions SET archived_at = NULL, updated_at = ?, sandbox_state = ?, sandbox_idle_since = NULL, sandbox_recycled_at = ?, sandbox_recycle_count = ? WHERE id = ? AND workspace_id = ? AND archived_at IS NOT NULL AND deleted_at IS NULL AND status = 'idle'", ts, sandboxState, recycledAt, recycleCount, current.id, current.workspace_id).changes;
+    if (changed !== 1) return;
+    appendEvent(current.id, 'session.updated', { archived_at: null });
+    if (wasRunning) appendEvent(current.id, 'session.sandbox_recycled', { recycled_at: ts, recycle_count: recycleCount, idle_since: current.sandbox_idle_since || null, trigger: 'archive_restore' });
+    emitWebhookEvent(currentWorkspaceId(), 'session.updated', current.id);
+  });
   res.json(sessionPublic(get<any>('SELECT * FROM sessions WHERE id = ?', s.id)));
 });
 router.delete('/sessions/:id', (req, res) => {

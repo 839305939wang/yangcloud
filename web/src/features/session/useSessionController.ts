@@ -54,6 +54,7 @@ export function useSessionController(id: string, starterPrompt: string) {
   const [actionError, setActionError] = useState('');
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [archiving, setArchiving] = useState(false);
+  const [restoring, setRestoring] = useState(false);
   const [reclaimOpen, setReclaimOpen] = useState(false);
   const [reclaiming, setReclaiming] = useState(false);
   const [renameOpen, setRenameOpen] = useState(false);
@@ -331,6 +332,16 @@ export function useSessionController(id: string, starterPrompt: string) {
     } catch (e) { toast(errorMessage(e), 'error'); setArchiving(false); }
   };
 
+  const restoreSession = async () => {
+    if (restoring) return;
+    setRestoring(true);
+    try {
+      const s = await cloudApi<Session>('/sessions/' + id + '/unarchive', { method: 'POST' });
+      setSession(s); toast('会话已恢复，可以继续发送消息。'); void refreshBoot();
+    } catch (e) { toast(errorMessage(e), 'error'); void refreshQuiet(); }
+    finally { setRestoring(false); }
+  };
+
   const openRename = () => { setRenameValue(session?.title || ''); setRenameOpen(true); };
   const reclaimSandbox = async () => {
     if (reclaiming) return;
@@ -371,7 +382,7 @@ export function useSessionController(id: string, starterPrompt: string) {
     session, events, streams, streamEntries, toolResults, hasConversation, typing,
     loading, loadError, hasMore, loadingOlder, connection,
     input, setInput, draftStatus: draft.status, draftRestored: draft.restored, pendingImages, uploadingImages, uploadImages, removeImage, retryImage, sending, stopping, actionError,
-    archiveOpen, setArchiveOpen, archiving, reclaimOpen, setReclaimOpen, reclaiming, renameOpen, setRenameOpen, renameValue, setRenameValue, renaming,
-    scrollRef, onScroll, loadOlder, submit, stopTurn, archive, reclaimSandbox, openRename, rename, copyTranscript,
+    archiveOpen, setArchiveOpen, archiving, restoring, reclaimOpen, setReclaimOpen, reclaiming, renameOpen, setRenameOpen, renameValue, setRenameValue, renaming,
+    scrollRef, onScroll, loadOlder, submit, stopTurn, archive, restoreSession, reclaimSandbox, openRename, rename, copyTranscript,
   };
 }

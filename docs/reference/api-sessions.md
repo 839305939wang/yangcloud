@@ -1,6 +1,6 @@
 # Sessions 参考
 
-> 基线 v4.13.0 · 2026-12-21 · 本页覆盖 Session 的创建、查询、更新、取消、归档、删除、状态机、预算与用量字段，以及控制台终端与 turn 的互斥关系。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [事件与流式](./api-events-and-streaming.md) · [会话可靠性](../guide/session-reliability.md) · [Agent 参考](./api-agents.md)。
+> 基线 v4.13.0，v4.17.0 增补可逆归档 §5.8 · 2026-12-21 · 本页覆盖 Session 的创建、查询、更新、取消、归档、删除、状态机、预算与用量字段，以及控制台终端与 turn 的互斥关系。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [事件与流式](./api-events-and-streaming.md) · [会话可靠性](../guide/session-reliability.md) · [Agent 参考](./api-agents.md)。
 
 Session 是对话与执行的历史容器：它绑定一枚冻结的 Agent 快照、一个 Environment、可选的记忆库和预算。用户消息不是直接打到 Session 上的孤立接口，而是以事件写入（`POST /sessions/:id/events`），由后台 Runner 在每会话 Docker 沙箱中执行成 turn。本页只描述 Session 资源本身；事件的输入、历史分页、SSE 与运行时错误细节见 [事件与流式](./api-events-and-streaming.md)。实现见 `server/src/routes/cloud/sessions.ts`、`server/src/services/session-service.ts`、`server/src/serialize.ts` 与 `server/src/runner.ts`。
 
@@ -217,6 +217,7 @@ curl -s -X POST -H "Authorization: Bearer $API_KEY" -H 'Content-Type: applicatio
 |---|---|---|---|---|---|
 | 取消 | `POST /sessions/:id/cancel` | 存在、未删除、未归档 | 有则 `202` 并请求取消；无则 `200`（见下） | 无要求 | `{id,type:"session",status:"canceling"}`；活跃时 `202`，否则 `200` |
 | 归档 | `POST /sessions/:id/archive` | `status === "idle"` | 必须无 | 必须无（否则 `409 code terminal_active`） | `200` 与更新后的 `sessionPublic` |
+| 恢复归档 | `POST /sessions/:id/unarchive` | 存在、未删除；归档或活跃均可幂等处理 | 非 `idle` 或仍有 queued/running turn 则 `409`，不强制终止 | 无需终端清理 | `200` 更新后的 `sessionPublic`（见 §5.8） |
 | 删除 | `DELETE /sessions/:id` | 未归档；`status === "idle"` | 必须无 | 必须无（否则 `409 code terminal_active`） | `200` `{id,type:"session",deleted:true}` |
 
 对已归档会话或已删除会话，写接口（更新、取消、归档、提交事件）都因 `sessionForWrite` 返回 `404 Session 不存在。`；`GET /sessions/:id` 对已归档仍返回 `200`，对已删除返回 `404`。取消空闲会话虽然返回 `200` 与 `status:"canceling"`，但不会修改数据库也不创建事件，随后的 `GET` 仍是 `idle`；Promise 客户端不要把它当真实状态。
@@ -294,7 +295,7 @@ curl -s -i -X POST -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/sessi
 
 要求会话未删除、未归档且 `status === "idle"`、无活跃 turn，否则 `409 conflict_error` `只有空闲（idle）的 Session 可以归档。请等待当前 turn 完成或取消后再试。`。若终端活跃返回 `409` `请先关闭控制台终端并等待工作区同步，再归档 Session。`，`code: "terminal_active"`。
 
-成功时设置 `archived_at` 与 `updated_at`，追加 `session.updated` 事件（payload 含 `archived_at`），发送 `session.archived` Webhook，尽力停止沙箱（`stopSandbox`，失败被忽略），返回 `200` 与 `sessionPublic`。归档不改变 `status`（仍为 `idle`），不删除消息/事件/工作区文件。归档后：默认列表隐藏、`include_archived=true` 可见、`GET` 可读；更新、取消、发消息、删除均因 `sessionForWrite` 得到 `404`；不能取消归档。
+成功时设置 `archived_at` 与 `updated_at`，追加 `session.updated` 事件（payload 含 `archived_at`），发送 `session.archived` Webhook，尽力停止沙箱（`stopSandbox`，失败被忽略），返回 `200` 与 `sessionPublic`。归档不改变 `status`（仍为 `idle`），不删除消息/事件/工作区文件。归档后：默认列表隐藏、`include_archived=true` 可见、`GET` 可读；更新、取消、发消息、删除均因 `sessionForWrite` 得到 `404`；v4.17.0 起用 §5.8 `POST /sessions/:id/unarchive` 显式恢复（不是取消归档前所用的旧写入口）。
 
 ```bash
 curl -s -X POST -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/sessions/$SESSION_ID/archive"
@@ -338,7 +339,22 @@ curl -s -X POST -H "Authorization: Bearer $API_KEY" \
 
 成功是驱逐容器，不是清理会话/卷。`docker rm -f` 不带 `--volumes`：宿主 `data/workspaces/<sid>/` 与命名卷保留；内存中未保存进程状态会丢失，历史、附件、用量与事件保留。重复调用不会追加事件、推进 `recycled_at` 或增加 `recycle_count`。仅移除脚本运行时的临时进程状态，不提供内存热迁移、暂停恢复、配额或批量回收；API 鉴权沿用现有会话工作区范围。细节见[手动回收架构](../architecture/manual-sandbox-reclaim.md)、[ADR-0037](../decisions/0037-manual-idle-sandbox-reclaim.md)、[沙箱生命周期](../architecture/sandbox-lifecycle.md)。
 
-## 6. 预算、用量与统计字段## 6. 预算、用量与统计字段
+### 5.8 `POST /sessions/:id/unarchive` 恢复已归档会话（v4.17.0）
+
+`$BASE/api/v1/cloud/sessions/<id>/unarchive`，无请求体。公开资源按当前工作区读取（未知/跨租户/已软删 `404 session_not_found`）。
+
+1. 在会话级沙箱生命周期锁内检查：已归档且 `idle`、无 queued/running turn 才能恢复，否则 `409 conflict_error`；非空闲说明只有 idle 可恢复。
+2. 归档前若沙箱仍被数据库标为 running，先尽力 `docker rm -f` 移除遗留容器，再清 `archived_at`；持久宿主工作区、命名卷、历史消息/附件/事件/用量保留。收尾时标记 `sandbox.state="recycled"`、`sandbox.recycle_count` 加一与 `recycled_at`，并追加 `session.sandbox_recycled`（payload `trigger:"archive_restore"`）；下一次消息/终端按既有 `ensureSandbox` 复活容器。
+3. 对已经活跃的会话重复恢复是幂等 `200`：不改归档/时间、不增加回收计数、不发事件。归档时本来没有可用容器的会话恢复后不虚报 running；不伪造回收。重复或并发请求若发现会话已活跃即空操作；条件更新未命中时原样返回当前资源，不追加事件、回收计数或虚报本次回收。响应是当前公开 Session，以 `GET` 或事件流为准。
+4. 恢复后追加 `session.updated`（payload `archived_at:null`，SSE 可观察）并发送既有 `session.updated` Webhook；清除归档后更新/发送/归档等既有入口恢复可用。Docker 清理尽力而为，失败不会伪称容器已回收；后续生命周期清理/按需启动可处理遗留。
+
+```bash
+curl -s -X POST -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/sessions/$SESSION_ID/unarchive"
+```
+
+不提供恢复已软删除会话、批量恢复、聊天编辑/回滚或进程内存保留；归档产物与压力边界见 [ADR-0041](../decisions/0041-reversible-archive.md)、[可逆归档架构](../architecture/reversible-archive.md)。
+
+## 6. 预算、用量与统计字段
 
 ### 6.1 `budget` 是软上限
 

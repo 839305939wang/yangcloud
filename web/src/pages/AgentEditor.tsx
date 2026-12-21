@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Bot, ChevronRight, FileText, FolderOpen, History, Info, PenLine, Plus, Save, Search, ShieldCheck, Sparkles, Terminal, Wrench } from 'lucide-react';
+import { ArrowLeft, Bot, ChevronRight, FileText, FolderOpen, History, Info, PenLine, Plus, RotateCcw, Save, Search, ShieldCheck, Sparkles, Terminal, Wrench } from 'lucide-react';
 import { cloudApi, errorMessage } from '../api';
 import { useApp } from '../store';
 import type { Agent, AgentVersion, ModelInfo } from '../types';
@@ -69,6 +69,7 @@ export default function AgentEditorPage() {
   const [providerFilter, setProviderFilter] = useState('all');
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [archiving, setArchiving] = useState(false);
+  const [restoring, setRestoring] = useState(false);
   const [promptAssistOpen, setPromptAssistOpen] = useState(false);
 
   useEffect(() => {
@@ -162,14 +163,26 @@ export default function AgentEditorPage() {
     finally { setArchiving(false); }
   }
 
+  async function restoreArchivedAgent() {
+    if (!id || restoring) return; setRestoring(true);
+    try {
+      const saved = await cloudApi<Agent>('/agents/' + id + '/unarchive', { method: 'POST' });
+      const savedForm = fromAgent(saved);
+      setForm(savedForm); setBaseline(formFingerprint(savedForm));
+      void refreshBoot();
+      toast('智能体已恢复，可继续编辑并用于新建会话');
+    } catch (e) { toast(errorMessage(e), 'error'); }
+    finally { setRestoring(false); }
+  }
+
   const cw = info?.context_window || form.contextWindow || 50; const usedPct = Math.min(100, 100);
 
   return (
     <div className="page agent-editor-page">
       <Link to="/agents" className="back-link"><ArrowLeft size={15} /> 智能体</Link>
-      <PageHeader eyebrow={isNew ? 'NEW AGENT' : 'AGENT CONFIGURATION'} title={isNew ? '创建智能体' : form.name || '编辑智能体'} description={isNew ? '把角色设定、模型选择与工具权限组合成一个随时待命的云端工程师。' : '调整配置后保存。新版本会用于之后的新会话与新 turn，已有快照不会被重写。'} actions={readOnly ? <Link to="/agents" className={btnClass('secondary')}>返回列表</Link> : <><Link to="/agents" className={btnClass('ghost')}>取消</Link><Button variant="primary" loading={saving} onClick={save}><Save size={16} /> {isNew ? '创建智能体' : '保存更改'}</Button></>} />
+      <PageHeader eyebrow={isNew ? 'NEW AGENT' : 'AGENT CONFIGURATION'} title={isNew ? '创建智能体' : form.name || '编辑智能体'} description={isNew ? '把角色设定、模型选择与工具权限组合成一个随时待命的云端工程师。' : readOnly ? '此智能体已归档，当前展示的是只读快照。恢复使用后就能继续编辑，版本与历史会话都会保留。' : '调整配置后保存。新版本会用于之后的新会话与新 turn，已有快照不会被重写。'} actions={readOnly ? <><Link to="/agents" className={btnClass('ghost')}>返回列表</Link><Button variant="primary" loading={restoring} onClick={() => void restoreArchivedAgent()}><RotateCcw size={16} /> 恢复使用</Button></> : <><Link to="/agents" className={btnClass('ghost')}>取消</Link><Button variant="primary" loading={saving} onClick={save}><Save size={16} /> {isNew ? '创建智能体' : '保存更改'}</Button></>} />
 
-      {readOnly ? <div className="notice notice-warning"><Info size={16} /> 此智能体已归档，配置为只读，不能再用于新会话。</div> : null}
+      {readOnly ? <div className="notice notice-warning"><Info size={16} /> 此智能体已归档，配置为只读，暂时不能用于新会话。点击「恢复使用」后可继续编辑，版本与历史会话都会保留。</div> : null}
 
       <div className="editor-layout">
         <div className="editor-main">
@@ -249,7 +262,7 @@ export default function AgentEditorPage() {
             {versions.length > 6 ? <button type="button" className="version-more" disabled={readOnly} onClick={() => setRestoreRequest('all')}>查看全部 {versions.length} 个版本 <ChevronRight size={13} aria-hidden="true" /></button> : null}
             <div className="side-note">每次保存都会生成不可变的版本快照。选择历史版本可预览差异并恢复为新版本。</div></Card> : null}
           {!isNew ? <Card className="side-panel"><div className="side-title"><Info size={16} /> 标识</div><div className="id-row"><code>{form.version ? '' : ''}{id}</code><CopyButton text={id || ''} ariaLabel="复制智能体 ID" /></div></Card> : null}
-          {!isNew && !readOnly ? <Card className="side-panel danger-panel"><div className="side-title">危险区域</div><p>归档后无法恢复，也不能再用于新的会话。</p><Button variant="danger" onClick={() => setArchiveOpen(true)}>归档智能体</Button></Card> : null}
+          {!isNew && !readOnly ? <Card className="side-panel danger-panel"><div className="side-title">危险区域</div><p>归档后不再出现在默认列表，也不能用于新的会话；配置与版本历史会保留，可随时恢复。</p><Button variant="danger" onClick={() => setArchiveOpen(true)}>归档智能体</Button></Card> : null}
         </aside>
       </div>
 
@@ -272,7 +285,7 @@ export default function AgentEditorPage() {
         <div className="picker-foot">显示 {filteredModels.length} / {boot.models.length} 个模型。完整规格与价格请在「模型」页面查看。</div>
       </Modal>
 
-      <ConfirmModal open={archiveOpen} onClose={() => setArchiveOpen(false)} onConfirm={archiveAgent} loading={archiving} danger title="归档这个智能体？" confirmLabel="归档" description="归档后将无法恢复，也不能再用于新建会话。已有会话中的版本快照不受影响。" />
+      <ConfirmModal open={archiveOpen} onClose={() => setArchiveOpen(false)} onConfirm={archiveAgent} loading={archiving} danger title="归档这个智能体？" confirmLabel="归档" description="归档后不再出现在默认列表，也不能用于新建会话；配置、版本历史与已有会话中的版本快照都会保留，之后可随时恢复。" />
       {!isNew ? <VersionRestoreModal
         open={restoreRequest !== null}
         versions={versions}

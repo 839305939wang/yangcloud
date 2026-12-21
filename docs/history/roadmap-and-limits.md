@@ -1,8 +1,9 @@
 # 路线与边界：已做到什么、还不是什么
 
-> 2026-12-22 · v4.28.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
+> 2026-12-22 · v4.29.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
 
-**当前定位（v4.28.0，2026-12-22）：** 单机自托管的 YangCloud 具备每会话 Docker Runtime、控制台、可观测、账号/API Key、工作区协作、会话搜索/导出及文件下载、上传、移动、并发保护和有限恢复点。v4.28.0 让恢复点可由用户定向删除一条或清空当前会话全部，仍不影响工作区当前文件、草稿与已恢复副本；失败明示、未完成条目可重试，移动端与键盘可达。清理是不可撤销永久删除，不是安全擦除、自动保留策略、跨会话批量清理或完整备份。最终自动门槛 251 项、156 模块；真实 Chrome 42/42。详见[验收报告](../verification/acceptance-report.md)、[ADR-0052](../decisions/0052-recovery-point-cleanup.md)与[清理架构](../architecture/workspace-file-history-cleanup.md)。
+**当前定位（v4.29.0，2026-12-22）：** 单机自托管的 YangCloud 具备每会话 Docker Runtime、控制台、可观测、账号/API Key、工作区协作、有限恢复点及安全文件读写。v4.29.0 在按用户名 5 次失败锁之外增加客户端地址 20 次/5 分钟密码校验失败预算；用户可用密码/改密成功清除自身地址预算，但共享 NAT/IPv6 /64 会互相影响。只防护登录/当前密码重认证，不是 WAF/DDoS、不限制注册、不持久、不分布式共享。真实 Chrome 11/11、自动 258 项/157 模块。详见[验收报告](../verification/acceptance-report.md)、[ADR-0053](../decisions/0053-login-client-rate-limit.md)与[登录限流架构](../architecture/client-login-rate-limit.md)。
+**此前定位（v4.28.0，2026-12-22；历史）：** 单机自托管的 YangCloud 具备每会话 Docker Runtime、控制台、可观测、账号/API Key、工作区协作、会话搜索/导出及文件下载、上传、移动、并发保护和有限恢复点。v4.28.0 让恢复点可由用户定向删除一条或清空当前会话全部，仍不影响工作区当前文件、草稿与已恢复副本；失败明示、未完成条目可重试，移动端与键盘可达。清理是不可撤销永久删除，不是安全擦除、自动保留策略、跨会话批量清理或完整备份。最终自动门槛 251 项、156 模块；真实 Chrome 42/42。详见[验收报告](../verification/acceptance-report.md)、[ADR-0052](../decisions/0052-recovery-point-cleanup.md)与[清理架构](../architecture/workspace-file-history-cleanup.md)。
 **此前定位（v4.27.0，2026-12-22；历史）：** 单机自托管的 YangCloud 具备每会话 Docker Runtime、控制台、可观测、账号/API Key 生命周期、工作区协作、会话搜索/导出、文件下载/上传/移动/保存并发保护。v4.27.0 增加**有限恢复点**：保存、删除、显式覆盖上传/移动和运行时写回前保留旧原始字节及权限位，存储失败拒绝破坏；Files 按页浏览并核验后创建从不覆盖实时文件的新副本。默认每会话 20 条/64 MiB、单文件旧内容 32 MiB，不是完整备份/回收站/回滚。最终自动门槛 247 项、156 模块；真实 Chrome 26/26。详见[验收报告](../verification/acceptance-report.md)、[ADR-0051](../decisions/0051-workspace-file-history.md)与[恢复点架构](../architecture/workspace-file-history.md)。
 **此前定位（v4.26.0，2026-12-22；历史）：** 单机自托管的 YangCloud 已具备每会话 Docker Runtime、控制台、可观测投递、账号与 API Key 生命周期、工作区协作、会话搜索/导出及文件下载、上传与移动。v4.26.0 给工作区文本文件加完整原始字节 `revision` 与可选写入/删除前置条件：新建同名默认冲突，旧修订保存/删除返回 409，界面保留草稿、明确确认后才载入最新版本或覆盖，可减轻多个遵守协议的调用者互相静默覆盖；它是应用层乐观并发，不是锁、合并或版本库。真实 Chrome 30/30、自动门槛 239 项、154 模块。详见[验收报告](../verification/acceptance-report.md)、[ADR-0050](../decisions/0050-workspace-file-concurrency.md)与[并发保护架构](../architecture/workspace-file-concurrency.md)。
 **此前定位（v4.25.0，2026-12-22；历史）：** 单机自托管的 YangCloud 在每会话 Docker Runtime、控制台、可观测投递、账号安全、工作区协作、历史恢复、搜索、导出、文件下载/上传之上，补上工作区文件重命名/移动：Files 可把已保存普通文件在同一工作区改名或移到已有/新子目录；默认不覆盖同名，显式危险确认后整体原子替换，缺父目录自动创建但目录自身不移动，二进制可移动且字节保留，未保存文字不会跟着移动。活跃终端 409，只改宿主发布镜像路径，不写事件/用量，不跨会话，也没有批量/撤销/回收站或回合级全局锁。同步修复共享 Button 加载后丢焦，改善冲突重试键盘操作。真实 Chrome 32/32、自动门槛 234 项；详见[验收报告](../verification/acceptance-report.md)、[ADR-0049](../decisions/0049-workspace-file-move.md) 与[移动架构](../architecture/workspace-file-move.md)。
@@ -27,7 +28,13 @@
 
 **v4.7.0 当时定位（历史）**：在已交付的可选公网 FRP HTTPS 入口上，补齐 macOS 当前用户图形登录会话的自我恢复与只读体检。 三个用户级 LaunchAgent 让 Docker → 本地 YangCloud 健康与安全姿态 → 自有 frpc → 公网同版本按顺序就绪；登录与之后每 60 秒运行自检，保留最近一次状态，失败可见并用 doctor 非零退出。它不重启 Docker、不删容器/卷/数据、不接管其他进程，不是未登录的 root 物理开机服务、HA 或长期告警；Docker 未运行的打开分支仅有模拟测试，本轮没有物理重启或停 Docker 真机验收。工程及真实数据已经迁到非受保护 canonical 目录 `~/YangCloud/yangcloud`，桌面旧路径为符号链接，安装前拒绝受保护运行目录，未关闭 SIP/TCC。v4.6.0 的 Caddy 公网 TLS 与 WSS+mTLS 控制隧道、关闭注册/Secure Cookie/HSTS 保持不变；v4.5.0 的只读进程内架构透视、v4.4.0 的未保存保护与本地文字草稿、v4.3.0 的 AI 提示词辅助仍保留。早期 §1.2 只写 v4.2 tailnet 路径，不能当作 v4.7 禁止公网入口或未配置登录自启动的事实。
 
-### 1.0 v4.28.0 恢复点手动清理边界（当前）
+### 1.0 v4.29.0 登录失败与密码重认证地址预算（当前）
+
+- **可以**：按受信代理后的真实客户端地址统计密码校验失败，5 分钟窗口 20 次后对登录及密码更新的当前密码校验返回 429 `login_rate_limited`，在密码校验前拦截并带可读的剩余秒数 `Retry-After`。原有按用户名 5 次锁并存；登录成功清用户名失败，成功密码校验/改密清该地址预算。
+- **不可以/不保证**：不是 DDoS/WAF、全局封禁、账户申诉/解锁后台或持久审计；不限制注册、Setup、普通已登录 API、scrypt 资源消耗。共享出口与 IPv6 /64 正常用户会受同一地址预算影响；直连地址精确、IPv6 仅前缀近似。只在本进程内存，最多4096桶并淘汰，重启/多进程不共享；没有真实生产攻击/吞吐基准。
+- **验证边界**：新隔离 HTTP/SQLite 测试7项、账号安全7项回归；全量 **258 passed / 157模块/157节点/0环/0违规 / Vite 1926**。隔离临时服务、真实 Chrome 159 桌面/手机 **11/11**、两认证响应[429,200]、仅预期429网络日志；模拟另一受信代理地址成功并核对新会话ip，不触碰生产账号。归档3 PNG+1脱敏JSON，两受阻态 axe violations空但各有1条 color-contrast incomplete（未清、不当通过）。见[验收报告](../verification/acceptance-report.md)与[证据图库](../verification/evidence-gallery.md)。
+
+### 1.1 v4.28.0 恢复点手动清理边界（历史）
 
 - **可以**：在 Files 的“恢复点”弹窗删除一条指定快照，或确认后用页头“清除全部”删除当前会话的所有快照。两种操作都永久删除历史元数据与副本存储，不动当前实时文件、未保存草稿、已恢复的文件副本，也不新增恢复点。危险操作先明确确认；提交时禁用其它会冲突的恢复/清理控件并提供进行中关闭守卫。成功以 `role=status` 回执给出移除条数/名义字节并聚焦；存储失败保留可读 `role=alert`、重载实际剩余列表以便重试。列表仍分页，保持真实空态。
 - **不可以/不保证**：不可撤销，没有回收站、延迟删除或批量事务。单条删除遇缺失 blob 可以清除元数据，其他存储失败返回 500 `file_history_cleanup_failed`；全清由旧到新，中途失败时前面已删条目不会回来，后面的保留，需要修复存储后再次操作。名义 `removed_bytes` 是快照大小之和，不等于物理磁盘回收量，也不是安全擦除；不会删除备份、文件系统快照或已恢复副本，没有自动清理策略 UI、保留天数、跨会话批量清理、清理前导出或审计导出。只清当前租户会话历史，沿用认证/CSRF；清理不获取工作区锁，也不阻止并发捕获，不能防宿主恶意修改。

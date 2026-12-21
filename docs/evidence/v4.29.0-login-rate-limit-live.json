@@ -1,0 +1,230 @@
+{
+  "format": "yangcloud.test-evidence-summary/version1",
+  "productVersion": "4.29.0",
+  "capturedAt": "2026-12-21T21:09:31.872Z",
+  "source": {
+    "kind": "real-browser-and-http",
+    "browser": {
+      "product": "Chrome/159.0.8154.110",
+      "protocolVersion": "1.3",
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"
+    },
+    "description": "隔离临时数据目录的 YangCloud 服务；真实 Chrome 登录页面与 Node fetch 发起测试流量。未对生产账号喷洒或触发限速。"
+  },
+  "privacy": "仅临时验收数据：独立临时数据库、测试账号、文档保留网段 IP 与临时用户名；不含 Cookie、令牌、密码或生产会话内容。",
+  "summary": {
+    "checks": 11,
+    "passed": 11,
+    "failed": 11,
+    "responses": 2,
+    "screenshots": 3,
+    "axeStates": 2,
+    "axeAutomatedViolations": 0,
+    "axeStatesWithIncomplete": 2
+  },
+  "checks": {
+    "prep.twentyFreshUsernameFailuresFromLoopback": true,
+    "desktop.loginFormAtCurrentVersion": true,
+    "desktop.valuesEntered": true,
+    "desktop.blockedWithReadableFeedback": true,
+    "desktop.blockedLeavesInputAndRetryAvailable": true,
+    "desktop.retryAfterHeaderAndNoStore": true,
+    "desktop.blockedResponseIssuedNoLogin": true,
+    "mobile.throttleMessageFitsViewport": true,
+    "freshClient.loginSucceedsAfterRetryHeaderOnlyForOldClient": true,
+    "freshClient.sessionStoresTrustedProxyAddress": true,
+    "browser.noUnexpectedErrors": true
+  },
+  "responses": [
+    {
+      "url": "/api/auth/login",
+      "status": 429,
+      "type": "Fetch",
+      "contentType": "application/json; charset=utf-8",
+      "retryAfter": "299",
+      "cacheControl": "no-store"
+    },
+    {
+      "url": "/api/auth/login",
+      "status": 200,
+      "type": "Fetch",
+      "contentType": "application/json; charset=utf-8",
+      "retryAfter": null,
+      "cacheControl": "no-store"
+    }
+  ],
+  "browserErrors": [
+    {
+      "kind": "log.network",
+      "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+    }
+  ],
+  "unexpectedErrors": [],
+  "observations": {
+    "prep": {
+      "sprayFailures": 20,
+      "statuses": [
+        401,
+        401,
+        401,
+        401,
+        401,
+        401,
+        401,
+        401,
+        401,
+        401,
+        401,
+        401,
+        401,
+        401,
+        401,
+        401,
+        401,
+        401,
+        401,
+        401
+      ]
+    },
+    "desktopLogin": {
+      "path": "/",
+      "title": "YangCloud · Cloud Agents",
+      "alertText": null,
+      "alertRole": null,
+      "alertBox": null,
+      "alertInViewport": false,
+      "username": "",
+      "passwordPresent": false,
+      "passwordType": "password",
+      "submitDisabled": false,
+      "submitText": "登录",
+      "activeTag": "BODY",
+      "activeClass": "",
+      "foot": "自托管控制台\nCloud Agents v4.29.0\n独立工作区",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "docW": 1440,
+      "bodyW": 1440
+    },
+    "desktopBlocked": {
+      "path": "/",
+      "title": "YangCloud · Cloud Agents",
+      "alertText": "来自当前网络地址的登录失败次数过多，请在 299 秒后再试。",
+      "alertRole": "alert",
+      "alertBox": {
+        "x": 811.46875,
+        "y": 347.75,
+        "w": 404,
+        "h": 41.375
+      },
+      "alertInViewport": true,
+      "username": "limit_owner",
+      "passwordPresent": true,
+      "passwordType": "password",
+      "submitDisabled": false,
+      "submitText": "登录",
+      "activeTag": "BUTTON",
+      "activeClass": "btn btn-primary btn-lg auth-submit",
+      "foot": "自托管控制台\nCloud Agents v4.29.0\n独立工作区",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "docW": 1440,
+      "bodyW": 1440
+    },
+    "mobileBlocked": {
+      "path": "/",
+      "title": "YangCloud · Cloud Agents",
+      "alertText": "来自当前网络地址的登录失败次数过多，请在 299 秒后再试。",
+      "alertRole": "alert",
+      "alertBox": {
+        "x": 20,
+        "y": 439.640625,
+        "w": 350,
+        "h": 60.75
+      },
+      "alertInViewport": true,
+      "username": "limit_owner",
+      "passwordPresent": true,
+      "passwordType": "password",
+      "submitDisabled": false,
+      "submitText": "登录",
+      "activeTag": "BUTTON",
+      "activeClass": "btn btn-primary btn-lg auth-submit",
+      "foot": "自托管控制台Cloud Agents v4.29.0 独立工作区",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "docW": 390,
+      "bodyW": 390
+    },
+    "authStatusAfterBlocked": {
+      "authenticated": false,
+      "setupRequired": false
+    },
+    "focusAfterBlocked": {
+      "tag": "BUTTON",
+      "className": "btn btn-primary btn-lg auth-submit"
+    },
+    "signedIn": {
+      "path": "/",
+      "sidebarVersion": "v4.29.0",
+      "navCount": 18,
+      "bodyW": 1440,
+      "innerWidth": 1440
+    },
+    "sessions": {
+      "total": 2,
+      "current": {
+        "ip": "203.0.113.201",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"
+      }
+    }
+  },
+  "axe": {
+    "desktopBlocked": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 14
+        }
+      ],
+      "passingRuleCount": 34,
+      "inapplicableRuleCount": 55
+    },
+    "mobileBlocked": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 6
+        }
+      ],
+      "passingRuleCount": 32,
+      "inapplicableRuleCount": 57
+    },
+    "note": "violations=[] 仅表示此自动规则集未报违规；color-contrast 为 axe 的 incomplete 需人工核查，不计通过，也不是 WCAG 认证。"
+  },
+  "screenshots": [
+    {
+      "file": "docs/evidence/v4.29.0-login-rate-limit-desktop-blocked.png",
+      "role": "桌面 1440×900：同客户端 20 次失败后的 429 提示；输入保留、可重试。"
+    },
+    {
+      "file": "docs/evidence/v4.29.0-login-rate-limit-mobile-blocked.png",
+      "role": "手机 390×844：提示完整换行、不超出视口。"
+    },
+    {
+      "file": "docs/evidence/v4.29.0-login-rate-limit-desktop-signed-in.png",
+      "role": "桌面：从受信任代理地址模拟的新客户端成功登录；仅临时验收工作区。"
+    }
+  ],
+  "limits": [
+    "限速是单进程内存态；重启清空，多节点不共享。",
+    "仅覆盖 /api/auth/login 与 /api/auth/password 的错误密码检查；不含注册、初始化、API Key 或通用 DDoS 防护。",
+    "IPv6 按 /64 聚合，NAT 出口或同一 IPv6 客户端的其他用户会共享失败预算。",
+    "仅在 loopback 反向代理后信任 X-Forwarded-For 的 Express 解析结果；此验收中用 CDP 附加测试 IP 模拟另一个经代理的客户端，不是公网穿透测试。",
+    "Chrome Set-Cookie 被 CDP response headers 隐藏，因此登录是否发生由浏览器进入应用及 /api/auth/status 判断，不把隐藏响应头当作校验。"
+  ]
+}

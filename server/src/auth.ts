@@ -6,6 +6,7 @@ import { runWithContext } from './tenant.ts';
 import { remoteAccessPosture } from './remote-access.ts';
 import { closeAuthSessionTerminals, type AuthSessionCloseReason } from './auth-session-terminals.ts';
 import { consolePaging, pageInfo } from './http.ts';
+import { clientRateLimitKey, loginClientLimiter } from './login-rate-limit.ts';
 
 export const AUTH_COOKIE = 'yc_session';
 const SESSION_DAYS = 30;
@@ -168,6 +169,14 @@ function recordAttemptFailure(key: string, error: AppError): AppError {
   return error;
 }
 function clearAttemptFailures(key: string): void { run('DELETE FROM login_attempts WHERE attempt_key = ?', key); }
+function clientKey(req: express.Request): string { return clientRateLimitKey(req.ip || req.socket.remoteAddress); }
+/** A network-wide failure budget complements the per-username lock against username spraying. */
+function assertClientLoginAllowed(req: express.Request, res: express.Response): void {
+  const limited = loginClientLimiter.check(clientKey(req));
+  if (!limited) return;
+  res.setHeader('Retry-After', String(limited.retryAfterSeconds));
+  throw new AppError(429, '来自当前网络地址的登录失败次数过多，请在 ' + limited.retryAfterSeconds + ' 秒后再试。', { type: 'rate_limit_error', code: 'login_rate_limited' });
+}
 export const authRouter = express.Router();
 authRouter.use((_req, res, next) => { res.setHeader('Cache-Control', 'no-store'); next(); });
 
@@ -220,9 +229,13 @@ authRouter.post('/password', async (req, res) => {
   if (!currentPassword) throw new AppError(400, '请输入当前密码。', { type: 'invalid_request_error', code: 'current_password_required' });
   const newPassword = cleanPassword(b.newPassword);
   const key = attemptKey(session.username);
+  assertClientLoginAllowed(req, res);
   assertLoginAllowed(key);
   const user = get<any>('SELECT password_hash FROM users WHERE id = ?', session.user_id);
-  if (!user || !verifyPassword(currentPassword, user.password_hash)) throw recordAttemptFailure(key, new AppError(401, '当前密码不正确。', { type: 'authentication_error', code: 'invalid_current_password' }));
+  if (!user || !verifyPassword(currentPassword, user.password_hash)) {
+    loginClientLimiter.recordFailure(clientKey(req));
+    throw recordAttemptFailure(key, new AppError(401, '当前密码不正确。', { type: 'authentication_error', code: 'invalid_current_password' }));
+  }
   if (newPassword === currentPassword) throw new AppError(400, '新密码不能与当前密码相同。', { type: 'invalid_request_error', code: 'password_unchanged' });
   let revokedIds: string[] = [];
   const ts = now(); const nextHash = hashPassword(newPassword);
@@ -232,6 +245,7 @@ authRouter.post('/password', async (req, res) => {
     run('UPDATE auth_sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL', ts, session.user_id);
     clearAttemptFailures(key);
   });
+  loginClientLimiter.clear(clientKey(req));
   createAuthSession(req, res, session.user_id, session.workspace_id);
   const closed_terminals = await closeAuthSessionTerminals(revokedIds, 'password_changed');
   res.json({ ...sessionPayload(session.user_id, session.workspace_id), password_changed: true, rotated: true, revoked_sessions: revokedIds.length, closed_terminals });
@@ -271,13 +285,16 @@ authRouter.post('/login', (req, res) => {
   const b = req.body || {}; const username = String(b.username ?? '').trim(); const password = String(b.password ?? '');
   if (!username || !password) throw new AppError(400, '请输入用户名和密码。');
   const key = attemptKey(username);
+  assertClientLoginAllowed(req, res);
   assertLoginAllowed(key);
   const u = get<any>('SELECT * FROM users WHERE username = ?', username);
   const ok = verifyPassword(password, u?.password_hash || DUMMY_HASH) && !!u;
   if (!ok) {
+    loginClientLimiter.recordFailure(clientKey(req));
     throw recordAttemptFailure(key, new AppError(401, '用户名或密码不正确。', { type: 'authentication_error', code: 'invalid_credentials' }));
   }
   clearAttemptFailures(key);
+  loginClientLimiter.clear(clientKey(req));
   const membership = get<any>('SELECT workspace_id FROM workspace_members WHERE user_id = ? ORDER BY created_at ASC LIMIT 1', u.id);
   if (!membership) throw new AppError(403, '该账号尚未加入任何工作区。', { type: 'permission_error' });
   createAuthSession(req, res, u.id, membership.workspace_id);

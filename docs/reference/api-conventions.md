@@ -127,12 +127,12 @@ Cloud API 与 Console BFF 的每个路由组都在入口挂载同一套 `authent
 
 ### 3.4 登录失败锁定
 
-`POST /api/auth/login` 按用户名（转小写后）独立计数：
+`POST /api/auth/login` 与改密的当前密码校验同时使用两层预算：
 
-- 连续失败达到 5 次时，该用户名被锁定 5 分钟；触发锁定的第 5 次失败本身仍返回 `401 invalid_credentials`，之后在锁定期内的尝试才返回 `429`、`error.type: "rate_limit_error"`、`code: "login_locked"`。
-- 登录成功会清除该用户名的失败计数。锁定期结束后再次尝试会先删除旧的记录重新计数。
-- 不存在的用户名也会走同样的失败计数与耗时（使用占位哈希校验），不会以“用户不存在”区分提示。
-- 除登录锁定外，应用没有通用的接口速率限制；面向公网或 tailnet 暴露时应在反向代理层加限速。
+- **用户名层**：`POST /api/auth/login` 按用户名（转小写后）累计；连续失败达到 5 次时，该用户名被锁定 5 分钟。触发锁定的第 5 次失败本身仍返回 `401 invalid_credentials`，之后锁定期内的尝试才返回 `429`、`error.type: "rate_limit_error"`、`code: "login_locked"`。成功登录清用户名失败计数；锁定期结束后再次尝试会先删旧记录重新计数。不存在的用户名也走同样计数与占位哈希校验，不区分“用户不存在”。
+- **客户端地址层（v4.29）**：登录凭据错误或改密时当前密码错误都会让真实客户端地址累计一次，5 分钟滑动窗口最多 20 次。达到预算后在下一次密码校验前返回 `429`、`type: rate_limit_error`、`code: login_rate_limited`，消息包含可在多少秒后再试，并带整数秒 `Retry-After` 与 `Cache-Control: no-store`；不创建登录会话。该次请求不再做密码哈希校验；即使密码正确，预算达到时也先 429。成功登录清该地址预算；成功改密清该地址预算。正确登录后用户名旧失败会清，但登录成功的请求不计为新失败。
+- **真实地址**：后端只信任来自本机回环代理的 `X-Forwarded-For`（`trust proxy: loopback`），使用代理追加的最右真实地址；直连客户端自报的转发头不被采信。IPv4 地址精确分桶，IPv6 按 /64 前缀，未知地址单独一桶；最多保留4096桶并淘汰窗口过期/最旧条目。这是进程内预算，重启清空、多实例不共享；共享 NAT/VPN/IPv6 /64 的正常用户可能互相影响，不能替代反向代理 DDoS 限流、监控、告警或申诉机制。
+- 两层预算只覆盖登录与改密当前密码校验。初始化、自助注册、其它认证/管理/Cloud API 没有通用速率配额；请在面向公网或 tailnet 暴露时继续在入口层做请求限流。如何判断恶意尝试、跨实例一致预算与更广滥用防护仍是后续安全范围，不声称已交付。详见[客户端限流架构](../architecture/client-login-rate-limit.md)与 [ADR-0053](../decisions/0053-login-client-rate-limit.md)。
 
 ### 3.5 身份接口速查
 
@@ -178,7 +178,7 @@ Cloud API 与 Console BFF 的每个路由组都在入口挂载同一套 `authent
 | `permission_error` | `403` | 跨源写入、未开放自助注册 |
 | `not_found_error` | `404` | 资源不存在或不在当前工作区、未知 `/api` 路径、事件游标不存在 |
 | `conflict_error` | `409` | 状态不允许归档/删除、版本冲突、归档后更新、会话忙、终端占用、重名、已初始化 |
-| `rate_limit_error` | `429` | 登录失败锁定 |
+| `rate_limit_error` | `429` | 登录失败用户名锁定，以及 v4.29 客户端地址密码校验失败预算（见 §3.4） |
 | `api_error` | `5xx` | 未预期服务端异常；不暴露堆栈 |
 
 错误处理器对异常做兜底归一化：没有 `status` 或状态不是 400–599 的异常按 `500`；`error.type` 缺失或不匹配 `/^[a-z_]+$/` 时，按状态回退为 `404 not_found_error`、`401 authentication_error`、`>=500 api_error`，其它回退为 `invalid_request_error`。这意味着 `413` 的大小错误虽然由底层中间件触发，客户端看到的 `error.type` 是 `invalid_request_error`（Files/Skills 自行映射的除外）。
@@ -192,7 +192,8 @@ Cloud API 与 Console BFF 的每个路由组都在入口挂载同一套 `authent
 | `cross_origin_forbidden` | 403 | 写请求 `Origin` 与 `Host` 不同源 |
 | `registration_disabled` | 403 | 自助注册关闭时调用 `/api/auth/register` |
 | `username_taken` | 409 | 注册时用户名已存在 |
-| `login_locked` | 429 | 登录失败满 5 次后的锁定期 |
+| `login_locked` | 429 | 登录失败满 5 次后的用户名锁定期 |
+| `login_rate_limited` | 429 | v4.29 同一真实客户端地址的登录/当前密码校验失败达到 20 次/5 分钟后，密码校验前的拦截；带 `Retry-After` |
 | `invalid_credentials` | 401 | 登录用户名或密码错误 |
 | `model_not_available` | 400 | 选择 `policy_restricted` 模型；消息取 `availability_detail` 或默认策略限制提示 |
 | `terminal_active` | 409 | 控制台终端占用沙箱期间：提交用户消息、归档/删除会话、在终端活跃时修改预算 |

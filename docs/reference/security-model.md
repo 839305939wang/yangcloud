@@ -1,6 +1,7 @@
 # 安全模型
 
-> **v4.20.0 会话导出补充**：只有当前工作区已认证调用者（HttpOnly 控制台 Cookie 或同权 API Key，仍受同源写校验/请求身份约束）可导出当前工作区未软删会话的已保存记录；GET 只读。匿名 401，未知/跨工作区/软删统一 404 不泄露标题。投影是明确的类型白名单并逐字段构造：私有 thinking、模型请求 span、系统提示、工具配置、环境变量、租户与凭据不输出，用户图片仅保留 file_id/名称/媒体类型/尺寸/字节数；工具输出、对话和标题仍可能含敏感内容，导出是明文下载，界面提醒分享前检查，不提供脱敏审批、自动清理、加密包或分享链接。响应 `Cache-Control: no-store` 与 `Content-Disposition: attachment` 降低缓存/直接嵌入；生成文件由浏览器/接收者管理，脱离 YangCloud 的访问控制。只读不写账本、不计额度、不启动 Runtime；同步 10,000 条或 16 MiB 原始 payload 边界避免无界输出，超限 413。参见[会话导出架构](../architecture/session-export.md)与 [ADR-0044](../decisions/0044-session-export.md)。
+> **v4.29.0 客户端密码失败预算补充（当前）**：登录与当前密码重认证按受信客户端地址设置 20 次密码校验失败/5 分钟滑动窗口的进程内预算，达到后先返回 429 `rate_limit_error` / `login_rate_limited` 与整数 `Retry-After`，不进行密码校验、不创建登录；成功登录/改密清当前地址，既有按用户名 5 次锁仍在。`app.set('trust proxy','loopback')` 只信任回环代理追加的真实客户端地址，直连客户端不能以 `X-Forwarded-For` 自报绕过；IPv4 精确、IPv6 取 /64、未知单桶，最多保留4096桶并淘汰。未认证/跨租户无法影响其它地址，但共享 NAT/IPv6 /64 会共享预算；不防止注册/Setup 的 scrypt 消耗、DDoS、凭据填充之外的接口滥用，不持久、不跨进程/节点、无告警/解锁后台，不能替代入口限流。详见[限流架构](../architecture/client-login-rate-limit.md)与 [ADR-0053](../decisions/0053-login-client-rate-limit.md)。
+> **v4.20.0 会话导出补充（历史）**：只有当前工作区已认证调用者（HttpOnly 控制台 Cookie 或同权 API Key，仍受同源写校验/请求身份约束）可导出当前工作区未软删会话的已保存记录；GET 只读。匿名 401，未知/跨工作区/软删统一 404 不泄露标题。投影是明确的类型白名单并逐字段构造：私有 thinking、模型请求 span、系统提示、工具配置、环境变量、租户与凭据不输出，用户图片仅保留 file_id/名称/媒体类型/尺寸/字节数；工具输出、对话和标题仍可能含敏感内容，导出是明文下载，界面提醒分享前检查，不提供脱敏审批、自动清理、加密包或分享链接。响应 `Cache-Control: no-store` 与 `Content-Disposition: attachment` 降低缓存/直接嵌入；生成文件由浏览器/接收者管理，脱离 YangCloud 的访问控制。只读不写账本、不计额度、不启动 Runtime；同步 10,000 条或 16 MiB 原始 payload 边界避免无界输出，超限 413。参见[会话导出架构](../architecture/session-export.md)与 [ADR-0044](../decisions/0044-session-export.md)。
 > **v4.19.0 Skill 历史版本恢复补充（历史）**：仅当前工作区已认证调用者（控制台 Cookie 或同权 API Key）可读取版本历史并把非最新版本追加为新的最新版本；现有租户中间件先限定工作区，事务内校验规范来源/期望版本与乐观指针，未知/跨工作区不泄露存在性，匿名 401。恢复只复制同一技能自身旧版本的已存说明/正文/摘要/ZIP，不接受调用方上传内容、URL、路径或秘钥，不跨技能/租户读取；旧绑定可固定旧版本，未固定绑定按既有规则在后续轮次解析恢复内容。不会自动启用已停用技能、热替换已运行轮次或解锁被删/被撤销的凭据或权限；不提供新角色、分享、删除撤销或分布式锁。旧版本与新版本继续按工作区存储保护。详见 [版本恢复架构](../architecture/skill-version-restore.md) 与 [ADR-0043](../decisions/0043-skill-version-restore.md)。
 
 
@@ -98,7 +99,7 @@ Cookie 的 `SameSite=Lax` 降低跨站请求伪造面；另有一个写请求门
 |---|---|---|
 | 公网裸露 4310 | 默认仅 loopback；远程交付可用 tailnet-only Tailscale Serve（无 Funnel）或 v4.6.0 可选 Caddy ACME→回环 frps→frpc HTTPS（控制 WSS+mTLS、CLI 只管理自有 LaunchAgent） | 不直接暴露 4310，不启用公网 Funnel；公网路径按 ADR-0030 限制注册、启用 Secure Cookie/HSTS，另做入口限速、监控与访问评审 |
 | v4.2 远程入口依赖 Tailscale 与管理员配置 | `start:remote` 环境级关闭公开注册、Secure Cookie/HSTS，非法姿态失败关闭；CLI 拒绝接管其他 Serve/Funnel | 设备入网/ACL、Tailscale 控制面与系统管理员是信任域；无应用级 MFA/SSO/RBAC/HA/自动代理检测，不是公网匿名门户 |
-| 用户名可被故意锁定、无通用速率配额 | 5 次锁 5 分钟，递增计数 | 网关限流/告警；改按账户+IP 组合；认证加固待做 |
+| 用户名可被故意锁定；密码猜测也可来自大量用户名 | 按用户名 5 次锁 5 分钟；v4.29 进程内按受信地址 20 次/5 分钟密码校验失败预算，429+`Retry-After`，成功清地址；IPv6 /64、最多4096桶、重启清空 | 仍需网关限流/监控与 DDoS 防护；共享 NAT/IPv6会互限，预算不持久不跨实例，注册/Setup 不计；无全局配额或审计告警后台 |
 | 仅 owner/member 两级协作；可自助改密/撤销设备但无找回 | v4.11 会话列表仅限本人有效记录，改密轮换当前 Cookie 并撤销旧会话，撤销尝试关闭匹配的沙箱终端；IP/UA 不可信，不能证明设备身份；invite 仍一次性 7 天、单机手动分享；共享工作区资源与费用；无资源级 ACL、按成员账单、SSO/MFA、邮件或邀请自动 GC | 面向正式企业前补齐细粒度权限与身份生命周期、审计导出、2FA/SSO 与成员凭据回收；API Key 不随成员移除自动吊销 |
 | Docker 共享内核、daemon 特权；容器 Runtime 可信 root | 每会话容器、tmpfs 临时区、受限 caps、工具 uid1000 清 env、取消/墙钟清扫；**v2.5 根文件系统可写以支持 Environment 装包，环境脚本/daemon 用 uid1001**；**不是恶意 root 隔离** | 面向不可信客户时用 gVisor/微虚机/专用宿主、容器出站策略与更强 daemon 隔离；不要把 Gateway 端口暴露公网；只让受信管理员编辑 Environment 脚本 |
 | 默认 bridge 网络允许容器出站；离线环境无法连 Gateway | 工具清宿主凭证/Gateway capability，模型能力仅短期；网络规格由 Environment | 生产需外部网络策略/防火墙；离线模型需另行本地推理网关布置，当前未交付 |

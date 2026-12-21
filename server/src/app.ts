@@ -19,6 +19,9 @@ export function createApp(): express.Express {
   initRequestLogging();
   const app = express();
   app.disable('x-powered-by');
+  // Local reverse proxies (Caddy/Tailscale Serve) connect over loopback. Trust forwarded
+  // client addresses only from those local hops, never from an arbitrary direct peer.
+  app.set('trust proxy', 'loopback');
   // Correlation and request logging must run before the body parser so malformed
   // and oversized payloads also receive an id and a structured error record.
   app.use(requestLoggingMiddleware());

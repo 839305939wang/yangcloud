@@ -1,9 +1,25 @@
 
-# 验收报告：v4.28.0 恢复点清理 + v4.27.0 及更早历史记录
+# 验收报告：v4.29.0 客户端登录失败限流 + v4.28.0 及更早历史记录
 
-> 最新事实：2026-12-22（Asia/Shanghai；live capturedAt 为 UTC 2026-12-21）· YangCloud **v4.28.0** · [文档中心](../README.md) · [ADR-0052](../decisions/0052-recovery-point-cleanup.md) · [清理架构](../architecture/workspace-file-history-cleanup.md) · [恢复点基线](./acceptance-report.md#01-v4270-工作区文件的有限恢复点历史) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.28.0 恢复点清理；v4.27.0 工作区文件恢复点、v4.26.0 乐观并发与 v4.25.0 文件移动与加载焦点恢复、v4.24.0 文件上传、v4.23.0 完整下载、v4.22.0 会话文字搜索及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
+> 最新事实：2026-12-22（Asia/Shanghai；live capturedAt 为 UTC 2026-12-21）· YangCloud **v4.29.0** · [文档中心](../README.md) · [ADR-0053](../decisions/0053-login-client-rate-limit.md) · [登录限流架构](../architecture/client-login-rate-limit.md) · [v4.28 历史基线](./acceptance-report.md#0.1-v4280-恢复点的手动定向清理历史) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.29.0 的登录与密码重认证地址预算；v4.28.0 恢复点清理及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.28.0 恢复点的手动定向清理（当前）
+## 0. v4.29.0 按客户端地址限制登录与当前密码校验失败（当前）
+
+v4.28.0 的失败保护按用户名（5 次/5 分钟）。攻击者仍可对大量不同用户名各试一次，从同一地址反复触发密码校验。v4.29.0 在登录 `POST /api/auth/login` 与更新密码 `POST /api/auth/password`（当前密码重认证）前，新增独立的内存客户端地址预算：**5 分钟滑动窗口内 20 次密码校验失败**。达到后，该地址的下一次请求在密码校验前得到 HTTP 429 `{type:'rate_limit_error',error:{code:'login_rate_limited',message:…}}`（实际错误信封），带整数 `Retry-After`（秒，至少1）与可读中文提示；不创建或轮换登录 Cookie。原有按用户名锁继续独立生效。
+
+只计密码校验失败：已提交的登录错误凭据和当前密码错误；缺失字段在计数前拒绝，注册/初始化/成功校验/普通 API/页面请求不计。成功密码校验清除该地址预算；一次成功改密也走同一清理。预算实现见 [login-rate-limit.ts](../../server/src/login-rate-limit.ts)，接入见 [auth.ts](../../server/src/auth.ts)。IPv4 按精确地址，IPv4-mapped 归一 IPv4，IPv6 按 `/64` 前缀，未知/畸形归 `unknown`；最多 4096 个桶，过期清除并淘汰最久未用。仅本进程内存，无表/文件/ENV/新依赖，重启清空，多进程不共享。
+
+应用设置 `trust proxy: loopback`（[app.ts](../../server/src/app.ts)）：只信本机反向代理追加的最右客户端地址，直连非回环对端不能靠自填 `X-Forwarded-For` 绕过；同时也让 auth session 记录代理后的真实地址。真实 Chrome 验收在临时数据、随机端口、关闭公开注册和无效 provider Key 的隔离服务上进行，不接触生产账号或生产数据。
+
+**自动验证：** 新 [login-rate-limit.test.ts](../../tests/login-rate-limit.test.ts) **7 项通过**：滑动窗口/上限/成功清除/桶界限；IPv4、mapped、IPv6 /64、zone、unknown 键；代理最右地址优先且改左端伪造无效；20 次跨不同用户名失败后同一地址 429 且另一地址可登录；IPv6 不同主机位共享 /64；登录与当前密码错误混合达 20 后成功改密清除，且成功前不误伤其它地址；遗忘/失败的正确校验不记。既有账号安全 7 项回归通过。最终 `pnpm verify` exit 0：**258 项通过**（v4.28 的 251 + 7），严格 TS，架构 **157 TS 模块 / 157 节点 / 0 本地环 / 0 层违规**，Vite **1926 modules**、约 1.48s；资产 `index-B2DhuNc2.css` 266.73 kB / gzip 52.30、`index-CMW0tY3Y.js` 993.03 kB / gzip 296.25、`TerminalPanel-6GBZ9nXN.css` 5.24/1.92、`TerminalPanel-obl0UCYR.js` 344.46/88.82，仅既有 >500 kB chunk 警告。详见 [验证报告](../history/validation-report.md)。
+
+**真实浏览器：** Chrome 159.0.8154.110 对隔离服务、一次性 owner `limit_owner` 执行 20 次不同用户名的 loopback 错密码请求，再在桌面 1440×900 和手机 390×844 真实登录页提交正确凭据；**11/11 checks**。桌面 alert 为 “来自当前网络地址的登录失败次数过多，请在 299 秒后再试。”（`role=alert`，完整在视口内）；用户名与掩码密码保留，提交仍可用，焦点回到提交按钮。手机 alert 350×60.75 px，完整换行无外层横滚。`GET /api/auth/status` 仍未登录；响应为 429 带 `Retry-After: 299`、`no-store`，一条预期 429 浏览器网络日志，意外错误 0。随后真实提交（网络层 `X-Forwarded-For: 203.0.113.201` 模拟另一个本机代理客户端）成功进入 v4.29.0 界面，后者设备 API 的新会话 ip 与 UA 与代理后的客户端一致。原客户端未被这次成功清除；没有对生产账号提交尝试。
+
+**可访问性与归档：** 桌面/手机两个受阻态 axe 自动 `violations: []`；桌面 34 passes、手机 32 passes，各仍余 1 条 `color-contrast` incomplete（14/6 节点），未人工判定，**不当通过、不是 WCAG 认证**。归档 **3 PNG + 1 脱敏 JSON**：`v4.29.0-login-rate-limit-*.png` 与 [live 汇总](../evidence/v4.29.0-login-rate-limit-live.json)；只保存隔离测试工作区与脱敏观测，无密码、Cookie、真实账号、生产会话 ID 或原始响应。截图与摘要已人工核对/目检；最大原图是自建一次性工作区。
+
+**边界：** 不限制注册、初始化、其它已登录 API 或 scrypt 的资源消耗；不是 WAF/DDoS、强制封禁、全局共享预算或持久审计；NAT/共享出口及 IPv6 /64 内会共享，成功校验清除整个来源地址、重启清空。未做真实攻击演练/吞吐基准、跨进程验证或所有读屏器测试。见 [ADR-0053](../decisions/0053-login-client-rate-limit.md) 与[限流架构](../architecture/client-login-rate-limit.md)。
+
+## 0.1 v4.28.0 恢复点的手动定向清理（历史）
 
 v4.27.0 已保存有限、会自动淘汰的旧版本副本，但用户只能等待淘汰。v4.28.0 为当前工作区会话的恢复点清单加入逐条**永久删除**及**清除全部**。这只移除 `data/file-history/<session>/<id>.bin` 私有 blob 与 `workspace_file_history` 元数据；不删除或修改实时工作区文件、未保存编辑器草稿、已经恢复出来的普通副本、其它会话或既有保留策略。没有撤销/回收站，不提供跨会话批量或管理员全盘清空，也不等于磁盘安全擦除。
 

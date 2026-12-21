@@ -1,12 +1,22 @@
 # 证据图库
 
-> 2026-12-22 · v4.28.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-22 · v4.29.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **332 件原始证据 = 206 PNG + 52 JPEG + 74 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **336 件原始证据 = 209 PNG + 52 JPEG + 75 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.28.0 恢复点定向清理与全清（当前，10 PNG + 1 JSON）
+## v4.29.0 客户端登录失败限流（当前，3 PNG + 1 JSON）
+
+登录与当前密码重认证在既有按用户名锁定之外，共享按客户端地址的 20 次失败/5 分钟内存预算；超限 429 `rate_limit_error` / `login_rate_limited`，整数 `Retry-After`，不进行密码校验或建立会话。只信任回环代理追加的客户端地址；IPv6 按 /64，桶有界，重启清空。真实 Chrome 159.0.8154.110 在隔离临时服务、一次性测试账号上完成 **11/11 checks**：回环地址跨 20 个不同用户名 spraying，桌面/手机登录页显示可读的 299 秒提示并保留输入；未登录成立；换受信代理记录的客户端后成功显示 v4.29.0，设备 API 的 ip 正确。两协议响应为 429（带 `Retry-After` / `no-store`）和 200，意外浏览器错误0。两受阻态 axe violations 均为空但各有1条 color-contrast incomplete（14/6 节点），未清、**不当通过**。未调用模型，未写生产数据。见 [ADR-0053](../decisions/0053-login-client-rate-limit.md)、[限流架构](../architecture/client-login-rate-limit.md)与[验收报告](./acceptance-report.md)。
+
+| 证据 | 实际观测与边界 |
+|---|---|
+| [v4.29.0-login-rate-limit-live.json · 脱敏摘要](../evidence/v4.29.0-login-rate-limit-live.json) | 11/11 checks、20 次预置失败、429/200 响应头、受阻未登录、保留输入与焦点、桌面/手机 alert 几何和 axe 统计；无密码/Cookie/生产会话 ID。 |
+| [v4.29.0-login-rate-limit-desktop-blocked.png · 桌面限流提示](../evidence/v4.29.0-login-rate-limit-desktop-blocked.png) | 1440×900：登录页 v4.29.0，错误 alert 写明当前网络地址与 299 秒重试，已填输入保留、提交仍可用。 |
+| [v4.29.0-login-rate-limit-mobile-blocked.png · 手机限流提示](../evidence/v4.29.0-login-rate-limit-mobile-blocked.png) | 390×844：错误消息完整换行、在视口内，表单和按钮未被遮挡，无外层横滚。 |
+| [v4.29.0-login-rate-limit-desktop-signed-in.png · 另一个受信客户端成功](../evidence/v4.29.0-login-rate-limit-desktop-signed-in.png) | 同一次浏览器对模拟另一代理客户端登录返回 200；隔离测试工作区与 v4.29.0 侧栏可见，设备记录代理后的地址；不代表生产账号。 |
+## v4.28.0 恢复点定向清理与全清（历史，10 PNG + 1 JSON）
 
 恢复点列表现在可逐条永久删除私有旧副本或清空当前会话的所有恢复点；只删 blob 与元数据，不碰实时文件、编辑器草稿、已恢复副本或其它会话。真实 Chrome 159.0.8154.110 对已认证本机服务与自写 `v428-qa/` 夹具，1440×900 / 390×844 完成 **42/42 checks**、12 次历史 API 响应符合（7 列表、2 单删、3 全清含一次注入故障的预期500），意外浏览器错误 0；真实挂起删除验证互斥/守卫，故障后重读实际剩余与重试；手机真实上传两旧版后依次删除/清空且实时字节保留。10 个 axe 状态自动违规为空，其中7个各余1条 color-contrast incomplete（未清、**不当通过**）。未调用模型，原始含 ID 的响应不归档。见 [ADR-0052](../decisions/0052-recovery-point-cleanup.md)、[清理架构](../architecture/workspace-file-history-cleanup.md)与[验收报告](./acceptance-report.md)。
 

@@ -69,7 +69,7 @@ export type Deployment = {
   last_run_at: string | null; next_run_at: string | null; created_at: string; updated_at: string;
 };
 export type DeploymentRun = { id: string; deployment_id: string; session_id: string | null; status: string; created_at: string };
-export type ApiKeyRow = { id: string; name: string; prefix: string; last4: string; created_at: string; last_used_at: string | null };
+export type ApiKeyRow = { id: string; name: string; prefix: string; last4: string; created_at: string; last_used_at: string | null; expires_at: string | null };
 export type WebhookDelivery = { id: string; webhook_id: string; event_type: string; event_id: string; attempt: number; status_code: number | null; ok: boolean; duration_ms: number | null; error: string | null; created_at: string };
 export type WebhookRow = { id: string; name: string; url: string; events: string[]; enabled: boolean; last_status?: number | null; last_delivery_at?: string | null; last_error?: string | null; disabled_reason?: string | null; pending_deliveries?: number; deliveries_total?: number; deliveries?: WebhookDelivery[]; created_at?: string; updated_at?: string; secret?: string };
 export type FileEntry = { session_id: string; session_title?: string; path: string; name?: string; size: number; updated_at: string; ext?: string; kind?: 'file' | 'directory' | string };

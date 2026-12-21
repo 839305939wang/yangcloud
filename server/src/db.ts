@@ -138,7 +138,7 @@ export function initDb(): void {
     CREATE INDEX IF NOT EXISTS idx_webhook_deliveries_hook ON webhook_deliveries(webhook_id, created_at DESC);
     CREATE TABLE IF NOT EXISTS api_keys (
       id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, name TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE, prefix TEXT NOT NULL,
-      last4 TEXT NOT NULL, created_at TEXT NOT NULL, last_used_at TEXT
+      last4 TEXT NOT NULL, created_at TEXT NOT NULL, last_used_at TEXT, expires_at TEXT
     );
     CREATE TABLE IF NOT EXISTS model_status (model_key TEXT PRIMARY KEY, available INTEGER NOT NULL, status TEXT NOT NULL, message TEXT, checked_at TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS settings (workspace_id TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY (workspace_id, key));
@@ -224,6 +224,7 @@ function migrate(): void {
   ensureColumn('webhook_deliveries', 'attempt', 'INTEGER NOT NULL DEFAULT 1');
   ensureColumn('webhook_deliveries', 'duration_ms', 'INTEGER');
   ensureColumn('webhook_deliveries', 'error', 'TEXT');
+  ensureColumn('api_keys', 'expires_at', 'TEXT');
   ensureColumn('skills', 'version', 'INTEGER NOT NULL DEFAULT 1');
   ensureColumn('skills', 'display_title', 'TEXT');
   ensureColumn('skills', 'source', "TEXT NOT NULL DEFAULT 'custom'");

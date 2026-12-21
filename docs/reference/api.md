@@ -20,7 +20,7 @@ YangCloud 有两条 JSON API 面和一个静态控制台。它们共用监听地
 
 ## 2. 认证速查
 
-1. 打开控制台登录，在控制台创建 API Key；Key 只在创建时显示一次，服务端只存不可逆摘要。把 Key 保存在调用方密钥管理中，本文示例用 `$API_KEY` 占位。
+1. 打开控制台登录，在控制台创建 API Key；Key 只在创建或轮换时显示一次，服务端只存不可逆摘要。创建和轮换可选择到期时间，轮换会立即作废旧 Key，详见 [控制台 API 参考](./console-api.md) 第 6 节。把 Key 保存在调用方密钥管理中，本文示例用 `$API_KEY` 占位。
 2. 推荐每个脚本/集成单独创建一枚 Key，便于定位与吊销；不要把浏览器 Cookie 写进 CI。
 3. API Key 可用两种头：`Authorization: Bearer $API_KEY` 或 `x-api-key: $API_KEY`。不要把凭据放进 URL 查询串、日志或错误上报。
 4. 浏览器同源场景也可以先登录再发送 Cookie：`curl -c yc.cookies …` 保存、`-b yc.cookies` 发送。所有资源按工作区隔离，跨工作区 ID 一律按不存在返回 `404`。
@@ -136,7 +136,7 @@ Environment 与 Skills 的字段细节、哪些行为已实现以及环境脚本
 | 引导与总览 | `GET` | `/bootstrap`、`/dashboard` | 控制台初始数据与仪表盘聚合 |
 | 用量 | `GET` | `/usage`、`/usage/ledger`、`/usage/models` | 用量汇总、请求级账本与按模型聚合 |
 | 模型管理 | `GET`、`POST` | `GET /models`、`POST /models/refresh` | 读取目录与触发在线刷新（失败回退已有快照） |
-| API Key 管理 | `GET`、`POST`、`DELETE` | `GET /api-keys`、`POST /api-keys`、`DELETE /api-keys/:id` | 列出、创建（仅创建返回明文 Key）、吊销 |
+| API Key 管理 | GET、POST、DELETE | GET /api-keys、POST /api-keys、POST /api-keys/:id/rotate、DELETE /api-keys/:id | 列出、创建（支持可选期限，仅创建/轮换响应返回明文）、轮换（旧 Key 立即失效）、吊销 |
 | 文件管理 | `GET`、`POST` | `GET /files`、`GET /files/read`、`POST /files/write`、`POST /files/delete` | 控制台文件浏览与读写；与 Cloud 的附件资源职责不同 |
 | 部署 | `GET`、`POST`、`DELETE` | `GET/POST /deployments`、`POST /deployments/:id`、`DELETE /deployments/:id`、`POST /deployments/:id/run` | 部署配置管理与手动运行入口；公开 Cloud 资源里没有对应完整部署 API |
 | 模板 | `GET`、`POST` | `GET /templates`、`POST /templates/:id/instantiate` | 读取模板与实例化 |

@@ -1,6 +1,8 @@
 # API 错误与排障：看懂失败、保留证据、做对重试
 
-适用版本：YangCloud v4.0.0（独立品牌；错误信封/HTTP 状态沿袭，Skills `source` 与上游失败状态字段的受控变更见 [ADR-0024](../decisions/0024-independent-yangcloud-release.md)）。本文解释本机 Cloud Agents API、认证 API 与控制台扩展 API 的错误形状、常见 HTTP 状态和 JSON 错误码，以及如何区分“请求没有被接受”和“任务已接受但执行失败”。字段定义见 [API 参考](api.md)，端到端调用顺序见 [任务教程](../guide/task-walkthrough.md)。
+适用版本：YangCloud v4.12.0（独立品牌；错误信封/HTTP 状态沿袭，Skills `source` 与上游失败状态字段的受控变更见 [ADR-0024](../decisions/0024-independent-yangcloud-release.md)）。本文解释本机 Cloud Agents API、认证 API 与控制台扩展 API 的错误形状、常见 HTTP 状态和 JSON 错误码，以及如何区分“请求没有被接受”和“任务已接受但执行失败”。字段定义见 [API 参考](api.md)，端到端调用顺序见 [任务教程](../guide/task-walkthrough.md)。
+
+v4.12.0 补充：API Key 到期（`expires_at` 已过）或存储的到期时间格式异常时，鉴权返回 401 `authentication_error`；失败尝试不更新 `last_used_at`。可用当前登录 Cookie 或另一个有效凭据调用控制台轮换接口生成新 Key，服务端不提供宽限期。
 
 ## 1. 统一错误信封
 
@@ -34,7 +36,7 @@ JSON API 的错误由应用层统一写出。响应头带 `x-request-id`；错�
 | HTTP 状态 | 常见 `error.type`（不保证与状态一一对应） | 含义 | 第一处置 |
 |---|---|---|---|
 | 400 | `invalid_request_error` | JSON 语法、字段类型/范围、非法规格、附件类型或模型能力不匹配 | 读 `message/code`，修正请求，不盲目重试 |
-| 401 | `authentication_error` | 未登录、API Key 无效/吊销、Cookie 缺失 | 重新登录或换有效凭据；先确认不是跨源没带凭据 |
+| 401 | `authentication_error` | 未登录、API Key 无效/格式异常/到期/已吊销、Cookie 缺失 | 重新登录或轮换/更换有效凭据；过期尝试不更新 last_used_at |
 | 403 | `permission_error` | 同源写检查不通过等 | 从同源控制台发请求、修正 Origin；不要尝试绕过 |
 | 404 | `not_found_error` | 对象不存在、已删除，或属于另一个工作空间 | 核对当前 workspace 与 id；跨租户不泄露存在性 |
 | 409 | `conflict_error`等 | 忙碌/状态不允许、版本冲突、已归档、上传技能重名等 | 查询最新状态；非幂等写不可直接循环重发 |

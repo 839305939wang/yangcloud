@@ -1,6 +1,6 @@
 # 测试策略
 
-> 2026-12-21 · v4.11.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
+> 2026-12-21 · v4.12.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
 
 ![发布与质量循环：版本演进、自动门槛、真实场景验收与证据留档](../diagrams/12-release-quality-loop.png)
 
@@ -134,6 +134,10 @@
 
 `pnpm test:account-security`（`tests/account-security.test.ts`）用临时数据目录、随机端口、随机实例标签与无效 provider key 启动真实隔离 server；前六项驱动真实 HTTP 与 SQLite，最后一项另用真实 Docker 沙箱、PTY WebSocket 与 Docker 卷清理。按顺序核对：setup+有效邀请建立 owner/member 两账号且每次登录产生可独立撤销的会话；`GET /api/auth/sessions` 只接受本人 Cookie、只列本人会话、当前优先、分页参数边界且响应不含 `password_hash`/`token_hash`；撤销当前会话 400、他人或未知 id 404，撤销自己的旧设备只让该旧 Cookie 401 而当前 Cookie 不变；`revoke-others` 只影响当前用户的其他会话、保留当前会话有效且不受其他用户会话影响；改密的空/短/相同/确认与错误当前密码校验、失败与登录共用按用户名锁定、成功后旧 Cookie 和旧密码失效、新密码可登录并在响应/列表中无令牌或哈希；五次失败改密的共享锁定与成功登录清理、另一个用户名不被锁；最后真实建立终端后由另一登录会话撤销其认证会话，收到 `auth_session_revoked`、`reason:session_revoked` 帧并关闭（4003），审计写 `workspace_synced:true`。
 
+### 2.15 三项 API Key 生命周期集成回归（v4.12 新增）
+
+`pnpm test:api-key-lifecycle`（`tests/api-key-lifecycle.test.ts`）用隔离临时 SQLite、随机端口和无效 provider key 启动真实 HTTP 进程，不调用付费模型，也不触碰生产数据。三项按顺序核对：创建默认永不过期、名称缺省与 `yc_live_` + 48 位十六进制格式、prefix 长度 14 / last4、非法 `expires_in_days` 的 400 且无插入、未认证 401；Bearer 鉴权成功更新 `last_used_at`、30 天与 365 天期限、省略期限轮换保留绝对到期时刻（包括已到期）、显式给出天数则从当前时刻重算、null 清空；非法轮换天数不提前撤销旧 Key、未知 id 的轮换 404、撤销后旧 token 401 且再次轮换 404；最后把到期时间强行设为过去：旧 key 401 且不推迟 `last_used_at`，元数据仍列出到期行，当前 owner Cookie 可把过期 key 轮换为有效新 key，已过期 Key 的省略期限轮换仍保留过去的时间，再次轮换仍无效。夹具用 `new DatabaseSync` 开临时库并只改写 `expires_at`；没有第二工作区的 API Key 跨租户负向用例，不能把本项读成跨租户穷尽证明。
+
 ### 3.11 v4.10.0 工作区协作：真实 Chrome 两视口与生产只读迁移快照（历史）
 
 2026-12-21 的隔离实测 `.research/qa/qa-v410-collaboration.mjs`（ignored QA harness）驱动真实 server、临时数据目录/端口、闭站姿态与真实 Chrome 1440×900/390×844；[live JSON](../evidence/v4.10.0-collaboration-live.json) `completed:true`、`errors:[]`、**66/66 checks 通过**、16 次截屏，无付费模型调用。路径包括 owner 创建邀请并查看只显示一次的链接、匿名邀请预览及已登录入口、member 只读名册、离开→独立个人工作区、已有账号显式接受、在个人与共享工作区来回切换、owner 升降角色、撤销后 410 与移除后旧会话失效。邀请原文不写入归档；仅保存不可逆 digest，日志/DOM/localStorage/sessionStorage 扫描未发现原文（截图只归档不含链接的弹窗/预览/名册）。首轮发现并修复了共享成员侧栏仍写「所有者 · 独立工作区」的过时文案，最终 typecheck 与 Vite build 通过（1920 modules）；随后真实流程重跑通过。
@@ -142,7 +146,11 @@
 
 生产只读迁移前后快照：[v4.10.0-collaboration-production-before.json](../evidence/v4.10.0-collaboration-production-before.json) 为 v4.9.0、旧 schema 无 invitations、账号/工作区/membership/session 计数 2/2/2/46 均 owner；仅重启自有 launchd 后，[after JSON](../evidence/v4.10.0-collaboration-production-after.json) 显示 v4.10.0 本地与公网 health/ready 200、加固姿态有效、新表 11 列存在且 0 条邀请，账号/工作区/membership/session 保持 2/2/2/46。它只证明生产迁移与上线健康，不向生产写入邀请或进行破坏性实验。
 
-### 3.12 v4.11.0 账号与安全：真实 Chrome 两视口、键盘撤销与 axe（当前）
+### 3.13 v4.12.0 API Key 有效期与轮换：真实 Chrome 两视口与 axe（当前）
+
+本轮隔离真实 server 与 Chrome 的 45/45 项走查覆盖 API Keys 桌面创建、有效期共享 Select（30/90/365/永不过期，自定义菜单的 click 与方向键/Enter/Esc、焦点归还、无原生 select）、一次性明文展示与关闭确认、Bearer 请求更新最近使用、键盘打开的轮换确认、轮换新期限选择、旧 token 立即 401 而新 token 200、永不过期展示、手机布局与仅表格横滚。最终 `violations: []` 的五个状态为桌面列表（passes 24 / incomplete color-contrast 1）、创建期限菜单（26 / 0）、轮换确认弹窗（20 / 1）、手机列表（24 / 6）、手机创建菜单（26 / 2）；**incomplete 不当通过**。本轮未再发现产品缺陷，修改只在 QA 脚本；证据为 8 张 PNG + 1 份脱敏 JSON，详见[验收报告](./acceptance-report.md)、[证据画廊](./evidence-gallery.md) 与 [ADR-0036](../decisions/0036-api-key-lifecycle.md)。这只覆盖本机隔离 Chrome 两视口，不是跨浏览器、读屏认证或生产破坏性实验。
+
+### 3.12 v4.11.0 账号与安全：真实 Chrome 两视口、键盘撤销与 axe（历史）
 
 2026-12-21 的隔离实测 `.research/qa/qa-v411-account.mjs`（ignored QA harness）用临时数据目录、随机端口、closed 注册与无效 key 启真实 server，驱动真实 Chrome 1440×900/390×844；[live JSON](../evidence/v4.11.0-account-security-live.json) `success:true`、**61/61 checks**、运行时/服务器错误与非预期对话框为空，无付费调用、未对生产账号做撤销或改密。真实指针从账号卡进入 `/account`，列表当前会话优先并可切页大小；键盘 Enter 打开撤销弹窗、Esc 关闭并归还触发按钮焦点；单行撤销仅所选旧 Cookie 401，当前 Cookie 不轮换；退出其他设备后仅剩当前行、按钮禁用且仍有效；密码表单空白/过短/不一致及错误当前密码的字段错误与 aria 关联/焦点，成功改密后 Cookie 轮换、其他旧会话及旧密码 401、新密码可登录、字段清空与成功文案；DOM 与会话响应不含令牌原文或哈希。
 

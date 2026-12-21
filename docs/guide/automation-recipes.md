@@ -1,6 +1,6 @@
 # 自动化实战手册：API Key、部署运行与签名 Webhook 消费
 
-> YangCloud v4.2.0 · 2026-12-20 · 从零搭一条可运行的自动化闭环：创建仅属于一个工作区的 API Key、配置一次性或周期部署、用 Node.js 内置 crypto 验证 Webhook，并知道失败怎样观察、开关怎样安全使用。端点与字段全集见 [自动化 API 参考](../reference/api-automation.md) 与 [控制台 API 参考](../reference/console-api.md)。版本与总览见 [README](../README.md)。
+> YangCloud v4.12.0 · 2026-12-21 · 从零搭一条可运行的自动化闭环：创建仅属于一个工作区的 API Key、配置一次性或周期部署、用 Node.js 内置 crypto 验证 Webhook，并知道失败怎样观察、开关怎样安全使用。端点与字段全集见 [自动化 API 参考](../reference/api-automation.md) 与 [控制台 API 参考](../reference/console-api.md)。版本与总览见 [README](../README.md)。
 
 本页示例用 `$BASE`、`$COOKIE`、`$API_KEY` 占位；默认本地地址为 `http://127.0.0.1:4310`。示例会真实创建资源，请只在自建测试工作区运行。**不要把真实 token、Cookie 或 Webhook secret 写进文档、日志或提交到仓库。**
 
@@ -8,7 +8,7 @@
 
 | 积木 | 职责 | 明确不提供 |
 |---|---|---|
-| API Key | 在请求里代表**一个工作区**访问 `/api/console` 与 `/api/v1/cloud` | 细粒度 scope、只读 key、过期时间、在线轮换 |
+| API Key | 在请求里代表**一个工作区**访问 `/api/console` 与 `/api/v1/cloud`；可选到期，可立即轮换 | 细粒度 scope、只读 key、双 Key 宽限期 |
 | Deployment | 保存“用哪个 Agent/Environment、发什么 prompt”，按 `interval_minutes` 周期调度，或手工立即运行 | cron 表达式、时区、失败自动重试、托管函数执行 |
 | Webhook | 业务事件发生时就写入 outbox，由服务进程异步签名 POST 给接收方 | 事件内嵌完整业务对象、自定义 payload、手工重放、签名密钥轮换 |
 | Session | 每次部署运行实际产生的工作会话 | 跨运行共享的对话上下文与工作区 |
@@ -17,12 +17,12 @@
 
 ## 2. 配方一：创建 API Key 并验证调用
 
-API Key 绑定创建者所在的工作区，不跨工作区。创建需要已有登录凭证（控制台 Cookie 或已有有效 API Key）。后续自动化只用新 key：
+API Key 绑定当前工作区，不跨工作区。创建和轮换需要有效控制台 Cookie 或同工作区有效 API Key（已过期或已撤销的 Key 不能认证）。后续自动化只用新 key：
 
 ```bash
 curl -sS -X POST "$BASE/api/console/api-keys" \
   -H "Cookie: $COOKIE" -H "Content-Type: application/json" \
-  -d '{"name":"recon-automation"}'
+  -d '{"name":"recon-automation","expires_in_days":30}'
 ```
 
 返回（HTTP 200；`token` 只在这一响应中出现）：
@@ -35,7 +35,8 @@ curl -sS -X POST "$BASE/api/console/api-keys" \
     "prefix": "yc_live_ab12cd",
     "last4": "9f3e",
     "created_at": "2026-12-20T02:00:00.000Z",
-    "last_used_at": null
+    "last_used_at": null,
+    "expires_at": "2027-01-19T02:00:00.000Z"
   },
   "token": "yc_live_<REDACTED>"
 }
@@ -46,6 +47,7 @@ curl -sS -X POST "$BASE/api/console/api-keys" \
 | `data.id` | 之后停用 key 用；删除后不能复用 |
 | `data.prefix` / `last4` | 便于在列表里认出是哪把 key；不能用来认证 |
 | `data.last_used_at` | 最近一次成功认证的时间；仅作线索，不证明某次业务成功 |
+| `data.expires_at` | UTC ISO 到期时间；`null` 表示永不过期。创建省略 `expires_in_days` 或传 `null` 时永不过期；界面默认选 90 天，可选 30/90/365 天或永不过期 |
 | `token` | `yc_live_` 加 48 位十六进制随机串；只返回这一次，数据库只保存哈希 |
 
 把 token 直接放进受控的密钥存储或进程环境变量，不要打印它：
@@ -56,7 +58,7 @@ export BASE='http://127.0.0.1:4310'
 curl -sS "$BASE/api/v1/cloud/models" -H "Authorization: Bearer $API_KEY"
 ```
 
-认证支持 `Authorization: Bearer <key>`，也可用 `x-api-key`；服务端会优先用 key 而不是 Cookie。写请求若带 `Origin`，非同源会被 403 `cross_origin_forbidden` 拒绝。缺凭据或 key 已删时返回 401。
+认证支持 `Authorization: Bearer <key>`，也可用 `x-api-key`；服务端会优先用 key 而不是 Cookie。写请求若带 `Origin`，非同源会被 403 `cross_origin_forbidden` 拒绝。缺凭据、key 已删或已过期时返回 401。
 
 **“scoped” 的真实边界：** key 只在工作区层面隔离——它不能访问别的工作区，但本版本没有按接口、只读/读写、模型或资源的 scope。拿到 key 的持有者可以调用该工作区允许的 Cloud API 与 `/api/console` 管理路由（实现只为 API Key 认证设置 `role: "api_key"`，没有逐路由角色拦截）。因此把它交给可信的自动化服务，按完整工作区凭据保管；不要放进 Agent 的提示词、Session 的 `environment_variables` 或沙箱内的工具环境。
 
@@ -69,9 +71,22 @@ curl -sS -X DELETE "$BASE/api/console/api-keys/$KEY_ID" \
   -H "Authorization: Bearer $API_KEY"
 ```
 
-列表响应是 `{data: [...], pagination: {page, page_size, total, total_pages, has_previous, has_next}}`（默认每页 10，最大 100；这里 `page` 是从 1 开始，和 Cloud API 的 offset 分页不同）。列表**不会**再给 token。删除响应 `{"id":"key_example","deleted":true}`；删除当前正在用的 key 后下一次请求即 401。没有改名、过期、scope 或轮换接口；也没有“撤销某把旧 key 的同时自动发新 key”的操作。
+列表响应是 `{data: [...], pagination: {page, page_size, total, total_pages, has_previous, has_next}}`（默认每页 10，最大 100；这里 `page` 从 1 开始，和 Cloud API 的 offset 分页不同），每项含 `expires_at`（UTC ISO 时间，`null` 为永不过期）。列表**不会**再给 token。创建可带 `expires_in_days`：1–365 的整数，或 `null`/省略永不过期；非法值 400 `invalid_expires_in_days`。过期 Key 的请求 401，过期行仍留在列表里，可撤销或轮换。删除响应 `{"id":"key_example","deleted":true}`；删除当前正在用的 key 后下一次请求即 401。仍未提供改名、scope、配额、到期提醒或双 Key 宽限期。
 
-**安全轮换步骤：** 新建一把起不同 `name` 的 key → 把新 token 部署到消费方并做一次只读调用确认（可看 `last_used_at`）→ 确认旧服务已切换 → 删除旧 `KEY_ID`。回滚策略是保留旧 key 直到切换验证完成；多把 key 名称可以重复，靠 `id`/`last4` 区分。若怀疑泄露，跳过“等旧服务切换”，立即删除泄露 key 并排查请求日志。
+显式轮换用 `POST /api/console/api-keys/$KEY_ID/rotate`：
+
+```bash
+curl -sS -X POST "$BASE/api/console/api-keys/$KEY_ID/rotate" \
+  -H "Authorization: Bearer $API_KEY" -H "Content-Type: application/json" \
+  -d '{"expires_in_days":null}'
+```
+
+响应 `{data, token, rotated_from}`：`data` 是新 id 的同名元数据，`token` 是新明文（仅此一次），`rotated_from` 是旧 id。服务端在同一事务删除旧行并插入新行，旧 Key 随即 401，**没有宽限期**，旧 id 不能再轮换。省略天数会保留原绝对到期时刻（已过期 Key 换出来仍过期），`null` 清为永不过期，1–365 从本次轮换时刻重算；非法天数 400 且不撤销旧 Key；未知 id 404 `api_key_not_found`。
+
+两条切换路径：
+
+- **先用并行新 Key 平滑切换。** 不调用 rotate，另建一把不同 `name` 的新 Key（名称允许重复，靠 `id`/`last4` 区分），把它部署到消费方并验证（可看 `last_used_at`），确认全部切换后再 DELETE 旧 `id`。期间两把 Key 都有效，便于回滚；若怀疑泄露，立即删除泄露 Key，不等切换。
+- **用显式 rotate 立即替换。** 适合能同步更新单个密钥存储或消费方配置的场景；成功后必须马上换成新 token，旧 token 无法恢复，没有“保留旧 Key 验证新 Key”的宽限。多个脚本或节点无法原子换密时，用前一种并行方法，而不是把 rotate 当作可回滚步骤。
 
 ## 3. 配方二：一次性运行与周期调度
 

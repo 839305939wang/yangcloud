@@ -1,6 +1,6 @@
 {
   "name": "yangcloud",
-  "version": "4.11.0",
+  "version": "4.12.0",
   "private": true,
   "type": "module",
   "description": "YangCloud — a local-first managed cloud agents platform",
@@ -16,6 +16,7 @@
     "test:lifecycle": "tsx tests/sandbox-lifecycle.test.ts",
     "test:collaboration": "tsx tests/collaboration.test.ts",
     "test:account-security": "tsx tests/account-security.test.ts",
+    "test:api-key-lifecycle": "tsx tests/api-key-lifecycle.test.ts",
     "test:media": "tsx tests/media.test.ts",
     "test:terminal": "tsx tests/terminal.test.ts",
     "test:remote": "tsx tests/remote-access.test.ts",
@@ -25,7 +26,7 @@
     "test:architecture": "tsx tests/architecture.test.ts",
     "sandbox": "bash sandbox/build.sh",
     "arch": "node scripts/check-architecture.mjs",
-    "verify": "pnpm typecheck && pnpm test && pnpm test:runtime && pnpm test:lifecycle && pnpm test:collaboration && pnpm test:account-security && pnpm test:media && pnpm test:terminal && pnpm test:remote && pnpm test:frp && pnpm test:local-boot && pnpm test:prompt && pnpm test:draft && pnpm test:architecture && pnpm arch && pnpm build",
+    "verify": "pnpm typecheck && pnpm test && pnpm test:runtime && pnpm test:lifecycle && pnpm test:collaboration && pnpm test:account-security && pnpm test:api-key-lifecycle && pnpm test:media && pnpm test:terminal && pnpm test:remote && pnpm test:frp && pnpm test:local-boot && pnpm test:prompt && pnpm test:draft && pnpm test:architecture && pnpm arch && pnpm build",
     "docs:diagrams": "node scripts/render-docs-diagrams.mjs",
     "docs:check": "node scripts/check-docs.mjs",
     "test:local-boot": "tsx tests/local-boot.test.ts"

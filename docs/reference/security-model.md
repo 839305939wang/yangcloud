@@ -2,6 +2,8 @@
 
 > **v4.11.0 账号安全补充**：已登录用户可在 `/account` 自助查看自己有效登录会话的元数据并对旧会话逐个撤销或一次退出其他所有设备；列表只属于当前用户，不返回令牌或哈希。密码更新必须验证当前密码（与登录共用按用户名 5 次失败锁 5 分钟）、校验新密码长度且不得与当前相同；成功时同事务写入新 scrypt 哈希、撤销该用户全部旧会话并给当前浏览器换发同工作区 Cookie，旧密码与旧会话失效。撤销会关闭本进程匹配到该认证会话 id 的沙箱终端；这只是服端关闭回执与审计，不证明远端浏览器立刻反应。IP 与 User-Agent 是可伪造/共享线索，不是设备证明。仍无忘记密码/邮件恢复、管理员代改、MFA/SSO 或登录审计导出；API Key 是工作区级凭据，不随个人会话撤销或改密自动吊销。详见 [ADR-0035](../decisions/0035-account-sessions-password.md) 与[账号安全架构](../architecture/account-security.md)。
 >
+> **v4.12.0 API Key 生命周期补充**：新建 API Key 可选 30/90/365 天到期或永不过期，API 以整数 1–365 的 `expires_in_days` 表示，null 或省略即永不过期；旧库既有 NULL 期限保持永不过期，不因升级强制失效。鉴权时服务端拒绝格式异常或已到期密钥并返回 401，只有成功鉴权才更新 `last_used_at`。轮换在同一事务删除旧行并创建同名新 Key，旧明文立即 401；响应一次返回新明文，DB 仍仅存摘要。轮换省略期限沿用原绝对到期时刻（已过期者仍过期），null 清空，显式天数从轮换时刻重算；非法天数 400 且不撤销旧 Key。没有双 Key 宽限期、编辑既有到期时间、自动清理、到期通知或 scope。矩阵与证据见 [ADR-0036](../decisions/0036-api-key-lifecycle.md) 与[API Key 生命周期架构](../architecture/api-key-lifecycle.md)。
+
 > **v4.10.0 工作区协作补充**：登录 Cookie 绑定一个工作区与用户；`resolveSession` 每次从实时 `workspace_members` 读取角色，没有 membership 就撤销该会话，不再默认 `member`。owner 可创建 7 天有效、一次性、可撤销、只存 SHA-256 的邀请（原文只在 URL 片段与创建响应显示一次），调整角色、移除成员；member 只读名册并可离开。不能降级/移除/让最后一位 owner 离开，移出或离开会撤销该成员在本工作区的登录会话并关闭其终端；零 membership 的账号得到独立个人工作区。切换工作区会换新 Cookie 并撤销旧会话。管理写入要求同源的控制台登录会话，工作区级 API Key 不能管理成员或邀请，也不因成员被移除而自动吊销。**这是 owner/member 工作区级授权，不是资源级 RBAC、企业身份治理或匿名共享。**
 >
 > **v4.7.0 登录期补充**：macOS 当前用户图形登录期的 Docker/本地 YangCloud/FRP 自我恢复与只读 doctor 见 [本地登录自启动与自检](../operations/local-autostart.md) 和 [ADR-0031](../decisions/0031-local-login-bootstrap.md)。它只启动自有标签/同用户服务并检查本地/公网健康及 hardening，不扩权到 root 持久守护、不停止 Docker、不绕过 TCC/SIP；运行工程迁到非受保护 canonical `~/YangCloud/yangcloud`，原桌面路径仅符号链接。这不是新网络入口、MFA/WAF 或安全审计，公网暴露责任和秘钥仍沿 v4.6.0 的 Caddy/frps 路径。
@@ -39,7 +41,7 @@ v2.9.0 的终端是面向**已登录且拥有对应会话/工作区**的受控�
 |---|---|---|---|
 | 用户名+密码 | 浏览器使用者 | 密码用 Node `scryptSync`+每用户独立随机盐，64 字节输出，格式 `scrypt$salt$hash`；比较用 `timingSafeEqual` | 登录成功发 cookie；空密码/过短被拒；没有明文密码记录 |
 | `yc_session` Cookie | 登录会话 | DB `auth_sessions` 只存 token 的 SHA-256，明文只在 Set-Cookie | `HttpOnly`、`SameSite=Lax`、`Path=/`、Max-Age 30 天；HTTPS 入口用 `YANGCLOUD_COOKIE_SECURE=1`（`start:remote` 默认）加 Secure；图标、脚本读不到 |
-| API key `yc_live_…` | 自动化 / SDK | 创建响应一次性返回明文；DB `api_keys` 存 SHA-256、prefix/last4；可撤 | `Authorization: Bearer` 或 `x-api-key`；撤销后该 key 请求 401；与其他用户/工作区隔离 |
+| API key `yc_live_…` | 自动化 / SDK、已认证的密钥管理调用 | 创建响应一次性返回明文；DB `api_keys` 存 SHA-256、prefix/last4；`expires_at` 为 NULL 或未来时间才有效，成功鉴权更新 last_used_at；可撤销或显式轮换，旧 Key 立即失效 | `Authorization: Bearer` 或 `x-api-key`；无效、已撤销、格式异常或到期返回 401；轮换/撤销按工作区隔离，不能登录浏览器终端 |
 | 模型供应商 key | 宿主控制面 / Model Gateway 进程 | 宿主环境变量 / 本机凭据文件；只读调用 provider | 不进入前端 bundle、API、日志或沙箱；容器只拿短期 capability；改了要重启 |
 | 图片附件原件（v2.8） | 上传者所在工作区 | 宿主 `data/attachments/<workspace>/<file_id>.bin`（0600）+ SQLite `attachments` 元数据 | 非凭据但属租户业务数据；GET/事件引用按 workspace_id 404 隔离；可含隐私，不自动加密/内容审查/GC；备份视为用户数据 |
 | Model Gateway capability | 本轮容器内可信 Runtime | 宿主内存签发，仅经私有 stdin init 协议发送；随机 32-byte hex，按 turn 限模型/次数/有效期 | 不能读取宿主文件或列出 key；只授权向宿主 Gateway 代理指定 provider model，结束/取消即 revoke；不是用户身份凭据，不写仓库/日志 |
@@ -57,7 +59,7 @@ Cookie 的 `SameSite=Lax` 降低跨站请求伪造面；另有一个写请求门
 3. 事件 appended 和 usage ledger 留 `workspace_id`；观测的 `/api/console/observability/logs` 只返回归属当前 workspace 的条目。匿名请求（如错误的 login）没有 workspace 归属，不会在别人的日志列表显示。所有聚合（dashboard、usage、observability overview）同样以当前 workspace 聚合。
 4. 写请求在创建资源时，环境等依赖也查询当前 workspace，不能拿别人 workspace 的 `environment_id` 曲线创建自己的 Session。契约测试有“第二 owner 的隔离工作区”场景：自有资源互不可见，跨租户读/改/文件/事件 404，usage/dashboard 只统计自己的数据。
 
-**不做的边界**：这不是 Postgres 的 row-level-security；依赖应用查询层纪律（`scripts/check-architecture.mjs` 做的是静态结构守卫，不是语义证明）。单个进程管理员可以读 SQLite 全库与日志文件；拥有本机管理员权限的人不受应用认证边界约束。没有字段级加密、密钥轮换管理、第三方安全审计或渗透测试。
+**不做的边界**：这不是 Postgres 的 row-level-security；依赖应用查询层纪律（`scripts/check-architecture.mjs` 做的是静态结构守卫，不是语义证明）。单个进程管理员可以读 SQLite 全库与日志文件；拥有本机管理员权限的人不受应用认证边界约束。没有字段级加密、外部 provider 密钥/KMS 的自动轮换、第三方安全审计或渗透测试；v4.12 的 API Key 轮换是显式一次性代换，不是宽限期双 Key。
 
 ## 4. 输入、文件与沙箱边界
 

@@ -63,6 +63,12 @@ export function resolveSession(req: { headers: { cookie?: string } }): ConsoleSe
   return row;
 }
 
+export function apiKeyNotExpired(expiresAt: string | null | undefined, at = Date.now()): boolean {
+  if (expiresAt === null || expiresAt === undefined) return true;
+  const expiry = Date.parse(expiresAt);
+  return Number.isFinite(expiry) && expiry > at;
+}
+
 function bearer(req: express.Request): string | null {
   const h = String(req.headers.authorization || '');
   const m = h.match(/^Bearer\s+(.+)$/i);
@@ -76,8 +82,8 @@ export function telemetryPrincipalForRequest(req: express.Request): { workspaceI
   try {
     const token = bearer(req);
     if (token && token.length <= 500) {
-      const key = get<any>('SELECT workspace_id FROM api_keys WHERE token_hash = ?', hashToken(token));
-      if (key) return { workspaceId: key.workspace_id, actor: 'api_key' };
+      const key = get<any>('SELECT workspace_id, expires_at FROM api_keys WHERE token_hash = ?', hashToken(token));
+      if (key && apiKeyNotExpired(key.expires_at)) return { workspaceId: key.workspace_id, actor: 'api_key' };
     }
     const cookie = authTokenFromRequest(req);
     if (!cookie || cookie.length > 500) return null;
@@ -91,10 +97,13 @@ export function authenticate(req: express.Request, res: express.Response, next: 
   try {
     const token = bearer(req);
     if (token) {
-      const row = get<any>('SELECT id, workspace_id, name FROM api_keys WHERE token_hash = ?', hashToken(token));
-      if (row) {
+      const row = get<any>('SELECT id, workspace_id, name, expires_at FROM api_keys WHERE token_hash = ?', hashToken(token));
+      if (row && apiKeyNotExpired(row.expires_at)) {
+        const ts = now();
+        // Conditional touch closes the gap between the expiry read and key use (and drops a concurrently rotated row).
+        const used = run('UPDATE api_keys SET last_used_at = ? WHERE id = ? AND (expires_at IS NULL OR expires_at > ?)', ts, row.id, ts);
+        if (used.changes !== 1) throw new AppError(401, 'API Key 已过期或已轮换，请使用新的 API Key。', { type: 'authentication_error', code: 'api_key_inactive' });
         res.locals.telemetryWorkspaceId = row.workspace_id; res.locals.telemetryActor = 'api_key';
-        run('UPDATE api_keys SET last_used_at = ? WHERE id = ?', now(), row.id);
         runWithContext({ workspaceId: row.workspace_id, userId: null, role: 'api_key', auth: 'api_key', sessionId: null }, () => next());
         return;
       }

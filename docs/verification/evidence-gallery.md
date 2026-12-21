@@ -1,12 +1,30 @@
 # 证据图库
 
-> 2026-12-21 · v4.11.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-21 · v4.12.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **175 件原始证据 = 68 PNG + 52 JPEG + 55 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **184 件原始证据 = 76 PNG + 52 JPEG + 56 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.11.0 账号与安全：登录设备管理、选择性撤销与密码更新（当前，9 PNG + 1 JSON）
+## v4.12.0 API Key 有效期与轮换：共享 Select、到期状态与一次性新密钥（当前，8 PNG + 1 JSON）
+
+API Key 原本只能创建、列表和撤销，不能设置到期时间，也不能用轮换代替删除重建。此版为 `/api-keys` 增加有效期列与自绘 Select，新建可选 30/90/365 天（界面默认 90 天）或永不过期；轮换先说明旧 Key 立即 401、不可撤回，再生成同名新 id/token。设计见 [ADR-0036](../decisions/0036-api-key-lifecycle.md) 与[API Key 生命周期架构](../architecture/api-key-lifecycle.md)，验收汇总见[验收报告](./acceptance-report.md)。
+
+| 证据 | 实际验收与边界 |
+|---|---|
+| [隔离 live JSON](../evidence/v4.12.0-api-key-lifecycle-live.json) | 临时数据目录、随机端口、closed 注册、无效 provider Key 与真实 Chrome 1440×900/390×844：**45/45 checks、`success:true`、runtime/server errors 空**，无付费模型与生产写入。覆盖创建/轮换时效选择、键盘 ArrowDown/Enter 与 Esc、空名称校验、默认 90 天、一次性新 Key 展示与关闭确认、DOM 不留两次明文、旧 token 立即 401/新 token 200、列表不返回哈希或完整 token、过期/永不过期显示、手机布局与五个 axe 摘要。摘要只保存检查标签、布尔或计数。 |
+| [API Keys 初始列表 · 桌面 1440×900](../evidence/v4.12.0-api-keys-desktop.png) | 隔离实例首个 Key 创建后的页面：有效期列、掩码、创建时间、「已创建的密钥」及分页；此图早于后面的轮换，仍显示原 30 天到期日期。 |
+| [创建 API Key 的期限菜单 · 桌面](../evidence/v4.12.0-api-keys-create-expiry-menu.png) | 创建 Modal 打开自绘 Select，含 30 天、推荐 90 天、365 天、永不过期及各自说明；实际键盘提交值与列表的到期日期由 live JSON 同时断言。 |
+| [轮换确认弹窗 · 桌面](../evidence/v4.12.0-api-keys-rotate-dialog.png) | 从行内轮换进入：原名、掩码、旧脚本将 401、轮换不可撤回、默认 90 天期限选择及提示，确认前未生成新凭据。 |
+| [轮换后的有效期菜单 · 桌面](../evidence/v4.12.0-api-keys-rotate-expiry-menu.png) | 轮换弹窗中的同一共享自绘 Select，可选择显式新期限或永不过期；本轮真实选择永不过期后提交。 |
+| [轮换完成后的列表 · 桌面](../evidence/v4.12.0-api-keys-desktop-rotated.png) | 重载后的同名行与「永不过期」：live JSON 证明此前后新 token 不相等，旧 id 行不存在、旧 token 立即 401 而新 token 200。 |
+| [API Keys · 手机 390×844](../evidence/v4.12.0-api-keys-mobile.png) | 最终构建手机视口首屏：标题、说明、按钮与资源指引可读，无外层横向溢出；不是 iOS/Android 真机。 |
+| [API Keys 的横向滚动表格 · 手机](../evidence/v4.12.0-api-keys-mobile-table.png) | 手机端的表格在自身可聚焦区域横滚，保留密钥掩码、有效期与其他列；页面外层不被撑宽。 |
+| [手机创建期限菜单 · 390×844](../evidence/v4.12.0-api-keys-mobile-expiry-menu.png) | 真实键盘与指针打开的自绘菜单在手机对话框内完整展示四个选项与说明、无裁切，关闭层语义和滚动容器经过机械断言。 |
+
+以上 **5 个 axe 状态 violations 均为空**：桌面初始、桌面轮换弹窗、桌面创建菜单、手机初始、手机创建菜单的 passes 分别为 24/20/26/24/26；color-contrast incomplete 分别为 1/1/0/6/2 节点，未人工判定，**不当通过**。8 张 PNG 来自最终构建的真实 Chrome 两视口；产出 live JSON 的完整自动门槛为 184 项 via `pnpm verify`，未改生产 API Key。
+
+## v4.11.0 账号与安全：登录设备管理、选择性撤销与密码更新（历史，9 PNG + 1 JSON）
 
 `/account` 把已存在的登录会话元数据做成受当前登录 Cookie 保护的自助列表：当前设备优先，每页可选 5/10/20，能撤销一条旧会话或全部其他会话而不轮换当前 Cookie；撤销后的旧令牌立即不能认证，并尝试关闭同一认证会话已打开的沙箱终端。改密凭当前密码，成功后轮换当前 Cookie、撤销全部旧会话，旧密码与旧设备失效而当前浏览器继续登录。验证由隔离临时实例与真实 Chrome 完成，页面未展示或归档密码、Cookie、令牌与哈希。设计见 [ADR-0035](../decisions/0035-account-sessions-password.md) 与[账号安全架构](../architecture/account-security.md)，结果汇总见[验收报告](./acceptance-report.md)。
 

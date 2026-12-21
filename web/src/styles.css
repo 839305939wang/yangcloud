@@ -896,7 +896,7 @@ details[open] > .tool-summary > .tool-chevron { transform: rotate(180deg); }
 .keys-endpoint-card .code-block { padding: 10px 12px; font-size: 10.4px; overflow-wrap: anywhere; white-space: pre-wrap; }
 .keys-endpoint-meta { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 9px; }
 .keys-table-card, .keys-sample-card { padding: 16px 18px; margin-bottom: 13px; }
-.keys-table { min-width: 690px; }
+.keys-table { min-width: 930px; }
 .keys-sample-card p { font-size: 11.5px; color: #676767; line-height: 1.7; margin: 0 0 9px; }
 .keys-sample-card p code { font-size: 10.5px; background: #f2f3ed; border-radius: 4px; padding: 1px 4px; }
 .key-name { display: flex; align-items: center; gap: 6px; font-weight: 575; }
@@ -2798,4 +2798,26 @@ body.modal-open { overflow: hidden; }
   .account-password-tip { flex: 1 1 100%; }
   .account-password-foot .btn { width: 100%; min-height: 44px; }
   .account-advice { padding-bottom: 20px; }
+}
+
+
+/* v4.12 API Key expiry and rotation */
+.key-expiry-field { margin-top: 15px; }
+.key-expiry-field .field-hint { max-width: 520px; }
+.key-expiry-cell { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.key-expiry-date { color: #5d675f; font-size: 11px; line-height: 1.45; white-space: nowrap; }
+.key-expiry-date.is-expired { color: var(--red); }
+.key-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.key-actions .btn { min-height: 34px; padding-left: 10px; padding-right: 10px; }
+.key-actions .icon-btn { width: 34px; height: 34px; }
+.key-token-expiry { display: flex; align-items: flex-start; gap: 7px; margin: 0 0 10px; font-size: 11.5px; line-height: 1.65; color: #3e4f44; }
+.key-token-expiry svg { flex: 0 0 auto; margin-top: 2px; color: var(--accent); }
+.key-token-expiry b { font-weight: 650; color: #1f3428; }
+.modal-sm .key-expiry-field { margin-top: 16px; }
+.modal-sm .confirm-text code { font-size: 11px; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .key-actions { gap: 5px; }
+  .key-actions .btn, .key-actions .icon-btn { min-height: 44px; }
+  .key-actions .icon-btn { width: 44px; }
+  .key-expiry-field .yselect-trigger { min-height: 44px; }
 }

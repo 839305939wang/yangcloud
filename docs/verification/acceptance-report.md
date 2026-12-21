@@ -1,9 +1,23 @@
 
-# 验收报告：v4.11.0 账号与安全 + v4.10.0 及更早版本历史记录
+# 验收报告：v4.12.0 API Key 生命周期 + v4.11.0 及更早版本历史记录
 
-> 最新事实：2026-12-21（Asia/Shanghai）· YangCloud **v4.11.0** · [文档中心](../README.md) · [ADR-0035](../decisions/0035-account-sessions-password.md) · [账号安全架构](../architecture/account-security.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部记录 v4.11.0 的登录设备管理、选择性撤销与密码更新；v4.10.0 的工作区协作、v4.9.0 的 Credits 核对及其余版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
+> 最新事实：2026-12-21（Asia/Shanghai）· YangCloud **v4.12.0** · [文档中心](../README.md) · [ADR-0036](../decisions/0036-api-key-lifecycle.md) · [API Key 生命周期架构](../architecture/api-key-lifecycle.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部记录 v4.12.0 的 API Key 可选有效期、到期认证与即时代换；v4.11.0 的账号与安全、v4.10.0 的工作区协作及其余版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.11.0 账号与安全：登录设备管理、选择性撤销与密码更新（当前）
+## 0. v4.12.0 API Key 有效期与轮换（当前）
+
+**这一版让工作区级 API Key 从「创建后长期有效、只能撤销重建」变成可设期限且能即时代换的凭据。** `/api-keys` 新增有效期列与共享自绘 Select：创建默认选择 90 天，可选 30 天、365 天或永不过期；轮换弹窗也可重新选择期限，先说明旧脚本将 401、旧凭据立即失效，再确认换发同名新 id 与新 token。服务端 `api_keys.expires_at` 为可空 UTC 时间；省略创建天数或传 `null` 永不过期，非空须为可解析且严格晚于当前时刻，到期或畸形值拒绝认证。成功认证才用带有效期条件更新最近使用时间。显式轮换在事务内删除旧行、插入同名新行；省略 `expires_in_days` 继承绝对到期时刻，`null` 清除期限，1–365 整数从本次重算。新明文只展示一次、旧行不可恢复，不提供宽限双 Key 或历史。见 [ADR-0036](../decisions/0036-api-key-lifecycle.md) 与 [API Key 生命周期架构](../architecture/api-key-lifecycle.md)。
+
+| 验证项 | 已观察结果 | 证据/说明 |
+|---|---|---|
+| 自动门槛与最终构建 | `pnpm verify` exit 0：**184 项通过** = Contract 30 + Architecture 7 + Skill 9 + Runtime 15 + Lifecycle 5 + Collaboration 9 + Account Security 7 + **API Key Lifecycle 3（新增）** + Media 5 + Terminal 2 + Remote 1 + FRP 32 + LocalBoot 40 + Prompt 9 + Draft 10；`pnpm arch` **142 模块 / 142 节点 / 0 本地环 / 0 分层违规**。严格类型检查与 Vite 6.4.6 生产构建通过（1921 modules；仅既有大 chunk 警告） | [测试策略 §2.15、§3.13](./test-strategy.md)、[新增测试](../../tests/api-key-lifecycle.test.ts)；真实隔离子进程、随机端口与临时 SQLite，无效 provider Key，不调用付费模型或生产资源 |
+| API Key 有效期与轮换契约 | `pnpm test:api-key-lifecycle` **3/3 通过**。覆盖首次 owner 建立、空列表、省略/显式 null 永不过期、旧 `NULL` 兼容与 1–365 边界非法输入不落行、匿名创建 401、Bearer 成功更新最近使用；创建 30 天写 UTC 绝对时间、省略期限的轮换保留原绝对时间、显式 365 天从本次重算、显式 null 清除；旧 id/旧 token 立即失效、无效轮换不撤销旧行、未知 id 404、撤销后旧 token 401。用临时库强制到期后 401 为错误信封且不回显 token、过期行保留、`last_used_at` 不推进，可由 owner 选择显式期限轮换；继承已过期绝对期限的新 Key 继续 401。 | [测试文件](../../tests/api-key-lifecycle.test.ts)、[ADR-0036](../decisions/0036-api-key-lifecycle.md)、[控制台 API §6](../reference/console-api.md#6-api-key-管理)；未单独建第二工作区验证跨租户 404，也未以自动断言证明精确相等边界或畸形已存日期 |
+| 真实 Chrome 两视口 | 临时数据目录/随机端口/closed 注册/无效 provider Key 的真实服务与真实 Chrome 1440×900、390×844：**45/45 checks、`success:true`、运行时与服务器错误为空**。真实创建和轮换对话框用共享 Select 选择期限、键盘 ArrowDown/Enter 提交、Esc 只关当前层并归还焦点；空名校验、默认 90 天、明确到期提示；新 token 只在一次性 Modal 显示，关闭后 DOM 两份 token 都不在；旧 token 立即 401、新 token 200，API 不返回完整 token 或哈希；列表显示有效/过期/永不过期与掩码，过期行仍可操作；手机菜单不截文案、只有主表格自身横滚。未修改生产 API Key，无付费模型调用。 | [隔离 live JSON](../evidence/v4.12.0-api-key-lifecycle-live.json)、[证据图库](./evidence-gallery.md)；只代表此 Chrome 两视口，不等于跨浏览器或全读屏认证 |
+| 可访问性与五项 axe | 最终五个真实状态 `violations:[]`：桌面列表 **passes 24 / color-contrast incomplete 1**、桌面轮换确认 **20 / 1**、桌面创建期限菜单 **26 / 0**、手机列表 **24 / 6**、手机创建期限菜单 **26 / 2**。**incomplete 不当通过**。已人工查看桌面初始/菜单/轮换弹窗、手机列表/创建菜单等截图；无原生 select，菜单/对话框可与键盘指针协作，手机控件目标可用。 | [live JSON 的 axe 字段](../evidence/v4.12.0-api-key-lifecycle-live.json)、[图库 v4.12.0 表](./evidence-gallery.md)、[ADR-0036](../decisions/0036-api-key-lifecycle.md) |
+| 改动范围与证据计数 | `api_keys` 仅新增可空 `expires_at`，由 `ensureColumn` 自动迁移且既有 NULL 不失效；无新依赖、环境变量、模型或计费改动。新增 `POST /api/console/api-keys/:id/rotate`，创建/列表 DTO 增加到期字段；共享 Select 支持 `aria-describedby` 透传；`/api-keys` 增加有效期列、期限选择和一次性轮换展示，仍为 21 路由。v4.12.0 新增 **9 份原始证据 = 8 PNG + 1 JSON**；累计 **184 原始 = 76 PNG + 52 JPEG + 56 JSON**（连同 README 共 185）。 | [证据目录](../evidence/README.md)、[测试策略](./test-strategy.md)、[用户指南](../guide/user-guide.md)、[部署与升级](../operations/deployment-and-upgrade.md) |
+
+**边界**：到期与轮换是工作区级编程凭据的时间/秘密管理，不是权限 scope、用户账单或撤销体系。旧 Key 为 NULL 保持永不过期；没有后台自动续期、通知、到期前提醒、宽限双 Key、已撤销记录的历史审计页面或修改既有名称/期限的独立接口。到期状态列按浏览器时钟显示，认证以服务器时间为准；完整新 token 只在当次响应与一次性展示中出现，离开后不能恢复，不能凭旧 token 自助恢复。已有 Key 的创建/管理权限与跨租户边界沿用现状，未新增 RBAC。
+
+## 0. v4.11.0 账号与安全：登录设备管理、选择性撤销与密码更新（历史）
 
 **本轮把已有数据库登录会话变成用户能看见、能收尾的账号入口。** `/account`（「账号与安全」）只列当前登录用户自己有效的会话，当前会话优先、每页 5/10/20 条；显示从 User-Agent 解析的设备、原始 UA 明细、IP、工作区角色、登录/最近活动/到期时间，不返回或展示令牌/哈希。可以撤销单个旧会话，或退出其他所有设备：服务端立即撤销所选令牌，当前 Cookie 不轮换；同一认证会话 id 已打开的沙箱终端也会尝试关闭（`auth_session_revoked`，关闭原因区分 logout、session_revoked、password_changed、workspace_switched）。改密必须验证当前密码，新密码 8–200 且不得与当前相同；与登录共享按用户名 5 次失败锁 5 分钟的限速，成功后在同一事务写入新 scrypt 哈希、撤销全部旧会话并给当前浏览器换发同工作区的 Cookie，旧密码与旧会话失效而当前浏览器保持登录。无忘记密码/邮件恢复、管理员代改、MFA/SSO 或经过验证的设备身份；IP/UA 只是可伪造或共享的线索。设计与边界见 [ADR-0035](../decisions/0035-account-sessions-password.md) 和[账号安全架构](../architecture/account-security.md)。
 

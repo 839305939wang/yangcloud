@@ -1,8 +1,10 @@
 # 文档归档与校验报告
 
-> 2026-12-20 · v2.2.0 文档归档基线，另有后续补录至 v4.11.0 · 相关：[文档中心](../README.md) · [验收报告](../verification/acceptance-report.md) · [编写约定](../AUTHORING.md)
+> 2026-12-20 · v2.2.0 文档归档基线，另有后续补录至 v4.12.0 · 相关：[文档中心](../README.md) · [验收报告](../verification/acceptance-report.md) · [编写约定](../AUTHORING.md)
 
-> **v4.11.0 补录（2026-12-21，最新）**：账号与安全新增 [ADR-0035](../decisions/0035-account-sessions-password.md)、[账号安全架构](../architecture/account-security.md)、可自助分页查看/撤销登录会话与验证当前密码的改密界面，以及 7 项真实隔离账号安全集成（含最后一项真实 Docker PTY 终端撤销），纳入 `pnpm test:account-security`。最终 `pnpm verify` exit 0：严格 TypeScript、**181 项通过**（Contract 30 + Skill 9 + Runtime 15 + Lifecycle 5 + Collaboration 9 + AccountSecurity 7 + Media 5 + Terminal 2 + Remote 1 + FRP 32 + LocalBoot 40 + Prompt 9 + Draft 10 + Architecture 7），142 TS/TSX 模块/142 节点/0 环/0 违规，Vite 6.4.6 1921 modules。隔离真实 Chrome 两视口 61/61 项检查；发现手机账号动作按钮 42px 后修正，最终 44px；3 次 axe violations 为空，color-contrast incomplete 14/1/18 不当通过。证据目录累计 **175 原始 = 68 PNG + 52 JPEG + 55 JSON**（另 README 共 176），本轮新增 9 PNG + 1 JSON。改密轮换当前 Cookie、撤销全部旧会话，旧密码与令牌失效；撤销仅影响自己的登录会话、不吊销 API Key，不含密码找回、MFA/SSO、设备证明或跨用户审计。没有 schema、依赖、模型或计费变更；最新 `pnpm docs:check` 见 §10。
+> **v4.12.0 补录（2026-12-21，最新）**：API Key 增加可选到期与显式一次性轮换，新增 [ADR-0036](../decisions/0036-api-key-lifecycle.md)、[API Key 生命周期架构](../architecture/api-key-lifecycle.md)、可空 `api_keys.expires_at` 的启动自动补列与 3 项隔离 SQLite/HTTP 集成（新增 `pnpm test:api-key-lifecycle`）。最终 `pnpm verify` exit 0：严格 TypeScript、**184 项通过**（Contract 30 + Skill 9 + Runtime 15 + Lifecycle 5 + Collaboration 9 + AccountSecurity 7 + APIKeyLifecycle 3 + Media 5 + Terminal 2 + Remote 1 + FRP 32 + LocalBoot 40 + Prompt 9 + Draft 10 + Architecture 7），142 TS/TSX 模块/142 节点/0 环/0 违规，Vite 6.4.6 1921 modules。旧 Key 的 NULL 期限保持永不过期，服务端拒绝过期/格式异常 Key 且只有成功鉴权更新 `last_used_at`；显式轮换同事务替换同名新 Key，旧 token 立即 401，无宽限期。隔离真实 Chrome 两视口 45/45 checks；5 个 axe 状态 violations 为空，color-contrast incomplete 1/0/1/6/2 不当通过。证据目录累计 **184 原始 = 76 PNG + 52 JPEG + 56 JSON**（另 README 共 185），本轮新增 8 PNG + 1 JSON；不另建第二工作区验证跨租户 404，不改生产 Key、不调用付费模型。最新 `pnpm docs:check` 见 §11。
+>
+> **v4.11.0 补录（2026-12-21，历史）**：账号与安全新增 [ADR-0035](../decisions/0035-account-sessions-password.md)、[账号安全架构](../architecture/account-security.md)、可自助分页查看/撤销登录会话与验证当前密码的改密界面，以及 7 项真实隔离账号安全集成（含最后一项真实 Docker PTY 终端撤销），纳入 `pnpm test:account-security`。最终 `pnpm verify` exit 0：严格 TypeScript、**181 项通过**（Contract 30 + Skill 9 + Runtime 15 + Lifecycle 5 + Collaboration 9 + AccountSecurity 7 + Media 5 + Terminal 2 + Remote 1 + FRP 32 + LocalBoot 40 + Prompt 9 + Draft 10 + Architecture 7），142 TS/TSX 模块/142 节点/0 环/0 违规，Vite 6.4.6 1921 modules。隔离真实 Chrome 两视口 61/61 项检查；发现手机账号动作按钮 42px 后修正，最终 44px；3 次 axe violations 为空，color-contrast incomplete 14/1/18 不当通过。证据目录累计 **175 原始 = 68 PNG + 52 JPEG + 55 JSON**（另 README 共 176），本轮新增 9 PNG + 1 JSON。改密轮换当前 Cookie、撤销全部旧会话，旧密码与令牌失效；撤销仅影响自己的登录会话、不吊销 API Key，不含密码找回、MFA/SSO、设备证明或跨用户审计。没有 schema、依赖、模型或计费变更；最新 `pnpm docs:check` 见 §10。
 >
 > **v4.10.0 补录（2026-12-21，历史）**：小团队工作区协作新增 [ADR-0034](../decisions/0034-workspace-collaboration.md) 与 [工作区协作架构](../architecture/workspace-collaboration.md)、9 项真实 HTTP/隔离 SQLite Collaboration 测试，以及真实 Chrome 的 66/66 项检查与 6 张 PNG + 3 份脱敏 JSON（隔离 live、发布前/后只读生产快照）。最终 `pnpm verify` exit 0：严格 TypeScript、**174 项通过**（Contract 30 + Skill 9 + Runtime 15 + Lifecycle 5 + Collaboration 9 + Media 5 + Terminal 2 + Remote 1 + FRP 32 + LocalBoot 40 + Prompt 9 + Draft 10 + Architecture 7），140 TS/TSX 模块/140 节点/0 环/0 违规，Vite 6.4.6 1920 modules。改的是两角色邀请/成员/切换、失去资格实时拒绝与移除后的会话/终端收口，不改变模型、计费、沙箱或网络隔离；隔离 Chrome 的 8 次 axe violations 为空，color-contrast incomplete 不当通过。证据目录累计 **165 原始 = 59 PNG + 52 JPEG + 54 JSON**（另 README 共 166）。最新 `pnpm docs:check` 见 §9；未覆盖的邮件、SSO/2FA、资源级 ACL、企业审计或浏览器读屏认证见[验收报告 §0](../verification/acceptance-report.md)，不覆写旧冻结快照。
 >
@@ -131,7 +133,7 @@ docs:check passed: links, reachability, required entries, manifest, PNG dimensio
 
 `docs:check passed: links, reachability, required entries, manifest, PNG dimensions, SVG metadata, fences, secrets, archive banners`。v4.10 新增 ADR-0034、工作区协作架构、操作指南与 API 参考的邀请入口说明；99 个 Markdown（docs 下 98）全部可达，13 个图与 72 张 PNG 的元数据/尺寸通过。证据目录累计 165 个原始文件（59 PNG + 52 JPEG + 54 JSON，另 README 共 166）；本轮新增 6 张隔离 Chrome PNG 与 3 份 JSON（隔离 live、生产只读发布前/后快照）。自动测试为**174 项通过**（新增 9 项协作合同），140 模块/0 环/0 违规；本轮真实 Chrome 两视口 66/66、8 次 axe violations 空但 color-contrast incomplete 不当通过。机械校验不证明文字语义、越权防护的穷尽性或无障碍认证，边界以当前验收报告顶部为准。
 
-## 10. v4.11.0 补录：docs:check 最终结果（2026-12-21，最新）
+## 10. v4.11.0 补录：docs:check 最终结果（2026-12-21，历史）
 
 本轮在真实仓库根执行 `pnpm docs:check`，退出 0，结果为：
 
@@ -140,3 +142,13 @@ docs:check passed: links, reachability, required entries, manifest, PNG dimensio
 ```
 
 `docs:check passed: links, reachability, required entries, manifest, PNG dimensions, SVG metadata, fences, secrets, archive banners`。v4.11 新增 ADR-0035、账号安全架构、安全模型/API 参考/运维与测试指南中的账号安全说明；101 个 Markdown（docs 下 100）均可从入口到达，13 个图与 81 张 PNG 的元数据/尺寸通过。证据目录累计 175 个原始文件（68 PNG + 52 JPEG + 55 JSON，另 README 共 176）；本轮新增 9 张隔离 Chrome PNG 与 1 份脱敏隔离 live JSON。自动测试为**181 项通过**（新增 7 项账号安全集成），142 模块/0 环/0 违规；真实 Chrome 两视口 61/61、3 次 axe violations 空但 color-contrast incomplete 14/1/18 不当通过。机械校验不证明文字语义、越权防护的穷尽性或无障碍认证；轮换/撤销与终端收口的实测边界以[验收报告](../verification/acceptance-report.md)顶部为准。
+
+## 11. v4.12.0 补录：docs:check 最终结果（2026-12-21，最新）
+
+本轮写入 v4.12.0 文档后，在真实仓库根执行 `pnpm docs:check`，退出 0，结果为：
+
+```json
+{"markdown_files":103,"docs_markdown":102,"relative_links":2821,"reachable_docs":102,"diagrams":13,"png_files":89,"fence_errors":0,"secret_hits":0,"errors":0}
+```
+
+`docs:check passed: links, reachability, required entries, manifest, PNG dimensions, SVG metadata, fences, secrets, archive banners`。v4.12 新增 [ADR-0036](../decisions/0036-api-key-lifecycle.md)、[API Key 生命周期架构](../architecture/api-key-lifecycle.md)、有效期/轮换的 API 参考与用户指南说明，以及 [脱敏隔离 live JSON](../evidence/v4.12.0-api-key-lifecycle-live.json)；103 个 Markdown（docs 下 102）均可从入口到达，13 个图与 89 张 PNG 的元数据/尺寸通过。证据目录累计 184 个原始文件（76 PNG + 52 JPEG + 56 JSON，另 README 共 185）；本轮新增 8 张隔离 Chrome PNG 与 1 份 live JSON。自动测试为**184 项通过**（新增 3 项 API Key 生命周期集成），142 模块/0 环/0 违规，Vite 6.4.6 1921 modules；最终构建资产为 `index-CSCeJouL.css`（241.98 kB，gzip 48.03）与 `index-CcWnqvNK.js`（930.82 kB，gzip 278.63），TerminalPanel 独立分块，只有既有 chunk 体积警告。真实 Chrome 两视口 45/45、5 个 axe 状态 violations 空但 color-contrast incomplete 1/0/1/6/2 不当通过。机械校验不证明文字语义、越权防护的穷尽性或无障碍认证；到期、轮换与权限边界以[验收报告](../verification/acceptance-report.md)顶部为准。

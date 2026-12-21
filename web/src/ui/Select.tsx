@@ -24,6 +24,7 @@ type SelectProps = {
   searchable?: boolean;
   /** Minimum menu width in CSS pixels; wider triggers take precedence. */
   menuMinWidth?: number;
+  ariaDescribedBy?: string;
 };
 
 function optionText(option: SelectOption): string {
@@ -32,7 +33,7 @@ function optionText(option: SelectOption): string {
   return option.value;
 }
 
-export function Select({ value, onChange, options, label, placeholder = '请选择', className, disabled = false, searchable, menuMinWidth = 260 }: SelectProps) {
+export function Select({ value, onChange, options, label, placeholder = '请选择', className, disabled = false, searchable, menuMinWidth = 260, ariaDescribedBy }: SelectProps) {
   const uid = useId().replace(/:/g, '');
   const listId = uid + '-list';
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -171,7 +172,7 @@ export function Select({ value, onChange, options, label, placeholder = '请选�
 
   return (
     <>
-      <button ref={triggerRef} type="button" role="combobox" className={cx('yselect-trigger', className)} aria-label={label} aria-expanded={open} aria-autocomplete={canSearch ? 'list' : undefined} aria-controls={open ? listId : undefined} aria-activedescendant={activeDescendant} disabled={disabled} title={triggerTitle} onClick={() => { if (open) close(); else openMenu(); }} onKeyDown={onTriggerKeyDown}>
+      <button ref={triggerRef} type="button" role="combobox" className={cx('yselect-trigger', className)} aria-label={label} aria-expanded={open} aria-autocomplete={canSearch ? 'list' : undefined} aria-controls={open ? listId : undefined} aria-activedescendant={activeDescendant} aria-describedby={ariaDescribedBy} disabled={disabled} title={triggerTitle} onClick={() => { if (open) close(); else openMenu(); }} onKeyDown={onTriggerKeyDown}>
         <span className={cx('yselect-value', !selected && 'is-placeholder')}>{selected ? selected.label : placeholder}</span>
         <ChevronDown size={15} aria-hidden="true" className="yselect-chevron" />
       </button>

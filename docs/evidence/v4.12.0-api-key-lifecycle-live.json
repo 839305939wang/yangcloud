@@ -1,0 +1,799 @@
+{
+  "startedAt": "2026-12-21T07:50:43.104Z",
+  "mode": "isolated temporary server and database; no production data changed; no paid model calls",
+  "checks": {
+    "version412": {
+      "pass": true,
+      "detail": {
+        "ok": true,
+        "status": "ready",
+        "name": "yangcloud",
+        "version": "4.12.0",
+        "time": "2026-12-21T07:50:43.433Z",
+        "checks": {
+          "database": {
+            "status": "ok",
+            "latency_ms": 0.02,
+            "detail": "SQLite SELECT 1"
+          },
+          "request_log": {
+            "status": "ok",
+            "latency_ms": 0,
+            "detail": "Structured JSONL · 14 day retention"
+          }
+        }
+      }
+    },
+    "setup": {
+      "pass": true,
+      "detail": 200
+    },
+    "initial.emptyAndGuide": {
+      "pass": true,
+      "detail": {
+        "path": "/api-keys",
+        "title": "API Keys",
+        "empty": "还没有 API Key",
+        "guide": "像调用云端 API 一样使用\n\n在脚本、CI 或自己的应用中通过 Authorization: Bearer 请求头访问 /api/v1/cloud。当前工作区内的 Agent、Session、事件流、模型目录都会对 Key 可见。\n\n控制台不显示完整 Key，也不支持找回\n到期后请求自动返回 401；可随时轮换或撤销\n请勿提交到 Git 或粘贴到公开位置",
+        "nativeSelects": 0,
+        "sidebarFoot": "服务运行正常\nv4.12\nAPI 参考与开发者文档",
+        "bodyText": true
+      }
+    },
+    "initial.customSelectOnly": {
+      "pass": true,
+      "detail": 0
+    },
+    "initial.sidebarVersion412": {
+      "pass": true,
+      "detail": "服务运行正常\nv4.12\nAPI 参考与开发者文档"
+    },
+    "create.defaultExpiryAndHint": {
+      "pass": true,
+      "detail": {
+        "title": "新建 API Key",
+        "nameFocused": true,
+        "label": "90 天",
+        "expanded": "false",
+        "describedBy": "api-key-create-expiry-hint",
+        "hint": "从创建时刻开始计算。到期后请求会自动返回 401；也可以提前轮换或撤销。",
+        "nativeSelects": 0
+      }
+    },
+    "createMenu.structureAndPosition": {
+      "pass": true,
+      "detail": {
+        "role": "region",
+        "region": "新 API Key 的有效期 选项",
+        "rect": {
+          "x": 439,
+          "y": 491,
+          "w": 562,
+          "h": 215,
+          "right": 1001,
+          "bottom": 706
+        },
+        "withinViewport": true,
+        "expanded": "true",
+        "controlsMatch": true,
+        "activeMatches": true,
+        "activeLabel": "90 天",
+        "options": [
+          "30 天",
+          "90 天",
+          "365 天",
+          "永不过期"
+        ],
+        "descriptions": [
+          "适合临时脚本与短期集成。",
+          "推荐的日常有效期，到期后需要轮换。",
+          "适合长期运行、有人负责维护的集成。",
+          "需要自行定期轮换；泄露风险更高。"
+        ],
+        "selected": [
+          "90 天"
+        ],
+        "searchInputs": 0,
+        "clipped": [],
+        "describedBy": "api-key-create-expiry-hint"
+      }
+    },
+    "axe.desktop.createMenu": {
+      "pass": true,
+      "detail": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 26,
+        "inapplicable": 36,
+        "url": "/api-keys"
+      }
+    },
+    "createMenu.arrowMovesActive": {
+      "pass": true,
+      "detail": "365 天"
+    },
+    "create.keyboardCommitsAndRestoresFocus": {
+      "pass": true,
+      "detail": "focus returns to expiry trigger"
+    },
+    "create.emptyNameValidation": {
+      "pass": true,
+      "detail": "请给这个 API Key 起个名字，例如「本地脚本」或「自动化集成」。"
+    },
+    "create.nameFieldFilled": {
+      "pass": true,
+      "detail": "临时集成 Key"
+    },
+    "reveal.tokenShownOnce": {
+      "pass": true,
+      "detail": {
+        "title": "保存你的 API Key",
+        "subtitle": "「临时集成 Key」已创建。完整密钥只显示这一次。",
+        "expiry": "有效期至 2027/01/20 15:50，到期后请求会被拒绝。",
+        "notice": "请把密钥保存在密码管理器或 CI Secret 中。离开此窗口后无法再次查看。",
+        "tokenRegex": true,
+        "tokenCount": 1,
+        "tokenMentionedInFooter": true
+      }
+    },
+    "reveal.closeGuard": {
+      "pass": true,
+      "detail": "close guard explains one-time secret warning"
+    },
+    "reveal.escapeKeepsTokenOpen": {
+      "pass": true,
+      "detail": "token modal remains after closing confirmation"
+    },
+    "reveal.notRetainedInDom": {
+      "pass": true,
+      "detail": {
+        "inText": false,
+        "inHtml": false,
+        "tokenBoxes": 0,
+        "dialogCount": 0
+      }
+    },
+    "created.viaApi": {
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "total": 1
+      }
+    },
+    "created.defaultsAndSecretStorage": {
+      "pass": true,
+      "detail": {
+        "name": "临时集成 Key",
+        "prefix": "yc_live_c3a1a2",
+        "last4": "1838",
+        "expiryInDays": 30,
+        "lastUsedAt": null,
+        "hasHash": false,
+        "hasToken": false
+      }
+    },
+    "created.bearerWorks": {
+      "pass": true,
+      "detail": 200
+    },
+    "created.lastUsedRecorded": {
+      "pass": true,
+      "detail": "last_used_at populated after bearer call"
+    },
+    "created.listRow": {
+      "pass": true,
+      "detail": {
+        "text": "临时集成 Key\n\tyc_live_c3a1a2…1838\t\n有效\n2027/01/20 15:50\n\t2026/12/21 15:50\t刚刚\t\n轮换",
+        "expiry": "有效\n2027/01/20 15:50",
+        "date": "2027/01/20 15:50",
+        "rotateButton": "轮换 临时集成 Key",
+        "headers": [
+          "名称",
+          "密钥",
+          "有效期",
+          "创建时间",
+          "最近使用",
+          "操作"
+        ],
+        "nativeSelects": 0,
+        "secretInPage": false
+      }
+    },
+    "axe.desktop.list": {
+      "pass": true,
+      "detail": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 1,
+            "targets": [
+              [
+                ".workspace-avatar"
+              ]
+            ]
+          }
+        ],
+        "passes": 24,
+        "inapplicable": 38,
+        "url": "/api-keys"
+      }
+    },
+    "rotate.keyboardOpens": {
+      "pass": true,
+      "detail": "native focused button activation works"
+    },
+    "rotate.escapeRestoresFocus": {
+      "pass": true,
+      "detail": "轮换 临时集成 Key"
+    },
+    "rotate.dialogExplainsImpact": {
+      "pass": true,
+      "detail": {
+        "title": "轮换这个 API Key？",
+        "subtitle": "用同名的新 Key 替换旧 Key。新 Key 只显示一次。",
+        "body": "这会立即撤销 临时集成 Key（yc_live_c3a1a2…1838）并生成同名的新 Key。使用旧 Key 的脚本或集成会收到 401，需要改用新 Key。\n新 Key 的有效期\n90 天\n从本次轮换的时刻重新计算。到期后请求会自动返回 401。\n轮换立即生效且无法撤回旧 Key。请准备好更新使用该 Key 的脚本或集成。",
+        "expiryLabel": "90 天",
+        "describedBy": "api-key-rotate-expiry-hint",
+        "hint": "从本次轮换的时刻重新计算。到期后请求会自动返回 401。",
+        "nativeSelects": 0
+      }
+    },
+    "axe.desktop.rotateDialog": {
+      "pass": true,
+      "detail": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 1,
+            "targets": [
+              [
+                ".confirm-text"
+              ]
+            ]
+          }
+        ],
+        "passes": 20,
+        "inapplicable": 42,
+        "url": "/api-keys"
+      }
+    },
+    "rotate.expiryOptions": {
+      "pass": true,
+      "detail": [
+        "30 天",
+        "90 天",
+        "365 天",
+        "永不过期"
+      ]
+    },
+    "rotated.oneTimeRevealCopy": {
+      "pass": true,
+      "detail": {
+        "title": "保存轮换后的 API Key",
+        "subtitle": "「临时集成 Key」已轮换。旧 Key 已立即失效，完整的新 Key 只显示这一次。",
+        "expiry": "此 Key 永不过期，建议定期轮换并妥善保管。",
+        "notice": "请把新 Key 更新到使用旧 Key 的脚本、CI 或集成中。离开此窗口后无法再次查看新 Key。"
+      }
+    },
+    "rotated.oldTokenRejectedNow": {
+      "pass": true,
+      "detail": 401
+    },
+    "rotated.newTokenAcceptedNow": {
+      "pass": true,
+      "detail": 200
+    },
+    "rotated.sameNameNewRow": {
+      "pass": true,
+      "detail": {
+        "total": 1,
+        "idChanged": true,
+        "name": "临时集成 Key",
+        "neverExpires": true,
+        "used": true
+      }
+    },
+    "rotated.neitherTokenRetainedInDom": {
+      "pass": true,
+      "detail": {
+        "oldInHtml": false,
+        "newInHtml": false,
+        "tokenBoxes": 0
+      }
+    },
+    "rotated.listShowsNeverExpires": {
+      "pass": true,
+      "detail": {
+        "text": "临时集成 Key\n\tyc_live_18d1fd…7a15\t\n永不过期\n\t2026/12/21 15:50\t刚刚\t\n轮换",
+        "expiry": "永不过期"
+      }
+    },
+    "rotated.oldRejectedNewWorksAfterReload": {
+      "pass": true,
+      "detail": {
+        "old": 401,
+        "next": 200
+      }
+    },
+    "mobile.noOuterOverflow": {
+      "pass": true,
+      "detail": {
+        "innerWidth": 390,
+        "docScrollWidth": 390,
+        "bad": []
+      }
+    },
+    "mobile.tableScrollOnly": {
+      "pass": true,
+      "detail": {
+        "x": 33,
+        "w": 324,
+        "right": 357,
+        "clientWidth": 324,
+        "scrollWidth": 930,
+        "overflowX": "auto"
+      }
+    },
+    "mobile.touchTargets": {
+      "pass": true,
+      "detail": [
+        {
+          "name": "轮换 临时集成 Key",
+          "w": 65,
+          "h": 44
+        },
+        {
+          "name": "撤销 临时集成 Key",
+          "w": 44,
+          "h": 44
+        }
+      ]
+    },
+    "axe.mobile.list": {
+      "pass": true,
+      "detail": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 6,
+            "targets": [
+              [
+                "th:nth-child(3)"
+              ],
+              [
+                "th:nth-child(4)"
+              ],
+              [
+                "th:nth-child(5)"
+              ]
+            ]
+          }
+        ],
+        "passes": 24,
+        "inapplicable": 38,
+        "url": "/api-keys"
+      }
+    },
+    "mobile.dialogAndTriggerFit": {
+      "pass": true,
+      "detail": {
+        "dialog": {
+          "x": 12,
+          "y": 183,
+          "w": 366,
+          "h": 477,
+          "right": 378,
+          "bottom": 661
+        },
+        "trigger": {
+          "x": 31,
+          "y": 399,
+          "w": 328,
+          "h": 44,
+          "right": 359
+        },
+        "label": "90 天",
+        "describedBy": "api-key-create-expiry-hint"
+      }
+    },
+    "mobile.expiryMenuFitsAndWraps": {
+      "pass": true,
+      "detail": {
+        "x": 31,
+        "y": 449,
+        "w": 328,
+        "h": 215,
+        "right": 359,
+        "bottom": 664,
+        "within": true,
+        "labels": [
+          "30 天",
+          "90 天",
+          "365 天",
+          "永不过期"
+        ],
+        "descriptions": [
+          "适合临时脚本与短期集成。",
+          "推荐的日常有效期，到期后需要轮换。",
+          "适合长期运行、有人负责维护的集成。",
+          "需要自行定期轮换；泄露风险更高。"
+        ],
+        "clipped": [],
+        "overflowY": "hidden",
+        "listOverflowY": "auto",
+        "listClientHeight": 201,
+        "listScrollHeight": 201
+      }
+    },
+    "axe.mobile.createMenu": {
+      "pass": true,
+      "detail": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 2,
+            "targets": [
+              [
+                "#api-key-create-expiry-hint"
+              ],
+              [
+                ".notice > span"
+              ]
+            ]
+          }
+        ],
+        "passes": 26,
+        "inapplicable": 36,
+        "url": "/api-keys"
+      }
+    },
+    "mobile.escapeClosesMenuOnly": {
+      "pass": true,
+      "detail": "dialog remains and trigger collapsed"
+    },
+    "noRuntimeErrors": {
+      "pass": true,
+      "detail": []
+    },
+    "noServerErrors": {
+      "pass": true,
+      "detail": []
+    },
+    "noUnexpectedDialogs": {
+      "pass": true,
+      "detail": []
+    }
+  },
+  "screenshots": [
+    "shots/v412-keys-create-expiry-menu.png",
+    "shots/v412-keys-desktop.png",
+    "shots/v412-keys-rotate-dialog.png",
+    "shots/v412-keys-rotate-expiry-menu.png",
+    "shots/v412-keys-desktop-rotated.png",
+    "shots/v412-keys-mobile.png",
+    "shots/v412-keys-mobile-table.png",
+    "shots/v412-keys-mobile-expiry-menu.png"
+  ],
+  "runtimeErrors": [],
+  "serverErrors": [],
+  "unexpectedDialogs": [],
+  "health": {
+    "ok": true,
+    "status": "ready",
+    "name": "yangcloud",
+    "version": "4.12.0",
+    "time": "2026-12-21T07:50:43.433Z",
+    "checks": {
+      "database": {
+        "status": "ok",
+        "latency_ms": 0.02,
+        "detail": "SQLite SELECT 1"
+      },
+      "request_log": {
+        "status": "ok",
+        "latency_ms": 0,
+        "detail": "Structured JSONL · 14 day retention"
+      }
+    }
+  },
+  "initial": {
+    "path": "/api-keys",
+    "title": "API Keys",
+    "empty": "还没有 API Key",
+    "guide": "像调用云端 API 一样使用\n\n在脚本、CI 或自己的应用中通过 Authorization: Bearer 请求头访问 /api/v1/cloud。当前工作区内的 Agent、Session、事件流、模型目录都会对 Key 可见。\n\n控制台不显示完整 Key，也不支持找回\n到期后请求自动返回 401；可随时轮换或撤销\n请勿提交到 Git 或粘贴到公开位置",
+    "nativeSelects": 0,
+    "sidebarFoot": "服务运行正常\nv4.12\nAPI 参考与开发者文档",
+    "bodyText": true
+  },
+  "createDialog": {
+    "title": "新建 API Key",
+    "nameFocused": true,
+    "label": "90 天",
+    "expanded": "false",
+    "describedBy": "api-key-create-expiry-hint",
+    "hint": "从创建时刻开始计算。到期后请求会自动返回 401；也可以提前轮换或撤销。",
+    "nativeSelects": 0
+  },
+  "createMenu": {
+    "role": "region",
+    "region": "新 API Key 的有效期 选项",
+    "rect": {
+      "x": 439,
+      "y": 491,
+      "w": 562,
+      "h": 215,
+      "right": 1001,
+      "bottom": 706
+    },
+    "withinViewport": true,
+    "expanded": "true",
+    "controlsMatch": true,
+    "activeMatches": true,
+    "activeLabel": "90 天",
+    "options": [
+      "30 天",
+      "90 天",
+      "365 天",
+      "永不过期"
+    ],
+    "descriptions": [
+      "适合临时脚本与短期集成。",
+      "推荐的日常有效期，到期后需要轮换。",
+      "适合长期运行、有人负责维护的集成。",
+      "需要自行定期轮换；泄露风险更高。"
+    ],
+    "selected": [
+      "90 天"
+    ],
+    "searchInputs": 0,
+    "clipped": [],
+    "describedBy": "api-key-create-expiry-hint"
+  },
+  "axe": {
+    "desktop.createMenu": {
+      "violations": [],
+      "incomplete": [],
+      "passes": 26,
+      "inapplicable": 36,
+      "url": "/api-keys"
+    },
+    "desktop.list": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1,
+          "targets": [
+            [
+              ".workspace-avatar"
+            ]
+          ]
+        }
+      ],
+      "passes": 24,
+      "inapplicable": 38,
+      "url": "/api-keys"
+    },
+    "desktop.rotateDialog": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1,
+          "targets": [
+            [
+              ".confirm-text"
+            ]
+          ]
+        }
+      ],
+      "passes": 20,
+      "inapplicable": 42,
+      "url": "/api-keys"
+    },
+    "mobile.list": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 6,
+          "targets": [
+            [
+              "th:nth-child(3)"
+            ],
+            [
+              "th:nth-child(4)"
+            ],
+            [
+              "th:nth-child(5)"
+            ]
+          ]
+        }
+      ],
+      "passes": 24,
+      "inapplicable": 38,
+      "url": "/api-keys"
+    },
+    "mobile.createMenu": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 2,
+          "targets": [
+            [
+              "#api-key-create-expiry-hint"
+            ],
+            [
+              ".notice > span"
+            ]
+          ]
+        }
+      ],
+      "passes": 26,
+      "inapplicable": 36,
+      "url": "/api-keys"
+    }
+  },
+  "tokenReveal": {
+    "title": "保存你的 API Key",
+    "subtitle": "「临时集成 Key」已创建。完整密钥只显示这一次。",
+    "expiry": "有效期至 2027/01/20 15:50，到期后请求会被拒绝。",
+    "notice": "请把密钥保存在密码管理器或 CI Secret 中。离开此窗口后无法再次查看。",
+    "tokenRegex": true,
+    "tokenCount": 1,
+    "tokenMentionedInFooter": true
+  },
+  "afterRevealClose": {
+    "inText": false,
+    "inHtml": false,
+    "tokenBoxes": 0,
+    "dialogCount": 0
+  },
+  "firstRow": {
+    "name": "临时集成 Key",
+    "prefix": "yc_live_c3a1a2",
+    "last4": "1838",
+    "expiryInDays": 30,
+    "lastUsedAt": null,
+    "hasHash": false,
+    "hasToken": false
+  },
+  "rowAfterCreate": {
+    "text": "临时集成 Key\n\tyc_live_c3a1a2…1838\t\n有效\n2027/01/20 15:50\n\t2026/12/21 15:50\t刚刚\t\n轮换",
+    "expiry": "有效\n2027/01/20 15:50",
+    "date": "2027/01/20 15:50",
+    "rotateButton": "轮换 临时集成 Key",
+    "headers": [
+      "名称",
+      "密钥",
+      "有效期",
+      "创建时间",
+      "最近使用",
+      "操作"
+    ],
+    "nativeSelects": 0,
+    "secretInPage": false
+  },
+  "rotateDialog": {
+    "title": "轮换这个 API Key？",
+    "subtitle": "用同名的新 Key 替换旧 Key。新 Key 只显示一次。",
+    "body": "这会立即撤销 临时集成 Key（yc_live_c3a1a2…1838）并生成同名的新 Key。使用旧 Key 的脚本或集成会收到 401，需要改用新 Key。\n新 Key 的有效期\n90 天\n从本次轮换的时刻重新计算。到期后请求会自动返回 401。\n轮换立即生效且无法撤回旧 Key。请准备好更新使用该 Key 的脚本或集成。",
+    "expiryLabel": "90 天",
+    "describedBy": "api-key-rotate-expiry-hint",
+    "hint": "从本次轮换的时刻重新计算。到期后请求会自动返回 401。",
+    "nativeSelects": 0
+  },
+  "rotatedReveal": {
+    "title": "保存轮换后的 API Key",
+    "subtitle": "「临时集成 Key」已轮换。旧 Key 已立即失效，完整的新 Key 只显示这一次。",
+    "expiry": "此 Key 永不过期，建议定期轮换并妥善保管。",
+    "notice": "请把新 Key 更新到使用旧 Key 的脚本、CI 或集成中。离开此窗口后无法再次查看新 Key。"
+  },
+  "afterRotatedClose": {
+    "oldInHtml": false,
+    "newInHtml": false,
+    "tokenBoxes": 0
+  },
+  "rotatedListVisual": {
+    "text": "临时集成 Key\n\tyc_live_18d1fd…7a15\t\n永不过期\n\t2026/12/21 15:50\t刚刚\t\n轮换",
+    "expiry": "永不过期"
+  },
+  "mobileList": {
+    "innerWidth": 390,
+    "docScrollWidth": 390,
+    "bad": [],
+    "badAll": [
+      {
+        "tag": "CODE",
+        "cls": "",
+        "right": 501,
+        "text": "curl -sS \"http://127.0.0.1:4310/api/v1/cloud/sessions?limit=5\" \\\n  -H \"Authorization: Bearer $YANGCL",
+        "clipper": {
+          "cls": "code-block",
+          "overflowX": "auto"
+        }
+      }
+    ],
+    "wrap": {
+      "x": 33,
+      "w": 324,
+      "right": 357,
+      "clientWidth": 324,
+      "scrollWidth": 930,
+      "overflowX": "auto"
+    },
+    "buttons": [
+      {
+        "name": "轮换 临时集成 Key",
+        "w": 65,
+        "h": 44
+      },
+      {
+        "name": "撤销 临时集成 Key",
+        "w": 44,
+        "h": 44
+      }
+    ],
+    "nativeSelects": 0
+  },
+  "mobileCreateDialog": {
+    "dialog": {
+      "x": 12,
+      "y": 183,
+      "w": 366,
+      "h": 477,
+      "right": 378,
+      "bottom": 661
+    },
+    "trigger": {
+      "x": 31,
+      "y": 399,
+      "w": 328,
+      "h": 44,
+      "right": 359
+    },
+    "label": "90 天",
+    "describedBy": "api-key-create-expiry-hint"
+  },
+  "mobileCreateMenu": {
+    "x": 31,
+    "y": 449,
+    "w": 328,
+    "h": 215,
+    "right": 359,
+    "bottom": 664,
+    "within": true,
+    "labels": [
+      "30 天",
+      "90 天",
+      "365 天",
+      "永不过期"
+    ],
+    "descriptions": [
+      "适合临时脚本与短期集成。",
+      "推荐的日常有效期，到期后需要轮换。",
+      "适合长期运行、有人负责维护的集成。",
+      "需要自行定期轮换；泄露风险更高。"
+    ],
+    "clipped": [],
+    "overflowY": "hidden",
+    "listOverflowY": "auto",
+    "listClientHeight": 201,
+    "listScrollHeight": 201
+  },
+  "success": true,
+  "finishedAt": "2026-12-21T07:50:54.288Z"
+}

@@ -1,6 +1,6 @@
 # 自动化 API：定时部署、API Key 与 Webhook
 
-> v4.2.0 · 2026-12-20 · 本页说明通过控制台 BFF 管理定时部署、立即运行、API Key、Webhook 端点与投递记录的精确契约，以及调度、签名、重试和自动停用的边界。返回 [文档中心](../README.md)。相关：[控制台 API 参考](./console-api.md) · [API 约定](./api-conventions.md) · [Webhook 架构](../architecture/webhooks.md) · [Session API](./api-sessions.md) · [事件与流式输出](./api-events-and-streaming.md)。
+> 基线 v4.2.0，API Key 章节按 v4.12.0 更新 · 2026-12-21 · 本页说明通过控制台 BFF 管理定时部署、立即运行、API Key、Webhook 端点与投递记录的精确契约，以及调度、签名、重试和自动停用的边界。返回 [文档中心](../README.md)。相关：[控制台 API 参考](./console-api.md) · [API 约定](./api-conventions.md) · [Webhook 架构](../architecture/webhooks.md) · [Session API](./api-sessions.md) · [事件与流式输出](./api-events-and-streaming.md)。
 
 ## 1. 先确认接口面与鉴权
 
@@ -9,7 +9,7 @@
 | 能力 | 路径 | 所属接口面 |
 | --- | --- | --- |
 | 定时部署的创建、更新、删除、立即运行、运行预览 | `/api/console/deployments…` | Console BFF |
-| API Key 的列表、创建、吊销 | `/api/console/api-keys…` | Console BFF |
+| API Key 的列表、创建、到期、轮换、吊销 | `/api/console/api-keys…` | Console BFF |
 | Webhook 端点与投递记录 | `/api/console/webhooks…` | Console BFF |
 | 请求日志元数据 | `/api/console/observability/logs` | Console BFF |
 | Session、事件、Agent、Environment 等核心资源 | `/api/v1/cloud/…` | Cloud API |
@@ -209,17 +209,20 @@ enabled = 1 AND interval_minutes IS NOT NULL AND next_run_at IS NOT NULL AND nex
 | 方法与路径 | 用途 | 成功响应 |
 | --- | --- | --- |
 | `GET /api/console/api-keys` | 分页列出密钥元数据，默认 10、最大 100，按 `created_at DESC, rowid DESC` | `{ data, pagination }` |
-| `POST /api/console/api-keys` | 创建密钥（**200**） | `{ data, token }` |
+| `POST /api/console/api-keys` | 创建密钥（**200**），可指定 `expires_in_days` | `{ data, token }` |
+| `POST /api/console/api-keys/:id/rotate` | 同一事务以同名新 Key 替换旧 Key，可重置期限 | `{ data, token, rotated_from }` |
 | `DELETE /api/console/api-keys/:id` | 吊销密钥 | `{ id, deleted: true }` |
 
-列表项只有 `id`、`name`、`prefix`、`last4`、`created_at`、`last_used_at`，**永远不返回**完整 token 或哈希。`id` 形如 `key_…`，`last_used_at` 初始为 `null`，之后由 API Key 鉴权请求更新。
+列表项为 `id`、`name`、`prefix`、`last4`、`created_at`、`last_used_at`、`expires_at`，**永远不返回**完整 token 或哈希。`id` 形如 `key_…`，`last_used_at` 初始为 `null`，之后只有成功的 API Key 鉴权才更新；`expires_at` 为 ISO 绝对时间或 `null`（永不过期）。到期行仍保留在列表，只有有效且未过期的 Key 才能通过认证。
 
-创建时可省略请求体或传 `{ "name": "CI 报表" }`。`name` 是 1–100 字符的字符串，缺省或 null 时为 `未命名 API Key`。服务端生成 `yc_live_` 加 48 位十六进制随机字符的 token，只保存 SHA-256 哈希；`prefix` 是前 14 个字符，`last4` 是后 4 个字符。
+### 6.2 创建与到期
+
+创建时可省略请求体或传 `{ "name": "CI 报表" }`；可选 `expires_in_days` 必须是整数 1–365 或 null，省略/null 永不过期。`name` 是 1–100 字符，缺省或 null 时为 `未命名 API Key`。非法 `expires_in_days` 返回 400 `invalid_expires_in_days`，不插入记录。服务端生成 `yc_live_` 加 48 位十六进制随机字符的 token，只保存 SHA-256 摘要；`prefix` 是前 14 字符，`last4` 是后 4 字符。
 
 ```bash
 curl -sS -X POST "$BASE/api/console/api-keys" \
   -H "Authorization: Bearer $API_KEY" -H "Content-Type: application/json" \
-  -d '{"name":"CI 报表"}'
+  -d '{"name":"CI 报表","expires_in_days":30}'
 ```
 
 ```json
@@ -229,16 +232,21 @@ curl -sS -X POST "$BASE/api/console/api-keys" \
     "name": "CI 报表",
     "prefix": "yc_live_ab12cd",
     "last4": "9f0e",
-    "created_at": "2026-12-20T08:10:00.000Z",
-    "last_used_at": null
+    "created_at": "2026-12-21T08:10:00.000Z",
+    "last_used_at": null,
+    "expires_at": "2027-01-20T08:10:00.000Z"
   },
   "token": "yc_live_…"
 }
 ```
 
-**明文 `token` 只在创建响应里出现这一次**，之后无法取回。把它立即放入秘密管理器；丢失只能吊销重建。列表/删除都按当前工作区限定，删除不校验存在性，重复删除同样返回成功；吊销立即生效，旧 token 后续请求会得到 401。
+### 6.3 轮换、撤销与边界
 
-API Key 可以放在 `Authorization: Bearer <token>` 或 `x-api-key: <token>`。它只代表创建时的工作区，没有 scope、角色细分、有效期、用量配额、IP 白名单或轮换接口，也不能用来登录浏览器终端（终端 WebSocket 只接受同源 cookie）。API Key 的创建和吊销不会产生 webhook 事件。
+**明文 `token` 只在创建或轮换响应里出现这一次**，之后无法取回。轮换响应 `data` 是新 Key 元数据，`token` 是新明文，`rotated_from` 是旧 id；旧行与旧 token 立即失效，新 token 可立即使用。请求体 `expires_in_days` 省略时保留原绝对到期时刻（已过期 Key 轮换后仍过期），null 清为永不过期，1–365 从轮换时刻重算；非法值 400 且不撤销旧 Key。未知 id 404 `api_key_not_found`，归属按当前工作区限定。没有双 Key 并行宽限期；调用方要计划在轮换后更新秘密配置。
+
+列表/轮换/删除按当前工作区限定，删除不校验存在性，重复删除同样返回成功。撤销或轮换后旧 token 后续请求得到 401；过期或存储的日期格式异常同样 401，过期尝试不更新 `last_used_at`。管理接口沿用控制台认证并受同源写约束。
+
+API Key 可以放在 `Authorization: Bearer <token>` 或 `x-api-key: <token>`。它只代表创建时的工作区，没有 scope、角色细分、用量配额、IP 白名单或到期前通知，也不能用来登录浏览器终端（终端 WebSocket 只接受同源 cookie）。API Key 的创建、轮换和撤销不会产生 webhook 事件。
 
 ## 7. Webhook
 
@@ -408,7 +416,7 @@ curl -sS "$BASE/api/console/observability/logs?page=1&page_size=50&method=POST&s
 | cron 表达式、时区、指定日期、单次未来运行 | 只有 `interval_minutes`（1–10080）周期和 `next_run_at` |
 | 查看某部署的完整运行历史、取消运行、失败后立即重试 | 只有每项最近 3 条预览；取消 Session/turn 需走 Session API；重试只能再次 `/run` |
 | 每次运行使用不同提示词 | 只能修改部署 `prompt` 后再运行 |
-| 给 API Key 设 scope、过期时间、轮换或额度 | 没有；只能创建或吊销 |
+| 给 API Key 设 scope、额度或细粒度权限 | 没有；v4.12 已提供可选到期（1–365 天或永不过期）与显式一次性轮换，但没有 scope 或用量配额 |
 | Webhook 手工重发、测试 ping、payload 模板、自定义头 | 没有；投递格式固定 |
 | 轮换 Webhook 签名密钥 | 没有；只能新建端点并更换订阅 |
 | 事件顺序或恰好一次 | 只承诺至少一次；不保证顺序，按 `webhook-id` 去重 |

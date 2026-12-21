@@ -1,6 +1,6 @@
-# 控制台 API 参考（Console API v4.11）
+# 控制台 API 参考（Console API v4.12）
 
-> 面向自托管控制台前端、同源集成脚本与运维自动化的 HTTP 接口速查。它始终绑定**当前登录身份所在的工作区**，与公开的 Cloud API 共享数据库和领域服务，但不是另一套外部租户协议。字段与行为按 v4.11.0 源码核对（v4.11 新增 `/account` 登录会话管理、选择性撤销与凭当前密码改密，见 §14；v4.10 工作区协作：实时成员角色、邀请落地、工作区切换与成员离开/移除，见 §13；v4.9 的 `/dashboard` 与 `/usage` 在既有用量汇总中新增按用途 `by_category`：概览的 Credits 已用改读模型账本累计而非会话快照合计，旧兼容字段保留；v4.5 新增只读架构透视 `/api/console/architecture/overview`；v4.4 的离开确认与本地会话草稿为浏览器行为，不新增控制台 API；v4.3 提示词辅助为独立 Cloud API，见[提示词辅助参考](api-prompt-assist.md)）；未实现的能力不在此文档中。相关：[Cloud API 入口](api.md)、[API 约定](api-conventions.md)、[安全边界](api-boundaries.md)、[控制台设计](../design/console-design.md)。
+> 面向自托管控制台前端、同源集成脚本与运维自动化的 HTTP 接口速查。它始终绑定**当前登录身份所在的工作区**，与公开的 Cloud API 共享数据库和领域服务，但不是另一套外部租户协议。字段与行为按 v4.12.0 源码核对（v4.12 新增 §6 API Key 可选 30/90/365 天/永不过期、服务器到期检查与一次性轮换；v4.11 新增 `/account` 登录会话管理、选择性撤销与凭当前密码改密，见 §14；v4.10 工作区协作：实时成员角色、邀请落地、工作区切换与成员离开/移除，见 §13；v4.9 的 `/dashboard` 与 `/usage` 在既有用量汇总中新增按用途 `by_category`：概览的 Credits 已用改读模型账本累计而非会话快照合计，旧兼容字段保留；v4.5 新增只读架构透视 `/api/console/architecture/overview`；v4.4 的离开确认与本地会话草稿为浏览器行为，不新增控制台 API；v4.3 提示词辅助为独立 Cloud API，见[提示词辅助参考](api-prompt-assist.md)）；未实现的能力不在此文档中。相关：[Cloud API 入口](api.md)、[API 约定](api-conventions.md)、[安全边界](api-boundaries.md)、[控制台设计](../design/console-design.md)。
 
 ## 1. 适用范围与选择建议
 
@@ -139,16 +139,35 @@ curl -sS -b cookies.txt -X POST "$BASE/api/console/templates/tpl_data_analysis/i
 
 ## 6. API Key 管理
 
-`GET /api/console/api-keys` 分页列出当前工作区密钥，每项只有 `id,name,prefix,last4,created_at,last_used_at`；不会返回完整 token、明文或哈希，默认 10、最大 100。
+### 6.1 元数据与创建
 
-`POST /api/console/api-keys` 创建密钥，可省略请求体或传 `{ "name": "CI 报表" }`（名称 1–100 字符，默认 `未命名 API Key`）。**明文 token 只在这一次创建响应中出现**：`data` 为 `{id,name,prefix,last4,created_at,last_used_at}`，同层 `token` 为完整密钥；服务只持久化哈希。请立即放入秘密管理器；丢失后不能找回，只能吊销重建。
+`GET /api/console/api-keys?page=1&page_size=10` 分页列出当前工作区的 Key 元数据，`page_size` 1–100、默认 10；每项为 `id`、`name`、`prefix`、`last4`、`created_at`、`last_used_at`、`expires_at`，永不返回完整 token 或哈希。`expires_at` 为 ISO 时间或 null（永不过期）；到期行仍保留在列表，不以列表过滤代替鉴权。
 
-`DELETE /api/console/api-keys/:id` 是工作区限定的幂等删除，返回 `{"id":"...","deleted":true}`；已不存在的 ID 不泄露给其他工作区。吊销后旧 token 认证失败。v4.2 不提供权限 scope、过期策略或轮换接口。
+`POST /api/console/api-keys`（200）创建 Key，请求体可省略或传 `name` 与可选 `expires_in_days`。`name` 1–100 字符，缺省/null 为 `未命名 API Key`；`expires_in_days` 必须是整数 1–365 或 null，省略/null 永不过期，其他值 400 `invalid_expires_in_days`。服务端只保存 token 的 SHA-256 摘要，`prefix` 为前 14 字符、`last4` 为后 4 字符。响应 `{data, token}` 是唯一一次返回完整 `yc_live_…` 明文的地方。
 
 ```bash
-curl -sS -b cookies.txt -X POST "$BASE/api/console/api-keys" -H 'Content-Type: application/json' -d '{"name":"月度报表"}'
-curl -sS -b cookies.txt -X DELETE "$BASE/api/console/api-keys/<api_key_id>"
+curl -sS -X POST "$BASE/api/console/api-keys" \
+  -H "Cookie: yc_session=$COOKIE" -H 'Content-Type: application/json' \
+  -d '{"name":"CI 报表","expires_in_days":90}'
 ```
+
+```json
+{"data":{"id":"key_…","name":"CI 报表","prefix":"yc_live_…","last4":"ab12","created_at":"2026-12-21T08:00:00.000Z","last_used_at":null,"expires_at":"2027-03-21T08:00:00.000Z"},"token":"yc_live_…仅这一次"}
+```
+
+### 6.2 到期检查、轮换与撤销
+
+携带有效 API Key 的 `Authorization: Bearer …` 或 `x-api-key` 请求成功后才更新 `last_used_at`；已到期、格式异常或已撤销的 Key 返回 401，过期尝试不推迟最近使用时间。到期是可选的，既有无期限键继续有效；没有到期前通知、自动续期或宽限期。
+
+`POST /api/console/api-keys/:id/rotate` 在一个事务中删除旧行、创建同名新 Key，并立即返回 `{data, token, rotated_from}`；`data` 是新 Key 元数据，`token` 是新明文，`rotated_from` 是旧 id。旧 token 随即 401，新 token 可立即使用。请求体的 `expires_in_days` 省略时保留原绝对到期时刻（旧 Key 已过期也不会借轮换变为有效），null 清为新 Key 永不过期，1–365 从轮换时刻起算；非法天数 400 `invalid_expires_in_days` 且**不撤销旧 Key**。未知 id 404 `api_key_not_found`，归属按当前工作区限定；响应 token 同样只出现一次。
+
+```bash
+curl -sS -X POST "$BASE/api/console/api-keys/key_…/rotate" \
+  -H "Cookie: yc_session=$COOKIE" -H 'Content-Type: application/json' \
+  -d '{"expires_in_days":null}'
+```
+
+`DELETE /api/console/api-keys/:id` 直接撤销当前工作区的 Key（重复删除仍幂等成功），后续请求 401。管理接口沿用控制台认证并受同源写检查约束；管理浏览器终端仍只接受同源 Cookie。没有 scope、角色细分、用量配额、IP 白名单或双 Key 宽限期；API Key 的创建、轮换和撤销不发 webhook。
 
 ## 7. 会话工作区文件与发布边界
 

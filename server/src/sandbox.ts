@@ -387,6 +387,7 @@ export function listSessionFiles(sessionId: string): FileEntry[] {
     ents.sort((a, b) => Number(b.isDirectory()) - Number(a.isDirectory()) || a.name.localeCompare(b.name));
     for (const e of ents) {
       if (count >= 600 || e.name === '.DS_Store' || SKIP.has(e.name)) continue;
+      if (e.name.startsWith('.yangcloud-upload-') && e.name.endsWith('.tmp')) continue;
       const abs = path.join(absDir, e.name); const rel = relDir ? relDir + '/' + e.name : e.name;
       let st: fs.Stats; try { st = fs.lstatSync(abs); } catch { continue; }
       if (st.isSymbolicLink()) continue;

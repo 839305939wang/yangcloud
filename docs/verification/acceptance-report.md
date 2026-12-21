@@ -1,9 +1,25 @@
 
-# 验收报告：v4.23.0 工作区文件完整下载 + v4.22.0 及更早历史记录
+# 验收报告：v4.24.0 工作区文件上传 + v4.23.0 及更早历史记录
 
-> 最新事实：2026-12-22（Asia/Shanghai；live capturedAt 为 UTC 2026-12-21）· YangCloud **v4.23.0** · [文档中心](../README.md) · [ADR-0047](../decisions/0047-workspace-file-download.md) · [文件下载架构](../architecture/workspace-file-download.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.23.0 完整文件下载；v4.22.0 会话文字搜索及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
+> 最新事实：2026-12-22（Asia/Shanghai；live capturedAt 为 UTC 2026-12-21）· YangCloud **v4.24.0** · [文档中心](../README.md) · [ADR-0048](../decisions/0048-workspace-file-upload.md) · [文件上传架构](../architecture/workspace-file-upload.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.24.0 工作区文件上传；v4.23.0 完整文件下载、v4.22.0 会话文字搜索及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.23.0 工作区文件完整下载：看到截断预览，也能取得完整已保存文件（当前）
+## 0. v4.24.0 工作区文件上传：把本地文件的原始字节写入一个会话工作区（当前）
+
+v4.23.0 补上了已保存文件的完整下载；v4.24.0 再提供受认证的写入出口。控制台 Files 页的“上传文件”用 `PUT /api/console/files/upload?session_id=…&path=…` 与 `application/octet-stream` 正文写入当前工作区会话的**已发布宿主镜像**，单文件上限与下载一致为 32 MiB，允许 0 字节和二进制。沿用会话归属、工作区相对路径、符号链接防护与活跃终端守卫；它不新增表、依赖、ENV、模型调用或后台任务，也不执行上传文件、不把文件作为消息附件或自动发送给智能体。
+
+同名目标先返回 409，界面保留在冲突提示，只有再次选“确认覆盖并上传”才发送 `overwrite=true`；服务使用同目录独占临时文件并原子发布，覆盖是整体替换且不保留旧版本，新建时并发只有一个成功。上传不做目录/ZIP/批量，也不做配额、恶意文件扫描或内容类型嗅探。普通回合仍进行时不冻结镜像；提交成功只是保存文件，不保证下一次同步一定保留或模型会读取。
+
+| 验证项 | 已观察结果 | 证据/说明 |
+|---|---|---|
+| 自动门槛与最终构建 | 最终 `pnpm verify` **exit 0**：**230 项通过** = v4.23.0 的 225 项 + Workspace Upload 5 项；严格 TypeScript、**152 模块 / 152 节点 / 0 本地环 / 0 分层违规**、Vite **1926 modules**（仅既有大 chunk 提示）。最终 `index-8bCSDPmz.css` 262.09 kB / gzip 51.56 kB、`index-XA8PDvUv.js` 975.51 kB / gzip 291.57 kB、懒加载 `TerminalPanel-l3ag-ogk.js` 344.46 kB / gzip 88.82 kB 与 `TerminalPanel-6GBZ9nXN.css` 5.24 kB / gzip 1.92 kB。 | [测试策略](./test-strategy.md)、`pnpm verify` 最终日志（本地） |
+| 隔离自动测试 | `pnpm test:workspace-upload` **5 passed / 0 failed**：共用精确上限与非法大小；二进制/0 字节/最大字节与 Unicode 嵌套目录往返且不写事件；同名必须显式覆盖、保留执行位、并发新文件仅一胜者；超限/畸形请求结构化失败且不留文件；匿名/跨租户/跨源写、遍历/符号链接/目录目标不能改盘。`tests/terminal.test.ts` 还断言活动终端下上传 PUT 为 409 `terminal_active`；用临时数据目录与随机端口、无效 provider Key，无真实模型、Docker turn 或生产写入。 | [上传测试](../../tests/workspace-upload.test.ts)、[上传架构](../architecture/workspace-file-upload.md)、[测试策略](./test-strategy.md) |
+| 真实 Chrome 上传 | Chrome **159.0.8154.110** 对已认证本机真实服务与本轮自建验收集，1440×900 / 390×844 **36/36 checks**、**8 次上传响应 = 6 个 200 + 2 个预期 409**、意外浏览器错误 0。自写 94 B 文本（中文/CRLF）经正式输入到达宿主且回读等同；同名冲突未改盘，确认覆盖后为 75 B 第二种文本；20,480 B 含 NUL 二进制、0 B 空文件和 Unicode 文件名内容均与原文件等同。编辑区有未保存修改先确认丢弃草稿；32 MiB+1 文件在浏览器内拒绝，请求数不增加且不关窗。 | [脱敏 live JSON](../evidence/v4.24.0-files-upload-live.json)、[ADR-0048](../decisions/0048-workspace-file-upload.md)、[上传架构](../architecture/workspace-file-upload.md) |
+| 手机、视觉与可访问性 | 390×844 初始弹窗 366×473、冲突态 366×674 均在视口（12–378）内，无外层/表单溢出；取消 57×44、危险确认 121×44、成功后下载/保存 68×44 与删除 44×44；332×55 成功通知在框内换行。7 个真实 axe 状态（桌面初始/成功/未保存确认/冲突/二进制，手机冲突/成功）**全部 `violations: []`**；pass/incomplete/inapplicable 分别为 31/1/58、38/1/51、28/1/61、31/1/58、38/1/51、31/1/58、38/0/51。**6 个 incomplete 未人工清除、不当通过，也不是 WCAG/读屏认证**；7 张归档截图经人工目检。 | [live JSON](../evidence/v4.24.0-files-upload-live.json) 的 `axe` 与 `observations`、[证据图库](./evidence-gallery.md) |
+| 隐私、证据与范围 | 只以本轮通过正式 API 新建的 QA 会话与自写 `v424-qa` 文件为真实操作素材，未调用模型、未更改既有会话或生产配置；归档 **7 PNG + 1 脱敏 JSON**，JSON 无会话 ID、Cookie/令牌/密钥或原始响应 URL；原始夹具、响应和另外 2 张截图只在仓库外。累计 **289 件原始 = 169 PNG + 52 JPEG + 68 JSON**，另 README 共 290。 | [证据目录说明](../evidence/README.md)、[图库](./evidence-gallery.md)、[ADR-0048](../decisions/0048-workspace-file-upload.md) |
+
+**未验证/不在范围**：32 MiB 上限只做静态边界和浏览器内拦截，未做满上限吞吐、并发压力、磁盘耗尽、断电持久性或恶意文件评测；没有目录上传、批量/分卷、ZIP、创建新目录的独立入口（目标父目录可由镜像已有目录提供）、断点续传、配额、扫描、版本/回收站或外链。替换不可撤销，普通回合并发修改时宿主镜像可能被后续同步覆盖；并发的明确语义只覆盖上传自己的原子发布，不替代对活跃终端的守卫。没有真实模型验收，不表示全浏览器、所有代理错误或完整安全/WCAG 认证。v4.24.0 的 `pnpm verify` 在最终文档/证据编辑前运行；之后仅新增文档与静态证据，未改产品代码。
+
+## 0.1 v4.23.0 工作区文件完整下载：看到截断预览，也能取得完整已保存文件（历史）
 
 **本轮补充的是文件获取出口，不改变预览边界、工作区权威协议或模型/沙箱权限。** 此前 Files 页只读前 128 KiB，长文本被截断、二进制只能说明不支持预览；用户没有原文件下载入口。v4.23.0 添加认证只读 `GET /api/console/files/download?session_id=…&path=…`：通过既有工作区、会话归属和相对路径校验，从该会话的宿主发布镜像返回单个普通文件的原始字节；成功响应是 attachment、application/octet-stream、nosniff、private/no-store，带 ASCII fallback 与 UTF-8 编码文件名。上限 32 MiB，允许 0 字节；无批量 ZIP、续传、扫描/杀毒、下载历史、新表、ENV、依赖或后台任务。
 
@@ -173,7 +189,7 @@
 
 ## 0. v4.12.0 API Key 有效期与轮换（历史） · [文档中心](../README.md) · [ADR-0036](../decisions/0036-api-key-lifecycle.md) · [API Key 生命周期架构](../architecture/api-key-lifecycle.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部记录 v4.12.0 的 API Key 可选有效期、到期认证与即时代换；v4.11.0 的账号与安全、v4.10.0 的工作区协作及其余版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.12.0 API Key 有效期与轮换（当前）
+## 0. v4.12.0 API Key 有效期与轮换（历史补录）
 
 **这一版让工作区级 API Key 从「创建后长期有效、只能撤销重建」变成可设期限且能即时代换的凭据。** `/api-keys` 新增有效期列与共享自绘 Select：创建默认选择 90 天，可选 30 天、365 天或永不过期；轮换弹窗也可重新选择期限，先说明旧脚本将 401、旧凭据立即失效，再确认换发同名新 id 与新 token。服务端 `api_keys.expires_at` 为可空 UTC 时间；省略创建天数或传 `null` 永不过期，非空须为可解析且严格晚于当前时刻，到期或畸形值拒绝认证。成功认证才用带有效期条件更新最近使用时间。显式轮换在事务内删除旧行、插入同名新行；省略 `expires_in_days` 继承绝对到期时刻，`null` 清除期限，1–365 整数从本次重算。新明文只展示一次、旧行不可恢复，不提供宽限双 Key 或历史。见 [ADR-0036](../decisions/0036-api-key-lifecycle.md) 与 [API Key 生命周期架构](../architecture/api-key-lifecycle.md)。
 

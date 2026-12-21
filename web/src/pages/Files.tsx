@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { AlertCircle, CheckCircle2, ChevronRight, Download, FileText, Folder, FolderOpen, HardDrive, Plus, RefreshCw, Save, Trash2 } from 'lucide-react';
-import { cloudApi, consoleApi, downloadConsoleFile, errorMessage } from '../api';
+import { AlertCircle, CheckCircle2, ChevronRight, Download, FileText, Folder, FolderOpen, HardDrive, Plus, RefreshCw, Save, Trash2, Upload } from 'lucide-react';
+import { cloudApi, consoleApi, downloadConsoleFile, errorMessage, uploadConsoleFile } from '../api';
 import type { FileEntry, PageResponse, Session } from '../types';
 import { Button, ConfirmModal, EmptyState, Field, Modal, PageHeader, Pagination, Pill, Select, cx, useDebouncedValue, usePagedQuery } from '../components';
 import { num, timeAgo } from '../util';
 import { useUnsavedChanges } from '../unsaved';
 
 type FileRead = { path: string; content: string; size: number; binary: boolean; truncated: boolean; session_id: string };
+const UPLOAD_MAX_BYTES = 32 * 1024 * 1024;
+function parentDirectory(filePath: string): string { const slash = filePath.lastIndexOf('/'); return slash > 0 ? filePath.slice(0, slash) : ''; }
+function normalizeUploadDir(value: string): string { return value.trim().replace(/\\/g, '/').replace(/^\/+|\/+$/g, '').replace(/\/{2,}/g, '/'); }
 
 function fileSize(n: number): string { if (n < 1024) return n + ' B'; if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB'; return (n / 1024 / 1024).toFixed(1) + ' MB'; }
 
@@ -23,6 +26,13 @@ export default function FilesPage() {
   const [saving, setSaving] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [downloadNotice, setDownloadNotice] = useState('');
+  const [uploadNotice, setUploadNotice] = useState('');
+  const [uploadOpen, setUploadOpen] = useState(false);
+  const [uploadFile, setUploadFile] = useState<File | null>(null);
+  const [uploadDir, setUploadDir] = useState('');
+  const [uploadError, setUploadError] = useState('');
+  const [uploadConflict, setUploadConflict] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [epoch, setEpoch] = useState(0);
   const [fileError, setFileError] = useState('');
   const [newOpen, setNewOpen] = useState(false);
@@ -33,7 +43,7 @@ export default function FilesPage() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [filter, setFilter] = useState('');
-  const [pendingSwitch, setPendingSwitch] = useState<{ kind: 'file'; path: string } | { kind: 'session'; id: string } | { kind: 'new' } | null>(null);
+  const [pendingSwitch, setPendingSwitch] = useState<{ kind: 'file'; path: string } | { kind: 'session'; id: string } | { kind: 'new' } | { kind: 'upload' } | null>(null);
   const debouncedFilter = useDebouncedValue(filter.trim());
   const filesPaged = usePagedQuery<FileEntry>((page, size, signal) => sessionParam
     ? consoleApi<PageResponse<FileEntry>>('/files?session_id=' + encodeURIComponent(sessionParam) + '&page=' + page + '&page_size=' + size + (debouncedFilter ? '&q=' + encodeURIComponent(debouncedFilter) : ''), { signal })
@@ -69,6 +79,8 @@ export default function FilesPage() {
   const dirty = !!file && editorValue !== file.content;
   const readOnly = !!file && (file.binary || file.truncated);
   const newDirty = newOpen && (newPath.length > 0 || newContent.length > 0);
+  const uploadDirectory = normalizeUploadDir(uploadDir);
+  const uploadPreview = uploadFile ? (uploadDirectory ? uploadDirectory + '/' : '') + uploadFile.name : '';
   const releaseFile = useUnsavedChanges(dirty, {
     title: '放弃未保存的文件修改？',
     description: <>文件 <b>{file?.path}</b> 的修改还没有保存。离开后这些修改会丢失，且无法从工作区恢复。</>,
@@ -80,16 +92,44 @@ export default function FilesPage() {
     confirmLabel: '放弃新文件并离开',
   });
 
-  function chooseSession(id: string) { if (id === sessionParam) return; if (dirty) { setPendingSwitch({ kind: 'session', id }); return; } const next = new URLSearchParams(searchParams); next.set('session', id); filesPaged.setPage(1); filesPaged.setPageSize(filesPaged.pageSize); setSearchParams(next); }
-  function chooseFile(path: string) { if (path === selectedPath) return; if (dirty) { setPendingSwitch({ kind: 'file', path }); return; } setSelectedPath(path); }
+  function chooseSession(id: string) { if (id === sessionParam) return; if (dirty) { setPendingSwitch({ kind: 'session', id }); return; } setUploadNotice(''); const next = new URLSearchParams(searchParams); next.set('session', id); filesPaged.setPage(1); filesPaged.setPageSize(filesPaged.pageSize); setSearchParams(next); }
+  function chooseFile(path: string) { if (path === selectedPath) return; if (dirty) { setPendingSwitch({ kind: 'file', path }); return; } setUploadNotice(''); setSelectedPath(path); }
   function openNewFile() { if (dirty) { setPendingSwitch({ kind: 'new' }); return; } setNewPath(''); setNewContent(''); setNewError(''); setNewOpen(true); }
+  function beginUpload(): void { setUploadFile(null); setUploadDir(parentDirectory(selectedPath)); setUploadError(''); setUploadConflict(false); setUploadNotice(''); setDownloadNotice(''); setUploadOpen(true); }
+  function openUpload(): void { if (!sessionParam || saving) return; if (dirty) { setPendingSwitch({ kind: 'upload' }); return; } beginUpload(); }
+  function closeUpload(): void { if (uploading) return; setUploadOpen(false); setUploadFile(null); setUploadError(''); setUploadConflict(false); }
+  function chooseUploadFile(next: File | null): void { setUploadFile(next); setUploadConflict(false); setUploadError(next && next.size > UPLOAD_MAX_BYTES ? '文件超过 32 MiB 的单文件上传上限，请选择更小的文件。' : ''); }
+  function changeUploadDir(value: string): void { setUploadDir(value); setUploadError(''); setUploadConflict(false); }
   function confirmSwitch(): void {
     const pending = pendingSwitch; setPendingSwitch(null); if (!pending) return;
     if (pending.kind === 'new') { releaseFile(); if (file) setEditorValue(file.content); setNewPath(''); setNewContent(''); setNewError(''); setNewOpen(true); return; }
+    if (pending.kind === 'upload') { releaseFile(); if (file) setEditorValue(file.content); beginUpload(); return; }
     releaseFile();
     if (pending.kind === 'file') { setFile(null); setEditorValue(''); setSelectedPath(pending.path); return; }
     setSelectedPath(''); setFile(null); setEditorValue('');
     const next = new URLSearchParams(searchParams); next.set('session', pending.id); filesPaged.setPageSize(filesPaged.pageSize); setSearchParams(next);
+  }
+  async function uploadWorkspaceFile(overwrite: boolean): Promise<void> {
+    if (!uploadFile || !sessionParam || uploading) return;
+    if (uploadFile.size > UPLOAD_MAX_BYTES) { setUploadError('文件超过 32 MiB 的单文件上传上限，请选择更小的文件。'); return; }
+    const name = uploadFile.name;
+    if (!name || name === '.' || name === '..' || /[\\/\0]/.test(name)) { setUploadError('本地文件名无效，请重新选择文件。'); return; }
+    const rawDirectory = uploadDir.trim().replace(/\\/g, '/');
+    const directory = normalizeUploadDir(rawDirectory);
+    if (rawDirectory.includes('\0') || directory.split('/').some(part => part === '.' || part === '..')) { setUploadError('上传目录不能包含 . 或 .. 路径段。'); return; }
+    const target = (directory ? directory + '/' : '') + name;
+    setUploading(true); setUploadError('');
+    try {
+      const result = await uploadConsoleFile(sessionParam, target, uploadFile, overwrite);
+      releaseFile();
+      setUploadOpen(false); setUploadFile(null); setUploadDir(''); setUploadConflict(false);
+      setFilter(''); filesPaged.setPage(1); filesPaged.setPageSize(filesPaged.pageSize);
+      setUploadNotice((result.overwritten ? '已覆盖 ' : '已上传 ') + result.path + '（' + fileSize(result.size) + '）');
+      setDownloadNotice(''); setEpoch(e => e + 1); setSelectedPath(result.path);
+    } catch (e: any) {
+      if (e?.code === 'file_exists') { setUploadConflict(true); setUploadError(''); }
+      else { setUploadConflict(false); setUploadError(errorMessage(e)); }
+    } finally { setUploading(false); }
   }
   async function saveFile() {
     if (!file || !sessionParam || readOnly || saving) return; const targetPath = file.path; const content = editorValue; setSaving(true); setFileError('');
@@ -99,7 +139,7 @@ export default function FilesPage() {
   }
   async function downloadFile() {
     if (!file || !sessionParam || downloading || saving) return;
-    const targetPath = file.path; setDownloading(true); setFileError(''); setDownloadNotice('');
+    const targetPath = file.path; setDownloading(true); setFileError(''); setDownloadNotice(''); setUploadNotice('');
     try { const result = await downloadConsoleFile('/files/download?session_id=' + encodeURIComponent(sessionParam) + '&path=' + encodeURIComponent(targetPath), targetPath.split('/').pop() || 'download'); setDownloadNotice('已下载 ' + result.filename + '（' + fileSize(result.bytes) + '）'); }
     catch (e) { setFileError(errorMessage(e)); }
     finally { setDownloading(false); }
@@ -122,14 +162,14 @@ export default function FilesPage() {
   const brand = 'files-page';
   return (
     <div className={brand + ' page'}>
-      <PageHeader eyebrow="WORKSPACE" title="文件" description="浏览器里的实际工作区。智能体在 /data 中生成、修改的文件会持久保存在本机，沙箱停止后仍可查看。" actions={<><button type="button" className="btn btn-ghost btn-md" disabled={saving || creating || deleting} onClick={() => setEpoch(e => e + 1)}><RefreshCw size={15} /> 刷新</button><Button variant="primary" disabled={!sessionParam} onClick={openNewFile}><Plus size={16} /> 新建文件</Button></>} />
+      <PageHeader eyebrow="WORKSPACE" title="文件" description="浏览器里的实际工作区。智能体在 /data 中生成、修改的文件会持久保存在本机，沙箱停止后仍可查看。" actions={<><button type="button" className="btn btn-ghost btn-md" disabled={saving || creating || deleting} onClick={() => setEpoch(e => e + 1)}><RefreshCw size={15} /> 刷新</button><Button variant="outline" disabled={!sessionParam || saving} onClick={openUpload}><Upload size={15} aria-hidden="true" /> 上传文件</Button><Button variant="primary" disabled={!sessionParam} onClick={openNewFile}><Plus size={16} /> 新建文件</Button></>} />
 
       {sessionsLoaded && sessions.length === 0 ? <div className="card panel"><EmptyState icon={<FolderOpen size={28} />} title="还没有可浏览的工作区" description="每个会话有独立的工作区。先创建一个会话并让它开始工作，文件会出现在这里。" action={<Link to="/sessions?new=1" className="btn btn-primary btn-md">新建会话</Link>} /></div> : (
         <div className="file-layout">
           <aside className="file-side card" aria-label="工作区文件列表">
             <div className="file-side-head"><div className="eyebrow">工作区</div><Select label="选择会话工作区" menuMinWidth={480} value={sessionParam} onChange={chooseSession} options={sessions.map(s => ({ value: s.id, label: (s.title || "未命名会话") + " · " + s.id.slice(-6), description: (s.agent?.name || s._ui?.agent_name || "智能体") + " · " + s.status + " · " + s.id, text: s.title + " " + s.id + " " + (s.agent?.name || s._ui?.agent_name || "") }))} />{currentSession ? <div className="file-session-meta"><span className="status-dot offline" /> {currentSession.agent?.name || currentSession._ui?.agent_name || '智能体'} · {timeAgo(currentSession.updated_at)} 更新</div> : null}</div>
             <div className="file-toolbar"><div className="search-box small"><FileText size={14} /><input value={filter} onChange={e => { setFilter(e.target.value); filesPaged.setPage(1); }} placeholder="筛选路径…" aria-label="筛选文件路径" /></div></div>
-            {filesLoading ? <div className="file-list-loading"><span className="spinner" /> 正在读取…</div> : filingError && !filesPaged.response ? <div className="file-list-empty"><AlertCircle size={20} /><span>文件列表加载失败</span><small>{filingError}</small></div> : files.length === 0 ? <div className="file-list-empty"><Folder size={22} /><span>{filter.trim() ? '没有匹配的文件' : '工作区还是空的'}</span><small>{filter.trim() ? '换一个关键词看看。' : '让智能体写入文件，或点击右上角新建。'}</small></div> : (
+            {filesLoading ? <div className="file-list-loading"><span className="spinner" /> 正在读取…</div> : filingError && !filesPaged.response ? <div className="file-list-empty"><AlertCircle size={20} /><span>文件列表加载失败</span><small>{filingError}</small></div> : files.length === 0 ? <div className="file-list-empty"><Folder size={22} /><span>{filter.trim() ? '没有匹配的文件' : '工作区还是空的'}</span><small>{filter.trim() ? '换一个关键词看看。' : '让智能体写入文件，或点击右上角新建或上传。'}</small></div> : (
               <div className={cx('file-tree', filesPaged.loading && 'is-loading')} aria-busy={filesPaged.loading}>
                 {files.map(f => {
                   const isDir = f.kind === 'directory' || f.path.endsWith('/');
@@ -149,6 +189,7 @@ export default function FilesPage() {
                 <div className="file-head-actions">{dirty ? <Pill tone="amber">未保存</Pill> : <Pill tone="slate">已保存</Pill>}<Button variant="outline" size="sm" disabled={downloading || saving} loading={downloading} title={dirty ? '下载已保存版本，不包含未保存的修改' : file.binary ? '下载原始二进制文件' : '下载已保存的完整原始文件'} onClick={() => void downloadFile()}><Download size={14} aria-hidden="true" /> 下载</Button><Button variant="secondary" size="sm" disabled={!dirty || saving || readOnly} loading={saving} onClick={() => void saveFile()}><Save size={14} /> 保存</Button><button type="button" className="icon-btn danger" aria-label="删除文件" onClick={() => setDeleteOpen(true)}><Trash2 size={15} /></button></div>
               </div>
               <div className="file-info-bar"><span><FileText size={14} /> {file.binary ? '二进制文件' : '文本文件'}</span><span>{fileSize(file.size)}</span>{file.truncated ? <span className="file-warn">仅显示前 128 KiB，下载可获取完整已保存文件</span> : null}{file.binary ? <span className="file-warn">不支持在线编辑，可下载原始文件</span> : null}</div>
+              {uploadNotice ? <div className="notice notice-success file-transfer-notice" role="status"><CheckCircle2 size={15} aria-hidden="true" /><span>{uploadNotice}</span></div> : null}
               {downloadNotice ? <div className="notice notice-success file-transfer-notice" role="status"><CheckCircle2 size={15} aria-hidden="true" /><span>{downloadNotice}</span></div> : null}
               {file.binary ? <div className="file-binary"><FileText size={36} aria-hidden="true" /><h2>二进制文件不支持在线预览</h2><p>点击上方「下载」保存原始内容；如需分析或修改，请打开终端在沙箱中处理。</p><code>{file.path}</code></div> : <textarea className="file-editor" spellCheck={false} value={editorValue} readOnly={readOnly || saving} onChange={e => setEditorValue(e.target.value)} aria-label="文件内容编辑器" />}
               {fileError ? <div className="form-error file-error"><AlertCircle size={15} /> {fileError}</div> : null}
@@ -161,8 +202,28 @@ export default function FilesPage() {
       <Modal open={newOpen} onClose={() => setNewOpen(false)} title="新建文件" subtitle={'将在 ' + (currentSession?.title || '当前会话') + ' 的 /data 下创建。'} closeGuard={newDirty ? { title: '放弃新建文件的内容？', description: '填写的文件路径或初始内容还没有保存。关闭后不会在当前工作区创建这个文件。', confirmLabel: '放弃新文件并关闭' } : undefined} footer={requestClose => <><Button variant="ghost" onClick={() => requestClose()}>取消</Button><Button variant="primary" loading={creating} onClick={() => void createFile()}>创建文件</Button></>}>
         <div className="form-grid"><Field label="文件路径" required hint="相对 /data。可以包含子目录，例如 notes/todo.md。"><input className="input mono-input" value={newPath} onChange={e => setNewPath(e.target.value)} placeholder="notes/plan.md" autoFocus /></Field><Field label="初始内容"><textarea className="textarea file-new-content" rows={6} value={newContent} onChange={e => setNewContent(e.target.value)} placeholder="可以留空，之后再编辑。" spellCheck={false} /></Field>{newError ? <div className="form-error"><AlertCircle size={15} /> {newError}</div> : null}</div>
       </Modal>
+      <Modal open={uploadOpen} onClose={closeUpload} title="上传文件" subtitle={'保存到 ' + (currentSession?.title || '当前会话') + ' 的独立工作区。'} closeGuard={uploading ? { title: '上传进行中', description: '原始字节正在写入工作区，请等待这次上传完成。', confirmLabel: '继续等待' } : uploadFile ? { title: '放弃上传这个文件？', description: <>已选择的 <b>{uploadFile.name}</b> 还没有上传到工作区。关闭后会清空此次选择。</>, confirmLabel: '放弃上传并关闭' } : undefined} footer={requestClose => <><Button variant="ghost" disabled={uploading} onClick={() => requestClose()}>取消</Button><Button variant={uploadConflict ? 'danger' : 'primary'} loading={uploading} disabled={!uploadFile} onClick={() => void uploadWorkspaceFile(uploadConflict)}>{uploadConflict ? '确认覆盖并上传' : '上传到工作区'}</Button></>}>
+        <div className="workspace-upload-form">
+          <div className="field">
+            <div className="field-label" id="workspace-upload-file-label">本地文件<span className="req">*</span></div>
+            <label className={cx('workspace-upload-picker', uploadFile && 'has-file', uploading && 'is-uploading')}>
+              <input id="workspace-upload-file" className="sr-only" type="file" disabled={uploading} aria-labelledby="workspace-upload-file-label" onChange={e => chooseUploadFile(e.target.files?.[0] || null)} />
+              <span className="workspace-upload-icon" aria-hidden="true"><Upload size={20} /></span>
+              <span className="workspace-upload-picker-copy"><strong>{uploadFile ? uploadFile.name : '选择本地文件'}</strong><small>{uploading ? '正在上传原始字节…' : uploadFile ? fileSize(uploadFile.size) + ' · 点击可更换文件' : '点击浏览，最大 32 MiB'}</small></span>
+              <span className="workspace-upload-browse" aria-hidden="true">{uploadFile ? '更换' : '浏览'}</span>
+            </label>
+          </div>
+          <Field label="上传到目录" hint="相对于 /data；留空表示工作区根目录。不存在的子目录会自动创建。">
+            <input className="input mono-input" value={uploadDir} onChange={e => changeUploadDir(e.target.value)} placeholder="例如 reports/2026（留空为根目录）" disabled={uploading} spellCheck={false} />
+          </Field>
+          {uploadFile ? <div className="workspace-upload-target"><span>目标位置</span><code>/data/{uploadPreview}</code></div> : null}
+          {uploadConflict ? <div className="workspace-upload-conflict" role="alert"><AlertCircle size={17} aria-hidden="true" /><div><strong>这个位置已有同名文件</strong><p><code>{uploadPreview}</code> 已存在。上传会以当前所选文件的字节完整替换它；覆盖后无法撤销。也可以更改目录、更换文件，或取消。</p></div></div> : null}
+          {uploadError ? <div className="form-error" role="alert"><AlertCircle size={15} aria-hidden="true" /> {uploadError}</div> : null}
+          <p className="workspace-upload-note">上传只把原始字节写入此工作区，不会执行文件，也不会自动发送给智能体。单个文件最大 32 MiB；更大的文件请使用终端。</p>
+        </div>
+      </Modal>
       <ConfirmModal open={deleteOpen} onClose={() => setDeleteOpen(false)} onConfirm={() => void deleteFile()} title="删除这个文件？" description={<span>将永久删除 <b>{file?.path}</b>。这个操作不能撤销。</span>} confirmLabel="删除文件" danger loading={deleting} />
-      <ConfirmModal open={!!pendingSwitch} onClose={() => setPendingSwitch(null)} onConfirm={confirmSwitch} title="放弃未保存的修改？" description={<span>{pendingSwitch?.kind === 'file' ? <>文件 <b>{file?.path}</b> 的修改尚未保存。切换文件会丢失这些修改，且无法恢复。</> : pendingSwitch?.kind === 'new' ? <>当前文件 <b>{file?.path}</b> 的修改尚未保存。打开新建文件窗口会还原未保存的编辑。新的文件创建后会切换到新文件。</> : <>当前文件 <b>{file?.path}</b> 的修改尚未保存。切换工作区会丢失这些修改，且无法恢复。</>}</span>} confirmLabel={pendingSwitch?.kind === 'new' ? '放弃修改并新建' : '放弃修改并切换'} danger />
+      <ConfirmModal open={!!pendingSwitch} onClose={() => setPendingSwitch(null)} onConfirm={confirmSwitch} title="放弃未保存的修改？" description={<span>{pendingSwitch?.kind === 'file' ? <>文件 <b>{file?.path}</b> 的修改尚未保存。切换文件会丢失这些修改，且无法恢复。</> : pendingSwitch?.kind === 'new' ? <>当前文件 <b>{file?.path}</b> 的修改尚未保存。打开新建文件窗口会还原未保存的编辑。新的文件创建后会切换到新文件。</> : pendingSwitch?.kind === 'upload' ? <>当前文件 <b>{file?.path}</b> 的修改尚未保存。确认后会还原这些未保存的编辑并打开上传窗口；上传只使用随后选择的本地文件，不包含编辑器里的内容。</> : <>当前文件 <b>{file?.path}</b> 的修改尚未保存。切换工作区会丢失这些修改，且无法恢复。</>}</span>} confirmLabel={pendingSwitch?.kind === 'new' ? '放弃修改并新建' : pendingSwitch?.kind === 'upload' ? '放弃修改并上传' : '放弃修改并切换'} danger />
     </div>
   );
 }

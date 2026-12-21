@@ -1,0 +1,379 @@
+{
+  "format": "yangcloud.test-evidence-summary",
+  "version": 1,
+  "productVersion": "4.24.0",
+  "capturedAt": "2026-12-21T17:21:19.007Z",
+  "source": {
+    "kind": "real-local-browser",
+    "endpoint": "http://127.0.0.1:4310/files",
+    "browser": "Chrome/159.0.8154.110"
+  },
+  "privacy": {
+    "identifiers": false,
+    "credentials": false,
+    "unrelatedProductionConversations": false,
+    "note": "本轮自建的 QA 会话、文件与目录是截图和观测的唯一业务素材。归档不含会话 ID、请求 URL/query、Cookie、令牌或原始响应；包含文件名和自写文本的截图已单独目检。原始 QA 结果与其余截图仅在仓库外本地保留。"
+  },
+  "summary": {
+    "checks": 36,
+    "passed": 36,
+    "failed": 0,
+    "uploadResponses": 8,
+    "responseStatuses": [
+      200,
+      409,
+      200,
+      200,
+      200,
+      200,
+      409,
+      200
+    ],
+    "expected409NetworkLogEntries": 2,
+    "unexpectedBrowserErrors": 0,
+    "cleanupStatus": 200,
+    "archivedScreenshots": 7
+  },
+  "checks": {
+    "desktop.fixtureAndVersionVisible": true,
+    "dialog.initialStateAndFileAccessible": true,
+    "dialog.readyShowsSelectedFileTargetAndEnabledAction": true,
+    "upload.firstWritesExactBytesAndShowsPreservedText": true,
+    "upload.firstHostFileByteIdentical": true,
+    "temporaryFilesNoneAfterFirstUpload": true,
+    "dialog.dirtyGuardExplainsUploadDiscardsEditsAndUsesOnlyChosenFile": true,
+    "dialog.confirmRestoresOriginalThenOpensCleanUploadAtCurrentDirectory": true,
+    "dialog.sameNameReplacementIsASelectionUntilSubmitted": true,
+    "conflict.requiresExplicitOverwriteWithoutChangingDisk": true,
+    "conflict.diskStillHasOriginalBytes": true,
+    "conflict.uploadResponseWas409": true,
+    "overwrite.replacesFileOnceAndEditorMatchesNewBytes": true,
+    "overwrite.hostContainsOnlyReplacementBytes": true,
+    "temporariesNoneAfterOverwrite": true,
+    "binary.readyPreviewAndTarget": true,
+    "binary.uploadAcceptsNulBytesAndExplainsNoEditing": true,
+    "binary.hostByteIdenticalToOriginal": true,
+    "network.desktopUsedSixExpectedResponses": true,
+    "limit.oversizeIsRejectedInBrowserBeforeAnyRequest": true,
+    "limit.clickingStillOversizeDoesNotSendRequestOrCloseDialog": true,
+    "selection.changingFileClearsStaleOversizeError": true,
+    "empty.zeroByteFileUploadsAndIsEditable": true,
+    "unicode.previewKeepsFilenameSpacesAndCharacters": true,
+    "unicode.uploadPreservesFilenameAndContent": true,
+    "unicode.hostFilenameAndOriginalBytes": true,
+    "network.desktopUsedSixExpectedResponsesFinal": true,
+    "workspace.noTemporaryUploadFilesRemain": true,
+    "mobile.dialogFitsViewportBeforeInput": true,
+    "mobile.readyShowsNoHorizontalOverflowInDialog": true,
+    "mobile.conflictFitsWithoutOuterOrDialogOverflowAndActionsAreTouchSized": true,
+    "mobile.overwriteSucceedsAndSuccessNoticeWrapsInsideViewport": true,
+    "mobile.hostFileStillExactAfterMobileOverwrite": true,
+    "network.finalExpectedResponseSequence": true,
+    "axe.noAutomatedViolationsAnyState": true,
+    "browser.noUnexpectedErrors": true
+  },
+  "observations": {
+    "desktop": {
+      "sidebar": "v4.24.0",
+      "title": "YangCloud · Cloud Agents",
+      "uploadButton": true
+    },
+    "dialogInitial": {
+      "open": true,
+      "title": "上传文件",
+      "dir": "",
+      "selectedFiles": 0,
+      "uploadDisabled": true,
+      "focusedElement": "INPUT",
+      "focusedId": "workspace-upload-file",
+      "ariaLabelledBy": "workspace-upload-file-label",
+      "note": "上传只把原始字节写入此工作区，不会执行文件，也不会自动发送给智能体。单个文件最大 32 MiB；更大的文件请使用终端。"
+    },
+    "firstUpload": {
+      "notice": "已上传 v424-qa/验收 目录/upload-conflict.txt（94 B）",
+      "path": "/data v424-qa/验收 目录/upload-conflict.txt",
+      "hostBytes": 94,
+      "hostSha256": "ebff41d06016a3a82e09518c5d883584f6a00ddc01993032e80e36acefbb7095",
+      "editorChars": 39,
+      "pill": "已保存"
+    },
+    "dirtyGuard": {
+      "title": "放弃未保存的修改？",
+      "text": "放弃未保存的修改？\n当前文件 v424-qa/验收 目录/upload-conflict.txt 的修改尚未保存。确认后会还原这些未保存的编辑并打开上传窗口；上传只使用随后选择的本地文件，不包含编辑器里的内容。\n取消\n放弃修改并上传",
+      "actions": [
+        "取消",
+        "放弃修改并上传"
+      ],
+      "restoredEditorPill": "未保存",
+      "restoredDirectory": "v424-qa/验收 目录"
+    },
+    "conflict": {
+      "visible": true,
+      "text": "这个位置已有同名文件\n\nv424-qa/验收 目录/upload-conflict.txt 已存在。上传会以当前所选文件的字节完整替换它；覆盖后无法撤销。也可以更改目录、更换文件，或取消。",
+      "actions": [
+        {
+          "text": "取消",
+          "variant": "btn btn-ghost btn-md"
+        },
+        {
+          "text": "确认覆盖并上传",
+          "variant": "btn btn-danger btn-md"
+        }
+      ],
+      "responseStatuses": [
+        200,
+        409
+      ],
+      "hostStillOriginalBytes": 94,
+      "hostStillOriginalSha256": "ebff41d06016a3a82e09518c5d883584f6a00ddc01993032e80e36acefbb7095"
+    },
+    "overwrite": {
+      "notice": "已覆盖 v424-qa/验收 目录/upload-conflict.txt（75 B）",
+      "path": "/data v424-qa/验收 目录/upload-conflict.txt",
+      "hostBytes": 75,
+      "hostSha256": "fc0b70a6f54e96ac12cd60273b13a2ac7cc649c97aea4a0db896fa60e070e082",
+      "editorChars": 29,
+      "pill": "已保存"
+    },
+    "binary": {
+      "notice": "已上传 v424-qa/验收 目录/archive-sample.bin（20.0 KB）",
+      "path": "/data v424-qa/验收 目录/archive-sample.bin",
+      "title": "二进制文件不支持在线预览",
+      "hasTextarea": false,
+      "hostBytes": 20480,
+      "hostSha256": "ee16b6066f9d2748faeeb63e1a0d72270e48f61db458fde5c92243c4229e4ed3"
+    },
+    "zeroByte": {
+      "notice": "已上传 v424-qa/验收 目录/empty-note.txt（0 B）",
+      "editorChars": 0,
+      "editableTextarea": true,
+      "pill": "已保存"
+    },
+    "unicode": {
+      "notice": "已上传 v424-qa/验收 目录/季度 上传清单.txt（112 B）",
+      "path": "/data v424-qa/验收 目录/季度 上传清单.txt",
+      "hostBytes": 112,
+      "hostSha256": "c65ecfa501dc9c24a96279e81d31812de2924d8a780fab362de259de625a06a7",
+      "editorChars": 45,
+      "pill": "已保存"
+    },
+    "oversize": {
+      "selectedBytes": 33554433,
+      "error": "文件超过 32 MiB 的单文件上传上限，请选择更小的文件。",
+      "requestCountUnchanged": 4,
+      "dialogStillOpenAfterClick": true
+    },
+    "temporaryUploadFilesAfterRun": [],
+    "mobile": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentScrollWidth": 390,
+      "bodyScrollWidth": 390,
+      "initialModal": {
+        "x": 12,
+        "y": 185,
+        "width": 366,
+        "height": 473,
+        "right": 378,
+        "bottom": 659
+      },
+      "conflictModal": {
+        "x": 12,
+        "y": 85,
+        "width": 366,
+        "height": 674,
+        "right": 378,
+        "bottom": 759
+      },
+      "conflictForm": {
+        "width": 328,
+        "scrollWidth": 328,
+        "clientWidth": 328
+      },
+      "conflictAlert": {
+        "width": 328,
+        "scrollWidth": 326,
+        "clientWidth": 326
+      },
+      "conflictActions": [
+        {
+          "text": "取消",
+          "x": 172,
+          "y": 699,
+          "width": 57,
+          "height": 44,
+          "right": 230,
+          "bottom": 743
+        },
+        {
+          "text": "确认覆盖并上传",
+          "x": 238,
+          "y": 699,
+          "width": 121,
+          "height": 44,
+          "right": 359,
+          "bottom": 743
+        }
+      ],
+      "successNotice": {
+        "text": "已覆盖 v424-qa/验收 目录/upload-conflict.txt（75 B）",
+        "x": 29,
+        "y": 394,
+        "width": 332,
+        "height": 55,
+        "right": 361,
+        "bottom": 449,
+        "scrollWidth": 330,
+        "clientWidth": 330,
+        "wraps": true,
+        "insideViewport": true
+      },
+      "successActions": [
+        {
+          "text": "下载",
+          "x": 84,
+          "y": 300,
+          "width": 68,
+          "height": 44,
+          "right": 151,
+          "bottom": 344
+        },
+        {
+          "text": "保存",
+          "x": 156,
+          "y": 300,
+          "width": 68,
+          "height": 44,
+          "right": 224,
+          "bottom": 344
+        },
+        {
+          "text": "",
+          "x": 229,
+          "y": 300,
+          "width": 44,
+          "height": 44,
+          "right": 273,
+          "bottom": 344
+        }
+      ],
+      "editorPill": "已保存"
+    },
+    "heuristics": {
+      "screenshotsVisuallyReviewed": [
+        "v4.24.0-files-desktop-upload-ready.png",
+        "v4.24.0-files-desktop-dirty-confirm.png",
+        "v4.24.0-files-desktop-upload-conflict.png",
+        "v4.24.0-files-desktop-uploaded.png",
+        "v4.24.0-files-desktop-uploaded-binary.png",
+        "v4.24.0-files-mobile-upload-conflict.png",
+        "v4.24.0-files-mobile-uploaded.png"
+      ],
+      "rawScreenshotsNotArchived": [
+        "v424-files-desktop-before-upload.png",
+        "v424-files-mobile-upload-ready.png"
+      ]
+    }
+  },
+  "axe": {
+    "states": {
+      "upload.desktop.ready": {
+        "passingRuleCount": 31,
+        "incompleteRuleCount": 1,
+        "inapplicableRuleCount": 58,
+        "violations": 0
+      },
+      "upload.desktop.success": {
+        "passingRuleCount": 38,
+        "incompleteRuleCount": 1,
+        "inapplicableRuleCount": 51,
+        "violations": 0
+      },
+      "upload.desktop.dirtyConfirm": {
+        "passingRuleCount": 28,
+        "incompleteRuleCount": 1,
+        "inapplicableRuleCount": 61,
+        "violations": 0
+      },
+      "upload.desktop.conflict": {
+        "passingRuleCount": 31,
+        "incompleteRuleCount": 1,
+        "inapplicableRuleCount": 58,
+        "violations": 0
+      },
+      "upload.desktop.binary": {
+        "passingRuleCount": 38,
+        "incompleteRuleCount": 1,
+        "inapplicableRuleCount": 51,
+        "violations": 0
+      },
+      "upload.mobile.conflict": {
+        "passingRuleCount": 31,
+        "incompleteRuleCount": 1,
+        "inapplicableRuleCount": 58,
+        "violations": 0
+      },
+      "upload.mobile.success": {
+        "passingRuleCount": 38,
+        "incompleteRuleCount": 0,
+        "inapplicableRuleCount": 51,
+        "violations": 0
+      }
+    },
+    "rawViolationsDetailEmptyForAllStates": true,
+    "policy": "Automated axe checks of seven actual UI states returned no violations. They do not certify WCAG or screen-reader usability. States with incomplete results were not manually cleared and those incomplete rules are not counted as passing."
+  },
+  "archivedScreenshots": [
+    {
+      "file": "v4.24.0-files-desktop-upload-ready.png",
+      "viewport": "1440x900",
+      "state": "上传表单已选择文件：本地文件、目标位置、目录与主操作",
+      "bytes": 197024
+    },
+    {
+      "file": "v4.24.0-files-desktop-dirty-confirm.png",
+      "viewport": "1440x900",
+      "state": "未保存修改先确认：明确说明还原草稿且上传只使用随后选择的本地文件",
+      "bytes": 206563
+    },
+    {
+      "file": "v4.24.0-files-desktop-upload-conflict.png",
+      "viewport": "1440x900",
+      "state": "同名冲突先警示，显式确认覆盖的危险操作",
+      "bytes": 224671
+    },
+    {
+      "file": "v4.24.0-files-desktop-uploaded.png",
+      "viewport": "1440x900",
+      "state": "首次上传成功：页内回执、已保存编辑器与侧栏 v4.24.0",
+      "bytes": 154954
+    },
+    {
+      "file": "v4.24.0-files-desktop-uploaded-binary.png",
+      "viewport": "1440x900",
+      "state": "二进制原字节上传：无可编辑 textarea，说明仅可下载原文件",
+      "bytes": 162167
+    },
+    {
+      "file": "v4.24.0-files-mobile-upload-conflict.png",
+      "viewport": "390x844",
+      "state": "手机冲突弹窗：换行完整、无外层溢出、操作区 44px 高",
+      "bytes": 83213
+    },
+    {
+      "file": "v4.24.0-files-mobile-uploaded.png",
+      "viewport": "390x844",
+      "state": "手机覆盖成功：回执在视口内换行、编辑器为覆盖版本",
+      "bytes": 47558
+    }
+  ],
+  "limits": [
+    "Single owner self-hosted Chromium QA, not cross-browser, multi-user, hostile-file or storage-exhaustion testing.",
+    "Fixture files and one QA session were created or reused and written through normal Console APIs; no model calls.",
+    "32 MiB is enforced per upload in the browser before a request is sent and independently by the server; no throughput or memory stress test was run.",
+    "Upload is a single file only: no directory upload, batch/ZIP, resumable/chunked, external URL import, virus scan, or automatic send-to-agent.",
+    "See docs/verification/acceptance-report.md for scope and untested cases."
+  ]
+}

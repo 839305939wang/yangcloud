@@ -1,6 +1,6 @@
 # 工作区文件完整下载架构
 
-> v4.23.0 · [文档中心](../README.md) · [控制台 API](../reference/console-api.md#7-会话工作区文件与发布边界) · [ADR-0047](../decisions/0047-workspace-file-download.md) · [验收报告](../verification/acceptance-report.md)
+> v4.23.0（后续 v4.24.0 在同一页补齐上传，见[工作区文件上传](./workspace-file-upload.md)） · [文档中心](../README.md) · [控制台 API](../reference/console-api.md#7-会话工作区文件与发布边界) · [ADR-0047](../decisions/0047-workspace-file-download.md) · [验收报告](../verification/acceptance-report.md)
 
 控制台文件页现在能读取预览，也能下载**已保存的完整文件**。它是宿主镜像的只读下载，不是沙箱实时共享盘、会话记录导出或工作区备份。
 

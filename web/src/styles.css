@@ -3067,3 +3067,33 @@ body.modal-open { overflow: hidden; }
   .file-head-actions .btn { min-height: 44px; }
   .file-head-actions .icon-btn { width: 44px; height: 44px; }
 }
+
+/* v4.24.0 workspace uploads */
+.workspace-upload-form { display: flex; flex-direction: column; gap: 15px; }
+.workspace-upload-picker { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 76px; padding: 13px 14px; border: 1px dashed #9aad9d; border-radius: 12px; background: #f7faf5; cursor: pointer; transition: border-color .15s, background .15s, box-shadow .15s; }
+.workspace-upload-picker:hover { border-color: #5e8b70; background: #f0f6ee; }
+.workspace-upload-picker:focus-within { outline: 3px solid rgba(45, 108, 78, .22); outline-offset: 2px; border-color: #3e7655; }
+.workspace-upload-picker.has-file { border-style: solid; border-color: #aebfad; background: #fff; }
+.workspace-upload-picker.is-uploading { cursor: progress; opacity: .8; }
+.workspace-upload-icon { flex: 0 0 auto; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 11px; background: #e5efe3; color: #2d6548; }
+.workspace-upload-picker-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.workspace-upload-picker-copy strong { font-size: 13px; font-weight: 650; color: #263228; overflow-wrap: anywhere; }
+.workspace-upload-picker-copy small { font-size: 11.5px; color: #526252; line-height: 1.4; }
+.workspace-upload-browse { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 0 12px; border: 1px solid #bccbbd; border-radius: 8px; background: #fff; color: #2d5941; font-size: 12px; font-weight: 600; }
+.workspace-upload-target { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid #dce6d8; border-radius: 10px; background: #fafbf8; font-size: 12px; color: #4f604f; }
+.workspace-upload-target > span { flex: 0 0 auto; font-size: 11px; font-weight: 650; padding-top: 1px; color: #566856; }
+.workspace-upload-target code { min-width: 0; color: #294532; font-family: var(--mono); font-size: 11.5px; line-height: 1.6; overflow-wrap: anywhere; }
+.workspace-upload-conflict { display: flex; align-items: flex-start; gap: 9px; padding: 12px 13px; border: 1px solid #d8bb7f; border-radius: 11px; background: #fff8e9; color: #573b12; }
+.workspace-upload-conflict > svg { flex: 0 0 auto; margin-top: 1px; color: #7d5513; }
+.workspace-upload-conflict strong { font-size: 12.5px; font-weight: 650; }
+.workspace-upload-conflict p { margin: 4px 0 0; font-size: 11.5px; line-height: 1.65; color: #604a25; overflow-wrap: anywhere; }
+.workspace-upload-conflict code { font-family: var(--mono); font-size: 11px; color: #4d360f; overflow-wrap: anywhere; }
+.workspace-upload-form .form-error { display: flex; align-items: flex-start; gap: 5px; margin: 0; }
+.workspace-upload-form .form-error svg { flex: 0 0 auto; margin-top: 2px; }
+.workspace-upload-note { margin: 0; font-size: 11.5px; line-height: 1.65; color: #526252; }
+@media (max-width: 600px) {
+  .workspace-upload-picker { align-items: flex-start; gap: 9px; padding: 12px; }
+  .workspace-upload-picker-copy { padding-top: 1px; }
+  .workspace-upload-browse { min-height: 44px; padding: 0 10px; }
+  .workspace-upload-target { flex-direction: column; gap: 4px; }
+}

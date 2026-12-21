@@ -8,10 +8,32 @@ import { err, B, qs, consolePaging, pageInfo, searchTerm } from '../../http.ts';
 import { findSession } from '../../services/session-service.ts';
 import { hasActiveTerminal } from '../../terminal-service.ts';
 import { isWorkspaceDownloadWithinLimit, workspaceDownloadContentDisposition, WORKSPACE_DOWNLOAD_MAX_BYTES } from '../../workspace-download.ts';
+import { WORKSPACE_UPLOAD_MAX_BYTES, isWorkspaceUploadWithinLimit, uploadWorkspaceFile } from '../../workspace-upload.ts';
 
 /** The Files console reads/writes the host mirror, which is only published at a turn/terminal boundary. */
 function assertWorkspaceMirrorIdle(sessionId: string): void {
   if (hasActiveTerminal(sessionId)) throw err(409, '控制台终端占用此沙箱；工作区会在终端关闭后同步到文件视图。请先关闭终端。', 'conflict_error', 'terminal_active');
+}
+
+const rawUpload = express.raw({ type: 'application/octet-stream', limit: WORKSPACE_UPLOAD_MAX_BYTES });
+function rejectOversizeUpload(next: express.NextFunction): void { next(err(413, '文件超过控制台单文件上传上限（32 MiB），未写入工作区。', 'invalid_request_error', 'file_too_large')); }
+function checkDeclaredUploadSize(req: express.Request, _res: express.Response, next: express.NextFunction): void {
+  const declared = Number(req.headers['content-length']);
+  if (Number.isFinite(declared) && declared > WORKSPACE_UPLOAD_MAX_BYTES) return rejectOversizeUpload(next);
+  next();
+}
+function parseRawUpload(req: express.Request, res: express.Response, next: express.NextFunction): void {
+  rawUpload(req, res, (cause: any) => { if (cause?.type === 'entity.too.large') { rejectOversizeUpload(next); return; } next(cause); });
+}
+
+function validateUploadRequest(req: express.Request, _res: express.Response, next: express.NextFunction): void {
+  // Check ownership and destination availability before buffering up to 32 MiB of request bytes.
+  const sid = qs(req, 'session_id'); const fp = qs(req, 'path');
+  if (!sid || !fp) throw err(400, '缺少 session_id 或 path。');
+  if (fp.includes('\0')) throw err(400, '文件路径不能包含空字符。', 'invalid_request_error', 'invalid_path');
+  findSession(sid); assertWorkspaceMirrorIdle(sid);
+  const overwriteRaw = qs(req, 'overwrite');
+  next();
 }
 
 export function registerFileRoutes(router: express.Router): void {
@@ -50,6 +72,22 @@ router.get('/files/download', async (req, res) => {
 router.post('/files/write', (req, res) => {
   const b = B(req); if (!b.session_id || !b.path) throw err(400, '缺少 session_id 或 path。'); findSession(b.session_id); assertWorkspaceMirrorIdle(b.session_id);
   const r = writeSandboxFile(b.session_id, b.path, String(b.content ?? '')); res.json({ ...r, session_id: b.session_id });
+});
+router.put('/files/upload', validateUploadRequest, checkDeclaredUploadSize, parseRawUpload, (req, res) => {
+  const sid = qs(req, 'session_id'); const fp = qs(req, 'path');
+  if (!sid || !fp) throw err(400, '缺少 session_id 或 path。');
+  if (fp.includes('\0')) throw err(400, '文件路径不能包含空字符。', 'invalid_request_error', 'invalid_path');
+  findSession(sid); assertWorkspaceMirrorIdle(sid);
+  const contentType = String(req.headers['content-type'] || '').split(';', 1)[0].trim().toLowerCase();
+  if (contentType !== 'application/octet-stream') throw err(415, '上传文件必须使用 Content-Type: application/octet-stream。', 'invalid_request_error', 'unsupported_media_type');
+  const overwriteRaw = qs(req, 'overwrite');
+  if (overwriteRaw !== undefined && overwriteRaw !== 'true' && overwriteRaw !== 'false') throw err(400, 'overwrite 只能为 true 或 false。', 'invalid_request_error', 'invalid_overwrite');
+  const body: unknown = req.body;
+  if (body !== undefined && !Buffer.isBuffer(body)) throw err(400, '上传正文必须是原始字节。', 'invalid_request_error', 'invalid_upload_body');
+  const bytes = body === undefined ? Buffer.alloc(0) : body;
+  if (!isWorkspaceUploadWithinLimit(bytes.length)) throw err(413, '文件超过控制台单文件上传上限（32 MiB），未写入工作区。', 'invalid_request_error', 'file_too_large');
+  const r = uploadWorkspaceFile(sid, fp, bytes, { overwrite: overwriteRaw === 'true' });
+  res.json({ ...r, session_id: sid });
 });
 router.post('/files/delete', (req, res) => {
   const b = B(req); if (!b.session_id || !b.path) throw err(400, '缺少 session_id 或 path。'); findSession(b.session_id); assertWorkspaceMirrorIdle(b.session_id); deleteSandboxFile(b.session_id, b.path); res.json({ deleted: true, path: b.path });

@@ -1,12 +1,27 @@
 # 证据图库
 
-> 2026-12-22 · v4.23.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-22 · v4.24.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **281 件原始证据 = 162 PNG + 52 JPEG + 67 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **289 件原始证据 = 169 PNG + 52 JPEG + 68 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.23.0 工作区文件完整下载：大文本、Unicode 与二进制真实操作（当前，3 PNG + 1 JSON）
+## v4.24.0 工作区文件上传：上传、冲突、覆盖与移动端真实操作（当前，7 PNG + 1 JSON）
+
+Files 页现在能把一个本地文件的原始字节保存到当前会话的已发布宿主镜像。真实 Chrome 159 对已认证本机服务与本轮自建验收会话走查 1440×900 / 390×844：**36/36 checks**，8 次上传响应为 200→409→200→200→200→200→409→200（两次 409 是“同名先确认”的预期），意外浏览器错误 0。未保存编辑先确认；20,480 B 含 NUL 二进制、0 B、Unicode/CRLF 与显式覆盖后的 75 B 文件都经宿主回读核对；32 MiB+1 在浏览器内被拒且不发送。原始响应、夹具与另外 2 张截图仅本地保留；归档 7 张只含本轮自写文件名/文字，另有不含会话 ID、Cookie 或密钥的脱敏 JSON。7 个 axe 状态 `violations: []`，其中 6 个有 1 个 incomplete（未人工清除、不当通过），也不是完整 WCAG/读屏认证。详见[验收报告](./acceptance-report.md)、[ADR-0048](../decisions/0048-workspace-file-upload.md)与[上传架构](../architecture/workspace-file-upload.md)。
+
+| 证据 | 实际观测与边界 |
+|---|---|
+| [v4.24.0-files-upload-live.json · 脱敏摘要](../evidence/v4.24.0-files-upload-live.json) | 36/36、failed 0、8 响应（6×200、2×预期409）、unexpectedBrowserErrors 0；逐项记录初始焦点/文件选择/未保存确认/同名先不改盘/覆盖/二进制/0 B/Unicode/浏览器内超限/手机布局与 axe。7 状态 passes 31/38/28/31/38/31/38、incomplete 1/1/1/1/1/1/0、violations 全 0；不含会话 ID、Cookie、密钥或原始响应。 |
+| [v4.24.0-files-desktop-upload-ready.png · 桌面选文件后](../evidence/v4.24.0-files-desktop-upload-ready.png) | 1440×900，“上传文件”共享 Modal：当前会话、已选本地文件与大小、目标目录输入、派生目标 `/data/...`、非空说明与可用主按钮清晰，焦点和暖白/墨绿层级一致。 |
+| [v4.24.0-files-desktop-dirty-confirm.png · 未保存修改确认](../evidence/v4.24.0-files-desktop-dirty-confirm.png) | 1440×900，编辑区有脏草稿时先出现“放弃未保存的修改？”确认；说明还原编辑、上传只用随后选择的本地文件，不把草稿当上传内容。 |
+| [v4.24.0-files-desktop-upload-conflict.png · 同名覆盖警示](../evidence/v4.24.0-files-desktop-upload-conflict.png) | 1440×900，首次上传同名文件得到 409 后仍留弹窗。警示完整路径并明示“覆盖后无法撤销”，危险确认按钮与取消并列；此时磁盘还是原 94 B 文件。 |
+| [v4.24.0-files-desktop-uploaded.png · 桌面显式覆盖成功](../evidence/v4.24.0-files-desktop-uploaded.png) | 1440×900，确认覆盖后显示“已覆盖 …（75 B）”页内回执与已保存编辑区，文件树/字数更新，侧栏标识 v4.24.0；显示的是新字节而非旧文。 |
+| [v4.24.0-files-desktop-uploaded-binary.png · 桌面二进制上传](../evidence/v4.24.0-files-desktop-uploaded-binary.png) | 1440×900，20,480 B 含 NUL 的二进制上传成功；提示“二进制文件不支持在线预览”、不显示可编辑 textarea，说明只能下载原始文件，回执清晰。 |
+| [v4.24.0-files-mobile-upload-conflict.png · 手机同名冲突](../evidence/v4.24.0-files-mobile-upload-conflict.png) | 390×844，弹窗位于 x12–378，路径与警示在 328 px 表单内换行无溢出；取消 57×44、危险确认 121×44 同屏可点，文档/body 宽 390。 |
+| [v4.24.0-files-mobile-uploaded.png · 手机覆盖成功](../evidence/v4.24.0-files-mobile-uploaded.png) | 390×844，332 px 宽成功回执高 55 px，在框内换行；新内容与“已保存”可读，下载/保存为 68×44、删除 44×44，无外层横向溢出。 |
+
+## v4.23.0 工作区文件完整下载：大文本、Unicode 与二进制真实操作（历史，3 PNG + 1 JSON）
 
 Files 页现在是只读有界预览 + 完整已保存文件下载，不再让长报告或二进制止于查看。真实 Chrome 159 对已认证本机服务、本轮自建验收会话走查 1440×900 / 390×844：22/22 checks、浏览器错误 0、5 次下载全 200；原字节、Unicode/CRLF/字面 HTML 与文件名均保留，未保存编辑不混入，注入失败可重试。测试夹具、原始响应与其余截图只本地保留；归档仅含本轮自写文件内容的 3 张截图和脱敏 JSON，不展示生产对话。4 个 axe 状态无自动违规但各有 1 个 incomplete（未判、不当通过）。详见[验收报告](./acceptance-report.md)、[ADR-0047](../decisions/0047-workspace-file-download.md)、[下载架构](../architecture/workspace-file-download.md)。
 

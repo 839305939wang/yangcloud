@@ -7,11 +7,12 @@ export class ApiError extends Error {
 
 export const AUTH_UNAUTHORIZED_EVENT = 'yangcloud:unauthorized';
 
-type RequestOptions = { method?: string; body?: any; form?: FormData; signal?: AbortSignal };
+type RequestOptions = { method?: string; body?: any; form?: FormData; raw?: Blob; signal?: AbortSignal };
 
 async function request<T>(base: string, path: string, opts: RequestOptions = {}): Promise<T> {
   const init: RequestInit = { method: opts.method || 'GET', credentials: 'include', signal: opts.signal, headers: { Accept: 'application/json' } };
   if (opts.form !== undefined) init.body = opts.form;
+  else if (opts.raw !== undefined) { init.headers = { ...(init.headers as Record<string, string>), 'Content-Type': 'application/octet-stream' }; init.body = opts.raw; }
   else if (opts.body !== undefined) { init.headers = { ...(init.headers as Record<string, string>), 'Content-Type': 'application/json' }; init.body = JSON.stringify(opts.body); }
   let res: Response;
   try { res = await fetch(base + path, init); } catch (e: any) {
@@ -33,6 +34,10 @@ export function consoleApi<T = any>(path: string, opts?: RequestOptions): Promis
 export function cloudApi<T = any>(path: string, opts?: RequestOptions): Promise<T> { return request<T>('/api/v1/cloud', path, opts); }
 export function authApi<T = any>(path: string, opts?: RequestOptions): Promise<T> { return request<T>('/api/auth', path, opts); }
 export function errorMessage(e: any): string { return e?.message || String(e) || '操作失败'; }
+export type ConsoleUploadResult = { path: string; size: number; overwritten: boolean; session_id: string };
+export function uploadConsoleFile(sessionId: string, targetPath: string, file: File, overwrite = false): Promise<ConsoleUploadResult> {
+  return consoleApi<ConsoleUploadResult>('/files/upload?session_id=' + encodeURIComponent(sessionId) + '&path=' + encodeURIComponent(targetPath) + (overwrite ? '&overwrite=true' : ''), { method: 'PUT', raw: file });
+}
 
 
 export type ConsoleDownloadResult = { filename: string; bytes: number; items: number | null };

@@ -125,7 +125,7 @@ export function PromptAssistant({ initialMode, model, modelName, modelAvailable,
   return <>
 <Modal open={true} onClose={close} size="xl" className="modal-prompt-assistant" closeGuard={hasContent ? { title: '放弃提示词辅助内容？', description: '这次填写或生成的提示词还没有应用到编辑器。关闭后会丢失，且无法恢复；成功生成的调用仍会计费用量。', confirmLabel: '放弃内容并关闭' } : undefined}
       title={<span className="pa-modal-title"><span className="pa-title-icon"><Sparkles size={17} /></span>AI 辅助写提示词</span>}
-      subtitle="把你的想法变成可执行的角色与工作规则；先在弹窗内预览、修改，再决定是否应用。"
+      subtitle="先写清想让它做什么、交付什么。工具用法由运行时提供，生成结果聚焦角色、工作方法与质量边界；预览后再应用。"
       footer={requestClose => <div className="pa-footer">
         <span className="pa-footnote"><ShieldCheck size={14} /> 成功生成计入用量账本，不计入任何会话 · 应用后仍需保存智能体</span>
         <div className="pa-footer-actions"><Button onClick={() => requestClose()}>取消</Button><Button variant="primary" disabled={!resultReady} onClick={requestApply}><Check size={15} /> 应用到提示词</Button></div>
@@ -138,9 +138,10 @@ export function PromptAssistant({ initialMode, model, modelName, modelAvailable,
           </div>
           <p>{context.description.trim() || '尚未填写简介，提示词会以任务说明为主。'}</p>
           <div className="pa-tags">
-            <span className="pa-tag">工具 {context.tools.length ? context.tools.join(' · ') : '未启用'}</span>
+            <span className="pa-tag" title={context.tools.length ? '已启用：' + context.tools.join('、') : undefined}>工具 {context.tools.length ? context.tools.length + ' 项 · 运行时提供' : '未启用'}</span>
             <span className="pa-tag">技能 {context.skills.length ? context.skills.length + ' 项 · ' + context.skills.slice(0, 3).join('、') + (context.skills.length > 3 ? ' 等' : '') : '未绑定'}</span>
           </div>
+          <p className="pa-context-note"><Info size={13} aria-hidden="true" /><span>只引用角色与任务相关的信息。工具说明由运行时自动提供，不必写进提示词；联网取决于会话所选环境，不能从工具清单推断。</span></p>
         </div>
 
         <div className="pa-mode-row">
@@ -155,7 +156,7 @@ export function PromptAssistant({ initialMode, model, modelName, modelAvailable,
 
         <div className="pa-workspace">
           <section className="pa-panel pa-input-panel" aria-label="给 AI 的写作材料">
-            <div className="pa-panel-head"><span className="pa-step">01</span><div><h3>{mode === 'create' ? '描述你希望智能体做什么' : '告诉 AI 哪里需要改进'}</h3><p>{mode === 'create' ? '从职责、典型任务、工作边界和交付物说起，具体例子比形容词更有用。' : '可以要求更精简、补充核验步骤、调整语气或明确“遇到不确定时怎么办”；留空则只做通用优化。'}</p></div></div>
+            <div className="pa-panel-head"><span className="pa-step">01</span><div><h3>{mode === 'create' ? '描述你希望智能体做什么' : '告诉 AI 哪里需要改进'}</h3><p>{mode === 'create' ? '说清职责、典型任务、工作边界和交付物，具体例子比形容词更有用；不必描述工具怎么调用。' : '可以要求更精简、调整语气、补充核验步骤或明确“不确定时怎么办”；也会清理旧稿中过时的工具教程和断网声明。留空只做通用优化。'}</p></div></div>
             {mode === 'refine' ? <div className="pa-draft-preview"><div className="pa-draft-label"><span>当前系统提示词</span><small>{system.length.toLocaleString('zh-CN')} 字符 · 生成时作为改写底稿</small></div><pre tabIndex={0} role="region" aria-label="当前系统提示词，可作为改写底稿">{system}</pre></div> : null}
             <div className="pa-field">
               <div className="pa-field-label"><label htmlFor="pa-brief">{mode === 'create' ? '任务说明' : '修改要求（可选）'}</label><span>{(mode === 'create' ? brief : instructions).length.toLocaleString('zh-CN')} / 2,000</span></div>
@@ -165,7 +166,7 @@ export function PromptAssistant({ initialMode, model, modelName, modelAvailable,
           </section>
 
           <section className="pa-panel pa-output-panel" aria-label="生成结果预览">
-            <div className="pa-panel-head"><span className="pa-step">02</span><div><h3>预览并调整生成结果</h3><p>生成完成后可以在这里直接编辑；只有点击“应用到提示词”才会写入左侧表单。</p></div><Pill tone={streaming ? 'green' : status === 'done' ? 'green' : status === 'error' ? 'red' : 'slate'}>{statusLabel}</Pill></div>
+            <div className="pa-panel-head"><span className="pa-step">02</span><div><h3>预览并调整生成结果</h3><p>先检查它是否写清职责和质量边界，而不是堆工具说明。可直接编辑；点击“应用到提示词”才会写入左侧表单。</p></div><Pill tone={streaming ? 'green' : status === 'done' ? 'green' : status === 'error' ? 'red' : 'slate'}>{statusLabel}</Pill></div>
             <label className="sr-only" htmlFor="pa-result">生成结果，可预览和编辑</label>
             <textarea id="pa-result" className={'textarea pa-result-area' + (streaming ? ' is-streaming' : '')} value={result} readOnly={streaming || (status === 'idle' && !result)} onChange={event => { setResult(event.target.value); if (status === 'error') { setError(''); setStatus('idle'); } }} aria-busy={streaming} aria-describedby="pa-result-status" placeholder={streaming ? '正在理解任务并组织提示词，马上开始逐字输出…' : '生成结果会逐字出现在这里。\n\n你可以先通读、直接修改措辞，再应用到系统提示词。'} spellCheck={false} />
             <div id="pa-result-status" className={'pa-result-bar' + (status === 'error' ? ' is-error' : '')} role={status === 'error' ? 'alert' : 'status'}>

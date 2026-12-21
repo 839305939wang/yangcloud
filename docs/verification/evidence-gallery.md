@@ -1,12 +1,24 @@
 # 证据图库
 
-> 2026-12-21 · v4.20.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-21 · v4.21.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.20 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **271 件原始证据 = 155 PNG + 52 JPEG + 64 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.21 → v4.20 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **276 件原始证据 = 159 PNG + 52 JPEG + 65 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.20.0 会话导出：只读可分享记录，非备份（当前，8 PNG + 1 JSON）
+## v4.21.0 提示词角色与环境边界：工具由运行时说明，联网由环境决定（当前，4 PNG + 1 JSON）
+
+提示词辅助不再生成满篇工具教程或“默认不能联网”的声明：角色提示词聚焦职责、方法与交付；配置参考仍只给工具名，宿主写作规则不根据名称推断网络能力。真实 DeepSeek V4.1 Flash 两路径与桌面/手机检查见 [ADR-0045](../decisions/0045-prompt-role-scope-and-connectivity.md) 和[提示词辅助架构](../architecture/prompt-assist.md)。图像为真实 Chrome 对既有认证控制台的最终验收，不是隔离脚本化模型；旧稿为合成夹具，只用于验证优化会清理旧断言。
+
+| 证据 | 实际验收与边界 |
+|---|---|
+| [v4.21.0-prompt-assist-live.json · live JSON](../evidence/v4.21.0-prompt-assist-live.json) | 最终 **22/22、ok:true**：真实指针填写/生成，检查上下文、预览、应用、非空提示词替换、手机滚动可见与无外层溢出；新建 1,069 字符、优化 773 字符，均无工具名/教程/断网声明并保留跟队记者职责、来源核验/不编造规则。两次成功模型调用合计 0.17 credits；不保存 Agent。3 个 axe 状态 violations 空，color-contrast incomplete 节点 4/5/3 不当通过；原始结果同时保留旧稿夹具与生成文本，归档脱敏。 |
+| [v4.21.0-prompt-assist-desktop-create.png · 桌面从零起草](../evidence/v4.21.0-prompt-assist-desktop-create.png) | 1440×1024 真实模态，工具标签“运行时提供”、配置说明可读、两栏示意/结果在视口内；生成完成并已显式应用到当前未保存表单。 |
+| [v4.21.0-prompt-assist-desktop-refine.png · 桌面优化旧稿](../evidence/v4.21.0-prompt-assist-desktop-refine.png) | 1440×1024，同屏左底稿保留旧错误断言用于对照，右侧结果为清理后的角色/方法/核验边界；确认替换只改变表单，未保存。 |
+| [v4.21.0-prompt-assist-mobile-refine-top.png · 手机弹窗顶部](../evidence/v4.21.0-prompt-assist-mobile-refine-top.png) | 390×844，模态 x=12 y=12 w=366 h=820；说明无裁切、可滚动、固定操作栏可见，外层无横向溢出。 |
+| [v4.21.0-prompt-assist-mobile-refine-result.png · 手机滚动到结果](../evidence/v4.21.0-prompt-assist-mobile-refine-result.png) | 390×844，实际滚动后结果正文进入视口并可读到交付边界；非整页截图表示当前滚动位置。 |
+
+## v4.20.0 会话导出：只读可分享记录，非备份（历史，8 PNG + 1 JSON）
 
 v4.19.0 之后给会话页加上“导出记录”：认证的当前工作区会话可只读下载 Markdown 或版本化 JSON，六类白名单事件按序，不输出内部字段或图片原图；10,000 条或 16 MiB 原始 payload 上限。真实 Chrome 检查独立于自动 6 项测试的布局/键盘/下载/错误状态；发现原生 disabled 使成功后的焦点退回 body，改为 aria-disabled 加 inFlight。设计与边界见 [ADR-0044](../decisions/0044-session-export.md) 和[会话导出架构](../architecture/session-export.md)，总表见[验收报告](./acceptance-report.md)。
 

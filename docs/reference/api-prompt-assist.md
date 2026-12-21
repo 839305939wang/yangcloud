@@ -1,6 +1,6 @@
 # 提示词辅助 API：`POST /api/console/agents/prompt-assist`
 
-> v4.3.0 · 2026-12-20 · 控制台认证的同源临时 SSE 写作接口。它不是 Agent 运行、会话创建或公开 Cloud API 的一部分。相关：[控制台 API](./console-api.md) · [Agent 编写指南](../guide/agent-authoring.md) · [ADR-0027](../decisions/0027-ai-prompt-writing.md) · [配置参考](./configuration.md)。
+> v4.3.0 首版（2026-12-20）；**v4.21.0 修订写作范围**（2026-12-21）· 控制台认证的同源临时 SSE 写作接口。它不是 Agent 运行、会话创建或公开 Cloud API 的一部分。相关：[控制台 API](./console-api.md) · [Agent 编写指南](../guide/agent-authoring.md) · [ADR-0027](../decisions/0027-ai-prompt-writing.md) · [ADR-0045](../decisions/0045-prompt-role-scope-and-connectivity.md) · [提示词辅助架构](../architecture/prompt-assist.md) · [配置参考](./configuration.md)。
 
 ## 1. 用途与认证
 
@@ -10,6 +10,12 @@
 - 请求头：`Content-Type: application/json`；流式响应需要 `Accept: text/event-stream`。
 - 成功调用前返回 `200` 与 SSE；参数/模型/认证等在发 SSE 头前被拒绝时返回普通 JSON 错误信封 `{type:'error',request_id,error:{type,message,code}}`，沿用控制台错误约定。
 - `model` 必须是当前模型目录 `type=chat` 且 `availability=available` 的模型键；`policy_restricted`、不可用或非 chat 模型在调用上游前返回 400 `model_not_available`/`model_not_found`，不会改用其他模型。provider Key 留在宿主。
+
+### 1.1 v4.21.0 写作范围（请求/响应不变）
+
+- 写作模型只收到已启用工具的**名称**，不收到工具参数教程。指令要求输出角色、职责、工作流程、质量边界与交付；工具调用由会话运行时直接说明，确有任务风险时才角色级点名工具，不堆“能力现状”或“可用工具”。这是生成指引，不是输出过滤，不能保证所有模型每次都不出现工具名。
+- 不得根据工具名单断言“默认无法联网”“没有搜索工具所以不能核实实时信息”。联网由会话选用的环境决定；外部事实任务应使用当前可用途径核实、区分事实/推断/未知，无法核实时说明限制，不编造引用或声称做过未做的检索。没有新增 WebSearch、网络开关或权限。
+- `refine` 可清理现有草稿中过时的工具教程和断网声明，保留用户角色与任务目标；旧草稿留在预览，只有用户显式应用（非空时确认替换）到表单并保存才会改变 Agent。`create`/`refine` 的字段、长度上限、模型目录、SSE 事件、取消与计费均不变，见 [ADR-0045](../decisions/0045-prompt-role-scope-and-connectivity.md)。
 
 ## 2. 请求体
 
@@ -63,7 +69,7 @@ data: {"content":"完整的提示词正文","finish_reason":"stop","truncated":f
 
 | 情况 | 结果 |
 |---|---|
-|---|---|
+|---|
 | 未认证 | `401` JSON；浏览器客户端触发全局重新认证事件。 |
 | 跨源写/校验失败 | 沿用同源 Origin 守卫 403 与错误信封，不发生模型调用或扣费。 |
 | 输入或模型策略拒绝 | 在任何 SSE 头/上游调用前 400 JSON（模型可用性可查目录）；不会回退到别的模型。 |

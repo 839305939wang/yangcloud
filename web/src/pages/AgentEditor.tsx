@@ -232,7 +232,7 @@ export default function AgentEditorPage() {
               <div className="prompt-foot"><span>支持 Markdown 与普通文本 · 最多 100,000 字符</span><span>{form.system.length.toLocaleString('zh-CN')} 字符</span></div>
             </div>
             <div className="prompt-assist-entry">
-              <div className="prompt-assist-copy"><span className="prompt-assist-mark"><Sparkles size={16} /></span><div><b>不知道怎么写？让 AI 帮你起草或优化</b><p>参考名称、简介、已选工具和启用技能的名称，先在弹窗中预览、编辑，再决定是否应用。</p></div></div>
+              <div className="prompt-assist-copy"><span className="prompt-assist-mark"><Sparkles size={16} /></span><div><b>不知道怎么写？让 AI 帮你理清角色与任务</b><p>先说清要它做什么、交付什么。工具用法由运行时提供，生成的提示词聚焦角色、工作方法与质量边界；先预览、修改，再决定是否应用。</p></div></div>
               <Button variant="green" size="sm" disabled={readOnly} title={readOnly ? '已归档的智能体不可编辑提示词' : undefined} onClick={() => setPromptAssistOpen(true)}><Sparkles size={15} /> AI 辅助写提示词</Button>
             </div>
           </FormSection>

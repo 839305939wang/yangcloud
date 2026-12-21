@@ -1,6 +1,7 @@
-# 控制台 API 参考（Console API v4.20）
+# 控制台 API 参考（Console API v4.21）
 >
-> **v4.20.0**：新增只读会话导出 `GET /api/console/sessions/:id/export?format=markdown`（默认）或 `format=json`，服务会话页「导出记录」。它是当前工作区的同步下载，不是备份/恢复、不是事件历史接口的替代。原有列表/写接口的分页与权限语义不变，详见第 15 节与[会话导出架构](../architecture/session-export.md)。
+> **v4.21.0**：控制台提示词辅助改为引导作者写角色与工作规则，不再让模型写工具参数教程或未经核实的联网限制；请求字段、响应、独立账本与控制台读接口不变，见[提示词辅助架构](../architecture/prompt-assist.md)与 [ADR-0045](../decisions/0045-prompt-role-scope-and-connectivity.md)。
+> **v4.20.0（历史）**：新增只读会话导出 `GET /api/console/sessions/:id/export?format=markdown`（默认）或 `format=json`，服务会话页「导出记录」。它是当前工作区的同步下载，不是备份/恢复、不是事件历史接口的替代。原有列表/写接口的分页与权限语义不变，详见第 15 节与[会话导出架构](../architecture/session-export.md)。
 > **v4.19.0（历史）**：控制台版本历史的「恢复为新版本」通过既有同源调用公开 Cloud API `POST /api/v1/cloud/skills/:id/versions/:version/restore`（见 [Skills API §7](api-skills.md)）；本参考不新增控制台路由、角色或密钥读取接口。请求带 `expected_latest_version`，只复制同一工作区技能的非最新版本为新的不可变版本，旧版本和包不变，停用保持；冲突 409 后界面重读卡片与历史。详见[版本恢复架构](../architecture/skill-version-restore.md)。
 
 > **v4.18.0（历史）**：菜单「复制智能体」复用既有控制台调用公开 Cloud API `POST /api/v1/cloud/agents/:id/duplicate`（`7.8）；不新增控制台写路由、角色或读取隐藏 secret 的接口。源必须属当前工作区，服务端重新校验当前模型与绑定并创建活动 v1；UI 自有建议名/256 校验、保留后端错误，提交成功后刷新 boot 并导航副本编辑页。新副本字段/忽略的覆盖字段与边界见 [Agents `7.8](api-agents.md)；本轮隔离测试直接以 HTTP 与真实 Chrome 调用公开 API。

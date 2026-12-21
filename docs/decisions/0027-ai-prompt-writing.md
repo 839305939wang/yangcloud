@@ -1,6 +1,6 @@
 # ADR-0027：v4.3.0 在 Agent 编辑器中加入 AI 辅助写作（宿主临时 SSE、独立计量）
 
-> 日期：2026-12-20 · 状态：Accepted · 相关：[Agent 编写指南](../guide/agent-authoring.md) · [提示词辅助 API](../reference/api-prompt-assist.md) · [配置参考](../reference/configuration.md) · [验收报告](../verification/acceptance-report.md) · [桌面 QA](../evidence/v4.3.0-desktop-qa.json) · [手机 QA](../evidence/v4.3.0-mobile-qa.json)
+> 日期：2026-12-20 · 状态：Accepted（写作范围由 [ADR-0045](0045-prompt-role-scope-and-connectivity.md) 修订）· 相关：[Agent 编写指南](../guide/agent-authoring.md) · [提示词辅助 API](../reference/api-prompt-assist.md) · [配置参考](../reference/configuration.md) · [验收报告](../verification/acceptance-report.md) · [桌面 QA](../evidence/v4.3.0-desktop-qa.json) · [手机 QA](../evidence/v4.3.0-mobile-qa.json)
 
 ## 背景
 

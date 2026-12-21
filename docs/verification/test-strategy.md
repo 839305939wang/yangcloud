@@ -1,12 +1,14 @@
 # 测试策略
 
-> 2026-12-21 · v4.20.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
+> 2026-12-21 · v4.21.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
 
 ![发布与质量循环：版本演进、自动门槛、真实场景验收与证据留档](../diagrams/12-release-quality-loop.png)
 
 *图 12 · 质量不是一句“已验证”：每次都按同一组门槛跑，再把结果和没验证的部分一起留档。该图为 v2.2 图示快照，当前机制说明以本文和架构页为准。*
 
-**v4.20.0 会话记录导出补录（最新）**：新增 `tests/session-export.test.ts`（`pnpm test:session-export`，纳入 verify）共 **6 项真实隔离 HTTP/SQLite 用例**，无付费模型、Docker turn 或生产写入；覆盖 Markdown/JSON 转义与围栏、白名单正文/工具/错误/用量/图片元数据与内部字段排除、匿名/跨租户/未知/非法格式/归档/软删、精确 10,000 条与 16 MiB 限制、忽略不可导出事件。自动门槛 **214 项**（208 + 6）、146 模块、Vite 1924；真实 Chrome 隔离脚本 `.research/qa/qa-v420-export.mjs` 在 1440×900/390×844 **32/32 checks**，修复下载时原生 disabled 让焦点落 body（改 aria-disabled 与 inFlight 防重入），8 状态 axe violations 为空、13 incomplete 不当通过。见 [ADR-0044](../decisions/0044-session-export.md)、[会话导出架构](../architecture/session-export.md)与[验收报告](./acceptance-report.md)。
+**v4.21.0 提示词写作边界补录（最新）**：`tests/prompt-assist.test.ts` 从 9 增至 **10 个 checks** 并全部通过：工具名称中性列示、不含参数教程；规则明确工具由运行时提供、不从工具名推断联网、实时信息以当前可用途径核实并说明无法核实限制、refine 清理旧教程/旧断网声明、配置资料防注入且不编造技能正文。`pnpm verify` 最终 exit 0，**215 项**（v4.20 的 214 + 1），仍 **146 模块 / 146 节点 / 0 环 / 0 违规**，严格类型检查与 Vite **1924 modules** 构建成功；既有 >500kB chunk 警告不因本轮新增。真实 Chrome 1440×1024 / 390×844 对已认证本机控制台完成创建与优化两条路径，**22/22 checks**（19 项功能/边界/浏览器状态检查 + 3 个 axe 状态），实际模型为 DeepSeek V4.1 Flash，最终两条共 0.17 credits；详见[验收报告](./acceptance-report.md)与 [ADR-0045](../decisions/0045-prompt-role-scope-and-connectivity.md)。3 个 axe `violations: []`，color-contrast incomplete 4/5/3 节点**未计作通过**。这是宿主写作规则/文案与界面回归，不是联网能力、工具权限或输出过滤测试；模型采样有限，不保证任意模型绝无工具名或错误联网声明。本轮无新 API 字段/ENV/表/迁移。
+
+**v4.20.0 会话记录导出补录（历史）**：新增 `tests/session-export.test.ts`（`pnpm test:session-export`，纳入 verify）共 **6 项真实隔离 HTTP/SQLite 用例**，无付费模型、Docker turn 或生产写入；覆盖 Markdown/JSON 转义与围栏、白名单正文/工具/错误/用量/图片元数据与内部字段排除、匿名/跨租户/未知/非法格式/归档/软删、精确 10,000 条与 16 MiB 限制、忽略不可导出事件。自动门槛 **214 项**（208 + 6）、146 模块、Vite 1924；真实 Chrome 隔离脚本 `.research/qa/qa-v420-export.mjs` 在 1440×900/390×844 **32/32 checks**，修复下载时原生 disabled 让焦点落 body（改 aria-disabled 与 inFlight 防重入），8 状态 axe violations 为空、13 incomplete 不当通过。见 [ADR-0044](../decisions/0044-session-export.md)、[会话导出架构](../architecture/session-export.md)与[验收报告](./acceptance-report.md)。
 
 **v4.19.0 Skill 历史版本恢复补录（历史）**：`tests/skill-version-restore.test.ts`（`pnpm test:skill-restore`，纳入 verify）新增 3 项真实隔离 HTTP/SQLite 用例（无 Docker/付费模型）：完整恢复旧版本的说明/正文/摘要/ZIP 与原快照字节不变、停用保持、再次显式恢复可追加；规范数字字符串、非法参数/跨租户/匿名/不存在的来源或技能、陈旧 expected 409 与已最新 409、无状态修改；并发同基版本 Promise.all 仅一个 200 追加、一个 409，不出现重复或半写入。真实 Chrome 走查 28/28，修复关闭历史 Modal 读取空对象整页崩溃与恢复原菜单焦点，手机确认/页脚 ≥44px；9 个 axe 状态 violations 空但 6 态 color-contrast incomplete 不当通过。见 [ADR-0043](../decisions/0043-skill-version-restore.md) 与[版本恢复架构](../architecture/skill-version-restore.md)。
 

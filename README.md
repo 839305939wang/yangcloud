@@ -22,7 +22,9 @@
 
 **v4.13.0 手动立即回收空闲沙箱**：会话侧栏在空闲运行态提供「立即回收空闲沙箱」，先确认会停止临时进程并丢失未保存内存状态，再调用 `POST /api/v1/cloud/sessions/:id/sandbox/reclaim` 立即移除容器；历史、宿主工作区与命名 `/data` 卷保留，下一条消息或打开终端透明复活。回收与自动 TTL 共用生命周期锁与条件写回，忙碌回合、活跃终端或同步中返回 409；重复调用为无副作用 200，事件区分 `manual`/`idle_timeout`，TTL=0 时手动作业仍可用。这是单会话、自我托管生命周期操作，不是配额、批量清理、卷删除或 HA。见[手动回收架构](./docs/architecture/manual-sandbox-reclaim.md)与 [ADR-0037](./docs/decisions/0037-manual-idle-sandbox-reclaim.md)。
 
-**v4.20.0 会话记录导出快照**：「导出记录」把当前会话已保存记录只读导出为 Markdown 或版本化 JSON，供阅读、分享与归档。只包含用户/助手文本、工具调用与结果、错误和回合结束；图片只留安全元数据，不含原图、思考、提示或环境，绝不是可恢复备份。同步响应上限 10,000 条/16 MiB，超限 413 不截断；归档可导、软删/跨租户 404。真实 Chrome 32/32、8 PNG + 1 JSON，214 项自动测试；见[会话导出架构](./docs/architecture/session-export.md)与 [ADR-0044](./docs/decisions/0044-session-export.md)。
+**v4.21.0 提示词辅助：写角色，而不是写工具教程**：新建或优化 Agent 提示词时，助手围绕职责、工作方法、质量标准、边界与交付物写作；工具名由运行时提供、联网策略由所选 Environment 决定，不再把“没有专用搜索工具”误写成“默认不能联网”。实时信息以当前可用途径核实，明确事实/推断/未知；老提示词可在编辑器点“优化现有提示词”得到清理稿，确认替换并保存后才生效。规则是软指引，非输出过滤；没有新增 WebSearch、工具或权限。最终 **215 项**自动测试、真实 Chrome 22/22、代表模型 DeepSeek V4.1 Flash 两条路径，见[验收报告](./docs/verification/acceptance-report.md)、[ADR-0045](./docs/decisions/0045-prompt-role-scope-and-connectivity.md)、[提示词辅助架构](./docs/architecture/prompt-assist.md)。
+
+**v4.20.0 会话记录导出快照（历史）**：「导出记录」把当前会话已保存记录只读导出为 Markdown 或版本化 JSON，供阅读、分享与归档。只包含用户/助手文本、工具调用与结果、错误和回合结束；图片只留安全元数据，不含原图、思考、提示或环境，绝不是可恢复备份。同步响应上限 10,000 条/16 MiB，超限 413 不截断；归档可导、软删/跨租户 404。真实 Chrome 32/32、8 PNG + 1 JSON，214 项自动测试；见[会话导出架构](./docs/architecture/session-export.md)与 [ADR-0044](./docs/decisions/0044-session-export.md)。
 
 **v4.19.0 Skill 历史版本恢复为新版本**：「技能」页的版本历史弹窗为每个非最新快照提供「恢复为新版本」。`POST /api/v1/cloud/skills/:id/versions/:version/restore` 要求 `expected_latest_version`，在同一工作区事务中把所选历史完整归档复制为一个新的不可变最新版本，再以乐观条件原子推进技能内容与最新指针；旧快照、旧版本号、已下载包和固定旧版本的绑定不变，未固定绑定之后按恢复内容解析。停用技能恢复后保持停用；陈旧基版本、已是最新、缺失/已删除快照、非法版本与跨租户请求均拒绝，双并发只成功一次。弹窗嵌套确认说明复制快照语义，遇到并发变化提示并刷新历史；修复关闭历史时对空对象解引用导致页面崩溃、Escape 后焦点丢失，手机操作目标≥44px。无新表、依赖、环境变量或 Webhook 类型，见[Skill 版本恢复架构](./docs/architecture/skill-version-restore.md)与 [ADR-0043](./docs/decisions/0043-skill-version-restore.md)。
 

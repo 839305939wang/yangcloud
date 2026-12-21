@@ -1,8 +1,9 @@
 # 路线与边界：已做到什么、还不是什么
 
-> 2026-12-21 · v4.20.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
+> 2026-12-21 · v4.21.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
 
-**当前定位（v4.20.0，2026-12-21）：** 单机自托管的 YangCloud 在每会话 Docker Runtime、可观测投递、账号/API Key 生命周期、可逆归档、Agent/Skill 版本恢复之上，增加当前会话记录的只读导出：在控制台“导出记录”选择 Markdown 或版本化 JSON，按六类可读事件白名单与序导出，只包含图片元数据。同步边界 10,000 条或 16 MiB 原始 payload，超限 413 不生成也不截断；它是可阅读/分享的快照，不是可恢复备份，不提供批量归档、后台导出、脱敏审批、原图嵌入或工作区文件。完整证据见[验收报告](../verification/acceptance-report.md)、[时间线](./timeline.md)、[ADR-0044](../decisions/0044-session-export.md) 与[会话导出架构](../architecture/session-export.md)。
+**当前定位（v4.21.0，2026-12-21）：** 单机自托管的 YangCloud 在每会话 Docker Runtime、控制台、可观测投递、账号安全、工作区协作及 Agent/Skill 历史恢复之上，继续把工具权限留给运行时、把联网策略留给所选 Environment。v4.21.0 是提示词辅助的文案与写作指引修正：引导作者写角色、职责、流程、质量与交付，不生成工具参数教程或基于工具名推断“默认断网”；没有新增工具、联网搜索或权限。真实 Chrome/代表模型已验收，规则非确定性过滤，存量提示词不自动改，详见[验收报告](../verification/acceptance-report.md)、[ADR-0045](../decisions/0045-prompt-role-scope-and-connectivity.md)与[提示词辅助架构](../architecture/prompt-assist.md)。
+**v4.20.0 当时定位（历史）：** 单机自托管的 YangCloud 在每会话 Docker Runtime、可观测投递、账号/API Key 生命周期、可逆归档、Agent/Skill 版本恢复之上，增加当前会话记录的只读导出：在控制台“导出记录”选择 Markdown 或版本化 JSON，按六类可读事件白名单与序导出，只包含图片元数据。同步边界 10,000 条或 16 MiB 原始 payload，超限 413 不生成也不截断；它是可阅读/分享的快照，不是可恢复备份，不提供批量归档、后台导出、脱敏审批、原图嵌入或工作区文件。完整证据见[验收报告](../verification/acceptance-report.md)、[时间线](./timeline.md)、[ADR-0044](../decisions/0044-session-export.md) 与[会话导出架构](../architecture/session-export.md)。 单机自托管的 YangCloud 在每会话 Docker Runtime、可观测投递、账号/API Key 生命周期、可逆归档、Agent/Skill 版本恢复之上，增加当前会话记录的只读导出：在控制台“导出记录”选择 Markdown 或版本化 JSON，按六类可读事件白名单与序导出，只包含图片元数据。同步边界 10,000 条或 16 MiB 原始 payload，超限 413 不生成也不截断；它是可阅读/分享的快照，不是可恢复备份，不提供批量归档、后台导出、脱敏审批、原图嵌入或工作区文件。完整证据见[验收报告](../verification/acceptance-report.md)、[时间线](./timeline.md)、[ADR-0044](../decisions/0044-session-export.md) 与[会话导出架构](../architecture/session-export.md)。
 **v4.19.0 当时定位（历史）：** 单机自托管的 YangCloud 在每会话 Docker Runtime、可观测投递、账号/API Key 生命周期、可逆归档、Agent 配置派生与历史版本恢复之上，允许把 Skill 的旧版本不可变内容追加恢复为新的最新版本。旧快照、固定版本和已下载包保留，未固定绑定在后续轮次解析新内容；不提供热替换执行中回合、恢复已删版本、自动启用、回滚会话/文件、配额、多节点事务或模型推理保证；完整证据见[验收报告](../verification/acceptance-report.md)、[时间线](./timeline.md)、[ADR-0043](../decisions/0043-skill-version-restore.md) 与[版本恢复架构](../architecture/skill-version-restore.md)。
 **v4.18.0 当时定位（历史）：** 单机自托管的 YangCloud 在每会话 Docker Runtime、可观测投递、账号/API Key 生命周期、可逆归档与手动资源治理之上，允许从 Agent 当前配置复制独立角色：新活动 v1 保留可设置的全部配置，源、历史和固定旧会话不变，副本独立演进。它不提供配置模板市场/去重/配额、历史与会话复制、备份恢复、跨实例一致或模型推理保证；完整证据见[验收报告](../verification/acceptance-report.md)、[时间线](./timeline.md)、[ADR-0042](../decisions/0042-agent-duplication.md) 与[复制架构](../architecture/agent-duplication.md)。
 
@@ -19,7 +20,13 @@
 
 **v4.7.0 当时定位（历史）**：在已交付的可选公网 FRP HTTPS 入口上，补齐 macOS 当前用户图形登录会话的自我恢复与只读体检。 三个用户级 LaunchAgent 让 Docker → 本地 YangCloud 健康与安全姿态 → 自有 frpc → 公网同版本按顺序就绪；登录与之后每 60 秒运行自检，保留最近一次状态，失败可见并用 doctor 非零退出。它不重启 Docker、不删容器/卷/数据、不接管其他进程，不是未登录的 root 物理开机服务、HA 或长期告警；Docker 未运行的打开分支仅有模拟测试，本轮没有物理重启或停 Docker 真机验收。工程及真实数据已经迁到非受保护 canonical 目录 `~/YangCloud/yangcloud`，桌面旧路径为符号链接，安装前拒绝受保护运行目录，未关闭 SIP/TCC。v4.6.0 的 Caddy 公网 TLS 与 WSS+mTLS 控制隧道、关闭注册/Secure Cookie/HSTS 保持不变；v4.5.0 的只读进程内架构透视、v4.4.0 的未保存保护与本地文字草稿、v4.3.0 的 AI 提示词辅助仍保留。早期 §1.2 只写 v4.2 tailnet 路径，不能当作 v4.7 禁止公网入口或未配置登录自启动的事实。
 
-### 1.0 v4.20.0 会话记录导出边界（当前）
+### 1.0 v4.21.0 提示词与联网表述的边界（当前）
+
+- **可以**：新建/优化时聚焦角色职责、工作方法、质量标准和交付；写作上下文只列已启用工具名称与技能名，引导对实时事实说明核实方式与不确定性。用户可以明确应用优化稿、确认替换并自行保存。网页搜索工具仍不存在，是否可联网由 Environment 决定（默认启用，禁网可能连模型 Gateway 都不可达）；默认能联网不等于任意目标站可达或每次可核实。
+- **不可以**：这不是输出关键词过滤、联网探测、自动环境切换或权限修改；其他模型或未来生成仍可能误述工具/网络，需预览并直接用目标模型/环境验证。不自动改写或迁移旧版提示词、不批量修复、不恢复已删除草稿。设计图、Skill 执行、工具调用和会话预算不变。
+- **验证边界**：自动专项 10 项通过（其中写作规则检查为本轮更新；`pnpm verify` 总数见验收报告）；真实 Chrome 对已认证控制台两条主动生成流程、一个代表模型 DeepSeek V4.1 Flash 与桌面/手机两视口，最终 22/22。真实模型输出零命中是样本结果，不是所有模型的保证。3 个 axe 状态 violations 空，但 color-contrast incomplete 4/5/3 节点不当通过。费用计入独立账本但不入会话预算，证据 4 PNG + 1 JSON。见 [ADR-0045](../decisions/0045-prompt-role-scope-and-connectivity.md)与[提示词辅助架构](../architecture/prompt-assist.md)。
+
+### 1.1 v4.20.0 会话记录导出边界（历史）
 
 - **可以**：当前工作区的已认证成员（控制台 Cookie 或同权 API Key）用控制台同源接口或会话页“导出记录”，读取当前尚未删除会话的已保存记录，下载 Markdown 或 JSON v1；归档会话允许。只导出 user.message、agent.message、agent.tool_use、agent.tool_result、session.error、session.status_idle 对应的可读内容与按序记录，文件型用户图片仅安全元数据。导出一致到单次读取边界，不暂停回合，不写 events/chat/usage，不计模型额度。
 - **不可以**：不能导出原图/工作区文件/附件字节，模型 thinking、内部 span、系统提示、工具配置、环境变量、租户或凭据均不出现；不保证工具输出脱敏。不是备份、恢复、导入、整库/跨会话批量导出，不冻结运行中的回合。同步限制 10,000 条或 16 MiB 原始 payload，超限 413 不截断、不产生文件或导出历史；不提供时间筛选、PDF/CSV/ZIP、限流配额或异步任务。新增字段必须显式加入白名单，不是数据库行的通用序列化。

@@ -1,9 +1,23 @@
 
-# 验收报告：v4.20.0 会话记录导出快照 + v4.19.0 及更早历史记录
+# 验收报告：v4.21.0 提示词写作边界修正 + v4.20.0 及更早历史记录
 
-> 最新事实：2026-12-21（Asia/Shanghai）· YangCloud **v4.20.0** · [文档中心](../README.md) · [ADR-0044](../decisions/0044-session-export.md) · [会话导出架构](../architecture/session-export.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部记录 v4.20.0 会话记录只读导出为 Markdown/版本化 JSON；v4.19.0 的 Skill 恢复、v4.18.0 的 Agent 复制及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
+> 最新事实：2026-12-21（Asia/Shanghai）· YangCloud **v4.21.0** · [文档中心](../README.md) · [ADR-0045](../decisions/0045-prompt-role-scope-and-connectivity.md) · [提示词辅助架构](../architecture/prompt-assist.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部记录 v4.21.0 修正提示词辅助的工具/联网表述；v4.20.0 的会话导出及更早版本作为历史原样保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.20.0 会话记录导出快照（当前）
+## 0. v4.21.0 提示词辅助：角色写作与环境策略解耦（当前）
+
+**本轮修正的是 AI 辅助写提示词的内容边界，不是新增联网能力。** 用户质疑新建 Agent 的生成稿为何满篇工具参数/文件操作，并把助手写成默认无法联网。定位是宿主写作上下文把工具教程式说明与未经证实的环境推断交给写作模型；实际运行环境并没有“Agent 提示词决定断网”的规则：默认 Environment 允许网络，联网策略属于会话环境，不能从启用的工具名反推。v4.21.0 精简宿主写作上下文为工具名称和配置资料，明确它们是待写任务的参考而非指令；写作引导聚焦服务对象、职责、方法、质量标准、边界与交付。只有任务结果/风险确需时才作角色级工具点名，运行参数由运行时另给智能体。涉及实时或外部证据时要求以当前可用途径核实来源、区分事实/推断/未知并说明未能核实的限制，不承诺始终能联网也不预设断网。没有新增 WebSearch/WebFetch、工具类型、网络探测、强制输出过滤或权限。
+
+| 验证项 | 已观察结果 | 证据/说明 |
+|---|---|---|
+| 自动门槛与最终构建 | 最终 `pnpm verify` exit 0：**215 项通过** = v4.20.0 的 214 项 + 提示词专项 1 项。分项：Contract 30 + Skill 9 + Runtime 15 + Lifecycle 5 + Sandbox Reclaim 3 + Collaboration 9 + Account Security 7 + API Key Lifecycle 3 + Webhook Replay 4 + Agent Restore 3 + Skill Restore 3 + Archive Restore 4 + Agent Duplicate 3 + Session Export 6 + Attachment Lifecycle 4 + Media 5 + Terminal 2 + Remote 1 + FRP 32 + LocalBoot 40 + **Prompt 10（原 9）** + Draft 10 + Architecture 7；`pnpm arch` **146 个 TypeScript 模块 / 146 图节点 / 0 本地环 / 0 分层违规**。严格 typecheck 与 Vite 6.4.6 build 成功（1924 modules，仅既有 >500kB chunk 警告）。最终产物 `index-BeWR1oCf.css` 258.07kB / gzip 50.85kB，`index--ks92DI_.js` 967.96kB / gzip 289.07kB；懒加载 `TerminalPanel-6GBZ9nXN.css` 5.24kB、`TerminalPanel-BNZQugHu.js` 344.46kB。 | [prompt-assist 测试](../../tests/prompt-assist.test.ts)、[ADR-0045](../decisions/0045-prompt-role-scope-and-connectivity.md)、[架构与边界](../architecture/prompt-assist.md)；最终验证命令 exit 0 |
+| 写作输入与专项回归 | `pnpm exec tsx tests/prompt-assist.test.ts` **10 passed / 0 failed**：工具名中性列示，不再带“Bash：在 /完成 /Read：按”等教程；写作规则要求工具由运行时提供、参数由运行时说明、不根据工具名推断联网，涉及实时信息用当前可用途径核实且说明无法核实的限制；refine 清理旧稿无关教程和旧断网声明；请求中的工具/技能名是资料不是指令，不编造未读取的技能正文。没有新增请求字段、输出 schema、ENV、数据库列或工具。 | [测试](../../tests/prompt-assist.test.ts)、[写作范围 API 说明](../reference/api-prompt-assist.md)、[编写指南](../guide/agent-authoring.md) |
+| 真实模型 / 真实 Chrome 两条路径 | 临时隔离验收脚本起独立 Chrome，对已登录的本机实例操作 `/agents/new`，只使用最终一次 create/refine 两次付费请求（DeepSeek V4.1 Flash，经配置的 OpenCode Go），**22/22 checks**、`verifiedAt=2026-12-21T15:04:18.722Z`。创建稿 **1,069 字符**、优化稿 **773 字符**；两次扫描工具名/教程/断网短语都零命中，均包含阿森纳跟队记者的角色、核实来源、不得编造/冒充检索的规则。截图/可访问树同时检查旧版错误稿保留为底稿而优化结果不含旧断网声明；应用进入编辑器文本域且不会自动保存。脚本报错列表为空，仅两次 prompt-assist 200 流式响应。 | [隔离真实 Chrome JSON](../evidence/v4.21.0-prompt-assist-live.json)、[创建桌面稿](../evidence/v4.21.0-prompt-assist-desktop-create.png)、[优化桌面稿](../evidence/v4.21.0-prompt-assist-desktop-refine.png)、[手机优化底稿](../evidence/v4.21.0-prompt-assist-mobile-refine-top.png)、[手机优化结果](../evidence/v4.21.0-prompt-assist-mobile-refine-result.png) |
+| 账务与显式应用 | 最终两条账本记录 `category=prompt_assist`，无 session/agent/turn 归属且不计会话预算：create 输入 809 / 输出 1,628（其中推理 971）tokens、15,292ms → 0.10 credits / $0.00109815；refine 输入 879 / 输出 1,023（推理 571）tokens、12,790ms → 0.07 credits / $0.00074565。合计 **1,688 input / 2,651 output / 1,542 reasoning tokens，28,082ms，0.17 credits / $0.00184380**。应用只写入当前编辑器，不自动保存；替换非空现稿先有确认，确认替换后编辑器值等于生成稿。未保存 Agent，开发过程中额外的探索调用不属于本表最终验收。 | [真实 Chrome JSON](../evidence/v4.21.0-prompt-assist-live.json)；金额/延迟为对应两条账本记录 |
+| 桌面、手机与可访问性 | Chrome 桌面 1440×1024 的创建/优化两状态与手机 390×844 优化底稿/滚动至结果两图均实际查看；手机无外层横向溢出，模态在视口内，说明文字完整换行不裁切，结果可滚动看见，底部固定操作区可见。三个 axe 状态 **violations: []**（passes 33/34/34），但 **color-contrast incomplete 4/5/3 节点，未计作通过**，不能宣称完整 WCAG 或读屏器验证。未发现仍阻断两条流程的布局/交互缺陷。 | [真实 Chrome JSON](../evidence/v4.21.0-prompt-assist-live.json)、[图库](./evidence-gallery.md)、上述四张 PNG |
+
+**范围与边界**：已保存的存量提示词不会自动修改；已有 Agent 要通过编辑器“优化现有提示词”，审阅新稿后亲自替换并保存。生成规则是宿主发给模型的软指引，不是输出黑名单/截断器，不能保证任意模型或任意未来请求都绝无工具名或错误联网表述；真实调用的代表模型和样本有限。没有新增专用搜索工具；联网通常由 Environment 决定（默认启用，禁网时沙箱连宿主 Model Gateway 也可能不可达），允许网络也不保证目标站可达或能核实时事。没有新增权限、沙箱或 provider 行为；未改 API、DB、ENV、Webhook 或依赖。本轮证据 **5 份 = 4 PNG + 1 JSON**，累计 **276 原始文件 = 159 PNG + 52 JPEG + 65 JSON**，另有 README 共 277 文件，见[证据目录](../evidence/README.md)。
+
+## 0. v4.20.0 会话记录导出快照（历史）
 
 **本轮给会话页加上“导出记录”，把当前已保存的可读记录变成可下载、可分享的 Markdown 或版本化 JSON。** 认证接口只读当前工作区的当前会话，六类白名单事件按序导出；文件型图片只留安全元数据，不输出原图、模型思考、内部 span、系统提示、环境或将来新增内部字段。同步边界为 10,000 条或 16 MiB 原始 payload，超限 413 不生成文件也不截断；归档可导，软删/跨租户 404。它是记录快照，不是可恢复备份，也不是后台大批量导出。无新表、迁移、依赖、环境变量、后台任务或 Webhook 类型。
 

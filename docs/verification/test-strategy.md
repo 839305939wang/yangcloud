@@ -1,6 +1,6 @@
 # 测试策略
 
-> 2026-12-21 · v4.6.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
+> 2026-12-21 · v4.7.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
 
 ![发布与质量循环：版本演进、自动门槛、真实场景验收与证据留档](../diagrams/12-release-quality-loop.png)
 
@@ -20,11 +20,12 @@
 | 提示词辅助（v4.3） | `pnpm test:prompt` = `tsx tests/prompt-assist.test.ts`（纳入 `pnpm verify`） | **9 项：参数/上限与模型可用性、消息隔离/去外层围栏与 token/超时 clamp、流式成功独立记账不创建 Agent/Session/Event、非流式回退/估算价、空结果与 Gateway 失败不记账、内部超时与调用方取消不记账、真实路由认证 SSE 经加固 Gateway 无工具并记 `prompt_assist` 一次、HTTP 校验在 SSE 前 JSON 拒绝、上游错误 typed SSE 无 done/账本**；无效 key/脚本上游，不耗真实额度 | 不调用真实供应商、不评判生成内容事实正确性；真实模型/浏览器见验收报告；已记账后晚到的停止不能撤回 |
 | 架构透视（v4.5） | `pnpm test:architecture` = `tsx tests/architecture.test.ts`（纳入 `pnpm verify`） | **7 项**有界内存元数据、真实等待、元数据白名单、环/活跃淘汰、取消/TTL/64 工作区 LRU、模型调用只读投影/排行/桶/租户隔离；另有合同认证/窗口/隔离校验。隔离临时 DB、脚本化 fixture 或显式时钟，不调用真实模型 | 不验证持久历史、跨进程追踪、浏览器端到端或 APM；incomplete 不计通过；真实生产拓扑与 Chrome 交互另记 §3.6 |
 | 公网 FRP 入口（v4.6） | `pnpm test:frp` = `tsx tests/frp-access.test.ts`（纳入 `pnpm verify`） | **32 项**：origin/参数与帮助退出码、输出脱敏、本地姿态/权限的失败关闭、launchctl 状态解析及 enable/disable 拒绝/执行正负例、远端验收必要项。夹具或模拟系统调用，不调用真实模型、不访问外网 | 不自动部署远端 Caddy/frps、不验证证书轮换或任意网络；当前 Mac/VPS 的真机演练与 live HTTPS 单列 §3.7 |
+| 本地登录自启动与自检（v4.7） | `pnpm test:local-boot` = `tsx tests/local-boot.test.ts`（纳入 `pnpm verify`） | **40 项**：受保护目录的解析/前缀假阳性与首装拒绝不写 plist、自有绝对路径与无秘密输出、Docker 未运行只请求打开并等待的注入调用、分层等待/失败关闭与最近状态摘要、launchctl 状态解析。纯逻辑与夹具，不调用真实模型或停止任何 Docker/生产服务 | 不等于物理重启、Docker 实停恢复、未登录 LaunchDaemon 或多平台；当前 Mac 的真机 boot 顺序/周期演练与 doctor 另见 §3.8 |
 | 真实验收 | 独立会话、浏览器、终端记录，见验收报告与证据 | **v2.8 live：真实生产 UI 上传 1 张 PNG、持久显示，两轮真实模型：先识别图中内容，再仅凭历史图回答位置问题（第二轮无工具）；10 次模型调用/0.60 credits/56 事件。** 仅代表 OpenCode Go `deepseek-v4.1-flash`，非逐模型视觉基准。v2.7 live：同步中断真实 SIGKILL 恢复与 limit=2 三会话有界并发；v2.6 live：真实 SIGKILL 宿主进程后的卷抢救/断点续跑；v2.5 live：cloud Environment 装包/脚本/重建；v2.4 live：容器 Runtime 技能与文件；v2.3/v2.2 历史 | 不是每次提交都跑真实模型；只覆盖代表模型与场景；预算/用量按实跑快照 |
 | 界面/可访问性 | 真实浏览器、多视口 CDP 测量、axe-core 4.10.2 | 页面加载、视口溢出、组合框、焦点与结构性问题 | `incomplete` 不等于通过；v4.0.0 另以本机 Chrome 对上线构建在 1440×900 与 390×844 各跑 19 路由自有品牌/可见 DOM/标题/外链审计（旧品牌与外链 0、运行问题 0），仅两视口且不是 CI；未做人工读屏员全流程、跨浏览器全矩阵、v2.6 后端改动未新增 UI 版式 |
 | 文档可维护 | `pnpm docs:check` | 相对链接、可达性、围栏、图示 manifest/SVG/PNG、疑似密钥、归档标记 | 不验证论述或图片语义正确；需人工复核版本事实 |
 
-**提交前一次 `pnpm verify`，文档改动另跑 `pnpm docs:check`。** `verify` 当前顺序为 typecheck → test（29 契约 + 9 Skill）→ test:runtime（15）→ test:media（5）→ test:terminal（2）→ test:remote（1）→ test:frp（32）→ test:prompt（9）→ test:draft（10）→ test:architecture（7）→ arch → build；合计 **119 项自动测试**。v4.6 公网入口专项 32 项不花模型额度；v4.4 草稿编解码十项与 v4.5 架构七项仍纳入门槛，真实浏览器/公网验收另列。
+**提交前一次 `pnpm verify`，文档改动另跑 `pnpm docs:check`。** `verify` 当前顺序为 typecheck → test（29 契约 + 9 Skill）→ test:runtime（15）→ test:media（5）→ test:terminal（2）→ test:remote（1）→ test:frp（32）→ test:local-boot（40）→ test:prompt（9）→ test:draft（10）→ test:architecture（7）→ arch → build；合计 **159 项自动测试**。v4.7 本地自启动专项 40 项不花模型额度、不停止 Docker；v4.6 公网 FRP 32 项、v4.4 草稿十项与 v4.5 架构七项仍纳入门槛，真实机器/浏览器/公网验收另列。
 
 ## 2. 自动覆盖明细
 
@@ -104,6 +105,10 @@
 
 `pnpm test:frp`（`tests/frp-access.test.ts`）覆盖仅用 Node 内置依赖实现的 CLI：`status|doctor|enable|disable` 参数/帮助退出码与公开 origin 规范化、输出中不含认证材料的脱敏断言、本地私钥/配置权限与回环加固姿态的失败关闭、launchctl 输出的 loaded/running 解析、按实际 remote 检查条件拒绝不匹配配置且不调用启动，以及启用/停用所需条件与安全拒绝分支。它只读真实命令帮助或使用夹具，不调用供应商模型、不访问公网；`enable|disable` 的当前主机真机演练另见[验收报告](../verification/acceptance-report.md)与 §3.7。
 
+### 2.10 四十项本地登录期自启动与自检帮助函数（v4.7 新增）
+
+`pnpm test:local-boot`（`tests/local-boot.test.ts`）覆盖仅用 Node 内置模块的 `scripts/local-boot.mjs`：受保护目录真实路径判断（Desktop/Documents/Downloads/Mobile Documents/CloudStorage 及名字只是前缀相似的允许目录）；首装拒绝时不创建/修改 plist、标签归属校验；server 与 boot plist 的绝对 Node/入口、有界等待、无 provider key/Cookie/frpc 秘密；Docker 已运行时只探测、未运行时只请求打开并等待的外部调用注入分支；顺序等待、失败关闭、最近状态字段和人类/JSON doctor 摘要。它不启动真实 Docker、不 stop 容器、不请求供应商模型，也不把注入分支当作真机 Docker 重启；本机实际 LaunchAgent 演练与最终 doctor 见 `3.8。
+
 ## 3. 真实验收证据与规则
 
 - **v4.5 架构透视 live 与真实 Chrome（历史）**：见 §3.6；所有真实调用只代表所列代表模型与验收窗口，不能由拓扑节点推断全部模型质量或持久审计。
@@ -156,9 +161,15 @@
 
 axe-core 4.10.2 初测发现两处通用 `div` 图例带 `aria-label` 缺角色的 `aria-prohibited-attr`，改为 `role=group` 后复测，两视口默认与展开菜单均 `violations=[]`，通过规则桌面 31/34、手机 32/35。`color-contrast` incomplete 节点桌面默认/菜单 63/62、手机 32/34，属遮挡等未判定，**不当作通过**；也非跨浏览器/读屏认证。
 
-### 3.7 v4.6.0 公网 FRP HTTPS：可逆 CLI 演练与真实公网认证/SSE 验收（当前）
+### 3.7 v4.6.0 公网 FRP HTTPS：可逆 CLI 演练与真实公网认证/SSE 验收（历史）
 
 最终 v4.6.0 构建的 5 份脱敏 JSON：最终 [doctor 通过](../evidence/v4.6.0-frp-cli-doctor-final.json) `healthy:true`；[真实 disable 演练](../evidence/v4.6.0-frp-cli-disable-drill.json) 停自有 LaunchAgent 后公网健康为 HTTP 502 而本机仍 200；[错误端口 enable 拒绝](../evidence/v4.6.0-frp-cli-enable-refusal.json) 在启动前失败关闭；[正确 enable 演练](../evidence/v4.6.0-frp-cli-enable-drill.json) 恢复自有代理；[公网 live 验收](../evidence/v4.6.0-frp-live-acceptance-v460.json) 10 步 12 项布尔检查全部通过、`failed:[]`，覆盖实际登录 Secure Cookie 属性、bootstrap、架构页/API、既有会话列表、SSE `: connected` 和注销后 401，且 `cookie_not_recorded:true`。这些是远程接入与登录层的真实请求验收，**本轮没有新增真实模型回合或浏览器自动化截图**，不把 v4.5 的 Chrome 结果冒作 v4.6；公网只有一个入口，受第三方 DNS、云主机、Caddy、FRP 与本机网络影响。
+
+### 3.8 v4.7.0 登录期 LaunchAgent 恢复：真实冷启与周期自愈（当前）
+
+最终生产 `doctor` 的脱敏输出 [v4.7.0-local-boot-doctor.json](../evidence/v4.7.0-local-boot-doctor.json) 显示 `ok:true,healthy:true`、12 项检查为真，含 Docker 就绪、三个自有 LaunchAgent/健康/加固/同版本公网/FRP 脱敏报告/运行目录允许。[登录期冷恢复演练](../evidence/v4.7.0-login-recovery-drill.json) 在下线 boot/server/frpc 并确认本地不可连与公网 502 后，只 `bootstrap` boot agent 即按依赖顺序恢复至本地与公网 200 `v4.7.0`，约 3.7 秒，无手工服务重启命令。[周期恢复演练](../evidence/v4.7.0-periodic-recovery-drill.json) 仅下线 server，Launcher 的 60 秒周期在约 46.4 秒观察到新的 `source:"launchd"`、`healthy:true` 状态并恢复，无人工 `enable`。工程实际迁移到 canonical 非受保护 `~/YangCloud/yangcloud`，安装前拒绝桌面等受保护位置，旧路径只为符号链接；不靠关闭 SIP/TCC。
+
+这些是当前 Mac 的单用户图形登录会话真实受控演练：**没有物理重启 Mac、没有退出 Docker Desktop 或停 Docker daemon、没有新增模型调用/Chrome 验收**。Docker 未运行时的 `open` 分支只有模拟外部调用测试，不能证明真实冷启动；也无 HA、远程告警、跨平台、未登录 LaunchDaemon。详见 [ADR-0031](../decisions/0031-local-login-bootstrap.md)、[运维手册](../operations/local-autostart.md)与[验收报告 `0](../verification/acceptance-report.md)。
 
 ## 4. 自动校验的边界
 

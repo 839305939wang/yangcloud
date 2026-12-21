@@ -1,0 +1,211 @@
+{
+  "started_at": "2026-12-21T00:39:33.466Z",
+  "origin": "https://47-93-83-205.sslip.io",
+  "mode": "periodic self-heal drill: bootout server only; never touch boot or frpc or Docker; no manual restart",
+  "before": {
+    "at": "2026-12-21T00:39:33.467Z",
+    "server": {
+      "loaded": true,
+      "status": 0,
+      "state": "running"
+    },
+    "boot_agent": {
+      "loaded": true,
+      "status": 0,
+      "state": "not running"
+    },
+    "frpc_agent": {
+      "loaded": true,
+      "status": 0,
+      "state": "running"
+    },
+    "local": {
+      "ok": true,
+      "http_status": 200,
+      "version": "4.7.0"
+    },
+    "public": {
+      "ok": true,
+      "http_status": 200,
+      "version": "4.7.0"
+    },
+    "last_state_updated_at": "2026-12-21T00:39:19.745Z"
+  },
+  "bootout": {
+    "status": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "down_at": "2026-12-21T00:39:34.230Z",
+  "down_commands": [
+    "launchctl bootout gui/501/com.yangcloud.server"
+  ],
+  "manual_restart_commands": 0,
+  "down": {
+    "at": "2026-12-21T00:39:35.694Z",
+    "server": {
+      "loaded": false,
+      "status": 113,
+      "state": null
+    },
+    "boot_agent": {
+      "loaded": true,
+      "status": 0,
+      "state": "not running"
+    },
+    "frpc_agent": {
+      "loaded": true,
+      "status": 0,
+      "state": "running"
+    },
+    "local": {
+      "ok": false,
+      "error": "ECONNREFUSED"
+    },
+    "public": {
+      "ok": false,
+      "http_status": 502,
+      "version": null
+    },
+    "state_updated_at": "2026-12-21T00:39:19.745Z"
+  },
+  "down_confirmed": true,
+  "after": {
+    "at": "2026-12-21T00:40:22.175Z",
+    "elapsed_ms": 46412,
+    "server": {
+      "loaded": true,
+      "status": 0,
+      "state": "running"
+    },
+    "frpc_agent": {
+      "loaded": true,
+      "status": 0,
+      "state": "running"
+    },
+    "boot_agent": {
+      "loaded": true,
+      "status": 0,
+      "state": "not running"
+    },
+    "local": {
+      "ok": true,
+      "http_status": 200,
+      "version": "4.7.0"
+    },
+    "public": {
+      "ok": true,
+      "http_status": 200,
+      "version": "4.7.0"
+    },
+    "boot": {
+      "command": "boot",
+      "source": "launchd",
+      "checked_at": "2026-12-21T00:40:21.918Z",
+      "updated_at": "2026-12-21T00:40:21.918Z",
+      "duration_ms": 2065,
+      "healthy": true,
+      "docker": {
+        "ok": true,
+        "checked_at": "2026-12-21T00:40:20.608Z",
+        "server_version": "29.2.1"
+      },
+      "server_agent": {
+        "ok": true,
+        "loaded": true,
+        "running": true,
+        "pid": 80437,
+        "state": "running"
+      },
+      "local": {
+        "ok": true,
+        "reachable": true,
+        "checked_at": "2026-12-21T00:40:21.698Z",
+        "url": "http://127.0.0.1:4310",
+        "http_status": 200,
+        "ready_http_status": 200,
+        "health_ok": true,
+        "readiness_ok": true,
+        "version": "4.7.0",
+        "hardened": true,
+        "posture": {
+          "registration": "closed",
+          "registration_enabled": false,
+          "secure_cookies": true,
+          "hsts": true,
+          "valid": true
+        },
+        "readiness": {
+          "database": "ok",
+          "request_log": "ok"
+        },
+        "attempts": 2,
+        "elapsed_ms": 1065
+      },
+      "frpc_agent": {
+        "ok": true,
+        "loaded": true,
+        "running": true,
+        "pid": 80225,
+        "state": "running"
+      },
+      "public": {
+        "ok": true,
+        "checked_at": "2026-12-21T00:40:21.896Z",
+        "origin": "https://47-93-83-205.sslip.io",
+        "http_status": 200,
+        "version": "4.7.0",
+        "version_matches_local": true,
+        "attempts": 1,
+        "elapsed_ms": 157
+      },
+      "launchd": {
+        "server": {
+          "ok": true,
+          "loaded": true,
+          "running": true,
+          "pid": 80437,
+          "state": "running"
+        },
+        "frpc": {
+          "ok": true,
+          "loaded": true,
+          "running": true,
+          "pid": 80225,
+          "state": "running"
+        }
+      },
+      "steps": [
+        {
+          "stage": "docker",
+          "status": "ready",
+          "server_version": "29.2.1"
+        },
+        {
+          "stage": "server_agent",
+          "action": "bootstrap",
+          "ok": true
+        },
+        {
+          "stage": "server_agent",
+          "action": "kickstart",
+          "ok": true
+        },
+        {
+          "stage": "local_health",
+          "status": "ready",
+          "version": "4.7.0"
+        },
+        {
+          "stage": "public_health",
+          "status": "ready",
+          "version": "4.7.0"
+        }
+      ]
+    }
+  },
+  "saw_new_boot_state": true,
+  "total_elapsed_ms": 46424,
+  "passed": true,
+  "finished_at": "2026-12-21T00:40:22.188Z"
+}

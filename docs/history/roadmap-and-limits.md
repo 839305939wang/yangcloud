@@ -1,8 +1,16 @@
 # 路线与边界：已做到什么、还不是什么
 
-> 2026-12-21 · v4.6.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
+> 2026-12-21 · v4.7.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
 
-**当前定位：v4.6.0 新增独立、可选的公网 FRP HTTPS 入口，把既有加固应用经自有云服务器的 Caddy/FRPS 与 WSS+mTLS 控制隧道发布到公网；默认只监听回环与已登录 tailnet 的 Tailscale Serve 路径仍可单独选用。** 浏览器 TLS 在 Caddy 终止，FRP 隧道不新增应用依赖、表或路由，应用仍关闭自助注册并启用 Secure Cookie/HSTS。它面向登录用户远程访问，不是匿名发布、应用内置 TLS、MFA、全局流量治理、SLA 或多节点高可用；v4.5.0 的进程内只读架构透视、v4.4.0 的离开保护与本地文字草稿、v4.3.0 的 AI 写作辅助仍保留，历史能力边界见下文各小节。旧版 §1.2 只描述 v4.2 的 tailnet 路径，不能读成 v4.6 仍禁止公网 FRP。
+**当前定位：v4.7.0 在已交付的可选公网 FRP HTTPS 入口上，补齐 macOS 当前用户图形登录会话的自我恢复与只读体检。** 三个用户级 LaunchAgent 让 Docker → 本地 YangCloud 健康与安全姿态 → 自有 frpc → 公网同版本按顺序就绪；登录与之后每 60 秒运行自检，保留最近一次状态，失败可见并用 doctor 非零退出。它不重启 Docker、不删容器/卷/数据、不接管其他进程，不是未登录的 root 物理开机服务、HA 或长期告警；Docker 未运行的打开分支仅有模拟测试，本轮没有物理重启或停 Docker 真机验收。工程及真实数据已经迁到非受保护 canonical 目录 `~/YangCloud/yangcloud`，桌面旧路径为符号链接，安装前拒绝受保护运行目录，未关闭 SIP/TCC。v4.6.0 的 Caddy 公网 TLS 与 WSS+mTLS 控制隧道、关闭注册/Secure Cookie/HSTS 保持不变；v4.5.0 的只读进程内架构透视、v4.4.0 的未保存保护与本地文字草稿、v4.3.0 的 AI 提示词辅助仍保留。早期 §1.2 只写 v4.2 tailnet 路径，不能当作 v4.7 禁止公网入口或未配置登录自启动的事实。
+
+### 1.0 v4.7.0 本地登录期自启动与分层自检边界（当前）
+
+- **登录期而非物理开机阶段**：`com.yangcloud.boot` 是 `RunAtLoad=true`、`StartInterval=60` 的当前用户 LaunchAgent，`com.yangcloud.server` 由它按序加载并由 launchd 在异常退出时托管；已有 `com.yangcloud.frpc` 继续唯一。它们只在 macOS 用户图形登录会话运行，不服务未登录的登录界面，不做 root LaunchDaemon、自动登录、systemd/Windows 支持或远程配置分发。有限等待及失败阶段只能报告/恢复顺序，不是长稳 SLA。
+- **小权限、可逆、保留真实运行态**：助手只用 Node 内置模块及系统自带 `launchctl`/`open`/Docker CLI；安装前拒绝 Desktop/Documents/Downloads/Mobile Documents/CloudStorage 的真实路径，实际工程与数据迁到 canonical 非受保护 `~/YangCloud/yangcloud`、旧桌面路径仅符号链接，不靠关 SIP/改 TCC。只有 `enable` 主动启动/加载自有标签，`install`只写校验 plist，`uninstall`只动两个自有标签/文件，不删数据、卷、Docker、frp 或日志；不嵌入/打印 provider key、令牌、Cookie、私钥。
+- **Docker 不被强制重置**：`docker info`就绪时只探测/复用；未就绪才请求 `open` Docker Desktop 并等待，默认最长期120秒。测试和真实演练都不重启或停 Docker daemon，因此 Docker 未运行的 `open` 分支只经注入外部调用单测覆盖，不是 Docker 退出后的真机冷启动或任何环境的恢复保证。没有自动备份/迁移/告警；Docker 路径、Node/tsx/端口/公网 origin 与绝对 plist 绑定，移动工程或换 Node 后用手册重装，不并发跑两份未知服务。
+- **真实性**：最终 `pnpm verify`为 **159 项**（含 40 个 LocalBoot 检查），136 模块/0 环/0 违规；3 份脱敏原始 JSON 计144证据（无新模型或 Chrome）。[登录期冷恢复](../evidence/v4.7.0-login-recovery-drill.json)在本地/公网实际下线后只 `bootstrap` boot agent 由顺序恢复到200 v4.7.0、约3.7秒；[周期恢复](../evidence/v4.7.0-periodic-recovery-drill.json)仅 `bootout` server、约46.4秒由周期写新健康状态；[最终 doctor](../evidence/v4.7.0-local-boot-doctor.json)12项全真。它们只代表当前 Mac/用户/入口，不声称物理重启、Docker 实停、跨平台、渗透或长时间故障。详见 [ADR-0031](../decisions/0031-local-login-bootstrap.md)与[验收报告](../verification/acceptance-report.md)。
+
 
 这是**单机自托管产品**：适合个人、小团队和私有部署验证，不是高可用公有云、微虚机强隔离平台或全部模型的验收认证。“已做”以可重复自动测试和代表模型证据为准，“未做”在下文单列。
 
@@ -10,6 +18,7 @@
 
 | 域 | 可用能力 | 验证范围 |
 |---|---|---|
+| 本地登录自启动（v4.7） | macOS 当前用户图形登录期三个自有 launchd 标签：Docker→本地 YangCloud 健康与加固→frpc→公网同版本、失败可复查、最近状态；实际迁出受保护桌面 | 40 项自动检查、真实 LaunchAgent 冷启/周期恢复与最终 doctor；未验物理重启、未登录 LaunchDaemon、Docker 实停、跨平台、HA 或持久告警 |
 | 架构透视（v4.5） | `/architecture` 观测控制台→API→编排→Runtime→网关→服务商及工具/工作区/调度/Webhook 的真实调用路径；七类信号、节点透视、流线动画、60 桶节律与三类排行、会话轨迹、可分页/筛选/搜索的调用流水；尊重 reduced-motion 与键盘操作 | 7 项带界元数据/投影单测 + 合同认证/窗口/隔离；真实生产 15 分钟快照 34 完成/8 节点/7 边/1 轨迹（一个代表 Flash 回合+验收 HTTP）；Chrome 桌面 23/23、手机 24/24，axe violations 0、incomplete 不当通过。仅内存、无持久 APM/告警/导出/跨进程、非账单；单一模型/两视口 |
 | 未保存工作保护（v4.4） | 共享 data-router 离开守卫与原生 beforeunload 第二层，非路由动作显式确认，Modal 关闭守卫独立确认；会话 Composer 按作用域本地保存纯文字（每段≤200,000 字符、每作用域最新 20 段）、250 ms 防抖、SPA 卸载冲刷、恢复与保存状态、失败警告并清旧草稿 | 纯 codec 10 项纳入 verify；最终构建真实 Chrome 两视口草稿各 21/21、守卫各 55/55，含真实重载恢复、立即 SPA 离开冲刷、配额失败、原生对话框与重新登录；四态 axe violations 0 但 contrast incomplete 不当通过。无服务端草稿/自动保存；不保证强制崩溃、未到保存时机、隐私加密或跨标签同步 |
 | 提示词写作辅助（v4.3） | 智能体新建/编辑弹窗起草或优化系统提示词；可编辑预览、停止保留片段、非空替换确认、应用后仍须保存；独立 `prompt_assist` 用量行 | 9 项脚本上游测试；真实 Chrome 桌面/手机各 26 项检查、一代表模型成功调用与停止片段；2 JSON + 10 JPEG。未提供历史、比较、自动保存、工具/文件访问、事实正确性评测或所有模型验证 |
@@ -28,7 +37,7 @@
 
 说明：模型目录是随时间变化的配置数据，可用聊天模型或能力以 `/models` 当前输出与供应商配置为准；不绕过数据政策受限模型。
 
-### 1.0 v4.6.0 公网 FRP HTTPS 入口边界（当前）
+### 1.0 v4.6.0 公网 FRP HTTPS 入口边界（历史）
 
 - **公开的是一条可撤销入口，不是新的匿名产品**：公网地址 `https://47-93-83-205.sslip.io/` 经第三方 `sslip.io` DNS 到自有云主机；Caddy 443 终止浏览器 TLS（公网 ACME 证书），WSS443 控制连接经 SNI/路径分流与私有 CA 客户端证书校验，FRP 鉴权后只开放指定端口，回环 frps `127.0.0.1:4321` 经 frpc TCP 代理到本机回环加固应用 `127.0.0.1:4310`。默认返回 `127.0.0.1` 的本机启动不变，tailnet Serve 与公网 FRP 是独立可选路径；未提供匿名校验、企业市场或自动供服务。
 - **安全姿态与仍缺的防线**：公网复用加固启动的关闭自助注册、Secure Cookie、HSTS、CSP/防嵌/no-sniff 与同源写校验；未增加应用级 MFA、失败锁定之外的全局限速/WAF/DDoS 兜底、RBAC 或渗透认证。仍凭登录保护，互联网登录面本就是攻击面；ACME 续期、云主机/Caddy/frps、本机 frpc 与 LaunchAgent 故障可令入口不可用，无 HA/SLA/多节点容灾。第三方 DNS 是外部依赖。FRP 令牌、客户端私钥、远端 CA 私钥、Caddy 配置及服务器管理员均为信任根，轮换或停用未完成时公网可能仍可达。

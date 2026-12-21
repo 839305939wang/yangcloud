@@ -1,5 +1,7 @@
 # FRP 公网入口：部署、运维与撤销手册
 
+> **v4.7.0 登录期起落**：当前 Mac 上 frpc 的既有 `com.yangcloud.frpc` 已被 [本地登录自启动与自检](./local-autostart.md) 的 `doctor` 纳入 12 项检查，同用户登录后由顺序助手在 Docker/本地加固健康之后再核查并恢复它；旧的手工 `enable` 用法仍可用于独立管理，但不要让两个入口并发争抢同一标签。`com.yangcloud.boot` 每 60 秒自检/恢复本地/公网，只动自有标签，不修改云服务器或删除数据；[ADR-0031](../decisions/0031-local-login-bootstrap.md)与 [v4.7.0 登录恢复记录](../evidence/v4.7.0-login-recovery-drill.json)给出现实边界。
+
 > v4.6.0 · 2026-12-21 · 面向运行 YangCloud 的主机管理员与云服务器管理员。日常使用先看 [公网访问指南](../guide/public-access.md)，为什么这样选见 [ADR-0030](../decisions/0030-frp-public-access.md)。本页只覆盖用户要求并由本项目交付的 **自有云服务器 + FRP + Caddy** 公网入口，不替代通用备份/升级手册或原有 [仅 tailnet 访问](../guide/remote-access.md)。
 
 ## 1. 交付拓扑与责任边界

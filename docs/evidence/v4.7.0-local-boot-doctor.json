@@ -1,0 +1,212 @@
+{
+  "command": "doctor",
+  "checked_at": "2026-12-21T00:40:40.813Z",
+  "origin": "https://47-93-83-205.sslip.io",
+  "local_port": 4310,
+  "ok": true,
+  "healthy": true,
+  "checks": {
+    "server_plist_present": true,
+    "boot_plist_present": true,
+    "frpc_plist_present": true,
+    "docker_ready": true,
+    "server_agent_running": true,
+    "boot_agent_loaded": true,
+    "frpc_agent_running": true,
+    "local_ready": true,
+    "local_hardened": true,
+    "public_health": true,
+    "frpc_report_healthy": true,
+    "runtime_path_allowed": true
+  },
+  "components": {
+    "docker": {
+      "ok": true,
+      "checked_at": "2026-12-21T00:40:40.083Z",
+      "server_version": "29.2.1"
+    },
+    "local": {
+      "ok": true,
+      "reachable": true,
+      "checked_at": "2026-12-21T00:40:40.084Z",
+      "url": "http://127.0.0.1:4310",
+      "http_status": 200,
+      "ready_http_status": 200,
+      "health_ok": true,
+      "readiness_ok": true,
+      "version": "4.7.0",
+      "hardened": true,
+      "posture": {
+        "registration": "closed",
+        "registration_enabled": false,
+        "secure_cookies": true,
+        "hsts": true,
+        "valid": true
+      },
+      "readiness": {
+        "database": "ok",
+        "request_log": "ok"
+      }
+    },
+    "public": {
+      "ok": true,
+      "checked_at": "2026-12-21T00:40:40.288Z",
+      "origin": "https://47-93-83-205.sslip.io",
+      "http_status": 200,
+      "version": "4.7.0",
+      "version_matches_local": true
+    },
+    "launchd": {
+      "server": {
+        "ok": true,
+        "loaded": true,
+        "running": true,
+        "pid": 80437,
+        "state": "running"
+      },
+      "boot": {
+        "ok": false,
+        "loaded": true,
+        "running": false,
+        "pid": null,
+        "state": "not"
+      },
+      "frpc": {
+        "ok": true,
+        "loaded": true,
+        "running": true,
+        "pid": 80225,
+        "state": "running"
+      }
+    },
+    "last_boot": {
+      "updated_at": "2026-12-21T00:40:21.918Z",
+      "healthy": true,
+      "source": "launchd",
+      "failed_stage": null,
+      "duration_ms": 2065
+    },
+    "frpc_report": {
+      "command": "doctor",
+      "checked_at": "2026-12-21T00:40:40.333Z",
+      "origin": "https://47-93-83-205.sslip.io",
+      "local_port": 4310,
+      "config_path": "/Users/mac/.config/yangcloud/frp/frpc.toml",
+      "plist_path": "/Users/mac/Library/LaunchAgents/com.yangcloud.frpc.plist",
+      "label": "com.yangcloud.frpc",
+      "frpc": {
+        "passed": true,
+        "checks": {
+          "private_config": true,
+          "wss_control": true,
+          "control_name_present": true,
+          "client_certificate_private": true,
+          "frps_token_configured": true,
+          "loopback_tunnel_target": true,
+          "tcp_proxy_named": true
+        },
+        "view": {
+          "server_addr": "frp.47-93-83-205.sslip.io",
+          "server_port": 443,
+          "protocol": "wss",
+          "server_name": "frp.47-93-83-205.sslip.io",
+          "local_port": 4310,
+          "remote_port": 4321,
+          "auth_token_configured": true,
+          "client_certificate_configured": true
+        }
+      },
+      "local": {
+        "url": "http://127.0.0.1:4310",
+        "checked_at": "2026-12-21T00:40:40.359Z",
+        "status": 200,
+        "reachable": true,
+        "version": "4.7.0",
+        "hardened": true,
+        "initialized": true,
+        "posture": {
+          "registration": "closed",
+          "registration_enabled": false,
+          "secure_cookies": true,
+          "hsts": true,
+          "valid": true
+        },
+        "registrationEnabled": false,
+        "checks": {
+          "health_200": true,
+          "hardened_posture": true,
+          "initialized_workspace": true
+        }
+      },
+      "launch": {
+        "loaded": true,
+        "running": true,
+        "pid": 80225,
+        "state": "running"
+      },
+      "remote": {
+        "origin": "https://47-93-83-205.sslip.io",
+        "url": "https://47-93-83-205.sslip.io/",
+        "checked_at": "2026-12-21T00:40:40.808Z",
+        "status": 200,
+        "health": {
+          "ok": true,
+          "status": "ok",
+          "name": "yangcloud",
+          "version": "4.7.0",
+          "time": "2026-12-21T00:40:40.483Z",
+          "uptime_s": 19,
+          "remote_access": {
+            "registration": "closed",
+            "registration_enabled": false,
+            "secure_cookies": true,
+            "hsts": true,
+            "valid": true
+          }
+        },
+        "auth": {
+          "setupRequired": false,
+          "authenticated": false,
+          "registrationEnabled": false
+        },
+        "headers": {
+          "hsts": "max-age=15552000",
+          "frame": "DENY",
+          "nosniff": "nosniff",
+          "referrer": "no-referrer",
+          "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+        },
+        "rootStatus": 200,
+        "authStatus": 200,
+        "writeStatus": 200,
+        "writeOk": true,
+        "writeCookieSecure": true,
+        "attempts": 1,
+        "checks": {
+          "https_origin": true,
+          "health_200": true,
+          "version_matches_local": true,
+          "upgrade_hsts": true,
+          "frame_deny": true,
+          "nosniff": true,
+          "csp_frame_ancestors_none": true,
+          "registration_closed": true,
+          "secure_cookies_declared": true,
+          "setup_completed": true,
+          "root_status_200": true,
+          "auth_status_200": true,
+          "same_origin_anonymous_write_reached": true,
+          "write_clear_cookie_secure": true
+        },
+        "passed": true
+      },
+      "healthy": true,
+      "ok": true
+    },
+    "runtime_path": {
+      "allowed": true,
+      "protected_folder": null
+    }
+  },
+  "frpc_error": null
+}

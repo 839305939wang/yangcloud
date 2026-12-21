@@ -1,5 +1,7 @@
 # 安全模型
 
+> **v4.7.0 登录期补充**：macOS 当前用户图形登录期的 Docker/本地 YangCloud/FRP 自我恢复与只读 doctor 见 [本地登录自启动与自检](../operations/local-autostart.md) 和 [ADR-0031](../decisions/0031-local-login-bootstrap.md)。它只启动自有标签/同用户服务并检查本地/公网健康及 hardening，不扩权到 root 持久守护、不停止 Docker、不绕过 TCC/SIP；运行工程迁到非受保护 canonical `~/YangCloud/yangcloud`，原桌面路径仅符号链接。这不是新网络入口、MFA/WAF 或安全审计，公网暴露责任和秘钥仍沿 v4.6.0 的 Caddy/frps 路径。
+
 > 2026-12-20 · **v4.6.0 补充** · 相关：v4.6.0 可选公网 FRP HTTPS 入口由云主机 Caddy 公共 ACME TLS→回环 frps→frpc 隧道回环加固应用，控制经 WSS443 与私有客户端证书，CLI 只管理本机自有 LaunchAgent；[ADR-0030](../decisions/0030-frp-public-access.md) / [公网访问指南](../guide/public-access.md) 说明暴露面与运维责任，不改变 API/DB/沙箱/Gateway/终端信任边界，也无新增应用级 MFA/WAF/限速/HA。v4.2 仅 tailnet 的 Tailscale Serve 路径与加固启动见 [ADR-0026](../decisions/0026-remote-access-tailnet.md)。执行位置仍以 [ADR-0017](../decisions/0017-sandbox-centered-runtime.md) 起各架构 ADR 为准。[沙箱运行时架构](../architecture/sandbox-runtime.md) · [ADR-0017](../decisions/0017-sandbox-centered-runtime.md) ·[文档中心](../README.md) · [API 参考](./api.md) · [配置参考](./configuration.md) · [系统可观测](../architecture/observability.md) · [系统架构](../architecture/data-model.md) · [运行手册](../operations/runbook.md)
 
 ![身份与租户边界：凭据经认证得到工作区上下文，所有资源查询按 workspace_id 约束](../diagrams/09-auth-tenant-boundary.png)

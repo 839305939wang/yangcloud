@@ -1,5 +1,7 @@
 # 配置参考
 
+> **v4.7.0 登录期补充**：本地自动恢复不增加应用环境变量、数据库表、模型密钥或云端配置依赖；macOS 用户 LaunchAgent 用安装时的 Node/工程绝对路径、`~/.config/yangcloud/frp/public-origin` 与现有 4310/remote 配置启动，凭据仍从环境/凭据文件读取且不进 plist。`node scripts/local-boot.mjs --help` 的 `--port/--origin/--state-file` 等是 CLI 参数，不是新服务 env。迁移或换 Node 后重装；见 [本机登录自启动与自检](../operations/local-autostart.md) / [ADR-0031](../decisions/0031-local-login-bootstrap.md)。
+
 > 2026-12-20 · **v4.3.0** · 相关：v4.3 增加提示词辅助输出上限/超时两项可选环境变量及 `usage_ledger.category` 增量迁移，见 [ADR-0027](../decisions/0027-ai-prompt-writing.md) 与[提示词辅助 API](./api-prompt-assist.md)；v4.2 加固远程启动环境变量与仅 tailnet 的 Tailscale Serve 入口见 [ADR-0026](../decisions/0026-remote-access-tailnet.md)；v4.0 独立品牌与字段迁移见 [ADR-0024](../decisions/0024-independent-yangcloud-release.md)。[沙箱运行时架构](../architecture/sandbox-runtime.md) ·[部署与升级](../operations/deployment-and-upgrade.md) · [运行手册](../operations/runbook.md) · [API 参考](./api.md)
 
 **没有外部配置中心，也不自动加载 .env 文件。** 所有运行时配置通过启动进程的环境变量注入；业务配置（Agent、环境、Skill、记忆库、模板实例、Webhook、模型选择、预算等）来自控制台或 API，保存在 `data/yangcloud.db`。Secrets 只从进程环境或本机凭据文件读取，绝不通过 API 返回。

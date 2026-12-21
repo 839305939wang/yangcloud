@@ -1,12 +1,24 @@
 # 证据图库
 
-> 2026-12-21 · v4.6.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-21 · v4.7.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **141 件原始证据 = 46 PNG + 52 JPEG + 43 JSON**；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **144 件原始证据 = 46 PNG + 52 JPEG + 46 JSON**；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.6.0 可选公网 FRP HTTPS：脱敏 CLI 演练与真实公网认证/SSE 证据（当前，真实 JSON）
+## v4.7.0 macOS 登录期自启动与自检：受保护目录、真实恢复与最终 doctor（当前，脱敏 JSON，无新截图）
+
+本轮把 Docker → YangCloud（本地健康与加固）→ 自有 frpc → 公网同版本的登录期恢复变成可操作的 LaunchAgent 自检，并留下 **3 份脱敏原始 JSON**；本轮没有新增真实模型调用、浏览器视觉流程或截图。公开入口与 v4.6 的 TLS/认证验收是历史记录，本轮的 doctor 不重做渗透/证书审计。详见 [ADR-0031](../decisions/0031-local-login-bootstrap.md)、[本地登录自启动与自检](../operations/local-autostart.md)与[验收报告 `0](./acceptance-report.md)。
+
+| 证据 | 实际验收与边界 |
+|---|---|
+| [最终 doctor JSON](../evidence/v4.7.0-local-boot-doctor.json) | `ok:true,healthy:true`；12 项检查全真，覆盖三个自有 plist、Docker 就绪、LaunchAgent 运行态、本地 ready/加固、公网同版本、FRP 脱敏健康与运行目录允许。组件给出 Docker 版本、本地/公网 posture、启动状态和 FRP 报告；无密码/Cookie/令牌/私钥。 |
+| [登录期冷恢复演练 JSON](../evidence/v4.7.0-login-recovery-drill.json) | 真实下线 boot/server/frpc 并确认本地不可连、公网 **502**；只 `bootstrap` `com.yangcloud.boot` 后，由它按序拉起 server/frpc 到本地与公网 HTTP **200** `v4.7.0`、约 **3.7 秒**；`manual_restart_commands` 为零。**是用户登录会话的 LaunchAgent 重放，不是物理重启**。 |
+| [周期自愈演练 JSON](../evidence/v4.7.0-periodic-recovery-drill.json) | 只 `bootout` server、保留 boot/frpc；没有人工重启，60 秒周期约 **46.4 秒**观察到新的 `source:"launchd"`、`healthy:true` 状态并恢复。没有用重新 `enable` 冒充自动恢复。 |
+
+**边界**：旧桌面工程遇 macOS TCC 阻止裸 `node` 而等待隐私授权，实际迁到 canonical `~/YangCloud/yangcloud`；安装前拒绝 Desktop/Documents/Downloads/Mobile Documents/CloudStorage 并保留 TCC。Docker 全程已运行，助手不重启 Docker、不清容器/卷；因此 Docker 未运行时只请求打开的 `open` 分支只有模拟单测，**未验真实物理重启或 Docker 停后冷启**。状态文件仅最近一次，没有持久历史/远程告警、未登录 root LaunchDaemon 或跨平台；没有新增模型与 Chrome 验收。自动 40 项、全量 159 项与 136 模块事实见 [测试策略 `3.8](./test-strategy.md)。
+
+## v4.6.0 可选公网 FRP HTTPS：脱敏 CLI 演练与真实公网认证/SSE 证据（历史，真实 JSON）
 
 本轮是公网入口与可逆启停的真实机器证据，**没有新增截图、模型调用或浏览器自动化**；公开入口 `https://47-93-83-205.sslip.io/` 与 v4.5 页面图不是同一验收，不将旧 Chrome 证据冒充本轮。以下 5 份均为脱敏后的原始 JSON：
 

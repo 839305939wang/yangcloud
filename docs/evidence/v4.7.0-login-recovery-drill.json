@@ -1,0 +1,320 @@
+{
+  "started_at": "2026-12-21T00:39:15.111Z",
+  "origin": "https://47-93-83-205.sslip.io",
+  "local_port": 4310,
+  "mode": "launchd cold-login recovery drill; no physical reboot; Docker deliberately kept running",
+  "before": {
+    "at": "2026-12-21T00:39:15.112Z",
+    "states": {
+      "com.yangcloud.boot": {
+        "loaded": true,
+        "status": 0,
+        "state": "not running",
+        "pid": null
+      },
+      "com.yangcloud.server": {
+        "loaded": true,
+        "status": 0,
+        "state": "running",
+        "pid": null
+      },
+      "com.yangcloud.frpc": {
+        "loaded": true,
+        "status": 0,
+        "state": "running",
+        "pid": null
+      }
+    },
+    "local": {
+      "ok": true,
+      "http_status": 200,
+      "version": "4.7.0"
+    },
+    "public": {
+      "ok": true,
+      "http_status": 200,
+      "version": "4.7.0"
+    },
+    "boot": {
+      "source": "launchd",
+      "healthy": true,
+      "checked_at": "2026-12-21T00:39:09.506Z",
+      "updated_at": "2026-12-21T00:39:09.506Z",
+      "duration_ms": 1097,
+      "failed_stage": null,
+      "steps": [
+        {
+          "stage": "docker",
+          "status": "ready",
+          "server_version": "29.2.1"
+        },
+        {
+          "stage": "local_health",
+          "status": "ready",
+          "version": "4.7.0"
+        },
+        {
+          "stage": "public_health",
+          "status": "ready",
+          "version": "4.7.0"
+        }
+      ]
+    }
+  },
+  "drain_commands": [
+    {
+      "label": "com.yangcloud.boot",
+      "action": "launchctl bootout",
+      "result": {
+        "status": 0,
+        "signal": null,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "label": "com.yangcloud.server",
+      "action": "launchctl bootout",
+      "result": {
+        "status": 0,
+        "signal": null,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "label": "com.yangcloud.frpc",
+      "action": "launchctl bootout",
+      "result": {
+        "status": 0,
+        "signal": null,
+        "stdout": "",
+        "stderr": ""
+      }
+    }
+  ],
+  "down": {
+    "at": "2026-12-21T00:39:16.792Z",
+    "states": {
+      "com.yangcloud.boot": {
+        "loaded": false,
+        "status": 113,
+        "state": null,
+        "pid": null
+      },
+      "com.yangcloud.server": {
+        "loaded": false,
+        "status": 113,
+        "state": null,
+        "pid": null
+      },
+      "com.yangcloud.frpc": {
+        "loaded": false,
+        "status": 113,
+        "state": null,
+        "pid": null
+      }
+    },
+    "local": {
+      "ok": false,
+      "error": "ECONNREFUSED"
+    },
+    "public": {
+      "ok": false,
+      "http_status": 502,
+      "version": null
+    },
+    "boot": {
+      "source": "launchd",
+      "healthy": true,
+      "checked_at": "2026-12-21T00:39:09.506Z",
+      "updated_at": "2026-12-21T00:39:09.506Z",
+      "duration_ms": 1097,
+      "failed_stage": null,
+      "steps": [
+        {
+          "stage": "docker",
+          "status": "ready",
+          "server_version": "29.2.1"
+        },
+        {
+          "stage": "local_health",
+          "status": "ready",
+          "version": "4.7.0"
+        },
+        {
+          "stage": "public_health",
+          "status": "ready",
+          "version": "4.7.0"
+        }
+      ]
+    }
+  },
+  "down_confirmed": true,
+  "bootstrap_at": "2026-12-21T00:39:16.847Z",
+  "bootstrap": {
+    "status": 0,
+    "signal": null,
+    "stdout": "",
+    "stderr": ""
+  },
+  "manual_bootstrap_only_boot": true,
+  "manual_restart_commands": 0,
+  "state_events": [
+    {
+      "elapsed_ms": 8,
+      "source": "launchd",
+      "healthy": true,
+      "checked_at": "2026-12-21T00:39:09.506Z",
+      "updated_at": "2026-12-21T00:39:09.506Z",
+      "duration_ms": 1097,
+      "failed_stage": null,
+      "steps": [
+        {
+          "stage": "docker",
+          "status": "ready",
+          "server_version": "29.2.1"
+        },
+        {
+          "stage": "local_health",
+          "status": "ready",
+          "version": "4.7.0"
+        },
+        {
+          "stage": "public_health",
+          "status": "ready",
+          "version": "4.7.0"
+        }
+      ]
+    },
+    {
+      "elapsed_ms": 3225,
+      "source": "launchd",
+      "healthy": true,
+      "checked_at": "2026-12-21T00:39:19.745Z",
+      "updated_at": "2026-12-21T00:39:19.745Z",
+      "duration_ms": 2809,
+      "failed_stage": null,
+      "steps": [
+        {
+          "stage": "docker",
+          "status": "ready",
+          "server_version": "29.2.1"
+        },
+        {
+          "stage": "server_agent",
+          "action": "bootstrap",
+          "ok": true
+        },
+        {
+          "stage": "server_agent",
+          "action": "kickstart",
+          "ok": true
+        },
+        {
+          "stage": "local_health",
+          "status": "ready",
+          "version": "4.7.0"
+        },
+        {
+          "stage": "frpc_agent",
+          "action": "bootstrap",
+          "ok": true
+        },
+        {
+          "stage": "frpc_agent",
+          "action": "kickstart",
+          "ok": true
+        },
+        {
+          "stage": "public_health",
+          "status": "ready",
+          "version": "4.7.0"
+        }
+      ]
+    }
+  ],
+  "after": {
+    "at": "2026-12-21T00:39:20.139Z",
+    "elapsed_ms": 3292,
+    "states": {
+      "com.yangcloud.boot": {
+        "loaded": true,
+        "status": 0,
+        "state": "not running",
+        "pid": null
+      },
+      "com.yangcloud.server": {
+        "loaded": true,
+        "status": 0,
+        "state": "running",
+        "pid": null
+      },
+      "com.yangcloud.frpc": {
+        "loaded": true,
+        "status": 0,
+        "state": "running",
+        "pid": null
+      }
+    },
+    "local": {
+      "ok": true,
+      "http_status": 200,
+      "version": "4.7.0"
+    },
+    "public": {
+      "ok": true,
+      "http_status": 200,
+      "version": "4.7.0"
+    },
+    "boot": {
+      "source": "launchd",
+      "healthy": true,
+      "checked_at": "2026-12-21T00:39:19.745Z",
+      "updated_at": "2026-12-21T00:39:19.745Z",
+      "duration_ms": 2809,
+      "failed_stage": null,
+      "steps": [
+        {
+          "stage": "docker",
+          "status": "ready",
+          "server_version": "29.2.1"
+        },
+        {
+          "stage": "server_agent",
+          "action": "bootstrap",
+          "ok": true
+        },
+        {
+          "stage": "server_agent",
+          "action": "kickstart",
+          "ok": true
+        },
+        {
+          "stage": "local_health",
+          "status": "ready",
+          "version": "4.7.0"
+        },
+        {
+          "stage": "frpc_agent",
+          "action": "bootstrap",
+          "ok": true
+        },
+        {
+          "stage": "frpc_agent",
+          "action": "kickstart",
+          "ok": true
+        },
+        {
+          "stage": "public_health",
+          "status": "ready",
+          "version": "4.7.0"
+        }
+      ]
+    }
+  },
+  "reached_healthy": true,
+  "total_elapsed_ms": 3311,
+  "passed": true,
+  "finished_at": "2026-12-21T00:39:20.158Z"
+}

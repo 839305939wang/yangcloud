@@ -7,7 +7,7 @@ import { currentWorkspaceId } from '../../tenant.ts';
 import { AppError } from '../../util.ts';
 import { escapeLike } from '../../util.ts';
 import { readSkillUpload, SkillPackageError, SKILL_ARCHIVE_MAX } from '../../skill-package.ts';
-import { appendSkillVersion, createSkill, deleteSkill, deleteSkillVersion, findSkill, findSkillVersion, setSkillEnabled, versionView } from '../../services/skill-service.ts';
+import { appendSkillVersion, createSkill, deleteSkill, deleteSkillVersion, findSkill, findSkillVersion, publicSkillView, restoreSkillVersion, setSkillEnabled, versionView } from '../../services/skill-service.ts';
 
 const upload = multer({ storage: multer.memoryStorage(), preservePath: true, limits: { fileSize: SKILL_ARCHIVE_MAX, files: 1000, fields: 20, fieldSize: 1024 * 1024, parts: 1100, headerPairs: 2000 } });
 
@@ -73,6 +73,13 @@ export function registerSkillRoutes(router: express.Router): void {
     const ws = currentWorkspaceId(); findSkill(ws, req.params.id); const pkg = await readSkillUpload(uploadedParts(req), uploadedFields(req));
     res.status(201).json(versionView(appendSkillVersion(ws, req.params.id, pkg)));
   }));
+
+  // Restore a historical package into a brand-new immutable version without modifying older snapshots.
+  router.post('/skills/:id/versions/:version/restore', (req, res) => {
+    const ws = currentWorkspaceId(); const body = B(req);
+    const result = restoreSkillVersion(ws, req.params.id, req.params.version, body.expected_latest_version);
+    res.status(200).json({ data: publicSkillView(result.skill), version: versionView(result.version), restored_from: result.restored_from });
+  });
 
   router.get('/skills/:id/versions/:version/content', (req, res) => {
     const ws = currentWorkspaceId(); const row = findSkillVersion(ws, req.params.id, req.params.version);

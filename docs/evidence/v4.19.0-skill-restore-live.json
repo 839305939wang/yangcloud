@@ -1,0 +1,3827 @@
+{
+  "startedAt": "2026-12-21T13:08:58.938Z",
+  "mode": "isolated temporary server/database/Chrome with dummy invalid provider keys; no production data, no paid model calls, no message turns",
+  "cleanup": {
+    "finalDb": {
+      "skillRows": 4,
+      "versionsA": 5,
+      "versionsB": 1,
+      "enabledA": 1,
+      "enabledB": 1
+    },
+    "ownServerAlive": false,
+    "chromeAlive": false,
+    "tempDataRemoved": true,
+    "profileRemoved": true
+  },
+  "checks": {
+    "health.version419": {
+      "pass": true,
+      "detail": {
+        "ok": true,
+        "status": "ready",
+        "name": "yangcloud",
+        "version": "4.19.0",
+        "time": "2026-12-21T13:08:59.376Z",
+        "checks": {
+          "database": {
+            "status": "ok",
+            "latency_ms": 0.03,
+            "detail": "SQLite SELECT 1"
+          },
+          "request_log": {
+            "status": "ok",
+            "latency_ms": 0,
+            "detail": "Structured JSONL · 14 day retention"
+          }
+        }
+      }
+    },
+    "setup.owner": {
+      "pass": true,
+      "detail": 200
+    },
+    "setup.httpOnly": {
+      "pass": true
+    },
+    "bootstrap.ready": {
+      "pass": true,
+      "detail": 200
+    },
+    "fixture.createSkillA": {
+      "pass": true,
+      "detail": "201:{\"id\":\"skill_996b2685bc71100f1bd12f89\",\"type\":\"skill\",\"display_title\":\"发布说明编辑\",\"source\":\"custom\",\"latest_version\":\"1797858539422000\",\"package_name\":\"release_notes_mxxajyyj\",\"metadata\":{},\"created_at\":\"2026-12-21T13:08:59.422Z\",\"updated_at\":"
+    },
+    "fixture.appendV2": {
+      "pass": true,
+      "detail": "201:{\"id\":\"skillver_f4db59263ac2e861c52a502d\",\"type\":\"skill_version\",\"skill_id\":\"skill_996b2685bc71100f1bd12f89\",\"version\":\"1797858539426000\",\"name\":\"release_notes_mxxajyyj\",\"description\":\"v2 触发：按受众拆分发布说明并核对风险\",\"directory\":\"release_notes_mxxajy"
+    },
+    "fixture.createSkillB": {
+      "pass": true,
+      "detail": "201:{\"id\":\"skill_f35fe120d58d77c9e898a733\",\"type\":\"skill\",\"display_title\":\"变更检查清单\",\"source\":\"custom\",\"latest_version\":\"1797858539429000\",\"package_name\":\"change_check_mxxajyyj\",\"metadata\":{},\"created_at\":\"2026-12-21T13:08:59.429Z\",\"updated_at\":\""
+    },
+    "fixture.packagesDownload": {
+      "pass": true,
+      "detail": {
+        "v1": "422000",
+        "v2": "426000",
+        "bytes1": 379,
+        "bytes2": 394
+      }
+    },
+    "db.fixture": {
+      "pass": true,
+      "detail": {
+        "a": 2,
+        "b": 1
+      }
+    },
+    "desktop.listInitial": {
+      "pass": true,
+      "detail": {
+        "path": "/skills",
+        "sidebar": "v4.19",
+        "cards": [
+          {
+            "title": "变更检查清单",
+            "rect": {
+              "x": 280,
+              "y": 354.65625,
+              "w": 550.5,
+              "h": 295.0625,
+              "left": 280,
+              "right": 830.5,
+              "top": 354.65625,
+              "bottom": 649.71875
+            },
+            "actions": [
+              "版本",
+              "新版本",
+              "删除"
+            ]
+          },
+          {
+            "title": "发布说明编辑",
+            "rect": {
+              "x": 845.5,
+              "y": 354.65625,
+              "w": 550.5,
+              "h": 295.0625,
+              "left": 845.5,
+              "right": 1396,
+              "top": 354.65625,
+              "bottom": 649.71875
+            },
+            "actions": [
+              "版本",
+              "新版本",
+              "删除"
+            ]
+          },
+          {
+            "title": "结构化写作",
+            "rect": {
+              "x": 280,
+              "y": 664.71875,
+              "w": 550.5,
+              "h": 331.875,
+              "left": 280,
+              "right": 830.5,
+              "top": 664.71875,
+              "bottom": 996.59375
+            },
+            "actions": [
+              "版本",
+              "新版本",
+              "删除"
+            ]
+          },
+          {
+            "title": "代码评审清单",
+            "rect": {
+              "x": 845.5,
+              "y": 664.71875,
+              "w": 550.5,
+              "h": 331.875,
+              "left": 845.5,
+              "right": 1396,
+              "top": 664.71875,
+              "bottom": 996.59375
+            },
+            "actions": [
+              "版本",
+              "新版本",
+              "删除"
+            ]
+          }
+        ]
+      }
+    },
+    "desktop.historyInitial": {
+      "pass": true,
+      "detail": {
+        "title": "版本历史 · 发布说明编辑",
+        "rows": [
+          {
+            "version": "1797858539426000",
+            "latest": "最新",
+            "desc": "v2 触发：按受众拆分发布说明并核对风险",
+            "actions": [
+              "下载",
+              "删除"
+            ]
+          },
+          {
+            "version": "1797858539422000",
+            "latest": null,
+            "desc": "v1 触发：把零散变更整理成面向用户的发布说明",
+            "actions": [
+              "恢复为新版本",
+              "下载",
+              "删除"
+            ]
+          }
+        ],
+        "active": {
+          "tag": "BUTTON",
+          "text": "关闭",
+          "aria": null,
+          "cls": "btn btn-ghost btn-md"
+        }
+      }
+    },
+    "desktop.escapeReturnsToHistoryOpener": {
+      "pass": true,
+      "detail": {
+        "active": {
+          "tag": "BUTTON",
+          "text": "版本",
+          "aria": null,
+          "cardTitle": "发布说明编辑"
+        },
+        "versions": 2
+      }
+    },
+    "desktop.keyboardReopenedAtFooter": {
+      "pass": true,
+      "detail": {
+        "tag": "BUTTON",
+        "text": "关闭",
+        "aria": null,
+        "cls": "btn btn-ghost btn-md"
+      }
+    },
+    "desktop.keyboardTabReachesFirstRestore": {
+      "pass": true,
+      "detail": {
+        "tabs": [
+          {
+            "tag": "BUTTON",
+            "text": "",
+            "aria": "关闭弹窗",
+            "cls": "icon-btn"
+          },
+          {
+            "tag": "A",
+            "text": "下载",
+            "aria": null,
+            "cls": "text-link"
+          },
+          {
+            "tag": "BUTTON",
+            "text": "删除",
+            "aria": null,
+            "cls": "text-link danger-link"
+          },
+          {
+            "tag": "BUTTON",
+            "text": "恢复为新版本",
+            "aria": "恢复版本 1797858539422000 为新版本",
+            "cls": "text-link skill-version-restore"
+          }
+        ],
+        "after": {
+          "tag": "BUTTON",
+          "text": "恢复为新版本",
+          "aria": "恢复版本 1797858539422000 为新版本",
+          "cls": "text-link skill-version-restore"
+        }
+      }
+    },
+    "desktop.confirmExplainsCopySnapshot": {
+      "pass": true,
+      "detail": {
+        "confirm": {
+          "title": "从这个历史版本恢复？",
+          "text": "将把 发布说明编辑 的版本 1797858539422000 复制为一个新的不可变最新版本。旧快照与已下载的包保持不变；未钉住版本的绑定会在下一轮开始使用恢复后的内容，钉住该版本的绑定不受影响。",
+          "rect": {
+            "x": 485,
+            "y": 334.875,
+            "w": 470,
+            "h": 230.25,
+            "left": 485,
+            "right": 955,
+            "top": 334.875,
+            "bottom": 565.125
+          },
+          "footer": [
+            {
+              "text": "取消",
+              "disabled": false,
+              "rect": {
+                "x": 757.09375,
+                "y": 510.125,
+                "w": 57.484375,
+                "h": 37,
+                "left": 757.09375,
+                "right": 814.578125,
+                "top": 510.125,
+                "bottom": 547.125
+              }
+            },
+            {
+              "text": "恢复为新版本",
+              "disabled": false,
+              "rect": {
+                "x": 822.578125,
+                "y": 510.125,
+                "w": 108.421875,
+                "h": 37,
+                "left": 822.578125,
+                "right": 931,
+                "top": 510.125,
+                "bottom": 547.125
+              }
+            }
+          ]
+        },
+        "active": {
+          "tag": "BUTTON",
+          "text": "取消",
+          "aria": null,
+          "cls": "btn btn-secondary btn-md"
+        }
+      }
+    },
+    "desktop.cancelKeepsHistory": {
+      "pass": true,
+      "detail": {
+        "active": {
+          "tag": "BUTTON",
+          "text": "恢复为新版本",
+          "aria": "恢复版本 1797858539422000 为新版本",
+          "cls": "text-link skill-version-restore"
+        },
+        "rows": [
+          "1797858539426000",
+          "1797858539422000"
+        ],
+        "versions": 2
+      }
+    },
+    "desktop.restoreAppendsAgain": {
+      "pass": true,
+      "detail": {
+        "rows": [
+          {
+            "version": "1797858545892000",
+            "latest": "最新",
+            "desc": "v1 触发：把零散变更整理成面向用户的发布说明",
+            "hasRestore": false
+          },
+          {
+            "version": "1797858539426000",
+            "latest": null,
+            "desc": "v2 触发：按受众拆分发布说明并核对风险",
+            "hasRestore": true
+          },
+          {
+            "version": "1797858539422000",
+            "latest": null,
+            "desc": "v1 触发：把零散变更整理成面向用户的发布说明",
+            "hasRestore": true
+          }
+        ],
+        "toast": [
+          "✓\n已将历史版本恢复为新的最新版本，旧快照保持不变"
+        ],
+        "active": {
+          "tag": "BUTTON",
+          "text": "恢复为新版本",
+          "aria": "恢复版本 1797858539422000 为新版本",
+          "cls": "text-link skill-version-restore"
+        }
+      }
+    },
+    "api.restoredIsExactV2AndOldKept": {
+      "pass": true,
+      "detail": {
+        "latest": "1797858545892000",
+        "rows": [
+          "1797858545892000",
+          "1797858539426000",
+          "1797858539422000"
+        ],
+        "zipLengths": [
+          379,
+          379,
+          394
+        ]
+      }
+    },
+    "external.concurrentVersion": {
+      "pass": true,
+      "detail": {
+        "status": 201,
+        "version": "1797858546716000"
+      }
+    },
+    "desktop.staleModalNotAutoUpdated": {
+      "pass": true,
+      "detail": [
+        {
+          "version": "1797858545892000",
+          "latest": "最新"
+        },
+        {
+          "version": "1797858539426000",
+          "latest": null
+        },
+        {
+          "version": "1797858539422000",
+          "latest": null
+        }
+      ]
+    },
+    "desktop.staleConflictRefreshesLatest": {
+      "pass": true,
+      "detail": {
+        "rows": [
+          {
+            "version": "1797858546716000",
+            "latest": "最新",
+            "desc": "v4 触发：外部并发发布的新版本",
+            "hasRestore": false
+          },
+          {
+            "version": "1797858545892000",
+            "latest": null,
+            "desc": "v1 触发：把零散变更整理成面向用户的发布说明",
+            "hasRestore": true
+          },
+          {
+            "version": "1797858539426000",
+            "latest": null,
+            "desc": "v2 触发：按受众拆分发布说明并核对风险",
+            "hasRestore": true
+          },
+          {
+            "version": "1797858539422000",
+            "latest": null,
+            "desc": "v1 触发：把零散变更整理成面向用户的发布说明",
+            "hasRestore": true
+          }
+        ],
+        "toast": [
+          "✓\n已将历史版本恢复为新的最新版本，旧快照保持不变",
+          "!\n技能最新版本已变化，请刷新版本历史后重试。"
+        ],
+        "versions": 4
+      }
+    },
+    "desktop.closeReturnsFocusAndListLatest": {
+      "pass": true,
+      "detail": {
+        "active": {
+          "tag": "BUTTON",
+          "text": "版本",
+          "aria": null,
+          "cardTitle": "发布说明编辑"
+        },
+        "card": "发布说明编辑\n最新版本 …716000 · 更新于 刚刚\n已启用\nrelease_notes_mxxajyyj\n自定义\n不可变快照\n\nv4 触发：外部并发发布的新版本\n\n## v4 外部并发发布\n\n这个版本由另一标签页在历史弹窗打开期间发布"
+      }
+    },
+    "mobile.listNoOverflow": {
+      "pass": true,
+      "detail": {
+        "docW": 390,
+        "bodyW": 390,
+        "cards": [
+          {
+            "title": "发布说明编辑",
+            "rect": {
+              "x": 14,
+              "y": 623.5,
+              "w": 362,
+              "h": 276.65625,
+              "left": 14,
+              "right": 376,
+              "top": 623.5,
+              "bottom": 900.15625
+            },
+            "actions": [
+              {
+                "text": "版本",
+                "rect": {
+                  "x": 195.5,
+                  "y": 854.15625,
+                  "w": 50,
+                  "h": 32,
+                  "left": 195.5,
+                  "right": 245.5,
+                  "top": 854.15625,
+                  "bottom": 886.15625
+                }
+              },
+              {
+                "text": "新版本",
+                "rect": {
+                  "x": 247.5,
+                  "y": 854.15625,
+                  "w": 61.5,
+                  "h": 32,
+                  "left": 247.5,
+                  "right": 309,
+                  "top": 854.15625,
+                  "bottom": 886.15625
+                }
+              },
+              {
+                "text": "删除",
+                "rect": {
+                  "x": 311,
+                  "y": 854.15625,
+                  "w": 50,
+                  "h": 32,
+                  "left": 311,
+                  "right": 361,
+                  "top": 854.15625,
+                  "bottom": 886.15625
+                }
+              }
+            ]
+          },
+          {
+            "title": "变更检查清单",
+            "rect": {
+              "x": 14,
+              "y": 915.15625,
+              "w": 362,
+              "h": 295.0625,
+              "left": 14,
+              "right": 376,
+              "top": 915.15625,
+              "bottom": 1210.21875
+            },
+            "actions": [
+              {
+                "text": "版本",
+                "rect": {
+                  "x": 195.5,
+                  "y": 1164.21875,
+                  "w": 50,
+                  "h": 32,
+                  "left": 195.5,
+                  "right": 245.5,
+                  "top": 1164.21875,
+                  "bottom": 1196.21875
+                }
+              },
+              {
+                "text": "新版本",
+                "rect": {
+                  "x": 247.5,
+                  "y": 1164.21875,
+                  "w": 61.5,
+                  "h": 32,
+                  "left": 247.5,
+                  "right": 309,
+                  "top": 1164.21875,
+                  "bottom": 1196.21875
+                }
+              },
+              {
+                "text": "删除",
+                "rect": {
+                  "x": 311,
+                  "y": 1164.21875,
+                  "w": 50,
+                  "h": 32,
+                  "left": 311,
+                  "right": 361,
+                  "top": 1164.21875,
+                  "bottom": 1196.21875
+                }
+              }
+            ]
+          },
+          {
+            "title": "结构化写作",
+            "rect": {
+              "x": 14,
+              "y": 1225.21875,
+              "w": 362,
+              "h": 258.25,
+              "left": 14,
+              "right": 376,
+              "top": 1225.21875,
+              "bottom": 1483.46875
+            },
+            "actions": [
+              {
+                "text": "版本",
+                "rect": {
+                  "x": 195.5,
+                  "y": 1437.46875,
+                  "w": 50,
+                  "h": 32,
+                  "left": 195.5,
+                  "right": 245.5,
+                  "top": 1437.46875,
+                  "bottom": 1469.46875
+                }
+              },
+              {
+                "text": "新版本",
+                "rect": {
+                  "x": 247.5,
+                  "y": 1437.46875,
+                  "w": 61.5,
+                  "h": 32,
+                  "left": 247.5,
+                  "right": 309,
+                  "top": 1437.46875,
+                  "bottom": 1469.46875
+                }
+              },
+              {
+                "text": "删除",
+                "rect": {
+                  "x": 311,
+                  "y": 1437.46875,
+                  "w": 50,
+                  "h": 32,
+                  "left": 311,
+                  "right": 361,
+                  "top": 1437.46875,
+                  "bottom": 1469.46875
+                }
+              }
+            ]
+          },
+          {
+            "title": "代码评审清单",
+            "rect": {
+              "x": 14,
+              "y": 1498.46875,
+              "w": 362,
+              "h": 331.875,
+              "left": 14,
+              "right": 376,
+              "top": 1498.46875,
+              "bottom": 1830.34375
+            },
+            "actions": [
+              {
+                "text": "版本",
+                "rect": {
+                  "x": 195.5,
+                  "y": 1784.34375,
+                  "w": 50,
+                  "h": 32,
+                  "left": 195.5,
+                  "right": 245.5,
+                  "top": 1784.34375,
+                  "bottom": 1816.34375
+                }
+              },
+              {
+                "text": "新版本",
+                "rect": {
+                  "x": 247.5,
+                  "y": 1784.34375,
+                  "w": 61.5,
+                  "h": 32,
+                  "left": 247.5,
+                  "right": 309,
+                  "top": 1784.34375,
+                  "bottom": 1816.34375
+                }
+              },
+              {
+                "text": "删除",
+                "rect": {
+                  "x": 311,
+                  "y": 1784.34375,
+                  "w": 50,
+                  "h": 32,
+                  "left": 311,
+                  "right": 361,
+                  "top": 1784.34375,
+                  "bottom": 1816.34375
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "mobile.historyFitsAndTargets": {
+      "pass": true,
+      "detail": {
+        "dialog": {
+          "x": 12,
+          "y": 12,
+          "w": 366,
+          "h": 820,
+          "left": 12,
+          "right": 378,
+          "top": 12,
+          "bottom": 832
+        },
+        "bodyScroll": {
+          "clientHeight": 642,
+          "scrollHeight": 741,
+          "scrollTop": 0,
+          "overflowY": "auto"
+        },
+        "rows": [
+          {
+            "version": "1797858546716000",
+            "latest": "最新",
+            "rect": {
+              "x": 31,
+              "y": 122.4375,
+              "w": 328,
+              "h": 143.25,
+              "left": 31,
+              "right": 359,
+              "top": 122.4375,
+              "bottom": 265.6875
+            },
+            "actions": [
+              {
+                "text": "下载",
+                "rect": {
+                  "x": 38,
+                  "y": 212.6875,
+                  "w": 53,
+                  "h": 44,
+                  "left": 38,
+                  "right": 91,
+                  "top": 212.6875,
+                  "bottom": 256.6875
+                }
+              },
+              {
+                "text": "删除",
+                "rect": {
+                  "x": 93,
+                  "y": 212.6875,
+                  "w": 53,
+                  "h": 44,
+                  "left": 93,
+                  "right": 146,
+                  "top": 212.6875,
+                  "bottom": 256.6875
+                }
+              }
+            ]
+          },
+          {
+            "version": "1797858545892000",
+            "latest": null,
+            "rect": {
+              "x": 31,
+              "y": 273.6875,
+              "w": 328,
+              "h": 137.5,
+              "left": 31,
+              "right": 359,
+              "top": 273.6875,
+              "bottom": 411.1875
+            },
+            "actions": [
+              {
+                "text": "恢复为新版本",
+                "rect": {
+                  "x": 38,
+                  "y": 358.1875,
+                  "w": 99,
+                  "h": 44,
+                  "left": 38,
+                  "right": 137,
+                  "top": 358.1875,
+                  "bottom": 402.1875
+                }
+              },
+              {
+                "text": "下载",
+                "rect": {
+                  "x": 139,
+                  "y": 358.1875,
+                  "w": 53,
+                  "h": 44,
+                  "left": 139,
+                  "right": 192,
+                  "top": 358.1875,
+                  "bottom": 402.1875
+                }
+              },
+              {
+                "text": "删除",
+                "rect": {
+                  "x": 194,
+                  "y": 358.1875,
+                  "w": 53,
+                  "h": 44,
+                  "left": 194,
+                  "right": 247,
+                  "top": 358.1875,
+                  "bottom": 402.1875
+                }
+              }
+            ]
+          },
+          {
+            "version": "1797858539426000",
+            "latest": null,
+            "rect": {
+              "x": 31,
+              "y": 419.1875,
+              "w": 328,
+              "h": 153.765625,
+              "left": 31,
+              "right": 359,
+              "top": 419.1875,
+              "bottom": 572.953125
+            },
+            "actions": [
+              {
+                "text": "恢复为新版本",
+                "rect": {
+                  "x": 38,
+                  "y": 519.953125,
+                  "w": 99,
+                  "h": 44,
+                  "left": 38,
+                  "right": 137,
+                  "top": 519.953125,
+                  "bottom": 563.953125
+                }
+              },
+              {
+                "text": "下载",
+                "rect": {
+                  "x": 139,
+                  "y": 519.953125,
+                  "w": 53,
+                  "h": 44,
+                  "left": 139,
+                  "right": 192,
+                  "top": 519.953125,
+                  "bottom": 563.953125
+                }
+              },
+              {
+                "text": "删除",
+                "rect": {
+                  "x": 194,
+                  "y": 519.953125,
+                  "w": 53,
+                  "h": 44,
+                  "left": 194,
+                  "right": 247,
+                  "top": 519.953125,
+                  "bottom": 563.953125
+                }
+              }
+            ]
+          },
+          {
+            "version": "1797858539422000",
+            "latest": null,
+            "rect": {
+              "x": 31,
+              "y": 580.953125,
+              "w": 328,
+              "h": 153.765625,
+              "left": 31,
+              "right": 359,
+              "top": 580.953125,
+              "bottom": 734.71875
+            },
+            "actions": [
+              {
+                "text": "恢复为新版本",
+                "rect": {
+                  "x": 38,
+                  "y": 681.71875,
+                  "w": 99,
+                  "h": 44,
+                  "left": 38,
+                  "right": 137,
+                  "top": 681.71875,
+                  "bottom": 725.71875
+                }
+              },
+              {
+                "text": "下载",
+                "rect": {
+                  "x": 139,
+                  "y": 681.71875,
+                  "w": 53,
+                  "h": 44,
+                  "left": 139,
+                  "right": 192,
+                  "top": 681.71875,
+                  "bottom": 725.71875
+                }
+              },
+              {
+                "text": "删除",
+                "rect": {
+                  "x": 194,
+                  "y": 681.71875,
+                  "w": 53,
+                  "h": 44,
+                  "left": 194,
+                  "right": 247,
+                  "top": 681.71875,
+                  "bottom": 725.71875
+                }
+              }
+            ]
+          }
+        ],
+        "overflowing": [],
+        "footer": [
+          {
+            "text": "关闭",
+            "disabled": false,
+            "rect": {
+              "x": 301.515625,
+              "y": 772,
+              "w": 57.484375,
+              "h": 44,
+              "left": 301.515625,
+              "right": 359,
+              "top": 772,
+              "bottom": 816
+            }
+          }
+        ]
+      }
+    },
+    "mobile.confirmFitsAndTargets": {
+      "pass": true,
+      "detail": {
+        "confirm": {
+          "title": "从这个历史版本恢复？",
+          "text": "将把 发布说明编辑 的版本 1797858539426000 复制为一个新的不可变最新版本。旧快照与已下载的包保持不变；未钉住版本的绑定会在下一轮开始使用恢复后的内容，钉住该版本的绑定不受影响。",
+          "rect": {
+            "x": 12,
+            "y": 297,
+            "w": 366,
+            "h": 250,
+            "left": 12,
+            "right": 378,
+            "top": 297,
+            "bottom": 547
+          },
+          "footer": [
+            {
+              "text": "取消",
+              "disabled": false,
+              "rect": {
+                "x": 185.09375,
+                "y": 487,
+                "w": 57.484375,
+                "h": 44,
+                "left": 185.09375,
+                "right": 242.578125,
+                "top": 487,
+                "bottom": 531
+              }
+            },
+            {
+              "text": "恢复为新版本",
+              "disabled": false,
+              "rect": {
+                "x": 250.578125,
+                "y": 487,
+                "w": 108.421875,
+                "h": 44,
+                "left": 250.578125,
+                "right": 359,
+                "top": 487,
+                "bottom": 531
+              }
+            }
+          ]
+        },
+        "dialog": {
+          "x": 12,
+          "y": 12,
+          "w": 366,
+          "h": 820,
+          "left": 12,
+          "right": 378,
+          "top": 12,
+          "bottom": 832
+        }
+      }
+    },
+    "mobile.escapeKeepsHistoryAndFocus": {
+      "pass": true,
+      "detail": {
+        "active": {
+          "tag": "BUTTON",
+          "text": "恢复为新版本",
+          "aria": "恢复版本 1797858539426000 为新版本",
+          "cls": "text-link skill-version-restore"
+        },
+        "versions": 4
+      }
+    },
+    "mobile.restoredAppendsNewLatest": {
+      "pass": true,
+      "detail": {
+        "rows": [
+          {
+            "version": "1797858552683000",
+            "latest": "最新",
+            "desc": "v2 触发：按受众拆分发布说明并核对风险",
+            "hasRestore": false
+          },
+          {
+            "version": "1797858546716000",
+            "latest": null,
+            "desc": "v4 触发：外部并发发布的新版本",
+            "hasRestore": true
+          },
+          {
+            "version": "1797858545892000",
+            "latest": null,
+            "desc": "v1 触发：把零散变更整理成面向用户的发布说明",
+            "hasRestore": true
+          },
+          {
+            "version": "1797858539426000",
+            "latest": null,
+            "desc": "v2 触发：按受众拆分发布说明并核对风险",
+            "hasRestore": true
+          },
+          {
+            "version": "1797858539422000",
+            "latest": null,
+            "desc": "v1 触发：把零散变更整理成面向用户的发布说明",
+            "hasRestore": true
+          }
+        ],
+        "toast": [
+          "✓\n已将历史版本恢复为新的最新版本，旧快照保持不变"
+        ],
+        "docW": 390,
+        "overflowing": []
+      }
+    },
+    "api.mobileRestoreExactAndHistoryPreserved": {
+      "pass": true,
+      "detail": {
+        "latest": "1797858552683000",
+        "rows": [
+          "1797858552683000",
+          "1797858546716000",
+          "1797858545892000",
+          "1797858539426000",
+          "1797858539422000"
+        ],
+        "versionsA": 5,
+        "versionsB": 1
+      }
+    }
+  },
+  "facts": {
+    "fixture": {
+      "titleA": "发布说明编辑",
+      "titleB": "变更检查清单",
+      "identA": "release_notes_mxxajyyj",
+      "identB": "change_check_mxxajyyj",
+      "versions": {
+        "v1Length": 16,
+        "v2Length": 16
+      },
+      "zipBytes": [
+        379,
+        394
+      ],
+      "initialSkillCount": 4
+    },
+    "desktopList": {
+      "path": "/skills",
+      "sidebar": "v4.19",
+      "h1": "技能",
+      "docW": 1440,
+      "bodyW": 1440,
+      "vw": 1440,
+      "vh": 900,
+      "cards": [
+        {
+          "title": "变更检查清单",
+          "text": "变更检查清单\n最新版本 …429000 · 更新于 刚刚\n已启用\nchange_check_mxxajyyj\n自定义\n不可变快照\n\nv1 触发：在合并前核对变更风险\n\n## 检查清单\n\n- 数据库迁移是否可回滚？\n- 监控与告警是否就绪？\n版本\n新版本\n删除",
+          "disabled": false,
+          "rect": {
+            "x": 280,
+            "y": 354.65625,
+            "w": 550.5,
+            "h": 295.0625,
+            "left": 280,
+            "right": 830.5,
+            "top": 354.65625,
+            "bottom": 649.71875
+          },
+          "actions": [
+            {
+              "text": "版本",
+              "aria": null,
+              "rect": {
+                "x": 650,
+                "y": 603.71875,
+                "w": 50,
+                "h": 32,
+                "left": 650,
+                "right": 700,
+                "top": 603.71875,
+                "bottom": 635.71875
+              }
+            },
+            {
+              "text": "新版本",
+              "aria": null,
+              "rect": {
+                "x": 702,
+                "y": 603.71875,
+                "w": 61.5,
+                "h": 32,
+                "left": 702,
+                "right": 763.5,
+                "top": 603.71875,
+                "bottom": 635.71875
+              }
+            },
+            {
+              "text": "删除",
+              "aria": null,
+              "rect": {
+                "x": 765.5,
+                "y": 603.71875,
+                "w": 50,
+                "h": 32,
+                "left": 765.5,
+                "right": 815.5,
+                "top": 603.71875,
+                "bottom": 635.71875
+              }
+            }
+          ],
+          "switch": true
+        },
+        {
+          "title": "发布说明编辑",
+          "text": "发布说明编辑\n最新版本 …426000 · 更新于 刚刚\n已启用\nrelease_notes_mxxajyyj\n自定义\n不可变快照\n\nv2 触发：按受众拆分发布说明并核对风险\n\n## v2 发布流程\n\n1. 按开发者与运维分别整理变更。\n2. 标出破坏性更新、迁移步骤与回滚方式。\n版本\n新版本\n删除",
+          "disabled": false,
+          "rect": {
+            "x": 845.5,
+            "y": 354.65625,
+            "w": 550.5,
+            "h": 295.0625,
+            "left": 845.5,
+            "right": 1396,
+            "top": 354.65625,
+            "bottom": 649.71875
+          },
+          "actions": [
+            {
+              "text": "版本",
+              "aria": null,
+              "rect": {
+                "x": 1215.5,
+                "y": 603.71875,
+                "w": 50,
+                "h": 32,
+                "left": 1215.5,
+                "right": 1265.5,
+                "top": 603.71875,
+                "bottom": 635.71875
+              }
+            },
+            {
+              "text": "新版本",
+              "aria": null,
+              "rect": {
+                "x": 1267.5,
+                "y": 603.71875,
+                "w": 61.5,
+                "h": 32,
+                "left": 1267.5,
+                "right": 1329,
+                "top": 603.71875,
+                "bottom": 635.71875
+              }
+            },
+            {
+              "text": "删除",
+              "aria": null,
+              "rect": {
+                "x": 1331,
+                "y": 603.71875,
+                "w": 50,
+                "h": 32,
+                "left": 1331,
+                "right": 1381,
+                "top": 603.71875,
+                "bottom": 635.71875
+              }
+            }
+          ],
+          "switch": true
+        },
+        {
+          "title": "结构化写作",
+          "text": "结构化写作\n最新版本 …269001 · 更新于 刚刚\n已启用\nlegacy-skl_report\n自定义\n不可变快照\n\n让报告结论先行、层次分明。\n\n写报告时先给出一句话结论，再给关键证据。使用小标题组织内容，明确区分事实、假设与建议。避免空话。\n版本\n新版本\n删除",
+          "disabled": false,
+          "rect": {
+            "x": 280,
+            "y": 664.71875,
+            "w": 550.5,
+            "h": 331.875,
+            "left": 280,
+            "right": 830.5,
+            "top": 664.71875,
+            "bottom": 996.59375
+          },
+          "actions": [
+            {
+              "text": "版本",
+              "aria": null,
+              "rect": {
+                "x": 650,
+                "y": 950.59375,
+                "w": 50,
+                "h": 32,
+                "left": 650,
+                "right": 700,
+                "top": 950.59375,
+                "bottom": 982.59375
+              }
+            },
+            {
+              "text": "新版本",
+              "aria": null,
+              "rect": {
+                "x": 702,
+                "y": 950.59375,
+                "w": 61.5,
+                "h": 32,
+                "left": 702,
+                "right": 763.5,
+                "top": 950.59375,
+                "bottom": 982.59375
+              }
+            },
+            {
+              "text": "删除",
+              "aria": null,
+              "rect": {
+                "x": 765.5,
+                "y": 950.59375,
+                "w": 50,
+                "h": 32,
+                "left": 765.5,
+                "right": 815.5,
+                "top": 950.59375,
+                "bottom": 982.59375
+              }
+            }
+          ],
+          "switch": true
+        },
+        {
+          "title": "代码评审清单",
+          "text": "代码评审清单\n最新版本 …268000 · 更新于 刚刚\n已启用\nlegacy-skl_review\n自定义\n不可变快照\n\n在交付前检查可维护性、边界与测试。\n\n交付代码前执行一轮评审：\n- 是否覆盖正常路径与边界条件？\n- 错误是否被妥善处理，不会静默失败？\n- 命名与结构是否足够清晰？\n- 是否运行了能得到真实反馈的验证？\n把发现的问题修正后再给用户总结。\n版本\n新版本\n删除",
+          "disabled": false,
+          "rect": {
+            "x": 845.5,
+            "y": 664.71875,
+            "w": 550.5,
+            "h": 331.875,
+            "left": 845.5,
+            "right": 1396,
+            "top": 664.71875,
+            "bottom": 996.59375
+          },
+          "actions": [
+            {
+              "text": "版本",
+              "aria": null,
+              "rect": {
+                "x": 1215.5,
+                "y": 950.59375,
+                "w": 50,
+                "h": 32,
+                "left": 1215.5,
+                "right": 1265.5,
+                "top": 950.59375,
+                "bottom": 982.59375
+              }
+            },
+            {
+              "text": "新版本",
+              "aria": null,
+              "rect": {
+                "x": 1267.5,
+                "y": 950.59375,
+                "w": 61.5,
+                "h": 32,
+                "left": 1267.5,
+                "right": 1329,
+                "top": 950.59375,
+                "bottom": 982.59375
+              }
+            },
+            {
+              "text": "删除",
+              "aria": null,
+              "rect": {
+                "x": 1331,
+                "y": 950.59375,
+                "w": 50,
+                "h": 32,
+                "left": 1331,
+                "right": 1381,
+                "top": 950.59375,
+                "bottom": 982.59375
+              }
+            }
+          ],
+          "switch": true
+        }
+      ],
+      "dialogs": 0,
+      "toast": [],
+      "active": {
+        "tag": "BODY",
+        "text": "YangCloud\nCLOUD AGENTS\n技\n技能恢复验收工作区\n所有者\n开始\n概览\n场景模板\n智能体平台\n智能体\n会话\n部署\n资源\n环境\n文件\n技能\nAP",
+        "aria": null,
+        "cardTitle": null
+      }
+    },
+    "desktopHistoryInitial": {
+      "dialogCount": 1,
+      "path": "/skills",
+      "docW": 1440,
+      "bodyW": 1440,
+      "vw": 1440,
+      "vh": 900,
+      "history": {
+        "title": "版本历史 · 发布说明编辑",
+        "subtitle": "版本号由服务端生成；删除最新版本后，latest_version 自动回退到次新版本。",
+        "rect": {
+          "x": 315,
+          "y": 225.40625,
+          "w": 810,
+          "h": 449.1875,
+          "left": 315,
+          "right": 1125,
+          "top": 225.40625,
+          "bottom": 674.59375
+        },
+        "footer": [
+          {
+            "text": "关闭",
+            "disabled": false,
+            "rect": {
+              "x": 1043.515625,
+              "y": 619.59375,
+              "w": 57.484375,
+              "h": 37,
+              "left": 1043.515625,
+              "right": 1101,
+              "top": 619.59375,
+              "bottom": 656.59375
+            }
+          }
+        ],
+        "rows": [
+          {
+            "text": "1797858539426000\n最新\n\nv2 触发：按受众拆分发布说明并核对风险\n\nrelease_notes_mxxajyyj/SKILL.md · 394 字节 · 刚刚\n下载\n删除",
+            "version": "1797858539426000",
+            "latest": "最新",
+            "desc": "v2 触发：按受众拆分发布说明并核对风险",
+            "small": "release_notes_mxxajyyj/SKILL.md · 394 字节 · 刚刚",
+            "rect": {
+              "x": 339,
+              "y": 319.84375,
+              "w": 762,
+              "h": 92.25,
+              "left": 339,
+              "right": 1101,
+              "top": 319.84375,
+              "bottom": 412.09375
+            },
+            "hasRestore": false,
+            "actions": [
+              {
+                "tag": "A",
+                "text": "下载",
+                "aria": null,
+                "href": "/api/v1/cloud/skills/skill_996b2685bc71100f1bd12f89/versions/1797858539426000/content",
+                "rect": {
+                  "x": 990,
+                  "y": 330.84375,
+                  "w": 51,
+                  "h": 32,
+                  "left": 990,
+                  "right": 1041,
+                  "top": 330.84375,
+                  "bottom": 362.84375
+                }
+              },
+              {
+                "tag": "BUTTON",
+                "text": "删除",
+                "aria": null,
+                "href": null,
+                "rect": {
+                  "x": 1042,
+                  "y": 330.84375,
+                  "w": 51,
+                  "h": 32,
+                  "left": 1042,
+                  "right": 1093,
+                  "top": 330.84375,
+                  "bottom": 362.84375
+                }
+              }
+            ]
+          },
+          {
+            "text": "1797858539422000\n\nv1 触发：把零散变更整理成面向用户的发布说明\n\nrelease_notes_mxxajyyj/SKILL.md · 379 字节 · 刚刚\n恢复为新版本\n下载\n删除",
+            "version": "1797858539422000",
+            "latest": null,
+            "desc": "v1 触发：把零散变更整理成面向用户的发布说明",
+            "small": "release_notes_mxxajyyj/SKILL.md · 379 字节 · 刚刚",
+            "rect": {
+              "x": 339,
+              "y": 420.09375,
+              "w": 762,
+              "h": 86.5,
+              "left": 339,
+              "right": 1101,
+              "top": 420.09375,
+              "bottom": 506.59375
+            },
+            "hasRestore": true,
+            "actions": [
+              {
+                "tag": "BUTTON",
+                "text": "恢复为新版本",
+                "aria": "恢复版本 1797858539422000 为新版本",
+                "href": null,
+                "rect": {
+                  "x": 892,
+                  "y": 431.09375,
+                  "w": 97,
+                  "h": 32,
+                  "left": 892,
+                  "right": 989,
+                  "top": 431.09375,
+                  "bottom": 463.09375
+                }
+              },
+              {
+                "tag": "A",
+                "text": "下载",
+                "aria": null,
+                "href": "/api/v1/cloud/skills/skill_996b2685bc71100f1bd12f89/versions/1797858539422000/content",
+                "rect": {
+                  "x": 990,
+                  "y": 431.09375,
+                  "w": 51,
+                  "h": 32,
+                  "left": 990,
+                  "right": 1041,
+                  "top": 431.09375,
+                  "bottom": 463.09375
+                }
+              },
+              {
+                "tag": "BUTTON",
+                "text": "删除",
+                "aria": null,
+                "href": null,
+                "rect": {
+                  "x": 1042,
+                  "y": 431.09375,
+                  "w": 51,
+                  "h": 32,
+                  "left": 1042,
+                  "right": 1093,
+                  "top": 431.09375,
+                  "bottom": 463.09375
+                }
+              }
+            ]
+          }
+        ],
+        "bodyScroll": {
+          "clientHeight": 291,
+          "scrollHeight": 291,
+          "scrollTop": 0,
+          "overflowY": "auto"
+        },
+        "overflowing": []
+      },
+      "confirm": null,
+      "toast": [],
+      "active": {
+        "tag": "BUTTON",
+        "text": "关闭",
+        "aria": null,
+        "cls": "btn btn-ghost btn-md"
+      }
+    },
+    "afterEscape": {
+      "path": "/skills",
+      "sidebar": "v4.19",
+      "h1": "技能",
+      "docW": 1440,
+      "bodyW": 1440,
+      "vw": 1440,
+      "vh": 900,
+      "cards": [
+        {
+          "title": "变更检查清单",
+          "text": "变更检查清单\n最新版本 …429000 · 更新于 刚刚\n已启用\nchange_check_mxxajyyj\n自定义\n不可变快照\n\nv1 触发：在合并前核对变更风险\n\n## 检查清单\n\n- 数据库迁移是否可回滚？\n- 监控与告警是否就绪？\n版本\n新版本\n删除",
+          "disabled": false,
+          "rect": {
+            "x": 280,
+            "y": 184.65625,
+            "w": 550.5,
+            "h": 295.0625,
+            "left": 280,
+            "right": 830.5,
+            "top": 184.65625,
+            "bottom": 479.71875
+          },
+          "actions": [
+            {
+              "text": "版本",
+              "aria": null,
+              "rect": {
+                "x": 650,
+                "y": 433.71875,
+                "w": 50,
+                "h": 32,
+                "left": 650,
+                "right": 700,
+                "top": 433.71875,
+                "bottom": 465.71875
+              }
+            },
+            {
+              "text": "新版本",
+              "aria": null,
+              "rect": {
+                "x": 702,
+                "y": 433.71875,
+                "w": 61.5,
+                "h": 32,
+                "left": 702,
+                "right": 763.5,
+                "top": 433.71875,
+                "bottom": 465.71875
+              }
+            },
+            {
+              "text": "删除",
+              "aria": null,
+              "rect": {
+                "x": 765.5,
+                "y": 433.71875,
+                "w": 50,
+                "h": 32,
+                "left": 765.5,
+                "right": 815.5,
+                "top": 433.71875,
+                "bottom": 465.71875
+              }
+            }
+          ],
+          "switch": true
+        },
+        {
+          "title": "发布说明编辑",
+          "text": "发布说明编辑\n最新版本 …426000 · 更新于 刚刚\n已启用\nrelease_notes_mxxajyyj\n自定义\n不可变快照\n\nv2 触发：按受众拆分发布说明并核对风险\n\n## v2 发布流程\n\n1. 按开发者与运维分别整理变更。\n2. 标出破坏性更新、迁移步骤与回滚方式。\n版本\n新版本\n删除",
+          "disabled": false,
+          "rect": {
+            "x": 845.5,
+            "y": 184.65625,
+            "w": 550.5,
+            "h": 295.0625,
+            "left": 845.5,
+            "right": 1396,
+            "top": 184.65625,
+            "bottom": 479.71875
+          },
+          "actions": [
+            {
+              "text": "版本",
+              "aria": null,
+              "rect": {
+                "x": 1215.5,
+                "y": 433.71875,
+                "w": 50,
+                "h": 32,
+                "left": 1215.5,
+                "right": 1265.5,
+                "top": 433.71875,
+                "bottom": 465.71875
+              }
+            },
+            {
+              "text": "新版本",
+              "aria": null,
+              "rect": {
+                "x": 1267.5,
+                "y": 433.71875,
+                "w": 61.5,
+                "h": 32,
+                "left": 1267.5,
+                "right": 1329,
+                "top": 433.71875,
+                "bottom": 465.71875
+              }
+            },
+            {
+              "text": "删除",
+              "aria": null,
+              "rect": {
+                "x": 1331,
+                "y": 433.71875,
+                "w": 50,
+                "h": 32,
+                "left": 1331,
+                "right": 1381,
+                "top": 433.71875,
+                "bottom": 465.71875
+              }
+            }
+          ],
+          "switch": true
+        },
+        {
+          "title": "结构化写作",
+          "text": "结构化写作\n最新版本 …269001 · 更新于 刚刚\n已启用\nlegacy-skl_report\n自定义\n不可变快照\n\n让报告结论先行、层次分明。\n\n写报告时先给出一句话结论，再给关键证据。使用小标题组织内容，明确区分事实、假设与建议。避免空话。\n版本\n新版本\n删除",
+          "disabled": false,
+          "rect": {
+            "x": 280,
+            "y": 494.71875,
+            "w": 550.5,
+            "h": 331.875,
+            "left": 280,
+            "right": 830.5,
+            "top": 494.71875,
+            "bottom": 826.59375
+          },
+          "actions": [
+            {
+              "text": "版本",
+              "aria": null,
+              "rect": {
+                "x": 650,
+                "y": 780.59375,
+                "w": 50,
+                "h": 32,
+                "left": 650,
+                "right": 700,
+                "top": 780.59375,
+                "bottom": 812.59375
+              }
+            },
+            {
+              "text": "新版本",
+              "aria": null,
+              "rect": {
+                "x": 702,
+                "y": 780.59375,
+                "w": 61.5,
+                "h": 32,
+                "left": 702,
+                "right": 763.5,
+                "top": 780.59375,
+                "bottom": 812.59375
+              }
+            },
+            {
+              "text": "删除",
+              "aria": null,
+              "rect": {
+                "x": 765.5,
+                "y": 780.59375,
+                "w": 50,
+                "h": 32,
+                "left": 765.5,
+                "right": 815.5,
+                "top": 780.59375,
+                "bottom": 812.59375
+              }
+            }
+          ],
+          "switch": true
+        },
+        {
+          "title": "代码评审清单",
+          "text": "代码评审清单\n最新版本 …268000 · 更新于 刚刚\n已启用\nlegacy-skl_review\n自定义\n不可变快照\n\n在交付前检查可维护性、边界与测试。\n\n交付代码前执行一轮评审：\n- 是否覆盖正常路径与边界条件？\n- 错误是否被妥善处理，不会静默失败？\n- 命名与结构是否足够清晰？\n- 是否运行了能得到真实反馈的验证？\n把发现的问题修正后再给用户总结。\n版本\n新版本\n删除",
+          "disabled": false,
+          "rect": {
+            "x": 845.5,
+            "y": 494.71875,
+            "w": 550.5,
+            "h": 331.875,
+            "left": 845.5,
+            "right": 1396,
+            "top": 494.71875,
+            "bottom": 826.59375
+          },
+          "actions": [
+            {
+              "text": "版本",
+              "aria": null,
+              "rect": {
+                "x": 1215.5,
+                "y": 780.59375,
+                "w": 50,
+                "h": 32,
+                "left": 1215.5,
+                "right": 1265.5,
+                "top": 780.59375,
+                "bottom": 812.59375
+              }
+            },
+            {
+              "text": "新版本",
+              "aria": null,
+              "rect": {
+                "x": 1267.5,
+                "y": 780.59375,
+                "w": 61.5,
+                "h": 32,
+                "left": 1267.5,
+                "right": 1329,
+                "top": 780.59375,
+                "bottom": 812.59375
+              }
+            },
+            {
+              "text": "删除",
+              "aria": null,
+              "rect": {
+                "x": 1331,
+                "y": 780.59375,
+                "w": 50,
+                "h": 32,
+                "left": 1331,
+                "right": 1381,
+                "top": 780.59375,
+                "bottom": 812.59375
+              }
+            }
+          ],
+          "switch": true
+        }
+      ],
+      "dialogs": 0,
+      "toast": [],
+      "active": {
+        "tag": "BUTTON",
+        "text": "版本",
+        "aria": null,
+        "cardTitle": "发布说明编辑"
+      }
+    },
+    "keyboardTabs": {
+      "tabs": [
+        {
+          "tag": "BUTTON",
+          "text": "",
+          "aria": "关闭弹窗",
+          "cls": "icon-btn"
+        },
+        {
+          "tag": "A",
+          "text": "下载",
+          "aria": null,
+          "cls": "text-link"
+        },
+        {
+          "tag": "BUTTON",
+          "text": "删除",
+          "aria": null,
+          "cls": "text-link danger-link"
+        },
+        {
+          "tag": "BUTTON",
+          "text": "恢复为新版本",
+          "aria": "恢复版本 1797858539422000 为新版本",
+          "cls": "text-link skill-version-restore"
+        }
+      ],
+      "after": {
+        "tag": "BUTTON",
+        "text": "恢复为新版本",
+        "aria": "恢复版本 1797858539422000 为新版本",
+        "cls": "text-link skill-version-restore"
+      }
+    },
+    "desktopConfirm": {
+      "title": "从这个历史版本恢复？",
+      "text": "将把 发布说明编辑 的版本 1797858539422000 复制为一个新的不可变最新版本。旧快照与已下载的包保持不变；未钉住版本的绑定会在下一轮开始使用恢复后的内容，钉住该版本的绑定不受影响。",
+      "rect": {
+        "x": 485,
+        "y": 334.875,
+        "w": 470,
+        "h": 230.25,
+        "left": 485,
+        "right": 955,
+        "top": 334.875,
+        "bottom": 565.125
+      },
+      "footer": [
+        {
+          "text": "取消",
+          "disabled": false,
+          "rect": {
+            "x": 757.09375,
+            "y": 510.125,
+            "w": 57.484375,
+            "h": 37,
+            "left": 757.09375,
+            "right": 814.578125,
+            "top": 510.125,
+            "bottom": 547.125
+          }
+        },
+        {
+          "text": "恢复为新版本",
+          "disabled": false,
+          "rect": {
+            "x": 822.578125,
+            "y": 510.125,
+            "w": 108.421875,
+            "h": 37,
+            "left": 822.578125,
+            "right": 931,
+            "top": 510.125,
+            "bottom": 547.125
+          }
+        }
+      ]
+    },
+    "desktopRestored": {
+      "dialogCount": 1,
+      "path": "/skills",
+      "docW": 1440,
+      "bodyW": 1440,
+      "vw": 1440,
+      "vh": 900,
+      "history": {
+        "title": "版本历史 · 发布说明编辑",
+        "subtitle": "版本号由服务端生成；删除最新版本后，latest_version 自动回退到次新版本。",
+        "rect": {
+          "x": 315,
+          "y": 178.15625,
+          "w": 810,
+          "h": 543.6875,
+          "left": 315,
+          "right": 1125,
+          "top": 178.15625,
+          "bottom": 721.84375
+        },
+        "footer": [
+          {
+            "text": "关闭",
+            "disabled": false,
+            "rect": {
+              "x": 1043.515625,
+              "y": 666.84375,
+              "w": 57.484375,
+              "h": 37,
+              "left": 1043.515625,
+              "right": 1101,
+              "top": 666.84375,
+              "bottom": 703.84375
+            }
+          }
+        ],
+        "rows": [
+          {
+            "text": "1797858545892000\n最新\n\nv1 触发：把零散变更整理成面向用户的发布说明\n\nrelease_notes_mxxajyyj/SKILL.md · 379 字节 · 刚刚\n下载\n删除",
+            "version": "1797858545892000",
+            "latest": "最新",
+            "desc": "v1 触发：把零散变更整理成面向用户的发布说明",
+            "small": "release_notes_mxxajyyj/SKILL.md · 379 字节 · 刚刚",
+            "rect": {
+              "x": 339,
+              "y": 272.59375,
+              "w": 762,
+              "h": 92.25,
+              "left": 339,
+              "right": 1101,
+              "top": 272.59375,
+              "bottom": 364.84375
+            },
+            "hasRestore": false,
+            "actions": [
+              {
+                "tag": "A",
+                "text": "下载",
+                "aria": null,
+                "href": "/api/v1/cloud/skills/skill_996b2685bc71100f1bd12f89/versions/1797858545892000/content",
+                "rect": {
+                  "x": 990,
+                  "y": 283.59375,
+                  "w": 51,
+                  "h": 32,
+                  "left": 990,
+                  "right": 1041,
+                  "top": 283.59375,
+                  "bottom": 315.59375
+                }
+              },
+              {
+                "tag": "BUTTON",
+                "text": "删除",
+                "aria": null,
+                "href": null,
+                "rect": {
+                  "x": 1042,
+                  "y": 283.59375,
+                  "w": 51,
+                  "h": 32,
+                  "left": 1042,
+                  "right": 1093,
+                  "top": 283.59375,
+                  "bottom": 315.59375
+                }
+              }
+            ]
+          },
+          {
+            "text": "1797858539426000\n\nv2 触发：按受众拆分发布说明并核对风险\n\nrelease_notes_mxxajyyj/SKILL.md · 394 字节 · 刚刚\n恢复为新版本\n下载\n删除",
+            "version": "1797858539426000",
+            "latest": null,
+            "desc": "v2 触发：按受众拆分发布说明并核对风险",
+            "small": "release_notes_mxxajyyj/SKILL.md · 394 字节 · 刚刚",
+            "rect": {
+              "x": 339,
+              "y": 372.84375,
+              "w": 762,
+              "h": 86.5,
+              "left": 339,
+              "right": 1101,
+              "top": 372.84375,
+              "bottom": 459.34375
+            },
+            "hasRestore": true,
+            "actions": [
+              {
+                "tag": "BUTTON",
+                "text": "恢复为新版本",
+                "aria": "恢复版本 1797858539426000 为新版本",
+                "href": null,
+                "rect": {
+                  "x": 892,
+                  "y": 383.84375,
+                  "w": 97,
+                  "h": 32,
+                  "left": 892,
+                  "right": 989,
+                  "top": 383.84375,
+                  "bottom": 415.84375
+                }
+              },
+              {
+                "tag": "A",
+                "text": "下载",
+                "aria": null,
+                "href": "/api/v1/cloud/skills/skill_996b2685bc71100f1bd12f89/versions/1797858539426000/content",
+                "rect": {
+                  "x": 990,
+                  "y": 383.84375,
+                  "w": 51,
+                  "h": 32,
+                  "left": 990,
+                  "right": 1041,
+                  "top": 383.84375,
+                  "bottom": 415.84375
+                }
+              },
+              {
+                "tag": "BUTTON",
+                "text": "删除",
+                "aria": null,
+                "href": null,
+                "rect": {
+                  "x": 1042,
+                  "y": 383.84375,
+                  "w": 51,
+                  "h": 32,
+                  "left": 1042,
+                  "right": 1093,
+                  "top": 383.84375,
+                  "bottom": 415.84375
+                }
+              }
+            ]
+          },
+          {
+            "text": "1797858539422000\n\nv1 触发：把零散变更整理成面向用户的发布说明\n\nrelease_notes_mxxajyyj/SKILL.md · 379 字节 · 刚刚\n恢复为新版本\n下载\n删除",
+            "version": "1797858539422000",
+            "latest": null,
+            "desc": "v1 触发：把零散变更整理成面向用户的发布说明",
+            "small": "release_notes_mxxajyyj/SKILL.md · 379 字节 · 刚刚",
+            "rect": {
+              "x": 339,
+              "y": 467.34375,
+              "w": 762,
+              "h": 86.5,
+              "left": 339,
+              "right": 1101,
+              "top": 467.34375,
+              "bottom": 553.84375
+            },
+            "hasRestore": true,
+            "actions": [
+              {
+                "tag": "BUTTON",
+                "text": "恢复为新版本",
+                "aria": "恢复版本 1797858539422000 为新版本",
+                "href": null,
+                "rect": {
+                  "x": 892,
+                  "y": 478.34375,
+                  "w": 97,
+                  "h": 32,
+                  "left": 892,
+                  "right": 989,
+                  "top": 478.34375,
+                  "bottom": 510.34375
+                }
+              },
+              {
+                "tag": "A",
+                "text": "下载",
+                "aria": null,
+                "href": "/api/v1/cloud/skills/skill_996b2685bc71100f1bd12f89/versions/1797858539422000/content",
+                "rect": {
+                  "x": 990,
+                  "y": 478.34375,
+                  "w": 51,
+                  "h": 32,
+                  "left": 990,
+                  "right": 1041,
+                  "top": 478.34375,
+                  "bottom": 510.34375
+                }
+              },
+              {
+                "tag": "BUTTON",
+                "text": "删除",
+                "aria": null,
+                "href": null,
+                "rect": {
+                  "x": 1042,
+                  "y": 478.34375,
+                  "w": 51,
+                  "h": 32,
+                  "left": 1042,
+                  "right": 1093,
+                  "top": 478.34375,
+                  "bottom": 510.34375
+                }
+              }
+            ]
+          }
+        ],
+        "bodyScroll": {
+          "clientHeight": 385,
+          "scrollHeight": 385,
+          "scrollTop": 0,
+          "overflowY": "auto"
+        },
+        "overflowing": []
+      },
+      "confirm": null,
+      "toast": [
+        "✓\n已将历史版本恢复为新的最新版本，旧快照保持不变"
+      ],
+      "active": {
+        "tag": "BUTTON",
+        "text": "恢复为新版本",
+        "aria": "恢复版本 1797858539422000 为新版本",
+        "cls": "text-link skill-version-restore"
+      }
+    },
+    "desktopConflictRecovered": {
+      "dialogCount": 1,
+      "path": "/skills",
+      "docW": 1440,
+      "bodyW": 1440,
+      "vw": 1440,
+      "vh": 900,
+      "history": {
+        "title": "版本历史 · 发布说明编辑",
+        "subtitle": "版本号由服务端生成；删除最新版本后，latest_version 自动回退到次新版本。",
+        "rect": {
+          "x": 315,
+          "y": 130.90625,
+          "w": 810,
+          "h": 638.1875,
+          "left": 315,
+          "right": 1125,
+          "top": 130.90625,
+          "bottom": 769.09375
+        },
+        "footer": [
+          {
+            "text": "关闭",
+            "disabled": false,
+            "rect": {
+              "x": 1043.515625,
+              "y": 714.09375,
+              "w": 57.484375,
+              "h": 37,
+              "left": 1043.515625,
+              "right": 1101,
+              "top": 714.09375,
+              "bottom": 751.09375
+            }
+          }
+        ],
+        "rows": [
+          {
+            "text": "1797858546716000\n最新\n\nv4 触发：外部并发发布的新版本\n\nrelease_notes_mxxajyyj/SKILL.md · 351 字节 · 刚刚\n下载\n删除",
+            "version": "1797858546716000",
+            "latest": "最新",
+            "desc": "v4 触发：外部并发发布的新版本",
+            "small": "release_notes_mxxajyyj/SKILL.md · 351 字节 · 刚刚",
+            "rect": {
+              "x": 339,
+              "y": 225.34375,
+              "w": 762,
+              "h": 92.25,
+              "left": 339,
+              "right": 1101,
+              "top": 225.34375,
+              "bottom": 317.59375
+            },
+            "hasRestore": false,
+            "actions": [
+              {
+                "tag": "A",
+                "text": "下载",
+                "aria": null,
+                "href": "/api/v1/cloud/skills/skill_996b2685bc71100f1bd12f89/versions/1797858546716000/content",
+                "rect": {
+                  "x": 990,
+                  "y": 236.34375,
+                  "w": 51,
+                  "h": 32,
+                  "left": 990,
+                  "right": 1041,
+                  "top": 236.34375,
+                  "bottom": 268.34375
+                }
+              },
+              {
+                "tag": "BUTTON",
+                "text": "删除",
+                "aria": null,
+                "href": null,
+                "rect": {
+                  "x": 1042,
+                  "y": 236.34375,
+                  "w": 51,
+                  "h": 32,
+                  "left": 1042,
+                  "right": 1093,
+                  "top": 236.34375,
+                  "bottom": 268.34375
+                }
+              }
+            ]
+          },
+          {
+            "text": "1797858545892000\n\nv1 触发：把零散变更整理成面向用户的发布说明\n\nrelease_notes_mxxajyyj/SKILL.md · 379 字节 · 刚刚\n恢复为新版本\n下载\n删除",
+            "version": "1797858545892000",
+            "latest": null,
+            "desc": "v1 触发：把零散变更整理成面向用户的发布说明",
+            "small": "release_notes_mxxajyyj/SKILL.md · 379 字节 · 刚刚",
+            "rect": {
+              "x": 339,
+              "y": 325.59375,
+              "w": 762,
+              "h": 86.5,
+              "left": 339,
+              "right": 1101,
+              "top": 325.59375,
+              "bottom": 412.09375
+            },
+            "hasRestore": true,
+            "actions": [
+              {
+                "tag": "BUTTON",
+                "text": "恢复为新版本",
+                "aria": "恢复版本 1797858545892000 为新版本",
+                "href": null,
+                "rect": {
+                  "x": 892,
+                  "y": 336.59375,
+                  "w": 97,
+                  "h": 32,
+                  "left": 892,
+                  "right": 989,
+                  "top": 336.59375,
+                  "bottom": 368.59375
+                }
+              },
+              {
+                "tag": "A",
+                "text": "下载",
+                "aria": null,
+                "href": "/api/v1/cloud/skills/skill_996b2685bc71100f1bd12f89/versions/1797858545892000/content",
+                "rect": {
+                  "x": 990,
+                  "y": 336.59375,
+                  "w": 51,
+                  "h": 32,
+                  "left": 990,
+                  "right": 1041,
+                  "top": 336.59375,
+                  "bottom": 368.59375
+                }
+              },
+              {
+                "tag": "BUTTON",
+                "text": "删除",
+                "aria": null,
+                "href": null,
+                "rect": {
+                  "x": 1042,
+                  "y": 336.59375,
+                  "w": 51,
+                  "h": 32,
+                  "left": 1042,
+                  "right": 1093,
+                  "top": 336.59375,
+                  "bottom": 368.59375
+                }
+              }
+            ]
+          },
+          {
+            "text": "1797858539426000\n\nv2 触发：按受众拆分发布说明并核对风险\n\nrelease_notes_mxxajyyj/SKILL.md · 394 字节 · 刚刚\n恢复为新版本\n下载\n删除",
+            "version": "1797858539426000",
+            "latest": null,
+            "desc": "v2 触发：按受众拆分发布说明并核对风险",
+            "small": "release_notes_mxxajyyj/SKILL.md · 394 字节 · 刚刚",
+            "rect": {
+              "x": 339,
+              "y": 420.09375,
+              "w": 762,
+              "h": 86.5,
+              "left": 339,
+              "right": 1101,
+              "top": 420.09375,
+              "bottom": 506.59375
+            },
+            "hasRestore": true,
+            "actions": [
+              {
+                "tag": "BUTTON",
+                "text": "恢复为新版本",
+                "aria": "恢复版本 1797858539426000 为新版本",
+                "href": null,
+                "rect": {
+                  "x": 892,
+                  "y": 431.09375,
+                  "w": 97,
+                  "h": 32,
+                  "left": 892,
+                  "right": 989,
+                  "top": 431.09375,
+                  "bottom": 463.09375
+                }
+              },
+              {
+                "tag": "A",
+                "text": "下载",
+                "aria": null,
+                "href": "/api/v1/cloud/skills/skill_996b2685bc71100f1bd12f89/versions/1797858539426000/content",
+                "rect": {
+                  "x": 990,
+                  "y": 431.09375,
+                  "w": 51,
+                  "h": 32,
+                  "left": 990,
+                  "right": 1041,
+                  "top": 431.09375,
+                  "bottom": 463.09375
+                }
+              },
+              {
+                "tag": "BUTTON",
+                "text": "删除",
+                "aria": null,
+                "href": null,
+                "rect": {
+                  "x": 1042,
+                  "y": 431.09375,
+                  "w": 51,
+                  "h": 32,
+                  "left": 1042,
+                  "right": 1093,
+                  "top": 431.09375,
+                  "bottom": 463.09375
+                }
+              }
+            ]
+          },
+          {
+            "text": "1797858539422000\n\nv1 触发：把零散变更整理成面向用户的发布说明\n\nrelease_notes_mxxajyyj/SKILL.md · 379 字节 · 刚刚\n恢复为新版本\n下载\n删除",
+            "version": "1797858539422000",
+            "latest": null,
+            "desc": "v1 触发：把零散变更整理成面向用户的发布说明",
+            "small": "release_notes_mxxajyyj/SKILL.md · 379 字节 · 刚刚",
+            "rect": {
+              "x": 339,
+              "y": 514.59375,
+              "w": 762,
+              "h": 86.5,
+              "left": 339,
+              "right": 1101,
+              "top": 514.59375,
+              "bottom": 601.09375
+            },
+            "hasRestore": true,
+            "actions": [
+              {
+                "tag": "BUTTON",
+                "text": "恢复为新版本",
+                "aria": "恢复版本 1797858539422000 为新版本",
+                "href": null,
+                "rect": {
+                  "x": 892,
+                  "y": 525.59375,
+                  "w": 97,
+                  "h": 32,
+                  "left": 892,
+                  "right": 989,
+                  "top": 525.59375,
+                  "bottom": 557.59375
+                }
+              },
+              {
+                "tag": "A",
+                "text": "下载",
+                "aria": null,
+                "href": "/api/v1/cloud/skills/skill_996b2685bc71100f1bd12f89/versions/1797858539422000/content",
+                "rect": {
+                  "x": 990,
+                  "y": 525.59375,
+                  "w": 51,
+                  "h": 32,
+                  "left": 990,
+                  "right": 1041,
+                  "top": 525.59375,
+                  "bottom": 557.59375
+                }
+              },
+              {
+                "tag": "BUTTON",
+                "text": "删除",
+                "aria": null,
+                "href": null,
+                "rect": {
+                  "x": 1042,
+                  "y": 525.59375,
+                  "w": 51,
+                  "h": 32,
+                  "left": 1042,
+                  "right": 1093,
+                  "top": 525.59375,
+                  "bottom": 557.59375
+                }
+              }
+            ]
+          }
+        ],
+        "bodyScroll": {
+          "clientHeight": 480,
+          "scrollHeight": 480,
+          "scrollTop": 0,
+          "overflowY": "auto"
+        },
+        "overflowing": []
+      },
+      "confirm": null,
+      "toast": [
+        "✓\n已将历史版本恢复为新的最新版本，旧快照保持不变",
+        "!\n技能最新版本已变化，请刷新版本历史后重试。"
+      ],
+      "active": {
+        "tag": "BUTTON",
+        "text": "恢复为新版本",
+        "aria": "恢复版本 1797858539422000 为新版本",
+        "cls": "text-link skill-version-restore"
+      }
+    },
+    "mobileList": {
+      "path": "/skills",
+      "sidebar": null,
+      "h1": "技能",
+      "docW": 390,
+      "bodyW": 390,
+      "vw": 390,
+      "vh": 844,
+      "cards": [
+        {
+          "title": "发布说明编辑",
+          "text": "发布说明编辑\n最新版本 …716000 · 更新于 刚刚\n已启用\nrelease_notes_mxxajyyj\n自定义\n不可变快照\n\nv4 触发：外部并发发布的新版本\n\n## v4 外部并发发布\n\n这个版本由另一标签页在历史弹窗打开期间发布。\n版本\n新版本\n删除",
+          "disabled": false,
+          "rect": {
+            "x": 14,
+            "y": 623.5,
+            "w": 362,
+            "h": 276.65625,
+            "left": 14,
+            "right": 376,
+            "top": 623.5,
+            "bottom": 900.15625
+          },
+          "actions": [
+            {
+              "text": "版本",
+              "aria": null,
+              "rect": {
+                "x": 195.5,
+                "y": 854.15625,
+                "w": 50,
+                "h": 32,
+                "left": 195.5,
+                "right": 245.5,
+                "top": 854.15625,
+                "bottom": 886.15625
+              }
+            },
+            {
+              "text": "新版本",
+              "aria": null,
+              "rect": {
+                "x": 247.5,
+                "y": 854.15625,
+                "w": 61.5,
+                "h": 32,
+                "left": 247.5,
+                "right": 309,
+                "top": 854.15625,
+                "bottom": 886.15625
+              }
+            },
+            {
+              "text": "删除",
+              "aria": null,
+              "rect": {
+                "x": 311,
+                "y": 854.15625,
+                "w": 50,
+                "h": 32,
+                "left": 311,
+                "right": 361,
+                "top": 854.15625,
+                "bottom": 886.15625
+              }
+            }
+          ],
+          "switch": true
+        },
+        {
+          "title": "变更检查清单",
+          "text": "变更检查清单\n最新版本 …429000 · 更新于 刚刚\n已启用\nchange_check_mxxajyyj\n自定义\n不可变快照\n\nv1 触发：在合并前核对变更风险\n\n## 检查清单\n\n- 数据库迁移是否可回滚？\n- 监控与告警是否就绪？\n版本\n新版本\n删除",
+          "disabled": false,
+          "rect": {
+            "x": 14,
+            "y": 915.15625,
+            "w": 362,
+            "h": 295.0625,
+            "left": 14,
+            "right": 376,
+            "top": 915.15625,
+            "bottom": 1210.21875
+          },
+          "actions": [
+            {
+              "text": "版本",
+              "aria": null,
+              "rect": {
+                "x": 195.5,
+                "y": 1164.21875,
+                "w": 50,
+                "h": 32,
+                "left": 195.5,
+                "right": 245.5,
+                "top": 1164.21875,
+                "bottom": 1196.21875
+              }
+            },
+            {
+              "text": "新版本",
+              "aria": null,
+              "rect": {
+                "x": 247.5,
+                "y": 1164.21875,
+                "w": 61.5,
+                "h": 32,
+                "left": 247.5,
+                "right": 309,
+                "top": 1164.21875,
+                "bottom": 1196.21875
+              }
+            },
+            {
+              "text": "删除",
+              "aria": null,
+              "rect": {
+                "x": 311,
+                "y": 1164.21875,
+                "w": 50,
+                "h": 32,
+                "left": 311,
+                "right": 361,
+                "top": 1164.21875,
+                "bottom": 1196.21875
+              }
+            }
+          ],
+          "switch": true
+        },
+        {
+          "title": "结构化写作",
+          "text": "结构化写作\n最新版本 …269001 · 更新于 刚刚\n已启用\nlegacy-skl_report\n自定义\n不可变快照\n\n让报告结论先行、层次分明。\n\n写报告时先给出一句话结论，再给关键证据。使用小标题组织内容，明确区分事实、假设与建议。避免空话。\n版本\n新版本\n删除",
+          "disabled": false,
+          "rect": {
+            "x": 14,
+            "y": 1225.21875,
+            "w": 362,
+            "h": 258.25,
+            "left": 14,
+            "right": 376,
+            "top": 1225.21875,
+            "bottom": 1483.46875
+          },
+          "actions": [
+            {
+              "text": "版本",
+              "aria": null,
+              "rect": {
+                "x": 195.5,
+                "y": 1437.46875,
+                "w": 50,
+                "h": 32,
+                "left": 195.5,
+                "right": 245.5,
+                "top": 1437.46875,
+                "bottom": 1469.46875
+              }
+            },
+            {
+              "text": "新版本",
+              "aria": null,
+              "rect": {
+                "x": 247.5,
+                "y": 1437.46875,
+                "w": 61.5,
+                "h": 32,
+                "left": 247.5,
+                "right": 309,
+                "top": 1437.46875,
+                "bottom": 1469.46875
+              }
+            },
+            {
+              "text": "删除",
+              "aria": null,
+              "rect": {
+                "x": 311,
+                "y": 1437.46875,
+                "w": 50,
+                "h": 32,
+                "left": 311,
+                "right": 361,
+                "top": 1437.46875,
+                "bottom": 1469.46875
+              }
+            }
+          ],
+          "switch": true
+        },
+        {
+          "title": "代码评审清单",
+          "text": "代码评审清单\n最新版本 …268000 · 更新于 刚刚\n已启用\nlegacy-skl_review\n自定义\n不可变快照\n\n在交付前检查可维护性、边界与测试。\n\n交付代码前执行一轮评审：\n- 是否覆盖正常路径与边界条件？\n- 错误是否被妥善处理，不会静默失败？\n- 命名与结构是否足够清晰？\n- 是否运行了能得到真实反馈的验证？\n把发现的问题修正后再给用户总结。\n版本\n新版本\n删除",
+          "disabled": false,
+          "rect": {
+            "x": 14,
+            "y": 1498.46875,
+            "w": 362,
+            "h": 331.875,
+            "left": 14,
+            "right": 376,
+            "top": 1498.46875,
+            "bottom": 1830.34375
+          },
+          "actions": [
+            {
+              "text": "版本",
+              "aria": null,
+              "rect": {
+                "x": 195.5,
+                "y": 1784.34375,
+                "w": 50,
+                "h": 32,
+                "left": 195.5,
+                "right": 245.5,
+                "top": 1784.34375,
+                "bottom": 1816.34375
+              }
+            },
+            {
+              "text": "新版本",
+              "aria": null,
+              "rect": {
+                "x": 247.5,
+                "y": 1784.34375,
+                "w": 61.5,
+                "h": 32,
+                "left": 247.5,
+                "right": 309,
+                "top": 1784.34375,
+                "bottom": 1816.34375
+              }
+            },
+            {
+              "text": "删除",
+              "aria": null,
+              "rect": {
+                "x": 311,
+                "y": 1784.34375,
+                "w": 50,
+                "h": 32,
+                "left": 311,
+                "right": 361,
+                "top": 1784.34375,
+                "bottom": 1816.34375
+              }
+            }
+          ],
+          "switch": true
+        }
+      ],
+      "dialogs": 0,
+      "toast": [],
+      "active": {
+        "tag": "BODY",
+        "text": "工作区\n技能\n新建会话\nCAPABILITIES\n技能\n\n用 SKILL.md 固化领域方法，按版本快照管理，再由模型在任务需要时通过 Skill 工具按需激活",
+        "aria": null,
+        "cardTitle": null
+      }
+    },
+    "mobileHistory": {
+      "dialogCount": 1,
+      "path": "/skills",
+      "docW": 390,
+      "bodyW": 390,
+      "vw": 390,
+      "vh": 844,
+      "history": {
+        "title": "版本历史 · 发布说明编辑",
+        "subtitle": "版本号由服务端生成；删除最新版本后，latest_version 自动回退到次新版本。",
+        "rect": {
+          "x": 12,
+          "y": 12,
+          "w": 366,
+          "h": 820,
+          "left": 12,
+          "right": 378,
+          "top": 12,
+          "bottom": 832
+        },
+        "footer": [
+          {
+            "text": "关闭",
+            "disabled": false,
+            "rect": {
+              "x": 301.515625,
+              "y": 772,
+              "w": 57.484375,
+              "h": 44,
+              "left": 301.515625,
+              "right": 359,
+              "top": 772,
+              "bottom": 816
+            }
+          }
+        ],
+        "rows": [
+          {
+            "text": "1797858546716000\n最新\n\nv4 触发：外部并发发布的新版本\n\nrelease_notes_mxxajyyj/SKILL.md · 351 字节 · 刚刚\n下载\n删除",
+            "version": "1797858546716000",
+            "latest": "最新",
+            "desc": "v4 触发：外部并发发布的新版本",
+            "small": "release_notes_mxxajyyj/SKILL.md · 351 字节 · 刚刚",
+            "rect": {
+              "x": 31,
+              "y": 122.4375,
+              "w": 328,
+              "h": 143.25,
+              "left": 31,
+              "right": 359,
+              "top": 122.4375,
+              "bottom": 265.6875
+            },
+            "hasRestore": false,
+            "actions": [
+              {
+                "tag": "A",
+                "text": "下载",
+                "aria": null,
+                "href": "/api/v1/cloud/skills/skill_996b2685bc71100f1bd12f89/versions/1797858546716000/content",
+                "rect": {
+                  "x": 38,
+                  "y": 212.6875,
+                  "w": 53,
+                  "h": 44,
+                  "left": 38,
+                  "right": 91,
+                  "top": 212.6875,
+                  "bottom": 256.6875
+                }
+              },
+              {
+                "tag": "BUTTON",
+                "text": "删除",
+                "aria": null,
+                "href": null,
+                "rect": {
+                  "x": 93,
+                  "y": 212.6875,
+                  "w": 53,
+                  "h": 44,
+                  "left": 93,
+                  "right": 146,
+                  "top": 212.6875,
+                  "bottom": 256.6875
+                }
+              }
+            ]
+          },
+          {
+            "text": "1797858545892000\n\nv1 触发：把零散变更整理成面向用户的发布说明\n\nrelease_notes_mxxajyyj/SKILL.md · 379 字节 · 刚刚\n恢复为新版本\n下载\n删除",
+            "version": "1797858545892000",
+            "latest": null,
+            "desc": "v1 触发：把零散变更整理成面向用户的发布说明",
+            "small": "release_notes_mxxajyyj/SKILL.md · 379 字节 · 刚刚",
+            "rect": {
+              "x": 31,
+              "y": 273.6875,
+              "w": 328,
+              "h": 137.5,
+              "left": 31,
+              "right": 359,
+              "top": 273.6875,
+              "bottom": 411.1875
+            },
+            "hasRestore": true,
+            "actions": [
+              {
+                "tag": "BUTTON",
+                "text": "恢复为新版本",
+                "aria": "恢复版本 1797858545892000 为新版本",
+                "href": null,
+                "rect": {
+                  "x": 38,
+                  "y": 358.1875,
+                  "w": 99,
+                  "h": 44,
+                  "left": 38,
+                  "right": 137,
+                  "top": 358.1875,
+                  "bottom": 402.1875
+                }
+              },
+              {
+                "tag": "A",
+                "text": "下载",
+                "aria": null,
+                "href": "/api/v1/cloud/skills/skill_996b2685bc71100f1bd12f89/versions/1797858545892000/content",
+                "rect": {
+                  "x": 139,
+                  "y": 358.1875,
+                  "w": 53,
+                  "h": 44,
+                  "left": 139,
+                  "right": 192,
+                  "top": 358.1875,
+                  "bottom": 402.1875
+                }
+              },
+              {
+                "tag": "BUTTON",
+                "text": "删除",
+                "aria": null,
+                "href": null,
+                "rect": {
+                  "x": 194,
+                  "y": 358.1875,
+                  "w": 53,
+                  "h": 44,
+                  "left": 194,
+                  "right": 247,
+                  "top": 358.1875,
+                  "bottom": 402.1875
+                }
+              }
+            ]
+          },
+          {
+            "text": "1797858539426000\n\nv2 触发：按受众拆分发布说明并核对风险\n\nrelease_notes_mxxajyyj/SKILL.md · 394 字节 · 10 秒前\n恢复为新版本\n下载\n删除",
+            "version": "1797858539426000",
+            "latest": null,
+            "desc": "v2 触发：按受众拆分发布说明并核对风险",
+            "small": "release_notes_mxxajyyj/SKILL.md · 394 字节 · 10 秒前",
+            "rect": {
+              "x": 31,
+              "y": 419.1875,
+              "w": 328,
+              "h": 153.765625,
+              "left": 31,
+              "right": 359,
+              "top": 419.1875,
+              "bottom": 572.953125
+            },
+            "hasRestore": true,
+            "actions": [
+              {
+                "tag": "BUTTON",
+                "text": "恢复为新版本",
+                "aria": "恢复版本 1797858539426000 为新版本",
+                "href": null,
+                "rect": {
+                  "x": 38,
+                  "y": 519.953125,
+                  "w": 99,
+                  "h": 44,
+                  "left": 38,
+                  "right": 137,
+                  "top": 519.953125,
+                  "bottom": 563.953125
+                }
+              },
+              {
+                "tag": "A",
+                "text": "下载",
+                "aria": null,
+                "href": "/api/v1/cloud/skills/skill_996b2685bc71100f1bd12f89/versions/1797858539426000/content",
+                "rect": {
+                  "x": 139,
+                  "y": 519.953125,
+                  "w": 53,
+                  "h": 44,
+                  "left": 139,
+                  "right": 192,
+                  "top": 519.953125,
+                  "bottom": 563.953125
+                }
+              },
+              {
+                "tag": "BUTTON",
+                "text": "删除",
+                "aria": null,
+                "href": null,
+                "rect": {
+                  "x": 194,
+                  "y": 519.953125,
+                  "w": 53,
+                  "h": 44,
+                  "left": 194,
+                  "right": 247,
+                  "top": 519.953125,
+                  "bottom": 563.953125
+                }
+              }
+            ]
+          },
+          {
+            "text": "1797858539422000\n\nv1 触发：把零散变更整理成面向用户的发布说明\n\nrelease_notes_mxxajyyj/SKILL.md · 379 字节 · 10 秒前\n恢复为新版本\n下载\n删除",
+            "version": "1797858539422000",
+            "latest": null,
+            "desc": "v1 触发：把零散变更整理成面向用户的发布说明",
+            "small": "release_notes_mxxajyyj/SKILL.md · 379 字节 · 10 秒前",
+            "rect": {
+              "x": 31,
+              "y": 580.953125,
+              "w": 328,
+              "h": 153.765625,
+              "left": 31,
+              "right": 359,
+              "top": 580.953125,
+              "bottom": 734.71875
+            },
+            "hasRestore": true,
+            "actions": [
+              {
+                "tag": "BUTTON",
+                "text": "恢复为新版本",
+                "aria": "恢复版本 1797858539422000 为新版本",
+                "href": null,
+                "rect": {
+                  "x": 38,
+                  "y": 681.71875,
+                  "w": 99,
+                  "h": 44,
+                  "left": 38,
+                  "right": 137,
+                  "top": 681.71875,
+                  "bottom": 725.71875
+                }
+              },
+              {
+                "tag": "A",
+                "text": "下载",
+                "aria": null,
+                "href": "/api/v1/cloud/skills/skill_996b2685bc71100f1bd12f89/versions/1797858539422000/content",
+                "rect": {
+                  "x": 139,
+                  "y": 681.71875,
+                  "w": 53,
+                  "h": 44,
+                  "left": 139,
+                  "right": 192,
+                  "top": 681.71875,
+                  "bottom": 725.71875
+                }
+              },
+              {
+                "tag": "BUTTON",
+                "text": "删除",
+                "aria": null,
+                "href": null,
+                "rect": {
+                  "x": 194,
+                  "y": 681.71875,
+                  "w": 53,
+                  "h": 44,
+                  "left": 194,
+                  "right": 247,
+                  "top": 681.71875,
+                  "bottom": 725.71875
+                }
+              }
+            ]
+          }
+        ],
+        "bodyScroll": {
+          "clientHeight": 642,
+          "scrollHeight": 741,
+          "scrollTop": 0,
+          "overflowY": "auto"
+        },
+        "overflowing": []
+      },
+      "confirm": null,
+      "toast": [],
+      "active": {
+        "tag": "BUTTON",
+        "text": "关闭",
+        "aria": null,
+        "cls": "btn btn-ghost btn-md"
+      }
+    },
+    "mobileConfirm": {
+      "dialogCount": 2,
+      "path": "/skills",
+      "docW": 390,
+      "bodyW": 390,
+      "vw": 390,
+      "vh": 844,
+      "history": {
+        "title": "版本历史 · 发布说明编辑",
+        "subtitle": "版本号由服务端生成；删除最新版本后，latest_version 自动回退到次新版本。",
+        "rect": {
+          "x": 12,
+          "y": 12,
+          "w": 366,
+          "h": 820,
+          "left": 12,
+          "right": 378,
+          "top": 12,
+          "bottom": 832
+        },
+        "footer": [
+          {
+            "text": "关闭",
+            "disabled": false,
+            "rect": {
+              "x": 301.515625,
+              "y": 772,
+              "w": 57.484375,
+              "h": 44,
+              "left": 301.515625,
+              "right": 359,
+              "top": 772,
+              "bottom": 816
+            }
+          }
+        ],
+        "rows": [
+          {
+            "text": "1797858546716000\n最新\n\nv4 触发：外部并发发布的新版本\n\nrelease_notes_mxxajyyj/SKILL.md · 351 字节 · 刚刚\n下载\n删除",
+            "version": "1797858546716000",
+            "latest": "最新",
+            "desc": "v4 触发：外部并发发布的新版本",
+            "small": "release_notes_mxxajyyj/SKILL.md · 351 字节 · 刚刚",
+            "rect": {
+              "x": 31,
+              "y": 23.4375,
+              "w": 328,
+              "h": 143.25,
+              "left": 31,
+              "right": 359,
+              "top": 23.4375,
+              "bottom": 166.6875
+            },
+            "hasRestore": false,
+            "actions": [
+              {
+                "tag": "A",
+                "text": "下载",
+                "aria": null,
+                "href": "/api/v1/cloud/skills/skill_996b2685bc71100f1bd12f89/versions/1797858546716000/content",
+                "rect": {
+                  "x": 38,
+                  "y": 113.6875,
+                  "w": 53,
+                  "h": 44,
+                  "left": 38,
+                  "right": 91,
+                  "top": 113.6875,
+                  "bottom": 157.6875
+                }
+              },
+              {
+                "tag": "BUTTON",
+                "text": "删除",
+                "aria": null,
+                "href": null,
+                "rect": {
+                  "x": 93,
+                  "y": 113.6875,
+                  "w": 53,
+                  "h": 44,
+                  "left": 93,
+                  "right": 146,
+                  "top": 113.6875,
+                  "bottom": 157.6875
+                }
+              }
+            ]
+          },
+          {
+            "text": "1797858545892000\n\nv1 触发：把零散变更整理成面向用户的发布说明\n\nrelease_notes_mxxajyyj/SKILL.md · 379 字节 · 刚刚\n恢复为新版本\n下载\n删除",
+            "version": "1797858545892000",
+            "latest": null,
+            "desc": "v1 触发：把零散变更整理成面向用户的发布说明",
+            "small": "release_notes_mxxajyyj/SKILL.md · 379 字节 · 刚刚",
+            "rect": {
+              "x": 31,
+              "y": 174.6875,
+              "w": 328,
+              "h": 137.5,
+              "left": 31,
+              "right": 359,
+              "top": 174.6875,
+              "bottom": 312.1875
+            },
+            "hasRestore": true,
+            "actions": [
+              {
+                "tag": "BUTTON",
+                "text": "恢复为新版本",
+                "aria": "恢复版本 1797858545892000 为新版本",
+                "href": null,
+                "rect": {
+                  "x": 38,
+                  "y": 259.1875,
+                  "w": 99,
+                  "h": 44,
+                  "left": 38,
+                  "right": 137,
+                  "top": 259.1875,
+                  "bottom": 303.1875
+                }
+              },
+              {
+                "tag": "A",
+                "text": "下载",
+                "aria": null,
+                "href": "/api/v1/cloud/skills/skill_996b2685bc71100f1bd12f89/versions/1797858545892000/content",
+                "rect": {
+                  "x": 139,
+                  "y": 259.1875,
+                  "w": 53,
+                  "h": 44,
+                  "left": 139,
+                  "right": 192,
+                  "top": 259.1875,
+                  "bottom": 303.1875
+                }
+              },
+              {
+                "tag": "BUTTON",
+                "text": "删除",
+                "aria": null,
+                "href": null,
+                "rect": {
+                  "x": 194,
+                  "y": 259.1875,
+                  "w": 53,
+                  "h": 44,
+                  "left": 194,
+                  "right": 247,
+                  "top": 259.1875,
+                  "bottom": 303.1875
+                }
+              }
+            ]
+          },
+          {
+            "text": "1797858539426000\n\nv2 触发：按受众拆分发布说明并核对风险\n\nrelease_notes_mxxajyyj/SKILL.md · 394 字节 · 11 秒前\n恢复为新版本\n下载\n删除",
+            "version": "1797858539426000",
+            "latest": null,
+            "desc": "v2 触发：按受众拆分发布说明并核对风险",
+            "small": "release_notes_mxxajyyj/SKILL.md · 394 字节 · 11 秒前",
+            "rect": {
+              "x": 31,
+              "y": 320.1875,
+              "w": 328,
+              "h": 153.765625,
+              "left": 31,
+              "right": 359,
+              "top": 320.1875,
+              "bottom": 473.953125
+            },
+            "hasRestore": true,
+            "actions": [
+              {
+                "tag": "BUTTON",
+                "text": "恢复为新版本",
+                "aria": "恢复版本 1797858539426000 为新版本",
+                "href": null,
+                "rect": {
+                  "x": 38,
+                  "y": 420.953125,
+                  "w": 99,
+                  "h": 44,
+                  "left": 38,
+                  "right": 137,
+                  "top": 420.953125,
+                  "bottom": 464.953125
+                }
+              },
+              {
+                "tag": "A",
+                "text": "下载",
+                "aria": null,
+                "href": "/api/v1/cloud/skills/skill_996b2685bc71100f1bd12f89/versions/1797858539426000/content",
+                "rect": {
+                  "x": 139,
+                  "y": 420.953125,
+                  "w": 53,
+                  "h": 44,
+                  "left": 139,
+                  "right": 192,
+                  "top": 420.953125,
+                  "bottom": 464.953125
+                }
+              },
+              {
+                "tag": "BUTTON",
+                "text": "删除",
+                "aria": null,
+                "href": null,
+                "rect": {
+                  "x": 194,
+                  "y": 420.953125,
+                  "w": 53,
+                  "h": 44,
+                  "left": 194,
+                  "right": 247,
+                  "top": 420.953125,
+                  "bottom": 464.953125
+                }
+              }
+            ]
+          },
+          {
+            "text": "1797858539422000\n\nv1 触发：把零散变更整理成面向用户的发布说明\n\nrelease_notes_mxxajyyj/SKILL.md · 379 字节 · 11 秒前\n恢复为新版本\n下载\n删除",
+            "version": "1797858539422000",
+            "latest": null,
+            "desc": "v1 触发：把零散变更整理成面向用户的发布说明",
+            "small": "release_notes_mxxajyyj/SKILL.md · 379 字节 · 11 秒前",
+            "rect": {
+              "x": 31,
+              "y": 481.953125,
+              "w": 328,
+              "h": 153.765625,
+              "left": 31,
+              "right": 359,
+              "top": 481.953125,
+              "bottom": 635.71875
+            },
+            "hasRestore": true,
+            "actions": [
+              {
+                "tag": "BUTTON",
+                "text": "恢复为新版本",
+                "aria": "恢复版本 1797858539422000 为新版本",
+                "href": null,
+                "rect": {
+                  "x": 38,
+                  "y": 582.71875,
+                  "w": 99,
+                  "h": 44,
+                  "left": 38,
+                  "right": 137,
+                  "top": 582.71875,
+                  "bottom": 626.71875
+                }
+              },
+              {
+                "tag": "A",
+                "text": "下载",
+                "aria": null,
+                "href": "/api/v1/cloud/skills/skill_996b2685bc71100f1bd12f89/versions/1797858539422000/content",
+                "rect": {
+                  "x": 139,
+                  "y": 582.71875,
+                  "w": 53,
+                  "h": 44,
+                  "left": 139,
+                  "right": 192,
+                  "top": 582.71875,
+                  "bottom": 626.71875
+                }
+              },
+              {
+                "tag": "BUTTON",
+                "text": "删除",
+                "aria": null,
+                "href": null,
+                "rect": {
+                  "x": 194,
+                  "y": 582.71875,
+                  "w": 53,
+                  "h": 44,
+                  "left": 194,
+                  "right": 247,
+                  "top": 582.71875,
+                  "bottom": 626.71875
+                }
+              }
+            ]
+          }
+        ],
+        "bodyScroll": {
+          "clientHeight": 642,
+          "scrollHeight": 741,
+          "scrollTop": 99,
+          "overflowY": "auto"
+        },
+        "overflowing": []
+      },
+      "confirm": {
+        "title": "从这个历史版本恢复？",
+        "text": "将把 发布说明编辑 的版本 1797858539426000 复制为一个新的不可变最新版本。旧快照与已下载的包保持不变；未钉住版本的绑定会在下一轮开始使用恢复后的内容，钉住该版本的绑定不受影响。",
+        "rect": {
+          "x": 12,
+          "y": 297,
+          "w": 366,
+          "h": 250,
+          "left": 12,
+          "right": 378,
+          "top": 297,
+          "bottom": 547
+        },
+        "footer": [
+          {
+            "text": "取消",
+            "disabled": false,
+            "rect": {
+              "x": 185.09375,
+              "y": 487,
+              "w": 57.484375,
+              "h": 44,
+              "left": 185.09375,
+              "right": 242.578125,
+              "top": 487,
+              "bottom": 531
+            }
+          },
+          {
+            "text": "恢复为新版本",
+            "disabled": false,
+            "rect": {
+              "x": 250.578125,
+              "y": 487,
+              "w": 108.421875,
+              "h": 44,
+              "left": 250.578125,
+              "right": 359,
+              "top": 487,
+              "bottom": 531
+            }
+          }
+        ]
+      },
+      "toast": [],
+      "active": {
+        "tag": "BUTTON",
+        "text": "取消",
+        "aria": null,
+        "cls": "btn btn-secondary btn-md"
+      }
+    },
+    "mobileRestored": {
+      "dialogCount": 1,
+      "path": "/skills",
+      "docW": 390,
+      "bodyW": 390,
+      "vw": 390,
+      "vh": 844,
+      "history": {
+        "title": "版本历史 · 发布说明编辑",
+        "subtitle": "版本号由服务端生成；删除最新版本后，latest_version 自动回退到次新版本。",
+        "rect": {
+          "x": 12,
+          "y": 12,
+          "w": 366,
+          "h": 820,
+          "left": 12,
+          "right": 378,
+          "top": 12,
+          "bottom": 832
+        },
+        "footer": [
+          {
+            "text": "关闭",
+            "disabled": false,
+            "rect": {
+              "x": 301.515625,
+              "y": 772,
+              "w": 57.484375,
+              "h": 44,
+              "left": 301.515625,
+              "right": 359,
+              "top": 772,
+              "bottom": 816
+            }
+          }
+        ],
+        "rows": [
+          {
+            "text": "1797858552683000\n最新\n\nv2 触发：按受众拆分发布说明并核对风险\n\nrelease_notes_mxxajyyj/SKILL.md · 394 字节 · 刚刚\n下载\n删除",
+            "version": "1797858552683000",
+            "latest": "最新",
+            "desc": "v2 触发：按受众拆分发布说明并核对风险",
+            "small": "release_notes_mxxajyyj/SKILL.md · 394 字节 · 刚刚",
+            "rect": {
+              "x": 31,
+              "y": -122.5625,
+              "w": 328,
+              "h": 143.25,
+              "left": 31,
+              "right": 359,
+              "top": -122.5625,
+              "bottom": 20.6875
+            },
+            "hasRestore": false,
+            "actions": [
+              {
+                "tag": "A",
+                "text": "下载",
+                "aria": null,
+                "href": "/api/v1/cloud/skills/skill_996b2685bc71100f1bd12f89/versions/1797858552683000/content",
+                "rect": {
+                  "x": 38,
+                  "y": -32.3125,
+                  "w": 53,
+                  "h": 44,
+                  "left": 38,
+                  "right": 91,
+                  "top": -32.3125,
+                  "bottom": 11.6875
+                }
+              },
+              {
+                "tag": "BUTTON",
+                "text": "删除",
+                "aria": null,
+                "href": null,
+                "rect": {
+                  "x": 93,
+                  "y": -32.3125,
+                  "w": 53,
+                  "h": 44,
+                  "left": 93,
+                  "right": 146,
+                  "top": -32.3125,
+                  "bottom": 11.6875
+                }
+              }
+            ]
+          },
+          {
+            "text": "1797858546716000\n\nv4 触发：外部并发发布的新版本\n\nrelease_notes_mxxajyyj/SKILL.md · 351 字节 · 刚刚\n恢复为新版本\n下载\n删除",
+            "version": "1797858546716000",
+            "latest": null,
+            "desc": "v4 触发：外部并发发布的新版本",
+            "small": "release_notes_mxxajyyj/SKILL.md · 351 字节 · 刚刚",
+            "rect": {
+              "x": 31,
+              "y": 28.6875,
+              "w": 328,
+              "h": 137.5,
+              "left": 31,
+              "right": 359,
+              "top": 28.6875,
+              "bottom": 166.1875
+            },
+            "hasRestore": true,
+            "actions": [
+              {
+                "tag": "BUTTON",
+                "text": "恢复为新版本",
+                "aria": "恢复版本 1797858546716000 为新版本",
+                "href": null,
+                "rect": {
+                  "x": 38,
+                  "y": 113.1875,
+                  "w": 99,
+                  "h": 44,
+                  "left": 38,
+                  "right": 137,
+                  "top": 113.1875,
+                  "bottom": 157.1875
+                }
+              },
+              {
+                "tag": "A",
+                "text": "下载",
+                "aria": null,
+                "href": "/api/v1/cloud/skills/skill_996b2685bc71100f1bd12f89/versions/1797858546716000/content",
+                "rect": {
+                  "x": 139,
+                  "y": 113.1875,
+                  "w": 53,
+                  "h": 44,
+                  "left": 139,
+                  "right": 192,
+                  "top": 113.1875,
+                  "bottom": 157.1875
+                }
+              },
+              {
+                "tag": "BUTTON",
+                "text": "删除",
+                "aria": null,
+                "href": null,
+                "rect": {
+                  "x": 194,
+                  "y": 113.1875,
+                  "w": 53,
+                  "h": 44,
+                  "left": 194,
+                  "right": 247,
+                  "top": 113.1875,
+                  "bottom": 157.1875
+                }
+              }
+            ]
+          },
+          {
+            "text": "1797858545892000\n\nv1 触发：把零散变更整理成面向用户的发布说明\n\nrelease_notes_mxxajyyj/SKILL.md · 379 字节 · 刚刚\n恢复为新版本\n下载\n删除",
+            "version": "1797858545892000",
+            "latest": null,
+            "desc": "v1 触发：把零散变更整理成面向用户的发布说明",
+            "small": "release_notes_mxxajyyj/SKILL.md · 379 字节 · 刚刚",
+            "rect": {
+              "x": 31,
+              "y": 174.1875,
+              "w": 328,
+              "h": 137.5,
+              "left": 31,
+              "right": 359,
+              "top": 174.1875,
+              "bottom": 311.6875
+            },
+            "hasRestore": true,
+            "actions": [
+              {
+                "tag": "BUTTON",
+                "text": "恢复为新版本",
+                "aria": "恢复版本 1797858545892000 为新版本",
+                "href": null,
+                "rect": {
+                  "x": 38,
+                  "y": 258.6875,
+                  "w": 99,
+                  "h": 44,
+                  "left": 38,
+                  "right": 137,
+                  "top": 258.6875,
+                  "bottom": 302.6875
+                }
+              },
+              {
+                "tag": "A",
+                "text": "下载",
+                "aria": null,
+                "href": "/api/v1/cloud/skills/skill_996b2685bc71100f1bd12f89/versions/1797858545892000/content",
+                "rect": {
+                  "x": 139,
+                  "y": 258.6875,
+                  "w": 53,
+                  "h": 44,
+                  "left": 139,
+                  "right": 192,
+                  "top": 258.6875,
+                  "bottom": 302.6875
+                }
+              },
+              {
+                "tag": "BUTTON",
+                "text": "删除",
+                "aria": null,
+                "href": null,
+                "rect": {
+                  "x": 194,
+                  "y": 258.6875,
+                  "w": 53,
+                  "h": 44,
+                  "left": 194,
+                  "right": 247,
+                  "top": 258.6875,
+                  "bottom": 302.6875
+                }
+              }
+            ]
+          },
+          {
+            "text": "1797858539426000\n\nv2 触发：按受众拆分发布说明并核对风险\n\nrelease_notes_mxxajyyj/SKILL.md · 394 字节 · 13 秒前\n恢复为新版本\n下载\n删除",
+            "version": "1797858539426000",
+            "latest": null,
+            "desc": "v2 触发：按受众拆分发布说明并核对风险",
+            "small": "release_notes_mxxajyyj/SKILL.md · 394 字节 · 13 秒前",
+            "rect": {
+              "x": 31,
+              "y": 319.6875,
+              "w": 328,
+              "h": 153.765625,
+              "left": 31,
+              "right": 359,
+              "top": 319.6875,
+              "bottom": 473.453125
+            },
+            "hasRestore": true,
+            "actions": [
+              {
+                "tag": "BUTTON",
+                "text": "恢复为新版本",
+                "aria": "恢复版本 1797858539426000 为新版本",
+                "href": null,
+                "rect": {
+                  "x": 38,
+                  "y": 420.453125,
+                  "w": 99,
+                  "h": 44,
+                  "left": 38,
+                  "right": 137,
+                  "top": 420.453125,
+                  "bottom": 464.453125
+                }
+              },
+              {
+                "tag": "A",
+                "text": "下载",
+                "aria": null,
+                "href": "/api/v1/cloud/skills/skill_996b2685bc71100f1bd12f89/versions/1797858539426000/content",
+                "rect": {
+                  "x": 139,
+                  "y": 420.453125,
+                  "w": 53,
+                  "h": 44,
+                  "left": 139,
+                  "right": 192,
+                  "top": 420.453125,
+                  "bottom": 464.453125
+                }
+              },
+              {
+                "tag": "BUTTON",
+                "text": "删除",
+                "aria": null,
+                "href": null,
+                "rect": {
+                  "x": 194,
+                  "y": 420.453125,
+                  "w": 53,
+                  "h": 44,
+                  "left": 194,
+                  "right": 247,
+                  "top": 420.453125,
+                  "bottom": 464.453125
+                }
+              }
+            ]
+          },
+          {
+            "text": "1797858539422000\n\nv1 触发：把零散变更整理成面向用户的发布说明\n\nrelease_notes_mxxajyyj/SKILL.md · 379 字节 · 13 秒前\n恢复为新版本\n下载\n删除",
+            "version": "1797858539422000",
+            "latest": null,
+            "desc": "v1 触发：把零散变更整理成面向用户的发布说明",
+            "small": "release_notes_mxxajyyj/SKILL.md · 379 字节 · 13 秒前",
+            "rect": {
+              "x": 31,
+              "y": 481.453125,
+              "w": 328,
+              "h": 153.765625,
+              "left": 31,
+              "right": 359,
+              "top": 481.453125,
+              "bottom": 635.21875
+            },
+            "hasRestore": true,
+            "actions": [
+              {
+                "tag": "BUTTON",
+                "text": "恢复为新版本",
+                "aria": "恢复版本 1797858539422000 为新版本",
+                "href": null,
+                "rect": {
+                  "x": 38,
+                  "y": 582.21875,
+                  "w": 99,
+                  "h": 44,
+                  "left": 38,
+                  "right": 137,
+                  "top": 582.21875,
+                  "bottom": 626.21875
+                }
+              },
+              {
+                "tag": "A",
+                "text": "下载",
+                "aria": null,
+                "href": "/api/v1/cloud/skills/skill_996b2685bc71100f1bd12f89/versions/1797858539422000/content",
+                "rect": {
+                  "x": 139,
+                  "y": 582.21875,
+                  "w": 53,
+                  "h": 44,
+                  "left": 139,
+                  "right": 192,
+                  "top": 582.21875,
+                  "bottom": 626.21875
+                }
+              },
+              {
+                "tag": "BUTTON",
+                "text": "删除",
+                "aria": null,
+                "href": null,
+                "rect": {
+                  "x": 194,
+                  "y": 582.21875,
+                  "w": 53,
+                  "h": 44,
+                  "left": 194,
+                  "right": 247,
+                  "top": 582.21875,
+                  "bottom": 626.21875
+                }
+              }
+            ]
+          }
+        ],
+        "bodyScroll": {
+          "clientHeight": 642,
+          "scrollHeight": 887,
+          "scrollTop": 245,
+          "overflowY": "auto"
+        },
+        "overflowing": []
+      },
+      "confirm": null,
+      "toast": [
+        "✓\n已将历史版本恢复为新的最新版本，旧快照保持不变"
+      ],
+      "active": {
+        "tag": "BUTTON",
+        "text": "恢复为新版本",
+        "aria": "恢复版本 1797858539426000 为新版本",
+        "cls": "text-link skill-version-restore"
+      }
+    },
+    "versionNames": {
+      "v1": "9422000",
+      "v2": "9426000",
+      "uiRestored": "5892000",
+      "external": "6716000",
+      "mobileRestored": "2683000"
+    }
+  },
+  "axe": {
+    "desktop.list": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "passes": 37
+    },
+    "desktop.history": {
+      "violations": [],
+      "incomplete": [],
+      "passes": 30
+    },
+    "desktop.confirm": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "passes": 30
+    },
+    "desktop.restored": {
+      "violations": [],
+      "incomplete": [],
+      "passes": 30
+    },
+    "desktop.conflictRecovered": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "passes": 30
+    },
+    "mobile.list": {
+      "violations": [],
+      "incomplete": [],
+      "passes": 35
+    },
+    "mobile.history": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "passes": 31
+    },
+    "mobile.confirm": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 2
+        }
+      ],
+      "passes": 31
+    },
+    "mobile.restored": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "passes": 31
+    }
+  },
+  "screenshots": [
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v419-skill-desktop-list.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v419-skill-desktop-history.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v419-skill-desktop-confirm.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v419-skill-desktop-restored.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v419-skill-desktop-conflict-recovered.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v419-skill-mobile-list.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v419-skill-mobile-history.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v419-skill-mobile-confirm.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v419-skill-mobile-restored.png"
+  ],
+  "errors": [],
+  "runtimeErrors": [],
+  "serverErrors": [],
+  "unexpectedDialogs": [],
+  "health": {
+    "ok": true,
+    "status": "ready",
+    "name": "yangcloud",
+    "version": "4.19.0",
+    "time": "2026-12-21T13:08:59.376Z",
+    "checks": {
+      "database": {
+        "status": "ok",
+        "latency_ms": 0.03,
+        "detail": "SQLite SELECT 1"
+      },
+      "request_log": {
+        "status": "ok",
+        "latency_ms": 0,
+        "detail": "Structured JSONL · 14 day retention"
+      }
+    }
+  },
+  "consoleErrors": [],
+  "completed": true,
+  "passCount": 28,
+  "failCount": 0,
+  "ok": true,
+  "finishedAt": "2026-12-21T13:09:15.346Z"
+}

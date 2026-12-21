@@ -1,12 +1,31 @@
 # 证据图库
 
-> 2026-12-21 · v4.18.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-21 · v4.19.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **252 件原始证据 = 138 PNG + 52 JPEG + 62 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **262 件原始证据 = 147 PNG + 52 JPEG + 63 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.18.0 从当前配置复制独立 Agent：预填全选、错误就地与焦点归还（当前，12 PNG + 1 JSON）
+## v4.19.0 Skill 历史版本追加式恢复：旧快照不变、连续版本可追溯（当前，9 PNG + 1 JSON）
+
+v4.18.0 之后补上 Skill 版本的恢复入口：所选历史版本的说明、正文、摘要与 ZIP 复制为新的最新版本，旧快照与旧版本号不改。真实 Chrome 走查修复两个既有弹窗问题（关闭时对空历史继续读取导致整页崩溃、关闭后焦点退回 body）；手机恢复/下载/删除/确认按钮均 ≥44px。无新表/依赖/环境变量。设计见 [ADR-0043](../decisions/0043-skill-version-restore.md) 与[版本恢复架构](../architecture/skill-version-restore.md)，汇总见[验收报告](./acceptance-report.md)。
+
+| 证据 | 实际验收与边界 |
+|---|---|
+| [v4.19.0-skill-restore-live.json · 隔离 live JSON](../evidence/v4.19.0-skill-restore-live.json) | 临时数据目录、随机端口、closed 注册、无效 provider Key、沙箱 TTL=0、真实隔离服务与真实 Chrome 1440×900/390×844：**28/28 checks、completed:true、errors/runtimeErrors/consoleErrors/serverErrors/unexpectedDialogs 全空**。逐项核对恢复前旧 ZIP 字节、当前 API、版本历史顺序、最新标记、恢复/取消/并发冲突与焦点归还；无付费模型调用、无 Docker turn、无生产写入；不含临时密码、Cookie、令牌或密钥。 |
+| [v4.19.0-skill-desktop-list.png · list · 桌面](../evidence/v4.19.0-skill-desktop-list.png) | 1440×900，技能卡片与版本/编辑/停用/删除入口，真实指针走查起点。 |
+| [v4.19.0-skill-desktop-history.png · history · 桌面](../evidence/v4.19.0-skill-desktop-history.png) | 1440×900，版本历史两行：最新 v2 显示最新标记；历史 v1 有下载、删除与「恢复为新版本」，没有恢复最新行。指针关闭和 Escape 后焦点回到「版本」按钮。 |
+| [v4.19.0-skill-desktop-confirm.png · confirm · 桌面](../evidence/v4.19.0-skill-desktop-confirm.png) | 1440×900，嵌套确认「从这个历史版本恢复？」说明复制为不可变最新版本、旧快照与下载包不变、绑定语义；取消或 Escape 只关闭确认，历史仍两行。 |
+| [v4.19.0-skill-desktop-restored.png · restored · 桌面](../evidence/v4.19.0-skill-desktop-restored.png) | 1440×900，确认恢复 v1 后追加 v3，历史以 v3 最新/v1 内容摘要优先排列，toast 与正文/下载精确回到 v1，原 v1、v2 ZIP 字节仍保留。 |
+| [v4.19.0-skill-desktop-conflict-recovered.png · conflict-recovered · 桌面](../evidence/v4.19.0-skill-desktop-conflict-recovered.png) | 1440×900，弹窗打开期间外部 API 追加 v4；点击旧历史恢复得到 409「技能最新版本已变化，请刷新版本历史后重试。」，历史自动刷新为四行并标 v4 最新，说明式 UI 与并发后端检查对应。 |
+| [v4.19.0-skill-mobile-list.png · list · 手机](../evidence/v4.19.0-skill-mobile-list.png) | 390×844，真实手机视口技能卡片，无外层横向溢出，表单/卡片操作可读。 |
+| [v4.19.0-skill-mobile-history.png · history · 手机](../evidence/v4.19.0-skill-mobile-history.png) | 390×844，版本历史弹窗完整在视口内，恢复、下载、删除与页脚关闭均 ≥44px；真实指针/Escape/Enter 取消与重开。历史正文在模态内可滚。 |
+| [v4.19.0-skill-mobile-confirm.png · confirm · 手机](../evidence/v4.19.0-skill-mobile-confirm.png) | 390×844，嵌套确认居中、说明可读、取消与恢复为新版本均 ≥44px；Escape 先只取消确认，四条历史与最新标记保持。 |
+| [v4.19.0-skill-mobile-restored.png · restored · 手机](../evidence/v4.19.0-skill-mobile-restored.png) | 390×844，键盘 Enter 重开确认后从历史 v2 追加 v5，旧 v2、v4 仍在五版历史中；API 核对 v5 ZIP 等于 v2 原字节，v3 仍保留 v1 内容，种子内置技能未改。 |
+
+**axe 口径**：9 个最终状态 violations 均为 []；桌面列表/历史/确认/恢复后/并发恢复后 passes 为 37/30/30/30/30，color-contrast incomplete 为 1/0/1/0/1；手机列表/历史/确认/恢复后 passes 35/31/31/31、incomplete 0/1/2/1。**incomplete 从未算通过**。桌面与手机九张最终 PNG 均已人工查看；JSON 为脱敏聚合，不含临时密码、Cookie 或密钥。
+
+## v4.18.0 从当前配置复制独立 Agent：预填全选、错误就地与焦点归还（历史，12 PNG + 1 JSON）
 
 v4.17.0 之后接续交付 Agent 复制：从当前配置派生独立活动 v1，不修改源版本与旧会话。真实验收修复两个焦点缺陷（预填名称须真正全选；菜单打开后关闭应归还仍挂载的行触发按钮），补齐手机菜单触控高度；无新表/依赖/环境变量。设计见 [ADR-0042](../decisions/0042-agent-duplication.md) 与[复制架构](../architecture/agent-duplication.md)，汇总见[验收报告](./acceptance-report.md)。
 

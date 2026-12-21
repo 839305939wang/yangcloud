@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import { AlertCircle, BookOpenText, Download, FileArchive, FileText, History, Pencil, Plus, Power, Search, Sparkles, Trash2, Upload } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { AlertCircle, BookOpenText, Download, FileArchive, FileText, History, Pencil, Plus, Power, RotateCcw, Search, Sparkles, Trash2, Upload } from 'lucide-react';
 import { cloudApi, consoleApi, errorMessage } from '../api';
 import { useApp } from '../store';
-import type { PageResponse, Skill, SkillVersion } from '../types';
+import type { PageResponse, Skill, SkillRestoreResult, SkillVersion } from '../types';
 import { Button, ConfirmModal, EmptyState, Field, Modal, PageHeader, Pagination, Pill, Switch, cx, useDebouncedValue, usePagedQuery } from '../components';
 type SkillCounts = { all: number; enabled: number; disabled: number; bound_agents: number }; type SkillListResponse = PageResponse<Skill> & { counts: SkillCounts };
 import { timeAgo } from '../util';
@@ -45,8 +45,11 @@ export default function SkillsPage() {
   const [deleteTarget, setDeleteTarget] = useState<Skill | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [historyFor, setHistoryFor] = useState<Skill | null>(null);
+  const historyOpenerId = useRef<string | null>(null);
   const [deleteVersionTarget, setDeleteVersionTarget] = useState<SkillVersion | null>(null);
   const [deletingVersion, setDeletingVersion] = useState(false);
+  const [restoreVersionTarget, setRestoreVersionTarget] = useState<SkillVersion | null>(null);
+  const [restoringVersion, setRestoringVersion] = useState(false);
   const debouncedQuery = useDebouncedValue(query.trim());
   const paged = usePagedQuery<Skill, SkillListResponse>((page, size, signal) => consoleApi('/skills?page=' + page + '&page_size=' + size + '&status=' + filter + (debouncedQuery ? '&q=' + encodeURIComponent(debouncedQuery) : ''), { signal }), [filter, debouncedQuery], 9);
   const versionsPaged = usePagedQuery<SkillVersion>((page, size, signal) => historyFor ? consoleApi('/skills/' + historyFor.id + '/versions?page=' + page + '&page_size=' + size, { signal }) : Promise.resolve({ data: [], pagination: { page: 1, page_size: size, total: 0, total_pages: 0, has_previous: false, has_next: false } }), [historyFor?.id], 6);
@@ -98,7 +101,7 @@ export default function SkillsPage() {
   async function toggle(s: Skill) { try { await cloudApi('/skills/' + s.id, { method: 'POST', body: { enabled: !s.enabled } }); await refreshBoot(); paged.reload(); toast(!s.enabled ? '技能已启用' : '技能已停用'); } catch (e) { toast(errorMessage(e), 'error'); } }
   async function remove() { if (!deleteTarget) return; setDeleting(true); try { await cloudApi('/skills/' + deleteTarget.id, { method: 'DELETE' }); await refreshBoot(); paged.reload(); toast('技能及其版本已删除'); setDeleteTarget(null); if (historyFor?.id === deleteTarget.id) setHistoryFor(null); } catch (e) { toast(errorMessage(e), 'error'); } finally { setDeleting(false); } }
 
-  function openHistory(s: Skill) { setHistoryFor(s); versionsPaged.setPage(1); }
+  function openHistory(s: Skill) { historyOpenerId.current = s.id; setHistoryFor(s); versionsPaged.setPage(1); }
   async function removeVersion() {
     if (!deleteVersionTarget || !historyFor) return; setDeletingVersion(true);
     try {
@@ -106,6 +109,26 @@ export default function SkillsPage() {
       await refreshBoot(); paged.reload(); versionsPaged.reload(); toast('版本已删除'); setDeleteVersionTarget(null);
     } catch (e) { toast(errorMessage(e), 'error'); }
     finally { setDeletingVersion(false); }
+  }
+
+  async function restoreVersion() {
+    if (!restoreVersionTarget || !historyFor || restoringVersion) return;
+    setRestoringVersion(true);
+    try {
+      const result = await cloudApi<SkillRestoreResult>('/skills/' + historyFor.id + '/versions/' + restoreVersionTarget.version + '/restore', { method: 'POST', body: { expected_latest_version: historyFor.latest_version } });
+      setHistoryFor(result.data);
+      await refreshBoot();
+      paged.reload(); versionsPaged.reload();
+      toast('已将历史版本恢复为新的最新版本，旧快照保持不变');
+      setRestoreVersionTarget(null);
+    } catch (e) {
+      const message = errorMessage(e); toast(message, 'error');
+      setRestoreVersionTarget(null);
+      if (/最新版本已变化/.test(message)) {
+        try { const fresh = await cloudApi<Skill>('/skills/' + historyFor.id); setHistoryFor(fresh); await refreshBoot(); } catch {}
+      }
+      paged.reload(); versionsPaged.reload();
+    } finally { setRestoringVersion(false); }
   }
 
   return (
@@ -130,7 +153,7 @@ export default function SkillsPage() {
 <div className="skill-id-row"><code>{s.package_name || s.name}</code><span className="mini-chip">{s.source === 'builtin' ? '内置' : '自定义'}</span>{s.latest_version ? <span className="mini-chip">不可变快照</span> : null}</div>
               <p className="skill-desc">{s.description || '未填写简介。'}</p>
               <pre className="skill-preview">{bodyOf(s.content).slice(0, 520) || '（暂无正文）'}</pre>
-              <div className="skill-foot"><Switch checked={s.enabled} onChange={() => void toggle(s)} label={(s.enabled ? '停用 ' : '启用 ') + s.display_title} /><div className="skill-actions"><button type="button" className="text-link" onClick={() => openHistory(s)}><History size={14} /> 版本</button><button type="button" className="text-link" onClick={() => openEdit(s)}><Pencil size={14} /> 新版本</button><button type="button" className="text-link danger-link" onClick={() => setDeleteTarget(s)}><Trash2 size={14} /> 删除</button></div></div>
+              <div className="skill-foot"><Switch checked={s.enabled} onChange={() => void toggle(s)} label={(s.enabled ? '停用 ' : '启用 ') + s.display_title} /><div className="skill-actions"><button type="button" className="text-link" data-skill-history={s.id} onClick={() => openHistory(s)}><History size={14} /> 版本</button><button type="button" className="text-link" onClick={() => openEdit(s)}><Pencil size={14} /> 新版本</button><button type="button" className="text-link danger-link" onClick={() => setDeleteTarget(s)}><Trash2 size={14} /> 删除</button></div></div>
             </article>
           ))}
         </div>
@@ -170,14 +193,14 @@ export default function SkillsPage() {
         </div>
       </Modal>
 
-      <Modal open={!!historyFor} onClose={() => setHistoryFor(null)} title={historyFor ? '版本历史 · ' + historyFor.display_title : '版本历史'} subtitle="版本号由服务端生成；删除最新版本后，latest_version 自动回退到次新版本。" size="lg"
+      <Modal open={!!historyFor} onClose={() => setHistoryFor(null)} title={historyFor ? '版本历史 · ' + historyFor.display_title : '版本历史'} returnFocus={() => { const id = historyOpenerId.current; return id ? document.querySelector<HTMLButtonElement>('button[data-skill-history="' + id + '"]') : null; }} subtitle="版本号由服务端生成；删除最新版本后，latest_version 自动回退到次新版本。" size="lg"
         footer={<Button variant="ghost" onClick={() => setHistoryFor(null)}>关闭</Button>}>
         {historyLoading ? <div className="inline-hint">正在读取版本…</div> : historyError ? <div className="form-error" role="alert"><AlertCircle size={15} /> {historyError}</div> : historyVersions.length === 0 ? <EmptyState icon={<History size={26} />} title="还没有可用版本" description="删除所有版本后保留技能壳；到「新版本」重新发布即可恢复。" /> : (<>
           <div className="skill-version-list">{historyVersions.map(v => (
             <div className="skill-version-row" key={v.id}>
               <span className="skill-version-ic"><FileArchive size={16} /></span>
               <div className="skill-version-main"><div><b>{v.version}</b>{v.version === historyFor?.latest_version ? <Pill tone="green">最新</Pill> : null}</div><p>{v.description}</p><small>{v.directory}/SKILL.md · {v.content_size.toLocaleString()} 字节 · {timeAgo(v.created_at)}</small></div>
-              <div className="skill-version-actions"><a className="text-link" href={'/api/v1/cloud/skills/' + historyFor!.id + '/versions/' + v.version + '/content'} download><Download size={14} /> 下载</a><button type="button" className="text-link danger-link" onClick={() => setDeleteVersionTarget(v)}><Trash2 size={14} /> 删除</button></div>
+              <div className="skill-version-actions">{v.version !== historyFor?.latest_version ? <button type="button" className="text-link skill-version-restore" aria-label={'恢复版本 ' + v.version + ' 为新版本'} onClick={() => setRestoreVersionTarget(v)}><RotateCcw size={14} aria-hidden="true" /> 恢复为新版本</button> : null}<a className="text-link" href={'/api/v1/cloud/skills/' + (historyFor?.id ?? '') + '/versions/' + v.version + '/content'} download><Download size={14} /> 下载</a><button type="button" className="text-link danger-link" onClick={() => setDeleteVersionTarget(v)}><Trash2 size={14} /> 删除</button></div>
             </div>
           ))}</div>
           <Pagination pagination={versionsPaged.pagination} onPageChange={versionsPaged.setPage} onPageSizeChange={versionsPaged.setPageSize} label="技能版本分页" pageSizeOptions={[6, 10, 20]} />
@@ -186,6 +209,7 @@ export default function SkillsPage() {
 
       <ConfirmModal open={!!deleteTarget} onClose={() => setDeleteTarget(null)} onConfirm={() => void remove()} title="删除这个技能？" description={<span>将永久删除 <b>{deleteTarget?.display_title}</b> 及其所有版本。已经绑定它的智能体将失去这项能力，这个操作不能撤销。</span>} confirmLabel="永久删除" danger loading={deleting} />
       <ConfirmModal open={!!deleteVersionTarget} onClose={() => setDeleteVersionTarget(null)} onConfirm={() => void removeVersion()} title="删除这个不可变版本？" description={<span>将永久移除 <b>{historyFor?.display_title}</b> 的版本 <code>{deleteVersionTarget?.version}</code>。钉住该版本的绑定会失效；若它是最新版本，最新指针将回退到次新版本。此操作不能撤销。</span>} confirmLabel="删除版本" danger loading={deletingVersion} />
+      <ConfirmModal open={!!restoreVersionTarget} onClose={() => { if (!restoringVersion) setRestoreVersionTarget(null); }} onConfirm={() => void restoreVersion()} title="从这个历史版本恢复？" description={<span>将把 <b>{historyFor?.display_title}</b> 的版本 <code>{restoreVersionTarget?.version}</code> 复制为一个新的不可变最新版本。旧快照与已下载的包保持不变；未钉住版本的绑定会在下一轮开始使用恢复后的内容，钉住该版本的绑定不受影响。</span>} confirmLabel="恢复为新版本" loading={restoringVersion} />
     </div>
   );
 }

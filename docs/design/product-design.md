@@ -1,7 +1,9 @@
 # 产品设计：让 Agent 真正交付工作
 
-> 产品设计基础 **v2.2.0**，当前产品 **v4.18.0** · 2026-12-21 · 返回 [文档中心](../README.md) · 相关：[控制台设计](./console-design.md)、[验收报告](../verification/acceptance-report.md)、[边界与路线](../history/roadmap-and-limits.md)。
-> **v4.18.0 产品增量**：Agent 是玩家可反复衍生的角色资产。活动/归档卡更多菜单可「复制智能体」，把当前版本的模型/推理/提示词/温度/工具/固定 Skill 版本/MCP/元数据/多智能体/外观复制成独立活动 v1；建议名「源名 · 副本」并全选，方便替换或不改直接创建。名称修改、错误就地可纠正、放弃有确认、退出归还焦点；副本不改源与旧会话，之后可独立编辑/归档，不携带历史版本、消息、附件或运行现场。无新页面/依赖/表/ENV，范围见 [ADR-0042](../decisions/0042-agent-duplication.md)、[复制架构](../architecture/agent-duplication.md)与[验收报告](../verification/acceptance-report.md)。
+> 产品设计基础 **v2.2.0**，当前产品 **v4.19.0** · 2026-12-21 · 返回 [文档中心](../README.md) · 相关：[控制台设计](./console-design.md)、[验收报告](../verification/acceptance-report.md)、[边界与路线](../history/roadmap-and-limits.md)。
+> **v4.19.0 产品增量**：Skill 的不可变版本历史从只读审计变为可恢复资产。非最新行提供「恢复为新版本」，确认将所选旧版的说明、正文、摘要与原始 ZIP 复制成新的最新版本；旧快照、固定版本与旧下载包不改，停用状态、来源和名称保留，未固定绑定按下一轮解析恢复后的内容。陈旧基版本 409 后自动刷新历史，不能恢复不存在/已删版本；不热替换运行中回合，也不回滚聊天/文件现场。修复历史弹窗关闭崩溃与焦点丢失，手机恢复/确认按钮 ≥44px；见 [ADR-0043](../decisions/0043-skill-version-restore.md)、[版本恢复架构](../architecture/skill-version-restore.md)与[验收报告](../verification/acceptance-report.md)。
+
+> **v4.18.0 产品增量（历史）**：Agent 是玩家可反复衍生的角色资产。活动/归档卡更多菜单可「复制智能体」，把当前版本的模型/推理/提示词/温度/工具/固定 Skill 版本/MCP/元数据/多智能体/外观复制成独立活动 v1；建议名「源名 · 副本」并全选，方便替换或不改直接创建。名称修改、错误就地可纠正、放弃有确认、退出归还焦点；副本不改源与旧会话，之后可独立编辑/归档，不携带历史版本、消息、附件或运行现场。无新页面/依赖/表/ENV，范围见 [ADR-0042](../decisions/0042-agent-duplication.md)、[复制架构](../architecture/agent-duplication.md)与[验收报告](../verification/acceptance-report.md)。
 >
 > **v4.17.0 产品增量**：归档成为可撤回操作。Agent 历史卡、Environment 卡/只读编辑器与空闲 Session 头部都提供显式恢复使用/恢复会话；恢复 `POST …/:id/unarchive` 保留版本、配置、包声明、聊天历史与宿主工作区，Environment 不自动抢默认。归档不再是坏状态：卡片保持可读对比度，手机恢复目标 44px；Session 归档 Composer 明确只读，恢复后透明续用持久工作区，不承诺保留上轮内存进程或重跑模型。无新页面、依赖、表或环境变量，见 [ADR-0041](../decisions/0041-reversible-archive.md)与[可逆归档架构](../architecture/reversible-archive.md)。
 >

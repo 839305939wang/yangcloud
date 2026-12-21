@@ -1,12 +1,14 @@
 # 测试策略
 
-> 2026-12-21 · v4.18.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
+> 2026-12-21 · v4.19.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
 
 ![发布与质量循环：版本演进、自动门槛、真实场景验收与证据留档](../diagrams/12-release-quality-loop.png)
 
 *图 12 · 质量不是一句“已验证”：每次都按同一组门槛跑，再把结果和没验证的部分一起留档。该图为 v2.2 图示快照，当前机制说明以本文和架构页为准。*
 
-**v4.18.0 Agent 复制补录（最新）**：`tests/agent-duplicate.test.ts`（`pnpm test:agent-duplicate`，纳入 verify）新增 3 项真实隔离 HTTP/SQLite 用例（无 Docker turn、无付费模型调用）：完整高级配置的 v2 活动源与归档源复制为独立活动 v1、初始快照/默认名称与长度边界、源与固定旧会话不变、副本独立编辑演进；空/空白/非字符串/过长名称、未知/受限模型、悬空绑定、外租户/匿名拒绝且无 Agent/快照残留；四个并发复制独立成功。真实隔离 Chrome 1440×900/390×844 **44/44** 项，修复预填建议名选区停末尾与关闭回焦已卸载菜单项两处真实缺陷；手机菜单项/弹窗操作 ≥44px。9 个 axe 状态 violations 为空，但各状态仍有 color-contrast incomplete，**不当通过**。自动门槛总计 **205 项**，详见[验收报告](./acceptance-report.md)与[复制架构](../architecture/agent-duplication.md)。
+**v4.19.0 Skill 历史版本恢复补录（最新）**：`tests/skill-version-restore.test.ts`（`pnpm test:skill-restore`，纳入 verify）新增 3 项真实隔离 HTTP/SQLite 用例（无 Docker/付费模型）：完整恢复旧版本的说明/正文/摘要/ZIP 与原快照字节不变、停用保持、再次显式恢复可追加；规范数字字符串、非法参数/跨租户/匿名/不存在的来源或技能、陈旧 expected 409 与已最新 409、无状态修改；并发同基版本 Promise.all 仅一个 200 追加、一个 409，不出现重复或半写入。真实 Chrome 走查 28/28，修复关闭历史 Modal 读取空对象整页崩溃与恢复原菜单焦点，手机确认/页脚 ≥44px；9 个 axe 状态 violations 空但 6 态 color-contrast incomplete 不当通过。见 [ADR-0043](../decisions/0043-skill-version-restore.md) 与[版本恢复架构](../architecture/skill-version-restore.md)。
+
+**v4.18.0 Agent 复制补录（历史）**：`tests/agent-duplicate.test.ts`（`pnpm test:agent-duplicate`，纳入 verify）新增 3 项真实隔离 HTTP/SQLite 用例（无 Docker turn、无付费模型调用）：完整高级配置的 v2 活动源与归档源复制为独立活动 v1、初始快照/默认名称与长度边界、源与固定旧会话不变、副本独立编辑演进；空/空白/非字符串/过长名称、未知/受限模型、悬空绑定、外租户/匿名拒绝且无 Agent/快照残留；四个并发复制独立成功。真实隔离 Chrome 1440×900/390×844 **44/44** 项，修复预填建议名选区停末尾与关闭回焦已卸载菜单项两处真实缺陷；手机菜单项/弹窗操作 ≥44px。9 个 axe 状态 violations 为空，但各状态仍有 color-contrast incomplete，**不当通过**。自动门槛总计 **205 项**，详见[验收报告](./acceptance-report.md)与[复制架构](../architecture/agent-duplication.md)。
 
 **v4.17.0 可逆归档补录**：`tests/archive-restore.test.ts`（`pnpm test:archive-restore`，纳入 verify）新增 4 项真实隔离 HTTP/SQLite/Docker 用例：Agent/Environment 恢复保留配置、版本和默认位边界、Session 归档停容器→恢复清遗留并记录一次 `archive_restore` 回收→真实 `ensureSandbox` 复活且宿主/卷字节保留、跨租户/匿名/软删/忙态/并发坚持久不变。无付费模型调用。真实隔离 Chrome 1440×900/390×844 走查 **49/49** 项，发现并修正归档整卡透明度、归档空态误判、手机恢复按钮触控 44px 和只读归档编辑器说明。13 个 axe 状态 violations 为空，部分 color-contrast incomplete 不当通过。自动门槛总计 **202 项**，详见[验收报告](./acceptance-report.md)与[可逆归档架构](../architecture/reversible-archive.md)。
 
@@ -160,6 +162,10 @@
 
 `pnpm test:webhook-replay`（`tests/webhook-replay.test.ts`）用临时数据目录、随机端口、隔离 SQLite/真实 HTTP 子进程和本机脱敏测试接收端（仅测试显式允许私网）验证 4 项，不调用真实模型、不触碰生产端点或 secret。按顺序核对：① 正常自动重试（两次 500 后恢复 202）共用同一 Webhook-Id/原始事件体与时间戳窗内合法签名；三端点 A/B/C 三种结果耗尽后 failed_outbox 为 3，分别保留终止错误/状态（500、500、302 自动停用），公开 outbox DTO 不含 secret、URL 或 workspace_id，非法 status/页码 400；② 只有启用端点可人工重新排队一个最终失败事件，未知端点/事件 404，停用 409，pending/delivered 409；③ 人工重投仅新增一次尝试且保留稳定 ID/原始请求体：恢复的端点接收第 4 次成功变为 delivered，attempts/max_attempts 4、replay_count 1、last_status 202 并清错误，重复对 delivered 重投 409；另一个端点若该次仍 500 就回 failed，不会继续自动重试；④ 正在等待自动退避/投递的 pending 拒绝人工重投且不会多发请求或累加次数。改为持久化/隔离文件名测试，不使用生产中真实 Webhook secret；没有证明任意崩溃窗口 exactly-once、所有公网 SSRF 变体或跨主机并发。
 
+### 2.21 三项 Skill 版本恢复集成回归（v4.19 新增）
+
+`pnpm test:skill-restore`（`tests/skill-version-restore.test.ts`）在临时数据目录、随机端口、隔离 SQLite/真实 HTTP 子进程与无效 provider Key 下运行，无 Docker turn、无付费模型调用、无生产数据。通过真实 multipart 上传带 frontmatter/目录树的 ZIP 构造多版本夹具，直接读 SQLite 只核对持久化后字节和计数，不绕公开写入伪造状态。① 恢复历史 v1 追加为规范数字新版本：描述、正文、SHA-256、归档 ZIP 字节与 v1 完全相同，新时间晚于此前，最新行倒序，旧版本行/包不变；再次显式恢复允许追加另一新版本，技能名称/来源/包名/创建时间/停用状态保留；② 非规范版本（前导零/负/小数/科学计数等）或 expected 非法/缺失 400；不存在技能/历史版本、外工作区与匿名按既有边界拒绝且无写入；陈旧指针 409 `skill_version_conflict`、当前指针 409 `skill_already_latest`；停用技能恢复后仍停用；③ 同 `expected_latest_version` 并发两请求恰好一个 200 一个新版本、另一 409，旧版本字节与数量一致。边界：不覆盖运行中模型/工具已捕获的技能内容、不真实调用模型、不证明所有分布式并发或版本删除恢复。真实浏览器证据见 §3.19。
+
 ### 2.20 三项 Agent 复制集成回归（v4.18 新增）
 
 `tests/agent-duplicate.test.ts` 使用临时服务、随机端口、隔离 SQLite，不调用付费模型、不执行 Docker turn。断言只通过主入口复制，源归档或后续修改独立生效；测试直接写 SQL 只用于构造不可用模型/绑定等拒绝夹具，不把夹具损坏当作产品写入路径。前端 44 项真实 Chrome 走查覆盖初始焦点/全选、空名/后端失败、修正清错、脏名称确认、活动与归档菜单入口、Esc 归还焦点、两张副本独立配置与手机触控。
@@ -172,7 +178,11 @@
 
 `pnpm test:attachment-lifecycle`（`tests/attachment-lifecycle.test.ts`）在临时数据目录、随机端口、隔离 SQLite/HTTP 子进程与无效 provider Key 下运行，不调用模型、不碰生产数据。① 真实上传/内容读取、公开 DTO 不含 storage_key/workspace_id，匿名删除 401、异租户 404 `attachment_not_found` 且不删他人行/blob；所有者 DELETE 200 `{id,deleted:true}` 后元数据与原文件移除、重读 404、重复删 404。② 被 `chat_messages.content_parts`、`user.message` 事件、归档会话、软删会话引用的附件一律 409 `attachment_in_use` 仍可读；仅文本伪装相同字符不构成引用的附件可删。③ 孤儿 TTL 默认 7 天、缺失/非法/负值回默认、上下限与 0 关闭，清扫间隔取默认/下限/上限/默认值。④ 固定时钟直接扫描：首次候选 5、删除 2、引用保留 3、失败 0；再次扫描只余 3 个被引用；新过期孤儿补删 1；TTL=0 返回全零并保留旧孤儿。边界：不模拟非 ENOENT unlink 失败、多进程清扫锁、配额或跨机文件系统；真实浏览器证据见 §3.16。
 
-### 3.18 v4.18.0 Agent 复制：真实 Chrome 两视口、焦点回归与 axe（当前）
+### 3.19 v4.19.0 Skill 历史版本恢复：真实 Chrome 两视口、崩溃与焦点回归（当前）
+
+隔离脚本 `.research/qa/qa-v419-skill-restore.mjs` 使用临时数据目录、随机端口、关闭注册、无效 provider Key、真实隔离 server 与真实 Chrome 1440×900/390×844；[live JSON](../evidence/v4.19.0-skill-restore-live.json) **28/28 checks、completed:true**，errors/runtimeErrors/serverErrors/unexpectedDialogs/consoleErrors 全空，无付费调用、无 Docker turn、无生产写入。起点有种子内置 Skill 与上传夹具，验证版本历史两行至五行顺序、仅非最新显示恢复、嵌套确认取消、成功追加的 ZIP 字节、外部 API 并发追加后陈旧 409 自动刷新、关闭可复用的弹窗后回焦、键盘 Enter/Tab/Escape、手机 390×844 无外层溢出与恢复/下载/删除/确认/页脚 ≥44px。期间发现并修复关闭时对空 `historyFor` 求值导致整页错误、关闭焦点落 body；最终 9 PNG + 1 JSON 见[证据图库](./evidence-gallery.md)。axe 9 状态 violations 空，6 状态 color-contrast incomplete 非零不算通过。范围：恢复只追加不可变最新版本与内容，不对会话/聊天/文件/容器现场回滚，不自动启用或热替换正在运行的一轮；见[验收报告](./acceptance-report.md)和 [ADR-0043](../decisions/0043-skill-version-restore.md)。
+
+### 3.18 v4.18.0 Agent 复制：真实 Chrome 两视口、焦点回归与 axe（历史）
 
 隔离脚本 `.research/qa/qa-v418-duplicate.mjs` 使用临时数据目录、随机端口、关闭注册、无效 provider Key、真实隔离 server 与真实 Chrome 1440×900/390×844；`v4.18.0-agent-duplicate-live.json` **44/44 checks、completed:true**，errors/runtimeErrors/serverErrors/unexpectedDialogs 全空，无付费调用、无生产写入。起点只含默认种子与测试源；活动/归档卡菜单、建议名确认、空名与后端错误、修正保留草稿、放弃确认、活动与归档复制、Keyboard Enter/Arrow/Escape、手机操作与弹窗叠放可读均验证。最终 12 PNG + 1 JSON，9 个 axe 状态 violations 均为空而 color-contrast incomplete 非空，不宣称通过。范围是由源当前保存配置创建新活动 v1，不是备份、去重、配额或全量浏览器认证；详见[验收报告](./acceptance-report.md)、[复制架构](../architecture/agent-duplication.md)。
 

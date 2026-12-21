@@ -3005,3 +3005,10 @@ body.modal-open { overflow: hidden; }
   .duplicate-agent-source { flex-direction: column; gap: 8px; }
   .duplicate-agent-note { padding: 11px 12px; }
 }
+
+/* v4.19.0 Skill version restore */
+.skill-version-restore { font-weight: 600; }
+@media (max-width: 760px) {
+  .skill-version-actions { margin-left: 0; width: 100%; gap: 8px 14px !important; }
+  .skill-version-actions .text-link { min-height: 44px; padding: 8px 6px; margin: -4px -6px; }
+}

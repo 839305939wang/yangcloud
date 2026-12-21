@@ -2,6 +2,8 @@
 
 > 基线 v4.3.0 · 2026-12-20 · 这是 YangCloud HTTP API 的入口页，帮助你选对入口、完成认证、发出第一批请求，并按领域找到精确参考。相关：[文档中心](../README.md) · [通用约定](./api-conventions.md) · [错误参考](./api-errors.md) · [API 与运行边界](./api-boundaries.md) · [安全模型](./security-model.md)。
 
+> **v4.19.0 增量**：Skills §7 增加非最新历史版本的追加式恢复；索引见下表，字段、错误码与示例见 [Skills API](./api-skills.md)。
+
 本页只覆盖仓库中已经实现的公开接口，不代替各子页的字段表、边界与失败样例。示例统一使用 `$BASE`、`$API_KEY`、`$COOKIE`、`$AGENT_ID` 等占位符；不要把自己的真实 API Key、Cookie 或上游密钥写进脚本仓库、截图或工单。
 
 ## 1. 先选对入口
@@ -119,6 +121,7 @@ curl -N -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/sessions/$SESSIO
 | Skills | `GET`、`POST` | `/skills/:id/versions` | 列出版本、上传新版本（`201`） | [api-skills.md](./api-skills.md) |
 | Skills | `GET`、`DELETE` | `/skills/:id/versions/:version` | 读取/删除具体版本 | [api-skills.md](./api-skills.md) |
 | Skills | `GET` | `/skills/:id/versions/:version/content` | 下载版本内容（`application/zip`） | [api-skills.md](./api-skills.md) |
+| Skills | `POST` | `/skills/:id/versions/:version/restore` | 将非最新历史版本复制为新的不可变最新版本；JSON 带 `expected_latest_version`，旧快照不变（v4.19） | [api-skills.md](./api-skills.md) §7 |
 | 记忆库 | `GET`、`POST` | `/memory_stores` | 列出与创建记忆库 | [api-memory-and-files.md](./api-memory-and-files.md) |
 | 记忆库 | `GET`、`POST` | `/memory_stores/:id` | 读取与更新记忆库 | [api-memory-and-files.md](./api-memory-and-files.md) |
 | 记忆库 | `DELETE` | `/memory_stores/:id` | 删除；被 Session 绑定时 `409` | [api-memory-and-files.md](./api-memory-and-files.md) |

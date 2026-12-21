@@ -1,8 +1,10 @@
 # API 错误与排障：看懂失败、保留证据、做对重试
 
-适用版本：YangCloud v4.12.0（独立品牌；错误信封/HTTP 状态沿袭，Skills `source` 与上游失败状态字段的受控变更见 [ADR-0024](../decisions/0024-independent-yangcloud-release.md)）。本文解释本机 Cloud Agents API、认证 API 与控制台扩展 API 的错误形状、常见 HTTP 状态和 JSON 错误码，以及如何区分“请求没有被接受”和“任务已接受但执行失败”。字段定义见 [API 参考](api.md)，端到端调用顺序见 [任务教程](../guide/task-walkthrough.md)。
+适用版本：YangCloud v4.19.0（独立品牌；错误信封/HTTP 状态沿袭，Skills `source` 与上游失败状态字段的受控变更见 [ADR-0024](../decisions/0024-independent-yangcloud-release.md)）。本文解释本机 Cloud Agents API、认证 API 与控制台扩展 API 的错误形状、常见 HTTP 状态和 JSON 错误码，以及如何区分“请求没有被接受”和“任务已接受但执行失败”。字段定义见 [API 参考](api.md)，端到端调用顺序见 [任务教程](../guide/task-walkthrough.md)。
 
 v4.12.0 补充：API Key 到期（`expires_at` 已过）或存储的到期时间格式异常时，鉴权返回 401 `authentication_error`；失败尝试不更新 `last_used_at`。可用当前登录 Cookie 或另一个有效凭据调用控制台轮换接口生成新 Key，服务端不提供宽限期。
+
+**v4.19.0 Skill 版本恢复**：`POST /api/v1/cloud/skills/:id/versions/:version/restore` 的 `expected_latest_version` 缺失或与来源版本任一方不是规范正整数字符串时 400（`invalid_skill_version` / `expected_latest_version_required`）；同工作区不存在的技能或来源版本、跨租户与匿名按 [Skills API](./api-skills.md) §7 的归属边界处理；来源已经是当前最新版本返回 409 `skill_already_latest`，期望基版本过期或并发变更返回 409 `skill_version_conflict`，读取最新历史并显式重试，不要自动重复提交。停用技能可以恢复但仍停用，不自动启用；无新错误信封。
 
 ## 1. 统一错误信封
 

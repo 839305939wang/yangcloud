@@ -1,6 +1,9 @@
 # 部署、备份与升级
 
-> **v4.18.0 Agent 复制升级说明（2026-12-21）**：无新表、schema 迁移、依赖、环境变量、后台定时器或手工数据修复。升级仅需正常备份并重启自有 YangCloud 服务加载 v4.18；保留 `data/`、宿主工作区、命名卷与历史数据。新增公开动作 `POST /api/v1/cloud/agents/:id/duplicate`（可选 name），控制台活动/归档菜单与弹窗使用该接口；已有 Agent/版本/会话不被改写，副本独立新 id v1。升级后只读核对 health/ready 与控制台版本；复制验收用临时隔离数据（3 项自动、Chrome 44/44、12PNG+JSON），不要拿生产真实 Agent 做写演练。见 [ADR-0042](../decisions/0042-agent-duplication.md)、[复制架构](../architecture/agent-duplication.md)与[验收报告](../verification/acceptance-report.md)。
+> **v4.19.0 Skill 历史版本恢复升级说明（2026-12-21）**：无新表、schema 迁移、依赖、环境变量、后台定时器或手工数据修复。升级前照常备份 `data/`，仅重启自有 YangCloud 服务加载 v4.19；既有技能、版本快照、ZIP 原始字节、Agent 固定绑定与会话历史不会被改写。新增工作区隔离动作 `POST /api/v1/cloud/skills/:id/versions/:version/restore`，控制台版本历史只对非最新行显示恢复；旧快照与包保留、停用保持、并发基版本冲突 409。升级后核对 health/ready 与版本，恢复验收用临时隔离数据（3 项自动、Chrome 28/28、9 PNG + JSON），不要拿生产技能做写入测试。详见 [ADR-0043](../decisions/0043-skill-version-restore.md) 与[版本恢复架构](../architecture/skill-version-restore.md)。
+
+
+> **v4.18.0 Agent 复制升级说明（2026-12-21，历史）**：无新表、schema 迁移、依赖、环境变量、后台定时器或手工数据修复。升级仅需正常备份并重启自有 YangCloud 服务加载 v4.18；保留 `data/`、宿主工作区、命名卷与历史数据。新增公开动作 `POST /api/v1/cloud/agents/:id/duplicate`（可选 name），控制台活动/归档菜单与弹窗使用该接口；已有 Agent/版本/会话不被改写，副本独立新 id v1。升级后只读核对 health/ready 与控制台版本；复制验收用临时隔离数据（3 项自动、Chrome 44/44、12PNG+JSON），不要拿生产真实 Agent 做写演练。见 [ADR-0042](../decisions/0042-agent-duplication.md)、[复制架构](../architecture/agent-duplication.md)与[验收报告](../verification/acceptance-report.md)。
 >
 > **v4.17.0 可逆归档升级说明（2026-12-21，历史）**：无新表、schema 迁移、依赖、环境变量或手工数据修复。升级只重启自有 YangCloud 服务加载 v4.17，保留 `data/`、宿主工作区、命名卷及历史数据；新增三个工作区隔离恢复动作 `POST /api/v1/cloud/agents/:id/unarchive`、`/environments/:id/unarchive`、`/sessions/:id/unarchive`。Environment 不会自动恢复默认位；归档 Session 的遗留容器只在恢复时清理并记一次回收，不删除工作区/卷。升级前照常备份；用隔离数据核对 health/ready、版本、归档和恢复状态，不在生产会话上演练。见 [ADR-0041](../decisions/0041-reversible-archive.md)、[可逆归档架构](../architecture/reversible-archive.md)与[验收报告](../verification/acceptance-report.md)。
 >

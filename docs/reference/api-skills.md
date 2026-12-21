@@ -2,6 +2,8 @@
 
 > v4.2.0 · 2026-12-20 · 本页说明 Skill 的上传、版本、启停、删除，以及 Agent 如何解析和激活绑定技能。返回 [文档中心](../README.md)。相关：[API 参考](./api.md) · [错误参考](./api-errors.md) · [Agent API](./api-agents.md) · [Session API](./api-sessions.md) · [ADR-0016](../decisions/0016-versioned-skills.md)。
 
+> **v4.19.0 增量**：§7 增加 `POST /api/v1/cloud/skills/:id/versions/:version/restore`，把非最新历史版本复制为新的不可变最新版本；旧快照、旧包和固定版本绑定保持。版本恢复与删除是不同动作，详见 [ADR-0043](../decisions/0043-skill-version-restore.md) 与[版本恢复架构](../architecture/skill-version-restore.md)。
+
 ## 1. 资源模型与能力边界
 
 Skill 由两层组成：
@@ -211,6 +213,16 @@ curl -sS -X POST "$BASE/api/v1/cloud/skills/skill_.../versions" \
 - **没有弃用状态**：每个版本 `status` 都是 `active`。删除某个版本后，仍固定到该版本的 Agent 绑定会在运行时被跳过（见下一节），不会被 400 拒绝或自动改绑。
 - 版本列表：`GET /skills/:id/versions?limit=20&page=0`。`limit` 取 1–1000（默认 20），`page` 是纯数字的非负偏移量；不合法时分别 400 `limit 必须是 1–1000 的整数。`/`无效的 page 游标。`。响应只有 `data`、`has_more`、`next_page`（没有 `total`），按版本号长度倒序、再按字典序倒序。
 - 下载：`GET /skills/:id/versions/:version/content` 原样返回该版本归档字节，`Content-Type: application/zip`、`Content-Length` 与 `Content-Disposition: attachment; filename="<directory>-<version>.zip"`。下载的是上传的 ZIP 原字节；裸文件上传则是服务端生成的 ZIP。
+
+- **恢复为新的最新版本（v4.19.0）**：`POST /skills/:id/versions/:version/restore`，JSON 体 `{ "expected_latest_version": "<当前 latest_version>" }`。路径来源版本与期望当前版本均须是规范正整数字符串（不接受前导零、符号、小数或数字类型），否则 400 `invalid_skill_version` / `expected_latest_version_required`。技能须属当前工作区；来源不存在或跨租户 404 `skill_version_not_found`。来源就是当前最新版本返回 409 `skill_already_latest`；`expected_latest_version` 与当前指针不相等（含并发变更）返回 409 `skill_version_conflict`。成功 200 返回 `{ data: <更新后的 Skill>, version: <新版本 versionView>, restored_from: "<来源版本>" }`；单事务复制来源的 `name`/`description`/`directory`/`content`/`content_size`/`content_sha256`/原始 ZIP `archive` 为新 id、下一版本号与时间，更新外壳 `latest_version`、`description`、`content`、`version`、`updated_at`。名称、来源、元数据、创建时间、`enabled` 与旧版本行保持不变；停用技能可恢复且仍停用。固定旧版本的绑定不跟随新指针；非固定/逐轮 latest 在后续轮次解析新内容。不热替换进行中回合，不删除/恢复已删版本，也不改 Agent 配置/会话历史。
+
+恢复示例（仅示意，PUT 到真实环境前由操作者确认预期基版本）：
+
+```bash
+curl -sS -X POST "$BASE/api/v1/cloud/skills/skill_.../versions/1766220000000000/restore" \
+  -H "Authorization: Bearer $API_KEY" -H "Content-Type: application/json" \
+  -d '{"expected_latest_version":"1766220000000001"}'
+```
 - 删除版本：`DELETE /skills/:id/versions/:version` 返回 `{ "id": "<version>", "type": "skill_version_deleted" }`（`id` 是版本号，不是内部行 ID）。删除后立即重算 latest。
 - 删除整个 Skill：`DELETE /skills/:id` 删除外壳与全部版本，返回 `{ "id": "skill_...", "type": "skill_deleted" }`；不存在时 404。不会清理 Agent 上已保存的绑定。
 
@@ -300,6 +312,8 @@ curl -sS -X DELETE "$BASE/api/v1/cloud/skills/skill_.../versions/176622000000000
 | 版本列表 `limit`/`page` 非法 | 400 | `limit 必须是 1–1000 的整数。` / `无效的 page 游标。` |
 | Agent 绑定校验失败 | 400 | 见 8.2 节 |
 | 沙箱安装技能文件失败 | 运行期 | `skill_install_failed` |
+
+- 版本恢复：v4.19 追加的旧版本恢复不覆盖旧行；参数/基版本/跨租户失败码见 §7，现场与并发边界见[版本恢复架构](../architecture/skill-version-restore.md)。
 
 ## 10. 相关阅读
 

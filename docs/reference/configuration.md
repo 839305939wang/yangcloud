@@ -1,5 +1,8 @@
 # 配置参考
 
+**v4.19.0 补充**：Skill 历史版本恢复（`POST /api/v1/cloud/skills/:id/versions/:version/restore`）不新增或修改环境变量、数据库表、手工迁移、依赖或后台定时器。版本内容复制、最新指针与快照写入复用既有 SQLite 事务；调用方按下面已有模型/代理/数据库配置部署即可。见[版本恢复架构](../architecture/skill-version-restore.md)与 [ADR-0043](../decisions/0043-skill-version-restore.md)。
+
+
 **v4.18.0 补充**：Agent 复制（`POST /api/v1/cloud/agents/:id/duplicate`）不新增或修改环境变量、数据库表、依赖、后台定时器或手工迁移。复用服务端现有事务/SQLite 与模型目录、Skill 工作区绑定校验，不再加一组配额变量；详见[复制架构](../architecture/agent-duplication.md)与 [ADR-0042](../decisions/0042-agent-duplication.md)。
 
 **v4.17.0 补充**：可逆归档恢复（Agent/Environment/Session 的 `POST …/:id/unarchive`）不新增或修改环境变量、数据库表、依赖或手工迁移。沿用既有服务与沙箱配置即可；Session 恢复守卫、回收与按需复活复用 v4.8 生命周期配置，不另设 TTL/并发旋钮。见[可逆归档架构](../architecture/reversible-archive.md)与 [ADR-0041](../decisions/0041-reversible-archive.md)。

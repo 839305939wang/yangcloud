@@ -1,9 +1,24 @@
 
-# 验收报告：v4.18.0 Agent 复制 + v4.17.0 及更早历史记录
+# 验收报告：v4.19.0 Skill 历史版本恢复 + v4.18.0 及更早历史记录
 
-> 最新事实：2026-12-21（Asia/Shanghai）· YangCloud **v4.18.0** · [文档中心](../README.md) · [ADR-0042](../decisions/0042-agent-duplication.md) · [Agent 复制架构](../architecture/agent-duplication.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部记录 v4.18.0 从当前配置复制独立 Agent；v4.17.0 的可逆归档、v4.16.0 的版本恢复及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
+> 最新事实：2026-12-21（Asia/Shanghai）· YangCloud **v4.19.0** · [文档中心](../README.md) · [ADR-0043](../decisions/0043-skill-version-restore.md) · [Skill 版本恢复架构](../architecture/skill-version-restore.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部记录 v4.19.0 将历史 Skill 版本复制为新最新版本；v4.18.0 的 Agent 复制、v4.17.0 的可逆归档及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.18.0 从当前配置复制独立 Agent（当前）
+## 0. v4.19.0 Skill 历史版本追加式恢复（当前）
+
+**本轮让历史 Skill 快照可以无破坏地回到最新，而不再只能删除快照。** 技能版本历史弹窗只给非最新行提供「恢复为新版本」；确认后 `POST /api/v1/cloud/skills/:id/versions/:version/restore` 必须带 `expected_latest_version`。服务在当前工作区、同一 SQLite 事务中把所选旧版本的说明、正文、摘要与原始 ZIP 归档复制为新的服务端版本号，再以乐观条件更新技能的当前投影与最新指针。旧快照、旧版本号和已下载包保持不变；固定旧版本的绑定仍读旧快照，未固定绑定下一轮解析恢复的内容；停用技能保持停用。无新表、迁移、依赖、环境变量或 Webhook 事件类型。
+
+| 验证项 | 已观察结果 | 证据/说明 |
+|---|---|---|
+| 自动门槛与最终构建 | 最终 `pnpm verify` exit 0：**208 项通过** = v4.18.0 的 205 项 + **Skill 版本恢复 3 项（新增）**。分项：Contract 30 + Skill 9 + Runtime 15 + Lifecycle 5 + Sandbox Reclaim 3 + Collaboration 9 + Account Security 7 + API Key Lifecycle 3 + Webhook Replay 4 + Agent Restore 3 + **Skill Restore 3（新增）** + Archive Restore 4 + Agent Duplicate 3 + Attachment Lifecycle 4 + Media 5 + Terminal 2 + Remote 1 + FRP 32 + LocalBoot 40 + Prompt 9 + Draft 10 + Architecture 7。`pnpm arch` **144 个 TypeScript 模块 / 144 节点 / 0 本地环 / 0 分层违规**；严格 typecheck 与 Vite 6.4.6 build 通过（**1923 modules**，仅既有 >500kB chunk 警告）。最终产物：`index-568QXvgg.css` 255.34kB / gzip 50.34kB，`index-BZtYd1KO.js` 962.28kB / gzip 287.25kB；懒加载 `TerminalPanel-6GBZ9nXN.css` 5.24kB / gzip 1.92kB、`TerminalPanel-BWwCrPwv.js` 344.46kB / gzip 88.82kB。 | [新增测试](../../tests/skill-version-restore.test.ts)、[ADR-0043](../decisions/0043-skill-version-restore.md)、[架构页](../architecture/skill-version-restore.md)；最终 verify 实际 exit 0 |
+| 追加恢复隔离集成 | `pnpm test:skill-restore` **3/3 通过**：真实隔离 HTTP 服务、随机端口、临时 SQLite、multipart 上传与认证。v1→v2 后恢复 v1 追加为 v3，技能名称/显示标题/来源/enabled 不变，说明/正文/摘要与下载 ZIP 字节逐项等于 v1，v1/v2 原 ZIP 字节与版本号未改；再次恢复追加新版本。非法/缺前导零/负数/非字符串版本或基版本、未知技能或版本、跨租户、匿名、陈旧基版本、已是最新、已停用技能均核对状态与副作用；停用恢复成功后仍停用。同一 expected 双并发恰好一个 200 追加一行、一个 409 conflict，旧快照不变。 | [测试](../../tests/skill-version-restore.test.ts)、[live JSON](../evidence/v4.19.0-skill-restore-live.json)；无付费模型调用、无 Docker turn、无生产写入 |
+| 隔离真实 Chrome 桌面闭环 | 临时数据/随机端口/注册关闭/无效 Key/沙箱 TTL=0 的隔离服务与真实 Chrome 1440×900：最终 **28/28 checks、completed:true、errors/runtimeErrors/consoleErrors/serverErrors/unexpectedDialogs 全空**。真实指针打开版本历史（2 行，最新仅下载/删除，旧 v1 可恢复），Escape 焦点回到「版本」按钮，Enter 重开；Tab 依次经过关闭、下载、删除到恢复按钮并 Enter；嵌套确认说明复制快照与绑定语义，Escape 只取消确认、列表/API 仍 v2；再次确认把 v1 恢复为 v3，界面 toast 与历史三行/最新标记/描述更新，API 当前与 ZIP 精确回到 v1，旧包仍保留。外部 API 并发追加 v4 后，陈旧弹窗恢复返回 409，提示“技能最新版本已变化，请刷新版本历史后重试。”，历史自动刷新四行并以外部 v4 为最新，旧快照再次保留。 | [隔离 live JSON](../evidence/v4.19.0-skill-restore-live.json)、[验收图库](./evidence-gallery.md)、[桌面版本历史](../evidence/v4.19.0-skill-desktop-history.png)、[恢复后历史](../evidence/v4.19.0-skill-desktop-restored.png)、[并发恢复后刷新](../evidence/v4.19.0-skill-desktop-conflict-recovered.png) |
+| 真实 UI 缺陷修复与回归 | 真实 Chrome 和源码对照发现并修复两个既有版本历史缺陷：共享 Modal 即使关闭也会先求值 children，而下载链接对已清空的 historyFor 使用非空断言读取 id，任何关闭都触发渲染期 TypeError 并被路由错误边界接住整页崩溃；改为可空 id 回退后关闭/外部刷新正常。另 Escape 后焦点落 body，因为共享 Modal 记的是已卸载的弹窗按钮；新增 historyOpenerId 与 returnFocus 用 data-skill-history 找入口，实测焦点回到按钮“版本”。恢复按钮 loading 防重入、非最新行筛选与冲突后刷新同样走查，最终截图均为修复后的状态。 | [关闭并回焦后的桌面列表](../evidence/v4.19.0-skill-desktop-list.png)、[确认弹窗](../evidence/v4.19.0-skill-desktop-confirm.png)、[live JSON](../evidence/v4.19.0-skill-restore-live.json) |
+| 手机布局与触控 | 真实 Chrome 390×844：页面 390 宽无外层溢出；四个版本行卡片位于视口宽度内，每个“恢复为新版本”99×44、下载 53×44、删除 53×44，页脚“关闭”57.48×44；历史正文在模态内滚动。嵌套确认标题与复制说明可读、完整处于视口、取消 57.48×44 与回复 108.42×44 均可用且未溢出。Escape 先只关确认并保留四条历史，再键盘 Enter 重开确认，确认后从历史 v2 追加 v5；最终五版顺序、最新标记与恢复按钮仅非最新行、API 摘要与 v5/v3 对应源 ZIP 字节逐项一致，种子内置技能未改变。最终截图已人工查看，移动端列表、历史、确认与恢复后布局清楚。 | [手机列表](../evidence/v4.19.0-skill-mobile-list.png)、[手机版本历史](../evidence/v4.19.0-skill-mobile-history.png)、[手机确认](../evidence/v4.19.0-skill-mobile-confirm.png)、[手机第二次恢复后](../evidence/v4.19.0-skill-mobile-restored.png) |
+| 九态 axe 可访问性 | 9 个真实状态全部 **violations: []**；passes / incomplete（仅 color-contrast 节点）为：桌面列表 37/1、版本历史 30/0、确认 30/1、恢复后 30/0、并发恢复后 30/1；手机列表 35/0、版本历史 31/1、确认 31/2、恢复后 31/1。**6 个状态有 incomplete，不能算通过**；不声称覆盖所有读屏器或全量 WCAG 认证。 | [live JSON](../evidence/v4.19.0-skill-restore-live.json)、[证据图库](./evidence-gallery.md)；真实 Chrome 1440×900 / 390×844 结果 |
+
+**范围与边界**：恢复复制一个尚存的历史版本，不原地改写版本号、不重新启用已停用技能、不恢复已经删除的版本、不删除或压缩旧快照、不执行跨工作区迁移。它不触发 Agent 配置、版本、归档或会话修改，不重写已记录消息/工具结果/模型调用，也不保证执行中的模型回合改用恢复内容。版本号与期望基版本只接受服务端规则的规范正整数字符串；错误优先级为技能存在性→入参→源版本存在→基版本相符→已是最新，另一并发恢复仅一个成功。无新表/迁移/依赖/环境变量/事件类型，复用既有 `skill_versions` 与技能下载路由。新增证据 10 份 = 9 PNG + 1 JSON（累计 262 个原始文件：147 PNG、52 JPEG、63 JSON；连同 README 共 263 个文件），见[证据目录](../evidence/README.md)。
+
+## 0. v4.18.0 从当前配置复制独立 Agent（历史）
 
 **本轮让已有智能体的可用配置可以安全派生为新角色，而不改变源或复制不可变历史。** 运行中与已归档卡的「更多操作」均有「复制智能体」；共享弹窗预填建议名并完整选中，编辑后校验、提交失败保留草稿，放弃有嵌套确认，关闭后焦点回到打开它的行菜单按钮。`POST /api/v1/cloud/agents/:id/duplicate` 在当前工作区事务中读取源**当前**配置，创建新的活动 Agent（id、v1、一条完整初始快照），只接受可选 `name`，其余覆盖字段忽略。副本适用于之后的新会话；源版本、旧会话与文件不变，副本独立演进。
 

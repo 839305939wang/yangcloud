@@ -55,6 +55,28 @@ export function appendSkillVersion(ws: string, skillId: string, pkg: SkillPackag
   });
 }
 
+export type RestoreSkillResult = { skill: SkillRow; version: SkillVersionRow; restored_from: string };
+
+/** Re-publish an immutable historical snapshot as a fresh latest version; history is append-only. */
+export function restoreSkillVersion(ws: string, skillId: string, sourceVersion: string, expectedLatest: unknown): RestoreSkillResult {
+  return tx(() => {
+    const skill = findSkill(ws, skillId);
+    if (!/^[1-9]\d*$/.test(sourceVersion)) throw new AppError(400, 'version 必须是服务端生成的数字版本号。', { type: 'invalid_request_error', code: 'invalid_skill_version' });
+    if (typeof expectedLatest !== 'string' || !/^[1-9]\d*$/.test(expectedLatest)) throw new AppError(400, 'expected_latest_version 必须是当前最新版本号。', { type: 'invalid_request_error', code: 'expected_latest_version_required' });
+    const source = get<SkillVersionRow>('SELECT * FROM skill_versions WHERE skill_id = ? AND workspace_id = ? AND version = ?', skill.id, ws, sourceVersion);
+    if (!source) throw new AppError(404, 'Skill 版本不存在。', { type: 'not_found_error', code: 'skill_version_not_found' });
+    if (expectedLatest !== skill.latest_version) throw new AppError(409, '技能最新版本已变化，请刷新版本历史后重试。', { type: 'conflict_error', code: 'skill_version_conflict' });
+    if (source.version === skill.latest_version) throw new AppError(409, '该版本已经是当前最新版本，无需恢复。', { type: 'conflict_error', code: 'skill_already_latest' });
+    const version = nextVersion(skillId); const id = rid('skillver'); const ts = now();
+    run('INSERT INTO skill_versions (id, workspace_id, skill_id, version, name, description, directory, content, content_size, content_sha256, archive, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
+      id, ws, skillId, version, source.name, source.description, source.directory, source.content, source.content_size, source.content_sha256, source.archive, ts);
+    const changed = run('UPDATE skills SET latest_version = ?, description = ?, content = ?, version = ?, updated_at = ? WHERE id = ? AND workspace_id = ? AND latest_version = ?',
+      version, source.description, source.content, version, ts, skillId, ws, expectedLatest);
+    if (changed.changes !== 1) throw new AppError(409, '技能最新版本已变化，请刷新版本历史后重试。', { type: 'conflict_error', code: 'skill_version_conflict' });
+    return { skill: findSkill(ws, skillId), version: get<SkillVersionRow>('SELECT * FROM skill_versions WHERE id = ?', id)!, restored_from: source.version };
+  });
+}
+
 export function deleteSkillVersion(ws: string, skillId: string, version: string): { id: string; type: string } {
   return tx(() => {
     const row = findSkillVersion(ws, skillId, version);

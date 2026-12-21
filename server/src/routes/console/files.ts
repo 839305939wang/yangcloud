@@ -11,7 +11,7 @@ import { hasActiveTerminal } from '../../terminal-service.ts';
 import { isWorkspaceDownloadWithinLimit, workspaceDownloadContentDisposition, WORKSPACE_DOWNLOAD_MAX_BYTES } from '../../workspace-download.ts';
 import { WORKSPACE_UPLOAD_MAX_BYTES, isWorkspaceUploadWithinLimit, uploadWorkspaceFile } from '../../workspace-upload.ts';
 import { moveWorkspaceFile } from '../../workspace-move.ts';
-import { FILE_HISTORY_MAX_BYTES, FILE_HISTORY_MAX_ENTRIES, FILE_HISTORY_MAX_FILE_BYTES, countWorkspaceFileHistory, listWorkspaceFileHistory } from '../../workspace-file-history.ts';
+import { FILE_HISTORY_MAX_BYTES, FILE_HISTORY_MAX_ENTRIES, FILE_HISTORY_MAX_FILE_BYTES, countWorkspaceFileHistory, listWorkspaceFileHistory, deleteWorkspaceFileHistory, clearWorkspaceFileHistory } from '../../workspace-file-history.ts';
 import { restoreWorkspaceFileHistory } from '../../workspace-file-recovery.ts';
 
 /** The Files console reads/writes the host mirror, which is only published at a turn/terminal boundary. */
@@ -59,6 +59,14 @@ router.post('/files/history/restore', (req, res) => {
   const b = B(req); if (typeof b.session_id !== 'string' || !b.session_id || typeof b.history_id !== 'string' || !b.history_id) throw err(400, '缺少 session_id 或 history_id。');
   findSession(b.session_id); assertWorkspaceMirrorIdle(b.session_id);
   const r = restoreWorkspaceFileHistory(b.session_id, b.history_id); res.json({ ...r, session_id: b.session_id });
+});
+router.delete('/files/history/:history_id', (req, res) => {
+  const sid = qs(req, 'session_id'); if (!sid) throw err(400, '缺少 session_id。'); findSession(sid);
+  const r = deleteWorkspaceFileHistory(sid, req.params.history_id); res.json({ deleted: true, ...r, session_id: sid });
+});
+router.delete('/files/history', (req, res) => {
+  const sid = qs(req, 'session_id'); if (!sid) throw err(400, '缺少 session_id。'); findSession(sid);
+  const r = clearWorkspaceFileHistory(sid); res.json({ ...r, session_id: sid });
 });
 router.get('/files/read', (req, res) => {
   const sid = qs(req, 'session_id'); const fp = qs(req, 'path'); if (!sid || !fp) throw err(400, '缺少 session_id 或 path。'); findSession(sid); assertWorkspaceMirrorIdle(sid);

@@ -1,12 +1,30 @@
 # 证据图库
 
-> 2026-12-22 · v4.27.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-22 · v4.28.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **321 件原始证据 = 196 PNG + 52 JPEG + 73 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **332 件原始证据 = 206 PNG + 52 JPEG + 74 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.27.0 工作区文件恢复点（当前，9 PNG + 1 JSON）
+## v4.28.0 恢复点定向清理与全清（当前，10 PNG + 1 JSON）
+
+恢复点列表现在可逐条永久删除私有旧副本或清空当前会话的所有恢复点；只删 blob 与元数据，不碰实时文件、编辑器草稿、已恢复副本或其它会话。真实 Chrome 159.0.8154.110 对已认证本机服务与自写 `v428-qa/` 夹具，1440×900 / 390×844 完成 **42/42 checks**、12 次历史 API 响应符合（7 列表、2 单删、3 全清含一次注入故障的预期500），意外浏览器错误 0；真实挂起删除验证互斥/守卫，故障后重读实际剩余与重试；手机真实上传两旧版后依次删除/清空且实时字节保留。10 个 axe 状态自动违规为空，其中7个各余1条 color-contrast incomplete（未清、**不当通过**）。未调用模型，原始含 ID 的响应不归档。见 [ADR-0052](../decisions/0052-recovery-point-cleanup.md)、[清理架构](../architecture/workspace-file-history-cleanup.md)与[验收报告](./acceptance-report.md)。
+
+| 证据 | 实际观测与边界 |
+|---|---|
+| [v4.28.0-cleanup-live.json · 脱敏摘要](../evidence/v4.28.0-cleanup-live.json) | 42/42 checks、12 次历史响应（7 列表、2 单删、3 全清：预期 500,200,200）、注入目录故障与重试、字节/摘要/几何及 10 axe 状态；无会话 ID、Cookie、URL query 或原始页面。 |
+| [v4.28.0-cleanup-desktop-list.png · 桌面恢复点列表](../evidence/v4.28.0-cleanup-desktop-list.png) | 1440×900：摘要共 6 条，每行恢复副本/删除，标题处可清除全部；两页分页、保留上限及永久删除说明清晰。 |
+| [v4.28.0-cleanup-desktop-delete-confirm.png · 单删危险确认](../evidence/v4.28.0-cleanup-desktop-delete-confirm.png) | 页内确认说明将永久删除该旧副本及无法再从此恢复，同时明示不影响实时文件/已恢复副本，取消与红色确认均可读。 |
+| [v4.28.0-cleanup-desktop-deleted.png · 单条删除成功](../evidence/v4.28.0-cleanup-desktop-deleted.png) | 真实 DELETE 200 后回执路径/移除 51 B，真实列表剩 5 条，已删 ID 恢复 404，实时文件和恢复副本不动。 |
+| [v4.28.0-cleanup-desktop-clear-confirm.png · 全清危险确认](../evidence/v4.28.0-cleanup-desktop-clear-confirm.png) | 明确将永久删除当前会话全部 5 个恢复点，并区分当前文件、未保存草稿和已恢复副本不受影响。 |
+| [v4.28.0-cleanup-desktop-partial-error.png · 注入存储故障的部分失败](../evidence/v4.28.0-cleanup-desktop-partial-error.png) | 最新 blob 路径被目录占用：全清返回 500，旧四条已物理删除，最新一条保留；重新列取显示实际剩余及可见 error，焦点回到可重试的“清除全部”。 |
+| [v4.28.0-cleanup-desktop-cleared.png · 修复后清空](../evidence/v4.28.0-cleanup-desktop-cleared.png) | 修复目录并重试 200，回执移除 56 B、恢复点 0、显示空态并隐藏清除全部/分页，没有假报全部成功。 |
+| [v4.28.0-cleanup-mobile-list.png · 手机恢复点列表](../evidence/v4.28.0-cleanup-mobile-list.png) | 390×844：自写两份旧版本和已恢复副本；恢复/删除按钮线框清晰、无外层溢出，保留真实手机触控布局。 |
+| [v4.28.0-cleanup-mobile-delete-confirm.png · 手机单删确认](../evidence/v4.28.0-cleanup-mobile-delete-confirm.png) | 手机弹窗说明文件名、64 B 的旧版本与不可再恢复；取消/永久删除按钮高度 44，不超出 390 px。 |
+| [v4.28.0-cleanup-mobile-deleted.png · 手机删除回执](../evidence/v4.28.0-cleanup-mobile-deleted.png) | 删除 M1 后绿色回执完整换行在 328 px 内，剩 M0 一条及“清除全部”；实时 M2 不改变，删除与恢复按钮仍可触控。 |
+| [v4.28.0-cleanup-mobile-cleared.png · 手机清空成功](../evidence/v4.28.0-cleanup-mobile-cleared.png) | 清空 M0 后回执移除 57 B，0 条空态居中可读，手机视图无外层溢出，实时文件仍在。 |
+
+## v4.27.0 工作区文件恢复点（历史，9 PNG + 1 JSON）
 
 Files 在保存、删除、显式覆盖上传/移动和运行时写回前捕获旧普通文件；默认每会话 20 条/64 MiB，单文件旧内容最多 32 MiB，存储失败拒绝破坏。恢复点只读分页，恢复先校验长度/摘要再独占创建带 `.recovered-<后缀>` 的新文件，不覆盖实时内容。真实 Chrome 159.0.8154.110 在本机已认证服务、自建 QA 会话的自写文件上走查 1440×900/390×844：**26/26 checks**、**16 次历史 API 全 200**（10 列表、6 恢复）、意外浏览器错误 0，6 个副本字节和 mode 实际核对；未调用模型、未触碰生产文件。最终 **247 项通过**、**156 模块 / 156 节点 / 0 环 / 0 违规**、Vite **1926 modules**。9 个 axe 状态 violations 全为空，4 个各余 1 条 color-contrast incomplete（桌面恢复文本、桌面脏稿确认、手机列表、手机脏稿确认），未清除、**不当通过**，不是完整 WCAG/读屏认证。本轮修复失败提示聚焦被裁与手机页头溢出后重测。原始响应/URL 含会话 ID，不公开；下方 9 张只显示自写 `v427-qa/` 夹具，1 份 JSON 已脱敏。详见[验收报告](./acceptance-report.md)、[ADR-0051](../decisions/0051-workspace-file-history.md)与[恢复点架构](../architecture/workspace-file-history.md)。
 

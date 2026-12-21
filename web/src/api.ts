@@ -71,6 +71,14 @@ export function getConsoleFileHistory(sessionId: string, page: number, pageSize:
 export function restoreConsoleFileHistory(sessionId: string, historyId: string): Promise<ConsoleFileHistoryRestoreResult> {
   return consoleApi<ConsoleFileHistoryRestoreResult>('/files/history/restore', { method: 'POST', body: { session_id: sessionId, history_id: historyId } });
 }
+export type ConsoleFileHistoryDeleteResult = { deleted: true; history_id: string; removed_bytes: number; session_id: string };
+export type ConsoleFileHistoryClearResult = { deleted_count: number; removed_bytes: number; session_id: string };
+export function deleteConsoleFileHistory(sessionId: string, historyId: string): Promise<ConsoleFileHistoryDeleteResult> {
+  return consoleApi<ConsoleFileHistoryDeleteResult>('/files/history/' + encodeURIComponent(historyId) + '?session_id=' + encodeURIComponent(sessionId), { method: 'DELETE' });
+}
+export function clearConsoleFileHistory(sessionId: string): Promise<ConsoleFileHistoryClearResult> {
+  return consoleApi<ConsoleFileHistoryClearResult>('/files/history?session_id=' + encodeURIComponent(sessionId), { method: 'DELETE' });
+}
 
 export type ConsoleDownloadResult = { filename: string; bytes: number; items: number | null };
 

@@ -121,3 +121,37 @@ export function readWorkspaceFileHistory(sessionId: string, id: unknown): { entr
   if (content.length !== entry.size || digest(content) !== entry.sha256) throw new AppError(500, '这个恢复副本的校验失败，未执行恢复。', { type: 'api_error', code: 'file_history_damaged' });
   return { entry, content };
 }
+
+function cleanupError(): AppError { return new AppError(500, '未能删除恢复点的存储内容，清理没有全部完成。请检查服务器存储后重新打开恢复点列表。', { type: 'api_error', code: 'file_history_cleanup_failed' }); }
+
+/** Remove one stored snapshot before hiding its metadata. Missing bytes can be cleaned up too. */
+function removeSnapshot(sessionId: string, row: { id: string; size: number }): void {
+  const blob = historyFile(sessionId, row.id);
+  try { fs.unlinkSync(blob); }
+  catch (cause: any) { if (cause?.code !== 'ENOENT' && cause?.code !== 'ENOTDIR') throw cleanupError(); }
+  try {
+    const result = run('DELETE FROM workspace_file_history WHERE id=? AND session_id=?', row.id, sessionId);
+    if (result.changes !== 1) throw cleanupError();
+  } catch (cause) { if (cause instanceof AppError) throw cause; throw cleanupError(); }
+  try { fs.rmdirSync(path.dirname(blob)); } catch { /* still has other snapshots or is already absent */ }
+}
+
+/** Manually discard one snapshot. Never touches workspace files or other sessions. */
+export function deleteWorkspaceFileHistory(sessionId: string, id: unknown): { history_id: string; removed_bytes: number } {
+  if (typeof id !== 'string' || !HISTORY_ID_RE.test(id)) throw new AppError(404, '找不到这个恢复副本。', { type: 'not_found_error', code: 'file_history_not_found' });
+  const row = get<{ id: string; size: number }>('SELECT id,size FROM workspace_file_history WHERE id=? AND session_id=?', id, sessionId);
+  if (!row) throw new AppError(404, '找不到这个恢复副本。', { type: 'not_found_error', code: 'file_history_not_found' });
+  removeSnapshot(sessionId, row);
+  return { history_id: row.id, removed_bytes: row.size };
+}
+
+/** Clear all of this session's snapshots in oldest-first order. Repeating an empty clear is a no-op. */
+export function clearWorkspaceFileHistory(sessionId: string): { deleted_count: number; removed_bytes: number } {
+  const rows = all<{ id: string; size: number }>('SELECT id,size FROM workspace_file_history WHERE session_id=? ORDER BY created_at ASC, rowid ASC', sessionId);
+  let deletedCount = 0; let removedBytes = 0;
+  for (const row of rows) {
+    removeSnapshot(sessionId, row);
+    deletedCount++; removedBytes += row.size;
+  }
+  return { deleted_count: deletedCount, removed_bytes: removedBytes };
+}

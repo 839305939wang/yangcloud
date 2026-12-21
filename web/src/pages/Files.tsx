@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, ChevronRight, Download, FileText, Folder, FolderOpen, HardDrive, History, Pencil, Plus, RefreshCw, RotateCcw, Save, Trash2, Upload } from 'lucide-react';
-import { cloudApi, consoleApi, deleteConsoleFile, downloadConsoleFile, errorMessage, getConsoleFileHistory, moveConsoleFile, restoreConsoleFileHistory, uploadConsoleFile, writeConsoleFile } from '../api';
+import { cloudApi, consoleApi, clearConsoleFileHistory, deleteConsoleFile, deleteConsoleFileHistory, downloadConsoleFile, errorMessage, getConsoleFileHistory, moveConsoleFile, restoreConsoleFileHistory, uploadConsoleFile, writeConsoleFile } from '../api';
 import type { ConsoleFileHistoryEntry, ConsoleFileHistoryReason, ConsoleFileHistoryResponse } from '../api';
 import type { FileEntry, PageResponse, Session } from '../types';
 import { Button, ConfirmModal, EmptyState, Field, Modal, PageHeader, Pagination, Pill, Select, cx, useDebouncedValue, usePagedQuery } from '../components';
@@ -56,7 +56,11 @@ export default function FilesPage() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [historyError, setHistoryError] = useState('');
   const [historyRestoringId, setHistoryRestoringId] = useState<string | null>(null);
+  const [historyCleaning, setHistoryCleaning] = useState(false);
+  const [historyCleanupTarget, setHistoryCleanupTarget] = useState<{ kind: 'one'; entry: ConsoleFileHistoryEntry } | { kind: 'all'; count: number } | null>(null);
+  const [historyNotice, setHistoryNotice] = useState('');
   const historyErrorRef = useRef<HTMLDivElement>(null);
+  const historyNoticeRef = useRef<HTMLDivElement>(null);
   const selectedPathRef = useRef(selectedPath);
   selectedPathRef.current = selectedPath;
   const [newOpen, setNewOpen] = useState(false);
@@ -98,7 +102,7 @@ export default function FilesPage() {
     if (!sessionParam || !sessions.some(s => s.id === sessionParam)) { const next = new URLSearchParams(searchParams); next.set('session', sessions[0].id); setSearchParams(next, { replace: true }); }
   }, [sessionsLoaded, sessions, sessionParam, searchParams, setSearchParams]);
 
-  useEffect(() => { setSelectedPath(''); setFile(null); setFilter(''); setHistoryOpen(false); setHistoryError(''); setHistoryRestoringId(null); filesPaged.setPage(1); }, [sessionParam]);
+  useEffect(() => { setSelectedPath(''); setFile(null); setFilter(''); setHistoryOpen(false); setHistoryError(''); setHistoryRestoringId(null); setHistoryCleaning(false); setHistoryCleanupTarget(null); setHistoryNotice(''); filesPaged.setPage(1); }, [sessionParam]);
 
   useEffect(() => {
     if (!sessionParam || !selectedPath) { setFile(null); setEditorValue(''); setFileError(''); setFileConflict(null); return; }
@@ -109,6 +113,7 @@ export default function FilesPage() {
 
   useEffect(() => { if (fileConflict) conflictRef.current?.focus({ preventScroll: true }); }, [fileConflict]);
   useEffect(() => { if (historyAlert && historyOpen) historyErrorRef.current?.focus(); }, [historyAlert, historyOpen]);
+  useEffect(() => { if (historyNotice && !historyCleaning && historyOpen) historyNoticeRef.current?.focus({ preventScroll: true }); }, [historyNotice, historyCleaning, historyOpen]);
 
   const dirty = !!file && editorValue !== file.content;
   const readOnly = !!file && (file.binary || file.truncated);
@@ -134,9 +139,9 @@ export default function FilesPage() {
   function beginMove(): void { if (!file) return; setMoveFrom(file.path); setMoveTo(file.path); setMoveError(''); setMoveConflict(false); setFileNotice(''); setDownloadNotice(''); setMoveOpen(true); }
   function openMove(): void { if (!file || saving || downloading || moving) return; if (dirty) { setPendingSwitch({ kind: 'move' }); return; } beginMove(); }
   function closeMove(): void { if (moving) return; setMoveOpen(false); setMoveError(''); setMoveConflict(false); }
-  function openHistory(): void { if (!sessionParam || saving || downloading || creating || deleting || moving || uploading || reloading || historyRestoringId) return; setHistoryError(''); historyPaged.setPage(1); setHistoryOpen(true); }
-  function closeHistory(): void { if (historyRestoringId) return; setHistoryOpen(false); setHistoryError(''); }
-  function requestRestoreHistory(entry: ConsoleFileHistoryEntry): void { if (!sessionParam || historyRestoringId || historyPaged.loading || saving || downloading || creating || deleting || moving || uploading || reloading) return; setHistoryError(''); if (dirty) { setPendingSwitch({ kind: 'history', entry }); return; } void restoreHistoryNow(entry); }
+  function openHistory(): void { if (!sessionParam || saving || downloading || creating || deleting || moving || uploading || reloading || historyRestoringId || historyCleaning) return; setHistoryError(''); setHistoryNotice(''); setHistoryCleanupTarget(null); historyPaged.setPage(1); setHistoryOpen(true); }
+  function closeHistory(): void { if (historyRestoringId || historyCleaning) return; setHistoryOpen(false); setHistoryError(''); setHistoryNotice(''); setHistoryCleanupTarget(null); }
+  function requestRestoreHistory(entry: ConsoleFileHistoryEntry): void { if (!sessionParam || historyRestoringId || historyCleaning || historyCleanupTarget || historyPaged.loading || saving || downloading || creating || deleting || moving || uploading || reloading) return; setHistoryError(''); setHistoryNotice(''); if (dirty) { setPendingSwitch({ kind: 'history', entry }); return; } void restoreHistoryNow(entry); }
   async function restoreHistoryNow(entry: ConsoleFileHistoryEntry): Promise<void> {
     if (!sessionParam || historyRestoringId) return;
     setHistoryRestoringId(entry.id); setHistoryError('');
@@ -146,6 +151,33 @@ export default function FilesPage() {
       setFileNotice('已从恢复点创建副本 ' + result.path + '（' + fileSize(result.size) + '）'); setDownloadNotice(''); setFileError(''); setFileConflict(null); setEpoch(e => e + 1); setSelectedPath(result.path);
     } catch (e) { setHistoryError(errorMessage(e)); }
     finally { setHistoryRestoringId(null); }
+  }
+  function requestDeleteHistory(entry: ConsoleFileHistoryEntry): void {
+    if (!sessionParam || historyCleaning || historyRestoringId || historyPaged.loading) return;
+    setHistoryError(''); setHistoryNotice(''); setHistoryCleanupTarget({ kind: 'one', entry });
+  }
+  function requestClearHistory(): void {
+    if (!sessionParam || historyCleaning || historyRestoringId || historyPaged.loading) return;
+    const count = historyPaged.pagination?.total ?? 0; if (count <= 0) return;
+    setHistoryError(''); setHistoryNotice(''); setHistoryCleanupTarget({ kind: 'all', count });
+  }
+  function cancelHistoryCleanup(): void { if (!historyCleaning) setHistoryCleanupTarget(null); }
+  async function confirmHistoryCleanup(): Promise<void> {
+    if (!sessionParam || historyCleaning || historyRestoringId || !historyCleanupTarget) return;
+    const target = historyCleanupTarget; setHistoryCleaning(true); setHistoryError('');
+    try {
+      if (target.kind === 'one') {
+        const result = await deleteConsoleFileHistory(sessionParam, target.entry.id);
+        setHistoryNotice('已清理恢复点 ' + target.entry.path + '，移除 ' + fileSize(result.removed_bytes) + ' 的副本数据。');
+      } else {
+        const result = await clearConsoleFileHistory(sessionParam);
+        setHistoryNotice('已清理 ' + result.deleted_count + ' 个恢复点，移除 ' + fileSize(result.removed_bytes) + ' 的副本数据。');
+      }
+      setHistoryCleanupTarget(null); historyPaged.reload();
+    } catch (e) {
+      // A clear-all may have made progress before a storage error. Always re-read the actual remainder.
+      setHistoryCleanupTarget(null); setHistoryError(errorMessage(e)); historyPaged.reload();
+    } finally { setHistoryCleaning(false); }
   }
   function changeMoveTo(value: string): void { setMoveTo(value); setMoveError(''); setMoveConflict(false); }
   function closeUpload(): void { if (uploading) return; setUploadOpen(false); setUploadFile(null); setUploadError(''); setUploadConflict(false); }
@@ -348,12 +380,16 @@ export default function FilesPage() {
           <p className="workspace-upload-note">移动只改变文件在工作区内的路径，不会修改内容。活跃终端正在使用工作区时不能移动；操作完成后，旧路径不再指向这个文件。</p>
         </div>
       </Modal>
-      <Modal open={historyOpen} onClose={closeHistory} size="lg" title="文件恢复点" subtitle={'浏览 ' + (currentSession?.title || '当前会话') + ' 自动保留的修改前版本。'} closeGuard={historyRestoringId ? { title: '正在创建恢复副本', description: '服务端正在校验快照并写入新文件，请等待这次恢复完成。', confirmLabel: '继续等待' } : undefined} footer={requestClose => <Button variant="ghost" disabled={!!historyRestoringId} onClick={() => requestClose()}>关闭</Button>}>
+      <Modal open={historyOpen} onClose={closeHistory} size="lg" title="文件恢复点" subtitle={'浏览 ' + (currentSession?.title || '当前会话') + ' 自动保留的修改前版本。'} closeGuard={historyRestoringId ? { title: '正在创建恢复副本', description: '服务端正在校验快照并写入新文件，请等待这次恢复完成。', confirmLabel: '继续等待' } : historyCleaning ? { title: '正在清理恢复点', description: '正在永久删除所选恢复点及其存储副本，请等待这次清理完成。', confirmLabel: '继续等待' } : undefined} footer={requestClose => <Button variant="ghost" disabled={!!historyRestoringId || historyCleaning} onClick={() => requestClose()}>关闭</Button>}>
         <div className="file-history">
           <p className="file-history-intro">在保存、覆盖上传、覆盖移动、删除已有文件或智能体写回前，系统会先保留被替换或删除的旧内容；如果恢复点暂时无法写入，原文件不会被改动。未保存的草稿不包含在内，这里也不是完整备份。</p>
+          {historyNotice ? <div ref={historyNoticeRef} className="notice notice-success file-history-notice" role="status" tabIndex={-1}><CheckCircle2 size={15} aria-hidden="true" /><span>{historyNotice}</span></div> : null}
           {historyAlert ? <div ref={historyErrorRef} className="form-error file-history-error" role="alert" tabIndex={-1}><AlertCircle size={15} aria-hidden="true" /> <span>{historyAlert}</span></div> : null}
           {historyLoading ? <div className="file-history-loading-block"><span className="spinner" aria-hidden="true" /> 正在读取恢复点…</div> : !historyPaged.response && historyPaged.error ? null : <>
-            <div className="file-history-summary"><span>共 <strong>{historyPaged.pagination?.total ?? 0}</strong> 个恢复点</span>{historyPaged.loading ? <span className="file-history-refreshing" role="status"><span className="spinner" aria-hidden="true" /> 正在更新…</span> : null}</div>
+            <div className="file-history-summary">
+              <div className="file-history-summary-state"><span>共 <strong>{historyPaged.pagination?.total ?? 0}</strong> 个恢复点</span>{historyPaged.loading ? <span className="file-history-refreshing" role="status"><span className="spinner" aria-hidden="true" /> 正在更新…</span> : null}</div>
+              {(historyPaged.pagination?.total ?? 0) > 0 ? <Button variant="ghost" size="sm" className="file-history-clear" disabled={historyPaged.loading || !!historyRestoringId || historyCleaning} onClick={requestClearHistory} aria-label="清除全部恢复点" title="永久删除当前会话的全部恢复点"><Trash2 size={14} aria-hidden="true" /> 清除全部</Button> : null}
+            </div>
             {historyEntries.length === 0 ? <div className="file-history-empty"><span className="file-history-empty-icon" aria-hidden="true"><History size={24} /></span><strong>还没有可恢复的历史版本</strong><p>替换或删除已有文件时，系统会先保留一份修改前副本。之后可以在这里把某个旧版本恢复为一份新文件。</p></div> : <>
               <ul className={cx('file-history-list', historyPaged.loading && 'is-loading')} aria-busy={historyPaged.loading}>
                 {historyEntries.map(entry => { const meta = HISTORY_REASON_META[entry.reason] || { label: entry.reason, tone: 'slate' as const }; return (
@@ -363,7 +399,10 @@ export default function FilesPage() {
                       <code className="file-history-path">{entry.path}</code>
                       <div className="file-history-meta"><span>{fileSize(entry.size)}</span><span aria-hidden="true">·</span><span title={entry.sha256}>sha256 {entry.sha256.slice(0, 12)}…</span></div>
                     </div>
-                    <Button variant="outline" size="sm" loading={historyRestoringId === entry.id} disabled={!!historyRestoringId || historyPaged.loading} onClick={() => requestRestoreHistory(entry)} title="创建一份新副本，不会覆盖现有文件" aria-label={'从恢复点创建副本：' + entry.path}><RotateCcw size={14} aria-hidden="true" /> 恢复副本</Button>
+                    <div className="file-history-actions">
+                      <Button variant="outline" size="sm" loading={historyRestoringId === entry.id} disabled={!!historyRestoringId || historyCleaning || !!historyCleanupTarget || historyPaged.loading} onClick={() => requestRestoreHistory(entry)} title="创建一份新副本，不会覆盖现有文件" aria-label={'从恢复点创建副本：' + entry.path}><RotateCcw size={14} aria-hidden="true" /> 恢复副本</Button>
+                      <Button variant="ghost" size="sm" className="file-history-delete" disabled={!!historyRestoringId || historyCleaning || !!historyCleanupTarget || historyPaged.loading} onClick={() => requestDeleteHistory(entry)} title="永久删除这个恢复点，不会影响工作区文件" aria-label={'删除恢复点：' + entry.path}><Trash2 size={14} aria-hidden="true" /> 删除</Button>
+                    </div>
                   </li>
                 ); })}
               </ul>
@@ -373,6 +412,7 @@ export default function FilesPage() {
           <p className="file-history-note">恢复只会创建一份新文件，不会覆盖或删除现有内容。副本优先放在原内容所在目录；该目录不可用时放入工作区的 recovered/。{historyRetention ? <> 每个会话最多保留 <strong>{historyRetention.max_entries}</strong> 个恢复点，合计不超过 <strong>{capacitySize(historyRetention.max_bytes)}</strong>；修改前大于 <strong>{capacitySize(historyRetention.max_file_bytes)}</strong> 的文件不保留。达到上限时会先清理较旧记录。</> : null}</p>
         </div>
       </Modal>
+      <ConfirmModal open={!!historyCleanupTarget} onClose={cancelHistoryCleanup} onConfirm={() => void confirmHistoryCleanup()} title={historyCleanupTarget?.kind === 'all' ? '清除全部恢复点？' : '删除这个恢复点？'} description={historyCleanupTarget?.kind === 'one' ? <span>将永久删除恢复点 <b>{historyCleanupTarget.entry.path}</b>（{fileSize(historyCleanupTarget.entry.size)}，{timeAgo(historyCleanupTarget.entry.created_at)}）的旧内容快照。删除后无法再从此恢复点创建副本，也不会影响工作区里的当前文件或已经恢复的副本。</span> : <span>将永久删除当前会话的全部 <b>{historyCleanupTarget?.count ?? 0}</b> 个恢复点，之后无法再恢复它们。工作区里的当前文件、未保存的草稿与已经恢复的副本不受影响。</span>} confirmLabel={historyCleanupTarget?.kind === 'all' ? '清除全部恢复点' : '永久删除恢复点'} danger loading={historyCleaning} />
       <ConfirmModal open={reloadConfirmOpen} onClose={() => setReloadConfirmOpen(false)} onConfirm={() => { setReloadConfirmOpen(false); void reloadLatestFile(); }} title="载入最新内容并丢弃本地草稿？" description={<span>将重新读取 <b>{file?.path}</b> 的最新内容并替换编辑器里尚未保存的草稿。这些本地修改会丢失，且无法恢复。</span>} confirmLabel="放弃草稿并载入" danger />
       <ConfirmModal open={overwriteConfirmOpen} onClose={() => { if (!saving) setOverwriteConfirmOpen(false); }} onConfirm={() => void saveFile(true)} title="覆盖磁盘上的最新内容？" description={<span>会用编辑器里的当前草稿完整替换 <b>{file?.path}</b> 的最新版本。其他操作在这段时间写入的内容将被覆盖，且无法恢复。</span>} confirmLabel="覆盖并保存" danger loading={saving} />
       <ConfirmModal open={refreshConfirmOpen} onClose={() => setRefreshConfirmOpen(false)} onConfirm={() => { setRefreshConfirmOpen(false); refreshNow(); }} title="放弃修改并刷新工作区？" description="刷新会载入磁盘上的最新内容，当前编辑器中尚未保存的修改会丢失，且无法恢复。" confirmLabel="放弃修改并刷新" danger />

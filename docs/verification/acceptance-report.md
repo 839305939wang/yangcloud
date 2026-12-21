@@ -1,9 +1,23 @@
 
-# 验收报告：v4.27.0 工作区文件恢复点 + v4.26.0 及更早历史记录
+# 验收报告：v4.28.0 恢复点清理 + v4.27.0 及更早历史记录
 
-> 最新事实：2026-12-22（Asia/Shanghai；live capturedAt 为 UTC 2026-12-21）· YangCloud **v4.27.0** · [文档中心](../README.md) · [ADR-0051](../decisions/0051-workspace-file-history.md) · [恢复点架构](../architecture/workspace-file-history.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.27.0 工作区文件恢复点；v4.26.0 乐观并发与 v4.25.0 文件移动与加载焦点恢复、v4.24.0 文件上传、v4.23.0 完整下载、v4.22.0 会话文字搜索及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
+> 最新事实：2026-12-22（Asia/Shanghai；live capturedAt 为 UTC 2026-12-21）· YangCloud **v4.28.0** · [文档中心](../README.md) · [ADR-0052](../decisions/0052-recovery-point-cleanup.md) · [清理架构](../architecture/workspace-file-history-cleanup.md) · [恢复点基线](./acceptance-report.md#01-v4270-工作区文件的有限恢复点历史) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.28.0 恢复点清理；v4.27.0 工作区文件恢复点、v4.26.0 乐观并发与 v4.25.0 文件移动与加载焦点恢复、v4.24.0 文件上传、v4.23.0 完整下载、v4.22.0 会话文字搜索及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.27.0 工作区文件的有限恢复点（当前）
+## 0. v4.28.0 恢复点的手动定向清理（当前）
+
+v4.27.0 已保存有限、会自动淘汰的旧版本副本，但用户只能等待淘汰。v4.28.0 为当前工作区会话的恢复点清单加入逐条**永久删除**及**清除全部**。这只移除 `data/file-history/<session>/<id>.bin` 私有 blob 与 `workspace_file_history` 元数据；不删除或修改实时工作区文件、未保存编辑器草稿、已经恢复出来的普通副本、其它会话或既有保留策略。没有撤销/回收站，不提供跨会话批量或管理员全盘清空，也不等于磁盘安全擦除。
+
+新增 `DELETE /api/console/files/history/:history_id?session_id=…` 返回 `{deleted:true,history_id,removed_bytes,session_id}`；重复/未知/非本会话/畸形 ID 返回 404 `file_history_not_found`。新增 `DELETE /api/console/files/history?session_id=…` 删除调用时该会话现有全部条目，返回 `{deleted_count,removed_bytes,session_id}`；已空再清是幂等 200/零值。两者需登录、工作区归属与同源写校验；清理不写工作区镜像，所以不设活跃终端守卫。单条先删 blob 后删元数据：blob 缺失可顺手清孤立行，目录占用等存储故障返回 500 `api_error` / `file_history_cleanup_failed` 并保留该项。全清从旧到新逐项执行，某条失败就返回错误；较旧项已经删除不回滚。响应明确实际计数，不返回旧内容。代码见 [清理实现](../../server/src/workspace-file-history.ts)、[路由](../../server/src/routes/console/files.ts)与 [ADR-0052](../decisions/0052-recovery-point-cleanup.md)。
+
+Files“恢复点”弹窗中每行有“删除”，仅清单非空时显示摘要旁的“清除全部”；触发后先用共享危险确认写明对象、永久后果及不影响哪些内容。请求中禁用互斥的恢复/删除/清空动作并显示加载，Escape/关闭被嵌套“正在清理恢复点”守卫拦住，可取消或继续等待。成功保留弹窗并显示可聚焦 `role=status` 回执（单条为已清理恢复点、路径与移除字节；全清为条数与字节），重新读取当前页并最终显示已空态；失败关闭确认层，重新读取服务器真实剩余数，显示可见 `role=alert` 错误，焦点回仍存在的“清除全部”重试入口。浏览与清理均不改编辑器或草稿。
+
+**自动验证：** [workspace-file-history.test.ts](../../tests/workspace-file-history.test.ts) 从 8 项扩到 **12 项通过**。新增四类覆盖：单条只清本快照并保留实时文件/已恢复副本/其它会话，重复删及删后恢复 404；全清包括另一会话隔离、清空幂等；匿名/跨源/外租户/非法或缺失标识无副作用；缺失 blob 可修复、目录故障返回稳定 500 并保留可重试项，部分全清后修复能精确继续。最终全量 `pnpm verify` **exit 0 / 251 passed**（v4.27 的 247 + 4）、严格 TS、架构 **156 模块 / 156 节点 / 0 本地环 / 0 分层违规**、Vite **1926 modules / built 1.61s**；资产 `index-B2DhuNc2.css` 266.73 kB（gzip 52.30）、`index--B-dSSK5.js` 993.03 kB（296.25）、`TerminalPanel-6GBZ9nXN.css` 5.24/1.92、`TerminalPanel-Z6Gm0pb7.js` 344.46/88.82，只有既有 >500 kB chunk 警告。完整门槛与 JSON 见 [验证报告](../history/validation-report.md)。
+
+**真实浏览器：** Chrome 159.0.8154.110 对本机已认证 v4.28.0 与自建真实 QA 会话，1440×900 / 390×844 **42/42 checks**；不调用模型、不改产品数据。12 次历史响应 = 7 次列表 200、2 次单删 200、1 次注入故障的预期 500 和 2 次修复后的全清 200；恰 1 条预期 500 网络日志，意外错误为空。真实注入：把最新 blob 原路径换成目录后，全清实际删掉较旧 4 条而保留最新 1 条；UI 显示“没有全部完成”的可见 alert、焦点回到重试入口、重新列取显示实际 1 条；修复目录后重试成功，显示“已清理 1 个恢复点，移除 56 B 的副本数据。”并出现空态。单删 B1 后回执、剩余 5 条、被删 ID 恢复 404，实时 A/B 与基线恢复副本哈希不变。挂起真实 DELETE 验证按钮/守卫，释放后完成；手机从真实上传两旧版 M0/M1 加实时 M2，删 M1（移除 64 B）剩 1 再清空（移除 57 B），回执在 328 px 卡片内换行，恢复按钮/删除各 147×44、清除全部 328×44，页面无外层溢出，实时文件字节保持。
+
+**可访问性与归档：** 10 个 axe 状态（桌面列表、单删确认、单删回执、全清确认、故障重读、清空态；手机列表/单删确认/单删回执/清空态）自动违规均为空；其中 7 个各余 1 条 `color-contrast` incomplete，3 个干净；未人工清除的不计通过，不是 WCAG 认证。归档 **10 PNG + 1 脱敏 JSON** = `docs/evidence/v4.28.0-cleanup-*`；只展示自写 `v428-qa/` 夹具，原始含会话 ID 的响应与本地调试不公开。观测见 [脱敏摘要](../evidence/v4.28.0-cleanup-live.json)与[证据图库](./evidence-gallery.md)。未验证真实坏盘/权限矩阵、多进程清理、撤销、安全擦除或备份恢复。
+
+## 0.1 v4.27.0 工作区文件的有限恢复点（历史）
 
 v4.26.0 防止旧草稿覆盖新版，但显式覆盖与删除仍让旧内容消失。v4.27.0 在保存、删除、显式覆盖上传、覆盖移动与运行时写回**提交前**保留被替换的旧普通文件：真实原始字节、权限低位、相对路径、大小、SHA-256、原因与 UTC 时间。元数据存 SQLite `workspace_file_history`，blob 在 `data/file-history/<session>/`，与工作区目录隔离，不进入文件树、搜索或模型上下文。存储不可用时破坏性操作返回 500 `file_history_unavailable` 且原文件不改；快照保存成功而后续操作失败可留下未使用恢复点，清理失败只记录，不回撤原操作。
 

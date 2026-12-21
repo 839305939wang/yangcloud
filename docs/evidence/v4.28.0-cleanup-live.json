@@ -1,0 +1,1494 @@
+{
+  "format": "yangcloud.test-evidence-summary/version1",
+  "productVersion": "4.28.0",
+  "capturedAt": "2026-12-21T20:40:59.001Z",
+  "startedAt": "2026-12-21T20:40:31.431Z",
+  "source": {
+    "browser": "Chrome/159.0.8154.110",
+    "protocol": "Chrome DevTools Protocol",
+    "target": "已认证的本机真实 YangCloud 服务",
+    "viewport": [
+      "1440x900",
+      "390x844"
+    ]
+  },
+  "privacy": {
+    "containsSessionIds": false,
+    "containsCookies": false,
+    "containsRawPageText": false,
+    "scope": "仅本轮自建验收会话中的自有测试文件与界面观测；隐去 session_id、恢复点 ID、认证 cookie、原始 URL 与完整页面文本。原始记录仅留本地。"
+  },
+  "summary": {
+    "checks": 42,
+    "passed": 42,
+    "failed": 0,
+    "screenshots": 10,
+    "historyResponses": 12,
+    "listResponses": 7,
+    "deleteOneResponses": 2,
+    "clearResponses": 3,
+    "restoreResponses": 0,
+    "axeStates": 10,
+    "axeAutomatedViolations": 0,
+    "axeStatesWithIncomplete": 7
+  },
+  "checks": {
+    "workspace.fixtureStartsIntactWithSixOwnedSnapshots": true,
+    "desktop.fixtureAndVersionVisible": true,
+    "workspace.sixSnapshotBlobsExistBeforeCleanup": true,
+    "desktop.historyShowsScopedCleanupControlsBesideRestore": true,
+    "desktop.noCleanupButtonOverflowAndSingleCloseControl": true,
+    "desktop.deleteConfirmationExplainsPermanentLossAndFocusesSafeCancel": true,
+    "desktop.escapeCancelsDeleteAndReturnsFocusWithoutRequestOrLoss": true,
+    "network.noDeleteOrClearRequestFromCancelledConfirm": true,
+    "desktop.cleanupPendingDisablesConfirmAndLocksRecoveryActions": true,
+    "desktop.escapeOnPendingDeletionOpensBusyGuardInsteadOfDismissing": true,
+    "desktop.dismissingBusyGuardReturnsToDisabledPendingDelete": true,
+    "desktop.deleteOneShowsSuccessNoticeAndRemainingRowsUnaffected": true,
+    "desktop.deletedRevisionIsGoneFromRowsAndClipboardIsReadyForNextCleanup": true,
+    "api.removedSnapshotCannotBeRestoredAndTheOtherFiveRemainListed": true,
+    "workspace.cleanupDoesNotChangeLiveFilesOrExistingRecoveredCopy": true,
+    "desktop.clearAllConfirmationStatesPermanentCountAndScope": true,
+    "desktop.escapeCancelsClearAllAndRestoresFocusToClearButton": true,
+    "desktop.partialStorageFailureReportsTruthfullyAndKeepsRemainingPointRecoverable": true,
+    "network.partialClearReported500AndReloadedRemainingPoint": true,
+    "storage.partialClearRemovedOlderBlobsAndMetadataButLeftFaultedPoint": true,
+    "workspace.partialCleanupPreservesAllLiveFilesAndExistingCopy": true,
+    "desktop.repairedRetryClearsLastPointAndShowsFocusedSuccessWithEmptyState": true,
+    "workspace.fullCleanupKeepsLiveFilesAndRecoveredCopyByteIdentical": true,
+    "desktop.cleanupSuccessControlsFitTheirModeWithoutClipping": true,
+    "desktop.closingHistoryAfterCleanupRestoresFocusToOpener": true,
+    "workspace.setupMobileUploadsCapturedExactlyTwoOldRevisions": true,
+    "workspace.mobileRevisionsHaveExpectedMetadataHashesAndBlobs": true,
+    "mobile.cleanupListFitsViewportWithBothRowActionsTouchSized": true,
+    "mobile.clearAllIsTouchSizedAndContainedBeforeCleanup": true,
+    "mobile.deleteConfirmationFitsViewportNamesM1AndKeepsDangerButtonTouchSized": true,
+    "mobile.escapeCancelsDeleteKeepsBothPointsAndRestoresDeleteFocus": true,
+    "mobile.deleteM1ShowsWrappedSuccessNoticeAndLeavesOnlyOlderM0": true,
+    "mobile.clearConfirmationShowsOneRemainingPointAndFitsPhone": true,
+    "mobile.clearSuccessFocusesNoticeWrapsWithoutOverflowAndShowsEmptyState": true,
+    "workspace.mobileCleanupLeavesCurrentM2LiveAndPreviousDesktopFilesUntouched": true,
+    "mobile.closingClearedHistoryReturnsFocusToRecoveryPointsButton": true,
+    "network.historyListAlways200WithExpectedCount": true,
+    "network.exactDeleteAndClearStatusSequence": true,
+    "browser.noUnexpectedErrorsBeyondIntentional500": true,
+    "axe.noAutomatedViolationsAnyState": true,
+    "axe.allStatesRecorded": true,
+    "network.noRecoveryRestoreInThisCleanupRun": true
+  },
+  "responses": [
+    {
+      "kind": "list",
+      "method": "GET",
+      "status": 200,
+      "mime": "application/json",
+      "contentType": "application/json; charset=utf-8",
+      "cacheControl": "no-store"
+    },
+    {
+      "kind": "delete-one",
+      "method": "DELETE",
+      "status": 200,
+      "mime": "application/json",
+      "contentType": "application/json; charset=utf-8",
+      "cacheControl": "no-store"
+    },
+    {
+      "kind": "list",
+      "method": "GET",
+      "status": 200,
+      "mime": "application/json",
+      "contentType": "application/json; charset=utf-8",
+      "cacheControl": "no-store"
+    },
+    {
+      "kind": "clear",
+      "method": "DELETE",
+      "status": 500,
+      "mime": "application/json",
+      "contentType": "application/json; charset=utf-8",
+      "cacheControl": "no-store"
+    },
+    {
+      "kind": "list",
+      "method": "GET",
+      "status": 200,
+      "mime": "application/json",
+      "contentType": "application/json; charset=utf-8",
+      "cacheControl": "no-store"
+    },
+    {
+      "kind": "clear",
+      "method": "DELETE",
+      "status": 200,
+      "mime": "application/json",
+      "contentType": "application/json; charset=utf-8",
+      "cacheControl": "no-store"
+    },
+    {
+      "kind": "list",
+      "method": "GET",
+      "status": 200,
+      "mime": "application/json",
+      "contentType": "application/json; charset=utf-8",
+      "cacheControl": "no-store"
+    },
+    {
+      "kind": "list",
+      "method": "GET",
+      "status": 200,
+      "mime": "application/json",
+      "contentType": "application/json; charset=utf-8",
+      "cacheControl": "no-store"
+    },
+    {
+      "kind": "delete-one",
+      "method": "DELETE",
+      "status": 200,
+      "mime": "application/json",
+      "contentType": "application/json; charset=utf-8",
+      "cacheControl": "no-store"
+    },
+    {
+      "kind": "list",
+      "method": "GET",
+      "status": 200,
+      "mime": "application/json",
+      "contentType": "application/json; charset=utf-8",
+      "cacheControl": "no-store"
+    },
+    {
+      "kind": "clear",
+      "method": "DELETE",
+      "status": 200,
+      "mime": "application/json",
+      "contentType": "application/json; charset=utf-8",
+      "cacheControl": "no-store"
+    },
+    {
+      "kind": "list",
+      "method": "GET",
+      "status": 200,
+      "mime": "application/json",
+      "contentType": "application/json; charset=utf-8",
+      "cacheControl": "no-store"
+    }
+  ],
+  "observations": {
+    "fixture": {
+      "liveFiles": {
+        "liveA": {
+          "bytes": 69,
+          "sha256": "1a0f15b25e87bfaafec3f35c123d481c4725296e942d6325c09a45cc963a443c"
+        },
+        "liveB": {
+          "bytes": 57,
+          "sha256": "e4e1b99cde246374347ee03bf0f98073799c9f655092d22c3598d64b971ff99a"
+        },
+        "deletedFileAbsent": true,
+        "baselineCopy": {
+          "path": "v428-qa/待清理的旧稿.recovered-c9a737.txt",
+          "size": 56,
+          "revision": "sha256:24f2b3bff72eaec09a80cb8bfc40414eedf548c724e9fd45a20792dfc5916d3d",
+          "sha256": "24f2b3bff72eaec09a80cb8bfc40414eedf548c724e9fd45a20792dfc5916d3d"
+        },
+        "snapshotCount": 6
+      },
+      "note": "Hashes of the owned QA workspace files; baseline copy is an ordinary recovered file that must survive cleanup."
+    },
+    "desktopInitial": {
+      "version": "v4.28.0"
+    },
+    "desktopList": {
+      "summary": "共 6 个恢复点",
+      "pagination": "第 1 / 2 页 · 共 6 条",
+      "clear": {
+        "text": "清除全部",
+        "ariaLabel": "清除全部恢复点",
+        "title": "永久删除当前会话的全部恢复点",
+        "disabled": false,
+        "box": {
+          "x": 1011,
+          "y": 173,
+          "width": 90,
+          "height": 30,
+          "scrollWidth": 88,
+          "clientWidth": 88
+        }
+      },
+      "rows": [
+        {
+          "path": "v428-qa/待清理的旧稿.txt",
+          "pill": "删除前版本",
+          "sha256Prefix": "sha256 24f2b3bff72e…",
+          "buttons": [
+            {
+              "text": "恢复副本",
+              "ariaLabel": "从恢复点创建副本：v428-qa/待清理的旧稿.txt",
+              "disabled": false,
+              "box": {
+                "x": 920,
+                "y": 248,
+                "width": 92,
+                "height": 31,
+                "scrollWidth": 90,
+                "clientWidth": 90
+              }
+            },
+            {
+              "text": "删除",
+              "ariaLabel": "删除恢复点：v428-qa/待清理的旧稿.txt",
+              "disabled": false,
+              "box": {
+                "x": 1019,
+                "y": 248,
+                "width": 68,
+                "height": 31,
+                "scrollWidth": 66,
+                "clientWidth": 66
+              }
+            }
+          ],
+          "box": {
+            "x": 339,
+            "y": 216,
+            "width": 762,
+            "height": 93,
+            "scrollWidth": 760,
+            "clientWidth": 760
+          },
+          "overflow": false
+        },
+        {
+          "path": "v428-qa/归档/发布 草稿.md",
+          "pill": "保存前版本",
+          "sha256Prefix": "sha256 c47e3d69c0a7…",
+          "buttons": [
+            {
+              "text": "恢复副本",
+              "ariaLabel": "从恢复点创建副本：v428-qa/归档/发布 草稿.md",
+              "disabled": false,
+              "box": {
+                "x": 920,
+                "y": 349,
+                "width": 92,
+                "height": 31,
+                "scrollWidth": 90,
+                "clientWidth": 90
+              }
+            },
+            {
+              "text": "删除",
+              "ariaLabel": "删除恢复点：v428-qa/归档/发布 草稿.md",
+              "disabled": false,
+              "box": {
+                "x": 1019,
+                "y": 349,
+                "width": 68,
+                "height": 31,
+                "scrollWidth": 66,
+                "clientWidth": 66
+              }
+            }
+          ],
+          "box": {
+            "x": 339,
+            "y": 318,
+            "width": 762,
+            "height": 93,
+            "scrollWidth": 760,
+            "clientWidth": 760
+          },
+          "overflow": false
+        },
+        {
+          "path": "v428-qa/归档/发布 草稿.md",
+          "pill": "保存前版本",
+          "sha256Prefix": "sha256 bdbc2f858bda…",
+          "buttons": [
+            {
+              "text": "恢复副本",
+              "ariaLabel": "从恢复点创建副本：v428-qa/归档/发布 草稿.md",
+              "disabled": false,
+              "box": {
+                "x": 920,
+                "y": 451,
+                "width": 92,
+                "height": 31,
+                "scrollWidth": 90,
+                "clientWidth": 90
+              }
+            },
+            {
+              "text": "删除",
+              "ariaLabel": "删除恢复点：v428-qa/归档/发布 草稿.md",
+              "disabled": false,
+              "box": {
+                "x": 1019,
+                "y": 451,
+                "width": 68,
+                "height": 31,
+                "scrollWidth": 66,
+                "clientWidth": 66
+              }
+            }
+          ],
+          "box": {
+            "x": 339,
+            "y": 419,
+            "width": 762,
+            "height": 93,
+            "scrollWidth": 760,
+            "clientWidth": 760
+          },
+          "overflow": false
+        },
+        {
+          "path": "v428-qa/notes/迭代 手记.txt",
+          "pill": "上传覆盖前",
+          "sha256Prefix": "sha256 b2490cbf1296…",
+          "buttons": [
+            {
+              "text": "恢复副本",
+              "ariaLabel": "从恢复点创建副本：v428-qa/notes/迭代 手记.txt",
+              "disabled": false,
+              "box": {
+                "x": 920,
+                "y": 552,
+                "width": 92,
+                "height": 31,
+                "scrollWidth": 90,
+                "clientWidth": 90
+              }
+            },
+            {
+              "text": "删除",
+              "ariaLabel": "删除恢复点：v428-qa/notes/迭代 手记.txt",
+              "disabled": false,
+              "box": {
+                "x": 1019,
+                "y": 552,
+                "width": 68,
+                "height": 31,
+                "scrollWidth": 66,
+                "clientWidth": 66
+              }
+            }
+          ],
+          "box": {
+            "x": 339,
+            "y": 521,
+            "width": 762,
+            "height": 93,
+            "scrollWidth": 760,
+            "clientWidth": 760
+          },
+          "overflow": false
+        },
+        {
+          "path": "v428-qa/notes/迭代 手记.txt",
+          "pill": "上传覆盖前",
+          "sha256Prefix": "sha256 eb198724e82c…",
+          "buttons": [
+            {
+              "text": "恢复副本",
+              "ariaLabel": "从恢复点创建副本：v428-qa/notes/迭代 手记.txt",
+              "disabled": false,
+              "box": {
+                "x": 920,
+                "y": 653,
+                "width": 92,
+                "height": 31,
+                "scrollWidth": 90,
+                "clientWidth": 90
+              }
+            },
+            {
+              "text": "删除",
+              "ariaLabel": "删除恢复点：v428-qa/notes/迭代 手记.txt",
+              "disabled": false,
+              "box": {
+                "x": 1019,
+                "y": 653,
+                "width": 68,
+                "height": 31,
+                "scrollWidth": 66,
+                "clientWidth": 66
+              }
+            }
+          ],
+          "box": {
+            "x": 339,
+            "y": 622,
+            "width": 762,
+            "height": 93,
+            "scrollWidth": 760,
+            "clientWidth": 760
+          },
+          "overflow": false
+        }
+      ]
+    },
+    "desktopDeleteConfirm": {
+      "title": "删除这个恢复点？",
+      "text": "删除这个恢复点？",
+      "buttons": [
+        {
+          "text": "取消",
+          "variant": "btn btn-secondary btn-md",
+          "disabled": false
+        },
+        {
+          "text": "永久删除恢复点",
+          "variant": "btn btn-danger btn-md",
+          "disabled": false
+        }
+      ],
+      "focus": {
+        "tag": "BUTTON",
+        "className": "btn btn-secondary btn-md",
+        "role": null,
+        "ariaLabel": null,
+        "insideTop": true
+      }
+    },
+    "desktopDeleteCancelled": {
+      "focus": {
+        "tag": "BUTTON",
+        "text": "删除",
+        "className": "btn btn-ghost btn-sm file-history-delete",
+        "ariaLabel": "删除恢复点：v428-qa/归档/发布 草稿.md",
+        "role": null,
+        "tabIndex": 0,
+        "insideTop": true
+      },
+      "rows": 5,
+      "responses": [
+        "list:200"
+      ]
+    },
+    "desktopDeletePending": {
+      "title": "删除这个恢复点？",
+      "rowButtons": [
+        {
+          "path": "v428-qa/待清理的旧稿.txt",
+          "pill": "删除前版本",
+          "sha256Prefix": "sha256 24f2b3bff72e…",
+          "buttons": [
+            {
+              "text": "恢复副本",
+              "ariaLabel": "从恢复点创建副本：v428-qa/待清理的旧稿.txt",
+              "disabled": true,
+              "box": {
+                "x": 920,
+                "y": 248,
+                "width": 92,
+                "height": 31,
+                "scrollWidth": 90,
+                "clientWidth": 90
+              }
+            },
+            {
+              "text": "删除",
+              "ariaLabel": "删除恢复点：v428-qa/待清理的旧稿.txt",
+              "disabled": true,
+              "box": {
+                "x": 1019,
+                "y": 248,
+                "width": 68,
+                "height": 31,
+                "scrollWidth": 66,
+                "clientWidth": 66
+              }
+            }
+          ],
+          "box": {
+            "x": 339,
+            "y": 216,
+            "width": 762,
+            "height": 93,
+            "scrollWidth": 760,
+            "clientWidth": 760
+          },
+          "overflow": false
+        },
+        {
+          "path": "v428-qa/归档/发布 草稿.md",
+          "pill": "保存前版本",
+          "sha256Prefix": "sha256 c47e3d69c0a7…",
+          "buttons": [
+            {
+              "text": "恢复副本",
+              "ariaLabel": "从恢复点创建副本：v428-qa/归档/发布 草稿.md",
+              "disabled": true,
+              "box": {
+                "x": 920,
+                "y": 349,
+                "width": 92,
+                "height": 31,
+                "scrollWidth": 90,
+                "clientWidth": 90
+              }
+            },
+            {
+              "text": "删除",
+              "ariaLabel": "删除恢复点：v428-qa/归档/发布 草稿.md",
+              "disabled": true,
+              "box": {
+                "x": 1019,
+                "y": 349,
+                "width": 68,
+                "height": 31,
+                "scrollWidth": 66,
+                "clientWidth": 66
+              }
+            }
+          ],
+          "box": {
+            "x": 339,
+            "y": 318,
+            "width": 762,
+            "height": 93,
+            "scrollWidth": 760,
+            "clientWidth": 760
+          },
+          "overflow": false
+        },
+        {
+          "path": "v428-qa/归档/发布 草稿.md",
+          "pill": "保存前版本",
+          "sha256Prefix": "sha256 bdbc2f858bda…",
+          "buttons": [
+            {
+              "text": "恢复副本",
+              "ariaLabel": "从恢复点创建副本：v428-qa/归档/发布 草稿.md",
+              "disabled": true,
+              "box": {
+                "x": 920,
+                "y": 451,
+                "width": 92,
+                "height": 31,
+                "scrollWidth": 90,
+                "clientWidth": 90
+              }
+            },
+            {
+              "text": "删除",
+              "ariaLabel": "删除恢复点：v428-qa/归档/发布 草稿.md",
+              "disabled": true,
+              "box": {
+                "x": 1019,
+                "y": 451,
+                "width": 68,
+                "height": 31,
+                "scrollWidth": 66,
+                "clientWidth": 66
+              }
+            }
+          ],
+          "box": {
+            "x": 339,
+            "y": 419,
+            "width": 762,
+            "height": 93,
+            "scrollWidth": 760,
+            "clientWidth": 760
+          },
+          "overflow": false
+        },
+        {
+          "path": "v428-qa/notes/迭代 手记.txt",
+          "pill": "上传覆盖前",
+          "sha256Prefix": "sha256 b2490cbf1296…",
+          "buttons": [
+            {
+              "text": "恢复副本",
+              "ariaLabel": "从恢复点创建副本：v428-qa/notes/迭代 手记.txt",
+              "disabled": true,
+              "box": {
+                "x": 920,
+                "y": 552,
+                "width": 92,
+                "height": 31,
+                "scrollWidth": 90,
+                "clientWidth": 90
+              }
+            },
+            {
+              "text": "删除",
+              "ariaLabel": "删除恢复点：v428-qa/notes/迭代 手记.txt",
+              "disabled": true,
+              "box": {
+                "x": 1019,
+                "y": 552,
+                "width": 68,
+                "height": 31,
+                "scrollWidth": 66,
+                "clientWidth": 66
+              }
+            }
+          ],
+          "box": {
+            "x": 339,
+            "y": 521,
+            "width": 762,
+            "height": 93,
+            "scrollWidth": 760,
+            "clientWidth": 760
+          },
+          "overflow": false
+        },
+        {
+          "path": "v428-qa/notes/迭代 手记.txt",
+          "pill": "上传覆盖前",
+          "sha256Prefix": "sha256 eb198724e82c…",
+          "buttons": [
+            {
+              "text": "恢复副本",
+              "ariaLabel": "从恢复点创建副本：v428-qa/notes/迭代 手记.txt",
+              "disabled": true,
+              "box": {
+                "x": 920,
+                "y": 653,
+                "width": 92,
+                "height": 31,
+                "scrollWidth": 90,
+                "clientWidth": 90
+              }
+            },
+            {
+              "text": "删除",
+              "ariaLabel": "删除恢复点：v428-qa/notes/迭代 手记.txt",
+              "disabled": true,
+              "box": {
+                "x": 1019,
+                "y": 653,
+                "width": 68,
+                "height": 31,
+                "scrollWidth": 66,
+                "clientWidth": 66
+              }
+            }
+          ],
+          "box": {
+            "x": 339,
+            "y": 622,
+            "width": 762,
+            "height": 93,
+            "scrollWidth": 760,
+            "clientWidth": 760
+          },
+          "overflow": false
+        }
+      ],
+      "clearDisabled": true,
+      "topButtons": [
+        {
+          "text": "取消",
+          "disabled": false
+        },
+        {
+          "text": "永久删除恢复点",
+          "disabled": true
+        }
+      ],
+      "note": "A real DELETE was held at the network layer while these controls were observed."
+    },
+    "desktopDeleted": {
+      "notice": "已清理恢复点 v428-qa/归档/发布 草稿.md，移除 51 B 的副本数据。",
+      "noticeRole": "status",
+      "focus": {
+        "tag": "DIV",
+        "text": "已清理恢复点 v428-qa/归档/发布 草稿.md，移除 51 B 的副本数据。",
+        "className": "notice notice-success file-history-notice",
+        "ariaLabel": null,
+        "role": "status",
+        "tabIndex": -1,
+        "insideTop": true
+      },
+      "summary": "共 5 个恢复点\n清除全部",
+      "rows": [
+        {
+          "path": "v428-qa/待清理的旧稿.txt",
+          "shaTitle": "24f2b3bff72eaec09a80cb8bfc40414eedf548c724e9fd45a20792dfc5916d3d",
+          "pill": "删除前版本"
+        },
+        {
+          "path": "v428-qa/归档/发布 草稿.md",
+          "shaTitle": "bdbc2f858bdab7f46273c58b474c40ff7f59d1c0272d450ce5e125c45e1608c7",
+          "pill": "保存前版本"
+        },
+        {
+          "path": "v428-qa/notes/迭代 手记.txt",
+          "shaTitle": "b2490cbf1296da8b4b81db7274260951538576522de39b22056fa7049dfe9f71",
+          "pill": "上传覆盖前"
+        },
+        {
+          "path": "v428-qa/notes/迭代 手记.txt",
+          "shaTitle": "eb198724e82ced10e929aaff99e50b6389635043c6e09a3368d13ece8ba15ed9",
+          "pill": "上传覆盖前"
+        },
+        {
+          "path": "v428-qa/notes/迭代 手记.txt",
+          "shaTitle": "bbed1b7b4776166f55981b6b1d5452b2ab8c1cb3d15a212b8695e1e3db48c088",
+          "pill": "上传覆盖前"
+        }
+      ],
+      "status": [
+        "list:200",
+        "delete-one:200",
+        "list:200"
+      ]
+    },
+    "apiAfterSingle": {
+      "status": 200,
+      "total": 5,
+      "removedRestoreStatus": 404,
+      "removedRestoreCode": "file_history_not_found"
+    },
+    "desktopClearConfirm": {
+      "title": "清除全部恢复点？",
+      "text": "清除全部恢复点？",
+      "buttons": [
+        {
+          "text": "取消",
+          "variant": "btn btn-secondary btn-md",
+          "disabled": false
+        },
+        {
+          "text": "清除全部恢复点",
+          "variant": "btn btn-danger btn-md",
+          "disabled": false
+        }
+      ],
+      "focus": {
+        "tag": "BUTTON",
+        "className": "btn btn-secondary btn-md",
+        "role": null,
+        "ariaLabel": null,
+        "insideTop": true
+      }
+    },
+    "desktopPartialError": {
+      "alert": "未能删除恢复点的存储内容，清理没有全部完成。请检查服务器存储后重新打开恢复点列表。",
+      "role": "alert",
+      "focus": {
+        "tag": "BUTTON",
+        "className": "btn btn-ghost btn-sm file-history-clear",
+        "role": null,
+        "ariaLabel": "清除全部恢复点",
+        "insideTop": true
+      },
+      "alertBox": {
+        "x": 339,
+        "y": 309,
+        "width": 762,
+        "height": 39,
+        "scrollWidth": 760,
+        "clientWidth": 760
+      },
+      "bodyBox": {
+        "x": 316,
+        "y": 249,
+        "width": 808,
+        "height": 423,
+        "scrollWidth": 808,
+        "clientWidth": 808
+      },
+      "summary": "共 1 个恢复点",
+      "notice": null,
+      "remainingRows": [
+        {
+          "path": "v428-qa/待清理的旧稿.txt",
+          "pill": null,
+          "sha256Prefix": null,
+          "buttons": null,
+          "box": null,
+          "overflow": null
+        }
+      ],
+      "clear": {
+        "disabled": false
+      },
+      "topButtons": [
+        {
+          "text": "关闭",
+          "disabled": false
+        }
+      ],
+      "statuses": [
+        "list:200",
+        "delete-one:200",
+        "list:200",
+        "clear:500",
+        "list:200"
+      ],
+      "note": "Injected storage fault. Focus returns to the still-present clear-all opener after the confirmation closes; the alert has role=alert and is in the visible body."
+    },
+    "storageAfterPartial": {
+      "apiTotal": 1,
+      "remainingIsFolder": true,
+      "previousBlobsGone": true
+    },
+    "desktopCleared": {
+      "notice": "已清理 1 个恢复点，移除 56 B 的副本数据。",
+      "role": "status",
+      "focus": {
+        "tag": "DIV",
+        "text": "已清理 1 个恢复点，移除 56 B 的副本数据。",
+        "className": "notice notice-success file-history-notice",
+        "ariaLabel": null,
+        "role": "status",
+        "tabIndex": -1,
+        "insideTop": true
+      },
+      "summary": "共 0 个恢复点",
+      "noticeBox": {
+        "x": 339,
+        "y": 323,
+        "right": 1101,
+        "bottom": 364,
+        "width": 762,
+        "height": 41,
+        "scrollWidth": 760,
+        "clientWidth": 760,
+        "scrollHeight": 39,
+        "clientHeight": 39
+      },
+      "topBox": {
+        "x": 315,
+        "y": 159,
+        "right": 1125,
+        "bottom": 741,
+        "width": 810,
+        "height": 581,
+        "scrollWidth": 808,
+        "clientWidth": 808,
+        "scrollHeight": 579,
+        "clientHeight": 579
+      },
+      "view": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "docScrollWidth": 1440,
+        "bodyScrollWidth": 1440
+      },
+      "hasClearButton": false,
+      "rows": 0,
+      "emptyMessageVisible": true,
+      "apiTotal": 0,
+      "remainingBlobs": []
+    },
+    "mobileFixture": {
+      "path": "v428-qa/移动端/整理记录.txt",
+      "liveBytes": 78,
+      "liveSha256": "3381d44c78a79d3f5ba7263e5e3d6e41aebae301b31d515c5167ff1b317d2a53",
+      "liveText": "M-2 当前移动端记录\n清理任何恢复点都不会改写这份文件。\n",
+      "snapshots": [
+        {
+          "path": "v428-qa/移动端/整理记录.txt",
+          "reason": "upload",
+          "sha256": "56675d7c647acc15a62b1f9bba0e87c44ca1f8e527f573fc55308fee68018e31",
+          "bytes": 64
+        },
+        {
+          "path": "v428-qa/移动端/整理记录.txt",
+          "reason": "upload",
+          "sha256": "a449a286db7b213e4b67453b189f208efb8cbe2d268729a849577c8740c17a4d",
+          "bytes": 57
+        }
+      ]
+    },
+    "mobileList": {
+      "view": {
+        "innerWidth": 390,
+        "innerHeight": 844,
+        "docScrollWidth": 390,
+        "bodyScrollWidth": 390
+      },
+      "topBox": {
+        "x": 12,
+        "y": 12,
+        "width": 366,
+        "height": 820,
+        "scrollWidth": 364,
+        "clientWidth": 364
+      },
+      "summary": "共 2 个恢复点\n清除全部",
+      "clear": {
+        "text": "清除全部",
+        "ariaLabel": "清除全部恢复点",
+        "disabled": false,
+        "box": {
+          "x": 31,
+          "y": 245,
+          "width": 328,
+          "height": 44,
+          "scrollWidth": 326,
+          "clientWidth": 326
+        }
+      },
+      "rows": [
+        {
+          "path": "v428-qa/移动端/整理记录.txt",
+          "pill": "上传覆盖前",
+          "sha256Prefix": "sha256 56675d7c647a…",
+          "buttons": [
+            {
+              "text": "恢复副本",
+              "ariaLabel": "从恢复点创建副本：v428-qa/移动端/整理记录.txt",
+              "disabled": false,
+              "box": {
+                "x": 45,
+                "y": 393,
+                "width": 147,
+                "height": 44,
+                "scrollWidth": 145,
+                "clientWidth": 145
+              }
+            },
+            {
+              "text": "删除",
+              "ariaLabel": "删除恢复点：v428-qa/移动端/整理记录.txt",
+              "disabled": false,
+              "box": {
+                "x": 199,
+                "y": 393,
+                "width": 147,
+                "height": 44,
+                "scrollWidth": 145,
+                "clientWidth": 145
+              }
+            }
+          ],
+          "box": {
+            "x": 31,
+            "y": 301,
+            "width": 328,
+            "height": 149,
+            "scrollWidth": 326,
+            "clientWidth": 326
+          },
+          "overflow": false
+        },
+        {
+          "path": "v428-qa/移动端/整理记录.txt",
+          "pill": "上传覆盖前",
+          "sha256Prefix": "sha256 a449a286db7b…",
+          "buttons": [
+            {
+              "text": "恢复副本",
+              "ariaLabel": "从恢复点创建副本：v428-qa/移动端/整理记录.txt",
+              "disabled": false,
+              "box": {
+                "x": 45,
+                "y": 550,
+                "width": 147,
+                "height": 44,
+                "scrollWidth": 145,
+                "clientWidth": 145
+              }
+            },
+            {
+              "text": "删除",
+              "ariaLabel": "删除恢复点：v428-qa/移动端/整理记录.txt",
+              "disabled": false,
+              "box": {
+                "x": 199,
+                "y": 550,
+                "width": 147,
+                "height": 44,
+                "scrollWidth": 145,
+                "clientWidth": 145
+              }
+            }
+          ],
+          "box": {
+            "x": 31,
+            "y": 458,
+            "width": 328,
+            "height": 149,
+            "scrollWidth": 326,
+            "clientWidth": 326
+          },
+          "overflow": false
+        }
+      ]
+    },
+    "mobileDeleteConfirm": {
+      "title": "删除这个恢复点？",
+      "text": "删除这个恢复点？\n将永久删除恢复点 v428-qa/移动端/整理记录.txt（64 B，刚刚）的旧内容快照。删除后无法再从此恢复点创建副本，也不会影响工作区里的当前文件或已经恢复的副本。\n取消\n永久删除恢复点",
+      "buttons": [
+        {
+          "text": "取消",
+          "variant": "btn btn-secondary btn-md",
+          "box": {
+            "x": 172,
+            "y": 487,
+            "width": 57,
+            "height": 44,
+            "scrollWidth": 55,
+            "clientWidth": 55
+          }
+        },
+        {
+          "text": "永久删除恢复点",
+          "variant": "btn btn-danger btn-md",
+          "box": {
+            "x": 238,
+            "y": 487,
+            "width": 121,
+            "height": 44,
+            "scrollWidth": 119,
+            "clientWidth": 119
+          }
+        }
+      ],
+      "focus": {
+        "tag": "BUTTON",
+        "className": "btn btn-secondary btn-md",
+        "role": null,
+        "ariaLabel": null,
+        "insideTop": true
+      },
+      "topBox": {
+        "x": 12,
+        "y": 297,
+        "width": 366,
+        "height": 250,
+        "scrollWidth": 364,
+        "clientWidth": 364
+      }
+    },
+    "mobileDeleted": {
+      "notice": "已清理恢复点 v428-qa/移动端/整理记录.txt，移除 64 B 的副本数据。",
+      "role": "status",
+      "focus": {
+        "tag": "DIV",
+        "className": "notice notice-success file-history-notice",
+        "role": "status",
+        "ariaLabel": null,
+        "insideTop": true
+      },
+      "summary": "共 1 个恢复点\n清除全部",
+      "noticeBox": {
+        "x": 31,
+        "y": 232,
+        "width": 328,
+        "height": 59,
+        "scrollWidth": 326,
+        "clientWidth": 326
+      },
+      "topBox": {
+        "x": 12,
+        "y": 12,
+        "width": 366,
+        "height": 820,
+        "scrollWidth": 364,
+        "clientWidth": 364
+      },
+      "view": {
+        "innerWidth": 390,
+        "innerHeight": 844,
+        "docScrollWidth": 390,
+        "bodyScrollWidth": 390
+      },
+      "apiTotal": 1
+    },
+    "mobileClearConfirm": {
+      "text": "清除全部恢复点？\n将永久删除当前会话的全部 1 个恢复点，之后无法再恢复它们。工作区里的当前文件、未保存的草稿与已经恢复的副本不受影响。\n取消\n清除全部恢复点",
+      "buttons": [
+        {
+          "text": "取消",
+          "ariaLabel": null,
+          "title": "",
+          "disabled": false,
+          "className": "btn btn-secondary btn-md",
+          "spinner": false,
+          "box": {
+            "x": 172,
+            "y": 476,
+            "right": 230,
+            "bottom": 520,
+            "width": 57,
+            "height": 44,
+            "scrollWidth": 55,
+            "clientWidth": 55,
+            "scrollHeight": 42,
+            "clientHeight": 42
+          }
+        },
+        {
+          "text": "清除全部恢复点",
+          "ariaLabel": null,
+          "title": "",
+          "disabled": false,
+          "className": "btn btn-danger btn-md",
+          "spinner": false,
+          "box": {
+            "x": 238,
+            "y": 476,
+            "right": 359,
+            "bottom": 520,
+            "width": 121,
+            "height": 44,
+            "scrollWidth": 119,
+            "clientWidth": 119,
+            "scrollHeight": 42,
+            "clientHeight": 42
+          }
+        }
+      ],
+      "focus": {
+        "tag": "BUTTON",
+        "className": "btn btn-secondary btn-md",
+        "role": null,
+        "ariaLabel": null,
+        "insideTop": true
+      },
+      "topBox": {
+        "x": 12,
+        "y": 308,
+        "width": 366,
+        "height": 227,
+        "scrollWidth": 364,
+        "clientWidth": 364
+      }
+    },
+    "mobileCleared": {
+      "notice": "已清理 1 个恢复点，移除 57 B 的副本数据。",
+      "role": "status",
+      "focus": {
+        "tag": "DIV",
+        "text": "已清理 1 个恢复点，移除 57 B 的副本数据。",
+        "className": "notice notice-success file-history-notice",
+        "ariaLabel": null,
+        "role": "status",
+        "tabIndex": -1,
+        "insideTop": true
+      },
+      "summary": "共 0 个恢复点",
+      "noticeBox": {
+        "x": 31,
+        "y": 304,
+        "right": 359,
+        "bottom": 345,
+        "width": 328,
+        "height": 41,
+        "scrollWidth": 326,
+        "clientWidth": 326,
+        "scrollHeight": 39,
+        "clientHeight": 39
+      },
+      "topBox": {
+        "x": 12,
+        "y": 84,
+        "right": 378,
+        "bottom": 760,
+        "width": 366,
+        "height": 676,
+        "scrollWidth": 364,
+        "clientWidth": 364,
+        "scrollHeight": 674,
+        "clientHeight": 674
+      },
+      "view": {
+        "innerWidth": 390,
+        "innerHeight": 844,
+        "docScrollWidth": 390,
+        "bodyScrollWidth": 390
+      },
+      "rows": 0,
+      "clearPresent": false,
+      "emptyTextVisible": true,
+      "apiTotal": 0
+    },
+    "mobileClosedFocus": {
+      "tag": "BUTTON",
+      "text": "恢复点",
+      "className": "btn btn-outline btn-md",
+      "ariaLabel": null,
+      "role": null,
+      "tabIndex": 0,
+      "insideTop": false
+    },
+    "historyResponses": [
+      {
+        "kind": "list",
+        "method": "GET",
+        "status": 200,
+        "mime": "application/json",
+        "contentType": "application/json; charset=utf-8",
+        "cacheControl": "no-store"
+      },
+      {
+        "kind": "delete-one",
+        "method": "DELETE",
+        "status": 200,
+        "mime": "application/json",
+        "contentType": "application/json; charset=utf-8",
+        "cacheControl": "no-store"
+      },
+      {
+        "kind": "list",
+        "method": "GET",
+        "status": 200,
+        "mime": "application/json",
+        "contentType": "application/json; charset=utf-8",
+        "cacheControl": "no-store"
+      },
+      {
+        "kind": "clear",
+        "method": "DELETE",
+        "status": 500,
+        "mime": "application/json",
+        "contentType": "application/json; charset=utf-8",
+        "cacheControl": "no-store"
+      },
+      {
+        "kind": "list",
+        "method": "GET",
+        "status": 200,
+        "mime": "application/json",
+        "contentType": "application/json; charset=utf-8",
+        "cacheControl": "no-store"
+      },
+      {
+        "kind": "clear",
+        "method": "DELETE",
+        "status": 200,
+        "mime": "application/json",
+        "contentType": "application/json; charset=utf-8",
+        "cacheControl": "no-store"
+      },
+      {
+        "kind": "list",
+        "method": "GET",
+        "status": 200,
+        "mime": "application/json",
+        "contentType": "application/json; charset=utf-8",
+        "cacheControl": "no-store"
+      },
+      {
+        "kind": "list",
+        "method": "GET",
+        "status": 200,
+        "mime": "application/json",
+        "contentType": "application/json; charset=utf-8",
+        "cacheControl": "no-store"
+      },
+      {
+        "kind": "delete-one",
+        "method": "DELETE",
+        "status": 200,
+        "mime": "application/json",
+        "contentType": "application/json; charset=utf-8",
+        "cacheControl": "no-store"
+      },
+      {
+        "kind": "list",
+        "method": "GET",
+        "status": 200,
+        "mime": "application/json",
+        "contentType": "application/json; charset=utf-8",
+        "cacheControl": "no-store"
+      },
+      {
+        "kind": "clear",
+        "method": "DELETE",
+        "status": 200,
+        "mime": "application/json",
+        "contentType": "application/json; charset=utf-8",
+        "cacheControl": "no-store"
+      },
+      {
+        "kind": "list",
+        "method": "GET",
+        "status": 200,
+        "mime": "application/json",
+        "contentType": "application/json; charset=utf-8",
+        "cacheControl": "no-store"
+      }
+    ],
+    "responseCounts": {
+      "all": 12,
+      "list": 7,
+      "deleteOne": 2,
+      "clear": 3,
+      "restore": 0
+    },
+    "expectedNetworkFailureLogs": 1,
+    "expectedNetworkError": [
+      {
+        "kind": "log.network",
+        "message": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+        "expected": true
+      }
+    ],
+    "axe": {
+      "desktop.cleanup.list": {
+        "passingRuleCount": 32,
+        "incompleteRuleCount": 0,
+        "incompleteRuleIds": [],
+        "inapplicableRuleCount": 57,
+        "automatedViolations": 0
+      },
+      "desktop.cleanup.delete-confirm": {
+        "passingRuleCount": 32,
+        "incompleteRuleCount": 1,
+        "incompleteRuleIds": [
+          "color-contrast"
+        ],
+        "inapplicableRuleCount": 57,
+        "automatedViolations": 0
+      },
+      "desktop.cleanup.deleted": {
+        "passingRuleCount": 32,
+        "incompleteRuleCount": 0,
+        "incompleteRuleIds": [],
+        "inapplicableRuleCount": 57,
+        "automatedViolations": 0
+      },
+      "desktop.cleanup.clear-confirm": {
+        "passingRuleCount": 32,
+        "incompleteRuleCount": 0,
+        "incompleteRuleIds": [],
+        "inapplicableRuleCount": 57,
+        "automatedViolations": 0
+      },
+      "desktop.cleanup.partial-error": {
+        "passingRuleCount": 31,
+        "incompleteRuleCount": 1,
+        "incompleteRuleIds": [
+          "color-contrast"
+        ],
+        "inapplicableRuleCount": 58,
+        "automatedViolations": 0
+      },
+      "desktop.cleanup.cleared": {
+        "passingRuleCount": 28,
+        "incompleteRuleCount": 1,
+        "incompleteRuleIds": [
+          "color-contrast"
+        ],
+        "inapplicableRuleCount": 61,
+        "automatedViolations": 0
+      },
+      "mobile.cleanup.list": {
+        "passingRuleCount": 32,
+        "incompleteRuleCount": 1,
+        "incompleteRuleIds": [
+          "color-contrast"
+        ],
+        "inapplicableRuleCount": 57,
+        "automatedViolations": 0
+      },
+      "mobile.cleanup.delete-confirm": {
+        "passingRuleCount": 32,
+        "incompleteRuleCount": 1,
+        "incompleteRuleIds": [
+          "color-contrast"
+        ],
+        "inapplicableRuleCount": 57,
+        "automatedViolations": 0
+      },
+      "mobile.cleanup.deleted": {
+        "passingRuleCount": 32,
+        "incompleteRuleCount": 1,
+        "incompleteRuleIds": [
+          "color-contrast"
+        ],
+        "inapplicableRuleCount": 57,
+        "automatedViolations": 0
+      },
+      "mobile.cleanup.cleared": {
+        "passingRuleCount": 28,
+        "incompleteRuleCount": 1,
+        "incompleteRuleIds": [
+          "color-contrast"
+        ],
+        "inapplicableRuleCount": 61,
+        "automatedViolations": 0
+      }
+    }
+  },
+  "limitations": [
+    "这是可复现的真实浏览器验收，不是全量回归或所有浏览器矩阵；单次运行、Chrome 159、本机 Chromium 桌面与手机模拟。",
+    "清理为物理删除，无撤销；验证的是已清理副本无法恢复、不改变当前或已恢复文件与其它会话。",
+    "故障仅通过将自有测试 blob 替换为目录来注入；清空全部按由旧到新逐项提交，失败时保留剩余项供重试，不是数据库事务整体回滚。",
+    "axe 自动检查 10 个状态无违规；6 个状态仍有 1 类 color-contrast incomplete，未人工逐节点排除，不计为通过，也不是 WCAG 认证。",
+    "未覆盖真实磁盘掉线/权限故障的每一种、并发清理竞态的压力测试、外部对象存储、恢复点加密或异地备份。"
+  ],
+  "screenshots": [
+    {
+      "file": "v4.28.0-cleanup-desktop-list.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 222717,
+      "sha256": "abc5bd50a697725e7538f36cf4dccf9a53a334959f282d96e6e47bef9793a0f6"
+    },
+    {
+      "file": "v4.28.0-cleanup-desktop-delete-confirm.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 244517,
+      "sha256": "81c87c58251edf0fc0d5912bca827d98b1a66e070eac2205cbf25339e3a95351"
+    },
+    {
+      "file": "v4.28.0-cleanup-desktop-deleted.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 225663,
+      "sha256": "c065ccea151eee957b73c58edc1feb0c2d3e67d97e0b59ded3513bd14a24fc20"
+    },
+    {
+      "file": "v4.28.0-cleanup-desktop-clear-confirm.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 236586,
+      "sha256": "beb670d084b336903fbf201d4906e5872f65562a9e41da313a6df73aa5111590"
+    },
+    {
+      "file": "v4.28.0-cleanup-desktop-partial-error.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 216204,
+      "sha256": "fc1b1a44fd85bc0048c5ea4b9026674e3b33697da9a586c23076da32e302e7e6"
+    },
+    {
+      "file": "v4.28.0-cleanup-desktop-cleared.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 210545,
+      "sha256": "780cbecdd87ada4d68a977bc73af3aedb92854cbb90fd7af99c00514e27788de"
+    },
+    {
+      "file": "v4.28.0-cleanup-mobile-list.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 74400,
+      "sha256": "636c0e875bb93429acb80f7d1baff136407e660d28272a667d6ecc37c6a34d7a"
+    },
+    {
+      "file": "v4.28.0-cleanup-mobile-delete-confirm.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 88211,
+      "sha256": "535894ae6ae3abe5b14069765927d00d66cd1013b200cc2f85bd4b46221deafa"
+    },
+    {
+      "file": "v4.28.0-cleanup-mobile-deleted.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 84918,
+      "sha256": "007e72c1ee265aaf1bc3232f4e6f74edde0e152b82abc4bec16986cf6adc9806"
+    },
+    {
+      "file": "v4.28.0-cleanup-mobile-cleared.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 96010,
+      "sha256": "bb28dc74753951ab97b723bd17aa12a0368b09a920de23eb9ee691d066b3a735"
+    }
+  ]
+}

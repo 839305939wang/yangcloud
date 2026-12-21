@@ -3146,3 +3146,23 @@ body.modal-open { overflow: hidden; }
   .file-history-path { font-size: 12px; }
   .file-history-note { font-size: 11px; }
 }
+
+/* v4.28.0 — selectively clear retained recovery points */
+.file-history-summary-state { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; min-width: 0; }
+.file-history-clear { height: 30px; padding: 0 10px; border: 1px solid #e7d5cf; background: #fbf4f1; color: #753b32; }
+.file-history-clear:hover { border-color: #d8bdb4; background: #f7e9e4; color: #58271f; }
+.file-history-actions { display: flex; align-items: center; flex-shrink: 0; gap: 7px; }
+.file-history-delete { color: #7a4037; }
+.file-history-delete:hover { background: #fbefeb; color: #57251d; }
+.file-history-notice { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border: 1px solid #c5dbca; border-radius: 10px; line-height: 1.55; color: #28533a; }
+.file-history-notice > svg { flex-shrink: 0; margin-top: 2px; }
+.file-history-notice:focus-visible { outline: 2px solid #2d6c4e; outline-offset: 2px; }
+.file-history-refreshing { white-space: nowrap; }
+@media (max-width: 600px) {
+  .file-history-summary { align-items: flex-start; }
+  .file-history-summary-state { flex: 1 1 150px; }
+  .file-history-clear { min-height: 44px; flex: 1 1 100%; justify-content: center; }
+  .file-history-actions { align-items: stretch; width: 100%; }
+  .file-history-actions > .btn { min-height: 44px; flex: 1 1 0; justify-content: center; padding-left: 8px; padding-right: 8px; }
+  .file-history-notice { padding: 10px; font-size: 11px; line-height: 1.7; }
+}

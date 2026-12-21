@@ -1,0 +1,48 @@
+{
+  "captured_at": "2026-12-21T04:35:00.521Z",
+  "mode": "read_only",
+  "source": "local YangCloud production database and health endpoints",
+  "health": {
+    "version": "4.8.0",
+    "name": "yangcloud",
+    "status": "ok"
+  },
+  "ready_status": 200,
+  "overall": {
+    "calls": 146,
+    "credits": 17.28,
+    "cost_usd": 0.179606,
+    "input_tokens": 441111,
+    "output_tokens": 78805
+  },
+  "by_category": [
+    {
+      "category": "agent",
+      "calls": 128,
+      "credits": 15.21,
+      "cost_usd": 0.157934,
+      "input_tokens": 428062,
+      "output_tokens": 55608
+    },
+    {
+      "category": "prompt_assist",
+      "calls": 18,
+      "credits": 2.07,
+      "cost_usd": 0.021672,
+      "input_tokens": 13049,
+      "output_tokens": 23197
+    }
+  ],
+  "active_session_snapshots": {
+    "sessions": 14,
+    "credits": 14.56
+  },
+  "archived_session_snapshots": {
+    "sessions": 1,
+    "credits": 0.65
+  },
+  "checks": {
+    "ledger_is_authoritative": true,
+    "snapshot_sum_differs_when_assist_exists": true
+  }
+}

@@ -1,6 +1,6 @@
 # 测试策略
 
-> 2026-12-21 · v4.8.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
+> 2026-12-21 · v4.9.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
 
 ![发布与质量循环：版本演进、自动门槛、真实场景验收与证据留档](../diagrams/12-release-quality-loop.png)
 
@@ -12,7 +12,7 @@
 |---|---|---|---|
 | 静态类型 | `pnpm typecheck` = `tsc --noEmit`（strict） | 编译器能发现的类型/接口不一致，含前后端 **136 个 TS/TSX 模块** | 运行时业务逻辑、数据库约束、沙箱内纯 JS Runtime |
 | 结构守卫 | `pnpm arch` = `scripts/check-architecture.mjs` | **136 个模块、136 图节点、0 本地 import 环、0 分层违规**；UI 不反向依赖 store/api，App/SessionDetail 保持薄壳。Runtime `.mjs` 由真实 Docker 测试守护，不计入 TS 模块数 | 任意样式的架构质量、性能 |
-| 契约/集成 | `pnpm test` = `tsx tests/contract.test.ts && tsx tests/skills.test.ts` | **29 契约 + 9 Skill = 38 项**：认证、租户隔离、状态机、SSE、Files、API key、部署互斥、Webhook、模板、观测、v2.8 图片上传/读取与消息归一，以及 v4.1 控制台分页边界/元数据/稳定租户切片、v4.5 架构透视的认证/窗口范围/成员隔离/禁止敏感字段。使用临时库、随机端口、无效 provider key；“部署重叠”启动一个真实 Runtime 容器，退出前按临时实例标签回收容器/卷 | 不调用真实模型；除该互斥用例外，契约套件不启动 Docker；helper 不等于真实模型必遵守 Skill |
+| 契约/集成 | `pnpm test` = `tsx tests/contract.test.ts && tsx tests/skills.test.ts` | **30 契约 + 9 Skill = 39 项**：认证、租户隔离、状态机、SSE、Files、API key、部署互斥、Webhook、模板、观测、v2.8 图片上传/读取与消息归一，以及 v4.1 控制台分页边界/元数据/稳定租户切片、v4.5 架构透视的认证/窗口范围/成员隔离/禁止敏感字段，以及 v4.9 用量用途分类与账本/快照兼容分离。使用临时库、随机端口、无效 provider key；“部署重叠”启动一个真实 Runtime 容器，退出前按临时实例标签回收容器/卷 | 不调用真实模型；除该互斥用例外，契约套件不启动 Docker；helper 不等于真实模型必遵守 Skill |
 | 真实 Docker Runtime | `pnpm test:runtime` = `tsx tests/runtime.test.ts`（纳入 `pnpm verify`） | **15 项：10 个真实 Docker 场景 + 5 个纯逻辑/配置检查**。涉及模型的场景用进程内脚本化 Gateway，不花真实额度。v2.7 增无标记同步中断恢复及 FIFO 准入，见 `2.3`/`2.4` | 不证明抗恶意容器 root；不验证真实 provider 错误重试或全模型质量；不替代压力/长稳试验 |
 | 图片多模态 | `pnpm test:media` = `tsx tests/media.test.ts`（纳入 `pnpm verify`） | **5 项：4 项纯逻辑/宿主 Gateway 脚本校验 + 1 项真实 Docker Runtime 文本+图片多轮**：图片头/Base64/文件名边界，工作区归属/SHA-256/symlink，上游请求结构/预算/模型能力，历史图片装载预算；真实 Docker 场景只验证图片经脚本化上游到达 Runtime 并可读文件 | 不等于真实模型视觉质量、不逐一验证全部模型；不是图像安全解码/OCR；不覆盖音频/视频/文档/远程 URL/生成或附件删除 GC |
 | 控制台终端（v2.9） | `pnpm test:terminal` = `tsx tests/terminal.test.ts`（纳入 `pnpm verify`） | **2 项：1 纯参数/限额检查 + 1 真实 Docker 与真实 server 子进程 PTY 集成**：同源 Cookie/Origin、租户/归属/409/401 负向、JSON 协议/大小/cwd/uid1000、显式 disconnect 回执与真实投影同步、审计无 IO、SIGTERM host_shutdown 与重启回收。无效 provider key，不耗真实额度 | 不是长期压力/多节点并发/SLA；不证明终端可作命令白名单/审批/强隔离；默认 WS 心跳/速度限制以自动局部检查+代码为准 |
@@ -26,11 +26,11 @@
 | 界面/可访问性 | 真实浏览器、多视口 CDP 测量、axe-core 4.10.2 | 页面加载、视口溢出、组合框、焦点与结构性问题 | `incomplete` 不等于通过；v4.0.0 另以本机 Chrome 对上线构建在 1440×900 与 390×844 各跑 19 路由自有品牌/可见 DOM/标题/外链审计（旧品牌与外链 0、运行问题 0），仅两视口且不是 CI；未做人工读屏员全流程、跨浏览器全矩阵、v2.6 后端改动未新增 UI 版式 |
 | 文档可维护 | `pnpm docs:check` | 相对链接、可达性、围栏、图示 manifest/SVG/PNG、疑似密钥、归档标记 | 不验证论述或图片语义正确；需人工复核版本事实 |
 
-**提交前一次 `pnpm verify`，文档改动另跑 `pnpm docs:check`。** `verify` 当前顺序为 typecheck → test（29 契约 + 9 Skill）→ test:runtime（15）→ test:lifecycle（5）→ test:media（5）→ test:terminal（2）→ test:remote（1）→ test:frp（32）→ test:local-boot（40）→ test:prompt（9）→ test:draft（10）→ test:architecture（7）→ arch → build；合计 **164 项自动测试**。v4.8 lifecycle 5 项真实 Docker 隔离测试不调用模型；v4.7 本地自启动专项 40 项不花模型额度、不停止 Docker；v4.6 公网 FRP 32 项、v4.4 草稿十项与 v4.5 架构七项仍纳入门槛，真实机器/浏览器/公网验收另列。
+**提交前一次 `pnpm verify`，文档改动另跑 `pnpm docs:check`。** `verify` 当前顺序为 typecheck → test（30 契约 + 9 Skill）→ test:runtime（15）→ test:lifecycle（5）→ test:media（5）→ test:terminal（2）→ test:remote（1）→ test:frp（32）→ test:local-boot（40）→ test:prompt（9）→ test:draft（10）→ test:architecture（7）→ arch → build；合计 **165 项自动测试**。v4.8 lifecycle 5 项真实 Docker 隔离测试不调用模型；v4.7 本地自启动专项 40 项不花模型额度、不停止 Docker；v4.6 公网 FRP 32 项、v4.4 草稿十项与 v4.5 架构七项仍纳入门槛，真实机器/浏览器/公网验收另列。
 
 ## 2. 自动覆盖明细
 
-### 2.1 29 个契约测试（v4.5 架构透视、v4.1 控制台分页，v2.8 图片契约沿用）
+### 2.1 30 个契约测试（v4.9 用量核对、v4.5 架构透视、v4.1 控制台分页，v2.8 图片契约沿用）
 
 1. **首次设置与身份（1–5、22）**：空库 `setupRequired`、建 owner 与隔离 workspace、HttpOnly/Lax Cookie；匿名 401 的错误信封；bootstrap 目录 2 providers/40 models；注册第二个 owner；错误密码、失败锁、logout 撤销、同源写门禁。
 2. **协议与公共面（6–8）**：模型目录及内部镜像、enabled flags；畸形 JSON 的 400 与 request ID；>4 MiB 的 413。
@@ -114,6 +114,16 @@
 
 `pnpm test:lifecycle`（`tests/sandbox-lifecycle.test.ts`）使用独立 `mkdtemp` 数据目录、无效 provider key、本安装实例标签与真实 Docker，不碰生产库/容器/卷：① TTL 默认 30 分钟、有效正值 floor/clamp、恰好 0 禁用，sweep 默认 60 秒、非法或非正值回退、正 clamp，DTO 的 deleted/archived/busy/recycled/running/not_started 优先级与计时；② 两轮真实 Runtime（脚本化 Gateway）第一轮 Write 后投影到宿主、手工 markIdle/age 后清扫只删容器，named volume 原始读取与宿主文件都保留，第二轮新容器 Read 旧文件并写续跑标记，事件/计数恰一次；③ 新计时、TTL0、活跃 turn、权威 marker、queued turn 行、活跃 terminal 行、归档/软删候选不回收，并验 janitor 先落回收后 claim 的 ensure 复活、claim 先赢后清扫跳过两个方向；④ v4.7 遗留 NULL 状态的运行容器先由当前实例标签接管并开始计时；再删除该容器，以真实 Docker 创建带旧路径 hash 等价实例标签、匹配现有会话 id 且名字严格为 `yc-sbx-<sid>` 的 legacy 容器，清扫仍接管并开计时；另创建标签看似 legacy、名字/会话标签配套但数据库无该会话行的外来容器，孤儿清退必须保持它在运行。⑤ 外部手工移除容器时 Docker No such container/object 被当作消失收敛，不误记成其他 Docker 错误。用例名称、逐断言与 docker 结果见验收报告；真实终端的独立 Chrome/终端 live 属 §3.9。
 
+### 2.12 一项用量用途合同回归（v4.9 新增）
+
+第 30 项契约测试在隔离临时库直接写入两条可回收日期的用量：一条有会话归属的 agent 调用与一条无会话的 prompt_assist 调用，再通过真实 HTTP 读取 owner 与成员的用量概览和 usage。它断言按用途分组的调用数、Credits、原始 USD 与 tokens 加总等于账本合计数；UTC 日期桶既包含旧日期两条，也排除未来桶之外的行；dashboard 与 usage 的 by_category/by_day 完全镜像且成员只见自己工作区。旧 totals.credits 仍独立为未删会话快照之和，插入账本不会让它伪装成新增会话用量；这是为兼容保留的字段，不再是首页 Credits 已用。没有新 schema、单价、预算或真实模型调用。
+
+### 3.10 v4.9.0 用量核对：真实 Chrome 与生产只读前后快照（当前）
+
+[隔离 live JSON](../evidence/v4.9.0-usage-live.json) 用临时数据目录、独立端口和真实 Chrome 执行，合成的账本为 Agent 4 次/6.50 Credits 与 prompt_assist 3 次/0.90，账本 7.40/7 次，而有会话归属的快照只 6.50；UTC 今日及两天后 6.40/6 次，另 1.00 是十天前。35 项 checks 全部通过，errors 为空。首页真实 DOM 的 Credits 已用 7.40、说明含提示词辅助 0.90，图表明确按 UTC 汇总全部调用，页脚 6.40/6 次与 690/183 tokens 只算这七天；用量页用真实的「按用途核对 Credits」替代旧环，显示两用途的数字、占比与快照口径说明。1440×900 与 390×844 均检查无外层横向溢出与卡片内裁剪，截图见[证据图册](./evidence-gallery.md)和[验收报告](./acceptance-report.md)。
+
+两视口四个页面摘要 axe violations 均为空（首页桌面 passes 30、手机 29；用量两视口 passes 46），但 color-contrast incomplete 分别为 32、26、1、56 个节点，未人工判定，不当通过。真实生产只读前后快照在证据目录，确认旧版 v4.8 的 146 次/17.28 与新版 v4.9 发布后的同口径；它不含用户标题或聊天、靠前后账本数未变说明不是新增调用。实际验收没有消耗新的付费模型额度，只代表此本机 Chrome 两视口及固定合成数据；不能由它推断所有设备、读屏完整流程或真实模型输出质量。
+
 ## 3. 真实验收证据与规则
 
 - **v4.5 架构透视 live 与真实 Chrome（历史）**：见 §3.6；所有真实调用只代表所列代表模型与验收窗口，不能由拓扑节点推断全部模型质量或持久审计。
@@ -176,7 +186,7 @@ axe-core 4.10.2 初测发现两处通用 `div` 图例带 `aria-label` 缺角色�
 
 这些是当前 Mac 的单用户图形登录会话真实受控演练：**没有物理重启 Mac、没有退出 Docker Desktop 或停 Docker daemon、没有新增模型调用/Chrome 验收**。Docker 未运行时的 `open` 分支只有模拟外部调用测试，不能证明真实冷启动；也无 HA、远程告警、跨平台、未登录 LaunchDaemon。详见 [ADR-0031](../decisions/0031-local-login-bootstrap.md)、[运维手册](../operations/local-autostart.md)与[验收报告 `0](../verification/acceptance-report.md)。
 
-### 3.9 v4.8.0 空闲回收、按需复活：真实 Docker + 终端 + Chrome 验收（当前）
+### 3.9 v4.8.0 空闲回收、按需复活：真实 Docker + 终端 + Chrome 验收（历史）
 
 最终隔离 live 证据 [v4.8.0-lifecycle-live.json](../evidence/v4.8.0-lifecycle-live.json) 的 `config.idleTtlMs:20000`、`sweepMs:300`，`checks` 全 pass、`errors:[]`、`completed:true`，`finishedAt:"2026-12-21T03:31:57.622Z"`。真实 server、独立临时数据目录与自有标签 Docker 上，通过真实终端以 uid1000/cwd `/data` 写文件，显式断开拿到 `reason:"user_disconnected",workspace_synced:true` 回执并确认宿主投影。TTL 前断言 timer/deadline；约 20.229 秒后观察到 `state:"recycled"`、timer 空、count 1、容器移除，宿主文件仍在、named volume 原始读取内容仍是 `YC_V48_PERSISTED`。随后经真实终端透明建新容器（新 id），读回同一文件；`recycle_count` 仍为 1，回收与复活事件各自恰 1 条；终端关闭后再次开始计时。实时状态并非只凭截图：每个转换的 DTO 与事件来自 API，操作来自真实终端 PTY 与浏览器。
 

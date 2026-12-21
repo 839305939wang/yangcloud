@@ -8,10 +8,12 @@ import { consolePaging, pageInfo, likePattern, searchTerm } from '../../http.ts'
 
 export function registerOverviewRoutes(router: express.Router): void {
 function usageSummary() {
-  const base = get<any>('SELECT COUNT(*) AS calls, COALESCE(SUM(input_tokens),0) AS input_tokens, COALESCE(SUM(cached_input_tokens),0) AS cached_input_tokens, COALESCE(SUM(output_tokens),0) AS output_tokens, COALESCE(SUM(reasoning_tokens),0) AS reasoning_tokens, COALESCE(SUM(credits),0) AS credits, COALESCE(SUM(cost_usd),0) AS cost_usd FROM usage_ledger WHERE workspace_id = ?', currentWorkspaceId()) || {};
+  const ws = currentWorkspaceId();
+  const base = get<any>('SELECT COUNT(*) AS calls, COALESCE(SUM(input_tokens),0) AS input_tokens, COALESCE(SUM(cached_input_tokens),0) AS cached_input_tokens, COALESCE(SUM(output_tokens),0) AS output_tokens, COALESCE(SUM(reasoning_tokens),0) AS reasoning_tokens, COALESCE(SUM(credits),0) AS credits, COALESCE(SUM(cost_usd),0) AS cost_usd FROM usage_ledger WHERE workspace_id = ?', ws) || {};
   const byDay: any[] = all<any>("SELECT substr(created_at,1,10) AS day, COUNT(*) AS calls, ROUND(COALESCE(SUM(credits),0),2) AS credits, SUM(input_tokens) AS input_tokens, SUM(output_tokens) AS output_tokens FROM usage_ledger WHERE workspace_id = ? GROUP BY substr(created_at,1,10) ORDER BY day DESC LIMIT 30", currentWorkspaceId());
   const byModel: any[] = all<any>('SELECT model_key, provider, COUNT(*) AS calls, ROUND(COALESCE(SUM(credits),0),2) AS credits, SUM(input_tokens) AS input_tokens, SUM(output_tokens) AS output_tokens, SUM(cost_usd) AS cost_usd FROM usage_ledger WHERE workspace_id = ? GROUP BY model_key, provider ORDER BY credits DESC', currentWorkspaceId());
-  return { ...base, by_day: byDay.reverse(), by_model: byModel, credits: Number(base.credits || 0) };
+  const byCategory: any[] = all<any>("SELECT category, COUNT(*) AS calls, ROUND(COALESCE(SUM(credits),0),2) AS credits, COALESCE(SUM(cost_usd),0) AS cost_usd, SUM(input_tokens) AS input_tokens, SUM(output_tokens) AS output_tokens FROM usage_ledger WHERE workspace_id = ? GROUP BY category ORDER BY CASE category WHEN 'agent' THEN 0 WHEN 'prompt_assist' THEN 1 ELSE 2 END, category", ws).map((x: any) => ({ ...x, credits: Number(x.credits || 0), cost_usd: Number(x.cost_usd || 0) }));
+  return { ...base, by_day: byDay.reverse(), by_model: byModel, by_category: byCategory, credits: Number(base.credits || 0) };
 }
 router.get('/bootstrap', (_req, res) => {
   const ctx = currentContext();
@@ -34,7 +36,7 @@ router.get('/dashboard', (_req, res) => {
   const recent = all<any>('SELECT * FROM sessions WHERE workspace_id = ? AND deleted_at IS NULL ORDER BY updated_at DESC LIMIT 6', currentWorkspaceId()).map(sessionPublic);
   const topModels = all<any>('SELECT model_key, provider, COUNT(*) AS calls, ROUND(COALESCE(SUM(credits),0),2) AS credits, SUM(input_tokens) AS input_tokens, SUM(output_tokens) AS output_tokens FROM usage_ledger WHERE workspace_id = ? GROUP BY model_key, provider ORDER BY credits DESC LIMIT 5', currentWorkspaceId());
   const usage = usageSummary();
-  res.json({ totals: { sessions: s.total || 0, running, agents: get<any>('SELECT COUNT(*) AS n FROM agents WHERE workspace_id = ? AND archived_at IS NULL', currentWorkspaceId())?.n || 0, active_seconds: Number(s.active_seconds || 0), credits: Number(s.credits || 0) }, recent_sessions: recent, top_models: topModels.map((m: any) => ({ ...m, name: getModelInfo(m.model_key)?.name || m.model_key, credits: Number(m.credits || 0) })), usage: { calls: usage.calls || 0, credits: Number(usage.credits || 0), input_tokens: usage.input_tokens || 0, output_tokens: usage.output_tokens || 0, by_day: usage.by_day }, providers: providers(), generated_at: now() });
+  res.json({ totals: { sessions: s.total || 0, running, agents: get<any>('SELECT COUNT(*) AS n FROM agents WHERE workspace_id = ? AND archived_at IS NULL', currentWorkspaceId())?.n || 0, active_seconds: Number(s.active_seconds || 0), credits: Number(s.credits || 0) }, recent_sessions: recent, top_models: topModels.map((m: any) => ({ ...m, name: getModelInfo(m.model_key)?.name || m.model_key, credits: Number(m.credits || 0) })), usage: { calls: usage.calls || 0, credits: Number(usage.credits || 0), input_tokens: usage.input_tokens || 0, output_tokens: usage.output_tokens || 0, by_day: usage.by_day, by_category: usage.by_category }, providers: providers(), generated_at: now() });
 });
 router.get('/usage', (_req, res) => {
   const usage = usageSummary();

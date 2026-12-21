@@ -76,5 +76,5 @@ data: {"content":"完整的提示词正文","finish_reason":"stop","truncated":f
 
 - `YANGCLOUD_PROMPT_ASSIST_MAX_TOKENS`：正整数，夹在 256–8,192，默认 3,072；输出达到上限时可能 `truncated`。
 - `YANGCLOUD_PROMPT_ASSIST_TIMEOUT_MS`：正整数，夹在 5,000–300,000，默认 120,000；由宿主传播到上游请求的 abort。
-- `GET /api/console/usage/ledger`（见[控制台 API](./console-api.md)）返回含 `category` 的账本行；普通 Agent 行为 `agent`，提示词辅助为 `prompt_assist` 且无会话/智能体/turn 关联。它的调用计入总 calls/credits/cost，但不进入任一会话侧栏用量。
+- `GET /api/console/usage/ledger`（见[控制台 API](./console-api.md)）返回含 `category` 的账本行；普通 Agent 行为 `agent`，提示词辅助为 `prompt_assist` 且无会话/智能体/turn 关联。它的调用计入总 calls/credits/cost，但不进入任一会话侧栏用量。 v4.9.0 起 `/api/console/usage` 和 `/dashboard.usage` 的 `by_category` 明确列出 `prompt_assist` 的 calls、credits、原始成本与 tokens，首页账本累计包含该项并显示金额；旧快照合计字段仍不代表账本。见[按用途核对](../guide/console-field-guide.md)。
 - 本接口不新增模型目录、环境变量 provider、工具类型、公开 `/api/v1/cloud` 路由、Webhook 事件或数据库表；只在 `usage_ledger` 做 `category` 向后兼容列迁移。

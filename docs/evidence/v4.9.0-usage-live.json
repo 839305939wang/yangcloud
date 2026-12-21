@@ -1,0 +1,606 @@
+{
+  "startedAt": "2026-12-21T04:29:27.199Z",
+  "config": {
+    "isolated": true,
+    "seededLedger": true,
+    "viewports": [
+      "1440x900",
+      "390x844"
+    ]
+  },
+  "checks": {
+    "version49": {
+      "pass": true,
+      "detail": {
+        "ok": true,
+        "status": "ready",
+        "name": "yangcloud",
+        "version": "4.9.0",
+        "time": "2026-12-21T04:29:27.636Z",
+        "checks": {
+          "database": {
+            "status": "ok",
+            "latency_ms": 0.02,
+            "detail": "SQLite SELECT 1"
+          },
+          "request_log": {
+            "status": "ok",
+            "latency_ms": 0,
+            "detail": "Structured JSONL · 14 day retention"
+          }
+        }
+      }
+    },
+    "setup": {
+      "pass": true,
+      "detail": 200
+    },
+    "sessionCookieHttpOnly": {
+      "pass": true
+    },
+    "bootstrap": {
+      "pass": true,
+      "detail": 200
+    },
+    "seed": {
+      "pass": true
+    },
+    "createSession": {
+      "pass": true,
+      "detail": 200
+    },
+    "api.usage": {
+      "pass": true,
+      "detail": 200
+    },
+    "api.dashboard": {
+      "pass": true,
+      "detail": 200
+    },
+    "api.credits": {
+      "pass": true,
+      "detail": 7.4
+    },
+    "api.calls": {
+      "pass": true,
+      "detail": 7
+    },
+    "api.categories": {
+      "pass": true,
+      "detail": [
+        {
+          "category": "agent",
+          "calls": 4,
+          "credits": 6.5,
+          "cost_usd": 0.065,
+          "input_tokens": 630,
+          "output_tokens": 155
+        },
+        {
+          "category": "prompt_assist",
+          "calls": 3,
+          "credits": 0.9,
+          "cost_usd": 0.009000000000000001,
+          "input_tokens": 220,
+          "output_tokens": 68
+        }
+      ]
+    },
+    "api.agentCategory": {
+      "pass": true,
+      "detail": {
+        "category": "agent",
+        "calls": 4,
+        "credits": 6.5,
+        "cost_usd": 0.065,
+        "input_tokens": 630,
+        "output_tokens": 155
+      }
+    },
+    "api.assistCategory": {
+      "pass": true,
+      "detail": {
+        "category": "prompt_assist",
+        "calls": 3,
+        "credits": 0.9,
+        "cost_usd": 0.009000000000000001,
+        "input_tokens": 220,
+        "output_tokens": 68
+      }
+    },
+    "api.categoryPartition": {
+      "pass": true
+    },
+    "api.dashboardMatchesUsage": {
+      "pass": true
+    },
+    "api.snapshotSeparate": {
+      "pass": true,
+      "detail": 6.5
+    },
+    "ui.home.headline": {
+      "pass": true,
+      "detail": {
+        "statValue": "7.40",
+        "statHint": "模型账本累计 · 含提示词辅助 0.90 Credits",
+        "chartSubtitle": "按 UTC 日期汇总全部模型调用（含提示词辅助），单位 Credit。",
+        "chartSummary": [
+          "6 次模型调用",
+          "690 输入 tokens",
+          "183 输出 tokens",
+          "6.40 7 天 Credits 合计"
+        ],
+        "oldPhrasePresent": false,
+        "hscroll": false,
+        "innerWidth": 1440,
+        "docWidth": 1440,
+        "sidebarVersion": "服务运行正常\nv4.9\nAPI 参考与开发者文档"
+      }
+    },
+    "ui.home.hint": {
+      "pass": true,
+      "detail": "模型账本累计 · 含提示词辅助 0.90 Credits"
+    },
+    "ui.home.weekly": {
+      "pass": true,
+      "detail": [
+        "6 次模型调用",
+        "690 输入 tokens",
+        "183 输出 tokens",
+        "6.40 7 天 Credits 合计"
+      ]
+    },
+    "ui.home.subtitle": {
+      "pass": true,
+      "detail": "按 UTC 日期汇总全部模型调用（含提示词辅助），单位 Credit。"
+    },
+    "ui.home.noOldPhrase": {
+      "pass": true
+    },
+    "ui.home.noOverflow": {
+      "pass": true,
+      "detail": {
+        "innerWidth": 1440,
+        "docWidth": 1440
+      }
+    },
+    "axe.home.desktop": {
+      "pass": true,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 32
+        }
+      ],
+      "passes": 30
+    },
+    "ui.usage.heading": {
+      "pass": true,
+      "detail": {
+        "heading": "按用途核对 Credits",
+        "oldRing": false,
+        "oldCostHeading": false
+      }
+    },
+    "ui.usage.total": {
+      "pass": true,
+      "detail": {
+        "total": "7.40",
+        "totalMeta": "7 次调用 · 估算 $0.07",
+        "heading": "按用途核对 Credits",
+        "notice": "Credits 口径：每笔模型调用按 OpenCode Go 列表成本（USD）折算，1 credit = $0.01；DeepSeek 官方接入为目录估算价。概览页的“Credits 已用”与本页都来自这份账本，不等于服务商实际账单。会话的 usage.total_credits 只是该会话自己的权威快照。",
+        "scope": "为什么与会话数字不同？ 会话页的 usage.total_credits 是单个会话自己的费用快照；没有会话归属的提示词辅助调用不会进入任何会话。把会话快照相加，可能低于这里的账本合计。",
+        "rows": [
+          {
+            "head": "Agent 会话 4 次调用 6.50 Credits",
+            "note": "智能体会话与部署产生的模型调用。费用计入对应会话的 usage.total_credits 快照。",
+            "role": "Agent 会话",
+            "bar": 315
+          },
+          {
+            "head": "提示词辅助 3 次调用 0.90 Credits",
+            "note": "在控制台独立生成的提示词。没有会话归属，不计入任何会话的用量快照。",
+            "role": "提示词辅助",
+            "bar": 44
+          }
+        ],
+        "oldRing": false,
+        "oldCostHeading": false,
+        "hscroll": false,
+        "innerWidth": 1440,
+        "docWidth": 1440,
+        "cardRect": {
+          "w": 394,
+          "h": 399
+        }
+      }
+    },
+    "ui.usage.rows": {
+      "pass": true,
+      "detail": [
+        {
+          "head": "Agent 会话 4 次调用 6.50 Credits",
+          "note": "智能体会话与部署产生的模型调用。费用计入对应会话的 usage.total_credits 快照。",
+          "role": "Agent 会话",
+          "bar": 315
+        },
+        {
+          "head": "提示词辅助 3 次调用 0.90 Credits",
+          "note": "在控制台独立生成的提示词。没有会话归属，不计入任何会话的用量快照。",
+          "role": "提示词辅助",
+          "bar": 44
+        }
+      ]
+    },
+    "ui.usage.notes": {
+      "pass": true,
+      "detail": {
+        "total": "7.40",
+        "totalMeta": "7 次调用 · 估算 $0.07",
+        "heading": "按用途核对 Credits",
+        "notice": "Credits 口径：每笔模型调用按 OpenCode Go 列表成本（USD）折算，1 credit = $0.01；DeepSeek 官方接入为目录估算价。概览页的“Credits 已用”与本页都来自这份账本，不等于服务商实际账单。会话的 usage.total_credits 只是该会话自己的权威快照。",
+        "scope": "为什么与会话数字不同？ 会话页的 usage.total_credits 是单个会话自己的费用快照；没有会话归属的提示词辅助调用不会进入任何会话。把会话快照相加，可能低于这里的账本合计。",
+        "rows": [
+          {
+            "head": "Agent 会话 4 次调用 6.50 Credits",
+            "note": "智能体会话与部署产生的模型调用。费用计入对应会话的 usage.total_credits 快照。",
+            "role": "Agent 会话",
+            "bar": 315
+          },
+          {
+            "head": "提示词辅助 3 次调用 0.90 Credits",
+            "note": "在控制台独立生成的提示词。没有会话归属，不计入任何会话的用量快照。",
+            "role": "提示词辅助",
+            "bar": 44
+          }
+        ],
+        "oldRing": false,
+        "oldCostHeading": false,
+        "hscroll": false,
+        "innerWidth": 1440,
+        "docWidth": 1440,
+        "cardRect": {
+          "w": 394,
+          "h": 399
+        }
+      }
+    },
+    "ui.usage.noOverflowDesktop": {
+      "pass": true,
+      "detail": {
+        "innerWidth": 1440,
+        "docWidth": 1440
+      }
+    },
+    "ui.usage.barProportion": {
+      "pass": true,
+      "detail": [
+        315,
+        44
+      ]
+    },
+    "axe.usage.desktop": {
+      "pass": true,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "passes": 46
+    },
+    "ui.usage.mobileNoOverflow": {
+      "pass": true,
+      "detail": {
+        "hscroll": false,
+        "innerWidth": 390,
+        "docWidth": 390,
+        "card": {
+          "x": 14,
+          "w": 362,
+          "h": 431
+        },
+        "rows": [
+          {
+            "head": "Agent 会话 4 次调用 6.50 Credits",
+            "note": "智能体会话与部署产生的模型调用。费用计入对应会话的 usage.total_credits 快照。",
+            "h": 73,
+            "w": 326
+          },
+          {
+            "head": "提示词辅助 3 次调用 0.90 Credits",
+            "note": "在控制台独立生成的提示词。没有会话归属，不计入任何会话的用量快照。",
+            "h": 73,
+            "w": 326
+          }
+        ],
+        "outside": []
+      }
+    },
+    "ui.usage.mobileRows": {
+      "pass": true,
+      "detail": {
+        "hscroll": false,
+        "innerWidth": 390,
+        "docWidth": 390,
+        "card": {
+          "x": 14,
+          "w": 362,
+          "h": 431
+        },
+        "rows": [
+          {
+            "head": "Agent 会话 4 次调用 6.50 Credits",
+            "note": "智能体会话与部署产生的模型调用。费用计入对应会话的 usage.total_credits 快照。",
+            "h": 73,
+            "w": 326
+          },
+          {
+            "head": "提示词辅助 3 次调用 0.90 Credits",
+            "note": "在控制台独立生成的提示词。没有会话归属，不计入任何会话的用量快照。",
+            "h": 73,
+            "w": 326
+          }
+        ],
+        "outside": []
+      }
+    },
+    "axe.usage.mobile": {
+      "pass": true,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 56
+        }
+      ],
+      "passes": 46
+    },
+    "ui.home.mobileNoOverflow": {
+      "pass": true,
+      "detail": {
+        "stat": "Credits 已用\n7.40\n模型账本累计 · 含提示词辅助 0.90 Credits",
+        "hscroll": false,
+        "innerWidth": 390,
+        "docWidth": 390
+      }
+    },
+    "axe.home.mobile": {
+      "pass": true,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 26
+        }
+      ],
+      "passes": 29
+    }
+  },
+  "screenshots": [
+    "v49-usage-overview-desktop-top.png",
+    "v49-usage-overview-desktop-chart.png",
+    "v49-usage-breakdown-desktop-top.png",
+    "v49-usage-breakdown-desktop.png",
+    "v49-usage-breakdown-mobile.png",
+    "v49-usage-overview-mobile.png"
+  ],
+  "errors": [],
+  "health": {
+    "ok": true,
+    "status": "ready",
+    "name": "yangcloud",
+    "version": "4.9.0",
+    "time": "2026-12-21T04:29:27.636Z",
+    "checks": {
+      "database": {
+        "status": "ok",
+        "latency_ms": 0.02,
+        "detail": "SQLite SELECT 1"
+      },
+      "request_log": {
+        "status": "ok",
+        "latency_ms": 0,
+        "detail": "Structured JSONL · 14 day retention"
+      }
+    }
+  },
+  "seeded": {
+    "rows": 7,
+    "credits": 7.4,
+    "calls": 7,
+    "sessionSnapshotCredits": 6.5,
+    "promptAssistCredits": 0.9,
+    "withinSevenDaysCredits": 6.4,
+    "withinSevenDaysCalls": 6,
+    "todayUtc": "2026-12-21",
+    "categoryCounts": {
+      "agent": 4,
+      "prompt_assist": 3
+    },
+    "categoryCredits": {
+      "agent": 6.5,
+      "prompt_assist": 0.9
+    }
+  },
+  "api": {
+    "usage": {
+      "calls": 7,
+      "credits": 7.4,
+      "by_category": [
+        {
+          "category": "agent",
+          "calls": 4,
+          "credits": 6.5,
+          "cost_usd": 0.065,
+          "input_tokens": 630,
+          "output_tokens": 155
+        },
+        {
+          "category": "prompt_assist",
+          "calls": 3,
+          "credits": 0.9,
+          "cost_usd": 0.009000000000000001,
+          "input_tokens": 220,
+          "output_tokens": 68
+        }
+      ],
+      "by_day": [
+        {
+          "day": "2026-12-11",
+          "calls": 1,
+          "credits": 1,
+          "input_tokens": 160,
+          "output_tokens": 40
+        },
+        {
+          "day": "2026-12-19",
+          "calls": 2,
+          "credits": 3.4,
+          "input_tokens": 330,
+          "output_tokens": 90
+        },
+        {
+          "day": "2026-12-21",
+          "calls": 4,
+          "credits": 3,
+          "input_tokens": 360,
+          "output_tokens": 93
+        }
+      ]
+    },
+    "dashboard": {
+      "totalsCredits": 6.5,
+      "usage": {
+        "calls": 7,
+        "credits": 7.4,
+        "by_category": [
+          {
+            "category": "agent",
+            "calls": 4,
+            "credits": 6.5,
+            "cost_usd": 0.065,
+            "input_tokens": 630,
+            "output_tokens": 155
+          },
+          {
+            "category": "prompt_assist",
+            "calls": 3,
+            "credits": 0.9,
+            "cost_usd": 0.009000000000000001,
+            "input_tokens": 220,
+            "output_tokens": 68
+          }
+        ],
+        "by_day": [
+          {
+            "day": "2026-12-11",
+            "calls": 1,
+            "credits": 1,
+            "input_tokens": 160,
+            "output_tokens": 40
+          },
+          {
+            "day": "2026-12-19",
+            "calls": 2,
+            "credits": 3.4,
+            "input_tokens": 330,
+            "output_tokens": 90
+          },
+          {
+            "day": "2026-12-21",
+            "calls": 4,
+            "credits": 3,
+            "input_tokens": 360,
+            "output_tokens": 93
+          }
+        ]
+      }
+    }
+  },
+  "home": {
+    "statValue": "7.40",
+    "statHint": "模型账本累计 · 含提示词辅助 0.90 Credits",
+    "chartSubtitle": "按 UTC 日期汇总全部模型调用（含提示词辅助），单位 Credit。",
+    "chartSummary": [
+      "6 次模型调用",
+      "690 输入 tokens",
+      "183 输出 tokens",
+      "6.40 7 天 Credits 合计"
+    ],
+    "oldPhrasePresent": false,
+    "hscroll": false,
+    "innerWidth": 1440,
+    "docWidth": 1440,
+    "sidebarVersion": "服务运行正常\nv4.9\nAPI 参考与开发者文档"
+  },
+  "usage": {
+    "total": "7.40",
+    "totalMeta": "7 次调用 · 估算 $0.07",
+    "heading": "按用途核对 Credits",
+    "notice": "Credits 口径：每笔模型调用按 OpenCode Go 列表成本（USD）折算，1 credit = $0.01；DeepSeek 官方接入为目录估算价。概览页的“Credits 已用”与本页都来自这份账本，不等于服务商实际账单。会话的 usage.total_credits 只是该会话自己的权威快照。",
+    "scope": "为什么与会话数字不同？ 会话页的 usage.total_credits 是单个会话自己的费用快照；没有会话归属的提示词辅助调用不会进入任何会话。把会话快照相加，可能低于这里的账本合计。",
+    "rows": [
+      {
+        "head": "Agent 会话 4 次调用 6.50 Credits",
+        "note": "智能体会话与部署产生的模型调用。费用计入对应会话的 usage.total_credits 快照。",
+        "role": "Agent 会话",
+        "bar": 315
+      },
+      {
+        "head": "提示词辅助 3 次调用 0.90 Credits",
+        "note": "在控制台独立生成的提示词。没有会话归属，不计入任何会话的用量快照。",
+        "role": "提示词辅助",
+        "bar": 44
+      }
+    ],
+    "oldRing": false,
+    "oldCostHeading": false,
+    "hscroll": false,
+    "innerWidth": 1440,
+    "docWidth": 1440,
+    "cardRect": {
+      "w": 394,
+      "h": 399
+    }
+  },
+  "usageMobile": {
+    "hscroll": false,
+    "innerWidth": 390,
+    "docWidth": 390,
+    "card": {
+      "x": 14,
+      "w": 362,
+      "h": 431
+    },
+    "rows": [
+      {
+        "head": "Agent 会话 4 次调用 6.50 Credits",
+        "note": "智能体会话与部署产生的模型调用。费用计入对应会话的 usage.total_credits 快照。",
+        "h": 73,
+        "w": 326
+      },
+      {
+        "head": "提示词辅助 3 次调用 0.90 Credits",
+        "note": "在控制台独立生成的提示词。没有会话归属，不计入任何会话的用量快照。",
+        "h": 73,
+        "w": 326
+      }
+    ],
+    "outside": []
+  },
+  "homeMobile": {
+    "stat": "Credits 已用\n7.40\n模型账本累计 · 含提示词辅助 0.90 Credits",
+    "hscroll": false,
+    "innerWidth": 390,
+    "docWidth": 390
+  },
+  "completed": true,
+  "finishedAt": "2026-12-21T04:29:30.973Z"
+}

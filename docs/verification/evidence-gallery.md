@@ -1,14 +1,30 @@
 # 证据图库
 
-> 2026-12-21 · v4.8.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-21 · v4.9.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **149 件原始证据 = 49 PNG + 52 JPEG + 48 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **156 件原始证据 = 53 PNG + 52 JPEG + 51 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.8.0 沙箱空闲回收与按需复活：真实 Docker、终端回读与桌面/手机截图（当前，3 PNG + 2 JSON）
+## v4.9.0 Credits 口径统一与按用途核对：账本、快照与用途卡（当前，4 PNG + 3 JSON）
 
-前 4 份（live JSON 与 3 张截图）来自隔离临时数据目录、独立端口与自有标签实例，**没有触碰生产会话/卷/数据库，也没有新增真实模型调用**。另 1 份 relocation JSON 是上线补丁只读生产升级证据，见本表末行与[只读生产证据](../evidence/v4.8.0-lifecycle-relocation.json)。live 设置 `idleTtlMs:20000`、`sweepMs:300`，真实 server/终端 PTY/Docker 与真实 Chrome 协同验证：先由终端写文件并同步，到期回收后检查宿主与 named volume 原数据，再由新终端透明复活读取原文件。JSON 保留 DTO、真实断开回执、原始卷读数、事件计数、两状态 axe 与逐项 pass；`completed:true`、`errors:[]`。详见[沙箱生命周期](../architecture/sandbox-lifecycle.md)、[ADR-0032](../decisions/0032-sandbox-recycle-revive.md)与[验收报告 §0（当前 v4.8）](./acceptance-report.md)。
+用户实机走查发现首页「Credits 已用」为 15.21 而用量页为 17.28。只读库核对后，差距是提示词辅助独立调用 18 次/2.07 Credits 没有会话归属；它不是漏账，也不能靠改单价对齐。这轮把账本累计作为概览的 Credits 口径，在首页明示含辅助金额，按 UTC 汇总 7 天页脚只统计这 7 天，并在用量页以按用途核对取代会引起误读的装饰环。会话 usage.total_credits 仍是各会话的权威快照；旧 API totals.credits 为兼容保留快照合计，不再驱动前端已用标题。详见 [ADR-0033](../decisions/0033-usage-credit-reconciliation.md) 与[验收报告](./acceptance-report.md)。
+
+| 证据 | 实际验收与边界 |
+|---|---|
+| [隔离 live JSON](../evidence/v4.9.0-usage-live.json) | 临时数据目录、独立端口与真实 Chrome；合成账本 Agent 4 次/6.50 + 提示词辅助 3 次/0.90 = 7.40/7 次，会话快照另为 6.50。API `/usage` 与 `/dashboard` 的 by_category、by_day、总计一致；首页标题 7.40 与含辅助 0.90 的说明正确，7 天页脚 6.40/6 次与 690/183 tokens 不混入全时段；用量卡合计、两行用途、占比及范围说明正确，旧环已移除。35 项检查全过，`completed:true`、`errors:[]`，无付费模型调用 |
+| [概览 · 桌面 1440×900](../evidence/v4.9.0-usage-overview-desktop.png) | 首页顶栏真实构建：Credits 已用 7.40、包含提示词辅助 0.90、按 UTC 汇总全部调用的副标题可读；三列卡片无外层溢出 |
+| [概览 · 手机 390×844](../evidence/v4.9.0-usage-overview-mobile.png) | 手机视口标题、说明与周汇总可读，无外层横向溢出；只此 Chrome 两视口 |
+| [按用途核对 · 桌面 1440×900](../evidence/v4.9.0-usage-breakdown-desktop.png) | 用量页实际卡：账本合计 7.40 Credits，Agent 会话 4 次/6.50 与提示词辅助 3 次/0.90 分列，附说明与条形占比；卡内无截断，页面无横向溢出 |
+| [按用途核对 · 手机 390×844](../evidence/v4.9.0-usage-breakdown-mobile.png) | 手机实际滚动到完整卡：标题、两行与说明自动换行、可读；边框/子项无超视口裁剪 |
+| [生产发布前只读 JSON](../evidence/v4.9.0-usage-production-before.json) | 仅读生产 SQLite 与 health：旧服务 v4.8.0，ready 200；账本 146 次/17.28，Agent 128 次/15.21，提示词辅助 18 次/2.07；活跃会话快照 14 个共 14.56 + 已归档 1 个 0.65。无标题、聊天、Cookie 或凭据 |
+| [生产发布后只读 JSON](../evidence/v4.9.0-usage-production-after.json) | 自有 launchd 换新版本后的健康、版本与账本只读快照：ready 200，v4.9.0；前后账本未增写、按用途拆解与快照差别保持。只证明上线健康与真实口径，不是 Chrome 生产截图或新增模型调用 |
+
+**边界**：四个 Chrome 结果 axe `violations:[]`；首页桌面 passes 30、手机 29，用量桌面与手机 passes 46，但 color-contrast incomplete（桌面首页 32、手机首页 26、用量桌面 1、用量手机 56 节点）未人工判定，**不当通过**。只测本机 Chrome 两视口；不改变 schema、计费、usage_ledger、会话快照或预算语义，不证明所有供应商/模式或真实付费模型质量。165 项自动测试由完整 verify 证明，旧 v4.8 的 164 与 149 原始证据是历史快照。
+
+## v4.8.0 沙箱空闲回收与按需复活：真实 Docker、终端回读与桌面/手机截图（历史，3 PNG + 2 JSON）
+
+前 4 份（live JSON 与 3 张截图）来自隔离临时数据目录、独立端口与自有标签实例，**没有触碰生产会话/卷/数据库，也没有新增真实模型调用**。另 1 份 relocation JSON 是上线补丁只读生产升级证据，见本表末行与[只读生产证据](../evidence/v4.8.0-lifecycle-relocation.json)。live 设置 `idleTtlMs:20000`、`sweepMs:300`，真实 server/终端 PTY/Docker 与真实 Chrome 协同验证：先由终端写文件并同步，到期回收后检查宿主与 named volume 原数据，再由新终端透明复活读取原文件。JSON 保留 DTO、真实断开回执、原始卷读数、事件计数、两状态 axe 与逐项 pass；`completed:true`、`errors:[]`。详见[沙箱生命周期](../architecture/sandbox-lifecycle.md)、[ADR-0032](../decisions/0032-sandbox-recycle-revive.md)与[验收报告](./acceptance-report.md)。
 
 | 证据 | 实际验收与边界 |
 |---|---|

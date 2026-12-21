@@ -1,6 +1,6 @@
-# 控制台 API 参考（Console API v4.5）
+# 控制台 API 参考（Console API v4.9）
 
-> 面向自托管控制台前端、同源集成脚本与运维自动化的 HTTP 接口速查。它始终绑定**当前登录身份所在的工作区**，与公开的 Cloud API 共享数据库和领域服务，但不是另一套外部租户协议。字段与行为按 v4.5.0 源码核对（v4.5 新增只读架构透视 `/api/console/architecture/overview`；v4.4 的离开确认与本地会话草稿为浏览器行为，不新增控制台 API；v4.3 提示词辅助为独立 Cloud API，见[提示词辅助参考](api-prompt-assist.md)）；未实现的能力不在此文档中。相关：[Cloud API 入口](api.md)、[API 约定](api-conventions.md)、[安全边界](api-boundaries.md)、[控制台设计](../design/console-design.md)。
+> 面向自托管控制台前端、同源集成脚本与运维自动化的 HTTP 接口速查。它始终绑定**当前登录身份所在的工作区**，与公开的 Cloud API 共享数据库和领域服务，但不是另一套外部租户协议。字段与行为按 v4.9.0 源码核对（v4.9 的 `/dashboard` 与 `/usage` 在既有用量汇总中新增按用途 `by_category`：概览的 Credits 已用改读模型账本累计而非会话快照合计，旧兼容字段保留；v4.5 新增只读架构透视 `/api/console/architecture/overview`；v4.4 的离开确认与本地会话草稿为浏览器行为，不新增控制台 API；v4.3 提示词辅助为独立 Cloud API，见[提示词辅助参考](api-prompt-assist.md)）；未实现的能力不在此文档中。相关：[Cloud API 入口](api.md)、[API 约定](api-conventions.md)、[安全边界](api-boundaries.md)、[控制台设计](../design/console-design.md)。
 
 ## 1. 适用范围与选择建议
 
@@ -111,15 +111,17 @@ curl -sS -b cookies.txt -X POST "$BASE/api/console/templates/tpl_data_analysis/i
 ### 5.1 控制台聚合读模型
 
 - `GET /api/console/bootstrap`：一次返回 `workspace`、`viewer`（API Key 调用时可为 null）、工作区 Agent/环境/技能/完整记忆、缓存模型目录、提供方摘要、最近 12 个会话，以及 `counts:{agents,sessions,running}` 和 `generated_at`。适合 UI 首屏；不要把它当作全量导出或跨工作区列表。
-- `GET /api/console/dashboard`：`totals` 汇总会话数、运行数、Agent 数、累计活动秒数与总积分；`recent_sessions` 最多 6 个；`top_models` 最多 5 项；`usage` 含调用数、积分、输入/输出 token 与按天序列；另有 `providers` 与 `generated_at`。`credits` 是已持久化快照之和；运行中的调用可能尚未入账，预算也最多可因单次模型调用越过软上限。
+- `GET /api/console/dashboard`：`totals` 汇总会话数、运行数、Agent 数、累计活动秒数与 `credits`；`recent_sessions` 最多 6 个；`top_models` 最多 5 项；`usage` 含 `calls`、`credits`、`input_tokens`、`output_tokens`、`by_day`、`by_category`；另有 `providers` 与 `generated_at`。**`usage.credits` 是当前工作区 `usage_ledger` 的累计列表成本，包含独立提示词辅助；`totals.credits` 是未删 `sessions.total_credits` 的兼容快照合计，不是当前页的已用标题值。** 运行中的调用可能尚未入账，预算最多可因单次模型调用越过软上限。`by_category` 每项为 `category`、`calls`、`credits`、`cost_usd`、`input_tokens`、`output_tokens`，按 `agent`、`prompt_assist`、其他字典序排列；`credits`/`cost_usd` 为数值。`by_day` 用 UTC 日期，最多返回近 30 个桶，顺序从旧到新。
 
 ### 5.2 用量账本与按模型聚合
 
 | 端点 | 语义 |
 | --- | --- |
-| `GET /api/console/usage` | **兼容用的有界汇总**：聚合统计外加最近最多 200 条 `ledger`，不是可分页完整账本。新集成应使用下面两个端点。 |
+| `GET /api/console/usage` | **兼容路径的有界汇总**：`calls`、`credits`、`input_tokens`、`by_day`、`by_model`、`by_category` 等聚合外加最近最多 200 条 `ledger`，不是可分页完整账本。新集成应使用下面两个端点。 |
 | `GET /api/console/usage/ledger` | 真正的账本分页列表；默认 10、最大 100。`q` 按会话标题、会话 ID、模型键/显示名、账本 ID 等匹配；倒序展示。每行附 `session_title`、`model_name`，允许追溯是哪一个会话、模型和调用。v4.3 的 `category` 缺省为 `agent`，AI 辅助成功调用为 `prompt_assist`，其 `session_id`、`agent_id`、`turn_id` 可为 `null`；界面展示“提示词辅助”，总用量包含它但不计入会话预算。成本与积分口径见 [计费与账本](../architecture/data-model.md)；原始美元成本与展示积分不是同一单位。 |
 | `GET /api/console/usage/models` | 按 `model_key, provider` 聚合后分页，按积分倒序、模型键正序；字段包括调用次数、积分、输入/输出 token、`cost_usd`、显示名。它是用量报表，不是可选模型目录。 |
+
+`by_category` 是 `usage_ledger` 按用途分组的只读汇总：`category` + `calls`、`credits`、`cost_usd`、`input_tokens`、`output_tokens`，与总量一样只取当前登录工作区；`agent` 归智能体/部署会话，`prompt_assist` 归没有会话归属的控制台提示词辅助。`/usage` 与 `/dashboard.usage` 的 `credits`、`by_day`、`by_category` 同源同值；用量页把用途分项相加与账本总量对照。它不改变写入逻辑、schema、单价或预算，也不把独立辅助调用塞进某会话。解读规范见[字段指南 §13](../guide/console-field-guide.md)、[计费账本](../architecture/data-model.md)与 [ADR-0033](../decisions/0033-usage-credit-reconciliation.md)。
 
 ```json
 // GET /api/console/usage/ledger 的成功响应（省略单行其他字段）

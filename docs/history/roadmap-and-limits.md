@@ -1,12 +1,19 @@
 # 路线与边界：已做到什么、还不是什么
 
-> 2026-12-21 · v4.8.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
+> 2026-12-21 · v4.9.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
 
-**当前定位（v4.8.0，2026-12-21）：在 v4.7.0 本地登录自启动与可选公网 FRP HTTPS 入口之上，补齐空闲沙箱容器的时间阈值自动回收和下一次使用的透明复活。** 默认空闲 TTL 30 分钟（`YANGCLOUD_SANDBOX_IDLE_TTL_MS=0` 关闭，正值截断 1 秒–30 天）、清扫间隔 60 秒（`YANGCLOUD_SANDBOX_SWEEP_MS` 正 250 ms–1 小时）；只在单主实例内把无活跃 turn、终端租约和同步权威标记的归属会话容器 `docker rm -f`（当前实例标签，或严格匹配同库会话/容器名的搬迁前 legacy 标签），保留宿主权威投影、named `/data` 卷、历史/附件。下一消息或终端透明建新容器续用原工作区，并写一次回收/复活事件；`session.sandbox` DTO 与侧栏生命周期卡展示状态。旧 v4.7.0 的登录期恢复/doctor、v4.6.0 公网隧道、v4.5.0 进程内架构透视、v4.4.0 未保存保护/本地草稿、v4.3.0 提示词辅助等仍保留；本页旧的小节标为历史不全重复。
+**当前定位（v4.9.0，2026-12-21）：在 v4.8.0 空闲沙箱回收与透明复活之上，修正真实走查暴露的用量口径歧义。** 概览主数字改读当前工作区模型账本 `usage.credits`，并明示包含独立提示词辅助的金额；`/dashboard` 与 `/usage` 的 `by_category` 同源、按 agent→prompt_assist→其他排列，用量页“按用途核对 Credits”取代装饰环。会话 `usage.total_credits` 仍是自己的权威快照，兼容的 `totals.credits` 继续求和快照但不再冒充总账；概览 UTC 日期及图脚只统计同一组 7 天。不改数据库结构、计费公式、预算或供应商；单机软预算仍可在调用前超一格，没有充值、发票、硬配额或账单告警。详见 [ADR-0033](../decisions/0033-usage-credit-reconciliation.md)、[验收报告](../verification/acceptance-report.md) 与[测试策略](../verification/test-strategy.md)。
+**v4.8.0 当时定位（历史）：在 v4.7.0 本地登录自启动与可选公网 FRP HTTPS 入口之上，补齐空闲沙箱容器的时间阈值自动回收和下一次使用的透明复活。** 默认空闲 TTL 30 分钟（`YANGCLOUD_SANDBOX_IDLE_TTL_MS=0` 关闭，正值截断 1 秒–30 天）、清扫间隔 60 秒（`YANGCLOUD_SANDBOX_SWEEP_MS` 正 250 ms–1 小时）；只在单主实例内把无活跃 turn、终端租约和同步权威标记的归属会话容器 `docker rm -f`（当前实例标签，或严格匹配同库会话/容器名的搬迁前 legacy 标签），保留宿主权威投影、named `/data` 卷、历史/附件。下一消息或终端透明建新容器续用原工作区，并写一次回收/复活事件；`session.sandbox` DTO 与侧栏生命周期卡展示状态。旧 v4.7.0 的登录期恢复/doctor、v4.6.0 公网隧道、v4.5.0 进程内架构透视、v4.4.0 未保存保护/本地草稿、v4.3.0 提示词辅助等仍保留；本页旧的小节标为历史不全重复。
 
 **v4.7.0 当时定位（历史）**：在已交付的可选公网 FRP HTTPS 入口上，补齐 macOS 当前用户图形登录会话的自我恢复与只读体检。 三个用户级 LaunchAgent 让 Docker → 本地 YangCloud 健康与安全姿态 → 自有 frpc → 公网同版本按顺序就绪；登录与之后每 60 秒运行自检，保留最近一次状态，失败可见并用 doctor 非零退出。它不重启 Docker、不删容器/卷/数据、不接管其他进程，不是未登录的 root 物理开机服务、HA 或长期告警；Docker 未运行的打开分支仅有模拟测试，本轮没有物理重启或停 Docker 真机验收。工程及真实数据已经迁到非受保护 canonical 目录 `~/YangCloud/yangcloud`，桌面旧路径为符号链接，安装前拒绝受保护运行目录，未关闭 SIP/TCC。v4.6.0 的 Caddy 公网 TLS 与 WSS+mTLS 控制隧道、关闭注册/Secure Cookie/HSTS 保持不变；v4.5.0 的只读进程内架构透视、v4.4.0 的未保存保护与本地文字草稿、v4.3.0 的 AI 提示词辅助仍保留。早期 §1.2 只写 v4.2 tailnet 路径，不能当作 v4.7 禁止公网入口或未配置登录自启动的事实。
 
-### 1.0 v4.8.0 空闲沙箱回收与按需复活边界（当前）
+### 1.0 v4.9.0 用量口径与用途核对边界（当前）
+
+- **分开核对，不改金额**：每次模型调用仍按当时的 USD list cost 换算并两位向下取整；`usage.credits` 是当前工作区账本全部已记账用途的累计，包含没有会话归属的独立提示词辅助，所以它可以高于会话快照之和。`agent` 费用才进入相应会话 `usage.total_credits`，该快照仍是会话级权威；`prompt_assist` 不扣会话预算。旧 `totals.credits` 仅为兼容保留快照合计，控制台首页不再使用它当“Credits 已用”。本轮没有重写历史账、改单价或删行。
+- **把来源显示在页面，而不是要求用户心算**：`/api/console/usage` 和 `/api/console/dashboard` 的 `usage` 都有当前租户账本聚合的 `by_category`（用途、调用数、Credits、原始 USD、输入/输出 tokens）；用量页显示每种用途的说明、金额与占比条，提示辅助独立于任何会话快照。概览的 `usage.credits` 是全部时段主数字，提示含辅助金额；副标题说明按 UTC 日汇总全部调用，图脚只汇总同一组 7 天，不再混用全时段图脚。
+- **验收边界**：`pnpm verify` 最终 exit 0 为 **165 项**（Contract 30 + Skill 9 + Runtime 15 + Lifecycle 5 + Media 5 + Terminal 2 + Remote 1 + FRP 32 + LocalBoot 40 + Prompt 9 + Draft 10 + Architecture 7），136 模块/0 环/0 分层违规、Vite 1918 modules。第 30 项契约在隔离库核对两条不同用途/日期的账本行、工作区租户隔离、UTC 桶与 dashboard/usage 镜像；隔离真实 Chrome 用合成账本做 35/35 项检查并留 4 张 PNG，axe 四结果为 violations:[]，但 color-contrast incomplete 仍不当通过。没有新增真实模型调用或账单验收，也不证明所有供应商/读屏组合；本轮只修计量展示与口径，不改预算/计费/模型语义。详见 [验收报告](../verification/acceptance-report.md)、[证据画廊](../verification/evidence-gallery.md) 与 [ADR-0033](../decisions/0033-usage-credit-reconciliation.md)。
+
+### 1.0 v4.8.0 空闲沙箱回收与按需复活边界（历史）
 
 - **时间阈值而非资源压力调度**：只按会话干净空闲的持续时间触发；默认 30 分钟，`YANGCLOUD_SANDBOX_IDLE_TTL_MS=0` 关闭自动回收，有效正值截断 1 秒–30 天。到期前不回收；`YANGCLOUD_SANDBOX_SWEEP_MS` 仅决定扫描周期（默认 60 秒，250 ms–1 小时，非法/非正回退），不改变资格。没有按内存/CPU/卷占用逐出、全局容量配额/LRU、卷/附件自动清理、快照/迁移或立即手动回收端点。容器回收不保证释放所有磁盘占用，named volume 仍占盘。
 - **忙时保护、数据权威与失败**：只有 `status=idle`、内部 `sandbox_state=running`、未归档/软删、无 `workspace_authoritative_at`、无 queued/running turn、无 starting/active 终端的行才可计时或回收。领取 turn/终端租约清计时、干净收尾重新开表；同会话短锁内重查条件并 CAS 提交。锁只覆盖短状态转换，不覆盖整个 turn/终端/模型循环；单进程内存锁不是分布式共识，停机时无清扫，双主进程共享库/实例标签不是支持模式。清扫只操作当前 `SANDBOX_INSTANCE` 标签，或标签非当前但不为空、`yangcloud.session` 匹配现存 `sessions.id`、容器名严格等于 `yc-sbx-<sid>` 的搬迁前 legacy 容器；外部已不存在容器以 Docker No such 收敛，其他 rm 错误只留待下次重试。
@@ -27,6 +34,7 @@
 
 | 域 | 可用能力 | 验证范围 |
 |---|---|---|
+| 用量口径统一与按用途核对（v4.9.0） | 概览主数字读当前工作区模型账本 `usage.credits` 并明示含提示词辅助金额；`/dashboard` 与 `/usage` 同源 `by_category`（agent→prompt_assist→其他），用量页按用途核对取代装饰环；会话 `usage.total_credits` 快照与兼容 `totals.credits` 保留独立含义；概览 UTC 日期及图脚只用同组 7 天 | 第 30 项契约（总 165）对账双用途/UTC 分桶/租户隔离与 dashboard/usage 镜像；隔离真实 Chrome 35/35、4 张 axe（violations 空，contrast incomplete 不当通过）；无 schema/单价/预算/模型改动，无新增真实付费调用 |
 | 空闲沙箱回收与复活（v4.8.0） | 默认 30 分钟空闲 TTL（0 关闭）、60 秒清扫；单会话短锁+CAS、忙时/权威标记排除，仅移除当前实例或严格 legacy 归属的容器并保留宿主投影与 named 卷；下一消息/终端透明复活，DTO 与 UI 生命周期卡、持久回收/复活事件 | 5 项真实 Docker 隔离测试（总164）、136 模块/0 环/0 违规；隔离 live TTL20s/清扫300ms、真实终端与 Chrome 两视口、axe violations 空但 incomplete 未判定。无真实模型调用、无内存压力/卷 GC/分布式协调，详见 §1.0 |
 | 本地登录自启动（v4.7） | macOS 当前用户图形登录期三个自有 launchd 标签：Docker→本地 YangCloud 健康与加固→frpc→公网同版本、失败可复查、最近状态；实际迁出受保护桌面 | 40 项自动检查、真实 LaunchAgent 冷启/周期恢复与最终 doctor；未验物理重启、未登录 LaunchDaemon、Docker 实停、跨平台、HA 或持久告警 |
 | 架构透视（v4.5） | `/architecture` 观测控制台→API→编排→Runtime→网关→服务商及工具/工作区/调度/Webhook 的真实调用路径；七类信号、节点透视、流线动画、60 桶节律与三类排行、会话轨迹、可分页/筛选/搜索的调用流水；尊重 reduced-motion 与键盘操作 | 7 项带界元数据/投影单测 + 合同认证/窗口/隔离；真实生产 15 分钟快照 34 完成/8 节点/7 边/1 轨迹（一个代表 Flash 回合+验收 HTTP）；Chrome 桌面 23/23、手机 24/24，axe violations 0、incomplete 不当通过。仅内存、无持久 APM/告警/导出/跨进程、非账单；单一模型/两视口 |

@@ -1,8 +1,9 @@
 # 文档归档与校验报告
 
-> 2026-12-20 · v2.2.0 文档归档基线，另有后续补录至 v4.8.0 · 相关：[文档中心](../README.md) · [验收报告](../verification/acceptance-report.md) · [编写约定](../AUTHORING.md)
+> 2026-12-20 · v2.2.0 文档归档基线，另有后续补录至 v4.9.0 · 相关：[文档中心](../README.md) · [验收报告](../verification/acceptance-report.md) · [编写约定](../AUTHORING.md)
 
-> **v4.8.0 补录（2026-12-21，最新）**：可配置空闲沙箱回收与按需复活新增 [ADR-0032](../decisions/0032-sandbox-recycle-revive.md)、[沙箱生命周期](../architecture/sandbox-lifecycle.md)、5 项隔离真实 Docker 生命周期测试、隔离真实终端 UI 证据（1 JSON + 3 PNG）、上线补丁只读生产重启前后证据（1 JSON）与配置/API/运维文档。最终 `pnpm verify` exit 0：严格 TypeScript、**164 项通过**（新增 Lifecycle 5）、136 TS/TSX 模块/136 节点/0 环/0 违规，Vite 6.4.6 1918 modules。证据目录累计 **149 原始 = 49 PNG + 52 JPEG + 48 JSON**（另 README 共 150）。隔离真实验收中回收后宿主与命名卷均保留 YC_V48_PERSISTED，重新打开终端容器透明复活并读回数据，隔离验收不触碰生产数据。上线补丁另做只读生产升级核对：仅重启自有服务并读取启动清扫状态，6 个搬迁前旧标签空闲容器由生命周期 NULL 被接管为 running+idle 计时，6 命名卷仍在（[只读生产证据](../evidence/v4.8.0-lifecycle-relocation.json)）；不改用户工作区，未新增模型调用，也未等 30 分钟验证生产自动回收。最新 `pnpm docs:check` 计数与边界见文末 §7 与[验收报告 §0](../verification/acceptance-report.md)，**不覆写 §5 的 v2.2.0 冻结快照**。
+> **v4.9.0 补录（2026-12-21，最新）**：真实走查发现概览 Credits 15.21 与用量账本 17.28 的范围混淆，差额 2.07 来自 18 次无会话归属的提示词辅助。新增 [ADR-0033](../decisions/0033-usage-credit-reconciliation.md)、`usage_summary.by_category` 对账（dashboard/usage 同源镜像）、概览主数字改用模型账本并明示含辅助金额、UTC 日期和图脚同一组 7 天、用量页“按用途核对 Credits”取代装饰环；会话 `usage.total_credits` 与兼容 `totals.credits` 快照含义不变。最终 `pnpm verify` exit 0：严格 TypeScript、**165 项通过**（Contract 30 + Skill 9 + Runtime 15 + Lifecycle 5 + Media 5 + Terminal 2 + Remote 1 + FRP 32 + LocalBoot 40 + Prompt 9 + Draft 10 + Architecture 7），136 TS/TSX 模块/136 节点/0 环/0 违规，Vite 6.4.6 1918 modules。隔离真实 Chrome 两视口 35/35 项检查、axe violations 空但 color-contrast incomplete 不当通过；证据新增 4 PNG + 3 JSON（隔离 live、发布前/后只读生产快照）。证据目录累计 **156 原始 = 53 PNG + 52 JPEG + 51 JSON**（另 README 共 157）。本轮不改 schema、单价、预算或模型，没有新增真实付费调用。最终 docs:check 见 §8。
+> **v4.8.0 补录（2026-12-21，历史）**：可配置空闲沙箱回收与按需复活新增 [ADR-0032](../decisions/0032-sandbox-recycle-revive.md)、[沙箱生命周期](../architecture/sandbox-lifecycle.md)、5 项隔离真实 Docker 生命周期测试、隔离真实终端 UI 证据（1 JSON + 3 PNG）、上线补丁只读生产重启前后证据（1 JSON）与配置/API/运维文档。最终 `pnpm verify` exit 0：严格 TypeScript、**164 项通过**（新增 Lifecycle 5）、136 TS/TSX 模块/136 节点/0 环/0 违规，Vite 6.4.6 1918 modules。证据目录累计 **149 原始 = 49 PNG + 52 JPEG + 48 JSON**（另 README 共 150）。隔离真实验收中回收后宿主与命名卷均保留 YC_V48_PERSISTED，重新打开终端容器透明复活并读回数据，隔离验收不触碰生产数据。上线补丁另做只读生产升级核对：仅重启自有服务并读取启动清扫状态，6 个搬迁前旧标签空闲容器由生命周期 NULL 被接管为 running+idle 计时，6 命名卷仍在（[只读生产证据](../evidence/v4.8.0-lifecycle-relocation.json)）；不改用户工作区，未新增模型调用，也未等 30 分钟验证生产自动回收。最新 `pnpm docs:check` 计数与边界见文末 §7 与[验收报告 §0](../verification/acceptance-report.md)，**不覆写 §5 的 v2.2.0 冻结快照**。
 >
 > **v4.7.0 补录（2026-12-21，历史）**：macOS 登录期自启动与分层自检新增 [ADR-0031](../decisions/0031-local-login-bootstrap.md)、[本地登录自启动与自检](../operations/local-autostart.md)、代码/测试（LocalBoot 40 项）及 3 份脱敏 JSON（最终 doctor、登录期冷恢复、周期自愈）。证据目录累计 **144 原始 = 46 PNG + 52 JPEG + 46 JSON**（另 README 共 145）；最终 `pnpm verify` exit 0：严格 TypeScript，**159 项通过**（含 LocalBoot 40），136 TS/TSX 模块/136 节点/0 环/0 违规，Vite 6.4.6 1918 modules。真实恢复只验证当前 Mac 的用户登录期 LaunchAgent，不是物理重启或 Docker 停止后冷启，也没有新增模型/Chrome 验收。实际工程迁到非受保护 `~/YangCloud/yangcloud`，安装前拒绝常见受保护目录；`pnpm docs:check` 的结果见文末 §6 v4.7.0 记录，**不覆写 §5 的 v2.2.0 冻结快照**。
 >
@@ -96,7 +97,7 @@ docs:check passed: links, reachability, required entries, manifest, PNG dimensio
 
 `docs:check passed: links, reachability, required entries, manifest, PNG dimensions, SVG metadata, fences, secrets, archive banners`。v4.7 新增的运维手册与 ADR-0031 从入口可达，文档总数由 v4.6 的 92 增至 94（docs 下 93），相对链接由 2,275 增至 2,379，93 篇 docs Markdown 全部可达；13 个图与 59 张 PNG 的元数据/尺寸仍通过。证据原始总数为 144（另 README 共145），新增三份 JSON 是无截图的脱敏恢复/诊断记录。机械校验不证明文字语义、实际开机行为或安全性，物理重启/Docker 实停未验证等边界仍以[验收报告 §0](../verification/acceptance-report.md)与[ADR-0031](../decisions/0031-local-login-bootstrap.md)为准；§5 的 v2.2.0 冻结数字不覆写。
 
-## 7. v4.8.0 补录：docs:check 最终结果（2026-12-21，最新）
+## 7. v4.8.0 补录：docs:check 最终结果（2026-12-21，历史）
 
 本轮在真实仓库根执行 `pnpm docs:check`，退出 0，结果为：
 
@@ -105,3 +106,13 @@ docs:check passed: links, reachability, required entries, manifest, PNG dimensio
 ```
 
 `docs:check passed: links, reachability, required entries, manifest, PNG dimensions, SVG metadata, fences, secrets, archive banners`。v4.8 新增 [ADR-0032](../decisions/0032-sandbox-recycle-revive.md) 与 [沙箱生命周期](../architecture/sandbox-lifecycle.md) 两篇文档，均从入口可达；文档总数由 v4.7 的 94 增至 96（docs 下 95），95 篇 docs Markdown 全部可达；13 个图与 62 张 PNG（含图示与证据）的元数据/尺寸通过。证据原始总数为 149（另 README 共 150），新增 2 份脱敏 JSON（1 份隔离 live + 1 份上线补丁只读生产升级）与 3 张真实截图。相对链接由 v4.7 的 2,379 增至 2,487。机械校验不证明文字语义、实际回收行为或可访问性；本轮隔离真实容器与 Chrome 验收的事实、上线补丁只读观察 6 个旧标签空闲容器被接管计时及 6 命名卷仍在的实况和边界以[验收报告 §0](../verification/acceptance-report.md)与 ADR-0032 为准，§5 的 v2.2.0 冻结数字不覆写。
+
+## 8. v4.9.0 补录：docs:check 最终结果（2026-12-21，最新）
+
+本轮在真实仓库根执行 `pnpm docs:check`，退出 0，结果为：
+
+```json
+{"markdown_files":97,"docs_markdown":96,"relative_links":2544,"reachable_docs":96,"diagrams":13,"png_files":66,"fence_errors":0,"secret_hits":0,"errors":0}
+```
+
+`docs:check passed: links, reachability, required entries, manifest, PNG dimensions, SVG metadata, fences, secrets, archive banners`。v4.9 新增 [ADR-0033](../decisions/0033-usage-credit-reconciliation.md) 与 [验收报告](../verification/acceptance-report.md) 的当前轮记录、用量字段指南及三份新证据说明，首页与用量页职责可从入口定位；全部 96 篇 docs Markdown 可达，13 个图与 66 张 PNG 元数据/尺寸通过。证据目录累计 156 个原始文件（53 PNG + 52 JPEG + 51 JSON，另 README 共 157）；本轮新增 4 张隔离 Chrome PNG 与 3 份 JSON（live、生产发布前、发布后只读）。自动测试仍为**165 项通过**（新增 1 项账本用途对账契约），136 模块/0 环/0 违规；本轮无 schema、单价格式、预算或模型供应商变动。机械校验不证明文字语义、真实计费份额或全浏览器无障碍认证，边界以当前验收报告顶部为准。

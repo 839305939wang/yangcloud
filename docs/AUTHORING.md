@@ -18,7 +18,7 @@
 | operations/ | 如何部署、升级、排障？ | 运行拓扑、备份、runbook | 随运维事实更新 |
 | history/ | 怎么走到今天？下一步不做什么？ | 历程、边界路线 | 追加，不改写过去 |
 | diagrams/ | 一图胜千言 | SVG 源、PNG 预览、manifest | 随相关页面更新 |
-| decisions/ | 当时为何这样决定？ | ADR-0001…0032 | 不重写 |
+| decisions/ | 当时为何这样决定？ | ADR-0001…0033 | 不重写 |
 | archive/ | 当时的交付是什么样？ | v1.0/ v2.1 原文 | 只存档 |
 | evidence/ | 原始凭证在哪里？ | 截图、axe、回归 JSON | 只增不改 |
 
@@ -28,13 +28,13 @@
 
 - 当前页第一行是 H1，紧接着用 blockquote 写日期/版本/返回入口；例如本文。
 - 历史归档页在 H1 下保留醒目的 **历史快照** 提示，说明被什么替代、不要当当前手册。
-- 当前说明以 v4.8.0 为准：新增按空闲 TTL 自动回收自有运行容器、按需透明复活与工作区/卷保留；回收只删容器，忙碌 turn/终端租约/同步权威标记的排除、单会话短锁+CAS、DTO/事件/UI 与 5 项真实 Docker 隔离测试及 164 项门槛见 [ADR-0032](./decisions/0032-sandbox-recycle-revive.md) 与[沙箱生命周期](./architecture/sandbox-lifecycle.md)。同时保留 v4.7.0：macOS 登录期 Docker→YangCloud→frpc 分层恢复、两个自有 LaunchAgent、12 项 doctor、只留最近状态、受保护目录拒绝与本机迁到 `~/YangCloud/yangcloud` 由 [ADR-0031](./decisions/0031-local-login-bootstrap.md) 和[本地登录自启动与自检](./operations/local-autostart.md)定义；它只保证用户图形登录会话，不冒称物理重启/Docker 退出验收或 HA。v4.6.0 的可选公网 FRP HTTPS 入口、公共 ACME TLS 到云主机 Caddy、私有客户端证书保护的 WSS 控制面、仅操作自有 LaunchAgent 的可逆本机 CLI 与公网暴露边界由 [ADR-0030](./decisions/0030-frp-public-access.md)、[公网访问指南](./guide/public-access.md)和[FRP 公网入口运维](./operations/frp-public-access.md)定义（按范围取代 ADR-0026 的仅 tailnet 方式限制；Tailscale 路径仍独立有效）；v4.5.0 七类真实信号/九处接入边界的只读有界内存架构透视、认证/30–900 窗口/租户隔离、Chrome 两视口与 axe incomplete 边界由 [ADR-0029](./decisions/0029-architecture-perspective.md) 与[架构透视指南](./architecture/architecture-perspective.md)定义；v4.4.0 未保存修改的共享 data-router 离开守卫、Modal 关闭确认、注销保护与按作用域隔离的 Composer 本地纯文字草稿（防抖/卸载冲刷/失败清理）由 [ADR-0028](./decisions/0028-unsaved-work-local-drafts.md) 与[用户指南](./guide/user-guide.md)定义；v4.3.0 的 AI 提示词写作辅助、宿主临时 SSE、无工具模型调用、显式应用/替换确认、停止片段与独立账本由 [ADR-0027](./decisions/0027-ai-prompt-writing.md) 与[提示词辅助 API](./reference/api-prompt-assist.md)定义；远程入口仅 tailnet 的 Tailscale Serve、加固启动/姿态摘要/可逆 CLI 与不回退边界由 [ADR-0026](./decisions/0026-remote-access-tailnet.md)定义；v4.1.0 控制台统一服务端分页、共享原语与取数 hooks 边界由 [ADR-0025](./decisions/0025-console-list-pagination.md)定义；v4.0.0 的独立品牌与对外接口边界由 [ADR-0024](./decisions/0024-independent-yangcloud-release.md)定义。v3.0.0 的交互与可访问性边界由 [ADR-0023](./decisions/0023-interaction-visual-hardening.md) 补充（Modal 焦点栈、页内确认、受控菜单、触控/对比度/语义与窄屏布局；不改变后端/API）；v2.9.0 的控制台会话内受审计的 uid1000 沙箱终端、租约互斥与权威同步回执由 ADR-0022 补充，当前架构见 [控制台终端架构](./architecture/console-terminal.md)；执行位置由 ADR-0017 补充，Environment 配置、可写容器层、受信脚本与 `/data` 生命周期由 ADR-0018 补充，完成步骤检查点、事务落库、卷抢救、资产复用与有界关闭由 ADR-0019 补充，持久工作区权威 marker、无内存依赖的同步中断恢复、FIFO 有界准入与关闭唤醒由 ADR-0020 补充，端到端图片附件、Gateway 多模态边界、请求预算与历史占位由 ADR-0021 补充；v2.9 控制台终端与审计边界由 ADR-0022 补充。早期页首沿用 v2.2/v2.3 的 UI、观测或语法域历史说明；v2.2 图 1–13 是冻结图示快照。跨页引用统一用从当前文件出发的相对链接；尽量链接到具体页面即可，避免依赖脆弱的标题锚点。
+- 当前说明以 v4.9.0 为准：模型账本累计用于首页 Credits 已用并按用途核对（含独立提示词辅助），会话 usage.total_credits 仍是自己的权威快照；165 项门槛、136 模块与真实 Chrome 证据见 [验收报告](./verification/acceptance-report.md)、[ADR-0033](./decisions/0033-usage-credit-reconciliation.md) 与 [ADR-0032](./decisions/0032-sandbox-recycle-revive.md)。旧的 v4.8.0 空闲 TTL 回收/透明复活、v4.7.0 登录期自启动与 doctor、v4.6.0 可选公网 FRP、v4.5.0 架构透视等仍有效的边界按各链接正文与验收报告历史小节阅读；旧版本门槛数字只是历史，不能当当前事实。
 - 正文里凡是提到已有文件，都以 Markdown 链接给出相对路径；图写 alt 文本；代码块标注语言（bash、text、json、ts、sql 等）。
 - 不含绝对本机路径作为唯一位置；可以说明“仓库根的 server/src/…”。
 
 ## 4. 事实、数字与证据
 
-1. **当前事实**写“v4.8.0 的空闲沙箱 TTL 回收与透明复活/保留宿主投影和 named 卷/5 项专项、总164项、3 PNG+2 JSON 证据、axe incomplete 不当通过；仍有效及历史的 v4.7.0 macOS 登录期启动/install-enable-boot-doctor 边界、不重启 Docker、受保护目录拒绝与 canonical 非桌面迁移/40 项本地启动帮助函数检查/159 项最终门槛、真实登录冷恢复与周期自愈、不冒充物理重启；v4.6.0 的可选 FRP 公网入口/32 项访问检查/公网 12 项 HTTPS 验收与不改信任边界、v4.5.0 的架构透视纯元数据有界内存/30–900 秒窗口/租户隔离、7 项架构专项和 119 项最终门槛、真实生产快照与 Chrome 23/24、axe violations 0 不冒充 incomplete、119 项为 v4.6 历史门槛；；v4.4.0 历史离开确认/不自动保存/本地纯文字草稿/存储失败与卸载冲刷边界；v4.3.0 的宿主提示词辅助流/输入上限/应用与账本边界、v4.2.0 的加固远程姿态/仅 tailnet Serve/可逆 CLI 与真实验收、v4.1.0 的统一控制台分页形状/上限与手机验收、v4.0.0 的独立产品版本与来源/事件字段变更、最近一次 pnpm verify 结果、契约/Skill/Runtime/Lifecycle/Media/Terminal/Remote/FRP/LocalBoot/Prompt/Draft/Architecture 测试名称与断言、当前 API/WS 形状”。可复现的路径：命令 → 输出 → 解读。
+1. **当前事实**写 v4.9.0 的 Credits 账本口径：首页总量为 `usage_ledger` 累计并明示含独立提示词辅助，用量页按用途核对；会话 `usage.total_credits` 与兼容的 `totals.credits` 仍为快照口径，不能混称账本总额。总 165 项自动测试（30 契约 + 9 Skill + 15 Runtime + 5 Lifecycle + 5 Media + 2 Terminal + 1 Remote + 32 FRP + 40 LocalBoot + 9 Prompt + 10 Draft + 7 Architecture）、136 模块/0 环/0 违规、156 份原始证据（53 PNG + 52 JPEG + 51 JSON，README 另计）。旧 v4.8.0 的空闲沙箱 TTL 回收/透明复活/保留宿主和 named 卷/搬迁 legacy 归属、v4.7.0 的登录期自启/doctor、v4.6.0 公网 FRP、v4.5 架构透视等仍有效的边界见各自版本小节与链接；此处列的是当前总览，不能再把旧版本称作“当前”。可复现路径：命令 → 输出 → 解读。
 2. **当次实测**写清日期、输入、真实模型/沙箱、实际结果和异常；数字是快照，不承诺实时。实时值指到控制台或接口。
 3. **证据**放 docs/evidence/，名称前缀表示版本/主题。引用时说明它证明什么；**合成夹具**（人为注入）必须标注；历史失败的卡不删除，解释当时的修复。
 4. 禁止编造性能、并发、覆盖率、外部评测；没有跑过就写“未验收”，没有做的就写边界。`policy_restricted` 不绕过，不把目录收录写成“全部模型评测通过”。
@@ -58,7 +58,7 @@
 
 ```bash
 pnpm docs:check   # 文档：链接/孤儿/必读入口/图源清单/SVG 元数据/围栏/疑似密钥/归档标记
-pnpm verify       # 代码与交付：typecheck → test → test:runtime → test:media → test:terminal → test:remote → test:prompt → arch → build
+pnpm verify       # 代码与交付：typecheck → test → test:runtime → test:lifecycle → test:media → test:terminal → test:remote → test:frp → test:local-boot → test:prompt → test:draft → test:architecture → arch → build
 ```
 
 `docs:check` 是机械底线，不是内容正确性的替代。评审还应抽读当前关键数字与证据是否对应；新账号、密钥、Cookie、原始请求体与个人敏感数据绝不能进入文档或 Git。
@@ -83,6 +83,7 @@ pnpm verify       # 代码与交付：typecheck → test → test:runtime → te
 ## 9. 当前文档改版记录
 
 
+2026-12-21 v4.9.0 文档补充：先把实际线上口径不一致记录进 [ADR-0033](./decisions/0033-usage-credit-reconciliation.md)：概览 15.21 是未删会话快照合计，用量 17.28 是模型账本累计，相差 2.07 为 18 次无会话的提示词辅助。实现只在用量汇总增加按用途分组并在首页/用量页明说账本与快照，旧 totals.credits 保持兼容不删除。新增契约测试 1 项（共 165），真实隔离 Chrome 两视口 35 项检查及 4 个 axe 摘要，生产发布前后只读快照 2 份，4 PNG+3 JSON 共 7 新原始证据；文档中心、根 README、验收、图册、证据说明、测试策略、字段指南、控制台 API、数据模型、提示词辅助参考、时间线与校验报告同步。没有新 schema、预算、价格、模型调用或付费验收；axe incomplete 节点不当通过。
 2026-12-21 v4.8.0 文档补充：新增 [ADR-0032](./decisions/0032-sandbox-recycle-revive.md) 与[沙箱生命周期](./architecture/sandbox-lifecycle.md)，解释仅按空闲 TTL 回收自有容器、按需透明复活而不删宿主投影/named volume、忙碌/终端/同步权威标记排除与单会话短锁+CAS/失败重试边界；配置参考加 TTL 默认 30 分钟/0 禁用与清扫默认 60 秒及 clamp，Sessions API/事件目录加 `sandbox` DTO 与回收/复活持久事件（非新 Webhook 类型）、运行手册补排障，测试策略/验收/证据图库/时间线/路线与边界/文档中心及证据索引同步最终 164 项（新增 5 项 lifecycle）、136 模块/0 环/0 违规与 149 原始证据（3 PNG+2 JSON 新增；49 PNG+52 JPEG+48 JSON）。隔离 live 的真实 Docker/终端/Chrome、TTL 20 秒/300 ms、宿主和卷数据保留、透明新容器读回及 axe incomplete 不当通过均已记录；上线补丁经窄 legacy 归属修复与真实 Docker 回归，新增[只读生产升级证据](./evidence/v4.8.0-lifecycle-relocation.json)（重启前后 6 个旧 hash 空闲容器由 NULL 接管为 running、6 个命名卷仍在），仍无新增真实模型或破坏性生产验收。
 2026-12-20：按用户“统一归档、分层、图文并茂”的要求，将 task 阶段散落在 docs/01–10 与 adr/ 的 25 个 Markdown 重组为 guide/design/architecture/reference/verification/operations/history/decisions/archive 十类；旧 v1.0 与 v2.1 原文归档原样保留并加提示；新写当前入口、指南、设计、架构、参考、验收、运维与历程页，新增 13 张原创 SVG 图与 PNG 及自动文档校验。v2.2.0 归档完成；随后继续加入 v2.3.0 版本化 Skills、v2.4.0 沙箱中心化 Runtime 与 v2.5.0 Environment 配置/生命周期（ADR-0016/0017/0018/0019），当前范围与验证口径见验收报告。2026-12-20 后续按用户“使用文档全部重写、保持自包含”的要求，整体重写 guide/quickstart、user-guide、concepts 为 YangCloud 自包含流程（不依赖外部文档、明确多模态输入与控制台终端尚未实现）；v2.6 后端加固和证据另记 ADR-0019 与验收报告。2026-12-20 v2.7.0 新增 ADR-0020：显式 `workspace_authoritative_at` 权威状态、同步中断 failpoint 的真实 SIGKILL 恢复、FIFO `ConcurrencyGate`／`YANGCLOUD_MAX_ACTIVE_TURNS` 默认 4、15 项 Runtime 与 49 项自动门槛、两份 live JSON；历史 13 张图仍为冻结快照，当前恢复与调度以架构正文及 ADR-0020 为准。2026-12-20 v2.9.0 新增 ADR-0022：控制台沙箱终端（同源 HttpOnly Cookie WebSocket、uid1000 PTY、租约互斥、限额/审计、权威同步与显式断开回执）、架构页与 4 件 live 证据；自动 57 项（新增终端 2：1 纯逻辑 + 1 真实 Docker/进程），架构 113 模块，原 v2.2 图仍为历史快照。2026-12-20 v2.8.0 新增 ADR-0021：图片附件原图/元数据与 file 引用、Gateway 64 MiB 内部请求边界及跨历史图片预算、真实两轮视觉验收和三张界面截图与 1 份 JSON；自动 55 项（新增 5 媒体）与 108 模块，旧图不重画为 v2.8，正文以 ADR-0021 与验收报告为准。
 

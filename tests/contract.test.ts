@@ -609,10 +609,49 @@ test('console dashboard, usage and deployment list respond with usable shapes', 
   expect(typeof r.body.totals?.sessions === 'number' && typeof r.body.totals?.agents === 'number', 'dashboard totals');
   expect(Array.isArray(r.body.recent_sessions) && Array.isArray(r.body.top_models) && Array.isArray(r.body.providers), 'dashboard arrays');
   r = await req('/api/console/usage'); expectStatus(r, 200, 'usage');
-  expect(Array.isArray(r.body.by_day) && Array.isArray(r.body.by_model) && Array.isArray(r.body.ledger), 'usage arrays');
+  expect(Array.isArray(r.body.by_day) && Array.isArray(r.body.by_model) && Array.isArray(r.body.by_category) && Array.isArray(r.body.ledger), 'usage arrays');
   r = await req('/api/console/deployments'); expectStatus(r, 200, 'deployments');
   expect(Array.isArray(r.body.data) && Array.isArray(r.body.runs), 'deployments shape');
   r = await req('/api/console/webhooks'); expectStatus(r, 200, 'webhooks'); expect(Array.isArray(r.body.data), 'webhooks data');
+});
+
+test('dashboard uses the complete ledger credit total and reconciles it by purpose', async () => {
+  let u = await req('/api/console/usage'); expectStatus(u, 200, 'usage before category fixture');
+  let d = await req('/api/console/dashboard'); expectStatus(d, 200, 'dashboard before category fixture');
+  expect(Array.isArray(u.body.by_category) && Array.isArray(d.body.usage.by_category), 'both usage views expose purpose categories');
+  const cat = (body: any, name: string): any => (body.by_category || []).find((x: any) => x.category === name);
+  const before = { calls: Number(u.body.calls || 0), credits: Number(u.body.credits || 0), totals: Number(d.body.totals.credits || 0), cost: Number(u.body.cost_usd || 0), agentCalls: Number(cat(u.body, 'agent')?.calls || 0), agentCredits: Number(cat(u.body, 'agent')?.credits || 0), assistCalls: Number(cat(u.body, 'prompt_assist')?.calls || 0), assistCredits: Number(cat(u.body, 'prompt_assist')?.credits || 0) };
+  const db = new DatabaseSync(path.join(dataRoot, 'yangcloud.db'));
+  const session = db.prepare("SELECT id FROM sessions WHERE workspace_id = 'ws_local' AND deleted_at IS NULL LIMIT 1").get() as any;
+  expect(!!session?.id, 'category fixture has an owner session');
+  const insert = db.prepare('INSERT INTO usage_ledger (id, workspace_id, session_id, category, model_key, provider, model, input_tokens, cached_input_tokens, output_tokens, reasoning_tokens, credits, cost_usd, latency_ms, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+  const oldAt = '2025-01-05T03:00:00.000Z';
+  insert.run('usg_contract_category_agent', 'ws_local', session.id, 'agent', 'opencode-go:deepseek-v4.1-flash', 'opencode-go', 'deepseek-v4.1-flash', 120, 20, 30, 0, 0.23, 0.0023, 400, oldAt);
+  insert.run('usg_contract_category_assist', 'ws_local', null, 'prompt_assist', 'opencode-go:deepseek-v4.1-flash', 'opencode-go', 'deepseek-v4.1-flash', 80, 0, 20, 0, 0.17, 0.0017, 200, oldAt);
+  db.close();
+  const near = (a: number, b: number, label: string) => expect(Math.abs(a - b) < 1e-9, label + ': got ' + a + ', expected ' + b);
+  u = await req('/api/console/usage'); expectStatus(u, 200, 'usage after category fixture');
+  d = await req('/api/console/dashboard'); expectStatus(d, 200, 'dashboard after category fixture');
+  eq(Number(u.body.calls), before.calls + 2, 'usage counts both fulfilled calls in the ledger');
+  near(Number(u.body.credits), before.credits + 0.4, 'usage credits sum both purposes');
+  near(Number(u.body.cost_usd), before.cost + 0.004, 'raw ledger cost stays separate from rounded credits');
+  const agent = cat(u.body, 'agent'), assist = cat(u.body, 'prompt_assist');
+  expect(!!agent && !!assist, 'agent and prompt assist are distinct categories');
+  eq(Number(agent.calls), before.agentCalls + 1, 'agent category calls'); near(Number(agent.credits), before.agentCredits + 0.23, 'agent category credits');
+  eq(Number(assist.calls), before.assistCalls + 1, 'assist category calls'); near(Number(assist.credits), before.assistCredits + 0.17, 'assist category credits');
+  eq(Number(agent.input_tokens + agent.output_tokens) >= 150 && Number(assist.input_tokens + assist.output_tokens) >= 100, true, 'category token detail is intact');
+  const categoryCredits = u.body.by_category.reduce((n: number, c: any) => n + Number(c.credits || 0), 0);
+  near(categoryCredits, Number(u.body.credits), 'purpose categories partition the ledger credits');
+  const oldDay = u.body.by_day.find((x: any) => x.day === '2025-01-05'); expect(!!oldDay, 'old fixture is grouped by UTC day');
+  eq(Number(oldDay.calls), 2, 'daily grouping includes both purposes'); near(Number(oldDay.credits), 0.4, 'daily credits include both purposes');
+  eq(Number(d.body.usage.credits), Number(u.body.credits), 'dashboard headline-ready usage credits equal /usage');
+  eq(Number(d.body.usage.calls), Number(u.body.calls), 'dashboard usage calls equal /usage');
+  eq(JSON.stringify(d.body.usage.by_category), JSON.stringify(u.body.by_category), 'dashboard exposes the same purpose breakdown');
+  eq(JSON.stringify(d.body.usage.by_day), JSON.stringify(u.body.by_day), 'dashboard exposes the same daily ledger series');
+  eq(Number(d.body.totals.credits), before.totals, 'session snapshot total remains a separate compatibility figure');
+  expect(Number(d.body.usage.credits) > Number(d.body.totals.credits), 'ledger total is not mislabeled as the sum of session snapshots');
+  const member = await req('/api/console/usage', { cookieValue: memberCookie }); expectStatus(member, 200, 'member usage after category fixture');
+  expect(Array.isArray(member.body.by_category) && !member.body.by_category.some((c: any) => c.category === 'agent' && c.credits > 0), 'category breakdown remains tenant-scoped');
 });
 
 test('deployment run rejects an overlapping trigger with 409', async () => {

@@ -8,6 +8,12 @@ import { Button, EmptyState, LoadingBlock, PageHeader, Pagination, Pill, cx, use
 import { cost, credits, formatDateTime, num, tokens } from '../util';
 
 type UsageModelRow = UsageData['by_model'][number] & { name?: string };
+type UsageCategoryTone = 'green' | 'violet' | 'slate';
+function usageCategoryCopy(category: string): { label: string; note: string; tone: UsageCategoryTone } {
+  if (category === 'agent') return { label: 'Agent 会话', tone: 'green', note: '智能体会话与部署产生的模型调用。费用计入对应会话的 usage.total_credits 快照。' };
+  if (category === 'prompt_assist') return { label: '提示词辅助', tone: 'violet', note: '在控制台独立生成的提示词。没有会话归属，不计入任何会话的用量快照。' };
+  return { label: '其他用途', tone: 'slate', note: '账本中尚未归类的用途：' + category + '。' };
+}
 
 function StatCard({ icon, label, value, note }: { icon: any; label: string; value: string; note?: string }) {
   return <div className="usage-stat card"><div className="usage-stat-icon">{icon}</div><div className="usage-stat-label">{label}</div><div className="usage-stat-value">{value}</div>{note ? <div className="usage-stat-note">{note}</div> : null}</div>;
@@ -46,6 +52,7 @@ export default function UsagePage() {
   const models = modelsPaged.data;
   const ledger = ledgerPaged.data;
   const ledgerTotal = ledgerPaged.pagination?.total ?? 0;
+  const categories = data?.by_category || [];
 
   if (loading && !data) return <div className="usage-page page"><PageHeader eyebrow="USAGE" title="用量与成本" description="查看模型调用、token 与 Credits 的本地账本。" /><div className="card"><LoadingBlock label="正在汇总用量…" /></div></div>;
   if (error && !data) return <div className="usage-page page"><PageHeader eyebrow="USAGE" title="用量与成本" /><div className="card"><EmptyState icon={<Activity size={28} />} title="用量没有加载出来" description={error} action={<Button onClick={() => void load(true)}>重试</Button>} /></div></div>;
@@ -54,7 +61,7 @@ export default function UsagePage() {
   return <div className="usage-page page">
     <PageHeader eyebrow="USAGE" title="用量与成本" description="每次模型调用完成后写入的不可变账本。数据保存在本机，不依赖外部计费后台。" actions={<Button variant="secondary" loading={refreshing} onClick={refresh}><RefreshCw size={15} /> 刷新</Button>} />
     {error ? <div className="notice notice-error" role="alert"><span>用量刷新失败：{error}</span><Button variant="ghost" size="sm" onClick={refresh}>重试</Button></div> : null}
-    <div className="notice usage-notice"><Coins size={17} /><span><b>Credits 口径：</b>按模型调用返回的 OpenCode Go 列表成本（USD）折算，1 credit = $0.01。DeepSeek 官方接入为目录估算价。它是本机账本视图，不等于服务商实际账单；Session 的 <code>usage.total_credits</code> 才是会话侧权威快照。</span></div>
+    <div className="notice usage-notice"><Coins size={17} /><span><b>Credits 口径：</b>每笔模型调用按 OpenCode Go 列表成本（USD）折算，1 credit = $0.01；DeepSeek 官方接入为目录估算价。概览页的“Credits 已用”与本页都来自这份账本，不等于服务商实际账单。会话的 <code>usage.total_credits</code> 只是该会话自己的权威快照。</span></div>
 
     <div className="usage-stats-grid">
       <StatCard icon={<Coins size={20} />} label="模型 Credits" value={credits(data.credits)} note={data.calls ? '来自 ' + num(data.calls) + ' 次模型调用' : '尚无模型调用'} />
@@ -69,7 +76,23 @@ export default function UsagePage() {
           <div className="usage-chart-wrap"><div className="usage-chart">{recentDays.map(d => <div className="usage-bar-col" key={d.day} title={d.day + '：' + credits(Number(d.credits)) + ' credits · ' + num(d.calls) + ' 次'}><div className="usage-bar-track"><div className="usage-bar-fill" style={{ height: Math.max(4, Math.round(Number(d.credits) / maxCredits * 100)) + '%' }} /></div><div className="usage-bar-value">{Number(d.credits) > 0 ? Number(d.credits).toFixed(1) : ''}</div><div className="usage-bar-label">{String(d.day).slice(5)}</div></div>)}</div><div className="usage-chart-foot"><span>柱高表示模型 Credits</span><span>按日聚合最多 30 天，图表展示最近 14 天{unbilled > 0.01 ? '；另有 ' + credits(unbilled) + ' 跨期或未分组用量' : ''}</span></div></div>
         )}
       </section>
-      <section className="card usage-cost-card"><div className="eyebrow">BILLING SNAPSHOT</div><h2>成本构成</h2><div className="usage-cost-ring"><div><b>{credits(data.credits)}</b><span>credits</span></div></div><div className="kv-list"><div><span>模型调用</span><b>{num(data.calls)} 次</b></div><div><span>缓存命中 tokens</span><b>{tokens(Number(data.cached_input_tokens || 0))}</b></div><div><span>推理 tokens</span><b>{tokens(Number(data.reasoning_tokens || 0))}</b></div><div><span>估算列表成本</span><b>{cost(data.cost_usd)}</b></div></div><p className="aside-note">账本只在真实模型调用后增加；失败的调用、重试前的空响应不产生扣费。</p></section>
+      <section className="card usage-cost-card" aria-labelledby="usage-category-title">
+        <div className="eyebrow">ACCOUNTING BY PURPOSE</div><h2 id="usage-category-title">按用途核对 Credits</h2>
+        <div className="usage-category-total"><div><span>账本合计</span><b>{credits(data.credits)}</b></div><span>{num(data.calls)} 次调用 · 估算 {cost(data.cost_usd)}</span></div>
+        {categories.length === 0 ? <p className="aside-note">还没有可拆分的用量记录。</p> : <ul className="usage-category-list">
+          {categories.map(cat => {
+            const copy = usageCategoryCopy(cat.category);
+            const share = Number(data.credits) > 0 ? Math.min(100, Math.max(0, Number(cat.credits || 0) / Number(data.credits) * 100)) : 0;
+            return <li key={cat.category} className="usage-category-row">
+              <div className="usage-category-head"><Pill tone={copy.tone}>{copy.label}</Pill><span className="usage-category-calls">{num(cat.calls)} 次调用</span><b className="usage-category-credits">{credits(Number(cat.credits || 0))} <small>Credits</small></b></div>
+              <div className="usage-category-track" aria-hidden="true"><span style={{ width: share.toFixed(1) + '%' }} /></div>
+              <p>{copy.note}</p>
+            </li>;
+          })}
+        </ul>}
+        <p className="usage-scope-note"><b>为什么与会话数字不同？</b> 会话页的 <code>usage.total_credits</code> 是单个会话自己的费用快照；没有会话归属的提示词辅助调用不会进入任何会话。把会话快照相加，可能低于这里的账本合计。</p>
+        <p className="aside-note">账本只在真实模型调用后增加；失败的调用、重试前的空响应不产生扣费。</p>
+      </section>
     </div>
 
     <section className="card usage-models-card"><div className="section-head"><div><div className="eyebrow">MODEL BREAKDOWN</div><h2>按模型统计</h2></div><span className="muted-text">按 Credits 从高到低</span></div>

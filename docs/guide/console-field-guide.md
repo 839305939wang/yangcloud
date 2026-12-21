@@ -1,5 +1,5 @@
 # 控制台字段、按钮与排查指南
-> YangCloud v4.4.0 · 2026-12-20。本文按真实控制台页面与路由说明主要区域的字段口径、按钮前提、预期结果和排查下一动作；页面鸟瞰见 [用户指南](user-guide.md)，返回 [文档首页](../README.md)。
+> YangCloud v4.9.0 · 2026-12-21。本文按真实控制台页面与路由说明主要区域的字段口径、按钮前提、预期结果和排查下一动作；页面鸟瞰见 [用户指南](user-guide.md)，返回 [文档首页](../README.md)。
 
 本文不是功能许愿单。控制台只展示、操作本机当前工作区里已经实现的东西：没有账户设置页、密码找回、成员邀请、配额编辑或远程开关面板；这些空白会在对应章节标出。示例中的 `$BASE` 默认是 `http://127.0.0.1:4310`，`$COOKIE` 是浏览器私有的 `yc_session` 值，`$API_KEY` 是一次性显示的 `yc_live_…` 密钥；不要把它们写进提交、截图或公开文档。接口总览另见 [接口约定](../reference/api-conventions.md)。
 
@@ -26,22 +26,22 @@ curl -sS "$BASE/api/auth/status"
 `setupRequired=true` 表示还没有任何用户，此时不要在不可信网络上暴露入口；`authenticated` 取决于这次请求是否带有效 cookie，不是全站在线状态。控制台 curl 使用 `-H "Cookie: yc_session=$COOKIE"`；公开 Cloud API 改用 `-H "Authorization: Bearer $API_KEY"`。
 
 ## 2. 总览与用量小部件：先判断有没有任务在跑
-顶部概览由 `/api/console/dashboard` 提供。四张卡片分别是“智能体”“会话总数”“运行中”“Credits 已用”：智能体数量只算未归档；运行中计数统计非删除且状态为 `running` 或 `rescheduling` 的会话；Credits 是各会话 `total_credits` 的累计，不是当天用量。最近会话列出最新 6 条，点击进入对应会话；近 7 天用量柱状图取按 UTC 日期聚合数据，鼠标悬停可区分模型调用次数、输入/输出 tokens 和 Credits。
+顶部概览由 `/api/console/dashboard` 提供。四张卡片分别是“智能体”“会话总数”“运行中”“Credits 已用”：智能体数量只算未归档；运行中计数统计非删除且状态为 `running` 或 `rescheduling` 的会话；Credits 已用是当前工作区模型账本 `usage.credits` 的累计，包含独立的提示词辅助调用，并显示含辅助的金额；不是仅算会话快照，也不是当天用量。最近会话列出最新 6 条，点击进入对应会话。近 7 天柱状图的横轴为 UTC 日期（前端也按 UTC 取连续七天），标题说明包含提示词辅助；鼠标悬停可区分模型调用次数、输入/输出 tokens 和 Credits。图下汇总同样只累计这七天：调用、输入/输出 tokens、Credits，不是全时段总量。
 
 | 读数 | 含义 | 误读与下一动作 |
 | --- | --- | --- |
 | 运行中 = 0 | 没有正在运行或等待重调度的会话 | 刚发消息后短暂为 1 是正常；一直为 0 且最后一条消息无回复，去会话时间线看错误或结束原因 |
-| Credits 已用 | 会话累计列表成本，`1 credit = $0.01` | 不是服务商账单；需按时间或模型拆开时到“用量与成本”看账本 |
+| Credits 已用 | 模型账本全部调用的列表成本累计，`1 credit = $0.01`，含提示词辅助；下方说明给其单独金额 | 不是服务商账单；与“用量与成本”的账本合计一致。各会话 `usage.total_credits` 是另一层权威快照，独立提示词辅助没有会话归属，所以快照合计不一定要等于账本 |
 | 模型服务 | 每个 provider 的“已连接/需要密钥”、配置地址与模型数量 | “需要密钥”时模型目录仍可浏览，但新调用可能失败；到服务端配置凭据，不要在前端伪造密钥 |
-| 近 7 天 | 最近 7 个日期桶的调用与 tokens | 不使用零调用的日期会自然留空；长期总额不在该图里 |
+| 近 7 天 | 按 UTC 连续 7 日的调用、输入/输出 tokens 与 Credits；图下汇总仅为这 7 日 | 不使用零调用的日期会自然留空；长期总额不在该图或图下汇总里，全时段看顶部账本/用量页 |
 
 ```bash
 curl -sS "$BASE/api/console/dashboard" -H "Cookie: yc_session=$COOKIE"
 ```
 ```json
-{ "totals": { "sessions": 4, "running": 1, "agents": 2, "active_seconds": 381, "credits": 12.34 }, "usage": { "calls": 18, "credits": 12.34, "input_tokens": 9000, "output_tokens": 1200, "by_day": [] }, "providers": [], "recent_sessions": [], "generated_at": "2026-12-20T10:00:00.000Z" }
+{ "totals": { "sessions": 4, "running": 1, "agents": 2, "active_seconds": 381, "credits": 12.34 }, "usage": { "calls": 18, "credits": 12.34, "input_tokens": 9000, "output_tokens": 1200, "by_day": [], "by_category": [{ "category": "agent", "calls": 16, "credits": 12.14, "cost_usd": 0.1214, "input_tokens": 8800, "output_tokens": 1180 }, { "category": "prompt_assist", "calls": 2, "credits": 0.2, "cost_usd": 0.002, "input_tokens": 200, "output_tokens": 20 }] }, "providers": [], "recent_sessions": [], "generated_at": "2026-12-21T10:00:00.000Z" }
 ```
-数值与列表为脱敏示意。页面底部说明“模型、会话与文件都保存在本地工作区；数据不会离开机器，除非模型请求本身”——这只描述控制台存储路径，不代表云模型提供商不会看到提示词；需要完全不出网时还要看环境 `network` 与模型接入边界。
+数值与列表为脱敏示意；这里 `usage.credits` 12.34 是账本累计，`totals.credits` 12.34 仍是未删会话快照合计，示意值偶然相等不代表同一口径。页面底部说明“模型、会话与文件都保存在本地工作区；数据不会离开机器，除非模型请求本身”——这只描述控制台存储路径，不代表云模型提供商不会看到提示词；需要完全不出网时还要看环境 `network` 与模型接入边界。
 
 ## 3. 智能体：版本是快照，归档不可逆
 智能体页签“运行中/已归档/全部”对应控制台列表 `GET /api/console/agents?status=active|archived|all&page=1&page_size=12&q=`；搜索匹配名称、描述、ID 和模型。卡片显示当前版本 `vN`、模型名与推理强度、工具数、技能绑定数。卡片“开始对话”只对未归档智能体出现，会打开新会话；“归档智能体”在更多菜单中，只隐藏不删除历史，也没有恢复按钮。
@@ -252,10 +252,11 @@ Cloud API `GET /api/v1/cloud/models` 返回扁平 `data[]`，每项主要字段�
 排查：模型列表可见但智能体选择器不显示它 → 检查类型是否对话、状态是否可用；之前可保存的模型现在显示“策略受限/不在目录中” → 重新刷新目录并看说明，运行失败时不要反复重试同一不可用模型。provider 显示需要密钥而目录仍在 → 凭据只影响真实调用；别把内嵌密钥填到说明或记忆。模型可用性判断以目录状态和服务端实际调用错误为准，目录刷新成功不等于调用成功。
 
 ## 13. 用量与成本：读账本，不要把它当发票
-用量页来自 `GET /api/console/usage`：汇总指标、最近每日 bucket、按模型汇总和最近的调用行；更完整明细用 `/api/console/usage/ledger`（每页可 10/20/50，注意默认 10）和 `/usage/models`。账本只在模型调用完成后写入，是本地不可变账本视图；失败/重试前空响应不产生调用行和扣费。Credits 口径按返回的目录列表成本折算，`1 credit = $0.01`，不是你的实际付款，也不是 DeepSeek/OpenCode Go 的对账单。
+用量页来自 `GET /api/console/usage`：汇总指标、按用途 `by_category`、最近每日 bucket、按模型汇总和最近的调用行；更完整明细用 `/api/console/usage/ledger`（每页可 10/20/50，注意默认 10）和 `/usage/models`。账本只在模型调用完成后写入，是本地不可变账本视图；失败/重试前空响应不产生调用行和扣费。Credits 口径按返回的目录列表成本折算，`1 credit = $0.01`，不是你的实际付款，也不是 DeepSeek/OpenCode Go 的对账单。
 
 | 字段/卡片 | 含义 | 读法 |
 | --- | --- | --- |
+| 按用途核对 Credits | 账本合计：卡片顶部为所有已记账用途的 `credits` 与调用数；每行显示 Agent 会话或提示词辅助的调用数、Credits 与说明，并以条形表示占比 | v4.9 取代原先只画装饰环的「成本构成」。`agent` 是归入智能体会话/部署的调用，其费用进入对应会话 `usage.total_credits` 快照；`prompt_assist` 是看不到会话链接的独立辅助调用，不进入任何会话预算或快照。含后者的账本合计可能高于所有会话快照之和，这是用途不同而非漏账；占比条只是同一账本内的视觉表达，不替代精确金额 |
 | 模型 Credits、估算列表成本 | 所有已记账模型调用的 credits 与 `cost_usd` | 若需要复核，来自模型调用的目录单价 × 使用 tokens；模型目录标注估算的尤其不是账单 |
 | 输入/输出 tokens | 输入含系统提示、上下文、历史（缓存命中 tokens 是输入中的子集提示）；输出含生成内容及模型报告中的推理 tokens | 两者相除只是比例，不代表费用；tokens 受裁剪与模型上限影响 |
 | 每日用量 | `by_day` 按 UTC 日期聚合，最多 30 天；图表默认取最近 14 天 | 如果总有 Credits 和图中 bucket 之和不相等，页面提示“另有 X credits 跨期或未分组用量”，不要把它当丢账 |

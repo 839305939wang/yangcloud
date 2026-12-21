@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Activity, ArrowRight, ArrowUpRight, BookOpen, Bot, Coins, KeyRound, MessageSquareText, Plus, Sparkles, Zap } from 'lucide-react';
 import { consoleApi, errorMessage } from '../api';
 import { useApp } from '../store';
-import type { Session, Provider } from '../types';
+import type { Session, Provider, UsageData } from '../types';
 import { credits, num, timeAgo, tokens } from '../util';
 import { AgentGlyph, btnClass, Card, EmptyState, PageHeader, Spinner, StatusBadge } from '../components';
 
@@ -11,7 +11,7 @@ type Dash = {
   totals: { sessions: number; running: number; agents: number; active_seconds: number; credits: number };
   recent_sessions: Session[];
   top_models: { model_key: string; provider: string; calls: number; credits: number; input_tokens: number; output_tokens: number; name?: string }[];
-  usage: { calls: number; credits: number; input_tokens: number; output_tokens: number; by_day: { day: string; calls: number; credits: number; input_tokens: number; output_tokens: number }[] };
+  usage: Pick<UsageData, 'calls' | 'credits' | 'input_tokens' | 'output_tokens' | 'by_day' | 'by_category'>;
   providers: Provider[];
   generated_at: string;
 };
@@ -19,7 +19,8 @@ type Dash = {
 function lastDays(n: number): string[] {
   const out: string[] = [];
   const d = new Date();
-  for (let i = n - 1; i >= 0; i--) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() - i); out.push(x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0')); }
+  const today = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  for (let i = n - 1; i >= 0; i--) out.push(new Date(today - i * 86400000).toISOString().slice(0, 10));
   return out;
 }
 
@@ -38,6 +39,12 @@ export default function OverviewPage() {
   const byDay = new Map((dash?.usage.by_day || []).map(x => [x.day, x]));
   const values = days.map(day => Number(byDay.get(day)?.credits || 0));
   const max = Math.max(...values, 0.0001);
+  const week = days.reduce((sum, day) => {
+    const item = byDay.get(day);
+    sum.calls += Number(item?.calls || 0); sum.credits += Number(item?.credits || 0); sum.input_tokens += Number(item?.input_tokens || 0); sum.output_tokens += Number(item?.output_tokens || 0);
+    return sum;
+  }, { calls: 0, credits: 0, input_tokens: 0, output_tokens: 0 });
+  const promptAssistCredits = Number((dash?.usage.by_category || []).find(item => item.category === 'prompt_assist')?.credits || 0);
   const dayLabel = (day: string) => { const p = day.split('-'); return Number(p[1]) + '/' + Number(p[2]); };
   const connected = boot.providers.filter(p => p.configured).length;
   const focus = dash?.recent_sessions.find(s => s.status === 'running') || dash?.recent_sessions[0];
@@ -79,7 +86,7 @@ export default function OverviewPage() {
         <div className="stat-card"><div className="stat-top"><span className="stat-ic ic-green"><Bot size={18} /></span><span className="stat-label">智能体</span></div><div className="stat-val">{boot.counts.agents}</div><div className="stat-hint">已配置的专属 Agent</div></div>
         <div className="stat-card"><div className="stat-top"><span className="stat-ic ic-blue"><MessageSquareText size={18} /></span><span className="stat-label">会话总数</span></div><div className="stat-val">{dash ? dash.totals.sessions : '—'}</div><div className="stat-hint">累计创建的云端会话</div></div>
         <div className="stat-card"><div className="stat-top"><span className="stat-ic ic-lime"><Activity size={18} /></span><span className="stat-label">运行中</span></div><div className="stat-val">{dash ? dash.totals.running : '—'}{dash && dash.totals.running > 0 ? <span className="live-pip">LIVE</span> : null}</div><div className="stat-hint">正在云端执行的会话</div></div>
-        <div className="stat-card"><div className="stat-top"><span className="stat-ic ic-amber"><Coins size={18} /></span><span className="stat-label">Credits 已用</span></div><div className="stat-val">{credits(dash?.totals.credits)}</div><div className="stat-hint">1 Credit = $0.01 目录价</div></div>
+        <div className="stat-card"><div className="stat-top"><span className="stat-ic ic-amber"><Coins size={18} /></span><span className="stat-label">Credits 已用</span></div><div className="stat-val">{credits(dash?.usage.credits)}</div><div className="stat-hint">模型账本累计 · 含提示词辅助 {credits(promptAssistCredits)} Credits</div></div>
       </div>
 
       <div className="overview-grid">
@@ -107,13 +114,13 @@ export default function OverviewPage() {
           </Card>
 
           <Card className="panel">
-            <div className="panel-head"><div><h2>近 7 天用量</h2><p>按模型计费快照统计，单位 Credit。</p></div><Link to="/usage" className="text-link">用量明细 <ArrowRight size={14} /></Link></div>
+            <div className="panel-head"><div><h2>近 7 天用量</h2><p>按 UTC 日期汇总全部模型调用（含提示词辅助），单位 Credit。</p></div><Link to="/usage" className="text-link">用量明细 <ArrowRight size={14} /></Link></div>
             <div className="mini-chart">
               <div className="chart-axis"><span>{Number(max).toFixed(2)}</span><span>{Number(max / 2).toFixed(2)}</span><span>0</span></div>
               <div className="chart-bars">
                 {days.map((day, i) => <div className="bar-col" key={day} title={day + ' · ' + values[i].toFixed(2) + ' credits'}><div className="bar-val">{values[i] > 0 ? Number(values[i]).toFixed(2) : ''}</div><div className="bar-track"><div className="bar-fill" style={{ height: Math.max(2, (values[i] / max) * 100) + '%' }} /></div><div className="bar-label">{dayLabel(day)}</div></div>)}
               </div>
-              <div className="chart-summary"><span><b>{num(dash?.usage.calls || 0)}</b> 次模型调用</span><span><b>{tokens(dash?.usage.input_tokens || 0)}</b> 输入 tokens</span><span><b>{tokens(dash?.usage.output_tokens || 0)}</b> 输出 tokens</span><span className="chart-total"><b>{credits(dash?.usage.credits)}</b> Credits 合计</span></div>
+              <div className="chart-summary"><span><b>{num(week.calls)}</b> 次模型调用</span><span><b>{tokens(week.input_tokens)}</b> 输入 tokens</span><span><b>{tokens(week.output_tokens)}</b> 输出 tokens</span><span className="chart-total"><b>{credits(week.credits)}</b> 7 天 Credits 合计</span></div>
             </div>
           </Card>
         </div>

@@ -1,0 +1,1478 @@
+{
+  "startedAt": "2026-12-21T09:22:56.776Z",
+  "mode": "isolated temporary server/database/Chrome and local HTTP receiver; no production data, no paid model calls",
+  "checks": {
+    "health.version414": {
+      "pass": true,
+      "detail": {
+        "ok": true,
+        "status": "ready",
+        "name": "yangcloud",
+        "version": "4.14.0",
+        "time": "2026-12-21T09:22:57.312Z",
+        "checks": {
+          "database": {
+            "status": "ok",
+            "latency_ms": 0.02,
+            "detail": "SQLite SELECT 1"
+          },
+          "request_log": {
+            "status": "ok",
+            "latency_ms": 0,
+            "detail": "Structured JSONL · 14 day retention"
+          }
+        }
+      }
+    },
+    "setup.owner": {
+      "pass": true,
+      "detail": 200
+    },
+    "setup.httpOnly": {
+      "pass": true
+    },
+    "environment.fixture": {
+      "pass": true,
+      "detail": 200
+    },
+    "hook.create0": {
+      "pass": true,
+      "detail": 200
+    },
+    "hook.create1": {
+      "pass": true,
+      "detail": 200
+    },
+    "hook.create2": {
+      "pass": true,
+      "detail": 200
+    },
+    "event.trigger": {
+      "pass": true,
+      "detail": 200
+    },
+    "api.hits": {
+      "pass": true,
+      "detail": {
+        "terminal": 4,
+        "recover": 4,
+        "redirect": 1,
+        "fixed": 0
+      }
+    },
+    "api.outboxNoSecret": {
+      "pass": true,
+      "detail": {
+        "fields": [
+          "id",
+          "webhook_id",
+          "event_type",
+          "resource_id",
+          "created_at",
+          "attempts",
+          "max_attempts",
+          "next_attempt_at",
+          "status",
+          "last_status",
+          "last_error",
+          "delivered_at",
+          "updated_at",
+          "replay_count",
+          "last_replayed_at"
+        ]
+      }
+    },
+    "ui.version414": {
+      "pass": true,
+      "detail": "v4.14"
+    },
+    "ui.metrics": {
+      "pass": true,
+      "detail": {
+        "metricText": "已启用端点\n2 / 3\n待投递事件\n0 条\n最终失败事件（可手动重投）\n3 条\n本页最近记录中的失败尝试\n7 次",
+        "cols": "271.5px 271.5px 271.5px 271.5px"
+      }
+    },
+    "ui.cardsFailed": {
+      "pass": true,
+      "detail": [
+        {
+          "name": "重定向自动暂停",
+          "alert": true,
+          "button": "查看失败事件"
+        },
+        {
+          "name": "恢复后验收通知",
+          "alert": true,
+          "button": "查看失败事件"
+        },
+        {
+          "name": "构建失败通知",
+          "alert": true,
+          "button": "查看失败事件"
+        }
+      ]
+    },
+    "ui.redirectPausedVisible": {
+      "pass": true,
+      "detail": "重定向自动暂停\nhttp://127.0.0.1:54163/redirect\n已自动暂停\n编辑\n系统已自动暂停此端点\n接收端返回重定向（HTTP 302），已自动暂停该 Webhook。 修正接收地址后，开启旁边的开关即可重新启用。\n1 条事件已最终失败\n自动重试已结束，事件仍保存在持久化 outbox。确认接收端已恢复后，可逐条手动重投。\n查看失败事件\n订阅事件\nenvironment.updated\n投递记录\n查看全部 1 条 →\nenvironment.updated\n失败\n第 1 次尝试 · 刚刚\nHTTP 302\n1 ms\n签名密钥\nwhsec_v6LpED…\n创建于 2026/12/21 17:22\n最近投递 刚刚 · HTTP 302"
+    },
+    "ui.desktopNoOverflow": {
+      "pass": true,
+      "detail": {
+        "docW": 1440,
+        "innerW": 1440
+      }
+    },
+    "axe.desktop.page": {
+      "pass": true,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 4
+        }
+      ],
+      "passes": 37
+    },
+    "modal.desktop.failedRow": {
+      "pass": true,
+      "detail": {
+        "title": "事件投递箱 · 构建失败通知",
+        "text": "事件投递箱 · 构建失败通知\n\n查看持久化 outbox 中的事件状态；只有最终失败的事件可以手动重新投递。\n\n接收地址（手动重投时使用当前地址）\nhttp://127.0.0.1:54163/terminal\nWebhook ID\nwhk_9e5d48312236a4912999684d\n最终失败\n待投递\n已送达\n全部事件\n共 1 条\n每次手动重投只发送一次。 原事件 ID、Webhook-Id 与请求体保持不变；平台按端点当前地址和签名密钥重新签名并刷新时间戳。再次失败会回到最终失败，不会自动重排。请先确认接收端已恢复，并按事件 ID 幂等处理。\n最终失败\nenvironment.updated\n重新投递一次\n事件 ID · whe_2b2df746106536a26e6d9991\n资源 env_319b9ce7341ec9e19da46fda\n已尝试 3 次，最多允许共 3 次\n最近响应 HTTP 500\n入队 2026/12/21 17:22\nHTTP 500 · receiver terminal failure\n\n第 1 / 1 页 · 共 1 条\n\n10 条 / 页\n上一页\n1\n下一页\n终态失败不等于已送达。手动重投前，请先核对最近响应与错误，并确认接收端已修复、能按同一个事件 ID 幂等处理。端点暂停时不能重投，需要先修正地址并重新启用。\n关闭"
+      }
+    },
+    "modal.desktop.filters": {
+      "pass": true,
+      "detail": [
+        {
+          "text": "最终失败",
+          "disabled": false,
+          "w": 68,
+          "h": 32,
+          "ariaPressed": "true",
+          "ariaDisabled": null
+        },
+        {
+          "text": "待投递",
+          "disabled": false,
+          "w": 56.5,
+          "h": 32,
+          "ariaPressed": "false",
+          "ariaDisabled": null
+        },
+        {
+          "text": "已送达",
+          "disabled": false,
+          "w": 56.5,
+          "h": 32,
+          "ariaPressed": "false",
+          "ariaDisabled": null
+        },
+        {
+          "text": "全部事件",
+          "disabled": false,
+          "w": 68,
+          "h": 32,
+          "ariaPressed": "false",
+          "ariaDisabled": null
+        }
+      ]
+    },
+    "modal.desktop.replayEnabled": {
+      "pass": true,
+      "detail": {
+        "text": "重新投递一次",
+        "disabled": false,
+        "w": 114.640625,
+        "h": 34,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      }
+    },
+    "modal.desktop.fits": {
+      "pass": true,
+      "detail": {
+        "rect": {
+          "x": 205,
+          "y": 127.75,
+          "w": 1030,
+          "h": 644.484375,
+          "right": 1235,
+          "bottom": 772.234375
+        },
+        "vw": 1440,
+        "vh": 900,
+        "bodyScrollWidth": 1028,
+        "bodyClientWidth": 1028
+      }
+    },
+    "axe.desktop.failedModal": {
+      "pass": true,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 4
+        }
+      ],
+      "passes": 31
+    },
+    "modal.desktop.filter.全部事件": {
+      "pass": true,
+      "detail": [
+        {
+          "text": "最终失败",
+          "pressed": "false"
+        },
+        {
+          "text": "待投递",
+          "pressed": "false"
+        },
+        {
+          "text": "已送达",
+          "pressed": "false"
+        },
+        {
+          "text": "全部事件",
+          "pressed": "true"
+        }
+      ]
+    },
+    "modal.desktop.filter.最终失败": {
+      "pass": true,
+      "detail": [
+        {
+          "text": "最终失败",
+          "pressed": "true"
+        },
+        {
+          "text": "待投递",
+          "pressed": "false"
+        },
+        {
+          "text": "已送达",
+          "pressed": "false"
+        },
+        {
+          "text": "全部事件",
+          "pressed": "false"
+        }
+      ]
+    },
+    "confirm.desktop.copy": {
+      "pass": true,
+      "detail": "重新投递这个失败事件？\n\n将向 http://127.0.0.1:54163/terminal 发送一次 environment.updated 通知。事件 ID whe_2b2df746106536a26e6d9991 与请求体保持不变，接收端会收到按当前密钥和新时间戳生成的签名。\n\n这次手动重投只增加一次尝试；若再次失败会回到最终失败，不会自动重排。请确认接收端已恢复，并能按事件 ID 去重。\n\n取消\n重新投递一次"
+    },
+    "confirm.desktop.fits": {
+      "pass": true,
+      "detail": {
+        "rect": {
+          "x": 485,
+          "y": 308.125,
+          "w": 470,
+          "h": 283.75,
+          "right": 955,
+          "bottom": 591.875
+        },
+        "vw": 1440,
+        "vh": 900
+      }
+    },
+    "axe.desktop.confirm": {
+      "pass": true,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 6
+        }
+      ],
+      "passes": 31
+    },
+    "replayFailed.uiState": {
+      "pass": true,
+      "detail": {
+        "hits": {
+          "terminal": 4,
+          "recover": 4,
+          "redirect": 1,
+          "fixed": 0
+        },
+        "text": "事件投递箱 · 构建失败通知\n\n查看持久化 outbox 中的事件状态；只有最终失败的事件可以手动重新投递。\n\n接收地址（手动重投时使用当前地址）\nhttp://127.0.0.1:54163/terminal\nWebhook ID\nwhk_9e5d48312236a4912999684d\n最终失败\n待投递\n已送达\n全部事件\n共 1 条\n每次手动重投只发送一次。 原事件 ID、Webhook-Id 与请求体保持不变；平台按端点当前地址和签名密钥重新签名并刷新时间戳。再次失败会回到最终失败，不会自动重排。请先确认接收端已恢复，并按事件 ID 幂等处理。\n最终失败\nenvironment.updated\n重新投递一次\n事件 ID · whe_2b2df746106536a26e6d9991\n资源 env_319b9ce7341ec9e19da46fda\n已尝试 4 次，最多允许共 4 次\n最近响应 HTTP 500\n入队 2026/12/21 17:22\n已手动重投 1 次 · 最近 2026/12/21 17:23\nHTTP 500 · receiver terminal failure\n\n第 1 / 1 页 · 共 1 条\n\n10 条 / 页\n上一页\n1\n下一页\n终态失败不等于已送达。手动重投前，请先核对最近响应与错误，并确认接收端已修复、能按同一个事件 ID 幂等处理。端点暂停时不能重投，需要先修正地址并重新启用。\n关闭"
+      }
+    },
+    "modal.B.failed": {
+      "pass": true,
+      "detail": "事件投递箱 · 恢复后验收通知\n\n查看持久化 outbox 中的事件状态；只有最终失败的事件可以手动重新投递。\n\n接收地址（手动重投时使用当前地址）\nhttp://127.0.0.1:54163/recover\nWebhook ID\nwhk_e79c61a2330dcda742972cea\n最终失败\n待投递\n已送达\n全部事件\n共 1 条\n每次手动重投只发送一次。 原事件 ID、Webhook-Id 与请求体保持不变；平台按端点当前地址和签名密钥重新签名并刷新时间戳。再次失败会回到最终失败，不会自动重排。请先确认接收端已恢复，并按事件 ID 幂等处理。\n最终失败\nenvironment.updated\n重新投递一次\n事件 ID · whe_97f7e8d910edde6b6a3f3297\n资源 env_319b9ce7341ec9e19da46fda\n已尝试 3 次，最多允许共 3 次\n最近响应 HTTP 500\n入队 2026/12/21 17:22\nHTTP 500 · temporary recover failure\n\n第 1 / 1 页 · 共 1 条\n\n10 条 / 页\n上一页\n1\n下一页\n终态失败不等于已送达。手动重投前，请先核对最近响应与错误，并确认接收端已修复、能按同一个事件 ID 幂等处理。端点暂停时不能重投，需要先修正地址并重新启用。\n关闭"
+    },
+    "replayDelivered.uiState": {
+      "pass": true,
+      "detail": {
+        "hits": {
+          "terminal": 4,
+          "recover": 4,
+          "redirect": 1,
+          "fixed": 0
+        },
+        "text": "事件投递箱 · 恢复后验收通知\n\n查看持久化 outbox 中的事件状态；只有最终失败的事件可以手动重新投递。\n\n接收地址（手动重投时使用当前地址）\nhttp://127.0.0.1:54163/recover\nWebhook ID\nwhk_e79c61a2330dcda742972cea\n最终失败\n待投递\n已送达\n全部事件\n共 1 条\n每次手动重投只发送一次。 原事件 ID、Webhook-Id 与请求体保持不变；平台按端点当前地址和签名密钥重新签名并刷新时间戳。再次失败会回到最终失败，不会自动重排。请先确认接收端已恢复，并按事件 ID 幂等处理。\n已送达\nenvironment.updated\n事件 ID · whe_97f7e8d910edde6b6a3f3297\n资源 env_319b9ce7341ec9e19da46fda\n已尝试 4 次，最多允许共 4 次\n最近响应 HTTP 202\n入队 2026/12/21 17:22\n送达 2026/12/21 17:23\n已手动重投 1 次 · 最近 2026/12/21 17:23\n\n第 1 / 1 页 · 共 1 条\n\n10 条 / 页\n上一页\n1\n下一页\n终态失败不等于已送达。手动重投前，请先核对最近响应与错误，并确认接收端已修复、能按同一个事件 ID 幂等处理。端点暂停时不能重投，需要先修正地址并重新启用。\n关闭"
+      }
+    },
+    "api.afterSummary": {
+      "pass": true,
+      "detail": {
+        "summary": {
+          "enabled": 2,
+          "pending": 0,
+          "deliveries": 9,
+          "failed": 2
+        },
+        "A": {
+          "failed_outbox": 1,
+          "deliveries": [
+            {
+              "attempt": 4,
+              "status_code": 500,
+              "ok": false
+            },
+            {
+              "attempt": 3,
+              "status_code": 500,
+              "ok": false
+            },
+            {
+              "attempt": 2,
+              "status_code": 500,
+              "ok": false
+            }
+          ]
+        },
+        "B": {
+          "failed_outbox": 0,
+          "pending": 0,
+          "deliveries": [
+            {
+              "attempt": 4,
+              "status_code": 202,
+              "ok": true
+            },
+            {
+              "attempt": 3,
+              "status_code": 500,
+              "ok": false
+            },
+            {
+              "attempt": 2,
+              "status_code": 500,
+              "ok": false
+            }
+          ]
+        },
+        "C": {
+          "enabled": false,
+          "disabled_reason": "接收端返回重定向（HTTP 302），已自动暂停该 Webhook。",
+          "failed_outbox": 1
+        }
+      }
+    },
+    "api.A.manualTerminal": {
+      "pass": true,
+      "detail": {
+        "id": "whe_2b2df746106536a26e6d9991",
+        "webhook_id": "whk_9e5d48312236a4912999684d",
+        "event_type": "environment.updated",
+        "resource_id": "env_319b9ce7341ec9e19da46fda",
+        "created_at": "2026-12-21T09:22:57.356Z",
+        "attempts": 4,
+        "max_attempts": 4,
+        "next_attempt_at": null,
+        "status": "failed",
+        "last_status": 500,
+        "last_error": "HTTP 500 · receiver terminal failure",
+        "delivered_at": null,
+        "updated_at": "2026-12-21T09:23:01.543Z",
+        "replay_count": 1,
+        "last_replayed_at": "2026-12-21T09:23:01.464Z"
+      }
+    },
+    "api.B.delivered": {
+      "pass": true,
+      "detail": {
+        "id": "whe_97f7e8d910edde6b6a3f3297",
+        "webhook_id": "whk_e79c61a2330dcda742972cea",
+        "event_type": "environment.updated",
+        "resource_id": "env_319b9ce7341ec9e19da46fda",
+        "created_at": "2026-12-21T09:22:57.356Z",
+        "attempts": 4,
+        "max_attempts": 4,
+        "next_attempt_at": null,
+        "status": "delivered",
+        "last_status": 202,
+        "last_error": null,
+        "delivered_at": "2026-12-21T09:23:05.074Z",
+        "updated_at": "2026-12-21T09:23:05.074Z",
+        "replay_count": 1,
+        "last_replayed_at": "2026-12-21T09:23:04.294Z"
+      }
+    },
+    "disabled.uiNotice": {
+      "pass": true,
+      "detail": "事件投递箱 · 重定向自动暂停\n\n查看持久化 outbox 中的事件状态；只有最终失败的事件可以手动重新投递。\n\n接收地址（手动重投时使用当前地址）\nhttp://127.0.0.1:54163/redirect\nWebhook ID\nwhk_e7519549a0c6114e3e6fc39c\n端点已暂停，暂时不能手动重投\n请先关闭此窗口，在端点卡片修正接收地址并重新启用，再回来选择失败事件。\n最终失败\n待投递\n已送达\n全部事件\n共 1 条\n每次手动重投只发送一次。 原事件 ID、Webhook-Id 与请求体保持不变；平台按端点当前地址和签名密钥重新签名并刷新时间戳。再次失败会回到最终失败，不会自动重排。请先确认接收端已恢复，并按事件 ID 幂等处理。\n最终失败\nenvironment.updated\n重新投递一次\n事件 ID · whe_e931a75527d21ebd0848662b\n资源 env_319b9ce7341ec9e19da46fda\n已尝试 1 次，最多允许共 3 次\n最近响应 HTTP 302\n入队 2026/12/21 17:22\nHTTP 302 · redirect\n\n第 1 / 1 页 · 共 1 条\n\n10 条 / 页\n上一页\n1\n下一页\n终态失败不等于已送达。手动重投前，请先核对最近响应与错误，并确认接收端已修复、能按同一个事件 ID 幂等处理。端点暂停时不能重投，需要先修正地址并重新启用。\n关闭"
+    },
+    "disabled.buttonInert": {
+      "pass": true,
+      "detail": {
+        "text": "重新投递一次",
+        "disabled": true,
+        "w": 114.640625,
+        "h": 34,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      }
+    },
+    "disabled.noConfirm": {
+      "pass": true,
+      "detail": {
+        "hits": {
+          "terminal": 4,
+          "recover": 4,
+          "redirect": 1,
+          "fixed": 0
+        }
+      }
+    },
+    "mobile.pageLayout": {
+      "pass": true,
+      "detail": {
+        "metricText": "已启用端点\n2 / 3\n待投递事件\n0 条\n最终失败事件（可手动重投）\n2 条\n本页最近记录中的失败尝试\n6 次",
+        "cols": "362px",
+        "metricsW": 362,
+        "docW": 390,
+        "bodyW": 390,
+        "innerW": 390,
+        "buttons": [
+          {
+            "text": "查看失败事件",
+            "w": 312,
+            "h": 44
+          },
+          {
+            "text": "查看失败事件",
+            "w": 312,
+            "h": 44
+          }
+        ]
+      }
+    },
+    "axe.mobile.page": {
+      "pass": true,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        }
+      ],
+      "passes": 35
+    },
+    "mobile.modalLayout": {
+      "pass": true,
+      "detail": {
+        "rect": {
+          "x": 12,
+          "y": 12,
+          "w": 366,
+          "h": 820,
+          "right": 378,
+          "bottom": 832
+        },
+        "vw": 390,
+        "vh": 844,
+        "sw": 364,
+        "cw": 364
+      }
+    },
+    "mobile.modalTargets": {
+      "pass": true,
+      "detail": {
+        "replayM": {
+          "text": "重新投递一次",
+          "disabled": false,
+          "w": 306,
+          "h": 44,
+          "ariaPressed": null,
+          "ariaDisabled": null
+        },
+        "filterMs": [
+          {
+            "text": "最终失败",
+            "disabled": false,
+            "w": 66,
+            "h": 44,
+            "ariaPressed": "true",
+            "ariaDisabled": null
+          },
+          {
+            "text": "待投递",
+            "disabled": false,
+            "w": 54.5,
+            "h": 44,
+            "ariaPressed": "false",
+            "ariaDisabled": null
+          },
+          {
+            "text": "已送达",
+            "disabled": false,
+            "w": 54.5,
+            "h": 44,
+            "ariaPressed": "false",
+            "ariaDisabled": null
+          },
+          {
+            "text": "全部事件",
+            "disabled": false,
+            "w": 66,
+            "h": 44,
+            "ariaPressed": "false",
+            "ariaDisabled": null
+          }
+        ]
+      }
+    },
+    "axe.mobile.modal": {
+      "pass": true,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "passes": 32
+    },
+    "mobile.confirmFits": {
+      "pass": true,
+      "detail": {
+        "rect": {
+          "x": 12,
+          "y": 258.875,
+          "w": 366,
+          "h": 326.25,
+          "right": 378,
+          "bottom": 585.125
+        },
+        "vw": 390,
+        "vh": 844,
+        "buttons": [
+          {
+            "text": "",
+            "h": 32,
+            "w": 32,
+            "disabled": false
+          },
+          {
+            "text": "取消",
+            "h": 44,
+            "w": 57.484375,
+            "disabled": false
+          },
+          {
+            "text": "重新投递一次",
+            "h": 44,
+            "w": 108.421875,
+            "disabled": false
+          }
+        ]
+      }
+    },
+    "axe.mobile.confirm": {
+      "pass": true,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        }
+      ],
+      "passes": 32
+    },
+    "mobile.escapeStaysInOutbox": {
+      "pass": true
+    },
+    "final.hitsNoHiddenRetries": {
+      "pass": true,
+      "detail": {
+        "terminal": 4,
+        "recover": 4,
+        "redirect": 1,
+        "fixed": 0
+      }
+    },
+    "final.noRuntimeErrors": {
+      "pass": true,
+      "detail": {
+        "runtimeErrors": [],
+        "unexpectedDialogs": []
+      }
+    }
+  },
+  "screenshots": [
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v414-webhooks-failed-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v414-outbox-failed-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v414-outbox-confirm-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v414-outbox-replayed-failed-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v414-outbox-confirm-recover-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v414-outbox-delivered-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v414-webhooks-recovered-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v414-outbox-disabled-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v414-webhooks-failed-mobile.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v414-outbox-failed-mobile.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v414-outbox-confirm-mobile.png"
+  ],
+  "errors": [],
+  "runtimeErrors": [],
+  "serverErrors": [],
+  "unexpectedDialogs": [],
+  "health": {
+    "ok": true,
+    "status": "ready",
+    "name": "yangcloud",
+    "version": "4.14.0",
+    "time": "2026-12-21T09:22:57.312Z",
+    "checks": {
+      "database": {
+        "status": "ok",
+        "latency_ms": 0.02,
+        "detail": "SQLite SELECT 1"
+      },
+      "request_log": {
+        "status": "ok",
+        "latency_ms": 0,
+        "detail": "Structured JSONL · 14 day retention"
+      }
+    }
+  },
+  "apiBefore": {
+    "summary": {
+      "enabled": 2,
+      "pending": 0,
+      "deliveries": 7,
+      "failed": 3
+    },
+    "hooks": [
+      {
+        "name": "构建失败通知",
+        "enabled": true,
+        "disabled_reason": null,
+        "failed_outbox": 1,
+        "pending": 0,
+        "deliveries": [
+          {
+            "attempt": 3,
+            "status_code": 500,
+            "ok": false
+          },
+          {
+            "attempt": 2,
+            "status_code": 500,
+            "ok": false
+          },
+          {
+            "attempt": 1,
+            "status_code": 500,
+            "ok": false
+          }
+        ]
+      },
+      {
+        "name": "恢复后验收通知",
+        "enabled": true,
+        "disabled_reason": null,
+        "failed_outbox": 1,
+        "pending": 0,
+        "deliveries": [
+          {
+            "attempt": 3,
+            "status_code": 500,
+            "ok": false
+          },
+          {
+            "attempt": 2,
+            "status_code": 500,
+            "ok": false
+          },
+          {
+            "attempt": 1,
+            "status_code": 500,
+            "ok": false
+          }
+        ]
+      },
+      {
+        "name": "重定向自动暂停",
+        "enabled": false,
+        "disabled_reason": "接收端返回重定向（HTTP 302），已自动暂停该 Webhook。",
+        "failed_outbox": 1,
+        "pending": 0,
+        "deliveries": [
+          {
+            "attempt": 1,
+            "status_code": 302,
+            "ok": false
+          }
+        ]
+      }
+    ]
+  },
+  "desktop": {
+    "version": "v4.14",
+    "metricText": "已启用端点\n2 / 3\n待投递事件\n0 条\n最终失败事件（可手动重投）\n3 条\n本页最近记录中的失败尝试\n7 次",
+    "metrics": {
+      "x": 280,
+      "y": 266.140625,
+      "w": 1116,
+      "h": 65.6875,
+      "cols": "271.5px 271.5px 271.5px 271.5px"
+    },
+    "cards": [
+      {
+        "name": "重定向自动暂停",
+        "cardText": "重定向自动暂停\nhttp://127.0.0.1:54163/redirect\n已自动暂停\n编辑\n系统已自动暂停此端点\n接收端返回重定向（HTTP 302），已自动暂停该 Webhook。 修正接收地址后，开启旁边的开关即可重新启用。\n1 条事件已最终失败\n自动重试已结束，事件仍保存在持久化 outbox。确认接收端已恢复后，可逐条手动重投。\n查看失败事件\n订阅事件\nenvironment.updated\n投递记录\n查看全部 1 条 →\nenvironment.updated\n失败\n第 1 次尝试 · 刚刚\nHTTP 302\n1 ms\n签名密钥\nwhsec_v6LpED…\n创建于 2026/12/21 17:22\n最近投递 刚刚 · HTTP 302",
+        "alert": true,
+        "button": "查看失败事件",
+        "buttonDisabled": false
+      },
+      {
+        "name": "恢复后验收通知",
+        "cardText": "恢复后验收通知\nhttp://127.0.0.1:54163/recover\n已启用\n编辑\n最近一次尝试失败\nHTTP 500 · temporary recover failure\n1 条事件已最终失败\n自动重试已结束，事件仍保存在持久化 outbox。确认接收端已恢复后，可逐条手动重投。\n查看失败事件\n订阅事件\nenvironment.updated\n投递记录\n查看全部 3 条 →\nenvironment.updated\n失败\n第 3 次尝试 · 刚刚\nHTTP 500\n1 ms\nenvironment.updated\n失败\n第 2 次尝试 · 刚刚\nHTTP 500\n1 ms\nenvironment.updated\n失败\n第 1 次尝试 · 刚刚\nHTTP 500\n1 ms\n签名密钥\nwhsec_3weDbZ…\n创建于 2026/12/21 17:22\n最近投递 刚刚 · HTTP 500",
+        "alert": true,
+        "button": "查看失败事件",
+        "buttonDisabled": false
+      },
+      {
+        "name": "构建失败通知",
+        "cardText": "构建失败通知\nhttp://127.0.0.1:54163/terminal\n已启用\n编辑\n最近一次尝试失败\nHTTP 500 · receiver terminal failure\n1 条事件已最终失败\n自动重试已结束，事件仍保存在持久化 outbox。确认接收端已恢复后，可逐条手动重投。\n查看失败事件\n订阅事件\nenvironment.updated\n投递记录\n查看全部 3 条 →\nenvironment.updated\n失败\n第 3 次尝试 · 刚刚\nHTTP 500\n1 ms\nenvironment.updated\n失败\n第 2 次尝试 · 刚刚\nHTTP 500\n1 ms\nenvironment.updated\n失败\n第 1 次尝试 · 刚刚\nHTTP 500\n3 ms\n签名密钥\nwhsec_TsBFk8…\n创建于 2026/12/21 17:22\n最近投递 刚刚 · HTTP 500",
+        "alert": true,
+        "button": "查看失败事件",
+        "buttonDisabled": false
+      }
+    ],
+    "docW": 1440,
+    "innerW": 1440,
+    "bodyW": 1440
+  },
+  "desktopFailedModal": {
+    "title": "事件投递箱 · 构建失败通知",
+    "role": "dialog",
+    "ariaModal": "true",
+    "text": "事件投递箱 · 构建失败通知\n\n查看持久化 outbox 中的事件状态；只有最终失败的事件可以手动重新投递。\n\n接收地址（手动重投时使用当前地址）\nhttp://127.0.0.1:54163/terminal\nWebhook ID\nwhk_9e5d48312236a4912999684d\n最终失败\n待投递\n已送达\n全部事件\n共 1 条\n每次手动重投只发送一次。 原事件 ID、Webhook-Id 与请求体保持不变；平台按端点当前地址和签名密钥重新签名并刷新时间戳。再次失败会回到最终失败，不会自动重排。请先确认接收端已恢复，并按事件 ID 幂等处理。\n最终失败\nenvironment.updated\n重新投递一次\n事件 ID · whe_2b2df746106536a26e6d9991\n资源 env_319b9ce7341ec9e19da46fda\n已尝试 3 次，最多允许共 3 次\n最近响应 HTTP 500\n入队 2026/12/21 17:22\nHTTP 500 · receiver terminal failure\n\n第 1 / 1 页 · 共 1 条\n\n10 条 / 页\n上一页\n1\n下一页\n终态失败不等于已送达。手动重投前，请先核对最近响应与错误，并确认接收端已修复、能按同一个事件 ID 幂等处理。端点暂停时不能重投，需要先修正地址并重新启用。\n关闭",
+    "rect": {
+      "x": 205,
+      "y": 127.75,
+      "w": 1030,
+      "h": 644.484375,
+      "right": 1235,
+      "bottom": 772.234375
+    },
+    "vw": 1440,
+    "vh": 900,
+    "overflowX": "hidden",
+    "overflowY": "hidden",
+    "bodyScrollWidth": 1028,
+    "bodyClientWidth": 1028,
+    "buttons": [
+      {
+        "text": "",
+        "disabled": false,
+        "w": 32,
+        "h": 32,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      },
+      {
+        "text": "最终失败",
+        "disabled": false,
+        "w": 68,
+        "h": 32,
+        "ariaPressed": "true",
+        "ariaDisabled": null
+      },
+      {
+        "text": "待投递",
+        "disabled": false,
+        "w": 56.5,
+        "h": 32,
+        "ariaPressed": "false",
+        "ariaDisabled": null
+      },
+      {
+        "text": "已送达",
+        "disabled": false,
+        "w": 56.5,
+        "h": 32,
+        "ariaPressed": "false",
+        "ariaDisabled": null
+      },
+      {
+        "text": "全部事件",
+        "disabled": false,
+        "w": 68,
+        "h": 32,
+        "ariaPressed": "false",
+        "ariaDisabled": null
+      },
+      {
+        "text": "重新投递一次",
+        "disabled": false,
+        "w": 114.640625,
+        "h": 34,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      },
+      {
+        "text": "10 条 / 页",
+        "disabled": false,
+        "w": 112,
+        "h": 34,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      },
+      {
+        "text": "上一页",
+        "disabled": true,
+        "w": 73,
+        "h": 32,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      },
+      {
+        "text": "1",
+        "disabled": false,
+        "w": 32,
+        "h": 32,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      },
+      {
+        "text": "下一页",
+        "disabled": true,
+        "w": 73,
+        "h": 32,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      },
+      {
+        "text": "关闭",
+        "disabled": false,
+        "w": 57.484375,
+        "h": 37,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      }
+    ],
+    "activeText": "最终失败",
+    "activeTag": "BUTTON"
+  },
+  "focusRestored": true,
+  "desktopConfirm": {
+    "title": "重新投递这个失败事件？",
+    "text": "重新投递这个失败事件？\n\n将向 http://127.0.0.1:54163/terminal 发送一次 environment.updated 通知。事件 ID whe_2b2df746106536a26e6d9991 与请求体保持不变，接收端会收到按当前密钥和新时间戳生成的签名。\n\n这次手动重投只增加一次尝试；若再次失败会回到最终失败，不会自动重排。请确认接收端已恢复，并能按事件 ID 去重。\n\n取消\n重新投递一次",
+    "rect": {
+      "x": 485,
+      "y": 308.125,
+      "w": 470,
+      "h": 283.75,
+      "right": 955,
+      "bottom": 591.875
+    },
+    "vw": 1440,
+    "vh": 900,
+    "buttons": [
+      {
+        "text": "",
+        "h": 32,
+        "w": 32,
+        "disabled": false
+      },
+      {
+        "text": "取消",
+        "h": 37,
+        "w": 57.484375,
+        "disabled": false
+      },
+      {
+        "text": "重新投递一次",
+        "h": 37,
+        "w": 108.421875,
+        "disabled": false
+      }
+    ],
+    "activeText": "取消"
+  },
+  "desktopReplayedFailed": {
+    "title": "事件投递箱 · 构建失败通知",
+    "role": "dialog",
+    "ariaModal": "true",
+    "text": "事件投递箱 · 构建失败通知\n\n查看持久化 outbox 中的事件状态；只有最终失败的事件可以手动重新投递。\n\n接收地址（手动重投时使用当前地址）\nhttp://127.0.0.1:54163/terminal\nWebhook ID\nwhk_9e5d48312236a4912999684d\n最终失败\n待投递\n已送达\n全部事件\n共 1 条\n每次手动重投只发送一次。 原事件 ID、Webhook-Id 与请求体保持不变；平台按端点当前地址和签名密钥重新签名并刷新时间戳。再次失败会回到最终失败，不会自动重排。请先确认接收端已恢复，并按事件 ID 幂等处理。\n最终失败\nenvironment.updated\n重新投递一次\n事件 ID · whe_2b2df746106536a26e6d9991\n资源 env_319b9ce7341ec9e19da46fda\n已尝试 4 次，最多允许共 4 次\n最近响应 HTTP 500\n入队 2026/12/21 17:22\n已手动重投 1 次 · 最近 2026/12/21 17:23\nHTTP 500 · receiver terminal failure\n\n第 1 / 1 页 · 共 1 条\n\n10 条 / 页\n上一页\n1\n下一页\n终态失败不等于已送达。手动重投前，请先核对最近响应与错误，并确认接收端已修复、能按同一个事件 ID 幂等处理。端点暂停时不能重投，需要先修正地址并重新启用。\n关闭",
+    "rect": {
+      "x": 205,
+      "y": 116.96875,
+      "w": 1030,
+      "h": 666.0625,
+      "right": 1235,
+      "bottom": 783.03125
+    },
+    "vw": 1440,
+    "vh": 900,
+    "overflowX": "hidden",
+    "overflowY": "hidden",
+    "bodyScrollWidth": 1028,
+    "bodyClientWidth": 1028,
+    "buttons": [
+      {
+        "text": "",
+        "disabled": false,
+        "w": 32,
+        "h": 32,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      },
+      {
+        "text": "最终失败",
+        "disabled": false,
+        "w": 68,
+        "h": 32,
+        "ariaPressed": "false",
+        "ariaDisabled": null
+      },
+      {
+        "text": "待投递",
+        "disabled": false,
+        "w": 56.5,
+        "h": 32,
+        "ariaPressed": "false",
+        "ariaDisabled": null
+      },
+      {
+        "text": "已送达",
+        "disabled": false,
+        "w": 56.5,
+        "h": 32,
+        "ariaPressed": "false",
+        "ariaDisabled": null
+      },
+      {
+        "text": "全部事件",
+        "disabled": false,
+        "w": 68,
+        "h": 32,
+        "ariaPressed": "true",
+        "ariaDisabled": null
+      },
+      {
+        "text": "重新投递一次",
+        "disabled": false,
+        "w": 114.640625,
+        "h": 34,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      },
+      {
+        "text": "10 条 / 页",
+        "disabled": false,
+        "w": 112,
+        "h": 34,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      },
+      {
+        "text": "上一页",
+        "disabled": true,
+        "w": 73,
+        "h": 32,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      },
+      {
+        "text": "1",
+        "disabled": false,
+        "w": 32,
+        "h": 32,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      },
+      {
+        "text": "下一页",
+        "disabled": true,
+        "w": 73,
+        "h": 32,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      },
+      {
+        "text": "关闭",
+        "disabled": false,
+        "w": 57.484375,
+        "h": 37,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      }
+    ],
+    "activeText": "YangCloud\nCLOUD AGENTS\nW\nWebhook 重投隔离工作区\n所有者\n开始\n概览\n场景模板\n智能体平",
+    "activeTag": "BODY"
+  },
+  "desktopDelivered": {
+    "title": "事件投递箱 · 恢复后验收通知",
+    "role": "dialog",
+    "ariaModal": "true",
+    "text": "事件投递箱 · 恢复后验收通知\n\n查看持久化 outbox 中的事件状态；只有最终失败的事件可以手动重新投递。\n\n接收地址（手动重投时使用当前地址）\nhttp://127.0.0.1:54163/recover\nWebhook ID\nwhk_e79c61a2330dcda742972cea\n最终失败\n待投递\n已送达\n全部事件\n共 1 条\n每次手动重投只发送一次。 原事件 ID、Webhook-Id 与请求体保持不变；平台按端点当前地址和签名密钥重新签名并刷新时间戳。再次失败会回到最终失败，不会自动重排。请先确认接收端已恢复，并按事件 ID 幂等处理。\n已送达\nenvironment.updated\n事件 ID · whe_97f7e8d910edde6b6a3f3297\n资源 env_319b9ce7341ec9e19da46fda\n已尝试 4 次，最多允许共 4 次\n最近响应 HTTP 202\n入队 2026/12/21 17:22\n送达 2026/12/21 17:23\n已手动重投 1 次 · 最近 2026/12/21 17:23\n\n第 1 / 1 页 · 共 1 条\n\n10 条 / 页\n上一页\n1\n下一页\n终态失败不等于已送达。手动重投前，请先核对最近响应与错误，并确认接收端已修复、能按同一个事件 ID 幂等处理。端点暂停时不能重投，需要先修正地址并重新启用。\n关闭",
+    "rect": {
+      "x": 205,
+      "y": 139.703125,
+      "w": 1030,
+      "h": 620.59375,
+      "right": 1235,
+      "bottom": 760.296875
+    },
+    "vw": 1440,
+    "vh": 900,
+    "overflowX": "hidden",
+    "overflowY": "hidden",
+    "bodyScrollWidth": 1028,
+    "bodyClientWidth": 1028,
+    "buttons": [
+      {
+        "text": "",
+        "disabled": false,
+        "w": 32,
+        "h": 32,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      },
+      {
+        "text": "最终失败",
+        "disabled": false,
+        "w": 68,
+        "h": 32,
+        "ariaPressed": "false",
+        "ariaDisabled": null
+      },
+      {
+        "text": "待投递",
+        "disabled": false,
+        "w": 56.5,
+        "h": 32,
+        "ariaPressed": "false",
+        "ariaDisabled": null
+      },
+      {
+        "text": "已送达",
+        "disabled": false,
+        "w": 56.5,
+        "h": 32,
+        "ariaPressed": "false",
+        "ariaDisabled": null
+      },
+      {
+        "text": "全部事件",
+        "disabled": false,
+        "w": 68,
+        "h": 32,
+        "ariaPressed": "true",
+        "ariaDisabled": null
+      },
+      {
+        "text": "10 条 / 页",
+        "disabled": false,
+        "w": 112,
+        "h": 34,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      },
+      {
+        "text": "上一页",
+        "disabled": true,
+        "w": 73,
+        "h": 32,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      },
+      {
+        "text": "1",
+        "disabled": false,
+        "w": 32,
+        "h": 32,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      },
+      {
+        "text": "下一页",
+        "disabled": true,
+        "w": 73,
+        "h": 32,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      },
+      {
+        "text": "关闭",
+        "disabled": false,
+        "w": 57.484375,
+        "h": 37,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      }
+    ],
+    "activeText": "YangCloud\nCLOUD AGENTS\nW\nWebhook 重投隔离工作区\n所有者\n开始\n概览\n场景模板\n智能体平",
+    "activeTag": "BODY"
+  },
+  "apiAfter": {
+    "summary": {
+      "enabled": 2,
+      "pending": 0,
+      "deliveries": 9,
+      "failed": 2
+    },
+    "A": {
+      "failed_outbox": 1,
+      "deliveries": [
+        {
+          "attempt": 4,
+          "status_code": 500,
+          "ok": false
+        },
+        {
+          "attempt": 3,
+          "status_code": 500,
+          "ok": false
+        },
+        {
+          "attempt": 2,
+          "status_code": 500,
+          "ok": false
+        }
+      ]
+    },
+    "B": {
+      "failed_outbox": 0,
+      "pending": 0,
+      "deliveries": [
+        {
+          "attempt": 4,
+          "status_code": 202,
+          "ok": true
+        },
+        {
+          "attempt": 3,
+          "status_code": 500,
+          "ok": false
+        },
+        {
+          "attempt": 2,
+          "status_code": 500,
+          "ok": false
+        }
+      ]
+    },
+    "C": {
+      "enabled": false,
+      "disabled_reason": "接收端返回重定向（HTTP 302），已自动暂停该 Webhook。",
+      "failed_outbox": 1
+    }
+  },
+  "desktopDisabledModal": {
+    "title": "事件投递箱 · 重定向自动暂停",
+    "role": "dialog",
+    "ariaModal": "true",
+    "text": "事件投递箱 · 重定向自动暂停\n\n查看持久化 outbox 中的事件状态；只有最终失败的事件可以手动重新投递。\n\n接收地址（手动重投时使用当前地址）\nhttp://127.0.0.1:54163/redirect\nWebhook ID\nwhk_e7519549a0c6114e3e6fc39c\n端点已暂停，暂时不能手动重投\n请先关闭此窗口，在端点卡片修正接收地址并重新启用，再回来选择失败事件。\n最终失败\n待投递\n已送达\n全部事件\n共 1 条\n每次手动重投只发送一次。 原事件 ID、Webhook-Id 与请求体保持不变；平台按端点当前地址和签名密钥重新签名并刷新时间戳。再次失败会回到最终失败，不会自动重排。请先确认接收端已恢复，并按事件 ID 幂等处理。\n最终失败\nenvironment.updated\n重新投递一次\n事件 ID · whe_e931a75527d21ebd0848662b\n资源 env_319b9ce7341ec9e19da46fda\n已尝试 1 次，最多允许共 3 次\n最近响应 HTTP 302\n入队 2026/12/21 17:22\nHTTP 302 · redirect\n\n第 1 / 1 页 · 共 1 条\n\n10 条 / 页\n上一页\n1\n下一页\n终态失败不等于已送达。手动重投前，请先核对最近响应与错误，并确认接收端已修复、能按同一个事件 ID 幂等处理。端点暂停时不能重投，需要先修正地址并重新启用。\n关闭",
+    "rect": {
+      "x": 205,
+      "y": 96.75,
+      "w": 1030,
+      "h": 706.484375,
+      "right": 1235,
+      "bottom": 803.234375
+    },
+    "vw": 1440,
+    "vh": 900,
+    "overflowX": "hidden",
+    "overflowY": "hidden",
+    "bodyScrollWidth": 1028,
+    "bodyClientWidth": 1028,
+    "buttons": [
+      {
+        "text": "",
+        "disabled": false,
+        "w": 32,
+        "h": 32,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      },
+      {
+        "text": "最终失败",
+        "disabled": false,
+        "w": 68,
+        "h": 32,
+        "ariaPressed": "true",
+        "ariaDisabled": null
+      },
+      {
+        "text": "待投递",
+        "disabled": false,
+        "w": 56.5,
+        "h": 32,
+        "ariaPressed": "false",
+        "ariaDisabled": null
+      },
+      {
+        "text": "已送达",
+        "disabled": false,
+        "w": 56.5,
+        "h": 32,
+        "ariaPressed": "false",
+        "ariaDisabled": null
+      },
+      {
+        "text": "全部事件",
+        "disabled": false,
+        "w": 68,
+        "h": 32,
+        "ariaPressed": "false",
+        "ariaDisabled": null
+      },
+      {
+        "text": "重新投递一次",
+        "disabled": true,
+        "w": 114.640625,
+        "h": 34,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      },
+      {
+        "text": "10 条 / 页",
+        "disabled": false,
+        "w": 112,
+        "h": 34,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      },
+      {
+        "text": "上一页",
+        "disabled": true,
+        "w": 73,
+        "h": 32,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      },
+      {
+        "text": "1",
+        "disabled": false,
+        "w": 32,
+        "h": 32,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      },
+      {
+        "text": "下一页",
+        "disabled": true,
+        "w": 73,
+        "h": 32,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      },
+      {
+        "text": "关闭",
+        "disabled": false,
+        "w": 57.484375,
+        "h": 37,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      }
+    ],
+    "activeText": "最终失败",
+    "activeTag": "BUTTON"
+  },
+  "mobile": {
+    "metricText": "已启用端点\n2 / 3\n待投递事件\n0 条\n最终失败事件（可手动重投）\n2 条\n本页最近记录中的失败尝试\n6 次",
+    "cols": "362px",
+    "metricsW": 362,
+    "docW": 390,
+    "bodyW": 390,
+    "innerW": 390,
+    "buttons": [
+      {
+        "text": "查看失败事件",
+        "w": 312,
+        "h": 44
+      },
+      {
+        "text": "查看失败事件",
+        "w": 312,
+        "h": 44
+      }
+    ]
+  },
+  "mobileModal": {
+    "title": "事件投递箱 · 构建失败通知",
+    "role": "dialog",
+    "ariaModal": "true",
+    "text": "事件投递箱 · 构建失败通知\n\n查看持久化 outbox 中的事件状态；只有最终失败的事件可以手动重新投递。\n\n接收地址（手动重投时使用当前地址）\nhttp://127.0.0.1:54163/terminal\nWebhook ID\nwhk_9e5d48312236a4912999684d\n最终失败\n待投递\n已送达\n全部事件\n共 1 条\n每次手动重投只发送一次。 原事件 ID、Webhook-Id 与请求体保持不变；平台按端点当前地址和签名密钥重新签名并刷新时间戳。再次失败会回到最终失败，不会自动重排。请先确认接收端已恢复，并按事件 ID 幂等处理。\n最终失败\nenvironment.updated\n重新投递一次\n事件 ID · whe_2b2df746106536a26e6d9991\n资源 env_319b9ce7341ec9e19da46fda\n已尝试 4 次，最多允许共 4 次\n最近响应 HTTP 500\n入队 2026/12/21 17:22\n已手动重投 1 次 · 最近 2026/12/21 17:23\nHTTP 500 · receiver terminal failure\n\n第 1 / 1 页 · 共 1 条\n\n10 条 / 页\n1\n终态失败不等于已送达。手动重投前，请先核对最近响应与错误，并确认接收端已修复、能按同一个事件 ID 幂等处理。端点暂停时不能重投，需要先修正地址并重新启用。\n关闭",
+    "rect": {
+      "x": 12,
+      "y": 12,
+      "w": 366,
+      "h": 820,
+      "right": 378,
+      "bottom": 832
+    },
+    "vw": 390,
+    "vh": 844,
+    "overflowX": "hidden",
+    "overflowY": "hidden",
+    "bodyScrollWidth": 364,
+    "bodyClientWidth": 364,
+    "buttons": [
+      {
+        "text": "",
+        "disabled": false,
+        "w": 31,
+        "h": 32,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      },
+      {
+        "text": "最终失败",
+        "disabled": false,
+        "w": 66,
+        "h": 44,
+        "ariaPressed": "true",
+        "ariaDisabled": null
+      },
+      {
+        "text": "待投递",
+        "disabled": false,
+        "w": 54.5,
+        "h": 44,
+        "ariaPressed": "false",
+        "ariaDisabled": null
+      },
+      {
+        "text": "已送达",
+        "disabled": false,
+        "w": 54.5,
+        "h": 44,
+        "ariaPressed": "false",
+        "ariaDisabled": null
+      },
+      {
+        "text": "全部事件",
+        "disabled": false,
+        "w": 66,
+        "h": 44,
+        "ariaPressed": "false",
+        "ariaDisabled": null
+      },
+      {
+        "text": "重新投递一次",
+        "disabled": false,
+        "w": 306,
+        "h": 44,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      },
+      {
+        "text": "10 条 / 页",
+        "disabled": false,
+        "w": 112,
+        "h": 34,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      },
+      {
+        "text": "",
+        "disabled": true,
+        "w": 36,
+        "h": 36,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      },
+      {
+        "text": "1",
+        "disabled": false,
+        "w": 32,
+        "h": 36,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      },
+      {
+        "text": "",
+        "disabled": true,
+        "w": 36,
+        "h": 36,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      },
+      {
+        "text": "关闭",
+        "disabled": false,
+        "w": 57.484375,
+        "h": 44,
+        "ariaPressed": null,
+        "ariaDisabled": null
+      }
+    ],
+    "activeText": "最终失败",
+    "activeTag": "BUTTON"
+  },
+  "mobileConfirm": {
+    "title": "重新投递这个失败事件？",
+    "text": "重新投递这个失败事件？\n\n将向 http://127.0.0.1:54163/terminal 发送一次 environment.updated 通知。事件 ID whe_2b2df746106536a26e6d9991 与请求体保持不变，接收端会收到按当前密钥和新时间戳生成的签名。\n\n这次手动重投只增加一次尝试；若再次失败会回到最终失败，不会自动重排。请确认接收端已恢复，并能按事件 ID 去重。\n\n取消\n重新投递一次",
+    "rect": {
+      "x": 12,
+      "y": 258.875,
+      "w": 366,
+      "h": 326.25,
+      "right": 378,
+      "bottom": 585.125
+    },
+    "vw": 390,
+    "vh": 844,
+    "buttons": [
+      {
+        "text": "",
+        "h": 32,
+        "w": 32,
+        "disabled": false
+      },
+      {
+        "text": "取消",
+        "h": 44,
+        "w": 57.484375,
+        "disabled": false
+      },
+      {
+        "text": "重新投递一次",
+        "h": 44,
+        "w": 108.421875,
+        "disabled": false
+      }
+    ],
+    "activeText": "取消"
+  },
+  "completed": true,
+  "finishedAt": "2026-12-21T09:23:09.081Z",
+  "ok": true,
+  "passCount": 45,
+  "failCount": 0,
+  "cleanup": {
+    "ownServerAlive": false,
+    "chromeAlive": false,
+    "tempDataRemoved": true,
+    "profileRemoved": true
+  }
+}

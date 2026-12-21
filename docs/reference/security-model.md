@@ -1,5 +1,7 @@
 # 安全模型
 
+> **v4.14.0 Webhook 失败事件重投补充**：仅当前工作区的已登录控制台用户或同权 API Key 可列出最终失败 outbox，并对仍启用的自有端点显式触发一条失败事件的人工重投。人工每点击一次只多给一次立即尝试，不绕过端点停用、自动 SSRF 固定公网解析、不跟随 3xx、超时或当前签名；复用原事件 ID/原始请求体与当前 URL/secret 不等于接收端只收一次，仍要求接收端验签并在 2xx 前持久幂等。outbox 管理 DTO 不返回 secret、目标 URL 或 `workspace_id`；既有端点管理 GET 返回本工作区 secret 的行为未变。无 import/回调正文、批量重投、自动死信 worker 或绕过暂停的管理后门。详见 [ADR-0038](../decisions/0038-webhook-failed-event-replay.md) 与[Webhook 重投架构](../architecture/webhook-replay.md)。
+>
 > **v4.13.0 手动空闲沙箱回收补充**：`POST /api/v1/cloud/sessions/:id/sandbox/reclaim` 沿用现有登录 Cookie 或 API Key 的租户/工作区归属，不是无认证的管理员接口，也不新增角色、委托或终端能力。仅允许对本人所属工作区、未归档、`idle`、沙箱内部 `running` 且有空闲计时、无活跃/排队 turn、无活跃或启动中终端、无权威同步标记的会话动作；其他租约/同步忙返回 409。它只执行不带卷的容器移除以释放临时运行状态，保留宿主工作区、命名卷、历史和附件；容器内未保存内存状态可能丢失，不会停止正在运行的任务或将终端升级为 root。动作不提供配额、批量回收、跨用户操作、撤销 API Key、自定义 TTL 或分布式锁；只读审计为既有事件 `session.sandbox_recycled` 的 `trigger=manual`，不代表进程已安全 checkpoint。详见 [ADR-0037](../decisions/0037-manual-idle-sandbox-reclaim.md) 与[手动回收架构](../architecture/manual-sandbox-reclaim.md)。
 >
 > **v4.11.0 账号安全补充**> **v4.11.0 账号安全补充**：已登录用户可在 `/account` 自助查看自己有效登录会话的元数据并对旧会话逐个撤销或一次退出其他所有设备；列表只属于当前用户，不返回令牌或哈希。密码更新必须验证当前密码（与登录共用按用户名 5 次失败锁 5 分钟）、校验新密码长度且不得与当前相同；成功时同事务写入新 scrypt 哈希、撤销该用户全部旧会话并给当前浏览器换发同工作区 Cookie，旧密码与旧会话失效。撤销会关闭本进程匹配到该认证会话 id 的沙箱终端；这只是服端关闭回执与审计，不证明远端浏览器立刻反应。IP 与 User-Agent 是可伪造/共享线索，不是设备证明。仍无忘记密码/邮件恢复、管理员代改、MFA/SSO 或登录审计导出；API Key 是工作区级凭据，不随个人会话撤销或改密自动吊销。详见 [ADR-0035](../decisions/0035-account-sessions-password.md) 与[账号安全架构](../architecture/account-security.md)。

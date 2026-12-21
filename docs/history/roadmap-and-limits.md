@@ -1,8 +1,10 @@
 # 路线与边界：已做到什么、还不是什么
 
-> 2026-12-21 · v4.13.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
+> 2026-12-21 · v4.14.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
 
-**当前定位（v4.13.0，2026-12-21）：** 单机自托管的 YangCloud 已是有控制台、每会话 Docker Runtime、工作区协作、登录会话与账号安全、可到期并可显式轮换的 API Key 的云 Agent 工作台。v4.11 的账号安全与 v4.12 的 API Key 生命周期都解决“凭据泄露或不再使用如何收口”，没有扩大隔离或高可用边界。当前仍是单机、两角色自托管，不是多节点、企业 IAM 或强隔离；完整交付证据看[验收报告](../verification/acceptance-report.md)、[时间线](./timeline.md) 与 [ADR-0036](../decisions/0036-api-key-lifecycle.md)。
+**当前定位（v4.14.0，2026-12-21）：** 单机自托管的 YangCloud 在可观测投递、手动资源回收、账号/API Key 生命周期之上，新增最终失败 Webhook 事件的人工单次重投：可按已启用端点逐条确认一次立即尝试，稳定事件 ID/原始请求体并当前签名。它不提供自动死信重排、批量重投、exactly-once、配额、企业 IAM 或多节点高可用；完整证据看[验收报告](../verification/acceptance-report.md)、[时间线](./timeline.md) 与 [ADR-0038](../decisions/0038-webhook-failed-event-replay.md)。
+
+**v4.13.0 当时定位（历史）：** 单机自托管的 YangCloud 已是有控制台、每会话 Docker Runtime、工作区协作、登录会话与账号安全、可到期并可显式轮换的 API Key 的云 Agent 工作台。v4.11 的账号安全与 v4.12 的 API Key 生命周期都解决“凭据泄露或不再使用如何收口”，没有扩大隔离或高可用边界。当前仍是单机、两角色自托管，不是多节点、企业 IAM 或强隔离；完整交付证据看[验收报告](../verification/acceptance-report.md)、[时间线](./timeline.md) 与 [ADR-0036](../decisions/0036-api-key-lifecycle.md)。
 
 **v4.10.0 当时定位（历史）：在自有 20 页控制台与单机运行时之上，补齐封闭注册下的真实小团队协作。** 所有者在“工作区与成员”生成默认 7 天、单次使用、可撤销的邀请链接并手工分享；受邀者预览后注册或登录加入，既有成员保留原角色。所有者可邀请、撤回、改角色和移除成员，成员只读名单并可退出；不能移除自己或让工作区失去最后一位所有者。成员退出且无其他归属时自动得到独立个人工作区；被移除者的该工作区会话与终端租约被撤销，切换工作区轮换 Cookie 并重新绑定身份。没有邮件发送、资源级 ACL、SSO/2FA、企业审计或计费归因，仍是自托管两角色协作，不是企业 IAM 或实时多人编辑。详见 [ADR-0034](../decisions/0034-workspace-collaboration.md)、[架构说明](../architecture/workspace-collaboration.md)、[验收报告](../verification/acceptance-report.md) 与 [测试策略](../verification/test-strategy.md)。
 
@@ -11,13 +13,19 @@
 
 **v4.7.0 当时定位（历史）**：在已交付的可选公网 FRP HTTPS 入口上，补齐 macOS 当前用户图形登录会话的自我恢复与只读体检。 三个用户级 LaunchAgent 让 Docker → 本地 YangCloud 健康与安全姿态 → 自有 frpc → 公网同版本按顺序就绪；登录与之后每 60 秒运行自检，保留最近一次状态，失败可见并用 doctor 非零退出。它不重启 Docker、不删容器/卷/数据、不接管其他进程，不是未登录的 root 物理开机服务、HA 或长期告警；Docker 未运行的打开分支仅有模拟测试，本轮没有物理重启或停 Docker 真机验收。工程及真实数据已经迁到非受保护 canonical 目录 `~/YangCloud/yangcloud`，桌面旧路径为符号链接，安装前拒绝受保护运行目录，未关闭 SIP/TCC。v4.6.0 的 Caddy 公网 TLS 与 WSS+mTLS 控制隧道、关闭注册/Secure Cookie/HSTS 保持不变；v4.5.0 的只读进程内架构透视、v4.4.0 的未保存保护与本地文字草稿、v4.3.0 的 AI 提示词辅助仍保留。早期 §1.2 只写 v4.2 tailnet 路径，不能当作 v4.7 禁止公网入口或未配置登录自启动的事实。
 
-### 1.0 v4.13.0 手动立即回收空闲沙箱边界（当前）
+### 1.0 v4.14.0 Webhook 最终失败事件人工重投边界（当前）
+
+- **单事件、单次确认，不是自动恢复队列。** 自动重试耗尽为 failed 后才允许人工重投；每次点击只把额度增加一次并立刻排队，成功为 delivered，失败仍回最终失败，不自动续跑。只针对当前工作区、已启用端点的最终失败；pending 正在等待或投递中、delivered 均返回 409，不插队、不重复提交、不支持批量选择/多事件重投/自动死信 worker。
+- **稳定事件身份与当前签名。** 同一 outbox 的 ID、事件类型和原始 payload/请求体不重写，重投时用当前端点 URL/secret 和新鲜时间戳签名，仍执行公网 SSRF 固定解析、不跟随 3xx、超时和有界尝试；停用端点须由操作者修复并启用后再重投，不绕过自动暂停。每次人工确认都保留 at-least-once 与重复可能，接收端仍须以 Webhook-Id 持久幂等并验签。
+- **可观测与边界。** 控制台端点摘要含工作区 failed 与每端点 failed_outbox，outbox DTO 不含 secret/URL/workspace_id；界面在共享对话框按状态筛选分页并二次确认，显示尝试数、错误与人工重投次数/时间。4 项真实隔离 SQLite/HTTP 自动测试与 45/45 隔离 Chrome 两视口、11 PNG + 1 脱敏 JSON；6 个 axe 状态 violations 空但 incomplete 不当通过。验证使用本机明确允许私网的测试接收端，不证明公网接收端可用、进程崩溃恢复 exactly-once 或任意并发；见[ADR-0038](../decisions/0038-webhook-failed-event-replay.md)、[重投架构](../architecture/webhook-replay.md)。
+
+### 1.0 v4.13.0 手动立即回收空闲沙箱边界（历史）
 
 - **手动释放资源，不是配额/批处理调度。** v4.13.0 在空闲运行态会话右栏给出「立即回收空闲沙箱」，确认后只移除该会话容器，保留宿主工作区、named volume、历史、累计次数及最近回收时间。可独立于自动 TTL 工作，TTL=0 仍可手动；没有会话级自定义 TTL、全局容量/内存阈值、批量清理、卷回收、进程 checkpoint、暂停忙碌 turn 或自动保存内存态。
 - **同一守卫与单实例语义。** 仅 `idle`、内部 running 且有计时、无活跃/排队 turn、无 starting/active 终端、无 `workspace_authoritative_at` 且未归档/删除时允许；其他返回 409/404，重复对已回收会话调用 200 但无新事件/次数。Docker 移除后在同一短锁内按原状态/计时/活跃性条件更新并写一条 `session.sandbox_recycled`（`trigger=manual`）；容器已不存在按收敛处理，其他 Docker 失败 503 不改状态/不记成功、可重试。锁与 CAS 只在本机单主进程有效，不是分布式互斥或 exactly-once。
 - **透明复活与可观察边界。** 下一条消息、终端或其他既有 ensure 入口创建替换容器并沿用工作区同步/权威协议；只对 recycled→running 写一条 `session.sandbox_revived`，不递增回收次数、不自动重发消息。UI 解释内存未保存状态会丢失；`idle_timeout` 自动路径保持原语义并同样带 `trigger`，旧事件缺字段显示通用文案。3 项真实隔离 HTTP/Docker 自动测试与 55/55 隔离 Chrome 两视口验证容器移除、宿主和卷原始字节保留、重复无副作用与真实 PTY 恢复；手机 37→44px 已修。未注入任意 Docker 失败/穷尽真实并发；只代表隔离 Chrome 两视口，不保证物理断电或读屏全流程。见[ADR-0037](../decisions/0037-manual-idle-sandbox-reclaim.md)、[手动回收架构](../architecture/manual-sandbox-reclaim.md)、[验收报告](../verification/acceptance-report.md)。
 
-### 1.0 v4.12.0 API Key 生命周期边界（历史）### 1.0 v4.12.0 API Key 生命周期边界（当前）
+### 1.0 v4.12.0 API Key 生命周期边界（历史）
 
 - **到期是可选的，旧键不强制失效。** `expires_at` NULL 永久有效；创建/轮换可指定 1–365 天，界面默认 90 天并给 30/90/365/永不过期快捷选项。服务端每次鉴权检查格式与日期，过期/异常 401，失败请求不推迟 `last_used_at`。没有到期前提醒、通知、自动续期或自动清理。
 - **轮换是显式的一次性代换，不是双 Key 无缝过渡。** 同一事务删旧插同名新 Key，旧明文立即 401，新明文只在轮换响应/弹窗展示一次；省略期限保留原绝对时刻（过期者仍过期），null 清空，显式天数重算。非法天数 400 不撤销旧 Key。未知 id 404，归属按当前工作区限定；没有编辑已有到期时间、scope、配额或 IP 白名单。

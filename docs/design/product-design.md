@@ -1,9 +1,11 @@
 # 产品设计：让 Agent 真正交付工作
 
-> 产品设计基础 **v2.2.0**，当前产品 **v4.13.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[控制台设计](./console-design.md)、[验收报告](../verification/acceptance-report.md)、[边界与路线](../history/roadmap-and-limits.md)。
+> 产品设计基础 **v2.2.0**，当前产品 **v4.14.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[控制台设计](./console-design.md)、[验收报告](../verification/acceptance-report.md)、[边界与路线](../history/roadmap-and-limits.md)。
 >
 > **范围注**：第 4 节保留 v2.2.0 参考取舍的历史落点；v2.3.0 增加版本化 Skills，v2.4.0 将 Runtime、模型循环、六类工具与 Skill 文件包全部放入每会话 Docker 沙箱，真实 provider Key 仅在宿主 Model Gateway（[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)）；v2.5.0 再对齐 cloud Environment 的包、setup/startup、受信脚本 uid1001、可写容器层与 `/data` 卷，见 [ADR-0018](../decisions/0018-environment-lifecycle.md) 与[沙箱运行时架构](../architecture/sandbox-runtime.md)；v2.6.0 加入检查点续跑与性能加固，v2.7.0 以持久权威标记修正同步中断恢复并加入进程内 FIFO 有界准入（[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)）；v2.8.0 在既有 Session Composer/消息气泡与 Files 附件模型上新增端到端静态图片输入，上传预览、租户隔离、请求预算和沙箱物化（[ADR-0021](../decisions/0021-multimodal-image-input.md)）。产品页面/路由未变；产品目标、用户旅程与诚实边界仍适用，下文旧版本号不代表当前实现。
 
+> **v4.14.0 产品增量**：控制台「Webhooks」在保留自动退避与投递历史之上，显示全工作区和每端点最终失败数；打开端点失败区可筛选/翻页核对失败 outbox、尝试次数、最近错误及人工重投次数。只有已启用的端点可按单条事件显式确认“一次立即尝试”，沿用原事件 ID/请求体并用当前 URL/secret 签名；确认层说明再次失败仍会回到最终失败，停用端点须先修复并启用。没有批量重投、自动死信队列或 exactly-once 承诺；详见 [ADR-0038](../decisions/0038-webhook-failed-event-replay.md)、[Webhook 重投架构](../architecture/webhook-replay.md) 与[验收报告](../verification/acceptance-report.md)。
+>
 > **v2.9.0 产品增量**：在有沙箱/文件投影/恢复契约之上，增加控制台“沙箱终端”，让已授权操作者直接进入自己空闲会话的容器内 uid1000 `/data` shell，查目录、跑诊断、补文件，再显式断开带回同步回执并继续让 Agent 读；它是人工运维入口而非自动工具调用，无多人共享/命令白名单/录制，不能用来声称 VM 级强隔离。产品页面仍为既有 18 路由（终端以会话内模态面板提供，非新顶层路由）；见[ADR-0022](../decisions/0022-console-sandbox-terminal.md)、[终端架构](../architecture/console-terminal.md)。
 
 > **v4.13.0 手动空闲沙箱回收**：会话详情右栏的「沙箱生命周期」在空闲运行态提供「立即回收空闲沙箱」，先由确认层说明会停止并移除临时容器、未保存内存状态丢失；宿主工作区/命名卷/历史保留，下一条消息或打开终端自动透明恢复。它独立于自动 TTL，复用单会话锁与所有忙/终端/同步守卫，不引入会话级 TTL、配额、批量回收或卷删除；页面路由仍 21 个。详见 [ADR-0037](../decisions/0037-manual-idle-sandbox-reclaim.md)与[手动回收架构](../architecture/manual-sandbox-reclaim.md)。

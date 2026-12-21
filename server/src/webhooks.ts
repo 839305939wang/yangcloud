@@ -135,6 +135,40 @@ function postJsonPinned(url: URL, target: ResolvedTarget, raw: string, headers: 
   });
 }
 
+export type WebhookReplayReason = 'webhook_not_found' | 'event_not_found' | 'webhook_disabled' | 'not_failed' | 'state_changed';
+export type WebhookReplayResult = { replayed: true; row: any } | { replayed: false; reason: WebhookReplayReason };
+
+/** Public outbox shape; never includes endpoint URLs, signing secrets or delivery bodies. */
+export function webhookOutboxPublic(row: any): any {
+  return { id: row.id, webhook_id: row.webhook_id, event_type: row.event_type, resource_id: row.resource_id, created_at: row.created_at, attempts: Number(row.attempts || 0), max_attempts: Number(row.max_attempts || 0), next_attempt_at: row.next_attempt_at ?? null, status: row.status, last_status: row.last_status ?? null, last_error: row.last_error ?? null, delivered_at: row.delivered_at ?? null, updated_at: row.updated_at, replay_count: Number(row.replay_count || 0), last_replayed_at: row.last_replayed_at ?? null };
+}
+
+/**
+ * Manually requeue one terminally failed event. The conditional UPDATE is the claim: a concurrent
+ * click or worker observation cannot queue it twice. Each manual requeue extends the total attempt
+ * ceiling by exactly one, so a failed manual attempt returns to failed without resuming auto-retries.
+ */
+export function replayFailedWebhookEvent(workspaceId: string, webhookId: string, eventId: string): WebhookReplayResult {
+  const hook = get<any>('SELECT id, enabled FROM webhooks WHERE id = ? AND workspace_id = ?', webhookId, workspaceId);
+  if (!hook) return { replayed: false, reason: 'webhook_not_found' };
+  const row = get<any>('SELECT id, status FROM webhook_outbox WHERE id = ? AND webhook_id = ? AND workspace_id = ?', eventId, webhookId, workspaceId);
+  if (!row) return { replayed: false, reason: 'event_not_found' };
+  if (row.status !== 'failed') return { replayed: false, reason: 'not_failed' };
+  if (!hook.enabled) return { replayed: false, reason: 'webhook_disabled' };
+  const ts = now();
+  const result = run("UPDATE webhook_outbox SET status = 'pending', next_attempt_at = ?, max_attempts = attempts + 1, replay_count = replay_count + 1, last_replayed_at = ?, updated_at = ? WHERE id = ? AND webhook_id = ? AND workspace_id = ? AND status = 'failed' AND EXISTS (SELECT 1 FROM webhooks w WHERE w.id = webhook_outbox.webhook_id AND w.workspace_id = ? AND w.enabled = 1)", ts, ts, ts, eventId, webhookId, workspaceId, workspaceId);
+  if (Number(result.changes || 0) !== 1) {
+    const latestHook = get<any>('SELECT enabled FROM webhooks WHERE id = ? AND workspace_id = ?', webhookId, workspaceId);
+    if (!latestHook) return { replayed: false, reason: 'webhook_not_found' };
+    const latest = get<any>('SELECT status FROM webhook_outbox WHERE id = ? AND webhook_id = ? AND workspace_id = ?', eventId, webhookId, workspaceId);
+    if (!latest) return { replayed: false, reason: 'event_not_found' };
+    if (!latestHook.enabled) return { replayed: false, reason: 'webhook_disabled' };
+    if (latest.status !== 'failed') return { replayed: false, reason: 'not_failed' };
+    return { replayed: false, reason: 'state_changed' };
+  }
+  return { replayed: true, row: get<any>('SELECT * FROM webhook_outbox WHERE id = ?', eventId) };
+}
+
 function bodyFor(row: any): string { return JSON.stringify({ id: row.id, created_at: row.created_at, type: 'event', data: { id: row.resource_id, type: row.event_type } }); }
 
 async function deliverOne(row: any): Promise<void> {

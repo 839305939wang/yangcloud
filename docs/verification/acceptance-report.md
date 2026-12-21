@@ -1,9 +1,24 @@
 
-# 验收报告：v4.13.0 手动空闲沙箱回收 + v4.12.0 及更早版本历史记录
+# 验收报告：v4.14.0 Webhook 最终失败事件人工重投 + v4.13.0 及更早历史记录
 
-> 最新事实：2026-12-21（Asia/Shanghai）· YangCloud **v4.13.0** · [文档中心](../README.md) · [ADR-0037](../decisions/0037-manual-idle-sandbox-reclaim.md) · [手动回收架构](../architecture/manual-sandbox-reclaim.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部记录 v4.13.0 的手动立即回收空闲沙箱；v4.12.0 的 API Key 有效期与轮换、v4.11.0 的账号与安全及其余版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
+> 最新事实：2026-12-21（Asia/Shanghai）· YangCloud **v4.14.0** · [文档中心](../README.md) · [ADR-0038](../decisions/0038-webhook-failed-event-replay.md) · [Webhook 重投架构](../architecture/webhook-replay.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部记录 v4.14.0 的 Webhook 最终失败事件一次性人工重投；v4.13.0 的手动回收及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.13.0 手动立即回收空闲沙箱（当前）
+## 0. v4.14.0 Webhook 最终失败事件：查看与一次性人工重投（当前）
+
+**本轮把已有自动重试终态变成可核对、可选择重投的一条事件。** Webhook 自动三次失败后仍留持久 outbox，但此前没有控制台入口让它再试一次。v4.14.0 新增认证的分页 outbox 查询与单条 `POST /api/console/webhooks/:id/outbox/:eventId/replay`：只有该工作区已启用端点的 `failed` 行可重投；一次操作只把 `max_attempts` 提为 `attempts+1` 并记一次重投元数据，worker 尝试一次后 2xx 为 `delivered`，再次失败即终态，不重启三次自动循环。原 `whe_…` 事件 ID、`Webhook-Id` 与原始请求体不变，目标取端点当前 URL、用当前密钥与本次时间戳重签，仍走公网地址 SSRF 校验、不跟随重定向。暂停端点先修复地址并启用；pending/请求在途与 delivered 不会重复发送。UI 的失败数/查看失败事件、脱敏 outbox 分页筛选、一次性确认及轮询状态让操作能看到结果。设计见 [ADR-0038](../decisions/0038-webhook-failed-event-replay.md) 与 [Webhook 重投架构](../architecture/webhook-replay.md)。
+
+| 验证项 | 已观察结果 | 证据/说明 |
+|---|---|---|
+| 自动门槛与最终构建 | 最终 `pnpm verify` exit 0：**191 项通过** = Contract 30 + Skill 9 + Runtime 15 + Lifecycle 5 + Sandbox Reclaim 3 + Collaboration 9 + Account Security 7 + API Key Lifecycle 3 + **Webhook Replay 4（新增）** + Media 5 + Terminal 2 + Remote 1 + FRP 32 + LocalBoot 40 + Prompt 9 + Draft 10 + Architecture 7。`pnpm arch` **142 模块 / 142 节点 / 0 本地环 / 0 分层违规**；strict typecheck 与 Vite 6.4.6 build 通过（1921 modules，仅既有大 chunk 警告）。最终主 CSS 246.34 kB gzip 48.78、主 JS 941.52 kB gzip 281.19；懒加载 TerminalPanel JS 344.46 kB gzip 88.82、CSS 5.24 kB gzip 1.92。 | [测试策略](./test-strategy.md)、[新增测试](../../tests/webhook-replay.test.ts)、[ADR-0038](../decisions/0038-webhook-failed-event-replay.md)；无付费模型调用、无效 provider Key、隔离临时数据，不触碰生产端点 |
+| Outbox 查询与重投自动集成 | `pnpm test:webhook-replay` **4/4 通过**，真实隔离 server/SQLite/HTTP receiver：自动三次失败后公开 outbox 不含密钥、目标 URL、workspace_id，三次原事件 ID/raw body 一致；未登录 401、跨租户读取/重投 404、未知端点/事件 404、非法筛选 400、非法分页 400；暂停端点 409 `webhook_disabled` 且无请求/计数变化；暂停重定向端点修正 URL 并启用后只多一次尝试、旧原 ID/raw body 不变且当前密钥验签，成功清除 outbox 错误、delivered 拒再投；再次失败的 attempt 4 仍终态且无自动续发；slow 在途时 pending 拒绝第二次且审计/计数不增。 | [新增测试](../../tests/webhook-replay.test.ts)、[Webhook 重投架构 §3–4](../architecture/webhook-replay.md)、[控制台 API Webhooks](../reference/console-api.md)；不代表外网 receiver SLA、批处理或无限重试 |
+| 隔离真实 Chrome 两视口 | 临时数据目录/随机端口/closed 注册/无效 provider Key/本机验收 receiver 的真实服务与 Chrome 1440×900、390×844：**45/45 checks、completed:true、errors/runtimeErrors/unexpectedDialogs 均为空**。最终接收端 `/terminal` 4 次（3 自动+1 手工）均 500、仍 failed；`/recover` 3 次 500 后人工确认投递第 4 次 202 delivered；`/redirect` 302 自动暂停、修正启用前 UI/API 均不可重投，启用后手工投递成功。实际指针打开清单、Esc 归还焦点、Enter 重开、筛选按压状态、确认/取消、暂停原因、成功 toast、轮询移除已恢复失败提示均通过。 | [隔离 live JSON](../evidence/v4.14.0-webhook-replay-live.json)、[证据图库](./evidence-gallery.md)；只证明本机隔离实例与两视口，无生产写入 |
+| 手机检查与六态可访问性 | 390×844 指标单列、端点操作按钮 312×44，Modal 内滚动分页不被裁成不可达、投递按钮与筛选目标 ≥44px，确认层取消/重投底栏均 44px，Esc 先关确认再关外层；无外层横向溢出。6 个真实 axe 状态 `violations:[]`：桌面页 passes 37 / color-contrast incomplete 4，桌面失败清单 31/4、桌面重投确认 31/6；手机页 35/3、手机清单 32/1、手机确认 32/3。**incomplete 未人工判定、不当通过**；人工查看 8 张桌面+3 张手机真实截图。 | [live JSON 的 axe/checks](../evidence/v4.14.0-webhook-replay-live.json)、[v4.14.0 图库表](./evidence-gallery.md)；只代表此 Chrome，不等同读屏或跨浏览器认证 |
+| 状态机与安全取舍 | 重投用同步条件 UPDATE 仅选 failed+匹配+启用端点，重读映射 404/409 不改计数；每次仅新增一次预算且沿用过原重定向不跟随/公网 DNS 钉住/超时规则；端点暂停时不绕过，启用本身不重放旧失败。使用当前配置签名，若更换密钥不重新签旧事件；多个手工动作各为一次，计数器与每次尝试均留审计。 | [Webhook 重投架构 §2–4](../architecture/webhook-replay.md)、[ADR-0038](../decisions/0038-webhook-failed-event-replay.md)；真实集成覆盖固定状态/在途竞态，不声明经压力验证的分布式锁或 exactly-once |
+| 改动范围与证据计数 | SQLite `webhook_outbox` 自动补 `replay_count`（默认 0）与 `last_replayed_at` 两列，无新表/依赖/环境变量/new 事件类型，仍 20 类 Webhook 事件与 21 个控制台路由。新增 GET outbox 与 POST replay 两个控制台动作，共享脱敏 DTO，Webhooks 页/样式接入失败筛选与确认；无模型/账本/计费变更。v4.14.0 新增 **12 份原始证据 = 11 PNG + 1 JSON**；累计 **203 原始 = 93 PNG + 52 JPEG + 58 JSON**（连同 README 共 204）。 | [证据目录](../evidence/README.md)、[配置参考](../reference/configuration.md)、[部署与升级](../operations/deployment-and-upgrade.md)、[测试策略](./test-strategy.md) |
+
+**边界**：这是工作区级 Webhook 运维员的确认式单条重投，不是自动修复、定时重试、死信清理、批量操作、可编辑事件内容或历史任意重演。它保持事件 ID/请求体以支持接收端幂等，但仍有至少一次语义：若接收端处理过而回执未写回，重投可能再次到达；没有 exactly-once、跨实例租约、旧密钥版本验证或新权限矩阵。只有已启用端点的最终失败行可操作，暂停端点必须由授权用户先修正并启用；在途重投不提供取消。自动测试使用隔离 server、临时 SQLite 与真实本机 HTTP receiver；Chrome 结果只覆盖该两视口，均不替代生产公网监控、SLA 或全浏览器验证。见[文档中心](../README.md)与[路线图边界](../history/roadmap-and-limits.md)。
+
+## 0. v4.13.0 手动立即回收空闲沙箱（历史）
 
 **这次给已经有自动 TTL 的生命周期加了一个可由用户显式触发的「立即回收」动作。** 会话详情侧栏在未归档、`status=idle`、沙箱处于运行态且有 `idle_since`、终端未打开时显示「立即回收空闲沙箱」。点击只打开确认层，说明会停止并移除沙箱容器、释放运行资源，历史/宿主工作区/命名卷保留，内存中未保存的进程状态丢失；成功后才显示已回收状态，下一条消息或打开终端由原 `ensureSandbox` 透明复活，无需重发消息或上传文件。后端新增 `POST /api/v1/cloud/sessions/:id/sandbox/reclaim`：手动机会与 TTL 无关，`YANGCLOUD_SANDBOX_IDLE_TTL_MS=0` 仍可用；复用每会话生命周期锁、同一移除容器与条件写回，事件以 `trigger=manual|idle_timeout` 区分。忙碌回合/排队回合、活跃或启动中的终端、工作区权威同步中、未运行/未计时、归档均拒绝 409；重复对已回收会话调用返回 200 且不增次数、不追加事件。只执行不带卷的容器移除，不删除卷或宿主文件，也不停止忙碌回合。设计见 [ADR-0037](../decisions/0037-manual-idle-sandbox-reclaim.md) 与[手动回收架构](../architecture/manual-sandbox-reclaim.md)。
 

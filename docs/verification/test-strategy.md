@@ -1,6 +1,6 @@
 # 测试策略
 
-> 2026-12-21 · v4.13.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
+> 2026-12-21 · v4.14.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
 
 ![发布与质量循环：版本演进、自动门槛、真实场景验收与证据留档](../diagrams/12-release-quality-loop.png)
 
@@ -120,7 +120,7 @@
 
 第 30 项契约测试在隔离临时库直接写入两条可回收日期的用量：一条有会话归属的 agent 调用与一条无会话的 prompt_assist 调用，再通过真实 HTTP 读取 owner 与成员的用量概览和 usage。它断言按用途分组的调用数、Credits、原始 USD 与 tokens 加总等于账本合计数；UTC 日期桶既包含旧日期两条，也排除未来桶之外的行；dashboard 与 usage 的 by_category/by_day 完全镜像且成员只见自己工作区。旧 totals.credits 仍独立为未删会话快照之和，插入账本不会让它伪装成新增会话用量；这是为兼容保留的字段，不再是首页 Credits 已用。没有新 schema、单价、预算或真实模型调用。
 
-### 3.10 v4.9.0 用量核对：真实 Chrome 与生产只读前后快照（当前）
+### 3.10 v4.9.0 用量核对：真实 Chrome 与生产只读前后快照（历史）
 
 [隔离 live JSON](../evidence/v4.9.0-usage-live.json) 用临时数据目录、独立端口和真实 Chrome 执行，合成的账本为 Agent 4 次/6.50 Credits 与 prompt_assist 3 次/0.90，账本 7.40/7 次，而有会话归属的快照只 6.50；UTC 今日及两天后 6.40/6 次，另 1.00 是十天前。35 项 checks 全部通过，errors 为空。首页真实 DOM 的 Credits 已用 7.40、说明含提示词辅助 0.90，图表明确按 UTC 汇总全部调用，页脚 6.40/6 次与 690/183 tokens 只算这七天；用量页用真实的「按用途核对 Credits」替代旧环，显示两用途的数字、占比与快照口径说明。1440×900 与 390×844 均检查无外层横向溢出与卡片内裁剪，截图见[证据图册](./evidence-gallery.md)和[验收报告](./acceptance-report.md)。
 
@@ -142,7 +142,7 @@
 
 `pnpm test:sandbox-reclaim`（`tests/sandbox-reclaim-api.test.ts`）以临时数据目录、随机端口、真实 Docker 与隔离 Node 服务验证 3 项：① 匿名 401、别的租户 404、未启动的空闲会话 409 `sandbox_not_idle` 且不伪造事件；② 真实容器在 `TTL=0` 自动清扫不回收，手动 API 200 真删容器保留宿主投影与命名卷原始字节、更新 `recycled`/计数/最近时间/清空计时，恰 1 条 `session.sandbox_recycled`（`trigger:manual`），重复请求 200 不改状态/计数/事件；随后 ensure 真实重建容器并读回保留字节，1 条 `session.sandbox_revived`；③ 活跃终端、权威同步标记、running 状态、归档分别 409 且保留容器/状态/无新事件，软删会话 404。夹具通过 `YANGCLOUD_SANDBOX_IDLE_TTL_MS=0` 保证自动清扫不干扰手动路径，未注入任意 Docker 失败或穷尽并发交错。
 
-### 3.11 v4.10.0 工作区协作：真实 Chrome 两视口与生产只读迁移快照（历史）### 3.11 v4.10.0 工作区协作：真实 Chrome 两视口与生产只读迁移快照（历史）
+### 3.11 v4.10.0 工作区协作：真实 Chrome 两视口与生产只读迁移快照（历史）
 
 2026-12-21 的隔离实测 `.research/qa/qa-v410-collaboration.mjs`（ignored QA harness）驱动真实 server、临时数据目录/端口、闭站姿态与真实 Chrome 1440×900/390×844；[live JSON](../evidence/v4.10.0-collaboration-live.json) `completed:true`、`errors:[]`、**66/66 checks 通过**、16 次截屏，无付费模型调用。路径包括 owner 创建邀请并查看只显示一次的链接、匿名邀请预览及已登录入口、member 只读名册、离开→独立个人工作区、已有账号显式接受、在个人与共享工作区来回切换、owner 升降角色、撤销后 410 与移除后旧会话失效。邀请原文不写入归档；仅保存不可逆 digest，日志/DOM/localStorage/sessionStorage 扫描未发现原文（截图只归档不含链接的弹窗/预览/名册）。首轮发现并修复了共享成员侧栏仍写「所有者 · 独立工作区」的过时文案，最终 typecheck 与 Vite build 通过（1920 modules）；随后真实流程重跑通过。
 
@@ -150,11 +150,19 @@
 
 生产只读迁移前后快照：[v4.10.0-collaboration-production-before.json](../evidence/v4.10.0-collaboration-production-before.json) 为 v4.9.0、旧 schema 无 invitations、账号/工作区/membership/session 计数 2/2/2/46 均 owner；仅重启自有 launchd 后，[after JSON](../evidence/v4.10.0-collaboration-production-after.json) 显示 v4.10.0 本地与公网 health/ready 200、加固姿态有效、新表 11 列存在且 0 条邀请，账号/工作区/membership/session 保持 2/2/2/46。它只证明生产迁移与上线健康，不向生产写入邀请或进行破坏性实验。
 
-### 3.14 v4.13.0 手动回收空闲沙箱：真实 Chrome 两视口、键盘确认与 axe（当前）
+### 2.17 四项 Webhook 最终失败事件重投集成回归（v4.14 新增）
+
+`pnpm test:webhook-replay`（`tests/webhook-replay.test.ts`）用临时数据目录、随机端口、隔离 SQLite/真实 HTTP 子进程和本机脱敏测试接收端（仅测试显式允许私网）验证 4 项，不调用真实模型、不触碰生产端点或 secret。按顺序核对：① 正常自动重试（两次 500 后恢复 202）共用同一 Webhook-Id/原始事件体与时间戳窗内合法签名；三端点 A/B/C 三种结果耗尽后 failed_outbox 为 3，分别保留终止错误/状态（500、500、302 自动停用），公开 outbox DTO 不含 secret、URL 或 workspace_id，非法 status/页码 400；② 只有启用端点可人工重新排队一个最终失败事件，未知端点/事件 404，停用 409，pending/delivered 409；③ 人工重投仅新增一次尝试且保留稳定 ID/原始请求体：恢复的端点接收第 4 次成功变为 delivered，attempts/max_attempts 4、replay_count 1、last_status 202 并清错误，重复对 delivered 重投 409；另一个端点若该次仍 500 就回 failed，不会继续自动重试；④ 正在等待自动退避/投递的 pending 拒绝人工重投且不会多发请求或累加次数。改为持久化/隔离文件名测试，不使用生产中真实 Webhook secret；没有证明任意崩溃窗口 exactly-once、所有公网 SSRF 变体或跨主机并发。
+
+### 3.15 v4.14.0 Webhook 人工重投：真实接收端、Chrome 两视口与 axe（当前）
+
+2026-12-21 的隔离实测 `.research/qa/qa-v414-webhook-replay.mjs` 用临时数据目录、随机端口、真实 server、真实本地 HTTP 接收端和真实 Chrome 1440×900/390×844；[live JSON](../evidence/v4.14.0-webhook-replay-live.json) `ok:true`、`completed:true`、**45/45 checks**、运行时/服务端错误与非预期对话框为空，不触碰生产数据、无付费模型调用。真实接收端最终命中：终态失败 4、恢复成功 4、重定向 1、修复端点 0；三个端点 A/B/C 耗尽后 failed 3/pending 0、summary failed 3。UI 指针打开 A 的失败 outbox、Esc 关闭归还焦点、Enter 重开、切换筛选；A 人工确认仅再尝试一次（仍 500，failed、attempts/max 4、replay_count 1）并显示提示；B 修复后确认，新一次 202、delivered、replay_count 1、last_status 202，主列表轮询清除失败项；C 302 自动停用保持暂停，禁用提示与不可点击重投按钮。手机布局无页面外层溢出，可见按钮/筛选目标至少 44px，确认层与 outbox 对话框可内部滚动，Esc 先关闭确认层。最终 6 个 axe 状态 violations 均为空：桌面页 passes37/incomplete color-contrast4、桌面失败 outbox 31/4、桌面确认 31/6、手机页 35/3、手机 outbox 32/1、手机确认 32/3；**incomplete 未人工判定，不当通过**。本轮未发现产品缺陷，11 PNG + 1 脱敏 JSON 见[验收报告](./acceptance-report.md)、[证据画廊](./evidence-gallery.md)与 [ADR-0038](../decisions/0038-webhook-failed-event-replay.md)。只代表本机 Chrome 两视口、本机允许私网的测试接收端与指定流程，不代替公网真实接收端、全部浏览器或读屏认证。
+
+### 3.14 v4.13.0 手动回收空闲沙箱：真实 Chrome 两视口、键盘确认与 axe（历史）
 
 2026-12-21 隔离真实 Chrome 1440×900/390×844：`55/55 checks`、`completed:true`，运行时/服务端错误与非预期对话框空，测试使用临时目录/随机端口/closed 注册/无效 provider Key 与 `TTL=0` 的真实 server；不触碰生产会话/容器/卷、无付费模型。实走桌面空闲卡片按钮→指针对话框→Esc 关闭归还焦点→Enter 重开→确认回收，成功 toast/已回收状态/累计 1/时间线，容器从 Docker 消失而宿主和命名卷字节保留、仅一条 `trigger:manual` 事件；重复调用无额外事件/计数；真实 PTY 终端重新进入透明复活并读回 `YC_V413_SURVIVES_RECLAIM`，断开同步后空闲计时回到 running、计数仍 1。390px 手机布局无外层溢出。真实手机流程发现共享确认层 footer 默认按钮高 37px，补 `.modal-foot .btn { min-height:44px }` 后重建，最终回收/取消按钮为 44px。最终 4 个 axe 状态 violations 均为空（桌面空闲 passes39 incomplete contrast6；桌面确认 29/1；手机空闲 38/2；手机确认 29/1），**incomplete 未人工判定，不当通过**。证据 6 PNG + 1 脱敏 JSON 见[验收报告](./acceptance-report.md)、[证据画廊](./evidence-gallery.md)、[ADR-0037](../decisions/0037-manual-idle-sandbox-reclaim.md) 与[手动回收架构](../architecture/manual-sandbox-reclaim.md)。只代表本机 Chrome 两视口与真实隔离 Docker，不代表随机所有竞争、任意 Docker 故障、物理断电、读屏认证或跨浏览器。
 
-### 3.13 v4.12.0 API Key 有效期与轮换：真实 Chrome 两视口与 axe（历史）### 3.13 v4.12.0 API Key 有效期与轮换：真实 Chrome 两视口与 axe（当前）
+### 3.13 v4.12.0 API Key 有效期与轮换：真实 Chrome 两视口与 axe（历史）
 
 本轮隔离真实 server 与 Chrome 的 45/45 项走查覆盖 API Keys 桌面创建、有效期共享 Select（30/90/365/永不过期，自定义菜单的 click 与方向键/Enter/Esc、焦点归还、无原生 select）、一次性明文展示与关闭确认、Bearer 请求更新最近使用、键盘打开的轮换确认、轮换新期限选择、旧 token 立即 401 而新 token 200、永不过期展示、手机布局与仅表格横滚。最终 `violations: []` 的五个状态为桌面列表（passes 24 / incomplete color-contrast 1）、创建期限菜单（26 / 0）、轮换确认弹窗（20 / 1）、手机列表（24 / 6）、手机创建菜单（26 / 2）；**incomplete 不当通过**。本轮未再发现产品缺陷，修改只在 QA 脚本；证据为 8 张 PNG + 1 份脱敏 JSON，详见[验收报告](./acceptance-report.md)、[证据画廊](./evidence-gallery.md) 与 [ADR-0036](../decisions/0036-api-key-lifecycle.md)。这只覆盖本机隔离 Chrome 两视口，不是跨浏览器、读屏认证或生产破坏性实验。
 

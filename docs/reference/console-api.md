@@ -1,6 +1,6 @@
-# 控制台 API 参考（Console API v4.13）
+# 控制台 API 参考（Console API v4.14）
 
-> 面向自托管控制台前端、同源集成脚本与运维自动化的 HTTP 接口速查。它始终绑定**当前登录身份所在的工作区**，与公开的 Cloud API 共享数据库和领域服务，但不是另一套外部租户协议。字段与行为按 v4.12.0 源码核对（v4.13.0 新增的手动立即回收属于公开 Cloud API 的会话动作 `POST /api/v1/cloud/sessions/:id/sandbox/reclaim`，字段/守卫见 [Session API §5.7](api-sessions.md)，本控制台参考不新增路由；v4.12 新增 §6 API Key 可选 30/90/365 天/永不过期、服务器到期检查与一次性轮换；v4.11 新增 `/account` 登录会话管理、选择性撤销与凭当前密码改密，见 §14；v4.10 工作区协作：实时成员角色、邀请落地、工作区切换与成员离开/移除，见 §13；v4.9 的 `/dashboard` 与 `/usage` 在既有用量汇总中新增按用途 `by_category`：概览的 Credits 已用改读模型账本累计而非会话快照合计，旧兼容字段保留；v4.5 新增只读架构透视 `/api/console/architecture/overview`；v4.4 的离开确认与本地会话草稿为浏览器行为，不新增控制台 API；v4.3 提示词辅助为独立 Cloud API，见[提示词辅助参考](api-prompt-assist.md)）；未实现的能力不在此文档中。相关：[Cloud API 入口](api.md)、[API 约定](api-conventions.md)、[安全边界](api-boundaries.md)、[控制台设计](../design/console-design.md)。
+> 面向自托管控制台前端、同源集成脚本与运维自动化的 HTTP 接口速查。它始终绑定**当前登录身份所在的工作区**，与公开的 Cloud API 共享数据库和领域服务，但不是另一套外部租户协议。字段与行为按 v4.12.0 源码核对（v4.14.0 的 Webhook 端点摘要新增失败数、失败 outbox 分页与单事件人工重投，见 §9.3；v4.13.0 新增的手动立即回收属于公开 Cloud API 的会话动作 `POST /api/v1/cloud/sessions/:id/sandbox/reclaim`，字段/守卫见 [Session API §5.7](api-sessions.md)，本控制台参考不新增路由；v4.12 新增 §6 API Key 可选 30/90/365 天/永不过期、服务器到期检查与一次性轮换；v4.11 新增 `/account` 登录会话管理、选择性撤销与凭当前密码改密，见 §14；v4.10 工作区协作：实时成员角色、邀请落地、工作区切换与成员离开/移除，见 §13；v4.9 的 `/dashboard` 与 `/usage` 在既有用量汇总中新增按用途 `by_category`：概览的 Credits 已用改读模型账本累计而非会话快照合计，旧兼容字段保留；v4.5 新增只读架构透视 `/api/console/architecture/overview`；v4.4 的离开确认与本地会话草稿为浏览器行为，不新增控制台 API；v4.3 提示词辅助为独立 Cloud API，见[提示词辅助参考](api-prompt-assist.md)）；未实现的能力不在此文档中。相关：[Cloud API 入口](api.md)、[API 约定](api-conventions.md)、[安全边界](api-boundaries.md)、[控制台设计](../design/console-design.md)。
 
 ## 1. 适用范围与选择建议
 
@@ -214,19 +214,31 @@ curl -sS -b cookies.txt -X POST "$BASE/api/console/deployments/<deployment_id>/r
 
 ### 9.1 端点管理
 
-- `GET /api/console/webhooks`：默认 10、最大 100，按创建时间倒序；每项包含端点配置、`enabled`、`events`、最近 3 条投递、`deliveries_total` 与 `pending_deliveries`；另附整个工作区的 `summary:{enabled,pending,deliveries}`。**响应包含该端点的签名 `secret` 字段**，只应交给工作区所有者/可信控制台，不要记录到日志或公开截图。投递记录只存元数据，不保存请求正文。
+- `GET /api/console/webhooks`：默认 10、最大 100，按创建时间倒序；每项包含端点配置、`enabled`、`events`、最近 3 条投递、`deliveries_total` 与 `pending_deliveries`；另附整个工作区的 `summary:{enabled,pending,deliveries,failed}` 与每端点 `failed_outbox`。**响应包含该端点的签名 `secret` 字段**，只应交给工作区所有者/可信控制台，不要记录到日志或公开截图。投递记录只存元数据，不保存请求正文。
 - `POST /api/console/webhooks`：`name` 1–200 字符；`url` 必须是合法 `http(s)` 绝对 URL（最长 2000 字符）；`events` 省略时使用默认订阅集合 `session.status_idled`，若提供则必须是非空数组，去重并校验均为支持事件；`enabled` 仅显式 false 时关闭，否则默认启用。服务生成签名密钥，返回端点视图。
 - `POST /api/console/webhooks/:id`：局部更新 `name,url,events,enabled`；显式启用会清除 `disabled_reason`，不会自动重试以前耗尽的历史投递，也不会清除 `last_error`（下一次成功才会清空）。`secret` 不能更新。更改 URL 不会重写已入队 outbox；尚未投递的记录在投递时读取端点**当前** URL，因此也会发往新地址；已结束的历史投递不会被改写。
 - `DELETE /api/console/webhooks/:id`：幂等删除端点定义，返回 `{id,deleted:true}`；不是重放或事务回滚工具。
 
 ### 9.2 投递记录
 
-`GET /api/console/webhooks/:id/deliveries`：先校验端点属于本工作区，否则 404；默认 10、最大 100，最新在前。每条记录 `id,webhook_id,event_type,event_id,attempt,status_code,ok,duration_ms,error,created_at`；`ok` 是布尔值。可用它定位失败尝试，但不要期待响应正文、手工重发或 exactly-once 保证。
+`GET /api/console/webhooks/:id/deliveries`：先校验端点属于本工作区，否则 404；默认 10、最大 100，最新在前。每条记录 `id,webhook_id,event_type,event_id,attempt,status_code,ok,duration_ms,error,created_at`；`ok` 是布尔值。可用它定位失败尝试，但不返回响应正文；该历史列表不是重发入口，重投只针对下节的最终失败 outbox 事件。两者都不提供 exactly-once 保证。
 
 ```bash
 curl -sS -b cookies.txt -X POST "$BASE/api/console/webhooks" -H 'Content-Type: application/json' \
   -d '{"name":"运营通知","url":"https://hooks.example.com/yangcloud","events":["session.status_idled"]}'
 curl -sS -b cookies.txt "$BASE/api/console/webhooks/<webhook_id>/deliveries?page=1&page_size=10"
+```
+
+### 9.3 最终失败 outbox 与人工重投（v4.14.0）
+
+每次业务事件先进入 `webhook_outbox`，再产生 `webhook_deliveries` 尝试记录。自动重试耗尽后 outbox 为 `status=failed`；人工重投只允许仍启用、属于当前工作区的端点下这一种状态，**每次确认只增加一次立即尝试**（`max_attempts=attempts+1`），沿用稳定的事件 ID、原始请求体与事件类型，投递时对当前端点 URL/secret 和时间戳重新签名。若该次成功则 `delivered`，若失败或再次耗尽仍回到最终失败，不自动续跑；不会清除端点暂停原因或绕过停用。
+
+- `GET /api/console/webhooks/:id/outbox?status=failed&page=1&page_size=10`：端点须属于当前工作区。`status` 允许 `failed`（默认）、`pending`、`delivered`、`all`，其他值 400 `invalid_outbox_status`；`page_size` 1–100，合法但无记录时返回空 `data` 与分页。每项公开字段 `id,webhook_id,event_type,resource_id,created_at,attempts,max_attempts,next_attempt_at,status,last_status,last_error,delivered_at,updated_at,replay_count,last_replayed_at`，不返回 secret、URL 或 `workspace_id`。`failed` 是自动重试已耗尽的终态，不包含尚在等待的第一次或重试尝试；`delivered_at`/`last_status`/`last_error` 反映最近一次结果，`replay_count` 是人工重投次数。
+- `POST /api/console/webhooks/:id/outbox/:eventId/replay`：必需当前登录权限与同源写入；成功 200 `{replayed:true,outbox:{…公开字段}}`，事件进入 `pending`，保留 `attempts` 并增加一次额度，`replay_count` 加一、更新 `last_replayed_at`，由既有 worker 立即投递。不立即等待接收端结果，也不指定端点或批量重投。未知端点 404 `webhook_not_found`，未知事件或跨工作区事件 404 `outbox_event_not_found`；端点停用 409 `webhook_disabled`；非最终失败（pending/delivered）409 `outbox_event_not_failed`；并发状态变化 409 `outbox_state_changed`。正在等待自动重试的 pending 不能插队；先修好接收端并处理失败状态再逐条确认。完整语义、签名与成本见[架构：Webhook 失败事件重投](../architecture/webhook-replay.md)与 [ADR-0038](../decisions/0038-webhook-failed-event-replay.md)。
+
+```bash
+curl -sS -b cookies.txt "$BASE/api/console/webhooks/<webhook_id>/outbox?status=failed&page=1&page_size=10"
+curl -sS -b cookies.txt -X POST "$BASE/api/console/webhooks/<webhook_id>/outbox/<event_id>/replay" -H 'Origin: '"$BASE"
 ```
 
 ## 10. 可观测性查询

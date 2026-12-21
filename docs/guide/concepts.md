@@ -86,7 +86,7 @@ Session（环境、记忆库、预算；可连续很多轮）
 |---|---|---|
 | 页面实时输出 | `GET /api/v1/cloud/sessions/:id/events/stream`；SSE 帧如 `event_start`/`event_delta` | 增量是瞬时的。不带 Last-Event-ID 只订阅之后的新增量，不回放历史；断线可带已读位置或从历史列表补齐。只推送公开的 agent.message/agent.thinking 增量 |
 | 业务历史 | 事件列表 API 与控制台时间线 | 已落库的 user.message、agent.message、agent.thinking、agent.tool_use、agent.tool_result、状态、用量、错误等；由事件 ID/序号定位，可按类型筛选 |
-| 外部系统集成 | Webhook 投递 | 约 20 种业务订阅事件，例如 `session.status_idled`、`session.created`；名称与 SSE 的不完全一样。持久队列，至少一次重试，签名为 HMAC-SHA256；3xx 不跟随且暂停；不提供手工重放 |
+| 外部系统集成 | Webhook 投递 | 约 20 种业务订阅事件，例如 `session.status_idled`、`session.created`；名称与 SSE 的不完全一样。持久队列，至少一次重试，签名为 HMAC-SHA256；3xx 不跟随且暂停；自动重试耗尽后标为最终失败；可在控制台对仍启用、同一工作区的失败事件逐条手动重投一次（新尝试、不动原事件 ID/请求体），不提供批量、自动死信重排或 exactly-once |
 
 SSE 是“我现在看到什么”，事件是“已经发生了什么”，Webhook 是“把某个发生的事通知其他系统”。排查问题时以持久事件、工具结果和文件为事实，不要用较早的瞬时流判断最终状态。
 

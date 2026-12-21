@@ -1,6 +1,6 @@
 # Webhook 投递：可靠队列、签名与 SSRF 防线
 
-> 投递域功能基线 **v2.2.0**（核心投递沿用；当前产品 **v4.0.0**；v3.0 只加固控制台交互/视觉、无 Webhook/投递变更，仍沿用 v2.9 终端规则；v2.6/v2.7/v2.8 的恢复、准入、图片多模态与 v2.9 控制台终端均未新增 Webhook 事件类型或投递语义，图片消息事件仍只携带 file 引用/元数据而非 base64 原图；终端 IO/断开不产生或扩大 Webhook 事件，审计另表查询） · 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[数据模型](./data-model.md)、[安全模型](../reference/security-model.md)、[ADR-0012 Webhook outbox](../decisions/0012-webhook-outbox-delivery.md)。
+> 投递域功能基线 **v2.2.0**；v4.14.0 在不改自动重试与事件目录的前提下增加最终失败事件的人工单次重投，精确边界见[Webhook 重投架构](./webhook-replay.md)与 [ADR-0038](../decisions/0038-webhook-failed-event-replay.md)。v2.6–v4.13 的恢复、图片、终端、协作与沙箱生命周期未新增 Webhook 事件类型；图片事件仅引用文件，终端 IO/断开不入业务事件。 · 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[数据模型](./data-model.md)、[安全模型](../reference/security-model.md)、[ADR-0012 Webhook outbox](../decisions/0012-webhook-outbox-delivery.md)。
 
 控制台创建的 Webhook 不是只存配置：v2.1 起由同进程的 outbox worker 真正向 URL 发送已签名 HTTP POST，并记录每次尝试。入口在 server/src/webhooks.ts；数据表 webhooks / webhook_outbox / webhook_deliveries 定义在 server/src/db.ts；在资源生命周期与 runner 状态变化处调用 emitWebhookEvent 入队。
 
@@ -27,7 +27,7 @@
 - 业务变更发生时（资源创建/更新/归档/删除、runner 状态迁移）`emitWebhookEvent(workspaceId,eventType,resourceId)` 查找**当前工作区 enabled=1 且 events 包含该类型**的端点；每个命中端点插入一条 `webhook_outbox` 行：id=`whe_…`、attempts=0、max_attempts=3、status=pending、next_attempt_at=now，event_type 与 resource_id。入队是同步 DB 写，投递由 worker 异步做，因此 API 响应不等接收方。
 - worker 由 index.ts 启动/关闭：`startWebhookWorker()` 每 `YANGCLOUD_WEBHOOK_POLL_MS`（默认 1000ms，最小 20）调用 `processDueWebhooks()`；取 `status=pending AND next_attempt_at<=now`，按 created_at,rowid 顺序最多 20 条，逐条 await（非并发风暴）。进程内 ticking 布尔避免重入；不是分布式锁。
 - 状态机：pending →（2xx）delivered，写 delivered_at；pending →（可重试失败且 attempts<3）pending 并设置下次时间；→（用尽/不可重试）failed。**同样的 outbox id 与原始事件信封在重试中是同一个 event id**；每次尝试有独立 whd_ 行、写尝试号与时间戳。
-- 关端点只阻止之后新入队：已存在的 pending 行仍可能被处理，所以 UI 文案不承诺“立即取消已排投递”。删除端点同样保留其 outbox/delivery 审计。耗尽 failed 后端点本身可以仍 enabled。当前没有手动重放 failed 的 API。
+- 关端点只阻止之后新入队：已存在的 pending 行仍可能被处理，所以 UI 文案不承诺“立即取消已排投递”。删除端点同样保留其 outbox/delivery 审计。耗尽 failed 后端点本身可以仍 enabled。v4.14.0 仅提供**人工单条重投**：对已启用端点的最终失败行保持原 `whe_…` ID/原始请求体，以当前 URL/密钥与新时间戳重签名；条件更新加一次立即尝试（`max_attempts=attempts+1`、`replay_count+1`），该次失败仍回终态，不恢复自动循环。详见[重投架构](./webhook-replay.md)。
 - 重启：状态在 SQLite 中，下一次 worker tick 会继续 due 行。若进程在 HTTP 已送达后、写 delivered 前崩溃，恢复后会再次投递相同 event id——接收方应以 `Webhook-Id` 幂等去重。这是典型的至少一次语义。
 
 ## 3. 请求形状、签名和验证
@@ -64,9 +64,9 @@ signature     = "v1," + Base64(HMAC-SHA256(secret, webhook_id + "." + webhook_ti
 | 网络错误/超时 | 可重试到 attempts=3；超时默认 30000ms（可经 env 夹在 100–30000）记 ETIMEDOUT；除重定向外不是自动停用原因 |
 | 非公网 IP 等安全拒绝 | 拒绝发送并自动暂停端点，写 disabled_reason；记录一条失败尝试（不算成功） |
 
-退避从失败时刻起：第 1 次失败后等 **5–10 秒随机**，第 2 次失败后等 **10–20 秒随机**；第 3 次失败 → failed。测试与本地验收可用 YANGCLOUD_WEBHOOK_RETRY_SCALE 缩小随机等待；**生产不要设 YANGCLOUD_WEBHOOK_ALLOW_PRIVATE=1**。最多 3 次是 outbox.max_attempts=3（逐行读取，值至少 1），不是无限重来。
+退避从失败时刻起：第 1 次失败后等 **5–10 秒随机**，第 2 次失败后等 **10–20 秒随机**；第 3 次失败 → failed。测试与本地验收可用 YANGCLOUD_WEBHOOK_RETRY_SCALE 缩小随机等待；**生产不要设 YANGCLOUD_WEBHOOK_ALLOW_PRIVATE=1**。自动上限是 outbox.max_attempts=3（逐行读取，值至少 1）；每次人工重投把该行上限设为当前 attempts+1，只追加一次尝试，之后无论成功或失败都不恢复自动重试；重复人工确认可各多给一次机会，不是 exactly-once。
 
-**审计可查询**：`GET /api/console/webhooks` 每端点返回最近 100 条 deliveries（id、webhook_id、event_type、event_id、attempt、status_code、ok、duration_ms、error、created_at），并含 pending_deliveries 计数、last_status、last_error、disabled_reason。UI 卡片显示状态/启用开关/次数与最近失败，Modal「查看投递历史」展示每次尝试，包括重试的同一 event id。最近历史窗口以外历史仍留在数据库，但当前 API 限于最近 100 条。POST 更新 enabled=true 会清 disabled_reason，使因重定向/私网暂停的端点可由操作者处理后再次启用；旧失败 outbox 不重新排。
+**审计可查询**：`GET /api/console/webhooks` 每端点返回最近 100 条 deliveries（id、webhook_id、event_type、event_id、attempt、status_code、ok、duration_ms、error、created_at），并含 pending_deliveries 计数、last_status、last_error、disabled_reason。UI 卡片显示状态/启用开关/次数与最近失败，Modal「查看投递历史」展示每次尝试，包括重试的同一 event id。最近历史窗口以外历史仍留在数据库，但每端点的内嵌历史预览限于最近 100 条。`GET /api/console/webhooks` 汇总 `pending_deliveries`、`deliveries_total` 与本工作区 `failed_outbox`；v4.14.0 另提供 `GET /api/console/webhooks/:id/outbox?status=failed|pending|delivered|all&page&page_size`（默认 failed，1 起分页）与 `POST /api/console/webhooks/:id/outbox/:eventId/replay`，仅返回脱敏公共字段。POST 更新 enabled=true 会清 disabled_reason，使因重定向/私网暂停的端点可由操作者处理后再次启用；旧失败 outbox 不会因启用自动重排，必须逐条人工重投（先启用，暂停端点 409）。
 
 ## 5. SSRF、DNS rebinding 与私有地址
 
@@ -90,8 +90,8 @@ signature     = "v1," + Base64(HMAC-SHA256(secret, webhook_id + "." + webhook_ti
 
 1. 单 Node 进程 worker，每 tick 顺序送达；大规模端点需要并发限流、队列租约与独立 worker（当前单节点足够自托管）。
 2. 不提供 Webhook 管理用户 UI 订阅 RBAC，仅有工作区所有者账号。
-3. 自定义 event payload 不是可编程模板：信封只有 id/created_at/type/data{ id,type }，业务数据由接收方用 API 查询。当前没有 ping 测试端点按钮、手动重放或观测页的 webhook 追踪关联。
-4. DNS pinning 降低 SSRF/rebinding，但公网接收方的 HTTPS 证书校验由 Node TLS 默认承担；没有出站代理/allowlist。默认部署必须复查未设 ALLOW_PRIVATE。
+3. 自定义 event payload 不是可编程模板：信封只有 id/created_at/type/data{ id,type }，业务数据由接收方用 API 查询。v4.14.0 有成功列表、最终失败清单、重投确认与历史记录，但没有批量重投、自动修复、ping 测试按钮或观测页的 webhook 追踪关联。
+4. DNS pinning 降低 SSRF/rebinding，但公网接收方的 HTTPS 证书校验由 Node TLS 默认承担；没有出站代理/allowlist。默认部署必须复查未设 ALLOW_PRIVATE。人工重投仍走相同的网络与 SSRF 校验；实现不证明接收端真实幂等，只保证同一事件 ID 与原始请求体可被去重。
 5. 见 [ADR-0012](../decisions/0012-webhook-outbox-delivery.md) 的后果与 [历史路线](../history/roadmap-and-limits.md)。当前质量数值以根 README 与[验收报告](../verification/acceptance-report.md) 为准。
 
 ---

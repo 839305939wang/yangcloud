@@ -1,12 +1,33 @@
 # 证据图库
 
-> 2026-12-21 · v4.13.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-21 · v4.14.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **191 件原始证据 = 82 PNG + 52 JPEG + 57 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **203 件原始证据 = 93 PNG + 52 JPEG + 58 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.13.0 手动立即回收空闲沙箱：确认、真删容器、保留文件与透明复活（当前，6 PNG + 1 JSON）
+## v4.14.0 Webhook 最终失败事件：查看 outbox、暂停守卫与一次性人工重投（当前，11 PNG + 1 JSON）
+
+自动重试耗尽的 Webhook 事件此前只能留在数据库，修正接收端或重新启用端点不会让旧失败再发。v4.14.0 增加认证分页 outbox 清单与单条重投：保持原 `whe_…` 事件 ID、`Webhook-Id` 与原始请求体，按当前端点 URL/密钥/新时间戳重新签名，只允许已启用端点的最终失败行；每次人工动作只加一次立即尝试，再次失败仍终态。UI 在 Webhooks 页显示失败计数，以共享 Modal 筛选查看并确认重投；结束后的真实 pending/delivered/failed 状态由轮询刷新。设计与边界见 [ADR-0038](../decisions/0038-webhook-failed-event-replay.md) 与 [Webhook 重投架构](../architecture/webhook-replay.md)，汇总见[验收报告](./acceptance-report.md)。
+
+| 证据 | 实际验收与边界 |
+|---|---|
+| [隔离 live JSON](../evidence/v4.14.0-webhook-replay-live.json) | 临时数据目录/随机端口/closed 注册/无效 provider Key/仅本机 receiver 的真实隔离 server 与 Chrome 1440×900、390×844：**45/45 checks、completed:true、errors/runtimeErrors/unexpectedDialogs 空**，不写生产、不调用付费模型。接收端事实：`/terminal` 自动三次加人工一次全 500，固定 ID/raw body；`/recover` 三次 500 后手工确认第 4 次 202 delivered；`/redirect` 302 自动暂停且启用前禁止重投，修正启用后手工投递成功。覆盖筛选/分页/焦点/Esc/禁用态/轮询与 6 个 axe 摘要，密钥仅掩码片段，无 Cookie 或完整 secret。 |
+| [最终失败 Webhooks 页 · 桌面 1440×900](../evidence/v4.14.0-webhooks-failed-desktop.png) | 隔离接收端自动重试结束：最终失败 3 条、待投递 0，三端点卡片及失败计数/重定向暂停提示、操作入口可见。 |
+| [最终失败事件清单 · 桌面](../evidence/v4.14.0-outbox-failed-desktop.png) | 共享清单 Modal 默认最终失败：端点/Webhook ID、说明、失败事件原 ID/资源/尝试/最近 HTTP 500/错误与重投入口；此时尚未重投。 |
+| [人工重投确认 · 桌面](../evidence/v4.14.0-outbox-confirm-desktop.png) | 在清单上再开确认层；说明目标、事件 ID、原请求体不变、当前密钥与只加一次，再次失败不自动重排，确认前无新增请求。 |
+| [失败事件重投后仍失败 · 桌面](../evidence/v4.14.0-outbox-replayed-failed-desktop.png) | `/terminal` 事件实际多一次尝试仍 HTTP 500，显示 attempts 4/上限 4、已手动重投 1 次与最近重投时间，回到最终失败且无自动后续。 |
+| [恢复通知的重投确认 · 桌面](../evidence/v4.14.0-outbox-confirm-recover-desktop.png) | 选择正确事件 `/recover` 后的确认框；接收端已恢复，确认才发出该次 202。 |
+| [重投成功后已送达清单 · 桌面](../evidence/v4.14.0-outbox-delivered-desktop.png) | 同一事件 delivered、尝试 4/4、最近 HTTP 202、已手动重投 1 次与送达时间；`/recover` 成功。 |
+| [恢复后 Webhooks 主页面 · 桌面](../evidence/v4.14.0-webhooks-recovered-desktop.png) | 轮询后待投递 0、最终失败降为 2，已送达的恢复通知不再列失败；`/terminal` 仍失败、`/redirect` 仍暂停。 |
+| [暂停端点的清单 · 桌面](../evidence/v4.14.0-outbox-disabled-desktop.png) | `/redirect` 自动暂停后打开清单：显示暂停原因与禁用态「重新投递一次」，不尝试投递或累加计数；需先修正地址并启用。 |
+| [最终失败 Webhooks 页 · 手机 390×844](../evidence/v4.14.0-webhooks-failed-mobile.png) | 窄屏指标单列、标题/说明/卡片与按钮真实布局无外层横滚；按钮实测 312×44px。 |
+| [最终失败事件清单 · 手机](../evidence/v4.14.0-outbox-failed-mobile.png) | 清单内滚动，端点、说明、筛选、失败行与重投操作可读；在途确认/页脚控件高度达标；滚动视口边缘的下一页区是正常可滚内容，不是外层溢出。 |
+| [人工重投确认 · 手机](../evidence/v4.14.0-outbox-confirm-mobile.png) | 确认层完整位于视口内，说明可读，取消/重投按钮均 44px 高；Esc 先关确认保留外层清单。 |
+
+以上 **6 个 axe 状态 violations 均为空**：桌面页 `passes 37 / color-contrast incomplete 4`、桌面失败清单 `31/4`、桌面确认 `31/6`；手机页 `35/3`、手机清单 `32/1`、手机确认 `32/3`。color-contrast incomplete 未人工判定，**不当通过**。11 PNG 均来自最终构建的真实 Chrome 两视口与最终手工重跑，已逐张查看；不证明其他浏览器/读屏、公网接收端或 exactly-once。完整自动门槛为 191 项 via `pnpm verify`，不把脚本化 receiver 当作真实模型质量或生产 SLA 证明。
+
+## v4.13.0 手动立即回收空闲沙箱：确认、真删容器、保留文件与透明复活（历史，6 PNG + 1 JSON）
 
 v4.8.0 之后沙箱可在空闲 TTL 到期自动回收，但没有用户可触发的立即回收。v4.13.0 在会话详情右栏空闲且 running 时给出明确按钮与确认层，调用 `POST /api/v1/cloud/sessions/:id/sandbox/reclaim` 立即移除容器；保留宿主工作区、命名卷、历史与累计次数，下条消息/终端透明复活。设计见 [ADR-0037](../decisions/0037-manual-idle-sandbox-reclaim.md) 与[手动回收架构](../architecture/manual-sandbox-reclaim.md)，验收汇总见[验收报告](./acceptance-report.md)。
 

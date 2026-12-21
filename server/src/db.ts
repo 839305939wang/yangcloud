@@ -224,6 +224,8 @@ function migrate(): void {
   ensureColumn('webhook_deliveries', 'attempt', 'INTEGER NOT NULL DEFAULT 1');
   ensureColumn('webhook_deliveries', 'duration_ms', 'INTEGER');
   ensureColumn('webhook_deliveries', 'error', 'TEXT');
+  ensureColumn('webhook_outbox', 'replay_count', 'INTEGER NOT NULL DEFAULT 0');
+  ensureColumn('webhook_outbox', 'last_replayed_at', 'TEXT');
   ensureColumn('api_keys', 'expires_at', 'TEXT');
   ensureColumn('skills', 'version', 'INTEGER NOT NULL DEFAULT 1');
   ensureColumn('skills', 'display_title', 'TEXT');

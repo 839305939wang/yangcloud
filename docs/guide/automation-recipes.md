@@ -10,7 +10,7 @@
 |---|---|---|
 | API Key | 在请求里代表**一个工作区**访问 `/api/console` 与 `/api/v1/cloud`；可选到期，可立即轮换 | 细粒度 scope、只读 key、双 Key 宽限期 |
 | Deployment | 保存“用哪个 Agent/Environment、发什么 prompt”，按 `interval_minutes` 周期调度，或手工立即运行 | cron 表达式、时区、失败自动重试、托管函数执行 |
-| Webhook | 业务事件发生时就写入 outbox，由服务进程异步签名 POST 给接收方 | 事件内嵌完整业务对象、自定义 payload、手工重放、签名密钥轮换 |
+| Webhook | 业务事件发生时就写入 outbox，由服务进程异步签名 POST 给接收方 | 事件内嵌完整业务对象、自定义 payload、批量/自动死信重放、签名密钥轮换（只可对最终失败事件逐条人工确认一次尝试） |
 | Session | 每次部署运行实际产生的工作会话 | 跨运行共享的对话上下文与工作区 |
 
 自动化没有“工作流 DSL”或任意代码托管：真正跑模型的是你创建的 Agent 与 Session。部署只是定时向新 Session 发消息；Webhook 只是通知，收到后要自己调 API 查状态并做业务动作。所有相关管理端点在 `/api/console`，`/api/v1/cloud` 没有部署、API Key、Webhook 的管理路由。
@@ -387,7 +387,7 @@ http.createServer((req, res) => {
 }).listen(8787, "127.0.0.1", () => console.log("webhook receiver on :8787"));
 ```
 
-`seen` 需在真实实现里换成带唯一约束的表（例如 `webhook_inbox(webhook_id PRIMARY KEY, payload, received_at)`），**在回 2xx 之前**提交，之后异步处理并再做业务幂等。只放内存 Set 重启会丢；先回 2xx 再写数据库会在两者之间崩溃时永久漏掉这条通知，因为系统没有手工重放。
+`seen` 需在真实实现里换成带唯一约束的表（例如 `webhook_inbox(webhook_id PRIMARY KEY, payload, received_at)`），**在回 2xx 之前**提交，之后异步处理并再做业务幂等。只放内存 Set 重启会丢；先回 2xx 再写数据库会在两者之间崩溃时永久漏掉这条通知，不能指望系统自动重放最终失败事件；人工单次重投也仍可能重复或失败，不能代替持久幂等。
 
 ### 4.3 网络安全与本地测试
 
@@ -488,7 +488,7 @@ curl -sS -X DELETE "$BASE/api/console/webhooks/$WEBHOOK_ID" \
 | GET 部署的 `runs[].status` 是 `started` | 只说明运行已登记，不是成功 | 拿 `session_id` 查 Session 状态/事件与 `stop_reason` |
 | 部署下次时间没到 | 调度器每 20 秒轮询、停机不逐次补跑 | 等 `next_run_at`；要立刻做就 `/run`（会把下次推后） |
 | Webhook 端点 `enabled:false` 且有 `disabled_reason` | 投递触发了 SSRF/重定向/私网自动暂停，或你手动关的 | 改公网 HTTPS URL、不返回 3xx；然后 `{"enabled":true}` 清原因并重新观察 |
-| 端点 `enabled:true` 但 `pending_deliveries>0` 或 `last_error` 非空 | 正在重试或已耗尽 | 看 `/deliveries`；修接收端，必要时用新事件验证；没有手工重放 |
+| 端点 `enabled:true` 但 `pending_deliveries>0` 或 `last_error` 非空 | 正在重试或已耗尽 | 先修接收端；控制台可列出最终失败的 outbox 事件，确认端点已启用后逐条“重新投递”，每次仅增加一次尝试，仍失败会回到最终失败；这不同于排障用的 `/deliveries` 历史，不保证成功 |
 | 同一 `webhook-id` 收到多次 | 至少一次投递或重试/崩溃恢复 | 持久按 `webhook-id` 去重；多数情况下第一次已经处理过，回 2xx 即可 |
 | 同一业务事件的不同 `webhook-id` | 可能来自两个并行订阅端点 | 用业务幂等键（`session_id` + 你的动作）合并；不是服务端重试 |
 
@@ -503,7 +503,7 @@ curl -sS -X DELETE "$BASE/api/console/webhooks/$WEBHOOK_ID" \
 - [ ] `run` 成功不等于任务成功；运行中手工 `/run` 会 409；停用部署不会取消正在执行的 Session。
 - [ ] Webhook URL 公网可达且无 3xx；不要生产启用 `YANGCLOUD_WEBHOOK_ALLOW_PRIVATE`；代码里拒绝私网并自动停用。
 - [ ] 接收端按原始字节、Base64 解码后的 secret 做 HMAC，比较用 `timingSafeEqual`，检查时间戳窗；按 `webhook-id` 在持久唯一表中防重。
-- [ ] 知道最多 3 次尝试、at-least-once、无手工重放/测试 ping/密钥轮换接口；停用不撤回已 pending；GET 响应含 secret 要保护。
+- [ ] 知道自动最多 3 次尝试、at-least-once；最终失败仅能按已启用端点逐条人工确认增加一次尝试，无批量/测试 ping/密钥轮换；停用不撤回 pending 且会阻止人工重投；GET 响应含 secret 要保护。
 - [ ] 测试工作区中的演练端点、部署、key 与 Session 已清理或归档，相关 secret 已从接收端移除。
 
 相关阅读：[自动化 API 参考](../reference/api-automation.md) · [控制台 API 参考](../reference/console-api.md) · [API 约定](../reference/api-conventions.md) · [Session 可靠性手册](session-reliability.md) · [Agent 编写指南](agent-authoring.md) · [Environment 配置手册](environment-cookbook.md) · [事件与流式](../reference/api-events-and-streaming.md) · [README](../README.md)

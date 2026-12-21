@@ -36,6 +36,7 @@
     "verify": "pnpm typecheck && pnpm test && pnpm test:runtime && pnpm test:lifecycle && pnpm test:sandbox-reclaim && pnpm test:collaboration && pnpm test:account-security && pnpm test:api-key-lifecycle && pnpm test:webhook-replay && pnpm test:agent-restore && pnpm test:skill-restore && pnpm test:archive-restore && pnpm test:agent-duplicate && pnpm test:attachment-lifecycle && pnpm test:media && pnpm test:terminal && pnpm test:remote && pnpm test:frp && pnpm test:local-boot && pnpm test:prompt && pnpm test:draft && pnpm test:architecture && pnpm arch && pnpm build",
     "docs:diagrams": "node scripts/render-docs-diagrams.mjs",
     "docs:check": "node scripts/check-docs.mjs",
+    "release:tag": "node scripts/release-tag.mjs",
     "test:local-boot": "tsx tests/local-boot.test.ts"
   },
   "dependencies": {

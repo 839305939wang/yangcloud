@@ -1,13 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, ChevronRight, Download, FileText, Folder, FolderOpen, HardDrive, Pencil, Plus, RefreshCw, Save, Trash2, Upload } from 'lucide-react';
-import { cloudApi, consoleApi, downloadConsoleFile, errorMessage, moveConsoleFile, uploadConsoleFile } from '../api';
+import { cloudApi, consoleApi, deleteConsoleFile, downloadConsoleFile, errorMessage, moveConsoleFile, uploadConsoleFile, writeConsoleFile } from '../api';
 import type { FileEntry, PageResponse, Session } from '../types';
 import { Button, ConfirmModal, EmptyState, Field, Modal, PageHeader, Pagination, Pill, Select, cx, useDebouncedValue, usePagedQuery } from '../components';
 import { num, timeAgo } from '../util';
 import { useUnsavedChanges } from '../unsaved';
 
-type FileRead = { path: string; content: string; size: number; binary: boolean; truncated: boolean; session_id: string };
+type FileRead = { path: string; content: string; size: number; binary: boolean; truncated: boolean; revision: string; session_id: string };
+type FileConflict = { kind: 'save' | 'delete'; message: string };
 const UPLOAD_MAX_BYTES = 32 * 1024 * 1024;
 function parentDirectory(filePath: string): string { const slash = filePath.lastIndexOf('/'); return slash > 0 ? filePath.slice(0, slash) : ''; }
 function normalizeUploadDir(value: string): string { return value.trim().replace(/\\/g, '/').replace(/^\/+|\/+$/g, '').replace(/\/{2,}/g, '/'); }
@@ -41,6 +42,14 @@ export default function FilesPage() {
   const [moving, setMoving] = useState(false);
   const [epoch, setEpoch] = useState(0);
   const [fileError, setFileError] = useState('');
+  const [fileConflict, setFileConflict] = useState<FileConflict | null>(null);
+  const [reloading, setReloading] = useState(false);
+  const [reloadConfirmOpen, setReloadConfirmOpen] = useState(false);
+  const [overwriteConfirmOpen, setOverwriteConfirmOpen] = useState(false);
+  const [refreshConfirmOpen, setRefreshConfirmOpen] = useState(false);
+  const conflictRef = useRef<HTMLDivElement>(null);
+  const selectedPathRef = useRef(selectedPath);
+  selectedPathRef.current = selectedPath;
   const [newOpen, setNewOpen] = useState(false);
   const [newPath, setNewPath] = useState('');
   const [newContent, setNewContent] = useState('');
@@ -76,11 +85,13 @@ export default function FilesPage() {
   useEffect(() => { setSelectedPath(''); setFile(null); setFilter(''); filesPaged.setPage(1); }, [sessionParam]);
 
   useEffect(() => {
-    if (!sessionParam || !selectedPath) { setFile(null); setEditorValue(''); return; }
-    let alive = true; setFileLoading(true); setFileError(''); setDownloadNotice('');
+    if (!sessionParam || !selectedPath) { setFile(null); setEditorValue(''); setFileError(''); setFileConflict(null); return; }
+    let alive = true; setFileLoading(true); setFileError(''); setFileConflict(null); setDownloadNotice('');
     consoleApi<FileRead>('/files/read?session_id=' + encodeURIComponent(sessionParam) + '&path=' + encodeURIComponent(selectedPath)).then(res => { if (alive) { setFile(res); setEditorValue(res.content || ''); } }).catch(e => { if (alive) { setFileError(errorMessage(e)); setFile(null); } }).finally(() => { if (alive) setFileLoading(false); });
     return () => { alive = false; };
   }, [sessionParam, selectedPath, epoch]);
+
+  useEffect(() => { if (fileConflict) conflictRef.current?.focus({ preventScroll: true }); }, [fileConflict]);
 
   const dirty = !!file && editorValue !== file.content;
   const readOnly = !!file && (file.binary || file.truncated);
@@ -160,11 +171,39 @@ export default function FilesPage() {
       else { setMoveConflict(false); setMoveError(errorMessage(e)); }
     } finally { setMoving(false); }
   }
-  async function saveFile() {
-    if (!file || !sessionParam || readOnly || saving) return; const targetPath = file.path; const content = editorValue; setSaving(true); setFileError('');
-    try { await consoleApi('/files/write', { method: 'POST', body: { session_id: sessionParam, path: targetPath, content } }); releaseFile(); setFile(prev => prev && prev.path === targetPath ? { ...prev, content } : prev); setEpoch(e => e + 1); }
-    catch (e) { setFileError(errorMessage(e)); }
-    finally { setSaving(false); }
+  async function reloadLatestFile(): Promise<void> {
+    if (!sessionParam || !file || reloading || saving || deleting) return;
+    const targetPath = file.path; setReloading(true); setFileError('');
+    try {
+      const latest = await consoleApi<FileRead>('/files/read?session_id=' + encodeURIComponent(sessionParam) + '&path=' + encodeURIComponent(targetPath));
+      if (selectedPathRef.current !== targetPath) return;
+      releaseFile(); setFile(latest); setEditorValue(latest.content || ''); setFileConflict(null); setDownloadNotice(''); setFileNotice(''); setEpoch(e => e + 1);
+    } catch (e) { setFileError(errorMessage(e)); }
+    finally { setReloading(false); }
+  }
+  function refreshNow(): void {
+    if (!sessionParam) return;
+    if (file) { releaseFile(); setEditorValue(file.content); }
+    setFileConflict(null); setFileError(''); setDownloadNotice(''); setFileNotice(''); setEpoch(e => e + 1);
+  }
+  function requestRefresh(): void { if (!sessionParam || saving || creating || deleting || reloading) return; if (dirty) { setRefreshConfirmOpen(true); return; } refreshNow(); }
+  async function saveFile(overwrite = false) {
+    if (!file || !sessionParam || readOnly || saving) return;
+    const targetPath = file.path; const content = editorValue; setSaving(true); setFileError('');
+    try {
+      let expectedRevision = file.revision;
+      if (overwrite) {
+        // The explicit overwrite still compares against a freshly read revision, so a newer change during confirmation is not overwritten silently.
+        const latest = await consoleApi<FileRead>('/files/read?session_id=' + encodeURIComponent(sessionParam) + '&path=' + encodeURIComponent(targetPath));
+        expectedRevision = latest.revision;
+      }
+      const result = await writeConsoleFile(sessionParam, targetPath, content, { expectedRevision });
+      releaseFile(); setFile(prev => prev && prev.path === targetPath ? { ...prev, content, size: result.size, revision: result.revision } : prev);
+      setFileConflict(null); setOverwriteConfirmOpen(false); setEpoch(e => e + 1);
+    } catch (e: any) {
+      if (e?.code === 'file_revision_conflict') { setFileConflict({ kind: 'save', message: errorMessage(e) }); setOverwriteConfirmOpen(false); }
+      else { setFileError(errorMessage(e)); setOverwriteConfirmOpen(false); }
+    } finally { setSaving(false); }
   }
   async function downloadFile() {
     if (!file || !sessionParam || downloading || saving) return;
@@ -177,21 +216,25 @@ export default function FilesPage() {
     let path = newPath.trim().replace(/^\/+/, ''); if (!path) { setNewError('请输入文件路径，例如 notes/plan.md'); return; }
     if (path.includes('..')) { setNewError('路径不能包含 ..。'); return; }
     setCreating(true); setNewError('');
-    try { const res = await consoleApi<{ path: string }>('/files/write', { method: 'POST', body: { session_id: sessionParam, path, content: newContent } }); releaseNew(); setNewOpen(false); setEpoch(e => e + 1); setSelectedPath(res.path || path); }
-    catch (e) { setNewError(errorMessage(e)); }
+    try { const res = await writeConsoleFile(sessionParam, path, newContent, { createOnly: true }); releaseNew(); setNewOpen(false); setEpoch(e => e + 1); setSelectedPath(res.path || path); }
+    catch (e: any) { setNewError(errorMessage(e)); }
     finally { setCreating(false); }
   }
   async function deleteFile() {
-    if (!file) return; setDeleting(true);
-    try { await consoleApi('/files/delete', { method: 'POST', body: { session_id: sessionParam, path: file.path } }); releaseFile(); setDeleteOpen(false); setSelectedPath(''); setFile(null); setEpoch(e => e + 1); }
-    catch (e) { setFileError(errorMessage(e)); setDeleteOpen(false); }
+    if (!file || !sessionParam || deleting) return; const targetPath = file.path; const targetRevision = file.revision; setDeleting(true); setFileError('');
+    try { await deleteConsoleFile(sessionParam, targetPath, targetRevision); releaseFile(); setDeleteOpen(false); setFileConflict(null); setSelectedPath(''); setFile(null); setEpoch(e => e + 1); }
+    catch (e: any) {
+      if (e?.code === 'file_revision_conflict') setFileConflict({ kind: 'delete', message: errorMessage(e) });
+      else setFileError(errorMessage(e));
+      setDeleteOpen(false);
+    }
     finally { setDeleting(false); }
   }
 
   const brand = 'files-page';
   return (
     <div className={brand + ' page'}>
-      <PageHeader eyebrow="WORKSPACE" title="文件" description="浏览器里的实际工作区。智能体在 /data 中生成、修改的文件会持久保存在本机，沙箱停止后仍可查看。" actions={<><button type="button" className="btn btn-ghost btn-md" disabled={saving || creating || deleting} onClick={() => setEpoch(e => e + 1)}><RefreshCw size={15} /> 刷新</button><Button variant="outline" disabled={!sessionParam || saving} onClick={openUpload}><Upload size={15} aria-hidden="true" /> 上传文件</Button><Button variant="primary" disabled={!sessionParam} onClick={openNewFile}><Plus size={16} /> 新建文件</Button></>} />
+      <PageHeader eyebrow="WORKSPACE" title="文件" description="浏览器里的实际工作区。智能体在 /data 中生成、修改的文件会持久保存在本机，沙箱停止后仍可查看。" actions={<><button type="button" className="btn btn-ghost btn-md" disabled={saving || creating || deleting || moving || reloading} onClick={requestRefresh}><RefreshCw size={15} /> 刷新</button><Button variant="outline" disabled={!sessionParam || saving || !!fileConflict || reloading} onClick={openUpload}><Upload size={15} aria-hidden="true" /> 上传文件</Button><Button variant="primary" disabled={!sessionParam} onClick={openNewFile}><Plus size={16} /> 新建文件</Button></>} />
 
       {sessionsLoaded && sessions.length === 0 ? <div className="card panel"><EmptyState icon={<FolderOpen size={28} />} title="还没有可浏览的工作区" description="每个会话有独立的工作区。先创建一个会话并让它开始工作，文件会出现在这里。" action={<Link to="/sessions?new=1" className="btn btn-primary btn-md">新建会话</Link>} /></div> : (
         <div className="file-layout">
@@ -215,11 +258,23 @@ export default function FilesPage() {
             {!sessionParam ? <div className="loading-block"><span className="spinner" /> 正在准备工作区…</div> : fileLoading ? <div className="loading-block"><span className="spinner" /> 正在打开文件…</div> : !selectedPath ? <EmptyState icon={<FolderOpen size={28} />} title={totalFiles ? '请选择一个文件' : '这个工作区是空的'} description={totalFiles ? '选择文件查看内容，或编辑后保存。' : '让智能体开始写文件，或点击「新建文件」直接创建一个。'} action={totalFiles ? undefined : <Button variant="primary" size="sm" onClick={openNewFile}><Plus size={14} /> 新建文件</Button>} /> : fileError && !file ? <div className="notice notice-error"><AlertCircle size={16} /><span>{fileError}</span></div> : file ? <>
               <div className="file-main-head">
                 <div className="file-path"><span className="file-path-root">/data</span><ChevronRight size={14} /><span>{file.path}</span></div>
-                <div className="file-head-actions">{dirty ? <Pill tone="amber">未保存</Pill> : <Pill tone="slate">已保存</Pill>}<Button variant="outline" size="sm" disabled={downloading || saving} loading={downloading} title={dirty ? '下载已保存版本，不包含未保存的修改' : file.binary ? '下载原始二进制文件' : '下载已保存的完整原始文件'} onClick={() => void downloadFile()}><Download size={14} aria-hidden="true" /> 下载</Button><Button variant="secondary" size="sm" disabled={!dirty || saving || readOnly} loading={saving} onClick={() => void saveFile()}><Save size={14} /> 保存</Button><Button variant="outline" size="sm" disabled={saving || downloading || moving} onClick={openMove} title="重命名或移动这个文件" aria-label="重命名或移动文件"><Pencil size={14} aria-hidden="true" /> 移动</Button><button type="button" className="icon-btn danger" aria-label="删除文件" onClick={() => setDeleteOpen(true)}><Trash2 size={15} /></button></div>
+                <div className="file-head-actions">{dirty ? <Pill tone="amber">未保存</Pill> : <Pill tone="slate">已保存</Pill>}<Button variant="outline" size="sm" disabled={downloading || saving} loading={downloading} title={dirty ? '下载已保存版本，不包含未保存的修改' : file.binary ? '下载原始二进制文件' : '下载已保存的完整原始文件'} onClick={() => void downloadFile()}><Download size={14} aria-hidden="true" /> 下载</Button><Button variant="secondary" size="sm" disabled={!dirty || saving || readOnly || !!fileConflict || reloading} loading={saving} title={fileConflict ? '请先处理版本冲突' : '保存到工作区'} onClick={() => void saveFile()}><Save size={14} /> 保存</Button><Button variant="outline" size="sm" disabled={saving || downloading || moving || !!fileConflict || reloading} onClick={openMove} title="重命名或移动这个文件" aria-label="重命名或移动文件"><Pencil size={14} aria-hidden="true" /> 移动</Button><button type="button" className="icon-btn danger" aria-label="删除文件" disabled={saving || downloading || moving || deleting || !!fileConflict || reloading} onClick={() => setDeleteOpen(true)}><Trash2 size={15} /></button></div>
               </div>
               <div className="file-info-bar"><span><FileText size={14} /> {file.binary ? '二进制文件' : '文本文件'}</span><span>{fileSize(file.size)}</span>{file.truncated ? <span className="file-warn">仅显示前 128 KiB，下载可获取完整已保存文件</span> : null}{file.binary ? <span className="file-warn">不支持在线编辑，可下载原始文件</span> : null}</div>
               {fileNotice ? <div className="notice notice-success file-transfer-notice" role="status"><CheckCircle2 size={15} aria-hidden="true" /><span>{fileNotice}</span></div> : null}
               {downloadNotice ? <div className="notice notice-success file-transfer-notice" role="status"><CheckCircle2 size={15} aria-hidden="true" /><span>{downloadNotice}</span></div> : null}
+              {fileConflict ? <div ref={conflictRef} tabIndex={-1} className="workspace-upload-conflict file-conflict" role="alert">
+                <AlertCircle size={18} aria-hidden="true" />
+                <div>
+                  <strong id="file-conflict-title">{fileConflict.kind === 'save' ? '文件在磁盘上已变化，本次保存未写入' : '文件在磁盘上已变化，本次删除未执行'}</strong>
+                  <p>{fileConflict.message}</p>
+                  <p className="file-conflict-help">{fileConflict.kind === 'save' ? '本地草稿仍保留在编辑器中。可以先载入最新内容查看变化；直接覆盖会用当前草稿替换整个磁盘文件，且无法恢复。' : '磁盘上的新内容没有受到影响。载入最新内容后可以重新查看或删除；如果编辑器里还有未保存的草稿，载入前会先征得你的确认。'}</p>
+                  <div className="file-conflict-actions">
+                    <Button variant="secondary" size="sm" loading={reloading} disabled={saving || deleting} onClick={() => { if (dirty) setReloadConfirmOpen(true); else void reloadLatestFile(); }}>载入最新内容</Button>
+                    {fileConflict.kind === 'save' ? <Button variant="danger" size="sm" disabled={reloading || saving} onClick={() => setOverwriteConfirmOpen(true)}>覆盖并保存</Button> : null}
+                  </div>
+                </div>
+              </div> : null}
               {file.binary ? <div className="file-binary"><FileText size={36} aria-hidden="true" /><h2>二进制文件不支持在线预览</h2><p>点击上方「下载」保存原始内容；如需分析或修改，请打开终端在沙箱中处理。</p><code>{file.path}</code></div> : <textarea className="file-editor" spellCheck={false} value={editorValue} readOnly={readOnly || saving} onChange={e => setEditorValue(e.target.value)} aria-label="文件内容编辑器" />}
               {fileError ? <div className="form-error file-error"><AlertCircle size={15} /> {fileError}</div> : null}
               <div className="file-main-foot"><span>{dirty ? '有修改尚未保存' : readOnly ? '只读预览' : '在文本编辑器中直接修改；保存后智能体下一次调用 Read 会看到新内容。'}</span><span>{num(editorValue.length)} 字符</span></div>
@@ -229,7 +284,7 @@ export default function FilesPage() {
       )}
 
       <Modal open={newOpen} onClose={() => setNewOpen(false)} title="新建文件" subtitle={'将在 ' + (currentSession?.title || '当前会话') + ' 的 /data 下创建。'} closeGuard={newDirty ? { title: '放弃新建文件的内容？', description: '填写的文件路径或初始内容还没有保存。关闭后不会在当前工作区创建这个文件。', confirmLabel: '放弃新文件并关闭' } : undefined} footer={requestClose => <><Button variant="ghost" onClick={() => requestClose()}>取消</Button><Button variant="primary" loading={creating} onClick={() => void createFile()}>创建文件</Button></>}>
-        <div className="form-grid"><Field label="文件路径" required hint="相对 /data。可以包含子目录，例如 notes/todo.md。"><input className="input mono-input" value={newPath} onChange={e => setNewPath(e.target.value)} placeholder="notes/plan.md" autoFocus /></Field><Field label="初始内容"><textarea className="textarea file-new-content" rows={6} value={newContent} onChange={e => setNewContent(e.target.value)} placeholder="可以留空，之后再编辑。" spellCheck={false} /></Field>{newError ? <div className="form-error"><AlertCircle size={15} /> {newError}</div> : null}</div>
+        <div className="form-grid"><Field label="文件路径" required hint="相对 /data。可以包含子目录，例如 notes/todo.md。"><input className="input mono-input" value={newPath} onChange={e => { setNewPath(e.target.value); setNewError(''); }} placeholder="notes/plan.md" autoFocus /></Field><Field label="初始内容"><textarea className="textarea file-new-content" rows={6} value={newContent} onChange={e => { setNewContent(e.target.value); setNewError(''); }} placeholder="可以留空，之后再编辑。" spellCheck={false} /></Field>{newError ? <div className="form-error" role="alert"><AlertCircle size={15} aria-hidden="true" /> {newError}</div> : null}</div>
       </Modal>
       <Modal open={uploadOpen} onClose={closeUpload} title="上传文件" subtitle={'保存到 ' + (currentSession?.title || '当前会话') + ' 的独立工作区。'} closeGuard={uploading ? { title: '上传进行中', description: '原始字节正在写入工作区，请等待这次上传完成。', confirmLabel: '继续等待' } : uploadFile ? { title: '放弃上传这个文件？', description: <>已选择的 <b>{uploadFile.name}</b> 还没有上传到工作区。关闭后会清空此次选择。</>, confirmLabel: '放弃上传并关闭' } : undefined} footer={requestClose => <><Button variant="ghost" disabled={uploading} onClick={() => requestClose()}>取消</Button><Button variant={uploadConflict ? 'danger' : 'primary'} loading={uploading} disabled={!uploadFile} onClick={() => void uploadWorkspaceFile(uploadConflict)}>{uploadConflict ? '确认覆盖并上传' : '上传到工作区'}</Button></>}>
         <div className="workspace-upload-form">
@@ -262,6 +317,9 @@ export default function FilesPage() {
           <p className="workspace-upload-note">移动只改变文件在工作区内的路径，不会修改内容。活跃终端正在使用工作区时不能移动；操作完成后，旧路径不再指向这个文件。</p>
         </div>
       </Modal>
+      <ConfirmModal open={reloadConfirmOpen} onClose={() => setReloadConfirmOpen(false)} onConfirm={() => { setReloadConfirmOpen(false); void reloadLatestFile(); }} title="载入最新内容并丢弃本地草稿？" description={<span>将重新读取 <b>{file?.path}</b> 的最新内容并替换编辑器里尚未保存的草稿。这些本地修改会丢失，且无法恢复。</span>} confirmLabel="放弃草稿并载入" danger />
+      <ConfirmModal open={overwriteConfirmOpen} onClose={() => { if (!saving) setOverwriteConfirmOpen(false); }} onConfirm={() => void saveFile(true)} title="覆盖磁盘上的最新内容？" description={<span>会用编辑器里的当前草稿完整替换 <b>{file?.path}</b> 的最新版本。其他操作在这段时间写入的内容将被覆盖，且无法恢复。</span>} confirmLabel="覆盖并保存" danger loading={saving} />
+      <ConfirmModal open={refreshConfirmOpen} onClose={() => setRefreshConfirmOpen(false)} onConfirm={() => { setRefreshConfirmOpen(false); refreshNow(); }} title="放弃修改并刷新工作区？" description="刷新会载入磁盘上的最新内容，当前编辑器中尚未保存的修改会丢失，且无法恢复。" confirmLabel="放弃修改并刷新" danger />
       <ConfirmModal open={deleteOpen} onClose={() => setDeleteOpen(false)} onConfirm={() => void deleteFile()} title="删除这个文件？" description={<span>将永久删除 <b>{file?.path}</b>。这个操作不能撤销。</span>} confirmLabel="删除文件" danger loading={deleting} />
       <ConfirmModal open={!!pendingSwitch} onClose={() => setPendingSwitch(null)} onConfirm={confirmSwitch} title="放弃未保存的修改？" description={<span>{pendingSwitch?.kind === 'file' ? <>文件 <b>{file?.path}</b> 的修改尚未保存。切换文件会丢失这些修改，且无法恢复。</> : pendingSwitch?.kind === 'new' ? <>当前文件 <b>{file?.path}</b> 的修改尚未保存。打开新建文件窗口会还原未保存的编辑。新的文件创建后会切换到新文件。</> : pendingSwitch?.kind === 'upload' ? <>当前文件 <b>{file?.path}</b> 的修改尚未保存。确认后会还原这些未保存的编辑并打开上传窗口；上传只使用随后选择的本地文件，不包含编辑器里的内容。</> : pendingSwitch?.kind === 'move' ? <>当前文件 <b>{file?.path}</b> 的修改尚未保存。确认后会还原这些未保存的编辑并打开移动窗口；移动只改变已保存文件的路径，不包含编辑器里的内容。</> : <>当前文件 <b>{file?.path}</b> 的修改尚未保存。切换工作区会丢失这些修改，且无法恢复。</>}</span>} confirmLabel={pendingSwitch?.kind === 'new' ? '放弃修改并新建' : pendingSwitch?.kind === 'upload' ? '放弃修改并上传' : pendingSwitch?.kind === 'move' ? '放弃修改并移动' : '放弃修改并切换'} danger />
     </div>

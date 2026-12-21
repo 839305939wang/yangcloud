@@ -3097,3 +3097,15 @@ body.modal-open { overflow: hidden; }
   .workspace-upload-browse { min-height: 44px; padding: 0 10px; }
   .workspace-upload-target { flex-direction: column; gap: 4px; }
 }
+/* v4.26.0 guarded file edits */
+.file-conflict { margin: 10px 14px 0; }
+.file-conflict > div { flex: 1; min-width: 0; }
+.file-conflict:focus-visible { outline: 2px solid #8d651d; outline-offset: 2px; }
+.file-conflict .file-conflict-help { color: #573b12; }
+.file-conflict-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.file-conflict-actions .btn { min-height: 36px; }
+@media (max-width: 600px) {
+  .file-conflict { margin: 10px 12px 0; }
+  .file-conflict-actions { align-items: stretch; flex-direction: column; }
+  .file-conflict-actions .btn { min-height: 44px; justify-content: center; }
+}

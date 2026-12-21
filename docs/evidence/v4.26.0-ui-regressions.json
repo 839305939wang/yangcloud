@@ -1,0 +1,280 @@
+{
+  "format": "yangcloud.test-evidence-summary",
+  "version": 1,
+  "productVersion": "4.26.0",
+  "capturedAt": "2026-12-21T18:58:24.806Z",
+  "source": {
+    "kind": "real-local-browser",
+    "endpoint": "http://127.0.0.1:4310/files",
+    "browser": "Chrome/159.0.8154.110"
+  },
+  "privacy": {
+    "identifiers": false,
+    "credentials": false,
+    "unrelatedProductionConversations": false,
+    "note": "真实浏览器对已存在上传/移动流程的回归；全部复用本轮自建 QA 会话及文件。仅保留检查布尔值、计数与 axe 汇总结论；不含会话 ID、Cookie、令牌、原始响应或新截图。既有 v4.25.0 截图/证据未被覆盖。"
+  },
+  "summary": {
+    "suites": 2,
+    "checks": 68,
+    "passed": 68,
+    "failed": 0,
+    "expectedNetworkLogEntries": 5,
+    "newArchivedScreenshots": 0
+  },
+  "suites": {
+    "upload": {
+      "capturedAt": "2026-12-21T18:56:27.376Z",
+      "checks": 36,
+      "passed": 36,
+      "failed": 0,
+      "checksByName": {
+        "desktop.fixtureAndVersionVisible": true,
+        "dialog.initialStateAndFileAccessible": true,
+        "dialog.readyShowsSelectedFileTargetAndEnabledAction": true,
+        "upload.firstWritesExactBytesAndShowsPreservedText": true,
+        "upload.firstHostFileByteIdentical": true,
+        "temporaryFilesNoneAfterFirstUpload": true,
+        "dialog.dirtyGuardExplainsUploadDiscardsEditsAndUsesOnlyChosenFile": true,
+        "dialog.confirmRestoresOriginalThenOpensCleanUploadAtCurrentDirectory": true,
+        "dialog.sameNameReplacementIsASelectionUntilSubmitted": true,
+        "conflict.requiresExplicitOverwriteWithoutChangingDisk": true,
+        "conflict.diskStillHasOriginalBytes": true,
+        "conflict.uploadResponseWas409": true,
+        "overwrite.replacesFileOnceAndEditorMatchesNewBytes": true,
+        "overwrite.hostContainsOnlyReplacementBytes": true,
+        "temporariesNoneAfterOverwrite": true,
+        "binary.readyPreviewAndTarget": true,
+        "binary.uploadAcceptsNulBytesAndExplainsNoEditing": true,
+        "binary.hostByteIdenticalToOriginal": true,
+        "network.desktopUsedSixExpectedResponses": true,
+        "limit.oversizeIsRejectedInBrowserBeforeAnyRequest": true,
+        "limit.clickingStillOversizeDoesNotSendRequestOrCloseDialog": true,
+        "selection.changingFileClearsStaleOversizeError": true,
+        "empty.zeroByteFileUploadsAndIsEditable": true,
+        "unicode.previewKeepsFilenameSpacesAndCharacters": true,
+        "unicode.uploadPreservesFilenameAndContent": true,
+        "unicode.hostFilenameAndOriginalBytes": true,
+        "network.desktopUsedSixExpectedResponsesFinal": true,
+        "workspace.noTemporaryUploadFilesRemain": true,
+        "mobile.dialogFitsViewportBeforeInput": true,
+        "mobile.readyShowsNoHorizontalOverflowInDialog": true,
+        "mobile.conflictFitsWithoutOuterOrDialogOverflowAndActionsAreTouchSized": true,
+        "mobile.overwriteSucceedsAndSuccessNoticeWrapsInsideViewport": true,
+        "mobile.hostFileStillExactAfterMobileOverwrite": true,
+        "network.finalExpectedResponseSequence": true,
+        "axe.noAutomatedViolationsAnyState": true,
+        "browser.noUnexpectedErrors": true
+      },
+      "responses": [
+        200,
+        409,
+        200,
+        200,
+        200,
+        200,
+        409,
+        200
+      ],
+      "expectedNetworkLogEntries": 2,
+      "unexpectedBrowserErrors": 0,
+      "cleanupStatus": 200,
+      "browser": "Chrome/159.0.8154.110",
+      "axeStates": 7,
+      "axe": {
+        "upload.desktop.ready": {
+          "violations": 0,
+          "passes": 31,
+          "incomplete": 1,
+          "inapplicable": 58
+        },
+        "upload.desktop.success": {
+          "violations": 0,
+          "passes": 38,
+          "incomplete": 1,
+          "inapplicable": 51
+        },
+        "upload.desktop.dirtyConfirm": {
+          "violations": 0,
+          "passes": 28,
+          "incomplete": 1,
+          "inapplicable": 61
+        },
+        "upload.desktop.conflict": {
+          "violations": 0,
+          "passes": 31,
+          "incomplete": 1,
+          "inapplicable": 58
+        },
+        "upload.desktop.binary": {
+          "violations": 0,
+          "passes": 38,
+          "incomplete": 1,
+          "inapplicable": 51
+        },
+        "upload.mobile.conflict": {
+          "violations": 0,
+          "passes": 31,
+          "incomplete": 1,
+          "inapplicable": 58
+        },
+        "upload.mobile.success": {
+          "violations": 0,
+          "passes": 38,
+          "incomplete": 0,
+          "inapplicable": 51
+        }
+      }
+    },
+    "move": {
+      "capturedAt": "2026-12-21T18:56:42.262Z",
+      "checks": 32,
+      "passed": 32,
+      "failed": 0,
+      "checksByName": {
+        "desktop.fixtureAndVersionVisible": true,
+        "desktop.sourceSelectedAndMoveActionAvailable": true,
+        "desktop.dialogPrepopulatesPathAndExplainsMove": true,
+        "desktop.escapeOnUntouchedDialogClosesWithoutMove": true,
+        "desktop.conflictNeedsExplicitDangerConfirmationAndLeavesBothFilesUntouched": true,
+        "desktop.conflictRestoresFocusToDestructiveAction": true,
+        "desktop.conflictLeavesSourceAndTargetOnDiskUnchanged": true,
+        "desktop.editingPathClearsConflictWithoutRequest": true,
+        "desktop.secondConflictRestoresFocusToDestructiveAction": true,
+        "desktop.secondSubmitStillConflictsUntilExplicitConfirmation": true,
+        "desktop.explicitOverwriteMovesSourceBytesAndRefreshesEditor": true,
+        "desktop.firstMoveUsedOne409PerSubmitThenOne200": true,
+        "desktop.dirtyGuardExplainsMoveUsesSavedFileOnly": true,
+        "desktop.dirtyConfirmRestoresSavedDraftBeforeOpeningMove": true,
+        "desktop.renameIntoNewParentLeavesDirtyEditsBehind": true,
+        "desktop.movedDraftDidNotCarryUnsavedText": true,
+        "desktop.renameWasFourthAndFinalDesktopResponse200": true,
+        "desktop.binarySeedHasNoTextEditor": true,
+        "desktop.binaryCanOpenMoveWithSameSavedPath": true,
+        "desktop.binaryMovePreservesEveryByteAndPreviewBoundary": true,
+        "desktop.finalResponseSequence": true,
+        "mobile.headerActionsStayVisibleTouchSizedWithoutOuterOverflow": true,
+        "mobile.moveDialogFitsViewportBeforeEditing": true,
+        "mobile.conflictRestoresFocusInsideDialog": true,
+        "mobile.conflictWrapsInsideDialogAndKeepsBothFilesUntouched": true,
+        "mobile.conflictSubmitWas409": true,
+        "mobile.confirmOverwritesAndShowsContainedWrappedSuccessNotice": true,
+        "network.finalExpectedResponseSequence": true,
+        "workspace.noTemporaryFilesRemain": true,
+        "axe.noAutomatedViolationsAnyState": true,
+        "axe.allStatesRecorded": true,
+        "browser.noUnexpectedErrors": true
+      },
+      "responses": [
+        409,
+        409,
+        200,
+        200,
+        200,
+        409,
+        200
+      ],
+      "expectedNetworkLogEntries": 3,
+      "unexpectedBrowserErrors": 0,
+      "cleanupStatus": 200,
+      "browser": "Chrome/159.0.8154.110",
+      "axeStates": 9,
+      "axe": {
+        "move.desktop.ready": {
+          "violations": 0,
+          "passes": 32,
+          "incomplete": 1,
+          "incompleteRuleIds": [
+            "color-contrast"
+          ],
+          "inapplicable": 57
+        },
+        "move.desktop.conflict": {
+          "violations": 0,
+          "passes": 32,
+          "incomplete": 1,
+          "incompleteRuleIds": [
+            "color-contrast"
+          ],
+          "inapplicable": 57
+        },
+        "move.desktop.overwritten": {
+          "violations": 0,
+          "passes": 38,
+          "incomplete": 1,
+          "incompleteRuleIds": [
+            "color-contrast"
+          ],
+          "inapplicable": 51
+        },
+        "move.desktop.dirtyConfirm": {
+          "violations": 0,
+          "passes": 28,
+          "incomplete": 1,
+          "incompleteRuleIds": [
+            "color-contrast"
+          ],
+          "inapplicable": 61
+        },
+        "move.desktop.renamed": {
+          "violations": 0,
+          "passes": 38,
+          "incomplete": 1,
+          "incompleteRuleIds": [
+            "color-contrast"
+          ],
+          "inapplicable": 51
+        },
+        "move.desktop.binary": {
+          "violations": 0,
+          "passes": 38,
+          "incomplete": 1,
+          "incompleteRuleIds": [
+            "color-contrast"
+          ],
+          "inapplicable": 51
+        },
+        "move.mobile.ready": {
+          "violations": 0,
+          "passes": 32,
+          "incomplete": 1,
+          "incompleteRuleIds": [
+            "color-contrast"
+          ],
+          "inapplicable": 57
+        },
+        "move.mobile.conflict": {
+          "violations": 0,
+          "passes": 32,
+          "incomplete": 1,
+          "incompleteRuleIds": [
+            "color-contrast"
+          ],
+          "inapplicable": 57
+        },
+        "move.mobile.success": {
+          "violations": 0,
+          "passes": 38,
+          "incomplete": 0,
+          "incompleteRuleIds": [],
+          "inapplicable": 51
+        }
+      }
+    }
+  },
+  "observations": {
+    "uploadFocusAfter409": {
+      "tag": "BUTTON",
+      "insideDialog": true
+    },
+    "moveFocusAfter409": {
+      "tag": "BUTTON",
+      "insideDialog": true,
+      "label": "确认替换并移动"
+    }
+  },
+  "limits": [
+    "回归只在一个真实 Chrome 构建及桌面/手机两视口中运行；不是全浏览器矩阵或 WCAG 认证。",
+    "axe 的 color-contrast incomplete 未计为通过；本摘要不保存新截图，v4.25.0 原归档图片仍为当时验收的事实记录。"
+  ]
+}

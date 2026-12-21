@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { get } from '../../db.ts';
-import { listSessionFiles, readSandboxFile, writeSandboxFile, deleteSandboxFile, resolveWorkspacePath } from '../../sandbox.ts';
+import { listSessionFiles, readSandboxFile, resolveWorkspacePath } from '../../sandbox.ts';
+import { deleteWorkspaceFile, writeWorkspaceFile } from '../../workspace-file-edit.ts';
 import { err, B, qs, consolePaging, pageInfo, searchTerm } from '../../http.ts';
 import { findSession } from '../../services/session-service.ts';
 import { hasActiveTerminal } from '../../terminal-service.ts';
@@ -71,8 +72,13 @@ router.get('/files/download', async (req, res) => {
   catch (cause) { if (!res.headersSent) throw err(500, '读取工作区文件失败。', 'api_error'); res.destroy(); }
 });
 router.post('/files/write', (req, res) => {
-  const b = B(req); if (!b.session_id || !b.path) throw err(400, '缺少 session_id 或 path。'); findSession(b.session_id); assertWorkspaceMirrorIdle(b.session_id);
-  const r = writeSandboxFile(b.session_id, b.path, String(b.content ?? '')); res.json({ ...r, session_id: b.session_id });
+  const b = B(req); if (!b.session_id || !b.path) throw err(400, '缺少 session_id 或 path。');
+  if (typeof b.session_id !== 'string' || typeof b.path !== 'string') throw err(400, 'session_id 和 path 必须是字符串。', 'invalid_request_error', 'invalid_path');
+  if (b.create_only !== undefined && typeof b.create_only !== 'boolean') throw err(400, 'create_only 只能为 true 或 false。', 'invalid_request_error', 'invalid_create_only');
+  findSession(b.session_id); assertWorkspaceMirrorIdle(b.session_id);
+  // Omitted guards preserve the original unconditional API. The editor always supplies a guard.
+  const r = writeWorkspaceFile(b.session_id, b.path, String(b.content ?? ''), { createOnly: b.create_only === true, expectedRevision: b.expected_revision });
+  res.json({ ...r, session_id: b.session_id });
 });
 router.put('/files/upload', validateUploadRequest, checkDeclaredUploadSize, parseRawUpload, (req, res) => {
   const sid = qs(req, 'session_id'); const fp = qs(req, 'path');
@@ -99,6 +105,9 @@ router.post('/files/move', (req, res) => {
   res.json({ ...r, session_id: b.session_id });
 });
 router.post('/files/delete', (req, res) => {
-  const b = B(req); if (!b.session_id || !b.path) throw err(400, '缺少 session_id 或 path。'); findSession(b.session_id); assertWorkspaceMirrorIdle(b.session_id); deleteSandboxFile(b.session_id, b.path); res.json({ deleted: true, path: b.path });
+  const b = B(req); if (!b.session_id || !b.path) throw err(400, '缺少 session_id 或 path。');
+  if (typeof b.session_id !== 'string' || typeof b.path !== 'string') throw err(400, 'session_id 和 path 必须是字符串。', 'invalid_request_error', 'invalid_path');
+  findSession(b.session_id); assertWorkspaceMirrorIdle(b.session_id);
+  deleteWorkspaceFile(b.session_id, b.path, b.expected_revision); res.json({ deleted: true, path: b.path });
 });
 }

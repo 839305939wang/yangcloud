@@ -368,10 +368,15 @@ export function resolveWorkspacePath(sessionId: string, input: string, mustExist
   if (mustExist && !fs.existsSync(abs)) throw new AppError(404, '文件不存在：' + input, { code: 'file_not_found' });
   return { abs, rel: path.relative(root, abs).split(path.sep).join('/') || '.' };
 }
-export function readSandboxFile(sessionId: string, input: string): { path: string; content: string; size: number; binary: boolean; truncated: boolean } {
+/** Content revision for optimistic console edits; it is a fingerprint, not an authentication secret. */
+export function workspaceFileRevision(content: Buffer | Uint8Array | string): string {
+  return 'sha256:' + createHash('sha256').update(content).digest('hex');
+}
+export function readSandboxFile(sessionId: string, input: string): { path: string; content: string; size: number; binary: boolean; truncated: boolean; revision: string } {
   const { abs, rel } = resolveWorkspacePath(sessionId, input, true); const st = fs.statSync(abs); if (!st.isFile()) throw new AppError(400, '不是文件：' + input, { code: 'not_a_file' });
   const b = fs.readFileSync(abs); const binary = b.subarray(0, Math.min(4096, b.length)).includes(0); const truncated = b.length > 131072;
-  return { path: rel, content: binary ? '' : b.subarray(0, 131072).toString('utf8'), size: st.size, binary, truncated };
+  // Hash the complete bytes even when the editor receives only a bounded text preview.
+  return { path: rel, content: binary ? '' : b.subarray(0, 131072).toString('utf8'), size: st.size, binary, truncated, revision: workspaceFileRevision(b) };
 }
 export function writeSandboxFile(sessionId: string, input: string, content: string): { path: string; size: number } {
   const { abs, rel } = resolveWorkspacePath(sessionId, input); fs.mkdirSync(path.dirname(abs), { recursive: true }); fs.writeFileSync(abs, content, 'utf8'); return { path: rel, size: fs.statSync(abs).size };

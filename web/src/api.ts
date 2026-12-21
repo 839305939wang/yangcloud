@@ -34,6 +34,20 @@ export function consoleApi<T = any>(path: string, opts?: RequestOptions): Promis
 export function cloudApi<T = any>(path: string, opts?: RequestOptions): Promise<T> { return request<T>('/api/v1/cloud', path, opts); }
 export function authApi<T = any>(path: string, opts?: RequestOptions): Promise<T> { return request<T>('/api/auth', path, opts); }
 export function errorMessage(e: any): string { return e?.message || String(e) || '操作失败'; }
+export type ConsoleFileWriteResult = { path: string; size: number; revision: string; session_id: string };
+/** Without either guard this preserves the legacy unconditional file write. */
+export function writeConsoleFile(sessionId: string, targetPath: string, content: string, guards: { expectedRevision?: string; createOnly?: boolean } = {}): Promise<ConsoleFileWriteResult> {
+  const body: Record<string, unknown> = { session_id: sessionId, path: targetPath, content };
+  if (guards.expectedRevision !== undefined) body.expected_revision = guards.expectedRevision;
+  if (guards.createOnly) body.create_only = true;
+  return consoleApi<ConsoleFileWriteResult>('/files/write', { method: 'POST', body });
+}
+export function deleteConsoleFile(sessionId: string, targetPath: string, expectedRevision?: string): Promise<{ deleted: boolean; path: string }> {
+  const body: Record<string, unknown> = { session_id: sessionId, path: targetPath };
+  if (expectedRevision !== undefined) body.expected_revision = expectedRevision;
+  return consoleApi('/files/delete', { method: 'POST', body });
+}
+
 export type ConsoleUploadResult = { path: string; size: number; overwritten: boolean; session_id: string };
 export function uploadConsoleFile(sessionId: string, targetPath: string, file: File, overwrite = false): Promise<ConsoleUploadResult> {
   return consoleApi<ConsoleUploadResult>('/files/upload?session_id=' + encodeURIComponent(sessionId) + '&path=' + encodeURIComponent(targetPath) + (overwrite ? '&overwrite=true' : ''), { method: 'PUT', raw: file });

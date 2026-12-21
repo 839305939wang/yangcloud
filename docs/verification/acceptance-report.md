@@ -1,9 +1,27 @@
 
-# 验收报告：v4.25.0 文件移动与加载焦点恢复 + 更早版本历史记录
+# 验收报告：v4.26.0 工作区文件乐观并发与冲突恢复 + 更早版本历史记录
 
-> 最新事实：2026-12-22（Asia/Shanghai；live capturedAt 为 UTC 2026-12-21）· YangCloud **v4.25.0** · [文档中心](../README.md) · [ADR-0049](../decisions/0049-workspace-file-move.md) · [移动架构](../architecture/workspace-file-move.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.25.0 工作区文件移动与加载焦点恢复；v4.24.0 文件上传、v4.23.0 完整下载、v4.22.0 会话文字搜索及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
+> 最新事实：2026-12-22（Asia/Shanghai；live capturedAt 为 UTC 2026-12-21）· YangCloud **v4.26.0** · [文档中心](../README.md) · [ADR-0050](../decisions/0050-workspace-file-concurrency.md) · [并发保护架构](../architecture/workspace-file-concurrency.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.26.0 工作区文件乐观并发与冲突恢复；v4.25.0 文件移动与加载焦点恢复、v4.24.0 文件上传、v4.23.0 完整下载、v4.22.0 会话文字搜索及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.25.0 工作区文件重命名/移动与加载焦点恢复（当前）
+## 0. v4.26.0 工作区文件乐观并发与冲突恢复（当前）
+
+此前的 Files 保存、新建和删除是盲写：若文件在打开后已被外部改动，保存旧草稿会静默盖掉新内容，新建同名也可能覆盖上传或移动留下的文件。v4.26.0 给已保存文件增加基于**完整原始字节 SHA-256** 的修订标识。`GET /api/console/files/read` 返回 `revision`（`sha256:` 加 64 位小写十六进制），即使 131072 字符预览被截断，也按全部磁盘字节计算。`POST /api/console/files/write` 可带 `expected_revision` 与/或 `create_only:true`；`POST /api/console/files/delete` 可带 `expected_revision`。不带的旧调用保持 v4.25 的无条件兼容，新建/删除可继续不先读文件。成功写返回 `{path,size,revision,session_id}`，带修订的删除只删除匹配修订的普通文件。
+
+带保护的新建使用独占创建，目标已存在（包括目录）返回 409 `file_exists`，不覆盖也不改盘；`expected_revision` 必须是 `sha256:` 加 64 位小写十六进制，否则 400 `invalid_revision`。写入时修订不匹配返回 409 `conflict_error` / `file_revision_conflict`，不写入；带修订删除在文件被改、被移走、被替换或删除后同样返回该冲突，不执行删除。新建/写入选项同时使用或非布尔 `create_only` 有 400 `invalid_write_options` / `invalid_create_only`。原登录/同权 API Key、同源写、归属、路径/符号链接与活动终端 409 校验沿用。它是宿主机同步文件上的**应用层乐观并发**：读后校验再写/删仍有 TOCTOU 窗口，不是 OS 文件锁、数据库 CAS、多文件事务或自动合并；保留当前整文件语义，没有备份、历史版本或恢复被覆盖内容。
+
+控制台 Files 用同一流程恢复：新建同名冲突时弹窗不关闭、输入保留、错误在弹窗内可读并聚焦，改路径才真正新建；保存遇旧修订保留本地草稿和未保存标识，显示可聚焦的警告区，停用不可靠的保存/移动/删除，提供“载入最新内容”或显式危险的“覆盖并保存”。载入前仍有草稿会再次确认，取消保留草稿；确认载入展示最新磁盘版本并清除冲突。写入前会再次显式确认整份覆盖最新磁盘内容，确认期间若内容又变化仍先得到 409。删除冲突保留磁盘文件，只能先载入当前修订再重试；“刷新”若有未保存文字先确认，且不自动把本地草稿合并到磁盘内容。手机 390×844 的冲突区按钮高 44 px、换行完整，确认弹窗不溢出。
+
+| 验证项 | 已观察结果 | 证据/说明 |
+|---|---|---|
+| 自动门槛 | 最终 `pnpm verify` **exit 0**：**239 项通过** = v4.25.0 的 234 项 + Workspace file concurrency 5 项；严格 TypeScript、**154 模块 / 154 节点 / 0 本地环 / 0 分层违规**、Vite **1926 modules**（仅既有大 chunk 提示）。 | [测试策略](./test-strategy.md)、[并发架构](../architecture/workspace-file-concurrency.md)、[ADR-0050](../decisions/0050-workspace-file-concurrency.md)；最终 verify 日志本地保留 |
+| 新隔离契约测试 | `tests/workspace-file-concurrency.test.ts` 5 项：独占新建与旧写兼容；完整字节修订（含截断大文件）及保存/模式；外部修改、移动、替换、删除后的 409 均不写盘；并发两写恰一成功且独占新建也恰一胜者；认证、跨租户、同源、路径/符号链接及错误参数均无副作用。 | [并发保护架构](../architecture/workspace-file-concurrency.md)、[ADR-0050](../decisions/0050-workspace-file-concurrency.md) |
+| 真实浏览器并发恢复 | Chrome **159.0.8154.110**，自建真实 QA 会话，1440×900 与 390×844 **30/30 checks**；8 次写/删响应按 `409,200,409,409,200,409,200,409`，5 条预期 409 网络日志与响应对应，其他浏览器错误 0。新建同名不改原字节；保存冲突保留草稿，确认载入新字节或显式覆盖；删除冲突不删盘，重载当前修订后才删除。 | [真实并发验收脱敏 JSON](../evidence/v4.26.0-concurrency-live.json)、[证据图库](./evidence-gallery.md) |
+| 真实键盘/手机与回归 | 新建冲突和删除冲突后焦点在弹窗或恢复区；取消确认保留草稿并还焦恢复操作，保存冲突用键盘 Esc 关闭确认。手机无外层横溢，冲突区两操作 281×44 px，恢复确认弹窗 366×227 px。既有上传 **36/36**、移动 **32/32** 回归合计 **68/68**；共享 Button 还焦修复保持有效。 | [UI 回归脱敏 JSON](../evidence/v4.26.0-ui-regressions.json)、[手机冲突图](../evidence/v4.26.0-concurrency-mobile-save-conflict.png)、[桌面冲突图](../evidence/v4.26.0-concurrency-desktop-save-conflict.png) |
+| 无障碍与未解决边界 | 8 个真实状态的 axe automated violations 全为空，其中 7 个各仍有 1 个 color-contrast incomplete，手机保存冲突态 0；未判定项未清除，**不算通过**，更不是完整 WCAG 认证。成功恢复/删除后已移除的原焦点控件没有自动交接到新控件（活动元素可为 body），未宣称完整焦点恢复。 | [并发架构](../architecture/workspace-file-concurrency.md)、[证据目录](../evidence/README.md) |
+
+本轮归档 **9 PNG + 2 份脱敏 JSON**，仅自建 QA 会话与自写文字/二进制文件，不含生产用户文件或会话正文；未运行真实模型、未触碰其他会话文件。没有测多进程/多节点竞争下的强一致性、断电、自动三方合并、协作编辑、文件锁、配额或恢复旧内容；现有外部进程/Docker 直接写入不参与此协议。
+
+## 0. v4.25.0 工作区文件重命名/移动与加载焦点恢复（历史）
 
 v4.24.0 把本地文件写入已发布宿主镜像；v4.25.0 让用户可把**已保存的普通文件**在同一工作区内原地改名或移到其他目录（含尚不存在的子目录）。控制台 Files 页“移动”调用 `POST /api/console/files/move`，JSON 为 `{session_id, from, to, overwrite?}`，成功返回 `{from,to,size,overwritten,session_id}`。调用沿用登录/同源写校验、会话归属、工作区相对路径与符号链接防护；活跃终端占锁时返回 409 `terminal_active`，不移动目录，也不跨会话复制。它只改路径，不写文件内容、不产生事件或用量、不触发模型；不提供批量移动、覆盖备份、撤销、回收站或回合级全局锁。
 

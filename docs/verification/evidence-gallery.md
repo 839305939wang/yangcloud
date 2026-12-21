@@ -1,12 +1,30 @@
 # 证据图库
 
-> 2026-12-22 · v4.25.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-22 · v4.26.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **300 件原始证据 = 178 PNG + 52 JPEG + 70 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **311 件原始证据 = 187 PNG + 52 JPEG + 72 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.25.0 工作区文件移动与加载焦点恢复（当前，9 PNG + 2 JSON）
+## v4.26.0 工作区文件乐观并发与冲突恢复（当前，9 PNG + 2 JSON）
+
+Files 页现在用完整原始字节的 SHA-256 修订保护已保存文件的保存与删除，新建同名必须先改名，保存冲突保留草稿并可显式载入最新内容或覆盖，删除冲突必须先载入当前修订。真实 Chrome 159 在本机已认证服务、自建 QA 会话和自写夹具上走查 1440×900 / 390×844：**30/30 checks**，8 次写/删响应为 `409,200,409,409,200,409,200,409`（5 条预期 409 网络日志，无其他浏览器错误），未调模型、未触碰既有生产文件。隔离契约测试 5 项与全量 **239 项通过**、**154 模块 / 154 节点 / 0 环 / 0 违规**、Vite **1926 modules**。8 个 axe 状态 `violations: []`，其中 7 个仍各余 1 个 color-contrast incomplete（手机保存冲突态为 0）；未清除、**不当通过**，不是完整 WCAG/读屏认证。恢复成功后原焦点控件已被移除，活动元素可落回 body，不宣称完整焦点交接。原始机器结果含会话 ID，不公开；下面 9 张仅显示自写夹具与产品界面，2 份 JSON 已脱敏。详见[验收报告](./acceptance-report.md)、[ADR-0050](../decisions/0050-workspace-file-concurrency.md)与[并发保护架构](../architecture/workspace-file-concurrency.md)。
+
+| 证据 | 实际观测与边界 |
+|---|---|
+| [v4.26.0-concurrency-live.json · 脱敏摘要](../evidence/v4.26.0-concurrency-live.json) | 30/30、8 次响应及预期 409 日志数、5 项契约观测、草稿保留/显式载入/覆盖/删除字节哈希、手机几何与 8 状态 axe 计数；仅摘要元数据，无会话 ID、URL query、Cookie、密钥或原始页面转储。 |
+| [v4.26.0-ui-regressions.json · 历史 UI 回归](../evidence/v4.26.0-ui-regressions.json) | v4.24 上传真实流程重跑 36/36（8 次响应，仍在冲突后回到弹窗按钮），v4.25 移动真实流程重跑 32/32（7 次响应，含两轮冲突、真实 Enter 确认与焦点）；无新增原始图，仅脱敏回归摘要。 |
+| [v4.26.0-concurrency-desktop-new-conflict.png · 桌面新建同名冲突](../evidence/v4.26.0-concurrency-desktop-new-conflict.png) | 1440×900：同名新建返回 409，弹窗保持打开、原草稿还在，内联错误说明不会覆盖已有文件；焦点留在弹窗“创建文件”按钮，编辑路径才清除旧错误。 |
+| [v4.26.0-concurrency-desktop-save-conflict.png · 桌面保存冲突](../evidence/v4.26.0-concurrency-desktop-save-conflict.png) | 1440×900：外部改写后旧修订保存 409；草稿和“未保存”标识保留，奶油/琥珀恢复区可读，提供载入最新内容与危险覆盖操作；其他依赖当前修订的页面操作被禁用，下载仍可用。 |
+| [v4.26.0-concurrency-desktop-reload-confirm.png · 重载丢弃草稿确认](../evidence/v4.26.0-concurrency-desktop-reload-confirm.png) | 1440×900：冲突时点击载入若仍有草稿先弹确认，说明会用磁盘最新内容替换当前草稿且本地编辑不可恢复；取消/Escape 不丢草稿。 |
+| [v4.26.0-concurrency-desktop-overwrite-confirm.png · 显式覆盖确认](../evidence/v4.26.0-concurrency-desktop-overwrite-confirm.png) | 1440×900：用户明确选择覆盖后再确认，警示会整份替换磁盘最新内容且不可恢复，红色危险确认与取消清楚分层；未经该确认仍保持 409。 |
+| [v4.26.0-concurrency-desktop-refresh-confirm.png · 脏编辑刷新确认](../evidence/v4.26.0-concurrency-desktop-refresh-confirm.png) | 1440×900：改动工作区/刷新前若有本地草稿先确认放弃并刷新；Escape 保留草稿并把焦点还给刷新操作，确认后才展示磁盘新字节。 |
+| [v4.26.0-concurrency-desktop-delete-conflict.png · 删除旧修订冲突](../evidence/v4.26.0-concurrency-desktop-delete-conflict.png) | 1440×900：旧修订尝试删除返回 409，磁盘文件保留；恢复区说明“本次删除未执行”，只提供载入最新内容，不直接重试或删盘。 |
+| [v4.26.0-concurrency-mobile-save-conflict.png · 手机保存冲突](../evidence/v4.26.0-concurrency-mobile-save-conflict.png) | 390×844：文档/body 无外层溢出，保存冲突警告换行完整、草稿保留；两恢复按钮上下排列、各 281×44 px，页面操作可读不裁切。 |
+| [v4.26.0-concurrency-mobile-reload-confirm.png · 手机载入确认](../evidence/v4.26.0-concurrency-mobile-reload-confirm.png) | 390×844：载入最新内容的确认弹窗 x12–378 宽 366，取消 57×44 与危险确认 121×44 均在视口内；解释丢失本地草稿，未确认前不写入。 |
+| [v4.26.0-concurrency-mobile-resolved.png · 手机恢复结果](../evidence/v4.26.0-concurrency-mobile-resolved.png) | 390×844：确认后编辑器与页面显示最新磁盘内容并清除冲突，无外层横溢，新字节与磁盘一致；恢复后已移除控件的焦点落回 body，是已知未补完的交接边界。 |
+
+## v4.25.0 工作区文件移动与加载焦点恢复（历史，9 PNG + 2 JSON）
 
 Files 页新增“移动”：已保存的普通文件可在同一工作区改名或移到已有/新子目录；同名默认 409 不改盘，只有明确危险确认才原子覆盖。真实 Chrome 159 在已认证本机服务、自建 QA 会话上走查 1440×900 / 390×844：**32/32 checks**、7 次移动响应为 409→409→200→200→200→409→200（3 个预期同名冲突）、3 条对应网络日志、意外浏览器错误 0，未调模型。源/目标实际字节、旧路消失和自动建目录经宿主核对；草稿文字不进入移动，二进制 4,096 B 全保留。共享 Button 在 loading 结束后按条件还焦，原上传流程回归 **36/36**，修复前两个冲突态的 BODY 焦点现回到弹窗内按钮。9 个 axe 状态 `violations: []`，8 个仍各有 1 个 color-contrast incomplete，手机成功态 0 个；incomplete 未清除、**不当通过**，也不是完整 WCAG/读屏认证。原始机器结果、含会话 ID 的响应与截图不公开；以下 9 张只含自写夹具和产品界面，2 份 JSON 经脱敏无会话 ID、Cookie、密钥或页面转储。详见[验收报告](./acceptance-report.md)、[ADR-0049](../decisions/0049-workspace-file-move.md)与[移动架构](../architecture/workspace-file-move.md)。
 

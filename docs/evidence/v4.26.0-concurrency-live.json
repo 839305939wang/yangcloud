@@ -1,0 +1,1258 @@
+{
+  "format": "yangcloud.test-evidence-summary",
+  "version": 1,
+  "productVersion": "4.26.0",
+  "capturedAt": "2026-12-21T18:53:16.042Z",
+  "source": {
+    "kind": "real-local-browser",
+    "endpoint": "http://127.0.0.1:4310/files",
+    "browser": "Chrome/159.0.8154.110"
+  },
+  "privacy": {
+    "identifiers": false,
+    "credentials": false,
+    "unrelatedProductionConversations": false,
+    "note": "所有写入、冲突和恢复均针对本轮自建的 QA 会话与 v426-qa 文件；未调用模型。归档只保留自建文件路径、内容尺寸、SHA-256、界面文案与交互观测。原始结果和截图中的浏览器 URL/query 已剔除；不含会话 ID、Cookie、令牌、请求体或原始响应。"
+  },
+  "summary": {
+    "checks": 30,
+    "passed": 30,
+    "failed": 0,
+    "writeDeleteResponses": 8,
+    "responseStatuses": [
+      409,
+      200,
+      409,
+      409,
+      200,
+      409,
+      200,
+      409
+    ],
+    "expected409NetworkLogEntries": 5,
+    "unexpectedBrowserErrors": 0,
+    "cleanupStatus": 200,
+    "archivedScreenshots": 9,
+    "axeStates": 8
+  },
+  "checks": {
+    "desktop.fixtureAndVersionVisible": true,
+    "new.createConflictReturns409AndKeepsDialogDraft": true,
+    "new.createConflictNeverOverwritesExistingBytes": true,
+    "new.createConflictKeepsFocusInsideDialog": true,
+    "new.editingPathClearsInlineError": true,
+    "new.retryCreatesFreshFileAndSelectsIt": true,
+    "refresh.dirtyDocumentRequiresExplicitDiscardConfirmation": true,
+    "refresh.escapeKeepsDraftAndReturnsFocusToHeaderButton": true,
+    "refresh.confirmDiscardsLocalDraftAndLoadsDiskRevision": true,
+    "save.staleRevisionReturns409RetainsDraftAndShowsRecoveryBanner": true,
+    "save.conflictFocusesAlertAndDisablesUnsafePageActions": true,
+    "save.reloadWithDraftRequiresExplicitDiscardConfirmation": true,
+    "save.escapeFromReloadConfirmKeepsDraftAndConflictFocus": true,
+    "save.discardConfirmLoadsLatestDiskContentAndClearsConflict": true,
+    "overwrite.staleSaveStillConflictsBeforeAnyExplicitConsent": true,
+    "overwrite.confirmationExplainsDestructiveReplacement": true,
+    "overwrite.confirmReplacesNewestDiskFileWithDraftAndClearsConflict": true,
+    "delete.staleRevisionReturns409NamesDeleteAndKeepsDiskFile": true,
+    "delete.unblockedReloadDiscardsDraftAndLoadsNewBytes": true,
+    "delete.currentRevisionDeletesFileAndClearsSelection": true,
+    "mobile.staleSaveReturns409KeepsDraftAndFocusesBanner": true,
+    "mobile.conflictFitsViewportAndRecoveryControlsAreTouchSized": true,
+    "mobile.reloadConfirmationFitsViewportAndKeepsDraftUntilConfirmed": true,
+    "mobile.escapeReturnsToRecoveryActionWithoutLosingDraft": true,
+    "mobile.confirmReloadsNewestBytesClearsConflictWithoutOverflow": true,
+    "network.exactWriteDeleteStatusSequence": true,
+    "workspace.finalBytesMatchAllGuardedOutcomes": true,
+    "browser.noUnexpectedErrors": true,
+    "axe.noAutomatedViolationsAnyState": true,
+    "axe.allStatesRecorded": true
+  },
+  "observations": {
+    "states": {
+      "desktopInitial": {
+        "version": "v4.26.0",
+        "title": "YangCloud · Cloud Agents",
+        "files": [
+          "delete.txt TXT",
+          "mobile.txt TXT",
+          "overwrite.txt TXT",
+          "refresh.txt TXT",
+          "save.txt TXT"
+        ]
+      },
+      "desktopNewConflict": {
+        "path": null,
+        "value": null,
+        "hasTextarea": false,
+        "readOnly": false,
+        "pill": null,
+        "notice": null,
+        "fileError": null,
+        "view": {
+          "innerWidth": 1440,
+          "innerHeight": 900,
+          "docScrollWidth": 1440,
+          "bodyScrollWidth": 1440
+        },
+        "newInput": "v426-qa/create-guard.txt",
+        "newContent": "新建草稿-不可覆盖已有文件\n第二行\n",
+        "modal": {
+          "title": "新建文件",
+          "text": "新建文件\n\n将在 v4.23.0 工作区下载 · 真实验收 的 /data 下创建。\n\n文件路径\n*\n相对 /data。可以包含子目录，例如 notes/todo.md。\n初始内容\n 目标路径已存在，新建不会覆盖它：v426-qa/create-guard.txt。请换一个路径。\n取消\n创建文件",
+          "error": "目标路径已存在，新建不会覆盖它：v426-qa/create-guard.txt。请换一个路径。",
+          "buttons": [
+            {
+              "text": "取消",
+              "disabled": false,
+              "variant": "btn-ghost btn-md",
+              "box": {
+                "x": 853,
+                "y": 623,
+                "right": 910,
+                "bottom": 660,
+                "width": 57,
+                "height": 37,
+                "scrollWidth": 55,
+                "clientWidth": 55
+              }
+            },
+            {
+              "text": "创建文件",
+              "disabled": false,
+              "variant": "btn-primary btn-md",
+              "box": {
+                "x": 918,
+                "y": 623,
+                "right": 1001,
+                "bottom": 660,
+                "width": 83,
+                "height": 37,
+                "scrollWidth": 81,
+                "clientWidth": 81
+              }
+            }
+          ],
+          "box": {
+            "x": 415,
+            "y": 222,
+            "right": 1025,
+            "bottom": 678,
+            "width": 610,
+            "height": 455,
+            "scrollWidth": 608,
+            "clientWidth": 608
+          },
+          "body": {
+            "x": 416,
+            "y": 312,
+            "right": 1024,
+            "bottom": 609,
+            "width": 608,
+            "height": 297,
+            "scrollWidth": 608,
+            "clientWidth": 608
+          }
+        },
+        "focus": {
+          "tag": "BUTTON",
+          "insideConflict": false,
+          "insideModal": true,
+          "isBody": false,
+          "label": "创建文件"
+        }
+      },
+      "desktopRefreshConfirm": {
+        "path": "/data v426-qa/refresh.txt",
+        "value": "本地未保存-刷新草稿\n",
+        "hasTextarea": true,
+        "readOnly": false,
+        "pill": "未保存",
+        "notice": null,
+        "fileError": null,
+        "view": {
+          "innerWidth": 1440,
+          "innerHeight": 900,
+          "docScrollWidth": 1440,
+          "bodyScrollWidth": 1440
+        },
+        "newInput": null,
+        "newContent": null,
+        "modal": {
+          "title": "放弃修改并刷新工作区？",
+          "text": "放弃修改并刷新工作区？\n刷新会载入磁盘上的最新内容，当前编辑器中尚未保存的修改会丢失，且无法恢复。\n取消\n放弃修改并刷新",
+          "error": null,
+          "buttons": [
+            {
+              "text": "取消",
+              "disabled": false,
+              "variant": "btn-secondary btn-md",
+              "box": {
+                "x": 744,
+                "y": 499,
+                "right": 802,
+                "bottom": 536,
+                "width": 57,
+                "height": 37,
+                "scrollWidth": 55,
+                "clientWidth": 55
+              }
+            },
+            {
+              "text": "放弃修改并刷新",
+              "disabled": false,
+              "variant": "btn-danger btn-md",
+              "box": {
+                "x": 810,
+                "y": 499,
+                "right": 931,
+                "bottom": 536,
+                "width": 121,
+                "height": 37,
+                "scrollWidth": 119,
+                "clientWidth": 119
+              }
+            }
+          ],
+          "box": {
+            "x": 485,
+            "y": 346,
+            "right": 955,
+            "bottom": 554,
+            "width": 470,
+            "height": 208,
+            "scrollWidth": 468,
+            "clientWidth": 468
+          },
+          "body": {
+            "x": 486,
+            "y": 413,
+            "right": 954,
+            "bottom": 485,
+            "width": 468,
+            "height": 72,
+            "scrollWidth": 468,
+            "clientWidth": 468
+          }
+        },
+        "headerActions": [
+          {
+            "label": "下载",
+            "disabled": false
+          },
+          {
+            "label": "保存",
+            "disabled": false
+          },
+          {
+            "label": "重命名或移动文件",
+            "disabled": false
+          },
+          {
+            "label": "删除文件",
+            "disabled": false
+          }
+        ],
+        "focus": {
+          "tag": "BUTTON",
+          "insideConflict": false,
+          "insideModal": true,
+          "isBody": false,
+          "label": "取消"
+        }
+      },
+      "desktopRefreshLoaded": {
+        "path": "/data v426-qa/refresh.txt",
+        "value": "磁盘新内容-refresh-1\n（外部写入）\n",
+        "hasTextarea": true,
+        "readOnly": false,
+        "pill": "已保存",
+        "notice": null,
+        "fileError": null,
+        "view": {
+          "innerWidth": 1440,
+          "innerHeight": 900,
+          "docScrollWidth": 1440,
+          "bodyScrollWidth": 1440
+        },
+        "newInput": null,
+        "newContent": null,
+        "headerActions": [
+          {
+            "label": "下载",
+            "disabled": false
+          },
+          {
+            "label": "保存",
+            "disabled": true
+          },
+          {
+            "label": "重命名或移动文件",
+            "disabled": false
+          },
+          {
+            "label": "删除文件",
+            "disabled": false
+          }
+        ],
+        "focus": {
+          "tag": "BUTTON",
+          "insideConflict": false,
+          "insideModal": false,
+          "isBody": false,
+          "label": "刷新"
+        }
+      },
+      "desktopSaveConflict": {
+        "path": "/data v426-qa/save.txt",
+        "value": "我的未保存草稿-D\n不要静默覆盖磁盘\n",
+        "hasTextarea": true,
+        "readOnly": false,
+        "pill": "未保存",
+        "notice": null,
+        "fileError": null,
+        "view": {
+          "innerWidth": 1440,
+          "innerHeight": 900,
+          "docScrollWidth": 1440,
+          "bodyScrollWidth": 1440
+        },
+        "newInput": null,
+        "newContent": null,
+        "conflict": {
+          "role": "alert",
+          "tabIndex": -1,
+          "title": "文件在磁盘上已变化，本次保存未写入",
+          "message": "文件在你打开后已被其他操作修改，本次保存未写入。请重新载入最新内容后再决定。",
+          "help": "本地草稿仍保留在编辑器中。可以先载入最新内容查看变化；直接覆盖会用当前草稿替换整个磁盘文件，且无法恢复。",
+          "buttons": [
+            {
+              "text": "载入最新内容",
+              "disabled": false,
+              "variant": "btn-secondary btn-sm",
+              "box": {
+                "x": 636,
+                "y": 398,
+                "right": 732,
+                "bottom": 434,
+                "width": 96,
+                "height": 36,
+                "scrollWidth": 94,
+                "clientWidth": 94
+              }
+            },
+            {
+              "text": "覆盖并保存",
+              "disabled": false,
+              "variant": "btn-danger btn-sm",
+              "box": {
+                "x": 740,
+                "y": 398,
+                "right": 823,
+                "bottom": 434,
+                "width": 84,
+                "height": 36,
+                "scrollWidth": 82,
+                "clientWidth": 82
+              }
+            }
+          ],
+          "box": {
+            "x": 595,
+            "y": 307,
+            "right": 1381,
+            "bottom": 447,
+            "width": 786,
+            "height": 140,
+            "scrollWidth": 784,
+            "clientWidth": 784
+          }
+        },
+        "headerActions": [
+          {
+            "label": "下载",
+            "disabled": false
+          },
+          {
+            "label": "保存",
+            "disabled": true
+          },
+          {
+            "label": "重命名或移动文件",
+            "disabled": true
+          },
+          {
+            "label": "删除文件",
+            "disabled": true
+          }
+        ],
+        "focus": {
+          "tag": "DIV",
+          "insideConflict": true,
+          "insideModal": false,
+          "isBody": false,
+          "label": "文件在磁盘上已变化，本次保存未写入"
+        }
+      },
+      "desktopReloadConfirm": {
+        "path": "/data v426-qa/save.txt",
+        "value": "我的未保存草稿-D\n不要静默覆盖磁盘\n",
+        "hasTextarea": true,
+        "readOnly": false,
+        "pill": "未保存",
+        "notice": null,
+        "fileError": null,
+        "view": {
+          "innerWidth": 1440,
+          "innerHeight": 900,
+          "docScrollWidth": 1440,
+          "bodyScrollWidth": 1440
+        },
+        "newInput": null,
+        "newContent": null,
+        "conflict": {
+          "role": "alert",
+          "tabIndex": -1,
+          "title": "文件在磁盘上已变化，本次保存未写入",
+          "message": "文件在你打开后已被其他操作修改，本次保存未写入。请重新载入最新内容后再决定。",
+          "help": "本地草稿仍保留在编辑器中。可以先载入最新内容查看变化；直接覆盖会用当前草稿替换整个磁盘文件，且无法恢复。",
+          "buttons": [
+            {
+              "text": "载入最新内容",
+              "disabled": false,
+              "variant": "btn-secondary btn-sm",
+              "box": {
+                "x": 636,
+                "y": 398,
+                "right": 732,
+                "bottom": 434,
+                "width": 96,
+                "height": 36,
+                "scrollWidth": 94,
+                "clientWidth": 94
+              }
+            },
+            {
+              "text": "覆盖并保存",
+              "disabled": false,
+              "variant": "btn-danger btn-sm",
+              "box": {
+                "x": 740,
+                "y": 398,
+                "right": 823,
+                "bottom": 434,
+                "width": 84,
+                "height": 36,
+                "scrollWidth": 82,
+                "clientWidth": 82
+              }
+            }
+          ],
+          "box": {
+            "x": 595,
+            "y": 307,
+            "right": 1381,
+            "bottom": 447,
+            "width": 786,
+            "height": 140,
+            "scrollWidth": 784,
+            "clientWidth": 784
+          }
+        },
+        "modal": {
+          "title": "载入最新内容并丢弃本地草稿？",
+          "text": "载入最新内容并丢弃本地草稿？\n将重新读取 v426-qa/save.txt 的最新内容并替换编辑器里尚未保存的草稿。这些本地修改会丢失，且无法恢复。\n取消\n放弃草稿并载入",
+          "error": null,
+          "buttons": [
+            {
+              "text": "取消",
+              "disabled": false,
+              "variant": "btn-secondary btn-md",
+              "box": {
+                "x": 744,
+                "y": 499,
+                "right": 802,
+                "bottom": 536,
+                "width": 57,
+                "height": 37,
+                "scrollWidth": 55,
+                "clientWidth": 55
+              }
+            },
+            {
+              "text": "放弃草稿并载入",
+              "disabled": false,
+              "variant": "btn-danger btn-md",
+              "box": {
+                "x": 810,
+                "y": 499,
+                "right": 931,
+                "bottom": 536,
+                "width": 121,
+                "height": 37,
+                "scrollWidth": 119,
+                "clientWidth": 119
+              }
+            }
+          ],
+          "box": {
+            "x": 485,
+            "y": 346,
+            "right": 955,
+            "bottom": 554,
+            "width": 470,
+            "height": 208,
+            "scrollWidth": 468,
+            "clientWidth": 468
+          },
+          "body": {
+            "x": 486,
+            "y": 413,
+            "right": 954,
+            "bottom": 485,
+            "width": 468,
+            "height": 72,
+            "scrollWidth": 468,
+            "clientWidth": 468
+          }
+        },
+        "headerActions": [
+          {
+            "label": "下载",
+            "disabled": false
+          },
+          {
+            "label": "保存",
+            "disabled": true
+          },
+          {
+            "label": "重命名或移动文件",
+            "disabled": true
+          },
+          {
+            "label": "删除文件",
+            "disabled": true
+          }
+        ],
+        "focus": {
+          "tag": "BUTTON",
+          "insideConflict": false,
+          "insideModal": true,
+          "isBody": false,
+          "label": "取消"
+        }
+      },
+      "desktopAfterReload": {
+        "path": "/data v426-qa/save.txt",
+        "value": "磁盘修订-B\nline-B\n",
+        "pill": "已保存",
+        "headerActions": [
+          {
+            "label": "下载",
+            "disabled": false
+          },
+          {
+            "label": "保存",
+            "disabled": true
+          },
+          {
+            "label": "重命名或移动文件",
+            "disabled": false
+          },
+          {
+            "label": "删除文件",
+            "disabled": false
+          }
+        ],
+        "focus": {
+          "tag": "BODY",
+          "insideConflict": false,
+          "insideModal": false,
+          "isBody": true,
+          "label": "YangCloud"
+        }
+      },
+      "desktopOverwriteConfirm": {
+        "path": "/data v426-qa/overwrite.txt",
+        "value": "本地草稿-覆盖-omega\n用户明确允许覆盖\n",
+        "hasTextarea": true,
+        "readOnly": false,
+        "pill": "未保存",
+        "notice": null,
+        "fileError": null,
+        "view": {
+          "innerWidth": 1440,
+          "innerHeight": 900,
+          "docScrollWidth": 1440,
+          "bodyScrollWidth": 1440
+        },
+        "newInput": null,
+        "newContent": null,
+        "conflict": {
+          "role": "alert",
+          "tabIndex": -1,
+          "title": "文件在磁盘上已变化，本次保存未写入",
+          "message": "文件在你打开后已被其他操作修改，本次保存未写入。请重新载入最新内容后再决定。",
+          "help": "本地草稿仍保留在编辑器中。可以先载入最新内容查看变化；直接覆盖会用当前草稿替换整个磁盘文件，且无法恢复。",
+          "buttons": [
+            {
+              "text": "载入最新内容",
+              "disabled": false,
+              "variant": "btn-secondary btn-sm",
+              "box": {
+                "x": 636,
+                "y": 398,
+                "right": 732,
+                "bottom": 434,
+                "width": 96,
+                "height": 36,
+                "scrollWidth": 94,
+                "clientWidth": 94
+              }
+            },
+            {
+              "text": "覆盖并保存",
+              "disabled": false,
+              "variant": "btn-danger btn-sm",
+              "box": {
+                "x": 740,
+                "y": 398,
+                "right": 823,
+                "bottom": 434,
+                "width": 84,
+                "height": 36,
+                "scrollWidth": 82,
+                "clientWidth": 82
+              }
+            }
+          ],
+          "box": {
+            "x": 595,
+            "y": 307,
+            "right": 1381,
+            "bottom": 447,
+            "width": 786,
+            "height": 140,
+            "scrollWidth": 784,
+            "clientWidth": 784
+          }
+        },
+        "modal": {
+          "title": "覆盖磁盘上的最新内容？",
+          "text": "覆盖磁盘上的最新内容？\n会用编辑器里的当前草稿完整替换 v426-qa/overwrite.txt 的最新版本。其他操作在这段时间写入的内容将被覆盖，且无法恢复。\n取消\n覆盖并保存",
+          "error": null,
+          "buttons": [
+            {
+              "text": "取消",
+              "disabled": false,
+              "variant": "btn-secondary btn-md",
+              "box": {
+                "x": 770,
+                "y": 499,
+                "right": 827,
+                "bottom": 536,
+                "width": 57,
+                "height": 37,
+                "scrollWidth": 55,
+                "clientWidth": 55
+              }
+            },
+            {
+              "text": "覆盖并保存",
+              "disabled": false,
+              "variant": "btn-danger btn-md",
+              "box": {
+                "x": 835,
+                "y": 499,
+                "right": 931,
+                "bottom": 536,
+                "width": 96,
+                "height": 37,
+                "scrollWidth": 94,
+                "clientWidth": 94
+              }
+            }
+          ],
+          "box": {
+            "x": 485,
+            "y": 346,
+            "right": 955,
+            "bottom": 554,
+            "width": 470,
+            "height": 208,
+            "scrollWidth": 468,
+            "clientWidth": 468
+          },
+          "body": {
+            "x": 486,
+            "y": 413,
+            "right": 954,
+            "bottom": 485,
+            "width": 468,
+            "height": 72,
+            "scrollWidth": 468,
+            "clientWidth": 468
+          }
+        },
+        "headerActions": [
+          {
+            "label": "下载",
+            "disabled": false
+          },
+          {
+            "label": "保存",
+            "disabled": true
+          },
+          {
+            "label": "重命名或移动文件",
+            "disabled": true
+          },
+          {
+            "label": "删除文件",
+            "disabled": true
+          }
+        ],
+        "focus": {
+          "tag": "BUTTON",
+          "insideConflict": false,
+          "insideModal": true,
+          "isBody": false,
+          "label": "取消"
+        }
+      },
+      "desktopAfterOverwrite": {
+        "value": "本地草稿-覆盖-omega\n用户明确允许覆盖\n",
+        "pill": "已保存",
+        "focus": {
+          "tag": "BODY",
+          "insideConflict": false,
+          "insideModal": false,
+          "isBody": true,
+          "label": "YangCloud"
+        }
+      },
+      "desktopDeleteConflict": {
+        "path": "/data v426-qa/delete.txt",
+        "value": "删除原稿-delta\n",
+        "hasTextarea": true,
+        "readOnly": false,
+        "pill": "已保存",
+        "notice": null,
+        "fileError": null,
+        "view": {
+          "innerWidth": 1440,
+          "innerHeight": 900,
+          "docScrollWidth": 1440,
+          "bodyScrollWidth": 1440
+        },
+        "newInput": null,
+        "newContent": null,
+        "conflict": {
+          "role": "alert",
+          "tabIndex": -1,
+          "title": "文件在磁盘上已变化，本次删除未执行",
+          "message": "文件在你打开后已被其他操作修改，本次删除未执行。请重新载入最新内容后再决定。",
+          "help": "磁盘上的新内容没有受到影响。载入最新内容后可以重新查看或删除；如果编辑器里还有未保存的草稿，载入前会先征得你的确认。",
+          "buttons": [
+            {
+              "text": "载入最新内容",
+              "disabled": false,
+              "variant": "btn-secondary btn-sm",
+              "box": {
+                "x": 636,
+                "y": 398,
+                "right": 732,
+                "bottom": 434,
+                "width": 96,
+                "height": 36,
+                "scrollWidth": 94,
+                "clientWidth": 94
+              }
+            }
+          ],
+          "box": {
+            "x": 595,
+            "y": 307,
+            "right": 1381,
+            "bottom": 447,
+            "width": 786,
+            "height": 140,
+            "scrollWidth": 784,
+            "clientWidth": 784
+          }
+        },
+        "headerActions": [
+          {
+            "label": "下载",
+            "disabled": false
+          },
+          {
+            "label": "保存",
+            "disabled": true
+          },
+          {
+            "label": "重命名或移动文件",
+            "disabled": true
+          },
+          {
+            "label": "删除文件",
+            "disabled": true
+          }
+        ],
+        "focus": {
+          "tag": "DIV",
+          "insideConflict": true,
+          "insideModal": false,
+          "isBody": false,
+          "label": "文件在磁盘上已变化，本次删除未执行"
+        }
+      },
+      "mobileConflict": {
+        "path": "/data v426-qa/mobile.txt",
+        "value": "手机端未保存草稿\n不要丢失\n",
+        "hasTextarea": true,
+        "readOnly": false,
+        "pill": "未保存",
+        "notice": null,
+        "fileError": null,
+        "view": {
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "docScrollWidth": 390,
+          "bodyScrollWidth": 390
+        },
+        "newInput": null,
+        "newContent": null,
+        "conflict": {
+          "role": "alert",
+          "tabIndex": -1,
+          "title": "文件在磁盘上已变化，本次保存未写入",
+          "message": "文件在你打开后已被其他操作修改，本次保存未写入。请重新载入最新内容后再决定。",
+          "help": "本地草稿仍保留在编辑器中。可以先载入最新内容查看变化；直接覆盖会用当前草稿替换整个磁盘文件，且无法恢复。",
+          "buttons": [
+            {
+              "text": "载入最新内容",
+              "disabled": false,
+              "variant": "btn-secondary btn-sm",
+              "box": {
+                "x": 68,
+                "y": 643,
+                "right": 349,
+                "bottom": 687,
+                "width": 281,
+                "height": 44,
+                "scrollWidth": 279,
+                "clientWidth": 279
+              }
+            },
+            {
+              "text": "覆盖并保存",
+              "disabled": false,
+              "variant": "btn-danger btn-sm",
+              "box": {
+                "x": 68,
+                "y": 695,
+                "right": 349,
+                "bottom": 739,
+                "width": 281,
+                "height": 44,
+                "scrollWidth": 279,
+                "clientWidth": 279
+              }
+            }
+          ],
+          "box": {
+            "x": 27,
+            "y": 495,
+            "right": 363,
+            "bottom": 752,
+            "width": 336,
+            "height": 257,
+            "scrollWidth": 334,
+            "clientWidth": 334
+          }
+        },
+        "headerActions": [
+          {
+            "label": "下载",
+            "disabled": false
+          },
+          {
+            "label": "保存",
+            "disabled": true
+          },
+          {
+            "label": "重命名或移动文件",
+            "disabled": true
+          },
+          {
+            "label": "删除文件",
+            "disabled": true
+          }
+        ],
+        "focus": {
+          "tag": "DIV",
+          "insideConflict": true,
+          "insideModal": false,
+          "isBody": false,
+          "label": "文件在磁盘上已变化，本次保存未写入"
+        }
+      },
+      "mobileReloadConfirm": {
+        "path": "/data v426-qa/mobile.txt",
+        "value": "手机端未保存草稿\n不要丢失\n",
+        "hasTextarea": true,
+        "readOnly": false,
+        "pill": "未保存",
+        "notice": null,
+        "fileError": null,
+        "view": {
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "docScrollWidth": 390,
+          "bodyScrollWidth": 390
+        },
+        "newInput": null,
+        "newContent": null,
+        "conflict": {
+          "role": "alert",
+          "tabIndex": -1,
+          "title": "文件在磁盘上已变化，本次保存未写入",
+          "message": "文件在你打开后已被其他操作修改，本次保存未写入。请重新载入最新内容后再决定。",
+          "help": "本地草稿仍保留在编辑器中。可以先载入最新内容查看变化；直接覆盖会用当前草稿替换整个磁盘文件，且无法恢复。",
+          "buttons": [
+            {
+              "text": "载入最新内容",
+              "disabled": false,
+              "variant": "btn-secondary btn-sm",
+              "box": {
+                "x": 68,
+                "y": 400,
+                "right": 349,
+                "bottom": 444,
+                "width": 281,
+                "height": 44,
+                "scrollWidth": 279,
+                "clientWidth": 279
+              }
+            },
+            {
+              "text": "覆盖并保存",
+              "disabled": false,
+              "variant": "btn-danger btn-sm",
+              "box": {
+                "x": 68,
+                "y": 452,
+                "right": 349,
+                "bottom": 496,
+                "width": 281,
+                "height": 44,
+                "scrollWidth": 279,
+                "clientWidth": 279
+              }
+            }
+          ],
+          "box": {
+            "x": 27,
+            "y": 252,
+            "right": 363,
+            "bottom": 509,
+            "width": 336,
+            "height": 257,
+            "scrollWidth": 334,
+            "clientWidth": 334
+          }
+        },
+        "modal": {
+          "title": "载入最新内容并丢弃本地草稿？",
+          "text": "载入最新内容并丢弃本地草稿？\n将重新读取 v426-qa/mobile.txt 的最新内容并替换编辑器里尚未保存的草稿。这些本地修改会丢失，且无法恢复。\n取消\n放弃草稿并载入",
+          "error": null,
+          "buttons": [
+            {
+              "text": "取消",
+              "disabled": false,
+              "variant": "btn-secondary btn-md",
+              "box": {
+                "x": 172,
+                "y": 476,
+                "right": 230,
+                "bottom": 520,
+                "width": 57,
+                "height": 44,
+                "scrollWidth": 55,
+                "clientWidth": 55
+              }
+            },
+            {
+              "text": "放弃草稿并载入",
+              "disabled": false,
+              "variant": "btn-danger btn-md",
+              "box": {
+                "x": 238,
+                "y": 476,
+                "right": 359,
+                "bottom": 520,
+                "width": 121,
+                "height": 44,
+                "scrollWidth": 119,
+                "clientWidth": 119
+              }
+            }
+          ],
+          "box": {
+            "x": 12,
+            "y": 308,
+            "right": 378,
+            "bottom": 536,
+            "width": 366,
+            "height": 227,
+            "scrollWidth": 364,
+            "clientWidth": 364
+          },
+          "body": {
+            "x": 13,
+            "y": 371,
+            "right": 377,
+            "bottom": 463,
+            "width": 364,
+            "height": 91,
+            "scrollWidth": 364,
+            "clientWidth": 364
+          }
+        },
+        "headerActions": [
+          {
+            "label": "下载",
+            "disabled": false
+          },
+          {
+            "label": "保存",
+            "disabled": true
+          },
+          {
+            "label": "重命名或移动文件",
+            "disabled": true
+          },
+          {
+            "label": "删除文件",
+            "disabled": true
+          }
+        ],
+        "focus": {
+          "tag": "BUTTON",
+          "insideConflict": false,
+          "insideModal": true,
+          "isBody": false,
+          "label": "取消"
+        }
+      },
+      "mobileResolved": {
+        "value": "手机端磁盘更新-mobile-1\n（必须保留到用户确认）\n",
+        "pill": "已保存",
+        "view": {
+          "innerWidth": 390,
+          "innerHeight": 844,
+          "docScrollWidth": 390,
+          "bodyScrollWidth": 390
+        },
+        "focus": {
+          "tag": "BODY",
+          "insideConflict": false,
+          "insideModal": false,
+          "isBody": true,
+          "label": "工作区"
+        }
+      }
+    },
+    "fixtureStarts": [
+      {
+        "path": "v426-qa/save.txt",
+        "bytes": 26,
+        "sha256": "28ebaf21fb0dbd2881f5b83252559a9d6196d55de90f979a471bee8da642e504"
+      },
+      {
+        "path": "v426-qa/refresh.txt",
+        "bytes": 18,
+        "sha256": "db73b3c1a3bd6054b85263e77dd949f43597ddca0bdf4a230ddb54ad3ee4a032"
+      },
+      {
+        "path": "v426-qa/overwrite.txt",
+        "bytes": 19,
+        "sha256": "f8dcd3f6f9131631d0000b8c5c8b05f7122532e60257fb52a5ad2b5ec8f52a40"
+      },
+      {
+        "path": "v426-qa/delete.txt",
+        "bytes": 19,
+        "sha256": "3d1c2dafafc2036e5defc1e68108308ead64615b9f961ddefa3a3bd1c307dce7"
+      },
+      {
+        "path": "v426-qa/mobile.txt",
+        "bytes": 22,
+        "sha256": "ca85f56d0546a830ab8e9f90563e8518ed14a0b4d11f208e74765d9114d29a5a"
+      }
+    ],
+    "finalFiles": [
+      {
+        "path": "v426-qa/create-guard.txt",
+        "bytes": 49,
+        "sha256": "9fd4c77e8dec7c1e8fe88d45d42353a07a34e89d1acc1e1b3200b68134927c40",
+        "matches": true
+      },
+      {
+        "path": "v426-qa/new-created.txt",
+        "bytes": 48,
+        "sha256": "e83201a7fe367067ba5f7b4d02a5b43b140ab8d96c3d98696193dd9f721fa9ff",
+        "matches": true
+      },
+      {
+        "path": "v426-qa/refresh.txt",
+        "bytes": 45,
+        "sha256": "d8481798eff9bb0e8fde4506798940b381818b694c40ae4518f3afc413b111a6",
+        "matches": true
+      },
+      {
+        "path": "v426-qa/save.txt",
+        "bytes": 22,
+        "sha256": "046abe82b8881daa12a6c747e2047a2742d2b2fd454d835f874da7aec6831673",
+        "matches": true
+      },
+      {
+        "path": "v426-qa/overwrite.txt",
+        "bytes": 51,
+        "sha256": "c7228d19d00b02b8ba8270a7c6b411a0323da8390fb72dd1fea490ee7439c745",
+        "matches": true
+      },
+      {
+        "path": "v426-qa/mobile.txt",
+        "bytes": 65,
+        "sha256": "d5d7ac0fde5245dfa8f9b504cf45518f996ab73a675edd5a60f5fe22dec23b5d",
+        "matches": true
+      }
+    ],
+    "expectedNetworkLogs": 5,
+    "unexpectedBrowserErrors": []
+  },
+  "axe": {
+    "new.desktop.conflict": {
+      "passingRules": 31,
+      "incompleteRules": 1,
+      "incompleteRuleIds": [
+        "color-contrast"
+      ],
+      "inapplicableRules": 58,
+      "automatedViolations": 0
+    },
+    "refresh.desktop.confirm": {
+      "passingRules": 28,
+      "incompleteRules": 1,
+      "incompleteRuleIds": [
+        "color-contrast"
+      ],
+      "inapplicableRules": 61,
+      "automatedViolations": 0
+    },
+    "save.desktop.conflict": {
+      "passingRules": 39,
+      "incompleteRules": 1,
+      "incompleteRuleIds": [
+        "color-contrast"
+      ],
+      "inapplicableRules": 50,
+      "automatedViolations": 0
+    },
+    "reload.desktop.confirm": {
+      "passingRules": 28,
+      "incompleteRules": 1,
+      "incompleteRuleIds": [
+        "color-contrast"
+      ],
+      "inapplicableRules": 61,
+      "automatedViolations": 0
+    },
+    "overwrite.desktop.confirm": {
+      "passingRules": 28,
+      "incompleteRules": 1,
+      "incompleteRuleIds": [
+        "color-contrast"
+      ],
+      "inapplicableRules": 61,
+      "automatedViolations": 0
+    },
+    "delete.desktop.conflict": {
+      "passingRules": 39,
+      "incompleteRules": 1,
+      "incompleteRuleIds": [
+        "color-contrast"
+      ],
+      "inapplicableRules": 50,
+      "automatedViolations": 0
+    },
+    "save.mobile.conflict": {
+      "passingRules": 39,
+      "incompleteRules": 0,
+      "incompleteRuleIds": [],
+      "inapplicableRules": 50,
+      "automatedViolations": 0
+    },
+    "reload.mobile.confirm": {
+      "passingRules": 28,
+      "incompleteRules": 1,
+      "incompleteRuleIds": [
+        "color-contrast"
+      ],
+      "inapplicableRules": 61,
+      "automatedViolations": 0
+    }
+  },
+  "limitations": [
+    "仅真实 Chrome 159 上的一轮本机 1440×900 与 390×844 交互，不是全浏览器矩阵或 WCAG 认证。",
+    "axe 的 color-contrast incomplete 规则未被计作通过；修改保存/恢复后焦点会因被聚焦的横幅或按钮被移除而落到 body，未单独验证恢复成功后的焦点移交。",
+    "乐观修订校验是应用层全文件 SHA-256 检查，不是跨进程文件锁；显式「覆盖并保存」按用户确认写入刚重新读取的最新版本，确认与写入之间仍存在很短竞态窗口。"
+  ],
+  "screenshots": [
+    {
+      "file": "v4.26.0-concurrency-desktop-new-conflict.png",
+      "bytes": 187215,
+      "archived": true
+    },
+    {
+      "file": "v4.26.0-concurrency-desktop-refresh-confirm.png",
+      "bytes": 191400,
+      "archived": true
+    },
+    {
+      "file": "v4.26.0-concurrency-desktop-save-conflict.png",
+      "bytes": 168225,
+      "archived": true
+    },
+    {
+      "file": "v4.26.0-concurrency-desktop-reload-confirm.png",
+      "bytes": 204560,
+      "archived": true
+    },
+    {
+      "file": "v4.26.0-concurrency-desktop-overwrite-confirm.png",
+      "bytes": 204393,
+      "archived": true
+    },
+    {
+      "file": "v4.26.0-concurrency-desktop-delete-conflict.png",
+      "bytes": 163840,
+      "archived": true
+    },
+    {
+      "file": "v4.26.0-concurrency-mobile-save-conflict.png",
+      "bytes": 67980,
+      "archived": true
+    },
+    {
+      "file": "v4.26.0-concurrency-mobile-reload-confirm.png",
+      "bytes": 69375,
+      "archived": true
+    },
+    {
+      "file": "v4.26.0-concurrency-mobile-resolved.png",
+      "bytes": 43171,
+      "archived": true
+    }
+  ]
+}

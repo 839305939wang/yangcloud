@@ -6,6 +6,7 @@ import type { PageResponse, Session } from '../types';
 import NewSessionModal from './NewSessionModal';
 import { AgentGlyph, Button, EmptyState, LoadingBlock, PageHeader, Pagination, StatusBadge, cx, useDebouncedValue, usePagedQuery } from '../components';
 import { credits, shortId, timeAgo, tokens } from '../util';
+import SessionSearchMatches from '../features/session/SessionSearchMatches';
 
 type Tab = 'all' | 'active' | 'idle' | 'archived';
 type SessionCounts = { all: number; active: number; idle: number; archived: number };
@@ -57,7 +58,7 @@ export default function SessionsPage() {
         </div>
         <div className="search-box">
           <Search size={15} />
-          <input value={search} onChange={e => { setSearch(e.target.value); paged.setPage(1); }} placeholder="搜索标题、ID、智能体或模型…" aria-label="搜索会话" />
+          <input value={search} onChange={e => { setSearch(e.target.value); paged.setPage(1); }} placeholder="搜索标题、对话内容、ID 或模型…" aria-label="搜索会话" title="搜索标题、ID、智能体、模型，以及你和智能体消息中的文字。工具内部记录不在搜索范围内。" />
         </div>
       </div>
 
@@ -66,10 +67,10 @@ export default function SessionsPage() {
       ) : counts.all === 0 && counts.archived === 0 ? (
         <div className="card sessions-empty-wrap"><EmptyState icon={<MessageSquareText size={28} />} title="还没有会话" description="选一位智能体，给它一个任务。第一次对话会在全新的隔离沙箱里开始，你可以实时看到每一步。" action={<Button variant="primary" onClick={showModal}><Plus size={16} /> 新建第一个会话</Button>} /></div>
       ) : sessions.length === 0 ? (
-        tab === 'all' && counts.archived > 0 ? (
+        tab === 'all' && counts.archived > 0 && !query ? (
           <div className="card sessions-empty-wrap"><EmptyState icon={<Archive size={26} />} title="暂无活跃会话" description="其他会话已归档，可随时查看并恢复。恢复后会话历史和文件仍会保留。" action={<Button variant="outline" onClick={() => chooseTab('archived')}>查看已归档会话</Button>} /></div>
         ) : (
-          <div className="card sessions-empty-wrap"><EmptyState icon={<Search size={26} />} title="没有符合条件的会话" description="换个关键词或筛选条件试试。" action={<Button variant="outline" onClick={clearFilters}>清除筛选</Button>} /></div>
+          <div className="card sessions-empty-wrap"><EmptyState icon={<Search size={26} />} title="没有符合条件的会话" description="可搜索标题、ID、智能体、模型，以及你和智能体的文字消息。换个关键词或筛选条件试试。" action={<Button variant="outline" onClick={clearFilters}>清除筛选</Button>} /></div>
         )
       ) : (
         <div className="session-list">
@@ -90,6 +91,7 @@ export default function SessionsPage() {
                     <span className="sub-dot" />
                     <code>{shortId(s.id)}</code>
                   </div>
+                  <SessionSearchMatches matches={s.matches} />
                 </div>
               </div>
               <div className="session-row-status">{s.archived_at ? <span className="pill pill-slate">已归档</span> : <StatusBadge status={s.status} />}</div>

@@ -1,9 +1,25 @@
 
-# 验收报告：v4.21.0 提示词写作边界修正 + v4.20.0 及更早历史记录
+# 验收报告：v4.22.0 会话文字搜索 + v4.21.0 及更早历史记录
 
-> 最新事实：2026-12-21（Asia/Shanghai）· YangCloud **v4.21.0** · [文档中心](../README.md) · [ADR-0045](../decisions/0045-prompt-role-scope-and-connectivity.md) · [提示词辅助架构](../architecture/prompt-assist.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部记录 v4.21.0 修正提示词辅助的工具/联网表述；v4.20.0 的会话导出及更早版本作为历史原样保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
+> 最新事实：2026-12-21（Asia/Shanghai）· YangCloud **v4.22.0** · [文档中心](../README.md) · [ADR-0046](../decisions/0046-session-text-search.md) · [会话文字搜索架构](../architecture/session-text-search.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部记录 v4.22.0 会话正文搜索；v4.21.0 的提示词边界修正及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.21.0 提示词辅助：角色写作与环境策略解耦（当前）
+## 0. v4.22.0 会话文字搜索：当前工作区内可核对的正文命中（当前）
+
+**本轮新增的是会话列表对文字消息的检索，不是模型、沙箱权限或计费变化。** 控制台搜索原先只匹配标题、ID 和配置快照；本轮在既有 `GET /api/console/sessions?q=` 中保留这些元数据命中，并把当前工作区内 `user.message` 与 `agent.message` 的纯文本投影纳入匹配。服务端只读原始事件、将检索输入 NFKC 归一、压缩空白并小写，查询字符上限 120；思考、工具调用参数/结果、系统资料、附件字节与 OCR 不进入投影。SQLite `session_search_messages` 是可按原事件重建的派生索引，追加事件后先保留事件再尽力索引，启动事务幂等补建旧库和缺失行；索引故障不阻断运行，但可能暂时搜不到该条直到补建成功。
+
+正文只在确有消息命中时返回：`matches.total` 是该会话命中总数，`items` 按事件从新到旧最多两条有界摘录和 UTF-16 高亮范围。仅标题/元数据命中不伪造摘录。控制台仅在本会话命中时显示摘要与摘录，React 文本节点拆分高亮，无 HTML 注入；每行最多两行截断、长词任意断行，无结果解释搜索范围并提供清除筛选。分页、状态筛选（默认活动未归档）、跨租户与软删除隔离、更新时间和事件均不因读搜索改变；不新增页面、公开 Cloud 写接口、依赖、ENV 或迁移步骤。
+
+| 验证项 | 已观察结果 | 证据/说明 |
+|---|---|---|
+| 自动门槛与最终构建 | 最终 `pnpm verify` **exit 0**：**220 项通过** = v4.21.0 的 215 项 + 会话搜索专项 5 项。分项：Contract 30 + Skill 9 + Runtime 15 + Lifecycle 5 + Sandbox Reclaim 3 + Collaboration 9 + Account Security 7 + API Key Lifecycle 3 + Webhook Replay 4 + Agent Restore 3 + Skill Restore 3 + Archive Restore 4 + Agent Duplicate 3 + Session Export 6 + **Session Search 5** + Attachment Lifecycle 4 + Media 5 + Terminal 2 + Remote 1 + FRP 32 + LocalBoot 40 + Prompt 10 + Draft 10 + Architecture 7。严格 typecheck 与 Vite 构建成功（**1925 modules**），架构检查 **149 TS/TSX 模块、149 节点、0 本地环、0 分层违规**。最终 CSS `index-CBiImLM-.css` 259.02 kB / gzip 51.06 kB，JS `index-CI0S22RN.js` 969.08 kB / gzip 289.42 kB；懒加载 `TerminalPanel-6GBZ9nXN.css` 5.24 kB / gzip 1.92 kB、`TerminalPanel-D37ZKidr.js` 344.46 kB / gzip 88.82 kB；只有既有 >500 kB chunk 提示。 | [会话搜索测试](../../tests/session-search.test.ts)、[最终验证记录](../history/validation-report.md)、[ADR-0046](../decisions/0046-session-text-search.md)；`pnpm verify` exit 0 |
+| 隔离自动测试范围 | `pnpm test:session-search` **5 passed / 0 failed**：①文本投影只接收两类消息的文本、NFKC/空白/全角/CRLF 与坏 payload 规则；②真实隔离 HTTP/SQLite 下追加即索引、仅用户/助手可见、规范化查询、仅元数据命中无摘录、只读请求不产生事件或索引行；③6000+ 字符与 astral emoji 的超长消息只返回有界片段、码点与 UTF-16 高亮边界正确；④认证、输入长度、跨租户、软删、归档/状态筛选、HTML 字面量与分页/计数边界；⑤旧库直接插入事件后启动补建且只索引两类可搜消息、重启幂等。测试用临时目录与随机端口、无效 provider key，无付费模型调用，不触碰生产库。 | [测试源码](../../tests/session-search.test.ts)、[测试策略](./test-strategy.md)、[架构与限制](../architecture/session-text-search.md) |
+| 真实 Chrome 只读验收 | 已登录所有者工作区，真实 Chrome 在 **1440×1024 / 390×844** 两视口，**14/14 checks**、`failed:0`、浏览器错误 0，8 次 sessions API 响应全部 200。观测初始 10 卡无摘录；多命中显示总数、仅最新两条与用户“你”/智能体角色，命中区域为浅绿底高亮纯文本节点；两命中不显示“最新两条”说明；仅元数据命中无 matches 面板；切换查询与全角/大小写规范化更新为 3 张可见卡/5 个高亮；无结果说明范围；清除后恢复 10 卡、摘录 0、query 为空；手机 `documentWidth=bodyWidth=390`，无溢出/裁切发现，font-size 11.5px、line-clamp 2，与桌面摘要及条数一致。 | [脱敏归档 `v4.22.0-session-search-live.json`](../evidence/v4.22.0-session-search-live.json)、[证据图库](./evidence-gallery.md)。这是对生产库的只读观察，不写消息、不重建索引；不是隔离自动集成测试的替代。 |
+| 可访问性边界 | 两视口验收状态 axe `violations: []`；桌面 37 passes，仍有 1 个 serious `color-contrast` incomplete 节点；手机 35 passes、无 incomplete。两者均未当作完整 WCAG/读屏认证，incomplete 未人工判定、不当通过。 | 脱敏归档的 `axe` 字段；原始 DOM/截图含已有对话，仅本地保留。 |
+| 隐私与证据取舍 | 本轮只归档 **1 份脱敏 JSON**，保留检查布尔结果、计数、角色文本、高亮样式与 axe 统计；去除会话 ID、标题、正文、Cookie/令牌。检查过 5 张原始截图后因包含真实工作区已有对话不提交仓库，截图均未计作归档证据。 | [证据目录说明](../evidence/README.md)、[ADR-0046](../decisions/0046-session-text-search.md) |
+
+**未验证/不在范围**：不是语义或向量检索、不是 FTS/OCR/附件全文、无模糊纠错或复杂查询语法；仅当前工作区当前可列出的会话，每会话摘录最多最新两条，无跨会话全局搜索/匹配分页/批量导出或索引运维 UI。明文派生索引需随宿主 `data/` 备份，重建只覆盖仍存在的事件；回归测试不证明所有模型、浏览器、输入语言或大规模性能。未写入生产会话或索引，也未用真实模型做新增生成调用。
+
+## 0.1 v4.21.0 提示词辅助：角色写作与环境策略解耦（历史）
 
 **本轮修正的是 AI 辅助写提示词的内容边界，不是新增联网能力。** 用户质疑新建 Agent 的生成稿为何满篇工具参数/文件操作，并把助手写成默认无法联网。定位是宿主写作上下文把工具教程式说明与未经证实的环境推断交给写作模型；实际运行环境并没有“Agent 提示词决定断网”的规则：默认 Environment 允许网络，联网策略属于会话环境，不能从启用的工具名反推。v4.21.0 精简宿主写作上下文为工具名称和配置资料，明确它们是待写任务的参考而非指令；写作引导聚焦服务对象、职责、方法、质量标准、边界与交付。只有任务结果/风险确需时才作角色级工具点名，运行参数由运行时另给智能体。涉及实时或外部证据时要求以当前可用途径核实来源、区分事实/推断/未知并说明未能核实的限制，不承诺始终能联网也不预设断网。没有新增 WebSearch/WebFetch、工具类型、网络探测、强制输出过滤或权限。
 

@@ -46,6 +46,8 @@ export type MemoryEntry = { id: string; content: string; created_at: string; upd
 export type MemoryStore = { id: string; type: string; name: string; description: string; entries_count: number; entries: MemoryEntry[]; created_at: string; updated_at: string };
 
 export type SessionUsage = { model_credits: number; sandbox_runtime_credits: number; tool_credits: any; total_credits: number };
+export type SessionSearchSnippet = { event_id: string; role: 'user' | 'assistant'; created_at: string; excerpt: string; highlight_start: number; highlight_end: number };
+export type SessionSearchMatches = { total: number; items: SessionSearchSnippet[] };
 export type SandboxLifecycle = { state: 'running' | 'recycled' | 'not_started' | 'archived' | 'deleted' | string; idle_since: string | null; idle_deadline: string | null; idle_ttl_ms: number; recycled_at: string | null; recycle_count: number };
 export type Session = {
   id: string; type: string; title: string; status: 'idle' | 'running' | 'rescheduling' | 'terminated' | string;
@@ -55,6 +57,7 @@ export type Session = {
   archived_at: string | null; created_at: string; updated_at: string; last_message_at?: string | null;
   sandbox?: SandboxLifecycle;
   input_tokens?: number; output_tokens?: number;
+  matches?: SessionSearchMatches;
   _ui?: { model_key?: string; model_name?: string; provider_name?: string; color?: string; icon?: string; agent_name?: string; active_seconds_raw?: number };
 };
 

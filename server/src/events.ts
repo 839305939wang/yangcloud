@@ -2,6 +2,7 @@ import { EventEmitter } from 'node:events';
 import crypto from 'node:crypto';
 import { all, get, run, db } from './db.ts';
 import { now } from './util.ts';
+import { indexSearchableMessage } from './session-search.ts';
 
 export class Bus { private e = new EventEmitter(); constructor() { this.e.setMaxListeners(0); } on(ev: string, fn: (...a: any[]) => void) { this.e.on(ev, fn); return () => this.e.off(ev, fn); } emit(ev: string, ...args: any[]) { this.e.emit(ev, ...args); } }
 export const bus = new Bus();
@@ -16,11 +17,15 @@ export function appendEvent(sessionId: string, type: string, fields: Record<stri
   const id = opts.id || newEventId();
   const ts = now();
   const processed_at = opts.processed === false ? null : ts;
+  const payload = JSON.stringify(fields);
   run('INSERT INTO events (id, workspace_id, session_id, turn_id, type, payload, created_at) VALUES (?, (SELECT workspace_id FROM sessions WHERE id = ?), ?, ?, ?, ?, ?)',
-    id, sessionId, sessionId, opts.turnId || null, type, JSON.stringify(fields), ts);
+    id, sessionId, sessionId, opts.turnId || null, type, payload, ts);
   const row = get<any>('SELECT seq FROM events WHERE id = ?', id)!;
   const event: PublicEvent = { id, type, ...fields, ...(processed_at ? { processed_at } : {}) };
   const stored = { seq: Number(row.seq), event };
+  // The index is derived data: a failure here must never lose the append-only event.
+  try { indexSearchableMessage({ seq: stored.seq, sessionId, eventId: id, type, payload, createdAt: ts }); }
+  catch (error) { console.warn('[session-search] 无法写入搜索索引，将在下次启动时补建：' + (error instanceof Error ? error.message : String(error))); }
   bus.emit('event:' + sessionId, stored);
   return stored;
 }

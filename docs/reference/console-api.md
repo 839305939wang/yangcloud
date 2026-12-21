@@ -1,6 +1,7 @@
-# 控制台 API 参考（Console API v4.21）
+# 控制台 API 参考（Console API v4.22）
 >
-> **v4.21.0**：控制台提示词辅助改为引导作者写角色与工作规则，不再让模型写工具参数教程或未经核实的联网限制；请求字段、响应、独立账本与控制台读接口不变，见[提示词辅助架构](../architecture/prompt-assist.md)与 [ADR-0045](../decisions/0045-prompt-role-scope-and-connectivity.md)。
+> **v4.22.0**：会话列表 `GET /api/console/sessions?q=` 增加当前工作区消息文字匹配；原元数据搜索保留，响应中的 `matches` 只在有 `user.message` 或 `agent.message` 文本命中时出现。它是同源只读列表字段，不是额外搜索端点、写操作或 Cloud API 契约变更；算法、隔离、字段校验与限制见[会话文字搜索架构](../architecture/session-text-search.md)与 [ADR-0046](../decisions/0046-session-text-search.md)。
+> **v4.21.0（历史）**：控制台提示词辅助改为引导作者写角色与工作规则，不再让模型写工具参数教程或未经核实的联网限制；请求字段、响应、独立账本与控制台读接口不变，见[提示词辅助架构](../architecture/prompt-assist.md)与 [ADR-0045](../decisions/0045-prompt-role-scope-and-connectivity.md)。
 > **v4.20.0（历史）**：新增只读会话导出 `GET /api/console/sessions/:id/export?format=markdown`（默认）或 `format=json`，服务会话页「导出记录」。它是当前工作区的同步下载，不是备份/恢复、不是事件历史接口的替代。原有列表/写接口的分页与权限语义不变，详见第 15 节与[会话导出架构](../architecture/session-export.md)。
 > **v4.19.0（历史）**：控制台版本历史的「恢复为新版本」通过既有同源调用公开 Cloud API `POST /api/v1/cloud/skills/:id/versions/:version/restore`（见 [Skills API §7](api-skills.md)）；本参考不新增控制台路由、角色或密钥读取接口。请求带 `expected_latest_version`，只复制同一工作区技能的非最新版本为新的不可变版本，旧版本和包不变，停用保持；冲突 409 后界面重读卡片与历史。详见[版本恢复架构](../architecture/skill-version-restore.md)。
 
@@ -92,7 +93,7 @@ curl -sS -H "Authorization: Bearer $YANGCLOUD_API_KEY" \
 | `GET /api/console/skills/:id/versions` | 仅分页，无 `q/status` | 先确认技能属于本工作区，否则 404；按版本字符串长度降序、再按版本字符串降序返回，`data` 为版本视图。 |
 | `GET /api/console/memory-stores` | `q` | 名称/描述/ID 匹配；`data` 每项只有 `id,type:"memory_store",name,description,entries_count,created_at,updated_at`，**不含 `entries`**。按更新/创建时间倒序。 |
 | `GET /api/console/memory-stores/:id/entries` | `q` | 本工作区记忆库及其条目；匹配内容，按创建时间、`rowid` 正序；条目 `{id,content,created_at,updated_at}`。要一次取出完整库及其全部条目，请走 Cloud memory store 接口。 |
-| `GET /api/console/sessions` | `status=all\|active\|idle\|archived`、`q` | 默认 `all` 是“未归档的活动会话”，不含 `archived` 与软删除；`active` 是未归档且运行中/重调度中，`idle` 是未归档且空闲，`archived` 是已归档。永远排除 `deleted_at` 非空的记录。匹配标题、ID、嵌套 Agent 快照文本、环境与模型，按更新时间倒序。`counts` 同样区分活动、空闲与归档。 |
+| `GET /api/console/sessions` | `status=all\|active\|idle\|archived`、`q` | 默认 `all` 是“未归档的活动会话”，不含 `archived` 与软删除；`active` 是未归档且运行中/重调度中，`idle` 是未归档且空闲，`archived` 是已归档。永远排除 `deleted_at` 非空的记录。匹配标题、ID、嵌套 Agent 快照文本、环境与模型，或当前工作区用户/助手文字消息中的规范化字面子串（不搜思考、工具调用/结果或图片字节）；按更新时间倒序。`counts` 同样区分活动、空闲与归档，不随 `q` 缩窄；跨租户与软删记录始终不出现。 |
 | `GET /api/console/templates` | `q`、`category` | 返回场景模板 `data`、`pagination`、`categories`、固定模板目录 `version`、`catalog_total`、当前 `total`。`note` 说明模板只创建当前工作区自己的普通 Agent。 |
 
 Agent、环境、技能等序列化字段见对应 Cloud API：[智能体](api-agents.md)、[环境](api-environments.md)、[技能](api-skills.md)、[记忆与文件](api-memory-and-files.md)。控制台会在 `_ui` 等字段中附带颜色、图标、显示名与可用性，它是视图提示，不是额外授权。
@@ -101,6 +102,8 @@ Agent、环境、技能等序列化字段见对应 Cloud API：[智能体](api-a
 curl -sS -b cookies.txt "$BASE/api/console/sessions?status=idle&page=1&page_size=10&q=报告"
 curl -sS -b cookies.txt "$BASE/api/console/memory-stores/<memory_store_id>/entries?page=2&page_size=8"
 ```
+
+会话搜索的 `q` 去掉首尾空白后最多 120 个 Unicode 码点，服务端做 NFKC、空白折叠与小写规范化；只有元数据匹配或正文 `instr` 命中才纳入列表，标题/元数据命中不会伪造摘录。正文命中时该会话可附带 `matches: {total, items}`：`total` 是该会话命中消息总数，`items` 按事件从新到旧最多 2 条，每项为 `{event_id, role: "user"|"assistant", created_at, excerpt, highlight_start, highlight_end}`。摘录有界、超出上下文用省略号，`highlight_start/end` 是 `excerpt` 上的 UTF-16 偏移；用户消息 role 为 `user`，智能体消息为 `assistant`，前端把用户显示为“你”。搜索只匹配已存在的当前事件，不回放/重建消息，不改变分页、归档/软删口径或更新 `updated_at`。
 
 ### 4.2 模板的分类计数不是一个普通筛选结果
 

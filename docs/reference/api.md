@@ -2,7 +2,8 @@
 
 > 基线 v4.3.0 · 2026-12-20 · 这是 YangCloud HTTP API 的入口页，帮助你选对入口、完成认证、发出第一批请求，并按领域找到精确参考。相关：[文档中心](../README.md) · [通用约定](./api-conventions.md) · [错误参考](./api-errors.md) · [API 与运行边界](./api-boundaries.md) · [安全模型](./security-model.md)。
 
-> **v4.21.0 增量**：提示词辅助的写作规则与文案改为聚焦角色/工作边界，不把工具教程或未经核实的断网限制写入角色提示词；`POST /api/console/agents/prompt-assist` 的字段、SSE、计量与环境均未改变。见[提示词辅助架构](../architecture/prompt-assist.md)与 [ADR-0045](../decisions/0045-prompt-role-scope-and-connectivity.md)。
+> **v4.22.0（历史增量）**：控制台会话列表 `GET /api/console/sessions?q=` 现在也可命中当前工作区用户/助手文字消息，并在该项附加有界的 `matches` 摘录；这是宿主 Console BFF 只读字段，无新公开 Cloud API 动作、参数、错误码或写权限。实现与限制见[会话文字搜索架构](../architecture/session-text-search.md)、[ADR-0046](../decisions/0046-session-text-search.md)与 [控制台 API](./console-api.md)。
+> **v4.21.0（历史增量）**：提示词辅助的写作规则与文案改为聚焦角色/工作边界，不把工具教程或未经核实的断网限制写入角色提示词；`POST /api/console/agents/prompt-assist` 的字段、SSE、计量与环境均未改变。见[提示词辅助架构](../architecture/prompt-assist.md)与 [ADR-0045](../decisions/0045-prompt-role-scope-and-connectivity.md)。
 > **v4.20.0（历史增量）**：控制台会话页“导出记录”读取 `GET /api/console/sessions/:id/export?format=markdown`（默认）或 `format=json`，返回只读可下载快照；它是同源控制台接口，不是 Cloud Events/备份 API。字段、大小/条数上限与错误见 [控制台 API](./console-api.md) §15 与[会话导出架构](../architecture/session-export.md)。
 > **v4.19.0（历史增量）**：Skills 第 7 节增加非最新历史版本的追加式恢复；索引见下表，字段、错误码与示例见 [Skills API](./api-skills.md)。
 

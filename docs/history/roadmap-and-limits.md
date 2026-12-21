@@ -1,8 +1,9 @@
 # 路线与边界：已做到什么、还不是什么
 
-> 2026-12-21 · v4.21.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
+> 2026-12-21 · v4.22.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
 
-**当前定位（v4.21.0，2026-12-21）：** 单机自托管的 YangCloud 在每会话 Docker Runtime、控制台、可观测投递、账号安全、工作区协作及 Agent/Skill 历史恢复之上，继续把工具权限留给运行时、把联网策略留给所选 Environment。v4.21.0 是提示词辅助的文案与写作指引修正：引导作者写角色、职责、流程、质量与交付，不生成工具参数教程或基于工具名推断“默认断网”；没有新增工具、联网搜索或权限。真实 Chrome/代表模型已验收，规则非确定性过滤，存量提示词不自动改，详见[验收报告](../verification/acceptance-report.md)、[ADR-0045](../decisions/0045-prompt-role-scope-and-connectivity.md)与[提示词辅助架构](../architecture/prompt-assist.md)。
+**当前定位（v4.22.0，2026-12-21）：** 单机自托管的 YangCloud 在每会话 Docker Runtime、控制台、可观测投递、账号安全、工作区协作、只读导出与可逆历史恢复之上，为会话列表补上当前工作区内的用户/助手文字搜索。它是受租户/状态/分页约束的宿主 SQLite 派生索引查询，不是企业搜索或模型能力升级；旧部署首次加载时补建派生表，原有事件和运行语义不变，详见[验收报告](../verification/acceptance-report.md)、[ADR-0046](../decisions/0046-session-text-search.md)与[会话文字搜索架构](../architecture/session-text-search.md)。
+**v4.21.0 当时定位（历史）：** 单机自托管的 YangCloud 在每会话 Docker Runtime、控制台、可观测投递、账号安全、工作区协作及 Agent/Skill 历史恢复之上，继续把工具权限留给运行时、把联网策略留给所选 Environment。v4.21.0 是提示词辅助的文案与写作指引修正：引导作者写角色、职责、流程、质量与交付，不生成工具参数教程或基于工具名推断“默认断网”；没有新增工具、联网搜索或权限。真实 Chrome/代表模型已验收，规则非确定性过滤，存量提示词不自动改，详见[验收报告](../verification/acceptance-report.md)、[ADR-0045](../decisions/0045-prompt-role-scope-and-connectivity.md)与[提示词辅助架构](../architecture/prompt-assist.md)。
 **v4.20.0 当时定位（历史）：** 单机自托管的 YangCloud 在每会话 Docker Runtime、可观测投递、账号/API Key 生命周期、可逆归档、Agent/Skill 版本恢复之上，增加当前会话记录的只读导出：在控制台“导出记录”选择 Markdown 或版本化 JSON，按六类可读事件白名单与序导出，只包含图片元数据。同步边界 10,000 条或 16 MiB 原始 payload，超限 413 不生成也不截断；它是可阅读/分享的快照，不是可恢复备份，不提供批量归档、后台导出、脱敏审批、原图嵌入或工作区文件。完整证据见[验收报告](../verification/acceptance-report.md)、[时间线](./timeline.md)、[ADR-0044](../decisions/0044-session-export.md) 与[会话导出架构](../architecture/session-export.md)。 单机自托管的 YangCloud 在每会话 Docker Runtime、可观测投递、账号/API Key 生命周期、可逆归档、Agent/Skill 版本恢复之上，增加当前会话记录的只读导出：在控制台“导出记录”选择 Markdown 或版本化 JSON，按六类可读事件白名单与序导出，只包含图片元数据。同步边界 10,000 条或 16 MiB 原始 payload，超限 413 不生成也不截断；它是可阅读/分享的快照，不是可恢复备份，不提供批量归档、后台导出、脱敏审批、原图嵌入或工作区文件。完整证据见[验收报告](../verification/acceptance-report.md)、[时间线](./timeline.md)、[ADR-0044](../decisions/0044-session-export.md) 与[会话导出架构](../architecture/session-export.md)。
 **v4.19.0 当时定位（历史）：** 单机自托管的 YangCloud 在每会话 Docker Runtime、可观测投递、账号/API Key 生命周期、可逆归档、Agent 配置派生与历史版本恢复之上，允许把 Skill 的旧版本不可变内容追加恢复为新的最新版本。旧快照、固定版本和已下载包保留，未固定绑定在后续轮次解析新内容；不提供热替换执行中回合、恢复已删版本、自动启用、回滚会话/文件、配额、多节点事务或模型推理保证；完整证据见[验收报告](../verification/acceptance-report.md)、[时间线](./timeline.md)、[ADR-0043](../decisions/0043-skill-version-restore.md) 与[版本恢复架构](../architecture/skill-version-restore.md)。
 **v4.18.0 当时定位（历史）：** 单机自托管的 YangCloud 在每会话 Docker Runtime、可观测投递、账号/API Key 生命周期、可逆归档与手动资源治理之上，允许从 Agent 当前配置复制独立角色：新活动 v1 保留可设置的全部配置，源、历史和固定旧会话不变，副本独立演进。它不提供配置模板市场/去重/配额、历史与会话复制、备份恢复、跨实例一致或模型推理保证；完整证据见[验收报告](../verification/acceptance-report.md)、[时间线](./timeline.md)、[ADR-0042](../decisions/0042-agent-duplication.md) 与[复制架构](../architecture/agent-duplication.md)。
@@ -20,7 +21,13 @@
 
 **v4.7.0 当时定位（历史）**：在已交付的可选公网 FRP HTTPS 入口上，补齐 macOS 当前用户图形登录会话的自我恢复与只读体检。 三个用户级 LaunchAgent 让 Docker → 本地 YangCloud 健康与安全姿态 → 自有 frpc → 公网同版本按顺序就绪；登录与之后每 60 秒运行自检，保留最近一次状态，失败可见并用 doctor 非零退出。它不重启 Docker、不删容器/卷/数据、不接管其他进程，不是未登录的 root 物理开机服务、HA 或长期告警；Docker 未运行的打开分支仅有模拟测试，本轮没有物理重启或停 Docker 真机验收。工程及真实数据已经迁到非受保护 canonical 目录 `~/YangCloud/yangcloud`，桌面旧路径为符号链接，安装前拒绝受保护运行目录，未关闭 SIP/TCC。v4.6.0 的 Caddy 公网 TLS 与 WSS+mTLS 控制隧道、关闭注册/Secure Cookie/HSTS 保持不变；v4.5.0 的只读进程内架构透视、v4.4.0 的未保存保护与本地文字草稿、v4.3.0 的 AI 提示词辅助仍保留。早期 §1.2 只写 v4.2 tailnet 路径，不能当作 v4.7 禁止公网入口或未配置登录自启动的事实。
 
-### 1.0 v4.21.0 提示词与联网表述的边界（当前）
+### 1.0 v4.22.0 会话文字搜索边界（当前）
+
+- **可以**：已认证控制台用户在当前工作区的会话列表搜索框按标题、ID、智能体快照文本、模型、环境或用户/智能体文字消息查找；文字按 NFKC、空白折叠、小写规范化后做字面子串匹配，`q` 最多 120 个 Unicode 码点。正文命中时返回该会话总数与最新最多两条有界摘录，摘录用 React 文本节点分段高亮；原有归档/活动/空闲等状态与分页仍生效。宿主 SQLite 的可重建派生索引随新事件写入，启动幂等补建旧库或漏写；不回写原始事件，不调用模型，不新增运行权限。
+- **不可以**：不搜思考（reasoning）、工具调用参数或结果、系统提示、环境变量、附件原图字节或 OCR、工作区文件，也不跨当前工作区或包含软删除会话；不是语义/向量/模糊容错或全文检索，不支持布尔/正则/多词高级语法、跨会话全局搜索、结果导出、批量审计或索引运维 UI。命中摘录有界且默认仅最新两条，不是完整匹配列表；规范化字面匹配可能不等于用户语言感知，性能和召回未做大规模基准。派生索引是宿主明文副本，备份/升级需保留 `data/`，重建不会重建已删除事件。
+- **验证边界**：新增 5 项隔离 HTTP/SQLite 测试，最终 `pnpm verify` exit 0、共 220 项；架构 149 模块/149 节点/0 环/0 违规，Vite 1925 modules。真实 Chrome 对已认证本机控制台做只读两视口走查 14/14，归档脱敏 JSON；axe violations 空但桌面有 1 个 color-contrast incomplete、手机无 incomplete，不当完整读屏认证。未写入生产消息/索引、未做大规模性能或任意浏览器验收；见 [ADR-0046](../decisions/0046-session-text-search.md)与[会话文字搜索架构](../architecture/session-text-search.md)。
+
+### 1.1 v4.21.0 提示词与联网表述的边界（历史）
 
 - **可以**：新建/优化时聚焦角色职责、工作方法、质量标准和交付；写作上下文只列已启用工具名称与技能名，引导对实时事实说明核实方式与不确定性。用户可以明确应用优化稿、确认替换并自行保存。网页搜索工具仍不存在，是否可联网由 Environment 决定（默认启用，禁网可能连模型 Gateway 都不可达）；默认能联网不等于任意目标站可达或每次可核实。
 - **不可以**：这不是输出关键词过滤、联网探测、自动环境切换或权限修改；其他模型或未来生成仍可能误述工具/网络，需预览并直接用目标模型/环境验证。不自动改写或迁移旧版提示词、不批量修复、不恢复已删除草稿。设计图、Skill 执行、工具调用和会话预算不变。

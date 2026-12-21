@@ -5,6 +5,7 @@ import type { StatementSync } from 'node:sqlite';
 import { now, parseJson, rid } from './util.ts';
 import { currentWorkspaceId } from './tenant.ts';
 import { legacySkillPackage } from './skill-package.ts';
+import { normalizeSearchText, searchableMessageText } from './session-search-text.ts';
 
 export const DATA_DIR = process.env.YANGCLOUD_DATA_DIR || path.resolve(process.cwd(), 'data');
 export const WORKSPACES_DIR = path.join(DATA_DIR, 'workspaces');
@@ -97,6 +98,12 @@ export function initDb(): void {
       turn_id TEXT, type TEXT NOT NULL, payload TEXT NOT NULL, created_at TEXT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS idx_events_session ON events(session_id, seq);
+    -- v4.22: a derived, rebuildable index of visible conversation text only.
+    CREATE TABLE IF NOT EXISTS session_search_messages (
+      event_seq INTEGER PRIMARY KEY, session_id TEXT NOT NULL, event_id TEXT NOT NULL, role TEXT NOT NULL,
+      body TEXT NOT NULL, search_text TEXT NOT NULL, created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_session_search_session ON session_search_messages(session_id, event_seq);
     CREATE TABLE IF NOT EXISTS chat_messages (
       id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT NOT NULL, turn_id TEXT, role TEXT NOT NULL, content TEXT, content_parts TEXT, tool_calls TEXT, tool_call_id TEXT, name TEXT, source_event_id TEXT UNIQUE, created_at TEXT NOT NULL
     );
@@ -175,6 +182,7 @@ export function initDb(): void {
   seed();
   materializeLegacySkills();
   ensureAgentVersions();
+  backfillSessionSearchIndex();
 }
 
 function ensureColumn(table: string, column: string, definition: string): void {
@@ -260,6 +268,22 @@ export function ensureAgentVersions(): void {
       run('INSERT INTO agent_versions (id, agent_id, version, snapshot, created_at) VALUES (?, ?, ?, ?, ?)', 'agv_' + a.id.replace(/^.*_/, '') + '_' + a.version, a.id, a.version, JSON.stringify(a), a.updated_at || now());
     }
   }
+}
+
+/** Startup backfill for older databases and for rows whose live index write failed. */
+function backfillSessionSearchIndex(): void {
+  const pending = all<any>("SELECT e.seq, e.session_id, e.id, e.type, e.payload, e.created_at FROM events e LEFT JOIN session_search_messages m ON m.event_seq = e.seq WHERE m.event_seq IS NULL AND e.type IN ('user.message', 'agent.message') ORDER BY e.seq");
+  if (!pending.length) return;
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const insert = db.prepare('INSERT OR REPLACE INTO session_search_messages (event_seq, session_id, event_id, role, body, search_text, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)');
+    for (const row of pending) {
+      const message = searchableMessageText(row.type, row.payload);
+      if (!message) continue;
+      insert.run(Number(row.seq), row.session_id, row.id, message.role, message.body, normalizeSearchText(message.body), row.created_at);
+    }
+    db.exec('COMMIT');
+  } catch (error) { db.exec('ROLLBACK'); throw error; }
 }
 
 const DEFAULT_PROMPT = '你是 YangCloud 上的一名全能云端工程师。你可以使用 Bash、Read、Write、Edit、Glob、Grep 在隔离沙箱的 /workspace 中工作。\n\n工作原则：\n1. 先理解用户目标，必要时检查当前工作区。\n2. 主动完成实现，不要只给建议；用工具实际写入、运行并验证。\n3. 改动简洁、可靠，保留已有用户成果。\n4. 最终用中文清楚总结产物、验证结果与下一步。\n5. 不要伪造工具执行结果。';

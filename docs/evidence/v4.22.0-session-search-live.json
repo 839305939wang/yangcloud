@@ -1,0 +1,130 @@
+{
+  "format": "yangcloud.test-evidence-summary",
+  "version": 1,
+  "productVersion": "4.22.0",
+  "capturedAt": "2026-12-21T15:46:34.285Z",
+  "source": "Real Chrome renderer against the local owner-authorized production service, read-only UI QA; browser process/profile and service cookie omitted from repository.",
+  "privacy": "Raw DOM observations contain existing workspace dialogue and are retained only outside the repository. This archival summary removes conversation text, titles, IDs and query-result content.",
+  "summary": {
+    "checks": 14,
+    "passed": 14,
+    "failed": 0,
+    "browserErrors": 0,
+    "sessionsApiResponses": 8,
+    "allSessionsApiResponses200": true
+  },
+  "checks": {
+    "initial.desktopVersionSearchAffordanceAndNoSnippets": true,
+    "acceptance.sixHitsShowsNewestTwo": true,
+    "acceptance.rolesAndHighlightArePlainReactNodes": true,
+    "acceptance.twoHitsExactSummary": true,
+    "acceptance.metadataOnlyHasNoMatches": true,
+    "acceptance.desktop.axeViolationsZero": true,
+    "queryChange.updatesSevenHitsAndHighlights": true,
+    "normalization.fullwidthUppercaseLowerFolded": true,
+    "empty.explainsSearchableScope": true,
+    "clear.filtersRestoreUnsearchedList": true,
+    "mobile.layoutAndSnippetsFit390": true,
+    "mobile.contentSameAsDesktop": true,
+    "acceptance.mobile.axeViolationsZero": true,
+    "browser.noRuntimeErrorsOrFailedSessionsApi": true
+  },
+  "observations": {
+    "desktop": {
+      "viewport": "1440x1024",
+      "initialCards": 10,
+      "initialSnippetBlocks": 0,
+      "initialDocumentWidth": 1440,
+      "placeholder": "搜索标题、对话内容、ID 或模型…",
+      "version": "v4.22",
+      "multiHit": {
+        "renderedSnippets": 2,
+        "summaryShape": "total + newest two shown",
+        "roles": [
+          "你",
+          "智能体"
+        ],
+        "emphasizedMatchStyle": {
+          "bg": "rgb(226, 238, 219)",
+          "color": "rgb(25, 58, 40)",
+          "w": 25,
+          "h": 16
+        }
+      },
+      "twoHits": {
+        "renderedSnippets": 2,
+        "showsNewestCaption": false
+      },
+      "metadataOnly": {
+        "renderedSnippets": 0,
+        "hasMatchesPanel": false
+      },
+      "queryChange": {
+        "renderedSnippets": 2,
+        "summaryShape": "total + newest two shown"
+      },
+      "widthNormalization": {
+        "visibleCards": 3,
+        "snippetBlocks": 3,
+        "emphasizedCount": 5
+      },
+      "cleared": {
+        "cards": 10,
+        "snippetBlocks": 0,
+        "queryValueEmpty": true
+      },
+      "emptyState": {
+        "explainsSearchableScope": true,
+        "hasClearAction": true
+      }
+    },
+    "mobile": {
+      "viewport": "390x844",
+      "documentWidth": 390,
+      "bodyWidth": 390,
+      "visibleCards": 10,
+      "overflowOrClippingFindings": [],
+      "snippetFontSize": "11.5px",
+      "lineClamp": "2",
+      "sameSummaryAndSnippetCountAsDesktop": true,
+      "secondResultMatches": 2
+    }
+  },
+  "axe": {
+    "acceptance.desktop": {
+      "passes": 37,
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "awaitingReviewNodes": 1
+        }
+      ],
+      "scope": "not a complete WCAG or screen-reader certification"
+    },
+    "acceptance.mobile": {
+      "passes": 35,
+      "violations": 0,
+      "incomplete": [],
+      "scope": "not a complete WCAG or screen-reader certification"
+    }
+  },
+  "screenshots": {
+    "archived": false,
+    "reason": "Captured screenshots displayed existing workspace dialogue; inspected for visual QA only and intentionally not committed.",
+    "count": 5,
+    "bytes": [
+      266073,
+      308673,
+      110183,
+      109612,
+      110304
+    ]
+  },
+  "limits": [
+    "Representative owner workspace and two desktop/mobile viewports in Chrome only.",
+    "axe violations were empty in both audited states; incomplete items were not counted as passes.",
+    "The renderer test is observational here; automated server integration is separate."
+  ]
+}

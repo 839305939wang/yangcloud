@@ -6,6 +6,8 @@ import { consolePaging, pageInfo, qs, err, likePattern, searchTerm } from '../..
 import { getModelInfo } from '../../model-catalog.ts';
 import { findSession } from '../../services/session-service.ts';
 import { SESSION_EXPORT_EVENT_TYPES, SESSION_EXPORT_MAX_EVENTS, SESSION_EXPORT_MAX_PAYLOAD_BYTES, buildSessionExport, isSessionExportFormat, renderSessionMarkdown, sessionExportContentDisposition } from '../../session-export.ts';
+import { sessionSearchHits } from '../../session-search.ts';
+import { normalizeSearchText } from '../../session-search-text.ts';
 
 const TABS = new Set(['all', 'active', 'idle', 'archived']);
 export function registerSessionListRoutes(router: express.Router): void {
@@ -17,12 +19,23 @@ export function registerSessionListRoutes(router: express.Router): void {
     else if (tab === 'active') where.push("archived_at IS NULL AND status IN ('running','rescheduling')");
     else if (tab === 'idle') where.push("archived_at IS NULL AND status = 'idle'");
     else where.push('archived_at IS NOT NULL');
-    if (q) { where.push("(title LIKE ? ESCAPE '!' OR id LIKE ? ESCAPE '!' OR COALESCE(agent_snapshot,'') LIKE ? ESCAPE '!' OR COALESCE(environment_id,'') LIKE ? ESCAPE '!' OR COALESCE(model,'') LIKE ? ESCAPE '!')"); const like = likePattern(q); args.push(like, like, like, like, like); }
+    const normalizedQuery = normalizeSearchText(q);
+    if (q) {
+      const metadata = "(title LIKE ? ESCAPE '!' OR id LIKE ? ESCAPE '!' OR COALESCE(agent_snapshot,'') LIKE ? ESCAPE '!' OR COALESCE(environment_id,'') LIKE ? ESCAPE '!' OR COALESCE(model,'') LIKE ? ESCAPE '!')";
+      const like = likePattern(q); args.push(like, like, like, like, like);
+      if (normalizedQuery) {
+        where.push('(' + metadata + " OR EXISTS (SELECT 1 FROM session_search_messages m WHERE m.session_id = sessions.id AND instr(m.search_text, ?) > 0))");
+        args.push(normalizedQuery);
+      } else where.push(metadata);
+    }
     const total = get<any>('SELECT COUNT(*) AS n FROM sessions WHERE ' + where.join(' AND '), ...args)?.n || 0;
     const rows = all<any>('SELECT * FROM sessions WHERE ' + where.join(' AND ') + ' ORDER BY updated_at DESC, rowid DESC LIMIT ? OFFSET ?', ...args, p.limit, p.offset);
     const base = "SELECT COUNT(*) AS n FROM sessions WHERE workspace_id = ? AND deleted_at IS NULL";
     const counts = { all: get<any>(base + ' AND archived_at IS NULL', ws)?.n || 0, active: get<any>(base + " AND archived_at IS NULL AND status IN ('running','rescheduling')", ws)?.n || 0, idle: get<any>(base + " AND archived_at IS NULL AND status = 'idle'", ws)?.n || 0, archived: get<any>(base + ' AND archived_at IS NOT NULL', ws)?.n || 0 };
-    res.json({ data: rows.map(sessionPublic), pagination: pageInfo(total, p.page, p.pageSize), counts });
+    // Only sessions whose message text matched get match metadata; title/ID/model matches do not invent snippets.
+    const hits = q && normalizedQuery ? sessionSearchHits(rows.map(row => String(row.id)), normalizedQuery) : null;
+    const data = rows.map(row => { const result = sessionPublic(row); const matches = hits?.get(row.id); if (matches) result.matches = matches; return result; });
+    res.json({ data, pagination: pageInfo(total, p.page, p.pageSize), counts });
   });
   // Download a bounded, read-only transcript as Markdown or versioned JSON. The default is Markdown.
   router.get('/sessions/:id/export', (req, res) => {

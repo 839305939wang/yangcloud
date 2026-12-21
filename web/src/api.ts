@@ -80,7 +80,8 @@ export function clearConsoleFileHistory(sessionId: string): Promise<ConsoleFileH
   return consoleApi<ConsoleFileHistoryClearResult>('/files/history?session_id=' + encodeURIComponent(sessionId), { method: 'DELETE' });
 }
 
-export type ConsoleDownloadResult = { filename: string; bytes: number; items: number | null };
+export type ConsoleArchiveInfo = { files: number; directories: number; original_bytes: number };
+export type ConsoleDownloadResult = { filename: string; bytes: number; items: number | null; archive?: ConsoleArchiveInfo };
 
 function downloadFilename(disposition: string | null, fallback: string): string {
   if (disposition) {
@@ -111,10 +112,13 @@ export async function downloadConsoleFile(path: string, fallbackName: string): P
   catch (e: any) { throw new ApiError('下载未完成：' + (e?.message || '读取下载文件时连接中断。'), 0, 'network_error'); }
   const filename = downloadFilename(res.headers.get('Content-Disposition'), fallbackName);
   const count = Number.parseInt(res.headers.get('X-YangCloud-Export-Items') || '', 10);
+  const archiveCount = (name: string): number | null => { const n = Number(res.headers.get(name)); return Number.isSafeInteger(n) && n >= 0 ? n : null; };
+  const files = archiveCount('X-YangCloud-Archive-Files'); const directories = archiveCount('X-YangCloud-Archive-Directories'); const originalBytes = archiveCount('X-YangCloud-Archive-Bytes');
+  const archive = files !== null && directories !== null && originalBytes !== null ? { files, directories, original_bytes: originalBytes } : undefined;
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url; link.download = filename; link.style.display = 'none';
   document.body.appendChild(link);
   try { link.click(); } finally { link.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 1000); }
-  return { filename, bytes: blob.size, items: Number.isFinite(count) ? count : null };
+  return { filename, bytes: blob.size, items: Number.isFinite(count) ? count : null, ...(archive ? { archive } : {}) };
 }

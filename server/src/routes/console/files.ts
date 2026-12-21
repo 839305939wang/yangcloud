@@ -13,6 +13,7 @@ import { WORKSPACE_UPLOAD_MAX_BYTES, isWorkspaceUploadWithinLimit, uploadWorkspa
 import { moveWorkspaceFile } from '../../workspace-move.ts';
 import { FILE_HISTORY_MAX_BYTES, FILE_HISTORY_MAX_ENTRIES, FILE_HISTORY_MAX_FILE_BYTES, countWorkspaceFileHistory, listWorkspaceFileHistory, deleteWorkspaceFileHistory, clearWorkspaceFileHistory } from '../../workspace-file-history.ts';
 import { restoreWorkspaceFileHistory } from '../../workspace-file-recovery.ts';
+import { createWorkspaceArchive, scanWorkspaceArchive, workspaceArchiveContentDisposition, WORKSPACE_ARCHIVE_MAX_ENTRIES, WORKSPACE_ARCHIVE_MAX_TOTAL_BYTES } from '../../workspace-archive.ts';
 
 /** The Files console reads/writes the host mirror, which is only published at a turn/terminal boundary. */
 function assertWorkspaceMirrorIdle(sessionId: string): void {
@@ -71,6 +72,27 @@ router.delete('/files/history', (req, res) => {
 router.get('/files/read', (req, res) => {
   const sid = qs(req, 'session_id'); const fp = qs(req, 'path'); if (!sid || !fp) throw err(400, '缺少 session_id 或 path。'); findSession(sid); assertWorkspaceMirrorIdle(sid);
   const r = readSandboxFile(sid, fp); res.json({ ...r, session_id: sid });
+});
+router.get('/files/archive', async (req, res) => {
+  const sid = qs(req, 'session_id'); if (!sid) throw err(400, '缺少 session_id。');
+  const session = findSession(sid); assertWorkspaceMirrorIdle(sid);
+  // Scan and enforce the complete archive budget before committing to an HTTP 200 or writing ZIP bytes.
+  const plan = scanWorkspaceArchive(sid);
+  res.status(200);
+  res.setHeader('Content-Type', 'application/zip');
+  res.setHeader('Content-Disposition', workspaceArchiveContentDisposition(sid, session.title));
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-YangCloud-Archive-Files', String(plan.fileCount));
+  res.setHeader('X-YangCloud-Archive-Directories', String(plan.directoryCount));
+  res.setHeader('X-YangCloud-Archive-Bytes', String(plan.totalBytes));
+  res.setHeader('X-YangCloud-Archive-Max-Entries', String(WORKSPACE_ARCHIVE_MAX_ENTRIES));
+  res.setHeader('X-YangCloud-Archive-Max-Bytes', String(WORKSPACE_ARCHIVE_MAX_TOTAL_BYTES));
+  const archive = createWorkspaceArchive(sid, plan);
+  const completed = pipeline(archive.stream, res);
+  archive.start();
+  try { await completed; }
+  catch (cause) { if (!res.headersSent) throw err(500, '生成工作区 ZIP 归档失败，本次没有生成归档。', 'api_error', 'workspace_archive_unreadable'); res.destroy(); }
 });
 router.get('/files/download', async (req, res) => {
   const sid = qs(req, 'session_id'); const fp = qs(req, 'path');

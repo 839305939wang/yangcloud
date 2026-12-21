@@ -2,6 +2,8 @@
 
 > 基线 v4.2.0 · 2026-12-20 · 本页约定 YangCloud Cloud API 与 Console BFF 共用的地址、认证、错误、分页和字段规则，供编写客户端前统一核对。相关：[文档中心](../README.md) · [API 门户](./api.md) · [错误参考](./api-errors.md) · [安全模型](./security-model.md) · [API 与运行边界](./api-boundaries.md)。
 
+> **v4.30.0 归档路由约定**：工作区 ZIP 归档仍是 Console BFF 的 `GET /api/console/files/archive?session_id=…`，成功为 `application/zip` 附件流而非 JSON；错误在未发成功头前仍返回统一 JSON 错误信封，发头后的流故障只能断开，不能追加 JSON 或视为完整 ZIP。详见[控制台 API §7](./console-api.md#7-会话工作区文件与发布边界)。
+
 本页只描述当前仓库已实现的 HTTP 行为。字段名、状态码与提示文本以 `server/src/http.ts`、`server/src/auth.ts`、`server/src/app.ts` 和对应路由为准；示例中的 ID、令牌和填写内容都是占位值，不代表可以直接使用的真实凭据。
 
 ## 1. 入口与地址

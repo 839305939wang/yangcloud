@@ -1,12 +1,27 @@
 # 证据图库
 
-> 2026-12-22 · v4.29.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-22 · v4.30.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **336 件原始证据 = 209 PNG + 52 JPEG + 75 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **344 件原始证据 = 216 PNG + 52 JPEG + 76 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.29.0 客户端登录失败限流（当前，3 PNG + 1 JSON）
+## v4.30.0 工作区 ZIP 归档下载（当前，7 PNG + 1 JSON）
+
+Files 新增『打包下载』：`GET /api/console/files/archive?session_id=…` 预扫描将有界可见工作区流式打成 ZIP。真实 Chrome159.0.8154.110 对已认证本机服务与自写 QA 夹具走查 1440×900 / 390×844 **21/21 checks**：5 次 GET（2 次由 Fetch 注入受控413，3 次真实下载），成功回执含归档名/大小/17文件/11目录；3 个 ZIP 同为 **15641 B**、SHA-256 `cac73908f6527f9fcc52af52f46d3966a73de530ba0babdbf847544caa73b873`，28 个条目（17 文件+11 目录）逐项名称/mode/字节等于宿主，原始 391853 B，未保存草稿不入包而仍留在编辑器。归档等待态锁定互斥控件、保留草稿并呈现 spinner；测试发现并修复禁用文件树后 `scrollable-region-focusable`，最终9个 axe 状态 violations 空，5个桌面状态各余1条 color-contrast incomplete（不当通过），手机4态无 incomplete。归档图仅含自写夹具与产品界面，原始响应/会话标识不公开。详见[验收报告](./acceptance-report.md)、[ADR-0054](../decisions/0054-workspace-archive.md)与[归档架构](../architecture/workspace-archive.md)。
+
+| 证据 | 记录 |
+|---|---|
+| [v4.30.0-archive-live.json · 脱敏摘要](../evidence/v4.30.0-archive-live.json) | 21/21 checks、响应/计数头、几何与草稿保留、三个相同ZIP摘要、宿主字节/mode对比、axe9状态与未清 incomplete 限定；仅测试布尔/有界观察，无生产会话ID/Cookie。 |
+| [v4.30.0-archive-desktop-ready.png · 桌面开始](../evidence/v4.30.0-archive-desktop-ready.png) | 1440×900 Files 页 v4.30.0，页头有打包下载，自写工作区与编辑器，测试草稿/未保存标识可辨。 |
+| [v4.30.0-archive-desktop-pending.png · 归档进行中与草稿保留](../evidence/v4.30.0-archive-desktop-pending.png) | 打包请求真实悬挂：打包按钮 spinner 与其余页头/会话/树/编辑器只读锁定，布局 aria-busy；草稿仍在，未把它发送。 |
+| [v4.30.0-archive-desktop-success.png · 桌面下载成功](../evidence/v4.30.0-archive-desktop-success.png) | 绿色可聚焦回执写明 ZIP 文件名、15.3 KB、17 个文件、11 个目录；控件恢复但草稿继续标未保存。 |
+| [v4.30.0-archive-desktop-error.png · 受控413错误态](../evidence/v4.30.0-archive-desktop-error.png) | 网络层注入的413 JSON 错误显示为完整可读的 alert，说明仅生成失败/建议逐个下载，无部分归档，草稿保留；不是服务器实测超大包。 |
+| [v4.30.0-archive-mobile-ready.png · 手机 Files 归档入口](../evidence/v4.30.0-archive-mobile-ready.png) | 390×844 顶部可见页面指引、五个44px触控页头按钮和自写工作区；布局无外层横滚。 |
+| [v4.30.0-archive-mobile-success.png · 手机成功回执](../evidence/v4.30.0-archive-mobile-success.png) | 手机在同一受控架构中重试真实下载，绿色状态通知在宽362内完整换行，草稿保留、触控/间距可读。 |
+| [v4.30.0-archive-mobile-error.png · 手机受控413错误](../evidence/v4.30.0-archive-mobile-error.png) | 橙色/红色 alert 完整换行、含完整上限与建议，宽362且无外层横滚；无错误下载，控件恢复。 |
+
+## v4.29.0 客户端登录失败限流（历史，3 PNG + 1 JSON）
 
 登录与当前密码重认证在既有按用户名锁定之外，共享按客户端地址的 20 次失败/5 分钟内存预算；超限 429 `rate_limit_error` / `login_rate_limited`，整数 `Retry-After`，不进行密码校验或建立会话。只信任回环代理追加的客户端地址；IPv6 按 /64，桶有界，重启清空。真实 Chrome 159.0.8154.110 在隔离临时服务、一次性测试账号上完成 **11/11 checks**：回环地址跨 20 个不同用户名 spraying，桌面/手机登录页显示可读的 299 秒提示并保留输入；未登录成立；换受信代理记录的客户端后成功显示 v4.29.0，设备 API 的 ip 正确。两协议响应为 429（带 `Retry-After` / `no-store`）和 200，意外浏览器错误0。两受阻态 axe violations 均为空但各有1条 color-contrast incomplete（14/6 节点），未清、**不当通过**。未调用模型，未写生产数据。见 [ADR-0053](../decisions/0053-login-client-rate-limit.md)、[限流架构](../architecture/client-login-rate-limit.md)与[验收报告](./acceptance-report.md)。
 

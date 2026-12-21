@@ -1,0 +1,1648 @@
+{
+  "format": "yangcloud.test-evidence-summary",
+  "version": 1,
+  "productVersion": "4.30.0",
+  "capturedAt": "2026-12-21T21:56:05.212Z",
+  "startedAt": "2026-12-21T21:55:48.353Z",
+  "source": {
+    "browser": "Chrome/159.0.8154.110",
+    "protocol": "1.3",
+    "viewports": [
+      "1440x900",
+      "390x844"
+    ],
+    "server": "real local YangCloud production process on 127.0.0.1:4310",
+    "fixture": "QA-owned workspace with 19 previously self-created files/directories and no real conversation content; one existing text file edited only in the browser without saving"
+  },
+  "privacy": "Content-minimized summary. Raw QA output (response URLs, production session identifier, full DOM and screenshots) remains local and is not published. This file includes only check booleans, bounded UI geometry, own fixture paths, archive hashes and automated accessibility totals.",
+  "summary": {
+    "checks": 21,
+    "passed": 21,
+    "failed": 0,
+    "browserErrors": 2,
+    "expectedBrowserErrors": 2,
+    "unexpectedBrowserErrors": 0,
+    "archiveResponses": 5,
+    "archiveResponseStatuses": [
+      200,
+      413,
+      200,
+      200,
+      413
+    ],
+    "successfulArchiveDownloads": 3,
+    "archiveBytes": 15641,
+    "archiveSha256": "cac73908f6527f9fcc52af52f46d3966a73de530ba0babdbf847544caa73b873",
+    "archiveIdenticalAcrossRetryAndMobile": true,
+    "zipEntries": 28,
+    "zipFiles": 17,
+    "zipDirectories": 11,
+    "uncompressedBytes": 391853,
+    "allEntriesAndModesMatchedHost": true,
+    "axeStates": 9,
+    "automatedViolations": 0,
+    "statesWithIncompleteRules": 5,
+    "archivedScreenshots": 7
+  },
+  "checks": {
+    "desktop.readyVersionAndArchiveAction": true,
+    "desktop.textEditorReady": true,
+    "desktop.pendingShowsProgressAndBlocksActions": true,
+    "desktop.pendingLocksEditorAndRetainsDraft": true,
+    "desktop.successNoticeNamesArchiveCountsAndSize": true,
+    "desktop.successRestoresControlsButKeepsLocalDraft": true,
+    "desktop.zipMatchesEveryWorkspaceEntryByteForByte": true,
+    "desktop.archiveResponseHeadersBoundAndNoStore": true,
+    "desktop.diskOriginalUntouchedByDraftOrArchive": true,
+    "desktop.serverErrorShowsFullReadableAlertAndRestoresControls": true,
+    "desktop.errorKeepsDraftAndDoesNotDownloadPartialZip": true,
+    "desktop.retryAfterErrorSucceedsWithIdenticalArchiveAndDraft": true,
+    "mobile.readyNoOuterOverflowAndTouchSizedActions": true,
+    "mobile.pendingLocksVisibleActionsAndEditor": true,
+    "mobile.successNoticeWrapsInsideViewportAndArchiveMatches": true,
+    "mobile.errorMessageWrapsWithNoHorizontalOverflow": true,
+    "workspace.ArchiveOperationsAreReadOnly": true,
+    "network.exactArchiveResponseSequence": true,
+    "axe.allStatesRecorded": true,
+    "axe.noAutomatedViolationsAnyState": true,
+    "browser.noUnexpectedErrors": true
+  },
+  "archiveResponseHeaders": [
+    {
+      "status": 200,
+      "mime": "application/zip",
+      "cacheControl": "private, no-store",
+      "xContentTypeOptions": "nosniff",
+      "archiveFiles": "17",
+      "archiveDirectories": "11",
+      "archiveBytes": "391853",
+      "archiveMaxEntries": "2000",
+      "archiveMaxBytes": "67108864"
+    },
+    {
+      "status": 413,
+      "mime": "application/json",
+      "cacheControl": "no-store",
+      "xContentTypeOptions": null,
+      "archiveFiles": null,
+      "archiveDirectories": null,
+      "archiveBytes": null,
+      "archiveMaxEntries": null,
+      "archiveMaxBytes": null
+    },
+    {
+      "status": 200,
+      "mime": "application/zip",
+      "cacheControl": "private, no-store",
+      "xContentTypeOptions": "nosniff",
+      "archiveFiles": "17",
+      "archiveDirectories": "11",
+      "archiveBytes": "391853",
+      "archiveMaxEntries": "2000",
+      "archiveMaxBytes": "67108864"
+    },
+    {
+      "status": 200,
+      "mime": "application/zip",
+      "cacheControl": "private, no-store",
+      "xContentTypeOptions": "nosniff",
+      "archiveFiles": "17",
+      "archiveDirectories": "11",
+      "archiveBytes": "391853",
+      "archiveMaxEntries": "2000",
+      "archiveMaxBytes": "67108864"
+    },
+    {
+      "status": 413,
+      "mime": "application/json",
+      "cacheControl": "no-store",
+      "xContentTypeOptions": null,
+      "archiveFiles": null,
+      "archiveDirectories": null,
+      "archiveBytes": null,
+      "archiveMaxEntries": null,
+      "archiveMaxBytes": null
+    }
+  ],
+  "deprecatedSynthetic413": "The two 413 responses were injected in Chrome for a controlled error-state check, not produced by an oversized workspace.",
+  "observations": {
+    "expected": {
+      "files": 17,
+      "directories": 11,
+      "totalBytes": 391853,
+      "archiveFilename": "v4.23.0 工作区下载 · 真实验收--e034b5.zip"
+    },
+    "desktopReady": {
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "docScrollWidth": 1440,
+      "bodyScrollWidth": 1440,
+      "version": "v4.30.0",
+      "layoutBusy": "false",
+      "pill": "已保存",
+      "notice": null,
+      "error": null,
+      "archiveNoticeCount": 0,
+      "archiveButton": {
+        "text": "打包下载",
+        "title": "将已保存的工作区文件打包为 ZIP 下载；不含未保存的草稿、恢复点和忽略的目录",
+        "disabled": false,
+        "box": {
+          "x": 963.92,
+          "y": 167.41,
+          "right": 1068.88,
+          "bottom": 204.41,
+          "width": 104.95,
+          "height": 37,
+          "scrollWidth": 103,
+          "clientWidth": 103,
+          "scrollHeight": 35,
+          "clientHeight": 35
+        }
+      },
+      "sessionTrigger": {
+        "disabled": false,
+        "expanded": "false",
+        "ariaLabel": "选择会话工作区",
+        "box": {
+          "x": 294,
+          "y": 271.67,
+          "right": 552,
+          "bottom": 308.67,
+          "width": 258,
+          "height": 37,
+          "scrollWidth": 256,
+          "clientWidth": 256,
+          "scrollHeight": 35,
+          "clientHeight": 35
+        }
+      },
+      "headerButtons": [
+        {
+          "text": "刷新",
+          "disabled": false,
+          "spin": false,
+          "box": {
+            "x": 876.44,
+            "y": 167.41,
+            "right": 955.92,
+            "bottom": 204.41,
+            "width": 79.48,
+            "height": 37,
+            "scrollWidth": 77,
+            "clientWidth": 77,
+            "scrollHeight": 35,
+            "clientHeight": 35
+          }
+        },
+        {
+          "text": "打包下载",
+          "disabled": false,
+          "spin": false,
+          "box": {
+            "x": 963.92,
+            "y": 167.41,
+            "right": 1068.88,
+            "bottom": 204.41,
+            "width": 104.95,
+            "height": 37,
+            "scrollWidth": 103,
+            "clientWidth": 103,
+            "scrollHeight": 35,
+            "clientHeight": 35
+          }
+        },
+        {
+          "text": "恢复点",
+          "disabled": false,
+          "spin": false,
+          "box": {
+            "x": 1076.88,
+            "y": 167.41,
+            "right": 1169.09,
+            "bottom": 204.41,
+            "width": 92.22,
+            "height": 37,
+            "scrollWidth": 90,
+            "clientWidth": 90,
+            "scrollHeight": 35,
+            "clientHeight": 35
+          }
+        },
+        {
+          "text": "上传文件",
+          "disabled": false,
+          "spin": false,
+          "box": {
+            "x": 1177.09,
+            "y": 167.41,
+            "right": 1282.05,
+            "bottom": 204.41,
+            "width": 104.95,
+            "height": 37,
+            "scrollWidth": 103,
+            "clientWidth": 103,
+            "scrollHeight": 35,
+            "clientHeight": 35
+          }
+        },
+        {
+          "text": "新建文件",
+          "disabled": false,
+          "spin": false,
+          "box": {
+            "x": 1290.05,
+            "y": 167.41,
+            "right": 1396,
+            "bottom": 204.41,
+            "width": 105.95,
+            "height": 37,
+            "scrollWidth": 104,
+            "clientWidth": 104,
+            "scrollHeight": 35,
+            "clientHeight": 35
+          }
+        }
+      ],
+      "textarea": {
+        "readOnly": false,
+        "length": 40,
+        "hasDraftMarker": false
+      },
+      "fileHeadButtons": [
+        {
+          "text": "下载",
+          "aria": null,
+          "disabled": false
+        },
+        {
+          "text": "保存",
+          "aria": null,
+          "disabled": true
+        },
+        {
+          "text": "移动",
+          "aria": "重命名或移动文件",
+          "disabled": false
+        },
+        {
+          "text": "",
+          "aria": "删除文件",
+          "disabled": false
+        }
+      ],
+      "filePath": "/data notes/download-dirty.txt"
+    },
+    "desktopPending": {
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "docScrollWidth": 1440,
+      "bodyScrollWidth": 1440,
+      "version": "v4.30.0",
+      "layoutBusy": "true",
+      "pill": "未保存",
+      "notice": null,
+      "error": null,
+      "archiveNoticeCount": 0,
+      "archiveButton": {
+        "text": "打包下载",
+        "title": "将已保存的工作区文件打包为 ZIP 下载；不含未保存的草稿、恢复点和忽略的目录",
+        "disabled": true,
+        "box": {
+          "x": 941.92,
+          "y": 167.41,
+          "right": 1068.88,
+          "bottom": 204.41,
+          "width": 126.95,
+          "height": 37,
+          "scrollWidth": 125,
+          "clientWidth": 125,
+          "scrollHeight": 35,
+          "clientHeight": 35
+        }
+      },
+      "sessionTrigger": {
+        "disabled": true,
+        "expanded": "false",
+        "ariaLabel": "选择会话工作区",
+        "box": {
+          "x": 294,
+          "y": 271.67,
+          "right": 552,
+          "bottom": 308.67,
+          "width": 258,
+          "height": 37,
+          "scrollWidth": 256,
+          "clientWidth": 256,
+          "scrollHeight": 35,
+          "clientHeight": 35
+        }
+      },
+      "headerButtons": [
+        {
+          "text": "刷新",
+          "disabled": true,
+          "spin": false,
+          "box": {
+            "x": 854.44,
+            "y": 167.41,
+            "right": 933.92,
+            "bottom": 204.41,
+            "width": 79.48,
+            "height": 37,
+            "scrollWidth": 77,
+            "clientWidth": 77,
+            "scrollHeight": 35,
+            "clientHeight": 35
+          }
+        },
+        {
+          "text": "打包下载",
+          "disabled": true,
+          "spin": true,
+          "box": {
+            "x": 941.92,
+            "y": 167.41,
+            "right": 1068.88,
+            "bottom": 204.41,
+            "width": 126.95,
+            "height": 37,
+            "scrollWidth": 125,
+            "clientWidth": 125,
+            "scrollHeight": 35,
+            "clientHeight": 35
+          }
+        },
+        {
+          "text": "恢复点",
+          "disabled": true,
+          "spin": false,
+          "box": {
+            "x": 1076.88,
+            "y": 167.41,
+            "right": 1169.09,
+            "bottom": 204.41,
+            "width": 92.22,
+            "height": 37,
+            "scrollWidth": 90,
+            "clientWidth": 90,
+            "scrollHeight": 35,
+            "clientHeight": 35
+          }
+        },
+        {
+          "text": "上传文件",
+          "disabled": true,
+          "spin": false,
+          "box": {
+            "x": 1177.09,
+            "y": 167.41,
+            "right": 1282.05,
+            "bottom": 204.41,
+            "width": 104.95,
+            "height": 37,
+            "scrollWidth": 103,
+            "clientWidth": 103,
+            "scrollHeight": 35,
+            "clientHeight": 35
+          }
+        },
+        {
+          "text": "新建文件",
+          "disabled": true,
+          "spin": false,
+          "box": {
+            "x": 1290.05,
+            "y": 167.41,
+            "right": 1396,
+            "bottom": 204.41,
+            "width": 105.95,
+            "height": 37,
+            "scrollWidth": 104,
+            "clientWidth": 104,
+            "scrollHeight": 35,
+            "clientHeight": 35
+          }
+        }
+      ],
+      "textarea": {
+        "readOnly": true,
+        "length": 54,
+        "hasDraftMarker": true
+      },
+      "fileHeadButtons": [
+        {
+          "text": "下载",
+          "aria": null,
+          "disabled": true
+        },
+        {
+          "text": "保存",
+          "aria": null,
+          "disabled": true
+        },
+        {
+          "text": "移动",
+          "aria": "重命名或移动文件",
+          "disabled": true
+        },
+        {
+          "text": "",
+          "aria": "删除文件",
+          "disabled": true
+        }
+      ],
+      "filePath": "/data notes/download-dirty.txt"
+    },
+    "desktopFirstDownload": {
+      "filename": "v4.23.0 工作区下载 · 真实验收--e034b5.zip",
+      "zipBytes": 15641,
+      "zipSha256": "cac73908f6527f9fcc52af52f46d3966a73de530ba0babdbf847544caa73b873",
+      "entries": 28,
+      "files": 17,
+      "directories": 11,
+      "uncompressedBytes": 391853,
+      "hostMismatches": [],
+      "modeMismatches": [],
+      "reportSize": 366443,
+      "binaryMatches": true,
+      "movedBinaryMatches": true,
+      "emptyEntryIsZero": true,
+      "unicodeEntryPresent": true,
+      "noteEntryContainsDraft": false
+    },
+    "desktopErrorState": {
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "docScrollWidth": 1440,
+      "bodyScrollWidth": 1440,
+      "version": "v4.30.0",
+      "layoutBusy": "false",
+      "pill": "未保存",
+      "notice": null,
+      "error": {
+        "text": "工作区超过 ZIP 归档上限（最多 2000 个条目、64 MiB 原始文件数据），本次没有生成归档。可删除不需要的文件，或改为逐个下载。",
+        "role": "alert",
+        "tabIndex": -1,
+        "focused": true,
+        "box": {
+          "x": 280,
+          "y": 226.41,
+          "right": 1396,
+          "bottom": 267.78,
+          "width": 1116,
+          "height": 41.38,
+          "scrollWidth": 1114,
+          "clientWidth": 1114,
+          "scrollHeight": 39,
+          "clientHeight": 39
+        }
+      },
+      "archiveNoticeCount": 1,
+      "archiveButton": {
+        "text": "打包下载",
+        "title": "将已保存的工作区文件打包为 ZIP 下载；不含未保存的草稿、恢复点和忽略的目录",
+        "disabled": false,
+        "box": {
+          "x": 963.92,
+          "y": 167.41,
+          "right": 1068.88,
+          "bottom": 204.41,
+          "width": 104.95,
+          "height": 37,
+          "scrollWidth": 103,
+          "clientWidth": 103,
+          "scrollHeight": 35,
+          "clientHeight": 35
+        }
+      },
+      "sessionTrigger": {
+        "disabled": false,
+        "expanded": "false",
+        "ariaLabel": "选择会话工作区",
+        "box": {
+          "x": 294,
+          "y": 323.05,
+          "right": 552,
+          "bottom": 360.05,
+          "width": 258,
+          "height": 37,
+          "scrollWidth": 256,
+          "clientWidth": 256,
+          "scrollHeight": 35,
+          "clientHeight": 35
+        }
+      },
+      "headerButtons": [
+        {
+          "text": "刷新",
+          "disabled": false,
+          "spin": false,
+          "box": {
+            "x": 876.44,
+            "y": 167.41,
+            "right": 955.92,
+            "bottom": 204.41,
+            "width": 79.48,
+            "height": 37,
+            "scrollWidth": 77,
+            "clientWidth": 77,
+            "scrollHeight": 35,
+            "clientHeight": 35
+          }
+        },
+        {
+          "text": "打包下载",
+          "disabled": false,
+          "spin": false,
+          "box": {
+            "x": 963.92,
+            "y": 167.41,
+            "right": 1068.88,
+            "bottom": 204.41,
+            "width": 104.95,
+            "height": 37,
+            "scrollWidth": 103,
+            "clientWidth": 103,
+            "scrollHeight": 35,
+            "clientHeight": 35
+          }
+        },
+        {
+          "text": "恢复点",
+          "disabled": false,
+          "spin": false,
+          "box": {
+            "x": 1076.88,
+            "y": 167.41,
+            "right": 1169.09,
+            "bottom": 204.41,
+            "width": 92.22,
+            "height": 37,
+            "scrollWidth": 90,
+            "clientWidth": 90,
+            "scrollHeight": 35,
+            "clientHeight": 35
+          }
+        },
+        {
+          "text": "上传文件",
+          "disabled": false,
+          "spin": false,
+          "box": {
+            "x": 1177.09,
+            "y": 167.41,
+            "right": 1282.05,
+            "bottom": 204.41,
+            "width": 104.95,
+            "height": 37,
+            "scrollWidth": 103,
+            "clientWidth": 103,
+            "scrollHeight": 35,
+            "clientHeight": 35
+          }
+        },
+        {
+          "text": "新建文件",
+          "disabled": false,
+          "spin": false,
+          "box": {
+            "x": 1290.05,
+            "y": 167.41,
+            "right": 1396,
+            "bottom": 204.41,
+            "width": 105.95,
+            "height": 37,
+            "scrollWidth": 104,
+            "clientWidth": 104,
+            "scrollHeight": 35,
+            "clientHeight": 35
+          }
+        }
+      ],
+      "textarea": {
+        "readOnly": false,
+        "length": 54,
+        "hasDraftMarker": true
+      },
+      "fileHeadButtons": [
+        {
+          "text": "下载",
+          "aria": null,
+          "disabled": false
+        },
+        {
+          "text": "保存",
+          "aria": null,
+          "disabled": false
+        },
+        {
+          "text": "移动",
+          "aria": "重命名或移动文件",
+          "disabled": false
+        },
+        {
+          "text": "",
+          "aria": "删除文件",
+          "disabled": false
+        }
+      ],
+      "filePath": "/data notes/download-dirty.txt"
+    },
+    "desktopAfterSuccessfulRetry": {
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "docScrollWidth": 1440,
+      "bodyScrollWidth": 1440,
+      "version": "v4.30.0",
+      "layoutBusy": "false",
+      "pill": "未保存",
+      "notice": {
+        "text": "已下载 v4.23.0 工作区下载 · 真实验收--e034b5.zip（15.3 KB，17 个文件、11 个目录）",
+        "role": "status",
+        "tabIndex": -1,
+        "focused": true,
+        "box": {
+          "x": 280,
+          "y": 226.41,
+          "right": 1396,
+          "bottom": 267.78,
+          "width": 1116,
+          "height": 41.38,
+          "scrollWidth": 1114,
+          "clientWidth": 1114,
+          "scrollHeight": 39,
+          "clientHeight": 39
+        }
+      },
+      "error": null,
+      "archiveNoticeCount": 1,
+      "archiveButton": {
+        "text": "打包下载",
+        "title": "将已保存的工作区文件打包为 ZIP 下载；不含未保存的草稿、恢复点和忽略的目录",
+        "disabled": false,
+        "box": {
+          "x": 963.92,
+          "y": 166.41,
+          "right": 1068.88,
+          "bottom": 203.41,
+          "width": 104.95,
+          "height": 37,
+          "scrollWidth": 103,
+          "clientWidth": 103,
+          "scrollHeight": 35,
+          "clientHeight": 35
+        }
+      },
+      "sessionTrigger": {
+        "disabled": false,
+        "expanded": "false",
+        "ariaLabel": "选择会话工作区",
+        "box": {
+          "x": 294,
+          "y": 323.05,
+          "right": 552,
+          "bottom": 360.05,
+          "width": 258,
+          "height": 37,
+          "scrollWidth": 256,
+          "clientWidth": 256,
+          "scrollHeight": 35,
+          "clientHeight": 35
+        }
+      },
+      "headerButtons": [
+        {
+          "text": "刷新",
+          "disabled": false,
+          "spin": false,
+          "box": {
+            "x": 876.44,
+            "y": 167.41,
+            "right": 955.92,
+            "bottom": 204.41,
+            "width": 79.48,
+            "height": 37,
+            "scrollWidth": 77,
+            "clientWidth": 77,
+            "scrollHeight": 35,
+            "clientHeight": 35
+          }
+        },
+        {
+          "text": "打包下载",
+          "disabled": false,
+          "spin": false,
+          "box": {
+            "x": 963.92,
+            "y": 166.41,
+            "right": 1068.88,
+            "bottom": 203.41,
+            "width": 104.95,
+            "height": 37,
+            "scrollWidth": 103,
+            "clientWidth": 103,
+            "scrollHeight": 35,
+            "clientHeight": 35
+          }
+        },
+        {
+          "text": "恢复点",
+          "disabled": false,
+          "spin": false,
+          "box": {
+            "x": 1076.88,
+            "y": 167.41,
+            "right": 1169.09,
+            "bottom": 204.41,
+            "width": 92.22,
+            "height": 37,
+            "scrollWidth": 90,
+            "clientWidth": 90,
+            "scrollHeight": 35,
+            "clientHeight": 35
+          }
+        },
+        {
+          "text": "上传文件",
+          "disabled": false,
+          "spin": false,
+          "box": {
+            "x": 1177.09,
+            "y": 167.41,
+            "right": 1282.05,
+            "bottom": 204.41,
+            "width": 104.95,
+            "height": 37,
+            "scrollWidth": 103,
+            "clientWidth": 103,
+            "scrollHeight": 35,
+            "clientHeight": 35
+          }
+        },
+        {
+          "text": "新建文件",
+          "disabled": false,
+          "spin": false,
+          "box": {
+            "x": 1290.05,
+            "y": 167.41,
+            "right": 1396,
+            "bottom": 204.41,
+            "width": 105.95,
+            "height": 37,
+            "scrollWidth": 104,
+            "clientWidth": 104,
+            "scrollHeight": 35,
+            "clientHeight": 35
+          }
+        }
+      ],
+      "textarea": {
+        "readOnly": false,
+        "length": 54,
+        "hasDraftMarker": true
+      },
+      "fileHeadButtons": [
+        {
+          "text": "下载",
+          "aria": null,
+          "disabled": false
+        },
+        {
+          "text": "保存",
+          "aria": null,
+          "disabled": false
+        },
+        {
+          "text": "移动",
+          "aria": "重命名或移动文件",
+          "disabled": false
+        },
+        {
+          "text": "",
+          "aria": "删除文件",
+          "disabled": false
+        }
+      ],
+      "filePath": "/data notes/download-dirty.txt"
+    },
+    "desktopRetryDownload": {
+      "filename": "v4.23.0 工作区下载 · 真实验收--e034b5.zip",
+      "zipBytes": 15641,
+      "zipSha256": "cac73908f6527f9fcc52af52f46d3966a73de530ba0babdbf847544caa73b873",
+      "entries": 28,
+      "files": 17,
+      "directories": 11,
+      "uncompressedBytes": 391853,
+      "hostMismatches": [],
+      "modeMismatches": [],
+      "reportSize": 366443,
+      "binaryMatches": true,
+      "movedBinaryMatches": true,
+      "emptyEntryIsZero": true,
+      "unicodeEntryPresent": true,
+      "noteEntryContainsDraft": false
+    },
+    "mobileReady": {
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "docScrollWidth": 390,
+      "bodyScrollWidth": 390,
+      "version": null,
+      "layoutBusy": "false",
+      "pill": "已保存",
+      "notice": null,
+      "error": null,
+      "archiveNoticeCount": 0,
+      "archiveButton": {
+        "text": "打包下载",
+        "title": "将已保存的工作区文件打包为 ZIP 下载；不含未保存的草稿、恢复点和忽略的目录",
+        "disabled": false,
+        "box": {
+          "x": 101.48,
+          "y": 189.36,
+          "right": 206.44,
+          "bottom": 233.36,
+          "width": 104.95,
+          "height": 44,
+          "scrollWidth": 103,
+          "clientWidth": 103,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        }
+      },
+      "sessionTrigger": {
+        "disabled": false,
+        "expanded": "false",
+        "ariaLabel": "选择会话工作区",
+        "box": {
+          "x": 28,
+          "y": 343.86,
+          "right": 362,
+          "bottom": 380.86,
+          "width": 334,
+          "height": 37,
+          "scrollWidth": 332,
+          "clientWidth": 332,
+          "scrollHeight": 35,
+          "clientHeight": 35
+        }
+      },
+      "headerButtons": [
+        {
+          "text": "刷新",
+          "disabled": false,
+          "spin": false,
+          "box": {
+            "x": 14,
+            "y": 189.36,
+            "right": 93.48,
+            "bottom": 233.36,
+            "width": 79.48,
+            "height": 44,
+            "scrollWidth": 77,
+            "clientWidth": 77,
+            "scrollHeight": 42,
+            "clientHeight": 42
+          }
+        },
+        {
+          "text": "打包下载",
+          "disabled": false,
+          "spin": false,
+          "box": {
+            "x": 101.48,
+            "y": 189.36,
+            "right": 206.44,
+            "bottom": 233.36,
+            "width": 104.95,
+            "height": 44,
+            "scrollWidth": 103,
+            "clientWidth": 103,
+            "scrollHeight": 42,
+            "clientHeight": 42
+          }
+        },
+        {
+          "text": "恢复点",
+          "disabled": false,
+          "spin": false,
+          "box": {
+            "x": 214.44,
+            "y": 189.36,
+            "right": 306.66,
+            "bottom": 233.36,
+            "width": 92.22,
+            "height": 44,
+            "scrollWidth": 90,
+            "clientWidth": 90,
+            "scrollHeight": 42,
+            "clientHeight": 42
+          }
+        },
+        {
+          "text": "上传文件",
+          "disabled": false,
+          "spin": false,
+          "box": {
+            "x": 14,
+            "y": 241.36,
+            "right": 118.95,
+            "bottom": 285.36,
+            "width": 104.95,
+            "height": 44,
+            "scrollWidth": 103,
+            "clientWidth": 103,
+            "scrollHeight": 42,
+            "clientHeight": 42
+          }
+        },
+        {
+          "text": "新建文件",
+          "disabled": false,
+          "spin": false,
+          "box": {
+            "x": 126.95,
+            "y": 241.36,
+            "right": 232.91,
+            "bottom": 285.36,
+            "width": 105.95,
+            "height": 44,
+            "scrollWidth": 104,
+            "clientWidth": 104,
+            "scrollHeight": 42,
+            "clientHeight": 42
+          }
+        }
+      ],
+      "textarea": {
+        "readOnly": false,
+        "length": 40,
+        "hasDraftMarker": false
+      },
+      "fileHeadButtons": [
+        {
+          "text": "下载",
+          "aria": null,
+          "disabled": false
+        },
+        {
+          "text": "保存",
+          "aria": null,
+          "disabled": true
+        },
+        {
+          "text": "移动",
+          "aria": "重命名或移动文件",
+          "disabled": false
+        },
+        {
+          "text": "",
+          "aria": "删除文件",
+          "disabled": false
+        }
+      ],
+      "filePath": "/data notes/download-dirty.txt"
+    },
+    "mobilePending": {
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "docScrollWidth": 390,
+      "bodyScrollWidth": 390,
+      "version": null,
+      "layoutBusy": "true",
+      "pill": "已保存",
+      "notice": null,
+      "error": null,
+      "archiveNoticeCount": 0,
+      "archiveButton": {
+        "text": "打包下载",
+        "title": "将已保存的工作区文件打包为 ZIP 下载；不含未保存的草稿、恢复点和忽略的目录",
+        "disabled": true,
+        "box": {
+          "x": 101.48,
+          "y": 189.36,
+          "right": 228.44,
+          "bottom": 233.36,
+          "width": 126.95,
+          "height": 44,
+          "scrollWidth": 125,
+          "clientWidth": 125,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        }
+      },
+      "sessionTrigger": {
+        "disabled": true,
+        "expanded": "false",
+        "ariaLabel": "选择会话工作区",
+        "box": {
+          "x": 28,
+          "y": 343.86,
+          "right": 362,
+          "bottom": 380.86,
+          "width": 334,
+          "height": 37,
+          "scrollWidth": 332,
+          "clientWidth": 332,
+          "scrollHeight": 35,
+          "clientHeight": 35
+        }
+      },
+      "headerButtons": [
+        {
+          "text": "刷新",
+          "disabled": true,
+          "spin": false,
+          "box": {
+            "x": 14,
+            "y": 189.36,
+            "right": 93.48,
+            "bottom": 233.36,
+            "width": 79.48,
+            "height": 44,
+            "scrollWidth": 77,
+            "clientWidth": 77,
+            "scrollHeight": 42,
+            "clientHeight": 42
+          }
+        },
+        {
+          "text": "打包下载",
+          "disabled": true,
+          "spin": true,
+          "box": {
+            "x": 101.48,
+            "y": 189.36,
+            "right": 228.44,
+            "bottom": 233.36,
+            "width": 126.95,
+            "height": 44,
+            "scrollWidth": 125,
+            "clientWidth": 125,
+            "scrollHeight": 42,
+            "clientHeight": 42
+          }
+        },
+        {
+          "text": "恢复点",
+          "disabled": true,
+          "spin": false,
+          "box": {
+            "x": 236.44,
+            "y": 189.36,
+            "right": 328.66,
+            "bottom": 233.36,
+            "width": 92.22,
+            "height": 44,
+            "scrollWidth": 90,
+            "clientWidth": 90,
+            "scrollHeight": 42,
+            "clientHeight": 42
+          }
+        },
+        {
+          "text": "上传文件",
+          "disabled": true,
+          "spin": false,
+          "box": {
+            "x": 14,
+            "y": 241.36,
+            "right": 118.95,
+            "bottom": 285.36,
+            "width": 104.95,
+            "height": 44,
+            "scrollWidth": 103,
+            "clientWidth": 103,
+            "scrollHeight": 42,
+            "clientHeight": 42
+          }
+        },
+        {
+          "text": "新建文件",
+          "disabled": true,
+          "spin": false,
+          "box": {
+            "x": 126.95,
+            "y": 241.36,
+            "right": 232.91,
+            "bottom": 285.36,
+            "width": 105.95,
+            "height": 44,
+            "scrollWidth": 104,
+            "clientWidth": 104,
+            "scrollHeight": 42,
+            "clientHeight": 42
+          }
+        }
+      ],
+      "textarea": {
+        "readOnly": true,
+        "length": 40,
+        "hasDraftMarker": false
+      },
+      "fileHeadButtons": [
+        {
+          "text": "下载",
+          "aria": null,
+          "disabled": true
+        },
+        {
+          "text": "保存",
+          "aria": null,
+          "disabled": true
+        },
+        {
+          "text": "移动",
+          "aria": "重命名或移动文件",
+          "disabled": true
+        },
+        {
+          "text": "",
+          "aria": "删除文件",
+          "disabled": true
+        }
+      ],
+      "filePath": "/data notes/download-dirty.txt"
+    },
+    "mobileSuccess": {
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "docScrollWidth": 390,
+      "bodyScrollWidth": 390,
+      "version": null,
+      "layoutBusy": "false",
+      "pill": "已保存",
+      "notice": {
+        "text": "已下载 v4.23.0 工作区下载 · 真实验收--e034b5.zip（15.3 KB，17 个文件、11 个目录）",
+        "role": "status",
+        "tabIndex": -1,
+        "focused": true,
+        "box": {
+          "x": 14,
+          "y": 301.36,
+          "right": 376,
+          "bottom": 360.73,
+          "width": 362,
+          "height": 59.38,
+          "scrollWidth": 360,
+          "clientWidth": 360,
+          "scrollHeight": 57,
+          "clientHeight": 57
+        }
+      },
+      "error": null,
+      "archiveNoticeCount": 1,
+      "archiveButton": {
+        "text": "打包下载",
+        "title": "将已保存的工作区文件打包为 ZIP 下载；不含未保存的草稿、恢复点和忽略的目录",
+        "disabled": false,
+        "box": {
+          "x": 101.48,
+          "y": 188.36,
+          "right": 206.44,
+          "bottom": 232.36,
+          "width": 104.95,
+          "height": 44,
+          "scrollWidth": 103,
+          "clientWidth": 103,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        }
+      },
+      "sessionTrigger": {
+        "disabled": false,
+        "expanded": "false",
+        "ariaLabel": "选择会话工作区",
+        "box": {
+          "x": 28,
+          "y": 411.23,
+          "right": 362,
+          "bottom": 448.23,
+          "width": 334,
+          "height": 37,
+          "scrollWidth": 332,
+          "clientWidth": 332,
+          "scrollHeight": 35,
+          "clientHeight": 35
+        }
+      },
+      "headerButtons": [
+        {
+          "text": "刷新",
+          "disabled": false,
+          "spin": false,
+          "box": {
+            "x": 14,
+            "y": 189.36,
+            "right": 93.48,
+            "bottom": 233.36,
+            "width": 79.48,
+            "height": 44,
+            "scrollWidth": 77,
+            "clientWidth": 77,
+            "scrollHeight": 42,
+            "clientHeight": 42
+          }
+        },
+        {
+          "text": "打包下载",
+          "disabled": false,
+          "spin": false,
+          "box": {
+            "x": 101.48,
+            "y": 188.36,
+            "right": 206.44,
+            "bottom": 232.36,
+            "width": 104.95,
+            "height": 44,
+            "scrollWidth": 103,
+            "clientWidth": 103,
+            "scrollHeight": 42,
+            "clientHeight": 42
+          }
+        },
+        {
+          "text": "恢复点",
+          "disabled": false,
+          "spin": false,
+          "box": {
+            "x": 214.44,
+            "y": 189.36,
+            "right": 306.66,
+            "bottom": 233.36,
+            "width": 92.22,
+            "height": 44,
+            "scrollWidth": 90,
+            "clientWidth": 90,
+            "scrollHeight": 42,
+            "clientHeight": 42
+          }
+        },
+        {
+          "text": "上传文件",
+          "disabled": false,
+          "spin": false,
+          "box": {
+            "x": 14,
+            "y": 241.36,
+            "right": 118.95,
+            "bottom": 285.36,
+            "width": 104.95,
+            "height": 44,
+            "scrollWidth": 103,
+            "clientWidth": 103,
+            "scrollHeight": 42,
+            "clientHeight": 42
+          }
+        },
+        {
+          "text": "新建文件",
+          "disabled": false,
+          "spin": false,
+          "box": {
+            "x": 126.95,
+            "y": 241.36,
+            "right": 232.91,
+            "bottom": 285.36,
+            "width": 105.95,
+            "height": 44,
+            "scrollWidth": 104,
+            "clientWidth": 104,
+            "scrollHeight": 42,
+            "clientHeight": 42
+          }
+        }
+      ],
+      "textarea": {
+        "readOnly": false,
+        "length": 40,
+        "hasDraftMarker": false
+      },
+      "fileHeadButtons": [
+        {
+          "text": "下载",
+          "aria": null,
+          "disabled": false
+        },
+        {
+          "text": "保存",
+          "aria": null,
+          "disabled": true
+        },
+        {
+          "text": "移动",
+          "aria": "重命名或移动文件",
+          "disabled": false
+        },
+        {
+          "text": "",
+          "aria": "删除文件",
+          "disabled": false
+        }
+      ],
+      "filePath": "/data notes/download-dirty.txt"
+    },
+    "mobileError": {
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "docScrollWidth": 390,
+      "bodyScrollWidth": 390,
+      "version": null,
+      "layoutBusy": "false",
+      "pill": "已保存",
+      "notice": null,
+      "error": {
+        "text": "工作区超过 ZIP 归档上限（最多 2000 个条目、64 MiB 原始文件数据），本次没有生成归档。可删除不需要的文件，或改为逐个下载。",
+        "role": "alert",
+        "tabIndex": -1,
+        "focused": true,
+        "box": {
+          "x": 14,
+          "y": 301.36,
+          "right": 376,
+          "bottom": 379.42,
+          "width": 362,
+          "height": 78.06,
+          "scrollWidth": 360,
+          "clientWidth": 360,
+          "scrollHeight": 76,
+          "clientHeight": 76
+        }
+      },
+      "archiveNoticeCount": 1,
+      "archiveButton": {
+        "text": "打包下载",
+        "title": "将已保存的工作区文件打包为 ZIP 下载；不含未保存的草稿、恢复点和忽略的目录",
+        "disabled": false,
+        "box": {
+          "x": 101.48,
+          "y": 189.36,
+          "right": 206.44,
+          "bottom": 233.36,
+          "width": 104.95,
+          "height": 44,
+          "scrollWidth": 103,
+          "clientWidth": 103,
+          "scrollHeight": 42,
+          "clientHeight": 42
+        }
+      },
+      "sessionTrigger": {
+        "disabled": false,
+        "expanded": "false",
+        "ariaLabel": "选择会话工作区",
+        "box": {
+          "x": 28,
+          "y": 429.92,
+          "right": 362,
+          "bottom": 466.92,
+          "width": 334,
+          "height": 37,
+          "scrollWidth": 332,
+          "clientWidth": 332,
+          "scrollHeight": 35,
+          "clientHeight": 35
+        }
+      },
+      "headerButtons": [
+        {
+          "text": "刷新",
+          "disabled": false,
+          "spin": false,
+          "box": {
+            "x": 14,
+            "y": 189.36,
+            "right": 93.48,
+            "bottom": 233.36,
+            "width": 79.48,
+            "height": 44,
+            "scrollWidth": 77,
+            "clientWidth": 77,
+            "scrollHeight": 42,
+            "clientHeight": 42
+          }
+        },
+        {
+          "text": "打包下载",
+          "disabled": false,
+          "spin": false,
+          "box": {
+            "x": 101.48,
+            "y": 189.36,
+            "right": 206.44,
+            "bottom": 233.36,
+            "width": 104.95,
+            "height": 44,
+            "scrollWidth": 103,
+            "clientWidth": 103,
+            "scrollHeight": 42,
+            "clientHeight": 42
+          }
+        },
+        {
+          "text": "恢复点",
+          "disabled": false,
+          "spin": false,
+          "box": {
+            "x": 214.44,
+            "y": 189.36,
+            "right": 306.66,
+            "bottom": 233.36,
+            "width": 92.22,
+            "height": 44,
+            "scrollWidth": 90,
+            "clientWidth": 90,
+            "scrollHeight": 42,
+            "clientHeight": 42
+          }
+        },
+        {
+          "text": "上传文件",
+          "disabled": false,
+          "spin": false,
+          "box": {
+            "x": 14,
+            "y": 241.36,
+            "right": 118.95,
+            "bottom": 285.36,
+            "width": 104.95,
+            "height": 44,
+            "scrollWidth": 103,
+            "clientWidth": 103,
+            "scrollHeight": 42,
+            "clientHeight": 42
+          }
+        },
+        {
+          "text": "新建文件",
+          "disabled": false,
+          "spin": false,
+          "box": {
+            "x": 126.95,
+            "y": 241.36,
+            "right": 232.91,
+            "bottom": 285.36,
+            "width": 105.95,
+            "height": 44,
+            "scrollWidth": 104,
+            "clientWidth": 104,
+            "scrollHeight": 42,
+            "clientHeight": 42
+          }
+        }
+      ],
+      "textarea": {
+        "readOnly": false,
+        "length": 40,
+        "hasDraftMarker": false
+      },
+      "fileHeadButtons": [
+        {
+          "text": "下载",
+          "aria": null,
+          "disabled": false
+        },
+        {
+          "text": "保存",
+          "aria": null,
+          "disabled": true
+        },
+        {
+          "text": "移动",
+          "aria": "重命名或移动文件",
+          "disabled": false
+        },
+        {
+          "text": "",
+          "aria": "删除文件",
+          "disabled": false
+        }
+      ],
+      "filePath": "/data notes/download-dirty.txt"
+    },
+    "finalWorkspace": {
+      "files": 17,
+      "changed": [],
+      "downloadCount": 3
+    }
+  },
+  "browserErrors": {
+    "expected": 2,
+    "unexpected": 0,
+    "kind": "log.network for the two controlled 413 responses only"
+  },
+  "axe": {
+    "desktop.ready": {
+      "violations": 0,
+      "passingRules": 38,
+      "incompleteRules": 1,
+      "inapplicableRules": 51
+    },
+    "desktop.pending": {
+      "violations": 0,
+      "passingRules": 39,
+      "incompleteRules": 1,
+      "inapplicableRules": 50
+    },
+    "desktop.success": {
+      "violations": 0,
+      "passingRules": 39,
+      "incompleteRules": 1,
+      "inapplicableRules": 50
+    },
+    "desktop.error": {
+      "violations": 0,
+      "passingRules": 39,
+      "incompleteRules": 1,
+      "inapplicableRules": 50
+    },
+    "desktop.retry": {
+      "violations": 0,
+      "passingRules": 39,
+      "incompleteRules": 1,
+      "inapplicableRules": 50
+    },
+    "mobile.ready": {
+      "violations": 0,
+      "passingRules": 38,
+      "incompleteRules": 0,
+      "inapplicableRules": 51
+    },
+    "mobile.pending": {
+      "violations": 0,
+      "passingRules": 39,
+      "incompleteRules": 0,
+      "inapplicableRules": 50
+    },
+    "mobile.success": {
+      "violations": 0,
+      "passingRules": 39,
+      "incompleteRules": 0,
+      "inapplicableRules": 50
+    },
+    "mobile.error": {
+      "violations": 0,
+      "passingRules": 39,
+      "incompleteRules": 0,
+      "inapplicableRules": 50
+    }
+  },
+  "limitations": [
+    "Automated axe-core checks do not certify WCAG conformance. Five desktop states still reported one color-contrast incomplete rule each; these are recorded, not cleared or counted as passing. All four mobile audited states reported no incomplete rules.",
+    "The file tree becomes a focusable group while archiving disables its item buttons: role=group, aria-label 工作区文件列表, aria-busy=true while archiving runs, tabIndex=0 only while archiving; this fixed a real scrollable-region-focusable automated violation found in the final QA cycle.",
+    "Archive operation is read-only. ZIP download limits are 2000 entries and 64 MiB original file data. It excludes unsaved drafts, ignored paths and symlinks, and is not a backup or password-protected archive. Error-path coverage uses a controlled browser response; oversized boundary coverage is isolated contract tests."
+  ],
+  "screenshots": [
+    {
+      "file": "v4.30.0-archive-desktop-ready.png",
+      "bytes": 156381,
+      "sha256": "81ee129063171de1be35225a2de7b653a37665a416e2ac3f95573054d6c2fe7c",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "v4.30.0-archive-desktop-pending.png",
+      "bytes": 150244,
+      "sha256": "9c00d42bd17ffdefc3a4778b0f9c734fb672f7b2fc0b95cebef82a90dd1fca90",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "v4.30.0-archive-desktop-success.png",
+      "bytes": 157853,
+      "sha256": "aa769dc977547aee100822cc3578bcdbe629ffa2c2ec81ffb88f4766ab906cf4",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "v4.30.0-archive-desktop-error.png",
+      "bytes": 163668,
+      "sha256": "33420d751efa84941a34c76c78aa0c63ad909cc485575ad5900196946bacc0c6",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "v4.30.0-archive-mobile-ready.png",
+      "bytes": 67470,
+      "sha256": "5da8abae870c4a89f92b31a88294f253362f5859c22aa0488eec18c22ad62db5",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "v4.30.0-archive-mobile-success.png",
+      "bytes": 67151,
+      "sha256": "40eec28c0e1af939c4e34e1ae167db015f18a308643a3a9b7a61c4c040d6c9f2",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "v4.30.0-archive-mobile-error.png",
+      "bytes": 71682,
+      "sha256": "0ae151e56904fa94e05d7177efc1cd6404d1bfa2e2b4ecbdf20e59288cbeb0ff",
+      "width": 390,
+      "height": 844
+    }
+  ]
+}

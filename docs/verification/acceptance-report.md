@@ -1,9 +1,21 @@
 
-# 验收报告：v4.29.0 客户端登录失败限流 + v4.28.0 及更早历史记录
+# 验收报告：v4.30.0 工作区 ZIP 归档下载 + v4.29.0 及更早历史记录
 
-> 最新事实：2026-12-22（Asia/Shanghai；live capturedAt 为 UTC 2026-12-21）· YangCloud **v4.29.0** · [文档中心](../README.md) · [ADR-0053](../decisions/0053-login-client-rate-limit.md) · [登录限流架构](../architecture/client-login-rate-limit.md) · [v4.28 历史基线](./acceptance-report.md#0.1-v4280-恢复点的手动定向清理历史) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.29.0 的登录与密码重认证地址预算；v4.28.0 恢复点清理及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
+> 最新事实：2026-12-22（Asia/Shanghai；live capturedAt 为 UTC 2026-12-21）· YangCloud **v4.30.0** · [文档中心](../README.md) · [ADR-0054](../decisions/0054-workspace-archive.md) · [归档架构](../architecture/workspace-archive.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.30.0 工作区 ZIP 归档；v4.29.0 及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.29.0 按客户端地址限制登录与当前密码校验失败（当前）
+## 0. v4.30.0 工作区为界的流式 ZIP 归档下载（当前）
+
+此前可按文件下载 0–32 MiB 原始字节，但一次导出含嵌套目录的工作区仍需逐项操作。v4.30.0 新增只读 `GET /api/console/files/archive?session_id=…` 和 Files『打包下载』：当前认证用户/同权 API Key 可对所属会话已保存的宿主发布镜像取得 `application/zip`，不改内容、不发消息、不调模型、不写事件/用量或新文件。读取仍受工作区归属、同源保护与活跃终端互斥（409 `terminal_active`）约束；普通回合中不冻结镜像，未保存的编辑器草稿不会进入归档。实现见 [workspace-archive.ts](../../server/src/workspace-archive.ts)、路由 [files.ts](../../server/src/routes/console/files.ts) 与 [Files.tsx](../../web/src/pages/Files.tsx)。
+
+**归档边界。** 响应前完整扫描可见条目，**2000 个文件与显式目录条目为含边界上限，普通文件原始逻辑大小合计 64 MiB 为含边界上限**；空/仅忽略项 409 `workspace_archive_empty`，超任一边界 413 `workspace_archive_too_large`，无 ZIP 魔数或 attachment 头。坏路径名 400 `workspace_archive_invalid_name`（反斜杠或 UTF-8 名超过 ZIP 限制，不静默重命名），扫描/读失败 500 `workspace_archive_unreadable`。沿用工作区忽略规则（依赖、缓存、上传临时文件不打包），普通隐藏文件和 `.yangcloud/` 附件仍属可见内容；跳过符号链接/特殊文件并按 dev/ino 去重目录。用 yazl 按相对路径、目录、Unix mode 与 mtime 流式压缩，文本/CRLF/全字节二进制/零字节保持。每个文件打开前重新解析路径并以 O_NOFOLLOW fstat 核对 dev/ino/size/mtime/ctime，扫描后变化就销毁输出流断开，不混合新旧；不承诺跨多个文件的事务快照。成功头还包含 UTF-8 attachment 名称、`Cache-Control: private, no-store`、nosniff 与计数/上限头。没有 Range/续传、密码保护、后台任务、归档持久化或恶意内容扫描。
+
+**自动验证：** 新 [workspace-archive.test.ts](../../tests/workspace-archive.test.ts) **5 项通过**：可见内容往返（Unicode/CRLF、全 256 字节二进制、零字节、可执行 mode、空目录、忽略与 symlink 安全）、空/目录-only、2000 边界与 2001 拒绝及 64 MiB+1 字节拒绝、坏路径与租户/匿名/参数拒绝、扫描后变更时失败而重新扫描成功。最终 `pnpm verify` exit 0：**263 项通过**（v4.29 的 258 + 5），严格 TS，架构 **158 TS 模块 / 158 节点 / 0 本地环 / 0 层违规**，Vite **1926 modules**、约 1.50s；资产 `index-DQn2dOzo.css` 267.44 kB / gzip 52.40、`index-C-Ngxcph.js` 995.02 kB / gzip 296.77、`TerminalPanel-6GBZ9nXN.css` 5.24/1.92、`TerminalPanel-D7GD38N4.js` 344.46/88.82、`index.html` 0.46/0.30，仅既有 >500 kB chunk 警告。详见[验证报告](../history/validation-report.md)。
+
+**真实浏览器：** Chrome 159.0.8154.110 对已认证本机服务与本轮自建/本轮早期 QA 会话，在 1440×900 与 390×844 走查 **21/21 checks**。夹具 17 文件+11 目录、原始 391853 B。先在本地编辑一份已保存文本但不保存，再打包：5 个页头动作、会话切换、文件树、编辑器及其它互斥操作在请求期间禁用，布局 `aria-busy`、打包按钮旋转，草稿保留且不发送；下载成功回执完整显示归档名、大小、17 文件、11 目录，完成后控件恢复但未保存标记与草稿仍在。三个真实完成下载（桌面首次、错误后重试、手机）均为 **15641 B**、SHA-256 `cac73908f6527f9fcc52af52f46d3966a73de530ba0babdbf847544caa73b873`；28 个 ZIP 条目（17 文件+11 目录）的名称、mode、完整字节逐项与宿主相同，366443 B 长报告/二进制/空文件/Unicode 项含在内，已保存磁盘原文件不含草稿。页内错误由 Chrome 网络层注入受控 413 的同一真实错误信封验证（不是服务器对 64 MiB+ 文件实际打包）；回执为完整可读的可聚焦 `role=alert`，无部分下载，控件与草稿保留，撤去注入重试成功。手机内宽/正文宽 390，打包等页头触控高 44，成功/错误通知完整换行无外层横滚。实际 5 个归档响应状态为 200,413,200,200,413，仅 2 条预期 413 网络日志，无意外浏览器错误。测试仅读/写自建测试工作区、未调用模型；原始响应/页面带生产 QA 会话标识，仅本地内部保留，脱敏 JSON 与 7 张只有自写夹具/应用界面的 PNG 已归档。
+
+**真实修复与边界：** 自动 axe 在桌面和手机归档等待态发现真实回归 `scrollable-region-focusable`（严重）：归档时文件树全部按钮禁用，原本可滚动容器失去可聚焦内容。修复为文件树始终 `role=group` / `aria-label=工作区文件列表`、`aria-busy` 反映列表或归档加载、仅归档中设 `tabIndex=0`，没有放开任何互斥编辑按钮；复测全部 9 个状态自动 violations 为空。axe 通过规则数桌面 ready 38、pending/success/error/retry 各39，手机 ready38、pending/success/error各39；**5 个桌面状态各余 1 条 color-contrast incomplete，手机 4 个状态无 incomplete；未人工清除，不计通过，更不是完整 WCAG 认证**。未做真实 64 MiB+ 浏览器吞吐、流中断后对本地文件系统残留、所有浏览器/代理或恶意 ZIP 检查；边界由隔离测试覆盖，受控错误是 UI 呈现验证。详见 [ADR-0054](../decisions/0054-workspace-archive.md)、[归档架构](../architecture/workspace-archive.md)与 [v4.30.0 脱敏实况](../evidence/v4.30.0-archive-live.json)。
+
+## 0.1 v4.29.0 按客户端地址限制登录与当前密码校验失败（历史）
 
 v4.28.0 的失败保护按用户名（5 次/5 分钟）。攻击者仍可对大量不同用户名各试一次，从同一地址反复触发密码校验。v4.29.0 在登录 `POST /api/auth/login` 与更新密码 `POST /api/auth/password`（当前密码重认证）前，新增独立的内存客户端地址预算：**5 分钟滑动窗口内 20 次密码校验失败**。达到后，该地址的下一次请求在密码校验前得到 HTTP 429 `{type:'rate_limit_error',error:{code:'login_rate_limited',message:…}}`（实际错误信封），带整数 `Retry-After`（秒，至少1）与可读中文提示；不创建或轮换登录 Cookie。原有按用户名锁继续独立生效。
 
@@ -19,7 +31,7 @@ v4.28.0 的失败保护按用户名（5 次/5 分钟）。攻击者仍可对大�
 
 **边界：** 不限制注册、初始化、其它已登录 API 或 scrypt 的资源消耗；不是 WAF/DDoS、强制封禁、全局共享预算或持久审计；NAT/共享出口及 IPv6 /64 内会共享，成功校验清除整个来源地址、重启清空。未做真实攻击演练/吞吐基准、跨进程验证或所有读屏器测试。见 [ADR-0053](../decisions/0053-login-client-rate-limit.md) 与[限流架构](../architecture/client-login-rate-limit.md)。
 
-## 0.1 v4.28.0 恢复点的手动定向清理（历史）
+## 0.2 v4.28.0 恢复点的手动定向清理（历史）
 
 v4.27.0 已保存有限、会自动淘汰的旧版本副本，但用户只能等待淘汰。v4.28.0 为当前工作区会话的恢复点清单加入逐条**永久删除**及**清除全部**。这只移除 `data/file-history/<session>/<id>.bin` 私有 blob 与 `workspace_file_history` 元数据；不删除或修改实时工作区文件、未保存编辑器草稿、已经恢复出来的普通副本、其它会话或既有保留策略。没有撤销/回收站，不提供跨会话批量或管理员全盘清空，也不等于磁盘安全擦除。
 

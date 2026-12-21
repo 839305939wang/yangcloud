@@ -388,6 +388,8 @@ export function writeSandboxFile(sessionId: string, input: string, content: stri
 export function deleteSandboxFile(sessionId: string, input: string): void { const { abs, rel } = resolveWorkspacePath(sessionId, input, true); if (rel === '.') throw new AppError(400, '不能删除工作区根目录。'); fs.rmSync(abs, { recursive: true, force: true }); }
 
 const SKIP = new Set(['.git', 'node_modules', '.next', '__pycache__', '.venv', 'venv', '.cache']);
+/** Shared visibility rule for the Files listing and the full-workspace ZIP archive. */
+export function isWorkspaceMirrorEntryIgnored(name: string): boolean { return name === '.DS_Store' || SKIP.has(name) || (name.startsWith('.yangcloud-upload-') && name.endsWith('.tmp')); }
 export type FileEntry = { session_id: string; session_title: string; path: string; name: string; size: number; updated_at: string; ext: string; kind: 'file' | 'directory' };
 export function listSessionFiles(sessionId: string): FileEntry[] {
   const dir = workspaceDir(sessionId); if (!fs.existsSync(dir)) return []; const out: FileEntry[] = []; let count = 0;
@@ -395,8 +397,7 @@ export function listSessionFiles(sessionId: string): FileEntry[] {
     if (count >= 600) return; let ents: fs.Dirent[] = []; try { ents = fs.readdirSync(absDir, { withFileTypes: true }); } catch { return; }
     ents.sort((a, b) => Number(b.isDirectory()) - Number(a.isDirectory()) || a.name.localeCompare(b.name));
     for (const e of ents) {
-      if (count >= 600 || e.name === '.DS_Store' || SKIP.has(e.name)) continue;
-      if (e.name.startsWith('.yangcloud-upload-') && e.name.endsWith('.tmp')) continue;
+      if (count >= 600 || isWorkspaceMirrorEntryIgnored(e.name)) continue;
       const abs = path.join(absDir, e.name); const rel = relDir ? relDir + '/' + e.name : e.name;
       let st: fs.Stats; try { st = fs.lstatSync(abs); } catch { continue; }
       if (st.isSymbolicLink()) continue;

@@ -3166,3 +3166,18 @@ body.modal-open { overflow: hidden; }
   .file-history-actions > .btn { min-height: 44px; flex: 1 1 0; justify-content: center; padding-left: 8px; padding-right: 8px; }
   .file-history-notice { padding: 10px; font-size: 11px; line-height: 1.7; }
 }
+
+/* v4.30.0 — bounded workspace ZIP archive and progress feedback */
+.file-archive-notice { display: flex; align-items: flex-start; gap: 8px; margin: -8px 0 18px; padding: 10px 12px; border-radius: 10px; line-height: 1.55; }
+.file-archive-notice > svg { flex: 0 0 auto; margin-top: 2px; }
+.file-archive-notice > span { min-width: 0; overflow-wrap: anywhere; }
+.file-archive-notice:focus-visible { outline: 2px solid #2d6c4e; outline-offset: 2px; }
+.file-tree-item:disabled { cursor: default; }
+.file-tree-item:disabled:hover { background: transparent; }
+.file-tree-item.active:disabled:hover { background: #eaf3e8; }
+@media (max-width: 760px) {
+  .files-page .page-header-actions > .btn, .files-page .page-header-actions > button { min-height: 44px; }
+}
+@media (max-width: 600px) {
+  .file-archive-notice { margin: -6px 0 14px; padding: 10px; font-size: 11px; line-height: 1.7; }
+}

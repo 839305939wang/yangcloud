@@ -2,7 +2,8 @@
 
 > 基线 v4.3.0 · 2026-12-20 · 这是 YangCloud HTTP API 的入口页，帮助你选对入口、完成认证、发出第一批请求，并按领域找到精确参考。相关：[文档中心](../README.md) · [通用约定](./api-conventions.md) · [错误参考](./api-errors.md) · [API 与运行边界](./api-boundaries.md) · [安全模型](./security-model.md)。
 
-> **v4.19.0 增量**：Skills §7 增加非最新历史版本的追加式恢复；索引见下表，字段、错误码与示例见 [Skills API](./api-skills.md)。
+> **v4.20.0 增量**：控制台会话页“导出记录”读取 `GET /api/console/sessions/:id/export?format=markdown`（默认）或 `format=json`，返回只读可下载快照；它是同源控制台接口，不是 Cloud Events/备份 API。字段、大小/条数上限与错误见 [控制台 API](./console-api.md) §15 与[会话导出架构](../architecture/session-export.md)。
+> **v4.19.0（历史增量）**：Skills 第 7 节增加非最新历史版本的追加式恢复；索引见下表，字段、错误码与示例见 [Skills API](./api-skills.md)。
 
 本页只覆盖仓库中已经实现的公开接口，不代替各子页的字段表、边界与失败样例。示例统一使用 `$BASE`、`$API_KEY`、`$COOKIE`、`$AGENT_ID` 等占位符；不要把自己的真实 API Key、Cookie 或上游密钥写进脚本仓库、截图或工单。
 

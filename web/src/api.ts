@@ -33,3 +33,43 @@ export function consoleApi<T = any>(path: string, opts?: RequestOptions): Promis
 export function cloudApi<T = any>(path: string, opts?: RequestOptions): Promise<T> { return request<T>('/api/v1/cloud', path, opts); }
 export function authApi<T = any>(path: string, opts?: RequestOptions): Promise<T> { return request<T>('/api/auth', path, opts); }
 export function errorMessage(e: any): string { return e?.message || String(e) || '操作失败'; }
+
+
+export type ConsoleDownloadResult = { filename: string; bytes: number; items: number | null };
+
+function downloadFilename(disposition: string | null, fallback: string): string {
+  if (disposition) {
+    const extended = /filename\*\s*=\s*([^']*)''([^;]+)/i.exec(disposition);
+    if (extended?.[2]) {
+      try { return decodeURIComponent(extended[2].trim().replace(/^"|"$/g, '')); } catch { /* fall back to the ASCII name */ }
+    }
+    const quoted = /filename\s*=\s*"([^"]+)"/i.exec(disposition);
+    if (quoted?.[1]) return quoted[1];
+  }
+  return fallback;
+}
+
+/** Fetch an authenticated console attachment, then hand it to the browser's download UI. */
+export async function downloadConsoleFile(path: string, fallbackName: string): Promise<ConsoleDownloadResult> {
+  let res: Response;
+  try { res = await fetch('/api/console' + path, { credentials: 'include' }); }
+  catch (e: any) { throw new ApiError('下载未完成：' + (e?.message || '请检查网络连接后重试。'), 0, 'network_error'); }
+  if (!res.ok) {
+    let text = ''; try { text = await res.text(); } catch { /* connection closed while reading the error */ }
+    let payload: any = null; try { payload = text ? JSON.parse(text) : null; } catch { /* non-JSON proxy error */ }
+    const er = payload?.error;
+    if (res.status === 401 && typeof window !== 'undefined') window.dispatchEvent(new Event(AUTH_UNAUTHORIZED_EVENT));
+    throw new ApiError(er?.message || ('导出失败（HTTP ' + res.status + '）'), res.status, er?.type || 'api_error', er?.code, payload?.request_id);
+  }
+  let blob: Blob;
+  try { blob = await res.blob(); }
+  catch (e: any) { throw new ApiError('下载未完成：' + (e?.message || '读取导出文件时连接中断。'), 0, 'network_error'); }
+  const filename = downloadFilename(res.headers.get('Content-Disposition'), fallbackName);
+  const count = Number.parseInt(res.headers.get('X-YangCloud-Export-Items') || '', 10);
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url; link.download = filename; link.style.display = 'none';
+  document.body.appendChild(link);
+  try { link.click(); } finally { link.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 1000); }
+  return { filename, bytes: blob.size, items: Number.isFinite(count) ? count : null };
+}

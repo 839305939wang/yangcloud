@@ -1,9 +1,24 @@
 
-# 验收报告：v4.19.0 Skill 历史版本恢复 + v4.18.0 及更早历史记录
+# 验收报告：v4.20.0 会话记录导出快照 + v4.19.0 及更早历史记录
 
-> 最新事实：2026-12-21（Asia/Shanghai）· YangCloud **v4.19.0** · [文档中心](../README.md) · [ADR-0043](../decisions/0043-skill-version-restore.md) · [Skill 版本恢复架构](../architecture/skill-version-restore.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部记录 v4.19.0 将历史 Skill 版本复制为新最新版本；v4.18.0 的 Agent 复制、v4.17.0 的可逆归档及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
+> 最新事实：2026-12-21（Asia/Shanghai）· YangCloud **v4.20.0** · [文档中心](../README.md) · [ADR-0044](../decisions/0044-session-export.md) · [会话导出架构](../architecture/session-export.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部记录 v4.20.0 会话记录只读导出为 Markdown/版本化 JSON；v4.19.0 的 Skill 恢复、v4.18.0 的 Agent 复制及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.19.0 Skill 历史版本追加式恢复（当前）
+## 0. v4.20.0 会话记录导出快照（当前）
+
+**本轮给会话页加上“导出记录”，把当前已保存的可读记录变成可下载、可分享的 Markdown 或版本化 JSON。** 认证接口只读当前工作区的当前会话，六类白名单事件按序导出；文件型图片只留安全元数据，不输出原图、模型思考、内部 span、系统提示、环境或将来新增内部字段。同步边界为 10,000 条或 16 MiB 原始 payload，超限 413 不生成文件也不截断；归档可导，软删/跨租户 404。它是记录快照，不是可恢复备份，也不是后台大批量导出。无新表、迁移、依赖、环境变量、后台任务或 Webhook 类型。
+
+| 验证项 | 已观察结果 | 证据/说明 |
+|---|---|---|
+| 自动门槛与最终构建 | 最终 `pnpm verify` exit 0：**214 项通过** = v4.19.0 的 208 项 + **会话导出 6 项（新增）**。分项：Contract 30 + Skill 9 + Runtime 15 + Lifecycle 5 + Sandbox Reclaim 3 + Collaboration 9 + Account Security 7 + API Key Lifecycle 3 + Webhook Replay 4 + Agent Restore 3 + Skill Restore 3 + Archive Restore 4 + Agent Duplicate 3 + **Session Export 6（新增）** + Attachment Lifecycle 4 + Media 5 + Terminal 2 + Remote 1 + FRP 32 + LocalBoot 40 + Prompt 9 + Draft 10 + Architecture 7。`pnpm arch` **146 个 TypeScript 模块 / 146 图节点 / 0 本地环 / 0 分层违规**；严格 typecheck 与 Vite 6.4.6 build 通过（**1924 modules**，仅既有 >500kB chunk 警告）。最终产物：`index-D8xxPAhO.css` 257.82kB / gzip 50.80kB，`index-BRm5I59T.js` 967.35kB / gzip 288.87kB；懒加载 `TerminalPanel-6GBZ9nXN.css` 5.24kB / gzip 1.92kB、`TerminalPanel-AEfzZ3Lc.js` 344.46kB / gzip 88.82kB。 | [tests/session-export.test.ts](../../tests/session-export.test.ts)、[ADR-0044](../decisions/0044-session-export.md)、[架构与限制](../architecture/session-export.md) |
+| 导出隔离集成 | `pnpm test:session-export` **6/6 通过**：真实隔离 HTTP/SQLite、随机端口、无效 provider key，不调模型/不写生产。恶意标题/HTML/反引号围栏/JavaScript 链接与不安全文件名转义；空记录提示；JSON v1 白名单字段和 Markdown 小节顺序、工具调用/结果/错误 502/两次结束原因/用量/图片元数据与无内部 sentinel，仅读不改数据库/账本；匿名/跨租户/未知/非法格式/归档/软删；精确 10,000 条成功，再一条 413；16 MiB 边界；不可导出思考 span 不占上限。 | [6 项测试](../../tests/session-export.test.ts)、[隔离 live JSON](../evidence/v4.20.0-session-export-live.json)；返回列表与渲染细节见架构页 |
+| 隔离真实 Chrome 桌面闭环 | 临时数据/随机端口/closed 注册/无效 Key/沙箱 TTL=0 的隔离服务与真实 Chrome 1440×900，最终 **32/32 checks、completed:true、errors/runtimeErrors/consoleErrors/unexpectedDialogs 全空**。真实指针点“导出记录”，核对标题、两格式卡片、只读/不停回合/不计额度与三条敏感边界；Tab 到 JSON 后 Enter 真实下载，状态含格式、文件名、条数，焦点留在 JSON 按钮；下载 JSON 与再次 API 归一 `exported_at` 后完全相等，6 个 items 类型/顺序/内容正确且无内部 secret。Escape 归焦并重开无旧状态，Enter Markdown 下载，归一后与再取 API 等长相等，固定标题/小节/顺序与错误/用量正确。导出前后主会话行、事件数、用量账本和 updated_at 未变，无费用。页脚关闭归还按钮焦点。 | [隔离 live JSON](../evidence/v4.20.0-session-export-live.json)、[桌面会话入口](../evidence/v4.20.0-export-desktop-session.png)、[导出模态](../evidence/v4.20.0-export-desktop-dialog.png)、[JSON 已下载](../evidence/v4.20.0-export-desktop-json-downloaded.png)、[Markdown 已下载](../evidence/v4.20.0-export-desktop-markdown-downloaded.png) |
+| 真实 UI 缺陷修复与回归 | 首轮把格式按钮做成原生 `disabled`：键盘 Enter 下载后虽出现成功状态，按钮被禁用致 `document.activeElement` 退回 `body`。这是产品焦点缺陷，非测试误报。改为 `aria-disabled` 加 `inFlight` ref 防重入后重建复测，成功、超限、关闭/重开与 Escape 等状态及错误提示均正确，下载按钮仍可被聚焦。 | [最终 live JSON](../evidence/v4.20.0-session-export-live.json)、[成功态](../evidence/v4.20.0-export-desktop-json-downloaded.png) |
+| 手机布局与边界失败 | 真实 Chrome 390×844：主页面无外层溢出，“导出记录”≥44px；模态在视口内，两张格式卡改单列、文案可换行、关闭按钮 ≥44px，无横向溢出。真实指针点 Markdown 下载到临时目录、成功状态/文件内容与 API 归一相等，Escape 归焦。第二个 10,001 条夹具会话点 Markdown 呈 `role=alert`“导出未完成”，含超过单次上限（10,000 条或 16 MiB）/未生成文件，会话数据不受影响；按钮恢复可用且焦点保留、模态不关闭、没有新增下载文件；退出重开无旧错误。 | [手机会话](../evidence/v4.20.0-export-mobile-session.png)、[手机模态](../evidence/v4.20.0-export-mobile-dialog.png)、[手机成功](../evidence/v4.20.0-export-mobile-success.png)、[桌面超限错误](../evidence/v4.20.0-export-desktop-limit-error.png)、[live JSON](../evidence/v4.20.0-session-export-live.json) |
+| 八态 axe 可访问性 | 8 个状态全部 **violations: []**；passes / incomplete 节点数：桌面会话 42/1、弹窗 31/2、JSON 下载后 31/2、Markdown 下载后 31/2、超限错误 31/1；手机会话 42/1、弹窗 31/2、成功 31/2。**incomplete 仅 color-contrast 与 aria-prohibited-attr，从未计作通过**，不声称读屏器全量或所有浏览器认证。 | [live JSON](../evidence/v4.20.0-session-export-live.json)、[图库](./evidence-gallery.md) |
+
+**范围与边界**：导出是当前六类已保存事件的同步只读投影，`exported_at` 每次可变，不冻结执行中的回合，不证明系统提示版本或审计不可否认性。仅文件型用户图片元数据（file id、文件名/类型/可选尺寸/字节），不嵌图或下载原件；工具输出可能敏感，文档明示分享前检查但不提供脱敏审批。金额与 tokens 取会话用量快照，不是账本重算。限制为 10,000 条/16 MiB 原始 payload；没有批量、异步、断点续传、时间筛选、PDF/CSV/ZIP、导出配额、任务记录或恢复导入。浏览器实际下载文件名与保存位置可能由浏览器决定；只在真实 Chrome 两视口取证。本轮新增证据 9 份 = 8 PNG + 1 JSON（累计 **271 个原始文件：155 PNG + 52 JPEG + 64 JSON**；另有 README，共 272 文件），见[证据目录](../evidence/README.md)。
+
+## 0. v4.19.0 Skill 历史版本追加式恢复（历史）
 
 **本轮让历史 Skill 快照可以无破坏地回到最新，而不再只能删除快照。** 技能版本历史弹窗只给非最新行提供「恢复为新版本」；确认后 `POST /api/v1/cloud/skills/:id/versions/:version/restore` 必须带 `expected_latest_version`。服务在当前工作区、同一 SQLite 事务中把所选旧版本的说明、正文、摘要与原始 ZIP 归档复制为新的服务端版本号，再以乐观条件更新技能的当前投影与最新指针。旧快照、旧版本号和已下载包保持不变；固定旧版本的绑定仍读旧快照，未固定绑定下一轮解析恢复的内容；停用技能保持停用。无新表、迁移、依赖、环境变量或 Webhook 事件类型。
 

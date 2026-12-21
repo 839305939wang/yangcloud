@@ -1,0 +1,1939 @@
+{
+  "startedAt": "2026-12-21T14:15:38.602Z",
+  "mode": "isolated temporary server/database/Chrome, invalid test provider keys, no model calls and no production data",
+  "checks": {
+    "health.version420": {
+      "pass": true,
+      "detail": {
+        "ok": true,
+        "status": "ready",
+        "name": "yangcloud",
+        "version": "4.20.0",
+        "time": "2026-12-21T14:15:39.042Z",
+        "checks": {
+          "database": {
+            "status": "ok",
+            "latency_ms": 0.04,
+            "detail": "SQLite SELECT 1"
+          },
+          "request_log": {
+            "status": "ok",
+            "latency_ms": 0,
+            "detail": "Structured JSONL · 14 day retention"
+          }
+        }
+      }
+    },
+    "setup.owner": {
+      "pass": true,
+      "detail": 200
+    },
+    "setup.httpOnly": {
+      "pass": true
+    },
+    "bootstrap.ready": {
+      "pass": true,
+      "detail": 200
+    },
+    "fixture.env": {
+      "pass": true,
+      "detail": {
+        "agent": "agt_fullstack",
+        "env": "env_general"
+      }
+    },
+    "fixture.create Q4 发布复盘": {
+      "pass": true,
+      "detail": "200 {\"id\":\"sess_920558ff92353dc65fa41119\",\"type\":\"session\",\"agent\":{\"id\":\"agt_fullstack\",\"type\":\"agent\",\"version\":1,\"name\":\"全栈工程师\",\"description\":\"从零搭建、修改并验证你的产品与代码。\",\"model\":{\"id\":\"opencode-go:deepseek-v4.1-flash\",\"effective_context_window\":1000000},\"system\":\"你是 YangCloud 上的一名全能云端工程师。你可以使用 Bash、Read、Wri"
+    },
+    "fixture.create 大型记录导出边界": {
+      "pass": true,
+      "detail": "200 {\"id\":\"sess_3143b8b498da563d0139ab90\",\"type\":\"session\",\"agent\":{\"id\":\"agt_fullstack\",\"type\":\"agent\",\"version\":1,\"name\":\"全栈工程师\",\"description\":\"从零搭建、修改并验证你的产品与代码。\",\"model\":{\"id\":\"opencode-go:deepseek-v4.1-flash\",\"effective_context_window\":1000000},\"system\":\"你是 YangCloud 上的一名全能云端工程师。你可以使用 Bash、Read、Wri"
+    },
+    "fixture.rows": {
+      "pass": true,
+      "detail": {
+        "mainEventCount": 8,
+        "oversizedCount": 10001,
+        "usageCount": 0,
+        "toolId": "evt_export_ui_5"
+      }
+    },
+    "desktop.sessionAndTrigger": {
+      "pass": true,
+      "detail": {
+        "sidebar": "v4.20",
+        "h1": "Q4 发布复盘",
+        "docW": 1440,
+        "bodyW": 1440,
+        "actions": [
+          {
+            "tag": "BUTTON",
+            "text": "复制对话",
+            "aria": null,
+            "disabled": false,
+            "rect": {
+              "x": 976.984375,
+              "y": 89.5,
+              "w": 71.765625,
+              "h": 31,
+              "left": 976.984375,
+              "right": 1048.75,
+              "top": 89.5,
+              "bottom": 120.5
+            }
+          },
+          {
+            "tag": "BUTTON",
+            "text": "导出记录",
+            "aria": null,
+            "disabled": false,
+            "rect": {
+              "x": 1052.75,
+              "y": 89.5,
+              "w": 91.765625,
+              "h": 31,
+              "left": 1052.75,
+              "right": 1144.515625,
+              "top": 89.5,
+              "bottom": 120.5
+            }
+          },
+          {
+            "tag": "BUTTON",
+            "text": "重命名",
+            "aria": null,
+            "disabled": false,
+            "rect": {
+              "x": 1148.515625,
+              "y": 89.5,
+              "w": 79.828125,
+              "h": 31,
+              "left": 1148.515625,
+              "right": 1228.34375,
+              "top": 89.5,
+              "bottom": 120.5
+            }
+          },
+          {
+            "tag": "BUTTON",
+            "text": "沙箱终端",
+            "aria": "打开沙箱终端",
+            "disabled": false,
+            "rect": {
+              "x": 1232.34375,
+              "y": 89.5,
+              "w": 91.765625,
+              "h": 31,
+              "left": 1232.34375,
+              "right": 1324.109375,
+              "top": 89.5,
+              "bottom": 120.5
+            }
+          },
+          {
+            "tag": "BUTTON",
+            "text": "归档",
+            "aria": null,
+            "disabled": false,
+            "rect": {
+              "x": 1328.109375,
+              "y": 89.5,
+              "w": 67.890625,
+              "h": 31,
+              "left": 1328.109375,
+              "right": 1396,
+              "top": 89.5,
+              "bottom": 120.5
+            }
+          }
+        ]
+      }
+    },
+    "desktop.dialogContentAndFit": {
+      "pass": true,
+      "detail": {
+        "rect": {
+          "x": 415,
+          "y": 218.0625,
+          "w": 610,
+          "h": 463.859375,
+          "left": 415,
+          "right": 1025,
+          "top": 218.0625,
+          "bottom": 681.921875
+        },
+        "choices": [
+          {
+            "text": "Markdown\n适合阅读、归档和粘贴到文档\n.md",
+            "rect": {
+              "x": 439,
+              "y": 369.25,
+              "w": 276,
+              "h": 70,
+              "left": 439,
+              "right": 715,
+              "top": 369.25,
+              "bottom": 439.25
+            },
+            "disabled": false,
+            "busy": "false",
+            "iconBg": "rgb(237, 244, 239)",
+            "strongColor": "rgb(39, 53, 43)"
+          },
+          {
+            "text": "JSON\n适合程序处理或导入其他工具\n.json",
+            "rect": {
+              "x": 725,
+              "y": 369.25,
+              "w": 276,
+              "h": 70,
+              "left": 725,
+              "right": 1001,
+              "top": 369.25,
+              "bottom": 439.25
+            },
+            "disabled": false,
+            "busy": "false",
+            "iconBg": "rgb(243, 239, 231)",
+            "strongColor": "rgb(39, 53, 43)"
+          }
+        ],
+        "active": {
+          "tag": "BUTTON",
+          "text": "Markdown\n适合阅读、归档和粘贴到文档\n.md",
+          "cls": "export-choice"
+        },
+        "footer": [
+          {
+            "text": "关闭",
+            "disabled": false,
+            "rect": {
+              "x": 943.515625,
+              "y": 626.921875,
+              "w": 57.484375,
+              "h": 37,
+              "left": 943.515625,
+              "right": 1001,
+              "top": 626.921875,
+              "bottom": 663.921875
+            }
+          }
+        ],
+        "overflow": []
+      }
+    },
+    "desktop.choiceMetrics": {
+      "pass": true,
+      "detail": {
+        "md": {
+          "x": 439,
+          "y": 369.25,
+          "w": 276,
+          "h": 70,
+          "left": 439,
+          "right": 715,
+          "top": 369.25,
+          "bottom": 439.25
+        },
+        "json": {
+          "x": 725,
+          "y": 369.25,
+          "w": 276,
+          "h": 70,
+          "left": 725,
+          "right": 1001,
+          "top": 369.25,
+          "bottom": 439.25
+        }
+      }
+    },
+    "desktop.tabToJson": {
+      "pass": true,
+      "detail": {
+        "tag": "BUTTON",
+        "text": "JSON\n适合程序处理或导入其他工具\n.json",
+        "cls": "export-choice export-choice-json"
+      }
+    },
+    "api.jsonHeaders": {
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "type": "application/json; charset=utf-8",
+        "count": "6",
+        "jsonName": "YangCloud-Q4_发布复盘-sess_920558ff92353dc65fa41119.json",
+        "bytes": 2057
+      }
+    },
+    "desktop.jsonSuccessState": {
+      "pass": true,
+      "detail": {
+        "status": [
+          {
+            "role": "status",
+            "cls": "notice notice-success export-status",
+            "text": "JSON 文件已开始下载\nYangCloud-Q4_发布复盘-sess_920558ff92353dc65fa41119.json\n共 6 条记录 · 2.0 KB"
+          }
+        ],
+        "choices": [
+          {
+            "disabled": false,
+            "busy": "false"
+          },
+          {
+            "disabled": false,
+            "busy": "false"
+          }
+        ],
+        "active": {
+          "tag": "BUTTON",
+          "text": "JSON\n适合程序处理或导入其他工具\n.json",
+          "cls": "export-choice export-choice-json"
+        }
+      }
+    },
+    "desktop.jsonDownloadedMatchesApi": {
+      "pass": true,
+      "detail": {
+        "file": "/var/folders/7t/f0j1g7z573d6m0jx8bvvhy0r0000gn/T/yangcloud-v420-export-ui-3S5FGc/downloads/YangCloud-Q4_发布复盘-sess_920558ff92353dc65fa41119.json",
+        "bytes": 2057,
+        "expected": 2057,
+        "exportedAt": "2026-12-21T14:15:42.166Z",
+        "expectedExportedAt": "2026-12-21T14:15:42.162Z",
+        "files": [
+          "YangCloud-Q4_发布复盘-sess_920558ff92353dc65fa41119.json"
+        ]
+      }
+    },
+    "desktop.jsonContents": {
+      "pass": true,
+      "detail": {
+        "kinds": [
+          "user_message",
+          "assistant_message",
+          "tool_call",
+          "tool_result",
+          "error",
+          "round_end"
+        ],
+        "items": [
+          {
+            "kind": "user_message",
+            "name": null,
+            "text": "请汇总本季度发布风险。\n关注回滚步骤与监控。",
+            "reason": null
+          },
+          {
+            "kind": "assistant_message",
+            "name": null,
+            "text": "已完成复盘。\n\n- 风险：数据库迁移需要可回滚。\n- 行动：",
+            "reason": null
+          },
+          {
+            "kind": "tool_call",
+            "name": "Bash",
+            "reason": null
+          },
+          {
+            "kind": "tool_result",
+            "name": null,
+            "reason": null
+          },
+          {
+            "kind": "error",
+            "name": null,
+            "reason": "model_timeout"
+          },
+          {
+            "kind": "round_end",
+            "name": null,
+            "reason": "end_turn"
+          }
+        ]
+      }
+    },
+    "desktop.escapeReturnsFocus": {
+      "pass": true,
+      "detail": {
+        "tag": "BUTTON",
+        "text": "导出记录",
+        "aria": null,
+        "cls": "btn btn-outline btn-sm"
+      }
+    },
+    "desktop.reopenCleanAndFocused": {
+      "pass": true,
+      "detail": {
+        "status": [],
+        "active": {
+          "tag": "BUTTON",
+          "text": "Markdown\n适合阅读、归档和粘贴到文档\n.md",
+          "cls": "export-choice"
+        },
+        "choices": [
+          {
+            "disabled": false,
+            "busy": "false"
+          },
+          {
+            "disabled": false,
+            "busy": "false"
+          }
+        ]
+      }
+    },
+    "api.markdownHeaders": {
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "type": "text/markdown; charset=utf-8",
+        "mdName": "YangCloud-Q4_发布复盘-sess_920558ff92353dc65fa41119.md",
+        "bytes": 1682
+      }
+    },
+    "desktop.markdownSuccessState": {
+      "pass": true,
+      "detail": [
+        {
+          "role": "status",
+          "cls": "notice notice-success export-status",
+          "text": "Markdown 文件已开始下载\nYangCloud-Q4_发布复盘-sess_920558ff92353dc65fa41119.md\n共 6 条记录 · 1.6 KB"
+        }
+      ]
+    },
+    "desktop.markdownDownloadedMatchesApi": {
+      "pass": true,
+      "detail": {
+        "file": "/var/folders/7t/f0j1g7z573d6m0jx8bvvhy0r0000gn/T/yangcloud-v420-export-ui-3S5FGc/downloads/YangCloud-Q4_发布复盘-sess_920558ff92353dc65fa41119.md",
+        "bytes": 1682,
+        "expected": 1682,
+        "exportedAt": "2026-12-21T14:15:43.459Z",
+        "files": [
+          "YangCloud-Q4_发布复盘-sess_920558ff92353dc65fa41119.json",
+          "YangCloud-Q4_发布复盘-sess_920558ff92353dc65fa41119.md"
+        ]
+      }
+    },
+    "desktop.markdownContents": {
+      "pass": true,
+      "detail": {
+        "firstLine": "# Q4 发布复盘",
+        "hasUser": true,
+        "hasToolId": true,
+        "head": "# Q4 发布复盘\n\n时间：`2026-12-21T14:15:43.459Z`\n\n- 导出格式：`yangcloud.session-export` v1\n- 会话 ID：`sess_920558ff92353dc65fa41119`\n- 状态：`idle`\n- 智能体：全栈工程师 · `agt_fullstack` · v1\n- 模型：DeepSeek V4\\.1 Flash 1214 · `opencode-go:deepseek-v4.1-flash`\n- 创建时间：`2026-12-21T14:15:39.090Z`\n- 最后更新：`2026-12-21T14:15:39.090Z`\n- 累计用量：1.23 credits · 输入 1,234 tokens · 输出 56 tokens\n\n> 本文件是导出时的会话记录快照，不是可恢复的产品备份。它保留对话、工具调用与结果、可见错误和回合结束原因；不包含工作区文件、图片原图、模型思考、系统提示或环境变量。正文与工具输出可能含敏感信息，请妥善保管。\n\n## 对话记录\n\n### 用户消息\n\n记录时间：`2026-12-21T13:00:01.000Z`\n\n```text"
+      }
+    },
+    "desktop.footerReturnsFocusAndReadOnly": {
+      "pass": true,
+      "detail": {
+        "active": {
+          "tag": "BUTTON",
+          "text": "导出记录",
+          "aria": null,
+          "cls": "btn btn-outline btn-sm"
+        },
+        "afterDesktop": {
+          "main": {
+            "updatedAt": "2026-12-21T14:15:39.090Z",
+            "title": "Q4 发布复盘"
+          },
+          "oversized": {
+            "updatedAt": "2026-12-21T14:15:39.094Z",
+            "title": "大型记录导出边界"
+          },
+          "usageCount": 0,
+          "mainEvents": 8
+        }
+      }
+    },
+    "mobile.sessionAndTouchTarget": {
+      "pass": true,
+      "detail": {
+        "docW": 390,
+        "bodyW": 390,
+        "actions": [
+          {
+            "text": "复制对话",
+            "rect": {
+              "x": 14,
+              "y": 114,
+              "w": 71.765625,
+              "h": 44,
+              "left": 14,
+              "right": 85.765625,
+              "top": 114,
+              "bottom": 158
+            }
+          },
+          {
+            "text": "导出记录",
+            "rect": {
+              "x": 89.765625,
+              "y": 114,
+              "w": 91.765625,
+              "h": 44,
+              "left": 89.765625,
+              "right": 181.53125,
+              "top": 114,
+              "bottom": 158
+            }
+          },
+          {
+            "text": "重命名",
+            "rect": {
+              "x": 185.53125,
+              "y": 114,
+              "w": 79.828125,
+              "h": 44,
+              "left": 185.53125,
+              "right": 265.359375,
+              "top": 114,
+              "bottom": 158
+            }
+          },
+          {
+            "text": "沙箱终端",
+            "rect": {
+              "x": 269.359375,
+              "y": 114,
+              "w": 91.765625,
+              "h": 44,
+              "left": 269.359375,
+              "right": 361.125,
+              "top": 114,
+              "bottom": 158
+            }
+          },
+          {
+            "text": "归档",
+            "rect": {
+              "x": 14,
+              "y": 162,
+              "w": 67.890625,
+              "h": 44,
+              "left": 14,
+              "right": 81.890625,
+              "top": 162,
+              "bottom": 206
+            }
+          }
+        ]
+      }
+    },
+    "mobile.dialogFitsStackedReadable": {
+      "pass": true,
+      "detail": {
+        "dialog": {
+          "x": 12,
+          "y": 141.65625,
+          "w": 366,
+          "h": 560.671875,
+          "left": 12,
+          "right": 378,
+          "top": 141.65625,
+          "bottom": 702.328125
+        },
+        "bodyScroll": {
+          "clientHeight": 402,
+          "scrollHeight": 402,
+          "scrollTop": 0,
+          "overflowY": "auto"
+        },
+        "overflow": [],
+        "choices": [
+          {
+            "rect": {
+              "x": 31,
+              "y": 288.84375,
+              "w": 328,
+              "h": 62,
+              "left": 31,
+              "right": 359,
+              "top": 288.84375,
+              "bottom": 350.84375
+            },
+            "text": "Markdown\n适合阅读、归档和粘贴到文档\n.md"
+          },
+          {
+            "rect": {
+              "x": 31,
+              "y": 360.84375,
+              "w": 328,
+              "h": 62,
+              "left": 31,
+              "right": 359,
+              "top": 360.84375,
+              "bottom": 422.84375
+            },
+            "text": "JSON\n适合程序处理或导入其他工具\n.json"
+          }
+        ],
+        "footer": [
+          {
+            "text": "关闭",
+            "disabled": false,
+            "rect": {
+              "x": 301.515625,
+              "y": 642.328125,
+              "w": 57.484375,
+              "h": 44,
+              "left": 301.515625,
+              "right": 359,
+              "top": 642.328125,
+              "bottom": 686.328125
+            }
+          }
+        ],
+        "active": {
+          "tag": "BUTTON",
+          "text": "Markdown\n适合阅读、归档和粘贴到文档\n.md",
+          "cls": "export-choice"
+        }
+      }
+    },
+    "mobile.pointerDownloadExact": {
+      "pass": true,
+      "detail": {
+        "file": "/var/folders/7t/f0j1g7z573d6m0jx8bvvhy0r0000gn/T/yangcloud-v420-export-ui-3S5FGc/downloads/YangCloud-Q4_发布复盘-sess_920558ff92353dc65fa41119.md",
+        "bytes": 1682,
+        "status": [
+          {
+            "role": "status",
+            "cls": "notice notice-success export-status",
+            "text": "Markdown 文件已开始下载\nYangCloud-Q4_发布复盘-sess_920558ff92353dc65fa41119.md\n共 6 条记录 · 1.6 KB"
+          }
+        ],
+        "docW": 390
+      }
+    },
+    "mobile.escapeFocusAndLayout": {
+      "pass": true,
+      "detail": {
+        "active": {
+          "tag": "BUTTON",
+          "text": "导出记录",
+          "aria": null,
+          "cls": "btn btn-outline btn-sm"
+        },
+        "docW": 390,
+        "bodyW": 390
+      }
+    },
+    "limit.sessionLoaded": {
+      "pass": true,
+      "detail": {
+        "h1": "大型记录导出边界",
+        "docW": 1440,
+        "bodyW": 1440
+      }
+    },
+    "limit.real413ExplainsAndKeepsDialog": {
+      "pass": true,
+      "detail": {
+        "status": [
+          {
+            "role": "alert",
+            "cls": "notice notice-error export-status",
+            "text": "导出未完成\n此会话的可导出记录超过单次上限（10,000 条或 16 MiB）。未生成文件，会话数据不受影响。"
+          }
+        ],
+        "choices": [
+          {
+            "disabled": false,
+            "busy": "false"
+          },
+          {
+            "disabled": false,
+            "busy": "false"
+          }
+        ],
+        "files": [
+          "YangCloud-Q4_发布复盘-sess_920558ff92353dc65fa41119.json",
+          "YangCloud-Q4_发布复盘-sess_920558ff92353dc65fa41119.md"
+        ],
+        "overflow": []
+      }
+    },
+    "limit.escapeReturnsFocus": {
+      "pass": true,
+      "detail": {
+        "tag": "BUTTON",
+        "text": "导出记录",
+        "aria": null,
+        "cls": "btn btn-outline btn-sm"
+      }
+    },
+    "limit.reopenHasNoStaleError": {
+      "pass": true,
+      "detail": {
+        "status": [],
+        "active": {
+          "tag": "BUTTON",
+          "text": "Markdown\n适合阅读、归档和粘贴到文档\n.md",
+          "cls": "export-choice"
+        }
+      }
+    },
+    "readOnlyDatabaseAndDownloads": {
+      "pass": true,
+      "detail": {
+        "finalState": {
+          "main": {
+            "updatedAt": "2026-12-21T14:15:39.090Z",
+            "title": "Q4 发布复盘"
+          },
+          "oversized": {
+            "updatedAt": "2026-12-21T14:15:39.094Z",
+            "title": "大型记录导出边界"
+          },
+          "usageCount": 0,
+          "mainEvents": 8,
+          "oversizedEvents": 10001,
+          "files": [
+            "YangCloud-Q4_发布复盘-sess_920558ff92353dc65fa41119.json",
+            "YangCloud-Q4_发布复盘-sess_920558ff92353dc65fa41119.md"
+          ]
+        },
+        "baseline": {
+          "main": {
+            "updatedAt": "2026-12-21T14:15:39.090Z",
+            "title": "Q4 发布复盘"
+          },
+          "oversized": {
+            "updatedAt": "2026-12-21T14:15:39.094Z",
+            "title": "大型记录导出边界"
+          },
+          "usageCount": 0
+        }
+      }
+    }
+  },
+  "facts": {
+    "fixture": {
+      "mainId": "sess_920558ff92353dc65fa41119",
+      "oversizedId": "sess_3143b8b498da563d0139ab90",
+      "userText": "请汇总本季度发布风险。\n关注回滚步骤与监控。",
+      "assistantText": "已完成复盘。\n\n- 风险：数据库迁移需要可回滚。\n- 行动：发布前核对监控。",
+      "SENTINEL": "NEVER_EXPORT_PRIVATE_THINKING",
+      "toolId": "evt_export_ui_5",
+      "mainEventCount": 8,
+      "oversizedCount": 10001,
+      "bulkCount": 10001
+    },
+    "baseline": {
+      "main": {
+        "updatedAt": "2026-12-21T14:15:39.090Z",
+        "title": "Q4 发布复盘"
+      },
+      "oversized": {
+        "updatedAt": "2026-12-21T14:15:39.094Z",
+        "title": "大型记录导出边界"
+      },
+      "usageCount": 0
+    },
+    "downloadCommand": "Browser.setDownloadBehavior",
+    "desktopSession": {
+      "path": "/sessions/sess_920558ff92353dc65fa41119",
+      "sidebar": "v4.20",
+      "h1": "Q4 发布复盘",
+      "docW": 1440,
+      "bodyW": 1440,
+      "vw": 1440,
+      "vh": 900,
+      "actions": [
+        {
+          "tag": "BUTTON",
+          "text": "复制对话",
+          "aria": null,
+          "disabled": false,
+          "rect": {
+            "x": 976.984375,
+            "y": 89.5,
+            "w": 71.765625,
+            "h": 31,
+            "left": 976.984375,
+            "right": 1048.75,
+            "top": 89.5,
+            "bottom": 120.5
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "导出记录",
+          "aria": null,
+          "disabled": false,
+          "rect": {
+            "x": 1052.75,
+            "y": 89.5,
+            "w": 91.765625,
+            "h": 31,
+            "left": 1052.75,
+            "right": 1144.515625,
+            "top": 89.5,
+            "bottom": 120.5
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "重命名",
+          "aria": null,
+          "disabled": false,
+          "rect": {
+            "x": 1148.515625,
+            "y": 89.5,
+            "w": 79.828125,
+            "h": 31,
+            "left": 1148.515625,
+            "right": 1228.34375,
+            "top": 89.5,
+            "bottom": 120.5
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "沙箱终端",
+          "aria": "打开沙箱终端",
+          "disabled": false,
+          "rect": {
+            "x": 1232.34375,
+            "y": 89.5,
+            "w": 91.765625,
+            "h": 31,
+            "left": 1232.34375,
+            "right": 1324.109375,
+            "top": 89.5,
+            "bottom": 120.5
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "归档",
+          "aria": null,
+          "disabled": false,
+          "rect": {
+            "x": 1328.109375,
+            "y": 89.5,
+            "w": 67.890625,
+            "h": 31,
+            "left": 1328.109375,
+            "right": 1396,
+            "top": 89.5,
+            "bottom": 120.5
+          }
+        }
+      ],
+      "dialogs": 0,
+      "active": {
+        "tag": "BODY",
+        "text": "YangCloud\nCLOUD AGENTS\n导\n导出验收临时工作区\n所有者\n开始\n概览\n场景模板\n智能体平台\n智能体\n会话\n部署\n资源\n环境\n文件\n技能\nAPI Keys\n记忆\n配置\n工作区与成员\n",
+        "aria": null,
+        "cls": ""
+      }
+    },
+    "desktopDialog": {
+      "dialogCount": 1,
+      "exportOpen": true,
+      "path": "/sessions/sess_920558ff92353dc65fa41119",
+      "rect": {
+        "x": 415,
+        "y": 218.0625,
+        "w": 610,
+        "h": 463.859375,
+        "left": 415,
+        "right": 1025,
+        "top": 218.0625,
+        "bottom": 681.921875
+      },
+      "docW": 1440,
+      "bodyW": 1440,
+      "vw": 1440,
+      "vh": 900,
+      "role": "dialog",
+      "ariaModal": "true",
+      "title": "导出会话记录",
+      "subtitle": "保存一份可阅读、可分享的记录快照",
+      "intro": "把这份会话下载到本地。导出只读取已保存的记录，不会暂停正在运行的回合，也不会消耗模型额度。",
+      "choices": [
+        {
+          "text": "Markdown\n适合阅读、归档和粘贴到文档\n.md",
+          "disabled": false,
+          "ariaBusy": "false",
+          "ariaDisabled": "false",
+          "rect": {
+            "x": 439,
+            "y": 369.25,
+            "w": 276,
+            "h": 70,
+            "left": 439,
+            "right": 715,
+            "top": 369.25,
+            "bottom": 439.25
+          },
+          "backgroundColor": "rgb(255, 255, 255)",
+          "borderColor": "rgb(219, 223, 214)",
+          "iconBackground": "rgb(237, 244, 239)",
+          "iconColor": "rgb(45, 108, 78)",
+          "strongColor": "rgb(39, 53, 43)",
+          "extColor": "rgb(94, 104, 95)"
+        },
+        {
+          "text": "JSON\n适合程序处理或导入其他工具\n.json",
+          "disabled": false,
+          "ariaBusy": "false",
+          "ariaDisabled": "false",
+          "rect": {
+            "x": 725,
+            "y": 369.25,
+            "w": 276,
+            "h": 70,
+            "left": 725,
+            "right": 1001,
+            "top": 369.25,
+            "bottom": 439.25
+          },
+          "backgroundColor": "rgb(255, 255, 255)",
+          "borderColor": "rgb(219, 223, 214)",
+          "iconBackground": "rgb(243, 239, 231)",
+          "iconColor": "rgb(119, 96, 66)",
+          "strongColor": "rgb(39, 53, 43)",
+          "extColor": "rgb(94, 104, 95)"
+        }
+      ],
+      "boundaryTitle": "导出前请留意",
+      "boundary": "导出前请留意\n包含对话、工具调用与输出、错误及回合结束原因；图片只保留文件引用与尺寸等元数据。\n这是记录快照，不是备份。不包含工作区文件、图片原图、模型思考、系统提示或环境变量，也不能用于恢复会话。\n工具输出可能包含敏感信息，分享或上传前请先检查。",
+      "statuses": [],
+      "footer": [
+        {
+          "text": "关闭",
+          "disabled": false,
+          "rect": {
+            "x": 943.515625,
+            "y": 626.921875,
+            "w": 57.484375,
+            "h": 37,
+            "left": 943.515625,
+            "right": 1001,
+            "top": 626.921875,
+            "bottom": 663.921875
+          }
+        }
+      ],
+      "bodyScroll": {
+        "clientHeight": 305,
+        "scrollHeight": 305,
+        "scrollTop": 0,
+        "overflowY": "auto"
+      },
+      "overflowing": [],
+      "active": {
+        "tag": "BUTTON",
+        "text": "Markdown\n适合阅读、归档和粘贴到文档\n.md",
+        "cls": "export-choice"
+      }
+    },
+    "desktopJsonSuccess": {
+      "dialogCount": 1,
+      "exportOpen": true,
+      "path": "/sessions/sess_920558ff92353dc65fa41119",
+      "rect": {
+        "x": 415,
+        "y": 171.25,
+        "w": 610,
+        "h": 557.5,
+        "left": 415,
+        "right": 1025,
+        "top": 171.25,
+        "bottom": 728.75
+      },
+      "docW": 1440,
+      "bodyW": 1440,
+      "vw": 1440,
+      "vh": 900,
+      "role": "dialog",
+      "ariaModal": "true",
+      "title": "导出会话记录",
+      "subtitle": "保存一份可阅读、可分享的记录快照",
+      "intro": "把这份会话下载到本地。导出只读取已保存的记录，不会暂停正在运行的回合，也不会消耗模型额度。",
+      "choices": [
+        {
+          "text": "Markdown\n适合阅读、归档和粘贴到文档\n.md",
+          "disabled": false,
+          "ariaBusy": "false",
+          "ariaDisabled": "false",
+          "rect": {
+            "x": 439,
+            "y": 322.4375,
+            "w": 276,
+            "h": 70,
+            "left": 439,
+            "right": 715,
+            "top": 322.4375,
+            "bottom": 392.4375
+          },
+          "backgroundColor": "rgb(255, 255, 255)",
+          "borderColor": "rgb(219, 223, 214)",
+          "iconBackground": "rgb(237, 244, 239)",
+          "iconColor": "rgb(45, 108, 78)",
+          "strongColor": "rgb(39, 53, 43)",
+          "extColor": "rgb(94, 104, 95)"
+        },
+        {
+          "text": "JSON\n适合程序处理或导入其他工具\n.json",
+          "disabled": false,
+          "ariaBusy": "false",
+          "ariaDisabled": "false",
+          "rect": {
+            "x": 725,
+            "y": 322.4375,
+            "w": 276,
+            "h": 70,
+            "left": 725,
+            "right": 1001,
+            "top": 322.4375,
+            "bottom": 392.4375
+          },
+          "backgroundColor": "rgb(255, 255, 255)",
+          "borderColor": "rgb(219, 223, 214)",
+          "iconBackground": "rgb(243, 239, 231)",
+          "iconColor": "rgb(119, 96, 66)",
+          "strongColor": "rgb(39, 53, 43)",
+          "extColor": "rgb(94, 104, 95)"
+        }
+      ],
+      "boundaryTitle": "导出前请留意",
+      "boundary": "导出前请留意\n包含对话、工具调用与输出、错误及回合结束原因；图片只保留文件引用与尺寸等元数据。\n这是记录快照，不是备份。不包含工作区文件、图片原图、模型思考、系统提示或环境变量，也不能用于恢复会话。\n工具输出可能包含敏感信息，分享或上传前请先检查。",
+      "statuses": [
+        {
+          "role": "status",
+          "cls": "notice notice-success export-status",
+          "text": "JSON 文件已开始下载\nYangCloud-Q4_发布复盘-sess_920558ff92353dc65fa41119.json\n共 6 条记录 · 2.0 KB"
+        }
+      ],
+      "footer": [
+        {
+          "text": "关闭",
+          "disabled": false,
+          "rect": {
+            "x": 943.515625,
+            "y": 673.75,
+            "w": 57.484375,
+            "h": 37,
+            "left": 943.515625,
+            "right": 1001,
+            "top": 673.75,
+            "bottom": 710.75
+          }
+        }
+      ],
+      "bodyScroll": {
+        "clientHeight": 399,
+        "scrollHeight": 399,
+        "scrollTop": 0,
+        "overflowY": "auto"
+      },
+      "overflowing": [],
+      "active": {
+        "tag": "BUTTON",
+        "text": "JSON\n适合程序处理或导入其他工具\n.json",
+        "cls": "export-choice export-choice-json"
+      }
+    },
+    "afterDesktopEscape": {
+      "path": "/sessions/sess_920558ff92353dc65fa41119",
+      "sidebar": "v4.20",
+      "h1": "Q4 发布复盘",
+      "docW": 1440,
+      "bodyW": 1440,
+      "vw": 1440,
+      "vh": 900,
+      "actions": [
+        {
+          "tag": "BUTTON",
+          "text": "复制对话",
+          "aria": null,
+          "disabled": false,
+          "rect": {
+            "x": 976.984375,
+            "y": 89.5,
+            "w": 71.765625,
+            "h": 31,
+            "left": 976.984375,
+            "right": 1048.75,
+            "top": 89.5,
+            "bottom": 120.5
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "导出记录",
+          "aria": null,
+          "disabled": false,
+          "rect": {
+            "x": 1052.75,
+            "y": 88.5,
+            "w": 91.765625,
+            "h": 31,
+            "left": 1052.75,
+            "right": 1144.515625,
+            "top": 88.5,
+            "bottom": 119.5
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "重命名",
+          "aria": null,
+          "disabled": false,
+          "rect": {
+            "x": 1148.515625,
+            "y": 89.5,
+            "w": 79.828125,
+            "h": 31,
+            "left": 1148.515625,
+            "right": 1228.34375,
+            "top": 89.5,
+            "bottom": 120.5
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "沙箱终端",
+          "aria": "打开沙箱终端",
+          "disabled": false,
+          "rect": {
+            "x": 1232.34375,
+            "y": 89.5,
+            "w": 91.765625,
+            "h": 31,
+            "left": 1232.34375,
+            "right": 1324.109375,
+            "top": 89.5,
+            "bottom": 120.5
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "归档",
+          "aria": null,
+          "disabled": false,
+          "rect": {
+            "x": 1328.109375,
+            "y": 89.5,
+            "w": 67.890625,
+            "h": 31,
+            "left": 1328.109375,
+            "right": 1396,
+            "top": 89.5,
+            "bottom": 120.5
+          }
+        }
+      ],
+      "dialogs": 0,
+      "active": {
+        "tag": "BUTTON",
+        "text": "导出记录",
+        "aria": null,
+        "cls": "btn btn-outline btn-sm"
+      }
+    },
+    "desktopMarkdownSuccess": {
+      "dialogCount": 1,
+      "exportOpen": true,
+      "path": "/sessions/sess_920558ff92353dc65fa41119",
+      "rect": {
+        "x": 415,
+        "y": 171.25,
+        "w": 610,
+        "h": 557.5,
+        "left": 415,
+        "right": 1025,
+        "top": 171.25,
+        "bottom": 728.75
+      },
+      "docW": 1440,
+      "bodyW": 1440,
+      "vw": 1440,
+      "vh": 900,
+      "role": "dialog",
+      "ariaModal": "true",
+      "title": "导出会话记录",
+      "subtitle": "保存一份可阅读、可分享的记录快照",
+      "intro": "把这份会话下载到本地。导出只读取已保存的记录，不会暂停正在运行的回合，也不会消耗模型额度。",
+      "choices": [
+        {
+          "text": "Markdown\n适合阅读、归档和粘贴到文档\n.md",
+          "disabled": false,
+          "ariaBusy": "false",
+          "ariaDisabled": "false",
+          "rect": {
+            "x": 439,
+            "y": 322.4375,
+            "w": 276,
+            "h": 70,
+            "left": 439,
+            "right": 715,
+            "top": 322.4375,
+            "bottom": 392.4375
+          },
+          "backgroundColor": "rgb(255, 255, 255)",
+          "borderColor": "rgb(219, 223, 214)",
+          "iconBackground": "rgb(237, 244, 239)",
+          "iconColor": "rgb(45, 108, 78)",
+          "strongColor": "rgb(39, 53, 43)",
+          "extColor": "rgb(94, 104, 95)"
+        },
+        {
+          "text": "JSON\n适合程序处理或导入其他工具\n.json",
+          "disabled": false,
+          "ariaBusy": "false",
+          "ariaDisabled": "false",
+          "rect": {
+            "x": 725,
+            "y": 322.4375,
+            "w": 276,
+            "h": 70,
+            "left": 725,
+            "right": 1001,
+            "top": 322.4375,
+            "bottom": 392.4375
+          },
+          "backgroundColor": "rgb(255, 255, 255)",
+          "borderColor": "rgb(219, 223, 214)",
+          "iconBackground": "rgb(243, 239, 231)",
+          "iconColor": "rgb(119, 96, 66)",
+          "strongColor": "rgb(39, 53, 43)",
+          "extColor": "rgb(94, 104, 95)"
+        }
+      ],
+      "boundaryTitle": "导出前请留意",
+      "boundary": "导出前请留意\n包含对话、工具调用与输出、错误及回合结束原因；图片只保留文件引用与尺寸等元数据。\n这是记录快照，不是备份。不包含工作区文件、图片原图、模型思考、系统提示或环境变量，也不能用于恢复会话。\n工具输出可能包含敏感信息，分享或上传前请先检查。",
+      "statuses": [
+        {
+          "role": "status",
+          "cls": "notice notice-success export-status",
+          "text": "Markdown 文件已开始下载\nYangCloud-Q4_发布复盘-sess_920558ff92353dc65fa41119.md\n共 6 条记录 · 1.6 KB"
+        }
+      ],
+      "footer": [
+        {
+          "text": "关闭",
+          "disabled": false,
+          "rect": {
+            "x": 943.515625,
+            "y": 673.75,
+            "w": 57.484375,
+            "h": 37,
+            "left": 943.515625,
+            "right": 1001,
+            "top": 673.75,
+            "bottom": 710.75
+          }
+        }
+      ],
+      "bodyScroll": {
+        "clientHeight": 399,
+        "scrollHeight": 399,
+        "scrollTop": 0,
+        "overflowY": "auto"
+      },
+      "overflowing": [],
+      "active": {
+        "tag": "BUTTON",
+        "text": "Markdown\n适合阅读、归档和粘贴到文档\n.md",
+        "cls": "export-choice"
+      }
+    },
+    "afterFooterClose": {
+      "path": "/sessions/sess_920558ff92353dc65fa41119",
+      "sidebar": "v4.20",
+      "h1": "Q4 发布复盘",
+      "docW": 1440,
+      "bodyW": 1440,
+      "vw": 1440,
+      "vh": 900,
+      "actions": [
+        {
+          "tag": "BUTTON",
+          "text": "复制对话",
+          "aria": null,
+          "disabled": false,
+          "rect": {
+            "x": 976.984375,
+            "y": 89.5,
+            "w": 71.765625,
+            "h": 31,
+            "left": 976.984375,
+            "right": 1048.75,
+            "top": 89.5,
+            "bottom": 120.5
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "导出记录",
+          "aria": null,
+          "disabled": false,
+          "rect": {
+            "x": 1052.75,
+            "y": 89.5,
+            "w": 91.765625,
+            "h": 31,
+            "left": 1052.75,
+            "right": 1144.515625,
+            "top": 89.5,
+            "bottom": 120.5
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "重命名",
+          "aria": null,
+          "disabled": false,
+          "rect": {
+            "x": 1148.515625,
+            "y": 89.5,
+            "w": 79.828125,
+            "h": 31,
+            "left": 1148.515625,
+            "right": 1228.34375,
+            "top": 89.5,
+            "bottom": 120.5
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "沙箱终端",
+          "aria": "打开沙箱终端",
+          "disabled": false,
+          "rect": {
+            "x": 1232.34375,
+            "y": 89.5,
+            "w": 91.765625,
+            "h": 31,
+            "left": 1232.34375,
+            "right": 1324.109375,
+            "top": 89.5,
+            "bottom": 120.5
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "归档",
+          "aria": null,
+          "disabled": false,
+          "rect": {
+            "x": 1328.109375,
+            "y": 89.5,
+            "w": 67.890625,
+            "h": 31,
+            "left": 1328.109375,
+            "right": 1396,
+            "top": 89.5,
+            "bottom": 120.5
+          }
+        }
+      ],
+      "dialogs": 0,
+      "active": {
+        "tag": "BUTTON",
+        "text": "导出记录",
+        "aria": null,
+        "cls": "btn btn-outline btn-sm"
+      }
+    },
+    "afterDesktop": {
+      "main": {
+        "updatedAt": "2026-12-21T14:15:39.090Z",
+        "title": "Q4 发布复盘"
+      },
+      "oversized": {
+        "updatedAt": "2026-12-21T14:15:39.094Z",
+        "title": "大型记录导出边界"
+      },
+      "usageCount": 0,
+      "mainEvents": 8
+    },
+    "mobileSession": {
+      "path": "/sessions/sess_920558ff92353dc65fa41119",
+      "sidebar": null,
+      "h1": "Q4 发布复盘",
+      "docW": 390,
+      "bodyW": 390,
+      "vw": 390,
+      "vh": 844,
+      "actions": [
+        {
+          "tag": "BUTTON",
+          "text": "复制对话",
+          "aria": null,
+          "disabled": false,
+          "rect": {
+            "x": 14,
+            "y": 114,
+            "w": 71.765625,
+            "h": 44,
+            "left": 14,
+            "right": 85.765625,
+            "top": 114,
+            "bottom": 158
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "导出记录",
+          "aria": null,
+          "disabled": false,
+          "rect": {
+            "x": 89.765625,
+            "y": 114,
+            "w": 91.765625,
+            "h": 44,
+            "left": 89.765625,
+            "right": 181.53125,
+            "top": 114,
+            "bottom": 158
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "重命名",
+          "aria": null,
+          "disabled": false,
+          "rect": {
+            "x": 185.53125,
+            "y": 114,
+            "w": 79.828125,
+            "h": 44,
+            "left": 185.53125,
+            "right": 265.359375,
+            "top": 114,
+            "bottom": 158
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "沙箱终端",
+          "aria": "打开沙箱终端",
+          "disabled": false,
+          "rect": {
+            "x": 269.359375,
+            "y": 114,
+            "w": 91.765625,
+            "h": 44,
+            "left": 269.359375,
+            "right": 361.125,
+            "top": 114,
+            "bottom": 158
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "归档",
+          "aria": null,
+          "disabled": false,
+          "rect": {
+            "x": 14,
+            "y": 162,
+            "w": 67.890625,
+            "h": 44,
+            "left": 14,
+            "right": 81.890625,
+            "top": 162,
+            "bottom": 206
+          }
+        }
+      ],
+      "dialogs": 0,
+      "active": {
+        "tag": "BODY",
+        "text": "会话\n会话详情\n新建会话\n全部会话\n复制对话\n导出记录\n重命名\n沙箱终端\n归档\nQ4 发布复盘\n空闲\n全栈工程师\n/\nDeepSeek V4.1 Flash 1214\n/\nsess_920558ff9",
+        "aria": null,
+        "cls": ""
+      }
+    },
+    "mobileDialog": {
+      "dialogCount": 1,
+      "exportOpen": true,
+      "path": "/sessions/sess_920558ff92353dc65fa41119",
+      "rect": {
+        "x": 12,
+        "y": 141.65625,
+        "w": 366,
+        "h": 560.671875,
+        "left": 12,
+        "right": 378,
+        "top": 141.65625,
+        "bottom": 702.328125
+      },
+      "docW": 390,
+      "bodyW": 390,
+      "vw": 390,
+      "vh": 844,
+      "role": "dialog",
+      "ariaModal": "true",
+      "title": "导出会话记录",
+      "subtitle": "保存一份可阅读、可分享的记录快照",
+      "intro": "把这份会话下载到本地。导出只读取已保存的记录，不会暂停正在运行的回合，也不会消耗模型额度。",
+      "choices": [
+        {
+          "text": "Markdown\n适合阅读、归档和粘贴到文档\n.md",
+          "disabled": false,
+          "ariaBusy": "false",
+          "ariaDisabled": "false",
+          "rect": {
+            "x": 31,
+            "y": 288.84375,
+            "w": 328,
+            "h": 62,
+            "left": 31,
+            "right": 359,
+            "top": 288.84375,
+            "bottom": 350.84375
+          },
+          "backgroundColor": "rgb(255, 255, 255)",
+          "borderColor": "rgb(219, 223, 214)",
+          "iconBackground": "rgb(237, 244, 239)",
+          "iconColor": "rgb(45, 108, 78)",
+          "strongColor": "rgb(39, 53, 43)",
+          "extColor": "rgb(94, 104, 95)"
+        },
+        {
+          "text": "JSON\n适合程序处理或导入其他工具\n.json",
+          "disabled": false,
+          "ariaBusy": "false",
+          "ariaDisabled": "false",
+          "rect": {
+            "x": 31,
+            "y": 360.84375,
+            "w": 328,
+            "h": 62,
+            "left": 31,
+            "right": 359,
+            "top": 360.84375,
+            "bottom": 422.84375
+          },
+          "backgroundColor": "rgb(255, 255, 255)",
+          "borderColor": "rgb(219, 223, 214)",
+          "iconBackground": "rgb(243, 239, 231)",
+          "iconColor": "rgb(119, 96, 66)",
+          "strongColor": "rgb(39, 53, 43)",
+          "extColor": "rgb(94, 104, 95)"
+        }
+      ],
+      "boundaryTitle": "导出前请留意",
+      "boundary": "导出前请留意\n包含对话、工具调用与输出、错误及回合结束原因；图片只保留文件引用与尺寸等元数据。\n这是记录快照，不是备份。不包含工作区文件、图片原图、模型思考、系统提示或环境变量，也不能用于恢复会话。\n工具输出可能包含敏感信息，分享或上传前请先检查。",
+      "statuses": [],
+      "footer": [
+        {
+          "text": "关闭",
+          "disabled": false,
+          "rect": {
+            "x": 301.515625,
+            "y": 642.328125,
+            "w": 57.484375,
+            "h": 44,
+            "left": 301.515625,
+            "right": 359,
+            "top": 642.328125,
+            "bottom": 686.328125
+          }
+        }
+      ],
+      "bodyScroll": {
+        "clientHeight": 402,
+        "scrollHeight": 402,
+        "scrollTop": 0,
+        "overflowY": "auto"
+      },
+      "overflowing": [],
+      "active": {
+        "tag": "BUTTON",
+        "text": "Markdown\n适合阅读、归档和粘贴到文档\n.md",
+        "cls": "export-choice"
+      }
+    },
+    "limitSession": {
+      "path": "/sessions/sess_3143b8b498da563d0139ab90",
+      "sidebar": "v4.20",
+      "h1": "大型记录导出边界",
+      "docW": 1440,
+      "bodyW": 1440,
+      "vw": 1440,
+      "vh": 900,
+      "actions": [
+        {
+          "tag": "BUTTON",
+          "text": "复制对话",
+          "aria": null,
+          "disabled": false,
+          "rect": {
+            "x": 976.984375,
+            "y": 89.5,
+            "w": 71.765625,
+            "h": 31,
+            "left": 976.984375,
+            "right": 1048.75,
+            "top": 89.5,
+            "bottom": 120.5
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "导出记录",
+          "aria": null,
+          "disabled": false,
+          "rect": {
+            "x": 1052.75,
+            "y": 89.5,
+            "w": 91.765625,
+            "h": 31,
+            "left": 1052.75,
+            "right": 1144.515625,
+            "top": 89.5,
+            "bottom": 120.5
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "重命名",
+          "aria": null,
+          "disabled": false,
+          "rect": {
+            "x": 1148.515625,
+            "y": 89.5,
+            "w": 79.828125,
+            "h": 31,
+            "left": 1148.515625,
+            "right": 1228.34375,
+            "top": 89.5,
+            "bottom": 120.5
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "沙箱终端",
+          "aria": "打开沙箱终端",
+          "disabled": false,
+          "rect": {
+            "x": 1232.34375,
+            "y": 89.5,
+            "w": 91.765625,
+            "h": 31,
+            "left": 1232.34375,
+            "right": 1324.109375,
+            "top": 89.5,
+            "bottom": 120.5
+          }
+        },
+        {
+          "tag": "BUTTON",
+          "text": "归档",
+          "aria": null,
+          "disabled": false,
+          "rect": {
+            "x": 1328.109375,
+            "y": 89.5,
+            "w": 67.890625,
+            "h": 31,
+            "left": 1328.109375,
+            "right": 1396,
+            "top": 89.5,
+            "bottom": 120.5
+          }
+        }
+      ],
+      "dialogs": 0,
+      "active": {
+        "tag": "BODY",
+        "text": "YangCloud\nCLOUD AGENTS\n导\n导出验收临时工作区\n所有者\n开始\n概览\n场景模板\n智能体平台\n智能体\n会话\n部署\n资源\n环境\n文件\n技能\nAPI Keys\n记忆\n配置\n工作区与成员\n",
+        "aria": null,
+        "cls": ""
+      }
+    },
+    "limitError": {
+      "dialogCount": 1,
+      "exportOpen": true,
+      "path": "/sessions/sess_3143b8b498da563d0139ab90",
+      "rect": {
+        "x": 415,
+        "y": 180.25,
+        "w": 610,
+        "h": 539.5,
+        "left": 415,
+        "right": 1025,
+        "top": 180.25,
+        "bottom": 719.75
+      },
+      "docW": 1440,
+      "bodyW": 1440,
+      "vw": 1440,
+      "vh": 900,
+      "role": "dialog",
+      "ariaModal": "true",
+      "title": "导出会话记录",
+      "subtitle": "保存一份可阅读、可分享的记录快照",
+      "intro": "把这份会话下载到本地。导出只读取已保存的记录，不会暂停正在运行的回合，也不会消耗模型额度。",
+      "choices": [
+        {
+          "text": "Markdown\n适合阅读、归档和粘贴到文档\n.md",
+          "disabled": false,
+          "ariaBusy": "false",
+          "ariaDisabled": "false",
+          "rect": {
+            "x": 439,
+            "y": 331.4375,
+            "w": 276,
+            "h": 70,
+            "left": 439,
+            "right": 715,
+            "top": 331.4375,
+            "bottom": 401.4375
+          },
+          "backgroundColor": "rgb(255, 255, 255)",
+          "borderColor": "rgb(219, 223, 214)",
+          "iconBackground": "rgb(237, 244, 239)",
+          "iconColor": "rgb(45, 108, 78)",
+          "strongColor": "rgb(39, 53, 43)",
+          "extColor": "rgb(94, 104, 95)"
+        },
+        {
+          "text": "JSON\n适合程序处理或导入其他工具\n.json",
+          "disabled": false,
+          "ariaBusy": "false",
+          "ariaDisabled": "false",
+          "rect": {
+            "x": 725,
+            "y": 331.4375,
+            "w": 276,
+            "h": 70,
+            "left": 725,
+            "right": 1001,
+            "top": 331.4375,
+            "bottom": 401.4375
+          },
+          "backgroundColor": "rgb(255, 255, 255)",
+          "borderColor": "rgb(219, 223, 214)",
+          "iconBackground": "rgb(243, 239, 231)",
+          "iconColor": "rgb(119, 96, 66)",
+          "strongColor": "rgb(39, 53, 43)",
+          "extColor": "rgb(94, 104, 95)"
+        }
+      ],
+      "boundaryTitle": "导出前请留意",
+      "boundary": "导出前请留意\n包含对话、工具调用与输出、错误及回合结束原因；图片只保留文件引用与尺寸等元数据。\n这是记录快照，不是备份。不包含工作区文件、图片原图、模型思考、系统提示或环境变量，也不能用于恢复会话。\n工具输出可能包含敏感信息，分享或上传前请先检查。",
+      "statuses": [
+        {
+          "role": "alert",
+          "cls": "notice notice-error export-status",
+          "text": "导出未完成\n此会话的可导出记录超过单次上限（10,000 条或 16 MiB）。未生成文件，会话数据不受影响。"
+        }
+      ],
+      "footer": [
+        {
+          "text": "关闭",
+          "disabled": false,
+          "rect": {
+            "x": 943.515625,
+            "y": 664.75,
+            "w": 57.484375,
+            "h": 37,
+            "left": 943.515625,
+            "right": 1001,
+            "top": 664.75,
+            "bottom": 701.75
+          }
+        }
+      ],
+      "bodyScroll": {
+        "clientHeight": 381,
+        "scrollHeight": 381,
+        "scrollTop": 0,
+        "overflowY": "auto"
+      },
+      "overflowing": [],
+      "active": {
+        "tag": "BUTTON",
+        "text": "Markdown\n适合阅读、归档和粘贴到文档\n.md",
+        "cls": "export-choice"
+      }
+    },
+    "finalState": {
+      "main": {
+        "updatedAt": "2026-12-21T14:15:39.090Z",
+        "title": "Q4 发布复盘"
+      },
+      "oversized": {
+        "updatedAt": "2026-12-21T14:15:39.094Z",
+        "title": "大型记录导出边界"
+      },
+      "usageCount": 0,
+      "mainEvents": 8,
+      "oversizedEvents": 10001,
+      "files": [
+        "YangCloud-Q4_发布复盘-sess_920558ff92353dc65fa41119.json",
+        "YangCloud-Q4_发布复盘-sess_920558ff92353dc65fa41119.md"
+      ]
+    }
+  },
+  "axe": {
+    "desktop.session": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 4
+        }
+      ],
+      "passes": 42
+    },
+    "desktop.dialog": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "passes": 31
+    },
+    "desktop.jsonDownloaded": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 2
+        }
+      ],
+      "passes": 31
+    },
+    "desktop.markdownDownloaded": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 2
+        }
+      ],
+      "passes": 31
+    },
+    "mobile.session": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        }
+      ],
+      "passes": 42
+    },
+    "mobile.dialog": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "passes": 31
+    },
+    "mobile.success": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "passes": 31
+    },
+    "desktop.limitError": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "passes": 31
+    }
+  },
+  "screenshots": [
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v420-export-desktop-session.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v420-export-desktop-dialog.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v420-export-desktop-json-downloaded.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v420-export-desktop-markdown-downloaded.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v420-export-mobile-session.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v420-export-mobile-dialog.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v420-export-mobile-success.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v420-export-desktop-limit-error.png"
+  ],
+  "errors": [],
+  "runtimeErrors": [],
+  "consoleErrors": [],
+  "unexpectedDialogs": [],
+  "cleanup": {
+    "ownServerAlive": false,
+    "chromeAlive": false,
+    "tempDataRemoved": true,
+    "profileRemoved": true
+  },
+  "health": {
+    "ok": true,
+    "status": "ready",
+    "name": "yangcloud",
+    "version": "4.20.0",
+    "time": "2026-12-21T14:15:39.042Z",
+    "checks": {
+      "database": {
+        "status": "ok",
+        "latency_ms": 0.04,
+        "detail": "SQLite SELECT 1"
+      },
+      "request_log": {
+        "status": "ok",
+        "latency_ms": 0,
+        "detail": "Structured JSONL · 14 day retention"
+      }
+    }
+  },
+  "completed": true,
+  "serverErrors": [],
+  "passCount": 32,
+  "failCount": 0,
+  "ok": true,
+  "finishedAt": "2026-12-21T14:15:52.510Z"
+}

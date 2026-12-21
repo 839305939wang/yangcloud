@@ -1,15 +1,16 @@
-# 控制台 API 参考（Console API v4.19）
+# 控制台 API 参考（Console API v4.20）
 >
-> **v4.19.0**：控制台版本历史的「恢复为新版本」通过既有同源调用公开 Cloud API `POST /api/v1/cloud/skills/:id/versions/:version/restore`（见 [Skills API §7](api-skills.md)）；本参考不新增控制台路由、角色或密钥读取接口。请求带 `expected_latest_version`，只复制同一工作区技能的非最新版本为新的不可变版本，旧版本和包不变，停用保持；冲突 409 后界面重读卡片与历史。详见[版本恢复架构](../architecture/skill-version-restore.md)。
+> **v4.20.0**：新增只读会话导出 `GET /api/console/sessions/:id/export?format=markdown`（默认）或 `format=json`，服务会话页「导出记录」。它是当前工作区的同步下载，不是备份/恢复、不是事件历史接口的替代。原有列表/写接口的分页与权限语义不变，详见第 15 节与[会话导出架构](../architecture/session-export.md)。
+> **v4.19.0（历史）**：控制台版本历史的「恢复为新版本」通过既有同源调用公开 Cloud API `POST /api/v1/cloud/skills/:id/versions/:version/restore`（见 [Skills API §7](api-skills.md)）；本参考不新增控制台路由、角色或密钥读取接口。请求带 `expected_latest_version`，只复制同一工作区技能的非最新版本为新的不可变版本，旧版本和包不变，停用保持；冲突 409 后界面重读卡片与历史。详见[版本恢复架构](../architecture/skill-version-restore.md)。
 
-> **v4.18.0（历史）**：菜单「复制智能体」复用既有控制台调用公开 Cloud API `POST /api/v1/cloud/agents/:id/duplicate`（§7.8）；不新增控制台写路由、角色或读取隐藏 secret 的接口。源必须属当前工作区，服务端重新校验当前模型与绑定并创建活动 v1；UI 自有建议名/256 校验、保留后端错误，提交成功后刷新 boot 并导航副本编辑页。新副本字段/忽略的覆盖字段与边界见 [Agents §7.8](api-agents.md)；本轮隔离测试直接以 HTTP 与真实 Chrome 调用公开 API。
+> **v4.18.0（历史）**：菜单「复制智能体」复用既有控制台调用公开 Cloud API `POST /api/v1/cloud/agents/:id/duplicate`（`7.8）；不新增控制台写路由、角色或读取隐藏 secret 的接口。源必须属当前工作区，服务端重新校验当前模型与绑定并创建活动 v1；UI 自有建议名/256 校验、保留后端错误，提交成功后刷新 boot 并导航副本编辑页。新副本字段/忽略的覆盖字段与边界见 [Agents `7.8](api-agents.md)；本轮隔离测试直接以 HTTP 与真实 Chrome 调用公开 API。
 >
 > **v4.17.0**：可逆归档使用公开 Cloud API 的 `POST /api/v1/cloud/agents/:id/unarchive`、`POST /api/v1/cloud/environments/:id/unarchive` 与 `POST /api/v1/cloud/sessions/:id/unarchive`；控制台列表仍走既有分页读接口，不新增控制台写路由或权限角色。Agent/Environment 恢复卡片及 Session 恢复按钮调用后刷新 boot，详细守卫与事件见[可逆归档架构](../architecture/reversible-archive.md)。
 >
 > **v4.16.0**：Agent 历史版本预览与恢复使用既有登录控制台调用公开 Cloud API `GET /api/v1/cloud/agents/:id/versions` 和 `POST /api/v1/cloud/agents/:id/versions/:version/restore`（见 [Agents §7.6](api-agents.md)）；本参考不新增控制台路由。恢复需要 `expected_version` 与确认，只追加新版本，不提供版本删除或现场回滚。
 
 
-> 面向自托管控制台前端、同源集成脚本与运维自动化的 HTTP 接口速查。它始终绑定**当前登录身份所在的工作区**，与公开的 Cloud API 共享数据库和领域服务，但不是另一套外部租户协议。字段与行为按 v4.12.0 源码核对（v4.15.0 的附件 DELETE 属于公开 Cloud API 的 `DELETE /api/v1/cloud/files/:id`，见 [Files 参考 §5.5](api-memory-and-files.md)，本控制台参考不新增路由，Composer 仅尽力调用该接口；v4.14.0 的 Webhook 端点摘要新增失败数、失败 outbox 分页与单事件人工重投，见 §9.3；v4.13.0 新增的手动立即回收属于公开 Cloud API 的会话动作 `POST /api/v1/cloud/sessions/:id/sandbox/reclaim`，字段/守卫见 [Session API §5.7](api-sessions.md)，本控制台参考不新增路由；v4.12 新增 §6 API Key 可选 30/90/365 天/永不过期、服务器到期检查与一次性轮换；v4.11 新增 `/account` 登录会话管理、选择性撤销与凭当前密码改密，见 §14；v4.10 工作区协作：实时成员角色、邀请落地、工作区切换与成员离开/移除，见 §13；v4.9 的 `/dashboard` 与 `/usage` 在既有用量汇总中新增按用途 `by_category`：概览的 Credits 已用改读模型账本累计而非会话快照合计，旧兼容字段保留；v4.5 新增只读架构透视 `/api/console/architecture/overview`；v4.4 的离开确认与本地会话草稿为浏览器行为，不新增控制台 API；v4.3 提示词辅助为独立 Cloud API，见[提示词辅助参考](api-prompt-assist.md)）；未实现的能力不在此文档中。相关：[Cloud API 入口](api.md)、[API 约定](api-conventions.md)、[安全边界](api-boundaries.md)、[控制台设计](../design/console-design.md)。
+> 面向自托管控制台前端、同源集成脚本与运维自动化的 HTTP 接口速查。它始终绑定**当前登录身份所在的工作区**，与公开的 Cloud API 共享数据库和领域服务，但不是另一套外部租户协议。字段与行为按 v4.12.0 源码核对（v4.15.0 的附件 DELETE 属于公开 Cloud API 的 `DELETE /api/v1/cloud/files/:id`，见 [Files 参考 `5.5](api-memory-and-files.md)，本控制台参考不新增路由，Composer 仅尽力调用该接口；v4.14.0 的 Webhook 端点摘要新增失败数、失败 outbox 分页与单事件人工重投，见 `9.3；v4.13.0 新增的手动立即回收属于公开 Cloud API 的会话动作 `POST /api/v1/cloud/sessions/:id/sandbox/reclaim`，字段/守卫见 [Session API `5.7](api-sessions.md)，本控制台参考不新增路由；v4.12 新增 `6 API Key 可选 30/90/365 天/永不过期、服务器到期检查与一次性轮换；v4.11 新增 `/account` 登录会话管理、选择性撤销与凭当前密码改密，见 `14；v4.10 工作区协作：实时成员角色、邀请落地、工作区切换与成员离开/移除，见 `13；v4.9 的 `/dashboard` 与 `/usage` 在既有用量汇总中新增按用途 `by_category`：概览的 Credits 已用改读模型账本累计而非会话快照合计，旧兼容字段保留；v4.5 新增只读架构透视 `/api/console/architecture/overview`；v4.4 的离开确认与本地会话草稿为浏览器行为，不新增控制台 API；v4.3 提示词辅助为独立 Cloud API，见[提示词辅助参考](api-prompt-assist.md)）；未实现的能力不在此文档中。相关：[Cloud API 入口](api.md)、[API 约定](api-conventions.md)、[安全边界](api-boundaries.md)、[控制台设计](../design/console-design.md)。
 
 ## 1. 适用范围与选择建议
 
@@ -339,4 +340,23 @@ curl -sS -b cookies.txt "$BASE/api/console/architecture/overview?window=300"
 
 - **撤销与终端**：服务端先持久撤销所选认证会话，再尝试关闭本进程按该认证会话 id 匹配到的沙箱终端；关闭原因会是 `session_revoked` 或 `password_changed`，终端关闭帧带错误码 `auth_session_revoked`。`closed_terminals` 是匹配到的本地终端数，不是远端设备确认断开的凭据；不代表历史审计删除，也不自动吊销工作区 API Key 或加入/切换工作区的其他语义。`revoke-others` 不限制当前会话被保留，自己不可用单行端点撤销自己。
 - **密码生命周期**：成功改密在同一事务更新 scrypt 哈希、撤销该用户所有旧登录会话并清除登录失败状态，随后创建轮换 Cookie；同邮箱/用户名无额外恢复入口。管理员不能代改用户密码；没有忘记密码、邮件恢复、MFA/SSO、设备证明或跨用户会话浏览。User-Agent 与 IP 只供本人辨识，可能被伪造或共享，不应作为权限依据。
+
+## 15. 会话记录只读导出（v4.20.0）
+
+`GET /api/console/sessions/:id/export?format=markdown`（省略或 `format=markdown`）或 `?format=json`。使用与其它控制台接口相同的当前工作区认证：有效 HttpOnly 控制台 Cookie 或同权 API Key；匿名 401。该路由只读、无 CSRF 写副作用，不要求 Origin；不调用模型、不启动沙箱、不暂停回合、不记用量或额度。
+
+| 结果 | 字段与边界 |
+| --- | --- |
+| 成功 200 | `Content-Type` 为 `application/json; charset=utf-8` 或 `text/markdown; charset=utf-8`；`Content-Disposition: attachment` 含 ASCII 回退文件名与 RFC 5987 `filename*`；`X-YangCloud-Export-Items` 为实际条目数（允许 `0`）；JSON 响应有结尾换行。全局 `/api/*` 响应带 `Cache-Control: no-store`。 |
+| JSON v1 | `{format:"yangcloud.session-export",version:1,exported_at,session,items}`。`session` 只含 id/title/status/archived/created_at/updated_at、agent{id,name,version}、model{id,name}（查当前目录，缺失则 `null`）及 usage{total_credits,input_tokens,output_tokens}；无原始 `agent_snapshot`、环境/元数据/凭据。`items` 按 `events.seq` 正序，每条共享 `event_id,created_at,kind`，kind 及专属字段见下。 |
+| Markdown | UTF-8 文本，含标题、导出时间、会话/Agent/模型/用量与边界声明，再按相同顺序列出“用户消息/智能体回复/工具调用/工具结果/会话错误/回合结束”；每个正文由受控标题与动态围栏封装（正文最长连续反引号 +1，至少三枚）；不受信任的标题/字段转义，不渲染原始 HTML/Markdown；空会话有明确说明。 |
+| 白名单 | 只映射 `user.message`、`agent.message`、`agent.tool_use`、`agent.tool_result`、`session.error`、`session.status_idle` 六类；其它事件（含 `agent.thinking`、`span.*`、`session.usage`、`session.updated`）不导出。用户内容为文字与 file 型图片安全元数据（file_id、filename、media_type、可选宽高/字节数），不内联图片/base64；工具调用取 name/input，结果取 tool_use_id、is_error、输出的文本部分（非文本块仅标记，不含原图）；错误取 type/code 回退、message、可选 upstream_status_code；结束取 stop_reason。内部错误附加字段、提示词、工具配置、环境变量不展开。 |
+| 归档/软删 | 已归档、仍可用本工作区路径访问的会话可导出；不存在、已软删除与跨租户统一 404（不泄露标题）；没有管理员跨租户例外。 |
+| 大小边界 | 只统计这六类原始 `events.payload` 文本字节（SQLite `CAST(payload AS BLOB)` 的长度），条目上限 10,000、合计上限 16 MiB（16,777,216 字节）；任一超出 413 `export_too_large`，不截断、不输出 JSON/Markdown 文档、不带 `Content-Disposition`、不写任何数据。内部不导出事件不计入，但同步查询内存随达到上界的导出数据增长。 |
+| 错误码 | 非法 `format`（包括空字符串、`xml`、`md`、大小写不同）400 `invalid_export_format`；匿名按通用 401 `authentication_error`；不存在 404 `not_found`（跨租户/软删一致）；超限 413 `export_too_large`。错误走统一 `{type:"error",request_id,error:{type,message,code?}}`。不提供分段导出或后台任务。 |
+
+`items` 的 kind：`user_message{text,images}`（多个 text 块以换行拼接，images 仅安全元数据）；`assistant_message{text}`；`tool_call{name,input}`（input 为模型传入 JSON 值，`null` 保留未知）；`tool_result{tool_use_id,is_error,output}`（文本内容拼接，非文本块转占位文本；is_error 只在严格 `true` 时为真）；`error{error_type,message,upstream_status_code?}`；`round_end{reason}`。每项还有 `event_id,created_at`。没有会话标题/工具输出脱敏保证，导出前应检查内容；这是阅读/归档用的快照，不是可恢复备份，不含工作区文件、图片原图、私有思考、系统提示或环境变量。
+
+`session.updated_at`、事件表与账本在导出前后保持不变；同步读取一致到查询执行时点，不是冻结会话的跨轮事务。前端通过 `downloadConsoleFile` 解析文件名并读 blob 下载；模态关闭/成功保留键盘焦点（`aria-disabled` 与 `inFlight` 防重入），错误就地显示。界面在 `/sessions/:id` 的“导出记录”，不新增顶层路由。真实 Chrome 与合同测试边界见[验收报告](../verification/acceptance-report.md)顶部和 [ADR-0044](../decisions/0044-session-export.md)。
+
 - **客户端约定**：类型与表格见 [前端架构](../architecture/frontend-architecture.md)。不要缓存登录会话响应或在 URL/日志记录密码；密码字段清空后再次提交，失败时保留已填内容以便修正。

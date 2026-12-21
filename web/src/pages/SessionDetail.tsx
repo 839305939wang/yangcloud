@@ -39,7 +39,7 @@ function SessionDetailSession({ id, starterPrompt }: { id: string; starterPrompt
 
   return (
     <div className="page session-page">
-      <SessionHeader session={session} connection={c.connection} onCopyTranscript={c.copyTranscript} onOpenRename={c.openRename} onOpenArchive={() => c.setArchiveOpen(true)} onRestore={() => void c.restoreSession()} restoring={c.restoring} terminalAvailable={terminal.terminalAvailable} terminalHint={terminal.terminalHint} onOpenTerminal={terminal.openTerminal} />
+      <SessionHeader session={session} connection={c.connection} onCopyTranscript={c.copyTranscript} onOpenExport={c.openExport} onOpenRename={c.openRename} onOpenArchive={() => c.setArchiveOpen(true)} onRestore={() => void c.restoreSession()} restoring={c.restoring} terminalAvailable={terminal.terminalAvailable} terminalHint={terminal.terminalHint} onOpenTerminal={terminal.openTerminal} />
       <div className="session-layout">
         <section className="session-main card">
 
@@ -49,7 +49,7 @@ function SessionDetailSession({ id, starterPrompt }: { id: string; starterPrompt
         </section>
         <SessionAside session={session} onReclaim={() => c.setReclaimOpen(true)} reclaiming={c.reclaiming} terminalOpen={terminal.terminalOpen} />
       </div>
-      <SessionDialogs archiveOpen={c.archiveOpen} onCloseArchive={() => c.setArchiveOpen(false)} onConfirmArchive={c.archive} archiving={c.archiving} reclaimOpen={c.reclaimOpen} onCloseReclaim={() => c.setReclaimOpen(false)} onConfirmReclaim={c.reclaimSandbox} reclaiming={c.reclaiming} renameOpen={c.renameOpen} onCloseRename={() => c.setRenameOpen(false)} originalTitle={session.title || ''} renameValue={c.renameValue} setRenameValue={c.setRenameValue} renaming={c.renaming} onRename={c.rename} />
+      <SessionDialogs archiveOpen={c.archiveOpen} onCloseArchive={() => c.setArchiveOpen(false)} onConfirmArchive={c.archive} archiving={c.archiving} reclaimOpen={c.reclaimOpen} onCloseReclaim={() => c.setReclaimOpen(false)} onConfirmReclaim={c.reclaimSandbox} reclaiming={c.reclaiming} renameOpen={c.renameOpen} onCloseRename={() => c.setRenameOpen(false)} originalTitle={session.title || ''} renameValue={c.renameValue} setRenameValue={c.setRenameValue} renaming={c.renaming} onRename={c.rename} exportOpen={c.exportOpen} onCloseExport={c.closeExport} exportSession={{ id: session.id, title: session.title || '' }} />
       {terminal.terminalOpen ? <Suspense fallback={<div className="terminal-overlay"><div className="terminal-panel terminal-loading" role="status">正在加载沙箱终端…</div></div>}><TerminalPanel session={session} onClose={terminal.closeTerminal} /></Suspense> : null}
     </div>
   );

@@ -1,8 +1,10 @@
 # 文档归档与校验报告
 
-> 2026-12-20 · v2.2.0 文档归档基线，另有后续补录至 v4.19.0 · 相关：[文档中心](../README.md) · [验收报告](../verification/acceptance-report.md) · [编写约定](../AUTHORING.md)
+> 2026-12-20 · v2.2.0 文档归档基线，另有后续补录至 v4.20.0 · 相关：[文档中心](../README.md) · [验收报告](../verification/acceptance-report.md) · [编写约定](../AUTHORING.md)
 
-> **v4.19.0 补录（2026-12-21，当前）**：Skill 历史版本追加式恢复新增 [ADR-0043](../decisions/0043-skill-version-restore.md)、[版本恢复架构](../architecture/skill-version-restore.md) 与 3 项真实隔离 HTTP/SQLite 测试（`pnpm test:skill-restore`，纳入 verify）。最终 `pnpm verify` exit 0：严格 TypeScript、**208 项通过**（v4.18 的 205 项 + Skill 版本恢复 3 项），144 TS/TSX 模块/144 节点/0 本地环/0 分层违规，Vite 6.4.6 **1923 modules**；仅既有 chunk 体积提示。构建资产：`index-568QXvgg.css`（255.34 kB / gzip 50.34）、`index-BZtYd1KO.js`（962.28 kB / gzip 287.25）、懒加载 `TerminalPanel-BWwCrPwv.js`（344.46 kB / gzip 88.82）与 `TerminalPanel-6GBZ9nXN.css`（5.24 kB / gzip 1.92）。真实隔离 Chrome 1440×900/390×844 28/28、发现并修复关闭空历史整页崩溃与焦点丢失；9 个最终 axe 状态 violations 空，但 6 态 color-contrast incomplete 为 1/0/1/0/1/0/1/2/1（桌面列表/历史/确认/恢复/并发恢复、手机列表/历史/确认/恢复）不当通过。新增 10 件原始证据（9 PNG + 1 脱敏 JSON），累计 262 件（147 PNG + 52 JPEG + 63 JSON，另 README 共 263）；仅临时隔离数据，无付费调用或生产写入。详见[验收报告](../verification/acceptance-report.md)顶部、[证据图库](../verification/evidence-gallery.md)与 [ADR-0043](../decisions/0043-skill-version-restore.md)。
+> **v4.20.0 补录（2026-12-21，当前）**：会话记录只读导出新增 [ADR-0044](../decisions/0044-session-export.md)、[会话导出架构](../architecture/session-export.md) 与 6 项隔离 HTTP/SQLite 测试（`pnpm test:session-export`，纳入 verify）。最终 `pnpm verify` exit 0：严格 TypeScript、**214 项通过**（v4.19 的 208 + 会话导出 6），**146 个 TS/TSX 模块、146 节点、0 本地环、0 分层违规**，Vite 6.4.6 **1924 modules**；仅既有 chunk 体积提示。最终构建资产：`index-D8xxPAhO.css`（257.82 kB / gzip 50.80）、`index-BRm5I59T.js`（967.35 kB / gzip 288.87）、懒加载 `TerminalPanel-AEfzZ3Lc.js`（344.46 kB / gzip 88.82）与 `TerminalPanel-6GBZ9nXN.css`（5.24 kB / gzip 1.92）、`index.html`（0.46 kB）。真实隔离 Chrome 1440×900/390×844：**32/32 checks**、8 张 PNG + 1 份脱敏 JSON、全空 runtime/console/server errors；发现并修复成功下载后原生 disabled 让焦点落 body，改用 aria-disabled 与 inFlight 防重入。8 个最终 axe 状态 violations 为空，incomplete 仅 color-contrast 与 aria-prohibited-attr 共 13 节点，未人工判定不当通过。最终 `pnpm docs:check` exit 0：markdown_files 119、docs_markdown 118、relative_links 3618、reachable_docs 118、diagrams 13、png_files 168、fence_errors 0、secret_hits 0、errors 0。新增 8 PNG + 1 JSON 后累计原始证据 271（155 PNG + 52 JPEG + 64 JSON，加 README 共 272）。限制以[验收报告](../verification/acceptance-report.md)顶部为准；机械检查不证明语义正确、模型质量、真实备份恢复或读屏认证。
+
+> **v4.19.0 补录（2026-12-21，历史）**：Skill 历史版本追加式恢复新增 [ADR-0043](../decisions/0043-skill-version-restore.md)、[版本恢复架构](../architecture/skill-version-restore.md) 与 3 项真实隔离 HTTP/SQLite 测试（`pnpm test:skill-restore`，纳入 verify）。最终 `pnpm verify` exit 0：严格 TypeScript、**208 项通过**（v4.18 的 205 项 + Skill 版本恢复 3 项），144 TS/TSX 模块/144 节点/0 本地环/0 分层违规，Vite 6.4.6 **1923 modules**；仅既有 chunk 体积提示。构建资产：`index-568QXvgg.css`（255.34 kB / gzip 50.34）、`index-BZtYd1KO.js`（962.28 kB / gzip 287.25）、懒加载 `TerminalPanel-BWwCrPwv.js`（344.46 kB / gzip 88.82）与 `TerminalPanel-6GBZ9nXN.css`（5.24 kB / gzip 1.92）。真实隔离 Chrome 1440×900/390×844 28/28、发现并修复关闭空历史整页崩溃与焦点丢失；9 个最终 axe 状态 violations 空，但 6 态 color-contrast incomplete 为 1/0/1/0/1/0/1/2/1（桌面列表/历史/确认/恢复/并发恢复、手机列表/历史/确认/恢复）不当通过。新增 10 件原始证据（9 PNG + 1 脱敏 JSON），累计 262 件（147 PNG + 52 JPEG + 63 JSON，另 README 共 263）；仅临时隔离数据，无付费调用或生产写入。详见[验收报告](../verification/acceptance-report.md)顶部、[证据图库](../verification/evidence-gallery.md)与 [ADR-0043](../decisions/0043-skill-version-restore.md)。
 
 > **v4.17.0 补录（2026-12-21，历史）**：可逆归档新增 [ADR-0041](../decisions/0041-reversible-archive.md)、[可逆归档架构](../architecture/reversible-archive.md) 与 4 项隔离真实 HTTP/SQLite/Docker 集成（`pnpm test:archive-restore`，纳入 verify）。最终 `pnpm verify` exit 0：严格 TypeScript、**202 项通过**（v4.16 的 198 项 + 可逆归档 4 项）、143 TS/TSX 模块/143 节点/0 环/0 违规、Vite 6.4.6 **1922 modules**；最终资产 `index-EqSyUEtJ.css` 253.44 kB（gzip 50.03）、`index-BERe2Qlf.js` 957.06 kB（gzip 285.65），懒加载 TerminalPanel JS 344.46 kB（gzip 88.82）/CSS 5.24 kB（gzip 1.92），仅既有大 chunk 提示。真实隔离 Chrome 两视口 49/49；13 个 axe 状态 violations 为空、11 个状态 color-contrast incomplete 4/4/5/6/6/7/1/2/1/0/5/0/1（手机归档环境/归档会话为 0），未人工判定不当通过。手机恢复按钮实测修复到 44px，归档卡取消整卡 opacity；隔离测试不触碰生产。证据新增 15 PNG + 1 脱敏 JSON，累计 **239 原始 = 126 PNG + 52 JPEG + 61 JSON**（另 README 共 240）。最终 `pnpm docs:check` exit 0：markdown_files 113、docs_markdown 112、relative_links 3308、reachable_docs 112、diagrams 13、png_files 139、fence_errors 0、secret_hits 0、errors 0。
 >
@@ -176,7 +178,7 @@ docs:check passed: links, reachability, required entries, manifest, PNG dimensio
 `docs:check passed: links, reachability, required entries, manifest, PNG dimensions, SVG metadata, fences, secrets, archive banners`。新增 [ADR-0042](../decisions/0042-agent-duplication.md)、[Agent 复制架构](../architecture/agent-duplication.md)、隔离 live JSON/截图与前端实现说明、API/控制台/安全/配置/部署/路线文档补充。115 个 Markdown（docs 下 114）全部可达，13 个图与 151 张 PNG 的元数据/尺寸通过，无围栏错误/疑似密钥/链接错误。证据目录累计 252 个原始文件（138 PNG + 52 JPEG + 62 JSON，另 README 共 253），本轮新增 12 张隔离 Chrome PNG 与 1 份脱敏 live JSON。自动门槛为 **205 项通过**，**144 模块/0 本地环/0 分层违规**，Vite 6.4.6 **1923 modules**。机械校验不证明文字语义、模型推理质量、并发/租户边界的穷尽性或读屏认证；产品边界以[验收报告](../verification/acceptance-report.md)顶部为准。
 
 
-## 13. v4.19.0 补录：docs:check 最终结果（2026-12-21，最新）
+## 13. v4.19.0 补录：docs:check 最终结果（2026-12-21，历史）
 
 本轮完成 Skill 版本恢复文档与校验后，在真实仓库根执行 `pnpm docs:check`，退出 0，结果为：
 
@@ -185,3 +187,13 @@ docs:check passed: links, reachability, required entries, manifest, PNG dimensio
 ```
 
 `docs:check passed: links, reachability, required entries, manifest, PNG dimensions, SVG metadata, fences, secrets, archive banners`。本轮补齐 ADR-0043、Skill 版本恢复架构、验收口径与两个真实 chrome 缺陷、API/安全/配置/运维/路线/测试说明及 9 PNG + 1 JSON 脱敏隔离证据；116 篇 docs Markdown 全部可达，无围栏错误、疑似密钥或失效相对链接。机械校验不证明语义正确、模型推理质量、全部浏览器或读屏认证；产品行为、incomplete 口径与限制以[验收报告](../verification/acceptance-report.md)顶部为准。
+
+## 14. v4.20.0 补录：docs:check 最终结果（2026-12-21，最新）
+
+本轮完成会话只读导出文档与校验后，在真实仓库根执行 `pnpm docs:check`，退出 0，结果为：
+
+```json
+{"markdown_files":119,"docs_markdown":118,"relative_links":3618,"reachable_docs":118,"diagrams":13,"png_files":168,"fence_errors":0,"secret_hits":0,"errors":0}
+```
+
+`docs:check passed: links, reachability, required entries, manifest, PNG dimensions, SVG metadata, fences, secrets, archive banners`。新增 [ADR-0044](../decisions/0044-session-export.md)、[会话导出架构](../architecture/session-export.md)、验收/测试策略/证据图册与原始 8 PNG + 1 live JSON，更新 API、控制台、错误、配置、安全、升级、产品/交互设计及路线说明。118 篇 docs Markdown 全部可达，13 个图与 168 张 PNG 的元数据与尺寸通过，无围栏错误、疑似密钥、失效相对链接或归档横幅错误。本轮原始证据累计 271（155 PNG + 52 JPEG + 64 JSON，加 README 共 272）。自动门槛 **214 项通过**，**146 模块/146 节点/0 本地环/0 分层违规**，Vite 6.4.6 **1924 modules**。机械校验不证明文字语义、模型输出质量、跨浏览器或读屏认证；产品边界以[验收报告](../verification/acceptance-report.md)顶部为准。

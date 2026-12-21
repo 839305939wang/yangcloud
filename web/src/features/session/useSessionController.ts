@@ -60,6 +60,7 @@ export function useSessionController(id: string, starterPrompt: string) {
   const [renameOpen, setRenameOpen] = useState(false);
   const [renameValue, setRenameValue] = useState('');
   const [renaming, setRenaming] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const stickRef = useRef(true);
   const prevIdRef = useRef(id);
@@ -343,6 +344,8 @@ export function useSessionController(id: string, starterPrompt: string) {
   };
 
   const openRename = () => { setRenameValue(session?.title || ''); setRenameOpen(true); };
+  const openExport = () => setExportOpen(true);
+  const closeExport = () => setExportOpen(false);
   const reclaimSandbox = async () => {
     if (reclaiming) return;
     setReclaiming(true);
@@ -383,6 +386,7 @@ export function useSessionController(id: string, starterPrompt: string) {
     loading, loadError, hasMore, loadingOlder, connection,
     input, setInput, draftStatus: draft.status, draftRestored: draft.restored, pendingImages, uploadingImages, uploadImages, removeImage, retryImage, sending, stopping, actionError,
     archiveOpen, setArchiveOpen, archiving, restoring, reclaimOpen, setReclaimOpen, reclaiming, renameOpen, setRenameOpen, renameValue, setRenameValue, renaming,
+    exportOpen, openExport, closeExport,
     scrollRef, onScroll, loadOlder, submit, stopTurn, archive, restoreSession, reclaimSandbox, openRename, rename, copyTranscript,
   };
 }

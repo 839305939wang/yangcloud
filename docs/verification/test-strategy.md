@@ -1,12 +1,14 @@
 # 测试策略
 
-> 2026-12-21 · v4.19.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
+> 2026-12-21 · v4.20.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
 
 ![发布与质量循环：版本演进、自动门槛、真实场景验收与证据留档](../diagrams/12-release-quality-loop.png)
 
 *图 12 · 质量不是一句“已验证”：每次都按同一组门槛跑，再把结果和没验证的部分一起留档。该图为 v2.2 图示快照，当前机制说明以本文和架构页为准。*
 
-**v4.19.0 Skill 历史版本恢复补录（最新）**：`tests/skill-version-restore.test.ts`（`pnpm test:skill-restore`，纳入 verify）新增 3 项真实隔离 HTTP/SQLite 用例（无 Docker/付费模型）：完整恢复旧版本的说明/正文/摘要/ZIP 与原快照字节不变、停用保持、再次显式恢复可追加；规范数字字符串、非法参数/跨租户/匿名/不存在的来源或技能、陈旧 expected 409 与已最新 409、无状态修改；并发同基版本 Promise.all 仅一个 200 追加、一个 409，不出现重复或半写入。真实 Chrome 走查 28/28，修复关闭历史 Modal 读取空对象整页崩溃与恢复原菜单焦点，手机确认/页脚 ≥44px；9 个 axe 状态 violations 空但 6 态 color-contrast incomplete 不当通过。见 [ADR-0043](../decisions/0043-skill-version-restore.md) 与[版本恢复架构](../architecture/skill-version-restore.md)。
+**v4.20.0 会话记录导出补录（最新）**：新增 `tests/session-export.test.ts`（`pnpm test:session-export`，纳入 verify）共 **6 项真实隔离 HTTP/SQLite 用例**，无付费模型、Docker turn 或生产写入；覆盖 Markdown/JSON 转义与围栏、白名单正文/工具/错误/用量/图片元数据与内部字段排除、匿名/跨租户/未知/非法格式/归档/软删、精确 10,000 条与 16 MiB 限制、忽略不可导出事件。自动门槛 **214 项**（208 + 6）、146 模块、Vite 1924；真实 Chrome 隔离脚本 `.research/qa/qa-v420-export.mjs` 在 1440×900/390×844 **32/32 checks**，修复下载时原生 disabled 让焦点落 body（改 aria-disabled 与 inFlight 防重入），8 状态 axe violations 为空、13 incomplete 不当通过。见 [ADR-0044](../decisions/0044-session-export.md)、[会话导出架构](../architecture/session-export.md)与[验收报告](./acceptance-report.md)。
+
+**v4.19.0 Skill 历史版本恢复补录（历史）**：`tests/skill-version-restore.test.ts`（`pnpm test:skill-restore`，纳入 verify）新增 3 项真实隔离 HTTP/SQLite 用例（无 Docker/付费模型）：完整恢复旧版本的说明/正文/摘要/ZIP 与原快照字节不变、停用保持、再次显式恢复可追加；规范数字字符串、非法参数/跨租户/匿名/不存在的来源或技能、陈旧 expected 409 与已最新 409、无状态修改；并发同基版本 Promise.all 仅一个 200 追加、一个 409，不出现重复或半写入。真实 Chrome 走查 28/28，修复关闭历史 Modal 读取空对象整页崩溃与恢复原菜单焦点，手机确认/页脚 ≥44px；9 个 axe 状态 violations 空但 6 态 color-contrast incomplete 不当通过。见 [ADR-0043](../decisions/0043-skill-version-restore.md) 与[版本恢复架构](../architecture/skill-version-restore.md)。
 
 **v4.18.0 Agent 复制补录（历史）**：`tests/agent-duplicate.test.ts`（`pnpm test:agent-duplicate`，纳入 verify）新增 3 项真实隔离 HTTP/SQLite 用例（无 Docker turn、无付费模型调用）：完整高级配置的 v2 活动源与归档源复制为独立活动 v1、初始快照/默认名称与长度边界、源与固定旧会话不变、副本独立编辑演进；空/空白/非字符串/过长名称、未知/受限模型、悬空绑定、外租户/匿名拒绝且无 Agent/快照残留；四个并发复制独立成功。真实隔离 Chrome 1440×900/390×844 **44/44** 项，修复预填建议名选区停末尾与关闭回焦已卸载菜单项两处真实缺陷；手机菜单项/弹窗操作 ≥44px。9 个 axe 状态 violations 为空，但各状态仍有 color-contrast incomplete，**不当通过**。自动门槛总计 **205 项**，详见[验收报告](./acceptance-report.md)与[复制架构](../architecture/agent-duplication.md)。
 
@@ -178,7 +180,11 @@
 
 `pnpm test:attachment-lifecycle`（`tests/attachment-lifecycle.test.ts`）在临时数据目录、随机端口、隔离 SQLite/HTTP 子进程与无效 provider Key 下运行，不调用模型、不碰生产数据。① 真实上传/内容读取、公开 DTO 不含 storage_key/workspace_id，匿名删除 401、异租户 404 `attachment_not_found` 且不删他人行/blob；所有者 DELETE 200 `{id,deleted:true}` 后元数据与原文件移除、重读 404、重复删 404。② 被 `chat_messages.content_parts`、`user.message` 事件、归档会话、软删会话引用的附件一律 409 `attachment_in_use` 仍可读；仅文本伪装相同字符不构成引用的附件可删。③ 孤儿 TTL 默认 7 天、缺失/非法/负值回默认、上下限与 0 关闭，清扫间隔取默认/下限/上限/默认值。④ 固定时钟直接扫描：首次候选 5、删除 2、引用保留 3、失败 0；再次扫描只余 3 个被引用；新过期孤儿补删 1；TTL=0 返回全零并保留旧孤儿。边界：不模拟非 ENOENT unlink 失败、多进程清扫锁、配额或跨机文件系统；真实浏览器证据见 §3.16。
 
-### 3.19 v4.19.0 Skill 历史版本恢复：真实 Chrome 两视口、崩溃与焦点回归（当前）
+### 3.20 v4.20.0 会话导出：同步白名单快照、文件下载与焦点回归（当前）
+
+隔离脚本 `.research/qa/qa-v420-export.mjs` 使用临时数据、随机端口、关闭注册、无效 provider Key、沙箱 TTL=0 的独立服务与真实 Chrome 1440×900/390×844；[live JSON](../evidence/v4.20.0-session-export-live.json) **32/32 checks、completed:true**，errors/runtimeErrors/consoleErrors/unexpectedDialogs 全空，不调模型、不写生产。夹具为真实 HTTP 创建的两个 Session：主会话 8 条原始事件中 6 条可导出，另含私有 thinking 与内部 span；另一会话 10,001 条合格记录用于 413。桌面真实指针打开、检查两格式卡片/边界文案/焦点、Tab+Enter 下载 JSON 与 Markdown、状态文件名与条数、归一动态 exported_at 后与 API 全量相等、导出前后数据库/账本/updated_at 不变；Escape/关闭都归还“导出记录”触发按钮。手机 390×844 无外层溢出、弹窗单列且关键触控≥44px、真实 Markdown 下载成功；超限原位 role=alert 含 10,000 条或 16MiB/未生成文件/会话数据不受影响，按钮恢复可用且焦点保留，无新增下载文件。期间发现真正的焦点问题：原生 disabled 让 Enter 成功后焦点退回 body，改 aria-disabled 加 inFlight 防止重入并回归。最终 8 PNG + 1 JSON；8 个 axe 状态 violations 为空，13 个 incomplete 仅记录不当通过。与自动用例互补：6 项集成重点边界/隔离/白名单，浏览器重点下载/焦点/视口与真实错误 UI；不代表所有浏览器或读屏器，单次上限、非备份或批量归档见[验收报告](./acceptance-report.md)与[架构说明](../architecture/session-export.md)。
+
+### 3.19 v4.19.0 Skill 历史版本恢复：真实 Chrome 两视口、崩溃与焦点回归（历史）
 
 隔离脚本 `.research/qa/qa-v419-skill-restore.mjs` 使用临时数据目录、随机端口、关闭注册、无效 provider Key、真实隔离 server 与真实 Chrome 1440×900/390×844；[live JSON](../evidence/v4.19.0-skill-restore-live.json) **28/28 checks、completed:true**，errors/runtimeErrors/serverErrors/unexpectedDialogs/consoleErrors 全空，无付费调用、无 Docker turn、无生产写入。起点有种子内置 Skill 与上传夹具，验证版本历史两行至五行顺序、仅非最新显示恢复、嵌套确认取消、成功追加的 ZIP 字节、外部 API 并发追加后陈旧 409 自动刷新、关闭可复用的弹窗后回焦、键盘 Enter/Tab/Escape、手机 390×844 无外层溢出与恢复/下载/删除/确认/页脚 ≥44px。期间发现并修复关闭时对空 `historyFor` 求值导致整页错误、关闭焦点落 body；最终 9 PNG + 1 JSON 见[证据图库](./evidence-gallery.md)。axe 9 状态 violations 空，6 状态 color-contrast incomplete 非零不算通过。范围：恢复只追加不可变最新版本与内容，不对会话/聊天/文件/容器现场回滚，不自动启用或热替换正在运行的一轮；见[验收报告](./acceptance-report.md)和 [ADR-0043](../decisions/0043-skill-version-restore.md)。
 

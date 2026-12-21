@@ -1,8 +1,9 @@
 # 路线与边界：已做到什么、还不是什么
 
-> 2026-12-21 · v4.19.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
+> 2026-12-21 · v4.20.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
 
-**当前定位（v4.19.0，2026-12-21）：** 单机自托管的 YangCloud 在每会话 Docker Runtime、可观测投递、账号/API Key 生命周期、可逆归档、Agent 配置派生与历史版本恢复之上，允许把 Skill 的旧版本不可变内容追加恢复为新的最新版本。旧快照、固定版本和已下载包保留，未固定绑定在后续轮次解析新内容；不提供热替换执行中回合、恢复已删版本、自动启用、回滚会话/文件、配额、多节点事务或模型推理保证；完整证据见[验收报告](../verification/acceptance-report.md)、[时间线](./timeline.md)、[ADR-0043](../decisions/0043-skill-version-restore.md) 与[版本恢复架构](../architecture/skill-version-restore.md)。
+**当前定位（v4.20.0，2026-12-21）：** 单机自托管的 YangCloud 在每会话 Docker Runtime、可观测投递、账号/API Key 生命周期、可逆归档、Agent/Skill 版本恢复之上，增加当前会话记录的只读导出：在控制台“导出记录”选择 Markdown 或版本化 JSON，按六类可读事件白名单与序导出，只包含图片元数据。同步边界 10,000 条或 16 MiB 原始 payload，超限 413 不生成也不截断；它是可阅读/分享的快照，不是可恢复备份，不提供批量归档、后台导出、脱敏审批、原图嵌入或工作区文件。完整证据见[验收报告](../verification/acceptance-report.md)、[时间线](./timeline.md)、[ADR-0044](../decisions/0044-session-export.md) 与[会话导出架构](../architecture/session-export.md)。
+**v4.19.0 当时定位（历史）：** 单机自托管的 YangCloud 在每会话 Docker Runtime、可观测投递、账号/API Key 生命周期、可逆归档、Agent 配置派生与历史版本恢复之上，允许把 Skill 的旧版本不可变内容追加恢复为新的最新版本。旧快照、固定版本和已下载包保留，未固定绑定在后续轮次解析新内容；不提供热替换执行中回合、恢复已删版本、自动启用、回滚会话/文件、配额、多节点事务或模型推理保证；完整证据见[验收报告](../verification/acceptance-report.md)、[时间线](./timeline.md)、[ADR-0043](../decisions/0043-skill-version-restore.md) 与[版本恢复架构](../architecture/skill-version-restore.md)。
 **v4.18.0 当时定位（历史）：** 单机自托管的 YangCloud 在每会话 Docker Runtime、可观测投递、账号/API Key 生命周期、可逆归档与手动资源治理之上，允许从 Agent 当前配置复制独立角色：新活动 v1 保留可设置的全部配置，源、历史和固定旧会话不变，副本独立演进。它不提供配置模板市场/去重/配额、历史与会话复制、备份恢复、跨实例一致或模型推理保证；完整证据见[验收报告](../verification/acceptance-report.md)、[时间线](./timeline.md)、[ADR-0042](../decisions/0042-agent-duplication.md) 与[复制架构](../architecture/agent-duplication.md)。
 
 **v4.15.0 当时定位（历史）：** 单机自托管的 YangCloud 在既有控制台、每会话 Runtime、协作与可观测投递之上，补齐未发送图片附件的释放退路：显式移除会尽力立即删除尚未被会话记录引用的宿主原件，切换/离开页面尽力清理，宿主定期清扫最终释放过期孤儿；已发送/历史/归档/软删记录中的引用与卷内已物化副本受保护。它不提供附件管理页、配额、强制历史擦除、秒级回收保证、多进程清扫协调或跨机文件系统；完整证据看[验收报告](../verification/acceptance-report.md)、[时间线](./timeline.md) 与 [ADR-0039](../decisions/0039-attachment-orphan-lifecycle.md)。
@@ -18,7 +19,13 @@
 
 **v4.7.0 当时定位（历史）**：在已交付的可选公网 FRP HTTPS 入口上，补齐 macOS 当前用户图形登录会话的自我恢复与只读体检。 三个用户级 LaunchAgent 让 Docker → 本地 YangCloud 健康与安全姿态 → 自有 frpc → 公网同版本按顺序就绪；登录与之后每 60 秒运行自检，保留最近一次状态，失败可见并用 doctor 非零退出。它不重启 Docker、不删容器/卷/数据、不接管其他进程，不是未登录的 root 物理开机服务、HA 或长期告警；Docker 未运行的打开分支仅有模拟测试，本轮没有物理重启或停 Docker 真机验收。工程及真实数据已经迁到非受保护 canonical 目录 `~/YangCloud/yangcloud`，桌面旧路径为符号链接，安装前拒绝受保护运行目录，未关闭 SIP/TCC。v4.6.0 的 Caddy 公网 TLS 与 WSS+mTLS 控制隧道、关闭注册/Secure Cookie/HSTS 保持不变；v4.5.0 的只读进程内架构透视、v4.4.0 的未保存保护与本地文字草稿、v4.3.0 的 AI 提示词辅助仍保留。早期 §1.2 只写 v4.2 tailnet 路径，不能当作 v4.7 禁止公网入口或未配置登录自启动的事实。
 
-### 1.0 v4.19.0 Skill 历史版本恢复边界（当前）
+### 1.0 v4.20.0 会话记录导出边界（当前）
+
+- **可以**：当前工作区的已认证成员（控制台 Cookie 或同权 API Key）用控制台同源接口或会话页“导出记录”，读取当前尚未删除会话的已保存记录，下载 Markdown 或 JSON v1；归档会话允许。只导出 user.message、agent.message、agent.tool_use、agent.tool_result、session.error、session.status_idle 对应的可读内容与按序记录，文件型用户图片仅安全元数据。导出一致到单次读取边界，不暂停回合，不写 events/chat/usage，不计模型额度。
+- **不可以**：不能导出原图/工作区文件/附件字节，模型 thinking、内部 span、系统提示、工具配置、环境变量、租户或凭据均不出现；不保证工具输出脱敏。不是备份、恢复、导入、整库/跨会话批量导出，不冻结运行中的回合。同步限制 10,000 条或 16 MiB 原始 payload，超限 413 不截断、不产生文件或导出历史；不提供时间筛选、PDF/CSV/ZIP、限流配额或异步任务。新增字段必须显式加入白名单，不是数据库行的通用序列化。
+- **验证边界**：新增 6 项隔离 HTTP/SQLite 测试（总214），含恶意输出转义、白名单/图片元数据、只读、归档/软删、匿名/跨租户/非法参数与边界；隔离真实 Chrome 1440×900/390×844 为 32/32、32/32 checks，8 张 PNG+1JSON；修复 aria-disabled 成功保留焦点。8 个 axe 状态 violations 空但13个 incomplete 节点不当通过；只代表本机单实例/Chrome 两视口，非备份/跨浏览器/读屏认证。见 [ADR-0044](../decisions/0044-session-export.md)与[会话导出架构](../architecture/session-export.md)。
+
+### 1.0 v4.19.0 Skill 历史版本恢复边界（历史）
 
 - **可以**：在当前工作区有已有 Skill 版本历史时，选择非最新版本，通过确认将其说明、正文、摘要与原始归档追加复制为新的不可变最新版本。服务器分配下一整数字符串版本并保留所有旧版本；旧绑定固定版本继续读旧内容，逐轮绑定之后解析新的 latest。停用技能可以恢复但仍不自动启用；恢复不改其他技能、Agent 配置、归档或会话记录。
 - **不可以**：原地覆盖版本号/内容、恢复已删除或不存在的版本、热替换进行中回合的上下文或已经发出的模型调用、改文件/卷/历史聊天、撤销版本、跨工作区借用、自动重启沙箱。版本号与 `expected_latest_version` 只接受规范正整数字符串；并发同基版本仅一个追加，另一个 409 刷新。没有新表、手工迁移、依赖、环境变量或 Webhook 类型。

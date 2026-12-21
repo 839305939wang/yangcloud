@@ -1,12 +1,30 @@
 # 证据图库
 
-> 2026-12-21 · v4.19.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-21 · v4.20.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **262 件原始证据 = 147 PNG + 52 JPEG + 63 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.20 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **271 件原始证据 = 155 PNG + 52 JPEG + 64 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.19.0 Skill 历史版本追加式恢复：旧快照不变、连续版本可追溯（当前，9 PNG + 1 JSON）
+## v4.20.0 会话导出：只读可分享记录，非备份（当前，8 PNG + 1 JSON）
+
+v4.19.0 之后给会话页加上“导出记录”：认证的当前工作区会话可只读下载 Markdown 或版本化 JSON，六类白名单事件按序，不输出内部字段或图片原图；10,000 条或 16 MiB 原始 payload 上限。真实 Chrome 检查独立于自动 6 项测试的布局/键盘/下载/错误状态；发现原生 disabled 使成功后的焦点退回 body，改为 aria-disabled 加 inFlight。设计与边界见 [ADR-0044](../decisions/0044-session-export.md) 和[会话导出架构](../architecture/session-export.md)，总表见[验收报告](./acceptance-report.md)。
+
+| 证据 | 实际验收与边界 |
+|---|---|
+| [v4.20.0-session-export-live.json · 隔离 live JSON](../evidence/v4.20.0-session-export-live.json) | 临时目录、随机端口、关闭注册、无效 provider Key、沙箱 TTL=0 的独立 server 与真实 Chrome 1440×900/390×844：**32/32 checks、completed:true**，errors/runtimeErrors/consoleErrors/unexpectedDialogs 空。SQLite 夹具 8 条原始事件选 6 条、另一会话 10,001 条触发 413；下载文件与再取 API 归一动态 exported_at 后完全相等，导出前后数据库、账本、updated_at 不变。8 个 axe 状态 violations 全空、13 incomplete 不当通过；无凭据或生产写入。 |
+| [v4.20.0-export-desktop-session.png · 会话入口](../evidence/v4.20.0-export-desktop-session.png) | 1440×900，暖白墨绿会话头部，“导出记录”按钮可用并与复制对话入口并列。 |
+| [v4.20.0-export-desktop-dialog.png · 导出模态](../evidence/v4.20.0-export-desktop-dialog.png) | 1440×900，居中暖白模态，Markdown 与 JSON 两张格式卡、只读/不计额度说明、三条敏感边界及页脚关闭；无溢出，初始焦点 Markdown，键盘可到 JSON。 |
+| [v4.20.0-export-desktop-json-downloaded.png · JSON 下载成功](../evidence/v4.20.0-export-desktop-json-downloaded.png) | 键盘 Enter 后 role=status 显示 JSON 文件名、共 6 条记录与大小；下载按钮仍聚焦/可再次操作（修过原生 disabled 失焦），模态不关闭。 |
+| [v4.20.0-export-desktop-markdown-downloaded.png · Markdown 下载成功](../evidence/v4.20.0-export-desktop-markdown-downloaded.png) | Escape 归还焦点、Enter 重开后键盘下载 Markdown；成功状态与文件名清楚，内容含固定标题、6 节顺序、工具/错误/用量，归一 API 相等且无私有 sentinel。 |
+| [v4.20.0-export-desktop-limit-error.png · 超限错误](../evidence/v4.20.0-export-desktop-limit-error.png) | 10,001 条夹具的导出实际返回 413；模态内 role=alert“导出未完成”，说明超单次上限（10,000 条或 16 MiB）与会话不受影响，按钮可再用且无新文件。 |
+| [v4.20.0-export-mobile-session.png · 手机入口](../evidence/v4.20.0-export-mobile-session.png) | 390×844，无外层横向溢出；会话头部按钮可读且高≥44px，“导出记录”在视口内。 |
+| [v4.20.0-export-mobile-dialog.png · 手机模态](../evidence/v4.20.0-export-mobile-dialog.png) | 390×844，弹窗完整在视口，两个格式卡单列，标题/说明/边界可换行、可滚且无横向溢出，关闭按钮≥44px；弹窗控件保持可访问。 |
+| [v4.20.0-export-mobile-success.png · 手机下载成功](../evidence/v4.20.0-export-mobile-success.png) | 390×844，真实指针触发 Markdown 下载；成功后 role=status 含中文文件名、条数、大小，内容与 API 归一后相同，Escape 归还焦点。 |
+
+**axe 口径**：desktop.session 42/1、desktop.dialog 31/2、desktop.jsonDownloaded 31/2、desktop.markdownDownloaded 31/2、desktop.limitError 31/1、mobile.session 42/1、mobile.dialog 31/2、mobile.success 31/2（passes/incomplete）。八个状态 violations 均 []；incomplete 仅 color-contrast 与 aria-prohibited-attr，**从未算通过**。8 张最终 PNG 已目检，live JSON 脱敏；不代表读屏认证、其他浏览器或生产付费调用。
+
+## v4.19.0 Skill 历史版本追加式恢复：旧快照不变、连续版本可追溯（历史，9 PNG + 1 JSON）
 
 v4.18.0 之后补上 Skill 版本的恢复入口：所选历史版本的说明、正文、摘要与 ZIP 复制为新的最新版本，旧快照与旧版本号不改。真实 Chrome 走查修复两个既有弹窗问题（关闭时对空历史继续读取导致整页崩溃、关闭后焦点退回 body）；手机恢复/下载/删除/确认按钮均 ≥44px。无新表/依赖/环境变量。设计见 [ADR-0043](../decisions/0043-skill-version-restore.md) 与[版本恢复架构](../architecture/skill-version-restore.md)，汇总见[验收报告](./acceptance-report.md)。
 

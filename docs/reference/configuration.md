@@ -1,6 +1,7 @@
 # 配置参考
 
-**v4.19.0 补充**：Skill 历史版本恢复（`POST /api/v1/cloud/skills/:id/versions/:version/restore`）不新增或修改环境变量、数据库表、手工迁移、依赖或后台定时器。版本内容复制、最新指针与快照写入复用既有 SQLite 事务；调用方按下面已有模型/代理/数据库配置部署即可。见[版本恢复架构](../architecture/skill-version-restore.md)与 [ADR-0043](../decisions/0043-skill-version-restore.md)。
+**v4.20.0 补充**：会话记录导出不新增或修改环境变量、表、依赖、迁移、限额旋钮或后台任务。10,000 条或 16 MiB 同步上限是代码常量（按 `agent.message`/`agent.tool_use`/`agent.tool_result`/`session.error`/`session.status_idle`/`user.message` 的原始 `payload` 字节）；复用现有 SQLite 与工作区认证。它不受 `YANGCLOUD_MAX_ACTIVE_TURNS`、预算、日志保留天数或附件策略控制；不会启动沙箱或调用模型。默认关闭注册、Cookie/HSTS、代理与现有部署配置不变。见[会话导出架构](../architecture/session-export.md)与 [ADR-0044](../decisions/0044-session-export.md)。
+**v4.19.0 补充（历史）**：Skill 历史版本恢复（`POST /api/v1/cloud/skills/:id/versions/:version/restore`）不新增或修改环境变量、数据库表、手工迁移、依赖或后台定时器。版本内容复制、最新指针与快照写入复用既有 SQLite 事务；调用方按下面已有模型/代理/数据库配置部署即可。见[版本恢复架构](../architecture/skill-version-restore.md)与 [ADR-0043](../decisions/0043-skill-version-restore.md)。
 
 
 **v4.18.0 补充**：Agent 复制（`POST /api/v1/cloud/agents/:id/duplicate`）不新增或修改环境变量、数据库表、依赖、后台定时器或手工迁移。复用服务端现有事务/SQLite 与模型目录、Skill 工作区绑定校验，不再加一组配额变量；详见[复制架构](../architecture/agent-duplication.md)与 [ADR-0042](../decisions/0042-agent-duplication.md)。

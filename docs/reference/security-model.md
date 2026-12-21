@@ -1,5 +1,7 @@
 # 安全模型
 
+> **v4.18.0 配置复制补充**：`POST /api/v1/cloud/agents/:id/duplicate` 与创建 Agent 同级，仅认证调用者可在当前工作区读取源并新建本工作区 Agent，不读取其他租户名称/配置；未知或外租户/软删源统一 404，匿名 401。复制的模型、Skill 绑定在服务端按当前目录与工作区重新校验，不因源以前保存过就绕过策略限制或悬空绑定。新副本不继承源归档状态/权限外能力，不复制会话、附件、API Key、凭据或环境变量、不扩大任何访问范围；仅发既有 `agent.created` 给已配置同租户端点。新快照仅含设计允许的 Agent 配置字段，不含宿主密钥。无新角色/ACL/跨实例保证。见 [复制架构](../architecture/agent-duplication.md)与 [ADR-0042](../decisions/0042-agent-duplication.md)。
+>
 > **v4.17.0 可逆归档补充**：恢复动作 `POST …/:id/unarchive` 与其他写接口共用当前工作区认证；未知/跨租户/匿名不泄露存在性，归档只读状态不会因提示文案绕过。Agent/Environment 恢复仅清当前资源归档标记，不恢复默认位或提升权限。Session 恢复在生命周期锁内查同工作区行与空闲状态，仅清理归属本实例的退役容器，绝不删除宿主工作区、命名卷或聊天历史；生命周期失败/并发变化拒绝而不伪恢复。归档/恢复仍触发既有租户事件供所有者观察；单机部署、无新角色/SSO/资源 ACL/跨租户管理员。见[可逆归档架构](../architecture/reversible-archive.md)与 [ADR-0041](../decisions/0041-reversible-archive.md)。
 >
 > **v4.16.0 历史版本恢复补充**：只有当前工作区已认证调用者（现有控制台 Cookie 或 API Key 权限）才能预览/恢复该工作区 Agent 历史版本，无新增角色、分享或跨租户读取。恢复事务用 `expected_version` 拒绝陈旧并发，校验源快照、当前模型可用性与归档状态；只追加新版本，不改源快照/旧会话，不提供删除、文件/聊天/现场回滚或密钥读取。版本快照与历史仍按既有工作区存储与访问控制；写入触发既有 `agent.updated` 事件，不发送到模型网关执行。详见[版本恢复架构](../architecture/agent-version-restore.md)与 [ADR-0040](../decisions/0040-agent-version-restore.md)。

@@ -1,4 +1,6 @@
-# 控制台 API 参考（Console API v4.17）
+# 控制台 API 参考（Console API v4.18）
+>
+> **v4.18.0**：菜单「复制智能体」复用既有控制台调用公开 Cloud API `POST /api/v1/cloud/agents/:id/duplicate`（§7.8）；不新增控制台写路由、角色或读取隐藏 secret 的接口。源必须属当前工作区，服务端重新校验当前模型与绑定并创建活动 v1；UI 自有建议名/256 校验、保留后端错误，提交成功后刷新 boot 并导航副本编辑页。新副本字段/忽略的覆盖字段与边界见 [Agents §7.8](api-agents.md)；本轮隔离测试直接以 HTTP 与真实 Chrome 调用公开 API。
 >
 > **v4.17.0**：可逆归档使用公开 Cloud API 的 `POST /api/v1/cloud/agents/:id/unarchive`、`POST /api/v1/cloud/environments/:id/unarchive` 与 `POST /api/v1/cloud/sessions/:id/unarchive`；控制台列表仍走既有分页读接口，不新增控制台写路由或权限角色。Agent/Environment 恢复卡片及 Session 恢复按钮调用后刷新 boot，详细守卫与事件见[可逆归档架构](../architecture/reversible-archive.md)。
 >

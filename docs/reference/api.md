@@ -96,7 +96,10 @@ curl -N -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/sessions/$SESSIO
 | Agent | `GET` | `/agents/:id` | 读取单个 Agent | [api-agents.md](./api-agents.md) |
 | Agent | `POST` | `/agents/:id` | 更新配置并产生新版本快照 | [api-agents.md](./api-agents.md) |
 | Agent | `POST` | `/agents/:id/archive` | 归档；归档后不能用于新建 Session | [api-agents.md](./api-agents.md) |
+| Agent | `POST` | `/agents/:id/unarchive` | 恢复已归档 Agent，保留配置与版本（v4.17） | [api-agents.md](./api-agents.md) §7.7 |
+| Agent | `POST` | `/agents/:id/duplicate` | 用当前配置创建独立活动 v1 副本；可选 name，不复制历史/会话/文件（v4.18） | [api-agents.md](./api-agents.md) §7.8 |
 | Agent | `GET` | `/agents/:id/versions` | 列出历史版本 | [api-agents.md](./api-agents.md) |
+| Agent | `POST` | `/agents/:id/versions/:version/restore` | 按 expected_version 校验，将历史版本恢复为追加的新版本（v4.16） | [api-agents.md](./api-agents.md) §7.6 |
 | Session | `GET`、`POST` | `/sessions` | 列出（状态/Agent/环境/时间过滤）与创建 | [api-sessions.md](./api-sessions.md) |
 | Session | `GET` | `/sessions/:id` | 读状态、用量、`stop_reason` 等快照 | [api-sessions.md](./api-sessions.md) |
 | Session | `POST` | `/sessions/:id` | 更新 `title`、`metadata`、`budget`（终端活跃时不能改预算） | [api-sessions.md](./api-sessions.md) |

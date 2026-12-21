@@ -1,6 +1,6 @@
 # Agents 参考
 
-> 基线 v4.2.0；v4.16.0 增补版本恢复 §7.6；v4.17.0 增补可逆归档 §7.7 · 2026-12-21 · 本页说明 Cloud API 中 Agent 的创建、查询、更新、归档、版本快照、模型/工具/技能绑定，以及哪些配置会真正进入运行时。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [模型目录与选择](#4-模型选择与模型目录) · [Sessions](./api-sessions.md) · [Agent 编写指南](../guide/agent-authoring.md)。
+> 基线 v4.2.0；v4.16.0 增补版本恢复 §7.6；v4.17.0 增补可逆归档 §7.7；v4.18.0 增补从当前配置复制 §7.8 · 2026-12-21 · 本页说明 Cloud API 中 Agent 的创建、查询、更新、归档、版本快照、模型/工具/技能绑定，以及哪些配置会真正进入运行时。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [模型目录与选择](#4-模型选择与模型目录) · [Sessions](./api-sessions.md) · [Agent 编写指南](../guide/agent-authoring.md)。
 
 Agent 是一份可复用的工作区级配置：名称、系统提示词、模型与可选 effort/context window、工具配置、技能绑定、元数据等。它本身不会主动运行；只有在创建 Session 时冻结一份快照，由该 Session 的 turn 执行。路由实现见 `server/src/routes/cloud/agents.ts`，序列化见 `server/src/serialize.ts`，模型解析见 `server/src/services/agent-service.ts`。示例中的 ID、名称与说明均为占位。
 
@@ -453,6 +453,22 @@ curl -s -X POST -H "Authorization: Bearer $API_KEY" -H 'Content-Type: applicatio
 curl -s -X POST -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/agents/$AGENT_ID/unarchive"
 ```
 
+### 7.8 `POST /agents/:id/duplicate` 从当前配置复制新 Agent（v4.18.0）
+
+路径 `$BASE/api/v1/cloud/agents/<id>/duplicate`（归属当前工作区，可复制活动或已归档源；未知/跨租户/已软删统一 404 `not_found_error`，匿名 401）。JSON 体可选 `name` 字符串，**其他字段即使提供也被忽略**，不会覆盖模型、提示词或版本：
+
+- 省略 `name`：默认名称 = 去首尾空白的源名（空白则「智能体」）截取到 256 减去后缀长度，再拼接 ` · 副本`，总长不超过 256；源名称本身很长时保留前缀并截断源部分，不丢后缀。
+- 显式 `name`：必须字符串，去空白后长度 1–256；非字符串、空串、纯空白、过长等返回 `400 invalid_request_error`，`code: invalid_agent_name`。
+
+服务端在一个事务中验证源当前模型仍存在且 `availability` 不是 `policy_restricted`（否则 400 `model_not_available`，未知模型提示原模型不在目录），并规范化当前 Skill 绑定（不存在/不可用绑定拒绝）。任一步失败不改变源、不创建新 Agent 或快照。成功创建新 id、活动状态、`version: 1`，复制源当前 v 的完整保存配置：`name`（指定或建议）、`description`、`model` 及 effort/context_window、`system_prompt`、`temperature`、`color`、`icon`、`skills`、`tools`、`mcp_servers`、`metadata`、`multiagent`；初始版本快照与这些配置一致。**不复制**源 id、版本历史、聊天记录、附件、运行内存或部署；源版本与固定旧版本的会话保持原样。成功后返回 `200 publicAgent(created)`，发既有 `agent.created` Webhook；没有新事件类型或表。
+
+副本从 v1 开始，之后可独立更新（产生自己的 v2…）、归档、恢复或固定给新 Session。重名不阻止创建，也没有去重/配额/合并。控制台活动与归档卡更多菜单的「复制智能体」调用此接口，建议名完整选中；空名、失败保留弹窗，放弃修改前确认，关闭回焦行菜单。详见 [ADR-0042](../decisions/0042-agent-duplication.md)、[复制架构](../architecture/agent-duplication.md)。
+
+```bash
+curl -s -X POST -H "Authorization: Bearer $API_KEY" -H 'Content-Type: application/json' \
+  -d '{"name":"策略研究副本"}' "$BASE/api/v1/cloud/agents/$AGENT_ID/duplicate"
+```
+
 ## 8. 错误与校验汇总
 
 | 状态 | `error.type` | 消息/`code` | 触发 |
@@ -480,5 +496,6 @@ curl -s -X POST -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/agents/$
 - 列表 `include_archived` 只认字符串 `true`，分页 `page` 是 offset；需要全部 Agent 时循环 `next_page`，或使用足够大的 `limit`（最大 100）。
 - 不要把“字段被接受”当成“模型能使用它”：只有六个核心工具与已启用的 `skills` 在运行时可用；`mcp_servers`、`multiagent`、未知工具名都没有执行实现。
 - 模型可用性最终以目录与运行期结果为准；`effort`、`context_window` 直接编辑不做范围/白名单校验，错误值可能到上游请求时才失败。
+- 复制是快照当前配置生成新角色，不是备份或回滚：需要复现旧版本仍用历史版本或恢复为新版本；副本的后续演进与原 Agent 无关，且不携带旧会话或文件。
 - 归档与更新会影响所有基于“当前 Agent”新建的 Session，但不会回溯修改已创建 Session 的冻结快照；需要复现历史行为时请用版本选择创建会话。
 - 工具与技能的完整机制见 [事件与流式](./api-events-and-streaming.md) 与 [Skills](./api-skills.md)；尚未实现的能力范围见 [API 与运行边界](./api-boundaries.md)。

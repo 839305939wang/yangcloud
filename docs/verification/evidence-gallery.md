@@ -1,12 +1,34 @@
 # 证据图库
 
-> 2026-12-21 · v4.17.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-21 · v4.18.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **239 件原始证据 = 126 PNG + 52 JPEG + 61 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **252 件原始证据 = 138 PNG + 52 JPEG + 62 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.17.0 可逆归档：Agent、Environment 与 Session 显式恢复（当前，15 PNG + 1 JSON）
+## v4.18.0 从当前配置复制独立 Agent：预填全选、错误就地与焦点归还（当前，12 PNG + 1 JSON）
+
+v4.17.0 之后接续交付 Agent 复制：从当前配置派生独立活动 v1，不修改源版本与旧会话。真实验收修复两个焦点缺陷（预填名称须真正全选；菜单打开后关闭应归还仍挂载的行触发按钮），补齐手机菜单触控高度；无新表/依赖/环境变量。设计见 [ADR-0042](../decisions/0042-agent-duplication.md) 与[复制架构](../architecture/agent-duplication.md)，汇总见[验收报告](./acceptance-report.md)。
+
+| 证据 | 实际验收与边界 |
+|---|---|
+| [v4.18.0-agent-duplicate-live.json · 隔离 live JSON](../evidence/v4.18.0-agent-duplicate-live.json) | 临时数据目录、随机端口、closed 注册、无效 provider Key、真实隔离 server 与真实 Chrome 1440×900/390×844：**44/44 checks、completed:true、errors/runtimeErrors/serverErrors/unexpectedDialogs 全空**。真实指针/键盘在活动与归档源复制副本并编辑，校验/后端失败/放弃与 Esc 焦点归还走通；无付费模型调用、无生产写入，JSON 不含密码、Cookie、令牌或密钥。 |
+| [v4.18.0-duplicate-agents-desktop.png · agents · 桌面](../evidence/v4.18.0-duplicate-agents-desktop.png) | 1440×900，活动卡片列表；本轮真实验收起点，无外层溢出。 |
+| [v4.18.0-duplicate-menu-desktop.png · menu · 桌面](../evidence/v4.18.0-duplicate-menu-desktop.png) | 1440×900，卡片真实指针操作菜单打开（归档源显示编辑/复制/恢复）。 |
+| [v4.18.0-duplicate-modal-desktop.png · modal · 桌面](../evidence/v4.18.0-duplicate-modal-desktop.png) | 1440×900，从活动源 v2 进入复制弹窗，默认名完整选中、来源与当前版本、复制范围提示、底栏取消/创建副本。 |
+| [v4.18.0-duplicate-validation-desktop.png · validation · 桌面](../evidence/v4.18.0-duplicate-validation-desktop.png) | 1440×900，清空名称提交后就地错误、aria-invalid 与焦点保留；未创建任何智能体。 |
+| [v4.18.0-duplicate-guard-desktop.png · guard · 桌面](../evidence/v4.18.0-duplicate-guard-desktop.png) | 1440×900，改过名称按 Esc/放弃出现嵌套确认，说明不保存修改也不创建副本。 |
+| [v4.18.0-duplicate-api-error-desktop.png · api-error · 桌面](../evidence/v4.18.0-duplicate-api-error-desktop.png) | 1440×900，后端拒绝不可用模型，错误留在弹窗内保留草稿并归还焦点；原智能体未被更改。 |
+| [v4.18.0-duplicate-editor-desktop.png · editor · 桌面](../evidence/v4.18.0-duplicate-editor-desktop.png) | 1440×900，复制出的独立副本进入可编辑页面，成功提示、新 id 与 v1；源与固定旧版会话不变。 |
+| [v4.18.0-duplicate-editor-copy2-desktop.png · editor-copy2 · 桌面](../evidence/v4.18.0-duplicate-editor-copy2-desktop.png) | 1440×900，归档源再次复制得到独立活动副本，默认名称含「 · 副本」；两张副本各自可编辑。 |
+| [v4.18.0-duplicate-menu-mobile.png · menu · 手机](../evidence/v4.18.0-duplicate-menu-mobile.png) | 390×844，归档卡的更多操作菜单，编辑/复制/恢复三项触控高度 ≥44px，菜单与卡片均在视口。 |
+| [v4.18.0-duplicate-modal-mobile.png · modal · 手机](../evidence/v4.18.0-duplicate-modal-mobile.png) | 390×844，归档源的复制弹窗，来源/名称/完整选中/说明/底栏叠放可读，底栏按钮 ≥44px，无外层横向溢出。 |
+| [v4.18.0-duplicate-validation-mobile.png · validation · 手机](../evidence/v4.18.0-duplicate-validation-mobile.png) | 390×844，空名校验就地提示并保留输入焦点，错误/提示/复制范围说明可读。 |
+| [v4.18.0-duplicate-guard-mobile.png · guard · 手机](../evidence/v4.18.0-duplicate-guard-mobile.png) | 390×844，改过名称后的放弃确认居中显示，取消/放弃并关闭可点且 ≥44px。 |
+
+**axe 口径**：9 个最终状态 violations 均为 []，但 color-contrast incomplete 分别有节点（桌面列表/弹窗/校验/确认/后端失败/编辑器及手机弹窗/校验/确认），**不当通过**。桌面与手机 PNG 均人工查看，最终运行截图已覆盖此前失败态。JSON 为脱敏聚合，无凭据。
+
+## v4.17.0 可逆归档：Agent、Environment 与 Session 显式恢复（历史，15 PNG + 1 JSON）
 
 v4.17.0 给三类归档资源增加显式恢复。Agent 保留版本历史和配置，Environment 保留包/脚本并不自动抢回默认，Session 只在空闲恢复：生命周期锁内清理归档遗留容器并记一次 `trigger=archive_restore` 的回收，再解除只读，下一次消息或终端透明复活。真实 Chrome 走查发现并修复三处缺陷：归档整卡降透明度导致颜色对比度问题、归档列表空态误判、手机恢复按钮低于 44px；只读归档编辑器也改为准确说明。设计见 [ADR-0041](../decisions/0041-reversible-archive.md) 与[可逆归档架构](../architecture/reversible-archive.md)，汇总见[验收报告](./acceptance-report.md)。
 

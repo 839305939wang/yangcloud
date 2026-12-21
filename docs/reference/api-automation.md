@@ -1,8 +1,11 @@
 # 自动化 API：定时部署、API Key 与 Webhook
 
-> 基线 v4.2.0；API Key 按 v4.12.0、Webhook 最终失败事件人工重投按 v4.14.0 更新 · 2026-12-21 · 本页说明通过控制台 BFF 管理定时部署、立即运行、API Key、Webhook 端点与投递记录的精确契约，以及调度、签名、重试和自动停用的边界。返回 [文档中心](../README.md)。相关：[控制台 API 参考](./console-api.md) · [API 约定](./api-conventions.md) · [Webhook 架构](../architecture/webhooks.md) · [Session API](./api-sessions.md) · [事件与流式输出](./api-events-and-streaming.md)。
+> 基线 v4.2.0；API Key 按 v4.12.0、Webhook 最终失败事件人工重投按 v4.14.0 更新；v4.18.0 说明 Agent 复制的自动化边界 · 2026-12-21 · 本页说明通过控制台 BFF 管理定时部署、立即运行、API Key、Webhook 端点与投递记录的精确契约，以及调度、签名、重试和自动停用的边界。返回 [文档中心](../README.md)。相关：[控制台 API 参考](./console-api.md) · [API 约定](./api-conventions.md) · [Webhook 架构](../architecture/webhooks.md) · [Session API](./api-sessions.md) · [事件与流式输出](./api-events-and-streaming.md)。
 
 ## 1. 先确认接口面与鉴权
+
+> **v4.18.0 Agent 复制与自动化**：自动化可以调用公开 `POST /api/v1/cloud/agents/:id/duplicate`（请求体可选 `name`）从现有 Agent 的当前配置派生独立角色，见 [Agents §7.8](./api-agents.md)。副本不继承部署/定时任务、API Key、旧会话或历史版本；它发既有的 `agent.created` Webhook，订阅端仍按原有事件筛选与签名验证接收（不是新事件类型）。失败不会部分创建，重试前先查当前 Agent 列表确认是否已有同名副本；本页没有新增控制台自动化端点或去重机制。
+
 
 部署、API Key 和 Webhook 的管理接口**只存在于控制台 BFF**，前缀是 `/api/console`：
 

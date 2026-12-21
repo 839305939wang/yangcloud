@@ -1,9 +1,24 @@
 
-# 验收报告：v4.17.0 可逆归档与恢复 + v4.16.0 及更早历史记录
+# 验收报告：v4.18.0 Agent 复制 + v4.17.0 及更早历史记录
 
-> 最新事实：2026-12-21（Asia/Shanghai）· YangCloud **v4.17.0** · [文档中心](../README.md) · [ADR-0041](../decisions/0041-reversible-archive.md) · [可逆归档架构](../architecture/reversible-archive.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部记录 v4.17.0 可逆归档与恢复；v4.16.0 的版本恢复及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
+> 最新事实：2026-12-21（Asia/Shanghai）· YangCloud **v4.18.0** · [文档中心](../README.md) · [ADR-0042](../decisions/0042-agent-duplication.md) · [Agent 复制架构](../architecture/agent-duplication.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部记录 v4.18.0 从当前配置复制独立 Agent；v4.17.0 的可逆归档、v4.16.0 的版本恢复及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.17.0 Agent、Environment 与 Session 可逆归档（当前）
+## 0. v4.18.0 从当前配置复制独立 Agent（当前）
+
+**本轮让已有智能体的可用配置可以安全派生为新角色，而不改变源或复制不可变历史。** 运行中与已归档卡的「更多操作」均有「复制智能体」；共享弹窗预填建议名并完整选中，编辑后校验、提交失败保留草稿，放弃有嵌套确认，关闭后焦点回到打开它的行菜单按钮。`POST /api/v1/cloud/agents/:id/duplicate` 在当前工作区事务中读取源**当前**配置，创建新的活动 Agent（id、v1、一条完整初始快照），只接受可选 `name`，其余覆盖字段忽略。副本适用于之后的新会话；源版本、旧会话与文件不变，副本独立演进。
+
+| 验证项 | 已观察结果 | 证据/说明 |
+|---|---|---|
+| 自动门槛与最终构建 | 最终 `pnpm verify` exit 0：**205 项通过** = v4.17.0 的 202 项 + **Agent 复制 3 项（新增）**。分项：Contract 30 + Skill 9 + Runtime 15 + Lifecycle 5 + Sandbox Reclaim 3 + Collaboration 9 + Account Security 7 + API Key Lifecycle 3 + Webhook Replay 4 + Agent Restore 3 + Archive Restore 4 + Agent Duplicate 3 + Attachment Lifecycle 4 + Media 5 + Terminal 2 + Remote 1 + FRP 32 + LocalBoot 40 + Prompt 9 + Draft 10 + Architecture 7。`pnpm arch` **144 模块 / 144 节点 / 0 本地环 / 0 分层违规**；strict typecheck 与 Vite 6.4.6 build 通过（**1923 modules**，仅既有 >500kB chunk 警告）。最终产物：`index-D_ibJTWk.css` 255.12kB / gzip 50.29kB，`index-DbKQ6l6X.js` 960.73kB / gzip 286.89kB，懒加载 `TerminalPanel-6GBZ9nXN.css` 5.24kB / gzip 1.92kB、`TerminalPanel-DqymichG.js` 344.46kB / gzip 88.82kB。 | [新增测试](../../tests/agent-duplicate.test.ts)、[ADR-0042](../decisions/0042-agent-duplication.md)、[架构页](../architecture/agent-duplication.md)；最终 verify 实际 exit 0 |
+| 复制隔离集成 | `pnpm test:agent-duplicate` **3/3 通过**：真实隔离 HTTP/SQLite。带高级模型设置、系统提示词、温度、固定 Skill 版本、工具、MCP、元数据、多智能体与颜色的 v2 源复制出活动 v1，默认名加「 · 副本」并保留 256 长度上限；副本字段及初始快照与源当前配置一致，源两版快照/固定旧版会话不变，随后编辑副本生成自己的 v2 并为新会话固定，归档源仍可再复制。仅提供名称时裁剪空白，其他覆盖字段被忽略；非法名称、未知/受限模型、悬空绑定、外租户/匿名/不存在均拒绝且不留下 Agent 或半成品快照；四个并发复制全部独立成功。 | [测试](../../tests/agent-duplicate.test.ts)、[live JSON](../evidence/v4.18.0-agent-duplicate-live.json)；无付费模型调用，无真实 Docker turn，临时数据与生产无关 |
+| 隔离真实 Chrome 闭环 | 临时数据/随机端口/注册关闭/无效 Key 的真实服务与 Chrome 1440×900/390×844：**44/44 checks、completed:true、errors/runtimeErrors/serverErrors/unexpectedDialogs 全空**。真实指针打开活动与归档卡菜单，点击/键盘进入复制，默认名全选，空名/空白/后端失败就地提示并保留输入，修正清错；外层提示词/温度/MCP/技能等全保留，副本1可编辑为独立 v2，源归档后副本1仍活动且可从归档源再复制副本2。嵌套放弃不改源或副本，Esc 关闭后重置输入，暂存修改不创建记录。无付费模型调用/无生产写入。 | [隔离 live JSON](../evidence/v4.18.0-agent-duplicate-live.json)、[验收图库](./evidence-gallery.md)、[归档复制弹窗](../evidence/v4.18.0-duplicate-modal-desktop.png)、[副本编辑器](../evidence/v4.18.0-duplicate-editor-desktop.png) |
+| 真实 UI 缺陷修复与回归 | 真实 Chrome 发现并修复两处焦点缺陷：预填名称初始光标停在末尾导致键入追加（改为布局提交后再聚焦并选中建议值，实测 selection 0–14）；从菜单打开、Esc 关闭时共享 Modal 恢复到已卸载菜单项而退回 body（新增 returnFocus，归还该行仍挂载的「更多操作」触发按钮，实测 aria-label 与焦点正确）。空名、超长、后端失败的提示与恢复焦点均回归，未把修复前失败态当最终证据。 | [初始全选弹窗](../evidence/v4.18.0-duplicate-modal-desktop.png)、[放弃确认桌面](../evidence/v4.18.0-duplicate-guard-desktop.png)、[live JSON](../evidence/v4.18.0-agent-duplicate-live.json) |
+| 手机布局与触控 | 真实 390×844：外层无横向溢出；卡片菜单项「编辑/复制智能体/恢复智能体」高度 ≥44px；复制弹窗来源、名称、说明、提示与底栏可读且集中在视口可滚内容内，取消/创建副本及嵌套确认取消/放弃关闭均 ≥44px；默认名全选/清空校验/放弃确认及归档源复制均走通。桌面与手机最终截图已逐张人工查看，层次和错误/确认遮罩清楚。 | [手机归档菜单](../evidence/v4.18.0-duplicate-menu-mobile.png)、[手机弹窗](../evidence/v4.18.0-duplicate-modal-mobile.png)、[手机校验](../evidence/v4.18.0-duplicate-validation-mobile.png)、[手机确认](../evidence/v4.18.0-duplicate-guard-mobile.png) |
+| 九态 axe 可访问性 | 9 个真实状态全部 **violations: []**；passes / incomplete（均仅 color-contrast 节点）为：桌面 Agent 列表 37/4、复制弹窗 32/1、空名校验 32/1、放弃确认 32/1、后端失败 32/1、复制后编辑器 38/7；手机弹窗 32/2、校验 32/3、确认 32/2。**incomplete 不当通过**，不声称所有读屏器或全量 WCAG 认证。 | [live JSON](../evidence/v4.18.0-agent-duplicate-live.json)、[证据图库](./evidence-gallery.md)；真实 Chrome 视口结果 |
+
+**范围与边界**：API 复制当前保存的配置而非历史版本或审计备份；不复制版本历史、会话消息、附件、运行时内存或进程，不合并/去重已有 Agent，不提供配额/HA/跨实例一致性。新副本固定从活动 v1 起步，名称可后改，模型/受限策略与 Skill 绑定在创建时校验，质量与推理表现不由本轮验证。无新表/迁移/依赖/环境变量/新 Webhook 类型，实际生效复用既有 `agent.created`。新增证据 13 份 = 12 PNG + 1 JSON（累计 252 原始文件：138 PNG、52 JPEG、62 JSON；加 README 共 253 个文件），见[证据目录](../evidence/README.md)。
+
+## 0. v4.17.0 Agent、Environment 与 Session 可逆归档（历史）
 
 **本轮让已归档的资源真正可恢复，而不是单向冻结。** 三个资源新增工作区隔离的 `POST …/:id/unarchive`：Agent 恢复保留全部配置和历史版本，Environment 恢复保留包声明/setup/startup 且不自动重新成为默认，Session 只允许在空闲时恢复，并在生命周期锁中清理归档遗留容器、记录一次 `archive_restore` 回收计数/事件后解除只读；下一条消息或终端从宿主工作区与命名卷透明复活。恢复不删除历史、不重写快照、不回滚聊天/文件、不重新执行旧模型调用。
 

@@ -2,6 +2,7 @@ import { get, run, tx } from '../db.ts';
 import { rid, now, parseJson } from '../util.ts';
 import { getModelInfo } from '../model-catalog.ts';
 import { err } from '../http.ts';
+import { normalizeSkillBindings } from './skill-service.ts';
 
 export function modelSpec(input: any): { key: string; effort: string | null; context_window: number | null } {
   let key: any, effort: any = null, cw: any = null;
@@ -56,5 +57,32 @@ export function restoreAgentVersion(agentId: string, workspaceId: string, source
     const next = get<any>('SELECT * FROM agents WHERE id = ? AND workspace_id = ?', a.id, workspaceId);
     persistAgentSnapshot(next);
     return next;
+  });
+}
+
+/** Copy one Agent's current configuration into an independent active Agent v1. Source versions, sessions and timestamps are untouched. */
+export function duplicateAgent(sourceId: string, workspaceId: string, requestedName?: unknown): any {
+  if (requestedName !== undefined && typeof requestedName !== 'string') throw err(400, 'name 必须是字符串。', 'invalid_request_error', 'invalid_agent_name');
+  const explicitName = requestedName === undefined ? null : (requestedName as string).trim();
+  if (explicitName !== null && (explicitName.length < 1 || explicitName.length > 256)) throw err(400, 'name 长度必须在 1 到 256 之间。', 'invalid_request_error', 'invalid_agent_name');
+  return tx(() => {
+    const source = get<any>('SELECT * FROM agents WHERE id = ? AND workspace_id = ?', sourceId, workspaceId);
+    if (!source) throw err(404, 'Agent 不存在。', 'not_found_error');
+    const info = getModelInfo(source.model);
+    if (!info) throw err(400, '原智能体使用的模型已不在目录中，无法复制。', 'invalid_request_error', 'model_not_available');
+    if (info.availability === 'policy_restricted') throw err(400, info.availability_detail || '原智能体使用的模型已被策略限制，无法复制。', 'invalid_request_error', 'model_not_available');
+    const snap = agentSnapshot(source);
+    const skills = normalizeSkillBindings(workspaceId, snap.skills);
+    const suffix = ' · 副本';
+    const name = explicitName ?? ((String(source.name || '').trim() || '智能体').slice(0, 256 - suffix.length) + suffix);
+    const id = rid('agent'); const ts = now();
+    const a = { id, workspace_id: workspaceId, name, description: source.description || '', model: source.model, system_prompt: source.system_prompt || '',
+      temperature: source.temperature, color: source.color || 'emerald', icon: source.icon || 'bot', skills: JSON.stringify(skills), version: 1, archived_at: null,
+      created_at: ts, updated_at: ts, tools: JSON.stringify(snap.tools), mcp_servers: JSON.stringify(snap.mcp_servers), metadata: JSON.stringify(snap.metadata), multiagent: source.multiagent === null ? null : JSON.stringify(snap.multiagent),
+      effort: source.effort ?? null, context_window: source.context_window ?? null };
+    run('INSERT INTO agents (id,workspace_id,name,description,model,system_prompt,temperature,color,icon,skills,version,archived_at,created_at,updated_at,tools,mcp_servers,metadata,multiagent,effort,context_window) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+      a.id, a.workspace_id, a.name, a.description, a.model, a.system_prompt, a.temperature, a.color, a.icon, a.skills, 1, null, ts, ts, a.tools, a.mcp_servers, a.metadata, a.multiagent, a.effort, a.context_window);
+    persistAgentSnapshot(a);
+    return get<any>('SELECT * FROM agents WHERE id = ? AND workspace_id = ?', id, workspaceId);
   });
 }

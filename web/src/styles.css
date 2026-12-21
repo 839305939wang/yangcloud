@@ -2981,3 +2981,27 @@ body.modal-open { overflow: hidden; }
   .agent-card-foot .btn, .env-card-foot .btn, .session-actions .btn { min-height: 44px; }
   .agent-editor-page .page-header-actions .btn { min-height: 44px; }
 }
+
+/* v4.18: duplicate Agent dialog. */
+.duplicate-agent-form { display: flex; flex-direction: column; gap: 14px; }
+.duplicate-agent-source { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #f8f7f2; }
+.duplicate-agent-source-name { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.duplicate-agent-source-name > span { color: #667368; font-size: 10px; font-weight: 650; letter-spacing: .05em; }
+.duplicate-agent-source-name strong { color: #213a2d; font-size: 13px; font-weight: 650; line-height: 1.55; overflow-wrap: anywhere; }
+.duplicate-agent-source-state { flex: 0 0 auto; padding: 3px 8px; border: 1px solid #d5e2d6; border-radius: 999px; background: #f0f6f0; color: #355c43; font-size: 10.5px; font-weight: 600; line-height: 1.5; white-space: nowrap; }
+.duplicate-agent-note { padding: 12px 14px; border: 1px solid #dde6dc; border-radius: 12px; background: #f5f9f5; color: #486050; font-size: 11.5px; line-height: 1.75; }
+.duplicate-agent-note b { display: block; margin-bottom: 2px; color: #284734; font-size: 12px; font-weight: 650; }
+.duplicate-agent-note p { margin: 0; overflow-wrap: anywhere; }
+.duplicate-agent-note p + p { margin-top: 3px; color: #5e7164; }
+.duplicate-agent-form .form-error { line-height: 1.6; overflow-wrap: anywhere; }
+.duplicate-agent-form .input[aria-invalid="true"] { border-color: #c65e50; box-shadow: 0 0 0 3px rgba(173, 68, 55, .08); }
+.modal-duplicate-agent .modal-foot .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+@media (max-width: 760px) {
+  .duplicate-agent-form .input { height: 44px; }
+  .duplicate-agent-source { padding: 11px 12px; }
+  .action-menu-pop .menu-item { min-height: 44px; }
+}
+@media (max-width: 600px) {
+  .duplicate-agent-source { flex-direction: column; gap: 8px; }
+  .duplicate-agent-note { padding: 11px 12px; }
+}

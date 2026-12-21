@@ -1,8 +1,8 @@
 # 文档归档与校验报告
 
-> 2026-12-20 · v2.2.0 文档归档基线，另有后续补录至 v4.17.0 · 相关：[文档中心](../README.md) · [验收报告](../verification/acceptance-report.md) · [编写约定](../AUTHORING.md)
+> 2026-12-20 · v2.2.0 文档归档基线，另有后续补录至 v4.18.0 · 相关：[文档中心](../README.md) · [验收报告](../verification/acceptance-report.md) · [编写约定](../AUTHORING.md)
 
-> **v4.17.0 补录（2026-12-21，最新）**：可逆归档新增 [ADR-0041](../decisions/0041-reversible-archive.md)、[可逆归档架构](../architecture/reversible-archive.md) 与 4 项隔离真实 HTTP/SQLite/Docker 集成（`pnpm test:archive-restore`，纳入 verify）。最终 `pnpm verify` exit 0：严格 TypeScript、**202 项通过**（v4.16 的 198 项 + 可逆归档 4 项）、143 TS/TSX 模块/143 节点/0 环/0 违规、Vite 6.4.6 **1922 modules**；最终资产 `index-EqSyUEtJ.css` 253.44 kB（gzip 50.03）、`index-BERe2Qlf.js` 957.06 kB（gzip 285.65），懒加载 TerminalPanel JS 344.46 kB（gzip 88.82）/CSS 5.24 kB（gzip 1.92），仅既有大 chunk 提示。真实隔离 Chrome 两视口 49/49；13 个 axe 状态 violations 为空、11 个状态 color-contrast incomplete 4/4/5/6/6/7/1/2/1/0/5/0/1（手机归档环境/归档会话为 0），未人工判定不当通过。手机恢复按钮实测修复到 44px，归档卡取消整卡 opacity；隔离测试不触碰生产。证据新增 15 PNG + 1 脱敏 JSON，累计 **239 原始 = 126 PNG + 52 JPEG + 61 JSON**（另 README 共 240）。最终 `pnpm docs:check` exit 0：markdown_files 113、docs_markdown 112、relative_links 3308、reachable_docs 112、diagrams 13、png_files 139、fence_errors 0、secret_hits 0、errors 0。
+> **v4.17.0 补录（2026-12-21，历史）**：可逆归档新增 [ADR-0041](../decisions/0041-reversible-archive.md)、[可逆归档架构](../architecture/reversible-archive.md) 与 4 项隔离真实 HTTP/SQLite/Docker 集成（`pnpm test:archive-restore`，纳入 verify）。最终 `pnpm verify` exit 0：严格 TypeScript、**202 项通过**（v4.16 的 198 项 + 可逆归档 4 项）、143 TS/TSX 模块/143 节点/0 环/0 违规、Vite 6.4.6 **1922 modules**；最终资产 `index-EqSyUEtJ.css` 253.44 kB（gzip 50.03）、`index-BERe2Qlf.js` 957.06 kB（gzip 285.65），懒加载 TerminalPanel JS 344.46 kB（gzip 88.82）/CSS 5.24 kB（gzip 1.92），仅既有大 chunk 提示。真实隔离 Chrome 两视口 49/49；13 个 axe 状态 violations 为空、11 个状态 color-contrast incomplete 4/4/5/6/6/7/1/2/1/0/5/0/1（手机归档环境/归档会话为 0），未人工判定不当通过。手机恢复按钮实测修复到 44px，归档卡取消整卡 opacity；隔离测试不触碰生产。证据新增 15 PNG + 1 脱敏 JSON，累计 **239 原始 = 126 PNG + 52 JPEG + 61 JSON**（另 README 共 240）。最终 `pnpm docs:check` exit 0：markdown_files 113、docs_markdown 112、relative_links 3308、reachable_docs 112、diagrams 13、png_files 139、fence_errors 0、secret_hits 0、errors 0。
 >
 > **v4.16.0 补录（2026-12-21，历史）**：Agent 历史版本预览与恢复为新版本新增 [ADR-0040](../decisions/0040-agent-version-restore.md)、[版本恢复架构](../architecture/agent-version-restore.md) 与 3 项隔离 HTTP/SQLite 测试（`pnpm test:agent-restore`，纳入 verify）；最终 `pnpm verify` exit 0，严格 TypeScript、**198 项通过**（原 v4.15 的 195 项 + Agent 版本恢复 3 项；其余分项见下条冻结记录）、143 模块/143 节点/0 环/0 分层违规、Vite 6.4.6 **1922 modules**。最终资产以构建输出为准，仅既有大 chunk 警告。真实隔离 Chrome 两视口 44/44、8 个 axe 状态 violations 空但部分 color-contrast incomplete 不当通过；12 PNG + 1 JSON 归档使原始证据达 223（111 PNG + 52 JPEG + 60 JSON，另 README 共 224）。最终 `pnpm docs:check` exit 0：markdown_files 111、docs_markdown 110、relative_links 3207、reachable_docs 110、diagrams 13、png_files 124、fence_errors 0、secret_hits 0、errors 0；新增前端 `VersionRestoreModal.tsx` 使模块数从 142 增至 143，已按最终架构输出更正。不宣称生产已做付费真调或自动全量验证。
 >
@@ -153,7 +153,7 @@ docs:check passed: links, reachability, required entries, manifest, PNG dimensio
 
 `docs:check passed: links, reachability, required entries, manifest, PNG dimensions, SVG metadata, fences, secrets, archive banners`。v4.11 新增 ADR-0035、账号安全架构、安全模型/API 参考/运维与测试指南中的账号安全说明；101 个 Markdown（docs 下 100）均可从入口到达，13 个图与 81 张 PNG 的元数据/尺寸通过。证据目录累计 175 个原始文件（68 PNG + 52 JPEG + 55 JSON，另 README 共 176）；本轮新增 9 张隔离 Chrome PNG 与 1 份脱敏隔离 live JSON。自动测试为**181 项通过**（新增 7 项账号安全集成），142 模块/0 环/0 违规；真实 Chrome 两视口 61/61、3 次 axe violations 空但 color-contrast incomplete 14/1/18 不当通过。机械校验不证明文字语义、越权防护的穷尽性或无障碍认证；轮换/撤销与终端收口的实测边界以[验收报告](../verification/acceptance-report.md)顶部为准。
 
-## 11. v4.12.0 补录：docs:check 最终结果（2026-12-21，最新）
+## 11. v4.12.0 补录：docs:check 最终结果（2026-12-21，历史）
 
 本轮写入 v4.12.0 文档后，在真实仓库根执行 `pnpm docs:check`，退出 0，结果为：
 
@@ -162,3 +162,13 @@ docs:check passed: links, reachability, required entries, manifest, PNG dimensio
 ```
 
 `docs:check passed: links, reachability, required entries, manifest, PNG dimensions, SVG metadata, fences, secrets, archive banners`。v4.12 新增 [ADR-0036](../decisions/0036-api-key-lifecycle.md)、[API Key 生命周期架构](../architecture/api-key-lifecycle.md)、有效期/轮换的 API 参考与用户指南说明，以及 [脱敏隔离 live JSON](../evidence/v4.12.0-api-key-lifecycle-live.json)；103 个 Markdown（docs 下 102）均可从入口到达，13 个图与 89 张 PNG 的元数据/尺寸通过。证据目录累计 184 个原始文件（76 PNG + 52 JPEG + 56 JSON，另 README 共 185）；本轮新增 8 张隔离 Chrome PNG 与 1 份 live JSON。自动测试为**184 项通过**（新增 3 项 API Key 生命周期集成），142 模块/0 环/0 违规，Vite 6.4.6 1921 modules；最终构建资产为 `index-CSCeJouL.css`（241.98 kB，gzip 48.03）与 `index-CcWnqvNK.js`（930.82 kB，gzip 278.63），TerminalPanel 独立分块，只有既有 chunk 体积警告。真实 Chrome 两视口 45/45、5 个 axe 状态 violations 空但 color-contrast incomplete 1/0/1/6/2 不当通过。机械校验不证明文字语义、越权防护的穷尽性或无障碍认证；到期、轮换与权限边界以[验收报告](../verification/acceptance-report.md)顶部为准。
+
+## 12. v4.18.0 补录：docs:check 最终结果（2026-12-21，最新）
+
+本轮完成 Agent 复制文档与校验后，在真实仓库根执行 `pnpm docs:check`，退出 0，结果为：
+
+```json
+{"markdown_files":115,"docs_markdown":114,"relative_links":3407,"reachable_docs":114,"diagrams":13,"png_files":151,"fence_errors":0,"secret_hits":0,"errors":0}
+```
+
+`docs:check passed: links, reachability, required entries, manifest, PNG dimensions, SVG metadata, fences, secrets, archive banners`。新增 [ADR-0042](../decisions/0042-agent-duplication.md)、[Agent 复制架构](../architecture/agent-duplication.md)、隔离 live JSON/截图与前端实现说明、API/控制台/安全/配置/部署/路线文档补充。115 个 Markdown（docs 下 114）全部可达，13 个图与 151 张 PNG 的元数据/尺寸通过，无围栏错误/疑似密钥/链接错误。证据目录累计 252 个原始文件（138 PNG + 52 JPEG + 62 JSON，另 README 共 253），本轮新增 12 张隔离 Chrome PNG 与 1 份脱敏 live JSON。自动门槛为 **205 项通过**，**144 模块/0 本地环/0 分层违规**，Vite 6.4.6 **1923 modules**。机械校验不证明文字语义、模型推理质量、并发/租户边界的穷尽性或读屏认证；产品边界以[验收报告](../verification/acceptance-report.md)顶部为准。

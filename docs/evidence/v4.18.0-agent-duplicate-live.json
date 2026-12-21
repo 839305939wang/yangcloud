@@ -1,0 +1,3262 @@
+{
+  "startedAt": "2026-12-21T12:34:24.667Z",
+  "mode": "isolated temporary server/database/Chrome with dummy invalid provider keys; no production data, no paid model calls, no message turns",
+  "cleanup": {
+    "finalDb": {
+      "agents": 5,
+      "agentVersions": 6,
+      "sourceVersion": {
+        "version": 2,
+        "archived_at": "2026-12-21T12:34:32.504Z",
+        "model": "opencode-go:deepseek-v4-pro"
+      },
+      "copy1Version": {
+        "version": 1,
+        "archived_at": null
+      },
+      "copy2Version": {
+        "version": 1,
+        "archived_at": null
+      },
+      "pinnedSession": {
+        "agent_id": "agent_f7c80cee8a9e1c42ae5ad8b7",
+        "agent_version": 2,
+        "status": "idle"
+      }
+    },
+    "ownServerAlive": false,
+    "chromeAlive": false,
+    "tempDataRemoved": true,
+    "profileRemoved": true
+  },
+  "checks": {
+    "health.version418": {
+      "pass": true,
+      "detail": {
+        "ok": true,
+        "status": "ready",
+        "name": "yangcloud",
+        "version": "4.18.0",
+        "time": "2026-12-21T12:34:25.108Z",
+        "checks": {
+          "database": {
+            "status": "ok",
+            "latency_ms": 0.03,
+            "detail": "SQLite SELECT 1"
+          },
+          "request_log": {
+            "status": "ok",
+            "latency_ms": 0,
+            "detail": "Structured JSONL · 14 day retention"
+          }
+        }
+      }
+    },
+    "setup.owner": {
+      "pass": true,
+      "detail": 200
+    },
+    "setup.httpOnly": {
+      "pass": true
+    },
+    "bootstrap.ready": {
+      "pass": true,
+      "detail": 200
+    },
+    "models.available": {
+      "pass": true,
+      "detail": 30
+    },
+    "environment.fixture": {
+      "pass": true,
+      "detail": 200
+    },
+    "source.createV1": {
+      "pass": true,
+      "detail": 200
+    },
+    "source.updateV2": {
+      "pass": true,
+      "detail": 200
+    },
+    "source.twoSnapshots": {
+      "pass": true,
+      "detail": 2
+    },
+    "session.pinnedV2": {
+      "pass": true,
+      "detail": 200
+    },
+    "db.fixture": {
+      "pass": true
+    },
+    "desktop.listInitial": {
+      "pass": true,
+      "detail": {
+        "path": "/agents",
+        "sidebar": "v4.18",
+        "h1": "智能体",
+        "docW": 1440,
+        "bodyW": 1440,
+        "vw": 1440,
+        "vh": 900,
+        "tabs": [
+          {
+            "text": "运行中\n3",
+            "pressed": "true",
+            "rect": {
+              "x": 283,
+              "y": 216.34375,
+              "w": 69.203125,
+              "h": 28.59375,
+              "left": 283,
+              "right": 352.203125,
+              "top": 216.34375,
+              "bottom": 244.9375
+            }
+          },
+          {
+            "text": "已归档\n0",
+            "pressed": "false",
+            "rect": {
+              "x": 355.203125,
+              "y": 216.34375,
+              "w": 69.203125,
+              "h": 28.59375,
+              "left": 355.203125,
+              "right": 424.40625,
+              "top": 216.34375,
+              "bottom": 244.9375
+            }
+          },
+          {
+            "text": "全部\n3",
+            "pressed": "false",
+            "rect": {
+              "x": 427.40625,
+              "y": 216.34375,
+              "w": 57.203125,
+              "h": 28.59375,
+              "left": 427.40625,
+              "right": 484.609375,
+              "top": 216.34375,
+              "bottom": 244.9375
+            }
+          }
+        ],
+        "cards": [
+          {
+            "name": "深度研究助理 v2",
+            "archived": false,
+            "card": {
+              "x": 280,
+              "y": 269.140625,
+              "w": 550.5,
+              "h": 321.234375,
+              "left": 280,
+              "right": 830.5,
+              "top": 269.140625,
+              "bottom": 590.375
+            },
+            "trigger": {
+              "x": 777.5,
+              "y": 290.140625,
+              "w": 32,
+              "h": 32,
+              "left": 777.5,
+              "right": 809.5,
+              "top": 290.140625,
+              "bottom": 322.140625
+            },
+            "footButtons": [
+              {
+                "text": "开始对话",
+                "tag": "A",
+                "rect": {
+                  "x": 301,
+                  "y": 538.375,
+                  "w": 71.765625,
+                  "h": 31,
+                  "left": 301,
+                  "right": 372.765625,
+                  "top": 538.375,
+                  "bottom": 569.375
+                }
+              },
+              {
+                "text": "配置\n→",
+                "tag": "A",
+                "rect": {
+                  "x": 765.5,
+                  "y": 537.875,
+                  "w": 49,
+                  "h": 32,
+                  "left": 765.5,
+                  "right": 814.5,
+                  "top": 537.875,
+                  "bottom": 569.875
+                }
+              }
+            ]
+          },
+          {
+            "name": "产品研究员",
+            "archived": false,
+            "card": {
+              "x": 845.5,
+              "y": 269.140625,
+              "w": 550.5,
+              "h": 321.234375,
+              "left": 845.5,
+              "right": 1396,
+              "top": 269.140625,
+              "bottom": 590.375
+            },
+            "trigger": {
+              "x": 1343,
+              "y": 290.140625,
+              "w": 32,
+              "h": 32,
+              "left": 1343,
+              "right": 1375,
+              "top": 290.140625,
+              "bottom": 322.140625
+            },
+            "footButtons": [
+              {
+                "text": "开始对话",
+                "tag": "A",
+                "rect": {
+                  "x": 866.5,
+                  "y": 538.375,
+                  "w": 71.765625,
+                  "h": 31,
+                  "left": 866.5,
+                  "right": 938.265625,
+                  "top": 538.375,
+                  "bottom": 569.375
+                }
+              },
+              {
+                "text": "配置\n→",
+                "tag": "A",
+                "rect": {
+                  "x": 1331,
+                  "y": 537.875,
+                  "w": 49,
+                  "h": 32,
+                  "left": 1331,
+                  "right": 1380,
+                  "top": 537.875,
+                  "bottom": 569.875
+                }
+              }
+            ]
+          },
+          {
+            "name": "全栈工程师",
+            "archived": false,
+            "card": {
+              "x": 280,
+              "y": 605.375,
+              "w": 550.5,
+              "h": 321.234375,
+              "left": 280,
+              "right": 830.5,
+              "top": 605.375,
+              "bottom": 926.609375
+            },
+            "trigger": {
+              "x": 777.5,
+              "y": 626.375,
+              "w": 32,
+              "h": 32,
+              "left": 777.5,
+              "right": 809.5,
+              "top": 626.375,
+              "bottom": 658.375
+            },
+            "footButtons": [
+              {
+                "text": "开始对话",
+                "tag": "A",
+                "rect": {
+                  "x": 301,
+                  "y": 874.609375,
+                  "w": 71.765625,
+                  "h": 31,
+                  "left": 301,
+                  "right": 372.765625,
+                  "top": 874.609375,
+                  "bottom": 905.609375
+                }
+              },
+              {
+                "text": "配置\n→",
+                "tag": "A",
+                "rect": {
+                  "x": 765.5,
+                  "y": 874.109375,
+                  "w": 49,
+                  "h": 32,
+                  "left": 765.5,
+                  "right": 814.5,
+                  "top": 874.109375,
+                  "bottom": 906.109375
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "desktop.menuHasCopy": {
+      "pass": true,
+      "detail": {
+        "open": true,
+        "text": "编辑\n复制智能体\n归档智能体",
+        "items": [
+          {
+            "text": "编辑",
+            "disabled": false,
+            "rect": {
+              "x": 657.5,
+              "y": 329.140625,
+              "w": 146,
+              "h": 36,
+              "left": 657.5,
+              "right": 803.5,
+              "top": 329.140625,
+              "bottom": 365.140625
+            }
+          },
+          {
+            "text": "复制智能体",
+            "disabled": false,
+            "rect": {
+              "x": 657.5,
+              "y": 366.140625,
+              "w": 146,
+              "h": 36,
+              "left": 657.5,
+              "right": 803.5,
+              "top": 366.140625,
+              "bottom": 402.140625
+            }
+          },
+          {
+            "text": "归档智能体",
+            "disabled": false,
+            "rect": {
+              "x": 657.5,
+              "y": 403.140625,
+              "w": 146,
+              "h": 36,
+              "left": 657.5,
+              "right": 803.5,
+              "top": 403.140625,
+              "bottom": 439.140625
+            }
+          }
+        ],
+        "active": "编辑",
+        "activeAria": null,
+        "expanded": "true"
+      }
+    },
+    "desktop.modalInitial": {
+      "pass": true,
+      "detail": {
+        "title": "复制智能体",
+        "source": "复制来源\n深度研究助理 v2\n运行中 · 当前 v2",
+        "input": {
+          "value": "深度研究助理 v2 · 副本",
+          "disabled": false,
+          "maxLength": 256,
+          "ariaInvalid": null,
+          "describedBy": "_r_5_-hint",
+          "rect": {
+            "x": 439,
+            "y": 410.234375,
+            "w": 562,
+            "h": 37,
+            "left": 439,
+            "right": 1001,
+            "top": 410.234375,
+            "bottom": 447.234375
+          }
+        },
+        "label": "副本名称\n*",
+        "hint": "已填入建议名称，可以直接修改；最多 256 个字符，之后仍可重命名。",
+        "footer": [
+          {
+            "text": "取消",
+            "disabled": false,
+            "rect": {
+              "x": 831.5625,
+              "y": 632.421875,
+              "w": 57.484375,
+              "h": 37,
+              "left": 831.5625,
+              "right": 889.046875,
+              "top": 632.421875,
+              "bottom": 669.421875
+            }
+          },
+          {
+            "text": "创建副本",
+            "disabled": false,
+            "rect": {
+              "x": 897.046875,
+              "y": 632.421875,
+              "w": 103.953125,
+              "h": 37,
+              "left": 897.046875,
+              "right": 1001,
+              "top": 632.421875,
+              "bottom": 669.421875
+            }
+          }
+        ]
+      }
+    },
+    "desktop.modalFocusAndCopyScope": {
+      "pass": true,
+      "detail": {
+        "selection": {
+          "start": 0,
+          "end": 14,
+          "len": 14
+        },
+        "note": "会复制的内容\n\n当前版本的模型与推理设置、系统提示词、工具、技能绑定、MCP、扩展元数据与多智能体配置。\n\n副本从运行中的 v1 开始，可独立编辑；不会复制历史版本、会话记录或已上传文件，原智能体保持不变。",
+        "active": {
+          "tag": "INPUT",
+          "aria": null,
+          "text": "",
+          "selection": 0
+        }
+      }
+    },
+    "desktop.blankNameValidation": {
+      "pass": true,
+      "detail": {
+        "input": {
+          "value": "   ",
+          "disabled": false,
+          "maxLength": 256,
+          "ariaInvalid": "true",
+          "describedBy": "duplicate-agent-error _r_5_-hint",
+          "rect": {
+            "x": 439,
+            "y": 383.234375,
+            "w": 562,
+            "h": 37,
+            "left": 439,
+            "right": 1001,
+            "top": 383.234375,
+            "bottom": 420.234375
+          }
+        },
+        "error": "请给副本起个名字。",
+        "role": "alert",
+        "active": {
+          "tag": "INPUT",
+          "aria": null,
+          "text": "",
+          "selection": 3
+        }
+      }
+    },
+    "desktop.editClearsValidation": {
+      "pass": true,
+      "detail": {
+        "value": "  策略研究副本  ",
+        "ariaInvalid": null,
+        "describedBy": "_r_5_-hint"
+      }
+    },
+    "desktop.dirtyCloseGuard": {
+      "pass": true,
+      "detail": {
+        "confirm": {
+          "title": "放弃创建智能体副本？",
+          "text": "已修改的副本名称不会保存，也不会创建任何新智能体。",
+          "rect": {
+            "x": 485,
+            "y": 357.625,
+            "w": 470,
+            "h": 184.75,
+            "left": 485,
+            "right": 955,
+            "top": 357.625,
+            "bottom": 542.375
+          },
+          "footer": [
+            {
+              "text": "取消",
+              "disabled": false,
+              "rect": {
+                "x": 769.828125,
+                "y": 487.375,
+                "w": 57.484375,
+                "h": 37,
+                "left": 769.828125,
+                "right": 827.3125,
+                "top": 487.375,
+                "bottom": 524.375
+              }
+            },
+            {
+              "text": "放弃并关闭",
+              "disabled": false,
+              "rect": {
+                "x": 835.3125,
+                "y": 487.375,
+                "w": 95.6875,
+                "h": 37,
+                "left": 835.3125,
+                "right": 931,
+                "top": 487.375,
+                "bottom": 524.375
+              }
+            }
+          ]
+        },
+        "input": "  策略研究副本  "
+      }
+    },
+    "desktop.escapeKeepsDraft": {
+      "pass": true,
+      "detail": {
+        "dialogCount": 1,
+        "confirm": null,
+        "value": "  策略研究副本  ",
+        "error": null
+      }
+    },
+    "desktop.backendFailureStaysInModal": {
+      "pass": true,
+      "detail": {
+        "dialogs": 1,
+        "path": "/agents",
+        "error": "原智能体使用的模型已不在目录中，无法复制。",
+        "role": "alert",
+        "input": {
+          "value": "  策略研究副本  ",
+          "disabled": false,
+          "maxLength": 256,
+          "ariaInvalid": null,
+          "describedBy": "_r_5_-hint",
+          "rect": {
+            "x": 439,
+            "y": 383.234375,
+            "w": 562,
+            "h": 37,
+            "left": 439,
+            "right": 1001,
+            "top": 383.234375,
+            "bottom": 420.234375
+          }
+        },
+        "footer": [
+          {
+            "text": "取消",
+            "disabled": false,
+            "rect": {
+              "x": 831.5625,
+              "y": 659.421875,
+              "w": 57.484375,
+              "h": 37,
+              "left": 831.5625,
+              "right": 889.046875,
+              "top": 659.421875,
+              "bottom": 696.421875
+            }
+          },
+          {
+            "text": "创建副本",
+            "disabled": false,
+            "rect": {
+              "x": 897.046875,
+              "y": 659.421875,
+              "w": 103.953125,
+              "h": 37,
+              "left": 897.046875,
+              "right": 1001,
+              "top": 659.421875,
+              "bottom": 696.421875
+            }
+          }
+        ]
+      }
+    },
+    "db.originalModelRestored": {
+      "pass": true
+    },
+    "desktop.changeClearsServerError": {
+      "pass": true,
+      "detail": {
+        "error": null,
+        "value": "  策略研究副本  "
+      }
+    },
+    "desktop.copy1OpensEditableEditor": {
+      "pass": true,
+      "detail": {
+        "path": "/agents/agent_0b6d47bbca9c599d74234c92",
+        "h1": "策略研究副本",
+        "toast": [
+          "✓\n已复制为「策略研究副本」，可继续编辑新智能体。"
+        ],
+        "fields": [
+          {
+            "label": "名称\n*",
+            "value": "策略研究副本",
+            "disabled": false
+          },
+          {
+            "label": "一句话简介",
+            "value": "v2：面向策略与产品决策的研究助手。",
+            "disabled": false
+          },
+          {
+            "label": "推理强度",
+            "value": null,
+            "disabled": false
+          }
+        ],
+        "docW": 1440
+      }
+    },
+    "api.copy1FullCurrentConfig": {
+      "pass": true,
+      "detail": {
+        "copy1": {
+          "id": "agent_0b6d47bbca9c599d74234c92",
+          "type": "agent",
+          "name": "策略研究副本",
+          "description": "v2：面向策略与产品决策的研究助手。",
+          "model": "opencode-go:deepseek-v4-pro",
+          "system": "【v2】输出结构化研究备忘录。\n每条结论都要附上依据，并明确说明仍未验证的假设。",
+          "tools": [
+            {
+              "type": "agent_toolset_20260401",
+              "enabled_tools": [
+                "Write",
+                "Glob",
+                "Grep"
+              ]
+            }
+          ],
+          "mcp_servers": [
+            {
+              "name": "ops-v2",
+              "url": "https://example.invalid/mcp-v2"
+            }
+          ],
+          "skills": [],
+          "metadata": {
+            "release": "v2",
+            "nested": {
+              "review": 2,
+              "owner": "strategy"
+            }
+          },
+          "multiagent": {
+            "mode": "parallel",
+            "handoffs": [
+              "Bash",
+              "Grep"
+            ]
+          },
+          "version": 1,
+          "archived_at": null,
+          "created_at": "2026-12-21T12:34:31.502Z",
+          "updated_at": "2026-12-21T12:34:31.502Z",
+          "effort": "low",
+          "context_window": 8192,
+          "_ui": {
+            "color": "violet",
+            "icon": "terminal",
+            "temperature": 0.7,
+            "model_name": "DeepSeek V4 Pro",
+            "provider": "opencode-go",
+            "provider_name": "OpenCode Go",
+            "availability": "available"
+          }
+        },
+        "v2raw": {
+          "id": "agent_f7c80cee8a9e1c42ae5ad8b7",
+          "workspace_id": "ws_local",
+          "name": "深度研究助理 v2",
+          "description": "v2：面向策略与产品决策的研究助手。",
+          "model": "opencode-go:deepseek-v4-pro",
+          "system_prompt": "【v2】输出结构化研究备忘录。\n每条结论都要附上依据，并明确说明仍未验证的假设。",
+          "temperature": 0.7,
+          "color": "violet",
+          "icon": "terminal",
+          "skills": [],
+          "version": 2,
+          "archived_at": null,
+          "created_at": "2026-12-21T12:34:25.153Z",
+          "updated_at": "2026-12-21T12:34:25.155Z",
+          "tools": [
+            {
+              "type": "agent_toolset_20260401",
+              "enabled_tools": [
+                "Write",
+                "Glob",
+                "Grep"
+              ]
+            }
+          ],
+          "mcp_servers": [
+            {
+              "name": "ops-v2",
+              "url": "https://example.invalid/mcp-v2"
+            }
+          ],
+          "metadata": {
+            "release": "v2",
+            "nested": {
+              "review": 2,
+              "owner": "strategy"
+            }
+          },
+          "multiagent": {
+            "mode": "parallel",
+            "handoffs": [
+              "Bash",
+              "Grep"
+            ]
+          },
+          "effort": "low",
+          "context_window": 8192
+        },
+        "expectedModel": "opencode-go:deepseek-v4-pro",
+        "wsId": "ws_local",
+        "promptOk": true
+      }
+    },
+    "api.copy1NewSnapshotExactConfig": {
+      "pass": true,
+      "detail": {
+        "rawVersion": 1,
+        "mismatches": []
+      }
+    },
+    "api.sourceAndPinnedSessionUntouched": {
+      "pass": true,
+      "detail": {
+        "sourceVersion": 2,
+        "pinnedVersion": 2,
+        "sourceHistoryUnchanged": true,
+        "agents": 4
+      }
+    },
+    "api.archiveSource": {
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "archived": true
+      }
+    },
+    "desktop.copy1StillActiveSourceHidden": {
+      "pass": true,
+      "detail": [
+        {
+          "name": "策略研究副本",
+          "archived": false,
+          "card": {
+            "x": 280,
+            "y": 269.140625,
+            "w": 550.5,
+            "h": 321.234375,
+            "left": 280,
+            "right": 830.5,
+            "top": 269.140625,
+            "bottom": 590.375
+          },
+          "trigger": {
+            "x": 777.5,
+            "y": 290.140625,
+            "w": 32,
+            "h": 32,
+            "left": 777.5,
+            "right": 809.5,
+            "top": 290.140625,
+            "bottom": 322.140625
+          },
+          "footButtons": [
+            {
+              "text": "开始对话",
+              "tag": "A",
+              "rect": {
+                "x": 301,
+                "y": 538.375,
+                "w": 71.765625,
+                "h": 31,
+                "left": 301,
+                "right": 372.765625,
+                "top": 538.375,
+                "bottom": 569.375
+              }
+            },
+            {
+              "text": "配置\n→",
+              "tag": "A",
+              "rect": {
+                "x": 765.5,
+                "y": 537.875,
+                "w": 49,
+                "h": 32,
+                "left": 765.5,
+                "right": 814.5,
+                "top": 537.875,
+                "bottom": 569.875
+              }
+            }
+          ]
+        },
+        {
+          "name": "产品研究员",
+          "archived": false,
+          "card": {
+            "x": 845.5,
+            "y": 269.140625,
+            "w": 550.5,
+            "h": 321.234375,
+            "left": 845.5,
+            "right": 1396,
+            "top": 269.140625,
+            "bottom": 590.375
+          },
+          "trigger": {
+            "x": 1343,
+            "y": 290.140625,
+            "w": 32,
+            "h": 32,
+            "left": 1343,
+            "right": 1375,
+            "top": 290.140625,
+            "bottom": 322.140625
+          },
+          "footButtons": [
+            {
+              "text": "开始对话",
+              "tag": "A",
+              "rect": {
+                "x": 866.5,
+                "y": 538.375,
+                "w": 71.765625,
+                "h": 31,
+                "left": 866.5,
+                "right": 938.265625,
+                "top": 538.375,
+                "bottom": 569.375
+              }
+            },
+            {
+              "text": "配置\n→",
+              "tag": "A",
+              "rect": {
+                "x": 1331,
+                "y": 537.875,
+                "w": 49,
+                "h": 32,
+                "left": 1331,
+                "right": 1380,
+                "top": 537.875,
+                "bottom": 569.875
+              }
+            }
+          ]
+        },
+        {
+          "name": "全栈工程师",
+          "archived": false,
+          "card": {
+            "x": 280,
+            "y": 605.375,
+            "w": 550.5,
+            "h": 321.234375,
+            "left": 280,
+            "right": 830.5,
+            "top": 605.375,
+            "bottom": 926.609375
+          },
+          "trigger": {
+            "x": 777.5,
+            "y": 626.375,
+            "w": 32,
+            "h": 32,
+            "left": 777.5,
+            "right": 809.5,
+            "top": 626.375,
+            "bottom": 658.375
+          },
+          "footButtons": [
+            {
+              "text": "开始对话",
+              "tag": "A",
+              "rect": {
+                "x": 301,
+                "y": 874.609375,
+                "w": 71.765625,
+                "h": 31,
+                "left": 301,
+                "right": 372.765625,
+                "top": 874.609375,
+                "bottom": 905.609375
+              }
+            },
+            {
+              "text": "配置\n→",
+              "tag": "A",
+              "rect": {
+                "x": 765.5,
+                "y": 874.109375,
+                "w": 49,
+                "h": 32,
+                "left": 765.5,
+                "right": 814.5,
+                "top": 874.109375,
+                "bottom": 906.109375
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "desktop.archivedTabShowsSource": {
+      "pass": true,
+      "detail": [
+        {
+          "name": "深度研究助理 v2",
+          "archived": true
+        }
+      ]
+    },
+    "desktop.archivedMenuHasCopy": {
+      "pass": true,
+      "detail": [
+        {
+          "text": "编辑",
+          "disabled": false,
+          "rect": {
+            "x": 657.5,
+            "y": 329.140625,
+            "w": 146,
+            "h": 36,
+            "left": 657.5,
+            "right": 803.5,
+            "top": 329.140625,
+            "bottom": 365.140625
+          }
+        },
+        {
+          "text": "复制智能体",
+          "disabled": false,
+          "rect": {
+            "x": 657.5,
+            "y": 366.140625,
+            "w": 146,
+            "h": 36,
+            "left": 657.5,
+            "right": 803.5,
+            "top": 366.140625,
+            "bottom": 402.140625
+          }
+        },
+        {
+          "text": "恢复智能体",
+          "disabled": false,
+          "rect": {
+            "x": 657.5,
+            "y": 403.140625,
+            "w": 146,
+            "h": 36,
+            "left": 657.5,
+            "right": 803.5,
+            "top": 403.140625,
+            "bottom": 439.140625
+          }
+        }
+      ]
+    },
+    "desktop.archivedSourceModal": {
+      "pass": true,
+      "detail": {
+        "source": "复制来源\n深度研究助理 v2\n已归档 · 当前 v2",
+        "input": {
+          "value": "深度研究助理 v2 · 副本",
+          "disabled": false,
+          "maxLength": 256,
+          "ariaInvalid": null,
+          "describedBy": "_r_5_-hint",
+          "rect": {
+            "x": 439,
+            "y": 410.234375,
+            "w": 562,
+            "h": 37,
+            "left": 439,
+            "right": 1001,
+            "top": 410.234375,
+            "bottom": 447.234375
+          }
+        },
+        "selection": {
+          "start": 0,
+          "end": 14,
+          "len": 14
+        }
+      }
+    },
+    "desktop.escapeClosesCleanAndReturnsFocus": {
+      "pass": true,
+      "detail": {
+        "dialogCount": 0,
+        "active": {
+          "tag": "BUTTON",
+          "aria": "更多操作：深度研究助理 v2",
+          "text": "",
+          "selection": null
+        }
+      }
+    },
+    "desktop.keyboardMenuArrowTarget": {
+      "pass": true,
+      "detail": {
+        "active": "编辑",
+        "items": [
+          "编辑",
+          "复制智能体",
+          "恢复智能体"
+        ]
+      }
+    },
+    "keyboard.arrowSelectsCopy": {
+      "pass": true,
+      "detail": {
+        "active": "复制智能体"
+      }
+    },
+    "desktop.keyboardReopenedModal": {
+      "pass": true,
+      "detail": {
+        "input": {
+          "value": "深度研究助理 v2 · 副本",
+          "disabled": false,
+          "maxLength": 256,
+          "ariaInvalid": null,
+          "describedBy": "_r_7_-hint",
+          "rect": {
+            "x": 439,
+            "y": 410.234375,
+            "w": 562,
+            "h": 37,
+            "left": 439,
+            "right": 1001,
+            "top": 410.234375,
+            "bottom": 447.234375
+          }
+        },
+        "source": "已归档 · 当前 v2"
+      }
+    },
+    "desktop.copy2DefaultNameEditor": {
+      "pass": true,
+      "detail": {
+        "path": "/agents/agent_6190be3fc69cb1870d0536e6",
+        "h1": "深度研究助理 v2 · 副本",
+        "toast": [
+          "✓\n已复制为「深度研究助理 v2 · 副本」，可继续编辑新智能体。"
+        ]
+      }
+    },
+    "api.copy2FromArchivedAndIndependent": {
+      "pass": true,
+      "detail": {
+        "copy2": {
+          "version": 1,
+          "archived": null,
+          "name": "深度研究助理 v2 · 副本"
+        },
+        "sourceArchived": true,
+        "sourceVersion": 2,
+        "sourceHistoryUnchanged": true,
+        "pinnedVersion": 2,
+        "agents": 5
+      }
+    },
+    "mobile.agentsNoOverflow": {
+      "pass": true,
+      "detail": {
+        "docW": 390,
+        "bodyW": 390,
+        "cards": [
+          {
+            "name": "深度研究助理 v2 · 副本",
+            "archived": false
+          },
+          {
+            "name": "策略研究副本",
+            "archived": false
+          },
+          {
+            "name": "产品研究员",
+            "archived": false
+          },
+          {
+            "name": "全栈工程师",
+            "archived": false
+          }
+        ]
+      }
+    },
+    "mobile.menuItemsComfortableTargets": {
+      "pass": true,
+      "detail": [
+        {
+          "text": "编辑",
+          "disabled": false,
+          "rect": {
+            "x": 203,
+            "y": 432.953125,
+            "w": 146,
+            "h": 44,
+            "left": 203,
+            "right": 349,
+            "top": 432.953125,
+            "bottom": 476.953125
+          }
+        },
+        {
+          "text": "复制智能体",
+          "disabled": false,
+          "rect": {
+            "x": 203,
+            "y": 477.953125,
+            "w": 146,
+            "h": 44,
+            "left": 203,
+            "right": 349,
+            "top": 477.953125,
+            "bottom": 521.953125
+          }
+        },
+        {
+          "text": "恢复智能体",
+          "disabled": false,
+          "rect": {
+            "x": 203,
+            "y": 522.953125,
+            "w": 146,
+            "h": 44,
+            "left": 203,
+            "right": 349,
+            "top": 522.953125,
+            "bottom": 566.953125
+          }
+        }
+      ]
+    },
+    "mobile.modalFitsAndStacks": {
+      "pass": true,
+      "detail": {
+        "rect": {
+          "x": 12,
+          "y": 139.71875,
+          "w": 366,
+          "h": 564.546875,
+          "left": 12,
+          "right": 378,
+          "top": 139.71875,
+          "bottom": 704.265625
+        },
+        "docW": 390,
+        "bodyW": 390,
+        "sourceDirection": "column",
+        "overflowing": [],
+        "bodyScroll": {
+          "clientHeight": 386,
+          "scrollHeight": 386,
+          "overflowY": "auto"
+        }
+      }
+    },
+    "mobile.modalTargetsAndContent": {
+      "pass": true,
+      "detail": {
+        "input": {
+          "value": "深度研究助理 v2 · 副本",
+          "disabled": false,
+          "maxLength": 256,
+          "ariaInvalid": null,
+          "describedBy": "_r_5_-hint",
+          "rect": {
+            "x": 31,
+            "y": 383.140625,
+            "w": 328,
+            "h": 44,
+            "left": 31,
+            "right": 359,
+            "top": 383.140625,
+            "bottom": 427.140625
+          }
+        },
+        "footer": [
+          {
+            "text": "取消",
+            "disabled": false,
+            "rect": {
+              "x": 189.5625,
+              "y": 644.265625,
+              "w": 57.484375,
+              "h": 44,
+              "left": 189.5625,
+              "right": 247.046875,
+              "top": 644.265625,
+              "bottom": 688.265625
+            }
+          },
+          {
+            "text": "创建副本",
+            "disabled": false,
+            "rect": {
+              "x": 255.046875,
+              "y": 644.265625,
+              "w": 103.953125,
+              "h": 44,
+              "left": 255.046875,
+              "right": 359,
+              "top": 644.265625,
+              "bottom": 688.265625
+            }
+          }
+        ],
+        "note": {
+          "x": 31,
+          "y": 482.765625,
+          "w": 328,
+          "h": 130.5,
+          "left": 31,
+          "right": 359,
+          "top": 482.765625,
+          "bottom": 613.265625
+        },
+        "selection": {
+          "start": 0,
+          "end": 14,
+          "len": 14
+        }
+      }
+    },
+    "mobile.validationReadableAndContained": {
+      "pass": true,
+      "detail": {
+        "error": "请给副本起个名字。",
+        "errorRect": {
+          "x": 31,
+          "y": 455.765625,
+          "w": 328,
+          "h": 40,
+          "left": 31,
+          "right": 359,
+          "top": 455.765625,
+          "bottom": 495.765625
+        },
+        "input": {
+          "value": "",
+          "disabled": false,
+          "maxLength": 256,
+          "ariaInvalid": "true",
+          "describedBy": "duplicate-agent-error _r_5_-hint",
+          "rect": {
+            "x": 31,
+            "y": 356.140625,
+            "w": 328,
+            "h": 44,
+            "left": 31,
+            "right": 359,
+            "top": 356.140625,
+            "bottom": 400.140625
+          }
+        },
+        "footer": [
+          {
+            "text": "取消",
+            "disabled": false,
+            "rect": {
+              "x": 189.5625,
+              "y": 671.265625,
+              "w": 57.484375,
+              "h": 44,
+              "left": 189.5625,
+              "right": 247.046875,
+              "top": 671.265625,
+              "bottom": 715.265625
+            }
+          },
+          {
+            "text": "创建副本",
+            "disabled": false,
+            "rect": {
+              "x": 255.046875,
+              "y": 671.265625,
+              "w": 103.953125,
+              "h": 44,
+              "left": 255.046875,
+              "right": 359,
+              "top": 671.265625,
+              "bottom": 715.265625
+            }
+          }
+        ],
+        "overflowing": []
+      }
+    },
+    "mobile.guardFitsAndExplains": {
+      "pass": true,
+      "detail": {
+        "confirm": {
+          "title": "放弃创建智能体副本？",
+          "text": "已修改的副本名称不会保存，也不会创建任何新智能体。",
+          "rect": {
+            "x": 12,
+            "y": 331.125,
+            "w": 366,
+            "h": 181.75,
+            "left": 12,
+            "right": 378,
+            "top": 331.125,
+            "bottom": 512.875
+          },
+          "footer": [
+            {
+              "text": "取消",
+              "disabled": false,
+              "rect": {
+                "x": 197.828125,
+                "y": 452.875,
+                "w": 57.484375,
+                "h": 44,
+                "left": 197.828125,
+                "right": 255.3125,
+                "top": 452.875,
+                "bottom": 496.875
+              }
+            },
+            {
+              "text": "放弃并关闭",
+              "disabled": false,
+              "rect": {
+                "x": 263.3125,
+                "y": 452.875,
+                "w": 95.6875,
+                "h": 44,
+                "left": 263.3125,
+                "right": 359,
+                "top": 452.875,
+                "bottom": 496.875
+              }
+            }
+          ]
+        },
+        "dialog": {
+          "x": 12,
+          "y": 139.71875,
+          "w": 366,
+          "h": 564.546875,
+          "left": 12,
+          "right": 378,
+          "top": 139.71875,
+          "bottom": 704.265625
+        },
+        "overflowing": []
+      }
+    },
+    "mobile.abandonDiscardsWithoutCreating": {
+      "pass": true,
+      "detail": {
+        "dialogs": 0,
+        "path": "/agents",
+        "active": {
+          "tag": "BUTTON",
+          "aria": "更多操作：深度研究助理 v2",
+          "text": "",
+          "selection": null
+        },
+        "agents": 5,
+        "versions": 6
+      }
+    }
+  },
+  "facts": {
+    "fixture": {
+      "sourceName": "深度研究助理 v2",
+      "sourceId": "agent_f7c80cee8a9e1c42ae5ad8b7",
+      "sourceVersion": 2,
+      "m1": "opencode-go:deepseek-v4.1-flash",
+      "m2": "opencode-go:deepseek-v4-pro",
+      "pinnedId": "sess_d70214a49984213ac606c981",
+      "v1CreatedAt": "2026-12-21T12:34:25.153Z",
+      "initialAgents": 3,
+      "initialVersions": 4
+    },
+    "desktopAgents": {
+      "path": "/agents",
+      "sidebar": "v4.18",
+      "h1": "智能体",
+      "docW": 1440,
+      "bodyW": 1440,
+      "vw": 1440,
+      "vh": 900,
+      "tabs": [
+        {
+          "text": "运行中\n3",
+          "pressed": "true",
+          "rect": {
+            "x": 283,
+            "y": 216.34375,
+            "w": 69.203125,
+            "h": 28.59375,
+            "left": 283,
+            "right": 352.203125,
+            "top": 216.34375,
+            "bottom": 244.9375
+          }
+        },
+        {
+          "text": "已归档\n0",
+          "pressed": "false",
+          "rect": {
+            "x": 355.203125,
+            "y": 216.34375,
+            "w": 69.203125,
+            "h": 28.59375,
+            "left": 355.203125,
+            "right": 424.40625,
+            "top": 216.34375,
+            "bottom": 244.9375
+          }
+        },
+        {
+          "text": "全部\n3",
+          "pressed": "false",
+          "rect": {
+            "x": 427.40625,
+            "y": 216.34375,
+            "w": 57.203125,
+            "h": 28.59375,
+            "left": 427.40625,
+            "right": 484.609375,
+            "top": 216.34375,
+            "bottom": 244.9375
+          }
+        }
+      ],
+      "cards": [
+        {
+          "name": "深度研究助理 v2",
+          "archived": false,
+          "card": {
+            "x": 280,
+            "y": 269.140625,
+            "w": 550.5,
+            "h": 321.234375,
+            "left": 280,
+            "right": 830.5,
+            "top": 269.140625,
+            "bottom": 590.375
+          },
+          "trigger": {
+            "x": 777.5,
+            "y": 290.140625,
+            "w": 32,
+            "h": 32,
+            "left": 777.5,
+            "right": 809.5,
+            "top": 290.140625,
+            "bottom": 322.140625
+          },
+          "footButtons": [
+            {
+              "text": "开始对话",
+              "tag": "A",
+              "rect": {
+                "x": 301,
+                "y": 538.375,
+                "w": 71.765625,
+                "h": 31,
+                "left": 301,
+                "right": 372.765625,
+                "top": 538.375,
+                "bottom": 569.375
+              }
+            },
+            {
+              "text": "配置\n→",
+              "tag": "A",
+              "rect": {
+                "x": 765.5,
+                "y": 537.875,
+                "w": 49,
+                "h": 32,
+                "left": 765.5,
+                "right": 814.5,
+                "top": 537.875,
+                "bottom": 569.875
+              }
+            }
+          ]
+        },
+        {
+          "name": "产品研究员",
+          "archived": false,
+          "card": {
+            "x": 845.5,
+            "y": 269.140625,
+            "w": 550.5,
+            "h": 321.234375,
+            "left": 845.5,
+            "right": 1396,
+            "top": 269.140625,
+            "bottom": 590.375
+          },
+          "trigger": {
+            "x": 1343,
+            "y": 290.140625,
+            "w": 32,
+            "h": 32,
+            "left": 1343,
+            "right": 1375,
+            "top": 290.140625,
+            "bottom": 322.140625
+          },
+          "footButtons": [
+            {
+              "text": "开始对话",
+              "tag": "A",
+              "rect": {
+                "x": 866.5,
+                "y": 538.375,
+                "w": 71.765625,
+                "h": 31,
+                "left": 866.5,
+                "right": 938.265625,
+                "top": 538.375,
+                "bottom": 569.375
+              }
+            },
+            {
+              "text": "配置\n→",
+              "tag": "A",
+              "rect": {
+                "x": 1331,
+                "y": 537.875,
+                "w": 49,
+                "h": 32,
+                "left": 1331,
+                "right": 1380,
+                "top": 537.875,
+                "bottom": 569.875
+              }
+            }
+          ]
+        },
+        {
+          "name": "全栈工程师",
+          "archived": false,
+          "card": {
+            "x": 280,
+            "y": 605.375,
+            "w": 550.5,
+            "h": 321.234375,
+            "left": 280,
+            "right": 830.5,
+            "top": 605.375,
+            "bottom": 926.609375
+          },
+          "trigger": {
+            "x": 777.5,
+            "y": 626.375,
+            "w": 32,
+            "h": 32,
+            "left": 777.5,
+            "right": 809.5,
+            "top": 626.375,
+            "bottom": 658.375
+          },
+          "footButtons": [
+            {
+              "text": "开始对话",
+              "tag": "A",
+              "rect": {
+                "x": 301,
+                "y": 874.609375,
+                "w": 71.765625,
+                "h": 31,
+                "left": 301,
+                "right": 372.765625,
+                "top": 874.609375,
+                "bottom": 905.609375
+              }
+            },
+            {
+              "text": "配置\n→",
+              "tag": "A",
+              "rect": {
+                "x": 765.5,
+                "y": 874.109375,
+                "w": 49,
+                "h": 32,
+                "left": 765.5,
+                "right": 814.5,
+                "top": 874.109375,
+                "bottom": 906.109375
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "desktopMenu": {
+      "open": true,
+      "text": "编辑\n复制智能体\n归档智能体",
+      "items": [
+        {
+          "text": "编辑",
+          "disabled": false,
+          "rect": {
+            "x": 657.5,
+            "y": 329.140625,
+            "w": 146,
+            "h": 36,
+            "left": 657.5,
+            "right": 803.5,
+            "top": 329.140625,
+            "bottom": 365.140625
+          }
+        },
+        {
+          "text": "复制智能体",
+          "disabled": false,
+          "rect": {
+            "x": 657.5,
+            "y": 366.140625,
+            "w": 146,
+            "h": 36,
+            "left": 657.5,
+            "right": 803.5,
+            "top": 366.140625,
+            "bottom": 402.140625
+          }
+        },
+        {
+          "text": "归档智能体",
+          "disabled": false,
+          "rect": {
+            "x": 657.5,
+            "y": 403.140625,
+            "w": 146,
+            "h": 36,
+            "left": 657.5,
+            "right": 803.5,
+            "top": 403.140625,
+            "bottom": 439.140625
+          }
+        }
+      ],
+      "active": "编辑",
+      "activeAria": null,
+      "expanded": "true"
+    },
+    "desktopInitialModal": {
+      "dialogCount": 1,
+      "path": "/agents",
+      "title": "复制智能体",
+      "subtitle": "以当前配置创建一个独立的新智能体，副本可以单独修改、归档和继续训练你的工作流。",
+      "subtitleText": "以当前配置创建一个独立的新智能体，副本可以单独修改、归档和继续训练你的工作流。",
+      "rect": {
+        "x": 415,
+        "y": 212.5625,
+        "w": 610,
+        "h": 474.859375,
+        "left": 415,
+        "right": 1025,
+        "top": 212.5625,
+        "bottom": 687.421875
+      },
+      "sourceText": "复制来源\n深度研究助理 v2\n运行中 · 当前 v2",
+      "sourceName": "深度研究助理 v2",
+      "sourceState": "运行中 · 当前 v2",
+      "sourceDirection": "row",
+      "input": {
+        "value": "深度研究助理 v2 · 副本",
+        "disabled": false,
+        "maxLength": 256,
+        "ariaInvalid": null,
+        "describedBy": "_r_5_-hint",
+        "rect": {
+          "x": 439,
+          "y": 410.234375,
+          "w": 562,
+          "h": 37,
+          "left": 439,
+          "right": 1001,
+          "top": 410.234375,
+          "bottom": 447.234375
+        }
+      },
+      "selection": {
+        "start": 0,
+        "end": 14,
+        "len": 14
+      },
+      "label": "副本名称\n*",
+      "hint": "已填入建议名称，可以直接修改；最多 256 个字符，之后仍可重命名。",
+      "error": null,
+      "errorRole": null,
+      "errorId": null,
+      "errorRect": null,
+      "noteText": "会复制的内容\n\n当前版本的模型与推理设置、系统提示词、工具、技能绑定、MCP、扩展元数据与多智能体配置。\n\n副本从运行中的 v1 开始，可独立编辑；不会复制历史版本、会话记录或已上传文件，原智能体保持不变。",
+      "noteDisplay": "block",
+      "noteVisibility": "visible",
+      "noteRect": {
+        "x": 439,
+        "y": 485.046875,
+        "w": 562,
+        "h": 112.375,
+        "left": 439,
+        "right": 1001,
+        "top": 485.046875,
+        "bottom": 597.421875
+      },
+      "bodyRect": {
+        "x": 416,
+        "y": 302,
+        "w": 608,
+        "h": 316.421875,
+        "left": 416,
+        "right": 1024,
+        "top": 302,
+        "bottom": 618.421875
+      },
+      "bodyScroll": {
+        "clientHeight": 316,
+        "scrollHeight": 316,
+        "overflowY": "auto"
+      },
+      "footer": [
+        {
+          "text": "取消",
+          "disabled": false,
+          "rect": {
+            "x": 831.5625,
+            "y": 632.421875,
+            "w": 57.484375,
+            "h": 37,
+            "left": 831.5625,
+            "right": 889.046875,
+            "top": 632.421875,
+            "bottom": 669.421875
+          }
+        },
+        {
+          "text": "创建副本",
+          "disabled": false,
+          "rect": {
+            "x": 897.046875,
+            "y": 632.421875,
+            "w": 103.953125,
+            "h": 37,
+            "left": 897.046875,
+            "right": 1001,
+            "top": 632.421875,
+            "bottom": 669.421875
+          }
+        }
+      ],
+      "active": {
+        "tag": "INPUT",
+        "aria": null,
+        "text": "",
+        "selection": 0
+      },
+      "confirm": null,
+      "titles": [
+        "复制智能体"
+      ],
+      "docW": 1440,
+      "bodyW": 1440,
+      "vw": 1440,
+      "vh": 900,
+      "overflowing": []
+    },
+    "desktopValidation": {
+      "dialogCount": 1,
+      "path": "/agents",
+      "title": "复制智能体",
+      "subtitle": "以当前配置创建一个独立的新智能体，副本可以单独修改、归档和继续训练你的工作流。",
+      "subtitleText": "以当前配置创建一个独立的新智能体，副本可以单独修改、归档和继续训练你的工作流。",
+      "rect": {
+        "x": 415,
+        "y": 185.5625,
+        "w": 610,
+        "h": 528.859375,
+        "left": 415,
+        "right": 1025,
+        "top": 185.5625,
+        "bottom": 714.421875
+      },
+      "sourceText": "复制来源\n深度研究助理 v2\n运行中 · 当前 v2",
+      "sourceName": "深度研究助理 v2",
+      "sourceState": "运行中 · 当前 v2",
+      "sourceDirection": "row",
+      "input": {
+        "value": "   ",
+        "disabled": false,
+        "maxLength": 256,
+        "ariaInvalid": "true",
+        "describedBy": "duplicate-agent-error _r_5_-hint",
+        "rect": {
+          "x": 439,
+          "y": 383.234375,
+          "w": 562,
+          "h": 37,
+          "left": 439,
+          "right": 1001,
+          "top": 383.234375,
+          "bottom": 420.234375
+        }
+      },
+      "selection": {
+        "start": 3,
+        "end": 3,
+        "len": 3
+      },
+      "label": "副本名称\n*",
+      "hint": "已填入建议名称，可以直接修改；最多 256 个字符，之后仍可重命名。",
+      "error": "请给副本起个名字。",
+      "errorRole": "alert",
+      "errorId": "duplicate-agent-error",
+      "errorRect": {
+        "x": 439,
+        "y": 458.046875,
+        "w": 562,
+        "h": 40,
+        "left": 439,
+        "right": 1001,
+        "top": 458.046875,
+        "bottom": 498.046875
+      },
+      "noteText": "会复制的内容\n\n当前版本的模型与推理设置、系统提示词、工具、技能绑定、MCP、扩展元数据与多智能体配置。\n\n副本从运行中的 v1 开始，可独立编辑；不会复制历史版本、会话记录或已上传文件，原智能体保持不变。",
+      "noteDisplay": "block",
+      "noteVisibility": "visible",
+      "noteRect": {
+        "x": 439,
+        "y": 512.046875,
+        "w": 562,
+        "h": 112.375,
+        "left": 439,
+        "right": 1001,
+        "top": 512.046875,
+        "bottom": 624.421875
+      },
+      "bodyRect": {
+        "x": 416,
+        "y": 275,
+        "w": 608,
+        "h": 370.421875,
+        "left": 416,
+        "right": 1024,
+        "top": 275,
+        "bottom": 645.421875
+      },
+      "bodyScroll": {
+        "clientHeight": 370,
+        "scrollHeight": 370,
+        "overflowY": "auto"
+      },
+      "footer": [
+        {
+          "text": "取消",
+          "disabled": false,
+          "rect": {
+            "x": 831.5625,
+            "y": 659.421875,
+            "w": 57.484375,
+            "h": 37,
+            "left": 831.5625,
+            "right": 889.046875,
+            "top": 659.421875,
+            "bottom": 696.421875
+          }
+        },
+        {
+          "text": "创建副本",
+          "disabled": false,
+          "rect": {
+            "x": 897.046875,
+            "y": 659.421875,
+            "w": 103.953125,
+            "h": 37,
+            "left": 897.046875,
+            "right": 1001,
+            "top": 659.421875,
+            "bottom": 696.421875
+          }
+        }
+      ],
+      "active": {
+        "tag": "INPUT",
+        "aria": null,
+        "text": "",
+        "selection": 3
+      },
+      "confirm": null,
+      "titles": [
+        "复制智能体"
+      ],
+      "docW": 1440,
+      "bodyW": 1440,
+      "vw": 1440,
+      "vh": 900,
+      "overflowing": []
+    },
+    "desktopGuard": {
+      "dialogCount": 2,
+      "path": "/agents",
+      "title": "复制智能体",
+      "subtitle": "以当前配置创建一个独立的新智能体，副本可以单独修改、归档和继续训练你的工作流。",
+      "subtitleText": "以当前配置创建一个独立的新智能体，副本可以单独修改、归档和继续训练你的工作流。",
+      "rect": {
+        "x": 415,
+        "y": 212.5625,
+        "w": 610,
+        "h": 474.859375,
+        "left": 415,
+        "right": 1025,
+        "top": 212.5625,
+        "bottom": 687.421875
+      },
+      "sourceText": "复制来源\n深度研究助理 v2\n运行中 · 当前 v2",
+      "sourceName": "深度研究助理 v2",
+      "sourceState": "运行中 · 当前 v2",
+      "sourceDirection": "row",
+      "input": {
+        "value": "  策略研究副本  ",
+        "disabled": false,
+        "maxLength": 256,
+        "ariaInvalid": null,
+        "describedBy": "_r_5_-hint",
+        "rect": {
+          "x": 439,
+          "y": 410.234375,
+          "w": 562,
+          "h": 37,
+          "left": 439,
+          "right": 1001,
+          "top": 410.234375,
+          "bottom": 447.234375
+        }
+      },
+      "selection": {
+        "start": 10,
+        "end": 10,
+        "len": 10
+      },
+      "label": "副本名称\n*",
+      "hint": "已填入建议名称，可以直接修改；最多 256 个字符，之后仍可重命名。",
+      "error": null,
+      "errorRole": null,
+      "errorId": null,
+      "errorRect": null,
+      "noteText": "会复制的内容\n\n当前版本的模型与推理设置、系统提示词、工具、技能绑定、MCP、扩展元数据与多智能体配置。\n\n副本从运行中的 v1 开始，可独立编辑；不会复制历史版本、会话记录或已上传文件，原智能体保持不变。",
+      "noteDisplay": "block",
+      "noteVisibility": "visible",
+      "noteRect": {
+        "x": 439,
+        "y": 485.046875,
+        "w": 562,
+        "h": 112.375,
+        "left": 439,
+        "right": 1001,
+        "top": 485.046875,
+        "bottom": 597.421875
+      },
+      "bodyRect": {
+        "x": 416,
+        "y": 302,
+        "w": 608,
+        "h": 316.421875,
+        "left": 416,
+        "right": 1024,
+        "top": 302,
+        "bottom": 618.421875
+      },
+      "bodyScroll": {
+        "clientHeight": 316,
+        "scrollHeight": 316,
+        "overflowY": "auto"
+      },
+      "footer": [
+        {
+          "text": "取消",
+          "disabled": false,
+          "rect": {
+            "x": 831.5625,
+            "y": 632.421875,
+            "w": 57.484375,
+            "h": 37,
+            "left": 831.5625,
+            "right": 889.046875,
+            "top": 632.421875,
+            "bottom": 669.421875
+          }
+        },
+        {
+          "text": "创建副本",
+          "disabled": false,
+          "rect": {
+            "x": 897.046875,
+            "y": 632.421875,
+            "w": 103.953125,
+            "h": 37,
+            "left": 897.046875,
+            "right": 1001,
+            "top": 632.421875,
+            "bottom": 669.421875
+          }
+        }
+      ],
+      "active": {
+        "tag": "BUTTON",
+        "aria": null,
+        "text": "取消",
+        "selection": null
+      },
+      "confirm": {
+        "title": "放弃创建智能体副本？",
+        "text": "已修改的副本名称不会保存，也不会创建任何新智能体。",
+        "rect": {
+          "x": 485,
+          "y": 357.625,
+          "w": 470,
+          "h": 184.75,
+          "left": 485,
+          "right": 955,
+          "top": 357.625,
+          "bottom": 542.375
+        },
+        "footer": [
+          {
+            "text": "取消",
+            "disabled": false,
+            "rect": {
+              "x": 769.828125,
+              "y": 487.375,
+              "w": 57.484375,
+              "h": 37,
+              "left": 769.828125,
+              "right": 827.3125,
+              "top": 487.375,
+              "bottom": 524.375
+            }
+          },
+          {
+            "text": "放弃并关闭",
+            "disabled": false,
+            "rect": {
+              "x": 835.3125,
+              "y": 487.375,
+              "w": 95.6875,
+              "h": 37,
+              "left": 835.3125,
+              "right": 931,
+              "top": 487.375,
+              "bottom": 524.375
+            }
+          }
+        ]
+      },
+      "titles": [
+        "复制智能体",
+        "放弃创建智能体副本？"
+      ],
+      "docW": 1440,
+      "bodyW": 1440,
+      "vw": 1440,
+      "vh": 900,
+      "overflowing": []
+    },
+    "backendFailureInjection": {
+      "tempDbOnly": true
+    },
+    "desktopBackendError": {
+      "dialogCount": 1,
+      "path": "/agents",
+      "title": "复制智能体",
+      "subtitle": "以当前配置创建一个独立的新智能体，副本可以单独修改、归档和继续训练你的工作流。",
+      "subtitleText": "以当前配置创建一个独立的新智能体，副本可以单独修改、归档和继续训练你的工作流。",
+      "rect": {
+        "x": 415,
+        "y": 185.5625,
+        "w": 610,
+        "h": 528.859375,
+        "left": 415,
+        "right": 1025,
+        "top": 185.5625,
+        "bottom": 714.421875
+      },
+      "sourceText": "复制来源\n深度研究助理 v2\n运行中 · 当前 v2",
+      "sourceName": "深度研究助理 v2",
+      "sourceState": "运行中 · 当前 v2",
+      "sourceDirection": "row",
+      "input": {
+        "value": "  策略研究副本  ",
+        "disabled": false,
+        "maxLength": 256,
+        "ariaInvalid": null,
+        "describedBy": "_r_5_-hint",
+        "rect": {
+          "x": 439,
+          "y": 383.234375,
+          "w": 562,
+          "h": 37,
+          "left": 439,
+          "right": 1001,
+          "top": 383.234375,
+          "bottom": 420.234375
+        }
+      },
+      "selection": {
+        "start": 10,
+        "end": 10,
+        "len": 10
+      },
+      "label": "副本名称\n*",
+      "hint": "已填入建议名称，可以直接修改；最多 256 个字符，之后仍可重命名。",
+      "error": "原智能体使用的模型已不在目录中，无法复制。",
+      "errorRole": "alert",
+      "errorId": "duplicate-agent-error",
+      "errorRect": {
+        "x": 439,
+        "y": 458.046875,
+        "w": 562,
+        "h": 40,
+        "left": 439,
+        "right": 1001,
+        "top": 458.046875,
+        "bottom": 498.046875
+      },
+      "noteText": "会复制的内容\n\n当前版本的模型与推理设置、系统提示词、工具、技能绑定、MCP、扩展元数据与多智能体配置。\n\n副本从运行中的 v1 开始，可独立编辑；不会复制历史版本、会话记录或已上传文件，原智能体保持不变。",
+      "noteDisplay": "block",
+      "noteVisibility": "visible",
+      "noteRect": {
+        "x": 439,
+        "y": 512.046875,
+        "w": 562,
+        "h": 112.375,
+        "left": 439,
+        "right": 1001,
+        "top": 512.046875,
+        "bottom": 624.421875
+      },
+      "bodyRect": {
+        "x": 416,
+        "y": 275,
+        "w": 608,
+        "h": 370.421875,
+        "left": 416,
+        "right": 1024,
+        "top": 275,
+        "bottom": 645.421875
+      },
+      "bodyScroll": {
+        "clientHeight": 370,
+        "scrollHeight": 370,
+        "overflowY": "auto"
+      },
+      "footer": [
+        {
+          "text": "取消",
+          "disabled": false,
+          "rect": {
+            "x": 831.5625,
+            "y": 659.421875,
+            "w": 57.484375,
+            "h": 37,
+            "left": 831.5625,
+            "right": 889.046875,
+            "top": 659.421875,
+            "bottom": 696.421875
+          }
+        },
+        {
+          "text": "创建副本",
+          "disabled": false,
+          "rect": {
+            "x": 897.046875,
+            "y": 659.421875,
+            "w": 103.953125,
+            "h": 37,
+            "left": 897.046875,
+            "right": 1001,
+            "top": 659.421875,
+            "bottom": 696.421875
+          }
+        }
+      ],
+      "active": {
+        "tag": "INPUT",
+        "aria": null,
+        "text": "",
+        "selection": 10
+      },
+      "confirm": null,
+      "titles": [
+        "复制智能体"
+      ],
+      "docW": 1440,
+      "bodyW": 1440,
+      "vw": 1440,
+      "vh": 900,
+      "overflowing": []
+    },
+    "desktopCopy1Editor": {
+      "path": "/agents/agent_0b6d47bbca9c599d74234c92",
+      "sidebar": "v4.18",
+      "h1": "策略研究副本",
+      "fields": [
+        {
+          "label": "名称\n*",
+          "value": "策略研究副本",
+          "disabled": false
+        },
+        {
+          "label": "一句话简介",
+          "value": "v2：面向策略与产品决策的研究助手。",
+          "disabled": false
+        },
+        {
+          "label": "推理强度",
+          "value": null,
+          "disabled": false
+        }
+      ],
+      "prompt": "【v2】输出结构化研究备忘录。\n每条结论都要附上依据，并明确说明仍未验证的假设。",
+      "promptDisabled": false,
+      "toast": [
+        "✓\n已复制为「策略研究副本」，可继续编辑新智能体。"
+      ],
+      "saveButton": "保存更改",
+      "docW": 1440,
+      "bodyW": 1440,
+      "vw": 1440,
+      "text": "智能体\nAGENT CONFIGURATION\n策略研究副本\n\n调整配置后保存。新版本会用于之后的新会话与新 turn，已有快照不会被重写。\n\n取消\n保存更改\n01\n基础信息\n\n给它一个名字和身份，它会出现在你的会话列表里。\n\n图标\n主题色\n名称\n*\n一句话简介\n02\n模型与推理\n\n从 OpenCode Go 全量目录与 DeepSeek 官方模型中挑选适配任务的模型。\n\nOG\nDeepSeek V4 Pro\n可用\ndeepseek-v4-pro\nOpenCode Go\n更换模型\n上下文窗口\n1M\n最大输出\n384K\n工具调用\n支持\n目录价格 / 1M\n$0.66 入 · $1.98 出\n推理强度\n深度\nhigh\n极致\nmax\n更高的强度适合复杂规划与调试，会消耗更多输出 token。此设置随智能体保存。\n03\n系统提示词\n\n它定义了 Agent 的角色、工作方式与交付标准。每一次 turn 都会把这段文字放在对话最前面。\n\n支持 Markdown 与普通文本 · 最多 100,000 字符\n40 字符\n不知道怎么写？让 AI 帮你起草或优化\n\n参考名称、简介、已选工具和启用技能的名称，先在弹窗中预览、编辑，再决定是否应用。\n\nAI 辅助写提示词\n04\n工具权限\n\n开启的工具会提供给模型调用，并在隔离沙箱的 /data 中执行。默认允许全部六项。\n\n运行命令\nBash\n在 /data 中执行 Shell 命令\n读取文件\nRead\n查看工作区文件内容\n写入文件\nWrite\n创建新文件或整体写入内容\n编辑文件\nEdit\n对文件做精确的字符串替换\n查找文件\nGlob\n按路径模式发现文件\n搜索内容\nGrep\n用正则表达式搜索文件内容\n 工具的每次调用都会以 agent.tool_use / agent.tool_result 事件完整记录在会话事件流中。\n05\n技能绑定\n\n把可复用的工作方法附加到这个智能体。已禁用的技能不会生效。\n\n代码评审清单\n在交付前检查可维护性、边界与测试。\n结构化写作\n让报告结论先行、层次分明。\n配置摘要\n版本\nv1\n工具\n3 / 6\n技能\n0\n模型\nDeepSeek V4 Pro\n上次更新 刚刚\n版本历史\nv1当前\n刚刚\n每次保存都会生成不可变的版本快照。选择历史版本可预览差异并恢复为新版本。\n标识\nagent_0b6d47bbca9c599d74234c92\n危险区域\n\n归档后不再出现在默认列表，也不能用于新的会话；配置与版本历史会保留，可随时恢复。\n\n归档智能体"
+    },
+    "copy1Api": {
+      "id": "agent_0b6d47bbca9c599d74234c92",
+      "version": 1,
+      "archived_at": null,
+      "_ui": {
+        "color": "violet",
+        "icon": "terminal",
+        "temperature": 0.7,
+        "model_name": "DeepSeek V4 Pro",
+        "provider": "opencode-go",
+        "provider_name": "OpenCode Go",
+        "availability": "available"
+      },
+      "rawVersions": [
+        1
+      ]
+    },
+    "desktopAfterArchive": {
+      "path": "/agents",
+      "sidebar": "v4.18",
+      "h1": "智能体",
+      "docW": 1440,
+      "bodyW": 1440,
+      "vw": 1440,
+      "vh": 900,
+      "tabs": [
+        {
+          "text": "运行中\n3",
+          "pressed": "true",
+          "rect": {
+            "x": 283,
+            "y": 216.34375,
+            "w": 69.203125,
+            "h": 28.59375,
+            "left": 283,
+            "right": 352.203125,
+            "top": 216.34375,
+            "bottom": 244.9375
+          }
+        },
+        {
+          "text": "已归档\n1",
+          "pressed": "false",
+          "rect": {
+            "x": 355.203125,
+            "y": 216.34375,
+            "w": 66.8125,
+            "h": 28.59375,
+            "left": 355.203125,
+            "right": 422.015625,
+            "top": 216.34375,
+            "bottom": 244.9375
+          }
+        },
+        {
+          "text": "全部\n4",
+          "pressed": "false",
+          "rect": {
+            "x": 425.015625,
+            "y": 216.34375,
+            "w": 57.203125,
+            "h": 28.59375,
+            "left": 425.015625,
+            "right": 482.21875,
+            "top": 216.34375,
+            "bottom": 244.9375
+          }
+        }
+      ],
+      "cards": [
+        {
+          "name": "策略研究副本",
+          "archived": false,
+          "card": {
+            "x": 280,
+            "y": 269.140625,
+            "w": 550.5,
+            "h": 321.234375,
+            "left": 280,
+            "right": 830.5,
+            "top": 269.140625,
+            "bottom": 590.375
+          },
+          "trigger": {
+            "x": 777.5,
+            "y": 290.140625,
+            "w": 32,
+            "h": 32,
+            "left": 777.5,
+            "right": 809.5,
+            "top": 290.140625,
+            "bottom": 322.140625
+          },
+          "footButtons": [
+            {
+              "text": "开始对话",
+              "tag": "A",
+              "rect": {
+                "x": 301,
+                "y": 538.375,
+                "w": 71.765625,
+                "h": 31,
+                "left": 301,
+                "right": 372.765625,
+                "top": 538.375,
+                "bottom": 569.375
+              }
+            },
+            {
+              "text": "配置\n→",
+              "tag": "A",
+              "rect": {
+                "x": 765.5,
+                "y": 537.875,
+                "w": 49,
+                "h": 32,
+                "left": 765.5,
+                "right": 814.5,
+                "top": 537.875,
+                "bottom": 569.875
+              }
+            }
+          ]
+        },
+        {
+          "name": "产品研究员",
+          "archived": false,
+          "card": {
+            "x": 845.5,
+            "y": 269.140625,
+            "w": 550.5,
+            "h": 321.234375,
+            "left": 845.5,
+            "right": 1396,
+            "top": 269.140625,
+            "bottom": 590.375
+          },
+          "trigger": {
+            "x": 1343,
+            "y": 290.140625,
+            "w": 32,
+            "h": 32,
+            "left": 1343,
+            "right": 1375,
+            "top": 290.140625,
+            "bottom": 322.140625
+          },
+          "footButtons": [
+            {
+              "text": "开始对话",
+              "tag": "A",
+              "rect": {
+                "x": 866.5,
+                "y": 538.375,
+                "w": 71.765625,
+                "h": 31,
+                "left": 866.5,
+                "right": 938.265625,
+                "top": 538.375,
+                "bottom": 569.375
+              }
+            },
+            {
+              "text": "配置\n→",
+              "tag": "A",
+              "rect": {
+                "x": 1331,
+                "y": 537.875,
+                "w": 49,
+                "h": 32,
+                "left": 1331,
+                "right": 1380,
+                "top": 537.875,
+                "bottom": 569.875
+              }
+            }
+          ]
+        },
+        {
+          "name": "全栈工程师",
+          "archived": false,
+          "card": {
+            "x": 280,
+            "y": 605.375,
+            "w": 550.5,
+            "h": 321.234375,
+            "left": 280,
+            "right": 830.5,
+            "top": 605.375,
+            "bottom": 926.609375
+          },
+          "trigger": {
+            "x": 777.5,
+            "y": 626.375,
+            "w": 32,
+            "h": 32,
+            "left": 777.5,
+            "right": 809.5,
+            "top": 626.375,
+            "bottom": 658.375
+          },
+          "footButtons": [
+            {
+              "text": "开始对话",
+              "tag": "A",
+              "rect": {
+                "x": 301,
+                "y": 874.609375,
+                "w": 71.765625,
+                "h": 31,
+                "left": 301,
+                "right": 372.765625,
+                "top": 874.609375,
+                "bottom": 905.609375
+              }
+            },
+            {
+              "text": "配置\n→",
+              "tag": "A",
+              "rect": {
+                "x": 765.5,
+                "y": 874.109375,
+                "w": 49,
+                "h": 32,
+                "left": 765.5,
+                "right": 814.5,
+                "top": 874.109375,
+                "bottom": 906.109375
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "desktopArchivedModal": {
+      "dialogCount": 1,
+      "path": "/agents",
+      "title": "复制智能体",
+      "subtitle": "以当前配置创建一个独立的新智能体，副本可以单独修改、归档和继续训练你的工作流。",
+      "subtitleText": "以当前配置创建一个独立的新智能体，副本可以单独修改、归档和继续训练你的工作流。",
+      "rect": {
+        "x": 415,
+        "y": 212.5625,
+        "w": 610,
+        "h": 474.859375,
+        "left": 415,
+        "right": 1025,
+        "top": 212.5625,
+        "bottom": 687.421875
+      },
+      "sourceText": "复制来源\n深度研究助理 v2\n已归档 · 当前 v2",
+      "sourceName": "深度研究助理 v2",
+      "sourceState": "已归档 · 当前 v2",
+      "sourceDirection": "row",
+      "input": {
+        "value": "深度研究助理 v2 · 副本",
+        "disabled": false,
+        "maxLength": 256,
+        "ariaInvalid": null,
+        "describedBy": "_r_5_-hint",
+        "rect": {
+          "x": 439,
+          "y": 410.234375,
+          "w": 562,
+          "h": 37,
+          "left": 439,
+          "right": 1001,
+          "top": 410.234375,
+          "bottom": 447.234375
+        }
+      },
+      "selection": {
+        "start": 0,
+        "end": 14,
+        "len": 14
+      },
+      "label": "副本名称\n*",
+      "hint": "已填入建议名称，可以直接修改；最多 256 个字符，之后仍可重命名。",
+      "error": null,
+      "errorRole": null,
+      "errorId": null,
+      "errorRect": null,
+      "noteText": "会复制的内容\n\n当前版本的模型与推理设置、系统提示词、工具、技能绑定、MCP、扩展元数据与多智能体配置。\n\n副本从运行中的 v1 开始，可独立编辑；不会复制历史版本、会话记录或已上传文件，原智能体保持不变。",
+      "noteDisplay": "block",
+      "noteVisibility": "visible",
+      "noteRect": {
+        "x": 439,
+        "y": 485.046875,
+        "w": 562,
+        "h": 112.375,
+        "left": 439,
+        "right": 1001,
+        "top": 485.046875,
+        "bottom": 597.421875
+      },
+      "bodyRect": {
+        "x": 416,
+        "y": 302,
+        "w": 608,
+        "h": 316.421875,
+        "left": 416,
+        "right": 1024,
+        "top": 302,
+        "bottom": 618.421875
+      },
+      "bodyScroll": {
+        "clientHeight": 316,
+        "scrollHeight": 316,
+        "overflowY": "auto"
+      },
+      "footer": [
+        {
+          "text": "取消",
+          "disabled": false,
+          "rect": {
+            "x": 831.5625,
+            "y": 632.421875,
+            "w": 57.484375,
+            "h": 37,
+            "left": 831.5625,
+            "right": 889.046875,
+            "top": 632.421875,
+            "bottom": 669.421875
+          }
+        },
+        {
+          "text": "创建副本",
+          "disabled": false,
+          "rect": {
+            "x": 897.046875,
+            "y": 632.421875,
+            "w": 103.953125,
+            "h": 37,
+            "left": 897.046875,
+            "right": 1001,
+            "top": 632.421875,
+            "bottom": 669.421875
+          }
+        }
+      ],
+      "active": {
+        "tag": "INPUT",
+        "aria": null,
+        "text": "",
+        "selection": 0
+      },
+      "confirm": null,
+      "titles": [
+        "复制智能体"
+      ],
+      "docW": 1440,
+      "bodyW": 1440,
+      "vw": 1440,
+      "vh": 900,
+      "overflowing": []
+    },
+    "desktopCopy2Editor": {
+      "path": "/agents/agent_6190be3fc69cb1870d0536e6",
+      "sidebar": "v4.18",
+      "h1": "深度研究助理 v2 · 副本",
+      "fields": [
+        {
+          "label": "名称\n*",
+          "value": "深度研究助理 v2 · 副本",
+          "disabled": false
+        },
+        {
+          "label": "一句话简介",
+          "value": "v2：面向策略与产品决策的研究助手。",
+          "disabled": false
+        },
+        {
+          "label": "推理强度",
+          "value": null,
+          "disabled": false
+        }
+      ],
+      "prompt": "【v2】输出结构化研究备忘录。\n每条结论都要附上依据，并明确说明仍未验证的假设。",
+      "promptDisabled": false,
+      "toast": [
+        "✓\n已复制为「深度研究助理 v2 · 副本」，可继续编辑新智能体。"
+      ],
+      "saveButton": "保存更改",
+      "docW": 1440,
+      "bodyW": 1440,
+      "vw": 1440,
+      "text": "智能体\nAGENT CONFIGURATION\n深度研究助理 v2 · 副本\n\n调整配置后保存。新版本会用于之后的新会话与新 turn，已有快照不会被重写。\n\n取消\n保存更改\n01\n基础信息\n\n给它一个名字和身份，它会出现在你的会话列表里。\n\n图标\n主题色\n名称\n*\n一句话简介\n02\n模型与推理\n\n从 OpenCode Go 全量目录与 DeepSeek 官方模型中挑选适配任务的模型。\n\nOG\nDeepSeek V4 Pro\n可用\ndeepseek-v4-pro\nOpenCode Go\n更换模型\n上下文窗口\n1M\n最大输出\n384K\n工具调用\n支持\n目录价格 / 1M\n$0.66 入 · $1.98 出\n推理强度\n深度\nhigh\n极致\nmax\n更高的强度适合复杂规划与调试，会消耗更多输出 token。此设置随智能体保存。\n03\n系统提示词\n\n它定义了 Agent 的角色、工作方式与交付标准。每一次 turn 都会把这段文字放在对话最前面。\n\n支持 Markdown 与普通文本 · 最多 100,000 字符\n40 字符\n不知道怎么写？让 AI 帮你起草或优化\n\n参考名称、简介、已选工具和启用技能的名称，先在弹窗中预览、编辑，再决定是否应用。\n\nAI 辅助写提示词\n04\n工具权限\n\n开启的工具会提供给模型调用，并在隔离沙箱的 /data 中执行。默认允许全部六项。\n\n运行命令\nBash\n在 /data 中执行 Shell 命令\n读取文件\nRead\n查看工作区文件内容\n写入文件\nWrite\n创建新文件或整体写入内容\n编辑文件\nEdit\n对文件做精确的字符串替换\n查找文件\nGlob\n按路径模式发现文件\n搜索内容\nGrep\n用正则表达式搜索文件内容\n 工具的每次调用都会以 agent.tool_use / agent.tool_result 事件完整记录在会话事件流中。\n05\n技能绑定\n\n把可复用的工作方法附加到这个智能体。已禁用的技能不会生效。\n\n代码评审清单\n在交付前检查可维护性、边界与测试。\n结构化写作\n让报告结论先行、层次分明。\n配置摘要\n版本\nv1\n工具\n3 / 6\n技能\n0\n模型\nDeepSeek V4 Pro\n上次更新 刚刚\n版本历史\nv1当前\n刚刚\n每次保存都会生成不可变的版本快照。选择历史版本可预览差异并恢复为新版本。\n标识\nagent_6190be3fc69cb1870d0536e6\n危险区域\n\n归档后不再出现在默认列表，也不能用于新的会话；配置与版本历史会保留，可随时恢复。\n\n归档智能体"
+    },
+    "mobileMenu": {
+      "open": true,
+      "text": "编辑\n复制智能体\n恢复智能体",
+      "items": [
+        {
+          "text": "编辑",
+          "disabled": false,
+          "rect": {
+            "x": 203,
+            "y": 432.953125,
+            "w": 146,
+            "h": 44,
+            "left": 203,
+            "right": 349,
+            "top": 432.953125,
+            "bottom": 476.953125
+          }
+        },
+        {
+          "text": "复制智能体",
+          "disabled": false,
+          "rect": {
+            "x": 203,
+            "y": 477.953125,
+            "w": 146,
+            "h": 44,
+            "left": 203,
+            "right": 349,
+            "top": 477.953125,
+            "bottom": 521.953125
+          }
+        },
+        {
+          "text": "恢复智能体",
+          "disabled": false,
+          "rect": {
+            "x": 203,
+            "y": 522.953125,
+            "w": 146,
+            "h": 44,
+            "left": 203,
+            "right": 349,
+            "top": 522.953125,
+            "bottom": 566.953125
+          }
+        }
+      ],
+      "active": "编辑",
+      "activeAria": null,
+      "expanded": "true"
+    },
+    "mobileInitialModal": {
+      "dialogCount": 1,
+      "path": "/agents",
+      "title": "复制智能体",
+      "subtitle": "以当前配置创建一个独立的新智能体，副本可以单独修改、归档和继续训练你的工作流。",
+      "subtitleText": "以当前配置创建一个独立的新智能体，副本可以单独修改、归档和继续训练你的工作流。",
+      "rect": {
+        "x": 12,
+        "y": 139.71875,
+        "w": 366,
+        "h": 564.546875,
+        "left": 12,
+        "right": 378,
+        "top": 139.71875,
+        "bottom": 704.265625
+      },
+      "sourceText": "复制来源\n深度研究助理 v2\n已归档 · 当前 v2",
+      "sourceName": "深度研究助理 v2",
+      "sourceState": "已归档 · 当前 v2",
+      "sourceDirection": "column",
+      "input": {
+        "value": "深度研究助理 v2 · 副本",
+        "disabled": false,
+        "maxLength": 256,
+        "ariaInvalid": null,
+        "describedBy": "_r_5_-hint",
+        "rect": {
+          "x": 31,
+          "y": 383.140625,
+          "w": 328,
+          "h": 44,
+          "left": 31,
+          "right": 359,
+          "top": 383.140625,
+          "bottom": 427.140625
+        }
+      },
+      "selection": {
+        "start": 0,
+        "end": 14,
+        "len": 14
+      },
+      "label": "副本名称\n*",
+      "hint": "已填入建议名称，可以直接修改；最多 256 个字符，之后仍可重命名。",
+      "error": null,
+      "errorRole": null,
+      "errorId": null,
+      "errorRect": null,
+      "noteText": "会复制的内容\n\n当前版本的模型与推理设置、系统提示词、工具、技能绑定、MCP、扩展元数据与多智能体配置。\n\n副本从运行中的 v1 开始，可独立编辑；不会复制历史版本、会话记录或已上传文件，原智能体保持不变。",
+      "noteDisplay": "block",
+      "noteVisibility": "visible",
+      "noteRect": {
+        "x": 31,
+        "y": 482.765625,
+        "w": 328,
+        "h": 130.5,
+        "left": 31,
+        "right": 359,
+        "top": 482.765625,
+        "bottom": 613.265625
+      },
+      "bodyRect": {
+        "x": 13,
+        "y": 245.15625,
+        "w": 364,
+        "h": 386.109375,
+        "left": 13,
+        "right": 377,
+        "top": 245.15625,
+        "bottom": 631.265625
+      },
+      "bodyScroll": {
+        "clientHeight": 386,
+        "scrollHeight": 386,
+        "overflowY": "auto"
+      },
+      "footer": [
+        {
+          "text": "取消",
+          "disabled": false,
+          "rect": {
+            "x": 189.5625,
+            "y": 644.265625,
+            "w": 57.484375,
+            "h": 44,
+            "left": 189.5625,
+            "right": 247.046875,
+            "top": 644.265625,
+            "bottom": 688.265625
+          }
+        },
+        {
+          "text": "创建副本",
+          "disabled": false,
+          "rect": {
+            "x": 255.046875,
+            "y": 644.265625,
+            "w": 103.953125,
+            "h": 44,
+            "left": 255.046875,
+            "right": 359,
+            "top": 644.265625,
+            "bottom": 688.265625
+          }
+        }
+      ],
+      "active": {
+        "tag": "INPUT",
+        "aria": null,
+        "text": "",
+        "selection": 0
+      },
+      "confirm": null,
+      "titles": [
+        "复制智能体"
+      ],
+      "docW": 390,
+      "bodyW": 390,
+      "vw": 390,
+      "vh": 844,
+      "overflowing": []
+    },
+    "mobileValidation": {
+      "dialogCount": 1,
+      "path": "/agents",
+      "title": "复制智能体",
+      "subtitle": "以当前配置创建一个独立的新智能体，副本可以单独修改、归档和继续训练你的工作流。",
+      "subtitleText": "以当前配置创建一个独立的新智能体，副本可以单独修改、归档和继续训练你的工作流。",
+      "rect": {
+        "x": 12,
+        "y": 112.71875,
+        "w": 366,
+        "h": 618.546875,
+        "left": 12,
+        "right": 378,
+        "top": 112.71875,
+        "bottom": 731.265625
+      },
+      "sourceText": "复制来源\n深度研究助理 v2\n已归档 · 当前 v2",
+      "sourceName": "深度研究助理 v2",
+      "sourceState": "已归档 · 当前 v2",
+      "sourceDirection": "column",
+      "input": {
+        "value": "",
+        "disabled": false,
+        "maxLength": 256,
+        "ariaInvalid": "true",
+        "describedBy": "duplicate-agent-error _r_5_-hint",
+        "rect": {
+          "x": 31,
+          "y": 356.140625,
+          "w": 328,
+          "h": 44,
+          "left": 31,
+          "right": 359,
+          "top": 356.140625,
+          "bottom": 400.140625
+        }
+      },
+      "selection": {
+        "start": 0,
+        "end": 0,
+        "len": 0
+      },
+      "label": "副本名称\n*",
+      "hint": "已填入建议名称，可以直接修改；最多 256 个字符，之后仍可重命名。",
+      "error": "请给副本起个名字。",
+      "errorRole": "alert",
+      "errorId": "duplicate-agent-error",
+      "errorRect": {
+        "x": 31,
+        "y": 455.765625,
+        "w": 328,
+        "h": 40,
+        "left": 31,
+        "right": 359,
+        "top": 455.765625,
+        "bottom": 495.765625
+      },
+      "noteText": "会复制的内容\n\n当前版本的模型与推理设置、系统提示词、工具、技能绑定、MCP、扩展元数据与多智能体配置。\n\n副本从运行中的 v1 开始，可独立编辑；不会复制历史版本、会话记录或已上传文件，原智能体保持不变。",
+      "noteDisplay": "block",
+      "noteVisibility": "visible",
+      "noteRect": {
+        "x": 31,
+        "y": 509.765625,
+        "w": 328,
+        "h": 130.5,
+        "left": 31,
+        "right": 359,
+        "top": 509.765625,
+        "bottom": 640.265625
+      },
+      "bodyRect": {
+        "x": 13,
+        "y": 218.15625,
+        "w": 364,
+        "h": 440.109375,
+        "left": 13,
+        "right": 377,
+        "top": 218.15625,
+        "bottom": 658.265625
+      },
+      "bodyScroll": {
+        "clientHeight": 440,
+        "scrollHeight": 440,
+        "overflowY": "auto"
+      },
+      "footer": [
+        {
+          "text": "取消",
+          "disabled": false,
+          "rect": {
+            "x": 189.5625,
+            "y": 671.265625,
+            "w": 57.484375,
+            "h": 44,
+            "left": 189.5625,
+            "right": 247.046875,
+            "top": 671.265625,
+            "bottom": 715.265625
+          }
+        },
+        {
+          "text": "创建副本",
+          "disabled": false,
+          "rect": {
+            "x": 255.046875,
+            "y": 671.265625,
+            "w": 103.953125,
+            "h": 44,
+            "left": 255.046875,
+            "right": 359,
+            "top": 671.265625,
+            "bottom": 715.265625
+          }
+        }
+      ],
+      "active": {
+        "tag": "INPUT",
+        "aria": null,
+        "text": "",
+        "selection": 0
+      },
+      "confirm": null,
+      "titles": [
+        "复制智能体"
+      ],
+      "docW": 390,
+      "bodyW": 390,
+      "vw": 390,
+      "vh": 844,
+      "overflowing": []
+    },
+    "mobileGuard": {
+      "dialogCount": 2,
+      "path": "/agents",
+      "title": "复制智能体",
+      "subtitle": "以当前配置创建一个独立的新智能体，副本可以单独修改、归档和继续训练你的工作流。",
+      "subtitleText": "以当前配置创建一个独立的新智能体，副本可以单独修改、归档和继续训练你的工作流。",
+      "rect": {
+        "x": 12,
+        "y": 139.71875,
+        "w": 366,
+        "h": 564.546875,
+        "left": 12,
+        "right": 378,
+        "top": 139.71875,
+        "bottom": 704.265625
+      },
+      "sourceText": "复制来源\n深度研究助理 v2\n已归档 · 当前 v2",
+      "sourceName": "深度研究助理 v2",
+      "sourceState": "已归档 · 当前 v2",
+      "sourceDirection": "column",
+      "input": {
+        "value": "移动端验收副本",
+        "disabled": false,
+        "maxLength": 256,
+        "ariaInvalid": null,
+        "describedBy": "_r_5_-hint",
+        "rect": {
+          "x": 31,
+          "y": 383.140625,
+          "w": 328,
+          "h": 44,
+          "left": 31,
+          "right": 359,
+          "top": 383.140625,
+          "bottom": 427.140625
+        }
+      },
+      "selection": {
+        "start": 7,
+        "end": 7,
+        "len": 7
+      },
+      "label": "副本名称\n*",
+      "hint": "已填入建议名称，可以直接修改；最多 256 个字符，之后仍可重命名。",
+      "error": null,
+      "errorRole": null,
+      "errorId": null,
+      "errorRect": null,
+      "noteText": "会复制的内容\n\n当前版本的模型与推理设置、系统提示词、工具、技能绑定、MCP、扩展元数据与多智能体配置。\n\n副本从运行中的 v1 开始，可独立编辑；不会复制历史版本、会话记录或已上传文件，原智能体保持不变。",
+      "noteDisplay": "block",
+      "noteVisibility": "visible",
+      "noteRect": {
+        "x": 31,
+        "y": 482.765625,
+        "w": 328,
+        "h": 130.5,
+        "left": 31,
+        "right": 359,
+        "top": 482.765625,
+        "bottom": 613.265625
+      },
+      "bodyRect": {
+        "x": 13,
+        "y": 245.15625,
+        "w": 364,
+        "h": 386.109375,
+        "left": 13,
+        "right": 377,
+        "top": 245.15625,
+        "bottom": 631.265625
+      },
+      "bodyScroll": {
+        "clientHeight": 386,
+        "scrollHeight": 386,
+        "overflowY": "auto"
+      },
+      "footer": [
+        {
+          "text": "取消",
+          "disabled": false,
+          "rect": {
+            "x": 189.5625,
+            "y": 644.265625,
+            "w": 57.484375,
+            "h": 44,
+            "left": 189.5625,
+            "right": 247.046875,
+            "top": 644.265625,
+            "bottom": 688.265625
+          }
+        },
+        {
+          "text": "创建副本",
+          "disabled": false,
+          "rect": {
+            "x": 255.046875,
+            "y": 644.265625,
+            "w": 103.953125,
+            "h": 44,
+            "left": 255.046875,
+            "right": 359,
+            "top": 644.265625,
+            "bottom": 688.265625
+          }
+        }
+      ],
+      "active": {
+        "tag": "BUTTON",
+        "aria": null,
+        "text": "取消",
+        "selection": null
+      },
+      "confirm": {
+        "title": "放弃创建智能体副本？",
+        "text": "已修改的副本名称不会保存，也不会创建任何新智能体。",
+        "rect": {
+          "x": 12,
+          "y": 331.125,
+          "w": 366,
+          "h": 181.75,
+          "left": 12,
+          "right": 378,
+          "top": 331.125,
+          "bottom": 512.875
+        },
+        "footer": [
+          {
+            "text": "取消",
+            "disabled": false,
+            "rect": {
+              "x": 197.828125,
+              "y": 452.875,
+              "w": 57.484375,
+              "h": 44,
+              "left": 197.828125,
+              "right": 255.3125,
+              "top": 452.875,
+              "bottom": 496.875
+            }
+          },
+          {
+            "text": "放弃并关闭",
+            "disabled": false,
+            "rect": {
+              "x": 263.3125,
+              "y": 452.875,
+              "w": 95.6875,
+              "h": 44,
+              "left": 263.3125,
+              "right": 359,
+              "top": 452.875,
+              "bottom": 496.875
+            }
+          }
+        ]
+      },
+      "titles": [
+        "复制智能体",
+        "放弃创建智能体副本？"
+      ],
+      "docW": 390,
+      "bodyW": 390,
+      "vw": 390,
+      "vh": 844,
+      "overflowing": []
+    }
+  },
+  "axe": {
+    "desktop.agents": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 4
+        }
+      ],
+      "passes": 37
+    },
+    "desktop.modal": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "passes": 32
+    },
+    "desktop.validation": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "passes": 32
+    },
+    "desktop.guard": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "passes": 32
+    },
+    "desktop.backendError": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1
+        }
+      ],
+      "passes": 32
+    },
+    "desktop.copyEditor": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 7
+        }
+      ],
+      "passes": 38
+    },
+    "mobile.modal": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 2
+        }
+      ],
+      "passes": 32
+    },
+    "mobile.validation": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        }
+      ],
+      "passes": 32
+    },
+    "mobile.guard": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 2
+        }
+      ],
+      "passes": 32
+    }
+  },
+  "screenshots": [
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v418-duplicate-agents-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v418-duplicate-menu-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v418-duplicate-modal-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v418-duplicate-validation-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v418-duplicate-guard-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v418-duplicate-api-error-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v418-duplicate-editor-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v418-duplicate-editor-copy2-desktop.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v418-duplicate-menu-mobile.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v418-duplicate-modal-mobile.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v418-duplicate-validation-mobile.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/shots/v418-duplicate-guard-mobile.png"
+  ],
+  "errors": [],
+  "runtimeErrors": [],
+  "serverErrors": [],
+  "unexpectedDialogs": [],
+  "health": {
+    "ok": true,
+    "status": "ready",
+    "name": "yangcloud",
+    "version": "4.18.0",
+    "time": "2026-12-21T12:34:25.108Z",
+    "checks": {
+      "database": {
+        "status": "ok",
+        "latency_ms": 0.03,
+        "detail": "SQLite SELECT 1"
+      },
+      "request_log": {
+        "status": "ok",
+        "latency_ms": 0,
+        "detail": "Structured JSONL · 14 day retention"
+      }
+    }
+  },
+  "completed": true,
+  "passCount": 44,
+  "failCount": 0,
+  "ok": true,
+  "finishedAt": "2026-12-21T12:34:43.454Z"
+}

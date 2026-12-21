@@ -281,7 +281,9 @@ curl -sS "$BASE/api/v1/cloud/agents/$AGENT_ID/versions" -H "Authorization: Beare
   jq '.data[] | {version, created_at, name: .agent.name, model: .agent.model}'
 ```
 
-第 2 步如果别人已把 `version` 推进到 2，会收到 409 `Agent 版本冲突，请先获取最新版本。`；重新 GET 后对比你的改动是否还需要，再在新版本上提交。**只有提交了 `version` 才做这个检查**；完全省略时不会检测冲突。每次更新都会写快照；回滚没有“一键还原”路由，做法是 GET 旧快照的字段，把需要的字段用一次新更新写回（会产生新版本，历史仍保留）。
+第 2 步如果别人已把 `version` 推进到 2，会收到 409 `Agent 版本冲突，请先获取最新版本。`；重新 GET 后对比你的改动是否还需要，再在新版本上提交。**只有提交了 `version` 才做这个检查**；完全省略时不会检测冲突。每次更新都会写快照。v4.16.0 起可在编辑器点历史版本预览差异并「恢复为新版本」，或调用 `POST /api/v1/cloud/agents/:id/versions/:version/restore` 带 `expected_version` 追加完整只读快照；不会覆盖历史、迁移旧会话或回滚文件。归档可用 `POST /api/v1/cloud/agents/:id/unarchive` 恢复。
+
+**v4.18.0 起从当前配置派生独立角色**：不要为了同时维护两个方向而手动抄字段。活动或已归档卡的「更多操作」→「复制智能体」会以当前配置预填独立副本（新 id、活动 v1）；API `POST /api/v1/cloud/agents/:id/duplicate` 可只传可选 `name`，其他覆盖字段被忽略。副本保留当前模型/推理强度/上下文、提示词、温度、工具、Skill 固定绑定、MCP、元数据、多智能体与外观，但**不携带旧版本、旧会话、消息或附件**，此后可独立保存 v2…、归档与恢复；源版本和旧会话不变。名称去空白 1–256，省略时在源名后加「 · 副本」并截断到总长上限；未知/受限模型或失效绑定会失败不留半成品。详见 [Agents §7.8](../reference/api-agents.md) 与[复制架构](../architecture/agent-duplication.md)。
 
 要保证某次长任务可复现，创建 Session 时指定 `{id, version}`：
 

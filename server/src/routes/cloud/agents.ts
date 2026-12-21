@@ -5,7 +5,7 @@ import { publicAgent } from '../../serialize.ts';
 import { currentWorkspaceId } from '../../tenant.ts';
 import { emitWebhookEvent } from '../../webhooks.ts';
 import { err, B, qs, strField, paging, paged, existsOr404 } from '../../http.ts';
-import { modelSpec, persistAgentSnapshot, restoreAgentVersion } from '../../services/agent-service.ts';
+import { modelSpec, persistAgentSnapshot, restoreAgentVersion, duplicateAgent } from '../../services/agent-service.ts';
 import { normalizeSkillBindings } from '../../services/skill-service.ts';
 
 export function registerAgentRoutes(router: express.Router): void {
@@ -59,6 +59,13 @@ router.post('/agents/:id/archive', (req, res) => {
   const a = existsOr404(get<any>('SELECT * FROM agents WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Agent');
   if (!a.archived_at) { run('UPDATE agents SET archived_at = ?, updated_at = ? WHERE id = ?', now(), now(), a.id); emitWebhookEvent(currentWorkspaceId(), 'agent.archived', a.id); }
   res.json(publicAgent(get('SELECT * FROM agents WHERE id = ?', a.id)));
+});
+router.post('/agents/:id/duplicate', (req, res) => {
+  const a = existsOr404(get<any>('SELECT id FROM agents WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Agent');
+  const b = B(req);
+  const next = duplicateAgent(a.id, currentWorkspaceId(), b.name);
+  emitWebhookEvent(currentWorkspaceId(), 'agent.created', next.id);
+  res.json(publicAgent(next));
 });
 router.post('/agents/:id/unarchive', (req, res) => {
   const a = existsOr404(get<any>('SELECT * FROM agents WHERE id = ? AND workspace_id = ?', req.params.id, currentWorkspaceId()), 'Agent');

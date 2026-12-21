@@ -1,11 +1,13 @@
 # 证据目录
 
-本目录保存可复核的视觉与机器证据（**156 个原始文件：53 张 PNG、52 张 JPEG、51 份 JSON**；连同本说明共 157 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
+本目录保存可复核的视觉与机器证据（**165 个原始文件：59 张 PNG、52 张 JPEG、54 份 JSON**；连同本说明共 166 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
 
 - 逐张说明与嵌入： [证据图册](../verification/evidence-gallery.md)。
 - 续跑自动化：在仓库根执行 `pnpm verify`。真实模型的 live 验收会花模型额度，不放进无头合同测试，记录见验收报告。
 - axe 文件是浏览器内 axe-core 4.10.2 对当时路由的结果摘要；incomplete 不等于通过。
 - v2.2-03 是合成 5xx 的演示夹具，不是真实事故；v1.0-03/04 的排队与失败卡是真实过程记录。
+
+2026-12-21 的 **v4.10.0 工作区邀请、成员角色与切换** 新增 9 件原始证据 = 6 张 PNG + 3 份 JSON。`v4.10.0-workspace-owner-desktop.png`（所有者名册与待接受邀请）、`v4.10.0-workspace-invite-modal-desktop.png`（成员/所有者角色与备注弹窗）、`v4.10.0-workspace-member-desktop.png` 与 `v4.10.0-workspace-member-mobile.png`（member 只读名册、能离开）；`v4.10.0-invite-preview-desktop.png` 与 `v4.10.0-invite-preview-mobile.png` 是匿名邀请落地页。`v4.10.0-collaboration-live.json` 来自隔离临时数据目录、随机端口与真实 Chrome 1440×900/390×844，不调用付费模型也不写生产：66/66 检查通过、`completed:true`、`errors:[]`；覆盖 owner 创建/撤销邀请、闭站邀请注册、已有账号显式接受、member 角色只读、离开得到个人工作区、两个工作区切换、彼此升降 owner（含最后 owner 守卫）、移除后旧会话失效、无效/过期/撤销链接失败关闭。8 个 axe 状态的 violations 均为空，但 color-contrast incomplete（节点 1/1/7/22/22/7/12/23）未人工判定、不当通过；原始一次性邀请链接截图及任何邀请原文未归档，报告只留不可逆摘要并检查服务日志、DOM 与浏览器存储没有原文。`v4.10.0-collaboration-production-before.json` / `v4.10.0-collaboration-production-after.json` 是仅重启自有 launchd 服务前后的脱敏只读生产快照：前 v4.9.0、两账号两工作区各有 owner membership、无 `workspace_invitations` 表；后 v4.10.0 本地与公网健康/就绪 200、加固姿态有效、新表 11 列已创建、现 0 条邀请，账号/工作区/membership/auth_sessions 计数（2/2/2/46）不变，无身份或令牌内容。两份快照只证明迁移与上线健康，不代替协作 UI/注册链路由隔离真实 Chrome 验收。详见 [ADR-0034](../decisions/0034-workspace-collaboration.md)、[协作架构](../architecture/workspace-collaboration.md)、[验收报告](../verification/acceptance-report.md)与[图册](../verification/evidence-gallery.md)。
 
 2026-12-21 的 **v4.9.0 Credits 口径统一与按用途核对** 新增 7 件原始证据 = 4 张 PNG + 3 份 JSON。`v4.9.0-usage-live.json` 来自独立临时数据目录、独立端口与真实 Chrome 的隔离验收，填入合成用量账本而非付费调用：账本合计 7.40 Credits/7 次，其中 Agent 会话 6.50、提示词辅助 0.90，而会话快照只有 6.50；概览显示账本 7.40 并说明含辅助 0.90，按 UTC 汇总的 7 天页脚为 6.40/6 次（不是全时段），旧页面却混用全时段与 7 天口径。用量页新卡「按用途核对 Credits」逐项显示用途、调用数、Credits、占比与快照差异，旧装饰环已移除。35 项检查全过，`completed:true`、`errors:[]`；`v4.9.0-usage-overview-desktop.png` / `v4.9.0-usage-overview-mobile.png` 是概览口径与周汇总，`v4.9.0-usage-breakdown-desktop.png` / `v4.9.0-usage-breakdown-mobile.png` 是两张真实视口的对账卡。axe 在 home 桌面/手机、usage 桌面/手机四份结果中 `violations:[]`，但 color-contrast 的 incomplete 节点未人工判定，不当通过；仅此 Chrome 两视口。`v4.9.0-usage-production-before.json` 与 `v4.9.0-usage-production-after.json` 是自有 launchd 重启前后的脱敏只读生产快照：线上账本 146 次/17.28 Credits，Agent 会话 128 次/15.21、提示词辅助 18 次/2.07，差距不是漏账；活跃会话快照合计 14.56 加已归档 0.65 等于 15.21，独立于账本合计。快照不含标题、聊天内容、凭据或 Cookie，重启前后账本未增写，只证明口径与版本发布，不把合成验收当真实付费模型质量测试。详见 [ADR-0033](../decisions/0033-usage-credit-reconciliation.md)、[验收报告](../verification/acceptance-report.md)与[图册](../verification/evidence-gallery.md)。
 

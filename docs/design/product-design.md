@@ -1,10 +1,12 @@
 # 产品设计：让 Agent 真正交付工作
 
-> 产品设计基础 **v2.2.0**，当前产品 **v4.5.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[控制台设计](./console-design.md)、[验收报告](../verification/acceptance-report.md)、[边界与路线](../history/roadmap-and-limits.md)。
+> 产品设计基础 **v2.2.0**，当前产品 **v4.10.0** · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[控制台设计](./console-design.md)、[验收报告](../verification/acceptance-report.md)、[边界与路线](../history/roadmap-and-limits.md)。
 >
 > **范围注**：第 4 节保留 v2.2.0 参考取舍的历史落点；v2.3.0 增加版本化 Skills，v2.4.0 将 Runtime、模型循环、六类工具与 Skill 文件包全部放入每会话 Docker 沙箱，真实 provider Key 仅在宿主 Model Gateway（[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)）；v2.5.0 再对齐 cloud Environment 的包、setup/startup、受信脚本 uid1001、可写容器层与 `/data` 卷，见 [ADR-0018](../decisions/0018-environment-lifecycle.md) 与[沙箱运行时架构](../architecture/sandbox-runtime.md)；v2.6.0 加入检查点续跑与性能加固，v2.7.0 以持久权威标记修正同步中断恢复并加入进程内 FIFO 有界准入（[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)）；v2.8.0 在既有 Session Composer/消息气泡与 Files 附件模型上新增端到端静态图片输入，上传预览、租户隔离、请求预算和沙箱物化（[ADR-0021](../decisions/0021-multimodal-image-input.md)）。产品页面/路由未变；产品目标、用户旅程与诚实边界仍适用，下文旧版本号不代表当前实现。
 
 > **v2.9.0 产品增量**：在有沙箱/文件投影/恢复契约之上，增加控制台“沙箱终端”，让已授权操作者直接进入自己空闲会话的容器内 uid1000 `/data` shell，查目录、跑诊断、补文件，再显式断开带回同步回执并继续让 Agent 读；它是人工运维入口而非自动工具调用，无多人共享/命令白名单/录制，不能用来声称 VM 级强隔离。产品页面仍为既有 18 路由（终端以会话内模态面板提供，非新顶层路由）；见[ADR-0022](../decisions/0022-console-sandbox-terminal.md)、[终端架构](../architecture/console-terminal.md)。
+
+> **v4.10.0 工作区协作**：`/workspace` 与 `/invite` 让受信的小团队共享一个工作区而不共享密码；owner 的邀请链接手动发送、7 天一次性可撤销，实时 membership 决定 owner/member，成员可只读名册并离开/切换自己所属工作区。移出/离开撤销本工作区会话与终端，无其他成员的受邀账号得到独立个人工作区。边界仍是两级角色、共享业务资源与费用、无资源级 ACL/成员账单/邮件投递；见 [ADR-0034](../decisions/0034-workspace-collaboration.md) 与[架构](../architecture/workspace-collaboration.md)。
 
 > **v4.0.0 独立品牌发布**：界面、API 参考、错误与文档只使用 YangCloud 自有品牌和边界，不引用外部品牌、Logo、文档外链或兼容承诺；Skills `source` 与上游失败状态字段更名，功能/页面/路由与隔离边界不变。决策见 [ADR-0024](../decisions/0024-independent-yangcloud-release.md)。
 >
@@ -57,7 +59,7 @@ YangCloud 是自主设计、独立实现的云 Agent 产品。界面、接口、
 | Home 描述 Agent 的输入框、模板与引导 | 新手需“从想做什么”进入 | 原创 9 个中文模板，查看详情→实例化→预填首任务（不自动发送） |
 | Craft Studio：创作流水线/素材/项目空间 | 垂直工作流方向有价值，但视频生成依赖额外模型/媒体管线，不属于本版通用 Agent 核心 | **未实现**；用可运行模板/产物替代；不声称支持视频生成 |
 | Label Lab：数据集、批次标注、并发阈值 | 把 Agent 打包成标注产品涉及数据上传/批任务/导出专有管线 | **未实现**；数据任务可经会话+Bash+CSV 文件手工实现，但不是专用标注台 |
-| Agentic Teams：任务看板、认领、协作团队 | 多 Agent/团队任务是很明显的后续大缺口，需真实多人/多 Agent 语义 | **未实现**；当前单用户工作区+单 Session/Agent 无多智能体编排 UI |
+| Agentic Teams：任务看板、认领、协作团队 | 多 Agent/团队任务是很明显的后续大缺口，需真实多人/多 Agent 语义 | **未实现**；v4.10 已支持多个用户共享工作区，但仍是单 Session/Agent 的交互，无多智能体任务编排 UI |
 | 账号、资源、可观测、Webhook 是企业使用基础 | 先补齐身份隔离、可观测，再考虑专用工作台 | v2.1 账号、模板、Webhook；v2.2 指标日志健康 |
 
 产品界面不使用第三方截图或品牌资产。当前已交付范围与未实现边界见 [API 与运行边界](../reference/api-boundaries.md)。
@@ -92,7 +94,7 @@ YangCloud 是自主设计、独立实现的云 Agent 产品。界面、接口、
 
 ### 6.3 明确不在本版（不要承诺）
 
-Forward API、企业空间/SAT、扩展市场/QCA Realtime；成员邀请与完整 RBAC、SSO/2FA/密码找回；多副本 HA/外部队列；gVisor；运行时计费、充值/发票/硬预算；Craft Studio/Label Lab/Agentic Teams 专用台；多智能体协作编排/Thread 完整实现；MCP 完整对外工具配置（字段存在但非完整能力）；严格 OTel 接入/告警。按影响排序见[边界与路线](../history/roadmap-and-limits.md)。
+Forward API、企业空间/SAT、扩展市场/QCA Realtime；企业级资源 RBAC、SSO/2FA/密码找回；多副本 HA/外部队列；gVisor；运行时计费、充值/发票/硬预算；Craft Studio/Label Lab/Agentic Teams 专用台；多智能体协作编排/Thread 完整实现；MCP 完整对外工具配置（字段存在但非完整能力）；严格 OTel 接入/告警。按影响排序见[边界与路线](../history/roadmap-and-limits.md)。
 
 ## 7. 验收口径与质量信号
 

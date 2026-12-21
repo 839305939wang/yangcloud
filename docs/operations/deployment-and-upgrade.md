@@ -1,5 +1,7 @@
 # 部署、备份与升级
 
+> **v4.10.0 工作区协作升级说明（2026-12-21）**：启动时 `initDb` 自动创建 `workspace_invitations` 表，不重置用户、工作区、成员、会话、用量或其他业务数据，无手工迁移；旧库仍是 owner/member 两角色，所有者可在 `/workspace` 生成链接邀请新成员。升级前照常备份 `data`，升级后核对 `/api/health` 与 `/api/health/ready` 版本和数据库/日志探针；本轮生产重启前后只做只读快照，边界见 [ADR-0034](../decisions/0034-workspace-collaboration.md) 与[验收报告](../verification/acceptance-report.md)。
+
 > **v4.7.0 登录期自启动**：本页的手工启动/进程托管说明不替代 macOS 当前用户登录后的自动恢复。交付机房主机的 Docker、本地 YangCloud 与 frpc 由 [本地登录自启动与自检](./local-autostart.md) 中的用户 LaunchAgent 顺序检查/拉起；它不是物理开机 root 服务，不重启现有 Docker 工作负载，不删卷。`node scripts/local-boot.mjs doctor --json` 是本地操作；升级/迁移后按该手册重装，[ADR-0031](../decisions/0031-local-login-bootstrap.md)记录边界。
 
 > 2026-12-20 · v4.2.0 · 加固远程入口有两条独立可选路径：**仅 tailnet 的 Tailscale Serve**（见 [ADR-0026](../decisions/0026-remote-access-tailnet.md)）与 **v4.6.0 可选公网 FRP HTTPS**（云主机 Caddy ACME、WSS+mTLS 控制、回环 frps/frpc；见 [ADR-0030](../decisions/0030-frp-public-access.md) 和[公网访问指南](../guide/public-access.md)）；两条均不新增数据库或应用依赖、默认仍仅回环；v4.1 控制台分页与 v4.0 独立品牌见各自 ADR。[配置参考](../reference/configuration.md) · [运行手册](./runbook.md) · [安全模型](../reference/security-model.md) · [系统架构](../architecture/system-overview.md) · [沙箱运行时](../architecture/sandbox-runtime.md)
@@ -19,7 +21,7 @@ v2.4.0 引入（v2.5.0 沿用）的 Model Gateway 默认绑定 `0.0.0.0` 的临�
 不提供：多副本共享 SQLite 的水平扩展、Kubernetes operator、托管数据库、高可用/自动故障切换、应用内置 TLS/ACME 终止（远程入口由外部仅 tailnet 的 Tailscale Serve 或 v4.6.0 的云主机 Caddy ACME FRP 路径终止 TLS，应用不自行签证书）。需要有可用性目标的团队在此单实例外自建进程守护、磁盘备份与反向代理。**不要用同一个数据目录并行起两个应用进程。** 数据库 WAL 与在途 turn 均是一条进程生命周期管理；FIFO 并发上限是单进程配置，不是多副本许可或跨节点调度。
 
 ```bash
-# 在项目目录（下面用 <repo> 代指，当前本机是 /Users/mac/Desktop/AI/YangCloud/yangcloud）
+# 在项目目录（下面用 <repo> 代指，当前本机 canonical 是 /Users/mac/YangCloud/yangcloud）
 cd <repo>
 pnpm install --frozen-lockfile
 pnpm run sandbox          # 首次或修改 sandbox/Dockerfile 后：构建 yangcloud-sandbox:latest
@@ -74,7 +76,7 @@ git rev-parse HEAD
 cat package.json | grep '"version"'     # 或读取 /api/health 的 version
 # 备份步骤见第 3 节；拿新代码后：
 pnpm install --frozen-lockfile
-pnpm verify                          # typecheck → 28契约+9Skill → 15 Runtime(10真实Docker+5纯) → 5多模态 → 2终端(真实Docker) → 1远程访问加固 → arch → build；当前共60，按实际版本输出为准
+pnpm verify                          # strict 类型、按版本编组的测试、真实 Docker 场景、架构守卫与前端生产构建；测试数量以实际输出为准
 pnpm docs:check                      # 文档结构；如果该版本引入
 # 重启进程管理器中的服务（旧进程退出后新进程用新环境启动）；pnpm install 后执行原生终端 helper 准备，pnpm verify 包含终端自动测
 curl -fsS http://127.0.0.1:4310/api/health

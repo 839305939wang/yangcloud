@@ -13,6 +13,7 @@ import { registerResourceListRoutes } from './resources.ts';
 import { registerSessionListRoutes } from './sessions.ts';
 import { registerPromptAssistRoutes } from './prompt-assist.ts';
 import { registerArchitectureRoutes } from './architecture.ts';
+import { registerWorkspaceRoutes } from './workspace.ts';
 
 /** Console BFF: aggregates and controls the workspace-facing product surfaces. */
 export function createConsoleRouter(): express.Router {
@@ -24,5 +25,6 @@ export function createConsoleRouter(): express.Router {
   registerResourceListRoutes(router); registerSessionListRoutes(router);
   registerPromptAssistRoutes(router);
   registerArchitectureRoutes(router);
+  registerWorkspaceRoutes(router);
   return router;
 }

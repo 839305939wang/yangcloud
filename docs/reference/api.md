@@ -247,7 +247,7 @@ Environment 与 Skills 的字段细节、哪些行为已实现以及环境脚本
 
 ## 7. 开始前必须知道的事实
 
-- **单机、工作区隔离**：服务面向本机/单实例部署，工作区隔离靠认证后的 `workspace_id`；跨工作区资源按 `404` 处理。公开 API 没有组织、成员、角色或 OAuth 委托模型。
+- **单机、工作区隔离**：服务面向本机/单实例部署，工作区隔离靠认证后的 `workspace_id`；跨工作区资源按 `404` 处理。公开 Cloud API 没有组织、成员、角色或 OAuth 委托模型；v4.10.0 的共享工作区、owner/member 角色、邀请与 Cookie 工作区切换属于同源控制台身份面，见[控制台 API](console-api.md#13-工作区协作v4100)与[安全模型](security-model.md)，不是 OAuth 委托或资源级 RBAC。
 - **执行边界**：Agent/Session 配置中有些字段只存储不执行；当前只有六个核心工具（`Bash`、`Read`、`Write`、`Edit`、`Glob`、`Grep`）经 Docker 沙箱执行，技能只读挂载；模型请求经宿主 Model Gateway 转发，代理 API Key 由宿主侧提供，不进入沙箱。详见 [Agents](./api-agents.md) 与 [边界](./api-boundaries.md)。
 - **兼容不等于可用**：`busy_mode: "steer"` 不会把消息注入运行中 turn；`user.tool_confirmation`/`user.tool_result`/`user.custom_tool_result`/`user.define_outcome` 仅存储回显；未实现的计划、审批、音频/视频/文档输入等不要写入集成假设。
 - **budget 是软上限**：它只在发起下一次模型请求前检查累计模型费用，最后一次请求可越过上限；`usage` 是按上游列表成本/目录估算的快照口径，不是支付账单，当前没有充值与结算接口。

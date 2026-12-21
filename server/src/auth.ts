@@ -11,7 +11,7 @@ const MAX_FAILURES = 5;
 const LOCK_MS = 5 * 60 * 1000;
 
 export function hashToken(token: string): string { return crypto.createHash('sha256').update(token).digest('hex'); }
-function hashPassword(password: string): string {
+export function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString('hex');
   const hash = crypto.scryptSync(password, salt, 64).toString('hex');
   return 'scrypt$' + salt + '$' + hash;
@@ -42,13 +42,18 @@ export type ConsoleSession = { auth_id: string; user_id: string; workspace_id: s
 export function resolveSession(req: { headers: { cookie?: string } }): ConsoleSession | null {
   const token = authTokenFromRequest(req);
   if (!token || token.length > 500) return null;
-  const row = get<ConsoleSession>(`SELECT a.id AS auth_id, a.user_id, a.workspace_id, COALESCE(m.role, 'member') AS role,
+  const row = get<ConsoleSession>(`SELECT a.id AS auth_id, a.user_id, a.workspace_id, m.role AS role,
     u.username, u.display_name, a.expires_at, a.created_at FROM auth_sessions a
     JOIN users u ON u.id = a.user_id LEFT JOIN workspace_members m ON m.workspace_id = a.workspace_id AND m.user_id = a.user_id
     WHERE a.token_hash = ? AND a.revoked_at IS NULL`, hashToken(token));
   if (!row) return null;
   const expiry = Date.parse(row.expires_at);
   if (!Number.isFinite(expiry) || expiry <= Date.now()) {
+    run('UPDATE auth_sessions SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL', now(), row.auth_id);
+    return null;
+  }
+  // A removed member must lose console access immediately, even if the browser still holds the old cookie.
+  if (!row.role) {
     run('UPDATE auth_sessions SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL', now(), row.auth_id);
     return null;
   }
@@ -102,7 +107,7 @@ export function authenticate(req: express.Request, res: express.Response, next: 
   } catch (e) { next(e); }
 }
 
-function createAuthSession(req: express.Request, res: express.Response, userId: string, workspaceId: string): void {
+export function createAuthSession(req: express.Request, res: express.Response, userId: string, workspaceId: string): void {
   const token = crypto.randomBytes(32).toString('base64url');
   const ts = now(); const expires = new Date(Date.now() + SESSION_DAYS * 24 * 3600 * 1000).toISOString();
   run('INSERT INTO auth_sessions (id, token_hash, user_id, workspace_id, created_at, expires_at, last_seen_at, user_agent, ip) VALUES (?,?,?,?,?,?,?,?,?)',
@@ -112,7 +117,7 @@ function createAuthSession(req: express.Request, res: express.Response, userId: 
 }
 
 function userOut(u: any): any { return { id: u.id, username: u.username, displayName: u.display_name }; }
-function sessionPayload(userId: string, workspaceId: string): any {
+export function sessionPayload(userId: string, workspaceId: string): any {
   const u = get<any>('SELECT id, username, display_name FROM users WHERE id = ?', userId);
   const workspace = get<any>('SELECT id, name FROM workspaces WHERE id = ?', workspaceId);
   return { setupRequired: false, authenticated: true, registrationEnabled: remoteAccessPosture().registrationEnabled, user: userOut(u), workspace, workspaces: workspacesFor(userId) };
@@ -130,9 +135,9 @@ function statusPayload(req: express.Request): any {
   return { setupRequired: false, authenticated: true, registrationEnabled, user: { id: s.user_id, username: s.username, displayName: s.display_name }, workspace, workspaces: workspacesFor(s.user_id) };
 }
 
-function cleanUsername(v: any): string { const s = String(v ?? '').trim(); if (!/^[A-Za-z0-9_.-]{3,32}$/.test(s)) throw new AppError(400, '用户名需为 3–32 位字母、数字、点、下划线或短横线。'); return s; }
-function cleanPassword(v: any): string { const s = String(v ?? ''); if (s.length < 8 || s.length > 200) throw new AppError(400, '密码长度需为 8–200 个字符。'); return s; }
-function cleanText(v: any, fallback: string, max: number): string { const s = String(v ?? '').trim(); return (s || fallback).slice(0, max); }
+export function cleanUsername(v: any): string { const s = String(v ?? '').trim(); if (!/^[A-Za-z0-9_.-]{3,32}$/.test(s)) throw new AppError(400, '用户名需为 3–32 位字母、数字、点、下划线或短横线。'); return s; }
+export function cleanPassword(v: any): string { const s = String(v ?? ''); if (s.length < 8 || s.length > 200) throw new AppError(400, '密码长度需为 8–200 个字符。'); return s; }
+export function cleanText(v: any, fallback: string, max: number): string { const s = String(v ?? '').trim(); return (s || fallback).slice(0, max); }
 
 export const authRouter = express.Router();
 authRouter.use((_req, res, next) => { res.setHeader('Cache-Control', 'no-store'); next(); });
@@ -188,6 +193,20 @@ authRouter.post('/login', (req, res) => {
   if (!membership) throw new AppError(403, '该账号尚未加入任何工作区。', { type: 'permission_error' });
   createAuthSession(req, res, u.id, membership.workspace_id);
   res.json(sessionPayload(u.id, membership.workspace_id));
+});
+
+authRouter.post('/switch-workspace', (req, res) => {
+  const session = resolveSession(req);
+  if (!session) throw new AppError(401, '请先登录，再切换工作区。', { type: 'authentication_error' });
+  const workspaceId = String(req.body?.workspaceId ?? '').trim();
+  if (!workspaceId) throw new AppError(400, '请选择要进入的工作区。');
+  const member = get<any>('SELECT role FROM workspace_members WHERE workspace_id = ? AND user_id = ?', workspaceId, session.user_id);
+  if (!member) throw new AppError(404, '工作区不存在，或你已不是该工作区成员。', { type: 'not_found_error', code: 'workspace_not_found' });
+  if (session.workspace_id !== workspaceId) {
+    run('UPDATE auth_sessions SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL', now(), session.auth_id);
+    createAuthSession(req, res, session.user_id, workspaceId);
+  }
+  res.json(sessionPayload(session.user_id, workspaceId));
 });
 
 authRouter.post('/logout', (req, res) => {

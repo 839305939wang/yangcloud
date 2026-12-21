@@ -1,0 +1,48 @@
+{
+  "captured_at": "2026-12-21T05:52:53.277Z",
+  "mode": "read_only production health and schema metadata; no identities, passwords or tokens",
+  "health": {
+    "status_code": 200,
+    "name": "yangcloud",
+    "version": "4.9.0",
+    "status": "ok"
+  },
+  "ready": {
+    "status_code": 200,
+    "status": "ready",
+    "checks": {
+      "database": {
+        "status": "ok",
+        "latency_ms": 0.02,
+        "detail": "SQLite SELECT 1"
+      },
+      "request_log": {
+        "status": "ok",
+        "latency_ms": 0,
+        "detail": "Structured JSONL · 14 day retention"
+      }
+    }
+  },
+  "schema": {
+    "tables": [
+      "auth_sessions",
+      "users",
+      "workspace_members",
+      "workspaces"
+    ],
+    "invitation_columns": []
+  },
+  "counts": {
+    "users": 2,
+    "workspaces": 2,
+    "workspace_members": 2,
+    "auth_sessions": 46,
+    "invitations": null,
+    "role_counts": [
+      {
+        "role": "owner",
+        "n": 2
+      }
+    ]
+  }
+}

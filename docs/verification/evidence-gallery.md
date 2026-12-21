@@ -1,12 +1,30 @@
 # 证据图库
 
-> 2026-12-21 · v4.9.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-21 · v4.10.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **156 件原始证据 = 53 PNG + 52 JPEG + 51 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **165 件原始证据 = 59 PNG + 52 JPEG + 54 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.9.0 Credits 口径统一与按用途核对：账本、快照与用途卡（当前，4 PNG + 3 JSON）
+## v4.10.0 工作区协作：邀请链接、实时角色、离开退路与多工作区切换（当前，6 PNG + 3 JSON）
+
+真实闭站自托管团队需要让第二个人加入同一个工作区，而不共享密码、不开放匿名注册。本轮新增 `/workspace` 与邀请落地页：owner 可创建 7 天有效、一次性、可撤销的成员/所有者邀请；原文只显示一次，不落日志或存储；老成员的既有角色不被接受邀请降级。实时 membership 是角色真相，仅 owner 可管理，member 可看只读名册、自助离开；最后一位 owner 不能被降级、移除或离开。移出/离开撤销该工作区登录会话和终端；无其他 membership 的账号得到完整独立个人工作区。共享的是同一工作区资源与费用，不是资源级 ACL 或按成员账单。详见 [ADR-0034](../decisions/0034-workspace-collaboration.md)、[协作架构](../architecture/workspace-collaboration.md)与[验收报告](./acceptance-report.md)。
+
+| 证据 | 实际验收与边界 |
+|---|---|
+| [隔离 live JSON](../evidence/v4.10.0-collaboration-live.json) | 临时数据目录、随机端口、闭站姿态与真实 Chrome 1440×900/390×844，No paid calls。`completed:true`、`errors:[]`、66/66 检查通过、16 次截屏；覆盖创建链接仅展示一次与原文 digest 核验、匿名预览/注册加入、已有账号显式接受、member 只读名册、切换工作区、升降角色、最后 owner 守卫、撤销/移除使旧会话失效、member 离开得到独立 personal 工作区；日志、DOM、localStorage/sessionStorage 未发现邀请原文。只保留 token 摘要，不归档一次性链接截图 |
+| [所有者名册与邀请 · 桌面 1440×900](../evidence/v4.10.0-workspace-owner-desktop.png) | owner 工作区页面真实截图：名册、角色标签、待接受邀请和所有者管理入口可见；侧栏角色文字为「所有者」，不冒充多人共享整机隔离 |
+| [创建邀请弹窗 · 桌面 1440×900](../evidence/v4.10.0-workspace-invite-modal-desktop.png) | 自绘 Select 选择成员/所有者角色、备注与作用说明；弹窗焦点、无障碍语义与布局人工查看；截图不含生成后的原文链接，原文页单独不归档 |
+| [成员只读名册 · 桌面 1440×900](../evidence/v4.10.0-workspace-member-desktop.png) | 真实 member 会话：能读成员与角色、无邀请或改角色入口，保留自助离开；侧栏显示「成员」，证明不是仅把文案叫共享而已 |
+| [成员只读名册 · 手机 390×844](../evidence/v4.10.0-workspace-member-mobile.png) | 390px 真实构建无外层溢出；成员表在可聚焦区域内横滚，文字换行，管理入口不出现在 member 视图 |
+| [匿名邀请预览 · 桌面 1440×900](../evidence/v4.10.0-invite-preview-desktop.png) | 仅凭有效片段 token 才能读到工作区名/角色/邀请人/过期时间的预览；显示注册或已注册登录入口，原文不进服务端访问日志或分享链接之外的持久存储 |
+| [匿名邀请预览 · 手机 390×844](../evidence/v4.10.0-invite-preview-mobile.png) | 实机窄屏落地页布局与标题/CTA 可读、无水平溢出；这是 Chrome 仿真视口，不伪称 iOS/Android 真机 |
+| [生产发布前只读 JSON](../evidence/v4.10.0-collaboration-production-before.json) | 2026-12-21T05:52:53Z：旧 v4.9.0 健康/就绪 200，脱敏表结构/users=2/workspaces=2/memberships=2 全 owner/sessions=46；尚无 workspace_invitations 表。无姓名密码或令牌 |
+| [生产发布后只读 JSON](../evidence/v4.10.0-collaboration-production-after.json) | 仅自有 launchd 服务重启后的健康/schema 只读快照：v4.10.0、本地与公网 health/ready 200；新 workspace_invitations 11 列存在且 0 条邀请，账号/工作区/membership/session 计数 2/2/2/46 保持，安全姿态 closed/valid。只证明迁移上线健康，协作与注册链路以隔离真实 Chrome 为准 |
+
+**边界**：8 个 axe 状态 `violations:[]`（workspace 所有者、邀请弹窗、创建后提示、member 桌面/手机、邀请预览桌面/手机、已登录接受），但 color-contrast incomplete 分别 7/1/1/7/12/22/22/23 节点，未人工判定、**不当通过**。live 的 66 项全部 pass 是脚本断言，不等同全输入证明。无 SMTP/邮件投递、SSO/MFA/找回、资源级 RBAC/跨工作区聚合管理、成员个人用量账单、邀请自动 GC；API Key 是工作区级凭据，无个人归属，移除成员不会自动吊销。完整 verify 174 项，Vite 1920 模块；旧 v4.9 的 165 与 156 原始证据属历史。
+
+## v4.9.0 Credits 口径统一与按用途核对：账本、快照与用途卡（历史，4 PNG + 3 JSON）
 
 用户实机走查发现首页「Credits 已用」为 15.21 而用量页为 17.28。只读库核对后，差距是提示词辅助独立调用 18 次/2.07 Credits 没有会话归属；它不是漏账，也不能靠改单价对齐。这轮把账本累计作为概览的 Credits 口径，在首页明示含辅助金额，按 UTC 汇总 7 天页脚只统计这 7 天，并在用量页以按用途核对取代会引起误读的装饰环。会话 usage.total_credits 仍是各会话的权威快照；旧 API totals.credits 为兼容保留快照合计，不再驱动前端已用标题。详见 [ADR-0033](../decisions/0033-usage-credit-reconciliation.md) 与[验收报告](./acceptance-report.md)。
 

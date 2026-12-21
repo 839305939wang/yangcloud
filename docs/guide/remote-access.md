@@ -29,7 +29,7 @@ tailscale status               # 确认已登录正确 tailnet、本机在线；
 
 1. **Tailnet 入网权**由 Tailscale 账号、tailnet ACL、设备登录状态和主机上的 Tailscale 控制面决定。不在 tailnet、设备被移除或 ACL 不授权，就到不了 HTTPS 入口。管理员在 Tailscale 管的是设备和网络，不是 YangCloud 的角色。
 2. **YangCloud 登录**仍要求本工作区合法用户名/密码（控制台 Cookie），或 Cloud API 的 API Key。Tailnet 不是匿名分享链接，也没有把登录页变成免密；反之，能访问入口也不代表已登录。
-3. **应用层权限**当前很薄：只有所有者/成员身份显示，没有应用 MFA、SSO、密码找回、邀请流、可配置企业 RBAC 或审计导出 UI。获得已登录设备的人通常拥有该工作区能力；手机丢失要在 Tailscale 和设备侧处置，泄露密码要按部署流程管理。登录失败按用户名 5 次锁 5 分钟只是限速，不是防钓鱼多因素。
+3. **应用层有两角色协作，不是企业身份治理**：所有者为成员签发单次邀请链接、改角色或移除，普通成员只读名单并可退出，角色按真实成员关系判定。仍没有应用 MFA、SSO、密码找回、可配置资源级 RBAC 或审计导出 UI；工作区邀请只影响 YangCloud 成员关系，不能让设备绕过 tailnet ACL。获得已登录设备的人通常拥有该工作区的会话能力；手机丢失要在 Tailscale 和设备侧处置，泄露密码要按部署流程管理。登录失败按用户名 5 次锁 5 分钟只是限速，不是防钓鱼多因素。
 
 TLS 在哪里终止要说清：**Tailscale Serve 终止 TLS 1.3 与 HTTP/2**，再经主机回环把 HTTP 发给 YangCloud。应用不申请证书、不做 ACME/证书轮换、不实现 TLS；它在 `YANGCLOUD_PUBLIC_HTTPS=1` 时只增加 HSTS 等安全响应头，在 `YANGCLOUD_COOKIE_SECURE=1` 时给会话 Cookie 加 `Secure`。安全头只有经可信 HTTPS 入口访问才应出现；不要用额外反向代理重写 Host/Origin 或过滤响应头，额外代理也不在已验收方案内。
 
@@ -126,7 +126,7 @@ node scripts/remote-access.mjs doctor --json
 期望退出 0、`ok:true`、`healthy:true`、`active:true`、`failures` 不存在；`funnel_active:false` 表示没有检测到公网 Funnel 配置。`serve` 摘要应是自有且代理到目标，没有其他 Serve 路径/端口混入。只有实际的 Funnel 配置（`AllowFunnel` 等为真）才说明公网 Funnel 启用，不要仅凭普通 `serve status --json` 出现配置就误判。后续随时可以只读运行 `status` 或 `doctor`；不要用删除数据库/重启服务作为常规健康检查。
 
 ## 5. 从手机或另一台授权设备访问
-先在手机应用商店安装 Tailscale 官方客户端，登录与你主机相同的 tailnet，并确保 VPN 已连接且该用户/设备被 tailnet ACL 允许访问这台主机；在手机浏览器打开 `enable` 给出的 `https://<MagicDNSName>/`（不要加端口 4310，不要改成 `http://`）。若公司/家庭 tailnet 要求审批设备，先完成 Tailscale 管理侧的授权；YangCloud 没有邀请链接或应用层用户管理来替代这一步。
+先在手机应用商店安装 Tailscale 官方客户端，登录与你主机相同的 tailnet，并确保 VPN 已连接且该用户/设备被 tailnet ACL 允许访问这台主机；在手机浏览器打开 `enable` 给出的 `https://<MagicDNSName>/`（不要加端口 4310，不要改成 `http://`）。若公司/家庭 tailnet 要求审批设备，先完成 Tailscale 管理侧的授权。YangCloud 的工作区邀请链接只帮助已能到达登录页的设备加入工作区，不能替代或绕过 Tailscale 设备授权。
 
 从另一台已授权设备可先做无凭据的公开探针，确认证书链正常（不要加 `-k` 或跳过证书校验）：
 ```bash
@@ -204,8 +204,8 @@ node scripts/remote-access.mjs disable
 ## 8. 安全边界与不支持的能力
 - **这条 Tailscale 路径不开放公网。** 仅 tailnet Serve；严禁 Funnel、路由器 4310 端口转发、公网 NAT/DDNS 或公共 relay。需要公网时采用 v4.6.0 自己的[公网 FRP HTTPS 入口](./public-access.md)：云主机 Caddy ACME→回环 frps→本机 frpc，WSS+mTLS 控制、不裸露 7000，不将 Tailscale Funnel 或无证书隧道当替代。Tailscale 账号、控制面、主机本地管理员本身是信任根；本方案不把它们替换成零信任平台。
 - **应用不做 TLS、不处理证书。** Tailscale 终止 TLS 1.3/HTTP2 后回环 HTTP；应用安全头/Cookie 姿态须由启动环境变量开启。不要把自签 HTTPS 或任意反向代理当作已支持替代；将来额外代理必须保留 HTTPS、正确 Host/Origin、安全头、SSE 无缓冲，当前未实现自动检测。
-- **没有应用多因素、密码找回或成员自助。** 控制台无找回密码、修改密码、MFA、邀请或管理员审批界面；注册关闭后 `/api/auth/register` 403 `registration_disabled`，登录页没有注册入口是预期。已有成员如何配置属于部署运营，不是本页发明一个 UI。登录锁定 5 次/5 分钟只降低在线猜测速度，不能阻止已入网设备访问登录页。
-- **没有细粒度 RBAC/审计报表。** 所有者/成员是展示身份；没有可配置角色矩阵、跨工作区查看、请求体审计或日志导出 UI。Tailscale ACL 控制设备/用户能否到 4310，不等于 YangCloud 内项目权限。
+- **应用仍无多因素或密码找回。** 控制台无找回密码、修改密码、MFA 或管理员审批界面。v4.10 起所有者可在 `/workspace` 生成可撤销邀请链接，受邀者从 `/invite` 注册或登录加入；公开注册关闭时 `/api/auth/register` 仍 403 `registration_disabled`，邀请注册是独立入口。登录锁定 5 次/5 分钟只降低在线猜测速度，不能阻止已入网设备访问登录页。
+- **只有两角色表格，没有细粒度 RBAC/审计报表。** v4.10 的所有者/成员是实时成员关系：所有者管理成员与邀请，普通成员使用共享工作区并只读名单；没有自定义角色矩阵、按资源 ACL、跨工作区查看、请求体审计或日志导出 UI。Tailscale ACL 控制设备/用户能否到 4310，不等于 YangCloud 内项目权限。
 - **不记录终端回放、不自动 GC 附件、不支持多节点 HA。** 远程访问只改变入口，不改变这些应用边界；远端无响应时先看服务日志和运行手册 §1，不要靠重启/删库掩盖故障。
 - **凭据只留私有环境。** 不要打印 Cookie、API Key、模型 key 或 Tailscale auth key；脚本报告不含这些。浏览器验收后退出或保留在受锁屏保护的设备上。异常迹象按运行手册停止对外入口并保留本地数据库、日志、请求 ID 证据，再登记恢复。
 

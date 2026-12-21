@@ -1,6 +1,6 @@
-# 控制台 API 参考（Console API v4.9）
+# 控制台 API 参考（Console API v4.10）
 
-> 面向自托管控制台前端、同源集成脚本与运维自动化的 HTTP 接口速查。它始终绑定**当前登录身份所在的工作区**，与公开的 Cloud API 共享数据库和领域服务，但不是另一套外部租户协议。字段与行为按 v4.9.0 源码核对（v4.9 的 `/dashboard` 与 `/usage` 在既有用量汇总中新增按用途 `by_category`：概览的 Credits 已用改读模型账本累计而非会话快照合计，旧兼容字段保留；v4.5 新增只读架构透视 `/api/console/architecture/overview`；v4.4 的离开确认与本地会话草稿为浏览器行为，不新增控制台 API；v4.3 提示词辅助为独立 Cloud API，见[提示词辅助参考](api-prompt-assist.md)）；未实现的能力不在此文档中。相关：[Cloud API 入口](api.md)、[API 约定](api-conventions.md)、[安全边界](api-boundaries.md)、[控制台设计](../design/console-design.md)。
+> 面向自托管控制台前端、同源集成脚本与运维自动化的 HTTP 接口速查。它始终绑定**当前登录身份所在的工作区**，与公开的 Cloud API 共享数据库和领域服务，但不是另一套外部租户协议。字段与行为按 v4.10.0 源码核对（v4.10 新增工作区协作：实时成员角色、邀请落地、工作区切换与成员离开/移除，见 §13；v4.9 的 `/dashboard` 与 `/usage` 在既有用量汇总中新增按用途 `by_category`：概览的 Credits 已用改读模型账本累计而非会话快照合计，旧兼容字段保留；v4.5 新增只读架构透视 `/api/console/architecture/overview`；v4.4 的离开确认与本地会话草稿为浏览器行为，不新增控制台 API；v4.3 提示词辅助为独立 Cloud API，见[提示词辅助参考](api-prompt-assist.md)）；未实现的能力不在此文档中。相关：[Cloud API 入口](api.md)、[API 约定](api-conventions.md)、[安全边界](api-boundaries.md)、[控制台设计](../design/console-design.md)。
 
 ## 1. 适用范围与选择建议
 
@@ -261,3 +261,26 @@ curl -sS -b cookies.txt "$BASE/api/console/architecture/overview?window=300"
 - 用 HTTP 状态判断类别，再读统一信封里的 `error.type`、`error.message`、可选 `error.code`；`request_id` 用于在可观测性页面定位。不要解析中文提示文本写业务分支。
 - 列表分页中，`400` 是参数不合法；合法越界页是成功但空 `data`。单资源操作（如读取某记忆库条目）不受本工作区所有权时按 `404` 处理，不返回其他租户的存在信息。
 - 长期脚本优先用逐资源分页或公开 Cloud API；内部聚合字段升级时不要依赖未文档化字段。发布前的真实回归见[验收报告](../verification/acceptance-report.md)；接口整体范围见 [API 边界](api-boundaries.md)。
+
+## 13. 工作区协作（v4.10.0）
+
+本节路由位于 `/api/console/workspace`，认证与工作区绑定沿用 §2；**管理写仅限属于当前工作区的同源浏览器登录会话，且实时角色必须是 `owner`**。工作区级 API Key 不能管理成员/邀请；role 在请求时即时判断，不靠会话快照。合作权限/邀请落地页详见[工作区协作架构](../architecture/workspace-collaboration.md)与[安全模型](../reference/security-model.md)。
+
+| 方法与路径 | 权限 | 请求/响应要点 |
+| --- | --- | --- |
+| `GET /workspace/members?page&page_size` | 任何在册成员 | `{data:[{user_id,username,display_name,role,created_at,is_self}],pagination}`，默认每页 10、最大 30，owner 在前。member 可读名册，但 UI 不显示邀请/角色/移除入口 |
+| `PATCH /workspace/members/:userId` | owner 会话 | body `{role:"member"\|"owner"}`；返回 `{member}`。最后一位 owner 降级返回 409 `conflict_error` / `last_owner`；非本工作区或不存在为 404 `workspace_member_not_found` |
+| `DELETE /workspace/members/:userId` | owner 会话 | 返回 `{removed:true,user_id,revoked_sessions,closed_terminals,created_workspace}`。移出会撤销该用户在本工作区的所有会话、关闭其活动终端；对方若无任何 membership，自动获得独立个人 owner 工作区。不能删除自己（400 `cannot_remove_self`），不能移除最后 owner（409 `last_owner`）。API Key 是工作区级凭据，不会随移除自动吊销 |
+| `POST /workspace/leave` | 任何成员会话 | 离开当前工作区，返回 `{left:true,created_workspace,closed_terminals}` 加新的 `sessionPayload` 并轮换 Cookie；若没有其他 membership 则创建个人 owner 工作区，否则进入其最早 membership。最后 owner 不能离开（409 `last_owner`）；离开会撤销当前会话并关闭本工作区活动终端 |
+| `GET /workspace/invitations?page&page_size` | owner 会话 | `{data:[publicInvitation],pagination}`，默认 10、最大 30。每项含 id、role、note、status(`pending\|accepted\|revoked\|expired`)、created_at/expires_at、accepted_at/revoked_at、workspace、invited_by，accepted 时 accepted_by；**绝不包含 token 原文或哈希** |
+| `POST /workspace/invitations` | owner 会话 | body `{role?:"member"\|"owner",note?}`，role 默认 member、note 去首尾空白后最多 120 字符；创建 7 天有效邀请，201 `{invitation,token,expires_at}`。`token` 原文只在这一个创建响应出现；库内只保存 SHA-256，链接为 `/invite#<token>`；不发邮件 |
+| `POST /workspace/invitations/:id/revoke` | owner 会话 | 返回 `{invitation}`；待接受邀请改为 revoked，重复撤销（已 revoked）幂等；已接受 409 `invitation_already_accepted`、已过期 409 `invitation_already_expired`；未知或跨工作区 404 `invitation_not_found` |
+
+公开邀请落地路由在 `/api/auth`（`no-store`，不要求额外以 API Key 调用）：
+
+- `POST /api/auth/invitations/preview {token}`：匿名预览仍待接受的有效邀请；无效 404 `invitation_invalid`，过期/已接受/已撤销 410 `invitation_expired` / `invitation_accepted` / `invitation_revoked`。
+- `POST /api/auth/invitations/accept {token}`：需已有登录 Cookie（否则 401）；加入邀请工作区并轮换 Cookie，已是成员则保留原有角色、不重复插入。响应包含 `{invitation:{accepted:true,already_member,workspace_id,role},...sessionPayload}`。
+- `POST /api/auth/invitations/register {token,username,password,displayName?}`：匿名注册并加入邀请工作区，响应同上且 `already_member:false`。只有有效、待接受且未消耗的邀请才可在公开注册关闭时创建账号；重名 409 `username_taken` 不消耗邀请。
+- `POST /api/auth/switch-workspace {workspaceId}`：详 §3 的表与[API 约定](api-conventions.md)。切换只允许自己的 membership；成功时撤销旧会话、发新 Cookie，失败不改会话。
+
+协作功能不改变公开 Cloud API 的资源契约；转移工作区后使用新 Cookie 才可读取该工作区的 Console 资源。邀请的 token 仅通过 URL 片段由前端解析，不放进查询串或日志；不要归档原始邀请链接或其截图。

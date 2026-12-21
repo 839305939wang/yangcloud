@@ -1,5 +1,7 @@
 # 安全模型
 
+> **v4.10.0 工作区协作补充**：登录 Cookie 绑定一个工作区与用户；`resolveSession` 每次从实时 `workspace_members` 读取角色，没有 membership 就撤销该会话，不再默认 `member`。owner 可创建 7 天有效、一次性、可撤销、只存 SHA-256 的邀请（原文只在 URL 片段与创建响应显示一次），调整角色、移除成员；member 只读名册并可离开。不能降级/移除/让最后一位 owner 离开，移出或离开会撤销该成员在本工作区的登录会话并关闭其终端；零 membership 的账号得到独立个人工作区。切换工作区会换新 Cookie 并撤销旧会话。管理写入要求同源的控制台登录会话，工作区级 API Key 不能管理成员或邀请，也不因成员被移除而自动吊销。**这是 owner/member 工作区级授权，不是资源级 RBAC、企业身份治理或匿名共享。**
+>
 > **v4.7.0 登录期补充**：macOS 当前用户图形登录期的 Docker/本地 YangCloud/FRP 自我恢复与只读 doctor 见 [本地登录自启动与自检](../operations/local-autostart.md) 和 [ADR-0031](../decisions/0031-local-login-bootstrap.md)。它只启动自有标签/同用户服务并检查本地/公网健康及 hardening，不扩权到 root 持久守护、不停止 Docker、不绕过 TCC/SIP；运行工程迁到非受保护 canonical `~/YangCloud/yangcloud`，原桌面路径仅符号链接。这不是新网络入口、MFA/WAF 或安全审计，公网暴露责任和秘钥仍沿 v4.6.0 的 Caddy/frps 路径。
 
 > 2026-12-20 · **v4.6.0 补充** · 相关：v4.6.0 可选公网 FRP HTTPS 入口由云主机 Caddy 公共 ACME TLS→回环 frps→frpc 隧道回环加固应用，控制经 WSS443 与私有客户端证书，CLI 只管理本机自有 LaunchAgent；[ADR-0030](../decisions/0030-frp-public-access.md) / [公网访问指南](../guide/public-access.md) 说明暴露面与运维责任，不改变 API/DB/沙箱/Gateway/终端信任边界，也无新增应用级 MFA/WAF/限速/HA。v4.2 仅 tailnet 的 Tailscale Serve 路径与加固启动见 [ADR-0026](../decisions/0026-remote-access-tailnet.md)。执行位置仍以 [ADR-0017](../decisions/0017-sandbox-centered-runtime.md) 起各架构 ADR 为准。[沙箱运行时架构](../architecture/sandbox-runtime.md) · [ADR-0017](../decisions/0017-sandbox-centered-runtime.md) ·[文档中心](../README.md) · [API 参考](./api.md) · [配置参考](./configuration.md) · [系统可观测](../architecture/observability.md) · [系统架构](../architecture/data-model.md) · [运行手册](../operations/runbook.md)
@@ -22,9 +24,9 @@ v2.9.0 的终端是面向**已登录且拥有对应会话/工作区**的受控�
 
 ## 1.2 v4.2.0 加固远程入口边界
 
-远程交付形态是**同一 tailnet 内、由 Tailscale Serve 终止 HTTPS 的已认证访问**：本机应用仍只回环监听 4310；Tailscale 将 `https://macmac-mini.tail3ee325.ts.net/` 代理至回环。设备身份、入网、ACL、TLS1.3/HTTP2 与证书由 Tailscale 负责，应用信任回环代理传来的 Host/Origin；不是应用内置 TLS 或自管 CA/ACME，也不是 Tailscale 身份直接映射到应用账号。应用层仍要求 YangCloud 用户名密码或 API Key，当前无 SSO/MFA、密码找回、邀请/RBAC、全局限速或账号审计导出。
+远程交付形态是**同一 tailnet 内、由 Tailscale Serve 终止 HTTPS 的已认证访问**：本机应用仍只回环监听 4310；Tailscale 将 `https://macmac-mini.tail3ee325.ts.net/` 代理至回环。设备身份、入网、ACL、TLS1.3/HTTP2 与证书由 Tailscale 负责，应用信任回环代理传来的 Host/Origin；不是应用内置 TLS 或自管 CA/ACME，也不是 Tailscale 身份直接映射到应用账号。应用层仍要求 YangCloud 用户名密码或 API Key，当前无 SSO/MFA、密码找回、全局限速或账号审计导出；v4.10.0 的邀请与 owner/member 仅到工作区级，不是细粒度资源 RBAC。
 
-`pnpm start:remote` 设置 `YANGCLOUD_REGISTRATION=closed YANGCLOUD_COOKIE_SECURE=1 YANGCLOUD_PUBLIC_HTTPS=1`。注册仅 `open|closed`（大小写/首尾空白归一化），非法值在健康摘要标 `registration:invalid/valid:false` 并失败关闭（`registration_enabled:false`）；不静默回退 open。关闭后 `/api/auth/status` 返回 `registrationEnabled:false`、前端不显示注册 CTA、`POST /api/auth/register` 返回 `403 permission_error/registration_disabled`；已有账号仍可登录。首次空库 Setup 仍只允许本地回环完成。Secure Cookie 使 `yc_session` 仅在 HTTPS 传回，HSTS 仅在显式可信 HTTPS 姿态返回 `max-age=15552000`；CSP、`frame-ancestors none`、X-Frame DENY、nosniff、referrer policy 和同源写 Origin 门保留。健康/登录只暴露非秘密姿态摘要。
+`pnpm start:remote` 设置 `YANGCLOUD_REGISTRATION=closed YANGCLOUD_COOKIE_SECURE=1 YANGCLOUD_PUBLIC_HTTPS=1`。注册仅 `open|closed`（大小写/首尾空白归一化），非法值在健康摘要标 `registration:invalid/valid:false` 并失败关闭（`registration_enabled:false`）；不静默回退 open。关闭后 `/api/auth/status` 返回 `registrationEnabled:false`、前端不显示注册 CTA、直接 `POST /api/auth/register` 返回 `403 permission_error/registration_disabled`；已有账号仍可登录。`/api/auth/invitations/*` 是另一个显式入口：有效邀请可被匿名预览（只返回工作区名/角色/邀请人摘要），新用户名可凭邀请创建账号并加入，已有账号须先有会话再显式接受；无效/过期/已撤销/已接受 token 失败关闭。邀请不会开放匿名普通注册，也不绕过入口层访问控制。首次空库 Setup 仍只允许本地回环完成。Secure Cookie 使 `yc_session` 仅在 HTTPS 传回，HSTS 仅在显式可信 HTTPS 姿态返回 `max-age=15552000`；CSP、`frame-ancestors none`、X-Frame DENY、nosniff、referrer policy 和同源写 Origin 门保留。健康/登录只暴露非秘密姿态摘要。
 
 **Tailscale 路径不启用公网 Funnel、路由器端口转发或公共隧道**：该路径依赖 tailnet 身份边界。v4.6.0 另有文档化的可选公网 FRP HTTPS 路径（Caddy ACME→回环 frps→frpc→回环应用，WSS+mTLS 控制，不开放 7000，不直接映射 4310）；它会把登录面暴露给互联网且无应用级 MFA/WAF/HA，仍由 `start:remote` 关闭注册与启用 Secure Cookie/HSTS，管理员须按指南限速、补丁、监控、备份并撤销。`scripts/remote-access.mjs enable|doctor|disable` 只识别/操作精确自有目标 `http://127.0.0.1:4310`；存在其他 Serve 配置、Funnel 或异常姿态时拒绝接管，停用仅在映射属于自身且未启 Funnel 时 reset。经 HTTPS origin 的探测不做证书校验绕过；验收机系统代理对精确域名加了本机 Ethernet 服务 bypass，不能外推为所有客户端网络自动可用。
 
@@ -42,13 +44,13 @@ v2.9.0 的终端是面向**已登录且拥有对应会话/工作区**的受控�
 | Webhook secret `whsec_…` | service + 接收端 | DB 中保存用于 HMAC；UI 可显示前缀/复制 | 用 HMAC-SHA256 Standard Webhooks v1；需要访问 DB 权限即能签名；不是面向终端用户的密码 |
 | 终端租约/审计（v2.9） | 宿主 terminal-service | 内存 PTY/租约 + SQLite `terminal_sessions`（仅元数据/字节计数） | 用同源 cookie 授权、不单独发新密钥/不写输入输出；终端进程是 uid1000，不能读可信 Runtime 或 provider key |
 
-**会话生命周期**：空库首次 Setup 建立一个 owner 与命名 workspace；之后 `/api/auth/register` 会开一个全新的 workspace 与 owner（不是加入现有 workspace）。登录选择该 user 最早的 membership；当前只有一个活动 workspace 上下文，没有完整的工作区切换器、邀请、团队角色管理。Session 有有效期与 `revoked_at`，退出撤销当前 token 并清 cookie；改密/找回、邮箱验证/MFA/SSO 未实现。登录失败按**用户名小写键**在 5 分钟内累计 5 次后返回 `429 login_locked`；它可以阻止该用户名的继续尝试，也意味着恶意者可故意锁定一个已知用户名，公网必须加网关限速。
+**会话生命周期**：空库首次 Setup 建立一个 owner 与命名 workspace；公开 `/api/auth/register` 仍创建新 workspace 与 owner，只有有效邀请才能加入已有 workspace。每条 Cookie 会话只绑定一个活动 workspace 与用户；`/api/auth/switch-workspace` 只允许切到自己在册的工作区，成功后发新 token 并撤销旧会话，失败不切。实时 membership 是角色真相，缺 membership 的 Cookie 会话被撤销；最后 owner 不可被降级、移除或离开。被移除或会员离开时该工作区所有该用户会话撤销、终端租约被关闭；无其他 membership 的账号得到新的完整个人 owner 工作区，避免受邀加入者退出即锁死。Session 有有效期与 `revoked_at`，退出撤销当前 token 并清 cookie；改密/找回、邮箱验证/MFA/SSO 未实现。登录失败按**用户名小写键**在 5 分钟内累计 5 次后返回 `429 login_locked`；它可以阻止该用户名的继续尝试，也意味着恶意者可故意锁定一个已知用户名，公网必须加网关限速。
 
 Cookie 的 `SameSite=Lax` 降低跨站请求伪造面；另有一个写请求门：**带了非同源 Origin 的写请求 403 `permission_error`**（连同源都不匹配时）。非浏览器客户端没有 Origin 时不构造此校验依赖，仍要有效凭据。v4.2 关闭注册时登录页只保留已有账号入口，注册请求仍由服务端拒绝而非仅前端隐藏；日志/健康不公开用户列表或密钥。API 响应设 `Cache-Control: no-store`、CSP、禁止 frame、nosniff、无 referrer、permissions-policy，并关闭 x-powered-by；认证和错误响应带 request ID。CSP 为静态页面部署，不只用于 API。
 
 ## 3. 租户隔离如何执行
 
-1. 请求经 `authenticate` 后，从 Cookie session 或 API key 行得到 `workspace_id`、`user_id`、`role`/`auth`，放入 Node `AsyncLocalStorage` 的 RequestContext；每个数据库访问用 `currentWorkspaceId()` 绑定参数。
+1. 请求经 `authenticate` 后，从 Cookie session 或 API key 行得到 `workspace_id`、`user_id`、实时 membership role/`auth`，放入 Node `AsyncLocalStorage` 的 RequestContext；每个数据库访问用 `currentWorkspaceId()` 绑定参数。
 2. workspace-scoped 列表 SQL 显式 `WHERE workspace_id = ?`；按 ID 的读取/修改先通过带本租户条件的查询，再存在性判断。访问其它租户的 Session/Agent/事件/文件/记忆/模板实例，统一呈现 **404**（不告诉对方 ID 存在）。
 3. 事件 appended 和 usage ledger 留 `workspace_id`；观测的 `/api/console/observability/logs` 只返回归属当前 workspace 的条目。匿名请求（如错误的 login）没有 workspace 归属，不会在别人的日志列表显示。所有聚合（dashboard、usage、observability overview）同样以当前 workspace 聚合。
 4. 写请求在创建资源时，环境等依赖也查询当前 workspace，不能拿别人 workspace 的 `environment_id` 曲线创建自己的 Session。契约测试有“第二 owner 的隔离工作区”场景：自有资源互不可见，跨租户读/改/文件/事件 404，usage/dashboard 只统计自己的数据。
@@ -77,7 +79,7 @@ Cookie 的 `SameSite=Lax` 降低跨站请求伪造面；另有一个写请求门
 | 公网裸露 4310 | 默认仅 loopback；远程交付可用 tailnet-only Tailscale Serve（无 Funnel）或 v4.6.0 可选 Caddy ACME→回环 frps→frpc HTTPS（控制 WSS+mTLS、CLI 只管理自有 LaunchAgent） | 不直接暴露 4310，不启用公网 Funnel；公网路径按 ADR-0030 限制注册、启用 Secure Cookie/HSTS，另做入口限速、监控与访问评审 |
 | v4.2 远程入口依赖 Tailscale 与管理员配置 | `start:remote` 环境级关闭公开注册、Secure Cookie/HSTS，非法姿态失败关闭；CLI 拒绝接管其他 Serve/Funnel | 设备入网/ACL、Tailscale 控制面与系统管理员是信任域；无应用级 MFA/SSO/RBAC/HA/自动代理检测，不是公网匿名门户 |
 | 用户名可被故意锁定、无通用速率配额 | 5 次锁 5 分钟，递增计数 | 网关限流/告警；改按账户+IP 组合；认证加固待做 |
-| 无完整 RBAC/邀请、不能自助改密/找回 | 当前 owner/成员角色模型简单 | 正式多人营运前补齐身份生命周期、审计与 2FA |
+| 仅 owner/member 两级协作，不能自助改密/找回 | 邀请为一次性 7 天、单机手动分享；共享工作区资源与费用；无资源级 ACL、按成员账单、SSO/MFA、邮件或邀请自动 GC | 面向正式企业前补齐细粒度权限与身份生命周期、审计导出、2FA/SSO 与成员凭据回收；API Key 不随成员移除自动吊销 |
 | Docker 共享内核、daemon 特权；容器 Runtime 可信 root | 每会话容器、tmpfs 临时区、受限 caps、工具 uid1000 清 env、取消/墙钟清扫；**v2.5 根文件系统可写以支持 Environment 装包，环境脚本/daemon 用 uid1001**；**不是恶意 root 隔离** | 面向不可信客户时用 gVisor/微虚机/专用宿主、容器出站策略与更强 daemon 隔离；不要把 Gateway 端口暴露公网；只让受信管理员编辑 Environment 脚本 |
 | 默认 bridge 网络允许容器出站；离线环境无法连 Gateway | 工具清宿主凭证/Gateway capability，模型能力仅短期；网络规格由 Environment | 生产需外部网络策略/防火墙；离线模型需另行本地推理网关布置，当前未交付 |
 | API Key/Webhook secret 在本地 SQLite | 文件系统权限、短期/撤销；hash 存 cookie/key | 全盘加密、外部 KMS/Secret Manager；备份加密 |

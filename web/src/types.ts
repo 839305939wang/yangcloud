@@ -83,3 +83,18 @@ export type ScenarioTemplate = {
 export type ApiEvent = { id: string; type: string; processed_at?: string; [k: string]: any };
 export type PageInfo = { page: number; page_size: number; total: number; total_pages: number; has_previous: boolean; has_next: boolean; complete?: boolean };
 export type PageResponse<T> = { data: T[]; pagination: PageInfo };
+
+export type WorkspaceRole = 'owner' | 'member';
+export type WorkspaceMember = { user_id: string; username: string; display_name: string; role: WorkspaceRole; created_at: string; is_self: boolean };
+export type InvitationStatus = 'pending' | 'accepted' | 'revoked' | 'expired';
+export type WorkspaceInvitation = {
+  id: string; role: WorkspaceRole; note: string; status: InvitationStatus; created_at: string; expires_at: string;
+  accepted_at: string | null; revoked_at: string | null;
+  workspace: { id: string; name: string };
+  invited_by: { id: string; username: string; displayName: string };
+  accepted_by: { id: string; username: string; displayName: string } | null;
+};
+export type InvitationCreateResult = { invitation: WorkspaceInvitation; token: string; expires_at: string };
+export type InvitationAcceptResult = AuthStatus & { invitation: { accepted: true; already_member: boolean; workspace_id: string; role: WorkspaceRole } };
+export type MemberRemovalResult = { removed: true; user_id: string; revoked_sessions: number; closed_terminals: number; created_workspace: boolean };
+export type LeaveWorkspaceResult = AuthStatus & { left: true; created_workspace: boolean; closed_terminals: number };

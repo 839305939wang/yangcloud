@@ -59,14 +59,15 @@ for (const [file, deps] of byFile) {
     }
   }
 }
-// Rule 2: shell modules stay generic; pages are wired only in the route registry and the auth bootstrap.
+// Rule 2: shell modules stay generic; pages are wired only in the route registry and the two unauthenticated entry pages (account setup/login and invitation onboarding).
 for (const [file, deps] of byFile) {
   const name = rel(file);
   if (name.startsWith('web/src/layout/')) {
     for (const dep of deps) if (/\/pages\//.test(rel(dep))) errors.push('Layout imports page: ' + name + ' -> ' + rel(dep));
   }
   if (name === 'web/src/App.tsx') {
-    for (const dep of deps) if (/\/pages\//.test(rel(dep)) && !rel(dep).endsWith('/pages/AuthPage.tsx')) errors.push('App shell imports a page outside the route registry: ' + rel(dep));
+    const authEntries = ['/pages/AuthPage.tsx', '/pages/InvitationPage.tsx'];
+    for (const dep of deps) if (/\/pages\//.test(rel(dep)) && !authEntries.some(entry => rel(dep).endsWith(entry))) errors.push('App shell imports a page outside the route registry: ' + rel(dep));
   }
 }
 // Rule 3: SessionDetail is a composition layer. API and streaming concerns belong to its controller hook.

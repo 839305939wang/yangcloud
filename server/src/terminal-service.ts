@@ -113,6 +113,10 @@ function hasActiveTurn(sessionId: string): boolean {
 /** Atomically validates ownership/idleness/capacity and creates a 'starting' lease before any await. */
 function acquireTerminalLease(principal: ConsoleSession, sessionId: string, cols: number, rows: number): string {
   return tx(() => {
+    // Recheck inside the transaction and after any lifecycle-lock wait: a member removed while
+    // this upgrade was pending must not acquire a new terminal lease with their old cookie.
+    const membership = get<any>('SELECT role FROM workspace_members WHERE workspace_id = ? AND user_id = ?', principal.workspace_id, principal.user_id);
+    if (!membership) throw new AppError(403, '你已不是该工作区成员，无法打开控制台终端。', { type: 'permission_error', code: 'workspace_membership_revoked' });
     const s = get<any>('SELECT id, workspace_id, status, archived_at, deleted_at, workspace_authoritative_at FROM sessions WHERE id = ?', sessionId);
     if (!s || s.deleted_at || s.workspace_id !== principal.workspace_id) throw new AppError(404, 'Session 不存在。', { code: 'session_not_found' });
     if (s.archived_at) throw new AppError(409, '已归档的 Session 不能打开控制台终端。', { code: 'session_archived' });
@@ -200,6 +204,8 @@ class TerminalConnection {
     }, WS_HEARTBEAT_MS); this.heartbeatTimer.unref();
     this.flushTimer = setInterval(() => { if (this.state === 'active') this.flushCounters(); }, AUDIT_FLUSH_MS); this.flushTimer.unref();
   }
+
+  belongsTo(workspaceId: string, userId: string): boolean { return this.principal.workspace_id === workspaceId && this.principal.user_id === userId; }
 
   start(): void { void this.run(); }
 
@@ -430,6 +436,12 @@ class TerminalConnection {
 }
 
 const terminalConnections = new Map<string, TerminalConnection>();
+/** Owner removal/self-leave closes every live terminal this account holds in that workspace. */
+export async function revokeMemberTerminals(workspaceId: string, userId: string): Promise<number> {
+  const targets = Array.from(terminalConnections.values()).filter(c => c.belongsTo(workspaceId, userId));
+  await Promise.allSettled(targets.map(c => c.shutdown('membership_revoked', { code: 4003, errorCode: 'membership_revoked', errorMessage: '你已不再是该工作区成员，终端连接已关闭。' })));
+  return targets.length;
+}
 let attachedServer: http.Server | null = null; let wss: WebSocketServer | null = null; let acceptingTerminals = true;
 let upgradeListener: ((req: any, socket: Duplex, head: Buffer) => void) | null = null;
 

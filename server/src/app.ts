@@ -6,6 +6,7 @@ import { now, AppError } from './util.ts';
 import { err } from './http.ts';
 import { SkillPackageError } from './skill-package.ts';
 import { authRouter, telemetryPrincipalForRequest } from './auth.ts';
+import { registerInvitationAuthRoutes } from './invitations.ts';
 import { createCloudRouter } from './routes/cloud/index.ts';
 import { createConsoleRouter } from './routes/console/index.ts';
 import { initRequestLogging, requestLoggingMiddleware } from './telemetry/request-log.ts';
@@ -48,6 +49,7 @@ export function createApp(): express.Express {
   });
   app.get('/api/health/live', (_req, res) => { res.json({ ok: true, status: 'live', time: now() }); });
   app.get('/api/health/ready', (_req, res) => { const snapshot = readinessSnapshot(); res.status(snapshot.ok ? 200 : 503).json(snapshot); });
+  registerInvitationAuthRoutes(authRouter);
   app.use('/api/auth', authRouter);
   app.use('/api/v1/cloud', createCloudRouter());
   app.use('/api/console', createConsoleRouter());

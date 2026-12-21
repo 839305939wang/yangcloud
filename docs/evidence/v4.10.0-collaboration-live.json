@@ -1,0 +1,1023 @@
+{
+  "startedAt": "2026-12-21T05:43:32.174Z",
+  "config": {
+    "isolated": true,
+    "browser": "headless Chrome CDP",
+    "viewports": [
+      "1440x900",
+      "390x844"
+    ],
+    "registration": "closed",
+    "paidCalls": 0
+  },
+  "checks": {
+    "version410": {
+      "pass": true,
+      "detail": {
+        "ok": true,
+        "status": "ready",
+        "name": "yangcloud",
+        "version": "4.10.0",
+        "time": "2026-12-21T05:43:32.501Z",
+        "checks": {
+          "database": {
+            "status": "ok",
+            "latency_ms": 0.02,
+            "detail": "SQLite SELECT 1"
+          },
+          "request_log": {
+            "status": "ok",
+            "latency_ms": 0,
+            "detail": "Structured JSONL · 14 day retention"
+          }
+        }
+      }
+    },
+    "setup": {
+      "pass": true,
+      "detail": 200
+    },
+    "bootstrap": {
+      "pass": true
+    },
+    "owner.workspace": {
+      "pass": true,
+      "detail": "CURRENT WORKSPACE\n协作验收工作区\n\n你以所有者的身份使用此工作区。\n\n所有者"
+    },
+    "owner.initialRoster": {
+      "pass": true,
+      "detail": {
+        "rows": [
+          "协\n协作验收所有者\n这是你\n\tcollab_owner\t\n所有者\n\t2026/12/21 13:43\t\n当前账号"
+        ],
+        "roleText": "所有者"
+      }
+    },
+    "owner.inviteEmpty": {
+      "pass": true
+    },
+    "owner.noNativeSelect": {
+      "pass": true
+    },
+    "sidebarVersion410": {
+      "pass": true,
+      "detail": "服务运行正常\nv4.10\nAPI 参考与开发者文档"
+    },
+    "ownerInitialLayout.noOverflow": {
+      "pass": true,
+      "detail": {
+        "innerWidth": 1440,
+        "docWidth": 1440,
+        "hscroll": false,
+        "bad": []
+      }
+    },
+    "owner.sidebarRoleLabel": {
+      "pass": true
+    },
+    "inviteModal.roleDefault": {
+      "pass": true
+    },
+    "inviteModal.selectAria": {
+      "pass": true,
+      "detail": {
+        "expanded": "true",
+        "controls": "_r_d_-list",
+        "listExists": true,
+        "options": [
+          "成员\n使用工作区内的智能体、会话、环境、文件和模型。",
+          "所有者\n拥有成员的全部能力，并可邀请成员、调整角色与管理成员。"
+        ],
+        "menuText": "成员\n使用工作区内的智能体、会话、环境、文件和模型。\n所有者\n拥有成员的全部能力，并可邀请成员、调整角色与管理成员。"
+      }
+    },
+    "inviteModal.menuClosed": {
+      "pass": true
+    },
+    "axe.workspace.inviteModal.desktop": {
+      "pass": true,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1,
+          "targets": [
+            [
+              ".notice > span"
+            ]
+          ]
+        }
+      ],
+      "passes": 31,
+      "inapplicable": 58
+    },
+    "inviteLink.shownOnce": {
+      "pass": true,
+      "detail": {
+        "path": "/invite",
+        "tokenDigest": "1e10bc5f9b22"
+      }
+    },
+    "axe.workspace.inviteCreated.desktop": {
+      "pass": true,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1,
+          "targets": [
+            [
+              ".token-save-hint > span"
+            ]
+          ]
+        }
+      ],
+      "passes": 28,
+      "inapplicable": 61
+    },
+    "invite.row": {
+      "pass": true,
+      "detail": "设计组 · 小林\n由 协作验收所有者 创建\n\t成员\t等待接受\t2026/12/21 13:43\t2026/12/28 13:43\t撤销"
+    },
+    "invite.notStored": {
+      "pass": true
+    },
+    "axe.workspace.owner.desktop": {
+      "pass": true,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 7,
+          "targets": [
+            [
+              ".sidebar-workspace > .workspace-avatar"
+            ],
+            [
+              ".workspace-current-copy > .eyebrow"
+            ],
+            [
+              ".workspace-current-copy > h2"
+            ]
+          ]
+        }
+      ],
+      "passes": 40,
+      "inapplicable": 49
+    },
+    "invitePreview.copy": {
+      "pass": true,
+      "detail": {
+        "text": "YangCloud\nCLOUD AGENTS\n工作区邀请\n你收到了一份团队邀请\n协作验收所有者 邀请你加入\n协\n协作验收工作区\n\n在这个工作区，你将与团队共享智能体、会话、文件与云端算力，从同一个上下文继续推进工作。\n\n加入后的角色\n成员\n邀请人\n协作验收所有者\n@collab_owner\n链接有效期至\n2026/12/28 13:43\n邀请人的备注\n“设计组 · 小林”\n一次接受即失效\n7 天内有效\n可随时撤销\nJOIN THE WORKSPACE\n创建账号并接受邀请\n我没有账号\n我已注册\n\n这个邀请链接可直接用于创建账号。新账号只会加入邀请指向的工作区；创建后无需再找所有者手动添加。\n\n用户名\n3–32 位字母、数字、点、下划线或短横线；创建后不能修改。\n显示名称 可选\n密码\n请使用 8–200 个字符，不要与其他网站共用密码。\n确认密码\n建立账号并接受邀请\n\n注册成功后即加入这份邀请的工作区。邀请链接只可接受一次，关闭此页面不会丢失它。\n\nYangCloud · 自托管云智能体工作台\n一次只接受一份邀请，账号可以在多个工作区之间切换",
+        "title": "协作验收所有者 邀请你加入",
+        "roleText": "加入后的角色\n成员\n邀请人\n协作验收所有者\n@collab_owner\n链接有效期至\n2026/12/28 13:43",
+        "note": "邀请人的备注\n“设计组 · 小林”",
+        "action": "创建账号并接受邀请",
+        "hasAppSidebar": false,
+        "modeButtons": [
+          {
+            "t": "我没有账号",
+            "pressed": "true"
+          },
+          {
+            "t": "我已注册",
+            "pressed": "false"
+          }
+        ],
+        "authInputs": [
+          {
+            "id": "invite-username",
+            "type": "text",
+            "autocomplete": "username"
+          },
+          {
+            "id": "invite-display-name",
+            "type": "text",
+            "autocomplete": "name"
+          },
+          {
+            "id": "invite-password",
+            "type": "password",
+            "autocomplete": "new-password"
+          },
+          {
+            "id": "invite-confirm-password",
+            "type": "password",
+            "autocomplete": "new-password"
+          }
+        ],
+        "rawTokenVisible": false
+      }
+    },
+    "invitePreview.anonymousRegister": {
+      "pass": true,
+      "detail": {
+        "action": "创建账号并接受邀请",
+        "modeButtons": [
+          {
+            "t": "我没有账号",
+            "pressed": "true"
+          },
+          {
+            "t": "我已注册",
+            "pressed": "false"
+          }
+        ]
+      }
+    },
+    "invitePreview.tokenHidden": {
+      "pass": true
+    },
+    "invitePreviewDesktopLayout.noOverflow": {
+      "pass": true,
+      "detail": {
+        "innerWidth": 1440,
+        "docWidth": 1440,
+        "hscroll": false,
+        "bad": []
+      }
+    },
+    "axe.invite.preview.desktop": {
+      "pass": true,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 22,
+          "targets": [
+            [
+              "span > b"
+            ],
+            [
+              "span > small"
+            ],
+            [
+              ".invite-header-badge"
+            ]
+          ]
+        }
+      ],
+      "passes": 36,
+      "inapplicable": 53
+    },
+    "invitePreviewMobileLayout.noOverflow": {
+      "pass": true,
+      "detail": {
+        "innerWidth": 390,
+        "docWidth": 390,
+        "hscroll": false,
+        "bad": []
+      }
+    },
+    "invitePreview.mobileCards": {
+      "pass": true,
+      "detail": {
+        "action": {
+          "x": 14,
+          "w": 362,
+          "h": 699
+        },
+        "hero": {
+          "x": 34,
+          "w": 322,
+          "h": 561
+        },
+        "bodyWidth": 390
+      }
+    },
+    "axe.invite.preview.mobile": {
+      "pass": true,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 22,
+          "targets": [
+            [
+              "span > b"
+            ],
+            [
+              "span > small"
+            ],
+            [
+              ".invite-header-badge"
+            ]
+          ]
+        }
+      ],
+      "passes": 36,
+      "inapplicable": 53
+    },
+    "invite.showPassword": {
+      "pass": true
+    },
+    "invite.hidePassword": {
+      "pass": true
+    },
+    "member.cookiePosture": {
+      "pass": true,
+      "detail": {
+        "httpOnly": true,
+        "sameSite": "Lax",
+        "length": 43
+      }
+    },
+    "member.joinedViaUi": {
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "authenticated": true,
+        "workspace": "协作验收工作区",
+        "workspaces": [
+          {
+            "id": "ws_local",
+            "name": "协作验收工作区",
+            "role": "member"
+          }
+        ]
+      }
+    },
+    "member.readOnlyManagement": {
+      "pass": true,
+      "detail": {
+        "rows": [
+          "协\n协作验收所有者\n\tcollab_owner\t所有者\t2026/12/21 13:43\t\n—",
+          "林\n林晓雨\n这是你\n\tlin.xiaoyu\t成员\t2026/12/21 13:43\t\n当前账号"
+        ],
+        "rolePills": [
+          "所有者",
+          "成员"
+        ],
+        "roleSelects": 0,
+        "inviteSection": false,
+        "newInvite": false,
+        "ownerNote": "成员与邀请由所有者管理\n\n你可以查看工作区成员并使用共享资源。需要新成员、调整角色或撤销邀请？请联系当前工作区的所有者。",
+        "leaveButtons": 1,
+        "removeButtons": 0
+      }
+    },
+    "memberWorkspaceDesktopLayout.noOverflow": {
+      "pass": true,
+      "detail": {
+        "innerWidth": 1440,
+        "docWidth": 1440,
+        "hscroll": false,
+        "bad": []
+      }
+    },
+    "axe.workspace.member.desktop": {
+      "pass": true,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 7,
+          "targets": [
+            [
+              ".sidebar-workspace > .workspace-avatar"
+            ],
+            [
+              ".workspace-current-copy > .eyebrow"
+            ],
+            [
+              ".workspace-current-copy > h2"
+            ]
+          ]
+        }
+      ],
+      "passes": 40,
+      "inapplicable": 49
+    },
+    "member.sidebarRoleLabel": {
+      "pass": true
+    },
+    "memberWorkspaceMobileLayout.noOverflow": {
+      "pass": true,
+      "detail": {
+        "innerWidth": 390,
+        "docWidth": 390,
+        "hscroll": false,
+        "bad": []
+      }
+    },
+    "memberWorkspace.mobileTableContained": {
+      "pass": true,
+      "detail": {
+        "wrap": {
+          "x": 31,
+          "w": 328,
+          "scrollWidth": 820,
+          "overflowX": "auto"
+        },
+        "headerActions": 1,
+        "title": "协作验收工作区"
+      }
+    },
+    "axe.workspace.member.mobile": {
+      "pass": true,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 12,
+          "targets": [
+            [
+              ".workspace-current-copy > .eyebrow"
+            ],
+            [
+              ".workspace-current-copy > h2"
+            ],
+            [
+              ".workspace-current-copy > p"
+            ]
+          ]
+        }
+      ],
+      "passes": 39,
+      "inapplicable": 50
+    },
+    "leave.modalExplains": {
+      "pass": true
+    },
+    "leave.cookieRotated": {
+      "pass": true,
+      "detail": {
+        "rotated": true
+      }
+    },
+    "leave.oldSessionInvalid": {
+      "pass": true,
+      "detail": {
+        "setupRequired": false,
+        "authenticated": false,
+        "registrationEnabled": false
+      }
+    },
+    "leave.fallbackOwner": {
+      "pass": true,
+      "detail": {
+        "workspace": "林晓雨 的工作区",
+        "role": "owner",
+        "workspaces": [
+          {
+            "id": "ws_39a02b3395c47b5bb1605bdb",
+            "name": "林晓雨 的工作区",
+            "role": "owner"
+          }
+        ]
+      }
+    },
+    "leave.uiPrivateOwner": {
+      "pass": true,
+      "detail": {
+        "rows": [
+          "林\n林晓雨\n这是你\n\tlin.xiaoyu\t\n所有者\n\t2026/12/21 13:43\t\n当前账号"
+        ],
+        "canManageInvite": true,
+        "role": [
+          "所有者"
+        ],
+        "switchCount": 1,
+        "switchText": "林\n林晓雨 的工作区\n所有者\n当前"
+      }
+    },
+    "invite2.created": {
+      "pass": true,
+      "detail": {
+        "tokenDigest": "e7771cd48649"
+      }
+    },
+    "inviteExisting.twoStep": {
+      "pass": true,
+      "detail": {
+        "heading": "接受邀请，加入团队",
+        "identity": "林\n你当前登录为\n林晓雨\n@lin.xiaoyu\n已验证会话",
+        "button": "接受邀请并进入工作区",
+        "desc": "接受后，你的账号会以 成员 身份加入「协作验收工作区」。之后可以随时通过「工作区与成员」切换回其他工作区。",
+        "signedInKey": ""
+      }
+    },
+    "inviteExisting.notJoinedYet": {
+      "pass": true,
+      "detail": {
+        "current": "林晓雨 的工作区",
+        "count": 1
+      }
+    },
+    "axe.invite.signedIn.desktop": {
+      "pass": true,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 23,
+          "targets": [
+            [
+              "span > b"
+            ],
+            [
+              "span > small"
+            ],
+            [
+              ".invite-header-badge"
+            ]
+          ]
+        }
+      ],
+      "passes": 28,
+      "inapplicable": 61
+    },
+    "inviteExisting.cookieRotated": {
+      "pass": true
+    },
+    "inviteExisting.joined": {
+      "pass": true,
+      "detail": {
+        "authenticated": true,
+        "workspace": "协作验收工作区",
+        "role": "member",
+        "workspaces": [
+          {
+            "id": "ws_local",
+            "name": "协作验收工作区",
+            "role": "member"
+          },
+          {
+            "id": "ws_39a02b3395c47b5bb1605bdb",
+            "name": "林晓雨 的工作区",
+            "role": "owner"
+          }
+        ]
+      }
+    },
+    "switch.twoWorkspaces": {
+      "pass": true,
+      "detail": [
+        {
+          "text": "协 协作验收工作区 成员 当前",
+          "current": "true",
+          "disabled": true
+        },
+        {
+          "text": "林 林晓雨 的工作区 所有者",
+          "current": null,
+          "disabled": false
+        }
+      ]
+    },
+    "switch.cookieRotated": {
+      "pass": true
+    },
+    "switch.personalOwner": {
+      "pass": true,
+      "detail": {
+        "current": "林晓雨 的工作区",
+        "role": "owner"
+      }
+    },
+    "switch.personalScoped": {
+      "pass": true,
+      "detail": {
+        "rows": [
+          "林\n林晓雨\n这是你\n\tlin.xiaoyu\t\n所有者\n\t2026/12/21 13:43\t\n当前账号"
+        ],
+        "title": "林晓雨 的工作区",
+        "options": [
+          {
+            "text": "协 协作验收工作区 成员",
+            "current": null,
+            "disabled": false
+          },
+          {
+            "text": "林 林晓雨 的工作区 所有者 当前",
+            "current": "true",
+            "disabled": true
+          }
+        ]
+      }
+    },
+    "switch.backMember": {
+      "pass": true,
+      "detail": {
+        "current": "协作验收工作区",
+        "role": "member"
+      }
+    },
+    "roleMenu.memberSelected": {
+      "pass": true,
+      "detail": {
+        "expanded": "true",
+        "options": [
+          {
+            "selected": "true",
+            "text": "成员 使用工作区内的智能体、会话、环境、文件和模型。"
+          },
+          {
+            "selected": "false",
+            "text": "所有者 拥有成员的全部能力，并可邀请成员、调整角色与管理成员。"
+          }
+        ]
+      }
+    },
+    "rolePromote.warns": {
+      "pass": true
+    },
+    "rolePromote.api": {
+      "pass": true,
+      "detail": [
+        {
+          "username": "collab_owner",
+          "role": "owner"
+        },
+        {
+          "username": "lin.xiaoyu",
+          "role": "owner"
+        }
+      ]
+    },
+    "roleDemote.api": {
+      "pass": true,
+      "detail": [
+        {
+          "username": "collab_owner",
+          "role": "owner"
+        },
+        {
+          "username": "lin.xiaoyu",
+          "role": "member"
+        }
+      ]
+    },
+    "invite3.created": {
+      "pass": true
+    },
+    "revoke.previewClosed": {
+      "pass": true,
+      "detail": {
+        "status": 410,
+        "code": "invitation_revoked"
+      }
+    },
+    "remove.explainsSession": {
+      "pass": true
+    },
+    "remove.apiRoster": {
+      "pass": true,
+      "detail": {
+        "total": 1
+      }
+    },
+    "remove.oldSessionInvalid": {
+      "pass": true,
+      "detail": {
+        "setupRequired": false,
+        "authenticated": false,
+        "registrationEnabled": false
+      }
+    },
+    "inviteMissingMobileLayout.noOverflow": {
+      "pass": true,
+      "detail": {
+        "innerWidth": 390,
+        "docWidth": 390,
+        "hscroll": false,
+        "bad": []
+      }
+    },
+    "invite.invalidFailClosed": {
+      "pass": true
+    },
+    "noRawInvitationTokenInServerLogOrBrowser": {
+      "pass": true
+    }
+  },
+  "screenshots": [
+    "v410-workspace-owner-empty-desktop.png",
+    "v410-workspace-invite-modal-desktop.png",
+    "v410-workspace-invite-link-desktop.png",
+    "v410-workspace-owner-desktop.png",
+    "v410-invite-preview-desktop.png",
+    "v410-invite-preview-mobile.png",
+    "v410-overview-member-desktop.png",
+    "v410-workspace-member-desktop.png",
+    "v410-workspace-member-mobile.png",
+    "v410-workspace-private-fallback-desktop.png",
+    "v410-invite-existing-account-desktop.png",
+    "v410-workspace-switch-personal-desktop.png",
+    "v410-workspace-member-two-workspaces-desktop.png",
+    "v410-workspace-owner-roster-invites-desktop.png",
+    "v410-workspace-owner-after-removal-desktop.png",
+    "v410-invite-invalid-mobile.png"
+  ],
+  "errors": [],
+  "health": {
+    "ok": true,
+    "status": "ready",
+    "name": "yangcloud",
+    "version": "4.10.0",
+    "time": "2026-12-21T05:43:32.501Z",
+    "checks": {
+      "database": {
+        "status": "ok",
+        "latency_ms": 0.02,
+        "detail": "SQLite SELECT 1"
+      },
+      "request_log": {
+        "status": "ok",
+        "latency_ms": 0,
+        "detail": "Structured JSONL · 14 day retention"
+      }
+    }
+  },
+  "identity": {
+    "ownerUserId": "usr_513f267ee046faf58229da66",
+    "workspaceName": "协作验收工作区"
+  },
+  "seeded": {
+    "agents": 2,
+    "currentRole": "owner"
+  },
+  "ownerInitial": {
+    "currentTitle": "协作验收工作区",
+    "currentCopy": "CURRENT WORKSPACE\n协作验收工作区\n\n你以所有者的身份使用此工作区。\n\n所有者",
+    "switchCount": 1,
+    "switchCurrent": 1,
+    "rows": [
+      "协\n协作验收所有者\n这是你\n\tcollab_owner\t\n所有者\n\t2026/12/21 13:43\t\n当前账号"
+    ],
+    "roleText": "所有者",
+    "invitationEmpty": true,
+    "newInviteButtons": 1,
+    "nativeSelects": 0,
+    "sidebarVersion": "服务运行正常\nv4.10\nAPI 参考与开发者文档",
+    "activeNav": [
+      {
+        "t": "工作区与成员",
+        "href": "/workspace"
+      },
+      {
+        "t": "1",
+        "href": null
+      }
+    ]
+  },
+  "ownerInitialLayout": {
+    "innerWidth": 1440,
+    "docWidth": 1440,
+    "hscroll": false,
+    "bad": []
+  },
+  "invitations": {
+    "first": {
+      "digest": "1e10bc5f9b22",
+      "role": "member",
+      "note": "设计组 · 小林"
+    },
+    "second": {
+      "digest": "e7771cd48649",
+      "role": "member",
+      "note": "回归测试 · 已有账号"
+    }
+  },
+  "ownerInviteRow": {
+    "row": "设计组 · 小林\n由 协作验收所有者 创建\n\t成员\t等待接受\t2026/12/21 13:43\t2026/12/28 13:43\t撤销",
+    "hasPending": true,
+    "hasRevoke": true,
+    "rawTokenInDom": false,
+    "leakInStorage": false
+  },
+  "invitePreview": {
+    "title": "协作验收所有者 邀请你加入",
+    "roleText": "加入后的角色\n成员\n邀请人\n协作验收所有者\n@collab_owner\n链接有效期至\n2026/12/28 13:43",
+    "note": "邀请人的备注\n“设计组 · 小林”",
+    "action": "创建账号并接受邀请",
+    "hasAppSidebar": false,
+    "modeButtons": [
+      {
+        "t": "我没有账号",
+        "pressed": "true"
+      },
+      {
+        "t": "我已注册",
+        "pressed": "false"
+      }
+    ],
+    "authInputs": [
+      {
+        "id": "invite-username",
+        "type": "text",
+        "autocomplete": "username"
+      },
+      {
+        "id": "invite-display-name",
+        "type": "text",
+        "autocomplete": "name"
+      },
+      {
+        "id": "invite-password",
+        "type": "password",
+        "autocomplete": "new-password"
+      },
+      {
+        "id": "invite-confirm-password",
+        "type": "password",
+        "autocomplete": "new-password"
+      }
+    ],
+    "rawTokenVisible": false
+  },
+  "invitePreviewDesktopLayout": {
+    "innerWidth": 1440,
+    "docWidth": 1440,
+    "hscroll": false,
+    "bad": []
+  },
+  "invitePreviewMobileLayout": {
+    "innerWidth": 390,
+    "docWidth": 390,
+    "hscroll": false,
+    "bad": []
+  },
+  "invitePreviewMobile": {
+    "action": {
+      "x": 14,
+      "w": 362,
+      "h": 699
+    },
+    "hero": {
+      "x": 34,
+      "w": 322,
+      "h": 561
+    },
+    "bodyWidth": 390
+  },
+  "afterRegister": {
+    "status": 200,
+    "authenticated": true,
+    "workspace": "协作验收工作区",
+    "workspaces": [
+      {
+        "id": "ws_local",
+        "name": "协作验收工作区",
+        "role": "member"
+      }
+    ]
+  },
+  "memberWorkspace": {
+    "rows": [
+      "协\n协作验收所有者\n\tcollab_owner\t所有者\t2026/12/21 13:43\t\n—",
+      "林\n林晓雨\n这是你\n\tlin.xiaoyu\t成员\t2026/12/21 13:43\t\n当前账号"
+    ],
+    "rolePills": [
+      "所有者",
+      "成员"
+    ],
+    "roleSelects": 0,
+    "inviteSection": false,
+    "newInvite": false,
+    "ownerNote": "成员与邀请由所有者管理\n\n你可以查看工作区成员并使用共享资源。需要新成员、调整角色或撤销邀请？请联系当前工作区的所有者。",
+    "leaveButtons": 1,
+    "removeButtons": 0
+  },
+  "memberWorkspaceDesktopLayout": {
+    "innerWidth": 1440,
+    "docWidth": 1440,
+    "hscroll": false,
+    "bad": []
+  },
+  "memberWorkspaceMobileLayout": {
+    "innerWidth": 390,
+    "docWidth": 390,
+    "hscroll": false,
+    "bad": []
+  },
+  "memberWorkspaceMobile": {
+    "wrap": {
+      "x": 31,
+      "w": 328,
+      "scrollWidth": 820,
+      "overflowX": "auto"
+    },
+    "headerActions": 1,
+    "title": "协作验收工作区"
+  },
+  "leave": {
+    "workspace": "林晓雨 的工作区",
+    "role": "owner",
+    "workspaces": [
+      {
+        "id": "ws_39a02b3395c47b5bb1605bdb",
+        "name": "林晓雨 的工作区",
+        "role": "owner"
+      }
+    ]
+  },
+  "leaveUi": {
+    "rows": [
+      "林\n林晓雨\n这是你\n\tlin.xiaoyu\t\n所有者\n\t2026/12/21 13:43\t\n当前账号"
+    ],
+    "canManageInvite": true,
+    "role": [
+      "所有者"
+    ],
+    "switchCount": 1,
+    "switchText": "林\n林晓雨 的工作区\n所有者\n当前"
+  },
+  "inviteExisting": {
+    "heading": "接受邀请，加入团队",
+    "identity": "林\n你当前登录为\n林晓雨\n@lin.xiaoyu\n已验证会话",
+    "button": "接受邀请并进入工作区",
+    "desc": "接受后，你的账号会以 成员 身份加入「协作验收工作区」。之后可以随时通过「工作区与成员」切换回其他工作区。"
+  },
+  "afterRejoin": {
+    "authenticated": true,
+    "workspace": "协作验收工作区",
+    "role": "member",
+    "workspaces": [
+      {
+        "id": "ws_local",
+        "name": "协作验收工作区",
+        "role": "member"
+      },
+      {
+        "id": "ws_39a02b3395c47b5bb1605bdb",
+        "name": "林晓雨 的工作区",
+        "role": "owner"
+      }
+    ]
+  },
+  "switchUiInitial": {
+    "options": [
+      {
+        "text": "协 协作验收工作区 成员 当前",
+        "current": "true",
+        "disabled": true
+      },
+      {
+        "text": "林 林晓雨 的工作区 所有者",
+        "current": null,
+        "disabled": false
+      }
+    ],
+    "title": "协作验收工作区",
+    "memberRows": [
+      "协\n协作验收所有者\n\tcollab_owner\t所有者\t2026/12/21 13:43\t\n—",
+      "林\n林晓雨\n这是你\n\tlin.xiaoyu\t成员\t2026/12/21 13:43\t\n当前账号"
+    ]
+  },
+  "switchPersonal": {
+    "rows": [
+      "林\n林晓雨\n这是你\n\tlin.xiaoyu\t\n所有者\n\t2026/12/21 13:43\t\n当前账号"
+    ],
+    "title": "林晓雨 的工作区",
+    "options": [
+      {
+        "text": "协 协作验收工作区 成员",
+        "current": null,
+        "disabled": false
+      },
+      {
+        "text": "林 林晓雨 的工作区 所有者 当前",
+        "current": "true",
+        "disabled": true
+      }
+    ]
+  },
+  "roleManagement": {
+    "promoted": true,
+    "oldRole": "member",
+    "newRole": "owner",
+    "demoted": true
+  },
+  "revokeUi": {
+    "status": 410,
+    "code": "invitation_revoked"
+  },
+  "removeUi": {
+    "removed": true,
+    "remainingMembers": 1,
+    "oldSessionAuthenticated": false
+  },
+  "inviteMissingMobileLayout": {
+    "innerWidth": 390,
+    "docWidth": 390,
+    "hscroll": false,
+    "bad": []
+  },
+  "invalidInviteUi": true,
+  "tokenLeak": {
+    "serverLogContainsAnyRawToken": false,
+    "browserStorageContainsAnyRawToken": false,
+    "inspectedBrowserSurface": "URL + DOM + localStorage + sessionStorage"
+  },
+  "completed": true,
+  "finishedAt": "2026-12-21T05:43:51.115Z"
+}

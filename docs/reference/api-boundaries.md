@@ -1,6 +1,6 @@
 # API 与运行边界
 
-> 2026-12-20 · v4.1.0 · 相关：[文档中心](../README.md) · [API 参考](./api.md) · [API 错误与排查](./api-errors.md) · [安全模型](./security-model.md) · [边界与路线](../history/roadmap-and-limits.md) · [统一分页 ADR](../decisions/0025-console-list-pagination.md)
+> v4.10.0 · 2026-12-21 · 相关：[文档中心](../README.md) · [API 参考](./api.md) · [API 错误与排查](./api-errors.md) · [安全模型](./security-model.md) · [边界与路线](../history/roadmap-and-limits.md) · [统一分页 ADR](../decisions/0025-console-list-pagination.md)
 
 ## 1. 产品边界
 
@@ -12,7 +12,7 @@ YangCloud 是独立开发的单机自托管云 Agent 平台。控制台、场景
 
 | 领域 | 当前实现 | 边界 |
 |---|---|---|
-| 身份 | 首次启动创建所有者；公开注册创建独立工作区；登录/退出；HttpOnly 同源 Cookie；可撤销 `yc_live_` API Key | 一个浏览器登录绑定一个工作区；仅 owner 角色；无邀请、RBAC 管理面、找回密码、SSO 或 2FA |
+| 身份与协作 | 首次启动创建所有者；公开注册创建独立工作区；登录/退出；HttpOnly 同源 Cookie；可撤销 `yc_live_` API Key；owner 创建 7 天一次性可撤销邀请，实时 owner/member 角色，工作区切换，成员离开与移出（撤销会话/终端） | 一个浏览器登录绑定一个工作区；`/api/auth/switch-workspace` 只能切到自己有 membership 的工作区，并轮换 Cookie；只有工作区级 owner/member 两级角色，无资源 ACL、成员级 API Key 归属、邀请自动清理、邮件发送、找回密码、SSO 或 2FA。协作管理见[控制台 API](console-api.md#13-工作区协作v4100) |
 | 模型目录 | `GET /api/v1/cloud/models`，供应商可用性与模态由目录声明 | 可用性来自配置/目录快照，不是实时探活；音频输入尚未实现 |
 | Agents | 创建、读取、部分更新（`version` 乐观锁）、归档、版本历史与快照 | 旧版本回滚入口、自定义工具审批、Outcome 评测未实现 |
 | Sessions | 创建、状态/用量读取、标题/预算/元数据更新、取消、归档、软删除、游标分页与过滤 | 归档不可逆；软删除后 GET 404；执行期间发送默认拒绝而非完整 steer |

@@ -17,7 +17,7 @@ API_KEY="<在控制台创建的 API Key，占位>"
 | 前缀 | 用途 | 认证 | 参考 |
 |---|---|---|---|
 | `/api/health`、`/api/health/live`、`/api/health/ready` | 进程存活与就绪探针 | 无 | 本页 §2 |
-| `/api/auth` | 首启、注册、登录、退出、会话状态 | 除状态查询外按接口 | 本页 §3 |
+| `/api/auth` | 首启、注册、登录、退出、会话状态、邀请落地与会话切换 | 除状态查询外按接口 | 本页 §3 |
 | `/api/v1/cloud` | 工作区级资源：models、agents、sessions、events、environments、skills、memory_stores、files | Bearer Key、`x-api-key` 或登录 Cookie | [API 门户](./api.md) |
 | `/api/console` | 控制台自用的聚合与操作接口 | 同上 | [Console BFF](./console-api.md) |
 
@@ -95,7 +95,7 @@ Cloud API 与 Console BFF 的每个路由组都在入口挂载同一套 `authent
 `authenticate` 依次尝试：
 
 1. **Bearer 或 `x-api-key` 中的 API Key**：先从 `Authorization` 解析 `/^Bearer\s+(.+)$/i`（不区分大小写，取出后 `trim`），若没有则读取 `x-api-key` 请求头（须为字符串）。拿到 token 后，服务端用其 SHA-256 摘要查询 `api_keys`；命中则请求以该 Key 所属工作区执行，角色记为 `api_key`，并更新该 Key 的 `last_used_at`。
-2. **登录 Cookie**：如果上一步没有 token，或者提供的 token 没命中任何 API Key，则尝试解析 Cookie `yc_session`，用摘要查询 `auth_sessions`：必须未撤销（`revoked_at IS NULL`）且未过期（`expires_at` 可解析并且晚于当前时间）。命中后更新 `last_seen_at`，从 `workspace_members` 读取该用户在该工作区的角色（缺省按 `member`）。
+2. **登录 Cookie**：如果上一步没有 token，或者提供的 token 没命中任何 API Key，则尝试解析 Cookie `yc_session`，用摘要查询 `auth_sessions`：必须未撤销（`revoked_at IS NULL`）且未过期（`expires_at` 可解析并且晚于当前时间）。命中后更新 `last_seen_at`，从 `workspace_members` 实时读取该用户在该工作区的角色；**没有 membership 不再回退为 member**，而是撤销悬空会话并认证失败。角色变更在下一个请求即生效，不依赖重新登录。
 3. 两者均未命中：返回 `401`：
 
 ```json
@@ -143,8 +143,12 @@ Cloud API 与 Console BFF 的每个路由组都在入口挂载同一套 `authent
 | `POST /api/auth/register` | 注册新账号同时创建其独立工作区；返回已登录形态并写 Cookie | 注册关闭 `403 permission_error code registration_disabled`；未初始化 `409`；重名 `409 conflict_error code username_taken` |
 | `POST /api/auth/login` | 成功后写 Cookie，返回 `setupRequired:false, authenticated:true, registrationEnabled, user, workspace, workspaces` | 缺字段 `400`；错凭据 `401 authentication_error code invalid_credentials`；锁定 `429 rate_limit_error code login_locked` |
 | `POST /api/auth/logout` | `{ok:true}` 并清除 Cookie | 无（未登录调用也返回 `{ok:true}`） |
+| `POST /api/auth/switch-workspace` | 登录 Cookie 且 `{workspaceId}` 是当前用户已有 membership：返回完整已登录形态并写入该工作区的新 Cookie，旧会话撤销；同工作区幂等 | 未登录 401；缺 workspaceId 400；非成员或不存在的目标一律 404 `workspace_not_found`，不旋转当前会话 |
+| `POST /api/auth/invitations/preview` | 匿名，仅 `{token}`；有效待接受邀请返回工作区名、角色、邀请人摘要与到期时间，不返回 token_hash | 无效 404 `invitation_invalid`；过期/已接受/已撤销 410 同码见[控制台 API](console-api.md#13-工作区协作v4100) |
+| `POST /api/auth/invitations/accept` | 已有登录 Cookie，`{token}`：接受并加入邀请工作区、轮换 Cookie；已是成员时保留原角色 | 未登录 401；邀请错误为上述 404/410 |
+| `POST /api/auth/invitations/register` | 匿名，`{token,username,password,displayName?}`：唯一能在闭站自我注册时创建新账号并加入既有工作区的入口；成功写 Cookie | 无效邀请 404/410；重名 409 `username_taken` 且不消耗邀请；用户名/密码格式仍按账号规则校验 |
 
-`POST /api/auth/setup` 创建的用户被加入默认工作区并成为 `owner`；`POST /api/auth/register` 创建的是全新的独立工作区，不是加入已有工作区。完整的校验规则与请求示例见 [快速开始](../guide/quickstart.md) 与 [用户指南](../guide/user-guide.md)。
+`POST /api/auth/setup` 创建的用户被加入默认工作区并成为 `owner`；自助 `POST /api/auth/register` 创建的是全新的独立工作区，只有有效邀请的 `/api/auth/invitations/register` 才加入既有共享工作区。邀请管理、成员角色与离开/移除的登录会话要求见[控制台 API](console-api.md#13-工作区协作v4100)。完整的校验规则与请求示例见 [快速开始](../guide/quickstart.md) 与 [用户指南](../guide/user-guide.md)。
 
 ## 4. 错误信封
 

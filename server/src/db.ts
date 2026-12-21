@@ -164,6 +164,12 @@ export function initDb(): void {
     CREATE TABLE IF NOT EXISTS login_attempts (
       attempt_key TEXT PRIMARY KEY, failures INTEGER NOT NULL DEFAULT 0, locked_until TEXT, updated_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS workspace_invitations (
+      id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE,
+      role TEXT NOT NULL DEFAULT 'member', note TEXT NOT NULL DEFAULT '', invited_by_user_id TEXT NOT NULL,
+      created_at TEXT NOT NULL, expires_at TEXT NOT NULL, accepted_at TEXT, accepted_by_user_id TEXT, revoked_at TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_workspace_invitations_workspace ON workspace_invitations(workspace_id, created_at DESC);
   `);
   migrate();
   seed();

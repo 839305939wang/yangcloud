@@ -8,6 +8,7 @@ import Topbar from './layout/Topbar';
 import BrandMark from './layout/BrandMark';
 import AppRoutes from './routes';
 import AuthPage from './pages/AuthPage';
+import InvitationPage from './pages/InvitationPage';
 import { UnsavedChangesProvider } from './unsaved';
 
 function Shell() {
@@ -26,6 +27,7 @@ function Shell() {
     if (!authChecking && authError) return <div className="boot-screen boot-error"><div className="boot-error-icon">!</div><h1>无法连接到 YangCloud 服务</h1><p>{authError}</p><div className="boot-error-actions"><Button variant="primary" onClick={() => void refreshAuth()}><RefreshCw size={15} /> 重新连接</Button><span>服务地址：{window.location.origin}</span></div></div>;
     return <div className="boot-screen"><BrandMark /><div><h1>YangCloud</h1><p>正在检查登录状态…</p></div><div className="boot-loader"><span /><span /><span /></div></div>;
   }
+  if (location.pathname === '/invite') return <InvitationPage token={new URLSearchParams(location.hash.slice(1)).get('token') || ''} />;
   if (!auth.authenticated) return <AuthPage />;
   if (!boot) {
     if (!loading && bootError) return <div className="boot-screen boot-error"><div className="boot-error-icon">!</div><h1>无法载入你的工作区</h1><p>{bootError}</p><div className="boot-error-actions"><Button variant="primary" onClick={() => void refreshBoot()}><RefreshCw size={15} /> 重试</Button><span>服务地址：{window.location.origin}</span></div></div>;

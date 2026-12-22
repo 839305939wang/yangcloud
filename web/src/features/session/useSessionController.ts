@@ -58,6 +58,10 @@ export function useSessionController(id: string, starterPrompt: string) {
   const [modeSaving, setModeSaving] = useState(false);
   const [modeError, setModeError] = useState('');
   const modeSavingRef = useRef(false);
+  const [modelSaving, setModelSaving] = useState(false);
+  const modelSavingRef = useRef(false);
+  // Presentation state lives with the session's other dialog flags, keeping the page a thin composer.
+  const [modelPickerOpen, setModelPickerOpen] = useState(false);
   const [budgetOpen, setBudgetOpen] = useState(false);
   const [budgetSaving, setBudgetSaving] = useState(false);
   const [budgetError, setBudgetError] = useState('');
@@ -151,6 +155,10 @@ export function useSessionController(id: string, starterPrompt: string) {
         const next = { ...s };
         if (typeof data.title === 'string') next.title = data.title;
         if (data.response_mode === 'execute' || data.response_mode === 'consult' || data.response_mode === 'direct') next.response_mode = data.response_mode;
+        if (typeof data.model === 'string') {
+          next.model = data.model; next.model_source = data.model_source === 'session' ? 'session' : 'agent';
+          next._ui = { ...next._ui, model_key: data.model, model_name: typeof data.model_name === 'string' ? data.model_name : data.model, provider_name: typeof data.provider_name === 'string' ? data.provider_name : next._ui?.provider_name };
+        }
         return next;
       });
       if (type.startsWith('session.') || type === 'agent.tool_use') void refreshQuiet();
@@ -407,6 +415,19 @@ export function useSessionController(id: string, starterPrompt: string) {
   };
 
   const openBudget = () => { setBudgetError(''); setBudgetOpen(true); };
+  /** Resolves to a user-facing error, or an empty string after the session has been refreshed. */
+  const saveSessionModel = async (model: string | null): Promise<string> => {
+    if (modelSavingRef.current) return '';
+    if (!session || busy || cannotSend || sending) return busy ? '本轮尚未结束，请等它结束后再切换模型。' : '当前状态不能切换本会话模型。';
+    modelSavingRef.current = true; setModelSaving(true);
+    try {
+      const updated = await cloudApi<Session>('/sessions/' + id, { method: 'POST', body: { model } });
+      setSession(updated);
+      toast(model === null ? '已恢复 Agent 快照模型' : '本会话已切换为 ' + (updated._ui?.model_name || model));
+      return '';
+    } catch (e) { return errorMessage(e); }
+    finally { modelSavingRef.current = false; setModelSaving(false); }
+  };
   const clearBudgetError = () => setBudgetError('');
   const saveBudget = async (max: number | null): Promise<boolean> => {
     if (budgetSavingRef.current) return false;
@@ -446,6 +467,7 @@ export function useSessionController(id: string, starterPrompt: string) {
     session, events, streams, streamEntries, toolResults, todoPlan, answerRecovery, continuationOffer, hasConversation, typing,
     loading, loadError, hasMore, loadingOlder, connection, modeSaving, modeError, changeResponseMode,
     budgetOpen, setBudgetOpen, budgetSaving, budgetError, clearBudgetError, openBudget, saveBudget,
+    modelSaving, modelPickerOpen, setModelPickerOpen, saveSessionModel,
     input, setInput, draftStatus: draft.status, draftRestored: draft.restored, pendingImages, uploadingImages, uploadImages, removeImage, retryImage, sending, stopping, actionError,
     archiveOpen, setArchiveOpen, archiving, restoring, reclaimOpen, setReclaimOpen, reclaiming, renameOpen, setRenameOpen, renameValue, setRenameValue, renaming,
     exportOpen, openExport, closeExport,

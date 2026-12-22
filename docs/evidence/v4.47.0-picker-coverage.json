@@ -1,0 +1,331 @@
+{
+  "schema": "yangcloud.evidence.v447.picker-coverage.v1",
+  "version": "v4.47.0",
+  "capturedAt": "2026-12-22T14:31:50.522Z",
+  "description": "Own QA fixtures; measured option content boxes, no descendant outside row content box, no main/right overlap, no horizontal clipping, minimum target height. Agent editor uses all 40 catalog rows; session override uses 30 available chat rows. Axe color-contrast incomplete is recorded separately and not counted as pass.",
+  "sessionPickerWidths": {
+    "results": [
+      {
+        "width": 320,
+        "height": 700,
+        "count": 30,
+        "clean": true,
+        "minHeight": 88.9,
+        "maxHeight": 108.3,
+        "badRows": [],
+        "dialog": {
+          "x": 12,
+          "y": 12,
+          "width": 296,
+          "height": 676,
+          "right": 308,
+          "bottom": 688
+        },
+        "body": {
+          "clientW": 294,
+          "scrollW": 294,
+          "clientH": 481,
+          "scrollH": 686
+        },
+        "outerOverflowX": 0,
+        "documentWidth": 320
+      },
+      {
+        "width": 360,
+        "height": 740,
+        "count": 30,
+        "clean": true,
+        "minHeight": 88.9,
+        "maxHeight": 88.9,
+        "badRows": [],
+        "dialog": {
+          "x": 12,
+          "y": 12,
+          "width": 336,
+          "height": 716,
+          "right": 348,
+          "bottom": 728
+        },
+        "body": {
+          "clientW": 334,
+          "scrollW": 334,
+          "clientH": 521,
+          "scrollH": 656
+        },
+        "outerOverflowX": 0,
+        "documentWidth": 360
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "count": 30,
+        "clean": true,
+        "minHeight": 73.9,
+        "maxHeight": 88.9,
+        "badRows": [],
+        "dialog": {
+          "x": 12,
+          "y": 12,
+          "width": 366,
+          "height": 820,
+          "right": 378,
+          "bottom": 832
+        },
+        "body": {
+          "clientW": 364,
+          "scrollW": 364,
+          "clientH": 645,
+          "scrollH": 689
+        },
+        "outerOverflowX": 0,
+        "documentWidth": 390
+      },
+      {
+        "width": 430,
+        "height": 932,
+        "count": 30,
+        "clean": true,
+        "minHeight": 73.9,
+        "maxHeight": 73.9,
+        "badRows": [],
+        "dialog": {
+          "x": 12,
+          "y": 36.703125,
+          "width": 406,
+          "height": 858.578125,
+          "right": 418,
+          "bottom": 895.28125
+        },
+        "body": {
+          "clientW": 404,
+          "scrollW": 404,
+          "clientH": 683,
+          "scrollH": 683
+        },
+        "outerOverflowX": 0,
+        "documentWidth": 430
+      },
+      {
+        "width": 600,
+        "height": 900,
+        "count": 30,
+        "clean": true,
+        "minHeight": 73.9,
+        "maxHeight": 73.9,
+        "badRows": [],
+        "dialog": {
+          "x": 12,
+          "y": 57.859375,
+          "width": 576,
+          "height": 784.28125,
+          "right": 588,
+          "bottom": 842.140625
+        },
+        "body": {
+          "clientW": 574,
+          "scrollW": 574,
+          "clientH": 609,
+          "scrollH": 609
+        },
+        "outerOverflowX": 0,
+        "documentWidth": 600
+      },
+      {
+        "width": 768,
+        "height": 1024,
+        "count": 30,
+        "clean": true,
+        "minHeight": 56.4,
+        "maxHeight": 56.4,
+        "badRows": [],
+        "dialog": {
+          "x": 24,
+          "y": 101.625,
+          "width": 720,
+          "height": 820.734375,
+          "right": 744,
+          "bottom": 922.359375
+        },
+        "body": {
+          "clientW": 718,
+          "scrollW": 718,
+          "clientH": 662,
+          "scrollH": 662
+        },
+        "outerOverflowX": 0,
+        "documentWidth": 768
+      },
+      {
+        "width": 1024,
+        "height": 768,
+        "count": 30,
+        "clean": true,
+        "minHeight": 56.4,
+        "maxHeight": 56.4,
+        "badRows": [],
+        "dialog": {
+          "x": 107,
+          "y": 24.828125,
+          "width": 810,
+          "height": 718.328125,
+          "right": 917,
+          "bottom": 743.15625
+        },
+        "body": {
+          "clientW": 808,
+          "scrollW": 808,
+          "clientH": 560,
+          "scrollH": 560
+        },
+        "outerOverflowX": 0,
+        "documentWidth": 1024
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "count": 30,
+        "clean": true,
+        "minHeight": 56.4,
+        "maxHeight": 56.4,
+        "badRows": [],
+        "dialog": {
+          "x": 315,
+          "y": 64.421875,
+          "width": 810,
+          "height": 771.140625,
+          "right": 1125,
+          "bottom": 835.5625
+        },
+        "body": {
+          "clientW": 808,
+          "scrollW": 808,
+          "clientH": 613,
+          "scrollH": 613
+        },
+        "outerOverflowX": 0,
+        "documentWidth": 1440
+      }
+    ],
+    "errors": []
+  },
+  "agentEditorPicker": {
+    "desktop": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "rows": 40,
+      "geometry": {
+        "count": 40,
+        "clean": true,
+        "minHeight": 56.4,
+        "maxHeight": 75.4,
+        "badRows": 0
+      },
+      "dialog": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "docOverflow": 0,
+        "rect": {
+          "x": 315,
+          "y": 64,
+          "w": 810,
+          "h": 771.984375,
+          "right": 1125,
+          "bottom": 835.984375
+        },
+        "rows": 40
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 1,
+            "samples": [
+              {
+                "target": [
+                  ".picker-note"
+                ],
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          }
+        ],
+        "passes": 33
+      },
+      "errors": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "responses": []
+      },
+      "checks": {
+        "count": 0,
+        "failed": []
+      }
+    },
+    "mobile": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "rows": 40,
+      "geometry": {
+        "count": 40,
+        "clean": true,
+        "minHeight": 88.9,
+        "maxHeight": 137.9,
+        "badRows": 0
+      },
+      "dialog": {
+        "viewport": [
+          390,
+          844
+        ],
+        "docOverflow": 0,
+        "rect": {
+          "x": 12,
+          "y": 12,
+          "w": 366,
+          "h": 820,
+          "right": 378,
+          "bottom": 832
+        },
+        "rows": 40
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 1,
+            "samples": [
+              {
+                "target": [
+                  ".modal-sub"
+                ],
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          }
+        ],
+        "passes": 33
+      },
+      "errors": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "responses": []
+      },
+      "checks": {
+        "count": 0,
+        "failed": []
+      }
+    }
+  }
+}

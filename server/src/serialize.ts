@@ -6,6 +6,7 @@ import { getModelInfo } from './model-catalog.ts';
 import { publicSkillView, type SkillRow } from './services/skill-service.ts';
 import { sandboxIdleTtlMs } from './sandbox.ts';
 import { effectiveResponseMode } from './agent-response-mode.ts';
+import { sessionModelKey, sessionModelSource } from './session-model.ts';
 
 export function sandboxLifecyclePublic(s: any): any {
   const ttl = sandboxIdleTtlMs();
@@ -55,10 +56,12 @@ export function sessionPublic(s: any): any {
   const snapshot: any = parseJson<any>(s.agent_snapshot, null) || get('SELECT * FROM agents WHERE id = ?', s.agent_id) || { id: s.agent_id, name: '未知智能体', model: s.model || '', system_prompt: '' };
   const created = Date.parse(s.created_at);
   const duration = Number.isFinite(created) ? Math.max(0, Math.floor((Date.now() - created) / 1000)) : 0;
-  const info = getModelInfo(s.model || snapshot.model || '');
+  const modelKey = sessionModelKey(s.model || snapshot.model || '', s.model_override);
+  const info = getModelInfo(modelKey);
   return {
     id: s.id, type: 'session', agent: nestedAgent(snapshot), environment_id: s.environment_id || null,
     title: s.title || '', status: s.deleted_at ? 'terminated' : s.status, metadata: J(s.metadata, {}),
+    model: modelKey, model_source: sessionModelSource(s.model_override),
     // Public effective posture; response_mode_override stays private so rollback/inheritance semantics remain a server detail.
     response_mode: effectiveResponseMode(J(snapshot.metadata, {}), s.response_mode),
     resources: J(s.resources, []), vault_ids: J(s.vault_ids, []), deployment_id: null, outcome_evaluations: [],
@@ -70,7 +73,7 @@ export function sessionPublic(s: any): any {
     // Console presentation extras; not required for API clients.
     stop_reason: parseJson(s.stop_reason, null), memory_store_id: s.memory_store_id || null,
     budget: parseJson(s.budget, null), last_message_at: s.last_message_at || null, input_tokens: s.input_tokens || 0, output_tokens: s.output_tokens || 0,
-    _ui: { model_key: s.model || snapshot.model || '', model_name: info?.name || s.model || '', provider_name: info?.provider_name || '', color: snapshot.color || 'emerald', icon: snapshot.icon || 'bot', agent_name: snapshot.name || '', active_seconds_raw: s.active_seconds || 0 },
+    _ui: { model_key: modelKey, model_name: info?.name || modelKey, provider_name: info?.provider_name || '', color: snapshot.color || 'emerald', icon: snapshot.icon || 'bot', agent_name: snapshot.name || '', active_seconds_raw: s.active_seconds || 0 },
   };
 }
 

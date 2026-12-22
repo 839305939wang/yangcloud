@@ -1,12 +1,20 @@
 # 开发时间线与版本演进
 
-> 2026-12-22 · v4.46.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-22 · v4.47.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
 **一晚从 0 到 v2.2.0 不等于所有都一次写对。** 下表/叙述记录真实提交次序、每版目标、发现的问题与取舍；被修正的旧数字留在对应历史档案，不重写旧截图。下面的提交可由 `git log --oneline --decorate --stat` 核对；工作树提交是权威，文档中快照数值不代替 git。
 
-## v4.46.0 等待时看见本轮已记录的模型费用（当前，提交见 `git log -1`）
+## v4.47.0 上下文不变，模型可为本会话临时切换（当前，提交见 `git log -1`）
+
+**沿用的用户摩擦。** 会话冻结 Agent 的模型便于重现，但试另一模型只能修改 Agent（影响以后会话）或重建会话（丢上下文）。v4.47.0 给当前空闲会话一个显式边界，而不是把模型藏进提示。
+
+**决定与实现。** 可空 `sessions.model_override` 只改变本会话的有效模型；Runner每回合与恢复、图片入口、导出均读同一有效值。复用 Session `POST` 更新入口：字符串必须匹配目录可用chat模型，null 仅恢复仍可用的冻结默认，忙/有活跃turn409、非法400；有效model/来源/_ui随会话返回与更新。模态只列可用聊天模型，支持搜索、恢复默认、错误保留与成功焦点归还；Agent、旧回复、工具和账本不改。无新路由、表、ENV或依赖。
+
+**真实验收。** 自家隔离 QA 与真实Docker、Chrome159桌面42/42＋手机27/27＝**69/69**；两视口选择官方DeepSeek Flash完成真实零工具回合，再恢复默认用代表OpenCode Go Flash在同一历史正常回答并记账。流程发现并修复窄屏选项行收缩碰撞、共享模型picker与文案对比度问题；69项流程均为修复后的最终重跑，另有320宽截图和Agent共享picker回归覆盖。axe全状态violations空但部分状态仍有contrast incomplete，不宣称通过。`pnpm verify` exit0：**332项/181模块/181节点/0环/0违规、Vite1944**；证据17PNG+2JSON，见[ADR-0071](../decisions/0071-per-session-model-override.md)、[架构](../architecture/session-model-overrides.md)与[验收报告](../verification/acceptance-report.md)。
+
+## v4.46.0 等待时看见本轮已记录的模型费用（历史，提交见 `git log -1`）
 
 **沿用的用户摩擦。** v4.44.0 已经让 waiting 可见，但为避免假精确，实时条里没有金额，只有结束后才有 v4.43.0 页脚。在多次模型调用与工具等待的长回合里，会话侧栏的累计 Credits 包含旧回合，不能回答本轮已经记了多少。
 

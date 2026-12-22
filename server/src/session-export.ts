@@ -1,4 +1,5 @@
 // Portable, read-only view of a session. This is a transcript export, not a backup.
+import { sessionModelKey } from './session-model.ts';
 // Only explicit, user-visible event kinds are copied; unknown/internal fields are never spread into the output.
 export const SESSION_EXPORT_FORMAT = 'yangcloud.session-export';
 export const SESSION_EXPORT_VERSION = 1;
@@ -81,7 +82,7 @@ export function buildSessionExport(session: Record<string, any>, rows: SessionEx
     session: {
       id: String(session.id), title: String(session.title || ''), status: String(session.status || ''), archived: !!session.archived_at, created_at: String(session.created_at || ''), updated_at: String(session.updated_at || ''),
       agent: { id: String(snapshot.id || session.agent_id || ''), name: String(snapshot.name || ''), version: Number(snapshot.version || session.agent_version || 1) },
-      model: { id: String(session.model || snapshot.model || ''), name: opts.modelName || null },
+      model: { id: sessionModelKey(session.model || snapshot.model || '', session.model_override), name: opts.modelName || null },
       usage: { total_credits: finiteNumber(session.total_credits), input_tokens: finiteNumber(session.input_tokens), output_tokens: finiteNumber(session.output_tokens) },
     },
     items,

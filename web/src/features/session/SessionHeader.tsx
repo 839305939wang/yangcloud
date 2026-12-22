@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom';
-import { Archive, ArrowLeft, Download, Pencil, RotateCcw, Terminal } from 'lucide-react';
+import { Archive, ArrowLeft, ChevronDown, Download, Pencil, RotateCcw, Terminal } from 'lucide-react';
 import type { Session } from '../../types';
 import { AgentGlyph, Button, CopyButton, StatusBadge } from '../../components';
 import { shortId, timeAgo } from '../../util';
 
-type Props = { session: Session; connection: string; onCopyTranscript: () => void; onOpenExport: () => void; onOpenRename: () => void; onOpenArchive: () => void; onRestore: () => void; restoring: boolean; terminalAvailable: boolean; terminalHint: string; onOpenTerminal: () => void };
+type Props = { session: Session; connection: string; onCopyTranscript: () => void; onOpenExport: () => void; onOpenRename: () => void; onOpenArchive: () => void; onRestore: () => void; restoring: boolean; terminalAvailable: boolean; terminalHint: string; onOpenTerminal: () => void; onOpenModel: () => void; modelEditable: boolean; modelHint: string };
 
-export default function SessionHeader({ session, connection, onCopyTranscript, onOpenExport, onOpenRename, onOpenArchive, onRestore, restoring, terminalAvailable, terminalHint, onOpenTerminal }: Props) {
+export default function SessionHeader({ session, connection, onCopyTranscript, onOpenExport, onOpenRename, onOpenArchive, onRestore, restoring, terminalAvailable, terminalHint, onOpenTerminal, onOpenModel, modelEditable, modelHint }: Props) {
   const status = session.status;
   const archived = !!session.archived_at;
   const modelName = session._ui?.model_name || session.agent?.model?.id || '';
@@ -33,7 +33,7 @@ export default function SessionHeader({ session, connection, onCopyTranscript, o
           <div className="session-meta">
             <Link to={'/agents/' + (session.agent?.id || '')} className="text-link">{session.agent?.name || session._ui?.agent_name || '智能体'}</Link>
             <span className="meta-sep">/</span>
-            <span className="model-text">{modelName}</span>
+            <button type="button" className="model-switch-button" onClick={onOpenModel} disabled={!modelEditable} title={modelEditable ? '切换本会话模型，不修改 Agent' : modelHint} aria-label={'切换本会话模型，当前 ' + modelName}><span className="model-text">{modelName}</span>{session.model_source === 'session' ? <span className="model-switch-tag">本会话</span> : null}<ChevronDown size={13} aria-hidden="true" /></button>
             <span className="meta-sep">/</span>
             <span>{shortId(session.id)}</span>
             <CopyButton text={session.id} ariaLabel="复制会话 ID" />

@@ -9,6 +9,7 @@ import { observeArchitectureCall } from '../telemetry/architecture.ts';
 import { emitWebhookEvent } from '../webhooks.ts';
 import { normalizeUserContent, userBlocksText } from '../attachments.ts';
 import { hasActiveTerminal } from '../terminal-service.ts';
+import { sessionModelKey } from '../session-model.ts';
 
 export const ALLOWED_EVENTS = ['user.message', 'user.interrupt', 'user.tool_confirmation', 'user.tool_result', 'user.custom_tool_result', 'user.define_outcome', 'system.message'];
 export const SSE_DELTA_TYPES = ['agent.message', 'agent.thinking'];
@@ -72,7 +73,7 @@ export function submitUserEvent(sessionId: string, blocks: any[]): { ev: any; tu
   if (hasActiveTerminal(sessionId)) throw err(409, '控制台终端正在连接这个沙箱。请先关闭终端并等待工作区同步，再向 Agent 发送消息。', 'conflict_error', 'terminal_active');
   // Normalize before any durable write: base64 images become workspace attachments and events
   // contain only file references. This validates pure-image messages as well as text+image.
-  const normalized = normalizeUserContent(s.workspace_id, blocks, s.model || (parseJson(s.agent_snapshot, {}) as any).model || '');
+  const normalized = normalizeUserContent(s.workspace_id, blocks, sessionModelKey(s.model || (parseJson(s.agent_snapshot, {}) as any).model || '', s.model_override));
   const isFirst = !all<any>('SELECT id FROM chat_messages WHERE session_id = ? LIMIT 1', sessionId).length;
   const ev = appendEvent(sessionId, 'user.message', { content: normalized, processed_at: now() }, { processed: true });
   if (DEFAULT_NEW_TITLES.includes(s.title || '') && isFirst) {

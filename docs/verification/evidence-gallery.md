@@ -1,10 +1,29 @@
 # 证据图库
 
-> 2026-12-22 · v4.46.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-22 · v4.47.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **472 件原始证据 = 329 PNG + 52 JPEG + 91 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **496 件原始证据 = 350 PNG + 52 JPEG + 94 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
+
+## v4.47.0 上下文不变的每会话模型覆盖
+
+**真实验收（自有隔离QA）。** Chrome159.0.8154.110，真实Docker，桌面1440×900 **42/42**、手机390×844 **27/27**，共 **69/69**。同一会话继承OpenCode Go Flash，经真实模型选择器换成DeepSeek官方Flash后发出真实、零工具、`end_turn`答复且该调用已记录费用0；重载仍保留来源；恢复默认后在相同历史用OpenCode Go Flash真实回答并记正值。桌面与手机分别验证，测试夹具不混入真实用户数据。是代表性两模型验证，不是全部模型或账单保证。
+
+**修复后重测。** 真实窄屏选项行碰撞经CSS自然高度/不收缩/纵向名称修复，390px 30选项无坏子项；八宽测量不是设备兼容认证。共享picker与会话文案对比度从桌面8节点color-contrast违规修复到0；所有状态 axe violations空，但仍有contrast incomplete（桌面2/1/23/23，手机0/21/20，依次dialog-initial、overridden、official-answer、restored-final），**不当通过或WCAG认证**。原始资料 `v4.47.0-session-model-live.json` 与脱敏八宽/共享picker测量 `v4.47.0-picker-coverage.json`；自动 `pnpm verify` 332项/181模块/181节点/0环/0违规/Vite1944。
+
+| 原始文件 | 所见状态 |
+|---|---|
+| [desktop-01 继承](../evidence/v4.47.0-session-model-desktop-01.png) | 1440×900：Agent快照默认选中，头部模型标签是该会话入口。 |
+| [desktop-02 初始弹窗](../evidence/v4.47.0-session-model-desktop-02.png) | 可用chat模型列表、当前/来源、搜索与可达控件。 |
+| [desktop-03 搜索](../evidence/v4.47.0-session-model-desktop-03.png) | 输入搜索只筛可用模型；短ID和provider线索可读。 |
+| [desktop-04 切换结果](../evidence/v4.47.0-session-model-desktop-04.png) | 选择官方Flash后来源为本会话，旧历史保留。 |
+| [desktop-05 覆盖与恢复](../evidence/v4.47.0-session-model-desktop-05.png) | 重开弹窗看到当前覆盖及恢复Agent默认入口。 |
+| [desktop-06 官方答复](../evidence/v4.47.0-session-model-desktop-06.png) | 真实官方DeepSeek答复，0工具，旧历史仍在。 |
+| [desktop-07 恢复后](../evidence/v4.47.0-session-model-desktop-07.png) | 恢复默认后OpenCode Go真实答复，历史与账本完整。 |
+| [mobile-01..07](../evidence/v4.47.0-session-model-mobile-02.png) | 390×844依次继承、初始选项、搜索、选中、官方答复、覆盖、恢复；[初始选项](../evidence/v4.47.0-session-model-mobile-02.png)自然高度可读，无行相撞。 |
+| [会话320宽](../evidence/v4.47.0-session-model-width-320.png) | 最窄测量320×700，文本自然折行，模态在视口内。 |
+| [Agent共享picker桌面](../evidence/v4.47.0-agent-picker-desktop.png) · [手机](../evidence/v4.47.0-agent-picker-mobile.png) | 回归共享CSS：40目录行，几何干净；外观仍属暖白墨绿，不是新页面。 |
 
 ## v4.46.0 等待时看见本轮已经记录的模型费用
 

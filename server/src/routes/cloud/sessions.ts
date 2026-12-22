@@ -10,6 +10,8 @@ import { emitWebhookEvent } from '../../webhooks.ts';
 import { err, B, qs, qa, paging, paged } from '../../http.ts';
 import { ALLOWED_EVENTS, SSE_DELTA_TYPES, newSessionFromBody, findSession, sessionForWrite, submitUserEvent, validBudgetLimit } from '../../services/session-service.ts';
 import { hasActiveTerminal } from '../../terminal-service.ts';
+import { getModelInfo } from '../../model-catalog.ts';
+import { sessionModelKey, usableChatModel } from '../../session-model.ts';
 
 export function registerSessionRoutes(router: express.Router): void {
 // ---- Sessions ----
@@ -107,13 +109,32 @@ router.post('/sessions/:id', (req, res) => {
     if (s.status !== 'idle' || activeTurn(s.id)) throw err(409, '本轮尚未结束，暂时不能切换答复方式。请等待智能体完成后再试。', 'conflict_error', 'session_busy');
     patch.response_mode = b.response_mode;
   }
+  if (b.model !== undefined) {
+    if (s.status !== 'idle' || activeTurn(s.id)) throw err(409, '本轮尚未结束，暂时不能切换模型。请等待智能体完成后再试。', 'conflict_error', 'session_busy');
+    if (b.model === null) {
+      // null restores the frozen Agent copy only when it is still a usable chat model.
+      const base = getModelInfo(sessionModelKey(s.model, null));
+      if (!usableChatModel(base)) throw err(400, base?.availability_detail || 'Agent 快照中的默认模型当前不可用，无法恢复。', 'invalid_request_error', 'model_not_available');
+      patch.model_override = null;
+    } else if (typeof b.model === 'string') {
+      const info = getModelInfo(b.model.trim());
+      if (!info) throw err(400, '未知模型：' + b.model + '。请刷新模型目录后重试。', 'invalid_request_error', 'model_not_available');
+      if (info.type !== 'chat') throw err(400, '该模型不是对话模型，不能用于会话。', 'invalid_request_error', 'model_not_available');
+      if (!usableChatModel(info)) throw err(400, info.availability_detail || '该模型当前不可用，请选择可用的对话模型。', 'invalid_request_error', 'model_not_available');
+      patch.model_override = info.model_key;
+    } else throw err(400, 'model 必须是模型 ID 或 null。', 'invalid_request_error', 'invalid_model');
+  }
   if (b.title !== undefined) { patch.title = String(b.title).slice(0, 200); }
   if (b.metadata !== undefined) { patch.metadata = JSON.stringify(b.metadata); }
   if (b.budget !== undefined) { if (b.budget === null) patch.budget = null; else if (b.budget && b.budget.type === 'limit' && validBudgetLimit(b.budget.max_credit_cost)) patch.budget = JSON.stringify(b.budget); else throw err(400, 'budget 格式无效，应为 {type:"limit",max_credit_cost:"100.00"} 或 null。'); }
   const keys = Object.keys(patch);
   run('UPDATE sessions SET ' + keys.map(k => k + ' = ?').join(', ') + ' WHERE id = ?', ...keys.map(k => patch[k]), s.id);
   const next = get<any>('SELECT * FROM sessions WHERE id = ?', s.id);
-  appendEvent(s.id, 'session.updated', b.response_mode !== undefined ? { title: next.title, response_mode: sessionPublic(next).response_mode } : { title: next.title });
+  const pub = sessionPublic(next);
+  const update: any = { title: next.title };
+  if (b.response_mode !== undefined) update.response_mode = pub.response_mode;
+  if (b.model !== undefined) { update.model = pub.model; update.model_source = pub.model_source; update.model_name = pub._ui.model_name; update.provider_name = pub._ui.provider_name; }
+  appendEvent(s.id, 'session.updated', update);
   emitWebhookEvent(currentWorkspaceId(), 'session.updated', s.id);
   res.json(sessionPublic(next));
 });

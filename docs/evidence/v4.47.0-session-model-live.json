@@ -1,0 +1,605 @@
+{
+  "schema": "yangcloud.evidence.v447.session-model.v1",
+  "version": "v4.47.0",
+  "capturedAt": "2026-12-22T14:31:50.519Z",
+  "description": "Real Chrome CDP on isolated own QA fixture; one session switched between Agent-inherited OpenCode Go Flash and official DeepSeek Flash; no real user sessions.",
+  "browser": "Chrome/159.0.8154.110",
+  "fixture": {
+    "agentId": "agent_e2c3b021c26ad92ab7695972",
+    "agentVersion": 1,
+    "sessionId": "sess_3c5a5635d68cd53ba35d8f3f",
+    "defaultModel": "opencode-go:deepseek-v4.1-flash",
+    "alternateModel": "deepseek:deepseek-flash",
+    "responseMode": "consult",
+    "ownIsolatedQaFixture": true
+  },
+  "desktop": {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "endedAt": "2026-12-22T14:28:48.746Z",
+    "checks": {
+      "count": 42,
+      "passed": 42,
+      "failed": [],
+      "names": [
+        "new session inherits Agent snapshot model with no session override badge",
+        "initial page has no horizontal overflow",
+        "chip is a real enabled button",
+        "all model option rows contain their contents and do not overlap, even when the list scrolls",
+        "dialog opens with Agent snapshot source and default model",
+        "inherited model offers no restore button",
+        "dialog lists only the 30 available chat models and marks current",
+        "dialog has provider tabs for OpenCode Go and DeepSeek official",
+        "dialog stays inside desktop viewport with no horizontal overflow",
+        "axe dialog initial has zero violations",
+        "Escape closes dialog without changing model and returns focus to chip",
+        "typing in search filters models live without changing selection",
+        "clearing search restores all 30 models",
+        "official model search narrows the list and includes the official Flash option",
+        "pointer-selected official model saves as session override",
+        "after saving model dialog closes and focus returns to model chip",
+        "reload keeps this session override after selecting with pointer",
+        "overridden option rows still contain their contents without collision",
+        "overridden dialog shows session source, preserved Agent default and restore action",
+        "currently active override option is shown as current and disabled",
+        "axe overridden dialog has zero violations",
+        "real keyboard text inserted into composer",
+        "while the official model turn is running the model chip is disabled with a truthful reason",
+        "busy state leaves composer and stop available",
+        "direct API attempt to switch during active turn is rejected 409 session_busy",
+        "real official-provider turn completes end_turn with readable answer and no tools",
+        "recorded usage ledger for the switched turn names only the official DeepSeek provider and model",
+        "official-provider recorded credits agree with this turn delta and session usage delta",
+        "official answer remains assigned to the session override after idle",
+        "axe official answer state has zero violations",
+        "恢复默认 clears the session override and keeps prior conversation",
+        "real keyboard text inserted into composer",
+        "restored default model turn blocks a concurrent switch",
+        "restored Agent default performs the next real turn on OpenCode Go and keeps both answers",
+        "ledger for restored turn names only the original OpenCode Go model",
+        "UI keeps both settled replies and both per-turn footers after switching models",
+        "invalid model identifiers are rejected without altering the session",
+        "final reload still shows original model with no override and both replies",
+        "axe final desktop state has zero violations",
+        "all desktop model changes preserved the Agent model, tools, version and metadata",
+        "browser emitted no console, runtime, log or HTTP error responses",
+        "all recorded checks passed"
+      ]
+    },
+    "errors": {
+      "console": [],
+      "runtime": [],
+      "log": [],
+      "responses": []
+    },
+    "axe": {
+      "desktop-dialog-initial": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 2,
+            "samples": [
+              {
+                "target": [
+                  ".session-model-source > p"
+                ],
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it partially overlaps other elements"
+              },
+              {
+                "target": [
+                  ".picker-foot"
+                ],
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          }
+        ],
+        "passes": 33
+      },
+      "desktop-dialog-overridden": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 1,
+            "samples": [
+              {
+                "target": [
+                  ".picker-foot"
+                ],
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it partially overlaps other elements"
+              }
+            ]
+          }
+        ],
+        "passes": 33
+      },
+      "desktop-official-answer": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 23,
+            "samples": [
+              {
+                "target": [
+                  ".workspace-avatar"
+                ],
+                "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+              },
+              {
+                "target": [
+                  ".chat-msg-agent.chat-msg:nth-child(23) > .chat-msg-main > .chat-meta > span"
+                ],
+                "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+              }
+            ]
+          }
+        ],
+        "passes": 39
+      },
+      "desktop-restored-final": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 23,
+            "samples": [
+              {
+                "target": [
+                  ".workspace-avatar"
+                ],
+                "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+              },
+              {
+                "target": [
+                  ".chat-msg-agent.chat-msg:nth-child(26) > .chat-msg-main > .chat-meta > span"
+                ],
+                "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+              }
+            ]
+          }
+        ],
+        "passes": 39
+      }
+    },
+    "geometry": {
+      "initial": {
+        "count": 30,
+        "clean": true,
+        "minHeight": 56.4,
+        "maxHeight": 56.4,
+        "badRows": 0
+      },
+      "overridden": {
+        "count": 30,
+        "clean": true,
+        "minHeight": 56.4,
+        "maxHeight": 56.4,
+        "badRows": 0
+      },
+      "filtered": null
+    },
+    "turns": {
+      "official": {
+        "session": {
+          "model": "deepseek:deepseek-flash",
+          "model_source": "session",
+          "status": "idle",
+          "usage": {
+            "model_credits": 0.06,
+            "sandbox_runtime_credits": 0,
+            "tool_credits": {},
+            "total_credits": 0.06
+          }
+        },
+        "eventCounts": {
+          "session.updated": 1,
+          "user.message": 1,
+          "session.status_running": 1,
+          "span.model_request_start": 1,
+          "agent.message": 1,
+          "span.model_request_end": 1,
+          "session.usage": 1,
+          "session.status_idle": 1
+        },
+        "modelStarts": 1,
+        "modelEnds": [
+          {
+            "is_error": false,
+            "credits": 0
+          }
+        ],
+        "messages": [
+          {
+            "id": "evt_21a460227718f85a20a7a8718cc8099c",
+            "text": "意思是：同一个会话会保留此前的对话上下文，同时允许更换后续回答使用的模型，让新模型接着已有内容继续回答，无需重新开始会话或重复交代背景。"
+          }
+        ],
+        "usage": [
+          {
+            "total_credits": 0.06
+          }
+        ],
+        "idle": [
+          {
+            "id": "evt_a52d1b8afaa87a9ffe4431572a998055",
+            "stop_reason": {
+              "type": "end_turn"
+            }
+          }
+        ],
+        "failures": [],
+        "ledger": [
+          {
+            "id": "usg_07e9233f5105a46767eb82bc",
+            "model_key": "deepseek:deepseek-flash",
+            "provider": "deepseek",
+            "model": "deepseek-flash",
+            "credits": 0,
+            "input_tokens": 1760,
+            "output_tokens": 38,
+            "created_at": "2026-12-22T14:28:39.958Z"
+          }
+        ]
+      },
+      "restored": {
+        "session": {
+          "model": "opencode-go:deepseek-v4.1-flash",
+          "model_source": "agent",
+          "status": "idle",
+          "usage": {
+            "model_credits": 0.08,
+            "sandbox_runtime_credits": 0,
+            "tool_credits": {},
+            "total_credits": 0.08
+          }
+        },
+        "eventCounts": {
+          "session.updated": 1,
+          "user.message": 1,
+          "session.status_running": 1,
+          "span.model_request_start": 1,
+          "agent.message": 1,
+          "span.model_request_end": 1,
+          "session.usage": 1,
+          "session.status_idle": 1
+        },
+        "modelStarts": 1,
+        "modelEnds": [
+          {
+            "is_error": false,
+            "credits": 0.02
+          }
+        ],
+        "messages": [
+          {
+            "id": "evt_dc0a97cfb78f0da6234fd51a5b6e48a3",
+            "text": "周末雨天可以在家看电影或做烘焙，也可以去参观室内展览或逛书店。"
+          }
+        ],
+        "usage": [
+          {
+            "total_credits": 0.08
+          }
+        ],
+        "idle": [
+          {
+            "id": "evt_4d0ad7876b4050d60c2becfe771bb76d",
+            "stop_reason": {
+              "type": "end_turn"
+            }
+          }
+        ],
+        "failures": [],
+        "ledger": [
+          {
+            "id": "usg_4294a8b4e478daed5733a130",
+            "model_key": "opencode-go:deepseek-v4.1-flash",
+            "provider": "opencode-go",
+            "model": "deepseek-v4.1-flash",
+            "credits": 0.02,
+            "input_tokens": 1821,
+            "output_tokens": 20,
+            "created_at": "2026-12-22T14:28:46.758Z"
+          }
+        ]
+      }
+    },
+    "apiChecks": {
+      "officialSaved": {
+        "model": "deepseek:deepseek-flash",
+        "model_source": "session"
+      },
+      "overridden": {
+        "currentName": "DeepSeek-V4.1-Flash",
+        "currentCode": "deepseek:deepseek-flash",
+        "sourcePill": "本会话选择",
+        "restore": {
+          "text": "恢复默认",
+          "disabled": false,
+          "rect": {
+            "x": 997.234375,
+            "y": 187.015625,
+            "width": 90.765625,
+            "height": 31
+          }
+        }
+      },
+      "busy": {
+        "status": 409,
+        "body": {
+          "type": "error",
+          "request_id": "2ce5564b-bf2d-4a35-a817-e636c2ce7d19",
+          "error": {
+            "type": "conflict_error",
+            "message": "本轮尚未结束，暂时不能切换模型。请等待智能体完成后再试。",
+            "code": "session_busy"
+          }
+        }
+      },
+      "invalidModel": {
+        "status": 400,
+        "ok": false,
+        "body": {
+          "type": "error",
+          "request_id": "e6e7fdd0-8cb4-4f73-8ec4-e446124ad27e",
+          "error": {
+            "type": "invalid_request_error",
+            "message": "未知模型：opencode-go:not-a-model。请刷新模型目录后重试。",
+            "code": "model_not_available"
+          }
+        }
+      },
+      "invalidModelType": {
+        "status": 400,
+        "ok": false,
+        "body": {
+          "type": "error",
+          "request_id": "18940ae1-7af9-4c0e-9e13-dcae2f477cdb",
+          "error": {
+            "type": "invalid_request_error",
+            "message": "model 必须是模型 ID 或 null。",
+            "code": "invalid_model"
+          }
+        }
+      }
+    },
+    "agent": {
+      "unchanged": true,
+      "version": 1
+    },
+    "chip": {
+      "initial": "DeepSeek V4.1 Flash 1214",
+      "official": "DeepSeek-V4.1-Flash",
+      "officialTag": "本会话",
+      "officialFocus": true,
+      "restored": "DeepSeek V4.1 Flash 1214",
+      "restoredTag": null
+    }
+  },
+  "mobile": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "endedAt": "2026-12-22T14:29:01.459Z",
+    "checks": {
+      "count": 27,
+      "passed": 27,
+      "failed": [],
+      "names": [
+        "new session inherits Agent snapshot model with no session override badge",
+        "initial page has no horizontal overflow",
+        "chip is a real enabled button",
+        "mobile model chip is a 44px touch target",
+        "all model option rows contain their contents and do not overlap, even when the list scrolls",
+        "mobile dialog fits horizontally, scrolls internally if needed and exposes full title",
+        "mobile model options keep 52px targets and do not exceed the dialog right edge",
+        "axe mobile dialog initial has zero violations",
+        "mobile search narrows the list and includes the official Flash model",
+        "mobile dialog still fits viewport after filtering",
+        "mobile filtered model options keep all text and actions inside their boxes",
+        "pointer switch on mobile saves session override and updates compact chip",
+        "real keyboard text inserted into composer",
+        "busy mobile state disables model switching while keeping stop available",
+        "mobile real official-provider turn completes end_turn with expected reply and no tools",
+        "mobile switched turn usage ledger names only the official DeepSeek model",
+        "mobile after idle restores chat layout with no outer overflow and model override retained",
+        "axe mobile official answer has zero violations",
+        "mobile reload retains session override and all prior replies",
+        "overridden option rows still contain their contents without collision",
+        "mobile overridden dialog wraps restore action in a 44px target and still fits viewport",
+        "mobile 恢复默认 clears override, retains all replies and removes horizontal overflow",
+        "final mobile reload shows Agent snapshot default with no override tag",
+        "axe final mobile state has zero violations",
+        "mobile switches and restore preserved the Agent model, tools, version and metadata",
+        "browser emitted no console, runtime, log or HTTP error responses",
+        "all recorded checks passed"
+      ]
+    },
+    "errors": {
+      "console": [],
+      "runtime": [],
+      "log": [],
+      "responses": []
+    },
+    "axe": {
+      "mobile-dialog-initial": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 33
+      },
+      "mobile-official-answer": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 21,
+            "samples": [
+              {
+                "target": [
+                  ".chat-turn-end:nth-child(30) > .chat-divider > .chat-divider-text"
+                ],
+                "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+              },
+              {
+                "target": [
+                  ".chat-turn-end:nth-child(30) > .chat-turn-metrics[role=\"note\"] > span:nth-child(2)"
+                ],
+                "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+              }
+            ]
+          }
+        ],
+        "passes": 39
+      },
+      "mobile-restored-final": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 20,
+            "samples": [
+              {
+                "target": [
+                  ".chat-turn-end:nth-child(30) > .chat-divider > .chat-divider-text"
+                ],
+                "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+              },
+              {
+                "target": [
+                  ".chat-turn-end:nth-child(30) > .chat-turn-metrics[role=\"note\"] > span:nth-child(2)"
+                ],
+                "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+              }
+            ]
+          }
+        ],
+        "passes": 39
+      }
+    },
+    "geometry": {
+      "initial": {
+        "count": 30,
+        "clean": true,
+        "minHeight": 73.9,
+        "maxHeight": 88.9,
+        "badRows": 0
+      },
+      "overridden": {
+        "count": 30,
+        "clean": true,
+        "minHeight": 73.9,
+        "maxHeight": 88.9,
+        "badRows": 0
+      },
+      "filtered": {
+        "count": 3,
+        "clean": true,
+        "minHeight": 73.9,
+        "maxHeight": 88.9,
+        "badRows": 0
+      }
+    },
+    "turns": {
+      "official": {
+        "session": {
+          "model": "deepseek:deepseek-flash",
+          "model_source": "session",
+          "status": "idle",
+          "usage": {
+            "model_credits": 0.08,
+            "sandbox_runtime_credits": 0,
+            "tool_credits": {},
+            "total_credits": 0.08
+          }
+        },
+        "eventCounts": {
+          "session.updated": 1,
+          "user.message": 1,
+          "session.status_running": 1,
+          "span.model_request_start": 1,
+          "agent.message": 1,
+          "span.model_request_end": 1,
+          "session.usage": 1,
+          "session.status_idle": 1
+        },
+        "modelStarts": 1,
+        "modelEnds": [
+          {
+            "is_error": false,
+            "credits": 0
+          }
+        ],
+        "messages": [
+          {
+            "id": "evt_c19fdd5eee01328cfcaaa8182c2725ee",
+            "text": "V447_MOBILE_OK"
+          }
+        ],
+        "usage": [
+          {
+            "total_credits": 0.08
+          }
+        ],
+        "idle": [
+          {
+            "id": "evt_e18a4d7471430e88c37bfb4771f22b89",
+            "stop_reason": {
+              "type": "end_turn"
+            }
+          }
+        ],
+        "failures": [],
+        "ledger": [
+          {
+            "id": "usg_775470ea5def18872c5e9e6f",
+            "model_key": "deepseek:deepseek-flash",
+            "provider": "deepseek",
+            "model": "deepseek-flash",
+            "credits": 0,
+            "input_tokens": 1853,
+            "output_tokens": 7,
+            "created_at": "2026-12-22T14:28:54.588Z"
+          }
+        ]
+      }
+    },
+    "apiChecks": {
+      "overridden": {
+        "currentName": "DeepSeek-V4.1-Flash",
+        "currentCode": "deepseek:deepseek-flash",
+        "sourcePill": "本会话选择",
+        "restore": {
+          "text": "恢复默认",
+          "disabled": false,
+          "rect": {
+            "x": 39,
+            "y": 248.046875,
+            "width": 90.765625,
+            "height": 44
+          }
+        }
+      }
+    },
+    "agent": {
+      "unchanged": true,
+      "version": 1
+    },
+    "chip": {
+      "initial": "DeepSeek V4.1 Flash 1214",
+      "restored": "DeepSeek V4.1 Flash 1214",
+      "restoredTag": null
+    }
+  }
+}

@@ -11,6 +11,7 @@ import { issueModelCapability, revokeModelCapability } from './model-gateway.ts'
 import { runSandboxRuntime, type RuntimeOutcome, type RuntimeStopReason } from './runtime-supervisor.ts';
 import { planTurnRecovery } from './turn-checkpoint.ts';
 import { effectiveResponseMode } from './agent-response-mode.ts';
+import { sessionModelKey } from './session-model.ts';
 import { waitForTasksWithGrace } from './shutdown-grace.ts';
 import { ConcurrencyGate, parseConcurrencyLimit } from './concurrency-gate.ts';
 import { getAttachment, attachmentBytes, materializeAttachments, MAX_IMAGES_PER_MESSAGE, MAX_TOTAL_IMAGE_BYTES } from './attachments.ts';
@@ -293,7 +294,8 @@ async function runTurn(turn: any): Promise<void> {
   const { startedAt, ac } = claim;
 
   const agent = parseJson(session.agent_snapshot, null) || get<any>('SELECT * FROM agents WHERE id = ? AND workspace_id = ?', session.agent_id, session.workspace_id) || {};
-  const info = getModelInfo(session.model || agent.model || '');
+  const modelKey = sessionModelKey(session.model || agent.model || '', session.model_override);
+  const info = getModelInfo(modelKey);
   const boundSkills = boundSkillsFromSnapshot(session.workspace_id, agent);
   // The operator may override only between turns. Every execution (including recovery) resolves the same snapshot + session pair.
   const responseMode = effectiveResponseMode(typeof agent.metadata === 'string' ? parseJson(agent.metadata, {}) : agent.metadata, session.response_mode);
@@ -312,7 +314,7 @@ async function runTurn(turn: any): Promise<void> {
     const capRaw = budget && budget.type === 'limit' ? Number(budget.max_credit_cost) : NaN;
     if (abortCancelled()) stop = 'cancelled';
     else if (Number.isFinite(capRaw) && Number(sNow?.model_credits || 0) >= capRaw) stop = 'budget_reached';
-    else if (!info) throw new TurnError('model_request_failed_error', '未找到模型 ' + (session.model || agent.model) + '。请到模型页刷新目录并在 Agent 中选择可用模型。');
+    else if (!info) throw new TurnError('model_request_failed_error', '未找到模型 ' + modelKey + '。请到模型页刷新目录，或在会话中重新选择可用模型。');
     else if (envRow?.network === 'disabled') throw new TurnError('environment_network_disabled_error', '该 Environment 禁用了沙箱网络。单机版模型请求经宿主机 Model Gateway 转发，禁用网络后沙箱无法连接 Gateway；请改用允许出网的环境（模型服务商仍由宿主访问，不使用沙箱网络）。');
     else {
       // The host issues only a turn-scoped, model-bound capability. The Runtime and all tools never see provider keys.

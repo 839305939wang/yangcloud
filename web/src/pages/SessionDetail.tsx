@@ -14,6 +14,7 @@ import { continuationPrompt } from '../features/session/continuationModel';
 import SessionAside from '../features/session/SessionAside';
 import SessionDialogs from '../features/session/SessionDialogs';
 import SessionBudgetDialog from '../features/session/SessionBudgetDialog';
+import SessionModelDialog from '../features/session/SessionModelDialog';
 import SessionChatToolbar from '../features/session/SessionChatToolbar';
 import { useSessionTerminal } from '../features/session/useSessionTerminal';
 import { TodoCompact } from '../features/session/TodoProgress';
@@ -48,10 +49,14 @@ function SessionDetailSession({ id, starterPrompt }: { id: string; starterPrompt
     : session.archived_at ? '已归档的会话不能调整预算。'
     : session.status === 'terminated' ? '已终止的会话不能调整预算。' : '';
   const continuation = c.continuationOffer;
+  const modelBlockedReason = busy ? '本轮结束后可切换模型。'
+    : c.sending ? '正在发送消息，请稍候。'
+    : session.archived_at ? '已归档的会话不能切换模型。'
+    : session.status === 'terminated' ? '已终止的会话不能切换模型。' : '';
 
   return (
     <div className="page session-page">
-      <SessionHeader session={session} connection={c.connection} onCopyTranscript={c.copyTranscript} onOpenExport={c.openExport} onOpenRename={c.openRename} onOpenArchive={() => c.setArchiveOpen(true)} onRestore={() => void c.restoreSession()} restoring={c.restoring} terminalAvailable={terminal.terminalAvailable} terminalHint={terminal.terminalHint} onOpenTerminal={terminal.openTerminal} />
+      <SessionHeader session={session} connection={c.connection} onCopyTranscript={c.copyTranscript} onOpenExport={c.openExport} onOpenRename={c.openRename} onOpenArchive={() => c.setArchiveOpen(true)} onRestore={() => void c.restoreSession()} restoring={c.restoring} terminalAvailable={terminal.terminalAvailable} terminalHint={terminal.terminalHint} onOpenTerminal={terminal.openTerminal} onOpenModel={() => c.setModelPickerOpen(true)} modelEditable={!busy && !c.sending && !cannotSend && !c.modelSaving} modelHint={modelBlockedReason} />
       <div className="session-layout">
         <section className="session-main card">
 
@@ -66,6 +71,7 @@ function SessionDetailSession({ id, starterPrompt }: { id: string; starterPrompt
       </div>
       <SessionDialogs archiveOpen={c.archiveOpen} onCloseArchive={() => c.setArchiveOpen(false)} onConfirmArchive={c.archive} archiving={c.archiving} reclaimOpen={c.reclaimOpen} onCloseReclaim={() => c.setReclaimOpen(false)} onConfirmReclaim={c.reclaimSandbox} reclaiming={c.reclaiming} renameOpen={c.renameOpen} onCloseRename={() => c.setRenameOpen(false)} originalTitle={session.title || ''} renameValue={c.renameValue} setRenameValue={c.setRenameValue} renaming={c.renaming} onRename={c.rename} exportOpen={c.exportOpen} onCloseExport={c.closeExport} exportSession={{ id: session.id, title: session.title || '' }} />
       <SessionBudgetDialog open={c.budgetOpen} session={session} saving={c.budgetSaving} error={c.budgetError} onClearError={c.clearBudgetError} onClose={() => c.setBudgetOpen(false)} onSave={c.saveBudget} />
+      <SessionModelDialog open={c.modelPickerOpen} session={session} saving={c.modelSaving} onClose={() => c.setModelPickerOpen(false)} onSave={c.saveSessionModel} />
       {terminal.terminalOpen ? <Suspense fallback={<div className="terminal-overlay"><div className="terminal-panel terminal-loading" role="status">正在加载沙箱终端…</div></div>}><TerminalPanel session={session} onClose={terminal.closeTerminal} /></Suspense> : null}
     </div>
   );

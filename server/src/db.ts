@@ -229,6 +229,7 @@ function migrate(): void {
   ensureColumn('sessions', 'tool_credits', "TEXT NOT NULL DEFAULT '{}'");
   // v4.39: NULL follows the Agent snapshot's response_mode; an explicit value overrides future turns only.
   ensureColumn('sessions', 'response_mode', 'TEXT');
+  ensureColumn('sessions', 'model_override', 'TEXT');
   ensureColumn('deployments', 'environment_id', 'TEXT');
   ensureColumn('deployments', 'agent_version', 'INTEGER');
   ensureColumn('deployments', 'description', "TEXT NOT NULL DEFAULT ''");

@@ -536,6 +536,36 @@ test('per-session response modes inherit Agent defaults and validate overrides',
   r = await req('/api/v1/cloud/agents/' + consultAgent.id); expectStatus(r, 200, 'reload Agent after session overrides'); eq(r.body.metadata.response_mode, 'consult', 'session override never rewrites Agent default'); eq(r.body.metadata.preserved, true, 'unrelated Agent metadata preserved');
 });
 
+test('per-session model overrides resolve against the frozen Agent snapshot and validate changes', async () => {
+  let r = await req('/api/v1/cloud/agents', { method: 'POST', body: { name: '模型切换契约 Agent ' + Date.now().toString(36), model: compatModel.model_key, metadata: { contract_keep: 'yes' } } });
+  expectStatus(r, 200, 'create model-switch contract Agent'); const modelAgent = r.body;
+  r = await req('/api/v1/cloud/sessions', { method: 'POST', body: { agent: modelAgent.id, environment_id: env.id, title: '模型切换契约会话', metadata: { note: 'keep' }, response_mode: 'consult' } });
+  expectStatus(r, 200, 'create model-switch session'); const modelSession = r.body;
+  eq(modelSession.model, modelAgent.model, 'new session starts on the frozen Agent model'); eq(modelSession.model_source, 'agent', 'initial model source is the Agent snapshot');
+  eq(modelSession._ui.model_key, modelAgent.model, 'session UI resolves the effective model'); eq(modelSession.metadata.note, 'keep', 'new session metadata preserved');
+  const state = () => { const db = new DatabaseSync(path.join(dataRoot, 'yangcloud.db')); const row = db.prepare('SELECT model, model_override FROM sessions WHERE id = ?').get(modelSession.id) as any; db.close(); return row; };
+  eq(state().model_override, null, 'new session has no explicit model override');
+  r = await req('/api/v1/cloud/sessions/' + modelSession.id, { method: 'POST', body: { model: altModel.model_key } });
+  expectStatus(r, 200, 'switch only this session to another available model'); eq(r.body.model, altModel.model_key, 'effective model returns the override'); eq(r.body.model_source, 'session', 'model source identifies the session override');
+  eq(state().model, modelAgent.model, 'the frozen original model remains untouched'); eq(state().model_override, altModel.model_key, 'override persisted in the nullable session column');
+  r = await req('/api/v1/cloud/sessions/' + modelSession.id + '?include_archived=true'); expectStatus(r, 200, 'reload switched session'); eq(r.body.model, altModel.model_key, 'override survives reload'); eq(r.body.response_mode, 'consult', 'model switch preserves response mode'); eq(r.body.metadata.note, 'keep', 'model switch preserves session metadata');
+  r = await req('/api/v1/cloud/sessions/' + modelSession.id + '/events?types=session.updated&limit=100'); expectStatus(r, 200, 'model update event list');
+  const modelUpdate = r.body.data.filter((ev: any) => ev.type === 'session.updated').at(-1); eq(modelUpdate.model, altModel.model_key, 'session.updated carries effective model'); eq(modelUpdate.model_source, 'session', 'session.updated carries model source'); eq(modelUpdate.title, '模型切换契约会话', 'model event preserves title');
+  r = await req('/api/v1/cloud/agents/' + modelAgent.id); expectStatus(r, 200, 'reload Agent after session model switch'); eq(r.body.model, compatModel.model_key, 'per-session switch never rewrites the Agent model'); eq(r.body.version, modelAgent.version, 'per-session switch creates no Agent version');
+  const blocked = boot.models.find((m: any) => m.type === 'chat' && m.availability !== 'available');
+  if (blocked) { r = await req('/api/v1/cloud/sessions/' + modelSession.id, { method: 'POST', body: { model: blocked.model_key } }); expectError(r, 400, 'invalid_request_error', 'reject unavailable chat model'); eq(r.body.error.code, 'model_not_available', 'unavailable model error code'); }
+  const nonChat = boot.models.find((m: any) => m.type !== 'chat');
+  if (nonChat) { r = await req('/api/v1/cloud/sessions/' + modelSession.id, { method: 'POST', body: { model: nonChat.model_key } }); expectError(r, 400, 'invalid_request_error', 'reject non-chat model'); eq(r.body.error.code, 'model_not_available', 'non-chat model error code'); }
+  r = await req('/api/v1/cloud/sessions/' + modelSession.id, { method: 'POST', body: { model: 'model_that_does_not_exist' } }); expectError(r, 400, 'invalid_request_error', 'reject unknown model'); eq(r.body.error.code, 'model_not_available', 'unknown model error code');
+  r = await req('/api/v1/cloud/sessions/' + modelSession.id, { method: 'POST', body: { model: 42 } }); expectError(r, 400, 'invalid_request_error', 'reject non-string model'); eq(r.body.error.code, 'invalid_model', 'wrong type model error code');
+  eq((await req('/api/v1/cloud/sessions/' + modelSession.id)).body.model, altModel.model_key, 'rejected updates leave the override intact'); eq(state().model_override, altModel.model_key, 'rejected updates never touch the override column');
+  const busyDb = new DatabaseSync(path.join(dataRoot, 'yangcloud.db')); busyDb.prepare('UPDATE sessions SET status = ? WHERE id = ?').run('running', modelSession.id); busyDb.close();
+  r = await req('/api/v1/cloud/sessions/' + modelSession.id, { method: 'POST', body: { model: compatModel.model_key } }); expectError(r, 409, 'conflict_error', 'reject model switch while a turn is running'); eq(r.body.error.code, 'session_busy', 'busy model-switch error code'); eq(state().model_override, altModel.model_key, 'busy rejection leaves override unchanged');
+  const restoreDb = new DatabaseSync(path.join(dataRoot, 'yangcloud.db')); restoreDb.prepare('UPDATE sessions SET status = ? WHERE id = ?').run('idle', modelSession.id); restoreDb.close();
+  r = await req('/api/v1/cloud/sessions/' + modelSession.id, { method: 'POST', body: { model: null } }); expectStatus(r, 200, 'clear override to restore frozen Agent model'); eq(r.body.model, compatModel.model_key, 'NULL model override resolves the frozen Agent copy'); eq(r.body.model_source, 'agent', 'cleared source reports Agent snapshot'); eq(state().model_override, null, 'NULL clears the override column');
+  r = await req('/api/v1/cloud/sessions/' + modelSession.id, { method: 'POST', body: { model: '  ' } }); expectError(r, 400, 'invalid_request_error', 'reject blank model override'); eq(state().model_override, null, 'blank override does not write an override');
+});
+
 test('event send/list validation and filters', async () => {
   let r = await req('/api/v1/cloud/sessions', { method: 'POST', body: { agent: agent.id, environment_id: env.id, title: '事件契约会话' } });
   expectStatus(r, 200, 'create event session'); sessionB = r.body;
@@ -1072,7 +1102,9 @@ test('architecture perspective exposes tenant-scoped observed metadata and valid
   expect(owner.body.nodes.some((n: any) => n.id === 'api' && n.calls > 0), 'API node observed');
   expect(owner.body.edges.some((e: any) => e.source === 'console' && e.target === 'api' && e.calls > 0), 'console to API edge observed');
   expect(owner.body.series.buckets.length > 0 && owner.body.series.buckets.length <= 60, 'series bounded to 60 buckets');
-  eq(owner.body.calls_truncated, false, 'bounded small fixture has no truncation');
+  eq(owner.body.limits.recent_calls, 300, 'published recent-call display cap');
+  eq(owner.body.calls.length, Math.min(owner.body.total_calls, owner.body.limits.recent_calls), 'displayed calls are bounded independently of observations');
+  eq(owner.body.calls_truncated, owner.body.total_calls > owner.body.limits.recent_calls, 'truncation flag reports omitted display rows, not a smaller fixture');
   eq(owner.body.limits.max_calls_per_workspace, 600, 'published call ring bound');
   eq(owner.body.limits.max_active_per_workspace, 96, 'published active bound');
   expect(owner.body.calls.every((c: any) => c.id.startsWith('arc_') && !('workspace_id' in c)), 'calls omit internal workspace id');

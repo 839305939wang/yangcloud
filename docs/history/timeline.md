@@ -1,12 +1,18 @@
 # 开发时间线与版本演进
 
-> 2026-12-23 · v4.51.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-23 · v4.52.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
 **一晚从 0 到 v2.2.0 不等于所有都一次写对。** 下表/叙述记录真实提交次序、每版目标、发现的问题与取舍；被修正的旧数字留在对应历史档案，不重写旧截图。下面的提交可由 `git log --oneline --decorate --stat` 核对；工作树提交是权威，文档中快照数值不代替 git。
 
-## v4.51.0 问答目录：已加载对话的本地定位（当前，提交见 `git log -1`）
+## v4.52.0 回答里的宽表：保留语义，横向可读与键盘可达（当前，提交见 `git log -1`）
+
+**真实呈现缺口。** 会话可读 Markdown 已支持 GFM 表格，但旧 CSS 把 `table` 自身改为块级横向滚动：窄屏列被挤压换行，滚动节点没有具名焦点入口，键盘难以把焦点交给表格。检查既有多轮回答确认数据表真实出现，选择改进已渲染内容的阅读，而不是新增汇总或后台功能。
+
+**实现与边界。** 只在 `MarkdownBody` 的 `table` 映射外加原生 `.markdown-table-scroll` 区域（中文名称、可聚焦、横向滚动、焦点可见2px墨绿轮廓），内部保留真实语义表格和 `width:max-content; min-width:100%`；不改数据、解析结果、复制、后端、API、表、依赖、ENV 或 Runtime。自动 **355 项／188 模块／0 环／0 违规／Vite 1951**，新增4项纯 SSR 和样式断言；真实 Chrome159 与 OpenCode Go Flash/Direct 自有回答两视口 **32/32**，归档6 PNG＋1 JSON。axe violations空但仍有 color-contrast incomplete 不当通过。详见 [ADR-0076](../decisions/0076-markdown-table-reading.md)、[宽表阅读架构](../architecture/markdown-table-reading.md)与[验收报告](../verification/acceptance-report.md)。
+
+## v4.51.0 问答目录：已加载对话的本地定位（历史，提交见 `git log -1`）
 
 **本轮问题。** 长会话里“之前问过什么”的信息散在多轮回答与工具卡中；读者向上逐屏找会迷路，而既有的回到最新只解决从底部离开后回来，不解决寻找某个较早问答。本轮在纯浏览器侧对已加载规范消息加轻量目录，无服务端已读/摘要或数据库变更。
 

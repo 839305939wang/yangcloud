@@ -1,8 +1,10 @@
 # 证据目录
 
-本目录保存可复核的视觉与机器证据（**547 个原始文件：397 张 PNG、52 张 JPEG、98 份 JSON**；连同本说明共 548 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
+本目录保存可复核的视觉与机器证据（**554 个原始文件：403 张 PNG、52 张 JPEG、99 份 JSON**；连同本说明共 555 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
 
 - 逐张说明与嵌入： [证据图册](../verification/evidence-gallery.md)。
+
+**v4.52.0 回答宽表阅读（当前）**：归档 6 张真实 Chrome159 PNG（桌面初始与键盘聚焦2张；手机初始、键盘聚焦、方向键至右缘、纯触控至右缘4张）与 1 份脱敏 JSON（`v4.52.0-table-reading-live.json`）。只使用本轮自建隔离 Agent／会话和真实 OpenCode Go Flash 的 7 列×5 行数据表回答；桌面13/13、手机19/19共32/32，axe violations 空但 incomplete color-contrast 仅披露、不当通过。截图原址与完整口径见[验收报告](../verification/acceptance-report.md)及[ADR-0076](../decisions/0076-markdown-table-reading.md)。
 - 续跑自动化：在仓库根执行 `pnpm verify`。真实模型的 live 验收会花模型额度，不放进无头合同测试，记录见验收报告。
 - axe 文件是浏览器内 axe-core 4.10.2 对当时路由的结果摘要；incomplete 不等于通过。
 - v2.2-03 是合成 5xx 的演示夹具，不是真实事故；v1.0-03/04 的排队与失败卡是真实过程记录。

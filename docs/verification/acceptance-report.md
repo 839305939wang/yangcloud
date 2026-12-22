@@ -1,8 +1,10 @@
 
-# 验收报告：v4.51.0 已加载会话问答目录与逐条定位（v4.50 及更早历史归档）
+# 验收报告：v4.52.0 回答宽表的横向阅读与键盘聚焦（v4.51 及更早历史归档）
 
 > **历史事实：2026-12-22（Asia/Shanghai）· YangCloud v4.46.0** · [文档中心](../README.md) · [ADR-0070](../decisions/0070-live-recorded-costs.md) · [运行中已记录费用架构](../architecture/live-recorded-costs.md) · [脱敏实测 JSON](../evidence/v4.46.0-live-costs-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。v4.46.0 当时：运行/重调度的回合现在只展示本轮**已经记录**的模型费用，不估算在途或未来；仍是浏览器对既有 canonical 结束记录的纯投影。真实代表 Flash 两轮 `.08+.05=.13 credits`，Chrome159 两视口 **36/36**，自动 **332 项/179 模块/Vite1943**。
-> **最新事实：2026-12-23（Asia/Shanghai）· YangCloud v4.51.0** · [文档中心](../README.md) · [ADR-0075](../decisions/0075-conversation-outline.md) · [问答目录架构](../architecture/conversation-outline.md) · [脱敏实测 JSON](../evidence/v4.51.0-conversation-outline-live.json) · [证据图库](./evidence-gallery.md)。当前仅在浏览器投影已加载规范事件的本地问答目录，真实 Chrome159 自有隔离会话两视口 **62/62**、自动 **351 项**、**188 模块/节点/0 环/0 越层违规**、Vite **1951**；归档 **14 PNG+1 JSON**。无后端/API/表/Runtime/依赖变更，axe incomplete 虽列出仍不当通过。
+> **最新事实：2026-12-23（Asia/Shanghai）· YangCloud v4.52.0** · [文档中心](../README.md) · [ADR-0076](../decisions/0076-markdown-table-reading.md) · [宽表阅读架构](../architecture/markdown-table-reading.md) · [脱敏实测 JSON](../evidence/v4.52.0-table-reading-live.json) · [证据图库](./evidence-gallery.md)。当前只改可读 Markdown 中 GFM 表格的渲染外层与作用域 CSS：命名可聚焦滚动区域保留原生表格语义，桌面宽屏铺满可用宽度、窄屏逐列横向读取，不改回答和复制内容；真实 Chrome159 自有隔离会话两视口 **32/32**，自动 **355 项**、**188 模块/节点/0 环/0 越层违规**、Vite **1951**；归档 **6 PNG+1 JSON**。无后端/API/表/Runtime/依赖变更，axe 六态 violations 空但 color-contrast incomplete 仍不当通过，详见下节。
+>
+> **历史事实：2026-12-23（Asia/Shanghai）· YangCloud v4.51.0** · [文档中心](../README.md) · [ADR-0075](../decisions/0075-conversation-outline.md) · [问答目录架构](../architecture/conversation-outline.md) · [脱敏实测 JSON](../evidence/v4.51.0-conversation-outline-live.json) · [证据图库](./evidence-gallery.md)。当前仅在浏览器投影已加载规范事件的本地问答目录，真实 Chrome159 自有隔离会话两视口 **62/62**、自动 **351 项**、**188 模块/节点/0 环/0 越层违规**、Vite **1951**；归档 **14 PNG+1 JSON**。无后端/API/表/Runtime/依赖变更，axe incomplete 虽列出仍不当通过。
 >
 > **历史事实：2026-12-23（Asia/Shanghai）· YangCloud v4.50.0** · [文档中心](../README.md) · [ADR-0074](../decisions/0074-follow-latest-affordance.md) · [跟随最新架构](../architecture/follow-latest.md) · [脱敏实测 JSON](../evidence/v4.50.0-follow-latest-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。会话离开底部超过 90px 后停止跟随，仅在离开时出现原生「回到最新」按钮；未读只计离开基线后新到的规范用户／助手消息并按事件 id 去重，工具、思考、span、状态与未提交草稿不计，加载更早历史先补基线不计。未读 >0 时显示独立徽标，按钮名称和 polite 读屏状态诚实播报；点按、触控、Enter/Space 或滚回边界内立即回底重贴并清计数。修复真实走查的按钮自动丢焦点与平滑滚动闪按钮。纯前端，无新 API／表／依赖／ENV／Runtime，无服务端已读或跨会话未读。最终 `pnpm verify` exit 0：**345 项自动测试、185 TS/TSX 模块／185 节点／0 环／0 分层违规、Vite 1948**；真实 Chrome159 自有隔离 QA 会话／代表 OpenCode Go Flash／Docker **54/54**（桌面 29、手机 25），归档 **16 PNG＋1 份脱敏 JSON**。两视口 10 个已跑 axe 状态 `violations=[]`，但各余 `color-contrast` incomplete，**不当通过或 WCAG 认证**。下面 §0 记录实现、实测与边界。
 > **历史事实：2026-12-22 UTC（Asia/Shanghai 已跨至 12 月 23 日）· YangCloud v4.49.0** · [文档中心](../README.md) · [ADR-0073](../decisions/0073-recorded-session-files.md) · [已记录会话文件架构](../architecture/recorded-session-files.md) · [脱敏实测 JSON](../evidence/v4.49.0-recorded-files-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.49.0：从已加载规范事件中成功的 Write／Edit 记录投影会话级「最近记录的写入」，最近触碰优先、显示至多 5 个文件入口并保留全部已加载唯一路径总数；新消息、纯文字追问、idle 与 terminated 不清空。点击仍进入既有 Files，保留同会话校验、一次性 `path` 提示、未保存草案确认与服务端权威；不新增 API、数据库、依赖、ENV 或 Runtime。最终 `pnpm verify` exit 0：**341 项、184 TS/TSX 模块／184 节点／0 环／0 分层违规、Vite 1947**；真实 Chrome159 自有隔离 QA 桌面 **27/27**、手机 **11/11**，共 **38/38**；10 PNG＋1 份脱敏 JSON。所有已跑 axe 状态 violations=[]，但仍有 contrast incomplete，不当通过或 WCAG 认证。下面 §0 记录细节与边界。
@@ -19,7 +21,18 @@
 
 > 历史事实（v4.35.0）：2026-12-22（Asia/Shanghai）· YangCloud **v4.35.0** · [文档中心](../README.md) · [ADR-0059](../decisions/0059-bounded-closing-answer.md) · [收尾架构](../architecture/bounded-closing-answer.md) · [证据 JSON](../evidence/v4.35.0-bounded-closing-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.35.0 步数上限前无工具收尾；v4.34.0 TodoWrite 及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.51.0 已加载会话的问答目录、逐条定位与移动端/键盘焦点（当前）
+## 0. v4.52.0 可读回答中的宽 GFM 表格：不挤压、可横向滚动、可键盘聚焦（当前）
+
+**范围与实现。** 数据呈现的痛点来自可读助手 Markdown 中的多列表格；本次只调整 `web/src/features/session/MarkdownBody.tsx` 的 GFM `table` 组件映射与 `web/src/styles.css` 作用域规则。每个语义 `<table>` 由原生 `div.markdown-table-scroll` 包裹，具 `role="region"`、中文名称「回答中的数据表格，可横向滚动」及 `tabIndex=0`。CSS 把 `overflow-x:auto; overscroll-behavior-x:contain` 从 `table` 移到外层；表格自身为 `display:table; width:max-content; min-width:100%`，保留表头、表体和单元格的原始 DOM。没有解析重写、服务端、API、新表、依赖、Runtime、ENV 或环境镜像变化，也没有把模型回答当作事实正确证明。
+
+**自动验证。** 新增 `tests/markdown-reading.test.ts` 4 项并纳入 `pnpm verify`：单表只包裹一次且保留 `thead/tbody/th/td` 语义、多表各自包裹而正文与代码块不受影响、无表回答不增加区域、样式断言确认滚动和焦点在包装且表格保留自身布局。全量 `pnpm verify` 退出0：严格类型检查、**355 项**自动测试（此前351项+4）、架构 **188 个 TS/TSX 模块／188 节点／0 环／0 层违规**、Vite **1951 模块**；产物 `index-CgK0yubA.css` 313.07 kB（gzip 60.65）、`index-Cf0mq8Pd.js` 1,074.43 kB（gzip 319.12）、懒加载 `TerminalPanel-o3sSn2r9.js` 344.46 kB（gzip 88.82）。仅既有 >500kB chunk 警告。
+
+**真实浏览器验收。** 自建隔离 QA Agent／会话以 `opencode-go:deepseek-v4.1-flash` 和硬 `direct` 模式产生一份含 7 列、5 行、35 个非空单元格的 GFM 数据表回答；未用其他用户的对话做证据。真实 Chrome159、加固运行实例，桌面1440×900 **13/13**、手机390×844 **19/19**，共 **32/32**，两报告 `failed=[]`，console/runtime/log/responses 错误数组均为空。桌面气泡宽742px且未越视口；滚动区域/表格均宽710px、最大横向滚动0，7个表头及全部单元格单行完整可见。原生 Tab 聚焦该区域，`:focus-visible` 为2px墨绿轮廓。手机气泡宽298px且页宽390px无外层横向溢出；滚动容器宽266px、表格476.5px、scrollWidth 477、最大横向位移211px。初始前三列完整，其余需平移；真实 Tab 聚焦后连续 ArrowRight 到211px、再 ArrowLeft 回171px并保持焦点；清除焦点后的纯触摸右滑189→211px，右侧三列数据完整可见，且外层会话不再纵向移动。原生 Home/End 未被宣称为横向快捷键。
+
+**axe 与边界。** 六个状态均 `violations=[]`、`passes=44`；桌面初始、键盘聚焦的 `color-contrast` incomplete 各11节点，手机初始、聚焦、方向键右缘、触摸右缘各15节点。**incomplete 未通过、也不是 WCAG 认证。** 本功能不增加列排序、隐藏、冻结、固定表头、TSV 导出或表格内分页；未对桌面溢出布局单独验证滚轮/触控板横向滚动，未覆盖全部读屏器。归档[证据图库](./evidence-gallery.md)新增6张原始PNG与[脱敏JSON](../evidence/v4.52.0-table-reading-live.json)。
+
+
+## 0. v4.51.0 已加载会话的问答目录、逐条定位与移动端/键盘焦点（历史）
 
 **真实摩擦与范围。** 长会话中读者记得某轮提问，却要在较长答复、多条工具卡和执行进度间逐屏寻找；已交付的「回到最新」解决离开底部后的返回，不提供跨轮内容导航。本轮在既有会话工具栏增加问答目录：仅投影当前已加载的 canonical 规范提问与可读助手回答，点选后定位该回答；还未出现文字回答时定位提问。它是当前浏览器窗口的纯只读阅读辅助，不生成摘要、不向模型提问、不自动继续回合、不新增服务端索引、数据表、API、环境变量、依赖或计费。
 

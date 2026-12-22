@@ -1,12 +1,14 @@
 # 测试策略
 
-> 2026-12-23 · v4.51.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
+> 2026-12-23 · v4.52.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
 
 ![发布与质量循环：版本演进、自动门槛、真实场景验收与证据留档](../diagrams/12-release-quality-loop.png)
 
 *图 12 · 质量不是一句“已验证”：每次都按同一组门槛跑，再把结果和没验证的部分一起留档。该图为 v2.2 图示快照，当前机制说明以本文和架构页为准。*
 
-**v4.51.0 问答目录补录（最新）**：新增 `tests/conversation-outline.test.ts`（`pnpm test:outline`，纳入 verify）**6 项通过**：规范提问与可读回答配对/去重、缺口独立回答与待回答保留、仅文字回答计入、有界 Unicode 摘要与图片占位不冒充 OCR、MemoryRouter SSR 工具栏数量/禁用名称、规范消息可聚焦定位而隐藏畸形答复不露目标。最终完整 `pnpm verify` 退 0，自动 **351 项**、188 模块/188 节点/0环/0越层违规、Vite1951；真实 Chrome159 自有隔离会话两视口共 **62/62**、14 PNG+1脱敏JSON，axe `violations=[]` 但部分状态 color-contrast incomplete 不当通过；细节与边界见 [ADR-0075](../decisions/0075-conversation-outline.md) 和验收报告。
+**v4.52.0 宽表阅读补录（最新）**：新增 `tests/markdown-reading.test.ts`（`pnpm test:markdown-reading`，纳入 verify）**4 项通过**，以新版 React SSR 检查 GFM 单表/多表包装且保留表头表体、非表格正文与代码不被误包、无表回答不增区域，并断言 `.markdown-table-scroll` 承担滚动/焦点而内部表格仍 `display:table; width:max-content`。全量 `pnpm verify` 退回0：自动 **355 项**、188 模块/188 节点/0 环/0 越层违规、Vite1951。真实 OpenCode Go Flash/Direct、自有隔离回答和 Chrome159 两视口 **32/32**（桌面13、手机19），6 PNG＋1 JSON；axe violations空但 color-contrast incomplete 不当通过，未测所有读屏器/桌面溢出的触控板横向滚动。细节与边界见 [ADR-0076](../decisions/0076-markdown-table-reading.md)、[验收报告](./acceptance-report.md)和[证据图库](./evidence-gallery.md)。
+
+**v4.51.0 问答目录补录（历史）**：新增 `tests/conversation-outline.test.ts`（`pnpm test:outline`，纳入 verify）**6 项通过**：规范提问与可读回答配对/去重、缺口独立回答与待回答保留、仅文字回答计入、有界 Unicode 摘要与图片占位不冒充 OCR、MemoryRouter SSR 工具栏数量/禁用名称、规范消息可聚焦定位而隐藏畸形答复不露目标。最终完整 `pnpm verify` 退 0，自动 **351 项**、188 模块/188 节点/0环/0越层违规、Vite1951；真实 Chrome159 自有隔离会话两视口共 **62/62**、14 PNG+1脱敏JSON，axe `violations=[]` 但部分状态 color-contrast incomplete 不当通过；细节与边界见 [ADR-0075](../decisions/0075-conversation-outline.md) 和验收报告。
 
 **v4.47.0 每会话模型覆盖补录（历史）**：新增 `tests/session-model.test.ts`（`pnpm test:session-model`，纳入 verify）并通过：覆盖字符串优先于冻结默认、空白/null/非字符串回退、来源 `session|agent`、仅 available chat 才可用；合同测试覆盖切换持久化、恢复、忙碌409、非法400且不改账本或Agent。最终 `pnpm verify` exit0，严格TS、**332项**含Runtime真实Docker等既有渠道、**181 TS/TSX模块/181节点/0环/0层违规**、Vite**1944**，资产 CSS `index-BxMbo_Ru.css` 304.92kB/gzip59.21、JS `index-2HK8fmbH.js` 1,061.31kB/gzip315.26，仅既有chunk警告。真实 Chrome159 自有隔离QA两视口及两模型 **69/69**：桌面42/42、手机27/27；新增窄行几何、名称碰撞、来源持久、真实答复与账本核对，初测的窄屏行碰撞与共享选择器/会话文案对比度问题修复后全部重跑。所有状态 axe violations空但仍有contrast incomplete，不当通过；八宽几何测量不是跨设备兼容认证。详见[验收报告](./acceptance-report.md)与[证据图库](./evidence-gallery.md)。
 

@@ -6,6 +6,13 @@ import { answerCodeBlock } from './answerCopy';
 // Horizontal scrolling code needs a keyboard focus stop. ReactMarkdown passes its
 // syntax-tree node separately; do not forward that non-DOM prop to the element.
 const components: Components = {
+  // A wide GFM table scrolls inside its answer rather than being clipped or squeezed into
+  // the bubble. The named, focusable scroll region lets keyboard users reach hidden columns.
+  table: ({ node: _node, children, ...props }) => (
+    <div className="markdown-table-scroll" role="region" aria-label="回答中的数据表格，可横向滚动" tabIndex={0}>
+      <table {...props}>{children}</table>
+    </div>
+  ),
   pre: ({ node: _node, children, ...props }) => {
     const { code, language } = answerCodeBlock(children);
     const label = language ? language + ' 代码块' : '代码块';

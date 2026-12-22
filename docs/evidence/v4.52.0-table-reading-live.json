@@ -1,0 +1,503 @@
+{
+  "version": "4.52.0",
+  "scope": "Own v4.52.0 QA fixture only; no other sessions read or modified during browser acceptance.",
+  "fixture": {
+    "agentId": "agent_7c9e1bcc26c8e7d339c28648",
+    "sessionId": "sess_b95a7cb9de22444c13a91663",
+    "title": "QA v4.52.0｜回答里的宽表格阅读",
+    "mode": "direct",
+    "model": "opencode-go:deepseek-v4.1-flash"
+  },
+  "chrome": "Chrome/159.0.8154.110",
+  "hardened": {
+    "version": "4.52.0",
+    "status": "ok",
+    "ready": "ready",
+    "remote": {
+      "registration": "closed",
+      "registration_enabled": false,
+      "secure_cookies": true,
+      "hsts": true,
+      "valid": true
+    }
+  },
+  "capturedAt": {
+    "desktop": "2026-12-22T18:18:22.309Z",
+    "mobile": "2026-12-22T18:25:16.811Z"
+  },
+  "totals": {
+    "passed": 32,
+    "total": 32,
+    "failed": []
+  },
+  "implementation": {
+    "files": [
+      "web/src/features/session/MarkdownBody.tsx",
+      "web/src/styles.css"
+    ],
+    "behavior": "GFM data table only: named keyboard-focusable horizontal scroll wrapper around semantic table; width:max-content keeps columns un-squeezed; larger layout unchanged on desktop, narrow panes scroll inside answer.",
+    "serverApiSchemaDependencies": "none"
+  },
+  "desktop": {
+    "passed": 13,
+    "total": 13,
+    "failed": [],
+    "errors": {
+      "console": 0,
+      "runtime": 0,
+      "log": 0,
+      "responses": 0
+    },
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "initialOverflow": false,
+    "answer": {
+      "wrapper": {
+        "clientWidth": 710,
+        "scrollWidth": 710,
+        "maxScrollLeft": 0,
+        "tableWidth": 710,
+        "tableHeight": 189.0625,
+        "role": "region",
+        "ariaLabel": "回答中的数据表格，可横向滚动",
+        "tabIndex": 0,
+        "overflowX": "auto",
+        "overscrollBehaviorX": "contain"
+      },
+      "structure": {
+        "tableCount": 1,
+        "theadCount": 1,
+        "tbodyCount": 1,
+        "headerCount": 7,
+        "bodyRowCount": 5,
+        "eachRowCells": [
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        "fencedBlocksInAnswer": 0,
+        "codeCopyButtonsInAnswer": 0
+      },
+      "headers": [
+        {
+          "text": "工作项",
+          "w": 111.078125,
+          "h": 31.34375,
+          "fullyVisible": true
+        },
+        {
+          "text": "负责人",
+          "w": 76.78125,
+          "h": 31.34375,
+          "fullyVisible": true
+        },
+        {
+          "text": "当前状态",
+          "w": 93.921875,
+          "h": 31.34375,
+          "fullyVisible": true
+        },
+        {
+          "text": "计划完成日期",
+          "w": 128.21875,
+          "h": 31.34375,
+          "fullyVisible": true
+        },
+        {
+          "text": "验收环境",
+          "w": 93.921875,
+          "h": 31.34375,
+          "fullyVisible": true
+        },
+        {
+          "text": "影响范围",
+          "w": 93.921875,
+          "h": 31.34375,
+          "fullyVisible": true
+        },
+        {
+          "text": "后续动作",
+          "w": 111.15625,
+          "h": 31.34375,
+          "fullyVisible": true
+        }
+      ],
+      "bubble": {
+        "x": 340,
+        "y": 393.765625,
+        "w": 742,
+        "h": 246.234375,
+        "right": 1082,
+        "bottom": 640,
+        "display": "block",
+        "visibility": "visible",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(48, 55, 47)",
+        "color": "rgb(48, 55, 47)",
+        "bg": "rgb(251, 252, 248)"
+      },
+      "outerOverflowX": 0
+    },
+    "interactions": {
+      "tabOrder": {
+        "count": 47,
+        "index": 38,
+        "previous": {
+          "tag": "BUTTON",
+          "cls": "copy-btn chat-answer-copy",
+          "label": "复制这条回答",
+          "text": "复制回答"
+        }
+      },
+      "keyboardFocused": {
+        "scrollLeft": 0,
+        "outerRemaining": 0,
+        "active": {
+          "x": 356,
+          "y": 438.9375,
+          "w": 710,
+          "h": 189.0625,
+          "right": 1066,
+          "bottom": 628,
+          "display": "block",
+          "visibility": "visible",
+          "outlineStyle": "solid",
+          "outlineWidth": "2px",
+          "outlineColor": "rgb(45, 108, 78)",
+          "color": "rgb(48, 55, 47)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "tag": "DIV",
+          "cls": "markdown-table-scroll",
+          "role": "region",
+          "label": "回答中的数据表格，可横向滚动",
+          "eventId": null,
+          "matchesFocusVisible": true
+        }
+      },
+      "wheelNoOverflow": true,
+      "latestAnswerEndsWithVerdict": true
+    },
+    "axe": {
+      "table-initial": {
+        "violations": 0,
+        "passes": 44,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 11
+          }
+        ]
+      },
+      "table-keyboard-focused": {
+        "violations": 0,
+        "passes": 44,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 11
+          }
+        ]
+      }
+    }
+  },
+  "mobile": {
+    "passed": 19,
+    "total": 19,
+    "failed": [],
+    "errors": {
+      "console": 0,
+      "runtime": 0,
+      "log": 0,
+      "responses": 0
+    },
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "initialOverflow": true,
+    "answer": {
+      "wrapper": {
+        "x": 81,
+        "y": 518.875,
+        "w": 266,
+        "h": 189.0625,
+        "right": 347,
+        "bottom": 707.9375,
+        "clientWidth": 266,
+        "scrollWidth": 477,
+        "maxScrollLeft": 211,
+        "tableHeight": 189.0625,
+        "role": "region",
+        "ariaLabel": "回答中的数据表格，可横向滚动",
+        "tabIndex": 0,
+        "overflowX": "auto",
+        "overscrollBehaviorX": "contain"
+      },
+      "structure": {
+        "tableCount": 1,
+        "theadCount": 1,
+        "tbodyCount": 1,
+        "headerCount": 7,
+        "bodyRowCount": 5,
+        "eachRowCells": [
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        "fencedBlocksInAnswer": 0,
+        "codeCopyButtonsInAnswer": 0
+      },
+      "headers": [
+        {
+          "text": "工作项",
+          "w": 74.5,
+          "h": 31.34375,
+          "fullyVisible": true
+        },
+        {
+          "text": "负责人",
+          "w": 51.5,
+          "h": 31.34375,
+          "fullyVisible": true
+        },
+        {
+          "text": "当前状态",
+          "w": 63,
+          "h": 31.34375,
+          "fullyVisible": true
+        },
+        {
+          "text": "计划完成日期",
+          "w": 86,
+          "h": 31.34375,
+          "fullyVisible": false
+        },
+        {
+          "text": "验收环境",
+          "w": 63,
+          "h": 31.34375,
+          "fullyVisible": false
+        },
+        {
+          "text": "影响范围",
+          "w": 63,
+          "h": 31.34375,
+          "fullyVisible": false
+        },
+        {
+          "text": "后续动作",
+          "w": 74.5,
+          "h": 31.34375,
+          "fullyVisible": false
+        }
+      ],
+      "bubble": {
+        "x": 65,
+        "y": 473.703125,
+        "w": 298,
+        "h": 246.234375,
+        "right": 363,
+        "bottom": 719.9375,
+        "display": "block",
+        "visibility": "visible",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(48, 55, 47)",
+        "color": "rgb(48, 55, 47)",
+        "bg": "rgb(251, 252, 248)"
+      },
+      "outerOverflowX": 0
+    },
+    "interactions": {
+      "tabOrder": {
+        "count": 23,
+        "index": 14,
+        "previous": {
+          "tag": "BUTTON",
+          "cls": "copy-btn chat-answer-copy",
+          "label": "复制这条回答",
+          "text": "复制回答"
+        }
+      },
+      "keyboardFocused": {
+        "scrollLeft": 0,
+        "outerRemaining": 6,
+        "active": {
+          "role": "region",
+          "label": "回答中的数据表格，可横向滚动",
+          "outlineStyle": "solid",
+          "outlineWidth": "2px",
+          "matchesFocusVisible": true
+        }
+      },
+      "firstArrowRight": {
+        "before": 0,
+        "after": 40,
+        "max": 211
+      },
+      "repeatedArrowRight": {
+        "scrollLeft": 211,
+        "max": 211,
+        "outerRemaining": 6,
+        "lastHeaderFullyVisible": true,
+        "firstHeaderClippedOut": true,
+        "role": "region",
+        "matchesFocusVisible": true
+      },
+      "arrowLeftBack": {
+        "scrollLeft": 171,
+        "outerRemaining": 6,
+        "activeRole": "region"
+      },
+      "touchSwipes": {
+        "count": 2,
+        "trace": [
+          {
+            "scrollLeft": 189,
+            "remaining": 6
+          },
+          {
+            "scrollLeft": 211,
+            "remaining": 6
+          }
+        ],
+        "finalScrollLeft": 211,
+        "max": 211,
+        "outerRemaining": 6,
+        "outerOverflowX": 0,
+        "bodyFocused": true,
+        "headers": [
+          {
+            "text": "工作项",
+            "fullyVisible": false,
+            "clippedLeft": true
+          },
+          {
+            "text": "负责人",
+            "fullyVisible": false,
+            "clippedLeft": true
+          },
+          {
+            "text": "当前状态",
+            "fullyVisible": false,
+            "clippedLeft": true
+          },
+          {
+            "text": "计划完成日期",
+            "fullyVisible": false,
+            "clippedLeft": true
+          },
+          {
+            "text": "验收环境",
+            "fullyVisible": true,
+            "clippedLeft": false
+          },
+          {
+            "text": "影响范围",
+            "fullyVisible": true,
+            "clippedLeft": false
+          },
+          {
+            "text": "后续动作",
+            "fullyVisible": true,
+            "clippedLeft": false
+          }
+        ],
+        "allLastColumnCellsFullyVisible": true
+      }
+    },
+    "axe": {
+      "table-initial": {
+        "violations": 0,
+        "passes": 44,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 15
+          }
+        ]
+      },
+      "table-keyboard-focused": {
+        "violations": 0,
+        "passes": 44,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 15
+          }
+        ]
+      },
+      "table-keyboard-scrolled-end": {
+        "violations": 0,
+        "passes": 44,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 15
+          }
+        ]
+      },
+      "table-touch-scrolled-end": {
+        "violations": 0,
+        "passes": 44,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 15
+          }
+        ]
+      }
+    }
+  },
+  "screenshots": [
+    {
+      "file": "v4.52.0-table-reading-desktop-01-initial.png",
+      "bytes": 253803,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "v4.52.0-table-reading-desktop-02-keyboard-focus.png",
+      "bytes": 254566,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "v4.52.0-table-reading-mobile-01-initial.png",
+      "bytes": 75664,
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "v4.52.0-table-reading-mobile-02-keyboard-focus.png",
+      "bytes": 76456,
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "v4.52.0-table-reading-mobile-03-keyboard-right-edge.png",
+      "bytes": 79155,
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "v4.52.0-table-reading-mobile-03-touch-right-edge.png",
+      "bytes": 78370,
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "interpretation": {
+    "axe": "Every recorded state reports zero axe violations; color-contrast results remain incomplete and are not counted as passed or WCAG-conformant. Desktop initial and focused: passes44 incomplete color-contrast11. Mobile four states: passes44 incomplete color-contrast15 each.",
+    "keyboard": "Native ArrowLeft/ArrowRight pan the focused region. Repeated ArrowRight reached 211px right edge; one ArrowLeft returned to171px. End/Home were probed and affect the vertical transcript, not horizontal pan; they are not horizontal shortcuts and no custom key handling is claimed.",
+    "touch": "First swipe reached189px, a second natural swipe reached the211px far edge. Screenshot captured after clearing keyboard focus; touch alone adds no focus ring.",
+    "limits": "Presentation-only markdown table wrapper. No backend/API/database/dependency/Runtime/provider changes; no new export or custom drag logic. Only tables in currently rendered answers; model-generated content quality not verified."
+  }
+}

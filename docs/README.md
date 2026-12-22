@@ -1,9 +1,11 @@
 # YangCloud 文档中心
 
-> **v4.51.0 · 文档基线 2026-12-23**
+> **v4.52.0 · 文档基线 2026-12-23**
 > 所有项目文档从这里进入。本机地址：http://127.0.0.1:4310（默认只绑定回环）；经 tailnet 授权的 HTTPS 入口：https://macmac-mini.tail3ee325.ts.net/ （仅 tailnet，无公网 Funnel，设备需登录 Tailscale，见 [ADR-0026](./decisions/0026-remote-access-tailnet.md)）。另有独立可按需启用的公网 FRP HTTPS 入口：https://47-93-83-205.sslip.io/ （关闭公开注册、Secure Cookie/HSTS；浏览器无需装 frpc/Tailscale；依赖自有云服务器、sslip.io DNS 与 Caddy，见 [公网访问指南](./guide/public-access.md) 和 [ADR-0030](./decisions/0030-frp-public-access.md)）。
 
-**v4.51.0 问答目录：从已加载问答直达对应回答（当前）**：会话工具栏新增「问答目录」及已加载条数，以共享模态按轮次列出已加载的规范用户提问与可读助手回答，纯文本片段有界并诚实标出更早提问未加载或暂无文字回答。点选后关闭对话框、定位回答（尚未回答时定位提问）并把焦点与滚动交给会话区；不含工具步骤、思考、流式草稿、隐藏异常输出或自动摘要。仅前端投影与样式，无后端/API/表/依赖/ENV；真实 Chrome159 自有隔离会话桌面与手机共 62/62，自动验证、14 张截图与 axe incomplete 邻界见 [ADR-0075](./decisions/0075-conversation-outline.md) 和 [验收报告](./verification/acceptance-report.md)。
+**v4.52.0 可读回答的宽表阅读（当前）**：Markdown 渲染器只用命名、可聚焦的横向滚动容器包裹 GFM 数据表，保留原生表头/表体语义；桌面在气泡空余宽度内铺满，窄屏可键盘方向键或滑动逐列读取而不造成页面外层横向溢出。仅浏览器渲染与 CSS，不改回答原文、复制内容、后端、API、表、依赖、ENV 或 Runtime。完整自动 **355 项／188 模块／0 环／0 违规／Vite 1951**，真实代表 Flash／Direct 的 7 列×5 行宽表在 Chrome159 两视口 **32/32**；自动 axe violations 空但 color-contrast incomplete 不当通过。见 [ADR-0076](./decisions/0076-markdown-table-reading.md)、[架构](./architecture/markdown-table-reading.md) 与[验收报告](./verification/acceptance-report.md)。
+
+**v4.51.0 问答目录：从已加载问答直达对应回答（历史）**：会话工具栏新增「问答目录」及已加载条数，以共享模态按轮次列出已加载的规范用户提问与可读助手回答，纯文本片段有界并诚实标出更早提问未加载或暂无文字回答。点选后关闭对话框、定位回答（尚未回答时定位提问）并把焦点与滚动交给会话区；不含工具步骤、思考、流式草稿、隐藏异常输出或自动摘要。仅前端投影与样式，无后端/API/表/依赖/ENV；真实 Chrome159 自有隔离会话桌面与手机共 62/62，自动验证、14 张截图与 axe incomplete 邻界见 [ADR-0075](./decisions/0075-conversation-outline.md) 和 [验收报告](./verification/acceptance-report.md)。
 
 **v4.50.0 回到最新：离开底部仍能发现并返回新规范消息（历史）**：会话回看时，读距底部超过 90px 后停止自动跟随，仅在离开时出现原生「回到最新」按钮；数量只统计离开基线后新到的规范 `user.message`／`agent.message`，按事件 id 去重，工具、调用、用量、状态、思考、未提交流式草稿不算，加载更早历史先把旧 id 加入基线。按钮带可见徽标（仅未读 >0）和独立 polite 读屏状态；滚回或激活后立即回底重贴、清除按钮、恢复键盘焦点。自动跟随使用绘制前临时关闭平滑动画，避免附着时短暂闪出按钮；被聚焦按钮因重贴卸载时仅在本组件会丢焦点的情况下把焦点交还时间线，不抢其它控件。纯前端，无新 API／表／依赖／ENV／Runtime；没有服务端已读、跨设备/跨会话总未读或刷新恢复离开位置。自动 **345 项／185 模块／185 节点／0 环／0 违规、Vite 1948**；真实 Chrome159 自有隔离 QA 会话与代表 Flash/Docker **54/54**（桌面29、手机25），16 PNG＋1 脱敏 JSON；axe violations 空但每态仍有 `color-contrast` incomplete，**不当通过或 WCAG 认证**。完整自动门槛与边界见 [ADR-0074](./decisions/0074-follow-latest-affordance.md)、[跟随最新架构](./architecture/follow-latest.md)、[验收报告](./verification/acceptance-report.md)与[证据图库](./verification/evidence-gallery.md)。
 

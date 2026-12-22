@@ -1,12 +1,26 @@
 # 证据图库
 
-> 2026-12-23 · v4.51.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-23 · v4.52.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **532 件原始证据 = 383 PNG + 52 JPEG + 97 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **532 件原始证据 = 383 PNG + 52 JPEG + 97 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.51.0 已加载会话问答目录与逐条定位（当前）
+## v4.52.0 回答宽表的横向阅读与键盘聚焦（当前）
+
+**真实验收（自有隔离 QA）。** Chrome159 对自有隔离 Agent／会话、代表 OpenCode Go DeepSeek-V4.1-Flash 的 `direct` 回答（单个 GFM 表格 7 列×5 行、35 个非空单元格）；桌面1440×900 **13/13**、手机390×844 **19/19**，共 **32/32**。桌面表格与容器均宽710px、无内部溢出，7 列单行可读；手机容器宽266px、表格476.5px、最大横向位移211px，原生 Tab 停在命名区域后方向键可到右缘，触控滑动也能到右缘，外层会话不横向溢出。自动 axe 六个状态 `violations=[]`，但均有 `color-contrast` incomplete（桌面两态各11节点、手机四态各15节点），**不当通过或 WCAG 认证**。完整数据与边界见 [JSON](../evidence/v4.52.0-table-reading-live.json)、[ADR-0076](../decisions/0076-markdown-table-reading.md)。
+
+| 证据（原始文件） | 当时画面与用途 |
+|---|---|
+| [桌面初始](../evidence/v4.52.0-table-reading-desktop-01-initial.png) | 1440×900，7 列在回答气泡内完整单行显示，没有挤压或外层溢出 |
+| [桌面键盘聚焦](../evidence/v4.52.0-table-reading-desktop-02-keyboard-focus.png) | 原生 Tab 到具名表格区域，2px 墨绿 `:focus-visible` 外轮廓 |
+| [手机初始](../evidence/v4.52.0-table-reading-mobile-01-initial.png) | 390×844，表格前几列可读，其余列位于内部可横向滚动范围 |
+| [手机键盘聚焦](../evidence/v4.52.0-table-reading-mobile-02-keyboard-focus.png) | 表格区域获得焦点并显示轮廓，不改变正文或页面宽度 |
+| [手机键盘至右缘](../evidence/v4.52.0-table-reading-mobile-03-keyboard-right-edge.png) | 连续原生 ArrowRight 达到 211px，右侧列可见，焦点保持 |
+| [手机触控至右缘](../evidence/v4.52.0-table-reading-mobile-03-touch-right-edge.png) | 清除键盘焦点后真实触摸滑动达到右缘，无焦点环，外层纵向位置不变 |
+| [脱敏实测 JSON](../evidence/v4.52.0-table-reading-live.json) | 只含本轮自有 QA 夹具、几何、语义结构、交互与 axe 计数，不含凭据或他会话内容 |
+
+## v4.51.0 已加载会话问答目录与逐条定位（历史）
 
 **真实验收（自有隔离 QA）。** Chrome159 对自有隔离 Agent／会话、代表 OpenCode Go DeepSeek-V4.1-Flash 与真实 Docker：桌面1440×900 **31/31**、手机390×844 **31/31**，共 **62/62**。真实触控／指针／键盘打开共享模态，方向键与 Enter 定位，Escape 还焦；较早已加载回答和待回答提问可定位；真实新回合只随规范可读回答更新，不含工具/思考/状态/草稿。桌面回合约7.1秒、手机约8.3秒，各2次模型调用、`.16` credits；控制台/运行时/日志/响应错误为空。两视口共10状态 axe `violations=[]`，但部分状态仍余 color-contrast incomplete（桌面0–27、手机2–15节点），**不当通过或 WCAG 认证**。以下 14 张是自有 QA，脱敏数据见 [v4.51.0-conversation-outline-live.json](../evidence/v4.51.0-conversation-outline-live.json)。
 

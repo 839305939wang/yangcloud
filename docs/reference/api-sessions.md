@@ -4,6 +4,8 @@
 
 Session 是对话与执行的历史容器：它绑定一枚冻结的 Agent 快照、一个 Environment、可选的记忆库和预算。用户消息不是直接打到 Session 上的孤立接口，而是以事件写入（`POST /sessions/:id/events`），由后台 Runner 在每会话 Docker 沙箱中执行成 turn。本页只描述 Session 资源本身；事件的输入、历史分页、SSE 与运行时错误细节见 [事件与流式](./api-events-and-streaming.md)。实现见 `server/src/routes/cloud/sessions.ts`、`server/src/services/session-service.ts`、`server/src/serialize.ts` 与 `server/src/runner.ts`。
 
+**v4.37.0 增量（当前）**：调用上界与 REST 形状不变，最终答复新增完整性闸门。普通步/无工具收尾的已知工具协议伪文本或不合格空正文不会成为持久成功 `agent.message`：同一步最多两次退避重试，带 `usage` 的失败尝试照常计费并写失败 span；耗尽以 `session.error` 的 `malformed_final_answer` 或 `empty_final_answer`、`stop_reason:error` 结束。临时 SSE `event_delta.delta.type="content_retract"` 撤销可疑草稿，不新增事件或数据库字段。详见[最终答复完整性架构](../architecture/final-answer-integrity.md)与 [ADR-0061](../decisions/0061-answer-integrity.md)。
+
 ## 1. 最短生命周期
 
 ```bash
@@ -191,8 +193,8 @@ curl -s -X POST -H "Authorization: Bearer $API_KEY" -H 'Content-Type: applicatio
 - 当 `activeTurn` 存在时：`POST /sessions/:id/events` 发送新的 `user.message` 默认返回 `409`（`busy_mode` 缺省 `reject`）；`cancel` 返回 `202` 并请求取消；归档/删除因 Session 非 `idle` 或存在活跃 turn 被拒（`409`）。
 - 若 Session 处于 `idle` 且没有活跃 turn，新的 `user.message` 原子地创建一个 `queued` turn、记录用户消息到聊天历史并调度 Runner（约 25 ms 后 `drain`）。响应中的 `data` 只包含持久事件对象；turn ID 不在响应体里公开返回（内部行是 `turn_…`，通常从后续事件/调试获得）。
 - 一个 turn 的结束原因（`RuntimeStopReason`）只能是：`end_turn`、`max_tokens`、`max_turns`、`budget_reached`、`cancelled`、`error`、`retries_exhausted`。终态映射：`cancelled`→turn `cancelled`；`error`/`retries_exhausted`→turn `failed`；其余→turn `completed`。用户取消若在 `end_turn`/`max_tokens`/`max_turns` 落点时被观察到，会被改记为 `cancelled`。
-- 一次 turn 的模型调用上界来自 `YANGCLOUD_MAX_STEPS`（默认 12，非正/非有限回退 12；既有网络错误退避重试另计）：前 `maxSteps-1` 次可带工具，最后 1 次是宿主安排的无 `tools` 收尾；`maxSteps=1` 直接收尾，旧耗尽检查点钳到收尾格。收尾按正常计费调用产生 `agent.message`，空白则走有界重试与显式错误，详见 §4.3。
-  - 收尾要求只据已有证据给结论、依据与未确认项；非空答复成功时 `max_turns`（finish_reason 为 `length` 时先映射 `max_tokens`）可以带真实结尾内容，不再以“最后一步仍在调工具”为前提。供应商擅自给出的工具调用不执行、不持久化；空正文不空白成功。
+- 一次 turn 的模型调用上界来自 `YANGCLOUD_MAX_STEPS`（默认 12，非正/非有限回退 12；既有网络错误退避重试另计）：前 `maxSteps-1` 次可带工具，最后 1 次是宿主安排的无 `tools` 收尾；`maxSteps=1` 直接收尾，旧耗尽检查点钳到收尾格。收尾按正常计费调用产生 `agent.message`，正文还可能因已知工具协议伪文本或空白校验失败而走同一步有界重试与显式错误、按返回的 usage 计费，详见 §4.3 与 §6.2。
+  - 收尾要求只据已有证据给结论、依据与未确认项；非空答复成功时 `max_turns`（finish_reason 为 `length` 时先映射 `max_tokens`）可以带真实结尾内容，不再以“最后一步仍在调工具”为前提。供应商擅自给出的工具调用不执行、不持久化；v4.37 中仅通过完整性校验的正文可成功结束，伪工具格式或空正文均不空白成功。
 
 ### 4.3 `stop_reason.type`
 
@@ -203,14 +205,14 @@ curl -s -X POST -H "Authorization: Bearer $API_KEY" -H 'Content-Type: applicatio
 | `max_turns` | 达到本轮模型调用上界，系统保留的最后一次无工具收尾返回了非空答复（若输出长度截断则优先 `max_tokens`）；不再要求最后一步正在调工具 |
 | `budget_reached` | 预算上限检查命中：在下一步/新 turn 前 `model_credits >= max_credit_cost`，不再发起模型请求 |
 | `cancelled` | 收到取消（turn 的 `cancel_requested` 或中止信号）；运行中的工具会被终止 |
-| `error` | 本轮因非可重试模型错误、环境/网络/运行时失败等终止；也包括空收尾经两次退避重试仍为空（`session.error` 明示 `empty_final_answer`） |
+| `error` | 本轮因非可重试模型错误、环境/网络/运行时失败等终止；也包括最终答复经完整性检查被拒绝并经最多两次退避重试仍不合格：`session.error` 明示 `malformed_final_answer`（已知伪工具协议）或 `empty_final_answer`（空正文），不产生可读成功答复 |
 | `retries_exhausted` | 模型请求失败经重试后仍失败，或错误为可重试类别；`session.error` 中通常伴随 `model_overloaded_error` |
 
 新 Session 的 `stop_reason` 为 `null`；每次 turn finalize 后原子更新为 `{"type": <stop>}`。归档后再结束的 turn 由于 `WHERE archived_at IS NULL` 不会覆盖 Session 行，但归档要求 Session 先处于 `idle`，故正常 API 流程不会看到“归档中还有活跃 turn”的新终态。
 
 ### 4.4 失败与重试（概览）
 
-模型请求失败时 Runtime 会发送 `model_failed`，并在可重试且重试次数未满 2 次时发送 `reschedule`，等待 800 ms（首次重试）/ 1600 ms（第二次重试）后 `resume`，因此每个模型请求最多尝试 3 次（初始 + 2 次重试）。期间会话状态在 `rescheduling` 与 `running` 间切换并写入相应事件。只有 `user.interrupt` 或 `cancel` 请求可中止等待。重试耗尽后 Runtime 返回 `retries_exhausted`（错误类别为可重试或网关 HTTP 错误）或 `error`，Runner 写入 `session.error`，其中 `error.type` 可能是 `model_overloaded_error`、`model_request_failed_error`，可带 `retry_status.type = "exhausted"` 与 `upstream_status_code`（字符串形式的上游数值状态，仅在有 HTTP 状态时出现）。预算上限命中时 `session.error` 不会作为失败写入。完整事件形态与错误码见 [事件与流式](./api-events-and-streaming.md)。
+模型请求失败时 Runtime 会发送 `model_failed`，并在可重试且重试次数未满 2 次时发送 `reschedule`，等待 800 ms（首次重试）/ 1600 ms（第二次重试）后 `resume`，因此每个模型请求最多尝试 3 次（初始 + 2 次重试）。期间会话状态在 `rescheduling` 与 `running` 间切换并写入相应事件。只有 `user.interrupt` 或 `cancel` 请求可中止等待。重试耗尽后 Runtime 返回 `retries_exhausted`（错误类别为可重试或网关 HTTP 错误）或 `error`，Runner 写入 `session.error`，其中 `error.type` 可能是 `model_overloaded_error`、`model_request_failed_error`，可带 `retry_status.type = "exhausted"` 与 `upstream_status_code`（字符串形式的上游数值状态，仅在有 HTTP 状态时出现）。v4.37 起，普通/收尾完整正文因已知伪工具文本或空白（无有效工具调用）校验失败也走同一步最多两次退避，区别于网络重试；带 usage 的失败尝试会写账本与失败 span，最终错误 `malformed_final_answer` / `empty_final_answer` 而非成功答复。预算上限命中时 `session.error` 不会作为失败写入。完整事件形态与错误码见 [事件与流式](./api-events-and-streaming.md)。
 
 ### 4.5 取消、归档、删除前置条件速查
 
@@ -372,12 +374,12 @@ curl -s -X POST -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/sessions
 
 | 字段 | 含义 | 当前行为 |
 |---|---|---|
-| `model_credits` | 模型费用累计 | 每次成功模型返回时按本次费用入账并累加；单价换算约定 1 credit 对应 USD $0.01 list cost，单次金额向下取整到两位，使用上游 `usage.list_cost_usd`，缺失时按缓存目录估算 |
+| `model_credits` | 模型费用累计 | 每次成功模型返回按本次费用入账并累加；v4.37 起，正文校验失败但 Runtime 报告 usage 的尝试也按同一规则入账并计入累计；普通未带 usage 的网络/运行时失败仍为 0。单价换算约定 1 credit 对应 USD $0.01 list cost，单次金额向下取整到两位，使用上游 `usage.list_cost_usd`，缺失时按缓存目录估算 |
 | `sandbox_runtime_credits` | 沙箱运行费用 | 目前恒为 0（未计费） |
 | `tool_credits` | 工具分项费用对象 | 目前恒为 `{}`；保留该键 |
 | `total_credits` | 总费用快照 | 每次模型记账时更新为 `model_credits + sandbox_runtime_credits`（当前即模型累计）；**读取时以该字段为准**，不要自行相加 span 事件里的分项或猜测其它费用 |
 
-其它用量字段：`input_tokens`、`output_tokens` 只累加模型返回的输入/输出 token（系统内部还会把缓存输入、推理 token 等写入 `usage_ledger`，但不在 Session 对象上单列）。每次模型调用后，Runner 在终态 faseemits `session.usage` 事件（仅当 `model_credits > 0` 时）供流式客户端观察；`span.model_request_end` 事件带单次 `model_usage.credits` 或失败时 0。`usage` 的最终准确值以 `GET /sessions/:id` 的字段为准，SSE 断线或漏收事件后应重新拉取。
+其它用量字段：`input_tokens`、`output_tokens` 只累加模型返回的输入/输出 token（系统内部还会把缓存输入、推理 token 等写入 `usage_ledger`，但不在 Session 对象上单列）。每次模型调用后，Runner 在终态 faseemits `session.usage` 事件（仅当 `model_credits > 0` 时）供流式客户端观察；v4.37 起 `span.model_request_end` 的成功为本次 credits、失败为 `is_error:true`；带 usage 的正文校验失败记实际 credits，其它失败为 0。`input_tokens`/`output_tokens` 也包含已计费失败尝试的用量。`usage` 的最终准确值以 `GET /sessions/:id` 的字段为准，SSE 断线或漏收事件后应重新拉取。
 
 目前没有真实支付、发票或在线结算接口；`usage_ledger` 保留原始请求级用量用于核对，但由于取整与估算，不能承诺与账单逐分一致。
 

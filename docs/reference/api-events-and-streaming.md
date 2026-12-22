@@ -1,8 +1,9 @@
 # 事件与流式参考
 
-> 事件模型基线 v4.8.0；当前增量 **v4.36.0** · 2026-12-22 · 本页说明 Session 的事件写入（`POST …/events`）、历史读取（`GET …/events`）、SSE 订阅（`GET …/events/stream`）、Runner/Runtime 实际写入的事件类型与错误形态。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [Sessions 参考](./api-sessions.md) · [错误参考](./api-errors.md) · [运行边界](./api-boundaries.md) · [会话可靠性指南](../guide/session-reliability.md)。
+> 事件模型基线 v4.8.0；当前增量 **v4.37.0** · 2026-12-22 · 本页说明 Session 的事件写入（`POST …/events`）、历史读取（`GET …/events`）、SSE 订阅（`GET …/events/stream`）、Runner/Runtime 实际写入的事件类型与错误形态。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [Sessions 参考](./api-sessions.md) · [错误参考](./api-errors.md) · [运行边界](./api-boundaries.md) · [会话可靠性指南](../guide/session-reliability.md)。
 
-**v4.36.0 展示增量（当前）**：不新增事件类型、字段、写入路径或 SSE 帧。控制台的“执行明细”只是将连续工具调用与其结果分组显示的纯前端投影，摘要不替代原始事件，失败组自动展开也只影响视图；没有新的持久化计划或展开状态。原始事件、轮询与 SSE 消费者无需改变。详见[活动披露架构](../architecture/activity-disclosure.md)与 [ADR-0060](../decisions/0060-activity-disclosure.md)。
+**v4.37.0 最终答复完整性增量（当前）**：不新增持久事件类型、表或 REST 字段。Runtime 在普通/无工具收尾的完整结果进入最终增量与持久 `agent.message` 前检查已知伪工具协议与空白：已流出的可疑前缀以可选临时增量 `event_delta.delta.type="content_retract"`（沿用原 `event_id`）撤回；它不是新 SSE 事件名，不落库，不认识可选增量的旧消费者仍按持久事件读取。被拒绝的整次结果是内部 `model_failed`（`malformed_final_answer` 或 `empty_final_answer`），同一步最多再退避两次；若附带上游 `usage`，Runner 复用既有账本按实际费用入账，并写 `is_error:true` 的失败 span（未带 usage 的普通失败仍为 0）。重试耗尽写 `session.error`、`stop_reason:error`，不产生成功 `agent.message`。这些检查针对已知工具语法与空白，不是通用内容安全或正确性保证，也未新增可配策略。详见[最终答复完整性架构](../architecture/final-answer-integrity.md)与 [ADR-0061](../decisions/0061-answer-integrity.md)。
+**v4.36.0 展示增量（历史）**：不新增事件类型、字段、写入路径或 SSE 帧。控制台的“执行明细”只是将连续工具调用与其结果分组显示的纯前端投影，摘要不替代原始事件，失败组自动展开也只影响视图；没有新的持久化计划或展开状态。原始事件、轮询与 SSE 消费者无需改变。详见[活动披露架构](../architecture/activity-disclosure.md)与 [ADR-0060](../decisions/0060-activity-disclosure.md)。
 
 **v4.35.0 收尾答复增量（历史）**：不新增事件类型或字段。默认 `YANGCLOUD_MAX_STEPS=12` 为模型调用次数上界（既有网络退避重试另计）；前 11 次可带工具，第 12 次 Runtime 请求不含 `tools`、要求模型据已完成工具结果先给结论与未确认项；`maxSteps=1` 直接收尾、旧耗尽检查点钳到收尾格。收尾仍是正常 `model_request_start/end`、usage 与成功 `agent.message`，以 `status_idle.stop_reason.type=max_turns` 结束（若 finish_reason=length 则 `max_tokens`）。空白收尾触发既有可重试 `model_failed` / `empty_final_answer`，至多再退避两次后写 `session.error` 并以 `stop_reason:error` 结束，不空白成功；工具调用若在收尾擅自出现却不执行、不落盘。详见 [ADR-0059](../decisions/0059-bounded-closing-answer.md) 与[收尾架构](../architecture/bounded-closing-answer.md)。
 
@@ -234,7 +235,7 @@ data: {"type":"event_delta","event_id":"evt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","d
 | `session.error` | Runner / Runtime 事件映射 | `{error:{type, message, retry_status?, upstream_status_code?}}` | 失败、耗尽、运行时/同步故障或同步警告，见 §6；不代表 `sandbox_sync_warning` 一定是失败 |
 | `session.deleted` | Session 服务 | `{}` | 软删除时写入 |
 | `span.model_request_start` | Runtime 事件映射 | `{}`（空 payload） | 每次模型请求尝试（含重试）开始前写；不是 turn/tool span |
-| `span.model_request_end` | Runtime 事件映射 | `{model_request_start_id, is_error:boolean, model_usage:{credits}}` | 模型请求成功时 `is_error:false` 并带本次 credits；失败时 `is_error:true`；`model_request_start_id` 关联该次尝试的 start 事件 |
+| `span.model_request_end` | Runtime 事件映射 | `{model_request_start_id, is_error:boolean, model_usage:{credits}}` | 模型请求成功时 `is_error:false` 并带本次 credits；失败时 `is_error:true`；v4.37 起带 `usage` 的正文校验失败尝试也以既有账本计费，`model_usage.credits` 为实际已记金额；其它普通失败为 0，且失败不产生成功 `agent.message`。`model_request_start_id` 关联该次尝试的 start 事件 |
 | `agent.message` | Runtime 事件映射 | `{content:[{type:"text", text}]}` | 每个模型 step 完成后一条完整文本（可能为空串；不保存模型原始 reasoning）。即使用 `event_deltas` 实时看流，也以这条持久事件为最终内容 |
 | `agent.thinking` | Runtime 事件映射 | `{}`（空 payload） | 仅当模型响应带 reasoning 时写入的占位标记，**不持久化思考文本**；可选增量帧若出现也不能用于回放历史 |
 | `agent.tool_use` | Runtime 事件映射 | `{name, input, evaluated_permission:"allow"}` | 每次实际进入执行的工具调用；`input` 为解析后的参数对象；若参数 JSON 无法解析则 `input` 为 `{_raw: 原始字符串前 2000 字符}`，且该工具不会真正执行，其错误作为随后 `agent.tool_result` 返回 |
@@ -250,7 +251,7 @@ data: {"type":"event_delta","event_id":"evt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","d
 |---|---|---|
 | `end_turn` | 模型回复无待执行工具调用且非长度截断 | `completed` |
 | `max_tokens` | `finish_reason === "length"`（无工具调用；或有工具调用且全部执行完仍为 length）；工具参数因截断不合法时该调用不执行 | `completed` |
-| `max_turns` | 达到本轮模型调用上界（`YANGCLOUD_MAX_STEPS`，默认 12；非正/非有限回退 12；错误退避重试另计），最后一次宿主安排的无 `tools` 收尾返回非空 `agent.message`（收尾可正常带 finish_reason；若为 length 则优先 `max_tokens`）。空白收尾走有界重试与错误分支 | `completed` |
+| `max_turns` | 达到本轮模型调用上界（`YANGCLOUD_MAX_STEPS`，默认 12；非正/非有限回退 12；错误退避重试另计），最后一次宿主安排的无 `tools` 收尾返回非空 `agent.message`（收尾可正常带 finish_reason；若为 length 则优先 `max_tokens`）。v4.37 中还须通过已知伪工具协议与空白检查，失败走有界重试与错误分支 | `completed` |
 | `budget_reached` | 发起下一次模型请求前 `model_credits >= budget.max_credit_cost`（软上限；检查点在步进前，最后一次请求可越过上限；`model_credits` 为 0 或预算 `null` 时不命中） | `completed` |
 | `cancelled` | 取消请求/中止信号；取消发生在模型输出正常结束落点（`end_turn`/`max_tokens`/`max_turns`）也会被改记为 `cancelled` | `cancelled` |
 | `retries_exhausted` | 可重试的模型失败在重试耗尽（或 `model_overloaded_error`）；对应 `session.error.error.type` 为 `model_overloaded_error` 或 `model_request_failed_error` | `failed` |
@@ -271,6 +272,8 @@ data: {"type":"event_delta","event_id":"evt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","d
 | `sandbox_sync_error` | turn 结束但工作区同步回持久存储失败（非取消场景） | `无法把沙箱工作区同步回持久存储：<err>` 等 |
 | `sandbox_sync_warning` | 取消场景下同步回传失败 | 仅作为警告事件写入，不把取消改成失败 |
 | `sandbox_unavailable` | 准备/运行 Runtime 的其它异常、运行时安装失败 | `无法准备或运行沙箱 Agent Runtime：<err>` 等外层包装文本；Runtime 安装失败也可能以带 `code: runtime_install_failed` 的 503 呈现 |
+| `malformed_final_answer` | 完整正文含已知工具调用协议伪文本，经同一步最多两次退避重试仍不合格 | 收尾耗尽：`已达到本轮工具执行上限，但模型收尾仍未能生成可读答复。工具记录已保留，可发送“继续”再试。`；普通步耗尽：`模型未能生成可读答复。工具记录已保留，可发送“继续”再试。` 不持久化可疑正文 |
+| `empty_final_answer` | 完整正文去空白为空且无有效工具调用，经同一步最多两次退避重试仍不合格 | 收尾耗尽：`已达到本轮工具执行上限，但模型收尾没有返回答复正文。工具记录已保留，可发送“继续”再试。`；普通步耗尽：`模型没有返回可读的答复。工具记录已保留，可发送“继续”再试。` |
 | `environment_startup_failed_error` | Environment `startup_script` 本次启动失败 | `startup_script 本次启动失败（不阻断任务，本次启动不会重试）：…`；不阻断本轮执行 |
 
 Environment 的 `setup_script` 失败使本轮以 `error` 结束、不启动 Runtime；具体错误类型未在本页逐一断言。外层 HTTP 错误（如创建/请求校验）见 [错误参考](./api-errors.md)。
@@ -281,7 +284,8 @@ Environment 的 `setup_script` 失败使本轮以 `error` 结束、不启动 Run
 - 可重试判定：网关错误码或 HTTP 状态属于 `408`、`409`、`425`、`429`、`>=500`，或错误对象显式 `retryable`；响应体缺失（`empty_response`）、读流出错（`stream_read_error`）、无完整结果（`stream_incomplete`）、流内错误（`gateway_stream_error`）默认按可重试处理。
 - 失败写 `span.model_request_end`（`is_error:true`）与（经 Runtime/Runner 映射的）错误事件；若可重试且已重试次数 `< 2`：发出 `session.status_rescheduled`，等待 800 ms（首次）或 1600 ms（第二次），期间可被取消；随后 `resume` 写 `session.status_running` 并再次尝试（`span.model_request_start` 新的 ID）。每个 step 的同一模型调用最多尝试 3 次。
 - 重试耗尽或不可重试：`session.error` 写入最终错误，turn 以 `retries_exhausted` 或 `error` 结束。模型目录缺失等前置错误在 Runner 层直接形成 `model_request_failed_error`。
-- 模型调用成功：记 `span.model_request_end` 与 `session.usage` 内的累计 credits、`agent.message`。普通步可带工具：返回的调用逐个执行并写 `agent.tool_use` / `agent.tool_result`；工具全部返回后 `finish_reason === "length"` 则 `max_tokens`，否则进入下一步。还剩一次调用时宿主安排**无 `tools` 收尾**（`maxSteps=1` 立即如此，旧耗尽检查点也钳到收尾格）；收尾请求不带工具，模型擅自返回的 `tool_calls` 被忽略且不执行/不落盘。收尾有非空正文则照常计费/存成功 `agent.message` 并以 `max_turns` 结束（length 先取 `max_tokens`）；trim 后为空则触发可重试 `model_failed` / `empty_final_answer`（最多再退避两次），耗尽后写 `session.error`、turn `failed`、`stop_reason.error`，不当成完成的空白答复。
+- **v4.37 最终答复闸门（独立于网络重试）**：Runtime 对普通步和收尾的完整结果检查已知工具调用协议伪文本；普通步只有在具有有效/已解析工具调用时才允许空 content，否则正文去空白为空也算不合格。校验失败发内部 `model_failed`（`malformed_final_answer` 或 `empty_final_answer`），同一步最多再退避重试两次（800/1600 ms）；带 `usage` 的尝试由 Runner 计账并写失败 span，剩余预算在下一调用前再检查，不承诺小于一格的硬上限。可疑草稿不得成为最终 `agent.message`；不执行/不落盘收尾擅自返回的工具调用。耗尽写 `session.error` 与 `stop_reason:error`。这不把普通模型错误、工具错误或资格受限错误变成同一种归因。
+- 模型调用成功：记 `span.model_request_end` 与 `session.usage` 内的累计 credits、`agent.message`。普通步可带工具：返回的调用逐个执行并写 `agent.tool_use` / `agent.tool_result`；工具全部返回后 `finish_reason === "length"` 则 `max_tokens`，否则进入下一步。还剩一次调用时宿主安排**无 `tools` 收尾**（`maxSteps=1` 立即如此，旧耗尽检查点也钳到收尾格）；收尾请求不带工具，模型擅自返回的 `tool_calls` 被忽略且不执行/不落盘。收尾只有通过上述 v4.37 完整性检查的正文才计为成功 `agent.message`，以 `max_turns` 结束（length 优先 `max_tokens`）；伪工具正文或 trim 后为空则触发同一步有界 `model_failed`（分别为 `malformed_final_answer` / `empty_final_answer`），耗尽后写 `session.error`、turn `failed`、`stop_reason.error`，不当成可读或空白完成的答复。
 
 ## 7. 工具调用关联、错误与截断
 

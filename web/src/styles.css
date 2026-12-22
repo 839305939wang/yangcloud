@@ -3473,3 +3473,27 @@ body.modal-open { overflow: hidden; }
   .activity-hint { font-size: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .activity-toggle svg { transition: none; } }
+
+/* v4.37.0 Answer integrity: honest incomplete state and an explicit continue action. */
+.chat-bubble.answer-unreadable { display: flex; align-items: flex-start; gap: 10px; max-width: 720px; padding: 13px 15px; color: #654733; background: #fbf3e9; border: 1px solid #e8d1bc; border-radius: 13px; box-shadow: none; }
+.answer-unreadable > svg { flex: none; margin-top: 2px; color: #9b572e; }
+.answer-unreadable strong { display: block; margin-bottom: 3px; color: #56351f; font-size: 13px; font-weight: 650; }
+.answer-unreadable p { margin: 0; color: #725943; font-size: 12px; line-height: 1.7; }
+.chat-answer-failure { border-color: #ecd2bd; background: #fff8f0; }
+.answer-recovery { flex: 0 0 auto; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 11px; margin: 0 18px 10px; padding: 12px 14px; border: 1px solid #e6d1b7; border-radius: 14px; background: linear-gradient(105deg, #fcf4e7 0%, #faf8ec 100%); }
+.answer-recovery-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: #f3e0c8; color: #89532d; }
+.answer-recovery-copy { min-width: 0; }
+.answer-recovery-title { display: block; color: #503721; font-size: 13px; font-weight: 650; line-height: 1.5; }
+.answer-recovery-copy p { margin: 3px 0 0; color: #69533e; font-size: 11.5px; line-height: 1.65; overflow-wrap: anywhere; }
+.answer-recovery-copy .answer-recovery-meta { color: #76624e; }
+.answer-recovery .btn { white-space: nowrap; }
+.answer-recovery .btn > svg { flex: none; }
+@media (max-width: 600px) {
+  .chat-bubble.answer-unreadable { padding: 11px 12px; gap: 8px; }
+  .answer-unreadable strong { font-size: 12.5px; }
+  .answer-unreadable p { font-size: 11.5px; }
+  .answer-recovery { grid-template-columns: 30px minmax(0, 1fr); align-items: start; gap: 8px 9px; margin: 0 11px 8px; padding: 10px 11px; border-radius: 12px; }
+  .answer-recovery-icon { width: 30px; height: 30px; border-radius: 9px; }
+  .answer-recovery .btn { grid-column: 2; justify-self: start; min-height: 44px; }
+  .answer-recovery .answer-recovery-meta { margin-top: 1px; }
+}

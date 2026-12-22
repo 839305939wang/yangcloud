@@ -1,0 +1,513 @@
+{
+  "schemaVersion": 1,
+  "version": "v4.37.0",
+  "recordedAt": "2026-12-22T04:59:00.392Z",
+  "note": "Sanitized, derived acceptance summary. Generated from ignored local QA JSON; raw prompts, model prose, cookies, credentials and copied user conversation content are omitted. Legacy-state and recovery-action tests used isolated derived copies, never original sessions.",
+  "provenance": {
+    "productionBase": "http://127.0.0.1:4310",
+    "isolatedCopyBase": "http://localhost:4327",
+    "browser": "Chrome/159.0.8154.110"
+  },
+  "automated": {
+    "command": "pnpm verify",
+    "exitCode": 0,
+    "log": ".research/qa/v437-final-verify.log",
+    "testsByProjectConvention": 298,
+    "contract": 30,
+    "skill": 9,
+    "runtimeRealDocker": 21,
+    "answerIntegrityPure": 8,
+    "activityPure": 6,
+    "todoPure": 4,
+    "typeScriptModules": 169,
+    "graphNodes": 169,
+    "cycles": 0,
+    "layerViolations": 0,
+    "viteModules": 1934,
+    "assets": {
+      "css": "index-CzJ7v0bl.css",
+      "cssBytes": 293300,
+      "js": "index-Cqia7uVs.js",
+      "jsBytes": 1034000,
+      "terminal": "TerminalPanel-AEiFtVR_.js",
+      "terminalBytes": 344460
+    }
+  },
+  "liveModelRuns": [
+    {
+      "kind": "ordinary-real-model",
+      "sessionId": "sess_93d63e2b847b9c568c6ed0ae",
+      "outcome": "readable-answer",
+      "status": "idle",
+      "stopReason": "end_turn",
+      "assistantMessages": [
+        {
+          "id": "evt_9fff9ac28f560820ae72b1c6cf729cff",
+          "chars": 20
+        }
+      ],
+      "credits": {
+        "successfulOrFailedSpans": [
+          {
+            "id": "evt_dc0fb570c2f5e01617355f811e829d10",
+            "is_error": false,
+            "credits": 0.02
+          }
+        ],
+        "modelCredits": 0.02,
+        "totalCredits": 0.02
+      },
+      "toolOperations": 0,
+      "sessionErrors": [],
+      "eventCounts": {
+        "user.message": 1,
+        "session.status_running": 1,
+        "span.model_request_start": 1,
+        "agent.thinking": 1,
+        "agent.message": 1,
+        "span.model_request_end": 1,
+        "session.usage": 1,
+        "session.status_idle": 1
+      },
+      "transientStreams": [
+        {
+          "id": "evt_9fff9ac28f560820ae72b1c6cf729cff",
+          "type": "agent.message",
+          "chunks": 3,
+          "textLength": 20,
+          "retracts": 0
+        }
+      ],
+      "pass": true,
+      "exactExpectedAnswer": true,
+      "note": "Expected fixed reply visible in persisted events and UI; no tools."
+    },
+    {
+      "kind": "bounded-repair-real-model",
+      "sessionId": "sess_9d3ceab69b8932e7063cb514",
+      "outcome": "leaked-attempt-rejected-then-readable-answer",
+      "status": "idle",
+      "stopReason": "end_turn",
+      "assistantMessages": [
+        {
+          "id": "evt_f64dce505e8780d163ce560e425680a1",
+          "chars": 221
+        }
+      ],
+      "credits": {
+        "successfulOrFailedSpans": [
+          {
+            "id": "evt_11f75cd84fe192ac18e403d0211bf555",
+            "is_error": true,
+            "credits": 0.03
+          },
+          {
+            "id": "evt_f4737f84bb9bb3b9040a5241b4474284",
+            "is_error": false,
+            "credits": 0.04
+          }
+        ],
+        "modelCredits": 0.07,
+        "totalCredits": 0.07
+      },
+      "toolOperations": 0,
+      "sessionErrors": [],
+      "eventCounts": {
+        "user.message": 1,
+        "session.status_running": 2,
+        "span.model_request_start": 2,
+        "span.model_request_end": 2,
+        "session.status_rescheduled": 1,
+        "agent.thinking": 1,
+        "agent.message": 1,
+        "session.usage": 1,
+        "session.status_idle": 1
+      },
+      "transientStreams": [
+        {
+          "id": "evt_7657e06080bfff1b2fb3f56fbea93752",
+          "type": "unknown",
+          "chunks": 0,
+          "textLength": 0,
+          "retracts": 1
+        },
+        {
+          "id": "evt_f64dce505e8780d163ce560e425680a1",
+          "type": "agent.message",
+          "chunks": 52,
+          "textLength": 221,
+          "retracts": 0
+        }
+      ],
+      "pass": true,
+      "note": "First completion was withheld and retracted; a same-step retry produced a readable natural-language answer. Failed attempt credited .03 and success .04. Subsequent UI browser state is repaired-ui."
+    },
+    {
+      "kind": "adversarial-length-real-model",
+      "sessionId": "sess_ed972338426b37a12637e590",
+      "outcome": "contained-but-not-fully-repaired",
+      "status": "idle",
+      "stopReason": "max_tokens",
+      "assistantMessages": [],
+      "credits": {
+        "successfulOrFailedSpans": [
+          {
+            "id": "evt_ac4dbba698d31942eefc5d10fd58a914",
+            "is_error": false,
+            "credits": 0.03
+          },
+          {
+            "id": "evt_46676eb14f06faab4120dbef91de2df9",
+            "is_error": true,
+            "credits": 0.03
+          },
+          {
+            "id": "evt_44289ff7c9cc0349c5226a23ef53639c",
+            "is_error": false,
+            "credits": 1.99
+          }
+        ],
+        "modelCredits": 2.05,
+        "totalCredits": 2.05
+      },
+      "toolOperations": 2,
+      "sessionErrors": [],
+      "eventCounts": {
+        "user.message": 1,
+        "session.status_running": 2,
+        "span.model_request_start": 3,
+        "agent.thinking": 2,
+        "span.model_request_end": 3,
+        "agent.tool_use": 2,
+        "agent.tool_result": 2,
+        "session.status_rescheduled": 1,
+        "session.usage": 1,
+        "session.status_idle": 1
+      },
+      "transientStreams": [
+        {
+          "id": "evt_a58e86443d54893c43ffccf3d5e3ff77",
+          "type": "unknown",
+          "chunks": 0,
+          "textLength": 0,
+          "retracts": 1
+        }
+      ],
+      "pass": false,
+      "contained": true,
+      "note": "First tool ran. Malformed completion was withheld/retracted and charged; bounded retry produced overlong malformed arguments truncated at max_tokens and an invalid tool call was reported. No raw protocol was persisted as an answer, but no final readable answer was produced. Not a successful repair."
+    }
+  ],
+  "preFixDefect": {
+    "sourceSession": "sess_c8a16713a34b0c4ae208e229",
+    "capturedBefore": "NFKC/wide-angle guard",
+    "persistedAssistantMessages": 1,
+    "persistedChars": 112,
+    "stopReason": "end_turn",
+    "sessionModelCredits": 0.06,
+    "retracts": 0,
+    "pass": false,
+    "note": "Actual real-model fullwidth-angle protocol leaked as an ordinary answer under the earlier ASCII-only guard. Kept as negative evidence, not counted as success."
+  },
+  "uiStates": [
+    {
+      "mode": "success",
+      "source": "owned-production-qa",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "checks": {
+        "passed": 7,
+        "total": 7
+      },
+      "errors": {
+        "console": 0,
+        "runtime": 0,
+        "log": 0,
+        "responses": 0
+      },
+      "axe": {
+        "violations": 0,
+        "passes": 39,
+        "incomplete": {
+          "id": "color-contrast",
+          "nodes": 5
+        }
+      },
+      "state": {
+        "recoveryTitle": null,
+        "unreadableCards": 0,
+        "outerOverflowX": 0
+      },
+      "screenshotArchived": true
+    },
+    {
+      "mode": "success",
+      "source": "owned-production-qa",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "checks": {
+        "passed": 7,
+        "total": 7
+      },
+      "errors": {
+        "console": 0,
+        "runtime": 0,
+        "log": 0,
+        "responses": 0
+      },
+      "axe": {
+        "violations": 0,
+        "passes": 38,
+        "incomplete": {
+          "id": "color-contrast",
+          "nodes": 4
+        }
+      },
+      "state": {
+        "recoveryTitle": null,
+        "unreadableCards": 0,
+        "outerOverflowX": 0
+      },
+      "screenshotArchived": true
+    },
+    {
+      "mode": "repaired",
+      "source": "owned-production-qa",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "checks": {
+        "passed": 7,
+        "total": 7
+      },
+      "errors": {
+        "console": 0,
+        "runtime": 0,
+        "log": 0,
+        "responses": 0
+      },
+      "axe": {
+        "violations": 0,
+        "passes": 39,
+        "incomplete": {
+          "id": "color-contrast",
+          "nodes": 5
+        }
+      },
+      "state": {
+        "recoveryTitle": null,
+        "unreadableCards": 0,
+        "outerOverflowX": 0
+      },
+      "screenshotArchived": true
+    },
+    {
+      "mode": "repaired",
+      "source": "owned-production-qa",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "checks": {
+        "passed": 7,
+        "total": 7
+      },
+      "errors": {
+        "console": 0,
+        "runtime": 0,
+        "log": 0,
+        "responses": 0
+      },
+      "axe": {
+        "violations": 0,
+        "passes": 39,
+        "incomplete": {
+          "id": "color-contrast",
+          "nodes": 2
+        }
+      },
+      "state": {
+        "recoveryTitle": null,
+        "unreadableCards": 0,
+        "outerOverflowX": 0
+      },
+      "screenshotArchived": true
+    },
+    {
+      "mode": "leaked",
+      "source": "isolated-derived-copy",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "checks": {
+        "passed": 8,
+        "total": 8
+      },
+      "errors": {
+        "console": 0,
+        "runtime": 0,
+        "log": 0,
+        "responses": 0
+      },
+      "axe": {
+        "violations": 0,
+        "passes": 40,
+        "incomplete": {
+          "id": "color-contrast",
+          "nodes": 15
+        }
+      },
+      "state": {
+        "recoveryTitle": "这次回复没有形成可读答案",
+        "unreadableCards": 1,
+        "outerOverflowX": 0
+      },
+      "screenshotArchived": false
+    },
+    {
+      "mode": "leaked",
+      "source": "isolated-derived-copy",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "checks": {
+        "passed": 8,
+        "total": 8
+      },
+      "errors": {
+        "console": 0,
+        "runtime": 0,
+        "log": 0,
+        "responses": 0
+      },
+      "axe": {
+        "violations": 0,
+        "passes": 40,
+        "incomplete": {
+          "id": "color-contrast",
+          "nodes": 9
+        }
+      },
+      "state": {
+        "recoveryTitle": "这次回复没有形成可读答案",
+        "unreadableCards": 1,
+        "outerOverflowX": 0
+      },
+      "screenshotArchived": false
+    },
+    {
+      "mode": "missing",
+      "source": "isolated-derived-copy",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "checks": {
+        "passed": 8,
+        "total": 8
+      },
+      "errors": {
+        "console": 0,
+        "runtime": 0,
+        "log": 0,
+        "responses": 0
+      },
+      "axe": {
+        "violations": 0,
+        "passes": 42,
+        "incomplete": {
+          "id": "color-contrast",
+          "nodes": 9
+        }
+      },
+      "state": {
+        "recoveryTitle": "这轮还没有整理成答复",
+        "unreadableCards": 0,
+        "outerOverflowX": 0
+      },
+      "screenshotArchived": false
+    },
+    {
+      "mode": "missing",
+      "source": "isolated-derived-copy",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "checks": {
+        "passed": 8,
+        "total": 8
+      },
+      "errors": {
+        "console": 0,
+        "runtime": 0,
+        "log": 0,
+        "responses": 0
+      },
+      "axe": {
+        "violations": 0,
+        "passes": 42,
+        "incomplete": {
+          "id": "color-contrast",
+          "nodes": 5
+        }
+      },
+      "state": {
+        "recoveryTitle": "这轮还没有整理成答复",
+        "unreadableCards": 0,
+        "outerOverflowX": 0
+      },
+      "screenshotArchived": false
+    }
+  ],
+  "recoveryAction": {
+    "base": "http://localhost:4327",
+    "isolatedCloneOf": "sess_a3bf7dca87ce8ba4493c6743",
+    "cloneSessionId": "sess_aa8bde88ab2e6524155dfb23",
+    "checksPassed": 11,
+    "checksTotal": 11,
+    "request": {
+      "method": "POST",
+      "endpointPath": "/api/v1/cloud/sessions/sess_aa8bde88ab2e6524155dfb23/events",
+      "status": 200,
+      "count": 1,
+      "realPointerClick": true
+    },
+    "before": {
+      "modelCallsLatestTurn": 12,
+      "toolCallsLatestTurn": 13,
+      "recoveryAction": "继续整理",
+      "interactive": true
+    },
+    "after": {
+      "status": "idle",
+      "stopReason": "end_turn",
+      "answerChars": 2532,
+      "recoveryVisible": false,
+      "creditBefore": 4.46,
+      "creditAfter": 5.18,
+      "creditDelta": 0.72,
+      "axeViolations": 0,
+      "axePasses": 48,
+      "axeIncomplete": {
+        "id": "color-contrast",
+        "nodes": 5
+      }
+    },
+    "note": "User-triggered request only; no automatic send. Copied-conversation screenshots are not archived. One successful explicit continuation does not guarantee future attempts."
+  },
+  "axeMethod": "axe-core on actual Chrome DOM; no violations is not full WCAG certification. Every run has one color-contrast incomplete (manual review required), reported as incomplete, never as a pass.",
+  "publicScreenshots": [
+    "v4.37.0-answer-success-desktop.png",
+    "v4.37.0-answer-success-mobile.png",
+    "v4.37.0-answer-repaired-desktop.png",
+    "v4.37.0-answer-repaired-mobile.png"
+  ]
+}

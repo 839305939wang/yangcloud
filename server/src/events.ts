@@ -46,6 +46,8 @@ export function subscribeEvents(sessionId: string, fn: (e: StoredEvent) => void)
 export function subscribeFrames(sessionId: string, fn: (f: { id: string; event: string; data: any }) => void) { return bus.on('frame:' + sessionId, fn); }
 export function sendEventStart(sessionId: string, eventId: string, type: 'agent.message' | 'agent.thinking') { bus.emit('frame:' + sessionId, { id: eventId, event: 'event_start', data: { type: 'event_start', event: { id: eventId, type } } }); }
 export function sendContentDelta(sessionId: string, eventId: string, text: string, index = 0) { bus.emit('frame:' + sessionId, { id: eventId, event: 'event_delta', data: { type: 'event_delta', event_id: eventId, delta: { type: 'content_delta', index, content: { type: 'text', text } } } }); }
+/** Ephemeral only: clients must discard accumulated text for this uncommitted message id. */
+export function sendContentRetract(sessionId: string, eventId: string) { bus.emit('frame:' + sessionId, { id: eventId, event: 'event_delta', data: { type: 'event_delta', event_id: eventId, delta: { type: 'content_retract' } } }); }
 
 export function latestEventSeq(sessionId: string): number { const r = get<any>('SELECT MAX(seq) AS s FROM events WHERE session_id = ?', sessionId); return Number(r?.s || 0); }
 export function eventsForCursor(sessionId: string, afterSeq: number): StoredEvent[] {

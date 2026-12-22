@@ -1,6 +1,6 @@
 import { all, get, run, tx } from './db.ts';
 import { now, rid, parseJson } from './util.ts';
-import { appendEvent, newEventId, sendEventStart, sendContentDelta } from './events.ts';
+import { appendEvent, newEventId, sendEventStart, sendContentDelta, sendContentRetract } from './events.ts';
 import { emitSessionStatusWebhook } from './webhooks.ts';
 import type { ChatMessage, ToolDefinition } from './gateway.ts';
 import { getModelInfo, estimateCredits, markModelUnavailable } from './model-catalog.ts';
@@ -345,6 +345,11 @@ async function runTurn(turn: any): Promise<void> {
             }
             return;
           }
+          if (kind === 'model_retract') {
+            // Only uncommitted streamed text is cleared. No event or message row existed for it.
+            if (!ac.signal.aborted) sendContentRetract(session.id, msgId);
+            return;
+          }
           const applyEvent = (): void => {
           if (kind === 'model_start') freshModelAttempt();
           else if (kind === 'model_result') {
@@ -362,7 +367,11 @@ async function runTurn(turn: any): Promise<void> {
               addChatMessage(session.id, turn.id, { role: 'assistant', content: res.content || null, tool_calls: calls.map((c: any) => ({ id: c.id, type: 'function' as const, function: { name: c.name, arguments: c.arguments || '{}' } })) });
             } else if (res.content) addChatMessage(session.id, turn.id, { role: 'assistant', content: String(res.content) });
           } else if (kind === 'model_failed') {
-            if (requestStartId) appendEvent(session.id, 'span.model_request_end', { model_request_start_id: requestStartId, is_error: true, model_usage: { credits: 0 } }, { turnId: turn.id });
+            // Newer Runtimes attach usage for an unreadable completion. The provider charged for it,
+            // so the ledger and budget must record it, while the span remains an error (no message).
+            let failedCredits = 0;
+            if (ev.usage && typeof ev.usage === 'object' && requestStartedAt) failedCredits = recordModelUsage(session, turn.id, info, { model: ev.model, request_id: ev.request_id, usage: ev.usage }, requestStartedAt);
+            if (requestStartId) appendEvent(session.id, 'span.model_request_end', { model_request_start_id: requestStartId, is_error: true, model_usage: { credits: failedCredits } }, { turnId: turn.id });
             requestStartId = '';
             if (ev.code === 'policy_restricted') void markModelUnavailable(info.model_key, String(ev.message || '')).catch(() => {});
           } else if (kind === 'environment_error') {

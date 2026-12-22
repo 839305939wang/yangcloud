@@ -15,6 +15,52 @@ const TODO_ITEM_MAX = 20;
 const TODO_STATUS_LABELS = { pending: '待办', in_progress: '进行中', completed: '已完成' };
 const SKIP_DIRS = new Set(['.git', 'node_modules', '.next', '__pycache__', '.venv', 'venv', '.cache', '.DS_Store']);
 
+// A model can occasionally serialize a tool call as prose instead of using the tool-call
+// channel. These patterns are deliberately specific to tool protocol envelopes: ordinary
+// Markdown, HTML, source code, or a user explaining a protocol must not be rejected.
+const DSML_TOOL_PROTOCOL = /<\s*[|\uFF5C]+\s*DSML\s*[|\uFF5C]+\s*(?:tool_calls?|calls|invoke|parameter|function_calls?|tool_call)\b/i;
+const XML_TOOL_PROTOCOL_OPEN = /^<\s*(?:tool_calls?|function_calls?|invoke)\b/i;
+const XML_TOOL_PROTOCOL_BODY = /<\s*(?:invoke|parameter|function_call|tool_call)\b/i;
+const XML_TOOL_PROTOCOL_CLOSE = /<\s*\/\s*(?:tool_calls?|function_calls?|invoke|parameter)\s*>/i;
+const STREAM_PROTOCOL_TOKENS = ['<\uFF5Cdsml', '<|dsml', '<|tool_call', '<|function_call', '<tool_calls', '<tool_call', '<function_calls', '<function_call', '<invoke', '<parameter', '</tool_calls', '</tool_call', '</function_calls', '</function_call', '</invoke', '</parameter'];
+
+function looksLikeLeakedToolProtocol(value) {
+  // Compatibility-width angle brackets and bars occur in real model prose. Normalize for
+  // recognition only: the withheld text is never rewritten or executed.
+  const text = String(value ?? '').replace(/^\uFEFF/, '').normalize('NFKC').trim();
+  if (!text) return false;
+  if (DSML_TOOL_PROTOCOL.test(text)) return true;
+  return XML_TOOL_PROTOCOL_OPEN.test(text) && XML_TOOL_PROTOCOL_BODY.test(text) && XML_TOOL_PROTOCOL_CLOSE.test(text);
+}
+
+// Content deltas normally stream directly. Hold only a possible protocol prefix until its
+// identity is known; once a protocol envelope is recognised, hold the rest for validation.
+// The host retracts any safe-looking preamble if the complete answer is rejected.
+function createContentGate() {
+  let held = ''; let withheld = false; let emitted = '';
+  return {
+    push(value) {
+      held += value;
+      let out = '';
+      while (!withheld) {
+        const ascii = held.indexOf('<'); const wide = held.indexOf('\uFF1C');
+        const at = ascii < 0 ? wide : wide < 0 ? ascii : Math.min(ascii, wide);
+        if (at < 0) { out += held; emitted += held; held = ''; break; }
+        if (at > 0) { const safe = held.slice(0, at); out += safe; emitted += safe; held = held.slice(at); }
+        const lower = held.normalize('NFKC').toLowerCase();
+        if (STREAM_PROTOCOL_TOKENS.some(token => lower.startsWith(token))) { withheld = true; break; }
+        if (STREAM_PROTOCOL_TOKENS.some(token => token.startsWith(lower))) break;
+        const one = held.slice(0, 1); out += one; emitted += one; held = held.slice(1);
+      }
+      return out;
+    },
+    finish(fullContent) {
+      if (looksLikeLeakedToolProtocol(fullContent) || looksLikeLeakedToolProtocol(emitted + held)) return { leaked: true, tail: '' };
+      const tail = held; held = ''; emitted += tail; return { leaked: false, tail };
+    },
+  };
+}
+
 function emit(obj) {
   try { process.stdout.write(JSON.stringify(obj) + '\n'); } catch { /* host closed */ }
 }
@@ -124,6 +170,7 @@ async function requestModel(body, signal) {
   if (!resp.ok) { const raw = await resp.text().catch(() => ''); throw errFromResponse(resp.status, raw); }
   if (!resp.body) throw new RuntimeGatewayError('模型网关未返回响应流。', { code: 'empty_response', retryable: true });
   const reader = resp.body.getReader(); const decoder = new TextDecoder(); let buf = ''; let result = null;
+  const contentGate = createContentGate();
   try {
     for (;;) {
       const part = await reader.read(); if (part.done) break;
@@ -132,8 +179,10 @@ async function requestModel(body, signal) {
       while ((idx = buf.indexOf('\n')) >= 0) {
         const line = buf.slice(0, idx).trim(); buf = buf.slice(idx + 1); if (!line) continue;
         let m; try { m = JSON.parse(line); } catch { continue; }
-        if (m.type === 'delta') emit({ type: 'model_delta', kind: m.kind === 'reasoning' ? 'reasoning' : 'content', text: String(m.text || '') });
-        else if (m.type === 'done') result = m.result;
+        if (m.type === 'delta') {
+          if (m.kind === 'reasoning') emit({ type: 'model_delta', kind: 'reasoning', text: String(m.text || '') });
+          else { const safe = contentGate.push(String(m.text || '')); if (safe) emit({ type: 'model_delta', kind: 'content', text: safe }); }
+        } else if (m.type === 'done') result = m.result;
         else if (m.type === 'error') throw new RuntimeGatewayError(m.error?.message || '模型网关流内错误', { code: m.error?.code || 'gateway_stream_error', retryable: typeof m.error?.retryable === 'boolean' ? m.error.retryable : true, status: m.error?.status });
       }
     }
@@ -143,7 +192,10 @@ async function requestModel(body, signal) {
     throw new RuntimeGatewayError('读取模型响应流时中断：' + (e?.message || e), { code: 'stream_read_error', retryable: true });
   } finally { try { await reader.cancel(); } catch {} }
   if (!result) throw new RuntimeGatewayError('模型网关响应流提前结束，未返回结果。', { code: 'stream_incomplete', retryable: true });
-  return result;
+  const checked = contentGate.finish(result.content || '');
+  if (checked.leaked) return { result, leaked: true };
+  if (checked.tail) emit({ type: 'model_delta', kind: 'content', text: checked.tail });
+  return { result, leaked: false };
 }
 
 function actualWorkspace() { return path.resolve(config.workspace || '/data'); }
@@ -477,30 +529,49 @@ async function runTurn(init) {
     if (signal.aborted) return { stop_reason: 'cancelled' };
     if (Number.isFinite(cap) && spent >= cap) return { stop_reason: 'budget_reached' };
     const closing = step === maxSteps - 1;
-    let res = null; let retry = 0;
+    let res = null; let retry = 0; let repairNote = '';
     while (true) {
       if (signal.aborted) return { stop_reason: 'cancelled' };
       emit({ type: 'model_start', step, attempt: retry });
       try {
-        const sys = { role: 'system', content: buildSystemPrompt(activated, { maxSteps, step, closing }) };
+        const system = buildSystemPrompt(activated, { maxSteps, step, closing }) + (repairNote ? '\n\n' + repairNote : '');
+        const sys = { role: 'system', content: system };
         const body = closing
           ? { model: init.model?.key, messages: [sys, ...messages] }
           : { model: init.model?.key, messages: [sys, ...messages], tools: [...defs.values()], max_turns_budget: cap };
-        res = await requestModel(body, signal);
+        const response = await requestModel(body, signal);
+        res = response.result;
         if (closing) {
           // Some OpenAI-compatible providers may still return tool calls despite no tools.
           // They are deliberately discarded: there is no remaining execution step, and an
           // unpaired assistant tool call must never leak into the durable conversation.
           res = { ...res, tool_calls: [] };
-          if (!String(res.content || '').trim()) {
-            emit({ type: 'model_failed', step, attempt: retry, code: 'empty_final_answer', message: '模型在自动收尾时未返回答复正文。', retryable: true });
-            if (retry < 2) {
-              retry++; emit({ type: 'reschedule', step, retry });
-              const ok = await sleepAbortable(800 * retry, signal); if (!ok || signal.aborted) return { stop_reason: 'cancelled' };
-              emit({ type: 'resume', step, retry }); continue;
-            }
-            return { stop_reason: 'error', failure: { type: 'empty_final_answer', message: '已达到本轮工具执行上限，但模型收尾没有返回答复正文。工具记录已保留，可发送“继续”再试。' } };
+        }
+        const content = String(res.content || '');
+        const calls = Array.isArray(res.tool_calls) ? res.tool_calls : [];
+        const malformed = response.leaked;
+        const empty = !content.trim() && calls.length === 0;
+        if (malformed || empty) {
+          const code = malformed ? 'malformed_final_answer' : 'empty_final_answer';
+          if (malformed) emit({ type: 'model_retract', step, attempt: retry, reason: 'tool_protocol_in_content' });
+          // A provider still charges for an unusable completion. Record its usage on the failed
+          // attempt so the host ledger and the budget include it; the unsafe text is never emitted.
+          spent += Number(res.credits) || 0;
+          emit({ type: 'model_failed', step, attempt: retry, code,
+            message: malformed ? '模型把内部工具格式写进了答复正文，这次输出不会展示。' : (closing ? '模型在自动收尾时未返回答复正文。' : '模型没有返回可读的答复正文。'), retryable: true,
+            usage: res.usage || {}, model: res.model, request_id: res.request_id });
+          repairNote = malformed
+            ? '## 上一次输出不符合答复正文要求\n- 上一次输出把工具调用标记（如 DSML、XML 标签或工具参数）当成了自然语言正文，系统已拒收，不会展示给用户，也没有执行其中的内容。' + (closing ? '工具已停用。' : '工具只能通过本次请求的工具调用接口使用。') + '\n- 请仅输出面向用户的自然语言答复，不要复述这段提醒，不要再生成任何工具调用标记。已有记录足够回答时，请直接整理结论、依据和未确认之处。'
+            : '## 上一次没有形成答复\n- 上一次输出没有可展示的答复正文。请直接给出面向用户的当前答复；如仍在工具步骤中，只能通过本次请求的工具接口调用工具，不要输出空的答复。不要复述这段提醒。';
+          if (retry < 2) {
+            retry++; emit({ type: 'reschedule', step, retry });
+            const ok = await sleepAbortable(800 * retry, signal); if (!ok || signal.aborted) return { stop_reason: 'cancelled' };
+            emit({ type: 'resume', step, retry }); continue;
           }
+          const closingMessage = malformed
+            ? '已达到本轮工具执行上限，但模型收尾仍未能生成可读答复。工具记录已保留，可发送“继续”再试。'
+            : '已达到本轮工具执行上限，但模型收尾没有返回答复正文。工具记录已保留，可发送“继续”再试。';
+          return { stop_reason: 'error', failure: { type: code, message: closing ? closingMessage : (malformed ? '模型未能生成可读答复。工具记录已保留，可发送“继续”再试。' : '模型没有返回可读的答复。工具记录已保留，可发送“继续”再试。') } };
         }
         break;
       } catch (e) {

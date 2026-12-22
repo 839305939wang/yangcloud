@@ -8,6 +8,7 @@ import { SUGGESTIONS, type StreamEntry } from './sessionModel';
 import ChatEventItem from './ChatEventItem';
 import ExecutionActivity from './ExecutionActivity';
 import { groupSessionActivity } from './activityModel';
+import { findActiveReschedule } from './finalAnswer';
 
 type ChatTimelineProps = {
   session: Session; events: ApiEvent[]; streamEntries: Array<[string, StreamEntry]>; toolResults: Record<string, ApiEvent>;
@@ -19,6 +20,7 @@ export default function ChatTimeline(props: ChatTimelineProps) {
   const { session, events, streamEntries, toolResults, busy, cannotSend, sending, hasMore, loadingOlder, typing, onLoadOlder, onSuggestion, scrollRef, onScroll } = props;
   const hasConversation = events.length > 0 || streamEntries.length > 0;
   const timeline = useMemo(() => groupSessionActivity(events, toolResults), [events, toolResults]);
+  const activeReschedule = useMemo(() => findActiveReschedule(events, session.status), [events, session.status]);
   return (
           <div className="chat-scroll" ref={scrollRef} onScroll={onScroll} tabIndex={0} role="region" aria-label="会话消息">
             {hasMore ? <div className="load-older"><Button variant="ghost" size="sm" loading={loadingOlder} onClick={onLoadOlder}>加载更早历史</Button></div> : null}
@@ -35,7 +37,7 @@ export default function ChatTimeline(props: ChatTimelineProps) {
               <div className="chat-timeline">
                 {timeline.map(entry => entry.kind === 'activity'
                   ? <ExecutionActivity key={entry.id} group={entry} />
-                  : <ChatEventItem key={entry.event.id} ev={entry.event} session={session} />)}
+                  : <ChatEventItem key={entry.event.id} ev={entry.event} session={session} rescheduleActive={entry.event.id === activeReschedule} />)}
 
                 {streamEntries.map(([sid, st]) => st.type === 'agent.thinking' ? (
                   <div className="chat-thinking" key={'thinking-' + sid}><span className="thinking-dots"><i /><i /><i /></span> 正在思考…</div>

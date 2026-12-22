@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { cloudApi, errorMessage } from '../../api';
 import { useApp } from '../../store';
 import type { ApiEvent, Session } from '../../types';
-import { EVENT_TYPES, eventsToText, mergeEvents, type EventsPage, type StreamEntry } from './sessionModel';
+import { EVENT_TYPES, eventsToText, mergeEvents, textOf, type EventsPage, type StreamEntry } from './sessionModel';
 import { findTodoPlan } from './todoPlan';
+import { findAnswerRecovery, isLeakedToolProtocol } from './finalAnswer';
 import { useSessionDraft } from './useSessionDraft';
 
 export type PendingImage = { localId: string; name: string; previewUrl: string; status: 'uploading' | 'ready' | 'error'; fileId?: string; mimeType?: string; width?: number; height?: number; sizeBytes?: number; error?: string; file?: File };
@@ -155,6 +156,12 @@ export function useSessionController(id: string, starterPrompt: string) {
         const delta = d && d.delta;
         const evId = d && d.event_id;
         if (!evId || !delta) return;
+        if (delta.type === 'content_retract') {
+          // The Runtime rejected an uncommitted output (for example a serialized tool-call
+          // protocol). Drop only this transient draft; no durable message is changed.
+          setStreams(prev => { if (!prev[evId]) return prev; const next = { ...prev }; delete next[evId]; return next; });
+          return;
+        }
         const block = delta.content;
         let piece = '';
         if (delta.type === 'content_delta' && block && block.type === 'text' && typeof block.text === 'string') piece = block.text;
@@ -225,6 +232,7 @@ export function useSessionController(id: string, starterPrompt: string) {
     return m;
   }, [events]);
   const todoPlan = useMemo(() => findTodoPlan(events, toolResults), [events, toolResults]);
+  const answerRecovery = useMemo(() => findAnswerRecovery(events, hasMore), [events, hasMore]);
 
 
   const busy = !!session && (session.status === 'running' || session.status === 'rescheduling');
@@ -369,7 +377,8 @@ export function useSessionController(id: string, starterPrompt: string) {
   };
 
   const copyTranscript = async () => {
-    const text = eventsToText(events.filter(e => e.type === 'user.message' || e.type === 'agent.message'));
+    // Never put a rejected raw protocol envelope on the clipboard as if it were an answer.
+    const text = eventsToText(events.filter(e => e.type === 'user.message' || (e.type === 'agent.message' && !isLeakedToolProtocol(textOf(e.content)))));
     if (!text) { toast('还没有可以复制的对话。', 'info'); return; }
     try { await navigator.clipboard.writeText(text); toast('对话文本已复制'); }
     catch { toast('复制失败，请检查浏览器剪贴板权限。', 'error'); }
@@ -384,7 +393,7 @@ export function useSessionController(id: string, starterPrompt: string) {
   };
 
   return {
-    session, events, streams, streamEntries, toolResults, todoPlan, hasConversation, typing,
+    session, events, streams, streamEntries, toolResults, todoPlan, answerRecovery, hasConversation, typing,
     loading, loadError, hasMore, loadingOlder, connection,
     input, setInput, draftStatus: draft.status, draftRestored: draft.restored, pendingImages, uploadingImages, uploadImages, removeImage, retryImage, sending, stopping, actionError,
     archiveOpen, setArchiveOpen, archiving, restoring, reclaimOpen, setReclaimOpen, reclaiming, renameOpen, setRenameOpen, renameValue, setRenameValue, renaming,

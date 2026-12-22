@@ -5,10 +5,11 @@ import type { ApiEvent, Session } from '../../types';
 import { AgentGlyph, cx } from '../../components';
 import { formatDateTime } from '../../util';
 import { stopLabel, textOf, userMessageParts } from './sessionModel';
+import { isLeakedToolProtocol } from './finalAnswer';
 
-type Props = { ev: ApiEvent; session: Session };
+type Props = { ev: ApiEvent; session: Session; rescheduleActive?: boolean };
 
-export default function ChatEventItem({ ev, session }: Props) {
+export default function ChatEventItem({ ev, session, rescheduleActive = false }: Props) {
                   if (ev.type === 'user.message') {
                     const { text, images } = userMessageParts(ev.content);
                     if (!text.trim() && !images.length) return null;
@@ -34,6 +35,18 @@ export default function ChatEventItem({ ev, session }: Props) {
                   if (ev.type === 'agent.message') {
                     const text = textOf(ev.content);
                     if (!text) return null;
+                    if (isLeakedToolProtocol(text)) return (
+                      <div className="chat-msg chat-msg-agent" key={ev.id}>
+                        <div className="chat-avatar assistant-avatar"><AgentGlyph icon={session._ui?.icon || session.agent?.icon} color={session._ui?.color || session.agent?.color} size="sm" /></div>
+                        <div className="chat-msg-main">
+                          <div className="chat-meta"><span>{session.agent?.name || '智能体'}</span></div>
+                          <div className="chat-bubble agent-bubble answer-unreadable">
+                            <AlertCircle size={18} aria-hidden="true" />
+                            <div><strong>这条回复没有形成可读答案</strong><p>模型误把内部工具格式写进了回复，系统已隐藏这段原始内容，没有把它当作答案。相关工具记录和工作区文件仍然保留。</p></div>
+                          </div>
+                        </div>
+                      </div>
+                    );
                     return (
                       <div className="chat-msg chat-msg-agent" key={ev.id}>
                         <div className="chat-avatar assistant-avatar"><AgentGlyph icon={session._ui?.icon || session.agent?.icon} color={session._ui?.color || session.agent?.color} size="sm" /></div>
@@ -47,6 +60,9 @@ export default function ChatEventItem({ ev, session }: Props) {
                   if (ev.type === 'session.error') {
                     const message = ev.error && ev.error.message ? String(ev.error.message) : '模型调用或执行过程中发生未知错误。';
                     const kind = ev.error && ev.error.type ? String(ev.error.type) : 'unknown_error';
+                    if (kind === 'malformed_final_answer' || kind === 'empty_final_answer') {
+                      return <div className="chat-error-card chat-answer-failure" key={ev.id}><div className="chat-error-title"><AlertCircle size={16} aria-hidden="true" /> 这次没有生成可读答复</div><div className="chat-error-msg">{message}</div></div>;
+                    }
                     return <div className="chat-error-card" key={ev.id}><div className="chat-error-title"><AlertCircle size={16} /> 运行出错 · {kind}</div><div className="chat-error-msg">{message}</div></div>;
                   }
                   if (ev.type === 'session.sandbox_recycled') return <div className="chat-divider" key={ev.id}><span className="chat-divider-line" /><span className="chat-divider-text">{ev.trigger === 'manual' ? '已手动回收空闲沙箱' : ev.trigger === 'archive_restore' ? '已释放归档会话的沙箱容器' : '沙箱空闲已回收'} · 工作区已保留，下一条消息会自动恢复</span><span className="chat-divider-line" /></div>;
@@ -56,7 +72,7 @@ export default function ChatEventItem({ ev, session }: Props) {
                     const stoppedByCancel = !!ev.stop_reason && ev.stop_reason.type === 'cancelled';
                     return <div className="chat-divider" key={ev.id}><span className="chat-divider-line" /><span className="chat-divider-text">{stoppedByCancel ? '已停止本轮' : '本轮结束 · ' + label}{ev.stop_reason && ev.stop_reason.type === 'budget_reached' ? ' · 可在右侧查看预算' : ''}{ev.stop_reason && ev.stop_reason.type === 'max_turns' ? ' · 可发送“继续”开启新一轮' : ''}</span><span className="chat-divider-line" /></div>;
                   }
-                  if (ev.type === 'session.status_rescheduled') return <div className="chat-divider" key={ev.id}><span className="chat-divider-line" /><span className="chat-divider-text">临时错误，正在重新调度…</span><span className="chat-divider-line" /></div>;
+                  if (ev.type === 'session.status_rescheduled') return rescheduleActive ? <div className="chat-divider" key={ev.id}><span className="chat-divider-line" /><span className="chat-divider-text">临时错误，正在重新调度…</span><span className="chat-divider-line" /></div> : null;
                   if (ev.type === 'session.status_terminated') return <div className="chat-divider" key={ev.id}><span className="chat-divider-line" /><span className="chat-divider-text">会话已终止</span><span className="chat-divider-line" /></div>;
                   if (ev.type === 'user.interrupt') return <div className="chat-divider" key={ev.id}><span className="chat-divider-line" /><span className="chat-divider-text">你请求停止本轮</span><span className="chat-divider-line" /></div>;
                   return null;

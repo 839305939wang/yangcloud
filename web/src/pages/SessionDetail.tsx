@@ -7,6 +7,8 @@ import type { DraftStatus } from '../features/session/useSessionDraft';
 import SessionHeader from '../features/session/SessionHeader';
 import ChatTimeline from '../features/session/ChatTimeline';
 import ChatComposer from '../features/session/ChatComposer';
+import AnswerRecovery from '../features/session/AnswerRecovery';
+import { ANSWER_RECOVERY_PROMPT } from '../features/session/finalAnswer';
 import SessionAside from '../features/session/SessionAside';
 import SessionDialogs from '../features/session/SessionDialogs';
 import SessionChatToolbar from '../features/session/SessionChatToolbar';
@@ -47,6 +49,7 @@ function SessionDetailSession({ id, starterPrompt }: { id: string; starterPrompt
           <SessionChatToolbar busy={busy} status={session.status} hasMore={c.hasMore} />
           <TodoCompact plan={c.todoPlan} />
           <ChatTimeline session={session} events={c.events} streamEntries={c.streamEntries} toolResults={c.toolResults} busy={busy} cannotSend={cannotSend} sending={c.sending} hasMore={c.hasMore} loadingOlder={c.loadingOlder} typing={c.typing} onLoadOlder={c.loadOlder} onSuggestion={c.submit} scrollRef={c.scrollRef} onScroll={c.onScroll} />
+          {c.answerRecovery && !busy && !cannotSend ? <AnswerRecovery recovery={c.answerRecovery} sending={c.sending} onContinue={() => void c.submit(ANSWER_RECOVERY_PROMPT)} /> : null}
           <ChatComposer session={session} busy={busy} cannotSend={cannotSend} input={c.input} setInput={c.setInput} draftStatus={c.draftStatus} draftRestored={c.draftRestored} sending={c.sending} stopping={c.stopping} actionError={c.actionError} onSend={() => void c.submit()} onStop={() => void c.stopTurn()} pendingImages={c.pendingImages} uploadingImages={c.uploadingImages} onAddImages={c.uploadImages} onRemoveImage={c.removeImage} onRetryImage={c.retryImage} />
         </section>
         <SessionAside session={session} onReclaim={() => c.setReclaimOpen(true)} reclaiming={c.reclaiming} terminalOpen={terminal.terminalOpen} plan={c.todoPlan} />

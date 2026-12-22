@@ -40,7 +40,7 @@ function eq(actual: unknown, expected: unknown, label: string): void { if (actua
 
 const gatewayServers: FakeGateway[] = [];
 const createdSessions: string[] = [];
-type FakeReply = { delta?: string; reasoning?: string; content?: string; toolCalls?: any[]; finish?: string; credits?: number };
+type FakeReply = { delta?: string; deltas?: string[]; reasoning?: string; content?: string; toolCalls?: any[]; finish?: string; credits?: number };
 class FakeGateway {
   requests: any[] = []; private server: http.Server | null = null; url = ''; token = TOKEN;
   constructor(private script: (index: number, body: any) => FakeReply) {}
@@ -55,6 +55,7 @@ class FakeGateway {
           const reply = this.script(index, body); res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8' });
           if (reply.reasoning) res.write(JSON.stringify({ type: 'delta', kind: 'reasoning', text: reply.reasoning }) + '\n');
           if (reply.delta) res.write(JSON.stringify({ type: 'delta', kind: 'content', text: reply.delta }) + '\n');
+          for (const text of reply.deltas || []) res.write(JSON.stringify({ type: 'delta', kind: 'content', text }) + '\n');
           const toolCalls = (reply.toolCalls || []).map(c => ({ id: c.id, name: c.name, arguments: JSON.stringify(c.args) }));
           const result = { content: reply.content || '', reasoning: reply.reasoning || '', tool_calls: toolCalls, finish_reason: reply.finish || (toolCalls.length ? 'tool_calls' : 'stop'),
             usage: { input_tokens: 100, output_tokens: 20, total_tokens: 120 }, credits: reply.credits ?? 0.25, request_id: 'fake_req_' + index, model: MODEL_KEY };
@@ -275,6 +276,69 @@ try {
     eq(outcome.stop_reason, 'max_turns', 'explicitly records the model-step bound'); expect(events.some(e => e.type === 'model_delta' && e.text.includes(text)), 'answer reaches the user'); eq(events.filter(e => e.type === 'tool_use').length, 0, 'no tool is invoked');
   });
 
+
+  await check('malformed closing markup with fullwidth angle brackets is withheld and retracted, then repaired on one bounded retry', async () => {
+    const s = makeSession('runtime closing malformed'); const events: any[] = [];
+    const pipe = String.fromCharCode(0xFF5C); const nl = String.fromCharCode(10);
+    const prefix = '整理前的草稿：' + nl;
+    const wide = String.fromCharCode(0xFF1C) + pipe + 'DSML' + pipe;
+    const raw = [wide + ' calls>', wide + ' invoke name="Bash">', wide + ' parameter name="command" string="true">echo SHOULD_NOT_RUN</parameter>', '</' + pipe + 'DSML' + pipe + ' invoke>', '</' + pipe + 'DSML' + pipe + ' calls>'].join(nl);
+    const bad = prefix + raw;
+    const good = '检查已完成：<strong>EVIDENCE_OK</strong> 已确认。';
+    const deltas = [prefix.slice(0, 4), prefix.slice(4), String.fromCharCode(0xFF1C), pipe, 'DSML', pipe, bad.slice(prefix.length + 7)];
+    expect(deltas.join('') === bad, 'fragmented fixture carries the same malformed content');
+    const gw = new FakeGateway((index) => index === 0
+      ? { credits: 0.2, toolCalls: [call('malformed_evidence', 'Bash', { command: 'printf EVIDENCE_OK > /data/evidence.txt' })] }
+      : index === 1 ? { credits: 0.1, content: bad, deltas }
+      : { credits: 0.15, delta: good, content: good });
+    await gw.start();
+    const outcome = await runSandboxRuntime({ sessionId: s.id, workspaceId: 'ws_local', turnId: 'turn_runtime_closing_malformed', boundSkills: [], basePrompt: BASE, modelKey: MODEL_KEY, memories: [], history: [{ role: 'user', content: '请检查并汇报' }], tools, maxSteps: 2, timeoutMs: 25000, budget: { cap: 100, spentBefore: 0 }, gateway: { url: gw.url, token: gw.token }, startedAt: new Date().toISOString(), signal: new AbortController().signal, onEvent: e => events.push(e) });
+    eq(gw.requests.length, 3, 'one tool round and two closing attempts');
+    expect(gw.requests.slice(1).every((r: any) => !('tools' in r)), 'every retry remains in tool-free closing mode');
+    eq(outcome.stop_reason, 'max_turns', 'valid repaired closing answer is a successful bounded outcome');
+    eq(outcome.failure, undefined, 'no failure remains after the repaired answer');
+    eq(events.filter(e => e.type === 'model_start').map(e => e.step + ':' + e.attempt).join(','), '0:0,1:0,1:1', 'retry reuses the closing step and increments the attempt only');
+    const failed = events.filter(e => e.type === 'model_failed'); eq(failed.length, 1, 'malformed output is a structured failed attempt');
+    eq(failed[0].code, 'malformed_final_answer', 'failure distinguishes malformed protocol from a missing answer'); eq(failed[0].retryable, true, 'malformed attempt is bounded-retryable');
+    eq(failed[0].model, MODEL_KEY, 'failed attempt records the provider model'); eq(failed[0].request_id, 'fake_req_1', 'failed attempt preserves provider request id');
+    eq(failed[0].usage.input_tokens, 100, 'failed attempt retains real usage input'); eq(failed[0].usage.output_tokens, 20, 'failed attempt retains real usage output');
+    const retract = events.filter(e => e.type === 'model_retract'); eq(retract.length, 1, 'host receives one retract for the already streamed safe preamble');
+    eq(retract[0].step, 1, 'retract belongs to the rejected closing call'); eq(retract[0].attempt, 0, 'retract identifies the first closing attempt');
+    const streamed = events.filter(e => e.type === 'model_delta' && e.kind === 'content').map(e => e.text).join('');
+    expect(streamed.includes(prefix) && streamed.includes(good), 'only the safe preamble was provisionally streamed before retract, followed by the good answer');
+    expect(!streamed.includes('DSML') && !streamed.includes('invoke name=') && !streamed.includes('parameter name='), 'recognised tool markup never reaches content deltas');
+    expect(!JSON.stringify(events).includes('DSML') && !JSON.stringify(events).includes('SHOULD_NOT_RUN'), 'raw protocol and would-be command are absent from canonical and failed-attempt events');
+    eq(events.filter(e => e.type === 'model_result').length, 2, 'only accepted outputs become model results');
+    eq(events.filter(e => e.type === 'model_result').reduce((n, e) => n + e.result.credits, 0), 0.35, 'accepted calls keep their original credits');
+    expect(!JSON.stringify(gw.requests[1].messages).includes('上一次输出不符合答复正文要求'), 'first closing attempt does not receive a repair note');
+    expect(sysOf(gw.requests[2]).includes('上一次输出不符合答复正文要求') && sysOf(gw.requests[2]).includes('工具已停用'), 'retry explicitly rejects markup and restates that tools are disabled');
+    expect(!JSON.stringify(gw.requests[2].messages.slice(1)).includes('DSML') && !JSON.stringify(gw.requests[2].messages.slice(1)).includes('SHOULD_NOT_RUN'), 'the malformed draft is not fed back as conversation history');
+    eq(fs.readFileSync(path.join(workspaceDir(s.id), 'evidence.txt'), 'utf8'), 'EVIDENCE_OK', 'real evidence gathered before the rejected answer remains available');
+    expect(!fs.existsSync(path.join(workspaceDir(s.id), 'should-not-run')) && !fs.existsSync(path.join(workspaceDir(s.id), 'SHOULD_NOT_RUN.txt')), 'text masquerading as a tool call has no side effect');
+  });
+
+  await check('failed malformed completions are charged and count toward the soft budget before another request', async () => {
+    const s = makeSession('runtime malformed credits'); const events: any[] = [];
+    const pipe = String.fromCharCode(0xFF5C); const raw = '<' + pipe + 'DSML' + pipe + ' calls>' + String.fromCharCode(10) + '<' + pipe + 'DSML' + pipe + ' invoke name="Bash">' + String.fromCharCode(10) + '<' + pipe + 'DSML' + pipe + ' parameter name="command">echo BAD</parameter>' + String.fromCharCode(10) + '</' + pipe + 'DSML' + pipe + ' invoke>' + String.fromCharCode(10) + '</' + pipe + 'DSML' + pipe + ' calls>';
+    const gw = new FakeGateway((index) => index === 0
+      ? { credits: 0.2, toolCalls: [call('spend_before', 'Bash', { command: 'echo BEFORE > /data/spend-before.txt' })] }
+      : index === 1 ? { credits: 0.1, content: raw }
+      : { credits: 0.05, toolCalls: [call('spend_after', 'Bash', { command: 'echo AFTER > /data/spend-after.txt' })] });
+    await gw.start();
+    const outcome = await runSandboxRuntime({ sessionId: s.id, workspaceId: 'ws_local', turnId: 'turn_runtime_malformed_credits', boundSkills: [], basePrompt: BASE, modelKey: MODEL_KEY, memories: [], history: [{ role: 'user', content: '检查预算' }], tools, maxSteps: 3, timeoutMs: 25000, budget: { cap: 0.3, spentBefore: 0 }, gateway: { url: gw.url, token: gw.token }, startedAt: new Date().toISOString(), signal: new AbortController().signal, onEvent: e => events.push(e) });
+    eq(gw.requests.length, 3, 'no further model call is made once accepted plus failed usage reaches the cap');
+    eq(outcome.stop_reason, 'budget_reached', 'failed provider usage counts toward the soft budget');
+    eq(events.filter(e => e.type === 'model_start').length, 3, 'each billed attempt has a corresponding start');
+    const failed = events.filter(e => e.type === 'model_failed'); eq(failed.length, 1, 'one malformed ordinary-round attempt'); eq(failed[0].code, 'malformed_final_answer', 'mid-turn malformed output has the same safe failure classification'); eq(failed[0].attempt, 0, 'failed before its one retry');
+    eq(events.filter(e => e.type === 'model_delta' && e.kind === 'content').length, 0, 'fully withheld protocol leaks no content deltas');
+    eq(events.filter(e => e.type === 'model_result').map(e => e.attempt).join(','), '0,1', 'the retried successful round records attempt one');
+    eq(events.filter(e => e.type === 'model_result').reduce((n, e) => n + e.result.credits, 0), 0.25, 'model_result only sums accepted outputs; the rejected attempt is recorded separately as failed');
+    eq(events.filter(e => e.type === 'tool_use').map(e => e.name).join(','), 'Bash,Bash', 'the accepted retry can still use a real tool');
+    eq(fs.readFileSync(path.join(workspaceDir(s.id), 'spend-before.txt'), 'utf8').trim(), 'BEFORE', 'first accepted tool executed');
+    eq(fs.readFileSync(path.join(workspaceDir(s.id), 'spend-after.txt'), 'utf8').trim(), 'AFTER', 'only the accepted retry tool executed');
+    expect(!fs.existsSync(path.join(workspaceDir(s.id), 'BAD')), 'withheld protocol command did not run');
+  });
+
   await check('model requests and soft budget stop are owned by the sandbox Runtime', async () => {
     const s = makeSession('runtime budget'); const events: any[] = [];
     const gw = new FakeGateway((index) => ({ credits: 0.75, toolCalls: [call('budget_step_' + index, 'Bash', { command: 'echo BUDGET_STEP_' + index })] }));
@@ -360,7 +424,7 @@ try {
     configureEnv(s, { packages: { type: 'packages', apt: [], pip: ['six==1.16.0'], npm: [] }, setup_script: setupScript, startup_script: startupScript });
     const probe = "set -e\nprintf 'SETUP_COUNT='; cat /data/setup-count.txt\nprintf 'STARTUP_COUNT='; cat /data/startup-count.txt\npython3 -c 'import six; print(\"SIX_VERSION=\" + six.__version__)'\nps -o pid=,uid=,args= -p \"$(cat /tmp/yc-startup-daemon.pid)\" | grep -q \'[s]leep 60\'\ncat /tmp/yc-startup-daemon.log\ncd /workspace && test \"$(readlink -f /workspace)\" = /data && test \"$(pwd -P)\" = /data && echo DATA_ALIAS_OK\nif ps -eo args= | grep -q '[s]leep 45'; then echo SETUP_BACKGROUND_SURVIVED; exit 1; fi\necho ENV_READY";
     const runProbe = async (turn: string, label: string): Promise<{ text: string; events: any[] }> => {
-      const events: any[] = []; const gw = new FakeGateway((index) => index === 0 ? { credits: 0.1, toolCalls: [call('envprobe_' + turn, 'Bash', { command: probe })] } : { delta: 'ENV_DONE_' + label, credits: 0.1 });
+      const events: any[] = []; const gw = new FakeGateway((index) => index === 0 ? { credits: 0.1, toolCalls: [call('envprobe_' + turn, 'Bash', { command: probe })] } : { delta: 'ENV_DONE_' + label, content: 'ENV_DONE_' + label, credits: 0.1 });
       await gw.start();
       const outcome = await runSandboxRuntime({ sessionId: s.id, workspaceId: 'ws_local', turnId: 'turn_' + turn, boundSkills: [], basePrompt: BASE, modelKey: MODEL_KEY, memories: [], history: [{ role: 'user', content: 'probe environment' }],
         tools, maxSteps: 4, timeoutMs: 20000, budget: { cap: 100, spentBefore: 0 }, gateway: { url: gw.url, token: gw.token }, startedAt: new Date().toISOString(), signal: new AbortController().signal, onEvent: e => events.push(e) });

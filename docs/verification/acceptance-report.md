@@ -1,11 +1,27 @@
 
-# 验收报告：v4.36.0 会话执行明细按需披露 + 更早历史记录
+# 验收报告：v4.37.0 最终答复完整性与恢复 + 更早历史记录
 
-> **最新事实：2026-12-22（Asia/Shanghai）· YangCloud v4.36.0** · [文档中心](../README.md) · [ADR-0060](../decisions/0060-activity-disclosure.md) · [活动披露架构](../architecture/activity-disclosure.md) · [脱敏实测 JSON](../evidence/v4.36.0-activity-disclosure-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.36.0 对真实使用反馈的界面修正；v4.35.0 TodoWrite 之前的无工具收尾及 v4.34.0 等更早版本作为历史保留，最新现状以本顶部与[文档中心](../README.md)为准。
+> **最新事实：2026-12-22（Asia/Shanghai）· YangCloud v4.37.0** · [文档中心](../README.md) · [ADR-0061](../decisions/0061-answer-integrity.md) · [最终答复完整性架构](../architecture/final-answer-integrity.md) · [脱敏实测 JSON](../evidence/v4.37.0-answer-integrity-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.37.0 修复：模型内部工具协议不再被当最终答复，失败尝试据实记账，旧消息与失败态可诚实恢复。此前 v4.36.0 及更早版本作为历史保留，最新现状以本顶部与文档中心为准。
 
 > 历史事实（v4.35.0）：2026-12-22（Asia/Shanghai）· YangCloud **v4.35.0** · [文档中心](../README.md) · [ADR-0059](../decisions/0059-bounded-closing-answer.md) · [收尾架构](../architecture/bounded-closing-answer.md) · [证据 JSON](../evidence/v4.35.0-bounded-closing-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.35.0 步数上限前无工具收尾；v4.34.0 TodoWrite 及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.36.0 会话执行明细按需披露（当前）
+## 0. v4.37.0 最终答复完整性与恢复（当前）
+
+**真实缺陷与责任。** 修复前，一个复制出来的真实用户会话把含 DSML 风格 `invoke/parameter` 标记的全角竖线协议文本当作唯一答复显示，系统还给的是 `end_turn` 普通结束；它并不因为“有字”就成为可读回答。本轮真实模型验收还查出只检查 ASCII 尖括号的规则会漏掉模型实际输出的全角标记：修复前窄规则把112字符原始协议写入持久 `agent.message`、计费 .06 credits，这条负例保留而不伪造成通过。另一个真实会话有工具证据却无最终答复。原有 v4.35 无工具收尾只验了非空，且增量正文先流向浏览器，是产品内容和结束方式的缺口，不把责任归给用户。设计取舍、放弃的方案和边界见 [ADR-0061](../decisions/0061-answer-integrity.md) 与[最终答复完整性架构](../architecture/final-answer-integrity.md)。
+
+**决定与行为。** 容器 Runtime 对普通步和最后一次无 `tools` 收尾都验完整正文：`createContentGate` 只暂存可能的协议起始前缀，普通文字照常流式；识别已知工具协议（NFKC 只用于识别且不重写正文）或普通步空正文且无有效调用时拒收。`model_retract` 由宿主转成临时 `event_delta.delta.type="content_retract"` 用同一 `event_id` 移除浏览器草稿，不新增持久事件、表、列、路由或 ENV。拒收后用带纠偏说明的同一步最多两次退避（800/1600 ms）重试，不推进步数、不执行收尾擅自的调用；仍不合格以 `malformed_final_answer` / `empty_final_answer`、`stop_reason:error` 诚实失败，保留之前工具记录。`model_failed` 带上游 usage 时由既有 `recordModelUsage` 写账本和 `is_error:true` 失败 span 的实际 credits、累计 token；普通未带 usage 失败仍 0。预算仍只调用前检查，失败尝试也能把实际花费带过软上限一格，不能称免费试错或硬限额。
+
+**不重写旧消息，只在用户点击后继续。** 已知协议样旧 `agent.message` 在控制台显示琥珀解释卡“这条回复没有形成可读答案”，原文不倾倒，工具和文件记录仍保留；两种答复错误用“这次没有生成可读答复”的诚实文案。只有最新一轮已 idle、未出现更新 turn 且无可用最终答复时显示恢复卡与本轮生成/工具次数（若该轮跨出已加载的最近事件窗口且尚未取回上一 idle 边界，以“已记录至少”标明下界，不冒充整轮精确总数）；“继续整理”是普通新 `user.message`，需显式点击、可计费、可能再失败，不自动后台续跑。新请求开始清旧提示，修好重试已成功但旧“正在重新调度”仍停留的投影。该规则只防已知伪工具样式和空白，**不是通用内容安全、模型质量或任务成功保证**，未知畸形仍可能显示。
+
+**自动验证。** 新增 `tests/final-answer.test.ts`（`pnpm test:answer-integrity`，纳入 verify）8 项纯检查，覆盖 ASCII/全角/XML 发现、普通文字与代码围栏负例、最新 turn 计数、旧重试提示失效。`tests/runtime.test.ts` 在真实 Docker Runtime + 确定性脚本网关新增2项（共21项）：协议草稿被暂存/撤回且未执行，同一步有一次带纠偏的修复得到可读答复，抵扣 .2+.1+.15=.35 credits；恶意尝试 .2 的工具执行后 .1 协议被扣押并计账再 .05，总 .25，第三步无额外调用、预算 reached、无泄漏无伪成功。首跑真实暴露了门内大小写比较漏洞导致只扣住首字符，已修为对小写匹配并复跑；失败与修复日志留本地。全量 `pnpm verify` exit 0：严格 TypeScript、按既有口径 **298 项**（Contract 30、Skill 9、Runtime 21、答复8、活动6、Todo4等）；**169 TS/TSX 模块、169 节点、0 环、0 分层违规**，Vite **1934 modules**，只有既有大 chunk 提示。
+
+**真实模型，不把失败说成成功。** 用代表模型 OpenCode Go `deepseek-v4.1-flash`、实际 Docker Runtime 和真实产出，自建生产 QA 会话三种路径：普通答复一次成功（20字符，.02 credits，1 次调用）；有界复现第一次实际输出伪协议（被撤回、不持久化，失败 .03 credits），同一步重试得到221字符自然答复（.04），总共 .07、`end_turn`、只持久一条答复；对抗性提示执行第一个工具后出现畸形输出被拦（.03），重试则以超长非法参数被截断为 `max_tokens`，最终**没有可读答复、未完全修复**，总 2.05 credits、保留工具且无原始协议泄漏。三项只说明代表路径；对抗失败是负例，不是绿灯。原始会话不动，证据用自建会话聚合。
+
+**真实 Chrome、点击恢复与 axe。** Chrome159.0.8154.110 在授权生产自建会话和隔离派生副本共八态 **60/60** 检查通过：生产成功/有界修复答复各在1440×900与390×844核对工具摘要、可读答复、无恢复提示、无外层溢出、无 console/runtime/请求错误（每态7）；隔离副本旧泄漏与缺失态各两视口（每态8）证历史原文隐藏、解释卡/恢复提示和计数正确。八态 axe `violations=[]`，但各仍有 `color-contrast` incomplete **5/4/5/2/15/9/9/5** 节点，不当通过或 WCAG。隔离副本另用真实指针点击“继续整理” **11/11**：一次显式发送、空闲后得2532字符答复，credits 4.46→5.18（+.72），恢复卡消失，未改原始生产会话或数据库；该动作不是默认自动行为。
+
+**归档与范围。** [脱敏实测 JSON](../evidence/v4.37.0-answer-integrity-live.json) 保留自动口径、三场真实模型及修复前负例的聚合、八态检查、恢复点击与 axe 原始摘要；[证据图库](./evidence-gallery.md)新增4张公开 PNG（成功/有界修复的桌面与手机）。复制真实用户内容的截图只作本地缺陷复现，不入公开 docs；公开 PNG 全来自自建 QA 会话。最终 `pnpm docs:check` exit 0：**153 个 Markdown（docs 下152）、5,001 条相对链接可达、152 篇文档可达、13 图、286 PNG、0 围栏错误、0 敏感命中、0 错误**。机械检查不证明内容/语义/WCAG；真实模型验收不是所有供应商/模型、所有畸形格式或任务正确性的保证，浏览器检查只覆盖一个代表 Chrome 的两视口。
+
+## 0. v4.36.0 会话执行明细按需披露（历史）
 
 **真实反馈与责任。** 用户看真实浏览器会话后直接指出：为什么一条条工具调用要铺开展示，用户真正关心的是这个吗。此前每个 `agent.tool_use` 都与正文同样占据时间线，连续的读取、写入、命令和任务清单更新把进度与答复挤到后面。这是默认信息层级没有把“结果与进度”放在主位，不是用户不懂高级界面；既不能用删掉审计事实换安静。决定、放弃的方案与代价见 [ADR-0060](../decisions/0060-activity-disclosure.md) 和[活动披露架构](../architecture/activity-disclosure.md)。
 

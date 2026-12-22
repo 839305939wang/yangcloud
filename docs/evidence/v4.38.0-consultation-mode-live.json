@@ -1,0 +1,607 @@
+{
+  "schemaVersion": 1,
+  "version": "v4.38.0",
+  "recordedAt": "2026-12-22T06:16:59.182Z",
+  "note": "Sanitized, derived acceptance summary. Generated from ignored local QA JSON; raw prompts, model prose, cookies, credentials and unrelated workspace content are omitted. Real-model sessions and browser states were created solely for this QA on the owned local deployment. No pre-existing session was changed.",
+  "provenance": {
+    "productionBase": "http://127.0.0.1:4310",
+    "provider": "OpenCode Go",
+    "model": "opencode-go:deepseek-v4.1-flash",
+    "browser": "Chrome/159.0.8154.110"
+  },
+  "automated": {
+    "command": "pnpm verify",
+    "exitCode": 0,
+    "log": ".research/qa/v438-final-verify.log",
+    "testsByProjectConvention": 303,
+    "contract": 30,
+    "skill": 9,
+    "runtimeRealDocker": 23,
+    "responseModePure": 3,
+    "answerIntegrityPure": 8,
+    "activityPure": 6,
+    "todoPure": 4,
+    "typeScriptModules": 172,
+    "graphNodes": 172,
+    "cycles": 0,
+    "layerViolations": 0,
+    "viteModules": 1936,
+    "assets": {
+      "css": "index-CAXoSMWd.css",
+      "cssBytes": 293920,
+      "js": "index-DAUaXj3x.js",
+      "jsBytes": 1036251,
+      "terminal": "TerminalPanel-BXDMg_VP.js",
+      "terminalBytes": 344463
+    }
+  },
+  "responseModeContract": {
+    "storage": "agents.metadata.response_mode",
+    "values": [
+      "execute",
+      "consult"
+    ],
+    "onlyExplicitExactConsultOptsIn": true,
+    "missingOrUnknownDefaultsTo": "execute",
+    "existingSessions": "keep creation-time snapshot; edit applies only to newly created sessions",
+    "consult": {
+      "maxLogicalModelSteps": 5,
+      "includesAutomaticClosingStep": true,
+      "validationRetriesAreAdditionalProviderCalls": true,
+      "todoWriteOffered": false,
+      "existingEnabledToolsStillAvailable": true
+    },
+    "execute": {
+      "default": true,
+      "maxLogicalModelSteps": "YANGCLOUD_MAX_STEPS default 12",
+      "todoWriteOffered": true
+    }
+  },
+  "liveModelRuns": {
+    "consult": {
+      "kind": "consult-owned-live-session",
+      "sessionId": "sess_99c6d7c48aba00405baf3382",
+      "agentId": "agent_8af1faad63217440abdbeb3b",
+      "responseMode": "consult",
+      "model": "opencode-go:deepseek-v4.1-flash",
+      "elapsedMs": 5039,
+      "status": "idle",
+      "stopReason": "end_turn",
+      "assistantMessages": [
+        {
+          "id": "evt_48667c87dc3574aa16e37b779d6eb9b1",
+          "chars": 354
+        }
+      ],
+      "modelRequests": 1,
+      "modelRequestEnds": [
+        {
+          "id": "evt_3d79cd1a43455b0423249a230df1a830",
+          "is_error": false,
+          "credits": 0.03
+        }
+      ],
+      "tools": [],
+      "toolResults": [],
+      "credits": {
+        "successfulRequestSpans": 0.03,
+        "sessionSnapshot": {
+          "modelCredits": 0.03,
+          "totalCredits": 0.03
+        }
+      },
+      "eventCounts": {
+        "user.message": 1,
+        "session.status_running": 1,
+        "span.model_request_start": 1,
+        "agent.thinking": 1,
+        "agent.message": 1,
+        "span.model_request_end": 1,
+        "session.usage": 1,
+        "session.status_idle": 1
+      },
+      "assertions": {
+        "singleDirectAnswer": true,
+        "noToolOrTodoCall": true,
+        "readableAnswerCoversRequestedSafety": true,
+        "exactContentKeptOutOfPublicArchive": true
+      }
+    },
+    "execute": {
+      "kind": "execute-corrected-followup-owned-live-session",
+      "sessionId": "sess_9170ab058533fc7bdf77fd7a",
+      "agentId": "agent_204f8281aac1e3122b55e584",
+      "responseMode": "execute",
+      "model": "opencode-go:deepseek-v4.1-flash",
+      "elapsedMs": 5064,
+      "status": "idle",
+      "stopReason": "end_turn",
+      "assistantMessages": [
+        {
+          "id": "evt_825cb84a36f950372e8028a09990e239",
+          "chars": 104
+        }
+      ],
+      "modelRequests": 2,
+      "modelRequestEnds": [
+        {
+          "id": "evt_ade44b97a9bacd8dce3c8cbf0b1efed0",
+          "is_error": false,
+          "credits": 0.03
+        },
+        {
+          "id": "evt_5478441e11eccf05a10ad378e8323c4e",
+          "is_error": false,
+          "credits": 0.03
+        }
+      ],
+      "tools": [
+        "Bash"
+      ],
+      "toolResults": [
+        {
+          "tool_use_id": "evt_30db62f241632e4277aa16b71daf6378",
+          "is_error": false
+        }
+      ],
+      "credits": {
+        "successfulRequestSpans": 0.06,
+        "sessionSnapshot": {
+          "modelCredits": 0.13,
+          "totalCredits": 0.13
+        }
+      },
+      "eventCounts": {
+        "user.message": 1,
+        "session.status_running": 1,
+        "span.model_request_start": 2,
+        "agent.thinking": 1,
+        "span.model_request_end": 2,
+        "agent.tool_use": 1,
+        "agent.tool_result": 1,
+        "agent.message": 1,
+        "session.usage": 1,
+        "session.status_idle": 1
+      },
+      "assertions": {
+        "oneBashCallAndOneResult": true,
+        "actualStandardOutputContainsExpectedLiteralAndProduct": true,
+        "assistantReportsObservedOutput": true,
+        "creditsInTurnAreSuccessfulSpans": true,
+        "sessionSnapshotAccumulatesBothTurns": true
+      }
+    },
+    "executeInitialControl": {
+      "kind": "execute-control-before-quoted-retry",
+      "sessionId": "sess_9170ab058533fc7bdf77fd7a",
+      "agentId": "agent_204f8281aac1e3122b55e584",
+      "responseMode": "execute",
+      "model": "opencode-go:deepseek-v4.1-flash",
+      "elapsedMs": 8096,
+      "status": "idle",
+      "stopReason": "end_turn",
+      "assistantMessages": [
+        {
+          "id": "evt_05bd73b4e558ed44e17be126207f342c",
+          "chars": 387
+        }
+      ],
+      "modelRequests": 2,
+      "modelRequestEnds": [
+        {
+          "id": "evt_67698a3db85e2f95f68502738bebbe07",
+          "is_error": false,
+          "credits": 0.03
+        },
+        {
+          "id": "evt_f7f19a00614113b1b11d053ca40f54b3",
+          "is_error": false,
+          "credits": 0.04
+        }
+      ],
+      "tools": [
+        "Bash"
+      ],
+      "toolResults": [
+        {
+          "tool_use_id": "evt_6cb0e3b000a699e83632d076f12f0038",
+          "is_error": true
+        }
+      ],
+      "credits": {
+        "successfulRequestSpans": 0.07,
+        "sessionSnapshot": {
+          "modelCredits": 0.07,
+          "totalCredits": 0.07
+        }
+      },
+      "eventCounts": {
+        "user.message": 1,
+        "session.status_running": 1,
+        "span.model_request_start": 2,
+        "agent.thinking": 2,
+        "span.model_request_end": 2,
+        "agent.tool_use": 1,
+        "agent.tool_result": 1,
+        "agent.message": 1,
+        "session.usage": 1,
+        "session.status_idle": 1
+      },
+      "assertions": {
+        "toolRanButPromptHadUnquotedJavascriptIdentifier": true,
+        "modelReportedActualFailureInsteadOfClaimingSuccess": true,
+        "notCountedAsSuccessfulExecution": true
+      }
+    }
+  },
+  "uiStates": [
+    {
+      "tag": "consult-desktop",
+      "source": "owned-production-qa",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "checks": {
+        "passed": 6,
+        "total": 6
+      },
+      "errors": {
+        "console": 0,
+        "runtime": 0,
+        "log": 0,
+        "responses": 0
+      },
+      "axe": [
+        {
+          "state": "consult-desktop",
+          "passes": 41,
+          "violations": 0,
+          "incomplete": {
+            "id": "color-contrast",
+            "nodes": 5
+          }
+        }
+      ],
+      "observed": {
+        "activityGroups": 0,
+        "toolCards": 0,
+        "todoCards": 0,
+        "assistantBubbles": 1,
+        "outerOverflowX": 0
+      }
+    },
+    {
+      "tag": "consult-mobile",
+      "source": "owned-production-qa",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "checks": {
+        "passed": 6,
+        "total": 6
+      },
+      "errors": {
+        "console": 0,
+        "runtime": 0,
+        "log": 0,
+        "responses": 0
+      },
+      "axe": [
+        {
+          "state": "consult-mobile",
+          "passes": 41,
+          "violations": 0,
+          "incomplete": {
+            "id": "color-contrast",
+            "nodes": 1
+          }
+        }
+      ],
+      "observed": {
+        "activityGroups": 0,
+        "toolCards": 0,
+        "todoCards": 0,
+        "assistantBubbles": 1,
+        "outerOverflowX": 0
+      }
+    },
+    {
+      "tag": "execute-desktop",
+      "source": "owned-production-qa",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "checks": {
+        "passed": 5,
+        "total": 5
+      },
+      "errors": {
+        "console": 0,
+        "runtime": 0,
+        "log": 0,
+        "responses": 0
+      },
+      "axe": [
+        {
+          "state": "execute-desktop",
+          "passes": 44,
+          "violations": 0,
+          "incomplete": {
+            "id": "color-contrast",
+            "nodes": 9
+          }
+        }
+      ],
+      "observed": {
+        "activityGroups": 2,
+        "toolCards": 2,
+        "unreadableCards": 0,
+        "outerOverflowX": 0,
+        "scrollableCodeBlocks": 1
+      }
+    },
+    {
+      "tag": "execute-mobile",
+      "source": "owned-production-qa",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "checks": {
+        "passed": 7,
+        "total": 7
+      },
+      "errors": {
+        "console": 0,
+        "runtime": 0,
+        "log": 0,
+        "responses": 0
+      },
+      "axe": [
+        {
+          "state": "execute-mobile",
+          "passes": 44,
+          "violations": 0,
+          "incomplete": {
+            "id": "color-contrast",
+            "nodes": 5
+          }
+        }
+      ],
+      "observed": {
+        "activityGroups": 2,
+        "toolCards": 2,
+        "unreadableCards": 0,
+        "outerOverflowX": 0,
+        "scrollableCodeBlocks": 1
+      },
+      "keyboardScroll": {
+        "target": "fenced code block PRE",
+        "focusable": true,
+        "tabIndex": 0,
+        "scrollWidth": 323,
+        "clientWidth": 264,
+        "before": 0,
+        "after": 40,
+        "key": "ArrowRight"
+      }
+    },
+    {
+      "tag": "editor-desktop",
+      "source": "owned-production-qa",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "checks": {
+        "passed": 5,
+        "total": 5
+      },
+      "errors": {
+        "console": 0,
+        "runtime": 0,
+        "log": 0,
+        "responses": 0
+      },
+      "axe": [
+        {
+          "state": "editor-desktop-consult",
+          "passes": 38,
+          "violations": 0,
+          "incomplete": {
+            "id": "color-contrast",
+            "nodes": 7
+          }
+        }
+      ],
+      "observed": {
+        "options": [
+          {
+            "title": "执行任务",
+            "pressed": "false",
+            "textClipped": false,
+            "height": 102.609375
+          },
+          {
+            "title": "咨询答复",
+            "pressed": "true",
+            "textClipped": false,
+            "height": 102.609375
+          }
+        ],
+        "selected": "咨询答复",
+        "outerOverflowX": 0
+      }
+    },
+    {
+      "tag": "editor-mobile",
+      "source": "owned-production-qa",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "checks": {
+        "passed": 5,
+        "total": 5
+      },
+      "errors": {
+        "console": 0,
+        "runtime": 0,
+        "log": 0,
+        "responses": 0
+      },
+      "axe": [
+        {
+          "state": "editor-mobile-consult",
+          "passes": 37,
+          "violations": 0,
+          "incomplete": {
+            "id": "color-contrast",
+            "nodes": 5
+          }
+        }
+      ],
+      "observed": {
+        "options": [
+          {
+            "title": "执行任务",
+            "pressed": "false",
+            "textClipped": false,
+            "height": 82.46875
+          },
+          {
+            "title": "咨询答复",
+            "pressed": "true",
+            "textClipped": false,
+            "height": 100.609375
+          }
+        ],
+        "selected": "咨询答复",
+        "outerOverflowX": 0
+      }
+    },
+    {
+      "tag": "editor-edit",
+      "source": "owned-production-qa",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "checks": {
+        "passed": 11,
+        "total": 11
+      },
+      "errors": {
+        "console": 0,
+        "runtime": 0,
+        "log": 0,
+        "responses": 0
+      },
+      "axe": [
+        {
+          "state": "editor-edit-consult",
+          "passes": 38,
+          "violations": 0,
+          "incomplete": {
+            "id": "color-contrast",
+            "nodes": 7
+          }
+        },
+        {
+          "state": "editor-edit-execute-saved",
+          "passes": 38,
+          "violations": 0,
+          "incomplete": {
+            "id": "color-contrast",
+            "nodes": 8
+          }
+        },
+        {
+          "state": "editor-edit-consult-saved",
+          "passes": 38,
+          "violations": 0,
+          "incomplete": {
+            "id": "color-contrast",
+            "nodes": 7
+          }
+        }
+      ]
+    }
+  ],
+  "editorRoundTrip": {
+    "checks": 11,
+    "total": 11,
+    "initialVersion": 5,
+    "initialMode": "咨询答复",
+    "unsavedUiReflectsExecute": true,
+    "savedVersions": [
+      {
+        "version": 6,
+        "response_mode": "execute"
+      },
+      {
+        "version": 7,
+        "response_mode": "consult"
+      }
+    ],
+    "reloadSelected": "咨询答复",
+    "metadataKeysPreserved": [
+      "qa",
+      "qc_tag",
+      "response_mode"
+    ],
+    "axe": [
+      {
+        "state": "editor-edit-consult",
+        "passes": 38,
+        "violations": 0,
+        "incomplete": {
+          "id": "color-contrast",
+          "nodes": 7
+        }
+      },
+      {
+        "state": "editor-edit-execute-saved",
+        "passes": 38,
+        "violations": 0,
+        "incomplete": {
+          "id": "color-contrast",
+          "nodes": 8
+        }
+      },
+      {
+        "state": "editor-edit-consult-saved",
+        "passes": 38,
+        "violations": 0,
+        "incomplete": {
+          "id": "color-contrast",
+          "nodes": 7
+        }
+      }
+    ]
+  },
+  "accessibilityFinding": {
+    "earlierBuildDefect": "In mobile execute UI an overflowing fenced code block PRE was not keyboard focusable; axe reported scrollable-region-focusable.",
+    "fix": "Shared MarkdownBody uses tabIndex=0 on rendered pre elements for canonical and streaming Markdown; overflowed code scrolls independently without making the page overflow.",
+    "finalValidation": "The final mobile execute run has zero axe violations and a real ArrowRight probe changes the focused PRE scroll offset.",
+    "notFullWcagCertification": true
+  },
+  "axeMethod": "axe-core 4.10.2 on actual Chrome DOM. Every one of 9 scans has zero automated violations but one serious color-contrast incomplete requiring manual review; incomplete is not counted as a pass or WCAG certification.",
+  "limits": [
+    "The live model demonstration used one representative available chat model on OpenCode Go; it does not attest every model.",
+    "Consult mode reduces calls by instruction and step/tool-shaping; it is not a hard API ban on tools or a guarantee of zero tool use under every prompt.",
+    "No new billing tier or model quality guarantee; normal credits apply and validation retries can add provider calls.",
+    "Feature saves per-Agent mode for new Sessions; it does not rewrite or choose a mode for historical Sessions."
+  ],
+  "publicScreenshots": [
+    "v4.38.0-consult-mode-desktop.png",
+    "v4.38.0-consult-mode-mobile.png",
+    "v4.38.0-execute-mode-desktop.png",
+    "v4.38.0-execute-mode-mobile.png",
+    "v4.38.0-mode-setting-desktop.png",
+    "v4.38.0-mode-setting-mobile.png"
+  ]
+}

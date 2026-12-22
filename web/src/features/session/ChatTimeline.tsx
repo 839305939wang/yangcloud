@@ -1,5 +1,4 @@
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
+import MarkdownBody from './MarkdownBody';
 import { useMemo, type RefObject } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import type { ApiEvent, Session } from '../../types';
@@ -47,7 +46,7 @@ export default function ChatTimeline(props: ChatTimelineProps) {
                     <div className="chat-msg-main">
                       <div className="chat-meta"><span>{session.agent?.name || '智能体'}</span><span>正在输出</span></div>
                       <div className="chat-bubble agent-bubble markdown-body">
-                        {st.text ? <ReactMarkdown remarkPlugins={[remarkGfm]}>{st.text}</ReactMarkdown> : <span className="thinking-dots"><i /><i /><i /></span>}
+                        {st.text ? <MarkdownBody>{st.text}</MarkdownBody> : <span className="thinking-dots"><i /><i /><i /></span>}
                         <span className="stream-caret" />
                       </div>
                     </div>

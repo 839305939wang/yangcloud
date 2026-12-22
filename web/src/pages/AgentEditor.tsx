@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Bot, ChevronRight, FileText, FolderOpen, History, Info, PenLine, Plus, RotateCcw, Save, Search, ShieldCheck, Sparkles, Terminal, Wrench } from 'lucide-react';
+import { ArrowLeft, Bot, Check, ChevronRight, FileText, FolderOpen, History, Info, PenLine, Plus, RotateCcw, Save, Search, ShieldCheck, Sparkles, Terminal, Wrench } from 'lucide-react';
+import { metadataForResponseMode, responseModeFromMetadata, type AgentResponseMode } from '../features/agent-editor/responseMode';
 import { cloudApi, errorMessage } from '../api';
 import { useApp } from '../store';
 import type { Agent, AgentVersion, ModelInfo } from '../types';
@@ -24,6 +25,7 @@ const TOOL_DEFS: { name: string; label: string; hint: string; icon: any }[] = [
 type Form = {
   name: string; description: string; system: string; model: string; effort: string | null; contextWindow: number | null;
   color: string; icon: string; skills: string[]; enabledTools: string[]; version: number;
+  responseMode: AgentResponseMode; metadata: Record<string, unknown>;
   archived_at: string | null; created_at?: string; updated_at?: string;
 };
 
@@ -34,6 +36,7 @@ function fromAgent(a: Agent): Form {
     contextWindow: a.context_window || null, color: a._ui?.color || 'emerald', icon: a._ui?.icon || 'code',
     skills: (a.skills || []).map((s: any) => typeof s === 'string' ? s : s?.id || s?.skill_id || '').filter(Boolean),
     enabledTools: (tools.length ? tools : (a.tools && a.tools.length ? [] : ALL_TOOLS)).filter((t: string) => ALL_TOOLS.includes(t)),
+    responseMode: responseModeFromMetadata(a.metadata), metadata: a.metadata && typeof a.metadata === 'object' && !Array.isArray(a.metadata) ? { ...a.metadata } : {},
     version: a.version, archived_at: a.archived_at || null, created_at: a.created_at, updated_at: a.updated_at,
   };
 }
@@ -41,12 +44,12 @@ function fromAgent(a: Agent): Form {
 function newForm(bootModels: ModelInfo[], preferred?: string | null): Form {
   const usable = (m: ModelInfo) => m.type === 'chat' && m.availability === 'available';
   const chosen = bootModels.find(m => m.model_key === preferred && usable(m)) || bootModels.find(usable) || bootModels[0];
-  return { name: '', description: '', system: '', model: chosen?.model_key || '', effort: chosen?.effort?.[0] || null, contextWindow: chosen?.context_window || null, color: 'emerald', icon: 'code', skills: [], enabledTools: [...ALL_TOOLS], version: 0, archived_at: null };
+  return { name: '', description: '', system: '', model: chosen?.model_key || '', effort: chosen?.effort?.[0] || null, contextWindow: chosen?.context_window || null, color: 'emerald', icon: 'code', skills: [], enabledTools: [...ALL_TOOLS], responseMode: 'execute', metadata: {}, version: 0, archived_at: null };
 }
 
 function formFingerprint(f: Form | null): string {
   if (!f) return '';
-  return JSON.stringify({ name: f.name, description: f.description, system: f.system, model: f.model, effort: f.effort, contextWindow: f.contextWindow, color: f.color, icon: f.icon, skills: [...f.skills].sort(), enabledTools: ALL_TOOLS.filter(tool => f.enabledTools.includes(tool)) });
+  return JSON.stringify({ name: f.name, description: f.description, system: f.system, model: f.model, effort: f.effort, contextWindow: f.contextWindow, color: f.color, icon: f.icon, skills: [...f.skills].sort(), enabledTools: ALL_TOOLS.filter(tool => f.enabledTools.includes(tool)), responseMode: f.responseMode });
 }
 
 const EFFORT_LABEL: Record<string, string> = { low: '轻量', medium: '均衡', high: '深度', max: '极致' };
@@ -130,6 +133,7 @@ export default function AgentEditorPage() {
         model: { id: form.model, ...(form.effort ? { effort: form.effort } : {}), ...(form.contextWindow ? { context_window: form.contextWindow } : {}) },
         tools: [{ type: 'agent_toolset_20260401', enabled_tools: ALL_TOOLS.filter(t => form.enabledTools.includes(t)) }],
         skills: form.skills, color: form.color, icon: form.icon,
+        metadata: metadataForResponseMode(form.metadata, form.responseMode),
       };
       if (isNew) {
         const saved = await cloudApi<Agent>('/agents', { method: 'POST', body });
@@ -226,7 +230,17 @@ export default function AgentEditorPage() {
             </Field>
           </FormSection>
 
-          <FormSection num="03" title="系统提示词" desc="它定义了 Agent 的角色、工作方式与交付标准。每一次 turn 都会把这段文字放在对话最前面。">
+          <FormSection num="03" title="答复模式" desc="决定它先回答问题，还是为完成交付物多步执行。保存后对之后新建的会话生效。">
+            <div className="agent-option-grid reply-mode-grid" role="group" aria-label="答复模式">
+              {([
+                { key: 'execute' as const, title: '执行任务', desc: '适合编码、文件处理和需要多步工具的工作。保留任务清单与常规模型调用预算。' },
+                { key: 'consult' as const, title: '咨询答复', desc: '适合知识问答、分析与建议。先判断已有信息是否足够，只用必要工具核验；不提供任务清单，最多 5 个模型步骤（含自动收尾）；校验失败的重试另计。' },
+              ]).map(option => { const on = form.responseMode === option.key; return <button key={option.key} type="button" disabled={readOnly} aria-pressed={on} className={'agent-option reply-mode-option' + (on ? ' selected' : '')} onClick={() => set('responseMode', option.key)}><span className="agent-option-main"><b>{option.title}</b><span className="agent-option-desc">{option.desc}</span></span><span className={'agent-option-check' + (on ? ' on' : '')} aria-hidden="true">{on ? <Check size={12} /> : null}</span></button>; })}
+            </div>
+            <div className="inline-hint"><Info size={15} /> 只影响之后新建的会话，已有会话保留创建时的快照。咨询模式仍只使用上面启用的工具，不会新增权限；它减少不必要的核验，但不会把没有来源的内容变成事实。</div>
+          </FormSection>
+
+          <FormSection num="04" title="系统提示词" desc="它定义了 Agent 的角色、工作方式与交付标准。每一次 turn 都会把这段文字放在对话最前面。">
             <div className="prompt-wrap">
               <textarea className="textarea prompt-area" value={form.system} disabled={readOnly} onChange={e => set('system', e.target.value)} placeholder={'你是一位可靠的云端工程师。先理解目标，再制定简洁的计划。\n所有工作都在 /data 中完成；修改文件前先阅读相关内容。\n完成任务后，用中文总结结果与验证方式。'} spellCheck={false} />
               <div className="prompt-foot"><span>支持 Markdown 与普通文本 · 最多 100,000 字符</span><span>{form.system.length.toLocaleString('zh-CN')} 字符</span></div>
@@ -237,14 +251,14 @@ export default function AgentEditorPage() {
             </div>
           </FormSection>
 
-          <FormSection num="04" title="工具权限" desc="开启的工具会提供给模型调用，并在隔离沙箱的 /data 中执行。默认允许全部六项。">
+          <FormSection num="05" title="工具权限" desc="开启的工具会提供给模型调用，并在隔离沙箱的 /data 中执行。默认允许全部六项。">
             <div className="tool-list">
               {TOOL_DEFS.map(t => { const on = form.enabledTools.includes(t.name); const Icon = t.icon; const last = on && form.enabledTools.length === 1; return <div className={'tool-row' + (on ? ' on' : '')} key={t.name}><span className="tool-ic"><Icon size={17} /></span><div className="tool-text"><b>{t.label} <code>{t.name}</code></b><small>{t.hint}</small></div><Switch checked={on} disabled={readOnly || last} label={t.label} onChange={() => toggleTool(t.name)} /></div>; })}
             </div>
             <div className="inline-hint"><ShieldCheck size={15} /> 工具的每次调用都会以 agent.tool_use / agent.tool_result 事件完整记录在会话事件流中。</div>
           </FormSection>
 
-          <FormSection num="05" title="技能绑定" desc="把可复用的工作方法附加到这个智能体。已禁用的技能不会生效。">
+          <FormSection num="06" title="技能绑定" desc="把可复用的工作方法附加到这个智能体。已禁用的技能不会生效。">
             {boot.skills.length === 0 ? <div className="inline-hint">还没有技能。到「技能」页面创建后就能在这里绑定。</div> : <div className="skill-bind-list">{boot.skills.map(sk => { const on = form.skills.includes(sk.id); return <div className={'tool-row skill-row' + (on ? ' on' : '')} key={sk.id}><span className="tool-ic"><Sparkles size={17} /></span><div className="tool-text"><b>{sk.name}{!sk.enabled ? <span className="mini-chip">已禁用</span> : null}</b><small>{sk.description || '未填写简介'}</small></div><Switch checked={on} disabled={readOnly} onChange={() => toggleSkill(sk.id)} label={sk.name} /></div>; })}</div>}
           </FormSection>
         </div>
@@ -252,7 +266,7 @@ export default function AgentEditorPage() {
         <aside className="editor-side" aria-label="智能体配置摘要">
           <Card className="side-panel">
             <div className="side-title"><Wrench size={16} /> 配置摘要</div>
-            <div className="summary-list"><div><span>版本</span><b>v{form.version || 1}</b></div><div><span>工具</span><b>{form.enabledTools.length} / {ALL_TOOLS.length}</b></div><div><span>技能</span><b>{form.skills.length}</b></div><div><span>模型</span><b className="ellipsis">{info?.name || form.model}</b></div></div>
+            <div className="summary-list"><div><span>版本</span><b>v{form.version || 1}</b></div><div><span>答复</span><b>{form.responseMode === 'consult' ? '咨询答复' : '执行任务'}</b></div><div><span>工具</span><b>{form.enabledTools.length} / {ALL_TOOLS.length}</b></div><div><span>技能</span><b>{form.skills.length}</b></div><div><span>模型</span><b className="ellipsis">{info?.name || form.model}</b></div></div>
             {form.updated_at ? <div className="side-updated">上次更新 {timeAgo(form.updated_at)}</div> : <div className="side-updated">尚未保存</div>}
           </Card>
           {!isNew ? <Card className="side-panel"><div className="side-title"><History size={16} /> 版本历史</div>

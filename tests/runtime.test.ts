@@ -219,6 +219,43 @@ try {
     const dir = workspaceDir(s.id); expect(!fs.existsSync(path.join(dir, 'todos.json')) && (!fs.existsSync(dir) || fs.readdirSync(dir).length === 0), 'planning leaves no hidden file or scheduler state in the workspace');
   });
 
+  await check('consultation mode can answer directly with no planning prompt and no mandatory tool use', async () => {
+    const s = makeSession('runtime consult direct'); const events: any[] = [];
+    const text = '从你已有的信息看，先讨论思路，不必为了这个问题再执行命令。';
+    const gw = new FakeGateway(() => ({ content: text, delta: text, credits: 0.04 })); await gw.start();
+    const outcome = await runSandboxRuntime({ sessionId: s.id, workspaceId: 'ws_local', turnId: 'turn_runtime_consult_direct', boundSkills: [], basePrompt: BASE, modelKey: MODEL_KEY, memories: [], history: [{ role: 'user', content: '这个方案我该怎么判断？先聊聊思路就好。' }], tools: planTools, maxSteps: 12, timeoutMs: 20000, budget: { cap: 100, spentBefore: 0 }, responseMode: 'consult', gateway: { url: gw.url, token: gw.token }, startedAt: new Date().toISOString(), signal: new AbortController().signal, onEvent: e => events.push(e) });
+    eq(gw.requests.length, 1, 'a consultation can finish on its first answer without a verification ritual');
+    const offered = (gw.requests[0].tools || []).map((t: any) => t.name);
+    expect(offered.includes('Bash') && offered.includes('Skill'), 'enabled tools and bound-skill mechanism remain available');
+    expect(!offered.includes('TodoWrite'), 'TodoWrite is not advertised in consultation mode');
+    const system = sysOf(gw.requests[0]);
+    expect(system.includes('## 咨询答复模式') && system.includes('不必为了显得严谨而调用工具'), 'answer-first posture is explicit');
+    expect(system.includes('最多 5 个模型步骤') && !system.includes('## 任务清单') && !system.includes('## 工具执行预算'), 'consultation contract states its own smaller bound without the execution-planning instructions');
+    eq(outcome.stop_reason, 'end_turn', 'direct consultation finishes normally'); eq(outcome.failure, undefined, 'no failure for a usable first answer');
+    eq(events.filter(e => e.type === 'model_result').length, 1, 'one normal canonical result'); eq(events.filter(e => e.type === 'tool_use').length, 0, 'no tool executes');
+    expect(events.some(e => e.type === 'model_delta' && e.text.includes(text)), 'direct answer streams to the user');
+    expect(sysOf(gw.requests[0]).startsWith(BASE), 'the user-configured role remains the first instruction');
+  });
+
+  await check('consultation mode caps tool-seeking at five steps and counts validation retries beyond them', async () => {
+    const s = makeSession('runtime consult cap'); const events: any[] = [];
+    const gw = new FakeGateway(index => ({ credits: 0.05, toolCalls: [call('consult_bash_' + index, 'Bash', { command: 'echo CONSULT_' + index + ' >> /data/consult.log; echo CONSULT_' + index })] })); await gw.start();
+    const outcome = await runSandboxRuntime({ sessionId: s.id, workspaceId: 'ws_local', turnId: 'turn_runtime_consult_cap', boundSkills: [], basePrompt: BASE, modelKey: MODEL_KEY, memories: [], history: [{ role: 'user', content: '再查几轮资料然后答复我。' }], tools: planTools, maxSteps: 12, timeoutMs: 30000, budget: { cap: 100, spentBefore: 0 }, responseMode: 'consult', gateway: { url: gw.url, token: gw.token }, startedAt: new Date().toISOString(), signal: new AbortController().signal, onEvent: e => events.push(e) });
+    eq(gw.requests.length, 7, 'four tool-enabled steps plus three tool-free closing attempts; validation retries are extra model calls');
+    for (const i of [0, 1, 2, 3]) { const names = (gw.requests[i].tools || []).map((t: any) => t.name); expect(names.includes('Bash') && names.includes('Read'), 'ordinary consult step still offers enabled tools'); expect(!names.includes('TodoWrite'), 'planning tool is absent from every ordinary consult request'); expect(sysOf(gw.requests[i]).includes('最多 5 个模型步骤') && sysOf(gw.requests[i]).includes('重试是额外模型调用') && !sysOf(gw.requests[i]).includes('## 任务清单'), 'same consult contract on step ' + i); }
+    for (const i of [4, 5, 6]) { eq('tools' in gw.requests[i], false, 'tool-free closing attempt ' + i); expect(sysOf(gw.requests[i]).includes('第 5/5 步') && sysOf(gw.requests[i]).includes('工具已停用'), 'every closing attempt reports the effective final step, not the original twelve'); }
+    expect(sysOf(gw.requests[5]).includes('上一次没有形成答复') && sysOf(gw.requests[6]).includes('上一次没有形成答复'), 'each closing retry carries its explicit corrective instruction');
+    eq(outcome.stop_reason, 'error', 'tool-seeking with an always-empty closing ends as an honest error after bounded retries'); eq(outcome.failure?.type, 'empty_final_answer', 'failure names the missing final answer');
+    const used = events.filter(e => e.type === 'tool_use'); eq(used.length, 4, 'only the four non-closing steps can execute tools; retries never offer tools'); eq(JSON.stringify(used.map(e => e.name)), JSON.stringify(['Bash', 'Bash', 'Bash', 'Bash']), 'only enabled Bash runs; the planning tool never exists in consult mode');
+    expect(events.every(e => !(e.type === 'tool_use' && e.name === 'TodoWrite')), 'no TodoWrite call or result is recorded');
+    eq(events.filter(e => e.type === 'model_start').length, 7, 'seven real provider requests are recorded, including the three failed closing attempts');
+    eq(events.filter(e => e.type === 'model_result').length, 4, 'closing unsolicited tool calls are discarded rather than persisted as results');
+    eq(events.filter(e => e.type === 'model_result').reduce((sum, e) => sum + e.result.credits, 0), 0.2, 'four priced ordinary calls remain successful usage');
+    eq(events.filter(e => e.type === 'model_failed').length, 3, 'all three empty closing attempts have structured failures, not blank successes');
+    expect(events.filter(e => e.type === 'model_failed').every(e => e.code === 'empty_final_answer' && e.retryable === true && e.step === 4), 'failed closing attempts remain distinguishable and retryable');
+    eq(fs.readFileSync(path.join(workspaceDir(s.id), 'consult.log'), 'utf8'), ['CONSULT_0','CONSULT_1','CONSULT_2','CONSULT_3',''].join('\n'), 'exactly four real Docker tool actions took place, in order');
+  });
+
 
   await check('last allowed model step is a tool-free closing answer grounded in completed tool results', async () => {
     const s = makeSession('runtime closing budget'); const events: any[] = [];
@@ -230,7 +267,7 @@ try {
     }); await gw.start();
     const outcome = await runSandboxRuntime({ sessionId: s.id, workspaceId: 'ws_local', turnId: 'turn_runtime_closing', boundSkills: [], basePrompt: BASE, modelKey: MODEL_KEY, memories: [], history: [{ role: 'user', content: '检查并汇报三条证据' }], tools, maxSteps: 4, timeoutMs: 25000, budget: { cap: 100, spentBefore: 0 }, gateway: { url: gw.url, token: gw.token }, startedAt: new Date().toISOString(), signal: new AbortController().signal, onEvent: e => events.push(e) });
     eq(gw.requests.length, 4, 'three tool-enabled model calls plus one closing model call, never a fifth');
-    for (const i of [0, 1, 2]) { expect(gw.requests[i].tools.some((t: any) => t.name === 'Bash'), 'ordinary step ' + i + ' keeps tools'); expect(sysOf(gw.requests[i]).includes('工具执行预算') && sysOf(gw.requests[i]).includes('最后一次系统会自动收尾'), 'early guidance explains the limit and reserve'); }
+    for (const i of [0, 1, 2]) { expect(gw.requests[i].tools.some((t: any) => t.name === 'Bash'), 'ordinary step ' + i + ' keeps tools'); expect(sysOf(gw.requests[i]).includes('工具执行预算') && sysOf(gw.requests[i]).includes('最后一个步骤系统会自动收尾'), 'early guidance explains the limit and reserve'); }
     eq('tools' in gw.requests[3], false, 'closing request omits tools instead of sending an empty tool list');
     expect(sysOf(gw.requests[3]).includes('本轮系统自动收尾') && sysOf(gw.requests[3]).includes('工具已停用') && sysOf(gw.requests[3]).includes('不要编造'), 'closing instruction asks for an honest answer from available evidence');
     eq(gw.requests[3].messages.at(-1).role, 'tool', 'closing request follows the last tool result without inventing another user message');
@@ -272,7 +309,7 @@ try {
     const gw = new FakeGateway(() => ({ content: text, delta: text, credits: 0.05 })); await gw.start();
     const outcome = await runSandboxRuntime({ sessionId: s.id, workspaceId: 'ws_local', turnId: 'turn_runtime_closing_single', boundSkills: [], basePrompt: BASE, modelKey: MODEL_KEY, memories: [], history: [{ role: 'user', content: '你确定吗？' }], tools, maxSteps: 1, timeoutMs: 20000, budget: { cap: 100, spentBefore: 0 }, gateway: { url: gw.url, token: gw.token }, startedAt: new Date().toISOString(), signal: new AbortController().signal, onEvent: e => events.push(e) });
     eq(gw.requests.length, 1, 'single allowed model call is made'); eq('tools' in gw.requests[0], false, 'no tools are offered when none can be executed');
-    expect(sysOf(gw.requests[0]).includes('第 1/1 次') && sysOf(gw.requests[0]).includes('工具已停用'), 'prompt states the true allowance and closure mode');
+    expect(sysOf(gw.requests[0]).includes('第 1/1 步') && sysOf(gw.requests[0]).includes('工具已停用'), 'prompt states the true allowance and closure mode');
     eq(outcome.stop_reason, 'max_turns', 'explicitly records the model-step bound'); expect(events.some(e => e.type === 'model_delta' && e.text.includes(text)), 'answer reaches the user'); eq(events.filter(e => e.type === 'tool_use').length, 0, 'no tool is invoked');
   });
 

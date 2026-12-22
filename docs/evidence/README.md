@@ -1,13 +1,15 @@
 # 证据目录
 
-本目录保存可复核的视觉与机器证据（**408 个原始文件：273 张 PNG、52 张 JPEG、83 份 JSON**；连同本说明共 409 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
+本目录保存可复核的视觉与机器证据（**415 个原始文件：279 张 PNG、52 张 JPEG、84 份 JSON**；连同本说明共 416 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
 
 - 逐张说明与嵌入： [证据图册](../verification/evidence-gallery.md)。
 - 续跑自动化：在仓库根执行 `pnpm verify`。真实模型的 live 验收会花模型额度，不放进无头合同测试，记录见验收报告。
 - axe 文件是浏览器内 axe-core 4.10.2 对当时路由的结果摘要；incomplete 不等于通过。
 - v2.2-03 是合成 5xx 的演示夹具，不是真实事故；v1.0-03/04 的排队与失败卡是真实过程记录。
 
-2026-12-22 的 **v4.37.0 答复完整性与恢复验收（当前）** 新增 **5 件原始证据 = 4 张 PNG + 1 份脱敏 JSON**。`v4.37.0-answer-integrity-live.json` 只含自有生产 QA 的汇总与两个隔离派生副本的聚合检查：普通真实模型答复成功；有界复现首次协议输出被撤回，单一重试后得到可读答复；对抗复现暴露失败尝试已撤回并正确计费，但重试输出超长截断、最终无答案，明确记作 `pass:false` 而不冒充修复成功。另有修复前真实全角尖括号漏检的负向记录（无原始正文）。Chrome159.0.8154.110 八态 **60/60**（自有生产 QA 成功/有界修复各两视口，隔离派生的旧泄漏/空答复各两视口），外部请求/控制台错误为零、无外层横溢；随后在隔离克隆点真实“继续整理” **11/11**，仅点击后一次 200 POST，产生可读答复且恢复卡消失，新增 .72 credits。每态 axe 无 violations 但各余一条 color-contrast incomplete（节点5/4/5/2/15/9/9/5），不当通过；仅归档四个自有生产 QA 截图，复制真实会话的截图不提交。详见 [ADR-0061](../decisions/0061-answer-integrity.md)、[答复完整性架构](../architecture/final-answer-integrity.md)与[验收报告](../verification/acceptance-report.md)。
+2026-12-22 的 **v4.38.0 显式答复模式验收（当前）** 新增 **7 件原始证据 = 6 张 PNG + 1 份脱敏 JSON**。`v4.38.0-consultation-mode-live.json` 汇总真实 Docker/OpenCode Go DeepSeek-V4.1-Flash 的自有 QA：咨询被告知首次低预算露营的三大必备与一条安全提醒，1 模型请求、0 工具、0 Todo、1 条 354 字符答复、end_turn、快照 .03 credits；显式执行对照最初因 JS 引号错误 Bash 失败，模型如实说明（快照 .07，不算成功），修正追问成功 1 Bash/2 请求/.06，累计 .13。六张自有 QA 截图覆盖咨询/执行会话及模式设置桌面/手机；Chrome159 两视口与编辑器保存往返 45/45，保存 execute→v6、consult→v7 保留模板元数据。九态 axe violations 空但各余一条 color-contrast incomplete（5/1/9/5/7/5/7/8/7），不当通过；走查实际发现并修复 Markdown fenced code 横滚手机不可键盘聚焦，ArrowRight 使 scrollLeft 0→40。仅代表模型和自有夹具，不提交原始正文/cookie。详见 [ADR-0062](../decisions/0062-response-modes.md)、[答复模式架构](../architecture/response-modes.md)与[验收报告](../verification/acceptance-report.md)。
+
+2026-12-22 的 **v4.37.0 答复完整性与恢复验收（历史）** 新增 **5 件原始证据 = 4 张 PNG + 1 份脱敏 JSON**。`v4.37.0-answer-integrity-live.json` 只含自有生产 QA 的汇总与两个隔离派生副本的聚合检查：普通真实模型答复成功；有界复现首次协议输出被撤回，单一重试后得到可读答复；对抗复现暴露失败尝试已撤回并正确计费，但重试输出超长截断、最终无答案，明确记作 `pass:false` 而不冒充修复成功。另有修复前真实全角尖括号漏检的负向记录（无原始正文）。Chrome159.0.8154.110 八态 **60/60**（自有生产 QA 成功/有界修复各两视口，隔离派生的旧泄漏/空答复各两视口），外部请求/控制台错误为零、无外层横溢；随后在隔离克隆点真实“继续整理” **11/11**，仅点击后一次 200 POST，产生可读答复且恢复卡消失，新增 .72 credits。每态 axe 无 violations 但各余一条 color-contrast incomplete（节点5/4/5/2/15/9/9/5），不当通过；仅归档四个自有生产 QA 截图，复制真实会话的截图不提交。详见 [ADR-0061](../decisions/0061-answer-integrity.md)、[答复完整性架构](../architecture/final-answer-integrity.md)与[验收报告](../verification/acceptance-report.md)。
 
 2026-12-22 的 **v4.33.0 恢复点预览与完整旧版下载验收（历史）** 新增 **16 件原始证据 = 15 张 PNG + 1 份脱敏 JSON**。`v4.33.0-recovery-preview-live.json` 来自隔离临时数据/随机端口的真实 Chrome159 对认证本机服务走查 1440×900 / 390×844：**53/53 checks**，自建 5 条恢复点（写回、上传覆盖、空文件、二进制、>128 KiB 单行文本），校验预览元数据与完整旧版 SHA-256/字节、预览/重试/键盘滚动、二进制/空文件说明、暂停下载时嵌套确认守卫、手机两列≥44px、焦点返回、不丢草稿和快照前后一致；未调模型。13 个 axe 状态 violations 空，其中 6 个各余 1 条 color-contrast incomplete（7 个干净），未人工排除、**不当通过**。15 PNG `v4.33.0-recovery-preview-*.png` 与脱敏 JSON 只含自有测试夹具，无生产令牌/会话。详见 [ADR-0057](../decisions/0057-recovery-point-preview.md)、[架构](../architecture/recovery-preview.md)与[验收报告](../verification/acceptance-report.md)。
 

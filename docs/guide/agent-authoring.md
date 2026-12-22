@@ -1,8 +1,10 @@
 # Agent 编写指南：从模型选择到可回滚的版本
 
-> YangCloud v4.3.0 · 2026-12-20 · 本文说明如何为单机版 Agent 选择真实可用的模型、写系统提示、限制六种内置工具、绑定 Skill 与记忆，并用版本号安全迭代。字段全集见 [Cloud API：Agents](../reference/api-agents.md)；错误信封见 [API 错误与排障](../reference/api-errors.md)。版本与部署概览见 [README](../README.md)。
+> YangCloud v4.38.0 · 2026-12-22 · 本文说明如何为单机版 Agent 选择真实可用的模型、写系统提示、限制六种内置工具、绑定 Skill 与记忆，并用版本号安全迭代。字段全集见 [Cloud API：Agents](../reference/api-agents.md)；错误信封见 [API 错误与排障](../reference/api-errors.md)。版本与部署概览见 [README](../README.md)。
 
 本文的对象是“一个 Agent 配置”，不是某个模型供应商的提示词教程。下面每条约束都来自本版本的源码；没有写到的能力不要按其他产品的经验推断。示例使用 `$BASE`、`$API_KEY` 占位，请不要把真实密钥写进命令历史、Issue 或文档。
+
+> **答复模式（v4.38.0）**：可以在编辑器中为 Agent 保存「执行任务」或「咨询答复」，API 对应既有 `metadata.response_mode`（精确 `consult` 或 `execute`；缺省/未知回退 execute）。咨询更接近先回答问题：不给 TodoWrite、逻辑模型步骤最多 5 个（含自动收尾），提醒只在确有价值时用工具；它仍保留启用的执行工具，不是硬禁用，重试可让实际请求超过 5，已有会话不热改。写提示词时据此选择：需要交付物/改文件用执行任务；问答与判断可选咨询答复。详见[答复模式架构](../architecture/response-modes.md)、[ADR-0062](../decisions/0062-response-modes.md)与[Agents API §7.9](../reference/api-agents.md)。
 
 ## 1. Agent 是什么、不是什么
 

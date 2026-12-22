@@ -1,6 +1,6 @@
 # Agents 参考
 
-> 基线 v4.2.0；v4.16.0 增补版本恢复 §7.6；v4.17.0 增补可逆归档 §7.7；v4.18.0 增补从当前配置复制 §7.8 · 2026-12-21 · 本页说明 Cloud API 中 Agent 的创建、查询、更新、归档、版本快照、模型/工具/技能绑定，以及哪些配置会真正进入运行时。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [模型目录与选择](#4-模型选择与模型目录) · [Sessions](./api-sessions.md) · [Agent 编写指南](../guide/agent-authoring.md)。
+> 基线 v4.2.0；v4.16.0 版本恢复 §7.6；v4.17.0 可逆归档 §7.7；v4.18.0 复制 §7.8；v4.38.0 答复模式 §7.9 · 2026-12-22 · 本页说明 Cloud API 中 Agent 的创建、查询、更新、归档、版本快照、模型/工具/技能绑定，以及哪些配置会真正进入运行时。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [模型目录与选择](#4-模型选择与模型目录) · [Sessions](./api-sessions.md) · [Agent 编写指南](../guide/agent-authoring.md)。
 
 Agent 是一份可复用的工作区级配置：名称、系统提示词、模型与可选 effort/context window、工具配置、技能绑定、元数据等。它本身不会主动运行；只有在创建 Session 时冻结一份快照，由该 Session 的 turn 执行。路由实现见 `server/src/routes/cloud/agents.ts`，序列化见 `server/src/serialize.ts`，模型解析见 `server/src/services/agent-service.ts`。示例中的 ID、名称与说明均为占位。
 
@@ -468,6 +468,21 @@ curl -s -X POST -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/agents/$
 curl -s -X POST -H "Authorization: Bearer $API_KEY" -H 'Content-Type: application/json' \
   -d '{"name":"策略研究副本"}' "$BASE/api/v1/cloud/agents/$AGENT_ID/duplicate"
 ```
+
+### 7.9 Agent 答复模式：既有 `metadata.response_mode`（v4.38.0）
+
+本版没有新增名为 `response_mode` 的顶层字段、专用子资源或配置端点；模式保存在已有任意对象 `metadata` 的一个可选键内。创建、更新、读取、版本快照/恢复与复制均无需换接口，且仍保留其他 metadata 键（如模板来源）。`metadata` 整体仍须是对象；模式值本身不会在保存时拒绝未知字符串，运行时只认精确的 `"consult"`。
+
+| `metadata.response_mode` | 含义 | 生效边界 |
+|---|---|---|
+| 缺省、其他字符串、其他类型 | `execute`，原「执行任务」行为 | 默认与历史配置兼容；未知值安全回退，不应写入非字符串期望值 |
+| `"consult"` | 「咨询答复」：优先回答当前问题，必要时才用工具 | 只对之后用该 Agent 配置创建的会话；已存在会话的快照、运行中 turn 都不热改 |
+
+咨询模式的实现契约：Runtime 不向模型提供 TodoWrite；把该 turn 的逻辑步骤上界设为 `min(maxSteps, 5)`（原本更小保留，至少 1，仍包括最后一个无工具收尾步）。系统提示要求先基于现有信息作答、只在确有价值时核验、合并调用且避免重复/无关操作；它不是工具白名单，该 Agent `tools` 中启用的六种执行工具仍可使用，也不能保证模型每次判断都正确或一定更便宜。若最终答复被完整性校验拒收，同一步最多两次重试不推进逻辑步骤，但仍是真实模型调用、可令请求数与费用超过 5 步口径，带 usage 的失败尝试照常记账。`YANGCLOUD_MAX_STEPS` 仍是总上限配置，无新环境项。
+
+编辑是普通更新（带当前 `version`，成功后产生下一版本）；例如创建或更新对象的 metadata 部分可以写 `{"metadata":{"response_mode":"consult"}}`，不要用局部 PATCH 语义想当然——更新是替换该 Agent 的配置，需保留不想丢的必填字段和 metadata 键。控制台保存会克隆已有 metadata 后仅设置该键；选择器为两张互斥卡。只改 Agent 不会自动切换现有会话的模式，要用更新后的 Agent 新建 Session；复制/恢复版本则按复制或恢复时得到的完整配置继续。不新增 agent Webhook 事件或错误码。
+
+结构化说明与真实对照见[答复模式架构](../architecture/response-modes.md)、[ADR-0062](../decisions/0062-response-modes.md)；模型差距与边界见[验收报告](../verification/acceptance-report.md)。
 
 ## 8. 错误与校验汇总
 

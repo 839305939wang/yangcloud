@@ -1,11 +1,25 @@
 
-# 验收报告：v4.37.0 最终答复完整性与恢复 + 更早历史记录
+# 验收报告：v4.38.0 答复模式 + 更早历史记录
 
-> **最新事实：2026-12-22（Asia/Shanghai）· YangCloud v4.37.0** · [文档中心](../README.md) · [ADR-0061](../decisions/0061-answer-integrity.md) · [最终答复完整性架构](../architecture/final-answer-integrity.md) · [脱敏实测 JSON](../evidence/v4.37.0-answer-integrity-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.37.0 修复：模型内部工具协议不再被当最终答复，失败尝试据实记账，旧消息与失败态可诚实恢复。此前 v4.36.0 及更早版本作为历史保留，最新现状以本顶部与文档中心为准。
+> **最新事实：2026-12-22（Asia/Shanghai）· YangCloud v4.38.0** · [文档中心](../README.md) · [ADR-0062](../decisions/0062-response-modes.md) · [答复模式架构](../architecture/response-modes.md) · [脱敏实测 JSON](../evidence/v4.38.0-consultation-mode-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.38.0 的按 Agent 答复模式：咨询不默认工程式多步执行，执行能力与既有默认兼容。v4.37.0 及更早记录作为历史保留，最新现状以本顶部与文档中心为准。
 
 > 历史事实（v4.35.0）：2026-12-22（Asia/Shanghai）· YangCloud **v4.35.0** · [文档中心](../README.md) · [ADR-0059](../decisions/0059-bounded-closing-answer.md) · [收尾架构](../architecture/bounded-closing-answer.md) · [证据 JSON](../evidence/v4.35.0-bounded-closing-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.35.0 步数上限前无工具收尾；v4.34.0 TodoWrite 及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.37.0 最终答复完整性与恢复（当前）
+## 0. v4.38.0 显式答复模式：咨询不默认工程式执行（当前）
+
+**来自真实体验的问题。** 一个目标是足球知识咨询的 Agent 也会先列任务、反复调用工具以“证明认真”，让本可直接回答的问题等待更久、花更多 credits。这不是用户不会用工具：需要实时核验或真正改写文件时，工具是完成任务的必要能力；问题在默认只有工程执行姿态，没有让用户明确表达“先回答当前问题，必要时才核验”的地方。v4.37.0 已经减少无故事实或伪协议当作最终答复；本轮处理更前面的选择：不是每次咨询都值得多步工程。
+
+**决定与边界。** 每个 Agent 在既有 `metadata.response_mode` 保存 `execute` 或 `consult`，只有非数组对象上精确 `consult` 进入咨询，其余缺省/畸形保持默认 `execute`。编辑器第三节用两张互斥 `aria-pressed` 按钮显示模式，保存产生既有版本并保留其他 metadata；恢复/复制沿用快照。**已有会话不热改**，保存后新建会话才固定使用所选姿态。咨询时 Runtime 不给 TodoWrite，逻辑模型步骤上限为 `min(YANGCLOUD_MAX_STEPS 或请求值, 5)`，至少 1；提示模型先答当前问题、已有信息足够就不表演性验证、只做确有价值核验、不重复来源/整站爬取/无关写入/编造。六种执行工具及 Agent 的启用配置不强制改成白名单，因此不是硬禁工具、不是 NL 分类器、也不保证每次工具调用都合理或答案必对。执行模式沿用原 12 步默认、TodoWrite、提示与工具行为。来源见 [ADR-0062](../decisions/0062-response-modes.md) 与[答复模式架构](../architecture/response-modes.md)。
+
+**计费和安全没有另开路径。** 仍经每个会话 Docker Runtime、短期 Gateway 能力、既有安全检查与 RPC/事件格式。咨询不是免费档：一个逻辑“步骤”包含最后无工具收尾；答复完整性的同一步校验重试可另发真实模型请求，最多两次、仍按供应商 usage 记入失败 span 与账本，软预算也只调用前检查而可能超一格。取消、错误、不可用策略优先不变。无新数据库表/列、迁移、路由、持久事件、供应商/模型、依赖或 ENV；不新增自动路由、自动升降档或旧会话批量迁移。
+
+**真实模型给了相互对照的正反事实。** 自建生产 QA 会话用 OpenCode Go `deepseek-v4.1-flash`、真实 Docker：询问首次低预算一晚露营的三大必备品与一条安全提醒，咨询 Agent 完成 **1 次模型请求、0 工具、0 Todo 卡、1 条 354 字符可读答复**，`end_turn`，会话快照 **.03 credits**（不是对任意咨询都 0 工具或永远 1 次调用的承诺）。显式执行对照被要求用 Bash 计算；首个提示因 JS 引号写法错误，Bash 返回错误、模型诚实解释，不记作成功执行，该轮快照 .07；随后修正请求，**2 次模型请求、1 次成功 Bash、1 条 104 字符答复**，结果含 `V438_EXEC_OK 42`，该追问 span .03+.03=.06 credits，会话累计 .13（含之前失败控制），`end_turn`。脚本网关保存的自动明细、聚合数字和原始工具结果摘录见脱敏 JSON；仅代表一个模型，不是所有模型或质量问题结论。
+
+**自动门槛与真实浏览器。** 最终 `pnpm verify` exit 0：按既定口径 **303 项**（上版 298 + 答复模式纯函数 3 + 真实 Docker Runtime 2）、全合同/专项通过、**172 个 TS/TSX 模块 / 172 节点 / 0 环 / 0 分层违规**、Vite **1936 modules**，只余既有 chunk 大小提示。新增 Runtime 共 23 项用真实 Docker + 脚本网关：咨询直答无工具且无 TodoWrite、提示含咨询约束、请求 12 步仍限 5 步；持续寻求工具只执行 4 次普通调用，最后一个无工具步骤校验失败，同一步重试造成 **7 个实际模型请求**（不能营销成最多 5 次请求）。纯函数覆盖默认/畸形回退与 metadata 无关键保留。Chrome159.0.8154.110 自有生产 QA 六态与编辑保存往返 **45/45**（1440×900 / 390×844；咨询、执行会话、设置、编辑显示与保存重载）；真实浏览器将 initial v5 保存为 execute→v6、再 consult→v7，重载选择一致，模板等 metadata 保留，无文字截断/外层横溢/console/runtime/请求错误。
+
+**axe 发现并修复了另一个真实同类问题。** 九个 axe 状态 `violations=[]`，但每个仍有一条 `color-contrast` incomplete（节点 **5/1/9/5/7/5/7/8/7**），未清、**不当通过或 WCAG 认证**。走查在手机执行对照发现 fenced 代码块横向滚动无法用键盘到达（`scrollable-region-focusable`）：抽出共享 `MarkdownBody.tsx`，仅向渲染后的 `pre` 加 `tabIndex=0`、不透传语法树 node；规范消息与流式草稿共用。修复后真实 ArrowRight 令 scrollLeft 0→40，且无新横溢。自动明细、真实模型/Chrome 聚合、原始 axe 摘要及局限见[脱敏实测 JSON](../evidence/v4.38.0-consultation-mode-live.json) 与[证据图库](./evidence-gallery.md)：新增 **6 张 PNG + 1 JSON**，仅自有 QA 夹具，无原始正文/cookie。最终构建、校验与发布事实见本页文末/验证记录。
+
+## 0.1 v4.37.0 最终答复完整性与恢复（历史）
 
 **真实缺陷与责任。** 修复前，一个复制出来的真实用户会话把含 DSML 风格 `invoke/parameter` 标记的全角竖线协议文本当作唯一答复显示，系统还给的是 `end_turn` 普通结束；它并不因为“有字”就成为可读回答。本轮真实模型验收还查出只检查 ASCII 尖括号的规则会漏掉模型实际输出的全角标记：修复前窄规则把112字符原始协议写入持久 `agent.message`、计费 .06 credits，这条负例保留而不伪造成通过。另一个真实会话有工具证据却无最终答复。原有 v4.35 无工具收尾只验了非空，且增量正文先流向浏览器，是产品内容和结束方式的缺口，不把责任归给用户。设计取舍、放弃的方案和边界见 [ADR-0061](../decisions/0061-answer-integrity.md) 与[最终答复完整性架构](../architecture/final-answer-integrity.md)。
 

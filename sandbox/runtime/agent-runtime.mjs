@@ -9,6 +9,7 @@ import { spawn } from 'node:child_process';
 import crypto from 'node:crypto';
 
 const MAX_STEPS_DEFAULT = 12;
+const CONSULT_MAX_STEPS = 5;
 const CORE = new Set(['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep']);
 const TODO_CONTENT_MAX = 200;
 const TODO_ITEM_MAX = 20;
@@ -120,6 +121,9 @@ function mdBody(manifest) {
 function buildSystemPrompt(activated, budget = {}) {
   const parts = [];
   parts.push(String(config.basePrompt || '你是一名云端 AI 工程师。'));
+  if (budget.mode === 'consult') {
+    parts.push('\n## 咨询答复模式\n- 用户把本智能体设为咨询答复模式。目标是回答当前问题，不是把咨询变成工程作业或主动制作交付物；仍遵守上面角色设定中的事实、来源与表达要求。\n- 先判断对话、附件、长期记忆和已有工具结果是否已经足够。足够就直接给出答复，不必为了显得严谨而调用工具来证明已经查过。\n- 只有缺少决定结论的关键事实，而且工具能补足时才核验。优先少量、高信息量的调用，把能合并的检索、读取和计算放在一起；不要反复探测同一来源，也不要主动扩展为建模、模拟、抓取整站或执行与问题无关的写入。多数咨询不需要工具，或一轮必要核验即可完成。\n- 信息仍不足时，直接说明已确认什么、不确定什么以及原因；不要编造来源、数据或精确概率。不要用工具调用代替最终答复。\n- 本轮最多 ' + budget.maxSteps + ' 个模型步骤（含最后一次自动收尾；空答复或格式无效会有限重试，重试是额外模型调用）。此模式不提供 TodoWrite，也不要尝试创建任务清单。若问题确实需要更多证据，也必须在预算内依据已有信息如实收尾。');
+  }
   const skills = Array.isArray(config.boundSkills) ? config.boundSkills : [];
   if (skills.length) {
     parts.push('\n## 可用技能（按需激活）\n以下是已绑定技能的名称与用途，正文尚未加载。任务匹配时，先调用 Skill 工具并传入 name 激活对应技能，再按其中的流程操作；不要凭名称猜测步骤，也不要激活无关技能。\n' +
@@ -138,12 +142,12 @@ function buildSystemPrompt(activated, budget = {}) {
     parts.push('\n## 本次会话的用户图片附件\n以下文件已复制到沙箱工作区，可在需要时用 Read / Bash 检查；每项只列出路径与元数据，原始文件可在沙箱中读取；较早的图片可能因单次请求预算未随本次模型输入发送，以对话历史中的占位提示为准。\n' + config.attachments.map(a => '- ' + a.filename + '（' + a.mime_type + '，' + a.size_bytes + ' 字节）：' + a.path).join('\n'));
   }
   parts.push('\n## 运行环境\n- 你运行在独立的云沙箱内；Bash、文件读写和其他工具都在此容器中执行，不接触宿主文件系统。\n- 默认工作目录和工作区根目录是 /data；/workspace 是兼容旧调用的别名。工作区文件在沙箱命名卷中持久化，并在 turn 完成时同步回宿主镜像。\n- Environment 的 packages、setup_script 与 startup_script 由沙箱在首个工具前准备；startup_script 失败不会阻断本次任务，按上面的提示如实处理，不要重试启动脚本。\n- 已绑定技能以只读文件安装在 /opt/yangcloud/skills/<name>/；未激活技能的正文不在上下文中，Skill 工具会从这个安装目录按需读取。\n- 按 Agent 已启用的工具操作文件并验证结果。\n- 当前时间：' + (config.startedAt || new Date().toISOString()));
-  parts.push('\n## 任务清单\n- 提供 TodoWrite 工具用于规划和同步多步骤工作的进度。需要多个步骤或较长时间的任务，先创建简短、可验证的任务清单；任务推进时更新各项状态。简单的一次性请求不必使用。\n- 每次调用 TodoWrite 要传入完整的 todos 数组来替换之前的清单；每项包含 content 和 status（pending、in_progress 或 completed），任何时刻最多一项为 in_progress。不要用清单复述对话或添加无关待办。\n- 清单只用于向用户展示进度，不会强制执行步骤；结束时如实汇报已完成和仍未完成的事项。');
-  if (budget.maxSteps > 1) {
-    parts.push('\n## 工具执行预算\n- 本轮最多 ' + budget.maxSteps + ' 次模型调用。前 ' + (budget.maxSteps - 1) + ' 次可以按需使用工具；最后一次系统会自动收尾，不再提供工具，必须依据已有信息直接给用户答复。\n- 请在取得足够证据时及时结束，不要在多次调用中重复同样的尝试，也不要用工具调用代替给用户的最终答复。若证据仍不足，收尾时如实说明已确认什么、还有什么未确认，以及建议的下一步。');
+  if (budget.mode !== 'consult') parts.push('\n## 任务清单\n- 提供 TodoWrite 工具用于规划和同步多步骤工作的进度。需要多个步骤或较长时间的任务，先创建简短、可验证的任务清单；任务推进时更新各项状态。简单的一次性请求不必使用。\n- 每次调用 TodoWrite 要传入完整的 todos 数组来替换之前的清单；每项包含 content 和 status（pending、in_progress 或 completed），任何时刻最多一项为 in_progress。不要用清单复述对话或添加无关待办。\n- 清单只用于向用户展示进度，不会强制执行步骤；结束时如实汇报已完成和仍未完成的事项。');
+  if (budget.maxSteps > 1 && budget.mode !== 'consult') {
+    parts.push('\n## 工具执行预算\n- 本轮最多 ' + budget.maxSteps + ' 个模型步骤（失败后的同一步重试是额外模型调用，不计入步骤数）。前 ' + (budget.maxSteps - 1) + ' 个步骤可以按需使用工具；最后一个步骤系统会自动收尾，不再提供工具，必须依据已有信息直接给用户答复。\n- 请在取得足够证据时及时结束，不要在多次调用中重复同样的尝试，也不要用工具调用代替给用户的最终答复。若证据仍不足，收尾时如实说明已确认什么、还有什么未确认，以及建议的下一步。');
   }
   if (budget.closing) {
-    parts.push('\n## 本轮系统自动收尾（不是新的用户请求）\n- 这是本轮最后一次模型调用（第 ' + (budget.step + 1) + '/' + budget.maxSteps + ' 次），从这里开始工具已停用，不能执行命令、读写文件或调用其他工具。\n- 请仅根据对话和已经取得的工具结果，用用户使用的语言，直接提交当前可用的答复。先给结论或最有用的发现，再注明依据、时间范围、尚未核实或未完成的部分。\n- 不要编造未看到的资料或假装执行了操作，不要只重复“我会继续检查”或描述下一步计划而把答案留空。即使信息不完整，也要尽量整理出已确认的内容，并说明可继续补充什么。');
+    parts.push('\n## 本轮系统自动收尾（不是新的用户请求）\n- 这是本轮最后一个模型步骤（第 ' + (budget.step + 1) + '/' + budget.maxSteps + ' 步），从这里开始工具已停用，不能执行命令、读写文件或调用其他工具。\n- 请仅根据对话和已经取得的工具结果，用用户使用的语言，直接提交当前可用的答复。先给结论或最有用的发现，再注明依据、时间范围、尚未核实或未完成的部分。\n- 不要编造未看到的资料或假装执行了操作，不要只重复“我会继续检查”或描述下一步计划而把答案留空。即使信息不完整，也要尽量整理出已确认的内容，并说明可继续补充什么。');
   }
   return parts.join('\n');
 }
@@ -496,10 +500,13 @@ async function executeToolCall(call, defs, activated, timeoutMs) {
 
 async function runTurn(init) {
   const signal = turnAbort.signal;
+  const responseMode = init.responseMode === 'consult' ? 'consult' : 'execute';
   const defs = new Map((Array.isArray(init.tools) ? init.tools : []).map(t => [t.name, t]));
+  if (responseMode === 'consult') defs.delete('TodoWrite');
   const activated = new Map();
   const messages = Array.isArray(init.history) ? init.history.slice() : [];
-  const maxSteps = Math.max(1, Number(init.maxSteps) || MAX_STEPS_DEFAULT);
+  const requestedSteps = Math.max(1, Number(init.maxSteps) || MAX_STEPS_DEFAULT);
+  const maxSteps = responseMode === 'consult' ? Math.min(requestedSteps, CONSULT_MAX_STEPS) : requestedSteps;
   const completedSteps = Math.max(0, Math.floor(Number(init.completedSteps) || 0));
   if (completedSteps > 0) {
     // A recovered turn already contains its successful assistant/tool rounds in history. Rebuild
@@ -534,7 +541,7 @@ async function runTurn(init) {
       if (signal.aborted) return { stop_reason: 'cancelled' };
       emit({ type: 'model_start', step, attempt: retry });
       try {
-        const system = buildSystemPrompt(activated, { maxSteps, step, closing }) + (repairNote ? '\n\n' + repairNote : '');
+        const system = buildSystemPrompt(activated, { maxSteps, step, closing, mode: responseMode }) + (repairNote ? '\n\n' + repairNote : '');
         const sys = { role: 'system', content: system };
         const body = closing
           ? { model: init.model?.key, messages: [sys, ...messages] }

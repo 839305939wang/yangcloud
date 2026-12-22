@@ -1,5 +1,4 @@
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
+import MarkdownBody from './MarkdownBody';
 import { AlertCircle } from 'lucide-react';
 import type { ApiEvent, Session } from '../../types';
 import { AgentGlyph, cx } from '../../components';
@@ -52,7 +51,7 @@ export default function ChatEventItem({ ev, session, rescheduleActive = false }:
                         <div className="chat-avatar assistant-avatar"><AgentGlyph icon={session._ui?.icon || session.agent?.icon} color={session._ui?.color || session.agent?.color} size="sm" /></div>
                         <div className="chat-msg-main">
                           <div className="chat-meta"><span>{session.agent?.name || '智能体'}</span></div>
-                          <div className="chat-bubble agent-bubble markdown-body"><ReactMarkdown remarkPlugins={[remarkGfm]}>{text}</ReactMarkdown></div>
+                          <div className="chat-bubble agent-bubble markdown-body"><MarkdownBody>{text}</MarkdownBody></div>
                         </div>
                       </div>
                     );

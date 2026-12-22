@@ -26,6 +26,7 @@ export type RuntimeInitOptions = {
   boundSkills: ResolvedSkill[];
   basePrompt: string; modelKey: string; memories: string[];
   history: any[]; tools: any[]; maxSteps: number; timeoutMs: number;
+  /** Consultation = answer-first instructions, no planning tool, at most five calls. */ responseMode?: 'execute' | 'consult';
   /** Completed assistant-tool rounds restored from a crash checkpoint. */ completedSteps?: number;
   /** The turn was recovered after a host crash. Publish the live named volume to the canonical host mirror before any further writes. */ recoverWorkspace?: boolean;
   budget?: { cap: number; spentBefore: number };
@@ -204,7 +205,7 @@ async function executeSandboxRuntime(opts: RuntimeInitOptions): Promise<RuntimeO
         type: 'init', workspace: '/data', skillsDir: SKILLS_DIR, environmentNotices: prepared.notices,
         basePrompt: opts.basePrompt, model: { key: opts.modelKey }, memories: opts.memories,
         boundSkills: boundSkills.map(s => ({ skill_id: s.skill_id, version: s.version, name: s.name, description: s.description, directory: s.directory })),
-        history: opts.history, attachments: opts.attachments || [], tools: opts.tools, maxSteps: opts.maxSteps, timeoutMs: opts.timeoutMs, completedSteps: Math.max(0, Math.floor(Number(opts.completedSteps) || 0)),
+        responseMode: opts.responseMode === 'consult' ? 'consult' : 'execute', history: opts.history, attachments: opts.attachments || [], tools: opts.tools, maxSteps: opts.maxSteps, timeoutMs: opts.timeoutMs, completedSteps: Math.max(0, Math.floor(Number(opts.completedSteps) || 0)),
         budget: opts.budget, gateway: opts.gateway, startedAt: opts.startedAt,
       };
       const child = spawn('docker', ['exec', '-i', '--user', '0:0', '-w', '/data', '-e', 'YANGCLOUD_RUNTIME_TOKEN=' + runtimeToken,

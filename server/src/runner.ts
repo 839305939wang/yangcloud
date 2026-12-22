@@ -10,6 +10,7 @@ import { skillBody } from './skill-package.ts';
 import { issueModelCapability, revokeModelCapability } from './model-gateway.ts';
 import { runSandboxRuntime, type RuntimeOutcome, type RuntimeStopReason } from './runtime-supervisor.ts';
 import { planTurnRecovery } from './turn-checkpoint.ts';
+import { responseModeFromMetadata } from './agent-response-mode.ts';
 import { waitForTasksWithGrace } from './shutdown-grace.ts';
 import { ConcurrencyGate, parseConcurrencyLimit } from './concurrency-gate.ts';
 import { getAttachment, attachmentBytes, materializeAttachments, MAX_IMAGES_PER_MESSAGE, MAX_TOTAL_IMAGE_BYTES } from './attachments.ts';
@@ -294,7 +295,9 @@ async function runTurn(turn: any): Promise<void> {
   const agent = parseJson(session.agent_snapshot, null) || get<any>('SELECT * FROM agents WHERE id = ? AND workspace_id = ?', session.agent_id, session.workspace_id) || {};
   const info = getModelInfo(session.model || agent.model || '');
   const boundSkills = boundSkillsFromSnapshot(session.workspace_id, agent);
-  const defs: ToolDefinition[] = [...TOOL_DEFINITIONS.filter(d => enabledToolNames(agent).includes(d.name)), PLAN_TOOL_DEFINITION];
+  const responseMode = responseModeFromMetadata(typeof agent.metadata === 'string' ? parseJson(agent.metadata, {}) : agent.metadata);
+  const defs: ToolDefinition[] = TOOL_DEFINITIONS.filter(d => enabledToolNames(agent).includes(d.name));
+  if (responseMode !== 'consult') defs.push(PLAN_TOOL_DEFINITION);
   if (boundSkills.length) defs.push(SKILL_TOOL_DEFINITION);
   const envRow = get<any>('SELECT timeout_s, network FROM environments WHERE id = ? AND workspace_id = ?', session.environment_id, session.workspace_id);
   const timeoutMs = Math.max(20000, Math.min(300000, Number(envRow?.timeout_s || 120) * 1000));
@@ -326,6 +329,7 @@ async function runTurn(turn: any): Promise<void> {
       };
       const outcome: RuntimeOutcome = await runSandboxRuntime({
         sessionId: session.id, workspaceId: session.workspace_id, turnId: turn.id, boundSkills, basePrompt: String(agent.system_prompt || agent.system || '你是一名云端 AI 工程师。'),
+        responseMode,
         modelKey: info.model_key, memories: memoryLines(session), history: loadChat(session.id, session.workspace_id), tools: defs, maxSteps, timeoutMs,
         attachments: materializeAttachments(session.workspace_id, workspaceDir(session.id), all<any>("SELECT id, content_parts FROM chat_messages WHERE session_id = ? AND role = 'user' AND content_parts IS NOT NULL ORDER BY id ASC", session.id)),
         budget: Number.isFinite(capRaw) ? { cap: capRaw, spentBefore: Number(sNow?.model_credits || 0) } : undefined,

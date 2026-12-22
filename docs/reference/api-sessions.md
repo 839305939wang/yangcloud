@@ -4,7 +4,9 @@
 
 Session 是对话与执行的历史容器：它绑定一枚冻结的 Agent 快照、一个 Environment、可选的记忆库和预算。用户消息不是直接打到 Session 上的孤立接口，而是以事件写入（`POST /sessions/:id/events`），由后台 Runner 在每会话 Docker 沙箱中执行成 turn。本页只描述 Session 资源本身；事件的输入、历史分页、SSE 与运行时错误细节见 [事件与流式](./api-events-and-streaming.md)。实现见 `server/src/routes/cloud/sessions.ts`、`server/src/services/session-service.ts`、`server/src/serialize.ts` 与 `server/src/runner.ts`。
 
-**v4.37.0 增量（当前）**：调用上界与 REST 形状不变，最终答复新增完整性闸门。普通步/无工具收尾的已知工具协议伪文本或不合格空正文不会成为持久成功 `agent.message`：同一步最多两次退避重试，带 `usage` 的失败尝试照常计费并写失败 span；耗尽以 `session.error` 的 `malformed_final_answer` 或 `empty_final_answer`、`stop_reason:error` 结束。临时 SSE `event_delta.delta.type="content_retract"` 撤销可疑草稿，不新增事件或数据库字段。详见[最终答复完整性架构](../architecture/final-answer-integrity.md)与 [ADR-0061](../decisions/0061-answer-integrity.md)。
+**v4.38.0 增量（当前）**：无新增 REST 字段、查询参数、状态或持久事件。会话冻结的 Agent 配置若在既有 `metadata.response_mode` 中带精确 `"consult"`，该会话之后每个 turn 在 Runtime 按咨询答复执行（不提供 TodoWrite，逻辑步骤最多 5 个含收尾；仍可用启用工具，提示不是硬禁）；缺省/未知保持执行。实际请求可因完整性校验重试超过 5 并按实际 usage 计费，预算/用量字段口径不变。已有会话不因之后改 Agent 配置或版本而变。详见 [Agents §7.9](./api-agents.md#79-agent-答复模式既有-metadataresponse_mode-v4380)与[答复模式架构](../architecture/response-modes.md)。
+
+**v4.37.0 增量（历史）**：调用上界与 REST 形状不变，最终答复新增完整性闸门。普通步/无工具收尾的已知工具协议伪文本或不合格空正文不会成为持久成功 `agent.message`：同一步最多两次退避重试，带 `usage` 的失败尝试照常计费并写失败 span；耗尽以 `session.error` 的 `malformed_final_answer` 或 `empty_final_answer`、`stop_reason:error` 结束。临时 SSE `event_delta.delta.type="content_retract"` 撤销可疑草稿，不新增事件或数据库字段。详见[最终答复完整性架构](../architecture/final-answer-integrity.md)与 [ADR-0061](../decisions/0061-answer-integrity.md)。
 
 ## 1. 最短生命周期
 

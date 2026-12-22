@@ -1,9 +1,25 @@
 
-# 验收报告：v4.34.0 TodoWrite 规划与可见任务清单 + v4.33.0 及更早历史记录
+# 验收报告：v4.35.0 步数上限前的无工具收尾答复 + v4.34.0 及更早历史记录
 
-> 最新事实：2026-12-22（Asia/Shanghai）· YangCloud **v4.34.0** · [文档中心](../README.md) · [ADR-0058](../decisions/0058-todo-planning.md) · [TodoWrite 架构](../architecture/todo-planning.md) · [证据 JSON](../evidence/v4.34.0-todo-write-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.34.0 TodoWrite 规划工具与可见任务清单；v4.33.0 的恢复点预览/下载、v4.32.0 及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
+> 最新事实：2026-12-22（Asia/Shanghai）· YangCloud **v4.35.0** · [文档中心](../README.md) · [ADR-0059](../decisions/0059-bounded-closing-answer.md) · [收尾架构](../architecture/bounded-closing-answer.md) · [证据 JSON](../evidence/v4.35.0-bounded-closing-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.35.0 步数上限前无工具收尾；v4.34.0 TodoWrite 及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.34.0 TodoWrite 规划工具与可见任务清单（当前）
+## 0. v4.35.0 步数上限前的无工具收尾答复（当前）
+
+**真实缺陷与责任。** 用户指出的 `sess_a3bf7dca87ce8ba4493c6743` 是实打实的产品失败。只读核查当时数据库：两轮、24 次模型请求、29 次 Bash 调用、20 条思考、237,724 input / 9,572 output tokens、约 2 分钟、**4.46 credits**，持久 `agent.message` **0 条**。第一轮在真实官网与公开数据源反复探索，原本已接近赛程；最后一格仍返回工具调用，Runtime 执行工具后直接以 `max_turns` 成功结束，从不安排综合答复。第二轮用户问“本轮结束 · 达到最大轮数 是什么意思？”模型又把预算用于探索，仍然零正文。上限本身必要，但把已经带给模型的结果留成一条不可读的工具轨迹、还显示成正常结束，是设计缺口；不能把责任推给用户或模型。原始会话、文件和历史未被修改。
+
+**决定与代价。** [ADR-0059](../decisions/0059-bounded-closing-answer.md) 与[收尾架构](../architecture/bounded-closing-answer.md)说明：`YANGCLOUD_MAX_STEPS` 默认 12 现在至多 12 次模型调用（既有的网络错误退避重试另计），前 11 次可带工具，**最后一次不发送 `tools`**，系统消息明确要求只据已有上下文给结论/最有用的发现、来源与未确认项，不编造未发生的操作。`maxSteps=1` 直接收尾；旧已耗尽检查点钳到最后一格，完整工具结果保留不重放。供应商在收尾仍返回的 `tool_calls` 被忽略且不执行。收尾是正常计费模型调用，非空正文经既有 `model_result` → `agent.message` → usage 账本写入；成功结束原因仍 `max_turns`（若 finish_reason 为 length 则 `max_tokens`）。去空白为空的正文不成功：发可重试 `model_failed`（`empty_final_answer`），用既有退避/恢复至多再试两次；仍空则 `stop_reason:error` 与明确 `session.error`，保留工具记录，不当成任务完成。
+
+**界面如实呈现。** `max_turns` 文案从“达到最大轮数”改为“**模型调用步数已达上限**”，idle 分隔说明“可发送‘继续’开启新一轮”；成功答复仍在分隔之前，空收尾显示错误而非完成。无新页面、路由、事件类型、数据库表/列、ENV、依赖或迁移；旧空白会话不回写、不补造答案。手动继续开启新 turn，仍受同一预算约束并照常计费；不自动后台续跑。
+
+**自动验证。** `tests/runtime.test.ts` 新增 3 项真实 Docker/脚本化网关用例（19 项通过）：前几步可带工具、最后一步无 `tools`、在真实工具结果上收尾、擅自调用不执行不落盘；空正文有界重试后显式失败、无空白成功与额外工具；`maxSteps=1` 不浪费一格探索。`tests/todo-plan.test.ts` 4 项等既有回归继续通过。最终 `pnpm verify` exit 0：严格 TypeScript、Contract 30、Skill 9、Runtime 19、Architecture 7 及各专项通过；按 v4.34 的 279 项口径加 3 为 **282 项**（不把不同套件的辅助计数混作独立场景数），**164 TS/TSX 模块、164 节点、0 环、0 分层违规**，Vite **1929 modules**；`index-CrASlMt8.css` 288.95 kB / gzip 56.33，`index-DjuXLFhM.js` 1026.44 kB / gzip 304.63，`TerminalPanel-Cs58rt03.js` 344.46 kB / gzip 88.82，只有既有大 chunk 提示。
+
+**真实模型与浏览器验收。** 生产 v4.35.0 上建立隔离的自建 QA Agent/会话，用真实 OpenCode Go `deepseek-v4.1-flash`、实际 Docker Runtime 与支持配置 `YANGCLOUD_MAX_STEPS=4`。真实网页提交三步任务、模型自主按序只调用各一次工具：Bash 写 `/workspace/closing-a.txt`、Read 读回 `ALPHA-BETA-435`、Write 生成 `/workspace/closing-b.txt`；前三次完成，无临时伪造答复。第 4 次保留收尾返回中文结果：两个文件已写，第一份 Read 为原值，第二份写回 15 bytes、如实注明尚未再次读回。控制台文件 API 证明两个文件均 15B、内容 `ALPHA-BETA-435\n`、SHA-256 相同。会话 `idle`、`stop_reason.type=max_turns`、19 事件（4 request_start/4 end、3 tool_use/3 result、1 agent.message、1 usage、无 error）；4 次请求用量分别 .06/.01/.06/.05，**总 .18 credits**、6,368 input/401 output、13 秒活跃。验收后**生产恢复默认 12**。
+
+**两视口与证据。** Chrome159.0.8154.110 在 1440×900 / 390×844 实际走查生产：运行中截图只显示已完成的工具路径无最终答案；结束时三工具、回答、新文案和费用均可见，手机答复与分隔无外层横溢。生产 Chrome 11 个 axe 分析（初始/运行中/最终×两视口及附带状态）`violations=[]`；最终态桌面/手机各余一条 `color-contrast` incomplete（3/1 节点），**未清除、不当通过或 WCAG 认证**。归档 [脱敏 JSON](../evidence/v4.35.0-bounded-closing-live.json)（21 项派生检查通过）与 [3 张 PNG](../verification/evidence-gallery.md)：1440 运行中、1440 最终、390 最终；原始生产会话只留聚合，未泄露凭据或完整会话。
+
+**边界。** 收尾结构门槛不是答案质量或任务已完成的保证；模型仍可能写错、写偏或忽略指引，空正文才有显式失败。达到预算、取消、上游错误或其他终止原因仍按既有优先级，不以收尾绕过；收尾也正常计费且占一格，因此默认探索比之前少一次。证据限于一个代表模型、一个 Chrome 与两视口，不替代所有模型/辅助技术或完整内容评估。
+
+## 0. v4.34.0 TodoWrite 规划工具与可见任务清单（历史）
 
 长任务里，模型只在末条消息汇报会让用户看不到它准备如何推进、是否真的在前进。v4.34.0 给每个 turn 固定提供 `TodoWrite`：模型用一次工具调用提交**完整**任务清单，后续调用整表替换，以 `pending` → `in_progress` → `completed` 报告计划。会话页读取已有的 `agent.tool_use` 与成功 `agent.tool_result`，把最新有效清单投影成右侧任务进度与可展开的工具卡；不要求特殊模型标记，不新增计划表或调度器。契约和边界见 [ADR-0058](../decisions/0058-todo-planning.md) 与[任务清单架构](../architecture/todo-planning.md)。
 

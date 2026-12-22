@@ -191,7 +191,8 @@ curl -s -X POST -H "Authorization: Bearer $API_KEY" -H 'Content-Type: applicatio
 - 当 `activeTurn` 存在时：`POST /sessions/:id/events` 发送新的 `user.message` 默认返回 `409`（`busy_mode` 缺省 `reject`）；`cancel` 返回 `202` 并请求取消；归档/删除因 Session 非 `idle` 或存在活跃 turn 被拒（`409`）。
 - 若 Session 处于 `idle` 且没有活跃 turn，新的 `user.message` 原子地创建一个 `queued` turn、记录用户消息到聊天历史并调度 Runner（约 25 ms 后 `drain`）。响应中的 `data` 只包含持久事件对象；turn ID 不在响应体里公开返回（内部行是 `turn_…`，通常从后续事件/调试获得）。
 - 一个 turn 的结束原因（`RuntimeStopReason`）只能是：`end_turn`、`max_tokens`、`max_turns`、`budget_reached`、`cancelled`、`error`、`retries_exhausted`。终态映射：`cancelled`→turn `cancelled`；`error`/`retries_exhausted`→turn `failed`；其余→turn `completed`。用户取消若在 `end_turn`/`max_tokens`/`max_turns` 落点时被观察到，会被改记为 `cancelled`。
-- 一次 turn 中模型请求最大步数来自 `YANGCLOUD_MAX_STEPS`（默认 12）；达到步数上限且最后一步仍在调用工具时以 `max_turns` 结束。
+- 一次 turn 的模型调用上界来自 `YANGCLOUD_MAX_STEPS`（默认 12，非正/非有限回退 12；既有网络错误退避重试另计）：前 `maxSteps-1` 次可带工具，最后 1 次是宿主安排的无 `tools` 收尾；`maxSteps=1` 直接收尾，旧耗尽检查点钳到收尾格。收尾按正常计费调用产生 `agent.message`，空白则走有界重试与显式错误，详见 §4.3。
+  - 收尾要求只据已有证据给结论、依据与未确认项；非空答复成功时 `max_turns`（finish_reason 为 `length` 时先映射 `max_tokens`）可以带真实结尾内容，不再以“最后一步仍在调工具”为前提。供应商擅自给出的工具调用不执行、不持久化；空正文不空白成功。
 
 ### 4.3 `stop_reason.type`
 
@@ -199,10 +200,10 @@ curl -s -X POST -H "Authorization: Bearer $API_KEY" -H 'Content-Type: applicatio
 |---|---|
 | `end_turn` | 模型正常结束、没有待执行工具调用 |
 | `max_tokens` | 单次模型输出因长度被截断（`finish_reason === "length"`）；若截断发生在工具调用参数上，该调用按参数解析错误回给模型后结束 |
-| `max_turns` | 达到最大步数，或最后一步仍有待执行工具调用 |
+| `max_turns` | 达到本轮模型调用上界，系统保留的最后一次无工具收尾返回了非空答复（若输出长度截断则优先 `max_tokens`）；不再要求最后一步正在调工具 |
 | `budget_reached` | 预算上限检查命中：在下一步/新 turn 前 `model_credits >= max_credit_cost`，不再发起模型请求 |
 | `cancelled` | 收到取消（turn 的 `cancel_requested` 或中止信号）；运行中的工具会被终止 |
-| `error` | 本轮因非可重试模型错误、环境/网络/运行时失败等终止 |
+| `error` | 本轮因非可重试模型错误、环境/网络/运行时失败等终止；也包括空收尾经两次退避重试仍为空（`session.error` 明示 `empty_final_answer`） |
 | `retries_exhausted` | 模型请求失败经重试后仍失败，或错误为可重试类别；`session.error` 中通常伴随 `model_overloaded_error` |
 
 新 Session 的 `stop_reason` 为 `null`；每次 turn finalize 后原子更新为 `{"type": <stop>}`。归档后再结束的 turn 由于 `WHERE archived_at IS NULL` 不会覆盖 Session 行，但归档要求 Session 先处于 `idle`，故正常 API 流程不会看到“归档中还有活跃 turn”的新终态。

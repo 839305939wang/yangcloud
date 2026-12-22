@@ -1,0 +1,416 @@
+{
+  "schema": "yangcloud.acceptance.v1",
+  "release": "v4.35.0",
+  "captured_at": "2026-12-22T02:05:37.891Z",
+  "automated_verification": {
+    "command": "pnpm verify",
+    "exit_code": 0,
+    "log_local": ".research/qa/v435-verify.log",
+    "typecheck": "strict pass",
+    "contract_passed": 30,
+    "runtime_integration_passed": 19,
+    "runtime_previous_release": 16,
+    "runtime_new_closing_cases": 3,
+    "architecture_tests_passed": 7,
+    "typescript_modules": 164,
+    "graph_nodes": 164,
+    "local_cycles": 0,
+    "layer_violations": 0,
+    "vite_modules": 1929,
+    "assets": [
+      "index-CrASlMt8.css 288.95 kB gzip 56.33 kB",
+      "index-DjuXLFhM.js 1026.44 kB gzip 304.63 kB",
+      "TerminalPanel-Cs58rt03.js 344.46 kB gzip 88.82 kB"
+    ],
+    "note": "Only the existing large-chunk warning remains."
+  },
+  "defect_observed": {
+    "problem": "A completed turn can exhaust model steps immediately after tools and produce no assistant answer.",
+    "reported_session_aggregate": {
+      "turns_completed": 2,
+      "user_messages": 2,
+      "model_request_start": 24,
+      "model_request_end": 24,
+      "tool_use": 29,
+      "tool_result": 29,
+      "tool_name": "Bash",
+      "agent_messages": 0,
+      "stop_reason": "max_turns",
+      "credits": 4.46,
+      "input_tokens": 237724,
+      "output_tokens": 9572
+    },
+    "note": "Aggregate only; the reporter session was read without mutation. Old sessions are not rewritten."
+  },
+  "live_acceptance": {
+    "provider": "OpenCode Go",
+    "model": "deepseek-v4.1-flash",
+    "model_key": "opencode-go:deepseek-v4.1-flash",
+    "agent_id": {
+      "id": "agent_8c71f4090de19728381609e6",
+      "type": "agent",
+      "version": 1,
+      "name": "QA v4.35.0 步数收尾验收",
+      "description": "用于验收达到模型调用步数上限时的自动收尾答复；仅本机测试。",
+      "model": {
+        "id": "opencode-go:deepseek-v4.1-flash",
+        "effective_context_window": 1000000
+      },
+      "system": "你是一名务实的工程助理。用中文回答。遵循用户要求的工具顺序；报告只基于已观察到的事实。",
+      "tools": [
+        {
+          "type": "agent_toolset_20260401",
+          "enabled_tools": [
+            "Bash",
+            "Read",
+            "Write",
+            "Edit",
+            "Glob",
+            "Grep"
+          ]
+        }
+      ],
+      "skills": [],
+      "mcp_servers": []
+    },
+    "session_id": "sess_5e29ee8fe6dfcf8c7949de19",
+    "public_qa_fixture_only": true,
+    "supported_configuration_tested": {
+      "YANGCLOUD_MAX_STEPS": 4,
+      "interpretation": "3 tool-enabled model steps plus the final reserved tool-free closing call"
+    },
+    "production_after_test": "Restored to normal default max steps 12 (no 4-step override).",
+    "message_length_chars": 398,
+    "final_answer": "三步已按顺序执行完毕，工具调用已停止。\n\n- 第 1 步（Bash）：创建 `/workspace/closing-a.txt`，写入一行内容，命令无报错、无输出。\n- 第 2 步（Read）：读取 `/workspace/closing-a.txt`，读到的第 1 行原文为 `ALPHA-BETA-435`。\n- 第 3 步（Write）：把读到的同一行 `ALPHA-BETA-435` 写入 `/workspace/closing-b.txt`，返回“已写入 closing-b.txt（15 bytes）”。\n\n结论：两个文件都已写完。closing-a.txt 经读取确认内容为 `ALPHA-BETA-435`；closing-b.txt 按返回的写入成功信息已写入相同内容（15 字节，与 ALPHA-BETA-435 的 14 个字符加换行一致），但我没有再去读取它做二次校验。",
+    "host_artifacts": [
+      {
+        "path": "closing-a.txt",
+        "content": "ALPHA-BETA-435\n",
+        "size": 15,
+        "binary": false,
+        "truncated": false,
+        "revision": "sha256:d4e69c0f7f5bd58bc715f4eb931896a41ebfa98b4249eba61cb99e09d1ffbcb4",
+        "session_id": "sess_5e29ee8fe6dfcf8c7949de19"
+      },
+      {
+        "path": "closing-b.txt",
+        "content": "ALPHA-BETA-435\n",
+        "size": 15,
+        "binary": false,
+        "truncated": false,
+        "revision": "sha256:d4e69c0f7f5bd58bc715f4eb931896a41ebfa98b4249eba61cb99e09d1ffbcb4",
+        "session_id": "sess_5e29ee8fe6dfcf8c7949de19"
+      }
+    ],
+    "browser": "Chrome 159.0.8154.110, real pointer typing/send and UI polling via local CDP harness",
+    "tools": [
+      {
+        "id": "evt_2e0f8ef2dd157ee14c61c66ac7e68e25",
+        "name": "Bash",
+        "input": {
+          "command": "echo 'ALPHA-BETA-435' > /workspace/closing-a.txt",
+          "description": "创建 closing-a.txt 并写入一行内容"
+        },
+        "evaluated_permission": "allow",
+        "result_id": "evt_387c2fa5139d150cbdc56e20d49d0a1f",
+        "is_error": false,
+        "result_text": "（命令完成，无输出）"
+      },
+      {
+        "id": "evt_172d2fd37bef8fcc073879fa076e8296",
+        "name": "Read",
+        "input": {
+          "file_path": "/workspace/closing-a.txt"
+        },
+        "evaluated_permission": "allow",
+        "result_id": "evt_96847e2a7643230e62527b33b0d45637",
+        "is_error": false,
+        "result_text": "   1  ALPHA-BETA-435"
+      },
+      {
+        "id": "evt_b6df2ae706b9ce2bb2392c3482d04e12",
+        "name": "Write",
+        "input": {
+          "content": "ALPHA-BETA-435\n",
+          "file_path": "/workspace/closing-b.txt"
+        },
+        "evaluated_permission": "allow",
+        "result_id": "evt_88ba3f7ab52a4b3819d9b665f0340b9f",
+        "is_error": false,
+        "result_text": "已写入 closing-b.txt（15 bytes）"
+      }
+    ],
+    "request_ends": [
+      {
+        "id": "evt_78c8db9ec8e4c4fc3abf230e6fcb05fe",
+        "request_start_id": "evt_52a9590c7e3853e29244fd68d9d61f84",
+        "is_error": false,
+        "model_usage": {
+          "credits": 0.06
+        }
+      },
+      {
+        "id": "evt_d5747442ff67e20d7d45f9a96fe4912a",
+        "request_start_id": "evt_1f33ece20c2851e73c3474f7bdc9aca8",
+        "is_error": false,
+        "model_usage": {
+          "credits": 0.01
+        }
+      },
+      {
+        "id": "evt_058a5e898bae22921fea7a6200c463ca",
+        "request_start_id": "evt_96fe5c035949b44c8470adac29595986",
+        "is_error": false,
+        "model_usage": {
+          "credits": 0.06
+        }
+      },
+      {
+        "id": "evt_00cca8627e39436184b296908c4dcda9",
+        "request_start_id": "evt_892f3a917a9f268f230b61658ae85f7e",
+        "is_error": false,
+        "model_usage": {
+          "credits": 0.05
+        }
+      }
+    ],
+    "session": {
+      "status": "idle",
+      "stop_reason": {
+        "type": "max_turns"
+      },
+      "usage": {
+        "model_credits": 0.18,
+        "sandbox_runtime_credits": 0,
+        "tool_credits": {},
+        "total_credits": 0.18
+      },
+      "input_tokens": 6368,
+      "output_tokens": 401,
+      "budget": null,
+      "stats": {
+        "active_seconds": 13,
+        "duration_seconds": 236
+      }
+    },
+    "event_counts": {
+      "user.message": 1,
+      "session.status_running": 1,
+      "span.model_request_start": 4,
+      "span.model_request_end": 4,
+      "agent.tool_use": 3,
+      "agent.tool_result": 3,
+      "agent.message": 1,
+      "session.usage": 1,
+      "session.status_idle": 1
+    },
+    "events_total": 19,
+    "ui_desktop_1440x900": {
+      "during_run": {
+        "at": 1797905130835,
+        "running": true,
+        "textareaDisabled": false,
+        "textareaValueLength": 0,
+        "cards": [
+          {
+            "name": "Bash",
+            "state": "已完成",
+            "summary": "Bash\necho 'ALPHA-BETA-435' > /workspace/closing-a.txt\n已完成"
+          },
+          {
+            "name": "Read",
+            "state": "已完成",
+            "summary": "Read\n/workspace/closing-a.txt\n已完成"
+          }
+        ],
+        "messages": [],
+        "dividers": [],
+        "errors": [],
+        "overflowX": 0,
+        "docW": 1440,
+        "innerW": 1440
+      },
+      "final": {
+        "at": 1797905138990,
+        "running": false,
+        "textareaDisabled": false,
+        "textareaValueLength": 0,
+        "cards": [
+          {
+            "name": "Bash",
+            "state": "已完成",
+            "summary": "Bash\necho 'ALPHA-BETA-435' > /workspace/closing-a.txt\n已完成"
+          },
+          {
+            "name": "Read",
+            "state": "已完成",
+            "summary": "Read\n/workspace/closing-a.txt\n已完成"
+          },
+          {
+            "name": "Write",
+            "state": "已完成",
+            "summary": "Write\n/workspace/closing-b.txt\n已完成"
+          }
+        ],
+        "messages": [
+          "三步已按顺序执行完毕，工具调用已停止。\n\n第 1 步（Bash）：创建 /workspace/closing-a.txt，写入一行内容，命令无报错、无输出。\n第 2 步（Read）：读取 /workspace/closing-a.txt，读到的第 1 行原文为 ALPHA-BETA-435。\n第 3 步（Write）：把读到的同一行 ALPHA-BETA-435 写入 /workspace/closing-b.txt，返回“已写入 closing-b.txt（15 bytes）”。\n\n结论：两个文件都已写完。closing-a.txt 经读取确认内容为 ALPHA-BETA-435；closing-b.txt 按返回的写入成功信息已写入相同内容（15 字节，与 ALPHA-BETA-435 的 14 个字符加换行一致），但我没有再去读取它做二次校验。"
+        ],
+        "dividers": [
+          "本轮结束 · 模型调用步数已达上限 · 可发送“继续”开启新一轮"
+        ],
+        "errors": [],
+        "overflowX": 0,
+        "docW": 1440,
+        "innerW": 1440
+      },
+      "browser_errors": {
+        "consoleErrors": [],
+        "runtimeErrors": [],
+        "logErrors": [],
+        "failedResponses": []
+      }
+    },
+    "ui_mobile_390x844": {
+      "final": {
+        "at": 1797905243460,
+        "running": false,
+        "textareaDisabled": false,
+        "textareaValueLength": 0,
+        "cards": [
+          {
+            "name": "Bash",
+            "state": "已完成",
+            "summary": "Bash\necho 'ALPHA-BETA-435' > /workspace/closing-a.txt\n已完成"
+          },
+          {
+            "name": "Read",
+            "state": "已完成",
+            "summary": "Read\n/workspace/closing-a.txt\n已完成"
+          },
+          {
+            "name": "Write",
+            "state": "已完成",
+            "summary": "Write\n/workspace/closing-b.txt\n已完成"
+          }
+        ],
+        "messages": [
+          "三步已按顺序执行完毕，工具调用已停止。\n\n第 1 步（Bash）：创建 /workspace/closing-a.txt，写入一行内容，命令无报错、无输出。\n第 2 步（Read）：读取 /workspace/closing-a.txt，读到的第 1 行原文为 ALPHA-BETA-435。\n第 3 步（Write）：把读到的同一行 ALPHA-BETA-435 写入 /workspace/closing-b.txt，返回“已写入 closing-b.txt（15 bytes）”。\n\n结论：两个文件都已写完。closing-a.txt 经读取确认内容为 ALPHA-BETA-435；closing-b.txt 按返回的写入成功信息已写入相同内容（15 字节，与 ALPHA-BETA-435 的 14 个字符加换行一致），但我没有再去读取它做二次校验。"
+        ],
+        "dividers": [
+          "本轮结束 · 模型调用步数已达上限 · 可发送“继续”开启新一轮"
+        ],
+        "errors": [],
+        "overflowX": 0,
+        "docW": 390,
+        "innerW": 390
+      },
+      "browser_errors": {
+        "consoleErrors": [],
+        "runtimeErrors": [],
+        "logErrors": [],
+        "failedResponses": []
+      }
+    },
+    "axe": {
+      "desktop1440": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 3,
+            "samples": [
+              {
+                "target": [
+                  ".workspace-avatar"
+                ],
+                "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+              },
+              {
+                "target": [
+                  ".chat-msg-agent > .chat-msg-main > .chat-meta > span"
+                ],
+                "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+              }
+            ]
+          }
+        ],
+        "passes": 42
+      },
+      "mobile390": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 1,
+            "samples": [
+              {
+                "target": [
+                  ".chat-divider-text"
+                ],
+                "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+              }
+            ]
+          }
+        ],
+        "passes": 42
+      }
+    },
+    "axe_caveat": "Zero violations only. Each viewport still reports one serious color-contrast incomplete (desktop 3 nodes, mobile 1 node). Incomplete is not cleared, not passed inline, and not a WCAG certification.",
+    "screenshots": [
+      {
+        "file": "v4.35.0-bounded-closing-1440-running.png",
+        "bytes": 243118,
+        "sha256": "0da6058560f517f2cdea40dde8246e58a069a23df80006db7ca19a08055b8428"
+      },
+      {
+        "file": "v4.35.0-bounded-closing-1440-final.png",
+        "bytes": 267910,
+        "sha256": "7bef83293a0ea4c4e1be85bf2087fa8877834b65c7774893fd1ccc3bbd2e7ba5"
+      },
+      {
+        "file": "v4.35.0-bounded-closing-390-final.png",
+        "bytes": 91108,
+        "sha256": "8fed20d95c13a02452f37185680516b6a150d27bc794ca03b3ad45bb6b6fa024"
+      }
+    ],
+    "manual_visual_review": "Final desktop shows three completed tool rows, substantive answer, revised divider and 0.18 credits; live desktop shows running with two tools and no answer yet; final mobile shows answer tail, revised divider, composer, and no outer overflow. Axe reports were counted separately, not substituted for inspection.",
+    "derived_checks": {
+      "count": 21,
+      "passed": 21,
+      "source": "Derived deterministically from .research/qa/v435-closing-1440.json, v435-closing-390.json and v435-session.json by the release evidence assembly script.",
+      "names": [
+        "backend idle max_turns",
+        "four successful model request spans",
+        "three tool uses and matched successful results",
+        "only Bash Read Write in order",
+        "no tool_use after final request start",
+        "one persisted nonempty final agent message",
+        "answer persisted before final request end",
+        "no explicit error event",
+        "per request credits .06 .01 .06 .05 sum .18",
+        "session usage .18 and tokens 6368 input 401 output",
+        "usage event before idle final event",
+        "two console file reads exact 15 bytes identical revision",
+        "host file list shows both persisted files",
+        "desktop live snapshot still running with two tools and zero answer messages",
+        "desktop final idle with three completed tools and one substantive answer",
+        "desktop truthful limit copy and reason",
+        "desktop no browser failures and no horizontal overflow",
+        "mobile final same answer and truthful limit copy",
+        "mobile no browser failures and no horizontal overflow",
+        "axe zero violations both viewports but one unresolved contrast incomplete each (not passed)",
+        "archived screenshot bytes match"
+      ]
+    },
+    "limits": [
+      "Supported deterministic acceptance used max steps 4, then restored production default 12.",
+      "Only one representative OpenCode Go DeepSeek V4.1 Flash session in this live test; not every provider/model.",
+      "Closing answer improves grounded handoff but cannot guarantee correctness, completeness or that the model used every earlier result.",
+      "Empty closing answer retries then reports explicit error; no new background scheduler or automatic continuation; user may send another turn.",
+      "Only Chrome 159 desktop and mobile layouts tested; axe incomplete items remain unresolved.",
+      "The older reporter session was not modified; its blank output is a historical example of the defect."
+    ]
+  }
+}

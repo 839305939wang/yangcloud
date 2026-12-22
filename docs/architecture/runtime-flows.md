@@ -1,8 +1,10 @@
-# 运行时流程：消息进入沙箱 turn 到持久化完结（v4.0.0 当前口径；v4 为独立品牌发布，运行时流程与 v2.9 相同）
+# 运行时流程：消息进入沙箱 turn 到持久化完结（流程基线 v4.0.0；当前增量 v4.35.0）
 
-> 当前产品 **v4.0.0**（运行时实现自 v2.9.0 延续） · 2026-12-20 · 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[沙箱运行时架构](./sandbox-runtime.md)、[数据模型](./data-model.md)、[API 参考](../reference/api.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)、[ADR-0021](../decisions/0021-multimodal-image-input.md)、[ADR-0024](../decisions/0024-independent-yangcloud-release.md)。
+> 流程基线 **v4.0.0**（运行时实现自 v2.9.0 延续）；当前产品 **v4.35.0** · 2026-12-22 · 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[沙箱运行时架构](./sandbox-runtime.md)、[数据模型](./data-model.md)、[API 参考](../reference/api.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)、[ADR-0021](../decisions/0021-multimodal-image-input.md)、[ADR-0024](../decisions/0024-independent-yangcloud-release.md)。
 >
-> **v4.0.0 独立品牌备注（当前）**：以下 turn 流程不变；对外字段改用中性的 `upstream_status_code`，Skills 过滤参数只接受 `custom` 或 `builtin`，无新流程分支。详见 [ADR-0024](../decisions/0024-independent-yangcloud-release.md)。
+> **v4.35.0 收尾答复增量（当前）**：宿主 Runner 仍是最多 `YANGCLOUD_MAX_STEPS` 次模型调用的监督者（默认 12；既有错误退避重试另计）。前 11 次允许带工具并照常回喂；最后第 12 次进入**无工具收尾**：不发送工具定义，系统提示要求先总结已有结论/有用发现与未确认项，不能伪造没有发生的操作。`maxSteps=1` 直接收尾，旧耗尽检查点钳到收尾格。正常模型调用仍产生 span/usage 与 `agent.message`，收尾非空正文成功后按 `max_turns` 结束（若 `finish_reason=length` 先取 `max_tokens`）；供应商擅自返回工具调用不执行、不落盘。去空白为空的收尾用既有 retryable `model_failed` / `empty_final_answer` 最多再试两次，仍空发 `session.error`、`stop_reason:error`，保留工具记录。取消、预算、鉴权等既有优先级不变，详见[收尾架构](./bounded-closing-answer.md)与 [ADR-0059](../decisions/0059-bounded-closing-answer.md)。
+>
+> **v4.0.0 独立品牌备注（历史）**：以下 turn 流程不变；对外字段改用中性的 `upstream_status_code`，Skills 过滤参数只接受 `custom` 或 `builtin`，无新流程分支。详见 [ADR-0024](../decisions/0024-independent-yangcloud-release.md)。
 >
 > **v2.9.0 人工终端补充**：终端不是 turn 的入口，不经过 Agent 模型循环、Runtime、SSE 或 `events`。控制台会话页经 `/api/console/sessions/<sid>/terminal` 同源 Cookie WebSocket 进入独立 node-pty 进程（容器内 uid1000 `/bin/bash -l`、`/data`）。同一会话的 starting/active 终端与 Agent 互斥：drain 不启动新 turn，runTurn、submitUserEvent、归档、软删除、预算修改和宿主 Files 写均有服务端检查。终端关闭先清理 uid1000 PTY 与子进程，再按下面的权威标记规则同步 `/data` 并写 closed 审计；`user_disconnected` 是显式回执，`workspace_synced` 才是同步结果，IO 不持久化。协议、限额与恢复详见[控制台沙箱终端架构](./console-terminal.md)与 [ADR-0022](../decisions/0022-console-sandbox-terminal.md)。
 >
@@ -75,7 +77,7 @@
 - **工具白名单**：Bash、Read、Write、Edit、Glob、Grep 六类在容器内；若存在可用绑定则额外暴露 `Skill`。模型 arguments JSON 非法/截断不执行工具，而把错误作为 tool_result 回喂。工具调用均以 `agent.tool_use`（name/input/evaluated_permission='allow'）和 `agent.tool_result`（tool_use_id 指向调用事件 id）呈现。本版没有 ask/deny 人工审批流。
 - **Bash**：Runtime spawn 独立进程组，降 uid1000、env 最小白名单，不含 provider 密钥、Runtime token、gateway capability。超时/取消杀工具组（TERM→宽限→KILL）；turn 结束还要清理 uid1000 后台工具子进程，但保留成功 startup 的 uid1001 环境服务。v2.5 环境为可写根容器，canonical 可写 `/data`（`/workspace` 兼容别名）与受限 tmpfs；v2.4 的只读根仅作历史。
 - **文件工具**：Read/Write/Edit/Glob/Grep 都在容器内直接操作可见文件系统（工作区卷与只读技能目录）。路径解析拒绝越界与符号链接逃逸；不提供宿主文件系统浏览能力。可以读取已安装的 Skill 配套模板，也可由 Bash 执行脚本。v2.8 的本轮用户图片附件位于 `/data/.yangcloud/attachments/<file_id>/<filename>`，供模型自行用 Read/Bash 查看字节/哈希等；系统提示列出路径的事实不表示图片内容被 OCR，也不替代 Gateway 向模型发送图片。
-- **回喂与步数**：工具结果写 chat_messages（错误前缀/标记 is_error），下一次模型调用携带；默认最多 `YANGCLOUD_MAX_STEPS=12` 步。达到上限仍有调用 → max_turns；上游 finish_reason=length → max_tokens。
+- **回喂、步数与无工具收尾（v4.35.0）**：工具结果写 chat_messages（错误前缀/标记 is_error），下一次可带工具的模型调用携带；默认至多 `YANGCLOUD_MAX_STEPS=12` 次模型调用，其中前 11 次可带工具、第 12 次是系统安排的**无 `tools` 收尾**（`maxSteps=1` 直接收尾，旧耗尽检查点钳到收尾格；错误退避重试另计）。收尾是正常计费模型调用：非空答复经 `model_result` / `agent.message` / usage 落盘并在 `max_turns` 前送达；`finish_reason=length` 优先映射 `max_tokens`。去空白后空的最终正文触发 retryable `model_failed` / `empty_final_answer`（最多再试两次），资源耗尽则 `session.error` 与 `stop_reason:error`，不空白成功；供应商擅自给出的工具调用不执行、不落盘。预算、取消与鉴权优先级保持既有规则。
 - **SKILL 安装**：每 turn 只安装当前绑定可解析且启用版本；由 `services/skill-service.ts` 取不可变归档，`skill-package.ts` 安全解包，Supervisor 以只读方式放入 `/opt/yangcloud/skills`。技能文件生命周期随 Runtime 安装/turn 临时层与新容器重建。
 
 ## 5. 模型网关、计量与重试

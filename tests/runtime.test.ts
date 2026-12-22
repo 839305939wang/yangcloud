@@ -219,6 +219,62 @@ try {
   });
 
 
+  await check('last allowed model step is a tool-free closing answer grounded in completed tool results', async () => {
+    const s = makeSession('runtime closing budget'); const events: any[] = [];
+    const closingText = '三步检查已完成，已确认三条证据。未核实的部分没有当作结论。';
+    const gw = new FakeGateway((index) => {
+      if (index < 3) { const cmd = 'echo EVIDENCE_' + index + ' >> /data/evidence.txt; echo EVIDENCE_' + index; return { credits: 0.25, toolCalls: [call('loop_' + index, 'Bash', { command: cmd })] }; }
+      // Simulate a provider returning a tool call even though the final request has no tools.
+      return { delta: closingText, content: closingText, credits: 0.3, toolCalls: [call('closing_must_not_run', 'Bash', { command: 'echo BAD > /data/closing-tool.txt' })] };
+    }); await gw.start();
+    const outcome = await runSandboxRuntime({ sessionId: s.id, workspaceId: 'ws_local', turnId: 'turn_runtime_closing', boundSkills: [], basePrompt: BASE, modelKey: MODEL_KEY, memories: [], history: [{ role: 'user', content: '检查并汇报三条证据' }], tools, maxSteps: 4, timeoutMs: 25000, budget: { cap: 100, spentBefore: 0 }, gateway: { url: gw.url, token: gw.token }, startedAt: new Date().toISOString(), signal: new AbortController().signal, onEvent: e => events.push(e) });
+    eq(gw.requests.length, 4, 'three tool-enabled model calls plus one closing model call, never a fifth');
+    for (const i of [0, 1, 2]) { expect(gw.requests[i].tools.some((t: any) => t.name === 'Bash'), 'ordinary step ' + i + ' keeps tools'); expect(sysOf(gw.requests[i]).includes('工具执行预算') && sysOf(gw.requests[i]).includes('最后一次系统会自动收尾'), 'early guidance explains the limit and reserve'); }
+    eq('tools' in gw.requests[3], false, 'closing request omits tools instead of sending an empty tool list');
+    expect(sysOf(gw.requests[3]).includes('本轮系统自动收尾') && sysOf(gw.requests[3]).includes('工具已停用') && sysOf(gw.requests[3]).includes('不要编造'), 'closing instruction asks for an honest answer from available evidence');
+    eq(gw.requests[3].messages.at(-1).role, 'tool', 'closing request follows the last tool result without inventing another user message');
+    expect(String(gw.requests[3].messages.at(-1).content).includes('EVIDENCE_2'), 'closing model receives the accumulated evidence');
+    eq(outcome.stop_reason, 'max_turns', 'outcome honestly records that the step allowance was reached');
+    eq(outcome.failure, undefined, 'a useful closing answer is not an error');
+    const modelResults = events.filter(e => e.type === 'model_result'); eq(modelResults.length, 4, 'all four calls have canonical results');
+    eq(modelResults[3].step, 3, 'closing is the last allowed step'); eq(modelResults[3].result.content, closingText, 'closing answer is retained in model_result for host persistence');
+    eq(JSON.stringify(modelResults[3].result.tool_calls), '[]', 'unsolicited closing tool calls are discarded from durable output');
+    expect(events.some(e => e.type === 'model_delta' && e.kind === 'content' && e.text.includes(closingText)), 'closing answer streams to the user like an ordinary response');
+    eq(JSON.stringify(events.filter(e => e.type === 'tool_use').map(e => e.name)), JSON.stringify(['Bash', 'Bash', 'Bash']), 'no tool executes during closing');
+    expect(events.some(e => e.type === 'tool_use' && e.call_id === 'closing_must_not_run') === false, 'discarded closing tool call never enters canonical evidence');
+    eq(fs.readFileSync(path.join(workspaceDir(s.id), 'evidence.txt'), 'utf8'), 'EVIDENCE_0\nEVIDENCE_1\nEVIDENCE_2\n', 'the three real tool results remain available in the workspace');
+    expect(!fs.existsSync(path.join(workspaceDir(s.id), 'closing-tool.txt')), 'rejected closing tool call has no filesystem effect');
+    eq(events.filter(e => e.type === 'model_result').reduce((sum, e) => sum + e.result.credits, 0), 1.05, 'closing model call credits stay in the recorded total');
+  });
+  await check('closing without an answer exhausts bounded retries with an explicit error, never blank success or extra tools', async () => {
+    const s = makeSession('runtime closing empty'); const events: any[] = [];
+    const gw = new FakeGateway((index) => index === 0
+      ? { credits: 0.2, toolCalls: [call('ran_once', 'Bash', { command: 'echo RAN_ONCE > /data/ran-once.txt; echo RAN_ONCE' })] }
+      : { credits: 0.1, toolCalls: [call('never_' + index, 'Bash', { command: 'echo BAD >> /data/bad.txt' })] });
+    await gw.start();
+    const outcome = await runSandboxRuntime({ sessionId: s.id, workspaceId: 'ws_local', turnId: 'turn_runtime_closing_empty', boundSkills: [], basePrompt: BASE, modelKey: MODEL_KEY, memories: [], history: [{ role: 'user', content: '请汇报证据' }], tools, maxSteps: 2, timeoutMs: 25000, budget: { cap: 100, spentBefore: 0 }, gateway: { url: gw.url, token: gw.token }, startedAt: new Date().toISOString(), signal: new AbortController().signal, onEvent: e => events.push(e) });
+    eq(gw.requests.length, 4, 'one ordinary step plus three bounded closing attempts');
+    expect(gw.requests.slice(1).every((r: any) => !('tools' in r)), 'every closing retry remains tool-free');
+    eq(outcome.stop_reason, 'error', 'empty closing answer is an explicit error, not max_turns success');
+    eq(outcome.failure?.type, 'empty_final_answer', 'structured failure identifies missing closing text');
+    expect(String(outcome.failure?.message).includes('没有返回答复正文') && String(outcome.failure?.message).includes('工具记录已保留'), 'failure explains that evidence is retained: ' + outcome.failure?.message);
+    const failed = events.filter(e => e.type === 'model_failed'); eq(failed.length, 3, 'each empty closing attempt records a failure'); expect(failed.every(e => e.code === 'empty_final_answer' && e.retryable === true), 'failure code and retryability are explicit');
+    eq(events.filter(e => e.type === 'reschedule').length, 2, 'only two retries after the initial attempt'); eq(events.filter(e => e.type === 'model_result').length, 1, 'no empty closing result is emitted as success');
+    eq(JSON.stringify(events.filter(e => e.type === 'tool_use').map(e => e.call_id)), JSON.stringify(['ran_once']), 'nothing runs in response to unsolicited closing tool calls');
+    expect(!fs.existsSync(path.join(workspaceDir(s.id), 'bad.txt')), 'rejected closing tool calls have no filesystem effect');
+    eq(fs.readFileSync(path.join(workspaceDir(s.id), 'ran-once.txt'), 'utf8').trim(), 'RAN_ONCE', 'work completed before closing remains durable');
+  });
+
+  await check('a one-step allowance starts in tool-free closing mode rather than making a futile tool request', async () => {
+    const s = makeSession('runtime closing sole step'); const events: any[] = [];
+    const text = '当前上下文不足以核实外部事实，我不会编造结论。';
+    const gw = new FakeGateway(() => ({ content: text, delta: text, credits: 0.05 })); await gw.start();
+    const outcome = await runSandboxRuntime({ sessionId: s.id, workspaceId: 'ws_local', turnId: 'turn_runtime_closing_single', boundSkills: [], basePrompt: BASE, modelKey: MODEL_KEY, memories: [], history: [{ role: 'user', content: '你确定吗？' }], tools, maxSteps: 1, timeoutMs: 20000, budget: { cap: 100, spentBefore: 0 }, gateway: { url: gw.url, token: gw.token }, startedAt: new Date().toISOString(), signal: new AbortController().signal, onEvent: e => events.push(e) });
+    eq(gw.requests.length, 1, 'single allowed model call is made'); eq('tools' in gw.requests[0], false, 'no tools are offered when none can be executed');
+    expect(sysOf(gw.requests[0]).includes('第 1/1 次') && sysOf(gw.requests[0]).includes('工具已停用'), 'prompt states the true allowance and closure mode');
+    eq(outcome.stop_reason, 'max_turns', 'explicitly records the model-step bound'); expect(events.some(e => e.type === 'model_delta' && e.text.includes(text)), 'answer reaches the user'); eq(events.filter(e => e.type === 'tool_use').length, 0, 'no tool is invoked');
+  });
+
   await check('model requests and soft budget stop are owned by the sandbox Runtime', async () => {
     const s = makeSession('runtime budget'); const events: any[] = [];
     const gw = new FakeGateway((index) => ({ credits: 0.75, toolCalls: [call('budget_step_' + index, 'Bash', { command: 'echo BUDGET_STEP_' + index })] }));

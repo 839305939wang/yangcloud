@@ -71,7 +71,7 @@ function mdBody(manifest) {
   const m = String(manifest || '').replace(/^\uFEFF/, '').match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)([\s\S]*)$/);
   return m ? m[2].trim() : String(manifest || '');
 }
-function buildSystemPrompt(activated) {
+function buildSystemPrompt(activated, budget = {}) {
   const parts = [];
   parts.push(String(config.basePrompt || '你是一名云端 AI 工程师。'));
   const skills = Array.isArray(config.boundSkills) ? config.boundSkills : [];
@@ -93,6 +93,12 @@ function buildSystemPrompt(activated) {
   }
   parts.push('\n## 运行环境\n- 你运行在独立的云沙箱内；Bash、文件读写和其他工具都在此容器中执行，不接触宿主文件系统。\n- 默认工作目录和工作区根目录是 /data；/workspace 是兼容旧调用的别名。工作区文件在沙箱命名卷中持久化，并在 turn 完成时同步回宿主镜像。\n- Environment 的 packages、setup_script 与 startup_script 由沙箱在首个工具前准备；startup_script 失败不会阻断本次任务，按上面的提示如实处理，不要重试启动脚本。\n- 已绑定技能以只读文件安装在 /opt/yangcloud/skills/<name>/；未激活技能的正文不在上下文中，Skill 工具会从这个安装目录按需读取。\n- 按 Agent 已启用的工具操作文件并验证结果。\n- 当前时间：' + (config.startedAt || new Date().toISOString()));
   parts.push('\n## 任务清单\n- 提供 TodoWrite 工具用于规划和同步多步骤工作的进度。需要多个步骤或较长时间的任务，先创建简短、可验证的任务清单；任务推进时更新各项状态。简单的一次性请求不必使用。\n- 每次调用 TodoWrite 要传入完整的 todos 数组来替换之前的清单；每项包含 content 和 status（pending、in_progress 或 completed），任何时刻最多一项为 in_progress。不要用清单复述对话或添加无关待办。\n- 清单只用于向用户展示进度，不会强制执行步骤；结束时如实汇报已完成和仍未完成的事项。');
+  if (budget.maxSteps > 1) {
+    parts.push('\n## 工具执行预算\n- 本轮最多 ' + budget.maxSteps + ' 次模型调用。前 ' + (budget.maxSteps - 1) + ' 次可以按需使用工具；最后一次系统会自动收尾，不再提供工具，必须依据已有信息直接给用户答复。\n- 请在取得足够证据时及时结束，不要在多次调用中重复同样的尝试，也不要用工具调用代替给用户的最终答复。若证据仍不足，收尾时如实说明已确认什么、还有什么未确认，以及建议的下一步。');
+  }
+  if (budget.closing) {
+    parts.push('\n## 本轮系统自动收尾（不是新的用户请求）\n- 这是本轮最后一次模型调用（第 ' + (budget.step + 1) + '/' + budget.maxSteps + ' 次），从这里开始工具已停用，不能执行命令、读写文件或调用其他工具。\n- 请仅根据对话和已经取得的工具结果，用用户使用的语言，直接提交当前可用的答复。先给结论或最有用的发现，再注明依据、时间范围、尚未核实或未完成的部分。\n- 不要编造未看到的资料或假装执行了操作，不要只重复“我会继续检查”或描述下一步计划而把答案留空。即使信息不完整，也要尽量整理出已确认的内容，并说明可继续补充什么。');
+  }
   return parts.join('\n');
 }
 
@@ -463,16 +469,39 @@ async function runTurn(init) {
   const cap = init.budget && Number.isFinite(Number(init.budget.cap)) ? Number(init.budget.cap) : NaN;
   let spent = Number(init.budget?.spentBefore) || 0;
   prepareToolHome();
-  for (let step = completedSteps; step < maxSteps; step++) {
+  // The last allowed model call is reserved for a tool-free answer. Earlier calls may still
+  // use every enabled tool. This bounds provider calls while ensuring gathered evidence has
+  // a chance to become a usable response instead of ending on a tool-only transcript.
+  // Clamp legacy checkpoints that already consumed every step, so a recovered turn can finish.
+  for (let step = Math.min(completedSteps, maxSteps - 1); step < maxSteps; step++) {
     if (signal.aborted) return { stop_reason: 'cancelled' };
     if (Number.isFinite(cap) && spent >= cap) return { stop_reason: 'budget_reached' };
+    const closing = step === maxSteps - 1;
     let res = null; let retry = 0;
     while (true) {
       if (signal.aborted) return { stop_reason: 'cancelled' };
       emit({ type: 'model_start', step, attempt: retry });
       try {
-        const sys = { role: 'system', content: buildSystemPrompt(activated) };
-        res = await requestModel({ model: init.model?.key, messages: [sys, ...messages], tools: [...defs.values()], max_turns_budget: cap }, signal);
+        const sys = { role: 'system', content: buildSystemPrompt(activated, { maxSteps, step, closing }) };
+        const body = closing
+          ? { model: init.model?.key, messages: [sys, ...messages] }
+          : { model: init.model?.key, messages: [sys, ...messages], tools: [...defs.values()], max_turns_budget: cap };
+        res = await requestModel(body, signal);
+        if (closing) {
+          // Some OpenAI-compatible providers may still return tool calls despite no tools.
+          // They are deliberately discarded: there is no remaining execution step, and an
+          // unpaired assistant tool call must never leak into the durable conversation.
+          res = { ...res, tool_calls: [] };
+          if (!String(res.content || '').trim()) {
+            emit({ type: 'model_failed', step, attempt: retry, code: 'empty_final_answer', message: '模型在自动收尾时未返回答复正文。', retryable: true });
+            if (retry < 2) {
+              retry++; emit({ type: 'reschedule', step, retry });
+              const ok = await sleepAbortable(800 * retry, signal); if (!ok || signal.aborted) return { stop_reason: 'cancelled' };
+              emit({ type: 'resume', step, retry }); continue;
+            }
+            return { stop_reason: 'error', failure: { type: 'empty_final_answer', message: '已达到本轮工具执行上限，但模型收尾没有返回答复正文。工具记录已保留，可发送“继续”再试。' } };
+          }
+        }
         break;
       } catch (e) {
         if (signal.aborted || e?.name === 'AbortError') return { stop_reason: 'cancelled' };
@@ -491,6 +520,7 @@ async function runTurn(init) {
     const result = { ...res, credits };
     emit({ type: 'model_result', step, attempt: retry, result });
     const calls = Array.isArray(result.tool_calls) ? result.tool_calls : [];
+    if (closing) return { stop_reason: result.finish_reason === 'length' ? 'max_tokens' : 'max_turns' };
     if (calls.length) {
       messages.push({ role: 'assistant', content: result.content || null, tool_calls: calls.map(c => ({ id: c.id, type: 'function', function: { name: c.name, arguments: c.arguments || '{}' } })) });
     } else {
@@ -505,7 +535,6 @@ async function runTurn(init) {
       if (signal.aborted) return { stop_reason: 'cancelled' };
     }
     if (result.finish_reason === 'length') return { stop_reason: 'max_tokens' };
-    if (step === maxSteps - 1) return { stop_reason: 'max_turns' };
   }
   return { stop_reason: 'max_turns' };
 }

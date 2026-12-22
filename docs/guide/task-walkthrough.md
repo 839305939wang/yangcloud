@@ -249,7 +249,7 @@ curl -sS -b "$COOKIE" -H 'Content-Type: application/json' \
 
 - **软上限**：在执行前比较剩余预算，已开始的一次计费可能把累计带过阈值一格；因此不要写“绝不会超过 max_credit_cost”。
 - **总账快照为准**：以会话 `usage.total_credits` 或账本为准；不要把各个 `span.model_request_end.model_usage.credits` 独立相加取代总账。舍入和供应商明细可能让简单求和与权威快照有差异。
-- **上限不是保证速度**：模型慢、工具多步、重试耗尽、长上下文或工具超时都可能耗尽轮次上限（默认最多步骤数受 `YANGCLOUD_MAX_STEPS` 约束）。`max_turns` / `max_tokens` 等停止原因要与网络错误分别处理。
+- **上限不是保证速度或完整答案**：模型慢、工具多步、重试耗尽、长上下文或工具超时都可能用完调用额度（默认 `YANGCLOUD_MAX_STEPS=12` 次调用，既有无工具收尾占最后1次，错误退避重试另计）。系统会把最后1次保留为无工具收尾并要求先给结论、依据与未确认项：成功 `max_turns` 可带真实正文，不等于任务做成；空白经有界重试后以 `error/empty_final_answer` 显式失败，`max_tokens` 表示输出截断。三种情况要与网络错误分别处理，不自动续跑。
 - **并发不是无限快**：每宿主进程有有界队列/并发准入；同时提交更多任务可能让后面的任务排队，而不是全部并行。排队时间与模型思考时间会影响体感延迟。轮次公平性与背压见 [沙箱运行时架构](../architecture/sandbox-runtime.md)。
 
 安装后需要调整并发、日志保留、Model Gateway 等参数时，看 [配置参考](../reference/configuration.md)。不要把开发测试的并发/失败注入环境变量作为生产吞吐调优“魔法”。

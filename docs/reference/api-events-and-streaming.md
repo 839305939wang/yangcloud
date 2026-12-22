@@ -1,6 +1,8 @@
 # 事件与流式参考
 
-> 基线 v4.8.0 · 2026-12-20 · 本页说明 Session 的事件写入（`POST …/events`）、历史读取（`GET …/events`）、SSE 订阅（`GET …/events/stream`）、Runner/Runtime 实际写入的事件类型与错误形态。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [Sessions 参考](./api-sessions.md) · [错误参考](./api-errors.md) · [运行边界](./api-boundaries.md) · [会话可靠性指南](../guide/session-reliability.md)。
+> 事件模型基线 v4.8.0；当前增量 **v4.35.0** · 2026-12-22 · 本页说明 Session 的事件写入（`POST …/events`）、历史读取（`GET …/events`）、SSE 订阅（`GET …/events/stream`）、Runner/Runtime 实际写入的事件类型与错误形态。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [Sessions 参考](./api-sessions.md) · [错误参考](./api-errors.md) · [运行边界](./api-boundaries.md) · [会话可靠性指南](../guide/session-reliability.md)。
+
+**v4.35.0 收尾答复增量（当前）**：不新增事件类型或字段。默认 `YANGCLOUD_MAX_STEPS=12` 为模型调用次数上界（既有网络退避重试另计）；前 11 次可带工具，第 12 次 Runtime 请求不含 `tools`、要求模型据已完成工具结果先给结论与未确认项；`maxSteps=1` 直接收尾、旧耗尽检查点钳到收尾格。收尾仍是正常 `model_request_start/end`、usage 与成功 `agent.message`，以 `status_idle.stop_reason.type=max_turns` 结束（若 finish_reason=length 则 `max_tokens`）。空白收尾触发既有可重试 `model_failed` / `empty_final_answer`，至多再退避两次后写 `session.error` 并以 `stop_reason:error` 结束，不空白成功；工具调用若在收尾擅自出现却不执行、不落盘。详见 [ADR-0059](../decisions/0059-bounded-closing-answer.md) 与[收尾架构](../architecture/bounded-closing-answer.md)。
 
 事件是 Session 的日志与输入通道：用户操作与其他输入以事件追加到 `events` 表；Runner 执行 turn 时再持续追加状态、模型调用、工具调用与错误事件。HTTP 订阅只推送数据库里的持久事件（可带可选的实时增量帧，增量帧不落库）。实现见 `server/src/routes/cloud/sessions.ts`、`server/src/services/session-service.ts`、`server/src/services/events.ts`、`server/src/runner.ts`、`server/src/sandbox/runtime/agent-runtime.mjs`、`server/src/attachments.ts`。
 
@@ -246,7 +248,7 @@ data: {"type":"event_delta","event_id":"evt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","d
 |---|---|---|
 | `end_turn` | 模型回复无待执行工具调用且非长度截断 | `completed` |
 | `max_tokens` | `finish_reason === "length"`（无工具调用；或有工具调用且全部执行完仍为 length）；工具参数因截断不合法时该调用不执行 | `completed` |
-| `max_turns` | 达到最大模型步数（`YANGCLOUD_MAX_STEPS`，默认 12；非正/非有限回退 12）且最后一步仍需或刚执行工具 | `completed` |
+| `max_turns` | 达到本轮模型调用上界（`YANGCLOUD_MAX_STEPS`，默认 12；非正/非有限回退 12；错误退避重试另计），最后一次宿主安排的无 `tools` 收尾返回非空 `agent.message`（收尾可正常带 finish_reason；若为 length 则优先 `max_tokens`）。空白收尾走有界重试与错误分支 | `completed` |
 | `budget_reached` | 发起下一次模型请求前 `model_credits >= budget.max_credit_cost`（软上限；检查点在步进前，最后一次请求可越过上限；`model_credits` 为 0 或预算 `null` 时不命中） | `completed` |
 | `cancelled` | 取消请求/中止信号；取消发生在模型输出正常结束落点（`end_turn`/`max_tokens`/`max_turns`）也会被改记为 `cancelled` | `cancelled` |
 | `retries_exhausted` | 可重试的模型失败在重试耗尽（或 `model_overloaded_error`）；对应 `session.error.error.type` 为 `model_overloaded_error` 或 `model_request_failed_error` | `failed` |
@@ -277,7 +279,7 @@ Environment 的 `setup_script` 失败使本轮以 `error` 结束、不启动 Run
 - 可重试判定：网关错误码或 HTTP 状态属于 `408`、`409`、`425`、`429`、`>=500`，或错误对象显式 `retryable`；响应体缺失（`empty_response`）、读流出错（`stream_read_error`）、无完整结果（`stream_incomplete`）、流内错误（`gateway_stream_error`）默认按可重试处理。
 - 失败写 `span.model_request_end`（`is_error:true`）与（经 Runtime/Runner 映射的）错误事件；若可重试且已重试次数 `< 2`：发出 `session.status_rescheduled`，等待 800 ms（首次）或 1600 ms（第二次），期间可被取消；随后 `resume` 写 `session.status_running` 并再次尝试（`span.model_request_start` 新的 ID）。每个 step 的同一模型调用最多尝试 3 次。
 - 重试耗尽或不可重试：`session.error` 写入最终错误，turn 以 `retries_exhausted` 或 `error` 结束。模型目录缺失等前置错误在 Runner 层直接形成 `model_request_failed_error`。
-- 模型调用成功：记 `span.model_request_end` 与 `session.usage` 内的累计 credits、`agent.message`；若有工具调用则逐个执行并写 `agent.tool_use` / `agent.tool_result`；工具全部返回后若 `finish_reason === "length"` 则 `max_tokens`，若已达最大步数则 `max_turns`，否则进入下一步。
+- 模型调用成功：记 `span.model_request_end` 与 `session.usage` 内的累计 credits、`agent.message`。普通步可带工具：返回的调用逐个执行并写 `agent.tool_use` / `agent.tool_result`；工具全部返回后 `finish_reason === "length"` 则 `max_tokens`，否则进入下一步。还剩一次调用时宿主安排**无 `tools` 收尾**（`maxSteps=1` 立即如此，旧耗尽检查点也钳到收尾格）；收尾请求不带工具，模型擅自返回的 `tool_calls` 被忽略且不执行/不落盘。收尾有非空正文则照常计费/存成功 `agent.message` 并以 `max_turns` 结束（length 先取 `max_tokens`）；trim 后为空则触发可重试 `model_failed` / `empty_final_answer`（最多再退避两次），耗尽后写 `session.error`、turn `failed`、`stop_reason.error`，不当成完成的空白答复。
 
 ## 7. 工具调用关联、错误与截断
 

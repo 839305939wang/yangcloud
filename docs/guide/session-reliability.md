@@ -1,6 +1,8 @@
 # Session 可靠性集成手册：提交、等待、取消与清理
 
-> YangCloud v4.2.0 · 2026-12-20 · 给调用 Cloud API 的工程师一份可执行的集成手册：怎样提交不重复、怎样等到真正的终点、取消后如何确认、崩溃恢复与预算分别为你保证什么。字段全集见 [API：Sessions](../reference/api-sessions.md)，事件与流式细节见 [API：事件与流式](../reference/api-events-and-streaming.md)。概览见 [README](../README.md)。
+> 手册基线 v4.2.0；增量更新至 **v4.35.0** · 2026-12-22 · 给调用 Cloud API 的工程师一份可执行的集成手册：怎样提交不重复、怎样等到真正的终点、取消后如何确认、崩溃恢复与预算分别为你保证什么。字段全集见 [API：Sessions](../reference/api-sessions.md)，事件与流式细节见 [API：事件与流式](../reference/api-events-and-streaming.md)。概览见 [README](../README.md)。
+
+> **v4.35.0 增量（当前）**：`YANGCLOUD_MAX_STEPS`（默认 12）是一轮模型调用次数上界，既有错误退避重试另计。前 11 次可带工具，**最后一次自动进行无 `tools` 的收尾**；`maxSteps=1` 直接收尾、旧耗尽检查点钳到收尾格。收尾是正常计费调用，非空正文照常持久化并以 `max_turns` 完成（length 优先 `max_tokens`）；trim 后为空则 `session.error` 明示 `empty_final_answer`，经原最多两次退避重试仍空以 `error` 结束。成功 `max_turns` 不再等于“零答案工具耗尽”，但也不保证完整或正确。详见 [ADR-0059](../decisions/0059-bounded-closing-answer.md) 与[收尾架构](../architecture/bounded-closing-answer.md)。
 
 本页使用 `$BASE`、`$API_KEY` 占位。文中结论以本仓库 v4.2.0 源码为准；模型与沙箱产生的费用发生在真实工作区，请先在测试工作区运行。
 
@@ -44,10 +46,10 @@ Cloud 会话响应里与可靠性直接相关的字段（其余字段与分页�
 |---|---|---|
 | `end_turn` | 模型正常结束这一轮 | 读最终文本与产物；可开启下一轮 |
 | `max_tokens` | 模型输出 token 上限到达 | 要求继续/拆分任务；不要假设内容完整 |
-| `max_turns` | 轮内步数上限（`YANGCLOUD_MAX_STEPS`，默认 12）到达 | 发一条“继续”开新 turn，或缩小任务 |
+| `max_turns` | 模型调用步数上界到达（默认 12 次），系统保留最后一次无 `tools` 收尾并已返回非空正文；不是完整/正确保证 | 读正文与产物，可按预算发“继续”开新 turn 或缩小任务 |
 | `budget_reached` | 会话预算阻断（回合前已达上限，或运行时边界判定） | 调整预算/另开会话；确认已花费 credits |
 | `cancelled` | 取消请求生效，运行时以 cancelled 结束 | 确认没有残留副作用后再发新消息 |
-| `error` | 运行失败，例如模型请求失败、已禁网环境、沙箱错误 | 读 `session.error` 事件的 `error.type`/`message`；不要无限盲重试 |
+| `error` | 运行失败，例如模型请求失败、已禁网环境、沙箱错误；空收尾经两次退避重试仍为空（`empty_final_answer`）也走此分支 | 读 `session.error` 的 `error.type`/`message`/`empty_final_answer` 与保留的工具记录；不要无限盲重试，更不要当已答复完成 |
 | `retries_exhausted` | 上游模型过载类错误重试后耗尽 | 稍后再试；原任务副作用仍可能已发生 |
 
 内部对 `turns.status` 的记法是 `completed` / `failed` / `cancelled`；Cloud 会话响应不直接给你 turns 记录，请用 `status` 加 `stop_reason` 判定，并用事件补细节。`session.error` 事件的形状片段：
@@ -281,7 +283,7 @@ curl -sS -X POST "$BASE/api/v1/cloud/sessions/$SESSION_ID/cancel" \
 | 409 `terminal_active` | 等终端关闭并同步完成 | 终端的创建/关闭见 [Console API](../reference/console-api.md)；不要用新建会话规避同一业务的重叠执行 |
 | `stop_reason.type:"error"` / `"retries_exhausted"` | 修复后开新 turn | 读 `session.error.error.type`/`message`；若上一步有工具副作用，先核对再决定是否补偿 |
 | `stop_reason.type:"budget_reached"` | 调整上限或另建会话 | 提高 `budget`/置 `null`；先查看 `usage`，别当作模型失败 |
-| `stop_reason.type:"max_turns"` | 发新消息续跑 | 默认步数上限 12（`YANGCLOUD_MAX_STEPS`）；本系统不会自动续跑 |
+| `stop_reason.type:"max_turns"` | 先读已有收尾答复与产物，再决定是否发“继续” | 默认调用上界 12（`YANGCLOUD_MAX_STEPS`）；最后一次系统已无工具收尾并带非空正文，不代表任务完成；不会自动续跑。若为空会显示 `error/empty_final_answer` 而非成功 `max_turns` |
 | `status` 长期 `queued` 不运行 | 先看是不是终端占用/并发闸门 | 并发上限 `YANGCLOUD_MAX_ACTIVE_TURNS` 时排队；有活动终端时不调度。不要创建一堆重复会话 |
 
 ## 6. 幂等与 at-least-once：把“就一次”放到客户端
@@ -367,7 +369,7 @@ curl -sS -X DELETE "$BASE/api/v1/cloud/sessions/$SESSION_ID" \
 - [ ] 判定完成用 `session.status_idle`（属于本轮的）加 `stop_reason`，而不是第一次看到 `idle` 或 SSE 的 `status:"canceling"`。
 - [ ] SSE 消费带 `Last-Event-ID`、按事件 id 去重，并有 `after_id` 事件列表补洞/回退；不依赖 `event_delta` 重建状态。
 - [ ] 取消后轮询到 `idle` 才继续；不假设一次 cancel 清空一切；错误收尾优先于取消收尾。
-- [ ] 工具副作用按 at-least-once 设计；理解 `max_turns`、`budget_reached`、`error` 后不会自动续跑。
+- [ ] 工具副作用按 at-least-once 设计；理解 `max_turns` 的成功仅在最后一次保留收尾给了非空正文，空最终答复显示 `error/empty_final_answer` 且工具记录保留；`max_turns`、`budget_reached`、`error` 后不会自动续跑。
 - [ ] 图片 ≤60 张、≤32 MiB、MIME 和白名单匹配，模型支持该输入；不依赖上下文窗口硬截断。
 - [ ] 预算只当软闸门并留余量；预算/终端冲突按第 5、7 节处理。
 - [ ] 归档前等 `idle` 且无终端；归档后只读，删除是软删且有引用影响；不把删除当强停或立即抹除。

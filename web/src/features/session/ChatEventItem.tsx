@@ -103,7 +103,7 @@ export default function ChatEventItem({ ev, session, toolResults }: Props) {
                   if (ev.type === 'session.status_idle') {
                     const label = stopLabel(ev.stop_reason) || '本轮结束';
                     const stoppedByCancel = !!ev.stop_reason && ev.stop_reason.type === 'cancelled';
-                    return <div className="chat-divider" key={ev.id}><span className="chat-divider-line" /><span className="chat-divider-text">{stoppedByCancel ? '已停止本轮' : '本轮结束 · ' + label}{ev.stop_reason && ev.stop_reason.type === 'budget_reached' ? ' · 可在右侧查看预算' : ''}</span><span className="chat-divider-line" /></div>;
+                    return <div className="chat-divider" key={ev.id}><span className="chat-divider-line" /><span className="chat-divider-text">{stoppedByCancel ? '已停止本轮' : '本轮结束 · ' + label}{ev.stop_reason && ev.stop_reason.type === 'budget_reached' ? ' · 可在右侧查看预算' : ''}{ev.stop_reason && ev.stop_reason.type === 'max_turns' ? ' · 可发送“继续”开启新一轮' : ''}</span><span className="chat-divider-line" /></div>;
                   }
                   if (ev.type === 'session.status_rescheduled') return <div className="chat-divider" key={ev.id}><span className="chat-divider-line" /><span className="chat-divider-text">临时错误，正在重新调度…</span><span className="chat-divider-line" /></div>;
                   if (ev.type === 'session.status_terminated') return <div className="chat-divider" key={ev.id}><span className="chat-divider-line" /><span className="chat-divider-text">会话已终止</span><span className="chat-divider-line" /></div>;

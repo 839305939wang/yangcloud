@@ -1,12 +1,19 @@
 # 开发时间线与版本演进
 
-> 2026-12-22 · v4.34.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-22 · v4.35.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
 **一晚从 0 到 v2.2.0 不等于所有都一次写对。** 下表/叙述记录真实提交次序、每版目标、发现的问题与取舍；被修正的旧数字留在对应历史档案，不重写旧截图。下面的提交可由 `git log --oneline --decorate --stat` 核对；工作树提交是权威，文档中快照数值不代替 git。
 
+## v4.35.0 步数上限前的无工具收尾（当前，提交见 `git log -1`）
+
+**从一次真实失败开始修，而不是把线上会话当噪声。** 用户指出的赛程分析会话在两轮中做了 24 次模型请求、29 次 Bash 调用，却没有任何助手正文，记账 4.46 credits：最后一格探索后直接返回 `max_turns`，没有综合答复；第二轮问提示含义也没得到解释。v4.35.0 保留硬步数上限，默认 12 格改为 11 次工具探索 + **1 次不带 `tools` 的模型收尾**，`maxSteps=1` 直接收尾、旧耗尽检查点钳到收尾格。收尾非空正文照常记账、持久化并在 `max_turns` 或 `max_tokens` 前送达；空正文有界重试两次后以 `error/empty_final_answer` 明示失败，不空白冒充成功。界面改为“模型调用步数已达上限 · 可发送‘继续’开启新一轮”。不改表/路由/ENV，不自动续跑，不保证模型答案正确。
+
+自动新增 3 项真实 Docker Runtime 场景（共19），`pnpm verify` exit0，按上版279口径282项、164模块/0环/0违规、Vite1929；真实 Flash 用支持配置 `YANGCLOUD_MAX_STEPS=4`、三个工具依次写读后成功总结，两个15B文件经 Console API 核对相同哈希，总0.18 credits，随后生产恢复默认12。Chrome159 两视口运行中与最终产物、21项派生检查、3 PNG+1脱敏JSON；axe violations空而各余一条 color-contrast incomplete，不当通过。见 [ADR-0059](../decisions/0059-bounded-closing-answer.md)、[收尾架构](../architecture/bounded-closing-answer.md)、[验收报告](../verification/acceptance-report.md)。
+
 ## 1. 可核对的里程碑
+
 
 | 时间（2026-12-19/20，+08:00） | 提交 | 节点 | 那版真正新增/证据 |
 |---|---|---|---|

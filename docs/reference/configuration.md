@@ -1,6 +1,7 @@
 # 配置参考
 
-**v4.34.0 补充（当前）**：TodoWrite 不新增/修改 ENV、数据库表、依赖、手工迁移、后台定时器或模型/计费配置。1–20 项、每项≤200 字符、至多一项 `in_progress` 是 Runtime 与前端解析器同步的代码常量，不提供 ENV 调大；它始终随每 turn 定义发给模型，不能由 Agent 工具开关或自定义工具关闭。无独立计划持久化或清理配置；成功与失败工具调用继续保存在既有事件里并受原会话归档/删除与留存边界约束。见[任务清单架构](../architecture/todo-planning.md)。
+**v4.35.0 补充（当前）**：不新增或修改 ENV、表/列、依赖、手工迁移、后台任务、HTTP 路由或计费规则。复用既有 `YANGCLOUD_MAX_STEPS` 作为一轮的模型调用上界，仍默认 12（非正/非有限回退 12；既有网络错误退避重试另计）；语义改为前 11 次可带工具、最后 1 次固定无 `tools` 收尾，`1` 会直接收尾。无单独开关调探索/收尾比例；收尾也占这格、正常计费并受原 output token/预算/取消边界。空收尾的有界重试沿用原两次重试/退避，不另设 ENV。详见[收尾架构](../architecture/bounded-closing-answer.md)与 [ADR-0059](../decisions/0059-bounded-closing-answer.md)。
+**v4.34.0 补充（历史）**：TodoWrite 不新增/修改 ENV、数据库表、依赖、手工迁移、后台定时器或模型/计费配置。1–20 项、每项≤200 字符、至多一项 `in_progress` 是 Runtime 与前端解析器同步的代码常量，不提供 ENV 调大；它始终随每 turn 定义发给模型，不能由 Agent 工具开关或自定义工具关闭。无独立计划持久化或清理配置；成功与失败工具调用继续保存在既有事件里并受原会话归档/删除与留存边界约束。见[任务清单架构](../architecture/todo-planning.md)。
 **v4.33.0 补充（历史）**：恢复点预览/下载不新增或修改 ENV、表、依赖、迁移、后台定时器或模型/计费配置。预览最多131072字节、二进制检查前4096字节是代码常量；二进制 NUL 判定与完整长度/SHA-256 校验不可关，原有历史捕获上限（每会话默认20条/64 MiB、单文件旧内容32 MiB及相应可选 ENV）继续约束哪些旧版本存在。无独立下载带宽/并发配置；每次同步读取并校验完整历史后响应。见[恢复点预览架构](../architecture/recovery-preview.md)与 [ADR-0057](../decisions/0057-recovery-point-preview.md)。
 **v4.32.0 补充（历史）**：原始图片附件库不新增/修改环境变量、数据库表、依赖、后台定时器或手工迁移；复用既有附件/消息/事件表与 `YANGCLOUD_DATA_DIR` 下的 `attachments`、SQLite 数据。列表默认12条/页、最大48、查询≤120字符、引用预览≤3是代码常量，不是 ENV 限额；没有独立图片库配额、清理计划、自动删除或回收站。沿用现有登录/API Key、租户与同源写校验，只有显式 DELETE 未引用原图才移除其行/blob，不使用模型、沙箱或计费配置。见[附件库架构](../architecture/attachment-library.md)与 [ADR-0056](../decisions/0056-attachment-library.md)。
 **v4.31.0 补充（历史）**：Files 有界文件内容搜索不新增/修改环境变量、数据库表、依赖、后台定时器或手工迁移。查询≤80 Unicode字符、600候选、单文件1 MiB、累计8 MiB、每文件最多100命中/3段上下文均是服务器代码常量，不能通过 ENV 调大；不使用索引或持久搜索缓存，不走模型、沙箱启动或计费配置。每次请求同步读取 `YANGCLOUD_DATA_DIR` 对应会话的已发布宿主镜像，沿用现有登录/代理/API Key 与终端占用行为；频繁搜索高负载工作区仍会占用宿主 I/O/CPU，不是独立并发配额或后台索引。见[搜索架构](../architecture/workspace-content-search.md)与 [ADR-0055](../decisions/0055-workspace-content-search.md)。
@@ -47,7 +48,7 @@
 | `YANGCLOUD_COOKIE_SECURE` | 未设 | 仅设为 `1` 时会话 Cookie 加 `Secure`；HTTPS 终止在可信入口后启用，`pnpm start:remote` 自动设为 `1`。不要在本机明文 HTTP 上启用，否则浏览器不会回传会话 |
 | `YANGCLOUD_REGISTRATION` | `open` | **v4.2** 公开自助注册姿态：仅 `open`/`closed`（忽略大小写与首尾空白）。其他值记为 `invalid`、`valid:false` 且失败关闭注册，不回退 open；`open` 允许任何访客创建全新独立工作区，`closed` 返回 403 `registration_disabled`。普通 `pnpm start` 默认 open 供本机使用，`pnpm start:remote` 用 closed；首次空库 Setup 仍须先在本地回环完成 |
 | `YANGCLOUD_PUBLIC_HTTPS` | 未设 | **v4.2** 仅设为 `1` 时在响应加 HSTS `Strict-Transport-Security: max-age=15552000`；只应在可信 HTTPS 终止入口启用（`start:remote` 默认 `1`），不要在明文回环开发实例上打开。 |
-| `YANGCLOUD_MAX_STEPS` | `12` | 一次 turn 的最大模型步数；超过得到 `max_turns`。想控制的是一次对话消耗的上界，不是模型总请求次数 |
+| `YANGCLOUD_MAX_STEPS` | `12` | **v4.35.0** 一次 turn 的模型调用次数上界（含最后固定一次无工具收尾；既有错误退避重试另计）。默认 12 即前 11 次可带工具、第 12 次无 `tools` 收尾，`1` 直接收尾且旧耗尽检查点钳到收尾格。收尾正常计费，得到非空 `agent.message` 后可按 `max_turns` 结束；空白收尾有界重试，仍空显式失败，不保证内容完整或任务完成 |
 | `YANGCLOUD_MAX_OUTPUT_TOKENS` | `32768` | 每次模型请求的 output token 请求帽/上限（≥1024），实际值还受模型上限和请求里值约束 |
 | `YANGCLOUD_SANDBOX_RUNTIME` | `Docker` | 仅展示/标记用的运行时标签；**不会**把 Docker 切换成 gVisor 或别的 runtime |
 | `YANGCLOUD_SANDBOX_IDLE_TTL_MS` | `1800000` | **v4.8.0** 无活跃 turn、终端租约且没有 `workspace_authoritative_at` 权威标记的运行容器空闲多久后可回收（30 分钟）。空白、非有限值或负值回退默认；正值 floor 后截断到 `1000`–`2592000000` ms（1 秒–30 天）；恰好 `0` 关闭自动回收。按调用读 `process.env`，改值实际重启生效；响应 `session.sandbox.idle_ttl_ms` 是当前有效值 |

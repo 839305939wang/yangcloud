@@ -1,8 +1,10 @@
 
-# 验收报告：v4.47.0 每会话模型覆盖 + 更早历史记录
+# 验收报告：v4.48.0 回答文件直达工作区 + 更早历史记录
 
 > **历史事实：2026-12-22（Asia/Shanghai）· YangCloud v4.46.0** · [文档中心](../README.md) · [ADR-0070](../decisions/0070-live-recorded-costs.md) · [运行中已记录费用架构](../architecture/live-recorded-costs.md) · [脱敏实测 JSON](../evidence/v4.46.0-live-costs-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。v4.46.0 当时：运行/重调度的回合现在只展示本轮**已经记录**的模型费用，不估算在途或未来；仍是浏览器对既有 canonical 结束记录的纯投影。真实代表 Flash 两轮 `.08+.05=.13 credits`，Chrome159 两视口 **36/36**，自动 **332 项/179 模块/Vite1943**。
-> **最新事实：2026-12-22（Asia/Shanghai）· YangCloud v4.47.0** · [文档中心](../README.md) · [ADR-0071](../decisions/0071-per-session-model-override.md) · [会话模型覆盖架构](../architecture/session-model-overrides.md) · [脱敏实测 JSON](../evidence/v4.47.0-session-model-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.47.0：空闲会话可把下一回合切换为另一个可用 chat 模型或恢复冻结默认，不改 Agent、上下文、旧历史与账本；成功保存才关弹窗并还焦，失败保留选择，忙碌409、非法400。**332项测试/181模块/181节点/0环/0违规、Vite1944**；真实 Chrome159 桌面42项与手机27项共 **69/69**，两视口 axe violations空但部分状态仍余 contrast incomplete，不当通过。
+> **最新事实：2026-12-22（Asia/Shanghai）· YangCloud v4.48.0** · [文档中心](../README.md) · [ADR-0072](../decisions/0072-answer-file-links.md) · [回答文件链接架构](../architecture/answer-file-links.md) · [脱敏实测 JSON](../evidence/v4.48.0-answer-file-links-live.json) · [测试策略](./test-strategy.md)。本页顶部是 v4.48.0：从已加载规范事件把本轮成功 Write／Edit 投影为可读回答下的工作区文件链接（最近触碰优先、最多 6 项及总数入口），复用既有 Files 会话与一次性 path 提示，不新增 API、数据库、依赖或 Runtime。最终 `pnpm verify` exit 0：**338 项、183 TS/TSX 模块／183 节点／0 环／0 分层违规、Vite1946**；真实 Chrome159 自有隔离 QA 桌面 **19/19**、手机 **15/15** 共 **34/34**。所有已跑 axe 状态 violations=[]，但仍有 contrast incomplete，不当通过或 WCAG 认证。详细证据及边界见下。
+
+> **历史事实：2026-12-22 · YangCloud v4.47.0** · [ADR-0071](../decisions/0071-per-session-model-override.md) · [会话模型覆盖架构](../architecture/session-model-overrides.md) · [脱敏实测 JSON](../evidence/v4.47.0-session-model-live.json)。当时空闲会话可覆盖下一回合模型或恢复冻结默认；自动 332项/181模块/Vite1944，两视口 Chrome159 69/69。保留为历史记录，最新现状以上方 v4.48.0 与文档中心为准。
 
 > **历史事实（v4.45.0）：2026-12-22（Asia/Shanghai）· YangCloud v4.45.0** · [文档中心](../README.md) · [ADR-0069](../decisions/0069-direct-mode-and-stream-retraction.md) · [纯对话与流式撤回架构](../architecture/direct-mode-and-stream-retraction.md) · [脱敏实测 JSON](../evidence/v4.45.0-direct-mode-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.45.0：Agent 默认与会话答复方式新增第三种 **纯对话 `direct`**，宿主和 Runtime 不提供任何工具、Skill 或 TodoWrite，模型只据当前对话、真实附件、已有结果与知识回答，以单个逻辑步骤正常 `end_turn`；执行任务／咨询答复保留旧语义。另修复模型流出错后未提交的半段正文残留成幽灵气泡：Runtime 在失败前发 `model_retract`，宿主清标记并转瞬时 `content_retract`，浏览器在轮次边界清空瞬态流。真实官方 DeepSeek 在可见13字符部分正文后由键盘激活停止按钮，无残留、重载不复活；代表 Flash 两视口真实运行三模式。全量 **332项/179模块/Vite1943**，Chrome159 **100/100**，15个 axe 状态 violations空但仍有 contrast incomplete，不当通过。无新路由、表、ENV、依赖或后台任务；详细实测与限制见 §0。
 
@@ -14,7 +16,19 @@
 
 > 历史事实（v4.35.0）：2026-12-22（Asia/Shanghai）· YangCloud **v4.35.0** · [文档中心](../README.md) · [ADR-0059](../decisions/0059-bounded-closing-answer.md) · [收尾架构](../architecture/bounded-closing-answer.md) · [证据 JSON](../evidence/v4.35.0-bounded-closing-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.35.0 步数上限前无工具收尾；v4.34.0 TodoWrite 及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.47.0 每会话模型覆盖：保留上下文，按回合边界生效（当前）
+## 0. v4.48.0 回答里的本轮写入文件：从成功工具记录直达既有 Files（当前）
+
+**为何做。** 真实工具回合写出报告后，可读回答与文件页仍隔着手动找会话、猜路径。本增量只连接既有证据：本轮成功 Write／Edit 的规范调用与对应非错工具结果，不解析自然语言或推断未记录交付物。此前每会话模型覆盖记录移至下文历史 §0。
+
+**实际交付。** 新纯投影 `turnFileLinksByAnswer(events, toolResults)`：按 `tool_use_id` 配对成功且非错的 Write／Edit，规范化工作区路径，最近触碰优先去重，显示最近 6 项并保留完整总数，提供「另有 N 个 · 查看文件」；新用户消息、idle、terminated 清空，挂起/失败、越根、畸形/被隐藏的不可读答复不挂链接。成功可读回答下分组「本轮写入的文件」；链接可见文字、标题与无障碍名称说明仅成功记录、之后可能已改动或删除、不包含 Bash 等其他产生方式。路径输入只用于导航，Files 仍做会话归属和文件访问权威校验。复用 `/files?session=…&path=…`：先确认真实会话，再一次性消费并从 URL 去掉 path，刷新或切换不重放；已有未保存草案走既有丢弃确认，取消保留草案；归档等只读不切换，读取失败由既有状态显示。没有新的公开 API、表字段、依赖、ENV、Runtime 镜像或自动模型调用。
+
+**自动验证。** `tests/answer-file-links.test.ts` 6 项纯函数与 SSR 检查：路径别名、反斜线、点段、越根、NUL、超长、href 编码；只接受成功且非错的 Write／Edit，忽略挂起/失败/畸形调用，去重最近触碰顺序、超过 6 项的总数入口；隐藏泄露工具协议与不可读答复不附；user.message/idle/terminated 清理；SSR 核验标签、真实路径链接、边界提示、aria 与无链接状态。最终 `pnpm verify` exit 0（`.research/qa/v448-final-verify-2.log`）：严格 TypeScript、**338 项通过**、**183 个 TS/TSX 模块／183 节点／0 环／0 架构违规**、Vite **1946 modules**，仅既有大 chunk 警告。最初答案链接单测的联合数组类型推断曾令 tsc 报错，修正夹具类型后全套重跑通过，属于测试代码修正。构建资产为 `index-BitN3GgD.js` 1,063.78kB/gzip315.92 与 `index-CuBd5VEP.css` 306.51kB/gzip59.45，另 TerminalPanel 按需分块。
+
+**真实运行验收。** 自有隔离 QA Agent `agent_9f841c98123dce5076dc133b`（冻结 v1，元数据保留）与 Session `sess_db2e24c963cb4e0edf82a9b8`，OpenCode Go DeepSeek-V4.1-Flash、execute、六工具，真实 Docker。最终重跑代表回合三次真实模型调用依次 `.04 + 0 + .05 = .09 credits`，`end_turn`；成功工具 Write `reports/质量周报.txt`、Write `notes.md`、Edit `reports/质量周报.txt`。可读回答下两个入口按最近触碰排列 [报告, 笔记]，不附到旧回合；真实指针各自打开 Files，读到权威已保存正文与「已保存」，刷新后保持 Files 会话页且 path 提示不重放，Agent 版本与元数据未改。桌面 1440×900 Chrome159 **19/19**、手机 390×844 **15/15**（使用同一真实规范答复），共 **34/34**；桌面链接高32px，手机44px，文字换行、无外层溢出，控制台、Runtime、日志和错误响应核验无报错。未单独做脏稿丢弃的真实浏览器删除性测试；该路径复用已存在确认组件与单元，不能将本轮 34 项解释为这条保护已被重新穷尽或完整交付物保证。仅代表模型/视口，不代表所有供应商或辅助技术。
+
+**可访问性与限制。** axe 在所有已跑状态 `violations=[]`，但仍有 `color-contrast` incomplete（桌面对话 initial2、overridden1、official-answer23、final23；手机 initial0、official-answer21、final20 节点；文件视图 desktop/mobile 各仍余1节点），未完成规则**不当通过，不声称 WCAG 合规**。真实 QA 截图与读数归档为 7 PNG + 1 份脱敏 JSON 共 8 件原始证据。只覆盖当前页面已加载事件，不代表已经删除/移动/后续覆盖后的最终文件或全部历史；Bash 产物、上传、自动生成文件不属于投影；工具成功不是内容正确性验证。见 [ADR-0072](../decisions/0072-answer-file-links.md)、[架构](../architecture/answer-file-links.md)与[证据图库](./evidence-gallery.md)。
+
+## 0. v4.47.0 每会话模型覆盖：保留上下文，按回合边界生效（历史）
 
 **真实摩擦与实现。** 冻结 Agent 快照保证会话可重现，却让「用同一上下文试另一模型」只能改 Agent 或重开会话。新增可空 `sessions.model_override`，仅 Session 显式选择非空时覆盖，否则继承冻结默认；有效模型由 Runner、恢复、图片入口与导出共用。复用 Session `POST` 更新入口，可用 chat 模型才保存，null 仅在冻结默认仍可用时清除；非空闲或有活跃 turn 返回409 `session_busy`，类型/未知/不可用400，不修改 Agent、旧回合、工具开关或账本。公共会话保留有效 `model`，新增来源与 `_ui` 名称供头部标签和搜索。无新路由、表、ENV、依赖或 Runtime 镜像。
 

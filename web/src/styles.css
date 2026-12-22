@@ -3660,3 +3660,23 @@ body.modal-open { overflow: hidden; }
   .model-option-sub { text-wrap: pretty; }
   .session-model-dialog .modal-foot .btn { min-height: 44px; }
 }
+
+/* v4.48.0 Answer file links: quiet evidence of successful Write/Edit records below the readable answer. */
+.chat-answer-files { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 6px 2px 0; min-width: 0; }
+.chat-answer-files-label { flex: none; color: #3f5e49; font-size: 11px; font-weight: 650; letter-spacing: .015em; line-height: 1.6; }
+.chat-answer-files-list { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+.chat-answer-file { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; min-width: 0; min-height: 32px; padding: 4px 9px; border: 1px solid #cfdbd0; border-radius: 8px; background: #f6faf4; color: #244a35; font-size: 11.5px; font-weight: 600; line-height: 1.45; text-decoration: none; }
+.chat-answer-file svg { flex: none; color: #456b53; }
+.chat-answer-file span { min-width: 0; overflow-wrap: anywhere; }
+.chat-answer-file:hover { border-color: #adc5b2; background: #eaf3e6; color: #183c29; }
+.chat-answer-files-more { display: inline-flex; align-items: center; min-height: 32px; padding: 2px 4px; color: #365c46; font-size: 11.5px; font-weight: 600; line-height: 1.5; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.chat-answer-files-more:hover { color: #173f2a; }
+.chat-answer-file:focus-visible, .chat-answer-files-more:focus-visible { outline: 2px solid #2d6c4e; outline-offset: 2px; }
+@media (max-width: 600px) {
+  .chat-answer-files { align-items: flex-start; gap: 5px 6px; }
+  .chat-answer-files-label { flex: 1 1 100%; font-size: 11px; padding-left: 1px; }
+  .chat-answer-files-list { width: 100%; gap: 6px; }
+  .chat-answer-file { align-items: flex-start; min-height: 44px; padding: 10px 11px; font-size: 12px; line-height: 1.5; }
+  .chat-answer-file svg { margin-top: 2px; }
+  .chat-answer-files-more { min-height: 44px; padding: 9px 3px; font-size: 11.5px; }
+}

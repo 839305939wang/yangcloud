@@ -1,0 +1,382 @@
+{
+  "version": "v4.48.0",
+  "recordedAt": "2026-12-22T15:22:57.698Z",
+  "kind": "own isolated QA fixture; real OpenCode Go Flash turn through Docker + real Chrome159 desktop/mobile pointer verification",
+  "fixture": {
+    "agent_version": 1,
+    "model": "opencode-go:deepseek-v4.1-flash",
+    "response_mode": "execute",
+    "note": "Only owned QA session modified; Agent version unchanged."
+  },
+  "desktop": {
+    "pass": 19,
+    "total": 19,
+    "failed": [],
+    "checks": [
+      {
+        "name": "real keyboard inserted the Chinese deliverables request",
+        "pass": true
+      },
+      {
+        "name": "submitted turn emitted new canonical status_running",
+        "pass": true
+      },
+      {
+        "name": "real executor accepted Write, Edit and produced final readable answer",
+        "pass": true
+      },
+      {
+        "name": "final answer visibly reports both written files without repeating every verification step",
+        "pass": true
+      },
+      {
+        "name": "final readable answer renders file link group after real Write/Edit completion",
+        "pass": true
+      },
+      {
+        "name": "link label and title disclose success-record scope and possible later changes/deletion",
+        "pass": true
+      },
+      {
+        "name": "both latest successful files appear with newest-touched first and encoded session path",
+        "pass": true
+      },
+      {
+        "name": "answer links fit the viewport and meet touch target minimum on mobile",
+        "pass": true
+      },
+      {
+        "name": "answer page has no horizontal outer overflow",
+        "pass": true
+      },
+      {
+        "name": "links stay inside a readable final answer area and do not obscure composer",
+        "pass": true
+      },
+      {
+        "name": "axe readable answer with links has zero violations",
+        "pass": true
+      },
+      {
+        "name": "pointer on answer link opens Files for the same session and selects the report",
+        "pass": true
+      },
+      {
+        "name": "files editor shows the real edited content containing the new review marker",
+        "pass": true
+      },
+      {
+        "name": "one-shot path hint is removed while keeping session query",
+        "pass": true
+      },
+      {
+        "name": "Files opened from link has no horizontal outer overflow",
+        "pass": true
+      },
+      {
+        "name": "axe Files with selected report has zero violations",
+        "pass": true
+      },
+      {
+        "name": "pointer on second answer link selects notes.md in the same workspace",
+        "pass": true
+      },
+      {
+        "name": "reload stays on Files session query and does not reapply removed path hint",
+        "pass": true
+      },
+      {
+        "name": "Agent configuration and frozen metadata are untouched by answer links",
+        "pass": true
+      }
+    ],
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "browser": "Chrome/159.0.8154.110",
+    "recordedAt": "2026-12-22T15:18:47.772Z",
+    "shots": [
+      "v4.48.0-answer-links-desktop-01-running.png",
+      "v4.48.0-answer-links-desktop-02-answer-file-links.png",
+      "v4.48.0-answer-links-desktop-03-report-opened.png",
+      "v4.48.0-answer-links-desktop-04-notes-opened.png"
+    ],
+    "errors": {
+      "console": 0,
+      "runtime": 0,
+      "log": 0,
+      "responses": 0
+    },
+    "axe": {
+      "answer": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 15
+          }
+        ],
+        "passes": 42
+      },
+      "files-report": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 1
+          }
+        ],
+        "passes": 38
+      }
+    },
+    "answerLinks": [
+      {
+        "path": "reports/质量周报.txt",
+        "href": "/files?session=sess_db2e24c963cb4e0edf82a9b8&path=reports%2F%E8%B4%A8%E9%87%8F%E5%91%A8%E6%8A%A5.txt",
+        "height": 32,
+        "width": 146.5625,
+        "fontSize": "11.5px",
+        "minHeight": "32px",
+        "aria": "打开工作区文件：reports/质量周报.txt。这是本轮写入或编辑成功的记录，文件之后可能已被改动或删除。",
+        "title": "打开工作区文件：reports/质量周报.txt（之后可能已被改动或删除）"
+      },
+      {
+        "path": "notes.md",
+        "href": "/files?session=sess_db2e24c963cb4e0edf82a9b8&path=notes.md",
+        "height": 32,
+        "width": 88.5625,
+        "fontSize": "11.5px",
+        "minHeight": "32px",
+        "aria": "打开工作区文件：notes.md。这是本轮写入或编辑成功的记录，文件之后可能已被改动或删除。",
+        "title": "打开工作区文件：notes.md（之后可能已被改动或删除）"
+      }
+    ],
+    "answerLabel": "本轮写入的文件",
+    "mutation": {
+      "model": "opencode-go:deepseek-v4.1-flash",
+      "effective_stop": {
+        "type": "end_turn"
+      },
+      "credits": 0.27,
+      "recordedModelCalls": [
+        {
+          "error": false,
+          "credits": 0.04
+        },
+        {
+          "error": false,
+          "credits": 0
+        },
+        {
+          "error": false,
+          "credits": 0.05
+        }
+      ],
+      "tools": [
+        {
+          "name": "Write",
+          "file_path": "reports/质量周报.txt"
+        },
+        {
+          "name": "Write",
+          "file_path": "notes.md"
+        },
+        {
+          "name": "Edit",
+          "file_path": "reports/质量周报.txt"
+        }
+      ],
+      "results": [
+        {
+          "is_error": false
+        },
+        {
+          "is_error": false
+        },
+        {
+          "is_error": false
+        }
+      ],
+      "readableAnswer": [
+        "写入已完成：\n\n1. `reports/质量周报.txt`：我先用 Write 写入了“本周完成：”和“发布核对通过。”两行；再用 Edit 把“发布核对通过”替换为“发布核对通过（已复核）”，共替换 1 处。\n2. `notes.md`：我用 Write 写入了待办清单，共三行，分别为“待办：”“- 整理客户反馈”和“- 更新发布说明”。\n\n未做其他检查或搜索。"
+      ]
+    },
+    "filesAfterLink": {
+      "report": {
+        "path": "/data\nreports/质量周报.txt",
+        "url": "/files?session=sess_db2e24c963cb4e0edf82a9b8",
+        "editor": "本周完成：\n发布核对通过（已复核）。\n",
+        "pill": "已保存",
+        "errors": []
+      },
+      "notes": {
+        "path": "/data\nnotes.md",
+        "url": "/files?session=sess_db2e24c963cb4e0edf82a9b8",
+        "editor": "待办：\n- 整理客户反馈\n- 更新发布说明\n",
+        "pill": "已保存",
+        "errors": []
+      },
+      "afterReload": {
+        "url": "/files?session=sess_db2e24c963cb4e0edf82a9b8",
+        "path": null
+      }
+    },
+    "agentUnchanged": true
+  },
+  "mobile": {
+    "pass": 15,
+    "total": 15,
+    "failed": [],
+    "checks": [
+      {
+        "name": "final readable answer renders file link group after real Write/Edit completion",
+        "pass": true
+      },
+      {
+        "name": "link label and title disclose success-record scope and possible later changes/deletion",
+        "pass": true
+      },
+      {
+        "name": "both latest successful files appear with newest-touched first and encoded session path",
+        "pass": true
+      },
+      {
+        "name": "answer links fit the viewport and meet touch target minimum on mobile",
+        "pass": true
+      },
+      {
+        "name": "answer page has no horizontal outer overflow",
+        "pass": true
+      },
+      {
+        "name": "links stay inside a readable final answer area and do not obscure composer",
+        "pass": true
+      },
+      {
+        "name": "axe readable answer with links has zero violations",
+        "pass": true
+      },
+      {
+        "name": "pointer on answer link opens Files for the same session and selects the report",
+        "pass": true
+      },
+      {
+        "name": "files editor shows the real edited content containing the new review marker",
+        "pass": true
+      },
+      {
+        "name": "one-shot path hint is removed while keeping session query",
+        "pass": true
+      },
+      {
+        "name": "Files opened from link has no horizontal outer overflow",
+        "pass": true
+      },
+      {
+        "name": "axe Files with selected report has zero violations",
+        "pass": true
+      },
+      {
+        "name": "pointer on second answer link selects notes.md in the same workspace",
+        "pass": true
+      },
+      {
+        "name": "reload stays on Files session query and does not reapply removed path hint",
+        "pass": true
+      },
+      {
+        "name": "Agent configuration and frozen metadata are untouched by answer links",
+        "pass": true
+      }
+    ],
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "browser": "Chrome/159.0.8154.110",
+    "recordedAt": "2026-12-22T15:19:45.794Z",
+    "shots": [
+      "v4.48.0-answer-links-mobile-02-answer-file-links.png",
+      "v4.48.0-answer-links-mobile-03-report-opened.png",
+      "v4.48.0-answer-links-mobile-04-notes-opened.png"
+    ],
+    "errors": {
+      "console": 0,
+      "runtime": 0,
+      "log": 0,
+      "responses": 0
+    },
+    "axe": {
+      "answer": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 9
+          }
+        ],
+        "passes": 42
+      },
+      "files-report": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 1
+          }
+        ],
+        "passes": 37
+      }
+    },
+    "answerLinks": [
+      {
+        "path": "reports/质量周报.txt",
+        "href": "/files?session=sess_db2e24c963cb4e0edf82a9b8&path=reports%2F%E8%B4%A8%E9%87%8F%E5%91%A8%E6%8A%A5.txt",
+        "height": 44,
+        "width": 155.28125,
+        "fontSize": "12px",
+        "minHeight": "44px",
+        "aria": "打开工作区文件：reports/质量周报.txt。这是本轮写入或编辑成功的记录，文件之后可能已被改动或删除。",
+        "title": "打开工作区文件：reports/质量周报.txt（之后可能已被改动或删除）"
+      },
+      {
+        "path": "notes.md",
+        "href": "/files?session=sess_db2e24c963cb4e0edf82a9b8&path=notes.md",
+        "height": 44,
+        "width": 94.765625,
+        "fontSize": "12px",
+        "minHeight": "44px",
+        "aria": "打开工作区文件：notes.md。这是本轮写入或编辑成功的记录，文件之后可能已被改动或删除。",
+        "title": "打开工作区文件：notes.md（之后可能已被改动或删除）"
+      }
+    ],
+    "answerLabel": "本轮写入的文件",
+    "mutation": null,
+    "filesAfterLink": {
+      "report": {
+        "path": "/data\nreports/质量周报.txt",
+        "url": "/files?session=sess_db2e24c963cb4e0edf82a9b8",
+        "editor": "本周完成：\n发布核对通过（已复核）。\n",
+        "pill": "已保存",
+        "errors": []
+      },
+      "notes": {
+        "path": "/data\nnotes.md",
+        "url": "/files?session=sess_db2e24c963cb4e0edf82a9b8",
+        "editor": "待办：\n- 整理客户反馈\n- 更新发布说明\n",
+        "pill": "已保存",
+        "errors": []
+      },
+      "afterReload": {
+        "url": "/files?session=sess_db2e24c963cb4e0edf82a9b8",
+        "path": null
+      }
+    },
+    "agentUnchanged": true
+  }
+}

@@ -7,6 +7,7 @@ import type { FileEntry, PageResponse, Session } from '../types';
 import { Button, ConfirmModal, EmptyState, Field, Modal, PageHeader, Pagination, Pill, Select, cx, useDebouncedValue, usePagedQuery } from '../components';
 import { num, timeAgo } from '../util';
 import { useUnsavedChanges } from '../unsaved';
+import { normalizeWorkspaceFilePath } from '../workspacePath';
 
 type FileRead = { path: string; content: string; size: number; binary: boolean; truncated: boolean; revision: string; session_id: string };
 type FileConflict = { kind: 'save' | 'delete'; message: string };
@@ -23,6 +24,7 @@ const HISTORY_REASON_META: Record<ConsoleFileHistoryReason, { label: string; ton
 export default function FilesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const sessionParam = searchParams.get('session') || '';
+  const filePathParam = searchParams.get('path') || '';
   const [sessions, setSessions] = useState<Session[]>([]);
   const [sessionsLoaded, setSessionsLoaded] = useState(false);
   const [selectedPath, setSelectedPath] = useState('');
@@ -128,6 +130,17 @@ export default function FilesPage() {
   }, [sessionsLoaded, sessions, sessionParam, searchParams, setSearchParams]);
 
   useEffect(() => { setSelectedPath(''); setFile(null); setFilter(''); setSearchMode('path'); setContentQuery(''); setContentPage(1); setContentPageSize(10); setContentResult(null); setContentLoading(false); setContentError(''); setHistoryOpen(false); setHistoryError(''); setHistoryRestoringId(null); setHistoryCleaning(false); setHistoryCleanupTarget(null); setHistoryNotice(''); clearHistoryPreview(); historyDownloadTokenRef.current += 1; setHistoryDownloadingId(null); setArchiveNotice(''); setArchiveError(''); filesPaged.setPage(1); }, [sessionParam]);
+
+  // Timeline file links use an optional one-shot `path` hint. Consume it after the session
+  // is validated so switching workspace never carries a stale file selection into another session.
+  useEffect(() => {
+    if (!filePathParam || !sessionsLoaded || !sessions.some(s => s.id === sessionParam)) return;
+    const requested = normalizeWorkspaceFilePath(filePathParam);
+    const next = new URLSearchParams(searchParams); next.delete('path'); setSearchParams(next, { replace: true });
+    if (!requested || archiving) return;
+    if (dirty) { setPendingSwitch({ kind: 'file', path: requested }); return; }
+    setFileNotice(''); setSelectedPath(requested);
+  }, [filePathParam, sessionsLoaded, sessions, sessionParam]);
 
   useEffect(() => {
     if (searchMode !== 'content' || !sessionParam || !debouncedContentQuery) { setContentResult(null); setContentLoading(false); setContentError(''); return; }

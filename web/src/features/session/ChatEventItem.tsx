@@ -1,15 +1,18 @@
 import MarkdownBody from './MarkdownBody';
-import { AlertCircle, Clock3 } from 'lucide-react';
+import { AlertCircle, Clock3, FileText } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import type { ApiEvent, Session } from '../../types';
 import { AgentGlyph, CopyButton, cx } from '../../components';
+import { workspaceFileHref } from '../../workspacePath';
 import { formatDateTime } from '../../util';
 import { stopLabel, textOf, userMessageParts } from './sessionModel';
 import { isLeakedToolProtocol } from './finalAnswer';
 import { formatTurnDuration, turnMetricsSummary, type TurnMetrics } from './turnMetrics';
+import type { TurnFileLinks } from './turnFiles';
 
-type Props = { ev: ApiEvent; session: Session; rescheduleActive?: boolean; metrics?: TurnMetrics };
+type Props = { ev: ApiEvent; session: Session; rescheduleActive?: boolean; metrics?: TurnMetrics; turnFiles?: TurnFileLinks };
 
-export default function ChatEventItem({ ev, session, rescheduleActive = false, metrics }: Props) {
+export default function ChatEventItem({ ev, session, rescheduleActive = false, metrics, turnFiles }: Props) {
                   if (ev.type === 'user.message') {
                     const { text, images } = userMessageParts(ev.content);
                     if (!text.trim() && !images.length) return null;
@@ -53,6 +56,15 @@ export default function ChatEventItem({ ev, session, rescheduleActive = false, m
                         <div className="chat-msg-main">
                           <div className="chat-meta"><span>{session.agent?.name || '智能体'}</span><CopyButton className="chat-answer-copy" text={text} label="复制回答" ariaLabel="复制这条回答" /></div>
                           <div className="chat-bubble agent-bubble markdown-body"><MarkdownBody>{text}</MarkdownBody></div>
+                          {turnFiles && turnFiles.paths.length > 0 ? (
+                            <div className="chat-answer-files" role="group" aria-label="本轮写入的工作区文件">
+                              <span className="chat-answer-files-label" title="仅列出本轮成功完成的 Write / Edit；后续步骤或手动修改可能已改动或删除，不包含 Bash 等方式产生的文件。">本轮写入的文件</span>
+                              <div className="chat-answer-files-list">
+                                {turnFiles.paths.map(path => <Link key={path} className="chat-answer-file" to={workspaceFileHref(session.id, path)} title={'打开工作区文件：' + path + '（之后可能已被改动或删除）'} aria-label={'打开工作区文件：' + path + '。这是本轮写入或编辑成功的记录，文件之后可能已被改动或删除。'}><FileText size={13} aria-hidden="true" /><span>{path}</span></Link>)}
+                              </div>
+                              {turnFiles.total > turnFiles.paths.length ? <Link className="chat-answer-files-more" to={'/files?session=' + encodeURIComponent(session.id)}>另有 {turnFiles.total - turnFiles.paths.length} 个 · 查看文件</Link> : null}
+                            </div>
+                          ) : null}
                         </div>
                       </div>
                     );

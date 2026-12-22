@@ -1,12 +1,28 @@
 # 证据图库
 
-> 2026-12-22 · v4.47.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-22 · v4.48.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **496 件原始证据 = 350 PNG + 52 JPEG + 94 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **505 件原始证据 = 357 PNG + 52 JPEG + 96 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.47.0 上下文不变的每会话模型覆盖
+## v4.48.0 从可读回答直达本轮写入的工作区文件
+
+**真实验收（自有隔离 QA）。** 真实 Docker 与代表 OpenCode Go Flash 执行成功 Write `reports/质量周报.txt`、Write `notes.md`、Edit `reports/质量周报.txt`，回答显示两个文件入口、最近触碰优先。真实指针分别打开 Files 中已保存的文件正文，刷新不重放 `path`，Agent 版本不变；Chrome159 桌面19/19、手机15/15共 **34/34**。桌面32px/手机44px，窄屏换行且无外层溢出。只投影已加载事件中的成功 Write／Edit，不覆盖 Bash、上传、全历史或文件生存性；axe violations全空但仍有 contrast incomplete，不当通过。详见[ADR-0072](../decisions/0072-answer-file-links.md)、[架构](../architecture/answer-file-links.md)与[验收报告](./acceptance-report.md)。
+
+| 原始文件 | 所见状态 |
+|---|---|
+| [desktop-01 运行中](../evidence/v4.48.0-answer-links-desktop-01-running.png) | 真实工具回合与运行进度。 |
+| [desktop-02 回答文件入口](../evidence/v4.48.0-answer-links-desktop-02-answer-file-links.png) | 可读回答下的本轮写入文件组、两个路径和边界提示。 |
+| [desktop-03 工作区报告](../evidence/v4.48.0-answer-links-desktop-03-report-opened.png) | 点击报告后 Files 页已保存正文与「已保存」。 |
+| [desktop-04 笔记](../evidence/v4.48.0-answer-links-desktop-04-notes-opened.png) | 点击第二个入口打开另一份记录。 |
+| [mobile-02 回答入口](../evidence/v4.48.0-answer-links-mobile-02-answer-file-links.png) | 390×844 链接换行、44px目标可读。 |
+| [mobile-03 报告](../evidence/v4.48.0-answer-links-mobile-03-report-opened.png) | 手机点击后打开同会话报告。 |
+| [mobile-04 笔记](../evidence/v4.48.0-answer-links-mobile-04-notes-opened.png) | 手机第二链接打开笔记。 |
+
+**脱敏汇总**：[v4.48.0-answer-file-links-live.json](../evidence/v4.48.0-answer-file-links-live.json)。
+
+## v4.47.0 上下文不变的每会话模型覆盖（历史）
 
 **真实验收（自有隔离QA）。** Chrome159.0.8154.110，真实Docker，桌面1440×900 **42/42**、手机390×844 **27/27**，共 **69/69**。同一会话继承OpenCode Go Flash，经真实模型选择器换成DeepSeek官方Flash后发出真实、零工具、`end_turn`答复且该调用已记录费用0；重载仍保留来源；恢复默认后在相同历史用OpenCode Go Flash真实回答并记正值。桌面与手机分别验证，测试夹具不混入真实用户数据。是代表性两模型验证，不是全部模型或账单保证。
 

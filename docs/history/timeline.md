@@ -1,12 +1,20 @@
 # 开发时间线与版本演进
 
-> 2026-12-22 · v4.47.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-22 · v4.48.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
 **一晚从 0 到 v2.2.0 不等于所有都一次写对。** 下表/叙述记录真实提交次序、每版目标、发现的问题与取舍；被修正的旧数字留在对应历史档案，不重写旧截图。下面的提交可由 `git log --oneline --decorate --stat` 核对；工作树提交是权威，文档中快照数值不代替 git。
 
-## v4.47.0 上下文不变，模型可为本会话临时切换（当前，提交见 `git log -1`）
+## v4.48.0 从可读回答直达本轮写入的工作区文件（当前，提交见 `git log -1`）
+
+**沿用的用户摩擦。** 真实长回合能成功写入报告，但回答与文件页之间需要用户自己找会话和路径。此增量只把规范事件里成功的 Write／Edit 投影为可读回答下的链接，不把自然语言或工具说明当交付物。
+
+**决定与实现。** 纯函数按 `tool_use_id` 关联成功且非错的结果、规范化工作区相对路径、最近触碰优先去重、至多6项同时保留总数，新用户消息/idle/terminated 清空，隐藏或异常答复不附。只投影已加载事件，不覆盖 Bash、上传或文件生存性；没有新 API、表、ENV、依赖或 Runtime。链接到既有 Files `session&path`，先确认会话再一次性去掉提示；已有草案确认丢弃，读不到由既有状态处理。
+
+**真实验收。** 真实 Docker/OpenCode Go Flash 的三次成功写入/编辑与自有隔离会话；真实 Chrome159 桌面19/19、手机15/15共 **34/34**。两个链接真实指针打开文件正文，刷新不重放，Agent不变，axe所有状态violations空但color-contrast incomplete不当通过。最终自动 **338项/183模块/Vite1946**，证据7 PNG+1 JSON，见[ADR-0072](../decisions/0072-answer-file-links.md)、[架构](../architecture/answer-file-links.md)与[验收报告](../verification/acceptance-report.md)。
+
+## v4.47.0 上下文不变，模型可为本会话临时切换（历史）
 
 **沿用的用户摩擦。** 会话冻结 Agent 的模型便于重现，但试另一模型只能修改 Agent（影响以后会话）或重建会话（丢上下文）。v4.47.0 给当前空闲会话一个显式边界，而不是把模型藏进提示。
 

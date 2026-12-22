@@ -1,0 +1,2265 @@
+{
+  "tag": "v4.51.0",
+  "feature": "in-session conversation outline",
+  "version": "4.51.0",
+  "scope": "presentation-only projection of already-loaded canonical user.message and readable agent.message events; no new API, table, dependency, environment variable or Runtime change",
+  "fixture": "own isolated QA Agent/session reused from v4.49.0; no other conversations modified or archived",
+  "provider": "OpenCode Go DeepSeek-V4.1-Flash via real Docker sandbox and host gateway",
+  "checks": {
+    "desktop": 31,
+    "mobile": 31,
+    "total": 62
+  },
+  "modes": {
+    "desktop": {
+      "endedAt": "2026-12-22T17:50:35.571Z",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "chrome": "Chrome/159.0.8154.110",
+      "health": {
+        "version": "4.51.0",
+        "status": "ok",
+        "ready": "ready"
+      },
+      "passed": 31,
+      "total": 31,
+      "failed": [],
+      "errors": {
+        "console": 0,
+        "runtime": 0,
+        "log": 0,
+        "responses": 0
+      },
+      "checks": [
+        {
+          "name": "hardened production reports v4.51.0 healthy and ready",
+          "pass": true
+        },
+        {
+          "name": "own QA fixture loads with enough visible loaded Q&A for navigation and more history available",
+          "pass": true
+        },
+        {
+          "name": "initial page is attached, no overflow, composer present",
+          "pass": true
+        },
+        {
+          "name": "toolbar exposes enabled native outline trigger with exact loaded count and accessible name",
+          "pass": true
+        },
+        {
+          "name": "outline trigger fits inside toolbar/viewport and meets target height",
+          "pass": true
+        },
+        {
+          "name": "axe attached-toolbar has zero confirmed violations",
+          "pass": true
+        },
+        {
+          "name": "pointer/touch opens an aria-modal dialog titled 问答目录 with loaded-only subtitle and caveat",
+          "pass": true
+        },
+        {
+          "name": "dialog opens on first row and every row is a native button for each loaded Q&A pair",
+          "pass": true
+        },
+        {
+          "name": "outline dialog/list/rows/footer fit viewport with no horizontal overflow and usable row targets",
+          "pass": true
+        },
+        {
+          "name": "footer has explicit native 关闭 button meeting target size",
+          "pass": true
+        },
+        {
+          "name": "loaded questions/answers match expected pairing, including pending/unloaded boundary states",
+          "pass": true
+        },
+        {
+          "name": "axe outline-open-pointer has zero confirmed violations",
+          "pass": true
+        },
+        {
+          "name": "native Escape closes dialog without scrolling and restores focus to toolbar opener",
+          "pass": true
+        },
+        {
+          "name": "native Enter on toolbar opens dialog and focuses first option with visible keyboard focus",
+          "pass": true
+        },
+        {
+          "name": "keyboard Enter on an outline row closes dialog, focuses exact canonical target and scrolls it into view",
+          "pass": true
+        },
+        {
+          "name": "jumped-to target receives visible focus ring and floating return shows no false unread count",
+          "pass": true
+        },
+        {
+          "name": "return button fits stage/viewport after outline jump",
+          "pass": true
+        },
+        {
+          "name": "axe outline-jumped-older has zero confirmed violations",
+          "pass": true
+        },
+        {
+          "name": "real click/tap returns to bottom, keeps focus in transcript and lets outline reopen",
+          "pass": true
+        },
+        {
+          "name": "new canonical question updates toolbar outline count before its answer exists",
+          "pass": true
+        },
+        {
+          "name": "while real turn is still running, new outline row is explicitly pending without leaking draft/tool text",
+          "pass": true
+        },
+        {
+          "name": "live modal stays stable while real tool/thinking/model events arrive; they never add rows or answer text",
+          "pass": true
+        },
+        {
+          "name": "canonical readable answer resolves the same pending row to a bounded preview containing the real reply token",
+          "pass": true
+        },
+        {
+          "name": "real tool turn ends idle/end_turn with successful Bash, canonical answer, recorded model credits and matching ledger",
+          "pass": true
+        },
+        {
+          "name": "axe outline-live-answered has zero confirmed violations",
+          "pass": true
+        },
+        {
+          "name": "real click/tap on 关闭 closes live-updated dialog and restores focus to toolbar trigger",
+          "pass": true
+        },
+        {
+          "name": "fresh reload reconstructs exactly the canonical loaded outline including the persisted new Q&A pair",
+          "pass": true
+        },
+        {
+          "name": "reopened after reload keeps numbered loaded rows and includes new canonical answer without pending marker",
+          "pass": true
+        },
+        {
+          "name": "axe outline-reloaded-open has zero confirmed violations",
+          "pass": true
+        },
+        {
+          "name": "final Escape restores trigger focus and clean attached transcript",
+          "pass": true
+        },
+        {
+          "name": "no browser console errors, exceptions, log warnings/errors or failed HTTP responses",
+          "pass": true
+        }
+      ],
+      "axe": {
+        "attached-toolbar": {
+          "violations": 0,
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast"
+            }
+          ]
+        },
+        "outline-open-pointer": {
+          "violations": 0,
+          "passes": 32,
+          "incomplete": []
+        },
+        "outline-jumped-older": {
+          "violations": 0,
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast"
+            }
+          ]
+        },
+        "outline-live-answered": {
+          "violations": 0,
+          "passes": 32,
+          "incomplete": [
+            {
+              "id": "color-contrast"
+            }
+          ]
+        },
+        "outline-reloaded-open": {
+          "violations": 0,
+          "passes": 32,
+          "incomplete": [
+            {
+              "id": "color-contrast"
+            }
+          ]
+        }
+      },
+      "shots": [
+        {
+          "file": "v4.51.0-conversation-outline-desktop-01.png",
+          "bytes": 247014,
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "file": "v4.51.0-conversation-outline-desktop-02.png",
+          "bytes": 318152,
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "file": "v4.51.0-conversation-outline-desktop-03.png",
+          "bytes": 248161,
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "file": "v4.51.0-conversation-outline-desktop-04.png",
+          "bytes": 247008,
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "file": "v4.51.0-conversation-outline-desktop-05.png",
+          "bytes": 312201,
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "file": "v4.51.0-conversation-outline-desktop-06.png",
+          "bytes": 313071,
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "file": "v4.51.0-conversation-outline-desktop-07.png",
+          "bytes": 313148,
+          "width": 1440,
+          "height": 900
+        }
+      ],
+      "loaded": {
+        "eventCount": 100,
+        "expectedCount": 9,
+        "hasMore": true
+      },
+      "initialGeometry": {
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "overflowX": 0,
+        "hasComposer": true,
+        "trigger": {
+          "x": 976,
+          "y": 248.296875,
+          "w": 112,
+          "h": 32,
+          "right": 1088,
+          "bottom": 280.296875,
+          "text": "问答目录 9",
+          "ariaLabel": "打开问答目录，已加载 9 项",
+          "tag": "BUTTON",
+          "type": "button",
+          "outline": "none"
+        },
+        "dialog": null,
+        "active": {
+          "tag": "BODY",
+          "cls": "",
+          "eventId": null,
+          "outline": "none",
+          "outlineWidth": "3px",
+          "label": null
+        },
+        "scroll": {
+          "top": 2548,
+          "height": 2969,
+          "client": 421,
+          "remaining": 0,
+          "role": "region",
+          "aria": "会话消息",
+          "tabIndex": 0,
+          "describedBy": "session-outline-hint"
+        },
+        "jump": null,
+        "latestAnswer": "V451OUTLINELIVEOK",
+        "errorCards": 0
+      },
+      "openedGeometry": {
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "overflowX": 0,
+        "hasComposer": true,
+        "trigger": {
+          "x": 976,
+          "y": 248.296875,
+          "w": 112,
+          "h": 32,
+          "right": 1088,
+          "bottom": 280.296875,
+          "text": "问答目录 9",
+          "ariaLabel": "打开问答目录，已加载 9 项",
+          "tag": "BUTTON",
+          "type": "button",
+          "outline": "none"
+        },
+        "dialog": {
+          "x": 390,
+          "y": 66.984375,
+          "w": 660,
+          "h": 766.015625,
+          "right": 1050,
+          "bottom": 833,
+          "ariaModal": "true",
+          "role": "dialog",
+          "list": {
+            "x": 414,
+            "y": 211.609375,
+            "w": 612,
+            "h": 500,
+            "right": 1026,
+            "bottom": 711.609375,
+            "display": "block",
+            "visibility": "visible",
+            "outline": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(23, 25, 24)",
+            "color": "rgb(23, 25, 24)",
+            "bg": "rgb(252, 253, 251)",
+            "tag": "OL",
+            "ariaLabel": "已加载的问答",
+            "scrollTop": 0,
+            "scrollHeight": 830,
+            "clientHeight": 498
+          },
+          "rowsCount": 9,
+          "rows": [
+            {
+              "h": 72.015625
+            },
+            {
+              "h": 94.875
+            },
+            {
+              "h": 94.875
+            },
+            {
+              "h": 94.875
+            },
+            {
+              "h": 94.875
+            },
+            {
+              "h": 94.875
+            },
+            {
+              "h": 94.875
+            },
+            {
+              "h": 94.875
+            },
+            {
+              "h": 93.875
+            }
+          ],
+          "footButtons": [
+            {
+              "x": 952,
+              "y": 777,
+              "w": 74,
+              "h": 38,
+              "right": 1026,
+              "bottom": 815,
+              "display": "flex",
+              "visibility": "visible",
+              "outline": "none",
+              "outlineWidth": "3px",
+              "outlineColor": "rgb(52, 55, 50)",
+              "color": "rgb(52, 55, 50)",
+              "bg": "rgb(255, 255, 255)",
+              "text": "关闭",
+              "tag": "BUTTON",
+              "type": "button"
+            }
+          ]
+        },
+        "active": {
+          "tag": "BUTTON",
+          "cls": "outline-entry",
+          "eventId": null,
+          "outline": "none",
+          "outlineWidth": "3px",
+          "label": "定位第 1 项回答：V450MOBILEFOLLOWOK"
+        },
+        "scroll": {
+          "top": 2548,
+          "height": 2969,
+          "client": 421,
+          "remaining": 0,
+          "role": "region",
+          "aria": "会话消息",
+          "tabIndex": 0,
+          "describedBy": "session-outline-hint"
+        },
+        "jump": null,
+        "latestAnswer": "V451OUTLINELIVEOK",
+        "errorCards": 0
+      },
+      "keyboardState": {
+        "afterEscape": {
+          "viewport": {
+            "w": 1440,
+            "h": 900
+          },
+          "overflowX": 0,
+          "hasComposer": true,
+          "trigger": {
+            "x": 976,
+            "y": 248.296875,
+            "w": 112,
+            "h": 32,
+            "right": 1088,
+            "bottom": 280.296875,
+            "text": "问答目录 9",
+            "ariaLabel": "打开问答目录，已加载 9 项",
+            "tag": "BUTTON",
+            "type": "button",
+            "outline": "solid"
+          },
+          "dialog": null,
+          "active": {
+            "tag": "BUTTON",
+            "cls": "outline-open",
+            "eventId": null,
+            "outline": "solid",
+            "outlineWidth": "2px",
+            "label": "打开问答目录，已加载 9 项"
+          },
+          "scroll": {
+            "top": 2548,
+            "height": 2969,
+            "client": 421,
+            "remaining": 0,
+            "role": "region",
+            "aria": "会话消息",
+            "tabIndex": 0,
+            "describedBy": "session-outline-hint"
+          },
+          "jump": null,
+          "latestAnswer": "V451OUTLINELIVEOK",
+          "errorCards": 0
+        },
+        "opened": {
+          "viewport": {
+            "w": 1440,
+            "h": 900
+          },
+          "overflowX": 0,
+          "hasComposer": true,
+          "trigger": {
+            "x": 976,
+            "y": 248.296875,
+            "w": 112,
+            "h": 32,
+            "right": 1088,
+            "bottom": 280.296875,
+            "text": "问答目录 9",
+            "ariaLabel": "打开问答目录，已加载 9 项",
+            "tag": "BUTTON",
+            "type": "button",
+            "outline": "none"
+          },
+          "dialog": {
+            "x": 390,
+            "y": 66.984375,
+            "w": 660,
+            "h": 766.015625,
+            "right": 1050,
+            "bottom": 833,
+            "ariaModal": "true",
+            "role": "dialog",
+            "list": {
+              "x": 414,
+              "y": 211.609375,
+              "w": 612,
+              "h": 500,
+              "right": 1026,
+              "bottom": 711.609375,
+              "display": "block",
+              "visibility": "visible",
+              "outline": "none",
+              "outlineWidth": "3px",
+              "outlineColor": "rgb(23, 25, 24)",
+              "color": "rgb(23, 25, 24)",
+              "bg": "rgb(252, 253, 251)",
+              "tag": "OL",
+              "ariaLabel": "已加载的问答",
+              "scrollTop": 0,
+              "scrollHeight": 830,
+              "clientHeight": 498
+            },
+            "rowsCount": 9,
+            "rows": [
+              {
+                "h": 72.015625
+              },
+              {
+                "h": 94.875
+              },
+              {
+                "h": 94.875
+              },
+              {
+                "h": 94.875
+              },
+              {
+                "h": 94.875
+              },
+              {
+                "h": 94.875
+              },
+              {
+                "h": 94.875
+              },
+              {
+                "h": 94.875
+              },
+              {
+                "h": 93.875
+              }
+            ],
+            "footButtons": [
+              {
+                "x": 952,
+                "y": 777,
+                "w": 74,
+                "h": 38,
+                "right": 1026,
+                "bottom": 815,
+                "display": "flex",
+                "visibility": "visible",
+                "outline": "none",
+                "outlineWidth": "3px",
+                "outlineColor": "rgb(52, 55, 50)",
+                "color": "rgb(52, 55, 50)",
+                "bg": "rgb(255, 255, 255)",
+                "text": "关闭",
+                "tag": "BUTTON",
+                "type": "button"
+              }
+            ]
+          },
+          "active": {
+            "tag": "BUTTON",
+            "cls": "outline-entry",
+            "eventId": null,
+            "outline": "solid",
+            "outlineWidth": "2px",
+            "label": "定位第 1 项回答：V450MOBILEFOLLOWOK"
+          },
+          "scroll": {
+            "top": 2548,
+            "height": 2969,
+            "client": 421,
+            "remaining": 0,
+            "role": "region",
+            "aria": "会话消息",
+            "tabIndex": 0,
+            "describedBy": "session-outline-hint"
+          },
+          "jump": null,
+          "latestAnswer": "V451OUTLINELIVEOK",
+          "errorCards": 0
+        },
+        "jumped": {
+          "viewport": {
+            "w": 1440,
+            "h": 900
+          },
+          "overflowX": 0,
+          "hasComposer": true,
+          "trigger": {
+            "x": 976,
+            "y": 248.296875,
+            "w": 112,
+            "h": 32,
+            "right": 1088,
+            "bottom": 280.296875,
+            "text": "问答目录 9",
+            "ariaLabel": "打开问答目录，已加载 9 项",
+            "tag": "BUTTON",
+            "type": "button",
+            "outline": "none"
+          },
+          "dialog": null,
+          "active": {
+            "tag": "DIV",
+            "cls": "chat-msg chat-msg-agent",
+            "eventId": "evt_765602ab93eeb8178fad9d203a3409f2",
+            "outline": "solid",
+            "outlineWidth": "2px",
+            "label": null
+          },
+          "scroll": {
+            "top": 122,
+            "height": 2969,
+            "client": 421,
+            "remaining": 2426,
+            "role": "region",
+            "aria": "会话消息",
+            "tabIndex": 0,
+            "describedBy": "session-outline-hint"
+          },
+          "jump": {
+            "x": 987,
+            "y": 657.984375,
+            "w": 98,
+            "h": 38,
+            "right": 1085,
+            "bottom": 695.984375,
+            "display": "flex",
+            "visibility": "visible",
+            "outline": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(30, 72, 53)",
+            "color": "rgb(30, 72, 53)",
+            "bg": "rgb(255, 254, 251)",
+            "tag": "BUTTON",
+            "type": "button",
+            "disabled": false,
+            "text": "回到最新",
+            "badge": null,
+            "ariaLabel": "回到最新消息"
+          },
+          "latestAnswer": "V451OUTLINELIVEOK",
+          "errorCards": 0
+        },
+        "returned": {
+          "viewport": {
+            "w": 1440,
+            "h": 900
+          },
+          "overflowX": 0,
+          "hasComposer": true,
+          "trigger": {
+            "x": 976,
+            "y": 248.296875,
+            "w": 112,
+            "h": 32,
+            "right": 1088,
+            "bottom": 280.296875,
+            "text": "问答目录 9",
+            "ariaLabel": "打开问答目录，已加载 9 项",
+            "tag": "BUTTON",
+            "type": "button",
+            "outline": "none"
+          },
+          "dialog": null,
+          "active": {
+            "tag": "DIV",
+            "cls": "chat-scroll",
+            "eventId": null,
+            "outline": "none",
+            "outlineWidth": "3px",
+            "label": "会话消息"
+          },
+          "scroll": {
+            "top": 2548,
+            "height": 2969,
+            "client": 421,
+            "remaining": 0,
+            "role": "region",
+            "aria": "会话消息",
+            "tabIndex": 0,
+            "describedBy": "session-outline-hint"
+          },
+          "jump": null,
+          "latestAnswer": "V451OUTLINELIVEOK",
+          "errorCards": 0
+        }
+      },
+      "live": {
+        "startedAt": "2026-12-22T17:50:22.483Z",
+        "observations": [
+          {
+            "atMs": 560,
+            "counts": {
+              "user.message": 1,
+              "session.status_running": 1
+            },
+            "rows": 10,
+            "pending": true,
+            "answerHasToken": false,
+            "activeTag": "BUTTON"
+          },
+          {
+            "atMs": 641,
+            "counts": {
+              "user.message": 1,
+              "session.status_running": 1,
+              "span.model_request_start": 1
+            },
+            "rows": 10,
+            "pending": true,
+            "answerHasToken": false,
+            "activeTag": "BUTTON"
+          },
+          {
+            "atMs": 2481,
+            "counts": {
+              "user.message": 1,
+              "session.status_running": 1,
+              "span.model_request_start": 1,
+              "agent.thinking": 1,
+              "span.model_request_end": 1,
+              "agent.tool_use": 1
+            },
+            "rows": 10,
+            "pending": true,
+            "answerHasToken": false,
+            "activeTag": "BUTTON"
+          },
+          {
+            "atMs": 4485,
+            "counts": {
+              "user.message": 1,
+              "session.status_running": 1,
+              "span.model_request_start": 2,
+              "agent.thinking": 1,
+              "span.model_request_end": 1,
+              "agent.tool_use": 1,
+              "agent.tool_result": 1
+            },
+            "rows": 10,
+            "pending": true,
+            "answerHasToken": false,
+            "activeTag": "BUTTON"
+          },
+          {
+            "atMs": 5931,
+            "counts": {
+              "user.message": 1,
+              "session.status_running": 1,
+              "span.model_request_start": 2,
+              "agent.thinking": 1,
+              "span.model_request_end": 2,
+              "agent.tool_use": 1,
+              "agent.tool_result": 1,
+              "agent.message": 1
+            },
+            "rows": 10,
+            "pending": false,
+            "answerHasToken": true,
+            "activeTag": "BUTTON"
+          },
+          {
+            "atMs": 6168,
+            "counts": {
+              "user.message": 1,
+              "session.status_running": 1,
+              "span.model_request_start": 2,
+              "agent.thinking": 1,
+              "span.model_request_end": 2,
+              "agent.tool_use": 1,
+              "agent.tool_result": 1,
+              "agent.message": 1,
+              "session.usage": 1,
+              "session.status_idle": 1
+            },
+            "rows": 10,
+            "pending": false,
+            "answerHasToken": true,
+            "activeTag": "BUTTON"
+          }
+        ],
+        "turn": {
+          "label": "live-outline-pending-to-answer",
+          "durationMs": 7080,
+          "counts": {
+            "user.message": 1,
+            "session.status_running": 1,
+            "span.model_request_start": 2,
+            "agent.thinking": 1,
+            "span.model_request_end": 2,
+            "agent.tool_use": 1,
+            "agent.tool_result": 1,
+            "agent.message": 1,
+            "session.usage": 1,
+            "session.status_idle": 1
+          },
+          "tools": [
+            {
+              "name": "Bash",
+              "command": "[QA command with sleep/printf token]",
+              "hasResult": true,
+              "resultError": false
+            }
+          ],
+          "credits": [
+            0.08,
+            0.08
+          ],
+          "ledgerCalls": 2,
+          "ledgerCredits": 0.16,
+          "usage": {
+            "model_credits": 2.35,
+            "total_credits": 2.35
+          },
+          "idle": {
+            "type": "session.status_idle",
+            "stop_reason": {
+              "type": "end_turn"
+            }
+          },
+          "canonical": [
+            {
+              "id": "evt_606359716c4024bc97fe48a2d4edcfaa",
+              "type": "user.message",
+              "text": null
+            },
+            {
+              "id": "evt_a86fb3d4f8c6e00400ef2ab5185db829",
+              "type": "agent.message",
+              "text": "V451OUTLINELIVEOK"
+            }
+          ]
+        },
+        "beforeLiveDialog": {
+          "viewport": {
+            "w": 1440,
+            "h": 900
+          },
+          "overflowX": 0,
+          "hasComposer": true,
+          "trigger": {
+            "x": 972.875,
+            "y": 248.296875,
+            "w": 115.125,
+            "h": 32,
+            "right": 1088,
+            "bottom": 280.296875,
+            "text": "问答目录 10",
+            "ariaLabel": "打开问答目录，已加载 10 项",
+            "tag": "BUTTON",
+            "type": "button",
+            "outline": "none"
+          },
+          "dialog": null,
+          "active": {
+            "tag": "DIV",
+            "cls": "chat-scroll",
+            "eventId": null,
+            "outline": "none",
+            "outlineWidth": "3px",
+            "label": "会话消息"
+          },
+          "scroll": {
+            "top": 2653,
+            "height": 3074,
+            "client": 421,
+            "remaining": 0,
+            "role": "region",
+            "aria": "会话消息",
+            "tabIndex": 0,
+            "describedBy": "session-outline-hint"
+          },
+          "jump": null,
+          "latestAnswer": "V451OUTLINELIVEOK",
+          "errorCards": 0
+        },
+        "afterLiveClose": {
+          "viewport": {
+            "w": 1440,
+            "h": 900
+          },
+          "overflowX": 0,
+          "hasComposer": true,
+          "trigger": {
+            "x": 972.875,
+            "y": 248.296875,
+            "w": 115.125,
+            "h": 32,
+            "right": 1088,
+            "bottom": 280.296875,
+            "text": "问答目录 10",
+            "ariaLabel": "打开问答目录，已加载 10 项",
+            "tag": "BUTTON",
+            "type": "button",
+            "outline": "none"
+          },
+          "dialog": null,
+          "active": {
+            "tag": "BUTTON",
+            "cls": "outline-open",
+            "eventId": null,
+            "outline": "none",
+            "outlineWidth": "3px",
+            "label": "打开问答目录，已加载 10 项"
+          },
+          "scroll": {
+            "top": 2877,
+            "height": 3298,
+            "client": 421,
+            "remaining": 0,
+            "role": "region",
+            "aria": "会话消息",
+            "tabIndex": 0,
+            "describedBy": "session-outline-hint"
+          },
+          "jump": null,
+          "latestAnswer": "V451OUTLINELIVEOK",
+          "errorCards": 0
+        }
+      },
+      "reload": {
+        "attached": {
+          "viewport": {
+            "w": 1440,
+            "h": 900
+          },
+          "overflowX": 0,
+          "hasComposer": true,
+          "trigger": {
+            "x": 976,
+            "y": 248.296875,
+            "w": 112,
+            "h": 32,
+            "right": 1088,
+            "bottom": 280.296875,
+            "text": "问答目录 9",
+            "ariaLabel": "打开问答目录，已加载 9 项",
+            "tag": "BUTTON",
+            "type": "button",
+            "outline": "none"
+          },
+          "dialog": null,
+          "active": {
+            "tag": "BODY",
+            "cls": "",
+            "eventId": null,
+            "outline": "none",
+            "outlineWidth": "3px",
+            "label": null
+          },
+          "scroll": {
+            "top": 2548,
+            "height": 2969,
+            "client": 421,
+            "remaining": 0,
+            "role": "region",
+            "aria": "会话消息",
+            "tabIndex": 0,
+            "describedBy": "session-outline-hint"
+          },
+          "jump": null,
+          "latestAnswer": "V451OUTLINELIVEOK",
+          "errorCards": 0
+        },
+        "reopened": {
+          "viewport": {
+            "w": 1440,
+            "h": 900
+          },
+          "overflowX": 0,
+          "hasComposer": true,
+          "trigger": {
+            "x": 976,
+            "y": 248.296875,
+            "w": 112,
+            "h": 32,
+            "right": 1088,
+            "bottom": 280.296875,
+            "text": "问答目录 9",
+            "ariaLabel": "打开问答目录，已加载 9 项",
+            "tag": "BUTTON",
+            "type": "button",
+            "outline": "none"
+          },
+          "dialog": {
+            "x": 390,
+            "y": 66.984375,
+            "w": 660,
+            "h": 766.015625,
+            "right": 1050,
+            "bottom": 833,
+            "ariaModal": "true",
+            "role": "dialog",
+            "list": {
+              "x": 414,
+              "y": 211.609375,
+              "w": 612,
+              "h": 500,
+              "right": 1026,
+              "bottom": 711.609375,
+              "display": "block",
+              "visibility": "visible",
+              "outline": "none",
+              "outlineWidth": "3px",
+              "outlineColor": "rgb(23, 25, 24)",
+              "color": "rgb(23, 25, 24)",
+              "bg": "rgb(252, 253, 251)",
+              "tag": "OL",
+              "ariaLabel": "已加载的问答",
+              "scrollTop": 0,
+              "scrollHeight": 830,
+              "clientHeight": 498
+            },
+            "rowsCount": 9,
+            "rows": [
+              {
+                "h": 72.015625
+              },
+              {
+                "h": 94.875
+              },
+              {
+                "h": 94.875
+              },
+              {
+                "h": 94.875
+              },
+              {
+                "h": 94.875
+              },
+              {
+                "h": 94.875
+              },
+              {
+                "h": 94.875
+              },
+              {
+                "h": 94.875
+              },
+              {
+                "h": 93.875
+              }
+            ],
+            "footButtons": [
+              {
+                "x": 952,
+                "y": 777,
+                "w": 74,
+                "h": 38,
+                "right": 1026,
+                "bottom": 815,
+                "display": "flex",
+                "visibility": "visible",
+                "outline": "none",
+                "outlineWidth": "3px",
+                "outlineColor": "rgb(52, 55, 50)",
+                "color": "rgb(52, 55, 50)",
+                "bg": "rgb(255, 255, 255)",
+                "text": "关闭",
+                "tag": "BUTTON",
+                "type": "button"
+              }
+            ]
+          },
+          "active": {
+            "tag": "BUTTON",
+            "cls": "outline-entry",
+            "eventId": null,
+            "outline": "none",
+            "outlineWidth": "3px",
+            "label": "定位第 1 项回答：V450MOBILEOK"
+          },
+          "scroll": {
+            "top": 2548,
+            "height": 2969,
+            "client": 421,
+            "remaining": 0,
+            "role": "region",
+            "aria": "会话消息",
+            "tabIndex": 0,
+            "describedBy": "session-outline-hint"
+          },
+          "jump": null,
+          "latestAnswer": "V451OUTLINELIVEOK",
+          "errorCards": 0
+        }
+      },
+      "final": {
+        "viewport": {
+          "w": 1440,
+          "h": 900
+        },
+        "overflowX": 0,
+        "hasComposer": true,
+        "trigger": {
+          "x": 976,
+          "y": 248.296875,
+          "w": 112,
+          "h": 32,
+          "right": 1088,
+          "bottom": 280.296875,
+          "text": "问答目录 9",
+          "ariaLabel": "打开问答目录，已加载 9 项",
+          "tag": "BUTTON",
+          "type": "button",
+          "outline": "solid"
+        },
+        "dialog": null,
+        "active": {
+          "tag": "BUTTON",
+          "cls": "outline-open",
+          "eventId": null,
+          "outline": "solid",
+          "outlineWidth": "2px",
+          "label": "打开问答目录，已加载 9 项"
+        },
+        "scroll": {
+          "top": 2548,
+          "height": 2969,
+          "client": 421,
+          "remaining": 0,
+          "role": "region",
+          "aria": "会话消息",
+          "tabIndex": 0,
+          "describedBy": "session-outline-hint"
+        },
+        "jump": null,
+        "latestAnswer": "V451OUTLINELIVEOK",
+        "errorCards": 0
+      }
+    },
+    "mobile": {
+      "endedAt": "2026-12-22T17:51:08.887Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "chrome": "Chrome/159.0.8154.110",
+      "health": {
+        "version": "4.51.0",
+        "status": "ok",
+        "ready": "ready"
+      },
+      "passed": 31,
+      "total": 31,
+      "failed": [],
+      "errors": {
+        "console": 0,
+        "runtime": 0,
+        "log": 0,
+        "responses": 0
+      },
+      "checks": [
+        {
+          "name": "hardened production reports v4.51.0 healthy and ready",
+          "pass": true
+        },
+        {
+          "name": "own QA fixture loads with enough visible loaded Q&A for navigation and more history available",
+          "pass": true
+        },
+        {
+          "name": "initial page is attached, no overflow, composer present",
+          "pass": true
+        },
+        {
+          "name": "toolbar exposes enabled native outline trigger with exact loaded count and accessible name",
+          "pass": true
+        },
+        {
+          "name": "outline trigger fits inside toolbar/viewport and meets target height",
+          "pass": true
+        },
+        {
+          "name": "axe attached-toolbar has zero confirmed violations",
+          "pass": true
+        },
+        {
+          "name": "pointer/touch opens an aria-modal dialog titled 问答目录 with loaded-only subtitle and caveat",
+          "pass": true
+        },
+        {
+          "name": "dialog opens on first row and every row is a native button for each loaded Q&A pair",
+          "pass": true
+        },
+        {
+          "name": "outline dialog/list/rows/footer fit viewport with no horizontal overflow and usable row targets",
+          "pass": true
+        },
+        {
+          "name": "footer has explicit native 关闭 button meeting target size",
+          "pass": true
+        },
+        {
+          "name": "loaded questions/answers match expected pairing, including pending/unloaded boundary states",
+          "pass": true
+        },
+        {
+          "name": "axe outline-open-pointer has zero confirmed violations",
+          "pass": true
+        },
+        {
+          "name": "native Escape closes dialog without scrolling and restores focus to toolbar opener",
+          "pass": true
+        },
+        {
+          "name": "native Enter on toolbar opens dialog and focuses first option with visible keyboard focus",
+          "pass": true
+        },
+        {
+          "name": "keyboard Enter on an outline row closes dialog, focuses exact canonical target and scrolls it into view",
+          "pass": true
+        },
+        {
+          "name": "jumped-to target receives visible focus ring and floating return shows no false unread count",
+          "pass": true
+        },
+        {
+          "name": "return button fits stage/viewport after outline jump",
+          "pass": true
+        },
+        {
+          "name": "axe outline-jumped-older has zero confirmed violations",
+          "pass": true
+        },
+        {
+          "name": "real click/tap returns to bottom, keeps focus in transcript and lets outline reopen",
+          "pass": true
+        },
+        {
+          "name": "new canonical question updates toolbar outline count before its answer exists",
+          "pass": true
+        },
+        {
+          "name": "while real turn is still running, new outline row is explicitly pending without leaking draft/tool text",
+          "pass": true
+        },
+        {
+          "name": "live modal stays stable while real tool/thinking/model events arrive; they never add rows or answer text",
+          "pass": true
+        },
+        {
+          "name": "canonical readable answer resolves the same pending row to a bounded preview containing the real reply token",
+          "pass": true
+        },
+        {
+          "name": "real tool turn ends idle/end_turn with successful Bash, canonical answer, recorded model credits and matching ledger",
+          "pass": true
+        },
+        {
+          "name": "axe outline-live-answered has zero confirmed violations",
+          "pass": true
+        },
+        {
+          "name": "real click/tap on 关闭 closes live-updated dialog and restores focus to toolbar trigger",
+          "pass": true
+        },
+        {
+          "name": "fresh reload reconstructs exactly the canonical loaded outline including the persisted new Q&A pair",
+          "pass": true
+        },
+        {
+          "name": "reopened after reload keeps numbered loaded rows and includes new canonical answer without pending marker",
+          "pass": true
+        },
+        {
+          "name": "axe outline-reloaded-open has zero confirmed violations",
+          "pass": true
+        },
+        {
+          "name": "final Escape restores trigger focus and clean attached transcript",
+          "pass": true
+        },
+        {
+          "name": "no browser console errors, exceptions, log warnings/errors or failed HTTP responses",
+          "pass": true
+        }
+      ],
+      "axe": {
+        "attached-toolbar": {
+          "violations": 0,
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast"
+            }
+          ]
+        },
+        "outline-open-pointer": {
+          "violations": 0,
+          "passes": 32,
+          "incomplete": [
+            {
+              "id": "color-contrast"
+            }
+          ]
+        },
+        "outline-jumped-older": {
+          "violations": 0,
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast"
+            }
+          ]
+        },
+        "outline-live-answered": {
+          "violations": 0,
+          "passes": 32,
+          "incomplete": [
+            {
+              "id": "color-contrast"
+            }
+          ]
+        },
+        "outline-reloaded-open": {
+          "violations": 0,
+          "passes": 32,
+          "incomplete": [
+            {
+              "id": "color-contrast"
+            }
+          ]
+        }
+      },
+      "shots": [
+        {
+          "file": "v4.51.0-conversation-outline-mobile-01.png",
+          "bytes": 79089,
+          "width": 390,
+          "height": 844
+        },
+        {
+          "file": "v4.51.0-conversation-outline-mobile-02.png",
+          "bytes": 92082,
+          "width": 390,
+          "height": 844
+        },
+        {
+          "file": "v4.51.0-conversation-outline-mobile-03.png",
+          "bytes": 79447,
+          "width": 390,
+          "height": 844
+        },
+        {
+          "file": "v4.51.0-conversation-outline-mobile-04.png",
+          "bytes": 79142,
+          "width": 390,
+          "height": 844
+        },
+        {
+          "file": "v4.51.0-conversation-outline-mobile-05.png",
+          "bytes": 89269,
+          "width": 390,
+          "height": 844
+        },
+        {
+          "file": "v4.51.0-conversation-outline-mobile-06.png",
+          "bytes": 92080,
+          "width": 390,
+          "height": 844
+        },
+        {
+          "file": "v4.51.0-conversation-outline-mobile-07.png",
+          "bytes": 92215,
+          "width": 390,
+          "height": 844
+        }
+      ],
+      "loaded": {
+        "eventCount": 100,
+        "expectedCount": 9,
+        "hasMore": true
+      },
+      "initialGeometry": {
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "overflowX": 0,
+        "hasComposer": true,
+        "trigger": {
+          "x": 190.671875,
+          "y": 501.359375,
+          "w": 116,
+          "h": 44,
+          "right": 306.671875,
+          "bottom": 545.359375,
+          "text": "问答目录 9",
+          "ariaLabel": "打开问答目录，已加载 9 项",
+          "tag": "BUTTON",
+          "type": "button",
+          "outline": "none"
+        },
+        "dialog": null,
+        "active": {
+          "tag": "BODY",
+          "cls": "",
+          "eventId": null,
+          "outline": "none",
+          "outlineWidth": "3px",
+          "label": null
+        },
+        "scroll": {
+          "top": 3212,
+          "height": 3462,
+          "client": 250,
+          "remaining": 0,
+          "role": "region",
+          "aria": "会话消息",
+          "tabIndex": 0,
+          "describedBy": "session-outline-hint"
+        },
+        "jump": null,
+        "latestAnswer": "V451OUTLINELIVEOK",
+        "errorCards": 0
+      },
+      "openedGeometry": {
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "overflowX": 0,
+        "hasComposer": true,
+        "trigger": {
+          "x": 190.671875,
+          "y": 501.359375,
+          "w": 116,
+          "h": 44,
+          "right": 306.671875,
+          "bottom": 545.359375,
+          "text": "问答目录 9",
+          "ariaLabel": "打开问答目录，已加载 9 项",
+          "tag": "BUTTON",
+          "type": "button",
+          "outline": "none"
+        },
+        "dialog": {
+          "x": 12,
+          "y": 47.203125,
+          "w": 366,
+          "h": 749.59375,
+          "right": 378,
+          "bottom": 796.796875,
+          "ariaModal": "true",
+          "role": "dialog",
+          "list": {
+            "x": 31,
+            "y": 227.015625,
+            "w": 328,
+            "h": 430,
+            "right": 359,
+            "bottom": 657.015625,
+            "display": "block",
+            "visibility": "visible",
+            "outline": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(23, 25, 24)",
+            "color": "rgb(23, 25, 24)",
+            "bg": "rgb(252, 253, 251)",
+            "tag": "OL",
+            "ariaLabel": "已加载的问答",
+            "scrollTop": 0,
+            "scrollHeight": 812,
+            "clientHeight": 428
+          },
+          "rowsCount": 9,
+          "rows": [
+            {
+              "h": 70.015625
+            },
+            {
+              "h": 92.875
+            },
+            {
+              "h": 92.875
+            },
+            {
+              "h": 92.875
+            },
+            {
+              "h": 92.875
+            },
+            {
+              "h": 92.875
+            },
+            {
+              "h": 92.875
+            },
+            {
+              "h": 92.875
+            },
+            {
+              "h": 91.875
+            }
+          ],
+          "footButtons": [
+            {
+              "x": 285,
+              "y": 736.796875,
+              "w": 74,
+              "h": 44,
+              "right": 359,
+              "bottom": 780.796875,
+              "display": "flex",
+              "visibility": "visible",
+              "outline": "none",
+              "outlineWidth": "3px",
+              "outlineColor": "rgb(52, 55, 50)",
+              "color": "rgb(52, 55, 50)",
+              "bg": "rgb(255, 255, 255)",
+              "text": "关闭",
+              "tag": "BUTTON",
+              "type": "button"
+            }
+          ]
+        },
+        "active": {
+          "tag": "BUTTON",
+          "cls": "outline-entry",
+          "eventId": null,
+          "outline": "none",
+          "outlineWidth": "3px",
+          "label": "定位第 1 项回答：V450MOBILEOK"
+        },
+        "scroll": {
+          "top": 3212,
+          "height": 3462,
+          "client": 250,
+          "remaining": 0,
+          "role": "region",
+          "aria": "会话消息",
+          "tabIndex": 0,
+          "describedBy": "session-outline-hint"
+        },
+        "jump": null,
+        "latestAnswer": "V451OUTLINELIVEOK",
+        "errorCards": 0
+      },
+      "keyboardState": {
+        "afterEscape": {
+          "viewport": {
+            "w": 390,
+            "h": 844
+          },
+          "overflowX": 0,
+          "hasComposer": true,
+          "trigger": {
+            "x": 190.671875,
+            "y": 501.359375,
+            "w": 116,
+            "h": 44,
+            "right": 306.671875,
+            "bottom": 545.359375,
+            "text": "问答目录 9",
+            "ariaLabel": "打开问答目录，已加载 9 项",
+            "tag": "BUTTON",
+            "type": "button",
+            "outline": "solid"
+          },
+          "dialog": null,
+          "active": {
+            "tag": "BUTTON",
+            "cls": "outline-open",
+            "eventId": null,
+            "outline": "solid",
+            "outlineWidth": "2px",
+            "label": "打开问答目录，已加载 9 项"
+          },
+          "scroll": {
+            "top": 3212,
+            "height": 3462,
+            "client": 250,
+            "remaining": 0,
+            "role": "region",
+            "aria": "会话消息",
+            "tabIndex": 0,
+            "describedBy": "session-outline-hint"
+          },
+          "jump": null,
+          "latestAnswer": "V451OUTLINELIVEOK",
+          "errorCards": 0
+        },
+        "opened": {
+          "viewport": {
+            "w": 390,
+            "h": 844
+          },
+          "overflowX": 0,
+          "hasComposer": true,
+          "trigger": {
+            "x": 190.671875,
+            "y": 501.359375,
+            "w": 116,
+            "h": 44,
+            "right": 306.671875,
+            "bottom": 545.359375,
+            "text": "问答目录 9",
+            "ariaLabel": "打开问答目录，已加载 9 项",
+            "tag": "BUTTON",
+            "type": "button",
+            "outline": "none"
+          },
+          "dialog": {
+            "x": 12,
+            "y": 47.203125,
+            "w": 366,
+            "h": 749.59375,
+            "right": 378,
+            "bottom": 796.796875,
+            "ariaModal": "true",
+            "role": "dialog",
+            "list": {
+              "x": 31,
+              "y": 227.015625,
+              "w": 328,
+              "h": 430,
+              "right": 359,
+              "bottom": 657.015625,
+              "display": "block",
+              "visibility": "visible",
+              "outline": "none",
+              "outlineWidth": "3px",
+              "outlineColor": "rgb(23, 25, 24)",
+              "color": "rgb(23, 25, 24)",
+              "bg": "rgb(252, 253, 251)",
+              "tag": "OL",
+              "ariaLabel": "已加载的问答",
+              "scrollTop": 0,
+              "scrollHeight": 812,
+              "clientHeight": 428
+            },
+            "rowsCount": 9,
+            "rows": [
+              {
+                "h": 70.015625
+              },
+              {
+                "h": 92.875
+              },
+              {
+                "h": 92.875
+              },
+              {
+                "h": 92.875
+              },
+              {
+                "h": 92.875
+              },
+              {
+                "h": 92.875
+              },
+              {
+                "h": 92.875
+              },
+              {
+                "h": 92.875
+              },
+              {
+                "h": 91.875
+              }
+            ],
+            "footButtons": [
+              {
+                "x": 285,
+                "y": 736.796875,
+                "w": 74,
+                "h": 44,
+                "right": 359,
+                "bottom": 780.796875,
+                "display": "flex",
+                "visibility": "visible",
+                "outline": "none",
+                "outlineWidth": "3px",
+                "outlineColor": "rgb(52, 55, 50)",
+                "color": "rgb(52, 55, 50)",
+                "bg": "rgb(255, 255, 255)",
+                "text": "关闭",
+                "tag": "BUTTON",
+                "type": "button"
+              }
+            ]
+          },
+          "active": {
+            "tag": "BUTTON",
+            "cls": "outline-entry",
+            "eventId": null,
+            "outline": "solid",
+            "outlineWidth": "2px",
+            "label": "定位第 1 项回答：V450MOBILEOK"
+          },
+          "scroll": {
+            "top": 3212,
+            "height": 3462,
+            "client": 250,
+            "remaining": 0,
+            "role": "region",
+            "aria": "会话消息",
+            "tabIndex": 0,
+            "describedBy": "session-outline-hint"
+          },
+          "jump": null,
+          "latestAnswer": "V451OUTLINELIVEOK",
+          "errorCards": 0
+        },
+        "jumped": {
+          "viewport": {
+            "w": 390,
+            "h": 844
+          },
+          "overflowX": 0,
+          "hasComposer": true,
+          "trigger": {
+            "x": 190.671875,
+            "y": 501.359375,
+            "w": 116,
+            "h": 44,
+            "right": 306.671875,
+            "bottom": 545.359375,
+            "text": "问答目录 9",
+            "ariaLabel": "打开问答目录，已加载 9 项",
+            "tag": "BUTTON",
+            "type": "button",
+            "outline": "none"
+          },
+          "dialog": null,
+          "active": {
+            "tag": "DIV",
+            "cls": "chat-msg chat-msg-agent",
+            "eventId": "evt_0cd55db2897f79ab53512b5dc192eeb4",
+            "outline": "solid",
+            "outlineWidth": "2px",
+            "label": null
+          },
+          "scroll": {
+            "top": 111,
+            "height": 3462,
+            "client": 250,
+            "remaining": 3101,
+            "role": "region",
+            "aria": "会话消息",
+            "tabIndex": 0,
+            "describedBy": "session-outline-hint"
+          },
+          "jump": {
+            "x": 266,
+            "y": 750.625,
+            "w": 97,
+            "h": 44,
+            "right": 363,
+            "bottom": 794.625,
+            "display": "flex",
+            "visibility": "visible",
+            "outline": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(30, 72, 53)",
+            "color": "rgb(30, 72, 53)",
+            "bg": "rgb(255, 254, 251)",
+            "tag": "BUTTON",
+            "type": "button",
+            "disabled": false,
+            "text": "回到最新",
+            "badge": null,
+            "ariaLabel": "回到最新消息"
+          },
+          "latestAnswer": "V451OUTLINELIVEOK",
+          "errorCards": 0
+        },
+        "returned": {
+          "viewport": {
+            "w": 390,
+            "h": 844
+          },
+          "overflowX": 0,
+          "hasComposer": true,
+          "trigger": {
+            "x": 190.671875,
+            "y": 501.359375,
+            "w": 116,
+            "h": 44,
+            "right": 306.671875,
+            "bottom": 545.359375,
+            "text": "问答目录 9",
+            "ariaLabel": "打开问答目录，已加载 9 项",
+            "tag": "BUTTON",
+            "type": "button",
+            "outline": "none"
+          },
+          "dialog": null,
+          "active": {
+            "tag": "DIV",
+            "cls": "chat-scroll",
+            "eventId": null,
+            "outline": "none",
+            "outlineWidth": "3px",
+            "label": "会话消息"
+          },
+          "scroll": {
+            "top": 3212,
+            "height": 3462,
+            "client": 250,
+            "remaining": 0,
+            "role": "region",
+            "aria": "会话消息",
+            "tabIndex": 0,
+            "describedBy": "session-outline-hint"
+          },
+          "jump": null,
+          "latestAnswer": "V451OUTLINELIVEOK",
+          "errorCards": 0
+        }
+      },
+      "live": {
+        "startedAt": "2026-12-22T17:50:54.814Z",
+        "observations": [
+          {
+            "atMs": 440,
+            "counts": {
+              "user.message": 1,
+              "session.status_running": 1
+            },
+            "rows": 10,
+            "pending": true,
+            "answerHasToken": false,
+            "activeTag": "BUTTON"
+          },
+          {
+            "atMs": 599,
+            "counts": {
+              "user.message": 1,
+              "session.status_running": 1,
+              "span.model_request_start": 1
+            },
+            "rows": 10,
+            "pending": true,
+            "answerHasToken": false,
+            "activeTag": "BUTTON"
+          },
+          {
+            "atMs": 3548,
+            "counts": {
+              "user.message": 1,
+              "session.status_running": 1,
+              "span.model_request_start": 1,
+              "span.model_request_end": 1,
+              "agent.tool_use": 1
+            },
+            "rows": 10,
+            "pending": true,
+            "answerHasToken": false,
+            "activeTag": "BUTTON"
+          },
+          {
+            "atMs": 5545,
+            "counts": {
+              "user.message": 1,
+              "session.status_running": 1,
+              "span.model_request_start": 2,
+              "span.model_request_end": 1,
+              "agent.tool_use": 1,
+              "agent.tool_result": 1
+            },
+            "rows": 10,
+            "pending": true,
+            "answerHasToken": false,
+            "activeTag": "BUTTON"
+          },
+          {
+            "atMs": 7218,
+            "counts": {
+              "user.message": 1,
+              "session.status_running": 1,
+              "span.model_request_start": 2,
+              "span.model_request_end": 2,
+              "agent.tool_use": 1,
+              "agent.tool_result": 1,
+              "agent.message": 1
+            },
+            "rows": 10,
+            "pending": false,
+            "answerHasToken": true,
+            "activeTag": "BUTTON"
+          },
+          {
+            "atMs": 7384,
+            "counts": {
+              "user.message": 1,
+              "session.status_running": 1,
+              "span.model_request_start": 2,
+              "span.model_request_end": 2,
+              "agent.tool_use": 1,
+              "agent.tool_result": 1,
+              "agent.message": 1,
+              "session.usage": 1,
+              "session.status_idle": 1
+            },
+            "rows": 10,
+            "pending": false,
+            "answerHasToken": true,
+            "activeTag": "BUTTON"
+          }
+        ],
+        "turn": {
+          "label": "live-outline-pending-to-answer",
+          "durationMs": 8292,
+          "counts": {
+            "user.message": 1,
+            "session.status_running": 1,
+            "span.model_request_start": 2,
+            "span.model_request_end": 2,
+            "agent.tool_use": 1,
+            "agent.tool_result": 1,
+            "agent.message": 1,
+            "session.usage": 1,
+            "session.status_idle": 1
+          },
+          "tools": [
+            {
+              "name": "Bash",
+              "command": "[QA command with sleep/printf token]",
+              "hasResult": true,
+              "resultError": false
+            }
+          ],
+          "credits": [
+            0.08,
+            0.08
+          ],
+          "ledgerCalls": 2,
+          "ledgerCredits": 0.16,
+          "usage": {
+            "model_credits": 2.51,
+            "total_credits": 2.51
+          },
+          "idle": {
+            "type": "session.status_idle",
+            "stop_reason": {
+              "type": "end_turn"
+            }
+          },
+          "canonical": [
+            {
+              "id": "evt_5e833bbbf9e3e8e2686807933fd78004",
+              "type": "user.message",
+              "text": null
+            },
+            {
+              "id": "evt_fe7b2585601cda92bc59f1876fec0332",
+              "type": "agent.message",
+              "text": "V451OUTLINELIVEOK"
+            }
+          ]
+        },
+        "beforeLiveDialog": {
+          "viewport": {
+            "w": 390,
+            "h": 844
+          },
+          "overflowX": 0,
+          "hasComposer": true,
+          "trigger": {
+            "x": 190.671875,
+            "y": 501.359375,
+            "w": 119.125,
+            "h": 44,
+            "right": 309.796875,
+            "bottom": 545.359375,
+            "text": "问答目录 10",
+            "ariaLabel": "打开问答目录，已加载 10 项",
+            "tag": "BUTTON",
+            "type": "button",
+            "outline": "none"
+          },
+          "dialog": null,
+          "active": {
+            "tag": "DIV",
+            "cls": "chat-scroll",
+            "eventId": null,
+            "outline": "none",
+            "outlineWidth": "3px",
+            "label": "会话消息"
+          },
+          "scroll": {
+            "top": 3387,
+            "height": 3637,
+            "client": 250,
+            "remaining": 0,
+            "role": "region",
+            "aria": "会话消息",
+            "tabIndex": 0,
+            "describedBy": "session-outline-hint"
+          },
+          "jump": null,
+          "latestAnswer": "V451OUTLINELIVEOK",
+          "errorCards": 0
+        },
+        "afterLiveClose": {
+          "viewport": {
+            "w": 390,
+            "h": 844
+          },
+          "overflowX": 0,
+          "hasComposer": true,
+          "trigger": {
+            "x": 190.671875,
+            "y": 501.359375,
+            "w": 119.125,
+            "h": 44,
+            "right": 309.796875,
+            "bottom": 545.359375,
+            "text": "问答目录 10",
+            "ariaLabel": "打开问答目录，已加载 10 项",
+            "tag": "BUTTON",
+            "type": "button",
+            "outline": "none"
+          },
+          "dialog": null,
+          "active": {
+            "tag": "BUTTON",
+            "cls": "outline-open",
+            "eventId": null,
+            "outline": "none",
+            "outlineWidth": "3px",
+            "label": "打开问答目录，已加载 10 项"
+          },
+          "scroll": {
+            "top": 3606,
+            "height": 3856,
+            "client": 250,
+            "remaining": 0,
+            "role": "region",
+            "aria": "会话消息",
+            "tabIndex": 0,
+            "describedBy": "session-outline-hint"
+          },
+          "jump": null,
+          "latestAnswer": "V451OUTLINELIVEOK",
+          "errorCards": 0
+        }
+      },
+      "reload": {
+        "attached": {
+          "viewport": {
+            "w": 390,
+            "h": 844
+          },
+          "overflowX": 0,
+          "hasComposer": true,
+          "trigger": {
+            "x": 190.671875,
+            "y": 501.359375,
+            "w": 116,
+            "h": 44,
+            "right": 306.671875,
+            "bottom": 545.359375,
+            "text": "问答目录 9",
+            "ariaLabel": "打开问答目录，已加载 9 项",
+            "tag": "BUTTON",
+            "type": "button",
+            "outline": "none"
+          },
+          "dialog": null,
+          "active": {
+            "tag": "BODY",
+            "cls": "",
+            "eventId": null,
+            "outline": "none",
+            "outlineWidth": "3px",
+            "label": null
+          },
+          "scroll": {
+            "top": 3212,
+            "height": 3462,
+            "client": 250,
+            "remaining": 0,
+            "role": "region",
+            "aria": "会话消息",
+            "tabIndex": 0,
+            "describedBy": "session-outline-hint"
+          },
+          "jump": null,
+          "latestAnswer": "V451OUTLINELIVEOK",
+          "errorCards": 0
+        },
+        "reopened": {
+          "viewport": {
+            "w": 390,
+            "h": 844
+          },
+          "overflowX": 0,
+          "hasComposer": true,
+          "trigger": {
+            "x": 190.671875,
+            "y": 501.359375,
+            "w": 116,
+            "h": 44,
+            "right": 306.671875,
+            "bottom": 545.359375,
+            "text": "问答目录 9",
+            "ariaLabel": "打开问答目录，已加载 9 项",
+            "tag": "BUTTON",
+            "type": "button",
+            "outline": "none"
+          },
+          "dialog": {
+            "x": 12,
+            "y": 47.203125,
+            "w": 366,
+            "h": 749.59375,
+            "right": 378,
+            "bottom": 796.796875,
+            "ariaModal": "true",
+            "role": "dialog",
+            "list": {
+              "x": 31,
+              "y": 227.015625,
+              "w": 328,
+              "h": 430,
+              "right": 359,
+              "bottom": 657.015625,
+              "display": "block",
+              "visibility": "visible",
+              "outline": "none",
+              "outlineWidth": "3px",
+              "outlineColor": "rgb(23, 25, 24)",
+              "color": "rgb(23, 25, 24)",
+              "bg": "rgb(252, 253, 251)",
+              "tag": "OL",
+              "ariaLabel": "已加载的问答",
+              "scrollTop": 0,
+              "scrollHeight": 812,
+              "clientHeight": 428
+            },
+            "rowsCount": 9,
+            "rows": [
+              {
+                "h": 70.015625
+              },
+              {
+                "h": 92.875
+              },
+              {
+                "h": 92.875
+              },
+              {
+                "h": 92.875
+              },
+              {
+                "h": 92.875
+              },
+              {
+                "h": 92.875
+              },
+              {
+                "h": 92.875
+              },
+              {
+                "h": 92.875
+              },
+              {
+                "h": 91.875
+              }
+            ],
+            "footButtons": [
+              {
+                "x": 285,
+                "y": 736.796875,
+                "w": 74,
+                "h": 44,
+                "right": 359,
+                "bottom": 780.796875,
+                "display": "flex",
+                "visibility": "visible",
+                "outline": "none",
+                "outlineWidth": "3px",
+                "outlineColor": "rgb(52, 55, 50)",
+                "color": "rgb(52, 55, 50)",
+                "bg": "rgb(255, 255, 255)",
+                "text": "关闭",
+                "tag": "BUTTON",
+                "type": "button"
+              }
+            ]
+          },
+          "active": {
+            "tag": "BUTTON",
+            "cls": "outline-entry",
+            "eventId": null,
+            "outline": "none",
+            "outlineWidth": "3px",
+            "label": "定位第 1 项回答：V450MOBILEFOLLOWOK"
+          },
+          "scroll": {
+            "top": 3212,
+            "height": 3462,
+            "client": 250,
+            "remaining": 0,
+            "role": "region",
+            "aria": "会话消息",
+            "tabIndex": 0,
+            "describedBy": "session-outline-hint"
+          },
+          "jump": null,
+          "latestAnswer": "V451OUTLINELIVEOK",
+          "errorCards": 0
+        }
+      },
+      "final": {
+        "viewport": {
+          "w": 390,
+          "h": 844
+        },
+        "overflowX": 0,
+        "hasComposer": true,
+        "trigger": {
+          "x": 190.671875,
+          "y": 501.359375,
+          "w": 116,
+          "h": 44,
+          "right": 306.671875,
+          "bottom": 545.359375,
+          "text": "问答目录 9",
+          "ariaLabel": "打开问答目录，已加载 9 项",
+          "tag": "BUTTON",
+          "type": "button",
+          "outline": "solid"
+        },
+        "dialog": null,
+        "active": {
+          "tag": "BUTTON",
+          "cls": "outline-open",
+          "eventId": null,
+          "outline": "solid",
+          "outlineWidth": "2px",
+          "label": "打开问答目录，已加载 9 项"
+        },
+        "scroll": {
+          "top": 3212,
+          "height": 3462,
+          "client": 250,
+          "remaining": 0,
+          "role": "region",
+          "aria": "会话消息",
+          "tabIndex": 0,
+          "describedBy": "session-outline-hint"
+        },
+        "jump": null,
+        "latestAnswer": "V451OUTLINELIVEOK",
+        "errorCards": 0
+      }
+    }
+  },
+  "limitations": [
+    "Reads only the currently loaded canonical transcript (latest bounded events); hasMore discloses that older history is absent. Pagination appends more entries but the outline never fetches history itself.",
+    "Assistant previews are bounded plain-text summaries (at most 168 Unicode characters) after removing Markdown syntax; full answers remain in the transcript. Media-only inputs use a count placeholder; readable hidden/malformed answers, tool steps, thinking and transient drafts are excluded.",
+    "Jump targets loaded DOM messages only, not a permalink or persisted bookmark; jumping scrolls and focuses only when another dialog has not made the target inert. Axe incomplete color-contrast findings are not manually cleared and are never counted as a pass or WCAG certification."
+  ],
+  "modesCompleted": [
+    "desktop",
+    "mobile"
+  ]
+}

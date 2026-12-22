@@ -10,6 +10,7 @@ import { findContinuationOffer } from './continuationModel';
 import { findAnswerRecovery, isLeakedToolProtocol } from './finalAnswer';
 import { conversationMessageIds, isNearBottom, unseenMessageCount } from './followLatest';
 import { useSessionDraft } from './useSessionDraft';
+import { useSessionOutline } from './useSessionOutline';
 import type { AgentResponseMode } from '../agent-editor/responseMode';
 
 export type PendingImage = { localId: string; name: string; previewUrl: string; status: 'uploading' | 'ready' | 'error'; fileId?: string; mimeType?: string; width?: number; height?: number; sizeBytes?: number; error?: string; file?: File };
@@ -87,6 +88,7 @@ export function useSessionController(id: string, starterPrompt: string) {
   const focusTranscriptRef = useRef(false);
   const seenBeforeDetachRef = useRef<Set<string>>(new Set());
   const prevIdRef = useRef(id);
+  const outline = useSessionOutline(events, scrollRef);
 
   useEffect(() => {
     let alive = true;
@@ -532,6 +534,6 @@ export function useSessionController(id: string, starterPrompt: string) {
     archiveOpen, setArchiveOpen, archiving, restoring, reclaimOpen, setReclaimOpen, reclaiming, renameOpen, setRenameOpen, renameValue, setRenameValue, renaming,
     exportOpen, openExport, closeExport,
     scrollRef, onScroll, loadOlder, submit, stopTurn, archive, restoreSession, reclaimSandbox, openRename, rename, copyTranscript,
-    detached, unseenMessages, returnToLatest,
+    detached, unseenMessages, returnToLatest, outline,
   };
 }

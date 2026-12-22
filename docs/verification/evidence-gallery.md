@@ -1,12 +1,33 @@
 # 证据图库
 
-> 2026-12-23 · v4.50.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-23 · v4.51.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **532 件原始证据 = 383 PNG + 52 JPEG + 97 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **532 件原始证据 = 383 PNG + 52 JPEG + 97 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.50.0 离开底部后的回到最新与未读规范消息（当前）
+## v4.51.0 已加载会话问答目录与逐条定位（当前）
+
+**真实验收（自有隔离 QA）。** Chrome159 对自有隔离 Agent／会话、代表 OpenCode Go DeepSeek-V4.1-Flash 与真实 Docker：桌面1440×900 **31/31**、手机390×844 **31/31**，共 **62/62**。真实触控／指针／键盘打开共享模态，方向键与 Enter 定位，Escape 还焦；较早已加载回答和待回答提问可定位；真实新回合只随规范可读回答更新，不含工具/思考/状态/草稿。桌面回合约7.1秒、手机约8.3秒，各2次模型调用、`.16` credits；控制台/运行时/日志/响应错误为空。两视口共10状态 axe `violations=[]`，但部分状态仍余 color-contrast incomplete（桌面0–27、手机2–15节点），**不当通过或 WCAG 认证**。以下 14 张是自有 QA，脱敏数据见 [v4.51.0-conversation-outline-live.json](../evidence/v4.51.0-conversation-outline-live.json)。
+
+| 原始文件 | 所见状态 |
+|---|---|
+| [desktop-01](../evidence/v4.51.0-conversation-outline-desktop-01.png) | 桌面1440×900 初始：工具栏显示问答目录入口与已加载条数，目录不占聊天区。 |
+| [desktop-02](../evidence/v4.51.0-conversation-outline-desktop-02.png) | 桌面打开指针：共享模态列出已加载问答，编号、问/答徽标、边界提示与定位箭头可读。 |
+| [desktop-03](../evidence/v4.51.0-conversation-outline-desktop-03.png) | 桌面定位较早已加载回答：关闭模态后滚动到目标消息，焦点可见。 |
+| [desktop-04](../evidence/v4.51.0-conversation-outline-desktop-04.png) | 桌面返回最新：真实输入后回到会话底部，自动跟随仍在，输入框保留草稿。 |
+| [desktop-05](../evidence/v4.51.0-conversation-outline-desktop-05.png) | 桌面真实回合期间：目录仍为待回答，状态/工具/思考不增加条目。 |
+| [desktop-06](../evidence/v4.51.0-conversation-outline-desktop-06.png) | 桌面规范回答到达：同一行转为有可读回答，显示真实答复预览。 |
+| [desktop-07](../evidence/v4.51.0-conversation-outline-desktop-07.png) | 桌面重载：从当前已加载窗口重建目录（最早未加载条目不冒充仍可见）。 |
+| [mobile-01](../evidence/v4.51.0-conversation-outline-mobile-01.png) | 手机390×844 初始：原生工具栏按钮高度44px，无外层横向溢出。 |
+| [mobile-02](../evidence/v4.51.0-conversation-outline-mobile-02.png) | 手机打开：全宽自适应模态，条目和关闭按钮触控可达，列表自身滚动。 |
+| [mobile-03](../evidence/v4.51.0-conversation-outline-mobile-03.png) | 手机定位较早已加载回答：模态关闭，目标消息与焦点环/返回浮层可见。 |
+| [mobile-04](../evidence/v4.51.0-conversation-outline-mobile-04.png) | 手机返回最新：底部输入区可见且草稿保留。 |
+| [mobile-05](../evidence/v4.51.0-conversation-outline-mobile-05.png) | 手机真实回合期间：目录待回答态保留，不预写草稿答案。 |
+| [mobile-06](../evidence/v4.51.0-conversation-outline-mobile-06.png) | 手机规范回答到达：同行更新为真实可读片段，不因工具/状态增行。 |
+| [mobile-07](../evidence/v4.51.0-conversation-outline-mobile-07.png) | 手机重载：仅展示重载后当前已加载范围内的条目和真实回答。 |
+
+**v4.50.0 离开底部后的回到最新与未读规范消息（历史）**
 
 **真实验收（自有隔离 QA）。** Chrome159 对自有隔离 Agent／会话、代表 OpenCode Go DeepSeek-V4.1-Flash 与真实 Docker：桌面 1440×900 **29/29**、手机 390×844 **25/25**，共 **54/54**。真实滚轮／触控离开，新规范 user／agent 消息计数、真实指针／触控／键盘 Tab＋Enter 返回、立即回底与焦点归还会话区域、继续跟随随后真实新回合及重载都已核对。桌面已记录 `.07 + .14`、手机 `.12 + .13 credits`（各自代表回合，不是全部模型基准）；工具、思考和 span 不计数；手机附着 84 次往返抽样零按钮闪现。两视口共10个 axe 状态 violations 空，但全数仍有 color-contrast incomplete，**不当通过或 WCAG 认证**。不含真实用户历史、Cookie、令牌或 provider 密钥；无服务端已读、表、API、依赖、ENV 或 Runtime 变更。见 [ADR-0074](../decisions/0074-follow-latest-affordance.md)、[架构](../architecture/follow-latest.md)与[验收报告](./acceptance-report.md)。
 

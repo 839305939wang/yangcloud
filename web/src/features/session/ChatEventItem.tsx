@@ -17,7 +17,7 @@ export default function ChatEventItem({ ev, session, rescheduleActive = false, m
                     const { text, images } = userMessageParts(ev.content);
                     if (!text.trim() && !images.length) return null;
                     return (
-                      <div className="chat-msg chat-msg-user" key={ev.id}>
+                      <div className="chat-msg chat-msg-user" key={ev.id} data-event-id={ev.id} tabIndex={-1}>
                         <div className="chat-msg-main">
                           <div className="chat-meta"><span>{ev.processed_at ? formatDateTime(ev.processed_at) : ''}</span><span>你</span></div>
                           <div className={cx('chat-bubble', 'user-bubble', images.length > 0 && 'has-images')}>
@@ -51,7 +51,7 @@ export default function ChatEventItem({ ev, session, rescheduleActive = false, m
                       </div>
                     );
                     return (
-                      <div className="chat-msg chat-msg-agent" key={ev.id}>
+                      <div className="chat-msg chat-msg-agent" key={ev.id} data-event-id={ev.id} tabIndex={-1}>
                         <div className="chat-avatar assistant-avatar"><AgentGlyph icon={session._ui?.icon || session.agent?.icon} color={session._ui?.color || session.agent?.color} size="sm" /></div>
                         <div className="chat-msg-main">
                           <div className="chat-meta"><span>{session.agent?.name || '智能体'}</span><CopyButton className="chat-answer-copy" text={text} label="复制回答" ariaLabel="复制这条回答" /></div>

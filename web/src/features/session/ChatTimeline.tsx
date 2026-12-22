@@ -27,7 +27,8 @@ export default function ChatTimeline(props: ChatTimelineProps) {
   const turnFiles = useMemo(() => turnFileLinksByAnswer(events, toolResults), [events, toolResults]);
   return (
           <div className="chat-stage">
-          <div className="chat-scroll" ref={scrollRef} onScroll={onScroll} tabIndex={0} role="region" aria-label="会话消息">
+          <div className="chat-scroll" ref={scrollRef} onScroll={onScroll} tabIndex={0} role="region" aria-label="会话消息" aria-describedby="session-outline-hint">
+            <p id="session-outline-hint" className="sr-only">上方问答目录可列出当前已加载的提问和回答，并跳转到对应消息。</p>
             {hasMore ? <div className="load-older"><Button variant="ghost" size="sm" loading={loadingOlder} onClick={onLoadOlder}>加载更早历史</Button></div> : null}
             {!hasConversation ? (
               <div className="chat-welcome">

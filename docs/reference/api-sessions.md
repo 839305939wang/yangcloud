@@ -4,7 +4,8 @@
 
 Session 是对话与执行的历史容器：它绑定一枚冻结的 Agent 快照、一个 Environment、可选的记忆库和预算。用户消息不是直接打到 Session 上的孤立接口，而是以事件写入（`POST /sessions/:id/events`），由后台 Runner 在每会话 Docker 沙箱中执行成 turn。本页只描述 Session 资源本身；事件的输入、历史分页、SSE 与运行时错误细节见 [事件与流式](./api-events-and-streaming.md)。实现见 `server/src/routes/cloud/sessions.ts`、`server/src/services/session-service.ts`、`server/src/serialize.ts` 与 `server/src/runner.ts`。
 
-**v4.40.0 增量（当前）**：Sessions API 没有新增字段、端点或状态；可读的 max_turns／max_tokens 收尾后的继续入口是控制台对既有持久事件、结束原因与已读内容的纯投影。点击才通过既有发送接口追加普通 user_message；不自动续跑，不改变服务端重试、预算或错误码。API 调用方忽略该浏览器提示即可，集成契约未变，见[继续机制架构](../architecture/continuation-offer.md)与 [ADR-0064](../decisions/0064-continuation-offer.md)。
+**v4.41.0 增量（当前）**：Sessions API 无新增字段、路由、错误码或服务端流程。可读助手 `agent.message` 的原文及代码围栏由浏览器本地复制，不调用服务端、不改写消息、不计用量；继续使用既有事件取得相同的完整文本即可。见[复制架构](../architecture/answer-code-copy.md)与 [ADR-0065](../decisions/0065-precise-answer-copy.md)。
+**v4.40.0 增量（历史）**：Sessions API 没有新增字段、端点或状态；可读的 max_turns／max_tokens 收尾后的继续入口是控制台对既有持久事件、结束原因与已读内容的纯投影。点击才通过既有发送接口追加普通 user_message；不自动续跑，不改变服务端重试、预算或错误码。API 调用方忽略该浏览器提示即可，集成契约未变，见[继续机制架构](../architecture/continuation-offer.md)与 [ADR-0064](../decisions/0064-continuation-offer.md)。
 
 **v4.39.0 增量（历史）**：Session 对象新增只读有效字段 `response_mode: "execute" | "consult"`。数据库 `sessions.response_mode` 可为 NULL；NULL 继承冻结 Agent 快照 `metadata.response_mode`（仅非数组对象上精确 `consult`，其余 `execute`），会话显式覆盖优先但 Agent 快照与版本不变。创建可选 `response_mode`（省略/null 继承），既有 `POST /sessions/:id` 可传 `execute`、`consult` 或 `null` 清除覆盖；其他值 400 `invalid_request_error` / `invalid_response_mode` 且不部分写入。只有 `idle` 且无活跃 turn 可改，否则 409 `conflict_error` / `session_busy` 且有效模式不变。有 `response_mode` 的成功更新在既有 `session.updated` payload 中增加有效 `response_mode`（同时保留 title）；未提供该字段时 payload 仍仅 title。无新路由、事件类型、状态或请求替代格式；v4.38 的咨询限制、校验重试、计费/预算不变。详见[每会话答复方式架构](../architecture/per-session-response-mode.md)与 [ADR-0063](../decisions/0063-per-session-response-mode.md)。
 

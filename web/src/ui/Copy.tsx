@@ -5,7 +5,7 @@ import { cx } from './classNames';
 
 export function CopyButton({ text, label, className, ariaLabel }: { text: string; label?: string; className?: string; ariaLabel?: string }) {
   const [done, setDone] = useState(false);
-  return <button type="button" aria-label={done ? '已复制' : (ariaLabel || label || '复制')} title={ariaLabel || label || '复制'} className={cx('copy-btn', className)} onClick={async () => { if (await copyText(text)) { setDone(true); window.setTimeout(() => setDone(false), 1500); } }}>{done ? <Check size={14} /> : <Copy size={14} />}{label ? <span>{done ? '已复制' : label}</span> : null}</button>;
+  return <button type="button" aria-label={done ? '已复制' : (ariaLabel || label || '复制')} title={ariaLabel || label || '复制'} className={cx('copy-btn', className)} onClick={async () => { if (await copyText(text)) { setDone(true); window.setTimeout(() => setDone(false), 1500); } }}>{done ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}{label ? <span>{done ? '已复制' : label}</span> : null}<span className="sr-only" role="status" aria-live="polite">{done ? '已复制到剪贴板' : ''}</span></button>;
 }
 
 export function CodeBlock({ code, label, className }: { code: string; label?: string; className?: string }) {

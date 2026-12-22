@@ -1,0 +1,2444 @@
+{
+  "schema_version": 1,
+  "product_version": "v4.41.0",
+  "feature": "精确复制可读回答与代码块",
+  "recorded_at_utc": "2026-12-22T08:53:46.197Z",
+  "scope": {
+    "kind": "真实模型输出 + 真实 Chrome 浏览器交互验收",
+    "frontend_only": true,
+    "changes": [
+      "新增可读回答的整段 Markdown 复制",
+      "为围栏代码块增加语言栏和原样复制",
+      "复制反馈/可访问名称并在 1.5 秒后恢复"
+    ],
+    "out_of_scope": [
+      "没有复制用户私有的旧版畸形模型输出",
+      "没有为行内代码添加复制按钮",
+      "没有编辑回答、格式转换、下载文件或剪贴板历史"
+    ]
+  },
+  "environment": {
+    "chrome": "Chrome/159.0.8154.110",
+    "model": "opencode-go:deepseek-v4.1-flash",
+    "agent_id": "agent_08c9feffe1022a71ef27612c",
+    "session_id": "sess_80710345c88ec5245a522dfb",
+    "qa_fixture": true,
+    "viewport": {
+      "desktop": "1440x900",
+      "mobile": "390x844"
+    }
+  },
+  "real_model_run": {
+    "version": "v4.41.0",
+    "started": "2026-12-22T08:42:39.633Z",
+    "ended": "2026-12-22T08:42:45.192Z",
+    "elapsed_ms": 5559,
+    "status": "idle",
+    "usage": {
+      "model_credits": 0.08,
+      "sandbox_runtime_credits": 0,
+      "tool_credits": {},
+      "total_credits": 0.08
+    },
+    "stop_reason": {
+      "type": "end_turn"
+    },
+    "model_starts": 1,
+    "model_ends": [
+      {
+        "is_error": false,
+        "credits": 0.08
+      }
+    ],
+    "tools": [],
+    "error_events": 0,
+    "assistant_messages": 1,
+    "canonical_source_chars": 385,
+    "canonical_source_sha256": "6b5ef9cd7b6698427f0a300834ee286bd04ec0c1c4da632239f1b86eaf9b4925",
+    "canonical_source": "## 构建与检查\n\n改动后先执行 `npm run build` 确认构建通过，再运行校验命令检查结果。\n\n```bash\nnpm run build\nnpm run verify\n```\n\n```javascript\nconst doubled = [1, 2].map((n) => n * 2);\nconsole.log(doubled);\n```\n\n```python\ndef greet(name):\n    return \"你好，\" + name + \"！\\n欢迎使用。\"\nprint(greet(\"Yang\"))\n```\n\n```text\n<ready status=\"ok\"> & </ready>\n```\n\n| 命令 | 用途 |\n| --- | --- |\n| npm run build | 构建 |\n| npm run verify | 校验 |",
+    "expected_fenced_blocks": [
+      {
+        "language": "bash",
+        "chars": 29,
+        "lines": 2,
+        "exact_pre_text": "npm run build\nnpm run verify\n"
+      },
+      {
+        "language": "javascript",
+        "chars": 64,
+        "lines": 2,
+        "exact_pre_text": "const doubled = [1, 2].map((n) => n * 2);\nconsole.log(doubled);\n"
+      },
+      {
+        "language": "python",
+        "chars": 75,
+        "lines": 3,
+        "exact_pre_text": "def greet(name):\n    return \"你好，\" + name + \"！\\n欢迎使用。\"\nprint(greet(\"Yang\"))\n"
+      },
+      {
+        "language": "text",
+        "chars": 31,
+        "lines": 1,
+        "exact_pre_text": "<ready status=\"ok\"> & </ready>\n"
+      }
+    ],
+    "inline_code_not_copyable": "npm run build"
+  },
+  "browser_runs": {
+    "desktop": {
+      "chrome": "Chrome/159.0.8154.110",
+      "recordedAt": "2026-12-22T08:49:17.306Z",
+      "endedAt": "2026-12-22T08:49:29.781Z",
+      "ok": true,
+      "checks_total": 28,
+      "checks_passed": 28,
+      "checks": [
+        {
+          "name": "the HTML answer shows four fenced blocks, one inline code, and the source table",
+          "pass": true,
+          "detail": {
+            "blocks": 4,
+            "inline": [
+              "npm run build"
+            ],
+            "tables": 1,
+            "rows": 3
+          }
+        },
+        {
+          "name": "one whole-answer copy action is present only on the readable assistant answer",
+          "pass": true,
+          "detail": [
+            {
+              "aria": "复制这条回答",
+              "label": "复制回答",
+              "status": "",
+              "rect": {
+                "x": 1002,
+                "y": -1.890625,
+                "width": 78,
+                "height": 32,
+                "right": 1080,
+                "bottom": 30.109375
+              },
+              "disabled": false
+            }
+          ]
+        },
+        {
+          "name": "each rendered block preserves exact raw text, language bar, accessible scroll region and copy target",
+          "pass": true,
+          "detail": [
+            {
+              "expectedLanguage": "bash",
+              "gotLanguage": "bash",
+              "textEqual": true,
+              "chars": 29,
+              "button": "复制 bash 代码",
+              "role": "group"
+            },
+            {
+              "expectedLanguage": "javascript",
+              "gotLanguage": "javascript",
+              "textEqual": true,
+              "chars": 64,
+              "button": "复制 javascript 代码",
+              "role": "group"
+            },
+            {
+              "expectedLanguage": "python",
+              "gotLanguage": "python",
+              "textEqual": true,
+              "chars": 75,
+              "button": "复制 python 代码",
+              "role": "group"
+            },
+            {
+              "expectedLanguage": "text",
+              "gotLanguage": "text",
+              "textEqual": true,
+              "chars": 31,
+              "button": "复制 text 代码",
+              "role": "group"
+            }
+          ]
+        },
+        {
+          "name": "inline code stays inline and has no copy control or fenced wrapper",
+          "pass": true,
+          "detail": 4
+        },
+        {
+          "name": "document has no horizontal overflow at this viewport",
+          "pass": true,
+          "detail": {
+            "outerOverflowX": 0,
+            "docW": 1440,
+            "innerW": 1440
+          }
+        },
+        {
+          "name": "whole-answer pointer copy copies the exact source to the real clipboard",
+          "pass": true,
+          "detail": {
+            "mode": "pointer",
+            "chars": 385,
+            "trailingNewline": false
+          }
+        },
+        {
+          "name": "whole-answer pointer copy gives immediate visible and live feedback",
+          "pass": true,
+          "detail": {
+            "label": "已复制",
+            "status": "已复制到剪贴板",
+            "aria": "已复制",
+            "activeTag": "BUTTON"
+          }
+        },
+        {
+          "name": "whole-answer pointer copy target is within the viewport and unobscured",
+          "pass": true,
+          "detail": {
+            "x": 1041,
+            "y": 440.109375,
+            "rect": {
+              "x": 1002,
+              "y": 424.109375,
+              "width": 78,
+              "height": 32,
+              "right": 1080,
+              "bottom": 456.109375
+            },
+            "insideViewport": true,
+            "hit": {
+              "tag": "SPAN",
+              "aria": null,
+              "inside": true
+            }
+          }
+        },
+        {
+          "name": "whole-answer copy resets its visible and screen-reader feedback",
+          "pass": true,
+          "detail": {
+            "aria": "复制这条回答",
+            "label": "复制回答",
+            "status": "",
+            "rect": {
+              "x": 1002,
+              "y": 434.109375,
+              "width": 78,
+              "height": 32,
+              "right": 1080,
+              "bottom": 466.109375
+            },
+            "disabled": false
+          }
+        },
+        {
+          "name": "bash code pointer copy copies the exact source to the real clipboard",
+          "pass": true,
+          "detail": {
+            "mode": "pointer",
+            "chars": 29,
+            "trailingNewline": false
+          }
+        },
+        {
+          "name": "bash code pointer copy gives immediate visible and live feedback",
+          "pass": true,
+          "detail": {
+            "label": "已复制",
+            "status": "已复制到剪贴板",
+            "aria": "已复制",
+            "activeTag": "BUTTON"
+          }
+        },
+        {
+          "name": "bash code pointer copy target is within the viewport and unobscured",
+          "pass": true,
+          "detail": {
+            "x": 1021,
+            "y": 449.671875,
+            "rect": {
+              "x": 982,
+              "y": 433.671875,
+              "width": 78,
+              "height": 32,
+              "right": 1060,
+              "bottom": 465.671875
+            },
+            "insideViewport": true,
+            "hit": {
+              "tag": "SPAN",
+              "aria": null,
+              "inside": true
+            }
+          }
+        },
+        {
+          "name": "bash code feedback resets independently",
+          "pass": true,
+          "detail": {
+            "aria": "复制 bash 代码",
+            "label": "复制代码",
+            "status": "",
+            "rect": {
+              "x": 982,
+              "y": 433.671875,
+              "width": 78,
+              "height": 32,
+              "right": 1060,
+              "bottom": 465.671875
+            },
+            "disabled": false,
+            "tabIndex": 0
+          }
+        },
+        {
+          "name": "javascript code pointer copy copies the exact source to the real clipboard",
+          "pass": true,
+          "detail": {
+            "mode": "pointer",
+            "chars": 64,
+            "trailingNewline": false
+          }
+        },
+        {
+          "name": "javascript code pointer copy gives immediate visible and live feedback",
+          "pass": true,
+          "detail": {
+            "label": "已复制",
+            "status": "已复制到剪贴板",
+            "aria": "已复制",
+            "activeTag": "BUTTON"
+          }
+        },
+        {
+          "name": "javascript code pointer copy target is within the viewport and unobscured",
+          "pass": true,
+          "detail": {
+            "x": 1021,
+            "y": 449.890625,
+            "rect": {
+              "x": 982,
+              "y": 433.890625,
+              "width": 78,
+              "height": 32,
+              "right": 1060,
+              "bottom": 465.890625
+            },
+            "insideViewport": true,
+            "hit": {
+              "tag": "SPAN",
+              "aria": null,
+              "inside": true
+            }
+          }
+        },
+        {
+          "name": "javascript code feedback resets independently",
+          "pass": true,
+          "detail": {
+            "aria": "复制 javascript 代码",
+            "label": "复制代码",
+            "status": "",
+            "rect": {
+              "x": 982,
+              "y": 433.890625,
+              "width": 78,
+              "height": 32,
+              "right": 1060,
+              "bottom": 465.890625
+            },
+            "disabled": false,
+            "tabIndex": 0
+          }
+        },
+        {
+          "name": "python code keyboard copy copies the exact source to the real clipboard",
+          "pass": true,
+          "detail": {
+            "mode": "keyboard",
+            "chars": 75,
+            "trailingNewline": false
+          }
+        },
+        {
+          "name": "python code keyboard copy gives immediate visible and live feedback",
+          "pass": true,
+          "detail": {
+            "label": "已复制",
+            "status": "已复制到剪贴板",
+            "aria": "已复制",
+            "activeTag": "BUTTON"
+          }
+        },
+        {
+          "name": "python code keyboard copy target is within the viewport and unobscured",
+          "pass": true,
+          "detail": {
+            "x": 1021,
+            "y": 450.109375,
+            "rect": {
+              "x": 982,
+              "y": 434.109375,
+              "width": 78,
+              "height": 32,
+              "right": 1060,
+              "bottom": 466.109375
+            },
+            "insideViewport": true,
+            "hit": {
+              "tag": "SPAN",
+              "aria": null,
+              "inside": true
+            }
+          }
+        },
+        {
+          "name": "python code feedback resets independently",
+          "pass": true,
+          "detail": {
+            "aria": "复制 python 代码",
+            "label": "复制代码",
+            "status": "",
+            "rect": {
+              "x": 982,
+              "y": 434.109375,
+              "width": 78,
+              "height": 32,
+              "right": 1060,
+              "bottom": 466.109375
+            },
+            "disabled": false,
+            "tabIndex": 0
+          }
+        },
+        {
+          "name": "text code pointer copy copies the exact source to the real clipboard",
+          "pass": true,
+          "detail": {
+            "mode": "pointer",
+            "chars": 31,
+            "trailingNewline": false
+          }
+        },
+        {
+          "name": "text code pointer copy gives immediate visible and live feedback",
+          "pass": true,
+          "detail": {
+            "label": "已复制",
+            "status": "已复制到剪贴板",
+            "aria": "已复制",
+            "activeTag": "BUTTON"
+          }
+        },
+        {
+          "name": "text code pointer copy target is within the viewport and unobscured",
+          "pass": true,
+          "detail": {
+            "x": 1021,
+            "y": 449.9375,
+            "rect": {
+              "x": 982,
+              "y": 433.9375,
+              "width": 78,
+              "height": 32,
+              "right": 1060,
+              "bottom": 465.9375
+            },
+            "insideViewport": true,
+            "hit": {
+              "tag": "SPAN",
+              "aria": null,
+              "inside": true
+            }
+          }
+        },
+        {
+          "name": "text code feedback resets independently",
+          "pass": true,
+          "detail": {
+            "aria": "复制 text 代码",
+            "label": "复制代码",
+            "status": "",
+            "rect": {
+              "x": 982,
+              "y": 433.9375,
+              "width": 78,
+              "height": 32,
+              "right": 1060,
+              "bottom": 465.9375
+            },
+            "disabled": false,
+            "tabIndex": 0
+          }
+        },
+        {
+          "name": "reload keeps the same complete answer, copy controls and default labels",
+          "pass": true,
+          "detail": {
+            "blocks": 4,
+            "answer": {
+              "aria": "复制这条回答",
+              "label": "复制回答",
+              "status": "",
+              "rect": {
+                "x": 1002,
+                "y": -1.890625,
+                "width": 78,
+                "height": 32,
+                "right": 1080,
+                "bottom": 30.109375
+              },
+              "disabled": false
+            }
+          }
+        },
+        {
+          "name": "a legacy malformed-tool-text reply is hidden and exposes no copy controls",
+          "pass": true,
+          "detail": {
+            "count": 1,
+            "text": "这条回复没有形成可读答案\n\n模型误把内部工具格式写进了回复，系统已隐藏这段原始内容，没有把它当作答案。相关工具记录和工作区文件仍然保留。",
+            "copyButtonsInCard": 0,
+            "answerCopies": 0,
+            "codeBlocks": 0
+          }
+        },
+        {
+          "name": "no new browser console, runtime, log or error-response issues appeared",
+          "pass": true,
+          "detail": {
+            "console": [],
+            "runtime": [],
+            "log": [],
+            "responses": []
+          }
+        }
+      ],
+      "initial": {
+        "agentCount": 1,
+        "bubbles": [
+          "构建与检查\n\n改动后先执行 npm run build 确认构建通过，再运行校验命令检查结果。\n\nbash\n复制代码\nnpm run build\nnpm run verify\n\njavascript\n复制代码\nconst doubled = [1, 2].map((n) => n * 2);\nconsole.log(doubled);\n\npython\n复制代码\ndef greet(name):\n    return \"你好，\" + name + \"！\\n欢迎使用。\"\nprint(greet(\"Yang\"))\n\ntext\n复制代码\n<ready status=\"ok\"> & </ready>\n\n命令\t用途\nnpm run build\t构建\nnpm run verify\t校验"
+        ],
+        "blocks": [
+          {
+            "preText": "npm run build\nnpm run verify\n",
+            "barLabel": "bash",
+            "button": {
+              "aria": "复制 bash 代码",
+              "label": "复制代码",
+              "status": "",
+              "rect": {
+                "x": 982,
+                "y": 107.671875,
+                "width": 78,
+                "height": 32,
+                "right": 1060,
+                "bottom": 139.671875
+              },
+              "disabled": false,
+              "tabIndex": 0
+            },
+            "pre": {
+              "role": "group",
+              "ariaLabel": "bash 代码块",
+              "tabIndex": 0,
+              "clientWidth": 708,
+              "scrollWidth": 708
+            },
+            "rect": {
+              "x": 356,
+              "y": 104.671875,
+              "width": 710,
+              "height": 102.21875,
+              "right": 1066,
+              "bottom": 206.890625
+            },
+            "boxStyle": {
+              "background": "rgb(28, 36, 32)"
+            }
+          },
+          {
+            "preText": "const doubled = [1, 2].map((n) => n * 2);\nconsole.log(doubled);\n",
+            "barLabel": "javascript",
+            "button": {
+              "aria": "复制 javascript 代码",
+              "label": "复制代码",
+              "status": "",
+              "rect": {
+                "x": 982,
+                "y": 219.890625,
+                "width": 78,
+                "height": 32,
+                "right": 1060,
+                "bottom": 251.890625
+              },
+              "disabled": false,
+              "tabIndex": 0
+            },
+            "pre": {
+              "role": "group",
+              "ariaLabel": "javascript 代码块",
+              "tabIndex": 0,
+              "clientWidth": 708,
+              "scrollWidth": 708
+            },
+            "rect": {
+              "x": 356,
+              "y": 216.890625,
+              "width": 710,
+              "height": 102.21875,
+              "right": 1066,
+              "bottom": 319.109375
+            },
+            "boxStyle": {
+              "background": "rgb(28, 36, 32)"
+            }
+          },
+          {
+            "preText": "def greet(name):\n    return \"你好，\" + name + \"！\\n欢迎使用。\"\nprint(greet(\"Yang\"))\n",
+            "barLabel": "python",
+            "button": {
+              "aria": "复制 python 代码",
+              "label": "复制代码",
+              "status": "",
+              "rect": {
+                "x": 982,
+                "y": 332.109375,
+                "width": 78,
+                "height": 32,
+                "right": 1060,
+                "bottom": 364.109375
+              },
+              "disabled": false,
+              "tabIndex": 0
+            },
+            "pre": {
+              "role": "group",
+              "ariaLabel": "python 代码块",
+              "tabIndex": 0,
+              "clientWidth": 708,
+              "scrollWidth": 708
+            },
+            "rect": {
+              "x": 356,
+              "y": 329.109375,
+              "width": 710,
+              "height": 121.828125,
+              "right": 1066,
+              "bottom": 450.9375
+            },
+            "boxStyle": {
+              "background": "rgb(28, 36, 32)"
+            }
+          },
+          {
+            "preText": "<ready status=\"ok\"> & </ready>\n",
+            "barLabel": "text",
+            "button": {
+              "aria": "复制 text 代码",
+              "label": "复制代码",
+              "status": "",
+              "rect": {
+                "x": 982,
+                "y": 463.9375,
+                "width": 78,
+                "height": 32,
+                "right": 1060,
+                "bottom": 495.9375
+              },
+              "disabled": false,
+              "tabIndex": 0
+            },
+            "pre": {
+              "role": "group",
+              "ariaLabel": "text 代码块",
+              "tabIndex": 0,
+              "clientWidth": 708,
+              "scrollWidth": 708
+            },
+            "rect": {
+              "x": 356,
+              "y": 460.9375,
+              "width": 710,
+              "height": 82.609375,
+              "right": 1066,
+              "bottom": 543.546875
+            },
+            "boxStyle": {
+              "background": "rgb(28, 36, 32)"
+            }
+          }
+        ],
+        "answerCopies": [
+          {
+            "aria": "复制这条回答",
+            "label": "复制回答",
+            "status": "",
+            "rect": {
+              "x": 1002,
+              "y": -1.890625,
+              "width": 78,
+              "height": 32,
+              "right": 1080,
+              "bottom": 30.109375
+            },
+            "disabled": false
+          }
+        ],
+        "inlineCodes": [
+          "npm run build"
+        ],
+        "inlineCopyButtons": 0,
+        "tables": 1,
+        "tableRows": 3,
+        "copyButtons": 4,
+        "unreadable": 0,
+        "outerOverflowX": 0,
+        "docW": 1440,
+        "innerW": 1440,
+        "scrollY": 0,
+        "active": {
+          "tag": "BODY",
+          "aria": null,
+          "insideBlock": false
+        }
+      },
+      "after_copies": {
+        "agentCount": 1,
+        "bubbles": [
+          "构建与检查\n\n改动后先执行 npm run build 确认构建通过，再运行校验命令检查结果。\n\nbash\n复制代码\nnpm run build\nnpm run verify\n\njavascript\n复制代码\nconst doubled = [1, 2].map((n) => n * 2);\nconsole.log(doubled);\n\npython\n复制代码\ndef greet(name):\n    return \"你好，\" + name + \"！\\n欢迎使用。\"\nprint(greet(\"Yang\"))\n\ntext\n复制代码\n<ready status=\"ok\"> & </ready>\n\n命令\t用途\nnpm run build\t构建\nnpm run verify\t校验"
+        ],
+        "blocks": [
+          {
+            "preText": "npm run build\nnpm run verify\n",
+            "barLabel": "bash",
+            "button": {
+              "aria": "复制 bash 代码",
+              "label": "复制代码",
+              "status": "",
+              "rect": {
+                "x": 982,
+                "y": 77.671875,
+                "width": 78,
+                "height": 32,
+                "right": 1060,
+                "bottom": 109.671875
+              },
+              "disabled": false,
+              "tabIndex": 0
+            },
+            "pre": {
+              "role": "group",
+              "ariaLabel": "bash 代码块",
+              "tabIndex": 0,
+              "clientWidth": 708,
+              "scrollWidth": 708
+            },
+            "rect": {
+              "x": 356,
+              "y": 74.671875,
+              "width": 710,
+              "height": 102.21875,
+              "right": 1066,
+              "bottom": 176.890625
+            },
+            "boxStyle": {
+              "background": "rgb(28, 36, 32)"
+            }
+          },
+          {
+            "preText": "const doubled = [1, 2].map((n) => n * 2);\nconsole.log(doubled);\n",
+            "barLabel": "javascript",
+            "button": {
+              "aria": "复制 javascript 代码",
+              "label": "复制代码",
+              "status": "",
+              "rect": {
+                "x": 982,
+                "y": 189.890625,
+                "width": 78,
+                "height": 32,
+                "right": 1060,
+                "bottom": 221.890625
+              },
+              "disabled": false,
+              "tabIndex": 0
+            },
+            "pre": {
+              "role": "group",
+              "ariaLabel": "javascript 代码块",
+              "tabIndex": 0,
+              "clientWidth": 708,
+              "scrollWidth": 708
+            },
+            "rect": {
+              "x": 356,
+              "y": 186.890625,
+              "width": 710,
+              "height": 102.21875,
+              "right": 1066,
+              "bottom": 289.109375
+            },
+            "boxStyle": {
+              "background": "rgb(28, 36, 32)"
+            }
+          },
+          {
+            "preText": "def greet(name):\n    return \"你好，\" + name + \"！\\n欢迎使用。\"\nprint(greet(\"Yang\"))\n",
+            "barLabel": "python",
+            "button": {
+              "aria": "复制 python 代码",
+              "label": "复制代码",
+              "status": "",
+              "rect": {
+                "x": 982,
+                "y": 302.109375,
+                "width": 78,
+                "height": 32,
+                "right": 1060,
+                "bottom": 334.109375
+              },
+              "disabled": false,
+              "tabIndex": 0
+            },
+            "pre": {
+              "role": "group",
+              "ariaLabel": "python 代码块",
+              "tabIndex": 0,
+              "clientWidth": 708,
+              "scrollWidth": 708
+            },
+            "rect": {
+              "x": 356,
+              "y": 299.109375,
+              "width": 710,
+              "height": 121.828125,
+              "right": 1066,
+              "bottom": 420.9375
+            },
+            "boxStyle": {
+              "background": "rgb(28, 36, 32)"
+            }
+          },
+          {
+            "preText": "<ready status=\"ok\"> & </ready>\n",
+            "barLabel": "text",
+            "button": {
+              "aria": "复制 text 代码",
+              "label": "复制代码",
+              "status": "",
+              "rect": {
+                "x": 982,
+                "y": 433.9375,
+                "width": 78,
+                "height": 32,
+                "right": 1060,
+                "bottom": 465.9375
+              },
+              "disabled": false,
+              "tabIndex": 0
+            },
+            "pre": {
+              "role": "group",
+              "ariaLabel": "text 代码块",
+              "tabIndex": 0,
+              "clientWidth": 708,
+              "scrollWidth": 708
+            },
+            "rect": {
+              "x": 356,
+              "y": 430.9375,
+              "width": 710,
+              "height": 82.609375,
+              "right": 1066,
+              "bottom": 513.546875
+            },
+            "boxStyle": {
+              "background": "rgb(28, 36, 32)"
+            }
+          }
+        ],
+        "answerCopies": [
+          {
+            "aria": "复制这条回答",
+            "label": "复制回答",
+            "status": "",
+            "rect": {
+              "x": 1002,
+              "y": -31.890625,
+              "width": 78,
+              "height": 32,
+              "right": 1080,
+              "bottom": 0.109375
+            },
+            "disabled": false
+          }
+        ],
+        "inlineCodes": [
+          "npm run build"
+        ],
+        "inlineCopyButtons": 0,
+        "tables": 1,
+        "tableRows": 3,
+        "copyButtons": 4,
+        "unreadable": 0,
+        "outerOverflowX": 0,
+        "docW": 1440,
+        "innerW": 1440,
+        "scrollY": 45,
+        "active": {
+          "tag": "BUTTON",
+          "aria": "复制 text 代码",
+          "insideBlock": true
+        }
+      },
+      "clipboard_copies": [
+        {
+          "kind": "answer",
+          "language": null,
+          "name": "whole-answer pointer copy",
+          "mode": "pointer",
+          "expectedChars": 385,
+          "gotChars": 385,
+          "equal": true,
+          "gotTrailingNewline": false,
+          "expectedTrailingNewline": false,
+          "feedback": {
+            "label": "已复制",
+            "status": "已复制到剪贴板",
+            "aria": "已复制",
+            "activeTag": "BUTTON"
+          },
+          "rect": {
+            "x": 1002,
+            "y": 424.109375,
+            "width": 78,
+            "height": 32,
+            "right": 1080,
+            "bottom": 456.109375
+          },
+          "hit": {
+            "tag": "SPAN",
+            "aria": null,
+            "inside": true
+          },
+          "insideViewport": true
+        },
+        {
+          "kind": "code",
+          "language": "bash",
+          "index": 0,
+          "name": "bash code pointer copy",
+          "mode": "pointer",
+          "expectedChars": 29,
+          "gotChars": 29,
+          "equal": true,
+          "gotTrailingNewline": false,
+          "expectedTrailingNewline": false,
+          "feedback": {
+            "label": "已复制",
+            "status": "已复制到剪贴板",
+            "aria": "已复制",
+            "activeTag": "BUTTON"
+          },
+          "rect": {
+            "x": 982,
+            "y": 433.671875,
+            "width": 78,
+            "height": 32,
+            "right": 1060,
+            "bottom": 465.671875
+          },
+          "hit": {
+            "tag": "SPAN",
+            "aria": null,
+            "inside": true
+          },
+          "insideViewport": true
+        },
+        {
+          "kind": "code",
+          "language": "javascript",
+          "index": 1,
+          "name": "javascript code pointer copy",
+          "mode": "pointer",
+          "expectedChars": 64,
+          "gotChars": 64,
+          "equal": true,
+          "gotTrailingNewline": false,
+          "expectedTrailingNewline": false,
+          "feedback": {
+            "label": "已复制",
+            "status": "已复制到剪贴板",
+            "aria": "已复制",
+            "activeTag": "BUTTON"
+          },
+          "rect": {
+            "x": 982,
+            "y": 433.890625,
+            "width": 78,
+            "height": 32,
+            "right": 1060,
+            "bottom": 465.890625
+          },
+          "hit": {
+            "tag": "SPAN",
+            "aria": null,
+            "inside": true
+          },
+          "insideViewport": true
+        },
+        {
+          "kind": "code",
+          "language": "python",
+          "index": 2,
+          "name": "python code keyboard copy",
+          "mode": "keyboard",
+          "expectedChars": 75,
+          "gotChars": 75,
+          "equal": true,
+          "gotTrailingNewline": false,
+          "expectedTrailingNewline": false,
+          "feedback": {
+            "label": "已复制",
+            "status": "已复制到剪贴板",
+            "aria": "已复制",
+            "activeTag": "BUTTON"
+          },
+          "rect": {
+            "x": 982,
+            "y": 434.109375,
+            "width": 78,
+            "height": 32,
+            "right": 1060,
+            "bottom": 466.109375
+          },
+          "hit": {
+            "tag": "SPAN",
+            "aria": null,
+            "inside": true
+          },
+          "insideViewport": true
+        },
+        {
+          "kind": "code",
+          "language": "text",
+          "index": 3,
+          "name": "text code pointer copy",
+          "mode": "pointer",
+          "expectedChars": 31,
+          "gotChars": 31,
+          "equal": true,
+          "gotTrailingNewline": false,
+          "expectedTrailingNewline": false,
+          "feedback": {
+            "label": "已复制",
+            "status": "已复制到剪贴板",
+            "aria": "已复制",
+            "activeTag": "BUTTON"
+          },
+          "rect": {
+            "x": 982,
+            "y": 433.9375,
+            "width": 78,
+            "height": 32,
+            "right": 1060,
+            "bottom": 465.9375
+          },
+          "hit": {
+            "tag": "SPAN",
+            "aria": null,
+            "inside": true
+          },
+          "insideViewport": true,
+          "got": "<ready status=\"ok\"> & </ready>\n"
+        }
+      ],
+      "axe": {
+        "desktop-answer": {
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 2,
+              "samples": [
+                {
+                  "target": [
+                    ".workspace-avatar"
+                  ],
+                  "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+                },
+                {
+                  "target": [
+                    ".chat-divider-text"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+                }
+              ]
+            }
+          ],
+          "passes": 43
+        },
+        "desktop-after-copy": {
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 2,
+              "samples": [
+                {
+                  "target": [
+                    ".workspace-avatar"
+                  ],
+                  "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+                },
+                {
+                  "target": [
+                    ".chat-divider-text"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+                }
+              ]
+            }
+          ],
+          "passes": 43
+        },
+        "desktop-legacy-unreadable": {
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 7,
+              "samples": [
+                {
+                  "target": [
+                    ".workspace-avatar"
+                  ],
+                  "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+                },
+                {
+                  "target": [
+                    ".activity-headline"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+                }
+              ]
+            }
+          ],
+          "passes": 40
+        }
+      },
+      "errors": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "responses": []
+      },
+      "screenshots": [
+        "v4.41.0-precise-copy-desktop-answer.png",
+        "v4.41.0-precise-copy-desktop-copied.png",
+        "v4.41.0-precise-copy-desktop-legacy.png"
+      ],
+      "legacy_malformed_answer_negative": {
+        "count": 1,
+        "text": "这条回复没有形成可读答案\n\n模型误把内部工具格式写进了回复，系统已隐藏这段原始内容，没有把它当作答案。相关工具记录和工作区文件仍然保留。",
+        "copyButtonsInCard": 0,
+        "answerCopies": 0,
+        "codeBlocks": 0
+      }
+    },
+    "mobile": {
+      "chrome": "Chrome/159.0.8154.110",
+      "recordedAt": "2026-12-22T08:49:53.793Z",
+      "endedAt": "2026-12-22T08:50:05.427Z",
+      "ok": true,
+      "checks_total": 30,
+      "checks_passed": 30,
+      "checks": [
+        {
+          "name": "the HTML answer shows four fenced blocks, one inline code, and the source table",
+          "pass": true,
+          "detail": {
+            "blocks": 4,
+            "inline": [
+              "npm run build"
+            ],
+            "tables": 1,
+            "rows": 3
+          }
+        },
+        {
+          "name": "one whole-answer copy action is present only on the readable assistant answer",
+          "pass": true,
+          "detail": [
+            {
+              "aria": "复制这条回答",
+              "label": "复制回答",
+              "status": "",
+              "rect": {
+                "x": 283,
+                "y": -10.34375,
+                "width": 78,
+                "height": 44,
+                "right": 361,
+                "bottom": 33.65625
+              },
+              "disabled": false
+            }
+          ]
+        },
+        {
+          "name": "each rendered block preserves exact raw text, language bar, accessible scroll region and copy target",
+          "pass": true,
+          "detail": [
+            {
+              "expectedLanguage": "bash",
+              "gotLanguage": "bash",
+              "textEqual": true,
+              "chars": 29,
+              "button": "复制 bash 代码",
+              "role": "group"
+            },
+            {
+              "expectedLanguage": "javascript",
+              "gotLanguage": "javascript",
+              "textEqual": true,
+              "chars": 64,
+              "button": "复制 javascript 代码",
+              "role": "group"
+            },
+            {
+              "expectedLanguage": "python",
+              "gotLanguage": "python",
+              "textEqual": true,
+              "chars": 75,
+              "button": "复制 python 代码",
+              "role": "group"
+            },
+            {
+              "expectedLanguage": "text",
+              "gotLanguage": "text",
+              "textEqual": true,
+              "chars": 31,
+              "button": "复制 text 代码",
+              "role": "group"
+            }
+          ]
+        },
+        {
+          "name": "inline code stays inline and has no copy control or fenced wrapper",
+          "pass": true,
+          "detail": 4
+        },
+        {
+          "name": "document has no horizontal overflow at this viewport",
+          "pass": true,
+          "detail": {
+            "outerOverflowX": 0,
+            "docW": 390,
+            "innerW": 390
+          }
+        },
+        {
+          "name": "mobile answer copy is a 44px touch target",
+          "pass": true,
+          "detail": {
+            "x": 283,
+            "y": -10.34375,
+            "width": 78,
+            "height": 44,
+            "right": 361,
+            "bottom": 33.65625
+          }
+        },
+        {
+          "name": "all four mobile code copy controls meet the 44px touch target",
+          "pass": true,
+          "detail": [
+            {
+              "w": 78,
+              "h": 44
+            },
+            {
+              "w": 78,
+              "h": 44
+            },
+            {
+              "w": 78,
+              "h": 44
+            },
+            {
+              "w": 78,
+              "h": 44
+            }
+          ]
+        },
+        {
+          "name": "mobile code blocks are contained within the viewport and long code can scroll inside its own region",
+          "pass": true,
+          "detail": [
+            {
+              "rect": {
+                "x": 81,
+                "y": 124.390625,
+                "width": 266,
+                "height": 114.21875,
+                "right": 347,
+                "bottom": 238.609375
+              },
+              "w": 266,
+              "preClient": 264,
+              "preScroll": 264
+            },
+            {
+              "rect": {
+                "x": 81,
+                "y": 248.609375,
+                "width": 266,
+                "height": 114.21875,
+                "right": 347,
+                "bottom": 362.828125
+              },
+              "w": 266,
+              "preClient": 264,
+              "preScroll": 309
+            },
+            {
+              "rect": {
+                "x": 81,
+                "y": 372.828125,
+                "width": 266,
+                "height": 133.828125,
+                "right": 347,
+                "bottom": 506.65625
+              },
+              "w": 266,
+              "preClient": 264,
+              "preScroll": 316
+            },
+            {
+              "rect": {
+                "x": 81,
+                "y": 516.65625,
+                "width": 266,
+                "height": 94.609375,
+                "right": 347,
+                "bottom": 611.265625
+              },
+              "w": 266,
+              "preClient": 264,
+              "preScroll": 264
+            }
+          ]
+        },
+        {
+          "name": "whole-answer pointer copy copies the exact source to the real clipboard",
+          "pass": true,
+          "detail": {
+            "mode": "pointer",
+            "chars": 385,
+            "trailingNewline": false
+          }
+        },
+        {
+          "name": "whole-answer pointer copy gives immediate visible and live feedback",
+          "pass": true,
+          "detail": {
+            "label": "已复制",
+            "status": "已复制到剪贴板",
+            "aria": "已复制",
+            "activeTag": "BUTTON"
+          }
+        },
+        {
+          "name": "whole-answer pointer copy target is within the viewport and unobscured",
+          "pass": true,
+          "detail": {
+            "x": 322,
+            "y": 385.65625,
+            "rect": {
+              "x": 283,
+              "y": 363.65625,
+              "width": 78,
+              "height": 44,
+              "right": 361,
+              "bottom": 407.65625
+            },
+            "insideViewport": true,
+            "hit": {
+              "tag": "SPAN",
+              "aria": null,
+              "inside": true
+            }
+          }
+        },
+        {
+          "name": "whole-answer copy resets its visible and screen-reader feedback",
+          "pass": true,
+          "detail": {
+            "aria": "复制这条回答",
+            "label": "复制回答",
+            "status": "",
+            "rect": {
+              "x": 283,
+              "y": 399.65625,
+              "width": 78,
+              "height": 44,
+              "right": 361,
+              "bottom": 443.65625
+            },
+            "disabled": false
+          }
+        },
+        {
+          "name": "bash code pointer copy copies the exact source to the real clipboard",
+          "pass": true,
+          "detail": {
+            "mode": "pointer",
+            "chars": 29,
+            "trailingNewline": false
+          }
+        },
+        {
+          "name": "bash code pointer copy gives immediate visible and live feedback",
+          "pass": true,
+          "detail": {
+            "label": "已复制",
+            "status": "已复制到剪贴板",
+            "aria": "已复制",
+            "activeTag": "BUTTON"
+          }
+        },
+        {
+          "name": "bash code pointer copy target is within the viewport and unobscured",
+          "pass": true,
+          "detail": {
+            "x": 302,
+            "y": 422.390625,
+            "rect": {
+              "x": 263,
+              "y": 400.390625,
+              "width": 78,
+              "height": 44,
+              "right": 341,
+              "bottom": 444.390625
+            },
+            "insideViewport": true,
+            "hit": {
+              "tag": "SPAN",
+              "aria": null,
+              "inside": true
+            }
+          }
+        },
+        {
+          "name": "bash code feedback resets independently",
+          "pass": true,
+          "detail": {
+            "aria": "复制 bash 代码",
+            "label": "复制代码",
+            "status": "",
+            "rect": {
+              "x": 263,
+              "y": 400.390625,
+              "width": 78,
+              "height": 44,
+              "right": 341,
+              "bottom": 444.390625
+            },
+            "disabled": false,
+            "tabIndex": 0
+          }
+        },
+        {
+          "name": "javascript code pointer copy copies the exact source to the real clipboard",
+          "pass": true,
+          "detail": {
+            "mode": "pointer",
+            "chars": 64,
+            "trailingNewline": false
+          }
+        },
+        {
+          "name": "javascript code pointer copy gives immediate visible and live feedback",
+          "pass": true,
+          "detail": {
+            "label": "已复制",
+            "status": "已复制到剪贴板",
+            "aria": "已复制",
+            "activeTag": "BUTTON"
+          }
+        },
+        {
+          "name": "javascript code pointer copy target is within the viewport and unobscured",
+          "pass": true,
+          "detail": {
+            "x": 302,
+            "y": 421.609375,
+            "rect": {
+              "x": 263,
+              "y": 399.609375,
+              "width": 78,
+              "height": 44,
+              "right": 341,
+              "bottom": 443.609375
+            },
+            "insideViewport": true,
+            "hit": {
+              "tag": "SPAN",
+              "aria": null,
+              "inside": true
+            }
+          }
+        },
+        {
+          "name": "javascript code feedback resets independently",
+          "pass": true,
+          "detail": {
+            "aria": "复制 javascript 代码",
+            "label": "复制代码",
+            "status": "",
+            "rect": {
+              "x": 263,
+              "y": 399.609375,
+              "width": 78,
+              "height": 44,
+              "right": 341,
+              "bottom": 443.609375
+            },
+            "disabled": false,
+            "tabIndex": 0
+          }
+        },
+        {
+          "name": "python code keyboard copy copies the exact source to the real clipboard",
+          "pass": true,
+          "detail": {
+            "mode": "keyboard",
+            "chars": 75,
+            "trailingNewline": false
+          }
+        },
+        {
+          "name": "python code keyboard copy gives immediate visible and live feedback",
+          "pass": true,
+          "detail": {
+            "label": "已复制",
+            "status": "已复制到剪贴板",
+            "aria": "已复制",
+            "activeTag": "BUTTON"
+          }
+        },
+        {
+          "name": "python code keyboard copy target is within the viewport and unobscured",
+          "pass": true,
+          "detail": {
+            "x": 302,
+            "y": 421.828125,
+            "rect": {
+              "x": 263,
+              "y": 399.828125,
+              "width": 78,
+              "height": 44,
+              "right": 341,
+              "bottom": 443.828125
+            },
+            "insideViewport": true,
+            "hit": {
+              "tag": "SPAN",
+              "aria": null,
+              "inside": true
+            }
+          }
+        },
+        {
+          "name": "python code feedback resets independently",
+          "pass": true,
+          "detail": {
+            "aria": "复制 python 代码",
+            "label": "复制代码",
+            "status": "",
+            "rect": {
+              "x": 263,
+              "y": 399.828125,
+              "width": 78,
+              "height": 44,
+              "right": 341,
+              "bottom": 443.828125
+            },
+            "disabled": false,
+            "tabIndex": 0
+          }
+        },
+        {
+          "name": "text code pointer copy copies the exact source to the real clipboard",
+          "pass": true,
+          "detail": {
+            "mode": "pointer",
+            "chars": 31,
+            "trailingNewline": false
+          }
+        },
+        {
+          "name": "text code pointer copy gives immediate visible and live feedback",
+          "pass": true,
+          "detail": {
+            "label": "已复制",
+            "status": "已复制到剪贴板",
+            "aria": "已复制",
+            "activeTag": "BUTTON"
+          }
+        },
+        {
+          "name": "text code pointer copy target is within the viewport and unobscured",
+          "pass": true,
+          "detail": {
+            "x": 302,
+            "y": 421.65625,
+            "rect": {
+              "x": 263,
+              "y": 399.65625,
+              "width": 78,
+              "height": 44,
+              "right": 341,
+              "bottom": 443.65625
+            },
+            "insideViewport": true,
+            "hit": {
+              "tag": "SPAN",
+              "aria": null,
+              "inside": true
+            }
+          }
+        },
+        {
+          "name": "text code feedback resets independently",
+          "pass": true,
+          "detail": {
+            "aria": "复制 text 代码",
+            "label": "复制代码",
+            "status": "",
+            "rect": {
+              "x": 263,
+              "y": 399.65625,
+              "width": 78,
+              "height": 44,
+              "right": 341,
+              "bottom": 443.65625
+            },
+            "disabled": false,
+            "tabIndex": 0
+          }
+        },
+        {
+          "name": "reload keeps the same complete answer, copy controls and default labels",
+          "pass": true,
+          "detail": {
+            "blocks": 4,
+            "answer": {
+              "aria": "复制这条回答",
+              "label": "复制回答",
+              "status": "",
+              "rect": {
+                "x": 283,
+                "y": -11.34375,
+                "width": 78,
+                "height": 44,
+                "right": 361,
+                "bottom": 32.65625
+              },
+              "disabled": false
+            }
+          }
+        },
+        {
+          "name": "no new browser console, runtime, log or error-response issues appeared",
+          "pass": true,
+          "detail": {
+            "console": [],
+            "runtime": [],
+            "log": [],
+            "responses": []
+          }
+        }
+      ],
+      "initial": {
+        "agentCount": 1,
+        "bubbles": [
+          "构建与检查\n\n改动后先执行 npm run build 确认构建通过，再运行校验命令检查结果。\n\nbash\n复制代码\nnpm run build\nnpm run verify\n\njavascript\n复制代码\nconst doubled = [1, 2].map((n) => n * 2);\nconsole.log(doubled);\n\npython\n复制代码\ndef greet(name):\n    return \"你好，\" + name + \"！\\n欢迎使用。\"\nprint(greet(\"Yang\"))\n\ntext\n复制代码\n<ready status=\"ok\"> & </ready>\n\n命令\t用途\nnpm run build\t构建\nnpm run verify\t校验"
+        ],
+        "blocks": [
+          {
+            "preText": "npm run build\nnpm run verify\n",
+            "barLabel": "bash",
+            "button": {
+              "aria": "复制 bash 代码",
+              "label": "复制代码",
+              "status": "",
+              "rect": {
+                "x": 263,
+                "y": 127.390625,
+                "width": 78,
+                "height": 44,
+                "right": 341,
+                "bottom": 171.390625
+              },
+              "disabled": false,
+              "tabIndex": 0
+            },
+            "pre": {
+              "role": "group",
+              "ariaLabel": "bash 代码块",
+              "tabIndex": 0,
+              "clientWidth": 264,
+              "scrollWidth": 264
+            },
+            "rect": {
+              "x": 81,
+              "y": 124.390625,
+              "width": 266,
+              "height": 114.21875,
+              "right": 347,
+              "bottom": 238.609375
+            },
+            "boxStyle": {
+              "background": "rgb(28, 36, 32)"
+            }
+          },
+          {
+            "preText": "const doubled = [1, 2].map((n) => n * 2);\nconsole.log(doubled);\n",
+            "barLabel": "javascript",
+            "button": {
+              "aria": "复制 javascript 代码",
+              "label": "复制代码",
+              "status": "",
+              "rect": {
+                "x": 263,
+                "y": 251.609375,
+                "width": 78,
+                "height": 44,
+                "right": 341,
+                "bottom": 295.609375
+              },
+              "disabled": false,
+              "tabIndex": 0
+            },
+            "pre": {
+              "role": "group",
+              "ariaLabel": "javascript 代码块",
+              "tabIndex": 0,
+              "clientWidth": 264,
+              "scrollWidth": 309
+            },
+            "rect": {
+              "x": 81,
+              "y": 248.609375,
+              "width": 266,
+              "height": 114.21875,
+              "right": 347,
+              "bottom": 362.828125
+            },
+            "boxStyle": {
+              "background": "rgb(28, 36, 32)"
+            }
+          },
+          {
+            "preText": "def greet(name):\n    return \"你好，\" + name + \"！\\n欢迎使用。\"\nprint(greet(\"Yang\"))\n",
+            "barLabel": "python",
+            "button": {
+              "aria": "复制 python 代码",
+              "label": "复制代码",
+              "status": "",
+              "rect": {
+                "x": 263,
+                "y": 375.828125,
+                "width": 78,
+                "height": 44,
+                "right": 341,
+                "bottom": 419.828125
+              },
+              "disabled": false,
+              "tabIndex": 0
+            },
+            "pre": {
+              "role": "group",
+              "ariaLabel": "python 代码块",
+              "tabIndex": 0,
+              "clientWidth": 264,
+              "scrollWidth": 316
+            },
+            "rect": {
+              "x": 81,
+              "y": 372.828125,
+              "width": 266,
+              "height": 133.828125,
+              "right": 347,
+              "bottom": 506.65625
+            },
+            "boxStyle": {
+              "background": "rgb(28, 36, 32)"
+            }
+          },
+          {
+            "preText": "<ready status=\"ok\"> & </ready>\n",
+            "barLabel": "text",
+            "button": {
+              "aria": "复制 text 代码",
+              "label": "复制代码",
+              "status": "",
+              "rect": {
+                "x": 263,
+                "y": 519.65625,
+                "width": 78,
+                "height": 44,
+                "right": 341,
+                "bottom": 563.65625
+              },
+              "disabled": false,
+              "tabIndex": 0
+            },
+            "pre": {
+              "role": "group",
+              "ariaLabel": "text 代码块",
+              "tabIndex": 0,
+              "clientWidth": 264,
+              "scrollWidth": 264
+            },
+            "rect": {
+              "x": 81,
+              "y": 516.65625,
+              "width": 266,
+              "height": 94.609375,
+              "right": 347,
+              "bottom": 611.265625
+            },
+            "boxStyle": {
+              "background": "rgb(28, 36, 32)"
+            }
+          }
+        ],
+        "answerCopies": [
+          {
+            "aria": "复制这条回答",
+            "label": "复制回答",
+            "status": "",
+            "rect": {
+              "x": 283,
+              "y": -10.34375,
+              "width": 78,
+              "height": 44,
+              "right": 361,
+              "bottom": 33.65625
+            },
+            "disabled": false
+          }
+        ],
+        "inlineCodes": [
+          "npm run build"
+        ],
+        "inlineCopyButtons": 0,
+        "tables": 1,
+        "tableRows": 3,
+        "copyButtons": 4,
+        "unreadable": 0,
+        "outerOverflowX": 0,
+        "docW": 390,
+        "innerW": 390,
+        "scrollY": 0,
+        "active": {
+          "tag": "BODY",
+          "aria": null,
+          "insideBlock": false
+        }
+      },
+      "after_copies": {
+        "agentCount": 1,
+        "bubbles": [
+          "构建与检查\n\n改动后先执行 npm run build 确认构建通过，再运行校验命令检查结果。\n\nbash\n复制代码\nnpm run build\nnpm run verify\n\njavascript\n复制代码\nconst doubled = [1, 2].map((n) => n * 2);\nconsole.log(doubled);\n\npython\n复制代码\ndef greet(name):\n    return \"你好，\" + name + \"！\\n欢迎使用。\"\nprint(greet(\"Yang\"))\n\ntext\n复制代码\n<ready status=\"ok\"> & </ready>\n\n命令\t用途\nnpm run build\t构建\nnpm run verify\t校验"
+        ],
+        "blocks": [
+          {
+            "preText": "npm run build\nnpm run verify\n",
+            "barLabel": "bash",
+            "button": {
+              "aria": "复制 bash 代码",
+              "label": "复制代码",
+              "status": "",
+              "rect": {
+                "x": 263,
+                "y": 7.390625,
+                "width": 78,
+                "height": 44,
+                "right": 341,
+                "bottom": 51.390625
+              },
+              "disabled": false,
+              "tabIndex": 0
+            },
+            "pre": {
+              "role": "group",
+              "ariaLabel": "bash 代码块",
+              "tabIndex": 0,
+              "clientWidth": 264,
+              "scrollWidth": 264
+            },
+            "rect": {
+              "x": 81,
+              "y": 4.390625,
+              "width": 266,
+              "height": 114.21875,
+              "right": 347,
+              "bottom": 118.609375
+            },
+            "boxStyle": {
+              "background": "rgb(28, 36, 32)"
+            }
+          },
+          {
+            "preText": "const doubled = [1, 2].map((n) => n * 2);\nconsole.log(doubled);\n",
+            "barLabel": "javascript",
+            "button": {
+              "aria": "复制 javascript 代码",
+              "label": "复制代码",
+              "status": "",
+              "rect": {
+                "x": 263,
+                "y": 131.609375,
+                "width": 78,
+                "height": 44,
+                "right": 341,
+                "bottom": 175.609375
+              },
+              "disabled": false,
+              "tabIndex": 0
+            },
+            "pre": {
+              "role": "group",
+              "ariaLabel": "javascript 代码块",
+              "tabIndex": 0,
+              "clientWidth": 264,
+              "scrollWidth": 309
+            },
+            "rect": {
+              "x": 81,
+              "y": 128.609375,
+              "width": 266,
+              "height": 114.21875,
+              "right": 347,
+              "bottom": 242.828125
+            },
+            "boxStyle": {
+              "background": "rgb(28, 36, 32)"
+            }
+          },
+          {
+            "preText": "def greet(name):\n    return \"你好，\" + name + \"！\\n欢迎使用。\"\nprint(greet(\"Yang\"))\n",
+            "barLabel": "python",
+            "button": {
+              "aria": "复制 python 代码",
+              "label": "复制代码",
+              "status": "",
+              "rect": {
+                "x": 263,
+                "y": 255.828125,
+                "width": 78,
+                "height": 44,
+                "right": 341,
+                "bottom": 299.828125
+              },
+              "disabled": false,
+              "tabIndex": 0
+            },
+            "pre": {
+              "role": "group",
+              "ariaLabel": "python 代码块",
+              "tabIndex": 0,
+              "clientWidth": 264,
+              "scrollWidth": 316
+            },
+            "rect": {
+              "x": 81,
+              "y": 252.828125,
+              "width": 266,
+              "height": 133.828125,
+              "right": 347,
+              "bottom": 386.65625
+            },
+            "boxStyle": {
+              "background": "rgb(28, 36, 32)"
+            }
+          },
+          {
+            "preText": "<ready status=\"ok\"> & </ready>\n",
+            "barLabel": "text",
+            "button": {
+              "aria": "复制 text 代码",
+              "label": "复制代码",
+              "status": "",
+              "rect": {
+                "x": 263,
+                "y": 399.65625,
+                "width": 78,
+                "height": 44,
+                "right": 341,
+                "bottom": 443.65625
+              },
+              "disabled": false,
+              "tabIndex": 0
+            },
+            "pre": {
+              "role": "group",
+              "ariaLabel": "text 代码块",
+              "tabIndex": 0,
+              "clientWidth": 264,
+              "scrollWidth": 264
+            },
+            "rect": {
+              "x": 81,
+              "y": 396.65625,
+              "width": 266,
+              "height": 94.609375,
+              "right": 347,
+              "bottom": 491.265625
+            },
+            "boxStyle": {
+              "background": "rgb(28, 36, 32)"
+            }
+          }
+        ],
+        "answerCopies": [
+          {
+            "aria": "复制这条回答",
+            "label": "复制回答",
+            "status": "",
+            "rect": {
+              "x": 283,
+              "y": -130.34375,
+              "width": 78,
+              "height": 44,
+              "right": 361,
+              "bottom": -86.34375
+            },
+            "disabled": false
+          }
+        ],
+        "inlineCodes": [
+          "npm run build"
+        ],
+        "inlineCopyButtons": 0,
+        "tables": 1,
+        "tableRows": 3,
+        "copyButtons": 4,
+        "unreadable": 0,
+        "outerOverflowX": 0,
+        "docW": 390,
+        "innerW": 390,
+        "scrollY": 208,
+        "active": {
+          "tag": "BUTTON",
+          "aria": "复制 text 代码",
+          "insideBlock": true
+        }
+      },
+      "clipboard_copies": [
+        {
+          "kind": "answer",
+          "language": null,
+          "name": "whole-answer pointer copy",
+          "mode": "pointer",
+          "expectedChars": 385,
+          "gotChars": 385,
+          "equal": true,
+          "gotTrailingNewline": false,
+          "expectedTrailingNewline": false,
+          "feedback": {
+            "label": "已复制",
+            "status": "已复制到剪贴板",
+            "aria": "已复制",
+            "activeTag": "BUTTON"
+          },
+          "rect": {
+            "x": 283,
+            "y": 363.65625,
+            "width": 78,
+            "height": 44,
+            "right": 361,
+            "bottom": 407.65625
+          },
+          "hit": {
+            "tag": "SPAN",
+            "aria": null,
+            "inside": true
+          },
+          "insideViewport": true
+        },
+        {
+          "kind": "code",
+          "language": "bash",
+          "index": 0,
+          "name": "bash code pointer copy",
+          "mode": "pointer",
+          "expectedChars": 29,
+          "gotChars": 29,
+          "equal": true,
+          "gotTrailingNewline": false,
+          "expectedTrailingNewline": false,
+          "feedback": {
+            "label": "已复制",
+            "status": "已复制到剪贴板",
+            "aria": "已复制",
+            "activeTag": "BUTTON"
+          },
+          "rect": {
+            "x": 263,
+            "y": 400.390625,
+            "width": 78,
+            "height": 44,
+            "right": 341,
+            "bottom": 444.390625
+          },
+          "hit": {
+            "tag": "SPAN",
+            "aria": null,
+            "inside": true
+          },
+          "insideViewport": true
+        },
+        {
+          "kind": "code",
+          "language": "javascript",
+          "index": 1,
+          "name": "javascript code pointer copy",
+          "mode": "pointer",
+          "expectedChars": 64,
+          "gotChars": 64,
+          "equal": true,
+          "gotTrailingNewline": false,
+          "expectedTrailingNewline": false,
+          "feedback": {
+            "label": "已复制",
+            "status": "已复制到剪贴板",
+            "aria": "已复制",
+            "activeTag": "BUTTON"
+          },
+          "rect": {
+            "x": 263,
+            "y": 399.609375,
+            "width": 78,
+            "height": 44,
+            "right": 341,
+            "bottom": 443.609375
+          },
+          "hit": {
+            "tag": "SPAN",
+            "aria": null,
+            "inside": true
+          },
+          "insideViewport": true
+        },
+        {
+          "kind": "code",
+          "language": "python",
+          "index": 2,
+          "name": "python code keyboard copy",
+          "mode": "keyboard",
+          "expectedChars": 75,
+          "gotChars": 75,
+          "equal": true,
+          "gotTrailingNewline": false,
+          "expectedTrailingNewline": false,
+          "feedback": {
+            "label": "已复制",
+            "status": "已复制到剪贴板",
+            "aria": "已复制",
+            "activeTag": "BUTTON"
+          },
+          "rect": {
+            "x": 263,
+            "y": 399.828125,
+            "width": 78,
+            "height": 44,
+            "right": 341,
+            "bottom": 443.828125
+          },
+          "hit": {
+            "tag": "SPAN",
+            "aria": null,
+            "inside": true
+          },
+          "insideViewport": true
+        },
+        {
+          "kind": "code",
+          "language": "text",
+          "index": 3,
+          "name": "text code pointer copy",
+          "mode": "pointer",
+          "expectedChars": 31,
+          "gotChars": 31,
+          "equal": true,
+          "gotTrailingNewline": false,
+          "expectedTrailingNewline": false,
+          "feedback": {
+            "label": "已复制",
+            "status": "已复制到剪贴板",
+            "aria": "已复制",
+            "activeTag": "BUTTON"
+          },
+          "rect": {
+            "x": 263,
+            "y": 399.65625,
+            "width": 78,
+            "height": 44,
+            "right": 341,
+            "bottom": 443.65625
+          },
+          "hit": {
+            "tag": "SPAN",
+            "aria": null,
+            "inside": true
+          },
+          "insideViewport": true,
+          "got": "<ready status=\"ok\"> & </ready>\n"
+        }
+      ],
+      "axe": {
+        "mobile-answer": {
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 1,
+              "samples": [
+                {
+                  "target": [
+                    ".chat-divider-text"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+                }
+              ]
+            }
+          ],
+          "passes": 43
+        },
+        "mobile-after-copy": {
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 1,
+              "samples": [
+                {
+                  "target": [
+                    ".chat-divider-text"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+                }
+              ]
+            }
+          ],
+          "passes": 43
+        }
+      },
+      "errors": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "responses": []
+      },
+      "screenshots": [
+        "v4.41.0-precise-copy-mobile-answer.png",
+        "v4.41.0-precise-copy-mobile-copied.png"
+      ]
+    }
+  },
+  "keyboard_activation": {
+    "label": "python code keyboard copy",
+    "before": {
+      "activeTag": "BUTTON",
+      "activeAria": "复制 python 代码",
+      "connected": true,
+      "disabled": false,
+      "label": "复制代码",
+      "status": ""
+    },
+    "after": {
+      "activeTag": "BUTTON",
+      "activeAria": "已复制",
+      "label": "已复制",
+      "status": "已复制到剪贴板",
+      "events": [
+        {
+          "t": "keydown",
+          "key": "Enter",
+          "target": "BUTTON",
+          "trusted": true,
+          "defaultPrevented": false
+        },
+        {
+          "t": "keypress",
+          "key": "Enter",
+          "target": "BUTTON",
+          "trusted": true,
+          "defaultPrevented": false
+        },
+        {
+          "t": "click",
+          "target": "BUTTON",
+          "trusted": true,
+          "defaultPrevented": false
+        },
+        {
+          "t": "keyup",
+          "key": "Enter",
+          "target": "BUTTON",
+          "trusted": true,
+          "defaultPrevented": false
+        }
+      ]
+    },
+    "all_events_trusted": true
+  },
+  "screenshots": [
+    {
+      "file": "v4.41.0-precise-copy-desktop-answer.png",
+      "viewport": "1440x900",
+      "bytes": 212625,
+      "sha256": "2988f33815fd46a52702a7b11d52de7e67b59c0b2d3e435201d318a23054510e",
+      "png": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "v4.41.0-precise-copy-desktop-copied.png",
+      "viewport": "1440x900",
+      "bytes": 265559,
+      "sha256": "33a955d16f7e028f5c2748c8ac3a7342ed4ca0e02d669c316b40930e906511f1",
+      "png": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "v4.41.0-precise-copy-desktop-legacy.png",
+      "viewport": "1440x900",
+      "bytes": 257667,
+      "sha256": "32923335d70addefe890c2fc70b20754c2080f7e9efa265a0a937e018181794b",
+      "png": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "v4.41.0-precise-copy-mobile-answer.png",
+      "viewport": "390x844",
+      "bytes": 65106,
+      "sha256": "64670cc938c36dafbf2faa8a2e2bbe5f12544df9d53c7251ea544253e84f10f4",
+      "png": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "file": "v4.41.0-precise-copy-mobile-copied.png",
+      "viewport": "390x844",
+      "bytes": 97523,
+      "sha256": "29a188e5d90218bae4686c3f8cd708a0cf88476f888b66e225676c5c5d508bf8",
+      "png": {
+        "width": 390,
+        "height": 844
+      }
+    }
+  ],
+  "summary": {
+    "interaction_checks_total": 58,
+    "interaction_checks_passed": 58,
+    "failed_checks": [],
+    "clipboard_copies_compared": 10,
+    "clipboard_modes": [
+      "real CDP mouse pointer on all 5 copies each viewport except Python code via trusted Enter key",
+      "navigator.clipboard.readText() exact UTF-16 text equality including whitespace/trailing newlines/special characters"
+    ],
+    "axe_states": [
+      {
+        "state": "desktop-answer",
+        "violations": 0,
+        "passes": 43,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 2
+          }
+        ]
+      },
+      {
+        "state": "desktop-after-copy",
+        "violations": 0,
+        "passes": 43,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 2
+          }
+        ]
+      },
+      {
+        "state": "desktop-legacy-unreadable",
+        "violations": 0,
+        "passes": 40,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 7
+          }
+        ]
+      },
+      {
+        "state": "mobile-answer",
+        "violations": 0,
+        "passes": 43,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 1
+          }
+        ]
+      },
+      {
+        "state": "mobile-after-copy",
+        "violations": 0,
+        "passes": 43,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 1
+          }
+        ]
+      }
+    ]
+  },
+  "limits": [
+    "整段复制取自已渲染回答对应的原始规范化 Markdown，代码块取围栏内原始字符；不是富文本/HTML/带语法高亮样式复制。",
+    "只覆盖回答正文中的围栏代码块；行内代码只有选择复制，没有专用按钮。",
+    "只改变前端复制交互，不改模型、后端 API、数据模型、计费或安全边界。",
+    "真实模型验收为单个可复现六段式回答；浏览器验收为 Chrome 159，1440×900 和 390×844，不代表所有浏览器或全部 Markdown 方言。",
+    "axe 五个状态 violations 均为空；color-contrast 仍有 incomplete（桌面2/2/7，移动1/1节点），不宣称通过或完成 WCAG 认证。",
+    "剪贴板断言以页面 navigator.clipboard.readText() 为准；无头 Chrome 下的 pbpaste 诊断不参与通过判定，也未验证真实桌面应用的粘贴结果。"
+  ]
+}

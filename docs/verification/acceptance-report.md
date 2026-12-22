@@ -1,13 +1,28 @@
 
-# 验收报告：v4.40.0 有界答复后的显式继续 + 更早历史记录
+# 验收报告：v4.41.0 精确复制答复与代码 + 更早历史记录
 
-> **最新事实：2026-12-22（Asia/Shanghai）· YangCloud v4.40.0** · [文档中心](../README.md) · [ADR-0064](../decisions/0064-continuation-offer.md) · [继续机制架构](../architecture/continuation-offer.md) · [脱敏实测 JSON](../evidence/v4.40.0-continuation-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.40.0 有界答复后的继续：只有用户明确点击，才会用同一条会话记录开启新回合。v4.39.0 及更早记录作为历史保留，最新现状以本顶部与文档中心为准。
+> **最新事实：2026-12-22（Asia/Shanghai）· YangCloud v4.41.0** · [文档中心](../README.md) · [ADR-0065](../decisions/0065-precise-answer-copy.md) · [答复与代码复制架构](../architecture/answer-code-copy.md) · [脱敏实测 JSON](../evidence/v4.41.0-precise-copy-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.41.0 精确复制：可读答复可整段复制 Markdown 原文，每个围栏代码块可独立复制原代码；不重写、不执行、不另行调用模型。v4.40.0 及更早记录作为历史保留，最新现状以本顶部与文档中心为准。
 
 > 历史事实（v4.39.0）：2026-12-22（Asia/Shanghai）· YangCloud v4.39.0 · [文档中心](../README.md) · [ADR-0063](../decisions/0063-per-session-response-mode.md) · [每会话答复方式架构](../architecture/per-session-response-mode.md) · [脱敏实测 JSON](../evidence/v4.39.0-session-response-mode-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.39.0 的每会话答复方式：默认继承 Agent 的答复姿态，空闲时可在同一会话显式切换接下来的执行／咨询。v4.38.0 及更早记录作为历史保留，最新现状以本顶部与文档中心为准。
 
 > 历史事实（v4.35.0）：2026-12-22（Asia/Shanghai）· YangCloud **v4.35.0** · [文档中心](../README.md) · [ADR-0059](../decisions/0059-bounded-closing-answer.md) · [收尾架构](../architecture/bounded-closing-answer.md) · [证据 JSON](../evidence/v4.35.0-bounded-closing-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.35.0 步数上限前无工具收尾；v4.34.0 TodoWrite 及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.40.0 有界答复后的显式继续：用户点一次，才开启新回合（当前）
+## 0. v4.41.0 精确复制答复与代码：复制原文，不复制被渲染的外观（当前）
+
+**来自真实使用的问题。** 用户看到带样式的 Markdown，实际需要的却常是其中一段命令或整篇原稿。旧的「复制对话」会带上整个会话；手动拖选容易夹进界面文字、丢掉空行和符号，手机长代码要横向滚动，也不适合逐块精确取出。长回答和代码块是助手最常见的交付物，复制不准确会让命令在别处失效。
+
+**决定与行为。** 每个可读助手气泡的元信息行提供「复制回答」，取该事件原始 Markdown 正文而非 DOM 的 `innerText`；标题标记、行内反引号、表格竖线、围栏代码及空白一并保留。每块围栏代码另有深墨绿语言栏与「复制代码」：纯函数 `answerCodeBlock` 从 ReactMarkdown 的子树递归提取原文和 `language-*` 类，复制只含围栏内部字符，不含反引号与语言名；未标语言时栏显示「代码」，空围栏无复制。不新增 Markdown 解析器，不把内容格式化、转义、执行或发给模型。
+
+**反馈与无障碍。** 共用 `CopyButton` 成功时显示对勾与「已复制」，同步更改可访问名称，并通过按钮内 `role=status`/`aria-live=polite` 的读屏专用文本报告成功；1.5 秒后各按钮独立复位。装饰图标对辅助技术隐藏；整段按钮有明确名称，代码区 `<pre role=group aria-label="…">` 仍可键盘聚焦并横向滚动长行。手机整段按钮及代码按钮至少 44px；代码不撑宽页面。用户消息、工具卡、错误与恢复提示、旧版被隐藏的异常协议回复不得到复制入口。
+
+**真实使用验证。** 自有 QA Agent／会话经真实 OpenCode Go DeepSeek-V4.1-Flash 与 Docker 生成一条 385 字符答复，一次模型调用 `.08 credits`、零工具、`end_turn`：含行内命令、bash / javascript / python / text 四块围栏及一张三行表。Chrome159.0.8154.110 在桌面 1440×900、手机 390×844 上以真实指针点击，并对 Python 块受信 Enter 触发，用 `navigator.clipboard.readText()` 逐字符读回。每视口五次（整段加四块），**10/10 相等**，包括引号、反斜线、中文感叹号、HTML 样文本、`&` 与应有的尾随换行。桌面 **28/28**、手机 **30/30**（共 **58/58**）通过：成功反馈与复位、刷新保留、手机 44px 和长行仅块内滚动均覆盖。另打开既有真实异常分支，确认只有不可读解释卡、复制按钮为 0。
+
+**自动门槛、axe 与边界。** 最终 `pnpm verify` exit 0：**314 项**（上版 310 ＋ `tests/answer-copy.test.ts` 四项纯检查：嵌套/转义提取、围栏及行内保留、空块无复制、可读/异常/用户消息入口边界）；Contract31、Skill9、Runtime23 等其余行为继续通过。**176 TS/TSX 模块／176 节点／0 环／0 分层违规**、Vite **1940 modules**；资产 `index-CPeN1Dlo.js` 1,043.37kB/gzip310.19、`index-DXOU4XgB.css` 297.91kB/gzip57.91、懒加载 TerminalPanel JS344.46kB/CSS5.24kB，只有既有 >500kB chunk 警告。五个 axe 状态 `violations=[]`，但各余 serious `color-contrast` incomplete：桌面初始/复制后各 2、旧异常 7 节点，手机初始/复制后各 1 节点；未清、**不当通过或宣称 WCAG 认证**。
+
+**限制与证据。** 这是前端读取体验，不改服务端、API、DB、Runtime、默认配置、依赖或计费。只支持可读助手整段与块级围栏代码；不逐个复制行内代码，不把表格转 TSV，不做批量/分享/剪贴板历史或 OS 级读取。剪贴板沿用共享 `copyText`（Clipboard API 优先，既有 `execCommand` 回退）；实测授予正常权限的 Chrome159，不代表无权限嵌入或所有浏览器；没有声称操作系统层面或另一应用的粘贴兼容，也没有真实读屏器测试。文档校验为 161 个 Markdown（docs 下 160）、5345 条相对链接、160 篇 docs 可达、13 个图、310 张 PNG、0 围栏错误、0 密钥命中、0 错误。五张自有 QA 脱敏 PNG 与一份 JSON 见[证据图库](./evidence-gallery.md)、[证据目录](../evidence/README.md)及[实测 JSON](../evidence/v4.41.0-precise-copy-live.json)。
+
+
+## 历史：v4.40.0 有界答复后的显式继续：用户点一次，才开启新回合（历史）
 
 **来自真实使用的问题。** 模型调用步数或输出长度达到上限时，v4.35.0 起会先给出可读的当前进展和边界；但用户想自然接着推进，只能自己判断该说什么，或重新表述整个任务。长期会话里的上下文和已写文件虽在，却没有清楚的下一步入口；自动续跑又会绕过用户对费用和时机的决定。本轮补齐的是「有界答复之后」这一步。
 

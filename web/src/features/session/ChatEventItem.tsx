@@ -1,7 +1,7 @@
 import MarkdownBody from './MarkdownBody';
 import { AlertCircle } from 'lucide-react';
 import type { ApiEvent, Session } from '../../types';
-import { AgentGlyph, cx } from '../../components';
+import { AgentGlyph, CopyButton, cx } from '../../components';
 import { formatDateTime } from '../../util';
 import { stopLabel, textOf, userMessageParts } from './sessionModel';
 import { isLeakedToolProtocol } from './finalAnswer';
@@ -50,7 +50,7 @@ export default function ChatEventItem({ ev, session, rescheduleActive = false }:
                       <div className="chat-msg chat-msg-agent" key={ev.id}>
                         <div className="chat-avatar assistant-avatar"><AgentGlyph icon={session._ui?.icon || session.agent?.icon} color={session._ui?.color || session.agent?.color} size="sm" /></div>
                         <div className="chat-msg-main">
-                          <div className="chat-meta"><span>{session.agent?.name || '智能体'}</span></div>
+                          <div className="chat-meta"><span>{session.agent?.name || '智能体'}</span><CopyButton className="chat-answer-copy" text={text} label="复制回答" ariaLabel="复制这条回答" /></div>
                           <div className="chat-bubble agent-bubble markdown-body"><MarkdownBody>{text}</MarkdownBody></div>
                         </div>
                       </div>

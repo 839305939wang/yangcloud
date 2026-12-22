@@ -3548,3 +3548,19 @@ body.modal-open { overflow: hidden; }
   .continuation-offer .btn { grid-column: 2; justify-self: start; min-height: 44px; }
   .continuation-offer-copy .continuation-offer-meta { margin-top: 1px; }
 }
+
+/* v4.41.0 Answer & code copy: metadata-level whole-answer copy and a labelled action on every fenced code block. */
+.chat-meta .chat-answer-copy { margin-left: auto; margin-top: -5px; margin-bottom: -5px; color: #526657; font-weight: 600; }
+.chat-meta .chat-answer-copy:hover { background: #e9eee4; color: #253b2d; }
+.markdown-body .markdown-code-block { margin: 10px 0; border-radius: 10px; overflow: hidden; background: #1c2420; border: 1px solid #1c2420; }
+.markdown-code-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 26px; padding: 2px 5px 2px 14px; background: #131c18; color: #b9cbbd; border-bottom: 1px solid rgba(255,255,255,.08); font: 10px/1.5 var(--mono); letter-spacing: .03em; }
+.markdown-code-bar > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.markdown-code-block .markdown-code-bar .copy-btn { flex: none; color: #e2eee4; font-weight: 600; }
+.markdown-code-block .markdown-code-bar .copy-btn:hover { background: rgba(255,255,255,.11); color: #fff; }
+.markdown-code-block .markdown-code-bar .copy-btn:focus-visible { outline: 2px solid #b8d8be; outline-offset: -2px; }
+.markdown-body .markdown-code-block > pre { margin: 0; border: 0; border-radius: 0; background: transparent; padding: 12px 14px; }
+@media (max-width: 600px) {
+  .chat-meta .chat-answer-copy { min-height: 44px; margin-top: -12px; margin-bottom: -12px; }
+  .markdown-code-block .markdown-code-bar .copy-btn { min-height: 44px; min-width: 44px; }
+  .markdown-code-bar { padding-left: 12px; }
+}

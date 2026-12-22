@@ -12,6 +12,7 @@ import { conversationMessageIds, isNearBottom, unseenMessageCount } from './foll
 import { useSessionDraft } from './useSessionDraft';
 import { useSessionOutline } from './useSessionOutline';
 import { useSessionFind } from './useSessionFind';
+import { useTranscriptView } from './useTranscriptView';
 import { questionReuseConflict, type QuestionReuseConflict } from './questionReuse';
 import { ANSWER_QUOTE_MAX_CHARS, MAX_SESSION_DRAFT_CHARS, appendQuoteToDraft, type AnswerQuoteExcerpt, type AnswerQuoteTarget } from './answerQuote';
 import { useAnswerQuoteSelection } from './useAnswerQuoteSelection';
@@ -101,6 +102,7 @@ export function useSessionController(id: string, starterPrompt: string) {
   const prevIdRef = useRef(id);
   const outline = useSessionOutline(events, scrollRef);
   const find = useSessionFind(events, scrollRef);
+  const transcriptView = useTranscriptView();
   const quoteSelection = useAnswerQuoteSelection(scrollRef, !!session && !session.archived_at && session.status !== 'terminated');
   const cancelComposerFocus = () => {
     if (composerFocusFrameRef.current) { window.cancelAnimationFrame(composerFocusFrameRef.current); composerFocusFrameRef.current = 0; }
@@ -629,5 +631,6 @@ export function useSessionController(id: string, starterPrompt: string) {
     exportOpen, openExport, closeExport,
     scrollRef, onScroll, loadOlder, submit, stopTurn, archive, restoreSession, reclaimSandbox, openRename, rename, copyTranscript,
     detached, unseenMessages, returnToLatest, outline, find,
+    conversationOnly: transcriptView.conversationOnly, toggleConversationOnly: transcriptView.toggleConversationOnly,
   };
 }

@@ -8,6 +8,7 @@ import { SUGGESTIONS, type StreamEntry } from './sessionModel';
 import ChatEventItem from './ChatEventItem';
 import ExecutionActivity from './ExecutionActivity';
 import { groupSessionActivity } from './activityModel';
+import { filterTranscriptTimeline } from './transcriptView';
 import { findActiveReschedule } from './finalAnswer';
 import { turnMetricsByEvent } from './turnMetrics';
 import { turnFileLinksByAnswer } from './turnFiles';
@@ -17,14 +18,16 @@ type ChatTimelineProps = {
   busy: boolean; cannotSend: boolean; sending: boolean; hasMore: boolean; loadingOlder: boolean; typing: boolean;
   onLoadOlder: () => void; onSuggestion: (text: string) => void; scrollRef: RefObject<HTMLDivElement | null>; onScroll: () => void;
   detached: boolean; unseenMessages: number; onReturnToLatest: () => void;
+  conversationOnly?: boolean;
   onReuseQuestion?: (question: string) => void;
   quoteCandidate?: AnswerQuoteExcerpt | null; onQuoteSelection?: () => void; onOpenQuotePicker?: (answerId: string, text: string) => void;
 };
 
 export default function ChatTimeline(props: ChatTimelineProps) {
-  const { session, events, streamEntries, toolResults, busy, cannotSend, sending, hasMore, loadingOlder, typing, onLoadOlder, onSuggestion, scrollRef, onScroll, detached, unseenMessages, onReturnToLatest, onReuseQuestion, quoteCandidate, onQuoteSelection, onOpenQuotePicker } = props;
+  const { session, events, streamEntries, toolResults, busy, cannotSend, sending, hasMore, loadingOlder, typing, onLoadOlder, onSuggestion, scrollRef, onScroll, detached, unseenMessages, onReturnToLatest, conversationOnly, onReuseQuestion, quoteCandidate, onQuoteSelection, onOpenQuotePicker } = props;
   const hasConversation = events.length > 0 || streamEntries.length > 0;
   const timeline = useMemo(() => groupSessionActivity(events, toolResults), [events, toolResults]);
+  const visibleTimeline = useMemo(() => filterTranscriptTimeline(timeline, conversationOnly ? 'focused' : 'full'), [timeline, conversationOnly]);
   const activeReschedule = useMemo(() => findActiveReschedule(events, session.status), [events, session.status]);
   const turnMetrics = useMemo(() => turnMetricsByEvent(events), [events]);
   const turnFiles = useMemo(() => turnFileLinksByAnswer(events, toolResults), [events, toolResults]);
@@ -44,7 +47,8 @@ export default function ChatTimeline(props: ChatTimelineProps) {
               </div>
             ) : (
               <div className="chat-timeline">
-                {timeline.map(entry => entry.kind === 'activity'
+                {conversationOnly && visibleTimeline.length === 0 && !busy && streamEntries.length === 0 ? <div className="conversation-only-empty" role="status">当前已加载的记录里没有提问或回答。关闭“只看问答”可查看过程记录与状态提示。</div> : null}
+                {visibleTimeline.map(entry => entry.kind === 'activity'
                   ? <ExecutionActivity key={entry.id} group={entry} />
                   : <ChatEventItem key={entry.event.id} ev={entry.event} session={session} rescheduleActive={entry.event.id === activeReschedule} metrics={turnMetrics.get(entry.event.id)} turnFiles={turnFiles.get(entry.event.id)} onReuseQuestion={onReuseQuestion} onOpenQuote={onOpenQuotePicker} />)}
 

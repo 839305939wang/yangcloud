@@ -3869,3 +3869,9 @@ body.modal-open { overflow: hidden; }
   .answer-fold-preview { padding: 10px 12px; }
   .answer-fold-preview p { font-size: 12.5px; line-height: 1.8; }
 }
+
+/* v4.57.0 — consumer focus view hides routine process rows; important failures remain mounted. */
+.outline-open[aria-pressed="true"] { border-color: #23583f; background: #23583f; color: #fff; }
+.outline-open[aria-pressed="true"]:hover:not(:disabled) { border-color: #1b4933; background: #1b4933; color: #fff; }
+.outline-open[aria-pressed="true"]:focus-visible { outline: 2px solid #205b3f; outline-offset: 2px; }
+.conversation-only-empty { margin: 18px auto; max-width: 560px; padding: 12px 15px; border: 1px dashed #a9b9ac; border-radius: 10px; background: #f7faf5; color: #334b3c; font-size: 12px; line-height: 1.7; text-align: center; overflow-wrap: anywhere; }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ListTree, RotateCcw, Search } from 'lucide-react';
+import { Eye, EyeOff, ListTree, RotateCcw, Search } from 'lucide-react';
 import type { ApiEvent } from '../../types';
 import { activeTurnProgress, liveTurnSummary, type LiveTurnProgress } from './turnMetrics';
 
@@ -20,7 +20,7 @@ function RunningTurnClock({ progress }: { progress: LiveTurnProgress }) {
   return <LiveTurnClock progress={progress} now={now} />;
 }
 
-export default function SessionChatToolbar({ busy, status, hasMore, events, outlineCount = 0, onOpenOutline, findCount = 0, onOpenFind }: { busy: boolean; status: string; hasMore: boolean; events: ApiEvent[]; outlineCount?: number; onOpenOutline?: () => void; findCount?: number; onOpenFind?: () => void }) {
+export default function SessionChatToolbar({ busy, status, hasMore, events, outlineCount = 0, onOpenOutline, findCount = 0, onOpenFind, conversationOnly = false, onToggleConversation }: { busy: boolean; status: string; hasMore: boolean; events: ApiEvent[]; outlineCount?: number; onOpenOutline?: () => void; findCount?: number; onOpenFind?: () => void; conversationOnly?: boolean; onToggleConversation?: () => void }) {
   const progress = busy ? activeTurnProgress(events) : null;
   return <div className="stream-toolbar">
     <div className="stream-toolbar-left">
@@ -31,6 +31,9 @@ export default function SessionChatToolbar({ busy, status, hasMore, events, outl
     </div>
     <div className="stream-toolbar-right">
       {hasMore ? <span className="stream-count">仅显示最近历史 · 可加载更早记录</span> : null}
+      <button type="button" className="outline-open conversation-only-toggle" aria-pressed={conversationOnly} disabled={!onToggleConversation} onClick={onToggleConversation} aria-label={conversationOnly ? '只看问答，已开启；关闭后恢复执行摘要、沙箱生命周期与正常结束分隔' : '只看问答，未开启；开启后隐藏执行摘要、沙箱生命周期与正常结束分隔'} title={conversationOnly ? '当前只保留提问、回答、实时进度及重要失败／停止提示。点击恢复完整过程。' : '隐藏工具执行摘要、沙箱生命周期与正常结束分隔，只看提问和回答；失败、中断与异常停止仍保留。'}>
+        {conversationOnly ? <EyeOff size={14} aria-hidden="true" /> : <Eye size={14} aria-hidden="true" />}<span>只看问答</span>
+      </button>
       <button type="button" className="outline-open find-open" disabled={findCount === 0 || !onOpenFind} onClick={onOpenFind} aria-label={findCount > 0 ? '打开会话内查找，可查找 ' + findCount + ' 条消息' : '会话内查找，暂无可查找的已加载文字消息'} title={findCount === 0 ? '收到或加载文字提问、回答后，可在这里查找。' : '查找当前已加载的提问与可读回答，并回到对应消息'}>
         <Search size={14} aria-hidden="true" /><span>查找</span>
       </button>

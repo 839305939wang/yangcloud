@@ -1,7 +1,9 @@
 
-# 验收报告：v4.55.0 引用回答选段到未发送草稿（v4.54 及更早历史归档）
+# 验收报告：v4.57.0 只看问答与即时还原（v4.56 及更早历史归档）
 
-> **最新事实：2026-12-23（Asia/Shanghai）· YangCloud v4.56.0** · [文档中心](../README.md) · [ADR-0080](../decisions/0080-answer-fold.md) · [回答折叠架构](../architecture/answer-folding.md) · [脱敏实测 JSON](../evidence/v4.56.0-answer-fold-live.json) · [证据图库](./evidence-gallery.md)。可读规范助手回答达到600个 Unicode 码点后，元信息行新增原生「收起／展开」（与复制、引用并列）。默认展开；收起后完整正文退出 DOM，只显示清楚「回答已收起」与至多180字符的纯文字预览。手动切换不丢焦点，复制／引用仍取完整规范原文；问答目录或会话内查找定位折叠回答时自动展开。纯前端当前挂载状态，不持久化、不改历史、无模型调用或费用、无后端／API／表／依赖／ENV／Runtime 变更。全量自动 **377 项／197 TS/TSX 模块／197 节点／0 环／0 违规／Vite1960**；真实 Chrome159 自有隔离代表 Flash／Docker 桌面 **29/29**＋手机 **26/26**＝**55/55**，13 PNG＋1 脱敏 JSON；axe violations空但仍有 color-contrast incomplete，不当通过或 WCAG。详见 §0。
+> **最新事实：2026-12-23（Asia/Shanghai）· YangCloud v4.57.0** · [文档中心](../README.md) · [ADR-0081](../decisions/0081-conversation-focus.md) · [只看问答架构](../architecture/conversation-focus.md) · [脱敏实测 JSON](../evidence/v4.57.0-conversation-focus-live.json) · [证据图库](./evidence-gallery.md)。工具栏新增带 `aria-pressed` 的原生「只看问答」，仅切换当前浏览器的已加载时间线投影：隐藏常规执行摘要、调用／思考／用量／状态与正常结束分隔，保留规范提问、可读回答、错误、用户中断、终止、重调度及取消／预算耗尽／重试耗尽等异常停止。偏好只写浏览器 `localStorage`，刷新保持、关闭立即恢复同页过程。不改规范事件、模型、工具、预算或账本，不自动发送或计费；纯前端与作用域 CSS，无后端／API／表／依赖／ENV／Runtime 变更。最终全量自动 **382 项／199 TS/TSX 模块／199 节点／0 环／0 违规／Vite1962**；真实 Chrome159 自有隔离代表 OpenCode Go Flash／Docker `execute` 回合，桌面 **19/19**＋手机 **13/13**＝**32/32**，归档11 PNG＋1 脱敏 JSON；axe violations空但仍有 color-contrast incomplete，**不当通过或 WCAG**。详见 §0。
+
+> **历史事实：2026-12-23（Asia/Shanghai）· YangCloud v4.56.0** · [文档中心](../README.md) · [ADR-0080](../decisions/0080-answer-fold.md) · [回答折叠架构](../architecture/answer-folding.md) · [脱敏实测 JSON](../evidence/v4.56.0-answer-fold-live.json) · [证据图库](./evidence-gallery.md)。可读规范助手回答达到600个 Unicode 码点后，元信息行新增原生「收起／展开」（与复制、引用并列）。默认展开；收起后完整正文退出 DOM，只显示清楚「回答已收起」与至多180字符的纯文字预览。手动切换不丢焦点，复制／引用仍取完整规范原文；问答目录或会话内查找定位折叠回答时自动展开。纯前端当前挂载状态，不持久化、不改历史、无模型调用或费用、无后端／API／表／依赖／ENV／Runtime 变更。全量自动 **377 项／197 TS/TSX 模块／197 节点／0 环／0 违规／Vite1960**；真实 Chrome159 自有隔离代表 Flash／Docker 桌面 **29/29**＋手机 **26/26**＝**55/55**，13 PNG＋1 脱敏 JSON；axe violations空但仍有 color-contrast incomplete，不当通过或 WCAG。详见 §0。
 
 > **历史事实：2026-12-23（Asia/Shanghai）· YangCloud v4.55.0** · [文档中心](../README.md) · [ADR-0079](../decisions/0079-answer-quote-to-draft.md) · [引用架构](../architecture/answer-quote.md) · [脱敏实测 JSON](../evidence/v4.55.0-answer-quote-live.json) · [证据图库](./evidence-gallery.md)。可读规范助手回答元信息新增「引用」：在单条回答拖选文字后，浮动原生操作把原文追加为浏览器本地未发送草稿，不清已有文字与待发送图片；共享模态展示整条回答原始只读文本，支持拖选、全选与 Unicode 字符计数，空白折叠、2000码点上限明确截断。不自动发送、不新增规范消息、不调模型或产生费用；无 API／表／依赖／ENV／Runtime 变更。最终全量 **372 项／196 TS/TSX 模块／196 节点／0 环／0 违规／Vite1959**；真实 Chrome159 自有隔离代表 Flash／Docker 桌面 **34/34**、手机 **22/22** 合 **56/56**，17 PNG＋1 脱敏 JSON；axe violations全空但仍有 contrast incomplete，不当通过或 WCAG。详见 §0。
 
@@ -31,7 +33,26 @@
 
 > 历史事实（v4.35.0）：2026-12-22（Asia/Shanghai）· YangCloud **v4.35.0** · [文档中心](../README.md) · [ADR-0059](../decisions/0059-bounded-closing-answer.md) · [收尾架构](../architecture/bounded-closing-answer.md) · [证据 JSON](../evidence/v4.35.0-bounded-closing-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.35.0 步数上限前无工具收尾；v4.34.0 TodoWrite 及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.56.0 长回答手动折叠：阅读更短，原文不改（当前）
+## 0. v4.57.0 只看问答：隐藏常规过程噪声，保留异常并可即时还原（当前）
+
+**范围与实现。** 只改浏览器展示投影：新增 `web/src/features/session/transcriptView.ts`、`useTranscriptView.ts`、`tests/transcript-view.test.ts`，接入既有会话工具栏、时间线、控制器与薄 `SessionDetail`，并追加作用域 CSS。无后端、API、数据库、表、依赖、ENV、Runtime、模型、工具、预算或账本变化。`parseTranscriptView` 将未知值归一为 `full`；偏好用键 `yangcloud.transcript-view.v1` 只读写当前浏览器 `localStorage`，读取或写入异常均安静回退且不阻止会话。
+
+**过滤与交互。** `filterTranscriptTimeline(entries,"full")` 原样返回条目；focused 去掉常规活动分组后仅保留规范 `user.message`／`agent.message`、`session.error`、`user.interrupt`、`session.status_terminated`、`session.status_rescheduled`，以及停止原因不在 `NORMAL_IDLE_STOPS`（仅 `end_turn`、`max_turns`、`max_tokens`）的 `session.status_idle`。取消、预算耗尽、错误、重试耗尽、缺失或未知原因保守保留。输入事件不被修改；常规工具／span／用量／思考／状态行只是未挂载，关闭后由原规范事件重建。流式内容机制、取消／重试、发送守卫和运行用量照旧；有实时回合时工具栏保留原进度。原生按钮带 `aria-pressed`，开启为深绿底白字、关闭为浅底深字、可见墨绿焦点环，桌面32px高、手机触控至少44px。
+
+**自动验证。** 新增 `tests/transcript-view.test.ts`（`pnpm test:transcript-view`，接入 verify）**5 项通过**：完整不修改源数组与 focused 严格保留异常停止并移除常规过程；未知偏好归一；localStorage 往返及抛错回退；SSR 工具栏开关名称与 `aria-pressed`；按下／焦点／手机触控 CSS。最终全量 `pnpm verify` 退出0，日志 `.research/qa/v457-final-verify.log` 末行 `EXIT=0`：严格 TS、**382 项自动验证**（上一版377＋5）、**199 TS/TSX 模块／199 图节点／0 本地环／0 层违规**，会话 feature **48** 个内聚模块、`pages/SessionDetail.tsx` 仍为薄组合；Vite **1962**。最终构建 `index-DLGaHyJ8.js`1,095.98kB（gzip326.17）、`index-CA9Uex4N.css`322.68kB（gzip62.23）、`TerminalPanel-jVuiCbHY.js`344.46kB（gzip88.82）及懒载 CSS `TerminalPanel-6GBZ9nXN.css`5.24kB（gzip1.92）；仅既有 >500kB chunk 警告。最终验证构建删除仅用于验收的 `web/dist/axe-audit.js` 副本。
+
+**真实回合夹具。** 加固本机生产、本轮自建隔离 Agent `agent_d9fa20214f3bc0732794b335` 与会话 `sess_b1a6e8a05e71c7aaface78ed`，模型为代表 OpenCode Go `deepseek-v4.1-flash`，模式 `execute`；一次真实合成任务要求 `Write reports/交接摘要.md`、`Read` 验证并 `Bash wc` 验字节后回答。回合9931ms，规范事件含提问1、状态运行1、模型调用开始／结束各4、思考1、3次工具调用成功（Write57字节／Read／Bash）、可读回答1、用量1与 idle `end_turn`；回答说明已写入并读取确认 `FOCUSREADY457`、57字节，模型费用 `.08 credits`。浏览器验收只读该回合，未再发送、调模型或写入账本。
+
+**真实 Chrome159 桌面与手机。** Chrome159.0.8154.110 对加固实例，桌面1440×900报告 `.research/qa/v457-focus-desktop.json` **19/19**，手机390×844报告 `.research/qa/v457-focus-mobile.json` **13/13**，共 **32/32**；failed、console、runtime、page log、失败响应均为空，`requests=[]`。
+
+- 桌面初始完整：规范问答各1，活动分组／回合结束／指标／分隔各1；切换按钮 x802 w89 h32、`aria-pressed=false`。真实指针开启后上述四类过程行均0，提问与回答仍各1且答复文字／长度不变并保持贴底；按钮为深绿白字按下态（x802 w89 h32），偏好写入 `focused`，刷新仍只看问答，关闭恢复完整并写回 `full`。桌面含完整控件和最终已恢复视图，手机仅验初始、开启、刷新和恢复。
+- 只看问答时打开问答目录：仅1条规范问答仍可列出，Escape 归还工具栏焦点；字面查找词 `FOCUSREADY457` 得2条命中消息（提问与回答各1，工具结果行虽有该词但被排除），点击回答结果后关闭模态、回到准确规范 `agent.message` 并聚焦，活动摘要仍为0。关闭只读开关后原文档摘要、用量与正常结束分隔全部回来。
+- 手机真实触控：三个工具栏入口高度44px，开关开启／关闭立即可见；完整状态问答各1且过程分组／结束／指标／分隔各1，开启后四类均0而问答保留并贴底，刷新保持 focused，关闭恢复原完整视图。手机按钮开启时 x30 w93 h44，外层 `overflowX=0`；查看控件与偏好过程只有真实触控与 CDP，不宣称验证过实体读屏器。
+- 两次 QA 的运行错误与网络写集合为空；迭代中更正的是测试脚本初始假定（存储挂载后实际为 `full`、悬停背景色与点击哪条查找结果），未发现需要改动本特性的产品缺陷；功能源码在 QA 前已定稿。
+
+**axe、归档与边界。** axe 各状态 `violations=[]`，只有余项为 `color-contrast` incomplete：桌面完整初始／开启／重载／打开查找结果／恢复完整分别20／9／9／2／20节点（通过41／40／40／34／41）；手机完整初始／开启／重载／恢复完整分别15／4／4／15节点（通过41／40／40／41）。**incomplete 从未当作通过或 WCAG 认证**。归档11张PNG与 [v4.57.0-conversation-focus-live.json](../evidence/v4.57.0-conversation-focus-live.json) 仅记录自建脱敏夹具几何、事件、报告与 axe 计数，不含凭据或他会话内容。该功能是已加载对话的可逆阅读投影，不生成摘要、不删历史、不证明步骤成功或回答正确，也不改变单机共享内核、非 HA／非 exactly-once、软预算可超出一格等边界；隐藏过程时审计请关闭只看问答或到既有明细／可观测页。
+
+## 历史 0. v4.56.0 长回答手动折叠：阅读更短，原文不改（历史）
 
 **范围与实现。** 只增加浏览器本地阅读层，无后端、API、数据库、依赖、ENV、Runtime 或计费变化。新增 `answerFold.ts` 导出 `ANSWER_FOLD_MIN_CHARS=600`、`ANSWER_FOLD_PREVIEW_CHARS=180`、`answerCharacterCount`、`canFoldAnswer`（仅字符串且按 Unicode 码点至少600）与 `answerFoldPreview`（优先复用 `outlineSnippet`，异常回退按 Unicode 截断，至多180个字符，不超出时不硬加省略号）。`ChatEventItem` 只在非空、未泄漏、规范可读的 `agent.message` 元信息行加入原生 `.chat-answer-fold`：显示「收起」或「展开」，带 `aria-expanded`、`aria-controls=answer-body-<eventId>` 与随状态变化的解释性名称。折叠状态为组件局部 `useState(false)`，不写 localStorage、路由、服务端或事件；用户消息、工具、思考、失败卡、隐藏异常输出、流式草稿和不足阈值的回答没有开关。
 
@@ -68,7 +89,7 @@
 
 **axe 与边界。** 桌面九态（初始／已拖选出现操作／追加入空稿／已有稿上追加／有图片保留追加／容量守卫／模态打开／全选选中／模态确认）手机六态（初始／选段操作／追加入空稿／模态打开／全选／确认）所有 `violations=[]`，但各态仍余 color-contrast incomplete：桌面20／20／20／20／20／20／2／2／20节点，手机15／19／19／5／4／15节点，**不当通过或 WCAG 认证**。引用只取已加载规范可读回答，不取工具／思考／草稿／图片 OCR／隐藏异常输出或未加载历史；只追加到浏览器本地纯文字草稿，不是服务端引用库、自动追问、自动发送、富文本复制、撤销或保证正确；无跨设备同步、自动体积摘要或把图片带入草稿。
 
-## 历史 0. v4.54.0 会话内字面查找：定位已加载的提问与回答（当前）
+## 历史 0. v4.54.0 会话内字面查找：定位已加载的提问与回答（历史）
 
 **范围与实现。** 独立于全局 Sessions 文件／内容搜索，本轮补会话阅读缺口：长记录里读者记得一个词但不知道落在哪条消息。新增纯模块 `conversationFind.ts` 只在浏览器已订阅的规范事件上投影：`user.message` 取 `userMessageParts` 的可见文字（纯图片无可查文字，混合图片只查文字），`agent.message` 取非空、未命中已知工具协议泄漏的可读文字；按事件 id 去重，提问与回答各自编号。状态、用量、思考、工具调用与结果、草稿、错误及隐藏异常输出不在可查文本内，不做配对或自动总结。
 

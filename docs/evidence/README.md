@@ -1,10 +1,12 @@
 # 证据目录
 
-本目录保存可复核的视觉与机器证据（**617 个原始文件：462 张 PNG、52 张 JPEG、103 份 JSON**；连同本说明共 618 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
+本目录保存可复核的视觉与机器证据（**629 个原始文件：473 张 PNG、52 张 JPEG、104 份 JSON**；连同本说明共 630 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
 
 - 逐张说明与嵌入： [证据图册](../verification/evidence-gallery.md)。
 
-**v4.56.0 长回答手动折叠与定位自动展开（当前）**：归档 **13 张真实 Chrome159 PNG＋1 份脱敏 JSON**（`v4.56.0-answer-fold-live.json`）。桌面7张：展开三操作／收起有界预览／键盘聚焦收起按钮／查找结果覆盖折叠回答／跳转自动展开并聚焦／真实后续回合时旧回答保持折叠／重载恢复展开；手机6张：展开三操作／折叠预览／键盘聚焦／查找结果覆盖折叠回答／跳转自动展开／重载恢复展开。只用本轮自有隔离代表 OpenCode Go Flash／Docker 会话中1843个原始字符的既有可读回答与一次真实短追问，桌面29/29、手机26/26合55/55，移动真实触控目标44px、外层溢出为0；仅对话POST一次，复制／引用／折叠无服务端写入。验证同时确认不折叠工具／思考／异常，不更改规范原文与账本，折叠状态不持久化。各已跑 axe 状态 violations空但仍有 color-contrast incomplete，**不当通过或 WCAG**。见[验收报告](../verification/acceptance-report.md)、[ADR-0080](../decisions/0080-answer-fold.md)与[架构](../architecture/answer-folding.md)。
+**v4.57.0 只看问答与即时还原（当前）**：归档 **11 张真实 Chrome159 PNG＋1 份脱敏 JSON**（`v4.57.0-conversation-focus-live.json`）。桌面7张：初始完整视图／开启只看问答／重载保持／目录仍定位规范回答／查找命中问答而排除工具输出／定位回答后聚焦／关闭恢复完整；手机4张：初始完整／开启只看问答／重载保持／关闭恢复。只读取本轮自建的隔离 execute Agent／会话与真实 OpenCode Go Flash／Docker 回合（`Write` 57字节、`Read`、`Bash wc`、4次调用、`.08 credits`），固定规范回答；验收期间没有新的发送、模型调用或账本写入。桌面 **19/19**＋手机 **13/13**＝**32/32**，真实指针／触控切换，初始完整均有活动分组、结束、指标与分隔，focused 全为0但问／答各保留1，关闭恢复且刷新维持；手机目标44px、无外层横溢。axe `violations=[]` 但仅余 `color-contrast` incomplete（桌面20／9／9／2／20、手机15／4／4／15节点），**不当通过或 WCAG**；原生按钮的浏览器验收为真实指针与触控，未另做键盘激活新开关，不代表已测全部读屏器。见[验收报告](../verification/acceptance-report.md)、[ADR-0081](../decisions/0081-conversation-focus.md)与[架构](../architecture/conversation-focus.md)。
+
+**v4.56.0 长回答手动折叠与定位自动展开（历史）**：归档 **13 张真实 Chrome159 PNG＋1 份脱敏 JSON**（`v4.56.0-answer-fold-live.json`）。桌面7张：展开三操作／收起有界预览／键盘聚焦收起按钮／查找结果覆盖折叠回答／跳转自动展开并聚焦／真实后续回合时旧回答保持折叠／重载恢复展开；手机6张：展开三操作／折叠预览／键盘聚焦／查找结果覆盖折叠回答／跳转自动展开／重载恢复展开。只用本轮自有隔离代表 OpenCode Go Flash／Docker 会话中1843个原始字符的既有可读回答与一次真实短追问，桌面29/29、手机26/26合55/55，移动真实触控目标44px、外层溢出为0；仅对话POST一次，复制／引用／折叠无服务端写入。验证同时确认不折叠工具／思考／异常，不更改规范原文与账本，折叠状态不持久化。各已跑 axe 状态 violations空但仍有 color-contrast incomplete，**不当通过或 WCAG**。见[验收报告](../verification/acceptance-report.md)、[ADR-0080](../decisions/0080-answer-fold.md)与[架构](../architecture/answer-folding.md)。
 
 **v4.55.0 引用回答选段到未发送草稿（历史）**：归档 **17 张真实 Chrome159 PNG＋1 份脱敏 JSON**（`v4.55.0-answer-quote-live.json`）。桌面11张：初始／拖选与浮动引用／追加入空稿／再次选段／追加到已有草稿并保留图文／有待发送图片时选段／追加后图片仍保留／草稿容量守卫／原文模态／全选选中／原始回答追加；手机6张：初始／离开底部时引用与回到最新上下堆叠／触控追加到空稿／原文模态／全选选中／真实触控确认追加。仅用本轮自建隔离 QA 会话、代表 OpenCode Go Flash 既有回答；写验收期间未调模型或新增费用，桌面34/34、手机22/22共56/56。修复旧容量错误滞留与程序追加文字滚出输入区两处缺陷。手机候选选区由 DOM Selection API 建立，动作是真实触控，不等价实体拖选。axe violations空但各态仍有 contrast incomplete，**不当通过或 WCAG**。见[验收报告](../verification/acceptance-report.md)、[ADR-0079](../decisions/0079-answer-quote-to-draft.md)与[架构](../architecture/answer-quote.md)。
 

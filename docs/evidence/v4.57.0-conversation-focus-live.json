@@ -1,0 +1,3120 @@
+{
+  "version": "4.57.0",
+  "feature": "只看问答（browser-local transcript focus view）",
+  "scope": "纯前端展示偏好：隐藏常规执行摘要、沙箱生命周期、正常结束分隔；错误/取消/预算等异常停止仍保留。无后端、API、schema、依赖、环境变量或 Runtime 改动。",
+  "archivedAt": "2026-12-22T21:36:31.909Z",
+  "implementation": {
+    "storageKey": "yangcloud.transcript-view.v1",
+    "values": [
+      "full",
+      "focused"
+    ],
+    "focusedVisibleEventTypes": [
+      "user.message",
+      "agent.message",
+      "session.error",
+      "user.interrupt",
+      "session.status_terminated",
+      "session.status_rescheduled"
+    ],
+    "normalIdleStopReasonsHidden": [
+      "end_turn",
+      "max_turns",
+      "max_tokens"
+    ]
+  },
+  "fixture": {
+    "version": "v4.57.0",
+    "agent": "agent_d9fa20214f3bc0732794b335",
+    "session": "sess_b1a6e8a05e71c7aaface78ed",
+    "title": "QA v4.57.0｜只看问答与执行过程切换",
+    "model": "opencode-go:deepseek-v4.1-flash",
+    "responseMode": "execute",
+    "kind": "本机自建隔离 QA 夹具，真实 OpenCode Go Flash 执行 Write→Read→Bash 三步，仅用于验收。",
+    "durationMs": 9931,
+    "realTools": [
+      "Write",
+      "Read",
+      "Bash"
+    ],
+    "answer": "文件 reports/交接摘要.md 已经写入，并通过读取确认了标记 FOCUSREADY457，文件共57字节。",
+    "idleStop": {
+      "type": "end_turn"
+    }
+  },
+  "realTurnsBeforeBrowserAudit": {
+    "count": 1,
+    "note": "浏览器验收只读同一会话，不发送消息、不调用模型。"
+  },
+  "browser": {
+    "engine": "Chrome/159.0.8154.110",
+    "automation": "本机隔离 headless Chrome，真实指针/触控/CDP 键盘，真实 SSE 加载",
+    "servedAssets": "v4.57.0 最终前端产物",
+    "health": {
+      "version": "4.57.0",
+      "status": "ok",
+      "ready": "ready",
+      "remote": {
+        "registration": "closed",
+        "registration_enabled": false,
+        "secure_cookies": true,
+        "hsts": true,
+        "valid": true
+      }
+    }
+  },
+  "totals": {
+    "passed": 32,
+    "total": 32,
+    "desktop": "19/19",
+    "mobile": "13/13"
+  },
+  "desktop": {
+    "tag": "v4.57-focus-desktop",
+    "mode": "desktop",
+    "version": "4.57.0",
+    "recordedAt": "2026-12-22T21:33:33.099Z",
+    "endedAt": "2026-12-22T21:33:40.536Z",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "fixture": {
+      "agent": "agent_d9fa20214f3bc0732794b335",
+      "session": "sess_b1a6e8a05e71c7aaface78ed",
+      "title": "QA v4.57.0｜只看问答与执行过程切换",
+      "model": "opencode-go:deepseek-v4.1-flash",
+      "response_mode": "execute"
+    },
+    "checks": [
+      {
+        "name": "hardened production serves v4.57.0 healthy and ready",
+        "pass": true,
+        "detail": {
+          "version": "4.57.0",
+          "status": "ok",
+          "ready": "ready",
+          "remote": {
+            "registration": "closed",
+            "registration_enabled": false,
+            "secure_cookies": true,
+            "hsts": true,
+            "valid": true
+          }
+        }
+      },
+      {
+        "name": "fresh browser starts in full view with native unpressed toggle and routine process rows visible",
+        "pass": true,
+        "detail": {
+          "toggle": {
+            "x": 802,
+            "y": 248.296875,
+            "w": 89,
+            "h": 32,
+            "right": 891,
+            "bottom": 280.296875,
+            "display": "flex",
+            "visibility": "visible",
+            "color": "rgb(31, 78, 55)",
+            "bg": "rgb(255, 255, 255)",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(31, 78, 55)",
+            "tag": "BUTTON",
+            "type": "button",
+            "pressed": "false",
+            "label": "只看问答，未开启；开启后隐藏执行摘要、沙箱生命周期与正常结束分隔",
+            "title": "隐藏工具执行摘要、沙箱生命周期与正常结束分隔，只看提问和回答；失败、中断与异常停止仍保留。",
+            "text": "只看问答",
+            "disabled": false,
+            "focusVisible": false,
+            "svgAriaHidden": "true"
+          },
+          "counts": {
+            "questions": 1,
+            "answers": 1,
+            "activityGroups": 1,
+            "turnEnds": 1,
+            "metrics": 1,
+            "dividers": 1,
+            "errors": 0,
+            "emptyNote": 0,
+            "modalCount": 0,
+            "outlineRows": 0,
+            "findResults": 0,
+            "marks": 0
+          },
+          "storage": "full",
+          "overflowX": 0
+        }
+      },
+      {
+        "name": "toggle is visible inside viewport and toolbar has no horizontal overflow or overlap; touch target size matches viewport",
+        "pass": true,
+        "detail": {
+          "toggle": {
+            "x": 802,
+            "y": 248.296875,
+            "w": 89,
+            "h": 32,
+            "right": 891,
+            "bottom": 280.296875,
+            "display": "flex",
+            "visibility": "visible",
+            "color": "rgb(31, 78, 55)",
+            "bg": "rgb(255, 255, 255)",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(31, 78, 55)",
+            "tag": "BUTTON",
+            "type": "button",
+            "pressed": "false",
+            "label": "只看问答，未开启；开启后隐藏执行摘要、沙箱生命周期与正常结束分隔",
+            "title": "隐藏工具执行摘要、沙箱生命周期与正常结束分隔，只看提问和回答；失败、中断与异常停止仍保留。",
+            "text": "只看问答",
+            "disabled": false,
+            "focusVisible": false,
+            "svgAriaHidden": "true"
+          },
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "w": 822,
+            "h": 49,
+            "right": 1103,
+            "bottom": 289.296875,
+            "display": "flex",
+            "visibility": "visible",
+            "color": "rgb(23, 25, 24)",
+            "bg": "rgb(252, 251, 248)",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(23, 25, 24)",
+            "clientWidth": 822,
+            "scrollWidth": 822,
+            "buttons": [
+              {
+                "text": "只看问答",
+                "label": "只看问答，未开启；开启后隐藏执行摘要、沙箱生命周期与正常结束分隔",
+                "pressed": "false",
+                "disabled": false,
+                "x": 802,
+                "y": 248.296875,
+                "w": 89,
+                "h": 32,
+                "right": 891,
+                "bottom": 280.296875
+              },
+              {
+                "text": "查找",
+                "label": "打开会话内查找，可查找 2 条消息",
+                "pressed": null,
+                "disabled": false,
+                "x": 901,
+                "y": 248.296875,
+                "w": 65,
+                "h": 32,
+                "right": 966,
+                "bottom": 280.296875
+              },
+              {
+                "text": "问答目录 1",
+                "label": "打开问答目录，已加载 1 项",
+                "pressed": null,
+                "disabled": false,
+                "x": 976,
+                "y": 248.296875,
+                "w": 112,
+                "h": 32,
+                "right": 1088,
+                "bottom": 280.296875
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "axe full-initial has zero confirmed violations",
+        "pass": true,
+        "detail": {
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 20
+            }
+          ],
+          "passes": 41
+        }
+      },
+      {
+        "name": "toggle changes to pressed true, persists focused in browser storage and shows the high-contrast active state",
+        "pass": true,
+        "detail": {
+          "pressed": "true",
+          "storage": "focused",
+          "bg": "rgb(27, 73, 51)",
+          "color": "rgb(255, 255, 255)",
+          "label": "只看问答，已开启；关闭后恢复执行摘要、沙箱生命周期与正常结束分隔",
+          "text": "只看问答"
+        }
+      },
+      {
+        "name": "focused view removes only routine process rows and leaves every canonical question and readable answer mounted",
+        "pass": true,
+        "detail": {
+          "before": {
+            "questions": 1,
+            "answers": 1,
+            "activityGroups": 1,
+            "turnEnds": 1,
+            "metrics": 1,
+            "dividers": 1,
+            "errors": 0,
+            "emptyNote": 0,
+            "modalCount": 0,
+            "outlineRows": 0,
+            "findResults": 0,
+            "marks": 0
+          },
+          "after": {
+            "questions": 1,
+            "answers": 1,
+            "activityGroups": 0,
+            "turnEnds": 0,
+            "metrics": 0,
+            "dividers": 0,
+            "errors": 0,
+            "emptyNote": 0,
+            "modalCount": 0,
+            "outlineRows": 0,
+            "findResults": 0,
+            "marks": 0
+          },
+          "latestAnswer": "文件 reports/交接摘要.md 已经写入，并通过读取确认了标记 FOCUSREADY457，文件共57字节。"
+        }
+      },
+      {
+        "name": "focus toggle keeps transcript at latest readable answer without detached jump control or outer overflow",
+        "pass": true,
+        "detail": {
+          "remaining": 0,
+          "overflowX": 0,
+          "latestAnswerRect": {
+            "x": 340,
+            "y": 506.671875,
+            "w": 742,
+            "h": 47.171875,
+            "right": 1082,
+            "bottom": 553.84375,
+            "display": "block",
+            "visibility": "visible",
+            "color": "rgb(48, 55, 47)",
+            "bg": "rgb(251, 252, 248)",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(48, 55, 47)",
+            "text": "文件 reports/交接摘要.md 已经写入，并通过读取确认了标记 FOCUSREADY457，文件共57字节。"
+          }
+        }
+      },
+      {
+        "name": "axe focused has zero confirmed violations",
+        "pass": true,
+        "detail": {
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 9
+            }
+          ],
+          "passes": 40
+        }
+      },
+      {
+        "name": "reload reconstructs the same focused preference and projection from canonical events",
+        "pass": true,
+        "detail": {
+          "pressed": "true",
+          "storage": "focused",
+          "counts": {
+            "questions": 1,
+            "answers": 1,
+            "activityGroups": 0,
+            "turnEnds": 0,
+            "metrics": 0,
+            "dividers": 0,
+            "errors": 0,
+            "emptyNote": 0,
+            "modalCount": 0,
+            "outlineRows": 0,
+            "findResults": 0,
+            "marks": 0
+          },
+          "remaining": 0
+        }
+      },
+      {
+        "name": "axe focused-reloaded has zero confirmed violations",
+        "pass": true,
+        "detail": {
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 9
+            }
+          ],
+          "passes": 40
+        }
+      },
+      {
+        "name": "outline entry remains available while process rows are hidden",
+        "pass": true,
+        "detail": {
+          "text": "问答目录 1",
+          "label": "打开问答目录，已加载 1 项",
+          "pressed": null,
+          "disabled": false,
+          "x": 976,
+          "y": 248.296875,
+          "w": 112,
+          "h": 32,
+          "right": 1088,
+          "bottom": 280.296875
+        }
+      },
+      {
+        "name": "outline still projects loaded canonical Q&A in focused view and does not remount hidden rows",
+        "pass": true,
+        "detail": {
+          "rows": 1,
+          "dialog": "问答目录 按提问顺序定位这段会话中已加载的回答；点选后回到对应消息。 01 问 这是 v4.57.0 的只看问答验收。请严格按顺序使用工具：1）用 Write 创建 reports/交接摘要.md，正文三行：# 交接摘要、状态：已归档、标记：FOCUSREADY457；2）用 Read 读取 reports/交接摘要.md，确认标记；3）用 Bash 执行 wc -c reports/交接摘要.md。完成后只用… 答 文件 reports/交接摘要.md 已经写入，并通过读取确认了标记 FOCUSREADY457，文件共57字节。 目录只显示提问与可读回答，不包含工具、思考、草稿或已隐藏的异常输出。 关闭"
+        }
+      },
+      {
+        "name": "Escape closes outline and restores focus to its native toolbar opener while focus stays on",
+        "pass": true,
+        "detail": {
+          "x": 976,
+          "y": 248.296875,
+          "w": 112,
+          "h": 32,
+          "right": 1088,
+          "bottom": 280.296875,
+          "display": "flex",
+          "visibility": "visible",
+          "color": "rgb(23, 61, 42)",
+          "bg": "rgb(238, 245, 239)",
+          "outlineStyle": "solid",
+          "outlineWidth": "2px",
+          "outlineColor": "rgb(32, 91, 63)",
+          "tag": "BUTTON",
+          "cls": "outline-open",
+          "label": "打开问答目录，已加载 1 项",
+          "role": null,
+          "eventId": null,
+          "focusVisible": true,
+          "outlineSolid": true
+        }
+      },
+      {
+        "name": "conversation finder still searches readable answers while focused and marks exact literal answer token",
+        "pass": true,
+        "detail": {
+          "results": 2,
+          "marks": [
+            "FOCUSREADY457",
+            "FOCUSREADY457"
+          ],
+          "dialog": "查找对话 在当前已加载的提问与可读回答中查找字面文字，再回到对应消息。 只查已加载的规范文字提问与可读回答；不搜工具、思考、未发送草稿、隐藏的异常输出或更早的未加载历史。不区分英文字母大小写，按字面文字匹配。 找到 2 处文字匹配，来自 2 条消息。 提问 1 条 定位 …创建 reports/交接摘要.md，正文三行：# 交接摘要、状态：已归档、标记：FOCUSREADY457；2）用 Read 读取 reports/交接摘要.md，确认标记；3）用 Bash… 回答 1 条 定位 文件 reports/交接摘要.md 已经写入，并通过读取确认了标记 FOCUSREADY457，文件共57字节。 关闭"
+        }
+      },
+      {
+        "name": "axe finder-results-focused has zero confirmed violations",
+        "pass": true,
+        "detail": {
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 2
+            }
+          ],
+          "passes": 34
+        }
+      },
+      {
+        "name": "choosing a finder result closes only the dialog and focuses the canonical answer message inside the focused transcript",
+        "pass": true,
+        "detail": {
+          "active": {
+            "x": 302,
+            "y": 479.671875,
+            "w": 780,
+            "h": 112.171875,
+            "right": 1082,
+            "bottom": 591.84375,
+            "display": "flex",
+            "visibility": "visible",
+            "color": "rgb(23, 25, 24)",
+            "bg": "rgba(0, 0, 0, 0)",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(23, 25, 24)",
+            "tag": "DIV",
+            "cls": "chat-msg chat-msg-agent",
+            "label": null,
+            "role": null,
+            "eventId": "evt_a9337576e71c5e666de74b119545e91f",
+            "focusVisible": false,
+            "outlineSolid": false
+          },
+          "counts": {
+            "questions": 1,
+            "answers": 1,
+            "activityGroups": 0,
+            "turnEnds": 0,
+            "metrics": 0,
+            "dividers": 0,
+            "errors": 0,
+            "emptyNote": 0,
+            "modalCount": 0,
+            "outlineRows": 0,
+            "findResults": 0,
+            "marks": 0
+          }
+        }
+      },
+      {
+        "name": "turning the view off restores all full transcript rows and persists full without changing conversation content",
+        "pass": true,
+        "detail": {
+          "pressed": "false",
+          "storage": "full",
+          "before": {
+            "questions": 1,
+            "answers": 1,
+            "activityGroups": 1,
+            "turnEnds": 1,
+            "metrics": 1,
+            "dividers": 1,
+            "errors": 0,
+            "emptyNote": 0,
+            "modalCount": 0,
+            "outlineRows": 0,
+            "findResults": 0,
+            "marks": 0
+          },
+          "restored": {
+            "questions": 1,
+            "answers": 1,
+            "activityGroups": 1,
+            "turnEnds": 1,
+            "metrics": 1,
+            "dividers": 1,
+            "errors": 0,
+            "emptyNote": 0,
+            "modalCount": 0,
+            "outlineRows": 0,
+            "findResults": 0,
+            "marks": 0
+          }
+        }
+      },
+      {
+        "name": "axe full-restored has zero confirmed violations",
+        "pass": true,
+        "detail": {
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 20
+            }
+          ],
+          "passes": 41
+        }
+      },
+      {
+        "name": "focus toggling and navigation made no server mutation or model call and browser logs stayed clean",
+        "pass": true,
+        "detail": {
+          "requests": [],
+          "errors": {
+            "console": [],
+            "runtime": [],
+            "log": [],
+            "responses": []
+          }
+        }
+      }
+    ],
+    "requests": [],
+    "errors": {
+      "console": [],
+      "runtime": [],
+      "log": [],
+      "responses": []
+    },
+    "shots": [
+      {
+        "name": "01-full-initial",
+        "file": "v457-desktop-01-full-initial.png",
+        "bytes": 283189
+      },
+      {
+        "name": "02-focused",
+        "file": "v457-desktop-02-focused.png",
+        "bytes": 257479
+      },
+      {
+        "name": "03-focused-reloaded",
+        "file": "v457-desktop-03-focused-reloaded.png",
+        "bytes": 257312
+      },
+      {
+        "name": "04-outline-during-focus",
+        "file": "v457-desktop-04-outline-during-focus.png",
+        "bytes": 263113
+      },
+      {
+        "name": "05-finder-over-focused-answer",
+        "file": "v457-desktop-05-finder-over-focused-answer.png",
+        "bytes": 271156
+      },
+      {
+        "name": "06-jumped-answer-focused",
+        "file": "v457-desktop-06-jumped-answer-focused.png",
+        "bytes": 257312
+      },
+      {
+        "name": "07-full-restored",
+        "file": "v457-desktop-07-full-restored.png",
+        "bytes": 278982
+      }
+    ],
+    "axe": {
+      "full-initial": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 20
+          }
+        ],
+        "passes": 41
+      },
+      "focused": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 9
+          }
+        ],
+        "passes": 40
+      },
+      "focused-reloaded": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 9
+          }
+        ],
+        "passes": 40
+      },
+      "finder-results-focused": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 2
+          }
+        ],
+        "passes": 34
+      },
+      "full-restored": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 20
+          }
+        ],
+        "passes": 41
+      }
+    },
+    "chrome": "Chrome/159.0.8154.110",
+    "health": {
+      "version": "4.57.0",
+      "status": "ok",
+      "ready": "ready",
+      "remote": {
+        "registration": "closed",
+        "registration_enabled": false,
+        "secure_cookies": true,
+        "hsts": true,
+        "valid": true
+      }
+    },
+    "initial": {
+      "viewport": {
+        "w": 1440,
+        "h": 900,
+        "x": 0,
+        "y": 0,
+        "right": 1440,
+        "bottom": 900
+      },
+      "overflowX": 0,
+      "hasComposer": true,
+      "title": "QA v4.57.0｜只看问答与执行过程切换 · YangCloud",
+      "storage": "full",
+      "scroll": {
+        "x": 281,
+        "y": 289.296875,
+        "w": 822,
+        "h": 420.6875,
+        "right": 1103,
+        "bottom": 709.984375,
+        "display": "block",
+        "visibility": "visible",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "top": 28,
+        "height": 449,
+        "client": 421,
+        "remaining": 0
+      },
+      "toggle": {
+        "x": 802,
+        "y": 248.296875,
+        "w": 89,
+        "h": 32,
+        "right": 891,
+        "bottom": 280.296875,
+        "display": "flex",
+        "visibility": "visible",
+        "color": "rgb(31, 78, 55)",
+        "bg": "rgb(255, 255, 255)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(31, 78, 55)",
+        "tag": "BUTTON",
+        "type": "button",
+        "pressed": "false",
+        "label": "只看问答，未开启；开启后隐藏执行摘要、沙箱生命周期与正常结束分隔",
+        "title": "隐藏工具执行摘要、沙箱生命周期与正常结束分隔，只看提问和回答；失败、中断与异常停止仍保留。",
+        "text": "只看问答",
+        "disabled": false,
+        "focusVisible": false,
+        "svgAriaHidden": "true"
+      },
+      "toolbar": {
+        "x": 281,
+        "y": 240.296875,
+        "w": 822,
+        "h": 49,
+        "right": 1103,
+        "bottom": 289.296875,
+        "display": "flex",
+        "visibility": "visible",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgb(252, 251, 248)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "clientWidth": 822,
+        "scrollWidth": 822,
+        "buttons": [
+          {
+            "text": "只看问答",
+            "label": "只看问答，未开启；开启后隐藏执行摘要、沙箱生命周期与正常结束分隔",
+            "pressed": "false",
+            "disabled": false,
+            "x": 802,
+            "y": 248.296875,
+            "w": 89,
+            "h": 32,
+            "right": 891,
+            "bottom": 280.296875
+          },
+          {
+            "text": "查找",
+            "label": "打开会话内查找，可查找 2 条消息",
+            "pressed": null,
+            "disabled": false,
+            "x": 901,
+            "y": 248.296875,
+            "w": 65,
+            "h": 32,
+            "right": 966,
+            "bottom": 280.296875
+          },
+          {
+            "text": "问答目录 1",
+            "label": "打开问答目录，已加载 1 项",
+            "pressed": null,
+            "disabled": false,
+            "x": 976,
+            "y": 248.296875,
+            "w": 112,
+            "h": 32,
+            "right": 1088,
+            "bottom": 280.296875
+          }
+        ]
+      },
+      "counts": {
+        "questions": 1,
+        "answers": 1,
+        "activityGroups": 1,
+        "turnEnds": 1,
+        "metrics": 1,
+        "dividers": 1,
+        "errors": 0,
+        "emptyNote": 0,
+        "modalCount": 0,
+        "outlineRows": 0,
+        "findResults": 0,
+        "marks": 0
+      },
+      "firstAnswerLength": 57,
+      "latestAnswer": "文件 reports/交接摘要.md 已经写入，并通过读取确认了标记 FOCUSREADY457，文件共57字节。",
+      "latestAnswerRect": {
+        "x": 340,
+        "y": 554.328125,
+        "w": 742,
+        "h": 47.171875,
+        "right": 1082,
+        "bottom": 601.5,
+        "display": "block",
+        "visibility": "visible",
+        "color": "rgb(48, 55, 47)",
+        "bg": "rgb(251, 252, 248)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(48, 55, 47)",
+        "text": "文件 reports/交接摘要.md 已经写入，并通过读取确认了标记 FOCUSREADY457，文件共57字节。"
+      },
+      "dialogText": null,
+      "markTexts": [],
+      "active": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 1576.3125,
+        "right": 1440,
+        "bottom": 1576.3125,
+        "display": "block",
+        "visibility": "visible",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgb(247, 246, 242)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "tag": "BODY",
+        "cls": "",
+        "label": null,
+        "role": null,
+        "eventId": null,
+        "focusVisible": false,
+        "outlineSolid": false
+      }
+    },
+    "focused": {
+      "viewport": {
+        "w": 1440,
+        "h": 900,
+        "x": 0,
+        "y": 0,
+        "right": 1440,
+        "bottom": 900
+      },
+      "overflowX": 0,
+      "hasComposer": true,
+      "title": "QA v4.57.0｜只看问答与执行过程切换 · YangCloud",
+      "storage": "focused",
+      "scroll": {
+        "x": 281,
+        "y": 289.296875,
+        "w": 822,
+        "h": 420.6875,
+        "right": 1103,
+        "bottom": 709.984375,
+        "display": "block",
+        "visibility": "visible",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "top": 0,
+        "height": 421,
+        "client": 421,
+        "remaining": 0
+      },
+      "toggle": {
+        "x": 802,
+        "y": 248.296875,
+        "w": 89,
+        "h": 32,
+        "right": 891,
+        "bottom": 280.296875,
+        "display": "flex",
+        "visibility": "visible",
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(27, 73, 51)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(255, 255, 255)",
+        "tag": "BUTTON",
+        "type": "button",
+        "pressed": "true",
+        "label": "只看问答，已开启；关闭后恢复执行摘要、沙箱生命周期与正常结束分隔",
+        "title": "当前只保留提问、回答、实时进度及重要失败／停止提示。点击恢复完整过程。",
+        "text": "只看问答",
+        "disabled": false,
+        "focusVisible": false,
+        "svgAriaHidden": "true"
+      },
+      "toolbar": {
+        "x": 281,
+        "y": 240.296875,
+        "w": 822,
+        "h": 49,
+        "right": 1103,
+        "bottom": 289.296875,
+        "display": "flex",
+        "visibility": "visible",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgb(252, 251, 248)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "clientWidth": 822,
+        "scrollWidth": 822,
+        "buttons": [
+          {
+            "text": "只看问答",
+            "label": "只看问答，已开启；关闭后恢复执行摘要、沙箱生命周期与正常结束分隔",
+            "pressed": "true",
+            "disabled": false,
+            "x": 802,
+            "y": 248.296875,
+            "w": 89,
+            "h": 32,
+            "right": 891,
+            "bottom": 280.296875
+          },
+          {
+            "text": "查找",
+            "label": "打开会话内查找，可查找 2 条消息",
+            "pressed": null,
+            "disabled": false,
+            "x": 901,
+            "y": 248.296875,
+            "w": 65,
+            "h": 32,
+            "right": 966,
+            "bottom": 280.296875
+          },
+          {
+            "text": "问答目录 1",
+            "label": "打开问答目录，已加载 1 项",
+            "pressed": null,
+            "disabled": false,
+            "x": 976,
+            "y": 248.296875,
+            "w": 112,
+            "h": 32,
+            "right": 1088,
+            "bottom": 280.296875
+          }
+        ]
+      },
+      "counts": {
+        "questions": 1,
+        "answers": 1,
+        "activityGroups": 0,
+        "turnEnds": 0,
+        "metrics": 0,
+        "dividers": 0,
+        "errors": 0,
+        "emptyNote": 0,
+        "modalCount": 0,
+        "outlineRows": 0,
+        "findResults": 0,
+        "marks": 0
+      },
+      "firstAnswerLength": 57,
+      "latestAnswer": "文件 reports/交接摘要.md 已经写入，并通过读取确认了标记 FOCUSREADY457，文件共57字节。",
+      "latestAnswerRect": {
+        "x": 340,
+        "y": 506.671875,
+        "w": 742,
+        "h": 47.171875,
+        "right": 1082,
+        "bottom": 553.84375,
+        "display": "block",
+        "visibility": "visible",
+        "color": "rgb(48, 55, 47)",
+        "bg": "rgb(251, 252, 248)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(48, 55, 47)",
+        "text": "文件 reports/交接摘要.md 已经写入，并通过读取确认了标记 FOCUSREADY457，文件共57字节。"
+      },
+      "dialogText": null,
+      "markTexts": [],
+      "active": {
+        "x": 802,
+        "y": 248.296875,
+        "w": 89,
+        "h": 32,
+        "right": 891,
+        "bottom": 280.296875,
+        "display": "flex",
+        "visibility": "visible",
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(27, 73, 51)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(255, 255, 255)",
+        "tag": "BUTTON",
+        "cls": "outline-open conversation-only-toggle",
+        "label": "只看问答，已开启；关闭后恢复执行摘要、沙箱生命周期与正常结束分隔",
+        "role": null,
+        "eventId": null,
+        "focusVisible": false,
+        "outlineSolid": false
+      }
+    },
+    "reloaded": {
+      "viewport": {
+        "w": 1440,
+        "h": 900,
+        "x": 0,
+        "y": 0,
+        "right": 1440,
+        "bottom": 900
+      },
+      "overflowX": 0,
+      "hasComposer": true,
+      "title": "QA v4.57.0｜只看问答与执行过程切换 · YangCloud",
+      "storage": "focused",
+      "scroll": {
+        "x": 281,
+        "y": 289.296875,
+        "w": 822,
+        "h": 420.6875,
+        "right": 1103,
+        "bottom": 709.984375,
+        "display": "block",
+        "visibility": "visible",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "top": 0,
+        "height": 421,
+        "client": 421,
+        "remaining": 0
+      },
+      "toggle": {
+        "x": 802,
+        "y": 248.296875,
+        "w": 89,
+        "h": 32,
+        "right": 891,
+        "bottom": 280.296875,
+        "display": "flex",
+        "visibility": "visible",
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(35, 88, 63)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(255, 255, 255)",
+        "tag": "BUTTON",
+        "type": "button",
+        "pressed": "true",
+        "label": "只看问答，已开启；关闭后恢复执行摘要、沙箱生命周期与正常结束分隔",
+        "title": "当前只保留提问、回答、实时进度及重要失败／停止提示。点击恢复完整过程。",
+        "text": "只看问答",
+        "disabled": false,
+        "focusVisible": false,
+        "svgAriaHidden": "true"
+      },
+      "toolbar": {
+        "x": 281,
+        "y": 240.296875,
+        "w": 822,
+        "h": 49,
+        "right": 1103,
+        "bottom": 289.296875,
+        "display": "flex",
+        "visibility": "visible",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgb(252, 251, 248)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "clientWidth": 822,
+        "scrollWidth": 822,
+        "buttons": [
+          {
+            "text": "只看问答",
+            "label": "只看问答，已开启；关闭后恢复执行摘要、沙箱生命周期与正常结束分隔",
+            "pressed": "true",
+            "disabled": false,
+            "x": 802,
+            "y": 248.296875,
+            "w": 89,
+            "h": 32,
+            "right": 891,
+            "bottom": 280.296875
+          },
+          {
+            "text": "查找",
+            "label": "打开会话内查找，可查找 2 条消息",
+            "pressed": null,
+            "disabled": false,
+            "x": 901,
+            "y": 248.296875,
+            "w": 65,
+            "h": 32,
+            "right": 966,
+            "bottom": 280.296875
+          },
+          {
+            "text": "问答目录 1",
+            "label": "打开问答目录，已加载 1 项",
+            "pressed": null,
+            "disabled": false,
+            "x": 976,
+            "y": 248.296875,
+            "w": 112,
+            "h": 32,
+            "right": 1088,
+            "bottom": 280.296875
+          }
+        ]
+      },
+      "counts": {
+        "questions": 1,
+        "answers": 1,
+        "activityGroups": 0,
+        "turnEnds": 0,
+        "metrics": 0,
+        "dividers": 0,
+        "errors": 0,
+        "emptyNote": 0,
+        "modalCount": 0,
+        "outlineRows": 0,
+        "findResults": 0,
+        "marks": 0
+      },
+      "firstAnswerLength": 57,
+      "latestAnswer": "文件 reports/交接摘要.md 已经写入，并通过读取确认了标记 FOCUSREADY457，文件共57字节。",
+      "latestAnswerRect": {
+        "x": 340,
+        "y": 506.671875,
+        "w": 742,
+        "h": 47.171875,
+        "right": 1082,
+        "bottom": 553.84375,
+        "display": "block",
+        "visibility": "visible",
+        "color": "rgb(48, 55, 47)",
+        "bg": "rgb(251, 252, 248)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(48, 55, 47)",
+        "text": "文件 reports/交接摘要.md 已经写入，并通过读取确认了标记 FOCUSREADY457，文件共57字节。"
+      },
+      "dialogText": null,
+      "markTexts": [],
+      "active": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 1576.3125,
+        "right": 1440,
+        "bottom": 1576.3125,
+        "display": "block",
+        "visibility": "visible",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgb(247, 246, 242)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "tag": "BODY",
+        "cls": "",
+        "label": null,
+        "role": null,
+        "eventId": null,
+        "focusVisible": false,
+        "outlineSolid": false
+      }
+    },
+    "outline": {
+      "viewport": {
+        "w": 1440,
+        "h": 900,
+        "x": 0,
+        "y": 0,
+        "right": 1440,
+        "bottom": 900
+      },
+      "overflowX": 0,
+      "hasComposer": true,
+      "title": "QA v4.57.0｜只看问答与执行过程切换 · YangCloud",
+      "storage": "focused",
+      "scroll": {
+        "x": 281,
+        "y": 289.296875,
+        "w": 822,
+        "h": 420.6875,
+        "right": 1103,
+        "bottom": 709.984375,
+        "display": "block",
+        "visibility": "visible",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "top": 0,
+        "height": 421,
+        "client": 421,
+        "remaining": 0
+      },
+      "toggle": {
+        "x": 802,
+        "y": 248.296875,
+        "w": 89,
+        "h": 32,
+        "right": 891,
+        "bottom": 280.296875,
+        "display": "flex",
+        "visibility": "visible",
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(35, 88, 63)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(255, 255, 255)",
+        "tag": "BUTTON",
+        "type": "button",
+        "pressed": "true",
+        "label": "只看问答，已开启；关闭后恢复执行摘要、沙箱生命周期与正常结束分隔",
+        "title": "当前只保留提问、回答、实时进度及重要失败／停止提示。点击恢复完整过程。",
+        "text": "只看问答",
+        "disabled": false,
+        "focusVisible": false,
+        "svgAriaHidden": "true"
+      },
+      "toolbar": {
+        "x": 281,
+        "y": 240.296875,
+        "w": 822,
+        "h": 49,
+        "right": 1103,
+        "bottom": 289.296875,
+        "display": "flex",
+        "visibility": "visible",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgb(252, 251, 248)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "clientWidth": 822,
+        "scrollWidth": 822,
+        "buttons": [
+          {
+            "text": "只看问答",
+            "label": "只看问答，已开启；关闭后恢复执行摘要、沙箱生命周期与正常结束分隔",
+            "pressed": "true",
+            "disabled": false,
+            "x": 802,
+            "y": 248.296875,
+            "w": 89,
+            "h": 32,
+            "right": 891,
+            "bottom": 280.296875
+          },
+          {
+            "text": "查找",
+            "label": "打开会话内查找，可查找 2 条消息",
+            "pressed": null,
+            "disabled": false,
+            "x": 901,
+            "y": 248.296875,
+            "w": 65,
+            "h": 32,
+            "right": 966,
+            "bottom": 280.296875
+          },
+          {
+            "text": "问答目录 1",
+            "label": "打开问答目录，已加载 1 项",
+            "pressed": null,
+            "disabled": false,
+            "x": 976,
+            "y": 248.296875,
+            "w": 112,
+            "h": 32,
+            "right": 1088,
+            "bottom": 280.296875
+          }
+        ]
+      },
+      "counts": {
+        "questions": 1,
+        "answers": 1,
+        "activityGroups": 0,
+        "turnEnds": 0,
+        "metrics": 0,
+        "dividers": 0,
+        "errors": 0,
+        "emptyNote": 0,
+        "modalCount": 1,
+        "outlineRows": 1,
+        "findResults": 0,
+        "marks": 0
+      },
+      "firstAnswerLength": 57,
+      "latestAnswer": "文件 reports/交接摘要.md 已经写入，并通过读取确认了标记 FOCUSREADY457，文件共57字节。",
+      "latestAnswerRect": {
+        "x": 340,
+        "y": 506.671875,
+        "w": 742,
+        "h": 47.171875,
+        "right": 1082,
+        "bottom": 553.84375,
+        "display": "block",
+        "visibility": "visible",
+        "color": "rgb(48, 55, 47)",
+        "bg": "rgb(251, 252, 248)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(48, 55, 47)",
+        "text": "文件 reports/交接摘要.md 已经写入，并通过读取确认了标记 FOCUSREADY457，文件共57字节。"
+      },
+      "dialogText": "问答目录 按提问顺序定位这段会话中已加载的回答；点选后回到对应消息。 01 问 这是 v4.57.0 的只看问答验收。请严格按顺序使用工具：1）用 Write 创建 reports/交接摘要.md，正文三行：# 交接摘要、状态：已归档、标记：FOCUSREADY457；2）用 Read 读取 reports/交接摘要.md，确认标记；3）用 Bash 执行 wc -c reports/交接摘要.md。完成后只用… 答 文件 reports/交接摘要.md 已经写入，并通过读取确认了标记 FOCUSREADY457，文件共57字节。 目录只显示提问与可读回答，不包含工具、思考、草稿或已隐藏的异常输出。 关闭",
+      "markTexts": [],
+      "active": {
+        "x": 415,
+        "y": 379.765625,
+        "w": 610,
+        "h": 114.5,
+        "right": 1025,
+        "bottom": 494.265625,
+        "display": "grid",
+        "visibility": "visible",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "tag": "BUTTON",
+        "cls": "outline-entry",
+        "label": "定位第 1 轮回答：这是 v4.57.0 的只看问答验收。请严格按顺序使用工具：1）用 Write 创建 reports/交接摘要.md，正文三行：# 交接摘要、状态：已归档、标记：FOCUSREADY457；2）用 Read 读取 reports/交接摘要.md，确认标记；3）用 Bash 执行 wc -c reports/交接摘要.md。完成后只用…",
+        "role": null,
+        "eventId": null,
+        "focusVisible": false,
+        "outlineSolid": false
+      }
+    },
+    "findButton": {
+      "text": "查找",
+      "label": "打开会话内查找，可查找 2 条消息",
+      "pressed": null,
+      "disabled": false,
+      "x": 901,
+      "y": 248.296875,
+      "w": 65,
+      "h": 32,
+      "right": 966,
+      "bottom": 280.296875
+    },
+    "find": {
+      "viewport": {
+        "w": 1440,
+        "h": 900,
+        "x": 0,
+        "y": 0,
+        "right": 1440,
+        "bottom": 900
+      },
+      "overflowX": 0,
+      "hasComposer": true,
+      "title": "QA v4.57.0｜只看问答与执行过程切换 · YangCloud",
+      "storage": "focused",
+      "scroll": {
+        "x": 281,
+        "y": 289.296875,
+        "w": 822,
+        "h": 420.6875,
+        "right": 1103,
+        "bottom": 709.984375,
+        "display": "block",
+        "visibility": "visible",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "top": 0,
+        "height": 421,
+        "client": 421,
+        "remaining": 0
+      },
+      "toggle": {
+        "x": 802,
+        "y": 248.296875,
+        "w": 89,
+        "h": 32,
+        "right": 891,
+        "bottom": 280.296875,
+        "display": "flex",
+        "visibility": "visible",
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(35, 88, 63)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(255, 255, 255)",
+        "tag": "BUTTON",
+        "type": "button",
+        "pressed": "true",
+        "label": "只看问答，已开启；关闭后恢复执行摘要、沙箱生命周期与正常结束分隔",
+        "title": "当前只保留提问、回答、实时进度及重要失败／停止提示。点击恢复完整过程。",
+        "text": "只看问答",
+        "disabled": false,
+        "focusVisible": false,
+        "svgAriaHidden": "true"
+      },
+      "toolbar": {
+        "x": 281,
+        "y": 240.296875,
+        "w": 822,
+        "h": 49,
+        "right": 1103,
+        "bottom": 289.296875,
+        "display": "flex",
+        "visibility": "visible",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgb(252, 251, 248)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "clientWidth": 822,
+        "scrollWidth": 822,
+        "buttons": [
+          {
+            "text": "只看问答",
+            "label": "只看问答，已开启；关闭后恢复执行摘要、沙箱生命周期与正常结束分隔",
+            "pressed": "true",
+            "disabled": false,
+            "x": 802,
+            "y": 248.296875,
+            "w": 89,
+            "h": 32,
+            "right": 891,
+            "bottom": 280.296875
+          },
+          {
+            "text": "查找",
+            "label": "打开会话内查找，可查找 2 条消息",
+            "pressed": null,
+            "disabled": false,
+            "x": 901,
+            "y": 248.296875,
+            "w": 65,
+            "h": 32,
+            "right": 966,
+            "bottom": 280.296875
+          },
+          {
+            "text": "问答目录 1",
+            "label": "打开问答目录，已加载 1 项",
+            "pressed": null,
+            "disabled": false,
+            "x": 976,
+            "y": 248.296875,
+            "w": 112,
+            "h": 32,
+            "right": 1088,
+            "bottom": 280.296875
+          }
+        ]
+      },
+      "counts": {
+        "questions": 1,
+        "answers": 1,
+        "activityGroups": 0,
+        "turnEnds": 0,
+        "metrics": 0,
+        "dividers": 0,
+        "errors": 0,
+        "emptyNote": 0,
+        "modalCount": 1,
+        "outlineRows": 0,
+        "findResults": 2,
+        "marks": 2
+      },
+      "firstAnswerLength": 57,
+      "latestAnswer": "文件 reports/交接摘要.md 已经写入，并通过读取确认了标记 FOCUSREADY457，文件共57字节。",
+      "latestAnswerRect": {
+        "x": 340,
+        "y": 506.671875,
+        "w": 742,
+        "h": 47.171875,
+        "right": 1082,
+        "bottom": 553.84375,
+        "display": "block",
+        "visibility": "visible",
+        "color": "rgb(48, 55, 47)",
+        "bg": "rgb(251, 252, 248)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(48, 55, 47)",
+        "text": "文件 reports/交接摘要.md 已经写入，并通过读取确认了标记 FOCUSREADY457，文件共57字节。"
+      },
+      "dialogText": "查找对话 在当前已加载的提问与可读回答中查找字面文字，再回到对应消息。 只查已加载的规范文字提问与可读回答；不搜工具、思考、未发送草稿、隐藏的异常输出或更早的未加载历史。不区分英文字母大小写，按字面文字匹配。 找到 2 处文字匹配，来自 2 条消息。 提问 1 条 定位 …创建 reports/交接摘要.md，正文三行：# 交接摘要、状态：已归档、标记：FOCUSREADY457；2）用 Read 读取 reports/交接摘要.md，确认标记；3）用 Bash… 回答 1 条 定位 文件 reports/交接摘要.md 已经写入，并通过读取确认了标记 FOCUSREADY457，文件共57字节。 关闭",
+      "markTexts": [
+        "FOCUSREADY457",
+        "FOCUSREADY457"
+      ],
+      "active": {
+        "x": 435,
+        "y": 300.9375,
+        "w": 594,
+        "h": 41.6875,
+        "right": 1029,
+        "bottom": 342.625,
+        "display": "block",
+        "visibility": "visible",
+        "color": "rgb(27, 42, 33)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(27, 42, 33)",
+        "tag": "INPUT",
+        "cls": "",
+        "label": "查找已加载的提问与回答",
+        "role": null,
+        "eventId": null,
+        "focusVisible": true,
+        "outlineSolid": false
+      }
+    },
+    "findResultTarget": {
+      "x": 400,
+      "y": 535.640625,
+      "w": 640,
+      "h": 69.015625,
+      "right": 1040,
+      "bottom": 604.65625,
+      "label": "定位回答 1 条：文件 reports/交接摘要.md 已经写入，并通过读取确认了标记 FOCUSREADY457，文件共57字节。"
+    },
+    "jumped": {
+      "viewport": {
+        "w": 1440,
+        "h": 900,
+        "x": 0,
+        "y": 0,
+        "right": 1440,
+        "bottom": 900
+      },
+      "overflowX": 0,
+      "hasComposer": true,
+      "title": "QA v4.57.0｜只看问答与执行过程切换 · YangCloud",
+      "storage": "focused",
+      "scroll": {
+        "x": 281,
+        "y": 289.296875,
+        "w": 822,
+        "h": 420.6875,
+        "right": 1103,
+        "bottom": 709.984375,
+        "display": "block",
+        "visibility": "visible",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "top": 0,
+        "height": 421,
+        "client": 421,
+        "remaining": 0
+      },
+      "toggle": {
+        "x": 802,
+        "y": 248.296875,
+        "w": 89,
+        "h": 32,
+        "right": 891,
+        "bottom": 280.296875,
+        "display": "flex",
+        "visibility": "visible",
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(35, 88, 63)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(255, 255, 255)",
+        "tag": "BUTTON",
+        "type": "button",
+        "pressed": "true",
+        "label": "只看问答，已开启；关闭后恢复执行摘要、沙箱生命周期与正常结束分隔",
+        "title": "当前只保留提问、回答、实时进度及重要失败／停止提示。点击恢复完整过程。",
+        "text": "只看问答",
+        "disabled": false,
+        "focusVisible": false,
+        "svgAriaHidden": "true"
+      },
+      "toolbar": {
+        "x": 281,
+        "y": 240.296875,
+        "w": 822,
+        "h": 49,
+        "right": 1103,
+        "bottom": 289.296875,
+        "display": "flex",
+        "visibility": "visible",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgb(252, 251, 248)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "clientWidth": 822,
+        "scrollWidth": 822,
+        "buttons": [
+          {
+            "text": "只看问答",
+            "label": "只看问答，已开启；关闭后恢复执行摘要、沙箱生命周期与正常结束分隔",
+            "pressed": "true",
+            "disabled": false,
+            "x": 802,
+            "y": 248.296875,
+            "w": 89,
+            "h": 32,
+            "right": 891,
+            "bottom": 280.296875
+          },
+          {
+            "text": "查找",
+            "label": "打开会话内查找，可查找 2 条消息",
+            "pressed": null,
+            "disabled": false,
+            "x": 901,
+            "y": 248.296875,
+            "w": 65,
+            "h": 32,
+            "right": 966,
+            "bottom": 280.296875
+          },
+          {
+            "text": "问答目录 1",
+            "label": "打开问答目录，已加载 1 项",
+            "pressed": null,
+            "disabled": false,
+            "x": 976,
+            "y": 248.296875,
+            "w": 112,
+            "h": 32,
+            "right": 1088,
+            "bottom": 280.296875
+          }
+        ]
+      },
+      "counts": {
+        "questions": 1,
+        "answers": 1,
+        "activityGroups": 0,
+        "turnEnds": 0,
+        "metrics": 0,
+        "dividers": 0,
+        "errors": 0,
+        "emptyNote": 0,
+        "modalCount": 0,
+        "outlineRows": 0,
+        "findResults": 0,
+        "marks": 0
+      },
+      "firstAnswerLength": 57,
+      "latestAnswer": "文件 reports/交接摘要.md 已经写入，并通过读取确认了标记 FOCUSREADY457，文件共57字节。",
+      "latestAnswerRect": {
+        "x": 340,
+        "y": 506.671875,
+        "w": 742,
+        "h": 47.171875,
+        "right": 1082,
+        "bottom": 553.84375,
+        "display": "block",
+        "visibility": "visible",
+        "color": "rgb(48, 55, 47)",
+        "bg": "rgb(251, 252, 248)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(48, 55, 47)",
+        "text": "文件 reports/交接摘要.md 已经写入，并通过读取确认了标记 FOCUSREADY457，文件共57字节。"
+      },
+      "dialogText": null,
+      "markTexts": [],
+      "active": {
+        "x": 302,
+        "y": 479.671875,
+        "w": 780,
+        "h": 112.171875,
+        "right": 1082,
+        "bottom": 591.84375,
+        "display": "flex",
+        "visibility": "visible",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "tag": "DIV",
+        "cls": "chat-msg chat-msg-agent",
+        "label": null,
+        "role": null,
+        "eventId": "evt_a9337576e71c5e666de74b119545e91f",
+        "focusVisible": false,
+        "outlineSolid": false
+      }
+    },
+    "restored": {
+      "viewport": {
+        "w": 1440,
+        "h": 900,
+        "x": 0,
+        "y": 0,
+        "right": 1440,
+        "bottom": 900
+      },
+      "overflowX": 0,
+      "hasComposer": true,
+      "title": "QA v4.57.0｜只看问答与执行过程切换 · YangCloud",
+      "storage": "full",
+      "scroll": {
+        "x": 281,
+        "y": 289.296875,
+        "w": 822,
+        "h": 420.6875,
+        "right": 1103,
+        "bottom": 709.984375,
+        "display": "block",
+        "visibility": "visible",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "top": 0,
+        "height": 449,
+        "client": 421,
+        "remaining": 28
+      },
+      "toggle": {
+        "x": 802,
+        "y": 248.296875,
+        "w": 89,
+        "h": 32,
+        "right": 891,
+        "bottom": 280.296875,
+        "display": "flex",
+        "visibility": "visible",
+        "color": "rgb(23, 61, 42)",
+        "bg": "rgb(238, 245, 239)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 61, 42)",
+        "tag": "BUTTON",
+        "type": "button",
+        "pressed": "false",
+        "label": "只看问答，未开启；开启后隐藏执行摘要、沙箱生命周期与正常结束分隔",
+        "title": "隐藏工具执行摘要、沙箱生命周期与正常结束分隔，只看提问和回答；失败、中断与异常停止仍保留。",
+        "text": "只看问答",
+        "disabled": false,
+        "focusVisible": false,
+        "svgAriaHidden": "true"
+      },
+      "toolbar": {
+        "x": 281,
+        "y": 240.296875,
+        "w": 822,
+        "h": 49,
+        "right": 1103,
+        "bottom": 289.296875,
+        "display": "flex",
+        "visibility": "visible",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgb(252, 251, 248)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "clientWidth": 822,
+        "scrollWidth": 822,
+        "buttons": [
+          {
+            "text": "只看问答",
+            "label": "只看问答，未开启；开启后隐藏执行摘要、沙箱生命周期与正常结束分隔",
+            "pressed": "false",
+            "disabled": false,
+            "x": 802,
+            "y": 248.296875,
+            "w": 89,
+            "h": 32,
+            "right": 891,
+            "bottom": 280.296875
+          },
+          {
+            "text": "查找",
+            "label": "打开会话内查找，可查找 2 条消息",
+            "pressed": null,
+            "disabled": false,
+            "x": 901,
+            "y": 248.296875,
+            "w": 65,
+            "h": 32,
+            "right": 966,
+            "bottom": 280.296875
+          },
+          {
+            "text": "问答目录 1",
+            "label": "打开问答目录，已加载 1 项",
+            "pressed": null,
+            "disabled": false,
+            "x": 976,
+            "y": 248.296875,
+            "w": 112,
+            "h": 32,
+            "right": 1088,
+            "bottom": 280.296875
+          }
+        ]
+      },
+      "counts": {
+        "questions": 1,
+        "answers": 1,
+        "activityGroups": 1,
+        "turnEnds": 1,
+        "metrics": 1,
+        "dividers": 1,
+        "errors": 0,
+        "emptyNote": 0,
+        "modalCount": 0,
+        "outlineRows": 0,
+        "findResults": 0,
+        "marks": 0
+      },
+      "firstAnswerLength": 57,
+      "latestAnswer": "文件 reports/交接摘要.md 已经写入，并通过读取确认了标记 FOCUSREADY457，文件共57字节。",
+      "latestAnswerRect": {
+        "x": 340,
+        "y": 582.328125,
+        "w": 742,
+        "h": 47.171875,
+        "right": 1082,
+        "bottom": 629.5,
+        "display": "block",
+        "visibility": "visible",
+        "color": "rgb(48, 55, 47)",
+        "bg": "rgb(251, 252, 248)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(48, 55, 47)",
+        "text": "文件 reports/交接摘要.md 已经写入，并通过读取确认了标记 FOCUSREADY457，文件共57字节。"
+      },
+      "dialogText": null,
+      "markTexts": [],
+      "active": {
+        "x": 802,
+        "y": 248.296875,
+        "w": 89,
+        "h": 32,
+        "right": 891,
+        "bottom": 280.296875,
+        "display": "flex",
+        "visibility": "visible",
+        "color": "rgb(23, 61, 42)",
+        "bg": "rgb(238, 245, 239)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 61, 42)",
+        "tag": "BUTTON",
+        "cls": "outline-open conversation-only-toggle",
+        "label": "只看问答，未开启；开启后隐藏执行摘要、沙箱生命周期与正常结束分隔",
+        "role": null,
+        "eventId": null,
+        "focusVisible": false,
+        "outlineSolid": false
+      }
+    },
+    "passed": 19,
+    "total": 19,
+    "failed": []
+  },
+  "mobile": {
+    "tag": "v4.57-focus-mobile",
+    "mode": "mobile",
+    "version": "4.57.0",
+    "recordedAt": "2026-12-22T21:33:54.244Z",
+    "endedAt": "2026-12-22T21:33:58.564Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "fixture": {
+      "agent": "agent_d9fa20214f3bc0732794b335",
+      "session": "sess_b1a6e8a05e71c7aaface78ed",
+      "title": "QA v4.57.0｜只看问答与执行过程切换",
+      "model": "opencode-go:deepseek-v4.1-flash",
+      "response_mode": "execute"
+    },
+    "checks": [
+      {
+        "name": "hardened production serves v4.57.0 healthy and ready",
+        "pass": true,
+        "detail": {
+          "version": "4.57.0",
+          "status": "ok",
+          "ready": "ready",
+          "remote": {
+            "registration": "closed",
+            "registration_enabled": false,
+            "secure_cookies": true,
+            "hsts": true,
+            "valid": true
+          }
+        }
+      },
+      {
+        "name": "fresh browser starts in full view with native unpressed toggle and routine process rows visible",
+        "pass": true,
+        "detail": {
+          "toggle": {
+            "x": 30,
+            "y": 501.359375,
+            "w": 93,
+            "h": 44,
+            "right": 123,
+            "bottom": 545.359375,
+            "display": "flex",
+            "visibility": "visible",
+            "color": "rgb(31, 78, 55)",
+            "bg": "rgb(255, 255, 255)",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(31, 78, 55)",
+            "tag": "BUTTON",
+            "type": "button",
+            "pressed": "false",
+            "label": "只看问答，未开启；开启后隐藏执行摘要、沙箱生命周期与正常结束分隔",
+            "title": "隐藏工具执行摘要、沙箱生命周期与正常结束分隔，只看提问和回答；失败、中断与异常停止仍保留。",
+            "text": "只看问答",
+            "disabled": false,
+            "focusVisible": false,
+            "svgAriaHidden": "true"
+          },
+          "counts": {
+            "questions": 1,
+            "answers": 1,
+            "activityGroups": 1,
+            "turnEnds": 1,
+            "metrics": 1,
+            "dividers": 1,
+            "errors": 0,
+            "emptyNote": 0,
+            "modalCount": 0,
+            "outlineRows": 0,
+            "findResults": 0,
+            "marks": 0
+          },
+          "storage": "full",
+          "overflowX": 0
+        }
+      },
+      {
+        "name": "toggle is visible inside viewport and toolbar has no horizontal overflow or overlap; touch target size matches viewport",
+        "pass": true,
+        "detail": {
+          "toggle": {
+            "x": 30,
+            "y": 501.359375,
+            "w": 93,
+            "h": 44,
+            "right": 123,
+            "bottom": 545.359375,
+            "display": "flex",
+            "visibility": "visible",
+            "color": "rgb(31, 78, 55)",
+            "bg": "rgb(255, 255, 255)",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(31, 78, 55)",
+            "tag": "BUTTON",
+            "type": "button",
+            "pressed": "false",
+            "label": "只看问答，未开启；开启后隐藏执行摘要、沙箱生命周期与正常结束分隔",
+            "title": "隐藏工具执行摘要、沙箱生命周期与正常结束分隔，只看提问和回答；失败、中断与异常停止仍保留。",
+            "text": "只看问答",
+            "disabled": false,
+            "focusVisible": false,
+            "svgAriaHidden": "true"
+          },
+          "toolbar": {
+            "x": 15,
+            "y": 463.671875,
+            "w": 360,
+            "h": 90.6875,
+            "right": 375,
+            "bottom": 554.359375,
+            "display": "flex",
+            "visibility": "visible",
+            "color": "rgb(23, 25, 24)",
+            "bg": "rgb(252, 251, 248)",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(23, 25, 24)",
+            "clientWidth": 360,
+            "scrollWidth": 360,
+            "buttons": [
+              {
+                "text": "只看问答",
+                "label": "只看问答，未开启；开启后隐藏执行摘要、沙箱生命周期与正常结束分隔",
+                "pressed": "false",
+                "disabled": false,
+                "x": 30,
+                "y": 501.359375,
+                "w": 93,
+                "h": 44,
+                "right": 123,
+                "bottom": 545.359375
+              },
+              {
+                "text": "查找",
+                "label": "打开会话内查找，可查找 2 条消息",
+                "pressed": null,
+                "disabled": false,
+                "x": 132,
+                "y": 501.359375,
+                "w": 69,
+                "h": 44,
+                "right": 201,
+                "bottom": 545.359375
+              },
+              {
+                "text": "问答目录 1",
+                "label": "打开问答目录，已加载 1 项",
+                "pressed": null,
+                "disabled": false,
+                "x": 210,
+                "y": 501.359375,
+                "w": 116,
+                "h": 44,
+                "right": 326,
+                "bottom": 545.359375
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "axe full-initial has zero confirmed violations",
+        "pass": true,
+        "detail": {
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 15
+            }
+          ],
+          "passes": 41
+        }
+      },
+      {
+        "name": "toggle changes to pressed true, persists focused in browser storage and shows the high-contrast active state",
+        "pass": true,
+        "detail": {
+          "pressed": "true",
+          "storage": "focused",
+          "bg": "rgb(27, 73, 51)",
+          "color": "rgb(255, 255, 255)",
+          "label": "只看问答，已开启；关闭后恢复执行摘要、沙箱生命周期与正常结束分隔",
+          "text": "只看问答"
+        }
+      },
+      {
+        "name": "focused view removes only routine process rows and leaves every canonical question and readable answer mounted",
+        "pass": true,
+        "detail": {
+          "before": {
+            "questions": 1,
+            "answers": 1,
+            "activityGroups": 1,
+            "turnEnds": 1,
+            "metrics": 1,
+            "dividers": 1,
+            "errors": 0,
+            "emptyNote": 0,
+            "modalCount": 0,
+            "outlineRows": 0,
+            "findResults": 0,
+            "marks": 0
+          },
+          "after": {
+            "questions": 1,
+            "answers": 1,
+            "activityGroups": 0,
+            "turnEnds": 0,
+            "metrics": 0,
+            "dividers": 0,
+            "errors": 0,
+            "emptyNote": 0,
+            "modalCount": 0,
+            "outlineRows": 0,
+            "findResults": 0,
+            "marks": 0
+          },
+          "latestAnswer": "文件 reports/交接摘要.md 已经写入，并通过读取确认了标记 FOCUSREADY457，文件共57字节。"
+        }
+      },
+      {
+        "name": "focus toggle keeps transcript at latest readable answer without detached jump control or outer overflow",
+        "pass": true,
+        "detail": {
+          "remaining": 0,
+          "overflowX": 0,
+          "latestAnswerRect": {
+            "x": 65,
+            "y": 628.296875,
+            "w": 298,
+            "h": 93.515625,
+            "right": 363,
+            "bottom": 721.8125,
+            "display": "block",
+            "visibility": "visible",
+            "color": "rgb(48, 55, 47)",
+            "bg": "rgb(251, 252, 248)",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(48, 55, 47)",
+            "text": "文件 reports/交接摘要.md 已经写入，并通过读取确认了标记 FOCUSREADY457，文件共57字节。"
+          }
+        }
+      },
+      {
+        "name": "axe focused has zero confirmed violations",
+        "pass": true,
+        "detail": {
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 4
+            }
+          ],
+          "passes": 40
+        }
+      },
+      {
+        "name": "reload reconstructs the same focused preference and projection from canonical events",
+        "pass": true,
+        "detail": {
+          "pressed": "true",
+          "storage": "focused",
+          "counts": {
+            "questions": 1,
+            "answers": 1,
+            "activityGroups": 0,
+            "turnEnds": 0,
+            "metrics": 0,
+            "dividers": 0,
+            "errors": 0,
+            "emptyNote": 0,
+            "modalCount": 0,
+            "outlineRows": 0,
+            "findResults": 0,
+            "marks": 0
+          },
+          "remaining": 0
+        }
+      },
+      {
+        "name": "axe focused-reloaded has zero confirmed violations",
+        "pass": true,
+        "detail": {
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 4
+            }
+          ],
+          "passes": 40
+        }
+      },
+      {
+        "name": "turning the view off restores all full transcript rows and persists full without changing conversation content",
+        "pass": true,
+        "detail": {
+          "pressed": "false",
+          "storage": "full",
+          "before": {
+            "questions": 1,
+            "answers": 1,
+            "activityGroups": 1,
+            "turnEnds": 1,
+            "metrics": 1,
+            "dividers": 1,
+            "errors": 0,
+            "emptyNote": 0,
+            "modalCount": 0,
+            "outlineRows": 0,
+            "findResults": 0,
+            "marks": 0
+          },
+          "restored": {
+            "questions": 1,
+            "answers": 1,
+            "activityGroups": 1,
+            "turnEnds": 1,
+            "metrics": 1,
+            "dividers": 1,
+            "errors": 0,
+            "emptyNote": 0,
+            "modalCount": 0,
+            "outlineRows": 0,
+            "findResults": 0,
+            "marks": 0
+          }
+        }
+      },
+      {
+        "name": "axe full-restored has zero confirmed violations",
+        "pass": true,
+        "detail": {
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 15
+            }
+          ],
+          "passes": 41
+        }
+      },
+      {
+        "name": "focus toggling and navigation made no server mutation or model call and browser logs stayed clean",
+        "pass": true,
+        "detail": {
+          "requests": [],
+          "errors": {
+            "console": [],
+            "runtime": [],
+            "log": [],
+            "responses": []
+          }
+        }
+      }
+    ],
+    "requests": [],
+    "errors": {
+      "console": [],
+      "runtime": [],
+      "log": [],
+      "responses": []
+    },
+    "shots": [
+      {
+        "name": "01-full-initial",
+        "file": "v457-mobile-01-full-initial.png",
+        "bytes": 77929
+      },
+      {
+        "name": "02-focused",
+        "file": "v457-mobile-02-focused.png",
+        "bytes": 78682
+      },
+      {
+        "name": "03-focused-reloaded",
+        "file": "v457-mobile-03-focused-reloaded.png",
+        "bytes": 78714
+      },
+      {
+        "name": "07-full-restored",
+        "file": "v457-mobile-07-full-restored.png",
+        "bytes": 86767
+      }
+    ],
+    "axe": {
+      "full-initial": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 15
+          }
+        ],
+        "passes": 41
+      },
+      "focused": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 4
+          }
+        ],
+        "passes": 40
+      },
+      "focused-reloaded": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 4
+          }
+        ],
+        "passes": 40
+      },
+      "full-restored": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 15
+          }
+        ],
+        "passes": 41
+      }
+    },
+    "chrome": "Chrome/159.0.8154.110",
+    "health": {
+      "version": "4.57.0",
+      "status": "ok",
+      "ready": "ready",
+      "remote": {
+        "registration": "closed",
+        "registration_enabled": false,
+        "secure_cookies": true,
+        "hsts": true,
+        "valid": true
+      }
+    },
+    "initial": {
+      "viewport": {
+        "w": 390,
+        "h": 844,
+        "x": 0,
+        "y": 0,
+        "right": 390,
+        "bottom": 844
+      },
+      "overflowX": 0,
+      "hasComposer": true,
+      "title": "QA v4.57.0｜只看问答与执行过程切换 · YangCloud",
+      "storage": "full",
+      "scroll": {
+        "x": 15,
+        "y": 554.359375,
+        "w": 360,
+        "h": 250.265625,
+        "right": 375,
+        "bottom": 804.625,
+        "display": "block",
+        "visibility": "visible",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "top": 420,
+        "height": 670,
+        "client": 250,
+        "remaining": 0
+      },
+      "toggle": {
+        "x": 30,
+        "y": 501.359375,
+        "w": 93,
+        "h": 44,
+        "right": 123,
+        "bottom": 545.359375,
+        "display": "flex",
+        "visibility": "visible",
+        "color": "rgb(31, 78, 55)",
+        "bg": "rgb(255, 255, 255)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(31, 78, 55)",
+        "tag": "BUTTON",
+        "type": "button",
+        "pressed": "false",
+        "label": "只看问答，未开启；开启后隐藏执行摘要、沙箱生命周期与正常结束分隔",
+        "title": "隐藏工具执行摘要、沙箱生命周期与正常结束分隔，只看提问和回答；失败、中断与异常停止仍保留。",
+        "text": "只看问答",
+        "disabled": false,
+        "focusVisible": false,
+        "svgAriaHidden": "true"
+      },
+      "toolbar": {
+        "x": 15,
+        "y": 463.671875,
+        "w": 360,
+        "h": 90.6875,
+        "right": 375,
+        "bottom": 554.359375,
+        "display": "flex",
+        "visibility": "visible",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgb(252, 251, 248)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "clientWidth": 360,
+        "scrollWidth": 360,
+        "buttons": [
+          {
+            "text": "只看问答",
+            "label": "只看问答，未开启；开启后隐藏执行摘要、沙箱生命周期与正常结束分隔",
+            "pressed": "false",
+            "disabled": false,
+            "x": 30,
+            "y": 501.359375,
+            "w": 93,
+            "h": 44,
+            "right": 123,
+            "bottom": 545.359375
+          },
+          {
+            "text": "查找",
+            "label": "打开会话内查找，可查找 2 条消息",
+            "pressed": null,
+            "disabled": false,
+            "x": 132,
+            "y": 501.359375,
+            "w": 69,
+            "h": 44,
+            "right": 201,
+            "bottom": 545.359375
+          },
+          {
+            "text": "问答目录 1",
+            "label": "打开问答目录，已加载 1 项",
+            "pressed": null,
+            "disabled": false,
+            "x": 210,
+            "y": 501.359375,
+            "w": 116,
+            "h": 44,
+            "right": 326,
+            "bottom": 545.359375
+          }
+        ]
+      },
+      "counts": {
+        "questions": 1,
+        "answers": 1,
+        "activityGroups": 1,
+        "turnEnds": 1,
+        "metrics": 1,
+        "dividers": 1,
+        "errors": 0,
+        "emptyNote": 0,
+        "modalCount": 0,
+        "outlineRows": 0,
+        "findResults": 0,
+        "marks": 0
+      },
+      "firstAnswerLength": 57,
+      "latestAnswer": "文件 reports/交接摘要.md 已经写入，并通过读取确认了标记 FOCUSREADY457，文件共57字节。",
+      "latestAnswerRect": {
+        "x": 65,
+        "y": 571.46875,
+        "w": 298,
+        "h": 93.515625,
+        "right": 363,
+        "bottom": 664.984375,
+        "display": "block",
+        "visibility": "visible",
+        "color": "rgb(48, 55, 47)",
+        "bg": "rgb(251, 252, 248)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(48, 55, 47)",
+        "text": "文件 reports/交接摘要.md 已经写入，并通过读取确认了标记 FOCUSREADY457，文件共57字节。"
+      },
+      "dialogText": null,
+      "markTexts": [],
+      "active": {
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 2360.421875,
+        "right": 390,
+        "bottom": 2360.421875,
+        "display": "block",
+        "visibility": "visible",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgb(247, 246, 242)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "tag": "BODY",
+        "cls": "",
+        "label": null,
+        "role": null,
+        "eventId": null,
+        "focusVisible": false,
+        "outlineSolid": false
+      }
+    },
+    "focused": {
+      "viewport": {
+        "w": 390,
+        "h": 844,
+        "x": 0,
+        "y": 0,
+        "right": 390,
+        "bottom": 844
+      },
+      "overflowX": 0,
+      "hasComposer": true,
+      "title": "QA v4.57.0｜只看问答与执行过程切换 · YangCloud",
+      "storage": "focused",
+      "scroll": {
+        "x": 15,
+        "y": 554.359375,
+        "w": 360,
+        "h": 250.265625,
+        "right": 375,
+        "bottom": 804.625,
+        "display": "block",
+        "visibility": "visible",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "top": 291,
+        "height": 541,
+        "client": 250,
+        "remaining": 0
+      },
+      "toggle": {
+        "x": 30,
+        "y": 501.359375,
+        "w": 93,
+        "h": 44,
+        "right": 123,
+        "bottom": 545.359375,
+        "display": "flex",
+        "visibility": "visible",
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(27, 73, 51)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(255, 255, 255)",
+        "tag": "BUTTON",
+        "type": "button",
+        "pressed": "true",
+        "label": "只看问答，已开启；关闭后恢复执行摘要、沙箱生命周期与正常结束分隔",
+        "title": "当前只保留提问、回答、实时进度及重要失败／停止提示。点击恢复完整过程。",
+        "text": "只看问答",
+        "disabled": false,
+        "focusVisible": false,
+        "svgAriaHidden": "true"
+      },
+      "toolbar": {
+        "x": 15,
+        "y": 463.671875,
+        "w": 360,
+        "h": 90.6875,
+        "right": 375,
+        "bottom": 554.359375,
+        "display": "flex",
+        "visibility": "visible",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgb(252, 251, 248)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "clientWidth": 360,
+        "scrollWidth": 360,
+        "buttons": [
+          {
+            "text": "只看问答",
+            "label": "只看问答，已开启；关闭后恢复执行摘要、沙箱生命周期与正常结束分隔",
+            "pressed": "true",
+            "disabled": false,
+            "x": 30,
+            "y": 501.359375,
+            "w": 93,
+            "h": 44,
+            "right": 123,
+            "bottom": 545.359375
+          },
+          {
+            "text": "查找",
+            "label": "打开会话内查找，可查找 2 条消息",
+            "pressed": null,
+            "disabled": false,
+            "x": 132,
+            "y": 501.359375,
+            "w": 69,
+            "h": 44,
+            "right": 201,
+            "bottom": 545.359375
+          },
+          {
+            "text": "问答目录 1",
+            "label": "打开问答目录，已加载 1 项",
+            "pressed": null,
+            "disabled": false,
+            "x": 210,
+            "y": 501.359375,
+            "w": 116,
+            "h": 44,
+            "right": 326,
+            "bottom": 545.359375
+          }
+        ]
+      },
+      "counts": {
+        "questions": 1,
+        "answers": 1,
+        "activityGroups": 0,
+        "turnEnds": 0,
+        "metrics": 0,
+        "dividers": 0,
+        "errors": 0,
+        "emptyNote": 0,
+        "modalCount": 0,
+        "outlineRows": 0,
+        "findResults": 0,
+        "marks": 0
+      },
+      "firstAnswerLength": 57,
+      "latestAnswer": "文件 reports/交接摘要.md 已经写入，并通过读取确认了标记 FOCUSREADY457，文件共57字节。",
+      "latestAnswerRect": {
+        "x": 65,
+        "y": 628.296875,
+        "w": 298,
+        "h": 93.515625,
+        "right": 363,
+        "bottom": 721.8125,
+        "display": "block",
+        "visibility": "visible",
+        "color": "rgb(48, 55, 47)",
+        "bg": "rgb(251, 252, 248)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(48, 55, 47)",
+        "text": "文件 reports/交接摘要.md 已经写入，并通过读取确认了标记 FOCUSREADY457，文件共57字节。"
+      },
+      "dialogText": null,
+      "markTexts": [],
+      "active": {
+        "x": 30,
+        "y": 501.359375,
+        "w": 93,
+        "h": 44,
+        "right": 123,
+        "bottom": 545.359375,
+        "display": "flex",
+        "visibility": "visible",
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(27, 73, 51)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(255, 255, 255)",
+        "tag": "BUTTON",
+        "cls": "outline-open conversation-only-toggle",
+        "label": "只看问答，已开启；关闭后恢复执行摘要、沙箱生命周期与正常结束分隔",
+        "role": null,
+        "eventId": null,
+        "focusVisible": false,
+        "outlineSolid": false
+      }
+    },
+    "reloaded": {
+      "viewport": {
+        "w": 390,
+        "h": 844,
+        "x": 0,
+        "y": 0,
+        "right": 390,
+        "bottom": 844
+      },
+      "overflowX": 0,
+      "hasComposer": true,
+      "title": "QA v4.57.0｜只看问答与执行过程切换 · YangCloud",
+      "storage": "focused",
+      "scroll": {
+        "x": 15,
+        "y": 554.359375,
+        "w": 360,
+        "h": 250.265625,
+        "right": 375,
+        "bottom": 804.625,
+        "display": "block",
+        "visibility": "visible",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "top": 291,
+        "height": 541,
+        "client": 250,
+        "remaining": 0
+      },
+      "toggle": {
+        "x": 30,
+        "y": 501.359375,
+        "w": 93,
+        "h": 44,
+        "right": 123,
+        "bottom": 545.359375,
+        "display": "flex",
+        "visibility": "visible",
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(35, 88, 63)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(255, 255, 255)",
+        "tag": "BUTTON",
+        "type": "button",
+        "pressed": "true",
+        "label": "只看问答，已开启；关闭后恢复执行摘要、沙箱生命周期与正常结束分隔",
+        "title": "当前只保留提问、回答、实时进度及重要失败／停止提示。点击恢复完整过程。",
+        "text": "只看问答",
+        "disabled": false,
+        "focusVisible": false,
+        "svgAriaHidden": "true"
+      },
+      "toolbar": {
+        "x": 15,
+        "y": 463.671875,
+        "w": 360,
+        "h": 90.6875,
+        "right": 375,
+        "bottom": 554.359375,
+        "display": "flex",
+        "visibility": "visible",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgb(252, 251, 248)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "clientWidth": 360,
+        "scrollWidth": 360,
+        "buttons": [
+          {
+            "text": "只看问答",
+            "label": "只看问答，已开启；关闭后恢复执行摘要、沙箱生命周期与正常结束分隔",
+            "pressed": "true",
+            "disabled": false,
+            "x": 30,
+            "y": 501.359375,
+            "w": 93,
+            "h": 44,
+            "right": 123,
+            "bottom": 545.359375
+          },
+          {
+            "text": "查找",
+            "label": "打开会话内查找，可查找 2 条消息",
+            "pressed": null,
+            "disabled": false,
+            "x": 132,
+            "y": 501.359375,
+            "w": 69,
+            "h": 44,
+            "right": 201,
+            "bottom": 545.359375
+          },
+          {
+            "text": "问答目录 1",
+            "label": "打开问答目录，已加载 1 项",
+            "pressed": null,
+            "disabled": false,
+            "x": 210,
+            "y": 501.359375,
+            "w": 116,
+            "h": 44,
+            "right": 326,
+            "bottom": 545.359375
+          }
+        ]
+      },
+      "counts": {
+        "questions": 1,
+        "answers": 1,
+        "activityGroups": 0,
+        "turnEnds": 0,
+        "metrics": 0,
+        "dividers": 0,
+        "errors": 0,
+        "emptyNote": 0,
+        "modalCount": 0,
+        "outlineRows": 0,
+        "findResults": 0,
+        "marks": 0
+      },
+      "firstAnswerLength": 57,
+      "latestAnswer": "文件 reports/交接摘要.md 已经写入，并通过读取确认了标记 FOCUSREADY457，文件共57字节。",
+      "latestAnswerRect": {
+        "x": 65,
+        "y": 628.296875,
+        "w": 298,
+        "h": 93.515625,
+        "right": 363,
+        "bottom": 721.8125,
+        "display": "block",
+        "visibility": "visible",
+        "color": "rgb(48, 55, 47)",
+        "bg": "rgb(251, 252, 248)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(48, 55, 47)",
+        "text": "文件 reports/交接摘要.md 已经写入，并通过读取确认了标记 FOCUSREADY457，文件共57字节。"
+      },
+      "dialogText": null,
+      "markTexts": [],
+      "active": {
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 2360.421875,
+        "right": 390,
+        "bottom": 2360.421875,
+        "display": "block",
+        "visibility": "visible",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgb(247, 246, 242)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "tag": "BODY",
+        "cls": "",
+        "label": null,
+        "role": null,
+        "eventId": null,
+        "focusVisible": false,
+        "outlineSolid": false
+      }
+    },
+    "restored": {
+      "viewport": {
+        "w": 390,
+        "h": 844,
+        "x": 0,
+        "y": 0,
+        "right": 390,
+        "bottom": 844
+      },
+      "overflowX": 0,
+      "hasComposer": true,
+      "title": "QA v4.57.0｜只看问答与执行过程切换 · YangCloud",
+      "storage": "full",
+      "scroll": {
+        "x": 15,
+        "y": 554.359375,
+        "w": 360,
+        "h": 250.265625,
+        "right": 375,
+        "bottom": 804.625,
+        "display": "block",
+        "visibility": "visible",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "top": 291,
+        "height": 670,
+        "client": 250,
+        "remaining": 129
+      },
+      "toggle": {
+        "x": 30,
+        "y": 501.359375,
+        "w": 93,
+        "h": 44,
+        "right": 123,
+        "bottom": 545.359375,
+        "display": "flex",
+        "visibility": "visible",
+        "color": "rgb(23, 61, 42)",
+        "bg": "rgb(238, 245, 239)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 61, 42)",
+        "tag": "BUTTON",
+        "type": "button",
+        "pressed": "false",
+        "label": "只看问答，未开启；开启后隐藏执行摘要、沙箱生命周期与正常结束分隔",
+        "title": "隐藏工具执行摘要、沙箱生命周期与正常结束分隔，只看提问和回答；失败、中断与异常停止仍保留。",
+        "text": "只看问答",
+        "disabled": false,
+        "focusVisible": false,
+        "svgAriaHidden": "true"
+      },
+      "toolbar": {
+        "x": 15,
+        "y": 463.671875,
+        "w": 360,
+        "h": 90.6875,
+        "right": 375,
+        "bottom": 554.359375,
+        "display": "flex",
+        "visibility": "visible",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgb(252, 251, 248)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "clientWidth": 360,
+        "scrollWidth": 360,
+        "buttons": [
+          {
+            "text": "只看问答",
+            "label": "只看问答，未开启；开启后隐藏执行摘要、沙箱生命周期与正常结束分隔",
+            "pressed": "false",
+            "disabled": false,
+            "x": 30,
+            "y": 501.359375,
+            "w": 93,
+            "h": 44,
+            "right": 123,
+            "bottom": 545.359375
+          },
+          {
+            "text": "查找",
+            "label": "打开会话内查找，可查找 2 条消息",
+            "pressed": null,
+            "disabled": false,
+            "x": 132,
+            "y": 501.359375,
+            "w": 69,
+            "h": 44,
+            "right": 201,
+            "bottom": 545.359375
+          },
+          {
+            "text": "问答目录 1",
+            "label": "打开问答目录，已加载 1 项",
+            "pressed": null,
+            "disabled": false,
+            "x": 210,
+            "y": 501.359375,
+            "w": 116,
+            "h": 44,
+            "right": 326,
+            "bottom": 545.359375
+          }
+        ]
+      },
+      "counts": {
+        "questions": 1,
+        "answers": 1,
+        "activityGroups": 1,
+        "turnEnds": 1,
+        "metrics": 1,
+        "dividers": 1,
+        "errors": 0,
+        "emptyNote": 0,
+        "modalCount": 0,
+        "outlineRows": 0,
+        "findResults": 0,
+        "marks": 0
+      },
+      "firstAnswerLength": 57,
+      "latestAnswer": "文件 reports/交接摘要.md 已经写入，并通过读取确认了标记 FOCUSREADY457，文件共57字节。",
+      "latestAnswerRect": {
+        "x": 65,
+        "y": 700.46875,
+        "w": 298,
+        "h": 93.515625,
+        "right": 363,
+        "bottom": 793.984375,
+        "display": "block",
+        "visibility": "visible",
+        "color": "rgb(48, 55, 47)",
+        "bg": "rgb(251, 252, 248)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(48, 55, 47)",
+        "text": "文件 reports/交接摘要.md 已经写入，并通过读取确认了标记 FOCUSREADY457，文件共57字节。"
+      },
+      "dialogText": null,
+      "markTexts": [],
+      "active": {
+        "x": 30,
+        "y": 501.359375,
+        "w": 93,
+        "h": 44,
+        "right": 123,
+        "bottom": 545.359375,
+        "display": "flex",
+        "visibility": "visible",
+        "color": "rgb(23, 61, 42)",
+        "bg": "rgb(238, 245, 239)",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 61, 42)",
+        "tag": "BUTTON",
+        "cls": "outline-open conversation-only-toggle",
+        "label": "只看问答，未开启；开启后隐藏执行摘要、沙箱生命周期与正常结束分隔",
+        "role": null,
+        "eventId": null,
+        "focusVisible": false,
+        "outlineSolid": false
+      }
+    },
+    "passed": 13,
+    "total": 13,
+    "failed": []
+  },
+  "archivedScreenshots": [
+    {
+      "file": "v4.57.0-conversation-focus-desktop-01-full-initial.png",
+      "state": "01-full-initial",
+      "mode": "desktop",
+      "bytes": 283189,
+      "width": 1440,
+      "height": 900,
+      "sha256": "7eb6fbd7b5aad310c2c674b69d848bf4ac0706574c243510bf84992e19d0bcb7"
+    },
+    {
+      "file": "v4.57.0-conversation-focus-desktop-02-focused.png",
+      "state": "02-focused",
+      "mode": "desktop",
+      "bytes": 257479,
+      "width": 1440,
+      "height": 900,
+      "sha256": "23a74e27403c06a6f3acec2a0b52e4c08d31046d6ecc3f0b0712f96b149283b8"
+    },
+    {
+      "file": "v4.57.0-conversation-focus-desktop-03-focused-reloaded.png",
+      "state": "03-focused-reloaded",
+      "mode": "desktop",
+      "bytes": 257312,
+      "width": 1440,
+      "height": 900,
+      "sha256": "5a6d3234e08213f0ba8717ca41c0a7f3e1a6fa21b54028bef033c015d2eefad6"
+    },
+    {
+      "file": "v4.57.0-conversation-focus-desktop-04-outline-during-focus.png",
+      "state": "04-outline-during-focus",
+      "mode": "desktop",
+      "bytes": 263113,
+      "width": 1440,
+      "height": 900,
+      "sha256": "d05d6774130b826297e86907b214647eb69cae99869abe1782d642ae6e729dd2"
+    },
+    {
+      "file": "v4.57.0-conversation-focus-desktop-05-finder-over-focused-answer.png",
+      "state": "05-finder-over-focused-answer",
+      "mode": "desktop",
+      "bytes": 271156,
+      "width": 1440,
+      "height": 900,
+      "sha256": "265e43b7c5a0f3f8aef37c4ad2c76c62e0272bc2d9e1474881e6fac77bb7ff8d"
+    },
+    {
+      "file": "v4.57.0-conversation-focus-desktop-06-jumped-answer-focused.png",
+      "state": "06-jumped-answer-focused",
+      "mode": "desktop",
+      "bytes": 257312,
+      "width": 1440,
+      "height": 900,
+      "sha256": "5a6d3234e08213f0ba8717ca41c0a7f3e1a6fa21b54028bef033c015d2eefad6"
+    },
+    {
+      "file": "v4.57.0-conversation-focus-desktop-07-full-restored.png",
+      "state": "07-full-restored",
+      "mode": "desktop",
+      "bytes": 278982,
+      "width": 1440,
+      "height": 900,
+      "sha256": "947fcc5786d65c42ae64e67adc647a0979e0d809ee1d134f1ac9b3eaeb06b131"
+    },
+    {
+      "file": "v4.57.0-conversation-focus-mobile-01-full-initial.png",
+      "state": "01-full-initial",
+      "mode": "mobile",
+      "bytes": 77929,
+      "width": 390,
+      "height": 844,
+      "sha256": "d2dc8659dceebe1d486ddeb824b27221d0cb4802f45689bc5e66298033ef791d"
+    },
+    {
+      "file": "v4.57.0-conversation-focus-mobile-02-focused.png",
+      "state": "02-focused",
+      "mode": "mobile",
+      "bytes": 78682,
+      "width": 390,
+      "height": 844,
+      "sha256": "4fce7d84e5682c0604832525a2fe28a64bc44008c25a63179788f90a5c7364f5"
+    },
+    {
+      "file": "v4.57.0-conversation-focus-mobile-03-focused-reloaded.png",
+      "state": "03-focused-reloaded",
+      "mode": "mobile",
+      "bytes": 78714,
+      "width": 390,
+      "height": 844,
+      "sha256": "c4e20b761424188a999f64afb70c8f85022cb6fff39af414a8e2538d1150d930"
+    },
+    {
+      "file": "v4.57.0-conversation-focus-mobile-07-full-restored.png",
+      "state": "07-full-restored",
+      "mode": "mobile",
+      "bytes": 86767,
+      "width": 390,
+      "height": 844,
+      "sha256": "ed5471f5929d3cd85dcbb661c32b0904edf73771ce2a7c8cdc02b03af946b02b"
+    }
+  ],
+  "limits": [
+    "仅浏览器本地偏好；不写会话、不跨设备同步，清除浏览器存储后回到完整视图。",
+    "仅隐藏常规过程噪声；本轮执行与模型事件并未删除；异常停止与错误仍显示。",
+    "“只看问答”不修改会话内容、回答折叠状态、问答目录或查找结果，也不自动发送。",
+    "axe 各扫描状态 violations 均为 0；仍有 color-contrast incomplete 节点（桌面 20/9/9/2/20，移动 15/4/4/15），不把 incomplete 当作通过或 WCAG 认证。",
+    "移动端只验证切换按钮的触控及持久化；问答目录与查找跳转的键盘/指针细查在桌面分支执行。",
+    "功能是已加载会话的阅读模式，不是语义摘要、长期记忆或服务端对话导出过滤器。"
+  ]
+}

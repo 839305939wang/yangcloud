@@ -1,13 +1,35 @@
 # 证据图库
 
-> 2026-12-23 · v4.56.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-23 · v4.57.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **617 件原始证据 = 462 PNG + 52 JPEG + 103 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **629 件原始证据 = 473 PNG + 52 JPEG + 104 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
 
-## v4.56.0 长回答手动折叠与定位自动展开（当前）
+## v4.57.0 只看问答：本地隐藏过程并即时还原（当前）
+
+**范围与验收。** 既有会话工具栏新增带 `aria-pressed` 的原生「只看问答」。它只过滤浏览器实际挂载的时间线投影：关闭时完整显示工具执行摘要、调用／思考／用量／状态与正常结束分隔；开启时仅保留规范提问与可读回答、错误、用户中断、终止、重调度和非正常停止。偏好只写浏览器 `localStorage`，刷新保持，关闭即时从规范事件恢复全部过程。不改事件、数据库、模型／工具、预算、用量账本或产物，不自动发消息或计费，无后端／API／表／依赖／ENV／Runtime 变更。
+
+**真实回合与检查。** 加固本机生产、真实 Chrome159.0.8154.110 只读自有隔离 QA 会话：代表 OpenCode Go Flash execute 的一次真实回合请求 `Write` 保存57字节文件、`Read` 确认、`Bash wc` 验字节后返回可读答复；4次模型调用，`.08 credits`，包含3个工具和思考记录。桌面1440×900 **19/19**、手机390×844 **13/13**，共32/32；报告失败与 console／runtime／page log／失败响应均空，`requests=[]`。初始完整问1答1且有活动分组／结束／指标／分隔各1；focused 中四类过程为0但规范问答仍各1、正文与长度不变，关闭恢复。刷新保持 focused；问答目录仍只列规范回答1条、查找 `FOCUSREADY457` 命中问题与回答2条却排除工具输出；点击回答结果聚焦准确 `data-event-id` 节点。手机真实触控目标44px、outer overflowX=0；桌面开关32px，指针切换并验证可见焦点环；新开关未另以键盘激活作浏览器验收（SSR检查原生按钮与名称）。手机验收只读取固定回合，没有新的消息POST；偏好只属本地浏览器。
+
+**axe 与边界。** 桌面5个已扫状态（完整初始／focused／重载 focused／focused 打开查找结果／完整恢复）和手机4个状态的 violations 都为空，但只有余项为 `color-contrast` incomplete：桌面20／9／9／2／20节点、手机15／4／4／15节点，**从未计作通过或 WCAG 认证**。这是仅已加载内容的纯展示偏好，不是 AI 摘要、已读状态、审查删除或数据导出；未知停止原因保守可见，流式实现、异常信号和账本仍沿用原机制。最终自动 **382 项／199 TS/TSX 模块／199 节点／0 环／0 违规／Vite1962**，完整日志见测试策略与验收报告。见[ADR-0081](../decisions/0081-conversation-focus.md)、[只看问答架构](../architecture/conversation-focus.md)、[验收报告](../verification/acceptance-report.md)与[脱敏实测 JSON](../evidence/v4.57.0-conversation-focus-live.json)。
+
+| 原始截图 | 真实验收状态 |
+|---|---|
+| [桌面01](../evidence/v4.57.0-conversation-focus-desktop-01-full-initial.png) | 完整视图：提问、答案、文件卡、已完成的执行摘要／指标／结束分隔与空输入框 |
+| [桌面02](../evidence/v4.57.0-conversation-focus-desktop-02-focused.png) | 真实点击开启：保留规范提问与回答，常规过程摘要和结束分隔隐藏，「只看问答」深绿按下 |
+| [桌面03](../evidence/v4.57.0-conversation-focus-desktop-03-focused-reloaded.png) | 刷新后仍只显示问答，偏好来自浏览器本地存储而非后端 |
+| [桌面04](../evidence/v4.57.0-conversation-focus-desktop-04-outline-during-focus.png) | 只看问答时打开问答目录：仅1条已加载问答，仍可定位规范回答 |
+| [桌面05](../evidence/v4.57.0-conversation-focus-desktop-05-finder-over-focused-answer.png) | 字面查找 `FOCUSREADY457`：提问与回答各1条可点，高亮保留原大小写 |
+| [桌面06](../evidence/v4.57.0-conversation-focus-desktop-06-jumped-answer-focused.png) | 选择回答结果后模态关闭、回到准确规范回答并移交焦点 |
+| [桌面07](../evidence/v4.57.0-conversation-focus-desktop-07-full-restored.png) | 关闭只看问答：同页恢复工具摘要、正常结束、指标分隔与完整前后文 |
+| [手机01](../evidence/v4.57.0-conversation-focus-mobile-01-full-initial.png) | 手机390×844初始完整视图：三个工具栏控制在视口内，过程摘要与问答可见 |
+| [手机02](../evidence/v4.57.0-conversation-focus-mobile-02-focused.png) | 真实触控开启：隐藏常规过程，保留提问与回答，原按钮44px |
+| [手机03](../evidence/v4.57.0-conversation-focus-mobile-03-focused-reloaded.png) | 手机刷新保留 focused：仍只展示问答，不调用模型 |
+| [手机07](../evidence/v4.57.0-conversation-focus-mobile-07-full-restored.png) | 真实触控关闭：恢复完整执行摘要与过程，答复内容未变 |
+
+## v4.56.0 长回答手动折叠与定位自动展开（历史）
 
 **范围、真实回合与边界。** 只有至少600个 Unicode 码点的规范可读助手回答显示原生「收起／展开」，与复制回答、引用并列。收起只留「回答已收起」提示与至多180字符的纯文字预览，完整 Markdown 正文退出 DOM；再点恢复标题、表格、代码及语言栏。切换不丢当前按钮焦点；从问答目录或会话内查找定位到已折叠回答时，仅当回答根节点本身取得焦点才自动展开。折叠是纯前端当前挂载视图状态，刷新或重挂载恢复展开，不改规范事件、历史、后端、模型调用或费用。
 

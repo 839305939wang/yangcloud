@@ -1,6 +1,6 @@
 import MarkdownBody from './MarkdownBody';
 import { useMemo, type RefObject } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import type { ApiEvent, Session } from '../../types';
 import { AgentGlyph, Button } from '../../components';
 import { SUGGESTIONS, type StreamEntry } from './sessionModel';
@@ -15,16 +15,18 @@ type ChatTimelineProps = {
   session: Session; events: ApiEvent[]; streamEntries: Array<[string, StreamEntry]>; toolResults: Record<string, ApiEvent>;
   busy: boolean; cannotSend: boolean; sending: boolean; hasMore: boolean; loadingOlder: boolean; typing: boolean;
   onLoadOlder: () => void; onSuggestion: (text: string) => void; scrollRef: RefObject<HTMLDivElement | null>; onScroll: () => void;
+  detached: boolean; unseenMessages: number; onReturnToLatest: () => void;
 };
 
 export default function ChatTimeline(props: ChatTimelineProps) {
-  const { session, events, streamEntries, toolResults, busy, cannotSend, sending, hasMore, loadingOlder, typing, onLoadOlder, onSuggestion, scrollRef, onScroll } = props;
+  const { session, events, streamEntries, toolResults, busy, cannotSend, sending, hasMore, loadingOlder, typing, onLoadOlder, onSuggestion, scrollRef, onScroll, detached, unseenMessages, onReturnToLatest } = props;
   const hasConversation = events.length > 0 || streamEntries.length > 0;
   const timeline = useMemo(() => groupSessionActivity(events, toolResults), [events, toolResults]);
   const activeReschedule = useMemo(() => findActiveReschedule(events, session.status), [events, session.status]);
   const turnMetrics = useMemo(() => turnMetricsByEvent(events), [events]);
   const turnFiles = useMemo(() => turnFileLinksByAnswer(events, toolResults), [events, toolResults]);
   return (
+          <div className="chat-stage">
           <div className="chat-scroll" ref={scrollRef} onScroll={onScroll} tabIndex={0} role="region" aria-label="会话消息">
             {hasMore ? <div className="load-older"><Button variant="ghost" size="sm" loading={loadingOlder} onClick={onLoadOlder}>加载更早历史</Button></div> : null}
             {!hasConversation ? (
@@ -59,6 +61,17 @@ export default function ChatTimeline(props: ChatTimelineProps) {
                 {!typing && busy ? <div className="chat-pending"><span className="thinking-dots"><i /><i /><i /></span> 等待智能体继续…</div> : null}
               </div>
             )}
+          </div>
+            <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+              {detached && unseenMessages > 0 ? '已离开最新位置，收到 ' + unseenMessages + ' 条新消息。使用“回到最新”按钮查看。' : ''}
+            </div>
+            {detached ? (
+              <button type="button" className="chat-jump-latest" aria-label={unseenMessages > 0 ? '回到最新消息，收到 ' + unseenMessages + ' 条新消息' : '回到最新消息'} onClick={onReturnToLatest}>
+                <ArrowDown size={16} strokeWidth={2} aria-hidden="true" />
+                <span>回到最新</span>
+                {unseenMessages > 0 ? <span className="chat-jump-latest-badge" aria-hidden="true">{unseenMessages} 条新消息</span> : null}
+              </button>
+            ) : null}
           </div>
   );
 }

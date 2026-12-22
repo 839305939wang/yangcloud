@@ -3696,3 +3696,18 @@ body.modal-open { overflow: hidden; }
   .aside-recorded-file { align-items: center; min-height: 44px; padding: 9px 10px; font-size: 12px; line-height: 1.5; }
   .aside-recorded-file svg { margin-top: 0; }
 }
+
+/* v4.50.0 return to the latest transcript when the reader has scrolled up */
+.chat-stage { position: relative; display: flex; flex: 1; min-width: 0; min-height: 0; }
+.chat-stage > .chat-scroll { flex: 1; min-width: 0; width: 100%; }
+.chat-jump-latest { position: absolute; z-index: 3; right: 18px; bottom: 14px; display: inline-flex; align-items: center; gap: 6px; max-width: calc(100% - 36px); min-height: 38px; padding: 7px 13px; border: 1px solid #9eb9a3; border-radius: 999px; background: #fffefb; color: #1e4835; font: inherit; font-size: 12px; font-weight: 650; line-height: 1.45; text-align: left; box-shadow: 0 6px 20px -8px rgba(23,58,40,.4), 0 1px 2px rgba(23,58,40,.12); cursor: pointer; animation: fadeUp .16s ease-out; }
+.chat-jump-latest:hover { border-color: #628a6f; background: #f2f8ef; color: #143b29; }
+.chat-jump-latest:focus-visible { outline: 2px solid #205b3f; outline-offset: 3px; }
+.chat-jump-latest > svg { flex: none; color: #356549; }
+.chat-jump-latest > span:first-of-type { white-space: nowrap; }
+.chat-jump-latest-badge { padding-left: 6px; border-left: 1px solid #b8cabb; color: #24523a; font-size: 11px; font-weight: 650; line-height: 1.45; white-space: nowrap; }
+@media (max-width: 600px) {
+  .chat-jump-latest { right: 12px; bottom: 10px; max-width: calc(100% - 24px); min-height: 44px; padding: 9px 13px; gap: 5px; font-size: 12px; }
+  .chat-jump-latest-badge { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) { .chat-jump-latest { animation: none; } }

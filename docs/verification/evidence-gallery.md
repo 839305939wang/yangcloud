@@ -1,12 +1,36 @@
 # 证据图库
 
-> 2026-12-22 · v4.49.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-23 · v4.50.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **515 件原始证据 = 367 PNG + 52 JPEG + 96 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **532 件原始证据 = 383 PNG + 52 JPEG + 97 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.49.0 会话侧栏的已记录写入文件（当前）
+## v4.50.0 离开底部后的回到最新与未读规范消息（当前）
+
+**真实验收（自有隔离 QA）。** Chrome159 对自有隔离 Agent／会话、代表 OpenCode Go DeepSeek-V4.1-Flash 与真实 Docker：桌面 1440×900 **29/29**、手机 390×844 **25/25**，共 **54/54**。真实滚轮／触控离开，新规范 user／agent 消息计数、真实指针／触控／键盘 Tab＋Enter 返回、立即回底与焦点归还会话区域、继续跟随随后真实新回合及重载都已核对。桌面已记录 `.07 + .14`、手机 `.12 + .13 credits`（各自代表回合，不是全部模型基准）；工具、思考和 span 不计数；手机附着 84 次往返抽样零按钮闪现。两视口共10个 axe 状态 violations 空，但全数仍有 color-contrast incomplete，**不当通过或 WCAG 认证**。不含真实用户历史、Cookie、令牌或 provider 密钥；无服务端已读、表、API、依赖、ENV 或 Runtime 变更。见 [ADR-0074](../decisions/0074-follow-latest-affordance.md)、[架构](../architecture/follow-latest.md)与[验收报告](./acceptance-report.md)。
+
+| 原始文件 | 所见状态 |
+|---|---|
+| [desktop-01-attached-initial](../evidence/v4.50.0-follow-latest-desktop-01-attached-initial.png) | 桌面1440×900 初始：会话在底部，自动跟随且不挂返回按钮。 |
+| [desktop-02-detached-idle](../evidence/v4.50.0-follow-latest-desktop-02-detached-idle.png) | 桌面离开空闲：向上滚离超过90px，只见原生「回到最新」，未读为0不显示徽标。 |
+| [desktop-03-detached-unread](../evidence/v4.50.0-follow-latest-desktop-03-detached-unread.png) | 桌面离开未读：真实新规范消息到达，按钮名称与徽标显示2条新消息。 |
+| [desktop-04-returned-focus](../evidence/v4.50.0-follow-latest-desktop-04-returned-focus.png) | 桌面返回后：真实点按回底、重贴、清按钮与未读，焦点在会话滚动区。 |
+| [desktop-05-following-live](../evidence/v4.50.0-follow-latest-desktop-05-following-live.png) | 桌面离开中继续推进：实时进度可见，读者位置不被强拉回底部。 |
+| [desktop-06-followed-final](../evidence/v4.50.0-follow-latest-desktop-06-followed-final.png) | 桌面附着回合完成：真实新回答与结束页脚在底部，仍自动跟随。 |
+| [desktop-07-reloaded-attached](../evidence/v4.50.0-follow-latest-desktop-07-reloaded-attached.png) | 桌面刷新已附着：历史重建在最底部，不显示离开按钮。 |
+| [desktop-08-keyboard-focus](../evidence/v4.50.0-follow-latest-desktop-08-keyboard-focus.png) | 桌面键盘焦点：原生 Tab 到按钮，可见墨绿色焦点轮廓。 |
+| [desktop-09-keyboard-return](../evidence/v4.50.0-follow-latest-desktop-09-keyboard-return.png) | 桌面键盘返回：Enter 回到最新，显示新答复与滚动区焦点轮廓。 |
+| [mobile-01-attached-initial](../evidence/v4.50.0-follow-latest-mobile-01-attached-initial.png) | 手机390×844 初始：会话在底部，无返回按钮、无外层横溢。 |
+| [mobile-02-detached-idle](../evidence/v4.50.0-follow-latest-mobile-02-detached-idle.png) | 手机离开空闲：向上触控滚动，仅显示「回到最新」，仍无未读数。 |
+| [mobile-03-detached-unread](../evidence/v4.50.0-follow-latest-mobile-03-detached-unread.png) | 手机离开未读：新规范答复到达，可见徽标与2条新消息。 |
+| [mobile-04-returned-focus](../evidence/v4.50.0-follow-latest-mobile-04-returned-focus.png) | 手机返回后：真实触控返回，焦点在会话区域，按钮消失。 |
+| [mobile-05-following-live](../evidence/v4.50.0-follow-latest-mobile-05-following-live.png) | 手机离开中继续推进：既有运行进度可读，阅读不被拖拽。 |
+| [mobile-06-followed-final](../evidence/v4.50.0-follow-latest-mobile-06-followed-final.png) | 手机附着回合完成：真实答复在底部，程序跟随无闪出按钮。 |
+| [mobile-07-reloaded-attached](../evidence/v4.50.0-follow-latest-mobile-07-reloaded-attached.png) | 手机刷新已附着：新答复历史仍最新，不恢复离开状态。 |
+| [脱敏实测 JSON](../evidence/v4.50.0-follow-latest-live.json) | 汇总两视口检查、真实规范事件／费用、离开计数序列、几何、焦点、axe violations 与 incomplete 节点，仅供复核自有 QA 与修复后证据。 |
+
+## v4.49.0 会话侧栏的已记录写入文件（历史）
 
 **真实验收（自有隔离 QA）。** 代表 OpenCode Go Flash／真实 Docker 三成功 Write／Edit 首个执行回合后，再由纯文字追问得到零工具真实答复，会话侧栏仍保留记录入口；真实指针打开报告和笔记，编辑后的内容已保存，服务端权威、同会话一次性 `path` 与刷新语义保持。Chrome159 桌面1440×900 **27/27**、手机390×844 **11/11** 共 **38/38**；总 `.12 credits`。纯前端记录投影，不保证文件之后仍在或内容正确，不含 Bash、上传、未加载历史；五态 axe violations 全空但仍有 contrast incomplete，不当通过。见[ADR-0073](../decisions/0073-recorded-session-files.md)、[架构](../architecture/recorded-session-files.md)与[验收报告](./acceptance-report.md)。
 

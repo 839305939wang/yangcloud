@@ -1,0 +1,977 @@
+{
+  "schema": "yangcloud-evidence/v4.50.0-follow-latest-live",
+  "version": "4.50.0",
+  "recordedAt": "2026-12-22T17:08:37.054Z",
+  "scope": "Real raw headless Chrome interactions against production server 127.0.0.1:4310 built from v4.50.0 source, only an own QA fixture session and real OpenCode Go Flash provider calls. No original user session read or mutated.",
+  "fixture": {
+    "kind": "own QA fixture only",
+    "agentId": "agent_16c5470873a94b19bf99501e",
+    "sessionId": "sess_dfacf3417395ce6ca59b3358",
+    "model": "opencode-go:deepseek-v4.1-flash",
+    "responseMode": "execute"
+  },
+  "behavior": {
+    "trigger": "Reader scrolls more than the detach boundary from latest while canonical new messages arrive.",
+    "button": "Native type=button chat-jump-latest only while detached; accessible label includes unread count when present; badge aria-hidden; always-mounted polite atomic status mentions only unread canonical messages; explicit activation jumps instantly to bottom, refocuses scroll region and follows.",
+    "countScope": "Distinct canonical user.message and agent.message event IDs arriving after detachment baseline. Thinking, tools, usage, status and in-flight streaming drafts do not count. Loading older history adds fetched IDs to baseline.",
+    "focus": "Auto-reattach or explicit return that removes a focused jump button hands focus to the transcript scroll region when focus would fall to body; manual unrelated focused controls are not stolen.",
+    "autoFollow": "Bounded stick-to-bottom behavior remains local to an open session; no server persistence, push, semantic summarization, or claim that every environment or keyboard/AT combination was certified."
+  },
+  "matrix": {
+    "desktop": {
+      "mode": "desktop",
+      "checksPassed": 29,
+      "checksTotal": 29,
+      "failed": [],
+      "errors": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "responses": []
+      },
+      "axe": {
+        "attached-initial": {
+          "violations": [],
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 26
+            }
+          ],
+          "note": "Incomplete color-contrast is not counted as a pass or WCAG certification."
+        },
+        "detached-idle": {
+          "violations": [],
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 31
+            }
+          ],
+          "note": "Incomplete color-contrast is not counted as a pass or WCAG certification."
+        },
+        "detached-unread": {
+          "violations": [],
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 31
+            }
+          ],
+          "note": "Incomplete color-contrast is not counted as a pass or WCAG certification."
+        },
+        "attached-follow-final": {
+          "violations": [],
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 26
+            }
+          ],
+          "note": "Incomplete color-contrast is not counted as a pass or WCAG certification."
+        },
+        "reloaded-attached": {
+          "violations": [],
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 26
+            }
+          ],
+          "note": "Incomplete color-contrast is not counted as a pass or WCAG certification."
+        }
+      },
+      "turns": [
+        {
+          "label": "detached-live",
+          "wallMs": 7695,
+          "modelRequestEnds": 2,
+          "recordedCreditsByCall": [
+            0.07,
+            0
+          ],
+          "recordedCreditsSum": 0.07,
+          "usageAtIdle": {
+            "model_credits": 1.53,
+            "total_credits": 1.53
+          },
+          "tools": [
+            "Bash"
+          ],
+          "idleStop": "end_turn",
+          "canonicalMessages": [
+            {
+              "id": "evt_d02ea0a6eeb90d477a46c3605c1a198c",
+              "type": "user.message"
+            },
+            {
+              "id": "evt_514c36c5e40fd29dc319c8dad172f902",
+              "type": "agent.message",
+              "text": "V450_DETACHED_OK"
+            }
+          ]
+        },
+        {
+          "label": "attached-follow",
+          "wallMs": 8150,
+          "modelRequestEnds": 2,
+          "recordedCreditsByCall": [
+            0.07,
+            0.07
+          ],
+          "recordedCreditsSum": 0.14,
+          "usageAtIdle": {
+            "model_credits": 1.67,
+            "total_credits": 1.67
+          },
+          "tools": [
+            "Bash"
+          ],
+          "idleStop": "end_turn",
+          "canonicalMessages": [
+            {
+              "id": "evt_980e5e6528ef37ea7a0e89099cdd4daf",
+              "type": "user.message"
+            },
+            {
+              "id": "evt_ce8073b906f4f1a03bb8bcac4dc3188e",
+              "type": "agent.message",
+              "text": "V450_FOLLOW_OK"
+            }
+          ]
+        }
+      ],
+      "reloadedFinal": {
+        "remaining": 0,
+        "jump": null,
+        "latestAnswer": "V450_FOLLOW_OK",
+        "polite": {
+          "text": "",
+          "live": "polite",
+          "atomic": "true",
+          "role": "status"
+        }
+      },
+      "attachedSamples": {
+        "count": 103,
+        "jumpSeen": 0,
+        "finalRemaining": 0
+      },
+      "shots": [
+        {
+          "file": "v450-desktop-01-attached-initial.png",
+          "bytes": 245856
+        },
+        {
+          "file": "v450-desktop-02-detached-idle.png",
+          "bytes": 258395
+        },
+        {
+          "file": "v450-desktop-03-detached-unread.png",
+          "bytes": 259736
+        },
+        {
+          "file": "v450-desktop-04-returned-focus.png",
+          "bytes": 247241
+        },
+        {
+          "file": "v450-desktop-05-following-live.png",
+          "bytes": 261055
+        },
+        {
+          "file": "v450-desktop-06-followed-final.png",
+          "bytes": 243647
+        },
+        {
+          "file": "v450-desktop-07-reloaded-attached.png",
+          "bytes": 244068
+        },
+        {
+          "file": "v450-desktop-08-keyboard-focus.png",
+          "bytes": 259250
+        },
+        {
+          "file": "v450-desktop-09-keyboard-return.png",
+          "bytes": 237497
+        }
+      ],
+      "states": {
+        "initial": {
+          "scroll": {
+            "x": 281,
+            "y": 278.984375,
+            "w": 822,
+            "h": 431,
+            "right": 1103,
+            "bottom": 709.984375,
+            "top": 2488,
+            "height": 2919,
+            "client": 431,
+            "remaining": 0,
+            "role": "region",
+            "aria": "会话消息",
+            "tabIndex": 0,
+            "outline": "none",
+            "outlineWidth": "3px"
+          },
+          "jump": null,
+          "polite": {
+            "text": "",
+            "live": "polite",
+            "atomic": "true",
+            "role": "status"
+          },
+          "active": {
+            "tag": "BODY",
+            "cls": "",
+            "role": null,
+            "label": null
+          },
+          "overflowX": 0,
+          "viewport": {
+            "w": 1440,
+            "h": 900
+          }
+        },
+        "detachedIdle": {
+          "scroll": {
+            "x": 281,
+            "y": 278.984375,
+            "w": 822,
+            "h": 431,
+            "right": 1103,
+            "bottom": 709.984375,
+            "top": 2208,
+            "height": 2919,
+            "client": 431,
+            "remaining": 280,
+            "role": "region",
+            "aria": "会话消息",
+            "tabIndex": 0,
+            "outline": "none",
+            "outlineWidth": "3px"
+          },
+          "jump": {
+            "tag": "BUTTON",
+            "type": "button",
+            "text": "回到最新",
+            "ariaLabel": "回到最新消息",
+            "badge": null,
+            "disabled": false,
+            "x": 987,
+            "y": 657.984375,
+            "w": 98,
+            "h": 38,
+            "right": 1085,
+            "bottom": 695.984375,
+            "outline": "none",
+            "outlineWidth": "3px"
+          },
+          "polite": {
+            "text": "",
+            "live": "polite",
+            "atomic": "true",
+            "role": "status"
+          },
+          "active": {
+            "tag": "BODY",
+            "cls": "",
+            "role": null,
+            "label": null
+          },
+          "overflowX": 0,
+          "viewport": {
+            "w": 1440,
+            "h": 900
+          }
+        },
+        "returned": {
+          "scroll": {
+            "x": 281,
+            "y": 278.984375,
+            "w": 822,
+            "h": 431,
+            "right": 1103,
+            "bottom": 709.984375,
+            "top": 2818,
+            "height": 3249,
+            "client": 431,
+            "remaining": 0,
+            "role": "region",
+            "aria": "会话消息",
+            "tabIndex": 0,
+            "outline": "none",
+            "outlineWidth": "3px"
+          },
+          "jump": null,
+          "polite": {
+            "text": "",
+            "live": "polite",
+            "atomic": "true",
+            "role": "status"
+          },
+          "active": {
+            "tag": "DIV",
+            "cls": "chat-scroll",
+            "role": "region",
+            "label": "会话消息"
+          },
+          "overflowX": 0,
+          "viewport": {
+            "w": 1440,
+            "h": 900
+          }
+        },
+        "reloaded": {
+          "scroll": {
+            "x": 281,
+            "y": 278.984375,
+            "w": 822,
+            "h": 431,
+            "right": 1103,
+            "bottom": 709.984375,
+            "top": 2488,
+            "height": 2919,
+            "client": 431,
+            "remaining": 0,
+            "role": "region",
+            "aria": "会话消息",
+            "tabIndex": 0,
+            "outline": "none",
+            "outlineWidth": "3px"
+          },
+          "jump": null,
+          "polite": {
+            "text": "",
+            "live": "polite",
+            "atomic": "true",
+            "role": "status"
+          },
+          "active": {
+            "tag": "BODY",
+            "cls": "",
+            "role": null,
+            "label": null
+          },
+          "overflowX": 0,
+          "viewport": {
+            "w": 1440,
+            "h": 900
+          }
+        }
+      },
+      "keyboard": {
+        "autoReattach": {
+          "beforeFocus": {
+            "tag": "BUTTON",
+            "cls": "chat-jump-latest",
+            "role": null,
+            "label": "回到最新消息"
+          },
+          "beforeJump": {
+            "tag": "BUTTON",
+            "type": "button",
+            "text": "回到最新",
+            "ariaLabel": "回到最新消息",
+            "badge": null,
+            "disabled": false,
+            "x": 987,
+            "y": 657.984375,
+            "w": 98,
+            "h": 38,
+            "right": 1085,
+            "bottom": 695.984375,
+            "outline": "solid",
+            "outlineWidth": "2px"
+          },
+          "afterActive": {
+            "tag": "DIV",
+            "cls": "chat-scroll",
+            "role": "region",
+            "label": "会话消息"
+          },
+          "afterRemaining": 0,
+          "afterJump": null
+        },
+        "explicitEnter": {
+          "beforeActive": {
+            "tag": "BUTTON",
+            "cls": "chat-jump-latest",
+            "role": null,
+            "label": "回到最新消息"
+          },
+          "beforeJump": {
+            "tag": "BUTTON",
+            "type": "button",
+            "text": "回到最新",
+            "ariaLabel": "回到最新消息",
+            "badge": null,
+            "disabled": false,
+            "x": 987,
+            "y": 657.984375,
+            "w": 98,
+            "h": 38,
+            "right": 1085,
+            "bottom": 695.984375,
+            "outline": "solid",
+            "outlineWidth": "2px"
+          },
+          "afterKeydownActive": {
+            "tag": "DIV",
+            "cls": "chat-scroll",
+            "role": "region",
+            "label": "会话消息"
+          },
+          "afterKeydownRemaining": 0,
+          "afterActive": {
+            "tag": "DIV",
+            "cls": "chat-scroll",
+            "role": "region",
+            "label": "会话消息"
+          },
+          "afterRemaining": 0,
+          "afterOverflowX": 0
+        }
+      }
+    },
+    "mobile": {
+      "mode": "mobile",
+      "checksPassed": 25,
+      "checksTotal": 25,
+      "failed": [],
+      "errors": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "responses": []
+      },
+      "axe": {
+        "attached-initial": {
+          "violations": [],
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 13
+            }
+          ],
+          "note": "Incomplete color-contrast is not counted as a pass or WCAG certification."
+        },
+        "detached-idle": {
+          "violations": [],
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 25
+            }
+          ],
+          "note": "Incomplete color-contrast is not counted as a pass or WCAG certification."
+        },
+        "detached-unread": {
+          "violations": [],
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 27
+            }
+          ],
+          "note": "Incomplete color-contrast is not counted as a pass or WCAG certification."
+        },
+        "attached-follow-final": {
+          "violations": [],
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 13
+            }
+          ],
+          "note": "Incomplete color-contrast is not counted as a pass or WCAG certification."
+        },
+        "reloaded-attached": {
+          "violations": [],
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 13
+            }
+          ],
+          "note": "Incomplete color-contrast is not counted as a pass or WCAG certification."
+        }
+      },
+      "turns": [
+        {
+          "label": "detached-live",
+          "wallMs": 6964,
+          "modelRequestEnds": 2,
+          "recordedCreditsByCall": [
+            0.06,
+            0.06
+          ],
+          "recordedCreditsSum": 0.12,
+          "usageAtIdle": {
+            "model_credits": 1.33,
+            "total_credits": 1.33
+          },
+          "tools": [
+            "Bash"
+          ],
+          "idleStop": "end_turn",
+          "canonicalMessages": [
+            {
+              "id": "evt_a25dd87e14624af335f7b0d8a6bd9e0f",
+              "type": "user.message"
+            },
+            {
+              "id": "evt_0cd55db2897f79ab53512b5dc192eeb4",
+              "type": "agent.message",
+              "text": "V450_MOBILE_OK"
+            }
+          ]
+        },
+        {
+          "label": "attached-follow",
+          "wallMs": 6679,
+          "modelRequestEnds": 2,
+          "recordedCreditsByCall": [
+            0.07,
+            0.06
+          ],
+          "recordedCreditsSum": 0.13,
+          "usageAtIdle": {
+            "model_credits": 1.46,
+            "total_credits": 1.46
+          },
+          "tools": [
+            "Bash"
+          ],
+          "idleStop": "end_turn",
+          "canonicalMessages": [
+            {
+              "id": "evt_8ea121d6e75d49d8d049e8b9c7e561a7",
+              "type": "user.message"
+            },
+            {
+              "id": "evt_4096a2e58a1a1d0f45e46b724a24984c",
+              "type": "agent.message",
+              "text": "V450_MOBILE_FOLLOW_OK"
+            }
+          ]
+        }
+      ],
+      "reloadedFinal": {
+        "remaining": 0,
+        "jump": null,
+        "latestAnswer": "V450_MOBILE_FOLLOW_OK",
+        "polite": {
+          "text": "",
+          "live": "polite",
+          "atomic": "true",
+          "role": "status"
+        }
+      },
+      "attachedSamples": {
+        "count": 84,
+        "jumpSeen": 0,
+        "finalRemaining": 0
+      },
+      "shots": [
+        {
+          "file": "v450-mobile-01-attached-initial.png",
+          "bytes": 85821
+        },
+        {
+          "file": "v450-mobile-02-detached-idle.png",
+          "bytes": 87063
+        },
+        {
+          "file": "v450-mobile-03-detached-unread.png",
+          "bytes": 87593
+        },
+        {
+          "file": "v450-mobile-04-returned-focus.png",
+          "bytes": 84840
+        },
+        {
+          "file": "v450-mobile-05-following-live.png",
+          "bytes": 82038
+        },
+        {
+          "file": "v450-mobile-06-followed-final.png",
+          "bytes": 85325
+        },
+        {
+          "file": "v450-mobile-07-reloaded-attached.png",
+          "bytes": 85345
+        }
+      ],
+      "states": {
+        "initial": {
+          "scroll": {
+            "x": 15,
+            "y": 502.359375,
+            "w": 360,
+            "h": 302.265625,
+            "right": 375,
+            "bottom": 804.625,
+            "top": 3111,
+            "height": 3413,
+            "client": 302,
+            "remaining": 0,
+            "role": "region",
+            "aria": "会话消息",
+            "tabIndex": 0,
+            "outline": "none",
+            "outlineWidth": "3px"
+          },
+          "jump": null,
+          "polite": {
+            "text": "",
+            "live": "polite",
+            "atomic": "true",
+            "role": "status"
+          },
+          "active": {
+            "tag": "BODY",
+            "cls": "",
+            "role": null,
+            "label": null
+          },
+          "overflowX": 0,
+          "viewport": {
+            "w": 390,
+            "h": 844
+          }
+        },
+        "detachedIdle": {
+          "scroll": {
+            "x": 15,
+            "y": 502.359375,
+            "w": 360,
+            "h": 302.265625,
+            "right": 375,
+            "bottom": 804.625,
+            "top": 2920,
+            "height": 3413,
+            "client": 302,
+            "remaining": 191,
+            "role": "region",
+            "aria": "会话消息",
+            "tabIndex": 0,
+            "outline": "none",
+            "outlineWidth": "3px"
+          },
+          "jump": {
+            "tag": "BUTTON",
+            "type": "button",
+            "text": "回到最新",
+            "ariaLabel": "回到最新消息",
+            "badge": null,
+            "disabled": false,
+            "x": 266,
+            "y": 750.625,
+            "w": 97,
+            "h": 44,
+            "right": 363,
+            "bottom": 794.625,
+            "outline": "none",
+            "outlineWidth": "3px"
+          },
+          "polite": {
+            "text": "",
+            "live": "polite",
+            "atomic": "true",
+            "role": "status"
+          },
+          "active": {
+            "tag": "BODY",
+            "cls": "",
+            "role": null,
+            "label": null
+          },
+          "overflowX": 0,
+          "viewport": {
+            "w": 390,
+            "h": 844
+          }
+        },
+        "returned": {
+          "scroll": {
+            "x": 15,
+            "y": 502.359375,
+            "w": 360,
+            "h": 302.265625,
+            "right": 375,
+            "bottom": 804.625,
+            "top": 3504,
+            "height": 3806,
+            "client": 302,
+            "remaining": 0,
+            "role": "region",
+            "aria": "会话消息",
+            "tabIndex": 0,
+            "outline": "none",
+            "outlineWidth": "3px"
+          },
+          "jump": null,
+          "polite": {
+            "text": "",
+            "live": "polite",
+            "atomic": "true",
+            "role": "status"
+          },
+          "active": {
+            "tag": "DIV",
+            "cls": "chat-scroll",
+            "role": "region",
+            "label": "会话消息"
+          },
+          "overflowX": 0,
+          "viewport": {
+            "w": 390,
+            "h": 844
+          }
+        },
+        "reloaded": {
+          "scroll": {
+            "x": 15,
+            "y": 502.359375,
+            "w": 360,
+            "h": 302.265625,
+            "right": 375,
+            "bottom": 804.625,
+            "top": 3111,
+            "height": 3413,
+            "client": 302,
+            "remaining": 0,
+            "role": "region",
+            "aria": "会话消息",
+            "tabIndex": 0,
+            "outline": "none",
+            "outlineWidth": "3px"
+          },
+          "jump": null,
+          "polite": {
+            "text": "",
+            "live": "polite",
+            "atomic": "true",
+            "role": "status"
+          },
+          "active": {
+            "tag": "BODY",
+            "cls": "",
+            "role": null,
+            "label": null
+          },
+          "overflowX": 0,
+          "viewport": {
+            "w": 390,
+            "h": 844
+          }
+        }
+      },
+      "progression": [
+        {
+          "canonical": 1,
+          "canonicalTypes": [
+            "user.message"
+          ],
+          "badge": null,
+          "ariaLabel": null,
+          "live": null
+        },
+        {
+          "canonical": 1,
+          "canonicalTypes": [
+            "user.message",
+            "session.status_running"
+          ],
+          "badge": null,
+          "ariaLabel": null,
+          "live": null
+        },
+        {
+          "canonical": 1,
+          "canonicalTypes": [
+            "user.message",
+            "session.status_running",
+            "span.model_request_start"
+          ],
+          "badge": null,
+          "ariaLabel": null,
+          "live": null
+        },
+        {
+          "canonical": 1,
+          "canonicalTypes": [
+            "user.message",
+            "session.status_running",
+            "span.model_request_start",
+            "span.model_request_end",
+            "agent.tool_use"
+          ],
+          "badge": null,
+          "ariaLabel": null,
+          "live": null
+        },
+        {
+          "canonical": 1,
+          "canonicalTypes": [
+            "user.message",
+            "session.status_running",
+            "span.model_request_start",
+            "span.model_request_end",
+            "agent.tool_use",
+            "agent.tool_result"
+          ],
+          "badge": null,
+          "ariaLabel": null,
+          "live": null
+        },
+        {
+          "canonical": 2,
+          "canonicalTypes": [
+            "user.message",
+            "session.status_running",
+            "span.model_request_start",
+            "span.model_request_end",
+            "agent.tool_use",
+            "agent.tool_result",
+            "agent.message"
+          ],
+          "badge": null,
+          "ariaLabel": null,
+          "live": null
+        },
+        {
+          "canonical": 2,
+          "canonicalTypes": [
+            "user.message",
+            "session.status_running",
+            "span.model_request_start",
+            "span.model_request_end",
+            "agent.tool_use",
+            "agent.tool_result",
+            "agent.message",
+            "session.usage",
+            "session.status_idle"
+          ],
+          "badge": null,
+          "ariaLabel": null,
+          "live": null
+        }
+      ]
+    }
+  },
+  "archivedScreenshots": [
+    {
+      "file": "v4.50.0-follow-latest-desktop-01-attached-initial.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 245856
+    },
+    {
+      "file": "v4.50.0-follow-latest-desktop-02-detached-idle.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 258395
+    },
+    {
+      "file": "v4.50.0-follow-latest-desktop-03-detached-unread.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 259736
+    },
+    {
+      "file": "v4.50.0-follow-latest-desktop-04-returned-focus.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 247241
+    },
+    {
+      "file": "v4.50.0-follow-latest-desktop-05-following-live.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 261055
+    },
+    {
+      "file": "v4.50.0-follow-latest-desktop-06-followed-final.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 243647
+    },
+    {
+      "file": "v4.50.0-follow-latest-desktop-07-reloaded-attached.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 244068
+    },
+    {
+      "file": "v4.50.0-follow-latest-desktop-08-keyboard-focus.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 259250
+    },
+    {
+      "file": "v4.50.0-follow-latest-desktop-09-keyboard-return.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 237497
+    },
+    {
+      "file": "v4.50.0-follow-latest-mobile-01-attached-initial.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 85821
+    },
+    {
+      "file": "v4.50.0-follow-latest-mobile-02-detached-idle.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 87063
+    },
+    {
+      "file": "v4.50.0-follow-latest-mobile-03-detached-unread.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 87593
+    },
+    {
+      "file": "v4.50.0-follow-latest-mobile-04-returned-focus.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 84840
+    },
+    {
+      "file": "v4.50.0-follow-latest-mobile-05-following-live.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 82038
+    },
+    {
+      "file": "v4.50.0-follow-latest-mobile-06-followed-final.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 85325
+    },
+    {
+      "file": "v4.50.0-follow-latest-mobile-07-reloaded-attached.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 85345
+    }
+  ],
+  "limitations": [
+    "Axe automated checks returned zero violations in all ten recorded states; color-contrast remained incomplete and is not counted as passed.",
+    "Real browser QA covers desktop 1440x900 and mobile 390x844 in this own fixture; it is not exhaustive across all session shapes, browsers, assistive technologies or private conversations.",
+    "Credits are recorded by the provider-agnostic gateway; these are real representative calls, not a quality ranking of all configured models."
+  ]
+}

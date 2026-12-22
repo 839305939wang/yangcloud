@@ -1,8 +1,9 @@
 
-# 验收报告：v4.49.0 会话侧栏已记录写入文件 + 更早历史记录
+# 验收报告：v4.50.0 跟随最新、回到最新与未读计数 + 更早历史记录
 
 > **历史事实：2026-12-22（Asia/Shanghai）· YangCloud v4.46.0** · [文档中心](../README.md) · [ADR-0070](../decisions/0070-live-recorded-costs.md) · [运行中已记录费用架构](../architecture/live-recorded-costs.md) · [脱敏实测 JSON](../evidence/v4.46.0-live-costs-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。v4.46.0 当时：运行/重调度的回合现在只展示本轮**已经记录**的模型费用，不估算在途或未来；仍是浏览器对既有 canonical 结束记录的纯投影。真实代表 Flash 两轮 `.08+.05=.13 credits`，Chrome159 两视口 **36/36**，自动 **332 项/179 模块/Vite1943**。
-> **最新事实：2026-12-22 UTC（Asia/Shanghai 已跨至 12 月 23 日）· YangCloud v4.49.0** · [文档中心](../README.md) · [ADR-0073](../decisions/0073-recorded-session-files.md) · [已记录会话文件架构](../architecture/recorded-session-files.md) · [脱敏实测 JSON](../evidence/v4.49.0-recorded-files-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.49.0：从已加载规范事件中成功的 Write／Edit 记录投影会话级「最近记录的写入」，最近触碰优先、显示至多 5 个文件入口并保留全部已加载唯一路径总数；新消息、纯文字追问、idle 与 terminated 不清空。点击仍进入既有 Files，保留同会话校验、一次性 `path` 提示、未保存草案确认与服务端权威；不新增 API、数据库、依赖、ENV 或 Runtime。最终 `pnpm verify` exit 0：**341 项、184 TS/TSX 模块／184 节点／0 环／0 分层违规、Vite 1947**；真实 Chrome159 自有隔离 QA 桌面 **27/27**、手机 **11/11**，共 **38/38**；10 PNG＋1 份脱敏 JSON。所有已跑 axe 状态 violations=[]，但仍有 contrast incomplete，不当通过或 WCAG 认证。下面 §0 记录细节与边界。
+> **最新事实：2026-12-23（Asia/Shanghai）· YangCloud v4.50.0** · [文档中心](../README.md) · [ADR-0074](../decisions/0074-follow-latest-affordance.md) · [跟随最新架构](../architecture/follow-latest.md) · [脱敏实测 JSON](../evidence/v4.50.0-follow-latest-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。会话离开底部超过 90px 后停止跟随，仅在离开时出现原生「回到最新」按钮；未读只计离开基线后新到的规范用户／助手消息并按事件 id 去重，工具、思考、span、状态与未提交草稿不计，加载更早历史先补基线不计。未读 >0 时显示独立徽标，按钮名称和 polite 读屏状态诚实播报；点按、触控、Enter/Space 或滚回边界内立即回底重贴并清计数。修复真实走查的按钮自动丢焦点与平滑滚动闪按钮。纯前端，无新 API／表／依赖／ENV／Runtime，无服务端已读或跨会话未读。最终 `pnpm verify` exit 0：**345 项自动测试、185 TS/TSX 模块／185 节点／0 环／0 分层违规、Vite 1948**；真实 Chrome159 自有隔离 QA 会话／代表 OpenCode Go Flash／Docker **54/54**（桌面 29、手机 25），归档 **16 PNG＋1 份脱敏 JSON**。两视口 10 个已跑 axe 状态 `violations=[]`，但各余 `color-contrast` incomplete，**不当通过或 WCAG 认证**。下面 §0 记录实现、实测与边界。
+> **历史事实：2026-12-22 UTC（Asia/Shanghai 已跨至 12 月 23 日）· YangCloud v4.49.0** · [文档中心](../README.md) · [ADR-0073](../decisions/0073-recorded-session-files.md) · [已记录会话文件架构](../architecture/recorded-session-files.md) · [脱敏实测 JSON](../evidence/v4.49.0-recorded-files-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.49.0：从已加载规范事件中成功的 Write／Edit 记录投影会话级「最近记录的写入」，最近触碰优先、显示至多 5 个文件入口并保留全部已加载唯一路径总数；新消息、纯文字追问、idle 与 terminated 不清空。点击仍进入既有 Files，保留同会话校验、一次性 `path` 提示、未保存草案确认与服务端权威；不新增 API、数据库、依赖、ENV 或 Runtime。最终 `pnpm verify` exit 0：**341 项、184 TS/TSX 模块／184 节点／0 环／0 分层违规、Vite 1947**；真实 Chrome159 自有隔离 QA 桌面 **27/27**、手机 **11/11**，共 **38/38**；10 PNG＋1 份脱敏 JSON。所有已跑 axe 状态 violations=[]，但仍有 contrast incomplete，不当通过或 WCAG 认证。下面 §0 记录细节与边界。
 
 > **历史事实：2026-12-22 · YangCloud v4.47.0** · [ADR-0071](../decisions/0071-per-session-model-override.md) · [会话模型覆盖架构](../architecture/session-model-overrides.md) · [脱敏实测 JSON](../evidence/v4.47.0-session-model-live.json)。当时空闲会话可覆盖下一回合模型或恢复冻结默认；自动 332项/181模块/Vite1944，两视口 Chrome159 69/69。保留为历史记录，最新现状以上方 v4.48.0 与文档中心为准。
 
@@ -16,7 +17,23 @@
 
 > 历史事实（v4.35.0）：2026-12-22（Asia/Shanghai）· YangCloud **v4.35.0** · [文档中心](../README.md) · [ADR-0059](../decisions/0059-bounded-closing-answer.md) · [收尾架构](../architecture/bounded-closing-answer.md) · [证据 JSON](../evidence/v4.35.0-bounded-closing-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.35.0 步数上限前无工具收尾；v4.34.0 TodoWrite 及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.49.0 会话侧栏的已记录写入文件：追问之后仍能回到记录的工作区路径（当前）
+## 0. v4.50.0 离开底部后的回到最新与规范未读消息（当前）
+
+**真实摩擦与边界。** 长会话可以持续追加工具、模型调用和答复；向上回看较早内容时既有自动跟随应停止，但此前没有明确说明“现在不在最新位置、有几条新可读消息、如何立刻返回”的入口。v4.50.0 在 `.chat-stage` 内右下角加浮动原生返回按钮，仅在 `detached` 离开态显示；离开阈值仍是距底严格小于 90px 为附着、以外为离开。仅统计离开基线之后新到的规范 `user.message` 与 `agent.message`，按事件 id 去重；自己的用户消息也属于可读会话内容。工具/结果、思考、模型 span、状态、用量、错误、以及可撤回或修改的流式草稿都不冒充新消息。没有未读红点聚合、跨会话/设备已读、通知、全文检索更改、服务端表/API/ENV/依赖/Runtime 或自动调用。刷新按最新历史在底部加载，不恢复离开位置；空/短会话停留在底部所以没有按钮。
+
+**实现与权威入口。** 纯函数 [followLatest.ts](../../web/src/features/session/followLatest.ts) 导出 `FOLLOW_BOTTOM_THRESHOLD_PX=90`、`isNearBottom`、`isConversationMessage`、`conversationMessageIds` 与 `unseenMessageCount(events, seenIds)`。控制器 [useSessionController.ts](../../web/src/features/session/useSessionController.ts) 首次离开时快照当前已加载的规范消息 ID，返回边界内、新发送或重置时清本地基线；向上分页取更早历史时把较旧 id 先加入基线再加到顶部，所以历史不会计成新到。计数只投影当前浏览器持有事件，不保存到服务端。
+
+**可操作、可听见与焦点。** [ChatTimeline.tsx](../../web/src/features/session/ChatTimeline.tsx) 仅在离开时渲染原生 `button type=button`「回到最新」，有未读时徽标显示「N 条新消息」并 `aria-hidden`，按钮名称独立包含动作和数量；始终挂载的直接子级 `role=status aria-live=polite aria-atomic=true` 读屏节点只在新规范未读 >0 时播报完整句子，其它情况静默。显式返回沿既有可聚焦滚动区：临时内联 `scrollBehavior='auto'` 同步置底、恢复原内联值、清基线并重新贴底，再把焦点交给 `role=region` 会话滚动区。自动跟随在 `useLayoutEffect` 的绘制前阶段同样临时改回即时滚动并恢复，避免 CSS 平滑动画让附着状态真实离底而闪出按钮。若焦点原本在被卸载的返回按钮上（键盘滚动/自动回贴），只在确会丢失本组件焦点时交还滚动区，不抢其它已聚焦控件。
+
+**真实代表验收。** 自有隔离 QA Agent／会话 `sess_dfacf3417395ce6ca59b3358`、代表 OpenCode Go DeepSeek-V4.1-Flash 与真实 Docker，仅发本轮自有测试提示；最终 Chrome159 日志、截图和脱敏 JSON 归档于 `v4.50.0-follow-latest-*`。桌面 1440×900 **29/29**、手机 390×844 **25/25**，合计 **54/54**；两报告失败空、控制台/运行时/请求日志/响应错误全空。真实桌面离开中一轮约 7.7 秒、2 次记录调用（含 Bash sleep）`.07 credits`，附着追加一轮约 8.2 秒、2 次调用 `.14 credits`；手机离开中约 7.0 秒、2 次调用 `.12`，附着追加约 6.7 秒、2 次调用 `.13`（均仅代表自有 QA 回合，不是全模型基准）。规范 user/agent 消息逐事件 ID 核对，工具/思考/span 不增加未读；观察未读 1→2 只随第二个规范 agent 消息变化。真实滚轮/触控拖离、真实指针或触控点按、键盘焦点与 Enter 均回底并继续跟随随后真实新回合；重载后已读不显示按钮、在底部。手机离开没有外层横向溢出，空闲按钮约 97×44px，桌面 38px 高按触控规则区分；10 个已跑 axe 状态（两视口各五态：初始、离开空闲、离开未读、附着追加结束、重载已附着）`violations=[]`，但全数仍余 `color-contrast` incomplete（桌面 nodes 26/31/31/26/26；手机 13/25/27/13/13），**不当通过或 WCAG 认证**。
+
+**真实走查暴露并修复。** 第一版真实键盘路径发现 Tab 聚焦返回按钮触发滚动、按钮自动卸载使焦点落 `body`；以“只在钩子看到离开态被清除时接管本组件将丢失的焦点”修正，并保留主动聚焦别处不被抢。首版手机附着追加读取采样短暂发现按钮，因程序滚动沿用平滑动画；改为绘制前同步即时跟随，最终 84 次往返抽样 `jumpSeen=0`、最终距底 0，桌面键盘自动回贴与 Enter 一样焦点落会话滚动区域。两项修复是对真实浏览器结果的修正，不只模拟函数；最终与初版部分失败输出都未冒充成功。
+
+**自动门槛。** `tests/follow-latest.test.ts` 新增 4 项纯函数／SSR 契约并接入 `pnpm verify`：90px 严格边界；仅两类规范消息；去重与离开基线/新历史不计；真实 SSR 在附着不渲染、离开空闲动作名、离开未读独立徽标和 polite 播报。最终 `pnpm verify` exit 0（日志 `.research/qa/v450-final-verify.log`）：严格 TS，**345 项通过**，**185 TS/TSX 模块／185 图节点／0 局部环／0 分层违规**，会话组合 34 模块；Vite 6 **1948 modules**，资产 `index-Z8RgdDXt.css` 309.04kB/gzip 59.93、`index-DroCV6uX.js` 1067.87kB/gzip 317.02 与懒加载 TerminalPanel-BImUF49M.js 344.46kB；仅既有大 chunk 警告。隔离契约32、Skill9、Runtime25 和其余脚本均通过；未做全模型/全部浏览器或多读屏器认证。
+
+**证据与限制。** `docs/evidence/v4.50.0-follow-latest-live.json` 与 `v4.50.0-follow-latest-desktop-01..09-*.png`、`v4.50.0-follow-latest-mobile-01..07-*.png` 共 **16 PNG＋1 JSON**，文档证据总计 **532 原始文件＝383 PNG、52 JPEG、97 JSON**（另说明 1 件，共 533 项）。归档仅包含自有隔离 QA 的可见测试对话与测量／脱敏构造一致状态，不含真实用户历史、Cookie、令牌或原始 provider 密钥。设计取舍、放弃方案、验证记录见 [ADR-0074](../decisions/0074-follow-latest-affordance.md) 与[架构](../architecture/follow-latest.md)。
+
+## 0. v4.49.0 会话侧栏的已记录写入文件：追问之后仍能回到记录的工作区路径（历史）
 
 **真实摩擦与边界。** v4.48 的入口跟随本轮可读回答；收到下一条纯文字追问后旧入口消失，需要翻回旧回答才能找交付路径。本增量仅在浏览器从**已加载规范事件**投影成功且非错的 Write／Edit，按规范化路径去重、记录最近触碰次序，在会话工作区卡展示至多 5 项与完整 `total`（已加载的唯一记录路径数），不是交付物账本、不保证之后仍在／内容正确，不含 Bash、上传、自动生成及未加载历史。用户消息、idle 或 terminated 不清空，后续运行或另一回答仍在；无服务端、DB、Runtime、工具权限、模型选择、预算、账本或 ENV 改动。
 

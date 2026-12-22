@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { cloudApi, errorMessage } from '../../api';
 import { useApp } from '../../store';
@@ -8,6 +8,7 @@ import { findTodoPlan } from './todoPlan';
 import { recordedSessionFiles } from './turnFiles';
 import { findContinuationOffer } from './continuationModel';
 import { findAnswerRecovery, isLeakedToolProtocol } from './finalAnswer';
+import { conversationMessageIds, isNearBottom, unseenMessageCount } from './followLatest';
 import { useSessionDraft } from './useSessionDraft';
 import type { AgentResponseMode } from '../agent-editor/responseMode';
 
@@ -79,11 +80,18 @@ export function useSessionController(id: string, starterPrompt: string) {
   const [exportOpen, setExportOpen] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const stickRef = useRef(true);
+  const [detached, setDetached] = useState(false);
+  const detachedRef = useRef(false);
+  // Set when the focused floating return button is about to unmount. React hands
+  // focus back only after that commit; focusing the transcript earlier would be lost.
+  const focusTranscriptRef = useRef(false);
+  const seenBeforeDetachRef = useRef<Set<string>>(new Set());
   const prevIdRef = useRef(id);
 
   useEffect(() => {
     let alive = true;
     setLoading(true); setLoadError(''); setSession(null); setEvents([]); setStreams({}); setActionError(''); setStopping(false);
+    setDetached(false); detachedRef.current = false; focusTranscriptRef.current = false; seenBeforeDetachRef.current.clear();
     (async () => {
       try {
         const [s, page] = await Promise.all([
@@ -246,10 +254,30 @@ export function useSessionController(id: string, starterPrompt: string) {
   useEffect(() => { if (session && session.status !== 'running' && session.status !== 'rescheduling') setStopping(false); }, [session && session.status]);
 
   const streamLength = Object.values(streams).reduce((n, v) => n + v.text.length, 0);
-  useEffect(() => {
+  // Layout timing keeps newly appended user/assistant content from painting one
+  // frame above the bottom and briefly revealing the detached return button.
+  useLayoutEffect(() => {
     const el = scrollRef.current;
-    if (el && stickRef.current) el.scrollTop = el.scrollHeight;
+    if (!el || !stickRef.current) return;
+    // The transcript uses smooth scrolling for user/anchor navigation. An attached
+    // follow must land before paint instead of animating through off-bottom positions,
+    // which would fire onScroll and flash the detached return button.
+    const priorBehavior = el.style.scrollBehavior;
+    el.style.scrollBehavior = 'auto';
+    el.scrollTop = el.scrollHeight;
+    el.style.scrollBehavior = priorBehavior;
   }, [events.length, streamLength]);
+
+  // Native focus scrolling can bring the transcript back into the follow zone
+  // while the return button is focused. When auto-reattach removes that button,
+  // hand keyboard focus to the transcript instead of letting it fall to <body>.
+  useEffect(() => {
+    if (detached || !focusTranscriptRef.current) return;
+    focusTranscriptRef.current = false;
+    const active = document.activeElement;
+    if (active && active !== document.body && active !== document.documentElement) return;
+    scrollRef.current?.focus({ preventScroll: true });
+  }, [detached]);
 
   const toolResults = useMemo(() => {
     const m: Record<string, ApiEvent> = {};
@@ -260,6 +288,7 @@ export function useSessionController(id: string, starterPrompt: string) {
   const recordedFiles = useMemo(() => recordedSessionFiles(events, toolResults), [events, toolResults]);
   const answerRecovery = useMemo(() => findAnswerRecovery(events, hasMore), [events, hasMore]);
   const continuationOffer = useMemo(() => findContinuationOffer(events), [events]);
+  const unseenMessages = useMemo(() => detached ? unseenMessageCount(events, seenBeforeDetachRef.current) : 0, [events, detached]);
 
 
   const busy = !!session && (session.status === 'running' || session.status === 'rescheduling');
@@ -271,6 +300,8 @@ export function useSessionController(id: string, starterPrompt: string) {
     try {
       const page = await cloudApi<EventsPage>('/sessions/' + id + '/events?limit=100&order=desc&before_id=' + encodeURIComponent(events[0].id));
       const older = (page.data || []).slice().reverse();
+      // History fetched above the reader is not newly received conversation.
+      for (const event of older) if (event.type === 'user.message' || event.type === 'agent.message') seenBeforeDetachRef.current.add(event.id);
       setEvents(prev => { const ids = new Set(prev.map(e => e.id)); return [...older.filter(e => !ids.has(e.id)), ...prev]; });
       setHasMore(!!page.has_more);
     } catch (e) { setActionError(errorMessage(e)); }
@@ -338,6 +369,7 @@ export function useSessionController(id: string, starterPrompt: string) {
     if (text) content.push({ type: 'text', text });
     for (const img of ready) content.push({ type: 'image', source: { type: 'file', file_id: img.fileId } });
     setSending(true); setActionError(''); stickRef.current = true;
+    seenBeforeDetachRef.current.clear(); detachedRef.current = false; setDetached(false);
     try {
       const res = await cloudApi<{ data: ApiEvent[] }>('/sessions/' + id + '/events', { method: 'POST', body: { events: [{ type: 'user.message', content }] } });
       setEvents(prev => mergeEvents(prev, res.data || []));
@@ -462,7 +494,33 @@ export function useSessionController(id: string, starterPrompt: string) {
   const typing = streamEntries.length > 0;
   const onScroll = () => {
     const el = scrollRef.current;
-    if (el) stickRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 90;
+    if (!el) return;
+    const near = isNearBottom(el);
+    stickRef.current = near;
+    if (near) {
+      if (detachedRef.current || seenBeforeDetachRef.current.size) {
+        if (document.activeElement?.classList.contains('chat-jump-latest')) focusTranscriptRef.current = true;
+        seenBeforeDetachRef.current.clear(); detachedRef.current = false; setDetached(false);
+      }
+      return;
+    }
+    if (!detachedRef.current) {
+      seenBeforeDetachRef.current = conversationMessageIds(events);
+      detachedRef.current = true; setDetached(true);
+    }
+  };
+
+  // An explicit return lands immediately, reattaches following and moves focus to the transcript.
+  const returnToLatest = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    stickRef.current = true;
+    const priorBehavior = el.style.scrollBehavior;
+    el.style.scrollBehavior = 'auto';
+    el.scrollTop = el.scrollHeight;
+    el.style.scrollBehavior = priorBehavior;
+    focusTranscriptRef.current = true;
+    seenBeforeDetachRef.current.clear(); detachedRef.current = false; setDetached(false);
   };
 
   return {
@@ -474,5 +532,6 @@ export function useSessionController(id: string, starterPrompt: string) {
     archiveOpen, setArchiveOpen, archiving, restoring, reclaimOpen, setReclaimOpen, reclaiming, renameOpen, setRenameOpen, renameValue, setRenameValue, renaming,
     exportOpen, openExport, closeExport,
     scrollRef, onScroll, loadOlder, submit, stopTurn, archive, restoreSession, reclaimSandbox, openRename, rename, copyTranscript,
+    detached, unseenMessages, returnToLatest,
   };
 }

@@ -1,0 +1,4017 @@
+{
+  "version": "4.53.0",
+  "feature": "question reuse as editable draft and explicit conflict confirmation",
+  "recordedAt": "2026-12-22T19:22:20.372Z",
+  "finishedAt": "2026-12-22T19:23:48.669Z",
+  "scope": {
+    "frontendOnly": true,
+    "backendApiSchemaDepsRuntimeEnvChanges": false,
+    "onlyOwnQaFixtures": true
+  },
+  "qa": {
+    "browserVersion": "Chrome/159.0.8154.110",
+    "serving": "hardened own production at 127.0.0.1:4310",
+    "health": {
+      "version": "4.53.0",
+      "status": "ok",
+      "ready": "ready",
+      "remote": {
+        "registration": "closed",
+        "registration_enabled": false,
+        "secure_cookies": true,
+        "hsts": true,
+        "valid": true
+      }
+    },
+    "consoleRuntimeLogHttpErrors": {
+      "desktop": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "responses": []
+      },
+      "mobile": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "responses": []
+      }
+    },
+    "totals": {
+      "desktop": {
+        "passed": 40,
+        "total": 40,
+        "failed": []
+      },
+      "mobile": {
+        "passed": 22,
+        "total": 22,
+        "failed": []
+      },
+      "all": 62
+    }
+  },
+  "fixtures": {
+    "desktop": {
+      "agent": "agent_9c69b87e4b4e64ce3e96c57e",
+      "session": "sess_251a9e346d8a71d35dba72f5",
+      "title": "QA v4.53.0｜重新编辑提问与草稿冲突",
+      "model": "opencode-go:deepseek-v4.1-flash",
+      "response_mode": "execute"
+    },
+    "mobile": {
+      "agent": "agent_205290037a42a550028aaa4e",
+      "session": "sess_5bba0fe6b24acb17b64eda08",
+      "title": "QA v4.53.0｜重新编辑提问与草稿冲突",
+      "model": "opencode-go:deepseek-v4.1-flash",
+      "response_mode": "execute"
+    }
+  },
+  "desktop": {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "endedAt": "2026-12-22T19:22:47.354Z",
+    "baseline": {
+      "total": 12,
+      "counts": {
+        "user.message": 1,
+        "session.status_running": 1,
+        "span.model_request_start": 2,
+        "agent.thinking": 1,
+        "span.model_request_end": 2,
+        "agent.tool_use": 1,
+        "agent.tool_result": 1,
+        "agent.message": 1,
+        "session.usage": 1,
+        "session.status_idle": 1
+      },
+      "modelCredits": 0.05,
+      "usageTotals": [
+        {
+          "credits": 0.05,
+          "model": 0.05,
+          "tool": {}
+        }
+      ],
+      "userText": "这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。",
+      "answerText": "Bash 工具已成功执行，并输出 V453_BASE_OK。"
+    },
+    "initial": {
+      "questionActions": [
+        {
+          "text": "这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。",
+          "actions": [
+            {
+              "text": "复制",
+              "ariaLabel": "复制这条提问",
+              "title": "复制这条提问",
+              "w": 56,
+              "h": 32,
+              "right": 967
+            },
+            {
+              "text": "重新编辑",
+              "ariaLabel": null,
+              "title": "把这条提问载入输入框继续编辑；不会自动发送。",
+              "w": 74,
+              "h": 32,
+              "right": 1043
+            }
+          ]
+        }
+      ],
+      "dialogs": 0,
+      "toasts": 0,
+      "pendingImages": 0,
+      "composerValue": "这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。"
+    },
+    "copy": {
+      "clipboardExact": true,
+      "clipboardChars": 89,
+      "action": {
+        "ariaLabel": "已复制",
+        "title": "复制这条提问",
+        "text": "已复制 已复制到剪贴板",
+        "srLive": "polite"
+      }
+    },
+    "loaded": {
+      "overflowX": 0,
+      "composer": {
+        "x": 281,
+        "y": 669.171875,
+        "w": 822,
+        "h": 231.125,
+        "right": 1103,
+        "bottom": 900.296875,
+        "minHeight": "auto",
+        "minWidth": "auto",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "fontSize": "14px",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgb(252, 251, 247)",
+        "whiteSpace": "normal",
+        "overflowWrap": "normal",
+        "textOverflow": "clip",
+        "display": "block",
+        "notice": {
+          "x": 295,
+          "y": 748.484375,
+          "w": 794,
+          "h": 33.8125,
+          "right": 1089,
+          "bottom": 782.296875,
+          "minHeight": "0px",
+          "minWidth": "0px",
+          "outlineStyle": "none",
+          "outlineWidth": "3px",
+          "outlineColor": "rgb(36, 75, 53)",
+          "fontSize": "11.5px",
+          "color": "rgb(36, 75, 53)",
+          "bg": "rgb(240, 246, 239)",
+          "whiteSpace": "normal",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "display": "flex",
+          "text": "已把这条提问载入输入框，尚未发送；可以继续编辑。",
+          "role": "status",
+          "live": "polite"
+        },
+        "actions": {
+          "x": 910.34375,
+          "y": 849.296875,
+          "w": 165.65625,
+          "h": 31,
+          "right": 1076,
+          "bottom": 880.296875,
+          "minHeight": "auto",
+          "minWidth": "auto",
+          "outlineStyle": "none",
+          "outlineWidth": "3px",
+          "outlineColor": "rgb(23, 25, 24)",
+          "fontSize": "14px",
+          "color": "rgb(23, 25, 24)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "whiteSpace": "normal",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "display": "flex"
+        },
+        "input": {
+          "x": 308,
+          "y": 799.296875,
+          "w": 768,
+          "h": 46,
+          "right": 1076,
+          "bottom": 845.296875,
+          "minHeight": "46px",
+          "minWidth": "0px",
+          "outlineStyle": "none",
+          "outlineWidth": "3px",
+          "outlineColor": "rgb(23, 25, 24)",
+          "fontSize": "13px",
+          "color": "rgb(23, 25, 24)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "whiteSpace": "pre-wrap",
+          "overflowWrap": "break-word",
+          "textOverflow": "clip",
+          "display": "block"
+        }
+      },
+      "textarea": {
+        "x": 308,
+        "y": 799.296875,
+        "w": 768,
+        "h": 46,
+        "right": 1076,
+        "bottom": 845.296875,
+        "minHeight": "46px",
+        "minWidth": "0px",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "fontSize": "13px",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "whiteSpace": "pre-wrap",
+        "overflowWrap": "break-word",
+        "textOverflow": "clip",
+        "display": "block",
+        "value": "这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。",
+        "length": 89,
+        "disabled": false,
+        "focused": true,
+        "placeholder": "告诉智能体要做什么，Enter 发送，Shift + Enter 换行；也可以只发图片…"
+      },
+      "focused": "TEXTAREA",
+      "dialogs": 0,
+      "toasts": [],
+      "pendingImages": [],
+      "requests": [
+        {
+          "seq": 1,
+          "method": "POST",
+          "path": "/api/v1/cloud/files",
+          "status": 201
+        },
+        {
+          "seq": 2,
+          "method": "DELETE",
+          "path": "/api/v1/cloud/files/file_d794a38c14607dfe1342b719",
+          "status": 200
+        },
+        {
+          "seq": 3,
+          "method": "POST",
+          "path": "/api/v1/cloud/sessions/sess_251a9e346d8a71d35dba72f5/events",
+          "status": 200
+        }
+      ]
+    },
+    "edited": {
+      "expectedChars": 100,
+      "valueMatches": true
+    },
+    "conflict": {
+      "dialog": {
+        "x": 485,
+        "y": 180.359375,
+        "w": 470,
+        "h": 539.28125,
+        "right": 955,
+        "bottom": 719.640625,
+        "minHeight": "auto",
+        "minWidth": "auto",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "fontSize": "14px",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgb(255, 255, 255)",
+        "whiteSpace": "normal",
+        "overflowWrap": "normal",
+        "textOverflow": "clip",
+        "display": "flex",
+        "title": "替换当前草稿？",
+        "bodyText": "输入框里还有未发送的内容。载入这条提问会替换当前草稿。原草稿不会发送。 当前草稿 这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。 【QA 本地补充】 100 个字符 将要载入的提问 这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。 89 个字符 · 只填写文字，不包含图片或其他附件 只会改动输入框里的草稿，不会发送消息、启动模型调用或产生费用。已有对话记录保持不变。",
+        "bodyRaw": "输入框里还有未发送的内容。载入这条提问会替换当前草稿。原草稿不会发送。\n\n当前草稿\n\n这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。 【QA 本地补充】\n\n100 个字符\n\n将要载入的提问\n\n这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。\n\n89 个字符 · 只填写文字，不包含图片或其他附件\n\n只会改动输入框里的草稿，不会发送消息、启动模型调用或产生费用。已有对话记录保持不变。",
+        "bodyScrollWidth": 468,
+        "bodyClientWidth": 468,
+        "cards": [
+          {
+            "x": 509,
+            "y": 309.859375,
+            "w": 422,
+            "h": 129.84375,
+            "right": 931,
+            "bottom": 439.703125,
+            "minHeight": "auto",
+            "minWidth": "0px",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(53, 68, 58)",
+            "fontSize": "13px",
+            "color": "rgb(53, 68, 58)",
+            "bg": "rgb(251, 246, 234)",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "display": "block",
+            "label": "将被替换的当前草稿",
+            "text": "当前草稿 这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。 【QA 本地补充】 100 个字符"
+          },
+          {
+            "x": 509,
+            "y": 448.703125,
+            "w": 422,
+            "h": 129.84375,
+            "right": 931,
+            "bottom": 578.546875,
+            "minHeight": "auto",
+            "minWidth": "0px",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(53, 68, 58)",
+            "fontSize": "13px",
+            "color": "rgb(53, 68, 58)",
+            "bg": "rgb(247, 250, 245)",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "display": "block",
+            "label": "将载入输入框的提问",
+            "text": "将要载入的提问 这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。 89 个字符 · 只填写文字，不包含图片或其他附件"
+          }
+        ],
+        "imageNames": [],
+        "previews": [
+          {
+            "x": 522,
+            "y": 342.359375,
+            "w": 396,
+            "h": 63.75,
+            "right": 918,
+            "bottom": 406.109375,
+            "minHeight": "0px",
+            "minWidth": "0px",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(31, 44, 36)",
+            "fontSize": "12.5px",
+            "color": "rgb(31, 44, 36)",
+            "bg": "rgba(0, 0, 0, 0)",
+            "whiteSpace": "pre-wrap",
+            "overflowWrap": "anywhere",
+            "textOverflow": "clip",
+            "display": "block",
+            "text": "这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。 【QA 本地补充】",
+            "className": "reuse-preview"
+          },
+          {
+            "x": 522,
+            "y": 481.203125,
+            "w": 396,
+            "h": 63.75,
+            "right": 918,
+            "bottom": 544.953125,
+            "minHeight": "0px",
+            "minWidth": "0px",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(31, 44, 36)",
+            "fontSize": "12.5px",
+            "color": "rgb(31, 44, 36)",
+            "bg": "rgba(0, 0, 0, 0)",
+            "whiteSpace": "pre-wrap",
+            "overflowWrap": "anywhere",
+            "textOverflow": "clip",
+            "display": "block",
+            "text": "这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。",
+            "className": "reuse-preview"
+          }
+        ],
+        "buttons": [
+          {
+            "x": 769.828125,
+            "y": 664.640625,
+            "w": 57.484375,
+            "h": 37,
+            "right": 827.3125,
+            "bottom": 701.640625,
+            "minHeight": "auto",
+            "minWidth": "auto",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(52, 55, 50)",
+            "fontSize": "12.8px",
+            "color": "rgb(52, 55, 50)",
+            "bg": "rgb(255, 255, 255)",
+            "whiteSpace": "nowrap",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "display": "flex",
+            "text": "取消",
+            "className": "btn btn-secondary btn-md",
+            "disabled": false
+          },
+          {
+            "x": 835.3125,
+            "y": 664.640625,
+            "w": 95.6875,
+            "h": 37,
+            "right": 931,
+            "bottom": 701.640625,
+            "minHeight": "auto",
+            "minWidth": "auto",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(255, 255, 255)",
+            "fontSize": "12.8px",
+            "color": "rgb(255, 255, 255)",
+            "bg": "rgb(173, 73, 61)",
+            "whiteSpace": "nowrap",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "display": "flex",
+            "text": "替换并载入",
+            "className": "btn btn-danger btn-md",
+            "disabled": false
+          }
+        ],
+        "initialFocusInside": true
+      },
+      "rootInert": true,
+      "initialFocusInside": true,
+      "toasts": []
+    },
+    "cancelled": {
+      "textarea": true,
+      "active": {
+        "x": 969,
+        "y": 310.296875,
+        "w": 74,
+        "h": 32,
+        "right": 1043,
+        "bottom": 342.296875,
+        "minHeight": "32px",
+        "minWidth": "auto",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "rgb(45, 108, 78)",
+        "fontSize": "11px",
+        "color": "rgb(23, 61, 42)",
+        "bg": "rgb(232, 239, 232)",
+        "whiteSpace": "normal",
+        "overflowWrap": "normal",
+        "textOverflow": "clip",
+        "display": "flex",
+        "tag": "BUTTON",
+        "cls": "chat-question-reuse",
+        "role": null,
+        "ariaLabel": null,
+        "title": "把这条提问载入输入框继续编辑；不会自动发送。",
+        "text": "重新编辑"
+      },
+      "dialogs": 0
+    },
+    "replaced": {
+      "draftMatches": true,
+      "focused": true,
+      "activeTag": "TEXTAREA",
+      "notice": {
+        "x": 295,
+        "y": 748.484375,
+        "w": 794,
+        "h": 33.8125,
+        "right": 1089,
+        "bottom": 782.296875,
+        "minHeight": "0px",
+        "minWidth": "0px",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(36, 75, 53)",
+        "fontSize": "11.5px",
+        "color": "rgb(36, 75, 53)",
+        "bg": "rgb(240, 246, 239)",
+        "whiteSpace": "normal",
+        "overflowWrap": "normal",
+        "textOverflow": "clip",
+        "display": "flex",
+        "text": "已用这条提问替换草稿，尚未发送；不会产生费用。",
+        "role": "status",
+        "live": "polite"
+      },
+      "toasts": [],
+      "requests": []
+    },
+    "pendingImage": {
+      "upload": [
+        {
+          "seq": 1,
+          "method": "POST",
+          "path": "/api/v1/cloud/files",
+          "status": 201
+        }
+      ],
+      "emptyDraft": ""
+    },
+    "imageConflict": {
+      "dialog": {
+        "x": 485,
+        "y": 187.734375,
+        "w": 470,
+        "h": 524.53125,
+        "right": 955,
+        "bottom": 712.265625,
+        "minHeight": "auto",
+        "minWidth": "auto",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "fontSize": "14px",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgb(255, 255, 255)",
+        "whiteSpace": "normal",
+        "overflowWrap": "normal",
+        "textOverflow": "clip",
+        "display": "flex",
+        "title": "替换当前草稿？",
+        "bodyText": "输入框里还有未发送的内容。载入这条提问会清空当前草稿并移除 1 张尚未发送的图片。原草稿不会发送。 当前草稿 没有文字 没有文字 · 1 张待发送图片 v453-qa.png 将要载入的提问 这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。 89 个字符 · 只填写文字，不包含图片或其他附件 只会改动输入框里的草稿，不会发送消息、启动模型调用或产生费用。已有对话记录保持不变。",
+        "bodyRaw": "输入框里还有未发送的内容。载入这条提问会清空当前草稿并移除 1 张尚未发送的图片。原草稿不会发送。\n\n当前草稿\n\n没有文字\n\n没有文字 · 1 张待发送图片\n\nv453-qa.png\n将要载入的提问\n\n这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。\n\n89 个字符 · 只填写文字，不包含图片或其他附件\n\n只会改动输入框里的草稿，不会发送消息、启动模型调用或产生费用。已有对话记录保持不变。",
+        "bodyScrollWidth": 468,
+        "bodyClientWidth": 468,
+        "cards": [
+          {
+            "x": 509,
+            "y": 317.234375,
+            "w": 422,
+            "h": 115.09375,
+            "right": 931,
+            "bottom": 432.328125,
+            "minHeight": "auto",
+            "minWidth": "0px",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(53, 68, 58)",
+            "fontSize": "13px",
+            "color": "rgb(53, 68, 58)",
+            "bg": "rgb(251, 246, 234)",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "display": "block",
+            "label": "将被替换的当前草稿",
+            "text": "当前草稿 没有文字 没有文字 · 1 张待发送图片 v453-qa.png"
+          },
+          {
+            "x": 509,
+            "y": 441.328125,
+            "w": 422,
+            "h": 129.84375,
+            "right": 931,
+            "bottom": 571.171875,
+            "minHeight": "auto",
+            "minWidth": "0px",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(53, 68, 58)",
+            "fontSize": "13px",
+            "color": "rgb(53, 68, 58)",
+            "bg": "rgb(247, 250, 245)",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "display": "block",
+            "label": "将载入输入框的提问",
+            "text": "将要载入的提问 这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。 89 个字符 · 只填写文字，不包含图片或其他附件"
+          }
+        ],
+        "imageNames": [
+          "v453-qa.png"
+        ],
+        "previews": [
+          {
+            "x": 522,
+            "y": 349.734375,
+            "w": 396,
+            "h": 21.25,
+            "right": 918,
+            "bottom": 370.984375,
+            "minHeight": "0px",
+            "minWidth": "0px",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(83, 97, 86)",
+            "fontSize": "12.5px",
+            "color": "rgb(83, 97, 86)",
+            "bg": "rgba(0, 0, 0, 0)",
+            "whiteSpace": "pre-wrap",
+            "overflowWrap": "anywhere",
+            "textOverflow": "clip",
+            "display": "block",
+            "text": "没有文字",
+            "className": "reuse-preview is-empty"
+          },
+          {
+            "x": 522,
+            "y": 473.828125,
+            "w": 396,
+            "h": 63.75,
+            "right": 918,
+            "bottom": 537.578125,
+            "minHeight": "0px",
+            "minWidth": "0px",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(31, 44, 36)",
+            "fontSize": "12.5px",
+            "color": "rgb(31, 44, 36)",
+            "bg": "rgba(0, 0, 0, 0)",
+            "whiteSpace": "pre-wrap",
+            "overflowWrap": "anywhere",
+            "textOverflow": "clip",
+            "display": "block",
+            "text": "这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。",
+            "className": "reuse-preview"
+          }
+        ],
+        "buttons": [
+          {
+            "x": 769.828125,
+            "y": 657.265625,
+            "w": 57.484375,
+            "h": 37,
+            "right": 827.3125,
+            "bottom": 694.265625,
+            "minHeight": "auto",
+            "minWidth": "auto",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(52, 55, 50)",
+            "fontSize": "12.8px",
+            "color": "rgb(52, 55, 50)",
+            "bg": "rgb(255, 255, 255)",
+            "whiteSpace": "nowrap",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "display": "flex",
+            "text": "取消",
+            "className": "btn btn-secondary btn-md",
+            "disabled": false
+          },
+          {
+            "x": 835.3125,
+            "y": 657.265625,
+            "w": 95.6875,
+            "h": 37,
+            "right": 931,
+            "bottom": 694.265625,
+            "minHeight": "auto",
+            "minWidth": "auto",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(255, 255, 255)",
+            "fontSize": "12.8px",
+            "color": "rgb(255, 255, 255)",
+            "bg": "rgb(173, 73, 61)",
+            "whiteSpace": "nowrap",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "display": "flex",
+            "text": "替换并载入",
+            "className": "btn btn-danger btn-md",
+            "disabled": false
+          }
+        ],
+        "initialFocusInside": true
+      },
+      "rootInert": true,
+      "toasts": [],
+      "pendingImages": [
+        {
+          "className": "composer-attachment is-ready",
+          "text": "v453-qa.png 已就绪",
+          "name": "v453-qa.png",
+          "status": "已就绪",
+          "img": {
+            "naturalWidth": 1,
+            "naturalHeight": 1,
+            "alt": "待发送图片预览：v453-qa.png"
+          }
+        }
+      ]
+    },
+    "imageReplaced": {
+      "textareaMatches": true,
+      "focused": true,
+      "pending": 0,
+      "composer": {
+        "x": 281,
+        "y": 669.171875,
+        "w": 822,
+        "h": 231.125,
+        "right": 1103,
+        "bottom": 900.296875,
+        "minHeight": "auto",
+        "minWidth": "auto",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "fontSize": "14px",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgb(252, 251, 247)",
+        "whiteSpace": "normal",
+        "overflowWrap": "normal",
+        "textOverflow": "clip",
+        "display": "block",
+        "notice": {
+          "x": 295,
+          "y": 748.484375,
+          "w": 794,
+          "h": 33.8125,
+          "right": 1089,
+          "bottom": 782.296875,
+          "minHeight": "0px",
+          "minWidth": "0px",
+          "outlineStyle": "none",
+          "outlineWidth": "3px",
+          "outlineColor": "rgb(36, 75, 53)",
+          "fontSize": "11.5px",
+          "color": "rgb(36, 75, 53)",
+          "bg": "rgb(240, 246, 239)",
+          "whiteSpace": "normal",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "display": "flex",
+          "text": "已用这条提问替换草稿，尚未发送；不会产生费用。",
+          "role": "status",
+          "live": "polite"
+        },
+        "actions": {
+          "x": 910.34375,
+          "y": 849.296875,
+          "w": 165.65625,
+          "h": 31,
+          "right": 1076,
+          "bottom": 880.296875,
+          "minHeight": "auto",
+          "minWidth": "auto",
+          "outlineStyle": "none",
+          "outlineWidth": "3px",
+          "outlineColor": "rgb(23, 25, 24)",
+          "fontSize": "14px",
+          "color": "rgb(23, 25, 24)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "whiteSpace": "normal",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "display": "flex"
+        },
+        "input": {
+          "x": 308,
+          "y": 799.296875,
+          "w": 768,
+          "h": 46,
+          "right": 1076,
+          "bottom": 845.296875,
+          "minHeight": "46px",
+          "minWidth": "0px",
+          "outlineStyle": "none",
+          "outlineWidth": "3px",
+          "outlineColor": "rgb(23, 25, 24)",
+          "fontSize": "13px",
+          "color": "rgb(23, 25, 24)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "whiteSpace": "pre-wrap",
+          "overflowWrap": "break-word",
+          "textOverflow": "clip",
+          "display": "block"
+        }
+      },
+      "requests": [
+        {
+          "seq": 1,
+          "method": "POST",
+          "path": "/api/v1/cloud/files",
+          "status": 201
+        },
+        {
+          "seq": 2,
+          "method": "DELETE",
+          "path": "/api/v1/cloud/files/file_d794a38c14607dfe1342b719",
+          "status": 200
+        }
+      ],
+      "toasts": []
+    },
+    "busy": {
+      "startedAt": "2026-12-22T19:22:33.997Z",
+      "completedAt": "2026-12-22T19:22:47.285Z",
+      "waitMs": 10857,
+      "runningQuestions": 2,
+      "loadedDraft": {
+        "textareaValue": "这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。",
+        "focused": true,
+        "disabled": false,
+        "composerButtons": [
+          {
+            "text": "添加图片",
+            "disabled": true
+          },
+          {
+            "text": "停止本轮",
+            "disabled": false
+          }
+        ],
+        "composer": {
+          "x": 281,
+          "y": 669.171875,
+          "w": 822,
+          "h": 231.125,
+          "right": 1103,
+          "bottom": 900.296875,
+          "minHeight": "auto",
+          "minWidth": "auto",
+          "outlineStyle": "none",
+          "outlineWidth": "3px",
+          "outlineColor": "rgb(23, 25, 24)",
+          "fontSize": "14px",
+          "color": "rgb(23, 25, 24)",
+          "bg": "rgb(252, 251, 247)",
+          "whiteSpace": "normal",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "display": "block",
+          "notice": {
+            "x": 295,
+            "y": 748.484375,
+            "w": 794,
+            "h": 33.8125,
+            "right": 1089,
+            "bottom": 782.296875,
+            "minHeight": "0px",
+            "minWidth": "0px",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(36, 75, 53)",
+            "fontSize": "11.5px",
+            "color": "rgb(36, 75, 53)",
+            "bg": "rgb(240, 246, 239)",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "display": "flex",
+            "text": "已把这条提问载入输入框，尚未发送；可以继续编辑。",
+            "role": "status",
+            "live": "polite"
+          },
+          "actions": {
+            "x": 888.46875,
+            "y": 849.296875,
+            "w": 187.53125,
+            "h": 31,
+            "right": 1076,
+            "bottom": 880.296875,
+            "minHeight": "auto",
+            "minWidth": "auto",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(23, 25, 24)",
+            "fontSize": "14px",
+            "color": "rgb(23, 25, 24)",
+            "bg": "rgba(0, 0, 0, 0)",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "display": "flex"
+          },
+          "input": {
+            "x": 308,
+            "y": 799.296875,
+            "w": 768,
+            "h": 46,
+            "right": 1076,
+            "bottom": 845.296875,
+            "minHeight": "46px",
+            "minWidth": "0px",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(23, 25, 24)",
+            "fontSize": "13px",
+            "color": "rgb(23, 25, 24)",
+            "bg": "rgba(0, 0, 0, 0)",
+            "whiteSpace": "pre-wrap",
+            "overflowWrap": "break-word",
+            "textOverflow": "clip",
+            "display": "block"
+          }
+        },
+        "toasts": [],
+        "requests": [
+          {
+            "seq": 1,
+            "method": "POST",
+            "path": "/api/v1/cloud/files",
+            "status": 201
+          },
+          {
+            "seq": 2,
+            "method": "DELETE",
+            "path": "/api/v1/cloud/files/file_d794a38c14607dfe1342b719",
+            "status": 200
+          },
+          {
+            "seq": 3,
+            "method": "POST",
+            "path": "/api/v1/cloud/sessions/sess_251a9e346d8a71d35dba72f5/events",
+            "status": 200
+          }
+        ],
+        "questions": 2
+      },
+      "enterWhileBusy": {
+        "activeBusy": true,
+        "textareaValue": "这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。",
+        "focused": true,
+        "questions": 2,
+        "requests": [
+          {
+            "seq": 1,
+            "method": "POST",
+            "path": "/api/v1/cloud/files",
+            "status": 201
+          },
+          {
+            "seq": 2,
+            "method": "DELETE",
+            "path": "/api/v1/cloud/files/file_d794a38c14607dfe1342b719",
+            "status": 200
+          },
+          {
+            "seq": 3,
+            "method": "POST",
+            "path": "/api/v1/cloud/sessions/sess_251a9e346d8a71d35dba72f5/events",
+            "status": 200
+          }
+        ]
+      },
+      "finalAnswers": [
+        {
+          "id": "evt_02e4a5b94f69c74d88779efc028e1324",
+          "text": "Bash 工具已成功执行，并输出 V453_BASE_OK。",
+          "unreadable": false
+        },
+        {
+          "id": "evt_f6a98e7abb39851655bf929ef88a0644",
+          "text": "忙碌轮次已经完成。",
+          "unreadable": false
+        }
+      ],
+      "editableAfter": [
+        {
+          "text": "添加图片",
+          "disabled": false
+        },
+        {
+          "text": "发送",
+          "disabled": false
+        }
+      ],
+      "summary": {
+        "total": 24,
+        "counts": {
+          "user.message": 2,
+          "session.status_running": 2,
+          "span.model_request_start": 4,
+          "agent.thinking": 2,
+          "span.model_request_end": 4,
+          "agent.tool_use": 2,
+          "agent.tool_result": 2,
+          "agent.message": 2,
+          "session.usage": 2,
+          "session.status_idle": 2
+        },
+        "modelCredits": 0.1,
+        "usageTotals": [
+          {
+            "credits": 0.05,
+            "model": 0.05,
+            "tool": {}
+          },
+          {
+            "credits": 0.1,
+            "model": 0.1,
+            "tool": {}
+          }
+        ]
+      },
+      "addedTypes": {
+        "user.message": 1,
+        "session.status_running": 1,
+        "span.model_request_start": 2,
+        "agent.thinking": 1,
+        "span.model_request_end": 2,
+        "agent.tool_use": 1,
+        "agent.tool_result": 1,
+        "agent.message": 1,
+        "session.usage": 1,
+        "session.status_idle": 1
+      },
+      "toolUses": [
+        {
+          "name": "Bash",
+          "input": {
+            "command": "sleep 8; printf 'V453_BUSY_TOOL_OK\\n'",
+            "description": "等待8秒后打印验收标记",
+            "timeout": 30
+          }
+        }
+      ],
+      "idle": [
+        {
+          "type": "end_turn"
+        }
+      ]
+    },
+    "requests": [
+      {
+        "seq": 1,
+        "method": "POST",
+        "path": "/api/v1/cloud/files",
+        "status": 201
+      },
+      {
+        "seq": 2,
+        "method": "DELETE",
+        "path": "/api/v1/cloud/files/file_d794a38c14607dfe1342b719",
+        "status": 200
+      },
+      {
+        "seq": 3,
+        "method": "POST",
+        "path": "/api/v1/cloud/sessions/sess_251a9e346d8a71d35dba72f5/events",
+        "status": 200
+      }
+    ],
+    "checks": [
+      {
+        "name": "hardened own production serves v4.53.0 healthy and ready",
+        "pass": true,
+        "detail": {
+          "version": "4.53.0",
+          "status": "ok",
+          "ready": "ready",
+          "remote": {
+            "registration": "closed",
+            "registration_enabled": false,
+            "secure_cookies": true,
+            "hsts": true,
+            "valid": true
+          }
+        }
+      },
+      {
+        "name": "own real Flash execute fixture has one captured question, a real Bash tool result and one readable answer",
+        "pass": true,
+        "detail": {
+          "counts": {
+            "user.message": 1,
+            "session.status_running": 1,
+            "span.model_request_start": 2,
+            "agent.thinking": 1,
+            "span.model_request_end": 2,
+            "agent.tool_use": 1,
+            "agent.tool_result": 1,
+            "agent.message": 1,
+            "session.usage": 1,
+            "session.status_idle": 1
+          },
+          "credits": 0.05,
+          "toolResult": [
+            {
+              "type": "text",
+              "text": "V453_BASE_OK\n"
+            }
+          ],
+          "answerText": "Bash 工具已成功执行，并输出 V453_BASE_OK。"
+        }
+      },
+      {
+        "name": "initial question is the exact captured text-only prompt with copy and re-edit actions",
+        "pass": true,
+        "detail": {
+          "actionCount": 2,
+          "copy": {
+            "ariaLabel": "复制这条提问",
+            "title": "复制这条提问",
+            "text": "复制"
+          },
+          "reuse": {
+            "ariaLabel": null,
+            "title": "把这条提问载入输入框继续编辑；不会自动发送。",
+            "text": "重新编辑"
+          },
+          "chars": 89
+        }
+      },
+      {
+        "name": "question controls have touch-sized targets inside the viewport horizontally at this viewport",
+        "pass": true,
+        "detail": {
+          "copyRect": {
+            "x": 911,
+            "y": 310.296875,
+            "w": 56,
+            "h": 32
+          },
+          "reuseRect": {
+            "x": 969,
+            "y": 310.296875,
+            "w": 74,
+            "h": 32
+          },
+          "bubble": {
+            "x": 405.40625,
+            "y": 347.296875,
+            "w": 639.59375,
+            "h": 68.1875,
+            "right": 1045,
+            "bottom": 415.484375,
+            "minHeight": "auto",
+            "minWidth": "auto",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(245, 248, 242)",
+            "fontSize": "13.2px",
+            "color": "rgb(245, 248, 242)",
+            "bg": "rgb(32, 40, 35)",
+            "whiteSpace": "pre-wrap",
+            "overflowWrap": "anywhere",
+            "textOverflow": "clip",
+            "display": "block"
+          },
+          "meta": {
+            "x": 796.015625,
+            "y": 310.296875,
+            "w": 248.984375,
+            "h": 32,
+            "right": 1045,
+            "bottom": 342.296875,
+            "minHeight": "auto",
+            "minWidth": "auto",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(154, 157, 147)",
+            "fontSize": "10px",
+            "color": "rgb(154, 157, 147)",
+            "bg": "rgba(0, 0, 0, 0)",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "display": "flex"
+          },
+          "overflowX": 0,
+          "minTap": 32
+        }
+      },
+      {
+        "name": "composer starts empty and enabled; no dialogs or local images exist initially",
+        "pass": true,
+        "detail": {
+          "composerButtons": [
+            {
+              "text": "添加图片",
+              "disabled": false
+            },
+            {
+              "text": "发送",
+              "disabled": true
+            }
+          ],
+          "textarea": {
+            "disabled": false,
+            "focused": false
+          },
+          "pending": 0
+        }
+      },
+      {
+        "name": "axe initial reports zero confirmed violations",
+        "pass": true,
+        "detail": {
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 18,
+              "samples": [
+                {
+                  "target": [
+                    ".workspace-avatar"
+                  ],
+                  "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+                  "html": "<span class=\"workspace-avatar\">Y</span>"
+                },
+                {
+                  "target": [
+                    ".chat-msg-user > .chat-msg-main > .chat-meta > span:nth-child(1)"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+                  "html": "<span>2026/12/23 03:22</span>"
+                },
+                {
+                  "target": [
+                    ".chat-meta > span:nth-child(2)"
+                  ],
+                  "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+                  "html": "<span>你</span>"
+                }
+              ]
+            }
+          ],
+          "passes": 41
+        }
+      },
+      {
+        "name": "after revealing the earlier question, both actions are visible inside the viewport and transcript scroll area with touch-sized targets",
+        "pass": true,
+        "detail": {
+          "scroll": {
+            "x": 281,
+            "y": 289.296875,
+            "w": 822,
+            "h": 420.6875,
+            "right": 1103,
+            "bottom": 709.984375,
+            "minHeight": "0px",
+            "minWidth": "0px",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(23, 25, 24)",
+            "fontSize": "14px",
+            "color": "rgb(23, 25, 24)",
+            "bg": "rgba(0, 0, 0, 0)",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "display": "block",
+            "top": 0,
+            "client": 421,
+            "height": 421,
+            "remaining": 0
+          },
+          "copy": {
+            "x": 911,
+            "y": 310.296875,
+            "w": 56,
+            "h": 32,
+            "bottom": 342.296875
+          },
+          "reuse": {
+            "x": 969,
+            "y": 310.296875,
+            "w": 74,
+            "h": 32,
+            "bottom": 342.296875
+          }
+        }
+      },
+      {
+        "name": "real pointer/touch copy places the exact prompt characters on the real clipboard and shows copied feedback",
+        "pass": true,
+        "detail": {
+          "clipboardExact": true,
+          "clipboardChars": 89,
+          "action": {
+            "ariaLabel": "已复制",
+            "title": "复制这条提问",
+            "text": "已复制 已复制到剪贴板",
+            "srLive": "polite"
+          }
+        }
+      },
+      {
+        "name": "copy feedback resets to the named copy control without changing the draft",
+        "pass": true,
+        "detail": {
+          "ariaLabel": "复制这条提问",
+          "text": "复制"
+        }
+      },
+      {
+        "name": "re-edit with an empty draft loads the exact question without a confirmation dialog",
+        "pass": true,
+        "detail": {
+          "draftMatches": true,
+          "chars": 89,
+          "focused": true,
+          "disabled": false,
+          "dialogs": 0
+        }
+      },
+      {
+        "name": "load is announced by an inline composer status, not a transient toast, with no model call or data mutation",
+        "pass": true,
+        "detail": {
+          "composer": {
+            "x": 281,
+            "y": 669.171875,
+            "w": 822,
+            "h": 231.125,
+            "right": 1103,
+            "bottom": 900.296875,
+            "minHeight": "auto",
+            "minWidth": "auto",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(23, 25, 24)",
+            "fontSize": "14px",
+            "color": "rgb(23, 25, 24)",
+            "bg": "rgb(252, 251, 247)",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "display": "block",
+            "notice": {
+              "x": 295,
+              "y": 748.484375,
+              "w": 794,
+              "h": 33.8125,
+              "right": 1089,
+              "bottom": 782.296875,
+              "minHeight": "0px",
+              "minWidth": "0px",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "outlineColor": "rgb(36, 75, 53)",
+              "fontSize": "11.5px",
+              "color": "rgb(36, 75, 53)",
+              "bg": "rgb(240, 246, 239)",
+              "whiteSpace": "normal",
+              "overflowWrap": "normal",
+              "textOverflow": "clip",
+              "display": "flex",
+              "text": "已把这条提问载入输入框，尚未发送；可以继续编辑。",
+              "role": "status",
+              "live": "polite"
+            },
+            "actions": {
+              "x": 910.34375,
+              "y": 849.296875,
+              "w": 165.65625,
+              "h": 31,
+              "right": 1076,
+              "bottom": 880.296875,
+              "minHeight": "auto",
+              "minWidth": "auto",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "outlineColor": "rgb(23, 25, 24)",
+              "fontSize": "14px",
+              "color": "rgb(23, 25, 24)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "whiteSpace": "normal",
+              "overflowWrap": "normal",
+              "textOverflow": "clip",
+              "display": "flex"
+            },
+            "input": {
+              "x": 308,
+              "y": 799.296875,
+              "w": 768,
+              "h": 46,
+              "right": 1076,
+              "bottom": 845.296875,
+              "minHeight": "46px",
+              "minWidth": "0px",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "outlineColor": "rgb(23, 25, 24)",
+              "fontSize": "13px",
+              "color": "rgb(23, 25, 24)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "whiteSpace": "pre-wrap",
+              "overflowWrap": "break-word",
+              "textOverflow": "clip",
+              "display": "block"
+            }
+          },
+          "toasts": [],
+          "requests": [],
+          "apiEvents": 12
+        }
+      },
+      {
+        "name": "focus reveals the complete composer, including actions and inline notice, inside the viewport without horizontal overflow",
+        "pass": true,
+        "detail": {
+          "viewport": {
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "right": 1440,
+            "bottom": 900
+          },
+          "composer": {
+            "x": 281,
+            "y": 669.171875,
+            "w": 822,
+            "h": 231.125,
+            "right": 1103,
+            "bottom": 900.296875,
+            "minHeight": "auto",
+            "minWidth": "auto",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(23, 25, 24)",
+            "fontSize": "14px",
+            "color": "rgb(23, 25, 24)",
+            "bg": "rgb(252, 251, 247)",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "display": "block",
+            "notice": {
+              "x": 295,
+              "y": 748.484375,
+              "w": 794,
+              "h": 33.8125,
+              "right": 1089,
+              "bottom": 782.296875,
+              "minHeight": "0px",
+              "minWidth": "0px",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "outlineColor": "rgb(36, 75, 53)",
+              "fontSize": "11.5px",
+              "color": "rgb(36, 75, 53)",
+              "bg": "rgb(240, 246, 239)",
+              "whiteSpace": "normal",
+              "overflowWrap": "normal",
+              "textOverflow": "clip",
+              "display": "flex",
+              "text": "已把这条提问载入输入框，尚未发送；可以继续编辑。",
+              "role": "status",
+              "live": "polite"
+            },
+            "actions": {
+              "x": 910.34375,
+              "y": 849.296875,
+              "w": 165.65625,
+              "h": 31,
+              "right": 1076,
+              "bottom": 880.296875,
+              "minHeight": "auto",
+              "minWidth": "auto",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "outlineColor": "rgb(23, 25, 24)",
+              "fontSize": "14px",
+              "color": "rgb(23, 25, 24)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "whiteSpace": "normal",
+              "overflowWrap": "normal",
+              "textOverflow": "clip",
+              "display": "flex"
+            },
+            "input": {
+              "x": 308,
+              "y": 799.296875,
+              "w": 768,
+              "h": 46,
+              "right": 1076,
+              "bottom": 845.296875,
+              "minHeight": "46px",
+              "minWidth": "0px",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "outlineColor": "rgb(23, 25, 24)",
+              "fontSize": "13px",
+              "color": "rgb(23, 25, 24)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "whiteSpace": "pre-wrap",
+              "overflowWrap": "break-word",
+              "textOverflow": "clip",
+              "display": "block"
+            }
+          },
+          "textarea": {
+            "y": 799.296875,
+            "bottom": 845.296875
+          },
+          "overflowX": 0
+        }
+      },
+      {
+        "name": "axe draft-loaded reports zero confirmed violations",
+        "pass": true,
+        "detail": {
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 17,
+              "samples": [
+                {
+                  "target": [
+                    ".workspace-avatar"
+                  ],
+                  "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+                  "html": "<span class=\"workspace-avatar\">Y</span>"
+                },
+                {
+                  "target": [
+                    ".chat-msg-user > .chat-msg-main > .chat-meta > span:nth-child(1)"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+                  "html": "<span>2026/12/23 03:22</span>"
+                },
+                {
+                  "target": [
+                    ".chat-meta > span:nth-child(2)"
+                  ],
+                  "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+                  "html": "<span>你</span>"
+                }
+              ]
+            }
+          ],
+          "passes": 41
+        }
+      },
+      {
+        "name": "real keyboard insertion edits the loaded draft locally without sending or changing server history",
+        "pass": true,
+        "detail": {
+          "chars": 100,
+          "expectedChars": 100,
+          "focused": true,
+          "requests": []
+        }
+      },
+      {
+        "name": "different draft opens exactly one explicit replacement confirmation with cancellation focused",
+        "pass": true,
+        "detail": {
+          "title": "替换当前草稿？",
+          "buttons": [
+            {
+              "text": "取消",
+              "className": "btn btn-secondary btn-md",
+              "h": 37
+            },
+            {
+              "text": "替换并载入",
+              "className": "btn btn-danger btn-md",
+              "h": 37
+            }
+          ],
+          "active": "BUTTON:取消"
+        }
+      },
+      {
+        "name": "dialog explains both local drafts, exact character counts, previews and the no-send/no-fee consequence",
+        "pass": true,
+        "detail": {
+          "sentence": "输入框里还有未发送的内容。载入这条提问会替换当前草稿。原草稿不会发送。 当前草稿 这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。 【QA 本地补充】 100 个字符 将要载入的提问 这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。 89 个字符 · 只填写文",
+          "cards": [
+            {
+              "label": "将被替换的当前草稿",
+              "text": "当前草稿 这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。 【QA 本地补充】 100 个字符"
+            },
+            {
+              "label": "将载入输入框的提问",
+              "text": "将要载入的提问 这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。 89 个字符 · 只填写文字，不包含图片或其他附件"
+            }
+          ],
+          "previews": [
+            {
+              "text": "这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。 【QA 本地补充】",
+              "className": "reuse-preview"
+            },
+            {
+              "text": "这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。",
+              "className": "reuse-preview"
+            }
+          ]
+        }
+      },
+      {
+        "name": "confirmation fits at this viewport with wrapping cards and usable action heights; underlying draft remains intact",
+        "pass": true,
+        "detail": {
+          "dialog": {
+            "x": 485,
+            "y": 180.359375,
+            "w": 470,
+            "h": 539.28125,
+            "bottom": 719.640625
+          },
+          "bodyScrollWidth": 468,
+          "bodyClientWidth": 468,
+          "cards": [
+            {
+              "x": 509,
+              "y": 309.859375,
+              "w": 422,
+              "h": 129.84375,
+              "right": 931
+            },
+            {
+              "x": 509,
+              "y": 448.703125,
+              "w": 422,
+              "h": 129.84375,
+              "right": 931
+            }
+          ],
+          "buttons": [
+            {
+              "text": "取消",
+              "w": 57.484375,
+              "h": 37
+            },
+            {
+              "text": "替换并载入",
+              "w": 95.6875,
+              "h": 37
+            }
+          ],
+          "viewport": {
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "right": 1440,
+            "bottom": 900
+          }
+        }
+      },
+      {
+        "name": "axe conflict-open reports zero confirmed violations",
+        "pass": true,
+        "detail": {
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 3,
+              "samples": [
+                {
+                  "target": [
+                    ".is-current > .reuse-preview"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined because it partially overlaps other elements",
+                  "html": "<p class=\"reuse-preview\">这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。 【QA 本地补充】</p>"
+                },
+                {
+                  "target": [
+                    "section[aria-label=\"将载入输入框的提问\"] > .reuse-preview"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined because it partially overlaps other elements",
+                  "html": "<p class=\"reuse-preview\">这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。</p>"
+                },
+                {
+                  "target": [
+                    ".reuse-note"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined because it partially overlaps other elements",
+                  "html": "<p class=\"reuse-note\">只会改动输入框里的草稿，不会发送消息、启动模型调用或产生费用。已有对话记录保持不变。</p>"
+                }
+              ]
+            }
+          ],
+          "passes": 30
+        }
+      },
+      {
+        "name": "Escape cancels the confirmation, preserves the edited draft and returns focus to the invoking re-edit button without mutation",
+        "pass": true,
+        "detail": {
+          "textarea": true,
+          "active": {
+            "x": 969,
+            "y": 310.296875,
+            "w": 74,
+            "h": 32,
+            "right": 1043,
+            "bottom": 342.296875,
+            "minHeight": "32px",
+            "minWidth": "auto",
+            "outlineStyle": "solid",
+            "outlineWidth": "2px",
+            "outlineColor": "rgb(45, 108, 78)",
+            "fontSize": "11px",
+            "color": "rgb(23, 61, 42)",
+            "bg": "rgb(232, 239, 232)",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "display": "flex",
+            "tag": "BUTTON",
+            "cls": "chat-question-reuse",
+            "role": null,
+            "ariaLabel": null,
+            "title": "把这条提问载入输入框继续编辑；不会自动发送。",
+            "text": "重新编辑"
+          },
+          "dialogs": 0
+        }
+      },
+      {
+        "name": "reopening the conflict focuses cancel again for keyboard users",
+        "pass": true,
+        "detail": {
+          "active": "取消",
+          "dialogs": 1
+        }
+      },
+      {
+        "name": "Tab moves inside the dialog to the explicit danger confirm action",
+        "pass": true,
+        "detail": {
+          "active": {
+            "tag": "BUTTON",
+            "text": "替换并载入",
+            "cls": "btn btn-danger btn-md"
+          }
+        }
+      },
+      {
+        "name": "explicit confirmation replaces only the local draft with the exact question and returns focus to the composer",
+        "pass": true,
+        "detail": {
+          "draftMatches": true,
+          "focused": true,
+          "active": {
+            "x": 308,
+            "y": 799.296875,
+            "w": 768,
+            "h": 46,
+            "right": 1076,
+            "bottom": 845.296875,
+            "minHeight": "46px",
+            "minWidth": "0px",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(23, 25, 24)",
+            "fontSize": "13px",
+            "color": "rgb(23, 25, 24)",
+            "bg": "rgba(0, 0, 0, 0)",
+            "whiteSpace": "pre-wrap",
+            "overflowWrap": "break-word",
+            "textOverflow": "clip",
+            "display": "block",
+            "tag": "TEXTAREA",
+            "cls": "composer-input",
+            "role": null,
+            "ariaLabel": null,
+            "title": null,
+            "text": ""
+          },
+          "dialogs": 0,
+          "composer": {
+            "x": 281,
+            "y": 669.171875,
+            "w": 822,
+            "h": 231.125,
+            "right": 1103,
+            "bottom": 900.296875,
+            "minHeight": "auto",
+            "minWidth": "auto",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(23, 25, 24)",
+            "fontSize": "14px",
+            "color": "rgb(23, 25, 24)",
+            "bg": "rgb(252, 251, 247)",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "display": "block",
+            "notice": {
+              "x": 295,
+              "y": 748.484375,
+              "w": 794,
+              "h": 33.8125,
+              "right": 1089,
+              "bottom": 782.296875,
+              "minHeight": "0px",
+              "minWidth": "0px",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "outlineColor": "rgb(36, 75, 53)",
+              "fontSize": "11.5px",
+              "color": "rgb(36, 75, 53)",
+              "bg": "rgb(240, 246, 239)",
+              "whiteSpace": "normal",
+              "overflowWrap": "normal",
+              "textOverflow": "clip",
+              "display": "flex",
+              "text": "已用这条提问替换草稿，尚未发送；不会产生费用。",
+              "role": "status",
+              "live": "polite"
+            },
+            "actions": {
+              "x": 910.34375,
+              "y": 849.296875,
+              "w": 165.65625,
+              "h": 31,
+              "right": 1076,
+              "bottom": 880.296875,
+              "minHeight": "auto",
+              "minWidth": "auto",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "outlineColor": "rgb(23, 25, 24)",
+              "fontSize": "14px",
+              "color": "rgb(23, 25, 24)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "whiteSpace": "normal",
+              "overflowWrap": "normal",
+              "textOverflow": "clip",
+              "display": "flex"
+            },
+            "input": {
+              "x": 308,
+              "y": 799.296875,
+              "w": 768,
+              "h": 46,
+              "right": 1076,
+              "bottom": 845.296875,
+              "minHeight": "46px",
+              "minWidth": "0px",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "outlineColor": "rgb(23, 25, 24)",
+              "fontSize": "13px",
+              "color": "rgb(23, 25, 24)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "whiteSpace": "pre-wrap",
+              "overflowWrap": "break-word",
+              "textOverflow": "clip",
+              "display": "block"
+            }
+          },
+          "toasts": [],
+          "requests": [],
+          "events": 12
+        }
+      },
+      {
+        "name": "axe draft-replaced reports zero confirmed violations",
+        "pass": true,
+        "detail": {
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 17,
+              "samples": [
+                {
+                  "target": [
+                    ".workspace-avatar"
+                  ],
+                  "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+                  "html": "<span class=\"workspace-avatar\">Y</span>"
+                },
+                {
+                  "target": [
+                    ".chat-msg-user > .chat-msg-main > .chat-meta > span:nth-child(1)"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+                  "html": "<span>2026/12/23 03:22</span>"
+                },
+                {
+                  "target": [
+                    ".chat-meta > span:nth-child(2)"
+                  ],
+                  "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+                  "html": "<span>你</span>"
+                }
+              ]
+            }
+          ],
+          "passes": 41
+        }
+      },
+      {
+        "name": "re-edit with the identical current draft opens no dialog and only announces that it is already loaded",
+        "pass": true,
+        "detail": {
+          "dialogs": 0,
+          "toasts": [],
+          "focused": true
+        }
+      },
+      {
+        "name": "real Backspace clears the editable draft before the pending-image scenario",
+        "pass": true,
+        "detail": {
+          "value": "",
+          "focused": true
+        }
+      },
+      {
+        "name": "real file-input upload makes a genuine ready pending image while the draft text stays empty",
+        "pass": true,
+        "detail": [
+          {
+            "className": "composer-attachment is-ready",
+            "text": "v453-qa.png 已就绪",
+            "name": "v453-qa.png",
+            "status": "已就绪",
+            "img": {
+              "naturalWidth": 1,
+              "naturalHeight": 1,
+              "alt": "待发送图片预览：v453-qa.png"
+            }
+          }
+        ]
+      },
+      {
+        "name": "pending image with no text opens the explicit confirmation describing what will be cleared and removed",
+        "pass": true,
+        "detail": {
+          "body": "输入框里还有未发送的内容。载入这条提问会清空当前草稿并移除 1 张尚未发送的图片。原草稿不会发送。 当前草稿 没有文字 没有文字 · 1 张待发送图片 v453-qa.png 将要载入的提问 这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。 89 个字符 · 只填写文字，不包含图片或其他附件 只会改动输入框里的草稿，不会发送消息、启动模型调用或产生费用。已有对话记录保持不变。",
+          "cards": [
+            "当前草稿 没有文字 没有文字 · 1 张待发送图片 v453-qa.png",
+            "将要载入的提问 这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。 89 个字符 · 只填写文字，不包含图片或其他附件"
+          ],
+          "previews": [
+            {
+              "x": 522,
+              "y": 349.734375,
+              "w": 396,
+              "h": 21.25,
+              "right": 918,
+              "bottom": 370.984375,
+              "minHeight": "0px",
+              "minWidth": "0px",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "outlineColor": "rgb(83, 97, 86)",
+              "fontSize": "12.5px",
+              "color": "rgb(83, 97, 86)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "whiteSpace": "pre-wrap",
+              "overflowWrap": "anywhere",
+              "textOverflow": "clip",
+              "display": "block",
+              "text": "没有文字",
+              "className": "reuse-preview is-empty"
+            },
+            {
+              "x": 522,
+              "y": 473.828125,
+              "w": 396,
+              "h": 63.75,
+              "right": 918,
+              "bottom": 537.578125,
+              "minHeight": "0px",
+              "minWidth": "0px",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "outlineColor": "rgb(31, 44, 36)",
+              "fontSize": "12.5px",
+              "color": "rgb(31, 44, 36)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "whiteSpace": "pre-wrap",
+              "overflowWrap": "anywhere",
+              "textOverflow": "clip",
+              "display": "block",
+              "text": "这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。",
+              "className": "reuse-preview"
+            }
+          ],
+          "imageNames": [
+            "v453-qa.png"
+          ]
+        }
+      },
+      {
+        "name": "pending-image confirmation fits at 1440 and still shows only the upload POST; no event was sent",
+        "pass": true,
+        "detail": {
+          "dialog": {
+            "x": 485,
+            "y": 187.734375,
+            "w": 470,
+            "h": 524.53125
+          },
+          "buttons": [
+            {
+              "text": "取消",
+              "h": 37
+            },
+            {
+              "text": "替换并载入",
+              "h": 37
+            }
+          ],
+          "requests": [
+            {
+              "seq": 1,
+              "method": "POST",
+              "path": "/api/v1/cloud/files",
+              "status": 201
+            }
+          ]
+        }
+      },
+      {
+        "name": "axe conflict-image reports zero confirmed violations",
+        "pass": true,
+        "detail": {
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 1,
+              "samples": [
+                {
+                  "target": [
+                    ".reuse-conflict > p:nth-child(1)"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined because it partially overlaps other elements",
+                  "html": "<p>输入框里还有未发送的内容。载入这条提问会清空当前草稿并移除 1 张尚未发送的图片。原草稿不会发送。</p>"
+                }
+              ]
+            }
+          ],
+          "passes": 32
+        }
+      },
+      {
+        "name": "cancelling the image confirmation keeps both the empty draft and the ready pending upload",
+        "pass": true,
+        "detail": {
+          "pending": [
+            {
+              "className": "composer-attachment is-ready",
+              "text": "v453-qa.png 已就绪",
+              "name": "v453-qa.png",
+              "status": "已就绪",
+              "img": {
+                "naturalWidth": 1,
+                "naturalHeight": 1,
+                "alt": "待发送图片预览：v453-qa.png"
+              }
+            }
+          ],
+          "requests": [
+            {
+              "seq": 1,
+              "method": "POST",
+              "path": "/api/v1/cloud/files",
+              "status": 201
+            }
+          ],
+          "active": {
+            "x": 969,
+            "y": 310.296875,
+            "w": 74,
+            "h": 32,
+            "right": 1043,
+            "bottom": 342.296875,
+            "minHeight": "32px",
+            "minWidth": "auto",
+            "outlineStyle": "solid",
+            "outlineWidth": "2px",
+            "outlineColor": "rgb(45, 108, 78)",
+            "fontSize": "11px",
+            "color": "rgb(23, 61, 42)",
+            "bg": "rgb(232, 239, 232)",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "display": "flex",
+            "tag": "BUTTON",
+            "cls": "chat-question-reuse",
+            "role": null,
+            "ariaLabel": null,
+            "title": "把这条提问载入输入框继续编辑；不会自动发送。",
+            "text": "重新编辑"
+          }
+        }
+      },
+      {
+        "name": "confirming discards the pending image and uploaded file, loads the exact prompt and returns focus to the composer",
+        "pass": true,
+        "detail": {
+          "textareaMatches": true,
+          "focused": true,
+          "pending": 0,
+          "composer": {
+            "x": 281,
+            "y": 669.171875,
+            "w": 822,
+            "h": 231.125,
+            "right": 1103,
+            "bottom": 900.296875,
+            "minHeight": "auto",
+            "minWidth": "auto",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(23, 25, 24)",
+            "fontSize": "14px",
+            "color": "rgb(23, 25, 24)",
+            "bg": "rgb(252, 251, 247)",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "display": "block",
+            "notice": {
+              "x": 295,
+              "y": 748.484375,
+              "w": 794,
+              "h": 33.8125,
+              "right": 1089,
+              "bottom": 782.296875,
+              "minHeight": "0px",
+              "minWidth": "0px",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "outlineColor": "rgb(36, 75, 53)",
+              "fontSize": "11.5px",
+              "color": "rgb(36, 75, 53)",
+              "bg": "rgb(240, 246, 239)",
+              "whiteSpace": "normal",
+              "overflowWrap": "normal",
+              "textOverflow": "clip",
+              "display": "flex",
+              "text": "已用这条提问替换草稿，尚未发送；不会产生费用。",
+              "role": "status",
+              "live": "polite"
+            },
+            "actions": {
+              "x": 910.34375,
+              "y": 849.296875,
+              "w": 165.65625,
+              "h": 31,
+              "right": 1076,
+              "bottom": 880.296875,
+              "minHeight": "auto",
+              "minWidth": "auto",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "outlineColor": "rgb(23, 25, 24)",
+              "fontSize": "14px",
+              "color": "rgb(23, 25, 24)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "whiteSpace": "normal",
+              "overflowWrap": "normal",
+              "textOverflow": "clip",
+              "display": "flex"
+            },
+            "input": {
+              "x": 308,
+              "y": 799.296875,
+              "w": 768,
+              "h": 46,
+              "right": 1076,
+              "bottom": 845.296875,
+              "minHeight": "46px",
+              "minWidth": "0px",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "outlineColor": "rgb(23, 25, 24)",
+              "fontSize": "13px",
+              "color": "rgb(23, 25, 24)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "whiteSpace": "pre-wrap",
+              "overflowWrap": "break-word",
+              "textOverflow": "clip",
+              "display": "block"
+            }
+          },
+          "requests": [
+            {
+              "seq": 1,
+              "method": "POST",
+              "path": "/api/v1/cloud/files",
+              "status": 201
+            },
+            {
+              "seq": 2,
+              "method": "DELETE",
+              "path": "/api/v1/cloud/files/file_d794a38c14607dfe1342b719",
+              "status": 200
+            }
+          ],
+          "toasts": []
+        }
+      },
+      {
+        "name": "real typing enters the second own QA question while idle",
+        "pass": true,
+        "detail": {
+          "typed": true,
+          "focused": true
+        }
+      },
+      {
+        "name": "real Enter sends the busy question once and clears the composer while the model turn is running",
+        "pass": true,
+        "detail": {
+          "questions": 2,
+          "questionTexts": [
+            "这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。",
+            "这是 v4.53.0 的忙碌状态验收。请使用 Bash 执行 sleep 8; printf 'V453_BUSY_TOOL_OK\\n'，然后只返回这条简短中文确认：忙碌轮次已经完成。"
+          ],
+          "answers": 1,
+          "textareaValue": "",
+          "textareaDisabled": false,
+          "composerButtons": [
+            {
+              "text": "添加图片",
+              "disabled": true
+            },
+            {
+              "text": "停止本轮",
+              "disabled": false
+            }
+          ],
+          "requests": [
+            {
+              "seq": 1,
+              "method": "POST",
+              "path": "/api/v1/cloud/files",
+              "status": 201
+            },
+            {
+              "seq": 2,
+              "method": "DELETE",
+              "path": "/api/v1/cloud/files/file_d794a38c14607dfe1342b719",
+              "status": 200
+            },
+            {
+              "seq": 3,
+              "method": "POST",
+              "path": "/api/v1/cloud/sessions/sess_251a9e346d8a71d35dba72f5/events",
+              "status": 200
+            }
+          ],
+          "active": {
+            "tag": "TEXTAREA",
+            "text": "",
+            "cls": "composer-input"
+          }
+        }
+      },
+      {
+        "name": "busy start issued exactly one real user-message POST",
+        "pass": true,
+        "detail": {
+          "requests": [
+            {
+              "seq": 1,
+              "method": "POST",
+              "path": "/api/v1/cloud/files",
+              "status": 201
+            },
+            {
+              "seq": 2,
+              "method": "DELETE",
+              "path": "/api/v1/cloud/files/file_d794a38c14607dfe1342b719",
+              "status": 200
+            },
+            {
+              "seq": 3,
+              "method": "POST",
+              "path": "/api/v1/cloud/sessions/sess_251a9e346d8a71d35dba72f5/events",
+              "status": 200
+            }
+          ]
+        }
+      },
+      {
+        "name": "re-edit works during the busy turn without interrupting it, replaces the empty composer draft and focuses editable text",
+        "pass": true,
+        "detail": {
+          "textareaValue": "这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。",
+          "focused": true,
+          "disabled": false,
+          "composerButtons": [
+            {
+              "text": "添加图片",
+              "disabled": true
+            },
+            {
+              "text": "停止本轮",
+              "disabled": false
+            }
+          ],
+          "composer": {
+            "x": 281,
+            "y": 669.171875,
+            "w": 822,
+            "h": 231.125,
+            "right": 1103,
+            "bottom": 900.296875,
+            "minHeight": "auto",
+            "minWidth": "auto",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(23, 25, 24)",
+            "fontSize": "14px",
+            "color": "rgb(23, 25, 24)",
+            "bg": "rgb(252, 251, 247)",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "display": "block",
+            "notice": {
+              "x": 295,
+              "y": 748.484375,
+              "w": 794,
+              "h": 33.8125,
+              "right": 1089,
+              "bottom": 782.296875,
+              "minHeight": "0px",
+              "minWidth": "0px",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "outlineColor": "rgb(36, 75, 53)",
+              "fontSize": "11.5px",
+              "color": "rgb(36, 75, 53)",
+              "bg": "rgb(240, 246, 239)",
+              "whiteSpace": "normal",
+              "overflowWrap": "normal",
+              "textOverflow": "clip",
+              "display": "flex",
+              "text": "已把这条提问载入输入框，尚未发送；可以继续编辑。",
+              "role": "status",
+              "live": "polite"
+            },
+            "actions": {
+              "x": 888.46875,
+              "y": 849.296875,
+              "w": 187.53125,
+              "h": 31,
+              "right": 1076,
+              "bottom": 880.296875,
+              "minHeight": "auto",
+              "minWidth": "auto",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "outlineColor": "rgb(23, 25, 24)",
+              "fontSize": "14px",
+              "color": "rgb(23, 25, 24)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "whiteSpace": "normal",
+              "overflowWrap": "normal",
+              "textOverflow": "clip",
+              "display": "flex"
+            },
+            "input": {
+              "x": 308,
+              "y": 799.296875,
+              "w": 768,
+              "h": 46,
+              "right": 1076,
+              "bottom": 845.296875,
+              "minHeight": "46px",
+              "minWidth": "0px",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "outlineColor": "rgb(23, 25, 24)",
+              "fontSize": "13px",
+              "color": "rgb(23, 25, 24)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "whiteSpace": "pre-wrap",
+              "overflowWrap": "break-word",
+              "textOverflow": "clip",
+              "display": "block"
+            }
+          },
+          "toasts": [],
+          "requests": [
+            {
+              "seq": 1,
+              "method": "POST",
+              "path": "/api/v1/cloud/files",
+              "status": 201
+            },
+            {
+              "seq": 2,
+              "method": "DELETE",
+              "path": "/api/v1/cloud/files/file_d794a38c14607dfe1342b719",
+              "status": 200
+            },
+            {
+              "seq": 3,
+              "method": "POST",
+              "path": "/api/v1/cloud/sessions/sess_251a9e346d8a71d35dba72f5/events",
+              "status": 200
+            }
+          ],
+          "questions": 2
+        }
+      },
+      {
+        "name": "Enter while the loaded draft is in the busy composer does not send a duplicate message or clear the draft",
+        "pass": true,
+        "detail": {
+          "activeBusy": true,
+          "textareaValue": "这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。",
+          "focused": true,
+          "questions": 2,
+          "requests": [
+            {
+              "seq": 1,
+              "method": "POST",
+              "path": "/api/v1/cloud/files",
+              "status": 201
+            },
+            {
+              "seq": 2,
+              "method": "DELETE",
+              "path": "/api/v1/cloud/files/file_d794a38c14607dfe1342b719",
+              "status": 200
+            },
+            {
+              "seq": 3,
+              "method": "POST",
+              "path": "/api/v1/cloud/sessions/sess_251a9e346d8a71d35dba72f5/events",
+              "status": 200
+            }
+          ]
+        }
+      },
+      {
+        "name": "the loaded draft stays locally editable while the model is still running",
+        "pass": true,
+        "detail": {
+          "valueMatches": true,
+          "focused": true,
+          "requests": [
+            {
+              "seq": 1,
+              "method": "POST",
+              "path": "/api/v1/cloud/files",
+              "status": 201
+            },
+            {
+              "seq": 2,
+              "method": "DELETE",
+              "path": "/api/v1/cloud/files/file_d794a38c14607dfe1342b719",
+              "status": 200
+            },
+            {
+              "seq": 3,
+              "method": "POST",
+              "path": "/api/v1/cloud/sessions/sess_251a9e346d8a71d35dba72f5/events",
+              "status": 200
+            }
+          ]
+        }
+      },
+      {
+        "name": "the one real second turn completes end_turn with a Bash result, two readable answers and no duplicated user message from reuse or Enter",
+        "pass": true,
+        "detail": {
+          "counts": {
+            "user.message": 2,
+            "session.status_running": 2,
+            "span.model_request_start": 4,
+            "agent.thinking": 2,
+            "span.model_request_end": 4,
+            "agent.tool_use": 2,
+            "agent.tool_result": 2,
+            "agent.message": 2,
+            "session.usage": 2,
+            "session.status_idle": 2
+          },
+          "addedTypes": {
+            "user.message": 1,
+            "session.status_running": 1,
+            "span.model_request_start": 2,
+            "agent.thinking": 1,
+            "span.model_request_end": 2,
+            "agent.tool_use": 1,
+            "agent.tool_result": 1,
+            "agent.message": 1,
+            "session.usage": 1,
+            "session.status_idle": 1
+          },
+          "toolUses": [
+            {
+              "name": "Bash",
+              "input": {
+                "command": "sleep 8; printf 'V453_BUSY_TOOL_OK\\n'",
+                "description": "等待8秒后打印验收标记",
+                "timeout": 30
+              }
+            }
+          ],
+          "stop": [
+            {
+              "type": "end_turn"
+            }
+          ],
+          "creditsBefore": 0.05,
+          "creditsAfter": 0.1,
+          "usageTotals": [
+            {
+              "credits": 0.05,
+              "model": 0.05,
+              "tool": {}
+            },
+            {
+              "credits": 0.1,
+              "model": 0.1,
+              "tool": {}
+            }
+          ]
+        }
+      },
+      {
+        "name": "real busy turn adds model cost and the edited draft survives completion without being auto-sent or altered",
+        "pass": true,
+        "detail": {
+          "creditsBefore": 0.05,
+          "creditsAfter": 0.1,
+          "draftMatches": true,
+          "focused": true,
+          "addPost": [
+            {
+              "method": "POST",
+              "path": "/api/v1/cloud/files",
+              "status": 201
+            },
+            {
+              "method": "POST",
+              "path": "/api/v1/cloud/sessions/sess_251a9e346d8a71d35dba72f5/events",
+              "status": 200
+            }
+          ]
+        }
+      },
+      {
+        "name": "no browser console errors, exceptions, log warnings/errors or failed HTTP responses",
+        "pass": true,
+        "detail": {
+          "console": [],
+          "runtime": [],
+          "log": [],
+          "responses": []
+        }
+      }
+    ],
+    "axe": {
+      "initial": {
+        "confirmedViolations": 0,
+        "passes": 41,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 18
+          }
+        ],
+        "note": "incomplete is not a pass or WCAG certification"
+      },
+      "draft-loaded": {
+        "confirmedViolations": 0,
+        "passes": 41,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 17
+          }
+        ],
+        "note": "incomplete is not a pass or WCAG certification"
+      },
+      "conflict-open": {
+        "confirmedViolations": 0,
+        "passes": 30,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 3
+          }
+        ],
+        "note": "incomplete is not a pass or WCAG certification"
+      },
+      "draft-replaced": {
+        "confirmedViolations": 0,
+        "passes": 41,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 17
+          }
+        ],
+        "note": "incomplete is not a pass or WCAG certification"
+      },
+      "conflict-image": {
+        "confirmedViolations": 0,
+        "passes": 32,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 1
+          }
+        ],
+        "note": "incomplete is not a pass or WCAG certification"
+      }
+    }
+  },
+  "mobile": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "endedAt": "2026-12-22T19:23:48.669Z",
+    "baseline": {
+      "total": 12,
+      "counts": {
+        "user.message": 1,
+        "session.status_running": 1,
+        "span.model_request_start": 2,
+        "agent.thinking": 1,
+        "span.model_request_end": 2,
+        "agent.tool_use": 1,
+        "agent.tool_result": 1,
+        "agent.message": 1,
+        "session.usage": 1,
+        "session.status_idle": 1
+      },
+      "modelCredits": 0.03,
+      "usageTotals": [
+        {
+          "credits": 0.03,
+          "model": 0.03,
+          "tool": {}
+        }
+      ],
+      "userText": "这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。",
+      "answerText": "Bash 已成功执行，并输出了 V453_BASE_OK。"
+    },
+    "initial": {
+      "questionActions": [
+        {
+          "text": "这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。",
+          "actions": [
+            {
+              "text": "复制",
+              "ariaLabel": "复制这条提问",
+              "title": "复制这条提问",
+              "w": 56,
+              "h": 44
+            },
+            {
+              "text": "重新编辑",
+              "ariaLabel": null,
+              "title": "把这条提问载入输入框继续编辑；不会自动发送。",
+              "w": 78,
+              "h": 44
+            }
+          ]
+        }
+      ],
+      "dialogs": 0,
+      "toasts": 0
+    },
+    "copy": {
+      "clipboardExact": true,
+      "clipboardChars": 89,
+      "action": {
+        "ariaLabel": "已复制",
+        "title": "复制这条提问",
+        "text": "已复制 已复制到剪贴板",
+        "srLive": "polite"
+      }
+    },
+    "loaded": {
+      "overflowX": 0,
+      "composer": {
+        "x": 15,
+        "y": 528.765625,
+        "w": 360,
+        "h": 315.703125,
+        "right": 375,
+        "bottom": 844.46875,
+        "minHeight": "auto",
+        "minWidth": "auto",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "fontSize": "14px",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgb(252, 251, 247)",
+        "whiteSpace": "normal",
+        "overflowWrap": "normal",
+        "textOverflow": "clip",
+        "display": "block",
+        "notice": {
+          "x": 25,
+          "y": 635.015625,
+          "w": 340,
+          "h": 33.8125,
+          "right": 365,
+          "bottom": 668.828125,
+          "minHeight": "0px",
+          "minWidth": "0px",
+          "outlineStyle": "none",
+          "outlineWidth": "3px",
+          "outlineColor": "rgb(36, 75, 53)",
+          "fontSize": "11.5px",
+          "color": "rgb(36, 75, 53)",
+          "bg": "rgb(240, 246, 239)",
+          "whiteSpace": "normal",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "display": "flex",
+          "text": "已把这条提问载入输入框，尚未发送；可以继续编辑。",
+          "role": "status",
+          "live": "polite"
+        },
+        "actions": {
+          "x": 188.34375,
+          "y": 783.46875,
+          "w": 165.65625,
+          "h": 44,
+          "right": 354,
+          "bottom": 827.46875,
+          "minHeight": "auto",
+          "minWidth": "auto",
+          "outlineStyle": "none",
+          "outlineWidth": "3px",
+          "outlineColor": "rgb(23, 25, 24)",
+          "fontSize": "14px",
+          "color": "rgb(23, 25, 24)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "whiteSpace": "normal",
+          "overflowWrap": "normal",
+          "textOverflow": "clip",
+          "display": "flex"
+        },
+        "input": {
+          "x": 36,
+          "y": 684.828125,
+          "w": 318,
+          "h": 46,
+          "right": 354,
+          "bottom": 730.828125,
+          "minHeight": "46px",
+          "minWidth": "0px",
+          "outlineStyle": "none",
+          "outlineWidth": "3px",
+          "outlineColor": "rgb(23, 25, 24)",
+          "fontSize": "13px",
+          "color": "rgb(23, 25, 24)",
+          "bg": "rgba(0, 0, 0, 0)",
+          "whiteSpace": "pre-wrap",
+          "overflowWrap": "break-word",
+          "textOverflow": "clip",
+          "display": "block"
+        }
+      },
+      "textarea": {
+        "x": 36,
+        "y": 684.828125,
+        "w": 318,
+        "h": 46,
+        "right": 354,
+        "bottom": 730.828125,
+        "minHeight": "46px",
+        "minWidth": "0px",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "fontSize": "13px",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgba(0, 0, 0, 0)",
+        "whiteSpace": "pre-wrap",
+        "overflowWrap": "break-word",
+        "textOverflow": "clip",
+        "display": "block",
+        "value": "这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。",
+        "length": 89,
+        "disabled": false,
+        "focused": true,
+        "placeholder": "告诉智能体要做什么，Enter 发送，Shift + Enter 换行；也可以只发图片…"
+      },
+      "focused": "TEXTAREA",
+      "dialogs": 0,
+      "toasts": [],
+      "pendingImages": []
+    },
+    "edited": {
+      "expectedChars": 95,
+      "valueMatches": true
+    },
+    "conflict": {
+      "dialog": {
+        "x": 12,
+        "y": 145.234375,
+        "w": 366,
+        "h": 553.53125,
+        "right": 378,
+        "bottom": 698.765625,
+        "minHeight": "auto",
+        "minWidth": "auto",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(23, 25, 24)",
+        "fontSize": "14px",
+        "color": "rgb(23, 25, 24)",
+        "bg": "rgb(255, 255, 255)",
+        "whiteSpace": "normal",
+        "overflowWrap": "normal",
+        "textOverflow": "clip",
+        "display": "flex",
+        "title": "替换当前草稿？",
+        "bodyText": "输入框里还有未发送的内容。载入这条提问会替换当前草稿。原草稿不会发送。 当前草稿 这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。［移动补充］ 95 个字符 将要载入的提问 这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。 89 个字符 · 只填写文字，不包含图片或其他附件 只会改动输入框里的草稿，不会发送消息、启动模型调用或产生费用。已有对话记录保持不变。",
+        "bodyRaw": "输入框里还有未发送的内容。载入这条提问会替换当前草稿。原草稿不会发送。\n\n当前草稿\n\n这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。［移动补充］\n\n95 个字符\n\n将要载入的提问\n\n这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。\n\n89 个字符 · 只填写文字，不包含图片或其他附件\n\n只会改动输入框里的草稿，不会发送消息、启动模型调用或产生费用。已有对话记录保持不变。",
+        "bodyScrollWidth": 364,
+        "bodyClientWidth": 364,
+        "cards": [
+          {
+            "x": 31,
+            "y": 270.734375,
+            "w": 328,
+            "h": 149.09375,
+            "right": 359,
+            "bottom": 419.828125,
+            "minHeight": "auto",
+            "minWidth": "0px",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(53, 68, 58)",
+            "fontSize": "13px",
+            "color": "rgb(53, 68, 58)",
+            "bg": "rgb(251, 246, 234)",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "display": "block",
+            "label": "将被替换的当前草稿",
+            "text": "当前草稿 这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。［移动补充］ 95 个字符"
+          },
+          {
+            "x": 31,
+            "y": 428.828125,
+            "w": 328,
+            "h": 127.84375,
+            "right": 359,
+            "bottom": 556.671875,
+            "minHeight": "auto",
+            "minWidth": "0px",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(53, 68, 58)",
+            "fontSize": "13px",
+            "color": "rgb(53, 68, 58)",
+            "bg": "rgb(247, 250, 245)",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "display": "block",
+            "label": "将载入输入框的提问",
+            "text": "将要载入的提问 这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。 89 个字符 · 只填写文字，不包含图片或其他附件"
+          }
+        ],
+        "imageNames": [],
+        "previews": [
+          {
+            "x": 43,
+            "y": 302.234375,
+            "w": 304,
+            "h": 85,
+            "right": 347,
+            "bottom": 387.234375,
+            "minHeight": "0px",
+            "minWidth": "0px",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(31, 44, 36)",
+            "fontSize": "12.5px",
+            "color": "rgb(31, 44, 36)",
+            "bg": "rgba(0, 0, 0, 0)",
+            "whiteSpace": "pre-wrap",
+            "overflowWrap": "anywhere",
+            "textOverflow": "clip",
+            "display": "block",
+            "text": "这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。［移动补充］",
+            "className": "reuse-preview"
+          },
+          {
+            "x": 43,
+            "y": 460.328125,
+            "w": 304,
+            "h": 63.75,
+            "right": 347,
+            "bottom": 524.078125,
+            "minHeight": "0px",
+            "minWidth": "0px",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(31, 44, 36)",
+            "fontSize": "12.5px",
+            "color": "rgb(31, 44, 36)",
+            "bg": "rgba(0, 0, 0, 0)",
+            "whiteSpace": "pre-wrap",
+            "overflowWrap": "anywhere",
+            "textOverflow": "clip",
+            "display": "block",
+            "text": "这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。",
+            "className": "reuse-preview"
+          }
+        ],
+        "buttons": [
+          {
+            "x": 197.828125,
+            "y": 638.765625,
+            "w": 57.484375,
+            "h": 44,
+            "right": 255.3125,
+            "bottom": 682.765625,
+            "minHeight": "44px",
+            "minWidth": "auto",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(52, 55, 50)",
+            "fontSize": "12.8px",
+            "color": "rgb(52, 55, 50)",
+            "bg": "rgb(255, 255, 255)",
+            "whiteSpace": "nowrap",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "display": "flex",
+            "text": "取消",
+            "className": "btn btn-secondary btn-md",
+            "disabled": false
+          },
+          {
+            "x": 263.3125,
+            "y": 638.765625,
+            "w": 95.6875,
+            "h": 44,
+            "right": 359,
+            "bottom": 682.765625,
+            "minHeight": "44px",
+            "minWidth": "auto",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(255, 255, 255)",
+            "fontSize": "12.8px",
+            "color": "rgb(255, 255, 255)",
+            "bg": "rgb(173, 73, 61)",
+            "whiteSpace": "nowrap",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "display": "flex",
+            "text": "替换并载入",
+            "className": "btn btn-danger btn-md",
+            "disabled": false
+          }
+        ],
+        "initialFocusInside": true
+      },
+      "rootInert": true,
+      "toasts": []
+    },
+    "replaced": {
+      "draftMatches": true,
+      "focused": true,
+      "activeTag": "TEXTAREA",
+      "notice": {
+        "x": 25,
+        "y": 635.015625,
+        "w": 340,
+        "h": 33.8125,
+        "right": 365,
+        "bottom": 668.828125,
+        "minHeight": "0px",
+        "minWidth": "0px",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(36, 75, 53)",
+        "fontSize": "11.5px",
+        "color": "rgb(36, 75, 53)",
+        "bg": "rgb(240, 246, 239)",
+        "whiteSpace": "normal",
+        "overflowWrap": "normal",
+        "textOverflow": "clip",
+        "display": "flex",
+        "text": "已用这条提问替换草稿，尚未发送；不会产生费用。",
+        "role": "status",
+        "live": "polite"
+      },
+      "toasts": [],
+      "requests": []
+    },
+    "requests": [],
+    "checks": [
+      {
+        "name": "hardened own production serves v4.53.0 healthy and ready",
+        "pass": true,
+        "detail": {
+          "version": "4.53.0",
+          "status": "ok",
+          "ready": "ready",
+          "remote": {
+            "registration": "closed",
+            "registration_enabled": false,
+            "secure_cookies": true,
+            "hsts": true,
+            "valid": true
+          }
+        }
+      },
+      {
+        "name": "own real Flash execute fixture has one captured question, a real Bash tool result and one readable answer",
+        "pass": true,
+        "detail": {
+          "counts": {
+            "user.message": 1,
+            "session.status_running": 1,
+            "span.model_request_start": 2,
+            "agent.thinking": 1,
+            "span.model_request_end": 2,
+            "agent.tool_use": 1,
+            "agent.tool_result": 1,
+            "agent.message": 1,
+            "session.usage": 1,
+            "session.status_idle": 1
+          },
+          "credits": 0.03,
+          "toolResult": [
+            {
+              "type": "text",
+              "text": "V453_BASE_OK\n"
+            }
+          ],
+          "answerText": "Bash 已成功执行，并输出了 V453_BASE_OK。"
+        }
+      },
+      {
+        "name": "initial question is the exact captured text-only prompt with copy and re-edit actions",
+        "pass": true,
+        "detail": {
+          "actionCount": 2,
+          "copy": {
+            "ariaLabel": "复制这条提问",
+            "title": "复制这条提问",
+            "text": "复制"
+          },
+          "reuse": {
+            "ariaLabel": null,
+            "title": "把这条提问载入输入框继续编辑；不会自动发送。",
+            "text": "重新编辑"
+          },
+          "chars": 89
+        }
+      },
+      {
+        "name": "question controls have touch-sized targets inside the viewport horizontally at this viewport",
+        "pass": true,
+        "detail": {
+          "copyRect": {
+            "x": 186,
+            "y": 388.671875,
+            "w": 56,
+            "h": 44
+          },
+          "reuseRect": {
+            "x": 246,
+            "y": 388.671875,
+            "w": 78,
+            "h": 44
+          },
+          "bubble": {
+            "x": 40.40625,
+            "y": 437.671875,
+            "w": 285.59375,
+            "h": 114.375,
+            "right": 326,
+            "bottom": 552.046875,
+            "minHeight": "auto",
+            "minWidth": "auto",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(245, 248, 242)",
+            "fontSize": "13.2px",
+            "color": "rgb(245, 248, 242)",
+            "bg": "rgb(32, 40, 35)",
+            "whiteSpace": "pre-wrap",
+            "overflowWrap": "anywhere",
+            "textOverflow": "clip",
+            "display": "block"
+          },
+          "meta": {
+            "x": 71.015625,
+            "y": 388.671875,
+            "w": 254.984375,
+            "h": 44,
+            "right": 326,
+            "bottom": 432.671875,
+            "minHeight": "auto",
+            "minWidth": "auto",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(154, 157, 147)",
+            "fontSize": "10px",
+            "color": "rgb(154, 157, 147)",
+            "bg": "rgba(0, 0, 0, 0)",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "display": "flex"
+          },
+          "overflowX": 0,
+          "minTap": 44
+        }
+      },
+      {
+        "name": "composer starts empty and enabled; no dialogs or local images exist initially",
+        "pass": true,
+        "detail": {
+          "composerButtons": [
+            {
+              "text": "添加图片",
+              "disabled": false
+            },
+            {
+              "text": "发送",
+              "disabled": true
+            }
+          ],
+          "textarea": {
+            "disabled": false,
+            "focused": false
+          },
+          "pending": 0
+        }
+      },
+      {
+        "name": "axe initial reports zero confirmed violations",
+        "pass": true,
+        "detail": {
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 13,
+              "samples": [
+                {
+                  "target": [
+                    ".activity-headline"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+                  "html": "<span class=\"activity-headline\">已完成 1 项处理</span>"
+                },
+                {
+                  "target": [
+                    ".activity-breakdown"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+                  "html": "<span class=\"activity-breakdown\">运行命令 1</span>"
+                },
+                {
+                  "target": [
+                    ".activity-toggle"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+                  "html": "<span class=\"activity-toggle\">"
+                }
+              ]
+            }
+          ],
+          "passes": 41
+        }
+      },
+      {
+        "name": "after revealing the earlier question, both actions are visible inside the viewport and transcript scroll area with touch-sized targets",
+        "pass": true,
+        "detail": {
+          "scroll": {
+            "x": 15,
+            "y": 385.671875,
+            "w": 360,
+            "h": 279.953125,
+            "right": 375,
+            "bottom": 665.625,
+            "minHeight": "0px",
+            "minWidth": "0px",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(23, 25, 24)",
+            "fontSize": "14px",
+            "color": "rgb(23, 25, 24)",
+            "bg": "rgba(0, 0, 0, 0)",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "display": "block",
+            "top": 0,
+            "client": 280,
+            "height": 430,
+            "remaining": 150
+          },
+          "copy": {
+            "x": 186,
+            "y": 399.671875,
+            "w": 56,
+            "h": 44,
+            "bottom": 443.671875
+          },
+          "reuse": {
+            "x": 246,
+            "y": 399.671875,
+            "w": 78,
+            "h": 44,
+            "bottom": 443.671875
+          }
+        }
+      },
+      {
+        "name": "real pointer/touch copy places the exact prompt characters on the real clipboard and shows copied feedback",
+        "pass": true,
+        "detail": {
+          "clipboardExact": true,
+          "clipboardChars": 89,
+          "action": {
+            "ariaLabel": "已复制",
+            "title": "复制这条提问",
+            "text": "已复制 已复制到剪贴板",
+            "srLive": "polite"
+          }
+        }
+      },
+      {
+        "name": "copy feedback resets to the named copy control without changing the draft",
+        "pass": true,
+        "detail": {
+          "ariaLabel": "复制这条提问",
+          "text": "复制"
+        }
+      },
+      {
+        "name": "re-edit with an empty draft loads the exact question without a confirmation dialog",
+        "pass": true,
+        "detail": {
+          "draftMatches": true,
+          "chars": 89,
+          "focused": true,
+          "disabled": false,
+          "dialogs": 0
+        }
+      },
+      {
+        "name": "load is announced by an inline composer status, not a transient toast, with no model call or data mutation",
+        "pass": true,
+        "detail": {
+          "composer": {
+            "x": 15,
+            "y": 528.765625,
+            "w": 360,
+            "h": 315.703125,
+            "right": 375,
+            "bottom": 844.46875,
+            "minHeight": "auto",
+            "minWidth": "auto",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(23, 25, 24)",
+            "fontSize": "14px",
+            "color": "rgb(23, 25, 24)",
+            "bg": "rgb(252, 251, 247)",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "display": "block",
+            "notice": {
+              "x": 25,
+              "y": 635.015625,
+              "w": 340,
+              "h": 33.8125,
+              "right": 365,
+              "bottom": 668.828125,
+              "minHeight": "0px",
+              "minWidth": "0px",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "outlineColor": "rgb(36, 75, 53)",
+              "fontSize": "11.5px",
+              "color": "rgb(36, 75, 53)",
+              "bg": "rgb(240, 246, 239)",
+              "whiteSpace": "normal",
+              "overflowWrap": "normal",
+              "textOverflow": "clip",
+              "display": "flex",
+              "text": "已把这条提问载入输入框，尚未发送；可以继续编辑。",
+              "role": "status",
+              "live": "polite"
+            },
+            "actions": {
+              "x": 188.34375,
+              "y": 783.46875,
+              "w": 165.65625,
+              "h": 44,
+              "right": 354,
+              "bottom": 827.46875,
+              "minHeight": "auto",
+              "minWidth": "auto",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "outlineColor": "rgb(23, 25, 24)",
+              "fontSize": "14px",
+              "color": "rgb(23, 25, 24)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "whiteSpace": "normal",
+              "overflowWrap": "normal",
+              "textOverflow": "clip",
+              "display": "flex"
+            },
+            "input": {
+              "x": 36,
+              "y": 684.828125,
+              "w": 318,
+              "h": 46,
+              "right": 354,
+              "bottom": 730.828125,
+              "minHeight": "46px",
+              "minWidth": "0px",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "outlineColor": "rgb(23, 25, 24)",
+              "fontSize": "13px",
+              "color": "rgb(23, 25, 24)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "whiteSpace": "pre-wrap",
+              "overflowWrap": "break-word",
+              "textOverflow": "clip",
+              "display": "block"
+            }
+          },
+          "toasts": [],
+          "requests": [],
+          "apiEvents": 12
+        }
+      },
+      {
+        "name": "focus reveals the complete composer, including actions and inline notice, inside the viewport without horizontal overflow",
+        "pass": true,
+        "detail": {
+          "viewport": {
+            "w": 390,
+            "h": 844,
+            "x": 0,
+            "y": 0,
+            "right": 390,
+            "bottom": 844
+          },
+          "composer": {
+            "x": 15,
+            "y": 528.765625,
+            "w": 360,
+            "h": 315.703125,
+            "right": 375,
+            "bottom": 844.46875,
+            "minHeight": "auto",
+            "minWidth": "auto",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(23, 25, 24)",
+            "fontSize": "14px",
+            "color": "rgb(23, 25, 24)",
+            "bg": "rgb(252, 251, 247)",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "display": "block",
+            "notice": {
+              "x": 25,
+              "y": 635.015625,
+              "w": 340,
+              "h": 33.8125,
+              "right": 365,
+              "bottom": 668.828125,
+              "minHeight": "0px",
+              "minWidth": "0px",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "outlineColor": "rgb(36, 75, 53)",
+              "fontSize": "11.5px",
+              "color": "rgb(36, 75, 53)",
+              "bg": "rgb(240, 246, 239)",
+              "whiteSpace": "normal",
+              "overflowWrap": "normal",
+              "textOverflow": "clip",
+              "display": "flex",
+              "text": "已把这条提问载入输入框，尚未发送；可以继续编辑。",
+              "role": "status",
+              "live": "polite"
+            },
+            "actions": {
+              "x": 188.34375,
+              "y": 783.46875,
+              "w": 165.65625,
+              "h": 44,
+              "right": 354,
+              "bottom": 827.46875,
+              "minHeight": "auto",
+              "minWidth": "auto",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "outlineColor": "rgb(23, 25, 24)",
+              "fontSize": "14px",
+              "color": "rgb(23, 25, 24)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "whiteSpace": "normal",
+              "overflowWrap": "normal",
+              "textOverflow": "clip",
+              "display": "flex"
+            },
+            "input": {
+              "x": 36,
+              "y": 684.828125,
+              "w": 318,
+              "h": 46,
+              "right": 354,
+              "bottom": 730.828125,
+              "minHeight": "46px",
+              "minWidth": "0px",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "outlineColor": "rgb(23, 25, 24)",
+              "fontSize": "13px",
+              "color": "rgb(23, 25, 24)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "whiteSpace": "pre-wrap",
+              "overflowWrap": "break-word",
+              "textOverflow": "clip",
+              "display": "block"
+            }
+          },
+          "textarea": {
+            "y": 684.828125,
+            "bottom": 730.828125
+          },
+          "overflowX": 0
+        }
+      },
+      {
+        "name": "axe draft-loaded reports zero confirmed violations",
+        "pass": true,
+        "detail": {
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 16,
+              "samples": [
+                {
+                  "target": [
+                    ".chat-msg-user > .chat-msg-main > .chat-meta > span:nth-child(1)"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+                  "html": "<span>2026/12/23 03:23</span>"
+                },
+                {
+                  "target": [
+                    ".chat-meta > span:nth-child(2)"
+                  ],
+                  "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+                  "html": "<span>你</span>"
+                },
+                {
+                  "target": [
+                    ".chat-question-copy > span:nth-child(2)"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+                  "html": "<span>复制</span>"
+                }
+              ]
+            }
+          ],
+          "passes": 41
+        }
+      },
+      {
+        "name": "real keyboard insertion edits the loaded draft locally without sending or changing server history",
+        "pass": true,
+        "detail": {
+          "chars": 95,
+          "expectedChars": 95,
+          "focused": true,
+          "requests": []
+        }
+      },
+      {
+        "name": "different draft opens exactly one explicit replacement confirmation with cancellation focused",
+        "pass": true,
+        "detail": {
+          "title": "替换当前草稿？",
+          "buttons": [
+            {
+              "text": "取消",
+              "className": "btn btn-secondary btn-md",
+              "h": 44
+            },
+            {
+              "text": "替换并载入",
+              "className": "btn btn-danger btn-md",
+              "h": 44
+            }
+          ],
+          "active": "BUTTON:取消"
+        }
+      },
+      {
+        "name": "dialog explains both local drafts, exact character counts, previews and the no-send/no-fee consequence",
+        "pass": true,
+        "detail": {
+          "sentence": "输入框里还有未发送的内容。载入这条提问会替换当前草稿。原草稿不会发送。 当前草稿 这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。［移动补充］ 95 个字符 将要载入的提问 这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。 89 个字符 · 只填写文字，不包含",
+          "cards": [
+            {
+              "label": "将被替换的当前草稿",
+              "text": "当前草稿 这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。［移动补充］ 95 个字符"
+            },
+            {
+              "label": "将载入输入框的提问",
+              "text": "将要载入的提问 这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。 89 个字符 · 只填写文字，不包含图片或其他附件"
+            }
+          ],
+          "previews": [
+            {
+              "text": "这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。［移动补充］",
+              "className": "reuse-preview"
+            },
+            {
+              "text": "这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。",
+              "className": "reuse-preview"
+            }
+          ]
+        }
+      },
+      {
+        "name": "confirmation fits at this viewport with wrapping cards and usable action heights; underlying draft remains intact",
+        "pass": true,
+        "detail": {
+          "dialog": {
+            "x": 12,
+            "y": 145.234375,
+            "w": 366,
+            "h": 553.53125,
+            "bottom": 698.765625
+          },
+          "bodyScrollWidth": 364,
+          "bodyClientWidth": 364,
+          "cards": [
+            {
+              "x": 31,
+              "y": 270.734375,
+              "w": 328,
+              "h": 149.09375,
+              "right": 359
+            },
+            {
+              "x": 31,
+              "y": 428.828125,
+              "w": 328,
+              "h": 127.84375,
+              "right": 359
+            }
+          ],
+          "buttons": [
+            {
+              "text": "取消",
+              "w": 57.484375,
+              "h": 44
+            },
+            {
+              "text": "替换并载入",
+              "w": 95.6875,
+              "h": 44
+            }
+          ],
+          "viewport": {
+            "w": 390,
+            "h": 844,
+            "x": 0,
+            "y": 0,
+            "right": 390,
+            "bottom": 844
+          }
+        }
+      },
+      {
+        "name": "axe conflict-open reports zero confirmed violations",
+        "pass": true,
+        "detail": {
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 2,
+              "samples": [
+                {
+                  "target": [
+                    ".reuse-conflict > p:nth-child(1)"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined because it partially overlaps other elements",
+                  "html": "<p>输入框里还有未发送的内容。载入这条提问会替换当前草稿。原草稿不会发送。</p>"
+                },
+                {
+                  "target": [
+                    ".is-current > .reuse-preview"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined because it partially overlaps other elements",
+                  "html": "<p class=\"reuse-preview\">这是 v4.53.0 的提问复用验收。请使用 Bash 执行 printf 'V453_BASE_OK\\n'，然后只用一句简洁中文说明工具已经执行成功，不要展开，也不要重复命令。［移动补充］</p>"
+                }
+              ]
+            }
+          ],
+          "passes": 30
+        }
+      },
+      {
+        "name": "explicit confirmation replaces only the local draft with the exact question and returns focus to the composer",
+        "pass": true,
+        "detail": {
+          "draftMatches": true,
+          "focused": true,
+          "active": {
+            "x": 36,
+            "y": 684.828125,
+            "w": 318,
+            "h": 46,
+            "right": 354,
+            "bottom": 730.828125,
+            "minHeight": "46px",
+            "minWidth": "0px",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(23, 25, 24)",
+            "fontSize": "13px",
+            "color": "rgb(23, 25, 24)",
+            "bg": "rgba(0, 0, 0, 0)",
+            "whiteSpace": "pre-wrap",
+            "overflowWrap": "break-word",
+            "textOverflow": "clip",
+            "display": "block",
+            "tag": "TEXTAREA",
+            "cls": "composer-input",
+            "role": null,
+            "ariaLabel": null,
+            "title": null,
+            "text": ""
+          },
+          "dialogs": 0,
+          "composer": {
+            "x": 15,
+            "y": 528.765625,
+            "w": 360,
+            "h": 315.703125,
+            "right": 375,
+            "bottom": 844.46875,
+            "minHeight": "auto",
+            "minWidth": "auto",
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(23, 25, 24)",
+            "fontSize": "14px",
+            "color": "rgb(23, 25, 24)",
+            "bg": "rgb(252, 251, 247)",
+            "whiteSpace": "normal",
+            "overflowWrap": "normal",
+            "textOverflow": "clip",
+            "display": "block",
+            "notice": {
+              "x": 25,
+              "y": 635.015625,
+              "w": 340,
+              "h": 33.8125,
+              "right": 365,
+              "bottom": 668.828125,
+              "minHeight": "0px",
+              "minWidth": "0px",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "outlineColor": "rgb(36, 75, 53)",
+              "fontSize": "11.5px",
+              "color": "rgb(36, 75, 53)",
+              "bg": "rgb(240, 246, 239)",
+              "whiteSpace": "normal",
+              "overflowWrap": "normal",
+              "textOverflow": "clip",
+              "display": "flex",
+              "text": "已用这条提问替换草稿，尚未发送；不会产生费用。",
+              "role": "status",
+              "live": "polite"
+            },
+            "actions": {
+              "x": 188.34375,
+              "y": 783.46875,
+              "w": 165.65625,
+              "h": 44,
+              "right": 354,
+              "bottom": 827.46875,
+              "minHeight": "auto",
+              "minWidth": "auto",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "outlineColor": "rgb(23, 25, 24)",
+              "fontSize": "14px",
+              "color": "rgb(23, 25, 24)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "whiteSpace": "normal",
+              "overflowWrap": "normal",
+              "textOverflow": "clip",
+              "display": "flex"
+            },
+            "input": {
+              "x": 36,
+              "y": 684.828125,
+              "w": 318,
+              "h": 46,
+              "right": 354,
+              "bottom": 730.828125,
+              "minHeight": "46px",
+              "minWidth": "0px",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "outlineColor": "rgb(23, 25, 24)",
+              "fontSize": "13px",
+              "color": "rgb(23, 25, 24)",
+              "bg": "rgba(0, 0, 0, 0)",
+              "whiteSpace": "pre-wrap",
+              "overflowWrap": "break-word",
+              "textOverflow": "clip",
+              "display": "block"
+            }
+          },
+          "toasts": [],
+          "requests": [],
+          "events": 12
+        }
+      },
+      {
+        "name": "axe draft-replaced reports zero confirmed violations",
+        "pass": true,
+        "detail": {
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 17,
+              "samples": [
+                {
+                  "target": [
+                    ".chat-msg-user > .chat-msg-main > .chat-meta > span:nth-child(1)"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+                  "html": "<span>2026/12/23 03:23</span>"
+                },
+                {
+                  "target": [
+                    ".chat-meta > span:nth-child(2)"
+                  ],
+                  "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+                  "html": "<span>你</span>"
+                },
+                {
+                  "target": [
+                    ".chat-question-copy > span:nth-child(2)"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+                  "html": "<span>复制</span>"
+                }
+              ]
+            }
+          ],
+          "passes": 41
+        }
+      },
+      {
+        "name": "re-edit with the identical current draft opens no dialog and only announces that it is already loaded",
+        "pass": true,
+        "detail": {
+          "dialogs": 0,
+          "toasts": [],
+          "focused": true
+        }
+      },
+      {
+        "name": "no browser console errors, exceptions, log warnings/errors or failed HTTP responses",
+        "pass": true,
+        "detail": {
+          "console": [],
+          "runtime": [],
+          "log": [],
+          "responses": []
+        }
+      }
+    ],
+    "axe": {
+      "initial": {
+        "confirmedViolations": 0,
+        "passes": 41,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 13
+          }
+        ],
+        "note": "incomplete is not a pass or WCAG certification"
+      },
+      "draft-loaded": {
+        "confirmedViolations": 0,
+        "passes": 41,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 16
+          }
+        ],
+        "note": "incomplete is not a pass or WCAG certification"
+      },
+      "conflict-open": {
+        "confirmedViolations": 0,
+        "passes": 30,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 2
+          }
+        ],
+        "note": "incomplete is not a pass or WCAG certification"
+      },
+      "draft-replaced": {
+        "confirmedViolations": 0,
+        "passes": 41,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 17
+          }
+        ],
+        "note": "incomplete is not a pass or WCAG certification"
+      }
+    }
+  },
+  "visualInspection": [
+    "desktop inline notice above composer after reuse",
+    "mobile composer fits at 390px and shows editable draft and inline green notice",
+    "mobile conflict dialog fits with two cards and touch-sized buttons"
+  ],
+  "limits": [
+    "copy is the exact message text; images are never offered for text reuse",
+    "re-edit loads an unsent local draft only; user must still press Send",
+    "active turns keep Busy send guard; other tabs/session navigation behavior covered by earlier documented persistence limits",
+    "axe incomplete color-contrast items are not a pass or WCAG certification"
+  ],
+  "archivedScreenshots": [
+    {
+      "file": "v4.53.0-question-reuse-desktop-01-initial.png",
+      "mode": "desktop",
+      "width": 1440,
+      "height": 900,
+      "bytes": 240745
+    },
+    {
+      "file": "v4.53.0-question-reuse-desktop-02-copied.png",
+      "mode": "desktop",
+      "width": 1440,
+      "height": 900,
+      "bytes": 241184
+    },
+    {
+      "file": "v4.53.0-question-reuse-desktop-03-draft-loaded.png",
+      "mode": "desktop",
+      "width": 1440,
+      "height": 900,
+      "bytes": 258487
+    },
+    {
+      "file": "v4.53.0-question-reuse-desktop-04-draft-edited.png",
+      "mode": "desktop",
+      "width": 1440,
+      "height": 900,
+      "bytes": 244384
+    },
+    {
+      "file": "v4.53.0-question-reuse-desktop-05-conflict-open.png",
+      "mode": "desktop",
+      "width": 1440,
+      "height": 900,
+      "bytes": 302768
+    },
+    {
+      "file": "v4.53.0-question-reuse-desktop-06-draft-replaced.png",
+      "mode": "desktop",
+      "width": 1440,
+      "height": 900,
+      "bytes": 257789
+    },
+    {
+      "file": "v4.53.0-question-reuse-desktop-07-identical-draft.png",
+      "mode": "desktop",
+      "width": 1440,
+      "height": 900,
+      "bytes": 258590
+    },
+    {
+      "file": "v4.53.0-question-reuse-desktop-08-conflict-image.png",
+      "mode": "desktop",
+      "width": 1440,
+      "height": 900,
+      "bytes": 298567
+    },
+    {
+      "file": "v4.53.0-question-reuse-desktop-09-image-draft-replaced.png",
+      "mode": "desktop",
+      "width": 1440,
+      "height": 900,
+      "bytes": 257709
+    },
+    {
+      "file": "v4.53.0-question-reuse-desktop-10-busy-draft-loaded.png",
+      "mode": "desktop",
+      "width": 1440,
+      "height": 900,
+      "bytes": 268963
+    },
+    {
+      "file": "v4.53.0-question-reuse-desktop-11-busy-draft-edited.png",
+      "mode": "desktop",
+      "width": 1440,
+      "height": 900,
+      "bytes": 270303
+    },
+    {
+      "file": "v4.53.0-question-reuse-desktop-12-busy-completed.png",
+      "mode": "desktop",
+      "width": 1440,
+      "height": 900,
+      "bytes": 266175
+    },
+    {
+      "file": "v4.53.0-question-reuse-mobile-01-initial.png",
+      "mode": "mobile",
+      "width": 390,
+      "height": 844,
+      "bytes": 82713
+    },
+    {
+      "file": "v4.53.0-question-reuse-mobile-02-copied.png",
+      "mode": "mobile",
+      "width": 390,
+      "height": 844,
+      "bytes": 102824
+    },
+    {
+      "file": "v4.53.0-question-reuse-mobile-03-draft-loaded.png",
+      "mode": "mobile",
+      "width": 390,
+      "height": 844,
+      "bytes": 102328
+    },
+    {
+      "file": "v4.53.0-question-reuse-mobile-04-draft-edited.png",
+      "mode": "mobile",
+      "width": 390,
+      "height": 844,
+      "bytes": 98773
+    },
+    {
+      "file": "v4.53.0-question-reuse-mobile-05-conflict-open.png",
+      "mode": "mobile",
+      "width": 390,
+      "height": 844,
+      "bytes": 112279
+    },
+    {
+      "file": "v4.53.0-question-reuse-mobile-06-draft-replaced.png",
+      "mode": "mobile",
+      "width": 390,
+      "height": 844,
+      "bytes": 101413
+    },
+    {
+      "file": "v4.53.0-question-reuse-mobile-07-identical-draft.png",
+      "mode": "mobile",
+      "width": 390,
+      "height": 844,
+      "bytes": 102448
+    }
+  ]
+}

@@ -1,9 +1,11 @@
 # YangCloud 文档中心
 
-> **v4.52.0 · 文档基线 2026-12-23**
+> **v4.53.0 · 文档基线 2026-12-23**
 > 所有项目文档从这里进入。本机地址：http://127.0.0.1:4310（默认只绑定回环）；经 tailnet 授权的 HTTPS 入口：https://macmac-mini.tail3ee325.ts.net/ （仅 tailnet，无公网 Funnel，设备需登录 Tailscale，见 [ADR-0026](./decisions/0026-remote-access-tailnet.md)）。另有独立可按需启用的公网 FRP HTTPS 入口：https://47-93-83-205.sslip.io/ （关闭公开注册、Secure Cookie/HSTS；浏览器无需装 frpc/Tailscale；依赖自有云服务器、sslip.io DNS 与 Caddy，见 [公网访问指南](./guide/public-access.md) 和 [ADR-0030](./decisions/0030-frp-public-access.md)）。
 
-**v4.52.0 可读回答的宽表阅读（当前）**：Markdown 渲染器只用命名、可聚焦的横向滚动容器包裹 GFM 数据表，保留原生表头/表体语义；桌面在气泡空余宽度内铺满，窄屏可键盘方向键或滑动逐列读取而不造成页面外层横向溢出。仅浏览器渲染与 CSS，不改回答原文、复制内容、后端、API、表、依赖、ENV 或 Runtime。完整自动 **355 项／188 模块／0 环／0 违规／Vite 1951**，真实代表 Flash／Direct 的 7 列×5 行宽表在 Chrome159 两视口 **32/32**；自动 axe violations 空但 color-contrast incomplete 不当通过。见 [ADR-0076](./decisions/0076-markdown-table-reading.md)、[架构](./architecture/markdown-table-reading.md) 与[验收报告](./verification/acceptance-report.md)。
+**v4.53.0 重新编辑旧提问与显式草稿替换（当前）**：会话里的规范文字提问旁提供精确复制与原生「重新编辑」。重新编辑只载入未发送本地草稿，绝不自动重发或计费；空稿／原文相同的无冲突，不同草稿或待发送图片必须经「替换当前草稿？」确认，取消原样保留，确认才通过既有路径清理未发送图片并替换。Composer 内 `role="status" aria-live="polite"` 内联告知尚未发送，两帧后还焦输入框并让完整输入区可见；忙碌只允许编辑草稿，发送守卫不变。纯前端复用既有 Modal／本地草稿，不增 API、表、依赖、ENV、Runtime。完整自动 **362 项／190 TS 模块／0 环／0 违规／Vite 1953**，真实 Chrome159 两视口 **62/62**、19 PNG＋1 脱敏 JSON；axe incomplete 不当通过。见 [ADR-0077](./decisions/0077-question-reuse-and-draft-conflicts.md)、[架构](./architecture/question-reuse-and-draft-conflicts.md)、[验收报告](./verification/acceptance-report.md)及[证据图库](./verification/evidence-gallery.md)。
+
+**v4.52.0 可读回答的宽表阅读（历史）**：Markdown 渲染器只用命名、可聚焦的横向滚动容器包裹 GFM 数据表，保留原生表头/表体语义；桌面在气泡空余宽度内铺满，窄屏可键盘方向键或滑动逐列读取而不造成页面外层横向溢出。仅浏览器渲染与 CSS，不改回答原文、复制内容、后端、API、表、依赖、ENV 或 Runtime。完整自动 **355 项／188 模块／0 环／0 违规／Vite 1951**，真实代表 Flash／Direct 的 7 列×5 行宽表在 Chrome159 两视口 **32/32**；自动 axe violations 空但 color-contrast incomplete 不当通过。见 [ADR-0076](./decisions/0076-markdown-table-reading.md)、[架构](./architecture/markdown-table-reading.md) 与[验收报告](./verification/acceptance-report.md)。
 
 **v4.51.0 问答目录：从已加载问答直达对应回答（历史）**：会话工具栏新增「问答目录」及已加载条数，以共享模态按轮次列出已加载的规范用户提问与可读助手回答，纯文本片段有界并诚实标出更早提问未加载或暂无文字回答。点选后关闭对话框、定位回答（尚未回答时定位提问）并把焦点与滚动交给会话区；不含工具步骤、思考、流式草稿、隐藏异常输出或自动摘要。仅前端投影与样式，无后端/API/表/依赖/ENV；真实 Chrome159 自有隔离会话桌面与手机共 62/62，自动验证、14 张截图与 axe incomplete 邻界见 [ADR-0075](./decisions/0075-conversation-outline.md) 和 [验收报告](./verification/acceptance-report.md)。
 

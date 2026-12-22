@@ -16,6 +16,7 @@ import SessionDialogs from '../features/session/SessionDialogs';
 import SessionBudgetDialog from '../features/session/SessionBudgetDialog';
 import SessionModelDialog from '../features/session/SessionModelDialog';
 import SessionOutlineDialog from '../features/session/SessionOutlineDialog';
+import QuestionReuseDialog from '../features/session/QuestionReuseDialog';
 import SessionChatToolbar from '../features/session/SessionChatToolbar';
 import { useSessionTerminal } from '../features/session/useSessionTerminal';
 import { TodoCompact } from '../features/session/TodoProgress';
@@ -63,10 +64,10 @@ function SessionDetailSession({ id, starterPrompt }: { id: string; starterPrompt
 
           <SessionChatToolbar busy={busy} status={session.status} hasMore={c.hasMore} events={c.events} outlineCount={c.outline.entries.length} onOpenOutline={c.outline.openOutline} />
           <TodoCompact plan={c.todoPlan} />
-          <ChatTimeline session={session} events={c.events} streamEntries={c.streamEntries} toolResults={c.toolResults} busy={busy} cannotSend={cannotSend} sending={c.sending} hasMore={c.hasMore} loadingOlder={c.loadingOlder} typing={c.typing} onLoadOlder={c.loadOlder} onSuggestion={c.submit} scrollRef={c.scrollRef} onScroll={c.onScroll} detached={c.detached} unseenMessages={c.unseenMessages} onReturnToLatest={c.returnToLatest} />
+          <ChatTimeline session={session} events={c.events} streamEntries={c.streamEntries} toolResults={c.toolResults} busy={busy} cannotSend={cannotSend} sending={c.sending} hasMore={c.hasMore} loadingOlder={c.loadingOlder} typing={c.typing} onLoadOlder={c.loadOlder} onSuggestion={c.submit} scrollRef={c.scrollRef} onScroll={c.onScroll} detached={c.detached} unseenMessages={c.unseenMessages} onReturnToLatest={c.returnToLatest} onReuseQuestion={c.reuseQuestion} />
           {c.answerRecovery && !busy && !cannotSend ? <AnswerRecovery recovery={c.answerRecovery} sending={c.sending} onContinue={() => void c.submit(ANSWER_RECOVERY_PROMPT)} /> : null}
           {!c.answerRecovery && continuation && !busy && !cannotSend ? <ContinuationOffer offer={continuation} sending={c.sending} onContinue={() => void c.submit(continuationPrompt(continuation.kind))} /> : null}
-          <ChatComposer session={session} busy={busy} cannotSend={cannotSend} input={c.input} setInput={c.setInput} draftStatus={c.draftStatus} draftRestored={c.draftRestored} sending={c.sending} stopping={c.stopping} actionError={c.actionError} onSend={() => void c.submit()} onStop={() => void c.stopTurn()} pendingImages={c.pendingImages} uploadingImages={c.uploadingImages} onAddImages={c.uploadImages} onRemoveImage={c.removeImage} onRetryImage={c.retryImage} modeSaving={c.modeSaving} modeError={c.modeError} onModeChange={(mode) => void c.changeResponseMode(mode)} />
+          <ChatComposer textareaRef={c.composerRef} session={session} busy={busy} cannotSend={cannotSend} input={c.input} setInput={c.setInput} draftStatus={c.draftStatus} draftRestored={c.draftRestored} sending={c.sending} stopping={c.stopping} actionError={c.actionError} reuseNotice={c.reuseNotice} onSend={() => void c.submit()} onStop={() => void c.stopTurn()} pendingImages={c.pendingImages} uploadingImages={c.uploadingImages} onAddImages={c.uploadImages} onRemoveImage={c.removeImage} onRetryImage={c.retryImage} modeSaving={c.modeSaving} modeError={c.modeError} onModeChange={(mode) => void c.changeResponseMode(mode)} />
         </section>
         <SessionAside session={session} onReclaim={() => c.setReclaimOpen(true)} reclaiming={c.reclaiming} terminalOpen={terminal.terminalOpen} plan={c.todoPlan} budgetBlockedReason={budgetBlockedReason} onOpenBudget={c.openBudget} recordedFiles={c.recordedFiles} />
       </div>
@@ -74,6 +75,7 @@ function SessionDetailSession({ id, starterPrompt }: { id: string; starterPrompt
       <SessionBudgetDialog open={c.budgetOpen} session={session} saving={c.budgetSaving} error={c.budgetError} onClearError={c.clearBudgetError} onClose={() => c.setBudgetOpen(false)} onSave={c.saveBudget} />
       <SessionModelDialog open={c.modelPickerOpen} session={session} saving={c.modelSaving} onClose={() => c.setModelPickerOpen(false)} onSave={c.saveSessionModel} />
       <SessionOutlineDialog open={c.outline.open} entries={c.outline.entries} hasMore={c.hasMore} onClose={c.outline.closeOutline} onJump={c.outline.jumpToEvent} />
+      <QuestionReuseDialog conflict={c.reuseConflict} onClose={c.closeReuseQuestion} onConfirm={c.confirmReuseQuestion} />
       {terminal.terminalOpen ? <Suspense fallback={<div className="terminal-overlay"><div className="terminal-panel terminal-loading" role="status">正在加载沙箱终端…</div></div>}><TerminalPanel session={session} onClose={terminal.closeTerminal} /></Suspense> : null}
     </div>
   );

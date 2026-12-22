@@ -1,8 +1,10 @@
 # 路线与边界：已做到什么、还不是什么
 
-> 2026-12-23 · v4.52.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
+> 2026-12-23 · v4.53.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
 
-**当前定位（v4.52.0，2026-12-23 验收）**：单机自托管 YangCloud 仍以每会话 Docker Runtime、宿主权威、软预算与有界答复为边界。本轮只收窄一个真实阅读缺口：可读 Markdown 里的宽 GFM 数据表由具名、原生可聚焦的横向滚动区域包裹，保留语义表格与原文复制；桌面在气泡宽度内完整显示，窄屏用键盘方向键或触摸滑动逐列读取且不撑出页面。没有新 API／表／依赖／ENV／Runtime，也不做列排序、隐藏、冻结、固定表头、TSV 导出或表格分页；自动 355 项、真实 Chrome159 两视口32/32、6 PNG＋1 JSON，axe incomplete 不当通过，未覆盖全部读屏器或桌面溢出布局的滚轮/触控板。
+**当前定位（v4.53.0，2026-12-23 验收）**：单机自托管 YangCloud 仍以每会话 Docker Runtime、宿主权威、软预算与有界答复为边界。本轮针对「想改旧提问重试」补上浏览器本地复用：已加载规范文字提问可复制，或把原文载入尚未发送的 Composer 草稿继续编辑；若已有不同草稿或尚未发送图片，必须经共享危险确认，取消保留、确认才清掉未发送附件并替换，不自动发送、不调模型、不产生费用、不改历史。手机提示移到 Composer 内联状态，确认后回焦输入框；忙碌时可准备草稿但发送仍被原守卫阻止，不代表能绕过预算或并发限制。无新 API／表／依赖／ENV／Runtime，**仍未交付**：持久草稿撤销、服务端同步草稿、自动重发或批量模板、携带图片的提问复用、全局未读／推送、跨节点 HA、强 VM 隔离、精确硬止损／费用预测／自动路由、模型回答语义保证。自动 **362 项／190 模块／190 节点／0 环／0 违规／Vite1953**，真实 Chrome159 两视口自有真实代表 Flash／Docker **62/62**（桌面40／手机22）、19 PNG＋1 JSON；axe violations 空但仍有 contrast incomplete，不当通过或 WCAG。见[ADR-0077](../decisions/0077-question-reuse-and-draft-conflicts.md)、[提问复用与草稿冲突](../architecture/question-reuse-and-draft-conflicts.md)与[验收报告](../verification/acceptance-report.md)。
+
+**此前定位（v4.52.0，2026-12-23 验收；历史）**：单机自托管 YangCloud 仍以每会话 Docker Runtime、宿主权威、软预算与有界答复为边界。本轮只收窄一个真实阅读缺口：可读 Markdown 里的宽 GFM 数据表由具名、原生可聚焦的横向滚动区域包裹，保留语义表格与原文复制；桌面在气泡宽度内完整显示，窄屏用键盘方向键或触摸滑动逐列读取且不撑出页面。没有新 API／表／依赖／ENV／Runtime，也不做列排序、隐藏、冻结、固定表头、TSV 导出或表格分页；自动 355 项、真实 Chrome159 两视口32/32、6 PNG＋1 JSON，axe incomplete 不当通过，未覆盖全部读屏器或桌面溢出布局的滚轮/触控板。
 
 **此前定位（v4.51.0，2026-12-23 验收；历史）**：单机自托管 YangCloud 仍以每会话 Docker Runtime、宿主权威、软预算与有界答复为前提；本轮只增加会话浏览器内的**问答目录**，从已加载规范用户提问与可读助手回答生成有界片段、带已加载条数入口与逐行定位，点击收起共享模态后滚动并聚焦回答（尚无文字回答时定位提问）。仅浏览器已加载 canonical 事件；不自动发请求、不计费、不生成摘要或保证语义正确，不含工具/思考/用量/状态/草稿、隐藏异常消息或未加载历史，无服务端索引、永久单条链接、跨会话已读或推送；真实两视口 62/62、351 项自动检查、14 PNG+1脱敏 JSON，axe incomplete 不当通过。
 

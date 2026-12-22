@@ -1,8 +1,10 @@
 
-# 验收报告：v4.52.0 回答宽表的横向阅读与键盘聚焦（v4.51 及更早历史归档）
+# 验收报告：v4.53.0 旧提问重新编辑、显式草稿冲突与内联 Composer 提示（v4.52 及更早历史归档）
 
 > **历史事实：2026-12-22（Asia/Shanghai）· YangCloud v4.46.0** · [文档中心](../README.md) · [ADR-0070](../decisions/0070-live-recorded-costs.md) · [运行中已记录费用架构](../architecture/live-recorded-costs.md) · [脱敏实测 JSON](../evidence/v4.46.0-live-costs-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。v4.46.0 当时：运行/重调度的回合现在只展示本轮**已经记录**的模型费用，不估算在途或未来；仍是浏览器对既有 canonical 结束记录的纯投影。真实代表 Flash 两轮 `.08+.05=.13 credits`，Chrome159 两视口 **36/36**，自动 **332 项/179 模块/Vite1943**。
-> **最新事实：2026-12-23（Asia/Shanghai）· YangCloud v4.52.0** · [文档中心](../README.md) · [ADR-0076](../decisions/0076-markdown-table-reading.md) · [宽表阅读架构](../architecture/markdown-table-reading.md) · [脱敏实测 JSON](../evidence/v4.52.0-table-reading-live.json) · [证据图库](./evidence-gallery.md)。当前只改可读 Markdown 中 GFM 表格的渲染外层与作用域 CSS：命名可聚焦滚动区域保留原生表格语义，桌面宽屏铺满可用宽度、窄屏逐列横向读取，不改回答和复制内容；真实 Chrome159 自有隔离会话两视口 **32/32**，自动 **355 项**、**188 模块/节点/0 环/0 越层违规**、Vite **1951**；归档 **6 PNG+1 JSON**。无后端/API/表/Runtime/依赖变更，axe 六态 violations 空但 color-contrast incomplete 仍不当通过，详见下节。
+> **最新事实：2026-12-23（Asia/Shanghai）· YangCloud v4.53.0** · [文档中心](../README.md) · [ADR-0077](../decisions/0077-question-reuse-and-draft-conflicts.md) · [提问复用与草稿冲突架构](../architecture/question-reuse-and-draft-conflicts.md) · [脱敏实测 JSON](../evidence/v4.53.0-question-reuse-live.json) · [证据图库](./evidence-gallery.md)。当前只改既有会话规范文字提问的本地复用：复制原文，或「重新编辑」载入未发送输入框作为可编辑草稿；不同草稿或尚有未发送图片时用共享危险确认，取消保留，确认才用既有附件放弃路径清理并替换。忙碌时可准备草稿但发送仍受原守卫阻止，无自动重发、费用、历史改写或后端变更。Composer 内联绿框 polite 状态取代短暂浮层，确认清理后焦点交付回输入框。真实代表 OpenCode Go Flash/Docker 与 Chrome159 自有隔离实例桌面 **40/40**、手机 **22/22**，合计 **62/62**，归档 **19 PNG＋1 份脱敏 JSON**。完整自动验证 **362 项**、190 TS/TSX 模块/190 节点/0 环/0 越层违规、Vite1953；九个 axe 状态 violations 空但仍有 color-contrast incomplete，**不当通过或 WCAG 认证**。详见下方 §0。
+>
+> **历史事实：2026-12-23（Asia/Shanghai）· YangCloud v4.52.0** · [文档中心](../README.md) · [ADR-0076](../decisions/0076-markdown-table-reading.md) · [宽表阅读架构](../architecture/markdown-table-reading.md) · [脱敏实测 JSON](../evidence/v4.52.0-table-reading-live.json) · [证据图库](./evidence-gallery.md)。当前只改可读 Markdown 中 GFM 表格的渲染外层与作用域 CSS：命名可聚焦滚动区域保留原生表格语义，桌面宽屏铺满可用宽度、窄屏逐列横向读取，不改回答和复制内容；真实 Chrome159 自有隔离会话两视口 **32/32**，自动 **355 项**、**188 模块/节点/0 环/0 越层违规**、Vite **1951**；归档 **6 PNG+1 JSON**。无后端/API/表/Runtime/依赖变更，axe 六态 violations 空但 color-contrast incomplete 仍不当通过，详见下节。
 >
 > **历史事实：2026-12-23（Asia/Shanghai）· YangCloud v4.51.0** · [文档中心](../README.md) · [ADR-0075](../decisions/0075-conversation-outline.md) · [问答目录架构](../architecture/conversation-outline.md) · [脱敏实测 JSON](../evidence/v4.51.0-conversation-outline-live.json) · [证据图库](./evidence-gallery.md)。当前仅在浏览器投影已加载规范事件的本地问答目录，真实 Chrome159 自有隔离会话两视口 **62/62**、自动 **351 项**、**188 模块/节点/0 环/0 越层违规**、Vite **1951**；归档 **14 PNG+1 JSON**。无后端/API/表/Runtime/依赖变更，axe incomplete 虽列出仍不当通过。
 >
@@ -21,7 +23,19 @@
 
 > 历史事实（v4.35.0）：2026-12-22（Asia/Shanghai）· YangCloud **v4.35.0** · [文档中心](../README.md) · [ADR-0059](../decisions/0059-bounded-closing-answer.md) · [收尾架构](../architecture/bounded-closing-answer.md) · [证据 JSON](../evidence/v4.35.0-bounded-closing-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.35.0 步数上限前无工具收尾；v4.34.0 TodoWrite 及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.52.0 可读回答中的宽 GFM 表格：不挤压、可横向滚动、可键盘聚焦（当前）
+## 0. v4.53.0 从旧提问重新编辑：只有显式确认才替换未发送草稿（当前）
+
+**范围与实现。** 可写会话的规范文字 `user.message` 元信息现在有原文「复制」及「重新编辑」；仅文字、无图片且未归档／终止才可复用，含图片的问题不携带附件。纯 `questionReuseConflict` 比较当前未发送文字与旧提问：空白或原文完全一致不确认（即使已有待发送图片），文字不同或任意未发送图片则打开共享 `ConfirmModal`。它同时展示当前草稿与新提问的 Unicode 字符数、有界预览、只列名称的待发送图片数，以及更宽的替换／移除提示；取消保留全部，确认经既有 `abandonPendingImages` 丢弃尚未发送的图片并只替换本地文字稿。载入不自动发送、不调用模型或产生费用，不改历史、Agent、模型或工作区；忙碌期间仍能编辑本地稿，既有发送守卫继续禁止发送。内联 Composer `role="status" aria-live="polite"` 状态明确尚未发送／不会产生费用，确认后共享 Modal 清理完成再聚焦 textarea 并滚入视野，窄屏不再被全局 Toast 挡住。新增 `questionReuse.ts`、`QuestionReuseDialog.tsx`、`tests/question-reuse.test.ts`（7项）并串接既有控制器／Composer／消息／时间线与作用域 CSS；版本推进 v4.53.0。无后端、API、表、依赖、ENV、Runtime 或计费变化。
+
+**自动验证。** 新增 7 项经 `pnpm test:question-reuse` 纳入 verify：纯冲突空稿／相同稿无确认，差异或图片生成快照，Unicode 字符计数与摘要，确认面板呈现去重说明，仅可写纯文字显示复用且图片永不复用，内联 polite 状态不是短暂浮层，桌面包容／手机 44px 与焦点 CSS。最终完整 `pnpm verify` 退出 0：严格类型检查、自动 **362 项**（上版355＋7）、**190 个 TS/TSX 模块／190 节点／0 环／0 层违规**；会话 feature **39 个内聚模块**，`SessionDetail.tsx` 仍为薄组合，Vite **1953 模块**。产物 `index-BW0cQ9o6.js` 1,079.31 kB（gzip320.66）、`index-0qMYIrE1.css` 315.59 kB（gzip61.12）、懒加载 `TerminalPanel-CmgdbEiZ.js`344.46 kB（gzip88.82）、`TerminalPanel-6GBZ9nXN.css`5.24 kB（gzip1.92），仅既有 >500kB chunk 警告。验证后未再改产品源码。
+
+**真实浏览器。** 新自建隔离 execute Agent／会话、代表 `opencode-go:deepseek-v4.1-flash` 与真实 Docker Bash，加固生产 Chrome159 两视口桌面1440×900 **40/40**、手机390×844 **22/22**，共 **62/62**，两报告 `failed=[]`、console/runtime/log/失败响应数组皆空。桌面真实指针／键盘验证：复制精确89字符；空输入直接载入；键入本地补充后仅出现一个差异确认，Escape／取消保留，Tab 到危险按钮确认后载入精确原文并回焦。相同稿不重开确认。真实待发送图片上传后再复用，取消保留附件，确认清理后载入；请求只含测试主动的 `POST files 201`、`DELETE file 200`、忙碌提问 `POST events 200`，载入与本地编辑没有远端发送。真实第二轮通过 Enter 发送后在途运行 Bash `sleep 8`，忙碌时重新编辑和键入的本地补充在回合完成后仍保留、可编辑，没有自动发第二条；夹具模型费用由 `.05` 至 `.10 credits`，仅已发送的一条产生费用。
+
+**手机与边界。** 手机真实触控复制精确89字符，复用及相关编辑均为本地、`requests=[]`；空稿直接载入、本地键入、差异确认、确认替换和相同稿提示均通过。内联绿色状态位于 Composer 内而非全局浮层，通知／输入／操作可同时到达且无外层横溢，确认两按钮与提问操作触控目标 ≥44px。确认文案明确只换输入框、不发送不扣费，草稿冲突对照为桌面当前100字符对原文89字符。只覆盖已加载规范纯文字提问，不携带图片、不改历史、不自动重发，没有持久撤销栈、批量模板或服务端草稿；忙碌不能绕过既有发送守卫，也不保证模型回复真实或全部浏览器兼容。
+
+**axe 与证据。** 桌面初始、已载入、冲突开启、替换后、图片冲突五状态均 `violations=[]`，passes 分别41／41／30／41／32，仅 `color-contrast` incomplete 18／17／3／17／1 节点；手机初始、已载入、冲突开启、替换后四状态 `violations=[]`，passes 41／41／30／41，仅 incomplete 13／16／2／17 节点。**incomplete 未通过，不作 WCAG 认证。** 归档19 PNG＋1 JSON：[证据图库](./evidence-gallery.md)、[原始脱敏实测](../evidence/v4.53.0-question-reuse-live.json)、[ADR-0077](../decisions/0077-question-reuse-and-draft-conflicts.md)、[架构流程](../architecture/question-reuse-and-draft-conflicts.md)与[测试策略](./test-strategy.md)。
+
+## 0. v4.52.0 可读回答中的宽 GFM 表格：不挤压、可横向滚动、可键盘聚焦（历史）
 
 **范围与实现。** 数据呈现的痛点来自可读助手 Markdown 中的多列表格；本次只调整 `web/src/features/session/MarkdownBody.tsx` 的 GFM `table` 组件映射与 `web/src/styles.css` 作用域规则。每个语义 `<table>` 由原生 `div.markdown-table-scroll` 包裹，具 `role="region"`、中文名称「回答中的数据表格，可横向滚动」及 `tabIndex=0`。CSS 把 `overflow-x:auto; overscroll-behavior-x:contain` 从 `table` 移到外层；表格自身为 `display:table; width:max-content; min-width:100%`，保留表头、表体和单元格的原始 DOM。没有解析重写、服务端、API、新表、依赖、Runtime、ENV 或环境镜像变化，也没有把模型回答当作事实正确证明。
 

@@ -1,5 +1,6 @@
 import { useRef } from 'react';
-import { AlertCircle, Archive, ImagePlus, RotateCw, Send, Square, X } from 'lucide-react';
+import type { RefObject } from 'react';
+import { AlertCircle, Archive, Check, ImagePlus, RotateCw, Send, Square, X } from 'lucide-react';
 import type { Session } from '../../types';
 import { Button, cx } from '../../components';
 import type { PendingImage } from './useSessionController';
@@ -9,12 +10,13 @@ import type { AgentResponseMode } from '../agent-editor/responseMode';
 
 type Props = {
   session: Session; busy: boolean; cannotSend: boolean; input: string; setInput: (value: string) => void; draftStatus: DraftStatus; draftRestored: boolean;
-  sending: boolean; stopping: boolean; actionError: string; onSend: () => void; onStop: () => void;
+  sending: boolean; stopping: boolean; actionError: string; reuseNotice?: string; onSend: () => void; onStop: () => void;
   pendingImages: PendingImage[]; uploadingImages: boolean; onAddImages: (files: File[]) => void; onRemoveImage: (localId: string) => void; onRetryImage: (localId: string) => void;
   modeSaving: boolean; modeError: string; onModeChange: (mode: AgentResponseMode) => void;
+  textareaRef?: RefObject<HTMLTextAreaElement | null>;
 };
 
-export default function ChatComposer({ session, busy, cannotSend, input, setInput, draftStatus, draftRestored, sending, stopping, actionError, onSend, onStop, pendingImages, uploadingImages, onAddImages, onRemoveImage, onRetryImage, modeSaving, modeError, onModeChange }: Props) {
+export default function ChatComposer({ session, busy, cannotSend, input, setInput, draftStatus, draftRestored, sending, stopping, actionError, reuseNotice, onSend, onStop, pendingImages, uploadingImages, onAddImages, onRemoveImage, onRetryImage, modeSaving, modeError, onModeChange, textareaRef }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const archived = !!session.archived_at;
   const terminated = session.status === 'terminated';
@@ -25,6 +27,7 @@ export default function ChatComposer({ session, busy, cannotSend, input, setInpu
           <div className="composer-area">
             <SessionResponseMode value={session.response_mode === 'direct' ? 'direct' : session.response_mode === 'consult' ? 'consult' : 'execute'} saving={modeSaving} error={modeError} disabled={busy || cannotSend || sending || modeSaving} onChange={onModeChange} hint={busy ? '本轮进行中，结束后可切换答复方式。' : sending ? '正在发送消息，请稍候再切换。' : undefined} />
             {actionError ? <div className="composer-error"><AlertCircle size={14} /> {actionError}</div> : null}
+            {reuseNotice ? <div className="composer-reuse-notice" role="status" aria-live="polite"><Check size={14} aria-hidden="true" /> <span>{reuseNotice}</span></div> : null}
             {archived ? <div className="composer-locked"><Archive size={15} /> 这个会话已归档，历史记录仍然可以查看，但不能再发送消息。</div> : null}
             {terminated ? <div className="composer-locked"><AlertCircle size={15} /> 这个会话已经终止，请创建一个新会话来继续。</div> : null}
             {pendingImages.length > 0 ? (
@@ -43,7 +46,7 @@ export default function ChatComposer({ session, busy, cannotSend, input, setInpu
               </div>
             ) : null}
             <div className={cx('composer-box', busy && 'is-busy')}>
-              <textarea className="composer-input" value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if (!busy) void onSend(); } }} rows={2} disabled={cannotSend} placeholder={cannotSend ? '这个会话不能继续发送消息。' : busy ? '智能体正在工作… 你可以先把下一条消息写在这里' : '告诉智能体要做什么，Enter 发送，Shift + Enter 换行；也可以只发图片…'} />
+              <textarea ref={textareaRef} className="composer-input" value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if (!busy) void onSend(); } }} rows={2} disabled={cannotSend} placeholder={cannotSend ? '这个会话不能继续发送消息。' : busy ? '智能体正在工作… 你可以先把下一条消息写在这里' : '告诉智能体要做什么，Enter 发送，Shift + Enter 换行；也可以只发图片…'} />
               <div className="composer-foot">
                 <div className="composer-hints"><span><span className="kbd-mini">Enter</span> 发送</span><span><span className="kbd-mini">Shift</span> + <span className="kbd-mini">Enter</span> 换行</span><span className="composer-model">{modelName}</span>{readyCount > 0 ? <span className="composer-image-count">{readyCount} 张图片</span> : null}{!cannotSend && draftStatus !== 'empty' ? <span className={'composer-draft is-' + draftStatus} title="仅保存文字草稿，不会上传到服务端；图片附件不会保存。"><span className="composer-draft-dot" aria-hidden="true" />{draftStatus === 'saving' ? '正在保存草稿…' : draftStatus === 'unavailable' ? '草稿未保存，请自行记下文字' : draftRestored ? '已恢复本地草稿' : '草稿保存在此浏览器'}</span> : null}</div>
                 <div className="composer-actions">

@@ -1,12 +1,18 @@
 # 开发时间线与版本演进
 
-> 2026-12-23 · v4.52.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-23 · v4.53.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
 **一晚从 0 到 v2.2.0 不等于所有都一次写对。** 下表/叙述记录真实提交次序、每版目标、发现的问题与取舍；被修正的旧数字留在对应历史档案，不重写旧截图。下面的提交可由 `git log --oneline --decorate --stat` 核对；工作树提交是权威，文档中快照数值不代替 git。
 
-## v4.52.0 回答里的宽表：保留语义，横向可读与键盘可达（当前，提交见 `git log -1`）
+## v4.53.0 重新编辑旧提问：载入未发送草稿前显式处理冲突（当前，提交见 `git log -1`）
+
+**真实使用缺口。** 长会话里重问或改一改旧提示时，用户要重打，或复制后回到底部清理已有草稿；自动重发又可能重复扣费。v4.53.0 针对会话中已加载的规范文字提问，在既有元信息提供「复制」和「重新编辑」：只把原文字载入当前未发送输入框，继续编辑后由用户决定是否发送；有图片的提问不携带图片。
+
+**实现与取舍。** 纯 `questionReuseConflict` 识别空稿、完全相同与原稿／待发送图片冲突；差异或有未发送图片复用共享危险 `ConfirmModal`，取消不改稿，确认经既有附件放弃路径清理再替换。内联 Composer `aria-live="polite"` 提示代替会遮住手机草稿的短暂全局浮层，并在确认清理后还焦 textarea、滚动到位。忙碌时仍可编辑本地稿，发送守卫不变；无后端、API、表、依赖、ENV、Runtime 或费用变化。纯自动7项后总 **362 项／190 模块／190节点／0 环／0 违规／Vite1953**，真实 Chrome159 与代表 OpenCode Go Flash/Docker 自有隔离回答两视口 **62/62**（桌面40、手机22），真实复制89字符，忙碌第二轮结束夹具累计 `.10 credits` 而本地补充仍保留未发送；归档 **19 PNG＋1 JSON**。axe 违规空但多处 contrast incomplete 不当通过或 WCAG；不宣称持久撤销、自动重发、语义正确或全设备覆盖。见[ADR-0077](../decisions/0077-question-reuse-and-draft-conflicts.md)、[提问复用与草稿冲突架构](../architecture/question-reuse-and-draft-conflicts.md)与[验收报告](../verification/acceptance-report.md)。
+
+## v4.52.0 回答里的宽表：保留语义，横向可读与键盘可达（历史，提交见 `git log -1`）
 
 **真实呈现缺口。** 会话可读 Markdown 已支持 GFM 表格，但旧 CSS 把 `table` 自身改为块级横向滚动：窄屏列被挤压换行，滚动节点没有具名焦点入口，键盘难以把焦点交给表格。检查既有多轮回答确认数据表真实出现，选择改进已渲染内容的阅读，而不是新增汇总或后台功能。
 

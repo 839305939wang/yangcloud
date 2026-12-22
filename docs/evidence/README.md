@@ -1,15 +1,17 @@
 # 证据目录
 
-本目录保存可复核的视觉与机器证据（**554 个原始文件：403 张 PNG、52 张 JPEG、99 份 JSON**；连同本说明共 555 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
+本目录保存可复核的视觉与机器证据（**574 个原始文件：422 张 PNG、52 张 JPEG、100 份 JSON**；连同本说明共 575 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
 
 - 逐张说明与嵌入： [证据图册](../verification/evidence-gallery.md)。
 
-**v4.52.0 回答宽表阅读（当前）**：归档 6 张真实 Chrome159 PNG（桌面初始与键盘聚焦2张；手机初始、键盘聚焦、方向键至右缘、纯触控至右缘4张）与 1 份脱敏 JSON（`v4.52.0-table-reading-live.json`）。只使用本轮自建隔离 Agent／会话和真实 OpenCode Go Flash 的 7 列×5 行数据表回答；桌面13/13、手机19/19共32/32，axe violations 空但 incomplete color-contrast 仅披露、不当通过。截图原址与完整口径见[验收报告](../verification/acceptance-report.md)及[ADR-0076](../decisions/0076-markdown-table-reading.md)。
+**v4.53.0 提问复用与草稿冲突（当前）**：归档 **19 张真实 Chrome159 PNG＋1 份脱敏 JSON**（`v4.53.0-question-reuse-live.json`）。桌面12张覆盖原文复制与反馈、载入本地稿、键入修改、冲突对照、确认替换、相同稿不弹窗、待发送图片冲突／取消保留／确认清理、忙碌中重新编辑／继续输入／回合结束保留；手机7张覆盖视口内提问操作、真实触控复制与粘贴到输入框、内联提示不遮挡完整 Composer、冲突对话框与确认。只用本轮自建隔离 QA Agent／会话和真实 OpenCode Go DeepSeek-V4.1-Flash／Docker `execute` 回合，桌面40/40、手机22/22共62/62；无凭据或他会话内容。axe 已跑九态 `violations=[]` 但 color-contrast incomplete 仍不当通过。原始总结见[验收报告](../verification/acceptance-report.md)、[ADR-0077](../decisions/0077-question-reuse-and-draft-conflicts.md)与[图册](../verification/evidence-gallery.md)。
+
+**v4.52.0 回答宽表阅读（历史）**：归档 6 张真实 Chrome159 PNG（桌面初始与键盘聚焦2张；手机初始、键盘聚焦、方向键至右缘、纯触控至右缘4张）与 1 份脱敏 JSON（`v4.52.0-table-reading-live.json`）。只使用本轮自建隔离 Agent／会话和真实 OpenCode Go Flash 的 7 列×5 行数据表回答；桌面13/13、手机19/19共32/32，axe violations 空但 incomplete color-contrast 仅披露、不当通过。截图原址与完整口径见[验收报告](../verification/acceptance-report.md)及[ADR-0076](../decisions/0076-markdown-table-reading.md)。
 - 续跑自动化：在仓库根执行 `pnpm verify`。真实模型的 live 验收会花模型额度，不放进无头合同测试，记录见验收报告。
 - axe 文件是浏览器内 axe-core 4.10.2 对当时路由的结果摘要；incomplete 不等于通过。
 - v2.2-03 是合成 5xx 的演示夹具，不是真实事故；v1.0-03/04 的排队与失败卡是真实过程记录。
 
-2026-12-23 的 **v4.51.0 已加载会话问答目录验收（当前）** 新增 **15 件原始证据 = 14 张 PNG + 1 份脱敏 JSON**。`v4.51.0-conversation-outline-live.json` 汇总 Chrome159 对自有隔离 QA Agent／会话、代表 OpenCode Go DeepSeek-V4.1-Flash 与真实 Docker 的桌面1440×900 **31/31**、手机390×844 **31/31**，共 **62/62**：真实指针／触控／键盘打开加载目录，定位较早已加载回答并把焦点交还会话区域；真实工具回合中先显示待回答，再随规范文字回答到达更新，不因状态/思考/工具加行；刷新后从当前加载窗口重建。PNG 按 `v4.51.0-conversation-outline-{desktop,mobile}-{01..07}.png` 存放在原图与图册；各状态 axe `violations=[]` 但部分仍余 color-contrast incomplete（桌面0–27、手机2–15节点），**不当通过或 WCAG 认证**。细节见 [ADR-0075](../decisions/0075-conversation-outline.md) 与验收报告。完整原始日志未复制，只有自有 QA 脱敏结果。
+2026-12-23 的 **v4.51.0 已加载会话问答目录验收（历史）** 新增 **15 件原始证据 = 14 张 PNG + 1 份脱敏 JSON**。`v4.51.0-conversation-outline-live.json` 汇总 Chrome159 对自有隔离 QA Agent／会话、代表 OpenCode Go DeepSeek-V4.1-Flash 与真实 Docker 的桌面1440×900 **31/31**、手机390×844 **31/31**，共 **62/62**：真实指针／触控／键盘打开加载目录，定位较早已加载回答并把焦点交还会话区域；真实工具回合中先显示待回答，再随规范文字回答到达更新，不因状态/思考/工具加行；刷新后从当前加载窗口重建。PNG 按 `v4.51.0-conversation-outline-{desktop,mobile}-{01..07}.png` 存放在原图与图册；各状态 axe `violations=[]` 但部分仍余 color-contrast incomplete（桌面0–27、手机2–15节点），**不当通过或 WCAG 认证**。细节见 [ADR-0075](../decisions/0075-conversation-outline.md) 与验收报告。完整原始日志未复制，只有自有 QA 脱敏结果。
 
 2026-12-23 的 **v4.50.0 跟随最新、回到最新与未读计数验收（历史）** 新增 **17 件原始证据 = 16 张 PNG + 1 份脱敏 JSON**。`v4.50.0-follow-latest-live.json` 汇总自有隔离 QA Agent／会话、代表 OpenCode Go DeepSeek-V4.1-Flash 与真实 Docker：桌面 1440×900 **29/29**、手机 390×844 **25/25** 共 **54/54**。`v4.50.0-follow-latest-desktop-01..09-*.png` 覆盖附着、读者滚轮离开、新规范消息计数 1→2、指针/键盘、实时跟随、重载；`v4.50.0-follow-latest-mobile-01..07-*.png` 覆盖离开、触控返回、附着实时、刷新。真实模型回合：桌面离开中 `.07`、跟随中 `.14`，手机离开中 `.12`、跟随中 `.13 credits`（仅代表自有 QA 回合），用户／助手规范消息逐 ID 核对，工具／思考／span／状态未计入。新用户消息和助手答复可触发；分页旧历史不计，手机附着 84 次抽样无闪按钮、按钮高 44px、焦点回归会话。五态 axe 两视口 violations 空，但仍有 `color-contrast` incomplete（桌面 26／31／31／26／26、手机 13／25／27／13／13 节点），**不当通过或 WCAG 认证**；无新 API／表／ENV／依赖／Runtime。见 [ADR-0074](../decisions/0074-follow-latest-affordance.md)、[跟随最新架构](../architecture/follow-latest.md)与[验收报告](../verification/acceptance-report.md)。
 

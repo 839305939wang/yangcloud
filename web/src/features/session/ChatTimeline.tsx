@@ -16,10 +16,11 @@ type ChatTimelineProps = {
   busy: boolean; cannotSend: boolean; sending: boolean; hasMore: boolean; loadingOlder: boolean; typing: boolean;
   onLoadOlder: () => void; onSuggestion: (text: string) => void; scrollRef: RefObject<HTMLDivElement | null>; onScroll: () => void;
   detached: boolean; unseenMessages: number; onReturnToLatest: () => void;
+  onReuseQuestion?: (question: string) => void;
 };
 
 export default function ChatTimeline(props: ChatTimelineProps) {
-  const { session, events, streamEntries, toolResults, busy, cannotSend, sending, hasMore, loadingOlder, typing, onLoadOlder, onSuggestion, scrollRef, onScroll, detached, unseenMessages, onReturnToLatest } = props;
+  const { session, events, streamEntries, toolResults, busy, cannotSend, sending, hasMore, loadingOlder, typing, onLoadOlder, onSuggestion, scrollRef, onScroll, detached, unseenMessages, onReturnToLatest, onReuseQuestion } = props;
   const hasConversation = events.length > 0 || streamEntries.length > 0;
   const timeline = useMemo(() => groupSessionActivity(events, toolResults), [events, toolResults]);
   const activeReschedule = useMemo(() => findActiveReschedule(events, session.status), [events, session.status]);
@@ -43,7 +44,7 @@ export default function ChatTimeline(props: ChatTimelineProps) {
               <div className="chat-timeline">
                 {timeline.map(entry => entry.kind === 'activity'
                   ? <ExecutionActivity key={entry.id} group={entry} />
-                  : <ChatEventItem key={entry.event.id} ev={entry.event} session={session} rescheduleActive={entry.event.id === activeReschedule} metrics={turnMetrics.get(entry.event.id)} turnFiles={turnFiles.get(entry.event.id)} />)}
+                  : <ChatEventItem key={entry.event.id} ev={entry.event} session={session} rescheduleActive={entry.event.id === activeReschedule} metrics={turnMetrics.get(entry.event.id)} turnFiles={turnFiles.get(entry.event.id)} onReuseQuestion={onReuseQuestion} />)}
 
                 {streamEntries.map(([sid, st]) => st.type === 'agent.thinking' ? (
                   <div className="chat-thinking" key={'thinking-' + sid}><span className="thinking-dots"><i /><i /><i /></span> 正在思考…</div>

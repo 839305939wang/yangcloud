@@ -1,12 +1,42 @@
 # 证据图库
 
-> 2026-12-23 · v4.52.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-23 · v4.53.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **532 件原始证据 = 383 PNG + 52 JPEG + 97 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **574 件原始证据 = 422 PNG + 52 JPEG + 100 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.52.0 回答宽表的横向阅读与键盘聚焦（当前）
+
+## v4.53.0 重新编辑旧提问、显式草稿冲突与内联 Composer 提示（当前）
+
+**真实验收（仅自有隔离 QA）。** 对加固本地生产实例用 Chrome159、代表 OpenCode Go DeepSeek-V4.1-Flash 的 `execute` Agent／会话与真实 Docker Bash：桌面1440×900 **40/40**、手机390×844 **22/22**，共 **62/62**，两报告失败数组空；console／runtime／page log／失败 HTTP 错误均为空。真实指针／键盘／触控测试精确复制89字符原文、空稿直接载入、本地补充、差异显式确认、Escape取消保留、Tab到危险按钮、确认替换与还焦、相同稿不弹窗、真实图片待发送冲突取消／确认；不修改任何用户原会话，截图中的提示文字与回答为本轮自建 QA 内容。
+
+**代价与边界证据。** 桌面复制89字符精确，当前稿100字符对照89字符；载入本地稿本身不发请求。桌面测试中唯一一次忙碌发送由用户键入并 Enter，真实 Bash `sleep 8` 回合并归结束，夹具模型费用 `.05→.10 credits`；随后重新编辑、本地补充与 Enter 没有增加重复消息，完成后草稿仍局部保留。内联状态是 Composer 子节点而不是短暂全局 Toast。所有已跑 axe 状态 `violations=[]`，但 `color-contrast` incomplete 仍存在（桌面18／17／3／17／1节点，手机13／16／2／17节点），**不当作通过或 WCAG 认证**；自动362项／190模块／Vite1953。细节见[ADR-0077](../decisions/0077-question-reuse-and-draft-conflicts.md)、[架构](../architecture/question-reuse-and-draft-conflicts.md)与[脱敏实测 JSON](../evidence/v4.53.0-question-reuse-live.json)。
+
+| 归档原图 | 当时画面与验收点 |
+|---|---|
+| [desktop-01-initial.png](../evidence/v4.53.0-question-reuse-desktop-01-initial.png) | 桌面初始：自有测试提问中的原文文字完整显示，提问元信息已有原文「复制」与原生「重新编辑」入口 |
+| [desktop-02-copied.png](../evidence/v4.53.0-question-reuse-desktop-02-copied.png) | 真实指针复制：系统剪贴板内容与提问逐字符一致，反馈「已复制」；不改变输入框或消息 |
+| [desktop-03-draft-loaded.png](../evidence/v4.53.0-question-reuse-desktop-03-draft-loaded.png) | 空草稿点击重新编辑：不弹确认，原文直接载入可编辑 textarea；Composer 内绿色内联 polite 提示说明尚未发送，不遮挡发送操作 |
+| [desktop-04-draft-edited.png](../evidence/v4.53.0-question-reuse-desktop-04-draft-edited.png) | 键盘在载入稿后本地输入补充：草稿可变、仍无新发送，历史没有变化 |
+| [desktop-05-conflict-open.png](../evidence/v4.53.0-question-reuse-desktop-05-conflict-open.png) | 有100字符不同草稿时点击重新编辑：共享危险确认两卡对照原稿与89字符原文，取消默认聚焦；说明只改输入框、不发送不产生费用 |
+| [desktop-06-draft-replaced.png](../evidence/v4.53.0-question-reuse-desktop-06-draft-replaced.png) | 明确点击「替换并载入」后：本地稿已换成原文，焦点归还 Composer；内联提示草稿已替换尚未发送、不产生费用 |
+| [desktop-07-identical-draft.png](../evidence/v4.53.0-question-reuse-desktop-07-identical-draft.png) | 再次重新编辑而输入框文字已与原文相同：不重写、不弹窗，内联状态说明已在输入框中且可继续编辑 |
+| [desktop-08-conflict-image.png](../evidence/v4.53.0-question-reuse-desktop-08-conflict-image.png) | 输入框有待发送真实图片（文字为空）时复用：不能默默清图，显式确认说明将移除未发送附件 |
+| [desktop-09-image-draft-replaced.png](../evidence/v4.53.0-question-reuse-desktop-09-image-draft-replaced.png) | 确认后通过既有路径丢弃待发送附件并载入原文，仅本地稿变化；模型与新消息未触发 |
+| [desktop-10-busy-draft-loaded.png](../evidence/v4.53.0-question-reuse-desktop-10-busy-draft-loaded.png) | 真实模型忙碌期间重新编辑：载入可编辑本地稿、输出停止本轮按钮；未打断在途回合，未自动发送 |
+| [desktop-11-busy-draft-edited.png](../evidence/v4.53.0-question-reuse-desktop-11-busy-draft-edited.png) | 忙碌时继续本地补充：文字可编辑但发送仍被原守卫阻止，未增加重复用户事件 |
+| [desktop-12-busy-completed.png](../evidence/v4.53.0-question-reuse-desktop-12-busy-completed.png) | 真实 Bash 等待工具与模型回答完成：忙碌回合仅发送用户按 Enter 的那一条，草稿仍保留未自动发送；夹具费用累计 .10 credits |
+| [mobile-01-initial.png](../evidence/v4.53.0-question-reuse-mobile-01-initial.png) | 手机390×844初始：原文提问与复制／重新编辑控件，横向无外层溢出 |
+| [mobile-02-copied.png](../evidence/v4.53.0-question-reuse-mobile-02-copied.png) | 手机真实触控复制：剪贴板精确原文并显示已复制反馈 |
+| [mobile-03-draft-loaded.png](../evidence/v4.53.0-question-reuse-mobile-03-draft-loaded.png) | 手机空稿复用：inline polite 提示、可编辑文字、附件与发送操作同时在视口内可及，不再被短暂全局浮层压住 |
+| [mobile-04-draft-edited.png](../evidence/v4.53.0-question-reuse-mobile-04-draft-edited.png) | 手机对载入稿键入本地补充：无远端发送或新事件 |
+| [mobile-05-conflict-open.png](../evidence/v4.53.0-question-reuse-mobile-05-conflict-open.png) | 手机差异草稿显式确认：两张暖白对照卡自然换行显示计数与说明，两按钮至少44px、底部操作可触 |
+| [mobile-06-draft-replaced.png](../evidence/v4.53.0-question-reuse-mobile-06-draft-replaced.png) | 手机确认替换后：焦点回到 textarea，内联绿色状态说明原稿已替换尚未发送、不会产生费用，完整 Composer 仍可见 |
+| [mobile-07-identical-draft.png](../evidence/v4.53.0-question-reuse-mobile-07-identical-draft.png) | 手机已有相同提问稿：重新编辑不弹窗、仅显示已在输入框中尚未发送；没有请求或费用 |
+| [脱敏实测 JSON](../evidence/v4.53.0-question-reuse-live.json) | 两视口自有夹具、完整断言名称、复制内容长度、几何、真实事件／费用、axe计数与限制；无凭据或他会话内容 |
+
+## v4.52.0 回答宽表的横向阅读与键盘聚焦（历史）
 
 **真实验收（自有隔离 QA）。** Chrome159 对自有隔离 Agent／会话、代表 OpenCode Go DeepSeek-V4.1-Flash 的 `direct` 回答（单个 GFM 表格 7 列×5 行、35 个非空单元格）；桌面1440×900 **13/13**、手机390×844 **19/19**，共 **32/32**。桌面表格与容器均宽710px、无内部溢出，7 列单行可读；手机容器宽266px、表格476.5px、最大横向位移211px，原生 Tab 停在命名区域后方向键可到右缘，触控滑动也能到右缘，外层会话不横向溢出。自动 axe 六个状态 `violations=[]`，但均有 `color-contrast` incomplete（桌面两态各11节点、手机四态各15节点），**不当通过或 WCAG 认证**。完整数据与边界见 [JSON](../evidence/v4.52.0-table-reading-live.json)、[ADR-0076](../decisions/0076-markdown-table-reading.md)。
 

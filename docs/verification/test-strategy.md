@@ -1,12 +1,14 @@
 # 测试策略
 
-> 2026-12-23 · v4.52.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
+> 2026-12-23 · v4.53.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
 
 ![发布与质量循环：版本演进、自动门槛、真实场景验收与证据留档](../diagrams/12-release-quality-loop.png)
 
 *图 12 · 质量不是一句“已验证”：每次都按同一组门槛跑，再把结果和没验证的部分一起留档。该图为 v2.2 图示快照，当前机制说明以本文和架构页为准。*
 
-**v4.52.0 宽表阅读补录（最新）**：新增 `tests/markdown-reading.test.ts`（`pnpm test:markdown-reading`，纳入 verify）**4 项通过**，以新版 React SSR 检查 GFM 单表/多表包装且保留表头表体、非表格正文与代码不被误包、无表回答不增区域，并断言 `.markdown-table-scroll` 承担滚动/焦点而内部表格仍 `display:table; width:max-content`。全量 `pnpm verify` 退回0：自动 **355 项**、188 模块/188 节点/0 环/0 越层违规、Vite1951。真实 OpenCode Go Flash/Direct、自有隔离回答和 Chrome159 两视口 **32/32**（桌面13、手机19），6 PNG＋1 JSON；axe violations空但 color-contrast incomplete 不当通过，未测所有读屏器/桌面溢出的触控板横向滚动。细节与边界见 [ADR-0076](../decisions/0076-markdown-table-reading.md)、[验收报告](./acceptance-report.md)和[证据图库](./evidence-gallery.md)。
+**v4.53.0 提问复用与草稿冲突（最新）**：新增 `tests/question-reuse.test.ts`（`pnpm test:question-reuse`，纳入 `pnpm verify`）**7 项通过**：纯函数空稿／完全相同无确认、差异与未发送图片生成快照；Unicode 字数与有界预览；确认内容呈现草稿与来源计数、不发送不扣费说明；SSR 仅可写、纯文字有图不复用；Composer 内联 `role="status" aria-live="polite"` 状态不是短暂浮层；桌面32px与手机44px控件／焦点样式。完整 `pnpm verify` 退出0，最终严格 TypeScript、自动 **362 项**（上版355＋7）、**190 TS/TSX 模块／190 图节点／0 环／0 层违规**，会话 feature 39 模块且页面保持薄组合，Vite **1953**；产物 `index-BW0cQ9o6.js`1,079.31kB(gzip320.66)、`index-0qMYIrE1.css`315.59kB(gzip61.12)、懒 `TerminalPanel-CmgdbEiZ.js`344.46kB、`TerminalPanel-6GBZ9nXN.css`5.24kB。真实 Chrome159 自有隔离 OpenCode Go Flash／Docker、加固生产：桌面40/40＋手机22/22=**62/62**，真实复制89字符、空稿直接载入、差异显式确认／取消／替换、图片清理、忙碌本地补充与真实模型费用 `.05→.10 credits`；两报告失败数组与错误日志为空。axe 桌面5态手机4态 `violations=[]`，但 color-contrast incomplete 分别18/17/3/17/1与13/16/2/17节点，**从未当作通过或 WCAG 认证**；19 PNG＋1 脱敏 JSON。未覆盖全部浏览器或读屏器，不测试或宣称自动重发、语义正确、服务端草稿或持久撤销。细节与边界见 [ADR-0077](../decisions/0077-question-reuse-and-draft-conflicts.md)、[提问复用架构](../architecture/question-reuse-and-draft-conflicts.md)、[验收报告](./acceptance-report.md)与[证据图库](./evidence-gallery.md)。
+
+**v4.52.0 宽表阅读补录（历史）**：新增 `tests/markdown-reading.test.ts`（`pnpm test:markdown-reading`，纳入 verify）**4 项通过**，以新版 React SSR 检查 GFM 单表/多表包装且保留表头表体、非表格正文与代码不被误包、无表回答不增区域，并断言 `.markdown-table-scroll` 承担滚动/焦点而内部表格仍 `display:table; width:max-content`。全量 `pnpm verify` 退回0：自动 **355 项**、188 模块/188 节点/0 环/0 越层违规、Vite1951。真实 OpenCode Go Flash/Direct、自有隔离回答和 Chrome159 两视口 **32/32**（桌面13、手机19），6 PNG＋1 JSON；axe violations空但 color-contrast incomplete 不当通过，未测所有读屏器/桌面溢出的触控板横向滚动。细节与边界见 [ADR-0076](../decisions/0076-markdown-table-reading.md)、[验收报告](./acceptance-report.md)和[证据图库](./evidence-gallery.md)。
 
 **v4.51.0 问答目录补录（历史）**：新增 `tests/conversation-outline.test.ts`（`pnpm test:outline`，纳入 verify）**6 项通过**：规范提问与可读回答配对/去重、缺口独立回答与待回答保留、仅文字回答计入、有界 Unicode 摘要与图片占位不冒充 OCR、MemoryRouter SSR 工具栏数量/禁用名称、规范消息可聚焦定位而隐藏畸形答复不露目标。最终完整 `pnpm verify` 退 0，自动 **351 项**、188 模块/188 节点/0环/0越层违规、Vite1951；真实 Chrome159 自有隔离会话两视口共 **62/62**、14 PNG+1脱敏JSON，axe `violations=[]` 但部分状态 color-contrast incomplete 不当通过；细节与边界见 [ADR-0075](../decisions/0075-conversation-outline.md) 和验收报告。
 

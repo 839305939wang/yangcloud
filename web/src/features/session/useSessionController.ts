@@ -11,6 +11,7 @@ import { findAnswerRecovery, isLeakedToolProtocol } from './finalAnswer';
 import { conversationMessageIds, isNearBottom, unseenMessageCount } from './followLatest';
 import { useSessionDraft } from './useSessionDraft';
 import { useSessionOutline } from './useSessionOutline';
+import { questionReuseConflict, type QuestionReuseConflict } from './questionReuse';
 import type { AgentResponseMode } from '../agent-editor/responseMode';
 
 export type PendingImage = { localId: string; name: string; previewUrl: string; status: 'uploading' | 'ready' | 'error'; fileId?: string; mimeType?: string; width?: number; height?: number; sizeBytes?: number; error?: string; file?: File };
@@ -81,6 +82,11 @@ export function useSessionController(id: string, starterPrompt: string) {
   const [exportOpen, setExportOpen] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const stickRef = useRef(true);
+  const composerRef = useRef<HTMLTextAreaElement>(null);
+  const composerFocusFrameRef = useRef(0);
+  const [reuseConflict, setReuseConflict] = useState<QuestionReuseConflict | null>(null);
+  // Reuse feedback stays beside the draft instead of adding transient overlays over the composer.
+  const [reuseNotice, setReuseNotice] = useState('');
   const [detached, setDetached] = useState(false);
   const detachedRef = useRef(false);
   // Set when the focused floating return button is about to unmount. React hands
@@ -89,10 +95,30 @@ export function useSessionController(id: string, starterPrompt: string) {
   const seenBeforeDetachRef = useRef<Set<string>>(new Set());
   const prevIdRef = useRef(id);
   const outline = useSessionOutline(events, scrollRef);
+  const cancelComposerFocus = () => {
+    if (composerFocusFrameRef.current) { window.cancelAnimationFrame(composerFocusFrameRef.current); composerFocusFrameRef.current = 0; }
+  };
+  // Modal close restores its opener on the next frame. Waiting two frames lets an explicit
+  // replacement land focus in the composer after that restoration instead of being stolen back.
+  const focusComposerSoon = () => {
+    cancelComposerFocus();
+    composerFocusFrameRef.current = window.requestAnimationFrame(() => {
+      composerFocusFrameRef.current = window.requestAnimationFrame(() => {
+        composerFocusFrameRef.current = 0;
+        const el = composerRef.current;
+        if (!el || el.disabled) return;
+        el.focus({ preventScroll: true });
+        // Reveal the complete composer (controls and inline notice), not only the text box.
+        (el.closest('.composer-area') || el).scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+      });
+    });
+  };
+  useEffect(() => () => { cancelComposerFocus(); }, [id]);
 
   useEffect(() => {
     let alive = true;
     setLoading(true); setLoadError(''); setSession(null); setEvents([]); setStreams({}); setActionError(''); setStopping(false);
+    setReuseConflict(null); setReuseNotice('');
     setDetached(false); detachedRef.current = false; focusTranscriptRef.current = false; seenBeforeDetachRef.current.clear();
     (async () => {
       try {
@@ -113,11 +139,13 @@ export function useSessionController(id: string, starterPrompt: string) {
   // In-place navigation to another session must clear the draft. A freshly mounted session may have a template starter task.
   useEffect(() => {
     if (prevIdRef.current !== id) {
-      prevIdRef.current = id; setInput(''); setActionError('');
+      prevIdRef.current = id; setInput(''); setActionError(''); setReuseNotice('');
       abandonPendingImages(pendingImagesRef.current);
       setPendingImages([]);
     }
   }, [id]);
+
+  useEffect(() => { if (!input && reuseNotice) setReuseNotice(''); }, [input, reuseNotice]);
 
   useEffect(() => {
     const onPageHide = (event: PageTransitionEvent) => { if (!event.persisted) abandonPendingImages(pendingImagesRef.current); };
@@ -375,6 +403,7 @@ export function useSessionController(id: string, starterPrompt: string) {
     try {
       const res = await cloudApi<{ data: ApiEvent[] }>('/sessions/' + id + '/events', { method: 'POST', body: { events: [{ type: 'user.message', content }] } });
       setEvents(prev => mergeEvents(prev, res.data || []));
+      setReuseNotice('');
       if (override === undefined) setInput('');
       const sent = new Set(ready.map(img => img.localId));
       for (const img of ready) releasePreview(img.previewUrl);
@@ -385,6 +414,33 @@ export function useSessionController(id: string, starterPrompt: string) {
     finally { setSending(false); }
   };
 
+  const loadReusedQuestion = (question: string, replaceExisting: boolean) => {
+    if (replaceExisting) {
+      // Pending images are never sent by reuse; discard their uploads and local previews explicitly.
+      abandonPendingImages(pendingImagesRef.current);
+      setPendingImages([]);
+    }
+    setInput(question); setActionError(''); focusComposerSoon();
+    setReuseNotice(replaceExisting
+      ? '已用这条提问替换草稿，尚未发送；不会产生费用。'
+      : '已把这条提问载入输入框，尚未发送；可以继续编辑。');
+  };
+  const reuseQuestion = (question: string) => {
+    if (!question.trim() || cannotSend || !session) return;
+    const conflict = questionReuseConflict({ text: input, imageNames: pendingImagesRef.current.map(item => item.name) }, question);
+    if (conflict) { setReuseNotice(''); setReuseConflict(conflict); return; }
+    if (input === question) { focusComposerSoon(); setReuseNotice('这条提问已经在输入框里，尚未发送；可以继续编辑。'); return; }
+    loadReusedQuestion(question, false);
+  };
+  const closeReuseQuestion = () => setReuseConflict(null);
+  const confirmReuseQuestion = () => {
+    const target = reuseConflict;
+    if (!target) return;
+    setReuseConflict(null);
+    if (cannotSend) { toast('当前会话不能编辑新消息。', 'info'); return; }
+    // Replace the latest local draft, including anything uploaded while the confirmation was open.
+    loadReusedQuestion(target.question, true);
+  };
   const stopTurn = async () => {
     if (stopping) return;
     setStopping(true); setActionError('');
@@ -531,6 +587,7 @@ export function useSessionController(id: string, starterPrompt: string) {
     budgetOpen, setBudgetOpen, budgetSaving, budgetError, clearBudgetError, openBudget, saveBudget,
     modelSaving, modelPickerOpen, setModelPickerOpen, saveSessionModel,
     input, setInput, draftStatus: draft.status, draftRestored: draft.restored, pendingImages, uploadingImages, uploadImages, removeImage, retryImage, sending, stopping, actionError,
+    composerRef, reuseConflict, reuseNotice, reuseQuestion, closeReuseQuestion, confirmReuseQuestion,
     archiveOpen, setArchiveOpen, archiving, restoring, reclaimOpen, setReclaimOpen, reclaiming, renameOpen, setRenameOpen, renameValue, setRenameValue, renaming,
     exportOpen, openExport, closeExport,
     scrollRef, onScroll, loadOlder, submit, stopTurn, archive, restoreSession, reclaimSandbox, openRename, rename, copyTranscript,

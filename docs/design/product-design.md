@@ -1,7 +1,9 @@
 # 产品设计：让 Agent 真正交付工作
 
-> 产品设计基础 **v2.2.0**，当前产品 **v4.57.0** · 2026-12-23 · 返回 [文档中心](../README.md) · 相关：[控制台设计](./console-design.md)、[验收报告](../verification/acceptance-report.md)、[边界与路线](../history/roadmap-and-limits.md)。
-> **v4.57.0 只看问答：读结论时先收起过程噪声，异常仍可见（当前增量）**：执行型会话有完整审计价值，但复盘一个已完成问答时工具调用、指标和正常结束分隔会淹没结论。工具栏提供原生「只看问答」模式：只显示规范文字提问、可读回答、错误、用户中断、终止、重调度及非正常停止，隐藏常规执行／模型／工具／状态行；不生成摘要、不删除历史、不改变答案或费用。开启的明确按下态与关闭恢复让用户始终知道当前所见范围，偏好只留当前浏览器，关闭即从规范事件重建原过程。纯前端，自动382项／199模块／Vite1962，真实Chrome159两视口32/32、11 PNG＋1脱敏JSON；axe violations空但 incomplete 不当通过或 WCAG。见[ADR-0081](../decisions/0081-conversation-focus.md)、[只看问答架构](../architecture/conversation-focus.md)与[验收报告](../verification/acceptance-report.md)。
+> 产品设计基础 **v2.2.0**，当前产品 **v4.58.0** · 2026-12-23 · 返回 [文档中心](../README.md) · 相关：[控制台设计](./console-design.md)、[验收报告](../verification/acceptance-report.md)、[边界与路线](../history/roadmap-and-limits.md)。
+> **v4.58.0 回答复制为纯文本：保留规范原文，整段粘贴去标记（当前增量）**：回答常被带到外部文档或聊天，原始 Markdown 复制保留精确格式，但直接粘贴可能夹带标记。可读规范助手回答元信息在既有原始复制旁新增原生「纯文本」，从规范原文投影为可粘贴文字，保留代码字面与缩进、列表结构并以制表符分列表格；折叠预览不影响完整纯文本来源。明确的两按钮短反馈与读屏状态让读者知道复制了哪一种，不调模型、不改原文、不自动发送或计费；只声明渲染链已有两个依赖，无后端／API／表／ENV／Runtime变更。自动390项／201模块／Vite1964，真实Chrome159两视口46/46；axe violations空但contrast incomplete不当通过。见[ADR-0082](../decisions/0082-plain-text-copy.md)。
+>
+> **v4.57.0 只看问答：读结论时先收起过程噪声，异常仍可见（历史增量）**：执行型会话有完整审计价值，但复盘一个已完成问答时工具调用、指标和正常结束分隔会淹没结论。工具栏提供原生「只看问答」模式：只显示规范文字提问、可读回答、错误、用户中断、终止、重调度及非正常停止，隐藏常规执行／模型／工具／状态行；不生成摘要、不删除历史、不改变答案或费用。开启的明确按下态与关闭恢复让用户始终知道当前所见范围，偏好只留当前浏览器，关闭即从规范事件重建原过程。纯前端，自动382项／199模块／Vite1962，真实Chrome159两视口32/32、11 PNG＋1脱敏JSON；axe violations空但 incomplete 不当通过或 WCAG。见[ADR-0081](../decisions/0081-conversation-focus.md)、[只看问答架构](../architecture/conversation-focus.md)与[验收报告](../verification/acceptance-report.md)。
 >
 > **v4.56.0 长回答可手动收起，定位回到原文时自动展开（历史增量）**：长回复用于核对交付全文，但回头追问时会把短问题和新答复推到屏外。只对至少600个 Unicode 码点的规范可读助手回答出现原生收起／展开；手动收起显示明确、至多180字符的纯文字预览，读者清楚这是收起而非摘要，点开恢复完整格式。选择权留给读者：不自动判断长文、不删历史、不写偏好、不调模型；复制和引用仍是完整原始回答，切换保留焦点，目录和查找定位过来时先把原文展开。纯前端，自动377项／197模块／Vite1960，真实Chrome159两视口55/55、13 PNG＋1 JSON，axe incomplete不当通过；见[ADR-0080](../decisions/0080-answer-fold.md)、[折叠架构](../architecture/answer-folding.md)及[验收报告](../verification/acceptance-report.md)。
 >

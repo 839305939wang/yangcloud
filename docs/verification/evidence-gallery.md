@@ -1,13 +1,34 @@
 # 证据图库
 
-> 2026-12-23 · v4.57.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-23 · v4.58.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **629 件原始证据 = 473 PNG + 52 JPEG + 104 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **629 件原始证据 = 473 PNG + 52 JPEG + 104 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
 
-## v4.57.0 只看问答：本地隐藏过程并即时还原（当前）
+## v4.58.0 纯文本复制：保原文、去 Markdown 标记（当前）
+
+**范围与验收。** 规范可读助手回答的元信息行在原有原始「复制回答」后新增原生「纯文本」动作。完整 Markdown 规范文本由 `answerPlainText(markdown)` 以 unified／remark-parse／remark-gfm 解析为可直接粘贴的文字：标题与强调去标记、列表保留符号或序号、围栏与行内代码保留字面正文、GFM 表以制表符分列、链接保留可读文字及目标、图片留文字占位，不执行 HTML、不生成摘要、不调用模型、不改规范事件、存储、原回答及既有原始复制。折叠后仍使用规范全文。只将渲染链已有两个包声明为直接依赖，无后端／API／表／ENV／Runtime 变更。
+
+**真实 Chrome 与检查。** 加固本机生产、丰富结构回答1843 Unicode码点（5个标题、1表、1代码块、列表、链接等），期望纯文本1749字符；桌面1440×900 **23/23**、手机390×844 **23/23**，共 **46/46**。真实鼠标／触控／Tab＋Enter 的剪贴板内容与投影逐字一致，原始复制仍为1843字符原文，折叠状态下纯文本仍为1749字符；按钮短暂反馈各自独立，1.5秒复位，外包宽度、44px触控、焦点环与页面无外层横溢已核实。测试期间零模型调用、账本或服务端写入。自动 **390项／201 TS/TSX模块／201节点／0环／0违规／Vite1964**。
+
+**axe 与边界。** 两视口各3个已扫状态 violations 全部为空；桌面依次有 color-contrast incomplete 10／24／9 节点，手机为5／15／4节点，**incomplete 不当通过、不宣称 WCAG**。纯文本是有损阅读投影，不替代精确 Markdown 原始复制，不提取图片二进制内容或执行原 HTML，不是摘要、事实核验或安全过滤；复杂扩展语法按明确支持的节点投影。见[ADR-0082](../decisions/0082-plain-text-copy.md)、[架构](../architecture/plain-text-copy.md)、[脱敏 JSON](../evidence/v4.58.0-answer-plain-text-live.json)。
+
+| 原始截图 | 真实验收状态 |
+|---|---|
+| [桌面01](../evidence/v4.58.0-answer-plain-text-desktop-01-plain-copied.png) | 纯文本已复制：标记去除、原生按钮短暂反馈与独立读屏状态 |
+| [桌面02](../evidence/v4.58.0-answer-plain-text-desktop-02-raw-copied.png) | 原始 Markdown 复制仍工作，两种复制各自反馈 |
+| [桌面03](../evidence/v4.58.0-answer-plain-text-desktop-03-folded-plain-copied.png) | 回答折叠为有界预览，纯文本仍从完整规范原文投影并逐字复制 |
+| [桌面04](../evidence/v4.58.0-answer-plain-text-desktop-04-keyboard-focus.png) | 原生 Tab 聚焦「纯文本」的可见焦点环，正文未改动 |
+| [桌面05](../evidence/v4.58.0-answer-plain-text-desktop-05-keyboard-copied.png) | 原生 Enter 触发纯文本复制、剪贴板逐字一致且焦点保留 |
+| [手机01](../evidence/v4.58.0-answer-plain-text-mobile-01-plain-copied.png) | 触控纯文本复制：目标44px，反馈与减少标记后的可读剪贴板一致 |
+| [手机02](../evidence/v4.58.0-answer-plain-text-mobile-02-raw-copied.png) | 触控原始复制保留 Markdown，原始复制与纯文本互不覆盖 |
+| [手机03](../evidence/v4.58.0-answer-plain-text-mobile-03-folded-plain-copied.png) | 触控折叠后纯文本仍复制完整1749字符 |
+| [手机04](../evidence/v4.58.0-answer-plain-text-mobile-04-keyboard-focus.png) | 手机键盘 Tab 焦点环清晰，操作目标44px |
+| [手机05](../evidence/v4.58.0-answer-plain-text-mobile-05-keyboard-copied.png) | 手机键盘 Enter 纯文本复制、保留焦点 |
+
+## v4.57.0 只看问答：本地隐藏过程并即时还原（历史）
 
 **范围与验收。** 既有会话工具栏新增带 `aria-pressed` 的原生「只看问答」。它只过滤浏览器实际挂载的时间线投影：关闭时完整显示工具执行摘要、调用／思考／用量／状态与正常结束分隔；开启时仅保留规范提问与可读回答、错误、用户中断、终止、重调度和非正常停止。偏好只写浏览器 `localStorage`，刷新保持，关闭即时从规范事件恢复全部过程。不改事件、数据库、模型／工具、预算、用量账本或产物，不自动发消息或计费，无后端／API／表／依赖／ENV／Runtime 变更。
 

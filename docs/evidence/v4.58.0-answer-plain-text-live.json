@@ -1,0 +1,1570 @@
+{
+  "version": "4.58.0",
+  "feature": "Readable answer plain-text copy beside raw Markdown copy",
+  "scope": "Pure frontend local projection via already-present unified/remark-parse/remark-gfm; added as direct dependencies with offline install. No backend, API, schema, ENV, Runtime or model behavior changes. Clipboard only; original canonical answer and rendered view untouched.",
+  "qa": {
+    "totalPassed": 46,
+    "total": 46,
+    "desktop": {
+      "version": "v4.58.0",
+      "startedAt": "2026-12-22T22:16:26.262Z",
+      "mode": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "chrome": "Chrome/159.0.0.0",
+      "health": {
+        "version": "4.58.0",
+        "status": "ok",
+        "ready": "ready",
+        "registration": "closed",
+        "secureCookies": true,
+        "hsts": true
+      },
+      "fixture": {
+        "agent": "agent_597e22dca1a6f6b90597b8b4",
+        "session": "sess_7a110e8011cd1361dbff9526",
+        "answer": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+        "canonicalCharacters": 1843,
+        "canonicalMatchesExpected": true,
+        "expectedPlainCharacters": 1749,
+        "expected": {
+          "rawSha256": "55af5bad34ea3f6d89ec5bc256c4b744c60e0a5d081c8728f0c3cc37580c41a4",
+          "plainSha256": "edbfa8865399ce205a53591b4f65347582ccbeb2b9801c41a18a846b74282830",
+          "plainLines": 47,
+          "plainTabs": 15,
+          "plainPipes": 0
+        }
+      },
+      "checks": [
+        {
+          "name": "hardened production serves own fixture on v4.58.0 ready",
+          "ok": true,
+          "detail": {
+            "version": "4.58.0",
+            "status": "ok",
+            "ready": "ready",
+            "registration": "closed",
+            "secureCookies": true,
+            "hsts": true
+          }
+        },
+        {
+          "name": "base canonical answer still matches saved own Flash reply and expected plain projection",
+          "ok": true,
+          "detail": {
+            "agent": "agent_597e22dca1a6f6b90597b8b4",
+            "session": "sess_7a110e8011cd1361dbff9526",
+            "answer": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+            "canonicalCharacters": 1843,
+            "canonicalMatchesExpected": true,
+            "expectedPlainCharacters": 1749,
+            "expected": {
+              "rawSha256": "55af5bad34ea3f6d89ec5bc256c4b744c60e0a5d081c8728f0c3cc37580c41a4",
+              "plainSha256": "edbfa8865399ce205a53591b4f65347582ccbeb2b9801c41a18a846b74282830",
+              "plainLines": 47,
+              "plainTabs": 15,
+              "plainPipes": 0
+            }
+          }
+        },
+        {
+          "name": "four separate native actions appear in order raw copy, plain text, quote, fold",
+          "ok": true,
+          "detail": [
+            "copy-btn chat-answer-copy",
+            "chat-answer-plain",
+            "chat-answer-quote",
+            "chat-answer-fold"
+          ]
+        },
+        {
+          "name": "plain-text action has explicit label, tooltip and idle polite status",
+          "ok": true,
+          "detail": {
+            "tag": "BUTTON",
+            "type": "button",
+            "cls": "chat-answer-plain",
+            "text": "纯文本",
+            "aria": "复制这条回答的纯文本，不含 Markdown 标记",
+            "title": "复制为可直接粘贴的纯文本：去掉 Markdown 标记，表格以制表符分列；不改动原回答。",
+            "disabled": false,
+            "box": {
+              "x": 900,
+              "y": 433.67,
+              "w": 66,
+              "h": 32,
+              "top": 433.67,
+              "right": 966,
+              "bottom": 465.67
+            },
+            "visible": true,
+            "insideScroll": true,
+            "focusVisible": false,
+            "outline": "none 3px rgb(70, 95, 80)"
+          }
+        },
+        {
+          "name": "revealed plain-text action is fully visible inside the transcript, unoccluded by siblings and viewport-sized",
+          "ok": true,
+          "detail": {
+            "plain": {
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-answer-plain",
+              "text": "纯文本",
+              "aria": "复制这条回答的纯文本，不含 Markdown 标记",
+              "title": "复制为可直接粘贴的纯文本：去掉 Markdown 标记，表格以制表符分列；不改动原回答。",
+              "disabled": false,
+              "box": {
+                "x": 900,
+                "y": 433.67,
+                "w": 66,
+                "h": 32,
+                "top": 433.67,
+                "right": 966,
+                "bottom": 465.67
+              },
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": false,
+              "outline": "none 3px rgb(70, 95, 80)"
+            },
+            "docOverflowX": 0,
+            "overlap": false,
+            "actions": [
+              {
+                "cls": "copy-btn chat-answer-copy",
+                "box": {
+                  "x": 820,
+                  "y": 433.67,
+                  "w": 78,
+                  "h": 32,
+                  "top": 433.67,
+                  "right": 898,
+                  "bottom": 465.67
+                }
+              },
+              {
+                "cls": "chat-answer-plain",
+                "box": {
+                  "x": 900,
+                  "y": 433.67,
+                  "w": 66,
+                  "h": 32,
+                  "top": 433.67,
+                  "right": 966,
+                  "bottom": 465.67
+                }
+              },
+              {
+                "cls": "chat-answer-quote",
+                "box": {
+                  "x": 968,
+                  "y": 433.67,
+                  "w": 55,
+                  "h": 32,
+                  "top": 433.67,
+                  "right": 1023,
+                  "bottom": 465.67
+                }
+              },
+              {
+                "cls": "chat-answer-fold",
+                "box": {
+                  "x": 1025,
+                  "y": 433.67,
+                  "w": 55,
+                  "h": 32,
+                  "top": 433.67,
+                  "right": 1080,
+                  "bottom": 465.67
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "plain-text action meets touch target minimum for this viewport",
+          "ok": true,
+          "detail": {
+            "minimum": 32,
+            "box": {
+              "x": 900,
+              "y": 433.67,
+              "w": 66,
+              "h": 32,
+              "top": 433.67,
+              "right": 966,
+              "bottom": 465.67
+            }
+          }
+        },
+        {
+          "name": "initial action axe scan reports no violations",
+          "ok": true,
+          "detail": {
+            "violations": [],
+            "incomplete": [
+              {
+                "id": "color-contrast",
+                "nodes": 10
+              }
+            ],
+            "passes": 46
+          }
+        },
+        {
+          "name": "desktop mouse or mobile real touch copies the exact readable plain text",
+          "ok": true,
+          "detail": {
+            "target": "plain-expanded-pointer",
+            "characters": 1749,
+            "expectedCharacters": 1749,
+            "exact": true,
+            "sha256": "edbfa8865399ce205a53591b4f65347582ccbeb2b9801c41a18a846b74282830",
+            "expectedSha256": "edbfa8865399ce205a53591b4f65347582ccbeb2b9801c41a18a846b74282830",
+            "lf": 46,
+            "tabs": 15
+          }
+        },
+        {
+          "name": "plain clipboard equals clean projection, differs from Markdown source and retains code/table/token",
+          "ok": true,
+          "detail": {
+            "raw": {
+              "characters": 1843,
+              "sha256": "55af5bad34ea3f6d89ec5bc256c4b744c60e0a5d081c8728f0c3cc37580c41a4"
+            },
+            "plain": {
+              "target": "plain-expanded-pointer",
+              "characters": 1749,
+              "expectedCharacters": 1749,
+              "exact": true,
+              "sha256": "edbfa8865399ce205a53591b4f65347582ccbeb2b9801c41a18a846b74282830",
+              "expectedSha256": "edbfa8865399ce205a53591b4f65347582ccbeb2b9801c41a18a846b74282830",
+              "lf": 46,
+              "tabs": 15
+            },
+            "codePreserved": true,
+            "finalTokenPreserved": true
+          }
+        },
+        {
+          "name": "plain-copy success shows transient feedback and accessible live status",
+          "ok": true,
+          "detail": {
+            "plain": {
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-answer-plain",
+              "text": "已复制\n回答的纯文本已复制到剪贴板",
+              "aria": "已复制这条回答的纯文本",
+              "title": "复制为可直接粘贴的纯文本：去掉 Markdown 标记，表格以制表符分列；不改动原回答。",
+              "disabled": false,
+              "box": {
+                "x": 900,
+                "y": 433.67,
+                "w": 66,
+                "h": 32,
+                "top": 433.67,
+                "right": 966,
+                "bottom": 465.67
+              },
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": false,
+              "outline": "none 3px rgb(20, 59, 41)"
+            },
+            "live": "回答的纯文本已复制到剪贴板"
+          }
+        },
+        {
+          "name": "plain-copy feedback resets after 1.5 seconds to the ready state",
+          "ok": true,
+          "detail": {
+            "plain": {
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-answer-plain",
+              "text": "纯文本",
+              "aria": "复制这条回答的纯文本，不含 Markdown 标记",
+              "title": "复制为可直接粘贴的纯文本：去掉 Markdown 标记，表格以制表符分列；不改动原回答。",
+              "disabled": false,
+              "box": {
+                "x": 900,
+                "y": 433.67,
+                "w": 66,
+                "h": 32,
+                "top": 433.67,
+                "right": 966,
+                "bottom": 465.67
+              },
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": false,
+              "outline": "none 3px rgb(20, 59, 41)"
+            },
+            "live": ""
+          }
+        },
+        {
+          "name": "existing raw-copy action still copies the entire canonical Markdown unchanged",
+          "ok": true,
+          "detail": {
+            "target": "raw-markdown-pointer",
+            "characters": 1843,
+            "expectedCharacters": 1843,
+            "exact": true,
+            "sha256": "55af5bad34ea3f6d89ec5bc256c4b744c60e0a5d081c8728f0c3cc37580c41a4",
+            "expectedSha256": "55af5bad34ea3f6d89ec5bc256c4b744c60e0a5d081c8728f0c3cc37580c41a4",
+            "lf": 49,
+            "tabs": 0
+          }
+        },
+        {
+          "name": "raw and plain actions report their own feedback independently",
+          "ok": true,
+          "detail": {
+            "raw": {
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "copy-btn chat-answer-copy",
+              "text": "已复制\n已复制到剪贴板",
+              "aria": "已复制",
+              "title": "复制这条回答",
+              "disabled": false,
+              "box": {
+                "x": 831,
+                "y": 433.67,
+                "w": 67,
+                "h": 32,
+                "top": 433.67,
+                "right": 898,
+                "bottom": 465.67
+              },
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": false,
+              "outline": "none 3px rgb(37, 59, 45)"
+            },
+            "plain": {
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-answer-plain",
+              "text": "纯文本",
+              "aria": "复制这条回答的纯文本，不含 Markdown 标记",
+              "title": "复制为可直接粘贴的纯文本：去掉 Markdown 标记，表格以制表符分列；不改动原回答。",
+              "disabled": false,
+              "box": {
+                "x": 900,
+                "y": 433.67,
+                "w": 66,
+                "h": 32,
+                "top": 433.67,
+                "right": 966,
+                "bottom": 465.67
+              },
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": false,
+              "outline": "none 3px rgb(70, 95, 80)"
+            }
+          }
+        },
+        {
+          "name": "folding removes the rendered long body and leaves the preview plus all meta actions",
+          "ok": true,
+          "detail": {
+            "fold": {
+              "expanded": "false",
+              "controls": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e",
+              "info": {
+                "tag": "BUTTON",
+                "type": "button",
+                "cls": "chat-answer-fold",
+                "text": "展开",
+                "aria": "展开这条回答，共 1843 个字符",
+                "title": "展开后重新显示这条回答的完整内容。",
+                "disabled": false,
+                "box": {
+                  "x": 1025,
+                  "y": 433.67,
+                  "w": 55,
+                  "h": 32,
+                  "top": 433.67,
+                  "right": 1080,
+                  "bottom": 465.67
+                },
+                "visible": true,
+                "insideScroll": true,
+                "focusVisible": false,
+                "outline": "none 3px rgb(20, 59, 41)"
+              }
+            },
+            "body": false,
+            "preview": true,
+            "classes": [
+              "copy-btn chat-answer-copy",
+              "chat-answer-plain",
+              "chat-answer-quote",
+              "chat-answer-fold"
+            ]
+          }
+        },
+        {
+          "name": "plain-text copy still returns the full exact answer while its long body is folded",
+          "ok": true,
+          "detail": {
+            "copy": {
+              "target": "plain-while-folded-pointer",
+              "characters": 1749,
+              "expectedCharacters": 1749,
+              "exact": true,
+              "sha256": "edbfa8865399ce205a53591b4f65347582ccbeb2b9801c41a18a846b74282830",
+              "expectedSha256": "edbfa8865399ce205a53591b4f65347582ccbeb2b9801c41a18a846b74282830",
+              "lf": 46,
+              "tabs": 15
+            },
+            "fold": {
+              "expanded": "false",
+              "controls": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e",
+              "info": {
+                "tag": "BUTTON",
+                "type": "button",
+                "cls": "chat-answer-fold",
+                "text": "展开",
+                "aria": "展开这条回答，共 1843 个字符",
+                "title": "展开后重新显示这条回答的完整内容。",
+                "disabled": false,
+                "box": {
+                  "x": 1025,
+                  "y": 433.67,
+                  "w": 55,
+                  "h": 32,
+                  "top": 433.67,
+                  "right": 1080,
+                  "bottom": 465.67
+                },
+                "visible": true,
+                "insideScroll": true,
+                "focusVisible": false,
+                "outline": "none 3px rgb(30, 72, 53)"
+              }
+            },
+            "body": false,
+            "preview": true
+          }
+        },
+        {
+          "name": "folded preview axe scan reports no violations",
+          "ok": true,
+          "detail": {
+            "violations": [],
+            "incomplete": [
+              {
+                "id": "color-contrast",
+                "nodes": 24
+              }
+            ],
+            "passes": 40
+          }
+        },
+        {
+          "name": "expanding restores the full rendered Markdown answer without changing the projection",
+          "ok": true,
+          "detail": {
+            "body": {
+              "box": {
+                "x": 340,
+                "y": 465.67,
+                "w": 742,
+                "h": 1518,
+                "top": 465.67,
+                "right": 1082,
+                "bottom": 1983.67
+              },
+              "headings": 5,
+              "tables": 1,
+              "code": 1
+            },
+            "fold": {
+              "expanded": "true",
+              "controls": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e",
+              "info": {
+                "tag": "BUTTON",
+                "type": "button",
+                "cls": "chat-answer-fold",
+                "text": "收起",
+                "aria": "收起这条回答，只显示简短预览",
+                "title": "收起这条长回答，方便继续浏览后面的对话；原文不会丢失。",
+                "disabled": false,
+                "box": {
+                  "x": 1025,
+                  "y": 433.67,
+                  "w": 55,
+                  "h": 32,
+                  "top": 433.67,
+                  "right": 1080,
+                  "bottom": 465.67
+                },
+                "visible": true,
+                "insideScroll": true,
+                "focusVisible": false,
+                "outline": "none 3px rgb(37, 59, 45)"
+              }
+            }
+          }
+        },
+        {
+          "name": "native Tab from raw copy reaches plain copy with visible keyboard focus outline",
+          "ok": true,
+          "detail": {
+            "tag": "BUTTON",
+            "type": "button",
+            "cls": "chat-answer-plain",
+            "text": "纯文本",
+            "aria": "复制这条回答的纯文本，不含 Markdown 标记",
+            "title": "复制为可直接粘贴的纯文本：去掉 Markdown 标记，表格以制表符分列；不改动原回答。",
+            "disabled": false,
+            "box": {
+              "x": 900,
+              "y": 433.67,
+              "w": 66,
+              "h": 32,
+              "top": 433.67,
+              "right": 966,
+              "bottom": 465.67
+            },
+            "visible": true,
+            "insideScroll": true,
+            "focusVisible": true,
+            "outline": "solid 2px rgb(45, 108, 78)"
+          }
+        },
+        {
+          "name": "native Enter activates plain-text copy without losing focus and shows feedback",
+          "ok": true,
+          "detail": {
+            "copy": {
+              "target": "plain-expanded-keyboard",
+              "characters": 1749,
+              "expectedCharacters": 1749,
+              "exact": true,
+              "sha256": "edbfa8865399ce205a53591b4f65347582ccbeb2b9801c41a18a846b74282830",
+              "expectedSha256": "edbfa8865399ce205a53591b4f65347582ccbeb2b9801c41a18a846b74282830",
+              "lf": 46,
+              "tabs": 15
+            },
+            "plain": {
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-answer-plain",
+              "text": "已复制\n回答的纯文本已复制到剪贴板",
+              "aria": "已复制这条回答的纯文本",
+              "title": "复制为可直接粘贴的纯文本：去掉 Markdown 标记，表格以制表符分列；不改动原回答。",
+              "disabled": false,
+              "box": {
+                "x": 900,
+                "y": 433.67,
+                "w": 66,
+                "h": 32,
+                "top": 433.67,
+                "right": 966,
+                "bottom": 465.67
+              },
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": true,
+              "outline": "solid 2px rgb(45, 108, 78)"
+            },
+            "active": {
+              "tag": "BUTTON",
+              "cls": "chat-answer-plain",
+              "isPlain": true
+            }
+          }
+        },
+        {
+          "name": "focused action axe scan reports no violations",
+          "ok": true,
+          "detail": {
+            "violations": [],
+            "incomplete": [
+              {
+                "id": "color-contrast",
+                "nodes": 9
+              }
+            ],
+            "passes": 46
+          }
+        },
+        {
+          "name": "canonical events are unchanged by copying or folding; no model or server mutation occurred",
+          "ok": true,
+          "detail": {
+            "eventsBefore": 16,
+            "eventsAfter": 16,
+            "requests": []
+          }
+        },
+        {
+          "name": "no console, runtime, log or HTTP API errors were collected",
+          "ok": true,
+          "detail": {
+            "console": [],
+            "runtime": [],
+            "log": [],
+            "http": []
+          }
+        },
+        {
+          "name": "all checks passed for this viewport",
+          "ok": true,
+          "detail": {
+            "passed": 22,
+            "total": 22,
+            "failed": []
+          }
+        }
+      ],
+      "screens": [
+        {
+          "name": "v458-desktop-01-plain-copied.png",
+          "bytes": 312357
+        },
+        {
+          "name": "v458-desktop-02-raw-copied.png",
+          "bytes": 312154
+        },
+        {
+          "name": "v458-desktop-03-folded-plain-copied.png",
+          "bytes": 304040
+        },
+        {
+          "name": "v458-desktop-04-keyboard-focus.png",
+          "bytes": 313503
+        },
+        {
+          "name": "v458-desktop-05-keyboard-copied.png",
+          "bytes": 313165
+        }
+      ],
+      "axe": [
+        {
+          "state": "actions-before-copy",
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 10
+            }
+          ],
+          "passes": 46
+        },
+        {
+          "state": "folded-with-plain-action",
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 24
+            }
+          ],
+          "passes": 40
+        },
+        {
+          "state": "plain-action-keyboard-focus",
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 9
+            }
+          ],
+          "passes": 46
+        }
+      ],
+      "copies": [
+        {
+          "target": "plain-expanded-pointer",
+          "characters": 1749,
+          "expectedCharacters": 1749,
+          "exact": true,
+          "sha256": "edbfa8865399ce205a53591b4f65347582ccbeb2b9801c41a18a846b74282830",
+          "expectedSha256": "edbfa8865399ce205a53591b4f65347582ccbeb2b9801c41a18a846b74282830",
+          "lf": 46,
+          "tabs": 15
+        },
+        {
+          "target": "raw-markdown-pointer",
+          "characters": 1843,
+          "expectedCharacters": 1843,
+          "exact": true,
+          "sha256": "55af5bad34ea3f6d89ec5bc256c4b744c60e0a5d081c8728f0c3cc37580c41a4",
+          "expectedSha256": "55af5bad34ea3f6d89ec5bc256c4b744c60e0a5d081c8728f0c3cc37580c41a4",
+          "lf": 49,
+          "tabs": 0
+        },
+        {
+          "target": "plain-while-folded-pointer",
+          "characters": 1749,
+          "expectedCharacters": 1749,
+          "exact": true,
+          "sha256": "edbfa8865399ce205a53591b4f65347582ccbeb2b9801c41a18a846b74282830",
+          "expectedSha256": "edbfa8865399ce205a53591b4f65347582ccbeb2b9801c41a18a846b74282830",
+          "lf": 46,
+          "tabs": 15
+        },
+        {
+          "target": "plain-expanded-keyboard",
+          "characters": 1749,
+          "expectedCharacters": 1749,
+          "exact": true,
+          "sha256": "edbfa8865399ce205a53591b4f65347582ccbeb2b9801c41a18a846b74282830",
+          "expectedSha256": "edbfa8865399ce205a53591b4f65347582ccbeb2b9801c41a18a846b74282830",
+          "lf": 46,
+          "tabs": 15
+        }
+      ],
+      "errors": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "http": []
+      },
+      "requests": [],
+      "notes": [
+        "Only this own isolated QA fixture is used; no user session or real user content is accessed.",
+        "The rich answer is an earlier real OpenCode Go Flash reply already stored in this own fixture. No model call is made for plain-text copy QA.",
+        "Clipboard contents are compared in the harness and represented here by hashes, lengths and bounded structure, not repeated in full.",
+        "Axe incomplete color-contrast findings are reported but never counted as passed/WCAG."
+      ],
+      "session": {
+        "afterEvents": 16,
+        "credits": 0.22
+      },
+      "endedAt": "2026-12-22T22:16:39.777Z",
+      "passed": 23,
+      "total": 23
+    },
+    "mobile": {
+      "version": "v4.58.0",
+      "startedAt": "2026-12-22T22:17:08.049Z",
+      "mode": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "chrome": "Chrome/159.0.0.0",
+      "health": {
+        "version": "4.58.0",
+        "status": "ok",
+        "ready": "ready",
+        "registration": "closed",
+        "secureCookies": true,
+        "hsts": true
+      },
+      "fixture": {
+        "agent": "agent_597e22dca1a6f6b90597b8b4",
+        "session": "sess_7a110e8011cd1361dbff9526",
+        "answer": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+        "canonicalCharacters": 1843,
+        "canonicalMatchesExpected": true,
+        "expectedPlainCharacters": 1749,
+        "expected": {
+          "rawSha256": "55af5bad34ea3f6d89ec5bc256c4b744c60e0a5d081c8728f0c3cc37580c41a4",
+          "plainSha256": "edbfa8865399ce205a53591b4f65347582ccbeb2b9801c41a18a846b74282830",
+          "plainLines": 47,
+          "plainTabs": 15,
+          "plainPipes": 0
+        }
+      },
+      "checks": [
+        {
+          "name": "hardened production serves own fixture on v4.58.0 ready",
+          "ok": true,
+          "detail": {
+            "version": "4.58.0",
+            "status": "ok",
+            "ready": "ready",
+            "registration": "closed",
+            "secureCookies": true,
+            "hsts": true
+          }
+        },
+        {
+          "name": "base canonical answer still matches saved own Flash reply and expected plain projection",
+          "ok": true,
+          "detail": {
+            "agent": "agent_597e22dca1a6f6b90597b8b4",
+            "session": "sess_7a110e8011cd1361dbff9526",
+            "answer": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+            "canonicalCharacters": 1843,
+            "canonicalMatchesExpected": true,
+            "expectedPlainCharacters": 1749,
+            "expected": {
+              "rawSha256": "55af5bad34ea3f6d89ec5bc256c4b744c60e0a5d081c8728f0c3cc37580c41a4",
+              "plainSha256": "edbfa8865399ce205a53591b4f65347582ccbeb2b9801c41a18a846b74282830",
+              "plainLines": 47,
+              "plainTabs": 15,
+              "plainPipes": 0
+            }
+          }
+        },
+        {
+          "name": "four separate native actions appear in order raw copy, plain text, quote, fold",
+          "ok": true,
+          "detail": [
+            "copy-btn chat-answer-copy",
+            "chat-answer-plain",
+            "chat-answer-quote",
+            "chat-answer-fold"
+          ]
+        },
+        {
+          "name": "plain-text action has explicit label, tooltip and idle polite status",
+          "ok": true,
+          "detail": {
+            "tag": "BUTTON",
+            "type": "button",
+            "cls": "chat-answer-plain",
+            "text": "纯文本",
+            "aria": "复制这条回答的纯文本，不含 Markdown 标记",
+            "title": "复制为可直接粘贴的纯文本：去掉 Markdown 标记，表格以制表符分列；不改动原回答。",
+            "disabled": false,
+            "box": {
+              "x": 191,
+              "y": 400.2,
+              "w": 64,
+              "h": 44,
+              "top": 400.2,
+              "right": 255,
+              "bottom": 444.2
+            },
+            "visible": true,
+            "insideScroll": true,
+            "focusVisible": false,
+            "outline": "none 3px rgb(70, 95, 80)"
+          }
+        },
+        {
+          "name": "revealed plain-text action is fully visible inside the transcript, unoccluded by siblings and viewport-sized",
+          "ok": true,
+          "detail": {
+            "plain": {
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-answer-plain",
+              "text": "纯文本",
+              "aria": "复制这条回答的纯文本，不含 Markdown 标记",
+              "title": "复制为可直接粘贴的纯文本：去掉 Markdown 标记，表格以制表符分列；不改动原回答。",
+              "disabled": false,
+              "box": {
+                "x": 191,
+                "y": 400.2,
+                "w": 64,
+                "h": 44,
+                "top": 400.2,
+                "right": 255,
+                "bottom": 444.2
+              },
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": false,
+              "outline": "none 3px rgb(70, 95, 80)"
+            },
+            "docOverflowX": 0,
+            "overlap": false,
+            "actions": [
+              {
+                "cls": "copy-btn chat-answer-copy",
+                "box": {
+                  "x": 113,
+                  "y": 400.2,
+                  "w": 78,
+                  "h": 44,
+                  "top": 400.2,
+                  "right": 191,
+                  "bottom": 444.2
+                }
+              },
+              {
+                "cls": "chat-answer-plain",
+                "box": {
+                  "x": 191,
+                  "y": 400.2,
+                  "w": 64,
+                  "h": 44,
+                  "top": 400.2,
+                  "right": 255,
+                  "bottom": 444.2
+                }
+              },
+              {
+                "cls": "chat-answer-quote",
+                "box": {
+                  "x": 255,
+                  "y": 400.2,
+                  "w": 53,
+                  "h": 44,
+                  "top": 400.2,
+                  "right": 308,
+                  "bottom": 444.2
+                }
+              },
+              {
+                "cls": "chat-answer-fold",
+                "box": {
+                  "x": 308,
+                  "y": 400.2,
+                  "w": 53,
+                  "h": 44,
+                  "top": 400.2,
+                  "right": 361,
+                  "bottom": 444.2
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "plain-text action meets touch target minimum for this viewport",
+          "ok": true,
+          "detail": {
+            "minimum": 44,
+            "box": {
+              "x": 191,
+              "y": 400.2,
+              "w": 64,
+              "h": 44,
+              "top": 400.2,
+              "right": 255,
+              "bottom": 444.2
+            }
+          }
+        },
+        {
+          "name": "initial action axe scan reports no violations",
+          "ok": true,
+          "detail": {
+            "violations": [],
+            "incomplete": [
+              {
+                "id": "color-contrast",
+                "nodes": 5
+              }
+            ],
+            "passes": 46
+          }
+        },
+        {
+          "name": "desktop mouse or mobile real touch copies the exact readable plain text",
+          "ok": true,
+          "detail": {
+            "target": "plain-expanded-pointer",
+            "characters": 1749,
+            "expectedCharacters": 1749,
+            "exact": true,
+            "sha256": "edbfa8865399ce205a53591b4f65347582ccbeb2b9801c41a18a846b74282830",
+            "expectedSha256": "edbfa8865399ce205a53591b4f65347582ccbeb2b9801c41a18a846b74282830",
+            "lf": 46,
+            "tabs": 15
+          }
+        },
+        {
+          "name": "plain clipboard equals clean projection, differs from Markdown source and retains code/table/token",
+          "ok": true,
+          "detail": {
+            "raw": {
+              "characters": 1843,
+              "sha256": "55af5bad34ea3f6d89ec5bc256c4b744c60e0a5d081c8728f0c3cc37580c41a4"
+            },
+            "plain": {
+              "target": "plain-expanded-pointer",
+              "characters": 1749,
+              "expectedCharacters": 1749,
+              "exact": true,
+              "sha256": "edbfa8865399ce205a53591b4f65347582ccbeb2b9801c41a18a846b74282830",
+              "expectedSha256": "edbfa8865399ce205a53591b4f65347582ccbeb2b9801c41a18a846b74282830",
+              "lf": 46,
+              "tabs": 15
+            },
+            "codePreserved": true,
+            "finalTokenPreserved": true
+          }
+        },
+        {
+          "name": "plain-copy success shows transient feedback and accessible live status",
+          "ok": true,
+          "detail": {
+            "plain": {
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-answer-plain",
+              "text": "已复制\n回答的纯文本已复制到剪贴板",
+              "aria": "已复制这条回答的纯文本",
+              "title": "复制为可直接粘贴的纯文本：去掉 Markdown 标记，表格以制表符分列；不改动原回答。",
+              "disabled": false,
+              "box": {
+                "x": 191,
+                "y": 400.2,
+                "w": 64,
+                "h": 44,
+                "top": 400.2,
+                "right": 255,
+                "bottom": 444.2
+              },
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": false,
+              "outline": "none 3px rgb(20, 59, 41)"
+            },
+            "live": "回答的纯文本已复制到剪贴板"
+          }
+        },
+        {
+          "name": "plain-copy feedback resets after 1.5 seconds to the ready state",
+          "ok": true,
+          "detail": {
+            "plain": {
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-answer-plain",
+              "text": "纯文本",
+              "aria": "复制这条回答的纯文本，不含 Markdown 标记",
+              "title": "复制为可直接粘贴的纯文本：去掉 Markdown 标记，表格以制表符分列；不改动原回答。",
+              "disabled": false,
+              "box": {
+                "x": 191,
+                "y": 400.2,
+                "w": 64,
+                "h": 44,
+                "top": 400.2,
+                "right": 255,
+                "bottom": 444.2
+              },
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": false,
+              "outline": "none 3px rgb(20, 59, 41)"
+            },
+            "live": ""
+          }
+        },
+        {
+          "name": "existing raw-copy action still copies the entire canonical Markdown unchanged",
+          "ok": true,
+          "detail": {
+            "target": "raw-markdown-pointer",
+            "characters": 1843,
+            "expectedCharacters": 1843,
+            "exact": true,
+            "sha256": "55af5bad34ea3f6d89ec5bc256c4b744c60e0a5d081c8728f0c3cc37580c41a4",
+            "expectedSha256": "55af5bad34ea3f6d89ec5bc256c4b744c60e0a5d081c8728f0c3cc37580c41a4",
+            "lf": 49,
+            "tabs": 0
+          }
+        },
+        {
+          "name": "raw and plain actions report their own feedback independently",
+          "ok": true,
+          "detail": {
+            "raw": {
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "copy-btn chat-answer-copy",
+              "text": "已复制\n已复制到剪贴板",
+              "aria": "已复制",
+              "title": "复制这条回答",
+              "disabled": false,
+              "box": {
+                "x": 124,
+                "y": 400.2,
+                "w": 67,
+                "h": 44,
+                "top": 400.2,
+                "right": 191,
+                "bottom": 444.2
+              },
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": false,
+              "outline": "none 3px rgb(37, 59, 45)"
+            },
+            "plain": {
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-answer-plain",
+              "text": "纯文本",
+              "aria": "复制这条回答的纯文本，不含 Markdown 标记",
+              "title": "复制为可直接粘贴的纯文本：去掉 Markdown 标记，表格以制表符分列；不改动原回答。",
+              "disabled": false,
+              "box": {
+                "x": 191,
+                "y": 400.2,
+                "w": 64,
+                "h": 44,
+                "top": 400.2,
+                "right": 255,
+                "bottom": 444.2
+              },
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": false,
+              "outline": "none 3px rgb(70, 95, 80)"
+            }
+          }
+        },
+        {
+          "name": "folding removes the rendered long body and leaves the preview plus all meta actions",
+          "ok": true,
+          "detail": {
+            "fold": {
+              "expanded": "false",
+              "controls": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e",
+              "info": {
+                "tag": "BUTTON",
+                "type": "button",
+                "cls": "chat-answer-fold",
+                "text": "展开",
+                "aria": "展开这条回答，共 1843 个字符",
+                "title": "展开后重新显示这条回答的完整内容。",
+                "disabled": false,
+                "box": {
+                  "x": 308,
+                  "y": 400.2,
+                  "w": 53,
+                  "h": 44,
+                  "top": 400.2,
+                  "right": 361,
+                  "bottom": 444.2
+                },
+                "visible": true,
+                "insideScroll": true,
+                "focusVisible": false,
+                "outline": "none 3px rgb(20, 59, 41)"
+              }
+            },
+            "body": false,
+            "preview": true,
+            "classes": [
+              "copy-btn chat-answer-copy",
+              "chat-answer-plain",
+              "chat-answer-quote",
+              "chat-answer-fold"
+            ]
+          }
+        },
+        {
+          "name": "plain-text copy still returns the full exact answer while its long body is folded",
+          "ok": true,
+          "detail": {
+            "copy": {
+              "target": "plain-while-folded-pointer",
+              "characters": 1749,
+              "expectedCharacters": 1749,
+              "exact": true,
+              "sha256": "edbfa8865399ce205a53591b4f65347582ccbeb2b9801c41a18a846b74282830",
+              "expectedSha256": "edbfa8865399ce205a53591b4f65347582ccbeb2b9801c41a18a846b74282830",
+              "lf": 46,
+              "tabs": 15
+            },
+            "fold": {
+              "expanded": "false",
+              "controls": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e",
+              "info": {
+                "tag": "BUTTON",
+                "type": "button",
+                "cls": "chat-answer-fold",
+                "text": "展开",
+                "aria": "展开这条回答，共 1843 个字符",
+                "title": "展开后重新显示这条回答的完整内容。",
+                "disabled": false,
+                "box": {
+                  "x": 308,
+                  "y": 400.2,
+                  "w": 53,
+                  "h": 44,
+                  "top": 400.2,
+                  "right": 361,
+                  "bottom": 444.2
+                },
+                "visible": true,
+                "insideScroll": true,
+                "focusVisible": false,
+                "outline": "none 3px rgb(30, 72, 53)"
+              }
+            },
+            "body": false,
+            "preview": true
+          }
+        },
+        {
+          "name": "folded preview axe scan reports no violations",
+          "ok": true,
+          "detail": {
+            "violations": [],
+            "incomplete": [
+              {
+                "id": "color-contrast",
+                "nodes": 15
+              }
+            ],
+            "passes": 40
+          }
+        },
+        {
+          "name": "expanding restores the full rendered Markdown answer without changing the projection",
+          "ok": true,
+          "detail": {
+            "body": {
+              "box": {
+                "x": 65,
+                "y": 440.2,
+                "w": 298,
+                "h": 2549.56,
+                "top": 440.2,
+                "right": 363,
+                "bottom": 2989.77
+              },
+              "headings": 5,
+              "tables": 1,
+              "code": 1
+            },
+            "fold": {
+              "expanded": "true",
+              "controls": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e",
+              "info": {
+                "tag": "BUTTON",
+                "type": "button",
+                "cls": "chat-answer-fold",
+                "text": "收起",
+                "aria": "收起这条回答，只显示简短预览",
+                "title": "收起这条长回答，方便继续浏览后面的对话；原文不会丢失。",
+                "disabled": false,
+                "box": {
+                  "x": 308,
+                  "y": 400.2,
+                  "w": 53,
+                  "h": 44,
+                  "top": 400.2,
+                  "right": 361,
+                  "bottom": 444.2
+                },
+                "visible": true,
+                "insideScroll": true,
+                "focusVisible": false,
+                "outline": "none 3px rgb(37, 59, 45)"
+              }
+            }
+          }
+        },
+        {
+          "name": "native Tab from raw copy reaches plain copy with visible keyboard focus outline",
+          "ok": true,
+          "detail": {
+            "tag": "BUTTON",
+            "type": "button",
+            "cls": "chat-answer-plain",
+            "text": "纯文本",
+            "aria": "复制这条回答的纯文本，不含 Markdown 标记",
+            "title": "复制为可直接粘贴的纯文本：去掉 Markdown 标记，表格以制表符分列；不改动原回答。",
+            "disabled": false,
+            "box": {
+              "x": 191,
+              "y": 400.2,
+              "w": 64,
+              "h": 44,
+              "top": 400.2,
+              "right": 255,
+              "bottom": 444.2
+            },
+            "visible": true,
+            "insideScroll": true,
+            "focusVisible": true,
+            "outline": "solid 2px rgb(45, 108, 78)"
+          }
+        },
+        {
+          "name": "native Enter activates plain-text copy without losing focus and shows feedback",
+          "ok": true,
+          "detail": {
+            "copy": {
+              "target": "plain-expanded-keyboard",
+              "characters": 1749,
+              "expectedCharacters": 1749,
+              "exact": true,
+              "sha256": "edbfa8865399ce205a53591b4f65347582ccbeb2b9801c41a18a846b74282830",
+              "expectedSha256": "edbfa8865399ce205a53591b4f65347582ccbeb2b9801c41a18a846b74282830",
+              "lf": 46,
+              "tabs": 15
+            },
+            "plain": {
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-answer-plain",
+              "text": "已复制\n回答的纯文本已复制到剪贴板",
+              "aria": "已复制这条回答的纯文本",
+              "title": "复制为可直接粘贴的纯文本：去掉 Markdown 标记，表格以制表符分列；不改动原回答。",
+              "disabled": false,
+              "box": {
+                "x": 191,
+                "y": 400.2,
+                "w": 64,
+                "h": 44,
+                "top": 400.2,
+                "right": 255,
+                "bottom": 444.2
+              },
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": true,
+              "outline": "solid 2px rgb(45, 108, 78)"
+            },
+            "active": {
+              "tag": "BUTTON",
+              "cls": "chat-answer-plain",
+              "isPlain": true
+            }
+          }
+        },
+        {
+          "name": "focused action axe scan reports no violations",
+          "ok": true,
+          "detail": {
+            "violations": [],
+            "incomplete": [
+              {
+                "id": "color-contrast",
+                "nodes": 4
+              }
+            ],
+            "passes": 46
+          }
+        },
+        {
+          "name": "canonical events are unchanged by copying or folding; no model or server mutation occurred",
+          "ok": true,
+          "detail": {
+            "eventsBefore": 16,
+            "eventsAfter": 16,
+            "requests": []
+          }
+        },
+        {
+          "name": "no console, runtime, log or HTTP API errors were collected",
+          "ok": true,
+          "detail": {
+            "console": [],
+            "runtime": [],
+            "log": [],
+            "http": []
+          }
+        },
+        {
+          "name": "all checks passed for this viewport",
+          "ok": true,
+          "detail": {
+            "passed": 22,
+            "total": 22,
+            "failed": []
+          }
+        }
+      ],
+      "screens": [
+        {
+          "name": "v458-mobile-01-plain-copied.png",
+          "bytes": 97688
+        },
+        {
+          "name": "v458-mobile-02-raw-copied.png",
+          "bytes": 97205
+        },
+        {
+          "name": "v458-mobile-03-folded-plain-copied.png",
+          "bytes": 99743
+        },
+        {
+          "name": "v458-mobile-04-keyboard-focus.png",
+          "bytes": 98677
+        },
+        {
+          "name": "v458-mobile-05-keyboard-copied.png",
+          "bytes": 98347
+        }
+      ],
+      "axe": [
+        {
+          "state": "actions-before-copy",
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 5
+            }
+          ],
+          "passes": 46
+        },
+        {
+          "state": "folded-with-plain-action",
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 15
+            }
+          ],
+          "passes": 40
+        },
+        {
+          "state": "plain-action-keyboard-focus",
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 4
+            }
+          ],
+          "passes": 46
+        }
+      ],
+      "copies": [
+        {
+          "target": "plain-expanded-pointer",
+          "characters": 1749,
+          "expectedCharacters": 1749,
+          "exact": true,
+          "sha256": "edbfa8865399ce205a53591b4f65347582ccbeb2b9801c41a18a846b74282830",
+          "expectedSha256": "edbfa8865399ce205a53591b4f65347582ccbeb2b9801c41a18a846b74282830",
+          "lf": 46,
+          "tabs": 15
+        },
+        {
+          "target": "raw-markdown-pointer",
+          "characters": 1843,
+          "expectedCharacters": 1843,
+          "exact": true,
+          "sha256": "55af5bad34ea3f6d89ec5bc256c4b744c60e0a5d081c8728f0c3cc37580c41a4",
+          "expectedSha256": "55af5bad34ea3f6d89ec5bc256c4b744c60e0a5d081c8728f0c3cc37580c41a4",
+          "lf": 49,
+          "tabs": 0
+        },
+        {
+          "target": "plain-while-folded-pointer",
+          "characters": 1749,
+          "expectedCharacters": 1749,
+          "exact": true,
+          "sha256": "edbfa8865399ce205a53591b4f65347582ccbeb2b9801c41a18a846b74282830",
+          "expectedSha256": "edbfa8865399ce205a53591b4f65347582ccbeb2b9801c41a18a846b74282830",
+          "lf": 46,
+          "tabs": 15
+        },
+        {
+          "target": "plain-expanded-keyboard",
+          "characters": 1749,
+          "expectedCharacters": 1749,
+          "exact": true,
+          "sha256": "edbfa8865399ce205a53591b4f65347582ccbeb2b9801c41a18a846b74282830",
+          "expectedSha256": "edbfa8865399ce205a53591b4f65347582ccbeb2b9801c41a18a846b74282830",
+          "lf": 46,
+          "tabs": 15
+        }
+      ],
+      "errors": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "http": []
+      },
+      "requests": [],
+      "notes": [
+        "Only this own isolated QA fixture is used; no user session or real user content is accessed.",
+        "The rich answer is an earlier real OpenCode Go Flash reply already stored in this own fixture. No model call is made for plain-text copy QA.",
+        "Clipboard contents are compared in the harness and represented here by hashes, lengths and bounded structure, not repeated in full.",
+        "Axe incomplete color-contrast findings are reported but never counted as passed/WCAG."
+      ],
+      "session": {
+        "afterEvents": 16,
+        "credits": 0.22
+      },
+      "endedAt": "2026-12-22T22:17:21.260Z",
+      "passed": 23,
+      "total": 23
+    }
+  },
+  "expected": {
+    "id": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+    "raw": "# 新同事首周工作区交接清单\n\n## 一、交接目标与边界\n\n本清单用于把正在推进的项目、日常事务和协作关系平稳交给接任者。交接不是一次性“交钥匙”，而是用首周时间完成核对、试运行和确认。移交人负责说明背景、风险与关键联系人，接任者负责记录、复现并反馈疑问，双方在周末前共同确认哪些事项已经可以独立处理，哪些仍需过渡支持。所有口头说明都应落到文档、工单或共享目录中，避免信息只停留在个人记忆里。\n\n- 明确交接范围：正在进行的项目、周期性任务、待审批事项、外部合作方、共享账号与关键文件，逐项列出“已交、待补、暂缓”状态。\n- 约定过渡方式：前三天以陪同和演示为主，后两天由接任者主导操作，移交人只做必要提醒；高风险操作保留双人确认。\n- 设定完成标准：每项交接至少有材料位置、当前进度、下一步动作、截止时间和联系人，不能只写“已沟通”或“后续跟进”。\n\n## 二、账号权限与资产盘点\n\n首周先确认“能不能顺利进入工作区”，再谈具体业务。接任者应核对邮箱、即时通讯、项目管理工具、代码仓库、文档空间、数据看板、审批系统和外部平台账号是否可用，并检查权限是否过期、是否仍绑定前任个人邮箱或手机号。涉及客户资料、合同、财务数据和发布权限的资产，应单独登记，不宜通过群聊口头转交。\n\n- 建立权限清单：记录系统名称、账号归属、权限级别、登录方式、管理员联系人和到期时间，敏感凭据只通过公司认可的安全渠道传递。\n- 盘点共享资产：确认共享盘、知识库、代码分支、设计文件、表格模板、日历和会议邀请的负责人已经变更，避免后续通知仍发给已离岗人员。\n- 清理个人依赖：把关键文件从个人草稿箱、个人网盘或个人书签迁移到团队空间，并检查自动转发、机器人通知和定时任务是否正常。\n\n建议首日先运行一次最小范围检查，确认目录结构和常用命令可用：\n\n```bash\nls -la ~/workspace\ngit status --short\ncat README.md\n```\n\n## 三、项目状态与沟通机制\n\n项目交接的重点是让接任者知道“现在做到哪里、为什么这样做、下一步卡在哪里”。移交人应按项目整理目标、里程碑、近期变更、未决问题和相关决策记录；对正在等待外部回复的事项，要写清对方是谁、等待什么、最晚何时跟进。沟通机制也要同步：哪些事情在群里说，哪些需要邮件确认，哪些必须走审批，哪些问题可以直接找对接人。\n\n- 逐项说明项目：每个项目至少包含背景目标、当前阶段、最近一次进展、主要风险、下一步动作和关键依赖，附上最新文档与任务链接。\n- 重建联系人地图：区分内部负责人、协作团队、客户或供应商、审批人，注明各自负责范围和响应习惯，避免接任者重复找人。\n- 运行一次例会交接：由接任者主持一次短会，移交人补充背景；会后发出纪要，确认行动项、负责人和日期，并以书面方式完成状态同步。\n\n| 交接事项 | 当前状态 | 交接材料 | 验收方式 |\n|---|---|---|---|\n| 核心项目 A | 执行中，处于联调阶段 | 项目说明、任务看板、会议纪要 | 接任者能独立更新进度并安排下一步 |\n| 日常运营 B | 稳定运行，含周期性报表 | 操作手册、模板、历史记录 | 接任者独立完成一次完整操作 |\n| 外部合作 C | 等待对方反馈 | 联系人清单、沟通记录、风险说明 | 接任者能准确说明待办与跟进时间 |\n| 账号与权限 D | 部分已转移 | 权限台账、管理员名单、安全指引 | 关键系统均可登录且管理员已确认 |\n\n## 四、首周任务与验收复盘\n\n首周的目标是形成可持续的工作节奏，而不是把所有细节一次性背下来。建议按“第一天看全局、第二天跟流程、第三天做操作、第四天独立处理、第五天复盘确认”的节奏推进。每完成一项，就在交接清单中更新状态；发现文档缺失或权限异常时，当天记录并指定补交人。周末前由双方共同确认遗留事项，明确过渡期联系方式和最晚关闭时间。\n\n- 每日收尾：接任者记录当天完成事项、未解决问题和次日计划，移交人只补充容易遗漏的背景和风险，不替代接任者做决定。\n- 关键任务复现：至少独立完成一次报表更新、一次会议组织、一次审批发起和一次问题跟进，确认接任者掌握流程，而不只是看过材料。\n- 周末验收：逐项核对清单中的材料、权限、任务和联系人，确认“可独立处理”“需陪同处理”“尚未交接”三类事项，并为未完成项写明负责人和截止时间。\n\nV456FOLDCOMPLETE",
+    "plain": "新同事首周工作区交接清单\n\n一、交接目标与边界\n\n本清单用于把正在推进的项目、日常事务和协作关系平稳交给接任者。交接不是一次性“交钥匙”，而是用首周时间完成核对、试运行和确认。移交人负责说明背景、风险与关键联系人，接任者负责记录、复现并反馈疑问，双方在周末前共同确认哪些事项已经可以独立处理，哪些仍需过渡支持。所有口头说明都应落到文档、工单或共享目录中，避免信息只停留在个人记忆里。\n\n• 明确交接范围：正在进行的项目、周期性任务、待审批事项、外部合作方、共享账号与关键文件，逐项列出“已交、待补、暂缓”状态。\n• 约定过渡方式：前三天以陪同和演示为主，后两天由接任者主导操作，移交人只做必要提醒；高风险操作保留双人确认。\n• 设定完成标准：每项交接至少有材料位置、当前进度、下一步动作、截止时间和联系人，不能只写“已沟通”或“后续跟进”。\n\n二、账号权限与资产盘点\n\n首周先确认“能不能顺利进入工作区”，再谈具体业务。接任者应核对邮箱、即时通讯、项目管理工具、代码仓库、文档空间、数据看板、审批系统和外部平台账号是否可用，并检查权限是否过期、是否仍绑定前任个人邮箱或手机号。涉及客户资料、合同、财务数据和发布权限的资产，应单独登记，不宜通过群聊口头转交。\n\n• 建立权限清单：记录系统名称、账号归属、权限级别、登录方式、管理员联系人和到期时间，敏感凭据只通过公司认可的安全渠道传递。\n• 盘点共享资产：确认共享盘、知识库、代码分支、设计文件、表格模板、日历和会议邀请的负责人已经变更，避免后续通知仍发给已离岗人员。\n• 清理个人依赖：把关键文件从个人草稿箱、个人网盘或个人书签迁移到团队空间，并检查自动转发、机器人通知和定时任务是否正常。\n\n建议首日先运行一次最小范围检查，确认目录结构和常用命令可用：\n\nls -la ~/workspace\ngit status --short\ncat README.md\n\n三、项目状态与沟通机制\n\n项目交接的重点是让接任者知道“现在做到哪里、为什么这样做、下一步卡在哪里”。移交人应按项目整理目标、里程碑、近期变更、未决问题和相关决策记录；对正在等待外部回复的事项，要写清对方是谁、等待什么、最晚何时跟进。沟通机制也要同步：哪些事情在群里说，哪些需要邮件确认，哪些必须走审批，哪些问题可以直接找对接人。\n\n• 逐项说明项目：每个项目至少包含背景目标、当前阶段、最近一次进展、主要风险、下一步动作和关键依赖，附上最新文档与任务链接。\n• 重建联系人地图：区分内部负责人、协作团队、客户或供应商、审批人，注明各自负责范围和响应习惯，避免接任者重复找人。\n• 运行一次例会交接：由接任者主持一次短会，移交人补充背景；会后发出纪要，确认行动项、负责人和日期，并以书面方式完成状态同步。\n\n交接事项\t当前状态\t交接材料\t验收方式\n核心项目 A\t执行中，处于联调阶段\t项目说明、任务看板、会议纪要\t接任者能独立更新进度并安排下一步\n日常运营 B\t稳定运行，含周期性报表\t操作手册、模板、历史记录\t接任者独立完成一次完整操作\n外部合作 C\t等待对方反馈\t联系人清单、沟通记录、风险说明\t接任者能准确说明待办与跟进时间\n账号与权限 D\t部分已转移\t权限台账、管理员名单、安全指引\t关键系统均可登录且管理员已确认\n\n四、首周任务与验收复盘\n\n首周的目标是形成可持续的工作节奏，而不是把所有细节一次性背下来。建议按“第一天看全局、第二天跟流程、第三天做操作、第四天独立处理、第五天复盘确认”的节奏推进。每完成一项，就在交接清单中更新状态；发现文档缺失或权限异常时，当天记录并指定补交人。周末前由双方共同确认遗留事项，明确过渡期联系方式和最晚关闭时间。\n\n• 每日收尾：接任者记录当天完成事项、未解决问题和次日计划，移交人只补充容易遗漏的背景和风险，不替代接任者做决定。\n• 关键任务复现：至少独立完成一次报表更新、一次会议组织、一次审批发起和一次问题跟进，确认接任者掌握流程，而不只是看过材料。\n• 周末验收：逐项核对清单中的材料、权限、任务和联系人，确认“可独立处理”“需陪同处理”“尚未交接”三类事项，并为未完成项写明负责人和截止时间。\n\nV456FOLDCOMPLETE"
+  },
+  "archivedScreenshots": [
+    {
+      "file": "v4.58.0-answer-plain-text-desktop-01-plain-copied.png",
+      "bytes": 312357,
+      "sha256": "220d886aa8b69b2602db403f339afba88c32758105e092c28be58a0ecb478ec8",
+      "viewport": "1440x900"
+    },
+    {
+      "file": "v4.58.0-answer-plain-text-desktop-02-raw-copied.png",
+      "bytes": 312154,
+      "sha256": "7b7618e3bf79d7a3f59f7f9c194df3418e67911ebc810c7e9205c00b22e5f634",
+      "viewport": "1440x900"
+    },
+    {
+      "file": "v4.58.0-answer-plain-text-desktop-03-folded-plain-copied.png",
+      "bytes": 304040,
+      "sha256": "b9c0d25917fd911b0ad84a73367376f9cb2b3242461f6a07ba2ff4019f96f8f5",
+      "viewport": "1440x900"
+    },
+    {
+      "file": "v4.58.0-answer-plain-text-desktop-04-keyboard-focus.png",
+      "bytes": 313503,
+      "sha256": "af9d8c190e7dff7dedf65bfa6d42c75cd671d5d7b7cc2ef593ee94b03cd2238a",
+      "viewport": "1440x900"
+    },
+    {
+      "file": "v4.58.0-answer-plain-text-desktop-05-keyboard-copied.png",
+      "bytes": 313165,
+      "sha256": "2053542e4a7b547a1be4779a76c73853b8f2b22e6cfd957439e9776f8bc102a3",
+      "viewport": "1440x900"
+    },
+    {
+      "file": "v4.58.0-answer-plain-text-mobile-01-plain-copied.png",
+      "bytes": 97688,
+      "sha256": "ecdd50e6a879c9b44ec86c56af3f891769a0022b7007e6d40769520e0a8b9480",
+      "viewport": "390x844"
+    },
+    {
+      "file": "v4.58.0-answer-plain-text-mobile-02-raw-copied.png",
+      "bytes": 97205,
+      "sha256": "179dd80295f547426738bc70e98cfee7dce111d6c0de54b1ababcd80c763214a",
+      "viewport": "390x844"
+    },
+    {
+      "file": "v4.58.0-answer-plain-text-mobile-03-folded-plain-copied.png",
+      "bytes": 99743,
+      "sha256": "f1e841ba22f240d9ff44f97a820e493a00c21cc3dec0d5aa412657e86bd30751",
+      "viewport": "390x844"
+    },
+    {
+      "file": "v4.58.0-answer-plain-text-mobile-04-keyboard-focus.png",
+      "bytes": 98677,
+      "sha256": "86a8b45c8f1430c161bc62cdb29af5d27dde4e439097283b261d34df235eaa62",
+      "viewport": "390x844"
+    },
+    {
+      "file": "v4.58.0-answer-plain-text-mobile-05-keyboard-copied.png",
+      "bytes": 98347,
+      "sha256": "d58fda0f55bdc6f6e42f0dbf89b13680a15bb4373eb3e7c50d0a2a01394cebd0",
+      "viewport": "390x844"
+    }
+  ],
+  "limits": [
+    "Loaded readable answers only; malformed/leaked agent messages have no answer actions.",
+    "Plain text is a presentation projection, not a summary, semantic rewrite, fact check or safety sanitizer; complex Markdown may normalize.",
+    "Real clipboard readback assertions ran in own QA fixture session with Chromium 159 on desktop and touch-emulated mobile. Mobile copy targets were tapped by real CDP touch; selection was not part of this feature.",
+    "Axe states reported violations=[] but color-contrast incomplete nodes exist and are NOT counted as passed or as WCAG conformance."
+  ]
+}

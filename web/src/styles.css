@@ -3875,3 +3875,12 @@ body.modal-open { overflow: hidden; }
 .outline-open[aria-pressed="true"]:hover:not(:disabled) { border-color: #1b4933; background: #1b4933; color: #fff; }
 .outline-open[aria-pressed="true"]:focus-visible { outline: 2px solid #205b3f; outline-offset: 2px; }
 .conversation-only-empty { margin: 18px auto; max-width: 560px; padding: 12px 15px; border: 1px dashed #a9b9ac; border-radius: 10px; background: #f7faf5; color: #334b3c; font-size: 12px; line-height: 1.7; text-align: center; overflow-wrap: anywhere; }
+
+/* v4.58.0 — copy a readable plain-text projection beside raw Markdown copy. */
+.chat-meta .chat-answer-plain { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 32px; min-height: 32px; padding: 6px 8px; border: 0; border-radius: 8px; background: transparent; color: #465f50; font-family: inherit; font-size: 11px; font-weight: 600; line-height: 1.4; white-space: nowrap; cursor: pointer; }
+.chat-meta .chat-answer-plain:hover { background: #e8efe8; color: #143b29; }
+.chat-meta .chat-answer-plain:focus-visible { outline: 2px solid #2d6c4e; outline-offset: 2px; }
+.chat-answer-plain > svg { flex: none; }
+@media (max-width: 600px) {
+  .chat-meta .chat-answer-actions .chat-answer-plain { min-height: 44px; min-width: 44px; padding: 8px 7px; }
+}

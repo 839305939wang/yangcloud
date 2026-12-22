@@ -1,12 +1,17 @@
 # 开发时间线与版本演进
 
-> 2026-12-23 · v4.57.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-23 · v4.58.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
 **一晚从 0 到 v2.2.0 不等于所有都一次写对。** 下表/叙述记录真实提交次序、每版目标、发现的问题与取舍；被修正的旧数字留在对应历史档案，不重写旧截图。下面的提交可由 `git log --oneline --decorate --stat` 核对；工作树提交是权威，文档中快照数值不代替 git。
 
-## v4.57.0 只看问答：隐藏常规过程噪声，保留异常，关闭即还原（当前，提交见 `git log -1`）
+## v4.58.0 回答可复制为纯文本，原始 Markdown 与正文不改（当前）
+
+- 规范可读助手回答的元信息行新增原生「纯文本」，位于原始「复制回答」后；只把完整规范 Markdown 经既有 remark 解析链投影为可直接粘贴的文字，折叠时仍取完整原文，不调用模型、不改原文或发送。只声明既有两个直接依赖，无后端／API／表／ENV／Runtime 变更。
+- 真实 Chrome159核对桌面1440×900 23/23、手机390×844 23/23共46/46，1843字符回答投影1749字符；鼠标、触控、Tab＋Enter剪贴板一致，归档10 PNG＋1脱敏JSON。自动390项／201模块／Vite1964；axe各态violations空但仍有contrast incomplete，不当通过。见[ADR-0082](../decisions/0082-plain-text-copy.md)、[架构](../architecture/plain-text-copy.md)。
+
+## v4.57.0 只看问答：隐藏常规过程噪声，保留异常，关闭即还原（历史）
 
 **真实使用缺口。** 完成括号定位、查找、追问复用、引用与折叠后，一个已完成的执行型长回合仍会把工具卡片、模型调用、用量和正常结束分隔与提问／回答混排；核对结论的人只想先读问答，但又不该失去失败、取消或预算耗尽等重要状态。本轮选纯浏览器展示偏好而不做摘要、后端折叠或删除历史：原生工具栏新增「只看问答」`aria-pressed` 开关，focused 本地投影只让规范问答、用户中断、错误、终止、重调度和异常 idle 可见；常规工具／span／思考／用量／状态被移除，关闭立即从规范事件恢复。偏好仅写当前浏览器 localStorage，不自动发送或调模型。真实 Chrome159 两视口自有隔离代表 Flash／Docker **32/32**，自动 **382 项／199 TS/TSX 模块／199 节点／0 环／0 层违规／Vite1962**，归档11 PNG＋1 脱敏 JSON；axe 各态 violations空但 color-contrast incomplete **不当通过或 WCAG**。无后端、API、表、依赖、ENV、Runtime 或费用变更；见 [ADR-0081](../decisions/0081-conversation-focus.md)、[只看问答架构](../architecture/conversation-focus.md)与[验收报告](../verification/acceptance-report.md)。
 ## v4.56.0 长回答手动折叠与定位自动展开（历史，见提交历史）

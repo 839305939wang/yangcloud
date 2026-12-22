@@ -11,6 +11,7 @@ import { isLeakedToolProtocol } from './finalAnswer';
 import { formatTurnDuration, turnMetricsSummary, type TurnMetrics } from './turnMetrics';
 import type { TurnFileLinks } from './turnFiles';
 import { answerCharacterCount, answerFoldPreview, canFoldAnswer } from './answerFold';
+import AnswerPlainCopyButton from './AnswerPlainCopyButton';
 
 type Props = { ev: ApiEvent; session: Session; rescheduleActive?: boolean; metrics?: TurnMetrics; turnFiles?: TurnFileLinks; onReuseQuestion?: (question: string) => void; onOpenQuote?: (answerId: string, text: string) => void };
 
@@ -64,7 +65,7 @@ export default function ChatEventItem({ ev, session, rescheduleActive = false, m
                       <div className="chat-msg chat-msg-agent" key={ev.id} data-event-id={ev.id} tabIndex={-1} onFocus={event => { if (event.target === event.currentTarget && folded) setCollapsed(false); }}>
                         <div className="chat-avatar assistant-avatar"><AgentGlyph icon={session._ui?.icon || session.agent?.icon} color={session._ui?.color || session.agent?.color} size="sm" /></div>
                         <div className="chat-msg-main">
-                          <div className="chat-meta"><span>{session.agent?.name || '智能体'}</span><span className="chat-answer-actions"><CopyButton className="chat-answer-copy" text={text} label="复制回答" ariaLabel="复制这条回答" />{canQuote ? <button type="button" className="chat-answer-quote" title="选中这条回答里想引用的文字，加入尚未发送的草稿；不会自动发送或产生费用。" aria-label="从这条回答选择文字并引用到输入框" onClick={() => onOpenQuote?.(ev.id, text)}><Quote size={13} aria-hidden="true" /><span>引用</span></button> : null}{foldable ? <button type="button" className="chat-answer-fold" aria-expanded={!folded} aria-controls={answerBodyId} aria-label={folded ? '展开这条回答，共 ' + answerChars + ' 个字符' : '收起这条回答，只显示简短预览'} title={folded ? '展开后重新显示这条回答的完整内容。' : '收起这条长回答，方便继续浏览后面的对话；原文不会丢失。'} onClick={() => setCollapsed(value => !value)}>{folded ? <ChevronDown size={13} aria-hidden="true" /> : <ChevronUp size={13} aria-hidden="true" />}<span>{folded ? '展开' : '收起'}</span></button> : null}</span></div>
+                          <div className="chat-meta"><span>{session.agent?.name || '智能体'}</span><span className="chat-answer-actions"><CopyButton className="chat-answer-copy" text={text} label="复制回答" ariaLabel="复制这条回答" /><AnswerPlainCopyButton text={text} />{canQuote ? <button type="button" className="chat-answer-quote" title="选中这条回答里想引用的文字，加入尚未发送的草稿；不会自动发送或产生费用。" aria-label="从这条回答选择文字并引用到输入框" onClick={() => onOpenQuote?.(ev.id, text)}><Quote size={13} aria-hidden="true" /><span>引用</span></button> : null}{foldable ? <button type="button" className="chat-answer-fold" aria-expanded={!folded} aria-controls={answerBodyId} aria-label={folded ? '展开这条回答，共 ' + answerChars + ' 个字符' : '收起这条回答，只显示简短预览'} title={folded ? '展开后重新显示这条回答的完整内容。' : '收起这条长回答，方便继续浏览后面的对话；原文不会丢失。'} onClick={() => setCollapsed(value => !value)}>{folded ? <ChevronDown size={13} aria-hidden="true" /> : <ChevronUp size={13} aria-hidden="true" />}<span>{folded ? '展开' : '收起'}</span></button> : null}</span></div>
                           {folded ? (
                             <div id={answerBodyId} className="answer-fold-preview">
                               <span className="answer-fold-kicker">回答已收起</span>

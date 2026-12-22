@@ -1,7 +1,9 @@
 
-# 验收报告：v4.57.0 只看问答与即时还原（v4.56 及更早历史归档）
+# 验收报告：v4.58.0 回答纯文本复制（v4.57 及更早历史归档）
 
-> **最新事实：2026-12-23（Asia/Shanghai）· YangCloud v4.57.0** · [文档中心](../README.md) · [ADR-0081](../decisions/0081-conversation-focus.md) · [只看问答架构](../architecture/conversation-focus.md) · [脱敏实测 JSON](../evidence/v4.57.0-conversation-focus-live.json) · [证据图库](./evidence-gallery.md)。工具栏新增带 `aria-pressed` 的原生「只看问答」，仅切换当前浏览器的已加载时间线投影：隐藏常规执行摘要、调用／思考／用量／状态与正常结束分隔，保留规范提问、可读回答、错误、用户中断、终止、重调度及取消／预算耗尽／重试耗尽等异常停止。偏好只写浏览器 `localStorage`，刷新保持、关闭立即恢复同页过程。不改规范事件、模型、工具、预算或账本，不自动发送或计费；纯前端与作用域 CSS，无后端／API／表／依赖／ENV／Runtime 变更。最终全量自动 **382 项／199 TS/TSX 模块／199 节点／0 环／0 违规／Vite1962**；真实 Chrome159 自有隔离代表 OpenCode Go Flash／Docker `execute` 回合，桌面 **19/19**＋手机 **13/13**＝**32/32**，归档11 PNG＋1 脱敏 JSON；axe violations空但仍有 color-contrast incomplete，**不当通过或 WCAG**。详见 §0。
+> **最新事实：2026-12-23（Asia/Shanghai）· YangCloud v4.58.0** · [文档中心](../README.md) · [ADR-0082](../decisions/0082-plain-text-copy.md) · [纯文本复制架构](../architecture/plain-text-copy.md) · [脱敏实测 JSON](../evidence/v4.58.0-answer-plain-text-live.json) · [证据图库](./evidence-gallery.md)。规范可读助手回答元信息新增原生「纯文本」动作，位于既有原始「复制回答」旁；点击时从完整规范 Markdown 解析为去掉标记的可粘贴文字，代码保留字面正文与缩进、GFM表用制表符分列，不调用模型、不改原文或发送消息。折叠时仍取全文。只声明渲染链既有两个直接依赖，无后端／API／表／ENV／Runtime变更。最终自动 **390 项／201 TS/TSX模块／201节点／0环／0违规／Vite1964**；真实 Chrome159 两视口 **46/46**，归档10 PNG＋1 JSON；axe各状态 violations空但仍有contrast incomplete，不当通过或WCAG。
+
+> **历史事实：2026-12-23（Asia/Shanghai）· YangCloud v4.57.0** · [文档中心](../README.md) · [ADR-0081](../decisions/0081-conversation-focus.md) · [只看问答架构](../architecture/conversation-focus.md) · [脱敏实测 JSON](../evidence/v4.57.0-conversation-focus-live.json) · [证据图库](./evidence-gallery.md)。工具栏新增带 `aria-pressed` 的原生「只看问答」，仅切换当前浏览器的已加载时间线投影：隐藏常规执行摘要、调用／思考／用量／状态与正常结束分隔，保留规范提问、可读回答、错误、用户中断、终止、重调度及取消／预算耗尽／重试耗尽等异常停止。偏好只写浏览器 `localStorage`，刷新保持、关闭立即恢复同页过程。不改规范事件、模型、工具、预算或账本，不自动发送或计费；纯前端与作用域 CSS，无后端／API／表／依赖／ENV／Runtime 变更。最终全量自动 **382 项／199 TS/TSX 模块／199 节点／0 环／0 违规／Vite1962**；真实 Chrome159 自有隔离代表 OpenCode Go Flash／Docker `execute` 回合，桌面 **19/19**＋手机 **13/13**＝**32/32**，归档11 PNG＋1 脱敏 JSON；axe violations空但仍有 color-contrast incomplete，**不当通过或 WCAG**。详见 §0。
 
 > **历史事实：2026-12-23（Asia/Shanghai）· YangCloud v4.56.0** · [文档中心](../README.md) · [ADR-0080](../decisions/0080-answer-fold.md) · [回答折叠架构](../architecture/answer-folding.md) · [脱敏实测 JSON](../evidence/v4.56.0-answer-fold-live.json) · [证据图库](./evidence-gallery.md)。可读规范助手回答达到600个 Unicode 码点后，元信息行新增原生「收起／展开」（与复制、引用并列）。默认展开；收起后完整正文退出 DOM，只显示清楚「回答已收起」与至多180字符的纯文字预览。手动切换不丢焦点，复制／引用仍取完整规范原文；问答目录或会话内查找定位折叠回答时自动展开。纯前端当前挂载状态，不持久化、不改历史、无模型调用或费用、无后端／API／表／依赖／ENV／Runtime 变更。全量自动 **377 项／197 TS/TSX 模块／197 节点／0 环／0 违规／Vite1960**；真实 Chrome159 自有隔离代表 Flash／Docker 桌面 **29/29**＋手机 **26/26**＝**55/55**，13 PNG＋1 脱敏 JSON；axe violations空但仍有 color-contrast incomplete，不当通过或 WCAG。详见 §0。
 
@@ -33,7 +35,15 @@
 
 > 历史事实（v4.35.0）：2026-12-22（Asia/Shanghai）· YangCloud **v4.35.0** · [文档中心](../README.md) · [ADR-0059](../decisions/0059-bounded-closing-answer.md) · [收尾架构](../architecture/bounded-closing-answer.md) · [证据 JSON](../evidence/v4.35.0-bounded-closing-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.35.0 步数上限前无工具收尾；v4.34.0 TodoWrite 及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.57.0 只看问答：隐藏常规过程噪声，保留异常并可即时还原（当前）
+## 0. v4.58.0 纯文本复制：回答原文不改，整段粘贴去标记（当前）
+
+- **产品与实现**：仅规范可读助手回答元信息行，在原始「复制回答」后新增原生「纯文本」按钮。`answerPlainText(markdown)` 使用既有渲染链的 unified／remark-parse／remark-gfm 把完整原文投影为文字：标题／强调去标记，列表保留符号、序号与层级，围栏及行内代码保字面正文与缩进，GFM 表格以制表符分列，链接保留可读文字和目标、图片留文字占位；不执行 HTML、不生成摘要、不到渲染 DOM 取文本、不调用模型。原始复制仍复制规范 Markdown；两者反馈独立，已复制状态1.5秒复位，带 polite 读屏状态。折叠回答的预览不能参与投影，按钮始终拿规范原文，因此折叠时纯文本仍是完整内容。作用域 CSS，桌面32px、手机≥44px按钮；无后端／API／表／模型／Runtime／ENV变更。只把渲染链已有的 `unified@11.0.5`、`remark-parse@11.0.0` 声明为直接依赖，不引入新的第三方库。
+- **取舍与限制**：解决整段粘贴到外部应用时夹带 Markdown 标记的摩擦，不用摘要或偷偷改写换取可粘贴性；纯文本可能有损，复杂方言、脚注、数学表达、图片二进制、原始 HTML 不保证像富文本一样可阅读。它不是事实核验、安全过滤、摘要或原始 Markdown 的替代。
+- **真实浏览器验收**：加固本机生产、自有隔离 execute QA Agent／会话中真实 OpenCode Go Flash 的回答（1843 Unicode码点；5个标题、1张表、1个代码块、列表与链接等），独立预期纯文本1749字符、47行、15个制表符、0个竖线。真实 Chrome159.0.8154.110 桌面1440×900 **23/23**、手机390×844 **23/23**，共 **46/46**。桌面真实鼠标复制纯文本1749、原始复制1843、折叠后纯文本1749、Tab到「纯文本」原生 Enter复制1749；手机真实触控同样四路径全部精确；剪贴板逐字和顺序核对。原始与纯文本各自显示短暂反馈不互相覆盖，SR polite 状态文字独立；折叠/展开不影响复制或原正文；本次验收未有新模型调用或服务写入，用量基线未变。仅自建夹具与代表模型／Flash，非全部供应商或人工审美认证。
+- **视觉与无障碍**：10张归档截图覆盖桌面／手机各5状态：纯文本已复制、原始已复制、折叠后纯文本已复制、键盘聚焦、键盘触发。按钮在元信息行内与复制／引用／折叠并列，不重叠；桌面布局宽1440、手机390无页面外层溢出，手机目标高44。axe 各视口3个已扫状态（初始／折叠／纯文本键盘焦点）`violations=[]`；但仍有 `color-contrast` incomplete：桌面10／24／9节点，手机5／15／4节点，**不当通过，不宣称 WCAG**。证据：[图库](./evidence-gallery.md)／[脱敏 JSON](../evidence/v4.58.0-answer-plain-text-live.json)。
+- **自动化**：新增8个纯文本投影／组件／CSS检查，涵盖标题、强调、嵌套列表、代码缩进、表、链接、图片与实体、空输入、泄漏异常回退、SSR 原生按钮／读屏状态与响应式样式。最终 `pnpm verify` exit0：严格TS、**390项自动测试／201 TS/TSX模块／201节点／0局部环／0分层违规／Vite1964**；最终静态资源主线 JS 1099.67kB(gzip327.48)、CSS323.30kB(gzip62.28)，TerminalPanel344.46kB(gzip88.82)／CSS5.24kB(gzip1.92)，仅有大chunk提示。完整验证重建移除临时审计副本。
+
+## 0. v4.57.0 只看问答：隐藏常规过程噪声，保留异常并可即时还原（历史）
 
 **范围与实现。** 只改浏览器展示投影：新增 `web/src/features/session/transcriptView.ts`、`useTranscriptView.ts`、`tests/transcript-view.test.ts`，接入既有会话工具栏、时间线、控制器与薄 `SessionDetail`，并追加作用域 CSS。无后端、API、数据库、表、依赖、ENV、Runtime、模型、工具、预算或账本变化。`parseTranscriptView` 将未知值归一为 `full`；偏好用键 `yangcloud.transcript-view.v1` 只读写当前浏览器 `localStorage`，读取或写入异常均安静回退且不阻止会话。
 

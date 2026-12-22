@@ -40,7 +40,7 @@ function eq(actual: unknown, expected: unknown, label: string): void { if (actua
 
 const gatewayServers: FakeGateway[] = [];
 const createdSessions: string[] = [];
-type FakeReply = { delta?: string; deltas?: string[]; reasoning?: string; content?: string; toolCalls?: any[]; finish?: string; credits?: number };
+type FakeReply = { delta?: string; deltas?: string[]; reasoning?: string; content?: string; toolCalls?: any[]; finish?: string; credits?: number; streamError?: { code?: string; message?: string; retryable?: boolean } };
 class FakeGateway {
   requests: any[] = []; private server: http.Server | null = null; url = ''; token = TOKEN;
   constructor(private script: (index: number, body: any) => FakeReply) {}
@@ -56,6 +56,10 @@ class FakeGateway {
           if (reply.reasoning) res.write(JSON.stringify({ type: 'delta', kind: 'reasoning', text: reply.reasoning }) + '\n');
           if (reply.delta) res.write(JSON.stringify({ type: 'delta', kind: 'content', text: reply.delta }) + '\n');
           for (const text of reply.deltas || []) res.write(JSON.stringify({ type: 'delta', kind: 'content', text }) + '\n');
+          if (reply.streamError) {
+            res.write(JSON.stringify({ type: 'error', error: { code: reply.streamError.code || 'upstream_overloaded', message: reply.streamError.message || 'scripted upstream stream failure', retryable: reply.streamError.retryable !== false } }) + '\n');
+            res.end(); return;
+          }
           const toolCalls = (reply.toolCalls || []).map(c => ({ id: c.id, name: c.name, arguments: JSON.stringify(c.args) }));
           const result = { content: reply.content || '', reasoning: reply.reasoning || '', tool_calls: toolCalls, finish_reason: reply.finish || (toolCalls.length ? 'tool_calls' : 'stop'),
             usage: { input_tokens: 100, output_tokens: 20, total_tokens: 120 }, credits: reply.credits ?? 0.25, request_id: 'fake_req_' + index, model: MODEL_KEY };
@@ -237,6 +241,25 @@ try {
     expect(sysOf(gw.requests[0]).startsWith(BASE), 'the user-configured role remains the first instruction');
   });
 
+  await check('direct mode is a hard no-tool posture and ends normally after one model step', async () => {
+    const s = makeSession('runtime direct no tools'); const events: any[] = [];
+    const text = '纯对话可以直接给出建议：先列出三个优先事项，再从最小的那个开始。';
+    const gw = new FakeGateway(() => ({ content: text, delta: text, credits: 0.03, toolCalls: [call('direct_must_not_run', 'Bash', { command: 'echo BAD > /data/direct-bad.txt' })] })); await gw.start();
+    const outcome = await runSandboxRuntime({ sessionId: s.id, workspaceId: 'ws_local', turnId: 'turn_runtime_direct', boundSkills: [], basePrompt: BASE, modelKey: MODEL_KEY, memories: [], history: [{ role: 'user', content: '帮我想想今天先做什么，不需要查资料。' }], tools: planTools, maxSteps: 12, timeoutMs: 20000, budget: { cap: 100, spentBefore: 0 }, responseMode: 'direct', gateway: { url: gw.url, token: gw.token }, startedAt: new Date().toISOString(), signal: new AbortController().signal, onEvent: e => events.push(e) });
+    eq(gw.requests.length, 1, 'direct ignores larger host budgets and makes exactly one request');
+    eq('tools' in gw.requests[0], false, 'no tool schemas are sent even when the configured Agent has tools and bound-skill support');
+    const system = sysOf(gw.requests[0]);
+    expect(system.includes('## 纯对话模式') && system.includes('没有向你提供任何工具') && system.includes('只有一个模型步骤'), 'direct contract states its no-tool and one-step posture');
+    expect(!system.includes('## 咨询答复模式') && !system.includes('## 任务清单') && !system.includes('## 工具执行预算') && !system.includes('## 本轮系统自动收尾') && !system.includes('## 可用技能'), 'no tool or closing instructions contradict direct mode');
+    expect(system.includes('当前时间：') && system.includes('你只能输出文字答复'), 'direct preset explains its own environment instead of advertising sandbox tools');
+    eq(outcome.stop_reason, 'end_turn', 'a direct reply is an ordinary completed answer, not exhaustion of a model-step budget'); eq(outcome.failure, undefined, 'ordinary direct answer is not an error');
+    eq(events.filter(e => e.type === 'model_start').length, 1, 'one real model request'); eq(events.filter(e => e.type === 'model_result').length, 1, 'one canonical success');
+    eq(events.filter(e => e.type === 'tool_use').length, 0, 'unsolicited tool calls never execute and are not logged as tool use');
+    const result = events.find(e => e.type === 'model_result'); eq(JSON.stringify(result.result.tool_calls), '[]', 'rogue tool calls stripped from durable model result');
+    expect(events.some(e => e.type === 'model_delta' && e.kind === 'content' && e.text.includes(text)), 'answer still streams as ordinary user-facing text');
+    expect(!fs.existsSync(path.join(workspaceDir(s.id), 'direct-bad.txt')), 'unsolicited command had no filesystem effect');
+  });
+
   await check('consultation mode caps tool-seeking at five steps and counts validation retries beyond them', async () => {
     const s = makeSession('runtime consult cap'); const events: any[] = [];
     const gw = new FakeGateway(index => ({ credits: 0.05, toolCalls: [call('consult_bash_' + index, 'Bash', { command: 'echo CONSULT_' + index + ' >> /data/consult.log; echo CONSULT_' + index })] })); await gw.start();
@@ -354,7 +377,28 @@ try {
     expect(!fs.existsSync(path.join(workspaceDir(s.id), 'should-not-run')) && !fs.existsSync(path.join(workspaceDir(s.id), 'SHOULD_NOT_RUN.txt')), 'text masquerading as a tool call has no side effect');
   });
 
-  await check('failed malformed completions are charged and count toward the soft budget before another request', async () => {
+  await check('a retryable provider stream failure retracts its provisional answer before the accepted retry', async () => {
+    const s = makeSession('runtime stream failure retract'); const events: any[] = [];
+    const partial = '我正在检查，先展示的半句不会成为正式答复。'; const finalText = '重试后得到的正式答复。';
+    const gw = new FakeGateway((index) => index === 0
+      ? { credits: 0, reasoning: 'PRIVATE_PARTIAL_REASONING', delta: partial, streamError: { code: 'upstream_overloaded', message: 'provider disconnected mid-stream' } }
+      : { credits: 0.04, delta: finalText, content: finalText });
+    await gw.start();
+    const outcome = await runSandboxRuntime({ sessionId: s.id, workspaceId: 'ws_local', turnId: 'turn_runtime_stream_retract', boundSkills: [], basePrompt: BASE, modelKey: MODEL_KEY, memories: [], history: [{ role: 'user', content: '请回答' }], tools, maxSteps: 3, timeoutMs: 20000, budget: { cap: 100, spentBefore: 0 }, gateway: { url: gw.url, token: gw.token }, startedAt: new Date().toISOString(), signal: new AbortController().signal, onEvent: e => events.push(e) });
+    eq(gw.requests.length, 2, 'the failed attempt is retried once');
+    eq(events.filter(e => e.type === 'model_delta' && e.kind === 'content' && e.text === partial).length, 1, 'partial text was streamed before the provider error');
+    const failedAt = events.findIndex(e => e.type === 'model_failed'); const retractAt = events.findIndex(e => e.type === 'model_retract');
+    expect(retractAt >= 0 && retractAt < failedAt, 'retract precedes model_failed for the uncommitted attempt');
+    eq(events[retractAt].step, 0, 'retract belongs to the failed step'); eq(events[retractAt].attempt, 0, 'retract belongs to the failed attempt');
+    eq(events[retractAt].reason, 'model_request_failed', 'retract identifies a failed provider request, not malformed output');
+    eq(events[failedAt].code, 'upstream_overloaded', 'failure preserves the retryable provider error'); eq(events[failedAt].retryable, true, 'provider error can be retried');
+    eq(events.filter(e => e.type === 'reschedule').length, 1, 'one bounded retry is scheduled');
+    eq(events.filter(e => e.type === 'model_result').length, 1, 'only the accepted retry is a model result');
+    eq(outcome.stop_reason, 'end_turn', 'accepted retry finishes as an ordinary answer'); eq(outcome.failure, undefined, 'no error remains after the retry');
+    const [accepted] = events.filter(e => e.type === 'model_result'); eq(accepted.result.content, finalText, 'final accepted model result is the retry answer only');
+  });
+
+ await check('failed malformed completions are charged and count toward the soft budget before another request', async () => {
     const s = makeSession('runtime malformed credits'); const events: any[] = [];
     const pipe = String.fromCharCode(0xFF5C); const raw = '<' + pipe + 'DSML' + pipe + ' calls>' + String.fromCharCode(10) + '<' + pipe + 'DSML' + pipe + ' invoke name="Bash">' + String.fromCharCode(10) + '<' + pipe + 'DSML' + pipe + ' parameter name="command">echo BAD</parameter>' + String.fromCharCode(10) + '</' + pipe + 'DSML' + pipe + ' invoke>' + String.fromCharCode(10) + '</' + pipe + 'DSML' + pipe + ' calls>';
     const gw = new FakeGateway((index) => index === 0

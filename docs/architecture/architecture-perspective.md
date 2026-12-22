@@ -1,6 +1,6 @@
 # 架构透视：从真实调用到可解释的实时拓扑
 
-> 当前版本 v4.5.0。页面入口 `/architecture`；管理接口 `GET /api/console/architecture/overview`。本文说明如何读图、口径和边界；决策理由见 [ADR-0029](../decisions/0029-architecture-perspective.md)。
+> 功能基线 v4.5.0（历史页面；最新产品版本见[验收报告](../verification/acceptance-report.md)）。页面入口 `/architecture`；管理接口 `GET /api/console/architecture/overview`。本文说明如何读图、口径和边界；决策理由见 [ADR-0029](../decisions/0029-architecture-perspective.md)。
 
 ## 1. 它回答什么
 

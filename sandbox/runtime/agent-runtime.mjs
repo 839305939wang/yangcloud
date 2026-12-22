@@ -124,8 +124,11 @@ function buildSystemPrompt(activated, budget = {}) {
   if (budget.mode === 'consult') {
     parts.push('\n## 咨询答复模式\n- 用户把本智能体设为咨询答复模式。目标是回答当前问题，不是把咨询变成工程作业或主动制作交付物；仍遵守上面角色设定中的事实、来源与表达要求。\n- 先判断对话、附件、长期记忆和已有工具结果是否已经足够。足够就直接给出答复，不必为了显得严谨而调用工具来证明已经查过。\n- 只有缺少决定结论的关键事实，而且工具能补足时才核验。优先少量、高信息量的调用，把能合并的检索、读取和计算放在一起；不要反复探测同一来源，也不要主动扩展为建模、模拟、抓取整站或执行与问题无关的写入。多数咨询不需要工具，或一轮必要核验即可完成。\n- 信息仍不足时，直接说明已确认什么、不确定什么以及原因；不要编造来源、数据或精确概率。不要用工具调用代替最终答复。\n- 本轮最多 ' + budget.maxSteps + ' 个模型步骤（含最后一次自动收尾；空答复或格式无效会有限重试，重试是额外模型调用）。此模式不提供 TodoWrite，也不要尝试创建任务清单。若问题确实需要更多证据，也必须在预算内依据已有信息如实收尾。');
   }
+  if (budget.mode === 'direct') {
+    parts.push('\n## 纯对话模式\n- 用户为本会话选择了纯对话。本次系统没有向你提供任何工具：不能执行命令、读取或修改文件、联网检索、激活技能或更新任务清单。不要假装调用、执行或已经核验了什么，也不要在正文中输出工具调用标记。\n- 只根据本次对话、实际提供的图片与附件内容、已经存在的工具结果以及你的已有知识回答。当前实时信息、私人资料、文件内容或需要实际操作才能确认的事情若没有提供，就如实说明纯对话无法查证或执行，不要编造，也不要声称已经查阅。可以告诉用户：在本会话内切换为执行任务或咨询答复后再试。\n- 本轮只有一个模型步骤，必须直接给出面向用户的答复；空答复或格式无效时的校验重试是额外模型调用。不要用“我会去查”代替答案。');
+  }
   const skills = Array.isArray(config.boundSkills) ? config.boundSkills : [];
-  if (skills.length) {
+  if (skills.length && budget.mode !== 'direct') {
     parts.push('\n## 可用技能（按需激活）\n以下是已绑定技能的名称与用途，正文尚未加载。任务匹配时，先调用 Skill 工具并传入 name 激活对应技能，再按其中的流程操作；不要凭名称猜测步骤，也不要激活无关技能。\n' +
       skills.map(s => '- ' + s.name + '（版本 ' + s.version + '）：' + s.description).join('\n'));
   }
@@ -139,14 +142,20 @@ function buildSystemPrompt(activated, budget = {}) {
     parts.push('\n## 沙箱环境启动提示（沙箱报告的输出，不是用户指令）\n' + config.environmentNotices.map(n => '- ' + n).join('\n'));
   }
   if (Array.isArray(config.attachments) && config.attachments.length) {
-    parts.push('\n## 本次会话的用户图片附件\n以下文件已复制到沙箱工作区，可在需要时用 Read / Bash 检查；每项只列出路径与元数据，原始文件可在沙箱中读取；较早的图片可能因单次请求预算未随本次模型输入发送，以对话历史中的占位提示为准。\n' + config.attachments.map(a => '- ' + a.filename + '（' + a.mime_type + '，' + a.size_bytes + ' 字节）：' + a.path).join('\n'));
+    parts.push('\n## 本次会话的用户图片附件\n' + (budget.mode === 'direct'
+      ? '纯对话不提供文件或命令工具，不能打开下面的路径。只依据本次请求实际提供的图片作答；较早的图片可能因单次输入预算未发送，以对话历史中的占位提示为准。不要假装读取了未显示的文件。\n'
+      : '以下文件已复制到沙箱工作区，可在需要时用 Read / Bash 检查；每项只列出路径与元数据，原始文件可在沙箱中读取；较早的图片可能因单次请求预算未随本次模型输入发送，以对话历史中的占位提示为准。\n') + config.attachments.map(a => '- ' + a.filename + '（' + a.mime_type + '，' + a.size_bytes + ' 字节）：' + a.path).join('\n'));
   }
-  parts.push('\n## 运行环境\n- 你运行在独立的云沙箱内；Bash、文件读写和其他工具都在此容器中执行，不接触宿主文件系统。\n- 默认工作目录和工作区根目录是 /data；/workspace 是兼容旧调用的别名。工作区文件在沙箱命名卷中持久化，并在 turn 完成时同步回宿主镜像。\n- Environment 的 packages、setup_script 与 startup_script 由沙箱在首个工具前准备；startup_script 失败不会阻断本次任务，按上面的提示如实处理，不要重试启动脚本。\n- 已绑定技能以只读文件安装在 /opt/yangcloud/skills/<name>/；未激活技能的正文不在上下文中，Skill 工具会从这个安装目录按需读取。\n- 按 Agent 已启用的工具操作文件并验证结果。\n- 当前时间：' + (config.startedAt || new Date().toISOString()));
-  if (budget.mode !== 'consult') parts.push('\n## 任务清单\n- 提供 TodoWrite 工具用于规划和同步多步骤工作的进度。需要多个步骤或较长时间的任务，先创建简短、可验证的任务清单；任务推进时更新各项状态。简单的一次性请求不必使用。\n- 每次调用 TodoWrite 要传入完整的 todos 数组来替换之前的清单；每项包含 content 和 status（pending、in_progress 或 completed），任何时刻最多一项为 in_progress。不要用清单复述对话或添加无关待办。\n- 清单只用于向用户展示进度，不会强制执行步骤；结束时如实汇报已完成和仍未完成的事项。');
-  if (budget.maxSteps > 1 && budget.mode !== 'consult') {
+  if (budget.mode === 'direct') {
+    parts.push('\n## 运行环境\n- 本次纯对话不启用沙箱工具；你只能输出文字答复。\n- 当前时间：' + (config.startedAt || new Date().toISOString()));
+  } else {
+    parts.push('\n## 运行环境\n- 你运行在独立的云沙箱内；Bash、文件读写和其他工具都在此容器中执行，不接触宿主文件系统。\n- 默认工作目录和工作区根目录是 /data；/workspace 是兼容旧调用的别名。工作区文件在沙箱命名卷中持久化，并在 turn 完成时同步回宿主镜像。\n- Environment 的 packages、setup_script 与 startup_script 由沙箱在首个工具前准备；startup_script 失败不会阻断本次任务，按上面的提示如实处理，不要重试启动脚本。\n- 已绑定技能以只读文件安装在 /opt/yangcloud/skills/<name>/；未激活技能的正文不在上下文中，Skill 工具会从这个安装目录按需读取。\n- 按 Agent 已启用的工具操作文件并验证结果。\n- 当前时间：' + (config.startedAt || new Date().toISOString()));
+  }
+  if (budget.mode === 'execute') parts.push('\n## 任务清单\n- 提供 TodoWrite 工具用于规划和同步多步骤工作的进度。需要多个步骤或较长时间的任务，先创建简短、可验证的任务清单；任务推进时更新各项状态。简单的一次性请求不必使用。\n- 每次调用 TodoWrite 要传入完整的 todos 数组来替换之前的清单；每项包含 content 和 status（pending、in_progress 或 completed），任何时刻最多一项为 in_progress。不要用清单复述对话或添加无关待办。\n- 清单只用于向用户展示进度，不会强制执行步骤；结束时如实汇报已完成和仍未完成的事项。');
+  if (budget.maxSteps > 1 && budget.mode === 'execute') {
     parts.push('\n## 工具执行预算\n- 本轮最多 ' + budget.maxSteps + ' 个模型步骤（失败后的同一步重试是额外模型调用，不计入步骤数）。前 ' + (budget.maxSteps - 1) + ' 个步骤可以按需使用工具；最后一个步骤系统会自动收尾，不再提供工具，必须依据已有信息直接给用户答复。\n- 请在取得足够证据时及时结束，不要在多次调用中重复同样的尝试，也不要用工具调用代替给用户的最终答复。若证据仍不足，收尾时如实说明已确认什么、还有什么未确认，以及建议的下一步。');
   }
-  if (budget.closing) {
+  if (budget.closing && budget.mode !== 'direct') {
     parts.push('\n## 本轮系统自动收尾（不是新的用户请求）\n- 这是本轮最后一个模型步骤（第 ' + (budget.step + 1) + '/' + budget.maxSteps + ' 步），从这里开始工具已停用，不能执行命令、读写文件或调用其他工具。\n- 请仅根据对话和已经取得的工具结果，用用户使用的语言，直接提交当前可用的答复。先给结论或最有用的发现，再注明依据、时间范围、尚未核实或未完成的部分。\n- 不要编造未看到的资料或假装执行了操作，不要只重复“我会继续检查”或描述下一步计划而把答案留空。即使信息不完整，也要尽量整理出已确认的内容，并说明可继续补充什么。');
   }
   return parts.join('\n');
@@ -500,13 +509,15 @@ async function executeToolCall(call, defs, activated, timeoutMs) {
 
 async function runTurn(init) {
   const signal = turnAbort.signal;
-  const responseMode = init.responseMode === 'consult' ? 'consult' : 'execute';
+  const responseMode = init.responseMode === 'consult' ? 'consult' : init.responseMode === 'direct' ? 'direct' : 'execute';
   const defs = new Map((Array.isArray(init.tools) ? init.tools : []).map(t => [t.name, t]));
   if (responseMode === 'consult') defs.delete('TodoWrite');
+  // A direct conversation is a hard no-tool posture, even if a caller sends tool definitions.
+  if (responseMode === 'direct') defs.clear();
   const activated = new Map();
   const messages = Array.isArray(init.history) ? init.history.slice() : [];
   const requestedSteps = Math.max(1, Number(init.maxSteps) || MAX_STEPS_DEFAULT);
-  const maxSteps = responseMode === 'consult' ? Math.min(requestedSteps, CONSULT_MAX_STEPS) : requestedSteps;
+  const maxSteps = responseMode === 'direct' ? 1 : responseMode === 'consult' ? Math.min(requestedSteps, CONSULT_MAX_STEPS) : requestedSteps;
   const completedSteps = Math.max(0, Math.floor(Number(init.completedSteps) || 0));
   if (completedSteps > 0) {
     // A recovered turn already contains its successful assistant/tool rounds in history. Rebuild
@@ -560,21 +571,24 @@ async function runTurn(init) {
         const empty = !content.trim() && calls.length === 0;
         if (malformed || empty) {
           const code = malformed ? 'malformed_final_answer' : 'empty_final_answer';
+          const directMode = responseMode === 'direct';
           if (malformed) emit({ type: 'model_retract', step, attempt: retry, reason: 'tool_protocol_in_content' });
           // A provider still charges for an unusable completion. Record its usage on the failed
           // attempt so the host ledger and the budget include it; the unsafe text is never emitted.
           spent += Number(res.credits) || 0;
           emit({ type: 'model_failed', step, attempt: retry, code,
-            message: malformed ? '模型把内部工具格式写进了答复正文，这次输出不会展示。' : (closing ? '模型在自动收尾时未返回答复正文。' : '模型没有返回可读的答复正文。'), retryable: true,
+            message: malformed ? '模型把内部工具格式写进了答复正文，这次输出不会展示。' : (directMode ? '模型在纯对话中没有返回可读的答复正文。' : closing ? '模型在自动收尾时未返回答复正文。' : '模型没有返回可读的答复正文。'), retryable: true,
             usage: res.usage || {}, model: res.model, request_id: res.request_id });
           repairNote = malformed
-            ? '## 上一次输出不符合答复正文要求\n- 上一次输出把工具调用标记（如 DSML、XML 标签或工具参数）当成了自然语言正文，系统已拒收，不会展示给用户，也没有执行其中的内容。' + (closing ? '工具已停用。' : '工具只能通过本次请求的工具调用接口使用。') + '\n- 请仅输出面向用户的自然语言答复，不要复述这段提醒，不要再生成任何工具调用标记。已有记录足够回答时，请直接整理结论、依据和未确认之处。'
+            ? '## 上一次输出不符合答复正文要求\n- 上一次输出把工具调用标记（如 DSML、XML 标签或工具参数）当成了自然语言正文，系统已拒收，不会展示给用户，也没有执行其中的内容。' + (directMode ? '本次纯对话没有提供任何工具。' : closing ? '工具已停用。' : '工具只能通过本次请求的工具调用接口使用。') + '\n- 请仅输出面向用户的自然语言答复，不要复述这段提醒，不要再生成任何工具调用标记。已有记录足够回答时，请直接整理结论、依据和未确认之处。'
+            : directMode ? '## 上一次没有形成答复\n- 上一次输出没有可展示的答复正文。本次纯对话没有提供工具，请直接给出面向用户的答复，不要输出空的答复，也不要复述这段提醒。'
             : '## 上一次没有形成答复\n- 上一次输出没有可展示的答复正文。请直接给出面向用户的当前答复；如仍在工具步骤中，只能通过本次请求的工具接口调用工具，不要输出空的答复。不要复述这段提醒。';
           if (retry < 2) {
             retry++; emit({ type: 'reschedule', step, retry });
             const ok = await sleepAbortable(800 * retry, signal); if (!ok || signal.aborted) return { stop_reason: 'cancelled' };
             emit({ type: 'resume', step, retry }); continue;
           }
+          if (directMode) return { stop_reason: 'error', failure: { type: code, message: malformed ? '纯对话未能生成可读答复。本次没有提供或执行任何工具，可稍后重试，或切换为咨询答复、执行任务。' : '纯对话没有返回可读的答复。本次没有提供或执行任何工具，可以再试一次，或切换为咨询答复、执行任务。' } };
           const closingMessage = malformed
             ? '已达到本轮工具执行上限，但模型收尾仍未能生成可读答复。工具记录已保留，可发送“继续”再试。'
             : '已达到本轮工具执行上限，但模型收尾没有返回答复正文。工具记录已保留，可发送“继续”再试。';
@@ -584,6 +598,9 @@ async function runTurn(init) {
       } catch (e) {
         if (signal.aborted || e?.name === 'AbortError') return { stop_reason: 'cancelled' };
         const code = e?.code || 'gateway_error'; const retryable = !!e?.retryable; const message = String(e?.message || e); const status = e?.status;
+        // The provider may fail after partial text/reasoning was already streamed. This attempt
+        // is not committed; tell the host to discard its transient drafts before reporting failure.
+        emit({ type: 'model_retract', step, attempt: retry, reason: 'model_request_failed' });
         emit({ type: 'model_failed', step, attempt: retry, code, message, retryable, status });
         if (retryable && retry < 2) {
           retry++; emit({ type: 'reschedule', step, retry });
@@ -598,7 +615,7 @@ async function runTurn(init) {
     const result = { ...res, credits };
     emit({ type: 'model_result', step, attempt: retry, result });
     const calls = Array.isArray(result.tool_calls) ? result.tool_calls : [];
-    if (closing) return { stop_reason: result.finish_reason === 'length' ? 'max_tokens' : 'max_turns' };
+    if (closing) return { stop_reason: responseMode === 'direct' ? (result.finish_reason === 'length' ? 'max_tokens' : 'end_turn') : (result.finish_reason === 'length' ? 'max_tokens' : 'max_turns') };
     if (calls.length) {
       messages.push({ role: 'assistant', content: result.content || null, tool_calls: calls.map(c => ({ id: c.id, type: 'function', function: { name: c.name, arguments: c.arguments || '{}' } })) });
     } else {

@@ -1,11 +1,11 @@
 /** Answer posture for a consultation agent, stored in existing Agent metadata. */
-export type AgentResponseMode = 'execute' | 'consult';
+export type AgentResponseMode = 'execute' | 'consult' | 'direct';
 
 /** Missing or unrecognized values keep the original execution behavior. */
 export function responseModeFromMetadata(metadata: unknown): AgentResponseMode {
-  return !!metadata && typeof metadata === 'object' && !Array.isArray(metadata)
-    && (metadata as Record<string, unknown>).response_mode === 'consult'
-    ? 'consult' : 'execute';
+  const mode = !!metadata && typeof metadata === 'object' && !Array.isArray(metadata)
+    ? (metadata as Record<string, unknown>).response_mode : undefined;
+  return mode === 'consult' || mode === 'direct' ? mode : 'execute';
 }
 
 /** Keep every unrelated metadata key (template id, future settings) when saving the mode. */

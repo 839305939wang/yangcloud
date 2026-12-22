@@ -3499,7 +3499,7 @@ body.modal-open { overflow: hidden; }
 }
 
 /* ——— v4.38.0 Agent 答复模式：沿用 option 卡片，补足可点击面积和窄屏可读性 ——— */
-.reply-mode-grid { align-items: stretch; }
+.reply-mode-grid { align-items: stretch; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
 .reply-mode-option { min-height: 76px; align-items: flex-start; padding: 12px 13px; gap: 11px; }
 .reply-mode-option .agent-option-main { gap: 4px; }
 .reply-mode-option .agent-option-main b { font-size: 13px; }

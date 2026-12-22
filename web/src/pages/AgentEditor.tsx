@@ -230,14 +230,15 @@ export default function AgentEditorPage() {
             </Field>
           </FormSection>
 
-          <FormSection num="03" title="答复模式" desc="决定它先回答问题，还是为完成交付物多步执行。保存后对之后新建的会话生效。">
+          <FormSection num="03" title="答复模式" desc="决定它先回答问题、只聊天，还是为完成交付物多步执行。保存后作为新建会话的默认方式。">
             <div className="agent-option-grid reply-mode-grid" role="group" aria-label="答复模式">
               {([
                 { key: 'execute' as const, title: '执行任务', desc: '适合编码、文件处理和需要多步工具的工作。保留任务清单与常规模型调用预算。' },
                 { key: 'consult' as const, title: '咨询答复', desc: '适合知识问答、分析与建议。先判断已有信息是否足够，只用必要工具核验；不提供任务清单，最多 5 个模型步骤（含自动收尾）；校验失败的重试另计。' },
+                { key: 'direct' as const, title: '纯对话', desc: '不向模型提供任何工具，也不会执行技能或任务清单，只根据当前对话、附件和已有知识回答。最多 1 个模型步骤；校验失败的重试另计。' },
               ]).map(option => { const on = form.responseMode === option.key; return <button key={option.key} type="button" disabled={readOnly} aria-pressed={on} className={'agent-option reply-mode-option' + (on ? ' selected' : '')} onClick={() => set('responseMode', option.key)}><span className="agent-option-main"><b>{option.title}</b><span className="agent-option-desc">{option.desc}</span></span><span className={'agent-option-check' + (on ? ' on' : '')} aria-hidden="true">{on ? <Check size={12} /> : null}</span></button>; })}
             </div>
-            <div className="inline-hint"><Info size={15} /> 只影响之后新建的会话，已有会话保留创建时的快照。咨询模式仍只使用上面启用的工具，不会新增权限；它减少不必要的核验，但不会把没有来源的内容变成事实。</div>
+            <div className="inline-hint"><Info size={15} /> 保存后只修改这个 Agent 的默认方式，已有会话可保留自己的快照和会话内选择。执行与咨询只使用上面启用的工具，不会新增权限。纯对话不提供工具，因此不能查文件、联网或执行命令；需要这些操作时可切换为执行任务。任何模式都不能把没有来源的内容变成事实。</div>
           </FormSection>
 
           <FormSection num="04" title="系统提示词" desc="它定义了 Agent 的角色、工作方式与交付标准。每一次 turn 都会把这段文字放在对话最前面。">
@@ -251,7 +252,7 @@ export default function AgentEditorPage() {
             </div>
           </FormSection>
 
-          <FormSection num="05" title="工具权限" desc="开启的工具会提供给模型调用，并在隔离沙箱的 /data 中执行。默认允许全部六项。">
+          <FormSection num="05" title="工具权限" desc={form.responseMode === 'direct' ? '纯对话不会向模型提供任何工具；下面的开关会保留，仅在改用执行任务或咨询答复后生效。' : '开启的工具会提供给模型调用，并在隔离沙箱的 /data 中执行。默认允许全部六项。'}>
             <div className="tool-list">
               {TOOL_DEFS.map(t => { const on = form.enabledTools.includes(t.name); const Icon = t.icon; const last = on && form.enabledTools.length === 1; return <div className={'tool-row' + (on ? ' on' : '')} key={t.name}><span className="tool-ic"><Icon size={17} /></span><div className="tool-text"><b>{t.label} <code>{t.name}</code></b><small>{t.hint}</small></div><Switch checked={on} disabled={readOnly || last} label={t.label} onChange={() => toggleTool(t.name)} /></div>; })}
             </div>
@@ -266,7 +267,7 @@ export default function AgentEditorPage() {
         <aside className="editor-side" aria-label="智能体配置摘要">
           <Card className="side-panel">
             <div className="side-title"><Wrench size={16} /> 配置摘要</div>
-            <div className="summary-list"><div><span>版本</span><b>v{form.version || 1}</b></div><div><span>答复</span><b>{form.responseMode === 'consult' ? '咨询答复' : '执行任务'}</b></div><div><span>工具</span><b>{form.enabledTools.length} / {ALL_TOOLS.length}</b></div><div><span>技能</span><b>{form.skills.length}</b></div><div><span>模型</span><b className="ellipsis">{info?.name || form.model}</b></div></div>
+            <div className="summary-list"><div><span>版本</span><b>v{form.version || 1}</b></div><div><span>答复</span><b>{form.responseMode === 'consult' ? '咨询答复' : form.responseMode === 'direct' ? '纯对话' : '执行任务'}</b></div><div><span>工具</span><b>{form.responseMode === 'direct' ? '0 / ' : form.enabledTools.length + ' / '}{ALL_TOOLS.length}</b></div><div><span>技能</span><b>{form.skills.length}</b></div><div><span>模型</span><b className="ellipsis">{info?.name || form.model}</b></div></div>
             {form.updated_at ? <div className="side-updated">上次更新 {timeAgo(form.updated_at)}</div> : <div className="side-updated">尚未保存</div>}
           </Card>
           {!isNew ? <Card className="side-panel"><div className="side-title"><History size={16} /> 版本历史</div>

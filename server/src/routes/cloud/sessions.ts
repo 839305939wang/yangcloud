@@ -103,7 +103,7 @@ router.post('/sessions/:id', (req, res) => {
   const s = sessionForWrite(req.params.id); const b = B(req); const patch: any = { updated_at: now() };
   if (hasActiveTerminal(s.id) && b.budget !== undefined) throw err(409, '控制台终端正在使用这个沙箱；终端期间仅允许修改会话标题等元数据，不能修改预算。请先关闭终端。', 'conflict_error', 'terminal_active');
   if (b.response_mode !== undefined) {
-    if (b.response_mode !== null && b.response_mode !== 'execute' && b.response_mode !== 'consult') throw err(400, 'response_mode 只能是 execute、consult 或 null。', 'invalid_request_error', 'invalid_response_mode');
+    if (b.response_mode !== null && b.response_mode !== 'execute' && b.response_mode !== 'consult' && b.response_mode !== 'direct') throw err(400, 'response_mode 只能是 execute、consult、direct 或 null。', 'invalid_request_error', 'invalid_response_mode');
     if (s.status !== 'idle' || activeTurn(s.id)) throw err(409, '本轮尚未结束，暂时不能切换答复方式。请等待智能体完成后再试。', 'conflict_error', 'session_busy');
     patch.response_mode = b.response_mode;
   }

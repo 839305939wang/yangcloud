@@ -1,12 +1,33 @@
 # 证据图库
 
-> 2026-12-22 · v4.44.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-22 · v4.45.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **459 件原始证据 = 317 PNG + 52 JPEG + 90 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **472 件原始证据 = 329 PNG + 52 JPEG + 91 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.44.0 等待时可看见本轮已发生什么：实时等待、调用与工具
+## v4.45.0 纯对话没有工具可借，出错流不留幽灵草稿
+
+真实 Chrome159.0.8154.110、自有 QA Agent／会话与真实 Docker：编辑页保存三模式并保留模板等无关元数据；同一会话从纯对话开始，经真实指针／键盘切到执行任务，由代表 OpenCode Go DeepSeek-V4.1-Flash 实际运行一次 `printf V445_EXEC_OK` 的 Bash 并读到输出，再切回纯对话，要求执行命令时诚实说不能执行（零工具），改写句子时直接回复（零工具）。手机同样往返，执行／改写只用两工具之一或不用工具。另一条官方 DeepSeek Flash 流：正文增量已经出现（13 字符的可见部分正文）后，用真实键盘激活聚焦的停止按钮；最终 `idle/cancelled`、规范事件无助手消息或错误、临时气泡消失、重载不复活，下一条「只回复：后续正常。」得到唯一一条正常答复。取消发生在模型请求结束记录出现前，因此结束页脚如实保留 **0 次模型调用 · 0.00 credits**；不推断外部提供方绝不扣费。
+
+**100/100** 项真实浏览器检查通过：编辑保存桌面14/14、三模式桌面36/36、三模式手机36/36、官方 DeepSeek 取消及后续14/14。15 个 axe 状态 `violations=[]`，但仍有 serious `color-contrast` incomplete：编辑6/7、桌面3/6/16/22/23、手机2/3/15/10/20、取消6/12/23 节点；**不当通过或声称 WCAG**。起始失败的真实 QA 可见幽灵草稿只是内部缺陷复现，修复后重测，公开档案仅保存最终验收状态。`direct` 在宿主和 Runtime 不向模型提供工具／Skill／任务清单，固定一个逻辑步骤并正常 `end_turn`，校验重试另计调用、用量照常入账；流失败或取消会清掉未提交草稿，规范历史不改写。这不是内容正确性、通用安全或取消不扣费的保证。自动 **332 项/179 模块/179 节点/0 环/0 违规、Vite 1943**。见 [ADR-0069](../decisions/0069-direct-mode-and-stream-retraction.md)、[纯对话与流式撤回架构](../architecture/direct-mode-and-stream-retraction.md)与[脱敏 JSON](../evidence/v4.45.0-direct-mode-live.json)。
+
+| 原始文件 | 它记录的真实状态 |
+|---|---|
+| [editor-options](../evidence/v4.45.0-direct-mode-editor-options.png) | 1440×900：Agent 编辑器三张模式卡，纯对话未保存态、说明与保留的六工具开关。 |
+| [editor-saved](../evidence/v4.45.0-direct-mode-editor-saved.png) | 1440×900：保存后的纯对话默认，版本递增且工具配置与其他元数据保留。 |
+| [desktop-menu](../evidence/v4.45.0-direct-mode-desktop-menu.png) | 1440×900：会话答复方式三选项菜单，选中纯对话、说明和后果可读。 |
+| [desktop-execute-result](../evidence/v4.45.0-direct-mode-desktop-execute-result.png) | 1440×900：执行任务的真实 Bash 输出 `V445_EXEC_OK` 与完成答复。 |
+| [desktop-direct-answer](../evidence/v4.45.0-direct-mode-desktop-direct-answer.png) | 1440×900：切回纯对话，面对命令要求明确说明无工具可用，没有伪造输出。 |
+| [desktop-final](../evidence/v4.45.0-direct-mode-desktop-final.png) | 1440×900：随后改写请求直接完成；计划、工具零次与已记录费用分别可见。 |
+| [mobile-menu](../evidence/v4.45.0-direct-mode-mobile-menu.png) | 390×844：手机三选项菜单完整可读、触控可操作，无横向溢出。 |
+| [mobile-direct-answer](../evidence/v4.45.0-direct-mode-mobile-direct-answer.png) | 390×844：手机纯对话如实告诉用户不能执行命令。 |
+| [mobile-final](../evidence/v4.45.0-direct-mode-mobile-final.png) | 390×844：手机完成执行→纯对话→改写，无恢复卡、继续卡或幽灵草稿。 |
+| [stream-retraction-partial](../evidence/v4.45.0-stream-retraction-partial.png) | 1440×900：官方 DeepSeek 正在输出实际部分正文，停止按钮可用于键盘激活。 |
+| [stream-retraction-cancelled](../evidence/v4.45.0-stream-retraction-cancelled.png) | 1440×900：停止后只剩原用户消息与已停止本轮，半截正文不留、页脚诚实为零记录。 |
+| [stream-retraction-followup](../evidence/v4.45.0-stream-retraction-followup.png) | 1440×900：重载后的下一条普通纯对话消息得到正常唯一答复，取消轮仍无幽灵。 |
+
+## v4.44.0 等待时可看见本轮已发生什么：实时等待、调用与工具（历史）
 
 真实 Chrome159.0.8154.110 与代表模型 OpenCode Go DeepSeek-V4.1-Flash 在自有 QA Agent/会话经真实 Docker 运行。桌面第一回合要求三个 Bash 严格串行、每个等 5 秒：忙碌条旁先显示墙上等待，随后出现「1 次模型调用 · 1 项工具操作」并继续增长；回合结束精确页脚为 **25.6 秒 · 4 次模型调用 · `.06 credits`**（四次成功调用中三次记录费用 `.02`、一次为0，三轮工具全部成功）。手机打开同一会话已有页脚，再开始一个真实 Bash 回合：运行中看到秒表与调用/工具递增，结束后保留上一页脚并新增 **8.3 秒 · 2 次调用 · `.04 credits`**，会话累计 `.10`。两视口都核对实时条仅在忙碌显示、idle 后隐藏，屏幕上读数不减、不超过最终记录，无外层横溢及浏览器错误。
 

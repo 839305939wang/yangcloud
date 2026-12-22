@@ -1,31 +1,31 @@
 # 答复模式：先回答问题，或按目标多步执行
 
-> v4.38.0 Agent 默认答复模式基础（历史）· 2026-12-22 · **当前 v4.39.0 已加入每会话显式覆盖与继承规则，优先阅读[每会话答复方式](./per-session-response-mode.md)与 [ADR-0063](../decisions/0063-per-session-response-mode.md)** · [文档中心](../README.md) · [ADR-0062](../decisions/0062-response-modes.md) · [Agent API](../reference/api-agents.md) · [验收报告](../verification/acceptance-report.md) · [用户指南](../guide/user-guide.md)
+> v4.38.0 Agent 默认答复模式基础（历史快照；后有 v4.39.0 会话覆盖与 v4.45.0 纯对话）· 2026-12-22 · [文档中心](../README.md) · [ADR-0062](../decisions/0062-response-modes.md) · [验收报告](../verification/acceptance-report.md) · [用户指南](../guide/user-guide.md) · [文档中心](../README.md) · [ADR-0062](../decisions/0062-response-modes.md) · [Agent API](../reference/api-agents.md) · [验收报告](../verification/acceptance-report.md) · [用户指南](../guide/user-guide.md)
 
-> **v4.39.0 当前口径补充：** 本页保留 v4.38.0 的 Agent 默认、Runtime 提示、步骤上限与真实验收基础。该默认仍是新会话与 NULL 覆盖的继承来源；但有效模式现在优先取会话显式覆盖（ADR-0063），所以下文“只影响新会话、旧会话不能改”的说法仅描述 v4.38.0 的历史边界。v4.39.0 可在空闲会话中改接下来的有效模式而不改 Agent 或已完成回合，见[新架构](./per-session-response-mode.md)。
+> **最新口径（v4.45.0）：** 本页是 v4.38.0 的两种模式基础，保留其提示、计数和验收。v4.39.0 已加入会话显式覆盖，优先取有效覆盖、NULL 继承快照默认，见[每会话答复方式](./per-session-response-mode.md)。v4.45.0 再加入第三个值 **`direct`（纯对话）**：宿主不传任何工具定义，Runtime 清空工具、不提供 Skill 或 TodoWrite，只据当前对话/真实附件与已有知识回答，固定一个逻辑步骤并正常 `end_turn`；校验重试另计。因此下文“两种模式”“只传 consult/execute”“两张互斥卡”等均描述 v4.38.0 当时边界，不再是当前全集。现行三模式、流撤回与验收见[纯对话与流撤回](./direct-mode-and-stream-retraction.md)、[ADR-0069](../decisions/0069-direct-mode-and-stream-retraction.md)与 [v4.45.0 验收](../verification/acceptance-report.md)。
 
 ## 1. 问题与边界
 
 足球话题的知识咨询本来只需要一次直接回答，却可能被 Agent 当成工程项目：先建计划，再搜索、运行命令、写文件、核对，最后才说结论。工具在需要时很有价值，但“为了证明认真”而调用它们会增加等待、费用和理解负担；反过来，不能用提示词或全局关工具破坏真正的执行任务。v4.38.0 给每个 Agent 一个可保存的**答复姿态**，默认保留旧的执行行为。
 
-这不是新的推理模型、工具沙箱或独立 Router。两种模式共用同一个 Runtime、Model Gateway、六个可配执行工具、文件/技能、预算、账务和事件通道；差异只有提示词、该 turn 的模型步骤上限与是否提供 `TodoWrite`。咨询模式是行为引导和调用预算，**不是硬性禁工具、语义分类器或答案正确性保证**。
+这不是新的推理模型、工具沙箱或独立 Router。v4.38.0 的两种模式共用同一个 Runtime、Model Gateway、六个可配执行工具、文件/技能、预算、账务和事件通道；差异只有提示词、该 turn 的模型步骤上限与是否提供 `TodoWrite`。这里的咨询模式是行为引导和调用预算，**不是硬性禁工具、语义分类器或答案正确性保证**；v4.45.0 的纯对话才是独立于提示词的硬性无工具边界。
 
 ## 2. 一个可保存的 Agent 属性
 
 答复模式保存在既有 `agents.metadata.response_mode`：只有非数组对象上的字符串 **`consult`** 选择咨询答复；缺省、`execute`、其他值或畸形 metadata 都保持原来的 **`execute`**。字段是保留名，与 `template_id` 等无关元数据共存，v4.38.0 时该 Agent 默认不新增列/表/迁移或环境变量；v4.39.0 另加可空会话 response_mode 覆盖并按上文合成有效值。
 
 - 宿主 `server/src/agent-response-mode.ts` 导出 `responseModeFromMetadata(metadata: unknown)`；浏览器 `web/src/features/agent-editor/responseMode.ts` 有同规则的 `responseModeFromMetadata` 与 `metadataForResponseMode(metadata, mode)`。后者仅浅克隆对象并覆盖 `response_mode`，不清空模板来源等无关键。两处针对同一契约做纯函数测试。
-- 智能体编辑器第三节「答复模式」用两张互斥的 `aria-pressed` 按钮展示「执行任务」和「咨询答复」及说明；默认执行任务。表单指纹包含模式，未保存选择只在本页草稿；保存仍走原 Agent 更新接口，将 `metadata` 写入并生成新版本。恢复旧版本、复制当前配置会按既有 metadata 快照保留模式。
+- v4.38.0 当时的智能体编辑器第三节「答复模式」用两张互斥的 `aria-pressed` 按钮展示「执行任务」和「咨询答复」及说明；默认执行任务。v4.45.0 已扩展为三张互斥卡（增加「纯对话」）。表单指纹包含模式，未保存选择只在本页草稿；保存仍走原 Agent 更新接口，将 `metadata` 写入并生成新版本。恢复旧版本、复制当前配置会按既有 metadata 快照保留模式。
 - v4.38.0 时模式只是 Agent 默认，不是网页级开关，保存或恢复之后新建的会话取其快照；**已有 Agent 快照不因后续编辑改变，不在运行中热改写**。v4.39.0 起旧会话可经显式会话覆盖切换下个回合的有效模式（空覆盖仍继承快照），但没有批量迁移旧 Agent 默认，已完成回合不重写。
 
 ## 3. 咨询模式在一个 turn 中做什么
 
-v4.39.0 起宿主每回合合成 Agent 快照默认与会话显式覆盖（见新架构）；本页描述继承/Agent 默认本身的 Runtime 行为。宿主 `server/src/runner.ts` 从本 turn 的有效模式（v4.38 仅来自 Agent 快照）读取，`RuntimeInitOptions.responseMode` 仅传 `consult` 或 `execute`，容器 `sandbox/runtime/agent-runtime.mjs` 归一化后运行：
+v4.39.0 起宿主每回合合成 Agent 快照默认与会话显式覆盖（见新架构）；本页描述继承/Agent 默认本身的 Runtime 行为。宿主 `server/src/runner.ts` 从本 turn 的有效模式（v4.38 仅来自 Agent 快照）读取，`RuntimeInitOptions.responseMode` 当时仅传 `consult` 或 `execute`（v4.45.0 起可为 `direct`，见新页），容器 `sandbox/runtime/agent-runtime.mjs` 归一化后运行：
 
 1. **步骤少而完整。** 咨询 turn 的逻辑模型步骤上限为 `min(requestedMaxSteps, 5)`，最少 1；`YANGCLOUD_MAX_STEPS` 仍可设得更低，默认 12 在咨询时收为 5。这里的“步骤”包括最后自动无工具收尾。答复完整性校验失败的重试发生在同一步，最多两次且另计真实调用；因此**不承诺最多 5 次计费请求或 5 次工具调用**。宿主的取消、错误、预算和 output token 约束不变。
 2. **不要求工程式任务清单。** 咨询模式不向模型提供 `TodoWrite` 定义；执行模式仍在每轮固定附上它。浏览器没有新增待办/模式状态或旧计划清理逻辑。执行工具方面，咨询并没有暴力改掉 Agent 已保存的启用配置：Runtime 仍能使用该快照中启用的工具，工具定义没有改成白名单或只读；是否调用由模型在提示约束下判断。
 3. **先看已有信息是否够答。** 咨询系统提示要求回答当前问题而非另起工程，已有知识足够就不做表演性验证；只有确有必要的高价值核验才调用工具，合并调用、不重复查同一来源、不擅自建模/模拟、不整站爬取或写无关文件。它要求说明缺口、不编造缺失数据或概率，不要把工具调用排在正文前代替可读结论。执行模式的提示、TodoWrite 和默认 12 步保持不变。
-4. **仍以可读答复收尾。** v4.37.0 的增量内容闸门、完整正文校验、有限纠偏重试和诚实失败仍适用于两种模式。`model_retract` 撤回可疑草稿、只有成功结果才成为 `agent.message` 的规则没有分叉。两种模式的调用元数据继续写既有 span 与 usage ledger；不新增价格、免费额度或“咨询不计费”。
+4. **仍以可读答复收尾。** v4.37.0 的增量内容闸门、完整正文校验、有限纠偏重试和诚实失败继续适用；v4.45.0 起也适用于纯对话，并把通用供应商流中途失败的未提交草稿一并撤回。`model_retract`、只有成功结果才成为 `agent.message` 的规则没有分叉。各模式的调用元数据继续写既有 span 与 usage ledger；不新增价格、免费额度或“咨询不计费”。
 
 ## 4. 真实模型的两面验收
 

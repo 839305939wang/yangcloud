@@ -1,6 +1,8 @@
 # 答复完整性与恢复：从模型正文到可读答案
 
-当前版本 **v4.37.0** · 2026-12-22 · 返回[文档中心](../README.md) · [ADR-0061](../decisions/0061-answer-integrity.md) · [验收报告](../verification/acceptance-report.md)
+版本基线 **v4.37.0（历史）** · 2026-12-22 · 返回[文档中心](../README.md) · [ADR-0061](../decisions/0061-answer-integrity.md) · [验收报告](../verification/acceptance-report.md)
+
+> **后续演进（v4.45.0）：** 本页保留 v4.37.0 的正文完整性、校验重试、失败计费与恢复基础。v4.45.0 新增纯对话 `direct`（不向模型提供任何工具，仍用同一正文校验），并补齐供应商在流中途失败的统一撤回：Runtime 在发 `model_failed` 前发 `model_retract`，宿主在失败、取消和退出边界清掉未提交的消息/思考草稿，浏览器在回合状态边界清掉残留增量。现行机制与实测见[纯对话与流撤回](./direct-mode-and-stream-retraction.md)与 [ADR-0069](../decisions/0069-direct-mode-and-stream-retraction.md)。
 
 本页描述 v4.37.0 如何避免把模型私有工具协议当作最终答复，以及如何在不修改历史的前提下向用户呈现需要继续整理的状态。它不是模型质量、事实正确性或安全审核的保证。
 

@@ -1,4 +1,4 @@
-# 沙箱中心化 Agent Runtime（v4.0.0 当前口径：容器运行时、Environment、恢复、准入、图片输入与控制台终端；v4 为独立品牌发布，不改运行时）
+# 沙箱中心化 Agent Runtime（v4.0.0 起的运行时基线：容器运行时、Environment、恢复、准入、图片输入与控制台终端；v4 为独立品牌发布，不改运行时。最新功能与限制见[验收报告](../verification/acceptance-report.md)）
 
 > **v4.8.0 生命周期扩展**：空闲容器回收、按需透明复活、保留宿主投影/named 卷与服务端状态以[沙箱生命周期](./sandbox-lifecycle.md)与 [ADR-0032](../decisions/0032-sandbox-recycle-revive.md)为准；下面的 Runtime、Environment、同步权威、恢复与终端协议仍是基础，不在本页重写。
 

@@ -1,7 +1,9 @@
 
-# 验收报告：v4.44.0 本轮运行实时进度 + 更早历史记录
+# 验收报告：v4.45.0 纯对话硬边界与流式草稿撤回 + 更早历史记录
 
-> **最新事实：2026-12-22（Asia/Shanghai）· YangCloud v4.44.0** · [文档中心](../README.md) · [ADR-0068](../decisions/0068-live-turn-progress.md) · [实时进度架构](../architecture/live-turn-progress.md) · [脱敏实测 JSON](../evidence/v4.44.0-live-progress-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.44.0：忙碌或重调度时，工具栏在本轮首次 running 后显示每秒更新的实际等待、已记录的模型调用结束次数与已开始的工具数；idle 后实时条消失，仍用 v4.43 的结束页脚说明实际用时、调用与模型费用。v4.43.0 及更早记录作为历史保留，最新现状以本顶部与文档中心为准。
+> **最新事实：2026-12-22（Asia/Shanghai）· YangCloud v4.45.0** · [文档中心](../README.md) · [ADR-0069](../decisions/0069-direct-mode-and-stream-retraction.md) · [纯对话与流式撤回架构](../architecture/direct-mode-and-stream-retraction.md) · [脱敏实测 JSON](../evidence/v4.45.0-direct-mode-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.45.0：Agent 默认与会话答复方式新增第三种 **纯对话 `direct`**，宿主和 Runtime 不提供任何工具、Skill 或 TodoWrite，模型只据当前对话、真实附件、已有结果与知识回答，以单个逻辑步骤正常 `end_turn`；执行任务／咨询答复保留旧语义。另修复模型流出错后未提交的半段正文残留成幽灵气泡：Runtime 在失败前发 `model_retract`，宿主清标记并转瞬时 `content_retract`，浏览器在轮次边界清空瞬态流。真实官方 DeepSeek 在可见13字符部分正文后由键盘激活停止按钮，无残留、重载不复活；代表 Flash 两视口真实运行三模式。全量 **332项/179模块/Vite1943**，Chrome159 **100/100**，15个 axe 状态 violations空但仍有 contrast incomplete，不当通过。无新路由、表、ENV、依赖或后台任务；详细实测与限制见 §0。
+
+> **历史事实（v4.44.0）：2026-12-22（Asia/Shanghai）· YangCloud v4.44.0** · [文档中心](../README.md) · [ADR-0068](../decisions/0068-live-turn-progress.md) · [实时进度架构](../architecture/live-turn-progress.md) · [脱敏实测 JSON](../evidence/v4.44.0-live-progress-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.44.0：忙碌或重调度时，工具栏在本轮首次 running 后显示每秒更新的实际等待、已记录的模型调用结束次数与已开始的工具数；idle 后实时条消失，仍用 v4.43 的结束页脚说明实际用时、调用与模型费用。v4.43.0 及更早记录作为历史保留，最新现状以本顶部与文档中心为准。
 
 > 历史事实（v4.43.0）：2026-12-22（Asia/Shanghai）· YangCloud v4.43.0 · [文档中心](../README.md) · [ADR-0067](../decisions/0067-turn-metrics.md) · [每轮指标架构](../architecture/turn-metrics.md) · [脱敏实测 JSON](../evidence/v4.43.0-turn-metrics-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。当时新增：每个回合结束后可见实际用时、已记录的模型调用次数与已记录的模型费用；历史事件读取补齐已持久化的处理时间，刷新后仍能重建。v4.42.0 及更早记录作为历史保留，最新现状以本页顶部与文档中心为准。
 
@@ -9,7 +11,23 @@
 
 > 历史事实（v4.35.0）：2026-12-22（Asia/Shanghai）· YangCloud **v4.35.0** · [文档中心](../README.md) · [ADR-0059](../decisions/0059-bounded-closing-answer.md) · [收尾架构](../architecture/bounded-closing-answer.md) · [证据 JSON](../evidence/v4.35.0-bounded-closing-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.35.0 步数上限前无工具收尾；v4.34.0 TodoWrite 及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.44.0 本轮运行实时进度：等待时看见已经发生的时间、模型调用和工具（当前）
+## 0. v4.45.0 纯对话硬边界与流式草稿撤回：不再靠提示假装没有工具，也不留下未提交的半截答复（当前）
+
+**来自真实使用的摩擦。** 前两版的咨询答复与每会话方式仍允许模型调用已启用工具；它适用于“先回答、必要时核验”，却不是纯问答的硬边界。真实长会话曾为了核验图片继续消耗多个工具步骤，曾在重调度后仍有失败尝试，也曾在输出长度边界后经继续再次进入同样的开销。另一个独立的真实 Chrome 实测暴露：某次上游流已经显示了部分正文才失败重试，规范答案只有一条，但界面还多出一个幽灵草稿，刷新才消失。v4.45.0 分别处理这两个具体问题，不把它们包装为模型更聪明、答案必然正确或取消不必付费。
+
+**第三种方式是能力边界。** `AgentResponseMode` 为 `execute | consult | direct`；Agent 保存 `metadata.response_mode="direct"` 作为新会话默认，既有可空 `sessions.response_mode` 保存每会话覆盖，显式值优先、NULL 继承；创建与既有 `POST /sessions/:id` 接受第三值，非法值仍 400 `invalid_response_mode`，忙碌仍409 `session_busy`。宿主 `runner` 在 direct 下不生成任何工具定义，不附 TodoWrite／Skill，Runtime 再强制清空工具表、跳过 Skill，固定一个逻辑步骤并用不带 `tools` 的请求；模型擅自输出工具调用结构会被丢弃、不执行、不落文件。系统提示明确不能读文件、联网、执行命令或声称已执行，只能据本次真实对话／附件／已有结果与知识；缺信息如实说，建议用户改选其他模式。`direct` 正常结束 `end_turn`，不因步骤上限显示 `max_turns` 或继续邀请；仍受答复完整性校验，最多两次同一步重试，属于额外真实调用，带 usage 照常记账并受既有软预算约束。执行／咨询的工具、步骤、Todo 与软引导语义未变；工具开关、Skill 绑定和其他元数据保留，改回模式才可用。无新路由、表/列、ENV、依赖、模型或后台调度。
+
+**未提交草稿必须能被撤回。** Runtime 通用流错误在发出 `model_failed` 前发出 `model_retract(reason="model_request_failed")`；宿主 Runner 的 `retractUncommittedDrafts` 清掉消息／思考已开始标记、按实际事件发 `content_retract`，并在 `model_retract`、`model_failed` 与外层 `finally` 收敛，因此失败、取消和中止都不会留下自己曾显示的临时草稿。浏览器既按 `event_id` 删除瞬时增量，也在 running／rescheduled／idle／terminated／error／新用户消息等轮次边界清空瞬态流。规范 `agent.message`、工具、账本与历史从未被幽灵污染；没有新 SSE 事件名或持久事件类型。官方 DeepSeek Flash 真实形成可见部分正文后，用户用原生键盘激活聚焦的“停止本轮”；最终 `idle/cancelled`、规范无助手消息或错误、当前气泡为空、重载不复活、下一条纯对话只留一条「后续正常。」。该轮在 `model_request_end` 前结束，页脚如实为 **0 次模型调用 · 0.00 credits**；外部提供方是否收费不由平台账本保证。
+
+**模式与文案可操作。** 智能体编辑器第三节三张互斥卡（执行任务／咨询答复／纯对话），保存后版本递增、保留无关元数据与本轮配置，旧会话不回溯。会话「本会话答复方式」共享 Select 三选项；direct 说明不提供工具、仅据对话/附件/已有知识、最多一个模型步骤（校验重试另计），继续显示只影响本会话后续回合且不修改 Agent；保存中／忙碌禁用、错误内联、失焦恢复与手机44px沿用旧测。系统提示、历史标题与按钮不言过其实：没有任何正式测试或提示证明每次模型都会遵循事实，工具能力的硬边界独立于生成质量。
+
+**最终实测。** 自有 QA Agent／会话，不写真实用户会话；Chrome159.0.8154.110 桌面1440×900、手机390×844与真实 Docker。编辑保存 **14/14**，三模式桌面 **36/36**、手机 **36/36**，官方 DeepSeek Flash 流式中止及后续 **14/14**，合计 **100/100**。代表 OpenCode Go DeepSeek-V4.1-Flash 在桌面执行轮 `.03+.02=.05 credits`、direct `.01`、改写 `0`，会话累计 `.06`；手机 `.02+0+.01+0=.03`。执行真实 Bash `printf V445_EXEC_OK` 读到无换行的 `V445_EXEC_OK`；direct 面对命令要求产生零工具／零结果，如实说无法执行；面对改写直接给出改写句。编辑器保存保留 `metadata.preserved_note="keep me"` 与其他工具开关，旧会话不热改。原诊断用的内部失败截图不归档，正式证据只取修复后构建。最后全量 `pnpm verify` exit0：**332 项**（上版328；真实 Runtime 23→25、新增瞬态流清理2）、**179 TS/TSX 模块／179 节点／0 环／0 层违规**、Vite **1943 modules**，JS 1,054.44kB/gzip313.30、CSS302.00kB/gzip58.69，仅既有大 chunk 警告。代表实现与受限边界见[ADR-0069](../decisions/0069-direct-mode-and-stream-retraction.md)、[架构](../architecture/direct-mode-and-stream-retraction.md)。
+
+**证据与可访问性。** 归档 **12 张 PNG + 1 份脱敏 JSON**（`docs/evidence/v4.45.0-direct-mode-live.json`，含编辑器选项/保存、两视口菜单与答复、真实 execution、取消前可见部分正文／停止后／后续，以及检查、用量、axe、限制）。全目录累计原始 **472 = 329 PNG + 52 JPEG + 91 JSON**，另 README 共473。15 个 axe 状态 `violations=[]`，但都存在 serious `color-contrast` incomplete：编辑器6/7；桌面3/6/16/22/23；手机2/3/15/10/20；取消6/12/23节点。**不当通过，也不声称 WCAG 合规**；未用真实读屏器或实体手机，未对全部模型重测。最终 `pnpm docs:check`：169 个 Markdown（docs 下 168）、5698 条相对链接、168 篇 docs 可达、13 个图、342 张 PNG、0 围栏错误、0 密钥命中、0 错误。。
+
+**边界。** 纯对话的硬边界只是不给出／不执行工具，不是通用内容安全、事实正确性、情绪适配或收费承诺；模型仍可能幻觉或声称本来没有发生的事。旧会话、历史答复与旧模型快照不改写；没有自动意图分类、自动切模式、跨会话状态或新调度。流撤回关闭已复现的幽灵路径，不保证所有提供方流行为，不保证取消后外部账单不产生，也不把 at-least-once 重试变成 exactly-once。两条实测来源不同：官方 DeepSeek 代表直接式中止，OpenCode Go Flash 代表三模式；不外推到全部模型或部署。生产服务持续单机自托管，不是 HA、VM 强隔离或多租户安全审计。
+
+## 0. v4.44.0 本轮运行实时进度：等待时看见已经发生的时间、模型调用和工具（历史）
 
 **来自真实使用的摩擦。** v4.43.0 的页脚只在回合结束后说明这次用了多久、调用几次和模型费用。真实长回合可能等待几十秒，期间仍只有静态的「智能体正在工作，请稍候…」或重试提示，用户不知道已经等了多久、模型是否已经调用工具、是否还在推进。一个只在结束时出现的统计，解决不了解等待中的不确定。
 

@@ -18,6 +18,14 @@ export const SUGGESTIONS = [
 
 export type StreamEntry = { type: string; text: string };
 export type EventsPage = { data: ApiEvent[]; has_more?: boolean };
+// A durable lifecycle boundary means no older transient draft can still be live. Canonical
+// agent.message / agent.thinking events normally clear by id; this is the fallback for a missed
+// retract frame (for example a provider failing after partial text, then retrying).
+const STREAM_BOUNDARY_EVENTS = new Set(['session.status_running', 'session.status_rescheduled', 'session.status_idle', 'session.status_terminated', 'session.error', 'user.message']);
+export function dropTransientStreams(streams: Record<string, StreamEntry>, eventType: string): Record<string, StreamEntry> {
+  if (!STREAM_BOUNDARY_EVENTS.has(eventType) || Object.keys(streams).length === 0) return streams;
+  return {};
+}
 
 export function mergeEvents(prev: ApiEvent[], incoming: ApiEvent[]): ApiEvent[] {
   const seen = new Set(prev.map(e => e.id));

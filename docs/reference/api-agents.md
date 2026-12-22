@@ -469,7 +469,9 @@ curl -s -X POST -H "Authorization: Bearer $API_KEY" -H 'Content-Type: applicatio
   -d '{"name":"策略研究副本"}' "$BASE/api/v1/cloud/agents/$AGENT_ID/duplicate"
 ```
 
-### 7.9 Agent 答复模式：既有 `metadata.response_mode`（v4.38.0）
+### 7.9 Agent 答复模式：既有 `metadata.response_mode`（v4.38.0 基础；历史口径）
+
+> **当前口径（v4.45.0）：** 本节保留 v4.38.0 的两种默认模式与真实验收，后面两段“两张互斥卡／只认 consult”是该版本的历史边界。现在 Agent 默认与 Session 有效 `response_mode` 支持第三个值 **`direct`（纯对话）**：宿主和 Runtime 不提供任何工具、Skill 或 TodoWrite，只根据当前对话、真实附件与已有知识回答，一个逻辑步骤并正常 `end_turn`。Agent 编辑器已是三张互斥卡。Session 还可显式覆盖 `execute｜consult｜direct` 或清除覆盖继承 Agent 快照，规则见同目录的 [Session API](./api-sessions.md)；新增模式与草稿撤回见[纯对话与流撤回架构](../architecture/direct-mode-and-stream-retraction.md)与 [ADR-0069](../decisions/0069-direct-mode-and-stream-retraction.md)。
 
 本版没有新增名为 `response_mode` 的顶层字段、专用子资源或配置端点；模式保存在已有任意对象 `metadata` 的一个可选键内。创建、更新、读取、版本快照/恢复与复制均无需换接口，且仍保留其他 metadata 键（如模板来源）。`metadata` 整体仍须是对象；模式值本身不会在保存时拒绝未知字符串，运行时只认精确的 `"consult"`。
 

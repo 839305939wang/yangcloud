@@ -1,12 +1,12 @@
 # 每会话答复方式：继承默认，显式覆盖接下来的回合
 
-> 当前产品 **v4.39.0** · 2026-12-22 · [文档中心](../README.md) · [ADR-0063](../decisions/0063-per-session-response-mode.md) · [答复模式基础](./response-modes.md) · [Sessions API](../reference/api-sessions.md) · [验收报告](../verification/acceptance-report.md) · [用户指南](../guide/user-guide.md)
+> 功能基线 **v4.39.0**（引入于该版本；最新产品为 **v4.45.0**，新增纯对话模式见[纯对话与流撤回](./direct-mode-and-stream-retraction.md)，当前验收见[验收报告](../verification/acceptance-report.md)）· 2026-12-22 · [文档中心](../README.md) · [ADR-0063](../decisions/0063-per-session-response-mode.md) · [答复模式基础](./response-modes.md) · [Sessions API](../reference/api-sessions.md) · [验收报告](../verification/acceptance-report.md) · [用户指南](../guide/user-guide.md)
 
 ## 1. 为什么在会话上再放一个选择
 
 v4.38.0 给 Agent 保存默认答复姿态：执行任务可调用工具推进多步工作；咨询答复先回答当前问题，只在确有价值时核验、不给 TodoWrite、逻辑步骤最多 5 个。但 Agent 默认只影响新会话。同一个持续对话常常先要一个简短判断，接着要真的运行命令或修改文件，再回来问下一个问题。为了切换而另建 Agent 或会话会丢失已有上下文，也会诱导模型重复已经做完的工作。
 
-v4.39.0 在既有会话上加一个**可持久化的显式覆盖**。它不另起运行时、不增加第三种模式、不做意图识别。用户可在空闲时切换「本会话答复方式」，后续回合按新选择运行；Agent 的定义、版本与其它会话保持不变。默认仍然是继承，因此已有客户端与历史会话不需要改变。
+v4.39.0 在既有会话上加一个**可持久化的显式覆盖**。它不另起运行时、当时不增加第三种模式、不做意图识别（v4.45.0 已另加第三个值 `direct` 纯对话；本页保留 v4.39 的继承/覆盖规则，对三种值仍适用）。用户可在空闲时切换「本会话答复方式」，后续回合按新选择运行；Agent 的定义、版本与其它会话保持不变。默认仍然是继承，因此已有客户端与历史会话不需要改变。
 
 ## 2. 数据、优先级与继承
 

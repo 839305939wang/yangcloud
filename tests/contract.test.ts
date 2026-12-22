@@ -511,6 +511,8 @@ test('per-session response modes inherit Agent defaults and validate overrides',
   expectStatus(r, 200, 'create inheriting session'); const inherited = r.body; eq(inherited.response_mode, 'consult', 'new session inherits Agent consult default'); eq(storedMode(), null, 'no override row stores NULL');
   r = await req('/api/v1/cloud/sessions', { method: 'POST', body: { agent: consultAgent.id, environment_id: env.id, title: '显式执行覆盖', response_mode: 'execute' } });
   expectStatus(r, 200, 'create session with explicit execute override'); const executeOverride = r.body; eq(executeOverride.response_mode, 'execute', 'explicit execute overrides consult Agent');
+  r = await req('/api/v1/cloud/sessions', { method: 'POST', body: { agent: consultAgent.id, environment_id: env.id, title: '显式纯对话覆盖', response_mode: 'direct' } });
+  expectStatus(r, 200, 'create session with explicit direct override'); const directOverride = r.body; eq(directOverride.response_mode, 'direct', 'explicit direct is accepted at creation');
   r = await req('/api/v1/cloud/sessions', { method: 'POST', body: { agent: consultAgent.id, environment_id: env.id, response_mode: 'Consult' } });
   expectError(r, 400, 'invalid_request_error', 'reject invalid create mode'); eq(r.body.error.code, 'invalid_response_mode', 'invalid create mode code');
   r = await req('/api/v1/cloud/sessions/' + inherited.id, { method: 'POST', body: { response_mode: 'execute', title: '咨询默认会话' } });
@@ -527,6 +529,10 @@ test('per-session response modes inherit Agent defaults and validate overrides',
   eq((await req('/api/v1/cloud/sessions/' + inherited.id)).body.response_mode, 'consult', 'busy rejection makes no mode change'); eq(storedMode(), null, 'busy rejection leaves override untouched');
   r = await req('/api/v1/cloud/sessions/' + executeOverride.id, { method: 'POST', body: { response_mode: 'consult' } }); expectStatus(r, 200, 'explicit override to consult'); eq(r.body.response_mode, 'consult', 'session can also opt into consult');
   r = await req('/api/v1/cloud/sessions/' + executeOverride.id, { method: 'POST', body: { response_mode: null } }); expectStatus(r, 200, 'reset to Agent consult'); eq(r.body.response_mode, 'consult', 'clearing explicit execute returns to Agent consult default');
+  r = await req('/api/v1/cloud/sessions/' + inherited.id, { method: 'POST', body: { response_mode: 'direct' } }); expectStatus(r, 200, 'switch session into strict no-tool mode'); eq(r.body.response_mode, 'direct', 'direct mode updates effective session'); eq((await req('/api/v1/cloud/sessions/' + inherited.id)).body.response_mode, 'direct', 'direct mode persists through reload');
+  r = await req('/api/v1/cloud/sessions/' + inherited.id + '/events?types=session.updated&limit=100'); expectStatus(r, 200, 'direct update event list'); const directUpdate = r.body.data.filter((ev: any) => ev.type === 'session.updated').at(-1); eq(directUpdate.response_mode, 'direct', 'session.updated describes direct effective mode');
+  r = await req('/api/v1/cloud/sessions/' + inherited.id, { method: 'POST', body: { response_mode: 'Direct' } }); expectError(r, 400, 'invalid_request_error', 'reject incorrectly cased direct mode'); eq((await req('/api/v1/cloud/sessions/' + inherited.id)).body.response_mode, 'direct', 'rejected casing leaves the effective style intact');
+  r = await req('/api/v1/cloud/sessions/' + inherited.id, { method: 'POST', body: { response_mode: null } }); expectStatus(r, 200, 'clear direct override to inherit again'); eq(r.body.response_mode, 'consult', 'clearing direct returns to Agent consult default');
   r = await req('/api/v1/cloud/agents/' + consultAgent.id); expectStatus(r, 200, 'reload Agent after session overrides'); eq(r.body.metadata.response_mode, 'consult', 'session override never rewrites Agent default'); eq(r.body.metadata.preserved, true, 'unrelated Agent metadata preserved');
 });
 

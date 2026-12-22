@@ -297,9 +297,10 @@ async function runTurn(turn: any): Promise<void> {
   const boundSkills = boundSkillsFromSnapshot(session.workspace_id, agent);
   // The operator may override only between turns. Every execution (including recovery) resolves the same snapshot + session pair.
   const responseMode = effectiveResponseMode(typeof agent.metadata === 'string' ? parseJson(agent.metadata, {}) : agent.metadata, session.response_mode);
-  const defs: ToolDefinition[] = TOOL_DEFINITIONS.filter(d => enabledToolNames(agent).includes(d.name));
-  if (responseMode !== 'consult') defs.push(PLAN_TOOL_DEFINITION);
-  if (boundSkills.length) defs.push(SKILL_TOOL_DEFINITION);
+  // Direct is a hard no-tool posture: neither Agent tools, planning nor bound skills are advertised.
+  const defs: ToolDefinition[] = responseMode === 'direct' ? [] : TOOL_DEFINITIONS.filter(d => enabledToolNames(agent).includes(d.name));
+  if (responseMode === 'execute') defs.push(PLAN_TOOL_DEFINITION);
+  if (responseMode !== 'direct' && boundSkills.length) defs.push(SKILL_TOOL_DEFINITION);
   const envRow = get<any>('SELECT timeout_s, network FROM environments WHERE id = ? AND workspace_id = ?', session.environment_id, session.workspace_id);
   const timeoutMs = Math.max(20000, Math.min(300000, Number(envRow?.timeout_s || 120) * 1000));
   let stop: RuntimeStopReason = 'end_turn'; let failure = ''; let capabilityToken: string | null = null;
@@ -320,6 +321,14 @@ async function runTurn(turn: any): Promise<void> {
       const maxSteps = Number.isFinite(MAX_STEPS) && MAX_STEPS > 0 ? Math.floor(MAX_STEPS) : 12;
       let msgId = ''; let thinkId = ''; let messageStarted = false; let reasoningStarted = false;
       let requestStartId = ''; let requestStartedAt = 0;
+      // Only published events are answers. Any transient draft from an attempt that did not commit
+      // (provider failure, cancellation, malformed reply) must disappear from every open stream.
+      const retractUncommittedDrafts = (): void => {
+        // A cancelled stream still has an open console connection: retract its draft too.
+        if (messageStarted) sendContentRetract(session.id, msgId);
+        if (reasoningStarted) sendContentRetract(session.id, thinkId);
+        messageStarted = false; reasoningStarted = false;
+      };
       const completedSteps = completedStepsForTurn(session.id, turn.id);
       const pendingTools = new Map<string, { eventId: string; name: string }>();
       const archTools = new Map<string, { handle: ArchitectureHandle; tool: string }>();
@@ -328,7 +337,9 @@ async function runTurn(turn: any): Promise<void> {
         requestStartId = appendEvent(session.id, 'span.model_request_start', {}, { turnId: turn.id }).event.id;
         requestStartedAt = Date.now();
       };
-      const outcome: RuntimeOutcome = await runSandboxRuntime({
+      let outcome: RuntimeOutcome;
+      try {
+      outcome = await runSandboxRuntime({
         sessionId: session.id, workspaceId: session.workspace_id, turnId: turn.id, boundSkills, basePrompt: String(agent.system_prompt || agent.system || '你是一名云端 AI 工程师。'),
         responseMode,
         modelKey: info.model_key, memories: memoryLines(session), history: loadChat(session.id, session.workspace_id), tools: defs, maxSteps, timeoutMs,
@@ -352,7 +363,7 @@ async function runTurn(turn: any): Promise<void> {
           }
           if (kind === 'model_retract') {
             // Only uncommitted streamed text is cleared. No event or message row existed for it.
-            if (!ac.signal.aborted) sendContentRetract(session.id, msgId);
+            retractUncommittedDrafts();
             return;
           }
           const applyEvent = (): void => {
@@ -360,10 +371,14 @@ async function runTurn(turn: any): Promise<void> {
           else if (kind === 'model_result') {
             const res: any = ev.result || {};
             const credits = recordModelUsage(session, turn.id, info, { model: res.model, request_id: res.request_id, usage: res.usage || {} }, requestStartedAt || Date.now());
-            if (res.reasoning) appendEvent(session.id, 'agent.thinking', {}, { id: thinkId, turnId: turn.id });
+            if (res.reasoning) {
+              appendEvent(session.id, 'agent.thinking', {}, { id: thinkId, turnId: turn.id });
+              reasoningStarted = false;
+            }
             if (res.content !== null && res.content !== undefined && res.content !== '') {
               if (!messageStarted) { sendEventStart(session.id, msgId, 'agent.message'); messageStarted = true; }
               appendEvent(session.id, 'agent.message', { content: [{ type: 'text', text: String(res.content) }] }, { id: msgId, turnId: turn.id });
+              messageStarted = false;
             }
             appendEvent(session.id, 'span.model_request_end', { model_request_start_id: requestStartId, is_error: false, model_usage: { credits } }, { turnId: turn.id });
             requestStartId = '';
@@ -413,8 +428,13 @@ async function runTurn(turn: any): Promise<void> {
           };
           if (['model_start', 'model_result', 'model_failed', 'environment_error', 'reschedule', 'resume', 'tool_use', 'tool_result'].includes(kind)) tx(applyEvent);
           else applyEvent();
+          if (kind === 'model_failed') retractUncommittedDrafts();
         },
       });
+      } finally {
+        // Also covers an abort or host-side exception before the Runtime could send model_retract.
+        retractUncommittedDrafts();
+      }
       stop = outcome.stop_reason;
       if (outcome.assets_cache_hit !== undefined) console.log('[runtime] session=' + session.id + ' turn=' + turn.id + ' resumed_steps=' + completedSteps + ' assets=' + (outcome.assets_cache_hit ? 'reused' : 'installed') + ' assets_install_ms=' + outcome.assets_install_ms + ' duration_ms=' + outcome.duration_ms + ' stop=' + outcome.stop_reason);
       if (outcome.failure) {

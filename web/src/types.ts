@@ -53,7 +53,7 @@ export type Session = {
   id: string; type: string; title: string; status: 'idle' | 'running' | 'rescheduling' | 'terminated' | string;
   agent: any; environment_id: string | null; memory_store_id?: string | null; metadata?: any; resources?: any[];
   /** Effective posture for the next turn: per-session override or the Agent snapshot default. */
-  response_mode: 'execute' | 'consult';
+  response_mode: 'execute' | 'consult' | 'direct';
   stats: { active_seconds: number; duration_seconds: number }; usage: SessionUsage;
   stop_reason?: any; budget?: { type: 'limit'; max_credit_cost: string | number } | null;
   archived_at: string | null; created_at: string; updated_at: string; last_message_at?: string | null;

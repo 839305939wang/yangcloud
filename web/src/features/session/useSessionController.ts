@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { cloudApi, errorMessage } from '../../api';
 import { useApp } from '../../store';
 import type { ApiEvent, Session } from '../../types';
-import { EVENT_TYPES, eventsToText, mergeEvents, textOf, type EventsPage, type StreamEntry } from './sessionModel';
+import { EVENT_TYPES, dropTransientStreams, eventsToText, mergeEvents, textOf, type EventsPage, type StreamEntry } from './sessionModel';
 import { findTodoPlan } from './todoPlan';
 import { findContinuationOffer } from './continuationModel';
 import { findAnswerRecovery, isLeakedToolProtocol } from './finalAnswer';
@@ -140,6 +140,7 @@ export function useSessionController(id: string, starterPrompt: string) {
       if (type === 'agent.message' || type === 'agent.thinking') {
         setStreams(prev => { if (!prev[data.id]) return prev; const next = { ...prev }; delete next[data.id]; return next; });
       }
+      else setStreams(prev => dropTransientStreams(prev, type));
       setEvents(prev => prev.some(x => x.id === data.id) ? prev : [...prev, data as ApiEvent]);
       if (type === 'session.status_running') setSession(s => s ? { ...s, status: 'running' } : s);
       if (type === 'session.status_rescheduled') setSession(s => s ? { ...s, status: 'rescheduling' } : s);
@@ -149,7 +150,7 @@ export function useSessionController(id: string, starterPrompt: string) {
         if (!s) return s;
         const next = { ...s };
         if (typeof data.title === 'string') next.title = data.title;
-        if (data.response_mode === 'execute' || data.response_mode === 'consult') next.response_mode = data.response_mode;
+        if (data.response_mode === 'execute' || data.response_mode === 'consult' || data.response_mode === 'direct') next.response_mode = data.response_mode;
         return next;
       });
       if (type.startsWith('session.') || type === 'agent.tool_use') void refreshQuiet();
@@ -400,7 +401,7 @@ export function useSessionController(id: string, starterPrompt: string) {
     try {
       const updated = await cloudApi<Session>('/sessions/' + id, { method: 'POST', body: { response_mode: mode } });
       setSession(updated);
-      toast(mode === 'consult' ? '本会话已切换为咨询答复' : '本会话已切换为执行任务');
+      toast(mode === 'consult' ? '本会话已切换为咨询答复' : mode === 'direct' ? '本会话已切换为纯对话' : '本会话已切换为执行任务');
     } catch (e) { setModeError(errorMessage(e)); }
     finally { modeSavingRef.current = false; setModeSaving(false); }
   };

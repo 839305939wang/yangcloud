@@ -11,7 +11,7 @@ import { hasActiveTerminal } from '../../terminal-service.ts';
 import { isWorkspaceDownloadWithinLimit, workspaceDownloadContentDisposition, WORKSPACE_DOWNLOAD_MAX_BYTES } from '../../workspace-download.ts';
 import { WORKSPACE_UPLOAD_MAX_BYTES, isWorkspaceUploadWithinLimit, uploadWorkspaceFile } from '../../workspace-upload.ts';
 import { moveWorkspaceFile } from '../../workspace-move.ts';
-import { FILE_HISTORY_MAX_BYTES, FILE_HISTORY_MAX_ENTRIES, FILE_HISTORY_MAX_FILE_BYTES, countWorkspaceFileHistory, listWorkspaceFileHistory, deleteWorkspaceFileHistory, clearWorkspaceFileHistory } from '../../workspace-file-history.ts';
+import { FILE_HISTORY_MAX_BYTES, FILE_HISTORY_MAX_ENTRIES, FILE_HISTORY_MAX_FILE_BYTES, countWorkspaceFileHistory, listWorkspaceFileHistory, deleteWorkspaceFileHistory, clearWorkspaceFileHistory, readWorkspaceFileHistory, readWorkspaceFileHistoryPreview } from '../../workspace-file-history.ts';
 import { restoreWorkspaceFileHistory } from '../../workspace-file-recovery.ts';
 import { createWorkspaceArchive, scanWorkspaceArchive, workspaceArchiveContentDisposition, WORKSPACE_ARCHIVE_MAX_ENTRIES, WORKSPACE_ARCHIVE_MAX_TOTAL_BYTES } from '../../workspace-archive.ts';
 import { searchWorkspaceContents } from '../../workspace-content-search.ts';
@@ -61,6 +61,25 @@ router.get('/files/history', (req, res) => {
   const sid = qs(req, 'session_id'); if (!sid) throw err(400, '缺少 session_id。'); findSession(sid);
   const p = consolePaging(req, 20, 100); const total = countWorkspaceFileHistory(sid);
   res.json({ data: listWorkspaceFileHistory(sid, p.offset, p.limit), pagination: pageInfo(total, p.page, p.pageSize), retention: { max_entries: FILE_HISTORY_MAX_ENTRIES, max_bytes: FILE_HISTORY_MAX_BYTES, max_file_bytes: FILE_HISTORY_MAX_FILE_BYTES } });
+});
+// Inspecting a stored snapshot is safe while the live workspace is busy and never calls the restore path.
+router.get('/files/history/:history_id/preview', (req, res) => {
+  const sid = qs(req, 'session_id'); if (!sid) throw err(400, '缺少 session_id。'); findSession(sid);
+  res.json(readWorkspaceFileHistoryPreview(sid, req.params.history_id));
+});
+router.get('/files/history/:history_id/download', (req, res) => {
+  const sid = qs(req, 'session_id'); if (!sid) throw err(400, '缺少 session_id。'); findSession(sid);
+  // Verify the complete stored snapshot before sending any download headers or bytes.
+  const { entry, content } = readWorkspaceFileHistory(sid, req.params.history_id);
+  res.status(200);
+  res.setHeader('Content-Type', 'application/octet-stream');
+  res.setHeader('Content-Length', String(content.length));
+  res.setHeader('Content-Disposition', workspaceDownloadContentDisposition(entry.path));
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-YangCloud-History-Id', entry.id);
+  res.setHeader('X-YangCloud-History-Sha256', entry.sha256);
+  res.end(content);
 });
 router.post('/files/history/restore', (req, res) => {
   const b = B(req); if (typeof b.session_id !== 'string' || !b.session_id || typeof b.history_id !== 'string' || !b.history_id) throw err(400, '缺少 session_id 或 history_id。');

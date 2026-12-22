@@ -1,6 +1,7 @@
-# 控制台 API 参考（Console API v4.32）
+# 控制台 API 参考（Console API v4.33）
 >
-> **v4.32.0（当前）**：第 16 节新增「图片附件」原始图片库。`GET /api/console/attachments` 分页（默认12、最大48）返回当前工作区原图的安全元数据、原图链接、`state=referenced|unreferenced`、`reference_count`、最多3条 `references`（会话标题与 active/archived/deleted 状态）及截断标志；`summary` 始终统计筛选前的整个工作区（总数/使用中/可清理/总字节）。可选 `state` 与 `q`（≤120字符，文件名小写字面包含，`%`/`_` 不是通配符），非法 state 400 `invalid_attachment_state`。引用只认持久会话的 `chat_messages.content_parts` 与 `user.message` 的 file 型 image 来源，按会话去重，归档/软删会话仍计数；普通文本、未发送草稿或工作区复制件不算。`DELETE /api/console/attachments/:id` 仅删除所指原图当前未被引用的行与 blob，成功 `{id,deleted:true}`，并发新引用 409 `conflict_error` / `attachment_in_use`，未知/外租户 404 `attachment_not_found`；不级联删消息/事件/投影副本，删后不可恢复。仅 Console BFF 与 `/attachments` 页面，公开 Cloud API、计量、模型和数据库表不变。详见本节第16节、[附件库架构](../architecture/attachment-library.md)与 [ADR-0056](../decisions/0056-attachment-library.md)。
+> **v4.33.0（当前）**：第 17 节新增恢复点只读预览与校验后的完整旧版下载 `GET /api/console/files/history/:history_id/preview?session_id=…` / `…/download?session_id=…`。先校验快照完整长度和 SHA-256，预览最多返回 131072 字节文本、二进制 NUL 标记（无内容）与截断标志；下载完整原字节并带附件名/摘要头。沿用当前工作区认证和归属，未知/跨会话 404 `file_history_not_found`，损坏 500 `file_history_damaged` 且无部分内容；不取工作区写锁、不改实时文件/历史/草稿/用量，不是备份、差异或 Range 下载。
+> **v4.32.0（历史）**：第 16 节新增「图片附件」原始图片库。`GET /api/console/attachments` 分页（默认12、最大48）返回当前工作区原图的安全元数据、原图链接、`state=referenced|unreferenced`、`reference_count`、最多3条 `references`（会话标题与 active/archived/deleted 状态）及截断标志；`summary` 始终统计筛选前的整个工作区（总数/使用中/可清理/总字节）。可选 `state` 与 `q`（≤120字符，文件名小写字面包含，`%`/`_` 不是通配符），非法 state 400 `invalid_attachment_state`。引用只认持久会话的 `chat_messages.content_parts` 与 `user.message` 的 file 型 image 来源，按会话去重，归档/软删会话仍计数；普通文本、未发送草稿或工作区复制件不算。`DELETE /api/console/attachments/:id` 仅删除所指原图当前未被引用的行与 blob，成功 `{id,deleted:true}`，并发新引用 409 `conflict_error` / `attachment_in_use`，未知/外租户 404 `attachment_not_found`；不级联删消息/事件/投影副本，删后不可恢复。仅 Console BFF 与 `/attachments` 页面，公开 Cloud API、计量、模型和数据库表不变。详见本节第16节、[附件库架构](../architecture/attachment-library.md)与 [ADR-0056](../decisions/0056-attachment-library.md)。
 > **v4.31.0（历史）**：第 7 节新增只读文件内容搜索 `GET /api/console/files/search?session_id=…&q=…` 与 Files「文件内容」模式。在当前工作区所属会话的已发布宿主镜像中做有界、不建索引的字面文本匹配：返回每文件命中次数、全文 SHA-256 修订、至多 3 段纯文本上下文、扫描/跳过统计与分页；查询 trim+NFKC 后 1–80 字符，最多 600 候选、单文件 1 MiB/累计 8 MiB、每文件最多计 100 次命中。活跃终端 409；空/非法关键词 400 `invalid_content_query`、根读取失败 500 `workspace_search_unreadable`。无新公开 Cloud API、模型、事件、用量或持久化；不搜索未保存草稿或运行中沙箱的未同步写入。详见本节第 7 项、[搜索架构](../architecture/workspace-content-search.md)与 [ADR-0055](../decisions/0055-workspace-content-search.md)。
 > **v4.30.0（历史）**：第 7 节新增 `GET /api/console/files/archive?session_id=…` 与 Files『打包下载』，只读将当前工作区会话的已保存宿主镜像流式打成 ZIP；有界条目/原始字节，受登录/同权 API Key、同租户与活动终端约束，不含草稿/恢复点。缺参数/坏名、空/忽略后无可见普通文件、超预算、扫描/读失败与流中变化有明确边界；其余 Console 资源契约未变。详见[归档架构](../architecture/workspace-archive.md)与 [ADR-0054](../decisions/0054-workspace-archive.md)。
 > **v4.29.0（历史）**：无新增或改变的 Console 资源端点和字段。认证沿用 `/api/auth/login`、改密等通用接口，新增客户端地址密码失败预算的 429 / `Retry-After` 行为及可信本机代理地址解析；控制台现有 `.auth-alert` 显示服务端消息。普通控制台 API 不消耗该预算，也无全站通用配额；见[通用约定 §3.4](./api-conventions.md#34-登录失败锁定)、[限流架构](../architecture/client-login-rate-limit.md)与 [ADR-0053](../decisions/0053-login-client-rate-limit.md)。
@@ -435,3 +436,20 @@ curl -sS -b cookies.txt "$BASE/api/console/architecture/overview?window=300"
 页面 `/attachments` 属资源导航「图片附件」，只列当前工作区原图：统计卡（全部/使用中/可清理）、文件名搜索与状态 Select、原图缩略图/规格、引用会话链接或已删除文字、仅未引用卡片的危险删除。删除成功用页内可聚焦 `role=status`，失败用 `role=alert` 并重读；移除旧全局 toast，避免过期成功回执与红色错误矛盾。网页移动端单列、操作至少44px。真实截图、41/41验收与 axe incomplete 限制见[验收报告](../verification/acceptance-report.md)顶部、[附件库架构](../architecture/attachment-library.md)与 [ADR-0056](../decisions/0056-attachment-library.md)。
 
 - **客户端约定**：类型与表格见 [前端架构](../architecture/frontend-architecture.md)。不要缓存登录会话响应或在 URL/日志记录密码；密码字段清空后再次提交，失败时保留已填内容以便修正。
+
+## 17. 恢复点只读预览与完整旧版下载（v4.33.0）
+
+本节属于 Console BFF 的 Files 恢复点扩展，不是公开 Cloud API。两个端点都要求当前工作区认证（Cookie 或同权 API Key），通过已有 `findSession` 会话归属检查后再按历史 ID 读取；读取私有历史存储不需要工作区写锁，也不要求会话空闲或终端关闭。它们不会写 Workspace、重建副本、修改历史/草稿，不写事件、usage、模型或审计记录。
+
+| 项 | 契约与边界 |
+| --- | --- |
+| 预览路由 | `GET /api/console/files/history/:history_id/preview?session_id=…`；`session_id` 必填。`history_id` 非法、未知、不属于该会话或跨租户统一 404 `not_found_error` / `file_history_not_found`；缺 session 或非法路径参数沿用既有400。 |
+| 预览成功 | 返回恢复点条目字段（`id,session_id,path,size,sha256,reason,created_at,mode`）加 `content,binary,truncated`。先完整读取并校验历史 raw bytes 的长度和 SHA-256；非二进制 `content` 是至多 **131072 字节**的 UTF-8 文本，`truncated` 当且仅当完整旧文件长度 >131072（恰等于边界不截断）。二进制取原文件前 `min(4096,len)` 字节查 NUL：`binary:true`、`content:""`，不输出乱码/字节；无 NUL 但非法的 UTF-8 不额外判为二进制。 |
+| 下载路由 | `GET /api/console/files/history/:history_id/download?session_id=…`；同一会话归属与错误口径。成功 200 `application/octet-stream`，发送完整、通过长度/SHA-256 校验的历史原件，不受预览 131072 字节上限影响；仍受捕获时单文件旧内容最大 32 MiB 限制。 |
+| 下载头 | 完整 `Content-Length`；由既有函数安全编码的相对路径生成 `Content-Disposition: attachment`；`Cache-Control: private, no-store`、`X-Content-Type-Options: nosniff`；`X-YangCloud-History-Id` 与 `X-YangCloud-History-Sha256`。没有 Range/部分内容；失败时在发送成功头或字节前返回统一 JSON。 |
+| 校验与故障 | 缺失 blob、长度或 SHA-256 不符、损坏快照返回 500 `file_history_damaged`；不可信的历史输入不被当作预览文本或下载成功。读取/校验和预览截取都在宿主 Node 内存完成，无临时副本；修复损坏存储后可再次读取。认证/跨源写仍是既有边界；这两条是只读 GET，不扩大当前会话可读范围。 |
+| 资源与配置 | 预览上限131072字节、二进制检查4096字节、旧捕获单文件上限32 MiB都是代码/既有规则，不是新 ENV；无新表、列、依赖、后台任务、迁移、模型调用或计费。下载是完整响应而不是后台打包/断点续传；原旧内容可能敏感，no-store 不取代接收者对已下载文件的管理。 |
+
+Files「恢复点」列表每行四动作：**预览、下载、恢复副本、删除**。预览是在当前恢复点 Modal 上叠加的嵌套只读「恢复点预览」：显示路径、原因、绝对时间、大小、完整 SHA-256 与带 `role=region` 的可聚焦滚动 `<pre>`；二进制/空文件仅显示解释，超限显示截断提示，读取失败可重试。预览状态与实时编辑器/草稿分离，Esc 或关闭只退出预览并把焦点还给触发处。底部有「下载旧版本」；下载一次只允许一个，与恢复/删除/清理互斥。下载中按关闭/Esc 会出现「正在下载旧版本」确认，取消回到仍显示的预览，继续等待才留在下载中，完成或失败后恢复控件。结果只在触发处用可聚焦 `role=status` / `role=alert` 告知；手机每行动作两列且至少44px、长路径/单行旧文本在容器内换行滚动。无新的顶层路由或公共组件契约。
+
+真实 Chrome159 对隔离服务两视口 **53/53 checks**、**15 PNG + 1 脱敏 JSON**；13个 axe 状态 violations 空但6个各余1条 color-contrast incomplete（7个干净），未人工清除、**不当通过**，不是 WCAG 认证。详见[验收报告](../verification/acceptance-report.md)、[恢复点只读预览架构](../architecture/recovery-preview.md)、[ADR-0057](../decisions/0057-recovery-point-preview.md)与[证据图册](../verification/evidence-gallery.md)。

@@ -122,6 +122,15 @@ export function readWorkspaceFileHistory(sessionId: string, id: unknown): { entr
   return { entry, content };
 }
 
+/** Read-only inspection of a verified snapshot. Never opens or changes the live workspace. */
+export const FILE_HISTORY_PREVIEW_MAX_BYTES = 131072;
+export type WorkspaceFileHistoryPreview = WorkspaceFileHistoryEntry & { content: string; binary: boolean; truncated: boolean };
+export function readWorkspaceFileHistoryPreview(sessionId: string, id: unknown): WorkspaceFileHistoryPreview {
+  const { entry, content } = readWorkspaceFileHistory(sessionId, id);
+  const binary = content.subarray(0, Math.min(4096, content.length)).includes(0);
+  return { ...entry, content: binary ? '' : content.subarray(0, FILE_HISTORY_PREVIEW_MAX_BYTES).toString('utf8'), binary, truncated: content.length > FILE_HISTORY_PREVIEW_MAX_BYTES };
+}
+
 function cleanupError(): AppError { return new AppError(500, '未能删除恢复点的存储内容，清理没有全部完成。请检查服务器存储后重新打开恢复点列表。', { type: 'api_error', code: 'file_history_cleanup_failed' }); }
 
 /** Remove one stored snapshot before hiding its metadata. Missing bytes can be cleaned up too. */

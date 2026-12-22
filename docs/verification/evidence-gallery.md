@@ -1,12 +1,35 @@
 # 证据图库
 
-> 2026-12-22 · v4.32.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-22 · v4.33.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **370 件原始证据 = 240 PNG + 52 JPEG + 78 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.33 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **386 件原始证据 = 255 PNG + 52 JPEG + 79 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.32.0 图片附件库与受保护清理（当前，14 PNG + 1 JSON）
+## v4.33.0 恢复点只读预览与校验后的下载（当前，15 PNG + 1 JSON）
+
+真实 Chrome159.0.8154.110 对认证本机隔离服务（临时 data、随机端口）在 1440×900 / 390×844：**53/53 checks**、**15 PNG + 1 脱敏 JSON**。5 条自写恢复点覆盖写回、上传覆盖、空文件、二进制、超长单行文本；预览/下载原件与记录的长度/完整 SHA-256 一致，既有草稿和实时快照不变。验证键盘滚动、失败重试、两列手机动作≥44px、暂停下载时嵌套守卫和焦点归还；修复超长单行横向膨胀及手机动作过小，原始英文网络错误改为中文可操作提示。13 个 axe 状态 violations 空但 6 个各余 1 条 color-contrast incomplete（7 个干净），未清、**不当通过**、不是 WCAG 认证。未调用模型。
+
+| 证据文件 | 内容 |
+|---|---|
+| [desktop-files-draft](../evidence/v4.33.0-recovery-preview-desktop-files-draft.png) | 桌面 Files：未保存草稿保留 |
+| [desktop-history](../evidence/v4.33.0-recovery-preview-desktop-history.png) | 桌面恢复点列表：5 条与四个动作 |
+| [desktop-text](../evidence/v4.33.0-recovery-preview-desktop-text.png) | 桌面文本旧版只读预览与摘要 |
+| [desktop-large](../evidence/v4.33.0-recovery-preview-desktop-large.png) | 桌面超长单行旧文本自动换行 |
+| [desktop-large-scrolled](../evidence/v4.33.0-recovery-preview-desktop-large-scrolled.png) | 桌面长预览键盘滚动后 |
+| [desktop-large-downloading](../evidence/v4.33.0-recovery-preview-desktop-large-downloading.png) | 桌面大旧版下载中与控件保护 |
+| [desktop-download-guard](../evidence/v4.33.0-recovery-preview-desktop-download-guard.png) | 桌面下载中关闭出现嵌套确认 |
+| [desktop-large-downloaded](../evidence/v4.33.0-recovery-preview-desktop-large-downloaded.png) | 桌面完整旧版下载成功 |
+| [desktop-binary](../evidence/v4.33.0-recovery-preview-desktop-binary.png) | 桌面二进制不倾倒的说明 |
+| [desktop-empty](../evidence/v4.33.0-recovery-preview-desktop-empty.png) | 桌面空旧版说明 |
+| [desktop-error](../evidence/v4.33.0-recovery-preview-desktop-error.png) | 桌面预览失败的可读重试 |
+| [mobile-files](../evidence/v4.33.0-recovery-preview-mobile-files.png) | 手机 390px Files 与草稿 |
+| [mobile-history](../evidence/v4.33.0-recovery-preview-mobile-history.png) | 手机恢复点两列动作与触控 |
+| [mobile-text](../evidence/v4.33.0-recovery-preview-mobile-text.png) | 手机文本预览 |
+| [mobile-large](../evidence/v4.33.0-recovery-preview-mobile-large.png) | 手机长旧版在容器内滚动 |
+| [脱敏 live JSON](../evidence/v4.33.0-recovery-preview-live.json) | 53/53 机器验收、隔离检查、撤销操作与 axe 计数 |
+
+## v4.32.0 图片附件库与受保护清理（历史，14 PNG + 1 JSON）
 
 真实 Chrome159 两视口对已认证本机服务、自建三 QA 会话、15张新上传测试原图与1张既有自有原图：**41/41 checks**、20 次附件响应全 JSON/no-store（17 GET200；DELETE 200/409/200）、2条预期浏览器网络错误、意外0。图片原件字节和尺寸以真实内容 URL核对，列表初始16张/5引用/11可清理/477591 B；删除一张后15/5/10/465779 B，随后真实引用插入使确认删除返回409并重读为15/6/9、保留目标；手机清理后14/6/8/446177 B。走查发现成功删除同时弹全局toast会让下一次409时旧成功反馈仍与错误并存；已去掉重复toast、保留可聚焦持久 status 与错误 alert。**14个 axe 状态自动 violations 均为空但每一态各余1条 serious color-contrast incomplete（共182节点）**，未人工清除、**不当通过**、不是WCAG认证；562条通过规则。未调用模型。
 

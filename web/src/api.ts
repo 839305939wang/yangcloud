@@ -19,7 +19,7 @@ async function request<T>(base: string, path: string, opts: RequestOptions = {})
   let res: Response;
   try { res = await fetch(base + path, init); } catch (e: any) {
     if (e?.name === 'AbortError') throw e;
-    throw new ApiError('网络请求失败：' + (e?.message || '请检查服务是否运行。'), 0, 'network_error');
+    throw new ApiError('网络请求失败，请检查网络连接或服务是否可用。', 0, 'network_error');
   }
   const text = await res.text();
   let payload: any = null; try { payload = text ? JSON.parse(text) : null; } catch { payload = null; }
@@ -64,7 +64,12 @@ export function moveConsoleFile(sessionId: string, from: string, to: string, ove
 export type ConsoleFileHistoryReason = 'write' | 'delete' | 'upload' | 'move' | 'sync';
 export type ConsoleFileHistoryEntry = { id: string; session_id: string; path: string; size: number; sha256: string; reason: ConsoleFileHistoryReason; created_at: string; mode: number };
 export type ConsoleFileHistoryResponse = PageResponse<ConsoleFileHistoryEntry> & { retention: { max_entries: number; max_bytes: number; max_file_bytes: number } };
+export type ConsoleFileHistoryPreview = ConsoleFileHistoryEntry & { content: string; binary: boolean; truncated: boolean };
 export type ConsoleFileHistoryRestoreResult = { path: string; size: number; revision: string; history_id: string; session_id: string };
+/** Read-only view of a verified stored snapshot; binary previews intentionally omit content. */
+export function getConsoleFileHistoryPreview(sessionId: string, historyId: string, signal?: AbortSignal): Promise<ConsoleFileHistoryPreview> {
+  return consoleApi<ConsoleFileHistoryPreview>('/files/history/' + encodeURIComponent(historyId) + '/preview?session_id=' + encodeURIComponent(sessionId), { signal });
+}
 export function getConsoleFileHistory(sessionId: string, page: number, pageSize: number, signal?: AbortSignal): Promise<ConsoleFileHistoryResponse> {
   return consoleApi<ConsoleFileHistoryResponse>('/files/history?session_id=' + encodeURIComponent(sessionId) + '&page=' + page + '&page_size=' + pageSize, { signal });
 }
@@ -103,7 +108,7 @@ function downloadFilename(disposition: string | null, fallback: string): string 
 export async function downloadConsoleFile(path: string, fallbackName: string): Promise<ConsoleDownloadResult> {
   let res: Response;
   try { res = await fetch('/api/console' + path, { credentials: 'include' }); }
-  catch (e: any) { throw new ApiError('下载未完成：' + (e?.message || '请检查网络连接后重试。'), 0, 'network_error'); }
+  catch (e: any) { throw new ApiError('下载未完成，请检查网络连接后重试。', 0, 'network_error'); }
   if (!res.ok) {
     let text = ''; try { text = await res.text(); } catch { /* connection closed while reading the error */ }
     let payload: any = null; try { payload = text ? JSON.parse(text) : null; } catch { /* non-JSON proxy error */ }
@@ -113,7 +118,7 @@ export async function downloadConsoleFile(path: string, fallbackName: string): P
   }
   let blob: Blob;
   try { blob = await res.blob(); }
-  catch (e: any) { throw new ApiError('下载未完成：' + (e?.message || '读取下载文件时连接中断。'), 0, 'network_error'); }
+  catch (e: any) { throw new ApiError('下载未完成，读取文件时连接中断，请重试。', 0, 'network_error'); }
   const filename = downloadFilename(res.headers.get('Content-Disposition'), fallbackName);
   const count = Number.parseInt(res.headers.get('X-YangCloud-Export-Items') || '', 10);
   const archiveCount = (name: string): number | null => { const n = Number(res.headers.get(name)); return Number.isSafeInteger(n) && n >= 0 ? n : null; };

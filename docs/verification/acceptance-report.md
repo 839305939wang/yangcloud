@@ -1,9 +1,21 @@
 
-# 验收报告：v4.32.0 图片附件原始库与受保护清理 + v4.31.0 及更早历史记录
+# 验收报告：v4.33.0 恢复点只读预览与完整旧版下载 + v4.32.0 及更早历史记录
 
-> 最新事实：2026-12-22（Asia/Shanghai；live capturedAt 为 UTC 2026-12-21）· YangCloud **v4.32.0** · [文档中心](../README.md) · [ADR-0056](../decisions/0056-attachment-library.md) · [图片附件库架构](../architecture/attachment-library.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.32.0 工作区图片附件原始库与受保护清理；v4.31.0 及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
+> 最新事实：2026-12-22（Asia/Shanghai）· YangCloud **v4.33.0** · [文档中心](../README.md) · [ADR-0057](../decisions/0057-recovery-point-preview.md) · [恢复点预览架构](../architecture/recovery-preview.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.33.0 恢复点的只读预览与校验后完整旧版下载；v4.32.0 及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.32.0 图片附件原始库与受保护清理（当前）
+## 0. v4.33.0 恢复点只读预览与完整旧版下载（当前）
+
+v4.27.0 的恢复点可以创建新副本，v4.28.0 可以清理，但在此之前要读旧版内容只能先改变实时工作区。v4.33.0 在 Files「恢复点」每行加入「预览」「下载」：让使用者先只读检查一份经完整校验的旧快照，再决定创建副本或清理。实现见 [workspace-file-history.ts](../../server/src/workspace-file-history.ts)、[files.ts 路由](../../server/src/routes/console/files.ts)、[Files.tsx](../../web/src/pages/Files.tsx)、[api.ts](../../web/src/api.ts) 与 [styles.css](../../web/src/styles.css)。它不是差异合并、完整备份、断点续传或新版本库。
+
+**只读接口与完整性。** `GET /api/console/files/history/:history_id/preview?session_id=…` 先完整读取并校验历史快照的长度与 SHA-256，再返回条目元数据、至多 **131072 字节**的 UTF-8 `content`、`binary`、`truncated`。二进制只检查前 `min(4096,len)` 字节是否含 NUL；含 NUL 时 `content` 为空，不倾倒字节。只有旧文件长度超过 131072 才截断，恰好边界不标截断。`GET /api/console/files/history/:history_id/download?session_id=…` 同样先完成全量校验，再发送完整原始旧字节（不受 128 KiB 预览上限影响）及 `application/octet-stream`、安全附件名、`Content-Length`、`private, no-store`、`nosniff` 与 `X-YangCloud-History-Id` / `X-YangCloud-History-Sha256`；没有 Range。两条路径都沿用当前工作区认证、API Key 与会话归属；缺 session 400，未知、畸形、跨会话历史与跨租户 404 `file_history_not_found`，损坏/缺失快照 500 `file_history_damaged`，且在成功响应头或任何旧内容发送前拒绝。读取不获取工作区写锁，不要求空闲终端或回合，也不写工作区、不新建恢复副本、不改记录或草稿，不写事件、模型调用或 usage；无新表/依赖/ENV/迁移/后台任务。旧捕获单文件 32 MiB 上限仍在。
+
+**Files 交互与真实修复。** 恢复点每行有「预览」「下载」「恢复副本」「删除」四个具名动作。预览是保留列表上下文的独立嵌套模态：先加载，成功展示路径、原因、绝对时间、大小、完整 SHA-256 与可聚焦滚动的只读 `<pre role=region tabindex=0>`（带路径说明）；二进制/空文件仅显示解释，超过预览上限显示截断提示和完整下载入口。预览不修改编辑器当前文件、选择或草稿。下载同一时刻只允许一个；在途时预览的关闭/下载与恢复、删除、清理等互斥，按 Esc 或关闭会进入「正在下载旧版本」确认，可取消回到仍受保护的预览或继续等待，不静默丢请求。成功/失败在触发表面用可聚焦 `role=status`/`role=alert` 回执；预览失败保留可靠重试，网络提示改为中文可操作文案。实走查修复 128 KiB 单行长旧文本把 `<pre>` 撑到约 947,000 px 宽的缺陷，改为自动换行（桌面内容宽980、手机326，均可内滚）；手机上每行四动作两列、单按钮约146.5×44px 且预览页脚至少44px高。
+
+**自动验证。** [workspace-file-history.test.ts](../../tests/workspace-file-history.test.ts) 从12项增至 **16项通过**（本次新增4项，随 `pnpm verify`）：旧文本/Unicode 往返回真实原始字节、摘要与元数据且不改变实时工作区/历史/blob；二进制不输出内容、大文件精确前缀/边界及完整下载；匿名、跨租户、缺 session、跨会话/畸形 IDs 与跨源写边界；损坏/缺失 blob 的预览和下载均无成功头/部分内容，修复后恢复。`pnpm verify` exit0（`.research/qa/v433-final-verify.log`）：严格 TS、**274 项通过**、**162 TS/TSX 模块 / 162 节点 / 0 本地环 / 0 分层违规**、Vite **1927 modules**/built1.49s；`index-gLDDcm9s.css` 284.84 kB / gzip55.43，`index-Bi9nKug7.js` 1020.22 / gzip303.11，`TerminalPanel-C2eQ_08i.js` 344.46 /88.82，`TerminalPanel-6GBZ9nXN.css` 5.24/1.92，`index.html` 0.46/0.30；仅既有 >500 kB chunk 警告。
+
+**真实 Chrome 验收与证据。** 隔离临时 data/随机端口/无效 provider Key，Chrome159.0.8154.110 在1440×900与390×844对认证本机服务、自建5条恢复点（覆盖写回、上传覆盖、空文件、二进制及超过128 KiB 的 L 单行文本）走查：**53/53 checks**、**15 张 PNG + 1 份脱敏 JSON**。预览展示准确元数据/旧文本与完整 SHA，二进制/空文件有解释，超限预览标截断；真实键盘 PageDown 可滚动，注入预览失败显示可读告警并重试恢复；手机预览/长文在容器内滚、无外层横滚、动作触控≥44px；暂停大文件下载时出现嵌套确认，返回后按钮仍禁用/有进度，继续后得到完整旧字节并校验 SHA；成功回执、焦点归还、草稿保留，桌面/手机走查前后服务端工作区与历史快照一致。没有模型调用，归档不含生产会话/令牌。13个 axe 状态 `violations: []`，但其中6个各余1条 `color-contrast` incomplete（7个干净），未人工清除、**不当通过**，也不是 WCAG 认证；不是所有文件/浏览器或 WCAG 保证。证据 [脱敏 live JSON](../evidence/v4.33.0-recovery-preview-live.json)、逐项图册与[恢复点预览架构](../architecture/recovery-preview.md)、[ADR-0057](../decisions/0057-recovery-point-preview.md)。
+
+## 0.1 v4.32.0 图片附件原始库与受保护清理（历史）
 
 图片输入把原件保存在私有工作区附件库，但入口一直只有会话历史里的缩略图与 v4.15 的孤儿清扫。v4.32.0 增加控制台资源页 `/attachments`（「图片附件」）与 `GET /api/console/attachments?state=…&q=…&page=…&page_size=…`，让使用者看到当前工作区仍有哪张原图、占用、哪些被历史使用、哪些可以清理。实现见 [attachment-library.ts](../../server/src/attachment-library.ts)、[attachments.ts 路由](../../server/src/routes/console/attachments.ts)、[attachments 引用投影](../../server/src/attachments.ts)、[Attachments.tsx](../../web/src/pages/Attachments.tsx)。页面只做原始附件的读取、引用投影与显式删除，不是新的图片生成、OCR 或会话编辑器。
 

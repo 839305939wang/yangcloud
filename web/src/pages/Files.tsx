@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { AlertCircle, Archive, CheckCircle2, ChevronRight, Download, FileText, Folder, FolderOpen, HardDrive, History, Pencil, Plus, RefreshCw, RotateCcw, Save, Search, Trash2, Upload } from 'lucide-react';
-import { cloudApi, consoleApi, clearConsoleFileHistory, deleteConsoleFile, deleteConsoleFileHistory, downloadConsoleFile, errorMessage, getConsoleFileContentSearch, getConsoleFileHistory, moveConsoleFile, restoreConsoleFileHistory, uploadConsoleFile, writeConsoleFile } from '../api';
-import type { ConsoleFileHistoryEntry, ConsoleFileHistoryReason, ConsoleFileSearchResponse, ConsoleFileHistoryResponse } from '../api';
+import { AlertCircle, Archive, CheckCircle2, ChevronRight, Download, Eye, FileText, Folder, FolderOpen, HardDrive, History, Pencil, Plus, RefreshCw, RotateCcw, Save, Search, Trash2, Upload } from 'lucide-react';
+import { cloudApi, consoleApi, clearConsoleFileHistory, deleteConsoleFile, deleteConsoleFileHistory, downloadConsoleFile, errorMessage, getConsoleFileContentSearch, getConsoleFileHistory, getConsoleFileHistoryPreview, moveConsoleFile, restoreConsoleFileHistory, uploadConsoleFile, writeConsoleFile } from '../api';
+import type { ConsoleFileHistoryEntry, ConsoleFileHistoryReason, ConsoleFileHistoryPreview, ConsoleFileSearchResponse, ConsoleFileHistoryResponse } from '../api';
 import type { FileEntry, PageResponse, Session } from '../types';
 import { Button, ConfirmModal, EmptyState, Field, Modal, PageHeader, Pagination, Pill, Select, cx, useDebouncedValue, usePagedQuery } from '../components';
 import { num, timeAgo } from '../util';
@@ -66,6 +66,16 @@ export default function FilesPage() {
   const [historyNotice, setHistoryNotice] = useState('');
   const historyErrorRef = useRef<HTMLDivElement>(null);
   const historyNoticeRef = useRef<HTMLDivElement>(null);
+  const [historyPreviewEntry, setHistoryPreviewEntry] = useState<ConsoleFileHistoryEntry | null>(null);
+  const [historyPreviewData, setHistoryPreviewData] = useState<ConsoleFileHistoryPreview | null>(null);
+  const [historyPreviewLoading, setHistoryPreviewLoading] = useState(false);
+  const [historyPreviewError, setHistoryPreviewError] = useState('');
+  const [historyPreviewNotice, setHistoryPreviewNotice] = useState('');
+  const [historyDownloadingId, setHistoryDownloadingId] = useState<string | null>(null);
+  const historyPreviewErrorRef = useRef<HTMLDivElement>(null);
+  const historyPreviewNoticeRef = useRef<HTMLDivElement>(null);
+  const historyPreviewRequestRef = useRef(0);
+  const historyDownloadTokenRef = useRef(0);
   const selectedPathRef = useRef(selectedPath);
   selectedPathRef.current = selectedPath;
   const [newOpen, setNewOpen] = useState(false);
@@ -103,6 +113,7 @@ export default function FilesPage() {
   const totalFiles = filesPaged.pagination?.total ?? 0;
 
   const currentSession = sessions.find(s => s.id === sessionParam) || null;
+  const historyPreviewMeta = historyPreviewData ? HISTORY_REASON_META[historyPreviewData.reason] || { label: historyPreviewData.reason, tone: 'slate' as const } : null;
 
   useEffect(() => {
     let alive = true;
@@ -116,7 +127,7 @@ export default function FilesPage() {
     if (!sessionParam || !sessions.some(s => s.id === sessionParam)) { const next = new URLSearchParams(searchParams); next.set('session', sessions[0].id); setSearchParams(next, { replace: true }); }
   }, [sessionsLoaded, sessions, sessionParam, searchParams, setSearchParams]);
 
-  useEffect(() => { setSelectedPath(''); setFile(null); setFilter(''); setSearchMode('path'); setContentQuery(''); setContentPage(1); setContentPageSize(10); setContentResult(null); setContentLoading(false); setContentError(''); setHistoryOpen(false); setHistoryError(''); setHistoryRestoringId(null); setHistoryCleaning(false); setHistoryCleanupTarget(null); setHistoryNotice(''); setArchiveNotice(''); setArchiveError(''); filesPaged.setPage(1); }, [sessionParam]);
+  useEffect(() => { setSelectedPath(''); setFile(null); setFilter(''); setSearchMode('path'); setContentQuery(''); setContentPage(1); setContentPageSize(10); setContentResult(null); setContentLoading(false); setContentError(''); setHistoryOpen(false); setHistoryError(''); setHistoryRestoringId(null); setHistoryCleaning(false); setHistoryCleanupTarget(null); setHistoryNotice(''); clearHistoryPreview(); historyDownloadTokenRef.current += 1; setHistoryDownloadingId(null); setArchiveNotice(''); setArchiveError(''); filesPaged.setPage(1); }, [sessionParam]);
 
   useEffect(() => {
     if (searchMode !== 'content' || !sessionParam || !debouncedContentQuery) { setContentResult(null); setContentLoading(false); setContentError(''); return; }
@@ -143,6 +154,9 @@ export default function FilesPage() {
   useEffect(() => { setArchiveNotice(''); setArchiveError(''); }, [epoch, selectedPath]);
   useEffect(() => { if (historyAlert && historyOpen) historyErrorRef.current?.focus(); }, [historyAlert, historyOpen]);
   useEffect(() => { if (historyNotice && !historyCleaning && historyOpen) historyNoticeRef.current?.focus({ preventScroll: true }); }, [historyNotice, historyCleaning, historyOpen]);
+  useEffect(() => { if (historyPreviewError && historyPreviewEntry) historyPreviewErrorRef.current?.focus({ preventScroll: true }); }, [historyPreviewError, historyPreviewEntry]);
+  useEffect(() => { if (historyPreviewNotice && historyPreviewEntry) historyPreviewNoticeRef.current?.focus({ preventScroll: true }); }, [historyPreviewNotice, historyPreviewEntry]);
+  useEffect(() => () => { historyPreviewRequestRef.current += 1; historyDownloadTokenRef.current += 1; }, []);
 
   const dirty = !!file && editorValue !== file.content;
   const readOnly = !!file && (file.binary || file.truncated);
@@ -169,9 +183,47 @@ export default function FilesPage() {
   function beginMove(): void { if (!file) return; setMoveFrom(file.path); setMoveTo(file.path); setMoveError(''); setMoveConflict(false); setFileNotice(''); setDownloadNotice(''); setMoveOpen(true); }
   function openMove(): void { if (!file || saving || downloading || moving || archiving) return; if (dirty) { setPendingSwitch({ kind: 'move' }); return; } beginMove(); }
   function closeMove(): void { if (moving) return; setMoveOpen(false); setMoveError(''); setMoveConflict(false); }
+  function clearHistoryPreview(): void {
+    historyPreviewRequestRef.current += 1;
+    setHistoryPreviewEntry(null); setHistoryPreviewData(null); setHistoryPreviewLoading(false); setHistoryPreviewError(''); setHistoryPreviewNotice('');
+  }
   function openHistory(): void { if (!sessionParam || archiving || saving || downloading || creating || deleting || moving || uploading || reloading || historyRestoringId || historyCleaning) return; setHistoryError(''); setHistoryNotice(''); setHistoryCleanupTarget(null); historyPaged.setPage(1); setHistoryOpen(true); }
-  function closeHistory(): void { if (historyRestoringId || historyCleaning) return; setHistoryOpen(false); setHistoryError(''); setHistoryNotice(''); setHistoryCleanupTarget(null); }
-  function requestRestoreHistory(entry: ConsoleFileHistoryEntry): void { if (!sessionParam || historyRestoringId || historyCleaning || historyCleanupTarget || historyPaged.loading || saving || downloading || creating || deleting || moving || uploading || reloading) return; setHistoryError(''); setHistoryNotice(''); if (dirty) { setPendingSwitch({ kind: 'history', entry }); return; } void restoreHistoryNow(entry); }
+  function closeHistory(): void { if (historyRestoringId || historyCleaning || historyDownloadingId) return; clearHistoryPreview(); setHistoryOpen(false); setHistoryError(''); setHistoryNotice(''); setHistoryCleanupTarget(null); }
+  function openHistoryPreview(entry: ConsoleFileHistoryEntry): void {
+    if (!sessionParam || !historyOpen || historyRestoringId || historyCleaning || historyCleanupTarget || historyDownloadingId || historyPaged.loading) return;
+    const request = historyPreviewRequestRef.current + 1;
+    historyPreviewRequestRef.current = request;
+    setHistoryPreviewEntry(entry); setHistoryPreviewData(null); setHistoryPreviewError(''); setHistoryPreviewNotice(''); setHistoryPreviewLoading(true);
+    getConsoleFileHistoryPreview(sessionParam, entry.id).then(data => {
+      if (historyPreviewRequestRef.current === request) setHistoryPreviewData(data);
+    }).catch(e => {
+      if (historyPreviewRequestRef.current === request) setHistoryPreviewError(errorMessage(e));
+    }).finally(() => {
+      if (historyPreviewRequestRef.current === request) setHistoryPreviewLoading(false);
+    });
+  }
+  function closeHistoryPreview(): void { if (historyDownloadingId) return; clearHistoryPreview(); }
+  async function downloadHistory(entry: ConsoleFileHistoryEntry, surface: 'list' | 'preview'): Promise<void> {
+    if (!sessionParam || historyDownloadingId) return;
+    const token = historyDownloadTokenRef.current + 1;
+    historyDownloadTokenRef.current = token;
+    setHistoryDownloadingId(entry.id);
+    if (surface === 'preview') { setHistoryPreviewError(''); setHistoryPreviewNotice(''); }
+    else { setHistoryError(''); setHistoryNotice(''); }
+    try {
+      const result = await downloadConsoleFile('/files/history/' + encodeURIComponent(entry.id) + '/download?session_id=' + encodeURIComponent(sessionParam), entry.path.split('/').pop() || 'download');
+      if (historyDownloadTokenRef.current !== token) return;
+      const message = '已下载 ' + result.filename + '（' + fileSize(result.bytes) + '）';
+      if (surface === 'preview') setHistoryPreviewNotice(message); else setHistoryNotice(message);
+    } catch (e) {
+      if (historyDownloadTokenRef.current !== token) return;
+      const message = errorMessage(e);
+      if (surface === 'preview') setHistoryPreviewError(message); else setHistoryError(message);
+    } finally {
+      if (historyDownloadTokenRef.current === token) setHistoryDownloadingId(null);
+    }
+  }
+  function requestRestoreHistory(entry: ConsoleFileHistoryEntry): void { if (!sessionParam || historyRestoringId || historyCleaning || !!historyDownloadingId || historyCleanupTarget || historyPaged.loading || saving || downloading || creating || deleting || moving || uploading || reloading) return; setHistoryError(''); setHistoryNotice(''); if (dirty) { setPendingSwitch({ kind: 'history', entry }); return; } void restoreHistoryNow(entry); }
   async function restoreHistoryNow(entry: ConsoleFileHistoryEntry): Promise<void> {
     if (!sessionParam || historyRestoringId) return;
     setHistoryRestoringId(entry.id); setHistoryError('');
@@ -183,11 +235,11 @@ export default function FilesPage() {
     finally { setHistoryRestoringId(null); }
   }
   function requestDeleteHistory(entry: ConsoleFileHistoryEntry): void {
-    if (!sessionParam || historyCleaning || historyRestoringId || historyPaged.loading) return;
+    if (!sessionParam || historyCleaning || historyRestoringId || historyDownloadingId || historyPaged.loading) return;
     setHistoryError(''); setHistoryNotice(''); setHistoryCleanupTarget({ kind: 'one', entry });
   }
   function requestClearHistory(): void {
-    if (!sessionParam || historyCleaning || historyRestoringId || historyPaged.loading) return;
+    if (!sessionParam || historyCleaning || historyRestoringId || historyDownloadingId || historyPaged.loading) return;
     const count = historyPaged.pagination?.total ?? 0; if (count <= 0) return;
     setHistoryError(''); setHistoryNotice(''); setHistoryCleanupTarget({ kind: 'all', count });
   }
@@ -450,7 +502,7 @@ export default function FilesPage() {
           <p className="workspace-upload-note">移动只改变文件在工作区内的路径，不会修改内容。活跃终端正在使用工作区时不能移动；操作完成后，旧路径不再指向这个文件。</p>
         </div>
       </Modal>
-      <Modal open={historyOpen} onClose={closeHistory} size="lg" title="文件恢复点" subtitle={'浏览 ' + (currentSession?.title || '当前会话') + ' 自动保留的修改前版本。'} closeGuard={historyRestoringId ? { title: '正在创建恢复副本', description: '服务端正在校验快照并写入新文件，请等待这次恢复完成。', confirmLabel: '继续等待' } : historyCleaning ? { title: '正在清理恢复点', description: '正在永久删除所选恢复点及其存储副本，请等待这次清理完成。', confirmLabel: '继续等待' } : undefined} footer={requestClose => <Button variant="ghost" disabled={!!historyRestoringId || historyCleaning} onClick={() => requestClose()}>关闭</Button>}>
+      <Modal open={historyOpen} onClose={closeHistory} size="lg" title="文件恢复点" subtitle={'浏览 ' + (currentSession?.title || '当前会话') + ' 自动保留的修改前版本。'} closeGuard={historyRestoringId ? { title: '正在创建恢复副本', description: '服务端正在校验快照并写入新文件，请等待这次恢复完成。', confirmLabel: '继续等待' } : historyCleaning ? { title: '正在清理恢复点', description: '正在永久删除所选恢复点及其存储副本，请等待这次清理完成。', confirmLabel: '继续等待' } : historyDownloadingId ? { title: '正在下载旧版本', description: '浏览器正在接收这份恢复点的原始字节，请等待下载完成后再关闭。', confirmLabel: '继续等待' } : undefined} footer={requestClose => <Button variant="ghost" disabled={!!historyRestoringId || historyCleaning || !!historyDownloadingId} onClick={() => requestClose()}>关闭</Button>}>
         <div className="file-history">
           <p className="file-history-intro">在保存、覆盖上传、覆盖移动、删除已有文件或智能体写回前，系统会先保留被替换或删除的旧内容；如果恢复点暂时无法写入，原文件不会被改动。未保存的草稿不包含在内，这里也不是完整备份。</p>
           {historyNotice ? <div ref={historyNoticeRef} className="notice notice-success file-history-notice" role="status" tabIndex={-1}><CheckCircle2 size={15} aria-hidden="true" /><span>{historyNotice}</span></div> : null}
@@ -458,7 +510,7 @@ export default function FilesPage() {
           {historyLoading ? <div className="file-history-loading-block"><span className="spinner" aria-hidden="true" /> 正在读取恢复点…</div> : !historyPaged.response && historyPaged.error ? null : <>
             <div className="file-history-summary">
               <div className="file-history-summary-state"><span>共 <strong>{historyPaged.pagination?.total ?? 0}</strong> 个恢复点</span>{historyPaged.loading ? <span className="file-history-refreshing" role="status"><span className="spinner" aria-hidden="true" /> 正在更新…</span> : null}</div>
-              {(historyPaged.pagination?.total ?? 0) > 0 ? <Button variant="ghost" size="sm" className="file-history-clear" disabled={historyPaged.loading || !!historyRestoringId || historyCleaning} onClick={requestClearHistory} aria-label="清除全部恢复点" title="永久删除当前会话的全部恢复点"><Trash2 size={14} aria-hidden="true" /> 清除全部</Button> : null}
+              {(historyPaged.pagination?.total ?? 0) > 0 ? <Button variant="ghost" size="sm" className="file-history-clear" disabled={historyPaged.loading || !!historyRestoringId || historyCleaning || !!historyDownloadingId} onClick={requestClearHistory} aria-label="清除全部恢复点" title="永久删除当前会话的全部恢复点"><Trash2 size={14} aria-hidden="true" /> 清除全部</Button> : null}
             </div>
             {historyEntries.length === 0 ? <div className="file-history-empty"><span className="file-history-empty-icon" aria-hidden="true"><History size={24} /></span><strong>还没有可恢复的历史版本</strong><p>替换或删除已有文件时，系统会先保留一份修改前副本。之后可以在这里把某个旧版本恢复为一份新文件。</p></div> : <>
               <ul className={cx('file-history-list', historyPaged.loading && 'is-loading')} aria-busy={historyPaged.loading}>
@@ -470,8 +522,10 @@ export default function FilesPage() {
                       <div className="file-history-meta"><span>{fileSize(entry.size)}</span><span aria-hidden="true">·</span><span title={entry.sha256}>sha256 {entry.sha256.slice(0, 12)}…</span></div>
                     </div>
                     <div className="file-history-actions">
-                      <Button variant="outline" size="sm" loading={historyRestoringId === entry.id} disabled={!!historyRestoringId || historyCleaning || !!historyCleanupTarget || historyPaged.loading} onClick={() => requestRestoreHistory(entry)} title="创建一份新副本，不会覆盖现有文件" aria-label={'从恢复点创建副本：' + entry.path}><RotateCcw size={14} aria-hidden="true" /> 恢复副本</Button>
-                      <Button variant="ghost" size="sm" className="file-history-delete" disabled={!!historyRestoringId || historyCleaning || !!historyCleanupTarget || historyPaged.loading} onClick={() => requestDeleteHistory(entry)} title="永久删除这个恢复点，不会影响工作区文件" aria-label={'删除恢复点：' + entry.path}><Trash2 size={14} aria-hidden="true" /> 删除</Button>
+                      <Button variant="outline" size="sm" disabled={!!historyRestoringId || historyCleaning || !!historyDownloadingId || !!historyCleanupTarget || historyPaged.loading} onClick={() => openHistoryPreview(entry)} title="只读查看这个历史版本，不会修改或恢复工作区" aria-label={'预览恢复点：' + entry.path}><Eye size={14} aria-hidden="true" /> 预览</Button>
+                      <Button variant="ghost" size="sm" loading={historyDownloadingId === entry.id} disabled={!!historyDownloadingId || !!historyRestoringId || historyCleaning || !!historyCleanupTarget || historyPaged.loading} onClick={() => void downloadHistory(entry, 'list')} title="下载这个历史版本的完整原始字节，不修改工作区" aria-label={'下载恢复点：' + entry.path}><Download size={14} aria-hidden="true" /> 下载</Button>
+                      <Button variant="outline" size="sm" loading={historyRestoringId === entry.id} disabled={!!historyRestoringId || historyCleaning || !!historyDownloadingId || !!historyCleanupTarget || historyPaged.loading} onClick={() => requestRestoreHistory(entry)} title="创建一份新副本，不会覆盖现有文件" aria-label={'从恢复点创建副本：' + entry.path}><RotateCcw size={14} aria-hidden="true" /> 恢复副本</Button>
+                      <Button variant="ghost" size="sm" className="file-history-delete" disabled={!!historyRestoringId || historyCleaning || !!historyDownloadingId || !!historyCleanupTarget || historyPaged.loading} onClick={() => requestDeleteHistory(entry)} title="永久删除这个恢复点，不会影响工作区文件" aria-label={'删除恢复点：' + entry.path}><Trash2 size={14} aria-hidden="true" /> 删除</Button>
                     </div>
                   </li>
                 ); })}
@@ -480,6 +534,30 @@ export default function FilesPage() {
             </>}
           </>}
           <p className="file-history-note">恢复只会创建一份新文件，不会覆盖或删除现有内容。副本优先放在原内容所在目录；该目录不可用时放入工作区的 recovered/。{historyRetention ? <> 每个会话最多保留 <strong>{historyRetention.max_entries}</strong> 个恢复点，合计不超过 <strong>{capacitySize(historyRetention.max_bytes)}</strong>；修改前大于 <strong>{capacitySize(historyRetention.max_file_bytes)}</strong> 的文件不保留。达到上限时会先清理较旧记录。</> : null}</p>
+        </div>
+      </Modal>
+      <Modal open={!!historyPreviewEntry} onClose={closeHistoryPreview} size="xl" title="恢复点预览" subtitle="只读查看自动保留的历史版本，不会修改或恢复当前工作区。" closeGuard={historyDownloadingId ? { title: '正在下载旧版本', description: '浏览器正在接收这份恢复点的原始字节，请等待下载完成后再关闭。', confirmLabel: '继续等待' } : undefined} footer={requestClose => <>
+        <Button variant="ghost" disabled={!!historyDownloadingId} onClick={() => requestClose()}>关闭</Button>
+        <Button variant="primary" loading={!!historyPreviewEntry && historyDownloadingId === historyPreviewEntry.id} disabled={!historyPreviewData || historyPreviewLoading || (!!historyDownloadingId && historyDownloadingId !== historyPreviewEntry?.id)} onClick={() => { if (historyPreviewEntry) void downloadHistory(historyPreviewEntry, 'preview'); }} title="下载这个历史版本的完整原始字节，不修改工作区" aria-label={historyPreviewEntry ? '下载旧版本：' + historyPreviewEntry.path : '下载旧版本'}><Download size={15} aria-hidden="true" /> 下载旧版本</Button>
+      </>}>
+        <div className="file-history-preview" aria-busy={historyPreviewLoading}>
+          {historyPreviewNotice ? <div ref={historyPreviewNoticeRef} className="notice notice-success file-history-preview-message" role="status" tabIndex={-1}><CheckCircle2 size={15} aria-hidden="true" /><span>{historyPreviewNotice}</span></div> : null}
+          {historyPreviewError ? <div ref={historyPreviewErrorRef} className="form-error file-history-preview-message" role="alert" tabIndex={-1}><AlertCircle size={15} aria-hidden="true" /><span>{historyPreviewError}</span>{historyPreviewEntry && !historyPreviewLoading && !historyPreviewData ? <Button variant="outline" size="sm" onClick={() => openHistoryPreview(historyPreviewEntry)}>重试读取</Button> : null}</div> : null}
+          {historyPreviewLoading ? <div className="file-history-loading-block" role="status"><span className="spinner" aria-hidden="true" /> 正在校验并读取历史版本…</div> : historyPreviewData && historyPreviewMeta ? <>
+            <div className="file-history-preview-head">
+              <div className="file-history-preview-path"><span>历史版本路径</span><code>{historyPreviewData.path}</code></div>
+              <div className="file-history-preview-meta"><Pill tone={historyPreviewMeta.tone}>{historyPreviewMeta.label}</Pill><time dateTime={historyPreviewData.created_at}>{new Date(historyPreviewData.created_at).toLocaleString('zh-CN', { hour12: false })}</time><span aria-hidden="true">·</span><span>{fileSize(historyPreviewData.size)}</span></div>
+              <div className="file-history-preview-sha"><span>SHA-256</span><code title={historyPreviewData.sha256}>{historyPreviewData.sha256}</code></div>
+            </div>
+            {historyPreviewData.binary ? <div className="file-history-preview-binary"><span className="file-history-preview-binary-icon" aria-hidden="true"><FileText size={26} /></span><div><h3>这是一个二进制历史版本</h3><p>快照包含二进制字节，因此不显示为文本，避免把控制字符或乱码当成文件内容。可以下载完整旧版本（{fileSize(historyPreviewData.size)}）。需要重新使用时，请关闭预览并选择“恢复副本”。</p></div></div> : historyPreviewData.size === 0 ? <div className="file-history-preview-binary"><span className="file-history-preview-binary-icon" aria-hidden="true"><FileText size={26} /></span><div><h3>这个历史版本是空文件</h3><p>快照包含 0 字节。下载得到的也是空文件；需要重新使用时，请关闭预览并选择“恢复副本”。</p></div></div> : <>
+              <div className="file-history-preview-frame">
+                <div className="file-history-preview-caption"><span>{historyPreviewData.truncated ? '仅显示前 128 KiB' : '完整只读预览'}</span><span>只读 · 不会写回工作区</span></div>
+                <pre role="region" tabIndex={0} aria-label={'历史版本只读内容：' + historyPreviewData.path} className="file-history-preview-code">{historyPreviewData.content}</pre>
+              </div>
+              {historyPreviewData.truncated ? <p className="file-history-preview-note"><AlertCircle size={15} aria-hidden="true" /><span>文件共 {fileSize(historyPreviewData.size)}，预览仅显示前 128 KiB。要查看完整内容，请下载旧版本；下载不受这个预览上限限制。</span></p> : null}
+              <p className="file-history-preview-footnote">预览只读取这份已校验的快照。需要重新使用旧内容时，请关闭预览并选择“恢复副本”；系统会创建一份新文件，不会覆盖现有文件。</p>
+            </>}
+          </> : null}
         </div>
       </Modal>
       <ConfirmModal open={!!historyCleanupTarget} onClose={cancelHistoryCleanup} onConfirm={() => void confirmHistoryCleanup()} title={historyCleanupTarget?.kind === 'all' ? '清除全部恢复点？' : '删除这个恢复点？'} description={historyCleanupTarget?.kind === 'one' ? <span>将永久删除恢复点 <b>{historyCleanupTarget.entry.path}</b>（{fileSize(historyCleanupTarget.entry.size)}，{timeAgo(historyCleanupTarget.entry.created_at)}）的旧内容快照。删除后无法再从此恢复点创建副本，也不会影响工作区里的当前文件或已经恢复的副本。</span> : <span>将永久删除当前会话的全部 <b>{historyCleanupTarget?.count ?? 0}</b> 个恢复点，之后无法再恢复它们。工作区里的当前文件、未保存的草稿与已经恢复的副本不受影响。</span>} confirmLabel={historyCleanupTarget?.kind === 'all' ? '清除全部恢复点' : '永久删除恢复点'} danger loading={historyCleaning} />

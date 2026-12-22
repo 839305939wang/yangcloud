@@ -1,12 +1,21 @@
 # 开发时间线与版本演进
 
-> 2026-12-22 · v4.38.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-22 · v4.39.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
 **一晚从 0 到 v2.2.0 不等于所有都一次写对。** 下表/叙述记录真实提交次序、每版目标、发现的问题与取舍；被修正的旧数字留在对应历史档案，不重写旧截图。下面的提交可由 `git log --oneline --decorate --stat` 核对；工作树提交是权威，文档中快照数值不代替 git。
 
-## v4.38.0 显式答复模式：咨询先答当前问题，执行仍是默认（当前，提交见 `git log -1`）
+## v4.39.0 每会话答复方式：同一段对话可在空闲时切换接下来的执行或咨询（当前，提交见 `git log -1`）
+
+**来自真实体验的缺口。** v4.38.0 让 Agent 默认可以是咨询，不再把每次提问先做成工程。但长会话会在快速判断、实际改文件、再追问之间交替；仅 Agent 级默认意味着为切换而新建会话或另建 Agent，丢掉已有上下文。
+
+**决定与实现。** 在既有 sessions 表增加可空 `response_mode`，NULL 继承该会话冻结的 Agent 快照 metadata 默认，显式 execute/consult 优先；公开 Session 返回合成后的有效值，只有显式覆盖持久化。创建与既有 POST /sessions/:id 增量接受模式，非法400、null清除、仅空闲且无活跃 turn可改否则409 session_busy，成功追加带有效值的 session.updated。控制台输入区上方使用既有自绘 Select 展示本会话答复方式与后果，禁用态说明原因；不改 Agent、旧回合、历史事件或计费口径。
+
+**真实验收与修正。** 真实代表模型 OpenCode Go DeepSeek-V4.1-Flash、真实 Docker：同一自有生产 QA 会话从继承咨询切到执行，键盘提交后一次 Bash 输出 V439_EXEC_OK 42，两次成功模型调用共 .10 credits，正常答复；再指针切回咨询，一次成功模型调用 .05、零工具零 Todo、可读答复，累计 .15、end_turn。运行中直接 API 切换为 409 session_busy，不改当前模式，Agent 始终 v1。走查抓到保存中触发按钮 disabled 后的焦点落 body 并修复、手机 44px 与菜单换行重测；Chrome159 两视口48/48。六态 axe violations 空但各余 color-contrast incomplete，不当通过。
+
+**边界与门槛。** 手动选择，不自动识别意图、不热改运行中回合、不排预约、不跨会话；咨询尾部失败重试仍可让真实请求超过5并照常计费。自动最终 **304项/173模块/173节点/0环/0违规、Vite1937**，新增1项纯函数与合同隔离场景，Runtime23保持。无新表、HTTP路由、事件类型、ENV、依赖或模型。细节与证据见[ADR-0063](../decisions/0063-per-session-response-mode.md)、[架构](../architecture/per-session-response-mode.md)与[验收报告](../verification/acceptance-report.md)。
+## v4.38.0 显式答复模式：咨询先答当前问题，执行仍是默认（历史，提交见 `git log -1`）
 
 **来自真实体验的反馈。** 一个做足球话题咨询的 Agent 也会为了“显得严谨”做多轮计划、调用工具。用户想要的是当前问题的判断，而默认的执行姿态把咨询变成工程；不能简单全局禁工具，因为执行任务确实需要。产品决定在每 Agent 保存显式答复姿态：默认执行不变，咨询只做必要核验、不自动追加任务清单、逻辑步骤最多 5 个，仍可调用其启用工具。这是可解释的产品行为约束，不是模型能力升级或每次都选对的自动路由。
 

@@ -1,4 +1,4 @@
-import { responseModeFromMetadata, type AgentResponseMode } from '../server/src/agent-response-mode.ts';
+import { responseModeFromMetadata, responseModeOverride, effectiveResponseMode, type AgentResponseMode } from '../server/src/agent-response-mode.ts';
 import { responseModeFromMetadata as uiMode, metadataForResponseMode as uiMetadata } from '../web/src/features/agent-editor/responseMode.ts';
 
 let passed = 0; let failed = 0;
@@ -24,6 +24,17 @@ check('browser editor and host runner interpret the same metadata shape', () => 
   const samples = [undefined, null, [], 'consult', {}, { response_mode: 'consult' }, { response_mode: 'execute' }, { template_id: 'tpl_support_kb', response_mode: 'consult' }];
   for (const sample of samples) eq(uiMode(sample), responseModeFromMetadata(sample), 'runtime/UI parity for ' + JSON.stringify(sample));
   const m: AgentResponseMode = 'consult'; eq(JSON.stringify(uiMetadata({ template_id: 'tpl_x', nested: { a: 1 } }, m)), JSON.stringify({ template_id: 'tpl_x', nested: { a: 1 }, response_mode: 'consult' }), 'editor merge keeps template and future metadata');
+});
+check('session override resolves independently of the Agent snapshot; null restores inheritance', () => {
+  eq(effectiveResponseMode({ response_mode: 'consult' }, null), 'consult', 'missing override follows consult Agent');
+  eq(effectiveResponseMode({ response_mode: 'execute' }, undefined), 'execute', 'missing override follows execute Agent');
+  eq(effectiveResponseMode({ response_mode: 'consult' }, 'execute'), 'execute', 'session can override consult Agent down to execute');
+  eq(effectiveResponseMode({ response_mode: 'execute' }, 'consult'), 'consult', 'session can opt into consult without editing Agent');
+  eq(effectiveResponseMode({ response_mode: 'consult' }, 'bogus'), 'consult', 'malformed override is ignored and inherits Agent');
+  eq(effectiveResponseMode(undefined, 'consult'), 'consult', 'override works with missing Agent metadata');
+  eq(effectiveResponseMode({ response_mode: 'consult' }, ''), 'consult', 'empty override is not a mode');
+  eq(responseModeOverride('consult'), 'consult', 'consult is an override'); eq(responseModeOverride('execute'), 'execute', 'execute is an override');
+  for (const value of [null, undefined, '', 'Consult', true, {}, []]) eq(responseModeOverride(value), null, 'not an override: ' + JSON.stringify(value));
 });
 console.log('\nResponse mode: ' + passed + ' passed, ' + failed + ' failed');
 if (failed) process.exit(1);

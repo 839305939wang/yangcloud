@@ -10,3 +10,13 @@ export function responseModeFromMetadata(metadata: unknown): AgentResponseMode {
     && (metadata as Record<string, unknown>).response_mode === 'consult'
     ? 'consult' : 'execute';
 }
+
+/** A session override is deliberately optional: null or unknown values follow the Agent snapshot. */
+export function responseModeOverride(value: unknown): AgentResponseMode | null {
+  return value === 'consult' || value === 'execute' ? value : null;
+}
+
+/** Effective posture for the next turn. A per-session choice never rewrites Agent metadata. */
+export function effectiveResponseMode(agentMetadata: unknown, sessionOverride: unknown): AgentResponseMode {
+  return responseModeOverride(sessionOverride) ?? responseModeFromMetadata(agentMetadata);
+}

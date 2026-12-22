@@ -1,11 +1,27 @@
 
-# 验收报告：v4.38.0 答复模式 + 更早历史记录
+# 验收报告：v4.39.0 每会话答复方式 + 更早历史记录
 
-> **最新事实：2026-12-22（Asia/Shanghai）· YangCloud v4.38.0** · [文档中心](../README.md) · [ADR-0062](../decisions/0062-response-modes.md) · [答复模式架构](../architecture/response-modes.md) · [脱敏实测 JSON](../evidence/v4.38.0-consultation-mode-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.38.0 的按 Agent 答复模式：咨询不默认工程式多步执行，执行能力与既有默认兼容。v4.37.0 及更早记录作为历史保留，最新现状以本顶部与文档中心为准。
+> **最新事实：2026-12-22（Asia/Shanghai）· YangCloud v4.39.0** · [文档中心](../README.md) · [ADR-0063](../decisions/0063-per-session-response-mode.md) · [每会话答复方式架构](../architecture/per-session-response-mode.md) · [脱敏实测 JSON](../evidence/v4.39.0-session-response-mode-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.39.0 的每会话答复方式：默认继承 Agent 的答复姿态，空闲时可在同一会话显式切换接下来的执行／咨询。v4.38.0 及更早记录作为历史保留，最新现状以本顶部与文档中心为准。
 
 > 历史事实（v4.35.0）：2026-12-22（Asia/Shanghai）· YangCloud **v4.35.0** · [文档中心](../README.md) · [ADR-0059](../decisions/0059-bounded-closing-answer.md) · [收尾架构](../architecture/bounded-closing-answer.md) · [证据 JSON](../evidence/v4.35.0-bounded-closing-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.35.0 步数上限前无工具收尾；v4.34.0 TodoWrite 及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.38.0 显式答复模式：咨询不默认工程式执行（当前）
+## 0. v4.39.0 每会话答复方式：继承默认，在空闲时切换（当前）
+
+**来自真实使用的问题。** v4.38.0 把「执行任务／咨询答复」放到 Agent 默认，让足球知识咨询不必先列计划和反复跑工具。但真实工作需要同一段对话先快速判断、再执行多步任务、再回来问一个解释：若只能编辑 Agent 并新建会话才能切换，就会丢掉上下文或诱导重复执行。问题不是缺少下一种模型，而是缺少一个清楚、可撤销、不会暗中替用户决定的会话级姿态选择。
+
+**决定与行为。** `sessions.response_mode` 是可空列，NULL 继承会话冻结的 Agent 快照 `metadata.response_mode`（仅非数组对象上的精确 `consult` 进入咨询，其余为执行）；会话显式 `execute`／`consult` 优先。公开 Session DTO 始终返回有效 `response_mode`，不修改 Agent、不产生 Agent 版本、不重写之前回合或工具输出。新建会话与既有 `POST /api/v1/cloud/sessions/:id` 增量接受模式，null 清除覆盖恢复继承，其他值 400 `invalid_request_error`／`invalid_response_mode` 无部分写；仅 idle 且无活跃 turn 可改，运行或重新调度中返回 409 `conflict_error`／`session_busy`，不排队切换或中断当前回合。更新追加既有 `session.updated`，携带有效模式与标题；没有新路由或事件类型。每个后续回合（含恢复）都按同一对快照默认＋会话覆盖解析。
+
+**回合中的后果与限制。** 执行保持六种可选工具、TodoWrite 与默认 12 个逻辑步骤；咨询继续不提供 TodoWrite、提示优先直接回答、逻辑步骤至多 `min(maxSteps, 5)`，仍能调用 Agent 已启用工具，并非硬禁。无工具收尾占一格，答复完整性校验失败同一步最多再试两次，因此真实请求可超过 5 并照常计费；软预算只在调用前检查。模式不是自动意图分类器，不按每句话切换、不跨会话、不改历史答案的性质；没有新表、供应商、模型、ENV 或依赖。升级自动补可空列，v4.38 的咨询提示/截断及 v4.37 的完整性/失败记账均不改。
+
+**真实模型与两个视口的正反事实。** 自有生产 QA（不触碰原始用户会话）用 OpenCode Go DeepSeek-V4.1-Flash 和真实 Docker：Agent 默认 consult，会话默认继承；Chrome159 用真实键盘方向键/Enter 选执行后，同一会话两条成功模型请求 `.05+.05=.10 credits`、一次真实 Bash 工具结果 `V439_EXEC_OK 42`、正常可读答复和 `end_turn`。随后用真实指针切回咨询，再发一个整理建议问题：**一次成功模型请求、零工具/零 Todo、一条可读答复**，`.05 credits`，累计会话快照 `.15`、`end_turn`。期间直接 API 在途切换得到 409 `session_busy` 且有效模式未变；调用前后 Agent 一直 v1、metadata 默认 consult。真实浏览器**桌面 37/37＋手机 11/11＝48/48** 检查，刷新/重载保留模式与两条历史，历史执行组不丢，无外层横溢或意外 console/runtime/network 错误；仅覆盖一个代表模型、两条 QA 会话路径，不保证所有模型必遵咨询提示。
+
+**走查发现并修复的真实缺陷。** 选择保存期间触发按钮禁用，浏览器把焦点移到 body；保存成功则焦点停留 body，键盘和指针用户都丢失位置。`SessionResponseMode` 在保存结束并启用后，仅在 `document.activeElement === document.body` 时把焦点还给同一 Select 触发按钮，不抢用户已移走的焦点。修复后真实键盘提交的 `activeText` 为执行任务，指针切回为咨询答复；首次失败记录留本地，回归重测通过。手机 390px 触发按钮为 44px 高，选项与描述完整换行；别的模式说明、保存状态与错误均内联可读。全部走查与证据来自自有生产 QA 会话，未修改原始用户会话。
+
+**自动门槛、axe 和边界。** 最终 `pnpm verify` exit 0：**304 项**（上版 303 + `tests/response-mode.test.ts` 1 项纯逻辑覆盖 override、null 回退、两向优先和畸形输入；该文件共4项）；Contract31（新增真实隔离 HTTP/SQLite 继承、显式创建/更新/重载、400、409 busy 无副作用、null 清除和事件值）、Skill9、Runtime23、Architecture7 等。**173 TS/TSX 模块/173 节点/0 环/0 分层违规**、Vite **1937 modules**，资产 `index-c0m5yi2M.js`1,039.36kB/gzip308.83、`index-BphD8m9k.css`295.50kB/gzip57.53、懒加载 TerminalPanel JS344.46kB/css5.24；仅既有 >500kB chunk 警告。六个 axe 状态 violations 均为空，但各余一条 serious `color-contrast` incomplete：桌面默认咨询/展开菜单/执行答复/最终咨询 3/6/8/9 节点，手机咨询/菜单 2/2；未人工清除，**不当通过或 WCAG 认证**。
+
+**证据与可追溯性。** 本轮归档八张真实 Chrome PNG＋一份脱敏 JSON：桌面初始继承咨询、展开菜单、执行中、执行结果、最终咨询；手机咨询、展开菜单、最终咨询。仅来自自有 QA，不含原用户正文或 cookie。说明见[证据图库](./evidence-gallery.md)与[证据目录](../evidence/README.md)，机器可读记录见[实测 JSON](../evidence/v4.39.0-session-response-mode-live.json)。最终文档检查与更正计数：157 个 Markdown（docs 下 156）、5172 条相对链接、156 篇 docs 可达、13 个图、300 张 PNG、0 围栏错误、0 密钥命中、0 错误。下节开始的 v4.38.0 及更早验收是历史快照，不代替本顶部现状。
+
+## 历史：v4.38.0 显式答复模式：咨询不默认工程式执行（历史）
 
 **来自真实体验的问题。** 一个目标是足球知识咨询的 Agent 也会先列任务、反复调用工具以“证明认真”，让本可直接回答的问题等待更久、花更多 credits。这不是用户不会用工具：需要实时核验或真正改写文件时，工具是完成任务的必要能力；问题在默认只有工程执行姿态，没有让用户明确表达“先回答当前问题，必要时才核验”的地方。v4.37.0 已经减少无故事实或伪协议当作最终答复；本轮处理更前面的选择：不是每次咨询都值得多步工程。
 

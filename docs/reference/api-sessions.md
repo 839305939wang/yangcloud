@@ -4,7 +4,9 @@
 
 Session 是对话与执行的历史容器：它绑定一枚冻结的 Agent 快照、一个 Environment、可选的记忆库和预算。用户消息不是直接打到 Session 上的孤立接口，而是以事件写入（`POST /sessions/:id/events`），由后台 Runner 在每会话 Docker 沙箱中执行成 turn。本页只描述 Session 资源本身；事件的输入、历史分页、SSE 与运行时错误细节见 [事件与流式](./api-events-and-streaming.md)。实现见 `server/src/routes/cloud/sessions.ts`、`server/src/services/session-service.ts`、`server/src/serialize.ts` 与 `server/src/runner.ts`。
 
-**v4.38.0 增量（当前）**：无新增 REST 字段、查询参数、状态或持久事件。会话冻结的 Agent 配置若在既有 `metadata.response_mode` 中带精确 `"consult"`，该会话之后每个 turn 在 Runtime 按咨询答复执行（不提供 TodoWrite，逻辑步骤最多 5 个含收尾；仍可用启用工具，提示不是硬禁）；缺省/未知保持执行。实际请求可因完整性校验重试超过 5 并按实际 usage 计费，预算/用量字段口径不变。已有会话不因之后改 Agent 配置或版本而变。详见 [Agents §7.9](./api-agents.md#79-agent-答复模式既有-metadataresponse_mode-v4380)与[答复模式架构](../architecture/response-modes.md)。
+**v4.39.0 增量（当前）**：Session 对象新增只读有效字段 `response_mode: "execute" | "consult"`。数据库 `sessions.response_mode` 可为 NULL；NULL 继承冻结 Agent 快照 `metadata.response_mode`（仅非数组对象上精确 `consult`，其余 `execute`），会话显式覆盖优先但 Agent 快照与版本不变。创建可选 `response_mode`（省略/null 继承），既有 `POST /sessions/:id` 可传 `execute`、`consult` 或 `null` 清除覆盖；其他值 400 `invalid_request_error` / `invalid_response_mode` 且不部分写入。只有 `idle` 且无活跃 turn 可改，否则 409 `conflict_error` / `session_busy` 且有效模式不变。有 `response_mode` 的成功更新在既有 `session.updated` payload 中增加有效 `response_mode`（同时保留 title）；未提供该字段时 payload 仍仅 title。无新路由、事件类型、状态或请求替代格式；v4.38 的咨询限制、校验重试、计费/预算不变。详见[每会话答复方式架构](../architecture/per-session-response-mode.md)与 [ADR-0063](../decisions/0063-per-session-response-mode.md)。
+
+**v4.38.0 增量（历史）**：无新增 REST 字段、查询参数、状态或持久事件。会话冻结的 Agent 配置若在既有 `metadata.response_mode` 中带精确 `"consult"`，该会话之后每个 turn 在 Runtime 按咨询答复执行（不提供 TodoWrite，逻辑步骤最多 5 个含收尾；仍可用启用工具，提示不是硬禁）；缺省/未知保持执行。实际请求可因完整性校验重试超过 5 并按实际 usage 计费，预算/用量字段口径不变。已有会话不因之后改 Agent 配置或版本而变。详见 [Agents §7.9](./api-agents.md#79-agent-答复模式既有-metadataresponse_mode-v4380)与[答复模式架构](../architecture/response-modes.md)。
 
 **v4.37.0 增量（历史）**：调用上界与 REST 形状不变，最终答复新增完整性闸门。普通步/无工具收尾的已知工具协议伪文本或不合格空正文不会成为持久成功 `agent.message`：同一步最多两次退避重试，带 `usage` 的失败尝试照常计费并写失败 span；耗尽以 `session.error` 的 `malformed_final_answer` 或 `empty_final_answer`、`stop_reason:error` 结束。临时 SSE `event_delta.delta.type="content_retract"` 撤销可疑草稿，不新增事件或数据库字段。详见[最终答复完整性架构](../architecture/final-answer-integrity.md)与 [ADR-0061](../decisions/0061-answer-integrity.md)。
 
@@ -43,6 +45,7 @@ curl -s -X POST -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/sessions
 | `agent` | object | 冻结快照的嵌套 Agent 视图，见 §2.2；不是完整的 `publicAgent` |
 | `environment_id` | string \| null | 绑定的 Environment ID，形如 `env_…`；创建时总会解析出一个可用环境 |
 | `title` | string | 标题，缺省 `""`；任何接口写入时裁剪到 200 字符；首条用户消息在缺省标题时自动命名（见 §3） |
+| `response_mode` | string | **v4.39.0** 当前有效答复方式 `execute` 或 `consult`；继承 Agent 默认，或使用本会话显式覆盖，见顶部增量 |
 | `status` | string | 当前状态：`idle`、`queued`？不——持久状态见 §4；已软删的行读取时显示 `terminated`，但软删后正常读取为 404 |
 | `metadata` | object | 调用方元数据，创建/更新时原样 JSON 化存储（不做类型校验），读取时解析失败回退 `{}` |
 | `resources` | array | 调用方传入的资源引用列表，原样存取，默认 `[]`；其中 `{type:"memory_store", memory_store_id}` 会被校验记忆库存在并参与记忆注入，其它元素仅存储 |
@@ -125,6 +128,7 @@ curl -s -X POST -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/sessions
 | `agent` | 是 | Agent ID 字符串，或对象 `{ "id": "agent_…", "version": 可选整数 }`。缺失/假值返回 `400` `缺少必填字段 agent。`。Agent 不存在/跨工作区 `404` `Agent 不存在。`；已归档 `409 conflict_error` `不能使用已归档的 Agent 创建 Session。`；指定 `version` 不存在 `404` `Agent 版本不存在。` |
 | `environment_id` | 否 | 显式给定时必须属于当前工作区且未归档，否则 `404` `Environment 不存在。`。省略时取当前工作区 `is_default=1` 且未归档、按 `created_at ASC` 的第一条；没有可用环境返回 `400` `当前工作区没有可用环境，请先创建一个环境。` |
 | `title` | 否 | 若出现且不是字符串（包括 `null`、数字）则 `400` `title 必须是字符串。`；保存时 `(title || "").slice(0,200)` |
+| `response_mode` | 否 | **v4.39.0** 省略或 `null` 继承冻结 Agent 默认；`execute`／`consult` 保存为会话显式覆盖；其它值 `400 invalid_request_error`，`code:"invalid_response_mode"`，不创建 Session |
 | `budget` | 否 | 省略或显式 `null` 都保存为 `null`。非 `null` 时必须是对象，`type === "limit"` 且 `Number(max_credit_cost) > 0`，否则 `400` `budget 格式无效，应为 {type:"limit",max_credit_cost:"100.00"} 或 null。`。满足条件的对象整体 JSON 保存（多余键也保留，值不强制为数字字符串）；`max_credit_cost` 为纯软上限，见 §6 |
 | `memory_store_id` | 否 | 显式给定时必须属于当前工作区，否则 `404` `Memory Store 不存在。`。省略时取 `resources` 数组中首个 `{type:"memory_store"}` 的 `memory_store_id`，再没有则 `null` |
 | `resources` | 否 | 数组，默认 `[]`。其中每个 `type === "memory_store"` 且带非空 `memory_store_id` 的元素都会校验该记忆库存在（否则 `404 Memory Store 不存在。`）；其它内容原样保存，不校验类型 |
@@ -257,17 +261,18 @@ curl -s -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/sessions/$SESSIO
 
 ### 5.3 `POST /sessions/:id` 更新会话（`POST`，不是 `PATCH`）
 
-只接受三个可变字段：
+接受以下可变字段：
 
 | 字段 | 规则 |
 |---|---|
 | `title` | 出现时取 `String(b.title).slice(0,200)`；不要求先判类型，`null`/数字会被转成字符串；未提供保持原值 |
 | `metadata` | 出现时直接 `JSON.stringify(b.metadata)`，不做对象校验；之后读取可得到任意 JSON 值或 `{}`（解析失败回退） |
 | `budget` | `null` 清除预算；否则须非空对象、`type === "limit"` 且 `Number(max_credit_cost) > 0`，满足则整体 JSON 保存，否则 `400` 同上预算消息。预算降低不会中断进行中的模型请求，只影响后续检查 |
+| `response_mode` | **v4.39.0** 可选 `execute`／`consult` 显式覆盖，或 `null` 清除覆盖并继承 Agent 快照默认。其它值 `400 invalid_request_error`／`invalid_response_mode`，无部分更新。仅 `idle` 且无活跃 turn可改，否则 `409 conflict_error`／`session_busy`，消息「本轮尚未结束，暂时不能切换答复方式。请等待智能体完成后再试。」；不排队、不热改当前回合。成功响应与 `session.updated` 都反映有效值 |
 
-若控制台终端正在连接该沙箱（`hasActiveTerminal`）且请求体出现了 `budget` 字段（即使想设为 `null`），返回 `409 conflict_error`、`code: "terminal_active"`、消息 `控制台终端正在使用这个沙箱；终端期间仅允许修改会话标题等元数据，不能修改预算。请先关闭终端。`。标题与元数据在终端活跃时仍可修改。
+若控制台终端正在连接该沙箱（`hasActiveTerminal`）且请求体出现了 `budget` 字段（即使想设为 `null`），返回 `409 conflict_error`、`code: "terminal_active"`、消息 `控制台终端正在使用这个沙箱；终端期间仅允许修改会话标题等元数据，不能修改预算。请先关闭终端。`。标题、元数据与答复方式在终端活跃时仍可修改。
 
-其他字段（`status`、`agent`、`environment_id` 等）会被忽略。更新总是刷新 `updated_at`，并**无论是否改了标题**都追加一个 `session.updated` 事件、发送 `session.updated` Webhook；该事件的 payload 只含 `{title: 当前标题}`，不包含也看不出预算或元数据的变化。成功返回 `200` 与新的 `sessionPublic`。
+其他字段（`status`、`agent`、`environment_id` 等）会被忽略。更新总是刷新 `updated_at`，并**无论是否改了标题**都追加一个 `session.updated` 事件、发送 `session.updated` Webhook；未提供 `response_mode` 时 payload 只含 `{title: 当前标题}`；提供时还含合成后的有效 `{response_mode}`（即使清除覆盖，也是有效继承值而非 `null`）。事件仍不包含也看不出预算或元数据的变化。成功返回 `200` 与新的 `sessionPublic`；模式更新无活跃 turn 才接受，失败无部分写入。
 
 ```bash
 curl -s -X POST -H "Authorization: Bearer $API_KEY" -H 'Content-Type: application/json' \
@@ -406,6 +411,7 @@ curl -s -X POST -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/sessions
 | 400 | `invalid_request_error` | `当前工作区没有可用环境，请先创建一个环境。` | 未指定环境且无默认可用环境 |
 | 400 | `invalid_request_error` | `title 必须是字符串。` | 创建时 `title` 非字符串 |
 | 400 | `invalid_request_error` | `budget 格式无效，应为 {type:"limit",max_credit_cost:"100.00"} 或 null。` | 创建/更新预算形态非法 |
+| 400 | `invalid_request_error` | `code: "invalid_response_mode"`，仅 `execute`、`consult` 或 `null` 可用 | **v4.39.0** 创建显式模式非法，或更新模式值非法 |
 | 400 | `invalid_request_error` | `limit 必须是 1–100 的整数。` / `无效的 page 游标。` | 列表分页参数非法 |
 | 400 | `invalid_request_error` | `无效的 status 过滤值：<值>` | 列表 `statuses` 非法值 |
 | 400 | `invalid_request_error` | `order 只能是 asc 或 desc。` | 列表 `order` 非法 |
@@ -413,6 +419,7 @@ curl -s -X POST -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/sessions
 | 404 | `not_found_error` | `Session 不存在。` | 会话不存在、软删，或写接口遇到已归档会话；读取已归档会话可以成功 |
 | 409 | `conflict_error` | `不能使用已归档的 Agent 创建 Session。` | 用已归档 Agent |
 | 409 | `conflict_error` | `只有空闲（idle）的 Session 可以归档。请等待当前 turn 完成或取消后再试。` | 非空闲或存在活跃 turn 时归档 |
+| 409 | `conflict_error` | `本轮尚未结束，暂时不能切换答复方式。请等待智能体完成后再试。`，`code: "session_busy"` | **v4.39.0** 更新 `response_mode` 时会话非 idle 或存在活跃 turn；无写入、无事件、不排队 |
 | 409 | `conflict_error` | `已归档的 Session 不能删除。` | 删除已归档会话 |
 | 409 | `conflict_error` | `只有空闲的 Session 可以删除。` | 非空闲/有活跃 turn 时删除 |
 | 409 | `conflict_error` | `请先关闭控制台终端并等待工作区同步，再归档 Session。` / `…再删除 Session。`，`code: terminal_active` | 终端活跃时归档/删除 |

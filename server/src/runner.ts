@@ -10,7 +10,7 @@ import { skillBody } from './skill-package.ts';
 import { issueModelCapability, revokeModelCapability } from './model-gateway.ts';
 import { runSandboxRuntime, type RuntimeOutcome, type RuntimeStopReason } from './runtime-supervisor.ts';
 import { planTurnRecovery } from './turn-checkpoint.ts';
-import { responseModeFromMetadata } from './agent-response-mode.ts';
+import { effectiveResponseMode } from './agent-response-mode.ts';
 import { waitForTasksWithGrace } from './shutdown-grace.ts';
 import { ConcurrencyGate, parseConcurrencyLimit } from './concurrency-gate.ts';
 import { getAttachment, attachmentBytes, materializeAttachments, MAX_IMAGES_PER_MESSAGE, MAX_TOTAL_IMAGE_BYTES } from './attachments.ts';
@@ -295,7 +295,8 @@ async function runTurn(turn: any): Promise<void> {
   const agent = parseJson(session.agent_snapshot, null) || get<any>('SELECT * FROM agents WHERE id = ? AND workspace_id = ?', session.agent_id, session.workspace_id) || {};
   const info = getModelInfo(session.model || agent.model || '');
   const boundSkills = boundSkillsFromSnapshot(session.workspace_id, agent);
-  const responseMode = responseModeFromMetadata(typeof agent.metadata === 'string' ? parseJson(agent.metadata, {}) : agent.metadata);
+  // The operator may override only between turns. Every execution (including recovery) resolves the same snapshot + session pair.
+  const responseMode = effectiveResponseMode(typeof agent.metadata === 'string' ? parseJson(agent.metadata, {}) : agent.metadata, session.response_mode);
   const defs: ToolDefinition[] = TOOL_DEFINITIONS.filter(d => enabledToolNames(agent).includes(d.name));
   if (responseMode !== 'consult') defs.push(PLAN_TOOL_DEFINITION);
   if (boundSkills.length) defs.push(SKILL_TOOL_DEFINITION);

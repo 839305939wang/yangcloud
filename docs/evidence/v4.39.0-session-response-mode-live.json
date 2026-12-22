@@ -1,0 +1,576 @@
+{
+  "version": "v4.39.0",
+  "recorded_at": "2026-12-22T07:10:37.618Z",
+  "scope": "Own QA Agent and session on the production origin at 127.0.0.1:4310. Real pointer/keyboard Chrome, real OpenCode Go provider. The original user conversation was not modified.",
+  "browser": "Chrome/159.0.8154.110",
+  "model": "opencode-go:deepseek-v4.1-flash",
+  "fixture": {
+    "agent_id": "agent_3c4b37d946200fdd636fd3b8",
+    "session_id": "sess_8c59435097174eea452ce0c6",
+    "title": "QA v4.39.0｜同一会话：咨询 → 执行 → 咨询",
+    "agent_default": "consult",
+    "agent_version": 1
+  },
+  "desktop": {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "passed": 37,
+    "total": 37,
+    "checks": [
+      {
+        "name": "new session inherits factory consult mode and Agent remains unmodified",
+        "pass": true
+      },
+      {
+        "name": "session mode selector displays consult, enabled, collapsed, with accessible label",
+        "pass": true
+      },
+      {
+        "name": "session mode helper explains consult behavior and per-session effect",
+        "pass": true
+      },
+      {
+        "name": "desktop session has no page-level horizontal overflow",
+        "pass": true
+      },
+      {
+        "name": "real pointer opens session mode menu with two labeled options and consult selected",
+        "pass": true
+      },
+      {
+        "name": "menu descriptions explain execution and consultation limits",
+        "pass": true
+      },
+      {
+        "name": "both menu options on desktop show full label and description without clipping",
+        "pass": true
+      },
+      {
+        "name": "opened menu fits within desktop viewport and trigger reflects expanded state",
+        "pass": true
+      },
+      {
+        "name": "Escape closes only the menu and returns focus to selector",
+        "pass": true
+      },
+      {
+        "name": "Escape cancel does not change mode",
+        "pass": true
+      },
+      {
+        "name": "ArrowDown on focused trigger opens menu and marks current consult option active",
+        "pass": true
+      },
+      {
+        "name": "ArrowDown moves active option to execute without committing yet",
+        "pass": true
+      },
+      {
+        "name": "keyboard selection commits execute and selector reports saved mode",
+        "pass": true
+      },
+      {
+        "name": "execute helper reflects stable save and per-session scope",
+        "pass": true
+      },
+      {
+        "name": "changing session mode persists only session override and leaves Agent consult default/version untouched",
+        "pass": true
+      },
+      {
+        "name": "reload keeps execute mode and displays matching helper",
+        "pass": true
+      },
+      {
+        "name": "real keyboard text inserted into composer",
+        "pass": true
+      },
+      {
+        "name": "while a turn is running the selector is disabled and helper explains why",
+        "pass": true
+      },
+      {
+        "name": "busy composer shows stop action rather than send action",
+        "pass": true
+      },
+      {
+        "name": "server rejects mid-turn swap with 409 session_busy and leaves effective execute mode",
+        "pass": true
+      },
+      {
+        "name": "same session in execute mode really runs Bash and captures successful actual stdout V439_EXEC_OK 42",
+        "pass": true
+      },
+      {
+        "name": "execute turn ends normally at idle/end_turn with final readable answer and no failures",
+        "pass": true
+      },
+      {
+        "name": "busy state clears after completion and execute selector/helper remain usable",
+        "pass": true
+      },
+      {
+        "name": "execute UI shows the tool activity and final answer without error or overflow",
+        "pass": true
+      },
+      {
+        "name": "real pointer selects consult again; UI and API persist the session override",
+        "pass": true
+      },
+      {
+        "name": "switching back still leaves Agent default consult unchanged",
+        "pass": true
+      },
+      {
+        "name": "reload after second switch displays consult with prior execute answer still visible",
+        "pass": true
+      },
+      {
+        "name": "real keyboard text inserted into composer",
+        "pass": true
+      },
+      {
+        "name": "selector again disables during a consult turn",
+        "pass": true
+      },
+      {
+        "name": "same session back in consult answers directly with one successful model call and zero tools",
+        "pass": true
+      },
+      {
+        "name": "second turn ends normally and usage accumulates on the same session",
+        "pass": true
+      },
+      {
+        "name": "consult final UI shows two replies, no tool activity in new group, no errors and no overflow",
+        "pass": true
+      },
+      {
+        "name": "axe automated violations zero: initial-consult",
+        "pass": true
+      },
+      {
+        "name": "axe automated violations zero: menu-open",
+        "pass": true
+      },
+      {
+        "name": "axe automated violations zero: execute-answer",
+        "pass": true
+      },
+      {
+        "name": "axe automated violations zero: final-consult",
+        "pass": true
+      },
+      {
+        "name": "no unexpected console/runtime/log errors or failed network responses",
+        "pass": true
+      }
+    ],
+    "axe": {
+      "initial-consult": {
+        "violations": 0,
+        "passes": 39,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 3,
+            "note": "axe incomplete; not a pass and not a WCAG certification"
+          }
+        ]
+      },
+      "menu-open": {
+        "violations": 0,
+        "passes": 43,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 6,
+            "note": "axe incomplete; not a pass and not a WCAG certification"
+          }
+        ]
+      },
+      "execute-answer": {
+        "violations": 0,
+        "passes": 40,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 8,
+            "note": "axe incomplete; not a pass and not a WCAG certification"
+          }
+        ]
+      },
+      "final-consult": {
+        "violations": 0,
+        "passes": 42,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 9,
+            "note": "axe incomplete; not a pass and not a WCAG certification"
+          }
+        ]
+      }
+    },
+    "errors": {
+      "console": 0,
+      "runtime": 0,
+      "log": 0,
+      "responses": 0
+    },
+    "initial_helper": "优先直接回答，只在确有必要时使用少量工具核验；最多 5 个模型步骤（含自动收尾，校验重试另计）。 仅影响本会话接下来的回合，不修改 Agent。",
+    "trigger_rect": {
+      "x": 938,
+      "y": 719.984375,
+      "width": 148,
+      "height": 32
+    },
+    "select_changes": [
+      {
+        "how": "keyboard Escape then ArrowDown/ArrowDown/Enter",
+        "value": "execute",
+        "after_save": "执行任务",
+        "reload": "执行任务"
+      },
+      {
+        "how": "real pointer",
+        "value": "consult",
+        "after_save": "咨询答复",
+        "reload": "咨询答复"
+      }
+    ],
+    "menu_rect": {
+      "x": 938,
+      "y": 471.984375,
+      "width": 480,
+      "height": 114.46875,
+      "right": 1418,
+      "bottom": 586.453125
+    },
+    "busy": {
+      "selector_disabled": true,
+      "stop_control": [
+        {
+          "text": "停止本轮",
+          "disabled": false
+        }
+      ],
+      "helper": "本轮进行中，结束后可切换答复方式。",
+      "api_patch": {
+        "http": 409,
+        "body": {
+          "type": "error",
+          "request_id": "b6021eaf-00cc-40b4-b8ad-302130c05e75",
+          "error": {
+            "type": "conflict_error",
+            "message": "本轮尚未结束，暂时不能切换答复方式。请等待智能体完成后再试。",
+            "code": "session_busy"
+          }
+        }
+      }
+    },
+    "turns": {
+      "execute": {
+        "prompt": "请用 Bash 运行 node -e \"console.log('V439_EXEC_OK', 21*2)\"，然后告诉我输出结果。只做这一项工具检查。",
+        "event_counts": {
+          "user.message": 1,
+          "session.status_running": 1,
+          "span.model_request_start": 2,
+          "span.model_request_end": 2,
+          "agent.tool_use": 1,
+          "agent.tool_result": 1,
+          "agent.message": 1,
+          "session.usage": 1,
+          "session.status_idle": 1
+        },
+        "model_starts": 2,
+        "model_ends": [
+          {
+            "is_error": false,
+            "credits": 0.05
+          },
+          {
+            "is_error": false,
+            "credits": 0.05
+          }
+        ],
+        "tool_calls": [
+          {
+            "name": "Bash",
+            "result": {
+              "is_error": false,
+              "text": "V439_EXEC_OK 42\n"
+            }
+          }
+        ],
+        "final_messages": [
+          {
+            "id": "evt_1803635dc73e93962d2e625b08b23ab8",
+            "text": "输出结果为：\n\n```\nV439_EXEC_OK 42\n```"
+          }
+        ],
+        "session_usage_snapshot": [
+          {
+            "model_credits": 0.1,
+            "total_credits": 0.1,
+            "tool_credits": {}
+          }
+        ],
+        "idle": [
+          {
+            "id": "evt_ac595f09626d58602a3c4733145cc6ce",
+            "stop_reason": {
+              "type": "end_turn"
+            }
+          }
+        ],
+        "failed_spans": []
+      },
+      "consult": {
+        "prompt": "周末想在家做一次简单的大扫除。请直接给我三条先后顺序建议，不需要使用工具或查资料。",
+        "event_counts": {
+          "user.message": 1,
+          "session.status_running": 1,
+          "span.model_request_start": 1,
+          "agent.message": 1,
+          "span.model_request_end": 1,
+          "session.usage": 1,
+          "session.status_idle": 1
+        },
+        "model_starts": 1,
+        "model_ends": [
+          {
+            "is_error": false,
+            "credits": 0.05
+          }
+        ],
+        "tool_calls": [],
+        "final_messages": [
+          {
+            "id": "evt_4ee1d2773d6044c0111674a3e2614d93",
+            "text": "1. **先整理归位**：把散落的物品放回原位，先扔掉垃圾，让后面清洁少绕路。\n2. **再从上到下除尘**：先擦灯具、柜顶、窗户等高处，再擦桌面、家具，最后拖地，避免灰尘落回干净处。\n3. **最后按区域收尾**：厨房和卫生间用清洁剂处理油污与水垢，地面留到最后统一拖，并开窗通风晾干。"
+          }
+        ],
+        "session_usage_snapshot": [
+          {
+            "model_credits": 0.15,
+            "total_credits": 0.15,
+            "tool_credits": {}
+          }
+        ],
+        "idle": [
+          {
+            "id": "evt_1df35f93ca5d74c665cdd71805986e89",
+            "stop_reason": {
+              "type": "end_turn"
+            }
+          }
+        ],
+        "failed_spans": []
+      }
+    },
+    "final_ui": {
+      "bubbles": 2,
+      "tool_cards": 1,
+      "activity_text": [
+        "已完成 1 项处理\n运行命令 1\n执行明细"
+      ],
+      "dividers": [
+        "本轮结束 · 任务完成",
+        "本轮结束 · 任务完成"
+      ],
+      "errors": [],
+      "outer_horizontal_overflow": 0
+    },
+    "outer_horizontal_overflow": 0,
+    "agent_unchanged": {
+      "version": 1,
+      "metadata": {
+        "qa": "v4.39.0",
+        "response_mode": "consult",
+        "qc_tag": "v439-live"
+      }
+    }
+  },
+  "mobile": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "passed": 11,
+    "total": 11,
+    "checks": [
+      {
+        "name": "mobile shows persisted consult selector in final same-session conversation",
+        "pass": true
+      },
+      {
+        "name": "mobile selector meets 44px touch height and helper text is readable",
+        "pass": true
+      },
+      {
+        "name": "mobile helper has no clipped horizontal overflow",
+        "pass": true
+      },
+      {
+        "name": "mobile menu fits viewport and exposes both options selected consult",
+        "pass": true
+      },
+      {
+        "name": "mobile option labels and descriptions wrap fully without clipping",
+        "pass": true
+      },
+      {
+        "name": "real pointer on mobile also switches to execute and reflects saved mode",
+        "pass": true
+      },
+      {
+        "name": "mobile returns session to consult, preserving conversation and no page overflow",
+        "pass": true
+      },
+      {
+        "name": "mobile reload confirms final consult mode persists with answer visible and no errors",
+        "pass": true
+      },
+      {
+        "name": "axe automated violations zero: mobile-consult",
+        "pass": true
+      },
+      {
+        "name": "axe automated violations zero: mobile-menu-open",
+        "pass": true
+      },
+      {
+        "name": "no unexpected console/runtime/log errors or failed network responses",
+        "pass": true
+      }
+    ],
+    "axe": {
+      "mobile-consult": {
+        "violations": 0,
+        "passes": 42,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 2,
+            "note": "axe incomplete; not a pass and not a WCAG certification"
+          }
+        ]
+      },
+      "mobile-menu-open": {
+        "violations": 0,
+        "passes": 46,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 2,
+            "note": "axe incomplete; not a pass and not a WCAG certification"
+          }
+        ]
+      }
+    },
+    "errors": {
+      "console": 0,
+      "runtime": 0,
+      "log": 0,
+      "responses": 0
+    },
+    "initial_trigger_rect": {
+      "x": 226,
+      "y": 781.046875,
+      "width": 136,
+      "height": 44
+    },
+    "menu_rect": {
+      "x": 8,
+      "y": 450.046875,
+      "width": 374,
+      "height": 129.859375,
+      "right": 382,
+      "bottom": 579.90625
+    },
+    "options": [
+      {
+        "label": "执行任务",
+        "description": "可调用工具完成多步任务，适合写代码、查资料和修改文件。",
+        "selected": "false",
+        "label_clipped": false,
+        "description_clipped": false
+      },
+      {
+        "label": "咨询答复",
+        "description": "优先直接回答，仅必要时用工具核验；最多 5 个模型步骤（重试另计）。",
+        "selected": "true",
+        "label_clipped": false,
+        "description_clipped": false
+      }
+    ],
+    "pointer_transitions": {
+      "execute": "执行任务",
+      "consult": "咨询答复",
+      "after_reload": "咨询答复"
+    },
+    "retained_bubbles": [
+      "输出结果为：\n\nV439_EXEC_OK 42",
+      "先整理归位：把散落的物品放回原位，先扔掉垃圾，让后面清洁少绕路。\n再从上到下除尘：先擦灯具、柜顶、窗户等高处，再擦桌面、家具，最后拖地，避免灰尘落回干净处。\n最后按区域收尾：厨房和卫生间用清洁剂处理油污与水垢，地面留到最后统一拖，并开窗通风晾干。"
+    ],
+    "outer_horizontal_overflow": 0
+  },
+  "totals": {
+    "checks": 48,
+    "passed": 48,
+    "axe_states": 6,
+    "automated_axe_violations": 0
+  },
+  "interpretation": "Checks establish the recorded flows only. Axe incomplete color-contrast items are not passes, not manual accessibility certification, and not a WCAG conformance statement. Model usage is a representative OpenCode Go model, not all providers/models.",
+  "screenshots": [
+    {
+      "file": "v4.39.0-session-mode-desktop-consult.png",
+      "bytes": 241282,
+      "role": "desktop-consult"
+    },
+    {
+      "file": "v4.39.0-session-mode-desktop-menu.png",
+      "bytes": 235291,
+      "role": "desktop-menu"
+    },
+    {
+      "file": "v4.39.0-session-mode-desktop-executing.png",
+      "bytes": 194815,
+      "role": "desktop-executing"
+    },
+    {
+      "file": "v4.39.0-session-mode-desktop-execute-answer.png",
+      "bytes": 227825,
+      "role": "desktop-execute-answer"
+    },
+    {
+      "file": "v4.39.0-session-mode-desktop-final-consult.png",
+      "bytes": 251258,
+      "role": "desktop-final-consult"
+    },
+    {
+      "file": "v4.39.0-session-mode-mobile-consult.png",
+      "bytes": 90605,
+      "role": "mobile-consult"
+    },
+    {
+      "file": "v4.39.0-session-mode-mobile-menu.png",
+      "bytes": 95105,
+      "role": "mobile-menu"
+    },
+    {
+      "file": "v4.39.0-session-mode-mobile-final.png",
+      "bytes": 90287,
+      "role": "mobile-final"
+    }
+  ]
+}

@@ -4,14 +4,17 @@ import type { Session } from '../../types';
 import { Button, cx } from '../../components';
 import type { PendingImage } from './useSessionController';
 import type { DraftStatus } from './useSessionDraft';
+import SessionResponseMode from './SessionResponseMode';
+import type { AgentResponseMode } from '../agent-editor/responseMode';
 
 type Props = {
   session: Session; busy: boolean; cannotSend: boolean; input: string; setInput: (value: string) => void; draftStatus: DraftStatus; draftRestored: boolean;
   sending: boolean; stopping: boolean; actionError: string; onSend: () => void; onStop: () => void;
   pendingImages: PendingImage[]; uploadingImages: boolean; onAddImages: (files: File[]) => void; onRemoveImage: (localId: string) => void; onRetryImage: (localId: string) => void;
+  modeSaving: boolean; modeError: string; onModeChange: (mode: AgentResponseMode) => void;
 };
 
-export default function ChatComposer({ session, busy, cannotSend, input, setInput, draftStatus, draftRestored, sending, stopping, actionError, onSend, onStop, pendingImages, uploadingImages, onAddImages, onRemoveImage, onRetryImage }: Props) {
+export default function ChatComposer({ session, busy, cannotSend, input, setInput, draftStatus, draftRestored, sending, stopping, actionError, onSend, onStop, pendingImages, uploadingImages, onAddImages, onRemoveImage, onRetryImage, modeSaving, modeError, onModeChange }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const archived = !!session.archived_at;
   const terminated = session.status === 'terminated';
@@ -20,6 +23,7 @@ export default function ChatComposer({ session, busy, cannotSend, input, setInpu
   const pickDisabled = cannotSend || busy || sending;
   return (
           <div className="composer-area">
+            <SessionResponseMode value={session.response_mode === 'consult' ? 'consult' : 'execute'} saving={modeSaving} error={modeError} disabled={busy || cannotSend || sending || modeSaving} onChange={onModeChange} hint={busy ? '本轮进行中，结束后可切换答复方式。' : sending ? '正在发送消息，请稍候再切换。' : undefined} />
             {actionError ? <div className="composer-error"><AlertCircle size={14} /> {actionError}</div> : null}
             {archived ? <div className="composer-locked"><Archive size={15} /> 这个会话已归档，历史记录仍然可以查看，但不能再发送消息。</div> : null}
             {terminated ? <div className="composer-locked"><AlertCircle size={15} /> 这个会话已经终止，请创建一个新会话来继续。</div> : null}

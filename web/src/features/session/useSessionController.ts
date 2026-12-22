@@ -7,6 +7,7 @@ import { EVENT_TYPES, eventsToText, mergeEvents, textOf, type EventsPage, type S
 import { findTodoPlan } from './todoPlan';
 import { findAnswerRecovery, isLeakedToolProtocol } from './finalAnswer';
 import { useSessionDraft } from './useSessionDraft';
+import type { AgentResponseMode } from '../agent-editor/responseMode';
 
 export type PendingImage = { localId: string; name: string; previewUrl: string; status: 'uploading' | 'ready' | 'error'; fileId?: string; mimeType?: string; width?: number; height?: number; sizeBytes?: number; error?: string; file?: File };
 
@@ -53,6 +54,9 @@ export function useSessionController(id: string, starterPrompt: string) {
   const [sending, setSending] = useState(false);
   sendingRef.current = sending;
   const [stopping, setStopping] = useState(false);
+  const [modeSaving, setModeSaving] = useState(false);
+  const [modeError, setModeError] = useState('');
+  const modeSavingRef = useRef(false);
   const [actionError, setActionError] = useState('');
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [archiving, setArchiving] = useState(false);
@@ -136,7 +140,13 @@ export function useSessionController(id: string, starterPrompt: string) {
       if (type === 'session.status_rescheduled') setSession(s => s ? { ...s, status: 'rescheduling' } : s);
       if (type === 'session.status_terminated') setSession(s => s ? { ...s, status: 'terminated' } : s);
       if (type === 'session.status_idle') { setSession(s => s ? { ...s, status: 'idle', stop_reason: data.stop_reason || s.stop_reason } : s); setStopping(false); }
-      if (type === 'session.updated' && typeof data.title === 'string') setSession(s => s ? { ...s, title: data.title } : s);
+      if (type === 'session.updated') setSession(s => {
+        if (!s) return s;
+        const next = { ...s };
+        if (typeof data.title === 'string') next.title = data.title;
+        if (data.response_mode === 'execute' || data.response_mode === 'consult') next.response_mode = data.response_mode;
+        return next;
+      });
       if (type.startsWith('session.') || type === 'agent.tool_use') void refreshQuiet();
     };
 
@@ -376,6 +386,19 @@ export function useSessionController(id: string, starterPrompt: string) {
     finally { setRenaming(false); }
   };
 
+  const changeResponseMode = async (mode: AgentResponseMode) => {
+    if (modeSavingRef.current || !session || mode === session.response_mode) return;
+    // These are the same boundaries the API enforces; the control stays disabled, this guards races.
+    if (busy || cannotSend || sending) { setModeError(busy ? '本轮仍在进行，请等它结束后再切换答复方式。' : '当前会话不能切换答复方式。'); return; }
+    modeSavingRef.current = true; setModeSaving(true); setModeError('');
+    try {
+      const updated = await cloudApi<Session>('/sessions/' + id, { method: 'POST', body: { response_mode: mode } });
+      setSession(updated);
+      toast(mode === 'consult' ? '本会话已切换为咨询答复' : '本会话已切换为执行任务');
+    } catch (e) { setModeError(errorMessage(e)); }
+    finally { modeSavingRef.current = false; setModeSaving(false); }
+  };
+
   const copyTranscript = async () => {
     // Never put a rejected raw protocol envelope on the clipboard as if it were an answer.
     const text = eventsToText(events.filter(e => e.type === 'user.message' || (e.type === 'agent.message' && !isLeakedToolProtocol(textOf(e.content)))));
@@ -394,7 +417,7 @@ export function useSessionController(id: string, starterPrompt: string) {
 
   return {
     session, events, streams, streamEntries, toolResults, todoPlan, answerRecovery, hasConversation, typing,
-    loading, loadError, hasMore, loadingOlder, connection,
+    loading, loadError, hasMore, loadingOlder, connection, modeSaving, modeError, changeResponseMode,
     input, setInput, draftStatus: draft.status, draftRestored: draft.restored, pendingImages, uploadingImages, uploadImages, removeImage, retryImage, sending, stopping, actionError,
     archiveOpen, setArchiveOpen, archiving, restoring, reclaimOpen, setReclaimOpen, reclaiming, renameOpen, setRenameOpen, renameValue, setRenameValue, renaming,
     exportOpen, openExport, closeExport,

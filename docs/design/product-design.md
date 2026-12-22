@@ -1,7 +1,9 @@
 # 产品设计：让 Agent 真正交付工作
 
-> 产品设计基础 **v2.2.0**，当前产品 **v4.38.0** · 2026-12-22 · 返回 [文档中心](../README.md) · 相关：[控制台设计](./console-design.md)、[验收报告](../verification/acceptance-report.md)、[边界与路线](../history/roadmap-and-limits.md)。
-> **v4.38.0 答复模式：咨询先回答问题（当前增量）**：有些问题需要执行，有些只需要一个有依据的回答；让足球咨询也默认列计划、连续开工具，是把工程流程错误地当成所有问题的答案。每个 Agent 可显式保存默认「执行任务」或「咨询答复」，默认行为不变；咨询提示先答当前问题、必要时才高价值核验，不给 TodoWrite，逻辑步骤最多 5 个（含收尾），仍可使用其启用工具。重试仍另计调用和费用，模式不热改旧会话、不是硬禁工具或答案质量保证。产品目标是让等待与费用更符合用户所问，不是偷偷减少能力。详见 [ADR-0062](../decisions/0062-response-modes.md)、[答复模式架构](../architecture/response-modes.md)与[验收报告](../verification/acceptance-report.md)。
+> 产品设计基础 **v2.2.0**，当前产品 **v4.39.0** · 2026-12-22 · 返回 [文档中心](../README.md) · 相关：[控制台设计](./console-design.md)、[验收报告](../verification/acceptance-report.md)、[边界与路线](../history/roadmap-and-limits.md)。
+> **v4.39.0 每会话答复方式：长对话不必为切换另开上下文（当前增量）**：Agent 默认只适合新建会话；真实长对话会在快速判断、执行任务和再次提问间来回，一直继承或被迫另开会话都不自然。现在会话可显式保存自己的执行任务/咨询答复覆盖，默认仍继承冻结 Agent 快照；只影响接下来回合，不改 Agent、历史回答或完成工具结果。运行中不切、无自动分类或跨会话，是用户可理解、可撤销的上下文内选择。真实同会话执行一次 Bash/.10后咨询零工具/.05，累计.15；自动304项、Chrome48/48但 axe incomplete不当通过。详见[ADR-0063](../decisions/0063-per-session-response-mode.md)、[架构](../architecture/per-session-response-mode.md)与[验收报告](../verification/acceptance-report.md)。
+>
+> **v4.38.0 答复模式：咨询先回答问题（历史增量）**：有些问题需要执行，有些只需要一个有依据的回答；让足球咨询也默认列计划、连续开工具，是把工程流程错误地当成所有问题的答案。每个 Agent 可显式保存默认「执行任务」或「咨询答复」，默认行为不变；咨询提示先答当前问题、必要时才高价值核验，不给 TodoWrite，逻辑步骤最多 5 个（含收尾），仍可使用其启用工具。重试仍另计调用和费用，模式不热改旧会话、不是硬禁工具或答案质量保证。产品目标是让等待与费用更符合用户所问，不是偷偷减少能力。详见 [ADR-0062](../decisions/0062-response-modes.md)、[答复模式架构](../architecture/response-modes.md)与[验收报告](../verification/acceptance-report.md)。
 >
 > **v4.37.0 答复完整性与恢复（历史增量）**：终点不是“非空就算答复”。Runtime 对模型正文设暂存门与完整校验，已知工具协议泄漏和空收尾不会成为可读结论；有界重试、失败用量如实入账，收尾与普通调用一致，浏览器用瞬态撤回并展示诚实恢复入口。它改善“没有可读最终答复”的失败体验，不提高模型知识正确率、不保证检测一切畸形文本，仍受同一模型预算、时延与普通工具权限边界约束。详见 [ADR-0061](../decisions/0061-answer-integrity.md)、[答复完整性架构](../architecture/final-answer-integrity.md)与[验收报告](../verification/acceptance-report.md)。
 >

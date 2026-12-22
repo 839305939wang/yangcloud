@@ -28,13 +28,15 @@ export function newSessionFromBody(b: any): any {
   const title = (b.title || '').slice(0, 200);
   const budget = b.budget === undefined ? null : b.budget;
   if (budget && (typeof budget !== 'object' || budget.type !== 'limit' || !(Number(budget.max_credit_cost) > 0))) throw err(400, 'budget 格式无效，应为 {type:"limit",max_credit_cost:"100.00"} 或 null。');
+  const responseMode = b.response_mode === undefined ? null : b.response_mode;
+  if (responseMode !== null && responseMode !== 'execute' && responseMode !== 'consult') throw err(400, 'response_mode 只能是 execute、consult 或 null。', 'invalid_request_error', 'invalid_response_mode');
   const id = rid('sess'); const ts = now();
   const memory = b.memory_store_id || (Array.isArray(b.resources) ? b.resources.find((r: any) => r?.type === 'memory_store')?.memory_store_id : null) || null;
   if (memory) existsOr404(get<any>('SELECT id FROM memory_stores WHERE id = ? AND workspace_id = ?', memory, currentWorkspaceId()), 'Memory Store');
   if (Array.isArray(b.resources)) for (const r of b.resources) if (r && r.type === 'memory_store' && r.memory_store_id) existsOr404(get<any>('SELECT id FROM memory_stores WHERE id = ? AND workspace_id = ?', r.memory_store_id, currentWorkspaceId()), 'Memory Store');
-  run('INSERT INTO sessions (id,workspace_id,agent_id,environment_id,memory_store_id,title,status,model,metadata,archived_at,created_at,updated_at,budget,environment_variables,resources,vault_ids,agent_snapshot,agent_version,stop_reason,total_credits,input_tokens,output_tokens,active_seconds,model_credits,sandbox_runtime_credits,tool_credits) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+  run('INSERT INTO sessions (id,workspace_id,agent_id,environment_id,memory_store_id,title,status,model,metadata,archived_at,created_at,updated_at,budget,environment_variables,resources,vault_ids,agent_snapshot,agent_version,stop_reason,total_credits,input_tokens,output_tokens,active_seconds,model_credits,sandbox_runtime_credits,tool_credits,response_mode) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
     id, currentWorkspaceId(), agId, envId, memory, title, 'idle', snapshot.model || agent.model, JSON.stringify(b.metadata || {}), null, ts, ts,
-    budget ? JSON.stringify(budget) : null, JSON.stringify(b.environment_variables || {}), JSON.stringify(b.resources || []), JSON.stringify(b.vault_ids || []), JSON.stringify(snapshot), snapshot.version || 1, null, 0, 0, 0, 0, 0, 0, '{}');
+    budget ? JSON.stringify(budget) : null, JSON.stringify(b.environment_variables || {}), JSON.stringify(b.resources || []), JSON.stringify(b.vault_ids || []), JSON.stringify(snapshot), snapshot.version || 1, null, 0, 0, 0, 0, 0, 0, '{}', responseMode);
   const created = get<any>('SELECT * FROM sessions WHERE id = ?', id);
   emitWebhookEvent(currentWorkspaceId(), 'session.created', id);
   return created;

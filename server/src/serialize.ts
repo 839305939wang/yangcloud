@@ -5,6 +5,7 @@ function J(v:any,fb:any){ if(typeof v==='string') return parseJson(v,fb); return
 import { getModelInfo } from './model-catalog.ts';
 import { publicSkillView, type SkillRow } from './services/skill-service.ts';
 import { sandboxIdleTtlMs } from './sandbox.ts';
+import { effectiveResponseMode } from './agent-response-mode.ts';
 
 export function sandboxLifecyclePublic(s: any): any {
   const ttl = sandboxIdleTtlMs();
@@ -58,6 +59,8 @@ export function sessionPublic(s: any): any {
   return {
     id: s.id, type: 'session', agent: nestedAgent(snapshot), environment_id: s.environment_id || null,
     title: s.title || '', status: s.deleted_at ? 'terminated' : s.status, metadata: J(s.metadata, {}),
+    // Public effective posture; response_mode_override stays private so rollback/inheritance semantics remain a server detail.
+    response_mode: effectiveResponseMode(J(snapshot.metadata, {}), s.response_mode),
     resources: J(s.resources, []), vault_ids: J(s.vault_ids, []), deployment_id: null, outcome_evaluations: [],
     stats: { active_seconds: Math.round(s.active_seconds || 0), duration_seconds: duration },
     environment_variables: J(s.environment_variables, {}), archived_at: s.archived_at || null,

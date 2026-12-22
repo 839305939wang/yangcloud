@@ -1,6 +1,8 @@
 # 答复模式：先回答问题，或按目标多步执行
 
-> 当前产品 **v4.38.0** · 2026-12-22 · [文档中心](../README.md) · [ADR-0062](../decisions/0062-response-modes.md) · [Agent API](../reference/api-agents.md) · [验收报告](../verification/acceptance-report.md) · [用户指南](../guide/user-guide.md)
+> v4.38.0 Agent 默认答复模式基础（历史）· 2026-12-22 · **当前 v4.39.0 已加入每会话显式覆盖与继承规则，优先阅读[每会话答复方式](./per-session-response-mode.md)与 [ADR-0063](../decisions/0063-per-session-response-mode.md)** · [文档中心](../README.md) · [ADR-0062](../decisions/0062-response-modes.md) · [Agent API](../reference/api-agents.md) · [验收报告](../verification/acceptance-report.md) · [用户指南](../guide/user-guide.md)
+
+> **v4.39.0 当前口径补充：** 本页保留 v4.38.0 的 Agent 默认、Runtime 提示、步骤上限与真实验收基础。该默认仍是新会话与 NULL 覆盖的继承来源；但有效模式现在优先取会话显式覆盖（ADR-0063），所以下文“只影响新会话、旧会话不能改”的说法仅描述 v4.38.0 的历史边界。v4.39.0 可在空闲会话中改接下来的有效模式而不改 Agent 或已完成回合，见[新架构](./per-session-response-mode.md)。
 
 ## 1. 问题与边界
 
@@ -10,15 +12,15 @@
 
 ## 2. 一个可保存的 Agent 属性
 
-答复模式保存在既有 `agents.metadata.response_mode`：只有非数组对象上的字符串 **`consult`** 选择咨询答复；缺省、`execute`、其他值或畸形 metadata 都保持原来的 **`execute`**。字段是保留名，与 `template_id` 等无关元数据共存，不新增列/表/迁移或环境变量。
+答复模式保存在既有 `agents.metadata.response_mode`：只有非数组对象上的字符串 **`consult`** 选择咨询答复；缺省、`execute`、其他值或畸形 metadata 都保持原来的 **`execute`**。字段是保留名，与 `template_id` 等无关元数据共存，v4.38.0 时该 Agent 默认不新增列/表/迁移或环境变量；v4.39.0 另加可空会话 response_mode 覆盖并按上文合成有效值。
 
 - 宿主 `server/src/agent-response-mode.ts` 导出 `responseModeFromMetadata(metadata: unknown)`；浏览器 `web/src/features/agent-editor/responseMode.ts` 有同规则的 `responseModeFromMetadata` 与 `metadataForResponseMode(metadata, mode)`。后者仅浅克隆对象并覆盖 `response_mode`，不清空模板来源等无关键。两处针对同一契约做纯函数测试。
 - 智能体编辑器第三节「答复模式」用两张互斥的 `aria-pressed` 按钮展示「执行任务」和「咨询答复」及说明；默认执行任务。表单指纹包含模式，未保存选择只在本页草稿；保存仍走原 Agent 更新接口，将 `metadata` 写入并生成新版本。恢复旧版本、复制当前配置会按既有 metadata 快照保留模式。
-- 模式是 Agent 配置，不是网页级开关。保存或恢复之后新建的会话取其快照；**已经创建的会话绑定旧快照，不热切换正在运行或旧的 turn**。UI 也明说“保存后对之后新建的会话生效”。要体验新模式，保存后新建会话；没有批量迁移旧会话。
+- v4.38.0 时模式只是 Agent 默认，不是网页级开关，保存或恢复之后新建的会话取其快照；**已有 Agent 快照不因后续编辑改变，不在运行中热改写**。v4.39.0 起旧会话可经显式会话覆盖切换下个回合的有效模式（空覆盖仍继承快照），但没有批量迁移旧 Agent 默认，已完成回合不重写。
 
 ## 3. 咨询模式在一个 turn 中做什么
 
-宿主 `server/src/runner.ts` 从本 turn 的 Agent 快照读取模式，`RuntimeInitOptions.responseMode` 仅传 `consult` 或 `execute`，容器 `sandbox/runtime/agent-runtime.mjs` 归一化后运行：
+v4.39.0 起宿主每回合合成 Agent 快照默认与会话显式覆盖（见新架构）；本页描述继承/Agent 默认本身的 Runtime 行为。宿主 `server/src/runner.ts` 从本 turn 的有效模式（v4.38 仅来自 Agent 快照）读取，`RuntimeInitOptions.responseMode` 仅传 `consult` 或 `execute`，容器 `sandbox/runtime/agent-runtime.mjs` 归一化后运行：
 
 1. **步骤少而完整。** 咨询 turn 的逻辑模型步骤上限为 `min(requestedMaxSteps, 5)`，最少 1；`YANGCLOUD_MAX_STEPS` 仍可设得更低，默认 12 在咨询时收为 5。这里的“步骤”包括最后自动无工具收尾。答复完整性校验失败的重试发生在同一步，最多两次且另计真实调用；因此**不承诺最多 5 次计费请求或 5 次工具调用**。宿主的取消、错误、预算和 output token 约束不变。
 2. **不要求工程式任务清单。** 咨询模式不向模型提供 `TodoWrite` 定义；执行模式仍在每轮固定附上它。浏览器没有新增待办/模式状态或旧计划清理逻辑。执行工具方面，咨询并没有暴力改掉 Agent 已保存的启用配置：Runtime 仍能使用该快照中启用的工具，工具定义没有改成白名单或只读；是否调用由模型在提示约束下判断。

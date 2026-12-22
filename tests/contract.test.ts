@@ -457,6 +457,11 @@ test('session create, update, idle cancel is a 200 no-op, archive semantics', as
   eq(sessionA.status, 'idle', 'session idle'); eq(sessionA.agent.id, agent.id, 'session agent'); eq(sessionA.agent.version, agent.version, 'session snapshots latest agent version after Skill binding update');
   eq(sessionA.environment_id, env.id, 'session environment'); eq(sessionA.memory_store_id, memoryStore.id, 'session memory store');
   eq(sessionA.title, '契约绑定会话', 'session title'); eq(sessionA.usage.total_credits, 0, 'new session credits'); eq(sessionA.metadata.tag, 'contract', 'session metadata');
+  eq(sessionA.response_mode, 'execute', 'missing Agent metadata and override resolve to execute');
+
+  r = await req('/api/v1/cloud/sessions/' + sessionA.id, { method: 'POST', body: { response_mode: 'consult' } });
+  expectStatus(r, 200, 'switch default session to consult'); eq(r.body.response_mode, 'consult', 'session override is public and effective');
+  r = await req('/api/v1/cloud/sessions/' + sessionA.id + '?include_archived=true'); expectStatus(r, 200, 'reload session override'); eq(r.body.response_mode, 'consult', 'session override persists'); eq(r.body.metadata.tag, 'contract', 'changing mode preserves session metadata');
   expect(Number(sessionA.budget?.max_credit_cost) === 1, 'session budget saved');
 
   r = await req('/api/v1/cloud/sessions?agent_id=' + agent.id); expectStatus(r, 200, 'filter sessions');
@@ -485,6 +490,34 @@ test('session create, update, idle cancel is a 200 no-op, archive semantics', as
   expect(r.body.data.some((x: any) => x.id === sessionA.id), 'include_archived includes session');
   r = await req('/api/v1/cloud/sessions/' + sessionA.id + '/cancel', { method: 'POST' }); expectError(r, 404, 'not_found_error', 'cancel archived');
   r = await req('/api/v1/cloud/sessions/' + sessionA.id, { method: 'DELETE' }); expectError(r, 409, 'conflict_error', 'delete archived');
+});
+
+test('per-session response modes inherit Agent defaults and validate overrides', async () => {
+  let r = await req('/api/v1/cloud/agents', { method: 'POST', body: { name: '答复方式契约 Agent ' + Date.now().toString(36), model: compatModel.model_key, metadata: { response_mode: 'consult', preserved: true } } });
+  expectStatus(r, 200, 'create consult-default Agent'); const consultAgent = r.body;
+  eq(consultAgent.metadata.response_mode, 'consult', 'Agent snapshot carries consult default');
+  const storedMode = () => { const db = new DatabaseSync(path.join(dataRoot, 'yangcloud.db')); const row = db.prepare('SELECT response_mode FROM sessions WHERE id = ?').get(inherited.id) as any; db.close(); return row.response_mode; };
+  r = await req('/api/v1/cloud/sessions', { method: 'POST', body: { agent: consultAgent.id, environment_id: env.id, title: '咨询默认会话' } });
+  expectStatus(r, 200, 'create inheriting session'); const inherited = r.body; eq(inherited.response_mode, 'consult', 'new session inherits Agent consult default'); eq(storedMode(), null, 'no override row stores NULL');
+  r = await req('/api/v1/cloud/sessions', { method: 'POST', body: { agent: consultAgent.id, environment_id: env.id, title: '显式执行覆盖', response_mode: 'execute' } });
+  expectStatus(r, 200, 'create session with explicit execute override'); const executeOverride = r.body; eq(executeOverride.response_mode, 'execute', 'explicit execute overrides consult Agent');
+  r = await req('/api/v1/cloud/sessions', { method: 'POST', body: { agent: consultAgent.id, environment_id: env.id, response_mode: 'Consult' } });
+  expectError(r, 400, 'invalid_request_error', 'reject invalid create mode'); eq(r.body.error.code, 'invalid_response_mode', 'invalid create mode code');
+  r = await req('/api/v1/cloud/sessions/' + inherited.id, { method: 'POST', body: { response_mode: 'execute', title: '咨询默认会话' } });
+  expectStatus(r, 200, 'override consult Agent per session'); eq(r.body.response_mode, 'execute', 'PATCH effective override returns execute');
+  eq((await req('/api/v1/cloud/sessions/' + inherited.id)).body.response_mode, 'execute', 'session override survives reload'); eq(storedMode(), 'execute', 'explicit override stored');
+  r = await req('/api/v1/cloud/sessions/' + inherited.id + '/events?types=session.updated&limit=100'); expectStatus(r, 200, 'mode update event list');
+  const modeUpdate = r.body.data.filter((ev: any) => ev.type === 'session.updated').at(-1); eq(modeUpdate.response_mode, 'execute', 'session.updated carries effective mode'); eq(modeUpdate.title, '咨询默认会话', 'mode event preserves title');
+  r = await req('/api/v1/cloud/sessions/' + inherited.id, { method: 'POST', body: { response_mode: 'Consult' } }); expectError(r, 400, 'invalid_request_error', 'reject invalid session mode'); eq(r.body.error.code, 'invalid_response_mode', 'invalid session mode code');
+  eq((await req('/api/v1/cloud/sessions/' + inherited.id)).body.response_mode, 'execute', 'invalid update leaves override intact');
+  r = await req('/api/v1/cloud/sessions/' + inherited.id, { method: 'POST', body: { response_mode: null } }); expectStatus(r, 200, 'clear override to inherit again'); eq(r.body.response_mode, 'consult', 'NULL override restores Agent consult default'); eq(storedMode(), null, 'clear returns override column to NULL');
+  const busyDb = new DatabaseSync(path.join(dataRoot, 'yangcloud.db')); busyDb.prepare('UPDATE sessions SET status = ? WHERE id = ?').run('running', inherited.id); busyDb.close();
+  r = await req('/api/v1/cloud/sessions/' + inherited.id, { method: 'POST', body: { response_mode: 'execute' } }); expectError(r, 409, 'conflict_error', 'reject mode switch while a turn is running'); eq(r.body.error.code, 'session_busy', 'busy mode-switch code');
+  const idleDb = new DatabaseSync(path.join(dataRoot, 'yangcloud.db')); idleDb.prepare('UPDATE sessions SET status = ? WHERE id = ?').run('idle', inherited.id); idleDb.close();
+  eq((await req('/api/v1/cloud/sessions/' + inherited.id)).body.response_mode, 'consult', 'busy rejection makes no mode change'); eq(storedMode(), null, 'busy rejection leaves override untouched');
+  r = await req('/api/v1/cloud/sessions/' + executeOverride.id, { method: 'POST', body: { response_mode: 'consult' } }); expectStatus(r, 200, 'explicit override to consult'); eq(r.body.response_mode, 'consult', 'session can also opt into consult');
+  r = await req('/api/v1/cloud/sessions/' + executeOverride.id, { method: 'POST', body: { response_mode: null } }); expectStatus(r, 200, 'reset to Agent consult'); eq(r.body.response_mode, 'consult', 'clearing explicit execute returns to Agent consult default');
+  r = await req('/api/v1/cloud/agents/' + consultAgent.id); expectStatus(r, 200, 'reload Agent after session overrides'); eq(r.body.metadata.response_mode, 'consult', 'session override never rewrites Agent default'); eq(r.body.metadata.preserved, true, 'unrelated Agent metadata preserved');
 });
 
 test('event send/list validation and filters', async () => {

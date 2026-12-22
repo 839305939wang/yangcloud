@@ -1,13 +1,14 @@
 # 证据目录
 
-本目录保存可复核的视觉与机器证据（**472 个原始文件：329 张 PNG、52 张 JPEG、91 份 JSON**；连同本说明共 473 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
+本目录保存可复核的视觉与机器证据（**477 个原始文件：333 张 PNG、52 张 JPEG、92 份 JSON**；连同本说明共 478 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
 
 - 逐张说明与嵌入： [证据图册](../verification/evidence-gallery.md)。
 - 续跑自动化：在仓库根执行 `pnpm verify`。真实模型的 live 验收会花模型额度，不放进无头合同测试，记录见验收报告。
 - axe 文件是浏览器内 axe-core 4.10.2 对当时路由的结果摘要；incomplete 不等于通过。
 - v2.2-03 是合成 5xx 的演示夹具，不是真实事故；v1.0-03/04 的排队与失败卡是真实过程记录。
 
-2026-12-22 的 **v4.45.0 纯对话硬边界与流式草稿撤回验收（当前）** 新增 **13 件原始证据 = 12 张 PNG + 1 份脱敏 JSON**。`v4.45.0-direct-mode-live.json` 汇总自有 QA Agent／会话与 Chrome159：编辑页三模式保存、桌面三模式真实往返、手机三模式真实往返、官方 DeepSeek Flash 流式部分正文后由聚焦的「停止本轮」键盘激活中止及后续正常回复。真实 Docker 与代表 OpenCode Go DeepSeek-V4.1-Flash 验证执行时 Bash 实际输出 `V445_EXEC_OK`，同一会话切纯对话后工具请求零次且只作如实答复；桌面／手机会话累计分别 `.06`／`.03 credits`。三段执行中截图与三段取消前后截图展示所见内容；不发布内部失败草稿的截图或私有日志。脚本检查 **100/100**（编辑14、桌面36、手机36、官方DeepSeek取消14），15 个 axe 状态 violations 空但仍有 color-contrast incomplete，**不当通过**；最终自动 **332 项/179 模块/Vite1943**。无新表/路由/ENV/依赖，详见 [ADR-0069](../decisions/0069-direct-mode-and-stream-retraction.md) 与[纯对话与流式撤回架构](../architecture/direct-mode-and-stream-retraction.md)。
+2026-12-22 的 **v4.46.0 运行中的已记录模型费用验收（当前）** 新增 **5 件原始证据 = 4 张 PNG + 1 份脱敏 JSON**。`v4.46.0-live-costs-live.json` 汇总相同自有 QA Agent／会话、真实 Docker 与 Chrome159 的桌面／手机两次运行：桌面三轮串行 Bash 的4次已记录结束调用费用 `.03+.02+.01+.02=.08 credits`，运行中逐步见 `.03→.05→.06→.08`；手机第二轮 2 次结束调用 `.03+.02=.05`，旧页脚`.08`保留，累计`.13`。两视口各18项、共 **36/36** 检查；运行中读数逐项等于同一结束数量的 canonical 账本前缀，不是只匹配格式。四个 axe 状态 violations 空，但仍有 serious color-contrast incomplete（运行7/14、结束16/15节点），不当通过。金额只报已记录模型费用，不包含在途、未来预测或工具/沙箱额度；无新表、API、ENV、Runtime 或依赖。
+2026-12-22 的 **v4.45.0 纯对话硬边界与流式草稿撤回验收（历史）** 新增 **13 件原始证据 = 12 张 PNG + 1 份脱敏 JSON**。`v4.45.0-direct-mode-live.json` 汇总自有 QA Agent／会话与 Chrome159：编辑页三模式保存、桌面三模式真实往返、手机三模式真实往返、官方 DeepSeek Flash 流式部分正文后由聚焦的「停止本轮」键盘激活中止及后续正常回复。真实 Docker 与代表 OpenCode Go DeepSeek-V4.1-Flash 验证执行时 Bash 实际输出 `V445_EXEC_OK`，同一会话切纯对话后工具请求零次且只作如实答复；桌面／手机会话累计分别 `.06`／`.03 credits`。三段执行中截图与三段取消前后截图展示所见内容；不发布内部失败草稿的截图或私有日志。脚本检查 **100/100**（编辑14、桌面36、手机36、官方DeepSeek取消14），15 个 axe 状态 violations 空但仍有 color-contrast incomplete，**不当通过**；最终自动 **332 项/179 模块/Vite1943**。无新表/路由/ENV/依赖，详见 [ADR-0069](../decisions/0069-direct-mode-and-stream-retraction.md) 与[纯对话与流式撤回架构](../architecture/direct-mode-and-stream-retraction.md)。
 
 2026-12-22 的 **v4.44.0 本轮运行实时进度验收（历史）** 新增 **5 件原始证据 = 4 张 PNG + 1 份脱敏 JSON**。`v4.44.0-live-progress-live.json` 来自自有 QA Agent/会话、代表 OpenCode Go DeepSeek-V4.1-Flash 与真实 Docker：首轮三个 Bash 各等 5 秒串行，运行中可见秒表以及模型/工具计数递增，结束后 4 次已记录调用、3 项工具、25.6 秒、`.06 credits`；手机开始新一轮，2 次调用、1 工具、8.3 秒、`.04 credits`，前一页脚保留、累计 `.10`。真实 Chrome159 桌面1440×900 **17/17**、手机390×844 **17/17**，共 **34/34**。四张 `v4.44.0-live-progress-*.png` 分别为两视口运行中与最终状态；四态 axe violations 空但仍有 serious `color-contrast` incomplete（桌面7/16、手机14/15节点），**不当通过或 WCAG 认证**。纯前端改动，无新 API/表/Runtime/ENV/依赖；运行中不估算费用。详见[实时进度架构](../architecture/live-turn-progress.md)、[ADR-0068](../decisions/0068-live-turn-progress.md)与[验收报告](../verification/acceptance-report.md)。
 

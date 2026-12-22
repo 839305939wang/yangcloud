@@ -2,7 +2,7 @@
 
 > v4.38.0 Agent 默认答复模式基础（历史快照；后有 v4.39.0 会话覆盖与 v4.45.0 纯对话）· 2026-12-22 · [文档中心](../README.md) · [ADR-0062](../decisions/0062-response-modes.md) · [验收报告](../verification/acceptance-report.md) · [用户指南](../guide/user-guide.md) · [文档中心](../README.md) · [ADR-0062](../decisions/0062-response-modes.md) · [Agent API](../reference/api-agents.md) · [验收报告](../verification/acceptance-report.md) · [用户指南](../guide/user-guide.md)
 
-> **最新口径（v4.45.0）：** 本页是 v4.38.0 的两种模式基础，保留其提示、计数和验收。v4.39.0 已加入会话显式覆盖，优先取有效覆盖、NULL 继承快照默认，见[每会话答复方式](./per-session-response-mode.md)。v4.45.0 再加入第三个值 **`direct`（纯对话）**：宿主不传任何工具定义，Runtime 清空工具、不提供 Skill 或 TodoWrite，只据当前对话/真实附件与已有知识回答，固定一个逻辑步骤并正常 `end_turn`；校验重试另计。因此下文“两种模式”“只传 consult/execute”“两张互斥卡”等均描述 v4.38.0 当时边界，不再是当前全集。现行三模式、流撤回与验收见[纯对话与流撤回](./direct-mode-and-stream-retraction.md)、[ADR-0069](../decisions/0069-direct-mode-and-stream-retraction.md)与 [v4.45.0 验收](../verification/acceptance-report.md)。
+> **最新口径（v4.46.0；三模式自 v4.45.0）：** 本页是 v4.38.0 的两种模式基础，保留其提示、计数和验收。v4.39.0 已加入会话显式覆盖，优先取有效覆盖、NULL 继承快照默认，见[每会话答复方式](./per-session-response-mode.md)。v4.45.0 再加入第三个值 **`direct`（纯对话）**：宿主不传任何工具定义，Runtime 清空工具、不提供 Skill 或 TodoWrite，只据当前对话/真实附件与已有知识回答，固定一个逻辑步骤并正常 `end_turn`；校验重试另计。因此下文“两种模式”“只传 consult/execute”“两张互斥卡”等均描述 v4.38.0 当时边界，不再是当前全集。现行三模式、流撤回与验收见[纯对话与流撤回](./direct-mode-and-stream-retraction.md)、[ADR-0069](../decisions/0069-direct-mode-and-stream-retraction.md)与 [v4.45.0 验收](../verification/acceptance-report.md)。
 
 ## 1. 问题与边界
 

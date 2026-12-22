@@ -1,7 +1,8 @@
 
-# 验收报告：v4.45.0 纯对话硬边界与流式草稿撤回 + 更早历史记录
+# 验收报告：v4.46.0 运行中的已记录模型费用 + 更早历史记录
 
-> **最新事实：2026-12-22（Asia/Shanghai）· YangCloud v4.45.0** · [文档中心](../README.md) · [ADR-0069](../decisions/0069-direct-mode-and-stream-retraction.md) · [纯对话与流式撤回架构](../architecture/direct-mode-and-stream-retraction.md) · [脱敏实测 JSON](../evidence/v4.45.0-direct-mode-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.45.0：Agent 默认与会话答复方式新增第三种 **纯对话 `direct`**，宿主和 Runtime 不提供任何工具、Skill 或 TodoWrite，模型只据当前对话、真实附件、已有结果与知识回答，以单个逻辑步骤正常 `end_turn`；执行任务／咨询答复保留旧语义。另修复模型流出错后未提交的半段正文残留成幽灵气泡：Runtime 在失败前发 `model_retract`，宿主清标记并转瞬时 `content_retract`，浏览器在轮次边界清空瞬态流。真实官方 DeepSeek 在可见13字符部分正文后由键盘激活停止按钮，无残留、重载不复活；代表 Flash 两视口真实运行三模式。全量 **332项/179模块/Vite1943**，Chrome159 **100/100**，15个 axe 状态 violations空但仍有 contrast incomplete，不当通过。无新路由、表、ENV、依赖或后台任务；详细实测与限制见 §0。
+> **最新事实：2026-12-22（Asia/Shanghai）· YangCloud v4.46.0** · [文档中心](../README.md) · [ADR-0070](../decisions/0070-live-recorded-costs.md) · [运行中已记录费用架构](../architecture/live-recorded-costs.md) · [脱敏实测 JSON](../evidence/v4.46.0-live-costs-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.46.0：运行/重调度的回合现在只展示本轮**已经记录**的模型费用，不估算在途或未来；仍是浏览器对既有 canonical 结束记录的纯投影。真实代表 Flash 两轮 `.08+.05=.13 credits`，Chrome159 两视口 **36/36**，自动 **332 项/179 模块/Vite1943**。
+> **历史事实（v4.45.0）：2026-12-22（Asia/Shanghai）· YangCloud v4.45.0** · [文档中心](../README.md) · [ADR-0069](../decisions/0069-direct-mode-and-stream-retraction.md) · [纯对话与流式撤回架构](../architecture/direct-mode-and-stream-retraction.md) · [脱敏实测 JSON](../evidence/v4.45.0-direct-mode-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.45.0：Agent 默认与会话答复方式新增第三种 **纯对话 `direct`**，宿主和 Runtime 不提供任何工具、Skill 或 TodoWrite，模型只据当前对话、真实附件、已有结果与知识回答，以单个逻辑步骤正常 `end_turn`；执行任务／咨询答复保留旧语义。另修复模型流出错后未提交的半段正文残留成幽灵气泡：Runtime 在失败前发 `model_retract`，宿主清标记并转瞬时 `content_retract`，浏览器在轮次边界清空瞬态流。真实官方 DeepSeek 在可见13字符部分正文后由键盘激活停止按钮，无残留、重载不复活；代表 Flash 两视口真实运行三模式。全量 **332项/179模块/Vite1943**，Chrome159 **100/100**，15个 axe 状态 violations空但仍有 contrast incomplete，不当通过。无新路由、表、ENV、依赖或后台任务；详细实测与限制见 §0。
 
 > **历史事实（v4.44.0）：2026-12-22（Asia/Shanghai）· YangCloud v4.44.0** · [文档中心](../README.md) · [ADR-0068](../decisions/0068-live-turn-progress.md) · [实时进度架构](../architecture/live-turn-progress.md) · [脱敏实测 JSON](../evidence/v4.44.0-live-progress-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.44.0：忙碌或重调度时，工具栏在本轮首次 running 后显示每秒更新的实际等待、已记录的模型调用结束次数与已开始的工具数；idle 后实时条消失，仍用 v4.43 的结束页脚说明实际用时、调用与模型费用。v4.43.0 及更早记录作为历史保留，最新现状以本顶部与文档中心为准。
 
@@ -11,7 +12,21 @@
 
 > 历史事实（v4.35.0）：2026-12-22（Asia/Shanghai）· YangCloud **v4.35.0** · [文档中心](../README.md) · [ADR-0059](../decisions/0059-bounded-closing-answer.md) · [收尾架构](../architecture/bounded-closing-answer.md) · [证据 JSON](../evidence/v4.35.0-bounded-closing-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.35.0 步数上限前无工具收尾；v4.34.0 TodoWrite 及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.45.0 纯对话硬边界与流式草稿撤回：不再靠提示假装没有工具，也不留下未提交的半截答复（当前）
+## 0. v4.46.0 运行中的已记录模型费用：报已发生，不报估算（当前）
+
+**来自真实使用的摩擦。** v4.44.0 的实时条已经每秒显示本轮等待、模型调用结束次数和已开始工具数，但 v4.43.0 的每轮金额仍只在 `idle` 后出现。长回合里，用户能看到调用发生，却不能从侧栏总的累计 Credits 区分本轮已经记了多少与更早的历史。直接显示会话累计会混淆范围；按 token、上一条价格或预计剩余额度推算则会用未经记录的数冒充事实。
+
+**范围与行为。** `LiveTurnProgress` 新增 `credits`，`activeTurnProgress` 在有效本轮起点之后，对每个已写出的 `span.model_request_end.model_usage.credits` 沿用既有非负有限数值口径累加；重调度不清零，`status_idle` 清空，下一轮从零开始。只有至少一个模型调用结束记录时才在既有 `role=timer aria-live=off` 实时条加上“已记录模型费用 N.NN credits”；零费用结束可显示 `0.00`，没有结束调用时连工具栏内的工具已经开始也不显示金额。在途、未来、前几轮、工具／沙箱和额外提示词辅助账本没有进入这个数；无需等到真实回合被预算阻断才展示金额。
+
+**边界。** 不改 API、持久事件、SSE、数据库、Runner/Runtime、ENV、依赖、预算检查、模型或账本。数值来自浏览器已订阅的真实结束记录，不是估算、预扣、最终发票或实时费用上限，也不提供剩余时间／完成比例。如果取消或失败时尚未写出结束记录，金额分句可以为无或 `0.00`，仅代表记录状态，不代表外部 provider 绝不会收费；金额两位小数按既有 round-to-cents 展示，细账保留在账本。后端没有为本次展示修改计费精度。
+
+**真实验收。** 自有 QA Agent `b633d32e4a838ad091fa7626` v1（执行任务）与会话 `sess_2783f2db6006bfd164429d98`，代表 OpenCode Go DeepSeek-V4.1-Flash + 真实 Docker。Chrome159，桌面1440×900：三轮串行 Bash `sleep 5` 与真实输出 `V446_LIVE_1/2/3`，结束4次调用记 `.03+.02+.01+.02=.08 credits`，运行中采样依次见 `.03 → .05 → .06 → .08`；结束页脚为“本轮用时 32.9 秒 · 4 次模型调用 · 模型费用 0.08 credits”。手机390×844同会话第二轮要求一次 Bash `sleep 4`：2次调用 `.03+.02=.05`，`V446_MOBILE_OK` 真输出，结束8.8秒；旧 `.08` 页脚保留，新 `.05`，会话累计 `.13`。工具数为已开始数量，受检两轮都与真实输出和结束记录相符。
+
+**交互可访问性与检查。** 桌面18/18、手机18/18，共 **36/36** 项通过：新增核对把每个运行中显示的金额与相同数量已结束记录的 canonical 账本前缀相比较，不只验证两位小数格式；保留计时独立推进、role/aria、计数、窄屏不截断/无页面横向溢出、idle 后条消失、旧页脚不变、无浏览器运行错误。四个 axe 状态 violations为空，但仍有 serious `color-contrast` incomplete：桌面运行7／结束16节点，手机运行14／结束15节点。它们不当通过，不声称 WCAG；未测真实读屏器、多种 provider 价目或外部计费对账。
+
+**自动化与文档。** `pnpm verify` exit0，按既有口径 **332 项**（上版332，本版只加强现有9项 `turn-metrics` 的断言）、**179** TS/TSX模块/节点/0环/0层违规、Vite1943；产物 `index-4CjWGH6g.js`（1,054.74kB，gzip313.33kB）与 `index-UlGrR2Ym.css`（302.00kB，gzip58.69kB）。新增 [ADR-0070](../decisions/0070-live-recorded-costs.md) 与[运行中已记录模型费用架构](../architecture/live-recorded-costs.md)。归档 **4 张 PNG + 1 份脱敏 JSON**；证据目录累计原始 **477 = 333 PNG + 52 JPEG + 92 JSON**，连同说明共478。`docs:check`：171 个 Markdown（docs 下 170）、5774 条相对链接、170 篇 docs 可达、13 个图、346 张 PNG、0 围栏错误、0 密钥命中、0 错误。。
+
+## 0. v4.45.0 纯对话硬边界与流式草稿撤回：不再靠提示假装没有工具，也不留下未提交的半截答复（历史）
 
 **来自真实使用的摩擦。** 前两版的咨询答复与每会话方式仍允许模型调用已启用工具；它适用于“先回答、必要时核验”，却不是纯问答的硬边界。真实长会话曾为了核验图片继续消耗多个工具步骤，曾在重调度后仍有失败尝试，也曾在输出长度边界后经继续再次进入同样的开销。另一个独立的真实 Chrome 实测暴露：某次上游流已经显示了部分正文才失败重试，规范答案只有一条，但界面还多出一个幽灵草稿，刷新才消失。v4.45.0 分别处理这两个具体问题，不把它们包装为模型更聪明、答案必然正确或取消不必付费。
 

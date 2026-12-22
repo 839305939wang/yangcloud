@@ -1,12 +1,20 @@
 # 开发时间线与版本演进
 
-> 2026-12-22 · v4.45.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-22 · v4.46.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
 **一晚从 0 到 v2.2.0 不等于所有都一次写对。** 下表/叙述记录真实提交次序、每版目标、发现的问题与取舍；被修正的旧数字留在对应历史档案，不重写旧截图。下面的提交可由 `git log --oneline --decorate --stat` 核对；工作树提交是权威，文档中快照数值不代替 git。
 
-## v4.45.0 纯对话不靠提示假装无工具，失败流不留下幽灵草稿（当前，提交见 `git log -1`）
+## v4.46.0 等待时看见本轮已记录的模型费用（当前，提交见 `git log -1`）
+
+**沿用的用户摩擦。** v4.44.0 已经让 waiting 可见，但为避免假精确，实时条里没有金额，只有结束后才有 v4.43.0 页脚。在多次模型调用与工具等待的长回合里，会话侧栏的累计 Credits 包含旧回合，不能回答本轮已经记了多少。
+
+**决定与实现。** 在既有 `LiveTurnProgress` 与 `activeTurnProgress` 加入本轮 `credits`，只累计有效起点之后已经写出的 `span.model_request_end.model_usage.credits`；合法非负有限值沿用既有口径，重调度不清、idle 清空。`liveTurnSummary` 至少有一次已结束调用才追加“已记录模型费用 N.NN credits”；已有调用但记录为零可显示 `0.00`，尚未结束的请求不计数也不记费。只是既有的浏览器 `role=timer aria-live=off` 进度文本自然增长，窄屏折行；无新卡片、控件、API、表、ENV、依赖、Runtime、预算或计费改动。它不预测最终费用，不显示工具／沙箱或额外辅助花费；在途与未来不是已记录事实。
+
+**真实验收。** 自有 QA Agent／会话、真实 Docker 与代表 OpenCode Go DeepSeek-V4.1-Flash：桌面三次串行 `sleep 5` 的 Bash，4次结束记录 `.03+.02+.01+.02=.08 credits`，运行中可见 `.03→.05→.06→.08`；手机下一轮一次 Bash，2次结束记录 `.03+.02=.05`，旧 `.08` 页脚仍在，累计 `.13`。Chrome159 两视口各18项，共 **36/36**，新增断言将显示金额与已结束记录前缀逐项核对。四个 axe 状态 violations 空但仍有 contrast incomplete，不当通过。自动最终 `pnpm verify` exit0：**332项、179模块/179节点/0环/0层违规、Vite1943**。归档4张PNG+1份JSON与[ADR-0070](../decisions/0070-live-recorded-costs.md)、[运行中已记录费用架构](../architecture/live-recorded-costs.md)，产物已部署并核对健康。
+
+## v4.45.0 纯对话不靠提示假装无工具，失败流不留下幽灵草稿（历史，提交见 `git log -1`）
 
 **来自真实使用的摩擦。** v4.44 的实时进度让人看见过程，却不会阻止咨询模式为了核验不断调用工具，也不会让模型已经显示、但从未提交成规范消息的半截正文在失败重试时自动消失。真实长会话在图片核验、重试与继续后反复花步骤；另一轮真实浏览器实测中，上游流已经显示部分正文才报错，模型重试出一条规范答复，但页面的旧临时草稿仍在，刷新才消失。两者都指向边界未封住，不是让提示更谦逊就能证明。
 

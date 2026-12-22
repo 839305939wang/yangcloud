@@ -1,0 +1,4159 @@
+{
+  "schema_version": 1,
+  "version": "v4.46.0",
+  "feature": "recorded live model charges during a running turn in the session toolbar",
+  "recorded_at": "2026-12-22T13:16:38.994Z",
+  "scope": {
+    "product": "YangCloud v4.46.0, hardened local production build at 127.0.0.1:4310",
+    "fixture": "own isolated QA Agent and session created for this acceptance; original user sessions not modified",
+    "subject": {
+      "agent": {
+        "id": "agent_b633d32e4a838ad091fa7626",
+        "name": "QA v4.46.0｜本轮实时进度",
+        "version": 1,
+        "metadata": {
+          "qa": "v4.46.0",
+          "qc_tag": "v446-live",
+          "response_mode": "execute"
+        }
+      },
+      "session": {
+        "id": "sess_2783f2db6006bfd164429d98",
+        "title": "QA v4.46.0｜等待时看见本轮进度",
+        "status": "idle",
+        "response_mode": "execute"
+      },
+      "model": "opencode-go:deepseek-v4.1-flash"
+    },
+    "environment": "headless Chrome 159 via CDP; real pointer/keyboard input; real provider and real Docker tools"
+  },
+  "behavior": {
+    "before_first_end": "existing live elapsed/count text only, no cost suffix",
+    "after_an_end": "once at least one canonical span.model_request_end exists, the same role=timer summary also shows 已记录模型费用 N.NN credits",
+    "amount": "round-to-cents display of this turn's recorded positive finite model_usage credits for ended attempts only; same numeric projector as the settled footer",
+    "settled": "the live timer disappears at idle; the existing v4.43 footer shows the final elapsed time, attempts and recorded model credits",
+    "not_shown": "no estimate for an in-flight model call, no cumulative session total in live text, no tool or sandbox cost estimate"
+  },
+  "browser_runs": {
+    "desktop": {
+      "tag": "desktop",
+      "ok": true,
+      "recorded_at": "2026-12-22T13:15:10.938Z",
+      "ended_at": "2026-12-22T13:15:47.911Z",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "chrome": "Chrome/159.0.8154.110",
+      "real_prompt": "请做一次分步工具检查，严格串行，总耗时至少约 15 秒：先只调用一次 Bash 运行 `sleep 5; printf 'V446_LIVE_1\\n'`；看到结果后，再运行 `sleep 5; printf 'V446_LIVE_2\\n'`；看到结果后，再运行 `sleep 5; printf 'V446_LIVE_3\\n'`。三批输出都拿到后，用中文一句话确认三个标记。只做这三次命令，不读写文件、不查资料、不并行。",
+      "typed_prompt_verified": true,
+      "checks_total": 18,
+      "checks_passed": 18,
+      "failed_checks": [],
+      "checks": [
+        {
+          "name": "opens on the real QA session at the requested viewport without a floating timer while idle",
+          "pass": true,
+          "detail": {
+            "path": "/sessions/sess_2783f2db6006bfd164429d98",
+            "innerWidth": 1440,
+            "docWidth": 1440,
+            "overflowX": 0,
+            "metrics": 0
+          }
+        },
+        {
+          "name": "previous completed turns are shown only as settled footer notes before sending",
+          "pass": true,
+          "detail": {
+            "metrics": []
+          }
+        },
+        {
+          "name": "the real prompt is entered in the textarea before sending",
+          "pass": true,
+          "detail": {
+            "chars": 210,
+            "expected": 210
+          }
+        },
+        {
+          "name": "the running toolbar shows a live timer alongside the working status",
+          "pass": true,
+          "detail": {
+            "busySamples": 107,
+            "liveSamples": 107,
+            "texts": [
+              "本轮已进行 0.0 秒",
+              "本轮已进行 0.0 秒",
+              "本轮已进行 0.0 秒",
+              "本轮已进行 1.0 秒",
+              "本轮已进行 1.0 秒",
+              "本轮已进行 1.0 秒"
+            ],
+            "axeStarted": true
+          }
+        },
+        {
+          "name": "live timer exposes role=timer with announcements off and a parseable summary; recorded cost appears only after a model call ends",
+          "pass": true,
+          "detail": [
+            {
+              "text": "本轮已进行 0.0 秒",
+              "role": "timer",
+              "ariaLive": "off"
+            },
+            {
+              "text": "本轮已进行 0.0 秒",
+              "role": "timer",
+              "ariaLive": "off"
+            },
+            {
+              "text": "本轮已进行 0.0 秒",
+              "role": "timer",
+              "ariaLive": "off"
+            },
+            {
+              "text": "本轮已进行 1.0 秒",
+              "role": "timer",
+              "ariaLive": "off"
+            }
+          ]
+        },
+        {
+          "name": "elapsed time actually ticks during the real tool task",
+          "pass": true,
+          "detail": {
+            "distinctMs": [
+              0,
+              1000,
+              2000,
+              3000,
+              4000,
+              5100,
+              6000,
+              7000,
+              8000,
+              9000,
+              10000,
+              11000,
+              12000,
+              13000,
+              14000,
+              15000,
+              16000,
+              17000,
+              18000,
+              19000,
+              20000,
+              21000,
+              22000,
+              23000,
+              24000,
+              25000,
+              26000,
+              27000,
+              28000,
+              29000,
+              30000,
+              31000,
+              32000
+            ],
+            "min": 0,
+            "max": 32000
+          }
+        },
+        {
+          "name": "elapsed time, recorded counts and seen charges only move forward between samples",
+          "pass": true,
+          "detail": [
+            "0/0/0/null",
+            "0/0/0/null",
+            "0/0/0/null",
+            "1000/0/0/null",
+            "1000/0/0/null",
+            "1000/0/0/null",
+            "2000/0/0/null",
+            "2000/0/0/null",
+            "2000/0/0/null",
+            "3000/0/0/null",
+            "3000/0/0/null",
+            "3000/0/0/null",
+            "3000/0/0/null",
+            "4000/0/0/null",
+            "4000/0/0/null",
+            "4000/1/1/0.03",
+            "5100/1/1/0.03",
+            "5100/1/1/0.03",
+            "5100/1/1/0.03",
+            "6000/1/1/0.03",
+            "6000/1/1/0.03",
+            "6000/1/1/0.03",
+            "7000/1/1/0.03",
+            "7000/1/1/0.03",
+            "7000/1/1/0.03",
+            "7000/1/1/0.03",
+            "8000/1/1/0.03",
+            "8000/1/1/0.03",
+            "8000/1/1/0.03",
+            "9000/1/1/0.03",
+            "9000/1/1/0.03",
+            "9000/1/1/0.03",
+            "10000/1/1/0.03",
+            "10000/1/1/0.03",
+            "10000/1/1/0.03",
+            "11000/1/1/0.03",
+            "11000/1/1/0.03",
+            "11000/1/1/0.03",
+            "11000/1/1/0.03",
+            "12000/2/2/0.05",
+            "12000/2/2/0.05",
+            "12000/2/2/0.05",
+            "13000/2/2/0.05",
+            "13000/2/2/0.05",
+            "13000/2/2/0.05",
+            "14000/2/2/0.05",
+            "14000/2/2/0.05",
+            "14000/2/2/0.05",
+            "14000/2/2/0.05",
+            "15000/2/2/0.05",
+            "15000/2/2/0.05",
+            "15000/2/2/0.05",
+            "16000/2/2/0.05",
+            "16000/2/2/0.05",
+            "16000/2/2/0.05",
+            "17000/2/2/0.05",
+            "17000/2/2/0.05",
+            "17000/2/2/0.05",
+            "18000/2/2/0.05",
+            "18000/2/2/0.05",
+            "18000/2/2/0.05",
+            "18000/2/2/0.05",
+            "19000/2/2/0.05",
+            "19000/2/2/0.05",
+            "19000/2/2/0.05",
+            "20000/2/2/0.05",
+            "20000/3/3/0.06",
+            "20000/3/3/0.06",
+            "21000/3/3/0.06",
+            "21000/3/3/0.06",
+            "21000/3/3/0.06",
+            "22000/3/3/0.06",
+            "22000/3/3/0.06",
+            "22000/3/3/0.06",
+            "22000/3/3/0.06",
+            "23000/3/3/0.06",
+            "23000/3/3/0.06",
+            "23000/3/3/0.06",
+            "24000/3/3/0.06",
+            "24000/3/3/0.06",
+            "24000/3/3/0.06",
+            "25000/3/3/0.06",
+            "25000/3/3/0.06",
+            "25000/3/3/0.06",
+            "26000/3/3/0.06",
+            "26000/3/3/0.06",
+            "26000/3/3/0.06",
+            "27000/3/3/0.06",
+            "27000/3/3/0.06",
+            "27000/3/3/0.06",
+            "27000/3/3/0.06",
+            "28000/3/3/0.06",
+            "28000/3/3/0.06",
+            "28000/3/3/0.06",
+            "29000/3/3/0.06",
+            "29000/3/3/0.06",
+            "29000/3/3/0.06",
+            "30000/3/3/0.06",
+            "30000/3/3/0.06",
+            "30000/3/3/0.06",
+            "30000/3/3/0.06",
+            "31000/3/3/0.06",
+            "31000/3/3/0.06",
+            "31000/3/3/0.06",
+            "32000/3/3/0.06",
+            "32000/3/3/0.06",
+            "32000/4/3/0.08"
+          ]
+        },
+        {
+          "name": "live recorded model charges match the settled ledger prefix at the same ended-call count, never cumulative past turns",
+          "pass": true,
+          "detail": {
+            "observed": [
+              0.03,
+              0.05,
+              0.06,
+              0.08
+            ],
+            "canonicalEnds": [
+              {
+                "credits": 0.03,
+                "is_error": false
+              },
+              {
+                "credits": 0.02,
+                "is_error": false
+              },
+              {
+                "credits": 0.01,
+                "is_error": false
+              },
+              {
+                "credits": 0.02,
+                "is_error": false
+              }
+            ],
+            "canonicalTotal": 0.08
+          }
+        },
+        {
+          "name": "live counters stay within the final canonical counts and make real progress visible before idle",
+          "pass": true,
+          "detail": {
+            "liveMax": {
+              "model": 4,
+              "tools": 3
+            },
+            "canonical": {
+              "model": 4,
+              "tools": 3
+            }
+          }
+        },
+        {
+          "name": "the live timer fits the viewport, wraps without clipping, and never pushes the page sideways",
+          "pass": true,
+          "detail": {
+            "samples": [
+              {
+                "rect": {
+                  "x": 457,
+                  "y": 248.296875,
+                  "width": 98.4375,
+                  "height": 17.046875,
+                  "right": 555.4375,
+                  "bottom": 265.34375
+                },
+                "outerOverflowX": 0,
+                "font": "11px",
+                "scrollW": 98,
+                "clientW": 98,
+                "scrollH": 17,
+                "clientH": 17
+              },
+              {
+                "rect": {
+                  "x": 457,
+                  "y": 248.296875,
+                  "width": 98.4375,
+                  "height": 17.046875,
+                  "right": 555.4375,
+                  "bottom": 265.34375
+                },
+                "outerOverflowX": 0,
+                "font": "11px",
+                "scrollW": 98,
+                "clientW": 98,
+                "scrollH": 17,
+                "clientH": 17
+              },
+              {
+                "rect": {
+                  "x": 457,
+                  "y": 248.296875,
+                  "width": 98.4375,
+                  "height": 17.046875,
+                  "right": 555.4375,
+                  "bottom": 265.34375
+                },
+                "outerOverflowX": 0,
+                "font": "11px",
+                "scrollW": 98,
+                "clientW": 98,
+                "scrollH": 17,
+                "clientH": 17
+              }
+            ]
+          }
+        },
+        {
+          "name": "the finished turn ends idle with end_turn and a readable canonical answer",
+          "pass": true,
+          "detail": {
+            "status": "idle",
+            "stop": "end_turn",
+            "messages": [
+              "三次严格串行的命令已依次执行完毕，并分别取得标记 V446_LIVE_1、V446_LIVE_2、V446_LIVE_3。"
+            ],
+            "errors": []
+          }
+        },
+        {
+          "name": "the real tool task returned all expected markers through successful Bash calls",
+          "pass": true,
+          "detail": {
+            "tools": 3,
+            "results": [
+              {
+                "is_error": false,
+                "text": "V446_LIVE_1\n"
+              },
+              {
+                "is_error": false,
+                "text": "V446_LIVE_2\n"
+              },
+              {
+                "is_error": false,
+                "text": "V446_LIVE_3\n"
+              }
+            ],
+            "lastMessage": "三次严格串行的命令已依次执行完毕，并分别取得标记 V446_LIVE_1、V446_LIVE_2、V446_LIVE_3。"
+          }
+        },
+        {
+          "name": "once idle the live timer disappears and the normal idle status returns",
+          "pass": true,
+          "detail": {
+            "busy": false,
+            "live": null,
+            "idleText": "本轮已结束，输入消息开始下一轮"
+          }
+        },
+        {
+          "name": "exactly one new settled footer matches canonical elapsed time, every recorded attempt and charged model credits",
+          "pass": true,
+          "detail": {
+            "actual": {
+              "text": "本轮用时 32.9 秒 · 4 次模型调用 · 模型费用 0.08 credits",
+              "aria": "本轮用时 32.9 秒 · 4 次模型调用 · 模型费用 0.08 credits",
+              "role": "note",
+              "rect": {
+                "x": 302,
+                "y": 641.6875,
+                "width": 780,
+                "height": 16.265625,
+                "right": 1082,
+                "bottom": 657.953125
+              },
+              "scrollWidth": 780,
+              "clientWidth": 780,
+              "scrollHeight": 16,
+              "clientHeight": 16
+            },
+            "expected": "本轮用时 32.9 秒 · 4 次模型调用 · 模型费用 0.08 credits",
+            "canonical": {
+              "durationMs": 32911,
+              "credits": 0.08,
+              "modelCalls": 4,
+              "starts": 4,
+              "ends": [
+                {
+                  "credits": 0.03,
+                  "is_error": false
+                },
+                {
+                  "credits": 0.02,
+                  "is_error": false
+                },
+                {
+                  "credits": 0.01,
+                  "is_error": false
+                },
+                {
+                  "credits": 0.02,
+                  "is_error": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "the new footer credits equal this turn ledger ends, and this turn adds exactly to cumulative session usage",
+          "pass": true,
+          "detail": {
+            "turn": 0.08,
+            "priorTurnCredits": 0,
+            "sessionTotal": 0.08,
+            "allEndsTotal": 0.08
+          }
+        },
+        {
+          "name": "the final session has no error, recovery or unreadable answer card and preserves earlier replies",
+          "pass": true,
+          "detail": {
+            "errors": [],
+            "initialMessages": 0,
+            "finalMessages": 1,
+            "notes": [
+              "本轮用时 32.9 秒 · 4 次模型调用 · 模型费用 0.08 credits"
+            ]
+          }
+        },
+        {
+          "name": "axe reports no rule violations on the live running state and the settled state",
+          "pass": true,
+          "detail": {
+            "running": [],
+            "final": [],
+            "incompleteRunning": [
+              {
+                "id": "color-contrast",
+                "impact": "serious",
+                "nodes": 7,
+                "samples": [
+                  {
+                    "target": [
+                      ".workspace-avatar"
+                    ],
+                    "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+                  },
+                  {
+                    "target": [
+                      ".chat-meta > span:nth-child(1)"
+                    ],
+                    "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+                  }
+                ]
+              }
+            ],
+            "incompleteFinal": [
+              {
+                "id": "color-contrast",
+                "impact": "serious",
+                "nodes": 16,
+                "samples": [
+                  {
+                    "target": [
+                      ".workspace-avatar"
+                    ],
+                    "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+                  },
+                  {
+                    "target": [
+                      ".chat-msg-user > .chat-msg-main > .chat-meta > span:nth-child(1)"
+                    ],
+                    "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "the browser run had no console, runtime, application log or failed-resource errors",
+          "pass": true,
+          "detail": {
+            "console": [],
+            "runtime": [],
+            "log": [],
+            "responses": []
+          }
+        }
+      ],
+      "initial_state": {
+        "busy": false,
+        "live": null,
+        "metrics": [],
+        "outer_overflow_x": 0,
+        "inner_width": 1440,
+        "document_width": 1440
+      },
+      "samples_count": 107,
+      "observed_live_states": [
+        {
+          "at": "2026-12-22T13:15:14.168Z",
+          "since_send_ms": 307,
+          "text": "本轮已进行 0.0 秒",
+          "parsed": {
+            "durationMs": 0,
+            "modelCalls": 0,
+            "toolCalls": 0,
+            "credits": null
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:15:15.082Z",
+          "since_send_ms": 1221,
+          "text": "本轮已进行 1.0 秒",
+          "parsed": {
+            "durationMs": 1000,
+            "modelCalls": 0,
+            "toolCalls": 0,
+            "credits": null
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:15:16.001Z",
+          "since_send_ms": 2140,
+          "text": "本轮已进行 2.0 秒",
+          "parsed": {
+            "durationMs": 2000,
+            "modelCalls": 0,
+            "toolCalls": 0,
+            "credits": null
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:15:16.918Z",
+          "since_send_ms": 3057,
+          "text": "本轮已进行 3.0 秒",
+          "parsed": {
+            "durationMs": 3000,
+            "modelCalls": 0,
+            "toolCalls": 0,
+            "credits": null
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:15:18.140Z",
+          "since_send_ms": 4279,
+          "text": "本轮已进行 4.0 秒",
+          "parsed": {
+            "durationMs": 4000,
+            "modelCalls": 0,
+            "toolCalls": 0,
+            "credits": null
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:15:18.753Z",
+          "since_send_ms": 4892,
+          "text": "本轮已进行 4.0 秒 · 1 次模型调用 · 1 项工具操作 · 已记录模型费用 0.03 credits",
+          "parsed": {
+            "durationMs": 4000,
+            "modelCalls": 1,
+            "toolCalls": 1,
+            "credits": 0.03
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:15:19.109Z",
+          "since_send_ms": 5248,
+          "text": "本轮已进行 5.1 秒 · 1 次模型调用 · 1 项工具操作 · 已记录模型费用 0.03 credits",
+          "parsed": {
+            "durationMs": 5100,
+            "modelCalls": 1,
+            "toolCalls": 1,
+            "credits": 0.03
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:15:20.028Z",
+          "since_send_ms": 6167,
+          "text": "本轮已进行 6.0 秒 · 1 次模型调用 · 1 项工具操作 · 已记录模型费用 0.03 credits",
+          "parsed": {
+            "durationMs": 6000,
+            "modelCalls": 1,
+            "toolCalls": 1,
+            "credits": 0.03
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:15:20.947Z",
+          "since_send_ms": 7086,
+          "text": "本轮已进行 7.0 秒 · 1 次模型调用 · 1 项工具操作 · 已记录模型费用 0.03 credits",
+          "parsed": {
+            "durationMs": 7000,
+            "modelCalls": 1,
+            "toolCalls": 1,
+            "credits": 0.03
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:15:22.175Z",
+          "since_send_ms": 8314,
+          "text": "本轮已进行 8.0 秒 · 1 次模型调用 · 1 项工具操作 · 已记录模型费用 0.03 credits",
+          "parsed": {
+            "durationMs": 8000,
+            "modelCalls": 1,
+            "toolCalls": 1,
+            "credits": 0.03
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:15:23.099Z",
+          "since_send_ms": 9238,
+          "text": "本轮已进行 9.0 秒 · 1 次模型调用 · 1 项工具操作 · 已记录模型费用 0.03 credits",
+          "parsed": {
+            "durationMs": 9000,
+            "modelCalls": 1,
+            "toolCalls": 1,
+            "credits": 0.03
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:15:24.019Z",
+          "since_send_ms": 10158,
+          "text": "本轮已进行 10.0 秒 · 1 次模型调用 · 1 项工具操作 · 已记录模型费用 0.03 credits",
+          "parsed": {
+            "durationMs": 10000,
+            "modelCalls": 1,
+            "toolCalls": 1,
+            "credits": 0.03
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:15:24.930Z",
+          "since_send_ms": 11069,
+          "text": "本轮已进行 11.0 秒 · 1 次模型调用 · 1 项工具操作 · 已记录模型费用 0.03 credits",
+          "parsed": {
+            "durationMs": 11000,
+            "modelCalls": 1,
+            "toolCalls": 1,
+            "credits": 0.03
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:15:26.149Z",
+          "since_send_ms": 12288,
+          "text": "本轮已进行 12.0 秒 · 2 次模型调用 · 2 项工具操作 · 已记录模型费用 0.05 credits",
+          "parsed": {
+            "durationMs": 12000,
+            "modelCalls": 2,
+            "toolCalls": 2,
+            "credits": 0.05
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:15:27.071Z",
+          "since_send_ms": 13210,
+          "text": "本轮已进行 13.0 秒 · 2 次模型调用 · 2 项工具操作 · 已记录模型费用 0.05 credits",
+          "parsed": {
+            "durationMs": 13000,
+            "modelCalls": 2,
+            "toolCalls": 2,
+            "credits": 0.05
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:15:27.987Z",
+          "since_send_ms": 14126,
+          "text": "本轮已进行 14.0 秒 · 2 次模型调用 · 2 项工具操作 · 已记录模型费用 0.05 credits",
+          "parsed": {
+            "durationMs": 14000,
+            "modelCalls": 2,
+            "toolCalls": 2,
+            "credits": 0.05
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:15:29.213Z",
+          "since_send_ms": 15352,
+          "text": "本轮已进行 15.0 秒 · 2 次模型调用 · 2 项工具操作 · 已记录模型费用 0.05 credits",
+          "parsed": {
+            "durationMs": 15000,
+            "modelCalls": 2,
+            "toolCalls": 2,
+            "credits": 0.05
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:15:30.137Z",
+          "since_send_ms": 16275,
+          "text": "本轮已进行 16.0 秒 · 2 次模型调用 · 2 项工具操作 · 已记录模型费用 0.05 credits",
+          "parsed": {
+            "durationMs": 16000,
+            "modelCalls": 2,
+            "toolCalls": 2,
+            "credits": 0.05
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:15:31.054Z",
+          "since_send_ms": 17193,
+          "text": "本轮已进行 17.0 秒 · 2 次模型调用 · 2 项工具操作 · 已记录模型费用 0.05 credits",
+          "parsed": {
+            "durationMs": 17000,
+            "modelCalls": 2,
+            "toolCalls": 2,
+            "credits": 0.05
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:15:31.979Z",
+          "since_send_ms": 18117,
+          "text": "本轮已进行 18.0 秒 · 2 次模型调用 · 2 项工具操作 · 已记录模型费用 0.05 credits",
+          "parsed": {
+            "durationMs": 18000,
+            "modelCalls": 2,
+            "toolCalls": 2,
+            "credits": 0.05
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:15:33.210Z",
+          "since_send_ms": 19349,
+          "text": "本轮已进行 19.0 秒 · 2 次模型调用 · 2 项工具操作 · 已记录模型费用 0.05 credits",
+          "parsed": {
+            "durationMs": 19000,
+            "modelCalls": 2,
+            "toolCalls": 2,
+            "credits": 0.05
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:15:34.134Z",
+          "since_send_ms": 20273,
+          "text": "本轮已进行 20.0 秒 · 2 次模型调用 · 2 项工具操作 · 已记录模型费用 0.05 credits",
+          "parsed": {
+            "durationMs": 20000,
+            "modelCalls": 2,
+            "toolCalls": 2,
+            "credits": 0.05
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:15:34.442Z",
+          "since_send_ms": 20581,
+          "text": "本轮已进行 20.0 秒 · 3 次模型调用 · 3 项工具操作 · 已记录模型费用 0.06 credits",
+          "parsed": {
+            "durationMs": 20000,
+            "modelCalls": 3,
+            "toolCalls": 3,
+            "credits": 0.06
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:15:35.058Z",
+          "since_send_ms": 21197,
+          "text": "本轮已进行 21.0 秒 · 3 次模型调用 · 3 项工具操作 · 已记录模型费用 0.06 credits",
+          "parsed": {
+            "durationMs": 21000,
+            "modelCalls": 3,
+            "toolCalls": 3,
+            "credits": 0.06
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:15:35.982Z",
+          "since_send_ms": 22121,
+          "text": "本轮已进行 22.0 秒 · 3 次模型调用 · 3 项工具操作 · 已记录模型费用 0.06 credits",
+          "parsed": {
+            "durationMs": 22000,
+            "modelCalls": 3,
+            "toolCalls": 3,
+            "credits": 0.06
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:15:37.213Z",
+          "since_send_ms": 23352,
+          "text": "本轮已进行 23.0 秒 · 3 次模型调用 · 3 项工具操作 · 已记录模型费用 0.06 credits",
+          "parsed": {
+            "durationMs": 23000,
+            "modelCalls": 3,
+            "toolCalls": 3,
+            "credits": 0.06
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:15:38.136Z",
+          "since_send_ms": 24275,
+          "text": "本轮已进行 24.0 秒 · 3 次模型调用 · 3 项工具操作 · 已记录模型费用 0.06 credits",
+          "parsed": {
+            "durationMs": 24000,
+            "modelCalls": 3,
+            "toolCalls": 3,
+            "credits": 0.06
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:15:39.059Z",
+          "since_send_ms": 25198,
+          "text": "本轮已进行 25.0 秒 · 3 次模型调用 · 3 项工具操作 · 已记录模型费用 0.06 credits",
+          "parsed": {
+            "durationMs": 25000,
+            "modelCalls": 3,
+            "toolCalls": 3,
+            "credits": 0.06
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:15:39.983Z",
+          "since_send_ms": 26122,
+          "text": "本轮已进行 26.0 秒 · 3 次模型调用 · 3 项工具操作 · 已记录模型费用 0.06 credits",
+          "parsed": {
+            "durationMs": 26000,
+            "modelCalls": 3,
+            "toolCalls": 3,
+            "credits": 0.06
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:15:40.909Z",
+          "since_send_ms": 27048,
+          "text": "本轮已进行 27.0 秒 · 3 次模型调用 · 3 项工具操作 · 已记录模型费用 0.06 credits",
+          "parsed": {
+            "durationMs": 27000,
+            "modelCalls": 3,
+            "toolCalls": 3,
+            "credits": 0.06
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:15:42.141Z",
+          "since_send_ms": 28280,
+          "text": "本轮已进行 28.0 秒 · 3 次模型调用 · 3 项工具操作 · 已记录模型费用 0.06 credits",
+          "parsed": {
+            "durationMs": 28000,
+            "modelCalls": 3,
+            "toolCalls": 3,
+            "credits": 0.06
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:15:43.063Z",
+          "since_send_ms": 29202,
+          "text": "本轮已进行 29.0 秒 · 3 次模型调用 · 3 项工具操作 · 已记录模型费用 0.06 credits",
+          "parsed": {
+            "durationMs": 29000,
+            "modelCalls": 3,
+            "toolCalls": 3,
+            "credits": 0.06
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:15:43.985Z",
+          "since_send_ms": 30124,
+          "text": "本轮已进行 30.0 秒 · 3 次模型调用 · 3 项工具操作 · 已记录模型费用 0.06 credits",
+          "parsed": {
+            "durationMs": 30000,
+            "modelCalls": 3,
+            "toolCalls": 3,
+            "credits": 0.06
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:15:45.215Z",
+          "since_send_ms": 31354,
+          "text": "本轮已进行 31.0 秒 · 3 次模型调用 · 3 项工具操作 · 已记录模型费用 0.06 credits",
+          "parsed": {
+            "durationMs": 31000,
+            "modelCalls": 3,
+            "toolCalls": 3,
+            "credits": 0.06
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:15:46.140Z",
+          "since_send_ms": 32279,
+          "text": "本轮已进行 32.0 秒 · 3 次模型调用 · 3 项工具操作 · 已记录模型费用 0.06 credits",
+          "parsed": {
+            "durationMs": 32000,
+            "modelCalls": 3,
+            "toolCalls": 3,
+            "credits": 0.06
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:15:46.753Z",
+          "since_send_ms": 32892,
+          "text": "本轮已进行 32.0 秒 · 4 次模型调用 · 3 项工具操作 · 已记录模型费用 0.08 credits",
+          "parsed": {
+            "durationMs": 32000,
+            "modelCalls": 4,
+            "toolCalls": 3,
+            "credits": 0.08
+          },
+          "overflow_x": 0
+        }
+      ],
+      "representative_samples": [
+        {
+          "sinceSendMs": 307,
+          "at": "2026-12-22T13:15:14.168Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 0.0 秒",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 98.4375,
+              "height": 17.046875,
+              "right": 555.4375,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 98,
+            "clientWidth": 98,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 0,
+            "modelCalls": 0,
+            "toolCalls": 0,
+            "credits": null
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        },
+        {
+          "sinceSendMs": 1221,
+          "at": "2026-12-22T13:15:15.082Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 1.0 秒",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 96.25,
+              "height": 17.046875,
+              "right": 553.25,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 96,
+            "clientWidth": 96,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 1000,
+            "modelCalls": 0,
+            "toolCalls": 0,
+            "credits": null
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        },
+        {
+          "sinceSendMs": 2140,
+          "at": "2026-12-22T13:15:16.001Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 2.0 秒",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 98.4375,
+              "height": 17.046875,
+              "right": 555.4375,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 98,
+            "clientWidth": 98,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 2000,
+            "modelCalls": 0,
+            "toolCalls": 0,
+            "credits": null
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        },
+        {
+          "sinceSendMs": 3057,
+          "at": "2026-12-22T13:15:16.918Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 3.0 秒",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 98.4375,
+              "height": 17.046875,
+              "right": 555.4375,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 98,
+            "clientWidth": 98,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 3000,
+            "modelCalls": 0,
+            "toolCalls": 0,
+            "credits": null
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        },
+        {
+          "sinceSendMs": 4279,
+          "at": "2026-12-22T13:15:18.140Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 4.0 秒",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 98.4375,
+              "height": 17.046875,
+              "right": 555.4375,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 98,
+            "clientWidth": 98,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 4000,
+            "modelCalls": 0,
+            "toolCalls": 0,
+            "credits": null
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        },
+        {
+          "sinceSendMs": 4892,
+          "at": "2026-12-22T13:15:18.753Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 4.0 秒 · 1 次模型调用 · 1 项工具操作 · 已记录模型费用 0.03 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 404.953125,
+              "height": 17.046875,
+              "right": 861.953125,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 405,
+            "clientWidth": 405,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 4000,
+            "modelCalls": 1,
+            "toolCalls": 1,
+            "credits": 0.03
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        },
+        {
+          "sinceSendMs": 5248,
+          "at": "2026-12-22T13:15:19.109Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 5.1 秒 · 1 次模型调用 · 1 项工具操作 · 已记录模型费用 0.03 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 402.765625,
+              "height": 17.046875,
+              "right": 859.765625,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 403,
+            "clientWidth": 403,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 5100,
+            "modelCalls": 1,
+            "toolCalls": 1,
+            "credits": 0.03
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        },
+        {
+          "sinceSendMs": 6167,
+          "at": "2026-12-22T13:15:20.028Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 6.0 秒 · 1 次模型调用 · 1 项工具操作 · 已记录模型费用 0.03 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 404.953125,
+              "height": 17.046875,
+              "right": 861.953125,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 405,
+            "clientWidth": 405,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 6000,
+            "modelCalls": 1,
+            "toolCalls": 1,
+            "credits": 0.03
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        },
+        {
+          "sinceSendMs": 7086,
+          "at": "2026-12-22T13:15:20.947Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 7.0 秒 · 1 次模型调用 · 1 项工具操作 · 已记录模型费用 0.03 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 404.375,
+              "height": 17.046875,
+              "right": 861.375,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 404,
+            "clientWidth": 404,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 7000,
+            "modelCalls": 1,
+            "toolCalls": 1,
+            "credits": 0.03
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        },
+        {
+          "sinceSendMs": 8314,
+          "at": "2026-12-22T13:15:22.175Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 8.0 秒 · 1 次模型调用 · 1 项工具操作 · 已记录模型费用 0.03 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 404.953125,
+              "height": 17.046875,
+              "right": 861.953125,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 405,
+            "clientWidth": 405,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 8000,
+            "modelCalls": 1,
+            "toolCalls": 1,
+            "credits": 0.03
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        },
+        {
+          "sinceSendMs": 9238,
+          "at": "2026-12-22T13:15:23.099Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 9.0 秒 · 1 次模型调用 · 1 项工具操作 · 已记录模型费用 0.03 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 404.953125,
+              "height": 17.046875,
+              "right": 861.953125,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 405,
+            "clientWidth": 405,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 9000,
+            "modelCalls": 1,
+            "toolCalls": 1,
+            "credits": 0.03
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        },
+        {
+          "sinceSendMs": 10158,
+          "at": "2026-12-22T13:15:24.019Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 10.0 秒 · 1 次模型调用 · 1 项工具操作 · 已记录模型费用 0.03 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 409.359375,
+              "height": 17.046875,
+              "right": 866.359375,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 409,
+            "clientWidth": 409,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 10000,
+            "modelCalls": 1,
+            "toolCalls": 1,
+            "credits": 0.03
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        },
+        {
+          "sinceSendMs": 11069,
+          "at": "2026-12-22T13:15:24.930Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 11.0 秒 · 1 次模型调用 · 1 项工具操作 · 已记录模型费用 0.03 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 407.171875,
+              "height": 17.046875,
+              "right": 864.171875,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 407,
+            "clientWidth": 407,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 11000,
+            "modelCalls": 1,
+            "toolCalls": 1,
+            "credits": 0.03
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        },
+        {
+          "sinceSendMs": 12288,
+          "at": "2026-12-22T13:15:26.149Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 12.0 秒 · 2 次模型调用 · 2 项工具操作 · 已记录模型费用 0.05 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 413.734375,
+              "height": 17.046875,
+              "right": 870.734375,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 414,
+            "clientWidth": 414,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 12000,
+            "modelCalls": 2,
+            "toolCalls": 2,
+            "credits": 0.05
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        },
+        {
+          "sinceSendMs": 13210,
+          "at": "2026-12-22T13:15:27.071Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 13.0 秒 · 2 次模型调用 · 2 项工具操作 · 已记录模型费用 0.05 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 413.734375,
+              "height": 17.046875,
+              "right": 870.734375,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 414,
+            "clientWidth": 414,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 13000,
+            "modelCalls": 2,
+            "toolCalls": 2,
+            "credits": 0.05
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        },
+        {
+          "sinceSendMs": 14126,
+          "at": "2026-12-22T13:15:27.987Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 14.0 秒 · 2 次模型调用 · 2 项工具操作 · 已记录模型费用 0.05 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 413.734375,
+              "height": 17.046875,
+              "right": 870.734375,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 414,
+            "clientWidth": 414,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 14000,
+            "modelCalls": 2,
+            "toolCalls": 2,
+            "credits": 0.05
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        },
+        {
+          "sinceSendMs": 15352,
+          "at": "2026-12-22T13:15:29.213Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 15.0 秒 · 2 次模型调用 · 2 项工具操作 · 已记录模型费用 0.05 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 413.734375,
+              "height": 17.046875,
+              "right": 870.734375,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 414,
+            "clientWidth": 414,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 15000,
+            "modelCalls": 2,
+            "toolCalls": 2,
+            "credits": 0.05
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        },
+        {
+          "sinceSendMs": 16275,
+          "at": "2026-12-22T13:15:30.137Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 16.0 秒 · 2 次模型调用 · 2 项工具操作 · 已记录模型费用 0.05 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 413.734375,
+              "height": 17.046875,
+              "right": 870.734375,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 414,
+            "clientWidth": 414,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 16000,
+            "modelCalls": 2,
+            "toolCalls": 2,
+            "credits": 0.05
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        },
+        {
+          "sinceSendMs": 17193,
+          "at": "2026-12-22T13:15:31.054Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 17.0 秒 · 2 次模型调用 · 2 项工具操作 · 已记录模型费用 0.05 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 413.15625,
+              "height": 17.046875,
+              "right": 870.15625,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 413,
+            "clientWidth": 413,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 17000,
+            "modelCalls": 2,
+            "toolCalls": 2,
+            "credits": 0.05
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        },
+        {
+          "sinceSendMs": 18117,
+          "at": "2026-12-22T13:15:31.979Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 18.0 秒 · 2 次模型调用 · 2 项工具操作 · 已记录模型费用 0.05 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 413.734375,
+              "height": 17.046875,
+              "right": 870.734375,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 414,
+            "clientWidth": 414,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 18000,
+            "modelCalls": 2,
+            "toolCalls": 2,
+            "credits": 0.05
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        },
+        {
+          "sinceSendMs": 19349,
+          "at": "2026-12-22T13:15:33.210Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 19.0 秒 · 2 次模型调用 · 2 项工具操作 · 已记录模型费用 0.05 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 413.734375,
+              "height": 17.046875,
+              "right": 870.734375,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 414,
+            "clientWidth": 414,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 19000,
+            "modelCalls": 2,
+            "toolCalls": 2,
+            "credits": 0.05
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        },
+        {
+          "sinceSendMs": 20273,
+          "at": "2026-12-22T13:15:34.134Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 20.0 秒 · 2 次模型调用 · 2 项工具操作 · 已记录模型费用 0.05 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 415.9375,
+              "height": 17.046875,
+              "right": 872.9375,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 416,
+            "clientWidth": 416,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 20000,
+            "modelCalls": 2,
+            "toolCalls": 2,
+            "credits": 0.05
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        },
+        {
+          "sinceSendMs": 20581,
+          "at": "2026-12-22T13:15:34.442Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 20.0 秒 · 3 次模型调用 · 3 项工具操作 · 已记录模型费用 0.06 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 415.9375,
+              "height": 17.046875,
+              "right": 872.9375,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 416,
+            "clientWidth": 416,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 20000,
+            "modelCalls": 3,
+            "toolCalls": 3,
+            "credits": 0.06
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        },
+        {
+          "sinceSendMs": 21197,
+          "at": "2026-12-22T13:15:35.058Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 21.0 秒 · 3 次模型调用 · 3 项工具操作 · 已记录模型费用 0.06 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 413.734375,
+              "height": 17.046875,
+              "right": 870.734375,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 414,
+            "clientWidth": 414,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 21000,
+            "modelCalls": 3,
+            "toolCalls": 3,
+            "credits": 0.06
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        },
+        {
+          "sinceSendMs": 22121,
+          "at": "2026-12-22T13:15:35.982Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 22.0 秒 · 3 次模型调用 · 3 项工具操作 · 已记录模型费用 0.06 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 415.9375,
+              "height": 17.046875,
+              "right": 872.9375,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 416,
+            "clientWidth": 416,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 22000,
+            "modelCalls": 3,
+            "toolCalls": 3,
+            "credits": 0.06
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        },
+        {
+          "sinceSendMs": 23352,
+          "at": "2026-12-22T13:15:37.213Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 23.0 秒 · 3 次模型调用 · 3 项工具操作 · 已记录模型费用 0.06 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 415.9375,
+              "height": 17.046875,
+              "right": 872.9375,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 416,
+            "clientWidth": 416,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 23000,
+            "modelCalls": 3,
+            "toolCalls": 3,
+            "credits": 0.06
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        },
+        {
+          "sinceSendMs": 24275,
+          "at": "2026-12-22T13:15:38.136Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 24.0 秒 · 3 次模型调用 · 3 项工具操作 · 已记录模型费用 0.06 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 415.9375,
+              "height": 17.046875,
+              "right": 872.9375,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 416,
+            "clientWidth": 416,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 24000,
+            "modelCalls": 3,
+            "toolCalls": 3,
+            "credits": 0.06
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        },
+        {
+          "sinceSendMs": 25198,
+          "at": "2026-12-22T13:15:39.059Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 25.0 秒 · 3 次模型调用 · 3 项工具操作 · 已记录模型费用 0.06 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 415.9375,
+              "height": 17.046875,
+              "right": 872.9375,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 416,
+            "clientWidth": 416,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 25000,
+            "modelCalls": 3,
+            "toolCalls": 3,
+            "credits": 0.06
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        },
+        {
+          "sinceSendMs": 26122,
+          "at": "2026-12-22T13:15:39.983Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 26.0 秒 · 3 次模型调用 · 3 项工具操作 · 已记录模型费用 0.06 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 415.9375,
+              "height": 17.046875,
+              "right": 872.9375,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 416,
+            "clientWidth": 416,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 26000,
+            "modelCalls": 3,
+            "toolCalls": 3,
+            "credits": 0.06
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        },
+        {
+          "sinceSendMs": 27048,
+          "at": "2026-12-22T13:15:40.909Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 27.0 秒 · 3 次模型调用 · 3 项工具操作 · 已记录模型费用 0.06 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 415.34375,
+              "height": 17.046875,
+              "right": 872.34375,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 415,
+            "clientWidth": 415,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 27000,
+            "modelCalls": 3,
+            "toolCalls": 3,
+            "credits": 0.06
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        },
+        {
+          "sinceSendMs": 28280,
+          "at": "2026-12-22T13:15:42.141Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 28.0 秒 · 3 次模型调用 · 3 项工具操作 · 已记录模型费用 0.06 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 415.9375,
+              "height": 17.046875,
+              "right": 872.9375,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 416,
+            "clientWidth": 416,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 28000,
+            "modelCalls": 3,
+            "toolCalls": 3,
+            "credits": 0.06
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        },
+        {
+          "sinceSendMs": 29202,
+          "at": "2026-12-22T13:15:43.063Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 29.0 秒 · 3 次模型调用 · 3 项工具操作 · 已记录模型费用 0.06 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 415.9375,
+              "height": 17.046875,
+              "right": 872.9375,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 416,
+            "clientWidth": 416,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 29000,
+            "modelCalls": 3,
+            "toolCalls": 3,
+            "credits": 0.06
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        },
+        {
+          "sinceSendMs": 30124,
+          "at": "2026-12-22T13:15:43.985Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 30.0 秒 · 3 次模型调用 · 3 项工具操作 · 已记录模型费用 0.06 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 415.9375,
+              "height": 17.046875,
+              "right": 872.9375,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 416,
+            "clientWidth": 416,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 30000,
+            "modelCalls": 3,
+            "toolCalls": 3,
+            "credits": 0.06
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        },
+        {
+          "sinceSendMs": 31354,
+          "at": "2026-12-22T13:15:45.215Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 31.0 秒 · 3 次模型调用 · 3 项工具操作 · 已记录模型费用 0.06 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 413.734375,
+              "height": 17.046875,
+              "right": 870.734375,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 414,
+            "clientWidth": 414,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 31000,
+            "modelCalls": 3,
+            "toolCalls": 3,
+            "credits": 0.06
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        },
+        {
+          "sinceSendMs": 32279,
+          "at": "2026-12-22T13:15:46.140Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 32.0 秒 · 3 次模型调用 · 3 项工具操作 · 已记录模型费用 0.06 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 415.9375,
+              "height": 17.046875,
+              "right": 872.9375,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 416,
+            "clientWidth": 416,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 32000,
+            "modelCalls": 3,
+            "toolCalls": 3,
+            "credits": 0.06
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        },
+        {
+          "sinceSendMs": 32892,
+          "at": "2026-12-22T13:15:46.753Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 32.0 秒 · 4 次模型调用 · 3 项工具操作 · 已记录模型费用 0.08 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 457,
+              "y": 248.296875,
+              "width": 415.9375,
+              "height": 17.046875,
+              "right": 872.9375,
+              "bottom": 265.34375
+            },
+            "scrollWidth": 416,
+            "clientWidth": 416,
+            "scrollHeight": 17,
+            "clientHeight": 17,
+            "fontSize": "11px",
+            "lineHeight": "17.05px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 32000,
+            "modelCalls": 4,
+            "toolCalls": 3,
+            "credits": 0.08
+          },
+          "metrics": 0,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 281,
+            "y": 240.296875,
+            "width": 822,
+            "height": 34.046875,
+            "right": 1103,
+            "bottom": 274.34375
+          }
+        }
+      ],
+      "final_state": {
+        "path": "/sessions/sess_2783f2db6006bfd164429d98",
+        "busy": false,
+        "busyText": "",
+        "idleText": "本轮已结束，输入消息开始下一轮",
+        "live": null,
+        "toolbar": {
+          "x": 281,
+          "y": 240.296875,
+          "width": 822,
+          "height": 38.6875,
+          "right": 1103,
+          "bottom": 278.984375
+        },
+        "metrics": [
+          {
+            "text": "本轮用时 32.9 秒 · 4 次模型调用 · 模型费用 0.08 credits",
+            "aria": "本轮用时 32.9 秒 · 4 次模型调用 · 模型费用 0.08 credits",
+            "role": "note",
+            "rect": {
+              "x": 302,
+              "y": 641.6875,
+              "width": 780,
+              "height": 16.265625,
+              "right": 1082,
+              "bottom": 657.953125
+            },
+            "scrollWidth": 780,
+            "clientWidth": 780,
+            "scrollHeight": 16,
+            "clientHeight": 16
+          }
+        ],
+        "dividers": [
+          "本轮结束 · 任务完成"
+        ],
+        "assistantMessages": 1,
+        "userMessages": 1,
+        "assistantTexts": [
+          "三次严格串行的命令已依次执行完毕，并分别取得标记 V446_LIVE_1、V446_LIVE_2、V446_LIVE_3。"
+        ],
+        "errors": [],
+        "outerOverflowX": 0,
+        "docW": 1440,
+        "innerW": 1440,
+        "docH": 1440,
+        "stopActive": false,
+        "textareaDisabled": false,
+        "textareaValue": ""
+      },
+      "turn": {
+        "idleId": "evt_c3abc282bd06184fab75568317499996",
+        "startedAt": "2026-12-22T13:15:13.891Z",
+        "endedAt": "2026-12-22T13:15:46.802Z",
+        "durationMs": 32911,
+        "credits": 0.08,
+        "modelCalls": 4,
+        "startCount": 4,
+        "stop": "end_turn",
+        "ends": [
+          {
+            "credits": 0.03,
+            "is_error": false
+          },
+          {
+            "credits": 0.02,
+            "is_error": false
+          },
+          {
+            "credits": 0.01,
+            "is_error": false
+          },
+          {
+            "credits": 0.02,
+            "is_error": false
+          }
+        ],
+        "tools": [
+          {
+            "id": "evt_fd9b58878dc09fe6718145c649bf02c4",
+            "name": "Bash",
+            "input": {
+              "command": "sleep 5; printf 'V446_LIVE_1\\n'",
+              "timeout": 30,
+              "description": "第一批：延时5秒后输出 V446_LIVE_1"
+            }
+          },
+          {
+            "id": "evt_f6b98ef83ab7abfa8ca65dbe660ec7c5",
+            "name": "Bash",
+            "input": {
+              "command": "sleep 5; printf 'V446_LIVE_2\\n'",
+              "description": "第二批：延时5秒后输出 V446_LIVE_2",
+              "timeout": 30
+            }
+          },
+          {
+            "id": "evt_62774325bc054b7927b8298f2ae93e66",
+            "name": "Bash",
+            "input": {
+              "command": "sleep 5; printf 'V446_LIVE_3\\n'",
+              "description": "第三批：延时5秒后输出 V446_LIVE_3",
+              "timeout": 30
+            }
+          }
+        ],
+        "results": [
+          {
+            "id": "evt_b2194ab992ac1381001866f5821cefd4",
+            "tool_use_id": "evt_fd9b58878dc09fe6718145c649bf02c4",
+            "is_error": false,
+            "text": "V446_LIVE_1\n"
+          },
+          {
+            "id": "evt_6877c72240a2ed2fc08d4295f36097ff",
+            "tool_use_id": "evt_f6b98ef83ab7abfa8ca65dbe660ec7c5",
+            "is_error": false,
+            "text": "V446_LIVE_2\n"
+          },
+          {
+            "id": "evt_894dbd1a24f49c7482ff7d5c5ba90338",
+            "tool_use_id": "evt_62774325bc054b7927b8298f2ae93e66",
+            "is_error": false,
+            "text": "V446_LIVE_3\n"
+          }
+        ],
+        "messages": [
+          {
+            "id": "evt_fd25104cb9a06a291389765ff57d9696",
+            "text": "三次严格串行的命令已依次执行完毕，并分别取得标记 V446_LIVE_1、V446_LIVE_2、V446_LIVE_3。"
+          }
+        ],
+        "errors": [],
+        "reschedules": 0
+      },
+      "final_session_usage": {
+        "model_credits": 0.08,
+        "sandbox_runtime_credits": 0,
+        "tool_credits": {},
+        "total_credits": 0.08
+      },
+      "axe": {
+        "running": {
+          "violations": 0,
+          "passes": 40,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 7,
+              "samples": [
+                {
+                  "target": [
+                    ".workspace-avatar"
+                  ],
+                  "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+                },
+                {
+                  "target": [
+                    ".chat-meta > span:nth-child(1)"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+                }
+              ]
+            }
+          ]
+        },
+        "final": {
+          "violations": 0,
+          "passes": 40,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 16,
+              "samples": [
+                {
+                  "target": [
+                    ".workspace-avatar"
+                  ],
+                  "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+                },
+                {
+                  "target": [
+                    ".chat-msg-user > .chat-msg-main > .chat-meta > span:nth-child(1)"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+                }
+              ]
+            }
+          ]
+        },
+        "before_scan": {
+          "busy": true,
+          "live_text": "本轮已进行 4.0 秒 · 1 次模型调用 · 1 项工具操作 · 已记录模型费用 0.03 credits"
+        },
+        "after_scan": {
+          "busy": true,
+          "live_text": "本轮已进行 5.1 秒 · 1 次模型调用 · 1 项工具操作 · 已记录模型费用 0.03 credits",
+          "settled_footer_count": 0
+        }
+      },
+      "errors": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "responses": []
+      }
+    },
+    "mobile": {
+      "tag": "mobile",
+      "ok": true,
+      "recorded_at": "2026-12-22T13:16:27.658Z",
+      "ended_at": "2026-12-22T13:16:38.994Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "chrome": "Chrome/159.0.8154.110",
+      "real_prompt": "请只用 Bash 运行 `sleep 4; printf 'V446_MOBILE_OK\\n'`，看到输出后直接回复这一行实际结果，不要做其他操作。",
+      "typed_prompt_verified": true,
+      "checks_total": 18,
+      "checks_passed": 18,
+      "failed_checks": [],
+      "checks": [
+        {
+          "name": "opens on the real QA session at the requested viewport without a floating timer while idle",
+          "pass": true,
+          "detail": {
+            "path": "/sessions/sess_2783f2db6006bfd164429d98",
+            "innerWidth": 390,
+            "docWidth": 390,
+            "overflowX": 0,
+            "metrics": 1
+          }
+        },
+        {
+          "name": "previous completed turns are shown only as settled footer notes before sending",
+          "pass": true,
+          "detail": {
+            "metrics": [
+              "本轮用时 32.9 秒 · 4 次模型调用 · 模型费用 0.08 credits"
+            ]
+          }
+        },
+        {
+          "name": "the real prompt is entered in the textarea before sending",
+          "pass": true,
+          "detail": {
+            "chars": 74,
+            "expected": 74
+          }
+        },
+        {
+          "name": "the running toolbar shows a live timer alongside the working status",
+          "pass": true,
+          "detail": {
+            "busySamples": 28,
+            "liveSamples": 28,
+            "texts": [
+              "本轮已进行 0.0 秒",
+              "本轮已进行 0.0 秒",
+              "本轮已进行 0.0 秒",
+              "本轮已进行 1.0 秒",
+              "本轮已进行 1.0 秒",
+              "本轮已进行 1.0 秒"
+            ],
+            "axeStarted": true
+          }
+        },
+        {
+          "name": "live timer exposes role=timer with announcements off and a parseable summary; recorded cost appears only after a model call ends",
+          "pass": true,
+          "detail": [
+            {
+              "text": "本轮已进行 0.0 秒",
+              "role": "timer",
+              "ariaLive": "off"
+            },
+            {
+              "text": "本轮已进行 0.0 秒",
+              "role": "timer",
+              "ariaLive": "off"
+            },
+            {
+              "text": "本轮已进行 0.0 秒",
+              "role": "timer",
+              "ariaLive": "off"
+            },
+            {
+              "text": "本轮已进行 1.0 秒",
+              "role": "timer",
+              "ariaLive": "off"
+            }
+          ]
+        },
+        {
+          "name": "elapsed time actually ticks during the real tool task",
+          "pass": true,
+          "detail": {
+            "distinctMs": [
+              0,
+              1000,
+              2000,
+              3000,
+              4000,
+              5000,
+              6000,
+              7000,
+              8000
+            ],
+            "min": 0,
+            "max": 8000
+          }
+        },
+        {
+          "name": "elapsed time, recorded counts and seen charges only move forward between samples",
+          "pass": true,
+          "detail": [
+            "0/0/0/null",
+            "0/0/0/null",
+            "0/0/0/null",
+            "1000/0/0/null",
+            "1000/0/0/null",
+            "1000/0/0/null",
+            "2000/0/0/null",
+            "2000/0/0/null",
+            "2000/0/0/null",
+            "3000/0/0/null",
+            "3000/0/0/null",
+            "3000/1/1/0.03",
+            "3000/1/1/0.03",
+            "4000/1/1/0.03",
+            "4000/1/1/0.03",
+            "4000/1/1/0.03",
+            "5000/1/1/0.03",
+            "5000/1/1/0.03",
+            "5000/1/1/0.03",
+            "6000/1/1/0.03",
+            "6000/1/1/0.03",
+            "6000/1/1/0.03",
+            "7000/1/1/0.03",
+            "7000/1/1/0.03",
+            "7000/1/1/0.03",
+            "7000/1/1/0.03",
+            "8000/1/1/0.03",
+            "8000/1/1/0.03"
+          ]
+        },
+        {
+          "name": "live recorded model charges match the settled ledger prefix at the same ended-call count, never cumulative past turns",
+          "pass": true,
+          "detail": {
+            "observed": [
+              0.03
+            ],
+            "canonicalEnds": [
+              {
+                "credits": 0.03,
+                "is_error": false
+              },
+              {
+                "credits": 0.02,
+                "is_error": false
+              }
+            ],
+            "canonicalTotal": 0.05
+          }
+        },
+        {
+          "name": "live counters stay within the final canonical counts and make real progress visible before idle",
+          "pass": true,
+          "detail": {
+            "liveMax": {
+              "model": 1,
+              "tools": 1
+            },
+            "canonical": {
+              "model": 2,
+              "tools": 1
+            }
+          }
+        },
+        {
+          "name": "the live timer fits the viewport, wraps without clipping, and never pushes the page sideways",
+          "pass": true,
+          "detail": {
+            "samples": [
+              {
+                "rect": {
+                  "x": 189,
+                  "y": 350.109375,
+                  "width": 94.375,
+                  "height": 16.265625,
+                  "right": 283.375,
+                  "bottom": 366.375
+                },
+                "outerOverflowX": 0,
+                "font": "10.5px",
+                "scrollW": 94,
+                "clientW": 94,
+                "scrollH": 16,
+                "clientH": 16
+              },
+              {
+                "rect": {
+                  "x": 189,
+                  "y": 350.109375,
+                  "width": 94.375,
+                  "height": 16.265625,
+                  "right": 283.375,
+                  "bottom": 366.375
+                },
+                "outerOverflowX": 0,
+                "font": "10.5px",
+                "scrollW": 94,
+                "clientW": 94,
+                "scrollH": 16,
+                "clientH": 16
+              },
+              {
+                "rect": {
+                  "x": 189,
+                  "y": 350.109375,
+                  "width": 94.375,
+                  "height": 16.265625,
+                  "right": 283.375,
+                  "bottom": 366.375
+                },
+                "outerOverflowX": 0,
+                "font": "10.5px",
+                "scrollW": 94,
+                "clientW": 94,
+                "scrollH": 16,
+                "clientH": 16
+              }
+            ]
+          }
+        },
+        {
+          "name": "the finished turn ends idle with end_turn and a readable canonical answer",
+          "pass": true,
+          "detail": {
+            "status": "idle",
+            "stop": "end_turn",
+            "messages": [
+              "V446_MOBILE_OK"
+            ],
+            "errors": []
+          }
+        },
+        {
+          "name": "the real tool task returned all expected markers through successful Bash calls",
+          "pass": true,
+          "detail": {
+            "tools": 1,
+            "results": [
+              {
+                "is_error": false,
+                "text": "V446_MOBILE_OK\n"
+              }
+            ],
+            "lastMessage": "V446_MOBILE_OK"
+          }
+        },
+        {
+          "name": "once idle the live timer disappears and the normal idle status returns",
+          "pass": true,
+          "detail": {
+            "busy": false,
+            "live": null,
+            "idleText": "本轮已结束，输入消息开始下一轮"
+          }
+        },
+        {
+          "name": "exactly one new settled footer matches canonical elapsed time, every recorded attempt and charged model credits",
+          "pass": true,
+          "detail": {
+            "actual": {
+              "text": "本轮用时 8.8 秒 · 2 次模型调用 · 模型费用 0.05 credits",
+              "aria": "本轮用时 8.8 秒 · 2 次模型调用 · 模型费用 0.05 credits",
+              "role": "note",
+              "rect": {
+                "x": 27,
+                "y": 656.828125,
+                "width": 336,
+                "height": 16.265625,
+                "right": 363,
+                "bottom": 673.09375
+              },
+              "scrollWidth": 336,
+              "clientWidth": 336,
+              "scrollHeight": 16,
+              "clientHeight": 16
+            },
+            "expected": "本轮用时 8.8 秒 · 2 次模型调用 · 模型费用 0.05 credits",
+            "canonical": {
+              "durationMs": 8817,
+              "credits": 0.05,
+              "modelCalls": 2,
+              "starts": 2,
+              "ends": [
+                {
+                  "credits": 0.03,
+                  "is_error": false
+                },
+                {
+                  "credits": 0.02,
+                  "is_error": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "the new footer credits equal this turn ledger ends, and this turn adds exactly to cumulative session usage",
+          "pass": true,
+          "detail": {
+            "turn": 0.05,
+            "priorTurnCredits": 0.08,
+            "sessionTotal": 0.13,
+            "allEndsTotal": 0.13
+          }
+        },
+        {
+          "name": "the final session has no error, recovery or unreadable answer card and preserves earlier replies",
+          "pass": true,
+          "detail": {
+            "errors": [],
+            "initialMessages": 1,
+            "finalMessages": 2,
+            "notes": [
+              "本轮用时 32.9 秒 · 4 次模型调用 · 模型费用 0.08 credits",
+              "本轮用时 8.8 秒 · 2 次模型调用 · 模型费用 0.05 credits"
+            ]
+          }
+        },
+        {
+          "name": "axe reports no rule violations on the live running state and the settled state",
+          "pass": true,
+          "detail": {
+            "running": [],
+            "final": [],
+            "incompleteRunning": [
+              {
+                "id": "color-contrast",
+                "impact": "serious",
+                "nodes": 14,
+                "samples": [
+                  {
+                    "target": [
+                      ".chat-divider-text"
+                    ],
+                    "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+                  },
+                  {
+                    "target": [
+                      ".chat-turn-metrics > span:nth-child(2)"
+                    ],
+                    "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+                  }
+                ]
+              }
+            ],
+            "incompleteFinal": [
+              {
+                "id": "color-contrast",
+                "impact": "serious",
+                "nodes": 15,
+                "samples": [
+                  {
+                    "target": [
+                      ".chat-msg-user.chat-msg:nth-child(5) > .chat-msg-main > .chat-meta > span:nth-child(1)"
+                    ],
+                    "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+                  },
+                  {
+                    "target": [
+                      ".chat-msg-user.chat-msg:nth-child(5) > .chat-msg-main > .chat-meta > span:nth-child(2)"
+                    ],
+                    "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "the browser run had no console, runtime, application log or failed-resource errors",
+          "pass": true,
+          "detail": {
+            "console": [],
+            "runtime": [],
+            "log": [],
+            "responses": []
+          }
+        }
+      ],
+      "initial_state": {
+        "busy": false,
+        "live": null,
+        "metrics": [
+          {
+            "text": "本轮用时 32.9 秒 · 4 次模型调用 · 模型费用 0.08 credits",
+            "aria": "本轮用时 32.9 秒 · 4 次模型调用 · 模型费用 0.08 credits",
+            "role": "note",
+            "rect": {
+              "x": 27,
+              "y": 763.4375,
+              "width": 336,
+              "height": 16.265625,
+              "right": 363,
+              "bottom": 779.703125
+            },
+            "scrollWidth": 336,
+            "clientWidth": 336,
+            "scrollHeight": 16,
+            "clientHeight": 16
+          }
+        ],
+        "outer_overflow_x": 0,
+        "inner_width": 390,
+        "document_width": 390
+      },
+      "samples_count": 28,
+      "observed_live_states": [
+        {
+          "at": "2026-12-22T13:16:29.488Z",
+          "since_send_ms": 306,
+          "text": "本轮已进行 0.0 秒",
+          "parsed": {
+            "durationMs": 0,
+            "modelCalls": 0,
+            "toolCalls": 0,
+            "credits": null
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:16:30.404Z",
+          "since_send_ms": 1222,
+          "text": "本轮已进行 1.0 秒",
+          "parsed": {
+            "durationMs": 1000,
+            "modelCalls": 0,
+            "toolCalls": 0,
+            "credits": null
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:16:31.321Z",
+          "since_send_ms": 2139,
+          "text": "本轮已进行 2.0 秒",
+          "parsed": {
+            "durationMs": 2000,
+            "modelCalls": 0,
+            "toolCalls": 0,
+            "credits": null
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:16:32.242Z",
+          "since_send_ms": 3060,
+          "text": "本轮已进行 3.0 秒",
+          "parsed": {
+            "durationMs": 3000,
+            "modelCalls": 0,
+            "toolCalls": 0,
+            "credits": null
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:16:32.852Z",
+          "since_send_ms": 3670,
+          "text": "本轮已进行 3.0 秒 · 1 次模型调用 · 1 项工具操作 · 已记录模型费用 0.03 credits",
+          "parsed": {
+            "durationMs": 3000,
+            "modelCalls": 1,
+            "toolCalls": 1,
+            "credits": 0.03
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:16:33.473Z",
+          "since_send_ms": 4291,
+          "text": "本轮已进行 4.0 秒 · 1 次模型调用 · 1 项工具操作 · 已记录模型费用 0.03 credits",
+          "parsed": {
+            "durationMs": 4000,
+            "modelCalls": 1,
+            "toolCalls": 1,
+            "credits": 0.03
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:16:34.390Z",
+          "since_send_ms": 5208,
+          "text": "本轮已进行 5.0 秒 · 1 次模型调用 · 1 项工具操作 · 已记录模型费用 0.03 credits",
+          "parsed": {
+            "durationMs": 5000,
+            "modelCalls": 1,
+            "toolCalls": 1,
+            "credits": 0.03
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:16:35.311Z",
+          "since_send_ms": 6129,
+          "text": "本轮已进行 6.0 秒 · 1 次模型调用 · 1 项工具操作 · 已记录模型费用 0.03 credits",
+          "parsed": {
+            "durationMs": 6000,
+            "modelCalls": 1,
+            "toolCalls": 1,
+            "credits": 0.03
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:16:36.232Z",
+          "since_send_ms": 7050,
+          "text": "本轮已进行 7.0 秒 · 1 次模型调用 · 1 项工具操作 · 已记录模型费用 0.03 credits",
+          "parsed": {
+            "durationMs": 7000,
+            "modelCalls": 1,
+            "toolCalls": 1,
+            "credits": 0.03
+          },
+          "overflow_x": 0
+        },
+        {
+          "at": "2026-12-22T13:16:37.459Z",
+          "since_send_ms": 8277,
+          "text": "本轮已进行 8.0 秒 · 1 次模型调用 · 1 项工具操作 · 已记录模型费用 0.03 credits",
+          "parsed": {
+            "durationMs": 8000,
+            "modelCalls": 1,
+            "toolCalls": 1,
+            "credits": 0.03
+          },
+          "overflow_x": 0
+        }
+      ],
+      "representative_samples": [
+        {
+          "sinceSendMs": 306,
+          "at": "2026-12-22T13:16:29.488Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 0.0 秒",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 189,
+              "y": 350.109375,
+              "width": 94.375,
+              "height": 16.265625,
+              "right": 283.375,
+              "bottom": 366.375
+            },
+            "scrollWidth": 94,
+            "clientWidth": 94,
+            "scrollHeight": 16,
+            "clientHeight": 16,
+            "fontSize": "10.5px",
+            "lineHeight": "16.275px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 0,
+            "modelCalls": 0,
+            "toolCalls": 0,
+            "credits": null
+          },
+          "metrics": 1,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 15,
+            "y": 341.71875,
+            "width": 360,
+            "height": 34.046875,
+            "right": 375,
+            "bottom": 375.765625
+          }
+        },
+        {
+          "sinceSendMs": 1222,
+          "at": "2026-12-22T13:16:30.404Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 1.0 秒",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 189,
+              "y": 350.109375,
+              "width": 92.28125,
+              "height": 16.265625,
+              "right": 281.28125,
+              "bottom": 366.375
+            },
+            "scrollWidth": 92,
+            "clientWidth": 92,
+            "scrollHeight": 16,
+            "clientHeight": 16,
+            "fontSize": "10.5px",
+            "lineHeight": "16.275px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 1000,
+            "modelCalls": 0,
+            "toolCalls": 0,
+            "credits": null
+          },
+          "metrics": 1,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 15,
+            "y": 341.71875,
+            "width": 360,
+            "height": 34.046875,
+            "right": 375,
+            "bottom": 375.765625
+          }
+        },
+        {
+          "sinceSendMs": 2139,
+          "at": "2026-12-22T13:16:31.321Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 2.0 秒",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 189,
+              "y": 350.109375,
+              "width": 94.375,
+              "height": 16.265625,
+              "right": 283.375,
+              "bottom": 366.375
+            },
+            "scrollWidth": 94,
+            "clientWidth": 94,
+            "scrollHeight": 16,
+            "clientHeight": 16,
+            "fontSize": "10.5px",
+            "lineHeight": "16.275px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 2000,
+            "modelCalls": 0,
+            "toolCalls": 0,
+            "credits": null
+          },
+          "metrics": 1,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 15,
+            "y": 341.71875,
+            "width": 360,
+            "height": 34.046875,
+            "right": 375,
+            "bottom": 375.765625
+          }
+        },
+        {
+          "sinceSendMs": 3060,
+          "at": "2026-12-22T13:16:32.242Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 3.0 秒",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 189,
+              "y": 350.109375,
+              "width": 94.375,
+              "height": 16.265625,
+              "right": 283.375,
+              "bottom": 366.375
+            },
+            "scrollWidth": 94,
+            "clientWidth": 94,
+            "scrollHeight": 16,
+            "clientHeight": 16,
+            "fontSize": "10.5px",
+            "lineHeight": "16.275px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 3000,
+            "modelCalls": 0,
+            "toolCalls": 0,
+            "credits": null
+          },
+          "metrics": 1,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 15,
+            "y": 341.71875,
+            "width": 360,
+            "height": 34.046875,
+            "right": 375,
+            "bottom": 375.765625
+          }
+        },
+        {
+          "sinceSendMs": 3670,
+          "at": "2026-12-22T13:16:32.852Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 3.0 秒 · 1 次模型调用 · 1 项工具操作 · 已记录模型费用 0.03 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 30,
+              "y": 368.765625,
+              "width": 330,
+              "height": 32.53125,
+              "right": 360,
+              "bottom": 401.296875
+            },
+            "scrollWidth": 330,
+            "clientWidth": 330,
+            "scrollHeight": 33,
+            "clientHeight": 33,
+            "fontSize": "10.5px",
+            "lineHeight": "16.275px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 3000,
+            "modelCalls": 1,
+            "toolCalls": 1,
+            "credits": 0.03
+          },
+          "metrics": 1,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 15,
+            "y": 341.71875,
+            "width": 360,
+            "height": 68.578125,
+            "right": 375,
+            "bottom": 410.296875
+          }
+        },
+        {
+          "sinceSendMs": 4291,
+          "at": "2026-12-22T13:16:33.473Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 4.0 秒 · 1 次模型调用 · 1 项工具操作 · 已记录模型费用 0.03 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 30,
+              "y": 368.765625,
+              "width": 330,
+              "height": 32.53125,
+              "right": 360,
+              "bottom": 401.296875
+            },
+            "scrollWidth": 330,
+            "clientWidth": 330,
+            "scrollHeight": 33,
+            "clientHeight": 33,
+            "fontSize": "10.5px",
+            "lineHeight": "16.275px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 4000,
+            "modelCalls": 1,
+            "toolCalls": 1,
+            "credits": 0.03
+          },
+          "metrics": 1,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 15,
+            "y": 341.71875,
+            "width": 360,
+            "height": 68.578125,
+            "right": 375,
+            "bottom": 410.296875
+          }
+        },
+        {
+          "sinceSendMs": 5208,
+          "at": "2026-12-22T13:16:34.390Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 5.0 秒 · 1 次模型调用 · 1 项工具操作 · 已记录模型费用 0.03 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 30,
+              "y": 368.765625,
+              "width": 330,
+              "height": 32.53125,
+              "right": 360,
+              "bottom": 401.296875
+            },
+            "scrollWidth": 330,
+            "clientWidth": 330,
+            "scrollHeight": 33,
+            "clientHeight": 33,
+            "fontSize": "10.5px",
+            "lineHeight": "16.275px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 5000,
+            "modelCalls": 1,
+            "toolCalls": 1,
+            "credits": 0.03
+          },
+          "metrics": 1,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 15,
+            "y": 341.71875,
+            "width": 360,
+            "height": 68.578125,
+            "right": 375,
+            "bottom": 410.296875
+          }
+        },
+        {
+          "sinceSendMs": 6129,
+          "at": "2026-12-22T13:16:35.311Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 6.0 秒 · 1 次模型调用 · 1 项工具操作 · 已记录模型费用 0.03 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 30,
+              "y": 368.765625,
+              "width": 330,
+              "height": 32.53125,
+              "right": 360,
+              "bottom": 401.296875
+            },
+            "scrollWidth": 330,
+            "clientWidth": 330,
+            "scrollHeight": 33,
+            "clientHeight": 33,
+            "fontSize": "10.5px",
+            "lineHeight": "16.275px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 6000,
+            "modelCalls": 1,
+            "toolCalls": 1,
+            "credits": 0.03
+          },
+          "metrics": 1,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 15,
+            "y": 341.71875,
+            "width": 360,
+            "height": 68.578125,
+            "right": 375,
+            "bottom": 410.296875
+          }
+        },
+        {
+          "sinceSendMs": 7050,
+          "at": "2026-12-22T13:16:36.232Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 7.0 秒 · 1 次模型调用 · 1 项工具操作 · 已记录模型费用 0.03 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 30,
+              "y": 368.765625,
+              "width": 330,
+              "height": 32.53125,
+              "right": 360,
+              "bottom": 401.296875
+            },
+            "scrollWidth": 330,
+            "clientWidth": 330,
+            "scrollHeight": 33,
+            "clientHeight": 33,
+            "fontSize": "10.5px",
+            "lineHeight": "16.275px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 7000,
+            "modelCalls": 1,
+            "toolCalls": 1,
+            "credits": 0.03
+          },
+          "metrics": 1,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 15,
+            "y": 341.71875,
+            "width": 360,
+            "height": 68.578125,
+            "right": 375,
+            "bottom": 410.296875
+          }
+        },
+        {
+          "sinceSendMs": 8277,
+          "at": "2026-12-22T13:16:37.459Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 8.0 秒 · 1 次模型调用 · 1 项工具操作 · 已记录模型费用 0.03 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 30,
+              "y": 368.765625,
+              "width": 330,
+              "height": 32.53125,
+              "right": 360,
+              "bottom": 401.296875
+            },
+            "scrollWidth": 330,
+            "clientWidth": 330,
+            "scrollHeight": 33,
+            "clientHeight": 33,
+            "fontSize": "10.5px",
+            "lineHeight": "16.275px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 8000,
+            "modelCalls": 1,
+            "toolCalls": 1,
+            "credits": 0.03
+          },
+          "metrics": 1,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 15,
+            "y": 341.71875,
+            "width": 360,
+            "height": 68.578125,
+            "right": 375,
+            "bottom": 410.296875
+          }
+        },
+        {
+          "sinceSendMs": 8583,
+          "at": "2026-12-22T13:16:37.765Z",
+          "busy": true,
+          "busyText": "智能体正在工作，请稍候…",
+          "live": {
+            "text": "本轮已进行 8.0 秒 · 1 次模型调用 · 1 项工具操作 · 已记录模型费用 0.03 credits",
+            "role": "timer",
+            "ariaLive": "off",
+            "rect": {
+              "x": 30,
+              "y": 368.765625,
+              "width": 330,
+              "height": 32.53125,
+              "right": 360,
+              "bottom": 401.296875
+            },
+            "scrollWidth": 330,
+            "clientWidth": 330,
+            "scrollHeight": 33,
+            "clientHeight": 33,
+            "fontSize": "10.5px",
+            "lineHeight": "16.275px",
+            "display": "flex",
+            "visible": true
+          },
+          "parsed": {
+            "durationMs": 8000,
+            "modelCalls": 1,
+            "toolCalls": 1,
+            "credits": 0.03
+          },
+          "metrics": 1,
+          "outerOverflowX": 0,
+          "stopActive": true,
+          "toolbar": {
+            "x": 15,
+            "y": 341.71875,
+            "width": 360,
+            "height": 68.578125,
+            "right": 375,
+            "bottom": 410.296875
+          }
+        }
+      ],
+      "final_state": {
+        "path": "/sessions/sess_2783f2db6006bfd164429d98",
+        "busy": false,
+        "busyText": "",
+        "idleText": "本轮已结束，输入消息开始下一轮",
+        "live": null,
+        "toolbar": {
+          "x": 15,
+          "y": 341.71875,
+          "width": 360,
+          "height": 38.6875,
+          "right": 375,
+          "bottom": 380.40625
+        },
+        "metrics": [
+          {
+            "text": "本轮用时 32.9 秒 · 4 次模型调用 · 模型费用 0.08 credits",
+            "aria": "本轮用时 32.9 秒 · 4 次模型调用 · 模型费用 0.08 credits",
+            "role": "note",
+            "rect": {
+              "x": 27,
+              "y": 309.4375,
+              "width": 336,
+              "height": 16.265625,
+              "right": 363,
+              "bottom": 325.703125
+            },
+            "scrollWidth": 336,
+            "clientWidth": 336,
+            "scrollHeight": 16,
+            "clientHeight": 16
+          },
+          {
+            "text": "本轮用时 8.8 秒 · 2 次模型调用 · 模型费用 0.05 credits",
+            "aria": "本轮用时 8.8 秒 · 2 次模型调用 · 模型费用 0.05 credits",
+            "role": "note",
+            "rect": {
+              "x": 27,
+              "y": 656.828125,
+              "width": 336,
+              "height": 16.265625,
+              "right": 363,
+              "bottom": 673.09375
+            },
+            "scrollWidth": 336,
+            "clientWidth": 336,
+            "scrollHeight": 16,
+            "clientHeight": 16
+          }
+        ],
+        "dividers": [
+          "本轮结束 · 任务完成",
+          "本轮结束 · 任务完成"
+        ],
+        "assistantMessages": 2,
+        "userMessages": 2,
+        "assistantTexts": [
+          "三次严格串行的命令已依次执行完毕，并分别取得标记 V446_LIVE_1、V446_LIVE_2、V446_LIVE_3。",
+          "V446_MOBILE_OK"
+        ],
+        "errors": [],
+        "outerOverflowX": 0,
+        "docW": 390,
+        "innerW": 390,
+        "docH": 2212,
+        "stopActive": false,
+        "textareaDisabled": false,
+        "textareaValue": ""
+      },
+      "turn": {
+        "idleId": "evt_9e38bca56354215b86b288148fe3a5c0",
+        "startedAt": "2026-12-22T13:16:29.209Z",
+        "endedAt": "2026-12-22T13:16:38.026Z",
+        "durationMs": 8817,
+        "credits": 0.05,
+        "modelCalls": 2,
+        "startCount": 2,
+        "stop": "end_turn",
+        "ends": [
+          {
+            "credits": 0.03,
+            "is_error": false
+          },
+          {
+            "credits": 0.02,
+            "is_error": false
+          }
+        ],
+        "tools": [
+          {
+            "id": "evt_038ffd56f441f480b36a49f4c47019c1",
+            "name": "Bash",
+            "input": {
+              "command": "sleep 4; printf 'V446_MOBILE_OK\\n'",
+              "description": "延时4秒后输出 V446_MOBILE_OK",
+              "timeout": 30
+            }
+          }
+        ],
+        "results": [
+          {
+            "id": "evt_3566eae8cecfc22b36e7e03655571e01",
+            "tool_use_id": "evt_038ffd56f441f480b36a49f4c47019c1",
+            "is_error": false,
+            "text": "V446_MOBILE_OK\n"
+          }
+        ],
+        "messages": [
+          {
+            "id": "evt_3166278858a5befd73ebde5264ea1f35",
+            "text": "V446_MOBILE_OK"
+          }
+        ],
+        "errors": [],
+        "reschedules": 0
+      },
+      "final_session_usage": {
+        "model_credits": 0.13,
+        "sandbox_runtime_credits": 0,
+        "tool_credits": {},
+        "total_credits": 0.13
+      },
+      "axe": {
+        "running": {
+          "violations": 0,
+          "passes": 40,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 14,
+              "samples": [
+                {
+                  "target": [
+                    ".chat-divider-text"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+                },
+                {
+                  "target": [
+                    ".chat-turn-metrics > span:nth-child(2)"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+                }
+              ]
+            }
+          ]
+        },
+        "final": {
+          "violations": 0,
+          "passes": 40,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 15,
+              "samples": [
+                {
+                  "target": [
+                    ".chat-msg-user.chat-msg:nth-child(5) > .chat-msg-main > .chat-meta > span:nth-child(1)"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+                },
+                {
+                  "target": [
+                    ".chat-msg-user.chat-msg:nth-child(5) > .chat-msg-main > .chat-meta > span:nth-child(2)"
+                  ],
+                  "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+                }
+              ]
+            }
+          ]
+        },
+        "before_scan": {
+          "busy": true,
+          "live_text": "本轮已进行 3.0 秒 · 1 次模型调用 · 1 项工具操作 · 已记录模型费用 0.03 credits"
+        },
+        "after_scan": {
+          "busy": true,
+          "live_text": "本轮已进行 3.0 秒 · 1 次模型调用 · 1 项工具操作 · 已记录模型费用 0.03 credits",
+          "settled_footer_count": 1
+        }
+      },
+      "errors": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "responses": []
+      }
+    }
+  },
+  "measured_summary": {
+    "interaction_checks_total": 36,
+    "interaction_checks_passed": 36,
+    "desktop": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "elapsed_ms": 32911,
+      "model_calls": 4,
+      "successful_span_starts": 4,
+      "recorded_credits": 0.08,
+      "credit_ends": [
+        {
+          "credits": 0.03,
+          "is_error": false
+        },
+        {
+          "credits": 0.02,
+          "is_error": false
+        },
+        {
+          "credits": 0.01,
+          "is_error": false
+        },
+        {
+          "credits": 0.02,
+          "is_error": false
+        }
+      ],
+      "bash_tools": 3,
+      "settled_footer": "本轮用时 32.9 秒 · 4 次模型调用 · 模型费用 0.08 credits",
+      "tool_markers": [
+        "V446_LIVE_1\n",
+        "V446_LIVE_2\n",
+        "V446_LIVE_3\n"
+      ],
+      "live_cost_progression": [
+        null,
+        0.03,
+        0.05,
+        0.06,
+        0.08
+      ]
+    },
+    "mobile": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "elapsed_ms": 8817,
+      "model_calls": 2,
+      "successful_span_starts": 2,
+      "recorded_credits": 0.05,
+      "credit_ends": [
+        {
+          "credits": 0.03,
+          "is_error": false
+        },
+        {
+          "credits": 0.02,
+          "is_error": false
+        }
+      ],
+      "bash_tools": 1,
+      "settled_footer": "本轮用时 8.8 秒 · 2 次模型调用 · 模型费用 0.05 credits",
+      "tool_markers": [
+        "V446_MOBILE_OK\n"
+      ],
+      "live_cost_progression": [
+        null,
+        0.03
+      ]
+    },
+    "cumulative_session_credits": 0.13,
+    "axe": {
+      "state_count": 4,
+      "violations": 0,
+      "passes": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "incomplete_color_contrast_nodes": [
+        7,
+        16,
+        14,
+        15
+      ],
+      "incomplete_is_not_a_pass": true
+    },
+    "browser_errors": {
+      "console": 0,
+      "runtime": 0,
+      "log": 0,
+      "failed_responses": 0
+    }
+  },
+  "artifacts": [
+    {
+      "path": "docs/evidence/v4.46.0-live-costs-desktop-running.png",
+      "bytes": 243165,
+      "sha256": "fec0d9b7936a5aabe58510fdb993d452056569fc0502bc5cc2d40f291ece0394",
+      "dimensions": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "path": "docs/evidence/v4.46.0-live-costs-desktop-final.png",
+      "bytes": 255848,
+      "sha256": "d07cbbc4e28e133a78c22227b2fbee4e5f2d340a5e90c47a2f0bf5a33f9511fa",
+      "dimensions": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "path": "docs/evidence/v4.46.0-live-costs-mobile-running.png",
+      "bytes": 92888,
+      "sha256": "65bfd9e8725c985cc52d2ecfa2964da2955e9186963bfcde660551d247ce5367",
+      "dimensions": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "path": "docs/evidence/v4.46.0-live-costs-mobile-final.png",
+      "bytes": 95111,
+      "sha256": "9b1ccb3522cfde2ed7471b71fe86b7718d1637a06df8245c68f8eb1181af3c8b",
+      "dimensions": {
+        "width": 390,
+        "height": 844
+      }
+    }
+  ],
+  "targeted_checks": {
+    "file": "tests/turn-metrics.test.ts",
+    "checks_passed": 9,
+    "command": "pnpm test:turn-metrics",
+    "coverage": "same nine pure checks extended to cover live recorded credit projection, invalid or zero values, rounding and canonical prefix equality"
+  },
+  "limits": [
+    "Live recorded credits become visible only after a span.model_request_end exists. An in-flight call is not included and is not estimated; the settled footer is authoritative after idle.",
+    "Display is rounded to cents. Prefix sums accumulate the same recorded positive finite credits as the footer; malformed/null/boolean/negative values contribute zero. Values shown are model charges recorded in this turn, not a promise of the final bill.",
+    "The elapsed clock is still client Date.now minus the initial server status_running timestamp; one-second coarse updates, reasonably synchronized clocks needed and background tab intervals may be throttled.",
+    "Recorded call count includes ended failed attempts. Tool count counts started agent.tool_use events; the pill does not assert success.",
+    "This acceptance covers real Flash execute-mode turns with successful serial Bash calls on Chrome 159 desktop and 390x844 viewport emulation; rescheduling, failed provider attempts, cancellation, other models and physical phones were not part of the real-browser run.",
+    "Axe reports zero rule violations in all four scanned states, but color-contrast remains incomplete for 7, 16, 14 and 15 nodes respectively; it is not a WCAG pass."
+  ],
+  "secrets_note": "Sanitized projection of own QA runs; no cookies, credentials, authorization headers or unrelated user data."
+}

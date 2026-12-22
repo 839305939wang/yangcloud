@@ -1,6 +1,6 @@
 # 每会话答复方式：继承默认，显式覆盖接下来的回合
 
-> 功能基线 **v4.39.0**（引入于该版本；最新产品为 **v4.45.0**，新增纯对话模式见[纯对话与流撤回](./direct-mode-and-stream-retraction.md)，当前验收见[验收报告](../verification/acceptance-report.md)）· 2026-12-22 · [文档中心](../README.md) · [ADR-0063](../decisions/0063-per-session-response-mode.md) · [答复模式基础](./response-modes.md) · [Sessions API](../reference/api-sessions.md) · [验收报告](../verification/acceptance-report.md) · [用户指南](../guide/user-guide.md)
+> 功能基线 **v4.39.0**（引入于该版本；最新产品为 **v4.46.0**，新增纯对话模式见[纯对话与流撤回](./direct-mode-and-stream-retraction.md)，当前验收见[验收报告](../verification/acceptance-report.md)）· 2026-12-22 · [文档中心](../README.md) · [ADR-0063](../decisions/0063-per-session-response-mode.md) · [答复模式基础](./response-modes.md) · [Sessions API](../reference/api-sessions.md) · [验收报告](../verification/acceptance-report.md) · [用户指南](../guide/user-guide.md)
 
 ## 1. 为什么在会话上再放一个选择
 

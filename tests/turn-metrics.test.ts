@@ -1,4 +1,4 @@
-// Pure checks for completed-turn metrics and the live running-turn clock.
+// Pure checks for completed-turn metrics and live running-turn progress, counts and recorded charges.
 import assert from 'node:assert/strict';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -76,7 +76,10 @@ check('live progress follows only the active turn, counts ended attempts and sta
   const events: any[] = [ev('span.model_request_end', 10, { model_usage: { credits: 9 } }), ev('agent.tool_use', 20, { name: 'Bash' }),
     running(1000), end(31000, 0.03), ev('span.model_request_start', 31001), ev('agent.tool_use', 31100, { name: 'Read' }), ev('agent.tool_result', 31500, { is_error: true }),
     end(41000, 0.05, true), ev('session.status_rescheduled', 41100), running(50000), ev('agent.tool_use', 50100, { name: 'Bash' })];
-  assert.deepEqual(activeTurnProgress(events), { startedAt: Date.UTC(2026, 11, 22, 10, 0, 1), modelCalls: 2, toolCalls: 2 });
+  assert.deepEqual(activeTurnProgress(events), { startedAt: Date.UTC(2026, 11, 22, 10, 0, 1), modelCalls: 2, toolCalls: 2, credits: 0.08 });
+  const noisy: any[] = [running(1000), end(1100, 0.04), end(1200, true), end(1300, null), end(1400, -1), end(1500, '.20'), ev('span.model_request_end', 1600, { model_usage: null })];
+  assert.deepEqual(activeTurnProgress(noisy), { startedAt: Date.UTC(2026, 11, 22, 10, 0, 1), modelCalls: 6, toolCalls: 0, credits: 0.24 });
+  assert.deepEqual(activeTurnProgress([...noisy, idle(2000), running(3000)]), { startedAt: Date.UTC(2026, 11, 22, 10, 0, 3), modelCalls: 0, toolCalls: 0, credits: 0 });
   assert.equal(activeTurnProgress([]), null);
   assert.equal(activeTurnProgress(events.slice(0, 2)), null);
   assert.equal(activeTurnProgress([...events, idle(60000)]), null);
@@ -84,21 +87,25 @@ check('live progress follows only the active turn, counts ended attempts and sta
 
 check('live wording omits zero counts, never shows negative elapsed time, and stays compact at minute boundaries', () => {
   const start = 1_000_000;
-  assert.equal(liveTurnSummary({ startedAt: start, modelCalls: 0, toolCalls: 0 }, start + 12345), '本轮已进行 12.3 秒');
-  assert.equal(liveTurnSummary({ startedAt: start, modelCalls: 2, toolCalls: 1 }, start + 60000), '本轮已进行 1 分 0 秒 · 2 次模型调用 · 1 项工具操作');
-  assert.equal(liveTurnSummary({ startedAt: start, modelCalls: 1, toolCalls: 0 }, start - 5000), '本轮已进行 0.0 秒 · 1 次模型调用');
-  assert.equal(liveTurnSummary({ startedAt: start, modelCalls: 0, toolCalls: 0 }, Number.NaN), '本轮已进行 0.0 秒');
+  assert.equal(liveTurnSummary({ startedAt: start, modelCalls: 0, toolCalls: 0, credits: 0 }, start + 12345), '本轮已进行 12.3 秒');
+  assert.equal(liveTurnSummary({ startedAt: start, modelCalls: 2, toolCalls: 1, credits: 0.08 }, start + 60000), '本轮已进行 1 分 0 秒 · 2 次模型调用 · 1 项工具操作 · 已记录模型费用 0.08 credits');
+  assert.equal(liveTurnSummary({ startedAt: start, modelCalls: 1, toolCalls: 0, credits: 0.05 }, start - 5000), '本轮已进行 0.0 秒 · 1 次模型调用 · 已记录模型费用 0.05 credits');
+  assert.equal(liveTurnSummary({ startedAt: start, modelCalls: 1, toolCalls: 0, credits: 0 }, start), '本轮已进行 0.0 秒 · 1 次模型调用 · 已记录模型费用 0.00 credits');
+  assert.equal(liveTurnSummary({ startedAt: start, modelCalls: 0, toolCalls: 0, credits: 0.12 }, Number.NaN), '本轮已进行 0.0 秒');
+  assert.equal(liveTurnSummary({ startedAt: start, modelCalls: 1, toolCalls: 0, credits: Number.NaN }, start), '本轮已进行 0.0 秒 · 1 次模型调用 · 已记录模型费用 0.00 credits');
 });
 
 check('the busy toolbar and clock present a quiet timer only while loaded events prove an active turn', () => {
-  const progress = { startedAt: 1000, modelCalls: 1, toolCalls: 2 };
+  const progress = { startedAt: 1000, modelCalls: 1, toolCalls: 2, credits: 0.03 };
   const clock = renderToStaticMarkup(React.createElement(LiveTurnClock, { progress, now: 28000 }));
-  assert.match(clock, /role="timer"/); assert.match(clock, /aria-live="off"/); assert.match(clock, /本轮已进行 27\.0 秒 · 1 次模型调用 · 2 项工具操作/);
+  assert.match(clock, /role="timer"/); assert.match(clock, /aria-live="off"/); assert.match(clock, /本轮已进行 27\.0 秒 · 1 次模型调用 · 2 项工具操作 · 已记录模型费用 0\.03 credits/);
   const events: any[] = [running(0), ev('span.model_request_end', 500, { model_usage: { credits: 0.03 } }), ev('agent.tool_use', 600, { name: 'Bash' })];
   const renderToolbar = (busy: boolean, status: string, list: any[]) => renderToStaticMarkup(React.createElement(SessionChatToolbar, { busy, status, hasMore: false, events: list }));
   const working = renderToolbar(true, 'running', events);
   assert.match(working, /role="timer"/); assert.match(working, /智能体正在工作，请稍候…/); assert.match(working, /本轮已进行 /); assert.match(working, /1 次模型调用 · 1 项工具操作/);
-  assert.doesNotMatch(working, /模型费用|credits/);
+  assert.match(working, /1 次模型调用 · 1 项工具操作 · 已记录模型费用 0\.03 credits/);
+  const uncharged = renderToolbar(true, 'running', [running(0), ev('agent.tool_use', 600, { name: 'Bash' })]);
+  assert.match(uncharged, /1 项工具操作/); assert.doesNotMatch(uncharged, /模型费用|credits/);
   const retrying = renderToolbar(true, 'rescheduling', events);
   assert.match(retrying, /遇到临时错误，正在重试…/); assert.match(retrying, /role="timer"/);
   const waitingWithoutBoundary = renderToolbar(true, 'running', []);

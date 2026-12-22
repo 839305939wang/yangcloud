@@ -1,6 +1,6 @@
 # 有界答复后的显式继续：从已停下的答复，到用户发起的新回合
 
-> 该功能引入版本 **v4.40.0**（历史功能基线；截至最新 v4.45.0 仍保留此显式继续，后续另增精确复制等能力，最新验收见[验收报告](../verification/acceptance-report.md)） · 2026-12-22 · [文档中心](../README.md) · [ADR-0064](../decisions/0064-continuation-offer.md) · [验收报告](../verification/acceptance-report.md) · [答复完整性](./final-answer-integrity.md) · [无工具收尾](./bounded-closing-answer.md) · [用户指南](../guide/user-guide.md)
+> 该功能引入版本 **v4.40.0**（历史功能基线；截至最新 v4.46.0 仍保留此显式继续，后续另增精确复制等能力，最新验收见[验收报告](../verification/acceptance-report.md)） · 2026-12-22 · [文档中心](../README.md) · [ADR-0064](../decisions/0064-continuation-offer.md) · [验收报告](../verification/acceptance-report.md) · [答复完整性](./final-answer-integrity.md) · [无工具收尾](./bounded-closing-answer.md) · [用户指南](../guide/user-guide.md)
 
 ## 1. 要减少的摩擦与要守住的边界
 

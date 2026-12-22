@@ -1,10 +1,12 @@
 # 证据目录
 
-本目录保存可复核的视觉与机器证据（**603 个原始文件：449 张 PNG、52 张 JPEG、102 份 JSON**；连同本说明共 604 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
+本目录保存可复核的视觉与机器证据（**617 个原始文件：462 张 PNG、52 张 JPEG、103 份 JSON**；连同本说明共 618 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
 
 - 逐张说明与嵌入： [证据图册](../verification/evidence-gallery.md)。
 
-**v4.55.0 引用回答选段到未发送草稿（当前）**：归档 **17 张真实 Chrome159 PNG＋1 份脱敏 JSON**（`v4.55.0-answer-quote-live.json`）。桌面11张：初始／拖选与浮动引用／追加入空稿／再次选段／追加到已有草稿并保留图文／有待发送图片时选段／追加后图片仍保留／草稿容量守卫／原文模态／全选选中／原始回答追加；手机6张：初始／离开底部时引用与回到最新上下堆叠／触控追加到空稿／原文模态／全选选中／真实触控确认追加。仅用本轮自建隔离 QA 会话、代表 OpenCode Go Flash 既有回答；写验收期间未调模型或新增费用，桌面34/34、手机22/22共56/56。修复旧容量错误滞留与程序追加文字滚出输入区两处缺陷。手机候选选区由 DOM Selection API 建立，动作是真实触控，不等价实体拖选。axe violations空但各态仍有 contrast incomplete，**不当通过或 WCAG**。见[验收报告](../verification/acceptance-report.md)、[ADR-0079](../decisions/0079-answer-quote-to-draft.md)与[架构](../architecture/answer-quote.md)。
+**v4.56.0 长回答手动折叠与定位自动展开（当前）**：归档 **13 张真实 Chrome159 PNG＋1 份脱敏 JSON**（`v4.56.0-answer-fold-live.json`）。桌面7张：展开三操作／收起有界预览／键盘聚焦收起按钮／查找结果覆盖折叠回答／跳转自动展开并聚焦／真实后续回合时旧回答保持折叠／重载恢复展开；手机6张：展开三操作／折叠预览／键盘聚焦／查找结果覆盖折叠回答／跳转自动展开／重载恢复展开。只用本轮自有隔离代表 OpenCode Go Flash／Docker 会话中1843个原始字符的既有可读回答与一次真实短追问，桌面29/29、手机26/26合55/55，移动真实触控目标44px、外层溢出为0；仅对话POST一次，复制／引用／折叠无服务端写入。验证同时确认不折叠工具／思考／异常，不更改规范原文与账本，折叠状态不持久化。各已跑 axe 状态 violations空但仍有 color-contrast incomplete，**不当通过或 WCAG**。见[验收报告](../verification/acceptance-report.md)、[ADR-0080](../decisions/0080-answer-fold.md)与[架构](../architecture/answer-folding.md)。
+
+**v4.55.0 引用回答选段到未发送草稿（历史）**：归档 **17 张真实 Chrome159 PNG＋1 份脱敏 JSON**（`v4.55.0-answer-quote-live.json`）。桌面11张：初始／拖选与浮动引用／追加入空稿／再次选段／追加到已有草稿并保留图文／有待发送图片时选段／追加后图片仍保留／草稿容量守卫／原文模态／全选选中／原始回答追加；手机6张：初始／离开底部时引用与回到最新上下堆叠／触控追加到空稿／原文模态／全选选中／真实触控确认追加。仅用本轮自建隔离 QA 会话、代表 OpenCode Go Flash 既有回答；写验收期间未调模型或新增费用，桌面34/34、手机22/22共56/56。修复旧容量错误滞留与程序追加文字滚出输入区两处缺陷。手机候选选区由 DOM Selection API 建立，动作是真实触控，不等价实体拖选。axe violations空但各态仍有 contrast incomplete，**不当通过或 WCAG**。见[验收报告](../verification/acceptance-report.md)、[ADR-0079](../decisions/0079-answer-quote-to-draft.md)与[架构](../architecture/answer-quote.md)。
 
 **v4.54.0 会话内查找与结果定位（历史）**：归档 **10 张真实 Chrome159 PNG＋1 份脱敏 JSON**（`v4.54.0-conversation-find-live.json`）。自有隔离执行 Agent／会话与真实代表 OpenCode Go Flash／Docker 回合提供一条带 Bash 工具记录的可读提问与回答；桌面 **23/23**（初始、结果、无匹配、跳转焦点、键盘结果焦点、键盘答复焦点6张）、手机 **20/20**（初始、结果、无匹配、触控跳转4张）。真实字面查询 `bash` 命中两条规范文字但不命中工具输出，`.*` 字面匹配无结果；结果菜单保留原大小写高亮，指针/触控/键盘定位并移交焦点。全部已跑 axe `violations=[]`，但仍有 `color-contrast` incomplete，**不当通过或 WCAG**。见[验收报告](../verification/acceptance-report.md)、[ADR-0078](../decisions/0078-conversation-find.md)与[架构](../architecture/conversation-find.md)。
 

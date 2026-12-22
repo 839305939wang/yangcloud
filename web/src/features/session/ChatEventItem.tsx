@@ -1,5 +1,6 @@
 import MarkdownBody from './MarkdownBody';
-import { AlertCircle, Clock3, FileText, PencilLine, Quote } from 'lucide-react';
+import { AlertCircle, ChevronDown, ChevronUp, Clock3, FileText, PencilLine, Quote } from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { ApiEvent, Session } from '../../types';
 import { AgentGlyph, CopyButton, cx } from '../../components';
@@ -9,10 +10,12 @@ import { stopLabel, textOf, userMessageParts } from './sessionModel';
 import { isLeakedToolProtocol } from './finalAnswer';
 import { formatTurnDuration, turnMetricsSummary, type TurnMetrics } from './turnMetrics';
 import type { TurnFileLinks } from './turnFiles';
+import { answerCharacterCount, answerFoldPreview, canFoldAnswer } from './answerFold';
 
 type Props = { ev: ApiEvent; session: Session; rescheduleActive?: boolean; metrics?: TurnMetrics; turnFiles?: TurnFileLinks; onReuseQuestion?: (question: string) => void; onOpenQuote?: (answerId: string, text: string) => void };
 
 export default function ChatEventItem({ ev, session, rescheduleActive = false, metrics, turnFiles, onReuseQuestion, onOpenQuote }: Props) {
+                  const [collapsed, setCollapsed] = useState(false);
                   if (ev.type === 'user.message') {
                     const { text, images } = userMessageParts(ev.content);
                     if (!text.trim() && !images.length) return null;
@@ -53,12 +56,23 @@ export default function ChatEventItem({ ev, session, rescheduleActive = false, m
                       </div>
                     );
                     const canQuote = !!onOpenQuote && !session.archived_at && session.status !== 'terminated';
+                    const foldable = canFoldAnswer(text);
+                    const folded = foldable && collapsed;
+                    const answerBodyId = 'answer-body-' + ev.id;
+                    const answerChars = answerCharacterCount(text);
                     return (
-                      <div className="chat-msg chat-msg-agent" key={ev.id} data-event-id={ev.id} tabIndex={-1}>
+                      <div className="chat-msg chat-msg-agent" key={ev.id} data-event-id={ev.id} tabIndex={-1} onFocus={event => { if (event.target === event.currentTarget && folded) setCollapsed(false); }}>
                         <div className="chat-avatar assistant-avatar"><AgentGlyph icon={session._ui?.icon || session.agent?.icon} color={session._ui?.color || session.agent?.color} size="sm" /></div>
                         <div className="chat-msg-main">
-                          <div className="chat-meta"><span>{session.agent?.name || '智能体'}</span><span className="chat-answer-actions"><CopyButton className="chat-answer-copy" text={text} label="复制回答" ariaLabel="复制这条回答" />{canQuote ? <button type="button" className="chat-answer-quote" title="选中这条回答里想引用的文字，加入尚未发送的草稿；不会自动发送或产生费用。" aria-label="从这条回答选择文字并引用到输入框" onClick={() => onOpenQuote?.(ev.id, text)}><Quote size={13} aria-hidden="true" /><span>引用</span></button> : null}</span></div>
-                          <div className="chat-bubble agent-bubble markdown-body"><MarkdownBody>{text}</MarkdownBody></div>
+                          <div className="chat-meta"><span>{session.agent?.name || '智能体'}</span><span className="chat-answer-actions"><CopyButton className="chat-answer-copy" text={text} label="复制回答" ariaLabel="复制这条回答" />{canQuote ? <button type="button" className="chat-answer-quote" title="选中这条回答里想引用的文字，加入尚未发送的草稿；不会自动发送或产生费用。" aria-label="从这条回答选择文字并引用到输入框" onClick={() => onOpenQuote?.(ev.id, text)}><Quote size={13} aria-hidden="true" /><span>引用</span></button> : null}{foldable ? <button type="button" className="chat-answer-fold" aria-expanded={!folded} aria-controls={answerBodyId} aria-label={folded ? '展开这条回答，共 ' + answerChars + ' 个字符' : '收起这条回答，只显示简短预览'} title={folded ? '展开后重新显示这条回答的完整内容。' : '收起这条长回答，方便继续浏览后面的对话；原文不会丢失。'} onClick={() => setCollapsed(value => !value)}>{folded ? <ChevronDown size={13} aria-hidden="true" /> : <ChevronUp size={13} aria-hidden="true" />}<span>{folded ? '展开' : '收起'}</span></button> : null}</span></div>
+                          {folded ? (
+                            <div id={answerBodyId} className="answer-fold-preview">
+                              <span className="answer-fold-kicker">回答已收起</span>
+                              <p>{answerFoldPreview(text)}</p>
+                            </div>
+                          ) : (
+                            <div id={answerBodyId} className="chat-bubble agent-bubble markdown-body"><MarkdownBody>{text}</MarkdownBody></div>
+                          )}
                           {turnFiles && turnFiles.paths.length > 0 ? (
                             <div className="chat-answer-files" role="group" aria-label="本轮写入的工作区文件">
                               <span className="chat-answer-files-label" title="仅列出本轮成功完成的 Write / Edit；后续步骤或手动修改可能已改动或删除，不包含 Bash 等方式产生的文件。">本轮写入的文件</span>

@@ -3853,3 +3853,19 @@ body.modal-open { overflow: hidden; }
   .quote-pick-source { min-height: 190px; font-size: 12.5px; }
   .answer-quote-picker .modal-foot button { min-height: 44px; }
 }
+
+/* v4.56.0 — manually folded long readable answers. The full canonical text stays unchanged. */
+.chat-meta .chat-answer-fold { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 32px; min-height: 32px; padding: 6px 8px; border: 0; border-radius: 8px; background: transparent; color: #526657; font-family: inherit; font-size: 11px; font-weight: 600; line-height: 1.4; cursor: pointer; }
+.chat-meta .chat-answer-fold:hover { background: #e9eee4; color: #253b2d; }
+.chat-meta .chat-answer-fold:focus-visible { outline: 2px solid #2d6c4e; outline-offset: 2px; }
+.chat-answer-fold > svg { flex: none; }
+.chat-meta .chat-answer-fold[aria-expanded="false"] { background: #e9f2e8; color: #1e4835; }
+.chat-meta .chat-answer-fold[aria-expanded="false"]:hover { background: #dcebdd; color: #143b29; }
+.answer-fold-preview { min-width: 0; margin: 0; padding: 11px 14px; border: 1px dashed #a8bcaa; border-radius: 5px 14px 14px 14px; background: #f8faf4; color: #334437; }
+.answer-fold-kicker { display: block; color: #365c46; font-size: 11px; font-weight: 650; letter-spacing: .015em; line-height: 1.5; }
+.answer-fold-preview p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.75; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .chat-meta .chat-answer-actions .chat-answer-fold { min-height: 44px; min-width: 44px; padding: 8px 7px; }
+  .answer-fold-preview { padding: 10px 12px; }
+  .answer-fold-preview p { font-size: 12.5px; line-height: 1.8; }
+}

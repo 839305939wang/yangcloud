@@ -1,0 +1,1660 @@
+{
+  "version": "v4.56.0",
+  "title": "Long readable answer folding in the mounted transcript",
+  "generatedAt": "2026-12-22T21:06:08.448Z",
+  "scope": "Pure frontend manual per-answer fold over already-loaded canonical Markdown. No backend, API, schema, dependency, Runtime or environment change; fold choice is local component state and resets on reload.",
+  "implementation": {
+    "thresholdUnicodeCharacters": 600,
+    "previewUnicodeCharacters": 180,
+    "nativeButton": true,
+    "ariaExpandedAndControls": true,
+    "previewDashedBoundedPlainText": true,
+    "actionsWhenExpanded": [
+      "复制回答",
+      "引用",
+      "收起"
+    ],
+    "collapsedPrimaryLabel": "展开",
+    "focusAutoExpandsOnFinderJump": true,
+    "focusAutoExpandsOnOutlineJump": true,
+    "focusTargetMustBeAnswerRoot": true,
+    "mountedNewTurnsKeepFolded": true,
+    "persisted": false,
+    "searchToolsThinkingDraftsAffected": false
+  },
+  "verification": {
+    "chrome": "Chrome/159.0.0.0",
+    "hardenedHealth": {
+      "version": "4.56.0",
+      "status": "ok",
+      "ready": "ready",
+      "registration": "closed",
+      "secureCookies": true,
+      "hsts": true
+    },
+    "ownFixture": {
+      "agent": "agent_597e22dca1a6f6b90597b8b4",
+      "session": "sess_7a110e8011cd1361dbff9526",
+      "answer": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+      "characters": 1843
+    },
+    "desktopChecks": {
+      "passed": 29,
+      "total": 29,
+      "failed": []
+    },
+    "mobileChecks": {
+      "passed": 26,
+      "total": 26,
+      "failed": []
+    },
+    "totalPassed": 55,
+    "totalChecks": 55,
+    "desktopFollowUp": {
+      "answerId": "evt_a27a6d47aea4fadc4be7576f64768c72",
+      "characters": 3,
+      "stop": {
+        "type": "end_turn"
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/v1/cloud/sessions/sess_7a110e8011cd1361dbff9526/events"
+        }
+      ]
+    },
+    "mobileNote": "Touch emulation 390x844; keyboard folding checks were also exercised through real CDP keyboard input; no additional model turn was sent in mobile mode.",
+    "screenshots": 13
+  },
+  "browserErrors": {
+    "desktop": {
+      "console": [],
+      "runtime": [],
+      "log": [],
+      "http": []
+    },
+    "mobile": {
+      "console": [],
+      "runtime": [],
+      "log": [],
+      "http": []
+    }
+  },
+  "requests": {
+    "desktop": [
+      {
+        "method": "POST",
+        "path": "/api/v1/cloud/sessions/sess_7a110e8011cd1361dbff9526/events"
+      }
+    ],
+    "mobile": []
+  },
+  "caveats": [
+    "axe violations were zero for every recorded state, but axe reported only color-contrast as incomplete on those states; incomplete is not counted as passed and this is not a WCAG certification.",
+    "Real browser acceptance used only this round own isolated QA fixture, not user content.",
+    "Stored canonical events were not rewritten; copy and quote continue using original answer text.",
+    "Mobile selection candidate for quote checks and keyboard checks used browser automation; pointer/touch activation used Chrome input events."
+  ],
+  "archivedScreenshots": [
+    {
+      "mode": "desktop",
+      "shot": "v4.56.0-answer-fold-desktop-01-expanded-actions.png",
+      "sourceName": "v456-desktop-01-expanded-actions.png",
+      "bytes": 311852,
+      "width": 1440,
+      "height": 900,
+      "sha256": "fe15e5807fe5858026142bb209b0435d85e7183f80e86c3a93d4ff66b6c5464f"
+    },
+    {
+      "mode": "desktop",
+      "shot": "v4.56.0-answer-fold-desktop-02-collapsed-preview.png",
+      "sourceName": "v456-desktop-02-collapsed-preview.png",
+      "bytes": 303821,
+      "width": 1440,
+      "height": 900,
+      "sha256": "305bfd091318aef267ab2ed1886851f3cee7a1877313440a02a7dde387703b76"
+    },
+    {
+      "mode": "desktop",
+      "shot": "v4.56.0-answer-fold-desktop-03-keyboard-collapsed-focus.png",
+      "sourceName": "v456-desktop-03-keyboard-collapsed-focus.png",
+      "bytes": 304579,
+      "width": 1440,
+      "height": 900,
+      "sha256": "ac19b538fe011e58e83ef038f3ca5a849bc3f7221efb49f03bb10c1b674d22ed"
+    },
+    {
+      "mode": "desktop",
+      "shot": "v4.56.0-answer-fold-desktop-04-finder-over-folded.png",
+      "sourceName": "v456-desktop-04-finder-over-folded.png",
+      "bytes": 279928,
+      "width": 1440,
+      "height": 900,
+      "sha256": "d5feab93b36e4671e44a571e196707ecf3612556fa57041acb0737dfa3f1213f"
+    },
+    {
+      "mode": "desktop",
+      "shot": "v4.56.0-answer-fold-desktop-05-jumped-answer-autoexpanded.png",
+      "sourceName": "v456-desktop-05-jumped-answer-autoexpanded.png",
+      "bytes": 311759,
+      "width": 1440,
+      "height": 900,
+      "sha256": "0524979ca14e11321d8c4435fa3e5ee2a9a934271e0ff16dbc265897e1673f32"
+    },
+    {
+      "mode": "desktop",
+      "shot": "v4.56.0-answer-fold-desktop-06-folded-during-real-followup.png",
+      "sourceName": "v456-desktop-06-folded-during-real-followup.png",
+      "bytes": 200598,
+      "width": 1440,
+      "height": 900,
+      "sha256": "fb3ad92f92090b4c7bc8878e8e3b334ee67df1f4c90b34568bd477e70e7bf436"
+    },
+    {
+      "mode": "desktop",
+      "shot": "v4.56.0-answer-fold-desktop-07-reloaded-expanded.png",
+      "sourceName": "v456-desktop-07-reloaded-expanded.png",
+      "bytes": 312336,
+      "width": 1440,
+      "height": 900,
+      "sha256": "4b87915a6d4d59f29e11d0f5519456f84602293b80de5c9bb1064db5f1d2b956"
+    },
+    {
+      "mode": "mobile",
+      "shot": "v4.56.0-answer-fold-mobile-01-expanded-actions.png",
+      "sourceName": "v456-mobile-01-expanded-actions.png",
+      "bytes": 95648,
+      "width": 390,
+      "height": 844,
+      "sha256": "b4030e05244ff2a322835c26d3c9166a00daf5fd83c043f65447a9abac78d19b"
+    },
+    {
+      "mode": "mobile",
+      "shot": "v4.56.0-answer-fold-mobile-02-collapsed-preview.png",
+      "sourceName": "v456-mobile-02-collapsed-preview.png",
+      "bytes": 97839,
+      "width": 390,
+      "height": 844,
+      "sha256": "18b43a8e3a0b6486ec2247f61df1f3539cceb9ea23f704a048ce810e95c18ffb"
+    },
+    {
+      "mode": "mobile",
+      "shot": "v4.56.0-answer-fold-mobile-03-keyboard-collapsed-focus.png",
+      "sourceName": "v456-mobile-03-keyboard-collapsed-focus.png",
+      "bytes": 98611,
+      "width": 390,
+      "height": 844,
+      "sha256": "3be736a84b8784291b242bdc42b63b11829a3477f2f95e693c4a3d0a4ef8fe35"
+    },
+    {
+      "mode": "mobile",
+      "shot": "v4.56.0-answer-fold-mobile-04-finder-over-folded.png",
+      "sourceName": "v456-mobile-04-finder-over-folded.png",
+      "bytes": 103241,
+      "width": 390,
+      "height": 844,
+      "sha256": "efc93d3cdcdb96bf4213b66d21628a8808d531ffd5a11f441ea394fc9e932c95"
+    },
+    {
+      "mode": "mobile",
+      "shot": "v4.56.0-answer-fold-mobile-05-jumped-answer-autoexpanded.png",
+      "sourceName": "v456-mobile-05-jumped-answer-autoexpanded.png",
+      "bytes": 99896,
+      "width": 390,
+      "height": 844,
+      "sha256": "f838bb9b5f4b0e82af4001e95a7a1cb6d74cca2e2c943347915f6302b9c04692"
+    },
+    {
+      "mode": "mobile",
+      "shot": "v4.56.0-answer-fold-mobile-07-reloaded-expanded.png",
+      "sourceName": "v456-mobile-07-reloaded-expanded.png",
+      "bytes": 95710,
+      "width": 390,
+      "height": 844,
+      "sha256": "485b557141b676412152d6c77d47aab63d793abe5e224da9c6f1262b96526a37"
+    }
+  ],
+  "rawReports": {
+    "desktop": {
+      "version": "v4.56.0",
+      "startedAt": "2026-12-22T21:02:48.210Z",
+      "mode": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "chrome": "Chrome/159.0.0.0",
+      "health": {
+        "version": "4.56.0",
+        "status": "ok",
+        "ready": "ready",
+        "registration": "closed",
+        "secureCookies": true,
+        "hsts": true
+      },
+      "fixture": {
+        "agent": "agent_597e22dca1a6f6b90597b8b4",
+        "session": "sess_7a110e8011cd1361dbff9526",
+        "answer": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+        "characters": 1843
+      },
+      "checks": [
+        {
+          "name": "page loads own isolated session at hardened production version",
+          "ok": true,
+          "detail": {
+            "version": "4.56.0",
+            "status": "ok",
+            "ready": "ready",
+            "registration": "closed",
+            "secureCookies": true,
+            "hsts": true
+          }
+        },
+        {
+          "name": "long canonical answer renders expanded with full Markdown and native fold control",
+          "ok": true,
+          "detail": {
+            "btn": {
+              "box": {
+                "x": 1025,
+                "y": -910.33,
+                "w": 55,
+                "h": 32,
+                "top": -910.33,
+                "right": 1080,
+                "bottom": -878.33
+              },
+              "text": "收起",
+              "expanded": "true",
+              "controls": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e",
+              "ariaLabel": "收起这条回答，只显示简短预览",
+              "type": "button",
+              "tag": "BUTTON",
+              "visible": false,
+              "insideScroll": false,
+              "focusVisible": false,
+              "outline": "none",
+              "bg": "rgba(0, 0, 0, 0)"
+            },
+            "body": {
+              "id": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e",
+              "box": {
+                "x": 340,
+                "y": -878.33,
+                "w": 742,
+                "h": 1518,
+                "top": -878.33,
+                "right": 1082,
+                "bottom": 639.67
+              },
+              "headings": 5,
+              "tables": 1,
+              "codeBlocks": 1,
+              "innerLen": 1731
+            }
+          }
+        },
+        {
+          "name": "desktop fold control has at least 32px height and all three actions exist",
+          "ok": true,
+          "detail": {
+            "btn": {
+              "box": {
+                "x": 1025,
+                "y": -910.33,
+                "w": 55,
+                "h": 32,
+                "top": -910.33,
+                "right": 1080,
+                "bottom": -878.33
+              },
+              "text": "收起",
+              "expanded": "true",
+              "controls": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e",
+              "ariaLabel": "收起这条回答，只显示简短预览",
+              "type": "button",
+              "tag": "BUTTON",
+              "visible": false,
+              "insideScroll": false,
+              "focusVisible": false,
+              "outline": "none",
+              "bg": "rgba(0, 0, 0, 0)"
+            }
+          }
+        },
+        {
+          "name": "copy, quote and fold are presented as separate native actions",
+          "ok": true,
+          "detail": [
+            "copy-btn chat-answer-copy",
+            "chat-answer-quote",
+            "chat-answer-fold"
+          ]
+        },
+        {
+          "name": "fold control is visibly reachable in the transcript viewport",
+          "ok": true,
+          "detail": {
+            "btn": {
+              "box": {
+                "x": 1025,
+                "y": 433.67,
+                "w": 55,
+                "h": 32,
+                "top": 433.67,
+                "right": 1080,
+                "bottom": 465.67
+              },
+              "text": "收起",
+              "expanded": "true",
+              "controls": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e",
+              "ariaLabel": "收起这条回答，只显示简短预览",
+              "type": "button",
+              "tag": "BUTTON",
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": false,
+              "outline": "none",
+              "bg": "rgba(0, 0, 0, 0)"
+            },
+            "scroll": {
+              "x": 281,
+              "y": 248.3,
+              "w": 822,
+              "h": 420.69,
+              "top": 248.3,
+              "right": 1103,
+              "bottom": 668.98
+            },
+            "docOverflowX": 0
+          }
+        },
+        {
+          "name": "activation collapses only this long answer and updates aria-expanded, label and control text",
+          "ok": true,
+          "detail": {
+            "btn": {
+              "box": {
+                "x": 1025,
+                "y": 433.67,
+                "w": 55,
+                "h": 32,
+                "top": 433.67,
+                "right": 1080,
+                "bottom": 465.67
+              },
+              "text": "展开",
+              "expanded": "false",
+              "controls": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e",
+              "ariaLabel": "展开这条回答，共 1843 个字符",
+              "type": "button",
+              "tag": "BUTTON",
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": false,
+              "outline": "none",
+              "bg": "rgb(220, 235, 221)"
+            },
+            "body": null,
+            "preview": {
+              "id": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e",
+              "text": "新同事首周工作区交接清单 一、交接目标与边界 本清单用于把正在推进的项目、日常事务和协作关系平稳交给接任者。交接不是一次性“交钥匙”，而是用首周时间完成核对、试运行和确认。移交人负责说明背景、风险与关键联系人，接任者负责记录、复现并反馈疑问，双方在周末前共同确认哪些事项已经可以独立处理，哪些仍需过渡支持。所有口头说明都应落到文档、工单或共享目录中，避免信息…",
+              "kicker": "回答已收起",
+              "box": {
+                "x": 340,
+                "y": 465.67,
+                "w": 742,
+                "h": 132,
+                "top": 465.67,
+                "right": 1082,
+                "bottom": 597.67
+              },
+              "border": "dashed",
+              "bg": "rgb(248, 250, 244)",
+              "characters": 180,
+              "visible": true
+            }
+          }
+        },
+        {
+          "name": "collapsed state replaces the large Markdown body with a visibly bounded plain-text preview",
+          "ok": true,
+          "detail": {
+            "id": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e",
+            "text": "新同事首周工作区交接清单 一、交接目标与边界 本清单用于把正在推进的项目、日常事务和协作关系平稳交给接任者。交接不是一次性“交钥匙”，而是用首周时间完成核对、试运行和确认。移交人负责说明背景、风险与关键联系人，接任者负责记录、复现并反馈疑问，双方在周末前共同确认哪些事项已经可以独立处理，哪些仍需过渡支持。所有口头说明都应落到文档、工单或共享目录中，避免信息…",
+            "kicker": "回答已收起",
+            "box": {
+              "x": 340,
+              "y": 465.67,
+              "w": 742,
+              "h": 132,
+              "top": 465.67,
+              "right": 1082,
+              "bottom": 597.67
+            },
+            "border": "dashed",
+            "bg": "rgb(248, 250, 244)",
+            "characters": 180,
+            "visible": true
+          }
+        },
+        {
+          "name": "focus stays on the same toggle and it remains reachable after its answer shrinks",
+          "ok": true,
+          "detail": {
+            "active": {
+              "tag": "BUTTON",
+              "cls": "chat-answer-fold",
+              "isFold": true,
+              "eventId": null
+            },
+            "btn": {
+              "box": {
+                "x": 1025,
+                "y": 433.67,
+                "w": 55,
+                "h": 32,
+                "top": 433.67,
+                "right": 1080,
+                "bottom": 465.67
+              },
+              "text": "展开",
+              "expanded": "false",
+              "controls": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e",
+              "ariaLabel": "展开这条回答，共 1843 个字符",
+              "type": "button",
+              "tag": "BUTTON",
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": false,
+              "outline": "none",
+              "bg": "rgb(220, 235, 221)"
+            },
+            "scroll": {
+              "x": 281,
+              "y": 248.3,
+              "w": 822,
+              "h": 420.69,
+              "top": 248.3,
+              "right": 1103,
+              "bottom": 668.98
+            },
+            "docOverflowX": 0
+          }
+        },
+        {
+          "name": "folding makes no server request and canonical answer/event history is byte-for-byte unchanged",
+          "ok": true,
+          "detail": {
+            "requests": [
+              {
+                "method": "POST",
+                "path": "/api/v1/cloud/sessions/sess_7a110e8011cd1361dbff9526/events"
+              }
+            ],
+            "events": 8
+          }
+        },
+        {
+          "name": "copy while collapsed puts the complete original Markdown on the clipboard, not the preview",
+          "ok": true,
+          "detail": {
+            "copiedChars": 1843,
+            "canonicalChars": 1843
+          }
+        },
+        {
+          "name": "copying while folded leaves the preview collapsed and focuses the clicked copy button",
+          "ok": true,
+          "detail": {
+            "btn": "false",
+            "active": {
+              "tag": "BUTTON",
+              "cls": "copy-btn chat-answer-copy",
+              "isFold": false,
+              "eventId": null
+            }
+          }
+        },
+        {
+          "name": "quote picker remains available on a folded answer and shows its full raw text",
+          "ok": true,
+          "detail": {
+            "exists": true,
+            "textarea": true,
+            "readOnly": true,
+            "valueLen": 1843,
+            "role": "dialog",
+            "modal": "true"
+          }
+        },
+        {
+          "name": "closing quote picker restores its answer action and leaves the answer folded",
+          "ok": true,
+          "detail": {
+            "active": {
+              "tag": "BUTTON",
+              "cls": "chat-answer-quote",
+              "isFold": false,
+              "eventId": null
+            },
+            "expanded": "false"
+          }
+        },
+        {
+          "name": "activating 展开 restores the complete formatted answer under the same control",
+          "ok": true,
+          "detail": {
+            "btn": {
+              "box": {
+                "x": 1025,
+                "y": 433.67,
+                "w": 55,
+                "h": 32,
+                "top": 433.67,
+                "right": 1080,
+                "bottom": 465.67
+              },
+              "text": "收起",
+              "expanded": "true",
+              "controls": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e",
+              "ariaLabel": "收起这条回答，只显示简短预览",
+              "type": "button",
+              "tag": "BUTTON",
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": false,
+              "outline": "none",
+              "bg": "rgb(233, 238, 228)"
+            },
+            "body": {
+              "id": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e",
+              "box": {
+                "x": 340,
+                "y": 465.67,
+                "w": 742,
+                "h": 1518,
+                "top": 465.67,
+                "right": 1082,
+                "bottom": 1983.67
+              },
+              "headings": 5,
+              "tables": 1,
+              "codeBlocks": 1,
+              "innerLen": 1731
+            },
+            "active": {
+              "tag": "BUTTON",
+              "cls": "chat-answer-fold",
+              "isFold": true,
+              "eventId": null
+            }
+          }
+        },
+        {
+          "name": "native Tab reaches the fold toggle with a visible focus ring",
+          "ok": true,
+          "detail": {
+            "active": {
+              "tag": "BUTTON",
+              "cls": "chat-answer-fold",
+              "isFold": true,
+              "eventId": null
+            },
+            "btn": {
+              "box": {
+                "x": 1025,
+                "y": 433.67,
+                "w": 55,
+                "h": 32,
+                "top": 433.67,
+                "right": 1080,
+                "bottom": 465.67
+              },
+              "text": "收起",
+              "expanded": "true",
+              "controls": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e",
+              "ariaLabel": "收起这条回答，只显示简短预览",
+              "type": "button",
+              "tag": "BUTTON",
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": true,
+              "outline": "solid",
+              "bg": "rgb(233, 238, 228)"
+            }
+          }
+        },
+        {
+          "name": "Enter collapses the answer without moving focus off the toggle",
+          "ok": true,
+          "detail": {
+            "active": {
+              "tag": "BUTTON",
+              "cls": "chat-answer-fold",
+              "isFold": true,
+              "eventId": null
+            },
+            "btn": {
+              "box": {
+                "x": 1025,
+                "y": 433.67,
+                "w": 55,
+                "h": 32,
+                "top": 433.67,
+                "right": 1080,
+                "bottom": 465.67
+              },
+              "text": "展开",
+              "expanded": "false",
+              "controls": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e",
+              "ariaLabel": "展开这条回答，共 1843 个字符",
+              "type": "button",
+              "tag": "BUTTON",
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": true,
+              "outline": "solid",
+              "bg": "rgb(220, 235, 221)"
+            }
+          }
+        },
+        {
+          "name": "Space expands again and preserves the same focused control",
+          "ok": true,
+          "detail": {
+            "active": {
+              "tag": "BUTTON",
+              "cls": "chat-answer-fold",
+              "isFold": true,
+              "eventId": null
+            },
+            "btn": {
+              "box": {
+                "x": 1025,
+                "y": 433.67,
+                "w": 55,
+                "h": 32,
+                "top": 433.67,
+                "right": 1080,
+                "bottom": 465.67
+              },
+              "text": "收起",
+              "expanded": "true",
+              "controls": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e",
+              "ariaLabel": "收起这条回答，只显示简短预览",
+              "type": "button",
+              "tag": "BUTTON",
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": true,
+              "outline": "solid",
+              "bg": "rgb(233, 238, 228)"
+            }
+          }
+        },
+        {
+          "name": "keyboard folding and expanding caused no network request or canonical mutation",
+          "ok": true,
+          "detail": {
+            "requests": [
+              {
+                "method": "POST",
+                "path": "/api/v1/cloud/sessions/sess_7a110e8011cd1361dbff9526/events"
+              }
+            ]
+          }
+        },
+        {
+          "name": "own test query is present in canonical answer but not in the prompt or folded preview",
+          "ok": true,
+          "detail": {
+            "query": "二、账号权限与资产盘点"
+          }
+        },
+        {
+          "name": "finder finds canonical answer text even though that answer is folded",
+          "ok": true,
+          "detail": {
+            "input": "二、账号权限与资产盘点",
+            "summary": "找到 1 处文字匹配，来自 1 条消息。",
+            "count": 1,
+            "labels": [
+              "定位回答 1 条：当前进度、下一步动作、截止时间和联系人，不能只写“已沟通”或“后续跟进”。 ## 二、账号权限与资产盘点 首周先确认“能不能顺利进入工作区”，再谈具体业务。接任者应核对邮箱、即时通讯、项"
+            ],
+            "marks": 1
+          }
+        },
+        {
+          "name": "jumping from find to a folded answer automatically expands it and gives the answer keyboard focus",
+          "ok": true,
+          "detail": {
+            "btn": "true",
+            "active": {
+              "tag": "DIV",
+              "cls": "chat-msg chat-msg-agent",
+              "isFold": false,
+              "eventId": "evt_0f1182e7852ddf218bef4b5dd08bb52e"
+            },
+            "body": true
+          }
+        },
+        {
+          "name": "finder jump sends no server request or mutation",
+          "ok": true,
+          "detail": {
+            "requests": [
+              {
+                "method": "POST",
+                "path": "/api/v1/cloud/sessions/sess_7a110e8011cd1361dbff9526/events"
+              }
+            ]
+          }
+        },
+        {
+          "name": "jumping from outline to the folded answer also auto-expands and focuses the answer",
+          "ok": true,
+          "detail": {
+            "outlineCount": 1,
+            "active": {
+              "tag": "DIV",
+              "cls": "chat-msg chat-msg-agent",
+              "isFold": false,
+              "eventId": "evt_0f1182e7852ddf218bef4b5dd08bb52e"
+            },
+            "expanded": "true"
+          }
+        },
+        {
+          "name": "outline jump sends no server request or mutation",
+          "ok": true,
+          "detail": {
+            "requests": [
+              {
+                "method": "POST",
+                "path": "/api/v1/cloud/sessions/sess_7a110e8011cd1361dbff9526/events"
+              }
+            ]
+          }
+        },
+        {
+          "name": "a real new turn arrives while the earlier long answer stays folded in the mounted view",
+          "ok": true,
+          "detail": {
+            "answers": 2,
+            "active": {
+              "tag": "TEXTAREA",
+              "cls": "composer-input",
+              "isFold": false,
+              "eventId": null
+            },
+            "expanded": "false"
+          }
+        },
+        {
+          "name": "first answer canonical text and event identity remain unchanged after the follow-up",
+          "ok": true,
+          "detail": {
+            "firstAnswerStillIdentical": true
+          }
+        },
+        {
+          "name": "only the deliberate user.message POST was added; no additional auto-send occurred",
+          "ok": true,
+          "detail": [
+            {
+              "method": "POST",
+              "path": "/api/v1/cloud/sessions/sess_7a110e8011cd1361dbff9526/events"
+            }
+          ]
+        },
+        {
+          "name": "reload reconstructs the canonical answer fully expanded; no fold state is persisted",
+          "ok": true,
+          "detail": {
+            "btn": {
+              "box": {
+                "x": 1025,
+                "y": -1159.33,
+                "w": 55,
+                "h": 32,
+                "top": -1159.33,
+                "right": 1080,
+                "bottom": -1127.33
+              },
+              "text": "收起",
+              "expanded": "true",
+              "controls": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e",
+              "ariaLabel": "收起这条回答，只显示简短预览",
+              "type": "button",
+              "tag": "BUTTON",
+              "visible": false,
+              "insideScroll": false,
+              "focusVisible": false,
+              "outline": "none",
+              "bg": "rgba(0, 0, 0, 0)"
+            },
+            "body": {
+              "headings": 5
+            }
+          }
+        },
+        {
+          "name": "all browser console, runtime, log and HTTP error lists are empty",
+          "ok": true,
+          "detail": {
+            "console": [],
+            "runtime": [],
+            "log": [],
+            "http": []
+          }
+        }
+      ],
+      "screens": [
+        {
+          "name": "v456-desktop-01-expanded-actions.png",
+          "bytes": 311852
+        },
+        {
+          "name": "v456-desktop-02-collapsed-preview.png",
+          "bytes": 303821
+        },
+        {
+          "name": "v456-desktop-03-keyboard-collapsed-focus.png",
+          "bytes": 304579
+        },
+        {
+          "name": "v456-desktop-04-finder-over-folded.png",
+          "bytes": 279928
+        },
+        {
+          "name": "v456-desktop-05-jumped-answer-autoexpanded.png",
+          "bytes": 311759
+        },
+        {
+          "name": "v456-desktop-06-folded-during-real-followup.png",
+          "bytes": 200598
+        },
+        {
+          "name": "v456-desktop-07-reloaded-expanded.png",
+          "bytes": 312336
+        }
+      ],
+      "axe": [
+        {
+          "state": "expanded-before-collapse",
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 9
+            }
+          ],
+          "passes": 46
+        },
+        {
+          "state": "collapsed-preview-focused",
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 16
+            }
+          ],
+          "passes": 40
+        },
+        {
+          "state": "finder-results-over-folded-answer",
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 1
+            }
+          ],
+          "passes": 34
+        },
+        {
+          "state": "auto-expanded-by-finder-jump",
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 9
+            }
+          ],
+          "passes": 46
+        }
+      ],
+      "errors": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "http": []
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/v1/cloud/sessions/sess_7a110e8011cd1361dbff9526/events"
+        }
+      ],
+      "notes": [
+        "Only this round own isolated QA fixture is used.",
+        "State is local to the mounted transcript; reload starts expanded again."
+      ],
+      "desktopActions": [
+        "copy-btn chat-answer-copy",
+        "chat-answer-quote",
+        "chat-answer-fold"
+      ],
+      "followUp": {
+        "answerId": "evt_a27a6d47aea4fadc4be7576f64768c72",
+        "characters": 3,
+        "stop": {
+          "type": "end_turn"
+        },
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/api/v1/cloud/sessions/sess_7a110e8011cd1361dbff9526/events"
+          }
+        ]
+      },
+      "finalCanonical": {
+        "firstAnswerUnchanged": true,
+        "finalEvents": 15
+      },
+      "summary": {
+        "passed": 29,
+        "total": 29,
+        "failed": []
+      },
+      "finishedAt": "2026-12-22T21:03:05.442Z"
+    },
+    "mobile": {
+      "version": "v4.56.0",
+      "startedAt": "2026-12-22T21:03:52.364Z",
+      "mode": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "chrome": "Chrome/159.0.0.0",
+      "health": {
+        "version": "4.56.0",
+        "status": "ok",
+        "ready": "ready",
+        "registration": "closed",
+        "secureCookies": true,
+        "hsts": true
+      },
+      "fixture": {
+        "agent": "agent_597e22dca1a6f6b90597b8b4",
+        "session": "sess_7a110e8011cd1361dbff9526",
+        "answer": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+        "characters": 1843
+      },
+      "checks": [
+        {
+          "name": "page loads own isolated session at hardened production version",
+          "ok": true,
+          "detail": {
+            "version": "4.56.0",
+            "status": "ok",
+            "ready": "ready",
+            "registration": "closed",
+            "secureCookies": true,
+            "hsts": true
+          }
+        },
+        {
+          "name": "long canonical answer renders expanded with full Markdown and native fold control",
+          "ok": true,
+          "detail": {
+            "btn": {
+              "box": {
+                "x": 308,
+                "y": -2133.8,
+                "w": 53,
+                "h": 44,
+                "top": -2133.8,
+                "right": 361,
+                "bottom": -2089.8
+              },
+              "text": "收起",
+              "expanded": "true",
+              "controls": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e",
+              "ariaLabel": "收起这条回答，只显示简短预览",
+              "type": "button",
+              "tag": "BUTTON",
+              "visible": false,
+              "insideScroll": false,
+              "focusVisible": false,
+              "outline": "none",
+              "bg": "rgba(0, 0, 0, 0)"
+            },
+            "body": {
+              "id": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e",
+              "box": {
+                "x": 65,
+                "y": -2093.8,
+                "w": 298,
+                "h": 2549.56,
+                "top": -2093.8,
+                "right": 363,
+                "bottom": 455.77
+              },
+              "headings": 5,
+              "tables": 1,
+              "codeBlocks": 1,
+              "innerLen": 1731
+            }
+          }
+        },
+        {
+          "name": "desktop fold control has at least 32px height and all three actions exist",
+          "ok": true,
+          "detail": {
+            "btn": {
+              "box": {
+                "x": 308,
+                "y": -2133.8,
+                "w": 53,
+                "h": 44,
+                "top": -2133.8,
+                "right": 361,
+                "bottom": -2089.8
+              },
+              "text": "收起",
+              "expanded": "true",
+              "controls": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e",
+              "ariaLabel": "收起这条回答，只显示简短预览",
+              "type": "button",
+              "tag": "BUTTON",
+              "visible": false,
+              "insideScroll": false,
+              "focusVisible": false,
+              "outline": "none",
+              "bg": "rgba(0, 0, 0, 0)"
+            }
+          }
+        },
+        {
+          "name": "copy, quote and fold are presented as separate native actions",
+          "ok": true,
+          "detail": [
+            "copy-btn chat-answer-copy",
+            "chat-answer-quote",
+            "chat-answer-fold"
+          ]
+        },
+        {
+          "name": "fold control is visibly reachable in the transcript viewport",
+          "ok": true,
+          "detail": {
+            "btn": {
+              "box": {
+                "x": 308,
+                "y": 400.2,
+                "w": 53,
+                "h": 44,
+                "top": 400.2,
+                "right": 361,
+                "bottom": 444.2
+              },
+              "text": "收起",
+              "expanded": "true",
+              "controls": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e",
+              "ariaLabel": "收起这条回答，只显示简短预览",
+              "type": "button",
+              "tag": "BUTTON",
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": false,
+              "outline": "none",
+              "bg": "rgba(0, 0, 0, 0)"
+            },
+            "scroll": {
+              "x": 15,
+              "y": 306.36,
+              "w": 360,
+              "h": 232.64,
+              "top": 306.36,
+              "right": 375,
+              "bottom": 539
+            },
+            "docOverflowX": 0
+          }
+        },
+        {
+          "name": "activation collapses only this long answer and updates aria-expanded, label and control text",
+          "ok": true,
+          "detail": {
+            "btn": {
+              "box": {
+                "x": 308,
+                "y": 400.2,
+                "w": 53,
+                "h": 44,
+                "top": 400.2,
+                "right": 361,
+                "bottom": 444.2
+              },
+              "text": "展开",
+              "expanded": "false",
+              "controls": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e",
+              "ariaLabel": "展开这条回答，共 1843 个字符",
+              "type": "button",
+              "tag": "BUTTON",
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": false,
+              "outline": "none",
+              "bg": "rgb(220, 235, 221)"
+            },
+            "body": null,
+            "preview": {
+              "id": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e",
+              "text": "新同事首周工作区交接清单 一、交接目标与边界 本清单用于把正在推进的项目、日常事务和协作关系平稳交给接任者。交接不是一次性“交钥匙”，而是用首周时间完成核对、试运行和确认。移交人负责说明背景、风险与关键联系人，接任者负责记录、复现并反馈疑问，双方在周末前共同确认哪些事项已经可以独立处理，哪些仍需过渡支持。所有口头说明都应落到文档、工单或共享目录中，避免信息…",
+              "kicker": "回答已收起",
+              "box": {
+                "x": 65,
+                "y": 440.2,
+                "w": 298,
+                "h": 245,
+                "top": 440.2,
+                "right": 363,
+                "bottom": 685.2
+              },
+              "border": "dashed",
+              "bg": "rgb(248, 250, 244)",
+              "characters": 180,
+              "visible": true
+            }
+          }
+        },
+        {
+          "name": "collapsed state replaces the large Markdown body with a visibly bounded plain-text preview",
+          "ok": true,
+          "detail": {
+            "id": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e",
+            "text": "新同事首周工作区交接清单 一、交接目标与边界 本清单用于把正在推进的项目、日常事务和协作关系平稳交给接任者。交接不是一次性“交钥匙”，而是用首周时间完成核对、试运行和确认。移交人负责说明背景、风险与关键联系人，接任者负责记录、复现并反馈疑问，双方在周末前共同确认哪些事项已经可以独立处理，哪些仍需过渡支持。所有口头说明都应落到文档、工单或共享目录中，避免信息…",
+            "kicker": "回答已收起",
+            "box": {
+              "x": 65,
+              "y": 440.2,
+              "w": 298,
+              "h": 245,
+              "top": 440.2,
+              "right": 363,
+              "bottom": 685.2
+            },
+            "border": "dashed",
+            "bg": "rgb(248, 250, 244)",
+            "characters": 180,
+            "visible": true
+          }
+        },
+        {
+          "name": "focus stays on the same toggle and it remains reachable after its answer shrinks",
+          "ok": true,
+          "detail": {
+            "active": {
+              "tag": "BUTTON",
+              "cls": "chat-answer-fold",
+              "isFold": true,
+              "eventId": null
+            },
+            "btn": {
+              "box": {
+                "x": 308,
+                "y": 400.2,
+                "w": 53,
+                "h": 44,
+                "top": 400.2,
+                "right": 361,
+                "bottom": 444.2
+              },
+              "text": "展开",
+              "expanded": "false",
+              "controls": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e",
+              "ariaLabel": "展开这条回答，共 1843 个字符",
+              "type": "button",
+              "tag": "BUTTON",
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": false,
+              "outline": "none",
+              "bg": "rgb(220, 235, 221)"
+            },
+            "scroll": {
+              "x": 15,
+              "y": 306.36,
+              "w": 360,
+              "h": 232.64,
+              "top": 306.36,
+              "right": 375,
+              "bottom": 539
+            },
+            "docOverflowX": 0
+          }
+        },
+        {
+          "name": "folding makes no server request and canonical answer/event history is byte-for-byte unchanged",
+          "ok": true,
+          "detail": {
+            "requests": [],
+            "events": 15
+          }
+        },
+        {
+          "name": "copy while collapsed puts the complete original Markdown on the clipboard, not the preview",
+          "ok": true,
+          "detail": {
+            "copiedChars": 1843,
+            "canonicalChars": 1843
+          }
+        },
+        {
+          "name": "copying while folded leaves the preview collapsed and focuses the clicked copy button",
+          "ok": true,
+          "detail": {
+            "btn": "false",
+            "active": {
+              "tag": "BUTTON",
+              "cls": "copy-btn chat-answer-copy",
+              "isFold": false,
+              "eventId": null
+            }
+          }
+        },
+        {
+          "name": "quote picker remains available on a folded answer and shows its full raw text",
+          "ok": true,
+          "detail": {
+            "exists": true,
+            "textarea": true,
+            "readOnly": true,
+            "valueLen": 1843,
+            "role": "dialog",
+            "modal": "true"
+          }
+        },
+        {
+          "name": "closing quote picker restores its answer action and leaves the answer folded",
+          "ok": true,
+          "detail": {
+            "active": {
+              "tag": "BUTTON",
+              "cls": "chat-answer-quote",
+              "isFold": false,
+              "eventId": null
+            },
+            "expanded": "false"
+          }
+        },
+        {
+          "name": "activating 展开 restores the complete formatted answer under the same control",
+          "ok": true,
+          "detail": {
+            "btn": {
+              "box": {
+                "x": 308,
+                "y": 400.2,
+                "w": 53,
+                "h": 44,
+                "top": 400.2,
+                "right": 361,
+                "bottom": 444.2
+              },
+              "text": "收起",
+              "expanded": "true",
+              "controls": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e",
+              "ariaLabel": "收起这条回答，只显示简短预览",
+              "type": "button",
+              "tag": "BUTTON",
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": false,
+              "outline": "none",
+              "bg": "rgb(233, 238, 228)"
+            },
+            "body": {
+              "id": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e",
+              "box": {
+                "x": 65,
+                "y": 440.2,
+                "w": 298,
+                "h": 2549.56,
+                "top": 440.2,
+                "right": 363,
+                "bottom": 2989.77
+              },
+              "headings": 5,
+              "tables": 1,
+              "codeBlocks": 1,
+              "innerLen": 1731
+            },
+            "active": {
+              "tag": "BUTTON",
+              "cls": "chat-answer-fold",
+              "isFold": true,
+              "eventId": null
+            }
+          }
+        },
+        {
+          "name": "native Tab reaches the fold toggle with a visible focus ring",
+          "ok": true,
+          "detail": {
+            "active": {
+              "tag": "BUTTON",
+              "cls": "chat-answer-fold",
+              "isFold": true,
+              "eventId": null
+            },
+            "btn": {
+              "box": {
+                "x": 308,
+                "y": 400.2,
+                "w": 53,
+                "h": 44,
+                "top": 400.2,
+                "right": 361,
+                "bottom": 444.2
+              },
+              "text": "收起",
+              "expanded": "true",
+              "controls": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e",
+              "ariaLabel": "收起这条回答，只显示简短预览",
+              "type": "button",
+              "tag": "BUTTON",
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": true,
+              "outline": "solid",
+              "bg": "rgb(233, 238, 228)"
+            }
+          }
+        },
+        {
+          "name": "Enter collapses the answer without moving focus off the toggle",
+          "ok": true,
+          "detail": {
+            "active": {
+              "tag": "BUTTON",
+              "cls": "chat-answer-fold",
+              "isFold": true,
+              "eventId": null
+            },
+            "btn": {
+              "box": {
+                "x": 308,
+                "y": 400.2,
+                "w": 53,
+                "h": 44,
+                "top": 400.2,
+                "right": 361,
+                "bottom": 444.2
+              },
+              "text": "展开",
+              "expanded": "false",
+              "controls": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e",
+              "ariaLabel": "展开这条回答，共 1843 个字符",
+              "type": "button",
+              "tag": "BUTTON",
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": true,
+              "outline": "solid",
+              "bg": "rgb(220, 235, 221)"
+            }
+          }
+        },
+        {
+          "name": "Space expands again and preserves the same focused control",
+          "ok": true,
+          "detail": {
+            "active": {
+              "tag": "BUTTON",
+              "cls": "chat-answer-fold",
+              "isFold": true,
+              "eventId": null
+            },
+            "btn": {
+              "box": {
+                "x": 308,
+                "y": 400.2,
+                "w": 53,
+                "h": 44,
+                "top": 400.2,
+                "right": 361,
+                "bottom": 444.2
+              },
+              "text": "收起",
+              "expanded": "true",
+              "controls": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e",
+              "ariaLabel": "收起这条回答，只显示简短预览",
+              "type": "button",
+              "tag": "BUTTON",
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": true,
+              "outline": "solid",
+              "bg": "rgb(233, 238, 228)"
+            }
+          }
+        },
+        {
+          "name": "keyboard folding and expanding caused no network request or canonical mutation",
+          "ok": true,
+          "detail": {
+            "requests": []
+          }
+        },
+        {
+          "name": "own test query is present in canonical answer but not in the prompt or folded preview",
+          "ok": true,
+          "detail": {
+            "query": "二、账号权限与资产盘点"
+          }
+        },
+        {
+          "name": "finder finds canonical answer text even though that answer is folded",
+          "ok": true,
+          "detail": {
+            "input": "二、账号权限与资产盘点",
+            "summary": "找到 1 处文字匹配，来自 1 条消息。",
+            "count": 1,
+            "labels": [
+              "定位回答 1 条：当前进度、下一步动作、截止时间和联系人，不能只写“已沟通”或“后续跟进”。 ## 二、账号权限与资产盘点 首周先确认“能不能顺利进入工作区”，再谈具体业务。接任者应核对邮箱、即时通讯、项"
+            ],
+            "marks": 1
+          }
+        },
+        {
+          "name": "jumping from find to a folded answer automatically expands it and gives the answer keyboard focus",
+          "ok": true,
+          "detail": {
+            "btn": "true",
+            "active": {
+              "tag": "DIV",
+              "cls": "chat-msg chat-msg-agent",
+              "isFold": false,
+              "eventId": "evt_0f1182e7852ddf218bef4b5dd08bb52e"
+            },
+            "body": true
+          }
+        },
+        {
+          "name": "finder jump sends no server request or mutation",
+          "ok": true,
+          "detail": {
+            "requests": []
+          }
+        },
+        {
+          "name": "jumping from outline to the folded answer also auto-expands and focuses the answer",
+          "ok": true,
+          "detail": {
+            "outlineCount": 2,
+            "active": {
+              "tag": "DIV",
+              "cls": "chat-msg chat-msg-agent",
+              "isFold": false,
+              "eventId": "evt_0f1182e7852ddf218bef4b5dd08bb52e"
+            },
+            "expanded": "true"
+          }
+        },
+        {
+          "name": "outline jump sends no server request or mutation",
+          "ok": true,
+          "detail": {
+            "requests": []
+          }
+        },
+        {
+          "name": "reload reconstructs the canonical answer fully expanded; no fold state is persisted",
+          "ok": true,
+          "detail": {
+            "btn": {
+              "box": {
+                "x": 308,
+                "y": -2133.8,
+                "w": 53,
+                "h": 44,
+                "top": -2133.8,
+                "right": 361,
+                "bottom": -2089.8
+              },
+              "text": "收起",
+              "expanded": "true",
+              "controls": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e",
+              "ariaLabel": "收起这条回答，只显示简短预览",
+              "type": "button",
+              "tag": "BUTTON",
+              "visible": false,
+              "insideScroll": false,
+              "focusVisible": false,
+              "outline": "none",
+              "bg": "rgba(0, 0, 0, 0)"
+            },
+            "body": {
+              "headings": 5
+            }
+          }
+        },
+        {
+          "name": "all browser console, runtime, log and HTTP error lists are empty",
+          "ok": true,
+          "detail": {
+            "console": [],
+            "runtime": [],
+            "log": [],
+            "http": []
+          }
+        }
+      ],
+      "screens": [
+        {
+          "name": "v456-mobile-01-expanded-actions.png",
+          "bytes": 95648
+        },
+        {
+          "name": "v456-mobile-02-collapsed-preview.png",
+          "bytes": 97839
+        },
+        {
+          "name": "v456-mobile-03-keyboard-collapsed-focus.png",
+          "bytes": 98611
+        },
+        {
+          "name": "v456-mobile-04-finder-over-folded.png",
+          "bytes": 103241
+        },
+        {
+          "name": "v456-mobile-05-jumped-answer-autoexpanded.png",
+          "bytes": 99896
+        },
+        {
+          "name": "v456-mobile-07-reloaded-expanded.png",
+          "bytes": 95710
+        }
+      ],
+      "axe": [
+        {
+          "state": "expanded-before-collapse",
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 4
+            }
+          ],
+          "passes": 46
+        },
+        {
+          "state": "collapsed-preview-focused",
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 15
+            }
+          ],
+          "passes": 40
+        },
+        {
+          "state": "finder-results-over-folded-answer",
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 3
+            }
+          ],
+          "passes": 34
+        },
+        {
+          "state": "auto-expanded-by-finder-jump",
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 4
+            }
+          ],
+          "passes": 46
+        }
+      ],
+      "errors": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "http": []
+      },
+      "requests": [],
+      "notes": [
+        "Only this round own isolated QA fixture is used.",
+        "State is local to the mounted transcript; reload starts expanded again."
+      ],
+      "desktopActions": [
+        "copy-btn chat-answer-copy",
+        "chat-answer-quote",
+        "chat-answer-fold"
+      ],
+      "finalCanonical": {
+        "firstAnswerUnchanged": true,
+        "finalEvents": 15
+      },
+      "summary": {
+        "passed": 26,
+        "total": 26,
+        "failed": []
+      },
+      "finishedAt": "2026-12-22T21:04:04.530Z"
+    }
+  }
+}

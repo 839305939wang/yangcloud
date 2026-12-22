@@ -1,12 +1,14 @@
 # 测试策略
 
-> 2026-12-23 · v4.55.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
+> 2026-12-23 · v4.56.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
 
 ![发布与质量循环：版本演进、自动门槛、真实场景验收与证据留档](../diagrams/12-release-quality-loop.png)
 
 *图 12 · 质量不是一句“已验证”：每次都按同一组门槛跑，再把结果和没验证的部分一起留档。该图为 v2.2 图示快照，当前机制说明以本文和架构页为准。*
 
-**v4.55.0 引用回答选段到未发送草稿（最新）**：新增 `tests/answer-quote.test.ts`（`pnpm test:quote`，接入 verify）**5 项通过**：空白归一并折叠多余空行、空输入拒绝、Unicode 字符计数与超过2000码点明确截断、原稿不清空、已有草稿空行追加且待发送图片保留、容量上限拒绝不改稿、安全选区来源只限规范可读回答且工具栏与样式目标手机44px。最终 `pnpm verify` 退出0（`.research/qa/v455-final-verify.log`）：严格 TS、**372 项**（上版367＋5）、**196 TS/TSX 模块／196 节点／0 环／0 层违规**、会话 feature45模块、`SessionDetail` 薄组合、Vite1959。真实 Chrome159 自有隔离已有真实 Flash／Docker 回答：桌面34/34、手机22/22合计 **56/56**，17 PNG＋1 脱敏 JSON；既有测试全部保留。浏览器 axe 各态 violations为空但仍有 contrast incomplete，不当通过或 WCAG。
+**v4.56.0 长回答手动折叠与定位自动展开（最新）**：新增 `tests/answer-fold.test.ts`（`pnpm test:fold`，接入 verify）**5 项通过**：Unicode 阈值600与字符计数、仅字符串可判为可折叠、180字符有界预览保留代理对且不拆坏 Unicode、SSR 仅规范可读回答出现独立原生收起／展开并报告 aria-expanded 与受控正文 id、作用域 CSS 手机44px与焦点样式。最终 `pnpm verify` 退出0（`.research/qa/v456-final-verify.log`）：严格 TS、**377 项**（上版372＋5）、**197 TS/TSX 模块／197 节点／0 环／0 层违规**、会话 feature 46 模块、`SessionDetail` 仍为薄组合、Vite**1960**。真实 Chrome159 对加固自有隔离 QA 会话及代表 OpenCode Go Flash／Docker 的1843字符既有规范回答：桌面29/29、手机26/26合计 **55/55**，覆盖收起预览、焦点保留、复制与引用原文、查找／目录定位自动展开、真实短追问及重载恢复展开；13 PNG＋1 脱敏 JSON。axe 四组状态的 violations空但仍有 color-contrast incomplete（桌面9／16／1／9节点，手机4／15／3／4节点），**从未当作通过或 WCAG**；验收期间仅修正测试脚本，没有为此功能改动产品源码。
+
+**v4.55.0 引用回答选段到未发送草稿（历史）**：新增 `tests/answer-quote.test.ts`（`pnpm test:quote`，接入 verify）**5 项通过**：空白归一并折叠多余空行、空输入拒绝、Unicode 字符计数与超过2000码点明确截断、原稿不清空、已有草稿空行追加且待发送图片保留、容量上限拒绝不改稿、安全选区来源只限规范可读回答且工具栏与样式目标手机44px。最终 `pnpm verify` 退出0（`.research/qa/v455-final-verify.log`）：严格 TS、**372 项**（上版367＋5）、**196 TS/TSX 模块／196 节点／0 环／0 层违规**、会话 feature45模块、`SessionDetail` 薄组合、Vite1959。真实 Chrome159 自有隔离已有真实 Flash／Docker 回答：桌面34/34、手机22/22合计 **56/56**，17 PNG＋1 脱敏 JSON；既有测试全部保留。浏览器 axe 各态 violations为空但仍有 contrast incomplete，不当通过或 WCAG。
 
 **v4.54.0 会话内字面查找（历史）**：新增 `tests/conversation-find.test.ts`（`pnpm test:find`，纳入 verify）**5 项通过**：只投影可见规范提问与可读回答并严格排除图片-only、状态、思考、工具结果、泄漏协议、空回答、错误与重复 id；字面转义正则符号并保留命中大小写；上下文有界、折叠空白、省略号、代理对安全及每消息3段上限；45条命中只列40、总命中90、limited 明示与80查询界；SSR 工具栏启用／禁用可访问名称、零消息禁用和44px作用域样式。最终 `pnpm verify` 退出0（`.research/qa/v454-final-verify.log`）：严格 TS、**367 项**（上版362＋5）、**193 TS/TSX 模块／193 节点／0 环／0 层违规**、会话 feature **42 模块**、Vite **1956**；构建产物 JS `index-BtmZgmul.js`1,085.28kB（gzip322.58）、CSS `index-C-cKv6Zi.css`317.74kB（gzip61.55）、懒 `TerminalPanel-DA75QXkz.js`344.46kB（gzip88.82）、`TerminalPanel-6GBZ9nXN.css`5.24kB（gzip1.92）。真实 Chrome159 自有隔离代表 Flash／Docker 两视口 **43/43**（桌面23、手机20）；工具输出 token 存在但不被搜索或展示，真实字面 `bash` 命中规范问答，`.*` 无匹配；指针／触控／键盘定位、还焦与结果高亮经复核，10 PNG＋1 JSON 归档；全部 axe violations空但 contrast incomplete 不当通过。细节见 [ADR-0078](../decisions/0078-conversation-find.md)、[查找架构](../architecture/conversation-find.md)与[验收报告](./acceptance-report.md)。
 

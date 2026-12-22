@@ -1,7 +1,9 @@
 
 # 验收报告：v4.55.0 引用回答选段到未发送草稿（v4.54 及更早历史归档）
 
-> **最新事实：2026-12-23（Asia/Shanghai）· YangCloud v4.55.0** · [文档中心](../README.md) · [ADR-0079](../decisions/0079-answer-quote-to-draft.md) · [引用架构](../architecture/answer-quote.md) · [脱敏实测 JSON](../evidence/v4.55.0-answer-quote-live.json) · [证据图库](./evidence-gallery.md)。可读规范助手回答元信息新增「引用」：在单条回答拖选文字后，浮动原生操作把原文追加为浏览器本地未发送草稿，不清已有文字与待发送图片；共享模态展示整条回答原始只读文本，支持拖选、全选与 Unicode 字符计数，空白折叠、2000码点上限明确截断。不自动发送、不新增规范消息、不调模型或产生费用；无 API／表／依赖／ENV／Runtime 变更。最终全量 **372 项／196 TS/TSX 模块／196 节点／0 环／0 违规／Vite1959**；真实 Chrome159 自有隔离代表 Flash／Docker 桌面 **34/34**、手机 **22/22** 合 **56/56**，17 PNG＋1 脱敏 JSON；axe violations全空但仍有 contrast incomplete，不当通过或 WCAG。详见 §0。
+> **最新事实：2026-12-23（Asia/Shanghai）· YangCloud v4.56.0** · [文档中心](../README.md) · [ADR-0080](../decisions/0080-answer-fold.md) · [回答折叠架构](../architecture/answer-folding.md) · [脱敏实测 JSON](../evidence/v4.56.0-answer-fold-live.json) · [证据图库](./evidence-gallery.md)。可读规范助手回答达到600个 Unicode 码点后，元信息行新增原生「收起／展开」（与复制、引用并列）。默认展开；收起后完整正文退出 DOM，只显示清楚「回答已收起」与至多180字符的纯文字预览。手动切换不丢焦点，复制／引用仍取完整规范原文；问答目录或会话内查找定位折叠回答时自动展开。纯前端当前挂载状态，不持久化、不改历史、无模型调用或费用、无后端／API／表／依赖／ENV／Runtime 变更。全量自动 **377 项／197 TS/TSX 模块／197 节点／0 环／0 违规／Vite1960**；真实 Chrome159 自有隔离代表 Flash／Docker 桌面 **29/29**＋手机 **26/26**＝**55/55**，13 PNG＋1 脱敏 JSON；axe violations空但仍有 color-contrast incomplete，不当通过或 WCAG。详见 §0。
+
+> **历史事实：2026-12-23（Asia/Shanghai）· YangCloud v4.55.0** · [文档中心](../README.md) · [ADR-0079](../decisions/0079-answer-quote-to-draft.md) · [引用架构](../architecture/answer-quote.md) · [脱敏实测 JSON](../evidence/v4.55.0-answer-quote-live.json) · [证据图库](./evidence-gallery.md)。可读规范助手回答元信息新增「引用」：在单条回答拖选文字后，浮动原生操作把原文追加为浏览器本地未发送草稿，不清已有文字与待发送图片；共享模态展示整条回答原始只读文本，支持拖选、全选与 Unicode 字符计数，空白折叠、2000码点上限明确截断。不自动发送、不新增规范消息、不调模型或产生费用；无 API／表／依赖／ENV／Runtime 变更。最终全量 **372 项／196 TS/TSX 模块／196 节点／0 环／0 违规／Vite1959**；真实 Chrome159 自有隔离代表 Flash／Docker 桌面 **34/34**、手机 **22/22** 合 **56/56**，17 PNG＋1 脱敏 JSON；axe violations全空但仍有 contrast incomplete，不当通过或 WCAG。详见 §0。
 
 
 
@@ -29,7 +31,24 @@
 
 > 历史事实（v4.35.0）：2026-12-22（Asia/Shanghai）· YangCloud **v4.35.0** · [文档中心](../README.md) · [ADR-0059](../decisions/0059-bounded-closing-answer.md) · [收尾架构](../architecture/bounded-closing-answer.md) · [证据 JSON](../evidence/v4.35.0-bounded-closing-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.35.0 步数上限前无工具收尾；v4.34.0 TodoWrite 及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.55.0 引用回答选段到未发送草稿（当前）
+## 0. v4.56.0 长回答手动折叠：阅读更短，原文不改（当前）
+
+**范围与实现。** 只增加浏览器本地阅读层，无后端、API、数据库、依赖、ENV、Runtime 或计费变化。新增 `answerFold.ts` 导出 `ANSWER_FOLD_MIN_CHARS=600`、`ANSWER_FOLD_PREVIEW_CHARS=180`、`answerCharacterCount`、`canFoldAnswer`（仅字符串且按 Unicode 码点至少600）与 `answerFoldPreview`（优先复用 `outlineSnippet`，异常回退按 Unicode 截断，至多180个字符，不超出时不硬加省略号）。`ChatEventItem` 只在非空、未泄漏、规范可读的 `agent.message` 元信息行加入原生 `.chat-answer-fold`：显示「收起」或「展开」，带 `aria-expanded`、`aria-controls=answer-body-<eventId>` 与随状态变化的解释性名称。折叠状态为组件局部 `useState(false)`，不写 localStorage、路由、服务端或事件；用户消息、工具、思考、失败卡、隐藏异常输出、流式草稿和不足阈值的回答没有开关。
+
+**交互、原文与焦点。** 展开时维持既有完整 Markdown；手动收起后完整 `.agent-bubble.markdown-body` 退出 DOM，改呈现浅绿虚线的 `.answer-fold-preview` 与「回答已收起」及有界纯文字预览，不冒充完整回答。展开恢复原 heading、GFM 表与可键盘横向滚动区域、代码块和语言栏。复制回答始终复制完整原始 Markdown；折叠期间的引用入口仍打开原文只读模态并读取完整原文，追加草稿照旧。切换时原生按钮节点保留、焦点不丢。根节点仅在 `onFocus` 事件的目标就是自身且当前已收起时自动展开；问答目录与会话内查找跳到该回答时正是聚焦其根节点，因此会先展开再呈现完整回答；其他内部控件获得焦点不会误触发。刷新与新挂载默认展开，旧回答不因新回合而失去折叠状态。
+
+**自动验证。** 新增 `tests/answer-fold.test.ts`（`pnpm test:fold`，接入现有 verify）**5 项通过**：Unicode阈值与计数、仅字符串可读回答、180字符有界预览含代理对与转义边界、SSR 仅规范可读回答出现独立原生开关系且正确描述展开状态、CSS 桌面／手机触控与焦点规则。最终全量 `pnpm verify` 完成 exit 0，日志 `.research/qa/v456-final-verify.log` 末尾 `EXIT=0`：严格 TS、**377 项自动验证**（上一版372＋5）、**197 TS/TSX 模块／197 图节点／0 环／0 层违规**，会话 feature **46** 个内聚模块、`SessionDetail.tsx` 仍为薄组合；Vite **1960**。最终产物 `index-B-_SadQD.js`1,093.82kB（gzip325.39）、`index-CQUSznks.css`322.17kB（gzip62.14）、懒载 `TerminalPanel-Bdo1cCkq.js`344.46kB（gzip88.82）及 `TerminalPanel-6GBZ9nXN.css`5.24kB（gzip1.92）；仅既有 chunk>500kB 警告。最终验证的构建会移除开发审计副本，不改变产品构建。
+
+**真实浏览器／模型验收。** 使用加固本机生产实例、本轮自建自有隔离 Agent `agent_597e22dca1a6f6b90597b8b4` 与会话 `sess_7a110e8011cd1361dbff9526`（标题只标注自有 QA v4.56.0 长回答折叠），代表 OpenCode Go Flash／Docker 已完成的规范可读助手回答为 `evt_0f1182e7852ddf218bef4b5dd08bb52e`，原文1843字符、5个标题、1个 GFM 表、1个代码块。基线模型费用 `.03 credits`。Chrome159.0.8154.110 桌面1440×900通过 **29/29**（报告 `.research/qa/v456-fold-desktop.json`），手机390×844通过 **26/26**（报告 `.research/qa/v456-fold-mobile.json`）；合计 **55/55**，failed均为空，console／runtime／page log／失败响应错误全空。只用自有隔离夹具，不访问或公开他会话内容。
+
+- 桌面初始看到完整展开回答及元信息行分开的复制／引用／收起按钮。手动收起后完整正文不在 DOM，暖白纸面中浅绿虚线预览与「回答已收起」清楚可见，桌面按钮高32px；真实键盘 Enter／Space 与指针重复切换，原生按钮保留焦点，收起时复制得到的全文与规范原文一致，而预览仅180字符。折叠时引用模态仍显示整条原始回答，全选后取消不改稿、不改变折叠状态；这些检查无服务端写入。
+- 查询词只存在于完整回答而不在问题或预览中：「二、账号权限与资产盘点」在折叠时仍由会话内查找命中1条消息，激活结果关闭模态、自动展开并聚焦准确回答；从问答目录跳转同样展开。折叠与查找／目录仅本地动作，未改变规范事件或账本。
+- 桌面随后真实键入并发送一次短追问「谢谢。请只回复：收到。」，真实模型答复「收到。」（新助手事件 `evt_a27a6d47aea4fadc4be7576f64768c72`），完成并回到 idle；已挂载的长回答保持折叠，而原文与旧事件不变。全程唯一网络写入是该次明确发送产生的既有 `POST /api/v1/cloud/sessions/sess_7a110e8011cd1361dbff9526/events`。重新加载后回答恢复展开，验证折叠是当前本地视图状态。
+- 手机390×844控件收起／展开高度44px、可触控且外层无横溢；收起预览与完整内容可读，CDP键盘聚焦环可见，查找命中折叠回答并跳转后自动展开，重载恢复展开。手机此轮没有发送真实消息，请求写集合为空。手机既有「回到最新」浮动按钮可覆盖长篇正文的一小部分（上版既有行为，不在本轮修改）；本轮手动折叠的预览、开关及导航仍可读可操作。没有发现需修改本特性的产品缺陷，验收中更正的是测试脚本的揭示滚动、预期焦点节点与动态查找词。
+
+**axe 与边界。** 桌面与手机均检查展开、收起且开关聚焦、查找结果覆盖折叠回答、自动展开后四组状态，全部 `violations=[]`；但每组仍余 `color-contrast` incomplete：桌面分别9／16／1／9个节点，手机4／15／3／4个节点，**不当通过或 WCAG 认证**。归档13 PNG＋1份脱敏 JSON（[证据图库](./evidence-gallery.md)与 [v4.56.0-answer-fold-live.json](../evidence/v4.56.0-answer-fold-live.json)）。仍是单机自托管、Docker共享内核非强 VM、软预算可超出一格；回答非事实核查，折叠不是语义摘要、不会删除历史或改变费用。不提供自动折叠、全局展开／收起、持久偏好、云端同步、撤销、键盘直达每条回答开关或所有读屏器 / 浏览器保证；折叠时完整正文不在 DOM，故浏览器原生页内查找不替代已有的规范「查找」。
+
+## 历史 0. v4.55.0 引用回答选段到未发送草稿（历史）
 
 **实现范围。** 仅浏览器内阅读与起草辅助，无后端、API、表、依赖、ENV、Runtime 或计费变更。`answerQuote.ts` 提供纯 `excerptForQuote`（trim、折叠水平空白／NBSP、把连续多空行压至至多一双换行，Unicode 码点计数；空白返回 null；超过2000码点取前1999再加省略号并标 truncated）和 `appendQuoteToDraft`（空稿直接写、已有内容空行分隔；草稿上限仍为既有 200000 个 UTF-16 单元）。`useAnswerQuoteSelection` 只接受同一 `.chat-msg-agent[data-event-id] .agent-bubble.markdown-body` 内单个非折叠范围且非 `.chat-streaming`、位于会话滚动区；`ChatEventItem` 仅给规范可读助手答复增加元信息原生「引用」，已归档／终止会话、异常异常隐藏回答、工具／思考／空答复没有入口。
 

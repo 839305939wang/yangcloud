@@ -1,9 +1,11 @@
 # YangCloud 文档中心
 
-> **v4.55.0 · 文档基线 2026-12-23**
+> **v4.56.0 · 文档基线 2026-12-23**
 > 所有项目文档从这里进入。本机地址：http://127.0.0.1:4310（默认只绑定回环）；经 tailnet 授权的 HTTPS 入口：https://macmac-mini.tail3ee325.ts.net/ （仅 tailnet，无公网 Funnel，设备需登录 Tailscale，见 [ADR-0026](./decisions/0026-remote-access-tailnet.md)）。另有独立可按需启用的公网 FRP HTTPS 入口：https://47-93-83-205.sslip.io/ （关闭公开注册、Secure Cookie/HSTS；浏览器无需装 frpc/Tailscale；依赖自有云服务器、sslip.io DNS 与 Caddy，见 [公网访问指南](./guide/public-access.md) 和 [ADR-0030](./decisions/0030-frp-public-access.md)）。
 
-**v4.55.0 引用回答选段到未发送草稿（当前）**：可读规范助手回答元信息新增原生「引用」；真实选段后浮动操作只把原文追加至本地草稿，既有草稿、待发送图片和模式保留。共享模态显示整条回答原始只读文本，可拖选或全选；空白折叠、最多2000个 Unicode 码点并标明截断，原草稿上限200000字符不足时拒绝追加且不改稿；内联 polite 状态说明尚未发送，还焦并把追加文字滚入可视区域。纯前端，不自动发送、不调用模型、不产生费用，不改历史或服务端引用；真实 Chrome159 两视口 **56/56**、自动 **372 项／196 模块／196 节点／0 环／0 违规／Vite1959**；17 PNG＋1 脱敏 JSON，axe incomplete 不当通过。见 [ADR-0079](./decisions/0079-answer-quote-to-draft.md)、[引用架构](./architecture/answer-quote.md)与[验收报告](./verification/acceptance-report.md)。
+**v4.56.0 手动收起长回答，定位回来时自动展开（当前）**：可读规范助手答复至少600个 Unicode 码点后，元信息行新增原生「收起／展开」，与复制、引用并列；默认展开，手动折叠时完整正文退出 DOM，只留「回答已收起」与至多180字符的纯文字有界预览，正文／复制／引用仍取规范原文。切换保持按钮焦点；从问答目录或会话内查找定位折叠回答时先展开。不调用模型、不写历史、不计费；折叠状态仅当前已挂载视图，刷新恢复展开。纯前端与作用域 CSS，无 API／表／依赖／ENV／Runtime 变更；全量自动 **377 项／197 模块／197 节点／0 环／0 违规／Vite1960**，真实 Chrome159 两视口 **55/55**、13 PNG＋1 脱敏 JSON；axe incomplete 不当通过。见 [ADR-0080](./decisions/0080-answer-fold.md)、[折叠架构](./architecture/answer-folding.md)、[验收报告](./verification/acceptance-report.md)与[证据图库](./verification/evidence-gallery.md)。
+
+**v4.55.0 引用回答选段到未发送草稿（历史）**：可读规范助手回答元信息新增原生「引用」；真实选段后浮动操作只把原文追加至本地草稿，既有草稿、待发送图片和模式保留。共享模态显示整条回答原始只读文本，可拖选或全选；空白折叠、最多2000个 Unicode 码点并标明截断，原草稿上限200000字符不足时拒绝追加且不改稿；内联 polite 状态说明尚未发送，还焦并把追加文字滚入可视区域。纯前端，不自动发送、不调用模型、不产生费用，不改历史或服务端引用；真实 Chrome159 两视口 **56/56**、自动 **372 项／196 模块／196 节点／0 环／0 违规／Vite1959**；17 PNG＋1 脱敏 JSON，axe incomplete 不当通过。见 [ADR-0079](./decisions/0079-answer-quote-to-draft.md)、[引用架构](./architecture/answer-quote.md)与[验收报告](./verification/acceptance-report.md)。
 
 **v4.54.0 会话内查找已加载的提问与回答（历史）**：工具栏新增原生可访问的「查找」与已加载可查文字消息数；共享模态对当前已加载的规范文字提问与可读回答做大小写不敏感的字面匹配，转义正则字符，展示保留原大小写的命中高亮、有界上下文与真实总计。查询最多80单元、最多列出40条命中消息、每条最多3段摘要；无命中、零可查与截断均有诚实说明。结果显示后关闭模态并定位准确 `[data-event-id]` 消息、移交焦点；不涉及服务端索引、语义问答、工具/思考/草稿或未加载历史。纯前端，无 API／表／依赖／ENV／Runtime 或计费变化。最终自动 **367 项／193 TS/TSX 模块／193 节点／0 环／0 违规／Vite 1956**，真实 Chrome159 自有隔离代表 Flash／Docker 两视口 **43/43**（桌面23、手机20），10 PNG＋1 脱敏 JSON；axe incomplete 不当通过。见 [ADR-0078](./decisions/0078-conversation-find.md)、[查找架构](./architecture/conversation-find.md)、[验收报告](./verification/acceptance-report.md)与[证据图库](./verification/evidence-gallery.md)。
 

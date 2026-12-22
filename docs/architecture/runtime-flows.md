@@ -1,8 +1,11 @@
-# 运行时流程：消息进入沙箱 turn 到持久化完结（流程基线 v4.0.0；当前增量 v4.35.0）
+# 运行时流程：消息进入沙箱 turn 到持久化完结（流程基线 v4.0.0；当前增量 v4.36.0）
 
-> 流程基线 **v4.0.0**（运行时实现自 v2.9.0 延续）；当前产品 **v4.35.0** · 2026-12-22 · 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[沙箱运行时架构](./sandbox-runtime.md)、[数据模型](./data-model.md)、[API 参考](../reference/api.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)、[ADR-0021](../decisions/0021-multimodal-image-input.md)、[ADR-0024](../decisions/0024-independent-yangcloud-release.md)。
+> 流程基线 **v4.0.0**（运行时实现自 v2.9.0 延续）；当前产品 **v4.36.0** · 2026-12-22 · 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[沙箱运行时架构](./sandbox-runtime.md)、[数据模型](./data-model.md)、[API 参考](../reference/api.md)、[ADR-0017](../decisions/0017-sandbox-centered-runtime.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)、[ADR-0021](../decisions/0021-multimodal-image-input.md)、[ADR-0024](../decisions/0024-independent-yangcloud-release.md)。
 >
-> **v4.35.0 收尾答复增量（当前）**：宿主 Runner 仍是最多 `YANGCLOUD_MAX_STEPS` 次模型调用的监督者（默认 12；既有错误退避重试另计）。前 11 次允许带工具并照常回喂；最后第 12 次进入**无工具收尾**：不发送工具定义，系统提示要求先总结已有结论/有用发现与未确认项，不能伪造没有发生的操作。`maxSteps=1` 直接收尾，旧耗尽检查点钳到收尾格。正常模型调用仍产生 span/usage 与 `agent.message`，收尾非空正文成功后按 `max_turns` 结束（若 `finish_reason=length` 先取 `max_tokens`）；供应商擅自返回工具调用不执行、不落盘。去空白为空的收尾用既有 retryable `model_failed` / `empty_final_answer` 最多再试两次，仍空发 `session.error`、`stop_reason:error`，保留工具记录。取消、预算、鉴权等既有优先级不变，详见[收尾架构](./bounded-closing-answer.md)与 [ADR-0059](../decisions/0059-bounded-closing-answer.md)。
+> **v4.36.0 执行明细披露（当前，无流程变更）**：只改浏览器如何显示事件，不改变消息进入沙箱、Runtime 工具循环、Model Gateway、事件 schema、SSE、持久化、取消或计费流程。`groupSessionActivity` / `summarizeActivity` 在已加载事件上把连续工具调用按纯函数合成摘要组；展开仍读取同一批 `agent.tool_use` 与 `agent.tool_result` 原始事实，失败自动露出，计数不代表任务完成。见 [活动披露架构](./activity-disclosure.md)与[验收报告](../verification/acceptance-report.md)。
+>
+>
+> **v4.35.0 收尾答复增量（历史）**：宿主 Runner 仍是最多 `YANGCLOUD_MAX_STEPS` 次模型调用的监督者（默认 12；既有错误退避重试另计）。前 11 次允许带工具并照常回喂；最后第 12 次进入**无工具收尾**：不发送工具定义，系统提示要求先总结已有结论/有用发现与未确认项，不能伪造没有发生的操作。`maxSteps=1` 直接收尾，旧耗尽检查点钳到收尾格。正常模型调用仍产生 span/usage 与 `agent.message`，收尾非空正文成功后按 `max_turns` 结束（若 `finish_reason=length` 先取 `max_tokens`）；供应商擅自返回工具调用不执行、不落盘。去空白为空的收尾用既有 retryable `model_failed` / `empty_final_answer` 最多再试两次，仍空发 `session.error`、`stop_reason:error`，保留工具记录。取消、预算、鉴权等既有优先级不变，详见[收尾架构](./bounded-closing-answer.md)与 [ADR-0059](../decisions/0059-bounded-closing-answer.md)。
 >
 > **v4.0.0 独立品牌备注（历史）**：以下 turn 流程不变；对外字段改用中性的 `upstream_status_code`，Skills 过滤参数只接受 `custom` 或 `builtin`，无新流程分支。详见 [ADR-0024](../decisions/0024-independent-yangcloud-release.md)。
 >

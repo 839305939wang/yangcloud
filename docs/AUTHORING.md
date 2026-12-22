@@ -18,7 +18,7 @@
 | operations/ | 如何部署、升级、排障？ | 运行拓扑、备份、runbook | 随运维事实更新 |
 | history/ | 怎么走到今天？下一步不做什么？ | 历程、边界路线 | 追加，不改写过去 |
 | diagrams/ | 一图胜千言 | SVG 源、PNG 预览、manifest | 随相关页面更新 |
-| decisions/ | 当时为何这样决定？ | ADR-0001…0059 | 不重写 |
+| decisions/ | 当时为何这样决定？ | ADR-0001…0060 | 不重写 |
 | archive/ | 当时的交付是什么样？ | v1.0/ v2.1 原文 | 只存档 |
 | evidence/ | 原始凭证在哪里？ | 截图、axe、回归 JSON | 只增不改 |
 

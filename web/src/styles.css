@@ -699,6 +699,7 @@ details[open] > .tool-summary > .tool-chevron { transform: rotate(180deg); }
 .tool-pre { margin: 0; padding: 6px 8px; border: 1px solid #edece4; background: #f7f7f0; border-radius: 7px; overflow: auto; max-height: 250px; font-family: var(--mono); font-size: 10.3px; line-height: 1.68; white-space: pre-wrap; overflow-wrap: anywhere; color: #4b5348; }
 .tool-pre.tool-result { max-height: 330px; }
 .tool-pre.is-error { background: #fdf1ed; border-color: #f0d3cc; color: #8c4033; }
+.tool-pre:focus-visible { outline: 2px solid #2d6c4e; outline-offset: -2px; }
 .composer-area { flex: 0 0 auto; border-top: 1px solid #ebeae1; background: #fcfbf7; padding: 9px 14px 12px; }
 .composer-box { border: 1px solid #d8d7cd; background: #fff; border-radius: 14px; padding: 9px 12px 7px; transition: border-color .15s, box-shadow .15s; box-shadow: 0 10px 24px -23px rgba(21,34,24,.5); }
 .composer-box:focus-within { border-color: #8ead92; box-shadow: 0 0 0 3px rgba(72,124,88,.09); }
@@ -3435,3 +3436,40 @@ body.modal-open { overflow: hidden; }
   .todo-tool-card .tool-cmd { font-size: 9.5px; }
 }
 @media (prefers-reduced-motion: reduce) { .todo-track > span, .todo-compact-open svg { transition: none; } }
+
+/* — Session execution activity: answers first, operator detail on demand — */
+.activity-group { margin-left: 38px; max-width: calc(100% - 38px); border: 1px solid #e1e7dc; border-radius: 13px; background: linear-gradient(150deg, #fcfdf9 0%, #f7f9f2 100%); overflow: hidden; }
+.activity-summary { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 10px 12px; cursor: pointer; list-style: none; user-select: none; }
+.activity-summary::-webkit-details-marker { display: none; }
+.activity-summary:hover { background: rgba(234,241,228,.55); }
+.activity-summary:focus-visible { outline: 2px solid #2d6c4e; outline-offset: -3px; border-radius: 11px; }
+.activity-status-icon { display: inline-grid; place-items: center; flex: 0 0 auto; width: 28px; height: 28px; border-radius: 9px; background: #e6efe1; color: #2d6c4e; }
+.activity-copy { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.activity-headline { color: #263b30; font-size: 12px; font-weight: 650; line-height: 1.45; overflow-wrap: anywhere; }
+.activity-breakdown { color: #59665b; font-size: 10.5px; line-height: 1.55; overflow-wrap: anywhere; }
+.activity-toggle { display: inline-flex; align-items: center; gap: 2px; flex: 0 0 auto; color: #355c47; font-size: 10.5px; font-weight: 550; white-space: nowrap; }
+.activity-toggle svg { color: #567361; transition: transform .15s ease; }
+.activity-group.is-running { border-color: #e2dcc5; background: linear-gradient(150deg, #fdfcf7 0%, #faf7ec 100%); }
+.activity-group.is-running .activity-status-icon { background: #f3ecd9; color: #7c6429; }
+.activity-group.is-running .activity-headline { color: #51472f; }
+.activity-group.is-attention { border-color: #ecd3ca; background: #fff8f5; }
+.activity-group.is-attention .activity-status-icon { background: #f8e5de; color: #964a3d; }
+.activity-group.is-attention .activity-headline { color: #814132; }
+.activity-group[open] > .activity-summary .activity-toggle svg { transform: rotate(180deg); }
+.activity-group[open] > .activity-summary { border-bottom: 1px solid #e4e9dd; }
+.activity-body { padding: 9px 11px 12px; }
+.activity-hint { margin: 0 2px 9px; color: #5b655c; font-size: 10.5px; line-height: 1.65; }
+.activity-calls { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.activity-calls .tool-card { margin-left: 0; max-width: 100%; background: #fdfdf9; }
+.activity-calls .tool-summary { min-height: 44px; }
+@media (max-width: 600px) {
+  .activity-group { margin-left: 28px; max-width: calc(100% - 28px); border-radius: 12px; }
+  .activity-summary { gap: 8px; padding: 9px 10px; }
+  .activity-status-icon { width: 26px; height: 26px; border-radius: 8px; }
+  .activity-headline { font-size: 11.5px; }
+  .activity-breakdown { font-size: 10px; }
+  .activity-toggle { font-size: 10px; }
+  .activity-body { padding: 8px 8px 10px; }
+  .activity-hint { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .activity-toggle svg { transition: none; } }

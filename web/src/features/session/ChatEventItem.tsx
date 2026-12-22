@@ -1,16 +1,14 @@
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { AlertCircle, ChevronDown, ListChecks, Terminal } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import type { ApiEvent, Session } from '../../types';
 import { AgentGlyph, cx } from '../../components';
 import { formatDateTime } from '../../util';
-import { stopLabel, textOf, toolSummary, userMessageParts } from './sessionModel';
-import { parseTodoList, planStats } from './todoPlan';
-import { TodoChecklist } from './TodoProgress';
+import { stopLabel, textOf, userMessageParts } from './sessionModel';
 
-type Props = { ev: ApiEvent; session: Session; toolResults: Record<string, ApiEvent> };
+type Props = { ev: ApiEvent; session: Session };
 
-export default function ChatEventItem({ ev, session, toolResults }: Props) {
+export default function ChatEventItem({ ev, session }: Props) {
                   if (ev.type === 'user.message') {
                     const { text, images } = userMessageParts(ev.content);
                     if (!text.trim() && !images.length) return null;
@@ -44,53 +42,6 @@ export default function ChatEventItem({ ev, session, toolResults }: Props) {
                           <div className="chat-bubble agent-bubble markdown-body"><ReactMarkdown remarkPlugins={[remarkGfm]}>{text}</ReactMarkdown></div>
                         </div>
                       </div>
-                    );
-                  }
-                  if (ev.type === 'agent.tool_use') {
-                    const res = toolResults[ev.id];
-                    const resultText = res ? textOf(res.content) : '';
-                    const isError = !!(res && res.is_error);
-                    const arg = ev.input && typeof ev.input === 'object' ? ev.input : {};
-                    const argKeys = Object.keys(arg);
-                    const todoItems = ev.name === 'TodoWrite' ? parseTodoList(ev.input) : null;
-                    if (todoItems && !isError) {
-                      const plan = planStats(todoItems);
-                      return (
-                        <details className="tool-card todo-tool-card" key={ev.id}>
-                          <summary className="tool-summary">
-                            <span className="tool-ic"><ListChecks size={15} aria-hidden="true" /></span>
-                            <span className="tool-name">TodoWrite</span>
-                            <code className="tool-cmd">{plan.done}/{plan.total} 已完成{plan.active ? ' · 1 项进行中' : ''}</code>
-                            <span className={cx('tool-state', !res ? 'running' : 'ok')}>{!res ? '保存中…' : '已更新'}</span>
-                            <ChevronDown size={15} className="tool-chevron" aria-hidden="true" />
-                          </summary>
-                          <div className="tool-body todo-tool-body">
-                            <div className="todo-tool-label">本次提交的完整任务清单</div>
-                            <TodoChecklist items={todoItems} className="todo-checklist-inline" scrollable={false} label="本次更新的任务清单" />
-                          </div>
-                        </details>
-                      );
-                    }
-                    return (
-                      <details className={cx('tool-card', isError && 'tool-error')} key={ev.id} open={isError || undefined}>
-                        <summary className="tool-summary">
-                          <span className="tool-ic"><Terminal size={15} /></span>
-                          <span className="tool-name">{ev.name}</span>
-                          <code className="tool-cmd" title={toolSummary(ev.name, ev.input)}>{toolSummary(ev.name, ev.input)}</code>
-                          <span className={cx('tool-state', !res ? 'running' : isError ? 'err' : 'ok')}>{!res ? '运行中…' : isError ? '执行出错' : '已完成'}</span>
-                          <ChevronDown size={15} className="tool-chevron" />
-                        </summary>
-                        <div className="tool-body">
-                          <div className="tool-block-label">调用参数</div>
-                          {argKeys.length === 0 ? <pre className="tool-pre">（无参数）</pre> : (
-                            <dl className="tool-args">
-                              {argKeys.map(k => <div key={k}><dt>{k}</dt><dd><pre className="tool-pre">{typeof arg[k] === 'string' ? arg[k] : JSON.stringify(arg[k], null, 2)}</pre></dd></div>)}
-                            </dl>
-                          )}
-                          <div className="tool-block-label">执行结果{res ? (isError ? ' · 错误' : '') : ' · 等待中'}</div>
-                          <pre className={cx('tool-pre', 'tool-result', isError && 'is-error')}>{res ? resultText || '（没有输出）' : '工具正在沙箱中执行…'}</pre>
-                        </div>
-                      </details>
                     );
                   }
                   if (ev.type === 'session.error') {

@@ -1,9 +1,27 @@
 
-# 验收报告：v4.35.0 步数上限前的无工具收尾答复 + v4.34.0 及更早历史记录
+# 验收报告：v4.36.0 会话执行明细按需披露 + 更早历史记录
 
-> 最新事实：2026-12-22（Asia/Shanghai）· YangCloud **v4.35.0** · [文档中心](../README.md) · [ADR-0059](../decisions/0059-bounded-closing-answer.md) · [收尾架构](../architecture/bounded-closing-answer.md) · [证据 JSON](../evidence/v4.35.0-bounded-closing-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.35.0 步数上限前无工具收尾；v4.34.0 TodoWrite 及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
+> **最新事实：2026-12-22（Asia/Shanghai）· YangCloud v4.36.0** · [文档中心](../README.md) · [ADR-0060](../decisions/0060-activity-disclosure.md) · [活动披露架构](../architecture/activity-disclosure.md) · [脱敏实测 JSON](../evidence/v4.36.0-activity-disclosure-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.36.0 对真实使用反馈的界面修正；v4.35.0 TodoWrite 之前的无工具收尾及 v4.34.0 等更早版本作为历史保留，最新现状以本顶部与[文档中心](../README.md)为准。
 
-## 0. v4.35.0 步数上限前的无工具收尾答复（当前）
+> 历史事实（v4.35.0）：2026-12-22（Asia/Shanghai）· YangCloud **v4.35.0** · [文档中心](../README.md) · [ADR-0059](../decisions/0059-bounded-closing-answer.md) · [收尾架构](../architecture/bounded-closing-answer.md) · [证据 JSON](../evidence/v4.35.0-bounded-closing-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.35.0 步数上限前无工具收尾；v4.34.0 TodoWrite 及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
+
+## 0. v4.36.0 会话执行明细按需披露（当前）
+
+**真实反馈与责任。** 用户看真实浏览器会话后直接指出：为什么一条条工具调用要铺开展示，用户真正关心的是这个吗。此前每个 `agent.tool_use` 都与正文同样占据时间线，连续的读取、写入、命令和任务清单更新把进度与答复挤到后面。这是默认信息层级没有把“结果与进度”放在主位，不是用户不懂高级界面；既不能用删掉审计事实换安静。决定、放弃的方案与代价见 [ADR-0060](../decisions/0060-activity-disclosure.md) 和[活动披露架构](../architecture/activity-disclosure.md)。
+
+**决定与界面行为。** 把连续工具调用显示为一条执行摘要行，默认折叠；用鼠标点“执行明细”或键盘 Enter/Space 展开原生 disclosure 后仍是原有工具卡、完整参数/结果与错误，不用重造一份摘要数据。组含 `is_error` 时自动展开并显示注意态和失败数，正常组保持安静。摘要按类别如实说明“查看文件、修改文件、运行命令、查找内容、更新任务清单、使用工具”与待定/完成/失败数，处理项数不冒充任务完成率。它只读取浏览器已加载事件，不改 Runtime、模型请求、SSE 事件、数据库、预算/计费、依赖或持久开关；回答、进度正文、Todo 清单与失败/停止提示留在原时间线位置。
+
+**自动验证。** 新增 `tests/activity-model.test.ts`（`pnpm test:activity`，纳入 `pnpm verify`）6 项纯逻辑检查：工具类别与未知工具可见、连续调用及中间内部事件合组、九类正文/错误/状态边界切组、运行/完成/失败三种诚实计数、按 `tool_use` 事件 ID 而不是结果自己 ID 关联、空输入与单项确定性。最终 `pnpm verify` exit 0：严格 TypeScript、全合同/专项回归通过，按 v4.35 的 282 项口径加 6 为 **288 项**（不同套件辅助计数不混作独立场景），**167 个 TS/TSX 模块、167 节点、0 环、0 违规**，Vite **1932 modules**；只有既有 chunk 大小提示。
+
+**文档与证据校验。** `pnpm docs:check` exit 0：151 个 Markdown（docs 下 150）、4,922 条相对链接、150 篇文档可达、13 张图、282 个 PNG、代码围栏错误 0、敏感信息命中 0、错误 0。它检查索引、链接、图清单和基础卫生，不等于内容或视觉正确；真实浏览器检查与不完整 axe 项如上单列。
+
+**真实 Chrome 与回归。** 生产升级 v4.36.0 后，用真实 Chrome159.0.8154.110（CDP，1440×900 / 390×844）对既有自建 QA 会话只读重投影：5 次走查共 **30/30 项检查通过**（桌面 7、手机 7、桌面展开 7、手机展开 7、失败态 2），无 `console`/未捕获异常/失败请求，无新模型调用或新增 credits。含正常默认折叠、鼠标/键盘展开关闭、只展开所点组、四类/多项计数、原始 TodoWrite/Write/Read 等工具卡与内容仍完整、失败组自动展开且可键盘聚焦滚动；快照证据只沿用既有真实运行，未伪造新回合。
+
+**发现并修复。** 实跑 axe 暴露展开后 `.tool-pre` 可滚动但不可聚焦的 `scrollable-region-focusable`，正是折叠后不易被看到的键盘问题；修复后在同一失败会话复测。5 个 axe 状态（桌面/手机各折叠与展开、桌面失败态）`violations=[]`，但仍分别有 **32 / 25 / 13 / 10 / 7** 个 `color-contrast` incomplete，**没有清掉，也不计为通过或 WCAG 认证**。
+
+**归档。** [脱敏实测 JSON](../evidence/v4.36.0-activity-disclosure-live.json) 保留五次运行、每项检查和原始 axe 计数；[证据图库](./evidence-gallery.md) 收录 5 张 PNG（桌面折叠/展开、手机展开/最终、失败自动展开）。场景、证据与限制仅针对一个代表 Chrome、两个视口与现有自建 QA 会话，不等于全部读屏器、缩放、所有工具输出大小或任务完成质量。
+
+## 0. v4.35.0 步数上限前的无工具收尾答复（历史）
 
 **真实缺陷与责任。** 用户指出的 `sess_a3bf7dca87ce8ba4493c6743` 是实打实的产品失败。只读核查当时数据库：两轮、24 次模型请求、29 次 Bash 调用、20 条思考、237,724 input / 9,572 output tokens、约 2 分钟、**4.46 credits**，持久 `agent.message` **0 条**。第一轮在真实官网与公开数据源反复探索，原本已接近赛程；最后一格仍返回工具调用，Runtime 执行工具后直接以 `max_turns` 成功结束，从不安排综合答复。第二轮用户问“本轮结束 · 达到最大轮数 是什么意思？”模型又把预算用于探索，仍然零正文。上限本身必要，但把已经带给模型的结果留成一条不可读的工具轨迹、还显示成正常结束，是设计缺口；不能把责任推给用户或模型。原始会话、文件和历史未被修改。
 

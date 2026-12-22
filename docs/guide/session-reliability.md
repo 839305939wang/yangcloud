@@ -1,8 +1,9 @@
 # Session 可靠性集成手册：提交、等待、取消与清理
 
-> 手册基线 v4.2.0；增量更新至 **v4.35.0** · 2026-12-22 · 给调用 Cloud API 的工程师一份可执行的集成手册：怎样提交不重复、怎样等到真正的终点、取消后如何确认、崩溃恢复与预算分别为你保证什么。字段全集见 [API：Sessions](../reference/api-sessions.md)，事件与流式细节见 [API：事件与流式](../reference/api-events-and-streaming.md)。概览见 [README](../README.md)。
+> 手册基线 v4.2.0；增量更新至 **v4.36.0** · 2026-12-22 · 给调用 Cloud API 的工程师一份可执行的集成手册：怎样提交不重复、怎样等到真正的终点、取消后如何确认、崩溃恢复与预算分别为你保证什么。字段全集见 [API：Sessions](../reference/api-sessions.md)，事件与流式细节见 [API：事件与流式](../reference/api-events-and-streaming.md)。概览见 [README](../README.md)。
 
-> **v4.35.0 增量（当前）**：`YANGCLOUD_MAX_STEPS`（默认 12）是一轮模型调用次数上界，既有错误退避重试另计。前 11 次可带工具，**最后一次自动进行无 `tools` 的收尾**；`maxSteps=1` 直接收尾、旧耗尽检查点钳到收尾格。收尾是正常计费调用，非空正文照常持久化并以 `max_turns` 完成（length 优先 `max_tokens`）；trim 后为空则 `session.error` 明示 `empty_final_answer`，经原最多两次退避重试仍空以 `error` 结束。成功 `max_turns` 不再等于“零答案工具耗尽”，但也不保证完整或正确。详见 [ADR-0059](../decisions/0059-bounded-closing-answer.md) 与[收尾架构](../architecture/bounded-closing-answer.md)。
+> **v4.36.0 增量（当前）**：控制台仅把连续工具调用折叠为可展开的执行明细，并自动展开含失败的组；这是已加载事件的展示投影，不改变提交、取消、预算、事件/SSE、恢复、计费或最终答复语义。程序消费者仍读取原始事件，不把展示分组当成新事件。见[活动披露架构](../architecture/activity-disclosure.md)与 [ADR-0060](../decisions/0060-activity-disclosure.md)。
+> **v4.35.0 增量（历史）**：`YANGCLOUD_MAX_STEPS`（默认 12）是一轮模型调用次数上界，既有错误退避重试另计。前 11 次可带工具，**最后一次自动进行无 `tools` 的收尾**；`maxSteps=1` 直接收尾、旧耗尽检查点钳到收尾格。收尾是正常计费调用，非空正文照常持久化并以 `max_turns` 完成（length 优先 `max_tokens`）；trim 后为空则 `session.error` 明示 `empty_final_answer`，经原最多两次退避重试仍空以 `error` 结束。成功 `max_turns` 不再等于“零答案工具耗尽”，但也不保证完整或正确。详见 [ADR-0059](../decisions/0059-bounded-closing-answer.md) 与[收尾架构](../architecture/bounded-closing-answer.md)。
 
 本页使用 `$BASE`、`$API_KEY` 占位。文中结论以本仓库 v4.2.0 源码为准；模型与沙箱产生的费用发生在真实工作区，请先在测试工作区运行。
 

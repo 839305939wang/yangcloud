@@ -1,12 +1,18 @@
 # 开发时间线与版本演进
 
-> 2026-12-22 · v4.35.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-22 · v4.36.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
 **一晚从 0 到 v2.2.0 不等于所有都一次写对。** 下表/叙述记录真实提交次序、每版目标、发现的问题与取舍；被修正的旧数字留在对应历史档案，不重写旧截图。下面的提交可由 `git log --oneline --decorate --stat` 核对；工作树提交是权威，文档中快照数值不代替 git。
 
-## v4.35.0 步数上限前的无工具收尾（当前，提交见 `git log -1`）
+## v4.36.0 会话执行明细按需披露（当前，提交见 `git log -1`）
+
+**修正默认信息层级。** 用户对真实浏览器会话的质疑直指工具调用逐条铺开、答复被挤到后面：v4.36.0 只改前端展示，把连续 `agent.tool_use` 投影为一条执行摘要，正常默认折叠，点“执行明细”或键盘 Enter/Space 展开原始工具卡/参数/结果/错误；失败自动展开并显示失败数，不删任何证据。`groupSessionActivity` / `summarizeActivity` 是只读纯函数，九类边界切组，未知工具仍有分类，完成/失败数不等于任务完成率；不改 API、SSE、Runtime、数据库、表、ENV、预算、模型调用或带入新依赖。
+
+自动新增 `tests/activity-model.test.ts` 6 项、合计按上版 282 口径为 **288 项**、**167 模块/167 节点/0 环/0 违规**、Vite1932；真实 Chrome159.0.8154.110 两视口只读重投影 5 次走查 30/30 通过、无新模型 credits，真实 axe 发现展开 `.tool-pre` 滚动区不可聚焦后修复复测；5 态 violations 空但仍有 32/25/13/10/7 个 color-contrast incomplete（未清、不当通过）。归档 5 PNG + 1 脱敏 JSON，见 [ADR-0060](../decisions/0060-activity-disclosure.md)、[活动披露架构](../architecture/activity-disclosure.md)与[验收报告](../verification/acceptance-report.md)。
+
+## v4.35.0 步数上限前的无工具收尾（历史，提交见 `git log -1`）
 
 **从一次真实失败开始修，而不是把线上会话当噪声。** 用户指出的赛程分析会话在两轮中做了 24 次模型请求、29 次 Bash 调用，却没有任何助手正文，记账 4.46 credits：最后一格探索后直接返回 `max_turns`，没有综合答复；第二轮问提示含义也没得到解释。v4.35.0 保留硬步数上限，默认 12 格改为 11 次工具探索 + **1 次不带 `tools` 的模型收尾**，`maxSteps=1` 直接收尾、旧耗尽检查点钳到收尾格。收尾非空正文照常记账、持久化并在 `max_turns` 或 `max_tokens` 前送达；空正文有界重试两次后以 `error/empty_final_answer` 明示失败，不空白冒充成功。界面改为“模型调用步数已达上限 · 可发送‘继续’开启新一轮”。不改表/路由/ENV，不自动续跑，不保证模型答案正确。
 

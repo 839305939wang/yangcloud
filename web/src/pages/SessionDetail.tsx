@@ -44,7 +44,7 @@ function SessionDetailSession({ id, starterPrompt }: { id: string; starterPrompt
       <div className="session-layout">
         <section className="session-main card">
 
-          <SessionChatToolbar busy={busy} status={session.status} eventCount={c.events.length} hasMore={c.hasMore} />
+          <SessionChatToolbar busy={busy} status={session.status} hasMore={c.hasMore} />
           <TodoCompact plan={c.todoPlan} />
           <ChatTimeline session={session} events={c.events} streamEntries={c.streamEntries} toolResults={c.toolResults} busy={busy} cannotSend={cannotSend} sending={c.sending} hasMore={c.hasMore} loadingOlder={c.loadingOlder} typing={c.typing} onLoadOlder={c.loadOlder} onSuggestion={c.submit} scrollRef={c.scrollRef} onScroll={c.onScroll} />
           <ChatComposer session={session} busy={busy} cannotSend={cannotSend} input={c.input} setInput={c.setInput} draftStatus={c.draftStatus} draftRestored={c.draftRestored} sending={c.sending} stopping={c.stopping} actionError={c.actionError} onSend={() => void c.submit()} onStop={() => void c.stopTurn()} pendingImages={c.pendingImages} uploadingImages={c.uploadingImages} onAddImages={c.uploadImages} onRemoveImage={c.removeImage} onRetryImage={c.retryImage} />

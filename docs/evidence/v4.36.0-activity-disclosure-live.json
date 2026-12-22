@@ -1,0 +1,2597 @@
+{
+  "version": "v4.36.0",
+  "recordedAt": "2026-12-22T03:13:35.216Z",
+  "application": {
+    "base_url": "http://127.0.0.1:4310",
+    "health_version": "v4.36.0",
+    "production": true
+  },
+  "browser": "Google Chrome 159.0.8154.110 headless CDP",
+  "scope": "Final post-upgrade real Chrome QA against the local production v4.36.0 service. Read-only projection over existing owned QA sessions; no new model call and no provider usage. Existing sessions: sess_752c916e3da070ee84f4b506 (five completed tool batches across four activity groups) and sess_37417a046da5dc7a22e777ee (nine calls, three real is_error).",
+  "totals": {
+    "runs": 5,
+    "checks": 30,
+    "passed": 30,
+    "requests": 0,
+    "modelCredits": 0,
+    "axe_states": 5,
+    "axe_violations": 0
+  },
+  "axe_states": [
+    {
+      "label": "collapsed-release-desktop",
+      "run": "release-desktop",
+      "violations": 0,
+      "passes": 44,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 32
+        }
+      ]
+    },
+    {
+      "label": "expanded-release-desktop-expanded",
+      "run": "release-desktop-expanded",
+      "violations": 0,
+      "passes": 44,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 25
+        }
+      ]
+    },
+    {
+      "label": "collapsed-release-mobile",
+      "run": "release-mobile",
+      "violations": 0,
+      "passes": 42,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 13
+        }
+      ]
+    },
+    {
+      "label": "expanded-release-mobile-expanded",
+      "run": "release-mobile-expanded",
+      "violations": 0,
+      "passes": 42,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 10
+        }
+      ]
+    },
+    {
+      "label": "error-release-failed-run",
+      "run": "release-failed-run",
+      "violations": 0,
+      "passes": 46,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 7
+        }
+      ]
+    }
+  ],
+  "axe_note": "violations=0 is not a WCAG pass. Every state retains one serious color-contrast incomplete result because automated contrast could not be determined; node counts are exact final analyzer counts and are not marked passed.",
+  "screenshots": [
+    {
+      "file": "v4.36.0-activity-disclosure-1440-collapsed.png",
+      "source": "v436-activity-release-desktop-collapsed.png",
+      "description": "1440×900 完成态折叠：原始调用仅在执行明细中",
+      "bytes": 294228,
+      "sha256": "c76106e884c41001d9b6eaa38794b40d2e38f57638eef87f62afc7f4921599f0"
+    },
+    {
+      "file": "v4.36.0-activity-disclosure-1440-expanded.png",
+      "source": "v436-activity-release-desktop-expanded-expanded.png",
+      "description": "1440×900 展开一组：显示原始工具卡，其余摘要保留",
+      "bytes": 286229,
+      "sha256": "aa991bc9a39299d57758d6a90342a1792177be35d68555f268a65b198199cf8e"
+    },
+    {
+      "file": "v4.36.0-activity-disclosure-390-expanded.png",
+      "source": "v436-activity-release-mobile-expanded-expanded.png",
+      "description": "390×844 展开一组：窄屏换行与原始工具卡",
+      "bytes": 93015,
+      "sha256": "1921024b36b3e5e55e9510ffb52f43fda5e62e8474396f09b9f0d1f7bfa1e858"
+    },
+    {
+      "file": "v4.36.0-activity-disclosure-390-final.png",
+      "source": "v436-activity-release-mobile-collapsed.png",
+      "description": "390×844 最终答复/完成分隔：折叠态答复主位",
+      "bytes": 81167,
+      "sha256": "3d72bd811b3a9c805854118616d37985230dbe1c5af224ed8e152f91300b1386"
+    },
+    {
+      "file": "v4.36.0-activity-disclosure-1440-failed.png",
+      "source": "v436-activity-release-failed-run-top.png",
+      "description": "1440×900 真实失败会话：注意组自动展开，3/9 出错",
+      "bytes": 242742,
+      "sha256": "90e248ddfdce1c55f46c9787c3ba4e9519efb1fe10fd30254da4548348d9cbdc"
+    }
+  ],
+  "runs": [
+    {
+      "version": "v4.36.0",
+      "recordedAt": "2026-12-22T03:08:23.202Z",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "sessionId": "sess_752c916e3da070ee84f4b506",
+      "tag": "release-desktop",
+      "checks": [
+        {
+          "name": "all four completed activity groups are concise single-row disclosures",
+          "pass": true
+        },
+        {
+          "name": "groups retain category counts and all raw calls behind the disclosure",
+          "pass": true
+        },
+        {
+          "name": "answers stay visible, internal event-count chatter is removed, and no outer overflow appears",
+          "pass": true
+        },
+        {
+          "name": "a real mouse click opens only the chosen activity and reveals its raw tool cards",
+          "pass": true
+        },
+        {
+          "name": "a second click closes the activity and removes raw details from view",
+          "pass": true
+        },
+        {
+          "name": "Enter on the focused summary opens the disclosure",
+          "pass": true
+        },
+        {
+          "name": "Space on the focused summary closes it again",
+          "pass": true
+        }
+      ],
+      "axe": {
+        "collapsed-release-desktop": {
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 32,
+              "samples": [
+                {
+                  "target": [
+                    ".workspace-avatar"
+                  ],
+                  "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+                },
+                {
+                  "target": [
+                    ".crumb:nth-child(1)"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+                }
+              ]
+            }
+          ],
+          "passes": 44
+        }
+      },
+      "shots": [
+        {
+          "file": "v436-activity-release-desktop-top.png",
+          "bytes": 301546
+        },
+        {
+          "file": "v436-activity-release-desktop-collapsed.png",
+          "bytes": 294228
+        },
+        {
+          "file": "v436-activity-release-desktop-expanded.png",
+          "bytes": 286231
+        }
+      ],
+      "errors": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "responses": []
+      },
+      "initial": {
+        "title": "QA v4.34.0｜TodoWrite 实时进度留档 · YangCloud",
+        "groups": [
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Bash"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          },
+          {
+            "open": false,
+            "headline": "已完成 4 项处理",
+            "breakdown": "查看文件 1 · 修改文件 1 · 运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 4,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Write",
+              "Read",
+              "Bash"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          },
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "查找内容 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Grep"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          },
+          {
+            "open": false,
+            "headline": "已完成 1 项处理",
+            "breakdown": "更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 1,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          }
+        ],
+        "visibleToolCards": 0,
+        "visibleToolNames": [],
+        "topLevelTools": 0,
+        "topLevelActivities": 4,
+        "agentMessages": [
+          "我先创建任务清单，并立即开始第一项。",
+          "/workspace 是指向 /data 的符号链接，目录内容数量为 0，因此确认为空。接下来进入第二项。",
+          "已读回文件确认：三行分别为 alpha、beta、gamma，每行以换行结尾，共 3 行。接下来进入第三项。",
+          "Grep 匹配到 3 行，并列出具体行：alpha、beta、gamma。三项任务全部完成，现在更新清单。",
+          "三项全部完成，清单已更新为 3/3 completed。\n\n/workspace 是否为空：/workspace 是指向 /data 的符号链接（/workspace -> /data）。我在写入前用 ls -A /workspace | wc -l 统计，结果为 0，说明 ls -A 在该目录下列出的条目数为 0；因此写入前该目录为空。\n新建并确认：已创建 /workspac"
+        ],
+        "agentMessageCount": 5,
+        "hasEventCountText": false,
+        "welcome": "",
+        "timelineScroll": {
+          "top": 0,
+          "height": 1093,
+          "client": 1093
+        },
+        "overflowX": 0,
+        "docWidth": 1440,
+        "innerWidth": 1440
+      },
+      "opened": {
+        "title": "QA v4.34.0｜TodoWrite 实时进度留档 · YangCloud",
+        "groups": [
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Bash"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          },
+          {
+            "open": true,
+            "headline": "已完成 4 项处理",
+            "breakdown": "查看文件 1 · 修改文件 1 · 运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 4,
+            "visibleToolCards": 4,
+            "toolNames": [
+              "TodoWrite",
+              "Write",
+              "Read",
+              "Bash"
+            ],
+            "summaryHeight": 57,
+            "summaryWidth": 740
+          },
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "查找内容 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Grep"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          },
+          {
+            "open": false,
+            "headline": "已完成 1 项处理",
+            "breakdown": "更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 1,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          }
+        ],
+        "visibleToolCards": 4,
+        "visibleToolNames": [
+          "TodoWrite",
+          "Write",
+          "Read",
+          "Bash"
+        ],
+        "topLevelTools": 0,
+        "topLevelActivities": 4,
+        "agentMessages": [
+          "我先创建任务清单，并立即开始第一项。",
+          "/workspace 是指向 /data 的符号链接，目录内容数量为 0，因此确认为空。接下来进入第二项。",
+          "已读回文件确认：三行分别为 alpha、beta、gamma，每行以换行结尾，共 3 行。接下来进入第三项。",
+          "Grep 匹配到 3 行，并列出具体行：alpha、beta、gamma。三项任务全部完成，现在更新清单。",
+          "三项全部完成，清单已更新为 3/3 completed。\n\n/workspace 是否为空：/workspace 是指向 /data 的符号链接（/workspace -> /data）。我在写入前用 ls -A /workspace | wc -l 统计，结果为 0，说明 ls -A 在该目录下列出的条目数为 0；因此写入前该目录为空。\n新建并确认：已创建 /workspac"
+        ],
+        "agentMessageCount": 5,
+        "hasEventCountText": false,
+        "welcome": "",
+        "timelineScroll": {
+          "top": 0,
+          "height": 1346,
+          "client": 1346
+        },
+        "overflowX": 0,
+        "docWidth": 1440,
+        "innerWidth": 1440
+      },
+      "reclosed": {
+        "title": "QA v4.34.0｜TodoWrite 实时进度留档 · YangCloud",
+        "groups": [
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Bash"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          },
+          {
+            "open": false,
+            "headline": "已完成 4 项处理",
+            "breakdown": "查看文件 1 · 修改文件 1 · 运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 4,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Write",
+              "Read",
+              "Bash"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          },
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "查找内容 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Grep"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          },
+          {
+            "open": false,
+            "headline": "已完成 1 项处理",
+            "breakdown": "更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 1,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          }
+        ],
+        "visibleToolCards": 0,
+        "visibleToolNames": [],
+        "topLevelTools": 0,
+        "topLevelActivities": 4,
+        "agentMessages": [
+          "我先创建任务清单，并立即开始第一项。",
+          "/workspace 是指向 /data 的符号链接，目录内容数量为 0，因此确认为空。接下来进入第二项。",
+          "已读回文件确认：三行分别为 alpha、beta、gamma，每行以换行结尾，共 3 行。接下来进入第三项。",
+          "Grep 匹配到 3 行，并列出具体行：alpha、beta、gamma。三项任务全部完成，现在更新清单。",
+          "三项全部完成，清单已更新为 3/3 completed。\n\n/workspace 是否为空：/workspace 是指向 /data 的符号链接（/workspace -> /data）。我在写入前用 ls -A /workspace | wc -l 统计，结果为 0，说明 ls -A 在该目录下列出的条目数为 0；因此写入前该目录为空。\n新建并确认：已创建 /workspac"
+        ],
+        "agentMessageCount": 5,
+        "hasEventCountText": false,
+        "welcome": "",
+        "timelineScroll": {
+          "top": 0,
+          "height": 1093,
+          "client": 1093
+        },
+        "overflowX": 0,
+        "docWidth": 1440,
+        "innerWidth": 1440
+      },
+      "keyOpened": {
+        "title": "QA v4.34.0｜TodoWrite 实时进度留档 · YangCloud",
+        "groups": [
+          {
+            "open": true,
+            "headline": "已完成 2 项处理",
+            "breakdown": "运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 2,
+            "toolNames": [
+              "TodoWrite",
+              "Bash"
+            ],
+            "summaryHeight": 57,
+            "summaryWidth": 740
+          },
+          {
+            "open": false,
+            "headline": "已完成 4 项处理",
+            "breakdown": "查看文件 1 · 修改文件 1 · 运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 4,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Write",
+              "Read",
+              "Bash"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          },
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "查找内容 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Grep"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          },
+          {
+            "open": false,
+            "headline": "已完成 1 项处理",
+            "breakdown": "更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 1,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          }
+        ],
+        "visibleToolCards": 2,
+        "visibleToolNames": [
+          "TodoWrite",
+          "Bash"
+        ],
+        "topLevelTools": 0,
+        "topLevelActivities": 4,
+        "agentMessages": [
+          "我先创建任务清单，并立即开始第一项。",
+          "/workspace 是指向 /data 的符号链接，目录内容数量为 0，因此确认为空。接下来进入第二项。",
+          "已读回文件确认：三行分别为 alpha、beta、gamma，每行以换行结尾，共 3 行。接下来进入第三项。",
+          "Grep 匹配到 3 行，并列出具体行：alpha、beta、gamma。三项任务全部完成，现在更新清单。",
+          "三项全部完成，清单已更新为 3/3 completed。\n\n/workspace 是否为空：/workspace 是指向 /data 的符号链接（/workspace -> /data）。我在写入前用 ls -A /workspace | wc -l 统计，结果为 0，说明 ls -A 在该目录下列出的条目数为 0；因此写入前该目录为空。\n新建并确认：已创建 /workspac"
+        ],
+        "agentMessageCount": 5,
+        "hasEventCountText": false,
+        "welcome": "",
+        "timelineScroll": {
+          "top": 0,
+          "height": 1240,
+          "client": 1240
+        },
+        "overflowX": 0,
+        "docWidth": 1440,
+        "innerWidth": 1440
+      },
+      "keyClosed": {
+        "title": "QA v4.34.0｜TodoWrite 实时进度留档 · YangCloud",
+        "groups": [
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Bash"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          },
+          {
+            "open": false,
+            "headline": "已完成 4 项处理",
+            "breakdown": "查看文件 1 · 修改文件 1 · 运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 4,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Write",
+              "Read",
+              "Bash"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          },
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "查找内容 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Grep"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          },
+          {
+            "open": false,
+            "headline": "已完成 1 项处理",
+            "breakdown": "更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 1,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          }
+        ],
+        "visibleToolCards": 0,
+        "visibleToolNames": [],
+        "topLevelTools": 0,
+        "topLevelActivities": 4,
+        "agentMessages": [
+          "我先创建任务清单，并立即开始第一项。",
+          "/workspace 是指向 /data 的符号链接，目录内容数量为 0，因此确认为空。接下来进入第二项。",
+          "已读回文件确认：三行分别为 alpha、beta、gamma，每行以换行结尾，共 3 行。接下来进入第三项。",
+          "Grep 匹配到 3 行，并列出具体行：alpha、beta、gamma。三项任务全部完成，现在更新清单。",
+          "三项全部完成，清单已更新为 3/3 completed。\n\n/workspace 是否为空：/workspace 是指向 /data 的符号链接（/workspace -> /data）。我在写入前用 ls -A /workspace | wc -l 统计，结果为 0，说明 ls -A 在该目录下列出的条目数为 0；因此写入前该目录为空。\n新建并确认：已创建 /workspac"
+        ],
+        "agentMessageCount": 5,
+        "hasEventCountText": false,
+        "welcome": "",
+        "timelineScroll": {
+          "top": 0,
+          "height": 1093,
+          "client": 1093
+        },
+        "overflowX": 0,
+        "docWidth": 1440,
+        "innerWidth": 1440
+      },
+      "ok": true,
+      "endedAt": "2026-12-22T03:08:27.351Z"
+    },
+    {
+      "version": "v4.36.0",
+      "recordedAt": "2026-12-22T03:08:45.449Z",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "sessionId": "sess_752c916e3da070ee84f4b506",
+      "tag": "release-desktop-expanded",
+      "checks": [
+        {
+          "name": "all four completed activity groups are concise single-row disclosures",
+          "pass": true
+        },
+        {
+          "name": "groups retain category counts and all raw calls behind the disclosure",
+          "pass": true
+        },
+        {
+          "name": "answers stay visible, internal event-count chatter is removed, and no outer overflow appears",
+          "pass": true
+        },
+        {
+          "name": "a real mouse click opens only the chosen activity and reveals its raw tool cards",
+          "pass": true
+        },
+        {
+          "name": "a second click closes the activity and removes raw details from view",
+          "pass": true
+        },
+        {
+          "name": "Enter on the focused summary opens the disclosure",
+          "pass": true
+        },
+        {
+          "name": "Space on the focused summary closes it again",
+          "pass": true
+        }
+      ],
+      "axe": {
+        "expanded-release-desktop-expanded": {
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 25,
+              "samples": [
+                {
+                  "target": [
+                    ".workspace-avatar"
+                  ],
+                  "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+                },
+                {
+                  "target": [
+                    ".crumb:nth-child(1)"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+                }
+              ]
+            }
+          ],
+          "passes": 44
+        }
+      },
+      "shots": [
+        {
+          "file": "v436-activity-release-desktop-expanded-top.png",
+          "bytes": 301546
+        },
+        {
+          "file": "v436-activity-release-desktop-expanded-collapsed.png",
+          "bytes": 294212
+        },
+        {
+          "file": "v436-activity-release-desktop-expanded-expanded.png",
+          "bytes": 286229
+        },
+        {
+          "file": "v436-activity-release-desktop-expanded-final-expanded.png",
+          "bytes": 286229
+        }
+      ],
+      "errors": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "responses": []
+      },
+      "initial": {
+        "title": "QA v4.34.0｜TodoWrite 实时进度留档 · YangCloud",
+        "groups": [
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Bash"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          },
+          {
+            "open": false,
+            "headline": "已完成 4 项处理",
+            "breakdown": "查看文件 1 · 修改文件 1 · 运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 4,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Write",
+              "Read",
+              "Bash"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          },
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "查找内容 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Grep"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          },
+          {
+            "open": false,
+            "headline": "已完成 1 项处理",
+            "breakdown": "更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 1,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          }
+        ],
+        "visibleToolCards": 0,
+        "visibleToolNames": [],
+        "topLevelTools": 0,
+        "topLevelActivities": 4,
+        "agentMessages": [
+          "我先创建任务清单，并立即开始第一项。",
+          "/workspace 是指向 /data 的符号链接，目录内容数量为 0，因此确认为空。接下来进入第二项。",
+          "已读回文件确认：三行分别为 alpha、beta、gamma，每行以换行结尾，共 3 行。接下来进入第三项。",
+          "Grep 匹配到 3 行，并列出具体行：alpha、beta、gamma。三项任务全部完成，现在更新清单。",
+          "三项全部完成，清单已更新为 3/3 completed。\n\n/workspace 是否为空：/workspace 是指向 /data 的符号链接（/workspace -> /data）。我在写入前用 ls -A /workspace | wc -l 统计，结果为 0，说明 ls -A 在该目录下列出的条目数为 0；因此写入前该目录为空。\n新建并确认：已创建 /workspac"
+        ],
+        "agentMessageCount": 5,
+        "hasEventCountText": false,
+        "welcome": "",
+        "timelineScroll": {
+          "top": 0,
+          "height": 1093,
+          "client": 1093
+        },
+        "overflowX": 0,
+        "docWidth": 1440,
+        "innerWidth": 1440
+      },
+      "opened": {
+        "title": "QA v4.34.0｜TodoWrite 实时进度留档 · YangCloud",
+        "groups": [
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Bash"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          },
+          {
+            "open": true,
+            "headline": "已完成 4 项处理",
+            "breakdown": "查看文件 1 · 修改文件 1 · 运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 4,
+            "visibleToolCards": 4,
+            "toolNames": [
+              "TodoWrite",
+              "Write",
+              "Read",
+              "Bash"
+            ],
+            "summaryHeight": 57,
+            "summaryWidth": 740
+          },
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "查找内容 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Grep"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          },
+          {
+            "open": false,
+            "headline": "已完成 1 项处理",
+            "breakdown": "更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 1,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          }
+        ],
+        "visibleToolCards": 4,
+        "visibleToolNames": [
+          "TodoWrite",
+          "Write",
+          "Read",
+          "Bash"
+        ],
+        "topLevelTools": 0,
+        "topLevelActivities": 4,
+        "agentMessages": [
+          "我先创建任务清单，并立即开始第一项。",
+          "/workspace 是指向 /data 的符号链接，目录内容数量为 0，因此确认为空。接下来进入第二项。",
+          "已读回文件确认：三行分别为 alpha、beta、gamma，每行以换行结尾，共 3 行。接下来进入第三项。",
+          "Grep 匹配到 3 行，并列出具体行：alpha、beta、gamma。三项任务全部完成，现在更新清单。",
+          "三项全部完成，清单已更新为 3/3 completed。\n\n/workspace 是否为空：/workspace 是指向 /data 的符号链接（/workspace -> /data）。我在写入前用 ls -A /workspace | wc -l 统计，结果为 0，说明 ls -A 在该目录下列出的条目数为 0；因此写入前该目录为空。\n新建并确认：已创建 /workspac"
+        ],
+        "agentMessageCount": 5,
+        "hasEventCountText": false,
+        "welcome": "",
+        "timelineScroll": {
+          "top": 0,
+          "height": 1346,
+          "client": 1346
+        },
+        "overflowX": 0,
+        "docWidth": 1440,
+        "innerWidth": 1440
+      },
+      "reclosed": {
+        "title": "QA v4.34.0｜TodoWrite 实时进度留档 · YangCloud",
+        "groups": [
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Bash"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          },
+          {
+            "open": false,
+            "headline": "已完成 4 项处理",
+            "breakdown": "查看文件 1 · 修改文件 1 · 运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 4,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Write",
+              "Read",
+              "Bash"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          },
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "查找内容 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Grep"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          },
+          {
+            "open": false,
+            "headline": "已完成 1 项处理",
+            "breakdown": "更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 1,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          }
+        ],
+        "visibleToolCards": 0,
+        "visibleToolNames": [],
+        "topLevelTools": 0,
+        "topLevelActivities": 4,
+        "agentMessages": [
+          "我先创建任务清单，并立即开始第一项。",
+          "/workspace 是指向 /data 的符号链接，目录内容数量为 0，因此确认为空。接下来进入第二项。",
+          "已读回文件确认：三行分别为 alpha、beta、gamma，每行以换行结尾，共 3 行。接下来进入第三项。",
+          "Grep 匹配到 3 行，并列出具体行：alpha、beta、gamma。三项任务全部完成，现在更新清单。",
+          "三项全部完成，清单已更新为 3/3 completed。\n\n/workspace 是否为空：/workspace 是指向 /data 的符号链接（/workspace -> /data）。我在写入前用 ls -A /workspace | wc -l 统计，结果为 0，说明 ls -A 在该目录下列出的条目数为 0；因此写入前该目录为空。\n新建并确认：已创建 /workspac"
+        ],
+        "agentMessageCount": 5,
+        "hasEventCountText": false,
+        "welcome": "",
+        "timelineScroll": {
+          "top": 0,
+          "height": 1093,
+          "client": 1093
+        },
+        "overflowX": 0,
+        "docWidth": 1440,
+        "innerWidth": 1440
+      },
+      "keyOpened": {
+        "title": "QA v4.34.0｜TodoWrite 实时进度留档 · YangCloud",
+        "groups": [
+          {
+            "open": true,
+            "headline": "已完成 2 项处理",
+            "breakdown": "运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 2,
+            "toolNames": [
+              "TodoWrite",
+              "Bash"
+            ],
+            "summaryHeight": 57,
+            "summaryWidth": 740
+          },
+          {
+            "open": false,
+            "headline": "已完成 4 项处理",
+            "breakdown": "查看文件 1 · 修改文件 1 · 运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 4,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Write",
+              "Read",
+              "Bash"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          },
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "查找内容 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Grep"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          },
+          {
+            "open": false,
+            "headline": "已完成 1 项处理",
+            "breakdown": "更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 1,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          }
+        ],
+        "visibleToolCards": 2,
+        "visibleToolNames": [
+          "TodoWrite",
+          "Bash"
+        ],
+        "topLevelTools": 0,
+        "topLevelActivities": 4,
+        "agentMessages": [
+          "我先创建任务清单，并立即开始第一项。",
+          "/workspace 是指向 /data 的符号链接，目录内容数量为 0，因此确认为空。接下来进入第二项。",
+          "已读回文件确认：三行分别为 alpha、beta、gamma，每行以换行结尾，共 3 行。接下来进入第三项。",
+          "Grep 匹配到 3 行，并列出具体行：alpha、beta、gamma。三项任务全部完成，现在更新清单。",
+          "三项全部完成，清单已更新为 3/3 completed。\n\n/workspace 是否为空：/workspace 是指向 /data 的符号链接（/workspace -> /data）。我在写入前用 ls -A /workspace | wc -l 统计，结果为 0，说明 ls -A 在该目录下列出的条目数为 0；因此写入前该目录为空。\n新建并确认：已创建 /workspac"
+        ],
+        "agentMessageCount": 5,
+        "hasEventCountText": false,
+        "welcome": "",
+        "timelineScroll": {
+          "top": 0,
+          "height": 1240,
+          "client": 1240
+        },
+        "overflowX": 0,
+        "docWidth": 1440,
+        "innerWidth": 1440
+      },
+      "keyClosed": {
+        "title": "QA v4.34.0｜TodoWrite 实时进度留档 · YangCloud",
+        "groups": [
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Bash"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          },
+          {
+            "open": false,
+            "headline": "已完成 4 项处理",
+            "breakdown": "查看文件 1 · 修改文件 1 · 运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 4,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Write",
+              "Read",
+              "Bash"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          },
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "查找内容 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Grep"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          },
+          {
+            "open": false,
+            "headline": "已完成 1 项处理",
+            "breakdown": "更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 1,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          }
+        ],
+        "visibleToolCards": 0,
+        "visibleToolNames": [],
+        "topLevelTools": 0,
+        "topLevelActivities": 4,
+        "agentMessages": [
+          "我先创建任务清单，并立即开始第一项。",
+          "/workspace 是指向 /data 的符号链接，目录内容数量为 0，因此确认为空。接下来进入第二项。",
+          "已读回文件确认：三行分别为 alpha、beta、gamma，每行以换行结尾，共 3 行。接下来进入第三项。",
+          "Grep 匹配到 3 行，并列出具体行：alpha、beta、gamma。三项任务全部完成，现在更新清单。",
+          "三项全部完成，清单已更新为 3/3 completed。\n\n/workspace 是否为空：/workspace 是指向 /data 的符号链接（/workspace -> /data）。我在写入前用 ls -A /workspace | wc -l 统计，结果为 0，说明 ls -A 在该目录下列出的条目数为 0；因此写入前该目录为空。\n新建并确认：已创建 /workspac"
+        ],
+        "agentMessageCount": 5,
+        "hasEventCountText": false,
+        "welcome": "",
+        "timelineScroll": {
+          "top": 0,
+          "height": 1093,
+          "client": 1093
+        },
+        "overflowX": 0,
+        "docWidth": 1440,
+        "innerWidth": 1440
+      },
+      "finalExpanded": {
+        "title": "QA v4.34.0｜TodoWrite 实时进度留档 · YangCloud",
+        "groups": [
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Bash"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          },
+          {
+            "open": true,
+            "headline": "已完成 4 项处理",
+            "breakdown": "查看文件 1 · 修改文件 1 · 运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 4,
+            "visibleToolCards": 4,
+            "toolNames": [
+              "TodoWrite",
+              "Write",
+              "Read",
+              "Bash"
+            ],
+            "summaryHeight": 57,
+            "summaryWidth": 740
+          },
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "查找内容 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Grep"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          },
+          {
+            "open": false,
+            "headline": "已完成 1 项处理",
+            "breakdown": "更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 1,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite"
+            ],
+            "summaryHeight": 56,
+            "summaryWidth": 740
+          }
+        ],
+        "visibleToolCards": 4,
+        "visibleToolNames": [
+          "TodoWrite",
+          "Write",
+          "Read",
+          "Bash"
+        ],
+        "topLevelTools": 0,
+        "topLevelActivities": 4,
+        "agentMessages": [
+          "我先创建任务清单，并立即开始第一项。",
+          "/workspace 是指向 /data 的符号链接，目录内容数量为 0，因此确认为空。接下来进入第二项。",
+          "已读回文件确认：三行分别为 alpha、beta、gamma，每行以换行结尾，共 3 行。接下来进入第三项。",
+          "Grep 匹配到 3 行，并列出具体行：alpha、beta、gamma。三项任务全部完成，现在更新清单。",
+          "三项全部完成，清单已更新为 3/3 completed。\n\n/workspace 是否为空：/workspace 是指向 /data 的符号链接（/workspace -> /data）。我在写入前用 ls -A /workspace | wc -l 统计，结果为 0，说明 ls -A 在该目录下列出的条目数为 0；因此写入前该目录为空。\n新建并确认：已创建 /workspac"
+        ],
+        "agentMessageCount": 5,
+        "hasEventCountText": false,
+        "welcome": "",
+        "timelineScroll": {
+          "top": 0,
+          "height": 1346,
+          "client": 1346
+        },
+        "overflowX": 0,
+        "docWidth": 1440,
+        "innerWidth": 1440
+      },
+      "ok": true,
+      "endedAt": "2026-12-22T03:08:55.014Z"
+    },
+    {
+      "version": "v4.36.0",
+      "recordedAt": "2026-12-22T03:08:55.592Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sessionId": "sess_752c916e3da070ee84f4b506",
+      "tag": "release-mobile",
+      "checks": [
+        {
+          "name": "all four completed activity groups are concise single-row disclosures",
+          "pass": true
+        },
+        {
+          "name": "groups retain category counts and all raw calls behind the disclosure",
+          "pass": true
+        },
+        {
+          "name": "answers stay visible, internal event-count chatter is removed, and no outer overflow appears",
+          "pass": true
+        },
+        {
+          "name": "a real mouse click opens only the chosen activity and reveals its raw tool cards",
+          "pass": true
+        },
+        {
+          "name": "a second click closes the activity and removes raw details from view",
+          "pass": true
+        },
+        {
+          "name": "Enter on the focused summary opens the disclosure",
+          "pass": true
+        },
+        {
+          "name": "Space on the focused summary closes it again",
+          "pass": true
+        }
+      ],
+      "axe": {
+        "collapsed-release-mobile": {
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 13,
+              "samples": [
+                {
+                  "target": [
+                    ".crumb:nth-child(1)"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+                },
+                {
+                  "target": [
+                    ".activity-group:nth-child(3) > .activity-summary > .activity-copy > .activity-headline"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+                }
+              ]
+            }
+          ],
+          "passes": 42
+        }
+      },
+      "shots": [
+        {
+          "file": "v436-activity-release-mobile-top.png",
+          "bytes": 94245
+        },
+        {
+          "file": "v436-activity-release-mobile-collapsed.png",
+          "bytes": 81167
+        },
+        {
+          "file": "v436-activity-release-mobile-expanded.png",
+          "bytes": 93015
+        }
+      ],
+      "errors": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "responses": []
+      },
+      "initial": {
+        "title": "QA v4.34.0｜TodoWrite 实时进度留档 · YangCloud",
+        "groups": [
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Bash"
+            ],
+            "summaryHeight": 52,
+            "summaryWidth": 306
+          },
+          {
+            "open": false,
+            "headline": "已完成 4 项处理",
+            "breakdown": "查看文件 1 · 修改文件 1 · 运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 4,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Write",
+              "Read",
+              "Bash"
+            ],
+            "summaryHeight": 68,
+            "summaryWidth": 306
+          },
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "查找内容 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Grep"
+            ],
+            "summaryHeight": 52,
+            "summaryWidth": 306
+          },
+          {
+            "open": false,
+            "headline": "已完成 1 项处理",
+            "breakdown": "更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 1,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite"
+            ],
+            "summaryHeight": 52,
+            "summaryWidth": 306
+          }
+        ],
+        "visibleToolCards": 0,
+        "visibleToolNames": [],
+        "topLevelTools": 0,
+        "topLevelActivities": 4,
+        "agentMessages": [
+          "我先创建任务清单，并立即开始第一项。",
+          "/workspace 是指向 /data 的符号链接，目录内容数量为 0，因此确认为空。接下来进入第二项。",
+          "已读回文件确认：三行分别为 alpha、beta、gamma，每行以换行结尾，共 3 行。接下来进入第三项。",
+          "Grep 匹配到 3 行，并列出具体行：alpha、beta、gamma。三项任务全部完成，现在更新清单。",
+          "三项全部完成，清单已更新为 3/3 completed。\n\n/workspace 是否为空：/workspace 是指向 /data 的符号链接（/workspace -> /data）。我在写入前用 ls -A /workspace | wc -l 统计，结果为 0，说明 ls -A 在该目录下列出的条目数为 0；因此写入前该目录为空。\n新建并确认：已创建 /workspac"
+        ],
+        "agentMessageCount": 5,
+        "hasEventCountText": false,
+        "welcome": "",
+        "timelineScroll": {
+          "top": 0,
+          "height": 1604,
+          "client": 1604
+        },
+        "overflowX": 0,
+        "docWidth": 390,
+        "innerWidth": 390
+      },
+      "opened": {
+        "title": "QA v4.34.0｜TodoWrite 实时进度留档 · YangCloud",
+        "groups": [
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Bash"
+            ],
+            "summaryHeight": 52,
+            "summaryWidth": 306
+          },
+          {
+            "open": true,
+            "headline": "已完成 4 项处理",
+            "breakdown": "查看文件 1 · 修改文件 1 · 运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 4,
+            "visibleToolCards": 4,
+            "toolNames": [
+              "TodoWrite",
+              "Write",
+              "Read",
+              "Bash"
+            ],
+            "summaryHeight": 69,
+            "summaryWidth": 306
+          },
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "查找内容 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Grep"
+            ],
+            "summaryHeight": 52,
+            "summaryWidth": 306
+          },
+          {
+            "open": false,
+            "headline": "已完成 1 项处理",
+            "breakdown": "更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 1,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite"
+            ],
+            "summaryHeight": 52,
+            "summaryWidth": 306
+          }
+        ],
+        "visibleToolCards": 4,
+        "visibleToolNames": [
+          "TodoWrite",
+          "Write",
+          "Read",
+          "Bash"
+        ],
+        "topLevelTools": 0,
+        "topLevelActivities": 4,
+        "agentMessages": [
+          "我先创建任务清单，并立即开始第一项。",
+          "/workspace 是指向 /data 的符号链接，目录内容数量为 0，因此确认为空。接下来进入第二项。",
+          "已读回文件确认：三行分别为 alpha、beta、gamma，每行以换行结尾，共 3 行。接下来进入第三项。",
+          "Grep 匹配到 3 行，并列出具体行：alpha、beta、gamma。三项任务全部完成，现在更新清单。",
+          "三项全部完成，清单已更新为 3/3 completed。\n\n/workspace 是否为空：/workspace 是指向 /data 的符号链接（/workspace -> /data）。我在写入前用 ls -A /workspace | wc -l 统计，结果为 0，说明 ls -A 在该目录下列出的条目数为 0；因此写入前该目录为空。\n新建并确认：已创建 /workspac"
+        ],
+        "agentMessageCount": 5,
+        "hasEventCountText": false,
+        "welcome": "",
+        "timelineScroll": {
+          "top": 0,
+          "height": 1870,
+          "client": 1870
+        },
+        "overflowX": 0,
+        "docWidth": 390,
+        "innerWidth": 390
+      },
+      "reclosed": {
+        "title": "QA v4.34.0｜TodoWrite 实时进度留档 · YangCloud",
+        "groups": [
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Bash"
+            ],
+            "summaryHeight": 52,
+            "summaryWidth": 306
+          },
+          {
+            "open": false,
+            "headline": "已完成 4 项处理",
+            "breakdown": "查看文件 1 · 修改文件 1 · 运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 4,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Write",
+              "Read",
+              "Bash"
+            ],
+            "summaryHeight": 68,
+            "summaryWidth": 306
+          },
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "查找内容 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Grep"
+            ],
+            "summaryHeight": 52,
+            "summaryWidth": 306
+          },
+          {
+            "open": false,
+            "headline": "已完成 1 项处理",
+            "breakdown": "更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 1,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite"
+            ],
+            "summaryHeight": 52,
+            "summaryWidth": 306
+          }
+        ],
+        "visibleToolCards": 0,
+        "visibleToolNames": [],
+        "topLevelTools": 0,
+        "topLevelActivities": 4,
+        "agentMessages": [
+          "我先创建任务清单，并立即开始第一项。",
+          "/workspace 是指向 /data 的符号链接，目录内容数量为 0，因此确认为空。接下来进入第二项。",
+          "已读回文件确认：三行分别为 alpha、beta、gamma，每行以换行结尾，共 3 行。接下来进入第三项。",
+          "Grep 匹配到 3 行，并列出具体行：alpha、beta、gamma。三项任务全部完成，现在更新清单。",
+          "三项全部完成，清单已更新为 3/3 completed。\n\n/workspace 是否为空：/workspace 是指向 /data 的符号链接（/workspace -> /data）。我在写入前用 ls -A /workspace | wc -l 统计，结果为 0，说明 ls -A 在该目录下列出的条目数为 0；因此写入前该目录为空。\n新建并确认：已创建 /workspac"
+        ],
+        "agentMessageCount": 5,
+        "hasEventCountText": false,
+        "welcome": "",
+        "timelineScroll": {
+          "top": 0,
+          "height": 1604,
+          "client": 1604
+        },
+        "overflowX": 0,
+        "docWidth": 390,
+        "innerWidth": 390
+      },
+      "keyOpened": {
+        "title": "QA v4.34.0｜TodoWrite 实时进度留档 · YangCloud",
+        "groups": [
+          {
+            "open": true,
+            "headline": "已完成 2 项处理",
+            "breakdown": "运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 2,
+            "toolNames": [
+              "TodoWrite",
+              "Bash"
+            ],
+            "summaryHeight": 53,
+            "summaryWidth": 306
+          },
+          {
+            "open": false,
+            "headline": "已完成 4 项处理",
+            "breakdown": "查看文件 1 · 修改文件 1 · 运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 4,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Write",
+              "Read",
+              "Bash"
+            ],
+            "summaryHeight": 68,
+            "summaryWidth": 306
+          },
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "查找内容 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Grep"
+            ],
+            "summaryHeight": 52,
+            "summaryWidth": 306
+          },
+          {
+            "open": false,
+            "headline": "已完成 1 项处理",
+            "breakdown": "更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 1,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite"
+            ],
+            "summaryHeight": 52,
+            "summaryWidth": 306
+          }
+        ],
+        "visibleToolCards": 2,
+        "visibleToolNames": [
+          "TodoWrite",
+          "Bash"
+        ],
+        "topLevelTools": 0,
+        "topLevelActivities": 4,
+        "agentMessages": [
+          "我先创建任务清单，并立即开始第一项。",
+          "/workspace 是指向 /data 的符号链接，目录内容数量为 0，因此确认为空。接下来进入第二项。",
+          "已读回文件确认：三行分别为 alpha、beta、gamma，每行以换行结尾，共 3 行。接下来进入第三项。",
+          "Grep 匹配到 3 行，并列出具体行：alpha、beta、gamma。三项任务全部完成，现在更新清单。",
+          "三项全部完成，清单已更新为 3/3 completed。\n\n/workspace 是否为空：/workspace 是指向 /data 的符号链接（/workspace -> /data）。我在写入前用 ls -A /workspace | wc -l 统计，结果为 0，说明 ls -A 在该目录下列出的条目数为 0；因此写入前该目录为空。\n新建并确认：已创建 /workspac"
+        ],
+        "agentMessageCount": 5,
+        "hasEventCountText": false,
+        "welcome": "",
+        "timelineScroll": {
+          "top": 0,
+          "height": 1764,
+          "client": 1764
+        },
+        "overflowX": 0,
+        "docWidth": 390,
+        "innerWidth": 390
+      },
+      "keyClosed": {
+        "title": "QA v4.34.0｜TodoWrite 实时进度留档 · YangCloud",
+        "groups": [
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Bash"
+            ],
+            "summaryHeight": 52,
+            "summaryWidth": 306
+          },
+          {
+            "open": false,
+            "headline": "已完成 4 项处理",
+            "breakdown": "查看文件 1 · 修改文件 1 · 运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 4,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Write",
+              "Read",
+              "Bash"
+            ],
+            "summaryHeight": 68,
+            "summaryWidth": 306
+          },
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "查找内容 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Grep"
+            ],
+            "summaryHeight": 52,
+            "summaryWidth": 306
+          },
+          {
+            "open": false,
+            "headline": "已完成 1 项处理",
+            "breakdown": "更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 1,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite"
+            ],
+            "summaryHeight": 52,
+            "summaryWidth": 306
+          }
+        ],
+        "visibleToolCards": 0,
+        "visibleToolNames": [],
+        "topLevelTools": 0,
+        "topLevelActivities": 4,
+        "agentMessages": [
+          "我先创建任务清单，并立即开始第一项。",
+          "/workspace 是指向 /data 的符号链接，目录内容数量为 0，因此确认为空。接下来进入第二项。",
+          "已读回文件确认：三行分别为 alpha、beta、gamma，每行以换行结尾，共 3 行。接下来进入第三项。",
+          "Grep 匹配到 3 行，并列出具体行：alpha、beta、gamma。三项任务全部完成，现在更新清单。",
+          "三项全部完成，清单已更新为 3/3 completed。\n\n/workspace 是否为空：/workspace 是指向 /data 的符号链接（/workspace -> /data）。我在写入前用 ls -A /workspace | wc -l 统计，结果为 0，说明 ls -A 在该目录下列出的条目数为 0；因此写入前该目录为空。\n新建并确认：已创建 /workspac"
+        ],
+        "agentMessageCount": 5,
+        "hasEventCountText": false,
+        "welcome": "",
+        "timelineScroll": {
+          "top": 0,
+          "height": 1604,
+          "client": 1604
+        },
+        "overflowX": 0,
+        "docWidth": 390,
+        "innerWidth": 390
+      },
+      "ok": true,
+      "endedAt": "2026-12-22T03:08:59.407Z"
+    },
+    {
+      "version": "v4.36.0",
+      "recordedAt": "2026-12-22T03:08:59.965Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sessionId": "sess_752c916e3da070ee84f4b506",
+      "tag": "release-mobile-expanded",
+      "checks": [
+        {
+          "name": "all four completed activity groups are concise single-row disclosures",
+          "pass": true
+        },
+        {
+          "name": "groups retain category counts and all raw calls behind the disclosure",
+          "pass": true
+        },
+        {
+          "name": "answers stay visible, internal event-count chatter is removed, and no outer overflow appears",
+          "pass": true
+        },
+        {
+          "name": "a real mouse click opens only the chosen activity and reveals its raw tool cards",
+          "pass": true
+        },
+        {
+          "name": "a second click closes the activity and removes raw details from view",
+          "pass": true
+        },
+        {
+          "name": "Enter on the focused summary opens the disclosure",
+          "pass": true
+        },
+        {
+          "name": "Space on the focused summary closes it again",
+          "pass": true
+        }
+      ],
+      "axe": {
+        "expanded-release-mobile-expanded": {
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 10,
+              "samples": [
+                {
+                  "target": [
+                    ".crumb:nth-child(1)"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+                },
+                {
+                  "target": [
+                    ".chat-msg-agent.chat-msg:nth-child(2) > .chat-msg-main > .chat-meta > span"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+                }
+              ]
+            }
+          ],
+          "passes": 42
+        }
+      },
+      "shots": [
+        {
+          "file": "v436-activity-release-mobile-expanded-top.png",
+          "bytes": 94245
+        },
+        {
+          "file": "v436-activity-release-mobile-expanded-collapsed.png",
+          "bytes": 81167
+        },
+        {
+          "file": "v436-activity-release-mobile-expanded-expanded.png",
+          "bytes": 93015
+        },
+        {
+          "file": "v436-activity-release-mobile-expanded-final-expanded.png",
+          "bytes": 85301
+        }
+      ],
+      "errors": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "responses": []
+      },
+      "initial": {
+        "title": "QA v4.34.0｜TodoWrite 实时进度留档 · YangCloud",
+        "groups": [
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Bash"
+            ],
+            "summaryHeight": 52,
+            "summaryWidth": 306
+          },
+          {
+            "open": false,
+            "headline": "已完成 4 项处理",
+            "breakdown": "查看文件 1 · 修改文件 1 · 运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 4,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Write",
+              "Read",
+              "Bash"
+            ],
+            "summaryHeight": 68,
+            "summaryWidth": 306
+          },
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "查找内容 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Grep"
+            ],
+            "summaryHeight": 52,
+            "summaryWidth": 306
+          },
+          {
+            "open": false,
+            "headline": "已完成 1 项处理",
+            "breakdown": "更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 1,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite"
+            ],
+            "summaryHeight": 52,
+            "summaryWidth": 306
+          }
+        ],
+        "visibleToolCards": 0,
+        "visibleToolNames": [],
+        "topLevelTools": 0,
+        "topLevelActivities": 4,
+        "agentMessages": [
+          "我先创建任务清单，并立即开始第一项。",
+          "/workspace 是指向 /data 的符号链接，目录内容数量为 0，因此确认为空。接下来进入第二项。",
+          "已读回文件确认：三行分别为 alpha、beta、gamma，每行以换行结尾，共 3 行。接下来进入第三项。",
+          "Grep 匹配到 3 行，并列出具体行：alpha、beta、gamma。三项任务全部完成，现在更新清单。",
+          "三项全部完成，清单已更新为 3/3 completed。\n\n/workspace 是否为空：/workspace 是指向 /data 的符号链接（/workspace -> /data）。我在写入前用 ls -A /workspace | wc -l 统计，结果为 0，说明 ls -A 在该目录下列出的条目数为 0；因此写入前该目录为空。\n新建并确认：已创建 /workspac"
+        ],
+        "agentMessageCount": 5,
+        "hasEventCountText": false,
+        "welcome": "",
+        "timelineScroll": {
+          "top": 0,
+          "height": 1604,
+          "client": 1604
+        },
+        "overflowX": 0,
+        "docWidth": 390,
+        "innerWidth": 390
+      },
+      "opened": {
+        "title": "QA v4.34.0｜TodoWrite 实时进度留档 · YangCloud",
+        "groups": [
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Bash"
+            ],
+            "summaryHeight": 52,
+            "summaryWidth": 306
+          },
+          {
+            "open": true,
+            "headline": "已完成 4 项处理",
+            "breakdown": "查看文件 1 · 修改文件 1 · 运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 4,
+            "visibleToolCards": 4,
+            "toolNames": [
+              "TodoWrite",
+              "Write",
+              "Read",
+              "Bash"
+            ],
+            "summaryHeight": 69,
+            "summaryWidth": 306
+          },
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "查找内容 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Grep"
+            ],
+            "summaryHeight": 52,
+            "summaryWidth": 306
+          },
+          {
+            "open": false,
+            "headline": "已完成 1 项处理",
+            "breakdown": "更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 1,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite"
+            ],
+            "summaryHeight": 52,
+            "summaryWidth": 306
+          }
+        ],
+        "visibleToolCards": 4,
+        "visibleToolNames": [
+          "TodoWrite",
+          "Write",
+          "Read",
+          "Bash"
+        ],
+        "topLevelTools": 0,
+        "topLevelActivities": 4,
+        "agentMessages": [
+          "我先创建任务清单，并立即开始第一项。",
+          "/workspace 是指向 /data 的符号链接，目录内容数量为 0，因此确认为空。接下来进入第二项。",
+          "已读回文件确认：三行分别为 alpha、beta、gamma，每行以换行结尾，共 3 行。接下来进入第三项。",
+          "Grep 匹配到 3 行，并列出具体行：alpha、beta、gamma。三项任务全部完成，现在更新清单。",
+          "三项全部完成，清单已更新为 3/3 completed。\n\n/workspace 是否为空：/workspace 是指向 /data 的符号链接（/workspace -> /data）。我在写入前用 ls -A /workspace | wc -l 统计，结果为 0，说明 ls -A 在该目录下列出的条目数为 0；因此写入前该目录为空。\n新建并确认：已创建 /workspac"
+        ],
+        "agentMessageCount": 5,
+        "hasEventCountText": false,
+        "welcome": "",
+        "timelineScroll": {
+          "top": 0,
+          "height": 1870,
+          "client": 1870
+        },
+        "overflowX": 0,
+        "docWidth": 390,
+        "innerWidth": 390
+      },
+      "reclosed": {
+        "title": "QA v4.34.0｜TodoWrite 实时进度留档 · YangCloud",
+        "groups": [
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Bash"
+            ],
+            "summaryHeight": 52,
+            "summaryWidth": 306
+          },
+          {
+            "open": false,
+            "headline": "已完成 4 项处理",
+            "breakdown": "查看文件 1 · 修改文件 1 · 运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 4,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Write",
+              "Read",
+              "Bash"
+            ],
+            "summaryHeight": 68,
+            "summaryWidth": 306
+          },
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "查找内容 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Grep"
+            ],
+            "summaryHeight": 52,
+            "summaryWidth": 306
+          },
+          {
+            "open": false,
+            "headline": "已完成 1 项处理",
+            "breakdown": "更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 1,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite"
+            ],
+            "summaryHeight": 52,
+            "summaryWidth": 306
+          }
+        ],
+        "visibleToolCards": 0,
+        "visibleToolNames": [],
+        "topLevelTools": 0,
+        "topLevelActivities": 4,
+        "agentMessages": [
+          "我先创建任务清单，并立即开始第一项。",
+          "/workspace 是指向 /data 的符号链接，目录内容数量为 0，因此确认为空。接下来进入第二项。",
+          "已读回文件确认：三行分别为 alpha、beta、gamma，每行以换行结尾，共 3 行。接下来进入第三项。",
+          "Grep 匹配到 3 行，并列出具体行：alpha、beta、gamma。三项任务全部完成，现在更新清单。",
+          "三项全部完成，清单已更新为 3/3 completed。\n\n/workspace 是否为空：/workspace 是指向 /data 的符号链接（/workspace -> /data）。我在写入前用 ls -A /workspace | wc -l 统计，结果为 0，说明 ls -A 在该目录下列出的条目数为 0；因此写入前该目录为空。\n新建并确认：已创建 /workspac"
+        ],
+        "agentMessageCount": 5,
+        "hasEventCountText": false,
+        "welcome": "",
+        "timelineScroll": {
+          "top": 0,
+          "height": 1604,
+          "client": 1604
+        },
+        "overflowX": 0,
+        "docWidth": 390,
+        "innerWidth": 390
+      },
+      "keyOpened": {
+        "title": "QA v4.34.0｜TodoWrite 实时进度留档 · YangCloud",
+        "groups": [
+          {
+            "open": true,
+            "headline": "已完成 2 项处理",
+            "breakdown": "运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 2,
+            "toolNames": [
+              "TodoWrite",
+              "Bash"
+            ],
+            "summaryHeight": 53,
+            "summaryWidth": 306
+          },
+          {
+            "open": false,
+            "headline": "已完成 4 项处理",
+            "breakdown": "查看文件 1 · 修改文件 1 · 运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 4,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Write",
+              "Read",
+              "Bash"
+            ],
+            "summaryHeight": 68,
+            "summaryWidth": 306
+          },
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "查找内容 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Grep"
+            ],
+            "summaryHeight": 52,
+            "summaryWidth": 306
+          },
+          {
+            "open": false,
+            "headline": "已完成 1 项处理",
+            "breakdown": "更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 1,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite"
+            ],
+            "summaryHeight": 52,
+            "summaryWidth": 306
+          }
+        ],
+        "visibleToolCards": 2,
+        "visibleToolNames": [
+          "TodoWrite",
+          "Bash"
+        ],
+        "topLevelTools": 0,
+        "topLevelActivities": 4,
+        "agentMessages": [
+          "我先创建任务清单，并立即开始第一项。",
+          "/workspace 是指向 /data 的符号链接，目录内容数量为 0，因此确认为空。接下来进入第二项。",
+          "已读回文件确认：三行分别为 alpha、beta、gamma，每行以换行结尾，共 3 行。接下来进入第三项。",
+          "Grep 匹配到 3 行，并列出具体行：alpha、beta、gamma。三项任务全部完成，现在更新清单。",
+          "三项全部完成，清单已更新为 3/3 completed。\n\n/workspace 是否为空：/workspace 是指向 /data 的符号链接（/workspace -> /data）。我在写入前用 ls -A /workspace | wc -l 统计，结果为 0，说明 ls -A 在该目录下列出的条目数为 0；因此写入前该目录为空。\n新建并确认：已创建 /workspac"
+        ],
+        "agentMessageCount": 5,
+        "hasEventCountText": false,
+        "welcome": "",
+        "timelineScroll": {
+          "top": 0,
+          "height": 1764,
+          "client": 1764
+        },
+        "overflowX": 0,
+        "docWidth": 390,
+        "innerWidth": 390
+      },
+      "keyClosed": {
+        "title": "QA v4.34.0｜TodoWrite 实时进度留档 · YangCloud",
+        "groups": [
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Bash"
+            ],
+            "summaryHeight": 52,
+            "summaryWidth": 306
+          },
+          {
+            "open": false,
+            "headline": "已完成 4 项处理",
+            "breakdown": "查看文件 1 · 修改文件 1 · 运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 4,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Write",
+              "Read",
+              "Bash"
+            ],
+            "summaryHeight": 68,
+            "summaryWidth": 306
+          },
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "查找内容 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Grep"
+            ],
+            "summaryHeight": 52,
+            "summaryWidth": 306
+          },
+          {
+            "open": false,
+            "headline": "已完成 1 项处理",
+            "breakdown": "更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 1,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite"
+            ],
+            "summaryHeight": 52,
+            "summaryWidth": 306
+          }
+        ],
+        "visibleToolCards": 0,
+        "visibleToolNames": [],
+        "topLevelTools": 0,
+        "topLevelActivities": 4,
+        "agentMessages": [
+          "我先创建任务清单，并立即开始第一项。",
+          "/workspace 是指向 /data 的符号链接，目录内容数量为 0，因此确认为空。接下来进入第二项。",
+          "已读回文件确认：三行分别为 alpha、beta、gamma，每行以换行结尾，共 3 行。接下来进入第三项。",
+          "Grep 匹配到 3 行，并列出具体行：alpha、beta、gamma。三项任务全部完成，现在更新清单。",
+          "三项全部完成，清单已更新为 3/3 completed。\n\n/workspace 是否为空：/workspace 是指向 /data 的符号链接（/workspace -> /data）。我在写入前用 ls -A /workspace | wc -l 统计，结果为 0，说明 ls -A 在该目录下列出的条目数为 0；因此写入前该目录为空。\n新建并确认：已创建 /workspac"
+        ],
+        "agentMessageCount": 5,
+        "hasEventCountText": false,
+        "welcome": "",
+        "timelineScroll": {
+          "top": 0,
+          "height": 1604,
+          "client": 1604
+        },
+        "overflowX": 0,
+        "docWidth": 390,
+        "innerWidth": 390
+      },
+      "finalExpanded": {
+        "title": "QA v4.34.0｜TodoWrite 实时进度留档 · YangCloud",
+        "groups": [
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Bash"
+            ],
+            "summaryHeight": 52,
+            "summaryWidth": 306
+          },
+          {
+            "open": true,
+            "headline": "已完成 4 项处理",
+            "breakdown": "查看文件 1 · 修改文件 1 · 运行命令 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 4,
+            "visibleToolCards": 4,
+            "toolNames": [
+              "TodoWrite",
+              "Write",
+              "Read",
+              "Bash"
+            ],
+            "summaryHeight": 69,
+            "summaryWidth": 306
+          },
+          {
+            "open": false,
+            "headline": "已完成 2 项处理",
+            "breakdown": "查找内容 1 · 更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 2,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite",
+              "Grep"
+            ],
+            "summaryHeight": 52,
+            "summaryWidth": 306
+          },
+          {
+            "open": false,
+            "headline": "已完成 1 项处理",
+            "breakdown": "更新任务清单 1",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 1,
+            "visibleToolCards": 0,
+            "toolNames": [
+              "TodoWrite"
+            ],
+            "summaryHeight": 52,
+            "summaryWidth": 306
+          }
+        ],
+        "visibleToolCards": 4,
+        "visibleToolNames": [
+          "TodoWrite",
+          "Write",
+          "Read",
+          "Bash"
+        ],
+        "topLevelTools": 0,
+        "topLevelActivities": 4,
+        "agentMessages": [
+          "我先创建任务清单，并立即开始第一项。",
+          "/workspace 是指向 /data 的符号链接，目录内容数量为 0，因此确认为空。接下来进入第二项。",
+          "已读回文件确认：三行分别为 alpha、beta、gamma，每行以换行结尾，共 3 行。接下来进入第三项。",
+          "Grep 匹配到 3 行，并列出具体行：alpha、beta、gamma。三项任务全部完成，现在更新清单。",
+          "三项全部完成，清单已更新为 3/3 completed。\n\n/workspace 是否为空：/workspace 是指向 /data 的符号链接（/workspace -> /data）。我在写入前用 ls -A /workspace | wc -l 统计，结果为 0，说明 ls -A 在该目录下列出的条目数为 0；因此写入前该目录为空。\n新建并确认：已创建 /workspac"
+        ],
+        "agentMessageCount": 5,
+        "hasEventCountText": false,
+        "welcome": "",
+        "timelineScroll": {
+          "top": 0,
+          "height": 1870,
+          "client": 1870
+        },
+        "overflowX": 0,
+        "docWidth": 390,
+        "innerWidth": 390
+      },
+      "ok": true,
+      "endedAt": "2026-12-22T03:09:09.296Z"
+    },
+    {
+      "version": "v4.36.0",
+      "recordedAt": "2026-12-22T03:09:09.850Z",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "sessionId": "sess_37417a046da5dc7a22e777ee",
+      "tag": "release-failed-run",
+      "checks": [
+        {
+          "name": "a real failed run is summarized as one attention activity with three of nine failed",
+          "pass": true
+        },
+        {
+          "name": "failed cards open on demand and every raw pre is a keyboard-focusable scroll region",
+          "pass": true
+        }
+      ],
+      "axe": {
+        "error-release-failed-run": {
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 7,
+              "samples": [
+                {
+                  "target": [
+                    ".workspace-avatar"
+                  ],
+                  "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+                },
+                {
+                  "target": [
+                    ".chat-divider:nth-child(4) > .chat-divider-text"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+                }
+              ]
+            }
+          ],
+          "passes": 46
+        }
+      },
+      "shots": [
+        {
+          "file": "v436-activity-release-failed-run-top.png",
+          "bytes": 242742
+        },
+        {
+          "file": "v436-activity-release-failed-run-collapsed.png",
+          "bytes": 243855
+        }
+      ],
+      "errors": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "responses": []
+      },
+      "initial": {
+        "title": "v2.8.0 多模态真实验收 · 图片理解与追问 · YangCloud",
+        "groups": [
+          {
+            "open": true,
+            "headline": "共 9 项处理，其中 3 项出错",
+            "breakdown": "查看文件 1 · 运行命令 8",
+            "toggle": "执行明细",
+            "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+            "toolCards": 9,
+            "visibleToolCards": 9,
+            "toolNames": [
+              "Bash",
+              "Read",
+              "Bash",
+              "Bash",
+              "Bash",
+              "Bash",
+              "Bash",
+              "Bash",
+              "Bash"
+            ],
+            "summaryHeight": 57,
+            "summaryWidth": 740
+          }
+        ],
+        "visibleToolCards": 9,
+        "visibleToolNames": [
+          "Bash",
+          "Read",
+          "Bash",
+          "Bash",
+          "Bash",
+          "Bash",
+          "Bash",
+          "Bash",
+          "Bash"
+        ],
+        "topLevelTools": 0,
+        "topLevelActivities": 1,
+        "agentMessages": [
+          "根据图片内容直接回答：\n\n顶部大标题：YANGCLOUD V28（深蓝色横幅上的白色粗体字）\n\nVISION CHECK 行的 CODE 编号：IMG-742（整行完整内容为 VISION CHECK · CODE IMG-742）\n\n中间 A、B、C 三个图形（从左到右）：\n\nA：红色圆角正方形（内有白色字母 A）\nB：绿色圆形（内有白色字母 B）\nC：蓝色三角形（尖角朝上的",
+          "紫色五角星在蓝色三角形的右边：它位于蓝色三角形（C）的右侧，也就是整张图的最右侧。"
+        ],
+        "agentMessageCount": 2,
+        "hasEventCountText": false,
+        "welcome": "",
+        "timelineScroll": {
+          "top": 0,
+          "height": 2782,
+          "client": 2782
+        },
+        "overflowX": 0,
+        "docWidth": 1440,
+        "innerWidth": 1440
+      },
+      "errorA11y": {
+        "errorCards": 3,
+        "errorCardsOpen": 3,
+        "preCount": 26,
+        "preFocusable": 26,
+        "scrollablePre": 3
+      },
+      "ok": true,
+      "endedAt": "2026-12-22T03:09:11.923Z"
+    }
+  ]
+}

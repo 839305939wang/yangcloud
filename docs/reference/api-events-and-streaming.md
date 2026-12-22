@@ -1,8 +1,10 @@
 # 事件与流式参考
 
-> 事件模型基线 v4.8.0；当前增量 **v4.35.0** · 2026-12-22 · 本页说明 Session 的事件写入（`POST …/events`）、历史读取（`GET …/events`）、SSE 订阅（`GET …/events/stream`）、Runner/Runtime 实际写入的事件类型与错误形态。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [Sessions 参考](./api-sessions.md) · [错误参考](./api-errors.md) · [运行边界](./api-boundaries.md) · [会话可靠性指南](../guide/session-reliability.md)。
+> 事件模型基线 v4.8.0；当前增量 **v4.36.0** · 2026-12-22 · 本页说明 Session 的事件写入（`POST …/events`）、历史读取（`GET …/events`）、SSE 订阅（`GET …/events/stream`）、Runner/Runtime 实际写入的事件类型与错误形态。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [Sessions 参考](./api-sessions.md) · [错误参考](./api-errors.md) · [运行边界](./api-boundaries.md) · [会话可靠性指南](../guide/session-reliability.md)。
 
-**v4.35.0 收尾答复增量（当前）**：不新增事件类型或字段。默认 `YANGCLOUD_MAX_STEPS=12` 为模型调用次数上界（既有网络退避重试另计）；前 11 次可带工具，第 12 次 Runtime 请求不含 `tools`、要求模型据已完成工具结果先给结论与未确认项；`maxSteps=1` 直接收尾、旧耗尽检查点钳到收尾格。收尾仍是正常 `model_request_start/end`、usage 与成功 `agent.message`，以 `status_idle.stop_reason.type=max_turns` 结束（若 finish_reason=length 则 `max_tokens`）。空白收尾触发既有可重试 `model_failed` / `empty_final_answer`，至多再退避两次后写 `session.error` 并以 `stop_reason:error` 结束，不空白成功；工具调用若在收尾擅自出现却不执行、不落盘。详见 [ADR-0059](../decisions/0059-bounded-closing-answer.md) 与[收尾架构](../architecture/bounded-closing-answer.md)。
+**v4.36.0 展示增量（当前）**：不新增事件类型、字段、写入路径或 SSE 帧。控制台的“执行明细”只是将连续工具调用与其结果分组显示的纯前端投影，摘要不替代原始事件，失败组自动展开也只影响视图；没有新的持久化计划或展开状态。原始事件、轮询与 SSE 消费者无需改变。详见[活动披露架构](../architecture/activity-disclosure.md)与 [ADR-0060](../decisions/0060-activity-disclosure.md)。
+
+**v4.35.0 收尾答复增量（历史）**：不新增事件类型或字段。默认 `YANGCLOUD_MAX_STEPS=12` 为模型调用次数上界（既有网络退避重试另计）；前 11 次可带工具，第 12 次 Runtime 请求不含 `tools`、要求模型据已完成工具结果先给结论与未确认项；`maxSteps=1` 直接收尾、旧耗尽检查点钳到收尾格。收尾仍是正常 `model_request_start/end`、usage 与成功 `agent.message`，以 `status_idle.stop_reason.type=max_turns` 结束（若 finish_reason=length 则 `max_tokens`）。空白收尾触发既有可重试 `model_failed` / `empty_final_answer`，至多再退避两次后写 `session.error` 并以 `stop_reason:error` 结束，不空白成功；工具调用若在收尾擅自出现却不执行、不落盘。详见 [ADR-0059](../decisions/0059-bounded-closing-answer.md) 与[收尾架构](../architecture/bounded-closing-answer.md)。
 
 事件是 Session 的日志与输入通道：用户操作与其他输入以事件追加到 `events` 表；Runner 执行 turn 时再持续追加状态、模型调用、工具调用与错误事件。HTTP 订阅只推送数据库里的持久事件（可带可选的实时增量帧，增量帧不落库）。实现见 `server/src/routes/cloud/sessions.ts`、`server/src/services/session-service.ts`、`server/src/services/events.ts`、`server/src/runner.ts`、`server/src/sandbox/runtime/agent-runtime.mjs`、`server/src/attachments.ts`。
 

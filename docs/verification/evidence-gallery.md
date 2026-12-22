@@ -1,13 +1,32 @@
 # 证据图库
 
-> 2026-12-23 · v4.53.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-23 · v4.54.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **574 件原始证据 = 422 PNG + 52 JPEG + 100 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **585 件原始证据 = 432 PNG + 52 JPEG + 101 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
 
-## v4.53.0 重新编辑旧提问、显式草稿冲突与内联 Composer 提示（当前）
+## v4.54.0 会话内字面查找、命中高亮与消息定位（当前）
+
+**真实验收（仅自有隔离 QA）。** Chrome159 对加固本地实例、自有执行 Agent／会话与真实代表 OpenCode Go Flash／Docker 回合：桌面1440×900 **23/23**、手机390×844 **20/20**，共 **43/43**，两份报告 failed 空、console／runtime／page log／response 错误全空。真实查询 `bash` 返回一条提问与一条可读回答，共2处匹配；真实工具结果里的原始 `V453_BASE_OK` 存在但未被当成对话文字。真实查询 `.*` 以字面处理而无匹配。指针、触控与键盘都能打开查找、激活结果并回到规范消息；Escape 还原触发按钮，重开保留查询。本轮不发送任何消息或调用模型，夹具基线费用仍为 `.03 credits`。
+
+**代价与边界证据。** 自动最终 **367 项／193 TS/TSX 模块／193 节点／0 环／0 层违规／Vite1956**。搜索只覆盖当前已加载的规范文字提问与可读回答，不含工具、思考、状态、草稿、隐藏异常输出、图片 OCR 或未加载历史；字面匹配不做语义、正则、模糊拼写或 Unicode 归一化，最多列40条命中消息并诚实报告总数与截断。所有已跑状态 axe `violations=[]`，但仍有 `color-contrast` incomplete（桌面18／1／2／18节点，手机13／2／3／17节点），**不当通过或 WCAG 认证**。见[ADR-0078](../decisions/0078-conversation-find.md)、[查找架构](../architecture/conversation-find.md)与[脱敏实测 JSON](../evidence/v4.54.0-conversation-find-live.json)。
+
+| 归档原图 | 当时画面与验收点 |
+|---|---|
+| [desktop-01-initial.png](../evidence/v4.54.0-conversation-find-desktop-01-initial.png) | 桌面初始：会话工具栏新增原生查找入口，名称说明当前可查的规范文字消息数；已加载对话无异常请求 |
+| [desktop-02-results.png](../evidence/v4.54.0-conversation-find-desktop-02-results.png) | 真实输入 `bash`：命中一条提问和一条可读回答，保留原大小写高亮；真实工具输出的原始 token 不在结果中 |
+| [desktop-03-no-match.png](../evidence/v4.54.0-conversation-find-desktop-03-no-match.png) | 真实输入 `.*`：按字面查询而非正则，无匹配；polite 摘要说明没有找到并建议更短的词 |
+| [desktop-04-jumped-older-question.png](../evidence/v4.54.0-conversation-find-desktop-04-jumped-older-question.png) | 真实指针选择较早提问结果：模态关闭，滚动定位并聚焦准确消息节点，侧栏保留会话用量 |
+| [desktop-05-keyboard-result-focus.png](../evidence/v4.54.0-conversation-find-desktop-05-keyboard-result-focus.png) | 真实键盘 Tab 从输入框到搜索结果；第二条答复结果获得可见墨绿焦点轮廓，原生按钮易于理解 |
+| [desktop-06-keyboard-answer-focus.png](../evidence/v4.54.0-conversation-find-desktop-06-keyboard-answer-focus.png) | 真实 Enter 激活答复结果：弹窗收起并把焦点交给可读回答消息，仍是本地导航 |
+| [mobile-01-initial.png](../evidence/v4.54.0-conversation-find-mobile-01-initial.png) | 手机初始：查找入口保持44px触控高度，工具栏与历史无外层横向溢出 |
+| [mobile-02-results.png](../evidence/v4.54.0-conversation-find-mobile-02-results.png) | 手机390×844查找结果：输入、作用域说明、命中计数和两张原生结果卡完整可读，高亮与标签换行正常 |
+| [mobile-03-no-match.png](../evidence/v4.54.0-conversation-find-mobile-03-no-match.png) | 手机字面 `.*` 无匹配：不把标点当表达式，无结果提示与关闭操作在视口内 |
+| [mobile-04-jumped-older-question.png](../evidence/v4.54.0-conversation-find-mobile-04-jumped-older-question.png) | 手机真实触控结果：关闭模态并滚回较早已加载提问，目标在滚动视口内可见并收到焦点；未发送新消息 |
+
+## v4.53.0 重新编辑旧提问、显式草稿冲突与内联 Composer 提示（历史）
 
 **真实验收（仅自有隔离 QA）。** 对加固本地生产实例用 Chrome159、代表 OpenCode Go DeepSeek-V4.1-Flash 的 `execute` Agent／会话与真实 Docker Bash：桌面1440×900 **40/40**、手机390×844 **22/22**，共 **62/62**，两报告失败数组空；console／runtime／page log／失败 HTTP 错误均为空。真实指针／键盘／触控测试精确复制89字符原文、空稿直接载入、本地补充、差异显式确认、Escape取消保留、Tab到危险按钮、确认替换与还焦、相同稿不弹窗、真实图片待发送冲突取消／确认；不修改任何用户原会话，截图中的提示文字与回答为本轮自建 QA 内容。
 

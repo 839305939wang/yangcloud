@@ -1,10 +1,12 @@
 # 证据目录
 
-本目录保存可复核的视觉与机器证据（**574 个原始文件：422 张 PNG、52 张 JPEG、100 份 JSON**；连同本说明共 575 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
+本目录保存可复核的视觉与机器证据（**585 个原始文件：432 张 PNG、52 张 JPEG、101 份 JSON**；连同本说明共 586 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
 
 - 逐张说明与嵌入： [证据图册](../verification/evidence-gallery.md)。
 
-**v4.53.0 提问复用与草稿冲突（当前）**：归档 **19 张真实 Chrome159 PNG＋1 份脱敏 JSON**（`v4.53.0-question-reuse-live.json`）。桌面12张覆盖原文复制与反馈、载入本地稿、键入修改、冲突对照、确认替换、相同稿不弹窗、待发送图片冲突／取消保留／确认清理、忙碌中重新编辑／继续输入／回合结束保留；手机7张覆盖视口内提问操作、真实触控复制与粘贴到输入框、内联提示不遮挡完整 Composer、冲突对话框与确认。只用本轮自建隔离 QA Agent／会话和真实 OpenCode Go DeepSeek-V4.1-Flash／Docker `execute` 回合，桌面40/40、手机22/22共62/62；无凭据或他会话内容。axe 已跑九态 `violations=[]` 但 color-contrast incomplete 仍不当通过。原始总结见[验收报告](../verification/acceptance-report.md)、[ADR-0077](../decisions/0077-question-reuse-and-draft-conflicts.md)与[图册](../verification/evidence-gallery.md)。
+**v4.54.0 会话内查找与结果定位（当前）**：归档 **10 张真实 Chrome159 PNG＋1 份脱敏 JSON**（`v4.54.0-conversation-find-live.json`）。自有隔离执行 Agent／会话与真实代表 OpenCode Go Flash／Docker 回合提供一条带 Bash 工具记录的可读提问与回答；桌面 **23/23**（初始、结果、无匹配、跳转焦点、键盘结果焦点、键盘答复焦点6张）、手机 **20/20**（初始、结果、无匹配、触控跳转4张）。真实字面查询 `bash` 命中两条规范文字但不命中工具输出，`.*` 字面匹配无结果；结果菜单保留原大小写高亮，指针/触控/键盘定位并移交焦点。全部已跑 axe `violations=[]`，但仍有 `color-contrast` incomplete，**不当通过或 WCAG**。见[验收报告](../verification/acceptance-report.md)、[ADR-0078](../decisions/0078-conversation-find.md)与[架构](../architecture/conversation-find.md)。
+
+**v4.53.0 提问复用与草稿冲突（历史）**：归档 **19 张真实 Chrome159 PNG＋1 份脱敏 JSON**（`v4.53.0-question-reuse-live.json`）。桌面12张覆盖原文复制与反馈、载入本地稿、键入修改、冲突对照、确认替换、相同稿不弹窗、待发送图片冲突／取消保留／确认清理、忙碌中重新编辑／继续输入／回合结束保留；手机7张覆盖视口内提问操作、真实触控复制与粘贴到输入框、内联提示不遮挡完整 Composer、冲突对话框与确认。只用本轮自建隔离 QA Agent／会话和真实 OpenCode Go DeepSeek-V4.1-Flash／Docker `execute` 回合，桌面40/40、手机22/22共62/62；无凭据或他会话内容。axe 已跑九态 `violations=[]` 但 color-contrast incomplete 仍不当通过。原始总结见[验收报告](../verification/acceptance-report.md)、[ADR-0077](../decisions/0077-question-reuse-and-draft-conflicts.md)与[图册](../verification/evidence-gallery.md)。
 
 **v4.52.0 回答宽表阅读（历史）**：归档 6 张真实 Chrome159 PNG（桌面初始与键盘聚焦2张；手机初始、键盘聚焦、方向键至右缘、纯触控至右缘4张）与 1 份脱敏 JSON（`v4.52.0-table-reading-live.json`）。只使用本轮自建隔离 Agent／会话和真实 OpenCode Go Flash 的 7 列×5 行数据表回答；桌面13/13、手机19/19共32/32，axe violations 空但 incomplete color-contrast 仅披露、不当通过。截图原址与完整口径见[验收报告](../verification/acceptance-report.md)及[ADR-0076](../decisions/0076-markdown-table-reading.md)。
 - 续跑自动化：在仓库根执行 `pnpm verify`。真实模型的 live 验收会花模型额度，不放进无头合同测试，记录见验收报告。

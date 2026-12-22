@@ -1,7 +1,9 @@
 # 产品设计：让 Agent 真正交付工作
 
-> 产品设计基础 **v2.2.0**，当前产品 **v4.53.0** · 2026-12-23 · 返回 [文档中心](../README.md) · 相关：[控制台设计](./console-design.md)、[验收报告](../verification/acceptance-report.md)、[边界与路线](../history/roadmap-and-limits.md)。
-> **v4.53.0 从旧提问重新编辑：可继续编辑，不自动重发（当前增量）**：用户往往想改一改旧提问里的措辞或限制再试，而不是重新输入或复制后丢掉当前草稿。现在文字提问上的「重新编辑」只把原文载入未发送输入框；空稿与相同稿直接载入，不同草稿或尚有未发送图片时必须明示对照再确认，取消原样保留。它只服务下一次由用户批准的发送，忙碌中可准备本地起草但不绕过发送／预算边界，不产生额外事件或费用，不携带图片、不改历史、没有服务端草稿。手机内联 polite 反馈与归还输入焦点减少模态到输入框的操作断层。真实 Chrome159 自有隔离代表 Flash／Docker 两视口 **62/62**，自动362项／190模块／Vite1953，19 PNG＋1 JSON；axe incomplete 不当通过或 WCAG。见[ADR-0077](../decisions/0077-question-reuse-and-draft-conflicts.md)、[验证报告](../verification/acceptance-report.md)与[问题与边界](../history/roadmap-and-limits.md)。
+> 产品设计基础 **v2.2.0**，当前产品 **v4.54.0** · 2026-12-23 · 返回 [文档中心](../README.md) · 相关：[控制台设计](./console-design.md)、[验收报告](../verification/acceptance-report.md)、[边界与路线](../history/roadmap-and-limits.md)。
+> **v4.54.0 会话内字面查找：记得一个词，也能回到那一段（当前增量）**：紧接「回到最新」「问答目录」和旧提问复用，读者现在可在当前已加载的规范文字提问与可读回答里按字面查找，不再凭记忆逐屏寻找。结果显示保留大小写的命中高亮与有界上下文，同时给出真实总命中数、命中消息数与截断说明；无结果如实说明、不冒充语义搜索或编造近似答案。原生按钮、键盘焦点交接与关闭还焦让逻辑位置与视觉位置一致；只读已加载内容，不索引工具、思考、草稿、隐藏异常输出、图片 OCR 或未加载历史，不发送消息／调模型／改账本，无后端或依赖变更。真实 Chrome159 自有隔离代表 Flash／Docker 两视口 **43/43**、自动 **367 项／193 模块／Vite1956**、10 PNG＋1 JSON；axe violations空但 incomplete 不当通过或 WCAG。见[ADR-0078](../decisions/0078-conversation-find.md)、[查找架构](../architecture/conversation-find.md)与[验收报告](../verification/acceptance-report.md)。
+>
+> **v4.53.0 从旧提问重新编辑：可继续编辑，不自动重发（历史增量）**：用户往往想改一改旧提问里的措辞或限制再试，而不是重新输入或复制后丢掉当前草稿。现在文字提问上的「重新编辑」只把原文载入未发送输入框；空稿与相同稿直接载入，不同草稿或尚有未发送图片时必须明示对照再确认，取消原样保留。它只服务下一次由用户批准的发送，忙碌中可准备本地起草但不绕过发送／预算边界，不产生额外事件或费用，不携带图片、不改历史、没有服务端草稿。手机内联 polite 反馈与归还输入焦点减少模态到输入框的操作断层。真实 Chrome159 自有隔离代表 Flash／Docker 两视口 **62/62**，自动362项／190模块／Vite1953，19 PNG＋1 JSON；axe incomplete 不当通过或 WCAG。见[ADR-0077](../decisions/0077-question-reuse-and-draft-conflicts.md)、[验证报告](../verification/acceptance-report.md)与[问题与边界](../history/roadmap-and-limits.md)。
 >
 > **v4.52.0 可读回答的宽表：在窄屏也要能逐列读完（历史增量）**：带计划、负责人、日期与验收动作的回答常用多列 Markdown 表格。本轮不改回答内容，只给真实语义表格外包具名、键盘可聚焦的横向滚动区域，宽屏仍自然铺开、窄屏可滑动和用方向键逐列读，外层页面不横溢；无服务端、计费、模型或数据变化。真实代表 Flash/Direct 回答两视口32/32、自动355项，6 PNG＋1 JSON；axe incomplete 仍不当通过或 WCAG，不宣称所有表格或读屏器均已验证。见[ADR-0076](../decisions/0076-markdown-table-reading.md)、[验收报告](../verification/acceptance-report.md)。
 >

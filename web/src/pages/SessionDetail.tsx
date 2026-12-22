@@ -16,6 +16,7 @@ import SessionDialogs from '../features/session/SessionDialogs';
 import SessionBudgetDialog from '../features/session/SessionBudgetDialog';
 import SessionModelDialog from '../features/session/SessionModelDialog';
 import SessionOutlineDialog from '../features/session/SessionOutlineDialog';
+import SessionFindDialog from '../features/session/SessionFindDialog';
 import QuestionReuseDialog from '../features/session/QuestionReuseDialog';
 import SessionChatToolbar from '../features/session/SessionChatToolbar';
 import { useSessionTerminal } from '../features/session/useSessionTerminal';
@@ -62,7 +63,7 @@ function SessionDetailSession({ id, starterPrompt }: { id: string; starterPrompt
       <div className="session-layout">
         <section className="session-main card">
 
-          <SessionChatToolbar busy={busy} status={session.status} hasMore={c.hasMore} events={c.events} outlineCount={c.outline.entries.length} onOpenOutline={c.outline.openOutline} />
+          <SessionChatToolbar busy={busy} status={session.status} hasMore={c.hasMore} events={c.events} outlineCount={c.outline.entries.length} onOpenOutline={c.outline.openOutline} findCount={c.find.messageCount} onOpenFind={c.find.openFind} />
           <TodoCompact plan={c.todoPlan} />
           <ChatTimeline session={session} events={c.events} streamEntries={c.streamEntries} toolResults={c.toolResults} busy={busy} cannotSend={cannotSend} sending={c.sending} hasMore={c.hasMore} loadingOlder={c.loadingOlder} typing={c.typing} onLoadOlder={c.loadOlder} onSuggestion={c.submit} scrollRef={c.scrollRef} onScroll={c.onScroll} detached={c.detached} unseenMessages={c.unseenMessages} onReturnToLatest={c.returnToLatest} onReuseQuestion={c.reuseQuestion} />
           {c.answerRecovery && !busy && !cannotSend ? <AnswerRecovery recovery={c.answerRecovery} sending={c.sending} onContinue={() => void c.submit(ANSWER_RECOVERY_PROMPT)} /> : null}
@@ -75,6 +76,7 @@ function SessionDetailSession({ id, starterPrompt }: { id: string; starterPrompt
       <SessionBudgetDialog open={c.budgetOpen} session={session} saving={c.budgetSaving} error={c.budgetError} onClearError={c.clearBudgetError} onClose={() => c.setBudgetOpen(false)} onSave={c.saveBudget} />
       <SessionModelDialog open={c.modelPickerOpen} session={session} saving={c.modelSaving} onClose={() => c.setModelPickerOpen(false)} onSave={c.saveSessionModel} />
       <SessionOutlineDialog open={c.outline.open} entries={c.outline.entries} hasMore={c.hasMore} onClose={c.outline.closeOutline} onJump={c.outline.jumpToEvent} />
+      <SessionFindDialog open={c.find.open} messageCount={c.find.messageCount} query={c.find.query} result={c.find.result} onQueryChange={c.find.setQuery} onClose={c.find.closeFind} onJump={c.find.jumpToMessage} />
       <QuestionReuseDialog conflict={c.reuseConflict} onClose={c.closeReuseQuestion} onConfirm={c.confirmReuseQuestion} />
       {terminal.terminalOpen ? <Suspense fallback={<div className="terminal-overlay"><div className="terminal-panel terminal-loading" role="status">正在加载沙箱终端…</div></div>}><TerminalPanel session={session} onClose={terminal.closeTerminal} /></Suspense> : null}
     </div>

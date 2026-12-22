@@ -1,8 +1,10 @@
 
-# 验收报告：v4.53.0 旧提问重新编辑、显式草稿冲突与内联 Composer 提示（v4.52 及更早历史归档）
+# 验收报告：v4.54.0 会话内字面查找与结果定位（v4.53 及更早历史归档）
 
 > **历史事实：2026-12-22（Asia/Shanghai）· YangCloud v4.46.0** · [文档中心](../README.md) · [ADR-0070](../decisions/0070-live-recorded-costs.md) · [运行中已记录费用架构](../architecture/live-recorded-costs.md) · [脱敏实测 JSON](../evidence/v4.46.0-live-costs-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。v4.46.0 当时：运行/重调度的回合现在只展示本轮**已经记录**的模型费用，不估算在途或未来；仍是浏览器对既有 canonical 结束记录的纯投影。真实代表 Flash 两轮 `.08+.05=.13 credits`，Chrome159 两视口 **36/36**，自动 **332 项/179 模块/Vite1943**。
-> **最新事实：2026-12-23（Asia/Shanghai）· YangCloud v4.53.0** · [文档中心](../README.md) · [ADR-0077](../decisions/0077-question-reuse-and-draft-conflicts.md) · [提问复用与草稿冲突架构](../architecture/question-reuse-and-draft-conflicts.md) · [脱敏实测 JSON](../evidence/v4.53.0-question-reuse-live.json) · [证据图库](./evidence-gallery.md)。当前只改既有会话规范文字提问的本地复用：复制原文，或「重新编辑」载入未发送输入框作为可编辑草稿；不同草稿或尚有未发送图片时用共享危险确认，取消保留，确认才用既有附件放弃路径清理并替换。忙碌时可准备草稿但发送仍受原守卫阻止，无自动重发、费用、历史改写或后端变更。Composer 内联绿框 polite 状态取代短暂浮层，确认清理后焦点交付回输入框。真实代表 OpenCode Go Flash/Docker 与 Chrome159 自有隔离实例桌面 **40/40**、手机 **22/22**，合计 **62/62**，归档 **19 PNG＋1 份脱敏 JSON**。完整自动验证 **362 项**、190 TS/TSX 模块/190 节点/0 环/0 越层违规、Vite1953；九个 axe 状态 violations 空但仍有 color-contrast incomplete，**不当通过或 WCAG 认证**。详见下方 §0。
+> **最新事实：2026-12-23（Asia/Shanghai）· YangCloud v4.54.0** · [文档中心](../README.md) · [ADR-0078](../decisions/0078-conversation-find.md) · [查找架构](../architecture/conversation-find.md) · [脱敏实测 JSON](../evidence/v4.54.0-conversation-find-live.json) · [证据图库](./evidence-gallery.md)。在既有会话工具栏加入原生「查找」：只投影当前已加载的规范文字提问与非空、未泄漏的可读回答，按大小写不敏感字面文字搜索并显示有界上下文与原生高亮；计数包含全部命中但每条最多3摘要、最多列出40条命中消息且截断明示。关闭共享模态后定位准确 `data-event-id` 并把焦点交给目标。纯前端，无 API／表／依赖／ENV／Runtime／模型调用或费用；自动 **367 项／193 模块／193 节点／0 环／0 违规／Vite1956**，真实 Chrome159 自有隔离 Flash／Docker 桌面 **23/23**、手机 **20/20** 合 **43/43**、10 PNG＋1 JSON，axe violations 空但仍有 contrast incomplete，不当通过。详见下节。
+>
+> **历史事实：2026-12-23（Asia/Shanghai）· YangCloud v4.53.0** · [文档中心](../README.md) · [ADR-0077](../decisions/0077-question-reuse-and-draft-conflicts.md) · [提问复用与草稿冲突架构](../architecture/question-reuse-and-draft-conflicts.md) · [脱敏实测 JSON](../evidence/v4.53.0-question-reuse-live.json) · [证据图库](./evidence-gallery.md)。当前只改既有会话规范文字提问的本地复用：复制原文，或「重新编辑」载入未发送输入框作为可编辑草稿；不同草稿或尚有未发送图片时用共享危险确认，取消保留，确认才用既有附件放弃路径清理并替换。忙碌时可准备草稿但发送仍受原守卫阻止，无自动重发、费用、历史改写或后端变更。Composer 内联绿框 polite 状态取代短暂浮层，确认清理后焦点交付回输入框。真实代表 OpenCode Go Flash/Docker 与 Chrome159 自有隔离实例桌面 **40/40**、手机 **22/22**，合计 **62/62**，归档 **19 PNG＋1 份脱敏 JSON**。完整自动验证 **362 项**、190 TS/TSX 模块/190 节点/0 环/0 越层违规、Vite1953；九个 axe 状态 violations 空但仍有 color-contrast incomplete，**不当通过或 WCAG 认证**。详见下方 §0。
 >
 > **历史事实：2026-12-23（Asia/Shanghai）· YangCloud v4.52.0** · [文档中心](../README.md) · [ADR-0076](../decisions/0076-markdown-table-reading.md) · [宽表阅读架构](../architecture/markdown-table-reading.md) · [脱敏实测 JSON](../evidence/v4.52.0-table-reading-live.json) · [证据图库](./evidence-gallery.md)。当前只改可读 Markdown 中 GFM 表格的渲染外层与作用域 CSS：命名可聚焦滚动区域保留原生表格语义，桌面宽屏铺满可用宽度、窄屏逐列横向读取，不改回答和复制内容；真实 Chrome159 自有隔离会话两视口 **32/32**，自动 **355 项**、**188 模块/节点/0 环/0 越层违规**、Vite **1951**；归档 **6 PNG+1 JSON**。无后端/API/表/Runtime/依赖变更，axe 六态 violations 空但 color-contrast incomplete 仍不当通过，详见下节。
 >
@@ -23,7 +25,23 @@
 
 > 历史事实（v4.35.0）：2026-12-22（Asia/Shanghai）· YangCloud **v4.35.0** · [文档中心](../README.md) · [ADR-0059](../decisions/0059-bounded-closing-answer.md) · [收尾架构](../architecture/bounded-closing-answer.md) · [证据 JSON](../evidence/v4.35.0-bounded-closing-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.35.0 步数上限前无工具收尾；v4.34.0 TodoWrite 及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.53.0 从旧提问重新编辑：只有显式确认才替换未发送草稿（当前）
+## 0. v4.54.0 会话内字面查找：定位已加载的提问与回答（当前）
+
+**范围与实现。** 独立于全局 Sessions 文件／内容搜索，本轮补会话阅读缺口：长记录里读者记得一个词但不知道落在哪条消息。新增纯模块 `conversationFind.ts` 只在浏览器已订阅的规范事件上投影：`user.message` 取 `userMessageParts` 的可见文字（纯图片无可查文字，混合图片只查文字），`agent.message` 取非空、未命中已知工具协议泄漏的可读文字；按事件 id 去重，提问与回答各自编号。状态、用量、思考、工具调用与结果、草稿、错误及隐藏异常输出不在可查文本内，不做配对或自动总结。
+
+**有界、诚实的字面语义。** 查询去首尾空白后裁到80个 UTF-16 单元（输入同样 maxLength80），转义正则元字符后采用大小写不敏感的普通文字匹配；`.*` 和括号按字面处理，不做用户正则、语义／模糊拼写、分词语义、图片 OCR、Unicode 归一化或后台索引。每条消息实际统计全部命中，但仅展示至多3段含命中片段和前后有限的空白折叠上下文，边界明确标记省略号且切点避开孤立代理项。最多列出40条命中消息，总命中次数与命中消息总数仍完整统计；截断时摘要明确只列前 N 条并建议缩小查询。零可查消息与无命中均有清楚的 polite 文案。
+
+**接入、定位与反馈。** `useSessionFind` 持有本地查询与弹窗状态；`SessionChatToolbar` 在既有操作旁增加原生「查找」及已加载可查数，零可查时禁用并由名称说明原因。`SessionFindDialog` 复用共享 Modal，原生搜索输入自动聚焦并由 `aria-describedby` 关联作用域说明，摘要为 `role=status aria-live=polite`，命中是原生结果按钮，保留原始大小写的 `mark` 对应上下文。Escape／关闭保留查询便于重开；选结果后等共享 Modal 清理和还焦帧完成后，两帧计划定位已渲染的 `[data-event-id]`，短暂关闭平滑滚动、把目标移到顶部内侧14px并 clamp，恢复样式；仅当目标不在 `inert` 内时聚焦准确提问或回答。`SessionDetail` 仍仅组合；无新路由、依赖、全局状态库、后端、API、表、环境变量、Runtime 或计费变化。
+
+**自动验证。** 新增 `tests/conversation-find.test.ts`（`pnpm test:find`，已接入 `pnpm verify`）**5 项通过**：只投影可见规范提问与可读回答并排除工具／思考／错误／图片-only／泄漏，字面转义与保留命中大小写，有界上下文与代理对安全及3段上限，45条命中只列40且总数90并报告 limited、80查询界与空输入，SSR 工具栏启用／禁用可访问名称、作用域 CSS 的手机44px目标。最终完整 `pnpm verify` 退出0，日志 `.research/qa/v454-final-verify.log`：严格 TypeScript、自动 **367 项**（上版362＋5）、**193 TS/TSX 模块／193 图节点／0 环／0 层违规**、会话 feature **42 个内聚模块**、`pages/SessionDetail.tsx` 保持薄组合，Vite **1956**。最终构建产物 `index-BtmZgmul.js`1,085.28kB（gzip322.58）、`index-C-cKv6Zi.css`317.74kB（gzip61.55）、懒载 `TerminalPanel-DA75QXkz.js`344.46kB（gzip88.82）、`TerminalPanel-6GBZ9nXN.css`5.24kB（gzip1.92），仅既有 >500kB chunk 警告。验证后未再改产品源码。
+
+**真实代表模型／浏览器验收。** 仅用本轮确定性自建的隔离 QA Agent／会话与一个先前真实代表 OpenCode Go DeepSeek-V4.1-Flash 的 `execute` 回合：真实 Docker Bash 的规范输出含原始 `V453_BASE_OK`，可读提问含 Bash，可读回答说明 Bash 已成功并输出该值；该夹具基线用量 `.03 credits`，本轮查找验收不发送消息、不调用模型、不改夹具或历史，网络非 GET 变更数组空。加固本地实例 Chrome159.0.8154.110：桌面1440×900 **23/23**、手机390×844 **20/20**，共 **43/43**；两份报告失败数组空，console／runtime／page log／failed HTTP 错误全部为空。
+
+- **桌面。** 真实指针打开查找，对 `bash` 得到两条消息（提问1条、回答1条）共2处匹配，原始工具输出中的 token 虽有3处文本出现却不被计入；`.*` 按字面无匹配。真实键盘 Tab 从输入框到第一条提问再到答复结果，答复按钮有可见墨绿焦点环，Enter 后模态关闭并把焦点交给可读答复消息。真实鼠标点击提问结果则聚焦对应 user 消息；Escape 还焦搜索入口，重开仍保留查询与结果。
+- **手机。** 真实触控打开高度的44px工具栏入口；弹窗在390×844内四周留边、无页面外层横溢，输入同查获两条结果，原大小写高亮可读，触控选中较早提问后关闭弹窗、滚回并使该提问在滚动视口内可见并获焦；无匹配与Escape还焦同样通过。仅验证本机Chrome与自有夹具，不宣称全设备、读屏器矩阵或语义准确度。
+- **axe 与边界。** 四态桌面 `violations=[]`（passes 41／32／34／41），但 `color-contrast` incomplete 分别18／1／2／18节点；四态手机 `violations=[]`（passes 41／32／34／41），incomplete 分别13／2／3／17节点。已归档10张最终自有 QA PNG＋1份脱敏 JSON，截图与脱敏数据见[证据图库](./evidence-gallery.md)与[证据说明](../evidence/README.md)。incomplete 未人工逐项判定，**不当作通过或 WCAG 认证**；未测试工具/草稿/未加载历史的运行时搜索（自动纯函数已覆盖排除），不保证超大记录性能或全覆盖读屏器。
+
+## 0. v4.53.0 从旧提问重新编辑：只有显式确认才替换未发送草稿（历史）
 
 **范围与实现。** 可写会话的规范文字 `user.message` 元信息现在有原文「复制」及「重新编辑」；仅文字、无图片且未归档／终止才可复用，含图片的问题不携带附件。纯 `questionReuseConflict` 比较当前未发送文字与旧提问：空白或原文完全一致不确认（即使已有待发送图片），文字不同或任意未发送图片则打开共享 `ConfirmModal`。它同时展示当前草稿与新提问的 Unicode 字符数、有界预览、只列名称的待发送图片数，以及更宽的替换／移除提示；取消保留全部，确认经既有 `abandonPendingImages` 丢弃尚未发送的图片并只替换本地文字稿。载入不自动发送、不调用模型或产生费用，不改历史、Agent、模型或工作区；忙碌期间仍能编辑本地稿，既有发送守卫继续禁止发送。内联 Composer `role="status" aria-live="polite"` 状态明确尚未发送／不会产生费用，确认后共享 Modal 清理完成再聚焦 textarea 并滚入视野，窄屏不再被全局 Toast 挡住。新增 `questionReuse.ts`、`QuestionReuseDialog.tsx`、`tests/question-reuse.test.ts`（7项）并串接既有控制器／Composer／消息／时间线与作用域 CSS；版本推进 v4.53.0。无后端、API、表、依赖、ENV、Runtime 或计费变化。
 

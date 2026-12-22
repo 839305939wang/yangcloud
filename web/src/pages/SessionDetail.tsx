@@ -55,7 +55,7 @@ function SessionDetailSession({ id, starterPrompt }: { id: string; starterPrompt
       <div className="session-layout">
         <section className="session-main card">
 
-          <SessionChatToolbar busy={busy} status={session.status} hasMore={c.hasMore} />
+          <SessionChatToolbar busy={busy} status={session.status} hasMore={c.hasMore} events={c.events} />
           <TodoCompact plan={c.todoPlan} />
           <ChatTimeline session={session} events={c.events} streamEntries={c.streamEntries} toolResults={c.toolResults} busy={busy} cannotSend={cannotSend} sending={c.sending} hasMore={c.hasMore} loadingOlder={c.loadingOlder} typing={c.typing} onLoadOlder={c.loadOlder} onSuggestion={c.submit} scrollRef={c.scrollRef} onScroll={c.onScroll} />
           {c.answerRecovery && !busy && !cannotSend ? <AnswerRecovery recovery={c.answerRecovery} sending={c.sending} onContinue={() => void c.submit(ANSWER_RECOVERY_PROMPT)} /> : null}

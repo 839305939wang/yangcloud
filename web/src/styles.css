@@ -3612,3 +3612,12 @@ body.modal-open { overflow: hidden; }
 .chat-turn-metrics svg { flex: none; margin-right: 1px; color: #526e5b; }
 .chat-turn-metrics b { color: #2d4636; font-weight: 650; }
 .chat-turn-metrics-dot { color: #65776a; }
+
+/* v4.44.0 Live turn progress: a calm clock beside the existing working status; settled metrics stay in the idle footer. */
+.stream-live-running { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 11px; min-width: 0; }
+.stream-live { display: inline-flex; align-items: center; color: #4b6453; font-size: 11px; line-height: 1.55; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.stream-live::before { content: ''; display: inline-block; width: 4px; height: 4px; margin-right: 5px; flex: none; border-radius: 50%; background: #7e9785; }
+@media (max-width: 600px) {
+  .stream-live-running { gap: 2px 9px; }
+  .stream-live { font-size: 10.5px; }
+}

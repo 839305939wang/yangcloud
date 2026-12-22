@@ -1,13 +1,33 @@
 
-# 验收报告：v4.43.0 每轮结束指标与历史事件时间 + 更早历史记录
+# 验收报告：v4.44.0 本轮运行实时进度 + 更早历史记录
 
-> **最新事实：2026-12-22（Asia/Shanghai）· YangCloud v4.43.0** · [文档中心](../README.md) · [ADR-0067](../decisions/0067-turn-metrics.md) · [每轮指标架构](../architecture/turn-metrics.md) · [脱敏实测 JSON](../evidence/v4.43.0-turn-metrics-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.43.0：每个回合结束后可见实际用时、已记录的模型调用次数与已记录的模型费用；历史事件读取补齐已持久化的处理时间，刷新后仍能重建。v4.42.0 及更早记录作为历史保留，最新现状以本顶部与文档中心为准。
+> **最新事实：2026-12-22（Asia/Shanghai）· YangCloud v4.44.0** · [文档中心](../README.md) · [ADR-0068](../decisions/0068-live-turn-progress.md) · [实时进度架构](../architecture/live-turn-progress.md) · [脱敏实测 JSON](../evidence/v4.44.0-live-progress-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.44.0：忙碌或重调度时，工具栏在本轮首次 running 后显示每秒更新的实际等待、已记录的模型调用结束次数与已开始的工具数；idle 后实时条消失，仍用 v4.43 的结束页脚说明实际用时、调用与模型费用。v4.43.0 及更早记录作为历史保留，最新现状以本顶部与文档中心为准。
+
+> 历史事实（v4.43.0）：2026-12-22（Asia/Shanghai）· YangCloud v4.43.0 · [文档中心](../README.md) · [ADR-0067](../decisions/0067-turn-metrics.md) · [每轮指标架构](../architecture/turn-metrics.md) · [脱敏实测 JSON](../evidence/v4.43.0-turn-metrics-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。当时新增：每个回合结束后可见实际用时、已记录的模型调用次数与已记录的模型费用；历史事件读取补齐已持久化的处理时间，刷新后仍能重建。v4.42.0 及更早记录作为历史保留，最新现状以本页顶部与文档中心为准。
 
 > 历史事实（v4.39.0）：2026-12-22（Asia/Shanghai）· YangCloud v4.39.0 · [文档中心](../README.md) · [ADR-0063](../decisions/0063-per-session-response-mode.md) · [每会话答复方式架构](../architecture/per-session-response-mode.md) · [脱敏实测 JSON](../evidence/v4.39.0-session-response-mode-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.39.0 的每会话答复方式：默认继承 Agent 的答复姿态，空闲时可在同一会话显式切换接下来的执行／咨询。v4.38.0 及更早记录作为历史保留，最新现状以本顶部与文档中心为准。
 
 > 历史事实（v4.35.0）：2026-12-22（Asia/Shanghai）· YangCloud **v4.35.0** · [文档中心](../README.md) · [ADR-0059](../decisions/0059-bounded-closing-answer.md) · [收尾架构](../architecture/bounded-closing-answer.md) · [证据 JSON](../evidence/v4.35.0-bounded-closing-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.35.0 步数上限前无工具收尾；v4.34.0 TodoWrite 及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.43.0 每轮结束指标：从只有会话累计账，到看见这一轮实际花了什么（当前）
+## 0. v4.44.0 本轮运行实时进度：等待时看见已经发生的时间、模型调用和工具（当前）
+
+**来自真实使用的摩擦。** v4.43.0 的页脚只在回合结束后说明这次用了多久、调用几次和模型费用。真实长回合可能等待几十秒，期间仍只有静态的「智能体正在工作，请稍候…」或重试提示，用户不知道已经等了多久、模型是否已经调用工具、是否还在推进。一个只在结束时出现的统计，解决不了解等待中的不确定。
+
+**从本轮真实事件投影，不增加第二套时钟或账本。** `activeTurnProgress(events)` 从已加载的 canonical 事件找首次本轮 `session.status_running` 的持久化处理时间；重调度产生的新 running 不重置起点。起点之后每个 `span.model_request_end` 计一次已记录的模型调用结束，每个 `agent.tool_use` 计一次已经开始的操作；起点前、回合外与孤立事件不计。`session.status_idle` 立即使投影为空。`liveTurnSummary` 从首次 running 到当前客户端时间给出实际的墙上等待（按 0.1 秒显示，继续沿用分钟/小时格式），只追加非零的「N 次模型调用」「M 项工具操作」，不显示费用。结束之后仍由 v4.43 的 `turnMetricsByEvent` 按实际记录产生独立页脚，不把运行中读数当结算。
+
+**有边界可解释的工具栏。** `SessionChatToolbar` 接受已加载的 `events`，空闲时保持旧提示。忙碌且投影有起点时，在既有忙碌/重试文案旁渲染 `LiveTurnClock`：小绿点、等待秒表与已有计数。没有有效起点则仍显示忙碌文案但不猜秒表。每秒更新且每次重新读 `Date.now()`，后台标签页恢复后按墙钟追赶；idle 后组件移除。时钟使用语义 `role=timer`、`aria-live=off`，不每秒向读屏器播报。纯前端改动，不改模型、Runtime、事件、预算、结算或 API，无新表、路由、ENV、依赖或迁移。
+
+**真实模型、两个视口。** 自有 QA Agent/会话经 OpenCode Go DeepSeek-V4.1-Flash 与真实 Docker。桌面第一回合要求三个 Bash 严格串行并把标记写入结果（命令含 `sleep 5`，实际 stdout 分别带 `V444_LIVE_1`、`V444_LIVE_2`、`V444_LIVE_3`）：运行中观察到秒表与计数递增，结束后为 **4 次已记录的模型调用、3 项工具、25.6 秒、模型费用 `.06 credits`**；四次调用结束记录累计 `.06`，三次工具均成功。随后全新手机浏览器打开同一会话，保留上一回合精确页脚，再开始一个真实 Bash 回合：运行中秒表从2秒附近继续，已见1次调用和1项工具，最终为 **2 次模型调用、1 项工具、8.3 秒、`.04 credits`**；此前页脚仍为 `.06`，会话累计 `.10` 与已记录用量一致。实际浏览器 console、runtime 异常、应用错误日志与失败资源请求均为空。
+
+**真实浏览器验收与视觉。** Chrome159.0.8154.110，桌面 1440×900 **17/17**、手机 390×844 **17/17**，共 **34/34**。以真实输入和 Enter 发起消息，核对忙碌状态、计时在至少两次采样间变化且累计不减、模型/工具已显示计数不超过最后 canonical 总数、工具输出和最终答复、idle 后实时条消失并出现对应页脚、历史页脚保留、无外页横溢。桌面工具栏与等待图标同区但以独立绿点秒表区分；手机同栏自然换行，实测无裁切或重叠。没有发现需改产品的视觉/交互缺陷，未改原始用户会话。
+
+**自动门槛与可访问性边界。** `tests/turn-metrics.test.ts` 由6项增至 **9项**，新增活动投影只在首次 running 后计数、重调度不清起点；空闲/孤立事件不计、idle 清零；零计数省略、负或非有限时间和分钟/小时格式；服务端渲染检查时钟 `role=timer aria-live=off`、忙碌/重试仍计时、无起点无秒表与空闲不显示。最终 `pnpm verify` exit0：严格 TypeScript、按既定口径 **328 项**（上版325＋3）、**179 个 TS/TSX 模块／179 节点／0 环形依赖／0 层违规**、Vite **1943 modules**；最终生产资产 JS `index-CSEnyDcp.js` 1,053.16kB（gzip 312.84）、CSS `index-Cba8piir.css` 301.95kB（gzip 58.67）、懒加载 TerminalPanel JS344.46kB/CSS5.24kB，只有既有 >500kB chunk 提示。四个 axe 状态（桌面运行中/结束、手机运行中/结束）全部 `violations=[]`，但仍有 serious `color-contrast` incomplete，节点数分别 **7 / 16 / 14 / 15**；未清，**不当通过或宣称 WCAG 认证**。
+
+**已知边界。** 时间是基于服务端持久时间与客户端墙钟的等待，依赖两端时钟基本同步，不是 provider 延迟、排他 CPU、任务完成百分比或预计完成时间；首次加载之前即已消耗的时间无法凭空恢复，无起点时不显示。模型调用数是已写出结束记录的尝试，不是仍在飞行的请求数，也不能推断还剩几步；工具数是已开始的 `tool_use`，不是成功数或结果完成数，不保证任务成功。运行中不估算尚未结算的费用或 token；实时条在 idle 消失，结算口径仍只有已记录模型费用。未测试所有 provider、浏览器、真实读屏器、多标签同步或后台通知，也无跨轮进度报表。
+
+**证据与文档。** 归档 `v4.44.0-live-progress-live.json`（脱敏完整实测）与4张代表 PNG：`v4.44.0-live-progress-{desktop-running,desktop-final,mobile-running,mobile-final}.png`。证据目录 **459 件原始证据 = 317 PNG + 52 JPEG + 90 JSON**（另有 README 共460）。`pnpm docs:check` 结果：167 个 Markdown（docs 下166）、5591 条相对链接、166 篇 docs 可达、13 个图、330 张 PNG、0 围栏错误、0 密钥命中、0 错误。详见 [ADR-0068](../decisions/0068-live-turn-progress.md)、[实时进度架构](../architecture/live-turn-progress.md)、[证据图库](./evidence-gallery.md)与[实测 JSON](../evidence/v4.44.0-live-progress-live.json)。
+
+## 0. v4.43.0 每轮结束指标：从只有会话累计账，到看见这一轮实际花了什么（历史）
 
 **来自真实使用的摩擦。** 会话侧栏只有全段累计 Credits，每轮停止条只写停止原因。用户回看长对话时无法分辨：刚才是一句短咨询，还是含多次模型调用和工具的长任务；一次重试又占了多少。对用户而言「这一轮等了 11.1 秒、调用两次、模型费用 .04」比只有会话总和更能解释体验。只在浏览器内存里统计无法在刷新后重建。
 

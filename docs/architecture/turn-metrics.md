@@ -1,5 +1,6 @@
 # 每轮结束后的三项事实：从事件账本到会话页脚
 
+> 适用 **v4.43.0** 的结束指标基线与历史时间补全；v4.44.0 已在此之上加入忙碌时的实时投影，当前行为以[实时进度架构](./live-turn-progress.md)为准，本页保留结束口径与证据。
 > 适用 **v4.43.0**。实现：`web/src/features/session/turnMetrics.ts`、`ChatTimeline.tsx`、`ChatEventItem.tsx` 与 `server/src/events.ts`。决策背景见 [ADR-0067](../decisions/0067-turn-metrics.md)，最终实测见[验收报告](../verification/acceptance-report.md)及[脱敏证据](../evidence/v4.43.0-turn-metrics-live.json)。
 
 ## 1. 问题与边界

@@ -1,9 +1,10 @@
-// Pure checks for completed-turn elapsed time, model calls and recorded credits.
+// Pure checks for completed-turn metrics and the live running-turn clock.
 import assert from 'node:assert/strict';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { formatTurnDuration, turnMetricsByEvent, turnMetricsSummary } from '../web/src/features/session/turnMetrics.ts';
+import { activeTurnProgress, formatTurnDuration, liveTurnSummary, turnMetricsByEvent, turnMetricsSummary } from '../web/src/features/session/turnMetrics.ts';
 import ChatEventItem from '../web/src/features/session/ChatEventItem.tsx';
+import SessionChatToolbar, { LiveTurnClock } from '../web/src/features/session/SessionChatToolbar.tsx';
 
 let passed = 0;
 function check(name: string, fn: () => void): void { try { fn(); passed++; console.log('  ✓ ' + name); } catch (e) { console.error('  ✗ ' + name); throw e; } }
@@ -68,6 +69,42 @@ check('the idle divider renders the note only when paired metrics exist, without
   assert.match(html, /role="note"/); assert.match(html, /本轮用时 <b>30\.3 秒<\/b>/); assert.match(html, /2 次模型调用/); assert.match(html, /模型费用 <b>0\.45 credits<\/b>/); assert.match(html, /本轮结束 · 达到预算上限/);
   assert.equal(renderToStaticMarkup(element()).includes('chat-turn-metrics'), false);
   assert.match(renderToStaticMarkup(element()), /本轮结束 · 达到预算上限/);
+});
+
+
+check('live progress follows only the active turn, counts ended attempts and started tools, and survives rescheduling', () => {
+  const events: any[] = [ev('span.model_request_end', 10, { model_usage: { credits: 9 } }), ev('agent.tool_use', 20, { name: 'Bash' }),
+    running(1000), end(31000, 0.03), ev('span.model_request_start', 31001), ev('agent.tool_use', 31100, { name: 'Read' }), ev('agent.tool_result', 31500, { is_error: true }),
+    end(41000, 0.05, true), ev('session.status_rescheduled', 41100), running(50000), ev('agent.tool_use', 50100, { name: 'Bash' })];
+  assert.deepEqual(activeTurnProgress(events), { startedAt: Date.UTC(2026, 11, 22, 10, 0, 1), modelCalls: 2, toolCalls: 2 });
+  assert.equal(activeTurnProgress([]), null);
+  assert.equal(activeTurnProgress(events.slice(0, 2)), null);
+  assert.equal(activeTurnProgress([...events, idle(60000)]), null);
+});
+
+check('live wording omits zero counts, never shows negative elapsed time, and stays compact at minute boundaries', () => {
+  const start = 1_000_000;
+  assert.equal(liveTurnSummary({ startedAt: start, modelCalls: 0, toolCalls: 0 }, start + 12345), '本轮已进行 12.3 秒');
+  assert.equal(liveTurnSummary({ startedAt: start, modelCalls: 2, toolCalls: 1 }, start + 60000), '本轮已进行 1 分 0 秒 · 2 次模型调用 · 1 项工具操作');
+  assert.equal(liveTurnSummary({ startedAt: start, modelCalls: 1, toolCalls: 0 }, start - 5000), '本轮已进行 0.0 秒 · 1 次模型调用');
+  assert.equal(liveTurnSummary({ startedAt: start, modelCalls: 0, toolCalls: 0 }, Number.NaN), '本轮已进行 0.0 秒');
+});
+
+check('the busy toolbar and clock present a quiet timer only while loaded events prove an active turn', () => {
+  const progress = { startedAt: 1000, modelCalls: 1, toolCalls: 2 };
+  const clock = renderToStaticMarkup(React.createElement(LiveTurnClock, { progress, now: 28000 }));
+  assert.match(clock, /role="timer"/); assert.match(clock, /aria-live="off"/); assert.match(clock, /本轮已进行 27\.0 秒 · 1 次模型调用 · 2 项工具操作/);
+  const events: any[] = [running(0), ev('span.model_request_end', 500, { model_usage: { credits: 0.03 } }), ev('agent.tool_use', 600, { name: 'Bash' })];
+  const renderToolbar = (busy: boolean, status: string, list: any[]) => renderToStaticMarkup(React.createElement(SessionChatToolbar, { busy, status, hasMore: false, events: list }));
+  const working = renderToolbar(true, 'running', events);
+  assert.match(working, /role="timer"/); assert.match(working, /智能体正在工作，请稍候…/); assert.match(working, /本轮已进行 /); assert.match(working, /1 次模型调用 · 1 项工具操作/);
+  assert.doesNotMatch(working, /模型费用|credits/);
+  const retrying = renderToolbar(true, 'rescheduling', events);
+  assert.match(retrying, /遇到临时错误，正在重试…/); assert.match(retrying, /role="timer"/);
+  const waitingWithoutBoundary = renderToolbar(true, 'running', []);
+  assert.match(waitingWithoutBoundary, /智能体正在工作，请稍候…/); assert.equal(waitingWithoutBoundary.includes('role="timer"'), false);
+  const finished = renderToolbar(false, 'idle', events);
+  assert.match(finished, /本轮已结束，输入消息开始下一轮/); assert.equal(finished.includes('role="timer"'), false);
 });
 
 console.log('\nTurn metrics projection: ' + passed + ' passed');

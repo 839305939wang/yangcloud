@@ -5,6 +5,7 @@ import { useApp } from '../../store';
 import type { ApiEvent, Session } from '../../types';
 import { EVENT_TYPES, eventsToText, mergeEvents, textOf, type EventsPage, type StreamEntry } from './sessionModel';
 import { findTodoPlan } from './todoPlan';
+import { findContinuationOffer } from './continuationModel';
 import { findAnswerRecovery, isLeakedToolProtocol } from './finalAnswer';
 import { useSessionDraft } from './useSessionDraft';
 import type { AgentResponseMode } from '../agent-editor/responseMode';
@@ -243,6 +244,7 @@ export function useSessionController(id: string, starterPrompt: string) {
   }, [events]);
   const todoPlan = useMemo(() => findTodoPlan(events, toolResults), [events, toolResults]);
   const answerRecovery = useMemo(() => findAnswerRecovery(events, hasMore), [events, hasMore]);
+  const continuationOffer = useMemo(() => findContinuationOffer(events), [events]);
 
 
   const busy = !!session && (session.status === 'running' || session.status === 'rescheduling');
@@ -416,7 +418,7 @@ export function useSessionController(id: string, starterPrompt: string) {
   };
 
   return {
-    session, events, streams, streamEntries, toolResults, todoPlan, answerRecovery, hasConversation, typing,
+    session, events, streams, streamEntries, toolResults, todoPlan, answerRecovery, continuationOffer, hasConversation, typing,
     loading, loadError, hasMore, loadingOlder, connection, modeSaving, modeError, changeResponseMode,
     input, setInput, draftStatus: draft.status, draftRestored: draft.restored, pendingImages, uploadingImages, uploadImages, removeImage, retryImage, sending, stopping, actionError,
     archiveOpen, setArchiveOpen, archiving, restoring, reclaimOpen, setReclaimOpen, reclaiming, renameOpen, setRenameOpen, renameValue, setRenameValue, renaming,

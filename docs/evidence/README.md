@@ -1,13 +1,15 @@
 # 证据目录
 
-本目录保存可复核的视觉与机器证据（**424 个原始文件：287 张 PNG、52 张 JPEG、85 份 JSON**；连同本说明共 425 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
+本目录保存可复核的视觉与机器证据（**430 个原始文件：292 张 PNG、52 张 JPEG、86 份 JSON**；连同本说明共 431 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
 
 - 逐张说明与嵌入： [证据图册](../verification/evidence-gallery.md)。
 - 续跑自动化：在仓库根执行 `pnpm verify`。真实模型的 live 验收会花模型额度，不放进无头合同测试，记录见验收报告。
 - axe 文件是浏览器内 axe-core 4.10.2 对当时路由的结果摘要；incomplete 不等于通过。
 - v2.2-03 是合成 5xx 的演示夹具，不是真实事故；v1.0-03/04 的排队与失败卡是真实过程记录。
 
-2026-12-22 的 **v4.39.0 每会话答复方式验收（当前）** 新增 **9 件原始证据 = 8 张 PNG + 1 份脱敏 JSON**。`v4.39.0-session-response-mode-live.json` 汇总自有生产 QA 会话、真实 Docker 与 OpenCode Go DeepSeek-V4.1-Flash：默认继承咨询，经真实键盘 Select 改为执行，一次 Bash 返回 `V439_EXEC_OK 42`，两次成功调用共 .10 credits；指针切回咨询后单次成功调用 .05 credits、零工具、可读答复，累计 .15。运行中直接 API 修改得到 409 `session_busy`，Agent 始终 v1、未改原用户会话。Chrome159.0.8154.110 两视口完成 48/48 检查；包含真实保存禁用触发按钮后焦点落 body 的缺陷修复与重测。六态 axe `violations=[]` 但各余 `color-contrast` incomplete（节点数见 JSON），**不当通过**。八个 `v4.39.0-session-mode-*.png` 展示桌面初始继承、菜单、执行中、执行结果、最终咨询与手机咨询、菜单、最终状态；细节见[证据图库](../verification/evidence-gallery.md)与[验收报告](../verification/acceptance-report.md)。
+2026-12-22 的 **v4.40.0 有界答复后的显式继续验收（当前）** 新增 **6 件原始证据 = 5 张 PNG + 1 份脱敏 JSON**。`v4.40.0-continuation-live.json` 汇总自有 QA 会话、真实 Docker 与 OpenCode Go DeepSeek-V4.1-Flash，临时 4 步上限：首轮 4 次成功模型调用 .20 credits、3 次 Bash 写 `notes/step1.txt` 到 `step3.txt`，可读答复如实说还剩第 4、5 项，界面展示邀请。点击前键入但未发送一条草稿，真实指针点「继续推进」后仅新增一条普通用户消息；草稿保留。第二轮 3 次成功调用 .28 credits，模型只做 2 次必要 Bash 写出并读回 step4/5，无多余核验，五文件齐全、`end_turn`，自然完成分隔条取代邀请。累计 .20→.48。Chrome159.0.8154.110 两视口及点击流程 **21/21**；三态 axe `violations=[]`，但各余 serious `color-contrast` incomplete（桌面初始 2 节点、手机 1 节点、完成桌面 6 节点），未清、**不当通过**。五张 `v4.40.0-continuation-*.png` 仅取自自有 QA：桌面有界答复、手机有界答复、草稿+可点击邀请、续接运行中、全部完成。详见[证据图库](../verification/evidence-gallery.md)与[验收报告](../verification/acceptance-report.md)。
+
+2026-12-22 的 **v4.39.0 每会话答复方式验收（历史）** 新增 **9 件原始证据 = 8 张 PNG + 1 份脱敏 JSON**。`v4.39.0-session-response-mode-live.json` 汇总自有生产 QA 会话、真实 Docker 与 OpenCode Go DeepSeek-V4.1-Flash：默认继承咨询，经真实键盘 Select 改为执行，一次 Bash 返回 `V439_EXEC_OK 42`，两次成功调用共 .10 credits；指针切回咨询后单次成功调用 .05 credits、零工具、可读答复，累计 .15。运行中直接 API 修改得到 409 `session_busy`，Agent 始终 v1、未改原用户会话。Chrome159.0.8154.110 两视口完成 48/48 检查；包含真实保存禁用触发按钮后焦点落 body 的缺陷修复与重测。六态 axe `violations=[]` 但各余 `color-contrast` incomplete（节点数见 JSON），**不当通过**。八个 `v4.39.0-session-mode-*.png` 展示桌面初始继承、菜单、执行中、执行结果、最终咨询与手机咨询、菜单、最终状态；细节见[证据图库](../verification/evidence-gallery.md)与[验收报告](../verification/acceptance-report.md)。
 
 2026-12-22 的 **v4.38.0 显式答复模式验收（历史）** 新增 **7 件原始证据 = 6 张 PNG + 1 份脱敏 JSON**。`v4.38.0-consultation-mode-live.json` 汇总真实 Docker/OpenCode Go DeepSeek-V4.1-Flash 的自有 QA：咨询被告知首次低预算露营的三大必备与一条安全提醒，1 模型请求、0 工具、0 Todo、1 条 354 字符答复、end_turn、快照 .03 credits；显式执行对照最初因 JS 引号错误 Bash 失败，模型如实说明（快照 .07，不算成功），修正追问成功 1 Bash/2 请求/.06，累计 .13。六张自有 QA 截图覆盖咨询/执行会话及模式设置桌面/手机；Chrome159 两视口与编辑器保存往返 45/45，保存 execute→v6、consult→v7 保留模板元数据。九态 axe violations 空但各余一条 color-contrast incomplete（5/1/9/5/7/5/7/8/7），不当通过；走查实际发现并修复 Markdown fenced code 横滚手机不可键盘聚焦，ArrowRight 使 scrollLeft 0→40。仅代表模型和自有夹具，不提交原始正文/cookie。详见 [ADR-0062](../decisions/0062-response-modes.md)、[答复模式架构](../architecture/response-modes.md)与[验收报告](../verification/acceptance-report.md)。
 

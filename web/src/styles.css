@@ -3532,3 +3532,19 @@ body.modal-open { overflow: hidden; }
   .session-mode-select.yselect-trigger { min-height: 44px; font-size: 12px; }
   .session-mode-help { font-size: 10.5px; line-height: 1.68; }
 }
+
+/* v4.40.0 Bounded continuation: a calm, explicit user-controlled next step after max steps or length. */
+.continuation-offer { flex: 0 0 auto; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 11px; margin: 0 18px 10px; padding: 12px 14px; border: 1px solid #cadccb; border-radius: 14px; background: #f2f7ee; }
+.continuation-offer-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: #dfecda; color: #275b3d; }
+.continuation-offer-copy { min-width: 0; }
+.continuation-offer-title { display: block; color: #203e2c; font-size: 13px; font-weight: 660; line-height: 1.5; }
+.continuation-offer-copy p { margin: 3px 0 0; color: #3e5747; font-size: 11.5px; line-height: 1.65; overflow-wrap: anywhere; }
+.continuation-offer-copy .continuation-offer-meta { color: #496250; }
+.continuation-offer .btn { white-space: nowrap; }
+.continuation-offer .btn > svg { flex: none; }
+@media (max-width: 600px) {
+  .continuation-offer { grid-template-columns: 30px minmax(0, 1fr); align-items: start; gap: 8px 9px; margin: 0 11px 8px; padding: 10px 11px; border-radius: 12px; }
+  .continuation-offer-icon { width: 30px; height: 30px; border-radius: 9px; }
+  .continuation-offer .btn { grid-column: 2; justify-self: start; min-height: 44px; }
+  .continuation-offer-copy .continuation-offer-meta { margin-top: 1px; }
+}

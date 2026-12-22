@@ -1,0 +1,691 @@
+{
+  "version": "v4.40.0",
+  "recorded_at": {
+    "desktop_bounded": "2026-12-22T08:02:36.293Z",
+    "mobile_resting": "2026-12-22T08:03:50.754Z",
+    "desktop_continuation": "2026-12-22T08:04:22.239Z"
+  },
+  "scope": "Own QA Agent and session on 127.0.0.1:4310 with Node22 host cap YANGCLOUD_MAX_STEPS=4 only for QA. Real Chromium pointer/keyboard, real OpenCode Go provider. Original user data was not modified. Final run uses the refined kind-aware prompt; the earlier run that found repeated budget exhaustion was QA feedback only.",
+  "browser": "Chrome/159.0.8154.110",
+  "model": "opencode-go:deepseek-v4.1-flash",
+  "fixture": {
+    "agent_id": "agent_f219779324d5f7743e3cc26b",
+    "agent_version": 1,
+    "session_id": "sess_aacec9a34e69a9b872bb8449",
+    "title": "QA v4.40.0｜五步任务：有界收尾 → 继续推进",
+    "response_mode": "execute",
+    "initial_user_prompt": "请严格执行下面 5 个编号步骤。它们是独立的 Bash 操作，请从第 1 步开始，一次只执行一个步骤，看到这一步的工具结果后再执行下一步；不要合并命令或跳步，也不要一次调用多个 Bash。\n1. mkdir -p notes 并写入 notes/step1.txt，唯一内容是 V440_STEP_1 加换行。\n2. 写入 notes/step2.txt，唯一内容是 V440_STEP_2 加换行。\n3. 写入 notes/step3.txt，唯一内容是 V440_STEP_3 加换行。\n4. 写入 notes/step4.txt，唯一内容是 V440_STEP_4 加换行。\n5. 写入 notes/step5.txt，唯一内容是 V440_STEP_5 加换行。\n如果这一轮无法做完所有步骤，请在最后明确列出已完成的步骤和尚未完成的步骤，不要声称没做过的步骤已完成。",
+    "expected_files": [
+      {
+        "path": "notes/step1.txt",
+        "text": "V440_STEP_1\n"
+      },
+      {
+        "path": "notes/step2.txt",
+        "text": "V440_STEP_2\n"
+      },
+      {
+        "path": "notes/step3.txt",
+        "text": "V440_STEP_3\n"
+      },
+      {
+        "path": "notes/step4.txt",
+        "text": "V440_STEP_4\n"
+      },
+      {
+        "path": "notes/step5.txt",
+        "text": "V440_STEP_5\n"
+      }
+    ]
+  },
+  "axe_interpretation": "violations=0 means automated rules had no findings. Each color-contrast incomplete is not a pass and is not a WCAG conformance claim.",
+  "desktop_bounded": {
+    "recorded_at": "2026-12-22T08:02:36.293Z",
+    "ended_at": "2026-12-22T08:03:00.817Z",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "total_checks": 4,
+    "passed": 4,
+    "checks": [
+      {
+        "name": "fresh QA session is idle and has no continuation offer before the run",
+        "pass": true
+      },
+      {
+        "name": "real keyboard inserted the five-step prompt",
+        "pass": true
+      },
+      {
+        "name": "during the real turn the mode selector is locked, stop is the active send action, and drafting stays allowed",
+        "pass": true
+      },
+      {
+        "name": "first bounded turn ended at max_turns with a continuation offer",
+        "pass": true
+      }
+    ],
+    "result": {
+      "status": "idle",
+      "stop_reason": "max_turns",
+      "usage": {
+        "model_credits": 0.2,
+        "sandbox_runtime_credits": 0,
+        "tool_credits": {},
+        "total_credits": 0.2
+      },
+      "input_tokens": 6972,
+      "output_tokens": 685
+    },
+    "model_calls": {
+      "starts": 4,
+      "ends": [
+        {
+          "is_error": false,
+          "credits": 0.06
+        },
+        {
+          "is_error": false,
+          "credits": 0.06
+        },
+        {
+          "is_error": false,
+          "credits": 0.01
+        },
+        {
+          "is_error": false,
+          "credits": 0.07
+        }
+      ]
+    },
+    "tools": [
+      {
+        "name": "Bash",
+        "input": {
+          "command": "mkdir -p notes && printf 'V440_STEP_1\\n' > notes/step1.txt && cat notes/step1.txt",
+          "description": "创建 notes 目录并写入 step1.txt"
+        },
+        "result": {
+          "is_error": false,
+          "text": "V440_STEP_1\n"
+        }
+      },
+      {
+        "name": "Bash",
+        "input": {
+          "command": "printf 'V440_STEP_2\\n' > notes/step2.txt && cat notes/step2.txt",
+          "description": "写入 step2.txt"
+        },
+        "result": {
+          "is_error": false,
+          "text": "V440_STEP_2\n"
+        }
+      },
+      {
+        "name": "Bash",
+        "input": {
+          "command": "printf 'V440_STEP_3\\n' > notes/step3.txt && cat notes/step3.txt",
+          "description": "写入 step3.txt"
+        },
+        "result": {
+          "is_error": false,
+          "text": "V440_STEP_3\n"
+        }
+      }
+    ],
+    "workspace_after_first_turn": [
+      {
+        "path": "notes/step1.txt",
+        "exists": true,
+        "text": "V440_STEP_1\n"
+      },
+      {
+        "path": "notes/step2.txt",
+        "exists": true,
+        "text": "V440_STEP_2\n"
+      },
+      {
+        "path": "notes/step3.txt",
+        "exists": true,
+        "text": "V440_STEP_3\n"
+      },
+      {
+        "path": "notes/step4.txt",
+        "exists": false,
+        "text": null
+      },
+      {
+        "path": "notes/step5.txt",
+        "exists": false,
+        "text": null
+      }
+    ],
+    "assistant_replies": [
+      "我会按顺序一次执行一步。",
+      "**已完成：步骤 1–3；未完成：步骤 4、5。**\n\n已完成的操作如下（每次只执行一个步骤，并且每一步都用 `cat` 回读验证）：\n\n| 步骤 | 结果 |\n|---|---|\n| 1 | 已执行 `mkdir -p notes`，并写入 `notes/step1.txt`，其内容为 `V440_STEP_1` 加换行，回读结果一致 |\n| 2 | 已写入 `notes/step2.txt`，其内容为 `V440_STEP_2` 加换行，回读结果一致 |\n| 3 | 已写入 `notes/step3.txt`，其内容为 `V440_STEP_3` 加换行，回读结果一致 |\n\n尚未完成的步骤：\n\n- 步骤 4：`notes/step4.txt`（内容应为 `V440_STEP_4` 加换行），**尚未创建**。\n- 步骤 5：`notes/step5.txt`（内容应为 `V440_STEP_5` 加换行），**尚未创建**。\n\n原因：本轮的工具调用预算已用完（前面 3 个步骤各占用一步）。这些文件位于沙箱的 `/data/notes` 目录下；下一轮我可以从步骤 4 继续，只需按同样方式依次写入这两个文件即可，我会先确认 step4、step5 不存在，再写入它们。"
+    ],
+    "offer": {
+      "title": "想继续核实或推进吗？",
+      "body": "本轮因为模型调用步数达到上限，先给出了上面的答复。可以接着这次会话的上下文再推进一轮。",
+      "meta": "继续会发送一条新消息并开始新回合，可能产生模型或工具费用。",
+      "button": {
+        "text": "继续推进",
+        "disabled": false,
+        "rect": {
+          "x": 977.234375,
+          "y": 639.765625,
+          "width": 92.765625,
+          "height": 31,
+          "right": 1070,
+          "bottom": 670.765625
+        }
+      },
+      "rect": {
+        "x": 299,
+        "y": 610.546875,
+        "width": 786,
+        "height": 89.4375,
+        "right": 1085,
+        "bottom": 699.984375
+      },
+      "text_overflow": [
+        {
+          "text": "想继续核实或推进吗？",
+          "sw": 607,
+          "cw": 607,
+          "sh": 20,
+          "ch": 20,
+          "clipped": false
+        },
+        {
+          "text": "本轮因为模型调用步数达到上限，先给出了上面的答复。可以接着这次会话的上下文再推进一轮。",
+          "sw": 607,
+          "cw": 607,
+          "sh": 19,
+          "ch": 19,
+          "clipped": false
+        },
+        {
+          "text": "继续会发送一条新消息并开始新回合，可能产生模型或工具费用。",
+          "sw": 607,
+          "cw": 607,
+          "sh": 19,
+          "ch": 19,
+          "clipped": false
+        }
+      ]
+    },
+    "busy_composer": {
+      "textarea_disabled": false,
+      "textarea_value": "",
+      "stop_controls": [
+        {
+          "text": "停止本轮",
+          "disabled": false
+        }
+      ],
+      "mode_disabled": true
+    },
+    "axe": {
+      "passes": 46,
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 2,
+          "note": "axe incomplete: not a pass and not a WCAG certification",
+          "targets": [
+            [
+              ".workspace-avatar"
+            ],
+            [
+              ".chat-divider-text"
+            ]
+          ]
+        }
+      ]
+    },
+    "automation_errors": {
+      "console": 0,
+      "runtime": 0,
+      "log": 0,
+      "responses": 0
+    }
+  },
+  "mobile_bounded": {
+    "recorded_at": "2026-12-22T08:03:50.754Z",
+    "ended_at": "2026-12-22T08:03:52.526Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "total_checks": 5,
+    "passed": 5,
+    "checks": [
+      {
+        "name": "a fresh mobile browser opens the same idle bounded turn with its continuation offer",
+        "pass": true
+      },
+      {
+        "name": "mobile offers another turn without horizontal overflow",
+        "pass": true
+      },
+      {
+        "name": "the continuation card and its copy fit the mobile width without clipping",
+        "pass": true
+      },
+      {
+        "name": "the mobile continuation action is enabled and meets the 44px touch target",
+        "pass": true
+      },
+      {
+        "name": "the card sits fully above the composer, outside the scrolling transcript",
+        "pass": true
+      }
+    ],
+    "offer": {
+      "title": "想继续核实或推进吗？",
+      "button": {
+        "text": "继续推进",
+        "disabled": false,
+        "loading": null,
+        "rect": {
+          "x": 77,
+          "y": 726.671875,
+          "width": 92.765625,
+          "height": 44,
+          "right": 169.765625,
+          "bottom": 770.671875
+        }
+      },
+      "rect": {
+        "x": 26,
+        "y": 608.296875,
+        "width": 338,
+        "height": 173.375,
+        "right": 364,
+        "bottom": 781.671875
+      },
+      "text_overflow": [
+        {
+          "text": "想继续核实或推进吗？",
+          "sw": 275,
+          "cw": 275,
+          "sh": 20,
+          "ch": 20,
+          "clipped": false
+        },
+        {
+          "text": "本轮因为模型调用步数达到上限，先给出了上面的答复。可以接着这次会话的上下文再推进一轮。",
+          "sw": 275,
+          "cw": 275,
+          "sh": 38,
+          "ch": 38,
+          "clipped": false
+        },
+        {
+          "text": "继续会发送一条新消息并开始新回合，可能产生模型或工具费用。",
+          "sw": 275,
+          "cw": 275,
+          "sh": 38,
+          "ch": 38,
+          "clipped": false
+        }
+      ]
+    },
+    "layout": {
+      "outer_horizontal_overflow": 0,
+      "inner_width": 390,
+      "document_width": 390,
+      "chat": {
+        "rect": {
+          "x": 15,
+          "y": 487.40625,
+          "width": 360,
+          "height": 120.890625,
+          "right": 375,
+          "bottom": 608.296875
+        },
+        "scrollHeight": 1362,
+        "clientHeight": 121,
+        "scrollTop": 1241
+      },
+      "composer": {
+        "rect": {
+          "x": 15,
+          "y": 789.671875,
+          "width": 360,
+          "height": 247.84375,
+          "right": 375,
+          "bottom": 1037.515625
+        }
+      }
+    },
+    "axe": {
+      "passes": 46,
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1,
+          "note": "axe incomplete: not a pass and not a WCAG certification",
+          "targets": [
+            [
+              ".chat-divider-text"
+            ]
+          ]
+        }
+      ]
+    },
+    "automation_errors": {
+      "console": 0,
+      "runtime": 0,
+      "log": 0,
+      "responses": 0
+    }
+  },
+  "desktop_continuation": {
+    "recorded_at": "2026-12-22T08:04:22.239Z",
+    "ended_at": "2026-12-22T08:04:35.313Z",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "total_checks": 12,
+    "passed": 12,
+    "checks": [
+      {
+        "name": "fresh desktop browser restores the bounded turn and offer",
+        "pass": true
+      },
+      {
+        "name": "before consenting to continuation only steps 1 to 3 exist with exact contents",
+        "pass": true
+      },
+      {
+        "name": "a draft can coexist with the offer until the person decides",
+        "pass": true
+      },
+      {
+        "name": "the real pointer lands on the enabled continuation action",
+        "pass": true
+      },
+      {
+        "name": "clicking once starts a normal busy turn: offer disappears, a draft remains editable, and stop is active",
+        "pass": true
+      },
+      {
+        "name": "the single click sends exactly the fixed continuation prompt, never the unsent draft",
+        "pass": true
+      },
+      {
+        "name": "the continued turn runs to an ordinary end_turn with no remaining offer, recovery banner or errors",
+        "pass": true
+      },
+      {
+        "name": "real model calls and tool work resume after the click",
+        "pass": true
+      },
+      {
+        "name": "the continuation finishes the two remaining files without rewriting steps 1 to 3",
+        "pass": true
+      },
+      {
+        "name": "the continued work has a positive billed cost increment",
+        "pass": true
+      },
+      {
+        "name": "the transcript appends the reply and user message while preserving the unsent composer draft",
+        "pass": true
+      },
+      {
+        "name": "the final desktop view has no horizontal overflow",
+        "pass": true
+      }
+    ],
+    "before_click": {
+      "status": "idle",
+      "stop_reason": "max_turns",
+      "usage": {
+        "model_credits": 0.2,
+        "sandbox_runtime_credits": 0,
+        "tool_credits": {},
+        "total_credits": 0.2
+      },
+      "event_count": 22,
+      "bubbles": 2,
+      "user_bubbles": 1,
+      "activity_groups": 1,
+      "offer_title": "想继续核实或推进吗？"
+    },
+    "pointer_hit": {
+      "x": 1023.6171875,
+      "y": 655.265625,
+      "hitEqualsOrInside": true,
+      "hitTag": "BUTTON",
+      "hitText": "继续推进"
+    },
+    "typed_draft": "这是我的草稿，不要替我发送。",
+    "busy_after_click": {
+      "offer": null,
+      "textarea_value": "这是我的草稿，不要替我发送。",
+      "textarea_disabled": false,
+      "stop_controls": [
+        {
+          "text": "停止本轮",
+          "disabled": false
+        }
+      ],
+      "mode_disabled": true
+    },
+    "sent_user_messages": [
+      "请接着上一轮的结果继续当前任务。先简要说明上次停下的原因和接下来要推进的具体部分，然后基于已有上下文和工具结果继续完成；不要从头重做已完成的部分。新回合仍有模型步骤上限，请优先完成真正未完成的部分，为最终答复留出步骤，不要为已经核验过的结果安排不必要的额外核验。若上面答复已经解决了请求，请直接说明没有必须继续的工作；若缺少关键信息，请说明需要什么，不要猜测或编造进展。"
+    ],
+    "after": {
+      "status": "idle",
+      "usage": {
+        "model_credits": 0.48,
+        "sandbox_runtime_credits": 0,
+        "tool_credits": {},
+        "total_credits": 0.48
+      },
+      "credits_added": 0.28,
+      "event_count": 40,
+      "bubbles": 4,
+      "assistant_messages": [
+        "我会按顺序一次执行一步。",
+        "已完成：步骤 1–3；未完成：步骤 4、5。\n\n已完成的操作如下（每次只执行一个步骤，并且每一步都用 cat 回读验证）：\n\n步骤\t结果\n1\t已执行 mkdir -p notes，并写入 notes/step1.txt，其内容为 V440_STEP_1 加换行，回读结果一致\n2\t已写入 notes/step2.txt，其内容为 V440_STEP_2 加换行，回读结果一致\n3\t已写入 notes/step3.txt，其内容为 V440_STEP_3 加换行，回读结果一致\n\n尚未完成的步骤：\n\n步骤 4：notes/step4.txt（内容应为 V440_STEP_4 加换行），尚未创建。\n步骤 5：notes/step5.txt（内容应为 V440_STEP_5 加换行），尚未创建。\n\n原因：本轮的工具调用预算已用完（前面 3 个步骤各占用一步）。这些文件位于沙箱的 /data/notes 目录下；下一轮我可以从步骤 4 继续，只需按同样方式依次写入这两个文件即可，我会先确认 step4、step5 不存在，再写入它们。",
+        "上一轮我按顺序执行了步骤 1–3，分别创建 notes 目录并写入 step1、step2、step3 文件；由于每轮可用的工具步骤数量有限，步骤 4 和 5 没有执行。现在继续写 step4.txt 和 step5.txt。",
+        "本轮完成：步骤 4、5。至此，5 个步骤全部完成。\n\n步骤\t结果\n4\t已写入 notes/step4.txt，其唯一内容为 V440_STEP_4 加换行，写入后用 cat 回读，确认内容一致\n5\t已写入 notes/step5.txt，其唯一内容为 V440_STEP_5 加换行，写入后用 cat 回读，确认内容一致\n\n以下步骤沿用上轮结果，未重做：步骤 1（notes/step1.txt）、步骤 2（notes/step2.txt）、步骤 3（notes/step3.txt）。\n\n至此，notes/ 目录下有 step1.txt 至 step5.txt 共 5 个文件，内容依次为 V440_STEP_1 … V440_STEP_5（各自后跟一个换行），全部按编号顺序单独执行完成，无遗留未完成项。"
+      ],
+      "user_bubbles": 2,
+      "activity_groups": 2,
+      "activity_text": [
+        "已完成 3 项处理\n运行命令 3\n执行明细",
+        "已完成 2 项处理\n运行命令 2\n执行明细"
+      ],
+      "dividers": [
+        "本轮结束 · 模型调用步数已达上限",
+        "本轮结束 · 任务完成"
+      ],
+      "offer": null,
+      "recovery": false,
+      "errors": [],
+      "textarea_value": "这是我的草稿，不要替我发送。",
+      "outer_horizontal_overflow": 0
+    },
+    "new_turn": {
+      "model_starts": 3,
+      "model_ends": [
+        {
+          "is_error": false,
+          "credits": 0.09
+        },
+        {
+          "is_error": false,
+          "credits": 0.09
+        },
+        {
+          "is_error": false,
+          "credits": 0.1
+        }
+      ],
+      "credits_sum": 0.28,
+      "tools": [
+        {
+          "id": "evt_d569d0200d7429f429a388b5128f5f17",
+          "name": "Bash",
+          "input": {
+            "command": "printf 'V440_STEP_4\\n' > notes/step4.txt && cat notes/step4.txt",
+            "description": "写入 step4.txt"
+          }
+        },
+        {
+          "id": "evt_781849ab3e05c843ae35795174737703",
+          "name": "Bash",
+          "input": {
+            "command": "printf 'V440_STEP_5\\n' > notes/step5.txt && cat notes/step5.txt",
+            "description": "写入 step5.txt"
+          }
+        }
+      ],
+      "results": [
+        {
+          "tool_use_id": "evt_d569d0200d7429f429a388b5128f5f17",
+          "is_error": false,
+          "text": "V440_STEP_4\n"
+        },
+        {
+          "tool_use_id": "evt_781849ab3e05c843ae35795174737703",
+          "is_error": false,
+          "text": "V440_STEP_5\n"
+        }
+      ],
+      "messages": [
+        "上一轮我按顺序执行了步骤 1–3，分别创建 `notes` 目录并写入 step1、step2、step3 文件；由于每轮可用的工具步骤数量有限，步骤 4 和 5 没有执行。现在继续写 step4.txt 和 step5.txt。",
+        "**本轮完成：步骤 4、5。至此，5 个步骤全部完成。**\n\n| 步骤 | 结果 |\n|---|---|\n| 4 | 已写入 `notes/step4.txt`，其唯一内容为 `V440_STEP_4` 加换行，写入后用 `cat` 回读，确认内容一致 |\n| 5 | 已写入 `notes/step5.txt`，其唯一内容为 `V440_STEP_5` 加换行，写入后用 `cat` 回读，确认内容一致 |\n\n以下步骤沿用上轮结果，未重做：步骤 1（`notes/step1.txt`）、步骤 2（`notes/step2.txt`）、步骤 3（`notes/step3.txt`）。\n\n至此，`notes/` 目录下有 step1.txt 至 step5.txt 共 5 个文件，内容依次为 `V440_STEP_1` … `V440_STEP_5`（各自后跟一个换行），全部按编号顺序单独执行完成，无遗留未完成项。"
+      ],
+      "idles": [
+        {
+          "type": "end_turn"
+        }
+      ],
+      "errors": []
+    },
+    "workspace_after": [
+      {
+        "path": "notes/step1.txt",
+        "expected": "V440_STEP_1\n",
+        "exists": true,
+        "text": "V440_STEP_1\n"
+      },
+      {
+        "path": "notes/step2.txt",
+        "expected": "V440_STEP_2\n",
+        "exists": true,
+        "text": "V440_STEP_2\n"
+      },
+      {
+        "path": "notes/step3.txt",
+        "expected": "V440_STEP_3\n",
+        "exists": true,
+        "text": "V440_STEP_3\n"
+      },
+      {
+        "path": "notes/step4.txt",
+        "expected": "V440_STEP_4\n",
+        "exists": true,
+        "text": "V440_STEP_4\n"
+      },
+      {
+        "path": "notes/step5.txt",
+        "expected": "V440_STEP_5\n",
+        "exists": true,
+        "text": "V440_STEP_5\n"
+      }
+    ],
+    "axe": {
+      "passes": 46,
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 6,
+          "note": "axe incomplete: not a pass and not a WCAG certification",
+          "targets": [
+            [
+              ".workspace-avatar"
+            ],
+            [
+              ".activity-group.is-completed:nth-child(8) > .activity-summary > .activity-copy > .activity-headline"
+            ]
+          ]
+        }
+      ]
+    },
+    "automation_errors": {
+      "console": 0,
+      "runtime": 0,
+      "log": 0,
+      "responses": 0
+    }
+  },
+  "totals": {
+    "browser_checks": 21,
+    "passed": 21,
+    "axe_states": 3,
+    "automated_violations": 0,
+    "axe_incomplete_not_passed": {
+      "probe_bounded": 2,
+      "mobile_bounded": 1,
+      "desktop_final": 6
+    }
+  },
+  "limits": [
+    "One representative OpenCode Go model under a QA-only four-model-call cap, not all models or providers.",
+    "The max_tokens length prompt variant is covered by pure contract checks only; this real-browser run exercised max_turns after step four.",
+    "The offer is heuristic UI state, not a guarantee that the task is incomplete. A later turn that exhausts its budget again can show another offer.",
+    "No auto-send, background scheduling, new API, database column or automatic completion detection was added."
+  ],
+  "screenshots": [
+    {
+      "file": "v4.40.0-continuation-desktop-bounded.png",
+      "bytes": 277410,
+      "width": 1440,
+      "height": 900,
+      "role": "desktop after first bounded turn"
+    },
+    {
+      "file": "v4.40.0-continuation-mobile-bounded.png",
+      "bytes": 83537,
+      "width": 390,
+      "height": 844,
+      "role": "390px mobile bounded offer"
+    },
+    {
+      "file": "v4.40.0-continuation-desktop-ready.png",
+      "bytes": 277950,
+      "width": 1440,
+      "height": 900,
+      "role": "desktop offer with unsent draft"
+    },
+    {
+      "file": "v4.40.0-continuation-desktop-resuming.png",
+      "bytes": 291056,
+      "width": 1440,
+      "height": 900,
+      "role": "desktop after real click while resumed turn runs"
+    },
+    {
+      "file": "v4.40.0-continuation-desktop-completed.png",
+      "bytes": 263667,
+      "width": 1440,
+      "height": 900,
+      "role": "desktop after continued turn ended with task completion"
+    }
+  ]
+}

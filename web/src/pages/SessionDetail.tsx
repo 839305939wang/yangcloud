@@ -8,7 +8,9 @@ import SessionHeader from '../features/session/SessionHeader';
 import ChatTimeline from '../features/session/ChatTimeline';
 import ChatComposer from '../features/session/ChatComposer';
 import AnswerRecovery from '../features/session/AnswerRecovery';
+import ContinuationOffer from '../features/session/ContinuationOffer';
 import { ANSWER_RECOVERY_PROMPT } from '../features/session/finalAnswer';
+import { continuationPrompt } from '../features/session/continuationModel';
 import SessionAside from '../features/session/SessionAside';
 import SessionDialogs from '../features/session/SessionDialogs';
 import SessionChatToolbar from '../features/session/SessionChatToolbar';
@@ -39,6 +41,7 @@ function SessionDetailSession({ id, starterPrompt }: { id: string; starterPrompt
   const session = c.session;
   const busy = session.status === 'running' || session.status === 'rescheduling';
   const cannotSend = !!session.archived_at || session.status === 'terminated';
+  const continuation = c.continuationOffer;
 
   return (
     <div className="page session-page">
@@ -50,6 +53,7 @@ function SessionDetailSession({ id, starterPrompt }: { id: string; starterPrompt
           <TodoCompact plan={c.todoPlan} />
           <ChatTimeline session={session} events={c.events} streamEntries={c.streamEntries} toolResults={c.toolResults} busy={busy} cannotSend={cannotSend} sending={c.sending} hasMore={c.hasMore} loadingOlder={c.loadingOlder} typing={c.typing} onLoadOlder={c.loadOlder} onSuggestion={c.submit} scrollRef={c.scrollRef} onScroll={c.onScroll} />
           {c.answerRecovery && !busy && !cannotSend ? <AnswerRecovery recovery={c.answerRecovery} sending={c.sending} onContinue={() => void c.submit(ANSWER_RECOVERY_PROMPT)} /> : null}
+          {!c.answerRecovery && continuation && !busy && !cannotSend ? <ContinuationOffer offer={continuation} sending={c.sending} onContinue={() => void c.submit(continuationPrompt(continuation.kind))} /> : null}
           <ChatComposer session={session} busy={busy} cannotSend={cannotSend} input={c.input} setInput={c.setInput} draftStatus={c.draftStatus} draftRestored={c.draftRestored} sending={c.sending} stopping={c.stopping} actionError={c.actionError} onSend={() => void c.submit()} onStop={() => void c.stopTurn()} pendingImages={c.pendingImages} uploadingImages={c.uploadingImages} onAddImages={c.uploadImages} onRemoveImage={c.removeImage} onRetryImage={c.retryImage} modeSaving={c.modeSaving} modeError={c.modeError} onModeChange={(mode) => void c.changeResponseMode(mode)} />
         </section>
         <SessionAside session={session} onReclaim={() => c.setReclaimOpen(true)} reclaiming={c.reclaiming} terminalOpen={terminal.terminalOpen} plan={c.todoPlan} />

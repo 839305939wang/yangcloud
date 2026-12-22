@@ -1,13 +1,27 @@
 
-# 验收报告：v4.41.0 精确复制答复与代码 + 更早历史记录
+# 验收报告：v4.42.0 会话预算可调整 + 更早历史记录
 
-> **最新事实：2026-12-22（Asia/Shanghai）· YangCloud v4.41.0** · [文档中心](../README.md) · [ADR-0065](../decisions/0065-precise-answer-copy.md) · [答复与代码复制架构](../architecture/answer-code-copy.md) · [脱敏实测 JSON](../evidence/v4.41.0-precise-copy-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.41.0 精确复制：可读答复可整段复制 Markdown 原文，每个围栏代码块可独立复制原代码；不重写、不执行、不另行调用模型。v4.40.0 及更早记录作为历史保留，最新现状以本顶部与文档中心为准。
+> **最新事实：2026-12-22（Asia/Shanghai）· YangCloud v4.42.0** · [文档中心](../README.md) · [ADR-0066](../decisions/0066-editable-session-budget.md) · [会话预算调整架构](../architecture/session-budget-editing.md) · [脱敏实测 JSON](../evidence/v4.42.0-budget-edit-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.42.0 会话预算可调整：空闲会话的用量卡可设置、修订或移除软上限，如实显示已花费和超上限比例，并解释单次调用仍可略超、不退款。v4.41.0 及更早记录作为历史保留，最新现状以本顶部与文档中心为准。
 
 > 历史事实（v4.39.0）：2026-12-22（Asia/Shanghai）· YangCloud v4.39.0 · [文档中心](../README.md) · [ADR-0063](../decisions/0063-per-session-response-mode.md) · [每会话答复方式架构](../architecture/per-session-response-mode.md) · [脱敏实测 JSON](../evidence/v4.39.0-session-response-mode-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.39.0 的每会话答复方式：默认继承 Agent 的答复姿态，空闲时可在同一会话显式切换接下来的执行／咨询。v4.38.0 及更早记录作为历史保留，最新现状以本顶部与文档中心为准。
 
 > 历史事实（v4.35.0）：2026-12-22（Asia/Shanghai）· YangCloud **v4.35.0** · [文档中心](../README.md) · [ADR-0059](../decisions/0059-bounded-closing-answer.md) · [收尾架构](../architecture/bounded-closing-answer.md) · [证据 JSON](../evidence/v4.35.0-bounded-closing-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.35.0 步数上限前无工具收尾；v4.34.0 TodoWrite 及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.41.0 精确复制答复与代码：复制原文，不复制被渲染的外观（当前）
+## 0. v4.42.0 会话预算可调整：改上限或移除不再需要换会话（当前）
+
+**来自真实使用的摩擦。** 创建会话时才能设定预算，之后想收紧、提高或取消却没有入口；用户只能冒险继续或弃用原会话。预算又是软保护：调用前判断已花费用，单次在途调用实际结算仍可能超过上限，必须如实解释而不是呈现成绝对硬帽子。
+
+**行为与实现。** 用量卡用 `summarizeBudget` 同时计算真实比例与限制到 0–100 的进度宽度：未设上限、正常、达到、超出四种状态分明；达到/超出仍展示实际百分比与文字，进度条填满但不谎称 100%。空侧栏直接「设置预算」，有上限时「调整预算」；共享弹窗显示已花费、当前上限、有限正数输入、软上限和单次可略超/不退款说明。上限不高于已花费用时给出「下一次模型调用前就停止」的警告；未保存关闭走共享确认与导航守卫，放弃输入不改上限。保存可设新上限，移除只清除上限，历史答复、工具记录、工作区与已产生费用均保留；不改 Agent、模型或计费规则。加载/保存状态、输入错误、取消/关闭和阻止保存的理由均有可见文字。
+
+**复用与加固。** 使用既有 `POST /api/v1/cloud/sessions/:id` 的预算更新，没有新路由、表、ENV、依赖或 Runtime 改动。服务端创建与更新共用新的 `validBudgetLimit`：接受有限正数或非空数字字符串，拒绝布尔、对象、数组、空白、NaN、Infinity 等，统一 400 `invalid_request_error` 且不部分写。界面在运行、重新调度、发送、终端占用、归档或终止时禁用编辑；这是界面保护，API 仍沿用既有终端占用守卫，不新增逐回合预算热改或退款机制。变更写入已存在的会话与用量数据；软预算仍是每次模型调用前判断已花费用，**不是精确费用上限、实时中断或返款**。
+
+**真实验收。** 自有 QA Agent／会话、OpenCode Go DeepSeek-V4.1-Flash 与 Chrome159.0.8154.110。初始 0 时设 `.01 credits`，允许一次真实咨询，实际结算 `.03`（约 300%／「超出上限」）；下一轮在调用前阻断，零新调用、零新费用。提高到 `.50` 后第二次真实回答 `.05`、累计 `.08`；收紧到 `.07` 时出现「低于已花费用」警告，下一轮再被阻断且费用仍 `.08`（约114.3%）。改到 `.50` 不保存后关闭，嵌套确认中放弃草稿保留 `.07`；移除上限后第三次真实回答 `.04`、累计 `.12`，历史、文件与工具记录仍在。桌面1440×900 **37/37**、手机390×844 **15/15**，共 **52/52**：真实指针/键盘、输入验证、警告、保存、移除、焦点、草稿守卫、手机44px按钮、换行与无页面横向溢出，错误日志零意外。
+
+**自动门槛、axe 与边界。** 最终 `pnpm verify` exit0：按既定口径 **319 项**（上版314＋`tests/session-budget.test.ts` 五项纯逻辑：解析、格式化、四态求和、文字、拟设上限与已花费用比较），Contract31仍通过且原会话更新合同扩展非法有限值、布尔/Infinity/空白与移除断言；TypeScript严格、**178 TS/TSX 模块／178节点／0环／0分层违规**、Vite **1942 modules**。资产 `index-84uwsx9L.js` 1,050.24kB/gzip312.20、`index-mCrjWHRM.css`300.97kB/gzip58.50、懒加载 TerminalPanel JS344.46kB/CSS5.24kB；仅既有 >500kB chunk 警告。18个 axe 状态 `violations=[]`，但17个仍有 serious `color-contrast` incomplete，桌面放弃确认态无 incomplete；**不把 incomplete 计为通过或宣称 WCAG**。只做了自有 QA 和代表模型/Chrome，未覆盖所有浏览器/模型、无实时硬中断、精确预算保证、退款、并发预算协同或 API 独立于终端的忙时拒绝。
+
+**证据与文档。** 归档 **13 张 PNG + 1 份脱敏 JSON**（`docs/evidence/v4.42.0-budget-edit-*.png` 与 `v4.42.0-budget-edit-live.json`），见[证据图库](./evidence-gallery.md)与[证据目录](../evidence/README.md)。文档机械校验：`pnpm docs:check` 通过：**163 个 Markdown（docs 下 162）、5437 条相对链接、162 篇 docs 可达、13 个图、323 张 PNG、0 围栏错误、0 密钥命中、0 错误**。
+
+## 历史：v4.41.0 精确复制答复与代码：复制原文，不复制被渲染的外观（历史）
 
 **来自真实使用的问题。** 用户看到带样式的 Markdown，实际需要的却常是其中一段命令或整篇原稿。旧的「复制对话」会带上整个会话；手动拖选容易夹进界面文字、丢掉空行和符号，手机长代码要横向滚动，也不适合逐块精确取出。长回答和代码块是助手最常见的交付物，复制不准确会让命令在别处失效。
 

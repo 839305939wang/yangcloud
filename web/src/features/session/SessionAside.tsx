@@ -7,17 +7,17 @@ import { stopLabel } from './sessionModel';
 import { Button } from '../../components';
 import { TodoProgress } from './TodoProgress';
 import type { TodoPlan } from './todoPlan';
+import { budgetUsageText, summarizeBudget } from './budgetModel';
 
-type Props = { session: Session; onReclaim: () => void; reclaiming: boolean; terminalOpen?: boolean; plan: TodoPlan | null };
+type Props = { session: Session; onReclaim: () => void; reclaiming: boolean; terminalOpen?: boolean; plan: TodoPlan | null; budgetBlockedReason: string; onOpenBudget: () => void };
 
-export default function SessionAside({ session, onReclaim, reclaiming, terminalOpen = false, plan }: Props) {
+export default function SessionAside({ session, onReclaim, reclaiming, terminalOpen = false, plan, budgetBlockedReason, onOpenBudget }: Props) {
   const { boot } = useApp();
   const status = session.status;
   const archived = !!session.archived_at;
   const env = boot ? boot.environments.find(e => e.id === session.environment_id) : null;
   const usage = session.usage || { model_credits: 0, sandbox_runtime_credits: 0, tool_credits: {}, total_credits: 0 };
-  const budgetMax = session.budget && session.budget.max_credit_cost != null ? Number(session.budget.max_credit_cost) : null;
-  const usedPct = budgetMax && budgetMax > 0 ? Math.min(100, (Number(usage.total_credits || 0) / budgetMax) * 100) : 0;
+  const budget = summarizeBudget(usage.total_credits, session.budget && session.budget.max_credit_cost);
   const stop = stopLabel(session.stop_reason);
   const sandbox = session.sandbox;
   const sandboxState = sandbox?.state || 'not_started';
@@ -41,7 +41,15 @@ export default function SessionAside({ session, onReclaim, reclaiming, terminalO
           <section className="aside-card">
             <div className="aside-card-title"><Coins size={15} /> 用量</div>
             <div className="credit-hero"><span>累计 Credits</span><b>{credits(Number(usage.total_credits || 0))}</b></div>
-            {budgetMax != null ? <div className="budget-user"><div className="budget-user-row"><span>预算上限</span><b>{credits(budgetMax)} credits</b></div><div className="budget-track"><span style={{ width: usedPct + '%' }} /></div><small>已使用 {usedPct.toFixed(1)}%</small></div> : <div className="budget-none">未设置预算上限</div>}
+            {budget.limit != null ? <div className="budget-user">
+              <div className="budget-user-row"><span>预算上限</span><b>{credits(budget.limit)} credits</b></div>
+              <div className={'budget-track budget-track-' + budget.status} role="progressbar" aria-label="会话预算使用进度" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(budget.clampedPercent)} aria-valuetext={budgetUsageText(budget)}><span style={{ width: budget.clampedPercent + '%' }} /></div>
+              <small className={'budget-usage ' + (budget.status === 'within' ? '' : 'is-over')}>{budgetUsageText(budget)}</small>
+            </div> : <div className="budget-none">未设置预算上限</div>}
+            <div className="budget-edit-row">
+              <Button type="button" variant="outline" size="sm" className="budget-edit-button" disabled={!!budgetBlockedReason} aria-describedby={budgetBlockedReason ? 'budget-edit-hint' : undefined} onClick={onOpenBudget}><Coins size={13} aria-hidden="true" />{budget.limit != null ? '调整预算' : '设置预算'}</Button>
+              {budgetBlockedReason ? <p id="budget-edit-hint" className="budget-edit-hint">{budgetBlockedReason}</p> : null}
+            </div>
             <div className="kv-list">
               <div><span>模型 Credits</span><b>{credits(Number(usage.model_credits || 0))}</b></div>
               <div><span>沙箱 Credits</span><b>{credits(Number(usage.sandbox_runtime_credits || 0))}</b></div>

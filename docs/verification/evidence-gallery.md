@@ -1,12 +1,34 @@
 # 证据图库
 
-> 2026-12-22 · v4.41.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-22 · v4.42.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **436 件原始证据 = 298 PNG + 52 JPEG + 86 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **450 件原始证据 = 310 PNG + 52 JPEG + 88 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.41.0 精确复制答复与代码：整段原文 → 每块原始代码 → 真实剪贴板读回（当前，5 PNG + 1 JSON）
+## v4.42.0 会话预算可调整：从 300% 的真实超支到移除上限后的继续
+
+真实 Chrome159.0.8154.110 与 OpenCode Go DeepSeek-V4.1-Flash 在独立自有 QA Agent/会话中走查。`.01 credits` 的初始小上限在已花 0 时可开始一次调用，实际结算 `.03`（界面如实显示约300%与「超出上限」）；下一轮被调用前预算检查阻断、无新模型调用或费用。提高到 `.50` 后成功调用 `.05`、累计 `.08`；收紧 `.07` 时界面提前警告，并在下一轮阻断。在未保存改动时关闭的嵌套确认里选择放弃，保留 `.07`；真实点击「移除上限」后第三条真实咨询成功 `.04`、累计 `.12`。三次真实回答、两次阻断、侧栏用量、列表/弹窗/警告/焦点/移动端换行均查。
+
+桌面1440×900 **37/37**、手机390×844 **15/15**，共 **52/52**；18 个 axe 状态 `violations=[]` 但 17 个仍有 serious `color-contrast` incomplete（`desktop-confirm` 为空；节点见[脱敏实测 JSON](../evidence/v4.42.0-budget-edit-live.json)），**不当通过或宣称 WCAG**。软预算不是精确硬天花板；调整是既有 Session 更新的 API 复用与有限正数加固，无新路由/表/ENV/依赖。自动 **319 项、178 模块/178 节点/0 环/0 违规、Vite 1942**；详见[ADR-0066](../decisions/0066-editable-session-budget.md)与[预算调整架构](../architecture/session-budget-editing.md)。
+
+| 原始文件 | 它记录的真实状态 |
+|---|---|
+| [desktop-new-dialog](../evidence/v4.42.0-budget-edit-desktop-new-dialog.png) | 1440×900 新会话预算弹窗：已花费/当前未设置、输入、软上限与不退款说明。 |
+| [desktop-busy](../evidence/v4.42.0-budget-edit-desktop-busy.png) | 模型回复进行中：预算编辑按钮禁用，说明本轮结束后可调整。 |
+| [desktop-overshot](../evidence/v4.42.0-budget-edit-desktop-overshot.png) | 实际已花 .03 对 .01 上限：侧栏显示超出，仍不冒充精确上限。 |
+| [desktop-blocked](../evidence/v4.42.0-budget-edit-desktop-blocked.png) | 达到上限后的下一轮在调用前被阻断，出现预算分隔且无新模型调用。 |
+| [desktop-warning](../evidence/v4.42.0-budget-edit-desktop-warning.png) | 收紧上限到已花费用以下时，保存前给出明确警告。 |
+| [desktop-discard-confirm](../evidence/v4.42.0-budget-edit-desktop-discard-confirm.png) | 修改未保存时关闭弹窗触发共享放弃修改确认，原预算仍保留。 |
+| [desktop-final](../evidence/v4.42.0-budget-edit-desktop-final.png) | 移除上限并继续得到第三条真实回答，历史与费用完整。 |
+| [mobile-sidebar](../evidence/v4.42.0-budget-edit-mobile-sidebar.png) | 390×844 空闲侧栏显示实际累计用量、未设上限与「设置预算」44px 触控。 |
+| [mobile-new-dialog](../evidence/v4.42.0-budget-edit-mobile-new-dialog.png) | 手机设置会话预算弹窗，输入、说明和底部操作无横向溢出。 |
+| [mobile-warning](../evidence/v4.42.0-budget-edit-mobile-warning.png) | 手机收紧上限时的提前警告与44px操作按钮。 |
+| [mobile-saved](../evidence/v4.42.0-budget-edit-mobile-saved.png) | 手机保存 .01 后侧栏如实显示 1200.0%／超出上限。 |
+| [mobile-adjust-dialog](../evidence/v4.42.0-budget-edit-mobile-adjust-dialog.png) | 手机调整预算：移除上限、取消、保存上限及当前使用比例。 |
+| [mobile-removed](../evidence/v4.42.0-budget-edit-mobile-removed.png) | 手机移除预算后回到未设置上限，保留历史与累计 .12 credits。 |
+
+## v4.41.0 精确复制答复与代码：整段原文 → 每块原始代码 → 真实剪贴板读回（历史，5 PNG + 1 JSON）
 
 真实 Chrome159.0.8154.110 与 OpenCode Go DeepSeek-V4.1-Flash，在自有 QA 会话经一次真实模型调用 `.08 credits` 得到 385 字符回答：行内命令、bash / javascript / python / text 四个围栏块、三行表，零工具，`end_turn`。桌面与手机各执行整段一次和四块各一次；每次真实点击所触发的复制都由 `navigator.clipboard.readText()` 读回并与原字符串逐字符比较，**10/10 相等**。整段复制保留 Markdown 原文；代码块只含围栏正文，不把界面标签或反引号混入。
 

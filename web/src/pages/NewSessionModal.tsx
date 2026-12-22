@@ -88,7 +88,7 @@ export default function NewSessionModal({ open, onClose, presetAgent, starterPro
             <Field label="Credits 预算">
               <div className={'budget-box' + (budgetOn ? ' on' : '')}>
                 <button type="button" role="switch" aria-checked={budgetOn} aria-label="限制本次会话的开销" className={'switch' + (budgetOn ? ' on' : '')} onClick={() => setBudgetOn(!budgetOn)}><span className="switch-thumb" /></button>
-                <div className="budget-text"><b>限制本次会话的开销</b><small>超过上限时自动停止</small></div>
+                <div className="budget-text"><b>限制本次会话的开销</b><small>达到上限后停止发起新的模型调用；单次调用可略超。</small></div>
                 {budgetOn ? <div className="budget-input"><input className="input" type="number" min="0.01" step="0.01" value={budget} onChange={e => setBudget(e.target.value)} placeholder="50" aria-label="预算 Credits" /><span>credits</span></div> : null}
               </div>
             </Field>

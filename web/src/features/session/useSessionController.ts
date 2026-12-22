@@ -58,6 +58,10 @@ export function useSessionController(id: string, starterPrompt: string) {
   const [modeSaving, setModeSaving] = useState(false);
   const [modeError, setModeError] = useState('');
   const modeSavingRef = useRef(false);
+  const [budgetOpen, setBudgetOpen] = useState(false);
+  const [budgetSaving, setBudgetSaving] = useState(false);
+  const [budgetError, setBudgetError] = useState('');
+  const budgetSavingRef = useRef(false);
   const [actionError, setActionError] = useState('');
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [archiving, setArchiving] = useState(false);
@@ -401,6 +405,26 @@ export function useSessionController(id: string, starterPrompt: string) {
     finally { modeSavingRef.current = false; setModeSaving(false); }
   };
 
+  const openBudget = () => { setBudgetError(''); setBudgetOpen(true); };
+  const clearBudgetError = () => setBudgetError('');
+  const saveBudget = async (max: number | null): Promise<boolean> => {
+    if (budgetSavingRef.current) return false;
+    // The API is the final authority: a turn may have started since this dialog opened.
+    if (!session || busy || cannotSend || sending) {
+      setBudgetError(busy ? '本轮仍在进行，请等它结束后再调整预算。' : cannotSend ? '当前会话不能调整预算。' : '正在发送消息，请稍候再调整预算。');
+      return false;
+    }
+    if (max !== null && (!Number.isFinite(max) || max <= 0)) { setBudgetError('请输入大于 0 的有效数字。'); return false; }
+    budgetSavingRef.current = true; setBudgetSaving(true); setBudgetError('');
+    try {
+      const updated = await cloudApi<Session>('/sessions/' + id, { method: 'POST', body: { budget: max === null ? null : { type: 'limit', max_credit_cost: max } } });
+      setSession(updated);
+      toast(max === null ? '已移除本会话的预算上限' : '本会话预算上限已更新');
+      return true;
+    } catch (e) { setBudgetError(errorMessage(e)); return false; }
+    finally { budgetSavingRef.current = false; setBudgetSaving(false); }
+  };
+
   const copyTranscript = async () => {
     // Never put a rejected raw protocol envelope on the clipboard as if it were an answer.
     const text = eventsToText(events.filter(e => e.type === 'user.message' || (e.type === 'agent.message' && !isLeakedToolProtocol(textOf(e.content)))));
@@ -420,6 +444,7 @@ export function useSessionController(id: string, starterPrompt: string) {
   return {
     session, events, streams, streamEntries, toolResults, todoPlan, answerRecovery, continuationOffer, hasConversation, typing,
     loading, loadError, hasMore, loadingOlder, connection, modeSaving, modeError, changeResponseMode,
+    budgetOpen, setBudgetOpen, budgetSaving, budgetError, clearBudgetError, openBudget, saveBudget,
     input, setInput, draftStatus: draft.status, draftRestored: draft.restored, pendingImages, uploadingImages, uploadImages, removeImage, retryImage, sending, stopping, actionError,
     archiveOpen, setArchiveOpen, archiving, restoring, reclaimOpen, setReclaimOpen, reclaiming, renameOpen, setRenameOpen, renameValue, setRenameValue, renaming,
     exportOpen, openExport, closeExport,

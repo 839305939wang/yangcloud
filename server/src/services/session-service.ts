@@ -13,6 +13,14 @@ import { hasActiveTerminal } from '../terminal-service.ts';
 export const ALLOWED_EVENTS = ['user.message', 'user.interrupt', 'user.tool_confirmation', 'user.tool_result', 'user.custom_tool_result', 'user.define_outcome', 'system.message'];
 export const SSE_DELTA_TYPES = ['agent.message', 'agent.thinking'];
 
+// JSON numbers cannot carry Infinity/NaN, but strings and booleans can still reach Number().
+// A budget is a finite positive amount; arbitrary coercible objects are not an amount.
+export function validBudgetLimit(value: unknown): boolean {
+  if (typeof value === 'number') return Number.isFinite(value) && value > 0;
+  if (typeof value === 'string' && value.trim() !== '') { const n = Number(value); return Number.isFinite(n) && n > 0; }
+  return false;
+}
+
 export function newSessionFromBody(b: any): any {
   let agentInput = b.agent; if (!agentInput) throw err(400, '缺少必填字段 agent。');
   const agId = typeof agentInput === 'string' ? agentInput : agentInput.id; const wantedVersion = typeof agentInput === 'object' ? agentInput.version : undefined;
@@ -27,7 +35,7 @@ export function newSessionFromBody(b: any): any {
   if (b.title !== undefined && typeof b.title !== 'string') throw err(400, 'title 必须是字符串。');
   const title = (b.title || '').slice(0, 200);
   const budget = b.budget === undefined ? null : b.budget;
-  if (budget && (typeof budget !== 'object' || budget.type !== 'limit' || !(Number(budget.max_credit_cost) > 0))) throw err(400, 'budget 格式无效，应为 {type:"limit",max_credit_cost:"100.00"} 或 null。');
+  if (budget && (typeof budget !== 'object' || budget.type !== 'limit' || !validBudgetLimit(budget.max_credit_cost))) throw err(400, 'budget 格式无效，应为 {type:"limit",max_credit_cost:"100.00"} 或 null。');
   const responseMode = b.response_mode === undefined ? null : b.response_mode;
   if (responseMode !== null && responseMode !== 'execute' && responseMode !== 'consult') throw err(400, 'response_mode 只能是 execute、consult 或 null。', 'invalid_request_error', 'invalid_response_mode');
   const id = rid('sess'); const ts = now();

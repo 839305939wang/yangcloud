@@ -477,6 +477,16 @@ test('session create, update, idle cancel is a 200 no-op, archive semantics', as
   r = await req('/api/v1/cloud/sessions/' + sessionA.id, { method: 'POST', body: { budget: { type: 'limit', max_credit_cost: 0 } } });
   expectError(r, 400, 'invalid_request_error', 'reject non-positive budget update');
   eq((await req('/api/v1/cloud/sessions/' + sessionA.id)).body.budget.max_credit_cost, 2, 'rejected budget update leaves budget intact');
+  for (const bad of [true, 'Infinity', 'NaN', '   ']) {
+    r = await req('/api/v1/cloud/sessions/' + sessionA.id, { method: 'POST', body: { budget: { type: 'limit', max_credit_cost: bad } } });
+    expectError(r, 400, 'invalid_request_error', 'reject non-finite or non-numeric budget update');
+  }
+  eq((await req('/api/v1/cloud/sessions/' + sessionA.id)).body.budget.max_credit_cost, 2, 'invalid coercible budgets never replace the cap');
+  r = await req('/api/v1/cloud/sessions', { method: 'POST', body: { agent: agent.id, environment_id: env.id, budget: { type: 'limit', max_credit_cost: true } } });
+  expectError(r, 400, 'invalid_request_error', 'reject boolean budget at session creation');
+  r = await req('/api/v1/cloud/sessions/' + sessionA.id, { method: 'POST', body: { budget: null } });
+  expectStatus(r, 200, 'remove session budget'); eq(r.body.budget, null, 'removed budget leaves no session cap');
+  eq((await req('/api/v1/cloud/sessions/' + sessionA.id)).body.budget, null, 'removed budget persists');
 
   r = await req('/api/v1/cloud/sessions/' + sessionA.id + '/cancel', { method: 'POST' });
   expectStatus(r, 200, 'idle cancel status'); eq(r.body.status, 'canceling', 'idle cancel response'); eq(r.body.type, 'session', 'cancel type');

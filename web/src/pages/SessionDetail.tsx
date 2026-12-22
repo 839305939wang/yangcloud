@@ -13,6 +13,7 @@ import { ANSWER_RECOVERY_PROMPT } from '../features/session/finalAnswer';
 import { continuationPrompt } from '../features/session/continuationModel';
 import SessionAside from '../features/session/SessionAside';
 import SessionDialogs from '../features/session/SessionDialogs';
+import SessionBudgetDialog from '../features/session/SessionBudgetDialog';
 import SessionChatToolbar from '../features/session/SessionChatToolbar';
 import { useSessionTerminal } from '../features/session/useSessionTerminal';
 import { TodoCompact } from '../features/session/TodoProgress';
@@ -41,6 +42,11 @@ function SessionDetailSession({ id, starterPrompt }: { id: string; starterPrompt
   const session = c.session;
   const busy = session.status === 'running' || session.status === 'rescheduling';
   const cannotSend = !!session.archived_at || session.status === 'terminated';
+  const budgetBlockedReason = terminal.terminalOpen ? '关闭控制台终端后可调整预算。'
+    : busy ? '本轮结束后可调整预算。'
+    : c.sending ? '正在发送消息，请稍候。'
+    : session.archived_at ? '已归档的会话不能调整预算。'
+    : session.status === 'terminated' ? '已终止的会话不能调整预算。' : '';
   const continuation = c.continuationOffer;
 
   return (
@@ -56,9 +62,10 @@ function SessionDetailSession({ id, starterPrompt }: { id: string; starterPrompt
           {!c.answerRecovery && continuation && !busy && !cannotSend ? <ContinuationOffer offer={continuation} sending={c.sending} onContinue={() => void c.submit(continuationPrompt(continuation.kind))} /> : null}
           <ChatComposer session={session} busy={busy} cannotSend={cannotSend} input={c.input} setInput={c.setInput} draftStatus={c.draftStatus} draftRestored={c.draftRestored} sending={c.sending} stopping={c.stopping} actionError={c.actionError} onSend={() => void c.submit()} onStop={() => void c.stopTurn()} pendingImages={c.pendingImages} uploadingImages={c.uploadingImages} onAddImages={c.uploadImages} onRemoveImage={c.removeImage} onRetryImage={c.retryImage} modeSaving={c.modeSaving} modeError={c.modeError} onModeChange={(mode) => void c.changeResponseMode(mode)} />
         </section>
-        <SessionAside session={session} onReclaim={() => c.setReclaimOpen(true)} reclaiming={c.reclaiming} terminalOpen={terminal.terminalOpen} plan={c.todoPlan} />
+        <SessionAside session={session} onReclaim={() => c.setReclaimOpen(true)} reclaiming={c.reclaiming} terminalOpen={terminal.terminalOpen} plan={c.todoPlan} budgetBlockedReason={budgetBlockedReason} onOpenBudget={c.openBudget} />
       </div>
       <SessionDialogs archiveOpen={c.archiveOpen} onCloseArchive={() => c.setArchiveOpen(false)} onConfirmArchive={c.archive} archiving={c.archiving} reclaimOpen={c.reclaimOpen} onCloseReclaim={() => c.setReclaimOpen(false)} onConfirmReclaim={c.reclaimSandbox} reclaiming={c.reclaiming} renameOpen={c.renameOpen} onCloseRename={() => c.setRenameOpen(false)} originalTitle={session.title || ''} renameValue={c.renameValue} setRenameValue={c.setRenameValue} renaming={c.renaming} onRename={c.rename} exportOpen={c.exportOpen} onCloseExport={c.closeExport} exportSession={{ id: session.id, title: session.title || '' }} />
+      <SessionBudgetDialog open={c.budgetOpen} session={session} saving={c.budgetSaving} error={c.budgetError} onClearError={c.clearBudgetError} onClose={() => c.setBudgetOpen(false)} onSave={c.saveBudget} />
       {terminal.terminalOpen ? <Suspense fallback={<div className="terminal-overlay"><div className="terminal-panel terminal-loading" role="status">正在加载沙箱终端…</div></div>}><TerminalPanel session={session} onClose={terminal.closeTerminal} /></Suspense> : null}
     </div>
   );

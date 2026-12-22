@@ -1,0 +1,5082 @@
+{
+  "schema_version": 1,
+  "version": "v4.42.0",
+  "feature": "可设置、调整和移除的会话软预算，含真实的超限展示与保存前提醒",
+  "recordedAt": "2026-12-22T09:51:29.240Z",
+  "scope": "真实本地生产 v4.42.0（127.0.0.1:4310），Chrome 159 CDP 真指针/键盘，OpenCode Go / DeepSeek-V4.1-Flash；被测会话是本次QA自建，不修改用户会话。桌面1440x900与设备仿真390x844，同一会话跨桌面和移动连续验证。",
+  "subject": {
+    "model": "opencode-go:deepseek-v4.1-flash",
+    "agent_id": "agent_7fd72dd86af6bd5d3f6a73c7",
+    "session_id": "sess_9f734e38380835053aa84969",
+    "title": null,
+    "response_mode": "consult",
+    "note": "QA自建 咨询答复模式智能体与会话；无工具调用。"
+  },
+  "implementation_notes": {
+    "soft_cap": "每次模型调用前检查已结算model_credits是否达到会话上限；达到后不再调用。进行中的单次调用可能使结算金额略高于上限；不是硬上限，也不退款。",
+    "budget_edit": "复用既有POST /api/v1/cloud/sessions/:id，budget:{type:\"limit\",max_credit_cost:positiveNumber}或budget:null；无新路由/数据表/环境变量/依赖。",
+    "ui": "侧栏用量卡显示实际百分比（可超过100%）、设置/调整预算按钮；弹窗显示已花费、当前上限、保存前预警；未保存关闭有确认；服务端与浏览器均限制有限正数。",
+    "validation": "合入前完整 verify 与 docs:check 以验收报告的最终记录为准。"
+  },
+  "browser_runs": {
+    "desktop": {
+      "version": "v4.42.0",
+      "chrome": "Chrome/159.0.8154.110",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "recordedAt": "2026-12-22T09:43:12.403Z",
+      "endedAt": "2026-12-22T09:43:42.929Z",
+      "ok": true,
+      "checks": [
+        {
+          "name": "fresh fixture is idle with zero usage and no budget",
+          "pass": true,
+          "detail": {
+            "status": "idle",
+            "budget": null,
+            "usage": {
+              "model_credits": 0,
+              "sandbox_runtime_credits": 0,
+              "tool_credits": {},
+              "total_credits": 0
+            }
+          }
+        },
+        {
+          "name": "no-budget sidebar says 未设置预算上限 and invites 设置预算",
+          "pass": true,
+          "detail": {
+            "budget": {
+              "hasLimit": false,
+              "cardText": "用量\n累计 Credits\n0.00\n未设置预算上限\n设置预算\n模型 Credits\n0.00\n沙箱 Credits\n0.00\n输入 tokens\n0\n输出 tokens\n0\n查看用量明细",
+              "limitText": "",
+              "noneText": "未设置预算上限",
+              "usageText": "",
+              "track": null
+            },
+            "budgetEdit": {
+              "text": "设置预算",
+              "disabled": false,
+              "ariaDescribedby": null,
+              "rect": {
+                "x": 1133,
+                "y": 365.28125,
+                "width": 84.796875,
+                "height": 32,
+                "right": 1217.796875,
+                "bottom": 397.28125
+              },
+              "hint": ""
+            }
+          }
+        },
+        {
+          "name": "clicking 设置预算 opens a labelled modal with no stale warning and honest cost/no-refund copy",
+          "pass": true,
+          "detail": {
+            "title": "设置会话预算",
+            "input": {
+              "type": "number",
+              "value": "",
+              "min": "0.01",
+              "step": "0.01",
+              "ariaInvalid": null,
+              "ariaDescribedby": "_r_9_",
+              "disabled": false,
+              "rect": {
+                "x": 509,
+                "y": 434.140625,
+                "width": 379.140625,
+                "height": 42,
+                "right": 888.140625,
+                "bottom": 476.140625
+              },
+              "fontSize": "16px",
+              "labels": [
+                "新的预算上限"
+              ],
+              "focused": true
+            },
+            "subtitle": "只约束本会话之后的模型调用，不修改 Agent，也不会退回已经产生的费用。",
+            "warning": ""
+          }
+        },
+        {
+          "name": "new-cap dialog exposes 取消/保存上限 and close, disables pristine save, and offers no removal",
+          "pass": true,
+          "detail": [
+            {
+              "text": "",
+              "disabled": false,
+              "loading": null,
+              "type": "button",
+              "rect": {
+                "x": 900,
+                "y": 231.609375,
+                "width": 31,
+                "height": 32,
+                "right": 931,
+                "bottom": 263.609375
+              },
+              "aria": "关闭弹窗"
+            },
+            {
+              "text": "取消",
+              "disabled": false,
+              "loading": null,
+              "type": "button",
+              "rect": {
+                "x": 782.5625,
+                "y": 635.375,
+                "width": 57.484375,
+                "height": 37,
+                "right": 840.046875,
+                "bottom": 672.375
+              },
+              "aria": null
+            },
+            {
+              "text": "保存上限",
+              "disabled": true,
+              "loading": null,
+              "type": "submit",
+              "rect": {
+                "x": 848.046875,
+                "y": 635.375,
+                "width": 82.953125,
+                "height": 37,
+                "right": 931,
+                "bottom": 672.375
+              },
+              "aria": null
+            }
+          ]
+        },
+        {
+          "name": "stats show zero spent credits and no current cap",
+          "pass": true,
+          "detail": [
+            "本会话已产生费用\n0.00 credits",
+            "当前上限\n未设置"
+          ]
+        },
+        {
+          "name": "typing zero gives an inline alert and aria-invalid without changing the stored budget",
+          "pass": true,
+          "detail": {
+            "error": "请输入大于 0 的有效数字。",
+            "input": {
+              "type": "number",
+              "value": "0",
+              "min": "0.01",
+              "step": "0.01",
+              "ariaInvalid": "true",
+              "ariaDescribedby": "_r_9_ _r_a_",
+              "disabled": false,
+              "rect": {
+                "x": 509,
+                "y": 419.546875,
+                "width": 379.140625,
+                "height": 42,
+                "right": 888.140625,
+                "bottom": 461.546875
+              },
+              "fontSize": "16px",
+              "labels": [
+                "新的预算上限"
+              ],
+              "focused": true
+            }
+          }
+        },
+        {
+          "name": "key submission of invalid input keeps the dialog open and never writes a cap",
+          "pass": true,
+          "detail": {
+            "dialogOpen": true,
+            "error": "请输入大于 0 的有效数字。",
+            "budget": null
+          }
+        },
+        {
+          "name": "a positive 0.01 below current spend has no low-cap warning, clears error, and enables save",
+          "pass": true,
+          "detail": {
+            "input": {
+              "type": "number",
+              "value": "0.01",
+              "min": "0.01",
+              "step": "0.01",
+              "ariaInvalid": null,
+              "ariaDescribedby": "_r_9_",
+              "disabled": false,
+              "rect": {
+                "x": 509,
+                "y": 434.140625,
+                "width": 379.140625,
+                "height": 42,
+                "right": 888.140625,
+                "bottom": 476.140625
+              },
+              "fontSize": "16px",
+              "labels": [
+                "新的预算上限"
+              ],
+              "focused": true
+            },
+            "error": "",
+            "warning": "",
+            "save": {
+              "text": "保存上限",
+              "disabled": false,
+              "loading": null,
+              "type": "submit",
+              "rect": {
+                "x": 848.046875,
+                "y": 635.375,
+                "width": 82.953125,
+                "height": 37,
+                "right": 931,
+                "bottom": 672.375
+              },
+              "aria": null
+            }
+          }
+        },
+        {
+          "name": "saving persists the 0.01 soft cap and the sidebar shows it with 0.0% and 调整预算",
+          "pass": true,
+          "detail": {
+            "budget": {
+              "hasLimit": true,
+              "cardText": "用量\n累计 Credits\n0.00\n预算上限\n0.01 credits\n已使用 0.0%\n调整预算\n模型 Credits\n0.00\n沙箱 Credits\n0.00\n输入 tokens\n0\n输出 tokens\n0\n查看用量明细",
+              "limitText": "0.01 credits",
+              "noneText": "",
+              "usageText": "已使用 0.0%",
+              "track": {
+                "role": "progressbar",
+                "ariaLabel": "会话预算使用进度",
+                "ariaValueNow": "0",
+                "ariaValueText": "已使用 0.0%",
+                "className": "budget-track budget-track-within",
+                "rect": {
+                  "x": 1133,
+                  "y": 349.28125,
+                  "width": 248,
+                  "height": 5,
+                  "right": 1381,
+                  "bottom": 354.28125
+                },
+                "fillStyleWidth": "0%",
+                "fillWidth": 0,
+                "parentWidth": 248
+              }
+            },
+            "budgetEdit": {
+              "text": "调整预算",
+              "disabled": false,
+              "ariaDescribedby": null,
+              "rect": {
+                "x": 1133,
+                "y": 387.96875,
+                "width": 84.796875,
+                "height": 32,
+                "right": 1217.796875,
+                "bottom": 419.96875
+              },
+              "hint": ""
+            },
+            "active": {
+              "tag": "BUTTON",
+              "aria": null,
+              "text": "调整预算"
+            }
+          }
+        },
+        {
+          "name": "closing the saved dialog returns focus to the sidebar budget button",
+          "pass": true,
+          "detail": {
+            "tag": "BUTTON",
+            "aria": null,
+            "text": "调整预算"
+          }
+        },
+        {
+          "name": "the real first prompt is entered in the composer",
+          "pass": true,
+          "detail": "请直接回答，不要调用工具：用一句不超过 25 字的中文提醒我雨天出门要带什么。"
+        },
+        {
+          "name": "while a real turn runs the budget button is disabled with its explanation, draft remains allowed, and 停止本轮 is enabled",
+          "pass": true,
+          "detail": {
+            "budgetEdit": {
+              "text": "调整预算",
+              "disabled": true,
+              "ariaDescribedby": "budget-edit-hint",
+              "rect": {
+                "x": 1133,
+                "y": 387.96875,
+                "width": 84.796875,
+                "height": 32,
+                "right": 1217.796875,
+                "bottom": 419.96875
+              },
+              "hint": "本轮结束后可调整预算。"
+            },
+            "buttons": [
+              {
+                "text": "停止本轮",
+                "aria": null,
+                "disabled": false,
+                "rect": {
+                  "x": 986.234375,
+                  "y": 849.296875,
+                  "width": 89.765625,
+                  "height": 31,
+                  "right": 1076,
+                  "bottom": 880.296875
+                }
+              },
+              {
+                "text": "调整预算",
+                "aria": null,
+                "disabled": true,
+                "rect": {
+                  "x": 1133,
+                  "y": 387.96875,
+                  "width": 84.796875,
+                  "height": 32,
+                  "right": 1217.796875,
+                  "bottom": 419.96875
+                }
+              }
+            ],
+            "textarea": {
+              "value": "",
+              "disabled": false
+            }
+          }
+        },
+        {
+          "name": "the first real prompt runs because spend 0 is below cap; it completes end_turn with a readable answer",
+          "pass": true,
+          "detail": {
+            "idles": [
+              {
+                "type": "end_turn"
+              }
+            ],
+            "starts": 1,
+            "ends": [
+              {
+                "is_error": false,
+                "credits": 0.03
+              }
+            ],
+            "messages": [
+              "雨天出门别忘了带伞。"
+            ],
+            "errors": [],
+            "types": {
+              "user.message": 1,
+              "session.status_running": 1,
+              "span.model_request_start": 1,
+              "agent.message": 1,
+              "span.model_request_end": 1,
+              "session.usage": 1,
+              "session.status_idle": 1
+            }
+          }
+        },
+        {
+          "name": "that call is really billed and can exceed the soft cap after being admitted; this is not a hard spending ceiling",
+          "pass": true,
+          "detail": {
+            "before": 0,
+            "after": 0.03,
+            "delta": 0.03,
+            "cap": 0.01
+          }
+        },
+        {
+          "name": "the sidebar reports actual usage beyond the cap with a clamped full progress bar and intact answer",
+          "pass": true,
+          "detail": {
+            "expectedStatus": "exceeded",
+            "budget": {
+              "hasLimit": true,
+              "cardText": "用量\n累计 Credits\n0.03\n预算上限\n0.01 credits\n已使用 300.0% · 超出上限\n调整预算\n模型 Credits\n0.03\n沙箱 Credits\n0.00\n输入 tokens\n1.4K\n输出 tokens\n8\n查看用量明细",
+              "limitText": "0.01 credits",
+              "noneText": "",
+              "usageText": "已使用 300.0% · 超出上限",
+              "track": {
+                "role": "progressbar",
+                "ariaLabel": "会话预算使用进度",
+                "ariaValueNow": "100",
+                "ariaValueText": "已使用 300.0% · 超出上限",
+                "className": "budget-track budget-track-exceeded",
+                "rect": {
+                  "x": 1133,
+                  "y": 349.28125,
+                  "width": 248,
+                  "height": 5,
+                  "right": 1381,
+                  "bottom": 354.28125
+                },
+                "fillStyleWidth": "100%",
+                "fillWidth": 248,
+                "parentWidth": 248
+              }
+            },
+            "bubbles": 1,
+            "userBubbles": 1,
+            "errors": []
+          }
+        },
+        {
+          "name": "the over/near-cap copy retains the real percentage above or at 100%, not a capped number",
+          "pass": true,
+          "detail": {
+            "usageText": "已使用 300.0% · 超出上限",
+            "percent": 300
+          }
+        },
+        {
+          "name": "once spend reached or exceeded cap, a new turn stops budget_reached before any model start or extra charge",
+          "pass": true,
+          "detail": {
+            "idles": [
+              {
+                "type": "budget_reached"
+              }
+            ],
+            "starts": 0,
+            "ends": [],
+            "usageBefore": 0.03,
+            "usageAfter": 0.03,
+            "types": {
+              "user.message": 1,
+              "session.status_running": 1,
+              "session.usage": 1,
+              "session.status_idle": 1
+            }
+          }
+        },
+        {
+          "name": "the blocked prompt stays visible with a 达到预算上限 divider and no assistant reply or error card",
+          "pass": true,
+          "detail": {
+            "userBubbles": [
+              "请直接回答，不要调用工具：用一句不超过 25 字的中文提醒我雨天出门要带什么。",
+              "再用一句不超过 25 字的中文提醒我晚上睡前应检查什么。不要调用工具，不要重复上一句。"
+            ],
+            "dividers": [
+              "本轮结束 · 任务完成",
+              "本轮结束 · 达到预算上限 · 可在右侧查看预算"
+            ],
+            "errors": []
+          }
+        },
+        {
+          "name": "adjust dialog pre-fills 0.01, reports current spend and cap status, and offers removal",
+          "pass": true,
+          "detail": {
+            "title": "调整会话预算",
+            "value": "0.01",
+            "stats": [
+              "本会话已产生费用\n0.03 credits",
+              "当前上限\n0.01 credits\n\n已使用 300.0% · 超出上限"
+            ],
+            "buttons": [
+              {
+                "text": "",
+                "disabled": false,
+                "loading": null,
+                "type": "button",
+                "rect": {
+                  "x": 900,
+                  "y": 175.171875,
+                  "width": 31,
+                  "height": 32,
+                  "right": 931,
+                  "bottom": 207.171875
+                },
+                "aria": "关闭弹窗"
+              },
+              {
+                "text": "移除上限",
+                "disabled": false,
+                "loading": null,
+                "type": "button",
+                "rect": {
+                  "x": 509,
+                  "y": 694.828125,
+                  "width": 71.765625,
+                  "height": 31,
+                  "right": 580.765625,
+                  "bottom": 725.828125
+                },
+                "aria": null
+              },
+              {
+                "text": "取消",
+                "disabled": false,
+                "loading": null,
+                "type": "button",
+                "rect": {
+                  "x": 782.5625,
+                  "y": 691.828125,
+                  "width": 57.484375,
+                  "height": 37,
+                  "right": 840.046875,
+                  "bottom": 728.828125
+                },
+                "aria": null
+              },
+              {
+                "text": "保存上限",
+                "disabled": true,
+                "loading": null,
+                "type": "submit",
+                "rect": {
+                  "x": 848.046875,
+                  "y": 691.828125,
+                  "width": 82.953125,
+                  "height": 37,
+                  "right": 931,
+                  "bottom": 728.828125
+                },
+                "aria": null
+              }
+            ]
+          }
+        },
+        {
+          "name": "a proposed 0.50 above current spend shows no warning and enables saving",
+          "pass": true,
+          "detail": {
+            "input": "0.50",
+            "warning": "",
+            "error": ""
+          }
+        },
+        {
+          "name": "raising the cap to 0.50 persists and returns sidebar to within-budget state",
+          "pass": true,
+          "detail": {
+            "budget": {
+              "hasLimit": true,
+              "cardText": "用量\n累计 Credits\n0.03\n预算上限\n0.50 credits\n已使用 6.0%\n调整预算\n模型 Credits\n0.03\n沙箱 Credits\n0.00\n输入 tokens\n1.4K\n输出 tokens\n8\n查看用量明细",
+              "limitText": "0.50 credits",
+              "noneText": "",
+              "usageText": "已使用 6.0%",
+              "track": {
+                "role": "progressbar",
+                "ariaLabel": "会话预算使用进度",
+                "ariaValueNow": "6",
+                "ariaValueText": "已使用 6.0%",
+                "className": "budget-track budget-track-within",
+                "rect": {
+                  "x": 1133,
+                  "y": 349.28125,
+                  "width": 248,
+                  "height": 5,
+                  "right": 1381,
+                  "bottom": 354.28125
+                },
+                "fillStyleWidth": "6%",
+                "fillWidth": 14.88,
+                "parentWidth": 248
+              }
+            },
+            "budgetEdit": {
+              "text": "调整预算",
+              "disabled": false,
+              "ariaDescribedby": null,
+              "rect": {
+                "x": 1133,
+                "y": 387.96875,
+                "width": 84.796875,
+                "height": 32,
+                "right": 1217.796875,
+                "bottom": 419.96875
+              },
+              "hint": ""
+            },
+            "active": {
+              "tag": "BUTTON",
+              "aria": null,
+              "text": "调整预算"
+            }
+          }
+        },
+        {
+          "name": "raising the cap unlocks a second real round that finishes end_turn with a readable reply",
+          "pass": true,
+          "detail": {
+            "idles": [
+              {
+                "type": "end_turn"
+              }
+            ],
+            "starts": 1,
+            "ends": [
+              {
+                "is_error": false,
+                "credits": 0.05
+              }
+            ],
+            "messages": [
+              "睡前查门窗、燃气和电源。出门前记得检查门窗是否关好。"
+            ],
+            "errors": [],
+            "delta": 0.05
+          }
+        },
+        {
+          "name": "after the second reply the cap still has headroom with real percentage below 100",
+          "pass": true,
+          "detail": {
+            "before": 0.03,
+            "after": 0.08,
+            "used": 0.08,
+            "budget": {
+              "hasLimit": true,
+              "cardText": "用量\n累计 Credits\n0.08\n预算上限\n0.50 credits\n已使用 16.0%\n调整预算\n模型 Credits\n0.08\n沙箱 Credits\n0.00\n输入 tokens\n2.9K\n输出 tokens\n95\n查看用量明细",
+              "limitText": "0.50 credits",
+              "noneText": "",
+              "usageText": "已使用 16.0%",
+              "track": {
+                "role": "progressbar",
+                "ariaLabel": "会话预算使用进度",
+                "ariaValueNow": "16",
+                "ariaValueText": "已使用 16.0%",
+                "className": "budget-track budget-track-within",
+                "rect": {
+                  "x": 1133,
+                  "y": 349.28125,
+                  "width": 248,
+                  "height": 5,
+                  "right": 1381,
+                  "bottom": 354.28125
+                },
+                "fillStyleWidth": "16%",
+                "fillWidth": 39.67,
+                "parentWidth": 248
+              }
+            },
+            "bubbles": 2,
+            "userBubbles": 3,
+            "overflow": 0
+          }
+        },
+        {
+          "name": "a valid cent amount can be chosen at or below spent",
+          "pass": true,
+          "detail": {
+            "low": 0.07,
+            "used": 0.08
+          }
+        },
+        {
+          "name": "a cap at or below actual spend shows a status alert explaining next-call stop and no refund before save",
+          "pass": true,
+          "detail": {
+            "value": "0.07",
+            "role": "status",
+            "warning": "这个上限不高于本会话已产生的费用（0.08 credits）。保存后，下一次模型调用前就会停止；已经产生的费用不会退回。"
+          }
+        },
+        {
+          "name": "after saving the lower cap, sidebar surfaces the real percentage, end-state and full clamped bar",
+          "pass": true,
+          "detail": {
+            "expectedWord": "超出上限",
+            "low": 0.07,
+            "used": 0.08,
+            "budget": {
+              "hasLimit": true,
+              "cardText": "用量\n累计 Credits\n0.08\n预算上限\n0.07 credits\n已使用 114.3% · 超出上限\n调整预算\n模型 Credits\n0.08\n沙箱 Credits\n0.00\n输入 tokens\n2.9K\n输出 tokens\n95\n查看用量明细",
+              "limitText": "0.07 credits",
+              "noneText": "",
+              "usageText": "已使用 114.3% · 超出上限",
+              "track": {
+                "role": "progressbar",
+                "ariaLabel": "会话预算使用进度",
+                "ariaValueNow": "100",
+                "ariaValueText": "已使用 114.3% · 超出上限",
+                "className": "budget-track budget-track-exceeded",
+                "rect": {
+                  "x": 1133,
+                  "y": 349.28125,
+                  "width": 248,
+                  "height": 5,
+                  "right": 1381,
+                  "bottom": 354.28125
+                },
+                "fillStyleWidth": "100%",
+                "fillWidth": 248,
+                "parentWidth": 248
+              }
+            }
+          }
+        },
+        {
+          "name": "the tightened-cap usage copy is above or at 100% and matches used/limit (rounded to one decimal)",
+          "pass": true,
+          "detail": {
+            "usageText": "已使用 114.3% · 超出上限",
+            "percent": 114.3,
+            "expected": 114.3
+          }
+        },
+        {
+          "name": "the revised cap again blocks a new turn before any provider call or further billing",
+          "pass": true,
+          "detail": {
+            "idles": [
+              {
+                "type": "budget_reached"
+              }
+            ],
+            "starts": 0,
+            "ends": [],
+            "usageBefore": 0.08,
+            "usageAfter": 0.08,
+            "types": {
+              "user.message": 1,
+              "session.status_running": 1,
+              "session.usage": 1,
+              "session.status_idle": 1
+            }
+          }
+        },
+        {
+          "name": "second blocked prompt remains visible while prior two replies and two explicit budget-stop dividers stay intact",
+          "pass": true,
+          "detail": {
+            "userBubbles": 4,
+            "bubbles": 2,
+            "dividers": [
+              "本轮结束 · 任务完成",
+              "本轮结束 · 达到预算上限 · 可在右侧查看预算",
+              "本轮结束 · 任务完成",
+              "本轮结束 · 达到预算上限 · 可在右侧查看预算"
+            ],
+            "errors": []
+          }
+        },
+        {
+          "name": "Escape on an edited budget opens a nested discard confirmation and leaves the draft behind it",
+          "pass": true,
+          "detail": {
+            "confirm": {
+              "title": "放弃未保存的修改？",
+              "bodyText": "预算修改尚未保存。关闭后，这次输入不会生效。",
+              "role": "dialog",
+              "labelledby": "_r_i_",
+              "rect": {
+                "x": 485,
+                "y": 357.625,
+                "width": 470,
+                "height": 184.75,
+                "right": 955,
+                "bottom": 542.375
+              },
+              "buttons": [
+                {
+                  "text": "",
+                  "disabled": false,
+                  "rect": {
+                    "x": 899,
+                    "y": 379.625,
+                    "width": 32,
+                    "height": 32,
+                    "right": 931,
+                    "bottom": 411.625
+                  }
+                },
+                {
+                  "text": "取消",
+                  "disabled": false,
+                  "rect": {
+                    "x": 744.359375,
+                    "y": 487.375,
+                    "width": 57.484375,
+                    "height": 37,
+                    "right": 801.84375,
+                    "bottom": 524.375
+                  }
+                },
+                {
+                  "text": "放弃修改并关闭",
+                  "disabled": false,
+                  "rect": {
+                    "x": 809.84375,
+                    "y": 487.375,
+                    "width": 121.15625,
+                    "height": 37,
+                    "right": 931,
+                    "bottom": 524.375
+                  }
+                }
+              ],
+              "focused": "取消"
+            },
+            "dialogTitle": "调整会话预算",
+            "dialogInput": "0.50"
+          }
+        },
+        {
+          "name": "explicit discard closes both dialogs without changing stored cap and releases inert state",
+          "pass": true,
+          "detail": {
+            "stored": {
+              "type": "limit",
+              "max_credit_cost": 0.07
+            },
+            "ui": {
+              "hasLimit": true,
+              "cardText": "用量\n累计 Credits\n0.08\n预算上限\n0.07 credits\n已使用 114.3% · 超出上限\n调整预算\n模型 Credits\n0.08\n沙箱 Credits\n0.00\n输入 tokens\n2.9K\n输出 tokens\n95\n查看用量明细",
+              "limitText": "0.07 credits",
+              "noneText": "",
+              "usageText": "已使用 114.3% · 超出上限",
+              "track": {
+                "role": "progressbar",
+                "ariaLabel": "会话预算使用进度",
+                "ariaValueNow": "100",
+                "ariaValueText": "已使用 114.3% · 超出上限",
+                "className": "budget-track budget-track-exceeded",
+                "rect": {
+                  "x": 1133,
+                  "y": 349.28125,
+                  "width": 248,
+                  "height": 5,
+                  "right": 1381,
+                  "bottom": 354.28125
+                },
+                "fillStyleWidth": "100%",
+                "fillWidth": 248,
+                "parentWidth": 248
+              }
+            },
+            "active": {
+              "tag": "BUTTON",
+              "aria": null,
+              "text": "调整预算"
+            },
+            "inert": false
+          }
+        },
+        {
+          "name": "the existing-cap dialog offers enabled 移除上限 beside save/cancel",
+          "pass": true,
+          "detail": {
+            "buttons": [
+              {
+                "text": "",
+                "disabled": false,
+                "loading": null,
+                "type": "button",
+                "rect": {
+                  "x": 900,
+                  "y": 175.171875,
+                  "width": 31,
+                  "height": 32,
+                  "right": 931,
+                  "bottom": 207.171875
+                },
+                "aria": "关闭弹窗"
+              },
+              {
+                "text": "移除上限",
+                "disabled": false,
+                "loading": null,
+                "type": "button",
+                "rect": {
+                  "x": 509,
+                  "y": 694.828125,
+                  "width": 71.765625,
+                  "height": 31,
+                  "right": 580.765625,
+                  "bottom": 725.828125
+                },
+                "aria": null
+              },
+              {
+                "text": "取消",
+                "disabled": false,
+                "loading": null,
+                "type": "button",
+                "rect": {
+                  "x": 782.5625,
+                  "y": 691.828125,
+                  "width": 57.484375,
+                  "height": 37,
+                  "right": 840.046875,
+                  "bottom": 728.828125
+                },
+                "aria": null
+              },
+              {
+                "text": "保存上限",
+                "disabled": true,
+                "loading": null,
+                "type": "submit",
+                "rect": {
+                  "x": 848.046875,
+                  "y": 691.828125,
+                  "width": 82.953125,
+                  "height": 37,
+                  "right": 931,
+                  "bottom": 728.828125
+                },
+                "aria": null
+              }
+            ],
+            "value": "0.07"
+          }
+        },
+        {
+          "name": "removing the cap persists null, hides the bar and returns to 设置预算 without deleting usage or replies",
+          "pass": true,
+          "detail": {
+            "budget": null,
+            "usage": {
+              "model_credits": 0.08,
+              "sandbox_runtime_credits": 0,
+              "tool_credits": {},
+              "total_credits": 0.08
+            },
+            "uiBudget": {
+              "hasLimit": false,
+              "cardText": "用量\n累计 Credits\n0.08\n未设置预算上限\n设置预算\n模型 Credits\n0.08\n沙箱 Credits\n0.00\n输入 tokens\n2.9K\n输出 tokens\n95\n查看用量明细",
+              "limitText": "",
+              "noneText": "未设置预算上限",
+              "usageText": "",
+              "track": null
+            },
+            "budgetEdit": {
+              "text": "设置预算",
+              "disabled": false,
+              "ariaDescribedby": null,
+              "rect": {
+                "x": 1133,
+                "y": 365.28125,
+                "width": 84.796875,
+                "height": 32,
+                "right": 1217.796875,
+                "bottom": 397.28125
+              },
+              "hint": ""
+            },
+            "bubbles": 2,
+            "userBubbles": 4,
+            "active": {
+              "tag": "BUTTON",
+              "aria": null,
+              "text": "设置预算"
+            }
+          }
+        },
+        {
+          "name": "after removing the cap, the next prompt reaches the real model and ends with a readable reply",
+          "pass": true,
+          "detail": {
+            "idles": [
+              {
+                "type": "end_turn"
+              }
+            ],
+            "starts": 1,
+            "ends": [
+              {
+                "is_error": false,
+                "credits": 0.04
+              }
+            ],
+            "messages": [
+              "离开厨房前，请确认燃气阀门已关闭；电脑文档请随手保存。"
+            ],
+            "errors": [],
+            "types": {
+              "user.message": 1,
+              "session.status_running": 1,
+              "span.model_request_start": 1,
+              "agent.thinking": 1,
+              "agent.message": 1,
+              "span.model_request_end": 1,
+              "session.usage": 1,
+              "session.status_idle": 1
+            }
+          }
+        },
+        {
+          "name": "the post-removal reply has positive billed cost and usage remains unbounded with no budget stored",
+          "pass": true,
+          "detail": {
+            "before": 0.08,
+            "after": 0.12,
+            "delta": 0.04,
+            "budget": null
+          }
+        },
+        {
+          "name": "final UI has three assistant replies, five user messages, no budget bar or errors, and no horizontal overflow",
+          "pass": true,
+          "detail": {
+            "bubbles": 3,
+            "userBubbles": 5,
+            "dividers": [
+              "本轮结束 · 任务完成",
+              "本轮结束 · 达到预算上限 · 可在右侧查看预算",
+              "本轮结束 · 任务完成",
+              "本轮结束 · 达到预算上限 · 可在右侧查看预算",
+              "本轮结束 · 任务完成"
+            ],
+            "budget": {
+              "hasLimit": false,
+              "cardText": "用量\n累计 Credits\n0.12\n未设置预算上限\n设置预算\n模型 Credits\n0.12\n沙箱 Credits\n0.00\n输入 tokens\n4.4K\n输出 tokens\n129\n查看用量明细",
+              "limitText": "",
+              "noneText": "未设置预算上限",
+              "usageText": "",
+              "track": null
+            },
+            "errors": [],
+            "overflow": 0
+          }
+        },
+        {
+          "name": "all real-browser console, runtime, log, and HTTP error channels are clean",
+          "pass": true,
+          "detail": {
+            "console": [],
+            "runtime": [],
+            "log": [],
+            "responses": []
+          }
+        }
+      ],
+      "errors": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "responses": []
+      },
+      "summary": {
+        "userTurns": 5,
+        "successfulReplies": 3,
+        "blockedTurns": 2,
+        "initialCap": 0.01,
+        "firstCallDelta": 0.03,
+        "firstStatus": "exceeded",
+        "raisedCap": 0.5,
+        "usedAfterSecond": 0.08,
+        "loweredCap": 0.07,
+        "deltaAfterRemoval": 0.04,
+        "finalUsage": 0.12,
+        "checksPassed": 37
+      },
+      "states": {
+        "initial": {
+          "state": {
+            "budget": {
+              "hasLimit": false,
+              "cardText": "用量\n累计 Credits\n0.00\n未设置预算上限\n设置预算\n模型 Credits\n0.00\n沙箱 Credits\n0.00\n输入 tokens\n0\n输出 tokens\n0\n查看用量明细",
+              "limitText": "",
+              "noneText": "未设置预算上限",
+              "usageText": "",
+              "track": null
+            },
+            "budgetEdit": {
+              "text": "设置预算",
+              "disabled": false,
+              "ariaDescribedby": null,
+              "rect": {
+                "x": 1133,
+                "y": 365.28125,
+                "width": 84.796875,
+                "height": 32,
+                "right": 1217.796875,
+                "bottom": 397.28125
+              },
+              "hint": ""
+            },
+            "outerOverflowX": 0,
+            "active": {
+              "tag": "BODY",
+              "aria": null,
+              "text": "YangCloud\nCLOUD AGENTS\nY\nYangCloud 工作空间\n所有者\n开始\n概览\n场景模板\n智能体平台\n智能体\n会话\n部署\n资源\n环境\n文件\n图片附件\n技能\nAPI Keys\n记忆\n"
+            }
+          },
+          "session": {
+            "id": "sess_9f734e38380835053aa84969",
+            "type": "session",
+            "agent": {
+              "id": "agent_7fd72dd86af6bd5d3f6a73c7",
+              "type": "agent",
+              "version": 1,
+              "name": "QA v4.42.0｜预算护栏：设置、调整与移除",
+              "description": "本机 QA：验证会话预算的设置、阻断、调整、移除，以及真实模型调用。",
+              "model": {
+                "id": "opencode-go:deepseek-v4.1-flash",
+                "effective_context_window": 1000000
+              },
+              "system": "请用清晰简洁的中文回答。严格遵循用户指定的格式。",
+              "tools": [
+                {
+                  "type": "agent_toolset_20260401",
+                  "enabled_tools": [
+                    "Bash",
+                    "Read",
+                    "Write",
+                    "Edit",
+                    "Glob",
+                    "Grep"
+                  ]
+                }
+              ],
+              "skills": [],
+              "mcp_servers": []
+            },
+            "environment_id": "env_general",
+            "title": "QA v4.42.0｜同一会话：预算阻断 → 调整 → 移除",
+            "status": "idle",
+            "metadata": {},
+            "response_mode": "consult",
+            "resources": [],
+            "vault_ids": [],
+            "deployment_id": null,
+            "outcome_evaluations": [],
+            "stats": {
+              "active_seconds": 0,
+              "duration_seconds": 1
+            },
+            "environment_variables": {},
+            "archived_at": null,
+            "created_at": "2026-12-22T09:43:12.330Z",
+            "updated_at": "2026-12-22T09:43:12.330Z",
+            "usage": {
+              "model_credits": 0,
+              "sandbox_runtime_credits": 0,
+              "tool_credits": {},
+              "total_credits": 0
+            },
+            "sandbox": {
+              "state": "not_started",
+              "idle_since": null,
+              "idle_deadline": null,
+              "idle_ttl_ms": 1800000,
+              "recycled_at": null,
+              "recycle_count": 0
+            },
+            "stop_reason": null,
+            "memory_store_id": null,
+            "budget": null,
+            "last_message_at": null,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "_ui": {
+              "model_key": "opencode-go:deepseek-v4.1-flash",
+              "model_name": "DeepSeek V4.1 Flash 1214",
+              "provider_name": "OpenCode Go",
+              "color": "emerald",
+              "icon": "bot",
+              "agent_name": "QA v4.42.0｜预算护栏：设置、调整与移除",
+              "active_seconds_raw": 0
+            }
+          },
+          "events": 0
+        },
+        "firstReal": {
+          "session": {
+            "id": "sess_9f734e38380835053aa84969",
+            "status": "idle",
+            "stop_reason": {
+              "type": "end_turn"
+            },
+            "usage": {
+              "model_credits": 0.03,
+              "sandbox_runtime_credits": 0,
+              "tool_credits": {},
+              "total_credits": 0.03
+            },
+            "budget": {
+              "type": "limit",
+              "max_credit_cost": 0.01
+            },
+            "response_mode": "consult"
+          },
+          "delta": 0.03,
+          "percent": 300,
+          "traits": {
+            "count": 7,
+            "types": {
+              "user.message": 1,
+              "session.status_running": 1,
+              "span.model_request_start": 1,
+              "agent.message": 1,
+              "span.model_request_end": 1,
+              "session.usage": 1,
+              "session.status_idle": 1
+            },
+            "userMsgs": [
+              "请直接回答，不要调用工具：用一句不超过 25 字的中文提醒我雨天出门要带什么。"
+            ],
+            "messages": [
+              "雨天出门别忘了带伞。"
+            ],
+            "idles": [
+              {
+                "type": "end_turn"
+              }
+            ],
+            "errors": [],
+            "modelStarts": 1,
+            "modelEnds": [
+              {
+                "is_error": false,
+                "credits": 0.03
+              }
+            ],
+            "toolUses": 0,
+            "events": [
+              {
+                "id": "evt_31fa050deb0f799a304d1746ac088d5a",
+                "type": "user.message",
+                "stop_reason": null,
+                "error": null,
+                "is_error": null
+              },
+              {
+                "id": "evt_78965038771debcfe612d5566dc969df",
+                "type": "session.status_running",
+                "stop_reason": null,
+                "error": null,
+                "is_error": null
+              },
+              {
+                "id": "evt_84413840e3e5f8b28e74fa47dcfef011",
+                "type": "span.model_request_start",
+                "stop_reason": null,
+                "error": null,
+                "is_error": null
+              },
+              {
+                "id": "evt_f922582ad5a9267d93af3e91b48819a8",
+                "type": "agent.message",
+                "stop_reason": null,
+                "error": null,
+                "is_error": null
+              },
+              {
+                "id": "evt_1b0f08c22046459d98b72114ff106a68",
+                "type": "span.model_request_end",
+                "stop_reason": null,
+                "error": null,
+                "is_error": false
+              },
+              {
+                "id": "evt_8cfc748a18850b8a02721d1fe2791855",
+                "type": "session.usage",
+                "stop_reason": null,
+                "error": null,
+                "is_error": null
+              },
+              {
+                "id": "evt_1ee60f4c83d103b2f1e9ddc86a6d99c6",
+                "type": "session.status_idle",
+                "stop_reason": {
+                  "type": "end_turn"
+                },
+                "error": null,
+                "is_error": null
+              }
+            ]
+          },
+          "ui": {
+            "bubbles": [
+              "雨天出门别忘了带伞。"
+            ],
+            "dividers": [
+              "本轮结束 · 任务完成"
+            ],
+            "budget": {
+              "hasLimit": true,
+              "cardText": "用量\n累计 Credits\n0.03\n预算上限\n0.01 credits\n已使用 300.0% · 超出上限\n调整预算\n模型 Credits\n0.03\n沙箱 Credits\n0.00\n输入 tokens\n1.4K\n输出 tokens\n8\n查看用量明细",
+              "limitText": "0.01 credits",
+              "noneText": "",
+              "usageText": "已使用 300.0% · 超出上限",
+              "track": {
+                "role": "progressbar",
+                "ariaLabel": "会话预算使用进度",
+                "ariaValueNow": "100",
+                "ariaValueText": "已使用 300.0% · 超出上限",
+                "className": "budget-track budget-track-exceeded",
+                "rect": {
+                  "x": 1133,
+                  "y": 349.28125,
+                  "width": 248,
+                  "height": 5,
+                  "right": 1381,
+                  "bottom": 354.28125
+                },
+                "fillStyleWidth": "100%",
+                "fillWidth": 248,
+                "parentWidth": 248
+              }
+            },
+            "errors": [],
+            "outerOverflowX": 0
+          }
+        },
+        "blockedAfterOvershoot": {
+          "session": {
+            "id": "sess_9f734e38380835053aa84969",
+            "status": "idle",
+            "stop_reason": {
+              "type": "budget_reached"
+            },
+            "usage": {
+              "model_credits": 0.03,
+              "sandbox_runtime_credits": 0,
+              "tool_credits": {},
+              "total_credits": 0.03
+            },
+            "budget": {
+              "type": "limit",
+              "max_credit_cost": 0.01
+            },
+            "response_mode": "consult"
+          },
+          "traits": {
+            "count": 4,
+            "types": {
+              "user.message": 1,
+              "session.status_running": 1,
+              "session.usage": 1,
+              "session.status_idle": 1
+            },
+            "userMsgs": [
+              "再用一句不超过 25 字的中文提醒我晚上睡前应检查什么。不要调用工具，不要重复上一句。"
+            ],
+            "messages": [],
+            "idles": [
+              {
+                "type": "budget_reached"
+              }
+            ],
+            "errors": [],
+            "modelStarts": 0,
+            "modelEnds": [],
+            "toolUses": 0,
+            "events": [
+              {
+                "id": "evt_4c7dbf0c3cf4a24cc138937ef706ecf0",
+                "type": "user.message",
+                "stop_reason": null,
+                "error": null,
+                "is_error": null
+              },
+              {
+                "id": "evt_004d2c478f6a0beb3ce29103bf993376",
+                "type": "session.status_running",
+                "stop_reason": null,
+                "error": null,
+                "is_error": null
+              },
+              {
+                "id": "evt_ea8ddfc59d654aa76a16b286c37be941",
+                "type": "session.usage",
+                "stop_reason": null,
+                "error": null,
+                "is_error": null
+              },
+              {
+                "id": "evt_a34e0cc19980c8603a5fc00d8f797f70",
+                "type": "session.status_idle",
+                "stop_reason": {
+                  "type": "budget_reached"
+                },
+                "error": null,
+                "is_error": null
+              }
+            ]
+          },
+          "ui": {
+            "bubbles": [
+              "雨天出门别忘了带伞。"
+            ],
+            "dividers": [
+              "本轮结束 · 任务完成",
+              "本轮结束 · 达到预算上限 · 可在右侧查看预算"
+            ],
+            "errors": []
+          }
+        },
+        "capSet": {
+          "budget": {
+            "hasLimit": true,
+            "cardText": "用量\n累计 Credits\n0.00\n预算上限\n0.01 credits\n已使用 0.0%\n调整预算\n模型 Credits\n0.00\n沙箱 Credits\n0.00\n输入 tokens\n0\n输出 tokens\n0\n查看用量明细",
+            "limitText": "0.01 credits",
+            "noneText": "",
+            "usageText": "已使用 0.0%",
+            "track": {
+              "role": "progressbar",
+              "ariaLabel": "会话预算使用进度",
+              "ariaValueNow": "0",
+              "ariaValueText": "已使用 0.0%",
+              "className": "budget-track budget-track-within",
+              "rect": {
+                "x": 1133,
+                "y": 349.28125,
+                "width": 248,
+                "height": 5,
+                "right": 1381,
+                "bottom": 354.28125
+              },
+              "fillStyleWidth": "0%",
+              "fillWidth": 0,
+              "parentWidth": 248
+            }
+          },
+          "budgetEdit": {
+            "text": "调整预算",
+            "disabled": false,
+            "ariaDescribedby": null,
+            "rect": {
+              "x": 1133,
+              "y": 387.96875,
+              "width": 84.796875,
+              "height": 32,
+              "right": 1217.796875,
+              "bottom": 419.96875
+            },
+            "hint": ""
+          },
+          "active": {
+            "tag": "BUTTON",
+            "aria": null,
+            "text": "调整预算"
+          }
+        },
+        "capRaised": {
+          "budget": {
+            "hasLimit": true,
+            "cardText": "用量\n累计 Credits\n0.03\n预算上限\n0.50 credits\n已使用 6.0%\n调整预算\n模型 Credits\n0.03\n沙箱 Credits\n0.00\n输入 tokens\n1.4K\n输出 tokens\n8\n查看用量明细",
+            "limitText": "0.50 credits",
+            "noneText": "",
+            "usageText": "已使用 6.0%",
+            "track": {
+              "role": "progressbar",
+              "ariaLabel": "会话预算使用进度",
+              "ariaValueNow": "6",
+              "ariaValueText": "已使用 6.0%",
+              "className": "budget-track budget-track-within",
+              "rect": {
+                "x": 1133,
+                "y": 349.28125,
+                "width": 248,
+                "height": 5,
+                "right": 1381,
+                "bottom": 354.28125
+              },
+              "fillStyleWidth": "6%",
+              "fillWidth": 14.88,
+              "parentWidth": 248
+            }
+          },
+          "budgetEdit": {
+            "text": "调整预算",
+            "disabled": false,
+            "ariaDescribedby": null,
+            "rect": {
+              "x": 1133,
+              "y": 387.96875,
+              "width": 84.796875,
+              "height": 32,
+              "right": 1217.796875,
+              "bottom": 419.96875
+            },
+            "hint": ""
+          },
+          "active": {
+            "tag": "BUTTON",
+            "aria": null,
+            "text": "调整预算"
+          }
+        },
+        "secondReal": {
+          "session": {
+            "id": "sess_9f734e38380835053aa84969",
+            "status": "idle",
+            "stop_reason": {
+              "type": "end_turn"
+            },
+            "usage": {
+              "model_credits": 0.08,
+              "sandbox_runtime_credits": 0,
+              "tool_credits": {},
+              "total_credits": 0.08
+            },
+            "budget": {
+              "type": "limit",
+              "max_credit_cost": 0.5
+            },
+            "response_mode": "consult"
+          },
+          "delta": 0.05,
+          "traits": {
+            "count": 8,
+            "types": {
+              "user.message": 1,
+              "session.status_running": 1,
+              "span.model_request_start": 1,
+              "agent.thinking": 1,
+              "agent.message": 1,
+              "span.model_request_end": 1,
+              "session.usage": 1,
+              "session.status_idle": 1
+            },
+            "userMsgs": [
+              "最后用一句不超过 25 字的中文提醒我出门前检查门窗。不要调用工具，不要重复前两句。"
+            ],
+            "messages": [
+              "睡前查门窗、燃气和电源。出门前记得检查门窗是否关好。"
+            ],
+            "idles": [
+              {
+                "type": "end_turn"
+              }
+            ],
+            "errors": [],
+            "modelStarts": 1,
+            "modelEnds": [
+              {
+                "is_error": false,
+                "credits": 0.05
+              }
+            ],
+            "toolUses": 0,
+            "events": [
+              {
+                "id": "evt_58e47a2d9dafea00c3aa1b1b08c4be29",
+                "type": "user.message",
+                "stop_reason": null,
+                "error": null,
+                "is_error": null
+              },
+              {
+                "id": "evt_a004af4624540eb44022e28357c31870",
+                "type": "session.status_running",
+                "stop_reason": null,
+                "error": null,
+                "is_error": null
+              },
+              {
+                "id": "evt_a26aca1cf0b4b25ca2a7372b18789283",
+                "type": "span.model_request_start",
+                "stop_reason": null,
+                "error": null,
+                "is_error": null
+              },
+              {
+                "id": "evt_b283b1e0b3d9dfe0f57e126a8906fea7",
+                "type": "agent.thinking",
+                "stop_reason": null,
+                "error": null,
+                "is_error": null
+              },
+              {
+                "id": "evt_0652175345a09b711f969024fdbafcd0",
+                "type": "agent.message",
+                "stop_reason": null,
+                "error": null,
+                "is_error": null
+              },
+              {
+                "id": "evt_bbc23d2a2bc018ffe8106d8b59aa201f",
+                "type": "span.model_request_end",
+                "stop_reason": null,
+                "error": null,
+                "is_error": false
+              },
+              {
+                "id": "evt_48acf16d40706506e696707a96ba1483",
+                "type": "session.usage",
+                "stop_reason": null,
+                "error": null,
+                "is_error": null
+              },
+              {
+                "id": "evt_01427a8ae6f484822d78d4838d8ae816",
+                "type": "session.status_idle",
+                "stop_reason": {
+                  "type": "end_turn"
+                },
+                "error": null,
+                "is_error": null
+              }
+            ]
+          },
+          "ui": {
+            "bubbles": [
+              "雨天出门别忘了带伞。",
+              "睡前查门窗、燃气和电源。出门前记得检查门窗是否关好。"
+            ],
+            "dividers": [
+              "本轮结束 · 任务完成",
+              "本轮结束 · 达到预算上限 · 可在右侧查看预算",
+              "本轮结束 · 任务完成"
+            ],
+            "errors": [],
+            "outerOverflowX": 0
+          }
+        },
+        "loweredCap": {
+          "budget": {
+            "hasLimit": true,
+            "cardText": "用量\n累计 Credits\n0.08\n预算上限\n0.07 credits\n已使用 114.3% · 超出上限\n调整预算\n模型 Credits\n0.08\n沙箱 Credits\n0.00\n输入 tokens\n2.9K\n输出 tokens\n95\n查看用量明细",
+            "limitText": "0.07 credits",
+            "noneText": "",
+            "usageText": "已使用 114.3% · 超出上限",
+            "track": {
+              "role": "progressbar",
+              "ariaLabel": "会话预算使用进度",
+              "ariaValueNow": "100",
+              "ariaValueText": "已使用 114.3% · 超出上限",
+              "className": "budget-track budget-track-exceeded",
+              "rect": {
+                "x": 1133,
+                "y": 349.28125,
+                "width": 248,
+                "height": 5,
+                "right": 1381,
+                "bottom": 354.28125
+              },
+              "fillStyleWidth": "100%",
+              "fillWidth": 248,
+              "parentWidth": 248
+            }
+          },
+          "percent": 114.3
+        },
+        "blockedAfterLowering": {
+          "session": {
+            "id": "sess_9f734e38380835053aa84969",
+            "status": "idle",
+            "stop_reason": {
+              "type": "budget_reached"
+            },
+            "usage": {
+              "model_credits": 0.08,
+              "sandbox_runtime_credits": 0,
+              "tool_credits": {},
+              "total_credits": 0.08
+            },
+            "budget": {
+              "type": "limit",
+              "max_credit_cost": 0.07
+            },
+            "response_mode": "consult"
+          },
+          "traits": {
+            "count": 4,
+            "types": {
+              "user.message": 1,
+              "session.status_running": 1,
+              "session.usage": 1,
+              "session.status_idle": 1
+            },
+            "userMsgs": [
+              "用一句不超过 25 字的中文提醒我离开厨房前确认燃气。不要调用工具，不要重复前文。"
+            ],
+            "messages": [],
+            "idles": [
+              {
+                "type": "budget_reached"
+              }
+            ],
+            "errors": [],
+            "modelStarts": 0,
+            "modelEnds": [],
+            "toolUses": 0,
+            "events": [
+              {
+                "id": "evt_315f6bba171b258359927c73e76ec4e0",
+                "type": "user.message",
+                "stop_reason": null,
+                "error": null,
+                "is_error": null
+              },
+              {
+                "id": "evt_c31249d4a2a3e6438f55272f7922f96b",
+                "type": "session.status_running",
+                "stop_reason": null,
+                "error": null,
+                "is_error": null
+              },
+              {
+                "id": "evt_9bc045f80ee949d62ca912844539adc6",
+                "type": "session.usage",
+                "stop_reason": null,
+                "error": null,
+                "is_error": null
+              },
+              {
+                "id": "evt_85ee518fc183617b7636951ccf43cf91",
+                "type": "session.status_idle",
+                "stop_reason": {
+                  "type": "budget_reached"
+                },
+                "error": null,
+                "is_error": null
+              }
+            ]
+          },
+          "ui": {
+            "bubbles": [
+              "雨天出门别忘了带伞。",
+              "睡前查门窗、燃气和电源。出门前记得检查门窗是否关好。"
+            ],
+            "dividers": [
+              "本轮结束 · 任务完成",
+              "本轮结束 · 达到预算上限 · 可在右侧查看预算",
+              "本轮结束 · 任务完成",
+              "本轮结束 · 达到预算上限 · 可在右侧查看预算"
+            ],
+            "errors": []
+          }
+        },
+        "guard": {
+          "confirm": {
+            "title": "放弃未保存的修改？",
+            "bodyText": "预算修改尚未保存。关闭后，这次输入不会生效。",
+            "role": "dialog",
+            "labelledby": "_r_i_",
+            "rect": {
+              "x": 485,
+              "y": 357.625,
+              "width": 470,
+              "height": 184.75,
+              "right": 955,
+              "bottom": 542.375
+            },
+            "buttons": [
+              {
+                "text": "",
+                "disabled": false,
+                "rect": {
+                  "x": 899,
+                  "y": 379.625,
+                  "width": 32,
+                  "height": 32,
+                  "right": 931,
+                  "bottom": 411.625
+                }
+              },
+              {
+                "text": "取消",
+                "disabled": false,
+                "rect": {
+                  "x": 744.359375,
+                  "y": 487.375,
+                  "width": 57.484375,
+                  "height": 37,
+                  "right": 801.84375,
+                  "bottom": 524.375
+                }
+              },
+              {
+                "text": "放弃修改并关闭",
+                "disabled": false,
+                "rect": {
+                  "x": 809.84375,
+                  "y": 487.375,
+                  "width": 121.15625,
+                  "height": 37,
+                  "right": 931,
+                  "bottom": 524.375
+                }
+              }
+            ],
+            "focused": "取消"
+          },
+          "discardedInput": "0.50",
+          "afterDiscard": {
+            "budget": {
+              "type": "limit",
+              "max_credit_cost": 0.07
+            },
+            "active": {
+              "tag": "BUTTON",
+              "aria": null,
+              "text": "调整预算"
+            },
+            "uiBudget": {
+              "hasLimit": true,
+              "cardText": "用量\n累计 Credits\n0.08\n预算上限\n0.07 credits\n已使用 114.3% · 超出上限\n调整预算\n模型 Credits\n0.08\n沙箱 Credits\n0.00\n输入 tokens\n2.9K\n输出 tokens\n95\n查看用量明细",
+              "limitText": "0.07 credits",
+              "noneText": "",
+              "usageText": "已使用 114.3% · 超出上限",
+              "track": {
+                "role": "progressbar",
+                "ariaLabel": "会话预算使用进度",
+                "ariaValueNow": "100",
+                "ariaValueText": "已使用 114.3% · 超出上限",
+                "className": "budget-track budget-track-exceeded",
+                "rect": {
+                  "x": 1133,
+                  "y": 349.28125,
+                  "width": 248,
+                  "height": 5,
+                  "right": 1381,
+                  "bottom": 354.28125
+                },
+                "fillStyleWidth": "100%",
+                "fillWidth": 248,
+                "parentWidth": 248
+              }
+            },
+            "dialogOpen": false
+          }
+        },
+        "removed": {
+          "session": {
+            "id": "sess_9f734e38380835053aa84969",
+            "status": "idle",
+            "stop_reason": {
+              "type": "budget_reached"
+            },
+            "usage": {
+              "model_credits": 0.08,
+              "sandbox_runtime_credits": 0,
+              "tool_credits": {},
+              "total_credits": 0.08
+            },
+            "budget": null,
+            "response_mode": "consult"
+          },
+          "state": {
+            "budget": {
+              "hasLimit": false,
+              "cardText": "用量\n累计 Credits\n0.08\n未设置预算上限\n设置预算\n模型 Credits\n0.08\n沙箱 Credits\n0.00\n输入 tokens\n2.9K\n输出 tokens\n95\n查看用量明细",
+              "limitText": "",
+              "noneText": "未设置预算上限",
+              "usageText": "",
+              "track": null
+            },
+            "budgetEdit": {
+              "text": "设置预算",
+              "disabled": false,
+              "ariaDescribedby": null,
+              "rect": {
+                "x": 1133,
+                "y": 365.28125,
+                "width": 84.796875,
+                "height": 32,
+                "right": 1217.796875,
+                "bottom": 397.28125
+              },
+              "hint": ""
+            },
+            "dividers": [
+              "本轮结束 · 任务完成",
+              "本轮结束 · 达到预算上限 · 可在右侧查看预算",
+              "本轮结束 · 任务完成",
+              "本轮结束 · 达到预算上限 · 可在右侧查看预算"
+            ],
+            "errors": [],
+            "active": {
+              "tag": "BUTTON",
+              "aria": null,
+              "text": "设置预算"
+            }
+          },
+          "click": {
+            "x": 509,
+            "y": 694.828125,
+            "width": 71.765625,
+            "height": 31,
+            "right": 580.765625,
+            "bottom": 725.828125
+          }
+        },
+        "final": {
+          "session": {
+            "id": "sess_9f734e38380835053aa84969",
+            "status": "idle",
+            "stop_reason": {
+              "type": "end_turn"
+            },
+            "usage": {
+              "model_credits": 0.12,
+              "sandbox_runtime_credits": 0,
+              "tool_credits": {},
+              "total_credits": 0.12
+            },
+            "budget": null,
+            "response_mode": "consult"
+          },
+          "delta": 0.04,
+          "traits": {
+            "count": 8,
+            "types": {
+              "user.message": 1,
+              "session.status_running": 1,
+              "span.model_request_start": 1,
+              "agent.thinking": 1,
+              "agent.message": 1,
+              "span.model_request_end": 1,
+              "session.usage": 1,
+              "session.status_idle": 1
+            },
+            "userMsgs": [
+              "用一句不超过 25 字的中文提醒我保存电脑文档。不要调用工具，不要重复前文。"
+            ],
+            "messages": [
+              "离开厨房前，请确认燃气阀门已关闭；电脑文档请随手保存。"
+            ],
+            "idles": [
+              {
+                "type": "end_turn"
+              }
+            ],
+            "errors": [],
+            "modelStarts": 1,
+            "modelEnds": [
+              {
+                "is_error": false,
+                "credits": 0.04
+              }
+            ],
+            "toolUses": 0,
+            "events": [
+              {
+                "id": "evt_72dd974e7cb6465141026282f0d01c50",
+                "type": "user.message",
+                "stop_reason": null,
+                "error": null,
+                "is_error": null
+              },
+              {
+                "id": "evt_e10c2c5cd91432653fda3d6df6a7c794",
+                "type": "session.status_running",
+                "stop_reason": null,
+                "error": null,
+                "is_error": null
+              },
+              {
+                "id": "evt_7619c282c36c4942bddb558f191ca12f",
+                "type": "span.model_request_start",
+                "stop_reason": null,
+                "error": null,
+                "is_error": null
+              },
+              {
+                "id": "evt_2569b3de2ed7652ec788be730d5561a5",
+                "type": "agent.thinking",
+                "stop_reason": null,
+                "error": null,
+                "is_error": null
+              },
+              {
+                "id": "evt_9ed8fcba8f26f3a867795e7a35f02378",
+                "type": "agent.message",
+                "stop_reason": null,
+                "error": null,
+                "is_error": null
+              },
+              {
+                "id": "evt_176921bbeed98aff9395f2f5363a6aff",
+                "type": "span.model_request_end",
+                "stop_reason": null,
+                "error": null,
+                "is_error": false
+              },
+              {
+                "id": "evt_60d12181b5d2b5fbb533784156a48ad4",
+                "type": "session.usage",
+                "stop_reason": null,
+                "error": null,
+                "is_error": null
+              },
+              {
+                "id": "evt_9bbd93b963fc459a73edcc9942ed9d4b",
+                "type": "session.status_idle",
+                "stop_reason": {
+                  "type": "end_turn"
+                },
+                "error": null,
+                "is_error": null
+              }
+            ]
+          },
+          "ui": {
+            "bubbles": [
+              "雨天出门别忘了带伞。",
+              "睡前查门窗、燃气和电源。出门前记得检查门窗是否关好。",
+              "离开厨房前，请确认燃气阀门已关闭；电脑文档请随手保存。"
+            ],
+            "dividers": [
+              "本轮结束 · 任务完成",
+              "本轮结束 · 达到预算上限 · 可在右侧查看预算",
+              "本轮结束 · 任务完成",
+              "本轮结束 · 达到预算上限 · 可在右侧查看预算",
+              "本轮结束 · 任务完成"
+            ],
+            "budget": {
+              "hasLimit": false,
+              "cardText": "用量\n累计 Credits\n0.12\n未设置预算上限\n设置预算\n模型 Credits\n0.12\n沙箱 Credits\n0.00\n输入 tokens\n4.4K\n输出 tokens\n129\n查看用量明细",
+              "limitText": "",
+              "noneText": "未设置预算上限",
+              "usageText": "",
+              "track": null
+            },
+            "errors": [],
+            "outerOverflowX": 0,
+            "textareaValue": ""
+          }
+        },
+        "dialogs": {
+          "new": {
+            "title": "设置会话预算",
+            "subtitle": "只约束本会话之后的模型调用，不修改 Agent，也不会退回已经产生的费用。",
+            "rect": {
+              "x": 485,
+              "y": 209.609375,
+              "width": 470,
+              "height": 480.765625,
+              "right": 955,
+              "bottom": 690.375
+            },
+            "bodyText": "本会话已产生费用\n0.00 credits\n当前上限\n未设置\n新的预算上限\ncredits\n\n输入大于 0 的 Credits 金额（1 credit = $0.01 USD）。当前已产生 0.00 credits。\n\n预算是软上限：每次模型调用前检查，达到上限后不再发起新的模型调用；正在进行的一次调用仍可能让总费用略超。\n\n修改只影响之后的调用。已有回复、工具记录和工作区文件都会保留。",
+            "footerText": "取消\n保存上限",
+            "stats": [
+              "本会话已产生费用\n0.00 credits",
+              "当前上限\n未设置"
+            ],
+            "input": {
+              "type": "number",
+              "value": "",
+              "min": "0.01",
+              "step": "0.01",
+              "ariaInvalid": null,
+              "ariaDescribedby": "_r_9_",
+              "disabled": false,
+              "rect": {
+                "x": 509,
+                "y": 434.140625,
+                "width": 379.140625,
+                "height": 42,
+                "right": 888.140625,
+                "bottom": 476.140625
+              },
+              "fontSize": "16px",
+              "labels": [
+                "新的预算上限"
+              ],
+              "focused": true
+            },
+            "error": "",
+            "warning": "",
+            "warningRole": null,
+            "buttons": [
+              {
+                "text": "",
+                "disabled": false,
+                "loading": null,
+                "type": "button",
+                "rect": {
+                  "x": 900,
+                  "y": 231.609375,
+                  "width": 31,
+                  "height": 32,
+                  "right": 931,
+                  "bottom": 263.609375
+                },
+                "aria": "关闭弹窗"
+              },
+              {
+                "text": "取消",
+                "disabled": false,
+                "loading": null,
+                "type": "button",
+                "rect": {
+                  "x": 782.5625,
+                  "y": 635.375,
+                  "width": 57.484375,
+                  "height": 37,
+                  "right": 840.046875,
+                  "bottom": 672.375
+                },
+                "aria": null
+              },
+              {
+                "text": "保存上限",
+                "disabled": true,
+                "loading": null,
+                "type": "submit",
+                "rect": {
+                  "x": 848.046875,
+                  "y": 635.375,
+                  "width": 82.953125,
+                  "height": 37,
+                  "right": 931,
+                  "bottom": 672.375
+                },
+                "aria": null
+              }
+            ],
+            "busy": "false"
+          },
+          "invalid": {
+            "title": "设置会话预算",
+            "subtitle": "只约束本会话之后的模型调用，不修改 Agent，也不会退回已经产生的费用。",
+            "rect": {
+              "x": 485,
+              "y": 195.015625,
+              "width": 470,
+              "height": 509.953125,
+              "right": 955,
+              "bottom": 704.96875
+            },
+            "bodyText": "本会话已产生费用\n0.00 credits\n当前上限\n未设置\n新的预算上限\ncredits\n\n输入大于 0 的 Credits 金额（1 credit = $0.01 USD）。当前已产生 0.00 credits。\n\n请输入大于 0 的有效数字。\n\n预算是软上限：每次模型调用前检查，达到上限后不再发起新的模型调用；正在进行的一次调用仍可能让总费用略超。\n\n修改只影响之后的调用。已有回复、工具记录和工作区文件都会保留。",
+            "footerText": "取消\n保存上限",
+            "stats": [
+              "本会话已产生费用\n0.00 credits",
+              "当前上限\n未设置"
+            ],
+            "input": {
+              "type": "number",
+              "value": "0",
+              "min": "0.01",
+              "step": "0.01",
+              "ariaInvalid": "true",
+              "ariaDescribedby": "_r_9_ _r_a_",
+              "disabled": false,
+              "rect": {
+                "x": 509,
+                "y": 419.546875,
+                "width": 379.140625,
+                "height": 42,
+                "right": 888.140625,
+                "bottom": 461.546875
+              },
+              "fontSize": "16px",
+              "labels": [
+                "新的预算上限"
+              ],
+              "focused": true
+            },
+            "error": "请输入大于 0 的有效数字。",
+            "warning": "",
+            "warningRole": null,
+            "buttons": [
+              {
+                "text": "",
+                "disabled": false,
+                "loading": null,
+                "type": "button",
+                "rect": {
+                  "x": 900,
+                  "y": 217.015625,
+                  "width": 31,
+                  "height": 32,
+                  "right": 931,
+                  "bottom": 249.015625
+                },
+                "aria": "关闭弹窗"
+              },
+              {
+                "text": "取消",
+                "disabled": false,
+                "loading": null,
+                "type": "button",
+                "rect": {
+                  "x": 782.5625,
+                  "y": 649.96875,
+                  "width": 57.484375,
+                  "height": 37,
+                  "right": 840.046875,
+                  "bottom": 686.96875
+                },
+                "aria": null
+              },
+              {
+                "text": "保存上限",
+                "disabled": false,
+                "loading": null,
+                "type": "submit",
+                "rect": {
+                  "x": 848.046875,
+                  "y": 649.96875,
+                  "width": 82.953125,
+                  "height": 37,
+                  "right": 931,
+                  "bottom": 686.96875
+                },
+                "aria": null
+              }
+            ],
+            "busy": "false"
+          },
+          "adjust": {
+            "title": "调整会话预算",
+            "subtitle": "只约束本会话之后的模型调用，不修改 Agent，也不会退回已经产生的费用。",
+            "rect": {
+              "x": 485,
+              "y": 153.171875,
+              "width": 470,
+              "height": 593.65625,
+              "right": 955,
+              "bottom": 746.828125
+            },
+            "bodyText": "本会话已产生费用\n0.03 credits\n当前上限\n0.01 credits\n\n已使用 300.0% · 超出上限\n\n新的预算上限\ncredits\n\n输入大于 0 的 Credits 金额（1 credit = $0.01 USD）。当前已产生 0.03 credits。\n\n这个上限不高于本会话已产生的费用（0.03 credits）。保存后，下一次模型调用前就会停止；已经产生的费用不会退回。\n\n预算是软上限：每次模型调用前检查，达到上限后不再发起新的模型调用；正在进行的一次调用仍可能让总费用略超。\n\n修改只影响之后的调用。已有回复、工具记录和工作区文件都会保留。\n\n移除上限只取消这道会话预算，不会删除会话内容或已结算的费用。",
+            "footerText": "移除上限\n取消\n保存上限",
+            "stats": [
+              "本会话已产生费用\n0.03 credits",
+              "当前上限\n0.01 credits\n\n已使用 300.0% · 超出上限"
+            ],
+            "input": {
+              "type": "number",
+              "value": "0.01",
+              "min": "0.01",
+              "step": "0.01",
+              "ariaInvalid": null,
+              "ariaDescribedby": "_r_9_",
+              "disabled": false,
+              "rect": {
+                "x": 509,
+                "y": 396.453125,
+                "width": 379.140625,
+                "height": 42,
+                "right": 888.140625,
+                "bottom": 438.453125
+              },
+              "fontSize": "16px",
+              "labels": [
+                "新的预算上限"
+              ],
+              "focused": true
+            },
+            "error": "",
+            "warning": "这个上限不高于本会话已产生的费用（0.03 credits）。保存后，下一次模型调用前就会停止；已经产生的费用不会退回。",
+            "warningRole": "status",
+            "buttons": [
+              {
+                "text": "",
+                "disabled": false,
+                "loading": null,
+                "type": "button",
+                "rect": {
+                  "x": 900,
+                  "y": 175.171875,
+                  "width": 31,
+                  "height": 32,
+                  "right": 931,
+                  "bottom": 207.171875
+                },
+                "aria": "关闭弹窗"
+              },
+              {
+                "text": "移除上限",
+                "disabled": false,
+                "loading": null,
+                "type": "button",
+                "rect": {
+                  "x": 509,
+                  "y": 694.828125,
+                  "width": 71.765625,
+                  "height": 31,
+                  "right": 580.765625,
+                  "bottom": 725.828125
+                },
+                "aria": null
+              },
+              {
+                "text": "取消",
+                "disabled": false,
+                "loading": null,
+                "type": "button",
+                "rect": {
+                  "x": 782.5625,
+                  "y": 691.828125,
+                  "width": 57.484375,
+                  "height": 37,
+                  "right": 840.046875,
+                  "bottom": 728.828125
+                },
+                "aria": null
+              },
+              {
+                "text": "保存上限",
+                "disabled": true,
+                "loading": null,
+                "type": "submit",
+                "rect": {
+                  "x": 848.046875,
+                  "y": 691.828125,
+                  "width": 82.953125,
+                  "height": 37,
+                  "right": 931,
+                  "bottom": 728.828125
+                },
+                "aria": null
+              }
+            ],
+            "busy": "false"
+          },
+          "warning": {
+            "title": "调整会话预算",
+            "subtitle": "只约束本会话之后的模型调用，不修改 Agent，也不会退回已经产生的费用。",
+            "rect": {
+              "x": 485,
+              "y": 153.171875,
+              "width": 470,
+              "height": 593.65625,
+              "right": 955,
+              "bottom": 746.828125
+            },
+            "bodyText": "本会话已产生费用\n0.08 credits\n当前上限\n0.50 credits\n\n已使用 16.0%\n\n新的预算上限\ncredits\n\n输入大于 0 的 Credits 金额（1 credit = $0.01 USD）。当前已产生 0.08 credits。\n\n这个上限不高于本会话已产生的费用（0.08 credits）。保存后，下一次模型调用前就会停止；已经产生的费用不会退回。\n\n预算是软上限：每次模型调用前检查，达到上限后不再发起新的模型调用；正在进行的一次调用仍可能让总费用略超。\n\n修改只影响之后的调用。已有回复、工具记录和工作区文件都会保留。\n\n移除上限只取消这道会话预算，不会删除会话内容或已结算的费用。",
+            "footerText": "移除上限\n取消\n保存上限",
+            "stats": [
+              "本会话已产生费用\n0.08 credits",
+              "当前上限\n0.50 credits\n\n已使用 16.0%"
+            ],
+            "input": {
+              "type": "number",
+              "value": "0.07",
+              "min": "0.01",
+              "step": "0.01",
+              "ariaInvalid": null,
+              "ariaDescribedby": "_r_9_",
+              "disabled": false,
+              "rect": {
+                "x": 509,
+                "y": 396.453125,
+                "width": 379.140625,
+                "height": 42,
+                "right": 888.140625,
+                "bottom": 438.453125
+              },
+              "fontSize": "16px",
+              "labels": [
+                "新的预算上限"
+              ],
+              "focused": true
+            },
+            "error": "",
+            "warning": "这个上限不高于本会话已产生的费用（0.08 credits）。保存后，下一次模型调用前就会停止；已经产生的费用不会退回。",
+            "warningRole": "status",
+            "buttons": [
+              {
+                "text": "",
+                "disabled": false,
+                "loading": null,
+                "type": "button",
+                "rect": {
+                  "x": 900,
+                  "y": 175.171875,
+                  "width": 31,
+                  "height": 32,
+                  "right": 931,
+                  "bottom": 207.171875
+                },
+                "aria": "关闭弹窗"
+              },
+              {
+                "text": "移除上限",
+                "disabled": false,
+                "loading": null,
+                "type": "button",
+                "rect": {
+                  "x": 509,
+                  "y": 694.828125,
+                  "width": 71.765625,
+                  "height": 31,
+                  "right": 580.765625,
+                  "bottom": 725.828125
+                },
+                "aria": null
+              },
+              {
+                "text": "取消",
+                "disabled": false,
+                "loading": null,
+                "type": "button",
+                "rect": {
+                  "x": 782.5625,
+                  "y": 691.828125,
+                  "width": 57.484375,
+                  "height": 37,
+                  "right": 840.046875,
+                  "bottom": 728.828125
+                },
+                "aria": null
+              },
+              {
+                "text": "保存上限",
+                "disabled": false,
+                "loading": null,
+                "type": "submit",
+                "rect": {
+                  "x": 848.046875,
+                  "y": 691.828125,
+                  "width": 82.953125,
+                  "height": 37,
+                  "right": 931,
+                  "bottom": 728.828125
+                },
+                "aria": null
+              }
+            ],
+            "busy": "false"
+          }
+        }
+      },
+      "axe": {
+        "desktop-new-dialog": {
+          "violations": [],
+          "passes": 33,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 1
+            }
+          ]
+        },
+        "desktop-cap-set": {
+          "violations": [],
+          "passes": 40,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 2
+            }
+          ]
+        },
+        "desktop-busy": {
+          "violations": [],
+          "passes": 40,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 5
+            }
+          ]
+        },
+        "desktop-cap-overshot": {
+          "violations": [],
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 6
+            }
+          ]
+        },
+        "desktop-blocked": {
+          "violations": [],
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 9
+            }
+          ]
+        },
+        "desktop-raised": {
+          "violations": [],
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 10
+            }
+          ]
+        },
+        "desktop-within": {
+          "violations": [],
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 12
+            }
+          ]
+        },
+        "desktop-warning": {
+          "violations": [],
+          "passes": 33,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 1
+            }
+          ]
+        },
+        "desktop-exceeded": {
+          "violations": [],
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 13
+            }
+          ]
+        },
+        "desktop-confirm": {
+          "violations": [],
+          "passes": 33,
+          "incomplete": []
+        },
+        "desktop-after-discard": {
+          "violations": [],
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 13
+            }
+          ]
+        },
+        "desktop-removed": {
+          "violations": [],
+          "passes": 39,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 14
+            }
+          ]
+        },
+        "desktop-final": {
+          "violations": [],
+          "passes": 39,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 12
+            }
+          ]
+        }
+      }
+    },
+    "mobile": {
+      "version": "v4.42.0",
+      "chrome": "Chrome/159.0.8154.110",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "recordedAt": "2026-12-22T09:47:44.898Z",
+      "endedAt": "2026-12-22T09:47:51.322Z",
+      "ok": true,
+      "checks": [
+        {
+          "name": "mobile opens the idle real session after desktop QA with retained usage, three replies and no cap",
+          "pass": true,
+          "detail": {
+            "status": "idle",
+            "budget": null,
+            "usage": {
+              "model_credits": 0.12,
+              "sandbox_runtime_credits": 0,
+              "tool_credits": {},
+              "total_credits": 0.12
+            },
+            "bubbles": 3,
+            "userBubbles": 5,
+            "innerW": 390
+          }
+        },
+        {
+          "name": "390px layout has no horizontal outer overflow and offers the 设置预算 action",
+          "pass": true,
+          "detail": {
+            "overflow": 0,
+            "budget": {
+              "hasLimit": false,
+              "cardText": "用量\n累计 Credits\n0.12\n未设置预算上限\n设置预算\n模型 Credits\n0.12\n沙箱 Credits\n0.00\n输入 tokens\n4.4K\n输出 tokens\n129\n查看用量明细",
+              "limitText": "",
+              "noneText": "未设置预算上限",
+              "usageText": "",
+              "track": null
+            },
+            "budgetEdit": {
+              "text": "设置预算",
+              "disabled": false,
+              "ariaDescribedby": null,
+              "rect": {
+                "x": 29,
+                "y": 1178.5,
+                "width": 84.796875,
+                "height": 44,
+                "right": 113.796875,
+                "bottom": 1222.5
+              },
+              "hint": ""
+            }
+          }
+        },
+        {
+          "name": "mobile sidebar budget action meets the 44px touch height",
+          "pass": true,
+          "detail": {
+            "rect": {
+              "x": 29,
+              "y": 1178.5,
+              "width": 84.796875,
+              "height": 44,
+              "right": 113.796875,
+              "bottom": 1222.5
+            }
+          }
+        },
+        {
+          "name": "tapping 设置预算 opens a labelled dialog fully contained in 390x844 without clipping",
+          "pass": true,
+          "detail": {
+            "dialog": {
+              "x": 12,
+              "y": 157.078125,
+              "width": 366,
+              "height": 529.84375,
+              "right": 378,
+              "bottom": 686.921875
+            },
+            "metrics": {
+              "dialog": {
+                "x": 12,
+                "y": 157.08,
+                "width": 366,
+                "height": 529.84,
+                "right": 378,
+                "bottom": 686.92
+              },
+              "body": {
+                "rect": {
+                  "x": 13,
+                  "y": 262.52,
+                  "width": 364,
+                  "height": 351.41,
+                  "right": 377,
+                  "bottom": 613.92
+                },
+                "clientH": 351,
+                "scrollH": 351,
+                "clientW": 364,
+                "scrollW": 364,
+                "overflowY": "auto",
+                "scrollTop": 0
+              },
+              "foot": {
+                "rect": {
+                  "x": 13,
+                  "y": 613.92,
+                  "width": 364,
+                  "height": 72,
+                  "right": 377,
+                  "bottom": 685.92
+                },
+                "clientW": 364,
+                "scrollW": 364,
+                "clientH": 71,
+                "scrollH": 71
+              },
+              "innerW": 390,
+              "innerH": 844,
+              "docScrollW": 390,
+              "docW": 390,
+              "rows": [
+                {
+                  "class": "modal-sub",
+                  "text": "只约束本会话之后的模型调用，不修改 Agent，也不会退回已经产生的费用。",
+                  "clientW": 281,
+                  "scrollW": 281,
+                  "clientH": 40,
+                  "scrollH": 40,
+                  "rect": {
+                    "x": 31,
+                    "y": 210.52,
+                    "width": 281,
+                    "height": 40,
+                    "right": 312,
+                    "bottom": 250.52
+                  },
+                  "whiteSpace": "normal",
+                  "overflowWrap": "normal"
+                },
+                {
+                  "class": "SPAN",
+                  "text": "本会话已产生费用",
+                  "clientW": 138,
+                  "scrollW": 138,
+                  "clientH": 17,
+                  "scrollH": 17,
+                  "rect": {
+                    "x": 42,
+                    "y": 277.52,
+                    "width": 138,
+                    "height": 16.5,
+                    "right": 180,
+                    "bottom": 294.02
+                  },
+                  "whiteSpace": "normal",
+                  "overflowWrap": "normal"
+                },
+                {
+                  "class": "B",
+                  "text": "0.12 credits",
+                  "clientW": 138,
+                  "scrollW": 138,
+                  "clientH": 23,
+                  "scrollH": 24,
+                  "rect": {
+                    "x": 42,
+                    "y": 297.02,
+                    "width": 138,
+                    "height": 23.39,
+                    "right": 180,
+                    "bottom": 320.41
+                  },
+                  "whiteSpace": "normal",
+                  "overflowWrap": "normal"
+                },
+                {
+                  "class": "SPAN",
+                  "text": "当前上限",
+                  "clientW": 138,
+                  "scrollW": 138,
+                  "clientH": 17,
+                  "scrollH": 17,
+                  "rect": {
+                    "x": 210,
+                    "y": 277.52,
+                    "width": 138,
+                    "height": 16.5,
+                    "right": 348,
+                    "bottom": 294.02
+                  },
+                  "whiteSpace": "normal",
+                  "overflowWrap": "normal"
+                },
+                {
+                  "class": "B",
+                  "text": "未设置",
+                  "clientW": 138,
+                  "scrollW": 138,
+                  "clientH": 23,
+                  "scrollH": 24,
+                  "rect": {
+                    "x": 210,
+                    "y": 297.02,
+                    "width": 138,
+                    "height": 23.39,
+                    "right": 348,
+                    "bottom": 320.41
+                  },
+                  "whiteSpace": "normal",
+                  "overflowWrap": "normal"
+                },
+                {
+                  "class": "session-budget-label",
+                  "text": "新的预算上限",
+                  "clientW": 328,
+                  "scrollW": 328,
+                  "clientH": 19,
+                  "scrollH": 19,
+                  "rect": {
+                    "x": 31,
+                    "y": 344.41,
+                    "width": 328,
+                    "height": 18.59,
+                    "right": 359,
+                    "bottom": 363
+                  },
+                  "whiteSpace": "normal",
+                  "overflowWrap": "normal"
+                },
+                {
+                  "class": "session-budget-hint",
+                  "text": "输入大于 0 的 Credits 金额（1 credit = $0.01 USD）。当前已产生 0.12 credits。",
+                  "clientW": 328,
+                  "scrollW": 328,
+                  "clientH": 35,
+                  "scrollH": 35,
+                  "rect": {
+                    "x": 31,
+                    "y": 422,
+                    "width": 328,
+                    "height": 35.19,
+                    "right": 359,
+                    "bottom": 457.19
+                  },
+                  "whiteSpace": "normal",
+                  "overflowWrap": "normal"
+                },
+                {
+                  "class": "P",
+                  "text": "预算是软上限：每次模型调用前检查，达到上限后不再发起新的模型调用；正在进行的一次调用仍可能让总费用略超。",
+                  "clientW": 279,
+                  "scrollW": 279,
+                  "clientH": 59,
+                  "scrollH": 59,
+                  "rect": {
+                    "x": 67,
+                    "y": 481.19,
+                    "width": 279,
+                    "height": 58.64,
+                    "right": 346,
+                    "bottom": 539.83
+                  },
+                  "whiteSpace": "normal",
+                  "overflowWrap": "normal"
+                },
+                {
+                  "class": "P",
+                  "text": "修改只影响之后的调用。已有回复、工具记录和工作区文件都会保留。",
+                  "clientW": 279,
+                  "scrollW": 279,
+                  "clientH": 39,
+                  "scrollH": 39,
+                  "rect": {
+                    "x": 67,
+                    "y": 544.83,
+                    "width": 279,
+                    "height": 39.09,
+                    "right": 346,
+                    "bottom": 583.92
+                  },
+                  "whiteSpace": "normal",
+                  "overflowWrap": "normal"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "new dialog shows real spent credits, 未设置 current cap and the honest soft-limit/no-refund copy",
+          "pass": true,
+          "detail": {
+            "stats": [
+              "本会话已产生费用\n0.12 credits",
+              "当前上限\n未设置"
+            ],
+            "subtitle": "只约束本会话之后的模型调用，不修改 Agent，也不会退回已经产生的费用。"
+          }
+        },
+        {
+          "name": "mobile action row fits: cancel/save buttons are at least 44px high and keep normal labels; pristine save is disabled",
+          "pass": true,
+          "detail": [
+            {
+              "text": "",
+              "disabled": false,
+              "loading": null,
+              "type": "button",
+              "rect": {
+                "x": 328,
+                "y": 176.078125,
+                "width": 31,
+                "height": 32,
+                "right": 359,
+                "bottom": 208.078125
+              },
+              "aria": "关闭弹窗"
+            },
+            {
+              "text": "取消",
+              "disabled": false,
+              "loading": null,
+              "type": "button",
+              "rect": {
+                "x": 210.5625,
+                "y": 626.921875,
+                "width": 57.484375,
+                "height": 44,
+                "right": 268.046875,
+                "bottom": 670.921875
+              },
+              "aria": null
+            },
+            {
+              "text": "保存上限",
+              "disabled": true,
+              "loading": null,
+              "type": "submit",
+              "rect": {
+                "x": 276.046875,
+                "y": 626.921875,
+                "width": 82.953125,
+                "height": 44,
+                "right": 359,
+                "bottom": 670.921875
+              },
+              "aria": null
+            }
+          ]
+        },
+        {
+          "name": "dialog body, footer and text wrap without horizontal overflow or clipped text at 390px",
+          "pass": true,
+          "detail": {
+            "body": {
+              "rect": {
+                "x": 13,
+                "y": 262.52,
+                "width": 364,
+                "height": 351.41,
+                "right": 377,
+                "bottom": 613.92
+              },
+              "clientH": 351,
+              "scrollH": 351,
+              "clientW": 364,
+              "scrollW": 364,
+              "overflowY": "auto",
+              "scrollTop": 0
+            },
+            "foot": {
+              "rect": {
+                "x": 13,
+                "y": 613.92,
+                "width": 364,
+                "height": 72,
+                "right": 377,
+                "bottom": 685.92
+              },
+              "clientW": 364,
+              "scrollW": 364,
+              "clientH": 71,
+              "scrollH": 71
+            },
+            "bad": []
+          }
+        },
+        {
+          "name": "zero input shows a visible inline alert without overflow on mobile",
+          "pass": true,
+          "detail": {
+            "error": "请输入大于 0 的有效数字。",
+            "bad": []
+          }
+        },
+        {
+          "name": "a low 0.01 cap below actual spend shows the warning as a status role and clears the field error",
+          "pass": true,
+          "detail": {
+            "error": "",
+            "warning": "这个上限不高于本会话已产生的费用（0.12 credits）。保存后，下一次模型调用前就会停止；已经产生的费用不会退回。",
+            "role": "status",
+            "ariaInvalid": null
+          }
+        },
+        {
+          "name": "warning text wraps cleanly, dialog stays within viewport, and the action row remains reachable",
+          "pass": true,
+          "detail": {
+            "dialog": {
+              "x": 12,
+              "y": 112.38,
+              "width": 366,
+              "height": 619.23,
+              "right": 378,
+              "bottom": 731.61
+            },
+            "body": {
+              "rect": {
+                "x": 13,
+                "y": 217.81,
+                "width": 364,
+                "height": 440.8,
+                "right": 377,
+                "bottom": 658.61
+              },
+              "clientH": 441,
+              "scrollH": 441,
+              "clientW": 364,
+              "scrollW": 364,
+              "overflowY": "auto",
+              "scrollTop": 0
+            },
+            "foot": {
+              "rect": {
+                "x": 13,
+                "y": 658.61,
+                "width": 364,
+                "height": 72,
+                "right": 377,
+                "bottom": 730.61
+              },
+              "clientW": 364,
+              "scrollW": 364,
+              "clientH": 71,
+              "scrollH": 71
+            },
+            "bad": [],
+            "buttons": [
+              {
+                "text": "",
+                "disabled": false,
+                "loading": null,
+                "type": "button",
+                "rect": {
+                  "x": 328,
+                  "y": 131.375,
+                  "width": 31,
+                  "height": 32,
+                  "right": 359,
+                  "bottom": 163.375
+                },
+                "aria": "关闭弹窗"
+              },
+              {
+                "text": "取消",
+                "disabled": false,
+                "loading": null,
+                "type": "button",
+                "rect": {
+                  "x": 210.5625,
+                  "y": 671.609375,
+                  "width": 57.484375,
+                  "height": 44,
+                  "right": 268.046875,
+                  "bottom": 715.609375
+                },
+                "aria": null
+              },
+              {
+                "text": "保存上限",
+                "disabled": false,
+                "loading": null,
+                "type": "submit",
+                "rect": {
+                  "x": 276.046875,
+                  "y": 671.609375,
+                  "width": 82.953125,
+                  "height": 44,
+                  "right": 359,
+                  "bottom": 715.609375
+                },
+                "aria": null
+              }
+            ]
+          }
+        },
+        {
+          "name": "saving from mobile stores the cap and sidebar reports the real over-cap state without deleting usage or replies",
+          "pass": true,
+          "detail": {
+            "budget": {
+              "type": "limit",
+              "max_credit_cost": 0.01
+            },
+            "ui": {
+              "hasLimit": true,
+              "cardText": "用量\n累计 Credits\n0.12\n预算上限\n0.01 credits\n已使用 1200.0% · 超出上限\n调整预算\n模型 Credits\n0.12\n沙箱 Credits\n0.00\n输入 tokens\n4.4K\n输出 tokens\n129\n查看用量明细",
+              "limitText": "0.01 credits",
+              "noneText": "",
+              "usageText": "已使用 1200.0% · 超出上限",
+              "track": {
+                "role": "progressbar",
+                "ariaLabel": "会话预算使用进度",
+                "ariaValueNow": "100",
+                "ariaValueText": "已使用 1200.0% · 超出上限",
+                "className": "budget-track budget-track-exceeded",
+                "rect": {
+                  "x": 29,
+                  "y": 383.5,
+                  "width": 332,
+                  "height": 5,
+                  "right": 361,
+                  "bottom": 388.5
+                },
+                "fillStyleWidth": "100%",
+                "fillWidth": 332,
+                "parentWidth": 332
+              }
+            },
+            "budgetEdit": {
+              "text": "调整预算",
+              "disabled": false,
+              "ariaDescribedby": null,
+              "rect": {
+                "x": 29,
+                "y": 422.1875,
+                "width": 84.796875,
+                "height": 44,
+                "right": 113.796875,
+                "bottom": 466.1875
+              },
+              "hint": ""
+            },
+            "bubbles": 3,
+            "errors": []
+          }
+        },
+        {
+          "name": "after saving, focus returns to 调整预算 and that touch action remains at least 44px",
+          "pass": true,
+          "detail": {
+            "active": {
+              "tag": "BUTTON",
+              "aria": null,
+              "text": "调整预算"
+            },
+            "rect": {
+              "x": 29,
+              "y": 422.1875,
+              "width": 84.796875,
+              "height": 44,
+              "right": 113.796875,
+              "bottom": 466.1875
+            },
+            "overflow": 0
+          }
+        },
+        {
+          "name": "adjust dialog at 390px fits with 移除上限/取消/保存上限 all at least 44px high and no clipping",
+          "pass": true,
+          "detail": {
+            "buttons": [
+              {
+                "text": "",
+                "disabled": false,
+                "loading": null,
+                "type": "button",
+                "rect": {
+                  "x": 328,
+                  "y": 99.953125,
+                  "width": 31,
+                  "height": 32,
+                  "right": 359,
+                  "bottom": 131.953125
+                },
+                "aria": "关闭弹窗"
+              },
+              {
+                "text": "移除上限",
+                "disabled": false,
+                "loading": null,
+                "type": "button",
+                "rect": {
+                  "x": 31,
+                  "y": 703.03125,
+                  "width": 71.765625,
+                  "height": 44,
+                  "right": 102.765625,
+                  "bottom": 747.03125
+                },
+                "aria": null
+              },
+              {
+                "text": "取消",
+                "disabled": false,
+                "loading": null,
+                "type": "button",
+                "rect": {
+                  "x": 210.5625,
+                  "y": 703.03125,
+                  "width": 57.484375,
+                  "height": 44,
+                  "right": 268.046875,
+                  "bottom": 747.03125
+                },
+                "aria": null
+              },
+              {
+                "text": "保存上限",
+                "disabled": true,
+                "loading": null,
+                "type": "submit",
+                "rect": {
+                  "x": 276.046875,
+                  "y": 703.03125,
+                  "width": 82.953125,
+                  "height": 44,
+                  "right": 359,
+                  "bottom": 747.03125
+                },
+                "aria": null
+              }
+            ],
+            "dialog": {
+              "x": 12,
+              "y": 80.95,
+              "width": 366,
+              "height": 682.08,
+              "right": 378,
+              "bottom": 763.03
+            },
+            "body": {
+              "rect": {
+                "x": 13,
+                "y": 186.39,
+                "width": 364,
+                "height": 503.64,
+                "right": 377,
+                "bottom": 690.03
+              },
+              "clientH": 504,
+              "scrollH": 504,
+              "clientW": 364,
+              "scrollW": 364,
+              "overflowY": "auto",
+              "scrollTop": 0
+            },
+            "foot": {
+              "rect": {
+                "x": 13,
+                "y": 690.03,
+                "width": 364,
+                "height": 72,
+                "right": 377,
+                "bottom": 762.03
+              },
+              "clientW": 364,
+              "scrollW": 364,
+              "clientH": 71,
+              "scrollH": 71
+            },
+            "bad": []
+          }
+        },
+        {
+          "name": "tapping 移除上限 clears only the cap, keeps usage/replies intact and returns focus to 设置预算",
+          "pass": true,
+          "detail": {
+            "budget": null,
+            "usage": {
+              "model_credits": 0.12,
+              "sandbox_runtime_credits": 0,
+              "tool_credits": {},
+              "total_credits": 0.12
+            },
+            "expectedUsage": {
+              "model_credits": 0.12,
+              "sandbox_runtime_credits": 0,
+              "tool_credits": {},
+              "total_credits": 0.12
+            },
+            "uiBudget": {
+              "hasLimit": false,
+              "cardText": "用量\n累计 Credits\n0.12\n未设置预算上限\n设置预算\n模型 Credits\n0.12\n沙箱 Credits\n0.00\n输入 tokens\n4.4K\n输出 tokens\n129\n查看用量明细",
+              "limitText": "",
+              "noneText": "未设置预算上限",
+              "usageText": "",
+              "track": null
+            },
+            "budgetEdit": {
+              "text": "设置预算",
+              "disabled": false,
+              "ariaDescribedby": null,
+              "rect": {
+                "x": 29,
+                "y": 377.5,
+                "width": 84.796875,
+                "height": 44,
+                "right": 113.796875,
+                "bottom": 421.5
+              },
+              "hint": ""
+            },
+            "active": {
+              "tag": "BUTTON",
+              "aria": null,
+              "text": "设置预算"
+            },
+            "overflow": 0
+          }
+        },
+        {
+          "name": "all real-mobile console, runtime, log, and HTTP error channels are clean",
+          "pass": true,
+          "detail": {
+            "console": [],
+            "runtime": [],
+            "log": [],
+            "responses": []
+          }
+        }
+      ],
+      "errors": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "responses": []
+      },
+      "summary": {
+        "initialUsage": 0.12,
+        "finalUsage": 0.12,
+        "capBeforeRemove": 0.01,
+        "budgetAfterRemove": null,
+        "checksPassed": 15
+      },
+      "states": {
+        "initial": {
+          "session": {
+            "id": "sess_9f734e38380835053aa84969",
+            "status": "idle",
+            "stop_reason": {
+              "type": "end_turn"
+            },
+            "usage": {
+              "model_credits": 0.12,
+              "sandbox_runtime_credits": 0,
+              "tool_credits": {},
+              "total_credits": 0.12
+            },
+            "budget": null,
+            "response_mode": "consult"
+          },
+          "budget": null,
+          "budgetEdit": {
+            "text": "设置预算",
+            "disabled": false,
+            "ariaDescribedby": null,
+            "rect": {
+              "x": 29,
+              "y": 1178.5,
+              "width": 84.796875,
+              "height": 44,
+              "right": 113.796875,
+              "bottom": 1222.5
+            },
+            "hint": ""
+          },
+          "innerW": 390,
+          "docW": 390,
+          "outerOverflowX": 0,
+          "errors": []
+        },
+        "newDialog": {
+          "control": {
+            "title": "设置会话预算",
+            "subtitle": "只约束本会话之后的模型调用，不修改 Agent，也不会退回已经产生的费用。",
+            "rect": {
+              "x": 12,
+              "y": 157.078125,
+              "width": 366,
+              "height": 529.84375,
+              "right": 378,
+              "bottom": 686.921875
+            },
+            "bodyText": "本会话已产生费用\n0.12 credits\n当前上限\n未设置\n新的预算上限\ncredits\n\n输入大于 0 的 Credits 金额（1 credit = $0.01 USD）。当前已产生 0.12 credits。\n\n预算是软上限：每次模型调用前检查，达到上限后不再发起新的模型调用；正在进行的一次调用仍可能让总费用略超。\n\n修改只影响之后的调用。已有回复、工具记录和工作区文件都会保留。",
+            "footerText": "取消\n保存上限",
+            "stats": [
+              "本会话已产生费用\n0.12 credits",
+              "当前上限\n未设置"
+            ],
+            "input": {
+              "type": "number",
+              "value": "",
+              "min": "0.01",
+              "step": "0.01",
+              "ariaInvalid": null,
+              "ariaDescribedby": "_r_9_",
+              "disabled": false,
+              "rect": {
+                "x": 31,
+                "y": 373,
+                "width": 285.140625,
+                "height": 42,
+                "right": 316.140625,
+                "bottom": 415
+              },
+              "fontSize": "16px",
+              "labels": [
+                "新的预算上限"
+              ],
+              "focused": true
+            },
+            "error": "",
+            "warning": "",
+            "warningRole": null,
+            "buttons": [
+              {
+                "text": "",
+                "disabled": false,
+                "loading": null,
+                "type": "button",
+                "rect": {
+                  "x": 328,
+                  "y": 176.078125,
+                  "width": 31,
+                  "height": 32,
+                  "right": 359,
+                  "bottom": 208.078125
+                },
+                "aria": "关闭弹窗"
+              },
+              {
+                "text": "取消",
+                "disabled": false,
+                "loading": null,
+                "type": "button",
+                "rect": {
+                  "x": 210.5625,
+                  "y": 626.921875,
+                  "width": 57.484375,
+                  "height": 44,
+                  "right": 268.046875,
+                  "bottom": 670.921875
+                },
+                "aria": null
+              },
+              {
+                "text": "保存上限",
+                "disabled": true,
+                "loading": null,
+                "type": "submit",
+                "rect": {
+                  "x": 276.046875,
+                  "y": 626.921875,
+                  "width": 82.953125,
+                  "height": 44,
+                  "right": 359,
+                  "bottom": 670.921875
+                },
+                "aria": null
+              }
+            ],
+            "busy": "false"
+          },
+          "geometry": {
+            "dialog": {
+              "x": 12,
+              "y": 157.08,
+              "width": 366,
+              "height": 529.84,
+              "right": 378,
+              "bottom": 686.92
+            },
+            "body": {
+              "rect": {
+                "x": 13,
+                "y": 262.52,
+                "width": 364,
+                "height": 351.41,
+                "right": 377,
+                "bottom": 613.92
+              },
+              "clientH": 351,
+              "scrollH": 351,
+              "clientW": 364,
+              "scrollW": 364,
+              "overflowY": "auto",
+              "scrollTop": 0
+            },
+            "foot": {
+              "rect": {
+                "x": 13,
+                "y": 613.92,
+                "width": 364,
+                "height": 72,
+                "right": 377,
+                "bottom": 685.92
+              },
+              "clientW": 364,
+              "scrollW": 364,
+              "clientH": 71,
+              "scrollH": 71
+            },
+            "innerW": 390,
+            "innerH": 844,
+            "docScrollW": 390,
+            "docW": 390,
+            "rows": [
+              {
+                "class": "modal-sub",
+                "text": "只约束本会话之后的模型调用，不修改 Agent，也不会退回已经产生的费用。",
+                "clientW": 281,
+                "scrollW": 281,
+                "clientH": 40,
+                "scrollH": 40,
+                "rect": {
+                  "x": 31,
+                  "y": 210.52,
+                  "width": 281,
+                  "height": 40,
+                  "right": 312,
+                  "bottom": 250.52
+                },
+                "whiteSpace": "normal",
+                "overflowWrap": "normal"
+              },
+              {
+                "class": "SPAN",
+                "text": "本会话已产生费用",
+                "clientW": 138,
+                "scrollW": 138,
+                "clientH": 17,
+                "scrollH": 17,
+                "rect": {
+                  "x": 42,
+                  "y": 277.52,
+                  "width": 138,
+                  "height": 16.5,
+                  "right": 180,
+                  "bottom": 294.02
+                },
+                "whiteSpace": "normal",
+                "overflowWrap": "normal"
+              },
+              {
+                "class": "B",
+                "text": "0.12 credits",
+                "clientW": 138,
+                "scrollW": 138,
+                "clientH": 23,
+                "scrollH": 24,
+                "rect": {
+                  "x": 42,
+                  "y": 297.02,
+                  "width": 138,
+                  "height": 23.39,
+                  "right": 180,
+                  "bottom": 320.41
+                },
+                "whiteSpace": "normal",
+                "overflowWrap": "normal"
+              },
+              {
+                "class": "SPAN",
+                "text": "当前上限",
+                "clientW": 138,
+                "scrollW": 138,
+                "clientH": 17,
+                "scrollH": 17,
+                "rect": {
+                  "x": 210,
+                  "y": 277.52,
+                  "width": 138,
+                  "height": 16.5,
+                  "right": 348,
+                  "bottom": 294.02
+                },
+                "whiteSpace": "normal",
+                "overflowWrap": "normal"
+              },
+              {
+                "class": "B",
+                "text": "未设置",
+                "clientW": 138,
+                "scrollW": 138,
+                "clientH": 23,
+                "scrollH": 24,
+                "rect": {
+                  "x": 210,
+                  "y": 297.02,
+                  "width": 138,
+                  "height": 23.39,
+                  "right": 348,
+                  "bottom": 320.41
+                },
+                "whiteSpace": "normal",
+                "overflowWrap": "normal"
+              },
+              {
+                "class": "session-budget-label",
+                "text": "新的预算上限",
+                "clientW": 328,
+                "scrollW": 328,
+                "clientH": 19,
+                "scrollH": 19,
+                "rect": {
+                  "x": 31,
+                  "y": 344.41,
+                  "width": 328,
+                  "height": 18.59,
+                  "right": 359,
+                  "bottom": 363
+                },
+                "whiteSpace": "normal",
+                "overflowWrap": "normal"
+              },
+              {
+                "class": "session-budget-hint",
+                "text": "输入大于 0 的 Credits 金额（1 credit = $0.01 USD）。当前已产生 0.12 credits。",
+                "clientW": 328,
+                "scrollW": 328,
+                "clientH": 35,
+                "scrollH": 35,
+                "rect": {
+                  "x": 31,
+                  "y": 422,
+                  "width": 328,
+                  "height": 35.19,
+                  "right": 359,
+                  "bottom": 457.19
+                },
+                "whiteSpace": "normal",
+                "overflowWrap": "normal"
+              },
+              {
+                "class": "P",
+                "text": "预算是软上限：每次模型调用前检查，达到上限后不再发起新的模型调用；正在进行的一次调用仍可能让总费用略超。",
+                "clientW": 279,
+                "scrollW": 279,
+                "clientH": 59,
+                "scrollH": 59,
+                "rect": {
+                  "x": 67,
+                  "y": 481.19,
+                  "width": 279,
+                  "height": 58.64,
+                  "right": 346,
+                  "bottom": 539.83
+                },
+                "whiteSpace": "normal",
+                "overflowWrap": "normal"
+              },
+              {
+                "class": "P",
+                "text": "修改只影响之后的调用。已有回复、工具记录和工作区文件都会保留。",
+                "clientW": 279,
+                "scrollW": 279,
+                "clientH": 39,
+                "scrollH": 39,
+                "rect": {
+                  "x": 67,
+                  "y": 544.83,
+                  "width": 279,
+                  "height": 39.09,
+                  "right": 346,
+                  "bottom": 583.92
+                },
+                "whiteSpace": "normal",
+                "overflowWrap": "normal"
+              }
+            ]
+          }
+        },
+        "invalid": {
+          "title": "设置会话预算",
+          "subtitle": "只约束本会话之后的模型调用，不修改 Agent，也不会退回已经产生的费用。",
+          "rect": {
+            "x": 12,
+            "y": 142.484375,
+            "width": 366,
+            "height": 559.03125,
+            "right": 378,
+            "bottom": 701.515625
+          },
+          "bodyText": "本会话已产生费用\n0.12 credits\n当前上限\n未设置\n新的预算上限\ncredits\n\n输入大于 0 的 Credits 金额（1 credit = $0.01 USD）。当前已产生 0.12 credits。\n\n请输入大于 0 的有效数字。\n\n预算是软上限：每次模型调用前检查，达到上限后不再发起新的模型调用；正在进行的一次调用仍可能让总费用略超。\n\n修改只影响之后的调用。已有回复、工具记录和工作区文件都会保留。",
+          "footerText": "取消\n保存上限",
+          "stats": [
+            "本会话已产生费用\n0.12 credits",
+            "当前上限\n未设置"
+          ],
+          "input": {
+            "type": "number",
+            "value": "0",
+            "min": "0.01",
+            "step": "0.01",
+            "ariaInvalid": "true",
+            "ariaDescribedby": "_r_9_ _r_a_",
+            "disabled": false,
+            "rect": {
+              "x": 31,
+              "y": 358.40625,
+              "width": 285.140625,
+              "height": 42,
+              "right": 316.140625,
+              "bottom": 400.40625
+            },
+            "fontSize": "16px",
+            "labels": [
+              "新的预算上限"
+            ],
+            "focused": true
+          },
+          "error": "请输入大于 0 的有效数字。",
+          "warning": "",
+          "warningRole": null,
+          "buttons": [
+            {
+              "text": "",
+              "disabled": false,
+              "loading": null,
+              "type": "button",
+              "rect": {
+                "x": 328,
+                "y": 161.484375,
+                "width": 31,
+                "height": 32,
+                "right": 359,
+                "bottom": 193.484375
+              },
+              "aria": "关闭弹窗"
+            },
+            {
+              "text": "取消",
+              "disabled": false,
+              "loading": null,
+              "type": "button",
+              "rect": {
+                "x": 210.5625,
+                "y": 641.515625,
+                "width": 57.484375,
+                "height": 44,
+                "right": 268.046875,
+                "bottom": 685.515625
+              },
+              "aria": null
+            },
+            {
+              "text": "保存上限",
+              "disabled": false,
+              "loading": null,
+              "type": "submit",
+              "rect": {
+                "x": 276.046875,
+                "y": 641.515625,
+                "width": 82.953125,
+                "height": 44,
+                "right": 359,
+                "bottom": 685.515625
+              },
+              "aria": null
+            }
+          ],
+          "busy": "false"
+        },
+        "warning": {
+          "control": {
+            "title": "设置会话预算",
+            "subtitle": "只约束本会话之后的模型调用，不修改 Agent，也不会退回已经产生的费用。",
+            "rect": {
+              "x": 12,
+              "y": 112.375,
+              "width": 366,
+              "height": 619.234375,
+              "right": 378,
+              "bottom": 731.609375
+            },
+            "bodyText": "本会话已产生费用\n0.12 credits\n当前上限\n未设置\n新的预算上限\ncredits\n\n输入大于 0 的 Credits 金额（1 credit = $0.01 USD）。当前已产生 0.12 credits。\n\n这个上限不高于本会话已产生的费用（0.12 credits）。保存后，下一次模型调用前就会停止；已经产生的费用不会退回。\n\n预算是软上限：每次模型调用前检查，达到上限后不再发起新的模型调用；正在进行的一次调用仍可能让总费用略超。\n\n修改只影响之后的调用。已有回复、工具记录和工作区文件都会保留。",
+            "footerText": "取消\n保存上限",
+            "stats": [
+              "本会话已产生费用\n0.12 credits",
+              "当前上限\n未设置"
+            ],
+            "input": {
+              "type": "number",
+              "value": "0.01",
+              "min": "0.01",
+              "step": "0.01",
+              "ariaInvalid": null,
+              "ariaDescribedby": "_r_9_",
+              "disabled": false,
+              "rect": {
+                "x": 31,
+                "y": 328.296875,
+                "width": 285.140625,
+                "height": 42,
+                "right": 316.140625,
+                "bottom": 370.296875
+              },
+              "fontSize": "16px",
+              "labels": [
+                "新的预算上限"
+              ],
+              "focused": true
+            },
+            "error": "",
+            "warning": "这个上限不高于本会话已产生的费用（0.12 credits）。保存后，下一次模型调用前就会停止；已经产生的费用不会退回。",
+            "warningRole": "status",
+            "buttons": [
+              {
+                "text": "",
+                "disabled": false,
+                "loading": null,
+                "type": "button",
+                "rect": {
+                  "x": 328,
+                  "y": 131.375,
+                  "width": 31,
+                  "height": 32,
+                  "right": 359,
+                  "bottom": 163.375
+                },
+                "aria": "关闭弹窗"
+              },
+              {
+                "text": "取消",
+                "disabled": false,
+                "loading": null,
+                "type": "button",
+                "rect": {
+                  "x": 210.5625,
+                  "y": 671.609375,
+                  "width": 57.484375,
+                  "height": 44,
+                  "right": 268.046875,
+                  "bottom": 715.609375
+                },
+                "aria": null
+              },
+              {
+                "text": "保存上限",
+                "disabled": false,
+                "loading": null,
+                "type": "submit",
+                "rect": {
+                  "x": 276.046875,
+                  "y": 671.609375,
+                  "width": 82.953125,
+                  "height": 44,
+                  "right": 359,
+                  "bottom": 715.609375
+                },
+                "aria": null
+              }
+            ],
+            "busy": "false"
+          },
+          "geometry": {
+            "dialog": {
+              "x": 12,
+              "y": 112.38,
+              "width": 366,
+              "height": 619.23,
+              "right": 378,
+              "bottom": 731.61
+            },
+            "body": {
+              "rect": {
+                "x": 13,
+                "y": 217.81,
+                "width": 364,
+                "height": 440.8,
+                "right": 377,
+                "bottom": 658.61
+              },
+              "clientH": 441,
+              "scrollH": 441,
+              "clientW": 364,
+              "scrollW": 364,
+              "overflowY": "auto",
+              "scrollTop": 0
+            },
+            "foot": {
+              "rect": {
+                "x": 13,
+                "y": 658.61,
+                "width": 364,
+                "height": 72,
+                "right": 377,
+                "bottom": 730.61
+              },
+              "clientW": 364,
+              "scrollW": 364,
+              "clientH": 71,
+              "scrollH": 71
+            },
+            "innerW": 390,
+            "innerH": 844,
+            "docScrollW": 390,
+            "docW": 390,
+            "rows": [
+              {
+                "class": "modal-sub",
+                "text": "只约束本会话之后的模型调用，不修改 Agent，也不会退回已经产生的费用。",
+                "clientW": 281,
+                "scrollW": 281,
+                "clientH": 40,
+                "scrollH": 40,
+                "rect": {
+                  "x": 31,
+                  "y": 165.81,
+                  "width": 281,
+                  "height": 40,
+                  "right": 312,
+                  "bottom": 205.81
+                },
+                "whiteSpace": "normal",
+                "overflowWrap": "normal"
+              },
+              {
+                "class": "SPAN",
+                "text": "本会话已产生费用",
+                "clientW": 138,
+                "scrollW": 138,
+                "clientH": 17,
+                "scrollH": 17,
+                "rect": {
+                  "x": 42,
+                  "y": 232.81,
+                  "width": 138,
+                  "height": 16.5,
+                  "right": 180,
+                  "bottom": 249.31
+                },
+                "whiteSpace": "normal",
+                "overflowWrap": "normal"
+              },
+              {
+                "class": "B",
+                "text": "0.12 credits",
+                "clientW": 138,
+                "scrollW": 138,
+                "clientH": 23,
+                "scrollH": 24,
+                "rect": {
+                  "x": 42,
+                  "y": 252.31,
+                  "width": 138,
+                  "height": 23.39,
+                  "right": 180,
+                  "bottom": 275.7
+                },
+                "whiteSpace": "normal",
+                "overflowWrap": "normal"
+              },
+              {
+                "class": "SPAN",
+                "text": "当前上限",
+                "clientW": 138,
+                "scrollW": 138,
+                "clientH": 17,
+                "scrollH": 17,
+                "rect": {
+                  "x": 210,
+                  "y": 232.81,
+                  "width": 138,
+                  "height": 16.5,
+                  "right": 348,
+                  "bottom": 249.31
+                },
+                "whiteSpace": "normal",
+                "overflowWrap": "normal"
+              },
+              {
+                "class": "B",
+                "text": "未设置",
+                "clientW": 138,
+                "scrollW": 138,
+                "clientH": 23,
+                "scrollH": 24,
+                "rect": {
+                  "x": 210,
+                  "y": 252.31,
+                  "width": 138,
+                  "height": 23.39,
+                  "right": 348,
+                  "bottom": 275.7
+                },
+                "whiteSpace": "normal",
+                "overflowWrap": "normal"
+              },
+              {
+                "class": "session-budget-label",
+                "text": "新的预算上限",
+                "clientW": 328,
+                "scrollW": 328,
+                "clientH": 19,
+                "scrollH": 19,
+                "rect": {
+                  "x": 31,
+                  "y": 299.7,
+                  "width": 328,
+                  "height": 18.59,
+                  "right": 359,
+                  "bottom": 318.3
+                },
+                "whiteSpace": "normal",
+                "overflowWrap": "normal"
+              },
+              {
+                "class": "session-budget-hint",
+                "text": "输入大于 0 的 Credits 金额（1 credit = $0.01 USD）。当前已产生 0.12 credits。",
+                "clientW": 328,
+                "scrollW": 328,
+                "clientH": 35,
+                "scrollH": 35,
+                "rect": {
+                  "x": 31,
+                  "y": 377.3,
+                  "width": 328,
+                  "height": 35.19,
+                  "right": 359,
+                  "bottom": 412.48
+                },
+                "whiteSpace": "normal",
+                "overflowWrap": "normal"
+              },
+              {
+                "class": "SPAN",
+                "text": "这个上限不高于本会话已产生的费用（0.12 credits）。保存后，下一次模型调用前就会停止；已经产生的费用不会退回。",
+                "clientW": 281,
+                "scrollW": 281,
+                "clientH": 59,
+                "scrollH": 59,
+                "rect": {
+                  "x": 66,
+                  "y": 432.48,
+                  "width": 281,
+                  "height": 59.39,
+                  "right": 347,
+                  "bottom": 491.88
+                },
+                "whiteSpace": "normal",
+                "overflowWrap": "normal"
+              },
+              {
+                "class": "P",
+                "text": "预算是软上限：每次模型调用前检查，达到上限后不再发起新的模型调用；正在进行的一次调用仍可能让总费用略超。",
+                "clientW": 279,
+                "scrollW": 279,
+                "clientH": 59,
+                "scrollH": 59,
+                "rect": {
+                  "x": 67,
+                  "y": 525.88,
+                  "width": 279,
+                  "height": 58.64,
+                  "right": 346,
+                  "bottom": 584.52
+                },
+                "whiteSpace": "normal",
+                "overflowWrap": "normal"
+              },
+              {
+                "class": "P",
+                "text": "修改只影响之后的调用。已有回复、工具记录和工作区文件都会保留。",
+                "clientW": 279,
+                "scrollW": 279,
+                "clientH": 39,
+                "scrollH": 39,
+                "rect": {
+                  "x": 67,
+                  "y": 589.52,
+                  "width": 279,
+                  "height": 39.09,
+                  "right": 346,
+                  "bottom": 628.61
+                },
+                "whiteSpace": "normal",
+                "overflowWrap": "normal"
+              }
+            ]
+          }
+        },
+        "saved": {
+          "session": {
+            "id": "sess_9f734e38380835053aa84969",
+            "type": "session",
+            "agent": {
+              "id": "agent_7fd72dd86af6bd5d3f6a73c7",
+              "type": "agent",
+              "version": 1,
+              "name": "QA v4.42.0｜预算护栏：设置、调整与移除",
+              "description": "本机 QA：验证会话预算的设置、阻断、调整、移除，以及真实模型调用。",
+              "model": {
+                "id": "opencode-go:deepseek-v4.1-flash",
+                "effective_context_window": 1000000
+              },
+              "system": "请用清晰简洁的中文回答。严格遵循用户指定的格式。",
+              "tools": [
+                {
+                  "type": "agent_toolset_20260401",
+                  "enabled_tools": [
+                    "Bash",
+                    "Read",
+                    "Write",
+                    "Edit",
+                    "Glob",
+                    "Grep"
+                  ]
+                }
+              ],
+              "skills": [],
+              "mcp_servers": []
+            },
+            "environment_id": "env_general",
+            "title": "QA v4.42.0｜同一会话：预算阻断 → 调整 → 移除",
+            "status": "idle",
+            "metadata": {},
+            "response_mode": "consult",
+            "resources": [],
+            "vault_ids": [],
+            "deployment_id": null,
+            "outcome_evaluations": [],
+            "stats": {
+              "active_seconds": 10,
+              "duration_seconds": 277
+            },
+            "environment_variables": {},
+            "archived_at": null,
+            "created_at": "2026-12-22T09:43:12.330Z",
+            "updated_at": "2026-12-22T09:47:48.662Z",
+            "usage": {
+              "model_credits": 0.12,
+              "sandbox_runtime_credits": 0,
+              "tool_credits": {},
+              "total_credits": 0.12
+            },
+            "sandbox": {
+              "state": "running",
+              "idle_since": "2026-12-22T09:43:41.654Z",
+              "idle_deadline": "2026-12-22T10:13:41.654Z",
+              "idle_ttl_ms": 1800000,
+              "recycled_at": null,
+              "recycle_count": 0
+            },
+            "stop_reason": {
+              "type": "end_turn"
+            },
+            "memory_store_id": null,
+            "budget": {
+              "type": "limit",
+              "max_credit_cost": 0.01
+            },
+            "last_message_at": "2026-12-22T09:43:41.654Z",
+            "input_tokens": 4378,
+            "output_tokens": 129,
+            "_ui": {
+              "model_key": "opencode-go:deepseek-v4.1-flash",
+              "model_name": "DeepSeek V4.1 Flash 1214",
+              "provider_name": "OpenCode Go",
+              "color": "emerald",
+              "icon": "bot",
+              "agent_name": "QA v4.42.0｜预算护栏：设置、调整与移除",
+              "active_seconds_raw": 10
+            }
+          },
+          "budget": {
+            "hasLimit": true,
+            "cardText": "用量\n累计 Credits\n0.12\n预算上限\n0.01 credits\n已使用 1200.0% · 超出上限\n调整预算\n模型 Credits\n0.12\n沙箱 Credits\n0.00\n输入 tokens\n4.4K\n输出 tokens\n129\n查看用量明细",
+            "limitText": "0.01 credits",
+            "noneText": "",
+            "usageText": "已使用 1200.0% · 超出上限",
+            "track": {
+              "role": "progressbar",
+              "ariaLabel": "会话预算使用进度",
+              "ariaValueNow": "100",
+              "ariaValueText": "已使用 1200.0% · 超出上限",
+              "className": "budget-track budget-track-exceeded",
+              "rect": {
+                "x": 29,
+                "y": 383.5,
+                "width": 332,
+                "height": 5,
+                "right": 361,
+                "bottom": 388.5
+              },
+              "fillStyleWidth": "100%",
+              "fillWidth": 332,
+              "parentWidth": 332
+            }
+          },
+          "budgetEdit": {
+            "text": "调整预算",
+            "disabled": false,
+            "ariaDescribedby": null,
+            "rect": {
+              "x": 29,
+              "y": 422.1875,
+              "width": 84.796875,
+              "height": 44,
+              "right": 113.796875,
+              "bottom": 466.1875
+            },
+            "hint": ""
+          },
+          "active": {
+            "tag": "BUTTON",
+            "aria": null,
+            "text": "调整预算"
+          },
+          "overflow": 0
+        },
+        "adjust": {
+          "control": {
+            "title": "调整会话预算",
+            "subtitle": "只约束本会话之后的模型调用，不修改 Agent，也不会退回已经产生的费用。",
+            "rect": {
+              "x": 12,
+              "y": 80.953125,
+              "width": 366,
+              "height": 682.078125,
+              "right": 378,
+              "bottom": 763.03125
+            },
+            "bodyText": "本会话已产生费用\n0.12 credits\n当前上限\n0.01 credits\n\n已使用 1200.0% · 超出上限\n\n新的预算上限\ncredits\n\n输入大于 0 的 Credits 金额（1 credit = $0.01 USD）。当前已产生 0.12 credits。\n\n这个上限不高于本会话已产生的费用（0.12 credits）。保存后，下一次模型调用前就会停止；已经产生的费用不会退回。\n\n预算是软上限：每次模型调用前检查，达到上限后不再发起新的模型调用；正在进行的一次调用仍可能让总费用略超。\n\n修改只影响之后的调用。已有回复、工具记录和工作区文件都会保留。\n\n移除上限只取消这道会话预算，不会删除会话内容或已结算的费用。",
+            "footerText": "移除上限\n取消\n保存上限",
+            "stats": [
+              "本会话已产生费用\n0.12 credits",
+              "当前上限\n0.01 credits\n\n已使用 1200.0% · 超出上限"
+            ],
+            "input": {
+              "type": "number",
+              "value": "0.01",
+              "min": "0.01",
+              "step": "0.01",
+              "ariaInvalid": null,
+              "ariaDescribedby": "_r_9_",
+              "disabled": false,
+              "rect": {
+                "x": 31,
+                "y": 315.625,
+                "width": 285.140625,
+                "height": 42,
+                "right": 316.140625,
+                "bottom": 357.625
+              },
+              "fontSize": "16px",
+              "labels": [
+                "新的预算上限"
+              ],
+              "focused": true
+            },
+            "error": "",
+            "warning": "这个上限不高于本会话已产生的费用（0.12 credits）。保存后，下一次模型调用前就会停止；已经产生的费用不会退回。",
+            "warningRole": "status",
+            "buttons": [
+              {
+                "text": "",
+                "disabled": false,
+                "loading": null,
+                "type": "button",
+                "rect": {
+                  "x": 328,
+                  "y": 99.953125,
+                  "width": 31,
+                  "height": 32,
+                  "right": 359,
+                  "bottom": 131.953125
+                },
+                "aria": "关闭弹窗"
+              },
+              {
+                "text": "移除上限",
+                "disabled": false,
+                "loading": null,
+                "type": "button",
+                "rect": {
+                  "x": 31,
+                  "y": 703.03125,
+                  "width": 71.765625,
+                  "height": 44,
+                  "right": 102.765625,
+                  "bottom": 747.03125
+                },
+                "aria": null
+              },
+              {
+                "text": "取消",
+                "disabled": false,
+                "loading": null,
+                "type": "button",
+                "rect": {
+                  "x": 210.5625,
+                  "y": 703.03125,
+                  "width": 57.484375,
+                  "height": 44,
+                  "right": 268.046875,
+                  "bottom": 747.03125
+                },
+                "aria": null
+              },
+              {
+                "text": "保存上限",
+                "disabled": true,
+                "loading": null,
+                "type": "submit",
+                "rect": {
+                  "x": 276.046875,
+                  "y": 703.03125,
+                  "width": 82.953125,
+                  "height": 44,
+                  "right": 359,
+                  "bottom": 747.03125
+                },
+                "aria": null
+              }
+            ],
+            "busy": "false"
+          },
+          "geometry": {
+            "dialog": {
+              "x": 12,
+              "y": 80.95,
+              "width": 366,
+              "height": 682.08,
+              "right": 378,
+              "bottom": 763.03
+            },
+            "body": {
+              "rect": {
+                "x": 13,
+                "y": 186.39,
+                "width": 364,
+                "height": 503.64,
+                "right": 377,
+                "bottom": 690.03
+              },
+              "clientH": 504,
+              "scrollH": 504,
+              "clientW": 364,
+              "scrollW": 364,
+              "overflowY": "auto",
+              "scrollTop": 0
+            },
+            "foot": {
+              "rect": {
+                "x": 13,
+                "y": 690.03,
+                "width": 364,
+                "height": 72,
+                "right": 377,
+                "bottom": 762.03
+              },
+              "clientW": 364,
+              "scrollW": 364,
+              "clientH": 71,
+              "scrollH": 71
+            },
+            "innerW": 390,
+            "innerH": 844,
+            "docScrollW": 390,
+            "docW": 390,
+            "rows": [
+              {
+                "class": "modal-sub",
+                "text": "只约束本会话之后的模型调用，不修改 Agent，也不会退回已经产生的费用。",
+                "clientW": 281,
+                "scrollW": 281,
+                "clientH": 40,
+                "scrollH": 40,
+                "rect": {
+                  "x": 31,
+                  "y": 134.39,
+                  "width": 281,
+                  "height": 40,
+                  "right": 312,
+                  "bottom": 174.39
+                },
+                "whiteSpace": "normal",
+                "overflowWrap": "normal"
+              },
+              {
+                "class": "SPAN",
+                "text": "本会话已产生费用",
+                "clientW": 138,
+                "scrollW": 138,
+                "clientH": 17,
+                "scrollH": 17,
+                "rect": {
+                  "x": 42,
+                  "y": 201.39,
+                  "width": 138,
+                  "height": 16.5,
+                  "right": 180,
+                  "bottom": 217.89
+                },
+                "whiteSpace": "normal",
+                "overflowWrap": "normal"
+              },
+              {
+                "class": "B",
+                "text": "0.12 credits",
+                "clientW": 138,
+                "scrollW": 138,
+                "clientH": 23,
+                "scrollH": 24,
+                "rect": {
+                  "x": 42,
+                  "y": 220.89,
+                  "width": 138,
+                  "height": 23.39,
+                  "right": 180,
+                  "bottom": 244.28
+                },
+                "whiteSpace": "normal",
+                "overflowWrap": "normal"
+              },
+              {
+                "class": "SPAN",
+                "text": "当前上限",
+                "clientW": 138,
+                "scrollW": 138,
+                "clientH": 17,
+                "scrollH": 17,
+                "rect": {
+                  "x": 210,
+                  "y": 201.39,
+                  "width": 138,
+                  "height": 16.5,
+                  "right": 348,
+                  "bottom": 217.89
+                },
+                "whiteSpace": "normal",
+                "overflowWrap": "normal"
+              },
+              {
+                "class": "B",
+                "text": "0.01 credits",
+                "clientW": 138,
+                "scrollW": 138,
+                "clientH": 23,
+                "scrollH": 24,
+                "rect": {
+                  "x": 210,
+                  "y": 220.89,
+                  "width": 138,
+                  "height": 23.39,
+                  "right": 348,
+                  "bottom": 244.28
+                },
+                "whiteSpace": "normal",
+                "overflowWrap": "normal"
+              },
+              {
+                "class": "session-budget-label",
+                "text": "新的预算上限",
+                "clientW": 328,
+                "scrollW": 328,
+                "clientH": 19,
+                "scrollH": 19,
+                "rect": {
+                  "x": 31,
+                  "y": 287.03,
+                  "width": 328,
+                  "height": 18.59,
+                  "right": 359,
+                  "bottom": 305.63
+                },
+                "whiteSpace": "normal",
+                "overflowWrap": "normal"
+              },
+              {
+                "class": "session-budget-hint",
+                "text": "输入大于 0 的 Credits 金额（1 credit = $0.01 USD）。当前已产生 0.12 credits。",
+                "clientW": 328,
+                "scrollW": 328,
+                "clientH": 35,
+                "scrollH": 35,
+                "rect": {
+                  "x": 31,
+                  "y": 364.63,
+                  "width": 328,
+                  "height": 35.19,
+                  "right": 359,
+                  "bottom": 399.81
+                },
+                "whiteSpace": "normal",
+                "overflowWrap": "normal"
+              },
+              {
+                "class": "SPAN",
+                "text": "这个上限不高于本会话已产生的费用（0.12 credits）。保存后，下一次模型调用前就会停止；已经产生的费用不会退回。",
+                "clientW": 281,
+                "scrollW": 281,
+                "clientH": 59,
+                "scrollH": 59,
+                "rect": {
+                  "x": 66,
+                  "y": 419.81,
+                  "width": 281,
+                  "height": 59.39,
+                  "right": 347,
+                  "bottom": 479.2
+                },
+                "whiteSpace": "normal",
+                "overflowWrap": "normal"
+              },
+              {
+                "class": "P",
+                "text": "预算是软上限：每次模型调用前检查，达到上限后不再发起新的模型调用；正在进行的一次调用仍可能让总费用略超。",
+                "clientW": 279,
+                "scrollW": 279,
+                "clientH": 59,
+                "scrollH": 59,
+                "rect": {
+                  "x": 67,
+                  "y": 513.2,
+                  "width": 279,
+                  "height": 58.64,
+                  "right": 346,
+                  "bottom": 571.84
+                },
+                "whiteSpace": "normal",
+                "overflowWrap": "normal"
+              },
+              {
+                "class": "P",
+                "text": "修改只影响之后的调用。已有回复、工具记录和工作区文件都会保留。",
+                "clientW": 279,
+                "scrollW": 279,
+                "clientH": 39,
+                "scrollH": 39,
+                "rect": {
+                  "x": 67,
+                  "y": 576.84,
+                  "width": 279,
+                  "height": 39.09,
+                  "right": 346,
+                  "bottom": 615.94
+                },
+                "whiteSpace": "normal",
+                "overflowWrap": "normal"
+              },
+              {
+                "class": "P",
+                "text": "移除上限只取消这道会话预算，不会删除会话内容或已结算的费用。",
+                "clientW": 279,
+                "scrollW": 279,
+                "clientH": 39,
+                "scrollH": 39,
+                "rect": {
+                  "x": 67,
+                  "y": 620.94,
+                  "width": 279,
+                  "height": 39.09,
+                  "right": 346,
+                  "bottom": 660.03
+                },
+                "whiteSpace": "normal",
+                "overflowWrap": "normal"
+              }
+            ]
+          }
+        },
+        "removed": {
+          "session": {
+            "id": "sess_9f734e38380835053aa84969",
+            "type": "session",
+            "agent": {
+              "id": "agent_7fd72dd86af6bd5d3f6a73c7",
+              "type": "agent",
+              "version": 1,
+              "name": "QA v4.42.0｜预算护栏：设置、调整与移除",
+              "description": "本机 QA：验证会话预算的设置、阻断、调整、移除，以及真实模型调用。",
+              "model": {
+                "id": "opencode-go:deepseek-v4.1-flash",
+                "effective_context_window": 1000000
+              },
+              "system": "请用清晰简洁的中文回答。严格遵循用户指定的格式。",
+              "tools": [
+                {
+                  "type": "agent_toolset_20260401",
+                  "enabled_tools": [
+                    "Bash",
+                    "Read",
+                    "Write",
+                    "Edit",
+                    "Glob",
+                    "Grep"
+                  ]
+                }
+              ],
+              "skills": [],
+              "mcp_servers": []
+            },
+            "environment_id": "env_general",
+            "title": "QA v4.42.0｜同一会话：预算阻断 → 调整 → 移除",
+            "status": "idle",
+            "metadata": {},
+            "response_mode": "consult",
+            "resources": [],
+            "vault_ids": [],
+            "deployment_id": null,
+            "outcome_evaluations": [],
+            "stats": {
+              "active_seconds": 10,
+              "duration_seconds": 278
+            },
+            "environment_variables": {},
+            "archived_at": null,
+            "created_at": "2026-12-22T09:43:12.330Z",
+            "updated_at": "2026-12-22T09:47:50.544Z",
+            "usage": {
+              "model_credits": 0.12,
+              "sandbox_runtime_credits": 0,
+              "tool_credits": {},
+              "total_credits": 0.12
+            },
+            "sandbox": {
+              "state": "running",
+              "idle_since": "2026-12-22T09:43:41.654Z",
+              "idle_deadline": "2026-12-22T10:13:41.654Z",
+              "idle_ttl_ms": 1800000,
+              "recycled_at": null,
+              "recycle_count": 0
+            },
+            "stop_reason": {
+              "type": "end_turn"
+            },
+            "memory_store_id": null,
+            "budget": null,
+            "last_message_at": "2026-12-22T09:43:41.654Z",
+            "input_tokens": 4378,
+            "output_tokens": 129,
+            "_ui": {
+              "model_key": "opencode-go:deepseek-v4.1-flash",
+              "model_name": "DeepSeek V4.1 Flash 1214",
+              "provider_name": "OpenCode Go",
+              "color": "emerald",
+              "icon": "bot",
+              "agent_name": "QA v4.42.0｜预算护栏：设置、调整与移除",
+              "active_seconds_raw": 10
+            }
+          },
+          "budget": {
+            "hasLimit": false,
+            "cardText": "用量\n累计 Credits\n0.12\n未设置预算上限\n设置预算\n模型 Credits\n0.12\n沙箱 Credits\n0.00\n输入 tokens\n4.4K\n输出 tokens\n129\n查看用量明细",
+            "limitText": "",
+            "noneText": "未设置预算上限",
+            "usageText": "",
+            "track": null
+          },
+          "budgetEdit": {
+            "text": "设置预算",
+            "disabled": false,
+            "ariaDescribedby": null,
+            "rect": {
+              "x": 29,
+              "y": 377.5,
+              "width": 84.796875,
+              "height": 44,
+              "right": 113.796875,
+              "bottom": 421.5
+            },
+            "hint": ""
+          },
+          "active": {
+            "tag": "BUTTON",
+            "aria": null,
+            "text": "设置预算"
+          },
+          "overflow": 0
+        }
+      },
+      "axe": {
+        "mobile-new-dialog": {
+          "violations": [],
+          "passes": 33,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 3
+            }
+          ]
+        },
+        "mobile-warning": {
+          "violations": [],
+          "passes": 33,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 5
+            }
+          ]
+        },
+        "mobile-cap-saved": {
+          "violations": [],
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 7
+            }
+          ]
+        },
+        "mobile-adjust-dialog": {
+          "violations": [],
+          "passes": 33,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 5
+            }
+          ]
+        },
+        "mobile-removed": {
+          "violations": [],
+          "passes": 39,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 8
+            }
+          ]
+        }
+      }
+    }
+  },
+  "measured_summary": {
+    "interaction_checks": {
+      "desktop_pass": 37,
+      "desktop_total": 37,
+      "mobile_pass": 15,
+      "mobile_total": 15,
+      "total_pass": 52,
+      "total": 52
+    },
+    "real_model_turns": {
+      "successful": 3,
+      "budget_blocked": 2,
+      "initial_cap": 0.01,
+      "first_percent": 300,
+      "raised_cap": 0.5,
+      "second_call_delta": 0.05,
+      "usage_after_second": 0.08,
+      "lowered_cap": 0.07,
+      "percent_after_lowering": 114.3,
+      "removed_cap": null,
+      "third_call_delta_after_removal": 0.04,
+      "final_usage": 0.12,
+      "final_replies": 3,
+      "total_user_turns": 5
+    },
+    "blocked_turns": {
+      "model_request_starts": 0,
+      "model_request_ends": 0,
+      "new_messages": 0,
+      "usage_increment": 0
+    },
+    "mobile": {
+      "initial_usage": 0.12,
+      "final_usage": 0.12,
+      "cap_saved": 0.01,
+      "percent_after_saving": 1200,
+      "budget_after_remove": null,
+      "total_checks": 15
+    },
+    "axe": {
+      "note": "各态 axe-core violations 均为空数组；每态仍有 color-contrast incomplete，绝不能算作通过或宣称WCAG达标。desktop-confirm的incomplete为空。",
+      "states": {
+        "desktop-new-dialog": {
+          "violations": [],
+          "passes": 33,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 1
+            }
+          ]
+        },
+        "desktop-cap-set": {
+          "violations": [],
+          "passes": 40,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 2
+            }
+          ]
+        },
+        "desktop-busy": {
+          "violations": [],
+          "passes": 40,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 5
+            }
+          ]
+        },
+        "desktop-cap-overshot": {
+          "violations": [],
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 6
+            }
+          ]
+        },
+        "desktop-blocked": {
+          "violations": [],
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 9
+            }
+          ]
+        },
+        "desktop-raised": {
+          "violations": [],
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 10
+            }
+          ]
+        },
+        "desktop-within": {
+          "violations": [],
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 12
+            }
+          ]
+        },
+        "desktop-warning": {
+          "violations": [],
+          "passes": 33,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 1
+            }
+          ]
+        },
+        "desktop-exceeded": {
+          "violations": [],
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 13
+            }
+          ]
+        },
+        "desktop-confirm": {
+          "violations": [],
+          "passes": 33,
+          "incomplete": []
+        },
+        "desktop-after-discard": {
+          "violations": [],
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 13
+            }
+          ]
+        },
+        "desktop-removed": {
+          "violations": [],
+          "passes": 39,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 14
+            }
+          ]
+        },
+        "desktop-final": {
+          "violations": [],
+          "passes": 39,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 12
+            }
+          ]
+        },
+        "mobile-new-dialog": {
+          "violations": [],
+          "passes": 33,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 3
+            }
+          ]
+        },
+        "mobile-warning": {
+          "violations": [],
+          "passes": 33,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 5
+            }
+          ]
+        },
+        "mobile-cap-saved": {
+          "violations": [],
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 7
+            }
+          ]
+        },
+        "mobile-adjust-dialog": {
+          "violations": [],
+          "passes": 33,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 5
+            }
+          ]
+        },
+        "mobile-removed": {
+          "violations": [],
+          "passes": 39,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 8
+            }
+          ]
+        }
+      }
+    },
+    "artifacts": [
+      {
+        "key": "desktop-new-dialog",
+        "file": "v4.42.0-budget-edit-desktop-new-dialog.png",
+        "bytes": 273819,
+        "width": 1440,
+        "height": 900,
+        "sha256": "278b62e339ea43165e57ed47abac64df6c2039eb235ecde019c30678cf8684cd"
+      },
+      {
+        "key": "desktop-busy",
+        "file": "v4.42.0-budget-edit-desktop-busy.png",
+        "bytes": 197474,
+        "width": 1440,
+        "height": 900,
+        "sha256": "e5d48471f68b85d6e157c36515d5790556d1ab1a49e4d655a59f26f7f9fa1d01"
+      },
+      {
+        "key": "desktop-overshot",
+        "file": "v4.42.0-budget-edit-desktop-overshot.png",
+        "bytes": 209785,
+        "width": 1440,
+        "height": 900,
+        "sha256": "b1e194687ddc63c87931798d19a4aaf4b9ed422606aacc7d52fe80209fa897a4"
+      },
+      {
+        "key": "desktop-blocked",
+        "file": "v4.42.0-budget-edit-desktop-blocked.png",
+        "bytes": 228579,
+        "width": 1440,
+        "height": 900,
+        "sha256": "ea855294d0f447f1594602a1f63b2c729c3860866e2fc93c5f9641f1db474bfa"
+      },
+      {
+        "key": "desktop-warning",
+        "file": "v4.42.0-budget-edit-desktop-warning.png",
+        "bytes": 303761,
+        "width": 1440,
+        "height": 900,
+        "sha256": "c71101f60c6aae5112b6717d6ae6660dedacfbb0a54edff93ff1b8f3416c6a52"
+      },
+      {
+        "key": "desktop-discard-confirm",
+        "file": "v4.42.0-budget-edit-desktop-discard-confirm.png",
+        "bytes": 289617,
+        "width": 1440,
+        "height": 900,
+        "sha256": "eeeef78fd4c257eb466a125dfd9b202182103c0e09a71a230cb622815cd969ab"
+      },
+      {
+        "key": "desktop-final",
+        "file": "v4.42.0-budget-edit-desktop-final.png",
+        "bytes": 239816,
+        "width": 1440,
+        "height": 900,
+        "sha256": "ad2459984f6ff6b591c1b47893b136c1c6a7ff0c038f473fe9178f222c96073b"
+      },
+      {
+        "key": "mobile-sidebar",
+        "file": "v4.42.0-budget-edit-mobile-sidebar.png",
+        "bytes": 58395,
+        "width": 390,
+        "height": 844,
+        "sha256": "1b2e7bc7c3c27662575fe2193dd696ce24f66bce3e938ede516340c1a3dfd455"
+      },
+      {
+        "key": "mobile-new-dialog",
+        "file": "v4.42.0-budget-edit-mobile-new-dialog.png",
+        "bytes": 93898,
+        "width": 390,
+        "height": 844,
+        "sha256": "29b91f72c4bc1fe1d8dad29721d6171f8725b64f17792814d468f39c3e1baf47"
+      },
+      {
+        "key": "mobile-warning",
+        "file": "v4.42.0-budget-edit-mobile-warning.png",
+        "bytes": 96608,
+        "width": 390,
+        "height": 844,
+        "sha256": "3df4cbd75057832ffc1fdf1e91a398fe99b296006e142967bd3e61d15705f529"
+      },
+      {
+        "key": "mobile-saved",
+        "file": "v4.42.0-budget-edit-mobile-saved.png",
+        "bytes": 71808,
+        "width": 390,
+        "height": 844,
+        "sha256": "2900ffab0495279f7b5801b2e9275726a69a92c8182aba6d057f350c5d21051b"
+      },
+      {
+        "key": "mobile-adjust-dialog",
+        "file": "v4.42.0-budget-edit-mobile-adjust-dialog.png",
+        "bytes": 101010,
+        "width": 390,
+        "height": 844,
+        "sha256": "5ff0bb2af2f7cd686f16efff32d346b5bafe4435be3689803ed746208e575c40"
+      },
+      {
+        "key": "mobile-removed",
+        "file": "v4.42.0-budget-edit-mobile-removed.png",
+        "bytes": 69401,
+        "width": 390,
+        "height": 844,
+        "sha256": "ae35de4a0e3d45ef6c9931b2ca61427f52cf5e3ae0082a553d1a994baf061632"
+      }
+    ]
+  },
+  "limits": [
+    "真实收费上限是软上限：只保证达到上限后不再发起下一次调用；单次结算可能超限。",
+    "数值预算不限制模型步骤、tokens、并发或工具种类；移除上限不删除费用、回答、工具记录或文件。",
+    "无效输入等前端校验不替代服务端校验；API 仍可直接调整会话预算，本轮未重测旧有API/终端的全部边界。",
+    "新功能验证的是本地自托管实例、一个代表模型和 QA 自建会话；不是全模型/全供应商/硬实时预算或财务结算保证。",
+    "390x844 为 Chrome DevTools 设备仿真（mobile:true），不是实体手机触屏测试。",
+    "axe 的 color-contrast 存在 incomplete 的项目没有人工通过性结论，未宣称全面无障碍合规。"
+  ]
+}

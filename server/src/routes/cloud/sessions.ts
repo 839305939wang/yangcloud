@@ -8,7 +8,7 @@ import { currentWorkspaceId } from '../../tenant.ts';
 import { stopSandbox, reclaimIdleSandboxNow, removeSandbox, withSandboxLifecycleLock } from '../../sandbox.ts';
 import { emitWebhookEvent } from '../../webhooks.ts';
 import { err, B, qs, qa, paging, paged } from '../../http.ts';
-import { ALLOWED_EVENTS, SSE_DELTA_TYPES, newSessionFromBody, findSession, sessionForWrite, submitUserEvent } from '../../services/session-service.ts';
+import { ALLOWED_EVENTS, SSE_DELTA_TYPES, newSessionFromBody, findSession, sessionForWrite, submitUserEvent, validBudgetLimit } from '../../services/session-service.ts';
 import { hasActiveTerminal } from '../../terminal-service.ts';
 
 export function registerSessionRoutes(router: express.Router): void {
@@ -109,7 +109,7 @@ router.post('/sessions/:id', (req, res) => {
   }
   if (b.title !== undefined) { patch.title = String(b.title).slice(0, 200); }
   if (b.metadata !== undefined) { patch.metadata = JSON.stringify(b.metadata); }
-  if (b.budget !== undefined) { if (b.budget === null) patch.budget = null; else if (b.budget && b.budget.type === 'limit' && Number(b.budget.max_credit_cost) > 0) patch.budget = JSON.stringify(b.budget); else throw err(400, 'budget 格式无效，应为 {type:"limit",max_credit_cost:"100.00"} 或 null。'); }
+  if (b.budget !== undefined) { if (b.budget === null) patch.budget = null; else if (b.budget && b.budget.type === 'limit' && validBudgetLimit(b.budget.max_credit_cost)) patch.budget = JSON.stringify(b.budget); else throw err(400, 'budget 格式无效，应为 {type:"limit",max_credit_cost:"100.00"} 或 null。'); }
   const keys = Object.keys(patch);
   run('UPDATE sessions SET ' + keys.map(k => k + ' = ?').join(', ') + ' WHERE id = ?', ...keys.map(k => patch[k]), s.id);
   const next = get<any>('SELECT * FROM sessions WHERE id = ?', s.id);

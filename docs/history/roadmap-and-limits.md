@@ -1,8 +1,10 @@
 # 路线与边界：已做到什么、还不是什么
 
-> 2026-12-22 · v4.48.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
+> 2026-12-22 UTC（Asia/Shanghai 12 月 23 日） · v4.49.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
 
-**当前定位（v4.48.0，2026-12-22）**：可读回答能直接打开本轮成功 Write／Edit 留下的工作区文件，最近触碰优先最多6项及总数入口，Files 继续权威校验并一次性消费导航提示。只投影当前已加载事件的工具记录，**尚不是完整交付物账本或文件内容正确性证明**：Bash、上传、自动生成、未加载历史、后续覆盖/删除、链接生存性与全轮溯源不在保证。自动 **338项/183模块/0环/0违规/Vite1946**；真实 Chrome159 两视口与代表 Flash Docker **34/34**，所有axe violations空但部分状态仍余 contrast incomplete，不当通过。无新 API/表/依赖/ENV/Runtime，禁止把软预算当硬止损、共享内核当强VM或单机当高可用仍是现边界。见[ADR-0072](../decisions/0072-answer-file-links.md)与[回答文件链接](../architecture/answer-file-links.md)。
+**当前定位（v4.49.0，2026-12-22 验收）**：单机自托管 YangCloud 继续以每会话 Docker Runtime 和宿主权威工作区运行。会话工作区卡现在从已加载规范事件的成功 Write／Edit 记录显示「最近记录的写入」，最近触碰至多 5 个唯一路径与完整已加载记录总数；纯文字追问/idle/terminated 不清空，刷新重建，点击走既有 Files 归属校验、一次性路径与未保存草案确认。它是成功历史记录的只读浏览器投影，**不是完整交付物账本或文件存在性／内容正确证明**，不含 Bash、上传、未加载历史和全轮溯源。纯前端变更，自动 **341 项／184 模块／184 节点／0 环／0 违规／Vite 1947**；真实代表 Flash Docker／Chrome159 两视口 **38/38**，10 PNG＋1 JSON；axe violations空但contrast incomplete不宣称通过或WCAG。**仍未交付**：语义交付物追踪、文件生存性保障、跨工具/全历史索引、多模型全面验证、强隔离VM、跨节点HA、精确硬止损、成本预测或自动路由。见[ADR-0073](../decisions/0073-recorded-session-files.md)、[已记录会话文件](../architecture/recorded-session-files.md)与[验收报告](../verification/acceptance-report.md)。
+
+**此前定位（v4.48.0，历史，2026-12-22）**：可读回答能直接打开本轮成功 Write／Edit 留下的工作区文件，最近触碰优先最多6项及总数入口，Files 继续权威校验并一次性消费导航提示。只投影当前已加载事件的工具记录，**尚不是完整交付物账本或文件内容正确性证明**：Bash、上传、自动生成、未加载历史、后续覆盖/删除、链接生存性与全轮溯源不在保证。自动 **338项/183模块/0环/0违规/Vite1946**；真实 Chrome159 两视口与代表 Flash Docker **34/34**，所有axe violations空但部分状态仍余 contrast incomplete，不当通过。无新 API/表/依赖/ENV/Runtime，禁止把软预算当硬止损、共享内核当强VM或单机当高可用仍是现边界。见[ADR-0072](../decisions/0072-answer-file-links.md)与[回答文件链接](../architecture/answer-file-links.md)。
 
 **此前定位（v4.47.0，历史，2026-12-22）**：空闲会话可显式选择另一个可用 chat 模型或恢复冻结默认，只影响本会话下一回合；Agent 快照、上下文、历史工具/回复、账本与预算不改。可空覆盖auto-add；忙/活跃回合拒绝，未知/非 chat/不可用拒绝，恢复默认要求基础模型可用。桌面/手机真实两模型 **69/69**、自动 **332项/181模块/0环/0违规/Vite1944**；所有axe violations空但部分状态contrast incomplete仍不当通过。无新路由/依赖/ENV/Runtime镜像，仍不提供自动路由、在途模型迁移、费用预测、实时硬止损、强隔离VM或跨节点高可用。见[ADR-0071](../decisions/0071-per-session-model-override.md)与[会话模型覆盖](../architecture/session-model-overrides.md)。
 

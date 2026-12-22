@@ -1,0 +1,1012 @@
+{
+  "version": "v4.49.0",
+  "recordedAt": "2026-12-22T16:06:00.000Z",
+  "kind": "Own isolated QA fixture; real OpenCode Go Flash turns through Docker and raw Chrome159 desktop/mobile pointer verification; no original user session mutated",
+  "fixture": {
+    "agent": "agent_16c5470873a94b19bf99501e",
+    "agent_version": 1,
+    "session": "sess_dfacf3417395ce6ca59b3358",
+    "model": "opencode-go:deepseek-v4.1-flash",
+    "response_mode": "execute",
+    "tools": [
+      "Bash",
+      "Read",
+      "Write",
+      "Edit",
+      "Glob",
+      "Grep"
+    ],
+    "preserved_note": "keep me",
+    "agent_configuration_unchanged": true
+  },
+  "implementation": {
+    "kind": "pure frontend projection over already-loaded canonical events",
+    "projection": "successful Write/Edit tool_use with matching nonerror tool_result; newest-touched last-touch order; unique normalized workspace paths; visible maximum 5; total all unique",
+    "resetBoundary": "none inside loaded session history; survives a later plain answer, reload and both real viewports",
+    "scope": "recorded mutations observed in loaded events only; not filesystem existence, final bytes, Bash, uploads or complete deliverables",
+    "backend_change": false
+  },
+  "desktop": {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "browser": "Chrome/159.0.8154.110",
+    "recordedAt": "2026-12-22T15:55:10.714Z",
+    "endedAt": null,
+    "pass": 27,
+    "total": 27,
+    "failed": 0,
+    "checks": [
+      {
+        "name": "fresh session without successful file operations has no recorded files sidebar",
+        "pass": true
+      },
+      {
+        "name": "deliverables: real keyboard inserted the exact prompt",
+        "pass": true
+      },
+      {
+        "name": "deliverables: new real turn emitted canonical status_running",
+        "pass": true
+      },
+      {
+        "name": "deliverables turn ended normally with successful canonical Write and Edit records",
+        "pass": true
+      },
+      {
+        "name": "real deliverables turn produced a readable final answer with answer-level links for both files",
+        "pass": true
+      },
+      {
+        "name": "sidebar immediately exposes recorded workspace files with heading, count and truthful scope note",
+        "pass": true
+      },
+      {
+        "name": "sidebar links list the two touched files newest-first with one-shot session/path hrefs",
+        "pass": true
+      },
+      {
+        "name": "every sidebar link title and accessible name disclose later changes, deletion and Bash exclusion",
+        "pass": true
+      },
+      {
+        "name": "desktop sidebar links wrap without clipping or escaping their card",
+        "pass": true
+      },
+      {
+        "name": "session with recorded files has no horizontal outer page overflow",
+        "pass": true
+      },
+      {
+        "name": "axe deliverables session has zero violations",
+        "pass": true
+      },
+      {
+        "name": "plain: real keyboard inserted the exact prompt",
+        "pass": true
+      },
+      {
+        "name": "plain: new real turn emitted canonical status_running",
+        "pass": true
+      },
+      {
+        "name": "plain follow-up real turn ended normally without new successful Write/Edit operations",
+        "pass": true
+      },
+      {
+        "name": "latest real plain answer is readable and has no turn-file link group",
+        "pass": true
+      },
+      {
+        "name": "sidebar still lists both earlier files after the newer plain answer",
+        "pass": true
+      },
+      {
+        "name": "desktop sidebar geometry remains clean after the follow-up turn",
+        "pass": true
+      },
+      {
+        "name": "both real model turns produced independent billed ledger records and increasing session usage",
+        "pass": true
+      },
+      {
+        "name": "axe session after plain follow-up with persistent files has zero violations",
+        "pass": true
+      },
+      {
+        "name": "full reload reconstructs both recorded sidebar links and the latest plain answer without answer links",
+        "pass": true
+      },
+      {
+        "name": "pointer on first sidebar link opens its recorded report in the same session Files view",
+        "pass": true
+      },
+      {
+        "name": "Files displays the real edited report content with saved status and no error alert",
+        "pass": true
+      },
+      {
+        "name": "desktop Files view has no horizontal outer overflow",
+        "pass": true
+      },
+      {
+        "name": "axe Files report opened from sidebar has zero violations",
+        "pass": true
+      },
+      {
+        "name": "reload keeps Files session selection and does not replay consumed path hint",
+        "pass": true
+      },
+      {
+        "name": "pointer on second persistent sidebar link opens notes.md in the same session workspace",
+        "pass": true
+      },
+      {
+        "name": "sidebar feature leaves Agent configuration and frozen metadata untouched",
+        "pass": true
+      }
+    ],
+    "mutation": {
+      "deliverablesTurn": {
+        "eventCount": 18,
+        "eventCounts": {
+          "user.message": 1,
+          "session.status_running": 1,
+          "span.model_request_start": 3,
+          "agent.thinking": 1,
+          "span.model_request_end": 3,
+          "agent.tool_use": 3,
+          "agent.tool_result": 3,
+          "agent.message": 1,
+          "session.usage": 1,
+          "session.status_idle": 1
+        },
+        "tools": [
+          {
+            "id": "evt_edd1314045a23ab0f434a33be708296a",
+            "name": "Write",
+            "input": {
+              "content": "交付摘要：\n- 本轮写入已完成。\n",
+              "file_path": "reports/交付摘要.txt"
+            },
+            "hasResult": true,
+            "resultError": false
+          },
+          {
+            "id": "evt_deecf8d3435a66a28b09dcb4ccb7a28b",
+            "name": "Write",
+            "input": {
+              "content": "待办：\n- 核对交付记录。\n",
+              "file_path": "notes.md"
+            },
+            "hasResult": true,
+            "resultError": false
+          },
+          {
+            "id": "evt_6b07e68245bf95da319af48d48ae44e5",
+            "name": "Edit",
+            "input": {
+              "file_path": "reports/交付摘要.txt",
+              "new_string": "本轮写入已完成（已复核）。",
+              "old_string": "本轮写入已完成。"
+            },
+            "hasResult": true,
+            "resultError": false
+          }
+        ],
+        "idle": [
+          {
+            "type": "session.status_idle",
+            "stop_reason": {
+              "type": "end_turn"
+            }
+          }
+        ],
+        "failures": [],
+        "endModels": [
+          {
+            "is_error": false,
+            "credits": 0.03
+          },
+          {
+            "is_error": false,
+            "credits": 0.03
+          },
+          {
+            "is_error": false,
+            "credits": 0.03
+          }
+        ],
+        "messages": [
+          {
+            "id": "evt_e9ce412369a12223379e1cb25f9f098d",
+            "chars": 117
+          }
+        ],
+        "session": {
+          "status": "idle",
+          "stop_reason": {
+            "type": "end_turn"
+          },
+          "model": "opencode-go:deepseek-v4.1-flash",
+          "usage": {
+            "model_credits": 0.09,
+            "sandbox_runtime_credits": 0,
+            "tool_credits": {},
+            "total_credits": 0.09
+          }
+        }
+      },
+      "plainTurn": {
+        "eventCount": 7,
+        "eventCounts": {
+          "user.message": 1,
+          "session.status_running": 1,
+          "span.model_request_start": 1,
+          "agent.message": 1,
+          "span.model_request_end": 1,
+          "session.usage": 1,
+          "session.status_idle": 1
+        },
+        "tools": [],
+        "idle": [
+          {
+            "type": "session.status_idle",
+            "stop_reason": {
+              "type": "end_turn"
+            }
+          }
+        ],
+        "failures": [],
+        "endModels": [
+          {
+            "is_error": false,
+            "credits": 0.03
+          }
+        ],
+        "messages": [
+          {
+            "id": "evt_ff42105b1f7b70773ec13e58939c63af",
+            "chars": 13
+          }
+        ],
+        "session": {
+          "status": "idle",
+          "stop_reason": {
+            "type": "end_turn"
+          },
+          "model": "opencode-go:deepseek-v4.1-flash",
+          "usage": {
+            "model_credits": 0.12,
+            "sandbox_runtime_credits": 0,
+            "tool_credits": {},
+            "total_credits": 0.12
+          }
+        }
+      },
+      "recordedModelCosts": [
+        {
+          "id": "usg_a18de9fb2763512bb8a92965",
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "provider": "opencode-go",
+          "model": "deepseek-v4.1-flash",
+          "credits": 0.03,
+          "input_tokens": 1653,
+          "output_tokens": 186,
+          "created_at": "2026-12-22T15:55:18.980Z"
+        },
+        {
+          "id": "usg_a4bab4036a59af698c4fd82d",
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "provider": "opencode-go",
+          "model": "deepseek-v4.1-flash",
+          "credits": 0.03,
+          "input_tokens": 1812,
+          "output_tokens": 85,
+          "created_at": "2026-12-22T15:55:20.786Z"
+        },
+        {
+          "id": "usg_99e81ede75fd4d055242f287",
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "provider": "opencode-go",
+          "model": "deepseek-v4.1-flash",
+          "credits": 0.03,
+          "input_tokens": 1926,
+          "output_tokens": 69,
+          "created_at": "2026-12-22T15:55:22.955Z"
+        },
+        {
+          "id": "usg_390f843d73430ab80f30b133",
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "provider": "opencode-go",
+          "model": "deepseek-v4.1-flash",
+          "credits": 0.03,
+          "input_tokens": 2020,
+          "output_tokens": 8,
+          "created_at": "2026-12-22T15:55:28.002Z"
+        }
+      ],
+      "recordedCreditsTotal": 0.12
+    },
+    "readback": {
+      "answerLabels": [
+        {
+          "text": "已完成写入以下文件：\n\nreports/交付摘要.txt：已创建，内容为两行摘要；随后编辑把“已完成”改为“已完成（已复核）”。\nnotes.md：已创建，内容为“待办：/ - 核对交付记录。”\n\n未做其他检查或搜索。",
+          "hasAnswerFiles": true,
+          "links": [
+            "reports/交付摘要.txt",
+            "notes.md"
+          ]
+        }
+      ],
+      "latestPlain": [
+        {
+          "text": "已完成写入以下文件：\n\nreports/交付摘要.txt：已创建，内容为两行摘要；随后编辑把“已完成”改为“已完成（已复核）”。\nnotes.md：已创建，内容为“待办：/ - 核对交付记录。”\n\n未做其他检查或搜索。",
+          "hasAnswerFiles": true,
+          "links": [
+            "reports/交付摘要.txt",
+            "notes.md"
+          ]
+        },
+        {
+          "text": "V449_PLAIN_OK",
+          "hasAnswerFiles": false,
+          "links": []
+        }
+      ],
+      "sidebar": {
+        "tag": "SECTION",
+        "aria": "最近记录的工作区文件",
+        "head": "最近记录的写入\n2 个文件",
+        "note": "来自已加载回合中成功完成的 Write / Edit；之后可能已被改动或删除，不包含 Bash 等方式产生的文件。",
+        "rect": {
+          "x": 1133,
+          "y": 1319,
+          "w": 248,
+          "h": 160.984375,
+          "right": 1381,
+          "bottom": 1479.984375
+        },
+        "display": "block",
+        "links": [
+          {
+            "text": "reports/交付摘要.txt",
+            "href": "/files?session=sess_dfacf3417395ce6ca59b3358&path=reports%2F%E4%BA%A4%E4%BB%98%E6%91%98%E8%A6%81.txt",
+            "title": "打开工作区文件：reports/交付摘要.txt（之后可能已被改动或删除）",
+            "aria": "打开已记录的工作区文件：reports/交付摘要.txt。之后可能已被改动或删除。",
+            "rect": {
+              "x": 1144,
+              "y": 1403.640625,
+              "w": 226,
+              "h": 30.671875,
+              "right": 1370,
+              "bottom": 1434.3125
+            },
+            "fontSize": "11.5px",
+            "minHeight": "auto",
+            "scrollW": 224,
+            "clientW": 224,
+            "textScrollW": 109,
+            "textClientW": 109,
+            "textRect": {
+              "x": 1172,
+              "right": 1280.5625,
+              "w": 108.5625
+            },
+            "within": true
+          },
+          {
+            "text": "notes.md",
+            "href": "/files?session=sess_dfacf3417395ce6ca59b3358&path=notes.md",
+            "title": "打开工作区文件：notes.md（之后可能已被改动或删除）",
+            "aria": "打开已记录的工作区文件：notes.md。之后可能已被改动或删除。",
+            "rect": {
+              "x": 1144,
+              "y": 1438.3125,
+              "w": 226,
+              "h": 30.671875,
+              "right": 1370,
+              "bottom": 1468.984375
+            },
+            "fontSize": "11.5px",
+            "minHeight": "auto",
+            "scrollW": 224,
+            "clientW": 224,
+            "textScrollW": 51,
+            "textClientW": 51,
+            "textRect": {
+              "x": 1172,
+              "right": 1222.5625,
+              "w": 50.5625
+            },
+            "within": true
+          }
+        ]
+      },
+      "sidebarAfterPlain": {
+        "tag": "SECTION",
+        "aria": "最近记录的工作区文件",
+        "head": "最近记录的写入\n2 个文件",
+        "note": "来自已加载回合中成功完成的 Write / Edit；之后可能已被改动或删除，不包含 Bash 等方式产生的文件。",
+        "rect": {
+          "x": 1133,
+          "y": 1319,
+          "w": 248,
+          "h": 160.984375,
+          "right": 1381,
+          "bottom": 1479.984375
+        },
+        "display": "block",
+        "links": [
+          {
+            "text": "reports/交付摘要.txt",
+            "href": "/files?session=sess_dfacf3417395ce6ca59b3358&path=reports%2F%E4%BA%A4%E4%BB%98%E6%91%98%E8%A6%81.txt",
+            "title": "打开工作区文件：reports/交付摘要.txt（之后可能已被改动或删除）",
+            "aria": "打开已记录的工作区文件：reports/交付摘要.txt。之后可能已被改动或删除。",
+            "rect": {
+              "x": 1144,
+              "y": 1403.640625,
+              "w": 226,
+              "h": 30.671875,
+              "right": 1370,
+              "bottom": 1434.3125
+            },
+            "fontSize": "11.5px",
+            "minHeight": "auto",
+            "scrollW": 224,
+            "clientW": 224,
+            "textScrollW": 109,
+            "textClientW": 109,
+            "textRect": {
+              "x": 1172,
+              "right": 1280.5625,
+              "w": 108.5625
+            },
+            "within": true
+          },
+          {
+            "text": "notes.md",
+            "href": "/files?session=sess_dfacf3417395ce6ca59b3358&path=notes.md",
+            "title": "打开工作区文件：notes.md（之后可能已被改动或删除）",
+            "aria": "打开已记录的工作区文件：notes.md。之后可能已被改动或删除。",
+            "rect": {
+              "x": 1144,
+              "y": 1438.3125,
+              "w": 226,
+              "h": 30.671875,
+              "right": 1370,
+              "bottom": 1468.984375
+            },
+            "fontSize": "11.5px",
+            "minHeight": "auto",
+            "scrollW": 224,
+            "clientW": 224,
+            "textScrollW": 51,
+            "textClientW": 51,
+            "textRect": {
+              "x": 1172,
+              "right": 1222.5625,
+              "w": 50.5625
+            },
+            "within": true
+          }
+        ]
+      },
+      "sidebarAfterReload": {
+        "tag": "SECTION",
+        "aria": "最近记录的工作区文件",
+        "head": "最近记录的写入\n2 个文件",
+        "note": "来自已加载回合中成功完成的 Write / Edit；之后可能已被改动或删除，不包含 Bash 等方式产生的文件。",
+        "rect": {
+          "x": 1133,
+          "y": 1319,
+          "w": 248,
+          "h": 160.984375,
+          "right": 1381,
+          "bottom": 1479.984375
+        },
+        "display": "block",
+        "links": [
+          {
+            "text": "reports/交付摘要.txt",
+            "href": "/files?session=sess_dfacf3417395ce6ca59b3358&path=reports%2F%E4%BA%A4%E4%BB%98%E6%91%98%E8%A6%81.txt",
+            "title": "打开工作区文件：reports/交付摘要.txt（之后可能已被改动或删除）",
+            "aria": "打开已记录的工作区文件：reports/交付摘要.txt。之后可能已被改动或删除。",
+            "rect": {
+              "x": 1144,
+              "y": 1403.640625,
+              "w": 226,
+              "h": 30.671875,
+              "right": 1370,
+              "bottom": 1434.3125
+            },
+            "fontSize": "11.5px",
+            "minHeight": "auto",
+            "scrollW": 224,
+            "clientW": 224,
+            "textScrollW": 109,
+            "textClientW": 109,
+            "textRect": {
+              "x": 1172,
+              "right": 1280.5625,
+              "w": 108.5625
+            },
+            "within": true
+          },
+          {
+            "text": "notes.md",
+            "href": "/files?session=sess_dfacf3417395ce6ca59b3358&path=notes.md",
+            "title": "打开工作区文件：notes.md（之后可能已被改动或删除）",
+            "aria": "打开已记录的工作区文件：notes.md。之后可能已被改动或删除。",
+            "rect": {
+              "x": 1144,
+              "y": 1438.3125,
+              "w": 226,
+              "h": 30.671875,
+              "right": 1370,
+              "bottom": 1468.984375
+            },
+            "fontSize": "11.5px",
+            "minHeight": "auto",
+            "scrollW": 224,
+            "clientW": 224,
+            "textScrollW": 51,
+            "textClientW": 51,
+            "textRect": {
+              "x": 1172,
+              "right": 1222.5625,
+              "w": 50.5625
+            },
+            "within": true
+          }
+        ]
+      },
+      "filesReport": {
+        "url": "/files?session=sess_dfacf3417395ce6ca59b3358",
+        "params": {
+          "session": "sess_dfacf3417395ce6ca59b3358"
+        },
+        "path": "/data\nreports/交付摘要.txt",
+        "editor": "交付摘要：\n- 本轮写入已完成（已复核）。\n",
+        "pill": "已保存",
+        "footer": "在文本编辑器中直接修改；保存后智能体下一次调用 Read 会看到新内容。\n22 字符",
+        "active": [
+          "交付摘要.txt\nTXT"
+        ],
+        "errors": [],
+        "status": [],
+        "outerOverflowX": 0,
+        "innerW": 1440
+      },
+      "filesNotes": {
+        "url": "/files?session=sess_dfacf3417395ce6ca59b3358",
+        "params": {
+          "session": "sess_dfacf3417395ce6ca59b3358"
+        },
+        "path": "/data\nnotes.md",
+        "editor": "待办：\n- 核对交付记录。\n",
+        "pill": "已保存",
+        "footer": "在文本编辑器中直接修改；保存后智能体下一次调用 Read 会看到新内容。\n14 字符",
+        "active": [
+          "notes.md\nMD"
+        ],
+        "errors": [],
+        "status": [],
+        "outerOverflowX": 0,
+        "innerW": 1440
+      },
+      "filesReload": {
+        "url": "/files?session=sess_dfacf3417395ce6ca59b3358",
+        "path": null
+      }
+    },
+    "axe": {
+      "session-deliverables": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 15
+          }
+        ],
+        "passes": 42
+      },
+      "session-plain": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 22
+          }
+        ],
+        "passes": 42
+      },
+      "files-report": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 1
+          }
+        ],
+        "passes": 38
+      }
+    },
+    "errors": {
+      "console": 0,
+      "runtime": 0,
+      "log": 0,
+      "responses": 0
+    },
+    "shots": [
+      {
+        "file": "v4.49.0-recorded-files-desktop-01-initial.png",
+        "bytes": 233831
+      },
+      {
+        "file": "v4.49.0-recorded-files-desktop-02-deliverables-aside.png",
+        "bytes": 254449
+      },
+      {
+        "file": "v4.49.0-recorded-files-desktop-03-plain-followup-persisted.png",
+        "bytes": 237112
+      },
+      {
+        "file": "v4.49.0-recorded-files-desktop-04-report-opened.png",
+        "bytes": 142731
+      },
+      {
+        "file": "v4.49.0-recorded-files-desktop-05-notes-opened.png",
+        "bytes": 139884
+      }
+    ]
+  },
+  "mobile": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "browser": "Chrome/159.0.8154.110",
+    "recordedAt": "2026-12-22T15:58:17.817Z",
+    "endedAt": null,
+    "pass": 11,
+    "total": 11,
+    "failed": 0,
+    "checks": [
+      {
+        "name": "mobile fresh load of existing session reconstructs persistent sidebar and plain latest answer",
+        "pass": true
+      },
+      {
+        "name": "mobile sidebar fits its card/viewport with 44px links and no clipped path text",
+        "pass": true
+      },
+      {
+        "name": "mobile sidebar keeps caveat titles and accessible names on every link",
+        "pass": true
+      },
+      {
+        "name": "mobile session with scrolled sidebar has no horizontal outer overflow",
+        "pass": true
+      },
+      {
+        "name": "axe mobile session with persistent sidebar has zero violations",
+        "pass": true
+      },
+      {
+        "name": "mobile pointer on sidebar report opens Files at the recorded path with saved edited content",
+        "pass": true
+      },
+      {
+        "name": "mobile Files report opened from sidebar has no horizontal outer overflow",
+        "pass": true
+      },
+      {
+        "name": "axe mobile Files opened from sidebar has zero violations",
+        "pass": true
+      },
+      {
+        "name": "mobile reload keeps Files session selection without replaying path hint",
+        "pass": true
+      },
+      {
+        "name": "mobile second sidebar pointer opens notes.md with real content and no error",
+        "pass": true
+      },
+      {
+        "name": "sidebar feature leaves Agent configuration and frozen metadata untouched",
+        "pass": true
+      }
+    ],
+    "freshLoadedSidebar": {
+      "tag": "SECTION",
+      "aria": "最近记录的工作区文件",
+      "head": "最近记录的写入\n2 个文件",
+      "note": "来自已加载回合中成功完成的 Write / Edit；之后可能已被改动或删除，不包含 Bash 等方式产生的文件。",
+      "rect": {
+        "x": 29,
+        "y": 613.53125,
+        "w": 332,
+        "h": 171.890625,
+        "right": 361,
+        "bottom": 785.421875
+      },
+      "display": "block",
+      "links": [
+        {
+          "text": "reports/交付摘要.txt",
+          "href": "/files?session=sess_dfacf3417395ce6ca59b3358&path=reports%2F%E4%BA%A4%E4%BB%98%E6%91%98%E8%A6%81.txt",
+          "title": "打开工作区文件：reports/交付摘要.txt（之后可能已被改动或删除）",
+          "aria": "打开已记录的工作区文件：reports/交付摘要.txt。之后可能已被改动或删除。",
+          "rect": {
+            "x": 40,
+            "y": 682.421875,
+            "w": 310,
+            "h": 44,
+            "right": 350,
+            "bottom": 726.421875
+          },
+          "fontSize": "12px",
+          "minHeight": "44px",
+          "scrollW": 308,
+          "clientW": 308,
+          "textScrollW": 113,
+          "textClientW": 113,
+          "textRect": {
+            "x": 70,
+            "right": 183.28125,
+            "w": 113.28125
+          },
+          "within": true
+        },
+        {
+          "text": "notes.md",
+          "href": "/files?session=sess_dfacf3417395ce6ca59b3358&path=notes.md",
+          "title": "打开工作区文件：notes.md（之后可能已被改动或删除）",
+          "aria": "打开已记录的工作区文件：notes.md。之后可能已被改动或删除。",
+          "rect": {
+            "x": 40,
+            "y": 730.421875,
+            "w": 310,
+            "h": 44,
+            "right": 350,
+            "bottom": 774.421875
+          },
+          "fontSize": "12px",
+          "minHeight": "44px",
+          "scrollW": 308,
+          "clientW": 308,
+          "textScrollW": 53,
+          "textClientW": 53,
+          "textRect": {
+            "x": 70,
+            "right": 122.765625,
+            "w": 52.765625
+          },
+          "within": true
+        }
+      ]
+    },
+    "readback": {
+      "latestPlain": {
+        "text": "V449_PLAIN_OK",
+        "hasAnswerFiles": false,
+        "links": []
+      },
+      "filesReport": {
+        "url": "/files?session=sess_dfacf3417395ce6ca59b3358",
+        "params": {
+          "session": "sess_dfacf3417395ce6ca59b3358"
+        },
+        "path": "/data\nreports/交付摘要.txt",
+        "editor": "交付摘要：\n- 本轮写入已完成（已复核）。\n",
+        "pill": "已保存",
+        "footer": "在文本编辑器中直接修改；保存后智能体下一次调用 Read 会看到新内容。\n22 字符",
+        "active": [
+          "交付摘要.txt\nTXT"
+        ],
+        "errors": [],
+        "status": [],
+        "outerOverflowX": 0,
+        "innerW": 390
+      },
+      "filesNotes": {
+        "url": "/files?session=sess_dfacf3417395ce6ca59b3358",
+        "params": {
+          "session": "sess_dfacf3417395ce6ca59b3358"
+        },
+        "path": "/data\nnotes.md",
+        "editor": "待办：\n- 核对交付记录。\n",
+        "pill": "已保存",
+        "footer": "在文本编辑器中直接修改；保存后智能体下一次调用 Read 会看到新内容。\n14 字符",
+        "active": [
+          "notes.md\nMD"
+        ],
+        "errors": [],
+        "status": [],
+        "outerOverflowX": 0,
+        "innerW": 390
+      },
+      "filesReload": {
+        "url": "/files?session=sess_dfacf3417395ce6ca59b3358",
+        "path": null
+      }
+    },
+    "axe": {
+      "session-mobile": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 20
+          }
+        ],
+        "passes": 42
+      },
+      "files-report": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 1
+          }
+        ],
+        "passes": 37
+      }
+    },
+    "errors": {
+      "console": 0,
+      "runtime": 0,
+      "log": 0,
+      "responses": 0
+    },
+    "shots": [
+      {
+        "file": "v4.49.0-recorded-files-mobile-01-plain-answer-mobile.png",
+        "bytes": 77183
+      },
+      {
+        "file": "v4.49.0-recorded-files-mobile-02-persisted-aside-mobile.png",
+        "bytes": 72827
+      },
+      {
+        "file": "v4.49.0-recorded-files-mobile-03-report-opened-mobile.png",
+        "bytes": 62582
+      },
+      {
+        "file": "v4.49.0-recorded-files-mobile-04-notes-opened-mobile.png",
+        "bytes": 60719
+      }
+    ]
+  },
+  "freshLoadDesktop": {
+    "note": "Separate fresh raw Chrome load at 1440x900 of the same persisted own QA session; viewport scrolled to sidebar files; no model call or canonical mutation",
+    "jwtOrCookiePersisted": false,
+    "asideAfterViewportScroll": {
+      "tag": "SECTION",
+      "aria": "最近记录的工作区文件",
+      "head": "最近记录的写入\n2 个文件",
+      "note": "来自已加载回合中成功完成的 Write / Edit；之后可能已被改动或删除，不包含 Bash 等方式产生的文件。",
+      "rect": {
+        "x": 1133,
+        "y": 1319,
+        "w": 248,
+        "h": 160.984375,
+        "right": 1381,
+        "bottom": 1479.984375
+      },
+      "display": "block",
+      "links": [
+        {
+          "text": "reports/交付摘要.txt",
+          "href": "/files?session=sess_dfacf3417395ce6ca59b3358&path=reports%2F%E4%BA%A4%E4%BB%98%E6%91%98%E8%A6%81.txt",
+          "title": "打开工作区文件：reports/交付摘要.txt（之后可能已被改动或删除）",
+          "aria": "打开已记录的工作区文件：reports/交付摘要.txt。之后可能已被改动或删除。",
+          "rect": {
+            "x": 1144,
+            "y": 1403.640625,
+            "w": 226,
+            "h": 30.671875,
+            "right": 1370,
+            "bottom": 1434.3125
+          },
+          "fontSize": "11.5px",
+          "minHeight": "auto",
+          "scrollW": 224,
+          "clientW": 224,
+          "textScrollW": 109,
+          "textClientW": 109,
+          "textRect": {
+            "x": 1172,
+            "right": 1280.5625,
+            "w": 108.5625
+          },
+          "within": true
+        },
+        {
+          "text": "notes.md",
+          "href": "/files?session=sess_dfacf3417395ce6ca59b3358&path=notes.md",
+          "title": "打开工作区文件：notes.md（之后可能已被改动或删除）",
+          "aria": "打开已记录的工作区文件：notes.md。之后可能已被改动或删除。",
+          "rect": {
+            "x": 1144,
+            "y": 1438.3125,
+            "w": 226,
+            "h": 30.671875,
+            "right": 1370,
+            "bottom": 1468.984375
+          },
+          "fontSize": "11.5px",
+          "minHeight": "auto",
+          "scrollW": 224,
+          "clientW": 224,
+          "textScrollW": 51,
+          "textClientW": 51,
+          "textRect": {
+            "x": 1172,
+            "right": 1222.5625,
+            "w": 50.5625
+          },
+          "within": true
+        }
+      ]
+    },
+    "asideViewportCard": {
+      "x": 1133,
+      "y": 608,
+      "w": 248,
+      "h": 160.984375,
+      "right": 1381,
+      "bottom": 768.984375
+    },
+    "answers": [
+      {
+        "text": "已完成写入以下文件：\n\nreports/交付摘要.txt：已创建，内容为两行摘要；随后编辑把“已完成”改为“已完成（已复核）”。\nnotes.md：已创建，内容为“待办：/ - 核对交付记录。”\n\n未做其他检查或搜索。",
+        "hasAnswerFiles": true,
+        "links": [
+          "reports/交付摘要.txt",
+          "notes.md"
+        ]
+      },
+      {
+        "text": "V449_PLAIN_OK",
+        "hasAnswerFiles": false,
+        "links": []
+      }
+    ],
+    "errors": {
+      "console": 0,
+      "runtime": 0,
+      "log": 0,
+      "responses": 0
+    },
+    "shot": {
+      "file": "v4.49.0-recorded-files-desktop-06-persisted-aside-fresh-load.png",
+      "bytes": 160182
+    }
+  },
+  "summary": {
+    "checksPassed": 38,
+    "checksTotal": 38,
+    "desktopPassed": 27,
+    "desktopTotal": 27,
+    "mobilePassed": 11,
+    "mobileTotal": 11,
+    "paidChromeFixtureModelCalls": 4,
+    "modelsRepresentativeOnly": "OpenCode Go deepseek-v4.1-flash through real Docker + Gateway in this Chrome run; existing automated tests cover more paths without real providers"
+  },
+  "axeCaveat": "violations=[] observed on five states; each still has color-contrast incomplete results and is not counted as passed, WCAG-certified or global zero; mobile files incomplete is one partially obscured input",
+  "scopeLimits": [
+    "Projection covers only success Write/Edit records present in loaded events; no server-built ledger, Bash/upload capture, content hashing, existence probe, final-byte guarantee or auto-open/auto-refresh.",
+    "Shortcuts may target a later-deleted/moved/changed file; opening it preserves existing Files conflict, missing, dirty-draft and load-error behavior.",
+    "Only five newest unique touched paths shown in the sidebar; total is all unique touched paths in loaded events, not all workspace files or a permanent archive.",
+    "No new HTTP route, table, schema migration, dependency, environment variable, Runtime asset or model call caused by the feature.",
+    "Only own QA session and Agent inspected; axe automated violations and manual desktop/mobile screenshots are bounded evidence, not cross-browser, screen-reader or every-provider certification."
+  ]
+}

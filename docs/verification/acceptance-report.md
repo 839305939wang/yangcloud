@@ -1,8 +1,8 @@
 
-# 验收报告：v4.48.0 回答文件直达工作区 + 更早历史记录
+# 验收报告：v4.49.0 会话侧栏已记录写入文件 + 更早历史记录
 
 > **历史事实：2026-12-22（Asia/Shanghai）· YangCloud v4.46.0** · [文档中心](../README.md) · [ADR-0070](../decisions/0070-live-recorded-costs.md) · [运行中已记录费用架构](../architecture/live-recorded-costs.md) · [脱敏实测 JSON](../evidence/v4.46.0-live-costs-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。v4.46.0 当时：运行/重调度的回合现在只展示本轮**已经记录**的模型费用，不估算在途或未来；仍是浏览器对既有 canonical 结束记录的纯投影。真实代表 Flash 两轮 `.08+.05=.13 credits`，Chrome159 两视口 **36/36**，自动 **332 项/179 模块/Vite1943**。
-> **最新事实：2026-12-22（Asia/Shanghai）· YangCloud v4.48.0** · [文档中心](../README.md) · [ADR-0072](../decisions/0072-answer-file-links.md) · [回答文件链接架构](../architecture/answer-file-links.md) · [脱敏实测 JSON](../evidence/v4.48.0-answer-file-links-live.json) · [测试策略](./test-strategy.md)。本页顶部是 v4.48.0：从已加载规范事件把本轮成功 Write／Edit 投影为可读回答下的工作区文件链接（最近触碰优先、最多 6 项及总数入口），复用既有 Files 会话与一次性 path 提示，不新增 API、数据库、依赖或 Runtime。最终 `pnpm verify` exit 0：**338 项、183 TS/TSX 模块／183 节点／0 环／0 分层违规、Vite1946**；真实 Chrome159 自有隔离 QA 桌面 **19/19**、手机 **15/15** 共 **34/34**。所有已跑 axe 状态 violations=[]，但仍有 contrast incomplete，不当通过或 WCAG 认证。详细证据及边界见下。
+> **最新事实：2026-12-22 UTC（Asia/Shanghai 已跨至 12 月 23 日）· YangCloud v4.49.0** · [文档中心](../README.md) · [ADR-0073](../decisions/0073-recorded-session-files.md) · [已记录会话文件架构](../architecture/recorded-session-files.md) · [脱敏实测 JSON](../evidence/v4.49.0-recorded-files-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.49.0：从已加载规范事件中成功的 Write／Edit 记录投影会话级「最近记录的写入」，最近触碰优先、显示至多 5 个文件入口并保留全部已加载唯一路径总数；新消息、纯文字追问、idle 与 terminated 不清空。点击仍进入既有 Files，保留同会话校验、一次性 `path` 提示、未保存草案确认与服务端权威；不新增 API、数据库、依赖、ENV 或 Runtime。最终 `pnpm verify` exit 0：**341 项、184 TS/TSX 模块／184 节点／0 环／0 分层违规、Vite 1947**；真实 Chrome159 自有隔离 QA 桌面 **27/27**、手机 **11/11**，共 **38/38**；10 PNG＋1 份脱敏 JSON。所有已跑 axe 状态 violations=[]，但仍有 contrast incomplete，不当通过或 WCAG 认证。下面 §0 记录细节与边界。
 
 > **历史事实：2026-12-22 · YangCloud v4.47.0** · [ADR-0071](../decisions/0071-per-session-model-override.md) · [会话模型覆盖架构](../architecture/session-model-overrides.md) · [脱敏实测 JSON](../evidence/v4.47.0-session-model-live.json)。当时空闲会话可覆盖下一回合模型或恢复冻结默认；自动 332项/181模块/Vite1944，两视口 Chrome159 69/69。保留为历史记录，最新现状以上方 v4.48.0 与文档中心为准。
 
@@ -16,7 +16,17 @@
 
 > 历史事实（v4.35.0）：2026-12-22（Asia/Shanghai）· YangCloud **v4.35.0** · [文档中心](../README.md) · [ADR-0059](../decisions/0059-bounded-closing-answer.md) · [收尾架构](../architecture/bounded-closing-answer.md) · [证据 JSON](../evidence/v4.35.0-bounded-closing-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.35.0 步数上限前无工具收尾；v4.34.0 TodoWrite 及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.48.0 回答里的本轮写入文件：从成功工具记录直达既有 Files（当前）
+## 0. v4.49.0 会话侧栏的已记录写入文件：追问之后仍能回到记录的工作区路径（当前）
+
+**真实摩擦与边界。** v4.48 的入口跟随本轮可读回答；收到下一条纯文字追问后旧入口消失，需要翻回旧回答才能找交付路径。本增量仅在浏览器从**已加载规范事件**投影成功且非错的 Write／Edit，按规范化路径去重、记录最近触碰次序，在会话工作区卡展示至多 5 项与完整 `total`（已加载的唯一记录路径数），不是交付物账本、不保证之后仍在／内容正确，不含 Bash、上传、自动生成及未加载历史。用户消息、idle 或 terminated 不清空，后续运行或另一回答仍在；无服务端、DB、Runtime、工具权限、模型选择、预算、账本或 ENV 改动。
+
+**实现与权威入口。** `recordedSessionFiles(events, toolResults, limit=5)` 在 `turnFiles.ts` 复用成功 Write／Edit 与 `tool_use_id` 非错结果配对；独立于当前回答，不使用自然语言推断。新 `SessionFileLinks` 作为 `SessionAside` 工作区卡的一段，标题「最近记录的写入」，每行仍是指向 `/files?session=…&path=…` 的真实 Link，可见完整规范化路径，标题／aria 明示之后可能已被改动或删除；超过 5 项只显示诚实总数，不展示完整列表。所有导航仍走 Files：确认会话归属、消费同会话一次性 path、已有未保存草案走原有确认并可取消，读权限／错误显示由既有页面负责。无新路由、公共 API、表字段、依赖或自动化调用。
+
+**代表真实回合。** 自有隔离 QA Agent／会话、OpenCode Go DeepSeek-V4.1-Flash、Docker 与 Chrome159：首个 execute 回合 3 次调用各 `.03`（`.09`），18 条规范事件，成功 `Write reports/交付摘要.txt`、`Write notes.md`、`Edit reports/交付摘要.txt`，正常 `end_turn`；紧接一条纯文字追问仅 1 次调用 `.03`、7 条事件、零工具，真实文本 `V449_PLAIN_OK`，四调用合计 `.12 credits`。记录卡在后续纯文字回答后与刷新重载仍保留报告与笔记两个入口，Agent 配置前后不变。桌面 1440×900 **27/27**、手机 390×844 **11/11**；真实指针打开报告与笔记的已保存编辑内容，保留同会话和 path 提示一次性消费，日志／响应／Runtime 异常为空。桌面新开重载截图进一步确认侧栏卡与 `hasAnswerFiles=false` 的纯文字回答并存，未发新模型请求。手机链接宽 310px、高 44px，单行短路径无截断；桌面链接至少约 30.67px，不声称大触控目标。
+
+**自动门槛与可访问性。** 新增 3 项 `tests/answer-file-links.test.ts`（共 9 项）验证成功记录的会话级投影、最近触碰逆序／唯一／总数、上限 clamp、NaN 用默认、空输入 SSR 与既有回答规则保持。最终完整 `pnpm verify` exit 0：严格 TS、**341 项通过**、**184 个 TS/TSX 模块／184 节点／0 环／0 架构违规**、Vite **1947 modules**，仅既有大 chunk 警告；最终资产 `index-CUYjxbgt.js` 1065.37kB/gzip316.25、`index-CQaZ3rjT.css` 307.80kB/gzip59.64，以及懒加载 TerminalPanel 资源。axe 五态 `violations=[]`，但仍有 `color-contrast` incomplete（桌面会话 initial 15／最终 plain 22／Files report 1 节点，手机会话 20／Files report 1 节点），**不当通过或 WCAG 认证**；未测真实屏幕阅读器、全部模型或所有浏览器，未重新穷举脏稿丢弃删除性操作。证据为 `v4.49.0-recorded-files-*` 10 张 PNG＋1 份脱敏 JSON，见[ADR-0073](../decisions/0073-recorded-session-files.md)、[架构](../architecture/recorded-session-files.md)与[证据图库](./evidence-gallery.md)。
+
+## 0. v4.48.0 回答里的本轮写入文件：从成功工具记录直达既有 Files（历史）
 
 **为何做。** 真实工具回合写出报告后，可读回答与文件页仍隔着手动找会话、猜路径。本增量只连接既有证据：本轮成功 Write／Edit 的规范调用与对应非错工具结果，不解析自然语言或推断未记录交付物。此前每会话模型覆盖记录移至下文历史 §0。
 

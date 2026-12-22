@@ -3680,3 +3680,19 @@ body.modal-open { overflow: hidden; }
   .chat-answer-file svg { margin-top: 2px; }
   .chat-answer-files-more { min-height: 44px; padding: 9px 3px; font-size: 11.5px; }
 }
+
+/* v4.49.0 recent recorded workspace files in the session sidebar */
+.aside-recorded-files { min-width: 0; margin: 0 0 10px; padding: 9px 10px 10px; border: 1px solid #d5e0d6; border-radius: 10px; background: #f5f9f3; }
+.aside-recorded-files-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px; color: #2d4e3b; font-size: 12px; font-weight: 650; line-height: 1.45; }
+.aside-recorded-files-head > span:last-child { color: #506055; font-size: 10.5px; font-weight: 550; }
+.aside-recorded-files-note { margin: 3px 0 7px; color: #506055; font-size: 10.5px; line-height: 1.5; text-wrap: pretty; }
+.aside-recorded-files-list { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.aside-recorded-file { display: flex; align-items: flex-start; gap: 6px; width: 100%; min-width: 0; padding: 6px 8px; border: 1px solid #dce6dc; border-radius: 7px; background: #fff; color: #274d38; font-size: 11.5px; font-weight: 600; line-height: 1.45; text-decoration: none; overflow-wrap: anywhere; }
+.aside-recorded-file svg { flex: none; margin-top: 2px; color: #4c6d58; }
+.aside-recorded-file span { min-width: 0; }
+.aside-recorded-file:hover { border-color: #a9c2ae; background: #edf5ea; color: #173d2a; }
+.aside-recorded-file:focus-visible { outline: 2px solid #2d6c4e; outline-offset: 2px; }
+@media (max-width: 600px) {
+  .aside-recorded-file { align-items: center; min-height: 44px; padding: 9px 10px; font-size: 12px; line-height: 1.5; }
+  .aside-recorded-file svg { margin-top: 0; }
+}

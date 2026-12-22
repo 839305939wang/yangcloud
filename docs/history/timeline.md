@@ -1,12 +1,20 @@
 # 开发时间线与版本演进
 
-> 2026-12-22 · v4.48.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-22 UTC（Asia/Shanghai 12 月 23 日） · v4.49.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
 **一晚从 0 到 v2.2.0 不等于所有都一次写对。** 下表/叙述记录真实提交次序、每版目标、发现的问题与取舍；被修正的旧数字留在对应历史档案，不重写旧截图。下面的提交可由 `git log --oneline --decorate --stat` 核对；工作树提交是权威，文档中快照数值不代替 git。
 
-## v4.48.0 从可读回答直达本轮写入的工作区文件（当前，提交见 `git log -1`）
+## v4.49.0 会话侧栏的已记录写入文件，纯文字追问后仍可回到工作区（当前，提交见 `git log -1`）
+
+**沿用的用户摩擦。** v4.48 让本轮成功写文件的入口触手可及，但它依附于该回答；下一条纯文字追问会把入口清掉，旧报告又只能翻历史或重选会话查找。本轮复用既有工具证据补会话级记录入口，不凭自然语言猜文件，也不把入口当任务完成证明。
+
+**决定与实现。** 浏览器 `recordedSessionFiles` 从已加载 canonical 事件配对成功且非错的 Write／Edit，规范化路径、保留最近触碰顺序与唯一总数，`SessionAside` 的工作区卡显示最多 5 项及诚实截断说明，新用户消息、纯文字追问、idle、terminated 后仍保留；回答级投影维持自身清空边界。入口复用现有 Files `session&path`、归属与内容权威校验、一次性路径消费和脏稿确认。没有新 API、表、列、Runtime、工具权限、依赖、ENV、账本或自动模型调用；不是最终交付物存在、内容正确或全历史证明，不包含 Bash、上传、未加载历史。
+
+**真实验收。** 自有隔离 QA Agent／会话、真实 OpenCode Go DeepSeek-V4.1-Flash 与 Docker：首回合 3 次调用各 `.03`，成功 Write 报告／笔记并 Edit 报告，其次纯文字追问仅 1 次调用 `.03`、7 条规范事件、零工具、总 `.12 credits`。Chrome159 桌面1440×900 **27/27**、手机390×844 **11/11** 共 **38/38**，真实指针打开保存后的编辑内容，刷新重建记录卡、路径提示不重放；日志、响应与 Runtime 报错为空。最终全量 `pnpm verify` exit0：**341 项、184 模块／184 节点／0 环／0 违规、Vite1947**，仅在既有大 chunk 警告；证据10 PNG＋1 脱敏 JSON。所有 axe violations空但五态仍有 contrast incomplete（15/22/1/20/1 节点），不当通过或 WCAG；未穷举所有模型、浏览器、读屏器或新做脏稿丢弃删除性操作。见[ADR-0073](../decisions/0073-recorded-session-files.md)、[架构](../architecture/recorded-session-files.md)与[验收报告](../verification/acceptance-report.md)。
+
+## v4.48.0 从可读回答直达本轮写入的工作区文件（历史，提交见 `git log -1`）
 
 **沿用的用户摩擦。** 真实长回合能成功写入报告，但回答与文件页之间需要用户自己找会话和路径。此增量只把规范事件里成功的 Write／Edit 投影为可读回答下的链接，不把自然语言或工具说明当交付物。
 

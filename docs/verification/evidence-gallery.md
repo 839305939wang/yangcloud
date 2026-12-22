@@ -1,12 +1,31 @@
 # 证据图库
 
-> 2026-12-22 · v4.48.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-22 · v4.49.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **505 件原始证据 = 357 PNG + 52 JPEG + 96 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **515 件原始证据 = 367 PNG + 52 JPEG + 96 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.48.0 从可读回答直达本轮写入的工作区文件
+## v4.49.0 会话侧栏的已记录写入文件（当前）
+
+**真实验收（自有隔离 QA）。** 代表 OpenCode Go Flash／真实 Docker 三成功 Write／Edit 首个执行回合后，再由纯文字追问得到零工具真实答复，会话侧栏仍保留记录入口；真实指针打开报告和笔记，编辑后的内容已保存，服务端权威、同会话一次性 `path` 与刷新语义保持。Chrome159 桌面1440×900 **27/27**、手机390×844 **11/11** 共 **38/38**；总 `.12 credits`。纯前端记录投影，不保证文件之后仍在或内容正确，不含 Bash、上传、未加载历史；五态 axe violations 全空但仍有 contrast incomplete，不当通过。见[ADR-0073](../decisions/0073-recorded-session-files.md)、[架构](../architecture/recorded-session-files.md)与[验收报告](./acceptance-report.md)。
+
+| 原始文件 | 所见状态 |
+|---|---|
+| [desktop-01-initial](../evidence/v4.49.0-recorded-files-desktop-01-initial.png) | 桌面初始：自有隔离会话的真实答案情境。 |
+| [desktop-02-deliverables-aside](../evidence/v4.49.0-recorded-files-desktop-02-deliverables-aside.png) | 首个执行回合：报告、笔记与 3 次成功写入／编辑后的侧栏文件区。 |
+| [desktop-03-plain-followup-persisted](../evidence/v4.49.0-recorded-files-desktop-03-plain-followup-persisted.png) | 纯文字追问后：无新文件记录，但仍保留两个已记录文件入口。 |
+| [desktop-04-report-opened](../evidence/v4.49.0-recorded-files-desktop-04-report-opened.png) | 真实指针打开编辑后的报告：Files 已保存正文；路径提示消费、刷新不重放。 |
+| [desktop-05-notes-opened](../evidence/v4.49.0-recorded-files-desktop-05-notes-opened.png) | 真实指针打开笔记：另一条记录进入既有 Files。 |
+| [desktop-06-persisted-aside-fresh-load](../evidence/v4.49.0-recorded-files-desktop-06-persisted-aside-fresh-load.png) | 重载/新开桌面截图：侧栏记录仍在，最新纯文字回答不附本轮文件。 |
+| [mobile-01-plain-answer-mobile](../evidence/v4.49.0-recorded-files-mobile-01-plain-answer-mobile.png) | 手机纯文字追问：390×844 自然换行、44px 入口与诚实说明。 |
+| [mobile-02-persisted-aside-mobile](../evidence/v4.49.0-recorded-files-mobile-02-persisted-aside-mobile.png) | 手机持久侧栏：最近记录的写入两项入口在回答之后仍可达。 |
+| [mobile-03-report-opened-mobile](../evidence/v4.49.0-recorded-files-mobile-03-report-opened-mobile.png) | 手机指针打开报告：已保存内容与同会话文件页。 |
+| [mobile-04-notes-opened-mobile](../evidence/v4.49.0-recorded-files-mobile-04-notes-opened-mobile.png) | 手机指针打开笔记：第二条记录可读，无外层溢出。 |
+
+**脱敏汇总**：[v4.49.0-recorded-files-live.json](../evidence/v4.49.0-recorded-files-live.json)。
+
+## v4.48.0 从可读回答直达本轮写入的工作区文件（历史）
 
 **真实验收（自有隔离 QA）。** 真实 Docker 与代表 OpenCode Go Flash 执行成功 Write `reports/质量周报.txt`、Write `notes.md`、Edit `reports/质量周报.txt`，回答显示两个文件入口、最近触碰优先。真实指针分别打开 Files 中已保存的文件正文，刷新不重放 `path`，Agent 版本不变；Chrome159 桌面19/19、手机15/15共 **34/34**。桌面32px/手机44px，窄屏换行且无外层溢出。只投影已加载事件中的成功 Write／Edit，不覆盖 Bash、上传、全历史或文件生存性；axe violations全空但仍有 contrast incomplete，不当通过。详见[ADR-0072](../decisions/0072-answer-file-links.md)、[架构](../architecture/answer-file-links.md)与[验收报告](./acceptance-report.md)。
 

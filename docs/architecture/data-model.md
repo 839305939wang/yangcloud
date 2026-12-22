@@ -3,7 +3,9 @@
 > **v4.10.0** 新增 `workspace_invitations`；迭代既有 membership 表。
 
 > 当前参考 **v4.0.0**（v4.0 独立品牌发布不改任何表/列/查询或 API 形状，仍为前项 v2.9 数据模型；数据模型页基线 v2.2.0；v2.3 增技能版本、v2.4/v2.5 增执行与环境字段、v2.6 增恢复与性能机制、v2.7 增会话权威工作区标记；v2.8 新增 `attachments` 表及 `chat_messages.content_parts` 列；**v2.9 新增 `terminal_sessions` 审计/租约表，不改变图片/事件核心表**。ERD 仍只画核心实体，不重绘旧图）· 返回 [文档中心](../README.md) · 相关：[系统总览](./system-overview.md)、[运行时流程](./runtime-flows.md)、[API 参考](../reference/api.md)、[ADR-0019](../decisions/0019-performance-stability-recovery.md)、[ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)、[ADR-0021](../decisions/0021-multimodal-image-input.md)。
-> **v4.48.0 无数据模型变更**：回答文件链接仅从既有 canonical `agent.tool_use` 与 `agent.tool_result` 按 `tool_use_id` 作浏览器只读投影，复用 Files 导航，无新表、列、迁移、事件类型、工具权限或账本；不建立交付物台账。旧会话、恢复与事件分页语义不变。见[回答文件链接](./answer-file-links.md)与[ADR-0072](../decisions/0072-answer-file-links.md)。
+> **v4.49.0 无数据模型变更**：会话侧栏「最近记录的写入」只读浏览器已加载的既有 canonical `agent.tool_use`／`agent.tool_result` 并按 `tool_use_id` 配对成功 Write／Edit，在内存规范化路径、去重与排序，不写数据库、不建交付物或偏好表、不新增列/迁移/持久 API/事件字段/账本/Runtime 权限。总数为已加载事件唯一路径计数，刷新从 canonical 历史重建，非全历史覆盖或文件存在性证明；不改旧会话、分页、恢复或计费。见[已记录会话文件](./recorded-session-files.md)与[ADR-0073](../decisions/0073-recorded-session-files.md)。
+>
+> **v4.48.0 历史：无数据模型变更**：回答文件链接仅从既有 canonical `agent.tool_use` 与 `agent.tool_result` 按 `tool_use_id` 作浏览器只读投影，复用 Files 导航，无新表、列、迁移、事件类型、工具权限或账本；不建立交付物台账。旧会话、恢复与事件分页语义不变。见[回答文件链接](./answer-file-links.md)与[ADR-0072](../decisions/0072-answer-file-links.md)。
 >
 > **v4.47.0 数据模型增量（历史）**：`sessions.model_override` 为可空 TEXT，由既有 `ensureColumn` 自动补列，NULL/空白继承冻结会话 `model`，显式非空覆盖仅此会话的下一回合/恢复/图片入口/导出；不修改 `agent_versions`、旧事件或账本。`POST /sessions/:id` 更新状态与模型校验、彻底拒绝非法输入、恢复默认校验基础值见 [会话模型覆盖](./session-model-overrides.md)与[ADR-0071](../decisions/0071-per-session-model-override.md)。其余既有表关系如下（旧版段落的当前称呼为历史）。
 >

@@ -1,9 +1,11 @@
 # YangCloud 文档中心
 
-> **v4.48.0 · 文档基线 2026-12-22**
+> **v4.49.0 · 文档基线 2026-12-22**
 > 所有项目文档从这里进入。本机地址：http://127.0.0.1:4310（默认只绑定回环）；经 tailnet 授权的 HTTPS 入口：https://macmac-mini.tail3ee325.ts.net/ （仅 tailnet，无公网 Funnel，设备需登录 Tailscale，见 [ADR-0026](./decisions/0026-remote-access-tailnet.md)）。另有独立可按需启用的公网 FRP HTTPS 入口：https://47-93-83-205.sslip.io/ （关闭公开注册、Secure Cookie/HSTS；浏览器无需装 frpc/Tailscale；依赖自有云服务器、sslip.io DNS 与 Caddy，见 [公网访问指南](./guide/public-access.md) 和 [ADR-0030](./decisions/0030-frp-public-access.md)）。
 
-**v4.48.0 本轮回答文件链接（当前）**：成功的 Write／Edit 记录按本轮与最近触碰顺序投影到可读回答下，最多 6 个真实工作区文件链接＋总数入口，新用户回合/idle/terminated 清空，不附着到隐藏或异常答复，不用自然语言猜测文件。点击复用 Files 的会话＋一次性 path 提示，保留未保存确认；只表示工具成功记录，不保证文件仍在、最终内容正确或包含 Bash/上传，不是交付物账本。自动 **338 项/183 模块/0 环/0 违规/Vite1946**；真实 OpenCode Go Flash/Docker 与 Chrome159 桌面19/19、手机15/15共 **34/34**，7 PNG+1 脱敏 JSON；axe violations空但部分状态仍有 contrast incomplete，不当通过或 WCAG。无后端/API/表/依赖/ENV/Runtime 变更，见 [ADR-0072](./decisions/0072-answer-file-links.md)、[回答文件链接架构](./architecture/answer-file-links.md)与[验收报告](./verification/acceptance-report.md)。
+**v4.49.0 会话侧栏的已记录写入文件（当前）**：纯前端从已加载规范事件的成功 Write／Edit 投影会话级最近触碰路径，工作区卡显示最多 5 个入口与总数，纯文字追问及 idle 后仍保留；不因新回答清空，不新增任何交付物账本。点击仍走既有 Files 同会话与一次性路径提示，保留未保存草案确认和服务端权威校验。只代表历史记录，不保证之后仍存在或内容正确，不含 Bash、上传与未加载历史。自动 **341 项／184 模块／0 环／0 违规／Vite 1947**；真实代表 Flash/Docker 与 Chrome159 桌面 27/27、手机 11/11 共 **38/38**，归档 **10 PNG＋1 脱敏 JSON**；axe violations 全空但仍有 `color-contrast` incomplete，**不当通过或 WCAG 认证**。无新路由、表、API、ENV、依赖或 Runtime 变更，见 [ADR-0073](./decisions/0073-recorded-session-files.md)、[已记录会话文件架构](./architecture/recorded-session-files.md)、[验收报告](./verification/acceptance-report.md)与[证据图库](./verification/evidence-gallery.md)。
+
+**v4.48.0 回答文件链接（历史）**：成功的 Write／Edit 记录按本轮与最近触碰顺序投影到可读回答下，最多 6 个真实工作区文件链接＋总数入口，新用户回合/idle/terminated 清空，不附着到隐藏或异常答复，不用自然语言猜测文件。点击复用 Files 的会话＋一次性 path 提示，保留未保存确认；只表示工具成功记录，不保证文件仍在、最终内容正确或包含 Bash/上传，不是交付物账本。自动 **338 项/183 模块/0 环/0 违规/Vite1946**；真实 OpenCode Go Flash/Docker 与 Chrome159 桌面19/19、手机15/15共 **34/34**，7 PNG+1 脱敏 JSON；axe violations空但部分状态仍有 contrast incomplete，不当通过或 WCAG。无后端/API/表/依赖/ENV/Runtime 变更，见 [ADR-0072](./decisions/0072-answer-file-links.md)、[回答文件链接架构](./architecture/answer-file-links.md)与[验收报告](./verification/acceptance-report.md)。
 
 **v4.47.0 每会话模型覆盖（历史）**：Session 新增可空 `model_override` 与恢复默认，不修改冻结 Agent 快照或旧历史；仅空闲且无活跃 turn 可改，忙碌409，非法模型400，成功发 `session.updated`。模态按名称/短ID/provider搜索可用 chat 模型，切换来源可见，失败保留选择。真实 Chrome 桌面42/42、手机27/27共 **69/69**，自动 **332项/181模块/0环/0违规、Vite1944**；三处真实界面问题（窄屏选项行碰撞、共享picker/会话文案对比度）已修复重测，axe violations空但部分状态仍余 contrast incomplete不当通过。无新路由/表/依赖/ENV/Runtime镜像，见 [ADR-0071](./decisions/0071-per-session-model-override.md)、[会话模型覆盖](./architecture/session-model-overrides.md)与[验收报告](./verification/acceptance-report.md)。
 

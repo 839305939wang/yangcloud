@@ -4,8 +4,9 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { normalizeWorkspaceFilePath, workspaceFileHref } from '../web/src/workspacePath.ts';
-import { MAX_VISIBLE_TURN_FILES, turnFileLinksByAnswer } from '../web/src/features/session/turnFiles.ts';
+import { MAX_VISIBLE_SESSION_FILES, MAX_VISIBLE_TURN_FILES, recordedSessionFiles, turnFileLinksByAnswer } from '../web/src/features/session/turnFiles.ts';
 import ChatEventItem from '../web/src/features/session/ChatEventItem.tsx';
+import SessionFileLinks from '../web/src/features/session/SessionFileLinks.tsx';
 
 let passed = 0;
 function check(name: string, fn: () => void): void { try { fn(); passed++; console.log('  ✓ ' + name); } catch (e) { console.error('  ✗ ' + name); throw e; } }
@@ -104,6 +105,53 @@ check('readable answer SSR adds labelled file links, truncation link and hides l
   const hidden = render({ paths: ['notes.md'], total: 1 }, leaked);
   assert.ok(hidden.includes('这条回复没有形成可读答案'));
   assert.ok(hidden.includes('chat-answer-file') === false);
+});
+
+check('session sidebar projection keeps successful Write/Edit records across turns and ignores pending or failed calls', () => {
+  const t1 = write('notes.md'); const r1 = ok(t1.id);
+  const t2 = write('/workspace/reports/计划.md', 'Edit'); const r2 = ok(t2.id);
+  const bash = ev('agent.tool_use', { name: 'Bash', input: { file_path: 'shell.md' } }); const br = ok(bash.id);
+  const read = ev('agent.tool_use', { name: 'Read', input: { file_path: 'read.md' } }); const rr = ok(read.id);
+  const failed = write('failed.md'); const fr = ev('agent.tool_result', { tool_use_id: failed.id, is_error: true });
+  const pending = write('pending.md');
+  const outside = write('../escape.md'); const ores = ok(outside.id);
+  const bad = write(''); const bres = ok(bad.id);
+  const ans = answer('第一轮写完。');
+  const t3 = write('./notes.md', 'Edit'); const r3 = ok(t3.id);
+  const events: any[] = [ev('user.message'), t1, r1, t2, r2, bash, br, read, rr, failed, fr, pending, outside, ores, bad, bres, ans, ev('user.message'), ans, ev('session.status_idle', { stop_reason: { type: 'error' } }), t3, r3, answer(LEAK), ev('session.status_terminated')];
+  const results = Object.fromEntries([r1, r2, r3, br, rr, fr, ores, bres] as Array<[string, any]>);
+  const before = JSON.stringify(events); const resultsBefore = JSON.stringify(results);
+  assert.deepEqual(recordedSessionFiles(events, results), { paths: ['notes.md', 'reports/计划.md'], total: 2 });
+  assert.equal(JSON.stringify(events), before); assert.equal(JSON.stringify(results), resultsBefore);
+  assert.deepEqual(recordedSessionFiles(events, {}), { paths: [], total: 0 }, 'without result records nothing is claimed');
+  assert.deepEqual(recordedSessionFiles([], results), { paths: [], total: 0 });
+});
+
+check('session sidebar projection shows recent distinct files first, bounded count, truthful total and safe empty state', () => {
+  assert.equal(MAX_VISIBLE_SESSION_FILES, 5);
+  const events: any[] = [ev('user.message')]; const results: Record<string, any> = {};
+  for (let i = 1; i <= 7; i++) { const t = write('reports/day-' + i + '.md'); const [id, result] = ok(t.id); events.push(t, result); results[id] = result; }
+  const retouch = write('reports/day-1.md', 'Edit'); const [tid, tres] = ok(retouch.id); events.push(retouch, tres); results[tid] = tres;
+  assert.deepEqual(recordedSessionFiles(events, results), { paths: ['reports/day-1.md', 'reports/day-7.md', 'reports/day-6.md', 'reports/day-5.md', 'reports/day-4.md'], total: 7 });
+  assert.deepEqual(recordedSessionFiles(events, results, 2), { paths: ['reports/day-1.md', 'reports/day-7.md'], total: 7 });
+  assert.deepEqual(recordedSessionFiles(events, results, 0), { paths: ['reports/day-1.md'], total: 7 });
+  assert.deepEqual(recordedSessionFiles(events, results, 99), { paths: ['reports/day-1.md', 'reports/day-7.md', 'reports/day-6.md', 'reports/day-5.md', 'reports/day-4.md'], total: 7 });
+  assert.deepEqual(recordedSessionFiles(events, results, Number.NaN).paths.length, 5);
+});
+
+check('session sidebar file shortcut SSR exposes encoded direct links, count and honest scope note', () => {
+  const render = (files: any, id = 'sess file') => renderToStaticMarkup(React.createElement(MemoryRouter, null, React.createElement(SessionFileLinks, { sessionId: id, files })));
+  assert.equal(render({ paths: [], total: 0 }), '');
+  const html = render({ paths: ['reports/中文 #1.md', 'notes.md'], total: 8 });
+  assert.ok(html.includes('aria-label="最近记录的工作区文件"'));
+  assert.ok(html.includes('最近记录的写入'));
+  assert.ok(html.includes('8 个文件 · 显示最近 2 个'));
+  assert.ok(html.includes('来自已加载回合中成功完成的 Write / Edit；之后可能已被改动或删除，不包含 Bash 等方式产生的文件。'));
+  assert.ok(html.includes('href="/files?session=sess%20file&amp;path=reports%2F%E4%B8%AD%E6%96%87%20%231.md"'));
+  assert.ok(html.includes('href="/files?session=sess%20file&amp;path=notes.md"'));
+  assert.ok(html.includes('aria-label="打开已记录的工作区文件：notes.md。之后可能已被改动或删除。"'));
+  const exact = render({ paths: ['notes.md'], total: 1 });
+  assert.ok(exact.includes('1 个文件') && !exact.includes('显示最近'));
 });
 
 console.log('\nAnswer file links: ' + passed + ' passed');

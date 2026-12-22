@@ -8,10 +8,12 @@ import { Button } from '../../components';
 import { TodoProgress } from './TodoProgress';
 import type { TodoPlan } from './todoPlan';
 import { budgetUsageText, summarizeBudget } from './budgetModel';
+import SessionFileLinks from './SessionFileLinks';
+import type { RecordedSessionFiles } from './turnFiles';
 
-type Props = { session: Session; onReclaim: () => void; reclaiming: boolean; terminalOpen?: boolean; plan: TodoPlan | null; budgetBlockedReason: string; onOpenBudget: () => void };
+type Props = { session: Session; onReclaim: () => void; reclaiming: boolean; terminalOpen?: boolean; plan: TodoPlan | null; budgetBlockedReason: string; onOpenBudget: () => void; recordedFiles: RecordedSessionFiles };
 
-export default function SessionAside({ session, onReclaim, reclaiming, terminalOpen = false, plan, budgetBlockedReason, onOpenBudget }: Props) {
+export default function SessionAside({ session, onReclaim, reclaiming, terminalOpen = false, plan, budgetBlockedReason, onOpenBudget, recordedFiles }: Props) {
   const { boot } = useApp();
   const status = session.status;
   const archived = !!session.archived_at;
@@ -95,6 +97,7 @@ export default function SessionAside({ session, onReclaim, reclaiming, terminalO
           <section className="aside-card">
             <div className="aside-card-title"><Folder size={15} /> 工作区文件</div>
             <p className="aside-note">智能体在隔离沙箱的 /data 中创建和修改的文件会持久保存在这里，会话结束后仍然可以查看。</p>
+            <SessionFileLinks sessionId={session.id} files={recordedFiles} />
             <Link to={'/files?session=' + session.id} className="btn btn-outline btn-sm aside-file-link"><Folder size={14} /> 打开文件工作区</Link>
           </section>
         </aside>

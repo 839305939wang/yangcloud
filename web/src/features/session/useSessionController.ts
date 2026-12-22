@@ -5,6 +5,7 @@ import { useApp } from '../../store';
 import type { ApiEvent, Session } from '../../types';
 import { EVENT_TYPES, dropTransientStreams, eventsToText, mergeEvents, textOf, type EventsPage, type StreamEntry } from './sessionModel';
 import { findTodoPlan } from './todoPlan';
+import { recordedSessionFiles } from './turnFiles';
 import { findContinuationOffer } from './continuationModel';
 import { findAnswerRecovery, isLeakedToolProtocol } from './finalAnswer';
 import { useSessionDraft } from './useSessionDraft';
@@ -256,6 +257,7 @@ export function useSessionController(id: string, starterPrompt: string) {
     return m;
   }, [events]);
   const todoPlan = useMemo(() => findTodoPlan(events, toolResults), [events, toolResults]);
+  const recordedFiles = useMemo(() => recordedSessionFiles(events, toolResults), [events, toolResults]);
   const answerRecovery = useMemo(() => findAnswerRecovery(events, hasMore), [events, hasMore]);
   const continuationOffer = useMemo(() => findContinuationOffer(events), [events]);
 
@@ -464,7 +466,7 @@ export function useSessionController(id: string, starterPrompt: string) {
   };
 
   return {
-    session, events, streams, streamEntries, toolResults, todoPlan, answerRecovery, continuationOffer, hasConversation, typing,
+    session, events, streams, streamEntries, toolResults, todoPlan, recordedFiles, answerRecovery, continuationOffer, hasConversation, typing,
     loading, loadError, hasMore, loadingOlder, connection, modeSaving, modeError, changeResponseMode,
     budgetOpen, setBudgetOpen, budgetSaving, budgetError, clearBudgetError, openBudget, saveBudget,
     modelSaving, modelPickerOpen, setModelPickerOpen, saveSessionModel,

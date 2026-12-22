@@ -1,6 +1,6 @@
 # 本轮回答文件链接：从运行记录到工作区的轻量投影
 
-版本 v4.48.0。相关：[ADR-0072](../decisions/0072-answer-file-links.md)、[控制台设计](../design/console-design.md)、[会话页面](../guide/console-field-guide.md)。
+版本 v4.48.0（历史回答级增量；v4.49.0 起会话侧栏另有持久于同一会话的[已记录写入文件](./recorded-session-files.md)入口）。相关：[ADR-0072](../decisions/0072-answer-file-links.md)、[控制台设计](../design/console-design.md)、[会话页面](../guide/console-field-guide.md)。
 
 ## 目的与边界
 

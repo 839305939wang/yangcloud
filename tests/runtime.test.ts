@@ -21,7 +21,7 @@ const { removeSandbox, ensureSandbox, cleanupOrphanSandboxes, sandboxName, sandb
 const { normalizeEnvironmentConfig } = await import('../server/src/environment-config.ts');
 const { prepareSandboxEnvironment } = await import('../server/src/environment-bootstrap.ts');
 const { planTurnRecovery } = await import('../server/src/turn-checkpoint.ts');
-const { recoverPersistedTurns, runtimeSchedulerSnapshot } = await import('../server/src/runner.ts');
+const { recoverPersistedTurns, runtimeSchedulerSnapshot, PLAN_TOOL_DEFINITION } = await import('../server/src/runner.ts');
 const { ConcurrencyGate, parseConcurrencyLimit, DEFAULT_MAX_ACTIVE_TURNS, MAX_ACTIVE_TURNS_LIMIT } = await import('../server/src/concurrency-gate.ts');
 const { waitForTasksWithGrace } = await import('../server/src/shutdown-grace.ts');
 initDb();
@@ -70,6 +70,7 @@ class FakeGateway {
 
 const tools = ['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep'].map(name => ({ name, description: 'test ' + name, parameters: { type: 'object', properties: {} } }));
 tools.push({ name: 'Skill', description: 'test Skill', parameters: { type: 'object', properties: {} } });
+const planTools = [...tools, PLAN_TOOL_DEFINITION];
 function makeSession(title: string): any {
   const s = runWithContext({ workspaceId: 'ws_local', userId: 'test', role: 'owner', auth: 'system' }, () => newSessionFromBody({ agent: 'agt_fullstack', title }));
   createdSessions.push(s.id); return s;
@@ -192,6 +193,31 @@ try {
     fs.symlinkSync('/etc/passwd', path.join(dir, 'planted-host-link')); let rejected: any; try { readSandboxFile(s.id, 'planted-host-link'); } catch (e: any) { rejected = e; }
     expect(rejected?.code === 'path_contains_symlink', 'host Files API rejects symlink traversal'); fs.unlinkSync(path.join(dir, 'planted-host-link'));
   });
+  await check('TodoWrite validates complete plans in the sandbox, reports errors to the model, and stores no hidden plan state', async () => {
+    const s = makeSession('runtime planning'); const events: any[] = [];
+    const first = [{ content: '梳理现有实现', status: 'in_progress' }, { content: '实现任务进度', status: 'pending' }, { content: '验证真实结果', status: 'pending' }];
+    const second = [{ content: '梳理现有实现', status: 'completed' }, { content: '实现任务进度', status: 'in_progress' }, { content: '验证真实结果', status: 'pending' }];
+    const invalid = [{ content: '实现任务进度', status: 'in_progress' }, { content: '验证真实结果', status: 'in_progress' }];
+    const gw = new FakeGateway((index) => {
+      if (index === 0) return { toolCalls: [call('plan_1', 'TodoWrite', { todos: first })] };
+      if (index === 1) return { toolCalls: [call('plan_2', 'TodoWrite', { todos: second })] };
+      if (index === 2) return { toolCalls: [call('plan_bad', 'TodoWrite', { todos: invalid })] };
+      return { delta: '规划检查和验证结果已整理。', content: '规划检查和验证结果已整理。' };
+    }); await gw.start();
+    const outcome = await runSandboxRuntime({ sessionId: s.id, workspaceId: 'ws_local', turnId: 'turn_runtime_planning', boundSkills: [], basePrompt: BASE, modelKey: MODEL_KEY, memories: [], history: [{ role: 'user', content: '请规划并检查任务进度' }], tools: planTools, maxSteps: 8, timeoutMs: 20000, budget: { cap: 100, spentBefore: 0 }, gateway: { url: gw.url, token: gw.token }, startedAt: new Date().toISOString(), signal: new AbortController().signal, onEvent: e => events.push(e) });
+    eq(outcome.stop_reason, 'end_turn', 'planning turn completes'); eq(gw.requests.length, 4, 'three planned updates then a final reply');
+    for (const req of gw.requests) { eq(req.tools.length, 8, 'host-provided schema is forwarded alongside Agent tools'); expect(req.tools.some((t: any) => t.function?.name === 'TodoWrite' || t.name === 'TodoWrite'), 'TodoWrite schema advertised'); }
+    expect(sysOf(gw.requests[0]).includes('## 任务清单'), 'fixed system guidance explains the planning tool');
+    const r1 = toolResult(events, 'plan_1'); eq(r1.is_error, false, 'first plan accepted'); expect(String(r1.text).includes('0/3 已完成') && String(r1.text).includes('[>] 梳理现有实现（进行中）'), 'first canonical result: ' + r1.text);
+    const r2 = toolResult(events, 'plan_2'); eq(r2.is_error, false, 'updated complete list accepted'); expect(String(r2.text).includes('1/3 已完成') && String(r2.text).includes('[x] 梳理现有实现（已完成）'), 'replacement result: ' + r2.text);
+    const bad = toolResult(events, 'plan_bad'); eq(bad.is_error, true, 'two active items rejected'); expect(String(bad.text).includes('同一时刻只能有一项任务为 in_progress'), 'validator message is shown to model');
+    expect(String(gw.requests[2].messages.at(-1)?.content).includes('1/3 已完成'), 'previous tool result is fed back to the next model request');
+    expect(gw.requests[3].messages.some((m: any) => m.role === 'tool' && m.tool_call_id === 'plan_bad' && String(m.content).includes('同一时刻只能有一项任务为 in_progress')), 'validation error is returned to the next model request instead of being silently repaired');
+    const outcomePlan = events.filter(e => e.type === 'tool_use' && e.name === 'TodoWrite'); eq(outcomePlan.length, 3, 'all calls available for projection and auditing');
+    const modelText = events.filter(e => e.type === 'model_delta' && e.kind === 'content').map(e => e.text).join(''); expect(modelText === '规划检查和验证结果已整理。', 'normal final response still emitted');
+    const dir = workspaceDir(s.id); expect(!fs.existsSync(path.join(dir, 'todos.json')) && (!fs.existsSync(dir) || fs.readdirSync(dir).length === 0), 'planning leaves no hidden file or scheduler state in the workspace');
+  });
+
 
   await check('model requests and soft budget stop are owned by the sandbox Runtime', async () => {
     const s = makeSession('runtime budget'); const events: any[] = [];

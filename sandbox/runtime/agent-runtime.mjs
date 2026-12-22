@@ -10,6 +10,9 @@ import crypto from 'node:crypto';
 
 const MAX_STEPS_DEFAULT = 12;
 const CORE = new Set(['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep']);
+const TODO_CONTENT_MAX = 200;
+const TODO_ITEM_MAX = 20;
+const TODO_STATUS_LABELS = { pending: '待办', in_progress: '进行中', completed: '已完成' };
 const SKIP_DIRS = new Set(['.git', 'node_modules', '.next', '__pycache__', '.venv', 'venv', '.cache', '.DS_Store']);
 
 function emit(obj) {
@@ -89,6 +92,7 @@ function buildSystemPrompt(activated) {
     parts.push('\n## 本次会话的用户图片附件\n以下文件已复制到沙箱工作区，可在需要时用 Read / Bash 检查；每项只列出路径与元数据，原始文件可在沙箱中读取；较早的图片可能因单次请求预算未随本次模型输入发送，以对话历史中的占位提示为准。\n' + config.attachments.map(a => '- ' + a.filename + '（' + a.mime_type + '，' + a.size_bytes + ' 字节）：' + a.path).join('\n'));
   }
   parts.push('\n## 运行环境\n- 你运行在独立的云沙箱内；Bash、文件读写和其他工具都在此容器中执行，不接触宿主文件系统。\n- 默认工作目录和工作区根目录是 /data；/workspace 是兼容旧调用的别名。工作区文件在沙箱命名卷中持久化，并在 turn 完成时同步回宿主镜像。\n- Environment 的 packages、setup_script 与 startup_script 由沙箱在首个工具前准备；startup_script 失败不会阻断本次任务，按上面的提示如实处理，不要重试启动脚本。\n- 已绑定技能以只读文件安装在 /opt/yangcloud/skills/<name>/；未激活技能的正文不在上下文中，Skill 工具会从这个安装目录按需读取。\n- 按 Agent 已启用的工具操作文件并验证结果。\n- 当前时间：' + (config.startedAt || new Date().toISOString()));
+  parts.push('\n## 任务清单\n- 提供 TodoWrite 工具用于规划和同步多步骤工作的进度。需要多个步骤或较长时间的任务，先创建简短、可验证的任务清单；任务推进时更新各项状态。简单的一次性请求不必使用。\n- 每次调用 TodoWrite 要传入完整的 todos 数组来替换之前的清单；每项包含 content 和 status（pending、in_progress 或 completed），任何时刻最多一项为 in_progress。不要用清单复述对话或添加无关待办。\n- 清单只用于向用户展示进度，不会强制执行步骤；结束时如实汇报已完成和仍未完成的事项。');
   return parts.join('\n');
 }
 
@@ -379,6 +383,29 @@ async function activateSkill(input, activated) {
   } catch (e) { return { text: '无法从沙箱安装目录加载技能 ' + wanted + '：' + String(e?.message || e), isError: true }; }
 }
 
+// TodoWrite is deliberately stateless: every call is the complete replacement plan.
+// The tool result is the canonical audit trail, while the console projects the latest
+// successful call from the event stream. Nothing here schedules or enforces work.
+function todoWriteTool(input) {
+  if (!Array.isArray(input?.todos)) return { text: '参数 todos 必须是任务项数组。请传入完整的 todos 列表。', isError: true };
+  if (input.todos.length < 1 || input.todos.length > TODO_ITEM_MAX) return { text: 'todos 必须包含 1 到 ' + TODO_ITEM_MAX + ' 项。', isError: true };
+  const todos = []; let inProgress = 0;
+  for (let i = 0; i < input.todos.length; i++) {
+    const item = input.todos[i];
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return { text: '第 ' + (i + 1) + ' 项必须是包含 content 和 status 的对象。', isError: true };
+    if (typeof item.content !== 'string') return { text: '第 ' + (i + 1) + ' 项的 content 必须是字符串。', isError: true };
+    const content = item.content.trim();
+    if (!content || content.length > TODO_CONTENT_MAX) return { text: '第 ' + (i + 1) + ' 项的 content 不能为空，且不能超过 ' + TODO_CONTENT_MAX + ' 个字符。', isError: true };
+    if (typeof item.status !== 'string' || !Object.prototype.hasOwnProperty.call(TODO_STATUS_LABELS, item.status)) return { text: '第 ' + (i + 1) + ' 项的 status 只能是 pending、in_progress 或 completed。', isError: true };
+    if (item.status === 'in_progress') inProgress++;
+    if (inProgress > 1) return { text: '同一时刻只能有一项任务为 in_progress；请先把其他进行中的任务标为 completed 或 pending。', isError: true };
+    todos.push({ content, status: item.status });
+  }
+  const completed = todos.filter(t => t.status === 'completed').length;
+  const lines = todos.map(t => (t.status === 'completed' ? '[x] ' : t.status === 'in_progress' ? '[>] ' : '[ ] ') + t.content + '（' + TODO_STATUS_LABELS[t.status] + '）');
+  return { text: '任务清单已更新：' + completed + '/' + todos.length + ' 已完成。\n' + lines.join('\n'), isError: false };
+}
+
 async function executeToolCall(call, defs, activated, timeoutMs) {
   const name = String(call.name || ''); const enabled = defs.has(name);
   const truncatedCall = call.finish_reason === 'length' && call.__truncated;
@@ -389,6 +416,7 @@ async function executeToolCall(call, defs, activated, timeoutMs) {
   let result;
   if (parseError) result = { text: parseError, isError: true };
   else if (name === 'Skill' && defs.has('Skill')) result = await activateSkill(input, activated);
+  else if (name === 'TodoWrite' && defs.has('TodoWrite')) result = todoWriteTool(input);
   else if (!CORE.has(name) || !enabled) result = { text: '不支持的客户端工具或当前 Agent 未启用：' + name, isError: true };
   else {
     try {

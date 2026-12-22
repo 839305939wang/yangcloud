@@ -1,0 +1,528 @@
+{
+  "version": "4.34.0",
+  "recorded_at": "2026-12-22T01:32:21.558Z",
+  "title": "TodoWrite planning tool — real-model and browser acceptance",
+  "result": "passed",
+  "scope": "One real OpenCode Go hosted model through the production local service, two dedicated own QA sessions, plus real Chrome 159 UI audits. This is representative acceptance, not every model/provider and not a WCAG certification.",
+  "environment": {
+    "service": "http://127.0.0.1:4310",
+    "browser": "Google Chrome 159.0.8154.110 (headless, isolated temporary profile)",
+    "provider": "opencode-go",
+    "model": "opencode-go:deepseek-v4.1-flash",
+    "model_gateway": "real provider; no scripted gateway"
+  },
+  "real_model_acceptance": [
+    {
+      "session_id": "sess_d1b8de5b217a65dba9946e8e",
+      "title": "QA v4.34.0｜TodoWrite 真实规划验收",
+      "agent_id": "agent_c20e2bd48fe0bad1e4359747",
+      "model": "opencode-go:deepseek-v4.1-flash",
+      "status": "idle",
+      "stop_reason": "end_turn",
+      "input_tokens": 28647,
+      "output_tokens": 1279,
+      "usage": {
+        "model_credits": 0.47,
+        "sandbox_runtime_credits": 0,
+        "tool_credits": {},
+        "total_credits": 0.47
+      },
+      "stats": {
+        "active_seconds": 22,
+        "duration_seconds": 1228
+      },
+      "updated_at": "2026-12-22T01:12:10.629Z",
+      "event_counts": {
+        "user.message": 1,
+        "session.status_running": 1,
+        "span.model_request_start": 12,
+        "agent.thinking": 5,
+        "span.model_request_end": 12,
+        "agent.tool_use": 11,
+        "agent.tool_result": 11,
+        "agent.message": 1,
+        "session.usage": 1,
+        "session.status_idle": 1
+      },
+      "todo_write_calls": [
+        {
+          "tool_use_event": "evt_e570d8e5f62cafffd688272ff654ede2",
+          "counts": {
+            "completed": 0,
+            "total": 3,
+            "in_progress": 1,
+            "pending": 2
+          },
+          "result_event": "evt_dc09f495b0f6c373fb19304642cbde42",
+          "is_error": false
+        },
+        {
+          "tool_use_event": "evt_93bd85cabc303780435813b2f80ca073",
+          "counts": {
+            "completed": 1,
+            "total": 3,
+            "in_progress": 1,
+            "pending": 1
+          },
+          "result_event": "evt_30b6cc8bcc9878c9efe080bca6ded5f6",
+          "is_error": false
+        },
+        {
+          "tool_use_event": "evt_d276f2a5f4f2751413505ede368f2d9b",
+          "counts": {
+            "completed": 2,
+            "total": 3,
+            "in_progress": 1,
+            "pending": 0
+          },
+          "result_event": "evt_a9495585aeb7fd79ae6cde30de7e13c0",
+          "is_error": false
+        },
+        {
+          "tool_use_event": "evt_122a960adabece2c751938d82831b850",
+          "counts": {
+            "completed": 3,
+            "total": 3,
+            "in_progress": 0,
+            "pending": 0
+          },
+          "result_event": "evt_aebed22ff123123f60373523742e1c03",
+          "is_error": false
+        }
+      ],
+      "file": {
+        "path": "todo-demo.md",
+        "bytes": 52,
+        "content": "# 任务清单实测\n规划可见，进度有据。\n",
+        "revision": "sha256:df5abb913584e705aeb208fa395fdd26a9d2d06199998616e2dbb6f71ee2c20f",
+        "binary": false,
+        "truncated": false
+      },
+      "screenshot": "v434-todo-1440-final-closed.png"
+    },
+    {
+      "session_id": "sess_752c916e3da070ee84f4b506",
+      "title": "QA v4.34.0｜TodoWrite 实时进度留档",
+      "agent_id": "agent_c20e2bd48fe0bad1e4359747",
+      "model": "opencode-go:deepseek-v4.1-flash",
+      "status": "idle",
+      "stop_reason": "end_turn",
+      "input_tokens": 13702,
+      "output_tokens": 1225,
+      "usage": {
+        "model_credits": 0.42,
+        "sandbox_runtime_credits": 0,
+        "tool_credits": {},
+        "total_credits": 0.42
+      },
+      "stats": {
+        "active_seconds": 17,
+        "duration_seconds": 659
+      },
+      "updated_at": "2026-12-22T01:23:05.061Z",
+      "event_counts": {
+        "user.message": 1,
+        "session.status_running": 1,
+        "span.model_request_start": 6,
+        "agent.message": 5,
+        "span.model_request_end": 6,
+        "agent.tool_use": 9,
+        "agent.tool_result": 9,
+        "agent.thinking": 4,
+        "session.usage": 1,
+        "session.status_idle": 1
+      },
+      "todo_write_calls": [
+        {
+          "tool_use_event": "evt_5f87412438aa8d06abd80f7daf03f8b4",
+          "counts": {
+            "completed": 0,
+            "total": 3,
+            "in_progress": 1,
+            "pending": 2
+          },
+          "result_event": "evt_5ae9f49d9cccf7bcc7c115e770422192",
+          "is_error": false
+        },
+        {
+          "tool_use_event": "evt_4fb697940cfb410cd3dc79d61bfa4b88",
+          "counts": {
+            "completed": 1,
+            "total": 3,
+            "in_progress": 1,
+            "pending": 1
+          },
+          "result_event": "evt_da1cdbac3ceb475a212b228a59175b0e",
+          "is_error": false
+        },
+        {
+          "tool_use_event": "evt_4e164e44d991d18ce7dfd8b0d99f827b",
+          "counts": {
+            "completed": 2,
+            "total": 3,
+            "in_progress": 1,
+            "pending": 0
+          },
+          "result_event": "evt_5194da110972231cae15320e8e127340",
+          "is_error": false
+        },
+        {
+          "tool_use_event": "evt_d5544b394bb120b5f45b144ee685eec8",
+          "counts": {
+            "completed": 3,
+            "total": 3,
+            "in_progress": 0,
+            "pending": 0
+          },
+          "result_event": "evt_dc57cd2b7ac94384f4c8646ccc904db6",
+          "is_error": false
+        }
+      ],
+      "file": {
+        "path": "live-plan.txt",
+        "bytes": 17,
+        "content": "alpha\nbeta\ngamma\n",
+        "revision": "sha256:4fdbc441ea7b546100e086ac1e4fc5ae6749b7314311c99db05be450eca12996",
+        "binary": false,
+        "truncated": false
+      },
+      "screenshot": "v434-todo-1440-live-final.png"
+    }
+  ],
+  "live_progress": {
+    "timeline": [
+      {
+        "at": "2026-12-22T01:22:52.077Z",
+        "running": true,
+        "progress": {
+          "now": "0",
+          "max": "3",
+          "text": "0/3 项已完成"
+        },
+        "visible_todo_tool_summaries": 1,
+        "textarea_disabled": false,
+        "outer_overflow": 0
+      },
+      {
+        "at": "2026-12-22T01:22:55.155Z",
+        "running": true,
+        "progress": {
+          "now": "1",
+          "max": "3",
+          "text": "1/3 项已完成"
+        },
+        "visible_todo_tool_summaries": 2,
+        "textarea_disabled": false,
+        "outer_overflow": 0
+      },
+      {
+        "at": "2026-12-22T01:22:58.817Z",
+        "running": true,
+        "progress": {
+          "now": "2",
+          "max": "3",
+          "text": "2/3 项已完成"
+        },
+        "visible_todo_tool_summaries": 3,
+        "textarea_disabled": false,
+        "outer_overflow": 0
+      },
+      {
+        "at": "2026-12-22T01:23:01.512Z",
+        "running": true,
+        "progress": {
+          "now": "3",
+          "max": "3",
+          "text": "3/3 项已完成"
+        },
+        "visible_todo_tool_summaries": 4,
+        "textarea_disabled": false,
+        "outer_overflow": 0
+      },
+      {
+        "at": "2026-12-22T01:23:05.144Z",
+        "running": false,
+        "progress": {
+          "now": "3",
+          "max": "3",
+          "text": "3/3 项已完成"
+        },
+        "visible_todo_tool_summaries": 4,
+        "textarea_disabled": false,
+        "outer_overflow": 0
+      }
+    ],
+    "send_clicked_at": "2026-12-22T01:22:48.149Z",
+    "first_todo_at": "2026-12-22T01:22:52.076Z",
+    "in_progress_screenshot": "v4.34.0-todo-write-1440-live-inprogress.png",
+    "final_screenshot": "v4.34.0-todo-write-1440-live-final.png"
+  },
+  "ui_audit": {
+    "viewports": [
+      {
+        "viewport": "1440x900",
+        "state": "final closed",
+        "axe": {
+          "violations": 0,
+          "incomplete_color_contrast": 1,
+          "incomplete_is_not_a_pass": true,
+          "passes": 44
+        },
+        "visible_progressbars": 1,
+        "todo_card_visible": true,
+        "compact_visible": false,
+        "outer_overflow": 0,
+        "clipped": 0,
+        "tool_summaries": [
+          "TodoWrite | 0/3 已完成 · 1 项进行中",
+          "TodoWrite | 1/3 已完成 · 1 项进行中",
+          "TodoWrite | 2/3 已完成 · 1 项进行中",
+          "TodoWrite | 3/3 已完成"
+        ]
+      },
+      {
+        "viewport": "1440x900",
+        "state": "all tool cards expanded",
+        "axe": {
+          "violations": 0,
+          "incomplete_color_contrast": 1,
+          "incomplete_is_not_a_pass": true,
+          "passes": 44
+        },
+        "visible_progressbars": 1,
+        "outer_overflow": 0,
+        "clipped": 0,
+        "expanded_tool_cards": [
+          {
+            "open": true,
+            "rows": 3
+          },
+          {
+            "open": true,
+            "rows": 3
+          },
+          {
+            "open": true,
+            "rows": 3
+          },
+          {
+            "open": true,
+            "rows": 3
+          }
+        ]
+      },
+      {
+        "viewport": "390x844",
+        "state": "final closed",
+        "axe": {
+          "violations": 0,
+          "incomplete_color_contrast": 1,
+          "incomplete_is_not_a_pass": true,
+          "passes": 42
+        },
+        "visible_progressbars": 1,
+        "todo_card_visible": false,
+        "compact_visible": true,
+        "outer_overflow": 0,
+        "clipped": 0,
+        "summary_text": "任务清单\n3/3 已完成\n查看详情"
+      },
+      {
+        "viewport": "390x844",
+        "state": "compact expanded",
+        "axe": {
+          "violations": 0,
+          "incomplete_color_contrast": 1,
+          "incomplete_is_not_a_pass": true,
+          "passes": 44
+        },
+        "visible_progressbars": 1,
+        "todo_card_visible": false,
+        "compact_visible": true,
+        "compact_open": true,
+        "outer_overflow": 0,
+        "clipped": 0,
+        "text": "任务清单\n3/3 已完成\n查看详情\n检查 /workspace 当前有哪些文件\n已完成\n创建 /workspace/todo-demo.md 并读回确认两行内容\n已完成\n用 Glob 确认文件名可在 /workspace 找到并汇报\n已完成"
+      },
+      {
+        "viewport": "768x900",
+        "state": "final closed",
+        "axe": {
+          "violations": 0,
+          "incomplete_color_contrast": 1,
+          "incomplete_is_not_a_pass": true,
+          "passes": 42
+        },
+        "visible_progressbars": 1,
+        "todo_card_visible": false,
+        "compact_visible": true,
+        "outer_overflow": 0,
+        "clipped": 0,
+        "summary_text": "任务清单\n3/3 已完成\n查看详情"
+      },
+      {
+        "viewport": "768x900",
+        "state": "compact expanded",
+        "axe": {
+          "violations": 0,
+          "incomplete_color_contrast": 1,
+          "incomplete_is_not_a_pass": true,
+          "passes": 44
+        },
+        "visible_progressbars": 1,
+        "todo_card_visible": false,
+        "compact_visible": true,
+        "compact_open": true,
+        "outer_overflow": 0,
+        "clipped": 0,
+        "text": "任务清单\n3/3 已完成\n查看详情\n检查 /workspace 当前有哪些文件\n已完成\n创建 /workspace/todo-demo.md 并读回确认两行内容\n已完成\n用 Glob 确认文件名可在 /workspace 找到并汇报\n已完成"
+      },
+      {
+        "viewport": "920x900",
+        "state": "final closed",
+        "axe": {
+          "violations": 0,
+          "incomplete_color_contrast": 1,
+          "incomplete_is_not_a_pass": true,
+          "passes": 42
+        },
+        "visible_progressbars": 1,
+        "todo_card_visible": false,
+        "compact_visible": true,
+        "outer_overflow": 0,
+        "clipped": 0,
+        "summary_text": "任务清单\n3/3 已完成\n查看详情"
+      },
+      {
+        "viewport": "920x900",
+        "state": "compact expanded",
+        "axe": {
+          "violations": 0,
+          "incomplete_color_contrast": 1,
+          "incomplete_is_not_a_pass": true,
+          "passes": 44
+        },
+        "visible_progressbars": 1,
+        "todo_card_visible": false,
+        "compact_visible": true,
+        "compact_open": true,
+        "outer_overflow": 0,
+        "clipped": 0,
+        "text": "任务清单\n3/3 已完成\n查看详情\n检查 /workspace 当前有哪些文件\n已完成\n创建 /workspace/todo-demo.md 并读回确认两行内容\n已完成\n用 Glob 确认文件名可在 /workspace 找到并汇报\n已完成"
+      }
+    ],
+    "controls_and_states_tested": [
+      "closed, expanded by pointer or keyboard Enter",
+      "tool-card details expanded",
+      "live progress at 0/3,1/3,2/3,3/3 while running; idle final",
+      "390/768/920 responsive breakpoints"
+    ],
+    "manual_visual_review": [
+      "Reviewed final desktop and mobile screenshots plus first 0/3 TodoWrite tool details, live 1/3 running and final 3/3 screenshots.",
+      "Found and fixed mobile duplicate checklist; no remaining clipped Todo text or horizontal page overflow in the recorded probes."
+    ],
+    "notes": [
+      "axe incomplete color-contrast results are recorded and are NOT passed or a WCAG certification.",
+      "No app console/runtime/log errors and no failed responses in the recorded audits."
+    ]
+  },
+  "derived_checks": {
+    "count": 42,
+    "passed": 42,
+    "source": "Assertions evaluated from the recorded Chrome probes, authoritative HTTP API responses and own QA file contents when this evidence was written.",
+    "names": [
+      "desktop probe completed",
+      "desktop no console/runtime/log/network errors",
+      "desktop axe finalClosed-1440 violations zero",
+      "desktop axe toolDetailsOpen-1440 violations zero",
+      "mobile probe completed",
+      "mobile no console/runtime/log/network errors",
+      "mobile axe finalClosed-390 violations zero",
+      "mobile axe compactExpanded-390 violations zero",
+      "desktop one visible progressbar",
+      "desktop 3 of 3 completed",
+      "desktop no horizontal overflow or clipped leaves",
+      "desktop sidebar card visible and compact hidden",
+      "desktop 4 successful TodoWrite summaries increasing",
+      "desktop tool cards expand with 3 rows each",
+      "desktop expanded still no overflow",
+      "mobile only one visible progressbar",
+      "mobile sidebar duplicate hidden",
+      "mobile compact summary visible and collapsed",
+      "mobile compact keyboard-expanded with all three tasks",
+      "mobile no horizontal overflow or clipped leaves",
+      "768 boundary probe ok and no overflow",
+      "768 boundary one progressbar and hidden duplicate",
+      "768 boundary axe violations zero",
+      "920 boundary probe ok and no overflow",
+      "920 boundary one progressbar and hidden duplicate",
+      "920 boundary axe violations zero",
+      "live probe completed and no UI errors",
+      "live started idle with no plan",
+      "live text entered before send",
+      "live displayed plan sequence 0 1 2 3 3 while running then idle",
+      "live tool summaries grow 1 to 4",
+      "live progress stayed visible through idle",
+      "live progress snapshot mid-run showed 1 of 3 and running",
+      "live final snapshot 3 of 3 idle",
+      "sess_d1b8de5b217a65dba9946e8e ended idle end_turn",
+      "sess_d1b8de5b217a65dba9946e8e finished durable file contents and revision",
+      "sess_d1b8de5b217a65dba9946e8e four TodoWrite calls all successful",
+      "sess_d1b8de5b217a65dba9946e8e plans progress 0/3 1/3 2/3 3/3",
+      "sess_752c916e3da070ee84f4b506 ended idle end_turn",
+      "sess_752c916e3da070ee84f4b506 finished durable file contents and revision",
+      "sess_752c916e3da070ee84f4b506 four TodoWrite calls all successful",
+      "sess_752c916e3da070ee84f4b506 plans progress 0/3 1/3 2/3 3/3"
+    ]
+  },
+  "artifacts": [
+    {
+      "file": "v4.34.0-todo-write-1440-final-closed.png",
+      "bytes": 282079,
+      "width": 1440,
+      "height": 900,
+      "sha256": "6191f03a4d832387fc618b92fe8df5537c0750c71597bfc863297a6cafaf7759",
+      "description": "Desktop 1440×900 final closed: sidebar progress checklist."
+    },
+    {
+      "file": "v4.34.0-todo-write-1440-tool-details-open.png",
+      "bytes": 282983,
+      "width": 1440,
+      "height": 900,
+      "sha256": "cb16239209534c65bf0f03e1e2eececc711be65dfbcb6fd5addbce9047171b16",
+      "description": "Desktop 1440×900 four TodoWrite tool cards expanded; first 0/3 card in view."
+    },
+    {
+      "file": "v4.34.0-todo-write-1440-live-inprogress.png",
+      "bytes": 252627,
+      "width": 1440,
+      "height": 900,
+      "sha256": "d02ef88df1b16d49adfa3b000e8246a574e13b9a65f57cd6cc293b12bbd5d5ef",
+      "description": "Desktop real-model live run at 1 of 3: running header and checklist visible."
+    },
+    {
+      "file": "v4.34.0-todo-write-1440-live-final.png",
+      "bytes": 281393,
+      "width": 1440,
+      "height": 900,
+      "sha256": "8ba84e7972ecd418ca46f9d2421ef5caa5f25218f5e9cc4d6e02faae0a1c6434",
+      "description": "Desktop real-model live run final: 3 of 3 and idle."
+    },
+    {
+      "file": "v4.34.0-todo-write-390-compact-closed.png",
+      "bytes": 83167,
+      "width": 390,
+      "height": 844,
+      "sha256": "63b45a96eef22d07c88b52c1741cff99711ea0a49fa385785ecac8dd2fe946be",
+      "description": "Mobile 390×844 collapsed single compact progress control."
+    },
+    {
+      "file": "v4.34.0-todo-write-390-compact-expanded.png",
+      "bytes": 85469,
+      "width": 390,
+      "height": 844,
+      "sha256": "f8b878d9085f403b703497b2135ebbd485bb94253040acb7e2fc2455f203f6d3",
+      "description": "Mobile 390×844 compact checklist keyboard-expanded with all three tasks."
+    }
+  ]
+}

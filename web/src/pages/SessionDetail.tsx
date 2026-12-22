@@ -11,6 +11,7 @@ import SessionAside from '../features/session/SessionAside';
 import SessionDialogs from '../features/session/SessionDialogs';
 import SessionChatToolbar from '../features/session/SessionChatToolbar';
 import { useSessionTerminal } from '../features/session/useSessionTerminal';
+import { TodoCompact } from '../features/session/TodoProgress';
 // xterm and its addons are only downloaded when the operator opens a terminal.
 const TerminalPanel = lazy(() => import('../features/session/TerminalPanel'));
 
@@ -44,10 +45,11 @@ function SessionDetailSession({ id, starterPrompt }: { id: string; starterPrompt
         <section className="session-main card">
 
           <SessionChatToolbar busy={busy} status={session.status} eventCount={c.events.length} hasMore={c.hasMore} />
+          <TodoCompact plan={c.todoPlan} />
           <ChatTimeline session={session} events={c.events} streamEntries={c.streamEntries} toolResults={c.toolResults} busy={busy} cannotSend={cannotSend} sending={c.sending} hasMore={c.hasMore} loadingOlder={c.loadingOlder} typing={c.typing} onLoadOlder={c.loadOlder} onSuggestion={c.submit} scrollRef={c.scrollRef} onScroll={c.onScroll} />
           <ChatComposer session={session} busy={busy} cannotSend={cannotSend} input={c.input} setInput={c.setInput} draftStatus={c.draftStatus} draftRestored={c.draftRestored} sending={c.sending} stopping={c.stopping} actionError={c.actionError} onSend={() => void c.submit()} onStop={() => void c.stopTurn()} pendingImages={c.pendingImages} uploadingImages={c.uploadingImages} onAddImages={c.uploadImages} onRemoveImage={c.removeImage} onRetryImage={c.retryImage} />
         </section>
-        <SessionAside session={session} onReclaim={() => c.setReclaimOpen(true)} reclaiming={c.reclaiming} terminalOpen={terminal.terminalOpen} />
+        <SessionAside session={session} onReclaim={() => c.setReclaimOpen(true)} reclaiming={c.reclaiming} terminalOpen={terminal.terminalOpen} plan={c.todoPlan} />
       </div>
       <SessionDialogs archiveOpen={c.archiveOpen} onCloseArchive={() => c.setArchiveOpen(false)} onConfirmArchive={c.archive} archiving={c.archiving} reclaimOpen={c.reclaimOpen} onCloseReclaim={() => c.setReclaimOpen(false)} onConfirmReclaim={c.reclaimSandbox} reclaiming={c.reclaiming} renameOpen={c.renameOpen} onCloseRename={() => c.setRenameOpen(false)} originalTitle={session.title || ''} renameValue={c.renameValue} setRenameValue={c.setRenameValue} renaming={c.renaming} onRename={c.rename} exportOpen={c.exportOpen} onCloseExport={c.closeExport} exportSession={{ id: session.id, title: session.title || '' }} />
       {terminal.terminalOpen ? <Suspense fallback={<div className="terminal-overlay"><div className="terminal-panel terminal-loading" role="status">正在加载沙箱终端…</div></div>}><TerminalPanel session={session} onClose={terminal.closeTerminal} /></Suspense> : null}

@@ -2,7 +2,8 @@
 
 > 基线 v4.2.0 · 2026-12-20 · 本页约定 YangCloud Cloud API 与 Console BFF 共用的地址、认证、错误、分页和字段规则，供编写客户端前统一核对。相关：[文档中心](../README.md) · [API 门户](./api.md) · [错误参考](./api-errors.md) · [安全模型](./security-model.md) · [API 与运行边界](./api-boundaries.md)。
 
-> **v4.33.0 恢复点只读读取约定（当前）**：`GET /api/console/files/history/:history_id/preview?session_id=…` 返回恢复点元数据与 `content,binary,truncated`；`…/download?session_id=…` 成功是带完整长度/摘要响应头的 `application/octet-stream` 附件而非 JSON。二者都以完整长度与 SHA-256 校验为前提；预览的 UTF-8 截取上限是131072字节、二进制/截断字段如实说明而不倾倒字节，下载总是完整原件。当前工作区认证、租户会话隐藏404与成功头前失败沿用统一约定；没有 Range。
+> **v4.34.0 TodoWrite 通用事件约定（当前）**：本轮没有新增 HTTP 约定或字段。`TodoWrite` 属于每 turn 固定追加的规划工具，不属于 `enabled_tools` 六种执行工具；调用仍是通用 `agent.tool_use`、结果仍是 `agent.tool_result`（经 `tool_use_id` 关联），无新的 SSE 类型或数据库表。工具输入为 `{todos:[{content,status}]}` 的完整替换表，1–20 项、内容 trim 后 1–200 字符、状态 `pending|in_progress|completed` 且至多一项进行中；非法输入用工具级 `is_error:true` 回喂，不使整个 turn 自动失败。UI 只投影最近带成功结果的合法调用，见[任务清单架构](../architecture/todo-planning.md)。
+> **v4.33.0 恢复点只读读取约定（历史）**：`GET /api/console/files/history/:history_id/preview?session_id=…` 返回恢复点元数据与 `content,binary,truncated`；`…/download?session_id=…` 成功是带完整长度/摘要响应头的 `application/octet-stream` 附件而非 JSON。二者都以完整长度与 SHA-256 校验为前提；预览的 UTF-8 截取上限是131072字节、二进制/截断字段如实说明而不倾倒字节，下载总是完整原件。当前工作区认证、租户会话隐藏404与成功头前失败沿用统一约定；没有 Range。
 > **v4.32.0 原始图片附件库约定（历史）**：`GET /api/console/attachments` 使用同源已认证 Console BFF 的 1 起始 `page`（默认1）与 `page_size`（默认12、最大48），返回 `data`、`pagination`、`state`、`q` 与筛选前的工作区 `summary`；`state` 省略为 `all`，也接受 `referenced`/`unreferenced`，其他值400 `invalid_attachment_state`。`q` 最长120字符、trim后对文件名做不区分大小写的字面包含匹配，不解释 `%`/`_`/正则；`references` 只是最多3条会话摘要并明确 `references_truncated`，统计与保护可不受预览条数限制。`DELETE /api/console/attachments/:id` 是唯一新写操作，沿用控制台 Cookie 或同权 API Key、同源写校验和当前工作区归属；不可用 GET 写或删除提示探测外租户。引用/未引用是检查时服务端状态，删除时仍以实际引用为准（409 `attachment_in_use`），不是预留锁或事务清理；未知/外租户404 `attachment_not_found`，无批量/级联删除。原图仍由既有 `/api/v1/cloud/files/:id/content` 返回，不是新的公开 Cloud 附件契约。详见[控制台 API §16](./console-api.md#16-原始图片附件库v4320)。
 > **v4.31.0 文件内容搜索约定（历史）**：`GET /api/console/files/search?session_id=…&q=…&page=1&page_size=10` 是 Console BFF 只读 JSON 端点，不走公开 Cloud API。`page` 是 1 起始页码（默认10条/页、最大30），与 Cloud 的 offset 游标不同；`data` 是命中文件而不是命中行，`total` 是命中文件数，`pagination` 沿用 Console 形态。`q` trim+NFKC 后须1–80个Unicode字符且无NUL，空、超长或类型错误返回400 `invalid_content_query`；`scan`只统计本次有界扫描，未扫描/被截断不等于文件里没有内容。活动终端 409，错误仍用统一JSON信封（发成功头前）。详见[控制台 API `7](./console-api.md#7-会话工作区文件与发布边界)。
 > **v4.30.0 归档路由约定（历史）**：工作区 ZIP 归档仍是 Console BFF 的 `GET /api/console/files/archive?session_id=…`，成功为 `application/zip` 附件流而非 JSON；错误在未发成功头前仍返回统一 JSON 错误信封，发头后的流故障只能断开，不能追加 JSON 或视为完整 ZIP。详见[控制台 API §7](./console-api.md#7-会话工作区文件与发布边界)。
@@ -304,7 +305,7 @@ curl -s -H "Authorization: Bearer $API_KEY" "$BASE/api/console/sessions?page=3&p
 
 YangCloud 接受并保存一些历史/兼容字段，但它们目前没有运行时效果。文档会在每个字段旁标注“仅存储”或“兼容”：
 
-- Agent 的 `mcp_servers` 只保存不接入模型调用；自定义 `tools` 名称或未启用工具不会被执行，只有内置六种工具与按需激活的 `Skill` 工具会实际执行。
+- Agent 的 `mcp_servers` 只保存不接入模型调用；自定义 `tools` 名称或未启用工具不会被执行，只有内置六种执行工具、按需激活的 `Skill` 工具，以及固定追加、只做参数校验与清单回显的规划工具 `TodoWrite` 会实际处理；自定义或未启用的执行工具不会执行。
 - 事件输入里只有 `user.message` 会创建 turn；`system.message`、`user.interrupt` 与 `user.tool_confirmation`、`user.tool_result`、`user.custom_tool_result`、`user.define_outcome` 不会创建 turn，后四种仅作历史回显保存。
 - `busy_mode: "steer"` 可以绕过忙碌时的 `409`，但源码不会把新消息注入正在运行的 turn；它只是被兼容接受，`user.message` 返回现有活跃 turn 的 ID。
 - `environment_variables`、`vault_ids`、部分会话资源引用等字段按原样保存，不在公开文档中宣称已提供对应的秘密注入或第三方集成能力；以 [API 与运行边界](./api-boundaries.md) 为准。

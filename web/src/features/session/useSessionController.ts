@@ -4,6 +4,7 @@ import { cloudApi, errorMessage } from '../../api';
 import { useApp } from '../../store';
 import type { ApiEvent, Session } from '../../types';
 import { EVENT_TYPES, eventsToText, mergeEvents, type EventsPage, type StreamEntry } from './sessionModel';
+import { findTodoPlan } from './todoPlan';
 import { useSessionDraft } from './useSessionDraft';
 
 export type PendingImage = { localId: string; name: string; previewUrl: string; status: 'uploading' | 'ready' | 'error'; fileId?: string; mimeType?: string; width?: number; height?: number; sizeBytes?: number; error?: string; file?: File };
@@ -223,6 +224,7 @@ export function useSessionController(id: string, starterPrompt: string) {
     for (const e of events) if (e.type === 'agent.tool_result' && e.tool_use_id) m[e.tool_use_id] = e;
     return m;
   }, [events]);
+  const todoPlan = useMemo(() => findTodoPlan(events, toolResults), [events, toolResults]);
 
 
   const busy = !!session && (session.status === 'running' || session.status === 'rescheduling');
@@ -382,7 +384,7 @@ export function useSessionController(id: string, starterPrompt: string) {
   };
 
   return {
-    session, events, streams, streamEntries, toolResults, hasConversation, typing,
+    session, events, streams, streamEntries, toolResults, todoPlan, hasConversation, typing,
     loading, loadError, hasMore, loadingOlder, connection,
     input, setInput, draftStatus: draft.status, draftRestored: draft.restored, pendingImages, uploadingImages, uploadImages, removeImage, retryImage, sending, stopping, actionError,
     archiveOpen, setArchiveOpen, archiving, restoring, reclaimOpen, setReclaimOpen, reclaiming, renameOpen, setRenameOpen, renameValue, setRenameValue, renaming,

@@ -1,10 +1,12 @@
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { AlertCircle, ChevronDown, Terminal } from 'lucide-react';
+import { AlertCircle, ChevronDown, ListChecks, Terminal } from 'lucide-react';
 import type { ApiEvent, Session } from '../../types';
 import { AgentGlyph, cx } from '../../components';
 import { formatDateTime } from '../../util';
 import { stopLabel, textOf, toolSummary, userMessageParts } from './sessionModel';
+import { parseTodoList, planStats } from './todoPlan';
+import { TodoChecklist } from './TodoProgress';
 
 type Props = { ev: ApiEvent; session: Session; toolResults: Record<string, ApiEvent> };
 
@@ -50,6 +52,25 @@ export default function ChatEventItem({ ev, session, toolResults }: Props) {
                     const isError = !!(res && res.is_error);
                     const arg = ev.input && typeof ev.input === 'object' ? ev.input : {};
                     const argKeys = Object.keys(arg);
+                    const todoItems = ev.name === 'TodoWrite' ? parseTodoList(ev.input) : null;
+                    if (todoItems && !isError) {
+                      const plan = planStats(todoItems);
+                      return (
+                        <details className="tool-card todo-tool-card" key={ev.id}>
+                          <summary className="tool-summary">
+                            <span className="tool-ic"><ListChecks size={15} aria-hidden="true" /></span>
+                            <span className="tool-name">TodoWrite</span>
+                            <code className="tool-cmd">{plan.done}/{plan.total} 已完成{plan.active ? ' · 1 项进行中' : ''}</code>
+                            <span className={cx('tool-state', !res ? 'running' : 'ok')}>{!res ? '保存中…' : '已更新'}</span>
+                            <ChevronDown size={15} className="tool-chevron" aria-hidden="true" />
+                          </summary>
+                          <div className="tool-body todo-tool-body">
+                            <div className="todo-tool-label">本次提交的完整任务清单</div>
+                            <TodoChecklist items={todoItems} className="todo-checklist-inline" scrollable={false} label="本次更新的任务清单" />
+                          </div>
+                        </details>
+                      );
+                    }
                     return (
                       <details className={cx('tool-card', isError && 'tool-error')} key={ev.id} open={isError || undefined}>
                         <summary className="tool-summary">

@@ -1,9 +1,23 @@
 
-# 验收报告：v4.33.0 恢复点只读预览与完整旧版下载 + v4.32.0 及更早历史记录
+# 验收报告：v4.34.0 TodoWrite 规划与可见任务清单 + v4.33.0 及更早历史记录
 
-> 最新事实：2026-12-22（Asia/Shanghai）· YangCloud **v4.33.0** · [文档中心](../README.md) · [ADR-0057](../decisions/0057-recovery-point-preview.md) · [恢复点预览架构](../architecture/recovery-preview.md) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.33.0 恢复点的只读预览与校验后完整旧版下载；v4.32.0 及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
+> 最新事实：2026-12-22（Asia/Shanghai）· YangCloud **v4.34.0** · [文档中心](../README.md) · [ADR-0058](../decisions/0058-todo-planning.md) · [TodoWrite 架构](../architecture/todo-planning.md) · [证据 JSON](../evidence/v4.34.0-todo-write-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.34.0 TodoWrite 规划工具与可见任务清单；v4.33.0 的恢复点预览/下载、v4.32.0 及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.33.0 恢复点只读预览与完整旧版下载（当前）
+## 0. v4.34.0 TodoWrite 规划工具与可见任务清单（当前）
+
+长任务里，模型只在末条消息汇报会让用户看不到它准备如何推进、是否真的在前进。v4.34.0 给每个 turn 固定提供 `TodoWrite`：模型用一次工具调用提交**完整**任务清单，后续调用整表替换，以 `pending` → `in_progress` → `completed` 报告计划。会话页读取已有的 `agent.tool_use` 与成功 `agent.tool_result`，把最新有效清单投影成右侧任务进度与可展开的工具卡；不要求特殊模型标记，不新增计划表或调度器。契约和边界见 [ADR-0058](../decisions/0058-todo-planning.md) 与[任务清单架构](../architecture/todo-planning.md)。
+
+**模型可见的固定契约。** Runtime 的系统提示始终含“任务清单”章节，指示多步工作使用完整替换、至多一项进行中、只为真实完成打勾。`TodoWrite` 与六种可选的执行工具（及可选 Skill）分开，不能被 Agent 的工具开关关掉，也不在配置中冒充第七个可勾选执行工具。参数 `todos` 必须有 1–20 项，每项 `content` trim 后非空且至多 200 字符、`status` 为三态之一，同一时刻至多一项 `in_progress`。合法调用返回下一轮可读的文字清单并显示 `x/y 已完成`；缺字段、超限、非法状态或两项同时进行中返回 `isError: true` 与可操作错误，不静默修正或推进计划。Runtime 只校验和回应本次输入，不持久化清单、不调度，也不会自动把待办变完成。
+
+**宿主与前端投影。** [Runner](../../server/src/runner.ts) 在每次模型请求追加固定 `PLAN_TOOL_DEFINITION`，持久化仍用原有 event 类型与次序，没有新 HTTP 字段、数据库表、迁移、ENV、后台任务或计费规则。[纯函数解析器](../../web/src/features/session/todoPlan.ts) 采用同一套验证；从后往前找最近的一次有效 TodoWrite 输入及成功配对结果，失败调用不会覆盖之前的有效计划。会话侧栏 [TodoProgress](../../web/src/features/session/TodoProgress.tsx) 显示“任务清单”、完成数/百分比、`progressbar`（min/max/now 与可读文字）、三态图标和**可见文字**（待办/进行中/已完成），长列表在区域内滚动并可聚焦；Tool 卡摘要显示本次提交完成数，展开看本次完整清单。≤920px 只在时间线顶端保留一个 `<details>` 紧凑区，可点击或用键盘 Enter 展开查看同一份计划，不使用颜色或位置作为唯一状态线索。
+
+**真实模型验收。** 生产 v4.34.0 上两个隔离的自建 QA 会话均用真实 OpenCode Go DeepSeek-V4.1-Flash、实际 Docker Runtime、真实网页发送：`sess_d1b8de5b217a65dba9946e8e` 写出并读回 `todo-demo.md`（52 字节），56 个事件、12 次模型请求、用时 22 秒活跃、.47 credits；`sess_752c916e3da070ee84f4b506` 写出 `live-plan.txt`（17 字节；`alpha\nbeta\ngamma\n`），43 个事件、6 次模型请求、用时 17 秒活跃、.42 credits。两者均为 `idle`、`stop_reason.type=end_turn`，各 4 次 TodoWrite 均成功，输入/输出 token 分别 28,647/1,279 与 13,702/1,225。第二次从网页真实点击发送，实时 DOM 在运行中依次观察到 **0/3 → 1/3 → 2/3 → 3/3**，随后才变 idle；已保存文件和 Console read 的原始 SHA-256 对应，不是只检查最后一张截图。
+
+**界面与可访问性验收。** [证据 JSON](../evidence/v4.34.0-todo-write-live.json) 汇总四宽度（1440×900、390×844、768×900、920×900）八状态的 Chrome159.0.8154.110 `derived_checks.count=42`、`passed=42`。桌面四张工具卡摘要 0/3→1/3→2/3→3/3，展开可见完整清单；运行中截图 1/3、33% 与最终 3/3 来自真实模型阶段。390 首次实测暴露同一任务卡仍在侧栏、导致两个进度条与重复清单，复合规则 `.session-aside .todo-card{display:none}` 修复后复测只有一个可见 `progressbar`，折叠/真实 Enter 展开完整，无外层溢出与文字裁切；另测 768、920 边界。每态 axe `violations=[]`，但每态仍有一条 `color-contrast` incomplete，**不当成通过、WCAG 认证或自动化全量视觉结论**。六张人工审阅后的 PNG 见[证据图册](./evidence-gallery.md)。
+
+**自动门槛与边界。** 新增 [tests/todo-plan.test.ts](../../tests/todo-plan.test.ts) 4 项解析/契约/回落测试；[tests/runtime.test.ts](../../tests/runtime.test.ts) 增加一项真实 Docker 的 4 次计划调用，验证错误清单被回喂、早先成功计划仍可用、末条回答与事件。Runtime 集成 16 项通过，最终 `pnpm verify` exit 0：严格 TypeScript、**279 项通过、164 模块/164 节点/0 环/0 违规、Vite 1929 modules**。这是可复现的规划展示，不是强制执行：模型可能不调用、写错进度或保留旧计划，只按成功持久调用显示；无逐项手动编辑、跨会话汇总、计划搜索/恢复、推送提醒或自动执行，也不保证所有模型都会利用它（本轮只验收代表 Flash 模型与桌面 Chrome）。
+
+## 0. v4.33.0 恢复点只读预览与完整旧版下载（历史）
 
 v4.27.0 的恢复点可以创建新副本，v4.28.0 可以清理，但在此之前要读旧版内容只能先改变实时工作区。v4.33.0 在 Files「恢复点」每行加入「预览」「下载」：让使用者先只读检查一份经完整校验的旧快照，再决定创建副本或清理。实现见 [workspace-file-history.ts](../../server/src/workspace-file-history.ts)、[files.ts 路由](../../server/src/routes/console/files.ts)、[Files.tsx](../../web/src/pages/Files.tsx)、[api.ts](../../web/src/api.ts) 与 [styles.css](../../web/src/styles.css)。它不是差异合并、完整备份、断点续传或新版本库。
 

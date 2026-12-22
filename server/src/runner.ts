@@ -35,6 +35,13 @@ export const SKILL_TOOL_DEFINITION: ToolDefinition = {
   parameters: { type: 'object', properties: { name: { type: 'string', description: '可用技能列表中显示的 frontmatter name（小写字母、数字、连字符或下划线）' } }, required: ['name'] },
 };
 
+// Planning is a meta tool available to every Agent, independent of its file/command tool preferences.
+export const PLAN_TOOL_DEFINITION: ToolDefinition = {
+  name: 'TodoWrite',
+  description: '创建或整体替换当前会话的任务清单，用于规划多步骤工作并让用户看到进度。传入完整 todos 数组；每项含 content 与 status（pending、in_progress、completed），任意时刻最多一项 in_progress。简单的一次性请求不需要调用。清单不会强制执行步骤，结束时请如实说明完成情况。',
+  parameters: { type: 'object', properties: { todos: { type: 'array', description: '完整的任务清单（整体替换上次内容）', items: { type: 'object', properties: { content: { type: 'string', description: '具体、简短的任务描述（最多 200 字符）' }, status: { type: 'string', enum: ['pending', 'in_progress', 'completed'], description: '任务当前状态' } }, required: ['content', 'status'] } } }, required: ['todos'] },
+};
+
 export function enabledToolNames(agent: any): string[] {
   const defs: any[] = parseJson<any[]>(agent?.tools, []);
   let names: string[] = [];
@@ -287,7 +294,7 @@ async function runTurn(turn: any): Promise<void> {
   const agent = parseJson(session.agent_snapshot, null) || get<any>('SELECT * FROM agents WHERE id = ? AND workspace_id = ?', session.agent_id, session.workspace_id) || {};
   const info = getModelInfo(session.model || agent.model || '');
   const boundSkills = boundSkillsFromSnapshot(session.workspace_id, agent);
-  const defs: ToolDefinition[] = TOOL_DEFINITIONS.filter(d => enabledToolNames(agent).includes(d.name));
+  const defs: ToolDefinition[] = [...TOOL_DEFINITIONS.filter(d => enabledToolNames(agent).includes(d.name)), PLAN_TOOL_DEFINITION];
   if (boundSkills.length) defs.push(SKILL_TOOL_DEFINITION);
   const envRow = get<any>('SELECT timeout_s, network FROM environments WHERE id = ? AND workspace_id = ?', session.environment_id, session.workspace_id);
   const timeoutMs = Math.max(20000, Math.min(300000, Number(envRow?.timeout_s || 120) * 1000));
@@ -375,7 +382,7 @@ async function runTurn(turn: any): Promise<void> {
             const callId = String(ev.call_id);
             pendingTools.set(callId, { eventId: toolEvent.event.id, name });
             // Only the allowlisted tool label and timing are observed; arguments and results are never exported.
-            const tool = [...CORE_TOOLS, 'Skill'].includes(name) ? name : '其他工具';
+            const tool = [...CORE_TOOLS, 'Skill', 'TodoWrite'].includes(name) ? name : '其他工具';
             const handle = beginArchitectureCall({ workspaceId: session.workspace_id, sessionId: session.id, turnId: turn.id, category: 'tool', source: 'runtime', target: 'tools', operation: '执行工具：' + tool, meta: { tool } });
             if (handle.id) archTools.set(callId, { handle, tool });
           } else if (kind === 'tool_result') {

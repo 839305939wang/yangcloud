@@ -3384,3 +3384,54 @@ body.modal-open { overflow: hidden; }
   .file-history-preview-note, .file-history-preview-footnote { font-size: 10.5px; }
   .file-history-preview-message .btn { flex: 1 1 100%; margin-left: 0; min-height: 44px; justify-content: center; }
 }
+
+/* — Session task plan (TodoWrite) — */
+.todo-card { background: linear-gradient(155deg, #fcfdf8 0%, #f7faf1 100%); border-color: #dce6d8; }
+.todo-heading .todo-heading-count { margin-left: auto; min-width: 30px; padding: 1px 7px; border-radius: 999px; background: #e9f1e5; color: #2c5940; font-size: 10px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+.todo-progress-copy { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 7px; font-size: 11px; color: #3d5142; }
+.todo-progress-copy strong { font-size: 17px; line-height: 1.2; font-weight: 680; color: #1f3a2a; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.todo-progress-copy strong span { font-size: 10.5px; font-weight: 550; color: #536458; letter-spacing: 0; }
+.todo-progress-copy > span { color: #3a5e47; font-size: 10.5px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.todo-track { height: 6px; overflow: hidden; border-radius: 99px; background: #e5ece0; box-shadow: inset 0 0 0 1px rgba(47,85,59,.05); }
+.todo-track > span { display: block; height: 100%; min-width: 0; border-radius: inherit; background: linear-gradient(90deg, #4e8d6b 0%, #2d6c4e 100%); transition: width .22s ease; }
+.todo-checklist { display: flex; flex-direction: column; gap: 5px; margin: 11px 0 0; padding: 0 3px 0 0; list-style: none; max-height: 248px; overflow-y: auto; overscroll-behavior: contain; }
+.todo-checklist:focus-visible { outline: 2px solid #2d6c4e; outline-offset: 2px; border-radius: 4px; }
+.todo-item { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 5px; align-items: start; font-size: 11.4px; line-height: 1.55; color: #29382d; }
+.todo-mark { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-top: 0; border-radius: 6px; background: #edf1e9; color: #5b6c5d; }
+.todo-content { min-width: 0; overflow-wrap: anywhere; text-wrap: pretty; }
+.todo-status-label { margin-top: 1px; white-space: nowrap; color: #566658; font-size: 9.3px; line-height: 1.55; font-weight: 550; }
+.todo-item.is-completed .todo-mark { color: #2c6548; background: #e0efe3; }
+.todo-item.is-completed .todo-content { color: #5b675c; text-decoration: line-through; text-decoration-thickness: 1px; text-decoration-color: #8ca08f; }
+.todo-item.is-in_progress .todo-mark { color: #1f5c3c; background: #dcecd8; }
+.todo-item.is-in_progress .todo-content { color: #173e2a; font-weight: 620; }
+.todo-item.is-in_progress .todo-status-label { color: #21583a; font-weight: 680; }
+.todo-note { margin: 11px 0 0; padding-top: 8px; border-top: 1px solid #e2e9dc; color: #556358; font-size: 10.2px; line-height: 1.65; }
+.todo-tool-card .tool-summary { min-height: 40px; }
+.todo-tool-card .tool-cmd { font-family: var(--font); font-size: 10.5px; }
+.todo-tool-body { padding: 10px 12px 12px; }
+.todo-tool-label { color: #465248; font-size: 10px; font-weight: 620; line-height: 1.55; }
+.todo-checklist-inline { gap: 7px; margin-top: 8px; max-height: 270px; font-size: 11.4px; }
+.todo-compact { display: none; }
+@media (max-width: 920px) {
+  .todo-compact { display: block; flex: 0 0 auto; border-bottom: 1px solid #dfe7da; background: #f8faf3; }
+  /* The compact disclosure replaces the sidebar card; keep only one live progressbar. */
+  .session-aside .todo-card { display: none; }
+  .todo-compact > summary { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 9px; min-height: 44px; padding: 9px 15px; list-style: none; cursor: pointer; user-select: none; color: #223f2e; font-size: 11.5px; }
+  .todo-compact > summary::-webkit-details-marker { display: none; }
+  .todo-compact > summary:hover { background: #f0f5e9; }
+  .todo-compact > summary:focus-visible { outline: 2px solid #2d6c4e; outline-offset: -3px; }
+  .todo-compact-title { display: inline-flex; align-items: center; gap: 6px; font-weight: 650; }
+  .todo-compact-count { color: #355d45; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .todo-compact-open { margin-left: auto; display: inline-flex; align-items: center; gap: 2px; color: #345943; font-size: 10.5px; }
+  .todo-compact-open svg { transition: transform .15s ease; }
+  .todo-compact[open] .todo-compact-open svg { transform: rotate(180deg); }
+  .todo-compact-body { padding: 10px 14px 12px; border-top: 1px solid #e2e9dc; max-height: 280px; overflow-y: auto; }
+  .todo-compact-body .todo-checklist { max-height: none; overflow: visible; margin-top: 9px; font-size: 12px; }
+}
+@media (max-width: 600px) {
+  .todo-compact > summary { padding: 8px 12px; }
+  .todo-compact-body { padding: 9px 12px 11px; }
+  .todo-compact-open { font-size: 10px; }
+  .todo-tool-card .tool-cmd { font-size: 9.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .todo-track > span, .todo-compact-open svg { transition: none; } }

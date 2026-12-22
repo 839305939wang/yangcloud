@@ -5,10 +5,12 @@ import { useApp } from '../../store';
 import { credits, duration, formatDateTime, tokens } from '../../util';
 import { stopLabel } from './sessionModel';
 import { Button } from '../../components';
+import { TodoProgress } from './TodoProgress';
+import type { TodoPlan } from './todoPlan';
 
-type Props = { session: Session; onReclaim: () => void; reclaiming: boolean; terminalOpen?: boolean };
+type Props = { session: Session; onReclaim: () => void; reclaiming: boolean; terminalOpen?: boolean; plan: TodoPlan | null };
 
-export default function SessionAside({ session, onReclaim, reclaiming, terminalOpen = false }: Props) {
+export default function SessionAside({ session, onReclaim, reclaiming, terminalOpen = false, plan }: Props) {
   const { boot } = useApp();
   const status = session.status;
   const archived = !!session.archived_at;
@@ -35,6 +37,7 @@ export default function SessionAside({ session, onReclaim, reclaiming, terminalO
     : '尚未占用沙箱容器。首次发送消息或打开终端时按需创建。';
   return (
         <aside className="session-aside" aria-label="会话用量与信息">
+          <TodoProgress plan={plan} />
           <section className="aside-card">
             <div className="aside-card-title"><Coins size={15} /> 用量</div>
             <div className="credit-hero"><span>累计 Credits</span><b>{credits(Number(usage.total_credits || 0))}</b></div>

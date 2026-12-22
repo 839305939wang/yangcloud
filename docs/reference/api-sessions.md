@@ -4,7 +4,8 @@
 
 Session 是对话与执行的历史容器：它绑定一枚冻结的 Agent 快照、一个 Environment、可选的记忆库和预算。用户消息不是直接打到 Session 上的孤立接口，而是以事件写入（`POST /sessions/:id/events`），由后台 Runner 在每会话 Docker 沙箱中执行成 turn。本页只描述 Session 资源本身；事件的输入、历史分页、SSE 与运行时错误细节见 [事件与流式](./api-events-and-streaming.md)。实现见 `server/src/routes/cloud/sessions.ts`、`server/src/services/session-service.ts`、`server/src/serialize.ts` 与 `server/src/runner.ts`。
 
-**v4.42.0 增量（当前）**：无新增路由或 Session 公开字段。既有创建/更新接受可选 `budget`：`null` 无上限，或 `{type:"limit", max_credit_cost}` 设置上限；本轮允许在空闲会话调整或移除上限，复用原更新接口。服务端统一用 `validBudgetLimit` 校验创建与更新：`max_credit_cost` 必须为有限正数或可转为有限正数的非空字符串；布尔、对象、数组、空白、`NaN`、`Infinity`、零或负数返回 400 `invalid_request_error` / `invalid_budget_limit`，不部分写入。预算仍是调用前软检查，单次成功调用可略超；更新/移除不退已发生费用，不改历史，也不改 Agent。控制台忙碌/发送/终端/归档时禁用编辑是界面规则，API 本轮没有新增逐回合忙碌锁；既有终端占用 409、租户/认证与同步更新语义如旧。用量字段及账本口径不变。见[预算调整架构](../architecture/session-budget-editing.md)与 [ADR-0066](../decisions/0066-editable-session-budget.md)。
+**v4.43.0 增量（当前）**：无新路由、必需请求字段或错误码。普通持久事件经公开历史列表、游标补发与分页返回时顶层可带 `processed_at`：优先保留 payload 自带值，否则取既有数据行 `created_at`；不新增数据库列，也不公开 `created_at` 或 `seq`。浏览器由既有 `status_running → status_idle` 与中间 `span.model_request_end` 计算每轮用时、调用次数与已记录模型 credits；不改 Session、usage、账本或预算，见[每轮指标架构](../architecture/turn-metrics.md)与 [ADR-0067](../decisions/0067-turn-metrics.md)。
+**v4.42.0 增量（历史）**：无新增路由或 Session 公开字段。既有创建/更新接受可选 `budget`：`null` 无上限，或 `{type:"limit", max_credit_cost}` 设置上限；本轮允许在空闲会话调整或移除上限，复用原更新接口。服务端统一用 `validBudgetLimit` 校验创建与更新：`max_credit_cost` 必须为有限正数或可转为有限正数的非空字符串；布尔、对象、数组、空白、`NaN`、`Infinity`、零或负数返回 400 `invalid_request_error` / `invalid_budget_limit`，不部分写入。预算仍是调用前软检查，单次成功调用可略超；更新/移除不退已发生费用，不改历史，也不改 Agent。控制台忙碌/发送/终端/归档时禁用编辑是界面规则，API 本轮没有新增逐回合忙碌锁；既有终端占用 409、租户/认证与同步更新语义如旧。用量字段及账本口径不变。见[预算调整架构](../architecture/session-budget-editing.md)与 [ADR-0066](../decisions/0066-editable-session-budget.md)。
 **v4.41.0 增量（历史）**：Sessions API 无新增字段、路由、错误码或服务端流程。可读助手 `agent.message` 的原文及代码围栏由浏览器本地复制，不调用服务端、不改写消息、不计用量；继续使用既有事件取得相同的完整文本即可。见[复制架构](../architecture/answer-code-copy.md)与 [ADR-0065](../decisions/0065-precise-answer-copy.md)。
 **v4.40.0 增量（历史）**：Sessions API 没有新增字段、端点或状态；可读的 max_turns／max_tokens 收尾后的继续入口是控制台对既有持久事件、结束原因与已读内容的纯投影。点击才通过既有发送接口追加普通 user_message；不自动续跑，不改变服务端重试、预算或错误码。API 调用方忽略该浏览器提示即可，集成契约未变，见[继续机制架构](../architecture/continuation-offer.md)与 [ADR-0064](../decisions/0064-continuation-offer.md)。
 
@@ -390,7 +391,7 @@ curl -s -X POST -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/sessions
 | `tool_credits` | 工具分项费用对象 | 目前恒为 `{}`；保留该键 |
 | `total_credits` | 总费用快照 | 每次模型记账时更新为 `model_credits + sandbox_runtime_credits`（当前即模型累计）；**读取时以该字段为准**，不要自行相加 span 事件里的分项或猜测其它费用 |
 
-其它用量字段：`input_tokens`、`output_tokens` 只累加模型返回的输入/输出 token（系统内部还会把缓存输入、推理 token 等写入 `usage_ledger`，但不在 Session 对象上单列）。每次模型调用后，Runner 在终态 faseemits `session.usage` 事件（仅当 `model_credits > 0` 时）供流式客户端观察；v4.37 起 `span.model_request_end` 的成功为本次 credits、失败为 `is_error:true`；带 usage 的正文校验失败记实际 credits，其它失败为 0。`input_tokens`/`output_tokens` 也包含已计费失败尝试的用量。`usage` 的最终准确值以 `GET /sessions/:id` 的字段为准，SSE 断线或漏收事件后应重新拉取。
+其它用量字段：`input_tokens`、`output_tokens` 只累加模型返回的输入/输出 token（系统内部还会把缓存输入、推理 token 等写入 `usage_ledger`，但不在 Session 对象上单列）。每次模型调用后，Runner 在终态发出 `session.usage` 事件（仅当 `model_credits > 0` 时）供流式客户端观察；v4.37 起 `span.model_request_end` 的成功为本次 credits、失败为 `is_error:true`；带 usage 的正文校验失败记实际 credits，其它失败为 0。`input_tokens`/`output_tokens` 也包含已计费失败尝试的用量。`usage` 的最终准确值以 `GET /sessions/:id` 的字段为准，SSE 断线或漏收事件后应重新拉取。
 
 目前没有真实支付、发票或在线结算接口；`usage_ledger` 保留原始请求级用量用于核对，但由于取整与估算，不能承诺与账单逐分一致。
 
@@ -398,7 +399,7 @@ curl -s -X POST -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/sessions
 
 - `created_at`、`updated_at`、`last_message_at` 为 ISO 字符串；`last_message_at` 在 turn 出队/入队及 finalize 时更新，尚未运行过时为 `null`。
 - `stats.active_seconds` 在每次 turn 终态时增加 `Math.round((now − turn.started_at)/1000)`，含重试等待与工具运行墙钟；读取时再 `Math.round`。它不是 token 计费时长，也不包含排队等 Runner 准入的时间（turn `started_at` 在认领时设置）。
-- `stats.duration_seconds` 每次序列化按当前时间减 `created_at` 计算，永远随时间增长；它不是本次或累计运行时间。需要运行耗时时用 `active_seconds`。
+- `stats.duration_seconds` 每次序列化按当前时间减 `created_at` 计算，永远随时间增长；它不是本次或累计运行时间。`active_seconds` 是累计运行估值；v4.43 的每轮页脚则在前端按每回合 running/idle 边界与记录事件计算单轮实际经过时间，不写回这两个字段。
 
 ## 7. 控制台终端、Runner 与排队
 

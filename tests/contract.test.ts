@@ -543,9 +543,10 @@ test('event send/list validation and filters', async () => {
   expectStatus(r, 200, 'post system event 2'); eventTwo = r.body.data[0];
 
   r = await req('/api/v1/cloud/sessions/' + sessionB.id + '/events?limit=100&order=asc'); expectStatus(r, 200, 'list events asc');
-  eq(r.body.data.length, 2, 'two events persisted'); eq(r.body.data[0].id, eventOne.id, 'ascending first event'); eq(r.body.data[1].id, eventTwo.id, 'ascending last event');
+  eq(r.body.data.length, 2, 'two events persisted'); eq(r.body.data[0].id, eventOne.id, 'ascending first event'); eq(r.body.data[1].id, eventTwo.id, 'ascending last event'); expect(typeof eventOne.processed_at === 'string' && !Number.isNaN(Date.parse(eventOne.processed_at)), 'append response has timestamp'); eq(r.body.data[0].processed_at, eventOne.processed_at, 'history keeps exact eventOne timestamp'); eq(r.body.data[1].processed_at, eventTwo.processed_at, 'history keeps exact eventTwo timestamp');
   r = await req('/api/v1/cloud/sessions/' + sessionB.id + '/events?types=system.message&limit=1'); expectStatus(r, 200, 'list events filtered');
   eq(r.body.data.length, 1, 'filter limit'); eq(r.body.has_more, true, 'has_more true'); expect(typeof r.body.next_page === 'string' && r.body.next_page.length > 0, 'next_page cursor');
+  r = await req('/api/v1/cloud/sessions/' + sessionB.id + '/events?page=1&limit=1'); expectStatus(r, 200, 'list events page'); eq(r.body.data[0].id, eventTwo.id, 'page is a zero-based row offset'); eq(r.body.data[0].processed_at, eventTwo.processed_at, 'paginated history keeps timestamp'); eq(r.body.data.length, 1, 'page limit is one');
   r = await req('/api/v1/cloud/sessions/' + sessionB.id + '/events?limit=0'); expectError(r, 400, 'invalid_request_error', 'bad limit');
 
   r = await req('/api/v1/cloud/sessions/' + sessionB.id + '/events', { method: 'POST', body: { events: [] } }); expectError(r, 400, 'invalid_request_error', 'empty event batch');
@@ -597,6 +598,7 @@ test('SSE: no-history default, Last-Event-ID backfill, live push', async () => {
   sse = await startSse(streamPath, { 'Last-Event-ID': eventOne.id });
   eq(await sse.waitFor(t => t.includes(': connected'), 2000), true, 'backfill connected');
   expect(sse.text.includes(eventTwo.id), 'Last-Event-ID resumes after the given event');
+  expect(sse.text.includes('"processed_at":"' + eventTwo.processed_at + '"'), 'Last-Event-ID backfill keeps the original processing timestamp');
   expect(!sse.text.includes(eventOne.id), 'Last-Event-ID must not replay the given event itself');
   sse.close();
 

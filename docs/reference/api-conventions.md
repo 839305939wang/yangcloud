@@ -293,7 +293,7 @@ curl -s -H "Authorization: Bearer $API_KEY" "$BASE/api/console/sessions?page=3&p
 | 更新会话时 `budget: null` | 清除预算；未提供 `budget` 则保持原值 |
 | 更新会话时未提供 `title` | 保持原名；提供 `title` 的任何字符串会被裁剪到 200 字符 |
 | 更新会话时 `metadata` 出现 | 直接按 JSON 持久化，不做类型校验；`null` 也会被存成 JSON 字符串 `null` |
-| 创建事件时 `processed_at` | 由服务端写入；`user.message` 的 payload 本身带 `processed_at`；其它事件读取历史时通常看不到 `processed_at`（见事件页） |
+| 创建事件时 `processed_at` | 由服务端写入；`user.message` 的 payload 本身带 `processed_at`；v4.43 起其它普通事件公开读取也以 payload 值或该行已有 `created_at` 给顶层可选 `processed_at`，原始缺值不伪造（见事件页） |
 | 可选错误 `code` | 不存在时不出现该键，不输出 `"code": null` |
 | 分页 `next_page` | 无下一页时为 `null`（事件列表的偏移分支也是 `null`） |
 

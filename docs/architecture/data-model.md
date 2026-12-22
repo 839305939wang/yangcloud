@@ -77,7 +77,7 @@ API 的 AuthStatus、members、invitations 等是这些表的受认证投影，�
 
 ### 4.3 events（append-only 过程事实）
 
-- 列：seq INTEGER PRIMARY KEY AUTOINCREMENT、id UNIQUE（evt_ 前缀）、workspace_id、session_id、turn_id、type、payload（JSON）、created_at。还有对外返回的 processed_at 由序列化形成（实时 SSE 与 DB list 的差异在 API 文档解释）。v2.8 图片多模态不改 events 的形状：最终 `user.message.content` 的图片块为 `{type:"image",source:{type:"file",file_id},media_type,filename,width,height,size_bytes}` 引用；base64 原文只在请求进入时解码并保存为附件，不写进 events。
+- 列：seq INTEGER PRIMARY KEY AUTOINCREMENT、id UNIQUE（evt_ 前缀）、workspace_id、session_id、turn_id、type、payload（JSON）、created_at。对外返回的可选 `processed_at` 由映射形成：v4.43 起普通事件的实时 SSE 与历史读取都保留 payload 自带值，否则取既有 `created_at`，不新增列（详见 API 文档）。v2.8 图片多模态不改 events 的形状：最终 `user.message.content` 的图片块为 `{type:"image",source:{type:"file",file_id},media_type,filename,width,height,size_bytes}` 引用；base64 原文只在请求进入时解码并保存为附件，不写进 events。
 - 外键式归属：session_id 配 workspace 查询，越租户读不到。seq 提供会话内顺序/游标；id 用于去重、Last-Event-ID 与 SSE 帧 id。**事件不因删除 Session 被清空**，是审计与 UI 恢复的基础。
 - payload 按 type 定义：user.message/agent.message 的 content 块；agent.tool_use 的 name/input/evaluated_permission；agent.tool_result 的 tool_use_id（对应 tool_use 的 event.id）、content、is_error；session.usage 快照；session.error 的 error/retry_status 等。状态和 span 约定见[运行时流程](./runtime-flows.md)与[API 参考](../reference/api.md)。
 - chat_messages 是 runner 为上下文维护的对话消息，source_event_id UNIQUE 防同一用户事件重复入库；它与 events 分工不同，不要混作一份数据。v2.8 增加 `content_parts TEXT` 存规范化的多模态内容块（与文本 `content` 并存）；`loadChat` 每请求从最新向旧按 60 图/32 MiB 展开可放入的 data URL，更早的用文字占位，不回写删除持久引用。

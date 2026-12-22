@@ -1,13 +1,29 @@
 
-# 验收报告：v4.42.0 会话预算可调整 + 更早历史记录
+# 验收报告：v4.43.0 每轮结束指标与历史事件时间 + 更早历史记录
 
-> **最新事实：2026-12-22（Asia/Shanghai）· YangCloud v4.42.0** · [文档中心](../README.md) · [ADR-0066](../decisions/0066-editable-session-budget.md) · [会话预算调整架构](../architecture/session-budget-editing.md) · [脱敏实测 JSON](../evidence/v4.42.0-budget-edit-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.42.0 会话预算可调整：空闲会话的用量卡可设置、修订或移除软上限，如实显示已花费和超上限比例，并解释单次调用仍可略超、不退款。v4.41.0 及更早记录作为历史保留，最新现状以本顶部与文档中心为准。
+> **最新事实：2026-12-22（Asia/Shanghai）· YangCloud v4.43.0** · [文档中心](../README.md) · [ADR-0067](../decisions/0067-turn-metrics.md) · [每轮指标架构](../architecture/turn-metrics.md) · [脱敏实测 JSON](../evidence/v4.43.0-turn-metrics-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.43.0：每个回合结束后可见实际用时、已记录的模型调用次数与已记录的模型费用；历史事件读取补齐已持久化的处理时间，刷新后仍能重建。v4.42.0 及更早记录作为历史保留，最新现状以本顶部与文档中心为准。
 
 > 历史事实（v4.39.0）：2026-12-22（Asia/Shanghai）· YangCloud v4.39.0 · [文档中心](../README.md) · [ADR-0063](../decisions/0063-per-session-response-mode.md) · [每会话答复方式架构](../architecture/per-session-response-mode.md) · [脱敏实测 JSON](../evidence/v4.39.0-session-response-mode-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.39.0 的每会话答复方式：默认继承 Agent 的答复姿态，空闲时可在同一会话显式切换接下来的执行／咨询。v4.38.0 及更早记录作为历史保留，最新现状以本顶部与文档中心为准。
 
 > 历史事实（v4.35.0）：2026-12-22（Asia/Shanghai）· YangCloud **v4.35.0** · [文档中心](../README.md) · [ADR-0059](../decisions/0059-bounded-closing-answer.md) · [收尾架构](../architecture/bounded-closing-answer.md) · [证据 JSON](../evidence/v4.35.0-bounded-closing-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.35.0 步数上限前无工具收尾；v4.34.0 TodoWrite 及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.42.0 会话预算可调整：改上限或移除不再需要换会话（当前）
+## 0. v4.43.0 每轮结束指标：从只有会话累计账，到看见这一轮实际花了什么（当前）
+
+**来自真实使用的摩擦。** 会话侧栏只有全段累计 Credits，每轮停止条只写停止原因。用户回看长对话时无法分辨：刚才是一句短咨询，还是含多次模型调用和工具的长任务；一次重试又占了多少。对用户而言「这一轮等了 11.1 秒、调用两次、模型费用 .04」比只有会话总和更能解释体验。只在浏览器内存里统计无法在刷新后重建。
+
+**每轮投影而不是新账本。** `turnMetricsByEvent(events)` 从首次 `session.status_running` 到配对的 `session.status_idle` 计算自然经过时间；重调度产生新的 running 不重置起点。期间每个 `span.model_request_end` 计一次模型调用，并把其 `model_usage.credits` 的有限正数计入本轮模型费用。idle 后清零，孤立 span、历史缺一端、畸形时间不生成伪造页脚。它基于已加载的 canonical 事件，只绑定该 idle ID；不改事件正文、模型、Runtime、账本、预算或计费，不增加表、路由、ENV、依赖或后台任务。
+
+**页脚的含义与限制。** 空闲分隔条下新增 `role=note` 的三项说明（含整句可访问名称）：`本轮用时 X · N 次模型调用 · 模型费用 Y credits`。时间是整轮墙上经过（包含排队、模型、工具和重试），不是 provider 延迟分位或排他 CPU；调用数是已记录的结束事件（可含失败尝试），零记录的失败不会虚增费用；模型费用是已结算的**模型**费用，不含工具/沙箱估算或未结算部分，两位小数显示便于阅读，权威累计仍看 `usage.total_credits`。不因预算、错误、取消而伪装成成功，也不把工具或沙箱费用混进来。
+
+**真实刷新发现并修复的契约缺口。** 初版页脚只依赖实时 SSE 时间，真实浏览器刷新后历史事件没有顶层 `processed_at`，页脚消失。`publicEventFromRow` 现统一：保留 payload 原有时间，否则使用数据行一直保存的 `created_at`；历史列表、分页与 Last-Event-ID 回退都经过它。写入接口原本已有时间。新可选字段向后兼容，无数据库迁移、不改旧消息。契约测试此前假定唯一历史 running 没有时间，已按事实更新并新增列表/分页/游标时间断言；一次分页测试的期望错误是测试把零基偏移当一基，已修正为断言行 `eventTwo`，没有为了迁就错误改产品。
+
+**自动与真实验收。** `tests/turn-metrics.test.ts` 新增 **6 项**纯逻辑/SSR 检查并纳入 `pnpm verify`；最终 exit0：严格 TypeScript、**325 项、179 个 TS/TSX 模块／179 节点／0 环／0 层违规、Vite 1943 modules**，既有关卡沿用。最终生产 assets：JS `index-BFSWlBBx.js` 1,052.05 kB（gzip 312.55）、CSS `index-yLn5zLJT.css` 301.47 kB（gzip 58.58），只有既有 >500kB chunk 提示。真实 Chrome159 在自有 QA Agent/会话以代表 OpenCode Go DeepSeek-V4.1-Flash 走两轮：首轮真实 Bash 输出 `V443_COST_OK 42`，页脚 **本轮用时 11.1 秒 · 2 次模型调用 · 模型费用 0.04 credits**；次轮无工具短咨询，页脚 **本轮用时 4.4 秒 · 1 次模型调用 · 模型费用 0.03 credits**，两边界独立且合计 `.07` 与会话累计一致。桌面1440×900 **19/19**，随后全新浏览器手机390×844恢复并验证两条历史 **8/8**，总 **27/27**。无 console/runtime/应用日志/失败资源错误。
+
+**可访问性与证据。** 五次 axe 状态 `violations=[]`，但仍各有 serious `color-contrast` incomplete：桌面首轮16节点、次轮21节点、手机最终10节点；保留原结果，**不当通过或宣称 WCAG**。刷新持久回归、页脚在视口/列内不裁切、手机可换行且无外层横溢均已实测。归档 3 张原始 PNG（两轮桌面与手机历史）及脱敏 JSON：`v4.43.0-turn-metrics-{desktop-turn1,desktop-turn2,mobile-persisted}.png` 与 `v4.43.0-turn-metrics-live.json`；证据目录累计 **454 原始 = 313 PNG + 52 JPEG + 89 JSON**（另 README）。只覆盖代表模型和自有夹具；没有新性能分析、历史无时间时伪造、工具/沙箱成本细分或跨轮报表。
+
+`pnpm docs:check` 最终实测：165 个 Markdown（docs 下 164）、5509 条相对链接、164 篇 docs 可达、13 个图、326 张 PNG、0 围栏错误、0 密钥命中、0 错误。详见[ADR-0067](../decisions/0067-turn-metrics.md)、[每轮指标架构](../architecture/turn-metrics.md)、[证据图库](./evidence-gallery.md)与[实测 JSON](../evidence/v4.43.0-turn-metrics-live.json)。
+
+## 0. v4.42.0 会话预算可调整：改上限或移除不再需要换会话（历史）
 
 **来自真实使用的摩擦。** 创建会话时才能设定预算，之后想收紧、提高或取消却没有入口；用户只能冒险继续或弃用原会话。预算又是软保护：调用前判断已花费用，单次在途调用实际结算仍可能超过上限，必须如实解释而不是呈现成绝对硬帽子。
 

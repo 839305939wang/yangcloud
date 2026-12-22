@@ -1,8 +1,9 @@
 # 事件与流式参考
 
-> 事件模型基线 v4.8.0；当前增量 **v4.37.0** · 2026-12-22 · 本页说明 Session 的事件写入（`POST …/events`）、历史读取（`GET …/events`）、SSE 订阅（`GET …/events/stream`）、Runner/Runtime 实际写入的事件类型与错误形态。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [Sessions 参考](./api-sessions.md) · [错误参考](./api-errors.md) · [运行边界](./api-boundaries.md) · [会话可靠性指南](../guide/session-reliability.md)。
+> 事件模型基线 v4.8.0；当前增量 **v4.43.0** · 2026-12-22 · 本页说明 Session 的事件写入（`POST …/events`）、历史读取（`GET …/events`）、SSE 订阅（`GET …/events/stream`）、Runner/Runtime 实际写入的事件类型与错误形态。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [Sessions 参考](./api-sessions.md) · [错误参考](./api-errors.md) · [运行边界](./api-boundaries.md) · [会话可靠性指南](../guide/session-reliability.md)。
 
-**v4.37.0 最终答复完整性增量（当前）**：不新增持久事件类型、表或 REST 字段。Runtime 在普通/无工具收尾的完整结果进入最终增量与持久 `agent.message` 前检查已知伪工具协议与空白：已流出的可疑前缀以可选临时增量 `event_delta.delta.type="content_retract"`（沿用原 `event_id`）撤回；它不是新 SSE 事件名，不落库，不认识可选增量的旧消费者仍按持久事件读取。被拒绝的整次结果是内部 `model_failed`（`malformed_final_answer` 或 `empty_final_answer`），同一步最多再退避两次；若附带上游 `usage`，Runner 复用既有账本按实际费用入账，并写 `is_error:true` 的失败 span（未带 usage 的普通失败仍为 0）。重试耗尽写 `session.error`、`stop_reason:error`，不产生成功 `agent.message`。这些检查针对已知工具语法与空白，不是通用内容安全或正确性保证，也未新增可配策略。详见[最终答复完整性架构](../architecture/final-answer-integrity.md)与 [ADR-0061](../decisions/0061-answer-integrity.md)。
+**v4.43.0 历史处理时间与每轮指标（当前）**：持久事件类型不变；普通事件的公开历史/分页/游标读取通过 `publicEventFromRow` 顶层保留 payload 的 `processed_at`，否则使用行内既有 `created_at`。不新增数据库列，不公开 `seq`/`created_at`；极端缺值则无该字段，不伪造。实时 SSE 仍照旧，payload 内键一致；控制台由每轮 running/idle 边界与区间内 `span.model_request_end` 投影用时/调用次数/记录模型 credits，不改事件或账本。见[每轮指标架构](../architecture/turn-metrics.md)与 [ADR-0067](../decisions/0067-turn-metrics.md)。
+**v4.37.0 最终答复完整性增量（历史）**：不新增持久事件类型、表或 REST 字段。Runtime 在普通/无工具收尾的完整结果进入最终增量与持久 `agent.message` 前检查已知伪工具协议与空白：已流出的可疑前缀以可选临时增量 `event_delta.delta.type="content_retract"`（沿用原 `event_id`）撤回；它不是新 SSE 事件名，不落库，不认识可选增量的旧消费者仍按持久事件读取。被拒绝的整次结果是内部 `model_failed`（`malformed_final_answer` 或 `empty_final_answer`），同一步最多再退避两次；若附带上游 `usage`，Runner 复用既有账本按实际费用入账，并写 `is_error:true` 的失败 span（未带 usage 的普通失败仍为 0）。重试耗尽写 `session.error`、`stop_reason:error`，不产生成功 `agent.message`。这些检查针对已知工具语法与空白，不是通用内容安全或正确性保证，也未新增可配策略。详见[最终答复完整性架构](../architecture/final-answer-integrity.md)与 [ADR-0061](../decisions/0061-answer-integrity.md)。
 **v4.36.0 展示增量（历史）**：不新增事件类型、字段、写入路径或 SSE 帧。控制台的“执行明细”只是将连续工具调用与其结果分组显示的纯前端投影，摘要不替代原始事件，失败组自动展开也只影响视图；没有新的持久化计划或展开状态。原始事件、轮询与 SSE 消费者无需改变。详见[活动披露架构](../architecture/activity-disclosure.md)与 [ADR-0060](../decisions/0060-activity-disclosure.md)。
 
 **v4.35.0 收尾答复增量（历史）**：不新增事件类型或字段。默认 `YANGCLOUD_MAX_STEPS=12` 为模型调用次数上界（既有网络退避重试另计）；前 11 次可带工具，第 12 次 Runtime 请求不含 `tools`、要求模型据已完成工具结果先给结论与未确认项；`maxSteps=1` 直接收尾、旧耗尽检查点钳到收尾格。收尾仍是正常 `model_request_start/end`、usage 与成功 `agent.message`，以 `status_idle.stop_reason.type=max_turns` 结束（若 finish_reason=length 则 `max_tokens`）。空白收尾触发既有可重试 `model_failed` / `empty_final_answer`，至多再退避两次后写 `session.error` 并以 `stop_reason:error` 结束，不空白成功；工具调用若在收尾擅自出现却不执行、不落盘。详见 [ADR-0059](../decisions/0059-bounded-closing-answer.md) 与[收尾架构](../architecture/bounded-closing-answer.md)。
@@ -140,7 +141,7 @@ Session 须未删除（已归档仍可读，软删返回 `404 Session 不存在�
 }
 ```
 
-每个元素都是 `{id, type, ...JSON.parse(payload)}`：payload 中的键（含 `null` 值）原样展开在顶层；没有 `seq`、`turn_id`、`created_at`、`processed_at`，除非 payload 自己带了这些键（例如 `user.message` 自带 `processed_at`，兼容事件保留客户端附加字段）。
+每个元素都是 `{id, type, ...JSON.parse(payload)}`：payload 中的键（含 `null` 值）原样展开在顶层。v4.43 起公共历史映射还保留 payload 自带 `processed_at`，缺失时用该行已有 `created_at` 作为顶层可选 `processed_at`；不暴露 `seq`/`turn_id`/`created_at`，原本两时间都没有的行也不伪造。兼容输入保留客户端附加字段，公共映射不覆盖 payload 自带时间。
 
 ### 3.1 游标分支（未给正整数 `page`）
 
@@ -217,12 +218,12 @@ data: {"type":"event_delta","event_id":"evt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","d
 
 ## 5. 持久事件类型全集
 
-下表为 v4.8.0 Runner/Runtime、生命周期服务与 Session 服务实际写入 `events` 的 `type`（大小写敏感）。`processed_at` 列：`实时` 表示订阅帧（以及写入接口响应）带服务端处理时间，但 `GET /events` 历史不会带，除非 payload 自带。
+下表为 v4.8.0 Runner/Runtime、生命周期服务与 Session 服务实际写入 `events` 的 `type`（大小写敏感）。v4.43 起普通事件的公共历史与实时帧都可带顶层 `processed_at`（payload 自带优先，否则取既有行 `created_at`；不新增列）。下文的「实时带」指旧版读取差异，更新后历史正常行也保留时间；原始缺值仍缺。
 
 | `type` | 写入者 | payload 字段 | 说明与 `processed_at` |
 |---|---|---|---|
 | `user.message` | Session 服务 | `id`, `type`, `content`（规范化块数组）, `processed_at` | 输入事件；因为 `processed_at` 在 payload 内，历史与实时都有。写入后立即响应，不等待执行 |
-| `user.interrupt` | Session 服务 | 可选 `session_thread_id` | 输入事件；实时带 `processed_at`、历史通常没有。若有活跃 turn 会请求取消 |
+| `user.interrupt` | Session 服务 | 可选 `session_thread_id` | 输入事件；v4.43 起公共历史也用已有 `created_at` 补顶层 `processed_at`。若有活跃 turn 会请求取消 |
 | `system.message` | Session 服务 | `content` | 输入事件；仅保存，不触发执行。实时带 `processed_at` |
 | `user.tool_confirmation`、`user.tool_result`、`user.custom_tool_result`、`user.define_outcome` | Session 服务 | 客户端附加字段（去掉 `id`、`type`） | 兼容输入，仅保存回显；无对应消费方、无审批效果。实时带 `processed_at` |
 | `session.updated` | Session 服务 | `{title}`（更新标题/自动标题）或 `{archived_at}`（归档） | 更新接口**每次**都会写 `{title}`；自动标题紧跟首条 `user.message` 另写一条，二者不出现在该 POST 的 `data` 中 |
@@ -241,7 +242,7 @@ data: {"type":"event_delta","event_id":"evt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","d
 | `agent.tool_use` | Runtime 事件映射 | `{name, input, evaluated_permission:"allow"}` | 每次实际进入执行的工具调用；`input` 为解析后的参数对象；若参数 JSON 无法解析则 `input` 为 `{_raw: 原始字符串前 2000 字符}`，且该工具不会真正执行，其错误作为随后 `agent.tool_result` 返回 |
 | `agent.tool_result` | Runtime 事件映射 | `{tool_use_id, content:[{type:"text", text}], is_error:boolean}` | **没有** `name` 或 `call_id`；`tool_use_id` 等于对应 `agent.tool_use` 事件 ID；执行错误时 `is_error:true` 且文本为错误说明。超长输出会被截断（见 §7） |
 
-实时 SSE 帧与 `GET /events` 的差异仅在于实时帧顶层的 `processed_at`（以及降序等分页字段）；payload 内的键（包括值为 `null` 的键）两边一致。没有 `session.created` 会话事件（创建只发 Webhook）、没有 `turn.created`、`tool_permission_denied`、审批/计划/子 Agent 事件；工具权限当前恒为 allow，没有交互式审批流。`inflight`/执行中的片段也不落库。 生命周期两条事件由宿主清扫/ensure 写普通事件账本，不是 POST events 的输入白名单，也不触发新增 Webhook 类型。
+v4.43 起实时 SSE 与 `GET /events` 都对正常事件提供顶层可选 `processed_at`（payload 自带优先，否则取已有 `created_at`）；两者不再仅以此区分，实时帧另有降序等分页字段，payload 内键（包括 `null`）一致。没有 `session.created` 会话事件（创建只发 Webhook）、没有 `turn.created`、`tool_permission_denied`、审批/计划/子 Agent 事件；工具权限当前恒为 allow，没有交互式审批流。`inflight`/执行中的片段也不落库。 生命周期两条事件由宿主清扫/ensure 写普通事件账本，不是 POST events 的输入白名单，也不触发新增 Webhook 类型。
 
 ## 6. Runner、Runtime 与失败语义
 

@@ -1,0 +1,1180 @@
+{
+  "schema_version": 1,
+  "version": "v4.43.0",
+  "feature": "per-turn elapsed time, model calls and recorded model credits",
+  "recorded_at": "2026-12-22T10:30:29.216Z",
+  "scope": "Real model and real Chrome acceptance against the local v4.43.0 production build, using only a fresh QA-owned Agent and session. The original user sessions were not edited.",
+  "subject": {
+    "model": "opencode-go:deepseek-v4.1-flash",
+    "agent": {
+      "id": "agent_5c5bda06ba104e9591dd75c9",
+      "name": "QA v4.43.0｜每轮用时与模型费用"
+    },
+    "session": {
+      "id": "sess_429478ad1cacffc2b76f730a",
+      "title": "QA v4.43.0｜每轮用时与模型费用",
+      "response_mode": "execute"
+    },
+    "browser": "Chrome/159.0.8154.110"
+  },
+  "defect_found_and_fixed": {
+    "title": "Completed-turn notes were correct live but lost elapsed time after reloading canonical history",
+    "symptom": "The first desktop run computed 11.1 s and 4.4 s from live SSE but an independent fetch of GET events had no processed_at for runtime status/span events, so replay could not reconstruct duration.",
+    "cause": "Events code persisted created_at but reconstructed history rows from payload only; only some payloads carried a timestamp.",
+    "fix": "publicEventFromRow attaches the stored created_at as processed_at when payload lacks one; regular, cursor and paginated history use it. Mapping is additive, with payload timestamp taking precedence; no schema migration.",
+    "regression": "Contract tests assert exact timestamps in ascending history, paginated history and Last-Event-ID SSE backfill.",
+    "first_run_before_fix": {
+      "passed": 17,
+      "total": 19,
+      "artifact": "private .research/qa/v443-flow-desktop-pre-fix.json"
+    }
+  },
+  "browser_runs": {
+    "desktop": {
+      "version": "v4.43.0",
+      "tag": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "mobile": false,
+      "recordedAt": "2026-12-22T10:22:33.436Z",
+      "sid": "sess_429478ad1cacffc2b76f730a",
+      "agent": "agent_5c5bda06ba104e9591dd75c9",
+      "model": "opencode-go:deepseek-v4.1-flash",
+      "checks": [
+        {
+          "name": "turn 1 starts with the draft send box available and no pending error",
+          "pass": true,
+          "detail": {
+            "busy": false,
+            "metrics": 0,
+            "errors": []
+          }
+        },
+        {
+          "name": "turn 1 while running shows stop and has not added an uncommitted metrics footer",
+          "pass": true,
+          "detail": {
+            "busy": true,
+            "metricCount": 0,
+            "stop": [
+              {
+                "text": "停止本轮",
+                "aria": "",
+                "disabled": false
+              }
+            ]
+          }
+        },
+        {
+          "name": "turn 1 completes idle with end_turn, a readable answer and successful accounting events",
+          "pass": true,
+          "detail": {
+            "status": "idle",
+            "stop": "end_turn",
+            "messages": 1,
+            "starts": 2,
+            "ends": 2,
+            "failures": []
+          }
+        },
+        {
+          "name": "turn 1 shows exactly one new completed-turn note with actual elapsed time, model calls and credits",
+          "pass": true,
+          "detail": {
+            "visible": {
+              "text": "本轮用时 11.1 秒 · 2 次模型调用 · 模型费用 0.04 credits",
+              "aria": "本轮用时 11.1 秒 · 2 次模型调用 · 模型费用 0.04 credits",
+              "role": "note",
+              "rect": {
+                "x": 302,
+                "y": 680.109375,
+                "width": 780,
+                "height": 16.265625,
+                "right": 1082,
+                "bottom": 696.375
+              },
+              "scrollWidth": 780,
+              "clientWidth": 780,
+              "scrollHeight": 16,
+              "clientHeight": 16,
+              "color": "rgb(70, 91, 77)",
+              "fontSize": "10.5px",
+              "lineHeight": "16.275px"
+            },
+            "expected": "本轮用时 11.1 秒 · 2 次模型调用 · 模型费用 0.04 credits",
+            "all": [
+              "本轮用时 11.1 秒 · 2 次模型调用 · 模型费用 0.04 credits"
+            ]
+          }
+        },
+        {
+          "name": "turn 1 metrics note is fully within the viewport and not clipped",
+          "pass": true,
+          "detail": {
+            "rect": {
+              "x": 302,
+              "y": 680.109375,
+              "width": 780,
+              "height": 16.265625,
+              "right": 1082,
+              "bottom": 696.375
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            },
+            "scrollWidth": 780,
+            "clientWidth": 780,
+            "scrollHeight": 16,
+            "clientHeight": 16,
+            "outerOverflowX": 0,
+            "fontSize": "10.5px"
+          }
+        },
+        {
+          "name": "first real task used Bash successfully and took multiple model calls within one turn",
+          "pass": true,
+          "detail": {
+            "modelCalls": 2,
+            "tools": [
+              "Bash"
+            ],
+            "results": [
+              {
+                "is_error": false,
+                "text": "V443_COST_OK 42\n"
+              }
+            ],
+            "messages": [
+              "实际输出为：\n\n```\nV443_COST_OK 42\n```"
+            ]
+          }
+        },
+        {
+          "name": "turn 1 axe has no rule violations",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "turn 2 starts with the draft send box available and no pending error",
+          "pass": true,
+          "detail": {
+            "busy": false,
+            "metrics": 1,
+            "errors": []
+          }
+        },
+        {
+          "name": "turn 2 while running shows stop and has not added an uncommitted metrics footer",
+          "pass": true,
+          "detail": {
+            "busy": true,
+            "metricCount": 1,
+            "stop": [
+              {
+                "text": "停止本轮",
+                "aria": "",
+                "disabled": false
+              }
+            ]
+          }
+        },
+        {
+          "name": "turn 2 completes idle with end_turn, a readable answer and successful accounting events",
+          "pass": true,
+          "detail": {
+            "status": "idle",
+            "stop": "end_turn",
+            "messages": 1,
+            "starts": 1,
+            "ends": 1,
+            "failures": []
+          }
+        },
+        {
+          "name": "turn 2 shows exactly one new completed-turn note with actual elapsed time, model calls and credits",
+          "pass": true,
+          "detail": {
+            "visible": {
+              "text": "本轮用时 4.4 秒 · 1 次模型调用 · 模型费用 0.03 credits",
+              "aria": "本轮用时 4.4 秒 · 1 次模型调用 · 模型费用 0.03 credits",
+              "role": "note",
+              "rect": {
+                "x": 302,
+                "y": 679.578125,
+                "width": 780,
+                "height": 16.265625,
+                "right": 1082,
+                "bottom": 695.84375
+              },
+              "scrollWidth": 780,
+              "clientWidth": 780,
+              "scrollHeight": 16,
+              "clientHeight": 16,
+              "color": "rgb(70, 91, 77)",
+              "fontSize": "10.5px",
+              "lineHeight": "16.275px"
+            },
+            "expected": "本轮用时 4.4 秒 · 1 次模型调用 · 模型费用 0.03 credits",
+            "all": [
+              "本轮用时 11.1 秒 · 2 次模型调用 · 模型费用 0.04 credits",
+              "本轮用时 4.4 秒 · 1 次模型调用 · 模型费用 0.03 credits"
+            ]
+          }
+        },
+        {
+          "name": "turn 2 metrics note is fully within the viewport and not clipped",
+          "pass": true,
+          "detail": {
+            "rect": {
+              "x": 302,
+              "y": 679.578125,
+              "width": 780,
+              "height": 16.265625,
+              "right": 1082,
+              "bottom": 695.84375
+            },
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            },
+            "scrollWidth": 780,
+            "clientWidth": 780,
+            "scrollHeight": 16,
+            "clientHeight": 16,
+            "outerOverflowX": 0,
+            "fontSize": "10.5px"
+          }
+        },
+        {
+          "name": "turn 2 leaves earlier turn 1 metrics unchanged",
+          "pass": true,
+          "detail": {
+            "was": {
+              "text": "本轮用时 11.1 秒 · 2 次模型调用 · 模型费用 0.04 credits",
+              "aria": "本轮用时 11.1 秒 · 2 次模型调用 · 模型费用 0.04 credits"
+            },
+            "now": "本轮用时 11.1 秒 · 2 次模型调用 · 模型费用 0.04 credits"
+          }
+        },
+        {
+          "name": "second real turn is a consult-only answer (one model call and no tool_use)",
+          "pass": true,
+          "detail": {
+            "modelCalls": 1,
+            "tools": [],
+            "messages": [
+              "1. **看天气**：确认明天的降雨概率、气温和风力，据此决定是否带防晒用品、外套和备用雨具。\n2. **看食物和饮水**：确认野餐食物的保鲜与保温方式，带够饮用水，并备好湿巾、垃圾袋。\n3. **看孩子的东西**：确认孩子的备用衣物、帽子、防蚊液和常用小药，以及创可贴是否带齐。"
+            ]
+          }
+        },
+        {
+          "name": "turn 2 axe has no rule violations",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "per-turn recorded credits sum to the authoritative cumulative session usage",
+          "pass": true,
+          "detail": {
+            "sumTurnCredits": 0.07,
+            "sessionUsage": {
+              "model_credits": 0.07,
+              "sandbox_runtime_credits": 0,
+              "tool_credits": {},
+              "total_credits": 0.07
+            }
+          }
+        },
+        {
+          "name": "both metrics notes persisted together and both readable replies are visible",
+          "pass": true,
+          "detail": {
+            "metrics": [
+              "本轮用时 11.1 秒 · 2 次模型调用 · 模型费用 0.04 credits",
+              "本轮用时 4.4 秒 · 1 次模型调用 · 模型费用 0.03 credits"
+            ],
+            "assistant": 2,
+            "user": 2,
+            "errors": [],
+            "dividers": [
+              "本轮结束 · 任务完成",
+              "本轮结束 · 任务完成"
+            ]
+          }
+        },
+        {
+          "name": "final desktop axe has no rule violations",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "desktop run recorded no console, runtime, application log or failed-resource errors",
+          "pass": true,
+          "detail": {
+            "console": [],
+            "runtime": [],
+            "log": [],
+            "responses": []
+          }
+        }
+      ],
+      "errors": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "responses": []
+      },
+      "axe": {
+        "desktop-turn1": {
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 16,
+              "samples": [
+                {
+                  "target": [
+                    ".workspace-avatar"
+                  ],
+                  "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+                },
+                {
+                  "target": [
+                    ".chat-msg-user > .chat-msg-main > .chat-meta > span:nth-child(1)"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+                }
+              ]
+            }
+          ],
+          "passes": 40
+        },
+        "desktop-turn2": {
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 21,
+              "samples": [
+                {
+                  "target": [
+                    ".workspace-avatar"
+                  ],
+                  "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+                },
+                {
+                  "target": [
+                    ".chat-turn-end:nth-child(4) > .chat-divider > .chat-divider-text"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+                }
+              ]
+            }
+          ],
+          "passes": 42
+        }
+      },
+      "shots": [
+        {
+          "file": "v443-desktop-turn1.png",
+          "bytes": 235709
+        },
+        {
+          "file": "v443-desktop-turn2.png",
+          "bytes": 251809
+        }
+      ],
+      "turns": [
+        {
+          "index": 1,
+          "prompt": "只做一项检查：请用 Bash 运行 node -e \"console.log('V443_COST_OK', 21 * 2)\"，然后直接告诉我实际输出。只做这一项工具检查，不要浏览、修改或创建文件。",
+          "wallStartedAt": "2026-12-22T10:22:33.436Z",
+          "wallEndedAt": "2026-12-22T10:22:46.641Z",
+          "idleId": "evt_615cb46293aaff7031f678779eaf6ca7",
+          "startedAt": "2026-12-22T10:22:34.620Z",
+          "endedAt": "2026-12-22T10:22:45.740Z",
+          "durationMs": 11120,
+          "credits": 0.04,
+          "modelCalls": 2,
+          "startCount": 2,
+          "endCredits": [
+            {
+              "credits": 0.02,
+              "is_error": false
+            },
+            {
+              "credits": 0.02,
+              "is_error": false
+            }
+          ],
+          "stop": "end_turn",
+          "usages": [
+            {
+              "total": 0.04,
+              "model": 0.04
+            }
+          ],
+          "messages": [
+            {
+              "id": "evt_32ff98445f6408617169f04607f058de",
+              "text": "实际输出为：\n\n```\nV443_COST_OK 42\n```"
+            }
+          ],
+          "tools": [
+            {
+              "id": "evt_8a4f98346d1f479b64f0b842199d233b",
+              "name": "Bash",
+              "input": {
+                "command": "node -e \"console.log('V443_COST_OK', 21 * 2)\"",
+                "description": "运行指定的 node 单行检查命令"
+              }
+            }
+          ],
+          "toolResults": [
+            {
+              "id": "evt_9dfce1910d09c159858bb024fc9f28c4",
+              "tool_use_id": "evt_8a4f98346d1f479b64f0b842199d233b",
+              "is_error": false,
+              "text": "V443_COST_OK 42\n"
+            }
+          ],
+          "failures": [],
+          "expectedSummary": "本轮用时 11.1 秒 · 2 次模型调用 · 模型费用 0.04 credits",
+          "afterState": {
+            "title": "QA v4.43.0｜每轮用时与模型费用 · YangCloud",
+            "path": "/sessions/sess_429478ad1cacffc2b76f730a",
+            "userMessages": 1,
+            "assistantMessages": 1,
+            "assistantTexts": [
+              "实际输出为：\n\n代码\n复制代码\nV443_COST_OK 42"
+            ],
+            "activity": 1,
+            "activityTexts": [
+              "已完成 1 项处理\n运行命令 1\n执行明细"
+            ],
+            "dividers": [
+              "本轮结束 · 任务完成"
+            ],
+            "metrics": [
+              {
+                "text": "本轮用时 11.1 秒 · 2 次模型调用 · 模型费用 0.04 credits",
+                "aria": "本轮用时 11.1 秒 · 2 次模型调用 · 模型费用 0.04 credits",
+                "role": "note",
+                "rect": {
+                  "x": 302,
+                  "y": 680.109375,
+                  "width": 780,
+                  "height": 16.265625,
+                  "right": 1082,
+                  "bottom": 696.375
+                },
+                "scrollWidth": 780,
+                "clientWidth": 780,
+                "scrollHeight": 16,
+                "clientHeight": 16,
+                "color": "rgb(70, 91, 77)",
+                "fontSize": "10.5px",
+                "lineHeight": "16.275px"
+              }
+            ],
+            "turnEnds": 1,
+            "busy": false,
+            "stopButtons": [],
+            "sendButtons": [
+              {
+                "text": "发送",
+                "aria": "",
+                "disabled": true
+              }
+            ],
+            "textareaDisabled": false,
+            "textareaValue": "",
+            "errors": [],
+            "outerOverflowX": 0,
+            "docW": 1440,
+            "innerW": 1440,
+            "docH": 1440,
+            "scrollY": 0,
+            "chat": {
+              "rect": {
+                "x": 281,
+                "y": 278.984375,
+                "width": 822,
+                "height": 431,
+                "right": 1103,
+                "bottom": 709.984375
+              },
+              "scrollTop": 18,
+              "scrollHeight": 449,
+              "clientHeight": 431
+            }
+          },
+          "session": {
+            "id": "sess_429478ad1cacffc2b76f730a",
+            "title": "QA v4.43.0｜每轮用时与模型费用",
+            "status": "idle",
+            "stop_reason": {
+              "type": "end_turn"
+            },
+            "usage": {
+              "model_credits": 0.04,
+              "sandbox_runtime_credits": 0,
+              "tool_credits": {},
+              "total_credits": 0.04
+            },
+            "response_mode": "execute",
+            "budget": null,
+            "updated_at": "2026-12-22T10:22:45.739Z"
+          },
+          "busyCaptured": {
+            "busy": true,
+            "metrics": [],
+            "stopButtons": [
+              {
+                "text": "停止本轮",
+                "aria": "",
+                "disabled": false
+              }
+            ]
+          }
+        },
+        {
+          "index": 2,
+          "prompt": "明天带孩子去公园野餐，出发前最值得顺手确认的三件小事是什么？直接给三条简短建议；这次只是咨询，不必使用工具或查资料。",
+          "wallStartedAt": "2026-12-22T10:22:46.641Z",
+          "wallEndedAt": "2026-12-22T10:22:52.390Z",
+          "idleId": "evt_06cc881a92c31fa6871d5ea9dc50af97",
+          "startedAt": "2026-12-22T10:22:47.100Z",
+          "endedAt": "2026-12-22T10:22:51.465Z",
+          "durationMs": 4365,
+          "credits": 0.03,
+          "modelCalls": 1,
+          "startCount": 1,
+          "endCredits": [
+            {
+              "credits": 0.03,
+              "is_error": false
+            }
+          ],
+          "stop": "end_turn",
+          "usages": [
+            {
+              "total": 0.07,
+              "model": 0.07
+            }
+          ],
+          "messages": [
+            {
+              "id": "evt_c85fbaa890f22fe7af4631192d96d924",
+              "text": "1. **看天气**：确认明天的降雨概率、气温和风力，据此决定是否带防晒用品、外套和备用雨具。\n2. **看食物和饮水**：确认野餐食物的保鲜与保温方式，带够饮用水，并备好湿巾、垃圾袋。\n3. **看孩子的东西**：确认孩子的备用衣物、帽子、防蚊液和常用小药，以及创可贴是否带齐。"
+            }
+          ],
+          "tools": [],
+          "toolResults": [],
+          "failures": [],
+          "expectedSummary": "本轮用时 4.4 秒 · 1 次模型调用 · 模型费用 0.03 credits",
+          "afterState": {
+            "title": "QA v4.43.0｜每轮用时与模型费用 · YangCloud",
+            "path": "/sessions/sess_429478ad1cacffc2b76f730a",
+            "userMessages": 2,
+            "assistantMessages": 2,
+            "assistantTexts": [
+              "实际输出为：\n\n代码\n复制代码\nV443_COST_OK 42",
+              "看天气：确认明天的降雨概率、气温和风力，据此决定是否带防晒用品、外套和备用雨具。\n看食物和饮水：确认野餐食物的保鲜与保温方式，带够饮用水，并备好湿巾、垃圾袋。\n看孩子的东西：确认孩子的备用衣物、帽子、防蚊液和常用小药，以及创可贴是否带齐。"
+            ],
+            "activity": 1,
+            "activityTexts": [
+              "已完成 1 项处理\n运行命令 1\n执行明细"
+            ],
+            "dividers": [
+              "本轮结束 · 任务完成",
+              "本轮结束 · 任务完成"
+            ],
+            "metrics": [
+              {
+                "text": "本轮用时 11.1 秒 · 2 次模型调用 · 模型费用 0.04 credits",
+                "aria": "本轮用时 11.1 秒 · 2 次模型调用 · 模型费用 0.04 credits",
+                "role": "note",
+                "rect": {
+                  "x": 302,
+                  "y": 367.109375,
+                  "width": 780,
+                  "height": 16.265625,
+                  "right": 1082,
+                  "bottom": 383.375
+                },
+                "scrollWidth": 780,
+                "clientWidth": 780,
+                "scrollHeight": 16,
+                "clientHeight": 16,
+                "color": "rgb(70, 91, 77)",
+                "fontSize": "10.5px",
+                "lineHeight": "16.275px"
+              },
+              {
+                "text": "本轮用时 4.4 秒 · 1 次模型调用 · 模型费用 0.03 credits",
+                "aria": "本轮用时 4.4 秒 · 1 次模型调用 · 模型费用 0.03 credits",
+                "role": "note",
+                "rect": {
+                  "x": 302,
+                  "y": 679.578125,
+                  "width": 780,
+                  "height": 16.265625,
+                  "right": 1082,
+                  "bottom": 695.84375
+                },
+                "scrollWidth": 780,
+                "clientWidth": 780,
+                "scrollHeight": 16,
+                "clientHeight": 16,
+                "color": "rgb(70, 91, 77)",
+                "fontSize": "10.5px",
+                "lineHeight": "16.275px"
+              }
+            ],
+            "turnEnds": 2,
+            "busy": false,
+            "stopButtons": [],
+            "sendButtons": [
+              {
+                "text": "发送",
+                "aria": "",
+                "disabled": true
+              }
+            ],
+            "textareaDisabled": false,
+            "textareaValue": "",
+            "errors": [],
+            "outerOverflowX": 0,
+            "docW": 1440,
+            "innerW": 1440,
+            "docH": 1440,
+            "scrollY": 0,
+            "chat": {
+              "rect": {
+                "x": 281,
+                "y": 278.984375,
+                "width": 822,
+                "height": 431,
+                "right": 1103,
+                "bottom": 709.984375
+              },
+              "scrollTop": 331,
+              "scrollHeight": 762,
+              "clientHeight": 431
+            }
+          },
+          "session": {
+            "id": "sess_429478ad1cacffc2b76f730a",
+            "title": "QA v4.43.0｜每轮用时与模型费用",
+            "status": "idle",
+            "stop_reason": {
+              "type": "end_turn"
+            },
+            "usage": {
+              "model_credits": 0.07,
+              "sandbox_runtime_credits": 0,
+              "tool_credits": {},
+              "total_credits": 0.07
+            },
+            "response_mode": "execute",
+            "budget": null,
+            "updated_at": "2026-12-22T10:22:51.465Z"
+          },
+          "busyCaptured": {
+            "busy": true,
+            "metrics": [
+              "本轮用时 11.1 秒 · 2 次模型调用 · 模型费用 0.04 credits"
+            ],
+            "stopButtons": [
+              {
+                "text": "停止本轮",
+                "aria": "",
+                "disabled": false
+              }
+            ]
+          }
+        }
+      ],
+      "chrome": "Chrome/159.0.8154.110",
+      "initialSession": {
+        "id": "sess_429478ad1cacffc2b76f730a",
+        "title": "QA v4.43.0｜每轮用时与模型费用",
+        "status": "idle",
+        "stop_reason": null,
+        "usage": {
+          "model_credits": 0,
+          "sandbox_runtime_credits": 0,
+          "tool_credits": {},
+          "total_credits": 0
+        },
+        "response_mode": "execute",
+        "budget": null,
+        "updated_at": "2026-12-22T10:22:33.368Z"
+      },
+      "finalState": {
+        "title": "QA v4.43.0｜每轮用时与模型费用 · YangCloud",
+        "path": "/sessions/sess_429478ad1cacffc2b76f730a",
+        "userMessages": 2,
+        "assistantMessages": 2,
+        "assistantTexts": [
+          "实际输出为：\n\n代码\n复制代码\nV443_COST_OK 42",
+          "看天气：确认明天的降雨概率、气温和风力，据此决定是否带防晒用品、外套和备用雨具。\n看食物和饮水：确认野餐食物的保鲜与保温方式，带够饮用水，并备好湿巾、垃圾袋。\n看孩子的东西：确认孩子的备用衣物、帽子、防蚊液和常用小药，以及创可贴是否带齐。"
+        ],
+        "activity": 1,
+        "activityTexts": [
+          "已完成 1 项处理\n运行命令 1\n执行明细"
+        ],
+        "dividers": [
+          "本轮结束 · 任务完成",
+          "本轮结束 · 任务完成"
+        ],
+        "metrics": [
+          {
+            "text": "本轮用时 11.1 秒 · 2 次模型调用 · 模型费用 0.04 credits",
+            "aria": "本轮用时 11.1 秒 · 2 次模型调用 · 模型费用 0.04 credits",
+            "role": "note",
+            "rect": {
+              "x": 302,
+              "y": 367.109375,
+              "width": 780,
+              "height": 16.265625,
+              "right": 1082,
+              "bottom": 383.375
+            },
+            "scrollWidth": 780,
+            "clientWidth": 780,
+            "scrollHeight": 16,
+            "clientHeight": 16,
+            "color": "rgb(70, 91, 77)",
+            "fontSize": "10.5px",
+            "lineHeight": "16.275px"
+          },
+          {
+            "text": "本轮用时 4.4 秒 · 1 次模型调用 · 模型费用 0.03 credits",
+            "aria": "本轮用时 4.4 秒 · 1 次模型调用 · 模型费用 0.03 credits",
+            "role": "note",
+            "rect": {
+              "x": 302,
+              "y": 679.578125,
+              "width": 780,
+              "height": 16.265625,
+              "right": 1082,
+              "bottom": 695.84375
+            },
+            "scrollWidth": 780,
+            "clientWidth": 780,
+            "scrollHeight": 16,
+            "clientHeight": 16,
+            "color": "rgb(70, 91, 77)",
+            "fontSize": "10.5px",
+            "lineHeight": "16.275px"
+          }
+        ],
+        "turnEnds": 2,
+        "busy": false,
+        "stopButtons": [],
+        "sendButtons": [
+          {
+            "text": "发送",
+            "aria": "",
+            "disabled": true
+          }
+        ],
+        "textareaDisabled": false,
+        "textareaValue": "",
+        "errors": [],
+        "outerOverflowX": 0,
+        "docW": 1440,
+        "innerW": 1440,
+        "docH": 1440,
+        "scrollY": 0,
+        "chat": {
+          "rect": {
+            "x": 281,
+            "y": 278.984375,
+            "width": 822,
+            "height": 431,
+            "right": 1103,
+            "bottom": 709.984375
+          },
+          "scrollTop": 331,
+          "scrollHeight": 762,
+          "clientHeight": 431
+        }
+      },
+      "finalSession": {
+        "id": "sess_429478ad1cacffc2b76f730a",
+        "title": "QA v4.43.0｜每轮用时与模型费用",
+        "status": "idle",
+        "stop_reason": {
+          "type": "end_turn"
+        },
+        "usage": {
+          "model_credits": 0.07,
+          "sandbox_runtime_credits": 0,
+          "tool_credits": {},
+          "total_credits": 0.07
+        },
+        "response_mode": "execute",
+        "budget": null,
+        "updated_at": "2026-12-22T10:22:51.465Z"
+      },
+      "finalEventCount": 20,
+      "ok": true,
+      "endedAt": "2026-12-22T10:22:52.916Z"
+    },
+    "mobile": {
+      "version": "v4.43.0",
+      "tag": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "mobile": true,
+      "recordedAt": "2026-12-22T10:25:17.254Z",
+      "sid": "sess_429478ad1cacffc2b76f730a",
+      "agent": "agent_5c5bda06ba104e9591dd75c9",
+      "model": "opencode-go:deepseek-v4.1-flash",
+      "checks": [
+        {
+          "name": "mobile restores both completed-turn metrics from canonical history",
+          "pass": true,
+          "detail": {
+            "metrics": 2,
+            "expected": [
+              "本轮用时 11.1 秒 · 2 次模型调用 · 模型费用 0.04 credits",
+              "本轮用时 4.4 秒 · 1 次模型调用 · 模型费用 0.03 credits"
+            ]
+          }
+        },
+        {
+          "name": "mobile turn 1 matches canonical elapsed time, call count and recorded credits",
+          "pass": true,
+          "detail": {
+            "visible": "本轮用时 11.1 秒 · 2 次模型调用 · 模型费用 0.04 credits",
+            "aria": "本轮用时 11.1 秒 · 2 次模型调用 · 模型费用 0.04 credits",
+            "expected": "本轮用时 11.1 秒 · 2 次模型调用 · 模型费用 0.04 credits"
+          }
+        },
+        {
+          "name": "mobile turn 1 note fits its column without clipping or outer overflow",
+          "pass": true,
+          "detail": {
+            "rect": {
+              "x": 27,
+              "y": 268.234375,
+              "width": 336,
+              "height": 16.265625,
+              "right": 363,
+              "bottom": 284.5
+            },
+            "scrollWidth": 336,
+            "clientWidth": 336,
+            "scrollHeight": 16,
+            "clientHeight": 16,
+            "outerOverflowX": 0,
+            "fontSize": "10.5px",
+            "lineHeight": "16.275px"
+          }
+        },
+        {
+          "name": "mobile turn 2 matches canonical elapsed time, call count and recorded credits",
+          "pass": true,
+          "detail": {
+            "visible": "本轮用时 4.4 秒 · 1 次模型调用 · 模型费用 0.03 credits",
+            "aria": "本轮用时 4.4 秒 · 1 次模型调用 · 模型费用 0.03 credits",
+            "expected": "本轮用时 4.4 秒 · 1 次模型调用 · 模型费用 0.03 credits"
+          }
+        },
+        {
+          "name": "mobile turn 2 note fits its column without clipping or outer overflow",
+          "pass": true,
+          "detail": {
+            "rect": {
+              "x": 27,
+              "y": 763.921875,
+              "width": 336,
+              "height": 16.265625,
+              "right": 363,
+              "bottom": 780.1875
+            },
+            "scrollWidth": 336,
+            "clientWidth": 336,
+            "scrollHeight": 16,
+            "clientHeight": 16,
+            "outerOverflowX": 0,
+            "fontSize": "10.5px",
+            "lineHeight": "16.275px"
+          }
+        },
+        {
+          "name": "mobile still shows both readable answers and no error or recovery card",
+          "pass": true,
+          "detail": {
+            "assistant": 2,
+            "errors": []
+          }
+        },
+        {
+          "name": "mobile final axe has no rule violations",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "mobile run recorded no console, runtime, application log or failed-resource errors",
+          "pass": true,
+          "detail": {
+            "console": [],
+            "runtime": [],
+            "log": [],
+            "responses": []
+          }
+        }
+      ],
+      "errors": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "responses": []
+      },
+      "axe": {
+        "mobile-final": {
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "impact": "serious",
+              "nodes": 10,
+              "samples": [
+                {
+                  "target": [
+                    ".chat-msg-agent.chat-msg:nth-child(6) > .chat-msg-main > .chat-meta > span"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+                },
+                {
+                  "target": [
+                    ".chat-msg-agent.chat-msg:nth-child(6) > .chat-msg-main > .chat-meta > .chat-answer-copy[aria-label=\"复制这条回答\"][title=\"复制这条回答\"] > span:nth-child(2)"
+                  ],
+                  "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+                }
+              ]
+            }
+          ],
+          "passes": 42
+        }
+      },
+      "shots": [
+        {
+          "file": "v443-mobile-final.png",
+          "bytes": 84779
+        }
+      ],
+      "turns": [],
+      "chrome": "Chrome/159.0.8154.110",
+      "initial": {
+        "title": "QA v4.43.0｜每轮用时与模型费用 · YangCloud",
+        "path": "/sessions/sess_429478ad1cacffc2b76f730a",
+        "userMessages": 2,
+        "assistantMessages": 2,
+        "assistantTexts": [
+          "实际输出为：\n\n代码\n复制代码\nV443_COST_OK 42",
+          "看天气：确认明天的降雨概率、气温和风力，据此决定是否带防晒用品、外套和备用雨具。\n看食物和饮水：确认野餐食物的保鲜与保温方式，带够饮用水，并备好湿巾、垃圾袋。\n看孩子的东西：确认孩子的备用衣物、帽子、防蚊液和常用小药，以及创可贴是否带齐。"
+        ],
+        "activity": 1,
+        "activityTexts": [
+          "已完成 1 项处理\n运行命令 1\n执行明细"
+        ],
+        "dividers": [
+          "本轮结束 · 任务完成",
+          "本轮结束 · 任务完成"
+        ],
+        "metrics": [
+          {
+            "text": "本轮用时 11.1 秒 · 2 次模型调用 · 模型费用 0.04 credits",
+            "aria": "本轮用时 11.1 秒 · 2 次模型调用 · 模型费用 0.04 credits",
+            "role": "note",
+            "rect": {
+              "x": 27,
+              "y": 268.234375,
+              "width": 336,
+              "height": 16.265625,
+              "right": 363,
+              "bottom": 284.5
+            },
+            "scrollWidth": 336,
+            "clientWidth": 336,
+            "scrollHeight": 16,
+            "clientHeight": 16,
+            "color": "rgb(70, 91, 77)",
+            "fontSize": "10.5px",
+            "lineHeight": "16.275px"
+          },
+          {
+            "text": "本轮用时 4.4 秒 · 1 次模型调用 · 模型费用 0.03 credits",
+            "aria": "本轮用时 4.4 秒 · 1 次模型调用 · 模型费用 0.03 credits",
+            "role": "note",
+            "rect": {
+              "x": 27,
+              "y": 763.921875,
+              "width": 336,
+              "height": 16.265625,
+              "right": 363,
+              "bottom": 780.1875
+            },
+            "scrollWidth": 336,
+            "clientWidth": 336,
+            "scrollHeight": 16,
+            "clientHeight": 16,
+            "color": "rgb(70, 91, 77)",
+            "fontSize": "10.5px",
+            "lineHeight": "16.275px"
+          }
+        ],
+        "turnEnds": 2,
+        "busy": false,
+        "stopButtons": [],
+        "sendButtons": [
+          {
+            "text": "发送",
+            "aria": "",
+            "disabled": true
+          }
+        ],
+        "textareaDisabled": false,
+        "textareaValue": "",
+        "errors": [],
+        "outerOverflowX": 0,
+        "docW": 390,
+        "innerW": 390,
+        "docH": 2212,
+        "scrollY": 0,
+        "chat": {
+          "rect": {
+            "x": 15,
+            "y": 487.40625,
+            "width": 360,
+            "height": 302.265625,
+            "right": 375,
+            "bottom": 789.671875
+          },
+          "scrollTop": 684,
+          "scrollHeight": 987,
+          "clientHeight": 302
+        }
+      },
+      "expected": [
+        {
+          "idleId": "evt_615cb46293aaff7031f678779eaf6ca7",
+          "durationMs": 11120,
+          "credits": 0.04,
+          "modelCalls": 2,
+          "summary": "本轮用时 11.1 秒 · 2 次模型调用 · 模型费用 0.04 credits"
+        },
+        {
+          "idleId": "evt_06cc881a92c31fa6871d5ea9dc50af97",
+          "durationMs": 4365,
+          "credits": 0.03,
+          "modelCalls": 1,
+          "summary": "本轮用时 4.4 秒 · 1 次模型调用 · 模型费用 0.03 credits"
+        }
+      ],
+      "ok": true,
+      "endedAt": "2026-12-22T10:25:19.192Z"
+    }
+  },
+  "measured_summary": {
+    "interaction_checks_total": 27,
+    "passed": 27,
+    "failed": 0,
+    "desktop": "19/19",
+    "mobile": "8/8",
+    "model_display": "DeepSeek V4.1 Flash 1214",
+    "cumulative_credits": 0.07,
+    "per_turn_credits": [
+      0.04,
+      0.03
+    ],
+    "sum_matches_session_usage": true,
+    "first_turn": {
+      "duration_ms": 11120,
+      "model_calls": 2,
+      "tool_calls": 1,
+      "tool_name": "Bash",
+      "tool_result": "V443_COST_OK 42\n",
+      "visible": "本轮用时 11.1 秒 · 2 次模型调用 · 模型费用 0.04 credits"
+    },
+    "second_turn": {
+      "duration_ms": 4365,
+      "model_calls": 1,
+      "tool_calls": 0,
+      "visible": "本轮用时 4.4 秒 · 1 次模型调用 · 模型费用 0.03 credits"
+    },
+    "canonical_history_events": 20,
+    "all_history_events_have_processed_at": true,
+    "axe": {
+      "state_violations": 0,
+      "states": 5,
+      "incomplete_color_contrast_is_not_a_pass": true,
+      "passes_by_state": {
+        "desktop-turn1": 40,
+        "desktop-turn2": 42,
+        "mobile-final": 42
+      },
+      "incomplete_color_contrast_nodes_by_state": {
+        "desktop-turn1": 16,
+        "desktop-turn2": 21,
+        "mobile-final": 10
+      }
+    },
+    "browser_errors": {
+      "console": 0,
+      "runtime": 0,
+      "application_log": 0,
+      "failed_responses": 0
+    },
+    "scope_note": "The desktop run first exercised live streaming; the mobile run reloaded in a fresh browser and reconstructed both notes from canonical history. Incomplete axe findings are recorded, not certified passes."
+  },
+  "artifacts": [
+    {
+      "file": "v4.43.0-turn-metrics-desktop-turn1.png",
+      "bytes": 235709,
+      "sha256": "52d86909a204459a06011a3986fc778734ede1d91868e7cab0eb0cd2091afe05",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "v4.43.0-turn-metrics-desktop-turn2.png",
+      "bytes": 251809,
+      "sha256": "a3be748cd69687028405377c4c2b376dee1357819717568f587f25a56bf95af1",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "v4.43.0-turn-metrics-mobile-persisted.png",
+      "bytes": 84779,
+      "sha256": "68dc1f5fd3d5e638a3dc79fd4c14af3f94d6418274e5e979a313d7c1897447e3",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "tests": {
+    "contract_tests": 31,
+    "skill_tests": 9,
+    "turn_metrics_projection": 6,
+    "full_verify_report": "recorded after final verification; see acceptance report"
+  },
+  "limits": [
+    "Only counts recorded span.model_request_end model_usage credits and model calls for the active turn between first running and idle; sandbox runtime or tool credits are not included.",
+    "Duration is wall-clock time between first session.status_running and the idle boundary, including queueing and retries; it is not sum of provider latencies.",
+    "Incomplete history, missing timestamps or malformed numeric fields omit unsafe values instead of inventing metrics. New timestamps make future canonical history sufficient; pre-upgrade events without stored created_at cannot be reconstructed retrospectively.",
+    "No schema migration, new route, persistence table or backend billing change; the additive history timestamp field implements the already-recorded event time.",
+    "Client display rounds duration to 0.1 s, splits minutes/hours as needed, and rounds credits to two decimal places for the note; stored usage remains authoritative."
+  ]
+}

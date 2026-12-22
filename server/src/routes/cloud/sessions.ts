@@ -1,7 +1,7 @@
 import express from 'express';
 import { all, get, run } from '../../db.ts';
 import { now } from '../../util.ts';
-import { appendEvent, getEvent, subscribeEvents, subscribeFrames, latestEventSeq, eventsForCursor } from '../../events.ts';
+import { appendEvent, getEvent, subscribeEvents, subscribeFrames, latestEventSeq, eventsForCursor, publicEventFromRow } from '../../events.ts';
 import { sessionPublic } from '../../serialize.ts';
 import { activeTurn, requestCancel } from '../../runner.ts';
 import { currentWorkspaceId } from '../../tenant.ts';
@@ -132,12 +132,12 @@ router.get('/sessions/:id/events', (req, res) => {
   if (qs(req, 'page')) { const off = Number(qs(req, 'page')); if (Number.isInteger(off) && off > 0) { // offset pagination via subquery is handled below
       const rowsAll = all<any>('SELECT seq FROM events WHERE ' + where.join(' AND ') + ' ORDER BY seq ' + order + ' LIMIT ? OFFSET ?', ...args, limit, off);
       const seqs = rowsAll.map(r => r.seq); const rows = seqs.length ? all<any>('SELECT seq, id, type, payload, created_at FROM events WHERE session_id = ? AND seq IN (' + seqs.map(() => '?').join(',') + ') ORDER BY seq ' + order, s.id, ...seqs) : [];
-      const mapped = rows.map(r => ({ seq: r.seq, event: { id: r.id, type: r.type, ...JSON.parse(r.payload) } }));
+      const mapped = rows.map(r => ({ seq: r.seq, event: publicEventFromRow(r) }));
       return res.json({ data: mapped.map(m => m.event), first_id: mapped[0]?.event.id || null, last_id: mapped[mapped.length - 1]?.event.id || null, has_more: rowsAll.length === limit, next_page: rowsAll.length === limit ? String(off + rowsAll.length) : null });
     } }
   const rows = all<any>('SELECT seq, id, type, payload, created_at FROM events WHERE ' + where.join(' AND ') + ' ORDER BY seq ' + order + ' LIMIT ?', ...args, limit + 1);
   const more = rows.length > limit; const cut = more ? rows.slice(0, limit) : rows;
-  const data = cut.map(r => ({ id: r.id, type: r.type, ...JSON.parse(r.payload) }));
+  const data = cut.map(publicEventFromRow);
   res.json({ data, first_id: data[0]?.id || null, last_id: data[data.length - 1]?.id || null, has_more: more, next_page: more ? data[data.length - 1]?.id : null });
 });
 

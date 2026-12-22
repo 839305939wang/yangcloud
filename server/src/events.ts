@@ -30,16 +30,22 @@ export function appendEvent(sessionId: string, type: string, fields: Record<stri
   return stored;
 }
 
-export function getEvent(sessionId: string, eventId: string): StoredEvent | undefined {
-  const row = get<any>('SELECT seq, id, type, payload FROM events WHERE session_id = ? AND id = ?', sessionId, eventId);
-  if (!row) return undefined;
+/** Restore the public event shape from a stored row. The append-only created_at is the
+ * server processing time already shown by live SSE; history and cursor replay must retain
+ * it so time-based projections do not disappear after reload. A payload timestamp wins. */
+export function publicEventFromRow(row: any): PublicEvent {
   const fields = JSON.parse(row.payload || '{}');
-  const event: PublicEvent = { id: row.id, type: row.type, ...fields };
-  return { seq: Number(row.seq), event };
+  return { id: row.id, type: row.type, ...fields, ...(fields.processed_at || !row.created_at ? {} : { processed_at: row.created_at }) };
+}
+
+export function getEvent(sessionId: string, eventId: string): StoredEvent | undefined {
+  const row = get<any>('SELECT seq, id, type, payload, created_at FROM events WHERE session_id = ? AND id = ?', sessionId, eventId);
+  if (!row) return undefined;
+  return { seq: Number(row.seq), event: publicEventFromRow(row) };
 }
 
 export function listEventRows(sql: string, ...params: any[]): StoredEvent[] {
-  return all<any>(sql, ...params).map(r => ({ seq: Number(r.seq), event: { id: r.id, type: r.type, ...JSON.parse(r.payload || '{}') } }));
+  return all<any>(sql, ...params).map(r => ({ seq: Number(r.seq), event: publicEventFromRow(r) }));
 }
 
 export function subscribeEvents(sessionId: string, fn: (e: StoredEvent) => void) { return bus.on('event:' + sessionId, fn); }
@@ -51,5 +57,5 @@ export function sendContentRetract(sessionId: string, eventId: string) { bus.emi
 
 export function latestEventSeq(sessionId: string): number { const r = get<any>('SELECT MAX(seq) AS s FROM events WHERE session_id = ?', sessionId); return Number(r?.s || 0); }
 export function eventsForCursor(sessionId: string, afterSeq: number): StoredEvent[] {
-  return all<any>('SELECT seq,id,type,payload FROM events WHERE session_id = ? AND seq > ? ORDER BY seq ASC', sessionId, afterSeq).map(r => ({ seq: Number(r.seq), event: { id: r.id, type: r.type, ...JSON.parse(r.payload || '{}') } }));
+  return all<any>('SELECT seq, id, type, payload, created_at FROM events WHERE session_id = ? AND seq > ? ORDER BY seq ASC', sessionId, afterSeq).map(r => ({ seq: Number(r.seq), event: publicEventFromRow(r) }));
 }

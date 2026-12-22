@@ -1,13 +1,15 @@
 # 证据目录
 
-本目录保存可复核的视觉与机器证据（**450 个原始文件：310 张 PNG、52 张 JPEG、88 份 JSON**；连同本说明共 451 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
+本目录保存可复核的视觉与机器证据（**454 个原始文件：313 张 PNG、52 张 JPEG、89 份 JSON**；连同本说明共 455 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
 
 - 逐张说明与嵌入： [证据图册](../verification/evidence-gallery.md)。
 - 续跑自动化：在仓库根执行 `pnpm verify`。真实模型的 live 验收会花模型额度，不放进无头合同测试，记录见验收报告。
 - axe 文件是浏览器内 axe-core 4.10.2 对当时路由的结果摘要；incomplete 不等于通过。
 - v2.2-03 是合成 5xx 的演示夹具，不是真实事故；v1.0-03/04 的排队与失败卡是真实过程记录。
 
-2026-12-22 的 **v4.42.0 会话预算可调整验收（当前）** 新增 **14 件原始证据 = 13 张 PNG + 1 份脱敏 JSON**。`v4.42.0-budget-edit-live.json` 汇总自有 QA Agent/会话、OpenCode Go DeepSeek-V4.1-Flash 与真实 Chrome159.0.8154.110：在已花 0 时设 `.01 credits`，首条成功咨询实际 `.03`，诚实显示 300%／超出；下一轮在模型调用前预算阻断，无调用无增费；调至 `.50` 后第二成功回复 `.05`、累计 `.08`；收紧 `.07` 时提前警告，再下一轮阻断；在未保存修改的关闭确认中放弃草稿后移除上限，第三条真实回复 `.04`、累计 `.12`，历史与工具记录仍在，零意外错误。桌面1440×900 **37/37**、手机390×844 **15/15**，共 **52/52** 检查；18 态 axe `violations=[]`，但 17 态仍余 serious `color-contrast` incomplete（`desktop-confirm` 为空，其余节点见 JSON），不当通过。13 张 `v4.42.0-budget-edit-{desktop,mobile}-*.png` 覆盖弹窗、调用中、超上限、阻断、警告、放弃确认、移动端排版与移除。
+2026-12-22 的 **v4.43.0 每轮结束指标验收（当前）** 新增 **4 件原始证据 = 3 张 PNG + 1 份脱敏 JSON**。`v4.43.0-turn-metrics-live.json` 来自自有的 QA Agent/会话与代表模型 OpenCode Go DeepSeek-V4.1-Flash：首轮 Bash 成功、第二轮简短无工具咨询，账单 `.04+.03=.07 credits`；每次 idle 页脚只绑定自己的回合，报告墙上经过时间与已记录调用，刷新后仍显示。真实 Chrome159.0.8154.110 桌面1440×900 **19/19**、手机390×844 **8/8**，共 **27/27** 检查。三次 `v4.43.0-turn-metrics-*.png` 为两轮桌面结束与手机刷新后历史。五态 axe violations 空，但仍有 serious `color-contrast` incomplete（桌面16/21、手机10节点；详见 JSON），不当通过。初次真实验收发现读取历史未带顶层时间，补上 `processed_at` 契约并最终重测；只保留修复后的截图，不把失败当通过。不改权威正文、账本、预算、模型或 Runtime，无新表/路由/ENV/依赖。详见[每轮指标架构](../architecture/turn-metrics.md)、[ADR-0067](../decisions/0067-turn-metrics.md)与[验收报告](../verification/acceptance-report.md)。
+
+2026-12-22 的 **v4.42.0 会话预算可调整验收（历史）** 新增 **14 件原始证据 = 13 张 PNG + 1 份脱敏 JSON**。`v4.42.0-budget-edit-live.json` 汇总自有 QA Agent/会话、OpenCode Go DeepSeek-V4.1-Flash 与真实 Chrome159.0.8154.110：在已花 0 时设 `.01 credits`，首条成功咨询实际 `.03`，诚实显示 300%／超出；下一轮在模型调用前预算阻断，无调用无增费；调至 `.50` 后第二成功回复 `.05`、累计 `.08`；收紧 `.07` 时提前警告，再下一轮阻断；在未保存修改的关闭确认中放弃草稿后移除上限，第三条真实回复 `.04`、累计 `.12`，历史与工具记录仍在，零意外错误。桌面1440×900 **37/37**、手机390×844 **15/15**，共 **52/52** 检查；18 态 axe `violations=[]`，但 17 态仍余 serious `color-contrast` incomplete（`desktop-confirm` 为空，其余节点见 JSON），不当通过。13 张 `v4.42.0-budget-edit-{desktop,mobile}-*.png` 覆盖弹窗、调用中、超上限、阻断、警告、放弃确认、移动端排版与移除。
 
 2026-12-22 的 **v4.41.0 精确复制答复与代码验收（历史）** 新增 **6 件原始证据 = 5 张 PNG + 1 份脱敏 JSON**。`v4.41.0-precise-copy-live.json` 汇总 OpenCode Go DeepSeek-V4.1-Flash 在自有 QA 会话生成的一条 385 字符 Markdown：一次真实调用 `.08 credits`、零工具、`end_turn`；正文含行内命令、bash / javascript / python / text 四个围栏代码块和三行表格。真实 Chrome159 在桌面 1440×900 与手机 390×844 各执行 5 次复制（整段原文 + 四块原代码），用 `navigator.clipboard.readText()` 读回，**10/10 逐字符相等**，包括标点、引号、反斜线、HTML 样文本与尾随换行；桌面 **28/28**、手机 **30/30**，共 **58/58**。也核对即时「已复制」/`aria-label`/读屏专用状态、1.5 秒复位、重载仍呈现、手机 44px 按钮与仅块内横滚。旧异常答复仍只显示解释，复制控件为 0。五张 `v4.41.0-precise-copy-*.png` 来自自有 QA 与应用的已隐藏旧异常分支，不含真实用户对话；JSON 原始模型正文为 QA 合成题目的答复且过滤凭据。五态 axe `violations=[]`，但各余 serious `color-contrast` incomplete（桌面初始/已复制各 2 节点、旧异常 7 节点，手机初始/已复制各 1 节点）；未清、**不当通过或 WCAG 认证**。详见[证据图库](../verification/evidence-gallery.md)、[验收报告](../verification/acceptance-report.md)与[复制架构](../architecture/answer-code-copy.md)。
 

@@ -2,7 +2,8 @@
 
 > 基线 v4.3.0 · 2026-12-20 · 这是 YangCloud HTTP API 的入口页，帮助你选对入口、完成认证、发出第一批请求，并按领域找到精确参考。相关：[文档中心](../README.md) · [通用约定](./api-conventions.md) · [错误参考](./api-errors.md) · [API 与运行边界](./api-boundaries.md) · [安全模型](./security-model.md)。
 
-> **v4.42.0（当前增量）**：无新路由、响应信封或账本字段。既有 Session 创建/更新复用 `budget:null` 或 `{type:"limit", max_credit_cost}`；服务端创建/更新共用有限正数校验（有限正数或非空数字字符串，其余400 `invalid_budget_limit`），使空闲会话可调整/移除上限。界面忙碌时禁用属于浏览器限制，不新增 API 回合锁；既有终端占用守卫、租户校验和持久事件格式不变。预算仍是调用前检查，单次调用可略超、不退款、不改旧记录或 Agent。详见 [Sessions v4.42 增量](./api-sessions.md)与[预算调整架构](../architecture/session-budget-editing.md)、[ADR-0066](../decisions/0066-editable-session-budget.md)。
+> **v4.43.0（当前增量）**：无新路由、响应信封或账本字段。普通持久事件的历史/分页/游标读取新增可选顶层 `processed_at`；payload 自带则保留，否则来自行内既有 `created_at`，不新增表列，也不改变事件类型、顺序或 SSE 实时增量。控制台在回合结束后用既有事件投影用时、调用次数与模型费用，不写回、不计账。见[每轮指标架构](../architecture/turn-metrics.md)与 [ADR-0067](../decisions/0067-turn-metrics.md)。
+> **v4.42.0（历史增量）**：无新路由、响应信封或账本字段。既有 Session 创建/更新复用 `budget:null` 或 `{type:"limit", max_credit_cost}`；服务端创建/更新共用有限正数校验（有限正数或非空数字字符串，其余400 `invalid_budget_limit`），使空闲会话可调整/移除上限。界面忙碌时禁用属于浏览器限制，不新增 API 回合锁；既有终端占用守卫、租户校验和持久事件格式不变。预算仍是调用前检查，单次调用可略超、不退款、不改旧记录或 Agent。详见 [Sessions v4.42 增量](./api-sessions.md)与[预算调整架构](../architecture/session-budget-editing.md)、[ADR-0066](../decisions/0066-editable-session-budget.md)。
 > **v4.41.0（历史增量）**：无新路由、请求/响应字段、持久事件或服务端行为。控制台对可读助手答复提供逐条原文复制，对每个围栏代码块提供块内原代码复制；数据来自已持久化的 `agent.message` 与当前渲染的代码子树，复制结果不写回服务、不新增用量，也不执行代码。这是浏览器读取辅助，API 调用方忽略即可；见[复制架构](../architecture/answer-code-copy.md)与 [ADR-0065](../decisions/0065-precise-answer-copy.md)。
 > **v4.40.0（历史增量）**：无新路由、HTTP 请求/响应字段、持久事件类型或服务端行为。浏览器在最近一次成功结束且已有可读最终答复的 max_turns／max_tokens 回合后，可从已有事件投影一张继续卡；这只是控制台读取既有历史。用户点「继续推进」时沿用原发送路径追加一条普通 user_message，即新回合、新消息 ID、正常预算/计费/事件；不自动发送、不改写旧答复，也不改变 API 调用者的等待/重试语义。见[继续机制架构](../architecture/continuation-offer.md)与 [ADR-0064](../decisions/0064-continuation-offer.md)。
 
@@ -246,7 +247,7 @@ Environment 与 Skills 的字段细节、哪些行为已实现以及环境脚本
 }
 ```
 
-注意 `session.status_running` 的 payload 为空，历史里的对象只有 `id`、`type`（实时 SSE 帧另带顶层 `processed_at`）；`session.status_idle` 的 `stop_reason` 才是本轮答案的终点。`stop_reason.type` 为 `error` 或 `retries_exhausted` 时，在它之前应能找到 `session.error`；取消后以 `cancelled` 结束。若需要逐字看到模型草稿，在 SSE 订阅加 `event_deltas=agent.message,agent.thinking`，但仍以持久 `agent.message` 为准。
+注意 `session.status_running` 的 payload 为空，普通历史对象为 `id`、`type`，v4.43 起还带可选顶层 `processed_at`（payload 自带优先，否则来自该行已有 `created_at`，实时帧同）；`session.status_idle` 的 `stop_reason` 才是本轮答案的终点。`stop_reason.type` 为 `error` 或 `retries_exhausted` 时，在它之前应能找到 `session.error`；取消后以 `cancelled` 结束。若需要逐字看到模型草稿，在 SSE 订阅加 `event_deltas=agent.message,agent.thinking`，但仍以持久 `agent.message` 为准。
 
 ### 5.2 遇到错误先看哪里
 

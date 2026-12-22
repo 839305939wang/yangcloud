@@ -1,14 +1,15 @@
 import MarkdownBody from './MarkdownBody';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, Clock3 } from 'lucide-react';
 import type { ApiEvent, Session } from '../../types';
 import { AgentGlyph, CopyButton, cx } from '../../components';
 import { formatDateTime } from '../../util';
 import { stopLabel, textOf, userMessageParts } from './sessionModel';
 import { isLeakedToolProtocol } from './finalAnswer';
+import { formatTurnDuration, turnMetricsSummary, type TurnMetrics } from './turnMetrics';
 
-type Props = { ev: ApiEvent; session: Session; rescheduleActive?: boolean };
+type Props = { ev: ApiEvent; session: Session; rescheduleActive?: boolean; metrics?: TurnMetrics };
 
-export default function ChatEventItem({ ev, session, rescheduleActive = false }: Props) {
+export default function ChatEventItem({ ev, session, rescheduleActive = false, metrics }: Props) {
                   if (ev.type === 'user.message') {
                     const { text, images } = userMessageParts(ev.content);
                     if (!text.trim() && !images.length) return null;
@@ -69,7 +70,7 @@ export default function ChatEventItem({ ev, session, rescheduleActive = false }:
                   if (ev.type === 'session.status_idle') {
                     const label = stopLabel(ev.stop_reason) || '本轮结束';
                     const stoppedByCancel = !!ev.stop_reason && ev.stop_reason.type === 'cancelled';
-                    return <div className="chat-divider" key={ev.id}><span className="chat-divider-line" /><span className="chat-divider-text">{stoppedByCancel ? '已停止本轮' : '本轮结束 · ' + label}{ev.stop_reason && ev.stop_reason.type === 'budget_reached' ? ' · 可在右侧查看预算' : ''}</span><span className="chat-divider-line" /></div>;
+                    return <div className="chat-turn-end" key={ev.id}><div className="chat-divider"><span className="chat-divider-line" /><span className="chat-divider-text">{stoppedByCancel ? '已停止本轮' : '本轮结束 · ' + label}{ev.stop_reason && ev.stop_reason.type === 'budget_reached' ? ' · 可在右侧查看预算' : ''}</span><span className="chat-divider-line" /></div>{metrics ? <p className="chat-turn-metrics" role="note" aria-label={turnMetricsSummary(metrics)}><Clock3 size={12} aria-hidden="true" /><span>本轮用时 <b>{formatTurnDuration(metrics.durationMs)}</b></span><span className="chat-turn-metrics-dot" aria-hidden="true">·</span><span>{metrics.modelCalls} 次模型调用</span><span className="chat-turn-metrics-dot" aria-hidden="true">·</span><span>模型费用 <b>{metrics.credits.toFixed(2)} credits</b></span></p> : null}</div>;
                   }
                   if (ev.type === 'session.status_rescheduled') return rescheduleActive ? <div className="chat-divider" key={ev.id}><span className="chat-divider-line" /><span className="chat-divider-text">临时错误，正在重新调度…</span><span className="chat-divider-line" /></div> : null;
                   if (ev.type === 'session.status_terminated') return <div className="chat-divider" key={ev.id}><span className="chat-divider-line" /><span className="chat-divider-text">会话已终止</span><span className="chat-divider-line" /></div>;

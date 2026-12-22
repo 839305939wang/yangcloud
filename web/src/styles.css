@@ -3605,3 +3605,10 @@ body.modal-open { overflow: hidden; }
   .session-budget-stat { padding: 9px 10px; }
   .session-budget-stat b { font-size: 18px; }
 }
+
+/* v4.43.0 Turn metrics: actual recorded model charges and elapsed time at each completed turn boundary. */
+.chat-turn-end { display: flex; flex-direction: column; align-items: stretch; gap: 5px; width: 100%; min-width: 0; }
+.chat-turn-metrics { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 3px 5px; margin: 0; color: #465b4d; font-size: 10.5px; line-height: 1.55; letter-spacing: .01em; text-align: center; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.chat-turn-metrics svg { flex: none; margin-right: 1px; color: #526e5b; }
+.chat-turn-metrics b { color: #2d4636; font-weight: 650; }
+.chat-turn-metrics-dot { color: #65776a; }

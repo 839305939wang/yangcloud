@@ -13,6 +13,8 @@ import { useSessionDraft } from './useSessionDraft';
 import { useSessionOutline } from './useSessionOutline';
 import { useSessionFind } from './useSessionFind';
 import { questionReuseConflict, type QuestionReuseConflict } from './questionReuse';
+import { ANSWER_QUOTE_MAX_CHARS, MAX_SESSION_DRAFT_CHARS, appendQuoteToDraft, type AnswerQuoteExcerpt, type AnswerQuoteTarget } from './answerQuote';
+import { useAnswerQuoteSelection } from './useAnswerQuoteSelection';
 import type { AgentResponseMode } from '../agent-editor/responseMode';
 
 export type PendingImage = { localId: string; name: string; previewUrl: string; status: 'uploading' | 'ready' | 'error'; fileId?: string; mimeType?: string; width?: number; height?: number; sizeBytes?: number; error?: string; file?: File };
@@ -38,7 +40,6 @@ export function useSessionController(id: string, starterPrompt: string) {
   const [connection, setConnection] = useState<'connecting' | 'live' | 'reconnecting' | 'closed'>('connecting');
   const draft = useSessionDraft(id, starterPrompt);
   const input = draft.text;
-  const setInput = draft.setText;
   const [pendingImages, setPendingImages] = useState<PendingImage[]>([]);
   const pendingImagesRef = useRef<PendingImage[]>([]);
   pendingImagesRef.current = pendingImages;
@@ -72,6 +73,8 @@ export function useSessionController(id: string, starterPrompt: string) {
   const [budgetError, setBudgetError] = useState('');
   const budgetSavingRef = useRef(false);
   const [actionError, setActionError] = useState('');
+  // Editing the draft acknowledges the previous inline error instead of leaving a stale warning beside a changed value.
+  const setInput = (value: string) => { draft.setText(value); setActionError(''); };
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [archiving, setArchiving] = useState(false);
   const [restoring, setRestoring] = useState(false);
@@ -88,6 +91,7 @@ export function useSessionController(id: string, starterPrompt: string) {
   const [reuseConflict, setReuseConflict] = useState<QuestionReuseConflict | null>(null);
   // Reuse feedback stays beside the draft instead of adding transient overlays over the composer.
   const [reuseNotice, setReuseNotice] = useState('');
+  const [quoteTarget, setQuoteTarget] = useState<AnswerQuoteTarget | null>(null);
   const [detached, setDetached] = useState(false);
   const detachedRef = useRef(false);
   // Set when the focused floating return button is about to unmount. React hands
@@ -97,12 +101,13 @@ export function useSessionController(id: string, starterPrompt: string) {
   const prevIdRef = useRef(id);
   const outline = useSessionOutline(events, scrollRef);
   const find = useSessionFind(events, scrollRef);
+  const quoteSelection = useAnswerQuoteSelection(scrollRef, !!session && !session.archived_at && session.status !== 'terminated');
   const cancelComposerFocus = () => {
     if (composerFocusFrameRef.current) { window.cancelAnimationFrame(composerFocusFrameRef.current); composerFocusFrameRef.current = 0; }
   };
   // Modal close restores its opener on the next frame. Waiting two frames lets an explicit
   // replacement land focus in the composer after that restoration instead of being stolen back.
-  const focusComposerSoon = () => {
+  const focusComposerSoon = (caretAtEnd = false) => {
     cancelComposerFocus();
     composerFocusFrameRef.current = window.requestAnimationFrame(() => {
       composerFocusFrameRef.current = window.requestAnimationFrame(() => {
@@ -110,6 +115,11 @@ export function useSessionController(id: string, starterPrompt: string) {
         const el = composerRef.current;
         if (!el || el.disabled) return;
         el.focus({ preventScroll: true });
+        if (caretAtEnd) {
+          el.setSelectionRange(el.value.length, el.value.length);
+          // A programmatic append can leave the caret at the end while the textarea stays scrolled to its start.
+          el.scrollTop = el.scrollHeight;
+        }
         // Reveal the complete composer (controls and inline notice), not only the text box.
         (el.closest('.composer-area') || el).scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
       });
@@ -120,7 +130,7 @@ export function useSessionController(id: string, starterPrompt: string) {
   useEffect(() => {
     let alive = true;
     setLoading(true); setLoadError(''); setSession(null); setEvents([]); setStreams({}); setActionError(''); setStopping(false);
-    setReuseConflict(null); setReuseNotice('');
+    setReuseConflict(null); setReuseNotice(''); setQuoteTarget(null); quoteSelection.clear();
     setDetached(false); detachedRef.current = false; focusTranscriptRef.current = false; seenBeforeDetachRef.current.clear();
     (async () => {
       try {
@@ -141,7 +151,7 @@ export function useSessionController(id: string, starterPrompt: string) {
   // In-place navigation to another session must clear the draft. A freshly mounted session may have a template starter task.
   useEffect(() => {
     if (prevIdRef.current !== id) {
-      prevIdRef.current = id; setInput(''); setActionError(''); setReuseNotice('');
+      prevIdRef.current = id; setInput(''); setActionError(''); setReuseNotice(''); setQuoteTarget(null); quoteSelection.clear();
       abandonPendingImages(pendingImagesRef.current);
       setPendingImages([]);
     }
@@ -405,7 +415,7 @@ export function useSessionController(id: string, starterPrompt: string) {
     try {
       const res = await cloudApi<{ data: ApiEvent[] }>('/sessions/' + id + '/events', { method: 'POST', body: { events: [{ type: 'user.message', content }] } });
       setEvents(prev => mergeEvents(prev, res.data || []));
-      setReuseNotice('');
+      setReuseNotice(''); quoteSelection.clear(); setQuoteTarget(null);
       if (override === undefined) setInput('');
       const sent = new Set(ready.map(img => img.localId));
       for (const img of ready) releasePreview(img.previewUrl);
@@ -443,6 +453,30 @@ export function useSessionController(id: string, starterPrompt: string) {
     // Replace the latest local draft, including anything uploaded while the confirmation was open.
     loadReusedQuestion(target.question, true);
   };
+  // Selected answer text is appended locally. Pending images and any earlier draft survive; nothing is sent.
+  const applyAnswerQuote = (excerpt: AnswerQuoteExcerpt) => {
+    setQuoteTarget(null);
+    if (cannotSend) { setActionError('当前会话不能编辑草稿，未加入引用。'); return; }
+    const next = appendQuoteToDraft(input, excerpt.text);
+    if (next.length > MAX_SESSION_DRAFT_CHARS) {
+      quoteSelection.clear();
+      setActionError('加入这段引用会超过草稿 ' + MAX_SESSION_DRAFT_CHARS + ' 个字符上限；未添加引用。请先删减草稿或缩短选区。');
+      return;
+    }
+    quoteSelection.clear();
+    window.getSelection()?.removeAllRanges();
+    setInput(next); setActionError('');
+    setReuseNotice(excerpt.truncated
+      ? '已把前 ' + ANSWER_QUOTE_MAX_CHARS + ' 个字符（末尾有省略号）追加到草稿，尚未发送；可在引用下方继续写追问。'
+      : '已把所选的回答文字追加到草稿，尚未发送；可在引用下方继续写追问。');
+    focusComposerSoon(true);
+  };
+  const applySelectedAnswerQuote = () => { const excerpt = quoteSelection.candidate; if (excerpt) applyAnswerQuote(excerpt); };
+  const openAnswerQuotePicker = (answerId: string, text: string) => {
+    if (cannotSend || !text) return;
+    quoteSelection.clear(); setQuoteTarget({ answerId, text });
+  };
+  const closeAnswerQuotePicker = () => setQuoteTarget(null);
   const stopTurn = async () => {
     if (stopping) return;
     setStopping(true); setActionError('');
@@ -590,6 +624,7 @@ export function useSessionController(id: string, starterPrompt: string) {
     modelSaving, modelPickerOpen, setModelPickerOpen, saveSessionModel,
     input, setInput, draftStatus: draft.status, draftRestored: draft.restored, pendingImages, uploadingImages, uploadImages, removeImage, retryImage, sending, stopping, actionError,
     composerRef, reuseConflict, reuseNotice, reuseQuestion, closeReuseQuestion, confirmReuseQuestion,
+    quoteTarget, quoteSelection, applySelectedAnswerQuote, openAnswerQuotePicker, closeAnswerQuotePicker, applyAnswerQuote,
     archiveOpen, setArchiveOpen, archiving, restoring, reclaimOpen, setReclaimOpen, reclaiming, renameOpen, setRenameOpen, renameValue, setRenameValue, renaming,
     exportOpen, openExport, closeExport,
     scrollRef, onScroll, loadOlder, submit, stopTurn, archive, restoreSession, reclaimSandbox, openRename, rename, copyTranscript,

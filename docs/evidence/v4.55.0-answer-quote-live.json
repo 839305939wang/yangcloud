@@ -1,0 +1,1083 @@
+{
+  "version": "4.55.0",
+  "feature": "quote selected readable answer text into an editable unsent local draft",
+  "recordedAt": "2026-12-22T20:40:10.222Z",
+  "production": {
+    "origin": "http://127.0.0.1:4310",
+    "version": "4.55.0",
+    "status": "ok",
+    "ready": "ready",
+    "remote": {
+      "registration": "closed",
+      "registration_enabled": false,
+      "secure_cookies": true,
+      "hsts": true,
+      "valid": true
+    }
+  },
+  "browser": "Chrome/159.0.8154.110",
+  "scope": {
+    "backend": false,
+    "publicApiChanged": false,
+    "schemaChanged": false,
+    "newDependencies": false,
+    "runtimeChanged": false,
+    "onlyOwnQaFixtures": "Yes. No private user sessions were opened or published in this evidence."
+  },
+  "fixture": {
+    "agent": "agent_205290037a42a550028aaa4e",
+    "session": "sess_5bba0fe6b24acb17b64eda08",
+    "title": "QA v4.53.0｜重新编辑提问与草稿冲突",
+    "model": "opencode-go:deepseek-v4.1-flash",
+    "qaTag": "v4.55.0 answer quote QA"
+  },
+  "baseline": {
+    "questionUserEvent": "evt_32b660fcd556e3a0341882f05c525e98",
+    "answerAgentEvent": "evt_3bb8acc09c84ab5b31d634a40cc8e3a8",
+    "answer": "Bash 已成功执行，并输出了 V453_BASE_OK。",
+    "counts": {
+      "user.message": 1,
+      "session.status_running": 1,
+      "span.model_request_start": 2,
+      "agent.thinking": 1,
+      "span.model_request_end": 2,
+      "agent.tool_use": 1,
+      "agent.tool_result": 1,
+      "agent.message": 1,
+      "session.usage": 1,
+      "session.status_idle": 1,
+      "session.sandbox_recycled": 1
+    },
+    "modelCredits": 0.03
+  },
+  "totals": {
+    "desktop": "34/34",
+    "mobile": "22/22",
+    "passed": 56,
+    "total": 56
+  },
+  "desktop": {
+    "endedAt": "2026-12-22T20:37:25.523Z",
+    "checks": [
+      {
+        "name": "hardened own production serves v4.55.0 healthy and ready",
+        "pass": true
+      },
+      {
+        "name": "own real Flash QA fixture has one canonical question and a readable assistant answer with credits",
+        "pass": true
+      },
+      {
+        "name": "loaded canonical answer offers a native named 引用 action while no selection action or draft appears initially",
+        "pass": true
+      },
+      {
+        "name": "initial page has no horizontal overflow and a writable composer textarea",
+        "pass": true
+      },
+      {
+        "name": "axe initial reports zero confirmed violations",
+        "pass": true
+      },
+      {
+        "name": "real mouse drag over part of the rendered answer exposes a named floating 引用所选文字 action with the selected character count",
+        "pass": true
+      },
+      {
+        "name": "axe selection-action reports zero confirmed violations",
+        "pass": true
+      },
+      {
+        "name": "real click on the floating action appends the normalized selected text to the empty local draft, focuses textarea at the end and shows an inline polite unsent notice",
+        "pass": true
+      },
+      {
+        "name": "draft and inline notice fit in the desktop viewport above the composer actions",
+        "pass": true
+      },
+      {
+        "name": "axe quoted-to-empty-draft reports zero confirmed violations",
+        "pass": true
+      },
+      {
+        "name": "real typing continues below the quoted text without sending or dropping the draft",
+        "pass": true
+      },
+      {
+        "name": "a distinct selection replaces the candidate and preserves the unsent existing draft",
+        "pass": true
+      },
+      {
+        "name": "second quote appends below the existing draft separated by a blank line, caret at end, notice remains inline and nothing is sent",
+        "pass": true
+      },
+      {
+        "name": "axe quoted-below-existing reports zero confirmed violations",
+        "pass": true
+      },
+      {
+        "name": "own pending real image attachment is uploaded and ready while the draft remains editable",
+        "pass": true
+      },
+      {
+        "name": "with a pending image, a rendered-answer selection still exposes the quote action and keeps the image ready",
+        "pass": true
+      },
+      {
+        "name": "quoting with a pending image appends below the draft and preserves the ready attachment, with no send or deletion",
+        "pass": true
+      },
+      {
+        "name": "axe quoted-with-image-preserved reports zero confirmed violations",
+        "pass": true
+      },
+      {
+        "name": "a quote that would exceed the 200000-character local draft limit is rejected before editing: draft is retained, attachment preserved, notice says where the limit is only through actionError",
+        "pass": true
+      },
+      {
+        "name": "axe draft-limit-guard reports zero confirmed violations",
+        "pass": true
+      },
+      {
+        "name": "restoring a valid draft clears the inline size error without sending",
+        "pass": true
+      },
+      {
+        "name": "meta 引用 opens an aria-modal labelled picker with the raw original answer in a named read-only textarea",
+        "pass": true
+      },
+      {
+        "name": "picker has no confirmed violations, fits the desktop viewport, names unselected copy as disabled, and autofocus lands in the dialog",
+        "pass": true
+      },
+      {
+        "name": "axe picker-open reports zero confirmed violations",
+        "pass": true
+      },
+      {
+        "name": "real Ctrl+A selects the entire raw answer within the picker textarea, updates the polite character count and enables the primary quote button",
+        "pass": true
+      },
+      {
+        "name": "axe picker-selected reports zero confirmed violations",
+        "pass": true
+      },
+      {
+        "name": "Escape closes the picker without changing the draft, removes inert from the root and restores a named focused opener",
+        "pass": true
+      },
+      {
+        "name": "Cancel closes the picker, preserves all existing draft text and image, and restores focus to the answer action",
+        "pass": true
+      },
+      {
+        "name": "confirming the picker appends the full normalized raw answer below the existing draft and image, focuses textarea at the end at the 2000-char cap, and makes no send",
+        "pass": true
+      },
+      {
+        "name": "axe picker-quoted-raw reports zero confirmed violations",
+        "pass": true
+      },
+      {
+        "name": "the picker 全选回答 button selects all raw answer text, reports the count and appends that excerpt on quote",
+        "pass": true
+      },
+      {
+        "name": "cleanup removes only the own unsent QA image and leaves no error; canonical data and model billing stay untouched",
+        "pass": true
+      },
+      {
+        "name": "all quote flows remain local: canonical events, usage and credits are unchanged and network mutations contain only the own QA upload and its cleanup",
+        "pass": true
+      },
+      {
+        "name": "no browser console errors, exceptions, log warnings/errors or failed HTTP responses",
+        "pass": true
+      }
+    ],
+    "initial": {
+      "answerAction": {
+        "tag": "BUTTON",
+        "rectOnly": {
+          "x": 1025,
+          "y": 504.140625,
+          "w": 55,
+          "h": 32
+        },
+        "text": "引用",
+        "ariaLabel": "从这条回答选择文字并引用到输入框"
+      },
+      "noSelectionAction": true,
+      "draft": ""
+    },
+    "selection": {
+      "method": "real mouse drag over rendered canonical answer text",
+      "selected": "已成功执行",
+      "floatingAction": {
+        "tag": "BUTTON",
+        "x": 964,
+        "y": 657.984375,
+        "w": 121,
+        "h": 38,
+        "right": 1085,
+        "bottom": 695.984375,
+        "text": "引用所选文字",
+        "ariaLabel": "引用所选回答文字到输入框，已选 5 个字符",
+        "title": "把选中的回答文字追加到当前草稿，不会覆盖已有内容、不会包含图片，也不会自动发送。"
+      }
+    },
+    "firstQuote": {
+      "draft": "已成功执行",
+      "input": {
+        "x": 308,
+        "y": 799.296875,
+        "w": 768,
+        "h": 46,
+        "right": 1076,
+        "bottom": 845.296875,
+        "focused": true,
+        "chars": 5,
+        "selectionStart": 5,
+        "selectionEnd": 5,
+        "scrollTop": 0,
+        "scrollHeight": 46,
+        "clientHeight": 46
+      },
+      "notice": {
+        "x": 295,
+        "y": 748.484375,
+        "w": 794,
+        "h": 33.8125,
+        "right": 1089,
+        "bottom": 782.296875,
+        "minHeight": "0px",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(36, 75, 53)",
+        "color": "rgb(36, 75, 53)",
+        "bg": "rgb(240, 246, 239)",
+        "display": "flex",
+        "zIndex": "auto",
+        "text": "已把所选的回答文字追加到草稿，尚未发送；可在引用下方继续写追问。",
+        "role": "status",
+        "live": "polite"
+      }
+    },
+    "typedBeforeSecond": "已成功执行 请举一个实际例子。\n\n并输出了",
+    "secondQuote": {
+      "draft": "已成功执行 请举一个实际例子。\n\n并输出了",
+      "input": {
+        "x": 308,
+        "y": 799.296875,
+        "w": 768,
+        "h": 46,
+        "right": 1076,
+        "bottom": 845.296875,
+        "focused": true,
+        "chars": 21,
+        "selectionStart": 21,
+        "selectionEnd": 21,
+        "scrollTop": 19,
+        "scrollHeight": 65,
+        "clientHeight": 46
+      },
+      "notice": {
+        "x": 295,
+        "y": 748.484375,
+        "w": 794,
+        "h": 33.8125,
+        "right": 1089,
+        "bottom": 782.296875,
+        "minHeight": "0px",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(36, 75, 53)",
+        "color": "rgb(36, 75, 53)",
+        "bg": "rgb(240, 246, 239)",
+        "display": "flex",
+        "zIndex": "auto",
+        "text": "已把所选的回答文字追加到草稿，尚未发送；可在引用下方继续写追问。",
+        "role": "status",
+        "live": "polite"
+      }
+    },
+    "pendingImage": {
+      "upload": {
+        "method": "POST",
+        "path": "/api/v1/cloud/files",
+        "status": 201
+      },
+      "attachment": {
+        "name": "v453-qa.png",
+        "ready": true,
+        "cls": "composer-attachment is-ready"
+      },
+      "cleanup": {
+        "seq": 2,
+        "method": "DELETE",
+        "path": "/api/v1/cloud/files/file_bd8d4bf8d8b835762f9ddb40",
+        "status": 200
+      },
+      "note": "A tiny own test PNG was uploaded through the real composer file input, preserved during quote operations, then removed by its native remove button."
+    },
+    "thirdQuote": {
+      "draft": "已成功执行 请举一个实际例子。\n\n并输出了\n\nV453_BASE_OK",
+      "input": {
+        "x": 308,
+        "y": 799.296875,
+        "w": 768,
+        "h": 46,
+        "right": 1076,
+        "bottom": 845.296875,
+        "focused": true,
+        "chars": 35,
+        "selectionStart": 35,
+        "selectionEnd": 35,
+        "scrollTop": 62,
+        "scrollHeight": 108,
+        "clientHeight": 46
+      }
+    },
+    "limitGuard": {
+      "injectedDraftLength": 199994,
+      "maxChars": 200000,
+      "error": "加入这段引用会超过草稿 200000 个字符上限；未添加引用。请先删减草稿或缩短选区。",
+      "imageStillPending": true,
+      "note": "Boundary value was injected through the controlled textarea input to reach the real client guard without thousands of keystrokes."
+    },
+    "picker": {
+      "openedFromMeta": "引用回答中的文字",
+      "ariaModal": "true",
+      "rectOnly": {
+        "x": 375,
+        "y": 160.671875,
+        "w": 690,
+        "h": 578.65625
+      },
+      "source": "Bash 已成功执行，并输出了 V453_BASE_OK。",
+      "rawCharCount": 29,
+      "readOnly": true,
+      "initialStatus": {
+        "x": 399,
+        "y": 586.796875,
+        "w": 642,
+        "h": 34.390625,
+        "right": 1041,
+        "bottom": 621.1875,
+        "minHeight": "auto",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(36, 75, 53)",
+        "color": "rgb(36, 75, 53)",
+        "bg": "rgb(240, 246, 239)",
+        "display": "block",
+        "zIndex": "auto",
+        "text": "尚未选中文字。拖选一段文字，或使用“全选回答”；选中后才能引用。",
+        "role": "status",
+        "live": "polite"
+      },
+      "selectedVia": "real macOS Cmd+A keyboard edit command inside focused raw textarea",
+      "selectedStatus": {
+        "x": 399,
+        "y": 586.796875,
+        "w": 642,
+        "h": 34.390625,
+        "right": 1041,
+        "bottom": 621.1875,
+        "minHeight": "auto",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(36, 75, 53)",
+        "color": "rgb(36, 75, 53)",
+        "bg": "rgb(240, 246, 239)",
+        "display": "block",
+        "zIndex": "auto",
+        "text": "已选中 29 个字符，可以引用到草稿。",
+        "role": "status",
+        "live": "polite"
+      },
+      "buttonStates": [
+        {
+          "text": "关闭弹窗",
+          "disabled": false,
+          "className": "icon-btn"
+        },
+        {
+          "text": "全选回答",
+          "disabled": false,
+          "className": "btn btn-outline btn-sm"
+        },
+        {
+          "text": "取消",
+          "disabled": false,
+          "className": "btn btn-secondary btn-md"
+        },
+        {
+          "text": "引用所选文字",
+          "disabled": true,
+          "className": "btn btn-primary btn-md"
+        }
+      ],
+      "selectedButtons": [
+        {
+          "text": "全选回答",
+          "disabled": false
+        },
+        {
+          "text": "取消",
+          "disabled": false
+        },
+        {
+          "text": "引用所选文字",
+          "disabled": false
+        }
+      ],
+      "escapePreserved": true,
+      "cancelPreserved": true,
+      "rawAppendDraft": "已成功执行 请举一个实际例子。\n\n并输出了\n\nV453_BASE_OK\n\nBash 已成功执行，并输出了 V453_BASE_OK。",
+      "rawAppendInput": {
+        "x": 308,
+        "y": 799.296875,
+        "w": 768,
+        "h": 46,
+        "right": 1076,
+        "bottom": 845.296875,
+        "focused": true,
+        "chars": 66,
+        "selectionStart": 66,
+        "selectionEnd": 66,
+        "scrollTop": 105,
+        "scrollHeight": 151,
+        "clientHeight": 46
+      },
+      "rawAppendNotice": {
+        "x": 295,
+        "y": 678.484375,
+        "w": 794,
+        "h": 33.8125,
+        "right": 1089,
+        "bottom": 712.296875,
+        "minHeight": "0px",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(36, 75, 53)",
+        "color": "rgb(36, 75, 53)",
+        "bg": "rgb(240, 246, 239)",
+        "display": "flex",
+        "zIndex": "auto",
+        "text": "已把所选的回答文字追加到草稿，尚未发送；可在引用下方继续写追问。",
+        "role": "status",
+        "live": "polite"
+      },
+      "selectAllControlUsed": "real mouse click on 全选回答 plus real Cmd+A keyboard edit"
+    },
+    "requests": [
+      {
+        "seq": 1,
+        "method": "POST",
+        "path": "/api/v1/cloud/files",
+        "status": 201
+      },
+      {
+        "seq": 2,
+        "method": "DELETE",
+        "path": "/api/v1/cloud/files/file_bd8d4bf8d8b835762f9ddb40",
+        "status": 200
+      }
+    ],
+    "errors": {
+      "console": [],
+      "runtime": [],
+      "log": [],
+      "responses": []
+    },
+    "axe": {
+      "initial": {
+        "confirmedViolations": 0,
+        "passes": 41,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 20
+          }
+        ],
+        "note": "Incomplete color-contrast was not counted as passing."
+      },
+      "selection-action": {
+        "confirmedViolations": 0,
+        "passes": 41,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 20
+          }
+        ],
+        "note": "Incomplete color-contrast was not counted as passing."
+      },
+      "quoted-to-empty-draft": {
+        "confirmedViolations": 0,
+        "passes": 41,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 20
+          }
+        ],
+        "note": "Incomplete color-contrast was not counted as passing."
+      },
+      "quoted-below-existing": {
+        "confirmedViolations": 0,
+        "passes": 41,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 20
+          }
+        ],
+        "note": "Incomplete color-contrast was not counted as passing."
+      },
+      "quoted-with-image-preserved": {
+        "confirmedViolations": 0,
+        "passes": 45,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 20
+          }
+        ],
+        "note": "Incomplete color-contrast was not counted as passing."
+      },
+      "draft-limit-guard": {
+        "confirmedViolations": 0,
+        "passes": 45,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 20
+          }
+        ],
+        "note": "Incomplete color-contrast was not counted as passing."
+      },
+      "picker-open": {
+        "confirmedViolations": 0,
+        "passes": 32,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 2
+          }
+        ],
+        "note": "Incomplete color-contrast was not counted as passing."
+      },
+      "picker-selected": {
+        "confirmedViolations": 0,
+        "passes": 32,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 2
+          }
+        ],
+        "note": "Incomplete color-contrast was not counted as passing."
+      },
+      "picker-quoted-raw": {
+        "confirmedViolations": 0,
+        "passes": 45,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 20
+          }
+        ],
+        "note": "Incomplete color-contrast was not counted as passing."
+      }
+    }
+  },
+  "mobile": {
+    "endedAt": "2026-12-22T20:37:47.922Z",
+    "checks": [
+      {
+        "name": "hardened own production serves v4.55.0 healthy and ready",
+        "pass": true
+      },
+      {
+        "name": "own real Flash QA fixture has one canonical question and a readable assistant answer with credits",
+        "pass": true
+      },
+      {
+        "name": "loaded canonical answer offers a native named 引用 action while no selection action or draft appears initially",
+        "pass": true
+      },
+      {
+        "name": "initial page has no horizontal overflow and a writable composer textarea",
+        "pass": true
+      },
+      {
+        "name": "axe initial reports zero confirmed violations",
+        "pass": true
+      },
+      {
+        "name": "programmatic DOM selection of rendered answer text produces the floating named action; at least one real touch target is at least 44px high on mobile",
+        "pass": true
+      },
+      {
+        "name": "after scrolling away from latest, the floating quote action stacks above 回到最新 without occluding it and both stay inside the stage",
+        "pass": true
+      },
+      {
+        "name": "axe selection-action reports zero confirmed violations",
+        "pass": true
+      },
+      {
+        "name": "real mobile touch on the floating quote action appends the selected text to the empty local draft, focuses the textarea and shows an inline polite notice without sending",
+        "pass": true
+      },
+      {
+        "name": "after mobile touch, the notice, textarea and inline composer status remain within the viewport and no outer overflow appears",
+        "pass": true
+      },
+      {
+        "name": "axe quoted-empty reports zero confirmed violations",
+        "pass": true
+      },
+      {
+        "name": "after revealing the readable answer toolbar by real scrolling, its 44px 引用 touch target is visible inside the scroll viewport",
+        "pass": true
+      },
+      {
+        "name": "real touch on the answer 引用 action opens a single aria-modal picker with raw read-only source, polite status and no initial violations",
+        "pass": true
+      },
+      {
+        "name": "mobile picker dialog, raw textarea and controls all fit the 390px viewport without outer overflow",
+        "pass": true
+      },
+      {
+        "name": "axe picker-open reports zero confirmed violations",
+        "pass": true
+      },
+      {
+        "name": "selecting all raw answer text makes the mobile count and primary action ready",
+        "pass": true
+      },
+      {
+        "name": "axe picker-selected reports zero confirmed violations",
+        "pass": true
+      },
+      {
+        "name": "real touch confirms the raw answer excerpt into the local draft below the existing quote, focuses textarea at the end, and never sends",
+        "pass": true
+      },
+      {
+        "name": "final mobile draft and inline controls fit without outer overflow",
+        "pass": true
+      },
+      {
+        "name": "axe picker-quoted reports zero confirmed violations",
+        "pass": true
+      },
+      {
+        "name": "mobile quote flows remain local: no mutating network request, no model call, and canonical events/usage/credits stay unchanged",
+        "pass": true
+      },
+      {
+        "name": "no browser console errors, exceptions, log warnings/errors or failed HTTP responses",
+        "pass": true
+      }
+    ],
+    "selection": {
+      "method": "rendered answer text selected through the DOM Selection API; quote and picker actions then activated by real CDP touch events; this is not a claim of physical touch-handle selection",
+      "initialAnswerAction": {
+        "tag": "BUTTON",
+        "h": 44,
+        "w": 53
+      },
+      "detachedAtSelection": true,
+      "selected": "已成功执行",
+      "floatingAction": {
+        "tag": "BUTTON",
+        "x": 242,
+        "y": 438.625,
+        "w": 121,
+        "h": 44,
+        "right": 363,
+        "bottom": 482.625,
+        "ariaLabel": "引用所选回答文字到输入框，已选 5 个字符",
+        "cls": "chat-quote-action with-jump"
+      },
+      "returnToLatest": {
+        "x": 266,
+        "y": 492.625,
+        "w": 97,
+        "h": 44,
+        "ariaLabel": "回到最新消息"
+      },
+      "stackedWithGap": 10
+    },
+    "applied": {
+      "draft": "已成功执行",
+      "input": {
+        "x": 36,
+        "y": 634.828125,
+        "w": 318,
+        "h": 46,
+        "right": 354,
+        "bottom": 680.828125,
+        "focused": true,
+        "chars": 5,
+        "selectionStart": 5,
+        "selectionEnd": 5,
+        "scrollTop": 0,
+        "scrollHeight": 46,
+        "clientHeight": 46
+      },
+      "notice": {
+        "x": 25,
+        "y": 567.203125,
+        "w": 340,
+        "h": 51.625,
+        "right": 365,
+        "bottom": 618.828125,
+        "minHeight": "0px",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(36, 75, 53)",
+        "color": "rgb(36, 75, 53)",
+        "bg": "rgb(240, 246, 239)",
+        "display": "flex",
+        "zIndex": "auto",
+        "text": "已把所选的回答文字追加到草稿，尚未发送；可在引用下方继续写追问。",
+        "role": "status",
+        "live": "polite"
+      }
+    },
+    "metaReveal": {
+      "method": "programmatic instant scrollIntoView to bring the toolbar into the scroll viewport, then real touch on 引用",
+      "action": {
+        "x": 308,
+        "y": 399.90625,
+        "w": 53,
+        "h": 44,
+        "ariaLabel": "从这条回答选择文字并引用到输入框"
+      }
+    },
+    "picker": {
+      "openedByRealTouch": "引用回答中的文字",
+      "rectOnly": {
+        "x": 12,
+        "y": 87.40625,
+        "w": 366,
+        "h": 669.171875
+      },
+      "initialStatus": {
+        "x": 31,
+        "y": 567.515625,
+        "w": 328,
+        "h": 52.78125,
+        "right": 359,
+        "bottom": 620.296875,
+        "minHeight": "auto",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(36, 75, 53)",
+        "color": "rgb(36, 75, 53)",
+        "bg": "rgb(240, 246, 239)",
+        "display": "block",
+        "zIndex": "auto",
+        "text": "尚未选中文字。拖选一段文字，或使用“全选回答”；选中后才能引用。",
+        "role": "status",
+        "live": "polite"
+      },
+      "selectAllControlUsed": "real touch on 全选回答",
+      "pickedStatus": {
+        "x": 31,
+        "y": 576.71875,
+        "w": 328,
+        "h": 34.390625,
+        "right": 359,
+        "bottom": 611.109375,
+        "minHeight": "auto",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(36, 75, 53)",
+        "color": "rgb(36, 75, 53)",
+        "bg": "rgb(240, 246, 239)",
+        "display": "block",
+        "zIndex": "auto",
+        "text": "已选中 29 个字符，可以引用到草稿。",
+        "role": "status",
+        "live": "polite"
+      },
+      "primaryButton": {
+        "x": 229.578125,
+        "y": 687.390625,
+        "w": 129.421875,
+        "h": 44,
+        "right": 359,
+        "bottom": 731.390625,
+        "minHeight": "44px",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(250, 251, 249)",
+        "color": "rgb(250, 251, 249)",
+        "bg": "rgb(27, 30, 27)",
+        "display": "flex",
+        "zIndex": "auto",
+        "text": "引用所选文字",
+        "cls": "btn btn-primary btn-md",
+        "disabled": false,
+        "ariaLabel": null
+      },
+      "rawAppendDraft": "已成功执行\n\nBash 已成功执行，并输出了 V453_BASE_OK。",
+      "rawAppendInput": {
+        "x": 36,
+        "y": 677.828125,
+        "w": 318,
+        "h": 46,
+        "right": 354,
+        "bottom": 723.828125,
+        "focused": true,
+        "chars": 36,
+        "selectionStart": 36,
+        "selectionEnd": 36,
+        "scrollTop": 19,
+        "scrollHeight": 65,
+        "clientHeight": 46
+      },
+      "rawAppendNotice": {
+        "x": 25,
+        "y": 610.203125,
+        "w": 340,
+        "h": 51.625,
+        "right": 365,
+        "bottom": 661.828125,
+        "minHeight": "0px",
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(36, 75, 53)",
+        "color": "rgb(36, 75, 53)",
+        "bg": "rgb(240, 246, 239)",
+        "display": "flex",
+        "zIndex": "auto",
+        "text": "已把所选的回答文字追加到草稿，尚未发送；可在引用下方继续写追问。",
+        "role": "status",
+        "live": "polite"
+      }
+    },
+    "requests": [],
+    "errors": {
+      "console": [],
+      "runtime": [],
+      "log": [],
+      "responses": []
+    },
+    "axe": {
+      "initial": {
+        "confirmedViolations": 0,
+        "passes": 41,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 15
+          }
+        ],
+        "note": "Incomplete color-contrast was not counted as passing."
+      },
+      "selection-action": {
+        "confirmedViolations": 0,
+        "passes": 41,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 19
+          }
+        ],
+        "note": "Incomplete color-contrast was not counted as passing."
+      },
+      "quoted-empty": {
+        "confirmedViolations": 0,
+        "passes": 41,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 19
+          }
+        ],
+        "note": "Incomplete color-contrast was not counted as passing."
+      },
+      "picker-open": {
+        "confirmedViolations": 0,
+        "passes": 32,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 5
+          }
+        ],
+        "note": "Incomplete color-contrast was not counted as passing."
+      },
+      "picker-selected": {
+        "confirmedViolations": 0,
+        "passes": 32,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 4
+          }
+        ],
+        "note": "Incomplete color-contrast was not counted as passing."
+      },
+      "picker-quoted": {
+        "confirmedViolations": 0,
+        "passes": 41,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 15
+          }
+        ],
+        "note": "Incomplete color-contrast was not counted as passing."
+      }
+    }
+  },
+  "capturedDefects": [
+    {
+      "id": "stale-inline-error",
+      "found": "After the 200000-char guard, restoring/editing to a valid draft left the old inline size error beside the new draft.",
+      "fix": "useSessionController setter wrapper clears actionError on every draft edit."
+    },
+    {
+      "id": "hidden-appended-quote",
+      "found": "After appending a second quote, caret was at the end but textarea scrollTop stayed 0 (max 19); after a third it was 17 of 62, hiding new text.",
+      "fix": "focusComposerSoon(true) sets textarea scrollTop to scrollHeight after placing caret at the end; final desktop maxima reached 19/19, 62/62, 105/105 and mobile raw append 19/19."
+    }
+  ],
+  "limits": [
+    "Only canonical readable assistant messages displayed in this session offer answer quoting; malformed/leaked outputs, tool results, thinking, and pending drafts are not source material.",
+    "Selection candidate is transient; quote >2000 chars is truncated with ellipsis after normalizing whitespace, and appended local draft remains capped at 200000 UTF-16 code units.",
+    "Nothing is persisted or sent by quoting; browser local draft behavior is pre-existing. No server-side citation records, rich formatting conversion, images copied from answer, or undo history.",
+    "Axe confirmed zero violations across tested states, but color-contrast incomplete nodes remain and were not counted as passing or WCAG compliance. Desktop text selection used real mouse drag; mobile selection was programmatically created before real touch activation."
+  ],
+  "archivedScreenshots": [
+    {
+      "file": "v4.55.0-answer-quote-desktop-01-initial.png",
+      "view": "desktop",
+      "width": 1440,
+      "height": 900,
+      "bytes": 247969
+    },
+    {
+      "file": "v4.55.0-answer-quote-desktop-02-selection-action.png",
+      "view": "desktop",
+      "width": 1440,
+      "height": 900,
+      "bytes": 253442
+    },
+    {
+      "file": "v4.55.0-answer-quote-desktop-03-quoted-to-empty-draft.png",
+      "view": "desktop",
+      "width": 1440,
+      "height": 900,
+      "bytes": 251030
+    },
+    {
+      "file": "v4.55.0-answer-quote-desktop-04-second-selection.png",
+      "view": "desktop",
+      "width": 1440,
+      "height": 900,
+      "bytes": 258666
+    },
+    {
+      "file": "v4.55.0-answer-quote-desktop-05-quoted-below-existing.png",
+      "view": "desktop",
+      "width": 1440,
+      "height": 900,
+      "bytes": 250561
+    },
+    {
+      "file": "v4.55.0-answer-quote-desktop-06-selection-with-pending-image.png",
+      "view": "desktop",
+      "width": 1440,
+      "height": 900,
+      "bytes": 248077
+    },
+    {
+      "file": "v4.55.0-answer-quote-desktop-07-quoted-with-image-preserved.png",
+      "view": "desktop",
+      "width": 1440,
+      "height": 900,
+      "bytes": 243945
+    },
+    {
+      "file": "v4.55.0-answer-quote-desktop-08-draft-limit-guard.png",
+      "view": "desktop",
+      "width": 1440,
+      "height": 900,
+      "bytes": 248533
+    },
+    {
+      "file": "v4.55.0-answer-quote-desktop-09-picker-open.png",
+      "view": "desktop",
+      "width": 1440,
+      "height": 900,
+      "bytes": 253444
+    },
+    {
+      "file": "v4.55.0-answer-quote-desktop-10-picker-selected.png",
+      "view": "desktop",
+      "width": 1440,
+      "height": 900,
+      "bytes": 251557
+    },
+    {
+      "file": "v4.55.0-answer-quote-desktop-11-picker-quoted-raw.png",
+      "view": "desktop",
+      "width": 1440,
+      "height": 900,
+      "bytes": 247114
+    },
+    {
+      "file": "v4.55.0-answer-quote-mobile-01-initial.png",
+      "view": "mobile",
+      "width": 390,
+      "height": 844,
+      "bytes": 77935
+    },
+    {
+      "file": "v4.55.0-answer-quote-mobile-02-selection-action.png",
+      "view": "mobile",
+      "width": 390,
+      "height": 844,
+      "bytes": 99878
+    },
+    {
+      "file": "v4.55.0-answer-quote-mobile-03-quoted-empty.png",
+      "view": "mobile",
+      "width": 390,
+      "height": 844,
+      "bytes": 90428
+    },
+    {
+      "file": "v4.55.0-answer-quote-mobile-04-picker-open.png",
+      "view": "mobile",
+      "width": 390,
+      "height": 844,
+      "bytes": 82345
+    },
+    {
+      "file": "v4.55.0-answer-quote-mobile-05-picker-selected.png",
+      "view": "mobile",
+      "width": 390,
+      "height": 844,
+      "bytes": 82294
+    },
+    {
+      "file": "v4.55.0-answer-quote-mobile-06-picker-quoted.png",
+      "view": "mobile",
+      "width": 390,
+      "height": 844,
+      "bytes": 94105
+    }
+  ]
+}

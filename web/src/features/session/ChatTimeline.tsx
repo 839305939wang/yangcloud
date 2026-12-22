@@ -1,8 +1,9 @@
 import MarkdownBody from './MarkdownBody';
 import { useMemo, type RefObject } from 'react';
-import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Quote } from 'lucide-react';
 import type { ApiEvent, Session } from '../../types';
-import { AgentGlyph, Button } from '../../components';
+import { AgentGlyph, Button, cx } from '../../components';
+import type { AnswerQuoteExcerpt } from './answerQuote';
 import { SUGGESTIONS, type StreamEntry } from './sessionModel';
 import ChatEventItem from './ChatEventItem';
 import ExecutionActivity from './ExecutionActivity';
@@ -17,10 +18,11 @@ type ChatTimelineProps = {
   onLoadOlder: () => void; onSuggestion: (text: string) => void; scrollRef: RefObject<HTMLDivElement | null>; onScroll: () => void;
   detached: boolean; unseenMessages: number; onReturnToLatest: () => void;
   onReuseQuestion?: (question: string) => void;
+  quoteCandidate?: AnswerQuoteExcerpt | null; onQuoteSelection?: () => void; onOpenQuotePicker?: (answerId: string, text: string) => void;
 };
 
 export default function ChatTimeline(props: ChatTimelineProps) {
-  const { session, events, streamEntries, toolResults, busy, cannotSend, sending, hasMore, loadingOlder, typing, onLoadOlder, onSuggestion, scrollRef, onScroll, detached, unseenMessages, onReturnToLatest, onReuseQuestion } = props;
+  const { session, events, streamEntries, toolResults, busy, cannotSend, sending, hasMore, loadingOlder, typing, onLoadOlder, onSuggestion, scrollRef, onScroll, detached, unseenMessages, onReturnToLatest, onReuseQuestion, quoteCandidate, onQuoteSelection, onOpenQuotePicker } = props;
   const hasConversation = events.length > 0 || streamEntries.length > 0;
   const timeline = useMemo(() => groupSessionActivity(events, toolResults), [events, toolResults]);
   const activeReschedule = useMemo(() => findActiveReschedule(events, session.status), [events, session.status]);
@@ -44,7 +46,7 @@ export default function ChatTimeline(props: ChatTimelineProps) {
               <div className="chat-timeline">
                 {timeline.map(entry => entry.kind === 'activity'
                   ? <ExecutionActivity key={entry.id} group={entry} />
-                  : <ChatEventItem key={entry.event.id} ev={entry.event} session={session} rescheduleActive={entry.event.id === activeReschedule} metrics={turnMetrics.get(entry.event.id)} turnFiles={turnFiles.get(entry.event.id)} onReuseQuestion={onReuseQuestion} />)}
+                  : <ChatEventItem key={entry.event.id} ev={entry.event} session={session} rescheduleActive={entry.event.id === activeReschedule} metrics={turnMetrics.get(entry.event.id)} turnFiles={turnFiles.get(entry.event.id)} onReuseQuestion={onReuseQuestion} onOpenQuote={onOpenQuotePicker} />)}
 
                 {streamEntries.map(([sid, st]) => st.type === 'agent.thinking' ? (
                   <div className="chat-thinking" key={'thinking-' + sid}><span className="thinking-dots"><i /><i /><i /></span> 正在思考…</div>
@@ -72,6 +74,11 @@ export default function ChatTimeline(props: ChatTimelineProps) {
                 <ArrowDown size={16} strokeWidth={2} aria-hidden="true" />
                 <span>回到最新</span>
                 {unseenMessages > 0 ? <span className="chat-jump-latest-badge" aria-hidden="true">{unseenMessages} 条新消息</span> : null}
+              </button>
+            ) : null}
+            {quoteCandidate && onQuoteSelection ? (
+              <button type="button" className={cx('chat-quote-action', detached && 'with-jump')} aria-label={'引用所选回答文字到输入框，已选 ' + quoteCandidate.characters + ' 个字符' + (quoteCandidate.truncated ? '，只引用前 2000 个字符' : '')} title="把选中的回答文字追加到当前草稿，不会覆盖已有内容、不会包含图片，也不会自动发送。" onMouseDown={event => event.preventDefault()} onClick={onQuoteSelection}>
+                <Quote size={15} aria-hidden="true" /><span>引用所选文字</span>
               </button>
             ) : null}
           </div>

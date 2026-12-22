@@ -1,5 +1,5 @@
 import MarkdownBody from './MarkdownBody';
-import { AlertCircle, Clock3, FileText, PencilLine } from 'lucide-react';
+import { AlertCircle, Clock3, FileText, PencilLine, Quote } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { ApiEvent, Session } from '../../types';
 import { AgentGlyph, CopyButton, cx } from '../../components';
@@ -10,9 +10,9 @@ import { isLeakedToolProtocol } from './finalAnswer';
 import { formatTurnDuration, turnMetricsSummary, type TurnMetrics } from './turnMetrics';
 import type { TurnFileLinks } from './turnFiles';
 
-type Props = { ev: ApiEvent; session: Session; rescheduleActive?: boolean; metrics?: TurnMetrics; turnFiles?: TurnFileLinks; onReuseQuestion?: (question: string) => void };
+type Props = { ev: ApiEvent; session: Session; rescheduleActive?: boolean; metrics?: TurnMetrics; turnFiles?: TurnFileLinks; onReuseQuestion?: (question: string) => void; onOpenQuote?: (answerId: string, text: string) => void };
 
-export default function ChatEventItem({ ev, session, rescheduleActive = false, metrics, turnFiles, onReuseQuestion }: Props) {
+export default function ChatEventItem({ ev, session, rescheduleActive = false, metrics, turnFiles, onReuseQuestion, onOpenQuote }: Props) {
                   if (ev.type === 'user.message') {
                     const { text, images } = userMessageParts(ev.content);
                     if (!text.trim() && !images.length) return null;
@@ -52,11 +52,12 @@ export default function ChatEventItem({ ev, session, rescheduleActive = false, m
                         </div>
                       </div>
                     );
+                    const canQuote = !!onOpenQuote && !session.archived_at && session.status !== 'terminated';
                     return (
                       <div className="chat-msg chat-msg-agent" key={ev.id} data-event-id={ev.id} tabIndex={-1}>
                         <div className="chat-avatar assistant-avatar"><AgentGlyph icon={session._ui?.icon || session.agent?.icon} color={session._ui?.color || session.agent?.color} size="sm" /></div>
                         <div className="chat-msg-main">
-                          <div className="chat-meta"><span>{session.agent?.name || '智能体'}</span><CopyButton className="chat-answer-copy" text={text} label="复制回答" ariaLabel="复制这条回答" /></div>
+                          <div className="chat-meta"><span>{session.agent?.name || '智能体'}</span><span className="chat-answer-actions"><CopyButton className="chat-answer-copy" text={text} label="复制回答" ariaLabel="复制这条回答" />{canQuote ? <button type="button" className="chat-answer-quote" title="选中这条回答里想引用的文字，加入尚未发送的草稿；不会自动发送或产生费用。" aria-label="从这条回答选择文字并引用到输入框" onClick={() => onOpenQuote?.(ev.id, text)}><Quote size={13} aria-hidden="true" /><span>引用</span></button> : null}</span></div>
                           <div className="chat-bubble agent-bubble markdown-body"><MarkdownBody>{text}</MarkdownBody></div>
                           {turnFiles && turnFiles.paths.length > 0 ? (
                             <div className="chat-answer-files" role="group" aria-label="本轮写入的工作区文件">

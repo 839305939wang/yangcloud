@@ -1,8 +1,12 @@
 
-# 验收报告：v4.54.0 会话内字面查找与结果定位（v4.53 及更早历史归档）
+# 验收报告：v4.55.0 引用回答选段到未发送草稿（v4.54 及更早历史归档）
+
+> **最新事实：2026-12-23（Asia/Shanghai）· YangCloud v4.55.0** · [文档中心](../README.md) · [ADR-0079](../decisions/0079-answer-quote-to-draft.md) · [引用架构](../architecture/answer-quote.md) · [脱敏实测 JSON](../evidence/v4.55.0-answer-quote-live.json) · [证据图库](./evidence-gallery.md)。可读规范助手回答元信息新增「引用」：在单条回答拖选文字后，浮动原生操作把原文追加为浏览器本地未发送草稿，不清已有文字与待发送图片；共享模态展示整条回答原始只读文本，支持拖选、全选与 Unicode 字符计数，空白折叠、2000码点上限明确截断。不自动发送、不新增规范消息、不调模型或产生费用；无 API／表／依赖／ENV／Runtime 变更。最终全量 **372 项／196 TS/TSX 模块／196 节点／0 环／0 违规／Vite1959**；真实 Chrome159 自有隔离代表 Flash／Docker 桌面 **34/34**、手机 **22/22** 合 **56/56**，17 PNG＋1 脱敏 JSON；axe violations全空但仍有 contrast incomplete，不当通过或 WCAG。详见 §0。
+
+
 
 > **历史事实：2026-12-22（Asia/Shanghai）· YangCloud v4.46.0** · [文档中心](../README.md) · [ADR-0070](../decisions/0070-live-recorded-costs.md) · [运行中已记录费用架构](../architecture/live-recorded-costs.md) · [脱敏实测 JSON](../evidence/v4.46.0-live-costs-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。v4.46.0 当时：运行/重调度的回合现在只展示本轮**已经记录**的模型费用，不估算在途或未来；仍是浏览器对既有 canonical 结束记录的纯投影。真实代表 Flash 两轮 `.08+.05=.13 credits`，Chrome159 两视口 **36/36**，自动 **332 项/179 模块/Vite1943**。
-> **最新事实：2026-12-23（Asia/Shanghai）· YangCloud v4.54.0** · [文档中心](../README.md) · [ADR-0078](../decisions/0078-conversation-find.md) · [查找架构](../architecture/conversation-find.md) · [脱敏实测 JSON](../evidence/v4.54.0-conversation-find-live.json) · [证据图库](./evidence-gallery.md)。在既有会话工具栏加入原生「查找」：只投影当前已加载的规范文字提问与非空、未泄漏的可读回答，按大小写不敏感字面文字搜索并显示有界上下文与原生高亮；计数包含全部命中但每条最多3摘要、最多列出40条命中消息且截断明示。关闭共享模态后定位准确 `data-event-id` 并把焦点交给目标。纯前端，无 API／表／依赖／ENV／Runtime／模型调用或费用；自动 **367 项／193 模块／193 节点／0 环／0 违规／Vite1956**，真实 Chrome159 自有隔离 Flash／Docker 桌面 **23/23**、手机 **20/20** 合 **43/43**、10 PNG＋1 JSON，axe violations 空但仍有 contrast incomplete，不当通过。详见下节。
+> **历史事实：2026-12-23（Asia/Shanghai）· YangCloud v4.54.0** · [文档中心](../README.md) · [ADR-0078](../decisions/0078-conversation-find.md) · [查找架构](../architecture/conversation-find.md) · [脱敏实测 JSON](../evidence/v4.54.0-conversation-find-live.json) · [证据图库](./evidence-gallery.md)。在既有会话工具栏加入原生「查找」：只投影当前已加载的规范文字提问与非空、未泄漏的可读回答，按大小写不敏感字面文字搜索并显示有界上下文与原生高亮；计数包含全部命中但每条最多3摘要、最多列出40条命中消息且截断明示。关闭共享模态后定位准确 `data-event-id` 并把焦点交给目标。纯前端，无 API／表／依赖／ENV／Runtime／模型调用或费用；自动 **367 项／193 模块／193 节点／0 环／0 违规／Vite1956**，真实 Chrome159 自有隔离 Flash／Docker 桌面 **23/23**、手机 **20/20** 合 **43/43**、10 PNG＋1 JSON，axe violations 空但仍有 contrast incomplete，不当通过。详见下节。
 >
 > **历史事实：2026-12-23（Asia/Shanghai）· YangCloud v4.53.0** · [文档中心](../README.md) · [ADR-0077](../decisions/0077-question-reuse-and-draft-conflicts.md) · [提问复用与草稿冲突架构](../architecture/question-reuse-and-draft-conflicts.md) · [脱敏实测 JSON](../evidence/v4.53.0-question-reuse-live.json) · [证据图库](./evidence-gallery.md)。当前只改既有会话规范文字提问的本地复用：复制原文，或「重新编辑」载入未发送输入框作为可编辑草稿；不同草稿或尚有未发送图片时用共享危险确认，取消保留，确认才用既有附件放弃路径清理并替换。忙碌时可准备草稿但发送仍受原守卫阻止，无自动重发、费用、历史改写或后端变更。Composer 内联绿框 polite 状态取代短暂浮层，确认清理后焦点交付回输入框。真实代表 OpenCode Go Flash/Docker 与 Chrome159 自有隔离实例桌面 **40/40**、手机 **22/22**，合计 **62/62**，归档 **19 PNG＋1 份脱敏 JSON**。完整自动验证 **362 项**、190 TS/TSX 模块/190 节点/0 环/0 越层违规、Vite1953；九个 axe 状态 violations 空但仍有 color-contrast incomplete，**不当通过或 WCAG 认证**。详见下方 §0。
 >
@@ -25,7 +29,27 @@
 
 > 历史事实（v4.35.0）：2026-12-22（Asia/Shanghai）· YangCloud **v4.35.0** · [文档中心](../README.md) · [ADR-0059](../decisions/0059-bounded-closing-answer.md) · [收尾架构](../architecture/bounded-closing-answer.md) · [证据 JSON](../evidence/v4.35.0-bounded-closing-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.35.0 步数上限前无工具收尾；v4.34.0 TodoWrite 及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.54.0 会话内字面查找：定位已加载的提问与回答（当前）
+## 0. v4.55.0 引用回答选段到未发送草稿（当前）
+
+**实现范围。** 仅浏览器内阅读与起草辅助，无后端、API、表、依赖、ENV、Runtime 或计费变更。`answerQuote.ts` 提供纯 `excerptForQuote`（trim、折叠水平空白／NBSP、把连续多空行压至至多一双换行，Unicode 码点计数；空白返回 null；超过2000码点取前1999再加省略号并标 truncated）和 `appendQuoteToDraft`（空稿直接写、已有内容空行分隔；草稿上限仍为既有 200000 个 UTF-16 单元）。`useAnswerQuoteSelection` 只接受同一 `.chat-msg-agent[data-event-id] .agent-bubble.markdown-body` 内单个非折叠范围且非 `.chat-streaming`、位于会话滚动区；`ChatEventItem` 仅给规范可读助手答复增加元信息原生「引用」，已归档／终止会话、异常异常隐藏回答、工具／思考／空答复没有入口。
+
+**界面与动作。** 有合法选区时，原生浮动 `.chat-quote-action` 只对包含它的会话出现；离底时与「回到最新」上下堆叠，手机两个按钮均44px。点击打开 `AnswerQuotePicker` 共享 `Modal`：原始回答整条只读 textarea、自动聚焦、可拖选或原生全选，计数、是否截断、作用和「只本地追加、不清待发送图片、不发送」说明由 `role=status aria-live=polite` 与正文披露；未选中时确认按钮禁用，取消／Escape 不改草稿。确认通过 `applyAnswerQuote` 本地校验容量后保留已有文字与待发送图片、追加、清选区和模态、恢复输入框焦点并把光标放到末尾；`focusComposerSoon(true)` 明确把 textarea 滚到追加文字并让完整输入区 nearest 可见。Composer 已有内联浅绿 polite 提示说明尚未发送，可以继续写追问；它不是全局漂浮 toast。
+
+**走查修复。** ① 超限追加被拒改回合法草稿后，旧红色容量提示曾滞留；所有本地输入统一经清旧错误 setter，恢复合法内容和继续编辑即消失。② 文本确已追加、光标在末尾但 textarea 仍停原顶，第二、第三次追加文字隐藏在 textarea 下方；置末尾后 `el.scrollTop = el.scrollHeight`，最终重测桌面三稿滚动位置19/19、62/62、105/105（scrollTop/max），手机原文追加19/19。两项修复均经真实重测。手机候选选区由 DOM Selection API 创建，随后全选按钮、引用及确认是真实触控；不把这一实验声称为实体触屏拖选。
+
+**自动验证。** 新增 `tests/answer-quote.test.ts`（`pnpm test:quote`，接在现有 verify 链）5项通过；覆盖纯截断／空白／Unicode／分隔，安全选区文本与追加，以及无后端等边界。最终完整 `pnpm verify` 退出0，日志 `.research/qa/v455-final-verify.log`：严格 TS、**372 项自动验证**、**196 TS/TSX 模块／196 图节点／0 环／0 层违规**、会话 feature 45 个内聚模块、`SessionDetail.tsx` 保持薄组合，Vite **1959**。构建产物：`index-Wzt7WbqJ.js`1092.37kB（gzip324.90）、`index-DAn4jdnX.css`320.94kB（gzip61.98）、懒载 `TerminalPanel-v5oZM5Qf.js`344.46kB（gzip88.82）及 `TerminalPanel-6GBZ9nXN.css`5.24kB（gzip1.92），仅既有 chunk>500kB 警告。最终验证删除开发审计脚本副本，不影响产品。
+
+**真实模型／浏览器验收。** 只对加固本机生产实例、自己已有隔离 QA Agent／会话与一个先前真实代表 OpenCode Go Flash／Docker 的 `execute` 回合作答验收，本轮不发送消息或调用模型。夹具标题只用于自有 QA；基线规范仅一条用户提问与一条可读回答，回答「Bash 已成功执行，并输出了 V453_BASE_OK。」为原始29 Unicode 字符；工具结果含同 token，但不是引用源。基线模型费用 `.03 credits`，验收前后规范轮次、事件／用量与 Agent 配置未变。Chrome159.0.8154.110：桌面1440×900 **34/34**（结束20:37:25Z）、手机390×844 **22/22**（结束20:37:47Z），共 **56/56**；失败数组空，console／runtime／page log／失败响应错误全空。
+
+- 桌面用真实鼠标拖选「已成功执行」（5字符），浮动操作说明已选5字符；真实点击只向本地空稿追加，保持光标位置5并立即显示 polite「已把所选的回答文字追加到草稿，尚未发送；可在引用下方继续写追问。」；继续键入「请举一个实际例子。」后确认第二次选区「并输出了」，草稿为「已成功执行 请举一个实际例子。\n\n并输出了」（21字符），textarea 滚到19/19。随后真实用原生附件输入上传一份自有测试 PNG，等待就绪，再选择回答中的 `V453_BASE_OK` 追加为第三段，成品保留已有文字、空行、图片就绪态，textarea 62/62；点原生移除按钮才 DELETE 自有上传测试图（上传 POST201、清理 DELETE200，除此无写网络），引用动作不发送图片或消息。把草稿限界测试到199994字符后选择引用，错误明示超过200000上限、正文与图片保留；恢复合法草稿后错误清除。
+
+- 桌面点击回答元信息「引用」打开模态，初始未选中确认禁用；真实 Cmd+A 选中原始29字符与真实点击「全选回答」均更新状态、启用确认；Escape／取消不改稿并归还命名入口焦点。真实确认把原文追加至已经有文字、换行与待发送图片的草稿末尾，第三稿完整保留前文与图片，焦点在 textarea 末尾，滚动105/105、保持「尚未发送」。
+
+- 手机初始原生「引用」按钮高44px；DOM Selection 选「已成功执行」后真实滚轮离开底部，浮动引用与「回到最新」上下排列不重叠；真实触控引用追加到空稿，焦点可见，内联状态完整不遮输入区且无外层横向溢出。隐藏更早的回答元信息通过真实滚动揭示后，真实触控「引用」打开模态（12px 四周留边）；真实触控全选与确认把原始29字符追加到已有5字引用之后，成品36字符，textarea 滚到19/19，提示仍明示未发送；手机该流程没有写网络请求。
+
+**axe 与边界。** 桌面九态（初始／已拖选出现操作／追加入空稿／已有稿上追加／有图片保留追加／容量守卫／模态打开／全选选中／模态确认）手机六态（初始／选段操作／追加入空稿／模态打开／全选／确认）所有 `violations=[]`，但各态仍余 color-contrast incomplete：桌面20／20／20／20／20／20／2／2／20节点，手机15／19／19／5／4／15节点，**不当通过或 WCAG 认证**。引用只取已加载规范可读回答，不取工具／思考／草稿／图片 OCR／隐藏异常输出或未加载历史；只追加到浏览器本地纯文字草稿，不是服务端引用库、自动追问、自动发送、富文本复制、撤销或保证正确；无跨设备同步、自动体积摘要或把图片带入草稿。
+
+## 历史 0. v4.54.0 会话内字面查找：定位已加载的提问与回答（当前）
 
 **范围与实现。** 独立于全局 Sessions 文件／内容搜索，本轮补会话阅读缺口：长记录里读者记得一个词但不知道落在哪条消息。新增纯模块 `conversationFind.ts` 只在浏览器已订阅的规范事件上投影：`user.message` 取 `userMessageParts` 的可见文字（纯图片无可查文字，混合图片只查文字），`agent.message` 取非空、未命中已知工具协议泄漏的可读文字；按事件 id 去重，提问与回答各自编号。状态、用量、思考、工具调用与结果、草稿、错误及隐藏异常输出不在可查文本内，不做配对或自动总结。
 

@@ -1,13 +1,40 @@
 # 证据图库
 
-> 2026-12-23 · v4.54.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-23 · v4.55.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **585 件原始证据 = 432 PNG + 52 JPEG + 101 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **585 件原始证据 = 432 PNG + 52 JPEG + 101 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
 
-## v4.54.0 会话内字面查找、命中高亮与消息定位（当前）
+## v4.55.0 引用回答选段到未发送草稿（当前）
+
+**范围与真实验收。** 纯浏览器本地阅读辅助，复用已有规范和共享 UI：仅规范可读助手回答提供入口，从已加载回答选段后由只读原文模态确认，只把归一化有界的原文追加到本地未发送草稿。无新 API／表／依赖／ENV／Runtime，不复制图片、不改历史、不自动发送、不调用模型或计费。真实 Chrome159 对加固自有隔离实例与代表 OpenCode Go Flash／Docker 既有回答（基线 `.03 credits`）完成桌面1440×900 **34/34**、手机390×844 **22/22** 共 **56/56**；两份报告 failed 空、console／runtime／page log／response 错误全空，轮次用户／助手消息与费用未变。桌面真实拖选5字符「已成功执行」、追加至空稿、补写「请举一个实际例子。」后追加「并输出了」，再在真实上传自有测试 PNG 待发送时追加 `V453_BASE_OK`：第三稿保留已有文字与图片且输入框滚至末尾（`scrollTop 62 / max 62`）。移除待发送图片是真实原生按钮驱动的自行清理请求，非引用发送；全流程仅该上传 POST201 与该自有图片 DELETE200。真实原文模态可全选29字符，确认把「Bash 已成功执行，并输出了 V453_BASE_OK。」完整追加至已有图文之后，`scrollTop 105 / max 105`。边界起草到199994字符时拒绝追加并保留正文与图片；恢复合法草稿后旧错误清除。手机真实触控打开模态、全选、确认追加29字符原文；选择候选由 DOM Selection API 建立，后续动作是真实触控，不等价于实体触控拖选。
+
+**缺陷、代价与边界。** 走查修两处真实缺陷：编辑草稿后旧本地容量错误未清除（本地 setter 统一清旧动作错误）；追加时焦点与光标在末尾但 textarea 未滚动到新文字（明确置末尾滚动），修复后重测。桌面真实拖选，手机候选由 Selection API 建立；无后端探针、服务端引用、跨设备同步、撤销、富文本转换或引用带图的承诺。所有已跑 axe 状态 `violations=[]`：桌面初始／拖选操作／追加空稿／已有稿追加／保留图片追加／容量守卫／模态打开／全部选中／模态确认，手机初始／选段操作／追加入空稿／模态打开／全选／模态确认。仍余 `color-contrast` incomplete（桌面九态分别20／20／20／20／20／20／2／2／20节点，手机六态15／19／19／5／4／15节点），**不当作通过或 WCAG 认证**。全量自动 **372 项／196 TS 模块／196 节点／0 环／0 违规／Vite1959**。见[ADR-0079](../decisions/0079-answer-quote-to-draft.md)、[引用架构](../architecture/answer-quote.md)与[脱敏实测 JSON](../evidence/v4.55.0-answer-quote-live.json)。
+
+| 归档原图 | 当时画面与验收点 |
+|---|---|
+| [desktop-01-initial.png](../evidence/v4.55.0-answer-quote-desktop-01-initial.png) | 桌面初始：一条规范可读回答，元信息旁新增原生「引用」；无选段时不冒浮动操作 |
+| [desktop-02-selection-action.png](../evidence/v4.55.0-answer-quote-desktop-02-selection-action.png) | 真实鼠标拖选回答中的5个字符：「已成功执行」高亮，会话区右下出现暖白引用操作并标明选区大小 |
+| [desktop-03-quoted-to-empty-draft.png](../evidence/v4.55.0-answer-quote-desktop-03-quoted-to-empty-draft.png) | 真实指针确认追加：草稿变为所选文字且不覆盖任何内容；输入框获得焦点，Composer 内联绿色的尚未发送状态可见 |
+| [desktop-04-second-selection.png](../evidence/v4.55.0-answer-quote-desktop-04-second-selection.png) | 继续建立第二段选区，准备追加到已有草稿 |
+| [desktop-05-quoted-below-existing.png](../evidence/v4.55.0-answer-quote-desktop-05-quoted-below-existing.png) | 第二次追加以空行分隔并保留前文；焦点和末尾光标可见，程序追加后文字已滚入 textarea 可视区 |
+| [desktop-06-selection-with-pending-image.png](../evidence/v4.55.0-answer-quote-desktop-06-selection-with-pending-image.png) | 已有未发送文字与一张待发送测试图片时选中回答中的原始标记；草稿与图片就绪态仍在 |
+| [desktop-07-quoted-with-image-preserved.png](../evidence/v4.55.0-answer-quote-desktop-07-quoted-with-image-preserved.png) | 第三次追加在既有草稿与图片之外保留原内容；待发送图片未清、未发送，滚动到追加段底部 |
+| [desktop-08-draft-limit-guard.png](../evidence/v4.55.0-answer-quote-desktop-08-draft-limit-guard.png) | 草稿达到容量边界时选择引用：显示明确的本地上限错误且不追加、不改稿、不清图片 |
+| [desktop-09-picker-open.png](../evidence/v4.55.0-answer-quote-desktop-09-picker-open.png) | 共享暖白模态展示该回答的原始只读文字，初始未选中时确认禁用，说明不会复制图片附件或自动发送 |
+| [desktop-10-picker-selected.png](../evidence/v4.55.0-answer-quote-desktop-10-picker-selected.png) | 用真实键盘全选或选出原文：字符数、polite 状态与可用的墨绿主按钮可见，选中的原始文字高亮 |
+| [desktop-11-picker-quoted-raw.png](../evidence/v4.55.0-answer-quote-desktop-11-picker-quoted-raw.png) | 确认后关闭模态，将原始29字符回答追加到已有文字与图片之后，并滚到最终追加段可见 |
+| [mobile-01-initial.png](../evidence/v4.55.0-answer-quote-mobile-01-initial.png) | 手机390×844初始：原生引用操作清晰位于答复元信息内，44px高，不挤压气泡，无外层横溢 |
+| [mobile-02-selection-action.png](../evidence/v4.55.0-answer-quote-mobile-02-selection-action.png) | 手机视图已离开底部时选段：引用操作与「回到最新」上下堆叠，均可触达且不重叠 |
+| [mobile-03-quoted-empty.png](../evidence/v4.55.0-answer-quote-mobile-03-quoted-empty.png) | 真实触控追加到空草稿：输入框聚焦可见，内联尚未发送提示在手机宽度自然换行，无短命浮层遮挡 |
+| [mobile-04-picker-open.png](../evidence/v4.55.0-answer-quote-mobile-04-picker-open.png) | 手机模态四周留边适配390×844：原始只读原文、计数与全选／取消／引用均为44px目标 |
+| [mobile-05-picker-selected.png](../evidence/v4.55.0-answer-quote-mobile-05-picker-selected.png) | 手机触控「全选回答」后原文高亮，显示已选29字符，主按钮启用 |
+| [mobile-06-picker-quoted.png](../evidence/v4.55.0-answer-quote-mobile-06-picker-quoted.png) | 真实触控确认追加入已有引用：空行分隔、原始回答完整保留，末尾新段在输入框内可见；没有新增请求 |
+
+## v4.54.0 会话内字面查找、命中高亮与消息定位（历史）
+
 
 **真实验收（仅自有隔离 QA）。** Chrome159 对加固本地实例、自有执行 Agent／会话与真实代表 OpenCode Go Flash／Docker 回合：桌面1440×900 **23/23**、手机390×844 **20/20**，共 **43/43**，两份报告 failed 空、console／runtime／page log／response 错误全空。真实查询 `bash` 返回一条提问与一条可读回答，共2处匹配；真实工具结果里的原始 `V453_BASE_OK` 存在但未被当成对话文字。真实查询 `.*` 以字面处理而无匹配。指针、触控与键盘都能打开查找、激活结果并回到规范消息；Escape 还原触发按钮，重开保留查询。本轮不发送任何消息或调用模型，夹具基线费用仍为 `.03 credits`。
 

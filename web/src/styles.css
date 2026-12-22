@@ -3884,3 +3884,12 @@ body.modal-open { overflow: hidden; }
 @media (max-width: 600px) {
   .chat-meta .chat-answer-actions .chat-answer-plain { min-height: 44px; min-width: 44px; padding: 8px 7px; }
 }
+
+/* v4.59.0 — copy the loaded question together with its readable reply as plain text. */
+.chat-question-pair { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 32px; min-height: 32px; padding: 4px 7px; border: 0; border-radius: 8px; background: transparent; color: #365747; font-family: inherit; font-size: 11px; font-weight: 600; line-height: 1.4; white-space: nowrap; cursor: pointer; }
+.chat-question-pair:hover { background: #e8efe8; color: #173d2a; }
+.chat-question-pair:focus-visible { outline: 2px solid #2d6c4e; outline-offset: 2px; }
+.chat-question-pair > svg { flex: none; }
+@media (max-width: 600px) {
+  .chat-question-pair { min-height: 44px; min-width: 44px; padding: 8px 9px; }
+}

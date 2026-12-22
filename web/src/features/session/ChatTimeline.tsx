@@ -12,6 +12,7 @@ import { filterTranscriptTimeline } from './transcriptView';
 import { findActiveReschedule } from './finalAnswer';
 import { turnMetricsByEvent } from './turnMetrics';
 import { turnFileLinksByAnswer } from './turnFiles';
+import { qaSharePairsByQuestion } from './qaShare';
 
 type ChatTimelineProps = {
   session: Session; events: ApiEvent[]; streamEntries: Array<[string, StreamEntry]>; toolResults: Record<string, ApiEvent>;
@@ -31,6 +32,7 @@ export default function ChatTimeline(props: ChatTimelineProps) {
   const activeReschedule = useMemo(() => findActiveReschedule(events, session.status), [events, session.status]);
   const turnMetrics = useMemo(() => turnMetricsByEvent(events), [events]);
   const turnFiles = useMemo(() => turnFileLinksByAnswer(events, toolResults), [events, toolResults]);
+  const sharePairs = useMemo(() => qaSharePairsByQuestion(events), [events]);
   return (
           <div className="chat-stage">
           <div className="chat-scroll" ref={scrollRef} onScroll={onScroll} tabIndex={0} role="region" aria-label="会话消息" aria-describedby="session-outline-hint">
@@ -50,7 +52,7 @@ export default function ChatTimeline(props: ChatTimelineProps) {
                 {conversationOnly && visibleTimeline.length === 0 && !busy && streamEntries.length === 0 ? <div className="conversation-only-empty" role="status">当前已加载的记录里没有提问或回答。关闭“只看问答”可查看过程记录与状态提示。</div> : null}
                 {visibleTimeline.map(entry => entry.kind === 'activity'
                   ? <ExecutionActivity key={entry.id} group={entry} />
-                  : <ChatEventItem key={entry.event.id} ev={entry.event} session={session} rescheduleActive={entry.event.id === activeReschedule} metrics={turnMetrics.get(entry.event.id)} turnFiles={turnFiles.get(entry.event.id)} onReuseQuestion={onReuseQuestion} onOpenQuote={onOpenQuotePicker} />)}
+                  : <ChatEventItem key={entry.event.id} ev={entry.event} session={session} rescheduleActive={entry.event.id === activeReschedule} metrics={turnMetrics.get(entry.event.id)} turnFiles={turnFiles.get(entry.event.id)} onReuseQuestion={onReuseQuestion} onOpenQuote={onOpenQuotePicker} sharePair={sharePairs.get(entry.event.id)} />)}
 
                 {streamEntries.map(([sid, st]) => st.type === 'agent.thinking' ? (
                   <div className="chat-thinking" key={'thinking-' + sid}><span className="thinking-dots"><i /><i /><i /></span> 正在思考…</div>

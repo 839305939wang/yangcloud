@@ -1,12 +1,18 @@
 # 开发时间线与版本演进
 
-> 2026-12-23 · v4.58.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-23 · v4.59.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
 **一晚从 0 到 v2.2.0 不等于所有都一次写对。** 下表/叙述记录真实提交次序、每版目标、发现的问题与取舍；被修正的旧数字留在对应历史档案，不重写旧截图。下面的提交可由 `git log --oneline --decorate --stat` 核对；工作树提交是权威，文档中快照数值不代替 git。
 
-## v4.58.0 回答可复制为纯文本，原始 Markdown 与正文不改（当前）
+## v4.59.0 一轮问答复制为纯文本：把提问和可读回答一起带走（当前）
+
+- **选点与决定**：已有原始 Markdown／可读纯文本复制回答、旧提问重新编辑和折叠。带一次问答到外部应用时，单复制答案丢用户设定的边界，导出整个会话又混入无关过程；本轮仅在已加载规范文字提问行增加原生「复制问答」，仅当其有后续已读回答时可用，不凭空造问答、不让模型改写。
+- **行为与边界**：纯 `qaSharePairsByQuestion` 配对最近规范提问与最新可读非空、未泄漏回答；`renderQaShareText` 保留提问原文、披露附带图片数但不复制图片，答案复用既有 Markdown→纯文本投影（标题标记去除、代码保留缩进、GFM表TSV）。工具、思考、草稿、错误、隐藏异常不在内；折叠仍复制全文，归档仍只读可复制；不改正常事件、草稿、文件、账本或模型费用。纯前端与CSS。
+- **验证**：新增6项纯投影／SSR检查；实际加固本机生产Chrome159、自有隔离代表 Flash 的两条既有问答：桌面26/26＋手机26/26＝52/52，成对文本1926字符、50换行、15制表符，独立重建与SHA-256/剪贴板逐字一致，短问答22字符、原复制回归、指针／触控／Tab+Enter、折叠时全文。最终自动 **396项／203模块／203节点／0环／0层违规／Vite1966**；归档12唯一PNG＋1脱敏JSON（剔除像素相同的重复移动画面）；axe violations空但 contrast incomplete不当通过或WCAG。见[ADR-0083](../decisions/0083-question-answer-share.md)与[架构](../architecture/conversation-pair-share.md)。
+
+## v4.58.0 回答可复制为纯文本，原始 Markdown 与正文不改（历史）
 
 - 规范可读助手回答的元信息行新增原生「纯文本」，位于原始「复制回答」后；只把完整规范 Markdown 经既有 remark 解析链投影为可直接粘贴的文字，折叠时仍取完整原文，不调用模型、不改原文或发送。只声明既有两个直接依赖，无后端／API／表／ENV／Runtime 变更。
 - 真实 Chrome159核对桌面1440×900 23/23、手机390×844 23/23共46/46，1843字符回答投影1749字符；鼠标、触控、Tab＋Enter剪贴板一致，归档10 PNG＋1脱敏JSON。自动390项／201模块／Vite1964；axe各态violations空但仍有contrast incomplete，不当通过。见[ADR-0082](../decisions/0082-plain-text-copy.md)、[架构](../architecture/plain-text-copy.md)。

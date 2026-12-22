@@ -12,10 +12,12 @@ import { formatTurnDuration, turnMetricsSummary, type TurnMetrics } from './turn
 import type { TurnFileLinks } from './turnFiles';
 import { answerCharacterCount, answerFoldPreview, canFoldAnswer } from './answerFold';
 import AnswerPlainCopyButton from './AnswerPlainCopyButton';
+import QaPairCopyButton from './QaPairCopyButton';
+import type { QaSharePair } from './qaShare';
 
-type Props = { ev: ApiEvent; session: Session; rescheduleActive?: boolean; metrics?: TurnMetrics; turnFiles?: TurnFileLinks; onReuseQuestion?: (question: string) => void; onOpenQuote?: (answerId: string, text: string) => void };
+type Props = { ev: ApiEvent; session: Session; rescheduleActive?: boolean; metrics?: TurnMetrics; turnFiles?: TurnFileLinks; onReuseQuestion?: (question: string) => void; onOpenQuote?: (answerId: string, text: string) => void; sharePair?: QaSharePair };
 
-export default function ChatEventItem({ ev, session, rescheduleActive = false, metrics, turnFiles, onReuseQuestion, onOpenQuote }: Props) {
+export default function ChatEventItem({ ev, session, rescheduleActive = false, metrics, turnFiles, onReuseQuestion, onOpenQuote, sharePair }: Props) {
                   const [collapsed, setCollapsed] = useState(false);
                   if (ev.type === 'user.message') {
                     const { text, images } = userMessageParts(ev.content);
@@ -25,7 +27,7 @@ export default function ChatEventItem({ ev, session, rescheduleActive = false, m
                     return (
                       <div className="chat-msg chat-msg-user" key={ev.id} data-event-id={ev.id} tabIndex={-1}>
                         <div className="chat-msg-main">
-                          <div className="chat-meta"><span>{ev.processed_at ? formatDateTime(ev.processed_at) : ''}</span><span>你</span>{text.trim() ? <span className="chat-question-actions"><CopyButton className="chat-question-copy" text={text} label="复制" ariaLabel="复制这条提问" />{canReuseQuestion ? <button type="button" className="chat-question-reuse" title="把这条提问载入输入框继续编辑；不会自动发送。" onClick={() => onReuseQuestion?.(text)}><PencilLine size={12} aria-hidden="true" /><span>重新编辑</span></button> : null}</span> : null}</div>
+                          <div className="chat-meta"><span>{ev.processed_at ? formatDateTime(ev.processed_at) : ''}</span><span>你</span>{text.trim() || sharePair ? <span className="chat-question-actions">{text.trim() ? <CopyButton className="chat-question-copy" text={text} label="复制" ariaLabel="复制这条提问" /> : null}{canReuseQuestion ? <button type="button" className="chat-question-reuse" title="把这条提问载入输入框继续编辑；不会自动发送。" onClick={() => onReuseQuestion?.(text)}><PencilLine size={12} aria-hidden="true" /><span>重新编辑</span></button> : null}{sharePair ? <QaPairCopyButton pair={sharePair} /> : null}</span> : null}</div>
                           <div className={cx('chat-bubble', 'user-bubble', images.length > 0 && 'has-images')}>
                             {text.trim() ? <div className="user-bubble-text">{text.split(String.fromCharCode(10)).map((line, i) => <span key={i}>{line}<br /></span>)}</div> : null}
 {images.length > 0 ? <div className="user-images">{images.map((img, i) => {

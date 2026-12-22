@@ -1,10 +1,13 @@
 # 证据目录
 
-本目录保存可复核的视觉与机器证据（**640 个原始文件：483 张 PNG、52 张 JPEG、105 份 JSON**；连同本说明共 641 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
+本目录保存可复核的视觉与机器证据（**653 个原始文件：495 张 PNG、52 张 JPEG、106 份 JSON**；连同本说明共 654 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
 
 - 逐张说明与嵌入： [证据图册](../verification/evidence-gallery.md)。
 
-**v4.58.0 回答纯文本复制（当前）**：归档 **10 张真实 Chrome159 PNG＋1 份脱敏 JSON**（`v4.58.0-answer-plain-text-live.json`）。桌面5张：纯文本已复制／原始 Markdown 已复制／折叠时仍复制全文纯文本／键盘聚焦原生按钮／键盘触发已复制；手机5张同场景。仅读取本轮自建隔离 execute QA 会话中的真实 OpenCode Go Flash／Docker 可读回答（1843 Unicode 码点、5 标题、代码块、表与列表），预期纯文本1749码点；桌面 **23/23**＋手机 **23/23**＝**46/46**，真实鼠标/触控/键盘复制与剪贴板逐字一致，折叠预览不截断纯文本来源，原始复制与正文不变，验收期间无模型调用或服务端写入。axe 已跑全部状态 `violations=[]`，但仍有 `color-contrast` incomplete，**不当通过或 WCAG**。见[验收报告](../verification/acceptance-report.md)与[ADR-0082](../decisions/0082-plain-text-copy.md)。
+**v4.59.0 一轮问答复制为纯文本（当前）**：归档 **12 张唯一真实 Chrome159 PNG＋1 份脱敏 JSON**（`v4.59.0-question-answer-share-live.json`）。桌面7张：提问操作行／复制问答反馈／折叠回答仍可复制成对文字／折叠状态复制反馈／第二条旧问答独立复制／键盘聚焦复制问答／键盘复制反馈；手机5张：操作行／成对复制反馈／第二个旧问答及反馈／键盘聚焦／键盘复制反馈。原始手机报告的 `mobile-03` 与 `mobile-04` 捕获视口对在提问处，像素分别与 `mobile-01`、`mobile-02` 逐字节相同，**未作为独立证据归档**，只在报告里保留检查事实与说明；手机折叠与复制状态由真实 DOM／剪贴板检查验证，桌面03／04图可见折叠预览。
+- 仅使用本轮自建隔离 execute QA Agent／会话与两条既有真实 OpenCode Go Flash 回答，无新模型调用、服务端写入或费用。第一个问题169字符、长答案1843字符，成对文本为 **1926 Unicode 字符、50个换行、15个制表符**，答案沿用纯文本投影；第二个短问答独立成对22字符。原始提问/原始回答复制回归仍精确。桌面 **26/26**＋手机 **26/26**＝**52/52**，实测鼠标、触控、键盘与折叠全文；axe 每态 `violations=[]`，但仍有 `color-contrast` incomplete（桌面11／27／11、手机10／9／9节点），**不当通过或 WCAG**。见[验收报告](../verification/acceptance-report.md)、[ADR-0083](../decisions/0083-question-answer-share.md)与[架构](../architecture/conversation-pair-share.md)。
+
+**v4.58.0 回答纯文本复制（历史）**：归档 **10 张真实 Chrome159 PNG＋1 份脱敏 JSON**（`v4.58.0-answer-plain-text-live.json`）。桌面5张：纯文本已复制／原始 Markdown 已复制／折叠时仍复制全文纯文本／键盘聚焦原生按钮／键盘触发已复制；手机5张同场景。仅读取本轮自建隔离 execute QA 会话中的真实 OpenCode Go Flash／Docker 可读回答（1843 Unicode 码点、5 标题、代码块、表与列表），预期纯文本1749码点；桌面 **23/23**＋手机 **23/23**＝**46/46**，真实鼠标/触控/键盘复制与剪贴板逐字一致，折叠预览不截断纯文本来源，原始复制与正文不变，验收期间无模型调用或服务端写入。axe 已跑全部状态 `violations=[]`，但仍有 `color-contrast` incomplete，**不当通过或 WCAG**。见[验收报告](../verification/acceptance-report.md)与[ADR-0082](../decisions/0082-plain-text-copy.md)。
 
 **v4.57.0 只看问答与即时还原（历史）**：归档 **11 张真实 Chrome159 PNG＋1 份脱敏 JSON**（`v4.57.0-conversation-focus-live.json`）。桌面7张：初始完整视图／开启只看问答／重载保持／目录仍定位规范回答／查找命中问答而排除工具输出／定位回答后聚焦／关闭恢复完整；手机4张：初始完整／开启只看问答／重载保持／关闭恢复。只读取本轮自建的隔离 execute Agent／会话与真实 OpenCode Go Flash／Docker 回合（`Write` 57字节、`Read`、`Bash wc`、4次调用、`.08 credits`），固定规范回答；验收期间没有新的发送、模型调用或账本写入。桌面 **19/19**＋手机 **13/13**＝**32/32**，真实指针／触控切换，初始完整均有活动分组、结束、指标与分隔，focused 全为0但问／答各保留1，关闭恢复且刷新维持；手机目标44px、无外层横溢。axe `violations=[]` 但仅余 `color-contrast` incomplete（桌面20／9／9／2／20、手机15／4／4／15节点），**不当通过或 WCAG**；原生按钮的浏览器验收为真实指针与触控，未另做键盘激活新开关，不代表已测全部读屏器。见[验收报告](../verification/acceptance-report.md)、[ADR-0081](../decisions/0081-conversation-focus.md)与[架构](../architecture/conversation-focus.md)。
 

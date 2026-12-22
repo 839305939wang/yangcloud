@@ -1,13 +1,36 @@
 # 证据图库
 
-> 2026-12-23 · v4.58.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-23 · v4.59.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **629 件原始证据 = 473 PNG + 52 JPEG + 104 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **629 件原始证据 = 473 PNG + 52 JPEG + 104 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
 
-## v4.58.0 纯文本复制：保原文、去 Markdown 标记（当前）
+## v4.59.0 一轮问答复制：把提问与纯文字回答一起带走（当前）
+
+**范围与验收。** 已加载规范文字提问的既有元信息操作行增加原生「复制问答」，只在该提问（或最近更早提问）有后续可读规范回答时显示。点击时 `renderQaShareText` 输出提问原文、必要的图片数量披露和回答的纯文字投影；纯图片提问有占位，原始答案的标题／强调／围栏不混入，代码保留缩进、表格以制表符分列；工具、思考、错误、未提交草稿、隐藏异常和图片原件不复制。复制范围只是当前加载窗口的一问一答，最新可读回答归属当前提问；不改历史或输入框，不发送、不调模型、不产生费用，归档也可只读复制。
+
+**真实 Chrome 与检查。** 加固本机生产、只用本轮自有的隔离 QA 会话与此前已存的两条代表 OpenCode Go Flash 回答（没有新模型调用、服务端写入或费用）。桌面1440×900 **26/26**、手机390×844 **26/26**，合计 **52/52**。首个富问答成对文本1926 Unicode字符、50个换行、15个制表符，独立按原文预期和 SHA-256 逐字核对；第二个独立短问答22字符。真实鼠标、触控及原生 Tab＋Enter 读回剪贴板，既有原始提问169字符与回答1843字符复制回归保持；在回答折叠为预览时仍复制1926字符全文，展开恢复，反馈不排除原按钮。桌面目标高32px、手机44px，均在视口内无外层横溢；自动化 **396项／203 TS/TSX模块／203节点／0环／0违规／Vite1966**。
+
+**axe 与边界。** 三个已扫状态（提问操作行可用配对／折叠回答时仍可复制／键盘聚焦复制反馈）均 `violations=[]`，但仍有 `color-contrast` incomplete：桌面11／27／11节点，手机10／9／9节点，**incomplete 不当通过、不宣称 WCAG 或全部读屏器**。这是呈现投影，不是事实核验、摘要、共享链接、完整会话导出、图片复制或 OCR；未验证所有 Markdown 方言。原始手机两份折叠态捕获因视口在提问处、像素分别与01／02逐字节相同，未重复归档或冒充额外画面，报告保留检查与说明。见 [ADR-0083](../decisions/0083-question-answer-share.md)、[架构](../architecture/conversation-pair-share.md)、[脱敏 JSON](../evidence/v4.59.0-question-answer-share-live.json)。
+
+| 原始截图 | 真实验收状态 |
+|---|---|
+| [桌面01](../evidence/v4.59.0-question-answer-share-desktop-01-question-actions.png) | 首个提问操作行含复制、重新编辑、复制问答，成对源可读 |
+| [桌面02](../evidence/v4.59.0-question-answer-share-desktop-02-pair-copied.png) | 真实指针复制首个成对文本，按钮局部「已复制」反馈 |
+| [桌面03](../evidence/v4.59.0-question-answer-share-desktop-03-answer-folded-with-pair.png) | 长回答收起为有界预览，仍保留复制问答与旧问答操作 |
+| [桌面04](../evidence/v4.59.0-question-answer-share-desktop-04-pair-copied-while-folded.png) | 折叠时复制仍取完整规范原文与答题，预览不截断输出 |
+| [桌面05](../evidence/v4.59.0-question-answer-share-desktop-05-second-question-pair-copied.png) | 更早的第二个提问可独立复制其22字符成对文本 |
+| [桌面06](../evidence/v4.59.0-question-answer-share-desktop-06-keyboard-focus-pair.png) | 原生 Tab 聚焦复制问答，2px墨绿焦点环清晰 |
+| [桌面07](../evidence/v4.59.0-question-answer-share-desktop-07-keyboard-pair-copied.png) | 原生 Enter 触发复制问答并保留按钮焦点与反馈 |
+| [手机01](../evidence/v4.59.0-question-answer-share-mobile-01-question-actions.png) | 手机提问行三个操作均可见44px；回到最新浮按钮为既有行为 |
+| [手机02](../evidence/v4.59.0-question-answer-share-mobile-02-pair-copied.png) | 手机成对复制反馈保留局部已复制，44px控件排布不溢出 |
+| [手机05](../evidence/v4.59.0-question-answer-share-mobile-05-second-question-pair-copied.png) | 手机第二个旧提问独立复制，反馈与输入框互不遮挡 |
+| [手机06](../evidence/v4.59.0-question-answer-share-mobile-06-keyboard-focus-pair.png) | 手机键盘 Tab 可见焦点，44px复制问答保持可操作 |
+| [手机07](../evidence/v4.59.0-question-answer-share-mobile-07-keyboard-pair-copied.png) | 手机键盘 Enter 复制成对全文，反馈不覆盖原控件 |
+
+## v4.58.0 纯文本复制：保原文、去 Markdown 标记（历史）
 
 **范围与验收。** 规范可读助手回答的元信息行在原有原始「复制回答」后新增原生「纯文本」动作。完整 Markdown 规范文本由 `answerPlainText(markdown)` 以 unified／remark-parse／remark-gfm 解析为可直接粘贴的文字：标题与强调去标记、列表保留符号或序号、围栏与行内代码保留字面正文、GFM 表以制表符分列、链接保留可读文字及目标、图片留文字占位，不执行 HTML、不生成摘要、不调用模型、不改规范事件、存储、原回答及既有原始复制。折叠后仍使用规范全文。只将渲染链已有两个包声明为直接依赖，无后端／API／表／ENV／Runtime 变更。
 

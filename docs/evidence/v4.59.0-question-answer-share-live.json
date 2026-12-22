@@ -1,0 +1,2042 @@
+{
+  "version": "v4.59.0",
+  "feature": "copy one loaded question together with its readable answer as plain text",
+  "startedAt": "2026-12-22T22:49:21.501Z",
+  "archivedAt": "2026-12-22T22:52:03.852Z",
+  "scope": "Pure frontend presentation/copy action for the existing loaded canonical exchange; no backend, API, schema, dependency, environment, Runtime or model-call changes.",
+  "implementation": {
+    "sourceFiles": [
+      "web/src/features/session/qaShare.ts",
+      "web/src/features/session/QaPairCopyButton.tsx",
+      "web/src/features/session/ChatEventItem.tsx",
+      "web/src/features/session/ChatTimeline.tsx",
+      "web/src/styles.css"
+    ],
+    "behavior": [
+      "Maps each canonical readable agent.message to the nearest preceding visible canonical user.message, including image-only questions.",
+      "The question row offers one native 复制问答 button after 复制 and 重新编辑 when a readable following answer exists in loaded history.",
+      "Click formats 问： + raw loaded question text + 答： + answerPlainText(answer). Excludes tools, thinking, drafts, hidden malformed output and image binaries.",
+      "Image-bearing questions disclose image count without copying images; the full answer is used even when the long-answer preview is folded.",
+      "Clipboard success shows 已复制 for 1.5 seconds and announces the copy in a polite live region; no send, persistence, API call or charge."
+    ],
+    "projectionTests": {
+      "file": "tests/turn-share.test.ts",
+      "checks": 6
+    }
+  },
+  "fixture": {
+    "agent": "agent_597e22dca1a6f6b90597b8b4",
+    "session": "sess_7a110e8011cd1361dbff9526",
+    "answers": [
+      "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+      "evt_a27a6d47aea4fadc4be7576f64768c72"
+    ],
+    "questions": [
+      "evt_8b8793918a45ccece7762ecb45bd81be",
+      "evt_61f1eb3b049bb1323219286842c6c706"
+    ],
+    "origin": "Own isolated QA fixture only; two real OpenCode Go Flash answers were already stored earlier. No new model call was made for this QA.",
+    "richQuestionCharacters": 169,
+    "richAnswerCharacters": 1843,
+    "richShareCharacters": 1926,
+    "shortQuestion": "谢谢。请只回复：收到。",
+    "shortShare": "问：\n谢谢。请只回复：收到。\n\n答：\n收到。",
+    "independentCrossCheck": true,
+    "canonicalUnchanged": true
+  },
+  "summary": {
+    "desktop": {
+      "passed": 26,
+      "total": 26,
+      "failed": [],
+      "chrome": "Chrome/159.0.0.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "endedAt": "2026-12-22T22:49:41.248Z",
+      "errors": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "http": []
+      },
+      "requests": [],
+      "session": {
+        "afterEvents": 16,
+        "questions": 2,
+        "answers": 2,
+        "credits": 0.22
+      }
+    },
+    "mobile": {
+      "passed": 26,
+      "total": 26,
+      "failed": [],
+      "chrome": "Chrome/159.0.0.0",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "endedAt": "2026-12-22T22:49:41.141Z",
+      "errors": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "http": []
+      },
+      "requests": [],
+      "session": {
+        "afterEvents": 16,
+        "questions": 2,
+        "answers": 2,
+        "credits": 0.22
+      }
+    },
+    "totalChecks": 52,
+    "passedChecks": 52
+  },
+  "reports": {
+    "desktop": {
+      "version": "v4.59.0",
+      "feature": "question-answer share as plain text",
+      "startedAt": "2026-12-22T22:49:21.501Z",
+      "mode": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "chrome": "Chrome/159.0.0.0",
+      "health": {
+        "version": "4.59.0",
+        "status": "ok",
+        "ready": "ready",
+        "registration": "closed",
+        "secureCookies": true,
+        "hsts": true
+      },
+      "fixture": {
+        "agent": "agent_597e22dca1a6f6b90597b8b4",
+        "session": "sess_7a110e8011cd1361dbff9526",
+        "richAnswer": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+        "questions": [
+          "evt_8b8793918a45ccece7762ecb45bd81be",
+          "evt_61f1eb3b049bb1323219286842c6c706"
+        ],
+        "answers": [
+          "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+          "evt_a27a6d47aea4fadc4be7576f64768c72"
+        ],
+        "richQuestionCharacters": 169,
+        "richAnswerCharacters": 1843,
+        "richShareCharacters": 1926,
+        "richQuestionSha256": "68d2e9c999c4babaeb556dcd4b846ba0a9b91abd45d8b4fffd5caaf4c608cecb",
+        "richAnswerSha256": "55af5bad34ea3f6d89ec5bc256c4b744c60e0a5d081c8728f0c3cc37580c41a4",
+        "richShareSha256": "64e641b8a3e17681f5c5e533de375f4dac847ebeef8f9ef8c73b22fb10e4233c",
+        "shortQuestion": "谢谢。请只回复：收到。",
+        "shortShare": "问：\n谢谢。请只回复：收到。\n\n答：\n收到。",
+        "canonicalUnchanged": true,
+        "independentShareCrossCheck": true,
+        "shareLines": 51,
+        "answerPlainCharacters": 1749
+      },
+      "checks": [
+        {
+          "name": "hardened production serves own fixture on v4.59.0 ready",
+          "ok": true,
+          "detail": {
+            "version": "4.59.0",
+            "status": "ok",
+            "ready": "ready",
+            "registration": "closed",
+            "secureCookies": true,
+            "hsts": true
+          }
+        },
+        {
+          "name": "own fixture still has both real canonical exchanges and the independently predicted Q&A strings",
+          "ok": true,
+          "detail": {
+            "agent": "agent_597e22dca1a6f6b90597b8b4",
+            "session": "sess_7a110e8011cd1361dbff9526",
+            "richAnswer": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+            "questions": [
+              "evt_8b8793918a45ccece7762ecb45bd81be",
+              "evt_61f1eb3b049bb1323219286842c6c706"
+            ],
+            "answers": [
+              "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+              "evt_a27a6d47aea4fadc4be7576f64768c72"
+            ],
+            "richQuestionCharacters": 169,
+            "richAnswerCharacters": 1843,
+            "richShareCharacters": 1926,
+            "richQuestionSha256": "68d2e9c999c4babaeb556dcd4b846ba0a9b91abd45d8b4fffd5caaf4c608cecb",
+            "richAnswerSha256": "55af5bad34ea3f6d89ec5bc256c4b744c60e0a5d081c8728f0c3cc37580c41a4",
+            "richShareSha256": "64e641b8a3e17681f5c5e533de375f4dac847ebeef8f9ef8c73b22fb10e4233c",
+            "shortQuestion": "谢谢。请只回复：收到。",
+            "shortShare": "问：\n谢谢。请只回复：收到。\n\n答：\n收到。",
+            "canonicalUnchanged": true,
+            "independentShareCrossCheck": true,
+            "shareLines": 51,
+            "answerPlainCharacters": 1749
+          }
+        },
+        {
+          "name": "first question exposes three separate native actions in order copy, re-edit, copy-Q&A",
+          "ok": true,
+          "detail": [
+            {
+              "cls": "copy-btn chat-question-copy",
+              "aria": "复制这条提问"
+            },
+            {
+              "cls": "chat-question-reuse",
+              "aria": null
+            },
+            {
+              "cls": "chat-question-pair",
+              "aria": "复制这一轮问答的纯文本，包含提问和这条回答"
+            }
+          ]
+        },
+        {
+          "name": "copy-Q&A has explicit label, tooltip, idle wording and empty live status",
+          "ok": true,
+          "detail": {
+            "tag": "BUTTON",
+            "type": "button",
+            "cls": "chat-question-pair",
+            "text": "复制问答",
+            "aria": "复制这一轮问答的纯文本，包含提问和这条回答",
+            "title": "把这条提问和紧接着它的可读回答复制为纯文本；回答会去掉 Markdown 标记，不包含工具过程、思考或图片原图。",
+            "disabled": false,
+            "box": {
+              "x": 968,
+              "y": 310.3,
+              "w": 75,
+              "h": 32,
+              "top": 310.3,
+              "right": 1043,
+              "bottom": 342.3
+            },
+            "visible": true,
+            "insideScroll": true,
+            "focusVisible": false,
+            "outline": "none 3px rgb(54, 87, 71)"
+          }
+        },
+        {
+          "name": "question action row is visible inside the transcript without overlap or outer horizontal overflow",
+          "ok": true,
+          "detail": {
+            "docOverflowX": 0,
+            "overlap": false,
+            "actions": [
+              {
+                "cls": "copy-btn chat-question-copy",
+                "visible": true,
+                "insideScroll": true,
+                "box": {
+                  "x": 834,
+                  "y": 310.3,
+                  "w": 56,
+                  "h": 32,
+                  "top": 310.3,
+                  "right": 890,
+                  "bottom": 342.3
+                }
+              },
+              {
+                "cls": "chat-question-reuse",
+                "visible": true,
+                "insideScroll": true,
+                "box": {
+                  "x": 892,
+                  "y": 310.3,
+                  "w": 74,
+                  "h": 32,
+                  "top": 310.3,
+                  "right": 966,
+                  "bottom": 342.3
+                }
+              },
+              {
+                "cls": "chat-question-pair",
+                "visible": true,
+                "insideScroll": true,
+                "box": {
+                  "x": 968,
+                  "y": 310.3,
+                  "w": 75,
+                  "h": 32,
+                  "top": 310.3,
+                  "right": 1043,
+                  "bottom": 342.3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "new copy-Q&A action meets touch target minimum for this viewport",
+          "ok": true,
+          "detail": {
+            "minimum": 32,
+            "pair": {
+              "x": 968,
+              "y": 310.3,
+              "w": 75,
+              "h": 32,
+              "top": 310.3,
+              "right": 1043,
+              "bottom": 342.3
+            }
+          }
+        },
+        {
+          "name": "existing answer row stays intact with four ordered native actions and the rich body expanded",
+          "ok": true,
+          "detail": {
+            "actions": [
+              "copy-btn chat-answer-copy",
+              "chat-answer-plain",
+              "chat-answer-quote",
+              "chat-answer-fold"
+            ],
+            "fold": {
+              "expanded": "true",
+              "aria": "收起这条回答，只显示简短预览",
+              "controls": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e"
+            },
+            "body": {
+              "box": {
+                "x": 340,
+                "y": 506.67,
+                "w": 742,
+                "h": 1518,
+                "top": 506.67,
+                "right": 1082,
+                "bottom": 2024.67
+              },
+              "height": 1518,
+              "characters": 1731,
+              "headings": 5,
+              "tables": 1,
+              "code": 1
+            }
+          }
+        },
+        {
+          "name": "initial state axe scan reports no violations",
+          "ok": true,
+          "detail": {
+            "violations": [],
+            "incomplete": [
+              {
+                "id": "color-contrast",
+                "nodes": 11
+              }
+            ],
+            "passes": 46
+          }
+        },
+        {
+          "name": "real mouse click produces the exact complete rich Q&A plain text",
+          "ok": true,
+          "detail": {
+            "target": "rich-exchange-pointer",
+            "characters": 1926,
+            "expectedCharacters": 1926,
+            "exact": true,
+            "sha256": "64e641b8a3e17681f5c5e533de375f4dac847ebeef8f9ef8c73b22fb10e4233c",
+            "expectedSha256": "64e641b8a3e17681f5c5e533de375f4dac847ebeef8f9ef8c73b22fb10e4233c",
+            "lf": 50,
+            "tabs": 15
+          }
+        },
+        {
+          "name": "shared text keeps raw question plus plain answer projection without Markdown markers or tool chatter",
+          "ok": true,
+          "detail": {
+            "copy": {
+              "target": "rich-exchange-pointer",
+              "characters": 1926,
+              "expectedCharacters": 1926,
+              "exact": true,
+              "sha256": "64e641b8a3e17681f5c5e533de375f4dac847ebeef8f9ef8c73b22fb10e4233c",
+              "expectedSha256": "64e641b8a3e17681f5c5e533de375f4dac847ebeef8f9ef8c73b22fb10e4233c",
+              "lf": 50,
+              "tabs": 15
+            },
+            "structure": {
+              "prefix": "问：\n请写一份中文的新同事首周工作区交接清单，用于把正在进行的项目平稳交给接任者。正文至少1000个汉字，必须包含：四个二级标题；",
+              "questionAndDelimiter": 172,
+              "tabs": 15,
+              "lines": 51
+            }
+          }
+        },
+        {
+          "name": "copy-Q&A shows independent feedback and polite live status before resetting",
+          "ok": true,
+          "detail": {
+            "pair": {
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-question-pair",
+              "text": "已复制\n这一轮问答的纯文本已复制到剪贴板",
+              "aria": "已复制这一轮问答的纯文本",
+              "title": "把这条提问和紧接着它的可读回答复制为纯文本；回答会去掉 Markdown 标记，不包含工具过程、思考或图片原图。",
+              "disabled": false,
+              "box": {
+                "x": 979,
+                "y": 310.3,
+                "w": 64,
+                "h": 32,
+                "top": 310.3,
+                "right": 1043,
+                "bottom": 342.3
+              },
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": false,
+              "outline": "none 3px rgb(23, 61, 42)"
+            },
+            "live": "这一轮问答的纯文本已复制到剪贴板",
+            "copy": {
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "copy-btn chat-question-copy",
+              "text": "复制",
+              "aria": "复制这条提问",
+              "title": "复制这条提问",
+              "disabled": false,
+              "box": {
+                "x": 845,
+                "y": 310.3,
+                "w": 56,
+                "h": 32,
+                "top": 310.3,
+                "right": 901,
+                "bottom": 342.3
+              },
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": false,
+              "outline": "none 3px rgb(70, 95, 80)"
+            }
+          }
+        },
+        {
+          "name": "copy-Q&A feedback resets after 1.5 seconds to the ready state",
+          "ok": true,
+          "detail": {
+            "tag": "BUTTON",
+            "type": "button",
+            "cls": "chat-question-pair",
+            "text": "复制问答",
+            "aria": "复制这一轮问答的纯文本，包含提问和这条回答",
+            "title": "把这条提问和紧接着它的可读回答复制为纯文本；回答会去掉 Markdown 标记，不包含工具过程、思考或图片原图。",
+            "disabled": false,
+            "box": {
+              "x": 968,
+              "y": 310.3,
+              "w": 75,
+              "h": 32,
+              "top": 310.3,
+              "right": 1043,
+              "bottom": 342.3
+            },
+            "visible": true,
+            "insideScroll": true,
+            "focusVisible": false,
+            "outline": "none 3px rgb(23, 61, 42)"
+          }
+        },
+        {
+          "name": "existing raw question copy still returns the original prompt unchanged and reports separately",
+          "ok": true,
+          "detail": {
+            "copy": {
+              "target": "raw-question-pointer",
+              "characters": 169,
+              "expectedCharacters": 169,
+              "exact": true,
+              "sha256": "68d2e9c999c4babaeb556dcd4b846ba0a9b91abd45d8b4fffd5caaf4c608cecb",
+              "expectedSha256": "68d2e9c999c4babaeb556dcd4b846ba0a9b91abd45d8b4fffd5caaf4c608cecb",
+              "lf": 0,
+              "tabs": 0
+            },
+            "button": {
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "copy-btn chat-question-copy",
+              "text": "已复制\n已复制到剪贴板",
+              "aria": "已复制",
+              "title": "复制这条提问",
+              "disabled": false,
+              "box": {
+                "x": 823,
+                "y": 310.3,
+                "w": 67,
+                "h": 32,
+                "top": 310.3,
+                "right": 890,
+                "bottom": 342.3
+              },
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": false,
+              "outline": "none 3px rgb(23, 61, 42)"
+            },
+            "newButton": {
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-question-pair",
+              "text": "复制问答",
+              "aria": "复制这一轮问答的纯文本，包含提问和这条回答",
+              "title": "把这条提问和紧接着它的可读回答复制为纯文本；回答会去掉 Markdown 标记，不包含工具过程、思考或图片原图。",
+              "disabled": false,
+              "box": {
+                "x": 968,
+                "y": 310.3,
+                "w": 75,
+                "h": 32,
+                "top": 310.3,
+                "right": 1043,
+                "bottom": 342.3
+              },
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": false,
+              "outline": "none 3px rgb(54, 87, 71)"
+            }
+          }
+        },
+        {
+          "name": "existing raw answer copy still returns canonical Markdown unchanged",
+          "ok": true,
+          "detail": {
+            "target": "raw-answer-pointer",
+            "characters": 1843,
+            "expectedCharacters": 1843,
+            "exact": true,
+            "sha256": "55af5bad34ea3f6d89ec5bc256c4b744c60e0a5d081c8728f0c3cc37580c41a4",
+            "expectedSha256": "55af5bad34ea3f6d89ec5bc256c4b744c60e0a5d081c8728f0c3cc37580c41a4",
+            "lf": 49,
+            "tabs": 0
+          }
+        },
+        {
+          "name": "folding the answer removes its rendered body while keeping the preview and four answer actions",
+          "ok": true,
+          "detail": {
+            "fold": {
+              "expanded": "false",
+              "aria": "展开这条回答，共 1843 个字符",
+              "controls": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e"
+            },
+            "preview": {
+              "box": {
+                "x": 340,
+                "y": 465.67,
+                "w": 742,
+                "h": 132,
+                "top": 465.67,
+                "right": 1082,
+                "bottom": 597.67
+              },
+              "kicker": "回答已收起",
+              "text": "新同事首周工作区交接清单 一、交接目标与边界 本清单用于把正在推进的项目、日常事务和协作关系平稳交给接任者。交接不是一次性“交钥匙”，而是用首周时间完成核对、试运行和确认。移交人负责说明背景、风险与关键联系人，接任者负责记录、复现并反馈疑问，双方在周末前共同确认哪些事项已经可以独立处理，哪些仍需过渡支持。所有口头说明都应落到文档、工单或共享目录中，避免信息…"
+            },
+            "actions": [
+              {
+                "cls": "copy-btn chat-answer-copy",
+                "h": 32
+              },
+              {
+                "cls": "chat-answer-plain",
+                "h": 32
+              },
+              {
+                "cls": "chat-answer-quote",
+                "h": 32
+              },
+              {
+                "cls": "chat-answer-fold",
+                "h": 32
+              }
+            ]
+          }
+        },
+        {
+          "name": "question copy-Q&A stays available and visible while its following answer is folded",
+          "ok": true,
+          "detail": {
+            "pair": {
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-question-pair",
+              "text": "复制问答",
+              "aria": "复制这一轮问答的纯文本，包含提问和这条回答",
+              "title": "把这条提问和紧接着它的可读回答复制为纯文本；回答会去掉 Markdown 标记，不包含工具过程、思考或图片原图。",
+              "disabled": false,
+              "box": {
+                "x": 968,
+                "y": 310.3,
+                "w": 75,
+                "h": 32,
+                "top": 310.3,
+                "right": 1043,
+                "bottom": 342.3
+              },
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": false,
+              "outline": "none 3px rgb(54, 87, 71)"
+            },
+            "docOverflowX": 0
+          }
+        },
+        {
+          "name": "folded-answer state axe scan reports no violations",
+          "ok": true,
+          "detail": {
+            "violations": [],
+            "incomplete": [
+              {
+                "id": "color-contrast",
+                "nodes": 27
+              }
+            ],
+            "passes": 40
+          }
+        },
+        {
+          "name": "copy-Q&A while the answer is folded still returns the full exact answer and keeps the folded state",
+          "ok": true,
+          "detail": {
+            "copy": {
+              "target": "rich-exchange-while-answer-folded-pointer",
+              "characters": 1926,
+              "expectedCharacters": 1926,
+              "exact": true,
+              "sha256": "64e641b8a3e17681f5c5e533de375f4dac847ebeef8f9ef8c73b22fb10e4233c",
+              "expectedSha256": "64e641b8a3e17681f5c5e533de375f4dac847ebeef8f9ef8c73b22fb10e4233c",
+              "lf": 50,
+              "tabs": 15
+            },
+            "fold": {
+              "expanded": "false",
+              "aria": "展开这条回答，共 1843 个字符",
+              "controls": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e"
+            },
+            "body": false,
+            "pair": {
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-question-pair",
+              "text": "已复制\n这一轮问答的纯文本已复制到剪贴板",
+              "aria": "已复制这一轮问答的纯文本",
+              "title": "把这条提问和紧接着它的可读回答复制为纯文本；回答会去掉 Markdown 标记，不包含工具过程、思考或图片原图。",
+              "disabled": false,
+              "box": {
+                "x": 979,
+                "y": 310.3,
+                "w": 64,
+                "h": 32,
+                "top": 310.3,
+                "right": 1043,
+                "bottom": 342.3
+              },
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": false,
+              "outline": "none 3px rgb(23, 61, 42)"
+            }
+          }
+        },
+        {
+          "name": "the later question copies only its own following short exchange, not the earlier rich answer",
+          "ok": true,
+          "detail": {
+            "second": {
+              "target": "short-second-exchange-pointer",
+              "characters": 22,
+              "expectedCharacters": 22,
+              "exact": true,
+              "sha256": "a95b55aa127879d59b6ca24c214b3e85e01919da5e0c79c174bc2936701fa63d",
+              "expectedSha256": "a95b55aa127879d59b6ca24c214b3e85e01919da5e0c79c174bc2936701fa63d",
+              "lf": 4,
+              "tabs": 0
+            },
+            "secondPairBefore": {
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-question-pair",
+              "text": "复制问答",
+              "aria": "复制这一轮问答的纯文本，包含提问和这条回答",
+              "title": "把这条提问和紧接着它的可读回答复制为纯文本；回答会去掉 Markdown 标记，不包含工具过程、思考或图片原图。",
+              "disabled": false,
+              "box": {
+                "x": 968,
+                "y": 434.44,
+                "w": 75,
+                "h": 32,
+                "top": 434.44,
+                "right": 1043,
+                "bottom": 466.44
+              },
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": false,
+              "outline": "none 3px rgb(54, 87, 71)"
+            },
+            "firstPairWasReset": true
+          }
+        },
+        {
+          "name": "expanding again restores the rich answer body without changing either question action row",
+          "ok": true,
+          "detail": {
+            "fold": {
+              "expanded": "true",
+              "aria": "收起这条回答，只显示简短预览",
+              "controls": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e"
+            },
+            "body": {
+              "headings": 5,
+              "tables": 1,
+              "code": 1
+            }
+          }
+        },
+        {
+          "name": "two native Tabs from raw question copy reach copy-Q&A with visible keyboard focus outline",
+          "ok": true,
+          "detail": {
+            "active": {
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-question-pair",
+              "text": "复制问答",
+              "aria": "复制这一轮问答的纯文本，包含提问和这条回答",
+              "title": "把这条提问和紧接着它的可读回答复制为纯文本；回答会去掉 Markdown 标记，不包含工具过程、思考或图片原图。",
+              "disabled": false,
+              "box": {
+                "x": 968,
+                "y": 310.3,
+                "w": 75,
+                "h": 32,
+                "top": 310.3,
+                "right": 1043,
+                "bottom": 342.3
+              },
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": true,
+              "outline": "solid 2px rgb(45, 108, 78)"
+            },
+            "pair": {
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-question-pair",
+              "text": "复制问答",
+              "aria": "复制这一轮问答的纯文本，包含提问和这条回答",
+              "title": "把这条提问和紧接着它的可读回答复制为纯文本；回答会去掉 Markdown 标记，不包含工具过程、思考或图片原图。",
+              "disabled": false,
+              "box": {
+                "x": 968,
+                "y": 310.3,
+                "w": 75,
+                "h": 32,
+                "top": 310.3,
+                "right": 1043,
+                "bottom": 342.3
+              },
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": true,
+              "outline": "solid 2px rgb(45, 108, 78)"
+            },
+            "isPairActive": true
+          }
+        },
+        {
+          "name": "native Enter activates copy-Q&A, returns the exact full share and keeps focus with feedback",
+          "ok": true,
+          "detail": {
+            "copy": {
+              "target": "rich-exchange-keyboard",
+              "characters": 1926,
+              "expectedCharacters": 1926,
+              "exact": true,
+              "sha256": "64e641b8a3e17681f5c5e533de375f4dac847ebeef8f9ef8c73b22fb10e4233c",
+              "expectedSha256": "64e641b8a3e17681f5c5e533de375f4dac847ebeef8f9ef8c73b22fb10e4233c",
+              "lf": 50,
+              "tabs": 15
+            },
+            "active": {
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-question-pair",
+              "text": "已复制\n这一轮问答的纯文本已复制到剪贴板",
+              "aria": "已复制这一轮问答的纯文本",
+              "title": "把这条提问和紧接着它的可读回答复制为纯文本；回答会去掉 Markdown 标记，不包含工具过程、思考或图片原图。",
+              "disabled": false,
+              "box": {
+                "x": 979,
+                "y": 310.3,
+                "w": 64,
+                "h": 32,
+                "top": 310.3,
+                "right": 1043,
+                "bottom": 342.3
+              },
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": true,
+              "outline": "solid 2px rgb(45, 108, 78)"
+            },
+            "pair": {
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-question-pair",
+              "text": "已复制\n这一轮问答的纯文本已复制到剪贴板",
+              "aria": "已复制这一轮问答的纯文本",
+              "title": "把这条提问和紧接着它的可读回答复制为纯文本；回答会去掉 Markdown 标记，不包含工具过程、思考或图片原图。",
+              "disabled": false,
+              "box": {
+                "x": 979,
+                "y": 310.3,
+                "w": 64,
+                "h": 32,
+                "top": 310.3,
+                "right": 1043,
+                "bottom": 342.3
+              },
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": true,
+              "outline": "solid 2px rgb(45, 108, 78)"
+            }
+          }
+        },
+        {
+          "name": "keyboard-focused feedback state axe scan reports no violations",
+          "ok": true,
+          "detail": {
+            "violations": [],
+            "incomplete": [
+              {
+                "id": "color-contrast",
+                "nodes": 11
+              }
+            ],
+            "passes": 46
+          }
+        },
+        {
+          "name": "copying Q&A is read-only: canonical events and usage are unchanged and no server mutation occurred",
+          "ok": true,
+          "detail": {
+            "eventsBefore": 16,
+            "eventsAfter": 16,
+            "requests": []
+          }
+        },
+        {
+          "name": "no console, runtime, log or HTTP API errors were collected",
+          "ok": true,
+          "detail": {
+            "console": [],
+            "runtime": [],
+            "log": [],
+            "http": []
+          }
+        },
+        {
+          "name": "all checks passed for this viewport",
+          "ok": true,
+          "detail": {
+            "passed": 25,
+            "total": 25,
+            "failed": []
+          }
+        }
+      ],
+      "screens": [
+        {
+          "name": "v459-desktop-01-question-actions.png",
+          "bytes": 309321
+        },
+        {
+          "name": "v459-desktop-02-pair-copied.png",
+          "bytes": 308626
+        },
+        {
+          "name": "v459-desktop-03-answer-folded-with-pair.png",
+          "bytes": 301075
+        },
+        {
+          "name": "v459-desktop-04-pair-copied-while-folded.png",
+          "bytes": 299984
+        },
+        {
+          "name": "v459-desktop-05-second-question-pair-copied.png",
+          "bytes": 269211
+        },
+        {
+          "name": "v459-desktop-06-keyboard-focus-pair.png",
+          "bytes": 310013
+        },
+        {
+          "name": "v459-desktop-07-keyboard-pair-copied.png",
+          "bytes": 309386
+        }
+      ],
+      "axe": [
+        {
+          "state": "question-actions-with-pair",
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 11
+            }
+          ],
+          "passes": 46
+        },
+        {
+          "state": "answer-folded-pair-available",
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 27
+            }
+          ],
+          "passes": 40
+        },
+        {
+          "state": "keyboard-copy-pair-feedback",
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 11
+            }
+          ],
+          "passes": 46
+        }
+      ],
+      "copies": [
+        {
+          "target": "rich-exchange-pointer",
+          "characters": 1926,
+          "expectedCharacters": 1926,
+          "exact": true,
+          "sha256": "64e641b8a3e17681f5c5e533de375f4dac847ebeef8f9ef8c73b22fb10e4233c",
+          "expectedSha256": "64e641b8a3e17681f5c5e533de375f4dac847ebeef8f9ef8c73b22fb10e4233c",
+          "lf": 50,
+          "tabs": 15
+        },
+        {
+          "target": "raw-question-pointer",
+          "characters": 169,
+          "expectedCharacters": 169,
+          "exact": true,
+          "sha256": "68d2e9c999c4babaeb556dcd4b846ba0a9b91abd45d8b4fffd5caaf4c608cecb",
+          "expectedSha256": "68d2e9c999c4babaeb556dcd4b846ba0a9b91abd45d8b4fffd5caaf4c608cecb",
+          "lf": 0,
+          "tabs": 0
+        },
+        {
+          "target": "raw-answer-pointer",
+          "characters": 1843,
+          "expectedCharacters": 1843,
+          "exact": true,
+          "sha256": "55af5bad34ea3f6d89ec5bc256c4b744c60e0a5d081c8728f0c3cc37580c41a4",
+          "expectedSha256": "55af5bad34ea3f6d89ec5bc256c4b744c60e0a5d081c8728f0c3cc37580c41a4",
+          "lf": 49,
+          "tabs": 0
+        },
+        {
+          "target": "rich-exchange-while-answer-folded-pointer",
+          "characters": 1926,
+          "expectedCharacters": 1926,
+          "exact": true,
+          "sha256": "64e641b8a3e17681f5c5e533de375f4dac847ebeef8f9ef8c73b22fb10e4233c",
+          "expectedSha256": "64e641b8a3e17681f5c5e533de375f4dac847ebeef8f9ef8c73b22fb10e4233c",
+          "lf": 50,
+          "tabs": 15
+        },
+        {
+          "target": "short-second-exchange-pointer",
+          "characters": 22,
+          "expectedCharacters": 22,
+          "exact": true,
+          "sha256": "a95b55aa127879d59b6ca24c214b3e85e01919da5e0c79c174bc2936701fa63d",
+          "expectedSha256": "a95b55aa127879d59b6ca24c214b3e85e01919da5e0c79c174bc2936701fa63d",
+          "lf": 4,
+          "tabs": 0
+        },
+        {
+          "target": "rich-exchange-keyboard",
+          "characters": 1926,
+          "expectedCharacters": 1926,
+          "exact": true,
+          "sha256": "64e641b8a3e17681f5c5e533de375f4dac847ebeef8f9ef8c73b22fb10e4233c",
+          "expectedSha256": "64e641b8a3e17681f5c5e533de375f4dac847ebeef8f9ef8c73b22fb10e4233c",
+          "lf": 50,
+          "tabs": 15
+        }
+      ],
+      "errors": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "http": []
+      },
+      "requests": [],
+      "notes": [
+        "Only this own isolated QA fixture is used; no user session or real user content is accessed.",
+        "Its two real OpenCode Go Flash answers were already stored during earlier own-fixture QA. This copy QA makes no model call.",
+        "Clipboard contents are compared in the harness and represented in this report by hashes, lengths and bounded structure.",
+        "The sharing projection is verified together with an independent expected string built from the fixture prompt and the already validated v4.58 plain-text projection.",
+        "Axe incomplete color-contrast findings are reported but never counted as passed/WCAG."
+      ],
+      "session": {
+        "afterEvents": 16,
+        "questions": 2,
+        "answers": 2,
+        "credits": 0.22
+      },
+      "endedAt": "2026-12-22T22:49:41.248Z",
+      "passed": 26,
+      "total": 26
+    },
+    "mobile": {
+      "version": "v4.59.0",
+      "feature": "question-answer share as plain text",
+      "startedAt": "2026-12-22T22:49:21.500Z",
+      "mode": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "chrome": "Chrome/159.0.0.0",
+      "health": {
+        "version": "4.59.0",
+        "status": "ok",
+        "ready": "ready",
+        "registration": "closed",
+        "secureCookies": true,
+        "hsts": true
+      },
+      "fixture": {
+        "agent": "agent_597e22dca1a6f6b90597b8b4",
+        "session": "sess_7a110e8011cd1361dbff9526",
+        "richAnswer": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+        "questions": [
+          "evt_8b8793918a45ccece7762ecb45bd81be",
+          "evt_61f1eb3b049bb1323219286842c6c706"
+        ],
+        "answers": [
+          "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+          "evt_a27a6d47aea4fadc4be7576f64768c72"
+        ],
+        "richQuestionCharacters": 169,
+        "richAnswerCharacters": 1843,
+        "richShareCharacters": 1926,
+        "richQuestionSha256": "68d2e9c999c4babaeb556dcd4b846ba0a9b91abd45d8b4fffd5caaf4c608cecb",
+        "richAnswerSha256": "55af5bad34ea3f6d89ec5bc256c4b744c60e0a5d081c8728f0c3cc37580c41a4",
+        "richShareSha256": "64e641b8a3e17681f5c5e533de375f4dac847ebeef8f9ef8c73b22fb10e4233c",
+        "shortQuestion": "谢谢。请只回复：收到。",
+        "shortShare": "问：\n谢谢。请只回复：收到。\n\n答：\n收到。",
+        "canonicalUnchanged": true,
+        "independentShareCrossCheck": true,
+        "shareLines": 51,
+        "answerPlainCharacters": 1749
+      },
+      "checks": [
+        {
+          "name": "hardened production serves own fixture on v4.59.0 ready",
+          "ok": true,
+          "detail": {
+            "version": "4.59.0",
+            "status": "ok",
+            "ready": "ready",
+            "registration": "closed",
+            "secureCookies": true,
+            "hsts": true
+          }
+        },
+        {
+          "name": "own fixture still has both real canonical exchanges and the independently predicted Q&A strings",
+          "ok": true,
+          "detail": {
+            "agent": "agent_597e22dca1a6f6b90597b8b4",
+            "session": "sess_7a110e8011cd1361dbff9526",
+            "richAnswer": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+            "questions": [
+              "evt_8b8793918a45ccece7762ecb45bd81be",
+              "evt_61f1eb3b049bb1323219286842c6c706"
+            ],
+            "answers": [
+              "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+              "evt_a27a6d47aea4fadc4be7576f64768c72"
+            ],
+            "richQuestionCharacters": 169,
+            "richAnswerCharacters": 1843,
+            "richShareCharacters": 1926,
+            "richQuestionSha256": "68d2e9c999c4babaeb556dcd4b846ba0a9b91abd45d8b4fffd5caaf4c608cecb",
+            "richAnswerSha256": "55af5bad34ea3f6d89ec5bc256c4b744c60e0a5d081c8728f0c3cc37580c41a4",
+            "richShareSha256": "64e641b8a3e17681f5c5e533de375f4dac847ebeef8f9ef8c73b22fb10e4233c",
+            "shortQuestion": "谢谢。请只回复：收到。",
+            "shortShare": "问：\n谢谢。请只回复：收到。\n\n答：\n收到。",
+            "canonicalUnchanged": true,
+            "independentShareCrossCheck": true,
+            "shareLines": 51,
+            "answerPlainCharacters": 1749
+          }
+        },
+        {
+          "name": "first question exposes three separate native actions in order copy, re-edit, copy-Q&A",
+          "ok": true,
+          "detail": [
+            {
+              "cls": "copy-btn chat-question-copy",
+              "aria": "复制这条提问"
+            },
+            {
+              "cls": "chat-question-reuse",
+              "aria": null
+            },
+            {
+              "cls": "chat-question-pair",
+              "aria": "复制这一轮问答的纯文本，包含提问和这条回答"
+            }
+          ]
+        },
+        {
+          "name": "copy-Q&A has explicit label, tooltip, idle wording and empty live status",
+          "ok": true,
+          "detail": {
+            "tag": "BUTTON",
+            "type": "button",
+            "cls": "chat-question-pair",
+            "text": "复制问答",
+            "aria": "复制这一轮问答的纯文本，包含提问和这条回答",
+            "title": "把这条提问和紧接着它的可读回答复制为纯文本；回答会去掉 Markdown 标记，不包含工具过程、思考或图片原图。",
+            "disabled": false,
+            "box": {
+              "x": 187.41,
+              "y": 400.36,
+              "w": 79,
+              "h": 44,
+              "top": 400.36,
+              "right": 266.41,
+              "bottom": 444.36
+            },
+            "visible": true,
+            "insideScroll": true,
+            "focusVisible": false,
+            "outline": "none 3px rgb(54, 87, 71)"
+          }
+        },
+        {
+          "name": "question action row is visible inside the transcript without overlap or outer horizontal overflow",
+          "ok": true,
+          "detail": {
+            "docOverflowX": 0,
+            "overlap": false,
+            "actions": [
+              {
+                "cls": "copy-btn chat-question-copy",
+                "visible": true,
+                "insideScroll": true,
+                "box": {
+                  "x": 45.41,
+                  "y": 400.36,
+                  "w": 56,
+                  "h": 44,
+                  "top": 400.36,
+                  "right": 101.41,
+                  "bottom": 444.36
+                }
+              },
+              {
+                "cls": "chat-question-reuse",
+                "visible": true,
+                "insideScroll": true,
+                "box": {
+                  "x": 105.41,
+                  "y": 400.36,
+                  "w": 78,
+                  "h": 44,
+                  "top": 400.36,
+                  "right": 183.41,
+                  "bottom": 444.36
+                }
+              },
+              {
+                "cls": "chat-question-pair",
+                "visible": true,
+                "insideScroll": true,
+                "box": {
+                  "x": 187.41,
+                  "y": 400.36,
+                  "w": 79,
+                  "h": 44,
+                  "top": 400.36,
+                  "right": 266.41,
+                  "bottom": 444.36
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "new copy-Q&A action meets touch target minimum for this viewport",
+          "ok": true,
+          "detail": {
+            "minimum": 44,
+            "pair": {
+              "x": 187.41,
+              "y": 400.36,
+              "w": 79,
+              "h": 44,
+              "top": 400.36,
+              "right": 266.41,
+              "bottom": 444.36
+            }
+          }
+        },
+        {
+          "name": "existing answer row stays intact with four ordered native actions and the rich body expanded",
+          "ok": true,
+          "detail": {
+            "actions": [
+              "copy-btn chat-answer-copy",
+              "chat-answer-plain",
+              "chat-answer-quote",
+              "chat-answer-fold"
+            ],
+            "fold": {
+              "expanded": "true",
+              "aria": "收起这条回答，只显示简短预览",
+              "controls": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e"
+            },
+            "body": {
+              "box": {
+                "x": 65,
+                "y": 744.2,
+                "w": 298,
+                "h": 2549.56,
+                "top": 744.2,
+                "right": 363,
+                "bottom": 3293.77
+              },
+              "height": 2550,
+              "characters": 1731,
+              "headings": 5,
+              "tables": 1,
+              "code": 1
+            }
+          }
+        },
+        {
+          "name": "initial state axe scan reports no violations",
+          "ok": true,
+          "detail": {
+            "violations": [],
+            "incomplete": [
+              {
+                "id": "color-contrast",
+                "nodes": 10
+              }
+            ],
+            "passes": 46
+          }
+        },
+        {
+          "name": "real touch",
+          "ok": true,
+          "detail": {
+            "target": "rich-exchange-pointer",
+            "characters": 1926,
+            "expectedCharacters": 1926,
+            "exact": true,
+            "sha256": "64e641b8a3e17681f5c5e533de375f4dac847ebeef8f9ef8c73b22fb10e4233c",
+            "expectedSha256": "64e641b8a3e17681f5c5e533de375f4dac847ebeef8f9ef8c73b22fb10e4233c",
+            "lf": 50,
+            "tabs": 15
+          }
+        },
+        {
+          "name": "shared text keeps raw question plus plain answer projection without Markdown markers or tool chatter",
+          "ok": true,
+          "detail": {
+            "copy": {
+              "target": "rich-exchange-pointer",
+              "characters": 1926,
+              "expectedCharacters": 1926,
+              "exact": true,
+              "sha256": "64e641b8a3e17681f5c5e533de375f4dac847ebeef8f9ef8c73b22fb10e4233c",
+              "expectedSha256": "64e641b8a3e17681f5c5e533de375f4dac847ebeef8f9ef8c73b22fb10e4233c",
+              "lf": 50,
+              "tabs": 15
+            },
+            "structure": {
+              "prefix": "问：\n请写一份中文的新同事首周工作区交接清单，用于把正在进行的项目平稳交给接任者。正文至少1000个汉字，必须包含：四个二级标题；",
+              "questionAndDelimiter": 172,
+              "tabs": 15,
+              "lines": 51
+            }
+          }
+        },
+        {
+          "name": "copy-Q&A shows independent feedback and polite live status before resetting",
+          "ok": true,
+          "detail": {
+            "pair": {
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-question-pair",
+              "text": "已复制\n这一轮问答的纯文本已复制到剪贴板",
+              "aria": "已复制这一轮问答的纯文本",
+              "title": "把这条提问和紧接着它的可读回答复制为纯文本；回答会去掉 Markdown 标记，不包含工具过程、思考或图片原图。",
+              "disabled": false,
+              "box": {
+                "x": 187.41,
+                "y": 400.36,
+                "w": 68,
+                "h": 44,
+                "top": 400.36,
+                "right": 255.41,
+                "bottom": 444.36
+              },
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": false,
+              "outline": "none 3px rgb(23, 61, 42)"
+            },
+            "live": "这一轮问答的纯文本已复制到剪贴板",
+            "copy": {
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "copy-btn chat-question-copy",
+              "text": "复制",
+              "aria": "复制这条提问",
+              "title": "复制这条提问",
+              "disabled": false,
+              "box": {
+                "x": 45.41,
+                "y": 400.36,
+                "w": 56,
+                "h": 44,
+                "top": 400.36,
+                "right": 101.41,
+                "bottom": 444.36
+              },
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": false,
+              "outline": "none 3px rgb(70, 95, 80)"
+            }
+          }
+        },
+        {
+          "name": "copy-Q&A feedback resets after 1.5 seconds to the ready state",
+          "ok": true,
+          "detail": {
+            "tag": "BUTTON",
+            "type": "button",
+            "cls": "chat-question-pair",
+            "text": "复制问答",
+            "aria": "复制这一轮问答的纯文本，包含提问和这条回答",
+            "title": "把这条提问和紧接着它的可读回答复制为纯文本；回答会去掉 Markdown 标记，不包含工具过程、思考或图片原图。",
+            "disabled": false,
+            "box": {
+              "x": 187.41,
+              "y": 400.36,
+              "w": 79,
+              "h": 44,
+              "top": 400.36,
+              "right": 266.41,
+              "bottom": 444.36
+            },
+            "visible": true,
+            "insideScroll": true,
+            "focusVisible": false,
+            "outline": "none 3px rgb(23, 61, 42)"
+          }
+        },
+        {
+          "name": "existing raw question copy still returns the original prompt unchanged and reports separately",
+          "ok": true,
+          "detail": {
+            "copy": {
+              "target": "raw-question-pointer",
+              "characters": 169,
+              "expectedCharacters": 169,
+              "exact": true,
+              "sha256": "68d2e9c999c4babaeb556dcd4b846ba0a9b91abd45d8b4fffd5caaf4c608cecb",
+              "expectedSha256": "68d2e9c999c4babaeb556dcd4b846ba0a9b91abd45d8b4fffd5caaf4c608cecb",
+              "lf": 0,
+              "tabs": 0
+            },
+            "button": {
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "copy-btn chat-question-copy",
+              "text": "已复制\n已复制到剪贴板",
+              "aria": "已复制",
+              "title": "复制这条提问",
+              "disabled": false,
+              "box": {
+                "x": 45.41,
+                "y": 400.36,
+                "w": 67,
+                "h": 44,
+                "top": 400.36,
+                "right": 112.41,
+                "bottom": 444.36
+              },
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": false,
+              "outline": "none 3px rgb(23, 61, 42)"
+            },
+            "newButton": {
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-question-pair",
+              "text": "复制问答",
+              "aria": "复制这一轮问答的纯文本，包含提问和这条回答",
+              "title": "把这条提问和紧接着它的可读回答复制为纯文本；回答会去掉 Markdown 标记，不包含工具过程、思考或图片原图。",
+              "disabled": false,
+              "box": {
+                "x": 198.41,
+                "y": 400.36,
+                "w": 79,
+                "h": 44,
+                "top": 400.36,
+                "right": 277.41,
+                "bottom": 444.36
+              },
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": false,
+              "outline": "none 3px rgb(54, 87, 71)"
+            }
+          }
+        },
+        {
+          "name": "existing raw answer copy still returns canonical Markdown unchanged",
+          "ok": true,
+          "detail": {
+            "target": "raw-answer-pointer",
+            "characters": 1843,
+            "expectedCharacters": 1843,
+            "exact": true,
+            "sha256": "55af5bad34ea3f6d89ec5bc256c4b744c60e0a5d081c8728f0c3cc37580c41a4",
+            "expectedSha256": "55af5bad34ea3f6d89ec5bc256c4b744c60e0a5d081c8728f0c3cc37580c41a4",
+            "lf": 49,
+            "tabs": 0
+          }
+        },
+        {
+          "name": "folding the answer removes its rendered body while keeping the preview and four answer actions",
+          "ok": true,
+          "detail": {
+            "fold": {
+              "expanded": "false",
+              "aria": "展开这条回答，共 1843 个字符",
+              "controls": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e"
+            },
+            "preview": {
+              "box": {
+                "x": 65,
+                "y": 440.2,
+                "w": 298,
+                "h": 245,
+                "top": 440.2,
+                "right": 363,
+                "bottom": 685.2
+              },
+              "kicker": "回答已收起",
+              "text": "新同事首周工作区交接清单 一、交接目标与边界 本清单用于把正在推进的项目、日常事务和协作关系平稳交给接任者。交接不是一次性“交钥匙”，而是用首周时间完成核对、试运行和确认。移交人负责说明背景、风险与关键联系人，接任者负责记录、复现并反馈疑问，双方在周末前共同确认哪些事项已经可以独立处理，哪些仍需过渡支持。所有口头说明都应落到文档、工单或共享目录中，避免信息…"
+            },
+            "actions": [
+              {
+                "cls": "copy-btn chat-answer-copy",
+                "h": 44
+              },
+              {
+                "cls": "chat-answer-plain",
+                "h": 44
+              },
+              {
+                "cls": "chat-answer-quote",
+                "h": 44
+              },
+              {
+                "cls": "chat-answer-fold",
+                "h": 44
+              }
+            ]
+          }
+        },
+        {
+          "name": "question copy-Q&A stays available and visible while its following answer is folded",
+          "ok": true,
+          "detail": {
+            "pair": {
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-question-pair",
+              "text": "复制问答",
+              "aria": "复制这一轮问答的纯文本，包含提问和这条回答",
+              "title": "把这条提问和紧接着它的可读回答复制为纯文本；回答会去掉 Markdown 标记，不包含工具过程、思考或图片原图。",
+              "disabled": false,
+              "box": {
+                "x": 187.41,
+                "y": 400.36,
+                "w": 79,
+                "h": 44,
+                "top": 400.36,
+                "right": 266.41,
+                "bottom": 444.36
+              },
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": false,
+              "outline": "none 3px rgb(54, 87, 71)"
+            },
+            "docOverflowX": 0
+          }
+        },
+        {
+          "name": "folded-answer state axe scan reports no violations",
+          "ok": true,
+          "detail": {
+            "violations": [],
+            "incomplete": [
+              {
+                "id": "color-contrast",
+                "nodes": 9
+              }
+            ],
+            "passes": 40
+          }
+        },
+        {
+          "name": "copy-Q&A while the answer is folded still returns the full exact answer and keeps the folded state",
+          "ok": true,
+          "detail": {
+            "copy": {
+              "target": "rich-exchange-while-answer-folded-pointer",
+              "characters": 1926,
+              "expectedCharacters": 1926,
+              "exact": true,
+              "sha256": "64e641b8a3e17681f5c5e533de375f4dac847ebeef8f9ef8c73b22fb10e4233c",
+              "expectedSha256": "64e641b8a3e17681f5c5e533de375f4dac847ebeef8f9ef8c73b22fb10e4233c",
+              "lf": 50,
+              "tabs": 15
+            },
+            "fold": {
+              "expanded": "false",
+              "aria": "展开这条回答，共 1843 个字符",
+              "controls": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e"
+            },
+            "body": false,
+            "pair": {
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-question-pair",
+              "text": "已复制\n这一轮问答的纯文本已复制到剪贴板",
+              "aria": "已复制这一轮问答的纯文本",
+              "title": "把这条提问和紧接着它的可读回答复制为纯文本；回答会去掉 Markdown 标记，不包含工具过程、思考或图片原图。",
+              "disabled": false,
+              "box": {
+                "x": 187.41,
+                "y": 400.36,
+                "w": 68,
+                "h": 44,
+                "top": 400.36,
+                "right": 255.41,
+                "bottom": 444.36
+              },
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": false,
+              "outline": "none 3px rgb(23, 61, 42)"
+            }
+          }
+        },
+        {
+          "name": "the later question copies only its own following short exchange, not the earlier rich answer",
+          "ok": true,
+          "detail": {
+            "second": {
+              "target": "short-second-exchange-pointer",
+              "characters": 22,
+              "expectedCharacters": 22,
+              "exact": true,
+              "sha256": "a95b55aa127879d59b6ca24c214b3e85e01919da5e0c79c174bc2936701fa63d",
+              "expectedSha256": "a95b55aa127879d59b6ca24c214b3e85e01919da5e0c79c174bc2936701fa63d",
+              "lf": 4,
+              "tabs": 0
+            },
+            "secondPairBefore": {
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-question-pair",
+              "text": "复制问答",
+              "aria": "复制这一轮问答的纯文本，包含提问和这条回答",
+              "title": "把这条提问和紧接着它的可读回答复制为纯文本；回答会去掉 Markdown 标记，不包含工具过程、思考或图片原图。",
+              "disabled": false,
+              "box": {
+                "x": 187.41,
+                "y": 399.97,
+                "w": 79,
+                "h": 44,
+                "top": 399.97,
+                "right": 266.41,
+                "bottom": 443.97
+              },
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": false,
+              "outline": "none 3px rgb(54, 87, 71)"
+            },
+            "firstPairWasReset": true
+          }
+        },
+        {
+          "name": "expanding again restores the rich answer body without changing either question action row",
+          "ok": true,
+          "detail": {
+            "fold": {
+              "expanded": "true",
+              "aria": "收起这条回答，只显示简短预览",
+              "controls": "answer-body-evt_0f1182e7852ddf218bef4b5dd08bb52e"
+            },
+            "body": {
+              "headings": 5,
+              "tables": 1,
+              "code": 1
+            }
+          }
+        },
+        {
+          "name": "two native Tabs from raw question copy reach copy-Q&A with visible keyboard focus outline",
+          "ok": true,
+          "detail": {
+            "active": {
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-question-pair",
+              "text": "复制问答",
+              "aria": "复制这一轮问答的纯文本，包含提问和这条回答",
+              "title": "把这条提问和紧接着它的可读回答复制为纯文本；回答会去掉 Markdown 标记，不包含工具过程、思考或图片原图。",
+              "disabled": false,
+              "box": {
+                "x": 187.41,
+                "y": 400.36,
+                "w": 79,
+                "h": 44,
+                "top": 400.36,
+                "right": 266.41,
+                "bottom": 444.36
+              },
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": true,
+              "outline": "solid 2px rgb(45, 108, 78)"
+            },
+            "pair": {
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-question-pair",
+              "text": "复制问答",
+              "aria": "复制这一轮问答的纯文本，包含提问和这条回答",
+              "title": "把这条提问和紧接着它的可读回答复制为纯文本；回答会去掉 Markdown 标记，不包含工具过程、思考或图片原图。",
+              "disabled": false,
+              "box": {
+                "x": 187.41,
+                "y": 400.36,
+                "w": 79,
+                "h": 44,
+                "top": 400.36,
+                "right": 266.41,
+                "bottom": 444.36
+              },
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": true,
+              "outline": "solid 2px rgb(45, 108, 78)"
+            },
+            "isPairActive": true
+          }
+        },
+        {
+          "name": "native Enter activates copy-Q&A, returns the exact full share and keeps focus with feedback",
+          "ok": true,
+          "detail": {
+            "copy": {
+              "target": "rich-exchange-keyboard",
+              "characters": 1926,
+              "expectedCharacters": 1926,
+              "exact": true,
+              "sha256": "64e641b8a3e17681f5c5e533de375f4dac847ebeef8f9ef8c73b22fb10e4233c",
+              "expectedSha256": "64e641b8a3e17681f5c5e533de375f4dac847ebeef8f9ef8c73b22fb10e4233c",
+              "lf": 50,
+              "tabs": 15
+            },
+            "active": {
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-question-pair",
+              "text": "已复制\n这一轮问答的纯文本已复制到剪贴板",
+              "aria": "已复制这一轮问答的纯文本",
+              "title": "把这条提问和紧接着它的可读回答复制为纯文本；回答会去掉 Markdown 标记，不包含工具过程、思考或图片原图。",
+              "disabled": false,
+              "box": {
+                "x": 187.41,
+                "y": 400.36,
+                "w": 68,
+                "h": 44,
+                "top": 400.36,
+                "right": 255.41,
+                "bottom": 444.36
+              },
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": true,
+              "outline": "solid 2px rgb(45, 108, 78)"
+            },
+            "pair": {
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-question-pair",
+              "text": "已复制\n这一轮问答的纯文本已复制到剪贴板",
+              "aria": "已复制这一轮问答的纯文本",
+              "title": "把这条提问和紧接着它的可读回答复制为纯文本；回答会去掉 Markdown 标记，不包含工具过程、思考或图片原图。",
+              "disabled": false,
+              "box": {
+                "x": 187.41,
+                "y": 400.36,
+                "w": 68,
+                "h": 44,
+                "top": 400.36,
+                "right": 255.41,
+                "bottom": 444.36
+              },
+              "visible": true,
+              "insideScroll": true,
+              "focusVisible": true,
+              "outline": "solid 2px rgb(45, 108, 78)"
+            }
+          }
+        },
+        {
+          "name": "keyboard-focused feedback state axe scan reports no violations",
+          "ok": true,
+          "detail": {
+            "violations": [],
+            "incomplete": [
+              {
+                "id": "color-contrast",
+                "nodes": 9
+              }
+            ],
+            "passes": 46
+          }
+        },
+        {
+          "name": "copying Q&A is read-only: canonical events and usage are unchanged and no server mutation occurred",
+          "ok": true,
+          "detail": {
+            "eventsBefore": 16,
+            "eventsAfter": 16,
+            "requests": []
+          }
+        },
+        {
+          "name": "no console, runtime, log or HTTP API errors were collected",
+          "ok": true,
+          "detail": {
+            "console": [],
+            "runtime": [],
+            "log": [],
+            "http": []
+          }
+        },
+        {
+          "name": "all checks passed for this viewport",
+          "ok": true,
+          "detail": {
+            "passed": 25,
+            "total": 25,
+            "failed": []
+          }
+        }
+      ],
+      "screens": [
+        {
+          "name": "v459-mobile-01-question-actions.png",
+          "bytes": 106429
+        },
+        {
+          "name": "v459-mobile-02-pair-copied.png",
+          "bytes": 106318
+        },
+        {
+          "name": "v459-mobile-03-answer-folded-with-pair.png",
+          "bytes": 106429
+        },
+        {
+          "name": "v459-mobile-04-pair-copied-while-folded.png",
+          "bytes": 106318
+        },
+        {
+          "name": "v459-mobile-05-second-question-pair-copied.png",
+          "bytes": 88638
+        },
+        {
+          "name": "v459-mobile-06-keyboard-focus-pair.png",
+          "bytes": 107609
+        },
+        {
+          "name": "v459-mobile-07-keyboard-pair-copied.png",
+          "bytes": 107149
+        }
+      ],
+      "axe": [
+        {
+          "state": "question-actions-with-pair",
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 10
+            }
+          ],
+          "passes": 46
+        },
+        {
+          "state": "answer-folded-pair-available",
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 9
+            }
+          ],
+          "passes": 40
+        },
+        {
+          "state": "keyboard-copy-pair-feedback",
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 9
+            }
+          ],
+          "passes": 46
+        }
+      ],
+      "copies": [
+        {
+          "target": "rich-exchange-pointer",
+          "characters": 1926,
+          "expectedCharacters": 1926,
+          "exact": true,
+          "sha256": "64e641b8a3e17681f5c5e533de375f4dac847ebeef8f9ef8c73b22fb10e4233c",
+          "expectedSha256": "64e641b8a3e17681f5c5e533de375f4dac847ebeef8f9ef8c73b22fb10e4233c",
+          "lf": 50,
+          "tabs": 15
+        },
+        {
+          "target": "raw-question-pointer",
+          "characters": 169,
+          "expectedCharacters": 169,
+          "exact": true,
+          "sha256": "68d2e9c999c4babaeb556dcd4b846ba0a9b91abd45d8b4fffd5caaf4c608cecb",
+          "expectedSha256": "68d2e9c999c4babaeb556dcd4b846ba0a9b91abd45d8b4fffd5caaf4c608cecb",
+          "lf": 0,
+          "tabs": 0
+        },
+        {
+          "target": "raw-answer-pointer",
+          "characters": 1843,
+          "expectedCharacters": 1843,
+          "exact": true,
+          "sha256": "55af5bad34ea3f6d89ec5bc256c4b744c60e0a5d081c8728f0c3cc37580c41a4",
+          "expectedSha256": "55af5bad34ea3f6d89ec5bc256c4b744c60e0a5d081c8728f0c3cc37580c41a4",
+          "lf": 49,
+          "tabs": 0
+        },
+        {
+          "target": "rich-exchange-while-answer-folded-pointer",
+          "characters": 1926,
+          "expectedCharacters": 1926,
+          "exact": true,
+          "sha256": "64e641b8a3e17681f5c5e533de375f4dac847ebeef8f9ef8c73b22fb10e4233c",
+          "expectedSha256": "64e641b8a3e17681f5c5e533de375f4dac847ebeef8f9ef8c73b22fb10e4233c",
+          "lf": 50,
+          "tabs": 15
+        },
+        {
+          "target": "short-second-exchange-pointer",
+          "characters": 22,
+          "expectedCharacters": 22,
+          "exact": true,
+          "sha256": "a95b55aa127879d59b6ca24c214b3e85e01919da5e0c79c174bc2936701fa63d",
+          "expectedSha256": "a95b55aa127879d59b6ca24c214b3e85e01919da5e0c79c174bc2936701fa63d",
+          "lf": 4,
+          "tabs": 0
+        },
+        {
+          "target": "rich-exchange-keyboard",
+          "characters": 1926,
+          "expectedCharacters": 1926,
+          "exact": true,
+          "sha256": "64e641b8a3e17681f5c5e533de375f4dac847ebeef8f9ef8c73b22fb10e4233c",
+          "expectedSha256": "64e641b8a3e17681f5c5e533de375f4dac847ebeef8f9ef8c73b22fb10e4233c",
+          "lf": 50,
+          "tabs": 15
+        }
+      ],
+      "errors": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "http": []
+      },
+      "requests": [],
+      "notes": [
+        "Only this own isolated QA fixture is used; no user session or real user content is accessed.",
+        "Its two real OpenCode Go Flash answers were already stored during earlier own-fixture QA. This copy QA makes no model call.",
+        "Clipboard contents are compared in the harness and represented in this report by hashes, lengths and bounded structure.",
+        "The sharing projection is verified together with an independent expected string built from the fixture prompt and the already validated v4.58 plain-text projection.",
+        "Axe incomplete color-contrast findings are reported but never counted as passed/WCAG."
+      ],
+      "session": {
+        "afterEvents": 16,
+        "questions": 2,
+        "answers": 2,
+        "credits": 0.22
+      },
+      "endedAt": "2026-12-22T22:49:41.141Z",
+      "passed": 26,
+      "total": 26,
+      "rawScreenArchiveNote": "Raw report names seven captures; only five unique archived PNG files retained because raw03/04 duplicated raw01/02 pixels."
+    }
+  },
+  "archivedScreenshots": [
+    {
+      "mode": "desktop",
+      "name": "v4.59.0-question-answer-share-desktop-01-question-actions.png",
+      "slot": "01-question-actions",
+      "bytes": 309321,
+      "sha256": "cb427720463f756e40e7e17249b3c8a4600194c8834b9bba594a50d8a4d71c22"
+    },
+    {
+      "mode": "desktop",
+      "name": "v4.59.0-question-answer-share-desktop-02-pair-copied.png",
+      "slot": "02-pair-copied",
+      "bytes": 308626,
+      "sha256": "3cbc594427ec05a5151fc3c4992f6caad7eb2e9868df4b0f431ebad5f16fbdf3"
+    },
+    {
+      "mode": "desktop",
+      "name": "v4.59.0-question-answer-share-desktop-03-answer-folded-with-pair.png",
+      "slot": "03-answer-folded-with-pair",
+      "bytes": 301075,
+      "sha256": "bd3b51f287b86ef4cfa1f2056a66fcf26bde549991eefcb41147d685097bda41"
+    },
+    {
+      "mode": "desktop",
+      "name": "v4.59.0-question-answer-share-desktop-04-pair-copied-while-folded.png",
+      "slot": "04-pair-copied-while-folded",
+      "bytes": 299984,
+      "sha256": "0e1373749853d79ce35d77882cee10af4de39330609d039ffda3906e515d74a4"
+    },
+    {
+      "mode": "desktop",
+      "name": "v4.59.0-question-answer-share-desktop-05-second-question-pair-copied.png",
+      "slot": "05-second-question-pair-copied",
+      "bytes": 269211,
+      "sha256": "07547f71d59a018f4c0d12812da808afd73af347445fdd722eebc4d0a2758fe7"
+    },
+    {
+      "mode": "desktop",
+      "name": "v4.59.0-question-answer-share-desktop-06-keyboard-focus-pair.png",
+      "slot": "06-keyboard-focus-pair",
+      "bytes": 310013,
+      "sha256": "34bc369191a9ca4ef3f131d8309bc0b39d8f6af0f7b507997c16a8ffcda7eced"
+    },
+    {
+      "mode": "desktop",
+      "name": "v4.59.0-question-answer-share-desktop-07-keyboard-pair-copied.png",
+      "slot": "07-keyboard-pair-copied",
+      "bytes": 309386,
+      "sha256": "194b2b792b419244db7c968e5cd6a1980204130b5bbd87b3d44d38d42dc5b24c"
+    },
+    {
+      "mode": "mobile",
+      "name": "v4.59.0-question-answer-share-mobile-01-question-actions.png",
+      "slot": "01-question-actions",
+      "bytes": 106429,
+      "sha256": "90d00d35974dddd9b72d8a1f9a40d1465d4490828eef12d4c7908e33cace0ca0"
+    },
+    {
+      "mode": "mobile",
+      "name": "v4.59.0-question-answer-share-mobile-02-pair-copied.png",
+      "slot": "02-pair-copied",
+      "bytes": 106318,
+      "sha256": "1540420075c00ccaff75a3760ce7496fa7c5f217fa37e686e963f9e394b83dd1"
+    },
+    {
+      "mode": "mobile",
+      "name": "v4.59.0-question-answer-share-mobile-05-second-question-pair-copied.png",
+      "slot": "05-second-question-pair-copied",
+      "bytes": 88638,
+      "sha256": "0b343b73c58b8e8c781eee9b5bac90c25dbd8f26758a6105ac330961c43ccde7"
+    },
+    {
+      "mode": "mobile",
+      "name": "v4.59.0-question-answer-share-mobile-06-keyboard-focus-pair.png",
+      "slot": "06-keyboard-focus-pair",
+      "bytes": 107609,
+      "sha256": "73ef5a738b76613d3a9fe7d8e1918683f8d6cff4e57c9d7e0af948656fb79aba"
+    },
+    {
+      "mode": "mobile",
+      "name": "v4.59.0-question-answer-share-mobile-07-keyboard-pair-copied.png",
+      "slot": "07-keyboard-pair-copied",
+      "bytes": 107149,
+      "sha256": "c77a138ee95d899752d1d13dc679778e2012bb3525127b6579910f93ae1cdebd"
+    }
+  ],
+  "axePolicy": "Every recorded scan has violations=[]; incomplete color-contrast findings remain incomplete and are never counted as passed or as WCAG conformance.",
+  "limits": [
+    "Copies text only from loaded canonical questions/answers; unloaded history is absent and image binaries are not included.",
+    "Pairing is presentational and not persisted: the button appears only for a question with a readable answer in the loaded window.",
+    "The real browser QA validates clipboard text, interaction, focus and axe-detected violations on own fixtures at two viewports; it is not factual verification of model output, a guarantee against other browser/AT defects, or a replacement for clipboard tools in other browsers.",
+    "No new model request, auto-send, reply mutation, or cost is created by copying."
+  ],
+  "duplicateViewportNote": "The final raw mobile run captured mobile-03 answer-folded-with-pair and mobile-04 pair-copied-while-folded from a viewport pointed at the question above the fold. Those two PNG byte streams equal mobile-01 and mobile-02 respectively (same pixels at that scroll position), so they were omitted from the archived unique captures. The mobile report checks and axe scans still confirm the DOM fold/fold-available and copy feedback states; desktop-03/04 plus the expanded keyboard evidence show the folded preview visually.",
+  "evidenceCounts": {
+    "archivedPng": 12,
+    "archivedJson": 1,
+    "desktopPng": 7,
+    "mobilePng": 5
+  }
+}

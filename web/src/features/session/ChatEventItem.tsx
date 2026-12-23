@@ -18,9 +18,9 @@ import type { QaSharePair } from './qaShare';
 import type { TurnWebSources } from './webSources';
 
 export type AnswerBookmarkControl = { saved: boolean; busy: boolean; disabled: boolean; title: string; onToggle: () => void };
-type Props = { ev: ApiEvent; session: Session; rescheduleActive?: boolean; metrics?: TurnMetrics; turnFiles?: TurnFileLinks; onReuseQuestion?: (question: string) => void; onOpenQuote?: (answerId: string, text: string) => void; sharePair?: QaSharePair; bookmark?: AnswerBookmarkControl; webSources?: TurnWebSources };
+type Props = { ev: ApiEvent; session: Session; rescheduleActive?: boolean; metrics?: TurnMetrics; turnFiles?: TurnFileLinks; onReuseQuestion?: (question: string) => void; onOpenQuote?: (answerId: string, text: string) => void; sharePair?: QaSharePair; bookmark?: AnswerBookmarkControl; webSources?: TurnWebSources; located?: boolean };
 
-export default function ChatEventItem({ ev, session, rescheduleActive = false, metrics, turnFiles, onReuseQuestion, onOpenQuote, sharePair, bookmark, webSources }: Props) {
+export default function ChatEventItem({ ev, session, rescheduleActive = false, metrics, turnFiles, onReuseQuestion, onOpenQuote, sharePair, bookmark, webSources, located = false }: Props) {
                   const [collapsed, setCollapsed] = useState(false);
                   if (ev.type === 'user.message') {
                     const { text, images } = userMessageParts(ev.content);
@@ -68,7 +68,7 @@ export default function ChatEventItem({ ev, session, rescheduleActive = false, m
                     const answerBodyId = 'answer-body-' + ev.id;
                     const answerChars = answerCharacterCount(text);
                     return (
-                      <div className="chat-msg chat-msg-agent" key={ev.id} data-event-id={ev.id} tabIndex={-1} onFocus={event => { if (event.target === event.currentTarget && folded) setCollapsed(false); }}>
+                      <div className={cx('chat-msg', 'chat-msg-agent', located && 'chat-answer-located')} key={ev.id} data-event-id={ev.id} tabIndex={-1} onFocus={event => { if (event.target === event.currentTarget && folded) setCollapsed(false); }}>
                         <div className="chat-avatar assistant-avatar"><AgentGlyph icon={session._ui?.icon || session.agent?.icon} color={session._ui?.color || session.agent?.color} size="sm" /></div>
                         <div className="chat-msg-main">
                           <div className={bookmark ? 'chat-meta has-answer-bookmark' : 'chat-meta'}><span>{session.agent?.name || '智能体'}</span>{bookmark ? <button type="button" className="chat-answer-bookmark" aria-pressed={bookmark.saved} aria-busy={bookmark.busy || undefined} aria-label={bookmark.disabled ? '收藏状态暂不可用' : bookmark.saved ? '取消收藏这条回答' : '收藏这条回答'} title={bookmark.title} disabled={bookmark.disabled} onClick={bookmark.onToggle}><Bookmark size={15} aria-hidden="true" fill={bookmark.saved ? 'currentColor' : 'none'} /></button> : null}<span className="chat-answer-actions"><CopyButton className="chat-answer-copy" text={text} label="复制回答" ariaLabel="复制这条回答" /><AnswerPlainCopyButton text={text} />{canQuote ? <button type="button" className="chat-answer-quote" title="选中这条回答里想引用的文字，加入尚未发送的草稿；不会自动发送或产生费用。" aria-label="从这条回答选择文字并引用到输入框" onClick={() => onOpenQuote?.(ev.id, text)}><Quote size={13} aria-hidden="true" /><span>引用</span></button> : null}{foldable ? <button type="button" className="chat-answer-fold" aria-expanded={!folded} aria-controls={answerBodyId} aria-label={folded ? '展开这条回答，共 ' + answerChars + ' 个字符' : '收起这条回答，只显示简短预览'} title={folded ? '展开后重新显示这条回答的完整内容。' : '收起这条长回答，方便继续浏览后面的对话；原文不会丢失。'} onClick={() => setCollapsed(value => !value)}>{folded ? <ChevronDown size={13} aria-hidden="true" /> : <ChevronUp size={13} aria-hidden="true" />}<span>{folded ? '展开' : '收起'}</span></button> : null}</span></div>

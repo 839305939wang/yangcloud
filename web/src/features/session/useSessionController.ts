@@ -18,6 +18,7 @@ import { useReadingSize } from './useReadingSize';
 import { questionReuseConflict, type QuestionReuseConflict } from './questionReuse';
 import { ANSWER_QUOTE_MAX_CHARS, MAX_SESSION_DRAFT_CHARS, appendQuoteToDraft, type AnswerQuoteExcerpt, type AnswerQuoteTarget } from './answerQuote';
 import { useAnswerQuoteSelection } from './useAnswerQuoteSelection';
+import { useAnswerJump } from './useAnswerJump';
 import type { AgentResponseMode } from '../agent-editor/responseMode';
 import { sessionPinCopy } from './sessionPin';
 import { restoreCanceledFollowup } from './queuedFollowup';
@@ -42,6 +43,8 @@ export function useSessionController(id: string, starterPrompt: string) {
   const [loadError, setLoadError] = useState('');
   const [hasMore, setHasMore] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
+  const loadingOlderRef = useRef(false);
+  const loadOlderRef = useRef<(quiet?: boolean) => Promise<boolean>>(async () => false);
   const [connection, setConnection] = useState<'connecting' | 'live' | 'reconnecting' | 'closed'>('connecting');
   const draft = useSessionDraft(id, starterPrompt);
   const input = draft.text;
@@ -116,6 +119,11 @@ export function useSessionController(id: string, starterPrompt: string) {
   const prevIdRef = useRef(id);
   const outline = useSessionOutline(events, scrollRef);
   const find = useSessionFind(events, scrollRef);
+  const answerJump = useAnswerJump({
+    sessionId: id, sessionReady: !!session, loading, loadError, events, hasMore, loadingOlder, loadOlderRef, scrollRef,
+    // A located answer is a read position, not a request to follow the bottom when new output arrives.
+    onAwayFromLatest: () => { stickRef.current = false; },
+  });
   const bookmarks = useAnswerBookmarks(id, !!session);
   const transcriptView = useTranscriptView();
   const readingSize = useReadingSize();
@@ -359,8 +367,9 @@ export function useSessionController(id: string, starterPrompt: string) {
   const busy = !!session && (session.status === 'running' || session.status === 'rescheduling');
   const cannotSend = !!session && (!!session.archived_at || session.status === 'terminated');
 
-  const loadOlder = async () => {
-    if (!events.length || loadingOlder) return;
+  const loadOlder = async (quiet = false): Promise<boolean> => {
+    if (!events.length || loadingOlderRef.current) return false;
+    loadingOlderRef.current = true;
     setLoadingOlder(true);
     try {
       const page = await cloudApi<EventsPage>('/sessions/' + id + '/events?limit=100&order=desc&before_id=' + encodeURIComponent(events[0].id));
@@ -369,9 +378,11 @@ export function useSessionController(id: string, starterPrompt: string) {
       for (const event of older) if (event.type === 'user.message' || event.type === 'agent.message') seenBeforeDetachRef.current.add(event.id);
       setEvents(prev => { const ids = new Set(prev.map(e => e.id)); return [...older.filter(e => !ids.has(e.id)), ...prev]; });
       setHasMore(!!page.has_more);
-    } catch (e) { setActionError(errorMessage(e)); }
-    finally { setLoadingOlder(false); }
+      return true;
+    } catch (e) { if (!quiet) setActionError(errorMessage(e)); return false; }
+    finally { loadingOlderRef.current = false; setLoadingOlder(false); }
   };
+  loadOlderRef.current = loadOlder;
 
   const uploadImage = async (localId: string, file: File, name: string) => {
     try {
@@ -719,6 +730,7 @@ export function useSessionController(id: string, starterPrompt: string) {
   return {
     session, events, streams, streamEntries, toolResults, todoPlan, recordedFiles, answerRecovery, continuationOffer, hasConversation, typing,
     loading, loadError, hasMore, loadingOlder, connection, modeSaving, modeError, changeResponseMode,
+    answerJump,
     webToolsSaving, webToolsError, toggleWebTools,
     queueSubmitting, queueCanceling, enqueueFollowup, cancelQueuedFollowup,
     budgetOpen, setBudgetOpen, budgetSaving, budgetError, clearBudgetError, openBudget, saveBudget,

@@ -1,0 +1,1295 @@
+{
+  "schema": "yangcloud-live-acceptance/v471",
+  "version": "v4.71.0",
+  "feature": "saved-answer deep link to exact canonical answer with bounded older-page lookup",
+  "mode": "desktop",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "chrome": "159 (raw headless Chrome CDP; real mouse desktop / touch mobile)",
+  "health": {
+    "version": "4.71.0",
+    "status": "ok",
+    "ready": "ready",
+    "registration": "closed",
+    "secure_cookies": true,
+    "hsts": true
+  },
+  "fixture": {
+    "ownership": "own synthetic QA fixtures only",
+    "model": "representative OpenCode Go Flash historical answers from previous own QA fixtures; no new model call",
+    "old": {
+      "sid": "sess_dfacf3417395ce6ca59b3358",
+      "eid": "evt_e9ce412369a12223379e1cb25f9f098d",
+      "title": "QA v4.49.0｜交付文件回链验收",
+      "characters": 109,
+      "rawCharacters": 117,
+      "dbHash": {
+        "events": "74cbd0c2f7efacfd15e56af97b856438647a43351851aedd8b03f88fc79e3eeb",
+        "turns": "c83ddee9cb30090066231098ce92388c4da896c9dcc345dd04c3247b7ccbf191",
+        "session": "5b90e256e5587217b1a076d36b7f00be013b0141cf68d957c2237ac3a4728778"
+      },
+      "sessionHash": "9185f5f7f6c562f1e8c0a78883fe968dda8313cf6ef10f89525578e700f8aada"
+    },
+    "rich": {
+      "sid": "sess_7a110e8011cd1361dbff9526",
+      "eid": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+      "title": "QA v4.56.0｜收起长回答与定位后自动展开",
+      "characters": 1731,
+      "rawCharacters": 1843,
+      "dbHash": {
+        "events": "f52bf09e9f184e90ee5d48cf2fba5ba5836fe7b11c32b98901e2c2f54d15c113",
+        "turns": "8e0719d3e86a8754aab60a2722a87851595fcae281c03553b513154d495e9f19",
+        "session": "d95a8fb81724f8f5b249e480ad7d9da1fbe56978c98695f5033837446b4ab289"
+      },
+      "sessionHash": "67c026960a7fcf3ae3517dc5e4881e3eab9bf1c2e1e08da95810436a9be755b5"
+    }
+  },
+  "passed": 33,
+  "total": 33,
+  "failures": 0,
+  "screens": [
+    "v4.71.0-saved-answer-return-desktop-01-library.png",
+    "v4.71.0-saved-answer-return-desktop-02-detail.png",
+    "v4.71.0-saved-answer-return-desktop-03-rich-located.png",
+    "v4.71.0-saved-answer-return-desktop-04-rich-folded.png",
+    "v4.71.0-saved-answer-return-desktop-05-locating-older.png",
+    "v4.71.0-saved-answer-return-desktop-06-old-located.png",
+    "v4.71.0-saved-answer-return-desktop-07-old-settled.png",
+    "v4.71.0-saved-answer-return-desktop-08-unreadable.png",
+    "v4.71.0-saved-answer-return-desktop-09-invalid.png",
+    "v4.71.0-saved-answer-return-desktop-10-missing.png"
+  ],
+  "checks": [
+    {
+      "name": "own hardened production reports v4.71.0 ready with closed registration, secure cookies and HSTS",
+      "ok": true,
+      "detail": {
+        "version": "4.71.0",
+        "status": "ok",
+        "ready": "ready",
+        "registration": "closed",
+        "secure_cookies": true,
+        "hsts": true
+      }
+    },
+    {
+      "name": "workspace library contains only the two seeded own QA bookmarks and no unexpected prior data",
+      "ok": true,
+      "detail": {
+        "total": 2,
+        "events": [
+          "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+          "evt_e9ce412369a12223379e1cb25f9f098d"
+        ],
+        "answerCharacters": [
+          1843,
+          117
+        ]
+      }
+    },
+    {
+      "name": "saved-answer library lists both own responses with their shared notes and links to the saved-answer detail",
+      "ok": true,
+      "detail": [
+        {
+          "title": "QA v4.56.0｜收起长回答与定位后自动展开",
+          "note": "QA v4.71.0 长回答回链：从收藏定位长回答并保留折叠按钮。",
+          "links": [
+            {
+              "text": "查看回答",
+              "href": "/bookmarks/abm_2b69e47b47faa3f75183bba1",
+              "title": null
+            },
+            {
+              "text": "原会话",
+              "href": "/sessions/sess_7a110e8011cd1361dbff9526",
+              "title": null
+            }
+          ]
+        },
+        {
+          "title": "QA v4.49.0｜交付文件回链验收",
+          "note": "QA v4.71.0 深链接：回到较早的原回答，不改变原文。",
+          "links": [
+            {
+              "text": "查看回答",
+              "href": "/bookmarks/abm_db25d8aff325671d1c69dc68",
+              "title": null
+            },
+            {
+              "text": "原会话",
+              "href": "/sessions/sess_dfacf3417395ce6ca59b3358",
+              "title": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "library cards display their shared notes without native select controls or page overflow",
+      "ok": true,
+      "detail": [
+        {
+          "note": "QA v4.71.0 长回答回链：从收藏定位长回答并保留折叠按钮。",
+          "title": "QA v4.56.0｜收起长回答与定位后自动展开"
+        },
+        {
+          "note": "QA v4.71.0 深链接：回到较早的原回答，不改变原文。",
+          "title": "QA v4.49.0｜交付文件回链验收"
+        }
+      ]
+    },
+    {
+      "name": "axe library reports zero violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "saved-answer detail explains returning to the original answer without sending or changing history",
+      "ok": true,
+      "detail": {
+        "text": "回到原回答",
+        "href": "/sessions/sess_7a110e8011cd1361dbff9526?event=evt_0f1182e7852ddf218bef4b5dd08bb52e",
+        "title": "打开原会话并定位到这条收藏的回答；不会发送消息或改变会话记录。",
+        "answerChars": 1731
+      }
+    },
+    {
+      "name": "saved-answer detail return link is visible and keeps a full touch or pointer target",
+      "ok": true,
+      "detail": {
+        "x": 1054.53125,
+        "y": 786.921875,
+        "w": 103.703125,
+        "h": 31,
+        "text": "回到原回答",
+        "disabled": false
+      }
+    },
+    {
+      "name": "clicking the saved rich answer lands on its original session URL with the canonical event query",
+      "ok": true,
+      "detail": {
+        "route": "/sessions/sess_7a110e8011cd1361dbff9526?event=evt_0f1182e7852ddf218bef4b5dd08bb52e",
+        "banner": {
+          "cls": "answer-jump-banner is-located",
+          "role": "status",
+          "live": "polite",
+          "state": "located",
+          "text": "已定位到收藏的原回答。",
+          "buttons": [],
+          "box": {
+            "x": 281,
+            "y": 289.9,
+            "w": 822,
+            "h": 37.2,
+            "right": 1103,
+            "bottom": 327.1
+          }
+        }
+      }
+    },
+    {
+      "name": "the exact rich answer root is located, transiently highlighted and focused inside the scroll viewport",
+      "ok": true,
+      "detail": {
+        "target": {
+          "exists": true,
+          "id": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+          "cls": "chat-msg chat-msg-agent chat-answer-located",
+          "highlighted": true,
+          "tabIndex": -1,
+          "box": {
+            "x": 302,
+            "y": 347.6,
+            "w": 780,
+            "h": 1547,
+            "right": 1082,
+            "bottom": 1894.6
+          },
+          "bubble": {
+            "characters": 1731,
+            "prefix": "新同事首周工作区交接清单\n一、交接目标与边界\n\n本清单用",
+            "tail": "明负责人和截止时间。\n\nV456FOLDCOMPLETE"
+          },
+          "preview": null,
+          "fold": {
+            "expanded": "true",
+            "label": "收起这条回答，只显示简短预览",
+            "text": "收起"
+          },
+          "bookmarkPressed": "true"
+        },
+        "active": {
+          "tag": "DIV",
+          "id": null,
+          "cls": "chat-msg chat-msg-agent chat-answer-located",
+          "eventId": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+          "isTarget": true
+        },
+        "viewport": {
+          "offsetTop": 11,
+          "visible": true,
+          "insideWidth": true
+        }
+      }
+    },
+    {
+      "name": "rich answer renders its complete canonical body, remains unfolded, and exposes the native fold button with its true count",
+      "ok": true,
+      "detail": {
+        "bubble": {
+          "characters": 1731,
+          "prefix": "新同事首周工作区交接清单\n一、交接目标与边界\n\n本清单用",
+          "tail": "明负责人和截止时间。\n\nV456FOLDCOMPLETE"
+        },
+        "fold": {
+          "expanded": "true",
+          "label": "收起这条回答，只显示简短预览",
+          "text": "收起"
+        },
+        "preview": null,
+        "bookmarkPressed": "true"
+      }
+    },
+    {
+      "name": "rich answer needs no older-page requests and shows a polite located status with no recovery controls",
+      "ok": true,
+      "detail": {
+        "olderRequests": 0,
+        "banner": {
+          "cls": "answer-jump-banner is-located",
+          "role": "status",
+          "live": "polite",
+          "state": "located",
+          "text": "已定位到收藏的原回答。",
+          "buttons": [],
+          "box": {
+            "x": 281,
+            "y": 289.9,
+            "w": 822,
+            "h": 37.2,
+            "right": 1103,
+            "bottom": 327.1
+          }
+        }
+      }
+    },
+    {
+      "name": "rich located answer keeps page and highlighted target within narrow viewport width",
+      "ok": true,
+      "detail": {
+        "doc": {
+          "clientW": 1440,
+          "scrollW": 1440
+        },
+        "target": {
+          "x": 302,
+          "y": 347.6,
+          "w": 780,
+          "h": 1547,
+          "right": 1082,
+          "bottom": 1894.6
+        },
+        "viewport": {
+          "offsetTop": 11,
+          "visible": true,
+          "insideWidth": true
+        },
+        "banner": {
+          "x": 281,
+          "y": 289.9,
+          "w": 822,
+          "h": 37.2,
+          "right": 1103,
+          "bottom": 327.1
+        }
+      }
+    },
+    {
+      "name": "native fold control still collapses the located rich answer to its disclosure preview without losing its bookmark or location banner",
+      "ok": true,
+      "detail": {
+        "fold": {
+          "expanded": "false",
+          "label": "展开这条回答，共 1843 个字符",
+          "text": "展开"
+        },
+        "preview": "回答已收起 新同事首周工作区交接清单 一、交接目标与边界 本清单用于把正在推进的项目、日常事务和协作关系平稳交给接任者。交接不是一次性“交钥匙”，而是用首周时间完成核对、试运行和确认。移交人负责说明背景、风险与关键联系人，接任者负责记录、复现并反馈疑问，双方在周末前共同确认哪些事项已经可以独立处理，哪些仍需过渡支持。所有口头说明都应落到文档、工单或共享目录中，避免信息…",
+        "banner": {
+          "cls": "answer-jump-banner is-located",
+          "role": "status",
+          "live": "polite",
+          "state": "located",
+          "text": "已定位到收藏的原回答。",
+          "buttons": [],
+          "box": {
+            "x": 281,
+            "y": 216.3,
+            "w": 822,
+            "h": 37.2,
+            "right": 1103,
+            "bottom": 253.5
+          }
+        }
+      }
+    },
+    {
+      "name": "rich folded answer keeps page and highlighted target within narrow viewport width",
+      "ok": true,
+      "detail": {
+        "doc": {
+          "clientW": 1440,
+          "scrollW": 1440
+        },
+        "target": {
+          "x": 302,
+          "y": 437.9,
+          "w": 780,
+          "h": 161,
+          "right": 1082,
+          "bottom": 598.9
+        },
+        "viewport": {
+          "offsetTop": 174,
+          "visible": true,
+          "insideWidth": true
+        },
+        "banner": {
+          "x": 281,
+          "y": 216.3,
+          "w": 822,
+          "h": 37.2,
+          "right": 1103,
+          "bottom": 253.5
+        }
+      }
+    },
+    {
+      "name": "while older pages are loading the view shows a polite locating status and has not yet highlighted a different answer",
+      "ok": true,
+      "detail": {
+        "cls": "answer-jump-banner is-locating",
+        "role": "status",
+        "live": "polite",
+        "state": "locating",
+        "text": "正在查找较早记录中的原回答… 已查找 1 页记录",
+        "buttons": [],
+        "box": {
+          "x": 281,
+          "y": 289.3,
+          "w": 822,
+          "h": 37.2,
+          "right": 1103,
+          "bottom": 326.5
+        }
+      }
+    },
+    {
+      "name": "old saved answer automatically loads exactly the two older history pages beyond the initial 100 events",
+      "ok": true,
+      "detail": {
+        "olderRequests": 2,
+        "scroll": {
+          "top": 126,
+          "height": 9236,
+          "client": 352
+        },
+        "visibleCanonicalRoots": 26
+      }
+    },
+    {
+      "name": "older answer root is the only highlighted target, focused and scrolled into view with its canonical body intact",
+      "ok": true,
+      "detail": {
+        "target": {
+          "exists": true,
+          "id": "evt_e9ce412369a12223379e1cb25f9f098d",
+          "cls": "chat-msg chat-msg-agent chat-answer-located",
+          "highlighted": true,
+          "tabIndex": -1,
+          "box": {
+            "x": 302,
+            "y": 347.6,
+            "w": 780,
+            "h": 206.7,
+            "right": 1082,
+            "bottom": 554.3
+          },
+          "bubble": {
+            "characters": 109,
+            "prefix": "已完成写入以下文件：\n\nreports/交付摘要.txt",
+            "tail": "“待办：/ - 核对交付记录。”\n\n未做其他检查或搜索。"
+          },
+          "preview": null,
+          "fold": null,
+          "bookmarkPressed": "true"
+        },
+        "active": {
+          "tag": "DIV",
+          "id": null,
+          "cls": "chat-msg chat-msg-agent chat-answer-located",
+          "eventId": "evt_e9ce412369a12223379e1cb25f9f098d",
+          "isTarget": true
+        },
+        "viewport": {
+          "offsetTop": 11,
+          "visible": true,
+          "insideWidth": true
+        }
+      }
+    },
+    {
+      "name": "old located answer keeps page and highlighted target within narrow viewport width",
+      "ok": true,
+      "detail": {
+        "doc": {
+          "clientW": 1440,
+          "scrollW": 1440
+        },
+        "target": {
+          "x": 302,
+          "y": 347.6,
+          "w": 780,
+          "h": 206.7,
+          "right": 1082,
+          "bottom": 554.3
+        },
+        "viewport": {
+          "offsetTop": 11,
+          "visible": true,
+          "insideWidth": true
+        },
+        "banner": {
+          "x": 281,
+          "y": 289.3,
+          "w": 822,
+          "h": 37.2,
+          "right": 1103,
+          "bottom": 326.5
+        }
+      }
+    },
+    {
+      "name": "transient highlight clears after its bounded interval while the exact answer remains focused and the located status stays",
+      "ok": true,
+      "detail": {
+        "highlighted": false,
+        "locatedCount": 0,
+        "banner": {
+          "cls": "answer-jump-banner is-located",
+          "role": "status",
+          "live": "polite",
+          "state": "located",
+          "text": "已定位到收藏的原回答。",
+          "buttons": [],
+          "box": {
+            "x": 281,
+            "y": 289.3,
+            "w": 822,
+            "h": 37.2,
+            "right": 1103,
+            "bottom": 326.5
+          }
+        },
+        "active": {
+          "tag": "DIV",
+          "id": null,
+          "cls": "chat-msg chat-msg-agent",
+          "eventId": "evt_e9ce412369a12223379e1cb25f9f098d",
+          "isTarget": true
+        },
+        "targetAnswerCharacters": 109
+      }
+    },
+    {
+      "name": "axe old-located-settled reports zero violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "event that is not a readable canonical answer produces a labelled alert, not a fake location or extra history request",
+      "ok": true,
+      "detail": {
+        "banner": {
+          "cls": "answer-jump-banner is-problem",
+          "role": "alert",
+          "live": null,
+          "state": "unreadable",
+          "text": "这条链接指向的不是可读的收藏回答，无法定位。 清除提示",
+          "buttons": [
+            "清除提示"
+          ],
+          "box": {
+            "x": 281,
+            "y": 289.3,
+            "w": 822,
+            "h": 48,
+            "right": 1103,
+            "bottom": 337.3
+          }
+        },
+        "olderDelta": 0,
+        "locatedCount": 0
+      }
+    },
+    {
+      "name": "axe unreadable reports zero violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "clear removes only the event query and inline notice, keeps the same session loaded and makes no extra history request",
+      "ok": true,
+      "detail": {
+        "route": "/sessions/sess_dfacf3417395ce6ca59b3358",
+        "banner": null,
+        "locatedCount": 0,
+        "olderRequests": 2
+      }
+    },
+    {
+      "name": "duplicate event parameters are rejected as invalid without guessing, highlighting, or loading more history",
+      "ok": true,
+      "detail": {
+        "banner": {
+          "cls": "answer-jump-banner is-problem",
+          "role": "alert",
+          "live": null,
+          "state": "invalid",
+          "text": "原回答定位参数无效，未执行跳转。 清除提示",
+          "buttons": [
+            "清除提示"
+          ],
+          "box": {
+            "x": 281,
+            "y": 289.3,
+            "w": 822,
+            "h": 48,
+            "right": 1103,
+            "bottom": 337.3
+          }
+        },
+        "olderDelta": 0,
+        "locatedCount": 0
+      }
+    },
+    {
+      "name": "axe invalid reports zero violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "absent event exhausts only the available retained history (three more pages here), finds no target, and never highlights or fabricates an answer",
+      "ok": true,
+      "detail": {
+        "banner": {
+          "cls": "answer-jump-banner is-problem",
+          "role": "alert",
+          "live": null,
+          "state": "missing",
+          "text": "未能定位这条原回答。它可能不在当前保留的可读记录中。 清除提示",
+          "buttons": [
+            "清除提示"
+          ],
+          "box": {
+            "x": 281,
+            "y": 289.3,
+            "w": 822,
+            "h": 48,
+            "right": 1103,
+            "bottom": 337.3
+          }
+        },
+        "olderDelta": 3,
+        "locatedCount": 0,
+        "visibleCanonicalRoots": 26
+      }
+    },
+    {
+      "name": "missing answer notice keeps page and highlighted target within narrow viewport width",
+      "ok": true,
+      "detail": {
+        "doc": {
+          "clientW": 1440,
+          "scrollW": 1440
+        },
+        "target": null,
+        "viewport": null,
+        "banner": {
+          "x": 281,
+          "y": 289.3,
+          "w": 822,
+          "h": 48,
+          "right": 1103,
+          "bottom": 337.3
+        }
+      }
+    },
+    {
+      "name": "axe missing reports zero violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "saved-answer deep-link reading performs zero API writes or model calls and makes no mutation request",
+      "ok": true,
+      "detail": {
+        "writes": [],
+        "apiPathSamples": [
+          "GET /api/auth/status",
+          "GET /api/console/bootstrap",
+          "GET /api/console/answer-bookmarks",
+          "GET /api/console/answer-bookmarks/abm_2b69e47b47faa3f75183bba1",
+          "GET /api/v1/cloud/sessions/sess_7a110e8011cd1361dbff9526",
+          "GET /api/v1/cloud/sessions/sess_7a110e8011cd1361dbff9526/events",
+          "GET /api/console/sessions/sess_7a110e8011cd1361dbff9526/answer-bookmarks",
+          "GET /api/v1/cloud/sessions/sess_7a110e8011cd1361dbff9526/events/stream",
+          "GET /api/console/answer-bookmarks/abm_db25d8aff325671d1c69dc68",
+          "GET /api/v1/cloud/sessions/sess_dfacf3417395ce6ca59b3358",
+          "GET /api/v1/cloud/sessions/sess_dfacf3417395ce6ca59b3358/events",
+          "GET /api/console/sessions/sess_dfacf3417395ce6ca59b3358/answer-bookmarks",
+          "GET /api/v1/cloud/sessions/sess_dfacf3417395ce6ca59b3358/events/stream"
+        ]
+      }
+    },
+    {
+      "name": "canonical events, turns, stored session row (usage and updated metadata) and stable API session fields stay identical for QA v4.49.0｜交付文件回链验收",
+      "ok": true,
+      "detail": {
+        "session": "sess_dfacf3417395ce6ca59b3358",
+        "status": 200,
+        "apiStableSame": true,
+        "rawStoredRowsSame": true,
+        "derivedCountdownsExcluded": [
+          "stats.duration_seconds",
+          "sandbox.idle_deadline"
+        ]
+      }
+    },
+    {
+      "name": "canonical events, turns, stored session row (usage and updated metadata) and stable API session fields stay identical for QA v4.56.0｜收起长回答与定位后自动展开",
+      "ok": true,
+      "detail": {
+        "session": "sess_7a110e8011cd1361dbff9526",
+        "status": 200,
+        "apiStableSame": true,
+        "rawStoredRowsSame": true,
+        "derivedCountdownsExcluded": [
+          "stats.duration_seconds",
+          "sandbox.idle_deadline"
+        ]
+      }
+    },
+    {
+      "name": "the shared bookmark library and both notes remain unchanged after all navigation states",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "total": 2
+      }
+    },
+    {
+      "name": "real browser recorded no console, runtime, log or HTTP errors",
+      "ok": true,
+      "detail": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "http": []
+      }
+    }
+  ],
+  "observations": {
+    "library": [
+      {
+        "title": "QA v4.56.0｜收起长回答与定位后自动展开",
+        "note": "QA v4.71.0 长回答回链：从收藏定位长回答并保留折叠按钮。",
+        "links": [
+          {
+            "text": "查看回答",
+            "href": "/bookmarks/abm_2b69e47b47faa3f75183bba1",
+            "title": null
+          },
+          {
+            "text": "原会话",
+            "href": "/sessions/sess_7a110e8011cd1361dbff9526",
+            "title": null
+          }
+        ]
+      },
+      {
+        "title": "QA v4.49.0｜交付文件回链验收",
+        "note": "QA v4.71.0 深链接：回到较早的原回答，不改变原文。",
+        "links": [
+          {
+            "text": "查看回答",
+            "href": "/bookmarks/abm_db25d8aff325671d1c69dc68",
+            "title": null
+          },
+          {
+            "text": "原会话",
+            "href": "/sessions/sess_dfacf3417395ce6ca59b3358",
+            "title": null
+          }
+        ]
+      }
+    ],
+    "detail": {
+      "text": "回到原回答",
+      "href": "/sessions/sess_7a110e8011cd1361dbff9526?event=evt_0f1182e7852ddf218bef4b5dd08bb52e",
+      "title": "打开原会话并定位到这条收藏的回答；不会发送消息或改变会话记录。",
+      "answerChars": 1731
+    },
+    "detailCta": {
+      "x": 1054.53125,
+      "y": 786.921875,
+      "w": 103.703125,
+      "h": 31,
+      "text": "回到原回答",
+      "disabled": false
+    },
+    "richLocated": {
+      "banner": {
+        "cls": "answer-jump-banner is-located",
+        "role": "status",
+        "live": "polite",
+        "state": "located",
+        "text": "已定位到收藏的原回答。",
+        "buttons": [],
+        "box": {
+          "x": 281,
+          "y": 289.9,
+          "w": 822,
+          "h": 37.2,
+          "right": 1103,
+          "bottom": 327.1
+        }
+      },
+      "target": {
+        "exists": true,
+        "id": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+        "cls": "chat-msg chat-msg-agent chat-answer-located",
+        "highlighted": true,
+        "tabIndex": -1,
+        "box": {
+          "x": 302,
+          "y": 347.6,
+          "w": 780,
+          "h": 1547,
+          "right": 1082,
+          "bottom": 1894.6
+        },
+        "bubble": {
+          "characters": 1731,
+          "prefix": "新同事首周工作区交接清单\n一、交接目标与边界\n\n本清单用",
+          "tail": "明负责人和截止时间。\n\nV456FOLDCOMPLETE"
+        },
+        "preview": null,
+        "fold": {
+          "expanded": "true",
+          "label": "收起这条回答，只显示简短预览",
+          "text": "收起"
+        },
+        "bookmarkPressed": "true"
+      },
+      "active": {
+        "tag": "DIV",
+        "id": null,
+        "cls": "chat-msg chat-msg-agent chat-answer-located",
+        "eventId": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+        "isTarget": true
+      },
+      "scroll": {
+        "top": 180,
+        "height": 2095,
+        "client": 374
+      },
+      "targetViewport": {
+        "offsetTop": 11,
+        "visible": true,
+        "insideWidth": true
+      },
+      "olderRequests": 0
+    },
+    "richFolded": {
+      "fold": {
+        "expanded": "false",
+        "label": "展开这条回答，共 1843 个字符",
+        "text": "展开"
+      },
+      "preview": "回答已收起 新同事首周工作区交接清单 一、交接目标与边界 本清单用于把正在推进的项目、日常事务和协作关系平稳交给接任者。交接不是一次性“交钥匙”",
+      "bubble": null
+    },
+    "locating": {
+      "banner": {
+        "cls": "answer-jump-banner is-locating",
+        "role": "status",
+        "live": "polite",
+        "state": "locating",
+        "text": "正在查找较早记录中的原回答… 已查找 1 页记录",
+        "buttons": [],
+        "box": {
+          "x": 281,
+          "y": 289.3,
+          "w": 822,
+          "h": 37.2,
+          "right": 1103,
+          "bottom": 326.5
+        }
+      },
+      "visibleRoots": 9
+    },
+    "oldLocated": {
+      "banner": {
+        "cls": "answer-jump-banner is-located",
+        "role": "status",
+        "live": "polite",
+        "state": "located",
+        "text": "已定位到收藏的原回答。",
+        "buttons": [],
+        "box": {
+          "x": 281,
+          "y": 289.3,
+          "w": 822,
+          "h": 37.2,
+          "right": 1103,
+          "bottom": 326.5
+        }
+      },
+      "target": {
+        "exists": true,
+        "id": "evt_e9ce412369a12223379e1cb25f9f098d",
+        "cls": "chat-msg chat-msg-agent chat-answer-located",
+        "highlighted": true,
+        "tabIndex": -1,
+        "box": {
+          "x": 302,
+          "y": 347.6,
+          "w": 780,
+          "h": 206.7,
+          "right": 1082,
+          "bottom": 554.3
+        },
+        "bubble": {
+          "characters": 109,
+          "prefix": "已完成写入以下文件：\n\nreports/交付摘要.txt",
+          "tail": "“待办：/ - 核对交付记录。”\n\n未做其他检查或搜索。"
+        },
+        "preview": null,
+        "fold": null,
+        "bookmarkPressed": "true"
+      },
+      "active": {
+        "tag": "DIV",
+        "id": null,
+        "cls": "chat-msg chat-msg-agent chat-answer-located",
+        "eventId": "evt_e9ce412369a12223379e1cb25f9f098d",
+        "isTarget": true
+      },
+      "scroll": {
+        "top": 126,
+        "height": 9236,
+        "client": 352
+      },
+      "targetViewport": {
+        "offsetTop": 11,
+        "visible": true,
+        "insideWidth": true
+      },
+      "visibleCanonicalRoots": 26,
+      "olderRequests": [
+        "/api/v1/cloud/sessions/sess_dfacf3417395ce6ca59b3358/events?limit=100&order=desc&before_id=evt_771f17afba6938e13c1f1ccb900b81dd",
+        "/api/v1/cloud/sessions/sess_dfacf3417395ce6ca59b3358/events?limit=100&order=desc&before_id=evt_83f5f6815e29a9fc6d97a10d6a33013d"
+      ],
+      "locatingObserved": "正在查找较早记录中的原回答… 已查找 1 页记录"
+    },
+    "oldSettled": {
+      "highlighted": false,
+      "locatedCount": 0,
+      "banner": {
+        "cls": "answer-jump-banner is-located",
+        "role": "status",
+        "live": "polite",
+        "state": "located",
+        "text": "已定位到收藏的原回答。",
+        "buttons": [],
+        "box": {
+          "x": 281,
+          "y": 289.3,
+          "w": 822,
+          "h": 37.2,
+          "right": 1103,
+          "bottom": 326.5
+        }
+      },
+      "active": {
+        "tag": "DIV",
+        "id": null,
+        "cls": "chat-msg chat-msg-agent",
+        "eventId": "evt_e9ce412369a12223379e1cb25f9f098d",
+        "isTarget": true
+      },
+      "targetAnswerCharacters": 109
+    },
+    "unreadable": {
+      "banner": {
+        "cls": "answer-jump-banner is-problem",
+        "role": "alert",
+        "live": null,
+        "state": "unreadable",
+        "text": "这条链接指向的不是可读的收藏回答，无法定位。 清除提示",
+        "buttons": [
+          "清除提示"
+        ],
+        "box": {
+          "x": 281,
+          "y": 289.3,
+          "w": 822,
+          "h": 48,
+          "right": 1103,
+          "bottom": 337.3
+        }
+      },
+      "olderDelta": 0,
+      "locatedCount": 0
+    },
+    "cleared": {
+      "route": "/sessions/sess_dfacf3417395ce6ca59b3358",
+      "banner": null,
+      "locatedCount": 0,
+      "olderRequests": 2
+    },
+    "invalid": {
+      "banner": {
+        "cls": "answer-jump-banner is-problem",
+        "role": "alert",
+        "live": null,
+        "state": "invalid",
+        "text": "原回答定位参数无效，未执行跳转。 清除提示",
+        "buttons": [
+          "清除提示"
+        ],
+        "box": {
+          "x": 281,
+          "y": 289.3,
+          "w": 822,
+          "h": 48,
+          "right": 1103,
+          "bottom": 337.3
+        }
+      },
+      "olderDelta": 0,
+      "locatedCount": 0
+    },
+    "missing": {
+      "banner": {
+        "cls": "answer-jump-banner is-problem",
+        "role": "alert",
+        "live": null,
+        "state": "missing",
+        "text": "未能定位这条原回答。它可能不在当前保留的可读记录中。 清除提示",
+        "buttons": [
+          "清除提示"
+        ],
+        "box": {
+          "x": 281,
+          "y": 289.3,
+          "w": 822,
+          "h": 48,
+          "right": 1103,
+          "bottom": 337.3
+        }
+      },
+      "olderDelta": 3,
+      "locatedCount": 0,
+      "visibleCanonicalRoots": 26
+    }
+  },
+  "errors": {
+    "console": [],
+    "runtime": [],
+    "log": [],
+    "http": []
+  },
+  "apiRequests": [
+    {
+      "method": "GET",
+      "path": "/api/auth/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/answer-bookmarks?page=1&page_size=10"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/answer-bookmarks/abm_2b69e47b47faa3f75183bba1"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/sess_7a110e8011cd1361dbff9526"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/sess_7a110e8011cd1361dbff9526/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/sessions/sess_7a110e8011cd1361dbff9526/answer-bookmarks"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/sess_7a110e8011cd1361dbff9526/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/sess_7a110e8011cd1361dbff9526/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/sess_7a110e8011cd1361dbff9526/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/answer-bookmarks?page=1&page_size=10"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/answer-bookmarks/abm_db25d8aff325671d1c69dc68"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/sess_dfacf3417395ce6ca59b3358"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/sess_dfacf3417395ce6ca59b3358/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/sess_dfacf3417395ce6ca59b3358/events?limit=100&order=desc&before_id=evt_771f17afba6938e13c1f1ccb900b81dd"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/sessions/sess_dfacf3417395ce6ca59b3358/answer-bookmarks"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/sess_dfacf3417395ce6ca59b3358/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/sess_dfacf3417395ce6ca59b3358/events?limit=100&order=desc&before_id=evt_83f5f6815e29a9fc6d97a10d6a33013d"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/sess_dfacf3417395ce6ca59b3358/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/sess_dfacf3417395ce6ca59b3358/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/sess_dfacf3417395ce6ca59b3358"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/sess_dfacf3417395ce6ca59b3358/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/sessions/sess_dfacf3417395ce6ca59b3358/answer-bookmarks"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/sess_dfacf3417395ce6ca59b3358/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/sess_dfacf3417395ce6ca59b3358/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/sess_dfacf3417395ce6ca59b3358/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/sess_dfacf3417395ce6ca59b3358"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/sess_dfacf3417395ce6ca59b3358/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/sessions/sess_dfacf3417395ce6ca59b3358/answer-bookmarks"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/sess_dfacf3417395ce6ca59b3358/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/sess_dfacf3417395ce6ca59b3358/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/sess_dfacf3417395ce6ca59b3358/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/sess_dfacf3417395ce6ca59b3358"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/sess_dfacf3417395ce6ca59b3358/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/sess_dfacf3417395ce6ca59b3358/events?limit=100&order=desc&before_id=evt_771f17afba6938e13c1f1ccb900b81dd"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/sessions/sess_dfacf3417395ce6ca59b3358/answer-bookmarks"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/sess_dfacf3417395ce6ca59b3358/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/sess_dfacf3417395ce6ca59b3358/events?limit=100&order=desc&before_id=evt_83f5f6815e29a9fc6d97a10d6a33013d"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/sess_dfacf3417395ce6ca59b3358/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/sess_dfacf3417395ce6ca59b3358/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/sess_dfacf3417395ce6ca59b3358/events?limit=100&order=desc&before_id=evt_af9c85d9508c757aa056efb67571f638"
+    }
+  ],
+  "beforeDb": {
+    "old": {
+      "events": "74cbd0c2f7efacfd15e56af97b856438647a43351851aedd8b03f88fc79e3eeb",
+      "turns": "c83ddee9cb30090066231098ce92388c4da896c9dcc345dd04c3247b7ccbf191",
+      "session": "5b90e256e5587217b1a076d36b7f00be013b0141cf68d957c2237ac3a4728778"
+    },
+    "rich": {
+      "events": "f52bf09e9f184e90ee5d48cf2fba5ba5836fe7b11c32b98901e2c2f54d15c113",
+      "turns": "8e0719d3e86a8754aab60a2722a87851595fcae281c03553b513154d495e9f19",
+      "session": "d95a8fb81724f8f5b249e480ad7d9da1fbe56978c98695f5033837446b4ab289"
+    }
+  },
+  "afterDb": {
+    "old": {
+      "events": "74cbd0c2f7efacfd15e56af97b856438647a43351851aedd8b03f88fc79e3eeb",
+      "turns": "c83ddee9cb30090066231098ce92388c4da896c9dcc345dd04c3247b7ccbf191",
+      "session": "5b90e256e5587217b1a076d36b7f00be013b0141cf68d957c2237ac3a4728778"
+    },
+    "rich": {
+      "events": "f52bf09e9f184e90ee5d48cf2fba5ba5836fe7b11c32b98901e2c2f54d15c113",
+      "turns": "8e0719d3e86a8754aab60a2722a87851595fcae281c03553b513154d495e9f19",
+      "session": "d95a8fb81724f8f5b249e480ad7d9da1fbe56978c98695f5033837446b4ab289"
+    }
+  },
+  "axe": {
+    "caveat": "violations=[] means the automated rule set found no violations in the scanned states; incomplete color-contrast remains and is never reported as passed or WCAG-certified.",
+    "states": [
+      {
+        "state": "desktop-library",
+        "violations": 0,
+        "passes": 40,
+        "incompleteNodes": 1,
+        "incompleteIds": [
+          "color-contrast"
+        ]
+      },
+      {
+        "state": "desktop-old-located-settled",
+        "violations": 0,
+        "passes": 43,
+        "incompleteNodes": 36,
+        "incompleteIds": [
+          "color-contrast"
+        ]
+      },
+      {
+        "state": "desktop-unreadable",
+        "violations": 0,
+        "passes": 41,
+        "incompleteNodes": 30,
+        "incompleteIds": [
+          "color-contrast"
+        ]
+      },
+      {
+        "state": "desktop-invalid",
+        "violations": 0,
+        "passes": 41,
+        "incompleteNodes": 30,
+        "incompleteIds": [
+          "color-contrast"
+        ]
+      },
+      {
+        "state": "desktop-missing",
+        "violations": 0,
+        "passes": 43,
+        "incompleteNodes": 30,
+        "incompleteIds": [
+          "color-contrast"
+        ]
+      }
+    ]
+  },
+  "notes": [
+    "Frontend-only change: no new model calls, no API writes, no new schema or dependencies. The two bookmarks were seeded before testing, then removed after QA.",
+    "Real Chrome 159 isolated own QA fixtures on hardened production. Desktop and mobile reports are separate runs over the same two canonical answers.",
+    "The transient highlight interval is 3200 ms; settled screenshots are captured after 3500 ms. APIs expose derived duration and idle deadline that tick, so stableSession comparison excludes only those derived countdown fields; stored rows/events/turns and hashes are identical."
+  ],
+  "defectsFoundAndFixed": []
+}

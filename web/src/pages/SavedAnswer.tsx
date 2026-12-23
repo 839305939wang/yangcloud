@@ -6,6 +6,7 @@ import { Button, ConfirmModal, LoadingBlock, PageHeader } from '../components';
 import MarkdownBody from '../features/session/MarkdownBody';
 import { formatDateTime } from '../util';
 import BookmarkNote from '../features/session/BookmarkNote';
+import { answerJumpHref } from '../features/session/answerJump';
 
 type BookmarkDetail = {
   id: string; session_id: string; session_title: string; session_status: string; session_archived: boolean;
@@ -66,7 +67,7 @@ export default function SavedAnswerPage() {
           <div className="saved-answer-card-foot">
             <p>收藏不会改动原会话，取消收藏也不会删除其中的回答。</p>
             <div className="saved-answer-actions">
-              <Link className="btn btn-primary btn-sm" to={'/sessions/' + encodeURIComponent(data.session_id)}><ExternalLink size={14} aria-hidden="true" /> 回到原会话</Link>
+              <Link className="btn btn-primary btn-sm" to={answerJumpHref(data.session_id, data.event_id)} title="打开原会话并定位到这条收藏的回答；不会发送消息或改变会话记录。"><ExternalLink size={14} aria-hidden="true" /> 回到原回答</Link>
               <Button variant="outline" size="sm" onClick={() => setRemoveOpen(true)}>取消收藏</Button>
             </div>
           </div>

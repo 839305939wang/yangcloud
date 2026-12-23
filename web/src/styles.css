@@ -4082,3 +4082,26 @@ body.modal-open { overflow: hidden; }
   .session-web-help { font-size: 10.5px; line-height: 1.68; }
 }
 @media (prefers-reduced-motion: reduce) { .session-web-spin { animation: none; } }
+
+/* v4.68.0 · Optional browser-local large reading size for assistant answers. */
+.chat-scroll[data-reading-size="large"] .chat-msg-agent .markdown-body { font-size: 15.5px; line-height: 1.86; color: #283028; }
+.chat-scroll[data-reading-size="large"] .chat-msg-agent .markdown-body p { margin: 0 0 12px; }
+.chat-scroll[data-reading-size="large"] .chat-msg-agent .markdown-body h1,
+.chat-scroll[data-reading-size="large"] .chat-msg-agent .markdown-body h2,
+.chat-scroll[data-reading-size="large"] .chat-msg-agent .markdown-body h3,
+.chat-scroll[data-reading-size="large"] .chat-msg-agent .markdown-body h4 { margin: 20px 0 9px; line-height: 1.38; }
+.chat-scroll[data-reading-size="large"] .chat-msg-agent .markdown-body h1 { font-size: 24px; }
+.chat-scroll[data-reading-size="large"] .chat-msg-agent .markdown-body h2 { font-size: 20.5px; }
+.chat-scroll[data-reading-size="large"] .chat-msg-agent .markdown-body h3 { font-size: 17.5px; }
+.chat-scroll[data-reading-size="large"] .chat-msg-agent .markdown-body h4 { font-size: 15.5px; }
+.chat-scroll[data-reading-size="large"] .chat-msg-agent .markdown-body ul,
+.chat-scroll[data-reading-size="large"] .chat-msg-agent .markdown-body ol { margin: 8px 0 12px; padding-left: 24px; }
+.chat-scroll[data-reading-size="large"] .chat-msg-agent .markdown-body li { margin: 4px 0; }
+.chat-scroll[data-reading-size="large"] .chat-msg-agent .markdown-body pre { margin: 12px 0; padding: 14px 15px; font-size: 13px; line-height: 1.75; }
+.chat-scroll[data-reading-size="large"] .chat-msg-agent .markdown-body blockquote { margin: 12px 0; padding: 3px 0 3px 14px; }
+.chat-scroll[data-reading-size="large"] .chat-msg-agent .markdown-body hr { margin: 18px 0; }
+.chat-scroll[data-reading-size="large"] .chat-msg-agent .markdown-body .markdown-table-scroll { margin: 12px 0; }
+.chat-scroll[data-reading-size="large"] .chat-msg-agent .markdown-body table { font-size: 13px; }
+.chat-scroll[data-reading-size="large"] .chat-msg-agent .markdown-body th,
+.chat-scroll[data-reading-size="large"] .chat-msg-agent .markdown-body td { padding: 7px 9px; }
+.chat-scroll[data-reading-size="large"] .chat-msg-agent .answer-fold-preview p { font-size: 14px; line-height: 1.84; }

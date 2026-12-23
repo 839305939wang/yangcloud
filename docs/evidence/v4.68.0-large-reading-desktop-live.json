@@ -1,0 +1,668 @@
+{
+  "version": "4.68.0",
+  "feature": "Optional browser-local large reading size for assistant answers",
+  "date": "2026-12-23",
+  "mode": "desktop",
+  "viewport": [
+    1440,
+    900
+  ],
+  "testedAgainst": "Own hardened local production at 127.0.0.1:4310",
+  "health": {
+    "name": "yangcloud",
+    "version": "4.68.0",
+    "remote_access": {
+      "registration": "closed",
+      "registration_enabled": false,
+      "secure_cookies": true,
+      "hsts": true,
+      "valid": true
+    }
+  },
+  "fixture": {
+    "agent": "agent_da3efa734c09d741ea5583ff",
+    "agentName": "QA v4.68.0｜大字阅读文档助手",
+    "model": "opencode-go:deepseek-v4.1-flash",
+    "qcTag": "v468-live"
+  },
+  "qaScope": "Own isolated QA session and own QA Agent only; no real-user sessions touched.",
+  "session": {
+    "initial": {
+      "id": "sess_2b2203062ff02aed6c8f68ea",
+      "title": "QA v4.68.0｜大字阅读 desktop",
+      "status": "idle",
+      "model": "opencode-go:deepseek-v4.1-flash",
+      "response_mode": "direct"
+    },
+    "final": {
+      "id": "sess_2b2203062ff02aed6c8f68ea",
+      "status": "idle",
+      "response_mode": "direct",
+      "usage": {
+        "model_credits": 0.14,
+        "sandbox_runtime_credits": 0,
+        "tool_credits": {},
+        "total_credits": 0.14
+      },
+      "stop_reason": {
+        "type": "end_turn"
+      },
+      "input_tokens": 504,
+      "output_tokens": 1123
+    }
+  },
+  "cleanup": {
+    "deleteStatus": 200,
+    "deleteBody": {
+      "id": "sess_2b2203062ff02aed6c8f68ea",
+      "type": "session",
+      "deleted": true
+    },
+    "getAfter": 404
+  },
+  "realModelTurn": {
+    "elapsedPollMs": 17217,
+    "elapsedMs": 16872,
+    "sawRunning": true,
+    "statuses": [
+      "running",
+      "idle"
+    ],
+    "timedOut": false
+  },
+  "canonical": {
+    "eventTypes": [
+      "user.message",
+      "session.status_running",
+      "span.model_request_start",
+      "agent.thinking",
+      "agent.message",
+      "span.model_request_end",
+      "session.usage",
+      "session.status_idle"
+    ],
+    "userMessages": [
+      "请直接写一篇面向首次使用者的中文文章《云端智能体阅读须知》，约900至1200字，正文要连贯成文，不要只写提纲，也不要寒暄。必须严格包含以下 Markdown 元素：1. 以“# 云端智能体阅读须知”作为一级标题；2. 以“## 开始之前”作为二级标题，以“### 运行时检查”作为三级标题；3. 一个三列表格，表头为“阶段 | 你要做什么 | 说明”，至少有表头和两行内容；4. 一个标注为 ts 的代码块（用三个反引号围起来，内容包含 const ready = true; 与 console.log(ready);）；5. 一个至少三项的无序列表；6. 最后单独一行写 READING468。请输出可直接渲染的 Markdown 正文，不要用代码围栏包住整篇回答，不要调用任何工具。"
+    ],
+    "answerChars": [
+      1133
+    ],
+    "answer": "# 云端智能体阅读须知\n\n第一次接触云端智能体时，最容易把注意力放在“它能做什么”，却忽略“我应该怎样开始”。这份须知面向首次使用者，帮助你在阅读说明、发起任务和查看结果之间建立清晰顺序。你不需要先掌握复杂概念，只要按阶段确认目标、输入和预期输出，就能减少反复沟通。请记住：智能体的回答依赖你提供的上下文，清晰的问题通常比笼统的指令更容易得到可用结果。\n\n## 开始之前\n\n开始之前，先明确本次任务要解决的具体问题，而不是一次性提出所有需求。把背景、已有限制、希望交付的格式写清楚，并区分哪些信息是事实、哪些只是猜测。若任务涉及账号、密钥、私人文件或未公开资料，不要直接粘贴敏感内容；应先用脱敏示例验证流程，再决定是否提供必要信息。对于需要外部确认的数据，请标注来源和截止时间，避免把过期内容当作当前状态。你还可以先说明哪些操作需要人工确认，哪些只需给出建议，这样能降低误解风险。\n\n### 运行时检查\n\n运行时检查的重点不是追求“一次成功”，而是确认每一步都在预期范围内。准备输入时，检查目标是否单一、约束是否完整；执行过程中，关注智能体是否复述了关键条件；拿到结果后，再核对它是否回答了原问题、引用了正确材料、区分了事实与推测。若结果不完整，不要只说“再改一下”，而应指出缺少哪一部分、哪条约束被忽略，以及你希望采用什么格式。下面的阶段表可以作为快速对照。\n\n| 阶段 | 你要做什么 | 说明 |\n| --- | --- | --- |\n| 阅读前 | 写清目标、背景和边界 | 先说明要解决什么问题，再补充限制条件 |\n| 运行前 | 检查输入是否脱敏、完整 | 避免直接提交密钥、私人资料和无关内容 |\n| 结果后 | 核对结论、来源和格式 | 发现遗漏时，按具体问题补充反馈 |\n\n如果你需要描述一个可执行的准备状态，可以参考下面的最小示例。它的作用不是证明环境已经就绪，而是提醒你把“状态”与“输出”分开表达，便于后续排查。\n\n```ts\nconst ready = true;\nconsole.log(ready);\n```\n\n阅读和使用过程中，建议始终保留以下习惯：\n\n- 一次只推进一个明确目标，避免把阅读、修改和验证混在一起。\n- 对关键事实标注来源或时间，不把推测写成确定结论。\n- 先在小范围示例上验证，再扩大到完整材料。\n- 遇到权限、隐私或高风险操作时，先停下来确认，不凭猜测继续。\n\n这份须知的最后一步，是把阅读转化为可检查的行动：先写目标，再查输入，最后核对输出。只要每一步都能留下清楚记录，首次使用云端智能体就不会变成盲目尝试。随着任务推进，你也可以逐步补充背景和约束，但不要用模糊表达掩盖尚未确认的信息。\n\nREADING468",
+    "tools": 0,
+    "errors": []
+  },
+  "realTurnVerified": {
+    "answerIsReadableMarkdown": {
+      "h1": 1,
+      "h2": 1,
+      "h3": 1,
+      "h4": 0,
+      "tableRows": 4,
+      "tableCols": 3,
+      "listItems": 4,
+      "preText": "const ready = true;\nconsole.log(ready);\n",
+      "codeLang": "ts",
+      "endsWithToken": true
+    },
+    "noTools": true,
+    "noStreamingGhost": true,
+    "noRecovery": true
+  },
+  "measurements": {
+    "standard": {
+      "readingSize": "standard",
+      "body": {
+        "tag": "div",
+        "fontSize": "13.1px",
+        "lineHeight": "23.187px",
+        "color": "rgb(48, 55, 47)",
+        "fontWeight": "400",
+        "scrollWidth": 740,
+        "clientWidth": 740,
+        "scrollHeight": 960,
+        "clientHeight": 960,
+        "x": 340,
+        "y": -708,
+        "w": 742,
+        "h": 962.3
+      },
+      "userBubble": {
+        "tag": "div",
+        "fontSize": "13.2px",
+        "lineHeight": "23.1px",
+        "color": "rgb(245, 248, 242)",
+        "fontWeight": "400",
+        "scrollWidth": 638,
+        "clientWidth": 638,
+        "scrollHeight": 182,
+        "clientHeight": 182,
+        "x": 405.4,
+        "y": -938.7,
+        "w": 639.6,
+        "h": 183.7
+      },
+      "h1": {
+        "tag": "h1",
+        "fontSize": "18px",
+        "lineHeight": "25.2px",
+        "color": "rgb(38, 45, 38)",
+        "fontWeight": "640",
+        "scrollWidth": 710,
+        "clientWidth": 710,
+        "scrollHeight": 25,
+        "clientHeight": 25,
+        "x": 356,
+        "y": -696,
+        "w": 710,
+        "h": 25.2
+      },
+      "h2": {
+        "tag": "h2",
+        "fontSize": "16px",
+        "lineHeight": "22.4px",
+        "color": "rgb(38, 45, 38)",
+        "fontWeight": "640",
+        "scrollWidth": 710,
+        "clientWidth": 710,
+        "scrollHeight": 22,
+        "clientHeight": 22,
+        "x": 356,
+        "y": -578.3,
+        "w": 710,
+        "h": 22.4
+      },
+      "h3": {
+        "tag": "h3",
+        "fontSize": "14.5px",
+        "lineHeight": "20.3px",
+        "color": "rgb(38, 45, 38)",
+        "fontWeight": "640",
+        "scrollWidth": 710,
+        "clientWidth": 710,
+        "scrollHeight": 20,
+        "clientHeight": 20,
+        "x": 356,
+        "y": -440.3,
+        "w": 710,
+        "h": 20.3
+      },
+      "pre": {
+        "tag": "pre",
+        "fontSize": "11.4px",
+        "lineHeight": "19.608px",
+        "color": "rgb(227, 238, 226)",
+        "fontWeight": "400",
+        "scrollWidth": 708,
+        "clientWidth": 708,
+        "scrollHeight": 63,
+        "clientHeight": 63,
+        "x": 357,
+        "y": -79.6,
+        "w": 708,
+        "h": 63.2
+      },
+      "table": {
+        "tag": "table",
+        "fontSize": "11.5px",
+        "lineHeight": "20.355px",
+        "color": "rgb(48, 55, 47)",
+        "fontWeight": "400",
+        "scrollWidth": 710,
+        "clientWidth": 710,
+        "scrollHeight": 126,
+        "clientHeight": 126,
+        "x": 356,
+        "y": -310.3,
+        "w": 710,
+        "h": 126.4
+      },
+      "preOverflow": {
+        "scrollWidth": 708,
+        "clientWidth": 708,
+        "overflowX": "auto"
+      },
+      "tableOverflow": {
+        "scrollWidth": 710,
+        "clientWidth": 710,
+        "wrapOverflowX": "auto"
+      },
+      "preWrapper": {
+        "tag": "div",
+        "fontSize": "13.1px",
+        "lineHeight": "23.187px",
+        "color": "rgb(48, 55, 47)",
+        "fontWeight": "400",
+        "scrollWidth": 708,
+        "clientWidth": 708,
+        "scrollHeight": 100,
+        "clientHeight": 100,
+        "x": 356,
+        "y": -117.6,
+        "w": 710,
+        "h": 102.2
+      },
+      "tableWrapper": {
+        "tag": "div",
+        "fontSize": "13.1px",
+        "lineHeight": "23.187px",
+        "color": "rgb(48, 55, 47)",
+        "fontWeight": "400",
+        "scrollWidth": 710,
+        "clientWidth": 710,
+        "scrollHeight": 126,
+        "clientHeight": 126,
+        "x": 356,
+        "y": -310.3,
+        "w": 710,
+        "h": 126.4
+      },
+      "scroll": {
+        "clientWidth": 822,
+        "scrollWidth": 822,
+        "overflow": false,
+        "outerScrollWidth": 1440,
+        "innerWidth": 1440
+      },
+      "button": {
+        "pressed": "false",
+        "label": "大字阅读，未开启；点击放大回答正文",
+        "title": "大字阅读未开启：点击放大助手回答的正文、标题、代码与表格，便于长时间阅读；只影响当前浏览器显示，不改变内容、复制或导出。",
+        "text": "大字阅读",
+        "disabled": false,
+        "h": 32,
+        "w": 89
+      },
+      "storage": "standard"
+    },
+    "large": {
+      "readingSize": "large",
+      "body": {
+        "tag": "div",
+        "fontSize": "15.5px",
+        "lineHeight": "28.83px",
+        "color": "rgb(40, 48, 40)",
+        "fontWeight": "400",
+        "scrollWidth": 740,
+        "clientWidth": 740,
+        "scrollHeight": 1287,
+        "clientHeight": 1287,
+        "x": 340,
+        "y": 289,
+        "w": 742,
+        "h": 1288.6
+      },
+      "paragraph": {
+        "tag": "p",
+        "fontSize": "15.5px",
+        "lineHeight": "28.83px",
+        "color": "rgb(40, 48, 40)",
+        "fontWeight": "400",
+        "scrollWidth": 710,
+        "clientWidth": 710,
+        "scrollHeight": 115,
+        "clientHeight": 115,
+        "x": 356,
+        "y": 363.1,
+        "w": 710,
+        "h": 115.3
+      },
+      "listItem": {
+        "tag": "li",
+        "fontSize": "15.5px",
+        "lineHeight": "28.83px",
+        "color": "rgb(40, 48, 40)",
+        "fontWeight": "400",
+        "scrollWidth": 686,
+        "clientWidth": 686,
+        "scrollHeight": 29,
+        "clientHeight": 29,
+        "x": 380,
+        "y": 1286.9,
+        "w": 686,
+        "h": 28.8
+      },
+      "h1": {
+        "tag": "h1",
+        "fontSize": "24px",
+        "lineHeight": "33.12px",
+        "color": "rgb(38, 45, 38)",
+        "fontWeight": "640",
+        "scrollWidth": 710,
+        "clientWidth": 710,
+        "scrollHeight": 33,
+        "clientHeight": 33,
+        "x": 356,
+        "y": 321,
+        "w": 710,
+        "h": 33.1
+      },
+      "h2": {
+        "tag": "h2",
+        "fontSize": "20.5px",
+        "lineHeight": "28.29px",
+        "color": "rgb(38, 45, 38)",
+        "fontWeight": "640",
+        "scrollWidth": 710,
+        "clientWidth": 710,
+        "scrollHeight": 28,
+        "clientHeight": 28,
+        "x": 356,
+        "y": 498.4,
+        "w": 710,
+        "h": 28.3
+      },
+      "h3": {
+        "tag": "h3",
+        "fontSize": "17.5px",
+        "lineHeight": "24.15px",
+        "color": "rgb(38, 45, 38)",
+        "fontWeight": "640",
+        "scrollWidth": 710,
+        "clientWidth": 710,
+        "scrollHeight": 24,
+        "clientHeight": 24,
+        "x": 356,
+        "y": 699.8,
+        "w": 710,
+        "h": 24.1
+      },
+      "pre": {
+        "tag": "pre",
+        "fontSize": "13px",
+        "lineHeight": "22.75px",
+        "color": "rgb(227, 238, 226)",
+        "fontWeight": "400",
+        "scrollWidth": 708,
+        "clientWidth": 708,
+        "scrollHeight": 74,
+        "clientHeight": 74,
+        "x": 357,
+        "y": 1149.6,
+        "w": 708,
+        "h": 73.5
+      },
+      "table": {
+        "tag": "table",
+        "fontSize": "13px",
+        "lineHeight": "24.18px",
+        "color": "rgb(40, 48, 40)",
+        "fontWeight": "400",
+        "scrollWidth": 710,
+        "clientWidth": 710,
+        "scrollHeight": 157,
+        "clientHeight": 158,
+        "x": 356,
+        "y": 860.3,
+        "w": 710,
+        "h": 157.7
+      },
+      "preOverflow": {
+        "scrollWidth": 708,
+        "clientWidth": 708,
+        "overflowX": "auto"
+      },
+      "tableOverflow": {
+        "scrollWidth": 710,
+        "clientWidth": 710,
+        "wrapOverflowX": "auto"
+      },
+      "preWrapper": {
+        "tag": "div",
+        "fontSize": "15.5px",
+        "lineHeight": "28.83px",
+        "color": "rgb(40, 48, 40)",
+        "fontWeight": "400",
+        "scrollWidth": 708,
+        "clientWidth": 708,
+        "scrollHeight": 135,
+        "clientHeight": 135,
+        "x": 356,
+        "y": 1099.6,
+        "w": 710,
+        "h": 136.5
+      },
+      "tableWrapper": {
+        "tag": "div",
+        "fontSize": "15.5px",
+        "lineHeight": "28.83px",
+        "color": "rgb(40, 48, 40)",
+        "fontWeight": "400",
+        "scrollWidth": 710,
+        "clientWidth": 710,
+        "scrollHeight": 158,
+        "clientHeight": 158,
+        "x": 356,
+        "y": 860.3,
+        "w": 710,
+        "h": 157.7
+      },
+      "scroll": {
+        "clientWidth": 822,
+        "scrollWidth": 822,
+        "overflow": false,
+        "outerScrollWidth": 1440,
+        "innerWidth": 1440
+      },
+      "button": {
+        "pressed": "true",
+        "label": "大字阅读，已开启；点击恢复标准回答字号",
+        "title": "大字阅读已开启：已放大助手回答的正文、标题、代码与表格。点击恢复标准字号；只影响当前浏览器显示，不改变内容、复制或导出。",
+        "text": "大字阅读",
+        "disabled": false,
+        "h": 32,
+        "w": 89
+      },
+      "storage": "large"
+    },
+    "reloadLarge": {
+      "readingSize": "large",
+      "pressed": "true",
+      "body": "15.5px",
+      "storage": "large",
+      "answerUnchanged": true
+    },
+    "restored": {
+      "readingSize": "standard",
+      "button": {
+        "pressed": "false",
+        "label": "大字阅读，未开启；点击放大回答正文",
+        "title": "大字阅读未开启：点击放大助手回答的正文、标题、代码与表格，便于长时间阅读；只影响当前浏览器显示，不改变内容、复制或导出。",
+        "text": "大字阅读",
+        "disabled": false,
+        "h": 32,
+        "w": 89
+      },
+      "body": "13.1px",
+      "h2": "16px",
+      "pre": "11.4px",
+      "table": "11.5px",
+      "storage": "standard",
+      "answerUnchanged": true
+    }
+  },
+  "axe": {
+    "policy": "Incomplete color-contrast results are retained and are not counted as passes or WCAG certification.",
+    "initial": {
+      "violations": [],
+      "passes": 39,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 3
+        }
+      ]
+    },
+    "standard": {
+      "violations": [],
+      "passes": 46,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 4
+        }
+      ]
+    },
+    "large": {
+      "violations": [],
+      "passes": 46,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 1
+        }
+      ]
+    }
+  },
+  "checks": {
+    "total": 26,
+    "passed": 26,
+    "failed": 0,
+    "items": [
+      {
+        "name": "hardened production health reports v4.68.0",
+        "ok": true
+      },
+      {
+        "name": "fresh own QA session uses frozen direct Agent and starts idle without prior messages",
+        "ok": true
+      },
+      {
+        "name": "new conversation defaults to standard reading size and an unpressed native toggle",
+        "ok": true
+      },
+      {
+        "name": "initial standard page axe scan has no violations (incomplete contrast retained separately)",
+        "ok": true
+      },
+      {
+        "name": "real browser input accepted the exact own documentation prompt",
+        "ok": true
+      },
+      {
+        "name": "real browser send ran a real model turn and reached durable idle",
+        "ok": true
+      },
+      {
+        "name": "canonical record has one exact user prompt, a readable real answer, no tools and no error",
+        "ok": true
+      },
+      {
+        "name": "the real reply is a rich readable Markdown document (h1/h2/h3, 3-column table, ts code, list, closing token)",
+        "ok": true
+      },
+      {
+        "name": "standard answer computed typography matches the existing baseline",
+        "ok": true
+      },
+      {
+        "name": "standard readable answer has no streaming ghost, recovery card or outer horizontal overflow",
+        "ok": true
+      },
+      {
+        "name": "standard answer axe scan has no violations (incomplete contrast retained separately)",
+        "ok": true
+      },
+      {
+        "name": "real pointer or touch toggles on and native pressed state, visible label and browser-local storage update",
+        "ok": true
+      },
+      {
+        "name": "large reading raises answer body to 15.5px with more leading compared with standard",
+        "ok": true
+      },
+      {
+        "name": "all rendered answer heading levels grow proportionally to their standard hierarchy",
+        "ok": true
+      },
+      {
+        "name": "code and table also become readable in large mode while their scroll containers remain bounded",
+        "ok": true
+      },
+      {
+        "name": "large mode changes no message content and leaves the user question at its standard size",
+        "ok": true
+      },
+      {
+        "name": "large answer keeps the page and transcript free of outer horizontal overflow",
+        "ok": true
+      },
+      {
+        "name": "large reading toggle meets the desktop or touch minimum hit height",
+        "ok": true
+      },
+      {
+        "name": "toggling reading size sends no API mutation and creates no canonical event",
+        "ok": true
+      },
+      {
+        "name": "large answer axe scan has no violations (incomplete contrast retained separately)",
+        "ok": true
+      },
+      {
+        "name": "hard reload in the same browser restores large reading before any new user action",
+        "ok": true
+      },
+      {
+        "name": "real toggle back restores standard typography, pressed state and stored preference without changing the text",
+        "ok": true
+      },
+      {
+        "name": "hard reload also preserves an explicit return to standard reading",
+        "ok": true
+      },
+      {
+        "name": "real turn ended idle still direct with recorded usage and no hidden presentation fields",
+        "ok": true
+      },
+      {
+        "name": "only mutations are the one real user.message POST; toggles and reloads never write server state",
+        "ok": true
+      },
+      {
+        "name": "no browser console, runtime, log or same-origin HTTP errors in the entire flow",
+        "ok": true
+      }
+    ]
+  },
+  "mutations": [
+    {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/sess_2b2203062ff02aed6c8f68ea/events",
+      "post": "{\"events\":[{\"type\":\"user.message\",\"content\":[{\"type\":\"text\",\"text\":\"请直接写一篇面向首次使用者的中文文章《云端智能体阅读须知》，约900至1200字，正文要连贯成文，不要只写提纲，也不要寒暄。必须严格包含以下 Markdown 元素：1. 以“# 云端智能体阅读须知”作为一级标题；2. 以“## 开始之前”作为二级标题，以“### 运行时检查”作为三级标题；3. 一个三列表格，表头为“阶段 | 你要做什么 | 说明”，至少有表头和两行内容；4. 一个标注为 ts 的代码块（用三个反引号围起来，内容包含 const ready = true; 与 console.log(ready);）；5. 一个至少三项的无序列表；6. 最后单独一行写 READING468。请输出可直接渲染的 Markdown 正文，不要用代码围栏包住整篇回答，不要调用任何工具。\"}]}]}"
+    }
+  ],
+  "errors": {
+    "console": [],
+    "runtime": [],
+    "log": [],
+    "http": []
+  },
+  "screenshots": [
+    {
+      "state": "02-standard-answer",
+      "file": "v4.68.0-large-reading-desktop-02-standard-answer.png"
+    },
+    {
+      "state": "03-large-answer-top",
+      "file": "v4.68.0-large-reading-desktop-03-large-answer.png"
+    },
+    {
+      "state": "04-large-table-and-code",
+      "file": "v4.68.0-large-reading-desktop-04-large-table-and-code.png"
+    },
+    {
+      "state": "05-large-reloaded",
+      "file": "v4.68.0-large-reading-desktop-05-large-reloaded.png"
+    },
+    {
+      "state": "06-standard-restored",
+      "file": "v4.68.0-large-reading-desktop-06-standard-restored.png"
+    }
+  ],
+  "limitations": [
+    "Presentation only: changes assistant-answer typography in the current browser, not canonical content, copying/export, user bubbles or server fields.",
+    "One representative OpenCode Go Flash direct-mode call per viewport, not every model or real physical touch device.",
+    "Axe incomplete color-contrast results are not passes/WCAG.",
+    "No server-side reading preference, sync, per-message sizing or backend schema change is added."
+  ]
+}

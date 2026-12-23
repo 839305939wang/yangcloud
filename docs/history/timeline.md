@@ -1,12 +1,18 @@
 # 开发时间线与版本演进
 
-> 2026-12-23 · v4.67.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-23 · v4.68.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
 **一晚从 0 到 v2.2.0 不等于所有都一次写对。** 下表/叙述记录真实提交次序、每版目标、发现的问题与取舍；被修正的旧数字留在对应历史档案，不重写旧截图。下面的提交可由 `git log --oneline --decorate --stat` 核对；工作树提交是权威，文档中快照数值不代替 git。
 
-## v4.67.0 会话可追加原生联网工具，不改冻结 Agent（当前）
+## v4.68.0 浏览器本地大字阅读：让长回答更好读，不改写内容（当前）
+
+- **使用取舍**：长结构化回答含多级标题、表格与代码，标准13.1px正文、11.4px代码与11.5px表格在窄屏和长时间阅读中吃力；整页缩放会同时挤压已有限的导航、提问与输入。本轮只放大助手回答的可读区域，让读者可逆选择。
+- **实现边界**：共享会话工具条原生 `aria-pressed`「大字阅读」、真实状态名称及说明；两档 `standard/large` 存当前浏览器 `yangcloud.reading-size.v1`，失败／非法回退标准、硬刷新保留；`data-reading-size` 写入聊天滚动容器，作用域 CSS 只放大助手 Markdown 正文、标题、列表、代码、表格与折叠预览，提问气泡与控件不变。无新路由、表、依赖、后端写入或模型调用。
+- **真实验收**：真实 Chrome159 两视口自有隔离 Flash／Docker 富回答各 **26/26**、共 **52/52**；真实字号与行高、软刷新持久和恢复已测，费用桌面 `.14`、手机 `.17 credits`。自动 **493项／221 TS/TSX模块／221节点／0环／0违规／Vite1978**；归档10 PNG＋2脱敏JSON，axe violations空但 contrast incomplete 不当通过。无产品缺陷；见 [ADR-0092](../decisions/0092-browser-local-large-reading.md)、[架构](../architecture/large-reading.md)、[界面参考](../reference/ui-large-reading.md)。
+
+## v4.67.0 会话可追加原生联网工具，不改冻结 Agent（历史）
 
 - **使用取舍**：真实用户会话经常已冻结在一个 Agent 快照上；要让未来回合能主动搜索并核对网页，不应迫使编辑该 Agent 或把旧工具集悄悄改动。原生联网能力保留为显式按会话选择，旧会话默认不变。
 - **实现边界**：既有会话更新接口新增严格布尔 `web_tools_enabled`，数据库仅追加默认关列；空闲时才允许实际改变并追加既有 `session.updated`／webhook，同值幂等。Runner 只为未来普通回合补齐缺失 `WebSearch`／`WebFetch`，不重排旧工具、不写回 Agent；`direct`／`recap` 仍无工具，仍受 Environment 网络与输出语义边界限制。

@@ -1,6 +1,8 @@
 # 架构决策记录（ADR）
 
-**0091 为 v4.67.0 当前**：不改写冻结 Agent 的工具集，已有会话新增持久布尔 `web_tools_enabled`（默认关），显式启用后只为未来普通回合补齐缺失的 `WebSearch`／`WebFetch`；已含或旧开关不改序。严格布尔400、空闲校验409，真实状态变化才更新 `updated_at` 并追加既有 `session.updated`，同值幂等；历史、预算、Runtime 镜像和 direct／recap 禁工具不变。控制台原生 `aria-pressed` 按钮披露仅追加未来回合、忙碌/保存守卫、失败保留真实状态。真实自有 Flash 双视口 QA **76/76**（各38），开启后真实联网工具成功、关闭后追问零工具调用，自动 **488 项／219 TS/TSX 模块／219 节点／0 环／0 层违规／Vite1976**；归档13 PNG＋2 脱敏 JSON，axe violations空但 contrast incomplete 不当通过或 WCAG。
+**0092 为 v4.68.0 当前**：纯浏览器本地可选大字阅读，只放大助手回答的正文、标题、代码、表格与折叠预览，提问气泡、导航、输入与用量不变；原生 `aria-pressed` 按钮带诚实状态名，存储键 `yangcloud.reading-size.v1`，失败回退标准、刷新保留；无后端、API、表、依赖或模型调用。真实 Chrome159 两视口自有隔离 Flash **52/52**（各26），自动 **493 项／221 TS/TSX 模块／221 节点／0 环／0 层违规／Vite1978**；归档10 PNG＋2脱敏 JSON，axe violations空但 contrast incomplete 不当通过或 WCAG。
+
+**0091 为 v4.67.0 历史**：不改写冻结 Agent 的工具集，已有会话新增持久布尔 `web_tools_enabled`（默认关），显式启用后只为未来普通回合补齐缺失的 `WebSearch`／`WebFetch`；已含或旧开关不改序。严格布尔400、空闲校验409，真实状态变化才更新 `updated_at` 并追加既有 `session.updated`，同值幂等；历史、预算、Runtime 镜像和 direct／recap 禁工具不变。控制台原生 `aria-pressed` 按钮披露仅追加未来回合、忙碌/保存守卫、失败保留真实状态。真实自有 Flash 双视口 QA **76/76**（各38），开启后真实联网工具成功、关闭后追问零工具调用，自动 **488 项／219 TS/TSX 模块／219 节点／0 环／0 层违规／Vite1976**；归档13 PNG＋2 脱敏 JSON，axe violations空但 contrast incomplete 不当通过或 WCAG。
 
 **0090 为 v4.66.0 历史**：联网资料来源清单是纯浏览器只读投影：从当前已加载规范 `agent.tool_use` 与配对成功可解析的 `agent.tool_result` 整轮累计 `WebSearch`／`WebFetch`，不采信模型自述。安全 HTTP(S) 来源同 URL 去重、原文优先于摘要，调用次数独立计数，默认4卡、记录上限12并披露余量；成功边界共享整轮进度与最终可读回答，仅用户消息／idle／terminated／error 清空，重调度和泄漏/空消息不清空也不挂来源。无新路由、表、依赖、ENV、模型调用或后端缓存。真实双视口 QA 暴露每条 `agent.message` 清空会丢来源，修为共享回合账本后重跑 **43/43**，自动 **478 项／217 TS/TSX 模块／217 节点／0 环／0 层违规／Vite1975**；归档8 PNG＋2 脱敏 JSON，axe violations空但 contrast incomplete 不当通过或 WCAG。
 
@@ -16,6 +18,7 @@
 
 | ADR | 决定 | 主要后果 |
 |---|---|---|
+| [0092](0092-browser-local-large-reading.md) | v4.68.0 浏览器本地大字阅读。纯前端两档 `standard/large`，只放大助手回答正文／标题／表格／代码与折叠预览；用户气泡、导航、控件不变。原生 `aria-pressed` 按钮、`localStorage` 键 `yangcloud.reading-size.v1`、失败回退、刷新保留；不改规范数据、复制导出、路由、后端或依赖。 | 让长结构化回答更好读而不改语义或整页布局；仅本浏览器显示偏好，不同步、不宣称无障碍认证。真实 Chrome159 两视口52/52（各26），自动493项／221模块／221节点／0环／Vite1978；10 PNG＋2 JSON，axe contrast incomplete不当通过。 |
 | [0091](0091-session-web-tools.md) | v4.67.0 会话按需启用原生联网工具。已有会话新增持久 `web_tools_enabled`（默认关），不为冻结 Agent 写入；显式启用只为未来普通回合补齐缺失的 `WebSearch`／`WebFetch`，不改序／旧开关。严格布尔400、空闲校验409，实际状态变化才碰 `updated_at` 并追加既有 `session.updated`／webhook，同值幂等；direct／recap仍硬禁工具。控制台原生确认按钮、忙碌提示与失败回读；无新路由／表／依赖／ENV／镜像。真实 Flash双视口QA76/76，开启成功联网、关闭追问零工具；自动488项／219模块／219节点／0环／Vite1976；axe incomplete不当通过。 |
 | [0090](0090-web-source-ledger.md) | v4.66.0 本轮联网资料来源清单。纯前端只读规范成功工具事件整轮账本，摘要/原文标签与去重，原文优先、默认4卡/上限12并披露；安全新标签链接与键盘展开，无路由/表/依赖/模型调用。真实QA发现进度消息清账本丢来源并修为共享累计后重跑43/43，自动478项/217模块/Vite1975；axe incomplete不当通过。 |
 | [0089](0089-native-web-tools.md) | v4.65.0 原生公开网页检索与原文读取。Runtime 新 `WebSearch`（公开 DuckDuckGo HTML 摘要，无密钥、非SLA）与 `WebFetch`（仅公网无凭据 HTTP(S)，DNS全地址校验钉扎／逐跳重定向≤4／15秒／2 MiB／支持文本类／有界正文）。宿主注册工具定义，Runtime 载荷共同只读安装；新 Agent 默认八项，旧开关与版本不改写，direct／recap／收尾无工具。沿用 `tool_use`／`tool_result` 与账本，无新 API／表／依赖／ENV／模型镜像。 | 让模型能第一方检索并核对来源，不必靠猜或盲目 Bash；仍单机共享内核 Docker，抓取限制不是全局网络隔离，搜索质量／可达性有限，正文和摘要皆外部不可信且答复未语义核验。自动445项／215 TS/TSX模块／215节点／0环／0违规／Vite1973；真实 Chrome159 自有隔离两视口编辑器7/7与8/8、Flash真实问答各15/15（桌面3调用.15、手机3调用.13 credits，各 WebSearch1＋WebFetch2；手机文字自述次数与规范记录不同留档），归档12PNG＋4脱敏JSON；axe violations空但 contrast incomplete 不当通过或WCAG。 |

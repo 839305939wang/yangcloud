@@ -1,13 +1,25 @@
 # 证据图库
 
-> 2026-12-23 · v4.67.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-23 · v4.68.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.67 → v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **746 件原始证据 = 574 PNG + 52 JPEG + 119 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.68 → v4.67 → v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **746 件原始证据 = 574 PNG + 52 JPEG + 119 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
 
-## v4.67.0 每个会话按需启用原生联网工具：冻结旧 Agent，也能在会话里补齐（当前）
+## v4.68.0 浏览器本地大字阅读：只放大助手回答，不改原文与控件（当前）
+
+**范围与结果**：真实加固生产与自有隔离 OpenCode Go Flash／Docker 直接回答一次（无工具）。Chrome159 桌面1440×900 **26/26**、手机390×844触控 **26/26**，共 **52/52**。两视口均为自有独立会话：标准显示富回答→真实点按大字开关→读取计算字号／行高与滚动容器→硬刷新保留大字→恢复标准→再刷新保留标准。正文实测13.1→15.5px、行高23.187→28.83px，标题24／20.5／17.5px、代码与表格13px；用户气泡恒13.2px，外层无横向溢出，按钮桌面32px、手机44px。两次真实调用费用分别 `.14`／`.17 credits`；无业务 API 写入、无产品缺陷，验收脚本失败仅在忽略目录修正。所有已跑 axe 状态 `violations=[]`，但 `color-contrast` incomplete 仍保留（桌面3／4／1节点，手机2／2／3节点），**绝不当通过或 WCAG**。临时自有会话已删除、临时 Agent 已归档。
+
+- [桌面脱敏 JSON](../evidence/v4.68.0-large-reading-desktop-live.json) · [手机脱敏 JSON](../evidence/v4.68.0-large-reading-mobile-live.json)。
+- 自动 **493项／221 TS/TSX模块／221节点／0环／0层违规／Session 61模块／Vite1978**；ADR[0092](../decisions/0092-browser-local-large-reading.md)、[架构](../architecture/large-reading.md)与[界面参考](../reference/ui-large-reading.md)。
+
+| 视口 | 01 标准富回答 | 02 大字阅读实测 | 03 大字表格与代码 | 04 大字刷新保留 | 05 恢复标准 |
+|---|---|---|---|---|---|
+| 桌面1440×900 | ![桌面标准富回答](../evidence/v4.68.0-large-reading-desktop-02-standard-answer.png) | ![桌面大字回答](../evidence/v4.68.0-large-reading-desktop-03-large-answer.png) | ![桌面大字表格代码](../evidence/v4.68.0-large-reading-desktop-04-large-table-and-code.png) | ![桌面大字刷新保留](../evidence/v4.68.0-large-reading-desktop-05-large-reloaded.png) | ![桌面恢复标准](../evidence/v4.68.0-large-reading-desktop-06-standard-restored.png) |
+| 手机390×844 | ![手机标准富回答](../evidence/v4.68.0-large-reading-mobile-02-standard-answer.png) | ![手机大字回答](../evidence/v4.68.0-large-reading-mobile-03-large-answer.png) | ![手机大字表格代码](../evidence/v4.68.0-large-reading-mobile-04-large-table-and-code.png) | ![手机大字刷新保留](../evidence/v4.68.0-large-reading-mobile-05-large-reloaded.png) | ![手机恢复标准](../evidence/v4.68.0-large-reading-mobile-06-standard-restored.png) |
+
+## v4.67.0 每个会话按需启用原生联网工具：冻结旧 Agent，也能在会话里补齐（历史）
 
 **范围与结果**：真实加固生产的自有隔离 Flash QA Agent，冻结旧六工具、不编辑 Agent；各视口新建独立自有会话，Chrome159真实鼠标／触控切换会话联网。桌面1440×900 **38/38**、手机390×844 **38/38**，合计 **76/76**。两视口验证开启成功后提示与持久化、硬刷新保留草稿及开关、真实 Docker 中 `WebSearch`／`WebFetch` 成功和可读答复、来源清单与只读展示；关闭后刷新并追问零工具调用，Agent 版本1与工具集始终不变。桌面首次联网回合3次模型调用记录 `.31 credits`，手机2次 `.16 credits`；关闭后各只1次调用 `.09 credits`，极小单次费用归整为零不改变账本口径。最终未发现残留产品缺陷；初跑红是测试／夹具假设修正。所有 axe 已跑态 `violations=[]`，但 `color-contrast` incomplete 保留，**不当通过或 WCAG**；答复语义未核验。
 

@@ -22,13 +22,14 @@ type ChatTimelineProps = {
   onLoadOlder: () => void; onSuggestion: (text: string) => void; scrollRef: RefObject<HTMLDivElement | null>; onScroll: () => void;
   detached: boolean; unseenMessages: number; onReturnToLatest: () => void;
   conversationOnly?: boolean;
+  largeReading?: boolean;
   onReuseQuestion?: (question: string) => void;
   quoteCandidate?: AnswerQuoteExcerpt | null; onQuoteSelection?: () => void; onOpenQuotePicker?: (answerId: string, text: string) => void;
   answerBookmarks?: Record<string, SavedAnswerBookmark>; answerBookmarkPending?: Record<string, true>; answerBookmarkStatus?: AnswerBookmarkLoadState; onToggleAnswerBookmark?: (eventId: string) => void;
 };
 
 export default function ChatTimeline(props: ChatTimelineProps) {
-  const { session, events, streamEntries, toolResults, busy, cannotSend, sending, hasMore, loadingOlder, typing, onLoadOlder, onSuggestion, scrollRef, onScroll, detached, unseenMessages, onReturnToLatest, conversationOnly, onReuseQuestion, quoteCandidate, onQuoteSelection, onOpenQuotePicker, answerBookmarks, answerBookmarkPending, answerBookmarkStatus = 'ready', onToggleAnswerBookmark } = props;
+  const { session, events, streamEntries, toolResults, busy, cannotSend, sending, hasMore, loadingOlder, typing, onLoadOlder, onSuggestion, scrollRef, onScroll, detached, unseenMessages, onReturnToLatest, conversationOnly, largeReading = false, onReuseQuestion, quoteCandidate, onQuoteSelection, onOpenQuotePicker, answerBookmarks, answerBookmarkPending, answerBookmarkStatus = 'ready', onToggleAnswerBookmark } = props;
   const hasConversation = events.length > 0 || streamEntries.length > 0;
   const timeline = useMemo(() => groupSessionActivity(events, toolResults), [events, toolResults]);
   const visibleTimeline = useMemo(() => filterTranscriptTimeline(timeline, conversationOnly ? 'focused' : 'full'), [timeline, conversationOnly]);
@@ -39,7 +40,7 @@ export default function ChatTimeline(props: ChatTimelineProps) {
   const webSources = useMemo(() => webSourcesByAnswer(events, toolResults), [events, toolResults]);
   return (
           <div className="chat-stage">
-          <div className="chat-scroll" ref={scrollRef} onScroll={onScroll} tabIndex={0} role="region" aria-label="会话消息" aria-describedby="session-outline-hint">
+          <div className="chat-scroll" data-reading-size={largeReading ? 'large' : 'standard'} ref={scrollRef} onScroll={onScroll} tabIndex={0} role="region" aria-label="会话消息" aria-describedby="session-outline-hint">
             <p id="session-outline-hint" className="sr-only">上方问答目录可列出当前已加载的提问和回答，并跳转到对应消息。</p>
             {hasMore ? <div className="load-older"><Button variant="ghost" size="sm" loading={loadingOlder} onClick={onLoadOlder}>加载更早历史</Button></div> : null}
             {!hasConversation ? (

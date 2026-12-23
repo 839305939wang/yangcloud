@@ -1,10 +1,12 @@
 # Sessions 参考
 
-> 基线 v4.13.0，v4.17.0 增补可逆归档 §5.8，当前产品增补 **v4.67.0** · 2026-12-21 · 本页覆盖 Session 的创建、查询、更新、取消、归档、删除、状态机、预算与用量字段，以及控制台终端与 turn 的互斥关系。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [事件与流式](./api-events-and-streaming.md) · [会话可靠性](../guide/session-reliability.md) · [Agent 参考](./api-agents.md)。
+> 基线 v4.13.0，v4.17.0 增补可逆归档 §5.8，当前产品增补 **v4.68.0** · 2026-12-23 · 本页覆盖 Session 的创建、查询、更新、取消、归档、删除、状态机、预算与用量字段，以及控制台终端与 turn 的互斥关系。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [事件与流式](./api-events-and-streaming.md) · [会话可靠性](../guide/session-reliability.md) · [Agent 参考](./api-agents.md)。
 
 Session 是对话与执行的历史容器：它绑定一枚冻结的 Agent 快照、一个 Environment、可选的记忆库和预算。用户消息不是直接打到 Session 上的孤立接口，而是以事件写入（`POST /sessions/:id/events`），由后台 Runner 在每会话 Docker 沙箱中执行成 turn。本页只描述 Session 资源本身；事件的输入、历史分页、SSE 与运行时错误细节见 [事件与流式](./api-events-and-streaming.md)。实现见 `server/src/routes/cloud/sessions.ts`、`server/src/services/session-service.ts`、`server/src/serialize.ts` 与 `server/src/runner.ts`。
 
-**v4.67.0 会话可选追加原生联网工具（当前）**：公开 Session 新增布尔 `web_tools_enabled`（默认 `false`），持久于同表附加列；既有 `POST /api/v1/cloud/sessions/:id` 接受可选严格布尔；非布尔400 `invalid_web_tools_enabled`，忙碌或非空闲409 `session_busy`，实际改变才推进 `updated_at` 并写单条 `session.updated`，同值幂等，归档／终止／删除沿用既有不可写边界。不改创建接口、Agent 快照、历史事件、预算、用量或旧工具顺序；未来普通回合可追加缺失 `WebSearch`／`WebFetch`，直接／一次性整理及收尾仍不下发工具。详见[会话联网工具 API](./api-session-web-tools.md)。
+**v4.68.0 浏览器本地大字阅读不改变 Session 资源（当前）**：公开 Session 的 Schema、创建／更新／查询、状态、事件、预算、用量、权限与错误均与 v4.67.0 相同；阅读尺寸仅存浏览器本地偏好（`yangcloud.reading-size.v1`），不添 Session 字段、不写模型／账本／数据库。只改变当前浏览器已加载助手回答的视觉呈现，规范回答、复制、纯文本、引用与分享投影保持原样；无跨设备同步或服务端渲染偏好。见[界面参考](./ui-large-reading.md)。
+
+**v4.67.0 会话可选追加原生联网工具（历史）**：公开 Session 新增布尔 `web_tools_enabled`（默认 `false`），持久于同表附加列；既有 `POST /api/v1/cloud/sessions/:id` 接受可选严格布尔；非布尔400 `invalid_web_tools_enabled`，忙碌或非空闲409 `session_busy`，实际改变才推进 `updated_at` 并写单条 `session.updated`，同值幂等，归档／终止／删除沿用既有不可写边界。不改创建接口、Agent 快照、历史事件、预算、用量或旧工具顺序；未来普通回合可追加缺失 `WebSearch`／`WebFetch`，直接／一次性整理及收尾仍不下发工具。详见[会话联网工具 API](./api-session-web-tools.md)。
 
 **v4.66.0 联网资料来源清单不新增 Session 资源（历史）**：只在前端读取既有事件响应内的规范工具调用/回包与规范可读回答，并在当前已加载回答旁展示该用户回合的成功来源。Session 的 Schema、创建/更新/响应、分页事件、SSE 和账本契约全部不变；无新增 API 字段、持久化、模型调用或权限例外，来源计数不是计费依据，不证明答案引用或事实正确。详见[联网来源只读参考](./api-web-source-ledger.md)。
 

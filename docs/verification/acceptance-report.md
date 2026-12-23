@@ -1,7 +1,19 @@
 
-# 验收报告：v4.67.0 每个会话按需启用原生联网工具（v4.66 及更早历史归档）
+# 验收报告：v4.68.0 浏览器本地大字阅读（v4.67 及更早历史归档）
 
-> **当前事实：2026-12-23（Asia/Shanghai）· YangCloud v4.67.0** · [文档中心](../README.md) · [ADR-0091](../decisions/0091-session-web-tools.md) · [会话联网工具架构](../architecture/session-web-tools.md) · [API 参考](../reference/api-session-web-tools.md) · [脱敏桌面 JSON](../evidence/v4.67.0-session-web-tools-desktop-live.json) · [脱敏手机 JSON](../evidence/v4.67.0-session-web-tools-mobile-live.json) · [证据图库](./evidence-gallery.md)。
+
+
+> **当前事实：2026-12-23（Asia/Shanghai）· YangCloud v4.68.0** · [文档中心](../README.md) · [ADR-0092](../decisions/0092-browser-local-large-reading.md) · [字号投影架构](../architecture/large-reading.md) · [界面参考](../reference/ui-large-reading.md) · [脱敏桌面 JSON](../evidence/v4.68.0-large-reading-desktop-live.json) · [脱敏手机 JSON](../evidence/v4.68.0-large-reading-mobile-live.json) · [证据图库](./evidence-gallery.md)。
+
+**交付与边界**：会话工具条增加纯浏览器本地「大字阅读」原生开关，仅放大已加载并已渲染的**助手回答**正文、标题、列表、表格、代码与折叠预览；提问气泡、导航、用量、输入与其余控件保持原样。默认标准，偏好键 `yangcloud.reading-size.v1`，畸形值或不可用存储回退标准，SSR 默认标准，刷新同浏览器保留。不改服务端正文、规范事件、复制／纯文本／选段引用／问答复制、折叠逻辑、预算或账本；不调模型、不写 API、无新路由／表／字段／依赖／镜像。属于阅读呈现辅助，不是整页放大、语义摘要或 WCAG 合规声明；仅在当前浏览器生效，无账号同步或按回答存偏好。
+
+**真实验收**：加固生产加自有隔离 OpenCode Go Flash／Docker 直接回答（一次模型调用、无工具、真实富 Markdown），Chrome159 真实桌面1440×900 鼠标与手机390×844 触控。两个视口独立会话各 **26/26**，合计 **52/52**：默认标准、输入真实问题并发送、收到可读富回答、读取计算样式、点击／触控切换、再测样式与滚动容器、硬刷新保留大字、恢复标准再刷新保留。未发现最终产品缺陷；此前失败只属忽略目录验收脚本的换行转义与空会话取值，没有放宽产品断言。
+
+**实测与费用**：桌面正文 13.1→15.5px、行高 23.187→28.83px，h1／h2／h3 18／16／14.5→24／20.5／17.5px，pre 11.4→13px、table 11.5→13px；手机同样量取。用户气泡恒13.2px；桌面按钮32px、手机44px；外层无横向溢出，手机宽表仍在既有滚动容器。真实调用桌面回答1133字符、记录 `.14 credits`；手机1018字符、`.17 credits`；切换与刷新无业务写入。两视口所有已跑 axe 状态 `violations=[]`，但仍有 `color-contrast` incomplete（桌面3／4／1节点，手机2／2／3节点），**绝不当通过或 WCAG**；模型回答语义未核验。
+
+**自动门槛与证据**：新增 `tests/reading-size.test.ts` **5项通过**，覆盖两档严格解析与回退、localStorage 往返及异常静默、原生按钮状态／名称／可用性、两档 SSR 仅投影属性不同且正文不变、作用域 CSS 约定。最终 `pnpm verify` 退出0（`.research/qa/v468-final-verify.log`）：**493 项自动检查／221 TS/TSX 模块／221 节点／0 本地环／0 层违规／Session 组合61模块／Vite1978**；产物 `index-pnays0g4.js`1,139.09kB（gzip339.01）、`index-B2rM5RWr.css`341.68kB（gzip65.22）、懒加载 `TerminalPanel-B69aAykM.js`344.46kB（gzip88.82）与 `TerminalPanel-6GBZ9nXN.css`5.24kB（gzip1.92），仅既有 chunk 大小警告。归档 **10张PNG＋2份脱敏JSON**（`v4.68.0-large-reading-*`），证据目录共782原始＝605 PNG／52 JPEG／125 JSON，加说明783文件。详见[证据图库](./evidence-gallery.md)与[测试策略](./test-strategy.md)。
+
+> **历史事实：2026-12-23（Asia/Shanghai）· YangCloud v4.67.0（原交付记录）** · [文档中心](../README.md) · [ADR-0091](../decisions/0091-session-web-tools.md) · [会话联网工具架构](../architecture/session-web-tools.md) · [API 参考](../reference/api-session-web-tools.md) · [脱敏桌面 JSON](../evidence/v4.67.0-session-web-tools-desktop-live.json) · [脱敏手机 JSON](../evidence/v4.67.0-session-web-tools-mobile-live.json) · [证据图库](./evidence-gallery.md)。
 
 **交付与边界**：已有会话可用既有 `POST /api/v1/cloud/sessions/:id` 的严格布尔 `web_tools_enabled` 为未来普通回合追加缺失的原生 `WebSearch`／`WebFetch`，不用修改冻结 Agent；旧 Agent 和旧会话保持原工具集，历史开关不追溯。数据库只追加默认关的 `sessions.web_tools_enabled`，非布尔400 `invalid_web_tools_enabled` 原子拒绝，非空闲或活跃回合409 `session_busy`；仅真实状态变化才写入服务端时间、追加既有 `session.updated` 并发原规则 webhook，同值幂等。`direct`／`recap` 仍不下发任何工具；受 Environment 网络与上游能力限制，联网不是语义核验。控制台组合栏新增原生 `aria-pressed` 控件，披露只追加未来回合、冻结 Agent 已含时只读、忙碌／保存禁用、失败内联提示；无新路由、依赖、环境变量或镜像。
 

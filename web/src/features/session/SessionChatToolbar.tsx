@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Eye, EyeOff, ListTree, RotateCcw, Search } from 'lucide-react';
+import { Eye, EyeOff, ListTree, RotateCcw, Search, Type } from 'lucide-react';
 import type { ApiEvent } from '../../types';
 import { activeTurnProgress, liveTurnSummary, type LiveTurnProgress } from './turnMetrics';
 
@@ -20,7 +20,7 @@ function RunningTurnClock({ progress }: { progress: LiveTurnProgress }) {
   return <LiveTurnClock progress={progress} now={now} />;
 }
 
-export default function SessionChatToolbar({ busy, status, hasMore, events, outlineCount = 0, onOpenOutline, findCount = 0, onOpenFind, conversationOnly = false, onToggleConversation }: { busy: boolean; status: string; hasMore: boolean; events: ApiEvent[]; outlineCount?: number; onOpenOutline?: () => void; findCount?: number; onOpenFind?: () => void; conversationOnly?: boolean; onToggleConversation?: () => void }) {
+export default function SessionChatToolbar({ busy, status, hasMore, events, outlineCount = 0, onOpenOutline, findCount = 0, onOpenFind, conversationOnly = false, onToggleConversation, largeReading = false, onToggleLargeReading }: { busy: boolean; status: string; hasMore: boolean; events: ApiEvent[]; outlineCount?: number; onOpenOutline?: () => void; findCount?: number; onOpenFind?: () => void; conversationOnly?: boolean; onToggleConversation?: () => void; largeReading?: boolean; onToggleLargeReading?: () => void }) {
   const progress = busy ? activeTurnProgress(events) : null;
   return <div className="stream-toolbar">
     <div className="stream-toolbar-left">
@@ -31,6 +31,9 @@ export default function SessionChatToolbar({ busy, status, hasMore, events, outl
     </div>
     <div className="stream-toolbar-right">
       {hasMore ? <span className="stream-count">仅显示最近历史 · 可加载更早记录</span> : null}
+      <button type="button" className="outline-open large-reading-toggle" aria-pressed={largeReading} disabled={!onToggleLargeReading} onClick={onToggleLargeReading} aria-label={largeReading ? '大字阅读，已开启；点击恢复标准回答字号' : '大字阅读，未开启；点击放大回答正文'} title={largeReading ? '大字阅读已开启：已放大助手回答的正文、标题、代码与表格。点击恢复标准字号；只影响当前浏览器显示，不改变内容、复制或导出。' : '大字阅读未开启：点击放大助手回答的正文、标题、代码与表格，便于长时间阅读；只影响当前浏览器显示，不改变内容、复制或导出。'}>
+        <Type size={14} aria-hidden="true" /><span>大字阅读</span>
+      </button>
       <button type="button" className="outline-open conversation-only-toggle" aria-pressed={conversationOnly} disabled={!onToggleConversation} onClick={onToggleConversation} aria-label={conversationOnly ? '只看问答，已开启；关闭后恢复执行摘要、沙箱生命周期与正常结束分隔' : '只看问答，未开启；开启后隐藏执行摘要、沙箱生命周期与正常结束分隔'} title={conversationOnly ? '当前只保留提问、回答、实时进度及重要失败／停止提示。点击恢复完整过程。' : '隐藏工具执行摘要、沙箱生命周期与正常结束分隔，只看提问和回答；失败、中断与异常停止仍保留。'}>
         {conversationOnly ? <EyeOff size={14} aria-hidden="true" /> : <Eye size={14} aria-hidden="true" />}<span>只看问答</span>
       </button>

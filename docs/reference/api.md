@@ -2,7 +2,9 @@
 
 > 基线 v4.3.0 · 2026-12-20 · 这是 YangCloud HTTP API 的入口页，帮助你选对入口、完成认证、发出第一批请求，并按领域找到精确参考。相关：[文档中心](../README.md) · [通用约定](./api-conventions.md) · [错误参考](./api-errors.md) · [API 与运行边界](./api-boundaries.md) · [安全模型](./security-model.md)。
 
-> **v4.67.0 会话按需追加联网工具（当前；沿用既有会话更新接口，无新增路由）**：`POST /api/v1/cloud/sessions/:id` 新增可选严格布尔 `web_tools_enabled`，公开 Session 返回同名字段（默认 `false`），只属于本会话未来普通回合，不写回冻结 Agent 或旧回合。非布尔400 `invalid_web_tools_enabled`；非空闲／活跃回合409；同值幂等，实际变化追加既有 `session.updated`。只补缺失 `WebSearch`／`WebFetch`、不重排旧工具，`direct`／`recap` 仍无工具；字段、错误与边界见[会话联网工具参考](./api-session-web-tools.md)。
+> **v4.68.0 浏览器本地大字阅读（当前；纯前端表现偏好，无 API 契约、路由或字段变化）**：开关只在当前浏览器本地保存阅读尺寸偏好，仅放大助手已加载回答的呈现字号、标题、列表、代码、表格与折叠预览；不提交事件或配置、不触发模型调用、不改写规范内容、复制／导出、账本或任何 HTTP 请求／响应、错误信封、鉴权或持久事件。偏好存储失败静默回退标准；不是服务端会话设置、账号同步、摘要或 WCAG 合规。实现与界面说明见[界面参考](./ui-large-reading.md)与[ADR-0092](../decisions/0092-browser-local-large-reading.md)。
+>
+> **v4.67.0 会话按需追加联网工具（历史；沿用既有会话更新接口，无新增路由）**：`POST /api/v1/cloud/sessions/:id` 新增可选严格布尔 `web_tools_enabled`，公开 Session 返回同名字段（默认 `false`），只属于本会话未来普通回合，不写回冻结 Agent 或旧回合。非布尔400 `invalid_web_tools_enabled`；非空闲／活跃回合409；同值幂等，实际变化追加既有 `session.updated`。只补缺失 `WebSearch`／`WebFetch`、不重排旧工具，`direct`／`recap` 仍无工具；字段、错误与边界见[会话联网工具参考](./api-session-web-tools.md)。
 >
 > **v4.66.0 本轮联网资料来源清单（历史；纯前端只读投影，无新增 HTTP 路由）**：不增加、变更任何 HTTP 请求字段、响应字段、路由或事件类型，仍由既有 `GET /api/v1/cloud/sessions/:id/events` 返回规范 `agent.tool_use`、配对 `agent.tool_result` 与 `agent.message`。浏览器端按用户回合累计成功可解析的 WebSearch/WebFetch 记录，只作为当前回答旁的来源展示，不写库、不替换回答或工具正文、不声称引用核验或事实认证；数据与安全边界见[联网来源只读参考](./api-web-source-ledger.md)与[ADR-0090](../decisions/0090-web-source-ledger.md)。
 >

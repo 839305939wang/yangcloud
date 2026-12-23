@@ -1,9 +1,11 @@
 # YangCloud 文档中心
 
-> **v4.67.0 · 文档基线 2026-12-23**
+> **v4.68.0 · 文档基线 2026-12-23**
 > 所有项目文档从这里进入。本机地址：http://127.0.0.1:4310（默认只绑定回环）；经 tailnet 授权的 HTTPS 入口：https://macmac-mini.tail3ee325.ts.net/ （仅 tailnet，无公网 Funnel，设备需登录 Tailscale，见 [ADR-0026](./decisions/0026-remote-access-tailnet.md)）。另有独立可按需启用的公网 FRP HTTPS 入口：https://47-93-83-205.sslip.io/ （关闭公开注册、Secure Cookie/HSTS；浏览器无需装 frpc/Tailscale；依赖自有云服务器、sslip.io DNS 与 Caddy，见 [公网访问指南](./guide/public-access.md) 和 [ADR-0030](./decisions/0030-frp-public-access.md)）。
 
-**v4.67.0 每个会话按需启用原生联网工具（当前）**：无需修改冻结的 Agent，就能为未来回合补齐 `WebSearch`／`WebFetch`；新增持久 `web_tools_enabled`、严格布尔 API、空闲切换与明确忙碌提示。详见 [ADR-0091](decisions/0091-session-web-tools.md)、[架构](architecture/session-web-tools.md)、[API 参考](reference/api-session-web-tools.md) 与 [验收报告](verification/acceptance-report.md)。
+**v4.68.0 浏览器本地的大字阅读：只放大助手回答，保持原文与控件不变（当前）**：会话工具栏新增原生「大字阅读」开关（`aria-pressed`、随状态变化的读屏名称与说明），只把助手回答的正文、多级标题、代码、表格和折叠预览放大，用户提问、导航、用量卡与输入框保持原样；桌面按钮高32px、手机44px。偏好存当前浏览器 `yangcloud.reading-size.v1`，非法或不可读存储回退标准，刷新保留，不写后端、不调模型、不改规范正文或复制／导出内容。真实 Chrome159 自有隔离 Flash 两视口各 **26/26**（合计52/52），归档 **10 PNG＋2 份脱敏 JSON**；全量自动 **493 项／221 TS/TSX 模块／221 节点／0 环／0 层违规／Vite1978**。axe 各运行态 violations 空，但仍有 `color-contrast` incomplete，**不当通过或 WCAG**。详见 [ADR-0092](decisions/0092-browser-local-large-reading.md)、[字号呈现架构](./architecture/large-reading.md)、[界面参考](./reference/ui-large-reading.md)与[验收报告](./verification/acceptance-report.md)。
+
+**v4.67.0 每个会话按需启用原生联网工具（历史）**：无需修改冻结的 Agent，就能为未来回合补齐 `WebSearch`／`WebFetch`；新增持久 `web_tools_enabled`、严格布尔 API、空闲切换与明确忙碌提示。详见 [ADR-0091](decisions/0091-session-web-tools.md)、[架构](architecture/session-web-tools.md)、[API 参考](reference/api-session-web-tools.md) 与 [验收报告](verification/acceptance-report.md)。
 
 **v4.66.0 本轮联网资料来源清单：只列真实成功查过的来源，不把模型自述当证据（历史）**：每条规范可读助手答复新增只读「本轮联网资料」，仅从当前已加载的规范 `agent.tool_use`、对应非错误可解析 `agent.tool_result` 整轮累计成功的 `WebSearch`／`WebFetch`。纯前端投影（`webSources.ts`、`AnswerWebSources.tsx`），不新增路由、表、依赖、ENV、模型调用或后端缓存；不改原文、答复、账本或 Runtime。搜索摘要与已读原文有明确标签，同 URL 去重且原文优先，成功调用次数与唯一来源数分开，默认展示4卡、最多记录12个唯一来源并诚实披露余量；安全新标签外链带 `noopener noreferrer nofollow`，原生展开按钮有可访问状态，手机为单列。原实现每条 `agent.message` 都清空账本，真实模型在多步工具循环中输出进度回复时会丢掉早先来源；真实验收发现后修为仅 `user.message`／idle／terminated／session.error 边界清空、进度与最终可读答复共享整轮快照，重调度与泄漏/空消息不清空且不挂来源。真实 Chrome159 两视口自有隔离 Flash/Docker QA 重跑 **43/43**（桌面21、手机22；各自成功1次搜索＋2次读取原文，显示「1 次搜索 · 2 次读取原文 · 6 个来源」）；服务端实际进度不一致的重试调用照常计费，桌面记录 `.17 credits`、手机 `.18 credits`。完整 `pnpm verify` 退出0：自动 **478 项／217 TS/TSX 模块／217 节点／0 环／0 层违规／Vite1975**。归档 **8 PNG＋2 份脱敏 JSON**。所有已跑 axe 状态 `violations=[]`，但仍有 `color-contrast` incomplete，**不当通过或 WCAG**。只是来源记录投影，不证明答案正确、逐条引用、原文未来可达或搜索完整，不改变「不语义核验」边界。
 

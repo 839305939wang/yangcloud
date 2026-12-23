@@ -14,6 +14,7 @@ import { useSessionOutline } from './useSessionOutline';
 import { useSessionFind } from './useSessionFind';
 import { useAnswerBookmarks } from './useAnswerBookmarks';
 import { useTranscriptView } from './useTranscriptView';
+import { useReadingSize } from './useReadingSize';
 import { questionReuseConflict, type QuestionReuseConflict } from './questionReuse';
 import { ANSWER_QUOTE_MAX_CHARS, MAX_SESSION_DRAFT_CHARS, appendQuoteToDraft, type AnswerQuoteExcerpt, type AnswerQuoteTarget } from './answerQuote';
 import { useAnswerQuoteSelection } from './useAnswerQuoteSelection';
@@ -112,6 +113,7 @@ export function useSessionController(id: string, starterPrompt: string) {
   const find = useSessionFind(events, scrollRef);
   const bookmarks = useAnswerBookmarks(id, !!session);
   const transcriptView = useTranscriptView();
+  const readingSize = useReadingSize();
   const quoteSelection = useAnswerQuoteSelection(scrollRef, !!session && !session.archived_at && session.status !== 'terminated');
   const cancelComposerFocus = () => {
     if (composerFocusFrameRef.current) { window.cancelAnimationFrame(composerFocusFrameRef.current); composerFocusFrameRef.current = 0; }
@@ -681,5 +683,6 @@ export function useSessionController(id: string, starterPrompt: string) {
     detached, unseenMessages, returnToLatest, outline, find,
     answerBookmarks: bookmarks.saved, answerBookmarkPending: bookmarks.pending, answerBookmarkStatus: bookmarks.status, toggleAnswerBookmark,
     conversationOnly: transcriptView.conversationOnly, toggleConversationOnly: transcriptView.toggleConversationOnly,
+    largeReading: readingSize.largeReading, toggleLargeReading: readingSize.toggleLargeReading,
   };
 }

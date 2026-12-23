@@ -134,6 +134,7 @@ export function initDb(): void {
     CREATE TABLE IF NOT EXISTS deployments (
       id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, name TEXT NOT NULL, agent_id TEXT NOT NULL, prompt TEXT NOT NULL DEFAULT '',
       interval_minutes INTEGER, enabled INTEGER NOT NULL DEFAULT 1, last_run_at TEXT, next_run_at TEXT,
+      schedule_kind TEXT, schedule_time TEXT, schedule_days TEXT, schedule_timezone TEXT,
       created_at TEXT NOT NULL, updated_at TEXT NOT NULL
     );
     CREATE TABLE IF NOT EXISTS deployment_runs (id TEXT PRIMARY KEY, deployment_id TEXT NOT NULL, session_id TEXT, status TEXT NOT NULL, created_at TEXT NOT NULL);
@@ -245,6 +246,11 @@ function migrate(): void {
   ensureColumn('deployments', 'environment_id', 'TEXT');
   ensureColumn('deployments', 'agent_version', 'INTEGER');
   ensureColumn('deployments', 'description', "TEXT NOT NULL DEFAULT ''");
+  // v4.64: explicit manual/interval/daily/weekly schedule. NULL schedule_kind on legacy rows means infer from interval_minutes.
+  ensureColumn('deployments', 'schedule_kind', 'TEXT');
+  ensureColumn('deployments', 'schedule_time', 'TEXT');
+  ensureColumn('deployments', 'schedule_days', 'TEXT');
+  ensureColumn('deployments', 'schedule_timezone', 'TEXT');
   ensureColumn('webhooks', 'secret', 'TEXT');
   ensureColumn('webhooks', 'last_error', 'TEXT');
   ensureColumn('webhooks', 'disabled_reason', 'TEXT');

@@ -1,10 +1,13 @@
 # Sessions 参考
 
-> 基线 v4.13.0，v4.17.0 增补可逆归档 §5.8 · 2026-12-21 · 本页覆盖 Session 的创建、查询、更新、取消、归档、删除、状态机、预算与用量字段，以及控制台终端与 turn 的互斥关系。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [事件与流式](./api-events-and-streaming.md) · [会话可靠性](../guide/session-reliability.md) · [Agent 参考](./api-agents.md)。
+> 基线 v4.13.0，v4.17.0 增补可逆归档 §5.8，当前产品增补 **v4.64.0** · 2026-12-21 · 本页覆盖 Session 的创建、查询、更新、取消、归档、删除、状态机、预算与用量字段，以及控制台终端与 turn 的互斥关系。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [事件与流式](./api-events-and-streaming.md) · [会话可靠性](../guide/session-reliability.md) · [Agent 参考](./api-agents.md)。
 
 Session 是对话与执行的历史容器：它绑定一枚冻结的 Agent 快照、一个 Environment、可选的记忆库和预算。用户消息不是直接打到 Session 上的孤立接口，而是以事件写入（`POST /sessions/:id/events`），由后台 Runner 在每会话 Docker 沙箱中执行成 turn。本页只描述 Session 资源本身；事件的输入、历史分页、SSE 与运行时错误细节见 [事件与流式](./api-events-and-streaming.md)。实现见 `server/src/routes/cloud/sessions.ts`、`server/src/services/session-service.ts`、`server/src/serialize.ts` 与 `server/src/runner.ts`。
 
-**v4.63.0 增量（当前）**：Session 资源的创建／更新与响应结构不变。其事件入口 `POST /api/v1/cloud/sessions/:id/events` 支持请求级可选严格布尔 `answer_only`，仅供该回合的 `recap` 无工具整理，**不是** Session 字段或 `response_mode` 新值，也不会继承到未来回合。Host 校验见[整理恢复 API](./api-answer-only-recovery.md) 与 [事件与流式](./api-events-and-streaming.md)；成功只追加普通规范消息并沿既有账本／状态机，无新路由、响应信封或字段。
+**v4.64.0 调度扩展不影响 Session 资源（当前）**：本页 Session 创建、更新、取消、归档、删除、响应、状态机、预算、用量与终端互斥契约不变。每日／每周等部署计划到期由既有部署运行服务创建**普通新 Session** 并记录运行归属，不新增 Session 字段、调度端点或特殊 session 类型；定时触发仍照普通回合计费／预算。控制台调度规则与 API 见[部署调度参考](./api-deployment-schedules.md)与[调度架构](../architecture/deployment-schedules.md)。
+
+
+**v4.63.0 增量（历史）**：Session 资源的创建／更新与响应结构不变。其事件入口 `POST /api/v1/cloud/sessions/:id/events` 支持请求级可选严格布尔 `answer_only`，仅供该回合的 `recap` 无工具整理，**不是** Session 字段或 `response_mode` 新值，也不会继承到未来回合。Host 校验见[整理恢复 API](./api-answer-only-recovery.md) 与 [事件与流式](./api-events-and-streaming.md)；成功只追加普通规范消息并沿既有账本／状态机，无新路由、响应信封或字段。
 
 **v4.62.0 增量（历史）**：`POST /api/v1/cloud/sessions/:id` 接受可选严格布尔 `pinned`，非布尔 400 `invalid_request_error`／`invalid_pinned`（整次校验先行不部分写入）；公开 Session 增 `pinned_at` ISO 服务端时间或 `null`。只带 `pinned` 的元数据整理不要求空闲，允许忙碌／重调度或未删除归档，不推进 `updated_at`，不改标题、回答、预算、账本或模型；同值幂等无写库／无事件，实际切换才追加带新值的 `session.updated` 并按既有规则入 Webhook outbox。控制台列表同筛选内置顶优先，公开 Cloud 默认排序不变；无新路由／信封，见[会话置顶 API](./api-session-pin.md)与[置顶架构](../architecture/session-pin.md)。
 

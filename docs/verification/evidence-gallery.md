@@ -1,13 +1,83 @@
 # 证据图库
 
-> 2026-12-23 · v4.63.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-23 · v4.64.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **712 件原始证据 = 547 PNG + 52 JPEG + 113 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **712 件原始证据 = 547 PNG + 52 JPEG + 113 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
 
-## v4.63.0 一次性无工具整理恢复：失败后可读地整理已有结果，不重启工具循环（当前）
+## v4.64.0 人可读部署调度：每天／每周本地时区、到期真实运行（当前）
+
+**验收范围**：真实 Chrome159 对加固生产、本轮自建隔离 QA Agent／部署／会话；未动私人或既有业务数据。桌面1440×900 **35/35**、手机390×844 **33/33**，鼠标、键盘、触控与输入均真实事件。桌面走通新建仅手动、非法时间校验、每日暂停、每周多日排序校验、固定间隔、启用、编辑及一个 Asia/Shanghai 下一分钟计划的真实到期执行，自动刷新后该次运行显示刚刚／查看运行，可进入独立新会话；代表 OpenCode Go Flash 直接答复「已收到这条每日提醒。」，input315／output8、记录 0.00 credits（真实成功，分下取整不伪报正费用），无工具事件。手机六次业务写入不触发模型；最后清理仅自己的部署／运行／Agent。本机真实轮询触发与自动刷新是交付事实，不改写成定时 SLA。
+
+**脱敏原始证据**：[桌面 JSON](../evidence/v4.64.0-deployment-schedules-desktop-live.json) · [手机 JSON](../evidence/v4.64.0-deployment-schedules-mobile-live.json)。最终自动 **437项／215 TS/TSX模块／215节点／0环／0层违规／Vite1973**；全量日志与门禁见[验收报告](./acceptance-report.md)。验收修复了真实对比不足、跨工作区 DELETE 隔离与窄屏头部挤压，重跑后 axe 各态 `violations=[]` 但仍有 `color-contrast` incomplete，**不当通过或 WCAG**。
+
+### 桌面1440×900（8张）
+
+- **01 新建默认仅手动**：暖白对话框，调度方式/时区复用共享 Select，只手动开关明确禁用，无夸张自动承诺。
+
+![桌面新建仅手动部署：默认禁用自动调度](../evidence/v4.64.0-deployment-schedules-desktop-01-create-manual-initial.png)
+
+- **02 非法时间 25:99**：红调内联错误说明真实24小时制，草稿保留、不静默修正。
+
+![桌面每日非法时间校验](../evidence/v4.64.0-deployment-schedules-desktop-02-daily-invalid-time.png)
+
+- **03 每天计划已暂停**：规则、显式时区、已暂停状态与仍可立即运行的说明分开呈现。
+
+![桌面每天调度已暂停](../evidence/v4.64.0-deployment-schedules-desktop-03-daily-paused.png)
+
+- **04 每周日校验**：原生星期按钮带选中态，未选时给可读警示，不默认代选用户未指定的日子。
+
+![桌面每周日校验](../evidence/v4.64.0-deployment-schedules-desktop-04-weekly-validation-days.png)
+
+- **05 三种规则并存**：仅手动／间隔／每周卡片的可读标签、启停与下一条真实时间；移动布局调整前的桌面检查已通过。
+
+![桌面三类部署卡片和可读计划](../evidence/v4.64.0-deployment-schedules-desktop-05-list-three-schedules.png)
+
+- **06 每天规则启用**：启用后说明下次运行、保留真实按钮焦点；暖白与墨绿语义一致。
+
+![桌面启用每日调度](../evidence/v4.64.0-deployment-schedules-desktop-06-desktop-daily-enabled.png)
+
+- **07 到期后列表刷新**：真实 tick 触发运行后，该卡显示最近运行刚刚及查看运行，下一次时间搬到次日。
+
+![桌面到期运行后列表显示刚刚和查看运行](../evidence/v4.64.0-deployment-schedules-desktop-07-desktop-after-due-run.png)
+
+- **08 到期运行的会话回复**：从该卡进入新建的普通会话，代表 Flash 直接说「已收到这条每日提醒。」；有真实运行信息，不伪装模型验证了提醒内容。
+
+![桌面进入到期运行的独立会话查看真实回复](../evidence/v4.64.0-deployment-schedules-desktop-08-desktop-scheduled-session-answer.png)
+
+### 手机390×844（7张）
+
+- **01 新建仅手动**：默认明确不会自动运行；表单控件在单列中可读。
+
+![手机新建仅手动部署](../evidence/v4.64.0-deployment-schedules-mobile-01-create-manual-initial.png)
+
+- **02 每日非法时间**：25:99 错误完整换行、保留草稿；手动/自动状态诚实分开。
+
+![手机每日非法时间的内联错误](../evidence/v4.64.0-deployment-schedules-mobile-02-daily-invalid-time.png)
+
+- **03 已暂停卡片**：修复后标题独占一行、操作下一行且具有足够命中域；暂停色和文案一致。
+
+![手机已暂停调度卡片](../evidence/v4.64.0-deployment-schedules-mobile-03-daily-paused.png)
+
+- **04 每周多选**：七个原生日按钮舒适分行，未选警告和时间／时区不溢出。
+
+![手机每周星期按钮和未选校验](../evidence/v4.64.0-deployment-schedules-mobile-04-weekly-validation-days.png)
+
+- **05 多规则列表**：间隔、每周和每日规则都可读，强调色、启停与可展开说明有清晰层级。
+
+![手机多规则部署列表](../evidence/v4.64.0-deployment-schedules-mobile-05-list-three-schedules.png)
+
+- **06 每日规则启用**：自动调度开关处于启用态且只属于这条规则。
+
+![手机启用每日调度](../evidence/v4.64.0-deployment-schedules-mobile-06-mobile-daily-enabled.png)
+
+- **07 再次暂停**：保留记录与可手动运行操作，不把暂停显示成完成或已到期。
+
+![手机每日调度再次暂停](../evidence/v4.64.0-deployment-schedules-mobile-07-mobile-daily-paused-again.png)
+
+## v4.63.0 一次性无工具整理恢复：失败后可读地整理已有结果，不重启工具循环（历史）
 
 **验收范围**：真实 Chrome159 对加固生产服务、本轮自有隔离代表 Flash 的 `direct` 夹具与 QA 会话。夹具的较早指令要求复现／示范原始工具协议，真实模型耗尽畸形答复且规范中没有可读回答；桌面与手机分别实际点击／触控一次恢复卡的 **「整理已有结果」**，发送单条普通 `user.message` ＋ `answer_only:true`。Runtime `recap` 无工具、固定一个逻辑步骤，真实 Flash 各一次成功调用产出可读整理答复：**桌面 0.16 credits／13.7 秒（970 字符）、手机 0.18 credits／11.3 秒（927 字符）**，会话回到 `idle/end_turn`、无新工具事件，不自动发送或重复追踪；手机草稿 `QA v4.63.0 草稿保留：下一步再核对交付清单。 FOCUS-DRAFT-463` 在动作与完成后保持可见可发送。真实验收中发现旧指令要求复现工具协议与泄漏检查冲突导致桌面首次整理连续畸形失败，修正整理模式优先级并重跑后两视口成功。**原始自动化报告如实保留**桌面完成后补充截图作用域的 ReferenceError 与手机一条 credits 字段路径断言错误，不冒充全绿；以规范事件／用量补核。**axe 所有已跑状态 `violations=[]`，仍有 `color-contrast` incomplete，不当通过或 WCAG。**原始脱敏 JSON：[桌面](../evidence/v4.63.0-answer-only-recap-desktop-live.json) · [手机](../evidence/v4.63.0-answer-only-recap-mobile-live.json)。
 

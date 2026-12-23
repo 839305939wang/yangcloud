@@ -1,6 +1,8 @@
-# 控制台 API 参考（最新增补 v4.63.0；详细基线 v4.34）
+# 控制台 API 参考（最新增补 v4.64.0；详细基线 v4.34）
 >
-> **v4.63.0（当前；无新增控制台资源端点或字段）**：恢复卡「整理已有结果」由已登录控制台页面直接复用公开 Cloud `POST /api/v1/cloud/sessions/:id/events`，请求仅一条普通 `user.message` 加严格布尔 `answer_only:true`；控制台没有新增 BFF 路由、字段或鉴权例外。该请求的校验、409 守卫、按回合生效与真实计费见[整理恢复 API](./api-answer-only-recovery.md)；控制台会话读取仍为既有事件、状态、账本与 `_ui` 投影，AXE／多次重试结论不改变 API 契约。
+> **v4.64.0（当前；部署资源增补结构化调度，无新增路由）**：既有分页部署读取、创建、更新、立即运行、显式启用与暂停、删除接口扩展支持可读计划。请求可传严格 `schedule`（仅手动／整数分钟间隔／带 IANA 时区的每日或每周），不可与旧 `interval_minutes` 同传；返回公开部署的 `schedule` 对象，并保留旧间隔字段。调度非法400 `invalid_request_error`／`invalid_schedule`，保留原数据；只有显式启用且到期的自动计划进入宿主运行，触发结果以普通运行与独立 Session 查看。Console BFF 不新增顶层路由、响应信封或调度专用事件；精确字段与限制见[部署调度 API](./api-deployment-schedules.md)、[调度架构](../architecture/deployment-schedules.md)与 [ADR-0088](../decisions/0088-deployment-schedules.md)。
+>
+> **v4.63.0（历史；无新增控制台资源端点或字段）**：恢复卡「整理已有结果」由已登录控制台页面直接复用公开 Cloud `POST /api/v1/cloud/sessions/:id/events`，请求仅一条普通 `user.message` 加严格布尔 `answer_only:true`；控制台没有新增 BFF 路由、字段或鉴权例外。该请求的校验、409 守卫、按回合生效与真实计费见[整理恢复 API](./api-answer-only-recovery.md)；控制台会话读取仍为既有事件、状态、账本与 `_ui` 投影，AXE／多次重试结论不改变 API 契约。
 >
 > **v4.62.0（历史）**：`GET /api/console/sessions` 与分页响应中的每行新增只读 `pinned_at`（服务端时间或 `null`），同标签／搜索／可见性筛选后先按置顶时间降序，再按原 `updated_at DESC, rowid DESC`；未置顶或取消后按原最近更新时间，不复制行、不改 `total`、`page_info` 或其它资源。写操作复用公开 Cloud API 的严格布尔 `pinned`（400 `invalid_pinned` 原子拒绝，纯置顶不改 `updated_at`、真实改变才发 `session.updated`），控制台不新增写路由或排序参数。详见[会话置顶 API](./api-session-pin.md)与[ADR-0086](../decisions/0086-session-pin.md)。
 >

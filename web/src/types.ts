@@ -73,9 +73,10 @@ export type Boot = {
   recent_sessions: Partial<Session>[]; counts: { agents: number; sessions: number; running: number }; generated_at: string;
 };
 
+export type DeploymentSchedule = { type: 'manual' } | { type: 'interval'; interval_minutes: number } | { type: 'daily'; time: string; time_zone: string } | { type: 'weekly'; days: number[]; time: string; time_zone: string };
 export type Deployment = {
   id: string; type: string; name: string; description: string; agent_id: string; agent_name: string;
-  environment_id: string | null; prompt: string; interval_minutes: number | null; enabled: boolean;
+  environment_id: string | null; prompt: string; interval_minutes: number | null; schedule: DeploymentSchedule; enabled: boolean;
   last_run_at: string | null; next_run_at: string | null; created_at: string; updated_at: string;
 };
 export type DeploymentRun = { id: string; deployment_id: string; session_id: string | null; status: string; created_at: string };

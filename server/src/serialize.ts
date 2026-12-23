@@ -7,6 +7,7 @@ import { publicSkillView, type SkillRow } from './services/skill-service.ts';
 import { sandboxIdleTtlMs } from './sandbox.ts';
 import { effectiveResponseMode } from './agent-response-mode.ts';
 import { sessionModelKey, sessionModelSource } from './session-model.ts';
+import { deploymentScheduleFromRow } from './deployment-schedule.ts';
 
 export function sandboxLifecyclePublic(s: any): any {
   const ttl = sandboxIdleTtlMs();
@@ -97,7 +98,7 @@ export function publicMemoryStore(st: any): any {
 
 export function publicDeployment(d: any): any {
   const a = get<any>('SELECT * FROM agents WHERE id = ?', d.agent_id);
-  return { id: d.id, type: 'deployment', name: d.name, description: d.description || '', agent_id: d.agent_id, agent_name: a?.name || '', environment_id: d.environment_id || null, prompt: d.prompt || '', interval_minutes: d.interval_minutes || null, enabled: !!d.enabled, last_run_at: d.last_run_at || null, next_run_at: d.next_run_at || null, created_at: d.created_at, updated_at: d.updated_at };
+  return { id: d.id, type: 'deployment', name: d.name, description: d.description || '', agent_id: d.agent_id, agent_name: a?.name || '', environment_id: d.environment_id || null, prompt: d.prompt || '', interval_minutes: d.interval_minutes || null, schedule: deploymentScheduleFromRow(d), enabled: !!d.enabled, last_run_at: d.last_run_at || null, next_run_at: d.next_run_at || null, created_at: d.created_at, updated_at: d.updated_at };
 }
 
 export function listResponse(data: any[], total: number, offset: number, limit: number): any {

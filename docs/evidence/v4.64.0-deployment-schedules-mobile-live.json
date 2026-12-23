@@ -1,0 +1,502 @@
+{
+  "version": "4.64.0",
+  "feature": "human-friendly scheduled deployments",
+  "date": "2026-12-23",
+  "mode": "mobile",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "testedAgainst": "本机加固生产入口 127.0.0.1:4310；独立自有 QA Agent 与会话／部署，仅操作本轮自建隔离夹具",
+  "fixture": {
+    "agent": "agent_7168d7bf4a80eb8b27ee2e9a",
+    "agentName": "QA v4.64.0｜定时调度执行器",
+    "model": "opencode-go:deepseek-v4.1-flash",
+    "qaTag": "v464-live"
+  },
+  "browserAutomation": "Chrome159 headless 原生 CDP，真实指针／触控／键盘／输入与可见列表截图",
+  "summary": {
+    "automatedChecks": 33,
+    "failed": 0,
+    "total": 33,
+    "consoleRuntimeLogHttpErrors": {
+      "console": [],
+      "runtime": [],
+      "log": [],
+      "http": []
+    },
+    "uncaughtErrors": []
+  },
+  "checks": [
+    {
+      "name": "initial own fixture cards absent",
+      "ok": true
+    },
+    {
+      "name": "manual default: schedule and locked switch",
+      "ok": true
+    },
+    {
+      "name": "manual default explains no auto schedule",
+      "ok": true
+    },
+    {
+      "name": "axe create-manual-initial violations empty",
+      "ok": true
+    },
+    {
+      "name": "daily fields appear with local timezone and enabled default",
+      "ok": true
+    },
+    {
+      "name": "turning auto scheduling off in form updates checked and copy",
+      "ok": true
+    },
+    {
+      "name": "invalid daily time blocked before request",
+      "ok": true
+    },
+    {
+      "name": "daily saved paused via API as strict daily schedule",
+      "ok": true
+    },
+    {
+      "name": "daily paused card honest badges/next",
+      "ok": true
+    },
+    {
+      "name": "axe list-daily-paused violations empty",
+      "ok": true
+    },
+    {
+      "name": "weekly exposes seven real day toggles and starts with none selected",
+      "ok": true
+    },
+    {
+      "name": "NY timezone chosen in real searchable Select",
+      "ok": true
+    },
+    {
+      "name": "weekly without day blocked before request",
+      "ok": true
+    },
+    {
+      "name": "weekly day toggles reflect true pressed and touch heights",
+      "ok": true
+    },
+    {
+      "name": "axe create-weekly-ready violations empty",
+      "ok": true
+    },
+    {
+      "name": "weekly saved sorted days in America/New_York enabled with future next",
+      "ok": true
+    },
+    {
+      "name": "weekly enabled card shows truthful badge and formatted NY next",
+      "ok": true
+    },
+    {
+      "name": "interval exposes numeric input and hides date/day fields",
+      "ok": true
+    },
+    {
+      "name": "empty interval blocked with exact hint",
+      "ok": true
+    },
+    {
+      "name": "interval 90 persisted enabled future next recomputation",
+      "ok": true
+    },
+    {
+      "name": "interval enabled card formatted every 90 minutes without clipping",
+      "ok": true
+    },
+    {
+      "name": "all three created cards visible, accurate paused/enabled and no page overflow",
+      "ok": true
+    },
+    {
+      "name": "axe list-daily-weekly-interval violations empty",
+      "ok": true
+    },
+    {
+      "name": "edit modal loads paused daily schedule and exact saved fields",
+      "ok": true
+    },
+    {
+      "name": "edited target time entered",
+      "ok": true
+    },
+    {
+      "name": "edited daily time persisted still paused with null next and update timestamp",
+      "ok": true
+    },
+    {
+      "name": "edited paused card displays new local time",
+      "ok": true
+    },
+    {
+      "name": "daily auto scheduling enabled via real switch with next timestamp",
+      "ok": true
+    },
+    {
+      "name": "axe list-daily-enabled violations empty",
+      "ok": true
+    },
+    {
+      "name": "mobile far-future schedule re-paused via touch, null next, no trigger",
+      "ok": true
+    },
+    {
+      "name": "final mobile cards remain readable and viewport has no horizontal overflow",
+      "ok": true
+    },
+    {
+      "name": "no browser console/runtime/log or HTTP error responses",
+      "ok": true
+    },
+    {
+      "name": "real UI created exactly daily paused, weekly enabled, interval enabled",
+      "ok": true
+    }
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/api/auth/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/deployments",
+      "query": "page=1&page_size=12"
+    },
+    {
+      "method": "POST",
+      "path": "/api/console/deployments",
+      "body": "{\"name\":\"QA v4.64.0｜每日九点零五发布核对\",\"description\":\"自有隔离 QA：验证每天本地时间的调度与暂停。\",\"agent_id\":\"agent_7168d7bf4a80eb8b27ee2e9a\",\"environment_id\":\"env_general\",\"prompt\":\"这是自有 QA 的每日定时提醒。请只用一句简短中文确认已收到这条每日提醒；不要声称实际执行过核对，也不要调用工具。\",\"schedule\":{\"type\":\"daily\",\"time\":\"09:05\",\"time_zone\":\"Asia/Shanghai\"},\"enabled\":false}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/deployments",
+      "query": "page=1&page_size=12"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/deployments",
+      "query": "page=1&page_size=12"
+    },
+    {
+      "method": "POST",
+      "path": "/api/console/deployments",
+      "body": "{\"name\":\"QA v4.64.0｜每周纽约时间发布检查\",\"description\":\"自有隔离 QA：纽约工作时区的每周一三五。\",\"agent_id\":\"agent_7168d7bf4a80eb8b27ee2e9a\",\"environment_id\":\"env_general\",\"prompt\":\"这是自有 QA 的每周定时提醒。请只用一句简短中文确认已收到这条每周提醒；不要声称实际执行过核对，也不要调用工具。\",\"schedule\":{\"type\":\"weekly\",\"days\":[1,3,5],\"time\":\"07:05\",\"time_zone\":\"America/New_York\"},\"enabled\":true}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/deployments",
+      "query": "page=1&page_size=12"
+    },
+    {
+      "method": "POST",
+      "path": "/api/console/deployments",
+      "body": "{\"name\":\"QA v4.64.0｜每九十分钟轻量巡检\",\"description\":\"\",\"agent_id\":\"agent_7168d7bf4a80eb8b27ee2e9a\",\"environment_id\":\"env_general\",\"prompt\":\"这是自有 QA 的固定间隔提醒。请只用一句简短中文确认已收到这条间隔提醒；不要声称实际执行过核对，也不要调用工具。\",\"schedule\":{\"type\":\"interval\",\"interval_minutes\":90},\"enabled\":true}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/deployments",
+      "query": "page=1&page_size=12"
+    },
+    {
+      "method": "POST",
+      "path": "/api/console/deployments/dep_4e62cd598ac2e8944f0751b5",
+      "body": "{\"name\":\"QA v4.64.0｜每日九点零五发布核对\",\"description\":\"自有隔离 QA：验证每天本地时间的调度与暂停。\",\"agent_id\":\"agent_7168d7bf4a80eb8b27ee2e9a\",\"environment_id\":\"env_general\",\"prompt\":\"这是自有 QA 的每日定时提醒。请只用一句简短中文确认已收到这条每日提醒；不要声称实际执行过核对，也不要调用工具。\",\"schedule\":{\"type\":\"daily\",\"time\":\"15:28\",\"time_zone\":\"Asia/Shanghai\"},\"enabled\":false}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/deployments",
+      "query": "page=1&page_size=12"
+    },
+    {
+      "method": "POST",
+      "path": "/api/console/deployments/dep_4e62cd598ac2e8944f0751b5",
+      "body": "{\"enabled\":true}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/deployments",
+      "query": "page=1&page_size=12"
+    },
+    {
+      "method": "POST",
+      "path": "/api/console/deployments/dep_4e62cd598ac2e8944f0751b5",
+      "body": "{\"enabled\":false}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/deployments",
+      "query": "page=1&page_size=12"
+    }
+  ],
+  "apiMutations": [
+    {
+      "method": "POST",
+      "path": "/api/console/deployments",
+      "body": {
+        "name": "QA v4.64.0｜每日九点零五发布核对",
+        "description": "自有隔离 QA：验证每天本地时间的调度与暂停。",
+        "agent_id": "agent_7168d7bf4a80eb8b27ee2e9a",
+        "environment_id": "env_general",
+        "prompt": "这是自有 QA 的每日定时提醒。请只用一句简短中文确认已收到这条每日提醒；不要声称实际执行过核对，也不要调用工具。",
+        "schedule": {
+          "type": "daily",
+          "time": "09:05",
+          "time_zone": "Asia/Shanghai"
+        },
+        "enabled": false
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/console/deployments",
+      "body": {
+        "name": "QA v4.64.0｜每周纽约时间发布检查",
+        "description": "自有隔离 QA：纽约工作时区的每周一三五。",
+        "agent_id": "agent_7168d7bf4a80eb8b27ee2e9a",
+        "environment_id": "env_general",
+        "prompt": "这是自有 QA 的每周定时提醒。请只用一句简短中文确认已收到这条每周提醒；不要声称实际执行过核对，也不要调用工具。",
+        "schedule": {
+          "type": "weekly",
+          "days": [
+            1,
+            3,
+            5
+          ],
+          "time": "07:05",
+          "time_zone": "America/New_York"
+        },
+        "enabled": true
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/console/deployments",
+      "body": {
+        "name": "QA v4.64.0｜每九十分钟轻量巡检",
+        "description": "",
+        "agent_id": "agent_7168d7bf4a80eb8b27ee2e9a",
+        "environment_id": "env_general",
+        "prompt": "这是自有 QA 的固定间隔提醒。请只用一句简短中文确认已收到这条间隔提醒；不要声称实际执行过核对，也不要调用工具。",
+        "schedule": {
+          "type": "interval",
+          "interval_minutes": 90
+        },
+        "enabled": true
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/console/deployments/dep_4e62cd598ac2e8944f0751b5",
+      "body": {
+        "name": "QA v4.64.0｜每日九点零五发布核对",
+        "description": "自有隔离 QA：验证每天本地时间的调度与暂停。",
+        "agent_id": "agent_7168d7bf4a80eb8b27ee2e9a",
+        "environment_id": "env_general",
+        "prompt": "这是自有 QA 的每日定时提醒。请只用一句简短中文确认已收到这条每日提醒；不要声称实际执行过核对，也不要调用工具。",
+        "schedule": {
+          "type": "daily",
+          "time": "15:28",
+          "time_zone": "Asia/Shanghai"
+        },
+        "enabled": false
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/console/deployments/dep_4e62cd598ac2e8944f0751b5",
+      "body": {
+        "enabled": true
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/console/deployments/dep_4e62cd598ac2e8944f0751b5",
+      "body": {
+        "enabled": false
+      }
+    }
+  ],
+  "axe": {
+    "create-manual-initial": {
+      "violations": 0,
+      "passes": 32,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 2
+        }
+      ],
+      "incompleteNodes": 2
+    },
+    "list-daily-paused": {
+      "violations": 0,
+      "passes": 32,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 1
+        }
+      ],
+      "incompleteNodes": 1
+    },
+    "create-weekly-ready": {
+      "violations": 0,
+      "passes": 33,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 2
+        }
+      ],
+      "incompleteNodes": 2
+    },
+    "list-daily-weekly-interval": {
+      "violations": 0,
+      "passes": 32,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 1
+        }
+      ],
+      "incompleteNodes": 1
+    },
+    "list-daily-enabled": {
+      "violations": 0,
+      "passes": 32,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 2
+        }
+      ],
+      "incompleteNodes": 2
+    }
+  },
+  "axePolicy": "axe violations are asserted empty only; color-contrast incomplete nodes are disclosed and never counted as pass or WCAG certification.",
+  "isolation": {
+    "ownAgentPresent": true,
+    "ownAgentModel": "DeepSeek V4.1 Flash 1214"
+  },
+  "cleanup": {
+    "startedAt": "2026-12-23T04:28:43.759Z",
+    "deletedDeployments": [
+      {
+        "id": "dep_430ec3ee99ca196598ca92e4",
+        "status": 200,
+        "deleted": true
+      },
+      {
+        "id": "dep_c6214eaa03b4e225bdc826c8",
+        "status": 200,
+        "deleted": true
+      },
+      {
+        "id": "dep_4e62cd598ac2e8944f0751b5",
+        "status": 200,
+        "deleted": true
+      }
+    ],
+    "deletedSessions": [],
+    "errors": [],
+    "remainingOwn": 0,
+    "remainingOwnRuns": 0,
+    "finishedAt": "2026-12-23T04:28:43.764Z"
+  },
+  "limitations": "单机自托管；宿主 SQLite 调度循环非多节点租约或 exactly-once，停机期间错过不补跑；软预算仍可在调用后超过一格，回答未语义核验。axe color-contrast incomplete 保留，不当通过或 WCAG。",
+  "uiEvidence": {
+    "initialOverflow": 0,
+    "manualDefault": {
+      "schedule": "仅手动运行",
+      "agent": "QA v4.64.0｜定时调度执行器",
+      "env": "通用开发环境",
+      "tz": null,
+      "name": "",
+      "desc": "",
+      "prompt": "",
+      "time": null,
+      "interval": null,
+      "switch": {
+        "checked": "true",
+        "disabled": true
+      },
+      "days": [],
+      "buttons": [
+        "QA v4.64.0｜定时调度执行器",
+        "通用开发环境",
+        "仅手动运行",
+        "取消",
+        "创建部署"
+      ],
+      "alert": null,
+      "text": "新建部署\n\n每次触发都会用这里的提示词创建一个新的会话；不会复用上一次的上下文。\n\n部署名称\n*\n说明\n执行智能体\n*\nQA v4.64.0｜定时调度执行器\n环境\n*\n通用开发环境\n任务提示词\n*\n每次触发时作为用户消息发送给智能体。请写成自包含的指令。\n调度方式\n*\n仅手动运行\n只在你点击「立即运行」时执行。\n自动调度状态\n仅手动运行仅手动时不需要计划开关，仍可立即运行。\n取消\n创建部署"
+    },
+    "dailyForm": "每天定时",
+    "weeklyForm": {
+      "schedule": "每周定时",
+      "days": [
+        {
+          "t": "周一",
+          "pressed": "false",
+          "h": 44
+        },
+        {
+          "t": "周二",
+          "pressed": "false",
+          "h": 44
+        },
+        {
+          "t": "周三",
+          "pressed": "false",
+          "h": 44
+        },
+        {
+          "t": "周四",
+          "pressed": "false",
+          "h": 44
+        },
+        {
+          "t": "周五",
+          "pressed": "false",
+          "h": 44
+        },
+        {
+          "t": "周六",
+          "pressed": "false",
+          "h": 44
+        },
+        {
+          "t": "周日",
+          "pressed": "false",
+          "h": 44
+        }
+      ]
+    },
+    "mobileFinal": 0,
+    "mobileFarFuture": {
+      "pills": [
+        "已暂停",
+        "每天 15:28"
+      ],
+      "next": {
+        "text": "已暂停",
+        "title": "已暂停",
+        "clipped": false,
+        "w": 153
+      }
+    }
+  }
+}

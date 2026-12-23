@@ -1,0 +1,646 @@
+{
+  "version": "4.66.0",
+  "feature": "full-turn web source ledger beside readable answers",
+  "archivedAt": "2026-12-23T06:41:37.427Z",
+  "mode": "mobile",
+  "viewport": [
+    390,
+    844
+  ],
+  "health": {
+    "name": "yangcloud",
+    "version": "4.66.0",
+    "status": "ok"
+  },
+  "testedAgainst": "own hardened production server 127.0.0.1:4310; real headless Chrome 159 with CDP pointer or touch input; OpenCode Go DeepSeek V4.1 Flash via configured credential (not repeated here)",
+  "fixture": {
+    "agent": "agent_eb88b9c39bb68f922e3f3d93",
+    "agentName": "QA v4.66.0｜来源清单核对助手",
+    "model": "opencode-go:deepseek-v4.1-flash",
+    "qcTag": "v466-live"
+  },
+  "prompt": "请联网核对 example.com 这个域名的公开说明：先用 WebSearch 搜索示例域名，再用 WebFetch 打开 example.com 原文核对，并读取 IANA 说明页 https://www.iana.org/help/example-domains 对照。请区分搜索摘要与实际读到的原文，简短给出结论和真实来源链接；没有核对到的信息如实说明。",
+  "draftChars": 181,
+  "qaFixtureOnly": true,
+  "qaSessionsRemoved": true,
+  "cleanup": {
+    "status": 200,
+    "deleted": true,
+    "id": "sess_caf6b908528204de3e0ecdb7"
+  },
+  "session": {
+    "id": "sess_caf6b908528204de3e0ecdb7",
+    "title": "QA v4.66.0｜联网来源清单 mobile",
+    "status": "idle",
+    "model": "opencode-go:deepseek-v4.1-flash"
+  },
+  "outcome": {
+    "elapsedMs": 19546,
+    "statuses": [
+      "running",
+      "idle"
+    ],
+    "eventTypes": [
+      "user.message",
+      "session.status_running",
+      "span.model_request_start",
+      "agent.thinking",
+      "span.model_request_end",
+      "agent.tool_use",
+      "agent.tool_result",
+      "agent.tool_use",
+      "agent.tool_result",
+      "agent.tool_use",
+      "agent.tool_result",
+      "span.model_request_start",
+      "agent.thinking",
+      "agent.message",
+      "span.model_request_end",
+      "session.usage",
+      "session.status_idle"
+    ]
+  },
+  "rawToolCalls": [
+    {
+      "name": "WebSearch",
+      "input": {
+        "query": "example.com 示例域名 IANA 说明"
+      },
+      "resultPresent": true,
+      "isError": false
+    },
+    {
+      "name": "WebFetch",
+      "input": {
+        "max_chars": 3000,
+        "url": "https://example.com"
+      },
+      "resultPresent": true,
+      "isError": false
+    },
+    {
+      "name": "WebFetch",
+      "input": {
+        "max_chars": 8000,
+        "url": "https://www.iana.org/help/example-domains"
+      },
+      "resultPresent": true,
+      "isError": false
+    }
+  ],
+  "recordedModelUsageCredits": [
+    0.08,
+    0.1
+  ],
+  "expectedIndependentLedger": {
+    "counts": {
+      "search": 1,
+      "fetch": 2
+    },
+    "total": 6,
+    "omitted": 0,
+    "sources": [
+      {
+        "url": "https://www.iana.org/help/example-domains",
+        "domain": "iana.org",
+        "title": "Example Domains",
+        "kind": "original"
+      },
+      {
+        "url": "https://example.com/",
+        "domain": "example.com",
+        "title": "Example Domain",
+        "kind": "original"
+      },
+      {
+        "url": "https://www.iana.org/domains/reserved",
+        "domain": "iana.org",
+        "title": "IANA-managed Reserved Domains",
+        "kind": "search"
+      },
+      {
+        "url": "https://wenku.baidu.com/view/186eb2a94428915f804d2b160b4e767f5acf8091.html",
+        "domain": "wenku.baidu.com",
+        "title": "Example Domain是什么？一文读懂示例域名的含义与用途",
+        "kind": "search"
+      },
+      {
+        "url": "https://wenku.baidu.com/view/2321ec7e51270722192e453610661ed9ad5155dc.html",
+        "domain": "wenku.baidu.com",
+        "title": "Example Domain是什么？解析示例域名的含义与用途_百度文库",
+        "kind": "search"
+      },
+      {
+        "url": "https://www.kongchang.com/articles/example-com-ye-mian-wei-he-gai-ban-iana-guan-fang-you-jian-jie-han-nei-qing",
+        "domain": "kongchang.com",
+        "title": "example.com 页面为何改版？IANA 官方邮件揭晘内情 - 控场AI",
+        "kind": "search"
+      }
+    ],
+    "summary": "1 次搜索 · 2 次读取原文 · 6 个来源"
+  },
+  "answer": {
+    "visibleCharacters": 988,
+    "visibleText": "搜索摘要（仅 DuckDuckGo 返回的标题、链接和摘要）\n\n检索词“example.com 示例域名 IANA 说明”返回了 IANA 的 “Example Domains” 页面（https://www.iana.org/help/example-domains）和 “IANA-managed Reserved Domains” 页面，还返回百度文库的两篇中文介绍，以及一篇关于 example.com 改版的第三方文章。这些摘要只是搜索索引信息；我没有依据第三方文章的标题和摘要核实其内容。\n\n实际打开并读到的原文\n\nhttps://example.com/ （抓取于 2026-12-23T06:37:46Z，标题为 Example Domain）的正文是：\n“This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.”\nhttps://www.iana.org/help/example-domains （标题为 Example Domains，页面标注最后修订于 2026-09-27；抓取于同日 06:37:47Z）的要点如下：\nexample.com、example.org 等域名用于文档示例，无需事先与 IANA 协调即可在文档中作为示例使用；这些域名不可注册或转让。\nIANA 在示例域名主机上提供基础网页服务，用来说明域名用途；但这些服务是尽力提供的（best effort），并非为生产应用设计；IANA 强烈建议不要设计依赖这些域名提供 HTTP 服务的应用。\n延伸阅读包括 RFC 6761（特殊用途域名名称）、RFC 2606（保留的顶级 DNS 名称），以及 IANA-managed Reserved Domains。\n\n结论：两个实际打开的网页内容一致：example.com 是文档示例专用域名，IANA 提供的网页服务并非正式服务，不建议用于测试、监控或生产依赖。IANA 页面没有给出 example.com 所属组织、注册商或改版细节；第三方搜索结果中的这些说法未核对。",
+    "footer": "本轮用时 19.0 秒\n·\n2 次模型调用\n·\n模型费用 0.18 credits",
+    "overflow": false,
+    "recoveryCardShown": false
+  },
+  "sourcePanel": {
+    "groupRole": "group",
+    "groupLabel": "本轮联网资料来源",
+    "counts": "1 次搜索 · 2 次读取原文 · 6 个来源",
+    "defaultVisibleCards": 4,
+    "collapsedCount": "1 次搜索 · 2 次读取原文 · 6 个来源",
+    "note": "本轮联网资料\n1 次搜索 · 2 次读取原文 · 6 个来源\n\n按工具成功记录整理，不代表回答已逐条引用。点击在新标签页打开；搜索摘要不等于已读原文。\n\n已读原文\niana.org\nExample Domains\n已读原文\nexample.com\nExample Domain\n仅搜索摘要\niana.org\nIANA-managed Reserved Domains\n仅搜索摘要\nwenku.baidu.com\nExample Domain是什么？一文读懂示例域名的含义与用途\n仅搜索摘要\nwenku.baidu.com\nExample Domain是什么？解析示例域名的含义与用途_百度文库\n仅搜索摘要\nkongchang.com\nexample.com 页面为何改版？IANA 官方邮件揭晘内情 - 控场AI\n收起来源",
+    "expandedCards": [
+      {
+        "kind": "original",
+        "domain": "iana.org",
+        "title": "Example Domains",
+        "href": "https://www.iana.org/help/example-domains",
+        "ariaLabel": "已读原文：Example Domains，来源 iana.org，在新标签页打开",
+        "target": "_blank",
+        "rel": "noopener noreferrer nofollow",
+        "width": 274,
+        "height": 66,
+        "x": 77,
+        "right": 351
+      },
+      {
+        "kind": "original",
+        "domain": "example.com",
+        "title": "Example Domain",
+        "href": "https://example.com/",
+        "ariaLabel": "已读原文：Example Domain，来源 example.com，在新标签页打开",
+        "target": "_blank",
+        "rel": "noopener noreferrer nofollow",
+        "width": 274,
+        "height": 66,
+        "x": 77,
+        "right": 351
+      },
+      {
+        "kind": "search",
+        "domain": "iana.org",
+        "title": "IANA-managed Reserved Domains",
+        "href": "https://www.iana.org/domains/reserved",
+        "ariaLabel": "仅搜索摘要：IANA-managed Reserved Domains，来源 iana.org，在新标签页打开",
+        "target": "_blank",
+        "rel": "noopener noreferrer nofollow",
+        "width": 274,
+        "height": 66,
+        "x": 77,
+        "right": 351
+      },
+      {
+        "kind": "search",
+        "domain": "wenku.baidu.com",
+        "title": "Example Domain是什么？一文读懂示例域名的含义与用途",
+        "href": "https://wenku.baidu.com/view/186eb2a94428915f804d2b160b4e767f5acf8091.html",
+        "ariaLabel": "仅搜索摘要：Example Domain是什么？一文读懂示例域名的含义与用途，来源 wenku.baidu.com，在新标签页打开",
+        "target": "_blank",
+        "rel": "noopener noreferrer nofollow",
+        "width": 274,
+        "height": 85,
+        "x": 77,
+        "right": 351
+      },
+      {
+        "kind": "search",
+        "domain": "wenku.baidu.com",
+        "title": "Example Domain是什么？解析示例域名的含义与用途_百度文库",
+        "href": "https://wenku.baidu.com/view/2321ec7e51270722192e453610661ed9ad5155dc.html",
+        "ariaLabel": "仅搜索摘要：Example Domain是什么？解析示例域名的含义与用途_百度文库，来源 wenku.baidu.com，在新标签页打开",
+        "target": "_blank",
+        "rel": "noopener noreferrer nofollow",
+        "width": 274,
+        "height": 85,
+        "x": 77,
+        "right": 351
+      },
+      {
+        "kind": "search",
+        "domain": "kongchang.com",
+        "title": "example.com 页面为何改版？IANA 官方邮件揭晘内情 - 控场AI",
+        "href": "https://www.kongchang.com/articles/example-com-ye-mian-wei-he-gai-ban-iana-guan-fang-you-jian-jie-han-nei-qing",
+        "ariaLabel": "仅搜索摘要：example.com 页面为何改版？IANA 官方邮件揭晘内情 - 控场AI，来源 kongchang.com，在新标签页打开",
+        "target": "_blank",
+        "rel": "noopener noreferrer nofollow",
+        "width": 274,
+        "height": 85,
+        "x": 77,
+        "right": 351
+      }
+    ],
+    "toggle": {
+      "text": "收起来源",
+      "expanded": "true",
+      "controls": "_r_h_",
+      "listId": "_r_h_",
+      "h": 44,
+      "w": 274
+    },
+    "sourceBox": {
+      "x": 65,
+      "y": 91.015625,
+      "w": 298,
+      "h": 662.078125,
+      "text": "本轮联网资料\n1 次搜索 · 2 次读取原文 · 6 个来源\n\n按工具成功记录整理，不代表回答已逐条引用。点击在新标签页打开；搜索摘要不等于已读原文。\n\n已读原文\niana.org\nExample Domains\n已读原文\nexample.com\nExample Domain\n仅搜索摘要\niana.org\nIANA-managed Reserved Domains\n仅搜索摘要\nwenku.baidu.com\nExample Domain是什么？一文读懂示例域名的含义与用途\n仅搜索摘要\nwenku.baidu.com\nExample Domain是什么？解析示例域名的含义与用途_百度文库\n仅搜索摘要\nkongchang.com\nexample.com 页面为何改版？IANA 官方邮件揭晘内情 - 控场AI\n收起来源",
+      "disabled": false
+    },
+    "overflow": false
+  },
+  "darwinExtension": "Mouse or touch is real input sent to Chrome; a keyboard-only traversal of the new toggle is covered by the automated React/SSR contract, not replayed here.",
+  "axe": [
+    {
+      "state": "session-initial",
+      "violations": 0,
+      "passes": 39,
+      "incomplete": 1,
+      "incompleteIsNotAPass": true
+    },
+    {
+      "state": "session-final-sources",
+      "violations": 0,
+      "passes": 43,
+      "incomplete": 1,
+      "incompleteIsNotAPass": true
+    }
+  ],
+  "browserRequests": [
+    {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/sess_caf6b908528204de3e0ecdb7/events",
+      "post": "{\"events\":[{\"type\":\"user.message\",\"content\":[{\"type\":\"text\",\"text\":\"请联网核对 example.com 这个域名的公开说明：先用 WebSearch 搜索示例域名，再用 WebFetch 打开 example.com 原文核对，并读取 IANA 说明页 https://www.iana.org/help/example-domains 对照。请区分搜索摘要与实际读到的原文，简短给出结论和真实来源链接；没有核对到的信息如实说明。\"}]}]}"
+    }
+  ],
+  "errors": {
+    "console": [],
+    "runtime": [],
+    "log": [],
+    "http": []
+  },
+  "passed": 22,
+  "total": 22,
+  "checks": [
+    {
+      "name": "own QA Agent is execute mode with all eight tools",
+      "ok": true,
+      "detail": {
+        "version": 1,
+        "tools": [
+          "Bash",
+          "Read",
+          "Write",
+          "Edit",
+          "Glob",
+          "Grep",
+          "WebSearch",
+          "WebFetch"
+        ],
+        "mode": "execute"
+      }
+    },
+    {
+      "name": "created own idle QA session with dedicated Agent",
+      "ok": true,
+      "detail": {
+        "agent": {
+          "id": "agent_eb88b9c39bb68f922e3f3d93",
+          "type": "agent",
+          "version": 1,
+          "name": "QA v4.66.0｜来源清单核对助手",
+          "description": "仅用于 v4.66.0 自有隔离验收：验证规范工具记录驱动的本轮联网资料来源清单。",
+          "model": {
+            "id": "opencode-go:deepseek-v4.1-flash",
+            "effective_context_window": 1000000
+          },
+          "system": "你是 YangCloud v4.66.0 自有隔离 QA 的资料核对助手。需要联网信息时只使用原生 WebSearch 与 WebFetch 工具：先搜索，再尽量打开原始公开网页核对。不要用 Bash、curl 或 Python，不写文件。回答须区分搜索摘要与已读取原文，给真实来源链接；若工具失败或页面缺失，如实说明，不编造结果或日期。简短中文。",
+          "tools": [
+            {
+              "type": "agent_toolset_20260401",
+              "enabled_tools": [
+                "Bash",
+                "Read",
+                "Write",
+                "Edit",
+                "Glob",
+                "Grep",
+                "WebSearch",
+                "WebFetch"
+              ]
+            }
+          ],
+          "skills": [],
+          "mcp_servers": []
+        },
+        "status": "idle"
+      }
+    },
+    {
+      "name": "real browser input accepted exact own QA prompt",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "real browser send started a turn observed running",
+      "ok": true,
+      "detail": [
+        "running",
+        "idle"
+      ]
+    },
+    {
+      "name": "turn reached durable idle",
+      "ok": true,
+      "detail": "idle"
+    },
+    {
+      "name": "Runtime used successful native WebSearch and WebFetch records",
+      "ok": true,
+      "detail": [
+        [
+          "WebSearch",
+          true,
+          false
+        ],
+        [
+          "WebFetch",
+          true,
+          false
+        ],
+        [
+          "WebFetch",
+          true,
+          false
+        ]
+      ]
+    },
+    {
+      "name": "no Bash or filesystem tool was needed",
+      "ok": true,
+      "detail": [
+        "WebSearch",
+        "WebFetch",
+        "WebFetch"
+      ]
+    },
+    {
+      "name": "real model emitted a readable final answer",
+      "ok": true,
+      "detail": {
+        "chars": 1026
+      }
+    },
+    {
+      "name": "canonical lifecycle started and ended idle",
+      "ok": true,
+      "detail": [
+        "agent.message",
+        "span.model_request_end",
+        "session.usage",
+        "session.status_idle"
+      ]
+    },
+    {
+      "name": "browser renders readable final answer, no recovery card or outer overflow",
+      "ok": true,
+      "detail": {
+        "chars": 988,
+        "footer": "本轮用时 19.0 秒\n·\n2 次模型调用\n·\n模型费用 0.18 credits"
+      }
+    },
+    {
+      "name": "source ledger appears as named group with title and actual canonical counts",
+      "ok": true,
+      "detail": {
+        "actual": "1 次搜索 · 2 次读取原文 · 6 个来源",
+        "expected": "1 次搜索 · 2 次读取原文 · 6 个来源"
+      }
+    },
+    {
+      "name": "default list is bounded to four cards with honest origin and snippet labels",
+      "ok": true,
+      "detail": [
+        [
+          "original",
+          "已读原文",
+          "iana.org",
+          "Example Domains"
+        ],
+        [
+          "original",
+          "已读原文",
+          "example.com",
+          "Example Domain"
+        ],
+        [
+          "search",
+          "仅搜索摘要",
+          "iana.org",
+          "IANA-managed Reserved Domains"
+        ],
+        [
+          "search",
+          "仅搜索摘要",
+          "wenku.baidu.com",
+          "Example Domain是什么？一文读懂示例域名的含义与用途"
+        ]
+      ]
+    },
+    {
+      "name": "displayed cards match canonical successful records in originals-first order",
+      "ok": true,
+      "detail": {
+        "actual": [
+          {
+            "href": "https://www.iana.org/help/example-domains",
+            "kind": "original",
+            "title": "Example Domains"
+          },
+          {
+            "href": "https://example.com/",
+            "kind": "original",
+            "title": "Example Domain"
+          },
+          {
+            "href": "https://www.iana.org/domains/reserved",
+            "kind": "search",
+            "title": "IANA-managed Reserved Domains"
+          },
+          {
+            "href": "https://wenku.baidu.com/view/186eb2a94428915f804d2b160b4e767f5acf8091.html",
+            "kind": "search",
+            "title": "Example Domain是什么？一文读懂示例域名的含义与用途"
+          }
+        ],
+        "expected": [
+          {
+            "url": "https://www.iana.org/help/example-domains",
+            "domain": "iana.org",
+            "title": "Example Domains",
+            "kind": "original"
+          },
+          {
+            "url": "https://example.com/",
+            "domain": "example.com",
+            "title": "Example Domain",
+            "kind": "original"
+          },
+          {
+            "url": "https://www.iana.org/domains/reserved",
+            "domain": "iana.org",
+            "title": "IANA-managed Reserved Domains",
+            "kind": "search"
+          },
+          {
+            "url": "https://wenku.baidu.com/view/186eb2a94428915f804d2b160b4e767f5acf8091.html",
+            "domain": "wenku.baidu.com",
+            "title": "Example Domain是什么？一文读懂示例域名的含义与用途",
+            "kind": "search"
+          }
+        ]
+      }
+    },
+    {
+      "name": "every displayed source is an external safe link with accessible description",
+      "ok": true,
+      "detail": [
+        "已读原文：Example Domains，来源 iana.org，在新标签页打开",
+        "已读原文：Example Domain，来源 example.com，在新标签页打开",
+        "仅搜索摘要：IANA-managed Reserved Domains，来源 iana.org，在新标签页打开",
+        "仅搜索摘要：Example Domain是什么？一文读懂示例域名的含义与用途，来源 wenku.baidu.com，在新标签页打开"
+      ]
+    },
+    {
+      "name": "disclosure explicitly separates records from answer citations",
+      "ok": true,
+      "detail": "本轮联网资料\n1 次搜索 · 2 次读取原文 · 6 个来源\n\n按工具成功记录整理，不代表回答已逐条引用。点击在新标签页打开；搜索摘要不等于已读原文。\n\n已读原文\niana.org\nExample Domains\n已读原文\nexample.com\nExample Domain\n仅搜索摘要\niana.org\nIANA-managed Reserved Domains\n仅搜索摘要\nwenku.baidu.com\nExample Domain是什么？一文读懂示例域名的含义与用途\n展开其余 2 条来源"
+    },
+    {
+      "name": "toggle state is honest when more than four unique sources exist",
+      "ok": true,
+      "detail": {
+        "hasMore": true,
+        "toggle": {
+          "text": "展开其余 2 条来源",
+          "expanded": "false",
+          "controls": "_r_h_",
+          "listId": "_r_h_",
+          "h": 44,
+          "w": 274
+        },
+        "total": 6
+      }
+    },
+    {
+      "name": "real browser pointer/touch expands all retained cards and marks aria-expanded",
+      "ok": true,
+      "detail": {
+        "cards": 6,
+        "expected": 6,
+        "toggle": {
+          "text": "收起来源",
+          "expanded": "true",
+          "controls": "_r_h_",
+          "listId": "_r_h_",
+          "h": 44,
+          "w": 274
+        }
+      }
+    },
+    {
+      "name": "source panel fits the viewport without horizontal overflow on the final screen",
+      "ok": true,
+      "detail": {
+        "overflow": false,
+        "box": {
+          "x": 65,
+          "w": 298
+        },
+        "cards": [
+          [
+            77,
+            351,
+            274,
+            66
+          ],
+          [
+            77,
+            351,
+            274,
+            66
+          ],
+          [
+            77,
+            351,
+            274,
+            66
+          ],
+          [
+            77,
+            351,
+            274,
+            85
+          ],
+          [
+            77,
+            351,
+            274,
+            85
+          ],
+          [
+            77,
+            351,
+            274,
+            85
+          ]
+        ]
+      }
+    },
+    {
+      "name": "mobile source cards and toggle provide at least 44px touch height",
+      "ok": true,
+      "detail": [
+        66,
+        66,
+        66,
+        85,
+        85,
+        85
+      ]
+    },
+    {
+      "name": "browser sent exactly one ordinary user.message POST",
+      "ok": true,
+      "detail": [
+        "POST /api/v1/cloud/sessions/sess_caf6b908528204de3e0ecdb7/events"
+      ]
+    },
+    {
+      "name": "no browser console/runtime/log/http errors",
+      "ok": true,
+      "detail": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "http": []
+      }
+    },
+    {
+      "name": "recorded model usage is finite nonnegative for completed calls",
+      "ok": true,
+      "detail": [
+        {
+          "credits": 0.08
+        },
+        {
+          "credits": 0.1
+        }
+      ]
+    }
+  ],
+  "productDefectFoundAndFixed": "The first real-model run exposed a product defect: per-message evidence reset dropped earlier web records and showed only search1/fetch1/6 sources instead of the full turn. The ledger now resets only at user/turn boundaries, and every readable progress or final answer snapshots the shared turn records. Only post-fix runs are archived here.",
+  "limits": "Search snippets come from a third-party HTML endpoint and may be incomplete. A listed source or successful fetch does not mean the answer used or verified it. No semantic grading of model prose is claimed. Incomplete axe color-contrast items are retained and are not a pass or WCAG certification."
+}

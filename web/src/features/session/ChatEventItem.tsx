@@ -13,12 +13,14 @@ import type { TurnFileLinks } from './turnFiles';
 import { answerCharacterCount, answerFoldPreview, canFoldAnswer } from './answerFold';
 import AnswerPlainCopyButton from './AnswerPlainCopyButton';
 import QaPairCopyButton from './QaPairCopyButton';
+import AnswerWebSources from './AnswerWebSources';
 import type { QaSharePair } from './qaShare';
+import type { TurnWebSources } from './webSources';
 
 export type AnswerBookmarkControl = { saved: boolean; busy: boolean; disabled: boolean; title: string; onToggle: () => void };
-type Props = { ev: ApiEvent; session: Session; rescheduleActive?: boolean; metrics?: TurnMetrics; turnFiles?: TurnFileLinks; onReuseQuestion?: (question: string) => void; onOpenQuote?: (answerId: string, text: string) => void; sharePair?: QaSharePair; bookmark?: AnswerBookmarkControl };
+type Props = { ev: ApiEvent; session: Session; rescheduleActive?: boolean; metrics?: TurnMetrics; turnFiles?: TurnFileLinks; onReuseQuestion?: (question: string) => void; onOpenQuote?: (answerId: string, text: string) => void; sharePair?: QaSharePair; bookmark?: AnswerBookmarkControl; webSources?: TurnWebSources };
 
-export default function ChatEventItem({ ev, session, rescheduleActive = false, metrics, turnFiles, onReuseQuestion, onOpenQuote, sharePair, bookmark }: Props) {
+export default function ChatEventItem({ ev, session, rescheduleActive = false, metrics, turnFiles, onReuseQuestion, onOpenQuote, sharePair, bookmark, webSources }: Props) {
                   const [collapsed, setCollapsed] = useState(false);
                   if (ev.type === 'user.message') {
                     const { text, images } = userMessageParts(ev.content);
@@ -78,6 +80,7 @@ export default function ChatEventItem({ ev, session, rescheduleActive = false, m
                           ) : (
                             <div id={answerBodyId} className="chat-bubble agent-bubble markdown-body"><MarkdownBody>{text}</MarkdownBody></div>
                           )}
+                          {webSources && webSources.sources.length > 0 ? <AnswerWebSources data={webSources} /> : null}
                           {turnFiles && turnFiles.paths.length > 0 ? (
                             <div className="chat-answer-files" role="group" aria-label="本轮写入的工作区文件">
                               <span className="chat-answer-files-label" title="仅列出本轮成功完成的 Write / Edit；后续步骤或手动修改可能已改动或删除，不包含 Bash 等方式产生的文件。">本轮写入的文件</span>

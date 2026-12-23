@@ -4026,3 +4026,38 @@ body.modal-open { overflow: hidden; }
 .schedule-day:focus-visible { outline: 2px solid #2d6c4e; outline-offset: 2px; }
 @media (max-width: 600px) { .schedule-day { min-height: 44px; padding: 0 16px; font-size: 13px; } .schedule-time-input { max-width: none; min-height: 44px; font-size: 16px; } }
 @media (max-width: 600px) { .deployment-card .deployment-head { flex-wrap: wrap; gap: 10px; } .deployment-card .deployment-title-wrap { flex: 1 1 100%; } .deployment-card .deployment-title-wrap > div { min-width: 0; } .deployment-card .deployment-title h2 { line-height: 1.45; } .deployment-card .deployment-head-actions { width: 100%; justify-content: flex-end; gap: 4px; } .deployment-card .deployment-head-actions .icon-btn { width: 44px; height: 44px; } .deployment-card .deployment-head-actions .btn { min-height: 44px; } }
+/* v4.66.0 · Recorded web-source list under each readable answer */
+.chat-web-sources { margin-top: 10px; max-width: 100%; border: 1px solid #d6e1d5; border-radius: 14px; padding: 12px 13px; background: #f7faf4; }
+.web-sources-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; justify-content: space-between; }
+.web-sources-title { display: inline-flex; align-items: center; gap: 6px; color: #1e4231; font-size: 12.5px; font-weight: 700; line-height: 1.4; }
+.web-sources-counts { color: #425c4c; font-size: 11px; line-height: 1.45; font-variant-numeric: tabular-nums; }
+.web-sources-note { margin: 5px 0 9px; color: #4c6053; font-size: 11px; line-height: 1.55; overflow-wrap: anywhere; }
+.web-sources-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.web-source { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-width: 0; padding: 9px 28px 10px 10px; border: 1px solid #d5e0d5; border-radius: 10px; background: #fff; color: #1a2c21; text-decoration: none; transition: background .15s, border-color .15s; }
+.web-source:hover { border-color: #7da68c; background: #fbfdf9; text-decoration: none; }
+.web-source:focus-visible { outline: 2px solid #2d6c4e; outline-offset: 2px; }
+.web-source-top { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; min-width: 0; max-width: 100%; }
+.web-source-kind { display: inline-flex; align-items: center; gap: 3px; flex: none; padding: 2px 6px; border: 1px solid; border-radius: 999px; font-size: 9.5px; font-weight: 700; line-height: 1.35; letter-spacing: .01em; }
+.web-source.is-original .web-source-kind { color: #1f5035; background: #e7f3e9; border-color: #c4deca; }
+.web-source.is-search .web-source-kind { color: #714512; background: #fff4e1; border-color: #ead0a8; }
+.web-source-domain { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #526558; font-size: 10.5px; line-height: 1.4; }
+.web-source-title { color: #18271e; font-size: 12px; font-weight: 620; line-height: 1.45; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.web-source-open { position: absolute; right: 8px; top: 9px; color: #446c55; }
+.web-sources-toggle { margin-top: 9px; min-height: 32px; padding: 4px 10px; border: 1px solid #b9d0c0; border-radius: 8px; background: #fff; color: #205038; font: inherit; font-size: 11.5px; font-weight: 650; cursor: pointer; }
+.web-sources-toggle:hover { background: #edf5ef; border-color: #8bb29a; }
+.web-sources-toggle:focus-visible { outline: 2px solid #2d6c4e; outline-offset: 2px; }
+.web-sources-truncated { margin: 6px 0 0; color: #526558; font-size: 10.5px; line-height: 1.5; }
+@media (max-width: 600px) {
+  .chat-web-sources { padding: 11px; border-radius: 12px; }
+  .web-sources-title { font-size: 13px; }
+  .web-sources-counts { font-size: 11.5px; }
+  .web-sources-note { font-size: 11.5px; margin-bottom: 9px; }
+  .web-sources-list { grid-template-columns: minmax(0, 1fr); }
+  .web-source { min-height: 58px; padding: 10px 30px 11px 11px; }
+  .web-source-kind { font-size: 10px; }
+  .web-source-domain { font-size: 11px; }
+  .web-source-title { font-size: 13px; }
+  .web-sources-toggle { min-height: 44px; width: 100%; font-size: 12.5px; padding: 6px 12px; }
+  .web-sources-truncated { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) { .web-source { transition: none; } }

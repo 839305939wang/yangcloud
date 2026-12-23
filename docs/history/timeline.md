@@ -1,12 +1,19 @@
 # 开发时间线与版本演进
 
-> 2026-12-23 · v4.65.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-23 · v4.66.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
 **一晚从 0 到 v2.2.0 不等于所有都一次写对。** 下表/叙述记录真实提交次序、每版目标、发现的问题与取舍；被修正的旧数字留在对应历史档案，不重写旧截图。下面的提交可由 `git log --oneline --decorate --stat` 核对；工作树提交是权威，文档中快照数值不代替 git。
 
-## v4.65.0 原生联网工具：从环境能联网到模型有第一方检索与原文核对（当前）
+## v4.66.0 本轮联网资料来源清单：按真实成功回包投影，而非相信答复自述（当前）
+
+- **真实使用洞察**：v4.65.0 后原生工具可用，但真实问答表明模型可能在自然语言里错述自己搜索次数、抓取次数或读过的来源；仅看答复链接或措辞不可靠，用户需要就地看到实际工具产物。
+- **交付**：纯前端 `webSources.ts` 与 `AnswerWebSources.tsx` 只读已加载规范事件；配对 `WebSearch`／`WebFetch` 的成功非错误且可解析回包。整轮共享累计、原文读取优先且同 URL 去重；成功逻辑调用计数独立于唯一来源，默认4卡、最多记录12并披露余量，明确「已读原文」／「仅搜索摘要」、安全新标签外链与可展开详情。无后端路由、表、依赖、ENV、模型调用、缓存或历史改写。
+- **真实缺陷与修正**：首轮 Chrome159 多步工具执行产生中间可读进度 `agent.message`；每答复清空导致最终丢较早来源。修为只有 `user.message`／idle／terminated／error 边界清空，进度与最终答复共享整轮快照；robustness 测试覆盖泄漏/空消息与重调度不丢、新用户/终态不继承。重跑桌面21/21、手机22/22合计43/43，与独立回包解析核对展示1次搜索、2次读取原文、6个来源；axe violations空但 contrast incomplete 不当通过或 WCAG。
+- **门槛与资料**：新增 `tests/web-sources.test.ts` 33项；最终自动 **478项／217 TS/TSX模块／217节点／0环／0层违规／Vite1975**。归档8 PNG＋2脱敏JSON，临时自有QA会话已删除、Agent已归档。见 [ADR-0090](../decisions/0090-web-source-ledger.md)、[架构](../architecture/web-source-ledger.md)与[展示参考](../reference/api-web-source-ledger.md)。
+
+## v4.65.0 原生联网工具：从环境能联网到模型有第一方检索与原文核对（历史）
 
 - **真实使用洞察**：多段真实长会话耗尽步骤却没回到问题本身；用户追问「不会联网吗／为什么没核实」时，环境允许联网，但模型没有具名检索／原文工具，只反复用 Bash、curl 或脚本探测。不是简单再加大步骤上限能解决的发现与核对鸿沟。私有会话仅作内部分析，不入公开证据。
 - **交付**：`WebSearch` 以无密钥公开 DuckDuckGo HTML 为尽力摘要来源；`WebFetch` 只读无凭据公网 HTTP(S)，全解析地址校验与钉扎、重定向逐跳复验、15秒／2 MiB／文本类型限制、可读投影与诚实错误；不执行页面脚本。宿主注册并随新 Agent 默认八项，旧 Agent 冻结的六项不改；Runtime 内共同只读安装，Agent 编辑器原生开关、执行摘要「联网查阅」、会话投影共享工具集合，沿用 `agent.tool_use`／`tool_result`。不添加路由、表、依赖、环境变量、新模型或 Runtime 镜像，仍是共享内核 Docker 单机。

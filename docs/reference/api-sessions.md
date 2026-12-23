@@ -1,10 +1,12 @@
 # Sessions 参考
 
-> 基线 v4.13.0，v4.17.0 增补可逆归档 §5.8，当前产品增补 **v4.65.0** · 2026-12-21 · 本页覆盖 Session 的创建、查询、更新、取消、归档、删除、状态机、预算与用量字段，以及控制台终端与 turn 的互斥关系。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [事件与流式](./api-events-and-streaming.md) · [会话可靠性](../guide/session-reliability.md) · [Agent 参考](./api-agents.md)。
+> 基线 v4.13.0，v4.17.0 增补可逆归档 §5.8，当前产品增补 **v4.66.0** · 2026-12-21 · 本页覆盖 Session 的创建、查询、更新、取消、归档、删除、状态机、预算与用量字段，以及控制台终端与 turn 的互斥关系。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [事件与流式](./api-events-and-streaming.md) · [会话可靠性](../guide/session-reliability.md) · [Agent 参考](./api-agents.md)。
 
 Session 是对话与执行的历史容器：它绑定一枚冻结的 Agent 快照、一个 Environment、可选的记忆库和预算。用户消息不是直接打到 Session 上的孤立接口，而是以事件写入（`POST /sessions/:id/events`），由后台 Runner 在每会话 Docker 沙箱中执行成 turn。本页只描述 Session 资源本身；事件的输入、历史分页、SSE 与运行时错误细节见 [事件与流式](./api-events-and-streaming.md)。实现见 `server/src/routes/cloud/sessions.ts`、`server/src/services/session-service.ts`、`server/src/serialize.ts` 与 `server/src/runner.ts`。
 
-**v4.65.0 原生联网工具不新增 Session 资源（当前）**：本页 Session 创建、更新、取消、归档、删除、响应、状态机、预算、用量、模型覆盖与终端互斥契约不变。新 Agent 的冻结工具集可包含 `WebSearch`／`WebFetch`，旧会话和旧 Agent 快照不改写；仍是同一 Session 的普通 turn 工具权限，Runtime 只对执行／咨询开放，`direct`、一次性 `recap` 与自动收尾不开放。公开 Session 无新字段，既有事件与计费沿用[原生工具参考](./api-native-web-tools.md)。
+**v4.66.0 联网资料来源清单不新增 Session 资源（当前）**：只在前端读取既有事件响应内的规范工具调用/回包与规范可读回答，并在当前已加载回答旁展示该用户回合的成功来源。Session 的 Schema、创建/更新/响应、分页事件、SSE 和账本契约全部不变；无新增 API 字段、持久化、模型调用或权限例外，来源计数不是计费依据，不证明答案引用或事实正确。详见[联网来源只读参考](./api-web-source-ledger.md)。
+
+**v4.65.0 原生联网工具不新增 Session 资源（历史）**：本页 Session 创建、更新、取消、归档、删除、响应、状态机、预算、用量、模型覆盖与终端互斥契约不变。新 Agent 的冻结工具集可包含 `WebSearch`／`WebFetch`，旧会话和旧 Agent 快照不改写；仍是同一 Session 的普通 turn 工具权限，Runtime 只对执行／咨询开放，`direct`、一次性 `recap` 与自动收尾不开放。公开 Session 无新字段，既有事件与计费沿用[原生工具参考](./api-native-web-tools.md)。
 
 **v4.64.0 调度扩展不影响 Session 资源（历史）**：本页 Session 创建、更新、取消、归档、删除、响应、状态机、预算、用量与终端互斥契约不变。每日／每周等部署计划到期由既有部署运行服务创建**普通新 Session** 并记录运行归属，不新增 Session 字段、调度端点或特殊 session 类型；定时触发仍照普通回合计费／预算。控制台调度规则与 API 见[部署调度参考](./api-deployment-schedules.md)与[调度架构](../architecture/deployment-schedules.md)。
 

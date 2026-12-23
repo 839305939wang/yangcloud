@@ -1,5 +1,13 @@
 
-# 验收报告：v4.65.0 原生公开网页检索与原文读取（v4.64 及更早历史归档）
+# 验收报告：v4.66.0 本轮联网资料来源清单（v4.65 及更早历史归档）
+
+> **当前事实：2026-12-23（Asia/Shanghai）· YangCloud v4.66.0** · [文档中心](../README.md) · [ADR-0090](../decisions/0090-web-source-ledger.md) · [联网来源清单架构](../architecture/web-source-ledger.md) · [只读展示参考](../reference/api-web-source-ledger.md) · [脱敏桌面 JSON](../evidence/v4.66.0-web-source-ledger-desktop-live.json) · [脱敏手机 JSON](../evidence/v4.66.0-web-source-ledger-mobile-live.json) · [证据图库](./evidence-gallery.md)。
+
+**交付与边界**：每条规范可读助手答复旁新增只读「本轮联网资料」。纯前端 `webSources.ts` 从当前已加载规范事件配对实际成功、非错误且可解析的 `WebSearch`／`WebFetch` 工具回包，按整个用户回合累计；不采信答复自述文字，不新增 HTTP 路由、表、依赖、ENV、模型调用或后端服务，不改历史、答复、预算或 Runtime。同 URL 去重、已读原文优先于仅搜索摘要；成功逻辑调用次数与唯一来源数分开，默认4卡、最多记录12个唯一来源并诚实披露余量。每卡显示域名、经转义有界标题、明确标签和安全 `_blank` 链接（`noopener noreferrer nofollow`），原生展开按钮有 `aria-expanded`／`aria-controls`；窄屏单列且触控目标至少44px。
+
+**真实缺陷与修复**：首次双视口真实 Flash QA 中，中间进度 `agent.message` 也清空账本，导致最终答复丢失早先成功来源（规范5次工具回包但界面只见末段）。修为仅 `user.message`、`session.status_idle`、`session.status_terminated`、`session.error` 清空；同轮进度与最终可读回答各取累计快照，重调度不丢，泄漏/空消息不挂来源也不清空。最终两视口各重新使用独立自有隔离 Agent／会话：桌面 **21/21**、手机 **22/22**，合计 **43/43**；两视口真实 Flash／Docker 各1次搜索＋2次读取原文成功，重试调用独立入账，界面与独立解析的规范回包一致显示「1 次搜索 · 2 次读取原文 · 6 个来源」，展开后完整6卡。桌面记录 `.17 credits`（4次模型调用、约37.4秒），手机 `.18 credits`（2次调用、约19.0秒）。来源不代表已逐条引用或事实正确，模型输出仍语义未核验。
+
+**自动门槛与证据**：`tests/web-sources.test.ts` 33项；最终 `pnpm verify` 退出0（`.research/qa/v466-final-verify.log`）：**478 项自动检查／217 TS/TSX 模块／217 节点／0 环／0 层违规／Vite1975**；产物 `index-BolpexIw.js`1,132.72kB（gzip337.29）、`index-B2v4CuRQ.css`338.24kB（gzip64.72）、懒加载 `TerminalPanel-BvRCjxkh.js`344.46kB（gzip88.82）及5.24kB CSS。归档 **8张PNG＋2份脱敏JSON**（本目录共755原始＝582 PNG／52 JPEG／121 JSON，加说明756）。axe 所有已跑态 `violations=[]`，但每态仍有 `color-contrast` incomplete，**不当通过或 WCAG**。临时 QA 会话已删除、自有临时 Agent 已归档；不使用或公布其他会话与凭据。
 
 > **历史事实：2026-12-23（Asia/Shanghai）· YangCloud v4.65.0** · [文档中心](../README.md) · [ADR-0089](../decisions/0089-native-web-tools.md) · [原生联网工具架构](../architecture/native-web-tools.md) · [工具与安全参考](../reference/api-native-web-tools.md) · [脱敏编辑器桌面 JSON](../evidence/v4.65.0-native-web-tools-editor-desktop-live.json) · [脱敏编辑器手机 JSON](../evidence/v4.65.0-native-web-tools-editor-mobile-live.json) · [脱敏问答桌面 JSON](../evidence/v4.65.0-native-web-tools-session-desktop-live.json) · [脱敏问答手机 JSON](../evidence/v4.65.0-native-web-tools-session-mobile-live.json) · [证据图库](./evidence-gallery.md)。模型现在可直接调用由宿主注册、在每会话 Docker Runtime 内执行的 `WebSearch` 与 `WebFetch`：前者是公开搜索摘要，后者只读取有界的公网原文并标注来源与时间。新 Agent 默认启用八工具，旧 Agent 原有冻结开关不改；沿用规范工具事件和账本，不增路由、表、依赖、ENV 或 Runtime 镜像。仍是单机共享内核 Docker、软预算与未核验输出。真实 Chrome159 加固生产／自有隔离 Flash 夹具完成编辑器与真实模型问答，归档 **12 PNG＋4 脱敏 JSON**；自动 **445 项／215 TS/TSX 模块／215 节点／0 环／0 层违规／Vite1973**。axe 所有已跑状态 violations 空但 `color-contrast` incomplete，**不当通过或 WCAG**。
 

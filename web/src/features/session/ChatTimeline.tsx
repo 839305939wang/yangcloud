@@ -13,6 +13,7 @@ import { findActiveReschedule } from './finalAnswer';
 import { turnMetricsByEvent } from './turnMetrics';
 import { turnFileLinksByAnswer } from './turnFiles';
 import { qaSharePairsByQuestion } from './qaShare';
+import { webSourcesByAnswer } from './webSources';
 import type { AnswerBookmarkLoadState, SavedAnswerBookmark } from './useAnswerBookmarks';
 
 type ChatTimelineProps = {
@@ -35,6 +36,7 @@ export default function ChatTimeline(props: ChatTimelineProps) {
   const turnMetrics = useMemo(() => turnMetricsByEvent(events), [events]);
   const turnFiles = useMemo(() => turnFileLinksByAnswer(events, toolResults), [events, toolResults]);
   const sharePairs = useMemo(() => qaSharePairsByQuestion(events), [events]);
+  const webSources = useMemo(() => webSourcesByAnswer(events, toolResults), [events, toolResults]);
   return (
           <div className="chat-stage">
           <div className="chat-scroll" ref={scrollRef} onScroll={onScroll} tabIndex={0} role="region" aria-label="会话消息" aria-describedby="session-outline-hint">
@@ -54,7 +56,7 @@ export default function ChatTimeline(props: ChatTimelineProps) {
                 {conversationOnly && visibleTimeline.length === 0 && !busy && streamEntries.length === 0 ? <div className="conversation-only-empty" role="status">当前已加载的记录里没有提问或回答。关闭“只看问答”可查看过程记录与状态提示。</div> : null}
                 {visibleTimeline.map(entry => entry.kind === 'activity'
                   ? <ExecutionActivity key={entry.id} group={entry} />
-                  : <ChatEventItem key={entry.event.id} ev={entry.event} session={session} rescheduleActive={entry.event.id === activeReschedule} metrics={turnMetrics.get(entry.event.id)} turnFiles={turnFiles.get(entry.event.id)} onReuseQuestion={onReuseQuestion} onOpenQuote={onOpenQuotePicker} sharePair={sharePairs.get(entry.event.id)} bookmark={onToggleAnswerBookmark ? { saved: !!answerBookmarks?.[entry.event.id], busy: !!answerBookmarkPending?.[entry.event.id], disabled: answerBookmarkStatus !== 'ready' || !!answerBookmarkPending?.[entry.event.id], title: answerBookmarkStatus === 'loading' ? '正在读取这条回答的收藏状态…' : answerBookmarkStatus === 'error' ? '收藏状态暂时无法读取，请刷新页面后重试。' : answerBookmarkPending?.[entry.event.id] ? '正在保存收藏状态…' : answerBookmarks?.[entry.event.id] ? '已收藏。点击取消收藏；会话记录和回答内容不会改变。' : '收藏这条回答，稍后从“收藏回答”中再看；不会改动回答或发送消息。', onToggle: () => onToggleAnswerBookmark(entry.event.id) } : undefined} />)}
+                  : <ChatEventItem key={entry.event.id} ev={entry.event} session={session} rescheduleActive={entry.event.id === activeReschedule} metrics={turnMetrics.get(entry.event.id)} turnFiles={turnFiles.get(entry.event.id)} onReuseQuestion={onReuseQuestion} onOpenQuote={onOpenQuotePicker} sharePair={sharePairs.get(entry.event.id)} webSources={webSources.get(entry.event.id)} bookmark={onToggleAnswerBookmark ? { saved: !!answerBookmarks?.[entry.event.id], busy: !!answerBookmarkPending?.[entry.event.id], disabled: answerBookmarkStatus !== 'ready' || !!answerBookmarkPending?.[entry.event.id], title: answerBookmarkStatus === 'loading' ? '正在读取这条回答的收藏状态…' : answerBookmarkStatus === 'error' ? '收藏状态暂时无法读取，请刷新页面后重试。' : answerBookmarkPending?.[entry.event.id] ? '正在保存收藏状态…' : answerBookmarks?.[entry.event.id] ? '已收藏。点击取消收藏；会话记录和回答内容不会改变。' : '收藏这条回答，稍后从“收藏回答”中再看；不会改动回答或发送消息。', onToggle: () => onToggleAnswerBookmark(entry.event.id) } : undefined} />)}
 
                 {streamEntries.map(([sid, st]) => st.type === 'agent.thinking' ? (
                   <div className="chat-thinking" key={'thinking-' + sid}><span className="thinking-dots"><i /><i /><i /></span> 正在思考…</div>

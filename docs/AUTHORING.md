@@ -18,7 +18,7 @@
 | operations/ | 如何部署、升级、排障？ | 运行拓扑、备份、runbook | 随运维事实更新 |
 | history/ | 怎么走到今天？下一步不做什么？ | 历程、边界路线 | 追加，不改写过去 |
 | diagrams/ | 一图胜千言 | SVG 源、PNG 预览、manifest | 随相关页面更新 |
-| decisions/ | 当时为何这样决定？ | ADR-0001…0060 | 不重写 |
+| decisions/ | 当时为何这样决定？ | ADR-0001…0086 | 不重写 |
 | archive/ | 当时的交付是什么样？ | v1.0/ v2.1 原文 | 只存档 |
 | evidence/ | 原始凭证在哪里？ | 截图、axe、回归 JSON | 只增不改 |
 
@@ -28,7 +28,7 @@
 
 - 当前页第一行是 H1，紧接着用 blockquote 写日期/版本/返回入口；例如本文。
 - 历史归档页在 H1 下保留醒目的 **历史快照** 提示，说明被什么替代、不要当当前手册。
-- 当前说明以 v4.9.0 为准：模型账本累计用于首页 Credits 已用并按用途核对（含独立提示词辅助），会话 usage.total_credits 仍是自己的权威快照；165 项门槛、136 模块与真实 Chrome 证据见 [验收报告](./verification/acceptance-report.md)、[ADR-0033](./decisions/0033-usage-credit-reconciliation.md) 与 [ADR-0032](./decisions/0032-sandbox-recycle-revive.md)。旧的 v4.8.0 空闲 TTL 回收/透明复活、v4.7.0 登录期自启动与 doctor、v4.6.0 可选公网 FRP、v4.5.0 架构透视等仍有效的边界按各链接正文与验收报告历史小节阅读；旧版本门槛数字只是历史，不能当当前事实。
+- 当前说明以最新版本验收报告及其唯一规范页为准，不再在本手册复制门槛与测试数快照；截至 v4.62.0 的历史记录见 [验收报告](./verification/acceptance-report.md)、[ADR-0086 会话置顶](./decisions/0086-session-pin.md)、[会话置顶架构](./architecture/session-pin.md)与[实现决策索引](./decisions/README.md)。本手册只保留跨版本写作与验证约定；旧 v4.9.0 指标仅属旧版历史，不能当当前事实。
 - 正文里凡是提到已有文件，都以 Markdown 链接给出相对路径；图写 alt 文本；代码块标注语言（bash、text、json、ts、sql 等）。
 - 不含绝对本机路径作为唯一位置；可以说明“仓库根的 server/src/…”。
 

@@ -18,6 +18,7 @@ import { questionReuseConflict, type QuestionReuseConflict } from './questionReu
 import { ANSWER_QUOTE_MAX_CHARS, MAX_SESSION_DRAFT_CHARS, appendQuoteToDraft, type AnswerQuoteExcerpt, type AnswerQuoteTarget } from './answerQuote';
 import { useAnswerQuoteSelection } from './useAnswerQuoteSelection';
 import type { AgentResponseMode } from '../agent-editor/responseMode';
+import { sessionPinCopy } from './sessionPin';
 
 export type PendingImage = { localId: string; name: string; previewUrl: string; status: 'uploading' | 'ready' | 'error'; fileId?: string; mimeType?: string; width?: number; height?: number; sizeBytes?: number; error?: string; file?: File };
 
@@ -79,6 +80,9 @@ export function useSessionController(id: string, starterPrompt: string) {
   const setInput = (value: string) => { draft.setText(value); setActionError(''); };
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [archiving, setArchiving] = useState(false);
+  const [pinning, setPinning] = useState(false);
+  const pinningRef = useRef(false);
+  const [pinError, setPinError] = useState('');
   const [restoring, setRestoring] = useState(false);
   const [reclaimOpen, setReclaimOpen] = useState(false);
   const [reclaiming, setReclaiming] = useState(false);
@@ -133,7 +137,7 @@ export function useSessionController(id: string, starterPrompt: string) {
 
   useEffect(() => {
     let alive = true;
-    setLoading(true); setLoadError(''); setSession(null); setEvents([]); setStreams({}); setActionError(''); setStopping(false);
+    setLoading(true); setLoadError(''); setSession(null); setEvents([]); setStreams({}); setActionError(''); setPinError(''); setPinning(false); setStopping(false);
     setReuseConflict(null); setReuseNotice(''); setQuoteTarget(null); quoteSelection.clear();
     setDetached(false); detachedRef.current = false; focusTranscriptRef.current = false; seenBeforeDetachRef.current.clear();
     (async () => {
@@ -209,6 +213,7 @@ export function useSessionController(id: string, starterPrompt: string) {
         if (!s) return s;
         const next = { ...s };
         if (typeof data.title === 'string') next.title = data.title;
+        if (typeof data.pinned_at === 'string' || data.pinned_at === null) next.pinned_at = data.pinned_at;
         if (data.response_mode === 'execute' || data.response_mode === 'consult' || data.response_mode === 'direct') next.response_mode = data.response_mode;
         if (typeof data.model === 'string') {
           next.model = data.model; next.model_source = data.model_source === 'session' ? 'session' : 'agent';
@@ -504,6 +509,20 @@ export function useSessionController(id: string, starterPrompt: string) {
     } catch (e) { toast(errorMessage(e), 'error'); setArchiving(false); }
   };
 
+  const togglePin = async () => {
+    if (pinningRef.current || !session) return;
+    // The feedback describes the action just taken FROM this state.
+    // Deriving it from `updated` would announce the opposite transition's message.
+    const toggleSuccess = sessionPinCopy(session.pinned_at).toggleSuccess;
+    pinningRef.current = true; setPinning(true); setPinError('');
+    try {
+      const updated = await cloudApi<Session>('/sessions/' + id, { method: 'POST', body: { pinned: !session.pinned_at } });
+      setSession(updated);
+      toast(toggleSuccess);
+    } catch (e) { setPinError(errorMessage(e)); void refreshQuiet(); }
+    finally { pinningRef.current = false; setPinning(false); }
+  };
+
   const restoreSession = async () => {
     if (restoring) return;
     setRestoring(true);
@@ -634,6 +653,7 @@ export function useSessionController(id: string, starterPrompt: string) {
     composerRef, reuseConflict, reuseNotice, reuseQuestion, closeReuseQuestion, confirmReuseQuestion,
     quoteTarget, quoteSelection, applySelectedAnswerQuote, openAnswerQuotePicker, closeAnswerQuotePicker, applyAnswerQuote,
     archiveOpen, setArchiveOpen, archiving, restoring, reclaimOpen, setReclaimOpen, reclaiming, renameOpen, setRenameOpen, renameValue, setRenameValue, renaming,
+    togglePin, pinning, pinError,
     exportOpen, openExport, closeExport,
     scrollRef, onScroll, loadOlder, submit, stopTurn, archive, restoreSession, reclaimSandbox, openRename, rename, copyTranscript,
     detached, unseenMessages, returnToLatest, outline, find,

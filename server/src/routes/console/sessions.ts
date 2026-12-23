@@ -29,7 +29,8 @@ export function registerSessionListRoutes(router: express.Router): void {
       } else where.push(metadata);
     }
     const total = get<any>('SELECT COUNT(*) AS n FROM sessions WHERE ' + where.join(' AND '), ...args)?.n || 0;
-    const rows = all<any>('SELECT * FROM sessions WHERE ' + where.join(' AND ') + ' ORDER BY updated_at DESC, rowid DESC LIMIT ? OFFSET ?', ...args, p.limit, p.offset);
+    // Pinned conversations lead every tab and search result; within each group latest activity remains authoritative.
+    const rows = all<any>('SELECT * FROM sessions WHERE ' + where.join(' AND ') + ' ORDER BY (pinned_at IS NULL) ASC, pinned_at DESC, updated_at DESC, rowid DESC LIMIT ? OFFSET ?', ...args, p.limit, p.offset);
     const base = "SELECT COUNT(*) AS n FROM sessions WHERE workspace_id = ? AND deleted_at IS NULL";
     const counts = { all: get<any>(base + ' AND archived_at IS NULL', ws)?.n || 0, active: get<any>(base + " AND archived_at IS NULL AND status IN ('running','rescheduling')", ws)?.n || 0, idle: get<any>(base + " AND archived_at IS NULL AND status = 'idle'", ws)?.n || 0, archived: get<any>(base + ' AND archived_at IS NOT NULL', ws)?.n || 0 };
     // Only sessions whose message text matched get match metadata; title/ID/model matches do not invent snippets.

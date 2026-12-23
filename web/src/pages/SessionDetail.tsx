@@ -60,7 +60,7 @@ function SessionDetailSession({ id, starterPrompt }: { id: string; starterPrompt
 
   return (
     <div className="page session-page">
-      <SessionHeader session={session} connection={c.connection} onCopyTranscript={c.copyTranscript} onOpenExport={c.openExport} onOpenRename={c.openRename} onOpenArchive={() => c.setArchiveOpen(true)} onRestore={() => void c.restoreSession()} restoring={c.restoring} terminalAvailable={terminal.terminalAvailable} terminalHint={terminal.terminalHint} onOpenTerminal={terminal.openTerminal} onOpenModel={() => c.setModelPickerOpen(true)} modelEditable={!busy && !c.sending && !cannotSend && !c.modelSaving} modelHint={modelBlockedReason} />
+      <SessionHeader session={session} connection={c.connection} onCopyTranscript={c.copyTranscript} onOpenExport={c.openExport} onOpenRename={c.openRename} onOpenArchive={() => c.setArchiveOpen(true)} onRestore={() => void c.restoreSession()} restoring={c.restoring} terminalAvailable={terminal.terminalAvailable} terminalHint={terminal.terminalHint} onOpenTerminal={terminal.openTerminal} onOpenModel={() => c.setModelPickerOpen(true)} modelEditable={!busy && !c.sending && !cannotSend && !c.modelSaving} modelHint={modelBlockedReason} onTogglePin={() => void c.togglePin()} pinning={c.pinning} pinError={c.pinError} />
       <div className="session-layout">
         <section className="session-main card">
 

@@ -12,6 +12,7 @@ import { ALLOWED_EVENTS, SSE_DELTA_TYPES, newSessionFromBody, findSession, sessi
 import { hasActiveTerminal } from '../../terminal-service.ts';
 import { getModelInfo } from '../../model-catalog.ts';
 import { sessionModelKey, usableChatModel } from '../../session-model.ts';
+import { normalizeSessionPinned } from '../../session-pin.ts';
 
 export function registerSessionRoutes(router: express.Router): void {
 // ---- Sessions ----
@@ -102,7 +103,10 @@ router.delete('/sessions/:id', (req, res) => {
   res.json({ id: s.id, type: 'session', deleted: true });
 });
 router.post('/sessions/:id', (req, res) => {
-  const s = sessionForWrite(req.params.id); const b = B(req); const patch: any = { updated_at: now() };
+  const b = B(req);
+  const pinOnly = Object.keys(b).length > 0 && Object.keys(b).every(k => k === 'pinned');
+  // Pinning is conversation metadata: archived, busy and terminal-open sessions may be organized without resuming them.
+  const s = pinOnly ? findSession(req.params.id) : sessionForWrite(req.params.id); const patch: any = { updated_at: now() };
   if (hasActiveTerminal(s.id) && b.budget !== undefined) throw err(409, '控制台终端正在使用这个沙箱；终端期间仅允许修改会话标题等元数据，不能修改预算。请先关闭终端。', 'conflict_error', 'terminal_active');
   if (b.response_mode !== undefined) {
     if (b.response_mode !== null && b.response_mode !== 'execute' && b.response_mode !== 'consult' && b.response_mode !== 'direct') throw err(400, 'response_mode 只能是 execute、consult、direct 或 null。', 'invalid_request_error', 'invalid_response_mode');
@@ -125,17 +129,27 @@ router.post('/sessions/:id', (req, res) => {
     } else throw err(400, 'model 必须是模型 ID 或 null。', 'invalid_request_error', 'invalid_model');
   }
   if (b.title !== undefined) { patch.title = String(b.title).slice(0, 200); }
+  if (b.pinned !== undefined) {
+    const pin = normalizeSessionPinned(b.pinned);
+    if (!pin.ok) throw err(400, pin.message, 'invalid_request_error', pin.code);
+    // Idempotent toggles keep the original pin timestamp; unpinning clears it without touching the conversation.
+    if (pin.pinned !== !!s.pinned_at) patch.pinned_at = pin.pinned ? now() : null;
+  }
   if (b.metadata !== undefined) { patch.metadata = JSON.stringify(b.metadata); }
   if (b.budget !== undefined) { if (b.budget === null) patch.budget = null; else if (b.budget && b.budget.type === 'limit' && validBudgetLimit(b.budget.max_credit_cost)) patch.budget = JSON.stringify(b.budget); else throw err(400, 'budget 格式无效，应为 {type:"limit",max_credit_cost:"100.00"} 或 null。'); }
+  if (pinOnly) delete patch.updated_at;
   const keys = Object.keys(patch);
-  run('UPDATE sessions SET ' + keys.map(k => k + ' = ?').join(', ') + ' WHERE id = ?', ...keys.map(k => patch[k]), s.id);
+  if (keys.length) run('UPDATE sessions SET ' + keys.map(k => k + ' = ?').join(', ') + ' WHERE id = ?', ...keys.map(k => patch[k]), s.id);
   const next = get<any>('SELECT * FROM sessions WHERE id = ?', s.id);
   const pub = sessionPublic(next);
   const update: any = { title: next.title };
   if (b.response_mode !== undefined) update.response_mode = pub.response_mode;
   if (b.model !== undefined) { update.model = pub.model; update.model_source = pub.model_source; update.model_name = pub._ui.model_name; update.provider_name = pub._ui.provider_name; }
-  appendEvent(s.id, 'session.updated', update);
-  emitWebhookEvent(currentWorkspaceId(), 'session.updated', s.id);
+  if (b.pinned !== undefined) update.pinned_at = pub.pinned_at;
+  if (keys.length) {
+    appendEvent(s.id, 'session.updated', update);
+    emitWebhookEvent(currentWorkspaceId(), 'session.updated', s.id);
+  }
   res.json(sessionPublic(next));
 });
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
-import { AlertCircle, Archive, ArrowUpRight, MessageSquareText, Plus, RefreshCw, Search } from 'lucide-react';
+import { AlertCircle, Archive, ArrowUpRight, MessageSquareText, Pin, Plus, RefreshCw, Search } from 'lucide-react';
 import { consoleApi } from '../api';
 import type { PageResponse, Session } from '../types';
 import NewSessionModal from './NewSessionModal';
@@ -83,7 +83,10 @@ export default function SessionsPage() {
               <div className="session-row-identity">
                 <AgentGlyph icon={s._ui?.icon || s.agent?.icon} color={s._ui?.color || s.agent?.color} size="md" />
                 <div className="session-row-copy">
-                  <h2 title={s.title || '未命名会话'}>{s.title || '未命名会话'}</h2>
+                  <div className="session-row-heading">
+                    <h2 title={s.title || '未命名会话'}>{s.title || '未命名会话'}</h2>
+                    {s.pinned_at ? <span className="session-row-pin"><Pin size={11} aria-hidden="true" />置顶</span> : null}
+                  </div>
                   <div className="session-row-sub">
                     <span>{s.agent?.name || s._ui?.agent_name || '智能体'}</span>
                     <span className="sub-dot" />

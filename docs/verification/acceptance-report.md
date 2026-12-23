@@ -1,7 +1,9 @@
 
-# 验收报告：v4.61.0 工作区共享收藏备注（v4.60 及更早历史归档）
+# 验收报告：v4.62.0 会话显式置顶（v4.61 及更早历史归档）
 
-> **最新事实：2026-12-23（Asia/Shanghai）· YangCloud v4.61.0** · [文档中心](../README.md) · [ADR-0085](../decisions/0085-bookmark-notes.md) · [备注架构](../architecture/bookmark-notes.md) · [备注 API](../reference/api-bookmark-notes.md) · [脱敏桌面 JSON](../evidence/v4.61.0-bookmark-notes-desktop-live.json) · [脱敏手机 JSON](../evidence/v4.61.0-bookmark-notes-mobile-live.json) · [证据图库](./evidence-gallery.md)。收藏目录卡与独立原文页的空闲收藏可原地写、改、清空工作区共享的纯文本备注，服务端按 LF 归一、去 NUL、trim 后按 Unicode 码点最多500；空白清空并复位 `note_updated_at`，相同值幂等，非法／超长400保留旧值与原文。只改 `answer_bookmarks.note`／时间元数据，不改规范回答、引用、事件、预算或草稿；不调用模型，不新增路由、表、依赖、环境变量或 Runtime 变更。真实 Chrome159 两视口 **62/62**，最终自动 **407 项／210 模块／210 节点／Vite1971**，归档 **14 PNG＋2脱敏 JSON**；axe 两视口 violations 空但部分 `color-contrast` incomplete，**不当通过或 WCAG**。
+> **最新事实：2026-12-23（Asia/Shanghai）· YangCloud v4.62.0** · [文档中心](../README.md) · [ADR-0086](../decisions/0086-session-pin.md) · [置顶架构](../architecture/session-pin.md) · [API 参考](../reference/api-session-pin.md) · [脱敏桌面 JSON](../evidence/v4.62.0-session-pin-desktop-live.json) · [脱敏手机 JSON](../evidence/v4.62.0-session-pin-mobile-live.json) · [证据图库](./evidence-gallery.md)。控制台会话头与列表新增原生「置顶／取消置顶」和绿调可读「已置顶／置顶」标记，只切换工作区共享的 `sessions.pinned_at`，不修改标题、规范回答、事件正文、预算、草稿、恢复点或模型费用。既有 `POST /api/v1/cloud/sessions/:id` 接受严格布尔 `pinned`，非布尔返回400 `invalid_pinned` 且整次不写；纯置顶／取消不推进 `updated_at`，可在忙碌或尚未删除的归档会话整理，重复同值幂等无事件／不写库，真实改变才追加 `session.updated` 并沿用原 Webhook 订阅。控制台列表同筛选内置顶优先、再按原更新时间，`total`／分页与公开默认顺序不变。前端原生 `aria-pressed`／`aria-busy`、单请求守卫、内联 `role=alert`、真实目标提示及列表重取；视觉验收发现并修复“置顶成功却提示已取消置顶”后两视口复测。最终自动 **419 项／212 TS/TSX 模块／212 节点／0 环／0 层违规／Vite1972**；真实 Chrome159 对加固生产与自有隔离 QA 桌面 **25/25**＋手机 **25/25**＝**50/50**，归档 **8 PNG＋2 份脱敏 JSON**；axe 已跑状态 violations空但仍有 `color-contrast` incomplete，**不当通过或 WCAG**。边界：工作区共享后写覆盖，无版本冲突检测／合并、每用户私密排序、分组、拖拽、通知、跨设备离线同步或新模型验证。详见[验收报告正文与测试策略](./test-strategy.md)。
+
+> **历史事实：2026-12-23（Asia/Shanghai）· YangCloud v4.61.0** · [文档中心](../README.md) · [ADR-0085](../decisions/0085-bookmark-notes.md) · [备注架构](../architecture/bookmark-notes.md) · [备注 API](../reference/api-bookmark-notes.md) · [脱敏桌面 JSON](../evidence/v4.61.0-bookmark-notes-desktop-live.json) · [脱敏手机 JSON](../evidence/v4.61.0-bookmark-notes-mobile-live.json) · [证据图库](./evidence-gallery.md)。收藏目录卡与独立原文页的空闲收藏可原地写、改、清空工作区共享的纯文本备注，服务端按 LF 归一、去 NUL、trim 后按 Unicode 码点最多500；空白清空并复位 `note_updated_at`，相同值幂等，非法／超长400保留旧值与原文。只改 `answer_bookmarks.note`／时间元数据，不改规范回答、引用、事件、预算或草稿；不调用模型，不新增路由、表、依赖、环境变量或 Runtime 变更。真实 Chrome159 两视口 **62/62**，最终自动 **407 项／210 模块／210 节点／Vite1971**，归档 **14 PNG＋2脱敏 JSON**；axe 两视口 violations 空但部分 `color-contrast` incomplete，**不当通过或 WCAG**。
 
 > **历史事实：2026-12-23（Asia/Shanghai）· YangCloud v4.60.0** · [文档中心](../README.md) · [ADR-0084](../decisions/0084-answer-bookmarks.md) · [收藏架构](../architecture/answer-bookmarks.md) · [脱敏实测 JSON](../evidence/v4.60.0-answer-bookmarks-live.json) · [证据图库](./evidence-gallery.md)。仅已保存、非空、未泄漏的可读规范助手回答可在回答旁用原生星标收藏，写入当前工作区的持久书签引用；不复制或改写规范正文、不调模型、不产生费用。新增「收藏回答」分页目录与独立全文阅读页，列表只有至多200 Unicode 字符的有损摘要，全文读取未改写的原 Markdown；幂等取消只删书签，不改对话／归档／预算／草稿，来源会话删除后书签与全文隐藏但不恢复历史。真实 Chrome159 自有隔离代表 Flash 桌面 **26/26**＋手机 **24/24**＝**50/50**，修复手机星标与回答动作命中框重叠；最终自动 **403 项／208 TS/TSX 模块／208 节点／0 环／0 层违规／Vite1969**，归档22张唯一 PNG＋1份脱敏 JSON；axe 各态 violations 空但仍有 contrast incomplete，**不当通过或 WCAG**。
 
@@ -41,7 +43,7 @@
 
 > 历史事实（v4.35.0）：2026-12-22（Asia/Shanghai）· YangCloud **v4.35.0** · [文档中心](../README.md) · [ADR-0059](../decisions/0059-bounded-closing-answer.md) · [收尾架构](../architecture/bounded-closing-answer.md) · [证据 JSON](../evidence/v4.35.0-bounded-closing-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.35.0 步数上限前无工具收尾；v4.34.0 TodoWrite 及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.61.0 收藏可写工作区共享备注：留线索，不改原文（当前）
+## 0. v4.61.0 收藏可写工作区共享备注：留线索，不改原文（历史）
 
 **产品问题与取舍。** v4.60.0 已能用持久书签指回规范回答，却没有位置记下「为什么值得回看／下次沿哪条线索追问」。本轮只在书签元数据增加工作区共享的纯文本备注，不改原回答，也不触发模型或把备注混入对话上下文；不给收藏写正文制造第二条历史，不提供每用户私有备注、作者、并发合并、通知或搜索。
 

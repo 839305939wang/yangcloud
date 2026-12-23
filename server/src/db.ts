@@ -82,6 +82,7 @@ export function initDb(): void {
       id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, agent_id TEXT NOT NULL, environment_id TEXT,
       memory_store_id TEXT, title TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'idle',
       model TEXT, archived_at TEXT, metadata TEXT NOT NULL DEFAULT '{}', stop_reason TEXT,
+      pinned_at TEXT,
       total_credits REAL NOT NULL DEFAULT 0, input_tokens INTEGER NOT NULL DEFAULT 0, output_tokens INTEGER NOT NULL DEFAULT 0,
       last_message_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
     );
@@ -236,6 +237,8 @@ function migrate(): void {
   // v4.39: NULL follows the Agent snapshot's response_mode; an explicit value overrides future turns only.
   ensureColumn('sessions', 'response_mode', 'TEXT');
   ensureColumn('sessions', 'model_override', 'TEXT');
+  // v4.62: explicit workspace pin marker, independent of the conversation's updated_at.
+  ensureColumn('sessions', 'pinned_at', 'TEXT');
   ensureColumn('deployments', 'environment_id', 'TEXT');
   ensureColumn('deployments', 'agent_version', 'INTEGER');
   ensureColumn('deployments', 'description', "TEXT NOT NULL DEFAULT ''");

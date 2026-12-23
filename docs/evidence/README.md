@@ -1,10 +1,12 @@
 # 证据目录
 
-本目录保存可复核的视觉与机器证据（**692 个原始文件：531 张 PNG、52 张 JPEG、109 份 JSON**；连同本说明共 693 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
+本目录保存可复核的视觉与机器证据（**702 个原始文件：539 张 PNG、52 张 JPEG、111 份 JSON**；连同本说明共 703 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
 
 - 逐张说明与嵌入： [证据图册](../verification/evidence-gallery.md)。
 
-**v4.61.0 收藏可写工作区共享备注（当前）**：归档 **14 张真实 Chrome159 PNG＋2 份脱敏 JSON**（`v4.61.0-bookmark-notes-desktop-live.json`、`v4.61.0-bookmark-notes-mobile-live.json`）。桌面与手机各7张：空备注／原生编辑与计数／保存多行备注／独立原文页持久展示／501字符客户端拦截与保稿／清空备注与空时间戳／返回目录显示最新备注。仅用本轮自有隔离 QA 收藏与代表 OpenCode Go Flash 的富文本回答，无新模型调用；桌面1440×900 **31/31**＋手机390×844 **31/31**＝**62/62**，真实鼠标／触控／键盘与输入事件，核对自动聚焦、取消不保存、Unicode计数、刷新持久、目录详情一致、超长阻断、幂等时间戳、清空及最终清理；规范事件与控制原文归一化后未变。归档只选最终通过画面，调试过程不入库；axe 两视口所有已跑状态 `violations=[]`，但仍有 `color-contrast` incomplete，**不当通过或 WCAG**。见[验收报告](../verification/acceptance-report.md)、[ADR-0085](../decisions/0085-bookmark-notes.md)与[架构](../architecture/bookmark-notes.md)。
+**v4.62.0 会话显式置顶（当前）**：归档 **8 张真实 Chrome159 PNG＋2 份脱敏 JSON**（`v4.62.0-session-pin-desktop-live.json`、`v4.62.0-session-pin-mobile-live.json`）。桌面与手机各4张：详情未置顶／详情置顶与真实反馈／列表旧会话置顶优先与标记／取消后按原更新时间回序。仅操作本轮自建隔离 QA 会话，真实鼠标／触控与键盘，不调用模型；桌面1440×900 **25/25**＋手机390×844 **25/25**＝**50/50**，核对仅两次置顶切换 POST、提示方向、焦点、aria-pressed、规范事件只增 session.updated、updated_at 与标题保持不变、刷新后持久与最终清理。归档只保留最终通过原始图；axe 所有已跑状态 `violations=[]`，仍有 `color-contrast` incomplete，**不当通过或 WCAG**。见[验收报告](../verification/acceptance-report.md)、[ADR-0086](../decisions/0086-session-pin.md)与[置顶架构](../architecture/session-pin.md)。
+
+**v4.61.0 收藏可写工作区共享备注（历史）**：归档 **14 张真实 Chrome159 PNG＋2 份脱敏 JSON**（`v4.61.0-bookmark-notes-desktop-live.json`、`v4.61.0-bookmark-notes-mobile-live.json`）。桌面与手机各7张：空备注／原生编辑与计数／保存多行备注／独立原文页持久展示／501字符客户端拦截与保稿／清空备注与空时间戳／返回目录显示最新备注。仅用本轮自有隔离 QA 收藏与代表 OpenCode Go Flash 的富文本回答，无新模型调用；桌面1440×900 **31/31**＋手机390×844 **31/31**＝**62/62**，真实鼠标／触控／键盘与输入事件，核对自动聚焦、取消不保存、Unicode计数、刷新持久、目录详情一致、超长阻断、幂等时间戳、清空及最终清理；规范事件与控制原文归一化后未变。归档只选最终通过画面，调试过程不入库；axe 两视口所有已跑状态 `violations=[]`，但仍有 `color-contrast` incomplete，**不当通过或 WCAG**。见[验收报告](../verification/acceptance-report.md)、[ADR-0085](../decisions/0085-bookmark-notes.md)与[架构](../architecture/bookmark-notes.md)。
 
 **v4.60.0 回答可收藏、可回看原回答（历史）**：归档 **22 张真实 Chrome159 PNG＋1 份脱敏 JSON**（`v4.60.0-answer-bookmarks-live.json`）。桌面与手机各11张：初始未收藏／首次已收藏／两个回答已收藏／重载仍收藏／长回答折叠仍收藏／重新展开收藏状态保留／目录两条收藏／独立原文阅读／取消确认／确认取消回目录／全部取消后的诚实空态。真实测试仅用本轮自有隔离 QA 会话及既有两条代表 OpenCode Go Flash 回答（1843字符长答案与3字符短答，无新模型调用或费用）；桌面 **26/26**＋手机 **24/24**＝**50/50**，各自真实鼠标／触控与原生键盘，六个预期网络写入、原文归一化哈希、16条规范事件未改、最终目录为空。发现并修复窄屏星标与回答动作命中框重叠（仅作用域 CSS 与类名，桌面不受影响）；调试截图不入库。axe 七态两视口 `violations=[]`，但部分仍有 `color-contrast` incomplete（桌面11／11／27／1／1／1／1节点，手机5／5／12／0／0／0／0），**不当通过或 WCAG**。见[验收报告](../verification/acceptance-report.md)、[ADR-0084](../decisions/0084-answer-bookmarks.md)与[架构](../architecture/answer-bookmarks.md)。
 

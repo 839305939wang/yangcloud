@@ -1,0 +1,1629 @@
+{
+  "version": "v4.62.0",
+  "feature": "explicit workspace-session pin metadata and console pinned-first ordering",
+  "mode": "mobile",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "health": {
+    "version": "4.62.0",
+    "status": "ok",
+    "ready": "ready",
+    "registration": "closed",
+    "secureCookies": true,
+    "hsts": true
+  },
+  "chrome": "Chrome/159.0.0.0",
+  "startedAt": "2026-12-23T01:44:14.976Z",
+  "finishedAt": "2026-12-23T01:44:23.089Z",
+  "ownQa": {
+    "a": {
+      "id": "sess_f201d10f6693f45e56e1f881",
+      "title": "QA v4.62.0｜置顶较早会话 A",
+      "updated_at": "2026-12-23T01:44:14.987Z"
+    },
+    "b": {
+      "id": "sess_5fd0e9f57f041bfbe4f3f635",
+      "title": "QA v4.62.0｜较新会话 B",
+      "updated_at": "2026-12-23T01:44:15.061Z"
+    },
+    "agent": {
+      "id": "agent_597e22dca1a6f6b90597b8b4",
+      "name": "QA v4.56.0｜长回答折叠验收"
+    }
+  },
+  "pinEvidence": {
+    "pinnedAt": "2026-12-23T01:44:16.719Z",
+    "eventsBefore": 0,
+    "eventsAfter": 1,
+    "lastEvent": {
+      "id": "evt_e6ab4712817b1782422509f9793ca3d8",
+      "type": "session.updated",
+      "title": "QA v4.62.0｜置顶较早会话 A",
+      "pinned_at": "2026-12-23T01:44:16.719Z",
+      "processed_at": "2026-12-23T01:44:16.720Z"
+    }
+  },
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/sess_f201d10f6693f45e56e1f881",
+      "body": "{\"pinned\":true}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/sess_f201d10f6693f45e56e1f881",
+      "body": "{\"pinned\":false}"
+    }
+  ],
+  "feedback": {
+    "afterPin": [
+      "✓ 会话已置顶"
+    ],
+    "afterUnpin": [
+      "✓ 已取消置顶"
+    ]
+  },
+  "states": {
+    "detailUnpinned": {
+      "tag": "BUTTON",
+      "type": "button",
+      "cls": "btn btn-outline btn-sm session-pin-button",
+      "ariaPressed": "false",
+      "ariaLabel": "置顶会话",
+      "ariaBusy": null,
+      "title": "置顶到会话列表前面，不改变聊天记录或最近更新时间。",
+      "disabled": false,
+      "text": "置顶",
+      "box": {
+        "x": 14,
+        "y": 114,
+        "w": 67.89,
+        "h": 44,
+        "top": 114,
+        "right": 81.89,
+        "bottom": 158
+      },
+      "h": 44,
+      "w": 67.890625,
+      "x": 14,
+      "y": 114,
+      "right": 81.890625,
+      "badge": null,
+      "badgeBox": null,
+      "badgeColor": null,
+      "badgeBg": null,
+      "pinFill": "none",
+      "focused": false,
+      "error": null,
+      "heading": "QA v4.62.0｜置顶较早会话 A",
+      "headBox": {
+        "x": 14,
+        "y": 217,
+        "w": 362,
+        "h": 205.38,
+        "top": 217,
+        "right": 376,
+        "bottom": 422.38
+      },
+      "overflow": 0,
+      "viewportH": 844
+    },
+    "detailPinned": {
+      "tag": "BUTTON",
+      "type": "button",
+      "cls": "btn btn-green btn-sm session-pin-button",
+      "ariaPressed": "true",
+      "ariaLabel": "取消置顶会话",
+      "ariaBusy": null,
+      "title": "已置顶。取消后，会话会按最近更新时间回到列表中。",
+      "disabled": false,
+      "text": "取消置顶",
+      "box": {
+        "x": 14,
+        "y": 113,
+        "w": 91.77,
+        "h": 44,
+        "top": 113,
+        "right": 105.77,
+        "bottom": 157
+      },
+      "h": 44,
+      "w": 91.765625,
+      "x": 14,
+      "y": 113,
+      "right": 105.765625,
+      "badge": "已置顶",
+      "badgeBox": {
+        "x": 80,
+        "y": 264.3,
+        "w": 64.5,
+        "h": 22.8,
+        "top": 264.3,
+        "right": 144.5,
+        "bottom": 287.09
+      },
+      "badgeColor": "rgb(36, 83, 58)",
+      "badgeBg": "rgb(231, 241, 232)",
+      "pinFill": "currentColor",
+      "focused": true,
+      "error": null,
+      "heading": "QA v4.62.0｜置顶较早会话 A",
+      "headBox": {
+        "x": 14,
+        "y": 217,
+        "w": 362,
+        "h": 210.36,
+        "top": 217,
+        "right": 376,
+        "bottom": 427.36
+      },
+      "overflow": 0,
+      "viewportH": 844
+    },
+    "detailPinnedAfterReload": {
+      "tag": "BUTTON",
+      "type": "button",
+      "cls": "btn btn-green btn-sm session-pin-button",
+      "ariaPressed": "true",
+      "ariaLabel": "取消置顶会话",
+      "ariaBusy": null,
+      "title": "已置顶。取消后，会话会按最近更新时间回到列表中。",
+      "disabled": false,
+      "text": "取消置顶",
+      "box": {
+        "x": 14,
+        "y": 114,
+        "w": 91.77,
+        "h": 44,
+        "top": 114,
+        "right": 105.77,
+        "bottom": 158
+      },
+      "h": 44,
+      "w": 91.765625,
+      "x": 14,
+      "y": 114,
+      "right": 105.765625,
+      "badge": "已置顶",
+      "badgeBox": {
+        "x": 80,
+        "y": 264.3,
+        "w": 64.5,
+        "h": 22.8,
+        "top": 264.3,
+        "right": 144.5,
+        "bottom": 287.09
+      },
+      "badgeColor": "rgb(36, 83, 58)",
+      "badgeBg": "rgb(231, 241, 232)",
+      "pinFill": "currentColor",
+      "focused": false,
+      "error": null,
+      "heading": "QA v4.62.0｜置顶较早会话 A",
+      "headBox": {
+        "x": 14,
+        "y": 217,
+        "w": 362,
+        "h": 210.36,
+        "top": 217,
+        "right": 376,
+        "bottom": 427.36
+      },
+      "overflow": 0,
+      "viewportH": 844
+    },
+    "listPinned": {
+      "path": "/sessions",
+      "count": 10,
+      "overflow": 0,
+      "rows": [
+        {
+          "href": "/sessions/sess_f201d10f6693f45e56e1f881",
+          "title": "QA v4.62.0｜置顶较早会话 A",
+          "hbox": {
+            "x": 79,
+            "y": 385.95,
+            "w": 176.39,
+            "h": 20.92,
+            "top": 385.95,
+            "right": 255.39,
+            "bottom": 406.88
+          },
+          "pin": "置顶",
+          "pinBox": {
+            "x": 261.39,
+            "y": 387.05,
+            "w": 47,
+            "h": 18.72,
+            "top": 387.05,
+            "right": 308.39,
+            "bottom": 405.77
+          },
+          "pinColor": "rgb(36, 83, 58)",
+          "pinBg": "rgb(231, 241, 232)",
+          "headingBox": {
+            "x": 79,
+            "y": 385.95,
+            "w": 282,
+            "h": 20.92,
+            "top": 385.95,
+            "right": 361,
+            "bottom": 406.88
+          },
+          "box": {
+            "x": 14,
+            "y": 370.95,
+            "w": 362,
+            "h": 121.59,
+            "top": 370.95,
+            "right": 376,
+            "bottom": 492.55
+          },
+          "ariaCurrent": null
+        },
+        {
+          "href": "/sessions/sess_5fd0e9f57f041bfbe4f3f635",
+          "title": "QA v4.62.0｜较新会话 B",
+          "hbox": {
+            "x": 79,
+            "y": 514.55,
+            "w": 149.8,
+            "h": 20.92,
+            "top": 514.55,
+            "right": 228.8,
+            "bottom": 535.47
+          },
+          "pin": null,
+          "pinBox": null,
+          "pinColor": null,
+          "pinBg": null,
+          "headingBox": {
+            "x": 79,
+            "y": 514.55,
+            "w": 282,
+            "h": 20.92,
+            "top": 514.55,
+            "right": 361,
+            "bottom": 535.47
+          },
+          "box": {
+            "x": 14,
+            "y": 499.55,
+            "w": 362,
+            "h": 121.59,
+            "top": 499.55,
+            "right": 376,
+            "bottom": 621.14
+          },
+          "ariaCurrent": null
+        },
+        {
+          "href": "/sessions/sess_b1a6e8a05e71c7aaface78ed",
+          "title": "QA v4.57.0｜只看问答与执行过程切换",
+          "hbox": {
+            "x": 79,
+            "y": 643.14,
+            "w": 229.19,
+            "h": 20.92,
+            "top": 643.14,
+            "right": 308.19,
+            "bottom": 664.06
+          },
+          "pin": null,
+          "pinBox": null,
+          "pinColor": null,
+          "pinBg": null,
+          "headingBox": {
+            "x": 79,
+            "y": 643.14,
+            "w": 282,
+            "h": 20.92,
+            "top": 643.14,
+            "right": 361,
+            "bottom": 664.06
+          },
+          "box": {
+            "x": 14,
+            "y": 628.14,
+            "w": 362,
+            "h": 123.14,
+            "top": 628.14,
+            "right": 376,
+            "bottom": 751.28
+          },
+          "ariaCurrent": null
+        },
+        {
+          "href": "/sessions/sess_7a110e8011cd1361dbff9526",
+          "title": "QA v4.56.0｜收起长回答与定位后自动展开",
+          "hbox": {
+            "x": 79,
+            "y": 773.28,
+            "w": 256.55,
+            "h": 20.92,
+            "top": 773.28,
+            "right": 335.55,
+            "bottom": 794.2
+          },
+          "pin": null,
+          "pinBox": null,
+          "pinColor": null,
+          "pinBg": null,
+          "headingBox": {
+            "x": 79,
+            "y": 773.28,
+            "w": 282,
+            "h": 20.92,
+            "top": 773.28,
+            "right": 361,
+            "bottom": 794.2
+          },
+          "box": {
+            "x": 14,
+            "y": 758.28,
+            "w": 362,
+            "h": 121.59,
+            "top": 758.28,
+            "right": 376,
+            "bottom": 879.88
+          },
+          "ariaCurrent": null
+        }
+      ],
+      "tabs": [
+        {
+          "text": "全部\n71",
+          "pressed": "true"
+        },
+        {
+          "text": "运行中\n0",
+          "pressed": "false"
+        },
+        {
+          "text": "空闲\n71",
+          "pressed": "false"
+        },
+        {
+          "text": "已归档\n2",
+          "pressed": "false"
+        }
+      ]
+    },
+    "detailUnpinnedAgain": {
+      "tag": "BUTTON",
+      "type": "button",
+      "cls": "btn btn-outline btn-sm session-pin-button",
+      "ariaPressed": "false",
+      "ariaLabel": "置顶会话",
+      "ariaBusy": null,
+      "title": "置顶到会话列表前面，不改变聊天记录或最近更新时间。",
+      "disabled": false,
+      "text": "置顶",
+      "box": {
+        "x": 14,
+        "y": 113,
+        "w": 67.89,
+        "h": 44,
+        "top": 113,
+        "right": 81.89,
+        "bottom": 157
+      },
+      "h": 44,
+      "w": 67.890625,
+      "x": 14,
+      "y": 113,
+      "right": 81.890625,
+      "badge": null,
+      "badgeBox": null,
+      "badgeColor": null,
+      "badgeBg": null,
+      "pinFill": "none",
+      "focused": true,
+      "error": null,
+      "heading": "QA v4.62.0｜置顶较早会话 A",
+      "headBox": {
+        "x": 14,
+        "y": 217,
+        "w": 362,
+        "h": 205.38,
+        "top": 217,
+        "right": 376,
+        "bottom": 422.38
+      },
+      "overflow": 0,
+      "viewportH": 844
+    },
+    "listUnpinned": {
+      "path": "/sessions",
+      "count": 10,
+      "overflow": 0,
+      "rows": [
+        {
+          "href": "/sessions/sess_5fd0e9f57f041bfbe4f3f635",
+          "title": "QA v4.62.0｜较新会话 B",
+          "hbox": {
+            "x": 79,
+            "y": 385.95,
+            "w": 149.8,
+            "h": 20.92,
+            "top": 385.95,
+            "right": 228.8,
+            "bottom": 406.88
+          },
+          "pin": null,
+          "pinBox": null,
+          "pinColor": null,
+          "pinBg": null,
+          "headingBox": {
+            "x": 79,
+            "y": 385.95,
+            "w": 282,
+            "h": 20.92,
+            "top": 385.95,
+            "right": 361,
+            "bottom": 406.88
+          },
+          "box": {
+            "x": 14,
+            "y": 370.95,
+            "w": 362,
+            "h": 121.59,
+            "top": 370.95,
+            "right": 376,
+            "bottom": 492.55
+          },
+          "ariaCurrent": null
+        },
+        {
+          "href": "/sessions/sess_f201d10f6693f45e56e1f881",
+          "title": "QA v4.62.0｜置顶较早会话 A",
+          "hbox": {
+            "x": 79,
+            "y": 514.55,
+            "w": 176.39,
+            "h": 20.92,
+            "top": 514.55,
+            "right": 255.39,
+            "bottom": 535.47
+          },
+          "pin": null,
+          "pinBox": null,
+          "pinColor": null,
+          "pinBg": null,
+          "headingBox": {
+            "x": 79,
+            "y": 514.55,
+            "w": 282,
+            "h": 20.92,
+            "top": 514.55,
+            "right": 361,
+            "bottom": 535.47
+          },
+          "box": {
+            "x": 14,
+            "y": 499.55,
+            "w": 362,
+            "h": 121.59,
+            "top": 499.55,
+            "right": 376,
+            "bottom": 621.14
+          },
+          "ariaCurrent": null
+        },
+        {
+          "href": "/sessions/sess_b1a6e8a05e71c7aaface78ed",
+          "title": "QA v4.57.0｜只看问答与执行过程切换",
+          "hbox": {
+            "x": 79,
+            "y": 643.14,
+            "w": 229.19,
+            "h": 20.92,
+            "top": 643.14,
+            "right": 308.19,
+            "bottom": 664.06
+          },
+          "pin": null,
+          "pinBox": null,
+          "pinColor": null,
+          "pinBg": null,
+          "headingBox": {
+            "x": 79,
+            "y": 643.14,
+            "w": 282,
+            "h": 20.92,
+            "top": 643.14,
+            "right": 361,
+            "bottom": 664.06
+          },
+          "box": {
+            "x": 14,
+            "y": 628.14,
+            "w": 362,
+            "h": 123.14,
+            "top": 628.14,
+            "right": 376,
+            "bottom": 751.28
+          },
+          "ariaCurrent": null
+        },
+        {
+          "href": "/sessions/sess_7a110e8011cd1361dbff9526",
+          "title": "QA v4.56.0｜收起长回答与定位后自动展开",
+          "hbox": {
+            "x": 79,
+            "y": 773.28,
+            "w": 256.55,
+            "h": 20.92,
+            "top": 773.28,
+            "right": 335.55,
+            "bottom": 794.2
+          },
+          "pin": null,
+          "pinBox": null,
+          "pinColor": null,
+          "pinBg": null,
+          "headingBox": {
+            "x": 79,
+            "y": 773.28,
+            "w": 282,
+            "h": 20.92,
+            "top": 773.28,
+            "right": 361,
+            "bottom": 794.2
+          },
+          "box": {
+            "x": 14,
+            "y": 758.28,
+            "w": 362,
+            "h": 121.59,
+            "top": 758.28,
+            "right": 376,
+            "bottom": 879.88
+          },
+          "ariaCurrent": null
+        }
+      ],
+      "tabs": [
+        {
+          "text": "全部\n71",
+          "pressed": "true"
+        },
+        {
+          "text": "运行中\n0",
+          "pressed": "false"
+        },
+        {
+          "text": "空闲\n71",
+          "pressed": "false"
+        },
+        {
+          "text": "已归档\n2",
+          "pressed": "false"
+        }
+      ]
+    }
+  },
+  "checks": [
+    {
+      "name": "hardened production reports v4.62.0 healthy/ready with closed registration, secure cookies and HSTS",
+      "ok": true,
+      "detail": {
+        "version": "4.62.0",
+        "status": "ok",
+        "ready": "ready",
+        "registration": "closed",
+        "secureCookies": true,
+        "hsts": true
+      }
+    },
+    {
+      "name": "two fresh own QA sessions start idle, unpinned, and the older A follows newer B in the console list",
+      "ok": true,
+      "detail": {
+        "countsBefore": {
+          "all": 71,
+          "active": 0,
+          "idle": 71,
+          "archived": 2
+        },
+        "totalBefore": 71,
+        "first": [
+          {
+            "id": "sess_5fd0e9f57f041bfbe4f3f635",
+            "title": "QA v4.62.0｜较新会话 B",
+            "pinned_at": null,
+            "updated_at": "2026-12-23T01:44:15.061Z"
+          },
+          {
+            "id": "sess_f201d10f6693f45e56e1f881",
+            "title": "QA v4.62.0｜置顶较早会话 A",
+            "pinned_at": null,
+            "updated_at": "2026-12-23T01:44:14.987Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unpinned detail header exposes a native pressed=false pin toggle with truthful title and no pinned badge",
+      "ok": true,
+      "detail": {
+        "pin": {
+          "tag": "BUTTON",
+          "type": "button",
+          "cls": "btn btn-outline btn-sm session-pin-button",
+          "ariaPressed": "false",
+          "ariaLabel": "置顶会话",
+          "ariaBusy": null,
+          "title": "置顶到会话列表前面，不改变聊天记录或最近更新时间。",
+          "disabled": false,
+          "text": "置顶",
+          "box": {
+            "x": 14,
+            "y": 114,
+            "w": 67.89,
+            "h": 44,
+            "top": 114,
+            "right": 81.89,
+            "bottom": 158
+          },
+          "h": 44,
+          "w": 67.890625,
+          "x": 14,
+          "y": 114,
+          "right": 81.890625,
+          "badge": null,
+          "badgeBox": null,
+          "badgeColor": null,
+          "badgeBg": null,
+          "pinFill": "none",
+          "focused": false,
+          "error": null,
+          "heading": "QA v4.62.0｜置顶较早会话 A",
+          "headBox": {
+            "x": 14,
+            "y": 217,
+            "w": 362,
+            "h": 205.38,
+            "top": 217,
+            "right": 376,
+            "bottom": 422.38
+          },
+          "overflow": 0,
+          "viewportH": 844
+        }
+      }
+    },
+    {
+      "name": "unpinned pin control fits the viewport at this target size with no outer horizontal overflow",
+      "ok": true,
+      "detail": {
+        "overflow": 0,
+        "box": {
+          "x": 14,
+          "y": 114,
+          "w": 67.89,
+          "h": 44,
+          "top": 114,
+          "right": 81.89,
+          "bottom": 158
+        },
+        "heading": "QA v4.62.0｜置顶较早会话 A",
+        "headBox": {
+          "x": 14,
+          "y": 217,
+          "w": 362,
+          "h": 205.38,
+          "top": 217,
+          "right": 376,
+          "bottom": 422.38
+        }
+      }
+    },
+    {
+      "name": "unpinned session detail axe scan has zero violations",
+      "ok": true,
+      "detail": {
+        "state": "detail-unpinned",
+        "violations": [],
+        "passes": 39,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "real pointer/touch activation shows pressed=true, green selected pin control and 已置顶 badge while keeping focus restored",
+      "ok": true,
+      "detail": {
+        "pin": {
+          "tag": "BUTTON",
+          "type": "button",
+          "cls": "btn btn-green btn-sm session-pin-button",
+          "ariaPressed": "true",
+          "ariaLabel": "取消置顶会话",
+          "ariaBusy": null,
+          "title": "已置顶。取消后，会话会按最近更新时间回到列表中。",
+          "disabled": false,
+          "text": "取消置顶",
+          "box": {
+            "x": 14,
+            "y": 113,
+            "w": 91.77,
+            "h": 44,
+            "top": 113,
+            "right": 105.77,
+            "bottom": 157
+          },
+          "h": 44,
+          "w": 91.765625,
+          "x": 14,
+          "y": 113,
+          "right": 105.765625,
+          "badge": "已置顶",
+          "badgeBox": {
+            "x": 80,
+            "y": 264.3,
+            "w": 64.5,
+            "h": 22.8,
+            "top": 264.3,
+            "right": 144.5,
+            "bottom": 287.09
+          },
+          "badgeColor": "rgb(36, 83, 58)",
+          "badgeBg": "rgb(231, 241, 232)",
+          "pinFill": "currentColor",
+          "focused": true,
+          "error": null,
+          "heading": "QA v4.62.0｜置顶较早会话 A",
+          "headBox": {
+            "x": 14,
+            "y": 217,
+            "w": 362,
+            "h": 210.36,
+            "top": 217,
+            "right": 376,
+            "bottom": 427.36
+          },
+          "overflow": 0,
+          "viewportH": 844
+        },
+        "expectedBadgeColor": "rgb(36, 83, 58)"
+      }
+    },
+    {
+      "name": "pinned control and badge remain inside the viewport without outer overflow",
+      "ok": true,
+      "detail": {
+        "overflow": 0,
+        "box": {
+          "x": 14,
+          "y": 113,
+          "w": 91.77,
+          "h": 44,
+          "top": 113,
+          "right": 105.77,
+          "bottom": 157
+        },
+        "badge": {
+          "x": 80,
+          "y": 264.3,
+          "w": 64.5,
+          "h": 22.8,
+          "top": 264.3,
+          "right": 144.5,
+          "bottom": 287.09
+        }
+      }
+    },
+    {
+      "name": "UI pin persists only pinned_at; title, status, original updated_at and prior canonical events stay byte-identical",
+      "ok": true,
+      "detail": {
+        "api": {
+          "pinned_at": "2026-12-23T01:44:16.719Z",
+          "updated_at": "2026-12-23T01:44:14.987Z",
+          "originalUpdatedAt": "2026-12-23T01:44:14.987Z"
+        },
+        "events": {
+          "before": 0,
+          "after": 1,
+          "last": {
+            "id": "evt_e6ab4712817b1782422509f9793ca3d8",
+            "type": "session.updated",
+            "title": "QA v4.62.0｜置顶较早会话 A",
+            "pinned_at": "2026-12-23T01:44:16.719Z",
+            "processed_at": "2026-12-23T01:44:16.720Z"
+          }
+        }
+      }
+    },
+    {
+      "name": "one explicit POST to this own session with pinned=true; no chat message, model or unrelated mutation request",
+      "ok": true,
+      "detail": {
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/api/v1/cloud/sessions/sess_f201d10f6693f45e56e1f881",
+            "body": "{\"pinned\":true}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "successful pin announces 会话已置顶, never the opposite unpin message",
+      "ok": true,
+      "detail": {
+        "toasts": [
+          "✓ 会话已置顶"
+        ]
+      }
+    },
+    {
+      "name": "pinned session detail axe scan has zero violations",
+      "ok": true,
+      "detail": {
+        "state": "detail-pinned",
+        "violations": [],
+        "passes": 39,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "hard reload of the pinned detail keeps persisted state, filled icon and badge without another write",
+      "ok": true,
+      "detail": {
+        "pin": {
+          "tag": "BUTTON",
+          "type": "button",
+          "cls": "btn btn-green btn-sm session-pin-button",
+          "ariaPressed": "true",
+          "ariaLabel": "取消置顶会话",
+          "ariaBusy": null,
+          "title": "已置顶。取消后，会话会按最近更新时间回到列表中。",
+          "disabled": false,
+          "text": "取消置顶",
+          "box": {
+            "x": 14,
+            "y": 114,
+            "w": 91.77,
+            "h": 44,
+            "top": 114,
+            "right": 105.77,
+            "bottom": 158
+          },
+          "h": 44,
+          "w": 91.765625,
+          "x": 14,
+          "y": 114,
+          "right": 105.765625,
+          "badge": "已置顶",
+          "badgeBox": {
+            "x": 80,
+            "y": 264.3,
+            "w": 64.5,
+            "h": 22.8,
+            "top": 264.3,
+            "right": 144.5,
+            "bottom": 287.09
+          },
+          "badgeColor": "rgb(36, 83, 58)",
+          "badgeBg": "rgb(231, 241, 232)",
+          "pinFill": "currentColor",
+          "focused": false,
+          "error": null,
+          "heading": "QA v4.62.0｜置顶较早会话 A",
+          "headBox": {
+            "x": 14,
+            "y": 217,
+            "w": 362,
+            "h": 210.36,
+            "top": 217,
+            "right": 376,
+            "bottom": 427.36
+          },
+          "overflow": 0,
+          "viewportH": 844
+        },
+        "apiPinnedAt": "2026-12-23T01:44:16.719Z",
+        "requests": 1
+      }
+    },
+    {
+      "name": "console list places pinned older A first with a visible 置顶 badge while newer unpinned B follows without a badge",
+      "ok": true,
+      "detail": {
+        "rows": [
+          {
+            "href": "/sessions/sess_f201d10f6693f45e56e1f881",
+            "title": "QA v4.62.0｜置顶较早会话 A",
+            "hbox": {
+              "x": 79,
+              "y": 385.95,
+              "w": 176.39,
+              "h": 20.92,
+              "top": 385.95,
+              "right": 255.39,
+              "bottom": 406.88
+            },
+            "pin": "置顶",
+            "pinBox": {
+              "x": 261.39,
+              "y": 387.05,
+              "w": 47,
+              "h": 18.72,
+              "top": 387.05,
+              "right": 308.39,
+              "bottom": 405.77
+            },
+            "pinColor": "rgb(36, 83, 58)",
+            "pinBg": "rgb(231, 241, 232)",
+            "headingBox": {
+              "x": 79,
+              "y": 385.95,
+              "w": 282,
+              "h": 20.92,
+              "top": 385.95,
+              "right": 361,
+              "bottom": 406.88
+            },
+            "box": {
+              "x": 14,
+              "y": 370.95,
+              "w": 362,
+              "h": 121.59,
+              "top": 370.95,
+              "right": 376,
+              "bottom": 492.55
+            },
+            "ariaCurrent": null
+          },
+          {
+            "href": "/sessions/sess_5fd0e9f57f041bfbe4f3f635",
+            "title": "QA v4.62.0｜较新会话 B",
+            "hbox": {
+              "x": 79,
+              "y": 514.55,
+              "w": 149.8,
+              "h": 20.92,
+              "top": 514.55,
+              "right": 228.8,
+              "bottom": 535.47
+            },
+            "pin": null,
+            "pinBox": null,
+            "pinColor": null,
+            "pinBg": null,
+            "headingBox": {
+              "x": 79,
+              "y": 514.55,
+              "w": 282,
+              "h": 20.92,
+              "top": 514.55,
+              "right": 361,
+              "bottom": 535.47
+            },
+            "box": {
+              "x": 14,
+              "y": 499.55,
+              "w": 362,
+              "h": 121.59,
+              "top": 499.55,
+              "right": 376,
+              "bottom": 621.14
+            },
+            "ariaCurrent": null
+          },
+          {
+            "href": "/sessions/sess_b1a6e8a05e71c7aaface78ed",
+            "title": "QA v4.57.0｜只看问答与执行过程切换",
+            "hbox": {
+              "x": 79,
+              "y": 643.14,
+              "w": 229.19,
+              "h": 20.92,
+              "top": 643.14,
+              "right": 308.19,
+              "bottom": 664.06
+            },
+            "pin": null,
+            "pinBox": null,
+            "pinColor": null,
+            "pinBg": null,
+            "headingBox": {
+              "x": 79,
+              "y": 643.14,
+              "w": 282,
+              "h": 20.92,
+              "top": 643.14,
+              "right": 361,
+              "bottom": 664.06
+            },
+            "box": {
+              "x": 14,
+              "y": 628.14,
+              "w": 362,
+              "h": 123.14,
+              "top": 628.14,
+              "right": 376,
+              "bottom": 751.28
+            },
+            "ariaCurrent": null
+          },
+          {
+            "href": "/sessions/sess_7a110e8011cd1361dbff9526",
+            "title": "QA v4.56.0｜收起长回答与定位后自动展开",
+            "hbox": {
+              "x": 79,
+              "y": 773.28,
+              "w": 256.55,
+              "h": 20.92,
+              "top": 773.28,
+              "right": 335.55,
+              "bottom": 794.2
+            },
+            "pin": null,
+            "pinBox": null,
+            "pinColor": null,
+            "pinBg": null,
+            "headingBox": {
+              "x": 79,
+              "y": 773.28,
+              "w": 282,
+              "h": 20.92,
+              "top": 773.28,
+              "right": 361,
+              "bottom": 794.2
+            },
+            "box": {
+              "x": 14,
+              "y": 758.28,
+              "w": 362,
+              "h": 121.59,
+              "top": 758.28,
+              "right": 376,
+              "bottom": 879.88
+            },
+            "ariaCurrent": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "list pin badge and its green row heading fit inside the first card and viewport without outer overflow",
+      "ok": true,
+      "detail": {
+        "overflow": 0,
+        "row": {
+          "href": "/sessions/sess_f201d10f6693f45e56e1f881",
+          "title": "QA v4.62.0｜置顶较早会话 A",
+          "hbox": {
+            "x": 79,
+            "y": 385.95,
+            "w": 176.39,
+            "h": 20.92,
+            "top": 385.95,
+            "right": 255.39,
+            "bottom": 406.88
+          },
+          "pin": "置顶",
+          "pinBox": {
+            "x": 261.39,
+            "y": 387.05,
+            "w": 47,
+            "h": 18.72,
+            "top": 387.05,
+            "right": 308.39,
+            "bottom": 405.77
+          },
+          "pinColor": "rgb(36, 83, 58)",
+          "pinBg": "rgb(231, 241, 232)",
+          "headingBox": {
+            "x": 79,
+            "y": 385.95,
+            "w": 282,
+            "h": 20.92,
+            "top": 385.95,
+            "right": 361,
+            "bottom": 406.88
+          },
+          "box": {
+            "x": 14,
+            "y": 370.95,
+            "w": 362,
+            "h": 121.59,
+            "top": 370.95,
+            "right": 376,
+            "bottom": 492.55
+          },
+          "ariaCurrent": null
+        },
+        "viewport": 390
+      }
+    },
+    {
+      "name": "HTTP console list order agrees with the rendered rows; counts and total do not change when pinning",
+      "ok": true,
+      "detail": {
+        "apiFirst": [
+          {
+            "id": "sess_f201d10f6693f45e56e1f881",
+            "pinned_at": "2026-12-23T01:44:16.719Z"
+          },
+          {
+            "id": "sess_5fd0e9f57f041bfbe4f3f635",
+            "pinned_at": null
+          }
+        ],
+        "counts": {
+          "all": 71,
+          "active": 0,
+          "idle": 71,
+          "archived": 2
+        },
+        "total": 71
+      }
+    },
+    {
+      "name": "session list pinned-first axe scan has zero violations",
+      "ok": true,
+      "detail": {
+        "state": "list-pinned-first",
+        "violations": [],
+        "passes": 35,
+        "incomplete": []
+      }
+    },
+    {
+      "name": "hard reload of the console list retains pinned-first order and badge",
+      "ok": true,
+      "detail": {
+        "rows": [
+          {
+            "href": "/sessions/sess_f201d10f6693f45e56e1f881",
+            "title": "QA v4.62.0｜置顶较早会话 A",
+            "hbox": {
+              "x": 79,
+              "y": 385.95,
+              "w": 176.39,
+              "h": 20.92,
+              "top": 385.95,
+              "right": 255.39,
+              "bottom": 406.88
+            },
+            "pin": "置顶",
+            "pinBox": {
+              "x": 261.39,
+              "y": 387.05,
+              "w": 47,
+              "h": 18.72,
+              "top": 387.05,
+              "right": 308.39,
+              "bottom": 405.77
+            },
+            "pinColor": "rgb(36, 83, 58)",
+            "pinBg": "rgb(231, 241, 232)",
+            "headingBox": {
+              "x": 79,
+              "y": 385.95,
+              "w": 282,
+              "h": 20.92,
+              "top": 385.95,
+              "right": 361,
+              "bottom": 406.88
+            },
+            "box": {
+              "x": 14,
+              "y": 370.95,
+              "w": 362,
+              "h": 121.59,
+              "top": 370.95,
+              "right": 376,
+              "bottom": 492.55
+            },
+            "ariaCurrent": null
+          },
+          {
+            "href": "/sessions/sess_5fd0e9f57f041bfbe4f3f635",
+            "title": "QA v4.62.0｜较新会话 B",
+            "hbox": {
+              "x": 79,
+              "y": 514.55,
+              "w": 149.8,
+              "h": 20.92,
+              "top": 514.55,
+              "right": 228.8,
+              "bottom": 535.47
+            },
+            "pin": null,
+            "pinBox": null,
+            "pinColor": null,
+            "pinBg": null,
+            "headingBox": {
+              "x": 79,
+              "y": 514.55,
+              "w": 282,
+              "h": 20.92,
+              "top": 514.55,
+              "right": 361,
+              "bottom": 535.47
+            },
+            "box": {
+              "x": 14,
+              "y": 499.55,
+              "w": 362,
+              "h": 121.59,
+              "top": 499.55,
+              "right": 376,
+              "bottom": 621.14
+            },
+            "ariaCurrent": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "clicking the pinned first row opens its own detail with the persisted selected pin control",
+      "ok": true,
+      "detail": {
+        "pin": {
+          "tag": "BUTTON",
+          "type": "button",
+          "cls": "btn btn-green btn-sm session-pin-button",
+          "ariaPressed": "true",
+          "ariaLabel": "取消置顶会话",
+          "ariaBusy": null,
+          "title": "已置顶。取消后，会话会按最近更新时间回到列表中。",
+          "disabled": false,
+          "text": "取消置顶",
+          "box": {
+            "x": 14,
+            "y": 114,
+            "w": 91.77,
+            "h": 44,
+            "top": 114,
+            "right": 105.77,
+            "bottom": 158
+          },
+          "h": 44,
+          "w": 91.765625,
+          "x": 14,
+          "y": 114,
+          "right": 105.765625,
+          "badge": "已置顶",
+          "badgeBox": {
+            "x": 80,
+            "y": 264.3,
+            "w": 64.5,
+            "h": 22.8,
+            "top": 264.3,
+            "right": 144.5,
+            "bottom": 287.09
+          },
+          "badgeColor": "rgb(36, 83, 58)",
+          "badgeBg": "rgb(231, 241, 232)",
+          "pinFill": "currentColor",
+          "focused": false,
+          "error": null,
+          "heading": "QA v4.62.0｜置顶较早会话 A",
+          "headBox": {
+            "x": 14,
+            "y": 217,
+            "w": 362,
+            "h": 210.36,
+            "top": 217,
+            "right": 376,
+            "bottom": 427.36
+          },
+          "overflow": 0,
+          "viewportH": 844
+        }
+      }
+    },
+    {
+      "name": "successful unpin announces 已取消置顶 and any still-visible prior pin feedback remains truthful",
+      "ok": true,
+      "detail": {
+        "toasts": [
+          "✓ 已取消置顶"
+        ]
+      }
+    },
+    {
+      "name": "real activation of 取消置顶 switches to unpinned, restores focus and removes badge/selected styling",
+      "ok": true,
+      "detail": {
+        "pin": {
+          "tag": "BUTTON",
+          "type": "button",
+          "cls": "btn btn-outline btn-sm session-pin-button",
+          "ariaPressed": "false",
+          "ariaLabel": "置顶会话",
+          "ariaBusy": null,
+          "title": "置顶到会话列表前面，不改变聊天记录或最近更新时间。",
+          "disabled": false,
+          "text": "置顶",
+          "box": {
+            "x": 14,
+            "y": 113,
+            "w": 67.89,
+            "h": 44,
+            "top": 113,
+            "right": 81.89,
+            "bottom": 157
+          },
+          "h": 44,
+          "w": 67.890625,
+          "x": 14,
+          "y": 113,
+          "right": 81.890625,
+          "badge": null,
+          "badgeBox": null,
+          "badgeColor": null,
+          "badgeBg": null,
+          "pinFill": "none",
+          "focused": true,
+          "error": null,
+          "heading": "QA v4.62.0｜置顶较早会话 A",
+          "headBox": {
+            "x": 14,
+            "y": 217,
+            "w": 362,
+            "h": 205.38,
+            "top": 217,
+            "right": 376,
+            "bottom": 422.38
+          },
+          "overflow": 0,
+          "viewportH": 844
+        }
+      }
+    },
+    {
+      "name": "unpin clears only pinned_at and appends one update: original updated_at, title and all earlier events remain exact",
+      "ok": true,
+      "detail": {
+        "api": {
+          "pinned_at": null,
+          "updated_at": "2026-12-23T01:44:14.987Z"
+        },
+        "events": {
+          "before": 0,
+          "after": 2,
+          "last": {
+            "id": "evt_6922ba99657977233f2df035820b104e",
+            "type": "session.updated",
+            "title": "QA v4.62.0｜置顶较早会话 A",
+            "pinned_at": null,
+            "processed_at": "2026-12-23T01:44:21.085Z"
+          }
+        }
+      }
+    },
+    {
+      "name": "one explicit POST pinned=false and no extra history/model call",
+      "ok": true,
+      "detail": {
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/api/v1/cloud/sessions/sess_f201d10f6693f45e56e1f881",
+            "body": "{\"pinned\":false}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "after unpin the list returns to newer B first then A, both without 置顶 badges; ordering matches HTTP and counts stay stable",
+      "ok": true,
+      "detail": {
+        "rendered": [
+          {
+            "href": "/sessions/sess_5fd0e9f57f041bfbe4f3f635",
+            "title": "QA v4.62.0｜较新会话 B",
+            "hbox": {
+              "x": 79,
+              "y": 385.95,
+              "w": 149.8,
+              "h": 20.92,
+              "top": 385.95,
+              "right": 228.8,
+              "bottom": 406.88
+            },
+            "pin": null,
+            "pinBox": null,
+            "pinColor": null,
+            "pinBg": null,
+            "headingBox": {
+              "x": 79,
+              "y": 385.95,
+              "w": 282,
+              "h": 20.92,
+              "top": 385.95,
+              "right": 361,
+              "bottom": 406.88
+            },
+            "box": {
+              "x": 14,
+              "y": 370.95,
+              "w": 362,
+              "h": 121.59,
+              "top": 370.95,
+              "right": 376,
+              "bottom": 492.55
+            },
+            "ariaCurrent": null
+          },
+          {
+            "href": "/sessions/sess_f201d10f6693f45e56e1f881",
+            "title": "QA v4.62.0｜置顶较早会话 A",
+            "hbox": {
+              "x": 79,
+              "y": 514.55,
+              "w": 176.39,
+              "h": 20.92,
+              "top": 514.55,
+              "right": 255.39,
+              "bottom": 535.47
+            },
+            "pin": null,
+            "pinBox": null,
+            "pinColor": null,
+            "pinBg": null,
+            "headingBox": {
+              "x": 79,
+              "y": 514.55,
+              "w": 282,
+              "h": 20.92,
+              "top": 514.55,
+              "right": 361,
+              "bottom": 535.47
+            },
+            "box": {
+              "x": 14,
+              "y": 499.55,
+              "w": 362,
+              "h": 121.59,
+              "top": 499.55,
+              "right": 376,
+              "bottom": 621.14
+            },
+            "ariaCurrent": null
+          }
+        ],
+        "api": [
+          {
+            "id": "sess_5fd0e9f57f041bfbe4f3f635",
+            "pinned_at": null
+          },
+          {
+            "id": "sess_f201d10f6693f45e56e1f881",
+            "pinned_at": null
+          }
+        ],
+        "counts": {
+          "all": 71,
+          "active": 0,
+          "idle": 71,
+          "archived": 2
+        }
+      }
+    },
+    {
+      "name": "session list unpinned axe scan has zero violations",
+      "ok": true,
+      "detail": {
+        "state": "list-unpinned-order",
+        "violations": [],
+        "passes": 35,
+        "incomplete": []
+      }
+    },
+    {
+      "name": "no browser console, runtime exception, log error or HTTP error during pin QA",
+      "ok": true,
+      "detail": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "http": []
+      }
+    }
+  ],
+  "axe": [
+    {
+      "state": "detail-unpinned",
+      "violations": [],
+      "violationsCount": 0,
+      "passes": 39,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 2
+        }
+      ]
+    },
+    {
+      "state": "detail-pinned",
+      "violations": [],
+      "violationsCount": 0,
+      "passes": 39,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "state": "list-pinned-first",
+      "violations": [],
+      "violationsCount": 0,
+      "passes": 35,
+      "incomplete": []
+    },
+    {
+      "state": "list-unpinned-order",
+      "violations": [],
+      "violationsCount": 0,
+      "passes": 35,
+      "incomplete": []
+    }
+  ],
+  "screens": [
+    {
+      "name": "v462-pin-mobile-01-detail-unpinned.png",
+      "bytes": 86855
+    },
+    {
+      "name": "v462-pin-mobile-02-detail-pinned.png",
+      "bytes": 62525
+    },
+    {
+      "name": "v462-pin-mobile-03-list-pinned-first.png",
+      "bytes": 82023
+    },
+    {
+      "name": "v462-pin-mobile-04-list-unpinned-order.png",
+      "bytes": 81010
+    }
+  ],
+  "errors": {
+    "console": [],
+    "runtime": [],
+    "log": [],
+    "http": []
+  },
+  "cleanup": [
+    {
+      "status": 200,
+      "removed": true
+    },
+    {
+      "status": 200,
+      "removed": true
+    }
+  ],
+  "cleanupVisible": [],
+  "passed": 25,
+  "total": 25,
+  "failed": 0,
+  "axePolicy": "All reported violations must be zero. Incomplete color-contrast checks are unresolved and are never counted as passed, conformance or WCAG compliance.",
+  "limits": [
+    "Raw Chrome CDP pointer/touch automation against the single-machine hardened self-hosted build; not a multi-browser or screen-reader study.",
+    "Desktop is 1440x900 headless Chrome with emulated pointer; mobile is 390x844 with touch emulation, not a physical phone.",
+    "Uses two fresh, own QA sessions created and soft-deleted for this run only; no user conversation or private fixture content was edited, sent to a model, pinned or published.",
+    "Only explicit metadata pinning and list ordering are verified; no drag-sorting, groups, cross-workspace sync, realtime collaborative reordering or notification delivery is claimed.",
+    "Axe color-contrast incomplete results are retained in each report and are never counted as passes or conformance."
+  ]
+}

@@ -82,7 +82,7 @@ export function initDb(): void {
       id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, agent_id TEXT NOT NULL, environment_id TEXT,
       memory_store_id TEXT, title TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'idle',
       model TEXT, archived_at TEXT, metadata TEXT NOT NULL DEFAULT '{}', stop_reason TEXT,
-      pinned_at TEXT,
+      pinned_at TEXT, web_tools_enabled INTEGER NOT NULL DEFAULT 0,
       total_credits REAL NOT NULL DEFAULT 0, input_tokens INTEGER NOT NULL DEFAULT 0, output_tokens INTEGER NOT NULL DEFAULT 0,
       last_message_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
     );
@@ -241,6 +241,8 @@ function migrate(): void {
   ensureColumn('sessions', 'model_override', 'TEXT');
   // v4.62: explicit workspace pin marker, independent of the conversation's updated_at.
   ensureColumn('sessions', 'pinned_at', 'TEXT');
+  // v4.67: explicit per-session opt-in to add WebSearch and WebFetch to future turns without editing the Agent.
+  ensureColumn('sessions', 'web_tools_enabled', 'INTEGER NOT NULL DEFAULT 0');
   // v4.63: this turn may only close over existing results, with no tool definitions or retries that execute tools.
   ensureColumn('turns', 'answer_only', 'INTEGER NOT NULL DEFAULT 0');
   ensureColumn('deployments', 'environment_id', 'TEXT');

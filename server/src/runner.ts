@@ -18,6 +18,7 @@ import { ConcurrencyGate, parseConcurrencyLimit } from './concurrency-gate.ts';
 import { getAttachment, attachmentBytes, materializeAttachments, MAX_IMAGES_PER_MESSAGE, MAX_TOTAL_IMAGE_BYTES } from './attachments.ts';
 import { markSandboxIdle, withSandboxLifecycleLock, workspaceDir } from './sandbox.ts';
 import { hasActiveTerminal } from './terminal-service.ts';
+import { addSessionWebTools } from './session-web-tools.ts';
 import { beginArchitectureCall, cancelArchitectureTurn, type ArchitectureHandle } from './telemetry/architecture.ts';
 
 const MAX_STEPS = Number(process.env.YANGCLOUD_MAX_STEPS || 12);
@@ -307,7 +308,8 @@ async function runTurn(turn: any): Promise<void> {
   const responseMode = responseModeForTurn(turn.answer_only, typeof agent.metadata === 'string' ? parseJson(agent.metadata, {}) : agent.metadata, session.response_mode);
   // Direct is a hard no-tool posture: neither Agent tools, planning nor bound skills are advertised.
   const noTools = responseMode === 'direct' || responseMode === 'recap';
-  const defs: ToolDefinition[] = noTools ? [] : TOOL_DEFINITIONS.filter(d => enabledToolNames(agent).includes(d.name));
+  const allowedTools = addSessionWebTools(enabledToolNames(agent), session.web_tools_enabled);
+  const defs: ToolDefinition[] = noTools ? [] : TOOL_DEFINITIONS.filter(d => allowedTools.includes(d.name));
   if (responseMode === 'execute') defs.push(PLAN_TOOL_DEFINITION);
   if (!noTools && boundSkills.length) defs.push(SKILL_TOOL_DEFINITION);
   const envRow = get<any>('SELECT timeout_s, network FROM environments WHERE id = ? AND workspace_id = ?', session.environment_id, session.workspace_id);

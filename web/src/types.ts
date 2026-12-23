@@ -59,6 +59,8 @@ export type Session = {
   stats: { active_seconds: number; duration_seconds: number }; usage: SessionUsage;
   stop_reason?: any; budget?: { type: 'limit'; max_credit_cost: string | number } | null;
   archived_at: string | null; pinned_at?: string | null; created_at: string; updated_at: string; last_message_at?: string | null;
+  /** This session adds WebSearch/WebFetch to future turns without editing its frozen Agent tools. */
+  web_tools_enabled?: boolean;
   sandbox?: SandboxLifecycle;
   input_tokens?: number; output_tokens?: number;
   matches?: SessionSearchMatches;

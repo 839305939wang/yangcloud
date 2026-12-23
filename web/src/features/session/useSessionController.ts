@@ -67,6 +67,9 @@ export function useSessionController(id: string, starterPrompt: string) {
   const [modeSaving, setModeSaving] = useState(false);
   const [modeError, setModeError] = useState('');
   const modeSavingRef = useRef(false);
+  const [webToolsSaving, setWebToolsSaving] = useState(false);
+  const [webToolsError, setWebToolsError] = useState('');
+  const webToolsSavingRef = useRef(false);
   const [modelSaving, setModelSaving] = useState(false);
   const modelSavingRef = useRef(false);
   // Presentation state lives with the session's other dialog flags, keeping the page a thin composer.
@@ -137,7 +140,7 @@ export function useSessionController(id: string, starterPrompt: string) {
 
   useEffect(() => {
     let alive = true;
-    setLoading(true); setLoadError(''); setSession(null); setEvents([]); setStreams({}); setActionError(''); setPinError(''); setPinning(false); setStopping(false);
+    setLoading(true); setLoadError(''); setSession(null); setEvents([]); setStreams({}); setActionError(''); setPinError(''); setPinning(false); setStopping(false); setWebToolsError(''); setWebToolsSaving(false); webToolsSavingRef.current = false;
     setReuseConflict(null); setReuseNotice(''); setQuoteTarget(null); quoteSelection.clear();
     setDetached(false); detachedRef.current = false; focusTranscriptRef.current = false; seenBeforeDetachRef.current.clear();
     (async () => {
@@ -215,6 +218,7 @@ export function useSessionController(id: string, starterPrompt: string) {
         if (typeof data.title === 'string') next.title = data.title;
         if (typeof data.pinned_at === 'string' || data.pinned_at === null) next.pinned_at = data.pinned_at;
         if (data.response_mode === 'execute' || data.response_mode === 'consult' || data.response_mode === 'direct') next.response_mode = data.response_mode;
+        if (typeof data.web_tools_enabled === 'boolean') next.web_tools_enabled = data.web_tools_enabled;
         if (typeof data.model === 'string') {
           next.model = data.model; next.model_source = data.model_source === 'session' ? 'session' : 'agent';
           next._ui = { ...next._ui, model_key: data.model, model_name: typeof data.model_name === 'string' ? data.model_name : data.model, provider_name: typeof data.provider_name === 'string' ? data.provider_name : next._ui?.provider_name };
@@ -573,6 +577,19 @@ export function useSessionController(id: string, starterPrompt: string) {
     finally { modeSavingRef.current = false; setModeSaving(false); }
   };
 
+  const toggleWebTools = async () => {
+    if (webToolsSavingRef.current || !session) return;
+    if (busy || cannotSend || sending) { setWebToolsError(busy ? '本轮仍在进行，请等它结束后再调整联网工具。' : cannotSend ? '当前会话不能调整联网工具。' : '正在发送消息，请稍候再调整联网工具。'); return; }
+    const enable = !session.web_tools_enabled;
+    webToolsSavingRef.current = true; setWebToolsSaving(true); setWebToolsError('');
+    try {
+      const updated = await cloudApi<Session>('/sessions/' + id, { method: 'POST', body: { web_tools_enabled: enable } });
+      setSession(updated);
+      toast(enable ? '已为本会话追加联网工具，未修改 Agent' : '已关闭本会话追加的联网工具');
+    } catch (e) { setWebToolsError(errorMessage(e)); void refreshQuiet(); }
+    finally { webToolsSavingRef.current = false; setWebToolsSaving(false); }
+  };
+
   const openBudget = () => { setBudgetError(''); setBudgetOpen(true); };
   /** Resolves to a user-facing error, or an empty string after the session has been refreshed. */
   const saveSessionModel = async (model: string | null): Promise<string> => {
@@ -651,6 +668,7 @@ export function useSessionController(id: string, starterPrompt: string) {
   return {
     session, events, streams, streamEntries, toolResults, todoPlan, recordedFiles, answerRecovery, continuationOffer, hasConversation, typing,
     loading, loadError, hasMore, loadingOlder, connection, modeSaving, modeError, changeResponseMode,
+    webToolsSaving, webToolsError, toggleWebTools,
     budgetOpen, setBudgetOpen, budgetSaving, budgetError, clearBudgetError, openBudget, saveBudget,
     modelSaving, modelPickerOpen, setModelPickerOpen, saveSessionModel,
     input, setInput, draftStatus: draft.status, draftRestored: draft.restored, pendingImages, uploadingImages, uploadImages, removeImage, retryImage, sending, stopping, actionError,

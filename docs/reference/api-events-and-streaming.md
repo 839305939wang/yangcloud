@@ -1,8 +1,10 @@
 # 事件与流式参考
 
-> 事件模型基线 v4.8.0；当前增量 **v4.66.0** · 2026-12-23 · 本页说明 Session 的事件写入（`POST …/events`）、历史读取（`GET …/events`）、SSE 订阅（`GET …/events/stream`）、Runner/Runtime 实际写入的事件类型与错误形态。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [Sessions 参考](./api-sessions.md) · [错误参考](./api-errors.md) · [运行边界](./api-boundaries.md) · [会话可靠性指南](../guide/session-reliability.md)。
+> 事件模型基线 v4.8.0；当前增量 **v4.67.0** · 2026-12-23 · 本页说明 Session 的事件写入（`POST …/events`）、历史读取（`GET …/events`）、SSE 订阅（`GET …/events/stream`）、Runner/Runtime 实际写入的事件类型与错误形态。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [Sessions 参考](./api-sessions.md) · [错误参考](./api-errors.md) · [运行边界](./api-boundaries.md) · [会话可靠性指南](../guide/session-reliability.md)。
 
-**v4.66.0 联网资料来源清单仅投影既有事件（当前；无新增事件或帧）**：`GET /api/v1/cloud/sessions/:id/events`、`agent.tool_use`／`agent.tool_result`／`agent.message` 的持久形态与 SSE 均不变。纯浏览器投影读取已加载的成功且可解析 WebSearch/WebFetch 回包，以用户回合累计展示来源；同一轮可读进度与最终答复都拿截至当时的账本快照，仅 `user.message`、`session.status_idle`、`session.status_terminated`、`session.error` 边界清空，`session.status_rescheduled` 保留。失败、未加载回包或畸形助手消息不会生成来源、也不改写原事件；没有新服务端字段、事件、缓存或引用认证。见[只读参考](./api-web-source-ledger.md)。
+**v4.67.0 会话开启联网工具后沿用既有事件与 SSE（当前；无新增事件、帧或输入字段）**：`POST …/events`、历史、SSE 和 Webhook 事件契约均不增加；开启开关属于 Session 资源，由 `POST /api/v1/cloud/sessions/:id` 写入。下一个普通回合若真实调用已允许的 `WebSearch`／`WebFetch`，仍写既有 `agent.tool_use`、配对 `agent.tool_result`、回答与计费 span；成功／失败按原工具回包呈现，`direct`／`recap`／收尾不下发工具。客户端不得由开关推断必然搜索或已联网；见[会话联网工具参考](./api-session-web-tools.md)。
+
+**v4.66.0 联网资料来源清单仅投影既有事件（历史；无新增事件或帧）**：`GET /api/v1/cloud/sessions/:id/events`、`agent.tool_use`／`agent.tool_result`／`agent.message` 的持久形态与 SSE 均不变。纯浏览器投影读取已加载的成功且可解析 WebSearch/WebFetch 回包，以用户回合累计展示来源；同一轮可读进度与最终答复都拿截至当时的账本快照，仅 `user.message`、`session.status_idle`、`session.status_terminated`、`session.error` 边界清空，`session.status_rescheduled` 保留。失败、未加载回包或畸形助手消息不会生成来源、也不改写原事件；没有新服务端字段、事件、缓存或引用认证。见[只读参考](./api-web-source-ledger.md)。
 
 **v4.65.0 原生联网工具沿用既有事件（历史；无新增事件或帧）**：执行／咨询中 Runtime 的 `WebSearch`、`WebFetch` 调用写既有 `agent.tool_use`／`agent.tool_result`，名称和参数/回包在该普通工具事件中保存；错误（含公网限制、参数越界、网络失败）以 `is_error` 工具结果回喂，不新造状态事件。外部页面与摘要是工具输出内容而非新增规范消息类型；模型答复仍为 `agent.message`，计费仍经既有 span／ledger，SSE 帧与回放幂等不变。请求细节和输出边界见[原生工具参考](./api-native-web-tools.md)。
 

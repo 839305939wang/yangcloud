@@ -13,20 +13,23 @@ type Props = {
   sending: boolean; stopping: boolean; actionError: string; reuseNotice?: string; onSend: () => void; onStop: () => void;
   pendingImages: PendingImage[]; uploadingImages: boolean; onAddImages: (files: File[]) => void; onRemoveImage: (localId: string) => void; onRetryImage: (localId: string) => void;
   modeSaving: boolean; modeError: string; onModeChange: (mode: AgentResponseMode) => void;
+  webToolsSaving?: boolean; webToolsError?: string; onToggleWebTools?: () => void;
   textareaRef?: RefObject<HTMLTextAreaElement | null>;
 };
 
-export default function ChatComposer({ session, busy, cannotSend, input, setInput, draftStatus, draftRestored, sending, stopping, actionError, reuseNotice, onSend, onStop, pendingImages, uploadingImages, onAddImages, onRemoveImage, onRetryImage, modeSaving, modeError, onModeChange, textareaRef }: Props) {
+export default function ChatComposer({ session, busy, cannotSend, input, setInput, draftStatus, draftRestored, sending, stopping, actionError, reuseNotice, onSend, onStop, pendingImages, uploadingImages, onAddImages, onRemoveImage, onRetryImage, modeSaving, modeError, onModeChange, webToolsSaving = false, webToolsError = '', onToggleWebTools, textareaRef }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const archived = !!session.archived_at;
   const terminated = session.status === 'terminated';
   const modelName = session._ui?.model_name || session.agent?.model?.id || '';
   const readyCount = pendingImages.filter(p => p.status === 'ready' && p.fileId).length;
   const pickDisabled = cannotSend || busy || sending;
+  const controlsBusy = pickDisabled || modeSaving || webToolsSaving;
+  const webToolsHint = webToolsSaving ? '正在保存本会话联网设置…' : busy ? '本轮进行中，结束后可调整联网工具。' : sending ? '正在发送消息，请稍候再调整联网工具。' : session.archived_at ? '已归档的会话不能调整联网工具。' : session.status === 'terminated' ? '已终止的会话不能调整联网工具。' : modeSaving ? '正在保存答复方式，请稍候。' : '';
   return (
           <div className="composer-area">
-            <SessionResponseMode value={session.response_mode === 'direct' ? 'direct' : session.response_mode === 'consult' ? 'consult' : 'execute'} saving={modeSaving} error={modeError} disabled={busy || cannotSend || sending || modeSaving} onChange={onModeChange} hint={busy ? '本轮进行中，结束后可切换答复方式。' : sending ? '正在发送消息，请稍候再切换。' : undefined} />
-            {actionError ? <div className="composer-error"><AlertCircle size={14} /> {actionError}</div> : null}
+            <SessionResponseMode value={session.response_mode === 'direct' ? 'direct' : session.response_mode === 'consult' ? 'consult' : 'execute'} saving={modeSaving} error={modeError} disabled={controlsBusy} onChange={onModeChange} hint={busy ? '本轮进行中，结束后可切换答复方式。' : sending ? '正在发送消息，请稍候再切换。' : webToolsSaving ? '正在保存本会话联网设置，请稍候再切换答复方式。' : undefined} webTools={onToggleWebTools ? { session: session, saving: webToolsSaving, error: webToolsError, disabled: controlsBusy, hint: webToolsHint, onToggle: onToggleWebTools } : undefined} />
+          {actionError ? <div className="composer-error"><AlertCircle size={14} /> {actionError}</div> : null}
             {reuseNotice ? <div className="composer-reuse-notice" role="status" aria-live="polite"><Check size={14} aria-hidden="true" /> <span>{reuseNotice}</span></div> : null}
             {archived ? <div className="composer-locked"><Archive size={15} /> 这个会话已归档，历史记录仍然可以查看，但不能再发送消息。</div> : null}
             {terminated ? <div className="composer-locked"><AlertCircle size={15} /> 这个会话已经终止，请创建一个新会话来继续。</div> : null}

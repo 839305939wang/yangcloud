@@ -1,7 +1,15 @@
 
-# 验收报告：v4.66.0 本轮联网资料来源清单（v4.65 及更早历史归档）
+# 验收报告：v4.67.0 每个会话按需启用原生联网工具（v4.66 及更早历史归档）
 
-> **当前事实：2026-12-23（Asia/Shanghai）· YangCloud v4.66.0** · [文档中心](../README.md) · [ADR-0090](../decisions/0090-web-source-ledger.md) · [联网来源清单架构](../architecture/web-source-ledger.md) · [只读展示参考](../reference/api-web-source-ledger.md) · [脱敏桌面 JSON](../evidence/v4.66.0-web-source-ledger-desktop-live.json) · [脱敏手机 JSON](../evidence/v4.66.0-web-source-ledger-mobile-live.json) · [证据图库](./evidence-gallery.md)。
+> **当前事实：2026-12-23（Asia/Shanghai）· YangCloud v4.67.0** · [文档中心](../README.md) · [ADR-0091](../decisions/0091-session-web-tools.md) · [会话联网工具架构](../architecture/session-web-tools.md) · [API 参考](../reference/api-session-web-tools.md) · [脱敏桌面 JSON](../evidence/v4.67.0-session-web-tools-desktop-live.json) · [脱敏手机 JSON](../evidence/v4.67.0-session-web-tools-mobile-live.json) · [证据图库](./evidence-gallery.md)。
+
+**交付与边界**：已有会话可用既有 `POST /api/v1/cloud/sessions/:id` 的严格布尔 `web_tools_enabled` 为未来普通回合追加缺失的原生 `WebSearch`／`WebFetch`，不用修改冻结 Agent；旧 Agent 和旧会话保持原工具集，历史开关不追溯。数据库只追加默认关的 `sessions.web_tools_enabled`，非布尔400 `invalid_web_tools_enabled` 原子拒绝，非空闲或活跃回合409 `session_busy`；仅真实状态变化才写入服务端时间、追加既有 `session.updated` 并发原规则 webhook，同值幂等。`direct`／`recap` 仍不下发任何工具；受 Environment 网络与上游能力限制，联网不是语义核验。控制台组合栏新增原生 `aria-pressed` 控件，披露只追加未来回合、冻结 Agent 已含时只读、忙碌／保存禁用、失败内联提示；无新路由、依赖、环境变量或镜像。
+
+**真实验收**：真实加固生产、独立自有 Flash QA Agent（冻结旧六工具）与隔离会话，Chrome159桌面1440×900、手机390×844真实鼠标／触控，合计 **76/76**（各 **38/38**）。两视口真实开启、保存提示、硬刷新持久、Flash／Docker 实际调用 `WebSearch` 与 `WebFetch` 取得可读答复及来源清单；再关闭、刷新并追问，各只有一次模型调用 `.09 credits`、零工具调用，Agent 保持版本1与原工具集。桌面首个真实联网回合计3次调用记录 `.31 credits`，手机2次 `.16 credits`；子分费用归整可能为零，不改总账口径。最终未发现需修的真实产品缺陷；此前失败是夹具／测试假设修正。所有 axe 扫描 `violations=[]`，但 `color-contrast` incomplete 保留，**不当通过或 WCAG**；回答语义仍由用户判断。临时 QA 会话已删除，自有临时 Agent 已归档，不读取或公布其他会话与凭据。
+
+**自动门槛与证据**：新增 `tests/session-web-tools.test.ts` **10 项通过**，覆盖严格归一与追加缺项不改序／去重、冻结工具能力投影与 SSR 状态、隔离真实 HTTP＋SQLite 的默认关、开启／关闭持久化、幂等、真实事件与时间、非法与忙碌／归档边界及清理。最终 `pnpm verify` 退出0（`.research/qa/v467-final-verify.log`）：**488 项自动检查／219 TS/TSX 模块／219 节点／0 环／0 层违规／Vite1976**；产物 `index-Cbw_RGzm.js`1,137.25kB（gzip338.47）、`index-DnfEe1Dk.css`339.73kB（gzip65.01）、懒加载 `TerminalPanel-Cz6Ad2YJ.js`344.46kB（gzip88.82）及5.24kB CSS。归档 **13张PNG＋2份脱敏JSON**（本目录共770原始＝595 PNG／52 JPEG／123 JSON，加说明771）；手机仅归档清晰选定态，初始关闭态被固定输入栏靠近视口下沿，未充数。
+
+> **历史事实：2026-12-23（Asia/Shanghai）· YangCloud v4.66.0** · [文档中心](../README.md) · [ADR-0090](../decisions/0090-web-source-ledger.md) · [联网来源清单架构](../architecture/web-source-ledger.md) · [只读展示参考](../reference/api-web-source-ledger.md) · [脱敏桌面 JSON](../evidence/v4.66.0-web-source-ledger-desktop-live.json) · [脱敏手机 JSON](../evidence/v4.66.0-web-source-ledger-mobile-live.json) · [证据图库](./evidence-gallery.md)。
 
 **交付与边界**：每条规范可读助手答复旁新增只读「本轮联网资料」。纯前端 `webSources.ts` 从当前已加载规范事件配对实际成功、非错误且可解析的 `WebSearch`／`WebFetch` 工具回包，按整个用户回合累计；不采信答复自述文字，不新增 HTTP 路由、表、依赖、ENV、模型调用或后端服务，不改历史、答复、预算或 Runtime。同 URL 去重、已读原文优先于仅搜索摘要；成功逻辑调用次数与唯一来源数分开，默认4卡、最多记录12个唯一来源并诚实披露余量。每卡显示域名、经转义有界标题、明确标签和安全 `_blank` 链接（`noopener noreferrer nofollow`），原生展开按钮有 `aria-expanded`／`aria-controls`；窄屏单列且触控目标至少44px。
 

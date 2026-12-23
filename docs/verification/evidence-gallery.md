@@ -1,13 +1,37 @@
 # 证据图库
 
-> 2026-12-23 · v4.66.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-23 · v4.67.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **746 件原始证据 = 574 PNG + 52 JPEG + 119 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.67 → v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **746 件原始证据 = 574 PNG + 52 JPEG + 119 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
 
-## v4.66.0 本轮联网资料来源清单：只读规范记录，回包优先（当前）
+## v4.67.0 每个会话按需启用原生联网工具：冻结旧 Agent，也能在会话里补齐（当前）
+
+**范围与结果**：真实加固生产的自有隔离 Flash QA Agent，冻结旧六工具、不编辑 Agent；各视口新建独立自有会话，Chrome159真实鼠标／触控切换会话联网。桌面1440×900 **38/38**、手机390×844 **38/38**，合计 **76/76**。两视口验证开启成功后提示与持久化、硬刷新保留草稿及开关、真实 Docker 中 `WebSearch`／`WebFetch` 成功和可读答复、来源清单与只读展示；关闭后刷新并追问零工具调用，Agent 版本1与工具集始终不变。桌面首次联网回合3次模型调用记录 `.31 credits`，手机2次 `.16 credits`；关闭后各只1次调用 `.09 credits`，极小单次费用归整为零不改变账本口径。最终未发现残留产品缺陷；初跑红是测试／夹具假设修正。所有 axe 已跑态 `violations=[]`，但 `color-contrast` incomplete 保留，**不当通过或 WCAG**；答复语义未核验。
+
+- [桌面脱敏 JSON](../evidence/v4.67.0-session-web-tools-desktop-live.json) · [手机脱敏 JSON](../evidence/v4.67.0-session-web-tools-mobile-live.json)。
+
+| 视口 | 01 初始关闭（桌面） | 02 开启成功提示 | 03 开启后刷新保留草稿 | 04 原生联网工具运行中 |
+|---|---|---|---|---|
+| 桌面1440×900 | ![桌面初始关闭](../evidence/v4.67.0-session-web-tools-desktop-01-initial-off.png) | ![桌面开启提示](../evidence/v4.67.0-session-web-tools-desktop-02-enabled-toast.png) | ![桌面开启后刷新草稿](../evidence/v4.67.0-session-web-tools-desktop-03-enabled-reloaded-draft.png) | ![桌面联网运行](../evidence/v4.67.0-session-web-tools-desktop-04-native-web-tools-running.png) |
+
+| 视口 | 05 可读回答与来源 | 06 展开完整来源清单 | 07 关闭成功提示 | 08 关闭后追问答复 |
+|---|---|---|---|---|
+| 桌面1440×900 | ![桌面回答与来源](../evidence/v4.67.0-session-web-tools-desktop-05-final-answer-with-sources.png) | ![桌面展开来源](../evidence/v4.67.0-session-web-tools-desktop-06-sources-expanded.png) | ![桌面关闭提示](../evidence/v4.67.0-session-web-tools-desktop-07-disabled-again-toast.png) | ![桌面关闭后追问](../evidence/v4.67.0-session-web-tools-desktop-08-disabled-followup.png) |
+
+| 视口 | 02 开启成功提示 | 03 开启后刷新保留草稿 | 04 原生联网工具运行中 |
+|---|---|---|---|
+| 手机390×844 | ![手机开启提示](../evidence/v4.67.0-session-web-tools-mobile-02-enabled-toast.png) | ![手机开启后刷新草稿](../evidence/v4.67.0-session-web-tools-mobile-03-enabled-reloaded-draft.png) | ![手机联网运行](../evidence/v4.67.0-session-web-tools-mobile-04-native-web-tools-running.png) |
+
+| 视口 | 07 关闭成功提示 | 08 关闭后追问答复 | 说明 |
+|---|---|---|---|
+| 手机390×844 | ![手机关闭提示](../evidence/v4.67.0-session-web-tools-mobile-07-disabled-again-toast.png) | ![手机关闭后追问](../evidence/v4.67.0-session-web-tools-mobile-08-disabled-followup.png) | 手机初始关闭、最终联网面板截图被固定输入栏靠近视口下沿，未作为清晰独立证据归档；对应 DOM、状态、审计与截图仍保留在原始报告，页面无横向溢出。 |
+
+**限制**：一次真实验收代表 OpenCode Go Flash，不等于全部模型；联网依赖冻结 Agent 提供的原生工具和可联网 Environment，只能追加未来普通回合，不追溯、不改变历史、direct／recap 硬禁工具。来源清单来自规范工具记录，不代表回答逐条引用或事实正确；归档不包含账号凭据、其他用户内容或临时 QA 会话数据。
+
+## v4.66.0 本轮联网资料来源清单：只读规范记录，回包优先（历史）
 
 **范围与结果**：加固生产上的自有隔离 Flash QA Agent、各视口独立自有会话，真实 Chrome159 与真实鼠标／触控点击展开；不读取其他会话或凭据。纯前端只读投影成功 `WebSearch`／`WebFetch` 产物，展示安全标签与链接，默认4卡、记录上限12。首轮真实 QA 发现中间进度答复清空同轮累计，最终丢失较早来源；修为四条回合边界才清空后重新独立验收：桌面21/21、手机22/22，合计43/43。两视口界面与独立核对规范成功回包均显示「1 次搜索 · 2 次读取原文 · 6 个来源」，展开完整6卡，原文读取优先，其余标注仅搜索摘要。桌面记录 `.17 credits`（4次模型调用、约37.4秒），手机 `.18 credits`（2次调用、约19.0秒）；重试/失败调用单独记账且不计入成功来源。所有状态 axe `violations=[]`、`color-contrast` incomplete 保留，**不当通过或 WCAG**。
 

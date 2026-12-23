@@ -2,7 +2,9 @@
 
 > 基线 v4.3.0 · 2026-12-20 · 这是 YangCloud HTTP API 的入口页，帮助你选对入口、完成认证、发出第一批请求，并按领域找到精确参考。相关：[文档中心](../README.md) · [通用约定](./api-conventions.md) · [错误参考](./api-errors.md) · [API 与运行边界](./api-boundaries.md) · [安全模型](./security-model.md)。
 
-> **v4.66.0 本轮联网资料来源清单（当前；纯前端只读投影，无新增 HTTP 路由）**：不增加、变更任何 HTTP 请求字段、响应字段、路由或事件类型，仍由既有 `GET /api/v1/cloud/sessions/:id/events` 返回规范 `agent.tool_use`、配对 `agent.tool_result` 与 `agent.message`。浏览器端按用户回合累计成功可解析的 WebSearch/WebFetch 记录，只作为当前回答旁的来源展示，不写库、不替换回答或工具正文、不声称引用核验或事实认证；数据与安全边界见[联网来源只读参考](./api-web-source-ledger.md)与[ADR-0090](../decisions/0090-web-source-ledger.md)。
+> **v4.67.0 会话按需追加联网工具（当前；沿用既有会话更新接口，无新增路由）**：`POST /api/v1/cloud/sessions/:id` 新增可选严格布尔 `web_tools_enabled`，公开 Session 返回同名字段（默认 `false`），只属于本会话未来普通回合，不写回冻结 Agent 或旧回合。非布尔400 `invalid_web_tools_enabled`；非空闲／活跃回合409；同值幂等，实际变化追加既有 `session.updated`。只补缺失 `WebSearch`／`WebFetch`、不重排旧工具，`direct`／`recap` 仍无工具；字段、错误与边界见[会话联网工具参考](./api-session-web-tools.md)。
+>
+> **v4.66.0 本轮联网资料来源清单（历史；纯前端只读投影，无新增 HTTP 路由）**：不增加、变更任何 HTTP 请求字段、响应字段、路由或事件类型，仍由既有 `GET /api/v1/cloud/sessions/:id/events` 返回规范 `agent.tool_use`、配对 `agent.tool_result` 与 `agent.message`。浏览器端按用户回合累计成功可解析的 WebSearch/WebFetch 记录，只作为当前回答旁的来源展示，不写库、不替换回答或工具正文、不声称引用核验或事实认证；数据与安全边界见[联网来源只读参考](./api-web-source-ledger.md)与[ADR-0090](../decisions/0090-web-source-ledger.md)。
 >
 > **v4.65.0 原生联网工具（历史；无新增 HTTP 路由）**：`WebSearch`／`WebFetch` 是既有 Agent 工具权限与 Runtime 内部能力，不是宿主新端点。新 Agent 默认工具集八项、旧保存版本不改写；既有 Agent 创建／版本更新可写入工具名，执行／咨询的 Runtime 调用仍写既有工具事件与账本，直接、一次性整理与收尾无工具。输入边界、错误与边界见[原生工具与安全参考](./api-native-web-tools.md)、[Agent 工具契约](./api-agents.md)及[事件参考](./api-events-and-streaming.md)。
 >

@@ -1,0 +1,431 @@
+{
+  "schema": "yangcloud-live-acceptance/v472",
+  "version": "v4.72.0",
+  "feature": "saved-answer raw/plain copy and standalone Markdown export",
+  "mode": "mobile",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "browser": {
+    "name": "Google Chrome",
+    "version": "159.0.8154.110",
+    "mode": "headless=new raw CDP; real pointer/touch and clipboard readback; mobile viewport touch emulation"
+  },
+  "health": {
+    "version": "4.72.0",
+    "status": "ok",
+    "ready": "ready",
+    "ok": true,
+    "checks": {
+      "database": "ok",
+      "request_log": "ok"
+    },
+    "registration": "closed",
+    "secure_cookies": true,
+    "hsts": true
+  },
+  "fixture": {
+    "ownership": "own isolated QA fixtures only; two saved answers produced by earlier own QA runs with OpenCode Go Flash",
+    "newModelCalls": 0,
+    "rich": {
+      "id": "abm_cffa953298a92a51813a0775",
+      "session_id": "sess_7a110e8011cd1361dbff9526",
+      "event_id": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+      "title": "QA v4.56.0｜收起长回答与定位后自动展开",
+      "answer_chars": 1843,
+      "raw_sha256": "55af5bad34ea3f6d89ec5bc256c4b744c60e0a5d081c8728f0c3cc37580c41a4",
+      "note": "QA v4.72.0 导出检查：保留此段备注快照。\n第二行：发布前再核对数字与风险。\n\n> 不改动原回答。"
+    },
+    "old": {
+      "id": "abm_bf620ce284ae78ce95808caf",
+      "session_id": "sess_dfacf3417395ce6ca59b3358",
+      "title": "QA v4.49.0｜交付文件回链验收",
+      "answer_chars": 117,
+      "note": "QA v4.71.0 深链接：回到较早的原回答，不改变原文。"
+    },
+    "notesSeededThenRemovedAfterQA": true
+  },
+  "passed": 29,
+  "total": 29,
+  "failures": 0,
+  "screens": [
+    "v4.72.0-saved-answer-export-mobile-01-library.png",
+    "v4.72.0-saved-answer-export-mobile-02-detail-actions.png",
+    "v4.72.0-saved-answer-export-mobile-03-raw-copied.png",
+    "v4.72.0-saved-answer-export-mobile-04-plain-copied.png",
+    "v4.72.0-saved-answer-export-mobile-05-export-error.png",
+    "v4.72.0-saved-answer-export-mobile-06-download-success.png",
+    "v4.72.0-saved-answer-export-mobile-07-download-cleared.png"
+  ],
+  "checks": [
+    {
+      "name": "own hardened production reports v4.72.0 ready with closed registration, secure cookies and HSTS",
+      "ok": true
+    },
+    {
+      "name": "workspace library contains only the two seeded own QA saved answers with their notes",
+      "ok": true
+    },
+    {
+      "name": "export name is a safe single Markdown filename derived from title and a bounded bookmark token",
+      "ok": true
+    },
+    {
+      "name": "read-only plain projection differs from canonical raw text and is nonempty for the own rich answer",
+      "ok": true
+    },
+    {
+      "name": "saved-answer library lists both own QA answers with current notes and opens selected saved-answer detail",
+      "ok": true
+    },
+    {
+      "name": "axe library reports zero violations",
+      "ok": true
+    },
+    {
+      "name": "saved-answer detail still shows the original canonical rich answer and the shared note alongside the new export controls",
+      "ok": true
+    },
+    {
+      "name": "detail action group exposes raw copy, plain copy, Markdown download, original answer and cancel as five native controls",
+      "ok": true
+    },
+    {
+      "name": "new export controls have explicit accessible names and title text explaining the snapshot and raw answer boundary",
+      "ok": true
+    },
+    {
+      "name": "detail actions fits narrow viewport and every action has a usable pointer or touch target",
+      "ok": true
+    },
+    {
+      "name": "scrolling the saved-answer footer into view does not disturb note or answer content",
+      "ok": true
+    },
+    {
+      "name": "axe detail reports zero violations",
+      "ok": true
+    },
+    {
+      "name": "clicking 复制原文 puts the exact canonical Markdown on the real browser clipboard and shows copied feedback",
+      "ok": true
+    },
+    {
+      "name": "raw-copy feedback is visible without a download notification or data mutation",
+      "ok": true
+    },
+    {
+      "name": "axe raw-copied reports zero violations",
+      "ok": true
+    },
+    {
+      "name": "clicking 纯文本 copies the literal plain-text projection exactly, distinct from canonical raw Markdown, with feedback",
+      "ok": true
+    },
+    {
+      "name": "plain-copy feedback remains alongside five enabled actions with no export notification yet",
+      "ok": true
+    },
+    {
+      "name": "axe plain-copied reports zero violations",
+      "ok": true
+    },
+    {
+      "name": "a local Blob export failure shows a labelled inline alert with the promised recovery wording and leaves the reader usable",
+      "ok": true
+    },
+    {
+      "name": "axe export-error reports zero violations",
+      "ok": true
+    },
+    {
+      "name": "successful download replaces the error with a polite inline status naming the generated Markdown file, while keeping all controls enabled",
+      "ok": true
+    },
+    {
+      "name": "browser downloads exactly one file with the sanitized title-derived filename",
+      "ok": true
+    },
+    {
+      "name": "downloaded bytes are UTF-8 Markdown with a quoted current-note snapshot and provenance metadata",
+      "ok": true
+    },
+    {
+      "name": "exported content exactly matches the deterministic renderer and the answer tail is the untouched canonical Markdown",
+      "ok": true
+    },
+    {
+      "name": "axe download-success reports zero violations",
+      "ok": true
+    },
+    {
+      "name": "the success feedback clears after its bounded interval without deleting the downloaded file or altering the reader",
+      "ok": true
+    },
+    {
+      "name": "copy and download interaction performs zero API writes or model calls",
+      "ok": true
+    },
+    {
+      "name": "shared bookmark library, notes, recorded answer text, turns, session rows and usage ledger remain byte-identical",
+      "ok": true
+    },
+    {
+      "name": "real browser recorded no console, runtime, log or HTTP errors during copy, simulated failure or download",
+      "ok": true
+    }
+  ],
+  "observations": {
+    "actions": [
+      {
+        "label": "复制原文",
+        "accessibleName": "复制这条收藏回答的 Markdown 原文，逐字不改",
+        "width": 90,
+        "height": 44
+      },
+      {
+        "label": "纯文本",
+        "accessibleName": "复制这条回答的纯文本，不含 Markdown 标记",
+        "width": 77,
+        "height": 44
+      },
+      {
+        "label": "下载 Markdown",
+        "accessibleName": null,
+        "width": 130.89,
+        "height": 44
+      },
+      {
+        "label": "回到原回答",
+        "accessibleName": null,
+        "width": 103.7,
+        "height": 44
+      },
+      {
+        "label": "取消收藏",
+        "accessibleName": null,
+        "width": 71.77,
+        "height": 44
+      }
+    ],
+    "rawCopy": {
+      "exact": true,
+      "clipboardChars": 1843,
+      "clipboardSha256": "55af5bad34ea3f6d89ec5bc256c4b744c60e0a5d081c8728f0c3cc37580c41a4",
+      "feedback": {
+        "text": "已复制 已复制到剪贴板",
+        "ariaLabel": "已复制",
+        "title": "复制这条收藏回答的 Markdown 原文，逐字不改",
+        "sr": "已复制到剪贴板"
+      }
+    },
+    "plainCopy": {
+      "exact": true,
+      "clipboardChars": 1749,
+      "clipboardSha256": "edbfa8865399ce205a53591b4f65347582ccbeb2b9801c41a18a846b74282830",
+      "differsFromRaw": true,
+      "feedback": {
+        "text": "已复制 回答的纯文本已复制到剪贴板",
+        "ariaLabel": "已复制这条回答的纯文本",
+        "title": "复制为可直接粘贴的纯文本：去掉 Markdown 标记，表格以制表符分列；不改动原回答。",
+        "sr": "回答的纯文本已复制到剪贴板"
+      }
+    },
+    "exportError": {
+      "status": {
+        "className": "saved-answer-export-status is-error",
+        "role": "alert",
+        "text": "下载未完成：未能生成 Markdown 文件，请重试。",
+        "box": {
+          "x": 30,
+          "y": 797.78,
+          "w": 330,
+          "h": 37.8,
+          "right": 360,
+          "bottom": 835.58
+        }
+      },
+      "files": [],
+      "rawStillPresent": true,
+      "plainStillPresent": true,
+      "downloadDisabled": false
+    },
+    "exportSuccess": {
+      "status": {
+        "className": "saved-answer-export-status is-success",
+        "role": "status",
+        "text": "已生成 Markdown 文件，交给浏览器保存：yangcloud-saved-answer-QA v4.56.0｜收起长回答与定位后自动展开-813a0775.md",
+        "box": {
+          "x": 30,
+          "y": 749.78,
+          "w": 330,
+          "h": 77.39,
+          "right": 360,
+          "bottom": 827.17
+        }
+      },
+      "rawCopyAfter": {
+        "text": "复制原文",
+        "ariaLabel": "复制这条收藏回答的 Markdown 原文，逐字不改",
+        "title": "复制这条收藏回答的 Markdown 原文，逐字不改",
+        "sr": ""
+      },
+      "plainCopyAfter": {
+        "text": "纯文本",
+        "ariaLabel": "复制这条回答的纯文本，不含 Markdown 标记",
+        "title": "复制为可直接粘贴的纯文本：去掉 Markdown 标记，表格以制表符分列；不改动原回答。",
+        "sr": ""
+      },
+      "document": {
+        "clientW": 390,
+        "scrollW": 390,
+        "clientH": 844,
+        "scrollH": 3065
+      }
+    },
+    "download": {
+      "filename": "yangcloud-saved-answer-QA v4.56.0｜收起长回答与定位后自动展开-813a0775.md",
+      "expectedFilename": "yangcloud-saved-answer-QA v4.56.0｜收起长回答与定位后自动展开-813a0775.md",
+      "bytes": 5710,
+      "sha256": "8f29f7b2d2fb2255fa8be9f98ff2f52891b057a13400dda55dce0e1b15b115fa",
+      "utf8Characters": 2268,
+      "lines": 75,
+      "exportedAt": "2026-12-23T13:31:55.839Z",
+      "timestampWithinClick": true,
+      "exactRenderedFile": true,
+      "rawAnswerTailExact": true,
+      "hasBom": false,
+      "endsWithAnswer": true,
+      "hasSnapshotNote": true
+    },
+    "downloadMode": "Browser.setDownloadBehavior",
+    "errorMode": "Only URL.createObjectURL was temporarily made to throw in this QA page, then restored; this simulated a local browser failure. No server write or file was made for the error state."
+  },
+  "errors": {
+    "console": [],
+    "runtime": [],
+    "log": [],
+    "http": []
+  },
+  "apiRequests": [
+    {
+      "method": "GET",
+      "path": "/api/auth/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/answer-bookmarks?page=1&page_size=10"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/answer-bookmarks/abm_cffa953298a92a51813a0775"
+    }
+  ],
+  "beforeDb": {
+    "rich": {
+      "events": "f52bf09e9f184e90ee5d48cf2fba5ba5836fe7b11c32b98901e2c2f54d15c113",
+      "turns": "8e0719d3e86a8754aab60a2722a87851595fcae281c03553b513154d495e9f19",
+      "session": "d95a8fb81724f8f5b249e480ad7d9da1fbe56978c98695f5033837446b4ab289",
+      "bookmark": "13c6545281e857e67c57b3eafdf9555ce14092c8a070316b6347fb0fb2a76a75"
+    },
+    "old": {
+      "events": "74cbd0c2f7efacfd15e56af97b856438647a43351851aedd8b03f88fc79e3eeb",
+      "turns": "c83ddee9cb30090066231098ce92388c4da896c9dcc345dd04c3247b7ccbf191",
+      "session": "5b90e256e5587217b1a076d36b7f00be013b0141cf68d957c2237ac3a4728778",
+      "bookmark": "fe31bb94d2afff9c31d5df47aa29f8f58012f5fd35c201205e8a58dac27a5ab8"
+    },
+    "usageLedger": "7bb00292d7c9bac0866ffed0c1a6d488d43c1b46406b7275ad1a065c02366a42"
+  },
+  "afterDb": {
+    "rich": {
+      "events": "f52bf09e9f184e90ee5d48cf2fba5ba5836fe7b11c32b98901e2c2f54d15c113",
+      "turns": "8e0719d3e86a8754aab60a2722a87851595fcae281c03553b513154d495e9f19",
+      "session": "d95a8fb81724f8f5b249e480ad7d9da1fbe56978c98695f5033837446b4ab289",
+      "bookmark": "13c6545281e857e67c57b3eafdf9555ce14092c8a070316b6347fb0fb2a76a75"
+    },
+    "old": {
+      "events": "74cbd0c2f7efacfd15e56af97b856438647a43351851aedd8b03f88fc79e3eeb",
+      "turns": "c83ddee9cb30090066231098ce92388c4da896c9dcc345dd04c3247b7ccbf191",
+      "session": "5b90e256e5587217b1a076d36b7f00be013b0141cf68d957c2237ac3a4728778",
+      "bookmark": "fe31bb94d2afff9c31d5df47aa29f8f58012f5fd35c201205e8a58dac27a5ab8"
+    },
+    "usageLedger": "7bb00292d7c9bac0866ffed0c1a6d488d43c1b46406b7275ad1a065c02366a42"
+  },
+  "libraryTotal": {
+    "before": 2,
+    "after": 2
+  },
+  "axe": {
+    "caveat": "violations=[] means the automated rule set found no violations in the scanned states; incomplete color-contrast items remain and are never counted as passed or WCAG-certified.",
+    "states": [
+      {
+        "state": "mobile-library",
+        "violations": 0,
+        "passes": 38,
+        "incompleteNodes": 0,
+        "incompleteIds": []
+      },
+      {
+        "state": "mobile-detail",
+        "violations": 0,
+        "passes": 41,
+        "incompleteNodes": 0,
+        "incompleteIds": []
+      },
+      {
+        "state": "mobile-raw-copied",
+        "violations": 0,
+        "passes": 41,
+        "incompleteNodes": 0,
+        "incompleteIds": []
+      },
+      {
+        "state": "mobile-plain-copied",
+        "violations": 0,
+        "passes": 41,
+        "incompleteNodes": 0,
+        "incompleteIds": []
+      },
+      {
+        "state": "mobile-export-error",
+        "violations": 0,
+        "passes": 41,
+        "incompleteNodes": 0,
+        "incompleteIds": []
+      },
+      {
+        "state": "mobile-download-success",
+        "violations": 0,
+        "passes": 41,
+        "incompleteNodes": 0,
+        "incompleteIds": []
+      }
+    ]
+  },
+  "notes": [
+    "Frontend-only: no new server route, table, dependency, model call or API write. Both viewports ran against the same two own QA saved answers and notes, then the seeded bookmarks were removed.",
+    "Both copies were asserted against the real navigator.clipboard.readText() value: raw = 1843 canonical characters; plain = 1749 characters from the deterministic Markdown plain-text projection.",
+    "Download used headless Chrome Browser.setDownloadBehavior and inspected the actual UTF-8 file: 5710 bytes, 75 lines, exact deterministic renderer output with exportedAt measured, untouched canonical answer tail, and quoted current note snapshot.",
+    "First desktop run caught a real contrast defect in the translucent sticky topbar while scrolled over content: axe measured 3.85:1 for .topbar-provider on #dadad6. The shared topbar is now opaque #f9f8f4 (5.09:1 for the provider status); final both viewports have zero axe violations.",
+    "Final axe violations=[] on six states per viewport. Desktop still reports one color-contrast incomplete node in each state; mobile reports none. Incomplete is disclosed only and is never reported as pass or WCAG certification. No screen reader testing was done."
+  ],
+  "defectsFoundAndFixed": [
+    {
+      "defect": "Translucent sticky topbar inherited scrolled content behind it; provider status contrast fell to 3.85:1 in the download-success state.",
+      "foundBy": "Real desktop Chrome axe audit after scrolling the reader actions into view.",
+      "fix": "Changed only the shared .topbar surface from rgba(249,248,244,.86) with backdrop-filter to opaque #f9f8f4, removing underlying-content influence.",
+      "regression": "Automated saved-answer export test asserts opaque topbar plus provider status color; desktop and mobile Chrome audits rerun after rebuild."
+    },
+    {
+      "defect": "First export filename sanitizer left doubled separators when punctuation and spaces were adjacent.",
+      "foundBy": "New pure export test before live QA.",
+      "fix": "Collapsed duplicate dashes after replacing invalid title characters; safe filename is 60 code points plus a short bookmark token.",
+      "regression": "Saved-answer export filename test covers punctuation, controls, path traversal, Unicode bounds and fallback."
+    }
+  ]
+}

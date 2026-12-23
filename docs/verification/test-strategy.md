@@ -1,12 +1,14 @@
 # 测试策略
 
-> 2026-12-23 · v4.71.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
+> 2026-12-23 · v4.72.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
 
 ![发布与质量循环：版本演进、自动门槛、真实场景验收与证据留档](../diagrams/12-release-quality-loop.png)
 
 *图 12 · 质量不是一句“已验证”：每次都按同一组门槛跑，再把结果和没验证的部分一起留档。该图为 v2.2 图示快照，当前机制说明以本文和架构页为准。*
 
-**v4.71.0 收藏回答回到原回答位置（最新）**：新增 `tests/answer-jump.test.ts`（`pnpm test:answer-jump`）**5项通过**：单一合法 `event` 参数解析、重复/非法/超长拒绝与无关参数保留；地址编码与所有定位提示的诚实文案；原生 `status`／`alert`、可用动作和 SSR；定位接入只读可读且未泄漏的规范回答根节点、最多8页静默补载、消退高亮与焦点语义；作用域 CSS 和无新依赖。真实加固生产 Chrome159 两视口各 **33/33**：只读定位此前自有真实 Flash 回答夹具（无需新模型调用），验证两页较早历史自动补载、耗尽三页的缺失目标、不可读及无效参数、保留原生折叠、零写请求、规范存储哈希不变、两端截图与可访问性。最终 `pnpm verify` 退出0（`.research/qa/v471-final-verify.log`）：严格 TS、**512项自动检查／228 TS/TSX模块／228节点／0本地环／0层违规／Session组合63模块／Vite1983**，临时 axe 副本移除。axe `violations=[]`，但桌面五态与手机四态颜色对比度仍为 incomplete，不当通过。详见[验收报告](./acceptance-report.md)与[定位架构](../architecture/saved-answer-return.md)。
+**v4.72.0 收藏回答复制与 Markdown 快照导出（最新）**：新增 `tests/saved-answer-export.test.ts`（`pnpm test:saved-answer-export`）**6项通过**：文件名 NFC、Unicode 安全清理、最长60码点、空标题回退与书签短标记；导出头/来源时间、当前备注逐行引用、空备注及含 CRLF 的原回答精确子串；既有纯文本投影独立；Blob 为正确 UTF-8 与无网络写；收藏详情原生动作/计时器/status与alert接入；半透明顶栏对比回归（不透明 `#f9f8f4`、提供者色、手机触控）。真实 Chrome159 两视口各 **29/29**，真实剪贴板读回原文1843／纯文本1749字符逐字节相等，注入 Blob 故障仅得行内错误，真实下载 UTF-8 Markdown 5710字节/75行；零写请求、规范哈希不变。全量 `pnpm verify` 退出0：**518项自动／229 TS/TSX模块／229节点／0环／0层违规／Vite1984**。六态 violations空，桌面每态1个 contrast incomplete、手机0；**incomplete 不当通过或 WCAG**。
+
+**v4.71.0 收藏回答回到原回答位置（历史）**：新增 `tests/answer-jump.test.ts`（`pnpm test:answer-jump`）**5项通过**：单一合法 `event` 参数解析、重复/非法/超长拒绝与无关参数保留；地址编码与所有定位提示的诚实文案；原生 `status`／`alert`、可用动作和 SSR；定位接入只读可读且未泄漏的规范回答根节点、最多8页静默补载、消退高亮与焦点语义；作用域 CSS 和无新依赖。真实加固生产 Chrome159 两视口各 **33/33**：只读定位此前自有真实 Flash 回答夹具（无需新模型调用），验证两页较早历史自动补载、耗尽三页的缺失目标、不可读及无效参数、保留原生折叠、零写请求、规范存储哈希不变、两端截图与可访问性。最终 `pnpm verify` 退出0（`.research/qa/v471-final-verify.log`）：严格 TS、**512项自动检查／228 TS/TSX模块／228节点／0本地环／0层违规／Session组合63模块／Vite1983**，临时 axe 副本移除。axe `violations=[]`，但桌面五态与手机四态颜色对比度仍为 incomplete，不当通过。详见[验收报告](./acceptance-report.md)与[定位架构](../architecture/saved-answer-return.md)。
 
 **v4.70.0 收藏回答有界字面搜索（历史）**：新增 `tests/bookmark-search.test.ts`（`pnpm test:bookmark-search`）**5项通过**：NFKC、空白折叠及 Unicode 小写归一后只在标题／备注／原文逐字段字面匹配，通配与语义字符不解释，摘录至多160字符且不修改源回答；深处命中窗口保留后文并补回归；扫描预算、截断与实际总数诚实；搜索框与清除控件可访问语义、作用域 CSS。扩展现有 `tests/bookmark-notes.test.ts`（4项通过）验证带标题、收藏时间及条目 ID 的重复 landmark 名称；契约测试扩展隔离 HTTP＋SQLite 搜索字段、空／超长查询、最多5000条扫描、归档可见、已取消或软删会话隐藏、分页和跨工作区隔离。最终 `pnpm verify` 退出0（`.research/qa/v470-final-verify.log`）：严格 TS、**507项自动检查／225 TS/TSX模块／225节点／0本地环／0层违规／Session组合63模块／Vite1980**，临时 axe 副本移除。真实加固生产Chrome159两视口各 **49/49**（共98），三条自有隔离 Flash 回答与共享备注，搜索只读15次GET、无模型调用或写入，规范事件保持字节一致。所有已跑 axe `violations=[]`，但桌面每态仍有 `color-contrast` incomplete 1节点，手机已跑态无 incomplete 节点，**不当通过或WCAG**。见 [ADR-0094](../decisions/0094-saved-answer-search.md)、[验收报告](./acceptance-report.md)与[实测 JSON](../evidence/v4.70.0-bookmark-search-desktop-live.json)。
 

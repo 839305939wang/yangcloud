@@ -92,7 +92,7 @@ img, svg { display: inline-block; vertical-align: middle; }
 .sidebar-doc-link { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; font-size: 11.5px; color: #5a6e60; }
 .sidebar-doc-link:hover { color: var(--accent-deep); }
 .sidebar-scrim { display: none; }
-.topbar { height: 59px; padding: 0 36px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid rgba(224,221,214,.72); background: rgba(249,248,244,.86); backdrop-filter: blur(16px); position: sticky; top: 0; z-index: 35; }
+.topbar { height: 59px; padding: 0 36px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid rgba(224,221,214,.72); background: #f9f8f4; position: sticky; top: 0; z-index: 35; }
 .topbar-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .topbar-menu { display: none !important; }
 .breadcrumbs { display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; font-size: 12.5px; color: #6a6a6a; }
@@ -4175,4 +4175,18 @@ body.modal-open { overflow: hidden; }
   .answer-jump-actions { width: 100%; padding-left: 24px; }
   .answer-jump-action, .answer-jump-dismiss { min-height: 44px; flex: 1; padding: 0 12px; }
   .chat-msg.chat-answer-located { box-shadow: 0 0 0 4px #eaf4eb; }
+}
+
+/* v4.72.0 — copy a saved answer as raw Markdown or plain text, and download a self-contained snapshot. */
+.saved-answer-actions .saved-answer-copy,
+.saved-answer-actions .chat-answer-plain { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 32px; padding: 6px 10px; border: 1px solid #c7d3c8; border-radius: 9px; background: #fbfcf7; color: #254e38; font-family: inherit; font-size: 12px; font-weight: 600; line-height: 1.4; white-space: nowrap; cursor: pointer; }
+.saved-answer-actions .saved-answer-copy:hover, .saved-answer-actions .chat-answer-plain:hover { border-color: #9db5a3; background: #eef4ec; color: #173d2a; }
+.saved-answer-actions .saved-answer-copy:focus-visible, .saved-answer-actions .chat-answer-plain:focus-visible { outline: 2px solid #2d6c4e; outline-offset: 2px; }
+.saved-answer-actions .saved-answer-copy > svg, .saved-answer-actions .chat-answer-plain > svg { flex: none; }
+.saved-answer-export-status { flex-basis: 100%; display: flex; align-items: flex-start; gap: 6px; margin: 0; padding: 8px 10px; border: 1px solid #a7c7af; border-radius: 8px; background: #eef7ef; color: #1e4a34; font-size: 11.5px; line-height: 1.65; overflow-wrap: anywhere; }
+.saved-answer-export-status > svg { flex: none; margin-top: 2px; }
+.saved-answer-export-status.is-error { border-color: #d5ad96; background: #fff4eb; color: #6a2d14; }
+@media (max-width: 600px) {
+  .saved-answer-actions .saved-answer-copy, .saved-answer-actions .chat-answer-plain { min-height: 44px; padding: 8px 11px; }
+  .saved-answer-export-status { font-size: 12px; }
 }

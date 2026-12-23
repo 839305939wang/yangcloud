@@ -1,6 +1,20 @@
-# 验收报告：v4.71.0 收藏回答回到原回答位置（v4.70.0 及更早为历史）
+# 验收报告：v4.72.0 收藏回答可复制原文、纯文本并下载 Markdown（v4.71.0 及更早为历史）
 
-> **当前事实：2026-12-23（Asia/Shanghai）· YangCloud v4.71.0** · [文档中心](../README.md) · [ADR-0095](../decisions/0095-saved-answer-return.md) · [定位架构](../architecture/saved-answer-return.md) · [证据图库](./evidence-gallery.md)
+
+
+> **当前事实：2026-12-23（Asia/Shanghai）· YangCloud v4.72.0** · [文档中心](../README.md) · [ADR-0096](../decisions/0096-saved-answer-export.md) · [导出架构](../architecture/saved-answer-export.md) · [导出格式 v1](../reference/saved-answer-export-format.md) · [证据图库](./evidence-gallery.md)
+
+**交付与边界**：独立收藏详情页在只读回答上新增原生「复制原文」「纯文本」「下载 Markdown」。原文复制逐字保留规范 `answer_text` 原始 Markdown；纯文本复用既有 `answerPlainText` 确定性投影；下载由纯前端 `savedAnswerExport.ts` 生成 `yangcloud.saved-answer` v1 快照，先清理并限长文件名（最多60码点、保留中文、空标题回退），文本包含格式注释、原会话标题、收藏／回答／导出时间与 ID、当前共享备注的引用快照（空备注明确说明）及逐字嵌入的回答原文（保留原换行，仅缺末尾 LF 时补一个）。生成失败显示行内 alert，成功只说明已生成文件并交给浏览器保存，约6秒清除；不是服务端导出、上传、同步、加密、批量、PDF 或归纳归档，不确认浏览器最终落盘。下载与复制不改规范回答、事件、书签、共享备注、归档、预算或账本，没有新路由、表、依赖、模型调用或费用。
+
+**浏览器验收**：加固生产、真实 Chrome159，自有两份历史 QA 收藏（此前自建真实 Flash 回答；本轮不调用模型）及临时自建备注。桌面1440×900真实鼠标与手机390×844真实触控各 **29/29**，共 **58/58**：验证目录到详情、原生按钮与加载／可访问名称、真实剪贴板读回原文1843字符与纯文本1749字符均与预期逐字节相等、反馈重置；仅在页面内让 `URL.createObjectURL` 抛错时显示“下载未完成”行内告警并保留内容，恢复后触发一次真实下载：UTF-8 Markdown **5710字节／75行**，含动态导出时间、当前多行备注快照、来源信息与完好的原文尾部，导出文本与纯函数一致；提示约6秒后清除。两视口零业务写请求、零模型调用，规范存储数组／事件／书签与备注哈希不变，控制台／运行时／应用日志／HTTP 错误为空。桌面操作按钮约31–32px、手机作用域内44px，无外层横溢；本轮终验没有未修产品缺陷。
+
+**自动门槛与证据**：新增 `tests/saved-answer-export.test.ts`（`pnpm test:saved-answer-export`）**6项通过**：文件名 NFC／Unicode 清理／最长60码点／空标题与书签短标记；快照来源信息、当前备注逐行引用、空备注与含 CRLF 的精确原文子串；纯文本独立投影；Blob UTF-8 字节与无网络写；页面按钮、计时器、role status/alert 接入；不透明顶栏、提供者颜色、触控与对比回归 CSS。最终 `pnpm verify` 退出0（`.research/qa/v472-final-verify.log`）：严格 TypeScript、**518项自动检查／229 TS/TSX模块／229节点／0本地环／0层违规／Vite1984**；产物 `index-Bc37FNIZ.js` 1,155.34kB（gzip344.39）、`index-7-2D1CXh.css` 348.78kB（gzip66.38），懒加载 `TerminalPanel-DBvTakOY.js` 344.46kB与CSS 5.24kB，只有既有大 chunk 警告。归档14张真实 PNG与[桌面脱敏 JSON](../evidence/v4.72.0-saved-answer-export-desktop-live.json)、[手机脱敏 JSON](../evidence/v4.72.0-saved-answer-export-mobile-live.json)，各视口7状态；证据说明见[证据目录](../evidence/README.md)。
+
+**可访问性与未覆盖边界**：本轮真实桌面验收先在滚动后的下载成功状态捕获顶栏提供者文字对比仅3.85:1：原因是 sticky `.topbar` 半透明背景与 blur 透出下方内容；已改为不透明 `#f9f8f4`（该字对比约5.09:1），保留布局并加入 CSS 回归断言后重建并重跑两视口。最终 axe 桌面六态均为 `violations=[]`，但每态仍各有1个 `color-contrast` incomplete 节点；手机六态均为 `violations=[]` 且无 incomplete 节点。incomplete 为自动工具未判定，**绝不当作通过或 WCAG 合规**。人工查看两端最终截图，不等于真实屏幕阅读器／所有浏览器或所有辅助技术验证；移动为真实触控模拟而非实体设备。本轮没有重测非关联 API，导出内容的正确性以源回答逐字保留为准，不评估回答语义；明文快照可含敏感信息，用户自行决定保存与分享；生成成功不代表最终落盘、磁盘可用或文件未被浏览器改名。其余运行边界以[路线与边界](../history/roadmap-and-limits.md)为准。
+
+## 历史验收：v4.71.0 收藏回答回到原回答位置（原交付记录）
+
+> **历史事实：2026-12-23（Asia/Shanghai）· YangCloud v4.71.0** · [文档中心](../README.md) · [ADR-0095](../decisions/0095-saved-answer-return.md) · [定位架构](../architecture/saved-answer-return.md) · [证据图库](./evidence-gallery.md)
 
 **交付与边界**：独立收藏详情页的「原会话」只打开最新位置；新增原生「回到原回答」链接，打开同一会话的 `/sessions/:sessionId?event=evt_…`。纯前端严格解析一个合法事件参数，只在当前已加载的可读、未泄漏且确有规范回答根节点的 `agent.message` 中定位；必要时静默沿现有事件分页补载更早历史，自动最多 **8 页**。成功后滚动并原生聚焦确切回答，临时墨绿高亮约 **3.2 秒**后消退；目标回答可继续原生折叠／展开。无效或重复参数、目标不可读、加载失败、未找到及历史耗尽各有明确行内状态或告警，可显式重试、继续查找或只移除 `event` 参数；不伪造定位，不清空草稿，不改规范回答、事件、归档、预算或账本。无新路由、表、依赖、模型调用或费用；不是永久锚点或任意事件跳转，自动范围外仍需用户显式继续查找，当前未保留的历史不能恢复。
 

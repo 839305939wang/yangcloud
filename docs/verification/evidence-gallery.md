@@ -1,13 +1,32 @@
 # 证据图库
 
-> 2026-12-23 · v4.71.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-23 · v4.72.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.71 → v4.70 → v4.69 → v4.68 → v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **840 件原始证据 = 657 PNG + 52 JPEG + 131 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.72 → v4.71 → v4.70 → v4.69 → v4.68 → v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **840 件原始证据 = 657 PNG + 52 JPEG + 131 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
 
-## v4.71.0 收藏回答回到原回答：准确定位、有界翻页、不修改历史（当前）
+## v4.72.0 收藏回答可复制原文、复制纯文本与下载 Markdown（当前）
+
+**范围与结果**：加固生产、真实 Chrome159 与自有两份历史 QA 收藏（此前自建真实 Flash 回答；本轮无新模型调用或费用）。桌面1440×900真实鼠标、手机390×844真实触控各 **29/29**，共 **58/58**。验证详情原生动作与焦点／状态；真实剪贴板读回原文1843字符、纯文本1749字符均与预期逐字节相等；注入 `URL.createObjectURL` 抛错只显示行内告警；真实下载一份UTF-8 Markdown快照5710字节、75行，包含动态导出时间、当前多行备注引用与原样回答原文；生成成功提示表明交给浏览器保存、约6秒后清除。零业务写请求／模型调用，规范存储哈希不变，无控制台、运行时、应用日志或网络错误。归档14 PNG＋2份脱敏JSON。
+
+- **真实修复与边界**：滚动到详情底部动作区后 axe 捕获半透明 sticky 顶栏造成 `topbar-provider` 字对比仅3.85:1；改为不透明 `#f9f8f4` 后对比约5.09:1，并加 CSS 回归断言，随后重跑两视口。桌面六态 `violations=[]`，但每态仍有1个 `color-contrast` incomplete；手机六态无 incomplete，**均不当通过或 WCAG**。导出是浏览器生成的非加密单条快照，不代表服务端归档、批量、同步或最终落盘保证；文字正确性未作模型语义核验。
+- **原始附件**：[桌面脱敏 JSON](../evidence/v4.72.0-saved-answer-export-desktop-live.json) · [手机脱敏 JSON](../evidence/v4.72.0-saved-answer-export-mobile-live.json)。每张 PNG 为最终真实状态；两视口是独立自有夹具。
+
+| 真实操作状态 | 桌面1440×900 | 手机390×844 |
+|---|---|---|
+| 收藏目录入口 | ![桌面01-library](../evidence/v4.72.0-saved-answer-export-desktop-01-library.png) | ![手机01-library](../evidence/v4.72.0-saved-answer-export-mobile-01-library.png) |
+| 收藏详情动作区：原文／纯文本复制、下载、回到原回答 | ![桌面02-detail-actions](../evidence/v4.72.0-saved-answer-export-desktop-02-detail-actions.png) | ![手机02-detail-actions](../evidence/v4.72.0-saved-answer-export-mobile-02-detail-actions.png) |
+| 原样复制成功反馈 | ![桌面03-raw-copied](../evidence/v4.72.0-saved-answer-export-desktop-03-raw-copied.png) | ![手机03-raw-copied](../evidence/v4.72.0-saved-answer-export-mobile-03-raw-copied.png) |
+| 纯文本复制成功反馈 | ![桌面04-plain-copied](../evidence/v4.72.0-saved-answer-export-desktop-04-plain-copied.png) | ![手机04-plain-copied](../evidence/v4.72.0-saved-answer-export-mobile-04-plain-copied.png) |
+| 生成文件失败的行内告警 | ![桌面05-export-error](../evidence/v4.72.0-saved-answer-export-desktop-05-export-error.png) | ![手机05-export-error](../evidence/v4.72.0-saved-answer-export-mobile-05-export-error.png) |
+| 真实下载成功、说明交给浏览器保存 | ![桌面06-download-success](../evidence/v4.72.0-saved-answer-export-desktop-06-download-success.png) | ![手机06-download-success](../evidence/v4.72.0-saved-answer-export-mobile-06-download-success.png) |
+| 约6秒后下载提示清除 | ![桌面07-download-cleared](../evidence/v4.72.0-saved-answer-export-desktop-07-download-cleared.png) | ![手机07-download-cleared](../evidence/v4.72.0-saved-answer-export-mobile-07-download-cleared.png) |
+
+见[ADR-0096](../decisions/0096-saved-answer-export.md)、[导出架构](../architecture/saved-answer-export.md)、[导出格式 v1](../reference/saved-answer-export-format.md)与[验收报告](./acceptance-report.md)。
+
+## v4.71.0 收藏回答回到原回答：准确定位、有界翻页、不修改历史（历史）
 
 **范围与结果**：加固生产、Chrome159、两个自有隔离历史夹具（此前自建真实 Flash 回答；本轮没有模型调用）及自建临时收藏。桌面1440×900真实鼠标、手机390×844真实触控各 **33/33**，共 **66/66**；验证详情原生返回链接、精确可读回答根节点聚焦/滚动/高亮、高亮约3.2秒消退、原生折叠/展开、需两页的较早回答静默补页、缺失目标耗尽三页、无效参数与无更早历史说明、清除参数不留额外 GET，零写请求／错误，规范事件与存储行哈希不变。详情入口桌面约31px高、手机实测44px；两端均检查布局无外层溢出。
 

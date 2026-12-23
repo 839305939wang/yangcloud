@@ -16,6 +16,8 @@ check('categories are presentation-only and unknown tools stay visible as other'
   assert.equal(activityCategory('Bash'), 'command');
   assert.equal(activityCategory('Glob'), 'search');
   assert.equal(activityCategory('Grep'), 'search');
+  assert.equal(activityCategory('WebSearch'), 'web');
+  assert.equal(activityCategory('WebFetch'), 'web');
   assert.equal(activityCategory('TodoWrite'), 'plan');
   assert.equal(activityCategory('future_tool'), 'other');
 });
@@ -68,6 +70,9 @@ check('summaries show honest counts while work is pending, finished, or contains
   assert.equal(s.phase, 'attention');
   assert.equal(s.pending, 1);
   assert.equal(s.headline, '已有 1 项出错 · 仍在继续');
+  const web = summarizeActivity([{ event: use('w1','WebSearch') }, { event: use('w2','WebFetch') }]);
+  assert.equal(web.headline, '正在联网查阅…');
+  assert.equal(web.breakdown, '联网查阅 2');
 });
 
 check('a completed call is matched by tool_use event id, never by its own result id', () => {

@@ -5,7 +5,7 @@ import { GatewayError, streamChat, type ChatMessage, type ModelUsage, type Strea
 
 /** Bounded, host-side helpers for drafting only. They never create an Agent, write a Session or expose provider credentials. */
 export const PROMPT_ASSIST_LIMITS = { brief: 2000, draft: 20000, name: 256, description: 2000, skills: 30, skillName: 120, maxOutputTokens: 8192, timeoutMs: 300000 } as const;
-export const PROMPT_ASSIST_TOOLS = ['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep'] as const;
+export const PROMPT_ASSIST_TOOLS = ['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep', 'WebSearch', 'WebFetch'] as const;
 export type PromptAssistMode = 'create' | 'refine';
 export type PromptAssistContext = { name: string; description: string; tools: string[]; skills: string[] };
 export type PromptAssistInput = { model: string; mode: PromptAssistMode; brief: string; draft: string; context: PromptAssistContext };

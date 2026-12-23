@@ -35,7 +35,7 @@ const NODE_DEFS: NodeDef[] = [
   { id: 'runtime', label: '沙箱 Runtime', layer: 'execution', role: '隔离沙箱内的智能体循环', detail: '持有模型循环与工具执行权；每次回合重建', total_label: '有效会话' },
   { id: 'gateway', label: '模型网关', layer: 'dependency', role: '短期能力令牌 · 服务商转发', detail: '宿主持有凭据，按回合授权并转发推理', total_label: '可用对话模型' },
   { id: 'provider', label: '模型服务商', layer: 'external', role: '上游推理服务', detail: 'OpenCode Go / DeepSeek 官方；仅聚合已观测调用', total_label: '已配置服务商' },
-  { id: 'tools', label: '工具集', layer: 'execution', role: 'Runtime 内的受控工具', detail: 'Bash · Read · Write · Edit · Glob · Grep · Skill', total_label: '内置工具类型' },
+  { id: 'tools', label: '工具集', layer: 'execution', role: 'Runtime 内的受控工具', detail: 'Bash · Read · Write · Edit · Glob · Grep · WebSearch · WebFetch · Skill', total_label: '内置工具类型' },
   { id: 'workspace', label: '工作区卷', layer: 'dependency', role: '文件同步与权威副本', detail: '宿主保存权威文件，开场与收尾同步沙箱卷', total_label: '' },
   { id: 'scheduler', label: '部署调度器', layer: 'orchestration', role: '周期计划触发', detail: '宿主 20 秒 tick 触发到期的启用计划', total_label: '启用计划' },
   { id: 'webhooks', label: 'Webhook 发件箱', layer: 'orchestration', role: '事件投递 · 签名 · 重试', detail: '持久 outbox 与指数退避，失败可重试', total_label: '启用端点' },
@@ -73,7 +73,7 @@ export function buildArchitectureSnapshot(workspaceId: string, windowSeconds: nu
     console: total('SELECT COUNT(*) AS n FROM workspace_members WHERE workspace_id = ?', workspaceId),
     external_api: total('SELECT COUNT(*) AS n FROM api_keys WHERE workspace_id = ?', workspaceId),
     api: null, orchestrator: sessionInventory, runtime: sessionInventory, gateway: availableModels,
-    provider: readyProviders, tools: 7, workspace: null,
+    provider: readyProviders, tools: 9, workspace: null,
     scheduler: total('SELECT COUNT(*) AS n FROM deployments WHERE workspace_id = ? AND enabled = 1', workspaceId),
     webhooks: total('SELECT COUNT(*) AS n FROM webhooks WHERE workspace_id = ? AND enabled = 1', workspaceId),
     webhook_receiver: total('SELECT COUNT(*) AS n FROM webhooks WHERE workspace_id = ? AND enabled = 1', workspaceId),
@@ -146,7 +146,7 @@ export function buildArchitectureSnapshot(workspaceId: string, windowSeconds: nu
     series: { bucket_seconds: bucketMs / 1000, buckets }, categories,
     top: { models: ranked(models, true), tools: ranked(tools, false), providers: ranked(modelProviders, true) },
     sessions,
-    inventory: { catalog_models: catalog.length, available_chat_models: availableModels, providers: providersView, registered_tools: 7 },
+    inventory: { catalog_models: catalog.length, available_chat_models: availableModels, providers: providersView, registered_tools: 9 },
     limits: { recent_calls: maxRecentCalls, max_calls_per_workspace: ARCH_MAX_CALLS_PER_WORKSPACE, max_active_per_workspace: ARCH_MAX_ACTIVE_PER_WORKSPACE, max_workspaces: ARCH_MAX_WORKSPACES, active_ttl_ms: ARCH_ACTIVE_TTL_MS, bucket_count: bucketCount },
   };
 }

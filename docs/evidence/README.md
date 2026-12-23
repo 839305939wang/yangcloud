@@ -1,6 +1,8 @@
 # 证据目录
 
-本目录保存可复核的视觉与机器证据（**729 个原始文件：562 张 PNG、52 张 JPEG、115 份 JSON**；连同本说明共 730 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
+本目录保存可复核的视觉与机器证据（**746 个原始文件：574 张 PNG、52 张 JPEG、119 份 JSON**；连同本说明共 747 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
+
+**v4.65.0 原生联网检索与原文读取（当前）**：归档 **12 张真实 Chrome159 PNG＋4 份脱敏 JSON**（`v4.65.0-native-web-tools-editor-desktop-live.json`、`…-editor-mobile-live.json`、`…-session-desktop-live.json`、`…-session-mobile-live.json`，均带 `v4.65.0-` 前缀）。编辑器桌面7/7、手机真实触控8/8：仅操作本轮自有隔离 Flash QA Agent，将默认六工具切到八项保存并刷新核对，版本3→4／4→5，模型与角色保留；截图含开关前后与保存后。真实问答桌面15/15、手机15/15：同一自有隔离 QA Agent 与独立自有会话，自然中文请求检索 example.com 并读原始说明；两视口真实 WebSearch 1次、WebFetch 2次，3次调用、工具回包均成功，无工具格式泄漏。桌面费用 .15 credits、页脚23.4秒；手机 .13 credits、页脚16.6秒。**手机模型正文自述「2次搜索＋3次原文抓取」与规范事件实际1次搜索＋2次抓取不一致**，归档保留该事实，界面只投影真实事件，不把模型自述次数当认证；公开示例与 IANA 页面均来自真实模型回包，原始脱敏仅保留本轮自有夹具，不包含凭据或私人会话。所有已跑态 axe `violations=[]`（桌面编辑器断点/启用/保存各 passes38，手机37/37/37；桌面问答初始39、结束43，手机39、43），但每态仍有 `color-contrast` incomplete（编辑器桌面6/6/7、手机5/7/6；问答桌面3/12、手机2/10），**不当通过或 WCAG**。完整自动 **445项／215 TS/TSX模块／Vite1973**，详见[验收报告](../verification/acceptance-report.md)、[ADR-0089](../decisions/0089-native-web-tools.md)与[原生联网工具架构](../architecture/native-web-tools.md)。
 
 - 逐张说明与嵌入： [证据图册](../verification/evidence-gallery.md)。
 

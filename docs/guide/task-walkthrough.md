@@ -113,7 +113,7 @@ TXT
 AGENT_PAYLOAD=$(jq -n --arg model "$MODEL" --arg system "$SYSTEM" '{
   name:"Job A · File Inspector", description:"读取工作区并产出验证记录。",
   model:$model, system:$system,
-  tools:[{type:"agent_toolset_20260401",enabled_tools:["Bash","Read","Write","Edit","Glob","Grep"]}]
+  tools:[{type:"agent_toolset_20260401",enabled_tools:["Bash","Read","Write","Edit","Glob","Grep","WebSearch","WebFetch"]}]
 }')
 curl -sS -b "$COOKIE" -H 'Content-Type: application/json' -d "$AGENT_PAYLOAD" \
   "$BASE/api/v1/cloud/agents" > "$HOME/job-a.agent.json"
@@ -122,7 +122,7 @@ AGENT_VERSION=$(jq -er '.version' "$HOME/job-a.agent.json")
 jq '{id,version,model,tool_names:[.tools[0].enabled_tools[]]}' "$HOME/job-a.agent.json"
 ```
 
-工具按名称开放。`Bash` 执行命令，`Read/Write/Edit` 读取与修改文本文件，`Glob/Grep` 定位文件或搜索内容；绑定了可用 Skill 时运行时才会附加按需的 `Skill` 调用入口。工具未开放时模型无法使用它；不要依赖“模型自己决定不调用”。
+工具按名称开放。`Bash` 执行命令，`Read/Write/Edit` 读取与修改文本文件，`Glob/Grep` 定位文件或搜索内容；`WebSearch/WebFetch`（v4.65.0 起）只读取无需登录的公开 HTTP(S) 检索摘要或页面文本，来源内容一律视为不可信资料，有范围且可能失败，需 Environment 网络可达，不执行页面脚本。新 Agent 默认八项，旧快照六项不自动开网；绑定可用 Skill 时运行时才会附加按需的 `Skill` 入口。工具未开放时模型无法使用它；不要依赖“模型自己决定不调用”。
 
 ### 3.2 Agent 更新不是静默热替换
 

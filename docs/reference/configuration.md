@@ -158,7 +158,7 @@ node scripts/remote-access.mjs disable
 |---|---|---|
 | 控制台的 Agent 编辑器 | model、effort、context_window、tools、skills、system prompt、temperature 的 UI 元数据 | 会话创建时保存 agent_snapshot/agent_version；更新不追溯旧 Session 的系统提示词状态 |
 | Session 向导/详情 | environment、memory_store、budget、title、metadata | budget 是软上限；新会话预算可改，不能通过改 Agent 改已有会话 |
-| 环境 | image、cpu、memory_mb、network、timeout_s | 必须存在对应 Docker 镜像（默认 `yangcloud-sandbox:latest`）；这些规格约束整个会话容器（含 Runtime 与六类工具）。timeout 影响 Bash 工具默认超时，最终 clamp；`network=disabled` 使用 `--network none`，当前会使 Runtime 无法连接宿主 Gateway，仅适合不发起模型调用的诊断/离线场景 |
+| 环境 | image、cpu、memory_mb、network、timeout_s | 必须存在对应 Docker 镜像（默认 `yangcloud-sandbox:latest`）；这些规格约束整个会话容器（含 Runtime 与八类核心工具，v4.65 的两项原生联网工具还要求 `network` 允许联网）。timeout 影响 Bash 工具默认超时，最终 clamp；`network=disabled` 使用 `--network none`，当前会使 Runtime 无法连接宿主 Gateway，仅适合不发起模型调用的诊断/离线场景 |
 | 模型页 | 在线刷新目录 | 失败回退 snapshot；要恢复内置快照可重新启动/离线刷新 |
 | 前端源码 | `web/src/styles.css` 的响应式断点/设计 tokens | 不是运行时配置文件 |
 

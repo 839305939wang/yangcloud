@@ -214,7 +214,7 @@ Environment 在原有资源规格（image、cpu、memory_mb、network、timeout_
 
 ### 9.5 真实验收与自动验证
 
-- `pnpm verify` 含纯配置校验与真实 Docker pip 安装、同实例 setup/startup 只一次、重建再运行、uid1001 daemon 存活、setup 阻断、startup 告警的自动 fixture，以及原有六工具、技能文件与脚本、软预算、取消、清理测试。自动 Runtime 测试使用脚本化 Gateway，不调用外部模型、不花 credits；最终数字以验收报告与测试策略为准。
+- `pnpm verify` 含纯配置校验与真实 Docker pip 安装、同实例 setup/startup 只一次、重建再运行、uid1001 daemon 存活、setup 阻断、startup 告警的自动 fixture，以及原生工具（当前八项核心工具，含 v4.65 联网检索与原文读取）、技能文件与脚本、软预算、取消、清理测试。自动 Runtime 测试使用脚本化 Gateway，不调用外部模型、不花 credits；最终数字以验收报告与测试策略为准。
 - 本机真实模型三轮（仅一个代表模型，不是全部模型）：新建 Environment 通过真实 UI/Cloud API 创建，`pip six==1.16.0` + setup/startup。真实容器 Runtime 三轮共 14 次模型请求、12 个工具调用、76 条事件、0.80 credits。前两轮同容器不重跑准备；验收者停止该 idle 容器后第三轮由新容器重跑 setup/startup，但同一 named volume 的 `six` 与历史产物继续可用。完整逐轮/脱敏 inspect/宿主投影见 [真实生命周期证据](../evidence/v2.5.0-real-environment-lifecycle.json) 与 [控制台截图](../evidence/v2.5.0-environment-console.jpg)。
 - 局限：真实证据只有 OpenCode Go 一个代表模型；第三轮是手动停止 idle 容器验证重建，不是带 daemon 的 pause/resume 或宿主机崩溃恢复；镜像为本仓库构建并带版本信息，不宣称为不可变云厂商镜像；自动测试并非代码签名/恶意包防护。
 

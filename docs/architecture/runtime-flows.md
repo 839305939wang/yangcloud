@@ -57,7 +57,7 @@
                                                                                                                                      └─ NDJSON delta/result/error → runtime
                          持久化事件/流式增量 ◄── NDJSON stdout ── 工具调用在容器里：
                                                                     Skill 激活绑定正文
-                                                                    Bash/Read/Write/Edit/Glob/Grep
+                                                                    Bash/Read/Write/Edit/Glob/Grep/WebSearch/WebFetch（联网见本页宿主安装说明）
                                                                 工具结果回喂模型，下一模型步…
                          撤销能力、sync volume → host mirror
                          写 usage/账本、idle、SSE、Webhook
@@ -89,7 +89,7 @@
 ## 4. 容器内模型调用、工具与技能
 
 - **系统提示**：基础提示 + 当前可用绑定技能的名称/版本/描述 + 长期记忆 + 环境信息；未激活技能不把完整正文都注入。模型调用 `Skill({name})` 后激活该绑定技能（重复激活安全；未知/未绑定返回工具错误且不泄露其他正文），返回已激活正文/版本/安装目录；之后后续模型步可用其内容。每个 turn 的激活状态独立，跨轮不自动继承。
-- **工具白名单**：Bash、Read、Write、Edit、Glob、Grep 六类在容器内；若存在可用绑定则额外暴露 `Skill`。模型 arguments JSON 非法/截断不执行工具，而把错误作为 tool_result 回喂。工具调用均以 `agent.tool_use`（name/input/evaluated_permission='allow'）和 `agent.tool_result`（tool_use_id 指向调用事件 id）呈现。本版没有 ask/deny 人工审批流。
+- **工具白名单**：八个核心工具 Bash、Read、Write、Edit、Glob、Grep、WebSearch、WebFetch 在容器内由 Runtime 执行；v4.65.0 起宿主把只读 `web-tools.mjs` 与 `agent-runtime.mjs` 一起安装，联网是否可达还取决于 Environment 网络。若存在可用绑定则额外暴露 `Skill`；直接答复、一次性整理、自动收尾不提供任何工具。模型 arguments JSON 非法/截断不执行工具，而把错误作为 tool_result 回喂。工具调用均以 `agent.tool_use`（name/input/evaluated_permission='allow'）和 `agent.tool_result`（tool_use_id 指向调用事件 id）呈现。本版没有 ask/deny 人工审批流。
 - **Bash**：Runtime spawn 独立进程组，降 uid1000、env 最小白名单，不含 provider 密钥、Runtime token、gateway capability。超时/取消杀工具组（TERM→宽限→KILL）；turn 结束还要清理 uid1000 后台工具子进程，但保留成功 startup 的 uid1001 环境服务。v2.5 环境为可写根容器，canonical 可写 `/data`（`/workspace` 兼容别名）与受限 tmpfs；v2.4 的只读根仅作历史。
 - **文件工具**：Read/Write/Edit/Glob/Grep 都在容器内直接操作可见文件系统（工作区卷与只读技能目录）。路径解析拒绝越界与符号链接逃逸；不提供宿主文件系统浏览能力。可以读取已安装的 Skill 配套模板，也可由 Bash 执行脚本。v2.8 的本轮用户图片附件位于 `/data/.yangcloud/attachments/<file_id>/<filename>`，供模型自行用 Read/Bash 查看字节/哈希等；系统提示列出路径的事实不表示图片内容被 OCR，也不替代 Gateway 向模型发送图片。
 - **回喂、步数与无工具收尾（v4.35.0）**：工具结果写 chat_messages（错误前缀/标记 is_error），下一次可带工具的模型调用携带；默认至多 `YANGCLOUD_MAX_STEPS=12` 次模型调用，其中前 11 次可带工具、第 12 次是系统安排的**无 `tools` 收尾**（`maxSteps=1` 直接收尾，旧耗尽检查点钳到收尾格；错误退避重试另计）。收尾是正常计费模型调用：非空答复经 `model_result` / `agent.message` / usage 落盘并在 `max_turns` 前送达；`finish_reason=length` 优先映射 `max_tokens`。去空白后空的最终正文触发 retryable `model_failed` / `empty_final_answer`（最多再试两次），资源耗尽则 `session.error` 与 `stop_reason:error`，不空白成功；供应商擅自给出的工具调用不执行、不落盘。**v4.37 更新**：普通步与收尾的完整正文都可能因已知工具协议或不合格空正文被校验拒绝；同一步最多两次退避，带 usage 的失败尝试记账/失败 span，耗尽为 `malformed_final_answer` / `empty_final_answer`，不再是 v4.35 的“只检查空收尾”规则。详见本节顶部与[答复完整性架构](./final-answer-integrity.md)。预算、取消与鉴权优先级保持既有规则。

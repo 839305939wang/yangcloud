@@ -24,7 +24,7 @@ Session（环境、记忆库、预算；可连续很多轮）
   ▼
 宿主可信控制面 ──启动/复用──▶ 该 Session 的 Docker 沙箱
   │                           ├─ Agent Runtime：模型循环与工具调度
-  │                           ├─ 六类工具：Bash/Read/Write/Edit/Glob/Grep
+  │                           ├─ 八类内置工具：Bash/Read/Write/Edit/Glob/Grep/WebSearch/WebFetch（联网两项受环境约束）
   │                           ├─ /opt/yangcloud/skills：绑定技能的只读文件
   │                           ├─ /data：工作区，/workspace 是兼容软链接
   │                           └─ /data/.yangcloud/attachments：当轮物化的用户图片副本

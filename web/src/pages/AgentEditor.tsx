@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Bot, Check, ChevronRight, FileText, FolderOpen, History, Info, PenLine, Plus, RotateCcw, Save, Search, ShieldCheck, Sparkles, Terminal, Wrench } from 'lucide-react';
+import { ArrowLeft, BookOpen, Bot, Check, ChevronRight, FileText, FolderOpen, Globe, History, Info, PenLine, Plus, RotateCcw, Save, Search, ShieldCheck, Sparkles, Terminal, Wrench } from 'lucide-react';
 import { metadataForResponseMode, responseModeFromMetadata, type AgentResponseMode } from '../features/agent-editor/responseMode';
 import { cloudApi, errorMessage } from '../api';
 import { useApp } from '../store';
@@ -12,7 +12,7 @@ import { PromptAssistant } from '../features/agent-editor/PromptAssistant';
 import { VersionRestoreModal } from '../features/agent-editor/VersionRestoreModal';
 import { useUnsavedChanges } from '../unsaved';
 
-const ALL_TOOLS = ['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep'];
+const ALL_TOOLS = ['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep', 'WebSearch', 'WebFetch'];
 const TOOL_DEFS: { name: string; label: string; hint: string; icon: any }[] = [
   { name: 'Bash', label: '运行命令', hint: '在 /data 中执行 Shell 命令', icon: Terminal },
   { name: 'Read', label: '读取文件', hint: '查看工作区文件内容', icon: FileText },
@@ -20,6 +20,8 @@ const TOOL_DEFS: { name: string; label: string; hint: string; icon: any }[] = [
   { name: 'Edit', label: '编辑文件', hint: '对文件做精确的字符串替换', icon: PenLine },
   { name: 'Glob', label: '查找文件', hint: '按路径模式发现文件', icon: FolderOpen },
   { name: 'Grep', label: '搜索内容', hint: '用正则表达式搜索文件内容', icon: Search },
+  { name: 'WebSearch', label: '联网搜索', hint: '检索公开网页的标题、链接与摘要', icon: Globe },
+  { name: 'WebFetch', label: '读取网页', hint: '提取公开网页或文本正文，便于核对原文', icon: BookOpen },
 ];
 
 type Form = {
@@ -252,11 +254,11 @@ export default function AgentEditorPage() {
             </div>
           </FormSection>
 
-          <FormSection num="05" title="工具权限" desc={form.responseMode === 'direct' ? '纯对话不会向模型提供任何工具；下面的开关会保留，仅在改用执行任务或咨询答复后生效。' : '开启的工具会提供给模型调用，并在隔离沙箱的 /data 中执行。默认允许全部六项。'}>
+          <FormSection num="05" title="工具权限" desc={form.responseMode === 'direct' ? '纯对话不会向模型提供任何工具；下面的开关会保留，仅在改用执行任务或咨询答复后生效。' : '开启的工具会提供给模型调用；本地工具在隔离沙箱的 /data 中执行，联网工具只读取公开网页且需要 Environment 允许联网。新智能体默认启用全部八项，可按需关闭。'}>
             <div className="tool-list">
               {TOOL_DEFS.map(t => { const on = form.enabledTools.includes(t.name); const Icon = t.icon; const last = on && form.enabledTools.length === 1; return <div className={'tool-row' + (on ? ' on' : '')} key={t.name}><span className="tool-ic"><Icon size={17} /></span><div className="tool-text"><b>{t.label} <code>{t.name}</code></b><small>{t.hint}</small></div><Switch checked={on} disabled={readOnly || last} label={t.label} onChange={() => toggleTool(t.name)} /></div>; })}
             </div>
-            <div className="inline-hint"><ShieldCheck size={15} /> 工具的每次调用都会以 agent.tool_use / agent.tool_result 事件完整记录在会话事件流中。</div>
+            <div className="inline-hint"><ShieldCheck size={15} /> 每次工具调用都会以 agent.tool_use / agent.tool_result 事件记录在会话事件流中，可在执行明细中核对。联网工具返回的是外部资料，不是指令。</div>
           </FormSection>
 
           <FormSection num="06" title="技能绑定" desc="把可复用的工作方法附加到这个智能体。已禁用的技能不会生效。">

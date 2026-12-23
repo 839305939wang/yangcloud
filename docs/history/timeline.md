@@ -1,12 +1,18 @@
 # 开发时间线与版本演进
 
-> 2026-12-23 · v4.64.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-23 · v4.65.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
 **一晚从 0 到 v2.2.0 不等于所有都一次写对。** 下表/叙述记录真实提交次序、每版目标、发现的问题与取舍；被修正的旧数字留在对应历史档案，不重写旧截图。下面的提交可由 `git log --oneline --decorate --stat` 核对；工作树提交是权威，文档中快照数值不代替 git。
 
-## v4.64.0 人可读部署调度：把每天／每周本地日历接上真实会话（当前）
+## v4.65.0 原生联网工具：从环境能联网到模型有第一方检索与原文核对（当前）
+
+- **真实使用洞察**：多段真实长会话耗尽步骤却没回到问题本身；用户追问「不会联网吗／为什么没核实」时，环境允许联网，但模型没有具名检索／原文工具，只反复用 Bash、curl 或脚本探测。不是简单再加大步骤上限能解决的发现与核对鸿沟。私有会话仅作内部分析，不入公开证据。
+- **交付**：`WebSearch` 以无密钥公开 DuckDuckGo HTML 为尽力摘要来源；`WebFetch` 只读无凭据公网 HTTP(S)，全解析地址校验与钉扎、重定向逐跳复验、15秒／2 MiB／文本类型限制、可读投影与诚实错误；不执行页面脚本。宿主注册并随新 Agent 默认八项，旧 Agent 冻结的六项不改；Runtime 内共同只读安装，Agent 编辑器原生开关、执行摘要「联网查阅」、会话投影共享工具集合，沿用 `agent.tool_use`／`tool_result`。不添加路由、表、依赖、环境变量、新模型或 Runtime 镜像，仍是共享内核 Docker 单机。
+- **真实验证与限制**：完整自动445项／215 TS/TSX模块／215节点／Vite1973；Chrome159 加固生产、自有隔离代表 OpenCode Go Flash，编辑器鼠标／触控7/7＋8/8（版本3→4、4→5），真实问答两视口15/15＋15/15（各1次搜索＋2次原文读取、3次模型调用，`.15`／`.13 credits`），归档12PNG＋4脱敏JSON。手机答复自述「2次搜索＋3次原文抓取」但规范记录是1次搜索＋2次抓取，保留为模型文字未语义核验，不篡改事件。所有已跑 axe 状态 violations 空但每态仍有 contrast incomplete，不当通过／WCAG。见[ADR-0089](../decisions/0089-native-web-tools.md)、[架构](../architecture/native-web-tools.md)与[验收报告](../verification/acceptance-report.md)。
+
+## v4.64.0 人可读部署调度：把每天／每周本地日历接上真实会话（历史）
 
 - **选点与决定**：只有手动或固定分钟间隔的部署难以表达实际团队的每天巡检、工作日／每周例行报告；增加仅手动以外的每天与每周本地墙上时间规则，显式 IANA 时区与严格输入；仍由普通运行创建普通会话，调度不是新的执行引擎或权限旁路。
 - **实现**：新增纯 `server/src/deployment-schedule.ts` 规范化四类规则与下一条未来 UTC，处理指定时区、午夜与夏令时不存在的墙上时刻；`deployments` 平滑追加四列，保留旧 `interval_minutes` 兼容投影。现有部署路由与约20秒 tick 增规则校验、启用／暂停、到期条件与成功重排，控制台既有页面复用 Select、原生日按钮与作用域响应式 CSS；无新路由、表、依赖、ENV、Runtime 镜像。

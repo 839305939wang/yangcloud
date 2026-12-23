@@ -12,9 +12,9 @@ v4.45.0 新增第三种值 `direct`（界面名「纯对话」）。execute／co
 
 | 值／界面名 | 向模型提供的工具 | 逻辑模型步骤 | TodoWrite | Skill 激活与工具 | 用途 |
 | --- | --- | --- | --- | --- | --- |
-| `execute` 执行任务 | 按 Agent 启用的六类工具（Bash、Read、Write、Edit、Glob、Grep），加 TodoWrite 与可用 Skill | 既有 `YANGCLOUD_MAX_STEPS`，默认12，最后一次保留无工具收尾 | 有 | 有 | 多步交付、文件修改 |
+| `execute` 执行任务 | 按 Agent 启用的八类核心工具（Bash、Read、Write、Edit、Glob、Grep，以及 v4.65 起的 WebSearch、WebFetch），加 TodoWrite 与可用 Skill | 既有 `YANGCLOUD_MAX_STEPS`，默认12，最后一次保留无工具收尾 | 有 | 有 | 多步交付、文件修改与公开资料核对 |
 | `consult` 咨询答复 | 已启用工具与可用 Skill；不提供 TodoWrite | 至多 `min(maxSteps,5)`，仍含收尾 | 无 | 有 | 先答问题，必要时高价值核验；软限制 |
-| `direct` 纯对话 | **不提供任何工具**；不附 Skill 或任务清单 | 仅1个逻辑模型步骤 | 无 | 不向模型提供 Skill，不执行 | 闲聊、改写、翻译、总结已提供内容 |
+| `direct` 纯对话 | **不提供任何工具**（含原生联网工具）；不附 Skill 或任务清单 | 仅1个逻辑模型步骤 | 无 | 不向模型提供 Skill，不执行 | 闲聊、改写、翻译、总结已提供内容 |
 
 三值都可保存在 Agent 的 `metadata.response_mode`，作为之后新建会话的快照默认；会话的 `sessions.response_mode` 仍是可空覆盖：显式 execute／consult／direct 优先，NULL 继承冻结 Agent 的快照。旧会话仍可从侧栏的「本会话答复方式」在空闲且无活跃回合时切换；值不是两个而是三个，API 以 `response_mode` 返回生效值，非法值仍 400 `invalid_response_mode`，忙碌仍409 `session_busy`。没有新路由、表、额外列、ENV、模型、依赖或后台任务。
 

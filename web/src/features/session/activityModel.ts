@@ -2,7 +2,7 @@ import type { ApiEvent } from '../../types';
 
 // Presentation projection only: raw events, tool inputs, and raw results remain authoritative.
 // Consecutive tool calls become one on-demand activity disclosure instead of a stack of tool rows.
-export type ActivityCategory = 'inspect' | 'change' | 'command' | 'search' | 'plan' | 'other';
+export type ActivityCategory = 'inspect' | 'change' | 'command' | 'search' | 'web' | 'plan' | 'other';
 export type ActivityCall = { event: ApiEvent; result?: ApiEvent };
 export type ActivityGroup = { kind: 'activity'; id: string; calls: ActivityCall[] };
 export type TimelineEntry = { kind: 'event'; event: ApiEvent } | ActivityGroup;
@@ -21,12 +21,12 @@ const ACTIVITY_BOUNDARIES = new Set([
   'session.sandbox_revived', 'user.interrupt',
 ]);
 
-const CATEGORY_ORDER: ActivityCategory[] = ['inspect', 'change', 'command', 'search', 'plan', 'other'];
+const CATEGORY_ORDER: ActivityCategory[] = ['inspect', 'change', 'command', 'search', 'web', 'plan', 'other'];
 const CATEGORY_LABELS: Record<ActivityCategory, string> = {
-  inspect: '查看文件', change: '修改文件', command: '运行命令', search: '查找内容', plan: '更新任务清单', other: '使用工具',
+  inspect: '查看文件', change: '修改文件', command: '运行命令', search: '查找内容', web: '联网查阅', plan: '更新任务清单', other: '使用工具',
 };
 const CATEGORY_RUNNING: Record<ActivityCategory, string> = {
-  inspect: '正在查看文件…', change: '正在修改文件…', command: '正在运行命令…', search: '正在查找内容…', plan: '正在更新任务清单…', other: '正在使用工具…',
+  inspect: '正在查看文件…', change: '正在修改文件…', command: '正在运行命令…', search: '正在查找内容…', web: '正在联网查阅…', plan: '正在更新任务清单…', other: '正在使用工具…',
 };
 
 export function activityCategory(name: string): ActivityCategory {
@@ -34,6 +34,7 @@ export function activityCategory(name: string): ActivityCategory {
   if (name === 'Write' || name === 'Edit') return 'change';
   if (name === 'Bash') return 'command';
   if (name === 'Glob' || name === 'Grep') return 'search';
+  if (name === 'WebSearch' || name === 'WebFetch') return 'web';
   if (name === 'TodoWrite') return 'plan';
   return 'other';
 }

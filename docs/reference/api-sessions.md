@@ -1,10 +1,12 @@
 # Sessions 参考
 
-> 基线 v4.13.0，v4.17.0 增补可逆归档 §5.8，当前产品增补 **v4.64.0** · 2026-12-21 · 本页覆盖 Session 的创建、查询、更新、取消、归档、删除、状态机、预算与用量字段，以及控制台终端与 turn 的互斥关系。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [事件与流式](./api-events-and-streaming.md) · [会话可靠性](../guide/session-reliability.md) · [Agent 参考](./api-agents.md)。
+> 基线 v4.13.0，v4.17.0 增补可逆归档 §5.8，当前产品增补 **v4.65.0** · 2026-12-21 · 本页覆盖 Session 的创建、查询、更新、取消、归档、删除、状态机、预算与用量字段，以及控制台终端与 turn 的互斥关系。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [事件与流式](./api-events-and-streaming.md) · [会话可靠性](../guide/session-reliability.md) · [Agent 参考](./api-agents.md)。
 
 Session 是对话与执行的历史容器：它绑定一枚冻结的 Agent 快照、一个 Environment、可选的记忆库和预算。用户消息不是直接打到 Session 上的孤立接口，而是以事件写入（`POST /sessions/:id/events`），由后台 Runner 在每会话 Docker 沙箱中执行成 turn。本页只描述 Session 资源本身；事件的输入、历史分页、SSE 与运行时错误细节见 [事件与流式](./api-events-and-streaming.md)。实现见 `server/src/routes/cloud/sessions.ts`、`server/src/services/session-service.ts`、`server/src/serialize.ts` 与 `server/src/runner.ts`。
 
-**v4.64.0 调度扩展不影响 Session 资源（当前）**：本页 Session 创建、更新、取消、归档、删除、响应、状态机、预算、用量与终端互斥契约不变。每日／每周等部署计划到期由既有部署运行服务创建**普通新 Session** 并记录运行归属，不新增 Session 字段、调度端点或特殊 session 类型；定时触发仍照普通回合计费／预算。控制台调度规则与 API 见[部署调度参考](./api-deployment-schedules.md)与[调度架构](../architecture/deployment-schedules.md)。
+**v4.65.0 原生联网工具不新增 Session 资源（当前）**：本页 Session 创建、更新、取消、归档、删除、响应、状态机、预算、用量、模型覆盖与终端互斥契约不变。新 Agent 的冻结工具集可包含 `WebSearch`／`WebFetch`，旧会话和旧 Agent 快照不改写；仍是同一 Session 的普通 turn 工具权限，Runtime 只对执行／咨询开放，`direct`、一次性 `recap` 与自动收尾不开放。公开 Session 无新字段，既有事件与计费沿用[原生工具参考](./api-native-web-tools.md)。
+
+**v4.64.0 调度扩展不影响 Session 资源（历史）**：本页 Session 创建、更新、取消、归档、删除、响应、状态机、预算、用量与终端互斥契约不变。每日／每周等部署计划到期由既有部署运行服务创建**普通新 Session** 并记录运行归属，不新增 Session 字段、调度端点或特殊 session 类型；定时触发仍照普通回合计费／预算。控制台调度规则与 API 见[部署调度参考](./api-deployment-schedules.md)与[调度架构](../architecture/deployment-schedules.md)。
 
 
 **v4.63.0 增量（历史）**：Session 资源的创建／更新与响应结构不变。其事件入口 `POST /api/v1/cloud/sessions/:id/events` 支持请求级可选严格布尔 `answer_only`，仅供该回合的 `recap` 无工具整理，**不是** Session 字段或 `response_mode` 新值，也不会继承到未来回合。Host 校验见[整理恢复 API](./api-answer-only-recovery.md) 与 [事件与流式](./api-events-and-streaming.md)；成功只追加普通规范消息并沿既有账本／状态机，无新路由、响应信封或字段。
@@ -108,7 +110,7 @@ curl -s -X POST -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/sessions
 | `model.id` | 冻结快照的模型 key |
 | `model.effective_context_window` | `快照 context_window || 模型目录 context_window || 0` |
 | `system` | 快照系统提示，缺省 `""`；运行期为空才回退默认提示 |
-| `tools` | 同 Agent 的 `agentToolset` 规则：空/缺失显示默认六工具，非空原样 |
+| `tools` | 同 Agent 的 `agentToolset` 规则：空/缺失显示默认八工具（v4.65.0 起含 `WebSearch`、`WebFetch`），非空原样保留冻结时已保存名单（旧六项不改写） |
 | `skills` / `mcp_servers` | 解码后的数组，缺省 `[]` |
 
 `session.agent` 不包含 Agent 的 `metadata`、`multiagent`、`archived_at`、时间戳、顶层 `effort`/`context_window` 或 `_ui`；`version` 在这里是嵌套 Agent 的版本号（与顶层无同名冲突）。快照原样冻结在创建时，之后 Agent 更新不会改变已经存在的 Session。

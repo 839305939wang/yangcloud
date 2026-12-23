@@ -27,7 +27,7 @@ export function sandboxLifecyclePublic(s: any): any {
 export function agentToolset(tools: any): any[] {
   const t = parseJson(tools, []);
   if (Array.isArray(t) && t.length) return t;
-  return [{ type: 'agent_toolset_20260401', enabled_tools: ['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep'] }];
+  return [{ type: 'agent_toolset_20260401', enabled_tools: ['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep', 'WebSearch', 'WebFetch'] }];
 }
 
 export function publicAgent(a: any): any {

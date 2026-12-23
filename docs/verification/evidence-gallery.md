@@ -1,13 +1,37 @@
 # 证据图库
 
-> 2026-12-23 · v4.64.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-23 · v4.65.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **712 件原始证据 = 547 PNG + 52 JPEG + 113 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **746 件原始证据 = 574 PNG + 52 JPEG + 119 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
 
-## v4.64.0 人可读部署调度：每天／每周本地时区、到期真实运行（当前）
+## v4.65.0 原生联网检索与原文读取：从搜索摘要到真实原文（当前）
+
+**验收范围**：真实 Chrome159、加固生产、本轮自建隔离 QA Agent／会话；不读取或修改其他业务会话与凭据。先以真实鼠标／触控、键盘与输入切换并保存编辑器工具权限，再在独立自有会话中用自然中文要求检索 example.com 并读取公开原文。桌面1440×900编辑器7/7、手机390×844触控8/8，版本分别3→4与4→5，保留角色／模型与模式；真实问答桌面15/15、手机15/15。桌面真实 Flash 3次模型调用，WebSearch1次＋WebFetch2次、记录 `.15 credits`、页脚23.4秒，答复1065字符；手机3次调用、同3个工具名、`.13 credits`、16.6秒、答复1338字符。手机答复自述「2次搜索＋3次原文抓取」但规范工具记录为1次搜索＋2次抓取，保留描述为生成文字未语义核准，界面不篡改事件。**临时QA会话已删除，自有临时Agent已归档**。
+
+**自动与边界**：最终自动 **445项／215 TS/TSX模块／215节点／0环／0层违规／Vite1973**（[验收报告](./acceptance-report.md)、[测试策略](./test-strategy.md)）。8个已扫axe状态（编辑器桌面3／手机3、问答桌面2／手机2）`violations=[]`，但每态仍有 `color-contrast` incomplete（编辑器6/6/7、5/7/6；问答3/12、2/10），**不当通过或 WCAG**。抓取工具公网限制不是全局防火墙，Bash 在联网 Environment 仍有既有权限；搜索服务第三方尽力无SLA，模型事实和自述计数未核验。
+
+**脱敏原始证据**：[编辑器桌面 JSON](../evidence/v4.65.0-native-web-tools-editor-desktop-live.json) · [编辑器手机 JSON](../evidence/v4.65.0-native-web-tools-editor-mobile-live.json) · [真实问答桌面 JSON](../evidence/v4.65.0-native-web-tools-session-desktop-live.json) · [真实问答手机 JSON](../evidence/v4.65.0-native-web-tools-session-mobile-live.json)。
+
+### 编辑器：八项权限真正保存（6张）
+
+| 桌面1440×900 | 手机390×844 |
+|---|---|
+| ![桌面切前六项](../evidence/v4.65.0-native-web-tools-agent-editor-desktop-01-before-optin.png) | ![手机切前六项](../evidence/v4.65.0-native-web-tools-agent-editor-mobile-01-before-optin.png) |
+| ![桌面启用八项待保存](../evidence/v4.65.0-native-web-tools-agent-editor-desktop-02-tools-enabled.png) | ![手机触控启用八项待保存](../evidence/v4.65.0-native-web-tools-agent-editor-mobile-02-touch-tools-enabled.png) |
+| ![桌面保存版本4](../evidence/v4.65.0-native-web-tools-agent-editor-desktop-03-saved.png) | ![手机保存版本5](../evidence/v4.65.0-native-web-tools-agent-editor-mobile-03-saved.png) |
+
+### 真实模型问答：摘要与原文核对（6张）
+
+| 桌面1440×900 | 手机390×844 |
+|---|---|
+| ![桌面自然中文提问草稿](../evidence/v4.65.0-native-web-tools-session-desktop-01-prompt-draft.png) | ![手机提问草稿](../evidence/v4.65.0-native-web-tools-session-mobile-01-prompt-draft.png) |
+| ![桌面真实联网工具运行中](../evidence/v4.65.0-native-web-tools-session-desktop-02-live-web-activity.png) | ![手机真实联网工具运行中](../evidence/v4.65.0-native-web-tools-session-mobile-02-live-web-activity.png) |
+| ![桌面最终可读核对答复](../evidence/v4.65.0-native-web-tools-session-desktop-03-final-answer.png) | ![手机最终可读核对答复](../evidence/v4.65.0-native-web-tools-session-mobile-03-final-answer.png) |
+
+## v4.64.0 人可读部署调度：每天／每周本地时区、到期真实运行（历史）
 
 **验收范围**：真实 Chrome159 对加固生产、本轮自建隔离 QA Agent／部署／会话；未动私人或既有业务数据。桌面1440×900 **35/35**、手机390×844 **33/33**，鼠标、键盘、触控与输入均真实事件。桌面走通新建仅手动、非法时间校验、每日暂停、每周多日排序校验、固定间隔、启用、编辑及一个 Asia/Shanghai 下一分钟计划的真实到期执行，自动刷新后该次运行显示刚刚／查看运行，可进入独立新会话；代表 OpenCode Go Flash 直接答复「已收到这条每日提醒。」，input315／output8、记录 0.00 credits（真实成功，分下取整不伪报正费用），无工具事件。手机六次业务写入不触发模型；最后清理仅自己的部署／运行／Agent。本机真实轮询触发与自动刷新是交付事实，不改写成定时 SLA。
 

@@ -5,7 +5,7 @@ import { AGENT_COLORS, AGENT_ICONS, Button, ConfirmModal, Modal, Pill } from '..
 import type { AgentVersion } from '../../types';
 import { formatDateTime, timeAgo, tokens } from '../../util';
 
-const TOOL_ORDER = ['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep'];
+const TOOL_ORDER = ['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep', 'WebSearch', 'WebFetch'];
 const EFFORT_LABEL: Record<string, string> = { low: '轻量', medium: '均衡', high: '深度', max: '极致' };
 const RESTORE_JSON_FIELDS = ['skills', 'tools', 'mcp_servers', 'metadata', 'multiagent'];
 const RESTORE_JSON_DEFAULTS: Record<string, any> = { skills: [], tools: [], mcp_servers: [], metadata: {}, multiagent: null };

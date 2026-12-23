@@ -111,9 +111,9 @@ curl -sS "$BASE/api/v1/cloud/models" \
 
 创建时若 `id` 不在目录里，返回 400，文案为 `未知模型：<key>。请从 /api/v1/cloud/models 中选择。`。若模型存在但 `availability === "policy_restricted"`，返回 400 且 `code` 为 `model_not_available`，`message` 携带该模型的 `availability_detail`。`unknown` 不会被创建接口拒绝，但这不表示能调通。
 
-## 3. 六种内置工具：allowlist 的真实语义
+## 3. 八种原生工具：allowlist 的真实语义（v4.65.0）
 
-v4.2.0 的 runner 只认识六个内置工具。它们由服务端在会话沙箱中执行（工作目录是 `/data`，`/workspace` 也指向这里），不是浏览器端调用：
+当前 runner 认识八个核心工具。它们由宿主定义、在会话 Docker 的 Runtime 中执行（工作目录是 `/data`，`/workspace` 也指向这里），不是浏览器端调用。以下保留六种文件与命令工具，再增加 v4.65.0 两项原生联网工具：
 
 | 工具名 | 参数（* 必填） | 说明 |
 |---|---|---|
@@ -123,12 +123,14 @@ v4.2.0 的 runner 只认识六个内置工具。它们由服务端在会话沙�
 | `Edit` | `file_path*`、`old_string*`、`new_string*`、`replace_all` | 字符串替换式编辑 |
 | `Glob` | `pattern*`、`path` | 查找路径 |
 | `Grep` | `pattern*`、`path`、`glob`、`case_insensitive` | 搜索内容 |
+| `WebSearch` | `query*`（≤300码点）、`count`（1–10，默认5） | 公开 DuckDuckGo HTML 尽力摘要、标题与来源链接；不保证完整时效 |
+| `WebFetch` | `url*`（公开 HTTP(S)）、`offset`（0–1000000）、`max_chars`（1000–20000） | 只读无凭据公网原文节选；受 DNS 钉扎、重定向、时间、大小与文本类型限制，不执行页面脚本 |
 
 ### 3.1 名单写法与“回退全部”的陷阱
 
 最简单的写法是字符串数组：`"tools": ["Read", "Glob", "Grep"]`。公开对象回显时会被规范成工具集：`[{"type":"agent_toolset_20260401","enabled_tools":["Read","Glob","Grep"]}]`。遇到这种对象也可以原样回传。
 
-**重要边界**：runner 会收集你指定名字里属于六个内置工具的名称；如果收集结果为空，就回退到**全部六个工具**。这有三种触发方式：
+**重要边界**：runner 会收集你指定名字里属于八个核心工具的名称；如果收集结果为空，就回退到**全部八个工具**。新建 Agent 默认八项；旧 Agent 已保存的六项不自动改写。要启用原生联网，把 `WebSearch`／`WebFetch` 明确加入名单并保存新版本（或由编辑器开关）。这两种联网工具还需要 Environment 允许网络，只写名字不等于公网可达，也不等于回答已经核验。下面三种触发方式仍会回退：
 
 - 传了 `[]`；
 - 省略 `tools` 或传空；
@@ -138,7 +140,7 @@ v4.2.0 的 runner 只认识六个内置工具。它们由服务端在会话沙�
 
 ### 3.2 绑定 Skill 时会自动多出 Skill 工具
 
-只要该轮解析出的可用 Skill 绑定非空，runner 会自动追加 `Skill` 工具（参数 `name`），无需也不能靠六种工具的 names 声明它。该工具的名字匹配 Skill 的 **frontmatter `name`**，不是 `skill_id`。没有可用绑定时不会出现 `Skill`。`Skill` 调用后加载正文；同一轮后续 step 保留；错误的名字不会加载，并报错列出可选项。工具名单是给模型的选择约束，不是权限隔离（Bash 仍可在沙箱里读写），别把 `system` 当作安全边界。
+只要该轮解析出的可用 Skill 绑定非空，runner 会自动追加 `Skill` 工具（参数 `name`），无需也不能靠八种核心工具的 names 声明它。该工具的名字匹配 Skill 的 **frontmatter `name`**，不是 `skill_id`。没有可用绑定时不会出现 `Skill`。`Skill` 调用后加载正文；同一轮后续 step 保留；错误的名字不会加载，并报错列出可选项。工具名单是给模型的选择约束，不是权限隔离（Bash 仍可在沙箱里读写），别把 `system` 当作安全边界。
 
 ### 3.3 MCP、multiagent 与真实执行
 
@@ -317,7 +319,7 @@ curl -sS -X POST "$BASE/api/v1/cloud/sessions" \
 | 旧版本号更新 | 409 `Agent 版本冲突，请先获取最新版本。` | GET 后合并，不要盲目重放 |
 | 更新已归档 Agent | 409 `已归档的 Agent 不能更新。` | 归档不可作可逆开关；新建对象 |
 | 用已归档 Agent 建会话 | 409 `不能使用已归档的 Agent 创建 Session。` | 创建或解绑新 Agent；检查版本参数 |
-| `tools` 全为未知名字 | 无报错，回退全六工具 | 查看回显的 `enabled_tools`；不要用空名单表达禁用 |
+| `tools` 全为未知名字 | 无报错，回退默认八项核心工具（v4.65 起；历史版本为六项） | 查看回显的 `enabled_tools`；不要用空名单表达禁用 |
 | `mcp_servers`/`multiagent` 没生效 | 无报错但不执行 | 这是存储兼容字段，当前不能依赖 |
 
 ## 10. 上线前检查表

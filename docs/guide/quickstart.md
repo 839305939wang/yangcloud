@@ -171,7 +171,7 @@ AGENT_BODY=$(jq -n --arg model "$MODEL" --arg system "$SYSTEM_PROMPT" '{
   system: $system,
   tools: [{
     type: "agent_toolset_20260401",
-    enabled_tools: ["Bash", "Read", "Write", "Edit", "Glob", "Grep"]
+    enabled_tools: ["Bash", "Read", "Write", "Edit", "Glob", "Grep", "WebSearch", "WebFetch"]
   }]
 }')
 

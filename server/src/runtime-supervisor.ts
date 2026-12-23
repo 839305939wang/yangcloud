@@ -15,6 +15,8 @@ import { beginArchitectureCall } from './telemetry/architecture.ts';
 
 const pexec = promisify(execFile);
 const RUNTIME_SOURCE = fileURLToPath(new URL('../../sandbox/runtime/agent-runtime.mjs', import.meta.url));
+const WEB_TOOLS_SOURCE = fileURLToPath(new URL('../../sandbox/runtime/web-tools.mjs', import.meta.url));
+const RUNTIME_WEB_TARGET = '/opt/yangcloud/web-tools.mjs';
 const SKILLS_DIR = '/opt/yangcloud/skills';
 const RUNTIME_TARGET = '/opt/yangcloud/agent-runtime.mjs';
 
@@ -59,17 +61,19 @@ async function installRuntimeAssets(opts: RuntimeInitOptions): Promise<{ staging
       installed.push(skill);
     }
     const runtimeSource = fs.readFileSync(RUNTIME_SOURCE);
+    const webToolsSource = fs.readFileSync(WEB_TOOLS_SOURCE);
     // The key covers Runtime bytes and every immutable Skill version installed in /opt/yangcloud.
     // This directory is tmpfs, so a rebuilt container has no marker and always takes a fresh install.
-    const fingerprint = crypto.createHash('sha256').update(runtimeSource);
+    const fingerprint = crypto.createHash('sha256').update(runtimeSource).update('\0').update(webToolsSource);
     for (const s of installed) { fingerprint.update('\0' + [s.skill_id, s.version, s.directory, s.content_sha256].join(':')); }
     const key = fingerprint.digest('hex');
-    const probe = await pexec('docker', ['exec', '--user', '0:0', name, 'sh', '-c', 'cat /opt/yangcloud/.assets-key 2>/dev/null && test -f /opt/yangcloud/agent-runtime.mjs && test -d /opt/yangcloud/skills'], { timeout: 5000, maxBuffer: 4096 }).then(r => String(r.stdout || '').trim()).catch(() => '');
+    const probe = await pexec('docker', ['exec', '--user', '0:0', name, 'sh', '-c', 'cat /opt/yangcloud/.assets-key 2>/dev/null && test -f /opt/yangcloud/agent-runtime.mjs && test -f /opt/yangcloud/web-tools.mjs && test -d /opt/yangcloud/skills'], { timeout: 5000, maxBuffer: 4096 }).then(r => String(r.stdout || '').trim()).catch(() => '');
     if (probe === key) return { staging: '', boundSkills: installed, cacheHit: true };
     const staging = path.join(onlyLogical, 'assets'); fs.mkdirSync(staging, { mode: 0o700 });
     const skillRoot = path.join(staging, 'skills');
     fs.mkdirSync(skillRoot, { recursive: true, mode: 0o755 });
     fs.writeFileSync(path.join(staging, 'agent-runtime.mjs'), runtimeSource, { mode: 0o600 });
+    fs.writeFileSync(path.join(staging, 'web-tools.mjs'), webToolsSource, { mode: 0o600 });
     for (const skill of installed) {
       const dir = skill.directory;
       const archive = skillArchive(opts.workspaceId, skill.skill_id, skill.version);
@@ -90,15 +94,15 @@ async function installRuntimeAssets(opts: RuntimeInitOptions): Promise<{ staging
     // the container's rootfs layer and refuses tmpfs targets, so stream one private tar archive into
     // `docker exec ... tar -x` as container root instead. The staging directory is never mounted or shared.
     const tarPath = path.join(staging, 'assets.tar');
-    await pexec('tar', ['-cf', tarPath, '-C', staging, 'agent-runtime.mjs', 'skills'], { timeout: 60000, maxBuffer: 1024 * 1024 });
-    await docker(['exec', '--user', '0:0', name, 'sh', '-c', 'rm -rf /opt/yangcloud/runtime /opt/yangcloud/skills /opt/yangcloud/agent-runtime.mjs'], 10000);
+    await pexec('tar', ['-cf', tarPath, '-C', staging, 'agent-runtime.mjs', 'web-tools.mjs', 'skills'], { timeout: 60000, maxBuffer: 1024 * 1024 });
+    await docker(['exec', '--user', '0:0', name, 'sh', '-c', 'rm -rf /opt/yangcloud/runtime /opt/yangcloud/skills /opt/yangcloud/agent-runtime.mjs /opt/yangcloud/web-tools.mjs'], 10000);
     const extractor = spawn('docker', ['exec', '-i', '--user', '0:0', name, 'tar', '-xf', '-', '-C', '/opt/yangcloud', '--no-same-owner'], { stdio: ['pipe', 'ignore', 'pipe'] });
     let extractErr = ''; extractor.stderr.on('data', (c: Buffer) => { if (extractErr.length < 4000) extractErr += c.toString('utf8'); });
     const extractClosed = new Promise<number>((resolve, reject) => { extractor.once('error', reject); extractor.once('close', (code) => resolve(code ?? 1)); });
     try { await pipeline(fs.createReadStream(tarPath), extractor.stdin); } catch (e) { try { extractor.kill('SIGKILL'); } catch {} throw e; }
     const extractCode = await extractClosed;
     if (extractCode !== 0) throw new Error('tar 解包到沙箱失败（exit ' + extractCode + '）：' + extractErr.trim());
-    await docker(['exec', '--user', '0:0', name, 'sh', '-c', 'chown -R 0:0 /opt/yangcloud && chmod 0400 ' + RUNTIME_TARGET + ' && chmod -R a-w /opt/yangcloud/skills && printf %s ' + key + ' > /opt/yangcloud/.assets-key'], 30000);
+    await docker(['exec', '--user', '0:0', name, 'sh', '-c', 'chown -R 0:0 /opt/yangcloud && chmod 0400 ' + RUNTIME_TARGET + ' ' + RUNTIME_WEB_TARGET + ' && chmod -R a-w /opt/yangcloud/skills && printf %s ' + key + ' > /opt/yangcloud/.assets-key'], 30000);
     return { staging: onlyLogical, boundSkills: installed, cacheHit: false };
   } catch (e) {
     try { fs.rmSync(onlyLogical, { recursive: true, force: true }); } catch {}

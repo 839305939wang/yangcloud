@@ -1,6 +1,8 @@
-# 控制台 API 参考（最新增补 v4.64.0；详细基线 v4.34）
+# 控制台 API 参考（最新增补 v4.65.0；详细基线 v4.34）
 >
-> **v4.64.0（当前；部署资源增补结构化调度，无新增路由）**：既有分页部署读取、创建、更新、立即运行、显式启用与暂停、删除接口扩展支持可读计划。请求可传严格 `schedule`（仅手动／整数分钟间隔／带 IANA 时区的每日或每周），不可与旧 `interval_minutes` 同传；返回公开部署的 `schedule` 对象，并保留旧间隔字段。调度非法400 `invalid_request_error`／`invalid_schedule`，保留原数据；只有显式启用且到期的自动计划进入宿主运行，触发结果以普通运行与独立 Session 查看。Console BFF 不新增顶层路由、响应信封或调度专用事件；精确字段与限制见[部署调度 API](./api-deployment-schedules.md)、[调度架构](../architecture/deployment-schedules.md)与 [ADR-0088](../decisions/0088-deployment-schedules.md)。
+> **v4.65.0（当前；原生联网工具，无新增控制台端点或字段）**：Agent 编辑器经既有 Cloud Agent 更新／版本接口保存工具开关，可含 `WebSearch`、`WebFetch`；控制台读取既有会话事件把两者归入「联网查阅」，参数回包沿用 `agent.tool_use`／`agent.tool_result`。无新 BFF 路由、权限例外、查询参数、持久化表或环境变量；工具参数边界与公网读取政策见[原生工具参考](./api-native-web-tools.md)。
+>
+> **v4.64.0（历史；部署资源增补结构化调度，无新增路由）**：既有分页部署读取、创建、更新、立即运行、显式启用与暂停、删除接口扩展支持可读计划。请求可传严格 `schedule`（仅手动／整数分钟间隔／带 IANA 时区的每日或每周），不可与旧 `interval_minutes` 同传；返回公开部署的 `schedule` 对象，并保留旧间隔字段。调度非法400 `invalid_request_error`／`invalid_schedule`，保留原数据；只有显式启用且到期的自动计划进入宿主运行，触发结果以普通运行与独立 Session 查看。Console BFF 不新增顶层路由、响应信封或调度专用事件；精确字段与限制见[部署调度 API](./api-deployment-schedules.md)、[调度架构](../architecture/deployment-schedules.md)与 [ADR-0088](../decisions/0088-deployment-schedules.md)。
 >
 > **v4.63.0（历史；无新增控制台资源端点或字段）**：恢复卡「整理已有结果」由已登录控制台页面直接复用公开 Cloud `POST /api/v1/cloud/sessions/:id/events`，请求仅一条普通 `user.message` 加严格布尔 `answer_only:true`；控制台没有新增 BFF 路由、字段或鉴权例外。该请求的校验、409 守卫、按回合生效与真实计费见[整理恢复 API](./api-answer-only-recovery.md)；控制台会话读取仍为既有事件、状态、账本与 `_ui` 投影，AXE／多次重试结论不改变 API 契约。
 >

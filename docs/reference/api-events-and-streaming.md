@@ -1,8 +1,10 @@
 # 事件与流式参考
 
-> 事件模型基线 v4.8.0；当前增量 **v4.64.0** · 2026-12-23 · 本页说明 Session 的事件写入（`POST …/events`）、历史读取（`GET …/events`）、SSE 订阅（`GET …/events/stream`）、Runner/Runtime 实际写入的事件类型与错误形态。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [Sessions 参考](./api-sessions.md) · [错误参考](./api-errors.md) · [运行边界](./api-boundaries.md) · [会话可靠性指南](../guide/session-reliability.md)。
+> 事件模型基线 v4.8.0；当前增量 **v4.65.0** · 2026-12-23 · 本页说明 Session 的事件写入（`POST …/events`）、历史读取（`GET …/events`）、SSE 订阅（`GET …/events/stream`）、Runner/Runtime 实际写入的事件类型与错误形态。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [Sessions 参考](./api-sessions.md) · [错误参考](./api-errors.md) · [运行边界](./api-boundaries.md) · [会话可靠性指南](../guide/session-reliability.md)。
 
-**v4.64.0 调度触发的普通事件（当前；无新增事件或帧）**：部署调度到期复用普通运行流程创建独立新 Session，写入的事件类型、载荷、SSE 帧、监听与 Webhook 订阅语义均保持本页与既有基线；不新增 `schedule.*` 事件或特殊消息格式，也不把调度元数据注入该会话回答。调度规则、宿主到期条件与重排说明见[部署调度 API](./api-deployment-schedules.md)和[调度架构](../architecture/deployment-schedules.md)；仍不等于恰好一次触发或语义正确。
+**v4.65.0 原生联网工具沿用既有事件（当前；无新增事件或帧）**：执行／咨询中 Runtime 的 `WebSearch`、`WebFetch` 调用写既有 `agent.tool_use`／`agent.tool_result`，名称和参数/回包在该普通工具事件中保存；错误（含公网限制、参数越界、网络失败）以 `is_error` 工具结果回喂，不新造状态事件。外部页面与摘要是工具输出内容而非新增规范消息类型；模型答复仍为 `agent.message`，计费仍经既有 span／ledger，SSE 帧与回放幂等不变。请求细节和输出边界见[原生工具参考](./api-native-web-tools.md)。
+
+**v4.64.0 调度触发的普通事件（历史；无新增事件或帧）**：部署调度到期复用普通运行流程创建独立新 Session，写入的事件类型、载荷、SSE 帧、监听与 Webhook 订阅语义均保持本页与既有基线；不新增 `schedule.*` 事件或特殊消息格式，也不把调度元数据注入该会话回答。调度规则、宿主到期条件与重排说明见[部署调度 API](./api-deployment-schedules.md)和[调度架构](../architecture/deployment-schedules.md)；仍不等于恰好一次触发或语义正确。
 
 
 **v4.63.0 请求级一次性无工具整理（历史）**：仅在既有 `POST /api/v1/cloud/sessions/:id/events` 的 JSON 顶层新增可选严格布尔 `answer_only`。为 `true` 时该批必须恰有一条 `user.message`、未带 `busy_mode:"steer"` 且当前无活跃 turn，否则相应400 `invalid_answer_only`（`invalid_request_error` 或精确冲突文案）／409 `conflict_error` 的 `session_busy`；错误原子拒绝，不写用户事件或回合。值为非布尔均400；缺省／`false` 保持普通语义。成功时该回合的 `turns.answer_only` 为1，Runner 选 `recap`，Runtime 不提供工具／Skill／TodoWrite、固定一个逻辑步骤，只从已有证据产出普通可读 `agent.message` 或诚实失败；校验重试同一步至多两次并照常记账，失败保原记录供用户另行重试。没有新事件类型、SSE 帧或响应字段，不改 Session `response_mode`、不粘性、不自动发送、不清前端草稿。见[整理恢复 API](./api-answer-only-recovery.md)、[架构](../architecture/answer-only-recovery.md)与 [ADR-0087](../decisions/0087-answer-only-recovery.md)。

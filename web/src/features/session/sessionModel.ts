@@ -48,6 +48,8 @@ export function toolSummary(name: string, input: any): string {
   if (!input || typeof input !== 'object') return String(input ?? '');
   let s = '';
   if (name === 'Bash' && input.command) s = String(input.command).split(String.fromCharCode(10))[0];
+  else if (name === 'WebSearch' && input.query) s = String(input.query);
+  else if (name === 'WebFetch' && input.url) s = String(input.url);
   else if (name === 'TodoWrite' && Array.isArray(input.todos)) s = input.todos.map((t: any) => String(t?.content || '')).filter(Boolean).join(' · ');
   else if (input.file_path) s = String(input.file_path);
   else if (input.pattern) s = String(input.pattern) + (input.path ? ' · ' + input.path : '');

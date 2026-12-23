@@ -17,7 +17,7 @@ YangCloud 是独立开发的单机自托管云 Agent 平台。控制台、场景
 | Agents | 创建、读取、部分更新（`version` 乐观锁）、归档、版本历史与快照 | 旧版本回滚入口、自定义工具审批、Outcome 评测未实现 |
 | Sessions | 创建、状态/用量读取、标题/预算/元数据更新、取消、归档、软删除、游标分页与过滤 | 归档不可逆；软删除后 GET 404；执行期间发送默认拒绝而非完整 steer |
 | Events / SSE | 持久事件历史、类型/游标过滤、`Last-Event-ID` 续传、临时流式增量帧 | 单进程 EventEmitter；仅允许的 7 种用户输入类型；无外部消息总线 |
-| 沙箱与工具 | 每会话独立 Docker 容器内运行 Runtime、六类工具与 Skill 只读安装；模型经宿主 Model Gateway；`/data` 命名卷与 `/workspace` 别名 | 共享宿主内核，不是 VM/gVisor 级强多租户；Runtime 为可信容器 root，工具为 uid1000；无逐工具确认门；工作区宿主镜像在轮边界同步 |
+| 沙箱与工具 | 每会话独立 Docker 容器内运行 Runtime、八类核心工具（含 v4.65 原生 WebSearch／WebFetch）与 Skill 只读安装；模型经宿主 Model Gateway；`/data` 命名卷与 `/workspace` 别名 | 共享宿主内核，不是 VM/gVisor 级强多租户；Runtime 为可信容器 root，工具为 uid1000；无逐工具确认门；工作区宿主镜像在轮边界同步 |
 | Environment | 声明 apt/pip/npm 包、≤64 KiB `setup_script`/`startup_script`；每新容器准备生命周期与 `/data` 工作目录 | 仅 cloud 类型；self_hosted、非空 cargo/gem/go、存储桶挂载、完整暂停/恢复均未实现；禁网容器无法访问宿主 Gateway |
 | Skills | multipart/ZIP 版本化技能包；不可变版本；固定或最新绑定；容器只读按需激活 | 无公共市场、全文发现或自动脚本执行；正文不是强制执行策略 |
 | Memory | 记忆库与条目 CRUD；启用后只把文字注入系统提示 | 不是通用文件挂载或向量数据库 |

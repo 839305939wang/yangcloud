@@ -2,7 +2,9 @@
 
 > 基线 v4.3.0 · 2026-12-20 · 这是 YangCloud HTTP API 的入口页，帮助你选对入口、完成认证、发出第一批请求，并按领域找到精确参考。相关：[文档中心](../README.md) · [通用约定](./api-conventions.md) · [错误参考](./api-errors.md) · [API 与运行边界](./api-boundaries.md) · [安全模型](./security-model.md)。
 
-> **v4.64.0 部署调度规则（当前）**：现有控制台部署接口的请求在 `interval_minutes` 旧输入之外支持结构化 `schedule`：`{"type":"manual"}`、`{"type":"interval","interval_minutes":整数1–10080}`、`{"type":"daily","time":"HH:MM","time_zone":"IANA"}` 或 `{"type":"weekly","days":[1..7非空不重复整数升序],"time":"HH:MM","time_zone":"IANA"}`。两种输入不可同传；严格字段集合与值类型，无效400 `invalid_request_error`／`invalid_schedule` 原子拒绝。公开部署增 `schedule`，旧 `interval_minutes` 字段保留兼容。启用自动计划会由现有宿主 tick 到期创建普通独立 Session／运行；无新增顶层 API 路由、信封或事件类型。精确样例、错误和限制见[部署调度 API](./api-deployment-schedules.md)、[事件与流式增量](./api-events-and-streaming.md)与 [ADR-0088](../decisions/0088-deployment-schedules.md)。
+> **v4.65.0 原生联网工具（当前；无新增 HTTP 路由）**：`WebSearch`／`WebFetch` 是既有 Agent 工具权限与 Runtime 内部能力，不是宿主新端点。新 Agent 默认工具集八项、旧保存版本不改写；既有 Agent 创建／版本更新可写入工具名，执行／咨询的 Runtime 调用仍写既有工具事件与账本，直接、一次性整理与收尾无工具。输入边界、错误与边界见[原生工具与安全参考](./api-native-web-tools.md)、[Agent 工具契约](./api-agents.md)及[事件参考](./api-events-and-streaming.md)。
+>
+> **v4.64.0 部署调度规则（历史）**：现有控制台部署接口的请求在 `interval_minutes` 旧输入之外支持结构化 `schedule`：`{"type":"manual"}`、`{"type":"interval","interval_minutes":整数1–10080}`、`{"type":"daily","time":"HH:MM","time_zone":"IANA"}` 或 `{"type":"weekly","days":[1..7非空不重复整数升序],"time":"HH:MM","time_zone":"IANA"}`。两种输入不可同传；严格字段集合与值类型，无效400 `invalid_request_error`／`invalid_schedule` 原子拒绝。公开部署增 `schedule`，旧 `interval_minutes` 字段保留兼容。启用自动计划会由现有宿主 tick 到期创建普通独立 Session／运行；无新增顶层 API 路由、信封或事件类型。精确样例、错误和限制见[部署调度 API](./api-deployment-schedules.md)、[事件与流式增量](./api-events-and-streaming.md)与 [ADR-0088](../decisions/0088-deployment-schedules.md)。
 >
 > **v4.63.0 一次性无工具整理恢复（历史）**：既有 `POST /api/v1/cloud/sessions/:id/events` 新增可选严格布尔 `answer_only`；仅当本批恰好一条普通 `user.message`、不与 `busy_mode:"steer"` 同用且无活跃 turn 时接受，否则400 `invalid_request_error`／`invalid_answer_only` 或409 `conflict_error`／`session_busy` 原子拒绝。该请求让本回合进入无工具、固定一个逻辑步骤的 `recap`，不修改 Agent 默认、Session `response_mode` 或后续回合；不新增响应字段、路由、持久事件类型或 SSE 帧。成功生成普通可读 `agent.message` 并入原账本；校验重试可额外计费，耗尽诚实失败并保留原记录与人工恢复入口。详见[整理恢复 API](./api-answer-only-recovery.md)、[事件与流式增量](./api-events-and-streaming.md)与 [ADR-0087](../decisions/0087-answer-only-recovery.md)。
 >
@@ -291,7 +293,7 @@ Environment 与 Skills 的字段细节、哪些行为已实现以及环境脚本
 ## 7. 开始前必须知道的事实
 
 - **单机、工作区隔离**：服务面向本机/单实例部署，工作区隔离靠认证后的 `workspace_id`；跨工作区资源按 `404` 处理。公开 Cloud API 没有组织、成员、角色或 OAuth 委托模型；v4.10.0 的共享工作区、owner/member 角色、邀请与 Cookie 工作区切换属于同源控制台身份面，见[控制台 API](console-api.md#13-工作区协作v4100)与[安全模型](security-model.md)，不是 OAuth 委托或资源级 RBAC。
-- **执行边界**：Agent/Session 配置中有些字段只存储不执行；当前只有六个核心工具（`Bash`、`Read`、`Write`、`Edit`、`Glob`、`Grep`）经 Docker 沙箱执行，技能只读挂载；模型请求经宿主 Model Gateway 转发，代理 API Key 由宿主侧提供，不进入沙箱。详见 [Agents](./api-agents.md) 与 [边界](./api-boundaries.md)。
+- **执行边界**：Agent/Session 配置中有些字段只存储不执行；当前有八个核心工具（`Bash`、`Read`、`Write`、`Edit`、`Glob`、`Grep`、`WebSearch`、`WebFetch`）由各会话 Docker 内的 Runtime 执行，技能文件按需只读安装；两项联网工具仍受 Agent 开关与 Environment 网络条件共同约束；模型请求经宿主 Model Gateway 转发，代理 API Key 由宿主侧提供，不进入沙箱。详见 [Agents](./api-agents.md) 与 [边界](./api-boundaries.md)。
 - **兼容不等于可用**：`busy_mode: "steer"` 不会把消息注入运行中 turn；`user.tool_confirmation`/`user.tool_result`/`user.custom_tool_result`/`user.define_outcome` 仅存储回显；未实现的计划、审批、音频/视频/文档输入等不要写入集成假设。
 - **budget 是软上限**：它只在发起下一次模型请求前检查累计模型费用，最后一次请求可越过上限；`usage` 是按上游列表成本/目录估算的快照口径，不是支付账单，当前没有充值与结算接口。
 - **异步执行**：发送用户消息的 `200` 只表示事件被接受；需要观察事件流与终态（会话 `status: idle` 与 `stop_reason`），取消也只在执行边界生效。

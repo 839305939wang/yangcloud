@@ -18,7 +18,7 @@
 | operations/ | 如何部署、升级、排障？ | 运行拓扑、备份、runbook | 随运维事实更新 |
 | history/ | 怎么走到今天？下一步不做什么？ | 历程、边界路线 | 追加，不改写过去 |
 | diagrams/ | 一图胜千言 | SVG 源、PNG 预览、manifest | 随相关页面更新 |
-| decisions/ | 当时为何这样决定？ | ADR-0001…0088 | 不重写 |
+| decisions/ | 当时为何这样决定？ | ADR-0001…0089 | 不重写 |
 | archive/ | 当时的交付是什么样？ | v1.0/ v2.1 原文 | 只存档 |
 | evidence/ | 原始凭证在哪里？ | 截图、axe、回归 JSON | 只增不改 |
 
@@ -28,13 +28,13 @@
 
 - 当前页第一行是 H1，紧接着用 blockquote 写日期/版本/返回入口；例如本文。
 - 历史归档页在 H1 下保留醒目的 **历史快照** 提示，说明被什么替代、不要当当前手册。
-- 当前说明以最新版本验收报告及其唯一规范页为准，不再在本手册复制门槛与测试数快照；截至 **v4.64.0** 的记录见 [验收报告](./verification/acceptance-report.md)、[ADR-0088 部署本地时区调度](./decisions/0088-deployment-schedules.md)、[定时部署架构](./architecture/deployment-schedules.md)、[调度 API](./reference/api-deployment-schedules.md)与[实现决策索引](./decisions/README.md)。本手册只保留跨版本写作与验证约定；更早版本的指标仅属历史，不能当当前事实。
+- 当前说明以最新版本验收报告及其唯一规范页为准，不再在本手册复制门槛与测试数快照；截至 **v4.65.0** 的记录见 [验收报告](./verification/acceptance-report.md)、[ADR-0089 原生联网工具](./decisions/0089-native-web-tools.md)、[原生联网工具架构](./architecture/native-web-tools.md)、[工具参考](./reference/api-native-web-tools.md)与[实现决策索引](./decisions/README.md)。本手册只保留跨版本写作与验证约定；更早版本的指标仅属历史，不能当当前事实。
 - 正文里凡是提到已有文件，都以 Markdown 链接给出相对路径；图写 alt 文本；代码块标注语言（bash、text、json、ts、sql 等）。
 - 不含绝对本机路径作为唯一位置；可以说明“仓库根的 server/src/…”。
 
 ## 4. 事实、数字与证据
 
-1. **当前事实**写 v4.9.0 的 Credits 账本口径：首页总量为 `usage_ledger` 累计并明示含独立提示词辅助，用量页按用途核对；会话 `usage.total_credits` 与兼容的 `totals.credits` 仍为快照口径，不能混称账本总额。总 165 项自动测试（30 契约 + 9 Skill + 15 Runtime + 5 Lifecycle + 5 Media + 2 Terminal + 1 Remote + 32 FRP + 40 LocalBoot + 9 Prompt + 10 Draft + 7 Architecture）、136 模块/0 环/0 违规、156 份原始证据（53 PNG + 52 JPEG + 51 JSON，README 另计）。旧 v4.8.0 的空闲沙箱 TTL 回收/透明复活/保留宿主和 named 卷/搬迁 legacy 归属、v4.7.0 的登录期自启/doctor、v4.6.0 公网 FRP、v4.5 架构透视等仍有效的边界见各自版本小节与链接；此处列的是当前总览，不能再把旧版本称作“当前”。可复现路径：命令 → 输出 → 解读。
+1. **当前事实以规范页为准**：门槛与计数只写在当前版本的[验收报告](./verification/acceptance-report.md)与[测试策略](./verification/test-strategy.md)；当前累计口径与账本解释在[产品设计](./design/product-design.md)、[配置参考](./reference/configuration.md)及[API 门户](./reference/api.md)的当前增量。Credits 账本总额来自 `usage_ledger` 累计并明示含独立提示词辅助，用量页按用途核对；会话 `usage.total_credits` 与兼容的 `totals.credits` 仍是快照口径，不能混称总账。旧版本的 TTL 回收、登录期自启、公网 FRP、架构透视等边界见各自版本小节与历史快照，不能再把旧版本称作“当前”。可复现路径：命令 → 输出 → 解读。
 2. **当次实测**写清日期、输入、真实模型/沙箱、实际结果和异常；数字是快照，不承诺实时。实时值指到控制台或接口。
 3. **证据**放 docs/evidence/，名称前缀表示版本/主题。引用时说明它证明什么；**合成夹具**（人为注入）必须标注；历史失败的卡不删除，解释当时的修复。
 4. 禁止编造性能、并发、覆盖率、外部评测；没有跑过就写“未验收”，没有做的就写边界。`policy_restricted` 不绕过，不把目录收录写成“全部模型评测通过”。

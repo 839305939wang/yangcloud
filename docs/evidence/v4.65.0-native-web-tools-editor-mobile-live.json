@@ -1,0 +1,382 @@
+{
+  "version": "4.65.0",
+  "feature": "native WebSearch and WebFetch tools",
+  "archivedAt": "2026-12-23T05:43:13.147Z",
+  "testedAgainst": {
+    "baseUrl": "http://127.0.0.1:4310",
+    "health": {
+      "name": "yangcloud",
+      "version": "4.65.0",
+      "status": "ok",
+      "remote_access": {
+        "registration": "closed",
+        "registration_enabled": false,
+        "secure_cookies": true,
+        "hsts": true,
+        "valid": true
+      }
+    }
+  },
+  "fixturePolicy": "own isolated QA Agent and QA sessions only; no private sessions read or published",
+  "axePolicy": "violations must be zero; color-contrast items reported as incomplete are retained and never counted as passed or a WCAG certification",
+  "limits": [
+    "best-effort public DuckDuckGo search endpoint, no SLA; snippets are not full-page verification",
+    "public HTTP(S) reads only; fail closed for private/reserved addresses; content types and byte/time limits apply",
+    "model answers are semantically unverified; tool events record what actually ran"
+  ],
+  "kind": "agent-tool-opt-in",
+  "mode": "mobile",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "agent": "agent_4a80720e5f97bdcd0f01328b",
+  "agentName": "QA v4.65.0｜联网资料核对助手",
+  "model": "opencode-go:deepseek-v4.1-flash",
+  "startVersion": 4,
+  "initial": [
+    {
+      "tool": "Bash",
+      "label": "运行命令",
+      "checked": "true",
+      "disabled": false
+    },
+    {
+      "tool": "Read",
+      "label": "读取文件",
+      "checked": "true",
+      "disabled": false
+    },
+    {
+      "tool": "Write",
+      "label": "写入文件",
+      "checked": "true",
+      "disabled": false
+    },
+    {
+      "tool": "Edit",
+      "label": "编辑文件",
+      "checked": "true",
+      "disabled": false
+    },
+    {
+      "tool": "Glob",
+      "label": "查找文件",
+      "checked": "true",
+      "disabled": false
+    },
+    {
+      "tool": "Grep",
+      "label": "搜索内容",
+      "checked": "true",
+      "disabled": false
+    },
+    {
+      "tool": "WebSearch",
+      "label": "联网搜索",
+      "checked": "true",
+      "disabled": false
+    },
+    {
+      "tool": "WebFetch",
+      "label": "读取网页",
+      "checked": "true",
+      "disabled": false
+    }
+  ],
+  "saved": {
+    "version": 5,
+    "tools": [
+      {
+        "type": "agent_toolset_20260401",
+        "enabled_tools": [
+          "Bash",
+          "Read",
+          "Write",
+          "Edit",
+          "Glob",
+          "Grep",
+          "WebSearch",
+          "WebFetch"
+        ]
+      }
+    ],
+    "model": "opencode-go:deepseek-v4.1-flash",
+    "metadata": {
+      "qa": "v4.65.0",
+      "qc_tag": "v465-live",
+      "response_mode": "execute"
+    }
+  },
+  "checks": [
+    {
+      "name": "eight tool switches exposed in stable order",
+      "ok": true,
+      "detail": [
+        {
+          "tool": "Bash",
+          "label": "运行命令",
+          "checked": "true",
+          "disabled": false
+        },
+        {
+          "tool": "Read",
+          "label": "读取文件",
+          "checked": "true",
+          "disabled": false
+        },
+        {
+          "tool": "Write",
+          "label": "写入文件",
+          "checked": "true",
+          "disabled": false
+        },
+        {
+          "tool": "Edit",
+          "label": "编辑文件",
+          "checked": "true",
+          "disabled": false
+        },
+        {
+          "tool": "Glob",
+          "label": "查找文件",
+          "checked": "true",
+          "disabled": false
+        },
+        {
+          "tool": "Grep",
+          "label": "搜索内容",
+          "checked": "true",
+          "disabled": false
+        },
+        {
+          "tool": "WebSearch",
+          "label": "联网搜索",
+          "checked": "true",
+          "disabled": false
+        },
+        {
+          "tool": "WebFetch",
+          "label": "读取网页",
+          "checked": "true",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "name": "web tools have descriptive accessible labels",
+      "ok": true,
+      "detail": [
+        {
+          "tool": "WebSearch",
+          "label": "联网搜索",
+          "checked": "true",
+          "disabled": false
+        },
+        {
+          "tool": "WebFetch",
+          "label": "读取网页",
+          "checked": "true",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "name": "persisted eight enabled tools load after desktop save",
+      "ok": true,
+      "detail": [
+        {
+          "tool": "Bash",
+          "label": "运行命令",
+          "checked": "true",
+          "disabled": false
+        },
+        {
+          "tool": "Read",
+          "label": "读取文件",
+          "checked": "true",
+          "disabled": false
+        },
+        {
+          "tool": "Write",
+          "label": "写入文件",
+          "checked": "true",
+          "disabled": false
+        },
+        {
+          "tool": "Edit",
+          "label": "编辑文件",
+          "checked": "true",
+          "disabled": false
+        },
+        {
+          "tool": "Glob",
+          "label": "查找文件",
+          "checked": "true",
+          "disabled": false
+        },
+        {
+          "tool": "Grep",
+          "label": "搜索内容",
+          "checked": "true",
+          "disabled": false
+        },
+        {
+          "tool": "WebSearch",
+          "label": "联网搜索",
+          "checked": "true",
+          "disabled": false
+        },
+        {
+          "tool": "WebFetch",
+          "label": "读取网页",
+          "checked": "true",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "name": "real touch switches one web tool off",
+      "ok": true,
+      "detail": [
+        {
+          "tool": "WebSearch",
+          "label": "联网搜索",
+          "checked": "true",
+          "disabled": false
+        },
+        {
+          "tool": "WebFetch",
+          "label": "读取网页",
+          "checked": "false",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "name": "real touch restores both and all eight",
+      "ok": true,
+      "detail": [
+        {
+          "tool": "WebSearch",
+          "label": "联网搜索",
+          "checked": "true",
+          "disabled": false
+        },
+        {
+          "tool": "WebFetch",
+          "label": "读取网页",
+          "checked": "true",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "name": "save persists exactly all eight opt-in tools",
+      "ok": true,
+      "detail": [
+        {
+          "type": "agent_toolset_20260401",
+          "enabled_tools": [
+            "Bash",
+            "Read",
+            "Write",
+            "Edit",
+            "Glob",
+            "Grep",
+            "WebSearch",
+            "WebFetch"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "saved version is immutable new revision and keeps role/model/mode",
+      "ok": true,
+      "detail": {
+        "version": 5,
+        "model": "opencode-go:deepseek-v4.1-flash",
+        "metadata": {
+          "qa": "v4.65.0",
+          "qc_tag": "v465-live",
+          "response_mode": "execute"
+        }
+      }
+    },
+    {
+      "name": "no browser console/runtime/log/http errors",
+      "ok": true,
+      "detail": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "http": []
+      }
+    }
+  ],
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/api/v1/cloud/agents/agent_4a80720e5f97bdcd0f01328b",
+      "post": "{\"name\":\"QA v4.65.0｜联网资料核对助手\",\"description\":\"仅用于 v4.65.0 自有隔离验收：验证按需开启以及原生 WebSearch/WebFetch 公开资料读取。\",\"system\":\"你是 YangCloud v4.65.0 自有隔离 QA 的联网资料核对助手。需要实时公开信息时，优先且只使用原生 WebSearch 与 WebFetch 工具：先 WebSearch，再用 WebFetch 打开搜索结果原文核对。不要用 Bash、curl 或 Python，不写文件。回答须区分搜索摘要与已读取原文，给真实来源链接；若工具失败或页面缺失，如实说明，不编造结果或日期。简短中文。\",\"model\":{\"id\":\"opencode-go:deepseek-v4.1-flash\",\"context_window\":1000000},\"tools\":[{\"type\":\"agent_toolset_20260401\",\"enabled_tools\":[\"Bash\",\"Read\",\"Write\",\"Edit\",\"Glob\",\"Grep\",\"WebSearch\",\"WebFetch\"]}],\"skills\":[],\"color\":\"emerald\",\"icon\":\"bot\",\"metadata\":{\"qa\":\"v4.65.0\",\"qc_tag\":\"v465-live\",\"response_mode\":\"execute\"},\"version\":4}"
+    }
+  ],
+  "passed": 8,
+  "total": 8,
+  "errors": {
+    "console": [],
+    "runtime": [],
+    "log": [],
+    "http": []
+  },
+  "axe": [
+    {
+      "state": "editor-before-optin",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 37,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 5
+        }
+      ],
+      "incompleteNodes": 5
+    },
+    {
+      "state": "editor-touch-ready-save",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 37,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 7
+        }
+      ],
+      "incompleteNodes": 7
+    },
+    {
+      "state": "editor-after-saved",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 37,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 6
+        }
+      ],
+      "incompleteNodes": 6
+    }
+  ],
+  "screenshots": [
+    "v4.65.0-native-web-tools-agent-editor-mobile-01-before-optin.png",
+    "v4.65.0-native-web-tools-agent-editor-mobile-02-touch-tools-enabled.png",
+    "v4.65.0-native-web-tools-agent-editor-mobile-03-saved.png"
+  ],
+  "notes": [
+    "mobile started from persisted eight-tool v4; real touch toggled WebFetch off then restored; v5 saved",
+    "both new tools shown with descriptive labels and concise purpose hints"
+  ]
+}

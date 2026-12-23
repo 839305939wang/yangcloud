@@ -1,6 +1,6 @@
 # Agents 参考
 
-> 基线 v4.2.0；v4.16.0 版本恢复 §7.6；v4.17.0 可逆归档 §7.7；v4.18.0 复制 §7.8；v4.38.0 答复模式 §7.9 · 2026-12-22 · 本页说明 Cloud API 中 Agent 的创建、查询、更新、归档、版本快照、模型/工具/技能绑定，以及哪些配置会真正进入运行时。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [模型目录与选择](#4-模型选择与模型目录) · [Sessions](./api-sessions.md) · [Agent 编写指南](../guide/agent-authoring.md)。
+> 基线 v4.2.0；v4.16.0 版本恢复 §7.6；v4.17.0 可逆归档 §7.7；v4.18.0 复制 §7.8；v4.38.0 答复模式 §7.9 · v4.65.0 原生联网工具入默认八项 · 2026-12-23 · 本页说明 Cloud API 中 Agent 的创建、查询、更新、归档、版本快照、模型/工具/技能绑定，以及哪些配置会真正进入运行时。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [模型目录与选择](#4-模型选择与模型目录) · [Sessions](./api-sessions.md) · [Agent 编写指南](../guide/agent-authoring.md)。
 
 Agent 是一份可复用的工作区级配置：名称、系统提示词、模型与可选 effort/context window、工具配置、技能绑定、元数据等。它本身不会主动运行；只有在创建 Session 时冻结一份快照，由该 Session 的 turn 执行。路由实现见 `server/src/routes/cloud/agents.ts`，序列化见 `server/src/serialize.ts`，模型解析见 `server/src/services/agent-service.ts`。示例中的 ID、名称与说明均为占位。
 
@@ -69,7 +69,7 @@ curl -s -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/agents/$AGENT_ID
 - 若存入为空或缺失，读出的 `tools` 是默认值：
 
 ```json
-[{"type":"agent_toolset_20260401","enabled_tools":["Bash","Read","Write","Edit","Glob","Grep"]}]
+[{"type":"agent_toolset_20260401","enabled_tools":["Bash","Read","Write","Edit","Glob","Grep","WebSearch","WebFetch"]}]
 ```
 
 因此“创建时省略 `tools` 或传 `[]`，读取得到一段默认工具集描述”是正常行为。
@@ -78,7 +78,7 @@ curl -s -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/agents/$AGENT_ID
 
 ### 3.1 实际可执行的工具
 
-运行在每会话 Docker 沙箱中的 Runtime 只认识六个核心工具，另有一个按需激活的 `Skill` 工具：
+运行在每会话 Docker 沙箱中的 Runtime 认识八个核心工具，另有一个按需激活的 `Skill` 工具。`WebSearch` 与 `WebFetch` 为 v4.65.0 新增，仍须真实运行在启用模型工具的 Agent，以及允许联网的 Environment；仅在 `direct`、本回合 `recap` 或自动收尾时无工具：
 
 | 工具 | 运行位置与作用 | 主要参数（模型可见的 schema） |
 |---|---|---|
@@ -88,14 +88,16 @@ curl -s -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/agents/$AGENT_ID
 | `Edit` | 精确替换文本，`old_string` 默认须唯一 | `file_path`、`old_string`、`new_string`、`replace_all`（bool） |
 | `Glob` | 用 `**`、`*`、`?` 查找文件 | `pattern`（必填）、`path`（可选限定子目录） |
 | `Grep` | 用 JavaScript 正则搜索，返回 `文件:行号:内容` | `pattern`（必填）、`path`、`glob`、`case_insensitive`（bool） |
+| `WebSearch` | 公开 DuckDuckGo HTML 尽力检索，返回有界标题／URL／摘要并声明外部资料不可信；不存密钥或历史 | `query`（必填，≤300 码点）、`count`（1–10 整数，默认 5） |
+| `WebFetch` | 只读公网无凭据页面／文本；DNS 核验与钉扎、逐跳验证重定向、15秒、原始／解压 2 MiB，不执行脚本 | `url`（必填公开 HTTP(S)）、`offset`（0–1000000 默认0）、`max_chars`（1000–20000 默认8000） |
 | `Skill` | 仅当本 Agent 在本轮解析出至少一个可用绑定时出现；按 frontmatter `name` 激活绑定技能并返回正文 | `name`（必填） |
 
 `enabledToolNames(agent)` 的规则（`server/src/runner.ts`）：
 
 1. 解析存储的 `tools` JSON（Fail 时为空数组）。
 2. 对数组中的每一项取工具名：字符串项直接当作名字；带 `enabled_tools` 数组的对象展开该数组；带 `name` 的对象取 `name`。
-3. 去重后只保留 `Bash`、`Read`、`Write`、`Edit`、`Glob`、`Grep`；
-4. 过滤后为空集时，回退为全部六个核心工具。
+3. 去重后只保留 `Bash`、`Read`、`Write`、`Edit`、`Glob`、`Grep`、`WebSearch`、`WebFetch`；
+4. 过滤后为空集时，回退为全部八个核心工具。
 
 所以下面这些写法可用来收窄工具（必须至少含一个核心工具名才不会被回退为全部）：
 
@@ -105,7 +107,7 @@ curl -s -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/agents/$AGENT_ID
 {"name":"只读审查-对象形式","model":"<模型 id>","tools":[{"name":"Read"},{"name":"Grep"}]}
 ```
 
-需要提醒：`tools` 只检查“若提供必须是数组”，数组元素可以是任意 JSON；`enabled_tools: []` 或只含未知名字的配置会在运行时被过滤为空，随后**回退为全部六个核心工具**，并不会得到“无工具”的 Agent。若目标是限制工具，请明确只写想启用的核心工具名。
+需要提醒：`tools` 只检查“若提供必须是数组”，数组元素可以是任意 JSON；`enabled_tools: []` 或只含未知名字的配置会在运行时被过滤为空，随后**回退为全部八个核心工具**，并不会得到“无工具”的 Agent。若目标是限制工具，请明确只写想启用的核心工具名。v4.65.0 把默认读取值与空集回退扩为八项，但**不改写旧 Agent 已保存的六项与冻结版本**；要为旧 Agent 启用原生联网，编辑工具开关并保存新版本，见[原生工具参考](./api-native-web-tools.md)。
 
 ### 3.2 哪些 Agent 字段会被执行，哪些只存储
 
@@ -115,7 +117,7 @@ curl -s -H "Authorization: Bearer $API_KEY" "$BASE/api/v1/cloud/agents/$AGENT_ID
 | `model`、`effort`、`context_window` | 部分 | 进入该 Agent 的模型选择与上下文信息；`effort` 由上层按模型能力传递，但不做白名单校验；`context_window` 仅用于展示/生效窗口，不校验数值范围 |
 | `tools` 中的核心工具名 | 是 | 按 §3.1 过滤，决定模型可见的工具定义 |
 | `skills` 绑定 | 是（解析后） | 仅启用中的 `custom` 技能；每轮开始时按冻结快照解析；未绑定/停用/跨租户不加载；解析出绑定时加入 `Skill` 工具，并在系统提示里列出可用技能 |
-| `tools` 中非六个核心名、自定义对象 | 否 | 不会执行。模型若仍尝试调用，Runtime 返回工具错误“不支持的客户端工具或当前 Agent 未启用：<name>” |
+| `tools` 中非八个核心名、自定义对象 | 否 | 不会执行。模型若仍尝试调用，Runtime 返回工具错误“不支持的客户端工具或当前 Agent 未启用：<name>” |
 | `mcp_servers` | 否 | 仅保存/读出；当前没有 MCP 客户端连接或工具注入实现 |
 | `multiagent` | 否 | 仅保存/读出；当前没有多 Agent 编排执行 |
 | `metadata` | 否 | 调用方自行使用的附加数据 |
@@ -480,7 +482,7 @@ curl -s -X POST -H "Authorization: Bearer $API_KEY" -H 'Content-Type: applicatio
 | 缺省、其他字符串、其他类型 | `execute`，原「执行任务」行为 | 默认与历史配置兼容；未知值安全回退，不应写入非字符串期望值 |
 | `"consult"` | 「咨询答复」：优先回答当前问题，必要时才用工具 | 只对之后用该 Agent 配置创建的会话；已存在会话的快照、运行中 turn 都不热改 |
 
-咨询模式的实现契约：Runtime 不向模型提供 TodoWrite；把该 turn 的逻辑步骤上界设为 `min(maxSteps, 5)`（原本更小保留，至少 1，仍包括最后一个无工具收尾步）。系统提示要求先基于现有信息作答、只在确有价值时核验、合并调用且避免重复/无关操作；它不是工具白名单，该 Agent `tools` 中启用的六种执行工具仍可使用，也不能保证模型每次判断都正确或一定更便宜。若最终答复被完整性校验拒收，同一步最多两次重试不推进逻辑步骤，但仍是真实模型调用、可令请求数与费用超过 5 步口径，带 usage 的失败尝试照常记账。`YANGCLOUD_MAX_STEPS` 仍是总上限配置，无新环境项。
+咨询模式的实现契约：Runtime 不向模型提供 TodoWrite；把该 turn 的逻辑步骤上界设为 `min(maxSteps, 5)`（原本更小保留，至少 1，仍包括最后一个无工具收尾步）。系统提示要求先基于现有信息作答、只在确有价值时核验、合并调用且避免重复/无关操作；它不是工具白名单，该 Agent `tools` 中启用的八种执行工具仍可使用（含可选的两种原生联网工具），也不能保证模型每次判断都正确或一定更便宜。若最终答复被完整性校验拒收，同一步最多两次重试不推进逻辑步骤，但仍是真实模型调用、可令请求数与费用超过 5 步口径，带 usage 的失败尝试照常记账。`YANGCLOUD_MAX_STEPS` 仍是总上限配置，无新环境项。
 
 编辑是普通更新（带当前 `version`，成功后产生下一版本）；例如创建或更新对象的 metadata 部分可以写 `{"metadata":{"response_mode":"consult"}}`，不要用局部 PATCH 语义想当然——更新是替换该 Agent 的配置，需保留不想丢的必填字段和 metadata 键。控制台保存会克隆已有 metadata 后仅设置该键；选择器为两张互斥卡。只改 Agent 不会自动切换现有会话的模式，要用更新后的 Agent 新建 Session；复制/恢复版本则按复制或恢复时得到的完整配置继续。不新增 agent Webhook 事件或错误码。
 
@@ -511,7 +513,7 @@ curl -s -X POST -H "Authorization: Bearer $API_KEY" -H 'Content-Type: applicatio
 
 - 保存 Agent 的 `id` 与 `version`；更新时带上 `version` 做乐观锁，冲突后重新 `GET` 再改。不要假设 `version` 只在内容改变时才增加。
 - 列表 `include_archived` 只认字符串 `true`，分页 `page` 是 offset；需要全部 Agent 时循环 `next_page`，或使用足够大的 `limit`（最大 100）。
-- 不要把“字段被接受”当成“模型能使用它”：只有六个核心工具与已启用的 `skills` 在运行时可用；`mcp_servers`、`multiagent`、未知工具名都没有执行实现。
+- 不要把“字段被接受”当成“模型能使用它”：只有八个核心工具与已启用的 `skills` 在运行时可用；`WebSearch`／`WebFetch` 只是 Runtime 原生工具，`mcp_servers`、`multiagent`、未知工具名都没有执行实现。
 - 模型可用性最终以目录与运行期结果为准；`effort`、`context_window` 直接编辑不做范围/白名单校验，错误值可能到上游请求时才失败。
 - 复制是快照当前配置生成新角色，不是备份或回滚：需要复现旧版本仍用历史版本或恢复为新版本；副本的后续演进与原 Agent 无关，且不携带旧会话或文件。
 - 归档与更新会影响所有基于“当前 Agent”新建的 Session，但不会回溯修改已创建 Session 的冻结快照；需要复现历史行为时请用版本选择创建会话。

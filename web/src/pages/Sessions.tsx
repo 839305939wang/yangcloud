@@ -21,7 +21,9 @@ export default function SessionsPage() {
   const location = useLocation();
   const modalOpen = searchParams.get('new') === '1';
   const presetAgent = searchParams.get('agent');
-  const navState = (location.state || {}) as { starterPrompt?: string; starterTitle?: string };
+  const presetEnvironment = searchParams.get('environment');
+  const presetMemory = searchParams.get('memory');
+  const navState = (location.state || {}) as { starterPrompt?: string; starterTitle?: string; starterOriginTitle?: string };
   const [tab, setTab] = useState<Tab>('all');
   const [search, setSearch] = useState('');
   const query = useDebouncedValue(search.trim(), 240);
@@ -44,7 +46,7 @@ export default function SessionsPage() {
   const pagination = paged.pagination;
 
   const showModal = () => { const next = new URLSearchParams(searchParams); next.set('new', '1'); setSearchParams(next, { replace: true }); };
-  const closeModal = () => { const next = new URLSearchParams(searchParams); next.delete('new'); next.delete('agent'); setSearchParams(next, { replace: true, state: null }); };
+  const closeModal = () => { const next = new URLSearchParams(searchParams); next.delete('new'); next.delete('agent'); next.delete('environment'); next.delete('memory'); setSearchParams(next, { replace: true, state: null }); };
   const chooseTab = (next: Tab) => { setTab(next); paged.setPage(1); };
   const clearFilters = () => { setSearch(''); setTab('all'); paged.setPage(1); };
 
@@ -108,7 +110,7 @@ export default function SessionsPage() {
         </div>
       )}
 
-      <NewSessionModal open={modalOpen} onClose={closeModal} presetAgent={presetAgent} starterPrompt={modalOpen ? navState.starterPrompt : null} starterTitle={modalOpen ? navState.starterTitle : null} />
+      <NewSessionModal open={modalOpen} onClose={closeModal} presetAgent={presetAgent} presetEnvironment={modalOpen ? presetEnvironment : null} presetMemory={modalOpen ? presetMemory : null} starterPrompt={modalOpen ? navState.starterPrompt : null} starterTitle={modalOpen ? navState.starterTitle : null} starterOriginTitle={modalOpen ? navState.starterOriginTitle : null} />
     </div>
   );
 }

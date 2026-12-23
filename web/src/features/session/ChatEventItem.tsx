@@ -1,5 +1,5 @@
 import MarkdownBody from './MarkdownBody';
-import { AlertCircle, Bookmark, ChevronDown, ChevronUp, Clock3, FileText, PencilLine, Quote } from 'lucide-react';
+import { AlertCircle, Bookmark, ChevronDown, ChevronUp, Clock3, FileText, PencilLine, Plus, Quote } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { ApiEvent, Session } from '../../types';
@@ -18,19 +18,21 @@ import type { QaSharePair } from './qaShare';
 import type { TurnWebSources } from './webSources';
 
 export type AnswerBookmarkControl = { saved: boolean; busy: boolean; disabled: boolean; title: string; onToggle: () => void };
-type Props = { ev: ApiEvent; session: Session; rescheduleActive?: boolean; metrics?: TurnMetrics; turnFiles?: TurnFileLinks; onReuseQuestion?: (question: string) => void; onOpenQuote?: (answerId: string, text: string) => void; sharePair?: QaSharePair; bookmark?: AnswerBookmarkControl; webSources?: TurnWebSources; located?: boolean };
+type Props = { ev: ApiEvent; session: Session; rescheduleActive?: boolean; metrics?: TurnMetrics; turnFiles?: TurnFileLinks; onReuseQuestion?: (question: string) => void; onStartNewSessionQuestion?: (question: string) => void; onOpenQuote?: (answerId: string, text: string) => void; sharePair?: QaSharePair; bookmark?: AnswerBookmarkControl; webSources?: TurnWebSources; located?: boolean };
 
-export default function ChatEventItem({ ev, session, rescheduleActive = false, metrics, turnFiles, onReuseQuestion, onOpenQuote, sharePair, bookmark, webSources, located = false }: Props) {
+export default function ChatEventItem({ ev, session, rescheduleActive = false, metrics, turnFiles, onReuseQuestion, onStartNewSessionQuestion, onOpenQuote, sharePair, bookmark, webSources, located = false }: Props) {
                   const [collapsed, setCollapsed] = useState(false);
                   if (ev.type === 'user.message') {
                     const { text, images } = userMessageParts(ev.content);
                     if (!text.trim() && !images.length) return null;
                     // Images are never copied into a text draft: reuse is offered only for text-only questions on writable sessions.
                     const canReuseQuestion = !!onReuseQuestion && !!text.trim() && images.length === 0 && !session.archived_at && session.status !== 'terminated';
+                    // Reading a past question can seed a brand new session even when this one is archived; images never travel.
+                    const canStartNewSessionQuestion = !!onStartNewSessionQuestion && !!text.trim() && images.length === 0;
                     return (
                       <div className="chat-msg chat-msg-user" key={ev.id} data-event-id={ev.id} tabIndex={-1}>
                         <div className="chat-msg-main">
-                          <div className="chat-meta"><span>{ev.processed_at ? formatDateTime(ev.processed_at) : ''}</span><span>你</span>{text.trim() || sharePair ? <span className="chat-question-actions">{text.trim() ? <CopyButton className="chat-question-copy" text={text} label="复制" ariaLabel="复制这条提问" /> : null}{canReuseQuestion ? <button type="button" className="chat-question-reuse" title="把这条提问载入输入框继续编辑；不会自动发送。" onClick={() => onReuseQuestion?.(text)}><PencilLine size={12} aria-hidden="true" /><span>重新编辑</span></button> : null}{sharePair ? <QaPairCopyButton pair={sharePair} /> : null}</span> : null}</div>
+                          <div className="chat-meta"><span>{ev.processed_at ? formatDateTime(ev.processed_at) : ''}</span><span>你</span>{text.trim() || sharePair ? <span className="chat-question-actions">{text.trim() ? <CopyButton className="chat-question-copy" text={text} label="复制" ariaLabel="复制这条提问" /> : null}{canReuseQuestion ? <button type="button" className="chat-question-reuse" title="把这条提问载入输入框继续编辑；不会自动发送。" onClick={() => onReuseQuestion?.(text)}><PencilLine size={12} aria-hidden="true" /><span>重新编辑</span></button> : null}{canStartNewSessionQuestion ? <button type="button" className="chat-question-reuse chat-question-new-session" title="用这条提问创建独立的新会话；创建前可核对设置，创建后仍需手动发送。" onClick={() => onStartNewSessionQuestion?.(text)}><Plus size={12} aria-hidden="true" /><span>新会话再问</span></button> : null}{sharePair ? <QaPairCopyButton pair={sharePair} /> : null}</span> : null}</div>
                           <div className={cx('chat-bubble', 'user-bubble', images.length > 0 && 'has-images')}>
                             {text.trim() ? <div className="user-bubble-text">{text.split(String.fromCharCode(10)).map((line, i) => <span key={i}>{line}<br /></span>)}</div> : null}
 {images.length > 0 ? <div className="user-images">{images.map((img, i) => {

@@ -4190,3 +4190,13 @@ body.modal-open { overflow: hidden; }
   .saved-answer-actions .saved-answer-copy, .saved-answer-actions .chat-answer-plain { min-height: 44px; padding: 8px 11px; }
   .saved-answer-export-status { font-size: 12px; }
 }
+
+/* v4.73.0 — take a text-only past question to a fresh session after explicit confirmation. */
+.chat-question-new-session { background: #edf4ea; color: #204a35; }
+.chat-question-new-session:hover { background: #deebdd; color: #143b29; }
+.tpl-starter-origin { margin: 7px 0 0; color: #385342; font-size: 11.5px; font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }
+.tpl-starter-length { margin: 4px 0 0; color: #405748; font-size: 11.5px; line-height: 1.65; }
+.new-question-confirm .reuse-compare-card h3 { overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .chat-question-new-session { padding: 8px 9px; }
+}

@@ -1,8 +1,20 @@
-# 验收报告：v4.72.0 收藏回答可复制原文、纯文本并下载 Markdown（v4.71.0 及更早为历史）
+# 验收报告：v4.73.0 确认后在新会话再问——完整预填，不自动发送（v4.72.0 及更早为历史）
+
+> **当前事实：2026-12-23（Asia/Shanghai）· YangCloud v4.73.0** · [文档中心](../README.md) · [ADR-0097](../decisions/0097-new-session-reuse.md) · [架构](../architecture/new-session-reuse.md) · [证据图库](./evidence-gallery.md)
+
+**交付与边界**：会话中只含文字（不含图片）的规范用户提问动作区在复制、重新编辑后新增原生「新会话再问」。点击先打开共享确认框说明：新会话不会带入原会话记录、工作区文件或工具结果，原会话的回答、历史和浏览器草稿保留；原会话仍在运行时也不会被停止。确认后复用既有新建会话设置，预选原 Agent、环境和仍可用的记忆库，标题、预算等仍可调整。设置里显示原会话标题、最多180字符的提问节选、完整字符数，以及创建后完整提问会填入输入框且仍需手动发送的说明；截断只是预览，不截断实际种子。只有用户明确「创建并开始」才创建全新的空会话，经既有创建 API 与一次性导航状态把完整提问预填至输入框，不创建轮次、不自动发送、不调用模型或计费；用户检查、编辑并手动发送后才按普通回合执行。这只是本地导航与草稿预填，不克隆上下文、历史、文件、附件、预算或 Agent／会话设置；来源回答语义未核验。无新后端路由、表、依赖、模型调用或费用。
+
+**浏览器验收**：加固生产、真实 Chrome159，自有的隔离 QA Agent 与该轮自建真实 OpenCode Go Flash 直接答复夹具（创建夹具时1次调用、约0.01 credits；本轮浏览器验收本身无新模型调用）。桌面1440×900真实鼠标和手机390×844真实触控各 **37/37**，共 **74/74**。真实流程：在原会话输入并保存本地草稿→点击「新会话再问」出现说明→Escape取消保留草稿与焦点→重开并确认→设置预选原 Agent／环境、显示来源、节选与完整233字符提示→明确创建后得到不同空会话，完整233字符逐字进入可编辑输入框且未发送→硬刷新仍恢复全文→返回原会话仍保留原草稿。两视口各仅发生一次 `POST /api/v1/cloud/sessions`（各建一条自有空 QA 会话），没有模型调用、费用、事件、轮次、聊天行、用量或待发；原会话规范行／事件／轮次哈希与全局用量不变，控制台、运行时、应用日志、HTTP 错误为空。全部最终截图已目检；这不等同所有浏览器或真实读屏器验证。
+
+**自动门槛与证据**：新增 `tests/new-session-reuse.test.ts`（`pnpm test:new-session-reuse`）**6项通过**：初始选择回退只挑可用 Agent／环境并保留有效记忆，导航查询与完整提问状态，180字符节选不改完整种子，原生对话框语义与文案，仅纯文字且有处理器的规范提问出现按钮（含归档／终止来源，图片或混合或空白不出），以及接入无自动发送并作用域样式。最终 `pnpm verify` 退出0（`.research/qa/v473-final-verify.log`）：严格 TypeScript、**524项自动检查／231 TS/TSX模块／231节点／0本地环／0层违规／Session组合69模块／Vite1986**；产物 `index-DFWEXUtP.js` 1,159.18kB（gzip345.56）、`index-DE3vSRY3.css` 349.24kB（gzip66.48），懒加载 `TerminalPanel-xN40Wb3q.js` 344.46kB与CSS 5.24kB，仅既有大chunk警告。归档12张PNG＋2份脱敏JSON。
+
+**可访问性与未覆盖边界**：两端共五态 axe 均 `violations=[]`；桌面 source-draft／reuse-confirm／new-session-settings／prefilled-new-session／source-draft-preserved 分别有19／1／0／5／18个 `color-contrast` incomplete节点，手机为12／5／1／3／12个；incomplete 是工具未判定，**绝不当通过或 WCAG 合规**。移动端采用真实触控模拟而非实体设备；本轮未新增后端、未重测非关联 API，仅验收自有隔离夹具；归档、图片混合、跨用户等仅由纯检查或原有契约覆盖，非本轮真实浏览器全矩阵。服务端仍单机、共享内核，不计为多节点或精确一次保证；其余边界见[路线与边界](../history/roadmap-and-limits.md)。
+
+## 历史验收：v4.72.0 收藏回答可复制原文、纯文本并下载 Markdown（原交付记录）
 
 
 
-> **当前事实：2026-12-23（Asia/Shanghai）· YangCloud v4.72.0** · [文档中心](../README.md) · [ADR-0096](../decisions/0096-saved-answer-export.md) · [导出架构](../architecture/saved-answer-export.md) · [导出格式 v1](../reference/saved-answer-export-format.md) · [证据图库](./evidence-gallery.md)
+> **历史事实：2026-12-23（Asia/Shanghai）· YangCloud v4.72.0** · [文档中心](../README.md) · [ADR-0096](../decisions/0096-saved-answer-export.md) · [导出架构](../architecture/saved-answer-export.md) · [导出格式 v1](../reference/saved-answer-export-format.md) · [证据图库](./evidence-gallery.md)
 
 **交付与边界**：独立收藏详情页在只读回答上新增原生「复制原文」「纯文本」「下载 Markdown」。原文复制逐字保留规范 `answer_text` 原始 Markdown；纯文本复用既有 `answerPlainText` 确定性投影；下载由纯前端 `savedAnswerExport.ts` 生成 `yangcloud.saved-answer` v1 快照，先清理并限长文件名（最多60码点、保留中文、空标题回退），文本包含格式注释、原会话标题、收藏／回答／导出时间与 ID、当前共享备注的引用快照（空备注明确说明）及逐字嵌入的回答原文（保留原换行，仅缺末尾 LF 时补一个）。生成失败显示行内 alert，成功只说明已生成文件并交给浏览器保存，约6秒清除；不是服务端导出、上传、同步、加密、批量、PDF 或归纳归档，不确认浏览器最终落盘。下载与复制不改规范回答、事件、书签、共享备注、归档、预算或账本，没有新路由、表、依赖、模型调用或费用。
 

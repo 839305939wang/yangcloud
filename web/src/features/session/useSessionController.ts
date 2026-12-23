@@ -16,6 +16,7 @@ import { useAnswerBookmarks } from './useAnswerBookmarks';
 import { useTranscriptView } from './useTranscriptView';
 import { useReadingSize } from './useReadingSize';
 import { questionReuseConflict, type QuestionReuseConflict } from './questionReuse';
+import { newSessionReuseNavigation } from './newSessionReuse';
 import { ANSWER_QUOTE_MAX_CHARS, MAX_SESSION_DRAFT_CHARS, appendQuoteToDraft, type AnswerQuoteExcerpt, type AnswerQuoteTarget } from './answerQuote';
 import { useAnswerQuoteSelection } from './useAnswerQuoteSelection';
 import { useAnswerJump } from './useAnswerJump';
@@ -107,6 +108,7 @@ export function useSessionController(id: string, starterPrompt: string) {
   const composerRef = useRef<HTMLTextAreaElement>(null);
   const composerFocusFrameRef = useRef(0);
   const [reuseConflict, setReuseConflict] = useState<QuestionReuseConflict | null>(null);
+  const [newSessionQuestion, setNewSessionQuestion] = useState<string | null>(null);
   // Reuse feedback stays beside the draft instead of adding transient overlays over the composer.
   const [reuseNotice, setReuseNotice] = useState('');
   const [quoteTarget, setQuoteTarget] = useState<AnswerQuoteTarget | null>(null);
@@ -491,6 +493,20 @@ export function useSessionController(id: string, starterPrompt: string) {
     // Replace the latest local draft, including anything uploaded while the confirmation was open.
     loadReusedQuestion(target.question, true);
   };
+  // A new-session restart is confirmed first, then uses the ordinary creation flow in a fresh page. The original session and its local draft are untouched.
+  const startNewSessionQuestion = (question: string) => {
+    if (!session || !question.trim()) return;
+    setNewSessionQuestion(question.trim());
+  };
+  const closeNewSessionQuestion = () => setNewSessionQuestion(null);
+  const confirmNewSessionQuestion = () => {
+    const question = newSessionQuestion;
+    if (!session || !question) return;
+    const target = newSessionReuseNavigation(session, question);
+    setNewSessionQuestion(null);
+    if (!target) { toast('这条提问没有可复用的文字，未打开新建会话。', 'info'); return; }
+    navigate(target.to, { state: target.state });
+  };
   // Selected answer text is appended locally. Pending images and any earlier draft survive; nothing is sent.
   const applyAnswerQuote = (excerpt: AnswerQuoteExcerpt) => {
     setQuoteTarget(null);
@@ -737,6 +753,7 @@ export function useSessionController(id: string, starterPrompt: string) {
     modelSaving, modelPickerOpen, setModelPickerOpen, saveSessionModel,
     input, setInput, draftStatus: draft.status, draftRestored: draft.restored, pendingImages, uploadingImages, uploadImages, removeImage, retryImage, sending, stopping, actionError,
     composerRef, reuseConflict, reuseNotice, reuseQuestion, closeReuseQuestion, confirmReuseQuestion,
+    newSessionQuestion, startNewSessionQuestion, closeNewSessionQuestion, confirmNewSessionQuestion,
     quoteTarget, quoteSelection, applySelectedAnswerQuote, openAnswerQuotePicker, closeAnswerQuotePicker, applyAnswerQuote,
     archiveOpen, setArchiveOpen, archiving, restoring, reclaimOpen, setReclaimOpen, reclaiming, renameOpen, setRenameOpen, renameValue, setRenameValue, renaming,
     togglePin, pinning, pinError,

@@ -1,0 +1,340 @@
+{
+  "schema": "yangcloud-live-acceptance/v473",
+  "version": "4.73.0",
+  "feature": "new-session-reuse",
+  "mode": "desktop",
+  "viewport": "1440x900",
+  "browser": "Google Chrome 159.0.8154.110",
+  "versionNote": "only own synthetic QA content",
+  "checks": [
+    {
+      "name": "source shows one native 新会话再问 action for the text-only own question",
+      "ok": true
+    },
+    {
+      "name": "source action is readable, enabled and meets touch height",
+      "ok": true
+    },
+    {
+      "name": "source local draft typed and persisted in browser storage before leaving",
+      "ok": true
+    },
+    {
+      "name": "source initial layout has no outer horizontal overflow",
+      "ok": true
+    },
+    {
+      "name": "clicking 新会话再问 opens the explicit fresh-context confirmation",
+      "ok": true
+    },
+    {
+      "name": "confirmation preview is bounded while metadata discloses all 233 characters and manual send",
+      "ok": true
+    },
+    {
+      "name": "confirmation discloses no auto model/fees and original draft/history kept",
+      "ok": true
+    },
+    {
+      "name": "confirmation primary is 下一步：选择新会话设置 and initial focus stays inside dialog",
+      "ok": true
+    },
+    {
+      "name": "confirmation dialog layout has no outer horizontal overflow",
+      "ok": true
+    },
+    {
+      "name": "Escape cancels without creating or navigating and leaves source draft exact",
+      "ok": true
+    },
+    {
+      "name": "cancel returns focus to the native question action",
+      "ok": true
+    },
+    {
+      "name": "keyboard Enter on the restored question action reopens the dialog",
+      "ok": true
+    },
+    {
+      "name": "confirm routes to a preset new-session wizard for the same agent and environment",
+      "ok": true
+    },
+    {
+      "name": "wizard preselects the source agent without changing frozen Agent settings",
+      "ok": true
+    },
+    {
+      "name": "wizard carries the source origin and bounded preview, with truthful full-length note",
+      "ok": true
+    },
+    {
+      "name": "wizard says prefill only and manual start, and displays normal editable title input",
+      "ok": true
+    },
+    {
+      "name": "new-session wizard layout has no outer horizontal overflow",
+      "ok": true
+    },
+    {
+      "name": "创建并开始 opens a distinct newly created session",
+      "ok": true
+    },
+    {
+      "name": "new session composer is prefilled with the exact full 233-character original question, not the 180-character preview",
+      "ok": true
+    },
+    {
+      "name": "new session is still empty and offers enabled manual send without auto-sending",
+      "ok": true
+    },
+    {
+      "name": "prefilled session layout has no outer horizontal overflow",
+      "ok": true
+    },
+    {
+      "name": "post-create durable session has zero events, turns, model usage and queued followups after wait",
+      "ok": true
+    },
+    {
+      "name": "no model call or fee occurs: global usage ledger counts, credits and tokens are unchanged",
+      "ok": true
+    },
+    {
+      "name": "session list grows by exactly one and API reports the new session idle",
+      "ok": true
+    },
+    {
+      "name": "browser made exactly one write: POST create plain session; no message/event/model request",
+      "ok": true
+    },
+    {
+      "name": "hard reload restores the exact full prefilled question as a local draft",
+      "ok": true
+    },
+    {
+      "name": "after reload session remains empty with no turns/model usage, still ready for manual send",
+      "ok": true
+    },
+    {
+      "name": "returning to original session restores its separate local draft exactly and original question remains usable",
+      "ok": true
+    },
+    {
+      "name": "source session layout remains without outer horizontal overflow after return",
+      "ok": true
+    },
+    {
+      "name": "original session canonical row, all events and turns are byte-for-byte unchanged after flow",
+      "ok": true
+    },
+    {
+      "name": "global usage and session count final match expectation after exactly one new empty session",
+      "ok": true
+    },
+    {
+      "name": "browser console, runtime, network error logs, and failed HTTP responses all empty",
+      "ok": true
+    },
+    {
+      "name": "axe violations zero: source-draft",
+      "ok": true
+    },
+    {
+      "name": "axe violations zero: reuse-confirm",
+      "ok": true
+    },
+    {
+      "name": "axe violations zero: new-session-settings",
+      "ok": true
+    },
+    {
+      "name": "axe violations zero: prefilled-new-session",
+      "ok": true
+    },
+    {
+      "name": "axe violations zero: source-draft-preserved",
+      "ok": true
+    }
+  ],
+  "passed": 37,
+  "total": 37,
+  "failures": [],
+  "screens": [
+    "v4.73.0-new-session-reuse-desktop-01-source-draft.png",
+    "v4.73.0-new-session-reuse-desktop-02-reuse-confirm.png",
+    "v4.73.0-new-session-reuse-desktop-03-new-session-settings.png",
+    "v4.73.0-new-session-reuse-desktop-04-prefilled-new-session.png",
+    "v4.73.0-new-session-reuse-desktop-05-prefilled-after-reload.png",
+    "v4.73.0-new-session-reuse-desktop-06-source-draft-preserved.png"
+  ],
+  "axe": [
+    {
+      "state": "source-draft",
+      "violations": 0,
+      "passes": 40,
+      "incompleteNodes": 19,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 19
+        }
+      ]
+    },
+    {
+      "state": "reuse-confirm",
+      "violations": 0,
+      "passes": 30,
+      "incompleteNodes": 1,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "state": "new-session-settings",
+      "violations": 0,
+      "passes": 32,
+      "incompleteNodes": 0,
+      "incomplete": []
+    },
+    {
+      "state": "prefilled-new-session",
+      "violations": 0,
+      "passes": 39,
+      "incompleteNodes": 5,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 5
+        }
+      ]
+    },
+    {
+      "state": "source-draft-preserved",
+      "violations": 0,
+      "passes": 40,
+      "incompleteNodes": 18,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 18
+        }
+      ]
+    }
+  ],
+  "axeCaveat": "axe violations zero are reported; color-contrast incomplete results are not counted as passed or WCAG certified.",
+  "observations": {
+    "dialog": {
+      "title": "在新会话里再问一次？",
+      "preview": "请只回复一行原文：REUSE473_ACK。 这是一次针对 YangCloud v4.73.0「新会话再问」的自有隔离验收提问，不需要解释，也不要调用工具。请把以下核对清单当作背景阅读： 1. 先确认带过来的提问逐字完整，特别是这里的编号、标点与这一段较长的中文字符。 2. 新会话应当拥有独立的上下文，不复用原会话的回答、工具结果或文件。 3. 创建会话后…",
+      "meta": "233 个字符 · 仅文字 · 上方为节选，创建后会填入完整提问",
+      "focusText": "取消"
+    },
+    "focusAfterCancel": {
+      "returned": true,
+      "activeClass": "chat-question-reuse chat-question-new-session"
+    },
+    "newSessionSettings": {
+      "title": "新建会话",
+      "selectedAgent": "QA v4.70.0｜发布运维文档助手",
+      "envTrigger": "通用开发环境（默认）",
+      "memoryTrigger": "不使用记忆库",
+      "titleInput": "",
+      "starterOrigin": "来自原会话：QA v4.73.0｜新会话再问验收",
+      "starterPreviewChars": 0,
+      "starterLength": "已显示节选，共 233 个字符。创建后完整提问会填入输入框，可在发送前检查或编辑。"
+    },
+    "prefilled": {
+      "exists": true,
+      "chars": 233,
+      "matchesExact": true,
+      "msgCount": 0,
+      "userCount": 0,
+      "agentCount": 0,
+      "sendDisabled": false,
+      "toastPresent": true
+    },
+    "afterCreate": {
+      "newSession": {
+        "exists": true,
+        "sessionRow": {
+          "id": "sess_547693e5843dcb6deb06b459",
+          "title": "",
+          "status": "idle",
+          "archived_at": null,
+          "deleted_at": null,
+          "pinned_at": null,
+          "updated_at": "2026-12-23T14:34:17.545Z"
+        },
+        "eventCount": 0,
+        "turns": 0,
+        "chatMessages": 0,
+        "usageRows": 0,
+        "followups": 0
+      },
+      "apiStatus": "idle",
+      "apiUsage": {
+        "model_credits": 0,
+        "sandbox_runtime_credits": 0,
+        "tool_credits": {},
+        "total_credits": 0
+      },
+      "events": []
+    },
+    "writes": [
+      {
+        "method": "POST",
+        "path": "/api/v1/cloud/sessions"
+      }
+    ],
+    "afterReload": {
+      "matchesExact": true,
+      "chars": 233,
+      "sendDisabled": false
+    },
+    "returnedSource": {
+      "path": "/sessions/sess_c876c145b384cebc96decc76",
+      "ta": "松林草稿 KEEP473-DESKTOP",
+      "actionCount": 1,
+      "userCount": 1,
+      "agentCount": 1,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "after": {
+      "usage": {
+        "calls": 565,
+        "credits": 53.54,
+        "input_tokens": 2093252,
+        "output_tokens": 261144,
+        "sessionCount": 136
+      }
+    },
+    "before": {
+      "usage": {
+        "calls": 565,
+        "credits": 53.54,
+        "input_tokens": 2093252,
+        "output_tokens": 261144,
+        "sessionCount": 135
+      }
+    },
+    "sourceId": "sess_c876c145b384cebc96decc76",
+    "diagnostics": {
+      "sourceUnchanged": true
+    }
+  },
+  "errors": {
+    "console": [],
+    "runtime": [],
+    "log": [],
+    "http": []
+  },
+  "notes": [
+    "Own isolated QA fixtures only: a single real OpenCode Go Flash direct call created the source text-only question before browser QA; the browser created an empty new session and never clicked Send again.",
+    "The two viewports use independent Chrome profiles and newly created empty QA sessions. The original source session canonical row, events and turns are hash-identical before and after.",
+    "Axe violations must be zero; incomplete color-contrast results are recorded exactly and never count as passed or WCAG certified."
+  ]
+}

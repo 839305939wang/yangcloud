@@ -1,13 +1,30 @@
 # 证据图库
 
-> 2026-12-23 · v4.72.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-23 · v4.73.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.72 → v4.71 → v4.70 → v4.69 → v4.68 → v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **840 件原始证据 = 657 PNG + 52 JPEG + 131 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.73 → v4.72 → v4.71 → v4.70 → v4.69 → v4.68 → v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **840 件原始证据 = 657 PNG + 52 JPEG + 131 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
 
-## v4.72.0 收藏回答可复制原文、复制纯文本与下载 Markdown（当前）
+## v4.73.0 新会话再问：从旧提问到新上下文，确认后完整预填（当前）
+
+**范围与结果**：加固生产、真实 Chrome159、自有的隔离 QA Agent 与一条本轮创建的真实 OpenCode Go Flash 直接答复提问（作答阶段1次调用、约0.01 credits；浏览器验收本身无模型调用）。桌面1440×900真实鼠标、手机390×844真实触控各 **37/37**，共 **74/74**。真实操作保留原会话本地草稿；点击纯文字提问的原生「新会话再问」得到共享可访问确认框，Escape取消不改稿且焦点归还；确认后进入既有新建会话设置，原 Agent／环境预选，显示来源、180字符预览与完整233字符提示；只有明确创建才产生不同空会话并把完整提问逐字预填到可编辑输入框，未发送、未建轮次，硬刷新仍保留全文，返回原会话草稿原样保留。两视口各只发一次创建会话POST，零模型调用／费用，新会话零事件／轮次／聊天行／用量／待发，来源规范哈希不变，错误为空。
+
+- **证据与边界**：[桌面脱敏 JSON](../evidence/v4.73.0-new-session-reuse-desktop-live.json) · [手机脱敏 JSON](../evidence/v4.73.0-new-session-reuse-mobile-live.json)。五态 axe `violations=[]`，但桌面19／1／0／5／18、手机12／5／1／3／12节点 `color-contrast` incomplete，**绝不当作通过或 WCAG**。仅本地预填与导航，不带入原会话回答、文件或工具结果，不停止原会话，不自动发送或计费；无新后端、表、路由或依赖。
+
+| 真实操作状态 | 桌面1440×900 | 手机390×844 |
+|---|---|---|
+| 原会话输入草稿，提问动作出现「新会话再问」 | ![桌面01-source-draft](../evidence/v4.73.0-new-session-reuse-desktop-01-source-draft.png) | ![手机01-source-draft](../evidence/v4.73.0-new-session-reuse-mobile-01-source-draft.png) |
+| 再问确认：新上下文、原会话保留、手动发送 | ![桌面02-reuse-confirm](../evidence/v4.73.0-new-session-reuse-desktop-02-reuse-confirm.png) | ![手机02-reuse-confirm](../evidence/v4.73.0-new-session-reuse-mobile-02-reuse-confirm.png) |
+| 新建会话设置：原智能体与环境预选、来源与有界节选 | ![桌面03-new-session-settings](../evidence/v4.73.0-new-session-reuse-desktop-03-new-session-settings.png) | ![手机03-new-session-settings](../evidence/v4.73.0-new-session-reuse-mobile-03-new-session-settings.png) |
+| 明确创建后：新空会话完整预填，尚未发送 | ![桌面04-prefilled-new-session](../evidence/v4.73.0-new-session-reuse-desktop-04-prefilled-new-session.png) | ![手机04-prefilled-new-session](../evidence/v4.73.0-new-session-reuse-mobile-04-prefilled-new-session.png) |
+| 硬刷新新会话：完整预填仍在 | ![桌面05-prefilled-after-reload](../evidence/v4.73.0-new-session-reuse-desktop-05-prefilled-after-reload.png) | ![手机05-prefilled-after-reload](../evidence/v4.73.0-new-session-reuse-mobile-05-prefilled-after-reload.png) |
+| 返回原会话：本地草稿仍保留 | ![桌面06-source-draft-preserved](../evidence/v4.73.0-new-session-reuse-desktop-06-source-draft-preserved.png) | ![手机06-source-draft-preserved](../evidence/v4.73.0-new-session-reuse-mobile-06-source-draft-preserved.png) |
+
+见[ADR-0097](../decisions/0097-new-session-reuse.md)、[实现架构](../architecture/new-session-reuse.md)与[验收报告](./acceptance-report.md)。
+
+## v4.72.0 收藏回答可复制原文、复制纯文本与下载 Markdown（历史）
 
 **范围与结果**：加固生产、真实 Chrome159 与自有两份历史 QA 收藏（此前自建真实 Flash 回答；本轮无新模型调用或费用）。桌面1440×900真实鼠标、手机390×844真实触控各 **29/29**，共 **58/58**。验证详情原生动作与焦点／状态；真实剪贴板读回原文1843字符、纯文本1749字符均与预期逐字节相等；注入 `URL.createObjectURL` 抛错只显示行内告警；真实下载一份UTF-8 Markdown快照5710字节、75行，包含动态导出时间、当前多行备注引用与原样回答原文；生成成功提示表明交给浏览器保存、约6秒后清除。零业务写请求／模型调用，规范存储哈希不变，无控制台、运行时、应用日志或网络错误。归档14 PNG＋2份脱敏JSON。
 

@@ -6,8 +6,9 @@ import { useApp } from '../store';
 import type { Session } from '../types';
 import { useUnsavedChanges } from '../unsaved';
 import { AgentGlyph, Button, Field, Modal, Pill, Select } from '../components';
+import { NEW_SESSION_QUESTION_PREVIEW_CHARS, newSessionInitialSelection, newSessionQuestionCharacterCount, newSessionQuestionPreview } from '../features/session/newSessionReuse';
 
-export default function NewSessionModal({ open, onClose, presetAgent, starterPrompt, starterTitle }: { open: boolean; onClose: () => void; presetAgent?: string | null; starterPrompt?: string | null; starterTitle?: string | null }) {
+export default function NewSessionModal({ open, onClose, presetAgent, presetEnvironment, presetMemory, starterPrompt, starterTitle, starterOriginTitle }: { open: boolean; onClose: () => void; presetAgent?: string | null; presetEnvironment?: string | null; presetMemory?: string | null; starterPrompt?: string | null; starterTitle?: string | null; starterOriginTitle?: string | null }) {
   const starter = (starterPrompt || '').trim();
   const { boot, refreshBoot, toast } = useApp();
   const navigate = useNavigate();
@@ -23,11 +24,11 @@ export default function NewSessionModal({ open, onClose, presetAgent, starterPro
 
   useEffect(() => {
     if (!open || !boot) return;
-    const aa = boot.agents.filter(a => !a.archived_at); const ee = boot.environments.filter(e => !e.archived_at);
-    const initial = { agentId: presetAgent && aa.some(a => a.id === presetAgent) ? presetAgent : (aa[0]?.id || ''), envId: ee.find(e => e.is_default)?.id || ee[0]?.id || '', memoryId: '', title: starterTitle || '', budgetOn: false, budget: '' };
+    const selected = newSessionInitialSelection(boot, { agent: presetAgent, environment: presetEnvironment, memory: presetMemory });
+    const initial = { ...selected, title: starterTitle || '', budgetOn: false, budget: '' };
     setAgentId(initial.agentId); setEnvId(initial.envId); setMemoryId(''); setTitle(initial.title); setBudgetOn(false); setBudget(''); setErr(''); setCreating(false);
     setBaseline(open ? JSON.stringify(initial) : '');
-  }, [open, presetAgent, starterPrompt, starterTitle]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, presetAgent, presetEnvironment, presetMemory, starterPrompt, starterTitle, starterOriginTitle]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const dirty = open && baseline !== '' && JSON.stringify({ agentId, envId, memoryId, title, budgetOn, budget }) !== baseline;
   const release = useUnsavedChanges(dirty, { title: '放弃新建会话的修改？', description: '已选择的智能体、环境、记忆库、标题或预算还没有用于创建会话。离开后这些选择会丢失。', confirmLabel: '放弃选择并离开' });
@@ -95,7 +96,7 @@ export default function NewSessionModal({ open, onClose, presetAgent, starterPro
           </div>
 
           <div className="modal-note"><Info size={15} /><span>创建后，在会话里发送第一条消息才会开始执行。模型按目录单价结算（1 Credit = $0.01 USD），工具在隔离的 Docker 沙箱中运行。</span></div>
-          {starter ? <div className="tpl-starter"><div><Flag size={14} /> 已准备好首项任务 <span>仅预填，尚未发送</span></div><p>{starter}</p></div> : null}
+          {starter ? <div className="tpl-starter"><div><Flag size={14} /> 已准备好首项任务 <span>仅预填，尚未发送</span></div>{starterOriginTitle ? <p className="tpl-starter-origin">来自原会话：{starterOriginTitle}</p> : null}<p>{newSessionQuestionPreview(starter)}</p>{newSessionQuestionCharacterCount(starter) > NEW_SESSION_QUESTION_PREVIEW_CHARS ? <p className="tpl-starter-length">已显示节选，共 {newSessionQuestionCharacterCount(starter)} 个字符。创建后完整提问会填入输入框，可在发送前检查或编辑。</p> : null}</div> : null}
           {agent ? <div className="pick-summary"><Coins size={14} /><span>已选择 <b>{agent.name}</b> · {agent._ui?.model_name} · {Array.isArray(agent.tools) && agent.tools[0]?.enabled_tools ? agent.tools[0].enabled_tools.length : 6} 种工具</span><Pill tone="green">就绪</Pill></div> : null}
           {err ? <div className="notice notice-error">{err}</div> : null}
         </>

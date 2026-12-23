@@ -67,7 +67,7 @@ check('library and saved-answer routes render accessible warm-paper shells with 
   assert.ok(list.includes('收藏回答') && list.includes('正在读取收藏的回答') && list.includes('不会触发模型调用或费用'));
   assert.match(list, /<h1[^>]*>收藏回答<\/h1>/);
   const detail = renderToStaticMarkup(React.createElement(MemoryRouter, { initialEntries: ['/bookmarks/abm_qa'] }, React.createElement(Routes, null, React.createElement(Route, { path: '/bookmarks/:id', element: React.createElement(SavedAnswerPage) }))));
-  assert.ok(detail.includes('正在打开收藏的回答') && detail.includes('返回收藏回答') && detail.includes('当时收藏的原回答正文'));
+  assert.ok(detail.includes('正在打开收藏的回答') && detail.includes('返回收藏回答') && detail.includes('显示收藏的原回答正文') && detail.includes('只属于工作区收藏的备注'));
   assert.match(detail, /<h1[^>]*>收藏的回答<\/h1>/);
 });
 

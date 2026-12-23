@@ -5,10 +5,12 @@ import { consoleApi, errorMessage } from '../api';
 import type { PageResponse } from '../types';
 import { Button, ConfirmModal, EmptyState, LoadingBlock, PageHeader, Pagination, usePagedQuery } from '../components';
 import { formatDateTime } from '../util';
+import BookmarkNote from '../features/session/BookmarkNote';
 
 type BookmarkItem = {
   id: string; session_id: string; session_title: string; session_status: string; session_archived: boolean;
   event_id: string; created_at: string; answer_created_at: string; answer_chars: number; excerpt: string;
+  note: string; note_updated_at: string | null;
 };
 
 export default function AnswerBookmarksPage() {
@@ -17,12 +19,15 @@ export default function AnswerBookmarksPage() {
   const [removeTarget, setRemoveTarget] = useState<BookmarkItem | null>(null);
   const [removing, setRemoving] = useState(false);
   const [actionError, setActionError] = useState('');
+  const [noteOverrides, setNoteOverrides] = useState<Record<string, { note: string; note_updated_at: string | null }>>({});
   const noticeRef = useRef<HTMLDivElement>(null);
   const errorRef = useRef<HTMLDivElement>(null);
   const paged = usePagedQuery<BookmarkItem, PageResponse<BookmarkItem>>((page, size, signal) =>
     consoleApi<PageResponse<BookmarkItem>>('/answer-bookmarks?page=' + page + '&page_size=' + size, { signal }), [], 10);
   useEffect(() => { if (notice) noticeRef.current?.focus(); }, [notice]);
   useEffect(() => { if (actionError) errorRef.current?.focus(); }, [actionError]);
+  // A freshly fetched page is authoritative. Local overrides only bridge saving until a later reload.
+  useEffect(() => { setNoteOverrides({}); }, [paged.response]);
   const updating = paged.loading && !!paged.response;
   const loadingInitial = paged.loading && !paged.response;
   const matched = paged.pagination?.total ?? paged.data.length;
@@ -42,7 +47,7 @@ export default function AnswerBookmarksPage() {
   function refresh() { setNotice(''); setActionError(''); paged.reload(); }
   return (
     <div className="page saved-answers-page">
-      <PageHeader eyebrow="SAVED ANSWERS" title="收藏回答" description="集中回看会话里值得保留的回答。收藏只是工作区里的书签，引用原始回答，不改写、不复制会话历史，也不会触发模型调用或费用。" actions={<Button variant="outline" loading={updating} onClick={refresh}><RefreshCw size={15} aria-hidden="true" /> 刷新</Button>} />
+      <PageHeader eyebrow="SAVED ANSWERS" title="收藏回答" description="集中回看会话里值得保留的回答，也可以写下工作区共享的收藏备注。收藏与备注只引用原始回答，不改写会话历史，也不会触发模型调用或费用。" actions={<Button variant="outline" loading={updating} onClick={refresh}><RefreshCw size={15} aria-hidden="true" /> 刷新</Button>} />
       {notice ? <div ref={noticeRef} tabIndex={-1} className="notice saved-answers-notice" role="status"><Bookmark size={15} aria-hidden="true" /><span>{notice}</span></div> : null}
       {actionError ? <div ref={errorRef} tabIndex={-1} className="notice notice-error saved-answers-error" role="alert"><AlertCircle size={16} aria-hidden="true" /><span>{actionError}</span><Button variant="ghost" size="sm" onClick={paged.reload}>重试</Button></div> : null}
       <section className="card saved-answers-card" aria-labelledby="saved-answers-heading">
@@ -58,6 +63,7 @@ export default function AnswerBookmarksPage() {
                   <h3>{item.session_title || '未命名会话'}</h3>
                   <p className="saved-answer-excerpt">{item.excerpt || '这条回答没有可显示的文字摘要，请打开查看原文。'}</p>
                   <p className="saved-answer-times"><Clock3 size={12} aria-hidden="true" /><span>回答于 {formatDateTime(item.answer_created_at)}</span><span aria-hidden="true">·</span><span>收藏于 {formatDateTime(item.created_at)}</span></p>
+                  <BookmarkNote key={item.id} bookmarkId={item.id} note={noteOverrides[item.id]?.note ?? item.note ?? ''} onSaved={(note, noteUpdatedAt) => setNoteOverrides(prev => ({ ...prev, [item.id]: { note, note_updated_at: noteUpdatedAt } }))} />
                 </div>
                 <div className="saved-answer-actions">
                   <Link className="btn btn-primary btn-sm" to={'/bookmarks/' + encodeURIComponent(item.id)}>查看回答</Link>

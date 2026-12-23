@@ -1,5 +1,19 @@
 // Saved answers are references to immutable canonical messages, never copies of model output.
 export const BOOKMARK_EXCERPT_CHARS = 200;
+export const BOOKMARK_NOTE_MAX_CHARS = 500;
+
+export type BookmarkNoteResult =
+  | { ok: true; note: string; characters: number }
+  | { ok: false; code: 'invalid_bookmark_note' | 'bookmark_note_too_long'; message: string };
+
+/** Normalize an optional workspace-shared note. Only metadata changes; the saved answer is never edited. */
+export function normalizeBookmarkNote(value: unknown): BookmarkNoteResult {
+  if (typeof value !== 'string') return { ok: false, code: 'invalid_bookmark_note', message: '备注必须是一段文字（最多 500 个字符）。' };
+  const note = value.replace(/\r\n?/g, '\n').replace(/\u0000/g, '').trim();
+  const characters = Array.from(note).length;
+  if (characters > BOOKMARK_NOTE_MAX_CHARS) return { ok: false, code: 'bookmark_note_too_long', message: '备注最多容纳 ' + BOOKMARK_NOTE_MAX_CHARS + ' 个字符；请缩短后再保存，原回答和收藏没有变化。' };
+  return { ok: true, note, characters };
+}
 
 function record(value: unknown): Record<string, any> { return value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, any> : {}; }
 
@@ -40,4 +54,3 @@ export function bookmarkExcerpt(text: string, max = BOOKMARK_EXCERPT_CHARS): str
   const chars = Array.from(plain);
   return chars.length > max ? chars.slice(0, max - 1).join('').trimEnd() + '…' : plain;
 }
-

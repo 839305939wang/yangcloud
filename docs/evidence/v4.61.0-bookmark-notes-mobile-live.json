@@ -1,0 +1,1840 @@
+{
+  "version": "v4.61.0",
+  "feature": "workspace-shared editable notes beside saved answers",
+  "startedAt": "2026-12-23T00:40:56.197Z",
+  "mode": "mobile",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "health": {
+    "version": "4.61.0",
+    "status": "ok",
+    "ready": "ready",
+    "registration": "closed",
+    "secureCookies": true,
+    "hsts": true
+  },
+  "fixture": {
+    "sessionId": "sess_7a110e8011cd1361dbff9526",
+    "answerId": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+    "answerChars": 1843
+  },
+  "checks": [
+    {
+      "name": "hardened production reports v4.61.0 and isolated fixture is own QA session",
+      "ok": true,
+      "detail": {
+        "health": {
+          "version": "4.61.0",
+          "status": "ok",
+          "ready": "ready",
+          "registration": "closed",
+          "secureCookies": true,
+          "hsts": true
+        },
+        "fixture": {
+          "sessionId": "sess_7a110e8011cd1361dbff9526",
+          "answerId": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+          "answerChars": 1843
+        }
+      }
+    },
+    {
+      "name": "real activation saves the owned readable answer as a workspace bookmark",
+      "ok": true,
+      "detail": {
+        "data": [
+          {
+            "id": "abm_4ec95fb420701fcf66830c6a",
+            "session_id": "sess_7a110e8011cd1361dbff9526",
+            "session_title": "QA v4.56.0｜收起长回答与定位后自动展开",
+            "session_status": "idle",
+            "session_archived": false,
+            "event_id": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+            "created_at": "2026-12-23T00:40:58.106Z",
+            "note": "",
+            "note_updated_at": null,
+            "answer_created_at": "2026-12-22T20:55:21.868Z",
+            "answer_chars": 1843,
+            "excerpt": "新同事首周工作区交接清单 一、交接目标与边界 本清单用于把正在推进的项目、日常事务和协作关系平稳交给接任者。交接不是一次性“交钥匙”，而是用首周时间完成核对、试运行和确认。移交人负责说明背景、风险与关键联系人，接任者负责记录、复现并反馈疑问，双方在周末前共同确认哪些事项已经可以独立处理，哪些仍需过渡支持。所有口头说明都应落到文档、工单或共享目录中，避免信息只停留在个人记忆里。 - 明确交接范围：…"
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "page_size": 10,
+          "total": 1,
+          "total_pages": 1,
+          "has_previous": false,
+          "has_next": false
+        }
+      }
+    },
+    {
+      "name": "library starts with an optional empty workspace-shared note and native write action, no fabricated content",
+      "ok": true,
+      "detail": {
+        "tag": "SECTION",
+        "aria": "收藏备注",
+        "text": null,
+        "empty": "还没有备注。可以记下这篇回答为什么值得回看，或下次追问的线索。",
+        "shared": null,
+        "edit": {
+          "box": {
+            "x": 265.5,
+            "y": 648.25,
+            "w": 74.5,
+            "h": 44,
+            "top": 648.25,
+            "right": 340,
+            "bottom": 692.25
+          },
+          "text": "写备注",
+          "aria": "为这条收藏写备注",
+          "tag": "BUTTON",
+          "type": "button",
+          "h": 44,
+          "w": 74.5,
+          "focused": false,
+          "outline": "none"
+        },
+        "input": null,
+        "count": null,
+        "error": null,
+        "feedback": {
+          "text": "",
+          "role": "status",
+          "live": "polite"
+        },
+        "cancel": null,
+        "save": null,
+        "note": {
+          "x": 38,
+          "y": 637.25,
+          "w": 314,
+          "h": 80.78,
+          "top": 637.25,
+          "right": 352,
+          "bottom": 718.03
+        },
+        "editor": null,
+        "host": {
+          "x": 38,
+          "y": 373.25,
+          "w": 314,
+          "h": 344.78,
+          "top": 373.25,
+          "right": 352,
+          "bottom": 718.03
+        },
+        "docOverflowX": 0,
+        "standalone": false,
+        "h": 80.78125
+      }
+    },
+    {
+      "name": "library note controls fit the viewport without horizontal overflow and meet this viewport target size",
+      "ok": true,
+      "detail": {
+        "docOverflowX": 0,
+        "note": {
+          "x": 38,
+          "y": 637.25,
+          "w": 314,
+          "h": 80.78,
+          "top": 637.25,
+          "right": 352,
+          "bottom": 718.03
+        },
+        "edit": {
+          "box": {
+            "x": 265.5,
+            "y": 648.25,
+            "w": 74.5,
+            "h": 44,
+            "top": 648.25,
+            "right": 340,
+            "bottom": 692.25
+          },
+          "text": "写备注",
+          "aria": "为这条收藏写备注",
+          "tag": "BUTTON",
+          "type": "button",
+          "h": 44,
+          "w": 74.5,
+          "focused": false,
+          "outline": "none"
+        }
+      }
+    },
+    {
+      "name": "empty note library scan has zero axe violations",
+      "ok": true,
+      "detail": {
+        "state": "library-empty-note",
+        "violations": [],
+        "passes": 34,
+        "incomplete": []
+      }
+    },
+    {
+      "name": "write action opens an autofocus textarea with Unicode count, editing hint and save/cancel controls",
+      "ok": true,
+      "detail": {
+        "input": {
+          "tag": "TEXTAREA",
+          "box": {
+            "x": 50,
+            "y": 574.06,
+            "w": 290,
+            "h": 99.56,
+            "top": 574.06,
+            "right": 340,
+            "bottom": 673.63
+          },
+          "value": "",
+          "disabled": false,
+          "font": "16px",
+          "minHeight": "96px",
+          "focused": true,
+          "caretStart": 0,
+          "caretEnd": 0,
+          "length": 0,
+          "scrollHeight": 98,
+          "clientHeight": 98,
+          "scrollTop": 0
+        },
+        "count": {
+          "text": "0 / 500 字符",
+          "over": false,
+          "color": "rgb(93, 84, 63)"
+        },
+        "error": null,
+        "cancel": {
+          "box": {
+            "x": 174.34,
+            "y": 742.56,
+            "w": 67.89,
+            "h": 44,
+            "top": 742.56,
+            "right": 242.23,
+            "bottom": 786.56
+          },
+          "text": "取消",
+          "disabled": false
+        },
+        "save": {
+          "box": {
+            "x": 248.23,
+            "y": 742.56,
+            "w": 91.77,
+            "h": 44,
+            "top": 742.56,
+            "right": 340,
+            "bottom": 786.56
+          },
+          "text": "保存备注",
+          "disabled": false,
+          "ariaBusy": null
+        }
+      }
+    },
+    {
+      "name": "note editor stays within card/viewport and honors touch/desktop sizing and font rules",
+      "ok": true,
+      "detail": {
+        "docOverflowX": 0,
+        "input": {
+          "tag": "TEXTAREA",
+          "box": {
+            "x": 50,
+            "y": 574.06,
+            "w": 290,
+            "h": 99.56,
+            "top": 574.06,
+            "right": 340,
+            "bottom": 673.63
+          },
+          "value": "",
+          "disabled": false,
+          "font": "16px",
+          "minHeight": "96px",
+          "focused": true,
+          "caretStart": 0,
+          "caretEnd": 0,
+          "length": 0,
+          "scrollHeight": 98,
+          "clientHeight": 98,
+          "scrollTop": 0
+        },
+        "cancel": {
+          "box": {
+            "x": 174.34,
+            "y": 742.56,
+            "w": 67.89,
+            "h": 44,
+            "top": 742.56,
+            "right": 242.23,
+            "bottom": 786.56
+          },
+          "text": "取消",
+          "disabled": false
+        },
+        "save": {
+          "box": {
+            "x": 248.23,
+            "y": 742.56,
+            "w": 91.77,
+            "h": 44,
+            "top": 742.56,
+            "right": 340,
+            "bottom": 786.56
+          },
+          "text": "保存备注",
+          "disabled": false,
+          "ariaBusy": null
+        }
+      }
+    },
+    {
+      "name": "editing note scan has zero axe violations",
+      "ok": true,
+      "detail": {
+        "state": "library-editing-note",
+        "violations": [],
+        "passes": 37,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "typing updates the controlled note draft and visible character count",
+      "ok": true,
+      "detail": {
+        "draft": "临时草稿，不应保存",
+        "count": {
+          "text": "9 / 500 字符",
+          "over": false,
+          "color": "rgb(93, 84, 63)"
+        }
+      }
+    },
+    {
+      "name": "cancel discards only the local draft, keeps no note on server and returns focus to the write trigger",
+      "ok": true,
+      "detail": {
+        "note": {
+          "tag": "SECTION",
+          "aria": "收藏备注",
+          "text": null,
+          "empty": "还没有备注。可以记下这篇回答为什么值得回看，或下次追问的线索。",
+          "shared": null,
+          "edit": {
+            "box": {
+              "x": 265.5,
+              "y": 551.25,
+              "w": 74.5,
+              "h": 44,
+              "top": 551.25,
+              "right": 340,
+              "bottom": 595.25
+            },
+            "text": "写备注",
+            "aria": "为这条收藏写备注",
+            "tag": "BUTTON",
+            "type": "button",
+            "h": 44,
+            "w": 74.5,
+            "focused": true,
+            "outline": "none"
+          },
+          "input": null,
+          "count": null,
+          "error": null,
+          "feedback": {
+            "text": "",
+            "role": "status",
+            "live": "polite"
+          },
+          "cancel": null,
+          "save": null,
+          "note": {
+            "x": 38,
+            "y": 540.25,
+            "w": 314,
+            "h": 80.78,
+            "top": 540.25,
+            "right": 352,
+            "bottom": 621.03
+          },
+          "editor": null,
+          "host": {
+            "x": 38,
+            "y": 276.25,
+            "w": 314,
+            "h": 344.78,
+            "top": 276.25,
+            "right": 352,
+            "bottom": 621.03
+          },
+          "docOverflowX": 0,
+          "standalone": false,
+          "h": 80.78125
+        },
+        "api": {
+          "id": "abm_4ec95fb420701fcf66830c6a",
+          "session_id": "sess_7a110e8011cd1361dbff9526",
+          "session_title": "QA v4.56.0｜收起长回答与定位后自动展开",
+          "session_status": "idle",
+          "session_archived": false,
+          "event_id": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+          "created_at": "2026-12-23T00:40:58.106Z",
+          "note": "",
+          "note_updated_at": null,
+          "answer_created_at": "2026-12-22T20:55:21.868Z",
+          "answer_chars": 1843,
+          "excerpt": "新同事首周工作区交接清单 一、交接目标与边界 本清单用于把正在推进的项目、日常事务和协作关系平稳交给接任者。交接不是一次性“交钥匙”，而是用首周时间完成核对、试运行和确认。移交人负责说明背景、风险与关键联系人，接任者负责记录、复现并反馈疑问，双方在周末前共同确认哪些事项已经可以独立处理，哪些仍需过渡支持。所有口头说明都应落到文档、工单或共享目录中，避免信息只停留在个人记忆里。 - 明确交接范围：…"
+        }
+      }
+    },
+    {
+      "name": "multiline Unicode note text is entered verbatim while the live count follows Unicode characters",
+      "ok": true,
+      "detail": {
+        "value": "上线前先核对回滚顺序。\n第二行：确认备份可恢复。",
+        "count": {
+          "text": "24 / 500 字符",
+          "over": false,
+          "color": "rgb(93, 84, 63)"
+        },
+        "expected": 24
+      }
+    },
+    {
+      "name": "saving shows the exact edited note with shared-note disclosure and inline polite success feedback",
+      "ok": true,
+      "detail": {
+        "note": {
+          "tag": "SECTION",
+          "aria": "收藏备注",
+          "text": "上线前先核对回滚顺序。\n第二行：确认备份可恢复。",
+          "empty": null,
+          "shared": "工作区共享，可随时修改；回答原文保持不变。",
+          "edit": {
+            "box": {
+              "x": 254,
+              "y": 484.25,
+              "w": 86,
+              "h": 44,
+              "top": 484.25,
+              "right": 340,
+              "bottom": 528.25
+            },
+            "text": "编辑备注",
+            "aria": "编辑收藏备注",
+            "tag": "BUTTON",
+            "type": "button",
+            "h": 44,
+            "w": 86,
+            "focused": true,
+            "outline": "none"
+          },
+          "input": null,
+          "count": null,
+          "error": null,
+          "feedback": {
+            "text": "备注已保存，工作区里的成员都会看到。",
+            "role": "status",
+            "live": "polite"
+          },
+          "cancel": null,
+          "save": null,
+          "note": {
+            "x": 38,
+            "y": 473.25,
+            "w": 314,
+            "h": 147.48,
+            "top": 473.25,
+            "right": 352,
+            "bottom": 620.73
+          },
+          "editor": null,
+          "host": {
+            "x": 38,
+            "y": 209.25,
+            "w": 314,
+            "h": 411.48,
+            "top": 209.25,
+            "right": 352,
+            "bottom": 620.73
+          },
+          "docOverflowX": 0,
+          "standalone": false,
+          "h": 147.484375
+        }
+      }
+    },
+    {
+      "name": "PATCH persists normalized note and timestamp on the bookmark only; full original answer and canonical history stay unchanged",
+      "ok": true,
+      "detail": {
+        "row": {
+          "id": "abm_4ec95fb420701fcf66830c6a",
+          "session_id": "sess_7a110e8011cd1361dbff9526",
+          "session_title": "QA v4.56.0｜收起长回答与定位后自动展开",
+          "session_status": "idle",
+          "session_archived": false,
+          "event_id": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+          "created_at": "2026-12-23T00:40:58.106Z",
+          "note": "上线前先核对回滚顺序。\n第二行：确认备份可恢复。",
+          "note_updated_at": "2026-12-23T00:41:03.671Z",
+          "answer_created_at": "2026-12-22T20:55:21.868Z",
+          "answer_chars": 1843,
+          "excerpt": "新同事首周工作区交接清单 一、交接目标与边界 本清单用于把正在推进的项目、日常事务和协作关系平稳交给接任者。交接不是一次性“交钥匙”，而是用首周时间完成核对、试运行和确认。移交人负责说明背景、风险与关键联系人，接任者负责记录、复现并反馈疑问，双方在周末前共同确认哪些事项已经可以独立处理，哪些仍需过渡支持。所有口头说明都应落到文档、工单或共享目录中，避免信息只停留在个人记忆里。 - 明确交接范围：…"
+        },
+        "answerHash": "55af5bad34ea3f6d89ec5bc256c4b744c60e0a5d081c8728f0c3cc37580c41a4",
+        "events": 16
+      }
+    },
+    {
+      "name": "note edit produced exactly one PATCH to this bookmark and no message, turn or model request",
+      "ok": true,
+      "detail": {
+        "requests": [
+          {
+            "method": "PUT",
+            "path": "/api/console/sessions/sess_7a110e8011cd1361dbff9526/answer-bookmarks/evt_0f1182e7852ddf218bef4b5dd08bb52e",
+            "body": null
+          },
+          {
+            "method": "PATCH",
+            "path": "/api/console/answer-bookmarks/abm_4ec95fb420701fcf66830c6a",
+            "body": "{\"note\":\"上线前先核对回滚顺序。\\n第二行：确认备份可恢复。\"}"
+          },
+          {
+            "method": "PATCH",
+            "path": "/api/console/answer-bookmarks/abm_4ec95fb420701fcf66830c6a",
+            "body": "{\"note\":\"复核后再回复：先回滚灰度发布，\\n再核对数据迁移步骤。\"}"
+          },
+          {
+            "method": "PATCH",
+            "path": "/api/console/answer-bookmarks/abm_4ec95fb420701fcf66830c6a",
+            "body": "{\"note\":\"\"}"
+          },
+          {
+            "method": "PATCH",
+            "path": "/api/console/answer-bookmarks/abm_4ec95fb420701fcf66830c6a",
+            "body": "{\"note\":\"最终提醒：回滚演练记录归档后再发布。\"}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "saved note library scan has zero axe violations",
+      "ok": true,
+      "detail": {
+        "state": "library-note-saved",
+        "violations": [],
+        "passes": 34,
+        "incomplete": []
+      }
+    },
+    {
+      "name": "opening the saved answer shows the same persisted note above the untouched full original Markdown body",
+      "ok": true,
+      "detail": {
+        "detailView": {
+          "path": "/bookmarks/abm_4ec95fb420701fcf66830c6a",
+          "title": "QA v4.56.0｜收起长回答与定位后自动展开",
+          "note": {
+            "x": 15,
+            "y": 424.88,
+            "w": 360,
+            "h": 108.55,
+            "top": 424.88,
+            "right": 375,
+            "bottom": 533.42
+          },
+          "body": {
+            "x": 15,
+            "y": 533.42,
+            "w": 360,
+            "h": 2165.64,
+            "top": 533.42,
+            "right": 375,
+            "bottom": 2699.06
+          },
+          "noteBeforeBody": true,
+          "headings": 5,
+          "tables": 1,
+          "code": 1,
+          "chars": 1731,
+          "docOverflowX": 0
+        },
+        "note": {
+          "tag": "SECTION",
+          "aria": "收藏备注",
+          "text": "上线前先核对回滚顺序。\n第二行：确认备份可恢复。",
+          "empty": null,
+          "shared": "工作区共享，可随时修改；回答原文保持不变。",
+          "edit": {
+            "box": {
+              "x": 274,
+              "y": 436.88,
+              "w": 86,
+              "h": 44,
+              "top": 436.88,
+              "right": 360,
+              "bottom": 480.88
+            },
+            "text": "编辑备注",
+            "aria": "编辑收藏备注",
+            "tag": "BUTTON",
+            "type": "button",
+            "h": 44,
+            "w": 86,
+            "focused": false,
+            "outline": "none"
+          },
+          "input": null,
+          "count": null,
+          "error": null,
+          "feedback": {
+            "text": "",
+            "role": "status",
+            "live": "polite"
+          },
+          "cancel": null,
+          "save": null,
+          "note": {
+            "x": 15,
+            "y": 424.88,
+            "w": 360,
+            "h": 108.55,
+            "top": 424.88,
+            "right": 375,
+            "bottom": 533.42
+          },
+          "editor": null,
+          "host": {
+            "x": 14,
+            "y": 266.41,
+            "w": 362,
+            "h": 2534.2,
+            "top": 266.41,
+            "right": 376,
+            "bottom": 2800.61
+          },
+          "docOverflowX": 0,
+          "standalone": true,
+          "h": 108.546875
+        }
+      }
+    },
+    {
+      "name": "saved-answer detail with note scan has zero axe violations",
+      "ok": true,
+      "detail": {
+        "state": "detail-note-persisted",
+        "violations": [],
+        "passes": 41,
+        "incomplete": []
+      }
+    },
+    {
+      "name": "edit from saved-answer reader opens existing note in an autofocus editor with count",
+      "ok": true,
+      "detail": {
+        "input": {
+          "tag": "TEXTAREA",
+          "box": {
+            "x": 30,
+            "y": 422.69,
+            "w": 330,
+            "h": 99.56,
+            "top": 422.69,
+            "right": 360,
+            "bottom": 522.25
+          },
+          "value": "上线前先核对回滚顺序。\n第二行：确认备份可恢复。",
+          "disabled": false,
+          "font": "16px",
+          "minHeight": "96px",
+          "focused": true,
+          "caretStart": 24,
+          "caretEnd": 24,
+          "length": 24,
+          "scrollHeight": 98,
+          "clientHeight": 98,
+          "scrollTop": 0
+        },
+        "count": {
+          "text": "24 / 500 字符",
+          "over": false,
+          "color": "rgb(93, 84, 63)"
+        }
+      }
+    },
+    {
+      "name": "replacing the note is reflected in the live Unicode count before saving",
+      "ok": true,
+      "detail": {
+        "draft": "复核后再回复：先回滚灰度发布，\n再核对数据迁移步骤。",
+        "count": {
+          "text": "26 / 500 字符",
+          "over": false,
+          "color": "rgb(93, 84, 63)"
+        }
+      }
+    },
+    {
+      "name": "editing from saved-answer reader updates the same bookmark note durably and returns focus with feedback",
+      "ok": true,
+      "detail": {
+        "note": {
+          "tag": "SECTION",
+          "aria": "收藏备注",
+          "text": "复核后再回复：先回滚灰度发布，\n再核对数据迁移步骤。",
+          "empty": null,
+          "shared": "工作区共享，可随时修改；回答原文保持不变。",
+          "edit": {
+            "box": {
+              "x": 274,
+              "y": 229.88,
+              "w": 86,
+              "h": 44,
+              "top": 229.88,
+              "right": 360,
+              "bottom": 273.88
+            },
+            "text": "编辑备注",
+            "aria": "编辑收藏备注",
+            "tag": "BUTTON",
+            "type": "button",
+            "h": 44,
+            "w": 86,
+            "focused": true,
+            "outline": "none"
+          },
+          "input": null,
+          "count": null,
+          "error": null,
+          "feedback": {
+            "text": "备注已保存，工作区里的成员都会看到。",
+            "role": "status",
+            "live": "polite"
+          },
+          "cancel": null,
+          "save": null,
+          "note": {
+            "x": 15,
+            "y": 217.88,
+            "w": 360,
+            "h": 133.69,
+            "top": 217.88,
+            "right": 375,
+            "bottom": 351.56
+          },
+          "editor": null,
+          "host": {
+            "x": 14,
+            "y": 59.41,
+            "w": 362,
+            "h": 2559.34,
+            "top": 59.41,
+            "right": 376,
+            "bottom": 2618.75
+          },
+          "docOverflowX": 0,
+          "standalone": true,
+          "h": 133.6875
+        },
+        "api": {
+          "note": "复核后再回复：先回滚灰度发布，\n再核对数据迁移步骤。",
+          "updatedAt": "2026-12-23T00:41:08.706Z",
+          "oldUpdatedAt": "2026-12-23T00:41:03.671Z"
+        }
+      }
+    },
+    {
+      "name": "501 Unicode characters show an over-limit client count in strong error styling without sending",
+      "ok": true,
+      "detail": {
+        "count": {
+          "text": "501 / 500 字符",
+          "over": true,
+          "color": "rgb(155, 44, 31)"
+        },
+        "docOverflowX": 0
+      }
+    },
+    {
+      "name": "client rejects oversized note with exact visible role=alert explanation, preserving draft and last saved note",
+      "ok": true,
+      "detail": {
+        "error": {
+          "text": "备注最多容纳 500 个字符；请缩短后再保存，原回答和收藏没有变化。",
+          "role": "alert"
+        },
+        "requests": 3,
+        "persisted": "复核后再回复：先回滚灰度发布，\n再核对数据迁移步骤。"
+      }
+    },
+    {
+      "name": "overlong validation note scan has zero axe violations",
+      "ok": true,
+      "detail": {
+        "state": "detail-overlong-validation",
+        "violations": [],
+        "passes": 44,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "cancel after oversized draft leaves saved note intact, clears client error and restores edit focus",
+      "ok": true,
+      "detail": {
+        "note": {
+          "tag": "SECTION",
+          "aria": "收藏备注",
+          "text": "复核后再回复：先回滚灰度发布，\n再核对数据迁移步骤。",
+          "empty": null,
+          "shared": "工作区共享，可随时修改；回答原文保持不变。",
+          "edit": {
+            "box": {
+              "x": 274,
+              "y": 172.88,
+              "w": 86,
+              "h": 44,
+              "top": 172.88,
+              "right": 360,
+              "bottom": 216.88
+            },
+            "text": "编辑备注",
+            "aria": "编辑收藏备注",
+            "tag": "BUTTON",
+            "type": "button",
+            "h": 44,
+            "w": 86,
+            "focused": true,
+            "outline": "none"
+          },
+          "input": null,
+          "count": null,
+          "error": null,
+          "feedback": {
+            "text": "",
+            "role": "status",
+            "live": "polite"
+          },
+          "cancel": null,
+          "save": null,
+          "note": {
+            "x": 15,
+            "y": 160.88,
+            "w": 360,
+            "h": 108.55,
+            "top": 160.88,
+            "right": 375,
+            "bottom": 269.42
+          },
+          "editor": null,
+          "host": {
+            "x": 14,
+            "y": 2.41,
+            "w": 362,
+            "h": 2534.2,
+            "top": 2.41,
+            "right": 376,
+            "bottom": 2536.61
+          },
+          "docOverflowX": 0,
+          "standalone": true,
+          "h": 108.546875
+        }
+      }
+    },
+    {
+      "name": "clearing all text resets draft count to zero before save",
+      "ok": true,
+      "detail": {
+        "input": {
+          "tag": "TEXTAREA",
+          "box": {
+            "x": 30,
+            "y": 422.69,
+            "w": 330,
+            "h": 99.56,
+            "top": 422.69,
+            "right": 360,
+            "bottom": 522.25
+          },
+          "value": "",
+          "disabled": false,
+          "font": "16px",
+          "minHeight": "96px",
+          "focused": true,
+          "caretStart": 0,
+          "caretEnd": 0,
+          "length": 0,
+          "scrollHeight": 98,
+          "clientHeight": 98,
+          "scrollTop": 0
+        },
+        "count": {
+          "text": "0 / 500 字符",
+          "over": false,
+          "color": "rgb(93, 84, 63)"
+        }
+      }
+    },
+    {
+      "name": "saving an empty note clears only the note with explicit feedback and null timestamp, keeping full answer readable",
+      "ok": true,
+      "detail": {
+        "note": {
+          "tag": "SECTION",
+          "aria": "收藏备注",
+          "text": null,
+          "empty": "还没有备注。可以记下这篇回答为什么值得回看，或下次追问的线索。",
+          "shared": null,
+          "edit": {
+            "box": {
+              "x": 285.5,
+              "y": 229.88,
+              "w": 74.5,
+              "h": 44,
+              "top": 229.88,
+              "right": 360,
+              "bottom": 273.88
+            },
+            "text": "写备注",
+            "aria": "为这条收藏写备注",
+            "tag": "BUTTON",
+            "type": "button",
+            "h": 44,
+            "w": 74.5,
+            "focused": true,
+            "outline": "none"
+          },
+          "input": null,
+          "count": null,
+          "error": null,
+          "feedback": {
+            "text": "备注已清空。",
+            "role": "status",
+            "live": "polite"
+          },
+          "cancel": null,
+          "save": null,
+          "note": {
+            "x": 15,
+            "y": 217.88,
+            "w": 360,
+            "h": 108.92,
+            "top": 217.88,
+            "right": 375,
+            "bottom": 326.8
+          },
+          "editor": null,
+          "host": {
+            "x": 14,
+            "y": 59.41,
+            "w": 362,
+            "h": 2534.58,
+            "top": 59.41,
+            "right": 376,
+            "bottom": 2593.98
+          },
+          "docOverflowX": 0,
+          "standalone": true,
+          "h": 108.921875
+        },
+        "api": {
+          "note": "",
+          "updatedAt": null,
+          "answerSame": true
+        }
+      }
+    },
+    {
+      "name": "cleared-note saved-answer scan has zero axe violations",
+      "ok": true,
+      "detail": {
+        "state": "detail-note-cleared",
+        "violations": [],
+        "passes": 41,
+        "incomplete": []
+      }
+    },
+    {
+      "name": "returning to the library refetches the latest saved note from the server rather than stale local state",
+      "ok": true,
+      "detail": {
+        "returned": "/bookmarks",
+        "note": {
+          "tag": "SECTION",
+          "aria": "收藏备注",
+          "text": "最终提醒：回滚演练记录归档后再发布。",
+          "empty": null,
+          "shared": "工作区共享，可随时修改；回答原文保持不变。",
+          "edit": {
+            "box": {
+              "x": 254,
+              "y": 648.25,
+              "w": 86,
+              "h": 44,
+              "top": 648.25,
+              "right": 340,
+              "bottom": 692.25
+            },
+            "text": "编辑备注",
+            "aria": "编辑收藏备注",
+            "tag": "BUTTON",
+            "type": "button",
+            "h": 44,
+            "w": 86,
+            "focused": false,
+            "outline": "none"
+          },
+          "input": null,
+          "count": null,
+          "error": null,
+          "feedback": {
+            "text": "",
+            "role": "status",
+            "live": "polite"
+          },
+          "cancel": null,
+          "save": null,
+          "note": {
+            "x": 38,
+            "y": 637.25,
+            "w": 314,
+            "h": 122.34,
+            "top": 637.25,
+            "right": 352,
+            "bottom": 759.59
+          },
+          "editor": null,
+          "host": {
+            "x": 38,
+            "y": 373.25,
+            "w": 314,
+            "h": 386.34,
+            "top": 373.25,
+            "right": 352,
+            "bottom": 759.59
+          },
+          "docOverflowX": 0,
+          "standalone": false,
+          "h": 122.34375
+        }
+      }
+    },
+    {
+      "name": "fresh reload reconstructs the shared note and edit affordance from durable metadata",
+      "ok": true,
+      "detail": {
+        "note": {
+          "tag": "SECTION",
+          "aria": "收藏备注",
+          "text": "最终提醒：回滚演练记录归档后再发布。",
+          "empty": null,
+          "shared": "工作区共享，可随时修改；回答原文保持不变。",
+          "edit": {
+            "box": {
+              "x": 254,
+              "y": 648.25,
+              "w": 86,
+              "h": 44,
+              "top": 648.25,
+              "right": 340,
+              "bottom": 692.25
+            },
+            "text": "编辑备注",
+            "aria": "编辑收藏备注",
+            "tag": "BUTTON",
+            "type": "button",
+            "h": 44,
+            "w": 86,
+            "focused": false,
+            "outline": "none"
+          },
+          "input": null,
+          "count": null,
+          "error": null,
+          "feedback": {
+            "text": "",
+            "role": "status",
+            "live": "polite"
+          },
+          "cancel": null,
+          "save": null,
+          "note": {
+            "x": 38,
+            "y": 637.25,
+            "w": 314,
+            "h": 122.34,
+            "top": 637.25,
+            "right": 352,
+            "bottom": 759.59
+          },
+          "editor": null,
+          "host": {
+            "x": 38,
+            "y": 373.25,
+            "w": 314,
+            "h": 386.34,
+            "top": 373.25,
+            "right": 352,
+            "bottom": 759.59
+          },
+          "docOverflowX": 0,
+          "standalone": false,
+          "h": 122.34375
+        }
+      }
+    },
+    {
+      "name": "no unexpected console/runtime/browser-log or HTTP API errors occurred",
+      "ok": true,
+      "detail": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "http": []
+      }
+    },
+    {
+      "name": "cleanup removes only the own QA bookmark; library is empty and canonical history remains byte-identical",
+      "ok": true,
+      "detail": {
+        "ownBookmarkRemoved": true,
+        "libraryTotal": 0,
+        "eventsUnchanged": true
+      }
+    }
+  ],
+  "screens": [
+    {
+      "name": "v461-notes-mobile-01-library-empty-note.png",
+      "bytes": 108463
+    },
+    {
+      "name": "v461-notes-mobile-02-library-editing-note.png",
+      "bytes": 112550
+    },
+    {
+      "name": "v461-notes-mobile-03-library-note-saved.png",
+      "bytes": 113255
+    },
+    {
+      "name": "v461-notes-mobile-04-detail-note-persisted.png",
+      "bytes": 117211
+    },
+    {
+      "name": "v461-notes-mobile-05-detail-overlong-validation.png",
+      "bytes": 110460
+    },
+    {
+      "name": "v461-notes-mobile-06-detail-note-cleared.png",
+      "bytes": 115488
+    },
+    {
+      "name": "v461-notes-mobile-07-library-latest-note-after-return.png",
+      "bytes": 109833
+    }
+  ],
+  "requests": [
+    {
+      "method": "PUT",
+      "path": "/api/console/sessions/sess_7a110e8011cd1361dbff9526/answer-bookmarks/evt_0f1182e7852ddf218bef4b5dd08bb52e",
+      "body": null
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/console/answer-bookmarks/abm_4ec95fb420701fcf66830c6a",
+      "body": "{\"note\":\"上线前先核对回滚顺序。\\n第二行：确认备份可恢复。\"}"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/console/answer-bookmarks/abm_4ec95fb420701fcf66830c6a",
+      "body": "{\"note\":\"复核后再回复：先回滚灰度发布，\\n再核对数据迁移步骤。\"}"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/console/answer-bookmarks/abm_4ec95fb420701fcf66830c6a",
+      "body": "{\"note\":\"\"}"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/console/answer-bookmarks/abm_4ec95fb420701fcf66830c6a",
+      "body": "{\"note\":\"最终提醒：回滚演练记录归档后再发布。\"}"
+    }
+  ],
+  "chrome": "Chrome/159.0.0.0",
+  "states": {
+    "libraryEmptyNote": {
+      "tag": "SECTION",
+      "aria": "收藏备注",
+      "text": null,
+      "empty": "还没有备注。可以记下这篇回答为什么值得回看，或下次追问的线索。",
+      "shared": null,
+      "edit": {
+        "box": {
+          "x": 265.5,
+          "y": 648.25,
+          "w": 74.5,
+          "h": 44,
+          "top": 648.25,
+          "right": 340,
+          "bottom": 692.25
+        },
+        "text": "写备注",
+        "aria": "为这条收藏写备注",
+        "tag": "BUTTON",
+        "type": "button",
+        "h": 44,
+        "w": 74.5,
+        "focused": false,
+        "outline": "none"
+      },
+      "input": null,
+      "count": null,
+      "error": null,
+      "feedback": {
+        "text": "",
+        "role": "status",
+        "live": "polite"
+      },
+      "cancel": null,
+      "save": null,
+      "note": {
+        "x": 38,
+        "y": 637.25,
+        "w": 314,
+        "h": 80.78,
+        "top": 637.25,
+        "right": 352,
+        "bottom": 718.03
+      },
+      "editor": null,
+      "host": {
+        "x": 38,
+        "y": 373.25,
+        "w": 314,
+        "h": 344.78,
+        "top": 373.25,
+        "right": 352,
+        "bottom": 718.03
+      },
+      "docOverflowX": 0,
+      "standalone": false,
+      "h": 80.78125
+    },
+    "libraryEditing": {
+      "tag": "SECTION",
+      "aria": "收藏备注",
+      "text": null,
+      "empty": null,
+      "shared": null,
+      "edit": null,
+      "input": {
+        "tag": "TEXTAREA",
+        "box": {
+          "x": 50,
+          "y": 574.06,
+          "w": 290,
+          "h": 99.56,
+          "top": 574.06,
+          "right": 340,
+          "bottom": 673.63
+        },
+        "value": "",
+        "disabled": false,
+        "font": "16px",
+        "minHeight": "96px",
+        "focused": true,
+        "caretStart": 0,
+        "caretEnd": 0,
+        "length": 0,
+        "scrollHeight": 98,
+        "clientHeight": 98,
+        "scrollTop": 0
+      },
+      "count": {
+        "text": "0 / 500 字符",
+        "over": false,
+        "color": "rgb(93, 84, 63)"
+      },
+      "error": null,
+      "feedback": {
+        "text": "",
+        "role": "status",
+        "live": "polite"
+      },
+      "cancel": {
+        "box": {
+          "x": 174.34,
+          "y": 742.56,
+          "w": 67.89,
+          "h": 44,
+          "top": 742.56,
+          "right": 242.23,
+          "bottom": 786.56
+        },
+        "text": "取消",
+        "disabled": false
+      },
+      "save": {
+        "box": {
+          "x": 248.23,
+          "y": 742.56,
+          "w": 91.77,
+          "h": 44,
+          "top": 742.56,
+          "right": 340,
+          "bottom": 786.56
+        },
+        "text": "保存备注",
+        "disabled": false,
+        "ariaBusy": null
+      },
+      "note": {
+        "x": 38,
+        "y": 540.25,
+        "w": 314,
+        "h": 257.31,
+        "top": 540.25,
+        "right": 352,
+        "bottom": 797.56
+      },
+      "editor": {
+        "x": 50,
+        "y": 551.25,
+        "w": 290,
+        "h": 235.31,
+        "top": 551.25,
+        "right": 340,
+        "bottom": 786.56
+      },
+      "host": {
+        "x": 38,
+        "y": 276.25,
+        "w": 314,
+        "h": 521.31,
+        "top": 276.25,
+        "right": 352,
+        "bottom": 797.56
+      },
+      "docOverflowX": 0,
+      "standalone": false,
+      "h": 257.3125
+    },
+    "libraryNoteSaved": {
+      "tag": "SECTION",
+      "aria": "收藏备注",
+      "text": "上线前先核对回滚顺序。\n第二行：确认备份可恢复。",
+      "empty": null,
+      "shared": "工作区共享，可随时修改；回答原文保持不变。",
+      "edit": {
+        "box": {
+          "x": 254,
+          "y": 484.25,
+          "w": 86,
+          "h": 44,
+          "top": 484.25,
+          "right": 340,
+          "bottom": 528.25
+        },
+        "text": "编辑备注",
+        "aria": "编辑收藏备注",
+        "tag": "BUTTON",
+        "type": "button",
+        "h": 44,
+        "w": 86,
+        "focused": true,
+        "outline": "none"
+      },
+      "input": null,
+      "count": null,
+      "error": null,
+      "feedback": {
+        "text": "备注已保存，工作区里的成员都会看到。",
+        "role": "status",
+        "live": "polite"
+      },
+      "cancel": null,
+      "save": null,
+      "note": {
+        "x": 38,
+        "y": 473.25,
+        "w": 314,
+        "h": 147.48,
+        "top": 473.25,
+        "right": 352,
+        "bottom": 620.73
+      },
+      "editor": null,
+      "host": {
+        "x": 38,
+        "y": 209.25,
+        "w": 314,
+        "h": 411.48,
+        "top": 209.25,
+        "right": 352,
+        "bottom": 620.73
+      },
+      "docOverflowX": 0,
+      "standalone": false,
+      "h": 147.484375
+    },
+    "detailNoteSaved": {
+      "tag": "SECTION",
+      "aria": "收藏备注",
+      "text": "上线前先核对回滚顺序。\n第二行：确认备份可恢复。",
+      "empty": null,
+      "shared": "工作区共享，可随时修改；回答原文保持不变。",
+      "edit": {
+        "box": {
+          "x": 274,
+          "y": 436.88,
+          "w": 86,
+          "h": 44,
+          "top": 436.88,
+          "right": 360,
+          "bottom": 480.88
+        },
+        "text": "编辑备注",
+        "aria": "编辑收藏备注",
+        "tag": "BUTTON",
+        "type": "button",
+        "h": 44,
+        "w": 86,
+        "focused": false,
+        "outline": "none"
+      },
+      "input": null,
+      "count": null,
+      "error": null,
+      "feedback": {
+        "text": "",
+        "role": "status",
+        "live": "polite"
+      },
+      "cancel": null,
+      "save": null,
+      "note": {
+        "x": 15,
+        "y": 424.88,
+        "w": 360,
+        "h": 108.55,
+        "top": 424.88,
+        "right": 375,
+        "bottom": 533.42
+      },
+      "editor": null,
+      "host": {
+        "x": 14,
+        "y": 266.41,
+        "w": 362,
+        "h": 2534.2,
+        "top": 266.41,
+        "right": 376,
+        "bottom": 2800.61
+      },
+      "docOverflowX": 0,
+      "standalone": true,
+      "h": 108.546875
+    },
+    "detailOverlong": {
+      "tag": "SECTION",
+      "aria": "收藏备注",
+      "text": null,
+      "empty": null,
+      "shared": null,
+      "edit": null,
+      "input": {
+        "tag": "TEXTAREA",
+        "box": {
+          "x": 30,
+          "y": 422.69,
+          "w": 330,
+          "h": 99.56,
+          "top": 422.69,
+          "right": 360,
+          "bottom": 522.25
+        },
+        "value": "超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超",
+        "disabled": false,
+        "font": "16px",
+        "minHeight": "96px",
+        "focused": true,
+        "caretStart": 501,
+        "caretEnd": 501,
+        "length": 501,
+        "scrollHeight": 750,
+        "clientHeight": 98,
+        "scrollTop": 642
+      },
+      "count": {
+        "text": "501 / 500 字符",
+        "over": true,
+        "color": "rgb(155, 44, 31)"
+      },
+      "error": null,
+      "feedback": {
+        "text": "",
+        "role": "status",
+        "live": "polite"
+      },
+      "cancel": {
+        "box": {
+          "x": 194.34,
+          "y": 569.88,
+          "w": 67.89,
+          "h": 44,
+          "top": 569.88,
+          "right": 262.23,
+          "bottom": 613.88
+        },
+        "text": "取消",
+        "disabled": false
+      },
+      "save": {
+        "box": {
+          "x": 268.23,
+          "y": 569.88,
+          "w": 91.77,
+          "h": 44,
+          "top": 569.88,
+          "right": 360,
+          "bottom": 613.88
+        },
+        "text": "保存备注",
+        "disabled": false,
+        "ariaBusy": null
+      },
+      "note": {
+        "x": 15,
+        "y": 387.88,
+        "w": 360,
+        "h": 239,
+        "top": 387.88,
+        "right": 375,
+        "bottom": 626.88
+      },
+      "editor": {
+        "x": 30,
+        "y": 399.88,
+        "w": 330,
+        "h": 214,
+        "top": 399.88,
+        "right": 360,
+        "bottom": 613.88
+      },
+      "host": {
+        "x": 14,
+        "y": 229.41,
+        "w": 362,
+        "h": 2664.66,
+        "top": 229.41,
+        "right": 376,
+        "bottom": 2894.06
+      },
+      "docOverflowX": 0,
+      "standalone": true,
+      "h": 239
+    },
+    "detailOverlongBlocked": {
+      "tag": "SECTION",
+      "aria": "收藏备注",
+      "text": null,
+      "empty": null,
+      "shared": null,
+      "edit": null,
+      "input": {
+        "tag": "TEXTAREA",
+        "box": {
+          "x": 30,
+          "y": 252.69,
+          "w": 330,
+          "h": 99.56,
+          "top": 252.69,
+          "right": 360,
+          "bottom": 352.25
+        },
+        "value": "超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超超",
+        "disabled": false,
+        "font": "16px",
+        "minHeight": "96px",
+        "focused": false,
+        "caretStart": 501,
+        "caretEnd": 501,
+        "length": 501,
+        "scrollHeight": 750,
+        "clientHeight": 98,
+        "scrollTop": 642
+      },
+      "count": {
+        "text": "501 / 500 字符",
+        "over": true,
+        "color": "rgb(155, 44, 31)"
+      },
+      "error": {
+        "text": "备注最多容纳 500 个字符；请缩短后再保存，原回答和收藏没有变化。",
+        "role": "alert"
+      },
+      "feedback": {
+        "text": "",
+        "role": "status",
+        "live": "polite"
+      },
+      "cancel": {
+        "box": {
+          "x": 194.34,
+          "y": 457.16,
+          "w": 67.89,
+          "h": 44,
+          "top": 457.16,
+          "right": 262.23,
+          "bottom": 501.16
+        },
+        "text": "取消",
+        "disabled": false
+      },
+      "save": {
+        "box": {
+          "x": 268.23,
+          "y": 456.16,
+          "w": 91.77,
+          "h": 44,
+          "top": 456.16,
+          "right": 360,
+          "bottom": 500.16
+        },
+        "text": "保存备注",
+        "disabled": false,
+        "ariaBusy": null
+      },
+      "note": {
+        "x": 15,
+        "y": 217.88,
+        "w": 360,
+        "h": 296.28,
+        "top": 217.88,
+        "right": 375,
+        "bottom": 514.16
+      },
+      "editor": {
+        "x": 30,
+        "y": 229.88,
+        "w": 330,
+        "h": 271.28,
+        "top": 229.88,
+        "right": 360,
+        "bottom": 501.16
+      },
+      "host": {
+        "x": 14,
+        "y": 59.41,
+        "w": 362,
+        "h": 2721.94,
+        "top": 59.41,
+        "right": 376,
+        "bottom": 2781.34
+      },
+      "docOverflowX": 0,
+      "standalone": true,
+      "h": 296.28125
+    },
+    "detailCleared": {
+      "tag": "SECTION",
+      "aria": "收藏备注",
+      "text": null,
+      "empty": "还没有备注。可以记下这篇回答为什么值得回看，或下次追问的线索。",
+      "shared": null,
+      "edit": {
+        "box": {
+          "x": 285.5,
+          "y": 229.88,
+          "w": 74.5,
+          "h": 44,
+          "top": 229.88,
+          "right": 360,
+          "bottom": 273.88
+        },
+        "text": "写备注",
+        "aria": "为这条收藏写备注",
+        "tag": "BUTTON",
+        "type": "button",
+        "h": 44,
+        "w": 74.5,
+        "focused": true,
+        "outline": "none"
+      },
+      "input": null,
+      "count": null,
+      "error": null,
+      "feedback": {
+        "text": "备注已清空。",
+        "role": "status",
+        "live": "polite"
+      },
+      "cancel": null,
+      "save": null,
+      "note": {
+        "x": 15,
+        "y": 217.88,
+        "w": 360,
+        "h": 108.92,
+        "top": 217.88,
+        "right": 375,
+        "bottom": 326.8
+      },
+      "editor": null,
+      "host": {
+        "x": 14,
+        "y": 59.41,
+        "w": 362,
+        "h": 2534.58,
+        "top": 59.41,
+        "right": 376,
+        "bottom": 2593.98
+      },
+      "docOverflowX": 0,
+      "standalone": true,
+      "h": 108.921875
+    }
+  },
+  "axe": [
+    {
+      "state": "library-empty-note",
+      "violations": [],
+      "passes": 34,
+      "incomplete": []
+    },
+    {
+      "state": "library-editing-note",
+      "violations": [],
+      "passes": 37,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "state": "library-note-saved",
+      "violations": [],
+      "passes": 34,
+      "incomplete": []
+    },
+    {
+      "state": "detail-note-persisted",
+      "violations": [],
+      "passes": 41,
+      "incomplete": []
+    },
+    {
+      "state": "detail-overlong-validation",
+      "violations": [],
+      "passes": 44,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "state": "detail-note-cleared",
+      "violations": [],
+      "passes": 41,
+      "incomplete": []
+    }
+  ],
+  "noteA": {
+    "raw": "上线前先核对回滚顺序。\n第二行：确认备份可恢复。",
+    "characters": 24,
+    "sha256": "142675de063ad4ecd7be31fe8bd24712066ef4eb98e863ef9a7dbcedecdce636",
+    "api": {
+      "id": "abm_4ec95fb420701fcf66830c6a",
+      "session_id": "sess_7a110e8011cd1361dbff9526",
+      "session_title": "QA v4.56.0｜收起长回答与定位后自动展开",
+      "session_status": "idle",
+      "session_archived": false,
+      "event_id": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+      "created_at": "2026-12-23T00:40:58.106Z",
+      "note": "上线前先核对回滚顺序。\n第二行：确认备份可恢复。",
+      "note_updated_at": "2026-12-23T00:41:03.671Z",
+      "answer_created_at": "2026-12-22T20:55:21.868Z",
+      "answer_chars": 1843,
+      "excerpt": "新同事首周工作区交接清单 一、交接目标与边界 本清单用于把正在推进的项目、日常事务和协作关系平稳交给接任者。交接不是一次性“交钥匙”，而是用首周时间完成核对、试运行和确认。移交人负责说明背景、风险与关键联系人，接任者负责记录、复现并反馈疑问，双方在周末前共同确认哪些事项已经可以独立处理，哪些仍需过渡支持。所有口头说明都应落到文档、工单或共享目录中，避免信息只停留在个人记忆里。 - 明确交接范围：…"
+    },
+    "detail": {
+      "id": "abm_4ec95fb420701fcf66830c6a",
+      "session_id": "sess_7a110e8011cd1361dbff9526",
+      "session_title": "QA v4.56.0｜收起长回答与定位后自动展开",
+      "session_status": "idle",
+      "session_archived": false,
+      "event_id": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+      "created_at": "2026-12-23T00:40:58.106Z",
+      "note": "上线前先核对回滚顺序。\n第二行：确认备份可恢复。",
+      "note_updated_at": "2026-12-23T00:41:03.671Z",
+      "answer_created_at": "2026-12-22T20:55:21.868Z",
+      "answer_chars": 1843,
+      "excerpt": "新同事首周工作区交接清单 一、交接目标与边界 本清单用于把正在推进的项目、日常事务和协作关系平稳交给接任者。交接不是一次性“交钥匙”，而是用首周时间完成核对、试运行和确认。移交人负责说明背景、风险与关键联系人，接任者负责记录、复现并反馈疑问，双方在周末前共同确认哪些事项已经可以独立处理，哪些仍需过渡支持。所有口头说明都应落到文档、工单或共享目录中，避免信息只停留在个人记忆里。 - 明确交接范围：…",
+      "answer_text": "# 新同事首周工作区交接清单\n\n## 一、交接目标与边界\n\n本清单用于把正在推进的项目、日常事务和协作关系平稳交给接任者。交接不是一次性“交钥匙”，而是用首周时间完成核对、试运行和确认。移交人负责说明背景、风险与关键联系人，接任者负责记录、复现并反馈疑问，双方在周末前共同确认哪些事项已经可以独立处理，哪些仍需过渡支持。所有口头说明都应落到文档、工单或共享目录中，避免信息只停留在个人记忆里。\n\n- 明确交接范围：正在进行的项目、周期性任务、待审批事项、外部合作方、共享账号与关键文件，逐项列出“已交、待补、暂缓”状态。\n- 约定过渡方式：前三天以陪同和演示为主，后两天由接任者主导操作，移交人只做必要提醒；高风险操作保留双人确认。\n- 设定完成标准：每项交接至少有材料位置、当前进度、下一步动作、截止时间和联系人，不能只写“已沟通”或“后续跟进”。\n\n## 二、账号权限与资产盘点\n\n首周先确认“能不能顺利进入工作区”，再谈具体业务。接任者应核对邮箱、即时通讯、项目管理工具、代码仓库、文档空间、数据看板、审批系统和外部平台账号是否可用，并检查权限是否过期、是否仍绑定前任个人邮箱或手机号。涉及客户资料、合同、财务数据和发布权限的资产，应单独登记，不宜通过群聊口头转交。\n\n- 建立权限清单：记录系统名称、账号归属、权限级别、登录方式、管理员联系人和到期时间，敏感凭据只通过公司认可的安全渠道传递。\n- 盘点共享资产：确认共享盘、知识库、代码分支、设计文件、表格模板、日历和会议邀请的负责人已经变更，避免后续通知仍发给已离岗人员。\n- 清理个人依赖：把关键文件从个人草稿箱、个人网盘或个人书签迁移到团队空间，并检查自动转发、机器人通知和定时任务是否正常。\n\n建议首日先运行一次最小范围检查，确认目录结构和常用命令可用：\n\n```bash\nls -la ~/workspace\ngit status --short\ncat README.md\n```\n\n## 三、项目状态与沟通机制\n\n项目交接的重点是让接任者知道“现在做到哪里、为什么这样做、下一步卡在哪里”。移交人应按项目整理目标、里程碑、近期变更、未决问题和相关决策记录；对正在等待外部回复的事项，要写清对方是谁、等待什么、最晚何时跟进。沟通机制也要同步：哪些事情在群里说，哪些需要邮件确认，哪些必须走审批，哪些问题可以直接找对接人。\n\n- 逐项说明项目：每个项目至少包含背景目标、当前阶段、最近一次进展、主要风险、下一步动作和关键依赖，附上最新文档与任务链接。\n- 重建联系人地图：区分内部负责人、协作团队、客户或供应商、审批人，注明各自负责范围和响应习惯，避免接任者重复找人。\n- 运行一次例会交接：由接任者主持一次短会，移交人补充背景；会后发出纪要，确认行动项、负责人和日期，并以书面方式完成状态同步。\n\n| 交接事项 | 当前状态 | 交接材料 | 验收方式 |\n|---|---|---|---|\n| 核心项目 A | 执行中，处于联调阶段 | 项目说明、任务看板、会议纪要 | 接任者能独立更新进度并安排下一步 |\n| 日常运营 B | 稳定运行，含周期性报表 | 操作手册、模板、历史记录 | 接任者独立完成一次完整操作 |\n| 外部合作 C | 等待对方反馈 | 联系人清单、沟通记录、风险说明 | 接任者能准确说明待办与跟进时间 |\n| 账号与权限 D | 部分已转移 | 权限台账、管理员名单、安全指引 | 关键系统均可登录且管理员已确认 |\n\n## 四、首周任务与验收复盘\n\n首周的目标是形成可持续的工作节奏，而不是把所有细节一次性背下来。建议按“第一天看全局、第二天跟流程、第三天做操作、第四天独立处理、第五天复盘确认”的节奏推进。每完成一项，就在交接清单中更新状态；发现文档缺失或权限异常时，当天记录并指定补交人。周末前由双方共同确认遗留事项，明确过渡期联系方式和最晚关闭时间。\n\n- 每日收尾：接任者记录当天完成事项、未解决问题和次日计划，移交人只补充容易遗漏的背景和风险，不替代接任者做决定。\n- 关键任务复现：至少独立完成一次报表更新、一次会议组织、一次审批发起和一次问题跟进，确认接任者掌握流程，而不只是看过材料。\n- 周末验收：逐项核对清单中的材料、权限、任务和联系人，确认“可独立处理”“需陪同处理”“尚未交接”三类事项，并为未完成项写明负责人和截止时间。\n\nV456FOLDCOMPLETE"
+    }
+  },
+  "noteB": {
+    "raw": "复核后再回复：先回滚灰度发布，\n再核对数据迁移步骤。",
+    "characters": 26,
+    "sha256": "1e6a6544dad24c9d592d6869d51a641921f2132dc4dfa145251c4f60842fc94e"
+  },
+  "noteC": {
+    "raw": "最终提醒：回滚演练记录归档后再发布。",
+    "characters": 18,
+    "sha256": "e524ddfa7bab2d70b036bcb2a43f22a9604a91a007c22b58f39316a14342a85b"
+  },
+  "axePolicy": "All reported violations must be zero. Incomplete color-contrast nodes are unresolved and are never counted as passed, conformance or WCAG compliance.",
+  "limits": [
+    "Raw Chrome CDP pointer/touch/keyboard automation against single-machine hardened self-hosted build; not multi-browser or screen-reader study.",
+    "Uses one owned isolated QA fixture with a real previously stored Flash answer; no new model call. Desktop text entry uses CDP insertText, mobile emulation uses touch taps; no physical phone or OS IME study.",
+    "Notes are shared by workspace, last-write-wins, no conflict resolution/history/attribution/private visibility. Only bookmark metadata changes; canonical answer stays immutable.",
+    "Axe color-contrast incomplete results remain unresolved and are not counted as passed."
+  ],
+  "errors": {
+    "console": [],
+    "runtime": [],
+    "log": [],
+    "http": []
+  },
+  "final": {
+    "events": 16,
+    "eventsUnchanged": true,
+    "rawAnswerSha256": "55af5bad34ea3f6d89ec5bc256c4b744c60e0a5d081c8728f0c3cc37580c41a4",
+    "answerUnchanged": true
+  },
+  "cleanup": {
+    "ownBookmarkRemoved": true,
+    "libraryTotal": 0,
+    "eventsUnchanged": true
+  },
+  "passed": 31,
+  "total": 31,
+  "failed": [],
+  "endedAt": "2026-12-23T00:41:22.189Z"
+}

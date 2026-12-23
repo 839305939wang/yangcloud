@@ -3961,3 +3961,39 @@ body.modal-open { overflow: hidden; }
 @media (max-width: 600px) {
   .chat-question-pair { min-height: 44px; min-width: 44px; padding: 8px 9px; }
 }
+
+/* v4.61.0 — workspace-shared notes beside saved answers; never part of the answer body. */
+.bookmark-note { min-width: 0; color: #3b3426; }
+.saved-answer-main .bookmark-note { margin-top: 11px; padding: 10px 11px; border: 1px solid #e1d8be; border-radius: 10px; background: #fcf9f0; }
+.saved-answer-card > .bookmark-note { padding: 14px 24px; border-bottom: 1px solid #e6dcc1; background: #fdfaf2; }
+.bookmark-note-read { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; min-width: 0; }
+.bookmark-note-copy { min-width: 0; flex: 1; }
+.bookmark-note-kicker { display: block; color: #6b5321; font-size: 10px; font-weight: 700; letter-spacing: .06em; line-height: 1.5; }
+.bookmark-note-text { margin: 3px 0 0; color: #302817; font-size: 12.5px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bookmark-note-empty { margin: 3px 0 0; color: #5d543f; font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
+.bookmark-note-shared { display: block; margin-top: 5px; color: #655a43; font-size: 10.5px; line-height: 1.6; }
+.bookmark-note-edit { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 32px; min-height: 32px; padding: 5px 8px; border: 1px solid #cbbf9f; border-radius: 8px; background: #fffdf7; color: #5d4719; font: inherit; font-size: 11.5px; font-weight: 650; line-height: 1.4; white-space: nowrap; cursor: pointer; }
+.bookmark-note-edit:hover { background: #f7efd8; color: #46340f; }
+.bookmark-note-edit:focus-visible { outline: 2px solid #2d6c4e; outline-offset: 2px; }
+.bookmark-note-edit svg { flex: none; }
+.bookmark-note-editor { min-width: 0; }
+.bookmark-note-label { display: block; margin-bottom: 5px; color: #51401c; font-size: 11.5px; font-weight: 700; }
+.bookmark-note-input { display: block; width: 100%; box-sizing: border-box; min-height: 82px; resize: vertical; padding: 8px 10px; border: 1px solid #bbae8a; border-radius: 8px; background: #fff; color: #292318; font: inherit; font-size: 13px; line-height: 1.7; }
+.bookmark-note-input::placeholder { color: #6e6655; opacity: 1; }
+.bookmark-note-input:focus-visible { outline: 2px solid #2d6c4e; outline-offset: 1px; border-color: #2d6c4e; }
+.bookmark-note-input:disabled { background: #f5f1e6; color: #51493b; cursor: wait; }
+.bookmark-note-meta { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin-top: 5px; color: #625945; font-size: 10.5px; line-height: 1.65; }
+.bookmark-note-meta > span:first-child { min-width: 0; flex: 1 1 240px; }
+.bookmark-note-count { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; color: #5d543f; }
+.bookmark-note-count.is-over { color: #9b2c1f; font-weight: 700; }
+.bookmark-note-error { display: flex; align-items: flex-start; gap: 5px; margin-top: 7px; padding: 6px 8px; border: 1px solid #e4b9b1; border-radius: 7px; background: #fff4f1; color: #802419; font-size: 11px; line-height: 1.65; overflow-wrap: anywhere; }
+.bookmark-note-error svg { flex: none; margin-top: 2px; }
+.bookmark-note-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.bookmark-note-feedback:empty { display: none; }
+.bookmark-note-feedback { margin-top: 7px; color: #24533a; font-size: 11px; font-weight: 600; line-height: 1.65; }
+@media (max-width: 600px) {
+  .saved-answer-card > .bookmark-note { padding: 12px 15px; }
+  .bookmark-note-edit { min-height: 44px; min-width: 44px; padding: 8px 10px; }
+  .bookmark-note-actions .btn { min-height: 44px; }
+  .bookmark-note-input { min-height: 96px; font-size: 16px; }
+}

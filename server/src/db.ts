@@ -156,7 +156,8 @@ export function initDb(): void {
     CREATE INDEX IF NOT EXISTS idx_workspace_file_history_session ON workspace_file_history(session_id, created_at DESC);
     CREATE TABLE IF NOT EXISTS answer_bookmarks (
       id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, session_id TEXT NOT NULL, event_id TEXT NOT NULL,
-      created_at TEXT NOT NULL, UNIQUE(workspace_id, session_id, event_id)
+      created_at TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', note_updated_at TEXT,
+      UNIQUE(workspace_id, session_id, event_id)
     );
     CREATE INDEX IF NOT EXISTS idx_answer_bookmarks_ws_created ON answer_bookmarks(workspace_id, created_at DESC);
   `);
@@ -255,6 +256,9 @@ function migrate(): void {
   ensureColumn('skills', 'latest_version', 'TEXT');
   ensureColumn('skills', 'package_name', 'TEXT');
   ensureColumn('memories', 'updated_at', 'TEXT');
+  // v4.61: editable metadata beside a saved answer, never part of the canonical transcript.
+  ensureColumn('answer_bookmarks', 'note', "TEXT NOT NULL DEFAULT ''");
+  ensureColumn('answer_bookmarks', 'note_updated_at', 'TEXT');
 }
 
 /** One-way migration of pre-versioning flat Skills into immutable, ZIP-backed snapshots. Idempotent. */

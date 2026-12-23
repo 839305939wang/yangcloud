@@ -1,7 +1,9 @@
 
-# 验收报告：v4.60.0 可读回答收藏与独立原文阅读（v4.59 及更早历史归档）
+# 验收报告：v4.61.0 工作区共享收藏备注（v4.60 及更早历史归档）
 
-> **最新事实：2026-12-23（Asia/Shanghai）· YangCloud v4.60.0** · [文档中心](../README.md) · [ADR-0084](../decisions/0084-answer-bookmarks.md) · [收藏架构](../architecture/answer-bookmarks.md) · [脱敏实测 JSON](../evidence/v4.60.0-answer-bookmarks-live.json) · [证据图库](./evidence-gallery.md)。仅已保存、非空、未泄漏的可读规范助手回答可在回答旁用原生星标收藏，写入当前工作区的持久书签引用；不复制或改写规范正文、不调模型、不产生费用。新增「收藏回答」分页目录与独立全文阅读页，列表只有至多200 Unicode 字符的有损摘要，全文读取未改写的原 Markdown；幂等取消只删书签，不改对话／归档／预算／草稿，来源会话删除后书签与全文隐藏但不恢复历史。真实 Chrome159 自有隔离代表 Flash 桌面 **26/26**＋手机 **24/24**＝**50/50**，修复手机星标与回答动作命中框重叠；最终自动 **403 项／208 TS/TSX 模块／208 节点／0 环／0 层违规／Vite1969**，归档22张唯一 PNG＋1份脱敏 JSON；axe 各态 violations 空但仍有 contrast incomplete，**不当通过或 WCAG**。
+> **最新事实：2026-12-23（Asia/Shanghai）· YangCloud v4.61.0** · [文档中心](../README.md) · [ADR-0085](../decisions/0085-bookmark-notes.md) · [备注架构](../architecture/bookmark-notes.md) · [备注 API](../reference/api-bookmark-notes.md) · [脱敏桌面 JSON](../evidence/v4.61.0-bookmark-notes-desktop-live.json) · [脱敏手机 JSON](../evidence/v4.61.0-bookmark-notes-mobile-live.json) · [证据图库](./evidence-gallery.md)。收藏目录卡与独立原文页的空闲收藏可原地写、改、清空工作区共享的纯文本备注，服务端按 LF 归一、去 NUL、trim 后按 Unicode 码点最多500；空白清空并复位 `note_updated_at`，相同值幂等，非法／超长400保留旧值与原文。只改 `answer_bookmarks.note`／时间元数据，不改规范回答、引用、事件、预算或草稿；不调用模型，不新增路由、表、依赖、环境变量或 Runtime 变更。真实 Chrome159 两视口 **62/62**，最终自动 **407 项／210 模块／210 节点／Vite1971**，归档 **14 PNG＋2脱敏 JSON**；axe 两视口 violations 空但部分 `color-contrast` incomplete，**不当通过或 WCAG**。
+
+> **历史事实：2026-12-23（Asia/Shanghai）· YangCloud v4.60.0** · [文档中心](../README.md) · [ADR-0084](../decisions/0084-answer-bookmarks.md) · [收藏架构](../architecture/answer-bookmarks.md) · [脱敏实测 JSON](../evidence/v4.60.0-answer-bookmarks-live.json) · [证据图库](./evidence-gallery.md)。仅已保存、非空、未泄漏的可读规范助手回答可在回答旁用原生星标收藏，写入当前工作区的持久书签引用；不复制或改写规范正文、不调模型、不产生费用。新增「收藏回答」分页目录与独立全文阅读页，列表只有至多200 Unicode 字符的有损摘要，全文读取未改写的原 Markdown；幂等取消只删书签，不改对话／归档／预算／草稿，来源会话删除后书签与全文隐藏但不恢复历史。真实 Chrome159 自有隔离代表 Flash 桌面 **26/26**＋手机 **24/24**＝**50/50**，修复手机星标与回答动作命中框重叠；最终自动 **403 项／208 TS/TSX 模块／208 节点／0 环／0 层违规／Vite1969**，归档22张唯一 PNG＋1份脱敏 JSON；axe 各态 violations 空但仍有 contrast incomplete，**不当通过或 WCAG**。
 
 > **历史事实：2026-12-23（Asia/Shanghai）· YangCloud v4.59.0** · [文档中心](../README.md) · [ADR-0083](../decisions/0083-question-answer-share.md) · [问答成对复制架构](../architecture/conversation-pair-share.md) · [脱敏实测 JSON](../evidence/v4.59.0-question-answer-share-live.json) · [证据图库](./evidence-gallery.md)。规范已加载文字提问的行在「复制」「重新编辑」后新增原生「复制问答」，仅在该提问后有可读规范回答时可用；把这一问一答投影为可粘贴纯文本：保留提问原文、披露图片数量但不含图片原件、回答复用纯文字投影（标题标记去除、代码保留缩进、GFM 表用制表符分列）。工具、思考、草稿、错误和隐藏异常输出不进入成对复制；折叠回答仍复制完整规范原文，归档只读可复制，不自动发送、写历史、调用模型或产生费用。纯前端与作用域 CSS，无后端／API／表／依赖／ENV／Runtime 变更。最终全量自动 **396 项／203 TS/TSX 模块／203 节点／0 环／0 层违规／Vite1966**；真实 Chrome159、自有隔离代表 OpenCode Go Flash 两问答桌面 **26/26**＋手机 **26/26**＝**52/52**，归档 **12 张唯一 PNG＋1 份脱敏 JSON**；axe 已扫各状态 `violations=[]` 但仍有 `color-contrast` incomplete，**不当通过或 WCAG**。
 
@@ -39,7 +41,19 @@
 
 > 历史事实（v4.35.0）：2026-12-22（Asia/Shanghai）· YangCloud **v4.35.0** · [文档中心](../README.md) · [ADR-0059](../decisions/0059-bounded-closing-answer.md) · [收尾架构](../architecture/bounded-closing-answer.md) · [证据 JSON](../evidence/v4.35.0-bounded-closing-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.35.0 步数上限前无工具收尾；v4.34.0 TodoWrite 及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.60.0 可读回答可收藏：跨会话回看原文，不改写历史（当前）
+## 0. v4.61.0 收藏可写工作区共享备注：留线索，不改原文（当前）
+
+**产品问题与取舍。** v4.60.0 已能用持久书签指回规范回答，却没有位置记下「为什么值得回看／下次沿哪条线索追问」。本轮只在书签元数据增加工作区共享的纯文本备注，不改原回答，也不触发模型或把备注混入对话上下文；不给收藏写正文制造第二条历史，不提供每用户私有备注、作者、并发合并、通知或搜索。
+
+**实现范围。** `answer_bookmarks` 增量列 `note TEXT NOT NULL DEFAULT ''` 与 `note_updated_at TEXT`，旧书签迁移后空备注；`server/src/answer-bookmarks.ts` 的 `normalizeBookmarkNote` 只接受字符串：CRLF／CR→LF、移除 NUL、trim，空白视为清空，非空按 `Array.from` Unicode码点最多500，非字符串／超长返回400及明确提示并不写。`PATCH /api/console/answer-bookmarks/:id` 要求当前登录工作区、来源会话未删除且书签引用的规范回答仍可读，否则统一404；值不变幂等保持时间，改变非空写当前时间，清空置空；后写覆盖先写，无版本冲突检测。目录、详情与会话元数据读取备注，规范事件、引用与原文不写；不新增路由、依赖或环境变量。
+
+**真实 Chrome159 自有隔离验收。** 加固生产服务、本轮自有隔离代表 OpenCode Go Flash 的富文本回答与自建收藏。桌面1440×900 **31/31**、手机390×844 **31/31**，合计 **62/62**；无新模型调用或费用。真实鼠标、触控、键盘与 `insertText` 完成：空引导、写备注自动聚焦、草稿多行与 Unicode 字符计数、取消不保存并还焦、保存并核对 PATCH 与元数据时间、独立原文页显示备注且原文 Markdown 未改、从详情编辑保存后返回目录重新取数、刷新持久、输入501字符时红色计数与 alert 拦截且草稿在、服务端保持旧值且无额外 PATCH、取消清异常、清空保存反馈「备注已清空。」、空时间戳、返回目录最新备注、清理自建书签后规范事件与控制原文经归一化完全一致。最终运行 `errors.console/runtime/log/http` 均空，桌面和手机最终权威报告皆通过。本轮所见失败来自新 QA 脚本字段／断言假设（健康字段名、fixture 不内联正文、DOM 空元素为 null、共享 Button 小号桌面渲染高度阈值、请求计数期望）与测试构建；修正验证脚本后两视口全绿，最终未发现需改产品的缺陷。
+
+**自动与视觉证据。** 最终 `pnpm verify` 退出0：**407 项自动检查／210 TS/TSX模块／210节点／0环／0层违规／Vite1971**；资产 `index-cli7raZI.js`1118.04kB gzip332.26、`index-BYgEvqrj.css`332.41kB gzip63.69、惰性 `TerminalPanel-By9bBTkh.js`344.46kB gzip88.82／CSS5.24kB gzip1.92，仅 chunk 体积警告。归档 `v4.61.0-bookmark-notes-desktop-live.json`、`v4.61.0-bookmark-notes-mobile-live.json` 及两视口各7张（14 PNG）最终通过截图；7场景见[图库](./evidence-gallery.md)。也已逐图目检两视口暖纸备注、表单计数、保存／超限／清空／详情状态及控件可读；axe 两视口所有已跑扫描 `violations=[]`，但存在 `color-contrast` incomplete，本报告不把它当通过，更不声称 WCAG 合规。
+
+**边界与后续。** 备注是工作区共享明文，任何当前工作区成员可读改；无个人私密、作者归属、历史、同步离线、冲突合并、标签搜索通知或备份保证；编辑器草稿只在组件挂载，取消／离开／刷新丢失未保存内容；已删除来源或取消收藏后隐藏。单机共享内核 Docker、软预算可能超一次调用的既有边界不变。
+
+## 0. v4.60.0 可读回答可收藏：跨会话回看原文，不改写历史（历史）
 
 **产品问题与取舍。** 会话界面只渲染最近加载窗口，旧会话里重要的核查回答会滚出视野；整段导出仍夹带过程，复制正文又不持久。本轮选择**工作区级持久引用**而不是复制文本或让模型总结：新表只存书签指向的规范事件，原文按原样回读，收藏与取消是独立元数据操作，不改历史。仍是单机自托管 SQLite，不是备份或全文检索，不提供每用户私有、共享、标签、备注、搜索或撤销删除。
 

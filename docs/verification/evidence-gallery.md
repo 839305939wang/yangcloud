@@ -1,13 +1,27 @@
 # 证据图库
 
-> 2026-12-23 · v4.60.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-23 · v4.61.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **676 件原始证据 = 517 PNG + 52 JPEG + 107 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **692 件原始证据 = 531 PNG + 52 JPEG + 109 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
 
-## v4.60.0 收藏可读回答：持久书签与独立原文阅读（当前）
+## v4.61.0 收藏备注：保存、超限校验、清空与原文不变（当前）
+
+**范围与验收。** 目录卡与独立原文页的空闲收藏可原地写、改、清空工作区共享备注，仅改 `note`／`note_updated_at`，服务端归一后最多500 Unicode 码点，空白清空并复位时间，相同值幂等。真实 Chrome159 加固生产、自有隔离 QA 收藏与代表 Flash 的富文本回答，无新模型调用；桌面1440×900 **31/31**、手机390×844 **31/31**＝**62/62**；真实鼠标／触控／键盘与 insertText，覆盖自动聚焦、取消不写、Unicode计数、保存／刷新、详情、501超限、清空、目录重新取数及清理，规范事件与原文归一化后未改。仅归档最终通过画面，调试过程不入库。自动 **407 项／210 TS/TSX 模块／210 节点／0 环／0 层违规／Vite1971**；两视口 axe 已跑各态 violations 为空，但仍有 `color-contrast` incomplete，**不当通过或 WCAG**。详见 [ADR-0085](../decisions/0085-bookmark-notes.md)与[验收报告](./acceptance-report.md)。
+
+| 桌面真实截图 | 手机真实截图 | 场景 |
+|---|---|---|
+| [桌面01](../evidence/v4.61.0-bookmark-notes-desktop-01-library-empty-note.png) | [手机01](../evidence/v4.61.0-bookmark-notes-mobile-01-library-empty-note.png) | 目录空备注引导与写备注 |
+| [桌面02](../evidence/v4.61.0-bookmark-notes-desktop-02-library-editing-note.png) | [手机02](../evidence/v4.61.0-bookmark-notes-mobile-02-library-editing-note.png) | 原生编辑、自动聚焦与实时字符计数 |
+| [桌面03](../evidence/v4.61.0-bookmark-notes-desktop-03-library-note-saved.png) | [手机03](../evidence/v4.61.0-bookmark-notes-mobile-03-library-note-saved.png) | 保存多行备注并显示共享提示与反馈 |
+| [桌面04](../evidence/v4.61.0-bookmark-notes-desktop-04-detail-note-persisted.png) | [手机04](../evidence/v4.61.0-bookmark-notes-mobile-04-detail-note-persisted.png) | 独立原文页展示原回答及已保存备注 |
+| [桌面05](../evidence/v4.61.0-bookmark-notes-desktop-05-detail-overlong-validation.png) | [手机05](../evidence/v4.61.0-bookmark-notes-mobile-05-detail-overlong-validation.png) | 501字符超限警示、草稿保留且不写入 |
+| [桌面06](../evidence/v4.61.0-bookmark-notes-desktop-06-detail-note-cleared.png) | [手机06](../evidence/v4.61.0-bookmark-notes-mobile-06-detail-note-cleared.png) | 清空备注、复位时间戳并保持原回答 |
+| [桌面07](../evidence/v4.61.0-bookmark-notes-desktop-07-library-latest-note-after-return.png) | [手机07](../evidence/v4.61.0-bookmark-notes-mobile-07-library-latest-note-after-return.png) | 返回目录显示最新备注 |
+
+## v4.60.0 收藏可读回答：持久书签与独立原文阅读（历史）
 
 **范围与验收。** 仅可读未泄漏规范助手回答旁出现原生星标，把工作区引用幂等写入控制台书签；新增分页「收藏回答」与独立全文阅读路由，不依赖会话最近加载窗口。列表摘要有损、至多200字符，全文返回未改写的原 Markdown；取消只删书签、不改历史、不自动发送、不调用模型或费用。删除来源会话后书签与全文隐藏。验收中定位到移动端星标与回答操作命中框重叠，修正为仅窄屏的独立网格行并重跑两视口最终验证。
 

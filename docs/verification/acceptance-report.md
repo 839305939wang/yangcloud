@@ -1,9 +1,19 @@
 
-# 验收报告：v4.68.0 浏览器本地大字阅读（v4.67 及更早历史归档）
+# 验收报告：v4.69.0 回合进行中排队一条纯文字后续消息（v4.68 及更早历史归档）
 
 
 
-> **当前事实：2026-12-23（Asia/Shanghai）· YangCloud v4.68.0** · [文档中心](../README.md) · [ADR-0092](../decisions/0092-browser-local-large-reading.md) · [字号投影架构](../architecture/large-reading.md) · [界面参考](../reference/ui-large-reading.md) · [脱敏桌面 JSON](../evidence/v4.68.0-large-reading-desktop-live.json) · [脱敏手机 JSON](../evidence/v4.68.0-large-reading-mobile-live.json) · [证据图库](./evidence-gallery.md)。
+> **当前事实：2026-12-23（Asia/Shanghai）· YangCloud v4.69.0** · [文档中心](../README.md) · [ADR-0093](../decisions/0093-queued-followups.md) · [排队架构](../architecture/queued-followups.md) · [API 参考](../reference/api-queued-followups.md)
+
+**交付与边界**：忙碌会话可显式「排队下一轮」一条纯文字。新增 `server/src/session-followups.ts` 严格规范化并限制200000 Unicode码点，独立 `session_followups` 表按会话唯一保存原文／ID／时间，不写规范历史，不改消息、turn、模型或费用；既有 Cloud API 新增 POST/DELETE `/api/v1/cloud/sessions/:id/followups`，公共 Session 投影 `queued_followup`。POST 只在实际忙碌时保存，已有队列409，若恰巧已空闲则立即普通提交并返回 `queued:false`；DELETE 只撤回尚未提升的元数据，幂等且不改历史。既有普通忙碌发送、steer、预算与计费契约不变。无新依赖或环境变量。
+
+**收尾、浏览器与诚实说明**：`runner.ts` 在当前回合持久化 idle 后尝试提升：重新检查会话空闲且无终端／活跃 turn，一个事务内条件删除待发项、追加规范 `user.message`、普通 `answer_only=0` queued turn 与聊天行，再由既有 drain 自动执行；恢复入口会处理落盘的待发项。停止本轮不等于撤回；提升后的模型调用照常计费并受当前冻结模型、答复方式、联网工具、Environment 与预算约束。Composer 忙碌时原生「排队下一轮」、待发浅绿卡（`role=region`、全文可聚焦、标题 polite status、Unicode计数、诚实说明、原生撤回）、本地独立草稿与撤回把原文保回草稿前都已接入；无排队编辑、图片、多队列、定时或跨端云草稿，单机原子领取与恢复不是分布式恰好一次。
+
+**真实验收**：加固生产、Chrome159 真实指针／触控与自有隔离 `direct` QA Agent／会话，代表 OpenCode Go Flash／Docker；桌面1440×900 **29/29**、手机390×844 **29/29** 共 **58/58**，浏览器错误空。两视口均真实输入第一问→忙碌时真实键入第二问并点击排队→独立本地草稿保留→真实撤回并验证待发原文在现有草稿前且两段未发→重新排队整段→第一轮真实完成后 Runner 自动开普通第二轮→两次真实可读回答→硬刷新草稿／历史／用量持久。桌面实际回答1284／53字符，三轮读屏指标与记录一致：两轮页脚 `.22+.04=.26 credits`；手机1394／49字符，第二轮页脚 `.05 credits`，会话累计 `.24 credits`。均零工具调用、无 recovery 严重失败或外层横溢；第二问和独立第三轮草稿未意外提前发送。入队与撤回不调用模型，提升后普通执行才收费；真实上下文规划与答复正确性仍未语义核验。
+
+**自动门槛与证据**：`tests/session-followup.test.ts` **9项通过**：严格文本归一与码点上限、预览／撤回合并、原生待发卡与全文／标签、忙碌按钮禁用原因、真实隔离 HTTP+SQLite 的忙碌入队、原子非法／隔离拒绝、幂等撤回、真实 Runner 提升后普通事件和聊天顺序、软删清理。最终 `pnpm verify` 退出0（`.research/qa/v469-final-verify.log`）：**502项自动／224 TS/TSX模块／224节点／0本地环／0层违规／Session63 模块／Vite1980**；资源 `index-DtDLnr0M.js` 1143.73kB（gzip340.56）、`index-CDcNaC6N.css` 343.39kB（gzip65.48），临时 axe 副本已移除。归档 **20 PNG＋2脱敏JSON**：[桌面实测](../evidence/v4.69.0-queued-followup-desktop-live.json)、[手机实测](../evidence/v4.69.0-queued-followup-mobile-live.json)。两视口所有已跑 axe 状态 `violations=[]`，但每态仍有 `color-contrast` incomplete，**不入通过也不宣称 WCAG**。临时自有QA会话已软删、临时QA Agent已归档；原始脚本不含其他用户数据或真实凭据。初次桌面 harness 对取消字段、公开 stop_reason 对象及路径规范化假设有误，仅纠正测试脚本，最终绿，不把失败尝试当已通过产品。无新功能缺陷遗留；真实问答语义未核验、软预算仍可超一格、共享内核 Docker 非 VM/HA。
+
+> **历史事实：2026-12-23（Asia/Shanghai）· YangCloud v4.68.0** · [文档中心](../README.md) · [ADR-0092](../decisions/0092-browser-local-large-reading.md) · [字号投影架构](../architecture/large-reading.md) · [界面参考](../reference/ui-large-reading.md) · [脱敏桌面 JSON](../evidence/v4.68.0-large-reading-desktop-live.json) · [脱敏手机 JSON](../evidence/v4.68.0-large-reading-mobile-live.json) · [证据图库](./evidence-gallery.md)。
 
 **交付与边界**：会话工具条增加纯浏览器本地「大字阅读」原生开关，仅放大已加载并已渲染的**助手回答**正文、标题、列表、表格、代码与折叠预览；提问气泡、导航、用量、输入与其余控件保持原样。默认标准，偏好键 `yangcloud.reading-size.v1`，畸形值或不可用存储回退标准，SSR 默认标准，刷新同浏览器保留。不改服务端正文、规范事件、复制／纯文本／选段引用／问答复制、折叠逻辑、预算或账本；不调模型、不写 API、无新路由／表／字段／依赖／镜像。属于阅读呈现辅助，不是整页放大、语义摘要或 WCAG 合规声明；仅在当前浏览器生效，无账号同步或按回答存偏好。
 

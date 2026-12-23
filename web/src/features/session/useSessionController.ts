@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { cloudApi, errorMessage } from '../../api';
 import { useApp } from '../../store';
-import type { ApiEvent, Session } from '../../types';
+import type { ApiEvent, QueuedFollowup, Session } from '../../types';
 import { EVENT_TYPES, dropTransientStreams, eventsToText, mergeEvents, textOf, type EventsPage, type StreamEntry } from './sessionModel';
 import { findTodoPlan } from './todoPlan';
 import { recordedSessionFiles } from './turnFiles';
@@ -20,6 +20,7 @@ import { ANSWER_QUOTE_MAX_CHARS, MAX_SESSION_DRAFT_CHARS, appendQuoteToDraft, ty
 import { useAnswerQuoteSelection } from './useAnswerQuoteSelection';
 import type { AgentResponseMode } from '../agent-editor/responseMode';
 import { sessionPinCopy } from './sessionPin';
+import { restoreCanceledFollowup } from './queuedFollowup';
 
 export type PendingImage = { localId: string; name: string; previewUrl: string; status: 'uploading' | 'ready' | 'error'; fileId?: string; mimeType?: string; width?: number; height?: number; sizeBytes?: number; error?: string; file?: File };
 
@@ -64,6 +65,10 @@ export function useSessionController(id: string, starterPrompt: string) {
   };
   const [sending, setSending] = useState(false);
   sendingRef.current = sending;
+  const [queueSubmitting, setQueueSubmitting] = useState(false);
+  const [queueCanceling, setQueueCanceling] = useState(false);
+  const queueBusyRef = useRef(false);
+  const draftTextRef = useRef(input);
   const [stopping, setStopping] = useState(false);
   const [modeSaving, setModeSaving] = useState(false);
   const [modeError, setModeError] = useState('');
@@ -81,7 +86,7 @@ export function useSessionController(id: string, starterPrompt: string) {
   const budgetSavingRef = useRef(false);
   const [actionError, setActionError] = useState('');
   // Editing the draft acknowledges the previous inline error instead of leaving a stale warning beside a changed value.
-  const setInput = (value: string) => { draft.setText(value); setActionError(''); };
+  const setInput = (value: string) => { draftTextRef.current = value; draft.setText(value); setActionError(''); };
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [archiving, setArchiving] = useState(false);
   const [pinning, setPinning] = useState(false);
@@ -142,7 +147,7 @@ export function useSessionController(id: string, starterPrompt: string) {
 
   useEffect(() => {
     let alive = true;
-    setLoading(true); setLoadError(''); setSession(null); setEvents([]); setStreams({}); setActionError(''); setPinError(''); setPinning(false); setStopping(false); setWebToolsError(''); setWebToolsSaving(false); webToolsSavingRef.current = false;
+    setLoading(true); setLoadError(''); setSession(null); setEvents([]); setStreams({}); setActionError(''); setPinError(''); setPinning(false); setStopping(false); setWebToolsError(''); setWebToolsSaving(false); webToolsSavingRef.current = false; queueBusyRef.current = false; setQueueSubmitting(false); setQueueCanceling(false);
     setReuseConflict(null); setReuseNotice(''); setQuoteTarget(null); quoteSelection.clear();
     setDetached(false); detachedRef.current = false; focusTranscriptRef.current = false; seenBeforeDetachRef.current.clear();
     (async () => {
@@ -210,6 +215,9 @@ export function useSessionController(id: string, starterPrompt: string) {
       }
       else setStreams(prev => dropTransientStreams(prev, type));
       setEvents(prev => prev.some(x => x.id === data.id) ? prev : [...prev, data as ApiEvent]);
+      // A queued row is promoted atomically into the canonical user.message. Hide the waiting
+      // card immediately when that real message arrives, not one polling interval later.
+      if (type === 'user.message') setSession(s => s && s.queued_followup ? { ...s, queued_followup: null } : s);
       if (type === 'session.status_running') setSession(s => s ? { ...s, status: 'running' } : s);
       if (type === 'session.status_rescheduled') setSession(s => s ? { ...s, status: 'rescheduling' } : s);
       if (type === 'session.status_terminated') setSession(s => s ? { ...s, status: 'terminated' } : s);
@@ -500,6 +508,47 @@ export function useSessionController(id: string, starterPrompt: string) {
     const result = await bookmarks.toggle(eventId);
     if (!result.ok) toast(result.message, 'error');
   };
+  // Explicit next-turn queue: only busy turns accept one text-only entry. The draft is
+  // cleared only after the server confirms it; failures leave every character editable.
+  const enqueueFollowup = async () => {
+    if (queueBusyRef.current || !session || !busy || cannotSend || sendingRef.current || uploadingImages || pendingImagesRef.current.length > 0 || session.queued_followup) return;
+    const text = draftTextRef.current.trim();
+    if (!text) return;
+    queueBusyRef.current = true; setQueueSubmitting(true); setActionError('');
+    try {
+      const res = await cloudApi<{ data: { queued: boolean; followup: QueuedFollowup | null }; session: Session }>('/sessions/' + id + '/followups', { method: 'POST', body: { text } });
+      setSession(res.session);
+      setInput(''); setReuseNotice(''); quoteSelection.clear(); setQuoteTarget(null);
+      if (!res.data.queued) {
+        // The running turn settled before this request landed, so the server delivered normally.
+        setSession(s => s ? { ...s, status: 'running' } : s);
+        toast('本轮刚刚结束，消息已直接发送，没有排队。');
+        void refreshQuiet();
+      }
+    } catch (e) { setActionError(errorMessage(e)); void refreshQuiet(); }
+    finally { queueBusyRef.current = false; setQueueSubmitting(false); }
+  };
+  const cancelQueuedFollowup = async () => {
+    if (queueBusyRef.current || !session?.queued_followup) return;
+    queueBusyRef.current = true; setQueueCanceling(true); setActionError('');
+    try {
+      const res = await cloudApi<{ data: { canceled: boolean; followup: QueuedFollowup | null }; session: Session }>('/sessions/' + id + '/followups', { method: 'DELETE' });
+      setSession(res.session);
+      if (res.data.canceled && res.data.followup) {
+        const restored = restoreCanceledFollowup(draftTextRef.current, res.data.followup.text);
+        setInput(restored.text);
+        setReuseNotice(restored.merged
+          ? '已撤回排队消息，原文字放在现有草稿前方并保留两者，尚未发送。'
+          : '已撤回排队消息，原文字已放回草稿，尚未发送。');
+        focusComposerSoon(true);
+      } else {
+        // Delivery may have won the race; never claim withdrawal or overwrite a newer draft.
+        toast('这条排队消息已开始发送，无法撤回。');
+        void refreshQuiet();
+      }
+    } catch (e) { setActionError(errorMessage(e)); void refreshQuiet(); }
+    finally { queueBusyRef.current = false; setQueueCanceling(false); }
+  };
   const stopTurn = async () => {
     if (stopping) return;
     setStopping(true); setActionError('');
@@ -671,6 +720,7 @@ export function useSessionController(id: string, starterPrompt: string) {
     session, events, streams, streamEntries, toolResults, todoPlan, recordedFiles, answerRecovery, continuationOffer, hasConversation, typing,
     loading, loadError, hasMore, loadingOlder, connection, modeSaving, modeError, changeResponseMode,
     webToolsSaving, webToolsError, toggleWebTools,
+    queueSubmitting, queueCanceling, enqueueFollowup, cancelQueuedFollowup,
     budgetOpen, setBudgetOpen, budgetSaving, budgetError, clearBudgetError, openBudget, saveBudget,
     modelSaving, modelPickerOpen, setModelPickerOpen, saveSessionModel,
     input, setInput, draftStatus: draft.status, draftRestored: draft.restored, pendingImages, uploadingImages, uploadImages, removeImage, retryImage, sending, stopping, actionError,

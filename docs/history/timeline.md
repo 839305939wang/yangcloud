@@ -1,12 +1,18 @@
 # 开发时间线与版本演进
 
-> 2026-12-23 · v4.68.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-23 · v4.69.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
 **一晚从 0 到 v2.2.0 不等于所有都一次写对。** 下表/叙述记录真实提交次序、每版目标、发现的问题与取舍；被修正的旧数字留在对应历史档案，不重写旧截图。下面的提交可由 `git log --oneline --decorate --stat` 核对；工作树提交是权威，文档中快照数值不代替 git。
 
-## v4.68.0 浏览器本地大字阅读：让长回答更好读，不改写内容（当前）
+## v4.69.0 回合进行中排队一条纯文字后续消息：显式、可撤回的下一轮（当前）
+
+- **使用取舍**：忙碌时普通发送仍接受既有拒绝语义，不静默把排队冒充发送或 steer。真实长任务进行中用户想补一句要求，只能另记草稿等结束再回来；本轮让忙碌输入显式「排队下一轮」，保留独立草稿、可见待发全文并能在尚未提升前撤回。单机每会话最多一条、纯文字，不做编辑、图片、多队列、定时或云草稿。
+- **实现边界**：独立 `session_followups` 保存严格规范化的原文元数据（每会话唯一、最大200000码点），入队／撤回不写规范事件、聊天、turn或费用。既有 Cloud API 新增 POST/DELETE `/api/v1/cloud/sessions/:id/followups`，Session 投影 `queued_followup`；已有队列409，若普通发送恰逢空闲则立即履行并回 `queued:false`。Runner 在持久化 idle 后重新检查并原子领取，追加普通 `user.message`、`answer_only=0` queued turn 与聊天行，既有 drain 自动执行；停止本轮不等于撤回。前端忙碌原生「排队下一轮」、浅绿全文卡、polite标题／Unicode计数／诚实说明、原生取消；撤回把原文放到现有本地草稿前并保全两者、聚焦且不自动发送。无新依赖或ENV，主模型、预算与工具契约未改。
+- **真实验收与回顾**：真实加固生产 Chrome159 两视口各 **29/29**（共58），自有隔离代表 Flash／Docker 的 `direct` 纯文字会话，真实输入排队、独立草稿、撤回恢复、重新排队整段、第一轮完成后 Runner 自动第二轮可读答复、硬刷新历史／用量／草稿持久；零工具调用，桌面累计记录 `.26 credits`、手机 `.24 credits`。归档 **20 PNG＋2脱敏JSON**；自动 **502项／224 TS/TSX模块／224节点／0本地环／0层违规／Session63／Vite1980**。两视口全部已跑 axe `violations=[]` 但 contrast incomplete 不当通过或 WCAG；初次桌面 harness 字段／路径假设纠正，无遗留产品缺陷。真实答复语义、单机非恰好一次和多节点边界不变。见 [ADR-0093](../decisions/0093-queued-followups.md)、[排队架构](../architecture/queued-followups.md)、[API 参考](../reference/api-queued-followups.md)、[验收报告](../verification/acceptance-report.md)。
+
+## v4.68.0 浏览器本地大字阅读：让长回答更好读，不改写内容（历史）
 
 - **使用取舍**：长结构化回答含多级标题、表格与代码，标准13.1px正文、11.4px代码与11.5px表格在窄屏和长时间阅读中吃力；整页缩放会同时挤压已有限的导航、提问与输入。本轮只放大助手回答的可读区域，让读者可逆选择。
 - **实现边界**：共享会话工具条原生 `aria-pressed`「大字阅读」、真实状态名称及说明；两档 `standard/large` 存当前浏览器 `yangcloud.reading-size.v1`，失败／非法回退标准、硬刷新保留；`data-reading-size` 写入聊天滚动容器，作用域 CSS 只放大助手 Markdown 正文、标题、列表、代码、表格与折叠预览，提问气泡与控件不变。无新路由、表、依赖、后端写入或模型调用。

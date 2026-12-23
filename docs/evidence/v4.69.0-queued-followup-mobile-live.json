@@ -1,0 +1,431 @@
+{
+  "schema": "yangcloud-live-acceptance/1",
+  "version": "4.69.0",
+  "feature": "explicit plain-text queued next-turn follow-up while busy",
+  "capturedAt": "2026-12-23T09:36:59.857Z",
+  "mode": "mobile",
+  "viewport": [
+    390,
+    844
+  ],
+  "testedAgainst": {
+    "origin": "http://127.0.0.1:4310",
+    "build": "own hardened production process",
+    "health": {
+      "name": "yangcloud",
+      "version": "4.69.0",
+      "remote_access": {
+        "registration": "closed",
+        "registration_enabled": false,
+        "secure_cookies": true,
+        "hsts": true,
+        "valid": true
+      }
+    }
+  },
+  "ownIsolatedFixture": {
+    "agent": {
+      "id": "agent_04a264bc064d719d7cdc6a3d",
+      "name": "QA v4.69.0｜排队下一轮助手",
+      "version": 1
+    },
+    "model": "opencode-go:deepseek-v4.1-flash",
+    "qcTag": "v469-live",
+    "responseMode": "direct",
+    "system": "Own temporary plain-dialogue Chinese writing assistant; archived after QA. No real-user fixture or private session used.",
+    "sessionId": "sess_6400a619fc0775c58ffe6e75",
+    "sessionTitle": "QA v4.69.0｜排队下一轮 mobile",
+    "sessionResponseMode": "direct",
+    "webToolsEnabled": false,
+    "queuedAfterCleanup": null
+  },
+  "realModel": {
+    "providerRequestedViaCatalog": "opencode-go:deepseek-v4.1-flash",
+    "representativeOnly": true,
+    "notes": "Real OpenCode Go provider calls in hardened Docker Runtime direct mode. Not a test of every model or provider."
+  },
+  "realBrowser": {
+    "engine": "Chrome 159 headless raw CDP",
+    "interaction": "real touch start/end at CSS pixels with mobile viewport/device metrics",
+    "typing": "Input.insertText",
+    "consoleRuntimeLogHttpErrors": {
+      "console": [],
+      "runtime": [],
+      "log": [],
+      "http": []
+    },
+    "requestsObserved": [
+      {
+        "method": "POST",
+        "path": "/api/v1/cloud/sessions/<own-session>/events",
+        "post": {
+          "events": [
+            {
+              "type": "user.message",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "请写一篇约1200字的中文说明文，题目为《为什么团队要演练恢复流程》。要有清晰的开头、分点论述和简短结尾，语言自然具体，面向普通读者；用规范Markdown，不要只列提纲，不要调用任何工具。"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/cloud/sessions/<own-session>/followups",
+        "post": {
+          "text": "第二轮排队消息：请用一句话回应，说明收到前一篇关于恢复演练的说明，并提醒先把事实和计划分开。"
+        }
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/v1/cloud/sessions/<own-session>/followups"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/cloud/sessions/<own-session>/followups",
+        "post": {
+          "text": "第二轮排队消息：请用一句话回应，说明收到前一篇关于恢复演练的说明，并提醒先把事实和计划分开。\n\n本地后续草稿：这段还没写完，不应被排队或发送。"
+        }
+      }
+    ]
+  },
+  "acceptedChecks": {
+    "passed": 29,
+    "total": 29,
+    "failed": 0,
+    "names": [
+      {
+        "name": "hardened production health reports v4.69.0 closed registration, secure cookies and HSTS",
+        "ok": true
+      },
+      {
+        "name": "fresh own QA session starts idle in direct mode with no queued follow-up",
+        "ok": true
+      },
+      {
+        "name": "idle composer is the ordinary send UI with no queue bar or queue-next button",
+        "ok": true
+      },
+      {
+        "name": "axe idle-before-send has zero rule violations; incomplete contrast is retained, not passed",
+        "ok": true
+      },
+      {
+        "name": "real keyboard input filled the first-turn prompt exactly",
+        "ok": true
+      },
+      {
+        "name": "real send starts a real model turn and shows the busy composer promptly",
+        "ok": true
+      },
+      {
+        "name": "while busy, the real textarea accepts a separate plain-text next-turn draft",
+        "ok": true
+      },
+      {
+        "name": "busy composer offers a real enabled 排队下一轮 action alongside stop, distinct from ordinary send",
+        "ok": true
+      },
+      {
+        "name": "real click or touch persists the exact normalized queue text while the first turn is still running",
+        "ok": true
+      },
+      {
+        "name": "queued card becomes visible with honest title, exact full text, count and auto-send explanation",
+        "ok": true
+      },
+      {
+        "name": "queued card and its real cancel button fit the viewport without outer overflow and meet input size",
+        "ok": true
+      },
+      {
+        "name": "while waiting, only the first user.message is canonical/history; the pending follow-up is metadata, with no tools or error yet",
+        "ok": true
+      },
+      {
+        "name": "axe queued-card has zero rule violations; incomplete contrast is retained, not passed",
+        "ok": true
+      },
+      {
+        "name": "while queued, a further local draft can be typed and remains unsent; the queue-next action stays disabled",
+        "ok": true
+      },
+      {
+        "name": "real withdraw removes the server queue record and the visible queued card before dispatch",
+        "ok": true
+      },
+      {
+        "name": "withdraw restores the queued text ahead of the existing local draft, merges both without sending, explains honestly and refocuses the composer",
+        "ok": true
+      },
+      {
+        "name": "withdrawing adds no canonical user message, turn prompt or tool event",
+        "ok": true
+      },
+      {
+        "name": "the restored combined text can be queued again explicitly while the first turn still runs",
+        "ok": true
+      },
+      {
+        "name": "queueing clears the composer, and a brand-new unrelated draft is kept locally while the next-turn message waits",
+        "ok": true
+      },
+      {
+        "name": "axe requeued-with-local-draft has zero rule violations; incomplete contrast is retained, not passed",
+        "ok": true
+      },
+      {
+        "name": "after the first turn settles, the server automatically promotes the queued plain text into the second ordinary user.message exactly once",
+        "ok": true
+      },
+      {
+        "name": "both turns produced real readable assistant answers with recorded model calls, no tools, no recovery card, and the queued follow-up did not change direct mode",
+        "ok": true
+      },
+      {
+        "name": "the promotion poll actually observed the second canonical user message and two distinct answers",
+        "ok": true
+      },
+      {
+        "name": "SSE/UI clears the queued card when that second turn is dispatched and shows both real exchanges",
+        "ok": true
+      },
+      {
+        "name": "local draft not included in the queued message is still in the composer after automatic follow-up completes, with the ordinary idle send controls",
+        "ok": true
+      },
+      {
+        "name": "axe auto-second-turn-idle has zero rule violations; incomplete contrast is retained, not passed",
+        "ok": true
+      },
+      {
+        "name": "hard reload keeps exactly two canonical exchanges and the same usage, with no pending follow-up or accidental resend",
+        "ok": true
+      },
+      {
+        "name": "browser network proves exactly two explicit enqueue POSTs, one withdraw DELETE, and only the first ordinary send POSTed a canonical event",
+        "ok": true
+      },
+      {
+        "name": "browser console, runtime exceptions, browser log errors and HTTP error responses are all empty",
+        "ok": true
+      }
+    ]
+  },
+  "observed": {
+    "idle": {
+      "placeholder": "告诉智能体要做什么，Enter 发送，Shift + Enter 换行；也可以只发图片…",
+      "bar": false,
+      "queueAction": null,
+      "userMessages": 0
+    },
+    "busyBeforeQueue": {
+      "queueButton": {
+        "x": 155.53125,
+        "y": 400.46875,
+        "w": 103.703125,
+        "h": 44,
+        "text": "排队下一轮",
+        "disabled": false
+      },
+      "stopButton": {
+        "x": 264.234375,
+        "y": 400.46875,
+        "w": 89.765625,
+        "h": 44,
+        "text": "停止本轮",
+        "disabled": false
+      },
+      "draft": "第二轮排队消息：请用一句话回应，说明收到前一篇关于恢复演练的说明，并提醒先把事实和计划分开。",
+      "queueDisabled": false,
+      "bar": false,
+      "placeholder": "智能体正在工作… 写下一条文字，点「排队下一轮」在本轮结束后自动发送"
+    },
+    "pending": {
+      "ui": {
+        "barRole": "region",
+        "barLabel": "下一轮排队消息",
+        "title": "下一轮已排队\n46 个字符",
+        "fullText": "第二轮排队消息：请用一句话回应，说明收到前一篇关于恢复演练的说明，并提醒先把事实和计划分开。",
+        "fullTabIndex": "0",
+        "fullLabel": "排队消息全文",
+        "fontSize": "13px",
+        "lineHeight": "22.36px",
+        "note": "当前回合结束后自动作为新消息发送，只排入文字。停止本轮不会撤回这条排队消息；可在发送前点“撤回”。",
+        "cancelText": "撤回",
+        "cancelLabel": "撤回排队消息：第二轮排队消息：请用一句话回应，说明收到前一篇关于恢复演练的说明，并提醒先把事实和计划分开。",
+        "cancelBox": {
+          "x": 282.1,
+          "y": 129.8,
+          "w": 70.9,
+          "h": 44
+        },
+        "queueActionDisabled": true,
+        "queueActionTitle": "已有一条排队消息；请先撤回或等它自动发送。",
+        "placeholder": "下一条已排队；可先写下后续草稿，或撤回排队消息后修改它",
+        "background": "rgb(243, 248, 240)",
+        "border": "rgb(181, 204, 184)",
+        "barBox": {
+          "x": 25,
+          "y": 118.8,
+          "w": 340,
+          "h": 201
+        },
+        "outerOverflow": false
+      },
+      "canonical": {
+        "eventTypes": [
+          "user.message",
+          "session.status_running",
+          "span.model_request_start"
+        ],
+        "userMessages": [
+          "请写一篇约1200字的中文说明文，题目为《为什么团队要演练恢复流程》。要有清晰的开头、分点论述和简短结尾，语言自然具体，面向普通读者；用规范Markdown，不要只列提纲，不要调用任何工具。"
+        ],
+        "answerChars": [],
+        "toolUses": 0
+      },
+      "localDraft": {
+        "input": "本地后续草稿：这段还没写完，不应被排队或发送。",
+        "queueTextStillPending": "第二轮排队消息：请用一句话回应，说明收到前一篇关于恢复演练的说明，并提醒先把事实和计划分开。",
+        "queueActionDisabled": true
+      }
+    },
+    "withdraw": {
+      "notice": "已撤回排队消息，原文字放在现有草稿前方并保留两者，尚未发送。",
+      "restoredInput": "第二轮排队消息：请用一句话回应，说明收到前一篇关于恢复演练的说明，并提醒先把事实和计划分开。\n\n本地后续草稿：这段还没写完，不应被排队或发送。",
+      "barRemoved": true,
+      "queueActionStillAvailable": "排队下一轮",
+      "queueActionDisabled": false,
+      "focusReturned": true,
+      "canonicalStillOneUserTurn": true
+    },
+    "requeued": {
+      "queuedText": "第二轮排队消息：请用一句话回应，说明收到前一篇关于恢复演练的说明，并提醒先把事实和计划分开。\n\n本地后续草稿：这段还没写完，不应被排队或发送。",
+      "localDraft": "第三轮待写草稿：自动发送第二轮后，这段本地文字仍应留在输入框里。",
+      "queueActionDisabled": true,
+      "title": "下一轮已排队\n71 个字符"
+    },
+    "automaticPromotion": {
+      "pollStatuses": [
+        "running",
+        "canonical-user:1",
+        "running",
+        "canonical-answer:1",
+        "running",
+        "canonical-user:2",
+        "running",
+        "canonical-answer:2",
+        "idle"
+      ],
+      "sessionStatus": "idle",
+      "sessionStopReason": {
+        "type": "end_turn"
+      },
+      "canonicalEventTypes": [
+        "user.message",
+        "session.status_running",
+        "span.model_request_start",
+        "agent.thinking",
+        "agent.message",
+        "span.model_request_end",
+        "session.usage",
+        "session.status_idle",
+        "user.message",
+        "session.status_running",
+        "span.model_request_start",
+        "agent.thinking",
+        "agent.message",
+        "span.model_request_end",
+        "session.usage",
+        "session.status_idle"
+      ],
+      "canonicalUserMessages": [
+        95,
+        71
+      ],
+      "canonicalAnswerChars": [
+        1417,
+        49
+      ],
+      "toolUses": 0,
+      "sessionUsage": {
+        "model_credits": 0.24,
+        "sandbox_runtime_credits": 0,
+        "tool_credits": {},
+        "total_credits": 0.24
+      },
+      "responseMode": "direct",
+      "model": "opencode-go:deepseek-v4.1-flash",
+      "webToolsEnabled": false,
+      "queuedFollowup": null,
+      "ui": {
+        "barAfterPromotion": false,
+        "userBubbleCount": 2,
+        "answerBubbleCount": 2,
+        "localDraftAfterPromotion": "第三轮待写草稿：自动发送第二轮后，这段本地文字仍应留在输入框里。",
+        "ordinaryIdlePlaceholder": "告诉智能体要做什么，Enter 发送，Shift + Enter 换行；也可以只发图片…",
+        "outerOverflow": false
+      },
+      "firstAnswerExcerpt": "为什么团队要演练恢复流程\n\n系统正常运行时，恢复流程往往像放在角落里的灭火器：知道它在那里，却很少有人认真看说明书。可一旦发生数据库误删、机房断电、网络中断、供应商服务故障，团队必须在压力下迅速判断、分工、操作和沟通。演练，就是把这套“出事以后怎么办”的流程提前拿出来，在可控环境里真正走一遍。它不是走形式，也不是制造紧张，而是用较小的成本，换取真实故障中的确定性和从容。\n\n备份不等于恢复，演练才能验证“能不能用”\n\n很多团队会说，数据已",
+      "secondAnswer": "已收到前一篇关于恢复演练的说明；后续推进时，请先把已确认的事实和待执行的计划分开，再据此安排动作。"
+    },
+    "reload": {
+      "draftRestored": "第三轮待写草稿：自动发送第二轮后，这段本地文字仍应留在输入框里。",
+      "twoUserMessages": true,
+      "twoReadableAnswers": true,
+      "queuedBar": false,
+      "eventsAndUsageUnchanged": true
+    }
+  },
+  "axe": {
+    "tool": "axe-core injected after real state; policy: incomplete color-contrast is NEVER passed or treated as WCAG certification",
+    "scans": [
+      {
+        "state": "idle-before-send",
+        "violations": [],
+        "passes": 39,
+        "incomplete": 2
+      },
+      {
+        "state": "queued-card",
+        "violations": [],
+        "passes": 40,
+        "incomplete": 9
+      },
+      {
+        "state": "requeued-with-local-draft",
+        "violations": [],
+        "passes": 40,
+        "incomplete": 10
+      },
+      {
+        "state": "auto-second-turn-idle",
+        "violations": [],
+        "passes": 40,
+        "incomplete": 12
+      }
+    ],
+    "caveat": "Every scanned state has zero rule violations; all scans still report incomplete checks (including color-contrast), so this is not a claim of full accessibility conformance."
+  },
+  "harnessDisclosure": [
+    "Desktop QA was iterated against the same own isolated build; initial desktop attempts failed assertions in the test harness only (wrong UI field for stop/cancel, public stop_reason object shape, and comparing raw vs sanitized network paths). Those assertions were corrected; no product code changed after this QA began. Final desktop and mobile reports both passed 29/29.",
+    "Intermediate assistant prose is semantically unverified and is not a factual guarantee; pass criteria cover actual queued state, canonical history, readable answers, recorded usage and UI behavior."
+  ],
+  "cleanup": {
+    "ownSessionDeleteStatus": 200,
+    "sessionId": "sess_6400a619fc0775c58ffe6e75",
+    "deleted": true,
+    "subsequentGetStatus": 404,
+    "ownTemporaryAgentArchived": true
+  },
+  "limits": [
+    "Single local hardened YangCloud production instance; not HA or multi-node.",
+    "One pending plain-text follow-up per session; no image, structured event, editing, schedule or multi-queue support.",
+    "Soft budget can overshoot in-flight by one call; recorded sub-cent credits may floor to zero; this QA reports truthful total recorded credits only.",
+    "Model answers are semantically unverified; no benchmark, factual certification or all-model compatibility claim."
+  ]
+}

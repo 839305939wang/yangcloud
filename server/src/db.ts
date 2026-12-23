@@ -95,6 +95,11 @@ export function initDb(): void {
     );
     CREATE UNIQUE INDEX IF NOT EXISTS idx_one_active_turn ON turns(session_id) WHERE status IN ('queued','running');
     CREATE INDEX IF NOT EXISTS idx_turns_status ON turns(status, created_at);
+    -- v4.69: optional single plain-text message waiting for the current running turn to settle.
+    -- Promoted into ordinary user.message + queued turn rows by the runner; never a second active turn.
+    CREATE TABLE IF NOT EXISTS session_followups (
+      id TEXT PRIMARY KEY, session_id TEXT NOT NULL UNIQUE, text TEXT NOT NULL, created_at TEXT NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS events (
       seq INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT UNIQUE NOT NULL, workspace_id TEXT, session_id TEXT NOT NULL,
       turn_id TEXT, type TEXT NOT NULL, payload TEXT NOT NULL, created_at TEXT NOT NULL

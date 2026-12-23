@@ -1,8 +1,10 @@
 # 事件与流式参考
 
-> 事件模型基线 v4.8.0；当前增量 **v4.68.0** · 2026-12-23 · 本页说明 Session 的事件写入（`POST …/events`）、历史读取（`GET …/events`）、SSE 订阅（`GET …/events/stream`）、Runner/Runtime 实际写入的事件类型与错误形态。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [Sessions 参考](./api-sessions.md) · [错误参考](./api-errors.md) · [运行边界](./api-boundaries.md) · [会话可靠性指南](../guide/session-reliability.md)。
+> 事件模型基线 v4.8.0；当前增量 **v4.69.0** · 2026-12-23 · 本页说明 Session 的事件写入（`POST …/events`）、历史读取（`GET …/events`）、SSE 订阅（`GET …/events/stream`）、Runner/Runtime 实际写入的事件类型与错误形态。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [Sessions 参考](./api-sessions.md) · [错误参考](./api-errors.md) · [运行边界](./api-boundaries.md) · [会话可靠性指南](../guide/session-reliability.md)。
 
-**v4.68.0 浏览器本地大字阅读不增加事件、帧或流式字段（当前）**：`POST …/events` 的输入、`agent.message` 等规范事件载荷、`GET …/events` 分页、SSE 增量／重连／重试恢复与 Webhook 订阅全部沿用既有契约。字号偏好仅保存在当前浏览器，不写事件或服务端；展示层只改变已加载助手回答的呈现，折叠／展开、复制／引用仍取未改写的规范文本，不需要重跑模型或重新拉取历史。见[界面参考](./ui-large-reading.md)与[架构](../architecture/large-reading.md)。
+**v4.69.0 回合进行中排队下一轮不增加事件类型、帧或输入字段（当前）**：排队使用独立子资源 `POST/DELETE /api/v1/cloud/sessions/:id/followups`；入队、冲突或撤回不追加规范 user.message、不建 turn/chat 行、不发事件或 Webhook。公开 Session 改读 `queued_followup` 元数据投影。实际空闲且开启新回合时，Runner 在条件事务中移除待发并把原文提升为普通 `user.message`（带 `processed_at`）、普通 queued turn 与聊天行，既有 SSE 与历史分页随后照常输出 `session.status_running`、模型／工具事件、usage 与 `session.status_idle`；自动续轮不是新帧或新回复模式。停止本轮不撤回，待发仍在提升后取消语义结束。外部模型答复和预算／失败语义不变，详见[排队后续 API](./api-queued-followups.md)。
+
+**v4.68.0 浏览器本地大字阅读不增加事件、帧或流式字段（历史）**：`POST …/events` 的输入、`agent.message` 等规范事件载荷、`GET …/events` 分页、SSE 增量／重连／重试恢复与 Webhook 订阅全部沿用既有契约。字号偏好仅保存在当前浏览器，不写事件或服务端；展示层只改变已加载助手回答的呈现，折叠／展开、复制／引用仍取未改写的规范文本，不需要重跑模型或重新拉取历史。见[界面参考](./ui-large-reading.md)与[架构](../architecture/large-reading.md)。
 
 **v4.67.0 会话开启联网工具后沿用既有事件与 SSE（历史；无新增事件、帧或输入字段）**：`POST …/events`、历史、SSE 和 Webhook 事件契约均不增加；开启开关属于 Session 资源，由 `POST /api/v1/cloud/sessions/:id` 写入。下一个普通回合若真实调用已允许的 `WebSearch`／`WebFetch`，仍写既有 `agent.tool_use`、配对 `agent.tool_result`、回答与计费 span；成功／失败按原工具回包呈现，`direct`／`recap`／收尾不下发工具。客户端不得由开关推断必然搜索或已联网；见[会话联网工具参考](./api-session-web-tools.md)。
 

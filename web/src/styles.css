@@ -4105,3 +4105,25 @@ body.modal-open { overflow: hidden; }
 .chat-scroll[data-reading-size="large"] .chat-msg-agent .markdown-body th,
 .chat-scroll[data-reading-size="large"] .chat-msg-agent .markdown-body td { padding: 7px 9px; }
 .chat-scroll[data-reading-size="large"] .chat-msg-agent .answer-fold-preview p { font-size: 14px; line-height: 1.84; }
+
+/* v4.69.0 · Explicit text-only next-turn queue while a turn is running */
+.composer-queue { margin-bottom: 8px; padding: 10px 12px; border: 1px solid #b5ccb8; border-radius: 12px; background: #f3f8f0; }
+.composer-queue-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px 10px; }
+.composer-queue-title { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; margin: 0; color: #1d4a35; font-size: 12.5px; font-weight: 700; line-height: 1.45; }
+.composer-queue-title svg { flex: none; color: #2d6c4e; }
+.composer-queue-count { margin-left: 2px; color: #3d5b48; font-size: 10.5px; font-weight: 560; font-variant-numeric: tabular-nums; }
+.composer-queue .composer-queue-cancel { flex: none; border-color: #a7c2b0; background: #fff; color: #1e4e38; }
+.composer-queue .composer-queue-cancel:hover:not(:disabled) { border-color: #729e83; background: #edf6ee; color: #173f2d; }
+.composer-queue-text { margin: 7px 0 0; padding: 8px 10px; max-height: 110px; overflow-y: auto; border-left: 3px solid #78a18a; border-radius: 0 8px 8px 0; background: #fff; color: #182920; font-size: 12.5px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.composer-queue-text:focus-visible { outline: 2px solid #2d6c4e; outline-offset: 2px; }
+.composer-queue-note { margin: 7px 0 0; color: #365241; font-size: 11px; line-height: 1.6; }
+@media (max-width: 600px) {
+  .composer-queue { padding: 10px 11px; }
+  .composer-queue-title { font-size: 13px; }
+  .composer-queue-count { font-size: 11px; }
+  .composer-queue .composer-queue-cancel { min-height: 44px; padding: 0 13px; font-size: 12px; }
+  .composer-queue-text { font-size: 13px; line-height: 1.72; max-height: 118px; }
+  .composer-queue-note { font-size: 11.5px; line-height: 1.65; }
+}
+@media (max-width: 360px) { .composer-area .composer-actions { flex-wrap: wrap; justify-content: flex-end; } }
+@media (prefers-reduced-motion: reduce) { .composer-queue .composer-queue-cancel { transition: none; } }

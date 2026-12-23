@@ -1,6 +1,6 @@
 import express from 'express';
 import { all, get, run } from '../../db.ts';
-import { now } from '../../util.ts';
+import { now, rid } from '../../util.ts';
 import { appendEvent, getEvent, subscribeEvents, subscribeFrames, latestEventSeq, eventsForCursor, publicEventFromRow } from '../../events.ts';
 import { sessionPublic } from '../../serialize.ts';
 import { activeTurn, requestCancel } from '../../runner.ts';
@@ -15,6 +15,7 @@ import { sessionModelKey, usableChatModel } from '../../session-model.ts';
 import { normalizeSessionPinned } from '../../session-pin.ts';
 import { normalizeSessionWebTools } from '../../session-web-tools.ts';
 import { normalizeAnswerOnly } from '../../answer-only.ts';
+import { normalizeFollowupText, queuedFollowupRow, publicQueuedFollowup } from '../../session-followups.ts';
 
 export function registerSessionRoutes(router: express.Router): void {
 // ---- Sessions ----
@@ -39,6 +40,31 @@ router.post('/sessions', (req, res) => {
   res.json(sessionPublic(s));
 });
 router.get('/sessions/:id', (req, res) => { res.json(sessionPublic(findSession(req.params.id))); });
+// v4.69: explicit next-turn queue. Sending while busy never deposits a canonical message;
+// only the runner promotes the saved text after the current turn has durably settled.
+router.post('/sessions/:id/followups', (req, res) => {
+  const s = sessionForWrite(req.params.id); const b = B(req);
+  const parsed = normalizeFollowupText(b.text);
+  if (!parsed.ok) throw err(400, parsed.message, 'invalid_request_error', parsed.code);
+  if (hasActiveTerminal(s.id)) throw err(409, '控制台终端正在连接这个沙箱。请先关闭终端并等待工作区同步，再排队消息。', 'conflict_error', 'terminal_active');
+  const active = activeTurn(s.id);
+  if (!active) {
+    if (s.status !== 'idle') throw err(409, '当前会话状态暂时不能排队消息。请稍后重试。', 'conflict_error', 'session_not_ready');
+    // The race landed after the prior turn settled: deliver normally now, never hold it.
+    submitUserEvent(s.id, [{ type: 'text', text: parsed.text }]);
+    return res.json({ data: { queued: false, followup: null }, session: sessionPublic(findSession(s.id)) });
+  }
+  if (queuedFollowupRow(s.id)) throw err(409, '已有一条排队消息；请先撤回，再保存新的排队消息。', 'conflict_error', 'followup_full');
+  const id = rid('fup'); const ts = now();
+  run('INSERT INTO session_followups (id, session_id, text, created_at) VALUES (?, ?, ?, ?)', id, s.id, parsed.text, ts);
+  res.json({ data: { queued: true, followup: publicQueuedFollowup(queuedFollowupRow(s.id)) }, session: sessionPublic(findSession(s.id)) });
+});
+router.delete('/sessions/:id/followups', (req, res) => {
+  const s = sessionForWrite(req.params.id);
+  const removed = queuedFollowupRow(s.id);
+  if (removed) run('DELETE FROM session_followups WHERE id = ? AND session_id = ?', removed.id, s.id);
+  res.json({ data: { canceled: !!removed, followup: publicQueuedFollowup(removed) }, session: sessionPublic(findSession(s.id)) });
+});
 router.post('/sessions/:id/cancel', (req, res) => {
   const s = sessionForWrite(req.params.id);
   const active = !!activeTurn(s.id);
@@ -97,6 +123,7 @@ router.delete('/sessions/:id', (req, res) => {
   if (s.status !== 'idle' || activeTurn(s.id)) throw err(409, '只有空闲的 Session 可以删除。');
   if (hasActiveTerminal(s.id)) throw err(409, '请先关闭控制台终端并等待工作区同步，再删除 Session。', 'conflict_error', 'terminal_active');
   run('UPDATE sessions SET deleted_at = ?, status = ?, updated_at = ? WHERE id = ?', now(), 'terminated', now(), s.id);
+  run('DELETE FROM session_followups WHERE session_id = ?', s.id);
   appendEvent(s.id, 'session.deleted', {});
   emitWebhookEvent(currentWorkspaceId(), 'session.deleted', s.id);
   // Release the stopped container promptly; cleanupOrphanSandboxes removes it after the

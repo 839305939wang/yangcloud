@@ -1,13 +1,34 @@
 # 证据图库
 
-> 2026-12-23 · v4.68.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-23 · v4.69.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.68 → v4.67 → v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **746 件原始证据 = 574 PNG + 52 JPEG + 119 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.69 → v4.68 → v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **746 件原始证据 = 574 PNG + 52 JPEG + 119 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
 
-## v4.68.0 浏览器本地大字阅读：只放大助手回答，不改原文与控件（当前）
+## v4.69.0 回合进行中排队一条纯文字后续消息：可撤回的下一轮（当前）
+
+**范围与结果**：真实加固生产、Chrome159 与自有隔离代表 OpenCode Go Flash／Docker 的 `direct` 纯文字 QA Agent／会话，桌面1440×900真实鼠标 **29/29**、手机390×844真实触控 **29/29**，共 **58/58**。正常提交第一问后，在真实忙碌状态输入下一轮文字并显式点／触控排队；原生浅绿卡展示标题、Unicode字符数、完整原文和诚实说明，是可聚焦区域；键入独立本地草稿不影响待发项。随后真实撤回，原文回到输入框并排在本地草稿前且两者均未发送；重新排队当前整段文字、保留新的独立本地草稿；等待真实模型正常第一轮答复结束后，Runner 自动提升为普通新用户消息与新 turn，真实答复第二轮。硬刷新后两轮历史、用量页脚与未发送本地草稿仍在。
+
+- **费用与真实性**：两视口均零工具调用；桌面第一轮实际答复1284字符、第二轮53字符，页脚记录两轮 `.22+.04=.26 credits`；手机答复1394／49字符，会话累计 `.24 credits`，屏幕可见第二轮 `.05 credits`。金额是已记录模型用量，不是对草稿预估；初始入队与撤回未调用模型。完整脱敏规范数据见[桌面 JSON](../evidence/v4.69.0-queued-followup-desktop-live.json)与[手机 JSON](../evidence/v4.69.0-queued-followup-mobile-live.json)。
+- **可访问性与边界**：所有已跑 axe 扫描 `violations=[]`，但仍有 `color-contrast` incomplete，**不当通过或 WCAG**。桌面按钮约31px、手机44px；手机排队卡自然换行无外层溢出。真实消息仍由代表模型生成，语义未经核验；不展示私有会话或凭据，仅自有临时QA夹具，结束已清理会话并归档临时Agent。初次桌面脚本字段／路径假设纠正后两视口全绿，不是产品缺陷。
+- **说明**：每格为最终真实截图；桌面与手机是独立会话，不要求回答文字相同。下方 PNG 一一对应归档原件。
+
+| 真实操作状态 | 桌面1440×900 | 手机390×844 |
+|---|---|---|
+| 1. idle-composer | ![桌面01-idle-composer](../evidence/v4.69.0-queued-followup-desktop-01-idle-composer.png) | ![手机01-idle-composer](../evidence/v4.69.0-queued-followup-mobile-01-idle-composer.png) |
+| 2. first-draft | ![桌面02-first-draft](../evidence/v4.69.0-queued-followup-desktop-02-first-draft.png) | ![手机02-first-draft](../evidence/v4.69.0-queued-followup-mobile-02-first-draft.png) |
+| 3. first-turn-running | ![桌面03-first-turn-running](../evidence/v4.69.0-queued-followup-desktop-03-first-turn-running.png) | ![手机03-first-turn-running](../evidence/v4.69.0-queued-followup-mobile-03-first-turn-running.png) |
+| 4. busy-typed-ready-to-queue | ![桌面04-busy-typed-ready-to-queue](../evidence/v4.69.0-queued-followup-desktop-04-busy-typed-ready-to-queue.png) | ![手机04-busy-typed-ready-to-queue](../evidence/v4.69.0-queued-followup-mobile-04-busy-typed-ready-to-queue.png) |
+| 5. queued-card-visible | ![桌面05-queued-card-visible](../evidence/v4.69.0-queued-followup-desktop-05-queued-card-visible.png) | ![手机05-queued-card-visible](../evidence/v4.69.0-queued-followup-mobile-05-queued-card-visible.png) |
+| 6. queued-with-existing-local-draft | ![桌面06-queued-with-existing-local-draft](../evidence/v4.69.0-queued-followup-desktop-06-queued-with-existing-local-draft.png) | ![手机06-queued-with-existing-local-draft](../evidence/v4.69.0-queued-followup-mobile-06-queued-with-existing-local-draft.png) |
+| 7. withdrawn-restored-with-existing-draft | ![桌面07-withdrawn-restored-with-existing-draft](../evidence/v4.69.0-queued-followup-desktop-07-withdrawn-restored-with-existing-draft.png) | ![手机07-withdrawn-restored-with-existing-draft](../evidence/v4.69.0-queued-followup-mobile-07-withdrawn-restored-with-existing-draft.png) |
+| 8. requeued-and-next-local-draft | ![桌面08-requeued-and-next-local-draft](../evidence/v4.69.0-queued-followup-desktop-08-requeued-and-next-local-draft.png) | ![手机08-requeued-and-next-local-draft](../evidence/v4.69.0-queued-followup-mobile-08-requeued-and-next-local-draft.png) |
+| 9. auto-second-turn-done-draft-preserved | ![桌面09-auto-second-turn-done-draft-preserved](../evidence/v4.69.0-queued-followup-desktop-09-auto-second-turn-done-draft-preserved.png) | ![手机09-auto-second-turn-done-draft-preserved](../evidence/v4.69.0-queued-followup-mobile-09-auto-second-turn-done-draft-preserved.png) |
+| 10. reloaded-draft-and-history-persist | ![桌面10-reloaded-draft-and-history-persist](../evidence/v4.69.0-queued-followup-desktop-10-reloaded-draft-and-history-persist.png) | ![手机10-reloaded-draft-and-history-persist](../evidence/v4.69.0-queued-followup-mobile-10-reloaded-draft-and-history-persist.png) |
+
+## v4.68.0 浏览器本地大字阅读：只放大助手回答，不改原文与控件（历史）
 
 **范围与结果**：真实加固生产与自有隔离 OpenCode Go Flash／Docker 直接回答一次（无工具）。Chrome159 桌面1440×900 **26/26**、手机390×844触控 **26/26**，共 **52/52**。两视口均为自有独立会话：标准显示富回答→真实点按大字开关→读取计算字号／行高与滚动容器→硬刷新保留大字→恢复标准→再刷新保留标准。正文实测13.1→15.5px、行高23.187→28.83px，标题24／20.5／17.5px、代码与表格13px；用户气泡恒13.2px，外层无横向溢出，按钮桌面32px、手机44px。两次真实调用费用分别 `.14`／`.17 credits`；无业务 API 写入、无产品缺陷，验收脚本失败仅在忽略目录修正。所有已跑 axe 状态 `violations=[]`，但 `color-contrast` incomplete 仍保留（桌面3／4／1节点，手机2／2／3节点），**绝不当通过或 WCAG**。临时自有会话已删除、临时 Agent 已归档。
 

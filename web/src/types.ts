@@ -49,6 +49,7 @@ export type SessionUsage = { model_credits: number; sandbox_runtime_credits: num
 export type SessionSearchSnippet = { event_id: string; role: 'user' | 'assistant'; created_at: string; excerpt: string; highlight_start: number; highlight_end: number };
 export type SessionSearchMatches = { total: number; items: SessionSearchSnippet[] };
 export type SandboxLifecycle = { state: 'running' | 'recycled' | 'not_started' | 'archived' | 'deleted' | string; idle_since: string | null; idle_deadline: string | null; idle_ttl_ms: number; recycled_at: string | null; recycle_count: number };
+export type QueuedFollowup = { id: string; text: string; characters: number; created_at: string };
 export type Session = {
   id: string; type: string; title: string; status: 'idle' | 'running' | 'rescheduling' | 'terminated' | string;
   agent: any; environment_id: string | null; memory_store_id?: string | null; metadata?: any; resources?: any[];
@@ -61,6 +62,8 @@ export type Session = {
   archived_at: string | null; pinned_at?: string | null; created_at: string; updated_at: string; last_message_at?: string | null;
   /** This session adds WebSearch/WebFetch to future turns without editing its frozen Agent tools. */
   web_tools_enabled?: boolean;
+  /** Waiting plain-text next message while a turn is busy; promoted only after that turn settles. */
+  queued_followup?: QueuedFollowup | null;
   sandbox?: SandboxLifecycle;
   input_tokens?: number; output_tokens?: number;
   matches?: SessionSearchMatches;

@@ -1,6 +1,8 @@
 # 架构决策记录（ADR）
 
-**0092 为 v4.68.0 当前**：纯浏览器本地可选大字阅读，只放大助手回答的正文、标题、代码、表格与折叠预览，提问气泡、导航、输入与用量不变；原生 `aria-pressed` 按钮带诚实状态名，存储键 `yangcloud.reading-size.v1`，失败回退标准、刷新保留；无后端、API、表、依赖或模型调用。真实 Chrome159 两视口自有隔离 Flash **52/52**（各26），自动 **493 项／221 TS/TSX 模块／221 节点／0 环／0 层违规／Vite1978**；归档10 PNG＋2脱敏 JSON，axe violations空但 contrast incomplete 不当通过或 WCAG。
+**0093 为 v4.69.0 当前**：忙碌会话可显式排队一条纯文字后续消息，独立 `session_followups` 元数据不写规范历史或触发模型；API 入队／幂等撤回，竞态立即空闲则直接普通提交。回合最终持久空闲后由 Runner 原子提升为普通 `user.message`、queued turn 与聊天行，再走既有调度，沿用模型／答复方式／预算与费用；停止本轮不撤回。浏览器可见完整原文／计数、独立本地草稿、撤回合并保稿与冲突回读。真实 Chrome159 两视口各 **29/29**（共58），自动 **502项／224模块／224节点／0环／0层违规／Vite1980**；归档20 PNG＋2 JSON，axe violations空但contrast incomplete不当通过或WCAG。单机进程恢复，不是HA或恰好一次。
+
+**0092 为 v4.68.0 历史**：纯浏览器本地可选大字阅读，只放大助手回答的正文、标题、代码、表格与折叠预览，提问气泡、导航、输入与用量不变；原生 `aria-pressed` 按钮带诚实状态名，存储键 `yangcloud.reading-size.v1`，失败回退标准、刷新保留；无后端、API、表、依赖或模型调用。真实 Chrome159 两视口自有隔离 Flash **52/52**（各26），自动 **493 项／221 TS/TSX 模块／221 节点／0 环／0 层违规／Vite1978**；归档10 PNG＋2脱敏 JSON，axe violations空但 contrast incomplete 不当通过或 WCAG。
 
 **0091 为 v4.67.0 历史**：不改写冻结 Agent 的工具集，已有会话新增持久布尔 `web_tools_enabled`（默认关），显式启用后只为未来普通回合补齐缺失的 `WebSearch`／`WebFetch`；已含或旧开关不改序。严格布尔400、空闲校验409，真实状态变化才更新 `updated_at` 并追加既有 `session.updated`，同值幂等；历史、预算、Runtime 镜像和 direct／recap 禁工具不变。控制台原生 `aria-pressed` 按钮披露仅追加未来回合、忙碌/保存守卫、失败保留真实状态。真实自有 Flash 双视口 QA **76/76**（各38），开启后真实联网工具成功、关闭后追问零工具调用，自动 **488 项／219 TS/TSX 模块／219 节点／0 环／0 层违规／Vite1976**；归档13 PNG＋2 脱敏 JSON，axe violations空但 contrast incomplete 不当通过或 WCAG。
 
@@ -18,6 +20,7 @@
 
 | ADR | 决定 | 主要后果 |
 |---|---|---|
+| [0093](0093-queued-followups.md) | v4.69.0 回合中排队一条纯文字消息。唯一 `session_followups` 待发元数据，忙碌显式入队与幂等撤回不改规范历史；Runner 于持久空闲后事务提升为普通 `user.message` 与新 turn；原生卡、全文／计数与草稿保稿，每会话至多一条。 | 补足忙碌补话，不偷偷发送或并行执行；入队／撤回零模型费用，提升后普通调用照常计费与受限；无多队列／编辑／定时，非分布式恰好一次或语义核验；QA 58/58，axe incomplete 不当通过。 |
 | [0092](0092-browser-local-large-reading.md) | v4.68.0 浏览器本地大字阅读。纯前端两档 `standard/large`，只放大助手回答正文／标题／表格／代码与折叠预览；用户气泡、导航、控件不变。原生 `aria-pressed` 按钮、`localStorage` 键 `yangcloud.reading-size.v1`、失败回退、刷新保留；不改规范数据、复制导出、路由、后端或依赖。 | 让长结构化回答更好读而不改语义或整页布局；仅本浏览器显示偏好，不同步、不宣称无障碍认证。真实 Chrome159 两视口52/52（各26），自动493项／221模块／221节点／0环／Vite1978；10 PNG＋2 JSON，axe contrast incomplete不当通过。 |
 | [0091](0091-session-web-tools.md) | v4.67.0 会话按需启用原生联网工具。已有会话新增持久 `web_tools_enabled`（默认关），不为冻结 Agent 写入；显式启用只为未来普通回合补齐缺失的 `WebSearch`／`WebFetch`，不改序／旧开关。严格布尔400、空闲校验409，实际状态变化才碰 `updated_at` 并追加既有 `session.updated`／webhook，同值幂等；direct／recap仍硬禁工具。控制台原生确认按钮、忙碌提示与失败回读；无新路由／表／依赖／ENV／镜像。真实 Flash双视口QA76/76，开启成功联网、关闭追问零工具；自动488项／219模块／219节点／0环／Vite1976；axe incomplete不当通过。 |
 | [0090](0090-web-source-ledger.md) | v4.66.0 本轮联网资料来源清单。纯前端只读规范成功工具事件整轮账本，摘要/原文标签与去重，原文优先、默认4卡/上限12并披露；安全新标签链接与键盘展开，无路由/表/依赖/模型调用。真实QA发现进度消息清账本丢来源并修为共享累计后重跑43/43，自动478项/217模块/Vite1975；axe incomplete不当通过。 |

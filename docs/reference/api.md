@@ -2,7 +2,9 @@
 
 > 基线 v4.3.0 · 2026-12-20 · 这是 YangCloud HTTP API 的入口页，帮助你选对入口、完成认证、发出第一批请求，并按领域找到精确参考。相关：[文档中心](../README.md) · [通用约定](./api-conventions.md) · [错误参考](./api-errors.md) · [API 与运行边界](./api-boundaries.md) · [安全模型](./security-model.md)。
 
-> **v4.68.0 浏览器本地大字阅读（当前；纯前端表现偏好，无 API 契约、路由或字段变化）**：开关只在当前浏览器本地保存阅读尺寸偏好，仅放大助手已加载回答的呈现字号、标题、列表、代码、表格与折叠预览；不提交事件或配置、不触发模型调用、不改写规范内容、复制／导出、账本或任何 HTTP 请求／响应、错误信封、鉴权或持久事件。偏好存储失败静默回退标准；不是服务端会话设置、账号同步、摘要或 WCAG 合规。实现与界面说明见[界面参考](./ui-large-reading.md)与[ADR-0092](../decisions/0092-browser-local-large-reading.md)。
+> **v4.69.0 回合进行中排队下一轮（当前；新增会话子资源 POST／DELETE，不改既有发送契约）**：`POST /api/v1/cloud/sessions/:id/followups` 接收严格对象 `{"text":"..."}`，只接受规范纯文字（CRLF／CR归一、去NUL、trim、非空、最多200000 Unicode码点）；忙碌且无待发时保存一条独立元数据并返回 `{data:{queued:true,followup},session}`，不写用户消息／事件／turn／账本。已有待发409 `followup_full`；普通忙碌发送仍沿用既有409，不自动排队，不把 `steer` 当队列。若提交时恰逢会话空闲，则按普通消息立即提交并返回 `queued:false,followup:null`。`DELETE /api/v1/cloud/sessions/:id/followups` 幂等撤回尚未提升项，返回是否真的撤回；不改历史。公开 Session 追加 `queued_followup` 对象或 null；模型空闲收尾后 Runner 原子提升为普通 `user.message` 与新 turn，实际计费、模型、答复方式、工具、环境与预算边界沿用既有规则。无新规范事件／SSE 帧／模型模式／ENV，详见 [API 参考](./api-queued-followups.md) 与[排队架构](../architecture/queued-followups.md)。
+
+> **v4.68.0 浏览器本地大字阅读（历史；纯前端表现偏好，无 API 契约、路由或字段变化）**：开关只在当前浏览器本地保存阅读尺寸偏好，仅放大助手已加载回答的呈现字号、标题、列表、代码、表格与折叠预览；不提交事件或配置、不触发模型调用、不改写规范内容、复制／导出、账本或任何 HTTP 请求／响应、错误信封、鉴权或持久事件。偏好存储失败静默回退标准；不是服务端会话设置、账号同步、摘要或 WCAG 合规。实现与界面说明见[界面参考](./ui-large-reading.md)与[ADR-0092](../decisions/0092-browser-local-large-reading.md)。
 >
 > **v4.67.0 会话按需追加联网工具（历史；沿用既有会话更新接口，无新增路由）**：`POST /api/v1/cloud/sessions/:id` 新增可选严格布尔 `web_tools_enabled`，公开 Session 返回同名字段（默认 `false`），只属于本会话未来普通回合，不写回冻结 Agent 或旧回合。非布尔400 `invalid_web_tools_enabled`；非空闲／活跃回合409；同值幂等，实际变化追加既有 `session.updated`。只补缺失 `WebSearch`／`WebFetch`、不重排旧工具，`direct`／`recap` 仍无工具；字段、错误与边界见[会话联网工具参考](./api-session-web-tools.md)。
 >

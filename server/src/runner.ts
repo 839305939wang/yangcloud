@@ -19,6 +19,7 @@ import { getAttachment, attachmentBytes, materializeAttachments, MAX_IMAGES_PER_
 import { markSandboxIdle, withSandboxLifecycleLock, workspaceDir } from './sandbox.ts';
 import { hasActiveTerminal } from './terminal-service.ts';
 import { addSessionWebTools } from './session-web-tools.ts';
+import { queuedFollowupRow, queuedFollowupSessionIds, normalizeFollowupText } from './session-followups.ts';
 import { beginArchitectureCall, cancelArchitectureTurn, type ArchitectureHandle } from './telemetry/architecture.ts';
 
 const MAX_STEPS = Number(process.env.YANGCLOUD_MAX_STEPS || 12);
@@ -228,6 +229,46 @@ export function recoverTurns(): void {
   if (recoveryDone) return; recoveryDone = true;
   recoverPersistedTurns();
   for (const t of all<any>("SELECT * FROM turns WHERE status = 'queued' ORDER BY created_at ASC")) scheduleRunner(t.session_id);
+  // A crash after the previous turn became idle but before promotion leaves the row pending.
+  // Promote it only when no active turn exists; otherwise that turn's finalizer owns the handoff.
+  for (const sessionId of queuedFollowupSessionIds()) {
+    const owner = get<any>('SELECT workspace_id FROM sessions WHERE id = ?', sessionId);
+    if (owner) runWithContext({ workspaceId: owner.workspace_id, userId: null, role: 'system', auth: 'system', sessionId: null }, () => dispatchQueuedFollowup(sessionId));
+  }
+}
+
+/** Promote at most one waiting text message after the prior turn settles. The canonical
+ * user.message, user chat row and ordinary queued turn appear together only here, so a
+ * busy-turn transcript can never interleave a future prompt with tools from the current turn. */
+export function dispatchQueuedFollowup(sessionId: string): boolean {
+  const q = queuedFollowupRow(sessionId);
+  if (!q) return false;
+  const s = get<any>('SELECT * FROM sessions WHERE id = ?', sessionId);
+  if (!s || s.deleted_at || s.archived_at || s.status !== 'idle') return false;
+  if (activeTurn(sessionId) || hasActiveTerminal(sessionId)) return false;
+  const parsed = normalizeFollowupText(q.text);
+  if (!parsed.ok) return false;
+  const ts = now();
+  const blocks = [{ type: 'text', text: parsed.text }];
+  let eventId = '';
+  try {
+    tx(() => {
+      if (!run('DELETE FROM session_followups WHERE id = ? AND session_id = ?', q.id, sessionId).changes) throw new Error('followup_already_claimed');
+      const appended = appendEvent(sessionId, 'user.message', { content: blocks, processed_at: ts }, { processed: true });
+      eventId = appended.event.id;
+      const turnId = rid('turn');
+      run('INSERT INTO turns (id, session_id, user_event_id, status, answer_only, created_at) VALUES (?, ?, ?, ?, ?, ?)', turnId, sessionId, eventId, 'queued', 0, ts);
+      recordUserMessage(sessionId, turnId, eventId, blocks);
+      run('UPDATE sessions SET updated_at = ?, last_message_at = ? WHERE id = ?', ts, ts, sessionId);
+    });
+  } catch (e: any) {
+    if (String(e?.message || '') !== 'followup_already_claimed') console.error('[runner] failed to promote queued follow-up for ' + sessionId, e);
+    return false;
+  }
+  // While called from a running turn's finalizer, the existing drain loop in this process
+  // picks the new queued turn immediately; scheduleRunner is a harmless no-op for that set.
+  scheduleRunner(sessionId);
+  return true;
 }
 
 const draining = new Set<string>();
@@ -482,6 +523,10 @@ async function runTurn(turn: any): Promise<void> {
       markSandboxIdle(session.id);
       appendEvent(session.id, 'session.status_idle', { stop_reason: { type: stop } }, { turnId: turn.id });
       emitSessionStatusWebhook(session.id, 'session.status_idle');
+      // A queued next message was accepted explicitly while this turn ran. It becomes an
+      // ordinary new turn only after this one is durably idle; failures/cancellation still
+      // settle first and are never overwritten in history.
+      dispatchQueuedFollowup(session.id);
     } catch (finalErr) { console.error('[runner] finalization error', finalErr); }
     if (controllers.get(session.id) === ac) controllers.delete(session.id);
   }

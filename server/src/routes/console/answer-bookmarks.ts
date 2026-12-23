@@ -1,10 +1,12 @@
 import express from 'express';
 import { all, get, run } from '../../db.ts';
 import { currentWorkspaceId } from '../../tenant.ts';
-import { consolePaging, pageInfo, err } from '../../http.ts';
+import { consolePaging, pageInfo, err, searchTerm } from '../../http.ts';
 import { now, rid } from '../../util.ts';
 import { findSession } from '../../services/session-service.ts';
 import { bookmarkExcerpt, normalizeBookmarkNote, readableAnswerFromEvent } from '../../answer-bookmarks.ts';
+import { BOOKMARK_SEARCH_SCAN_LIMIT, bookmarkSearchMatch, boundedBookmarkScan } from '../../bookmark-search.ts';
+import { normalizeSearchText } from '../../session-search-text.ts';
 
 function bookmarkSummary(row: any): Record<string, any> {
   return {
@@ -16,18 +18,40 @@ function bookmarkSummary(row: any): Record<string, any> {
 }
 
 const JOIN = " FROM answer_bookmarks b JOIN sessions s ON s.id = b.session_id AND s.workspace_id = b.workspace_id JOIN events e ON e.session_id = b.session_id AND e.id = b.event_id WHERE b.workspace_id = ? AND s.deleted_at IS NULL AND e.type = 'agent.message'";
+const SELECT = 'SELECT b.id, b.session_id, b.event_id, b.created_at, b.note, b.note_updated_at, s.title AS session_title, s.status AS session_status, s.archived_at, e.payload, e.created_at AS answer_created_at';
+const ORDER = ' ORDER BY b.created_at DESC, b.rowid DESC';
 
 /** Authenticated workspace-scoped saved readable answers. Never writes events, messages or session state. */
 export function registerAnswerBookmarkRoutes(router: express.Router): void {
   router.get('/answer-bookmarks', (req, res) => {
     const p = consolePaging(req, 10, 50); const ws = currentWorkspaceId();
-    const rows = all<any>('SELECT b.id, b.session_id, b.event_id, b.created_at, b.note, b.note_updated_at, s.title AS session_title, s.status AS session_status, s.archived_at, e.payload, e.created_at AS answer_created_at' + JOIN + ' ORDER BY b.created_at DESC, b.rowid DESC LIMIT ? OFFSET ?', ws, p.limit, p.offset);
+    const query = normalizeSearchText(searchTerm(req));
+    if (query) {
+      // Bounded latest-first scan. Matching, Unicode folding and excerpts all run on
+      // readable canonical text; no index table or stored derived text is written.
+      const rows = all<any>(SELECT + JOIN + ORDER + ' LIMIT ?', ws, BOOKMARK_SEARCH_SCAN_LIMIT + 1);
+      const { scanned, truncated } = boundedBookmarkScan(rows);
+      const matched = scanned.flatMap(row => {
+        const answer = readableAnswerFromEvent('agent.message', row.payload);
+        if (answer === null) return [];
+        const match = bookmarkSearchMatch(query, { session_title: row.session_title, note: row.note, answer_text: answer });
+        if (!match) return [];
+        const summary = bookmarkSummary({ ...row, answer_text: answer });
+        return [{ ...summary, excerpt: match.excerpt ?? summary.excerpt, matched_in: match.fields }];
+      });
+      res.json({
+        data: matched.slice(p.offset, p.offset + p.limit), pagination: pageInfo(matched.length, p.page, p.pageSize),
+        search: { query, scanned: scanned.length, limit: BOOKMARK_SEARCH_SCAN_LIMIT, truncated },
+      });
+      return;
+    }
+    const rows = all<any>(SELECT + JOIN + ORDER + ' LIMIT ? OFFSET ?', ws, p.limit, p.offset);
     const total = get<any>('SELECT COUNT(*) AS n' + JOIN, ws)?.n || 0;
     const data = rows.flatMap(row => { const answer = readableAnswerFromEvent('agent.message', row.payload); return answer === null ? [] : [bookmarkSummary({ ...row, answer_text: answer })]; });
     res.json({ data, pagination: pageInfo(total, p.page, p.pageSize) });
   });
   router.get('/answer-bookmarks/:id', (req, res) => {
-    const row = get<any>('SELECT b.id, b.session_id, b.event_id, b.created_at, b.note, b.note_updated_at, s.title AS session_title, s.status AS session_status, s.archived_at, e.payload, e.created_at AS answer_created_at' + JOIN + ' AND b.id = ?', currentWorkspaceId(), req.params.id);
+    const row = get<any>(SELECT + JOIN + ' AND b.id = ?', currentWorkspaceId(), req.params.id);
     const answer = row ? readableAnswerFromEvent('agent.message', row.payload) : null;
     if (!row || answer === null) throw err(404, '收藏的回答不存在，或所属会话已删除。', 'not_found_error', 'bookmark_not_found');
     res.json({ ...bookmarkSummary({ ...row, answer_text: answer }), answer_text: answer });

@@ -1,9 +1,21 @@
 
-# 验收报告：v4.69.0 回合进行中排队一条纯文字后续消息（v4.68 及更早历史归档）
+# 验收报告：v4.70.0 收藏回答有界字面搜索（v4.69.0 及更早为历史）
+
+> **当前事实：2026-12-23（Asia/Shanghai）· YangCloud v4.70.0** · [文档中心](../README.md) · [ADR-0094](../decisions/0094-saved-answer-search.md) · [搜索架构](../architecture/bookmark-search.md) · [API 参考](../reference/api-bookmark-search.md)
+
+**交付与边界**：既有 `GET /api/console/answer-bookmarks` 增加可选 `q`，收藏目录可搜索当前工作区最新 **5000** 条收藏中可读、非泄漏的规范回答。查询与候选做 NFKC、Unicode 小写、空白折叠和去首尾后只匹配字面子串，不解释通配或语义；会话标题、共享备注、回答原文分别标记命中字段。回答摘要最多 **160** 字符，以命中为中心并保留后文，长文本有损省略；原始回答不变。响应 `search` 如实给出归一查询、实际扫描条数、扫描上限、是否截断；过滤后的 `pagination.total` 是本次扫描内实际命中数，既非全库命中也不保证搜索了5000条以后历史。只读 GET，不改备注、书签、规范回答／事件、归档或模型费用，无新路由、表、依赖、ENV、Runtime、索引或模型调用。仍是单机自托管工作区共享，非每用户私有、全库归档检索、语义问答或答案事实核验。
+
+**浏览器验收**：最终真实加固生产、Chrome159 桌面1440×900 真实鼠标与手机390×844 真实触控，自有隔离代表 OpenCode Go Flash `direct` 的三条合成问答收藏及其共享备注。两视口各 **49/49**，共 **98/98**；确认初始目录、输入防抖与每查询单 GET、回答／备注／标题标签、深位原文命中保留后续上下文、多字段多结果、无结果空态、清除与还焦、Tab／Enter 键盘及触控操作；刷新后查询清空但收藏与备注仍在；规范回答／事件字节不变，备注引用保留。搜索流程无写请求、无新模型调用或费用，浏览器错误、控制台错误、运行时错误、请求日志错误与 HTTP 错误均为空。三条自有回答是隔离夹具（合计 `.36 credits`），不是搜索费用。
+
+**本轮真实缺陷与修复**：① API 实测发现深处命中摘录偏向尾部，可能丢掉命中后文，修为围绕命中取窗口并保留后文，增加深位＋尾随上下文回归；② axe 在初始与多结果状态发现重复 `收藏备注` landmark，修为每卡带会话标题、收藏时间及条目 ID 的独特名称并补测试。修正后两视口全量重跑通过；中间失败是真实缺陷或测试夹具字段假设，不将失败尝试计作通过。
+
+**自动门槛与证据**：`tests/bookmark-search.test.ts` **5项通过**覆盖归一字段/通配字面与有损摘录、深位后文、源回答不修改、扫描预算/截断与前端原生搜索；更新 `tests/bookmark-notes.test.ts` **4项通过**断言独特 landmark 名称；隔离 HTTP＋SQLite 契约测试扩展搜索、跨租户／归档／已删会话隐藏、分页、长度边界及零写入，契约33项、技能9项通过。最终 `pnpm verify` 退出0（`.research/qa/v470-final-verify.log`）：严格 TypeScript、**507项自动检查／225 TS/TSX模块／225节点／0本地环／0层违规／Session组合63模块／Vite1980**；产物 `index-cT0k-08_.js` 1146.38kB（gzip341.28）、`index-BUBS4ClC.css` 345.62kB（gzip65.84）、懒加载 `TerminalPanel-5QMJ0YUS.js` 344.46kB与CSS 5.24kB，仅既有大 chunk 警告。临时 axe 审计副本已移除。归档 **12 PNG＋2脱敏JSON**：[桌面实测](../evidence/v4.70.0-bookmark-search-desktop-live.json)、[手机实测](../evidence/v4.70.0-bookmark-search-mobile-live.json)及[证据图库](./evidence-gallery.md)。两视口所有已跑 axe 状态 `violations=[]`；桌面每个状态仍有 `color-contrast` incomplete 1节点，手机已跑态无 incomplete 节点。axe incomplete **不当通过或 WCAG**，自动工具不替代人工读图；临时 QA 书签与会话验后清理，不发布私有会话或凭据。
+
+## 历史验收：v4.69.0 回合进行中排队一条纯文字后续消息（原交付记录）
 
 
 
-> **当前事实：2026-12-23（Asia/Shanghai）· YangCloud v4.69.0** · [文档中心](../README.md) · [ADR-0093](../decisions/0093-queued-followups.md) · [排队架构](../architecture/queued-followups.md) · [API 参考](../reference/api-queued-followups.md)
+> **历史事实：2026-12-23（Asia/Shanghai）· YangCloud v4.69.0** · [文档中心](../README.md) · [ADR-0093](../decisions/0093-queued-followups.md) · [排队架构](../architecture/queued-followups.md) · [API 参考](../reference/api-queued-followups.md)
 
 **交付与边界**：忙碌会话可显式「排队下一轮」一条纯文字。新增 `server/src/session-followups.ts` 严格规范化并限制200000 Unicode码点，独立 `session_followups` 表按会话唯一保存原文／ID／时间，不写规范历史，不改消息、turn、模型或费用；既有 Cloud API 新增 POST/DELETE `/api/v1/cloud/sessions/:id/followups`，公共 Session 投影 `queued_followup`。POST 只在实际忙碌时保存，已有队列409，若恰巧已空闲则立即普通提交并返回 `queued:false`；DELETE 只撤回尚未提升的元数据，幂等且不改历史。既有普通忙碌发送、steer、预算与计费契约不变。无新依赖或环境变量。
 

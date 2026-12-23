@@ -21,6 +21,8 @@
 
 `GET /api/console/answer-bookmarks?page=1&page_size=10`
 
+> **v4.70.0 扩展**：可选字面搜索参数 `q` 与响应 `search`／`matched_in` 见[收藏回答搜索 API](./api-bookmark-search.md)；无 `q` 时仍返回本节的普通最新分页目录。
+
 - 分页采用控制台约定：`page` 从 1 开始；`page_size` 默认 10、最大 50；非法值 400。
 - 最新收藏优先（`created_at DESC, rowid DESC`）。仅连接当前工作区、来源会话未删除、事件仍可读的条目；`pagination` 与既有控制台分页形状一致，`total`、`total_pages` 等按过滤后总数。
 - 成功 `200`：`{ data: BookmarkSummary[], pagination }`。每条 `BookmarkSummary`：`id, session_id, session_title, session_status, session_archived, event_id, created_at, answer_created_at, answer_chars, excerpt`。

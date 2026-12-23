@@ -12,7 +12,7 @@ function check(name: string, fn: () => void): void {
   try { fn(); passed++; console.log('  ok ' + name); }
   catch (error) { console.error('  FAIL ' + name); throw error; }
 }
-const renderNote = (note: string) => renderToStaticMarkup(React.createElement(BookmarkNote, { bookmarkId: 'abm_note_qa', note, onSaved: () => {} }));
+const renderNote = (note: string, bookmarkId = 'abm_note_qa') => renderToStaticMarkup(React.createElement(BookmarkNote, { bookmarkId, contextLabel: '发布核对手册，收藏于 2026/12/23 18:30', note, onSaved: () => {} }));
 
 check('note normalization is strict about text, normalizes newlines, removes NUL and trims surrounding whitespace', () => {
   assert.equal(BOOKMARK_NOTE_MAX_CHARS, 500);
@@ -42,7 +42,10 @@ check('limit counts Unicode code points after normalization and agrees with the 
 
 check('idle editor is a named section with a native edit action, empty prompt or exact note text and empty polite status', () => {
   const blank = renderNote('');
-  assert.match(blank, /<section class="bookmark-note" aria-label="收藏备注">/);
+  assert.ok(blank.includes('<section class="bookmark-note" aria-label="收藏备注：发布核对手册，收藏于 2026/12/23 18:30（条目 abm_note_qa）">'));
+  const second = renderNote('', 'abm_second_answer');
+  const labelOf = (html: string) => html.match(/<section[^>]*aria-label="([^"]+)"/)?.[1];
+  assert.ok(labelOf(blank) && labelOf(second) && labelOf(blank) !== labelOf(second));
   assert.ok(blank.includes('还没有备注。可以记下这篇回答为什么值得回看，或下次追问的线索。'));
   assert.match(blank, /<button type="button" class="bookmark-note-edit" aria-label="为这条收藏写备注"><svg[^>]*>.*?<\/svg> 写备注<\/button>/);
   assert.ok(!blank.includes('<textarea') && !blank.includes('role="alert"'));

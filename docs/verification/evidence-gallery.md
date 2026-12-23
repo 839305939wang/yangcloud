@@ -1,13 +1,29 @@
 # 证据图库
 
-> 2026-12-23 · v4.69.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-23 · v4.70.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.69 → v4.68 → v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **746 件原始证据 = 574 PNG + 52 JPEG + 119 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.70 → v4.69 → v4.68 → v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **818 件原始证据 = 637 PNG + 52 JPEG + 129 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
 
-## v4.69.0 回合进行中排队一条纯文字后续消息：可撤回的下一轮（当前）
+## v4.70.0 收藏回答可搜索：按会话标题、共享备注和回答原文回查（当前）
+
+**范围与结果**：真实加固生产、Chrome159 与自有隔离代表 OpenCode Go Flash／Docker 的三条合成 QA 回答收藏，桌面1440×900真实鼠标与手机390×844真实触控，各 **49/49**，共 **98/98**。搜索框按输入做防抖并只发分页 GET；验证标题／备注／回答原文字段标签、Unicode 大小写／空白归一、真实字面匹配、防抖单查询、清除及键盘／触控还焦、无匹配说明、刷新后查询清空和收藏仍在；没有新增模型调用、业务写入或费用。三条真实回答生成合计 `.36 credits`，不是搜索产生的费用。
+
+- **真实修复与边界**：API 实测先发现回答深处命中被错误摘录到尾部、丢掉后文，修为以命中为中心的160字符有界摘录并补回归；自动 axe 随后发现多张收藏卡重复 `aria-label="收藏备注"` landmark，修为每卡带会话标题、收藏时间与条目 ID 的独特名称。最终桌面每态 axe `violations=[]`、passes约38–40但均仍有 `color-contrast` incomplete 1节点；手机各态 `violations=[]` 且无 incomplete 节点。**桌面不当通过或 WCAG**；仅代表 Flash 的自建问答格式，不验证事实正确性，不包含真实用户会话、凭据或认证 Cookie。
+- **原始附件**：[桌面脱敏 JSON](../evidence/v4.70.0-bookmark-search-desktop-live.json) · [手机脱敏 JSON](../evidence/v4.70.0-bookmark-search-mobile-live.json)。每张 PNG 为最终真实状态；两视口是独立夹具，回答文字无需一致。
+
+| 真实操作状态 | 桌面1440×900 | 手机390×844 |
+|---|---|---|
+| 1. library | ![桌面01-收藏目录](../evidence/v4.70.0-bookmark-search-desktop-01-library.png) | ![手机01-收藏目录](../evidence/v4.70.0-bookmark-search-mobile-01-library.png) |
+| 2. answer-match | ![桌面02-回答原文命中](../evidence/v4.70.0-bookmark-search-desktop-02-answer-match.png) | ![手机02-回答原文命中](../evidence/v4.70.0-bookmark-search-mobile-02-answer-match.png) |
+| 3. note-match | ![桌面03-共享备注命中](../evidence/v4.70.0-bookmark-search-desktop-03-note-match.png) | ![手机03-共享备注命中](../evidence/v4.70.0-bookmark-search-mobile-03-note-match.png) |
+| 4. deep-match | ![桌面04-深处原文命中及后文](../evidence/v4.70.0-bookmark-search-desktop-04-deep-match.png) | ![手机04-深处原文命中及后文](../evidence/v4.70.0-bookmark-search-mobile-04-deep-match.png) |
+| 5. multi-match | ![桌面05-多字段多结果](../evidence/v4.70.0-bookmark-search-desktop-05-multi-match.png) | ![手机05-多字段多结果](../evidence/v4.70.0-bookmark-search-mobile-05-multi-match.png) |
+| 6. no-results | ![桌面06-无匹配与清除入口](../evidence/v4.70.0-bookmark-search-desktop-06-no-results.png) | ![手机06-无匹配与清除入口](../evidence/v4.70.0-bookmark-search-mobile-06-no-results.png) |
+
+## v4.69.0 回合进行中排队一条纯文字后续消息：可撤回的下一轮（历史）
 
 **范围与结果**：真实加固生产、Chrome159 与自有隔离代表 OpenCode Go Flash／Docker 的 `direct` 纯文字 QA Agent／会话，桌面1440×900真实鼠标 **29/29**、手机390×844真实触控 **29/29**，共 **58/58**。正常提交第一问后，在真实忙碌状态输入下一轮文字并显式点／触控排队；原生浅绿卡展示标题、Unicode字符数、完整原文和诚实说明，是可聚焦区域；键入独立本地草稿不影响待发项。随后真实撤回，原文回到输入框并排在本地草稿前且两者均未发送；重新排队当前整段文字、保留新的独立本地草稿；等待真实模型正常第一轮答复结束后，Runner 自动提升为普通新用户消息与新 turn，真实答复第二轮。硬刷新后两轮历史、用量页脚与未发送本地草稿仍在。
 

@@ -1,12 +1,19 @@
 # 开发时间线与版本演进
 
-> 2026-12-23 · v4.69.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-23 · v4.70.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
 **一晚从 0 到 v2.2.0 不等于所有都一次写对。** 下表/叙述记录真实提交次序、每版目标、发现的问题与取舍；被修正的旧数字留在对应历史档案，不重写旧截图。下面的提交可由 `git log --oneline --decorate --stat` 核对；工作树提交是权威，文档中快照数值不代替 git。
 
-## v4.69.0 回合进行中排队一条纯文字后续消息：显式、可撤回的下一轮（当前）
+## v4.70.0 收藏回答字面搜索：在当前工作区的收藏里找回重要回答（当前）
+
+- **需求判断**：从真实使用与收藏工作流看，回答能收藏后仍缺少按线索回查的入口；长目录只能逐页翻。对照通用收藏／知识工具，先补最小可验证的本地字面搜索，而不是引入语义检索、索引或标签。
+- **实现**：`server/src/bookmark-search.ts` 做归一（NFKC、折叠空白、去首尾、Unicode 小写）和逐字段字面匹配；既有分页收藏接口增加 `q`，最多扫描当前工作区最新5000条收藏，只匹配可读、未泄漏规范回答对应的会话标题、共享备注与原文。返回真实字段标签、扫描数与截断披露，160字符有损摘录围绕命中并保留后文。无新增路由、表、依赖、ENV、Runtime或模型调用；不变更原回答、规范事件或备注。前端目录新增防抖搜索、命中徽标、清除与空结果入口，沿用原生控件和手机布局。
+- **真实验收与修复**：自有隔离代表 Flash 的三条合成回答与收藏备注，加固生产真实 Chrome159 桌面1440×900、手机390×844 各 **49/49** 共 **98/98**。API 实测修复摘录向末尾偏置丢失后文；axe 发现多卡重复 `收藏备注` landmark，修为含会话标题、收藏时间及条目 ID 的独特名称并加回归。所有 axe 状态 violations 空，但桌面每态仍有 `color-contrast` incomplete 1节点，**不当通过或 WCAG**；手机已跑态无 incomplete 节点。归档12 PNG＋2脱敏 JSON。
+- **自动门槛**：`pnpm verify` 退出0：**507项自动／225 TS/TSX模块／225节点／0环／0层违规／Vite1980**。见 [ADR-0094](../decisions/0094-saved-answer-search.md)、[搜索架构](../architecture/bookmark-search.md)、[API 参考](../reference/api-bookmark-search.md)与[验收报告](../verification/acceptance-report.md)。
+
+## v4.69.0 回合进行中排队一条纯文字后续消息：显式、可撤回的下一轮（历史）
 
 - **使用取舍**：忙碌时普通发送仍接受既有拒绝语义，不静默把排队冒充发送或 steer。真实长任务进行中用户想补一句要求，只能另记草稿等结束再回来；本轮让忙碌输入显式「排队下一轮」，保留独立草稿、可见待发全文并能在尚未提升前撤回。单机每会话最多一条、纯文字，不做编辑、图片、多队列、定时或云草稿。
 - **实现边界**：独立 `session_followups` 保存严格规范化的原文元数据（每会话唯一、最大200000码点），入队／撤回不写规范事件、聊天、turn或费用。既有 Cloud API 新增 POST/DELETE `/api/v1/cloud/sessions/:id/followups`，Session 投影 `queued_followup`；已有队列409，若普通发送恰逢空闲则立即履行并回 `queued:false`。Runner 在持久化 idle 后重新检查并原子领取，追加普通 `user.message`、`answer_only=0` queued turn 与聊天行，既有 drain 自动执行；停止本轮不等于撤回。前端忙碌原生「排队下一轮」、浅绿全文卡、polite标题／Unicode计数／诚实说明、原生取消；撤回把原文放到现有本地草稿前并保全两者、聚焦且不自动发送。无新依赖或ENV，主模型、预算与工具契约未改。

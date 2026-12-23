@@ -61,7 +61,7 @@ export default function SavedAnswerPage() {
               <span><CalendarClock size={13} aria-hidden="true" /> {data.answer_chars} 个字符 · {data.session_archived ? '原会话已归档' : data.session_status === 'terminated' ? '原会话已终止' : '只读原文'}</span>
             </div>
           </div>
-          <BookmarkNote bookmarkId={data.id} note={data.note ?? ''} onSaved={(note, noteUpdatedAt) => setData(prev => prev ? { ...prev, note, note_updated_at: noteUpdatedAt } : prev)} />
+          <BookmarkNote bookmarkId={data.id} contextLabel={(data.session_title || '未命名会话') + '，收藏于 ' + formatDateTime(data.created_at)} note={data.note ?? ''} onSaved={(note, noteUpdatedAt) => setData(prev => prev ? { ...prev, note, note_updated_at: noteUpdatedAt } : prev)} />
           <div className="saved-answer-body markdown-body"><MarkdownBody>{data.answer_text}</MarkdownBody></div>
           <div className="saved-answer-card-foot">
             <p>收藏不会改动原会话，取消收藏也不会删除其中的回答。</p>

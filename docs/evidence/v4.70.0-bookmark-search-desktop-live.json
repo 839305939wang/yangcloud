@@ -1,0 +1,1118 @@
+{
+  "schema": "yangcloud-live-acceptance/1",
+  "version": "v4.70.0",
+  "feature": "workspace saved-answer literal search with local bounded field excerpts",
+  "capturedAt": "2026-12-23T10:54:30.787Z",
+  "mode": "desktop",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "testedAgainst": {
+    "origin": "http://127.0.0.1:4310",
+    "build": "own hardened production process, rebuilt v4.70.0 assets, registration closed, secure cookies and HSTS enabled",
+    "chrome": "Chrome/159.0.0.0",
+    "health": {
+      "version": "4.70.0",
+      "status": "ok",
+      "ready": "ready",
+      "registration": "closed",
+      "secureCookies": true,
+      "hsts": true
+    },
+    "realCallsFree": "This browser flow only issues GET requests; it makes no model calls and changes no answers, notes or events."
+  },
+  "ownIsolatedFixture": {
+    "agent": "agent_21135e44d0eef6901568f4c4",
+    "model": "opencode-go:deepseek-v4.1-flash",
+    "sessions": [
+      {
+        "key": "rollout",
+        "id": "sess_01bfce1a3fd5e2420c1157af",
+        "event_id": "evt_b18ba6c6ddfa44c9600b98d7c5de84f5",
+        "title": "QA v4.70.0｜发布核对手册",
+        "characters": 817,
+        "stop_reason": "end_turn",
+        "response_mode": "direct",
+        "model_credits": 0.15,
+        "total_credits": 0.15,
+        "answer_sha256": "cc6c4b24ad8b5e5395975ed53327a21ace0b288b8ab68eacb1847305c83bc343",
+        "tokens": [
+          {
+            "t": "晨光标记ALPHA",
+            "present": true
+          },
+          {
+            "t": "关键锚点KEYWORD",
+            "present": true
+          },
+          {
+            "t": "收尾灯塔OMEGA",
+            "present": true
+          },
+          {
+            "t": "紫杉密码BETA",
+            "present": false
+          },
+          {
+            "t": "松风标记GAMMA",
+            "present": false
+          }
+        ]
+      },
+      {
+        "key": "handoff",
+        "id": "sess_983f3e2c3ef6e984f57191e2",
+        "event_id": "evt_e388331e4936f55455f5cd6cdb0c6f70",
+        "title": "QA v4.70.0｜值班交接清单",
+        "characters": 545,
+        "stop_reason": "end_turn",
+        "response_mode": "direct",
+        "model_credits": 0.06,
+        "total_credits": 0.06,
+        "answer_sha256": "ed3bfd6c1417c453de33cdcc5f73aba4c06135c661304440c615cb00bc40e61f",
+        "tokens": [
+          {
+            "t": "晨光标记ALPHA",
+            "present": false
+          },
+          {
+            "t": "关键锚点KEYWORD",
+            "present": false
+          },
+          {
+            "t": "收尾灯塔OMEGA",
+            "present": false
+          },
+          {
+            "t": "紫杉密码BETA",
+            "present": true
+          },
+          {
+            "t": "松风标记GAMMA",
+            "present": false
+          }
+        ]
+      },
+      {
+        "key": "retro",
+        "id": "sess_e1585b9abff30b7767f36c0d",
+        "event_id": "evt_532581781c26616c71ffe2cd07675557",
+        "title": "QA v4.70.0｜发布复盘问题",
+        "characters": 552,
+        "stop_reason": "end_turn",
+        "response_mode": "direct",
+        "model_credits": 0.15,
+        "total_credits": 0.15,
+        "answer_sha256": "1617a73178eb0b6fb8a12fdffe1a8c4b1d045f6d3c60212ed43c8c248c63f5e2",
+        "tokens": [
+          {
+            "t": "晨光标记ALPHA",
+            "present": false
+          },
+          {
+            "t": "关键锚点KEYWORD",
+            "present": false
+          },
+          {
+            "t": "收尾灯塔OMEGA",
+            "present": false
+          },
+          {
+            "t": "紫杉密码BETA",
+            "present": false
+          },
+          {
+            "t": "松风标记GAMMA",
+            "present": true
+          }
+        ]
+      }
+    ],
+    "realModelCalls": "Three own direct-mode OpenCode Go Flash answers were generated once when preparing the fixture. Printed continuation markers are QA-only; the costs sum to 0.36 credits. Representative model only, not all models or providers.",
+    "seededSharedNotes": [
+      "复核便签：柏树口令NOTEONLY，提醒先备份。",
+      "交接便签：紫藤口令PLANONLY，周五前归档。",
+      "复盘便签：先贴事实，再列出假设和待补证据。"
+    ]
+  },
+  "acceptedChecks": {
+    "passed": 49,
+    "total": 49,
+    "failed": 0,
+    "checks": [
+      {
+        "name": "hardened production reports v4.70.0 with closed registration, secure cookies and HSTS",
+        "ok": true,
+        "detail": {
+          "version": "4.70.0",
+          "registration": "closed"
+        }
+      },
+      {
+        "name": "initial library shows the three saved answers with no active search or match badges",
+        "ok": true,
+        "detail": {
+          "count": "共 3 条收藏",
+          "items": [
+            {
+              "title": "QA v4.70.0｜发布复盘问题",
+              "note": "复盘便签：先贴事实，再列出假设和待补证据。",
+              "matches": []
+            },
+            {
+              "title": "QA v4.70.0｜值班交接清单",
+              "note": "交接便签：紫藤口令PLANONLY，周五前归档。",
+              "matches": []
+            },
+            {
+              "title": "QA v4.70.0｜发布核对手册",
+              "note": "复核便签：柏树口令NOTEONLY，提醒先备份。",
+              "matches": []
+            }
+          ]
+        }
+      },
+      {
+        "name": "search control is a labelled native search input with folding/local-only hint and no native select",
+        "ok": true,
+        "detail": {
+          "label": "搜索收藏回答",
+          "input": {
+            "value": "",
+            "type": "search",
+            "maxLength": 120,
+            "placeholder": "搜索会话标题、收藏备注或回答原文…",
+            "describedby": "saved-answer-search-hint",
+            "box": {
+              "x": 340,
+              "y": 361,
+              "w": 1027,
+              "h": 40,
+              "right": 1367,
+              "bottom": 401
+            }
+          },
+          "hint": "按字面文字查找，不区分大小写、全半角和连续空白。只检索当前工作区的收藏，不调用模型，也不改写备注或原回答。"
+        }
+      },
+      {
+        "name": "initial search input and hint stay within the viewport",
+        "ok": true,
+        "detail": {
+          "input": {
+            "x": 340,
+            "y": 361,
+            "w": 1027,
+            "h": 40,
+            "right": 1367,
+            "bottom": 401
+          },
+          "field": {
+            "x": 303,
+            "y": 360,
+            "w": 1070,
+            "h": 42,
+            "right": 1373,
+            "bottom": 402
+          },
+          "hint": {
+            "x": 303,
+            "y": 408,
+            "w": 1070,
+            "h": 19,
+            "right": 1373,
+            "bottom": 427
+          }
+        }
+      },
+      {
+        "name": "initial document has no horizontal page overflow",
+        "ok": true,
+        "detail": {
+          "doc": {
+            "y": 0,
+            "docW": 1440,
+            "clientW": 1440,
+            "bodyW": 1440
+          }
+        }
+      },
+      {
+        "name": "baseline rollout summary is the ordinary bounded preview and omits the deep tail marker",
+        "ok": true,
+        "detail": {
+          "chars": 200,
+          "note": "复核便签：柏树口令NOTEONLY，提醒先备份。"
+        }
+      },
+      {
+        "name": "axe initial reports zero violations",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "char-by-char typing is debounced into one literal query and answer search returns the matching saved answer",
+        "ok": true,
+        "detail": {
+          "qRequests": [
+            "/api/console/answer-bookmarks?page=1&page_size=10&q=关键锚点KEYWORD"
+          ],
+          "titles": [
+            "QA v4.70.0｜发布核对手册"
+          ]
+        }
+      },
+      {
+        "name": "answer-only match is labelled on the card while title/note matches are absent",
+        "ok": true,
+        "detail": {
+          "count": "找到 1 条匹配",
+          "matches": [
+            "匹配回答原文"
+          ],
+          "active": {
+            "tag": "INPUT",
+            "id": "saved-answer-search-field",
+            "aria": null,
+            "cls": ""
+          }
+        }
+      },
+      {
+        "name": "mid-answer hit excerpt is bounded, lowered/folded and keeps context after the complete matched phrase",
+        "ok": true,
+        "detail": {
+          "chars": 162,
+          "excerpt": "…项填写确认人,空项等同于未通过。核对中出现的阻塞项应立即升级至值班主管,不得以口头方式放行或事后补签。 灰度观察期内持续跟踪延迟、错误率与隔离状态。关键锚点keyword 是放量前的强制确认点:三项指标同时正常,方可继续放量;任一异常,即停止放量并转回滚。若发布窗口内无法满足放量条件,应保持当前灰度比例直至窗口结束,并…"
+        }
+      },
+      {
+        "name": "answer match search input and hint stay within the viewport",
+        "ok": true,
+        "detail": {
+          "input": {
+            "x": 340,
+            "y": 361,
+            "w": 985,
+            "h": 40,
+            "right": 1325,
+            "bottom": 401
+          },
+          "field": {
+            "x": 303,
+            "y": 360,
+            "w": 1070,
+            "h": 42,
+            "right": 1373,
+            "bottom": 402
+          },
+          "hint": {
+            "x": 303,
+            "y": 408,
+            "w": 1070,
+            "h": 19,
+            "right": 1373,
+            "bottom": 427
+          }
+        }
+      },
+      {
+        "name": "answer match document has no horizontal page overflow",
+        "ok": true,
+        "detail": {
+          "doc": {
+            "y": 0,
+            "docW": 1440,
+            "clientW": 1440,
+            "bodyW": 1440
+          }
+        }
+      },
+      {
+        "name": "answer match clear control meets the target-size floor",
+        "ok": true,
+        "detail": {
+          "x": 1333,
+          "y": 364,
+          "w": 34,
+          "h": 34,
+          "right": 1367,
+          "bottom": 398
+        }
+      },
+      {
+        "name": "axe answer-match reports zero violations",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "clear button removes the filter, keeps one answer-query request, restores three cards and returns focus",
+        "ok": true,
+        "detail": {
+          "active": {
+            "tag": "INPUT",
+            "id": "saved-answer-search-field",
+            "aria": null,
+            "cls": ""
+          },
+          "count": "共 3 条收藏",
+          "qRequests": [
+            "/api/console/answer-bookmarks?page=1&page_size=10&q=关键锚点KEYWORD"
+          ]
+        }
+      },
+      {
+        "name": "full session-title phrase matches only that title, uses the ordinary preview and labels the title field",
+        "ok": true,
+        "detail": {
+          "count": "找到 1 条匹配",
+          "matches": [
+            "匹配会话标题"
+          ],
+          "sameExcerpt": true
+        }
+      },
+      {
+        "name": "title match search input and hint stay within the viewport",
+        "ok": true,
+        "detail": {
+          "input": {
+            "x": 340,
+            "y": 361,
+            "w": 985,
+            "h": 40,
+            "right": 1325,
+            "bottom": 401
+          },
+          "field": {
+            "x": 303,
+            "y": 360,
+            "w": 1070,
+            "h": 42,
+            "right": 1373,
+            "bottom": 402
+          },
+          "hint": {
+            "x": 303,
+            "y": 408,
+            "w": 1070,
+            "h": 19,
+            "right": 1373,
+            "bottom": 427
+          }
+        }
+      },
+      {
+        "name": "title match document has no horizontal page overflow",
+        "ok": true,
+        "detail": {
+          "doc": {
+            "y": 0,
+            "docW": 1440,
+            "clientW": 1440,
+            "bodyW": 1440
+          }
+        }
+      },
+      {
+        "name": "title match clear control meets the target-size floor",
+        "ok": true,
+        "detail": {
+          "x": 1333,
+          "y": 364,
+          "w": 34,
+          "h": 34,
+          "right": 1367,
+          "bottom": 398
+        }
+      },
+      {
+        "name": "Tab from the search field moves focus onto the native clear button",
+        "ok": true,
+        "detail": {
+          "tag": "BUTTON",
+          "id": "",
+          "aria": "清空收藏搜索",
+          "cls": "saved-answers-search-clear"
+        }
+      },
+      {
+        "name": "keyboard Enter on the clear button restores the full list and input focus without another search query",
+        "ok": true,
+        "detail": {
+          "active": {
+            "tag": "INPUT",
+            "id": "saved-answer-search-field",
+            "aria": null,
+            "cls": ""
+          },
+          "qRequests": [
+            "/api/console/answer-bookmarks?page=1&page_size=10&q=关键锚点KEYWORD",
+            "/api/console/answer-bookmarks?page=1&page_size=10&q=QA+v4.70.0｜发布核对手册"
+          ]
+        }
+      },
+      {
+        "name": "saved-note phrase matches the card by note only and leaves its answer preview unchanged",
+        "ok": true,
+        "detail": {
+          "count": "找到 1 条匹配",
+          "matches": [
+            "匹配收藏备注"
+          ],
+          "note": "复核便签：柏树口令NOTEONLY，提醒先备份。"
+        }
+      },
+      {
+        "name": "note match search input and hint stay within the viewport",
+        "ok": true,
+        "detail": {
+          "input": {
+            "x": 340,
+            "y": 361,
+            "w": 985,
+            "h": 40,
+            "right": 1325,
+            "bottom": 401
+          },
+          "field": {
+            "x": 303,
+            "y": 360,
+            "w": 1070,
+            "h": 42,
+            "right": 1373,
+            "bottom": 402
+          },
+          "hint": {
+            "x": 303,
+            "y": 408,
+            "w": 1070,
+            "h": 19,
+            "right": 1373,
+            "bottom": 427
+          }
+        }
+      },
+      {
+        "name": "note match document has no horizontal page overflow",
+        "ok": true,
+        "detail": {
+          "doc": {
+            "y": 0,
+            "docW": 1440,
+            "clientW": 1440,
+            "bodyW": 1440
+          }
+        }
+      },
+      {
+        "name": "note match clear control meets the target-size floor",
+        "ok": true,
+        "detail": {
+          "x": 1333,
+          "y": 364,
+          "w": 34,
+          "h": 34,
+          "right": 1367,
+          "bottom": 398
+        }
+      },
+      {
+        "name": "axe note-match reports zero violations",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "deep tail phrase finds the saved answer and is labelled as an answer match",
+        "ok": true,
+        "detail": {
+          "count": "找到 1 条匹配",
+          "matches": [
+            "匹配回答原文"
+          ]
+        }
+      },
+      {
+        "name": "tail-hit excerpt keeps both trailing context after the phrase and bounded centered text (live regression)",
+        "ok": true,
+        "detail": {
+          "chars": 161,
+          "excerpt": "…回上一稳定版本; 3. 回滚配置与开关,恢复原阈值; 4. 验证核心链路、告警与租户隔离; 5. 导出回滚期间日志,归档并通知相关方。 回滚须由两人共同操作、共同复核,原则上应在三十分钟内完成并确认恢复。复盘结论与对外说明须在发布窗口关闭后提交。收尾灯塔omega 表示本轮发布流程已完成并归档;未完成项顺延至下一窗口。"
+        }
+      },
+      {
+        "name": "deep match search input and hint stay within the viewport",
+        "ok": true,
+        "detail": {
+          "input": {
+            "x": 340,
+            "y": 361,
+            "w": 985,
+            "h": 40,
+            "right": 1325,
+            "bottom": 401
+          },
+          "field": {
+            "x": 303,
+            "y": 360,
+            "w": 1070,
+            "h": 42,
+            "right": 1373,
+            "bottom": 402
+          },
+          "hint": {
+            "x": 303,
+            "y": 408,
+            "w": 1070,
+            "h": 19,
+            "right": 1373,
+            "bottom": 427
+          }
+        }
+      },
+      {
+        "name": "deep match document has no horizontal page overflow",
+        "ok": true,
+        "detail": {
+          "doc": {
+            "y": 0,
+            "docW": 1440,
+            "clientW": 1440,
+            "bodyW": 1440
+          }
+        }
+      },
+      {
+        "name": "deep match clear control meets the target-size floor",
+        "ok": true,
+        "detail": {
+          "x": 1333,
+          "y": 364,
+          "w": 34,
+          "h": 34,
+          "right": 1367,
+          "bottom": 398
+        }
+      },
+      {
+        "name": "axe deep-match reports zero violations",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "common term returns all three cards with truthful per-field badges across title and answer",
+        "ok": true,
+        "detail": {
+          "count": "找到 3 条匹配",
+          "items": [
+            {
+              "title": "QA v4.70.0｜发布复盘问题",
+              "matches": [
+                "匹配会话标题",
+                "匹配回答原文"
+              ]
+            },
+            {
+              "title": "QA v4.70.0｜值班交接清单",
+              "matches": [
+                "匹配回答原文"
+              ]
+            },
+            {
+              "title": "QA v4.70.0｜发布核对手册",
+              "matches": [
+                "匹配会话标题",
+                "匹配回答原文"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "multi match search input and hint stay within the viewport",
+        "ok": true,
+        "detail": {
+          "input": {
+            "x": 340,
+            "y": 361,
+            "w": 985,
+            "h": 40,
+            "right": 1325,
+            "bottom": 401
+          },
+          "field": {
+            "x": 303,
+            "y": 360,
+            "w": 1070,
+            "h": 42,
+            "right": 1373,
+            "bottom": 402
+          },
+          "hint": {
+            "x": 303,
+            "y": 408,
+            "w": 1070,
+            "h": 19,
+            "right": 1373,
+            "bottom": 427
+          }
+        }
+      },
+      {
+        "name": "multi match document has no horizontal page overflow",
+        "ok": true,
+        "detail": {
+          "doc": {
+            "y": 0,
+            "docW": 1440,
+            "clientW": 1440,
+            "bodyW": 1440
+          }
+        }
+      },
+      {
+        "name": "multi match clear control meets the target-size floor",
+        "ok": true,
+        "detail": {
+          "x": 1333,
+          "y": 364,
+          "w": 34,
+          "h": 34,
+          "right": 1367,
+          "bottom": 398
+        }
+      },
+      {
+        "name": "axe multi-match reports zero violations",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "unknown phrase shows the explicit no-match empty state and keeps the typed query instead of claiming empty library",
+        "ok": true,
+        "detail": {
+          "count": "找到 0 条匹配",
+          "noResults": true,
+          "text": "没有收藏的会话标题、收藏备注或回答原文包含“完全不存在zzz”。搜索按字面文字匹配；可以换个关键词，或清空搜索查看全部收藏。",
+          "clearEmpty": true,
+          "input": "完全不存在ZZZ",
+          "active": "saved-answer-search-field",
+          "requests": 6
+        }
+      },
+      {
+        "name": "no results search input and hint stay within the viewport",
+        "ok": true,
+        "detail": {
+          "input": {
+            "x": 340,
+            "y": 361,
+            "w": 985,
+            "h": 40,
+            "right": 1325,
+            "bottom": 401
+          },
+          "field": {
+            "x": 303,
+            "y": 360,
+            "w": 1070,
+            "h": 42,
+            "right": 1373,
+            "bottom": 402
+          },
+          "hint": {
+            "x": 303,
+            "y": 408,
+            "w": 1070,
+            "h": 19,
+            "right": 1373,
+            "bottom": 427
+          }
+        }
+      },
+      {
+        "name": "no results document has no horizontal page overflow",
+        "ok": true,
+        "detail": {
+          "doc": {
+            "y": 0,
+            "docW": 1440,
+            "clientW": 1440,
+            "bodyW": 1440
+          }
+        }
+      },
+      {
+        "name": "no results clear control meets the target-size floor",
+        "ok": true,
+        "detail": {
+          "x": 1333,
+          "y": 364,
+          "w": 34,
+          "h": 34,
+          "right": 1367,
+          "bottom": 398
+        }
+      },
+      {
+        "name": "axe no-results reports zero violations",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "name": "empty-state clear action restores all saved answers and puts focus back into search",
+        "ok": true,
+        "detail": {
+          "active": {
+            "tag": "INPUT",
+            "id": "saved-answer-search-field",
+            "aria": null,
+            "cls": ""
+          },
+          "qRequests": [
+            "/api/console/answer-bookmarks?page=1&page_size=10&q=关键锚点KEYWORD",
+            "/api/console/answer-bookmarks?page=1&page_size=10&q=QA+v4.70.0｜发布核对手册",
+            "/api/console/answer-bookmarks?page=1&page_size=10&q=柏树口令NOTEONLY",
+            "/api/console/answer-bookmarks?page=1&page_size=10&q=收尾灯塔OMEGA",
+            "/api/console/answer-bookmarks?page=1&page_size=10&q=发布",
+            "/api/console/answer-bookmarks?page=1&page_size=10&q=完全不存在ZZZ"
+          ]
+        }
+      },
+      {
+        "name": "full reload clears the transient filter and shows the three saved answers again",
+        "ok": true,
+        "detail": {
+          "count": "共 3 条收藏",
+          "input": "",
+          "qRequests": 7
+        }
+      },
+      {
+        "name": "browser search leaves canonical answer/events byte-identical for rollout",
+        "ok": true
+      },
+      {
+        "name": "browser search leaves canonical answer/events byte-identical for handoff",
+        "ok": true
+      },
+      {
+        "name": "browser search leaves canonical answer/events byte-identical for retro",
+        "ok": true
+      },
+      {
+        "name": "search makes no API writes and preserves all three shared notes and bookmark references",
+        "ok": true,
+        "detail": {
+          "writes": [],
+          "notes": [
+            {
+              "id": "abm_19fb995dbb8de2d174ecb801",
+              "note": "复盘便签：先贴事实，再列出假设和待补证据。"
+            },
+            {
+              "id": "abm_5c345fd92103bf4d5515a352",
+              "note": "交接便签：紫藤口令PLANONLY，周五前归档。"
+            },
+            {
+              "id": "abm_b135e252532613a0ada21dd4",
+              "note": "复核便签：柏树口令NOTEONLY，提醒先备份。"
+            }
+          ]
+        }
+      },
+      {
+        "name": "real browser recorded no console, runtime, log or HTTP errors",
+        "ok": true,
+        "detail": {
+          "console": [],
+          "runtime": [],
+          "log": [],
+          "http": []
+        }
+      }
+    ]
+  },
+  "realBrowser": {
+    "errors": {
+      "console": [],
+      "runtime": [],
+      "log": [],
+      "http": []
+    },
+    "apiRequests": [
+      {
+        "method": "GET",
+        "path": "/api/console/answer-bookmarks?page=1&page_size=10"
+      },
+      {
+        "method": "GET",
+        "path": "/api/console/answer-bookmarks?page=1&page_size=10&q=%E5%85%B3%E9%94%AE%E9%94%9A%E7%82%B9KEYWORD"
+      },
+      {
+        "method": "GET",
+        "path": "/api/console/answer-bookmarks?page=1&page_size=10"
+      },
+      {
+        "method": "GET",
+        "path": "/api/console/answer-bookmarks?page=1&page_size=10&q=QA+v4.70.0%EF%BD%9C%E5%8F%91%E5%B8%83%E6%A0%B8%E5%AF%B9%E6%89%8B%E5%86%8C"
+      },
+      {
+        "method": "GET",
+        "path": "/api/console/answer-bookmarks?page=1&page_size=10"
+      },
+      {
+        "method": "GET",
+        "path": "/api/console/answer-bookmarks?page=1&page_size=10&q=%E6%9F%8F%E6%A0%91%E5%8F%A3%E4%BB%A4NOTEONLY"
+      },
+      {
+        "method": "GET",
+        "path": "/api/console/answer-bookmarks?page=1&page_size=10"
+      },
+      {
+        "method": "GET",
+        "path": "/api/console/answer-bookmarks?page=1&page_size=10&q=%E6%94%B6%E5%B0%BE%E7%81%AF%E5%A1%94OMEGA"
+      },
+      {
+        "method": "GET",
+        "path": "/api/console/answer-bookmarks?page=1&page_size=10"
+      },
+      {
+        "method": "GET",
+        "path": "/api/console/answer-bookmarks?page=1&page_size=10&q=%E5%8F%91%E5%B8%83"
+      },
+      {
+        "method": "GET",
+        "path": "/api/console/answer-bookmarks?page=1&page_size=10"
+      },
+      {
+        "method": "GET",
+        "path": "/api/console/answer-bookmarks?page=1&page_size=10&q=%E5%AE%8C%E5%85%A8%E4%B8%8D%E5%AD%98%E5%9C%A8ZZZ"
+      },
+      {
+        "method": "GET",
+        "path": "/api/console/answer-bookmarks?page=1&page_size=10"
+      },
+      {
+        "method": "GET",
+        "path": "/api/console/answer-bookmarks?page=1&page_size=10&q=%E6%9F%8F%E6%A0%91%E5%8F%A3%E4%BB%A4NOTEONLY"
+      },
+      {
+        "method": "GET",
+        "path": "/api/console/answer-bookmarks?page=1&page_size=10"
+      }
+    ],
+    "writesFromBrowser": 0,
+    "screenshots": [
+      {
+        "file": "v4.70.0-bookmark-search-desktop-01-library.png",
+        "bytes": 253799
+      },
+      {
+        "file": "v4.70.0-bookmark-search-desktop-02-answer-match.png",
+        "bytes": 194463
+      },
+      {
+        "file": "v4.70.0-bookmark-search-desktop-03-note-match.png",
+        "bytes": 192482
+      },
+      {
+        "file": "v4.70.0-bookmark-search-desktop-04-deep-match.png",
+        "bytes": 190321
+      },
+      {
+        "file": "v4.70.0-bookmark-search-desktop-05-multi-match.png",
+        "bytes": 242774
+      },
+      {
+        "file": "v4.70.0-bookmark-search-desktop-06-no-results.png",
+        "bytes": 140910
+      }
+    ]
+  },
+  "axe": {
+    "byState": [
+      {
+        "state": "desktop-initial",
+        "violations": 0,
+        "passes": 40,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 1
+          }
+        ],
+        "incompleteNodes": 1
+      },
+      {
+        "state": "desktop-answer-match",
+        "violations": 0,
+        "passes": 40,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 1
+          }
+        ],
+        "incompleteNodes": 1
+      },
+      {
+        "state": "desktop-note-match",
+        "violations": 0,
+        "passes": 40,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 1
+          }
+        ],
+        "incompleteNodes": 1
+      },
+      {
+        "state": "desktop-deep-match",
+        "violations": 0,
+        "passes": 40,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 1
+          }
+        ],
+        "incompleteNodes": 1
+      },
+      {
+        "state": "desktop-multi-match",
+        "violations": 0,
+        "passes": 40,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 1
+          }
+        ],
+        "incompleteNodes": 1
+      },
+      {
+        "state": "desktop-no-results",
+        "violations": 0,
+        "passes": 38,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 1
+          }
+        ],
+        "incompleteNodes": 1
+      }
+    ],
+    "caveat": "Violations are zero across the scanned states. Automated axe checks are not a WCAG certification. Incomplete color-contrast results, when present, are disclosed and are not counted as passed."
+  },
+  "observations": {
+    "initial": {
+      "count": "共 3 条收藏",
+      "titles": [
+        "QA v4.70.0｜发布复盘问题",
+        "QA v4.70.0｜值班交接清单",
+        "QA v4.70.0｜发布核对手册"
+      ],
+      "input": {
+        "value": "",
+        "type": "search",
+        "maxLength": 120,
+        "placeholder": "搜索会话标题、收藏备注或回答原文…",
+        "describedby": "saved-answer-search-hint",
+        "box": {
+          "x": 340,
+          "y": 361,
+          "w": 1027,
+          "h": 40,
+          "right": 1367,
+          "bottom": 401
+        }
+      },
+      "clear": false
+    },
+    "answerMatch": {
+      "count": "找到 1 条匹配",
+      "title": "QA v4.70.0｜发布核对手册",
+      "matches": [
+        "匹配回答原文"
+      ],
+      "excerpt": "…项填写确认人,空项等同于未通过。核对中出现的阻塞项应立即升级至值班主管,不得以口头方式放行或事后补签。 灰度观察期内持续跟踪延迟、错误率与隔离状态。关键锚点keyword 是放量前的强制确认点:三项指标同时正常,方可继续放量;任一异常,即停止放量并转回滚。若发布窗口内无法满足放量条件,应保持当前灰度比例直至窗口结束,并…",
+      "inputFocus": "saved-answer-search-field",
+      "requests": 1
+    },
+    "titleMatch": {
+      "count": "找到 1 条匹配",
+      "title": "QA v4.70.0｜发布核对手册",
+      "matches": [
+        "匹配会话标题"
+      ],
+      "excerptLength": 200,
+      "requests": 2
+    },
+    "tabFocus": {
+      "tag": "BUTTON",
+      "id": "",
+      "aria": "清空收藏搜索",
+      "cls": "saved-answers-search-clear"
+    },
+    "noteMatch": {
+      "count": "找到 1 条匹配",
+      "title": "QA v4.70.0｜发布核对手册",
+      "matches": [
+        "匹配收藏备注"
+      ],
+      "note": "复核便签：柏树口令NOTEONLY，提醒先备份。",
+      "requests": 3
+    },
+    "deepMatch": {
+      "count": "找到 1 条匹配",
+      "title": "QA v4.70.0｜发布核对手册",
+      "matches": [
+        "匹配回答原文"
+      ],
+      "excerpt": "…回上一稳定版本; 3. 回滚配置与开关,恢复原阈值; 4. 验证核心链路、告警与租户隔离; 5. 导出回滚期间日志,归档并通知相关方。 回滚须由两人共同操作、共同复核,原则上应在三十分钟内完成并确认恢复。复盘结论与对外说明须在发布窗口关闭后提交。收尾灯塔omega 表示本轮发布流程已完成并归档;未完成项顺延至下一窗口。",
+      "requests": 4
+    },
+    "multiMatch": {
+      "count": "找到 3 条匹配",
+      "items": [
+        {
+          "title": "QA v4.70.0｜发布复盘问题",
+          "matches": [
+            "匹配会话标题",
+            "匹配回答原文"
+          ]
+        },
+        {
+          "title": "QA v4.70.0｜值班交接清单",
+          "matches": [
+            "匹配回答原文"
+          ]
+        },
+        {
+          "title": "QA v4.70.0｜发布核对手册",
+          "matches": [
+            "匹配会话标题",
+            "匹配回答原文"
+          ]
+        }
+      ]
+    },
+    "noResults": {
+      "count": "找到 0 条匹配",
+      "noResults": true,
+      "text": "没有收藏的会话标题、收藏备注或回答原文包含“完全不存在zzz”。搜索按字面文字匹配；可以换个关键词，或清空搜索查看全部收藏。",
+      "clearEmpty": true,
+      "input": "完全不存在ZZZ",
+      "active": "saved-answer-search-field",
+      "requests": 6
+    }
+  },
+  "defectsFoundAndFixedDuringThisRound": [
+    "Deep-answer excerpts were clamped to the query right edge and lost available trailing context. Centering/clamping now keeps complete matched text and surrounding context; covered by a unit regression and live browser check.",
+    "Multiple saved-answer cards reused the same note folder landmark label. Each note now exposes a unique descriptive accessible name using its session title, save time, and bookmark entry id; final desktop and mobile axe scans have zero violations."
+  ]
+}

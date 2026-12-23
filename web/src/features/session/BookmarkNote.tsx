@@ -4,10 +4,10 @@ import { consoleApi, errorMessage } from '../../api';
 import { Button } from '../../components';
 import { BOOKMARK_NOTE_MAX_CHARS, bookmarkNoteLength, bookmarkNoteTooLong } from './bookmarkNoteRules';
 
-type Props = { bookmarkId: string; note: string; onSaved: (note: string, noteUpdatedAt: string | null) => void };
+type Props = { bookmarkId: string; note: string; contextLabel: string; onSaved: (note: string, noteUpdatedAt: string | null) => void };
 
 /** Inline editor for optional, workspace-shared notes beside a saved answer. Saving only PATCHes bookmark metadata. */
-export default function BookmarkNote({ bookmarkId, note, onSaved }: Props) {
+export default function BookmarkNote({ bookmarkId, note, contextLabel, onSaved }: Props) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(note);
   const [saving, setSaving] = useState(false);
@@ -51,7 +51,7 @@ export default function BookmarkNote({ bookmarkId, note, onSaved }: Props) {
   }
   const tooLong = bookmarkNoteTooLong(draft);
   return (
-    <section className="bookmark-note" aria-label="收藏备注">
+    <section className="bookmark-note" aria-label={'收藏备注：' + contextLabel + '（条目 ' + bookmarkId + '）'}>
       {editing ? (
         <div className="bookmark-note-editor">
           <label htmlFor={fieldId} className="bookmark-note-label">收藏备注</label>

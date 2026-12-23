@@ -49,8 +49,12 @@ export function readableAnswerFromEvent(type: unknown, payload: unknown): string
 }
 
 /** Small, explicitly lossy list preview; the detail endpoint returns the unchanged canonical answer. */
+export function bookmarkPlainText(text: string): string {
+  return text.replace(/\x60\x60\x60[a-z0-9_-]*\n?/gi, ' ').replace(/^#{1,6}\s+/gm, '').replace(/[*_\x60>]+/g, '').replace(/\s+/g, ' ').trim();
+}
+
 export function bookmarkExcerpt(text: string, max = BOOKMARK_EXCERPT_CHARS): string {
-  const plain = text.replace(/\x60\x60\x60[a-z0-9_-]*\n?/gi, ' ').replace(/^#{1,6}\s+/gm, '').replace(/[*_\x60>]+/g, '').replace(/\s+/g, ' ').trim();
+  const plain = bookmarkPlainText(text);
   const chars = Array.from(plain);
   return chars.length > max ? chars.slice(0, max - 1).join('').trimEnd() + '…' : plain;
 }

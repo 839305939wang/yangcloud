@@ -15,6 +15,7 @@ import { useSessionFind } from './useSessionFind';
 import { useAnswerBookmarks } from './useAnswerBookmarks';
 import { useTranscriptView } from './useTranscriptView';
 import { useReadingSize } from './useReadingSize';
+import { useCompletionReminder } from './useCompletionReminder';
 import { questionReuseConflict, type QuestionReuseConflict } from './questionReuse';
 import { newSessionReuseNavigation } from './newSessionReuse';
 import { ANSWER_QUOTE_MAX_CHARS, MAX_SESSION_DRAFT_CHARS, appendQuoteToDraft, type AnswerQuoteExcerpt, type AnswerQuoteTarget } from './answerQuote';
@@ -193,12 +194,6 @@ export function useSessionController(id: string, starterPrompt: string) {
     return () => { window.removeEventListener('pagehide', onPageHide); abandonPendingImages(pendingImagesRef.current); };
   }, []);
 
-  useEffect(() => {
-    if (!session) return;
-    document.title = (session.title || '会话') + ' · YangCloud';
-    return () => { document.title = 'YangCloud · Cloud Agents'; };
-  }, [session && session.title]);
-
   const refreshQuiet = async () => {
     try { const s = await cloudApi<Session>('/sessions/' + id); setSession(s); } catch { /* the stream keeps working independently */ }
   };
@@ -368,6 +363,7 @@ export function useSessionController(id: string, starterPrompt: string) {
 
   const busy = !!session && (session.status === 'running' || session.status === 'rescheduling');
   const cannotSend = !!session && (!!session.archived_at || session.status === 'terminated');
+  const completionReminder = useCompletionReminder({ sessionId: id, title: session ? (session.title || '会话') : '', status: session?.status || '', busy, stopReason: session?.stop_reason });
 
   const loadOlder = async (quiet = false): Promise<boolean> => {
     if (!events.length || loadingOlderRef.current) return false;
@@ -743,10 +739,19 @@ export function useSessionController(id: string, starterPrompt: string) {
     seenBeforeDetachRef.current.clear(); detachedRef.current = false; setDetached(false);
   };
 
+  // Reviewing dismisses the reminder inside the session, then hands focus to the transcript.
+  const viewCompletionResult = () => {
+    returnToLatest();
+    completionReminder.dismissCompletionReminder();
+    window.requestAnimationFrame(() => { scrollRef.current?.focus({ preventScroll: true }); });
+  };
+
   return {
     session, events, streams, streamEntries, toolResults, todoPlan, recordedFiles, answerRecovery, continuationOffer, hasConversation, typing,
     loading, loadError, hasMore, loadingOlder, connection, modeSaving, modeError, changeResponseMode,
     answerJump,
+    completionReminderEnabled: completionReminder.completionReminderEnabled, completionReminderFinished: completionReminder.completionReminderFinished,
+    toggleCompletionReminder: completionReminder.toggleCompletionReminder, dismissCompletionReminder: completionReminder.dismissCompletionReminder, viewCompletionResult,
     webToolsSaving, webToolsError, toggleWebTools,
     queueSubmitting, queueCanceling, enqueueFollowup, cancelQueuedFollowup,
     budgetOpen, setBudgetOpen, budgetSaving, budgetError, clearBudgetError, openBudget, saveBudget,

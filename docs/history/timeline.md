@@ -1,12 +1,19 @@
 # 开发时间线与版本演进
 
-> 2026-12-23 · v4.73.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-23 · v4.74.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
 **一晚从 0 到 v2.2.0 不等于所有都一次写对。** 下表/叙述记录真实提交次序、每版目标、发现的问题与取舍；被修正的旧数字留在对应历史档案，不重写旧截图。下面的提交可由 `git log --oneline --decorate --stat` 核对；工作树提交是权威，文档中快照数值不代替 git。
 
-## v4.73.0 新会话再问：把一条提问带到新上下文，确认后完整预填（当前）
+## v4.74.0 本轮结束提醒：当前浏览器记住进行中与已结束，显式查看，不挤占聊天区（当前）
+
+- **需求判断**：长回答或工具回合可能运行数十秒到数分钟，用户切到别的标签做别的事容易忘记回来看。先提供明确可关闭、只属于当前浏览器的结束提醒，不承诺系统通知、不改变会话执行。
+- **实现**：纯前端 `completionReminder.ts` 存 `yangcloud.completion-reminder.v1`（只有 `on` 开启，失败回退关）并投影普通／进行中／已结束三种标签标题；`useCompletionReminder.ts` 只为此页亲眼观察的 `running`／`rescheduling`→`idle` 且非 `cancelled` 兑现提醒，初载或刷新不补播。工具条新增带 Bell 与真实 `aria-pressed` 的原生「结束提醒」；`CompletionReminderNotice.tsx` 用永远挂载的 polite live 区域和可关闭浅绿卡，说明真实收尾，提供「查看本轮结果」滚到最新、归还焦点并清理本回合提示，开关保持开启。提醒移到会话头后、主体网格外，在顶栏下 sticky，桌面与聊天列对齐，手机换行且关键按钮44px。真实回答 `###` 跳级被 axe 捕获，`markdownHeadings.ts` 只规整 Markdown AST 的标题展示深度（首级 `h2`、逐层最多加一），文字与代码不变。无新后端、表、依赖、模型调用或费用。
+- **真实验收**：加固生产与 Chrome159，自有隔离 Flash／Docker `direct` 两视口各 **43/43**（共86）。实际完成一回合并验证标题由进行中变已结束（通过真实后台 target 隐藏文档）、提醒完全可见且聊天区高度不再缩、两个按钮可点、查看结果交付焦点、刷新不重播；第二回合真实点停止得到 cancelled 并且不提醒，再用键盘关开关并刷新保持关。桌面费用 `.05 credits`，手机经历一次失败重调度后成功 `.15 credits`，之后取消无新增；UI 或刷新零额外模型调用或隐藏写入。归档18 PNG＋2脱敏 JSON。八态 axe `violations=[]`，但两端仍有 contrast incomplete，**不当通过或 WCAG**。
+- **自动门槛**：`pnpm verify` 退出0：**533项自动检查／235 TS/TSX模块／235节点／0本地环／0层违规／Session组合73模块／Vite1990**。见 [ADR-0098](../decisions/0098-completion-reminder.md)、[实现架构](../architecture/completion-reminder.md)与[验收报告](../verification/acceptance-report.md)。
+
+## v4.73.0 新会话再问：把一条提问带到新上下文，确认后完整预填（历史）
 
 - **需求判断**：真实咨询会话里同一类问题会在不同会话反复出现，旧上下文变长时用户可能希望主动换一个干净上下文重新提问；既有「重新编辑」只把旧提问载入当前草稿，会在原会话继续。新增「新会话再问」给用户明确选择，不自动重试、不复制旧历史。
 - **实现**：纯前端 `newSessionReuse.ts` 只生成可用预选、查询和一次性导航状态，`NewSessionReuseDialog.tsx` 复用共享确认框说明不继承旧记录／文件／工具结果与原稿保留、不停止原任务。确认复用既有新建会话设置，预选原 Agent、环境和仍可用记忆，显示来源标题、180字符节选、完整长度与未发送提示；只有显式创建才发一次既有创建请求得到空会话并把完整提问经已有 starterPrompt 预填输入框。手动发送前不建轮次、不调用模型或计费，原规范历史与草稿不变；无新后端、表、依赖或路由。

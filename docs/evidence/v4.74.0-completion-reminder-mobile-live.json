@@ -1,0 +1,641 @@
+{
+  "schema": "yangcloud-live-acceptance/v474",
+  "version": "4.74.0",
+  "feature": "completion-reminder",
+  "status": "final-pass",
+  "mode": "mobile",
+  "viewport": "390x844",
+  "browser": "Google Chrome 159.0.8154.110",
+  "startedAt": "2026-12-23T15:40:16.298Z",
+  "finishedAt": "2026-12-23T15:41:05.452Z",
+  "passed": 43,
+  "total": 43,
+  "failures": [],
+  "checks": [
+    {
+      "name": "fixture starts idle with no events before the one real send",
+      "ok": true
+    },
+    {
+      "name": "fresh browser: reminder defaults off and tab title is the ordinary conversation title",
+      "ok": true
+    },
+    {
+      "name": "toolbar has an enabled native reminder toggle and no system-notification copy",
+      "ok": true
+    },
+    {
+      "name": "initial layout has no outer horizontal overflow",
+      "ok": true
+    },
+    {
+      "name": "clicking 结束提醒 enables the pressed toggle, remembers on locally, and does not retire an idle session",
+      "ok": true
+    },
+    {
+      "name": "enabling the reminder sends no API request and makes no model call",
+      "ok": true
+    },
+    {
+      "name": "hard reload keeps the local on preference but does not replay an old idle completion",
+      "ok": true
+    },
+    {
+      "name": "the own fresh prompt is entered and the native Send is enabled before sending",
+      "ok": true
+    },
+    {
+      "name": "real send makes the enabled tab title show 进行中 · original title · YangCloud",
+      "ok": true
+    },
+    {
+      "name": "running page has the existing live progress and native Stop action",
+      "ok": true
+    },
+    {
+      "name": "while this conversation is actually hidden, its tab title changes to 已结束 · original title · YangCloud",
+      "ok": true
+    },
+    {
+      "name": "the in-page end notice is already mounted while the tab is hidden",
+      "ok": true
+    },
+    {
+      "name": "returning to the visible conversation still shows the ended title and one visible completion notice",
+      "ok": true
+    },
+    {
+      "name": "the notice uses the recorded normal stop reason, neutral result wording, and native result/dismiss actions",
+      "ok": true
+    },
+    {
+      "name": "notice buttons meet touch height at this viewport and never create outer horizontal overflow",
+      "ok": true
+    },
+    {
+      "name": "finished notice is fully visible below the sticky topbar at the current window scroll position",
+      "ok": true
+    },
+    {
+      "name": "finished notice does not overlap the transcript follow-latest control",
+      "ok": true
+    },
+    {
+      "name": "reminder controls remain unobscured and hit-testable at their centers",
+      "ok": true
+    },
+    {
+      "name": "showing the reminder leaves the transcript viewport height unchanged (no shrink to a sliver)",
+      "ok": true
+    },
+    {
+      "name": "a real model answer was persisted for this own prompt, with the direct agent still idle",
+      "ok": true
+    },
+    {
+      "name": "the real turn recorded model usage and positive credit cost in the ledger",
+      "ok": true
+    },
+    {
+      "name": "a single real turn is durably complete: idle with a non-cancelled stop, one answer, billed usage",
+      "ok": true
+    },
+    {
+      "name": "turning the reminder on, finishing and returning so far caused only the one explicit user-message POST",
+      "ok": true
+    },
+    {
+      "name": "dismissing the notice leaves transcript height unchanged, confirming it lives outside the fixed-height chat panel",
+      "ok": true
+    },
+    {
+      "name": "查看本轮结果 brings the transcript to the latest result and restores keyboard focus to it",
+      "ok": true
+    },
+    {
+      "name": "查看本轮结果 dismisses only the in-session notice, restores ordinary title, and keeps local preference on",
+      "ok": true
+    },
+    {
+      "name": "after the notice is dismissed, hard reload keeps reminder on and does not resurrect the ended notice or title",
+      "ok": true
+    },
+    {
+      "name": "view, dismiss and reload write no canonical session/event/turn rows and add no model usage",
+      "ok": true
+    },
+    {
+      "name": "explicit Stop returns idle and is a cancelled turn for this own second prompt",
+      "ok": true
+    },
+    {
+      "name": "manual Stop is suppressed: no 已结束 title and no completion notice while reminder remains enabled",
+      "ok": true
+    },
+    {
+      "name": "keyboard Enter toggles reminder off: aria-pressed false, local preference off, normal title and no notice",
+      "ok": true
+    },
+    {
+      "name": "hard reload preserves local off and still shows only the ordinary title",
+      "ok": true
+    },
+    {
+      "name": "no hidden telemetry/model call from reminder: writes are exactly two user messages plus the explicit cancel",
+      "ok": true
+    },
+    {
+      "name": "after cancelling, durable history has two user messages and exactly one completed answer; usage never decreases",
+      "ok": true
+    },
+    {
+      "name": "browser console/runtime/network logs and failed HTTP responses all empty",
+      "ok": true
+    },
+    {
+      "name": "axe violations zero: idle-off",
+      "ok": true
+    },
+    {
+      "name": "axe violations zero: enabled-idle",
+      "ok": true
+    },
+    {
+      "name": "axe violations zero: running",
+      "ok": true
+    },
+    {
+      "name": "axe violations zero: finished-banner",
+      "ok": true
+    },
+    {
+      "name": "axe violations zero: after-view-results",
+      "ok": true
+    },
+    {
+      "name": "axe violations zero: reloaded-cleared",
+      "ok": true
+    },
+    {
+      "name": "axe violations zero: stopped-no-reminder",
+      "ok": true
+    },
+    {
+      "name": "axe violations zero: disabled-after-reload",
+      "ok": true
+    }
+  ],
+  "notes": [
+    "Own isolated QA fixture only; the browser sends one real OpenCode Go Flash direct-mode turn per viewport, no tools or private sessions.",
+    "The reminder is a browser-local UI preference: no system Notification permission, no message or model call is made by enabling, finishing, dismissing or reloading.",
+    "axe violations must be zero; color-contrast incomplete results are retained but never counted as passed or WCAG certified."
+  ],
+  "fixture": {
+    "sessionId": "sess_1d326c3fdac6fe5b87fb5aad",
+    "title": "QA v4.74.0｜本轮结束提醒验收（移动）",
+    "promptCharacters": 172,
+    "ownership": "own synthetic QA session in this workspace"
+  },
+  "initial": {
+    "title": "QA v4.74.0｜本轮结束提醒验收（移动） · YangCloud",
+    "pressed": "false",
+    "storage": "off",
+    "aria": "本轮结束提醒，未开启；点击开启，在标签页标题显示进行中与已结束，并在本轮结束时提醒",
+    "buttonTitle": "仅在此浏览器记住此设置。开启后，等待期间标签页标题会显示「进行中」，本轮结束后改为「已结束」并在会话顶部提醒；离开或刷新该会话后不保留结束提醒。不会发送系统通知，也不会发送消息或调用模型。",
+    "buttonRect": {
+      "w": 93,
+      "h": 44,
+      "x": 165,
+      "y": 501.359375
+    },
+    "notice": null,
+    "scroll": {
+      "top": 0,
+      "height": 122,
+      "scrollHeight": 468,
+      "focused": false
+    }
+  },
+  "enabledIdle": {
+    "title": "QA v4.74.0｜本轮结束提醒验收（移动） · YangCloud",
+    "pressed": "true",
+    "storage": "on",
+    "aria": "本轮结束提醒，已开启；点击关闭标签页标题提示和本轮结束提醒",
+    "notice": null
+  },
+  "idleChatHeight": 122,
+  "running": {
+    "clickedAt": "2026-12-23T15:40:21.637Z",
+    "sawRunningMs": 1,
+    "title": "进行中 · QA v4.74.0｜本轮结束提醒验收（移动） · YangCloud",
+    "pressed": "true",
+    "live": "本轮已进行 0.0 秒",
+    "actions": [
+      {
+        "text": "添加图片",
+        "cls": "btn btn-outline btn-sm",
+        "disabled": true
+      },
+      {
+        "text": "排队下一轮",
+        "cls": "btn btn-primary btn-sm composer-queue-send",
+        "disabled": true
+      },
+      {
+        "text": "停止本轮",
+        "cls": "btn btn-outline btn-sm",
+        "disabled": false
+      }
+    ],
+    "notice": null
+  },
+  "background": {
+    "visibility": "hidden",
+    "title": "已结束 · QA v4.74.0｜本轮结束提醒验收（移动） · YangCloud",
+    "notice": {
+      "text": "本轮已结束\n任务完成，可以回来查看本轮结果。\n查看本轮结果\n关闭提醒",
+      "data": "finished"
+    },
+    "live": "",
+    "sawFinishedAfterAwayMs": 34151
+  },
+  "afterFirstTurn": {
+    "apiStatus": "idle",
+    "stopReason": {
+      "type": "end_turn"
+    },
+    "expectedDetail": "任务完成，可以回来查看本轮结果。",
+    "title": "已结束 · QA v4.74.0｜本轮结束提醒验收（移动） · YangCloud",
+    "notice": {
+      "text": "本轮已结束\n任务完成，可以回来查看本轮结果。\n查看本轮结果\n关闭提醒",
+      "aria": "本轮结束提醒",
+      "data": "finished",
+      "w": 344,
+      "h": 112.9375,
+      "x": 23,
+      "y": 61,
+      "top": 61,
+      "bottom": 173.9375,
+      "left": 23,
+      "right": 367
+    },
+    "polite": [
+      "本轮已结束。任务完成，可以回来查看本轮结果。"
+    ],
+    "actions": [
+      {
+        "text": "查看本轮结果",
+        "w": 156,
+        "h": 44,
+        "x": 35,
+        "y": 117.9375,
+        "disabled": false,
+        "hitsCenter": true
+      },
+      {
+        "text": "关闭提醒",
+        "w": 156,
+        "h": 44,
+        "x": 199,
+        "y": 117.9375,
+        "disabled": false,
+        "hitsCenter": true
+      }
+    ],
+    "scroll": {
+      "top": 895,
+      "height": 122,
+      "scrollHeight": 1017,
+      "focused": false
+    },
+    "geometry": {
+      "viewportH": 844,
+      "scrollY": 707,
+      "topbar": {
+        "top": 0,
+        "bottom": 54,
+        "height": 54
+      },
+      "notice": {
+        "top": 61,
+        "bottom": 173.9375,
+        "left": 23,
+        "right": 367,
+        "height": 112.9375,
+        "width": 344
+      },
+      "jumpLatest": null,
+      "main": {
+        "top": -128.390625,
+        "bottom": 462.40625,
+        "height": 590.796875
+      }
+    },
+    "noticeButtons": [
+      {
+        "text": "查看本轮结果",
+        "w": 156,
+        "h": 44,
+        "x": 35,
+        "y": 117.9375,
+        "disabled": false,
+        "hitsCenter": true
+      },
+      {
+        "text": "关闭提醒",
+        "w": 156,
+        "h": 44,
+        "x": 199,
+        "y": 117.9375,
+        "disabled": false,
+        "hitsCenter": true
+      }
+    ],
+    "idleChatHeight": 122
+  },
+  "realTurn": {
+    "userMessages": 1,
+    "answerMessages": 1,
+    "answerCharacters": 356,
+    "ackStartObserved": true,
+    "endMarkerObserved": true,
+    "usage": {
+      "model_credits": 0.15,
+      "sandbox_runtime_credits": 0,
+      "tool_credits": {},
+      "total_credits": 0.15
+    },
+    "events": [
+      "user.message",
+      "session.status_running",
+      "span.model_request_start",
+      "span.model_request_end",
+      "session.status_rescheduled",
+      "session.status_running",
+      "span.model_request_start",
+      "agent.thinking",
+      "agent.message",
+      "span.model_request_end",
+      "session.usage",
+      "session.status_idle"
+    ]
+  },
+  "afterFirstUsage": {
+    "calls": 572,
+    "credits": 53.99,
+    "input_tokens": 2096403,
+    "output_tokens": 268336
+  },
+  "beforeView": {
+    "scroll": {
+      "top": 84,
+      "height": 122,
+      "scrollHeight": 1017,
+      "focused": false
+    },
+    "title": "已结束 · QA v4.74.0｜本轮结束提醒验收（移动） · YangCloud"
+  },
+  "afterView": {
+    "title": "QA v4.74.0｜本轮结束提醒验收（移动） · YangCloud",
+    "notice": 0,
+    "scroll": {
+      "top": 895,
+      "height": 122,
+      "scrollHeight": 1017,
+      "focused": true
+    },
+    "activeTag": "DIV",
+    "activeClass": "chat-scroll",
+    "storage": "on"
+  },
+  "afterUiOnly": {
+    "snapshot": {
+      "sessionSha": "05c78e991cb47624b39ba6bff17fe2d666c40f74208b507c0101c53c45432d42",
+      "eventsSha": "e1d8bb7b3b5465d9fe5823dc34afbfe13247ae6732edc3be362bc08f1cc995d7",
+      "turnsSha": "94644c90e41de9ff723a8a2cf9c3cea22eedd249fa9b1be946d689589c9ad0d1",
+      "status": "idle",
+      "stopReason": "{\"type\":\"end_turn\"}",
+      "eventCount": 12,
+      "turnCount": 1,
+      "userEvents": 1,
+      "answerEvents": 1
+    },
+    "usage": {
+      "calls": 572,
+      "credits": 53.99,
+      "input_tokens": 2096403,
+      "output_tokens": 268336
+    }
+  },
+  "cancelled": {
+    "title": "QA v4.74.0｜本轮结束提醒验收（移动） · YangCloud",
+    "noticeCount": 0,
+    "notice": null,
+    "storage": "on",
+    "pressed": "true",
+    "apiStatus": "idle",
+    "stopReason": {
+      "type": "cancelled"
+    },
+    "isCancelled": true,
+    "usage": {
+      "model_credits": 0.15,
+      "sandbox_runtime_credits": 0,
+      "tool_credits": {},
+      "total_credits": 0.15
+    }
+  },
+  "disabled": {
+    "title": "QA v4.74.0｜本轮结束提醒验收（移动） · YangCloud",
+    "pressed": "false",
+    "storage": "off",
+    "noticeCount": 0,
+    "activeClass": "outline-open completion-reminder-toggle",
+    "aria": "本轮结束提醒，未开启；点击开启，在标签页标题显示进行中与已结束，并在本轮结束时提醒"
+  },
+  "disabledReloaded": {
+    "title": "QA v4.74.0｜本轮结束提醒验收（移动） · YangCloud",
+    "pressed": "false",
+    "storage": "off",
+    "noticeCount": 0
+  },
+  "after": {
+    "snapshot": {
+      "sessionSha": "3b8cd5a6c36cf61705e2a54103a3d14e063665461cad76becc3a015360f8e0ae",
+      "eventsSha": "69a9353cfb51ed13af9df53433237890c41b8fde06bebc8711aaf519bd431ccb",
+      "turnsSha": "1e02508873e9c7e580cbac638525957ec54cba83277e8ba5ac683be9688b1c91",
+      "status": "idle",
+      "stopReason": "{\"type\":\"cancelled\"}",
+      "eventCount": 17,
+      "turnCount": 2,
+      "userEvents": 2,
+      "answerEvents": 1
+    },
+    "usage": {
+      "calls": 572,
+      "credits": 53.99,
+      "input_tokens": 2096403,
+      "output_tokens": 268336
+    }
+  },
+  "writes": [
+    {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/sess_1d326c3fdac6fe5b87fb5aad/events"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/sess_1d326c3fdac6fe5b87fb5aad/events"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/sess_1d326c3fdac6fe5b87fb5aad/cancel"
+    }
+  ],
+  "errors": {
+    "console": [],
+    "runtime": [],
+    "log": [],
+    "http": []
+  },
+  "axe": [
+    {
+      "state": "idle-off",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 39,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 2
+        }
+      ],
+      "incompleteNodes": 2
+    },
+    {
+      "state": "enabled-idle",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 39,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 2
+        }
+      ],
+      "incompleteNodes": 2
+    },
+    {
+      "state": "running",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 40,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 3
+        }
+      ],
+      "incompleteNodes": 3
+    },
+    {
+      "state": "finished-banner",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 42,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 8
+        }
+      ],
+      "incompleteNodes": 8
+    },
+    {
+      "state": "after-view-results",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 42,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 8
+        }
+      ],
+      "incompleteNodes": 8
+    },
+    {
+      "state": "reloaded-cleared",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 42,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 8
+        }
+      ],
+      "incompleteNodes": 8
+    },
+    {
+      "state": "stopped-no-reminder",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 42,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 11
+        }
+      ],
+      "incompleteNodes": 11
+    },
+    {
+      "state": "disabled-after-reload",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 42,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 10
+        }
+      ],
+      "incompleteNodes": 10
+    }
+  ],
+  "axeCaveat": {
+    "violationNodes": 0,
+    "incompleteColorContrastNodes": 52,
+    "note": "incomplete color-contrast is retained, never counted as a pass or WCAG certification."
+  },
+  "screens": [
+    "v4.74.0-completion-reminder-mobile-01-idle-off.png",
+    "v4.74.0-completion-reminder-mobile-02-enabled-idle.png",
+    "v4.74.0-completion-reminder-mobile-03-running-title.png",
+    "v4.74.0-completion-reminder-mobile-04-finished-while-hidden.png",
+    "v4.74.0-completion-reminder-mobile-05-finished-banner.png",
+    "v4.74.0-completion-reminder-mobile-06-view-results.png",
+    "v4.74.0-completion-reminder-mobile-07-reloaded-cleared.png",
+    "v4.74.0-completion-reminder-mobile-08-stopped-no-reminder.png",
+    "v4.74.0-completion-reminder-mobile-09-disabled-after-reload.png"
+  ],
+  "defectsFoundAndFixed": [
+    {
+      "id": "reminder_layout_collapsed_transcript",
+      "found": "Real Chrome visual review: the notice was a flex child of the fixed-height session panel, shrinking the transcript and placing the floating follow control over it.",
+      "fix": "Moved the notice as a sibling above the session grid; sticky below the topbar, aligned to the transcript column on wide screens. Final geometry: desktop notice top67/bottom125.94 while chat stays399px high; mobile top61/bottom173.94 while chat stays122px high."
+    },
+    {
+      "id": "heading_order",
+      "found": "axe heading-order on late states after the layout fix: the real direct answer began with h3 after the page h1.",
+      "fix": "remarkNormalizeHeadingOrder normalizes rendered Markdown heading levels in document order; first at most h2, no jump deeper than one. Late-state axe heading-order no longer appears."
+    }
+  ],
+  "observations": {
+    "desktopCredit": "0.05 credits, one recorded model request; end_turn",
+    "mobileCredit": "0.15 credits, first recorded model request failed/retried with session.status_rescheduled; final end_turn",
+    "manualStop": "cancelled attempts suppressed the title/notice",
+    "caveat": "axe violations zero is not a WCAG certification; color-contrast incomplete remains."
+  }
+}

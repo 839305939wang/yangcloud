@@ -7,6 +7,7 @@ import type { DraftStatus } from '../features/session/useSessionDraft';
 import SessionHeader from '../features/session/SessionHeader';
 import ChatTimeline from '../features/session/ChatTimeline';
 import AnswerJumpNotice from '../features/session/AnswerJumpNotice';
+import CompletionReminderNotice from '../features/session/CompletionReminderNotice';
 import ChatComposer from '../features/session/ChatComposer';
 import AnswerRecovery from '../features/session/AnswerRecovery';
 import ContinuationOffer from '../features/session/ContinuationOffer';
@@ -63,10 +64,12 @@ function SessionDetailSession({ id, starterPrompt }: { id: string; starterPrompt
   return (
     <div className="page session-page">
       <SessionHeader session={session} connection={c.connection} onCopyTranscript={c.copyTranscript} onOpenExport={c.openExport} onOpenRename={c.openRename} onOpenArchive={() => c.setArchiveOpen(true)} onRestore={() => void c.restoreSession()} restoring={c.restoring} terminalAvailable={terminal.terminalAvailable} terminalHint={terminal.terminalHint} onOpenTerminal={terminal.openTerminal} onOpenModel={() => c.setModelPickerOpen(true)} modelEditable={!busy && !c.sending && !cannotSend && !c.modelSaving} modelHint={modelBlockedReason} onTogglePin={() => void c.togglePin()} pinning={c.pinning} pinError={c.pinError} />
+      {/* Sticky completion notice sits above the grid so it cannot shrink the transcript or collide with its floating follow control. */}
+      <CompletionReminderNotice visible={c.completionReminderFinished} stopReason={session.stop_reason} onView={c.viewCompletionResult} onDismiss={c.dismissCompletionReminder} />
       <div className="session-layout">
         <section className="session-main card">
 
-          <SessionChatToolbar busy={busy} status={session.status} hasMore={c.hasMore} events={c.events} outlineCount={c.outline.entries.length} onOpenOutline={c.outline.openOutline} findCount={c.find.messageCount} onOpenFind={c.find.openFind} conversationOnly={c.conversationOnly} onToggleConversation={c.toggleConversationOnly} largeReading={c.largeReading} onToggleLargeReading={c.toggleLargeReading} />
+          <SessionChatToolbar busy={busy} status={session.status} hasMore={c.hasMore} events={c.events} outlineCount={c.outline.entries.length} onOpenOutline={c.outline.openOutline} findCount={c.find.messageCount} onOpenFind={c.find.openFind} conversationOnly={c.conversationOnly} onToggleConversation={c.toggleConversationOnly} largeReading={c.largeReading} onToggleLargeReading={c.toggleLargeReading} completionReminder={c.completionReminderEnabled} onToggleCompletionReminder={c.toggleCompletionReminder} />
           <AnswerJumpNotice state={c.answerJump.state} onRetry={c.answerJump.retry} onContinue={c.answerJump.continueSearch} onClear={c.answerJump.clear} />
           <TodoCompact plan={c.todoPlan} />
           <ChatTimeline session={session} events={c.events} streamEntries={c.streamEntries} toolResults={c.toolResults} busy={busy} cannotSend={cannotSend} sending={c.sending} hasMore={c.hasMore} loadingOlder={c.loadingOlder} typing={c.typing} onLoadOlder={c.loadOlder} onSuggestion={c.submit} scrollRef={c.scrollRef} onScroll={c.onScroll} detached={c.detached} unseenMessages={c.unseenMessages} onReturnToLatest={c.returnToLatest} conversationOnly={c.conversationOnly} largeReading={c.largeReading} onReuseQuestion={c.reuseQuestion} onStartNewSessionQuestion={c.startNewSessionQuestion} quoteCandidate={c.quoteSelection.candidate} onQuoteSelection={c.applySelectedAnswerQuote} onOpenQuotePicker={c.openAnswerQuotePicker} answerBookmarks={c.answerBookmarks} answerBookmarkPending={c.answerBookmarkPending} answerBookmarkStatus={c.answerBookmarkStatus} onToggleAnswerBookmark={c.toggleAnswerBookmark} locatedEventId={c.answerJump.state.status === 'located' && c.answerJump.state.highlight ? c.answerJump.state.eventId : undefined} />

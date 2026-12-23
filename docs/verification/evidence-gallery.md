@@ -1,13 +1,35 @@
 # 证据图库
 
-> 2026-12-23 · v4.73.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-23 · v4.74.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.73 → v4.72 → v4.71 → v4.70 → v4.69 → v4.68 → v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **840 件原始证据 = 657 PNG + 52 JPEG + 131 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.74 → v4.73 → v4.72 → v4.71 → v4.70 → v4.69 → v4.68 → v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **840 件原始证据 = 657 PNG + 52 JPEG + 131 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
 
-## v4.73.0 新会话再问：从旧提问到新上下文，确认后完整预填（当前）
+## v4.74.0 本轮结束提醒：浏览器本地提醒，不挤占聊天区（当前）
+
+**范围与结果**：纯前端、默认关闭的当前浏览器本地提醒，不申请系统通知。真实加固生产、Chrome159、自有隔离 OpenCode Go Flash／Docker `direct` 会话：桌面1440×900真实鼠标、手机390×844真实触控各 **43/43**，共 **86/86**。开启后，仅本页实际观察到忙碌→空闲才提醒一次；标题从进行中变已结束。真实后台 target 验证隐藏时的标题，回到会话可见浅绿提醒卡；「查看本轮结果」滚到最新、焦点归还会话记录并清掉旧提示而开关保持开，刷新不重播。桌面真实完成记 `.05 credits`；手机记录一次失败重调度后成功 `.15 credits`。随后两视口均真实点击「停止本轮」得到 `cancelled`；即使开关还开着也不提醒，再用真实键盘关开关并刷新核对关闭持久。
+
+**发现并修复**：第一轮目检发现提醒原在固定高度会话主体内，手机出现提醒时聊天滚动区只剩24px且按钮重叠；已移出主体网格，改为顶栏下显示且不占滚动高度，手机提醒动作44px。随后 axe 在真实直接回答起始 `###` 捕获 `heading-order`：新增只改展示深度的 Markdown 标题层级归一，首级为 `h2`，逐层最多加一，不改原文或代码。终验两视口各43/43，错误数组全空，只有用户消息与停止请求，UI／刷新不触发额外模型调用或隐藏写入。
+
+| 真实操作状态 | 桌面1440×900 | 手机390×844 |
+|---|---|---|
+| 初始：结束提醒默认关闭，标题为普通状态 | ![桌面01-idle-off](../evidence/v4.74.0-completion-reminder-desktop-01-idle-off.png) | ![手机01-idle-off](../evidence/v4.74.0-completion-reminder-mobile-01-idle-off.png) |
+| 开启：仅当前浏览器记住，空闲不补播 | ![桌面02-enabled-idle](../evidence/v4.74.0-completion-reminder-desktop-02-enabled-idle.png) | ![手机02-enabled-idle](../evidence/v4.74.0-completion-reminder-mobile-02-enabled-idle.png) |
+| 真实回合进行中：标题带「进行中 ·」 | ![桌面03-running-title](../evidence/v4.74.0-completion-reminder-desktop-03-running-title.png) | ![手机03-running-title](../evidence/v4.74.0-completion-reminder-mobile-03-running-title.png) |
+| 标签页在后台时本轮结束：标题已结束 | ![桌面04-finished-while-hidden](../evidence/v4.74.0-completion-reminder-desktop-04-finished-while-hidden.png) | ![手机04-finished-while-hidden](../evidence/v4.74.0-completion-reminder-mobile-04-finished-while-hidden.png) |
+| 回到会话：顶栏下可见提醒，不挤压聊天区 | ![桌面05-finished-banner](../evidence/v4.74.0-completion-reminder-desktop-05-finished-banner.png) | ![手机05-finished-banner](../evidence/v4.74.0-completion-reminder-mobile-05-finished-banner.png) |
+| 查看本轮结果：回到最新并清空提示，开关仍开 | ![桌面06-view-results](../evidence/v4.74.0-completion-reminder-desktop-06-view-results.png) | ![手机06-view-results](../evidence/v4.74.0-completion-reminder-mobile-06-view-results.png) |
+| 硬刷新：开启偏好保留但不重播旧提醒 | ![桌面07-reloaded-cleared](../evidence/v4.74.0-completion-reminder-desktop-07-reloaded-cleared.png) | ![手机07-reloaded-cleared](../evidence/v4.74.0-completion-reminder-mobile-07-reloaded-cleared.png) |
+| 真实点击停止：用户主动取消，不提醒 | ![桌面08-stopped-no-reminder](../evidence/v4.74.0-completion-reminder-desktop-08-stopped-no-reminder.png) | ![手机08-stopped-no-reminder](../evidence/v4.74.0-completion-reminder-mobile-08-stopped-no-reminder.png) |
+| 原生开关键盘关闭：刷新仍保持关闭 | ![桌面09-disabled-after-reload](../evidence/v4.74.0-completion-reminder-desktop-09-disabled-after-reload.png) | ![手机09-disabled-after-reload](../evidence/v4.74.0-completion-reminder-mobile-09-disabled-after-reload.png) |
+
+- **证据与边界**：[桌面脱敏 JSON](../evidence/v4.74.0-completion-reminder-desktop-live.json) · [手机脱敏 JSON](../evidence/v4.74.0-completion-reminder-mobile-live.json)。八态 axe `violations=[]`，但桌面分别3／3／7／15／14／14／23／21、手机2／2／3／8／8／8／11／10节点仍为 `color-contrast` incomplete，**绝不当通过或 WCAG**。只是当前浏览器标签标题与页内提醒，不是系统通知、声音、推送、邮件或用户必然看到；不改规范历史、预算、模型或计费。
+
+见[ADR-0098](../decisions/0098-completion-reminder.md)、[实现架构](../architecture/completion-reminder.md)与[验收报告](./acceptance-report.md)。
+
+## v4.73.0 新会话再问：从旧提问到新上下文，确认后完整预填（历史）
 
 **范围与结果**：加固生产、真实 Chrome159、自有的隔离 QA Agent 与一条本轮创建的真实 OpenCode Go Flash 直接答复提问（作答阶段1次调用、约0.01 credits；浏览器验收本身无模型调用）。桌面1440×900真实鼠标、手机390×844真实触控各 **37/37**，共 **74/74**。真实操作保留原会话本地草稿；点击纯文字提问的原生「新会话再问」得到共享可访问确认框，Escape取消不改稿且焦点归还；确认后进入既有新建会话设置，原 Agent／环境预选，显示来源、180字符预览与完整233字符提示；只有明确创建才产生不同空会话并把完整提问逐字预填到可编辑输入框，未发送、未建轮次，硬刷新仍保留全文，返回原会话草稿原样保留。两视口各只发一次创建会话POST，零模型调用／费用，新会话零事件／轮次／聊天行／用量／待发，来源规范哈希不变，错误为空。
 

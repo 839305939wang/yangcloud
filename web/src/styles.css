@@ -4192,6 +4192,29 @@ body.modal-open { overflow: hidden; }
 }
 
 /* v4.73.0 — take a text-only past question to a fresh session after explicit confirmation. */
+
+/* v4.74.0 — opt-in tab-title cue and in-session notice when an observed turn ends. */
+.completion-reminder-toggle[aria-pressed="true"] { border-color: #3e7758; background: #e4f0e7; color: #143e29; }
+.completion-reminder { display: flex; align-items: center; gap: 10px; position: sticky; top: 67px; z-index: 30; width: calc(100% - 28px); max-width: 900px; margin: 10px auto 2px; padding: 9px 11px; border: 1px solid #96b8a0; border-radius: 11px; background: #eef6ee; color: #173d2b; font-size: 12px; line-height: 1.6; box-shadow: 0 6px 18px -14px rgba(16, 56, 36, .65); box-sizing: border-box; }
+@media (min-width: 921px) { .session-page > .completion-reminder { width: calc(100% - 292px); max-width: none; margin-left: 0; margin-right: 0; } }
+.completion-reminder-icon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: #d9ebdd; color: #1e5539; }
+.completion-reminder-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.completion-reminder-copy strong { color: #123d28; font-size: 12.5px; font-weight: 700; line-height: 1.5; }
+.completion-reminder-copy span { color: #254a36; font-size: 12px; overflow-wrap: anywhere; }
+.completion-reminder-actions { display: flex; align-items: center; flex: none; gap: 6px; }
+.completion-reminder-view, .completion-reminder-dismiss { min-height: 32px; padding: 0 11px; border-radius: 8px; font: inherit; font-size: 12px; font-weight: 650; line-height: 1.3; cursor: pointer; white-space: nowrap; }
+.completion-reminder-view { border: 1px solid #245c41; background: #245c41; color: #fff; }
+.completion-reminder-view:hover { border-color: #18442f; background: #18442f; }
+.completion-reminder-dismiss { border: 1px solid #a5b8a3; background: #fffdf7; color: #24432f; }
+.completion-reminder-dismiss:hover { background: #e2efe4; }
+.completion-reminder-view:focus-visible, .completion-reminder-dismiss:focus-visible { outline: 2px solid #165438; outline-offset: 2px; }
+@media (max-width: 600px) {
+  .completion-reminder { flex-wrap: wrap; gap: 7px 8px; top: 61px; width: calc(100% - 18px); margin: 8px auto 3px; padding: 10px 11px 11px; }
+  .completion-reminder-copy { flex: 1 1 calc(100% - 42px); }
+  .completion-reminder-actions { width: 100%; gap: 8px; }
+  .completion-reminder-view, .completion-reminder-dismiss { flex: 1; min-height: 44px; padding: 0 12px; }
+}
+
 .chat-question-new-session { background: #edf4ea; color: #204a35; }
 .chat-question-new-session:hover { background: #deebdd; color: #143b29; }
 .tpl-starter-origin { margin: 7px 0 0; color: #385342; font-size: 11.5px; font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }

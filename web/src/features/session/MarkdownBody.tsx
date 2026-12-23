@@ -2,6 +2,7 @@ import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { CopyButton } from '../../components';
 import { answerCodeBlock } from './answerCopy';
+import { remarkNormalizeHeadingOrder } from './markdownHeadings';
 
 // Horizontal scrolling code needs a keyboard focus stop. ReactMarkdown passes its
 // syntax-tree node separately; do not forward that non-DOM prop to the element.
@@ -24,5 +25,5 @@ const components: Components = {
 };
 
 export default function MarkdownBody({ children }: { children: string }) {
-  return <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>{children}</ReactMarkdown>;
+  return <ReactMarkdown remarkPlugins={[remarkGfm, remarkNormalizeHeadingOrder]} components={components}>{children}</ReactMarkdown>;
 }

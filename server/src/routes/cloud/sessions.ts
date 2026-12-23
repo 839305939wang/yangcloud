@@ -13,6 +13,7 @@ import { hasActiveTerminal } from '../../terminal-service.ts';
 import { getModelInfo } from '../../model-catalog.ts';
 import { sessionModelKey, usableChatModel } from '../../session-model.ts';
 import { normalizeSessionPinned } from '../../session-pin.ts';
+import { normalizeAnswerOnly } from '../../answer-only.ts';
 
 export function registerSessionRoutes(router: express.Router): void {
 // ---- Sessions ----
@@ -179,6 +180,14 @@ router.get('/sessions/:id/events', (req, res) => {
 router.post('/sessions/:id/events', (req, res) => {
   const s = sessionForWrite(req.params.id); const b = B(req);
   if (!Array.isArray(b.events) || b.events.length === 0) throw err(400, 'events 必须是非空数组。');
+  const parsedAnswerOnly = normalizeAnswerOnly(b.answer_only);
+  if (!parsedAnswerOnly.ok) throw err(400, parsedAnswerOnly.message, 'invalid_request_error', parsedAnswerOnly.code);
+  const answerOnly = parsedAnswerOnly.answerOnly;
+  if (answerOnly) {
+    if (b.busy_mode === 'steer') throw err(400, 'answer_only 只用于普通的新消息，不能与 busy_mode:"steer" 同时使用。', 'invalid_request_error', 'invalid_answer_only');
+    if (b.events.filter((e: any) => e?.type === 'user.message').length !== 1 || b.events.some((e: any) => e?.type !== 'user.message')) throw err(400, 'answer_only 的批次只能包含一条 user.message，不能夹带其他事件。', 'invalid_request_error', 'invalid_answer_only');
+    if (activeTurn(s.id)) throw err(409, '本轮尚未结束，不能整理已有结果。请等待智能体完成后再试。', 'conflict_error', 'session_busy');
+  }
   const busyMode = b.busy_mode === undefined ? 'reject' : b.busy_mode;
   if (!['reject', 'steer'].includes(busyMode)) throw err(400, 'busy_mode 只能是 reject 或 steer。');
   if (activeTurn(s.id) && busyMode === 'reject') throw err(409, 'Session 当前正在运行一个 turn，请等待完成后再发送用户消息，或使用 busy_mode:"steer"。');
@@ -200,7 +209,7 @@ router.post('/sessions/:id/events', (req, res) => {
       if (activeTurn(s.id) && busyMode === 'steer' && hadTurn) { /* subsequent steer */ }
       if (hadTurn) throw err(400, '一个批次中仅支持一个 user.message。');
       hadTurn = true;
-      const r = submitUserEvent(s.id, ev.content); out.push(r.ev.event);
+      const r = submitUserEvent(s.id, ev.content, { answerOnly }); out.push(r.ev.event);
     } else if (ev.type === 'user.interrupt') {
       const active = activeTurn(s.id); if (active) requestCancel(s.id);
       const r = appendEvent(s.id, 'user.interrupt', { ...(ev.session_thread_id ? { session_thread_id: ev.session_thread_id } : {}) });

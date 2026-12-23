@@ -66,7 +66,7 @@ export function blockText(blocks: any): string {
   return userBlocksText(blocks);
 }
 const DEFAULT_NEW_TITLES = ['', '新会话', '新的会话', 'Untitled'];
-export function submitUserEvent(sessionId: string, blocks: any[]): { ev: any; turnId: string | null } {
+export function submitUserEvent(sessionId: string, blocks: any[], options: { answerOnly?: boolean } = {}): { ev: any; turnId: string | null } {
   const acceptedMs = Date.now();
   const s = findSession(sessionId);
   if (s.archived_at) throw err(409, '已归档的 Session 不能接收用户消息。', 'conflict_error');
@@ -89,7 +89,7 @@ export function submitUserEvent(sessionId: string, blocks: any[]): { ev: any; tu
     return { ev, turnId: active.id };
   }
   const turnId = rid('turn');
-  run('INSERT INTO turns (id, session_id, user_event_id, status, created_at) VALUES (?, ?, ?, ?, ?)', turnId, sessionId, ev.event.id, 'queued', now());
+  run('INSERT INTO turns (id, session_id, user_event_id, status, answer_only, created_at) VALUES (?, ?, ?, ?, ?, ?)', turnId, sessionId, ev.event.id, 'queued', options.answerOnly === true ? 1 : 0, now());
   recordUserMessage(sessionId, turnId, ev.event.id, normalized);
   run('UPDATE sessions SET updated_at = ?, last_message_at = ? WHERE id = ?', now(), now(), sessionId);
   scheduleRunner(sessionId);

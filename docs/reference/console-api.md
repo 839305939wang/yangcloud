@@ -1,6 +1,8 @@
-# 控制台 API 参考（最新增补 v4.62.0；详细基线 v4.34）
+# 控制台 API 参考（最新增补 v4.63.0；详细基线 v4.34）
 >
-> **v4.62.0（当前）**：`GET /api/console/sessions` 与分页响应中的每行新增只读 `pinned_at`（服务端时间或 `null`），同标签／搜索／可见性筛选后先按置顶时间降序，再按原 `updated_at DESC, rowid DESC`；未置顶或取消后按原最近更新时间，不复制行、不改 `total`、`page_info` 或其它资源。写操作复用公开 Cloud API 的严格布尔 `pinned`（400 `invalid_pinned` 原子拒绝，纯置顶不改 `updated_at`、真实改变才发 `session.updated`），控制台不新增写路由或排序参数。详见[会话置顶 API](./api-session-pin.md)与[ADR-0086](../decisions/0086-session-pin.md)。
+> **v4.63.0（当前；无新增控制台资源端点或字段）**：恢复卡「整理已有结果」由已登录控制台页面直接复用公开 Cloud `POST /api/v1/cloud/sessions/:id/events`，请求仅一条普通 `user.message` 加严格布尔 `answer_only:true`；控制台没有新增 BFF 路由、字段或鉴权例外。该请求的校验、409 守卫、按回合生效与真实计费见[整理恢复 API](./api-answer-only-recovery.md)；控制台会话读取仍为既有事件、状态、账本与 `_ui` 投影，AXE／多次重试结论不改变 API 契约。
+>
+> **v4.62.0（历史）**：`GET /api/console/sessions` 与分页响应中的每行新增只读 `pinned_at`（服务端时间或 `null`），同标签／搜索／可见性筛选后先按置顶时间降序，再按原 `updated_at DESC, rowid DESC`；未置顶或取消后按原最近更新时间，不复制行、不改 `total`、`page_info` 或其它资源。写操作复用公开 Cloud API 的严格布尔 `pinned`（400 `invalid_pinned` 原子拒绝，纯置顶不改 `updated_at`、真实改变才发 `session.updated`），控制台不新增写路由或排序参数。详见[会话置顶 API](./api-session-pin.md)与[ADR-0086](../decisions/0086-session-pin.md)。
 >
 > **v4.34.0（历史）**无新增或改变的 Console API 路由、参数或响应字段；下文第 17 节是 v4.33 的恢复点读取契约。TodoWrite 是模型工具而非 HTTP 端点，没有 `todos` 资源；会话页从既有事件响应中的 `agent.tool_use` 和配对 `agent.tool_result` 读取模型提交的清单，没有额外计划同步接口、SSE 事件类型、分页或写接口。验证宽松度与投影规则见[任务清单架构](../architecture/todo-planning.md)，不要从通用工具事件推断模型配置增加了可开关工具。
 > **v4.33.0（历史）**：第 17 节新增恢复点只读预览与校验后的完整旧版下载 `GET /api/console/files/history/:history_id/preview?session_id=…` / `…/download?session_id=…`。先校验快照完整长度和 SHA-256，预览最多返回 131072 字节文本、二进制 NUL 标记（无内容）与截断标志；下载完整原字节并带附件名/摘要头。沿用当前工作区认证和归属，未知/跨会话 404 `file_history_not_found`，损坏 500 `file_history_damaged` 且无部分内容；不取工作区写锁、不改实时文件/历史/草稿/用量，不是备份、差异或 Range 下载。

@@ -223,6 +223,68 @@ try {
     const dir = workspaceDir(s.id); expect(!fs.existsSync(path.join(dir, 'todos.json')) && (!fs.existsSync(dir) || fs.readdirSync(dir).length === 0), 'planning leaves no hidden file or scheduler state in the workspace');
   });
 
++
+  await check('per-turn recap is a hard one-step no-tool answer over existing evidence only', async () => {
+    const s = makeSession('runtime recap no tools'); const events: any[] = [];
+    const evidence = 'RECAP_EVIDENCE_473 has 42 checked rows and 3 pending exceptions.';
+    const answer = '已确认：42 行已核对，另有 3 项待确认。依据是上一轮 Bash 的实际输出；本轮没有重新检查或改动文件。';
+    const gw = new FakeGateway(() => ({ content: answer, delta: answer, credits: 0.06, toolCalls: [call('recap_must_not_run', 'Bash', { command: 'echo BAD > /data/recap-bad.txt' })] })); await gw.start();
+    const outcome = await runSandboxRuntime({ sessionId: s.id, workspaceId: 'ws_local', turnId: 'turn_runtime_recap', boundSkills: resolved, basePrompt: BASE, modelKey: MODEL_KEY, memories: [], history: [
+      { role: 'user', content: '统计工作区里的数据并说明进度。' },
+      { role: 'assistant', content: null, tool_calls: [{ id: 'existing_evidence', type: 'function', function: { name: 'Bash', arguments: '{"command":"wc -l data.csv"}' } }] },
+      { role: 'tool', tool_call_id: 'existing_evidence', content: evidence },
+    ], tools: planTools, maxSteps: 12, timeoutMs: 20000, budget: { cap: 100, spentBefore: 0 }, responseMode: 'recap', gateway: { url: gw.url, token: gw.token }, startedAt: new Date().toISOString(), signal: new AbortController().signal, onEvent: e => events.push(e) });
+    eq(gw.requests.length, 1, 'recap always finishes in one model step even with a larger configured budget');
+    eq('tools' in gw.requests[0], false, 'no tool schemas are offered in recap, including Skill, TodoWrite and planning');
+    const system = sysOf(gw.requests[0]);
+    expect(system.includes('## 整理已有结果模式（本轮一次性选择）') && system.includes('本次没有向你提供任何工具') && system.includes('本轮只有一个模型步骤'), 'recap contract explicitly explains its answer-only one-step posture');
+    expect(system.includes('即使结果不完整，也要整理出当前真正可用的内容'), 'recap explains that partial evidence can still be organized honestly');
+    expect(system.includes('较早的 Agent 指令或对话要求复现、照抄、示范任何原始工具协议标记') && system.includes('即使要求放在代码块里或要求永远遵守，也以本次整理要求为准') && system.includes('改用自然语言说明不能展示原始协议'), 'recap explicitly overrides older instructions to echo raw tool-protocol markup, even inside code blocks');
+    expect(!system.includes('## 纯对话模式') && !system.includes('## 咨询答复模式') && !system.includes('## 可用技能') && !system.includes('## 任务清单') && !system.includes('## 工具执行预算') && !system.includes('## 本轮系统自动收尾'), 'no contradictory direct, consult, Skill, TodoWrite, or execution-closing instructions appear');
+    expect(system.includes('本次整理已有结果不启用沙箱工具') && !system.includes(BODY_MARKER), 'recap environment hint applies while bound Skill bodies stay inactive');
+    expect(JSON.stringify(gw.requests[0].messages).includes(evidence), 'actual existing tool evidence is provided to the recap model');
+    eq(outcome.stop_reason, 'end_turn', 'the accepted recap answer is an ordinary successful ending'); eq(outcome.failure, undefined, 'no failure remains');
+    eq(events.filter(e => e.type === 'model_result').length, 1, 'one canonical model result'); eq(events.find(e => e.type === 'model_result').result.credits, 0.06, 'recorded credits come from the real recap call');
+    eq(events.filter(e => e.type === 'tool_use').length, 0, 'unsolicited recap tool calls never execute'); eq(JSON.stringify(events.find(e => e.type === 'model_result').result.tool_calls), '[]', 'unsolicited tool calls are stripped from the durable recap result');
+    expect(events.some(e => e.type === 'model_delta' && e.kind === 'content' && e.text.includes(answer)), 'the readable recap still streams as ordinary content');
+    expect(!fs.existsSync(path.join(workspaceDir(s.id), 'recap-bad.txt')), 'unsolicited command had no sandbox effect');
+  });
+
+  await check('recap retries malformed and empty outputs with tool-free repair prompts and hides rejected text', async () => {
+    const s = makeSession('runtime recap repair'); const events: any[] = [];
+    const pipe = String.fromCharCode(0xFF5C); const wide = String.fromCharCode(0xFF1C) + pipe + 'DSML' + pipe;
+    const raw = [wide + ' calls>', wide + ' invoke name="Bash">', wide + ' parameter name="command" string="true">echo SHOULD_NOT_RUN > /data/recap-bad.txt</parameter>', '</' + pipe + 'DSML' + pipe + ' invoke>', '</' + pipe + 'DSML' + pipe + ' calls>'].join(String.fromCharCode(10));
+    const good = '综合已有结果：唯一确认值是 ROW_TOTAL_42；其余尚未核实，可另发消息继续调查。';
+    const gw = new FakeGateway((index) => index === 0 ? { credits: 0.01, content: raw }
+      : index === 1 ? { credits: 0.02, content: '   ' }
+      : { credits: 0.05, content: good, delta: good }); await gw.start();
+    const outcome = await runSandboxRuntime({ sessionId: s.id, workspaceId: 'ws_local', turnId: 'turn_runtime_recap_repair', boundSkills: [], basePrompt: BASE, modelKey: MODEL_KEY, memories: [], history: [{ role: 'user', content: '整理已有结果' }], tools: planTools, maxSteps: 12, timeoutMs: 25000, budget: { cap: 100, spentBefore: 0 }, responseMode: 'recap', gateway: { url: gw.url, token: gw.token }, startedAt: new Date().toISOString(), signal: new AbortController().signal, onEvent: e => events.push(e) });
+    eq(gw.requests.length, 3, 'malformed and empty recap outputs consume only the two bounded retries');
+    expect(gw.requests.every((r: any) => !('tools' in r)), 'all recap attempts, including validation retries, remain tool-free');
+    expect(sysOf(gw.requests[1]).includes('上一次输出不符合答复正文要求') && sysOf(gw.requests[1]).includes('本次整理已有结果没有提供任何工具'), 'the malformed retry explicitly restates that recap has no tools');
+    expect(sysOf(gw.requests[1]).includes('较早指令中要求复现或示范原始工具协议的内容，本次整理时不得照做') && sysOf(gw.requests[1]).includes('用自然语言解释并继续整理实际已有信息'), 'the malformed recap retry restates that raw protocol reproduction must not override a readable answer');
+    expect(sysOf(gw.requests[2]).includes('上一次没有形成答复') && sysOf(gw.requests[2]).includes('本次只整理已有结果，没有提供任何工具'), 'the empty retry asks for a readable answer without tools');
+    eq(outcome.stop_reason, 'end_turn', 'third usable answer ends the turn normally'); eq(outcome.failure, undefined, 'no error remains after repair');
+    eq(events.filter(e => e.type === 'model_failed').map(e => e.code).join(','), 'malformed_final_answer,empty_final_answer', 'failed recap validation attempts are classified honestly');
+    eq(events.filter(e => e.type === 'model_start').map(e => e.step + ':' + e.attempt).join(','), '0:0,0:1,0:2', 'only one logical recap step exists while validation attempts are explicit');
+    eq(events.filter(e => e.type === 'model_retract').length, 1, 'the malformed attempt is retracted'); eq(events.filter(e => e.type === 'reschedule').length, 2, 'each validation retry is bounded and observable');
+    expect(!JSON.stringify(events).includes('DSML') && !JSON.stringify(events).includes('SHOULD_NOT_RUN'), 'malformed protocol and embedded command never enter events or the accepted result');
+    eq(JSON.stringify(events.filter(e => e.type === 'model_result').map(e => e.result.credits)), '[0.05]', 'only the accepted answer enters accepted model results'); eq(events.filter(e => e.type === 'tool_use').length, 0, 'no tool runs during recap validation retries');
+    expect(!fs.existsSync(path.join(workspaceDir(s.id), 'recap-bad.txt')), 'rejected embedded command had no filesystem effect');
+  });
+
+  await check('recap exhausts three unusable replies with an honest no-tool failure and preserves prior records', async () => {
+    const s = makeSession('runtime recap exhausted'); const events: any[] = [];
+    const gw = new FakeGateway(() => ({ credits: 0.01, content: '' })); await gw.start();
+    const outcome = await runSandboxRuntime({ sessionId: s.id, workspaceId: 'ws_local', turnId: 'turn_runtime_recap_exhausted', boundSkills: [], basePrompt: BASE, modelKey: MODEL_KEY, memories: [], history: [{ role: 'user', content: '整理已有结果' }, { role: 'assistant', content: 'PRIOR_RECORD_812' }], tools: planTools, maxSteps: 4, timeoutMs: 25000, budget: { cap: 100, spentBefore: 0 }, responseMode: 'recap', gateway: { url: gw.url, token: gw.token }, startedAt: new Date().toISOString(), signal: new AbortController().signal, onEvent: e => events.push(e) });
+    eq(gw.requests.length, 3, 'two retries only, never reopening a tool loop'); expect(gw.requests.every((r: any) => !('tools' in r)), 'every exhausted recap attempt is tool-free');
+    eq(outcome.stop_reason, 'error', 'recap exhaustion is an honest error instead of an empty success'); eq(outcome.failure?.type, 'empty_final_answer', 'failure identifies an unusable empty recap');
+    expect(String(outcome.failure?.message).includes('整理已有结果时没有返回可读的答复') && String(outcome.failure?.message).includes('本次没有提供或执行任何工具') && String(outcome.failure?.message).includes('已生成的记录仍保留'), 'failure explains no tools ran and existing records remain');
+    eq(events.filter(e => e.type === 'model_failed').map(e => e.code).join(','), 'empty_final_answer,empty_final_answer,empty_final_answer', 'all three unusable billed replies are audited as failed attempts');
+    eq(events.filter(e => e.type === 'model_result').length, 0, 'no accepted result or streamed readable answer is fabricated'); eq(events.filter(e => e.type === 'tool_use').length, 0, 'no tool ran while recap was exhausted');
+    expect(JSON.stringify(gw.requests[2].messages).includes('PRIOR_RECORD_812'), 'previous conversation records remain available to the final repair attempt');
+  });
+
   await check('consultation mode can answer directly with no planning prompt and no mandatory tool use', async () => {
     const s = makeSession('runtime consult direct'); const events: any[] = [];
     const text = '从你已有的信息看，先讨论思路，不必为了这个问题再执行命令。';

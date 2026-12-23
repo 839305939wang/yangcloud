@@ -412,9 +412,11 @@ export function useSessionController(id: string, starterPrompt: string) {
 
   const uploadingImages = pendingImages.some(p => p.status === 'uploading');
 
-  const submit = async (override?: string) => {
+  // The answer-only recovery sends its fixed request without touching the user's draft or images.
+  const submit = async (override?: string, options: { answerOnly?: boolean } = {}) => {
     const text = (override ?? input).trim();
-    const ready = pendingImages.filter(p => p.status === 'ready' && p.fileId);
+    const answerOnly = options.answerOnly === true;
+    const ready = answerOnly ? [] : pendingImages.filter(p => p.status === 'ready' && p.fileId);
     if ((!text && !ready.length) || sending || uploadingImages || busy || cannotSend) return;
     const content: any[] = [];
     if (text) content.push({ type: 'text', text });
@@ -422,13 +424,15 @@ export function useSessionController(id: string, starterPrompt: string) {
     setSending(true); setActionError(''); stickRef.current = true;
     seenBeforeDetachRef.current.clear(); detachedRef.current = false; setDetached(false);
     try {
-      const res = await cloudApi<{ data: ApiEvent[] }>('/sessions/' + id + '/events', { method: 'POST', body: { events: [{ type: 'user.message', content }] } });
+      const res = await cloudApi<{ data: ApiEvent[] }>('/sessions/' + id + '/events', { method: 'POST', body: answerOnly ? { events: [{ type: 'user.message', content }], answer_only: true } : { events: [{ type: 'user.message', content }] } });
       setEvents(prev => mergeEvents(prev, res.data || []));
-      setReuseNotice(''); quoteSelection.clear(); setQuoteTarget(null);
-      if (override === undefined) setInput('');
-      const sent = new Set(ready.map(img => img.localId));
-      for (const img of ready) releasePreview(img.previewUrl);
-      setPendingImages(prev => prev.filter(img => !sent.has(img.localId)));
+      if (!answerOnly) {
+        setReuseNotice(''); quoteSelection.clear(); setQuoteTarget(null);
+        if (override === undefined) setInput('');
+        const sent = new Set(ready.map(img => img.localId));
+        for (const img of ready) releasePreview(img.previewUrl);
+        setPendingImages(prev => prev.filter(img => !sent.has(img.localId)));
+      }
       setSession(s => s ? { ...s, status: 'running' } : s);
       void refreshQuiet();
     } catch (e) { setActionError(errorMessage(e)); }

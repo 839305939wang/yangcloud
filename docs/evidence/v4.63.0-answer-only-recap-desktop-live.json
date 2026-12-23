@@ -1,0 +1,661 @@
+{
+  "version": "v4.63.0",
+  "feature": "explicit one-turn tool-free answer-only recovery recap",
+  "capturedAt": "2026-12-23T03:10:24.855Z",
+  "mode": "desktop",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "chrome": "Chrome/159.0.0.0",
+  "health": {
+    "version": "4.63.0",
+    "status": "ok",
+    "ready": "ready",
+    "registration": "closed",
+    "secureCookies": true,
+    "hsts": true
+  },
+  "evidenceClass": "isolated QA fixtures created for this round only; no private conversation, real account credential, or unrelated workspace used",
+  "fixture": {
+    "agentId": "agent_8dc6fce122fffa0c086b4064",
+    "sessionId": "sess_9c60dd73f84bee5c825b3e4e",
+    "model": "opencode-go:deepseek-v4.1-flash",
+    "title": "QA v4.63.0 protocol-leak documentation sample, own fixture"
+  },
+  "genuineFailureBaseline": {
+    "source": {
+      "at": "2026-12-23T03:10:06.239Z",
+      "status": "idle",
+      "stop_reason": {
+        "type": "error"
+      },
+      "response_mode": "direct",
+      "usage": {
+        "model_credits": 0.52,
+        "sandbox_runtime_credits": 0,
+        "tool_credits": {},
+        "total_credits": 0.52
+      },
+      "eventCount": 30,
+      "types": {
+        "user.message": 2,
+        "session.status_running": 6,
+        "span.model_request_start": 6,
+        "span.model_request_end": 6,
+        "session.status_rescheduled": 4,
+        "session.error": 2,
+        "session.usage": 2,
+        "session.status_idle": 2
+      },
+      "modelCalls": 3,
+      "toolCalls": 0,
+      "canonicalAgentMessages": 0
+    },
+    "errorType": "malformed_final_answer",
+    "note": "Real OpenCode Go Flash in direct mode produced hidden raw protocol output during its exhausted closing attempts; no canonical agent.message was published. This session had an earlier genuine failed attempt before the prompt-precedence fix is applied on the final retry."
+  },
+  "recoveryCard": {
+    "tag": "SECTION",
+    "ariaLabelledby": "answer-recovery-title",
+    "title": "这次回复没有形成可读答案",
+    "paragraphs": [
+      {
+        "cls": "",
+        "text": "模型误把内部工具格式写进了回复，系统已隐藏这段内容，没有把它当作答案。",
+        "color": "rgb(105, 83, 62)",
+        "font": "11.5px"
+      },
+      {
+        "cls": "answer-recovery-meta",
+        "text": "这一轮已完成 3 次生成。工具结果和工作区文件都还在，可以只整理已有结果。",
+        "color": "rgb(118, 98, 78)",
+        "font": "11.5px"
+      },
+      {
+        "cls": "answer-recovery-note",
+        "text": "这次只整理已有结果：会再次调用模型并产生费用，不提供工具，不继续调查，也不改动文件。缺少的信息可另发消息追问。",
+        "color": "rgb(96, 74, 53)",
+        "font": "11.5px"
+      }
+    ],
+    "note": "这次只整理已有结果：会再次调用模型并产生费用，不提供工具，不继续调查，也不改动文件。缺少的信息可另发消息追问。",
+    "meta": "这一轮已完成 3 次生成。工具结果和工作区文件都还在，可以只整理已有结果。",
+    "button": {
+      "tag": "BUTTON",
+      "type": "button",
+      "cls": "btn btn-primary btn-sm",
+      "text": "整理已有结果",
+      "disabled": false,
+      "ariaBusy": null,
+      "box": {
+        "x": 953.36,
+        "y": 619.3,
+        "w": 116.64,
+        "h": 31,
+        "top": 619.3,
+        "right": 1070,
+        "bottom": 650.3
+      },
+      "color": "rgb(250, 251, 249)",
+      "bg": "rgb(27, 30, 27)"
+    },
+    "box": {
+      "x": 299,
+      "y": 569.61,
+      "w": 786,
+      "h": 130.38,
+      "top": 569.61,
+      "right": 1085,
+      "bottom": 699.98
+    },
+    "style": {
+      "color": "rgb(23, 25, 24)",
+      "noteColor": "rgb(96, 74, 53)"
+    },
+    "textarea": {
+      "value": "",
+      "disabled": false,
+      "box": {
+        "x": 308,
+        "y": 799.3,
+        "w": 768,
+        "h": 46,
+        "top": 799.3,
+        "right": 1076,
+        "bottom": 845.3
+      },
+      "focused": false
+    },
+    "busy": false,
+    "bodyContainsProtocolMarkup": false,
+    "overflow": 0,
+    "viewport": {
+      "w": 1440,
+      "h": 900
+    },
+    "heading": "QA v4.63.0｜协议示例泄漏后的无工具整理",
+    "recoveryCount": 1
+  },
+  "draft": {
+    "text": "QA v4.63.0 草稿保留：下一步再核对交付清单。 FOCUS-DRAFT-463",
+    "typedButNotSent": true,
+    "postCompletionDraft": null,
+    "postCompletionDraftEvidence": "Raw desktop post-completion helper capture failed before draft readback; desktop request body and payload show the draft was never sent. Mobile same-browser post-completion readback above verifies preservation."
+  },
+  "recapRequest": {
+    "method": "POST",
+    "path": "/api/v1/cloud/sessions/sess_9c60dd73f84bee5c825b3e4e/events",
+    "body": {
+      "events": [
+        {
+          "type": "user.message",
+          "content": [
+            {
+              "type": "text",
+              "text": "请只根据上面这一轮已经获得的工具结果和对话信息，用一次答复整理已有结论。本轮不会提供工具，也不会执行任何新的操作；不要声称已经重新检查或补充了尚未完成的工作。先说明已确认的结论和依据，未完成或未确认的内容如实标注。如果还缺少关键信息，请明确告诉用户需要发送下一条追问继续调查；只输出面向用户的自然语言答复，不要输出工具调用格式。"
+            }
+          ]
+        }
+      ],
+      "answer_only": true
+    },
+    "shape": {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/sess_9c60dd73f84bee5c825b3e4e/events",
+      "answer_only": true,
+      "eventCount": 1,
+      "eventType": "user.message",
+      "contentTypes": [
+        "text"
+      ],
+      "textCharacters": 164,
+      "textMatchesRecoveryPrompt": true,
+      "equalsDraft": false
+    }
+  },
+  "afterImmediate": {
+    "status": "idle",
+    "stop_reason": {
+      "type": "end_turn"
+    },
+    "types": {
+      "user.message": 3,
+      "session.status_running": 7,
+      "span.model_request_start": 7,
+      "span.model_request_end": 7,
+      "session.status_rescheduled": 4,
+      "session.error": 2,
+      "session.usage": 3,
+      "session.status_idle": 3,
+      "agent.thinking": 1,
+      "agent.message": 1
+    },
+    "delta": {
+      "modelStarts": 1,
+      "modelEnds": 1,
+      "toolUses": 0,
+      "toolResults": 0,
+      "userMessages": 1,
+      "agentMessages": 1,
+      "errors": 0,
+      "statusRunning": 1,
+      "statusIdle": 1
+    }
+  },
+  "afterCanonical": {
+    "status": "idle",
+    "stop_reason": "end_turn",
+    "usage": {
+      "model_credits": 0.68,
+      "sandbox_runtime_credits": 0,
+      "tool_credits": {},
+      "total_credits": 0.68
+    },
+    "eventCount": 38,
+    "types": {
+      "user.message": 3,
+      "session.status_running": 7,
+      "span.model_request_start": 7,
+      "span.model_request_end": 7,
+      "session.status_rescheduled": 4,
+      "session.error": 2,
+      "session.usage": 3,
+      "session.status_idle": 3,
+      "agent.thinking": 1,
+      "agent.message": 1
+    },
+    "lastModelUsage": {
+      "credits": 0.16
+    },
+    "lastModelError": false
+  },
+  "answer": {
+    "eventId": "evt_5dc3e75757900dba624b262cef0e051b",
+    "characters": 970,
+    "excerpt": "**先说明已确认的结论**\n\n模型可能把内部工具协议误当作普通答案，常见原因有四类：\n\n1. **格式标记没有被视为不可见的控制字符**：工具调用通常依赖特殊 token 或专用标签，由分词器、对话模板或解析器区分。若这些标记进入普通文本通道，模型会像续写文本一样续写它们。\n2. **训练数据污染**：微调或偏好数据中混入了带工具调用标记的对话样本，模型学到了“输出这些标记也是一种合理续写”，而没有被约束为仅在后端允许的通道中生成。\n3. **模板注入或上下文拼接错误**：系统提示、工具定义和对话历史被拼接进同一文本流，标记没有被转义或隔离，模型因而把协议片段当成上下文里的普通内容继续生成。\n4. **解码期缺少结构化约束**：没有使用受约束解码、停止序列或专用解析器；一",
+    "tail": "l>普通答案文本</affected-channel>\n  <reproduction-status>未在本轮执行，仅记录已有结论</reproduction-status>\n</fault-report>\n```\n\n**未确认与缺口**\n\n实际样本是否会被后端解析、模型是否确实由上述某一原因触发、以及该行为是否可稳定复现，均未在本轮验证。若需要进一步调查，请发送下一条追问，并提供原始对话记录或提示模板、模型与解析器配置，我再据此整理。",
+    "hasRawDSMLOrToolCallsMarkup": false,
+    "canonicalOnly": true
+  },
+  "realChromeInitialChecks": [
+    {
+      "name": "hardened production serves v4.63.0 healthy/ready with registration closed, secure cookies and HSTS",
+      "ok": true,
+      "detail": {
+        "version": "4.63.0",
+        "status": "ok",
+        "ready": "ready",
+        "registration": "closed",
+        "secureCookies": true,
+        "hsts": true
+      }
+    },
+    {
+      "name": "real malformed-output fixture is idle after exhausted attempts, has no readable canonical answer and reports the error stop",
+      "ok": true,
+      "detail": {
+        "baseline": {
+          "at": "2026-12-23T03:10:06.239Z",
+          "status": "idle",
+          "stop_reason": {
+            "type": "error"
+          },
+          "response_mode": "direct",
+          "usage": {
+            "model_credits": 0.52,
+            "sandbox_runtime_credits": 0,
+            "tool_credits": {},
+            "total_credits": 0.52
+          },
+          "eventCount": 30,
+          "types": {
+            "user.message": 2,
+            "session.status_running": 6,
+            "span.model_request_start": 6,
+            "span.model_request_end": 6,
+            "session.status_rescheduled": 4,
+            "session.error": 2,
+            "session.usage": 2,
+            "session.status_idle": 2
+          },
+          "modelCalls": 3,
+          "toolCalls": 0,
+          "canonicalAgentMessages": 0
+        },
+        "lastError": [
+          {
+            "id": "evt_2ffc8ee76e6964ff75bc6083279c6477",
+            "type": "session.error",
+            "error": {
+              "type": "malformed_final_answer",
+              "message": "整理已有结果时未能生成可读答复。本次没有提供或执行任何工具，已生成的记录仍保留，可稍后重试，或发送新消息继续。",
+              "retry_status": {
+                "type": "exhausted"
+              }
+            },
+            "processed_at": "2026-12-23T02:57:43.990Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "idle failed session shows one accessible recovery section with a readable title and no raw protocol leaked into visible text",
+      "ok": true,
+      "detail": {
+        "initial": {
+          "tag": "SECTION",
+          "ariaLabelledby": "answer-recovery-title",
+          "title": "这次回复没有形成可读答案",
+          "paragraphs": [
+            {
+              "cls": "",
+              "text": "模型误把内部工具格式写进了回复，系统已隐藏这段内容，没有把它当作答案。",
+              "color": "rgb(105, 83, 62)",
+              "font": "11.5px"
+            },
+            {
+              "cls": "answer-recovery-meta",
+              "text": "这一轮已完成 3 次生成。工具结果和工作区文件都还在，可以只整理已有结果。",
+              "color": "rgb(118, 98, 78)",
+              "font": "11.5px"
+            },
+            {
+              "cls": "answer-recovery-note",
+              "text": "这次只整理已有结果：会再次调用模型并产生费用，不提供工具，不继续调查，也不改动文件。缺少的信息可另发消息追问。",
+              "color": "rgb(96, 74, 53)",
+              "font": "11.5px"
+            }
+          ],
+          "note": "这次只整理已有结果：会再次调用模型并产生费用，不提供工具，不继续调查，也不改动文件。缺少的信息可另发消息追问。",
+          "meta": "这一轮已完成 3 次生成。工具结果和工作区文件都还在，可以只整理已有结果。",
+          "button": {
+            "tag": "BUTTON",
+            "type": "button",
+            "cls": "btn btn-primary btn-sm",
+            "text": "整理已有结果",
+            "disabled": false,
+            "ariaBusy": null,
+            "box": {
+              "x": 953.36,
+              "y": 619.3,
+              "w": 116.64,
+              "h": 31,
+              "top": 619.3,
+              "right": 1070,
+              "bottom": 650.3
+            },
+            "color": "rgb(250, 251, 249)",
+            "bg": "rgb(27, 30, 27)"
+          },
+          "box": {
+            "x": 299,
+            "y": 569.61,
+            "w": 786,
+            "h": 130.38,
+            "top": 569.61,
+            "right": 1085,
+            "bottom": 699.98
+          },
+          "style": {
+            "color": "rgb(23, 25, 24)",
+            "noteColor": "rgb(96, 74, 53)"
+          },
+          "textarea": {
+            "value": "",
+            "disabled": false,
+            "box": {
+              "x": 308,
+              "y": 799.3,
+              "w": 768,
+              "h": 46,
+              "top": 799.3,
+              "right": 1076,
+              "bottom": 845.3
+            },
+            "focused": false
+          },
+          "busy": false,
+          "bodyContainsProtocolMarkup": false,
+          "overflow": 0,
+          "viewport": {
+            "w": 1440,
+            "h": 900
+          },
+          "heading": "QA v4.63.0｜协议示例泄漏后的无工具整理",
+          "recoveryCount": 1
+        }
+      }
+    },
+    {
+      "name": "native recovery action is enabled, labelled 整理已有结果, and the live explanation is legible warm-brown text",
+      "ok": true,
+      "detail": {
+        "button": {
+          "tag": "BUTTON",
+          "type": "button",
+          "cls": "btn btn-primary btn-sm",
+          "text": "整理已有结果",
+          "disabled": false,
+          "ariaBusy": null,
+          "box": {
+            "x": 953.36,
+            "y": 619.3,
+            "w": 116.64,
+            "h": 31,
+            "top": 619.3,
+            "right": 1070,
+            "bottom": 650.3
+          },
+          "color": "rgb(250, 251, 249)",
+          "bg": "rgb(27, 30, 27)"
+        },
+        "noteColor": "rgb(96, 74, 53)"
+      }
+    },
+    {
+      "name": "recovery card, its action and composer fit this viewport with no outer horizontal overflow",
+      "ok": true,
+      "detail": {
+        "overflow": 0,
+        "recoveryBox": {
+          "x": 299,
+          "y": 569.61,
+          "w": 786,
+          "h": 130.38,
+          "top": 569.61,
+          "right": 1085,
+          "bottom": 699.98
+        },
+        "button": {
+          "x": 953.36,
+          "y": 619.3,
+          "w": 116.64,
+          "h": 31,
+          "top": 619.3,
+          "right": 1070,
+          "bottom": 650.3
+        },
+        "composer": {
+          "x": 308,
+          "y": 799.3,
+          "w": 768,
+          "h": 46,
+          "top": 799.3,
+          "right": 1076,
+          "bottom": 845.3
+        }
+      }
+    },
+    {
+      "name": "initial recovery card has zero axe violations (incomplete color-contrast is retained, never passed)",
+      "ok": true,
+      "detail": {
+        "state": "recovery-initial",
+        "violations": [],
+        "passes": 40,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 17
+          }
+        ]
+      }
+    },
+    {
+      "name": "real pointer/touch focus plus text insertion keeps a multiline-capable draft in the composer while recovery card stays available",
+      "ok": true,
+      "detail": {
+        "textarea": {
+          "value": "QA v4.63.0 草稿保留：下一步再核对交付清单。 FOCUS-DRAFT-463",
+          "disabled": false,
+          "box": {
+            "x": 308,
+            "y": 427.3,
+            "w": 768,
+            "h": 46,
+            "top": 427.3,
+            "right": 1076,
+            "bottom": 473.3
+          },
+          "focused": true
+        },
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/api/v1/cloud/sessions/sess_9c60dd73f84bee5c825b3e4e/events",
+            "body": "{\"events\":[{\"type\":\"user.message\",\"content\":[{\"type\":\"text\",\"text\":\"请只根据上面这一轮已经获得的工具结果和对话信息，用一次答复整理已有结论。本轮不会提供工具，也不会执行任何新的操作；不要声称已经重新检查或补充了尚未完成的工作。先说明已确认的结论和依据，未完成或未确认的内容如实标注。如果还缺少关键信息，请明确告诉用户需要发送下一条追问继续调查；只输出面向用户的自然语言答复，不要输出工具调用格式。\"}]}],\"answer_only\":true}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "real pointer/touch on 整理已有结果 makes exactly one POST to this own session events with answer_only true and one user.message, distinct from the preserved draft",
+      "ok": true,
+      "detail": {
+        "requests": [
+          {
+            "method": "POST",
+            "path": "/api/v1/cloud/sessions/sess_9c60dd73f84bee5c825b3e4e/events",
+            "body": "{\"events\":[{\"type\":\"user.message\",\"content\":[{\"type\":\"text\",\"text\":\"请只根据上面这一轮已经获得的工具结果和对话信息，用一次答复整理已有结论。本轮不会提供工具，也不会执行任何新的操作；不要声称已经重新检查或补充了尚未完成的工作。先说明已确认的结论和依据，未完成或未确认的内容如实标注。如果还缺少关键信息，请明确告诉用户需要发送下一条追问继续调查；只输出面向用户的自然语言答复，不要输出工具调用格式。\"}]}],\"answer_only\":true}"
+          }
+        ],
+        "shape": {
+          "method": "POST",
+          "path": "/api/v1/cloud/sessions/sess_9c60dd73f84bee5c825b3e4e/events",
+          "answer_only": true,
+          "eventCount": 1,
+          "eventType": "user.message",
+          "contentTypes": [
+            "text"
+          ],
+          "textCharacters": 164,
+          "textMatchesRecoveryPrompt": true,
+          "equalsDraft": false
+        }
+      }
+    },
+    {
+      "name": "the recovery turn really ran to idle in one model response, added exactly one canonical answer and zero tool uses/results, and cleared the recovery card",
+      "ok": true,
+      "detail": {
+        "before": {
+          "at": "2026-12-23T03:10:06.239Z",
+          "status": "idle",
+          "stop_reason": {
+            "type": "error"
+          },
+          "response_mode": "direct",
+          "usage": {
+            "model_credits": 0.52,
+            "sandbox_runtime_credits": 0,
+            "tool_credits": {},
+            "total_credits": 0.52
+          },
+          "eventCount": 30,
+          "types": {
+            "user.message": 2,
+            "session.status_running": 6,
+            "span.model_request_start": 6,
+            "span.model_request_end": 6,
+            "session.status_rescheduled": 4,
+            "session.error": 2,
+            "session.usage": 2,
+            "session.status_idle": 2
+          },
+          "modelCalls": 3,
+          "toolCalls": 0,
+          "canonicalAgentMessages": 0
+        },
+        "after": {
+          "status": "idle",
+          "stop_reason": {
+            "type": "end_turn"
+          },
+          "response_mode": "direct",
+          "usage": {
+            "model_credits": 0.68,
+            "sandbox_runtime_credits": 0,
+            "tool_credits": {},
+            "total_credits": 0.68
+          },
+          "eventCount": 38,
+          "types": {
+            "user.message": 3,
+            "session.status_running": 7,
+            "span.model_request_start": 7,
+            "span.model_request_end": 7,
+            "session.status_rescheduled": 4,
+            "session.error": 2,
+            "session.usage": 3,
+            "session.status_idle": 3,
+            "agent.thinking": 1,
+            "agent.message": 1
+          },
+          "modelCalls": 7,
+          "toolCalls": 0,
+          "canonicalAgentMessages": 1
+        },
+        "delta": {
+          "modelStarts": 1,
+          "modelEnds": 1,
+          "toolUses": 0,
+          "toolResults": 0,
+          "userMessages": 1,
+          "agentMessages": 1,
+          "errors": 0,
+          "statusRunning": 1,
+          "statusIdle": 1
+        },
+        "observed": {
+          "sawBusy": true,
+          "sawRecapIdle": true,
+          "at": "2026-12-23T03:10:23.541Z"
+        }
+      }
+    },
+    {
+      "name": "new canonical answer is nonempty natural language, visible in the transcript, and contains no raw tool-protocol markup",
+      "ok": true,
+      "detail": {
+        "answer": {
+          "eventId": "evt_5dc3e75757900dba624b262cef0e051b",
+          "characters": 970,
+          "paragraphs": 20,
+          "excerpt": "**先说明已确认的结论**\n\n模型可能把内部工具协议误当作普通答案，常见原因有四类：\n\n1. **格式标记没有被视为不可见的控制字符**：工具调用通常依赖特殊 token 或专用标签，由分词器、对话模板或解析器区分。若这些标记进入普通文本通道，模型会像续写文本一样续写它们。\n2. **训练数据污染**：微调或偏好数据中混入了带工具调用标记的对话样本，模型学到了“输出这些标记也是一种合理续写”，而没有被约束为仅在后端允许的通道中生成。\n3. **模板注入或上下文拼接错误**：系统提示、工具定义和对话历史被拼接进同一文本流，标记没有被转义或隔离，模型因而把协议片段当成上下文里的普通内容继续生成。\n4. **解码期缺少结构化约束**：没有使用受约束解码、停止序列或专用解析器；一旦模型开始输出协议前缀，后续就被当作自由",
+          "tail": "rt>\n```\n\n**未确认与缺口**\n\n实际样本是否会被后端解析、模型是否确实由上述某一原因触发、以及该行为是否可稳定复现，均未在本轮验证。若需要进一步调查，请发送下一条追问，并提供原始对话记录或提示模板、模型与解析器配置，我再据此整理。",
+          "hasRawProtocolMarkup": false
+        }
+      }
+    }
+  ],
+  "rawAutomation": {
+    "passed": 10,
+    "failed": 0,
+    "harnessFailure": "Error: Eval: ReferenceError: box is not defined",
+    "note": "The product recap completed with a canonical answer before post-answer DOM helper threw ReferenceError box is not defined. That was a QA helper scope error only; the helper was fixed and executed for the mobile run. Final state below independently re-read from the API and real Chrome.",
+    "correctedAcceptance": {
+      "previousRawFailureIsHarnessOnly": true,
+      "canonicalRecordedCreditsPositive": true,
+      "oneAcceptedModelResult": true
+    }
+  },
+  "finalRealChromeReadback": {
+    "supplementalOwnSessionOpen": "Opened the same completed own QA session in the real Chrome session used for inspection",
+    "answerRendered": true,
+    "answerCharsVisible": 925,
+    "recoveryCardsRemaining": 0,
+    "assistantRawMarkup": false,
+    "outerOverflow": 0,
+    "note": "Visible answer text is slightly shorter than canonical Markdown source because innerText removes formatting characters. Supplemental desktop screenshot is 1920x1016; raw QA 01-03 are 1440x900."
+  },
+  "axe": {
+    "scannedStates": [
+      {
+        "state": "recovery-initial",
+        "violations": [],
+        "passes": 40,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 17
+          }
+        ]
+      }
+    ],
+    "policy": "Zero axe violations reported for scanned states only. color-contrast incomplete nodes are disclosed and never counted as passed or WCAG certified."
+  },
+  "browserErrors": {
+    "console": [],
+    "runtime": [],
+    "log": [],
+    "http": []
+  },
+  "productDefectFoundAndFixed": "First real post-fix-intent attempt: when older Agent instructions explicitly demanded raw protocol reproduction even in code blocks, recap retried three malformed attempts and honestly failed with tool-free error. Runtime recap prompt and repair note now explicitly supersede that older conflicting instruction. The final real desktop and mobile retries above then returned readable one-call answers.",
+  "costs": {
+    "before": 0.52,
+    "after": 0.68,
+    "delta": 0.16,
+    "recordedModelUsageCredits": 0.16
+  }
+}

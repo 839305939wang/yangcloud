@@ -1,13 +1,26 @@
 # 证据图库
 
-> 2026-12-23 · v4.62.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-23 · v4.63.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **692 件原始证据 = 531 PNG + 52 JPEG + 109 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **712 件原始证据 = 547 PNG + 52 JPEG + 113 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
 
-## v4.62.0 会话显式置顶：优先显示重要会话而不改更新时间或原回答（当前）
+## v4.63.0 一次性无工具整理恢复：失败后可读地整理已有结果，不重启工具循环（当前）
+
+**验收范围**：真实 Chrome159 对加固生产服务、本轮自有隔离代表 Flash 的 `direct` 夹具与 QA 会话。夹具的较早指令要求复现／示范原始工具协议，真实模型耗尽畸形答复且规范中没有可读回答；桌面与手机分别实际点击／触控一次恢复卡的 **「整理已有结果」**，发送单条普通 `user.message` ＋ `answer_only:true`。Runtime `recap` 无工具、固定一个逻辑步骤，真实 Flash 各一次成功调用产出可读整理答复：**桌面 0.16 credits／13.7 秒（970 字符）、手机 0.18 credits／11.3 秒（927 字符）**，会话回到 `idle/end_turn`、无新工具事件，不自动发送或重复追踪；手机草稿 `QA v4.63.0 草稿保留：下一步再核对交付清单。 FOCUS-DRAFT-463` 在动作与完成后保持可见可发送。真实验收中发现旧指令要求复现工具协议与泄漏检查冲突导致桌面首次整理连续畸形失败，修正整理模式优先级并重跑后两视口成功。**原始自动化报告如实保留**桌面完成后补充截图作用域的 ReferenceError 与手机一条 credits 字段路径断言错误，不冒充全绿；以规范事件／用量补核。**axe 所有已跑状态 `violations=[]`，仍有 `color-contrast` incomplete，不当通过或 WCAG。**原始脱敏 JSON：[桌面](../evidence/v4.63.0-answer-only-recap-desktop-live.json) · [手机](../evidence/v4.63.0-answer-only-recap-mobile-live.json)。
+
+| 阶段 | 桌面 | 手机 390×844 |
+|---|---|---|
+| 01 恢复初始卡：诚实失败、已有记录费用／工具数、无工具再次调用说明 | ![桌面：泄漏答复的恢复卡与再次整理披露](../evidence/v4.63.0-answer-only-recap-desktop-01-recovery-initial.png) | ![手机：恢复初始卡与等待用户显式继续的按钮](../evidence/v4.63.0-answer-only-recap-mobile-01-recovery-initial.png) |
+| 02 动作前草稿：手机保留用户输入且只发整理请求，不自动发送旧草稿 | ![桌面：恢复卡上方的既有失败回合与工作草稿上下文](../evidence/v4.63.0-answer-only-recap-desktop-02-draft-preserved-before-action.png) | ![手机：整理动作前保留的草稿与真实按钮](../evidence/v4.63.0-answer-only-recap-mobile-02-draft-preserved-before-action.png) |
+| 03 动作后：单次调用中或结算后的恢复区域，原失败记录不被伪装成成功 | ![桌面：动作后恢复流程与保留的历史](../evidence/v4.63.0-answer-only-recap-desktop-03-after-action-running-or-settled.png) | ![手机：动作后仍保留原草稿，等待真实模型答复](../evidence/v4.63.0-answer-only-recap-mobile-03-after-action-running-or-settled.png) |
+| 04 可读整理结果：自然语言结论与限制，不把内部标记当答案 | ![桌面：补充真实 Chrome 读回的最终可读整理回答](../evidence/v4.63.0-answer-only-recap-desktop-04-readable-recap-answer.png) | ![手机：最终可读整理答复、逐轮费用与保留草稿](../evidence/v4.63.0-answer-only-recap-mobile-04-readable-recap-answer.png) |
+
+**保留的失败与修复、验证口径**：首次恢复的失败不是用画面掩盖：旧 Agent 指令要求复现原始工具协议，而答复完整性检查拒绝该标记，整理三试仍失败；优先级修正后重跑两视口。归档只保留最终通过画面（桌面04为真实共享 Chrome 的补充读回，其余为原始受控 Chrome 视口）。自动门槛 **429 项／213 TS/TSX 模块／213 节点／0 环／0 层违规／Vite1972**，见 `.research/qa/v463-final-verify.log`（忽略目录不作为文档链接）。详见 [ADR-0087](../decisions/0087-answer-only-recovery.md)、[整理恢复架构](../architecture/answer-only-recovery.md) 与 [API 参考](../reference/api-answer-only-recovery.md)。
+
+## v4.62.0 会话显式置顶：优先显示重要会话而不改更新时间或原回答（历史）
 
 **验收范围**：真实 Chrome159 对加固生产服务、本轮自建的隔离 Flash 夹具与 QA 会话；桌面 1440×900 真实鼠标／键盘 **25/25**＋手机 390×844 真实触控 **25/25**＝**50/50**。仅切换两次 `POST /api/v1/cloud/sessions/:id` 的严格布尔 `pinned`；两视口均从详情未置顶 → 点击置顶（绿调选中态、真实「会话已置顶」提示）→ 同筛选列表旧会话 A 带可读置顶 pill 排在新会话 B 前 → 取消置顶后恢复 B、A 原更新时间顺序。校验 `aria-pressed`／保存守卫、规范原事件与标题不变仅追加 `session.updated`、刷新持久与最终清理，控制台／runtime／HTTP／服务日志均无错。**axe 所有已跑状态 `violations=[]`，但仍有 `color-contrast` incomplete，不当作 WCAG 通过。**原始脱敏 JSON：[桌面](../evidence/v4.62.0-session-pin-desktop-live.json) · [手机](../evidence/v4.62.0-session-pin-mobile-live.json)。
 

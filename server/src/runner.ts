@@ -11,6 +11,7 @@ import { issueModelCapability, revokeModelCapability } from './model-gateway.ts'
 import { runSandboxRuntime, type RuntimeOutcome, type RuntimeStopReason } from './runtime-supervisor.ts';
 import { planTurnRecovery } from './turn-checkpoint.ts';
 import { effectiveResponseMode } from './agent-response-mode.ts';
+import { responseModeForTurn } from './answer-only.ts';
 import { sessionModelKey } from './session-model.ts';
 import { waitForTasksWithGrace } from './shutdown-grace.ts';
 import { ConcurrencyGate, parseConcurrencyLimit } from './concurrency-gate.ts';
@@ -298,11 +299,15 @@ async function runTurn(turn: any): Promise<void> {
   const info = getModelInfo(modelKey);
   const boundSkills = boundSkillsFromSnapshot(session.workspace_id, agent);
   // The operator may override only between turns. Every execution (including recovery) resolves the same snapshot + session pair.
-  const responseMode = effectiveResponseMode(typeof agent.metadata === 'string' ? parseJson(agent.metadata, {}) : agent.metadata, session.response_mode);
+  const answerOnlyTurn = Number(turn.answer_only || 0) === 1;
+  // This per-turn posture is not an Agent/session setting. It can only narrow this new turn to a
+  // no-tool closing answer over already recorded evidence; future turns follow the normal modes.
+  const responseMode = responseModeForTurn(turn.answer_only, typeof agent.metadata === 'string' ? parseJson(agent.metadata, {}) : agent.metadata, session.response_mode);
   // Direct is a hard no-tool posture: neither Agent tools, planning nor bound skills are advertised.
-  const defs: ToolDefinition[] = responseMode === 'direct' ? [] : TOOL_DEFINITIONS.filter(d => enabledToolNames(agent).includes(d.name));
+  const noTools = responseMode === 'direct' || responseMode === 'recap';
+  const defs: ToolDefinition[] = noTools ? [] : TOOL_DEFINITIONS.filter(d => enabledToolNames(agent).includes(d.name));
   if (responseMode === 'execute') defs.push(PLAN_TOOL_DEFINITION);
-  if (responseMode !== 'direct' && boundSkills.length) defs.push(SKILL_TOOL_DEFINITION);
+  if (!noTools && boundSkills.length) defs.push(SKILL_TOOL_DEFINITION);
   const envRow = get<any>('SELECT timeout_s, network FROM environments WHERE id = ? AND workspace_id = ?', session.environment_id, session.workspace_id);
   const timeoutMs = Math.max(20000, Math.min(300000, Number(envRow?.timeout_s || 120) * 1000));
   let stop: RuntimeStopReason = 'end_turn'; let failure = ''; let capabilityToken: string | null = null;

@@ -2,7 +2,9 @@
 
 > 基线 v4.3.0 · 2026-12-20 · 这是 YangCloud HTTP API 的入口页，帮助你选对入口、完成认证、发出第一批请求，并按领域找到精确参考。相关：[文档中心](../README.md) · [通用约定](./api-conventions.md) · [错误参考](./api-errors.md) · [API 与运行边界](./api-boundaries.md) · [安全模型](./security-model.md)。
 
-> **v4.62.0 会话显式置顶（当前）**：既有 `POST /api/v1/cloud/sessions/:id` 新增可选严格布尔 `pinned`，非布尔返回 400 `invalid_request_error`／`invalid_pinned` 且整次不写；公开 Session 新增 `pinned_at` 服务端时间或 `null`。纯置顶／取消不要求空闲，允许忙碌或未删除归档，不推进 `updated_at`、不改标题／回答／账本／预算；值未变幂等无事件，改变才追加 `session.updated`。仅控制台会话列表在同筛选内置顶优先，公开默认排序不变。没有新路由或响应信封；字段与样例见 [会话置顶参考](./api-session-pin.md)、[Sessions 增量](./api-sessions.md)与 [ADR-0086](../decisions/0086-session-pin.md)。
+> **v4.63.0 一次性无工具整理恢复（当前）**：既有 `POST /api/v1/cloud/sessions/:id/events` 新增可选严格布尔 `answer_only`；仅当本批恰好一条普通 `user.message`、不与 `busy_mode:"steer"` 同用且无活跃 turn 时接受，否则400 `invalid_request_error`／`invalid_answer_only` 或409 `conflict_error`／`session_busy` 原子拒绝。该请求让本回合进入无工具、固定一个逻辑步骤的 `recap`，不修改 Agent 默认、Session `response_mode` 或后续回合；不新增响应字段、路由、持久事件类型或 SSE 帧。成功生成普通可读 `agent.message` 并入原账本；校验重试可额外计费，耗尽诚实失败并保留原记录与人工恢复入口。详见[整理恢复 API](./api-answer-only-recovery.md)、[事件与流式增量](./api-events-and-streaming.md)与 [ADR-0087](../decisions/0087-answer-only-recovery.md)。
+>
+> **v4.62.0 会话显式置顶（历史）**：既有 `POST /api/v1/cloud/sessions/:id` 新增可选严格布尔 `pinned`，非布尔返回 400 `invalid_request_error`／`invalid_pinned` 且整次不写；公开 Session 新增 `pinned_at` 服务端时间或 `null`。纯置顶／取消不要求空闲，允许忙碌或未删除归档，不推进 `updated_at`、不改标题／回答／账本／预算；值未变幂等无事件，改变才追加 `session.updated`。仅控制台会话列表在同筛选内置顶优先，公开默认排序不变。没有新路由或响应信封；字段与样例见 [会话置顶参考](./api-session-pin.md)、[Sessions 增量](./api-sessions.md)与 [ADR-0086](../decisions/0086-session-pin.md)。
 >
 > **v4.47.0 每会话模型覆盖（历史）**：空闲且无活跃 turn 的会话通过 `POST /api/v1/cloud/sessions/:id` 的 `{model: string|null}` 更新，选择目录中可用的 chat 模型或恢复继承冻结默认；有效会话保留 `model` 并增 `model_source: agent|session` 与 `_ui` 名称，成功 `session.updated`。忙碌409 `conflict_error/session_busy`，未知/非chat/不可用400 `model_not_available`，非字符串400 `invalid_model`，null恢复要求默认仍可用。只改此会话下一回合，不改 Agent/旧历史/账本/工具。见[ADR-0071](../decisions/0071-per-session-model-override.md)与[会话模型覆盖](../architecture/session-model-overrides.md)。
 >

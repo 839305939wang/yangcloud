@@ -61,7 +61,7 @@ export function findAnswerRecovery(events: ApiEvent[], olderEventsUnloaded = fal
   return recovery;
 }
 
-export const ANSWER_RECOVERY_PROMPT = '请根据上面这一轮已经获得的工具结果，继续整理并给出最终答复。先说明已确认的结论和依据，未完成或未确认的内容如实标注。除非缺少关键信息，不要重复之前的工具操作或从头开始；只输出面向用户的自然语言答复，不要输出内部工具调用格式。';
+export const ANSWER_RECOVERY_PROMPT = '请只根据上面这一轮已经获得的工具结果和对话信息，用一次答复整理已有结论。本轮不会提供工具，也不会执行任何新的操作；不要声称已经重新检查或补充了尚未完成的工作。先说明已确认的结论和依据，未完成或未确认的内容如实标注。如果还缺少关键信息，请明确告诉用户需要发送下一条追问继续调查；只输出面向用户的自然语言答复，不要输出工具调用格式。';
 
 // Rescheduling is a transient lifecycle state, not a permanent result divider. After a recovery,
 // an old “正在重新调度” label must disappear rather than sit above the final answer. Only the

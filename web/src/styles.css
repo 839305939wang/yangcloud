@@ -4007,3 +4007,7 @@ body.modal-open { overflow: hidden; }
 .session-row-heading { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .session-row-heading h2 { min-width: 0; }
 .session-row-pin { display: inline-flex; align-items: center; gap: 3px; flex: none; padding: 1px 6px; border: 1px solid #c9dfce; border-radius: 100px; background: #e7f1e8; color: #24533a; font-size: 9.5px; font-weight: 650; line-height: 1.55; white-space: nowrap; }
+
+/* ——— v4.63.0 · One-turn tool-free answer recovery ——— */
+.answer-recovery-copy .answer-recovery-note { color: #604a35; }
+@media (max-width: 600px) { .answer-recovery .btn { max-width: 100%; white-space: normal; } }

@@ -98,9 +98,11 @@ check('only the current reschedule attempt is shown; a recovered or finished tur
 });
 
 check('recovery prompt is explicit, natural-language-only, and preserves evidence without promising execution', () => {
-  assert.match(ANSWER_RECOVERY_PROMPT, /已经获得的工具结果/);
-  assert.match(ANSWER_RECOVERY_PROMPT, /最终答复/);
-  assert.match(ANSWER_RECOVERY_PROMPT, /不要重复之前的工具操作/);
+  assert.match(ANSWER_RECOVERY_PROMPT, /只根据上面这一轮已经获得的工具结果/);
+  assert.match(ANSWER_RECOVERY_PROMPT, /本轮不会提供工具/);
+  assert.match(ANSWER_RECOVERY_PROMPT, /不会执行任何新的操作/);
+  assert.match(ANSWER_RECOVERY_PROMPT, /未完成或未确认的内容如实标注/);
+  assert.match(ANSWER_RECOVERY_PROMPT, /发送下一条追问继续调查/);
   assert.match(ANSWER_RECOVERY_PROMPT, /只输出面向用户的自然语言答复/);
 });
 

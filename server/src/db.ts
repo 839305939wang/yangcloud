@@ -90,6 +90,7 @@ export function initDb(): void {
     CREATE TABLE IF NOT EXISTS turns (
       id TEXT PRIMARY KEY, session_id TEXT NOT NULL, user_event_id TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'queued',
       attempts INTEGER NOT NULL DEFAULT 0, error TEXT, cancel_requested INTEGER NOT NULL DEFAULT 0,
+      answer_only INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL, started_at TEXT, ended_at TEXT
     );
     CREATE UNIQUE INDEX IF NOT EXISTS idx_one_active_turn ON turns(session_id) WHERE status IN ('queued','running');
@@ -239,6 +240,8 @@ function migrate(): void {
   ensureColumn('sessions', 'model_override', 'TEXT');
   // v4.62: explicit workspace pin marker, independent of the conversation's updated_at.
   ensureColumn('sessions', 'pinned_at', 'TEXT');
+  // v4.63: this turn may only close over existing results, with no tool definitions or retries that execute tools.
+  ensureColumn('turns', 'answer_only', 'INTEGER NOT NULL DEFAULT 0');
   ensureColumn('deployments', 'environment_id', 'TEXT');
   ensureColumn('deployments', 'agent_version', 'INTEGER');
   ensureColumn('deployments', 'description', "TEXT NOT NULL DEFAULT ''");

@@ -3885,6 +3885,74 @@ body.modal-open { overflow: hidden; }
   .chat-meta .chat-answer-actions .chat-answer-plain { min-height: 44px; min-width: 44px; padding: 8px 7px; }
 }
 
+/* v4.60.0 — workspace-persisted answer bookmarks and saved-answer reader. */
+.chat-meta .chat-answer-bookmark { display: inline-flex; align-items: center; justify-content: center; flex: none; min-width: 32px; min-height: 32px; margin: -4px 0; padding: 6px; border: 0; border-radius: 8px; background: transparent; color: #526657; cursor: pointer; }
+.chat-meta .chat-answer-bookmark:hover:not(:disabled) { background: #e9eee4; color: #253b2d; }
+.chat-meta .chat-answer-bookmark:focus-visible { outline: 2px solid #2d6c4e; outline-offset: 2px; }
+.chat-meta .chat-answer-bookmark[aria-pressed="true"] { background: #fff3cf; color: #75510c; }
+.chat-meta .chat-answer-bookmark[aria-pressed="true"]:hover:not(:disabled) { background: #f9e8b8; color: #5e3f06; }
+.chat-meta .chat-answer-bookmark:disabled { opacity: .55; cursor: wait; }
+.chat-meta .chat-answer-bookmark > svg { flex: none; }
+.saved-answers-page, .saved-answer-page { min-width: 0; }
+.saved-answers-notice { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.saved-answers-error { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.saved-answers-card { min-width: 0; padding: 0; overflow: hidden; }
+.saved-answers-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 18px 22px; border-bottom: 1px solid var(--line); }
+.saved-answers-head h2 { margin: 2px 0 0; font-size: 17px; color: var(--ink); }
+.saved-answers-count { color: #4d6255; font-size: 12px; }
+.saved-answers-card > .empty-state, .saved-answers-card > .loading-block { margin: 16px; }
+.saved-answer-list { list-style: none; margin: 0; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.saved-answer-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; min-width: 0; padding: 15px 16px; border: 1px solid #e0e5dc; border-radius: 12px; background: #fffefb; }
+.saved-answer-main { flex: 1; min-width: 0; }
+.saved-answer-tags { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 5px; }
+.saved-answer-tag { display: inline-flex; align-items: center; border: 1px solid #c3d4c7; background: #f1f7ef; color: #264c39; border-radius: 999px; padding: 2px 8px; font-size: 10.5px; font-weight: 650; line-height: 1.55; }
+.saved-answer-tag.is-muted { border-color: #d9d6cb; background: #f5f3ec; color: #5f5c50; }
+.saved-answer-answer-meta { color: #526457; font-size: 11px; }
+.saved-answer-item h3 { margin: 0 0 5px; color: #1e2c23; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+.saved-answer-excerpt { margin: 0; color: #39483e; font-size: 12.5px; line-height: 1.75; overflow-wrap: anywhere; }
+.saved-answer-times { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin: 7px 0 0; color: #59675e; font-size: 11px; line-height: 1.55; }
+.saved-answer-times svg { flex: none; }
+.saved-answer-actions { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 5px; flex: none; }
+.saved-answer-actions .btn { white-space: nowrap; }
+.saved-answer-item .saved-answer-actions { max-width: 260px; }
+.saved-answers-card .shared-pagination { margin: 0 14px 14px; }
+.saved-answer-confirm-quote { margin: 10px 0 0; padding: 9px 11px; border: 1px solid #d8d1bc; border-radius: 9px; background: #fbf7eb; color: #50452d; font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
+.saved-answer-back { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; margin: -4px 0 8px; color: #325e49; font-size: 12px; font-weight: 600; text-decoration: none; }
+.saved-answer-back:hover { color: #173d2a; text-decoration: underline; }
+.saved-answer-back:focus-visible { outline: 2px solid #2d6c4e; outline-offset: 2px; border-radius: 6px; }
+.saved-answer-card { min-width: 0; max-width: 980px; overflow: hidden; padding: 0; }
+.saved-answer-missing { max-width: 760px; padding: 18px; }
+.saved-answer-card-head { display: flex; flex-direction: column; gap: 7px; padding: 20px 24px 16px; border-bottom: 1px solid #e3e8df; background: #fbfcf7; }
+.saved-answer-source { min-width: 0; }
+.saved-answer-source h2 { margin: 2px 0 0; color: #1f3026; font-size: 18px; line-height: 1.5; overflow-wrap: anywhere; }
+.saved-answer-facts { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; color: #526457; font-size: 11.5px; line-height: 1.6; }
+.saved-answer-facts span { display: inline-flex; align-items: center; gap: 4px; }
+.saved-answer-facts svg { flex: none; }
+.saved-answer-body { min-width: 0; padding: 20px 24px 24px; color: #253229; overflow-wrap: anywhere; }
+.saved-answer-body.markdown-body { max-width: none; }
+.saved-answer-body img { max-width: 100%; height: auto; }
+.saved-answer-card-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 13px 24px; border-top: 1px solid #e3e8df; background: #fbfcf7; }
+.saved-answer-card-foot p { margin: 0; color: #59675e; font-size: 11.5px; line-height: 1.7; }
+.saved-answer-page > .notice { max-width: 980px; }
+@media (max-width: 600px) {
+  .chat-msg-agent .chat-meta { flex-wrap: wrap; row-gap: 1px; }
+  .chat-meta .chat-answer-bookmark { min-width: 44px; min-height: 44px; margin: -9px 0; padding: 8px; }
+  /* With a star and action row wrapping on narrow screens, give each row its real 44px hit area instead of overlapping negative margins. */
+  .chat-msg-agent .chat-meta.has-answer-bookmark { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 4px; row-gap: 1px; }
+  .chat-meta.has-answer-bookmark .chat-answer-bookmark { margin: 0; }
+  .chat-meta.has-answer-bookmark .chat-answer-actions { grid-column: 1 / -1; margin: 0; justify-content: flex-end; }
+  .saved-answers-head { padding: 15px 14px; }
+  .saved-answer-list { padding: 9px; gap: 8px; }
+  .saved-answer-item { flex-direction: column; gap: 11px; padding: 13px; }
+  .saved-answer-actions, .saved-answer-item .saved-answer-actions { justify-content: flex-start; max-width: none; width: 100%; gap: 6px; }
+  .saved-answer-actions .btn { min-height: 44px; }
+  .saved-answer-back { min-height: 44px; }
+  .saved-answer-card-head { padding: 16px 15px 13px; }
+  .saved-answer-body { padding: 16px 15px 18px; }
+  .saved-answer-card-foot { padding: 13px 15px; }
+  .saved-answer-card-foot .saved-answer-actions { width: 100%; }
+}
+
 /* v4.59.0 — copy the loaded question together with its readable reply as plain text. */
 .chat-question-pair { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 32px; min-height: 32px; padding: 4px 7px; border: 0; border-radius: 8px; background: transparent; color: #365747; font-family: inherit; font-size: 11px; font-weight: 600; line-height: 1.4; white-space: nowrap; cursor: pointer; }
 .chat-question-pair:hover { background: #e8efe8; color: #173d2a; }

@@ -1087,6 +1087,81 @@ test('console pagination returns stable tenant-scoped slices for agents, environ
   if (r.body.pagination.total > 0) { const deliveryPages = await collectPages('/api/console/webhooks/' + r.body.data[0].id + '/deliveries', ownerCookie, 1); eq(deliveryPages.items.length, deliveryPages.total, 'webhook deliveries match total'); }
 });
 
+test('answer bookmarks persist idempotently, validate canonical readable answers, stay tenant-scoped and hide deleted sessions without mutating history', async () => {
+  const stamp = Date.now().toString(36) + crypto.randomBytes(3).toString('hex');
+  const mkSession = async (title: string) => {
+    const r = await req('/api/v1/cloud/sessions', { method: 'POST', body: { agent: agent.id, environment_id: env.id, title } });
+    expectStatus(r, 200, 'create bookmark fixture session: ' + title); return r.body;
+  };
+  const one = await mkSession('收藏契约会话一');
+  const two = await mkSession('收藏契约会话二');
+  const ansText1 = '# 发布核对\n\n**重点**：先验证回滚。\n\n- 检查数据库\n- 检查灰度';
+  const ansText2 = '第二条可读回答，保留原文。';
+  const ids = { ans1: 'evt_bm_ans1_' + stamp, ans2: 'evt_bm_ans2_' + stamp, tool: 'evt_bm_tool_' + stamp, blank: 'evt_bm_blank_' + stamp, leaked: 'evt_bm_leak_' + stamp, thinking: 'evt_bm_think_' + stamp, user: 'evt_bm_user_' + stamp };
+  const db = new DatabaseSync(path.join(dataRoot, 'yangcloud.db'));
+  const ins = db.prepare('INSERT INTO events (id, workspace_id, session_id, turn_id, type, payload, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)');
+  const ts = new Date().toISOString();
+  const add = (seq: number, sid: string, id: string, type: string, payload: any) => ins.run(id, 'ws_local', sid, null, type, JSON.stringify(payload), new Date(Date.parse(ts) + seq).toISOString());
+  add(1, one.id, ids.user, 'user.message', { content: [{ type: 'text', text: '请核对发布' }] });
+  add(2, one.id, ids.thinking, 'agent.thinking', { content: [{ type: 'text', text: '不能收藏的思考' }] });
+  add(3, one.id, ids.tool, 'agent.tool_use', { id: 'call_bm', name: 'Bash', input: { command: 'echo secret' } });
+  add(4, one.id, ids.leaked, 'agent.message', { content: [{ type: 'text', text: '<tool_calls><invoke>echo leaked</invoke></tool_calls>' }] });
+  add(5, one.id, ids.blank, 'agent.message', { content: [{ type: 'text', text: '   \n  ' }, { type: 'image', source: { type: 'file', file_id: 'file_bm' } }] });
+  add(6, one.id, ids.ans1, 'agent.message', { content: [{ type: 'thinking', thinking: 'not visible' }, { type: 'text', text: ansText1 }] });
+  add(7, two.id, ids.ans2, 'agent.message', { content: [{ type: 'text', text: ansText2 }] });
+  const sv = db.prepare('SELECT type, COUNT(*) AS n FROM events WHERE session_id IN (?, ?) GROUP BY type ORDER BY type').all(one.id, two.id);
+  db.close();
+  const history = async (sid: string) => { const r = await req('/api/v1/cloud/sessions/' + sid + '?include_archived=true'); expectStatus(r, 200, 'read fixture session for unchanged history'); return JSON.stringify({ usage: r.body.usage, title: r.body.title, status: r.body.status }); };
+  const oneBefore = await history(one.id), twoBefore = await history(two.id);
+  let r = await req('/api/console/sessions/' + one.id + '/answer-bookmarks'); expectStatus(r, 200, 'initial bookmark metadata'); eq(r.body.total, 0, 'new session has no bookmarks'); eq(r.body.data.length, 0, 'metadata empty');
+  r = await req('/api/console/answer-bookmarks'); expectStatus(r, 200, 'initial saved-answer library'); eq(r.body.pagination.total, 0, 'no saved answers yet'); eq(r.body.data.length, 0, 'library empty');
+  for (const bad of ['page=0', 'page_size=51', 'page_size=0']) { r = await req('/api/console/answer-bookmarks?' + bad); expectError(r, 400, 'invalid_request_error', 'invalid bookmark pagination ' + bad); }
+
+  for (const [key, label] of [['tool', 'tool process'], ['blank', 'blank/image-only output'], ['leaked', 'leaked protocol']] as const) {
+    r = await req('/api/console/sessions/' + one.id + '/answer-bookmarks/' + ids[key], { method: 'PUT' });
+    expectError(r, 400, 'invalid_request_error', 'reject non-answer ' + label); eq(r.body.error.code, 'answer_not_bookmarkable', 'reject code ' + label);
+  }
+  for (const [key, label] of [['user', 'user message'], ['thinking', 'thinking event']] as const) {
+    r = await req('/api/console/sessions/' + one.id + '/answer-bookmarks/' + ids[key], { method: 'PUT' });
+    expectError(r, 400, 'invalid_request_error', 'reject non-agent ' + label);
+  }
+  r = await req('/api/console/sessions/' + one.id + '/answer-bookmarks/evt_missing_' + stamp, { method: 'PUT' }); expectError(r, 404, 'not_found_error', 'unknown event cannot be bookmarked'); eq(r.body.error.code, 'answer_not_found', 'unknown answer code');
+  r = await req('/api/console/sessions/' + two.id + '/answer-bookmarks/' + ids.ans1, { method: 'PUT' }); expectError(r, 404, 'not_found_error', 'event cannot be bookmarked under another session');
+  const other = await req('/api/console/sessions/' + one.id + '/answer-bookmarks/' + ids.ans1, { method: 'PUT', cookieValue: memberCookie }); expectError(other, 404, 'not_found_error', 'other workspace cannot bookmark owner answer');
+
+  r = await req('/api/console/sessions/' + one.id + '/answer-bookmarks/' + ids.ans1, { method: 'PUT' }); expectStatus(r, 201, 'first bookmark creates'); const firstId = r.body.id;
+  expect(/^abm_/.test(firstId), 'bookmark id prefix'); eq(r.body.session_id, one.id, 'bookmark session'); eq(r.body.event_id, ids.ans1, 'bookmark event'); expect(typeof r.body.created_at === 'string' && r.body.created_at.length > 0, 'bookmark timestamp');
+  r = await req('/api/console/sessions/' + one.id + '/answer-bookmarks/' + ids.ans1, { method: 'PUT' }); expectStatus(r, 200, 'repeat bookmark is idempotent'); eq(r.body.id, firstId, 'repeat returns same bookmark id');
+  r = await req('/api/console/sessions/' + one.id + '/answer-bookmarks'); expectStatus(r, 200, 'metadata after create'); eq(r.body.total, 1, 'one bookmark metadata'); eq(r.body.data[0].event_id, ids.ans1, 'metadata carries event id'); eq(r.body.data[0].id, firstId, 'metadata bookmark id');
+  r = await req('/api/console/answer-bookmarks'); expectStatus(r, 200, 'library after create'); eq(r.body.pagination.total, 1, 'library total one'); const card = r.body.data[0];
+  eq(card.id, firstId, 'library bookmark id'); eq(card.session_id, one.id, 'library session id'); eq(card.session_title, '收藏契约会话一', 'library session title'); eq(card.event_id, ids.ans1, 'library event id'); eq(card.answer_chars, Array.from(ansText1).length, 'library exact Unicode character count'); expect(card.excerpt.includes('发布核对') && card.excerpt.includes('检查数据库') && !card.excerpt.includes('#') && !card.excerpt.includes('**'), 'library excerpt is a collapsed lossy preview'); expect(!('answer_text' in card), 'library cards do not include the full answer');
+  r = await req('/api/console/answer-bookmarks/' + firstId); expectStatus(r, 200, 'read saved answer detail'); eq(r.body.answer_text, ansText1, 'detail returns untouched canonical Markdown'); eq(r.body.excerpt, card.excerpt, 'detail preview matches list'); eq(r.body.created_at, card.created_at, 'detail bookmark timestamp');
+  r = await req('/api/console/answer-bookmarks/' + firstId, { cookieValue: memberCookie }); expectError(r, 404, 'not_found_error', 'other workspace cannot read saved-answer detail'); eq(r.body.error.code, 'bookmark_not_found', 'missing bookmark code');
+  r = await req('/api/console/answer-bookmarks', { cookieValue: memberCookie }); expectStatus(r, 200, 'other workspace library'); eq(r.body.pagination.total, 0, 'bookmarks never leak across workspaces'); eq(r.body.data.length, 0, 'other workspace library empty');
+  r = await req('/api/console/sessions/' + one.id + '/answer-bookmarks', { cookieValue: memberCookie }); expectError(r, 404, 'not_found_error', 'other workspace cannot see metadata');
+  eq(await history(one.id), oneBefore, 'bookmarking leaves owner session usage/status/title untouched');
+  const dbCheck = new DatabaseSync(path.join(dataRoot, 'yangcloud.db')); eq(JSON.stringify(dbCheck.prepare('SELECT type, COUNT(*) AS n FROM events WHERE session_id IN (?, ?) GROUP BY type ORDER BY type').all(one.id, two.id)), JSON.stringify(sv), 'bookmarking does not add or modify canonical events'); dbCheck.close();
+
+  r = await req('/api/console/sessions/' + two.id + '/answer-bookmarks/' + ids.ans2, { method: 'PUT' }); expectStatus(r, 201, 'second session bookmark creates');
+  r = await req('/api/console/answer-bookmarks?page=1&page_size=1'); expectStatus(r, 200, 'bookmark paged first'); eq(r.body.pagination.total, 2, 'paged total two'); eq(r.body.pagination.total_pages, 2, 'two pages at size one'); eq(r.body.data[0].session_id, two.id, 'newest bookmark appears first');
+  r = await req('/api/console/answer-bookmarks?page=2&page_size=1'); expectStatus(r, 200, 'bookmark paged second'); eq(r.body.data[0].id, firstId, 'older bookmark on second page');
+  r = await req('/api/v1/cloud/sessions/' + two.id + '/archive', { method: 'POST' }); expectStatus(r, 200, 'archive bookmarked fixture session'); expect(typeof r.body.archived_at === 'string', 'fixture archived');
+  r = await req('/api/console/answer-bookmarks?page=1&page_size=10'); expectStatus(r, 200, 'library includes archived session bookmark'); const archivedCard = r.body.data.find((x: any) => x.session_id === two.id); eq(archivedCard?.session_archived, true, 'archived status surfaced without hiding saved answer');
+  r = await req('/api/console/answer-bookmarks/' + archivedCard.id); expectStatus(r, 200, 'archived saved answer remains readable'); eq(r.body.answer_text, ansText2, 'archived answer text intact');
+  eq(await history(two.id), twoBefore, 'archiving leaves session usage, title and status unchanged; archived_at is asserted separately');
+
+  r = await req('/api/v1/cloud/sessions/' + one.id, { method: 'DELETE' }); expectStatus(r, 200, 'delete bookmarked fixture session'); eq(r.body.deleted, true, 'fixture deleted');
+  r = await req('/api/console/answer-bookmarks?page=1&page_size=10'); expectStatus(r, 200, 'library after deleting session'); eq(r.body.pagination.total, 1, 'deleted session bookmark hidden from total'); expect(!r.body.data.some((x: any) => x.session_id === one.id), 'deleted session bookmark hidden from rows');
+  r = await req('/api/console/answer-bookmarks/' + firstId); expectError(r, 404, 'not_found_error', 'deleted session saved answer is hidden'); eq(r.body.error.code, 'bookmark_not_found', 'hidden deleted bookmark code');
+  r = await req('/api/console/sessions/' + one.id + '/answer-bookmarks/' + ids.ans1, { method: 'DELETE' }); expectError(r, 404, 'not_found_error', 'deleted session metadata unavailable');
+
+  r = await req('/api/console/sessions/' + two.id + '/answer-bookmarks/' + ids.ans2, { method: 'DELETE' }); expectStatus(r, 200, 'remove bookmark'); eq(r.body.removed, true, 'removed flag true'); eq(r.body.session_id, two.id, 'removed session id'); eq(r.body.event_id, ids.ans2, 'removed event id');
+  r = await req('/api/console/sessions/' + two.id + '/answer-bookmarks/' + ids.ans2, { method: 'DELETE' }); expectStatus(r, 200, 'repeat remove is idempotent'); eq(r.body.removed, false, 'repeat remove reports false');
+  r = await req('/api/console/answer-bookmarks/' + archivedCard.id); expectError(r, 404, 'not_found_error', 'removed bookmark detail gone'); eq(r.body.error.code, 'bookmark_not_found', 'removed bookmark code');
+  r = await req('/api/console/answer-bookmarks'); expectStatus(r, 200, 'library after removal'); eq(r.body.pagination.total, 0, 'removing bookmarks does not remove history'); eq(r.body.data.length, 0, 'library rows empty');
+  const after = new DatabaseSync(path.join(dataRoot, 'yangcloud.db')); eq(JSON.stringify(after.prepare('SELECT type, COUNT(*) AS n FROM events WHERE session_id = ? GROUP BY type ORDER BY type').all(two.id)), JSON.stringify([{ type: 'agent.message', n: 1 }, { type: 'session.updated', n: 1 }]), 'archiving/removing the bookmark preserves the canonical answer event; only archive appends its lifecycle metadata'); eq(after.prepare('SELECT COUNT(*) AS n FROM answer_bookmarks WHERE workspace_id = ? AND session_id = ?').get('ws_local', two.id)?.n, 0, 'removed bookmark row is gone'); eq(after.prepare('SELECT COUNT(*) AS n FROM answer_bookmarks WHERE workspace_id = ? AND session_id = ?').get('ws_local', one.id)?.n, 1, 'deleted-session bookmark is hidden, not used to delete canonical history'); after.close();
+});
+
 test('architecture perspective exposes tenant-scoped observed metadata and validates its window', async () => {
   const anonymous = await req('/api/console/architecture/overview', { cookie: false });
   expectStatus(anonymous, 401, 'architecture requires authentication');

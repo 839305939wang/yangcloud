@@ -154,6 +154,11 @@ export function initDb(): void {
       size INTEGER NOT NULL, sha256 TEXT NOT NULL, reason TEXT NOT NULL, created_at TEXT NOT NULL, mode INTEGER NOT NULL DEFAULT 420
     );
     CREATE INDEX IF NOT EXISTS idx_workspace_file_history_session ON workspace_file_history(session_id, created_at DESC);
+    CREATE TABLE IF NOT EXISTS answer_bookmarks (
+      id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, session_id TEXT NOT NULL, event_id TEXT NOT NULL,
+      created_at TEXT NOT NULL, UNIQUE(workspace_id, session_id, event_id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_answer_bookmarks_ws_created ON answer_bookmarks(workspace_id, created_at DESC);
   `);
   // Production identity tables. They deliberately live in the same SQLite database and
   // foreign keys so account provisioning and workspace data commit atomically.

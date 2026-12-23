@@ -1,0 +1,4216 @@
+{
+  "version": "v4.60.0",
+  "feature": "persistent workspace answer bookmarks and original-answer reader",
+  "scope": "Durable per-workspace references to canonical readable answers; no answer or history mutation.",
+  "implementation": {
+    "backend": [
+      "server/src/answer-bookmarks.ts",
+      "server/src/routes/console/answer-bookmarks.ts",
+      "answer_bookmarks table in server/src/db.ts"
+    ],
+    "frontend": [
+      "answer bookmark control in canonical readable answer meta",
+      "pages AnswerBookmarks / SavedAnswer",
+      "routes /bookmarks and /bookmarks/:id",
+      "hook useAnswerBookmarks"
+    ],
+    "noChangesToCanonicalAnswerHistory": true
+  },
+  "fixture": {
+    "agent": "agent_597e22dca1a6f6b90597b8b4",
+    "session": "sess_7a110e8011cd1361dbff9526",
+    "title": "QA v4.56.0｜收起长回答与定位后自动展开",
+    "richAnswer": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+    "shortAnswer": "evt_a27a6d47aea4fadc4be7576f64768c72",
+    "richCharacters": 1843,
+    "shortCharacters": 3,
+    "richSha256": "55af5bad34ea3f6d89ec5bc256c4b744c60e0a5d081c8728f0c3cc37580c41a4",
+    "shortSha256": "d55b704f1348a1eead227fe3eba91e476fdad55bfcf9f772b23583127eae46ff",
+    "canonicalUnchanged": true,
+    "baselineEvents": 16
+  },
+  "summary": {
+    "suite": "v4.60.0",
+    "tests": "Bookmarks API contract and page/control/self-contained UI checks",
+    "desktop": "26/26",
+    "mobile": "24/24",
+    "total": "50/50",
+    "chrome": "Chrome/159.0.0.0",
+    "viewports": {
+      "desktop": {
+        "width": 1440,
+        "height": 900
+      },
+      "mobile": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    "modelCallsDuringQA": 0,
+    "persistedBookmarksAfterCleanup": 0
+  },
+  "qaDefectFixed": "At 390px the first mobile run found overlapping bookmark/action hit rectangles (star y400.2–444.2, action y427.2–471.2). Mobile-only grid rows with explicit 44px targets and zero negative margins separate them; fixed rerun reports passed. Desktop geometry unchanged.",
+  "reports": {
+    "desktop": {
+      "version": "v4.60.0",
+      "feature": "persistent workspace answer bookmarks with saved-answer reading",
+      "startedAt": "2026-12-22T23:55:41.655Z",
+      "mode": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "chrome": "Chrome/159.0.0.0",
+      "health": {
+        "version": "4.60.0",
+        "status": "ok",
+        "ready": "ready",
+        "registration": "closed",
+        "secureCookies": true,
+        "hsts": true
+      },
+      "fixture": {
+        "agent": "agent_597e22dca1a6f6b90597b8b4",
+        "session": "sess_7a110e8011cd1361dbff9526",
+        "title": "QA v4.56.0｜收起长回答与定位后自动展开",
+        "richAnswer": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+        "shortAnswer": "evt_a27a6d47aea4fadc4be7576f64768c72",
+        "richCharacters": 1843,
+        "shortCharacters": 3,
+        "richSha256": "55af5bad34ea3f6d89ec5bc256c4b744c60e0a5d081c8728f0c3cc37580c41a4",
+        "shortSha256": "d55b704f1348a1eead227fe3eba91e476fdad55bfcf9f772b23583127eae46ff",
+        "canonicalUnchanged": true,
+        "baselineEvents": 16
+      },
+      "checks": [
+        {
+          "name": "hardened production reports own v4.60.0 release and isolated fixture has two stored real answers",
+          "ok": true,
+          "detail": {
+            "version": "4.60.0",
+            "status": "ok",
+            "ready": "ready",
+            "registration": "closed",
+            "secureCookies": true,
+            "hsts": true
+          }
+        },
+        {
+          "name": "baseline has no bookmarks in the workspace library",
+          "ok": true,
+          "detail": {
+            "data": [],
+            "pagination": {
+              "page": 1,
+              "page_size": 10,
+              "total": 0,
+              "total_pages": 0,
+              "has_previous": false,
+              "has_next": false
+            }
+          }
+        },
+        {
+          "name": "both loaded readable answers expose an untoggled native star with enabled explanatory label",
+          "ok": true,
+          "detail": {
+            "a": {
+              "root": {
+                "x": 302,
+                "y": 437.67,
+                "w": 780,
+                "h": 1547,
+                "top": 437.67,
+                "right": 1082,
+                "bottom": 1984.67
+              },
+              "star": {
+                "x": 480.67,
+                "y": 433.67,
+                "w": 32,
+                "h": 32,
+                "top": 433.67,
+                "right": 512.67,
+                "bottom": 465.67
+              },
+              "visible": true,
+              "insideScroll": true,
+              "docOverflowX": 0,
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-answer-bookmark",
+              "aria": "收藏这条回答",
+              "pressed": "false",
+              "disabled": false,
+              "busy": null,
+              "title": "收藏这条回答，稍后从“收藏回答”中再看；不会改动回答或发送消息。",
+              "fill": "none",
+              "color": "rgb(82, 102, 87)",
+              "background": "rgba(0, 0, 0, 0)",
+              "folded": false,
+              "hasBody": true,
+              "actions": [
+                {
+                  "cls": "copy-btn chat-answer-copy",
+                  "aria": "复制这条回答",
+                  "box": {
+                    "x": 820,
+                    "y": 433.67,
+                    "w": 78,
+                    "h": 32,
+                    "top": 433.67,
+                    "right": 898,
+                    "bottom": 465.67
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-plain",
+                  "aria": "复制这条回答的纯文本，不含 Markdown 标记",
+                  "box": {
+                    "x": 900,
+                    "y": 433.67,
+                    "w": 66,
+                    "h": 32,
+                    "top": 433.67,
+                    "right": 966,
+                    "bottom": 465.67
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-quote",
+                  "aria": "从这条回答选择文字并引用到输入框",
+                  "box": {
+                    "x": 968,
+                    "y": 433.67,
+                    "w": 55,
+                    "h": 32,
+                    "top": 433.67,
+                    "right": 1023,
+                    "bottom": 465.67
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-fold",
+                  "aria": "收起这条回答，只显示简短预览",
+                  "box": {
+                    "x": 1025,
+                    "y": 433.67,
+                    "w": 55,
+                    "h": 32,
+                    "top": 433.67,
+                    "right": 1080,
+                    "bottom": 465.67
+                  },
+                  "disabled": false
+                }
+              ],
+              "scroll": {
+                "x": 281,
+                "y": 247.3,
+                "w": 822,
+                "h": 420.69,
+                "top": 247.3,
+                "right": 1103,
+                "bottom": 667.98
+              },
+              "meta": "QA v4.56.0｜长回答折叠验收\n复制回答\n纯文本\n引用\n收起"
+            },
+            "b": {
+              "root": {
+                "x": 302,
+                "y": 2159.53,
+                "w": 780,
+                "h": 76.17,
+                "top": 2159.53,
+                "right": 1082,
+                "bottom": 2235.7
+              },
+              "star": {
+                "x": 480.67,
+                "y": 2155.53,
+                "w": 32,
+                "h": 32,
+                "top": 2155.53,
+                "right": 512.67,
+                "bottom": 2187.53
+              },
+              "visible": false,
+              "insideScroll": false,
+              "docOverflowX": 0,
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-answer-bookmark",
+              "aria": "收藏这条回答",
+              "pressed": "false",
+              "disabled": false,
+              "busy": null,
+              "title": "收藏这条回答，稍后从“收藏回答”中再看；不会改动回答或发送消息。",
+              "fill": "none",
+              "color": "rgb(82, 102, 87)",
+              "background": "rgba(0, 0, 0, 0)",
+              "folded": false,
+              "hasBody": true,
+              "actions": [
+                {
+                  "cls": "copy-btn chat-answer-copy",
+                  "aria": "复制这条回答",
+                  "box": {
+                    "x": 877,
+                    "y": 2155.53,
+                    "w": 78,
+                    "h": 32,
+                    "top": 2155.53,
+                    "right": 955,
+                    "bottom": 2187.53
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-plain",
+                  "aria": "复制这条回答的纯文本，不含 Markdown 标记",
+                  "box": {
+                    "x": 957,
+                    "y": 2155.53,
+                    "w": 66,
+                    "h": 32,
+                    "top": 2155.53,
+                    "right": 1023,
+                    "bottom": 2187.53
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-quote",
+                  "aria": "从这条回答选择文字并引用到输入框",
+                  "box": {
+                    "x": 1025,
+                    "y": 2155.53,
+                    "w": 55,
+                    "h": 32,
+                    "top": 2155.53,
+                    "right": 1080,
+                    "bottom": 2187.53
+                  },
+                  "disabled": false
+                }
+              ],
+              "scroll": {
+                "x": 281,
+                "y": 247.3,
+                "w": 822,
+                "h": 420.69,
+                "top": 247.3,
+                "right": 1103,
+                "bottom": 667.98
+              },
+              "meta": "QA v4.56.0｜长回答折叠验收\n复制回答\n纯文本\n引用"
+            }
+          }
+        },
+        {
+          "name": "star is visible inside the transcript, sized for this viewport, and does not overlap the answer actions",
+          "ok": true,
+          "detail": {
+            "star": {
+              "x": 480.67,
+              "y": 433.67,
+              "w": 32,
+              "h": 32,
+              "top": 433.67,
+              "right": 512.67,
+              "bottom": 465.67
+            },
+            "firstAction": {
+              "x": 820,
+              "y": 433.67,
+              "w": 78,
+              "h": 32,
+              "top": 433.67,
+              "right": 898,
+              "bottom": 465.67
+            },
+            "fill": "none",
+            "docOverflowX": 0
+          }
+        },
+        {
+          "name": "initial session axe scan has no violations",
+          "ok": true,
+          "detail": {
+            "violations": [],
+            "incomplete": [
+              {
+                "id": "color-contrast",
+                "nodes": 11
+              }
+            ],
+            "passes": 46
+          }
+        },
+        {
+          "name": "real activation persists the first bookmark and flips native pressed state with filled star and saved tooltip",
+          "ok": true,
+          "detail": {
+            "a": {
+              "root": {
+                "x": 302,
+                "y": 437.67,
+                "w": 780,
+                "h": 1547,
+                "top": 437.67,
+                "right": 1082,
+                "bottom": 1984.67
+              },
+              "star": {
+                "x": 480.67,
+                "y": 433.67,
+                "w": 32,
+                "h": 32,
+                "top": 433.67,
+                "right": 512.67,
+                "bottom": 465.67
+              },
+              "visible": true,
+              "insideScroll": true,
+              "docOverflowX": 0,
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-answer-bookmark",
+              "aria": "取消收藏这条回答",
+              "pressed": "true",
+              "disabled": false,
+              "busy": null,
+              "title": "已收藏。点击取消收藏；会话记录和回答内容不会改变。",
+              "fill": "currentColor",
+              "color": "rgb(94, 63, 6)",
+              "background": "rgb(249, 232, 184)",
+              "folded": false,
+              "hasBody": true,
+              "actions": [
+                {
+                  "cls": "copy-btn chat-answer-copy",
+                  "aria": "复制这条回答",
+                  "box": {
+                    "x": 820,
+                    "y": 433.67,
+                    "w": 78,
+                    "h": 32,
+                    "top": 433.67,
+                    "right": 898,
+                    "bottom": 465.67
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-plain",
+                  "aria": "复制这条回答的纯文本，不含 Markdown 标记",
+                  "box": {
+                    "x": 900,
+                    "y": 433.67,
+                    "w": 66,
+                    "h": 32,
+                    "top": 433.67,
+                    "right": 966,
+                    "bottom": 465.67
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-quote",
+                  "aria": "从这条回答选择文字并引用到输入框",
+                  "box": {
+                    "x": 968,
+                    "y": 433.67,
+                    "w": 55,
+                    "h": 32,
+                    "top": 433.67,
+                    "right": 1023,
+                    "bottom": 465.67
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-fold",
+                  "aria": "收起这条回答，只显示简短预览",
+                  "box": {
+                    "x": 1025,
+                    "y": 433.67,
+                    "w": 55,
+                    "h": 32,
+                    "top": 433.67,
+                    "right": 1080,
+                    "bottom": 465.67
+                  },
+                  "disabled": false
+                }
+              ],
+              "scroll": {
+                "x": 281,
+                "y": 247.3,
+                "w": 822,
+                "h": 420.69,
+                "top": 247.3,
+                "right": 1103,
+                "bottom": 667.98
+              },
+              "meta": "QA v4.56.0｜长回答折叠验收\n复制回答\n纯文本\n引用\n收起"
+            },
+            "meta": {
+              "data": [
+                {
+                  "id": "abm_175c7335a56dde9115c5140b",
+                  "event_id": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+                  "created_at": "2026-12-22T23:55:43.544Z"
+                }
+              ],
+              "total": 1
+            },
+            "library": {
+              "data": [
+                {
+                  "id": "abm_175c7335a56dde9115c5140b",
+                  "session_id": "sess_7a110e8011cd1361dbff9526",
+                  "session_title": "QA v4.56.0｜收起长回答与定位后自动展开",
+                  "session_status": "idle",
+                  "session_archived": false,
+                  "event_id": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+                  "created_at": "2026-12-22T23:55:43.544Z",
+                  "answer_created_at": "2026-12-22T20:55:21.868Z",
+                  "answer_chars": 1843,
+                  "excerpt": "新同事首周工作区交接清单 一、交接目标与边界 本清单用于把正在推进的项目、日常事务和协作关系平稳交给接任者。交接不是一次性“交钥匙”，而是用首周时间完成核对、试运行和确认。移交人负责说明背景、风险与关键联系人，接任者负责记录、复现并反馈疑问，双方在周末前共同确认哪些事项已经可以独立处理，哪些仍需过渡支持。所有口头说明都应落到文档、工单或共享目录中，避免信息只停留在个人记忆里。 - 明确交接范围：…"
+                }
+              ],
+              "pagination": {
+                "page": 1,
+                "page_size": 10,
+                "total": 1,
+                "total_pages": 1,
+                "has_previous": false,
+                "has_next": false
+              }
+            }
+          }
+        },
+        {
+          "name": "library card carries the source title, exact Unicode length and lossy excerpt without full answer",
+          "ok": true,
+          "detail": {
+            "id": "abm_175c7335a56dde9115c5140b",
+            "session_id": "sess_7a110e8011cd1361dbff9526",
+            "session_title": "QA v4.56.0｜收起长回答与定位后自动展开",
+            "session_status": "idle",
+            "session_archived": false,
+            "event_id": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+            "created_at": "2026-12-22T23:55:43.544Z",
+            "answer_created_at": "2026-12-22T20:55:21.868Z",
+            "answer_chars": 1843,
+            "excerpt": "新同事首周工作区交接清单 一、交接目标与边界 本清单用于把正在推进的项目、日常事务和协作关系平稳交给接任者。交接不是一次性“交钥匙”，而是用首周时间完成核对、试运行和确认。移交人负责说明背景、风险与关键联系人，接任者负责记录、复现并反馈疑问，双方在周末前共同确认哪些事项已经可以独立处理，哪些仍需过渡支持。所有口头说明都应落到文档、工单或共享目录中，避免信息只停留在个人记忆里。 - 明确交接范围：…"
+          }
+        },
+        {
+          "name": "second answer can be saved independently; library orders newest first and keeps both references",
+          "ok": true,
+          "detail": {
+            "b1": {
+              "root": {
+                "x": 302,
+                "y": 437.53,
+                "w": 780,
+                "h": 76.17,
+                "top": 437.53,
+                "right": 1082,
+                "bottom": 513.7
+              },
+              "star": {
+                "x": 480.67,
+                "y": 433.53,
+                "w": 32,
+                "h": 32,
+                "top": 433.53,
+                "right": 512.67,
+                "bottom": 465.53
+              },
+              "visible": true,
+              "insideScroll": true,
+              "docOverflowX": 0,
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-answer-bookmark",
+              "aria": "收藏这条回答",
+              "pressed": "false",
+              "disabled": false,
+              "busy": null,
+              "title": "收藏这条回答，稍后从“收藏回答”中再看；不会改动回答或发送消息。",
+              "fill": "none",
+              "color": "rgb(37, 59, 45)",
+              "background": "rgb(233, 238, 228)",
+              "folded": false,
+              "hasBody": true,
+              "actions": [
+                {
+                  "cls": "copy-btn chat-answer-copy",
+                  "aria": "复制这条回答",
+                  "box": {
+                    "x": 877,
+                    "y": 433.53,
+                    "w": 78,
+                    "h": 32,
+                    "top": 433.53,
+                    "right": 955,
+                    "bottom": 465.53
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-plain",
+                  "aria": "复制这条回答的纯文本，不含 Markdown 标记",
+                  "box": {
+                    "x": 957,
+                    "y": 433.53,
+                    "w": 66,
+                    "h": 32,
+                    "top": 433.53,
+                    "right": 1023,
+                    "bottom": 465.53
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-quote",
+                  "aria": "从这条回答选择文字并引用到输入框",
+                  "box": {
+                    "x": 1025,
+                    "y": 433.53,
+                    "w": 55,
+                    "h": 32,
+                    "top": 433.53,
+                    "right": 1080,
+                    "bottom": 465.53
+                  },
+                  "disabled": false
+                }
+              ],
+              "scroll": {
+                "x": 281,
+                "y": 199.3,
+                "w": 822,
+                "h": 420.69,
+                "top": 199.3,
+                "right": 1103,
+                "bottom": 619.98
+              },
+              "meta": "QA v4.56.0｜长回答折叠验收\n复制回答\n纯文本\n引用"
+            },
+            "b2": {
+              "root": {
+                "x": 302,
+                "y": 437.53,
+                "w": 780,
+                "h": 76.17,
+                "top": 437.53,
+                "right": 1082,
+                "bottom": 513.7
+              },
+              "star": {
+                "x": 480.67,
+                "y": 433.53,
+                "w": 32,
+                "h": 32,
+                "top": 433.53,
+                "right": 512.67,
+                "bottom": 465.53
+              },
+              "visible": true,
+              "insideScroll": true,
+              "docOverflowX": 0,
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-answer-bookmark",
+              "aria": "取消收藏这条回答",
+              "pressed": "true",
+              "disabled": false,
+              "busy": null,
+              "title": "已收藏。点击取消收藏；会话记录和回答内容不会改变。",
+              "fill": "currentColor",
+              "color": "rgb(94, 63, 6)",
+              "background": "rgb(249, 232, 184)",
+              "folded": false,
+              "hasBody": true,
+              "actions": [
+                {
+                  "cls": "copy-btn chat-answer-copy",
+                  "aria": "复制这条回答",
+                  "box": {
+                    "x": 877,
+                    "y": 433.53,
+                    "w": 78,
+                    "h": 32,
+                    "top": 433.53,
+                    "right": 955,
+                    "bottom": 465.53
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-plain",
+                  "aria": "复制这条回答的纯文本，不含 Markdown 标记",
+                  "box": {
+                    "x": 957,
+                    "y": 433.53,
+                    "w": 66,
+                    "h": 32,
+                    "top": 433.53,
+                    "right": 1023,
+                    "bottom": 465.53
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-quote",
+                  "aria": "从这条回答选择文字并引用到输入框",
+                  "box": {
+                    "x": 1025,
+                    "y": 433.53,
+                    "w": 55,
+                    "h": 32,
+                    "top": 433.53,
+                    "right": 1080,
+                    "bottom": 465.53
+                  },
+                  "disabled": false
+                }
+              ],
+              "scroll": {
+                "x": 281,
+                "y": 199.3,
+                "w": 822,
+                "h": 420.69,
+                "top": 199.3,
+                "right": 1103,
+                "bottom": 619.98
+              },
+              "meta": "QA v4.56.0｜长回答折叠验收\n复制回答\n纯文本\n引用"
+            },
+            "meta": {
+              "data": [
+                {
+                  "id": "abm_175c7335a56dde9115c5140b",
+                  "event_id": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+                  "created_at": "2026-12-22T23:55:43.544Z"
+                },
+                {
+                  "id": "abm_c58f54896d0a95ae28304183",
+                  "event_id": "evt_a27a6d47aea4fadc4be7576f64768c72",
+                  "created_at": "2026-12-22T23:55:44.609Z"
+                }
+              ],
+              "total": 2
+            },
+            "library": {
+              "data": [
+                {
+                  "id": "abm_c58f54896d0a95ae28304183",
+                  "session_id": "sess_7a110e8011cd1361dbff9526",
+                  "session_title": "QA v4.56.0｜收起长回答与定位后自动展开",
+                  "session_status": "idle",
+                  "session_archived": false,
+                  "event_id": "evt_a27a6d47aea4fadc4be7576f64768c72",
+                  "created_at": "2026-12-22T23:55:44.609Z",
+                  "answer_created_at": "2026-12-22T21:03:01.564Z",
+                  "answer_chars": 3,
+                  "excerpt": "收到。"
+                },
+                {
+                  "id": "abm_175c7335a56dde9115c5140b",
+                  "session_id": "sess_7a110e8011cd1361dbff9526",
+                  "session_title": "QA v4.56.0｜收起长回答与定位后自动展开",
+                  "session_status": "idle",
+                  "session_archived": false,
+                  "event_id": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+                  "created_at": "2026-12-22T23:55:43.544Z",
+                  "answer_created_at": "2026-12-22T20:55:21.868Z",
+                  "answer_chars": 1843,
+                  "excerpt": "新同事首周工作区交接清单 一、交接目标与边界 本清单用于把正在推进的项目、日常事务和协作关系平稳交给接任者。交接不是一次性“交钥匙”，而是用首周时间完成核对、试运行和确认。移交人负责说明背景、风险与关键联系人，接任者负责记录、复现并反馈疑问，双方在周末前共同确认哪些事项已经可以独立处理，哪些仍需过渡支持。所有口头说明都应落到文档、工单或共享目录中，避免信息只停留在个人记忆里。 - 明确交接范围：…"
+                }
+              ],
+              "pagination": {
+                "page": 1,
+                "page_size": 10,
+                "total": 2,
+                "total_pages": 1,
+                "has_previous": false,
+                "has_next": false
+              }
+            }
+          }
+        },
+        {
+          "name": "fresh page reload reconstructs both saved stars from the durable workspace reference map",
+          "ok": true,
+          "detail": {
+            "rich": {
+              "root": {
+                "x": 302,
+                "y": -1194.33,
+                "w": 780,
+                "h": 1547,
+                "top": -1194.33,
+                "right": 1082,
+                "bottom": 352.67
+              },
+              "star": {
+                "x": 480.67,
+                "y": -1198.33,
+                "w": 32,
+                "h": 32,
+                "top": -1198.33,
+                "right": 512.67,
+                "bottom": -1166.33
+              },
+              "visible": false,
+              "insideScroll": false,
+              "docOverflowX": 0,
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-answer-bookmark",
+              "aria": "取消收藏这条回答",
+              "pressed": "true",
+              "disabled": false,
+              "busy": null,
+              "title": "已收藏。点击取消收藏；会话记录和回答内容不会改变。",
+              "fill": "currentColor",
+              "color": "rgb(117, 81, 12)",
+              "background": "rgb(255, 243, 207)",
+              "folded": false,
+              "hasBody": true,
+              "actions": [
+                {
+                  "cls": "copy-btn chat-answer-copy",
+                  "aria": "复制这条回答",
+                  "box": {
+                    "x": 820,
+                    "y": -1198.33,
+                    "w": 78,
+                    "h": 32,
+                    "top": -1198.33,
+                    "right": 898,
+                    "bottom": -1166.33
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-plain",
+                  "aria": "复制这条回答的纯文本，不含 Markdown 标记",
+                  "box": {
+                    "x": 900,
+                    "y": -1198.33,
+                    "w": 66,
+                    "h": 32,
+                    "top": -1198.33,
+                    "right": 966,
+                    "bottom": -1166.33
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-quote",
+                  "aria": "从这条回答选择文字并引用到输入框",
+                  "box": {
+                    "x": 968,
+                    "y": -1198.33,
+                    "w": 55,
+                    "h": 32,
+                    "top": -1198.33,
+                    "right": 1023,
+                    "bottom": -1166.33
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-fold",
+                  "aria": "收起这条回答，只显示简短预览",
+                  "box": {
+                    "x": 1025,
+                    "y": -1198.33,
+                    "w": 55,
+                    "h": 32,
+                    "top": -1198.33,
+                    "right": 1080,
+                    "bottom": -1166.33
+                  },
+                  "disabled": false
+                }
+              ],
+              "scroll": {
+                "x": 281,
+                "y": 289.3,
+                "w": 822,
+                "h": 420.69,
+                "top": 289.3,
+                "right": 1103,
+                "bottom": 709.98
+              },
+              "meta": "QA v4.56.0｜长回答折叠验收\n复制回答\n纯文本\n引用\n收起"
+            },
+            "short": {
+              "root": {
+                "x": 302,
+                "y": 527.53,
+                "w": 780,
+                "h": 76.17,
+                "top": 527.53,
+                "right": 1082,
+                "bottom": 603.7
+              },
+              "star": {
+                "x": 480.67,
+                "y": 523.53,
+                "w": 32,
+                "h": 32,
+                "top": 523.53,
+                "right": 512.67,
+                "bottom": 555.53
+              },
+              "visible": true,
+              "insideScroll": true,
+              "docOverflowX": 0,
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-answer-bookmark",
+              "aria": "取消收藏这条回答",
+              "pressed": "true",
+              "disabled": false,
+              "busy": null,
+              "title": "已收藏。点击取消收藏；会话记录和回答内容不会改变。",
+              "fill": "currentColor",
+              "color": "rgb(117, 81, 12)",
+              "background": "rgb(255, 243, 207)",
+              "folded": false,
+              "hasBody": true,
+              "actions": [
+                {
+                  "cls": "copy-btn chat-answer-copy",
+                  "aria": "复制这条回答",
+                  "box": {
+                    "x": 877,
+                    "y": 523.53,
+                    "w": 78,
+                    "h": 32,
+                    "top": 523.53,
+                    "right": 955,
+                    "bottom": 555.53
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-plain",
+                  "aria": "复制这条回答的纯文本，不含 Markdown 标记",
+                  "box": {
+                    "x": 957,
+                    "y": 523.53,
+                    "w": 66,
+                    "h": 32,
+                    "top": 523.53,
+                    "right": 1023,
+                    "bottom": 555.53
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-quote",
+                  "aria": "从这条回答选择文字并引用到输入框",
+                  "box": {
+                    "x": 1025,
+                    "y": 523.53,
+                    "w": 55,
+                    "h": 32,
+                    "top": 523.53,
+                    "right": 1080,
+                    "bottom": 555.53
+                  },
+                  "disabled": false
+                }
+              ],
+              "scroll": {
+                "x": 281,
+                "y": 289.3,
+                "w": 822,
+                "h": 420.69,
+                "top": 289.3,
+                "right": 1103,
+                "bottom": 709.98
+              },
+              "meta": "QA v4.56.0｜长回答折叠验收\n复制回答\n纯文本\n引用"
+            }
+          }
+        },
+        {
+          "name": "folding an answer does not hide or change its saved bookmark control",
+          "ok": true,
+          "detail": {
+            "star": {
+              "root": {
+                "x": 302,
+                "y": 437.67,
+                "w": 780,
+                "h": 161,
+                "top": 437.67,
+                "right": 1082,
+                "bottom": 598.67
+              },
+              "star": {
+                "x": 480.67,
+                "y": 433.67,
+                "w": 32,
+                "h": 32,
+                "top": 433.67,
+                "right": 512.67,
+                "bottom": 465.67
+              },
+              "visible": true,
+              "insideScroll": true,
+              "docOverflowX": 0,
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-answer-bookmark",
+              "aria": "取消收藏这条回答",
+              "pressed": "true",
+              "disabled": false,
+              "busy": null,
+              "title": "已收藏。点击取消收藏；会话记录和回答内容不会改变。",
+              "fill": "currentColor",
+              "color": "rgb(117, 81, 12)",
+              "background": "rgb(255, 243, 207)",
+              "folded": true,
+              "hasBody": false,
+              "actions": [
+                {
+                  "cls": "copy-btn chat-answer-copy",
+                  "aria": "复制这条回答",
+                  "box": {
+                    "x": 820,
+                    "y": 433.67,
+                    "w": 78,
+                    "h": 32,
+                    "top": 433.67,
+                    "right": 898,
+                    "bottom": 465.67
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-plain",
+                  "aria": "复制这条回答的纯文本，不含 Markdown 标记",
+                  "box": {
+                    "x": 900,
+                    "y": 433.67,
+                    "w": 66,
+                    "h": 32,
+                    "top": 433.67,
+                    "right": 966,
+                    "bottom": 465.67
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-quote",
+                  "aria": "从这条回答选择文字并引用到输入框",
+                  "box": {
+                    "x": 968,
+                    "y": 433.67,
+                    "w": 55,
+                    "h": 32,
+                    "top": 433.67,
+                    "right": 1023,
+                    "bottom": 465.67
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-fold",
+                  "aria": "展开这条回答，共 1843 个字符",
+                  "box": {
+                    "x": 1025,
+                    "y": 433.67,
+                    "w": 55,
+                    "h": 32,
+                    "top": 433.67,
+                    "right": 1080,
+                    "bottom": 465.67
+                  },
+                  "disabled": false
+                }
+              ],
+              "scroll": {
+                "x": 281,
+                "y": 247.3,
+                "w": 822,
+                "h": 420.69,
+                "top": 247.3,
+                "right": 1103,
+                "bottom": 667.98
+              },
+              "meta": "QA v4.56.0｜长回答折叠验收\n复制回答\n纯文本\n引用\n展开"
+            }
+          }
+        },
+        {
+          "name": "toggling the star while folded cancels only the reference and leaves preview folded",
+          "ok": true,
+          "detail": {
+            "star": {
+              "root": {
+                "x": 302,
+                "y": 437.67,
+                "w": 780,
+                "h": 161,
+                "top": 437.67,
+                "right": 1082,
+                "bottom": 598.67
+              },
+              "star": {
+                "x": 480.67,
+                "y": 433.67,
+                "w": 32,
+                "h": 32,
+                "top": 433.67,
+                "right": 512.67,
+                "bottom": 465.67
+              },
+              "visible": true,
+              "insideScroll": true,
+              "docOverflowX": 0,
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-answer-bookmark",
+              "aria": "收藏这条回答",
+              "pressed": "false",
+              "disabled": false,
+              "busy": null,
+              "title": "收藏这条回答，稍后从“收藏回答”中再看；不会改动回答或发送消息。",
+              "fill": "none",
+              "color": "rgb(37, 59, 45)",
+              "background": "rgb(233, 238, 228)",
+              "folded": true,
+              "hasBody": false,
+              "actions": [
+                {
+                  "cls": "copy-btn chat-answer-copy",
+                  "aria": "复制这条回答",
+                  "box": {
+                    "x": 820,
+                    "y": 433.67,
+                    "w": 78,
+                    "h": 32,
+                    "top": 433.67,
+                    "right": 898,
+                    "bottom": 465.67
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-plain",
+                  "aria": "复制这条回答的纯文本，不含 Markdown 标记",
+                  "box": {
+                    "x": 900,
+                    "y": 433.67,
+                    "w": 66,
+                    "h": 32,
+                    "top": 433.67,
+                    "right": 966,
+                    "bottom": 465.67
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-quote",
+                  "aria": "从这条回答选择文字并引用到输入框",
+                  "box": {
+                    "x": 968,
+                    "y": 433.67,
+                    "w": 55,
+                    "h": 32,
+                    "top": 433.67,
+                    "right": 1023,
+                    "bottom": 465.67
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-fold",
+                  "aria": "展开这条回答，共 1843 个字符",
+                  "box": {
+                    "x": 1025,
+                    "y": 433.67,
+                    "w": 55,
+                    "h": 32,
+                    "top": 433.67,
+                    "right": 1080,
+                    "bottom": 465.67
+                  },
+                  "disabled": false
+                }
+              ],
+              "scroll": {
+                "x": 281,
+                "y": 247.3,
+                "w": 822,
+                "h": 420.69,
+                "top": 247.3,
+                "right": 1103,
+                "bottom": 667.98
+              },
+              "meta": "QA v4.56.0｜长回答折叠验收\n复制回答\n纯文本\n引用\n展开"
+            },
+            "library": {
+              "data": [
+                {
+                  "id": "abm_c58f54896d0a95ae28304183",
+                  "session_id": "sess_7a110e8011cd1361dbff9526",
+                  "session_title": "QA v4.56.0｜收起长回答与定位后自动展开",
+                  "session_status": "idle",
+                  "session_archived": false,
+                  "event_id": "evt_a27a6d47aea4fadc4be7576f64768c72",
+                  "created_at": "2026-12-22T23:55:44.609Z",
+                  "answer_created_at": "2026-12-22T21:03:01.564Z",
+                  "answer_chars": 3,
+                  "excerpt": "收到。"
+                }
+              ],
+              "pagination": {
+                "page": 1,
+                "page_size": 10,
+                "total": 1,
+                "total_pages": 1,
+                "has_previous": false,
+                "has_next": false
+              }
+            }
+          }
+        },
+        {
+          "name": "re-saving while folded makes it newest again; expanding restores rich Markdown while the bookmark remains",
+          "ok": true,
+          "detail": {
+            "data": [
+              {
+                "id": "abm_2e3400bc8666f463a24a05a6",
+                "session_id": "sess_7a110e8011cd1361dbff9526",
+                "session_title": "QA v4.56.0｜收起长回答与定位后自动展开",
+                "session_status": "idle",
+                "session_archived": false,
+                "event_id": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+                "created_at": "2026-12-22T23:55:47.937Z",
+                "answer_created_at": "2026-12-22T20:55:21.868Z",
+                "answer_chars": 1843,
+                "excerpt": "新同事首周工作区交接清单 一、交接目标与边界 本清单用于把正在推进的项目、日常事务和协作关系平稳交给接任者。交接不是一次性“交钥匙”，而是用首周时间完成核对、试运行和确认。移交人负责说明背景、风险与关键联系人，接任者负责记录、复现并反馈疑问，双方在周末前共同确认哪些事项已经可以独立处理，哪些仍需过渡支持。所有口头说明都应落到文档、工单或共享目录中，避免信息只停留在个人记忆里。 - 明确交接范围：…"
+              },
+              {
+                "id": "abm_c58f54896d0a95ae28304183",
+                "session_id": "sess_7a110e8011cd1361dbff9526",
+                "session_title": "QA v4.56.0｜收起长回答与定位后自动展开",
+                "session_status": "idle",
+                "session_archived": false,
+                "event_id": "evt_a27a6d47aea4fadc4be7576f64768c72",
+                "created_at": "2026-12-22T23:55:44.609Z",
+                "answer_created_at": "2026-12-22T21:03:01.564Z",
+                "answer_chars": 3,
+                "excerpt": "收到。"
+              }
+            ],
+            "pagination": {
+              "page": 1,
+              "page_size": 10,
+              "total": 2,
+              "total_pages": 1,
+              "has_previous": false,
+              "has_next": false
+            }
+          }
+        },
+        {
+          "name": "bookmarking, folding and reloading leave canonical events and usage ledger representation untouched",
+          "ok": true,
+          "detail": {
+            "events": 16
+          }
+        },
+        {
+          "name": "workspace library renders both saved answers in newest-first order with source title, excerpt and count",
+          "ok": true,
+          "detail": {
+            "path": "/bookmarks",
+            "notice": null,
+            "count": "共 2 条收藏",
+            "docOverflowX": 0,
+            "items": [
+              {
+                "title": "QA v4.56.0｜收起长回答与定位后自动展开",
+                "excerpt": "新同事首周工作区交接清单 一、交接目标与边界 本清单用于把正在推进的项目、日常事务和协作关系平稳交给接任者。交接不是一次性“交钥匙”，而是用首周时间完成核对、试运行和确认。移交人负责说明背景、风险与关键联系人，接任者负责记录、复现并反馈疑问，双方在周末前共同确认哪些事项已经可以独立处理，哪些仍需过渡支持。所有口头说明都应落到文档、工单或共享目录中，避免信息只停留在个人记忆里。 - 明确交接范围：…",
+                "tags": [
+                  "已收藏的回答"
+                ],
+                "links": [
+                  {
+                    "tag": "A",
+                    "text": "查看回答",
+                    "aria": null,
+                    "href": "/bookmarks/abm_2e3400bc8666f463a24a05a6",
+                    "box": {
+                      "x": 1130.64,
+                      "y": 354.02,
+                      "w": 71.77,
+                      "h": 31,
+                      "top": 354.02,
+                      "right": 1202.41,
+                      "bottom": 385.02
+                    },
+                    "visible": true,
+                    "inside": {
+                      "x": 1130.64,
+                      "y": 354.02,
+                      "w": 233.36,
+                      "h": 31,
+                      "top": 354.02,
+                      "right": 1364,
+                      "bottom": 385.02
+                    }
+                  },
+                  {
+                    "tag": "A",
+                    "text": "原会话",
+                    "aria": null,
+                    "href": "/sessions/sess_7a110e8011cd1361dbff9526",
+                    "box": {
+                      "x": 1207.41,
+                      "y": 354.02,
+                      "w": 59.83,
+                      "h": 31,
+                      "top": 354.02,
+                      "right": 1267.23,
+                      "bottom": 385.02
+                    },
+                    "visible": true,
+                    "inside": {
+                      "x": 1130.64,
+                      "y": 354.02,
+                      "w": 233.36,
+                      "h": 31,
+                      "top": 354.02,
+                      "right": 1364,
+                      "bottom": 385.02
+                    }
+                  },
+                  {
+                    "tag": "BUTTON",
+                    "text": "取消收藏",
+                    "aria": "取消收藏：QA v4.56.0｜收起长回答与定位后自动展开",
+                    "href": null,
+                    "box": {
+                      "x": 1272.23,
+                      "y": 354.02,
+                      "w": 91.77,
+                      "h": 31,
+                      "top": 354.02,
+                      "right": 1364,
+                      "bottom": 385.02
+                    },
+                    "visible": true,
+                    "inside": {
+                      "x": 1130.64,
+                      "y": 354.02,
+                      "w": 233.36,
+                      "h": 31,
+                      "top": 354.02,
+                      "right": 1364,
+                      "bottom": 385.02
+                    }
+                  }
+                ],
+                "box": {
+                  "x": 295,
+                  "y": 338.02,
+                  "w": 1086,
+                  "h": 197.5,
+                  "top": 338.02,
+                  "right": 1381,
+                  "bottom": 535.52
+                }
+              },
+              {
+                "title": "QA v4.56.0｜收起长回答与定位后自动展开",
+                "excerpt": "收到。",
+                "tags": [
+                  "已收藏的回答"
+                ],
+                "links": [
+                  {
+                    "tag": "A",
+                    "text": "查看回答",
+                    "aria": null,
+                    "href": "/bookmarks/abm_c58f54896d0a95ae28304183",
+                    "box": {
+                      "x": 1130.64,
+                      "y": 561.52,
+                      "w": 71.77,
+                      "h": 31,
+                      "top": 561.52,
+                      "right": 1202.41,
+                      "bottom": 592.52
+                    },
+                    "visible": true,
+                    "inside": {
+                      "x": 1130.64,
+                      "y": 561.52,
+                      "w": 233.36,
+                      "h": 31,
+                      "top": 561.52,
+                      "right": 1364,
+                      "bottom": 592.52
+                    }
+                  },
+                  {
+                    "tag": "A",
+                    "text": "原会话",
+                    "aria": null,
+                    "href": "/sessions/sess_7a110e8011cd1361dbff9526",
+                    "box": {
+                      "x": 1207.41,
+                      "y": 561.52,
+                      "w": 59.83,
+                      "h": 31,
+                      "top": 561.52,
+                      "right": 1267.23,
+                      "bottom": 592.52
+                    },
+                    "visible": true,
+                    "inside": {
+                      "x": 1130.64,
+                      "y": 561.52,
+                      "w": 233.36,
+                      "h": 31,
+                      "top": 561.52,
+                      "right": 1364,
+                      "bottom": 592.52
+                    }
+                  },
+                  {
+                    "tag": "BUTTON",
+                    "text": "取消收藏",
+                    "aria": "取消收藏：QA v4.56.0｜收起长回答与定位后自动展开",
+                    "href": null,
+                    "box": {
+                      "x": 1272.23,
+                      "y": 561.52,
+                      "w": 91.77,
+                      "h": 31,
+                      "top": 561.52,
+                      "right": 1364,
+                      "bottom": 592.52
+                    },
+                    "visible": true,
+                    "inside": {
+                      "x": 1130.64,
+                      "y": 561.52,
+                      "w": 233.36,
+                      "h": 31,
+                      "top": 561.52,
+                      "right": 1364,
+                      "bottom": 592.52
+                    }
+                  }
+                ],
+                "box": {
+                  "x": 295,
+                  "y": 545.52,
+                  "w": 1086,
+                  "h": 131.88,
+                  "top": 545.52,
+                  "right": 1381,
+                  "bottom": 677.39
+                }
+              }
+            ],
+            "list": {
+              "x": 281,
+              "y": 324.02,
+              "w": 1114,
+              "h": 367.38,
+              "top": 324.02,
+              "right": 1395,
+              "bottom": 691.39
+            },
+            "empty": false,
+            "mainScroll": {
+              "client": 1204,
+              "scroll": 1204
+            }
+          }
+        },
+        {
+          "name": "library cards fit the viewport without outer overflow and expose native view/original/cancel controls",
+          "ok": true,
+          "detail": {
+            "overflow": 0,
+            "items": [
+              {
+                "title": "QA v4.56.0｜收起长回答与定位后自动展开",
+                "links": [
+                  {
+                    "tag": "A",
+                    "text": "查看回答",
+                    "aria": null,
+                    "href": "/bookmarks/abm_2e3400bc8666f463a24a05a6",
+                    "box": {
+                      "x": 1130.64,
+                      "y": 354.02,
+                      "w": 71.77,
+                      "h": 31,
+                      "top": 354.02,
+                      "right": 1202.41,
+                      "bottom": 385.02
+                    }
+                  },
+                  {
+                    "tag": "A",
+                    "text": "原会话",
+                    "aria": null,
+                    "href": "/sessions/sess_7a110e8011cd1361dbff9526",
+                    "box": {
+                      "x": 1207.41,
+                      "y": 354.02,
+                      "w": 59.83,
+                      "h": 31,
+                      "top": 354.02,
+                      "right": 1267.23,
+                      "bottom": 385.02
+                    }
+                  },
+                  {
+                    "tag": "BUTTON",
+                    "text": "取消收藏",
+                    "aria": "取消收藏：QA v4.56.0｜收起长回答与定位后自动展开",
+                    "href": null,
+                    "box": {
+                      "x": 1272.23,
+                      "y": 354.02,
+                      "w": 91.77,
+                      "h": 31,
+                      "top": 354.02,
+                      "right": 1364,
+                      "bottom": 385.02
+                    }
+                  }
+                ]
+              },
+              {
+                "title": "QA v4.56.0｜收起长回答与定位后自动展开",
+                "links": [
+                  {
+                    "tag": "A",
+                    "text": "查看回答",
+                    "aria": null,
+                    "href": "/bookmarks/abm_c58f54896d0a95ae28304183",
+                    "box": {
+                      "x": 1130.64,
+                      "y": 561.52,
+                      "w": 71.77,
+                      "h": 31,
+                      "top": 561.52,
+                      "right": 1202.41,
+                      "bottom": 592.52
+                    }
+                  },
+                  {
+                    "tag": "A",
+                    "text": "原会话",
+                    "aria": null,
+                    "href": "/sessions/sess_7a110e8011cd1361dbff9526",
+                    "box": {
+                      "x": 1207.41,
+                      "y": 561.52,
+                      "w": 59.83,
+                      "h": 31,
+                      "top": 561.52,
+                      "right": 1267.23,
+                      "bottom": 592.52
+                    }
+                  },
+                  {
+                    "tag": "BUTTON",
+                    "text": "取消收藏",
+                    "aria": "取消收藏：QA v4.56.0｜收起长回答与定位后自动展开",
+                    "href": null,
+                    "box": {
+                      "x": 1272.23,
+                      "y": 561.52,
+                      "w": 91.77,
+                      "h": 31,
+                      "top": 561.52,
+                      "right": 1364,
+                      "bottom": 592.52
+                    }
+                  }
+                ]
+              }
+            ],
+            "mainScroll": {
+              "client": 1204,
+              "scroll": 1204
+            }
+          }
+        },
+        {
+          "name": "saved answer reader shows the original raw Markdown body, source title, exact length and read-only explanation",
+          "ok": true,
+          "detail": {
+            "path": "/bookmarks/abm_2e3400bc8666f463a24a05a6",
+            "docOverflowX": 0,
+            "card": {
+              "x": 280,
+              "y": 270.41,
+              "w": 980,
+              "h": 1409.84,
+              "top": 270.41,
+              "right": 1260,
+              "bottom": 1680.25
+            },
+            "cardScrollW": 978,
+            "title": "QA v4.56.0｜收起长回答与定位后自动展开",
+            "eyebrow": "ORIGINAL ANSWER",
+            "facts": "收藏于 2026/12/23 07:55\n回答于 2026/12/23 04:55\n1843 个字符 · 只读原文",
+            "headings": 5,
+            "tables": 1,
+            "code": 1,
+            "tableRegions": 1,
+            "bodyBox": {
+              "x": 281,
+              "y": 384.48,
+              "w": 978,
+              "h": 1236.77,
+              "top": 384.48,
+              "right": 1259,
+              "bottom": 1621.25
+            },
+            "bodyText": "新同事首周工作区交接清单\n一、交接目标与边界\n\n本清单用于把正在推进的项目、日常事务和协作关系平稳交给接任者。交接不是一次性“交钥匙”，而是用首周时间完成核对、试运行和确认。移交人负责说明背景、风险与关键联系人，接任者负责记录、复现并反馈疑问，双方在周末前共同确认哪些事项已经可以独立处理，哪些仍需过渡支持。所有口头说明都应落到文档、工单或共享目录中，避免信息只停留在个人记忆里。\n\n明确交接范围：正在进行的项目、周期性任务、待审批事项、外",
+            "hasToken": true,
+            "backLink": [
+              {
+                "text": "回到原会话",
+                "href": "/sessions/sess_7a110e8011cd1361dbff9526",
+                "box": {
+                  "x": 1054.53,
+                  "y": 1635.25,
+                  "w": 103.7,
+                  "h": 31,
+                  "top": 1635.25,
+                  "right": 1158.23,
+                  "bottom": 1666.25
+                }
+              }
+            ],
+            "buttons": [
+              {
+                "text": "取消收藏",
+                "box": {
+                  "x": 1163.23,
+                  "y": 1635.25,
+                  "w": 71.77,
+                  "h": 31,
+                  "top": 1635.25,
+                  "right": 1235,
+                  "bottom": 1666.25
+                },
+                "tag": "BUTTON"
+              }
+            ],
+            "footText": "收藏不会改动原会话，取消收藏也不会删除其中的回答。\n\n回到原会话\n取消收藏"
+          }
+        },
+        {
+          "name": "detail API preserves the full untouched canonical answer rather than a projection or excerpt",
+          "ok": true,
+          "detail": {
+            "status": 200,
+            "id": true,
+            "exact": true,
+            "chars": 1843
+          }
+        },
+        {
+          "name": "saved answer and its horizontal table reading region fit without document overflow",
+          "ok": true,
+          "detail": {
+            "docOverflowX": 0,
+            "card": {
+              "x": 280,
+              "y": 270.41,
+              "w": 980,
+              "h": 1409.84,
+              "top": 270.41,
+              "right": 1260,
+              "bottom": 1680.25
+            },
+            "cardScrollW": 978,
+            "headings": 5,
+            "tables": 1,
+            "code": 1
+          }
+        },
+        {
+          "name": "cancelling from saved answer asks explicit confirmation and explains no history will be deleted",
+          "ok": true,
+          "detail": {
+            "role": "dialog",
+            "modal": "true",
+            "labelledby": "_r_4_",
+            "title": "取消收藏这条回答？",
+            "text": "取消收藏这条回答？\n\n这条回答会从收藏列表中移除，原会话中的提问、回答与文件都不会被修改或删除。\n\n收藏只是书签；之后仍可在原会话中重新收藏。\n\n取消\n取消收藏",
+            "buttons": [
+              {
+                "text": "",
+                "cls": "icon-btn",
+                "box": {
+                  "x": 899,
+                  "y": 343.05,
+                  "w": 32,
+                  "h": 32,
+                  "top": 343.05,
+                  "right": 931,
+                  "bottom": 375.05
+                },
+                "danger": false
+              },
+              {
+                "text": "取消",
+                "cls": "btn btn-secondary btn-md",
+                "box": {
+                  "x": 782.56,
+                  "y": 523.94,
+                  "w": 57.48,
+                  "h": 37,
+                  "top": 523.94,
+                  "right": 840.05,
+                  "bottom": 560.94
+                },
+                "danger": false
+              },
+              {
+                "text": "取消收藏",
+                "cls": "btn btn-primary btn-md",
+                "box": {
+                  "x": 848.05,
+                  "y": 523.94,
+                  "w": 82.95,
+                  "h": 37,
+                  "top": 523.94,
+                  "right": 931,
+                  "bottom": 560.94
+                },
+                "danger": true
+              }
+            ],
+            "box": {
+              "x": 485,
+              "y": 321.05,
+              "w": 470,
+              "h": 257.89,
+              "top": 321.05,
+              "right": 955,
+              "bottom": 578.94
+            },
+            "docOverflowX": 0,
+            "bodyInert": true
+          }
+        },
+        {
+          "name": "Escape dismisses the confirmation without removing the bookmark, retains the saved-answer page and restores focus",
+          "ok": true,
+          "detail": {
+            "afterEsc": {
+              "path": "/bookmarks/abm_2e3400bc8666f463a24a05a6",
+              "focusButton": true,
+              "aria": null,
+              "text": "取消收藏"
+            },
+            "libraryTotal": 2
+          }
+        },
+        {
+          "name": "confirming from saved answer returns to library with the notice announcement and removes only that reference",
+          "ok": true,
+          "detail": {
+            "path": "/bookmarks",
+            "notice": "已取消收藏这条回答；原会话内容没有改变。",
+            "remaining": [
+              "QA v4.56.0｜收起长回答与定位后自动展开"
+            ],
+            "detailStatus": 404,
+            "code": "bookmark_not_found"
+          }
+        },
+        {
+          "name": "post-removal library stays inside the viewport with no outer horizontal overflow",
+          "ok": true,
+          "detail": {
+            "docOverflowX": 0,
+            "list": {
+              "x": 281,
+              "y": 380.02,
+              "w": 1114,
+              "h": 159.88,
+              "top": 380.02,
+              "right": 1395,
+              "bottom": 539.89
+            },
+            "items": [
+              {
+                "x": 295,
+                "y": 394.02,
+                "w": 1086,
+                "h": 131.88,
+                "top": 394.02,
+                "right": 1381,
+                "bottom": 525.89
+              }
+            ]
+          }
+        },
+        {
+          "name": "library-level cancel control uses the same confirm modal and names the affected workspace session",
+          "ok": true,
+          "detail": "取消收藏这条回答？\n\n这条回答会从收藏列表中移除，原会话中的提问、回答与文件都不会被修改或删除。\n\n“QA v4.56.0｜收起长回答与定位后自动展开” · 3 个字符的回答。之后仍可在原会话中重新收藏。\n\n取消\n取消收藏"
+        },
+        {
+          "name": "removing the last bookmark from the library leaves an honest empty state with notice and durable empty API result",
+          "ok": true,
+          "detail": {
+            "empty": {
+              "path": "/bookmarks",
+              "notice": "已取消收藏这条回答。原会话中的回答和对话记录没有改变。",
+              "count": "共 0 条收藏",
+              "docOverflowX": 0,
+              "items": [],
+              "list": null,
+              "empty": true,
+              "mainScroll": {
+                "client": 1204,
+                "scroll": 1204
+              }
+            },
+            "lib": {
+              "data": [],
+              "pagination": {
+                "page": 1,
+                "page_size": 10,
+                "total": 0,
+                "total_pages": 0,
+                "has_previous": false,
+                "has_next": false
+              }
+            }
+          }
+        },
+        {
+          "name": "all bookmark operations leave canonical answers, questions and usage events exactly unchanged",
+          "ok": true,
+          "detail": {
+            "events": 16,
+            "baseline": 16
+          }
+        },
+        {
+          "name": "no unexpected console, runtime, browser-log or HTTP API errors occurred",
+          "ok": true,
+          "detail": {
+            "console": [],
+            "runtime": [],
+            "log": [],
+            "http": []
+          }
+        }
+      ],
+      "screens": [
+        {
+          "name": "v460-desktop-01-initial-bookmark-actions.png",
+          "bytes": 312934
+        },
+        {
+          "name": "v460-desktop-02-first-bookmark-saved.png",
+          "bytes": 312586
+        },
+        {
+          "name": "v460-desktop-03-both-answers-saved.png",
+          "bytes": 237705
+        },
+        {
+          "name": "v460-desktop-04-reloaded-saved.png",
+          "bytes": 313018
+        },
+        {
+          "name": "v460-desktop-05-folded-answer-still-bookmarked.png",
+          "bytes": 306373
+        },
+        {
+          "name": "v460-desktop-06-rebookmarked-expanded.png",
+          "bytes": 312885
+        },
+        {
+          "name": "v460-desktop-07-library-two-bookmarks.png",
+          "bytes": 191668
+        },
+        {
+          "name": "v460-desktop-08-saved-answer-detail.png",
+          "bytes": 294731
+        },
+        {
+          "name": "v460-desktop-debug-before-cancel.png",
+          "bytes": 311849
+        },
+        {
+          "name": "v460-desktop-09-cancel-bookmark-confirm.png",
+          "bytes": 310073
+        },
+        {
+          "name": "v460-desktop-10-library-after-saved-page-remove.png",
+          "bytes": 130409
+        },
+        {
+          "name": "v460-desktop-11-library-empty-after-remove.png",
+          "bytes": 128485
+        }
+      ],
+      "axe": [
+        {
+          "state": "session-initial-unsaved",
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 11
+            }
+          ],
+          "passes": 46
+        },
+        {
+          "state": "session-first-saved",
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 11
+            }
+          ],
+          "passes": 46
+        },
+        {
+          "state": "session-folded-unsaved-rich",
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 27
+            }
+          ],
+          "passes": 40
+        },
+        {
+          "state": "library-two-bookmarks",
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 1
+            }
+          ],
+          "passes": 36
+        },
+        {
+          "state": "saved-answer-detail",
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 1
+            }
+          ],
+          "passes": 42
+        },
+        {
+          "state": "saved-answer-cancel-confirm",
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 1
+            }
+          ],
+          "passes": 29
+        },
+        {
+          "state": "library-after-confirm-remove",
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 1
+            }
+          ],
+          "passes": 37
+        }
+      ],
+      "requests": [
+        {
+          "method": "PUT",
+          "path": "/api/console/sessions/sess_7a110e8011cd1361dbff9526/answer-bookmarks/evt_0f1182e7852ddf218bef4b5dd08bb52e"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/console/sessions/sess_7a110e8011cd1361dbff9526/answer-bookmarks/evt_a27a6d47aea4fadc4be7576f64768c72"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/console/sessions/sess_7a110e8011cd1361dbff9526/answer-bookmarks/evt_0f1182e7852ddf218bef4b5dd08bb52e"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/console/sessions/sess_7a110e8011cd1361dbff9526/answer-bookmarks/evt_0f1182e7852ddf218bef4b5dd08bb52e"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/console/sessions/sess_7a110e8011cd1361dbff9526/answer-bookmarks/evt_0f1182e7852ddf218bef4b5dd08bb52e"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/console/sessions/sess_7a110e8011cd1361dbff9526/answer-bookmarks/evt_a27a6d47aea4fadc4be7576f64768c72"
+        }
+      ],
+      "notes": [
+        "Only this own isolated QA fixture is used; its two real OpenCode Go Flash answers were stored by earlier own-fixture QA. This run makes no model calls.",
+        "Bookmarks are references only: canonical events and draft state are not mutated by toggling, reading or cancelling a bookmark.",
+        "Axe incomplete color-contrast findings are recorded but never counted as passed/WCAG."
+      ],
+      "errors": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "http": []
+      },
+      "final": {
+        "events": 16,
+        "eventsUnchanged": true,
+        "answers": {
+          "richSha256": "55af5bad34ea3f6d89ec5bc256c4b744c60e0a5d081c8728f0c3cc37580c41a4",
+          "shortSha256": "d55b704f1348a1eead227fe3eba91e476fdad55bfcf9f772b23583127eae46ff"
+        },
+        "requests": [
+          {
+            "method": "PUT",
+            "path": "/api/console/sessions/sess_7a110e8011cd1361dbff9526/answer-bookmarks/evt_0f1182e7852ddf218bef4b5dd08bb52e"
+          },
+          {
+            "method": "PUT",
+            "path": "/api/console/sessions/sess_7a110e8011cd1361dbff9526/answer-bookmarks/evt_a27a6d47aea4fadc4be7576f64768c72"
+          },
+          {
+            "method": "DELETE",
+            "path": "/api/console/sessions/sess_7a110e8011cd1361dbff9526/answer-bookmarks/evt_0f1182e7852ddf218bef4b5dd08bb52e"
+          },
+          {
+            "method": "PUT",
+            "path": "/api/console/sessions/sess_7a110e8011cd1361dbff9526/answer-bookmarks/evt_0f1182e7852ddf218bef4b5dd08bb52e"
+          },
+          {
+            "method": "DELETE",
+            "path": "/api/console/sessions/sess_7a110e8011cd1361dbff9526/answer-bookmarks/evt_0f1182e7852ddf218bef4b5dd08bb52e"
+          },
+          {
+            "method": "DELETE",
+            "path": "/api/console/sessions/sess_7a110e8011cd1361dbff9526/answer-bookmarks/evt_a27a6d47aea4fadc4be7576f64768c72"
+          }
+        ]
+      },
+      "axePolicy": "All reported violations must be zero. Incomplete color-contrast nodes are unresolved and are never counted as passed, conformance or WCAG compliance.",
+      "limits": [
+        "Raw Chrome CDP pointer/touch/keyboard automation against this single-machine hardened self-hosted build; not a multi-browser or screen-reader study.",
+        "QA uses one own isolated fixture with two real previously stored answers and its own QA account; no real user sessions are read or changed.",
+        "Bookmarked answers are references, not snapshots: the saved reader resolves the current workspace session state; the contract suite separately covers archived, deleted and cross-tenant cases.",
+        "Axe scans cover the reported states only; incomplete contrast checks remain unresolved."
+      ],
+      "passed": 26,
+      "total": 26,
+      "failed": []
+    },
+    "mobile": {
+      "version": "v4.60.0",
+      "feature": "persistent workspace answer bookmarks with saved-answer reading",
+      "startedAt": "2026-12-22T23:54:38.259Z",
+      "mode": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "chrome": "Chrome/159.0.0.0",
+      "health": {
+        "version": "4.60.0",
+        "status": "ok",
+        "ready": "ready",
+        "registration": "closed",
+        "secureCookies": true,
+        "hsts": true
+      },
+      "fixture": {
+        "agent": "agent_597e22dca1a6f6b90597b8b4",
+        "session": "sess_7a110e8011cd1361dbff9526",
+        "title": "QA v4.56.0｜收起长回答与定位后自动展开",
+        "richAnswer": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+        "shortAnswer": "evt_a27a6d47aea4fadc4be7576f64768c72",
+        "richCharacters": 1843,
+        "shortCharacters": 3,
+        "richSha256": "55af5bad34ea3f6d89ec5bc256c4b744c60e0a5d081c8728f0c3cc37580c41a4",
+        "shortSha256": "d55b704f1348a1eead227fe3eba91e476fdad55bfcf9f772b23583127eae46ff",
+        "canonicalUnchanged": true,
+        "baselineEvents": 16
+      },
+      "checks": [
+        {
+          "name": "hardened production reports own v4.60.0 release and isolated fixture has two stored real answers",
+          "ok": true,
+          "detail": {
+            "version": "4.60.0",
+            "status": "ok",
+            "ready": "ready",
+            "registration": "closed",
+            "secureCookies": true,
+            "hsts": true
+          }
+        },
+        {
+          "name": "baseline has no bookmarks in the workspace library",
+          "ok": true,
+          "detail": {
+            "data": [],
+            "pagination": {
+              "page": 1,
+              "page_size": 10,
+              "total": 0,
+              "total_pages": 0,
+              "has_previous": false,
+              "has_next": false
+            }
+          }
+        },
+        {
+          "name": "both loaded readable answers expose an untoggled native star with enabled explanatory label",
+          "ok": true,
+          "detail": {
+            "a": {
+              "root": {
+                "x": 27,
+                "y": 400.2,
+                "w": 336,
+                "h": 2643.56,
+                "top": 400.2,
+                "right": 363,
+                "bottom": 3043.77
+              },
+              "star": {
+                "x": 317,
+                "y": 400.2,
+                "w": 44,
+                "h": 44,
+                "top": 400.2,
+                "right": 361,
+                "bottom": 444.2
+              },
+              "visible": true,
+              "insideScroll": true,
+              "docOverflowX": 0,
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-answer-bookmark",
+              "aria": "收藏这条回答",
+              "pressed": "false",
+              "disabled": false,
+              "busy": null,
+              "title": "收藏这条回答，稍后从“收藏回答”中再看；不会改动回答或发送消息。",
+              "fill": "none",
+              "color": "rgb(82, 102, 87)",
+              "background": "rgba(0, 0, 0, 0)",
+              "folded": false,
+              "hasBody": true,
+              "actions": [
+                {
+                  "cls": "copy-btn chat-answer-copy",
+                  "aria": "复制这条回答",
+                  "box": {
+                    "x": 113,
+                    "y": 445.2,
+                    "w": 78,
+                    "h": 44,
+                    "top": 445.2,
+                    "right": 191,
+                    "bottom": 489.2
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-plain",
+                  "aria": "复制这条回答的纯文本，不含 Markdown 标记",
+                  "box": {
+                    "x": 191,
+                    "y": 445.2,
+                    "w": 64,
+                    "h": 44,
+                    "top": 445.2,
+                    "right": 255,
+                    "bottom": 489.2
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-quote",
+                  "aria": "从这条回答选择文字并引用到输入框",
+                  "box": {
+                    "x": 255,
+                    "y": 445.2,
+                    "w": 53,
+                    "h": 44,
+                    "top": 445.2,
+                    "right": 308,
+                    "bottom": 489.2
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-fold",
+                  "aria": "收起这条回答，只显示简短预览",
+                  "box": {
+                    "x": 308,
+                    "y": 445.2,
+                    "w": 53,
+                    "h": 44,
+                    "top": 445.2,
+                    "right": 361,
+                    "bottom": 489.2
+                  },
+                  "disabled": false
+                }
+              ],
+              "scroll": {
+                "x": 15,
+                "y": 306.36,
+                "w": 360,
+                "h": 232.64,
+                "top": 306.36,
+                "right": 375,
+                "bottom": 539
+              },
+              "meta": "QA v4.56.0｜长回答折叠验收\n复制回答\n纯文本\n引用\n收起"
+            },
+            "b": {
+              "root": {
+                "x": 27,
+                "y": 3244.63,
+                "w": 336,
+                "h": 141.17,
+                "top": 3244.63,
+                "right": 363,
+                "bottom": 3385.8
+              },
+              "star": {
+                "x": 317,
+                "y": 3244.63,
+                "w": 44,
+                "h": 44,
+                "top": 3244.63,
+                "right": 361,
+                "bottom": 3288.63
+              },
+              "visible": false,
+              "insideScroll": false,
+              "docOverflowX": 0,
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-answer-bookmark",
+              "aria": "收藏这条回答",
+              "pressed": "false",
+              "disabled": false,
+              "busy": null,
+              "title": "收藏这条回答，稍后从“收藏回答”中再看；不会改动回答或发送消息。",
+              "fill": "none",
+              "color": "rgb(82, 102, 87)",
+              "background": "rgba(0, 0, 0, 0)",
+              "folded": false,
+              "hasBody": true,
+              "actions": [
+                {
+                  "cls": "copy-btn chat-answer-copy",
+                  "aria": "复制这条回答",
+                  "box": {
+                    "x": 166,
+                    "y": 3289.63,
+                    "w": 78,
+                    "h": 44,
+                    "top": 3289.63,
+                    "right": 244,
+                    "bottom": 3333.63
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-plain",
+                  "aria": "复制这条回答的纯文本，不含 Markdown 标记",
+                  "box": {
+                    "x": 244,
+                    "y": 3289.63,
+                    "w": 64,
+                    "h": 44,
+                    "top": 3289.63,
+                    "right": 308,
+                    "bottom": 3333.63
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-quote",
+                  "aria": "从这条回答选择文字并引用到输入框",
+                  "box": {
+                    "x": 308,
+                    "y": 3289.63,
+                    "w": 53,
+                    "h": 44,
+                    "top": 3289.63,
+                    "right": 361,
+                    "bottom": 3333.63
+                  },
+                  "disabled": false
+                }
+              ],
+              "scroll": {
+                "x": 15,
+                "y": 306.36,
+                "w": 360,
+                "h": 232.64,
+                "top": 306.36,
+                "right": 375,
+                "bottom": 539
+              },
+              "meta": "QA v4.56.0｜长回答折叠验收\n复制回答\n纯文本\n引用"
+            }
+          }
+        },
+        {
+          "name": "star is visible inside the transcript, sized for this viewport, and does not overlap the answer actions",
+          "ok": true,
+          "detail": {
+            "star": {
+              "x": 317,
+              "y": 400.2,
+              "w": 44,
+              "h": 44,
+              "top": 400.2,
+              "right": 361,
+              "bottom": 444.2
+            },
+            "firstAction": {
+              "x": 113,
+              "y": 445.2,
+              "w": 78,
+              "h": 44,
+              "top": 445.2,
+              "right": 191,
+              "bottom": 489.2
+            },
+            "fill": "none",
+            "docOverflowX": 0
+          }
+        },
+        {
+          "name": "initial session axe scan has no violations",
+          "ok": true,
+          "detail": {
+            "violations": [],
+            "incomplete": [
+              {
+                "id": "color-contrast",
+                "nodes": 5
+              }
+            ],
+            "passes": 46
+          }
+        },
+        {
+          "name": "real activation persists the first bookmark and flips native pressed state with filled star and saved tooltip",
+          "ok": true,
+          "detail": {
+            "a": {
+              "root": {
+                "x": 27,
+                "y": 400.2,
+                "w": 336,
+                "h": 2643.56,
+                "top": 400.2,
+                "right": 363,
+                "bottom": 3043.77
+              },
+              "star": {
+                "x": 317,
+                "y": 400.2,
+                "w": 44,
+                "h": 44,
+                "top": 400.2,
+                "right": 361,
+                "bottom": 444.2
+              },
+              "visible": true,
+              "insideScroll": true,
+              "docOverflowX": 0,
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-answer-bookmark",
+              "aria": "取消收藏这条回答",
+              "pressed": "true",
+              "disabled": false,
+              "busy": null,
+              "title": "已收藏。点击取消收藏；会话记录和回答内容不会改变。",
+              "fill": "currentColor",
+              "color": "rgb(94, 63, 6)",
+              "background": "rgb(249, 232, 184)",
+              "folded": false,
+              "hasBody": true,
+              "actions": [
+                {
+                  "cls": "copy-btn chat-answer-copy",
+                  "aria": "复制这条回答",
+                  "box": {
+                    "x": 113,
+                    "y": 445.2,
+                    "w": 78,
+                    "h": 44,
+                    "top": 445.2,
+                    "right": 191,
+                    "bottom": 489.2
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-plain",
+                  "aria": "复制这条回答的纯文本，不含 Markdown 标记",
+                  "box": {
+                    "x": 191,
+                    "y": 445.2,
+                    "w": 64,
+                    "h": 44,
+                    "top": 445.2,
+                    "right": 255,
+                    "bottom": 489.2
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-quote",
+                  "aria": "从这条回答选择文字并引用到输入框",
+                  "box": {
+                    "x": 255,
+                    "y": 445.2,
+                    "w": 53,
+                    "h": 44,
+                    "top": 445.2,
+                    "right": 308,
+                    "bottom": 489.2
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-fold",
+                  "aria": "收起这条回答，只显示简短预览",
+                  "box": {
+                    "x": 308,
+                    "y": 445.2,
+                    "w": 53,
+                    "h": 44,
+                    "top": 445.2,
+                    "right": 361,
+                    "bottom": 489.2
+                  },
+                  "disabled": false
+                }
+              ],
+              "scroll": {
+                "x": 15,
+                "y": 306.36,
+                "w": 360,
+                "h": 232.64,
+                "top": 306.36,
+                "right": 375,
+                "bottom": 539
+              },
+              "meta": "QA v4.56.0｜长回答折叠验收\n复制回答\n纯文本\n引用\n收起"
+            },
+            "meta": {
+              "data": [
+                {
+                  "id": "abm_608a5cda3c7082892436e450",
+                  "event_id": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+                  "created_at": "2026-12-22T23:54:40.107Z"
+                }
+              ],
+              "total": 1
+            },
+            "library": {
+              "data": [
+                {
+                  "id": "abm_608a5cda3c7082892436e450",
+                  "session_id": "sess_7a110e8011cd1361dbff9526",
+                  "session_title": "QA v4.56.0｜收起长回答与定位后自动展开",
+                  "session_status": "idle",
+                  "session_archived": false,
+                  "event_id": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+                  "created_at": "2026-12-22T23:54:40.107Z",
+                  "answer_created_at": "2026-12-22T20:55:21.868Z",
+                  "answer_chars": 1843,
+                  "excerpt": "新同事首周工作区交接清单 一、交接目标与边界 本清单用于把正在推进的项目、日常事务和协作关系平稳交给接任者。交接不是一次性“交钥匙”，而是用首周时间完成核对、试运行和确认。移交人负责说明背景、风险与关键联系人，接任者负责记录、复现并反馈疑问，双方在周末前共同确认哪些事项已经可以独立处理，哪些仍需过渡支持。所有口头说明都应落到文档、工单或共享目录中，避免信息只停留在个人记忆里。 - 明确交接范围：…"
+                }
+              ],
+              "pagination": {
+                "page": 1,
+                "page_size": 10,
+                "total": 1,
+                "total_pages": 1,
+                "has_previous": false,
+                "has_next": false
+              }
+            }
+          }
+        },
+        {
+          "name": "library card carries the source title, exact Unicode length and lossy excerpt without full answer",
+          "ok": true,
+          "detail": {
+            "id": "abm_608a5cda3c7082892436e450",
+            "session_id": "sess_7a110e8011cd1361dbff9526",
+            "session_title": "QA v4.56.0｜收起长回答与定位后自动展开",
+            "session_status": "idle",
+            "session_archived": false,
+            "event_id": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+            "created_at": "2026-12-22T23:54:40.107Z",
+            "answer_created_at": "2026-12-22T20:55:21.868Z",
+            "answer_chars": 1843,
+            "excerpt": "新同事首周工作区交接清单 一、交接目标与边界 本清单用于把正在推进的项目、日常事务和协作关系平稳交给接任者。交接不是一次性“交钥匙”，而是用首周时间完成核对、试运行和确认。移交人负责说明背景、风险与关键联系人，接任者负责记录、复现并反馈疑问，双方在周末前共同确认哪些事项已经可以独立处理，哪些仍需过渡支持。所有口头说明都应落到文档、工单或共享目录中，避免信息只停留在个人记忆里。 - 明确交接范围：…"
+          }
+        },
+        {
+          "name": "second answer can be saved independently; library orders newest first and keeps both references",
+          "ok": true,
+          "detail": {
+            "b1": {
+              "root": {
+                "x": 27,
+                "y": 399.63,
+                "w": 336,
+                "h": 141.17,
+                "top": 399.63,
+                "right": 363,
+                "bottom": 540.8
+              },
+              "star": {
+                "x": 317,
+                "y": 399.63,
+                "w": 44,
+                "h": 44,
+                "top": 399.63,
+                "right": 361,
+                "bottom": 443.63
+              },
+              "visible": true,
+              "insideScroll": true,
+              "docOverflowX": 0,
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-answer-bookmark",
+              "aria": "收藏这条回答",
+              "pressed": "false",
+              "disabled": false,
+              "busy": null,
+              "title": "收藏这条回答，稍后从“收藏回答”中再看；不会改动回答或发送消息。",
+              "fill": "none",
+              "color": "rgb(82, 102, 87)",
+              "background": "rgba(0, 0, 0, 0)",
+              "folded": false,
+              "hasBody": true,
+              "actions": [
+                {
+                  "cls": "copy-btn chat-answer-copy",
+                  "aria": "复制这条回答",
+                  "box": {
+                    "x": 166,
+                    "y": 444.63,
+                    "w": 78,
+                    "h": 44,
+                    "top": 444.63,
+                    "right": 244,
+                    "bottom": 488.63
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-plain",
+                  "aria": "复制这条回答的纯文本，不含 Markdown 标记",
+                  "box": {
+                    "x": 244,
+                    "y": 444.63,
+                    "w": 64,
+                    "h": 44,
+                    "top": 444.63,
+                    "right": 308,
+                    "bottom": 488.63
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-quote",
+                  "aria": "从这条回答选择文字并引用到输入框",
+                  "box": {
+                    "x": 308,
+                    "y": 444.63,
+                    "w": 53,
+                    "h": 44,
+                    "top": 444.63,
+                    "right": 361,
+                    "bottom": 488.63
+                  },
+                  "disabled": false
+                }
+              ],
+              "scroll": {
+                "x": 15,
+                "y": 305.36,
+                "w": 360,
+                "h": 232.64,
+                "top": 305.36,
+                "right": 375,
+                "bottom": 538
+              },
+              "meta": "QA v4.56.0｜长回答折叠验收\n复制回答\n纯文本\n引用"
+            },
+            "b2": {
+              "root": {
+                "x": 27,
+                "y": 399.63,
+                "w": 336,
+                "h": 141.17,
+                "top": 399.63,
+                "right": 363,
+                "bottom": 540.8
+              },
+              "star": {
+                "x": 317,
+                "y": 399.63,
+                "w": 44,
+                "h": 44,
+                "top": 399.63,
+                "right": 361,
+                "bottom": 443.63
+              },
+              "visible": true,
+              "insideScroll": true,
+              "docOverflowX": 0,
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-answer-bookmark",
+              "aria": "取消收藏这条回答",
+              "pressed": "true",
+              "disabled": false,
+              "busy": null,
+              "title": "已收藏。点击取消收藏；会话记录和回答内容不会改变。",
+              "fill": "currentColor",
+              "color": "rgb(94, 63, 6)",
+              "background": "rgb(249, 232, 184)",
+              "folded": false,
+              "hasBody": true,
+              "actions": [
+                {
+                  "cls": "copy-btn chat-answer-copy",
+                  "aria": "复制这条回答",
+                  "box": {
+                    "x": 166,
+                    "y": 444.63,
+                    "w": 78,
+                    "h": 44,
+                    "top": 444.63,
+                    "right": 244,
+                    "bottom": 488.63
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-plain",
+                  "aria": "复制这条回答的纯文本，不含 Markdown 标记",
+                  "box": {
+                    "x": 244,
+                    "y": 444.63,
+                    "w": 64,
+                    "h": 44,
+                    "top": 444.63,
+                    "right": 308,
+                    "bottom": 488.63
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-quote",
+                  "aria": "从这条回答选择文字并引用到输入框",
+                  "box": {
+                    "x": 308,
+                    "y": 444.63,
+                    "w": 53,
+                    "h": 44,
+                    "top": 444.63,
+                    "right": 361,
+                    "bottom": 488.63
+                  },
+                  "disabled": false
+                }
+              ],
+              "scroll": {
+                "x": 15,
+                "y": 305.36,
+                "w": 360,
+                "h": 232.64,
+                "top": 305.36,
+                "right": 375,
+                "bottom": 538
+              },
+              "meta": "QA v4.56.0｜长回答折叠验收\n复制回答\n纯文本\n引用"
+            },
+            "meta": {
+              "data": [
+                {
+                  "id": "abm_608a5cda3c7082892436e450",
+                  "event_id": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+                  "created_at": "2026-12-22T23:54:40.107Z"
+                },
+                {
+                  "id": "abm_aba976253ef45559e4d21eb2",
+                  "event_id": "evt_a27a6d47aea4fadc4be7576f64768c72",
+                  "created_at": "2026-12-22T23:54:41.189Z"
+                }
+              ],
+              "total": 2
+            },
+            "library": {
+              "data": [
+                {
+                  "id": "abm_aba976253ef45559e4d21eb2",
+                  "session_id": "sess_7a110e8011cd1361dbff9526",
+                  "session_title": "QA v4.56.0｜收起长回答与定位后自动展开",
+                  "session_status": "idle",
+                  "session_archived": false,
+                  "event_id": "evt_a27a6d47aea4fadc4be7576f64768c72",
+                  "created_at": "2026-12-22T23:54:41.189Z",
+                  "answer_created_at": "2026-12-22T21:03:01.564Z",
+                  "answer_chars": 3,
+                  "excerpt": "收到。"
+                },
+                {
+                  "id": "abm_608a5cda3c7082892436e450",
+                  "session_id": "sess_7a110e8011cd1361dbff9526",
+                  "session_title": "QA v4.56.0｜收起长回答与定位后自动展开",
+                  "session_status": "idle",
+                  "session_archived": false,
+                  "event_id": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+                  "created_at": "2026-12-22T23:54:40.107Z",
+                  "answer_created_at": "2026-12-22T20:55:21.868Z",
+                  "answer_chars": 1843,
+                  "excerpt": "新同事首周工作区交接清单 一、交接目标与边界 本清单用于把正在推进的项目、日常事务和协作关系平稳交给接任者。交接不是一次性“交钥匙”，而是用首周时间完成核对、试运行和确认。移交人负责说明背景、风险与关键联系人，接任者负责记录、复现并反馈疑问，双方在周末前共同确认哪些事项已经可以独立处理，哪些仍需过渡支持。所有口头说明都应落到文档、工单或共享目录中，避免信息只停留在个人记忆里。 - 明确交接范围：…"
+                }
+              ],
+              "pagination": {
+                "page": 1,
+                "page_size": 10,
+                "total": 2,
+                "total_pages": 1,
+                "has_previous": false,
+                "has_next": false
+              }
+            }
+          }
+        },
+        {
+          "name": "fresh page reload reconstructs both saved stars from the durable workspace reference map",
+          "ok": true,
+          "detail": {
+            "rich": {
+              "root": {
+                "x": 27,
+                "y": -2300.8,
+                "w": 336,
+                "h": 2643.56,
+                "top": -2300.8,
+                "right": 363,
+                "bottom": 342.77
+              },
+              "star": {
+                "x": 317,
+                "y": -2300.8,
+                "w": 44,
+                "h": 44,
+                "top": -2300.8,
+                "right": 361,
+                "bottom": -2256.8
+              },
+              "visible": false,
+              "insideScroll": false,
+              "docOverflowX": 0,
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-answer-bookmark",
+              "aria": "取消收藏这条回答",
+              "pressed": "true",
+              "disabled": false,
+              "busy": null,
+              "title": "已收藏。点击取消收藏；会话记录和回答内容不会改变。",
+              "fill": "currentColor",
+              "color": "rgb(117, 81, 12)",
+              "background": "rgb(255, 243, 207)",
+              "folded": false,
+              "hasBody": true,
+              "actions": [
+                {
+                  "cls": "copy-btn chat-answer-copy",
+                  "aria": "复制这条回答",
+                  "box": {
+                    "x": 113,
+                    "y": -2255.8,
+                    "w": 78,
+                    "h": 44,
+                    "top": -2255.8,
+                    "right": 191,
+                    "bottom": -2211.8
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-plain",
+                  "aria": "复制这条回答的纯文本，不含 Markdown 标记",
+                  "box": {
+                    "x": 191,
+                    "y": -2255.8,
+                    "w": 64,
+                    "h": 44,
+                    "top": -2255.8,
+                    "right": 255,
+                    "bottom": -2211.8
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-quote",
+                  "aria": "从这条回答选择文字并引用到输入框",
+                  "box": {
+                    "x": 255,
+                    "y": -2255.8,
+                    "w": 53,
+                    "h": 44,
+                    "top": -2255.8,
+                    "right": 308,
+                    "bottom": -2211.8
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-fold",
+                  "aria": "收起这条回答，只显示简短预览",
+                  "box": {
+                    "x": 308,
+                    "y": -2255.8,
+                    "w": 53,
+                    "h": 44,
+                    "top": -2255.8,
+                    "right": 361,
+                    "bottom": -2211.8
+                  },
+                  "disabled": false
+                }
+              ],
+              "scroll": {
+                "x": 15,
+                "y": 554.36,
+                "w": 360,
+                "h": 232.64,
+                "top": 554.36,
+                "right": 375,
+                "bottom": 787
+              },
+              "meta": "QA v4.56.0｜长回答折叠验收\n复制回答\n纯文本\n引用\n收起"
+            },
+            "short": {
+              "root": {
+                "x": 27,
+                "y": 543.63,
+                "w": 336,
+                "h": 141.17,
+                "top": 543.63,
+                "right": 363,
+                "bottom": 684.8
+              },
+              "star": {
+                "x": 317,
+                "y": 543.63,
+                "w": 44,
+                "h": 44,
+                "top": 543.63,
+                "right": 361,
+                "bottom": 587.63
+              },
+              "visible": true,
+              "insideScroll": false,
+              "docOverflowX": 0,
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-answer-bookmark",
+              "aria": "取消收藏这条回答",
+              "pressed": "true",
+              "disabled": false,
+              "busy": null,
+              "title": "已收藏。点击取消收藏；会话记录和回答内容不会改变。",
+              "fill": "currentColor",
+              "color": "rgb(117, 81, 12)",
+              "background": "rgb(255, 243, 207)",
+              "folded": false,
+              "hasBody": true,
+              "actions": [
+                {
+                  "cls": "copy-btn chat-answer-copy",
+                  "aria": "复制这条回答",
+                  "box": {
+                    "x": 166,
+                    "y": 588.63,
+                    "w": 78,
+                    "h": 44,
+                    "top": 588.63,
+                    "right": 244,
+                    "bottom": 632.63
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-plain",
+                  "aria": "复制这条回答的纯文本，不含 Markdown 标记",
+                  "box": {
+                    "x": 244,
+                    "y": 588.63,
+                    "w": 64,
+                    "h": 44,
+                    "top": 588.63,
+                    "right": 308,
+                    "bottom": 632.63
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-quote",
+                  "aria": "从这条回答选择文字并引用到输入框",
+                  "box": {
+                    "x": 308,
+                    "y": 588.63,
+                    "w": 53,
+                    "h": 44,
+                    "top": 588.63,
+                    "right": 361,
+                    "bottom": 632.63
+                  },
+                  "disabled": false
+                }
+              ],
+              "scroll": {
+                "x": 15,
+                "y": 554.36,
+                "w": 360,
+                "h": 232.64,
+                "top": 554.36,
+                "right": 375,
+                "bottom": 787
+              },
+              "meta": "QA v4.56.0｜长回答折叠验收\n复制回答\n纯文本\n引用"
+            }
+          }
+        },
+        {
+          "name": "folding an answer does not hide or change its saved bookmark control",
+          "ok": true,
+          "detail": {
+            "star": {
+              "root": {
+                "x": 27,
+                "y": 400.2,
+                "w": 336,
+                "h": 339,
+                "top": 400.2,
+                "right": 363,
+                "bottom": 739.2
+              },
+              "star": {
+                "x": 317,
+                "y": 400.2,
+                "w": 44,
+                "h": 44,
+                "top": 400.2,
+                "right": 361,
+                "bottom": 444.2
+              },
+              "visible": true,
+              "insideScroll": true,
+              "docOverflowX": 0,
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-answer-bookmark",
+              "aria": "取消收藏这条回答",
+              "pressed": "true",
+              "disabled": false,
+              "busy": null,
+              "title": "已收藏。点击取消收藏；会话记录和回答内容不会改变。",
+              "fill": "currentColor",
+              "color": "rgb(117, 81, 12)",
+              "background": "rgb(255, 243, 207)",
+              "folded": true,
+              "hasBody": false,
+              "actions": [
+                {
+                  "cls": "copy-btn chat-answer-copy",
+                  "aria": "复制这条回答",
+                  "box": {
+                    "x": 113,
+                    "y": 445.2,
+                    "w": 78,
+                    "h": 44,
+                    "top": 445.2,
+                    "right": 191,
+                    "bottom": 489.2
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-plain",
+                  "aria": "复制这条回答的纯文本，不含 Markdown 标记",
+                  "box": {
+                    "x": 191,
+                    "y": 445.2,
+                    "w": 64,
+                    "h": 44,
+                    "top": 445.2,
+                    "right": 255,
+                    "bottom": 489.2
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-quote",
+                  "aria": "从这条回答选择文字并引用到输入框",
+                  "box": {
+                    "x": 255,
+                    "y": 445.2,
+                    "w": 53,
+                    "h": 44,
+                    "top": 445.2,
+                    "right": 308,
+                    "bottom": 489.2
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-fold",
+                  "aria": "展开这条回答，共 1843 个字符",
+                  "box": {
+                    "x": 308,
+                    "y": 445.2,
+                    "w": 53,
+                    "h": 44,
+                    "top": 445.2,
+                    "right": 361,
+                    "bottom": 489.2
+                  },
+                  "disabled": false
+                }
+              ],
+              "scroll": {
+                "x": 15,
+                "y": 306.36,
+                "w": 360,
+                "h": 232.64,
+                "top": 306.36,
+                "right": 375,
+                "bottom": 539
+              },
+              "meta": "QA v4.56.0｜长回答折叠验收\n复制回答\n纯文本\n引用\n展开"
+            }
+          }
+        },
+        {
+          "name": "toggling the star while folded cancels only the reference and leaves preview folded",
+          "ok": true,
+          "detail": {
+            "star": {
+              "root": {
+                "x": 27,
+                "y": 400.2,
+                "w": 336,
+                "h": 339,
+                "top": 400.2,
+                "right": 363,
+                "bottom": 739.2
+              },
+              "star": {
+                "x": 317,
+                "y": 400.2,
+                "w": 44,
+                "h": 44,
+                "top": 400.2,
+                "right": 361,
+                "bottom": 444.2
+              },
+              "visible": true,
+              "insideScroll": true,
+              "docOverflowX": 0,
+              "tag": "BUTTON",
+              "type": "button",
+              "cls": "chat-answer-bookmark",
+              "aria": "收藏这条回答",
+              "pressed": "false",
+              "disabled": false,
+              "busy": null,
+              "title": "收藏这条回答，稍后从“收藏回答”中再看；不会改动回答或发送消息。",
+              "fill": "none",
+              "color": "rgb(37, 59, 45)",
+              "background": "rgb(233, 238, 228)",
+              "folded": true,
+              "hasBody": false,
+              "actions": [
+                {
+                  "cls": "copy-btn chat-answer-copy",
+                  "aria": "复制这条回答",
+                  "box": {
+                    "x": 113,
+                    "y": 445.2,
+                    "w": 78,
+                    "h": 44,
+                    "top": 445.2,
+                    "right": 191,
+                    "bottom": 489.2
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-plain",
+                  "aria": "复制这条回答的纯文本，不含 Markdown 标记",
+                  "box": {
+                    "x": 191,
+                    "y": 445.2,
+                    "w": 64,
+                    "h": 44,
+                    "top": 445.2,
+                    "right": 255,
+                    "bottom": 489.2
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-quote",
+                  "aria": "从这条回答选择文字并引用到输入框",
+                  "box": {
+                    "x": 255,
+                    "y": 445.2,
+                    "w": 53,
+                    "h": 44,
+                    "top": 445.2,
+                    "right": 308,
+                    "bottom": 489.2
+                  },
+                  "disabled": false
+                },
+                {
+                  "cls": "chat-answer-fold",
+                  "aria": "展开这条回答，共 1843 个字符",
+                  "box": {
+                    "x": 308,
+                    "y": 445.2,
+                    "w": 53,
+                    "h": 44,
+                    "top": 445.2,
+                    "right": 361,
+                    "bottom": 489.2
+                  },
+                  "disabled": false
+                }
+              ],
+              "scroll": {
+                "x": 15,
+                "y": 306.36,
+                "w": 360,
+                "h": 232.64,
+                "top": 306.36,
+                "right": 375,
+                "bottom": 539
+              },
+              "meta": "QA v4.56.0｜长回答折叠验收\n复制回答\n纯文本\n引用\n展开"
+            },
+            "library": {
+              "data": [
+                {
+                  "id": "abm_aba976253ef45559e4d21eb2",
+                  "session_id": "sess_7a110e8011cd1361dbff9526",
+                  "session_title": "QA v4.56.0｜收起长回答与定位后自动展开",
+                  "session_status": "idle",
+                  "session_archived": false,
+                  "event_id": "evt_a27a6d47aea4fadc4be7576f64768c72",
+                  "created_at": "2026-12-22T23:54:41.189Z",
+                  "answer_created_at": "2026-12-22T21:03:01.564Z",
+                  "answer_chars": 3,
+                  "excerpt": "收到。"
+                }
+              ],
+              "pagination": {
+                "page": 1,
+                "page_size": 10,
+                "total": 1,
+                "total_pages": 1,
+                "has_previous": false,
+                "has_next": false
+              }
+            }
+          }
+        },
+        {
+          "name": "re-saving while folded makes it newest again; expanding restores rich Markdown while the bookmark remains",
+          "ok": true,
+          "detail": {
+            "data": [
+              {
+                "id": "abm_217fc8d66638cb9aaab9e2ed",
+                "session_id": "sess_7a110e8011cd1361dbff9526",
+                "session_title": "QA v4.56.0｜收起长回答与定位后自动展开",
+                "session_status": "idle",
+                "session_archived": false,
+                "event_id": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+                "created_at": "2026-12-22T23:54:44.539Z",
+                "answer_created_at": "2026-12-22T20:55:21.868Z",
+                "answer_chars": 1843,
+                "excerpt": "新同事首周工作区交接清单 一、交接目标与边界 本清单用于把正在推进的项目、日常事务和协作关系平稳交给接任者。交接不是一次性“交钥匙”，而是用首周时间完成核对、试运行和确认。移交人负责说明背景、风险与关键联系人，接任者负责记录、复现并反馈疑问，双方在周末前共同确认哪些事项已经可以独立处理，哪些仍需过渡支持。所有口头说明都应落到文档、工单或共享目录中，避免信息只停留在个人记忆里。 - 明确交接范围：…"
+              },
+              {
+                "id": "abm_aba976253ef45559e4d21eb2",
+                "session_id": "sess_7a110e8011cd1361dbff9526",
+                "session_title": "QA v4.56.0｜收起长回答与定位后自动展开",
+                "session_status": "idle",
+                "session_archived": false,
+                "event_id": "evt_a27a6d47aea4fadc4be7576f64768c72",
+                "created_at": "2026-12-22T23:54:41.189Z",
+                "answer_created_at": "2026-12-22T21:03:01.564Z",
+                "answer_chars": 3,
+                "excerpt": "收到。"
+              }
+            ],
+            "pagination": {
+              "page": 1,
+              "page_size": 10,
+              "total": 2,
+              "total_pages": 1,
+              "has_previous": false,
+              "has_next": false
+            }
+          }
+        },
+        {
+          "name": "bookmarking, folding and reloading leave canonical events and usage ledger representation untouched",
+          "ok": true,
+          "detail": {
+            "events": 16
+          }
+        },
+        {
+          "name": "workspace library renders both saved answers in newest-first order with source title, excerpt and count",
+          "ok": true,
+          "detail": {
+            "path": "/bookmarks",
+            "notice": null,
+            "count": "共 2 条收藏",
+            "docOverflowX": 0,
+            "items": [
+              {
+                "title": "QA v4.56.0｜收起长回答与定位后自动展开",
+                "excerpt": "新同事首周工作区交接清单 一、交接目标与边界 本清单用于把正在推进的项目、日常事务和协作关系平稳交给接任者。交接不是一次性“交钥匙”，而是用首周时间完成核对、试运行和确认。移交人负责说明背景、风险与关键联系人，接任者负责记录、复现并反馈疑问，双方在周末前共同确认哪些事项已经可以独立处理，哪些仍需过渡支持。所有口头说明都应落到文档、工单或共享目录中，避免信息只停留在个人记忆里。 - 明确交接范围：…",
+                "tags": [
+                  "已收藏的回答"
+                ],
+                "links": [
+                  {
+                    "tag": "A",
+                    "text": "查看回答",
+                    "aria": null,
+                    "href": "/bookmarks/abm_217fc8d66638cb9aaab9e2ed",
+                    "box": {
+                      "x": 38,
+                      "y": 637.25,
+                      "w": 71.77,
+                      "h": 44,
+                      "top": 637.25,
+                      "right": 109.77,
+                      "bottom": 681.25
+                    },
+                    "visible": true,
+                    "inside": {
+                      "x": 38,
+                      "y": 637.25,
+                      "w": 314,
+                      "h": 44,
+                      "top": 637.25,
+                      "right": 352,
+                      "bottom": 681.25
+                    }
+                  },
+                  {
+                    "tag": "A",
+                    "text": "原会话",
+                    "aria": null,
+                    "href": "/sessions/sess_7a110e8011cd1361dbff9526",
+                    "box": {
+                      "x": 115.77,
+                      "y": 637.25,
+                      "w": 59.83,
+                      "h": 44,
+                      "top": 637.25,
+                      "right": 175.59,
+                      "bottom": 681.25
+                    },
+                    "visible": true,
+                    "inside": {
+                      "x": 38,
+                      "y": 637.25,
+                      "w": 314,
+                      "h": 44,
+                      "top": 637.25,
+                      "right": 352,
+                      "bottom": 681.25
+                    }
+                  },
+                  {
+                    "tag": "BUTTON",
+                    "text": "取消收藏",
+                    "aria": "取消收藏：QA v4.56.0｜收起长回答与定位后自动展开",
+                    "href": null,
+                    "box": {
+                      "x": 181.59,
+                      "y": 637.25,
+                      "w": 91.77,
+                      "h": 44,
+                      "top": 637.25,
+                      "right": 273.36,
+                      "bottom": 681.25
+                    },
+                    "visible": true,
+                    "inside": {
+                      "x": 38,
+                      "y": 637.25,
+                      "w": 314,
+                      "h": 44,
+                      "top": 637.25,
+                      "right": 352,
+                      "bottom": 681.25
+                    }
+                  }
+                ],
+                "box": {
+                  "x": 24,
+                  "y": 359.25,
+                  "w": 342,
+                  "h": 336,
+                  "top": 359.25,
+                  "right": 366,
+                  "bottom": 695.25
+                }
+              },
+              {
+                "title": "QA v4.56.0｜收起长回答与定位后自动展开",
+                "excerpt": "收到。",
+                "tags": [
+                  "已收藏的回答"
+                ],
+                "links": [
+                  {
+                    "tag": "A",
+                    "text": "查看回答",
+                    "aria": null,
+                    "href": "/bookmarks/abm_aba976253ef45559e4d21eb2",
+                    "box": {
+                      "x": 38,
+                      "y": 828.13,
+                      "w": 71.77,
+                      "h": 44,
+                      "top": 828.13,
+                      "right": 109.77,
+                      "bottom": 872.13
+                    },
+                    "visible": false,
+                    "inside": {
+                      "x": 38,
+                      "y": 828.13,
+                      "w": 314,
+                      "h": 44,
+                      "top": 828.13,
+                      "right": 352,
+                      "bottom": 872.13
+                    }
+                  },
+                  {
+                    "tag": "A",
+                    "text": "原会话",
+                    "aria": null,
+                    "href": "/sessions/sess_7a110e8011cd1361dbff9526",
+                    "box": {
+                      "x": 115.77,
+                      "y": 828.13,
+                      "w": 59.83,
+                      "h": 44,
+                      "top": 828.13,
+                      "right": 175.59,
+                      "bottom": 872.13
+                    },
+                    "visible": false,
+                    "inside": {
+                      "x": 38,
+                      "y": 828.13,
+                      "w": 314,
+                      "h": 44,
+                      "top": 828.13,
+                      "right": 352,
+                      "bottom": 872.13
+                    }
+                  },
+                  {
+                    "tag": "BUTTON",
+                    "text": "取消收藏",
+                    "aria": "取消收藏：QA v4.56.0｜收起长回答与定位后自动展开",
+                    "href": null,
+                    "box": {
+                      "x": 181.59,
+                      "y": 828.13,
+                      "w": 91.77,
+                      "h": 44,
+                      "top": 828.13,
+                      "right": 273.36,
+                      "bottom": 872.13
+                    },
+                    "visible": false,
+                    "inside": {
+                      "x": 38,
+                      "y": 828.13,
+                      "w": 314,
+                      "h": 44,
+                      "top": 828.13,
+                      "right": 352,
+                      "bottom": 872.13
+                    }
+                  }
+                ],
+                "box": {
+                  "x": 24,
+                  "y": 703.25,
+                  "w": 342,
+                  "h": 182.88,
+                  "top": 703.25,
+                  "right": 366,
+                  "bottom": 886.13
+                }
+              }
+            ],
+            "list": {
+              "x": 15,
+              "y": 350.25,
+              "w": 360,
+              "h": 544.88,
+              "top": 350.25,
+              "right": 375,
+              "bottom": 895.13
+            },
+            "empty": false,
+            "mainScroll": {
+              "client": 390,
+              "scroll": 390
+            }
+          }
+        },
+        {
+          "name": "library cards fit the viewport without outer overflow and expose native view/original/cancel controls",
+          "ok": true,
+          "detail": {
+            "overflow": 0,
+            "items": [
+              {
+                "title": "QA v4.56.0｜收起长回答与定位后自动展开",
+                "links": [
+                  {
+                    "tag": "A",
+                    "text": "查看回答",
+                    "aria": null,
+                    "href": "/bookmarks/abm_217fc8d66638cb9aaab9e2ed",
+                    "box": {
+                      "x": 38,
+                      "y": 637.25,
+                      "w": 71.77,
+                      "h": 44,
+                      "top": 637.25,
+                      "right": 109.77,
+                      "bottom": 681.25
+                    }
+                  },
+                  {
+                    "tag": "A",
+                    "text": "原会话",
+                    "aria": null,
+                    "href": "/sessions/sess_7a110e8011cd1361dbff9526",
+                    "box": {
+                      "x": 115.77,
+                      "y": 637.25,
+                      "w": 59.83,
+                      "h": 44,
+                      "top": 637.25,
+                      "right": 175.59,
+                      "bottom": 681.25
+                    }
+                  },
+                  {
+                    "tag": "BUTTON",
+                    "text": "取消收藏",
+                    "aria": "取消收藏：QA v4.56.0｜收起长回答与定位后自动展开",
+                    "href": null,
+                    "box": {
+                      "x": 181.59,
+                      "y": 637.25,
+                      "w": 91.77,
+                      "h": 44,
+                      "top": 637.25,
+                      "right": 273.36,
+                      "bottom": 681.25
+                    }
+                  }
+                ]
+              },
+              {
+                "title": "QA v4.56.0｜收起长回答与定位后自动展开",
+                "links": [
+                  {
+                    "tag": "A",
+                    "text": "查看回答",
+                    "aria": null,
+                    "href": "/bookmarks/abm_aba976253ef45559e4d21eb2",
+                    "box": {
+                      "x": 38,
+                      "y": 828.13,
+                      "w": 71.77,
+                      "h": 44,
+                      "top": 828.13,
+                      "right": 109.77,
+                      "bottom": 872.13
+                    }
+                  },
+                  {
+                    "tag": "A",
+                    "text": "原会话",
+                    "aria": null,
+                    "href": "/sessions/sess_7a110e8011cd1361dbff9526",
+                    "box": {
+                      "x": 115.77,
+                      "y": 828.13,
+                      "w": 59.83,
+                      "h": 44,
+                      "top": 828.13,
+                      "right": 175.59,
+                      "bottom": 872.13
+                    }
+                  },
+                  {
+                    "tag": "BUTTON",
+                    "text": "取消收藏",
+                    "aria": "取消收藏：QA v4.56.0｜收起长回答与定位后自动展开",
+                    "href": null,
+                    "box": {
+                      "x": 181.59,
+                      "y": 828.13,
+                      "w": 91.77,
+                      "h": 44,
+                      "top": 828.13,
+                      "right": 273.36,
+                      "bottom": 872.13
+                    }
+                  }
+                ]
+              }
+            ],
+            "mainScroll": {
+              "client": 390,
+              "scroll": 390
+            }
+          }
+        },
+        {
+          "name": "saved answer reader shows the original raw Markdown body, source title, exact length and read-only explanation",
+          "ok": true,
+          "detail": {
+            "path": "/bookmarks/abm_217fc8d66638cb9aaab9e2ed",
+            "docOverflowX": 0,
+            "card": {
+              "x": 14,
+              "y": 266.41,
+              "w": 362,
+              "h": 2425.66,
+              "top": 266.41,
+              "right": 376,
+              "bottom": 2692.06
+            },
+            "cardScrollW": 360,
+            "title": "QA v4.56.0｜收起长回答与定位后自动展开",
+            "eyebrow": "ORIGINAL ANSWER",
+            "facts": "收藏于 2026/12/23 07:54\n回答于 2026/12/23 04:55\n1843 个字符 · 只读原文",
+            "headings": 5,
+            "tables": 1,
+            "code": 1,
+            "tableRegions": 1,
+            "bodyBox": {
+              "x": 15,
+              "y": 424.88,
+              "w": 360,
+              "h": 2165.64,
+              "top": 424.88,
+              "right": 375,
+              "bottom": 2590.52
+            },
+            "bodyText": "新同事首周工作区交接清单\n一、交接目标与边界\n\n本清单用于把正在推进的项目、日常事务和协作关系平稳交给接任者。交接不是一次性“交钥匙”，而是用首周时间完成核对、试运行和确认。移交人负责说明背景、风险与关键联系人，接任者负责记录、复现并反馈疑问，双方在周末前共同确认哪些事项已经可以独立处理，哪些仍需过渡支持。所有口头说明都应落到文档、工单或共享目录中，避免信息只停留在个人记忆里。\n\n明确交接范围：正在进行的项目、周期性任务、待审批事项、外",
+            "hasToken": true,
+            "backLink": [
+              {
+                "text": "回到原会话",
+                "href": "/sessions/sess_7a110e8011cd1361dbff9526",
+                "box": {
+                  "x": 30,
+                  "y": 2634.06,
+                  "w": 103.7,
+                  "h": 44,
+                  "top": 2634.06,
+                  "right": 133.7,
+                  "bottom": 2678.06
+                }
+              }
+            ],
+            "buttons": [
+              {
+                "text": "取消收藏",
+                "box": {
+                  "x": 139.7,
+                  "y": 2634.06,
+                  "w": 71.77,
+                  "h": 44,
+                  "top": 2634.06,
+                  "right": 211.47,
+                  "bottom": 2678.06
+                },
+                "tag": "BUTTON"
+              }
+            ],
+            "footText": "收藏不会改动原会话，取消收藏也不会删除其中的回答。\n\n回到原会话\n取消收藏"
+          }
+        },
+        {
+          "name": "detail API preserves the full untouched canonical answer rather than a projection or excerpt",
+          "ok": true,
+          "detail": {
+            "status": 200,
+            "id": true,
+            "exact": true,
+            "chars": 1843
+          }
+        },
+        {
+          "name": "saved answer and its horizontal table reading region fit without document overflow",
+          "ok": true,
+          "detail": {
+            "docOverflowX": 0,
+            "card": {
+              "x": 14,
+              "y": 266.41,
+              "w": 362,
+              "h": 2425.66,
+              "top": 266.41,
+              "right": 376,
+              "bottom": 2692.06
+            },
+            "cardScrollW": 360,
+            "headings": 5,
+            "tables": 1,
+            "code": 1
+          }
+        },
+        {
+          "name": "cancelling from saved answer asks explicit confirmation and explains no history will be deleted",
+          "ok": true,
+          "detail": {
+            "role": "dialog",
+            "modal": "true",
+            "labelledby": "_r_4_",
+            "title": "取消收藏这条回答？",
+            "text": "取消收藏这条回答？\n\n这条回答会从收藏列表中移除，原会话中的提问、回答与文件都不会被修改或删除。\n\n收藏只是书签；之后仍可在原会话中重新收藏。\n\n取消\n取消收藏",
+            "buttons": [
+              {
+                "text": "",
+                "cls": "icon-btn",
+                "box": {
+                  "x": 327,
+                  "y": 313.55,
+                  "w": 32,
+                  "h": 32,
+                  "top": 313.55,
+                  "right": 359,
+                  "bottom": 345.55
+                },
+                "danger": false
+              },
+              {
+                "text": "取消",
+                "cls": "btn btn-secondary btn-md",
+                "box": {
+                  "x": 210.56,
+                  "y": 489.44,
+                  "w": 57.48,
+                  "h": 44,
+                  "top": 489.44,
+                  "right": 268.05,
+                  "bottom": 533.44
+                },
+                "danger": false
+              },
+              {
+                "text": "取消收藏",
+                "cls": "btn btn-primary btn-md",
+                "box": {
+                  "x": 276.05,
+                  "y": 489.44,
+                  "w": 82.95,
+                  "h": 44,
+                  "top": 489.44,
+                  "right": 359,
+                  "bottom": 533.44
+                },
+                "danger": true
+              }
+            ],
+            "box": {
+              "x": 12,
+              "y": 294.55,
+              "w": 366,
+              "h": 254.89,
+              "top": 294.55,
+              "right": 378,
+              "bottom": 549.44
+            },
+            "docOverflowX": 0,
+            "bodyInert": true
+          }
+        },
+        {
+          "name": "Escape dismisses the confirmation without removing the bookmark, retains the saved-answer page and restores focus",
+          "ok": true,
+          "detail": {
+            "afterEsc": {
+              "path": "/bookmarks/abm_217fc8d66638cb9aaab9e2ed",
+              "focusButton": true,
+              "aria": null,
+              "text": "取消收藏"
+            },
+            "libraryTotal": 2
+          }
+        },
+        {
+          "name": "confirming from saved answer returns to library with the notice announcement and removes only that reference",
+          "ok": true,
+          "detail": {
+            "path": "/bookmarks",
+            "notice": "已取消收藏这条回答；原会话内容没有改变。",
+            "remaining": [
+              "QA v4.56.0｜收起长回答与定位后自动展开"
+            ],
+            "detailStatus": 404,
+            "code": "bookmark_not_found"
+          }
+        },
+        {
+          "name": "post-removal library stays inside the viewport with no outer horizontal overflow",
+          "ok": true,
+          "detail": {
+            "docOverflowX": 0,
+            "list": {
+              "x": 15,
+              "y": 406.25,
+              "w": 360,
+              "h": 200.88,
+              "top": 406.25,
+              "right": 375,
+              "bottom": 607.13
+            },
+            "items": [
+              {
+                "x": 24,
+                "y": 415.25,
+                "w": 342,
+                "h": 182.88,
+                "top": 415.25,
+                "right": 366,
+                "bottom": 598.13
+              }
+            ]
+          }
+        },
+        {
+          "name": "removing the last mobile bookmark shows empty state with notice, zero server rows and unchanged history",
+          "ok": true,
+          "detail": {
+            "empty": {
+              "path": "/bookmarks",
+              "notice": "已取消收藏这条回答。原会话中的回答和对话记录没有改变。",
+              "count": "共 0 条收藏",
+              "docOverflowX": 0,
+              "items": [],
+              "list": null,
+              "empty": true,
+              "mainScroll": {
+                "client": 390,
+                "scroll": 390
+              }
+            },
+            "lib": {
+              "data": [],
+              "pagination": {
+                "page": 1,
+                "page_size": 10,
+                "total": 0,
+                "total_pages": 0,
+                "has_previous": false,
+                "has_next": false
+              }
+            }
+          }
+        },
+        {
+          "name": "no unexpected console, runtime, browser-log or HTTP API errors occurred",
+          "ok": true,
+          "detail": {
+            "console": [],
+            "runtime": [],
+            "log": [],
+            "http": []
+          }
+        }
+      ],
+      "screens": [
+        {
+          "name": "v460-mobile-01-initial-bookmark-actions.png",
+          "bytes": 92352
+        },
+        {
+          "name": "v460-mobile-02-first-bookmark-saved.png",
+          "bytes": 92705
+        },
+        {
+          "name": "v460-mobile-03-both-answers-saved.png",
+          "bytes": 83524
+        },
+        {
+          "name": "v460-mobile-04-reloaded-saved.png",
+          "bytes": 92720
+        },
+        {
+          "name": "v460-mobile-05-folded-answer-still-bookmarked.png",
+          "bytes": 93616
+        },
+        {
+          "name": "v460-mobile-06-rebookmarked-expanded.png",
+          "bytes": 93045
+        },
+        {
+          "name": "v460-mobile-07-library-two-bookmarks.png",
+          "bytes": 110025
+        },
+        {
+          "name": "v460-mobile-08-saved-answer-detail.png",
+          "bytes": 123190
+        },
+        {
+          "name": "v460-mobile-debug-before-cancel.png",
+          "bytes": 131875
+        },
+        {
+          "name": "v460-mobile-09-cancel-bookmark-confirm.png",
+          "bytes": 110594
+        },
+        {
+          "name": "v460-mobile-10-library-after-saved-page-remove.png",
+          "bytes": 62154
+        },
+        {
+          "name": "v460-mobile-11-library-empty-after-remove.png",
+          "bytes": 59879
+        }
+      ],
+      "axe": [
+        {
+          "state": "session-initial-unsaved",
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 5
+            }
+          ],
+          "passes": 46
+        },
+        {
+          "state": "session-first-saved",
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 5
+            }
+          ],
+          "passes": 46
+        },
+        {
+          "state": "session-folded-unsaved-rich",
+          "violations": [],
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 12
+            }
+          ],
+          "passes": 40
+        },
+        {
+          "state": "library-two-bookmarks",
+          "violations": [],
+          "incomplete": [],
+          "passes": 34
+        },
+        {
+          "state": "saved-answer-detail",
+          "violations": [],
+          "incomplete": [],
+          "passes": 41
+        },
+        {
+          "state": "saved-answer-cancel-confirm",
+          "violations": [],
+          "incomplete": [],
+          "passes": 29
+        },
+        {
+          "state": "library-after-confirm-remove",
+          "violations": [],
+          "incomplete": [],
+          "passes": 35
+        }
+      ],
+      "requests": [
+        {
+          "method": "PUT",
+          "path": "/api/console/sessions/sess_7a110e8011cd1361dbff9526/answer-bookmarks/evt_0f1182e7852ddf218bef4b5dd08bb52e"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/console/sessions/sess_7a110e8011cd1361dbff9526/answer-bookmarks/evt_a27a6d47aea4fadc4be7576f64768c72"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/console/sessions/sess_7a110e8011cd1361dbff9526/answer-bookmarks/evt_0f1182e7852ddf218bef4b5dd08bb52e"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/console/sessions/sess_7a110e8011cd1361dbff9526/answer-bookmarks/evt_0f1182e7852ddf218bef4b5dd08bb52e"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/console/sessions/sess_7a110e8011cd1361dbff9526/answer-bookmarks/evt_0f1182e7852ddf218bef4b5dd08bb52e"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/console/sessions/sess_7a110e8011cd1361dbff9526/answer-bookmarks/evt_a27a6d47aea4fadc4be7576f64768c72"
+        }
+      ],
+      "notes": [
+        "Only this own isolated QA fixture is used; its two real OpenCode Go Flash answers were stored by earlier own-fixture QA. This run makes no model calls.",
+        "Bookmarks are references only: canonical events and draft state are not mutated by toggling, reading or cancelling a bookmark.",
+        "Axe incomplete color-contrast findings are recorded but never counted as passed/WCAG."
+      ],
+      "errors": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "http": []
+      },
+      "final": {
+        "events": 16,
+        "eventsUnchanged": true,
+        "answers": {
+          "richSha256": "55af5bad34ea3f6d89ec5bc256c4b744c60e0a5d081c8728f0c3cc37580c41a4",
+          "shortSha256": "d55b704f1348a1eead227fe3eba91e476fdad55bfcf9f772b23583127eae46ff"
+        },
+        "requests": [
+          {
+            "method": "PUT",
+            "path": "/api/console/sessions/sess_7a110e8011cd1361dbff9526/answer-bookmarks/evt_0f1182e7852ddf218bef4b5dd08bb52e"
+          },
+          {
+            "method": "PUT",
+            "path": "/api/console/sessions/sess_7a110e8011cd1361dbff9526/answer-bookmarks/evt_a27a6d47aea4fadc4be7576f64768c72"
+          },
+          {
+            "method": "DELETE",
+            "path": "/api/console/sessions/sess_7a110e8011cd1361dbff9526/answer-bookmarks/evt_0f1182e7852ddf218bef4b5dd08bb52e"
+          },
+          {
+            "method": "PUT",
+            "path": "/api/console/sessions/sess_7a110e8011cd1361dbff9526/answer-bookmarks/evt_0f1182e7852ddf218bef4b5dd08bb52e"
+          },
+          {
+            "method": "DELETE",
+            "path": "/api/console/sessions/sess_7a110e8011cd1361dbff9526/answer-bookmarks/evt_0f1182e7852ddf218bef4b5dd08bb52e"
+          },
+          {
+            "method": "DELETE",
+            "path": "/api/console/sessions/sess_7a110e8011cd1361dbff9526/answer-bookmarks/evt_a27a6d47aea4fadc4be7576f64768c72"
+          }
+        ]
+      },
+      "axePolicy": "All reported violations must be zero. Incomplete color-contrast nodes are unresolved and are never counted as passed, conformance or WCAG compliance.",
+      "limits": [
+        "Raw Chrome CDP pointer/touch/keyboard automation against this single-machine hardened self-hosted build; not a multi-browser or screen-reader study.",
+        "QA uses one own isolated fixture with two real previously stored answers and its own QA account; no real user sessions are read or changed.",
+        "Bookmarked answers are references, not snapshots: the saved reader resolves the current workspace session state; the contract suite separately covers archived, deleted and cross-tenant cases.",
+        "Axe scans cover the reported states only; incomplete contrast checks remain unresolved."
+      ],
+      "passed": 24,
+      "total": 24,
+      "failed": []
+    }
+  },
+  "archivedScreenshots": [
+    {
+      "mode": "desktop",
+      "slot": "01",
+      "name": "v4.60.0-answer-bookmarks-desktop-01-initial-bookmark-actions.png",
+      "bytes": 312934,
+      "width": 1440,
+      "height": 900,
+      "sha256": "be95cedca6f1443dab96a11d7ae00ffce480da42d43b442e95b45b421581dbe4"
+    },
+    {
+      "mode": "desktop",
+      "slot": "02",
+      "name": "v4.60.0-answer-bookmarks-desktop-02-first-bookmark-saved.png",
+      "bytes": 312586,
+      "width": 1440,
+      "height": 900,
+      "sha256": "8bbc081d5d8fe1c7abb066af612d98d17cbc8b4cc9e0c4e0dd939704e8abe78e"
+    },
+    {
+      "mode": "desktop",
+      "slot": "03",
+      "name": "v4.60.0-answer-bookmarks-desktop-03-both-answers-saved.png",
+      "bytes": 237705,
+      "width": 1440,
+      "height": 900,
+      "sha256": "fa34a073bfe0883f8033b2383eaad05340214fd643d44b2c473ea352b48acf9f"
+    },
+    {
+      "mode": "desktop",
+      "slot": "04",
+      "name": "v4.60.0-answer-bookmarks-desktop-04-reloaded-saved.png",
+      "bytes": 313018,
+      "width": 1440,
+      "height": 900,
+      "sha256": "df998370e9a46ca172c54ec98ca8058afca8d29fa2bd083e8622e9cbcfbfa027"
+    },
+    {
+      "mode": "desktop",
+      "slot": "05",
+      "name": "v4.60.0-answer-bookmarks-desktop-05-folded-answer-still-bookmarked.png",
+      "bytes": 306373,
+      "width": 1440,
+      "height": 900,
+      "sha256": "db5e094116e851e95e077cdda81170f13b3e53d5862c4e80a1d51505cce936da"
+    },
+    {
+      "mode": "desktop",
+      "slot": "06",
+      "name": "v4.60.0-answer-bookmarks-desktop-06-rebookmarked-expanded.png",
+      "bytes": 312885,
+      "width": 1440,
+      "height": 900,
+      "sha256": "b765ea32dd9df1f81dc5a47681e374b355d9b251f7fdbf75cab04ceda38b7b74"
+    },
+    {
+      "mode": "desktop",
+      "slot": "07",
+      "name": "v4.60.0-answer-bookmarks-desktop-07-library-two-bookmarks.png",
+      "bytes": 191668,
+      "width": 1440,
+      "height": 900,
+      "sha256": "193ab1f920b9b6381ce98227c26b9731726f4c6c5a44f1ee1b8c6d8aa7800e90"
+    },
+    {
+      "mode": "desktop",
+      "slot": "08",
+      "name": "v4.60.0-answer-bookmarks-desktop-08-saved-answer-detail.png",
+      "bytes": 294731,
+      "width": 1440,
+      "height": 900,
+      "sha256": "402c2d9dfe482fc4c96b6d2fcb17582bdadc63add093b1b1649be0b5bece66e3"
+    },
+    {
+      "mode": "desktop",
+      "slot": "09",
+      "name": "v4.60.0-answer-bookmarks-desktop-09-cancel-bookmark-confirm.png",
+      "bytes": 310073,
+      "width": 1440,
+      "height": 900,
+      "sha256": "f3fccd736f2870c8758142f08ef378e82220a7ba6e8d541a285be00ad5db273c"
+    },
+    {
+      "mode": "desktop",
+      "slot": "10",
+      "name": "v4.60.0-answer-bookmarks-desktop-10-library-after-saved-page-remove.png",
+      "bytes": 130409,
+      "width": 1440,
+      "height": 900,
+      "sha256": "b5ef4ac03ddc254acac9e8695e88cf86a3d9266e31112c8f8b0c110773ca861d"
+    },
+    {
+      "mode": "desktop",
+      "slot": "11",
+      "name": "v4.60.0-answer-bookmarks-desktop-11-library-empty-after-remove.png",
+      "bytes": 128485,
+      "width": 1440,
+      "height": 900,
+      "sha256": "fe0db022c76fbaea68cdfb182f57a3e48dd9f6287f142525c05bfc8cf1f62383"
+    },
+    {
+      "mode": "mobile",
+      "slot": "01",
+      "name": "v4.60.0-answer-bookmarks-mobile-01-initial-bookmark-actions.png",
+      "bytes": 92352,
+      "width": 390,
+      "height": 844,
+      "sha256": "596be7eb82cb333162eb03f3687a434cd23531c907c59236b80e5280f88ba7f1"
+    },
+    {
+      "mode": "mobile",
+      "slot": "02",
+      "name": "v4.60.0-answer-bookmarks-mobile-02-first-bookmark-saved.png",
+      "bytes": 92705,
+      "width": 390,
+      "height": 844,
+      "sha256": "c0020269bc54ce4cff6db0a1a66cbcf7d697e0e0dd7bc5b2c061355a0318f9d6"
+    },
+    {
+      "mode": "mobile",
+      "slot": "03",
+      "name": "v4.60.0-answer-bookmarks-mobile-03-both-answers-saved.png",
+      "bytes": 83524,
+      "width": 390,
+      "height": 844,
+      "sha256": "86d0cb3e72e8568bd44fdb30eb6a66cc0a2c3886647347e00d27f06aafebd98b"
+    },
+    {
+      "mode": "mobile",
+      "slot": "04",
+      "name": "v4.60.0-answer-bookmarks-mobile-04-reloaded-saved.png",
+      "bytes": 92720,
+      "width": 390,
+      "height": 844,
+      "sha256": "1a4efbe0e8045a2cf68cedb83c613cbcb3ba563814a77a167f0e31ea8f12bd54"
+    },
+    {
+      "mode": "mobile",
+      "slot": "05",
+      "name": "v4.60.0-answer-bookmarks-mobile-05-folded-answer-still-bookmarked.png",
+      "bytes": 93616,
+      "width": 390,
+      "height": 844,
+      "sha256": "fa3f763d40ea42f9847625dde300de13b320ba99babfc979f1641386411456d5"
+    },
+    {
+      "mode": "mobile",
+      "slot": "06",
+      "name": "v4.60.0-answer-bookmarks-mobile-06-rebookmarked-expanded.png",
+      "bytes": 93045,
+      "width": 390,
+      "height": 844,
+      "sha256": "b1d640a49dfbbf9834d4f34f6313ef8e8843320cb6df1945f3ee071a722470c9"
+    },
+    {
+      "mode": "mobile",
+      "slot": "07",
+      "name": "v4.60.0-answer-bookmarks-mobile-07-library-two-bookmarks.png",
+      "bytes": 110025,
+      "width": 390,
+      "height": 844,
+      "sha256": "966a0c6549550e9e3954c179018418503c9d07d5fa33b21f8ec74d9b993de86e"
+    },
+    {
+      "mode": "mobile",
+      "slot": "08",
+      "name": "v4.60.0-answer-bookmarks-mobile-08-saved-answer-detail.png",
+      "bytes": 123190,
+      "width": 390,
+      "height": 844,
+      "sha256": "e21fdca127454efe617631474c42503da3a5bf9b37fbd1f6ee7594c3a5811c64"
+    },
+    {
+      "mode": "mobile",
+      "slot": "09",
+      "name": "v4.60.0-answer-bookmarks-mobile-09-cancel-bookmark-confirm.png",
+      "bytes": 110594,
+      "width": 390,
+      "height": 844,
+      "sha256": "19aac122d5eff920d54734ca234f1db861ab75d78abb0d840abb585b650c135e"
+    },
+    {
+      "mode": "mobile",
+      "slot": "10",
+      "name": "v4.60.0-answer-bookmarks-mobile-10-library-after-saved-page-remove.png",
+      "bytes": 62154,
+      "width": 390,
+      "height": 844,
+      "sha256": "92f88fc749c4ffb5f8caed30eac223411c4f0e7b815eebf6968303990a5407ca"
+    },
+    {
+      "mode": "mobile",
+      "slot": "11",
+      "name": "v4.60.0-answer-bookmarks-mobile-11-library-empty-after-remove.png",
+      "bytes": 59879,
+      "width": 390,
+      "height": 844,
+      "sha256": "fac98dabe6481147de42b0a28c91c6ca70ca723ead744c3fa437799cf4d49648"
+    }
+  ],
+  "axePolicy": "All reported violations must be zero. Incomplete color-contrast nodes are unresolved and are never counted as passed, conformance or WCAG compliance.",
+  "limits": [
+    "Raw Chrome CDP pointer/touch/keyboard automation against this single-machine hardened self-hosted build; not a multi-browser or screen-reader study.",
+    "QA uses one own isolated fixture with two real previously stored answers and its own QA account; no real user sessions are read or changed.",
+    "Bookmarked answers are references, not snapshots: the saved reader resolves the current workspace session state; the contract suite separately covers archived, deleted and cross-tenant cases.",
+    "Axe scans cover the reported states only; incomplete contrast checks remain unresolved."
+  ],
+  "debugScreenshotOmitted": true
+}

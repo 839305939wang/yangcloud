@@ -12,6 +12,7 @@ import { registerObservabilityRoutes } from './observability.ts';
 import { registerTerminalRoutes } from './terminal.ts';
 import { registerResourceListRoutes } from './resources.ts';
 import { registerSessionListRoutes } from './sessions.ts';
+import { registerAnswerBookmarkRoutes } from './answer-bookmarks.ts';
 import { registerPromptAssistRoutes } from './prompt-assist.ts';
 import { registerArchitectureRoutes } from './architecture.ts';
 import { registerWorkspaceRoutes } from './workspace.ts';
@@ -23,7 +24,7 @@ export function createConsoleRouter(): express.Router {
   registerTemplateRoutes(router); registerOverviewRoutes(router); registerCatalogRoutes(router);
   registerApiKeyRoutes(router); registerFileRoutes(router); registerAttachmentLibraryRoutes(router); registerDeploymentRoutes(router); registerWebhookRoutes(router);
   registerObservabilityRoutes(router); registerTerminalRoutes(router);
-  registerResourceListRoutes(router); registerSessionListRoutes(router);
+  registerResourceListRoutes(router); registerSessionListRoutes(router); registerAnswerBookmarkRoutes(router);
   registerPromptAssistRoutes(router);
   registerArchitectureRoutes(router);
   registerWorkspaceRoutes(router);

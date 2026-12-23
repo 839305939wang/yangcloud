@@ -181,6 +181,7 @@ Environment 与 Skills 的字段细节、哪些行为已实现以及环境脚本
 | 提示词辅助（v4.3） | `POST` | `/agents/prompt-assist` | 宿主侧无工具文本生成，成功返回 `text/event-stream`；不创建或保存 Agent/会话、草稿不落库，成功调用独立记入用量账本。见[提示词辅助 API](./api-prompt-assist.md) |
 | 集合列表 | `GET` | `/agents`、`/environments`、`/skills`、`/skills/:id/versions`、`/memory-stores`、`/memory-stores/:id/entries`、`/sessions` | 控制台集合视图，服务端 `page/page_size` 分页 |
 | 终端 | `GET`、WebSocket | `GET /sessions/:sessionId/terminals`、`WS /sessions/:sessionId/terminal` | 列出终端会话与连接同源沙箱终端；终端活跃期间部分 Cloud 写操作会被 `409 terminal_active` 拒绝 |
+| 回答书签（v4.60） | `GET`、`PUT`、`DELETE` | `GET /answer-bookmarks`、`GET /answer-bookmarks/:id`、`GET/PUT/DELETE /sessions/:id/answer-bookmarks[/:eventId]` | 工作区级持久引用、分页有损摘要、只读原文、幂等收藏／取消；不改规范历史、不调模型。见[回答收藏 API](./api-answer-bookmarks.md) |
 
 控制台终端是受 Cookie 保护的同源 WebSocket 通道，**不是**第四个 HTTP API 面；API Key 调用方不要假设可以拿它开终端。下面 Cloud API 的 Agent/Session 创建、事件与 SSE 不依赖控制台前端。
 

@@ -12,6 +12,7 @@ import { conversationMessageIds, isNearBottom, unseenMessageCount } from './foll
 import { useSessionDraft } from './useSessionDraft';
 import { useSessionOutline } from './useSessionOutline';
 import { useSessionFind } from './useSessionFind';
+import { useAnswerBookmarks } from './useAnswerBookmarks';
 import { useTranscriptView } from './useTranscriptView';
 import { questionReuseConflict, type QuestionReuseConflict } from './questionReuse';
 import { ANSWER_QUOTE_MAX_CHARS, MAX_SESSION_DRAFT_CHARS, appendQuoteToDraft, type AnswerQuoteExcerpt, type AnswerQuoteTarget } from './answerQuote';
@@ -102,6 +103,7 @@ export function useSessionController(id: string, starterPrompt: string) {
   const prevIdRef = useRef(id);
   const outline = useSessionOutline(events, scrollRef);
   const find = useSessionFind(events, scrollRef);
+  const bookmarks = useAnswerBookmarks(id, !!session);
   const transcriptView = useTranscriptView();
   const quoteSelection = useAnswerQuoteSelection(scrollRef, !!session && !session.archived_at && session.status !== 'terminated');
   const cancelComposerFocus = () => {
@@ -479,6 +481,10 @@ export function useSessionController(id: string, starterPrompt: string) {
     quoteSelection.clear(); setQuoteTarget({ answerId, text });
   };
   const closeAnswerQuotePicker = () => setQuoteTarget(null);
+  const toggleAnswerBookmark = async (eventId: string) => {
+    const result = await bookmarks.toggle(eventId);
+    if (!result.ok) toast(result.message, 'error');
+  };
   const stopTurn = async () => {
     if (stopping) return;
     setStopping(true); setActionError('');
@@ -631,6 +637,7 @@ export function useSessionController(id: string, starterPrompt: string) {
     exportOpen, openExport, closeExport,
     scrollRef, onScroll, loadOlder, submit, stopTurn, archive, restoreSession, reclaimSandbox, openRename, rename, copyTranscript,
     detached, unseenMessages, returnToLatest, outline, find,
+    answerBookmarks: bookmarks.saved, answerBookmarkPending: bookmarks.pending, answerBookmarkStatus: bookmarks.status, toggleAnswerBookmark,
     conversationOnly: transcriptView.conversationOnly, toggleConversationOnly: transcriptView.toggleConversationOnly,
   };
 }

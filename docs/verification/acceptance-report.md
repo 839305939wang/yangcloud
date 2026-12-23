@@ -1,7 +1,9 @@
 
-# 验收报告：v4.59.0 一轮问答复制为纯文本（v4.58 及更早历史归档）
+# 验收报告：v4.60.0 可读回答收藏与独立原文阅读（v4.59 及更早历史归档）
 
-> **最新事实：2026-12-23（Asia/Shanghai）· YangCloud v4.59.0** · [文档中心](../README.md) · [ADR-0083](../decisions/0083-question-answer-share.md) · [问答成对复制架构](../architecture/conversation-pair-share.md) · [脱敏实测 JSON](../evidence/v4.59.0-question-answer-share-live.json) · [证据图库](./evidence-gallery.md)。规范已加载文字提问的行在「复制」「重新编辑」后新增原生「复制问答」，仅在该提问后有可读规范回答时可用；把这一问一答投影为可粘贴纯文本：保留提问原文、披露图片数量但不含图片原件、回答复用纯文字投影（标题标记去除、代码保留缩进、GFM 表用制表符分列）。工具、思考、草稿、错误和隐藏异常输出不进入成对复制；折叠回答仍复制完整规范原文，归档只读可复制，不自动发送、写历史、调用模型或产生费用。纯前端与作用域 CSS，无后端／API／表／依赖／ENV／Runtime 变更。最终全量自动 **396 项／203 TS/TSX 模块／203 节点／0 环／0 层违规／Vite1966**；真实 Chrome159、自有隔离代表 OpenCode Go Flash 两问答桌面 **26/26**＋手机 **26/26**＝**52/52**，归档 **12 张唯一 PNG＋1 份脱敏 JSON**；axe 已扫各状态 `violations=[]` 但仍有 `color-contrast` incomplete，**不当通过或 WCAG**。
+> **最新事实：2026-12-23（Asia/Shanghai）· YangCloud v4.60.0** · [文档中心](../README.md) · [ADR-0084](../decisions/0084-answer-bookmarks.md) · [收藏架构](../architecture/answer-bookmarks.md) · [脱敏实测 JSON](../evidence/v4.60.0-answer-bookmarks-live.json) · [证据图库](./evidence-gallery.md)。仅已保存、非空、未泄漏的可读规范助手回答可在回答旁用原生星标收藏，写入当前工作区的持久书签引用；不复制或改写规范正文、不调模型、不产生费用。新增「收藏回答」分页目录与独立全文阅读页，列表只有至多200 Unicode 字符的有损摘要，全文读取未改写的原 Markdown；幂等取消只删书签，不改对话／归档／预算／草稿，来源会话删除后书签与全文隐藏但不恢复历史。真实 Chrome159 自有隔离代表 Flash 桌面 **26/26**＋手机 **24/24**＝**50/50**，修复手机星标与回答动作命中框重叠；最终自动 **403 项／208 TS/TSX 模块／208 节点／0 环／0 层违规／Vite1969**，归档22张唯一 PNG＋1份脱敏 JSON；axe 各态 violations 空但仍有 contrast incomplete，**不当通过或 WCAG**。
+
+> **历史事实：2026-12-23（Asia/Shanghai）· YangCloud v4.59.0** · [文档中心](../README.md) · [ADR-0083](../decisions/0083-question-answer-share.md) · [问答成对复制架构](../architecture/conversation-pair-share.md) · [脱敏实测 JSON](../evidence/v4.59.0-question-answer-share-live.json) · [证据图库](./evidence-gallery.md)。规范已加载文字提问的行在「复制」「重新编辑」后新增原生「复制问答」，仅在该提问后有可读规范回答时可用；把这一问一答投影为可粘贴纯文本：保留提问原文、披露图片数量但不含图片原件、回答复用纯文字投影（标题标记去除、代码保留缩进、GFM 表用制表符分列）。工具、思考、草稿、错误和隐藏异常输出不进入成对复制；折叠回答仍复制完整规范原文，归档只读可复制，不自动发送、写历史、调用模型或产生费用。纯前端与作用域 CSS，无后端／API／表／依赖／ENV／Runtime 变更。最终全量自动 **396 项／203 TS/TSX 模块／203 节点／0 环／0 层违规／Vite1966**；真实 Chrome159、自有隔离代表 OpenCode Go Flash 两问答桌面 **26/26**＋手机 **26/26**＝**52/52**，归档 **12 张唯一 PNG＋1 份脱敏 JSON**；axe 已扫各状态 `violations=[]` 但仍有 `color-contrast` incomplete，**不当通过或 WCAG**。
 
 > **历史事实：2026-12-23（Asia/Shanghai）· YangCloud v4.58.0** · [文档中心](../README.md) · [ADR-0082](../decisions/0082-plain-text-copy.md) · [纯文本复制架构](../architecture/plain-text-copy.md) · [脱敏实测 JSON](../evidence/v4.58.0-answer-plain-text-live.json) · [证据图库](./evidence-gallery.md)。规范可读助手回答元信息新增原生「纯文本」动作，位于既有原始「复制回答」旁；点击时从完整规范 Markdown 解析为去掉标记的可粘贴文字，代码保留字面正文与缩进、GFM表用制表符分列，不调用模型、不改原文或发送消息。折叠时仍取全文。只声明渲染链既有两个直接依赖，无后端／API／表／ENV／Runtime变更。最终自动 **390 项／201 TS/TSX模块／201节点／0环／0违规／Vite1964**；真实 Chrome159 两视口 **46/46**，归档10 PNG＋1 JSON；axe各状态 violations空但仍有contrast incomplete，不当通过或WCAG。
 
@@ -37,7 +39,21 @@
 
 > 历史事实（v4.35.0）：2026-12-22（Asia/Shanghai）· YangCloud **v4.35.0** · [文档中心](../README.md) · [ADR-0059](../decisions/0059-bounded-closing-answer.md) · [收尾架构](../architecture/bounded-closing-answer.md) · [证据 JSON](../evidence/v4.35.0-bounded-closing-live.json) · [证据目录](../evidence/README.md) · [测试策略](./test-strategy.md)。本页顶部是 v4.35.0 步数上限前无工具收尾；v4.34.0 TodoWrite 及更早版本作为历史保留，最新现状以本顶部与 [文档中心](../README.md) 为准。
 
-## 0. v4.59.0 一轮问答复制为纯文本：带上下文粘贴，不夹带过程（当前）
+## 0. v4.60.0 可读回答可收藏：跨会话回看原文，不改写历史（当前）
+
+**产品问题与取舍。** 会话界面只渲染最近加载窗口，旧会话里重要的核查回答会滚出视野；整段导出仍夹带过程，复制正文又不持久。本轮选择**工作区级持久引用**而不是复制文本或让模型总结：新表只存书签指向的规范事件，原文按原样回读，收藏与取消是独立元数据操作，不改历史。仍是单机自托管 SQLite，不是备份或全文检索，不提供每用户私有、共享、标签、备注、搜索或撤销删除。
+
+**实现范围。** 新增 `server/src/answer-bookmarks.ts`、`server/src/routes/console/answer-bookmarks.ts` 和 `answer_bookmarks` 表；五个控制台端点（会话书签集合、分页库、全文详情、幂等 PUT、幂等 DELETE）按当前工作区隔离。仅 `agent.message` 的非空规范文字且不命中工具协议泄漏可收藏；空白、思考、工具过程、用户提问、隐藏异常答复被拒。详情要求来源会话未删除且仍可读，其他工作区与不存在统一404，不泄露存在性。数据库不存回答副本；列表摘要有损至多200字符，全文是规范原始 Markdown。前端新增 `/bookmarks`、`/bookmarks/:id`、侧栏「收藏回答」，回答元信息原生星标与 `aria-pressed`／保存中／不可用说明，独立原文阅读页与取消确认。页面仅组合共享分页、Modal、MarkdownBody。
+
+**真实验收中发现并修复的缺陷。** 手机390px下回答元信息星标与原有回答操作行因负外边距命中框重叠（星标 y400.2–444.2，操作行 y427.2–471.2）。修复仅限 ≤600px 且有星标时的元信息网格：星标独占首行右侧，回答操作另占下一行，两者各44px不重叠；同时为含星标元信息增加类名。桌面不回归。重建并重跑两视口全部最终检查后通过。
+
+**真实 Chrome159 自有隔离验收。** 加固本机生产、自有隔离代表 OpenCode Go Flash 的两条此前已保存回答（长答案1843 Unicode 字符、短答复3字符；本功能无新模型调用、无费用或额外消息）。桌面1440×900 **26/26**、手机390×844 **24/24**，合计 **50/50**。真实鼠标、手机触控与原生键盘完成收藏、重载、折叠时仍收藏、再次展开、独立原文读者、取消确认与删除；六个预期写入（添加两条、取消折叠中长答、重加、读者确认删长答、目录确认删短答），最终列表为空。原文SHA-256及16条规范事件保持一致；重载从服务端重建已收藏状态；列表只给摘要，读者显示原文。报告 `errors.console/runtime/log/http` 均为空；手机修复后重跑，桌面也在最终代码上重跑。
+
+**自动验证。** `pnpm verify` 退出0（`.research/qa/v460-final-verify.log`）：严格 TS、**403 项自动检查**（前一版396，加6个纯规则／SSR及1个控制台合同场景）；控制台合同33项、新书签纯测试 `tests/answer-bookmarks.test.ts` 6项。**208 TS/TSX 模块／208 图节点／0 局部环／0 层违规**，会话 feature 53 个内聚模块、`SessionDetail` 保持薄组合。Vite **1969**；最终产物 `index-DYul3njy.js`1,114.23kB(gzip331.14)、`index-BJFtSn6r.css`329.29kB(gzip63.18)、惰性 `TerminalPanel-DJRlMAu6.js`344.46kB(gzip88.82)、`TerminalPanel-6GBZ9nXN.css`5.24kB(gzip1.92)，仅既有 >500kB chunk 警告。
+
+**axe 与边界。** 七个状态（初始／首收藏／折叠已收藏／两条目录／全文读者／取消确认／取消回目录）两视口所有 axe 扫描 `violations=[]`，但 incomplete 仍有 `color-contrast`：桌面依次11／11／27／1／1／1／1节点，手机5／5／12／0／0／0／0节点，**incomplete 从未计为通过，也不宣称 WCAG 或全部读屏器**。未验证全部模型、多节点并发、恶意数据压力、任意用户书签所有权或灾难恢复；分类可读不等于事实正确。归档22张最终真实 PNG与1份脱敏 JSON，名称与哈希见[证据目录](../evidence/README.md)、[图库](./evidence-gallery.md)；[ADR-0084](../decisions/0084-answer-bookmarks.md)与[架构说明](../architecture/answer-bookmarks.md)。
+
+## 0. v4.59.0 一轮问答复制为纯文本：带上下文粘贴，不夹带过程（历史）
 
 - **产品与实现**：已加载规范文字提问的元信息行在既有原生「复制」「重新编辑」后增加原生「复制问答」；只有当前加载窗口里该提问或最近更早规范提问后有非空、非泄漏可读 `agent.message` 时渲染，图片-only 或纯文字提问依据可见来源显示，独立先到答案和尾部未回答不伪造配对。纯 `qaSharePairsByQuestion(events)` 顺序归属，`renderQaShareText(pair)` 输出 `问：`+提问原文（去首尾空白、统一换行）+必要图片披露+`答：`+既有 `answerPlainText` 投影。混合或带图提问披露 `（随提问附有 N 张图片；纯文本未包含图片。）`，纯图片提问用 `（此提问只有图片）`；同一提问多条可读回答以最新归属，隐藏泄漏／畸形、空输出、工具／思考／系统错误、草稿不参与。按钮点击才计算并调用既有 `copyText`，有自己的局部已复制与 polite 状态，约1.5秒复位、卸载清理；不覆盖原回答四个操作或复制反馈。
 - **取舍与边界**：解决只复制回答丢原始提问边界、导出整个会话夹带无关过程的问题；不把客户端投影说成服务端分享、导出历史、摘要器、事实核验、翻译、富文本链接／Word转换、OCR或图片二进制提取。纯文本是有损阅读格式；只包括已加载规范问答，不含未加载窗口，同提问只复制最新回答（旧答仍可单独复制），无批量选择。只读的归档仍允许本地复制；不发送、不新建规范消息、不写草稿、文件、账本或沙箱，不调模型或产生费用。无后端／API／表／依赖／ENV／Runtime 变更。

@@ -1,13 +1,34 @@
 # 证据图库
 
-> 2026-12-23 · v4.59.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-23 · v4.60.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **629 件原始证据 = 473 PNG + 52 JPEG + 104 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **676 件原始证据 = 517 PNG + 52 JPEG + 107 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
 
-## v4.59.0 一轮问答复制：把提问与纯文字回答一起带走（当前）
+## v4.60.0 收藏可读回答：持久书签与独立原文阅读（当前）
+
+**范围与验收。** 仅可读未泄漏规范助手回答旁出现原生星标，把工作区引用幂等写入控制台书签；新增分页「收藏回答」与独立全文阅读路由，不依赖会话最近加载窗口。列表摘要有损、至多200字符，全文返回未改写的原 Markdown；取消只删书签、不改历史、不自动发送、不调用模型或费用。删除来源会话后书签与全文隐藏。验收中定位到移动端星标与回答操作命中框重叠，修正为仅窄屏的独立网格行并重跑两视口最终验证。
+
+**真实 Chrome 与边界。** 加固生产、Chrome159、仅自有隔离代表 Flash 的两条此前已存回答（1843字符长答、3字符短答；无新模型调用）。桌面1440×900 **26/26**、手机390×844 **24/24**＝**50/50**；六个真实收藏／取消写入与最终空库，规范原文哈希及16条事件未改；真实鼠标／触控／键盘，手机星标和回答操作各44px且不重叠。最终自动 **403 项／208 TS/TSX 模块／208 节点／0 环／0 层违规／Vite1969**。七个已扫状态 violations 为空，但仍有 color-contrast incomplete（桌面11／11／27／1／1／1／1节点，手机5／5／12／0／0／0／0），**不当通过或 WCAG**。详见 [ADR-0084](../decisions/0084-answer-bookmarks.md)、[收藏架构](../architecture/answer-bookmarks.md)、[验收报告](./acceptance-report.md)与[脱敏 JSON](../evidence/v4.60.0-answer-bookmarks-live.json)。
+
+| 桌面真实截图 | 手机真实截图 | 场景 |
+|---|---|---|
+| [桌面01](../evidence/v4.60.0-answer-bookmarks-desktop-01-initial-bookmark-actions.png) | [手机01](../evidence/v4.60.0-answer-bookmarks-mobile-01-initial-bookmark-actions.png) | 问答初始：长答案元信息出现原生星标 |
+| [桌面02](../evidence/v4.60.0-answer-bookmarks-desktop-02-first-bookmark-saved.png) | [手机02](../evidence/v4.60.0-answer-bookmarks-mobile-02-first-bookmark-saved.png) | 收藏首条回答：星标按下且正文不变 |
+| [桌面03](../evidence/v4.60.0-answer-bookmarks-desktop-03-both-answers-saved.png) | [手机03](../evidence/v4.60.0-answer-bookmarks-mobile-03-both-answers-saved.png) | 两个回答分别收藏状态可见 |
+| [桌面04](../evidence/v4.60.0-answer-bookmarks-desktop-04-reloaded-saved.png) | [手机04](../evidence/v4.60.0-answer-bookmarks-mobile-04-reloaded-saved.png) | 重载后来自服务端书签状态保持 |
+| [桌面05](../evidence/v4.60.0-answer-bookmarks-desktop-05-folded-answer-still-bookmarked.png) | [手机05](../evidence/v4.60.0-answer-bookmarks-mobile-05-folded-answer-still-bookmarked.png) | 折叠回答后书签仍保持 |
+| [桌面06](../evidence/v4.60.0-answer-bookmarks-desktop-06-rebookmarked-expanded.png) | [手机06](../evidence/v4.60.0-answer-bookmarks-mobile-06-rebookmarked-expanded.png) | 重新展开回答且书签状态不丢 |
+| [桌面07](../evidence/v4.60.0-answer-bookmarks-desktop-07-library-two-bookmarks.png) | [手机07](../evidence/v4.60.0-answer-bookmarks-mobile-07-library-two-bookmarks.png) | 收藏回答目录：两条新到旧、摘要分页 |
+| [桌面08](../evidence/v4.60.0-answer-bookmarks-desktop-08-saved-answer-detail.png) | [手机08](../evidence/v4.60.0-answer-bookmarks-mobile-08-saved-answer-detail.png) | 独立全文读者：原 Markdown 只读原文与来源 |
+| [桌面09](../evidence/v4.60.0-answer-bookmarks-desktop-09-cancel-bookmark-confirm.png) | [手机09](../evidence/v4.60.0-answer-bookmarks-mobile-09-cancel-bookmark-confirm.png) | 取消确认：说明只删书签不改历史 |
+| [桌面10](../evidence/v4.60.0-answer-bookmarks-desktop-10-library-after-saved-page-remove.png) | [手机10](../evidence/v4.60.0-answer-bookmarks-mobile-10-library-after-saved-page-remove.png) | 确认取消一条后目录仍保留另一条 |
+| [桌面11](../evidence/v4.60.0-answer-bookmarks-desktop-11-library-empty-after-remove.png) | [手机11](../evidence/v4.60.0-answer-bookmarks-mobile-11-library-empty-after-remove.png) | 取消全部后的空态和诚实通知 |
+
+
+## v4.59.0 一轮问答复制：把提问与纯文字回答一起带走（历史）
 
 **范围与验收。** 已加载规范文字提问的既有元信息操作行增加原生「复制问答」，只在该提问（或最近更早提问）有后续可读规范回答时显示。点击时 `renderQaShareText` 输出提问原文、必要的图片数量披露和回答的纯文字投影；纯图片提问有占位，原始答案的标题／强调／围栏不混入，代码保留缩进、表格以制表符分列；工具、思考、错误、未提交草稿、隐藏异常和图片原件不复制。复制范围只是当前加载窗口的一问一答，最新可读回答归属当前提问；不改历史或输入框，不发送、不调模型、不产生费用，归档也可只读复制。
 

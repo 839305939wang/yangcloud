@@ -6,6 +6,8 @@ import AgentEditorPage from './pages/AgentEditor';
 import TemplatesPage from './pages/Templates';
 import SessionsPage from './pages/Sessions';
 import SessionDetailPage from './pages/SessionDetail';
+import AnswerBookmarksPage from './pages/AnswerBookmarks';
+import SavedAnswerPage from './pages/SavedAnswer';
 import DeploymentsPage from './pages/Deployments';
 import EnvironmentsPage from './pages/Environments';
 import FilesPage from './pages/Files';
@@ -33,6 +35,8 @@ const APP_ROUTES: AppRoute[] = [
   { path: '/agents/:id', element: <AgentEditorPage /> },
   { path: '/sessions', element: <SessionsPage /> },
   { path: '/sessions/:id', element: <SessionDetailPage /> },
+  { path: '/bookmarks', element: <AnswerBookmarksPage /> },
+  { path: '/bookmarks/:id', element: <SavedAnswerPage /> },
   { path: '/deployments', element: <DeploymentsPage /> },
   { path: '/environments', element: <EnvironmentsPage /> },
   { path: '/files', element: <FilesPage /> },

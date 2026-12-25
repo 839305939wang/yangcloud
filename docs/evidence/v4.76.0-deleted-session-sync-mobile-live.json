@@ -1,0 +1,232 @@
+{
+  "schema": "yangcloud-live-acceptance/v476",
+  "version": "4.76.0",
+  "feature": "stop-live-sync-after-deleted-session",
+  "mode": "mobile",
+  "viewport": "390x844",
+  "browser": "Google Chrome 159.0.8154.110 (real headless CDP, own QA fixture)",
+  "startedAt": "2026-12-25T15:41:10.685Z",
+  "finishedAt": "2026-12-25T15:41:31.871Z",
+  "status": "final-pass",
+  "fixture": {
+    "scope": "own fresh empty QA session; no real user sessions",
+    "initialStatus": "idle",
+    "modelCallsThisRound": 0
+  },
+  "result": {
+    "passed": 15,
+    "total": 15,
+    "failures": []
+  },
+  "checks": [
+    {
+      "name": "own idle session opens with its composer and no error notice",
+      "ok": true
+    },
+    {
+      "name": "session title is visible on the active page",
+      "ok": true
+    },
+    {
+      "name": "active page loaded an events stream and the viewport has no horizontal overflow",
+      "ok": true
+    },
+    {
+      "name": "active session emitted no console, runtime, log or HTTP errors",
+      "ok": true
+    },
+    {
+      "name": "documented API deletes only the own idle QA session",
+      "ok": true
+    },
+    {
+      "name": "open tab replaces the session with the explicit stopped-live-updates alert",
+      "ok": true
+    },
+    {
+      "name": "the alert has a list escape link at touch size and fits the viewport",
+      "ok": true
+    },
+    {
+      "name": "only the expected session-404 HTTP responses were recorded, never a runtime exception",
+      "ok": true
+    },
+    {
+      "name": "no further browser requests during 8s after the terminal notice (more than the old 6s poll)",
+      "ok": true
+    },
+    {
+      "name": "the terminal message remains and nothing reconnects",
+      "ok": true
+    },
+    {
+      "name": "waiting for reconnection attempts adds no new browser error records",
+      "ok": true
+    },
+    {
+      "name": "the deleted session API confirms the exact not_found_error classified as terminal",
+      "ok": true
+    },
+    {
+      "name": "hard reload of the deleted URL produces the same alert and no live stream is opened",
+      "ok": true
+    },
+    {
+      "name": "reloaded terminal view makes no session requests for 7s (more than the old 6s poll)",
+      "ok": true
+    },
+    {
+      "name": "the alert escape link returns to the session list without an error notice",
+      "ok": true
+    }
+  ],
+  "behaviour": {
+    "deleteResponse": {
+      "status": 200,
+      "deleted": true
+    },
+    "alertWithinMs": 110,
+    "notice": {
+      "role": "alert",
+      "text": "这个会话已不存在或已被删除，已停止实时更新。",
+      "headings": [
+        "无法打开这个会话"
+      ],
+      "hasMain": false,
+      "hasComposer": false,
+      "rect": {
+        "x": 14,
+        "y": 147.265625,
+        "w": 362,
+        "h": 68
+      },
+      "returnLink": {
+        "text": "返回会话列表",
+        "href": "/sessions",
+        "h": 44
+      }
+    },
+    "pollingAfterTerminalNoticeMs": 8000,
+    "detectionRequests": [
+      "GET /api/v1/cloud/sessions/sess_c9c3bbcdde75e44774017669"
+    ],
+    "settlementRequests": [],
+    "afterHardReload": {
+      "noticeHeadings": [
+        "无法打开这个会话"
+      ],
+      "noticeRole": "alert",
+      "hasMain": false,
+      "hasComposer": false,
+      "noticeRect": {
+        "x": 14,
+        "y": 147.265625,
+        "w": 362,
+        "h": 68
+      },
+      "returnLink": {
+        "text": "返回会话列表",
+        "href": "/sessions",
+        "h": 44
+      },
+      "waitedMs": 7000,
+      "settlementRequests": [],
+      "eventsStreamOpened": false
+    },
+    "afterReturn": {
+      "path": "/sessions",
+      "hasAlert": false,
+      "overflow": false
+    },
+    "browserRequestCount": 18,
+    "allBrowserRequestsGet": true,
+    "deletedSessionProbe": {
+      "status": 404,
+      "type": "not_found_error"
+    }
+  },
+  "errorsObserved": {
+    "consoleOrRuntimeAnyPhase": false,
+    "afterTerminal": {
+      "console": [],
+      "runtime": [],
+      "log": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "http": [
+        "404 /api/v1/cloud/sessions/sess_c9c3bbcdde75e44774017669",
+        "404 /api/v1/cloud/sessions/sess_c9c3bbcdde75e44774017669",
+        "404 /api/v1/cloud/sessions/sess_c9c3bbcdde75e44774017669/events?limit=100&order=desc"
+      ]
+    }
+  },
+  "axe": {
+    "states": [
+      {
+        "state": "active-session",
+        "violations": 0,
+        "violationNodes": 0,
+        "passes": 39,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 2
+          }
+        ],
+        "incompleteNodes": 2
+      },
+      {
+        "state": "deleted-session-notice",
+        "violations": 0,
+        "violationNodes": 0,
+        "passes": 32,
+        "incomplete": [],
+        "incompleteNodes": 0
+      },
+      {
+        "state": "reloaded-deleted-session",
+        "violations": 0,
+        "violationNodes": 0,
+        "passes": 32,
+        "incomplete": [],
+        "incompleteNodes": 0
+      },
+      {
+        "state": "returned-session-list",
+        "violations": 0,
+        "violationNodes": 0,
+        "passes": 35,
+        "incomplete": [],
+        "incompleteNodes": 0
+      }
+    ],
+    "caveat": "axe violations=0 in every scanned state. color-contrast incomplete nodes were NOT evaluated as passes and do not establish WCAG conformance."
+  },
+  "screens": [
+    "v4.76.0-deleted-session-sync-mobile-01-active-session.png",
+    "v4.76.0-deleted-session-sync-mobile-02-deleted-session-notice.png",
+    "v4.76.0-deleted-session-sync-mobile-03-reloaded-gone.png",
+    "v4.76.0-deleted-session-sync-mobile-04-returned-session-list.png"
+  ],
+  "defectsFoundAndFixed": [
+    {
+      "id": "error-page-heading",
+      "foundBy": "real Chrome axe page-has-heading-one after deleting an open session and after reload; desktop initial attempt stopped at 11/14 before the final list check",
+      "fix": "PageHeader renders h1 无法打开这个会话; role=alert includes the message and a styled 返回会话列表 link sized 30px desktop / 44px mobile",
+      "verifiedBy": "both viewports 15/15; final axe violations=[] for active, notice, reloaded and returned list"
+    }
+  ],
+  "firstAttemptNotes": [
+    "notice innerText contains message + newline + link text; final harness now checks startsWith(message) instead of exact equality",
+    "a fresh own desktop fixture was created after the heading fix because the first own desktop session was already deleted as intended",
+    "a second harness-only syntax repair followed an over-broad text replacement; no product code changed for it"
+  ],
+  "limits": [
+    "terminal suppression only when session GET/SSE/poll returns status 404 with type not_found_error",
+    "transient network/500 failures keep the previous retry behavior",
+    "Chrome159 automated accessibility checks are not a screen-reader audit or WCAG certification",
+    "no new model call or provider acceptance this round; the UI heading/link fix changed neither backend nor schema"
+  ]
+}

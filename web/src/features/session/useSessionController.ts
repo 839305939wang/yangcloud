@@ -24,6 +24,7 @@ import { useAnswerJump } from './useAnswerJump';
 import type { AgentResponseMode } from '../agent-editor/responseMode';
 import { sessionPinCopy } from './sessionPin';
 import { restoreCanceledFollowup } from './queuedFollowup';
+import { sessionGoneMessage } from './sessionGone';
 
 export type PendingImage = { localId: string; name: string; previewUrl: string; status: 'uploading' | 'ready' | 'error'; fileId?: string; mimeType?: string; width?: number; height?: number; sizeBytes?: number; error?: string; file?: File };
 
@@ -172,7 +173,7 @@ export function useSessionController(id: string, starterPrompt: string) {
         setEvents((page.data || []).slice().reverse());
         setHasMore(!!page.has_more);
         stickRef.current = true;
-      } catch (e) { if (alive) setLoadError(errorMessage(e)); }
+      } catch (e) { if (alive) setLoadError(sessionGoneMessage(e) ?? errorMessage(e)); }
       finally { if (alive) setLoading(false); }
     })();
     return () => { alive = false; };
@@ -195,20 +196,31 @@ export function useSessionController(id: string, starterPrompt: string) {
   }, []);
 
   const refreshQuiet = async () => {
-    try { const s = await cloudApi<Session>('/sessions/' + id); setSession(s); } catch { /* the stream keeps working independently */ }
+    try { const s = await cloudApi<Session>('/sessions/' + id); setSession(s); } catch (e) {
+      const gone = sessionGoneMessage(e);
+      if (gone) setLoadError(gone);
+      /* other transient errors leave the stream to recover independently */
+    }
   };
 
   useEffect(() => {
     if (loading || loadError) return;
     let alive = true;
+    let gone = false;
     let es: EventSource | null = null;
     let retryTimer = 0;
     const url = '/api/v1/cloud/sessions/' + id + '/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking';
 
     const mergeRecent = async () => {
-      const page = await cloudApi<EventsPage>('/sessions/' + id + '/events?limit=100&order=desc');
-      if (!alive) return;
-      setEvents(prev => mergeEvents(prev, (page.data || []).slice().reverse()));
+      try {
+        const page = await cloudApi<EventsPage>('/sessions/' + id + '/events?limit=100&order=desc');
+        if (!alive) return;
+        setEvents(prev => mergeEvents(prev, (page.data || []).slice().reverse()));
+      } catch (e) {
+        const missing = sessionGoneMessage(e);
+        if (missing) { gone = true; setLoadError(missing); }
+        throw e;
+      }
     };
 
     const handleNamed = (type: string) => (me: MessageEvent) => {
@@ -292,14 +304,15 @@ export function useSessionController(id: string, starterPrompt: string) {
         source.close(); es = null; setConnection('reconnecting');
         window.clearTimeout(retryTimer);
         retryTimer = window.setTimeout(async () => {
-          if (!alive) return;
-          try { await mergeRecent(); } catch { /* the next connection attempt will retry again */ }
+          if (!alive || gone) return;
+          try { await mergeRecent(); } catch { /* non-terminal failures still get another connection attempt */ }
+          if (!alive || gone) return;
           connect();
         }, 1200);
       };
     };
 
-    void mergeRecent().catch(() => {}).finally(() => { if (alive) connect(); });
+    void mergeRecent().catch(() => {}).finally(() => { if (alive && !gone) connect(); });
     return () => { alive = false; window.clearTimeout(retryTimer); if (es) es.close(); setConnection('closed'); };
   }, [id, loading, loadError]);
 
@@ -315,7 +328,12 @@ export function useSessionController(id: string, starterPrompt: string) {
         ]);
         if (!alive) return;
         setSession(s); setEvents(prev => mergeEvents(prev, (page.data || []).slice().reverse()));
-      } catch { /* transient network errors are ignored while the stream reconnects */ }
+      } catch (e) {
+        if (!alive) return;
+        const gone = sessionGoneMessage(e);
+        if (gone) setLoadError(gone);
+        /* other transient network errors are ignored while the stream reconnects */
+      }
     };
     const timer = window.setInterval(tick, 6000);
     return () => { alive = false; window.clearInterval(timer); };

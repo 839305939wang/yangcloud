@@ -4239,3 +4239,11 @@ body.modal-open { overflow: hidden; }
   .chat-stage > .chat-jump-latest > span { display: none; }
   .chat-stage > .chat-jump-latest > .chat-jump-latest-count { display: inline-flex; align-items: center; justify-content: center; position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; border: 1px solid #fffefb; border-radius: 999px; background: #245c41; color: #fff; font-size: 10px; font-weight: 700; line-height: 1; }
 }
+
+/* v4.76.0 — accessible way back from a deleted or unreadable session page. */
+.session-load-error-link { display: inline-flex; align-items: center; min-height: 30px; padding: 0 10px; margin-left: 4px; border: 1px solid #c7a39a; border-radius: 8px; background: #fffdfb; color: #6a2d22; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.session-load-error-link:hover { background: #f6e3dc; }
+.session-load-error-link:focus-visible { outline: 2px solid #9d3c29; outline-offset: 2px; }
+@media (max-width: 600px) {
+  .session-load-error-link { min-height: 44px; padding: 0 12px; vertical-align: middle; }
+}

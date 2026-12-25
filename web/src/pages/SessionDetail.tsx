@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { AlertCircle } from 'lucide-react';
-import { LoadingBlock } from '../components';
+import { LoadingBlock, PageHeader } from '../components';
 import { useSessionController } from '../features/session/useSessionController';
 import type { DraftStatus } from '../features/session/useSessionDraft';
 import SessionHeader from '../features/session/SessionHeader';
@@ -45,7 +45,12 @@ function SessionDetailSession({ id, starterPrompt }: { id: string; starterPrompt
   useEffect(() => { if (starterPrompt) navigate(location.pathname, { replace: true, state: null }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (c.loading) return <div className="page"><LoadingBlock label="正在加载会话…" /></div>;
-  if (c.loadError || !c.session) return <div className="page"><div className="notice notice-error"><AlertCircle size={16} /> {c.loadError || '找不到这个会话。'} <Link to="/sessions">返回会话列表</Link></div></div>;
+  if (c.loadError || !c.session) return (
+    <div className="page">
+      <PageHeader eyebrow="CONVERSATION" title="无法打开这个会话" />
+      <div className="notice notice-error" role="alert"><AlertCircle size={16} /><span>{c.loadError || '找不到这个会话。'}</span><Link to="/sessions" className="session-load-error-link">返回会话列表</Link></div>
+    </div>
+  );
 
   const session = c.session;
   const busy = session.status === 'running' || session.status === 'rescheduling';

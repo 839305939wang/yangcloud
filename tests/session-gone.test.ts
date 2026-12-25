@@ -54,7 +54,9 @@ check('polling stops after a missing session and the dynamic alert offers the li
   assert.ok(src.includes('return () => { alive = false; window.clearInterval(timer); };'));
   const detail = readFileSync(new URL('../web/src/pages/SessionDetail.tsx', import.meta.url), 'utf8');
   assert.ok(detail.includes('<PageHeader eyebrow="CONVERSATION" title="无法打开这个会话" />'));
-  assert.ok(detail.includes('<div className="notice notice-error" role="alert"><AlertCircle size={16} /><span>{c.loadError || \'找不到这个会话。\'}</span><Link to="/sessions" className="session-load-error-link">返回会话列表</Link></div>'));
+  assert.ok(detail.includes('<div className="notice notice-error" role="alert"><AlertCircle size={16} /><span>{c.loadError || \'找不到这个会话。\'}</span><Link to={c.returnTo} className="session-load-error-link">返回会话列表</Link></div>'));
+  assert.ok(src.includes('const returnTo = useRef(sessionBrowseReturnTo((location.state as any)?.fromSessions)).current;'), 'the controller captures the validated directory context');
+  assert.ok(src.includes('    returnTo,\n    session, events, streams, streamEntries'), 'the missing-session escape gets its return target from the controller');
   assert.ok(/const gone = sessionGoneMessage\(e\);\n        if \(gone\) setLoadError\(gone\);/.test(poll));
 });
 

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { cloudApi, errorMessage } from '../../api';
 import { useApp } from '../../store';
 import type { ApiEvent, QueuedFollowup, Session } from '../../types';
@@ -25,6 +25,7 @@ import type { AgentResponseMode } from '../agent-editor/responseMode';
 import { sessionPinCopy } from './sessionPin';
 import { restoreCanceledFollowup } from './queuedFollowup';
 import { sessionGoneMessage } from './sessionGone';
+import { sessionBrowseReturnTo } from './sessionBrowse';
 
 export type PendingImage = { localId: string; name: string; previewUrl: string; status: 'uploading' | 'ready' | 'error'; fileId?: string; mimeType?: string; width?: number; height?: number; sizeBytes?: number; error?: string; file?: File };
 
@@ -38,6 +39,9 @@ function releasePreview(url: string) { if (url.startsWith('blob:')) URL.revokeOb
 
 export function useSessionController(id: string, starterPrompt: string) {
   const navigate = useNavigate();
+  const location = useLocation();
+  // Capture once: one-shot starter state may be cleared after mount, but a filtered-list return should survive it.
+  const returnTo = useRef(sessionBrowseReturnTo((location.state as any)?.fromSessions)).current;
   const { boot, refreshBoot, toast } = useApp();
   const [session, setSession] = useState<Session | null>(null);
   const [events, setEvents] = useState<ApiEvent[]>([]);
@@ -765,6 +769,7 @@ export function useSessionController(id: string, starterPrompt: string) {
   };
 
   return {
+    returnTo,
     session, events, streams, streamEntries, toolResults, todoPlan, recordedFiles, answerRecovery, continuationOffer, hasConversation, typing,
     loading, loadError, hasMore, loadingOlder, connection, modeSaving, modeError, changeResponseMode,
     answerJump,

@@ -48,7 +48,7 @@ function SessionDetailSession({ id, starterPrompt }: { id: string; starterPrompt
   if (c.loadError || !c.session) return (
     <div className="page">
       <PageHeader eyebrow="CONVERSATION" title="无法打开这个会话" />
-      <div className="notice notice-error" role="alert"><AlertCircle size={16} /><span>{c.loadError || '找不到这个会话。'}</span><Link to="/sessions" className="session-load-error-link">返回会话列表</Link></div>
+      <div className="notice notice-error" role="alert"><AlertCircle size={16} /><span>{c.loadError || '找不到这个会话。'}</span><Link to={c.returnTo} className="session-load-error-link">返回会话列表</Link></div>
     </div>
   );
 
@@ -68,7 +68,7 @@ function SessionDetailSession({ id, starterPrompt }: { id: string; starterPrompt
 
   return (
     <div className="page session-page">
-      <SessionHeader session={session} connection={c.connection} onCopyTranscript={c.copyTranscript} onOpenExport={c.openExport} onOpenRename={c.openRename} onOpenArchive={() => c.setArchiveOpen(true)} onRestore={() => void c.restoreSession()} restoring={c.restoring} terminalAvailable={terminal.terminalAvailable} terminalHint={terminal.terminalHint} onOpenTerminal={terminal.openTerminal} onOpenModel={() => c.setModelPickerOpen(true)} modelEditable={!busy && !c.sending && !cannotSend && !c.modelSaving} modelHint={modelBlockedReason} onTogglePin={() => void c.togglePin()} pinning={c.pinning} pinError={c.pinError} />
+      <SessionHeader session={session} connection={c.connection} onCopyTranscript={c.copyTranscript} onOpenExport={c.openExport} onOpenRename={c.openRename} onOpenArchive={() => c.setArchiveOpen(true)} onRestore={() => void c.restoreSession()} restoring={c.restoring} terminalAvailable={terminal.terminalAvailable} terminalHint={terminal.terminalHint} onOpenTerminal={terminal.openTerminal} onOpenModel={() => c.setModelPickerOpen(true)} modelEditable={!busy && !c.sending && !cannotSend && !c.modelSaving} modelHint={modelBlockedReason} onTogglePin={() => void c.togglePin()} pinning={c.pinning} pinError={c.pinError} backTo={c.returnTo} backLabel={c.returnTo === '/sessions' ? '全部会话' : '返回筛选结果'} />
       {/* Sticky completion notice sits above the grid so it cannot shrink the transcript or collide with its floating follow control. */}
       <CompletionReminderNotice visible={c.completionReminderFinished} stopReason={session.stop_reason} onView={c.viewCompletionResult} onDismiss={c.dismissCompletionReminder} />
       <div className="session-layout">

@@ -1,12 +1,22 @@
 # 开发时间线与版本演进
 
-> 2026-12-26 · v4.78.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-26 · v4.79.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
 **一晚从 0 到 v2.2.0 不等于所有都一次写对。** 下表/叙述记录真实提交次序、每版目标、发现的问题与取舍；被修正的旧数字留在对应历史档案，不重写旧截图。下面的提交可由 `git log --oneline --decorate --stat` 核对；工作树提交是权威，文档中快照数值不代替 git。
 
-## v4.78.0 收藏回答的搜索与页码保存在 URL，返回详情不丢上下文（当前）
+## v4.79.0 会话目录的筛选、页码与每页条数留在 URL，返回保留原结果集（当前）
+
+- **需求判断**：收藏回答目录已把搜索与分页保存在站内 URL（v4.78），会话目录仍只有本页状态；在长会话列表筛选后打开一条会话，返回或刷新就容易丢失页签、搜索、页码与每页条数。把既有目录状态写入地址栏并带到详情返回，解决同一类浏览连续性，不新增后端机制或存储模型。
+
+- **实现**：新 web/src/features/session/sessionBrowse.ts 负责 q、tab、page、page_size 白名单解析、默认省略与相对链接，不认识的参数原样保留；Sessions.tsx 从地址初始化并让既有分页写回，同路径外部导航先采用新URL，防抖稳定前不回写旧筛选。会话行带本次规范目录的 fromSessions 路由 state；useSessionController.ts 用 useLocation 并在首问清理前捕获校验后的 returnTo，SessionDetail 与 SessionHeader 消费 c.returnTo，初载失败和已删除会话错误页也回到原结果集。顶栏与列表「新建会话」都保留目录并追加 new=1，取消弹层恢复筛选。纯前端，无新后端、表、依赖、模型调用或费用。
+
+- **验证与修复**：真实探针先发现原始默认／非法目录 URL 未立即规范化，以及顶栏「新建会话」硬编码丢筛选，均修复并加入回归；架构检查拒绝 SessionDetail 直接以 useRef 取路由 state，后移入既有 controller 并两视口重跑。Chrome159 桌面1440×900鼠标与手机390×844触控各 **48/48**（共96/96），22条自建临时空QA会话（17条匹配，其中3条子查询；5条归档）；覆盖直接进入欠筛选第二页、硬刷新、详情返回、浏览器前后退、同路径侧栏链接、归档页签、每页20／10、第二页搜索重置、两处新建会话、非法URL规范化、删除后错误页回原筛选。每视口70 GET；另有脚本以所有者API删除自己1条空会话，软删除追加事件、其余哈希不变；无新模型调用。九态 violations=[]，桌面仅新建会话态0节点其余每态1节点，手机仅该态1节点 color-contrast incomplete，绝不当通过或 WCAG。
+
+- **门槛与边界**：tests/session-browse-url.test.ts 8项通过；全量 verify 退出0，**560项／239 TS/TSX模块／239节点／0环／0层违规／Session组合77模块／Vite1994**。地址只是当前浏览上下文而非权限、永久分享或跨设备保存；详情的站内返回仅来自本次点击的内存路由 state，直接新标签或硬刷新详情回常规 `/sessions`；页签切换用 replace 不造独立历史项。详见 [ADR-0103](../decisions/0103-session-directory-url-context.md)、[会话目录URL上下文架构](../architecture/session-directory-url-context.md) 与 [验收报告](../verification/acceptance-report.md)
+
+## v4.78.0 收藏回答的搜索与页码保存在 URL，返回详情不丢上下文（历史）
 
 - **需求判断**：收藏回答可搜索、分页，但状态只在本页内存；打开一条详情后返回会回到无筛选第一页，刷新或浏览器后退也不可靠。让现有 URL 承载有效搜索、页码和每页条数，就能用原生历史导航保留结果集，不增加后端存储或新的组织模型。
 - **实现**：新 web/src/features/session/bookmarkBrowse.ts 负责 q、page、page_size 白名单解析／规范化与相对链接，默认值省略；AnswerBookmarks.tsx 以地址为初值并同步既有 usePagedQuery。详情链接及返回、缺失和删除后的导航保留上下文。真实探针发现同路径点侧栏「收藏回答」没采用外部URL且旧筛选可能写回；现 location.search 变化时先采用新状态，防抖稳定前不反向写回，浏览器后退仍可恢复原筛选。

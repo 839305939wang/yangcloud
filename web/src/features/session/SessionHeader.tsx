@@ -7,7 +7,7 @@ import { sessionPinCopy } from './sessionPin';
 
 type Props = { session: Session; connection: string; onCopyTranscript: () => void; onOpenExport: () => void; onOpenRename: () => void; onOpenArchive: () => void; onRestore: () => void; restoring: boolean; terminalAvailable: boolean; terminalHint: string; onOpenTerminal: () => void; onOpenModel: () => void; modelEditable: boolean; modelHint: string; onTogglePin: () => void; pinning: boolean; pinError: string };
 
-export default function SessionHeader({ session, connection, onCopyTranscript, onOpenExport, onOpenRename, onOpenArchive, onRestore, restoring, terminalAvailable, terminalHint, onOpenTerminal, onOpenModel, modelEditable, modelHint, onTogglePin, pinning, pinError }: Props) {
+export default function SessionHeader({ session, connection, onCopyTranscript, onOpenExport, onOpenRename, onOpenArchive, onRestore, restoring, terminalAvailable, terminalHint, onOpenTerminal, onOpenModel, modelEditable, modelHint, onTogglePin, pinning, pinError, backTo = '/sessions', backLabel = '全部会话' }: Props & { backTo?: string; backLabel?: string }) {
   const status = session.status;
   const archived = !!session.archived_at;
   const pin = sessionPinCopy(session.pinned_at);
@@ -15,7 +15,7 @@ export default function SessionHeader({ session, connection, onCopyTranscript, o
   const liveLabel = connection === 'live' ? '实时连接' : connection === 'reconnecting' ? '正在重连…' : connection === 'connecting' ? '正在连接…' : '未连接';
   return (<>
       <div className="session-topline">
-        <Link className="back-link" to="/sessions"><ArrowLeft size={15} /> 全部会话</Link>
+        <Link className="back-link" to={backTo} title={backLabel === '全部会话' ? undefined : '返回刚才的会话筛选结果'}><ArrowLeft size={15} /> {backLabel}</Link>
         <div className="session-actions">
           <Button className="session-pin-button" variant={pin.pinned ? 'green' : 'outline'} size="sm" onClick={onTogglePin} loading={pinning} aria-pressed={pin.pinned} aria-label={pin.actionLabel} aria-busy={pinning || undefined} title={pin.title}><Pin size={14} fill={pin.pinned ? 'currentColor' : 'none'} aria-hidden="true" />{pin.buttonLabel}</Button>
           <Button variant="ghost" size="sm" onClick={onCopyTranscript}>复制对话</Button>

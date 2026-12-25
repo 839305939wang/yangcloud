@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertCircle, Archive, ArrowUpRight, MessageSquareText, Pin, Plus, RefreshCw, Search } from 'lucide-react';
 import { consoleApi } from '../api';
 import type { PageResponse, Session } from '../types';
@@ -7,6 +7,7 @@ import NewSessionModal from './NewSessionModal';
 import { AgentGlyph, Button, EmptyState, LoadingBlock, PageHeader, Pagination, StatusBadge, cx, useDebouncedValue, usePagedQuery } from '../components';
 import { credits, shortId, timeAgo, tokens } from '../util';
 import SessionSearchMatches from '../features/session/SessionSearchMatches';
+import { mergeSessionBrowseSearch, parseSessionBrowse, sessionBrowseHref, sessionBrowseSearch } from '../features/session/sessionBrowse';
 
 type Tab = 'all' | 'active' | 'idle' | 'archived';
 type SessionCounts = { all: number; active: number; idle: number; archived: number };
@@ -19,19 +20,50 @@ const EMPTY_COUNTS: SessionCounts = { all: 0, active: 0, idle: 0, archived: 0 };
 export default function SessionsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
+  const navigate = useNavigate();
+  const initialBrowse = useRef(parseSessionBrowse(location.search)).current;
   const modalOpen = searchParams.get('new') === '1';
   const presetAgent = searchParams.get('agent');
   const presetEnvironment = searchParams.get('environment');
   const presetMemory = searchParams.get('memory');
   const navState = (location.state || {}) as { starterPrompt?: string; starterTitle?: string; starterOriginTitle?: string };
-  const [tab, setTab] = useState<Tab>('all');
-  const [search, setSearch] = useState('');
+  const [tab, setTab] = useState<Tab>(initialBrowse.tab);
+  const [search, setSearch] = useState(initialBrowse.q);
   const query = useDebouncedValue(search.trim(), 240);
+  const searchSettling = search.trim() !== query;
   const paged = usePagedQuery<Session, SessionPage>((page, size, signal) => {
     const params = new URLSearchParams({ page: String(page), page_size: String(size), status: tab });
     if (query) params.set('q', query);
     return consoleApi<SessionPage>('/sessions?' + params.toString(), { signal });
-  }, [tab, query], 10);
+  }, [tab, query], initialBrowse.pageSize, initialBrowse.page);
+  const browse = { q: query, tab, page: paged.page, pageSize: paged.pageSize };
+  // URL is also an input: in-app links, back/forward or direct edits can change this same directory view.
+  const syncedBrowseRef = useRef(location.search);
+  const returnContextRef = useRef(sessionBrowseHref(initialBrowse));
+  returnContextRef.current = sessionBrowseHref(browse);
+  useEffect(() => {
+    if (location.pathname !== '/sessions') return;
+    const incoming = parseSessionBrowse(location.search);
+    const fromCanonical = sessionBrowseSearch(incoming);
+    if (fromCanonical !== syncedBrowseRef.current) {
+      // Adopt an external navigation (for example the sidebar link to /sessions) before local state writes back over it.
+      syncedBrowseRef.current = fromCanonical;
+      setSearch(incoming.q); setTab(incoming.tab);
+      const sizeChanged = incoming.pageSize !== paged.pageSize;
+      if (sizeChanged) paged.setPageSize(incoming.pageSize);
+      // setPageSize resets to page 1, so apply the requested page afterwards (including unchanged non-default sizes).
+      if (sizeChanged || incoming.page !== paged.page) paged.setPage(incoming.page);
+      const merged = mergeSessionBrowseSearch(location.search, incoming);
+      if (location.search !== merged) navigate('/sessions' + merged, { replace: true, state: location.state });
+      return;
+    }
+    if (searchSettling) return;
+    const next = sessionBrowseSearch(browse);
+    if (next !== fromCanonical) {
+      syncedBrowseRef.current = next;
+      navigate('/sessions' + mergeSessionBrowseSearch(location.search, browse), { replace: true, state: location.state });
+    }
+  }, [location.pathname, location.search, searchSettling, query, tab, paged.page, paged.pageSize, navigate]);
   const reloadRef = useRef(paged.reload); reloadRef.current = paged.reload;
   useEffect(() => {
     const onFocus = () => { if (document.visibilityState === 'visible') reloadRef.current(); };
@@ -60,7 +92,7 @@ export default function SessionsPage() {
         </div>
         <div className="search-box">
           <Search size={15} />
-          <input value={search} onChange={e => { setSearch(e.target.value); paged.setPage(1); }} placeholder="搜索标题、对话内容、ID 或模型…" aria-label="搜索会话" title="搜索标题、ID、智能体、模型，以及你和智能体消息中的文字。工具内部记录不在搜索范围内。" />
+          <input value={search} maxLength={120} onChange={e => { setSearch(e.target.value); paged.setPage(1); }} placeholder="搜索标题、对话内容、ID 或模型…" aria-label="搜索会话" title="搜索标题、ID、智能体、模型，以及你和智能体消息中的文字（最多 120 个字符）。搜索、筛选和页码会保存在地址里。工具内部记录不在搜索范围内。" />
         </div>
       </div>
 
@@ -81,7 +113,7 @@ export default function SessionsPage() {
             <span>会话</span><span className="col-status">状态</span><span>Credits</span><span>Tokens</span><span>最近更新</span><span />
           </div>
           {sessions.map(s => (
-            <Link to={'/sessions/' + s.id} className={cx('session-row-card card', s.archived_at && 'is-archived')} key={s.id}>
+            <Link to={'/sessions/' + encodeURIComponent(s.id)} state={{ fromSessions: returnContextRef.current }} className={cx('session-row-card card', s.archived_at && 'is-archived')} key={s.id}>
               <div className="session-row-identity">
                 <AgentGlyph icon={s._ui?.icon || s.agent?.icon} color={s._ui?.color || s.agent?.color} size="md" />
                 <div className="session-row-copy">

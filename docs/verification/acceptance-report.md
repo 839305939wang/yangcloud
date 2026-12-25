@@ -1,6 +1,21 @@
-# 验收报告：v4.78.0 收藏回答的筛选、页码和每页条数保存在 URL（v4.77.0 及更早为历史）
+# 验收报告：v4.79.0 会话目录的页签、搜索、页码与每页条数保存在 URL，返回保留来源上下文（v4.78.0 及更早为历史）
 
-> **当前事实：2026-12-26（Asia/Shanghai）· YangCloud v4.78.0** · [文档中心](../README.md) · [ADR-0102](../decisions/0102-saved-answer-url-context.md) · [URL上下文架构](../architecture/saved-answer-url-context.md) · [证据图库](./evidence-gallery.md)
+> **当前事实：2026-12-26（Asia/Shanghai）· YangCloud v4.79.0** · [文档中心](../README.md) · [ADR-0103](../decisions/0103-session-directory-url-context.md) · [会话目录 URL 上下文架构](../architecture/session-directory-url-context.md) · [证据图库](./evidence-gallery.md)
+
+**交付与边界**：`/sessions` 的搜索词 `q`、页签 `tab`、页码 `page` 与每页条数 `page_size` 由地址栏表达，默认值省略；页签仅全部／运行中／空闲／已归档，每页只接受 10／20／50，页码 1 至 999999，`q` 去除首尾空白并截到 120 个 UTF-16 单元。页面从当前 URL 初始化并按有效状态 `replace` 写回，同路径外部导航先采用新 URL 再让防抖写回；未知参数保留，非法值回退安全默认。打开会话再返回、浏览器前进后退、初载失败与已删除会话错误页都带当前筛选上下文；顶栏与列表的「新建会话」都保留目录并追加 `new=1`，取消后恢复。纯前端，无新后端路由、表、依赖、模型调用或费用，规范数据与权限规则不变；地址是当前浏览上下文，不是权限、永久分享链接、跨设备保存或服务端搜索。
+
+**本轮发现并修复**：初版 `syncedBrowseRef` 的初始值是规范化字符串，原始含默认值或非法字段的 URL 未立即规范化；改为以原始 `location.search` 驱动采用分支，真实进入含 `tab=bogus&page=99999&page_size=33` 的地址后，最终规范为只保留 `utm=ignore&q=…&page=2` 的有效第二页。列表标题区「新建会话」保留上下文，但顶栏全局「新建会话」仍硬编码 `/sessions?new=1`，会丢筛选；新增 `sessionBrowseNewHref` 合入 `new=1`，实测两个入口打开设置弹层并取消后 URL、输入、页签与结果都恢复。架构门槛还拒绝了页面直接以 `useRef` 读取路由 state 的写法，已将 `returnTo` 捕获移入既有 `useSessionController` 并由 `c.returnTo` 消费，随后两视口完整重跑。
+
+**浏览器验收**：真实加固生产、Chrome159，每视口自建22条临时空 QA 会话（17条匹配当前筛选，其中3条匹配子查询，另5条归档），本轮无模型调用或费用。桌面1440×900真实鼠标与手机390×844真实触控各 **48/48**，共 **96/96**。覆盖按 URL 进入空闲筛选第二页并硬刷新、详情「返回筛选结果」、浏览器后退与前进、手机同路径侧栏链接清筛选再后退恢复、已归档页签、每页20再回10、第二页再次搜索重置页码、两处新建会话保留上下文及取消恢复、非法URL规范化、自己指定空会话删除后的错误页返回原筛选第二页。每视口70个浏览器请求全为 GET；唯一的写入是验收脚本通过所有者 API 删除自己创建的一条空会话（200），软删除保留 sessions 行并追加 `session.deleted`：桌面原始会话234→234、可见会话100→99、事件3738→3739，手机原始256→256、可见100→99、事件3770→3771；轮次246、用量账本573及聊天、收藏哈希前后一致。console/runtime无错，仅有访问自己已删会话的预期404。18张截图逐态人工复核，无最终视觉缺陷。
+
+**自动门槛**：新增 `tests/session-browse-url.test.ts`（`pnpm test:session-browse`）**8项通过**：URL 字段白名单、边界默认与 Unicode；规范化相对链接与参数合并保留 `new/agent/environment/memory/utm`；站内返回白名单；从 URL 初始化并写回；同路径外部导航先采用、防抖不写回旧值；详情返回捕获与错误链接；顶栏新建会话保留上下文。`tests/session-gone.test.ts` 更新为 `c.returnTo` 后5项通过。全量 `pnpm verify` 退出0（`.research/qa/v479-final-verify.log`）：严格 TypeScript、**560项自动检查／239 TS/TSX模块／239节点／0本地环／0层违规／Session组合77模块／Vite1994**；产物 `index-DEDQeKx9.js` 1,172.96kB（gzip350.17）、`index-Cp20gksW.css` 353.09kB（gzip67.09），懒加载 `TerminalPanel-Bt49OXqd.js` 344.46kB（gzip88.82）与 CSS 5.24kB，仅既有大 chunk 警告；临时 axe 副本已移除。归档 **18张真实 PNG＋2份脱敏 JSON**，docs/evidence 原始974件＝775 PNG／52 JPEG／147 JSON（连同说明共975个文件）。
+
+**可访问性与未覆盖边界**：最终 axe 两视口各九态均 `violations=[]`。桌面除「新建会话保留上下文」0 节点外其余八态各1个 `color-contrast` incomplete 节点；手机仅该态1节点、其余八态0。工具未判定的 incomplete **绝不当通过或 WCAG 合规**。真实 Chrome159 的桌面鼠标与手机触控模拟不是实体手机或读屏器矩阵，未验证其它浏览器、跨设备同步或匿名分享。详情返回上下文只来自本次站内点击的内存路由 state，并由控制器在 starter 清理前捕获；直接在新标签打开或硬刷新详情仍回常规 `/sessions`，不从会话 URL 猜目录。切换页签与搜索 `replace` 不留独立历史项；未知目录参数保留，搜索词至多120字符，页码上限999999，每页仅10／20／50。单机共享内核、软预算至多可超一格、答复语义未核验等边界仍见[路线与边界](../history/roadmap-and-limits.md)。
+
+## 历史验收：v4.78.0 收藏回答的筛选、页码和每页条数保存在 URL（原交付记录）
+
+
+> **当时事实：2026-12-26（Asia/Shanghai）· YangCloud v4.78.0** · [文档中心](../README.md) · [ADR-0102](../decisions/0102-saved-answer-url-context.md) · [URL上下文架构](../architecture/saved-answer-url-context.md) · [证据图库](./evidence-gallery.md)
 
 **交付与边界**：/bookmarks 的搜索词、页码及每页10／20／50条现在由地址栏 q、page、page_size 表达，默认值不写入规范化链接；页面从当前 URL 初始化并向地址栏同步，刷新或重开可恢复同一结果。每张收藏的详情链接保留来源筛选，浏览器后退、详情返回、缺失收藏页及删除后的返回继续带着原上下文。解析只接受有界值（搜索词去除首尾空白并截到120字符，页码1至999999，条数只认10、20、50），未知字段省略、非法值回落安全默认。无新后端路由、表、依赖、环境变量、模型调用或费用；结果总数与空态仍来自既有服务端分页，不改回答、收藏、备注或规范历史。地址是当前本地浏览上下文而非永久分享链接，访问仍需登录与同工作区权限。
 

@@ -1,13 +1,33 @@
 # 证据图库
 
-> 2026-12-26 · v4.78.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-26 · v4.79.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.78 → v4.77 → v4.76 → v4.75 → v4.74 → v4.73 → v4.72 → v4.71 → v4.70 → v4.69 → v4.68 → v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **928 件原始证据 = 733 PNG + 52 JPEG + 143 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.79 → v4.78 → v4.77 → v4.76 → v4.75 → v4.74 → v4.73 → v4.72 → v4.71 → v4.70 → v4.69 → v4.68 → v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **928 件原始证据 = 733 PNG + 52 JPEG + 143 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
 
-## v4.78.0 收藏回答的搜索词、页码与每页条数保存在 URL（当前）
+## v4.79.0 会话目录的筛选、页签、页码与每页条数保存在 URL（当前）
+
+**范围与结果**：加固生产、真实 Chrome159，每视口自建22条临时空 QA 会话（17条匹配当前筛选，其中3条匹配子查询；另5条归档），本轮无新模型调用或费用。`/sessions` 的 q、tab、page、page_size 从当前 URL 恢复，默认值省略；刷新、浏览器前进后退、同路径侧栏链接与详情返回采用同一规范状态。打开详情后的「返回筛选结果」、初载失败与已删除错误页都回来源目录；顶栏与列表的两处「新建会话」都保留目录并追加 `new=1`。桌面1440×900真实鼠标与手机390×844真实触控各 **48/48**（共 **96/96**）。
+
+**发现并修复**：初始地址含默认或非法字段时未立即规范化，改为以原始 location.search 驱动采用分支；顶栏全局「新建会话」原硬编码 `/sessions?new=1` 会丢筛选，现使用 `sessionBrowseNewHref` 保留上下文。详见 [ADR-0103](../decisions/0103-session-directory-url-context.md) 与 [架构](../architecture/session-directory-url-context.md)。
+
+| 真实操作状态 | 桌面1440×900 | 手机390×844 |
+|---|---|---|
+| 按 URL 进入空闲筛选第二页 | ![桌面01-filtered-idle-page2](../evidence/v4.79.0-sessions-url-context-desktop-01-filtered-idle-page2.png) | ![手机01-filtered-idle-page2](../evidence/v4.79.0-sessions-url-context-mobile-01-filtered-idle-page2.png) |
+| 打开详情，返回链接保留筛选上下文 | ![桌面02-detail-context-back](../evidence/v4.79.0-sessions-url-context-desktop-02-detail-context-back.png) | ![手机02-detail-context-back](../evidence/v4.79.0-sessions-url-context-mobile-02-detail-context-back.png) |
+| 已归档页签的筛选结果 | ![桌面03-archived-tab-filtered](../evidence/v4.79.0-sessions-url-context-desktop-03-archived-tab-filtered.png) | ![手机03-archived-tab-filtered](../evidence/v4.79.0-sessions-url-context-mobile-03-archived-tab-filtered.png) |
+| 每页20条保存在 URL | ![桌面04-page-size-20-url](../evidence/v4.79.0-sessions-url-context-desktop-04-page-size-20-url.png) | ![手机04-page-size-20-url](../evidence/v4.79.0-sessions-url-context-mobile-04-page-size-20-url.png) |
+| 第二页再次搜索重置到第一页 | ![桌面05-search-from-page2-reset](../evidence/v4.79.0-sessions-url-context-desktop-05-search-from-page2-reset.png) | ![手机05-search-from-page2-reset](../evidence/v4.79.0-sessions-url-context-mobile-05-search-from-page2-reset.png) |
+| 顶栏新建会话保留当前目录，取消后恢复 | ![桌面06-topbar-new-session-keeps-context](../evidence/v4.79.0-sessions-url-context-desktop-06-topbar-new-session-keeps-context.png) | ![手机06-topbar-new-session-keeps-context](../evidence/v4.79.0-sessions-url-context-mobile-06-topbar-new-session-keeps-context.png) |
+| 无效 URL 规范化 | ![桌面07-invalid-url-normalized](../evidence/v4.79.0-sessions-url-context-desktop-07-invalid-url-normalized.png) | ![手机07-invalid-url-normalized](../evidence/v4.79.0-sessions-url-context-mobile-07-invalid-url-normalized.png) |
+| 会话被删除后，错误页仍可回原筛选 | ![桌面08-deleted-session-context-error](../evidence/v4.79.0-sessions-url-context-desktop-08-deleted-session-context-error.png) | ![手机08-deleted-session-context-error](../evidence/v4.79.0-sessions-url-context-mobile-08-deleted-session-context-error.png) |
+| 返回第二页，结果少一行且上下文不变 | ![桌面09-returned-to-filter-after-delete](../evidence/v4.79.0-sessions-url-context-desktop-09-returned-to-filter-after-delete.png) | ![手机09-returned-to-filter-after-delete](../evidence/v4.79.0-sessions-url-context-mobile-09-returned-to-filter-after-delete.png) |
+
+每视口浏览器流量为70个GET；另通过所有者 API 删除自己指定的一条空 QA 会话（软删除保留会话行并只追加 session.deleted，可见会话100→99、事件+1，轮次／用量／聊天／收藏哈希不变）。九态 axe 两视口 `violations=[]`；桌面仅「新建会话保留上下文」0节点、其余每态1节点，手机仅该态1节点、其余0，`color-contrast` incomplete **绝不当通过或 WCAG**。归档 `v4.79.0-sessions-url-context-{desktop,mobile}-live.json` 与以上18张PNG。
+
+## v4.78.0 收藏回答的搜索词、页码与每页条数保存在 URL（历史）
 
 **范围与结果**：加固生产、真实 Chrome159、自有15条临时验收收藏（来自既有自建 QA 回答），本轮无新模型调用或费用。收藏目录把搜索词／页码／每页10、20或50条同步到地址栏 q、page、page_size，默认值省略；进入详情时链接保留原筛选，浏览器后退、详情返回、缺失收藏和删除后返回沿用上下文。页码越界、每页条数不在允许集合或未知参数会被规范化或省略。桌面1440×900真实鼠标与手机390×844真实触控各 **56/56**（共 **112/112**）。
 

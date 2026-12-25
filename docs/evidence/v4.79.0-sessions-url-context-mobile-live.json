@@ -1,0 +1,430 @@
+{
+  "schema": "yangcloud-live-acceptance/v479",
+  "version": "4.79.0",
+  "feature": "sessions-directory-url-context",
+  "mode": "mobile",
+  "viewport": "390x844",
+  "browser": "Google Chrome 159.0.8154.110 (real headless CDP, own QA fixture)",
+  "startedAt": "2026-12-25T18:47:22.882Z",
+  "finishedAt": "2026-12-25T18:47:45.152Z",
+  "status": "final-pass",
+  "fixture": {
+    "scope": "Own isolated empty QA sessions only, synthetic QZ479ATLAS titles: 22 created (17 idle including 3 subquery matches, 5 archived). No model calls in browser QA. One designated idle session was soft-deleted through the owner API to exercise the contextual missing-session path. Cleanup removes the remaining live QA fixtures.",
+    "created": 22,
+    "token": "QZ479ATLAS",
+    "subQuery": "青岚校对",
+    "allPage2Ids": [
+      "sess_f45290af020f4183cb2d9875",
+      "sess_dfc00d2c1c21f25a2c59f3a9",
+      "sess_70f17034cd518d57444ad7c3",
+      "sess_c1bca1e994a9cfea9e0398fd",
+      "sess_36d26135c333d1e534710c86",
+      "sess_de0a56660363393454631ef4",
+      "sess_2968d6ee65794a254daf1ea3"
+    ],
+    "subIds": [
+      "sess_36d26135c333d1e534710c86",
+      "sess_de0a56660363393454631ef4",
+      "sess_2968d6ee65794a254daf1ea3"
+    ],
+    "archivedIds": [
+      "sess_f45cd537458a3c688e49063e",
+      "sess_476dfeda17dcf71ebe9510be",
+      "sess_edcf41d99f60ba2f20ff4b95",
+      "sess_bfda9ece8ba29b1b3fca4bd9",
+      "sess_e212a2736d1ba67078fa29a7"
+    ]
+  },
+  "result": {
+    "passed": 48,
+    "total": 48,
+    "failures": []
+  },
+  "checks": [
+    {
+      "name": "a filtered idle page-2 URL hydrates the seven expected sessions",
+      "ok": true
+    },
+    {
+      "name": "the search input, its 120-character bound and the idle tab hydrate from URL",
+      "ok": true
+    },
+    {
+      "name": "summary reports page 2 of 2 and 17 literal matches",
+      "ok": true
+    },
+    {
+      "name": "the search title explains that search, filter and page live in the address",
+      "ok": true
+    },
+    {
+      "name": "filtered directory has no horizontal page overflow",
+      "ok": true
+    },
+    {
+      "name": "axe filtered-idle-page2 reports no automated violations",
+      "ok": true
+    },
+    {
+      "name": "hard reload keeps the same URL, search, idle tab and page-2 rows",
+      "ok": true
+    },
+    {
+      "name": "opening the first filtered row shows that session with a contextual back link",
+      "ok": true
+    },
+    {
+      "name": "session detail title matches the clicked filtered row",
+      "ok": true
+    },
+    {
+      "name": "axe detail-context-back reports no automated violations",
+      "ok": true
+    },
+    {
+      "name": "the back link restores the filtered input, idle tab, page 2 and exact rows",
+      "ok": true
+    },
+    {
+      "name": "browser Back returns to the detail with the stored filtered return context",
+      "ok": true
+    },
+    {
+      "name": "browser Back again restores the filtered directory URL and seven rows",
+      "ok": true
+    },
+    {
+      "name": "browser Forward restores the detail and its custom back target",
+      "ok": true
+    },
+    {
+      "name": "the same-path sidebar link adopts an empty URL and resets search, tab and page",
+      "ok": true
+    },
+    {
+      "name": "browser Back restores the filtered URL, input and rows after the sidebar reset",
+      "ok": true
+    },
+    {
+      "name": "selecting the archived tab writes q + tab, resets to page 1 and shows the five archived matches",
+      "ok": true
+    },
+    {
+      "name": "axe archived-tab-filtered reports no automated violations",
+      "ok": true
+    },
+    {
+      "name": "reloading the archived filtered page restores its tab and five rows from URL",
+      "ok": true
+    },
+    {
+      "name": "choosing 20 per page from filtered page 2 resets to page 1 and keeps q + idle in URL",
+      "ok": true
+    },
+    {
+      "name": "axe page-size-20-url reports no automated violations",
+      "ok": true
+    },
+    {
+      "name": "choosing 10 per page omits the default page_size and resets to page 1 with q + idle intact",
+      "ok": true
+    },
+    {
+      "name": "the next-page control writes page=2 and renders the expected last seven sessions",
+      "ok": true
+    },
+    {
+      "name": "typing a new query from page 2 resets URL page to 1 and preserves the idle tab",
+      "ok": true
+    },
+    {
+      "name": "the 3-result query summary reports page 1 of 1 and 3 matches",
+      "ok": true
+    },
+    {
+      "name": "axe search-from-page2-reset reports no automated violations",
+      "ok": true
+    },
+    {
+      "name": "the shell New session action keeps q, idle tab and page 2 while its modal opens",
+      "ok": true
+    },
+    {
+      "name": "axe topbar-new-session-keeps-context reports no automated violations",
+      "ok": true
+    },
+    {
+      "name": "cancelling the shell-entry modal leaves the filtered directory and URL untouched",
+      "ok": true
+    },
+    {
+      "name": "the page-header New session button also keeps the filtered directory while opening the modal",
+      "ok": true
+    },
+    {
+      "name": "cancelling the page-header modal preserves the same filtered directory",
+      "ok": true
+    },
+    {
+      "name": "invalid tab, page and page-size values converge to canonical page 2 while retaining the unknown parameter",
+      "ok": true
+    },
+    {
+      "name": "normalized URL summary shows 17 matches on page 2 of 2",
+      "ok": true
+    },
+    {
+      "name": "axe invalid-url-normalized reports no automated violations",
+      "ok": true
+    },
+    {
+      "name": "the designated deletion target is the last visible filtered page-2 row",
+      "ok": true
+    },
+    {
+      "name": "deleting the designated own QA session succeeds before following its already-rendered row",
+      "ok": true
+    },
+    {
+      "name": "following the deleted row renders the readable error page rather than a composer",
+      "ok": true
+    },
+    {
+      "name": "the missing-session error link keeps the originating filtered directory URL",
+      "ok": true
+    },
+    {
+      "name": "axe deleted-session-context-error reports no automated violations",
+      "ok": true
+    },
+    {
+      "name": "its return link lands on the same filtered URL now showing six rows and 16 literal matches",
+      "ok": true
+    },
+    {
+      "name": "axe returned-to-filter-after-delete reports no automated violations",
+      "ok": true
+    },
+    {
+      "name": "only the designated own QA session was soft-deleted: visible sessions drop by one, turns/usage/chat/bookmarks remain identical, and one session.deleted event is appended",
+      "ok": true
+    },
+    {
+      "name": "browser traffic contains only GET requests; the sole write is the separately issued owner QA DELETE",
+      "ok": true
+    },
+    {
+      "name": "no message-send or model call was requested while browsing, opening details, filtering, or testing modals",
+      "ok": true
+    },
+    {
+      "name": "the only HTTP errors are 404 responses for GETs of the own deleted QA session",
+      "ok": true
+    },
+    {
+      "name": "no browser console or runtime exception occurred",
+      "ok": true
+    },
+    {
+      "name": "network log contains only expected 404 entries for the removed QA session",
+      "ok": true
+    },
+    {
+      "name": "the final filtered page after deletion has no horizontal overflow",
+      "ok": true
+    }
+  ],
+  "behaviour": {
+    "urls": {
+      "filteredUrl": "?q=QZ479ATLAS&tab=idle&page=2",
+      "idleUrl": "?q=QZ479ATLAS&tab=idle",
+      "archivedUrl": "?q=QZ479ATLAS&tab=archived",
+      "size20Url": "?q=QZ479ATLAS&tab=idle&page_size=20",
+      "subUrl": "?q=%E9%9D%92%E5%B2%9A%E6%A0%A1%E5%AF%B9&tab=idle",
+      "deleteId": "sess_2968d6ee65794a254daf1ea3"
+    },
+    "states": [
+      "filtered idle page2 hydrates 7 rows",
+      "hard reload restores same URL",
+      "detail shows contextual 返回筛选结果 back link and restores exact filter",
+      "browser Back returns to detail with stored context; Back again and Forward follow",
+      "same-path sidebar link clears directory URL; browser Back restores filter",
+      "archived tab writes q+tab at page1 and reload restores",
+      "select 20/page adds page_size=20 and resets page1",
+      "select10/page omits default page_size and resets page1",
+      "next page writes page=2 with expected seven rows",
+      "typing new query from page2 resets page1, shows 3 matches",
+      "Topbar新建会话 and page-header新建会话 both keep context while modal opens; cancel restores",
+      "invalid tab/page/page_size canonicalize to last page2 while unknown utm retained",
+      "designated own session deleted via API; following stale row shows contextual error page and return link restores filtered page2 with 6 rows/16 matches"
+    ],
+    "beforeDb": {
+      "counts": {
+        "sessions": 256,
+        "visible_sessions": 100,
+        "events": 3770,
+        "turns": 246,
+        "usage_ledger": 573,
+        "answer_bookmarks": 0
+      },
+      "hashes": {
+        "events": "87bf406b1971016bdeeb",
+        "turns": "4bfb1974590edb2ac4e9",
+        "usage": "6d20d32475ddd7a312ae",
+        "chat_messages": "d57564f36b5dee870846",
+        "bookmarks": "4f53cda18c2baa0c0354"
+      }
+    },
+    "afterDb": {
+      "counts": {
+        "sessions": 256,
+        "visible_sessions": 99,
+        "events": 3771,
+        "turns": 246,
+        "usage_ledger": 573,
+        "answer_bookmarks": 0
+      },
+      "hashes": {
+        "events": "2358b415411a1673acac",
+        "turns": "4bfb1974590edb2ac4e9",
+        "usage": "6d20d32475ddd7a312ae",
+        "chat_messages": "d57564f36b5dee870846",
+        "bookmarks": "4f53cda18c2baa0c0354"
+      }
+    },
+    "softDelete": {
+      "deletedAt": "2026-12-25T18:47:42.534Z",
+      "status": "terminated",
+      "appendedEvent": "session.deleted"
+    },
+    "deletedOwnSession": {
+      "id": "sess_2968d6ee65794a254daf1ea3",
+      "status": 200,
+      "method": "DELETE"
+    },
+    "browserRequests": 70,
+    "browserNonGetRequests": [],
+    "browserTrafficReadOnly": true,
+    "expected404": [
+      "404 /api/v1/cloud/sessions/sess_2968d6ee65794a254daf1ea3",
+      "404 /api/v1/cloud/sessions/sess_2968d6ee65794a254daf1ea3/events?limit=100&order=desc"
+    ],
+    "errors": {
+      "console": [],
+      "runtime": [],
+      "browserLog": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    }
+  },
+  "axe": {
+    "states": [
+      {
+        "state": "filtered-idle-page2",
+        "violations": 0,
+        "violationNodes": 0,
+        "passes": 35,
+        "incompleteNodes": 0
+      },
+      {
+        "state": "detail-context-back",
+        "violations": 0,
+        "violationNodes": 0,
+        "passes": 39,
+        "incompleteNodes": 2
+      },
+      {
+        "state": "archived-tab-filtered",
+        "violations": 0,
+        "violationNodes": 0,
+        "passes": 35,
+        "incompleteNodes": 0
+      },
+      {
+        "state": "page-size-20-url",
+        "violations": 0,
+        "violationNodes": 0,
+        "passes": 35,
+        "incompleteNodes": 0
+      },
+      {
+        "state": "search-from-page2-reset",
+        "violations": 0,
+        "violationNodes": 0,
+        "passes": 35,
+        "incompleteNodes": 0
+      },
+      {
+        "state": "topbar-new-session-keeps-context",
+        "violations": 0,
+        "violationNodes": 0,
+        "passes": 32,
+        "incompleteNodes": 1
+      },
+      {
+        "state": "invalid-url-normalized",
+        "violations": 0,
+        "violationNodes": 0,
+        "passes": 35,
+        "incompleteNodes": 0
+      },
+      {
+        "state": "deleted-session-context-error",
+        "violations": 0,
+        "violationNodes": 0,
+        "passes": 32,
+        "incompleteNodes": 0
+      },
+      {
+        "state": "returned-to-filter-after-delete",
+        "violations": 0,
+        "violationNodes": 0,
+        "passes": 35,
+        "incompleteNodes": 0
+      }
+    ],
+    "caveat": "Automated axe violations were zero in all nine states per viewport. color-contrast incomplete nodes were NOT evaluated as passed and do not establish WCAG conformance."
+  },
+  "screens": [
+    "v4.79.0-sessions-url-context-mobile-01-filtered-idle-page2.png",
+    "v4.79.0-sessions-url-context-mobile-02-detail-context-back.png",
+    "v4.79.0-sessions-url-context-mobile-03-archived-tab-filtered.png",
+    "v4.79.0-sessions-url-context-mobile-04-page-size-20-url.png",
+    "v4.79.0-sessions-url-context-mobile-05-search-from-page2-reset.png",
+    "v4.79.0-sessions-url-context-mobile-06-topbar-new-session-keeps-context.png",
+    "v4.79.0-sessions-url-context-mobile-07-invalid-url-normalized.png",
+    "v4.79.0-sessions-url-context-mobile-08-deleted-session-context-error.png",
+    "v4.79.0-sessions-url-context-mobile-09-returned-to-filter-after-delete.png"
+  ],
+  "visualReview": "All nine final screenshots for both viewports were reviewed through rendered contact sheets, with mobile page-size20/search reset/modal/context error and contextual detail plus desktop modal/post-delete at full resolution. Warm-white/green layout coherent, no unintended overflow or obstruction found in final states.",
+  "defectsFoundAndFixed": [
+    {
+      "id": "raw-directory-url-not-canonicalized",
+      "foundBy": "Source review: the initial session-browse sync ref stored the canonical form rather than the raw location.search, so a raw invalid/default URL was not adopted for canonicalization.",
+      "fix": "Initialize syncedBrowseRef from location.search so external URL adoption canonicalizes unsupported tab, page size and out-of-range page, then writes the canonical URL with replace. Verified by final invalid-URL state and regression assertions.",
+      "verifiedBy": "Final real Chrome desktop and mobile runs: 48/48 each."
+    },
+    {
+      "id": "topbar-new-session-dropped-directory-context",
+      "foundBy": "Live raw Chrome probe while filtered to q=QZ479ATLAS, tab=idle,page=2: clicking the global Topbar 新建会话 navigated to /sessions?new=1 and lost the filter; the page header button preserved it.",
+      "fix": "Added sessionBrowseNewHref(pathname, search): preserves the canonical Sessions context and unrelated params and sets new=1. Topbar uses this context-aware link; page-header button still opens the same modal in place. Test expanded to cover both entry paths and shell fallback.",
+      "verifiedBy": "Post-fix probe then final real Chrome runs: both Topbar and page-header entry paths keep context through modal open/cancel, desktop and mobile 48/48."
+    }
+  ],
+  "harnessCorrections": [
+    "Harness-only: backHref is pathname + search (/sessions?q=...), so comparisons now include that prefix.",
+    "Harness-only: tab/search URL sync uses replace-state; an unfounded Back-after-tab assertion was removed after it navigated to the prior document. Reload persistence remains asserted.",
+    "Harness-only: DELETE is a workspace-scoped soft delete. The shared DB assertion now requires visible_sessions to drop by one, one session.deleted event appended, and turns/usage/chat/bookmarks hashes unchanged.",
+    "Harness-only: the intentional DELETE was sent by the owner API helper rather than page JavaScript, so browser request log has zero non-GET requests; the owner DELETE status is recorded separately.",
+    "Harness-only: fixture seeding refuses duplicate live titles; cleanup removes remaining own QA rows through unarchive/soft-delete endpoints before reseeding final viewport runs."
+  ],
+  "limits": [
+    "URL state q, tab, page and page_size documents the current Sessions directory view; it is navigation state, not a sharing/permission grant or a server-side saved view. Authentication, workspace isolation, API validation and totals remain unchanged.",
+    "Canonical defaults are omitted. Unsupported tab or page-size values fall back, out-of-range pages clamp to the last API page, and q is trimmed to 120 characters. Only parameters this feature owns are replaced; unrelated parameters such as utm are retained.",
+    "The contextual detail return link uses in-memory React Router history state captured when the row is opened. It is not encoded in the detail URL, so a direct new-tab link or a reload of the detail falls back to the normal directory link.",
+    "Tab and typed-search changes replace the current history entry through URL synchronization. Existing browser Back/Forward and the explicit contextual return were exercised; no \"Back after tab change\" behavior is promised.",
+    "The harness verified one designated temporary own QA session deletion (soft delete plus one appended session.deleted event), then returned to the filtered directory. All browser traffic was GET-only; the intentional owner DELETE was issued separately via the test API helper. No message send, model call, billing change or schema/dependency change in this round.",
+    "Real Chrome 159 runs and axe checks do not replace assistive-technology testing or prove WCAG conformance."
+  ]
+}

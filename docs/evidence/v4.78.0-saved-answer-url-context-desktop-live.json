@@ -1,0 +1,444 @@
+{
+  "schema": "yangcloud-live-acceptance/v478",
+  "version": "4.78.0",
+  "feature": "bookmark-directory-url-context",
+  "mode": "desktop",
+  "viewport": "1440x900",
+  "browser": "Google Chrome 159.0.8154.110 (real headless CDP, own QA fixture)",
+  "startedAt": "2026-12-25T17:22:29.324Z",
+  "finishedAt": "2026-12-25T17:22:50.609Z",
+  "status": "final-pass",
+  "fixture": {
+    "scope": "Own synthetic saved-answer fixtures only: 15 seeded own QA bookmarks (12 temporary, 3 maintained notes); 14 remain after the designated temporary-bookmark deletion exercised by the test. No private session content and no model calls.",
+    "totalBefore": 15,
+    "totalAfter": 14,
+    "queryAll": "杨云归档477",
+    "queryOne": "短文本",
+    "queryDelete": "v478待取消"
+  },
+  "result": {
+    "passed": 56,
+    "total": 56,
+    "failures": []
+  },
+  "checks": [
+    {
+      "name": "filtered deep URL loads three matching saved answers",
+      "ok": true
+    },
+    {
+      "name": "search input hydrates from q",
+      "ok": true
+    },
+    {
+      "name": "filtered URL canonical search and page size are retained",
+      "ok": true
+    },
+    {
+      "name": "filtered result summary shows 1/1 with total 3",
+      "ok": true
+    },
+    {
+      "name": "filtered count honors the literal query",
+      "ok": true
+    },
+    {
+      "name": "axe filtered-url-entry reports no automated violations",
+      "ok": true
+    },
+    {
+      "name": "sidebar link to /bookmarks adopts the URL and clears the previous filter",
+      "ok": true
+    },
+    {
+      "name": "browser back restores the filtered URL and input after external navigation",
+      "ok": true
+    },
+    {
+      "name": "detail path and q/page_size context survive opening the first filter result",
+      "ok": true
+    },
+    {
+      "name": "detail back link carries the filtered URL",
+      "ok": true
+    },
+    {
+      "name": "detail title is the matching saved answer title",
+      "ok": true
+    },
+    {
+      "name": "reloading detail keeps query context and computed return href",
+      "ok": true
+    },
+    {
+      "name": "axe detail-preserves-url reports no automated violations",
+      "ok": true
+    },
+    {
+      "name": "back link from detail restores filtered input and three results",
+      "ok": true
+    },
+    {
+      "name": "browser back keeps the filtered q context",
+      "ok": true
+    },
+    {
+      "name": "axe browser-back-keeps-filter reports no automated violations",
+      "ok": true
+    },
+    {
+      "name": "unfiltered URL renders first page of ten from fifteen total",
+      "ok": true
+    },
+    {
+      "name": "unfiltered page controls start at page 1 of 2",
+      "ok": true
+    },
+    {
+      "name": "axe unfiltered-page1 reports no automated violations",
+      "ok": true
+    },
+    {
+      "name": "choosing 20 per page writes page_size=20 and shows all fifteen",
+      "ok": true
+    },
+    {
+      "name": "axe page-size-20-url reports no automated violations",
+      "ok": true
+    },
+    {
+      "name": "choosing default 10 per page canonicalizes away page_size and resets page",
+      "ok": true
+    },
+    {
+      "name": "next page writes only page=2 and shows the last five expected answers",
+      "ok": true
+    },
+    {
+      "name": "axe page2-url reports no automated violations",
+      "ok": true
+    },
+    {
+      "name": "detail opened from page 2 carries its page only in the URL",
+      "ok": true
+    },
+    {
+      "name": "detail back link restores the same page 2 result set",
+      "ok": true
+    },
+    {
+      "name": "axe back-keeps-page2 reports no automated violations",
+      "ok": true
+    },
+    {
+      "name": "hard reload of browser URL preserves page 2",
+      "ok": true
+    },
+    {
+      "name": "typing from page 2 resets to page 1 and canonical URL keeps q",
+      "ok": true
+    },
+    {
+      "name": "single filtered result is the short answer matched literally",
+      "ok": true
+    },
+    {
+      "name": "axe search-from-page2-resets reports no automated violations",
+      "ok": true
+    },
+    {
+      "name": "clearing search drops q and returns to the unfiltered first page",
+      "ok": true
+    },
+    {
+      "name": "delete-query deep URL loads exactly the designated temporary bookmark",
+      "ok": true
+    },
+    {
+      "name": "axe delete-filtered-before reports no automated violations",
+      "ok": true
+    },
+    {
+      "name": "delete test detail retains filtered query for return",
+      "ok": true
+    },
+    {
+      "name": "after deleting from detail the list keeps q, page size and empty-result state",
+      "ok": true
+    },
+    {
+      "name": "after deleting from detail the list shows the return notice",
+      "ok": true
+    },
+    {
+      "name": "axe deleted-return-empty-context reports no automated violations",
+      "ok": true
+    },
+    {
+      "name": "clearing the post-delete filter shows the remaining fourteen on page 1",
+      "ok": true
+    },
+    {
+      "name": "missing bookmark view shows its recoverable error with original query",
+      "ok": true
+    },
+    {
+      "name": "missing bookmark return link carries the filter context",
+      "ok": true
+    },
+    {
+      "name": "axe missing-preserves-context reports no automated violations",
+      "ok": true
+    },
+    {
+      "name": "missing bookmark return link lands on the original filtered list",
+      "ok": true
+    },
+    {
+      "name": "out-of-range page and unsupported page_size converge to canonical page=2 URL",
+      "ok": true
+    },
+    {
+      "name": "normalized URL drops unknown params and shows the remaining fourteen total",
+      "ok": true
+    },
+    {
+      "name": "axe invalid-url-normalized reports no automated violations",
+      "ok": true
+    },
+    {
+      "name": "all canonical records hashes are unchanged by browse, search, paging, links and delete",
+      "ok": true
+    },
+    {
+      "name": "one own QA bookmark was removed and notes on others are unchanged",
+      "ok": true
+    },
+    {
+      "name": "library API after delete has exactly the remaining fourteen bookmarks in stable newest-first order",
+      "ok": true
+    },
+    {
+      "name": "deleted QA bookmark is no longer returned by the query",
+      "ok": true
+    },
+    {
+      "name": "only one non-GET request occurred: deleting our designated temporary bookmark",
+      "ok": true
+    },
+    {
+      "name": "no model or chat messages were requested by browse state behavior",
+      "ok": true
+    },
+    {
+      "name": "the only HTTP error is the deliberately opened missing bookmark",
+      "ok": true
+    },
+    {
+      "name": "no unexpected browser console or runtime errors occurred",
+      "ok": true
+    },
+    {
+      "name": "network log contains only the expected missing-bookmark 404 entry",
+      "ok": true
+    },
+    {
+      "name": "no horizontal page overflow at final state",
+      "ok": true
+    }
+  ],
+  "behaviour": {
+    "contexts": [
+      "filtered q with page_size=20 shows 3",
+      "detail preserves q and return link",
+      "browser back and detail back return filtered view",
+      "sidebar link adopts canonical /bookmarks and clears filter, then history.back restores it",
+      "unfiltered page 1 shows 10 of 15",
+      "page_size=20 shows all 15 in URL",
+      "page 2 shows final 5 with page only",
+      "page 2 survives detail roundtrip and reload",
+      "typing a query from page 2 resets to page 1",
+      "clearing query resets URL to unfiltered page 1",
+      "delete-filtered temporary bookmark: context, empty state and return notice kept",
+      "missing detail preserves return filter; invalid URL normalizes and drops unknown params"
+    ],
+    "readOnlyExceptDesignatedDelete": true,
+    "apiRequests": 57,
+    "nonGetRequests": [
+      {
+        "method": "DELETE",
+        "path": "/api/console/sessions/sess_009a061ba6f7e5c69d3618ab/answer-bookmarks/evt_4d90fa4e367e69d1034b5b72e8de2b07"
+      }
+    ],
+    "isOnlyDesignatedOwnBookmarkDelete": true,
+    "beforeDb": {
+      "counts": {
+        "answer_bookmarks": 15,
+        "events": 3637,
+        "turns": 246,
+        "usage_ledger": 573
+      },
+      "hashes": {
+        "sessions": "13ccbf7f3b576de794b0",
+        "events": "809205a5266e699dd3bf",
+        "turns": "4bfb1974590edb2ac4e9",
+        "usage": "6d20d32475ddd7a312ae",
+        "chat_messages": "d57564f36b5dee870846",
+        "bookmarks": "f6f9d68c99dc44cfe8ab"
+      }
+    },
+    "afterDb": {
+      "counts": {
+        "answer_bookmarks": 14,
+        "events": 3637,
+        "turns": 246,
+        "usage_ledger": 573
+      },
+      "hashes": {
+        "sessions": "13ccbf7f3b576de794b0",
+        "events": "809205a5266e699dd3bf",
+        "turns": "4bfb1974590edb2ac4e9",
+        "usage": "6d20d32475ddd7a312ae",
+        "chat_messages": "d57564f36b5dee870846",
+        "bookmarks": "1627e8f927949c90cf99"
+      }
+    },
+    "canonicalHashesUnchangedExceptDesignatedBookmarkDeletion": true,
+    "errors": {
+      "console": [],
+      "runtime": [],
+      "log": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "http": [
+        "404 /api/console/answer-bookmarks/abm_v478_missing"
+      ]
+    },
+    "expected404": [
+      "404 /api/console/answer-bookmarks/abm_v478_missing"
+    ]
+  },
+  "axe": {
+    "states": [
+      {
+        "state": "filtered-url-entry",
+        "violations": 0,
+        "violationNodes": 0,
+        "passes": 40,
+        "incompleteNodes": 1
+      },
+      {
+        "state": "detail-preserves-url",
+        "violations": 0,
+        "violationNodes": 0,
+        "passes": 35,
+        "incompleteNodes": 1
+      },
+      {
+        "state": "browser-back-keeps-filter",
+        "violations": 0,
+        "violationNodes": 0,
+        "passes": 40,
+        "incompleteNodes": 1
+      },
+      {
+        "state": "unfiltered-page1",
+        "violations": 0,
+        "violationNodes": 0,
+        "passes": 40,
+        "incompleteNodes": 1
+      },
+      {
+        "state": "page-size-20-url",
+        "violations": 0,
+        "violationNodes": 0,
+        "passes": 40,
+        "incompleteNodes": 1
+      },
+      {
+        "state": "page2-url",
+        "violations": 0,
+        "violationNodes": 0,
+        "passes": 40,
+        "incompleteNodes": 1
+      },
+      {
+        "state": "back-keeps-page2",
+        "violations": 0,
+        "violationNodes": 0,
+        "passes": 40,
+        "incompleteNodes": 1
+      },
+      {
+        "state": "search-from-page2-resets",
+        "violations": 0,
+        "violationNodes": 0,
+        "passes": 40,
+        "incompleteNodes": 1
+      },
+      {
+        "state": "delete-filtered-before",
+        "violations": 0,
+        "violationNodes": 0,
+        "passes": 40,
+        "incompleteNodes": 1
+      },
+      {
+        "state": "deleted-return-empty-context",
+        "violations": 0,
+        "violationNodes": 0,
+        "passes": 39,
+        "incompleteNodes": 1
+      },
+      {
+        "state": "missing-preserves-context",
+        "violations": 0,
+        "violationNodes": 0,
+        "passes": 35,
+        "incompleteNodes": 1
+      },
+      {
+        "state": "invalid-url-normalized",
+        "violations": 0,
+        "violationNodes": 0,
+        "passes": 40,
+        "incompleteNodes": 1
+      }
+    ],
+    "caveat": "axe violations=0 in every scanned state. color-contrast incomplete nodes were NOT evaluated as passes and do not establish WCAG conformance."
+  },
+  "screens": [
+    "v4.78.0-saved-answer-url-context-desktop-01-filtered-url-entry.png",
+    "v4.78.0-saved-answer-url-context-desktop-02-detail-preserves-url.png",
+    "v4.78.0-saved-answer-url-context-desktop-03-browser-back-keeps-filter.png",
+    "v4.78.0-saved-answer-url-context-desktop-04-unfiltered-page1.png",
+    "v4.78.0-saved-answer-url-context-desktop-05-page-size-20-url.png",
+    "v4.78.0-saved-answer-url-context-desktop-06-page2-url.png",
+    "v4.78.0-saved-answer-url-context-desktop-07-back-keeps-page2.png",
+    "v4.78.0-saved-answer-url-context-desktop-08-search-from-page2-resets.png",
+    "v4.78.0-saved-answer-url-context-desktop-09-delete-filtered-before.png",
+    "v4.78.0-saved-answer-url-context-desktop-10-deleted-return-empty-context.png",
+    "v4.78.0-saved-answer-url-context-desktop-11-missing-preserves-context.png",
+    "v4.78.0-saved-answer-url-context-desktop-12-invalid-url-normalized.png"
+  ],
+  "visualReview": "All twelve final screenshots inspected for both viewports: filtered URL, preserved detail context, returned filter, unfiltered page, page-size and page-two URL states, restored page two, search reset, delete and empty-context state, missing detail and normalized invalid URL look coherent, warm-white/green, no unintended overflow.",
+  "defectsFoundAndFixed": [
+    {
+      "id": "same-page-bookmarks-link-kept-old-search",
+      "foundBy": "Source review plus an isolated raw Chrome probe: while /bookmarks?q=杨云归档477&page_size=20 showed 3 results, a real click on the in-app sidebar link to /bookmarks left the URL, input and 3 matches unchanged.",
+      "fix": "Added syncedSearchRef and made same-path external URL navigation authoritative: parse and adopt a differing location.search, set search/page/pageSize and canonicalize, before waiting on debounce/canonical write-back. Local paging/search still uses replace navigation; regression test expanded to 6 checks.",
+      "verifiedBy": "Post-build probe then final desktop and mobile real Chrome runs with real sidebar link click, browser history back, both 56/56. Full verify and docs check rerun from final source."
+    }
+  ],
+  "harnessCorrections": [
+    "Rectangle shape for CDP click; the proper modal primary selector for the existing delete confirmation; single-encoded synthetic query and valid selector quoting in the standalone sidebar probe. These were harness-only, not product issues."
+  ],
+  "limits": [
+    "Pure-frontend URL state for the saved-answer directory: q, page and page_size are navigation context, not authentication, sharing or durable server-side saved views.",
+    "Invalid pages clamp to page 1 and unsupported page sizes fall back to 10; unknown params are dropped. The API remains authoritative for access control, workspace isolation and pagination totals.",
+    "Search is the existing bounded literal saved-answer search (newest 5000 scanned, Unicode-normalized); no semantic search, full archive search or saved searches.",
+    "Only visited detail links carry the current browse context and only return to the saved-answer directory. A URL does not share a bookmark and a browser history entry can expire as bookmarks change.",
+    "The test deletes one designated temporary own bookmark; all other API traffic is GET-only. No new model calls, backend endpoint, schema, dependency or billing change in this round.",
+    "Automated Chrome 159 runs and axe checks do not replace manual visual review or assistive-technology testing."
+  ]
+}

@@ -14,8 +14,8 @@ export type PagedQuery<T, R extends PageResponse<T> = PageResponse<T>> = {
 };
 
 /** One-based server pagination. A shrinking result set (for example after a delete) moves back to its last valid page. */
-export function usePagedQuery<T, R extends PageResponse<T> = PageResponse<T>>(fetchPage: (page: number, size: number, signal: AbortSignal) => Promise<R>, deps: readonly unknown[], initialSize = 10): PagedQuery<T, R> {
-  const [page, setPageState] = useState(1); const [pageSize, setPageSizeState] = useState(initialSize);
+export function usePagedQuery<T, R extends PageResponse<T> = PageResponse<T>>(fetchPage: (page: number, size: number, signal: AbortSignal) => Promise<R>, deps: readonly unknown[], initialSize = 10, initialPage = 1): PagedQuery<T, R> {
+  const [page, setPageState] = useState(() => Math.max(1, Math.floor(initialPage) || 1)); const [pageSize, setPageSizeState] = useState(initialSize);
   const [result, setResult] = useState<R | null>(null); const [loading, setLoading] = useState(true); const [error, setError] = useState(''); const [tick, setTick] = useState(0);
   const fetchRef = useRef(fetchPage); fetchRef.current = fetchPage;
   useEffect(() => {

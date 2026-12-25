@@ -1,6 +1,21 @@
-# 验收报告：v4.77.0 收藏回答目录可把当前筛选结果导出为一个 Markdown 归档（v4.76.0 及更早为历史）
+# 验收报告：v4.78.0 收藏回答的筛选、页码和每页条数保存在 URL（v4.77.0 及更早为历史）
 
-> **当前事实：2026-12-26（Asia/Shanghai）· YangCloud v4.77.0** · [文档中心](../README.md) · [ADR-0101](../decisions/0101-saved-answers-archive.md) · [归档架构](../architecture/saved-answers-archive.md) · [归档格式](../reference/saved-answers-archive-format.md) · [证据图库](./evidence-gallery.md)
+> **当前事实：2026-12-26（Asia/Shanghai）· YangCloud v4.78.0** · [文档中心](../README.md) · [ADR-0102](../decisions/0102-saved-answer-url-context.md) · [URL上下文架构](../architecture/saved-answer-url-context.md) · [证据图库](./evidence-gallery.md)
+
+**交付与边界**：/bookmarks 的搜索词、页码及每页10／20／50条现在由地址栏 q、page、page_size 表达，默认值不写入规范化链接；页面从当前 URL 初始化并向地址栏同步，刷新或重开可恢复同一结果。每张收藏的详情链接保留来源筛选，浏览器后退、详情返回、缺失收藏页及删除后的返回继续带着原上下文。解析只接受有界值（搜索词去除首尾空白并截到120字符，页码1至999999，条数只认10、20、50），未知字段省略、非法值回落安全默认。无新后端路由、表、依赖、环境变量、模型调用或费用；结果总数与空态仍来自既有服务端分页，不改回答、收藏、备注或规范历史。地址是当前本地浏览上下文而非永久分享链接，访问仍需登录与同工作区权限。
+
+**本轮发现并修复**：初轮真实浏览器功能检查56项中，临时探针发现：在 /bookmarks?q=… 再真点同路径侧栏「收藏回答」后 URL 虽变为 /bookmarks，输入和结果仍是旧筛选，因为页面本地状态没有采用外部导航，并可能把旧参数写回。现由 location.search 驱动：外部地址变化先规范化并采用搜索、页码、每页大小，再让防抖稳定后写回，且防抖未稳定前不反向覆盖 URL。终轮真实 Chrome159 先点侧栏确认3条筛选清为无筛选第一页共15条，再浏览器后退确认原筛选3条及原输入恢复，两个视口均通过。
+
+**浏览器验收**：真实加固生产、Chrome159，自有15条临时验收收藏（来自既有自建 QA 回答，含多行备注；本轮无新模型调用或费用）。桌面1440×900真实鼠标与手机390×844真实触控各 **56/56**，共 **112/112**。覆盖：按URL进入筛选3条并每页20、详情保留上下文返回、浏览器后退保留筛选、清筛选回第一页15条、每页20条第一页、第二页5条、后退保持第二页、第二页再次搜索重置为第一页、删除指定收藏前后、删除后的筛选空态上下文、缺失收藏页保留上下文、无效URL规范化。页面任何一次后续列表读取仍为真实游标外分页，12张截图逐态人工复核；没有最终产品视觉缺陷。两视口各57次请求＝56 GET＋1次指定 DELETE；规范会话、事件、轮次、用量、聊天表哈希前后一致，只有收藏表因指定清理15→14按预期改变。console/runtime为空，仅有预期缺失收藏的404资源日志，http仅预期404。
+
+**自动门槛**：新增 tests/saved-answer-browse.test.ts（pnpm test:saved-answer-browse）**6项通过**：URL字段白名单与默认／边界；规范化相对链接往返和Unicode查询；纯URL函数无存储／网络／页面修改副作用；目录从 URL 初始化并写回有效状态；同路径外部导航先采用URL而防抖不回写旧筛选；详情返回、缺失收藏及删除后的节点保留校验后的浏览状态。全量 pnpm verify 退出0（.research/qa/v478-final-verify.log）：严格 TypeScript、**552项自动检查／238 TS/TSX模块／238节点／0本地环／0层违规／Session组合76模块／Vite1993**；产物 index-DC0gFTTf.js 1,170.63kB（gzip349.26）、index-Cp20gksW.css 353.09kB（gzip67.09），懒加载 TerminalPanel-BjWKE9cr.js 344.46kB 与 CSS 5.24kB，仅既有大 chunk 警告；临时 axe 副本已移除。归档 **24张真实 PNG＋2份脱敏 JSON**，docs/evidence 原始954件＝757 PNG／52 JPEG／145 JSON。
+
+**可访问性与未覆盖边界**：最终 axe 两视口各十二态（按 URL 进入筛选、详情保留、后退保留筛选、无筛选第一页、每页20、第二页、后退第二页、搜索重置、删除前、删除后空态、缺失收藏、无效URL规范化）均 violations=[]。桌面每一态仍有1个 color-contrast incomplete 节点，手机十二态0节点；工具未判定，**绝不当通过或 WCAG 合规**。真实 Chrome159 的桌面鼠标和手机触控模拟不是实体手机或读屏器矩阵，未验证其它浏览器、跨工作区、跨设备历史或匿名分享。上下文仅来自当前地址、返回链接与浏览器历史；不会创建持久化保存的搜索或跨设备同步，未知参数不保留，q最多120字符、页码上限999999、每页仅10／20／50，仍依赖服务端分页与登录权限。单机共享内核、软预算至多可超一格、答复语义未核验等边界仍见[路线与边界](../history/roadmap-and-limits.md)。
+
+## 历史验收：v4.77.0 收藏回答目录可把当前筛选结果导出为一个 Markdown 归档（原交付记录）
+
+
+> **当时交付记录：2026-12-26（Asia/Shanghai）· YangCloud v4.77.0** · [文档中心](../README.md) · [ADR-0101](../decisions/0101-saved-answers-archive.md) · [归档架构](../architecture/saved-answers-archive.md) · [归档格式](../reference/saved-answers-archive-format.md) · [证据图库](./evidence-gallery.md)
 
 **交付与边界**：`/bookmarks` 标题区「刷新」旁新增原生「导出当前结果」，让收藏目录的一组结果能作为单个 Markdown 归档离线带走。它只读当前工作区与当前有效搜索条件：沿用从新到旧顺序，每页50条遍历匹配目录，最多取 `SAVED_ANSWERS_ARCHIVE_MAX = 100` 条并逐条 GET 详情；筛选与上限外的收藏仍留在目录。纯前端 `savedAnswersArchive.ts` 生成 `yangcloud.saved-answers` v1 的 UTF‑8 Markdown Blob，文件名取 UTC `yangcloud-saved-answers-YYYYMMDD-HHMMSSZ.md`；每项有会话标题、回答定位链接、收藏与原回答标识及时间、当前共享备注的逐行引用快照、以及原样嵌入的可读规范回答原文（仅在缺尾换行时补一个 LF）。文件头说明实际导出条数、符合条件总数、上限未导出数和搜索扫描范围／上限；零结果按钮禁用。无新后端路由、表、依赖、ENV、模型调用或费用，不改回答、事件、收藏、备注、预算；不是加密备份、ZIP、云同步、后台任务或完整会话快照，不包含工作区文件、图片和工具日志。
 
@@ -11,6 +26,7 @@
 **自动门槛**：新增 `tests/saved-answers-archive.test.ts`（`pnpm test:saved-answers-archive`）**7项通过**，覆盖归档条数／顺序／筛选参数、UTF‑8文件名与时区、原文逐字与共享备注快照、空结果和截断披露、原生按钮与禁用／alert 接线、作用域与手机44px样式、导出成功提示随结果集变化清除。全量 `pnpm verify` 退出0（`.research/qa/v477-final-verify.log`）：严格 TypeScript、**546项自动检查／237 TS/TSX模块／237节点／0本地环／0层违规／Session组合75模块／Vite1992**；产物 `index-B0X0nbfo.js` 1,169.42kB（gzip348.77）、`index-Cp20gksW.css` 353.09kB（gzip67.09），懒加载 `TerminalPanel-BXodeI8J.js` 344.46kB 与 CSS 5.24kB，仅既有大 chunk 警告；临时 axe 副本已移除。
 
 **可访问性与未覆盖边界**：最终 axe 两视口七态（完整目录、全量导出成功、筛选结果、筛选导出成功、导出失败、恢复后成功、零结果禁用）均 `violations=[]`；桌面每一态仍有1个 `color-contrast` incomplete 节点，手机七态0节点，**工具未判定，绝不当通过或 WCAG 合规**。真实浏览器是 Chrome159 的桌面鼠标与手机触控模拟，不是实体手机或真实读屏器；未对全部浏览器、全部收藏组合或实际落盘作保证。导出只包含当前筛选最新的至多100条，可能在导出时的备注快照之后被修改，文件是明文且可能含敏感信息；不提供 ZIP、服务端归档任务、后台下载、跨设备同步或归档历史，失败可重试但不能把中断的导出称为部分成功。单机共享内核、软预算最多可超一格、答复语义未核验等边界仍见[路线与边界](../history/roadmap-and-limits.md)。
+
 
 
 ## 历史验收：v4.76.0 已删除会话停止无效实时同步并显示可读错误页（原交付记录）

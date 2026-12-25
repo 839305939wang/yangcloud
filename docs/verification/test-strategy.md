@@ -1,12 +1,14 @@
 # 测试策略
 
-> 2026-12-26 · v4.77.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
+> 2026-12-26 · v4.78.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
 
 ![发布与质量循环：版本演进、自动门槛、真实场景验收与证据留档](../diagrams/12-release-quality-loop.png)
 
 *图 12 · 质量不是一句“已验证”：每次都按同一组门槛跑，再把结果和没验证的部分一起留档。该图为 v2.2 图示快照，当前机制说明以本文和架构页为准。*
 
-**v4.77.0 收藏回答目录的当前筛选导出为 Markdown 归档（最新）**：新增 `tests/saved-answers-archive.test.ts`（`pnpm test:saved-answers-archive`）**7项通过**：文件名 UTC时区格式与非法日期回退、最多100条与筛选／顺序披露、共享备注逐行引用与原始回答逐字保留、空结果与截断文案、原生导出按钮的加载／禁用／行内 alert 接线、手机44px与作用域样式、成功提示随搜索或分页结果集改变清除。真实加固生产 Chrome159、自有105条临时收藏，桌面1440×900鼠标与手机390×844触控各 **31/31**（共62）：全量导出100条／5条未导出，实际下载80,340字节、49,314 UTF‑8字符、2,358行、100标题，与独立渲染器逐字节相等；筛选3条、恢复后1条、本地注入失败告警与恢复、零匹配禁用均验证；全部118个请求只读、规范散列不变、无本轮模型调用。最终 `pnpm verify` 退出0：**546项自动检查／237 TS/TSX模块／237节点／0本地环／0层违规／Session组合75模块／Vite1992**。七态 `violations=[]`，但桌面每态1节点 `color-contrast` incomplete、手机0节点，**不当通过或 WCAG**。归档14 PNG＋2份脱敏JSON。细节与边界以[验收报告](./acceptance-report.md)为准
+**v4.78.0 收藏回答 URL 上下文与同路径导航（最新）**：新增 tests/saved-answer-browse.test.ts（pnpm test:saved-answer-browse）**6项通过**，覆盖 URL 白名单／边界默认、规范化序列化与 Unicode 往返、纯函数无 storage／network／DOM 副作用、从 URL 初始化并替换回有效状态、外部同路径导航采用新地址且防抖不回写旧筛选、详情返回／缺失／删除后携带校验后的上下文。真实加固生产 Chrome159、既有自建QA回答形成的15条临时验收收藏，本轮无新模型调用；桌面1440×900鼠标与手机390×844触控各 **56/56**（共112/112）：按URL筛选3条、详情保留、浏览器后退保留、侧栏同路径链接清筛选再后退恢复、每页20、第2页、删除前后空态、缺失收藏保留上下文、非法URL规范化。两视口各57请求＝56 GET＋1次指定DELETE，规范存储散列不变（收藏表按预期清理）。最终全量 pnpm verify 退出0：**552项自动检查／238 TS/TSX模块／238节点／0本地环／0层违规／Session组合76模块／Vite1993**；十二态 violations=[]，但桌面每态仍有1节点 color-contrast incomplete、手机0节点，绝不当通过或 WCAG。归档24 PNG＋2脱敏JSON。见 [ADR-0102](../decisions/0102-saved-answer-url-context.md)、[URL上下文架构](../architecture/saved-answer-url-context.md) 与 [验收报告](./acceptance-report.md)。
+
+**v4.77.0 收藏回答目录的当前筛选导出为 Markdown 归档（历史）**：新增 `tests/saved-answers-archive.test.ts`（`pnpm test:saved-answers-archive`）**7项通过**：文件名 UTC时区格式与非法日期回退、最多100条与筛选／顺序披露、共享备注逐行引用与原始回答逐字保留、空结果与截断文案、原生导出按钮的加载／禁用／行内 alert 接线、手机44px与作用域样式、成功提示随搜索或分页结果集改变清除。真实加固生产 Chrome159、自有105条临时收藏，桌面1440×900鼠标与手机390×844触控各 **31/31**（共62）：全量导出100条／5条未导出，实际下载80,340字节、49,314 UTF‑8字符、2,358行、100标题，与独立渲染器逐字节相等；筛选3条、恢复后1条、本地注入失败告警与恢复、零匹配禁用均验证；全部118个请求只读、规范散列不变、无本轮模型调用。最终 `pnpm verify` 退出0：**546项自动检查／237 TS/TSX模块／237节点／0本地环／0层违规／Session组合75模块／Vite1992**。七态 `violations=[]`，但桌面每态1节点 `color-contrast` incomplete、手机0节点，**不当通过或 WCAG**。归档14 PNG＋2份脱敏JSON。细节与边界以[验收报告](./acceptance-report.md)为准
 
 **v4.76.0 已删除会话终止同步与可读错误页（历史）**：新增 `tests/session-gone.test.ts`（`pnpm test:session-gone`）**5项通过**，覆盖仅 `404 not_found_error` 才终止的分类与其它错误仍可重试、初载／静默刷新／SSE重连前补拉及6秒轮询守卫、错误页可见 `h1` 与 `role="alert"`／返回链接接线、手机44px作用域样式。真实加固生产 Chrome159，自建隔离空 QA 会话无本轮模型调用，桌面1440×900鼠标与手机390×844触控各 **15/15**（共30）：删除后约0.12秒提示、8秒无会话请求；硬刷新仅初载404、无事件流、7秒无新请求，返回列表可用。首轮 axe 抓到的 `page-has-heading-one` 已用共享 `PageHeader` 修好，四态 violations空但 contrast incomplete 仍不当通过。最终 `pnpm verify` 退出0：**539项自动检查／236 TS/TSX模块／236节点／0本地环／0层违规／Session组合74模块／Vite1991**。归档8 PNG＋2脱敏JSON；细节与边界以[验收报告](./acceptance-report.md)为准
 

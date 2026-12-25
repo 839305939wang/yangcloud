@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle, Bookmark, Clock3, Download, RefreshCw, Search, Trash2, X } from 'lucide-react';
 import { consoleApi, errorMessage } from '../api';
 import type { PageResponse } from '../types';
@@ -7,6 +7,7 @@ import { Button, ConfirmModal, EmptyState, LoadingBlock, PageHeader, Pagination,
 import { formatDateTime } from '../util';
 import BookmarkNote from '../features/session/BookmarkNote';
 import { renderSavedAnswersArchive, savedAnswersArchiveFilename, SAVED_ANSWERS_ARCHIVE_MAX, SAVED_ANSWERS_ARCHIVE_PAGE_SIZE } from '../features/session/savedAnswersArchive';
+import { bookmarkBrowseDetailHref, BOOKMARK_BROWSE_PAGE_SIZES, bookmarkBrowseSearch, parseBookmarkBrowse } from '../features/session/bookmarkBrowse';
 
 type BookmarkItem = {
   id: string; session_id: string; session_title: string; session_status: string; session_archived: boolean;
@@ -21,13 +22,15 @@ const MATCH_FIELDS: Record<'title' | 'note' | 'answer', string> = { title: '会�
 
 export default function AnswerBookmarksPage() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const initialBrowse = useRef(parseBookmarkBrowse(location.search)).current;
   const [notice, setNotice] = useState(() => String((location.state as any)?.notice || ''));
   const [removeTarget, setRemoveTarget] = useState<BookmarkItem | null>(null);
   const [removing, setRemoving] = useState(false);
   const [exporting, setExporting] = useState(false);
   const noticeFromExportRef = useRef(false);
   const [actionError, setActionError] = useState('');
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(initialBrowse.q);
   const query = useDebouncedValue(search.trim(), 240);
   const searchSettling = search.trim() !== query;
   const [noteOverrides, setNoteOverrides] = useState<Record<string, { note: string; note_updated_at: string | null }>>({});
@@ -38,7 +41,7 @@ export default function AnswerBookmarksPage() {
     const params = new URLSearchParams({ page: String(page), page_size: String(size) });
     if (query) params.set('q', query);
     return consoleApi<BookmarkPage>('/answer-bookmarks?' + params.toString(), { signal });
-  }, [query], 10);
+  }, [query], initialBrowse.pageSize, initialBrowse.page);
   useEffect(() => { if (notice) noticeRef.current?.focus(); }, [notice]);
   useEffect(() => { if (actionError) errorRef.current?.focus(); }, [actionError]);
   // A success message describes the scope that was just exported. Do not let it go stale after paging.
@@ -47,10 +50,31 @@ export default function AnswerBookmarksPage() {
   }, [query, paged.page, paged.pageSize]);
   // A freshly fetched page is authoritative. Local overrides only bridge saving until a later reload.
   useEffect(() => { setNoteOverrides({}); }, [paged.response]);
+  // URL is also an input: in-app links or history can navigate to another view of this same page.
+  const syncedSearchRef = useRef(location.search);
+  useEffect(() => {
+    if (location.pathname !== '/bookmarks') return;
+    if (location.search !== syncedSearchRef.current) {
+      // Adopt an external navigation (for example the sidebar link to /bookmarks) instead of writing our old state back.
+      const incoming = parseBookmarkBrowse(location.search);
+      const canonical = bookmarkBrowseSearch(incoming);
+      syncedSearchRef.current = canonical;
+      setSearch(incoming.q);
+      if (incoming.page !== paged.page) paged.setPage(incoming.page);
+      if (incoming.pageSize !== paged.pageSize) paged.setPageSize(incoming.pageSize);
+      if (location.search !== canonical) navigate('/bookmarks' + canonical, { replace: true });
+      return;
+    }
+    // Wait for the debounced query after adopting a URL, then keep UI state and URL aligned without adding history entries.
+    if (searchSettling) return;
+    const next = bookmarkBrowseSearch({ q: query, page: paged.page, pageSize: paged.pageSize });
+    if (location.search !== next) { syncedSearchRef.current = next; navigate('/bookmarks' + next, { replace: true }); }
+  }, [searchSettling, query, paged.page, paged.pageSize, location.pathname, location.search, navigate]);
   const updating = paged.loading && !!paged.response;
   const loadingInitial = paged.loading && !paged.response;
   const matched = paged.pagination?.total ?? paged.data.length;
   const appliedSearch = paged.response?.search;
+  const browse = { q: query, page: paged.page, pageSize: paged.pageSize };
   function clearExportNotice() { if (noticeFromExportRef.current) { noticeFromExportRef.current = false; setNotice(''); } }
   function changeSearch(value: string) { clearExportNotice(); setSearch(value); paged.setPage(1); }
   function clearSearch() { clearExportNotice(); setSearch(''); paged.setPage(1); searchRef.current?.focus(); }
@@ -131,7 +155,7 @@ export default function AnswerBookmarksPage() {
                   <BookmarkNote key={item.id} bookmarkId={item.id} contextLabel={(item.session_title || '未命名会话') + '，收藏于 ' + formatDateTime(item.created_at)} note={noteOverrides[item.id]?.note ?? item.note ?? ''} onSaved={(note, noteUpdatedAt) => setNoteOverrides(prev => ({ ...prev, [item.id]: { note, note_updated_at: noteUpdatedAt } }))} />
                 </div>
                 <div className="saved-answer-actions">
-                  <Link className="btn btn-primary btn-sm" to={'/bookmarks/' + encodeURIComponent(item.id)}>查看回答</Link>
+                  <Link className="btn btn-primary btn-sm" to={bookmarkBrowseDetailHref(browse, item.id)}>查看回答</Link>
                   <Link className="btn btn-secondary btn-sm" to={'/sessions/' + encodeURIComponent(item.session_id)}>原会话</Link>
                   <Button variant="ghost" size="sm" onClick={() => requestRemove(item)} aria-label={'取消收藏：' + (item.session_title || '未命名会话')}><Trash2 size={14} aria-hidden="true" /> 取消收藏</Button>
                 </div>
@@ -139,7 +163,7 @@ export default function AnswerBookmarksPage() {
             ))}
           </ol></>
         )}
-        {paged.response ? <Pagination pagination={paged.pagination} onPageChange={paged.setPage} onPageSizeChange={paged.setPageSize} label="收藏回答列表分页" pageSizeOptions={[10, 20, 50]} /> : null}
+        {paged.response ? <Pagination pagination={paged.pagination} onPageChange={paged.setPage} onPageSizeChange={paged.setPageSize} label="收藏回答列表分页" pageSizeOptions={[...BOOKMARK_BROWSE_PAGE_SIZES]} /> : null}
       </section>
       <ConfirmModal open={!!removeTarget} onClose={closeRemove} onConfirm={() => void confirmRemove()} title="取消收藏这条回答？" confirmLabel="取消收藏" loading={removing} description={<><p>这条回答会从收藏列表中移除，原会话中的提问、回答与文件都不会被修改或删除。</p><p className="saved-answer-confirm-quote">“{removeTarget?.session_title || '未命名会话'}” · {removeTarget?.answer_chars || 0} 个字符的回答。之后仍可在原会话中重新收藏。</p></>} />
     </div>

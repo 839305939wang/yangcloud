@@ -1,12 +1,19 @@
 # 开发时间线与版本演进
 
-> 2026-12-26 · v4.77.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-26 · v4.78.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
 **一晚从 0 到 v2.2.0 不等于所有都一次写对。** 下表/叙述记录真实提交次序、每版目标、发现的问题与取舍；被修正的旧数字留在对应历史档案，不重写旧截图。下面的提交可由 `git log --oneline --decorate --stat` 核对；工作树提交是权威，文档中快照数值不代替 git。
 
-## v4.77.0 收藏回答目录可把当前筛选结果导出为一个 Markdown 归档（当前）
+## v4.78.0 收藏回答的搜索与页码保存在 URL，返回详情不丢上下文（当前）
+
+- **需求判断**：收藏回答可搜索、分页，但状态只在本页内存；打开一条详情后返回会回到无筛选第一页，刷新或浏览器后退也不可靠。让现有 URL 承载有效搜索、页码和每页条数，就能用原生历史导航保留结果集，不增加后端存储或新的组织模型。
+- **实现**：新 web/src/features/session/bookmarkBrowse.ts 负责 q、page、page_size 白名单解析／规范化与相对链接，默认值省略；AnswerBookmarks.tsx 以地址为初值并同步既有 usePagedQuery。详情链接及返回、缺失和删除后的导航保留上下文。真实探针发现同路径点侧栏「收藏回答」没采用外部URL且旧筛选可能写回；现 location.search 变化时先采用新状态，防抖稳定前不反向写回，浏览器后退仍可恢复原筛选。
+- **验证与修复**：Chrome159 桌面1440×900鼠标与手机390×844触控各 **56/56**（共112/112），真实点击侧栏后筛选从3条清到15条首页，再后退恢复原筛选；覆盖每页20、第2页、后退、第二页再搜索重置、删除前后空态、缺失收藏上下文与非法URL规范化。两视口各57次请求＝56 GET＋1次指定DELETE，规范事件／轮次／用量等散列不变，无新模型调用。十二态 violations=[]，桌面每态仍1节点、手机0节点 color-contrast incomplete，不当通过或 WCAG。归档24 PNG＋2脱敏JSON。
+- **门槛与边界**：tests/saved-answer-browse.test.ts 6项通过；全量 verify 退出0，**552项／238 TS/TSX模块／238节点／0环／0层违规／Session组合76模块／Vite1993**。URL只是可复制站内地址且仍需登录，不提供跨设备同步、匿名分享、持久命名搜索或新后端；详见 [ADR-0102](../decisions/0102-saved-answer-url-context.md)、[URL上下文架构](../architecture/saved-answer-url-context.md) 与 [验收报告](../verification/acceptance-report.md)。
+
+## v4.77.0 收藏回答目录可把当前筛选结果导出为一个 Markdown 归档（历史）
 
 - **需求判断**：单条收藏详情已经能复制原文、纯文本或下载 Markdown（v4.72.0），目录也已能搜索，但想把一组收藏离线带走仍只能逐条打开与下载。把当前结果集合导出为一个有来源、可定位、原文忠实且有明确截断说明的归档，不新增后端任务或写作能力。
 - **实现**：`web/src/pages/AnswerBookmarks.tsx` 标题区新增原生「导出当前结果」，待输入防抖稳定并仅在筛选结果非空可用。新纯模块 `web/src/features/session/savedAnswersArchive.ts` 给文件名与归档渲染：只读复用既有目录分页（`page_size=50`，最多前100条、收藏时间从新到旧），仅为入档条目逐条 GET 详情，然后以 `yangcloud.saved-answers` v1 在浏览器内生成 UTF‑8 Markdown Blob。文件含标题、回答定位链接、收藏与原回答标识及时间、当前共享备注引用快照、原样保留的回答 Markdown；说明报告实际条数、总匹配、上限未导出、搜索扫描与上限。UI 显示行内成功或失败并可重试，未改收藏、备注、原文、规范事件或预算，无新接口、表、依赖、模型调用或费用。

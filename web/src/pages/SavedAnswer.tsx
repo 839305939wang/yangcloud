@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, Bookmark, CalendarClock, Clock3, CheckCircle2, Download, ExternalLink } from 'lucide-react';
 import { consoleApi, errorMessage } from '../api';
 import { Button, ConfirmModal, LoadingBlock, PageHeader } from '../components';
@@ -10,6 +10,7 @@ import { answerJumpHref } from '../features/session/answerJump';
 import AnswerPlainCopyButton from '../features/session/AnswerPlainCopyButton';
 import { renderSavedAnswerExport, savedAnswerExportFilename } from '../features/session/savedAnswerExport';
 import { CopyButton } from '../ui';
+import { bookmarkBrowseHref, parseBookmarkBrowse } from '../features/session/bookmarkBrowse';
 
 type BookmarkDetail = {
   id: string; session_id: string; session_title: string; session_status: string; session_archived: boolean;
@@ -20,6 +21,8 @@ type BookmarkDetail = {
 export default function SavedAnswerPage() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const returnTo = bookmarkBrowseHref(parseBookmarkBrowse(location.search));
   const [data, setData] = useState<BookmarkDetail | null>(null);
   const [loadError, setLoadError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -46,7 +49,7 @@ export default function SavedAnswerPage() {
     try {
       await consoleApi('/sessions/' + encodeURIComponent(data.session_id) + '/answer-bookmarks/' + encodeURIComponent(data.event_id), { method: 'DELETE' });
       setRemoveOpen(false);
-      navigate('/bookmarks', { replace: true, state: { notice: '已取消收藏这条回答；原会话内容没有改变。' } });
+      navigate(returnTo, { replace: true, state: { notice: '已取消收藏这条回答；原会话内容没有改变。' } });
     } catch (e) { setRemoveError('取消收藏未完成：' + errorMessage(e)); setRemoveOpen(false); }
     finally { setRemoving(false); }
   }
@@ -77,11 +80,11 @@ export default function SavedAnswerPage() {
   }
   return (
     <div className="page saved-answer-page">
-      <Link to="/bookmarks" className="saved-answer-back"><ArrowLeft size={15} aria-hidden="true" /> 返回收藏回答</Link>
+      <Link to={returnTo} className="saved-answer-back"><ArrowLeft size={15} aria-hidden="true" /> 返回收藏回答</Link>
       <PageHeader eyebrow="SAVED ANSWER" title="收藏的回答" description="这里显示收藏的原回答正文，以及只属于工作区收藏的备注。备注可随时修改，不会改写回答；原会话若有删除或重命名，仍以工作区当前会话状态为准。" />
       {removeError ? <div className="notice notice-error saved-answers-error" role="alert"><AlertCircle size={16} aria-hidden="true" /><span>{removeError}</span></div> : null}
       {loading ? <div className="card saved-answer-card"><LoadingBlock label="正在打开收藏的回答…" /></div> : loadError || !data ? (
-        <div className="card saved-answer-missing"><div className="notice notice-error" role="alert"><AlertCircle size={16} aria-hidden="true" /><span>{loadError || '这条收藏的回答不存在，或所属会话已删除。'}</span><Link to="/bookmarks">返回收藏回答</Link></div></div>
+        <div className="card saved-answer-missing"><div className="notice notice-error" role="alert"><AlertCircle size={16} aria-hidden="true" /><span>{loadError || '这条收藏的回答不存在，或所属会话已删除。'}</span><Link to={returnTo}>返回收藏回答</Link></div></div>
       ) : (
         <article className="card saved-answer-card" aria-labelledby="saved-answer-title">
           <div className="saved-answer-card-head">

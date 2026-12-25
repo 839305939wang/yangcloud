@@ -1,0 +1,448 @@
+{
+  "schema": "yangcloud-live-acceptance/v477",
+  "version": "4.77.0",
+  "feature": "saved-answers-archive-export",
+  "mode": "desktop",
+  "viewport": "1440x900",
+  "browser": "Google Chrome 159.0.8154.110 (real headless CDP, own QA fixture)",
+  "startedAt": "2026-12-25T16:29:37.010Z",
+  "finishedAt": "2026-12-25T16:29:45.704Z",
+  "status": "final-pass",
+  "fixture": {
+    "scope": "Own synthetic saved-answer bookmarks on own historical QA sessions only; 105 bookmarks in the directory during QA, comprising 3 maintained QA bookmarks plus 102 temporary own bookmarks removed after acceptance. No real user session content or model call.",
+    "count": 105,
+    "temporaryExtra": 102,
+    "queryAll": "杨云归档477",
+    "queryOne": "短文本",
+    "filteredTotal": 3,
+    "singleTotal": 1
+  },
+  "result": {
+    "passed": 31,
+    "total": 31,
+    "failures": 0
+  },
+  "checks": [
+    {
+      "name": "own hardened production reports v4.77.0 ready, with closed registration, secure cookies and HSTS",
+      "ok": true
+    },
+    {
+      "name": "own fixture library contains exactly 105 bookmarks and the precomputed filtered groups are 3 and 1",
+      "ok": true
+    },
+    {
+      "name": "the stored details include real raw CRLF-capable answers and nonempty multiline shared notes on own fixtures",
+      "ok": true
+    },
+    {
+      "name": "the directory initially shows the first page of 105 own saved answers and a readable enabled export action",
+      "ok": true
+    },
+    {
+      "name": "the visible first page is in server newest-first order and the title, raw character count and note are from the saved fixture",
+      "ok": true
+    },
+    {
+      "name": "axe library-full reports zero violations",
+      "ok": true
+    },
+    {
+      "name": "one real browser download of the full result emits a safe UTC-named Markdown archive, not 105 separate files",
+      "ok": true
+    },
+    {
+      "name": "the entire downloaded archive exactly equals the deterministic renderer output for the first 100 matching saved answers",
+      "ok": true
+    },
+    {
+      "name": "the exported first and hundredth raw answers stay byte-for-byte intact and the result is ordered newest-first from server pages",
+      "ok": true
+    },
+    {
+      "name": "the UI reports the actual truncated archive count and filename, keeps input enabled and focuses the polite status",
+      "ok": true
+    },
+    {
+      "name": "the browser genuinely fetched two 50-item result pages and 100 details through read-only GETs",
+      "ok": true
+    },
+    {
+      "name": "axe full-export-success reports zero violations",
+      "ok": true
+    },
+    {
+      "name": "typing a literal search term reduces the directory to its three matching own saved answers with the search field still focused",
+      "ok": true
+    },
+    {
+      "name": "changing the search clears the previous full-export success notice instead of showing a stale scope",
+      "ok": true
+    },
+    {
+      "name": "axe filtered-results reports zero violations",
+      "ok": true
+    },
+    {
+      "name": "exporting with a filter downloads a single archive containing only the three selected results in server order",
+      "ok": true
+    },
+    {
+      "name": "the filtered archive preserves each raw answer and the multiline shared note snapshot, including line breaks",
+      "ok": true
+    },
+    {
+      "name": "filtered export success is announced politely, reports three entries and leaves the filter and controls intact",
+      "ok": true
+    },
+    {
+      "name": "axe filtered-export-success reports zero violations",
+      "ok": true
+    },
+    {
+      "name": "clearing the search clears the previous filtered-export success notice and restores the full directory",
+      "ok": true
+    },
+    {
+      "name": "moving to the one-result scope leaves no prior filtered-export success notice",
+      "ok": true
+    },
+    {
+      "name": "a local export failure shows a labelled inline alert with the promised recovery wording and preserves the one filtered result",
+      "ok": true
+    },
+    {
+      "name": "axe export-error reports zero violations",
+      "ok": true
+    },
+    {
+      "name": "restoring the real browser API and retrying downloads the exact one-result archive, clears the error and restores polite success",
+      "ok": true
+    },
+    {
+      "name": "axe recovered-export-success reports zero violations",
+      "ok": true
+    },
+    {
+      "name": "clearing the search again removes the one-result export notice before a zero-match search",
+      "ok": true
+    },
+    {
+      "name": "a zero-match search explains the empty directory honestly and disables export rather than producing an empty or unrelated file",
+      "ok": true
+    },
+    {
+      "name": "axe empty-disabled reports zero violations",
+      "ok": true
+    },
+    {
+      "name": "all browser checks stayed read-only (only GET requests) and all saved-answer screens stay hydrated and readable",
+      "ok": true
+    },
+    {
+      "name": "the reads, downloads and simulated failure leave every bookmark, original answer, session, turn, event and usage row byte-identical",
+      "ok": true
+    },
+    {
+      "name": "real Chrome recorded no console, runtime, log or HTTP errors during all seven export states",
+      "ok": true
+    }
+  ],
+  "behaviour": {
+    "initial": {
+      "count": "共 105 条收藏",
+      "firstPageVisible": 10,
+      "doc": {
+        "clientW": 1440,
+        "scrollW": 1440,
+        "clientH": 900,
+        "scrollH": 2819
+      },
+      "exportButton": {
+        "text": "导出当前结果",
+        "disabled": false,
+        "box": {
+          "x": 1178.09,
+          "y": 167.41,
+          "w": 130.42,
+          "h": 37,
+          "right": 1308.52,
+          "bottom": 204.41
+        }
+      },
+      "successNotice": null
+    },
+    "fullArchive": {
+      "filename": "yangcloud-saved-answers-20261225-162938Z.md",
+      "bytes": 80340,
+      "utf8Chars": 49314,
+      "lines": 2358,
+      "sha256": "8ccf19e923c5924c09cf67a0a305ab8598cbc9b776c93fff9d8c8a3118d851f3",
+      "headingCount": 100,
+      "exactRenderedFile": true,
+      "hasCapLine": true,
+      "hasTotalLine": true,
+      "responsePages": [
+        "/api/console/answer-bookmarks?page=1&page_size=10",
+        "/api/console/answer-bookmarks?page=1&page_size=50",
+        "/api/console/answer-bookmarks?page=2&page_size=50"
+      ],
+      "listPagesFetched": 2,
+      "detailGets": 100,
+      "notice": {
+        "role": "status",
+        "text": "已生成 Markdown 收藏归档，交给浏览器保存：yangcloud-saved-answers-20261225-162938Z.md。包含 100 条，符合条件的另外 5 条未导出。只读取了当前收藏，没有修改回答、备注或收藏。",
+        "tabIndex": "-1",
+        "box": {
+          "x": 280,
+          "y": 234.41,
+          "w": 1116,
+          "h": 64,
+          "right": 1396,
+          "bottom": 298.41
+        }
+      }
+    },
+    "filteredResults": {
+      "count": "找到 3 条匹配",
+      "itemViews": [
+        "/bookmarks/abm_992b946f42ddbe3587b73e25",
+        "/bookmarks/abm_c729d56622bbf84bcdcdb36a",
+        "/bookmarks/abm_bfd53572fd4ae2aadfebb3b4"
+      ],
+      "search": {
+        "value": "杨云归档477",
+        "maxLength": 120,
+        "focused": true
+      },
+      "noticeAfterTyping": null
+    },
+    "filteredArchive": {
+      "filename": "yangcloud-saved-answers-20261225-162940Z.md",
+      "bytes": 7416,
+      "sha256": "b27cfae5377130cdf1dff3721f00c8a65eae2e985826c372efb9f5b111cf3174",
+      "utf8Chars": 3378,
+      "headingCount": 3,
+      "exactRenderedFile": true,
+      "filter": {
+        "query": "杨云归档477",
+        "scanned": 105,
+        "limit": 5000,
+        "truncated": false
+      },
+      "notice": {
+        "role": "status",
+        "text": "已生成 Markdown 收藏归档，交给浏览器保存：yangcloud-saved-answers-20261225-162940Z.md。包含 3 条。只读取了当前收藏，没有修改回答、备注或收藏。",
+        "tabIndex": "-1",
+        "box": {
+          "x": 280,
+          "y": 234.41,
+          "w": 1116,
+          "h": 44,
+          "right": 1396,
+          "bottom": 278.41
+        }
+      }
+    },
+    "localFailure": {
+      "simulatedFailure": "QA simulated archive Blob failure",
+      "errorText": "导出收藏未完成：QA simulated archive Blob failure 收藏与原回答没有改变，可以重试。 重试",
+      "role": "alert",
+      "active": {
+        "tag": "DIV",
+        "id": "",
+        "className": "notice notice-error saved-answers-error",
+        "role": "alert"
+      },
+      "notice": null,
+      "filesWritten": [],
+      "oneResultStillVisible": 1
+    },
+    "recoveredArchive": {
+      "filename": "yangcloud-saved-answers-20261225-162943Z.md",
+      "bytes": 1293,
+      "sha256": "36754be250ee8127c9a5e1b75b323907d1d4f43741b2182ef1f87f496997624d",
+      "headingCount": 1,
+      "exactRenderedFile": true,
+      "errorAfterRetry": null,
+      "notice": {
+        "role": "status",
+        "text": "已生成 Markdown 收藏归档，交给浏览器保存：yangcloud-saved-answers-20261225-162943Z.md。包含 1 条。只读取了当前收藏，没有修改回答、备注或收藏。",
+        "tabIndex": "-1",
+        "box": {
+          "x": 280,
+          "y": 234.41,
+          "w": 1116,
+          "h": 44,
+          "right": 1396,
+          "bottom": 278.41
+        }
+      }
+    },
+    "emptyDirectory": {
+      "count": "找到 0 条匹配",
+      "items": 0,
+      "exportDisabled": true,
+      "noResultsMessage": true,
+      "notice": null,
+      "doc": {
+        "clientW": 1440,
+        "scrollW": 1440,
+        "clientH": 900,
+        "scrollH": 900
+      }
+    },
+    "dataIntegrity": {
+      "browserApiRequests": 118,
+      "onlyGet": true,
+      "writes": 0,
+      "beforeSha256ByTable": {
+        "bookmarks": "1cc234d623dc0d08a5d6ddde2463f1c54adb091a22fe179eafb7f27e761bbc94",
+        "sessions": "13ccbf7f3b576de794b06f8cb7991370073acad935e51bcaefef56cb0e21ca8d",
+        "events": "809205a5266e699dd3bf9eda1ef78780f9eed2a1df5e9ee712e99d230910576b",
+        "turns": "67d2c4ae60ac28903c18dcd2220b101ecc8accc52ed279590bf2572dbc6f43df",
+        "usage": "aaaf02f5dce11a141db445a3d0fbda51a852dd4b4b6d548e590972fa60a2295c"
+      },
+      "afterSha256ByTable": {
+        "bookmarks": "1cc234d623dc0d08a5d6ddde2463f1c54adb091a22fe179eafb7f27e761bbc94",
+        "sessions": "13ccbf7f3b576de794b06f8cb7991370073acad935e51bcaefef56cb0e21ca8d",
+        "events": "809205a5266e699dd3bf9eda1ef78780f9eed2a1df5e9ee712e99d230910576b",
+        "turns": "67d2c4ae60ac28903c18dcd2220b101ecc8accc52ed279590bf2572dbc6f43df",
+        "usage": "aaaf02f5dce11a141db445a3d0fbda51a852dd4b4b6d548e590972fa60a2295c"
+      },
+      "identical": true
+    }
+  },
+  "errorsObserved": {
+    "console": [],
+    "runtime": [],
+    "log": [],
+    "http": [],
+    "anyErrors": false
+  },
+  "axe": {
+    "states": [
+      {
+        "state": "library-full",
+        "violations": 0,
+        "violationNodes": 0,
+        "passes": 40,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 1
+          }
+        ],
+        "incompleteNodes": 1
+      },
+      {
+        "state": "full-export-success",
+        "violations": 0,
+        "violationNodes": 0,
+        "passes": 41,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 1
+          }
+        ],
+        "incompleteNodes": 1
+      },
+      {
+        "state": "filtered-results",
+        "violations": 0,
+        "violationNodes": 0,
+        "passes": 40,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 1
+          }
+        ],
+        "incompleteNodes": 1
+      },
+      {
+        "state": "filtered-export-success",
+        "violations": 0,
+        "violationNodes": 0,
+        "passes": 41,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 1
+          }
+        ],
+        "incompleteNodes": 1
+      },
+      {
+        "state": "export-error",
+        "violations": 0,
+        "violationNodes": 0,
+        "passes": 41,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 1
+          }
+        ],
+        "incompleteNodes": 1
+      },
+      {
+        "state": "recovered-export-success",
+        "violations": 0,
+        "violationNodes": 0,
+        "passes": 41,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 1
+          }
+        ],
+        "incompleteNodes": 1
+      },
+      {
+        "state": "empty-disabled",
+        "violations": 0,
+        "violationNodes": 0,
+        "passes": 38,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 1
+          }
+        ],
+        "incompleteNodes": 1
+      }
+    ],
+    "caveat": "axe violations=0 in every scanned state. color-contrast incomplete nodes were NOT evaluated as passes and do not establish WCAG conformance."
+  },
+  "screens": [
+    "v4.77.0-saved-answers-archive-desktop-01-library-full.png",
+    "v4.77.0-saved-answers-archive-desktop-02-full-export-success.png",
+    "v4.77.0-saved-answers-archive-desktop-03-filtered-results.png",
+    "v4.77.0-saved-answers-archive-desktop-04-filtered-export-success.png",
+    "v4.77.0-saved-answers-archive-desktop-05-export-error.png",
+    "v4.77.0-saved-answers-archive-desktop-06-recovered-export-success.png",
+    "v4.77.0-saved-answers-archive-desktop-07-empty-disabled.png"
+  ],
+  "visualReview": "All seven final screenshots inspected for this viewport after the stale-notice fix: one 105-entry page with export control, full 100-entry success, a 3-result no-stale-notice state, 3-entry export success, inline local failure alert, recovered 1-entry success, and disabled export on a zero-match search.",
+  "defectsFoundAndFixed": [
+    {
+      "id": "stale-export-success-notice",
+      "foundBy": "Visual review of the first final-run screenshots plus recorded report state: after exporting 100 results and typing a filter, the old 100-entry notice was still above 3 matches; after exporting 1 result and searching for no matches, the old success notice was still shown.",
+      "fix": "Added noticeFromExportRef. Search edits/clears dismiss an export notice immediately; a useEffect on [query, paged.page, paged.pageSize] clears export notices on paging; refresh/delete also reset the flag. The archive test now has 7 checks and both Chrome harnesses assert no stale notice after scope changes.",
+      "verifiedBy": "Final desktop and mobile Chrome runs: 31/31 each, seven screenshots each; full verify + docs checks rerun from final source."
+    }
+  ],
+  "firstAttemptNotes": [
+    "QA harness assumption fixes only before the post-fix final run: has_next instead of has_more, Unicode character count instead of UTF-16 length, request object .path, and chrome field shown as unknown by the harness; installed Chrome version was read from its bundle plist for this evidence.",
+    "The first final-run pass (27/27 each) exposed a stale success notice on visual review; both viewports were rerun after the product fix and now pass 31/31 each."
+  ],
+  "limits": [
+    "Pure-frontend export of currently matching saved answers, newest first, hard-capped at the first 100. Other matches remain in the directory and the archive and notice disclose the omitted count.",
+    "Includes metadata, current shared note snapshot, and exact raw answer text only; files, images, tool steps, thinking, full transcripts and attachments are not included.",
+    "Reads existing saved-answer APIs with GET only. No server archive job, zip container, persistent export record or new schema; output is a client-side Markdown Blob handed to the browser download flow.",
+    "Search scope follows the existing literal saved-answer search, up to the newest 5000 scanned bookmarks. It is not semantic search or an archive of unsaved answers.",
+    "Real Chrome 159 automated checks do not replace manual visual review or screen-reader testing; no new model calls in this round."
+  ]
+}

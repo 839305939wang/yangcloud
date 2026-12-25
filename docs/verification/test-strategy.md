@@ -1,12 +1,14 @@
 # 测试策略
 
-> 2026-12-25 · v4.76.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
+> 2026-12-26 · v4.77.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
 
 ![发布与质量循环：版本演进、自动门槛、真实场景验收与证据留档](../diagrams/12-release-quality-loop.png)
 
 *图 12 · 质量不是一句“已验证”：每次都按同一组门槛跑，再把结果和没验证的部分一起留档。该图为 v2.2 图示快照，当前机制说明以本文和架构页为准。*
 
-**v4.76.0 已删除会话终止同步与可读错误页（最新）**：新增 `tests/session-gone.test.ts`（`pnpm test:session-gone`）**5项通过**，覆盖仅 `404 not_found_error` 才终止的分类与其它错误仍可重试、初载／静默刷新／SSE重连前补拉及6秒轮询守卫、错误页可见 `h1` 与 `role="alert"`／返回链接接线、手机44px作用域样式。真实加固生产 Chrome159，自建隔离空 QA 会话无本轮模型调用，桌面1440×900鼠标与手机390×844触控各 **15/15**（共30）：删除后约0.12秒提示、8秒无会话请求；硬刷新仅初载404、无事件流、7秒无新请求，返回列表可用。首轮 axe 抓到的 `page-has-heading-one` 已用共享 `PageHeader` 修好，四态 violations空但 contrast incomplete 仍不当通过。最终 `pnpm verify` 退出0：**539项自动检查／236 TS/TSX模块／236节点／0本地环／0层违规／Session组合74模块／Vite1991**。归档8 PNG＋2脱敏JSON；细节与边界以[验收报告](./acceptance-report.md)为准
+**v4.77.0 收藏回答目录的当前筛选导出为 Markdown 归档（最新）**：新增 `tests/saved-answers-archive.test.ts`（`pnpm test:saved-answers-archive`）**7项通过**：文件名 UTC时区格式与非法日期回退、最多100条与筛选／顺序披露、共享备注逐行引用与原始回答逐字保留、空结果与截断文案、原生导出按钮的加载／禁用／行内 alert 接线、手机44px与作用域样式、成功提示随搜索或分页结果集改变清除。真实加固生产 Chrome159、自有105条临时收藏，桌面1440×900鼠标与手机390×844触控各 **31/31**（共62）：全量导出100条／5条未导出，实际下载80,340字节、49,314 UTF‑8字符、2,358行、100标题，与独立渲染器逐字节相等；筛选3条、恢复后1条、本地注入失败告警与恢复、零匹配禁用均验证；全部118个请求只读、规范散列不变、无本轮模型调用。最终 `pnpm verify` 退出0：**546项自动检查／237 TS/TSX模块／237节点／0本地环／0层违规／Session组合75模块／Vite1992**。七态 `violations=[]`，但桌面每态1节点 `color-contrast` incomplete、手机0节点，**不当通过或 WCAG**。归档14 PNG＋2份脱敏JSON。细节与边界以[验收报告](./acceptance-report.md)为准
+
+**v4.76.0 已删除会话终止同步与可读错误页（历史）**：新增 `tests/session-gone.test.ts`（`pnpm test:session-gone`）**5项通过**，覆盖仅 `404 not_found_error` 才终止的分类与其它错误仍可重试、初载／静默刷新／SSE重连前补拉及6秒轮询守卫、错误页可见 `h1` 与 `role="alert"`／返回链接接线、手机44px作用域样式。真实加固生产 Chrome159，自建隔离空 QA 会话无本轮模型调用，桌面1440×900鼠标与手机390×844触控各 **15/15**（共30）：删除后约0.12秒提示、8秒无会话请求；硬刷新仅初载404、无事件流、7秒无新请求，返回列表可用。首轮 axe 抓到的 `page-has-heading-one` 已用共享 `PageHeader` 修好，四态 violations空但 contrast incomplete 仍不当通过。最终 `pnpm verify` 退出0：**539项自动检查／236 TS/TSX模块／236节点／0本地环／0层违规／Session组合74模块／Vite1991**。归档8 PNG＋2脱敏JSON；细节与边界以[验收报告](./acceptance-report.md)为准
 
 **v4.75.0 每条可读回答的只读定位链接与手机浮动控件（历史）**：扩展 `tests/answer-jump.test.ts`（`pnpm test:answer-jump`）**6项通过**：在原有单一合法 `event` 解析、诚实定位状态与最多8页自动补载之外，增加浏览器来源绝对 URL 与非法/缺失来源相对回退、通用定位文案、原生复制按钮接线／顺序／作用域样式。`tests/follow-latest.test.ts`（`pnpm test:follow-latest`）**4项通过**，增加未读数字 `aria-hidden` 气泡与手机44×44图标规则断言，保留完整按钮可访问名。真实加固生产 Chrome159 自有历史 Flash 夹具、无本轮模型调用：桌面1440×900鼠标与手机390×844触控各 **26/26**，真实剪贴板读回绝对 URL，两个回答各自聚焦高亮、草稿保留、API 只读和规范散列不变；真实触控复测点击中心命中复制按钮而不是浮动「回到最新」。最终 `pnpm verify` 退出0（`.research/qa/v475-final-verify.log`）：严格 TS、**534项自动检查／235 TS/TSX模块／235节点／0本地环／0层违规／Session组合73模块／Vite1990**；归档10 PNG＋2脱敏 JSON。四态 violations 空，但桌面12／11／1／23、手机6／5／0／21节点 contrast incomplete，**不当通过或 WCAG**。
 

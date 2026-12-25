@@ -4247,3 +4247,9 @@ body.modal-open { overflow: hidden; }
 @media (max-width: 600px) {
   .session-load-error-link { min-height: 44px; padding: 0 12px; vertical-align: middle; }
 }
+
+/* v4.77.0 — whole-results saved-answer archive export control. */
+.saved-answers-export { white-space: nowrap; }
+@media (max-width: 600px) {
+  .saved-answers-export { min-height: 44px; }
+}

@@ -1,13 +1,33 @@
 # 证据图库
 
-> 2026-12-25 · v4.76.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-26 · v4.77.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.76 → v4.75 → v4.74 → v4.73 → v4.72 → v4.71 → v4.70 → v4.69 → v4.68 → v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **912 件原始证据 = 719 PNG + 52 JPEG + 141 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.77 → v4.76 → v4.75 → v4.74 → v4.73 → v4.72 → v4.71 → v4.70 → v4.69 → v4.68 → v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **928 件原始证据 = 733 PNG + 52 JPEG + 143 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
 
-## v4.76.0 已删除会话停止实时同步，错误页有可见标题与可返回的链接（当前）
+## v4.77.0 收藏回答目录可把当前筛选结果导出一个 Markdown 归档（当前）
+
+**范围与结果**：加固生产、Chrome159、自有105条临时验收收藏（来自既有自建 QA 回答），本轮无新模型调用。目录标题区新增原生「导出当前结果」：只读当前工作区及当前有效搜索条件，沿用从新到旧顺序，每页50条遍历目录，最多取前100条并逐条读取详情。纯前端生成 `yangcloud.saved-answers` v1 UTF‑8 Markdown Blob，文件名取 UTC `yangcloud-saved-answers-YYYYMMDD-HHMMSSZ.md`；每项写会话标题、回答定位链接、收藏与原回答标识及时间、当前共享备注引用快照、逐字嵌入的原回答。说明如实写到实际导出条数／符合条件总数／上限外未导出数／筛选与扫描范围；零结果时按钮禁用，本地生成失败行内 alert 并可重试，不改规范数据或调用模型。桌面1440×900真实鼠标、手机390×844真实触控各 **31/31**，共 **62/62**。
+
+**发现并修复**：视觉复核发现筛选或翻页后仍残留上一轮全量导出的成功文案（已写100条却在3条或0条结果上方）；现成功提示以引用记录其属于当次结果集，搜索、翻页、刷新、删收藏或开始下一次导出即清除。
+
+| 真实操作状态 | 桌面1440×900 | 手机390×844 |
+|---|---|---|
+| 完整目录105条；「导出当前结果」可用 | ![桌面01-library-full](../evidence/v4.77.0-saved-answers-archive-desktop-01-library-full.png) | ![手机01-library-full](../evidence/v4.77.0-saved-answers-archive-mobile-01-library-full.png) |
+| 全量导出：包含100条，另5条未导出 | ![桌面02-full-export-success](../evidence/v4.77.0-saved-answers-archive-desktop-02-full-export-success.png) | ![手机02-full-export-success](../evidence/v4.77.0-saved-answers-archive-mobile-02-full-export-success.png) |
+| 搜索匹配3条；旧全量成功提示已清除 | ![桌面03-filtered-results](../evidence/v4.77.0-saved-answers-archive-desktop-03-filtered-results.png) | ![手机03-filtered-results](../evidence/v4.77.0-saved-answers-archive-mobile-03-filtered-results.png) |
+| 按当前筛选导出3条 Markdown 归档 | ![桌面04-filtered-export-success](../evidence/v4.77.0-saved-answers-archive-desktop-04-filtered-export-success.png) | ![手机04-filtered-export-success](../evidence/v4.77.0-saved-answers-archive-mobile-04-filtered-export-success.png) |
+| 本地 Blob 失败：行内 alert，不产生下载 | ![桌面05-export-error](../evidence/v4.77.0-saved-answers-archive-desktop-05-export-error.png) | ![手机05-export-error](../evidence/v4.77.0-saved-answers-archive-mobile-05-export-error.png) |
+| 恢复并重试：当前1条归档成功 | ![桌面06-recovered-export-success](../evidence/v4.77.0-saved-answers-archive-desktop-06-recovered-export-success.png) | ![手机06-recovered-export-success](../evidence/v4.77.0-saved-answers-archive-mobile-06-recovered-export-success.png) |
+| 无匹配结果：导出按钮禁用，无旧提示 | ![桌面07-empty-disabled](../evidence/v4.77.0-saved-answers-archive-desktop-07-empty-disabled.png) | ![手机07-empty-disabled](../evidence/v4.77.0-saved-answers-archive-mobile-07-empty-disabled.png) |
+
+- **证据与边界**：[桌面脱敏 JSON](../evidence/v4.77.0-saved-answers-archive-desktop-live.json) · [手机脱敏 JSON](../evidence/v4.77.0-saved-answers-archive-mobile-live.json)。全量下载80,340字节／49,314 UTF‑8字符／2,358行／100个标题，字节与独立渲染器相同；筛选后3条7,416字节、恢复后的1条1,293字节也相同；118个请求全为只读 GET，规范存储哈希不变，临时自建收藏验收后清理。七态 axe `violations=[]`，但桌面每态仍有1节点 `color-contrast` incomplete、手机七态0节点，**绝不当通过或 WCAG**。归档只含当前筛选最新的至多100条及其备注快照与原文，不含文件／图片／工具日志，不是加密备份、ZIP、云同步或后台任务；浏览器只生成并交给它保存。
+
+见 [ADR-0101](../decisions/0101-saved-answers-archive.md)、[归档架构](../architecture/saved-answers-archive.md)、[归档格式 v1](../reference/saved-answers-archive-format.md) 与 [验收报告](./acceptance-report.md)。
+
+## v4.76.0 已删除会话停止实时同步，错误页有可见标题与可返回的链接（历史）
 
 **范围与结果**：加固生产上用真实 Chrome159、自建隔离空 QA 会话。主动删除后页面不再无休止重试：只在规范 404 `not_found_error` 时把初始读取、静默刷新、SSE 重连前补拉与 6 秒轮询标为终止；其它错误保留原有重试路径。错误页替代会话主体，可见一级标题「无法打开这个会话」、`role="alert"` 说明与返回会话列表链接，没有输入框。桌面1440×900真实鼠标、手机390×844真实触控各 **15/15**，共 **30/30**；约0.12秒出现提示，8秒无后续会话请求；硬刷新无事件流且7秒无后续请求；零模型调用或业务写入。
 

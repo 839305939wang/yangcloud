@@ -1,4 +1,19 @@
-# 验收报告：v4.76.0 已删除会话停止无效实时同步并显示可读错误页（v4.75.0 及更早为历史）
+# 验收报告：v4.77.0 收藏回答目录可把当前筛选结果导出为一个 Markdown 归档（v4.76.0 及更早为历史）
+
+> **当前事实：2026-12-26（Asia/Shanghai）· YangCloud v4.77.0** · [文档中心](../README.md) · [ADR-0101](../decisions/0101-saved-answers-archive.md) · [归档架构](../architecture/saved-answers-archive.md) · [归档格式](../reference/saved-answers-archive-format.md) · [证据图库](./evidence-gallery.md)
+
+**交付与边界**：`/bookmarks` 标题区「刷新」旁新增原生「导出当前结果」，让收藏目录的一组结果能作为单个 Markdown 归档离线带走。它只读当前工作区与当前有效搜索条件：沿用从新到旧顺序，每页50条遍历匹配目录，最多取 `SAVED_ANSWERS_ARCHIVE_MAX = 100` 条并逐条 GET 详情；筛选与上限外的收藏仍留在目录。纯前端 `savedAnswersArchive.ts` 生成 `yangcloud.saved-answers` v1 的 UTF‑8 Markdown Blob，文件名取 UTC `yangcloud-saved-answers-YYYYMMDD-HHMMSSZ.md`；每项有会话标题、回答定位链接、收藏与原回答标识及时间、当前共享备注的逐行引用快照、以及原样嵌入的可读规范回答原文（仅在缺尾换行时补一个 LF）。文件头说明实际导出条数、符合条件总数、上限未导出数和搜索扫描范围／上限；零结果按钮禁用。无新后端路由、表、依赖、ENV、模型调用或费用，不改回答、事件、收藏、备注、预算；不是加密备份、ZIP、云同步、后台任务或完整会话快照，不包含工作区文件、图片和工具日志。
+
+**本轮发现并修复**：功能与格式实测通过后，人工审图发现旧导出成功文案没有被搜索范围变化清除：导出105条中的100条后筛选3条，旧「包含100条，另外5条未导出」仍悬在窄筛选上方；导出1条后清空搜索至零命中，旧成功提示也还在。现成功提示由引用记录其所属结果集，搜索词变更、翻页／页大小改变、刷新、取消收藏或开始下一次导出均立即清除；重新双视口截图复核，筛选、空结果与重试状态都没有残留旧提示。
+
+**浏览器验收**：加固生产、真实 Chrome159，自有105条临时验收收藏（来自既有自建 QA 回答，含多行备注；无本轮新模型调用或费用）。桌面1440×900真实鼠标与手机390×844真实触控各 **31/31**，共 **62/62**。目录显示105条并分页到3页；全量导出恰为前100条、另5条未导出，下载文件 **80,340 字节／49,314 UTF‑8字符／2,358行／100个条目标题**，实际文件与独立渲染器逐字节相等；当前筛选的3条（7,416字节）与恢复后的1条（1,293字节）也一致，备注快照、定位链接与原文保真。注入 `URL.createObjectURL` 抛错时只出现行内 `role=alert` 且无文件，恢复真实 API 后可重试；无匹配时按钮禁用且旧提示已清除。两个视口共118个 API 请求全为 GET，零业务写入，记录前后规范 DB 散列相同，浏览器 console/runtime/log/http 观察数组全空。归档 **14 PNG＋2 份脱敏 JSON**；docs/evidence 原始证据共928件：733 PNG／52 JPEG／143 JSON（另有README）。
+
+**自动门槛**：新增 `tests/saved-answers-archive.test.ts`（`pnpm test:saved-answers-archive`）**7项通过**，覆盖归档条数／顺序／筛选参数、UTF‑8文件名与时区、原文逐字与共享备注快照、空结果和截断披露、原生按钮与禁用／alert 接线、作用域与手机44px样式、导出成功提示随结果集变化清除。全量 `pnpm verify` 退出0（`.research/qa/v477-final-verify.log`）：严格 TypeScript、**546项自动检查／237 TS/TSX模块／237节点／0本地环／0层违规／Session组合75模块／Vite1992**；产物 `index-B0X0nbfo.js` 1,169.42kB（gzip348.77）、`index-Cp20gksW.css` 353.09kB（gzip67.09），懒加载 `TerminalPanel-BXodeI8J.js` 344.46kB 与 CSS 5.24kB，仅既有大 chunk 警告；临时 axe 副本已移除。
+
+**可访问性与未覆盖边界**：最终 axe 两视口七态（完整目录、全量导出成功、筛选结果、筛选导出成功、导出失败、恢复后成功、零结果禁用）均 `violations=[]`；桌面每一态仍有1个 `color-contrast` incomplete 节点，手机七态0节点，**工具未判定，绝不当通过或 WCAG 合规**。真实浏览器是 Chrome159 的桌面鼠标与手机触控模拟，不是实体手机或真实读屏器；未对全部浏览器、全部收藏组合或实际落盘作保证。导出只包含当前筛选最新的至多100条，可能在导出时的备注快照之后被修改，文件是明文且可能含敏感信息；不提供 ZIP、服务端归档任务、后台下载、跨设备同步或归档历史，失败可重试但不能把中断的导出称为部分成功。单机共享内核、软预算最多可超一格、答复语义未核验等边界仍见[路线与边界](../history/roadmap-and-limits.md)。
+
+
+## 历史验收：v4.76.0 已删除会话停止无效实时同步并显示可读错误页（原交付记录）
 
 > **当前事实：2026-12-25（Asia/Shanghai）· YangCloud v4.76.0** · [文档中心](../README.md) · [ADR-0100](../decisions/0100-deleted-session-sync-stop.md) · [停止同步架构](../architecture/deleted-session-sync-stop.md) · [证据图库](./evidence-gallery.md)
 

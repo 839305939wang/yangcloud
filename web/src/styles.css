@@ -4168,6 +4168,7 @@ body.modal-open { overflow: hidden; }
 .answer-jump-dismiss:hover { background: #f8ecd4; }
 .answer-jump-action:focus-visible, .answer-jump-dismiss:focus-visible { outline: 2px solid #2d6c4e; outline-offset: 2px; }
 .chat-msg.chat-answer-located { border-radius: 12px; background: #eaf4eb; box-shadow: 0 0 0 6px #eaf4eb; }
+.chat-msg.chat-answer-located .chat-meta { color: #2e5641; }
 .chat-msg.chat-answer-located:focus { outline: 2px solid #245e41; outline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) { .answer-jump-dot { animation: none; } }
 @media (max-width: 600px) {
@@ -4222,4 +4223,19 @@ body.modal-open { overflow: hidden; }
 .new-question-confirm .reuse-compare-card h3 { overflow-wrap: anywhere; }
 @media (max-width: 600px) {
   .chat-question-new-session { padding: 8px 9px; }
+}
+
+/* v4.75.0 — copy a durable link to an exact readable answer; no extra state or requests. */
+.chat-meta .chat-answer-link { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 32px; min-height: 32px; padding: 6px 8px; border: 0; border-radius: 8px; background: transparent; color: #365c46; font-family: inherit; font-size: 11px; font-weight: 600; line-height: 1.4; white-space: nowrap; cursor: pointer; }
+.chat-meta .chat-answer-link:hover { background: #e3eee3; color: #123d28; }
+.chat-meta .chat-answer-link:focus-visible { outline: 2px solid #2d6c4e; outline-offset: 2px; }
+.chat-answer-link > svg { flex: none; }
+@media (max-width: 600px) {
+.chat-jump-latest-count { display: none; }
+  .chat-meta .chat-answer-actions .chat-answer-link { min-height: 44px; min-width: 44px; padding: 8px 7px; }
+
+  /* v4.75 mobile: shrink the floating return control to an icon in the avatar rail so it no longer covers answer actions. */
+  .chat-stage > .chat-jump-latest { left: 12px; right: auto; width: 44px; min-width: 44px; min-height: 44px; padding: 0; gap: 0; justify-content: center; }
+  .chat-stage > .chat-jump-latest > span { display: none; }
+  .chat-stage > .chat-jump-latest > .chat-jump-latest-count { display: inline-flex; align-items: center; justify-content: center; position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; border: 1px solid #fffefb; border-radius: 999px; background: #245c41; color: #fff; font-size: 10px; font-weight: 700; line-height: 1; }
 }

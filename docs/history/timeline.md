@@ -1,12 +1,18 @@
 # 开发时间线与版本演进
 
-> 2026-12-23 · v4.74.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-25 · v4.75.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
 **一晚从 0 到 v2.2.0 不等于所有都一次写对。** 下表/叙述记录真实提交次序、每版目标、发现的问题与取舍；被修正的旧数字留在对应历史档案，不重写旧截图。下面的提交可由 `git log --oneline --decorate --stat` 核对；工作树提交是权威，文档中快照数值不代替 git。
 
-## v4.74.0 本轮结束提醒：当前浏览器记住进行中与已结束，显式查看，不挤占聊天区（当前）
+## v4.75.0 每条可读回答都可复制精确只读定位链接，修正手机浮动控件遮挡（当前）
+
+- **需求判断**：收藏详情已有回到原回答的精确链接，但用户未保存或只是引用一个步骤时，不必先收藏。给每个可读规范助手回答一个只读定位链接，复用既有定位器，不引入公开分享令牌或新的服务端状态。
+- **实现**：`answerJump.ts` 新增 `answerLinkUrl`，在当前浏览器来源下输出绝对 `/sessions/:sid?event=evt_…`，缺来源或非 http(s) 回退相对路径；`answerJumpMessage` 改成不绑定收藏的通用文案。`ChatEventItem` 的规范回答动作区加入既有 `CopyButton` 只复制链接，不写会话、不建书签、不调用模型。复用 `useAnswerJump` 的单一合法事件校验、可读规范回答匹配、最多8页静默补载、原生聚焦和约3.2秒高亮。手机真实触控发现底层宽药丸遮挡动作，改 ≤600px 为左侧头像栏44×44向下图标，保留完整可访问名与隐藏未读数字气泡；高亮元数据改深绿修正对比。
+- **真实验收**：加固生产与 Chrome159、自有历史 Flash 回答夹具，无本轮模型调用或费用。桌面1440×900鼠标、手机390×844真实触控各 **26/26**，真实剪贴板逐字等于两个回答各自的绝对 URL；打开聚焦并高亮正确回答，3.2秒后仅高亮消退，草稿保留，跨链接不串；全部 API 只读，DB 规范散列前后相同。归档10 PNG＋2脱敏 JSON，四态 axe violations 空但 contrast incomplete 不当通过或 WCAG。
+- **自动门槛**：`pnpm verify` 退出0：**534项自动检查／235 TS/TSX模块／235节点／0本地环／0层违规／Vite1990**。见 [ADR-0099](../decisions/0099-answer-link.md)、[定位链接架构](../architecture/answer-link.md)与[验收报告](../verification/acceptance-report.md)。
+## v4.74.0 本轮结束提醒：当前浏览器记住进行中与已结束，显式查看，不挤占聊天区（历史）
 
 - **需求判断**：长回答或工具回合可能运行数十秒到数分钟，用户切到别的标签做别的事容易忘记回来看。先提供明确可关闭、只属于当前浏览器的结束提醒，不承诺系统通知、不改变会话执行。
 - **实现**：纯前端 `completionReminder.ts` 存 `yangcloud.completion-reminder.v1`（只有 `on` 开启，失败回退关）并投影普通／进行中／已结束三种标签标题；`useCompletionReminder.ts` 只为此页亲眼观察的 `running`／`rescheduling`→`idle` 且非 `cancelled` 兑现提醒，初载或刷新不补播。工具条新增带 Bell 与真实 `aria-pressed` 的原生「结束提醒」；`CompletionReminderNotice.tsx` 用永远挂载的 polite live 区域和可关闭浅绿卡，说明真实收尾，提供「查看本轮结果」滚到最新、归还焦点并清理本回合提示，开关保持开启。提醒移到会话头后、主体网格外，在顶栏下 sticky，桌面与聊天列对齐，手机换行且关键按钮44px。真实回答 `###` 跳级被 axe 捕获，`markdownHeadings.ts` 只规整 Markdown AST 的标题展示深度（首级 `h2`、逐层最多加一），文字与代码不变。无新后端、表、依赖、模型调用或费用。

@@ -18,7 +18,7 @@
 | operations/ | 如何部署、升级、排障？ | 运行拓扑、备份、runbook | 随运维事实更新 |
 | history/ | 怎么走到今天？下一步不做什么？ | 历程、边界路线 | 追加，不改写过去 |
 | diagrams/ | 一图胜千言 | SVG 源、PNG 预览、manifest | 随相关页面更新 |
-| decisions/ | 当时为何这样决定？ | ADR-0001…0093 | 不重写 |
+| decisions/ | 当时为何这样决定？ | ADR-0001…0099 | 不重写 |
 | archive/ | 当时的交付是什么样？ | v1.0/ v2.1 原文 | 只存档 |
 | evidence/ | 原始凭证在哪里？ | 截图、axe、回归 JSON | 只增不改 |
 
@@ -28,7 +28,7 @@
 
 - 当前页第一行是 H1，紧接着用 blockquote 写日期/版本/返回入口；例如本文。
 - 历史归档页在 H1 下保留醒目的 **历史快照** 提示，说明被什么替代、不要当当前手册。
-- 当前说明以最新版本验收报告及其唯一规范页为准，不再在本手册复制门槛与测试数快照；截至 **v4.69.0** 的记录见 [验收报告](./verification/acceptance-report.md)、[ADR-0093 回合中排队](./decisions/0093-queued-followups.md)、[排队架构](./architecture/queued-followups.md)、[API 参考](./reference/api-queued-followups.md)与[实现决策索引](./decisions/README.md)。本手册只保留跨版本写作与验证约定；更早版本的指标仅属历史，不能当当前事实。
+- 当前说明以最新版本验收报告及其唯一规范页为准，不再在本手册复制门槛与测试数快照；截至 **v4.75.0** 的记录见 [验收报告](./verification/acceptance-report.md)、[ADR-0099 回答定位链接](./decisions/0099-answer-link.md)与[实现决策索引](./decisions/README.md)。本手册只保留跨版本写作与验证约定；更早版本的指标仅属历史，不能当当前事实。
 - 正文里凡是提到已有文件，都以 Markdown 链接给出相对路径；图写 alt 文本；代码块标注语言（bash、text、json、ts、sql 等）。
 - 不含绝对本机路径作为唯一位置；可以说明“仓库根的 server/src/…”。
 

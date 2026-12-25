@@ -1,13 +1,31 @@
 # 证据图库
 
-> 2026-12-23 · v4.74.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-25 · v4.75.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.74 → v4.73 → v4.72 → v4.71 → v4.70 → v4.69 → v4.68 → v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **840 件原始证据 = 657 PNG + 52 JPEG + 131 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.75 → v4.74 → v4.73 → v4.72 → v4.71 → v4.70 → v4.69 → v4.68 → v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **902 件原始证据 = 711 PNG + 52 JPEG + 139 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
 
-## v4.74.0 本轮结束提醒：浏览器本地提醒，不挤占聊天区（当前）
+## v4.75.0 每条可读回答可复制精确只读定位链接，手机浮动控件不再挡住操作（当前）
+
+**范围与结果**：每个可读规范助手回答的动作区新增原生「复制链接」，只把当前来源下带确切 `event` 的只读会话地址写入剪贴板；无有效来源则退回相对路径。打开仍用现有登录、同工作区定位器，自动最多补载8页较早历史、聚焦并短暂高亮确切回答，通用文案不再称其为收藏专属；不自动发送、不改草稿或规范历史，也不新建书签、分享令牌或 API。真实加固生产 Chrome159，自有历史 Flash 回答夹具，桌面1440×900真实鼠标、手机390×844真实触控各 **26/26**，共 **52/52**；无新模型调用或费用、API全只读、规范散列不变。
+
+**发现并修复**：真实触控确认手机上宽药丸「回到最新」会遮住「复制链接」按钮中心；改为左侧头像栏44×44图标，完整可访问名保留，未读数字改为隐藏的可访问气泡（桌面药丸不变）。axe 还捕获高亮回答的浅色元数据对比度不足，改深为 `#2e5641` 并加自动断言。
+
+| 真实操作状态 | 桌面1440×900 | 手机390×844 |
+|---|---|---|
+| 可读回答动作出现「复制链接」 | ![桌面answer-actions](../evidence/v4.75.0-answer-link-desktop-answer-actions.png) | ![手机answer-actions](../evidence/v4.75.0-answer-link-mobile-answer-actions.png) |
+| 点击复制：反馈已复制，剪贴板为绝对定位链接 | ![桌面link-copied](../evidence/v4.75.0-answer-link-desktop-link-copied.png) | ![手机link-copied](../evidence/v4.75.0-answer-link-mobile-link-copied.png) |
+| 打开链接：定位高亮长回答，草稿保留 | ![桌面located-rich-answer](../evidence/v4.75.0-answer-link-desktop-located-rich-answer.png) | ![手机located-rich-answer](../evidence/v4.75.0-answer-link-mobile-located-rich-answer.png) |
+| 复制另一条回答的独立链接 | ![桌面second-link-copied](../evidence/v4.75.0-answer-link-desktop-second-link-copied.png) | ![手机second-link-copied](../evidence/v4.75.0-answer-link-mobile-second-link-copied.png) |
+| 打开第二链接：只定位短回答「收到」 | ![桌面located-short-answer](../evidence/v4.75.0-answer-link-desktop-located-short-answer.png) | ![手机located-short-answer](../evidence/v4.75.0-answer-link-mobile-located-short-answer.png) |
+
+- **证据与边界**：[桌面脱敏 JSON](../evidence/v4.75.0-answer-link-desktop-live.json) · [手机脱敏 JSON](../evidence/v4.75.0-answer-link-mobile-live.json)。四态每视口 axe `violations=[]`，但桌面分别12／11／1／23、手机6／5／0／21节点仍为 `color-contrast` incomplete，**绝不当通过或 WCAG**。链接依赖当前登录、工作区与保留的可读历史，不是公开分享、永久锚点或跨设备授权补丁。
+
+见 [ADR-0099](../decisions/0099-answer-link.md)、[定位链接架构](../architecture/answer-link.md) 与 [验收报告](./acceptance-report.md)。
+
+## v4.74.0 本轮结束提醒：浏览器本地提醒，不挤占聊天区（历史）
 
 **范围与结果**：纯前端、默认关闭的当前浏览器本地提醒，不申请系统通知。真实加固生产、Chrome159、自有隔离 OpenCode Go Flash／Docker `direct` 会话：桌面1440×900真实鼠标、手机390×844真实触控各 **43/43**，共 **86/86**。开启后，仅本页实际观察到忙碌→空闲才提醒一次；标题从进行中变已结束。真实后台 target 验证隐藏时的标题，回到会话可见浅绿提醒卡；「查看本轮结果」滚到最新、焦点归还会话记录并清掉旧提示而开关保持开，刷新不重播。桌面真实完成记 `.05 credits`；手机记录一次失败重调度后成功 `.15 credits`。随后两视口均真实点击「停止本轮」得到 `cancelled`；即使开关还开着也不提醒，再用真实键盘关开关并刷新核对关闭持久。
 

@@ -63,6 +63,8 @@ check('timeline renders a focusable return action only while detached and announ
   assert.ok(unread.includes('aria-label="回到最新消息，收到 3 条新消息"'), 'button names the new count');
   assert.ok(unread.includes('class="chat-jump-latest-badge" aria-hidden="true">3 条新消息</span>'), 'visible badge hidden from duplicate naming');
   assert.ok(unread.includes('已离开最新位置，收到 3 条新消息。使用“回到最新”按钮查看。'), 'polite status describes departure and meaningful messages only');
+  assert.ok(unread.includes('class="chat-jump-latest-count" aria-hidden="true">3</span>'), 'compact mobile count repeats the already-named count visually only');
+  assert.ok(!away.includes('chat-jump-latest-count'), 'zero unread has no compact count');
   const hiddenCount = render(true, 0);
   assert.ok(!hiddenCount.includes('aria-hidden="true">0'), 'zero unread does not show a zero badge');
 });

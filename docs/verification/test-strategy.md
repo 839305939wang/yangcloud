@@ -1,12 +1,14 @@
 # 测试策略
 
-> 2026-12-23 · v4.74.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
+> 2026-12-25 · v4.75.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [证据图库](./evidence-gallery.md) · [边界与路线](../history/roadmap-and-limits.md)
 
 ![发布与质量循环：版本演进、自动门槛、真实场景验收与证据留档](../diagrams/12-release-quality-loop.png)
 
 *图 12 · 质量不是一句“已验证”：每次都按同一组门槛跑，再把结果和没验证的部分一起留档。该图为 v2.2 图示快照，当前机制说明以本文和架构页为准。*
 
-**v4.74.0 本轮结束提醒与可读标题层级（最新）**：新增 `tests/completion-reminder.test.ts`（`pnpm test:completion-reminder`）**6项通过**：本地偏好 `on` 才开与存储失败回退；标题普通／进行中／已结束三态；现有收尾说明与 cancelled 识别；SSR 原生开关、常驻 polite 状态、提醒内容及两个按钮；控制器接线、唯一提醒在网格之前、sticky 与手机44px布局、不申请通知权限；新 `tests/markdown-heading-order.test.ts`（`pnpm test:markdown-headings`）**3项通过**：真实回答起始 `###` 归一为 `h2` 而文字保真、逐级最多深一层、代码及行内代码不变。真实加固生产 Chrome159 两视口各 **43/43**：标题在真实后台 target 变已结束、回到页面查看提醒与归还焦点、刷新偏好持久不重播、真实停止取消不提醒、键盘关开关并刷新保持。首轮视觉与 axe 捕获提醒挤压聊天区／顶部遮挡及真实回答标题跳级，修复后两视口重跑。最终 `pnpm verify` 退出0：严格 TS、**533项自动检查／235 TS/TSX模块／235节点／0本地环／0层违规／Session组合73模块／Vite1990**；归档18 PNG＋2脱敏 JSON。所有态 `violations=[]`，但桌面3／3／7／15／14／14／23／21与手机2／2／3／8／8／8／11／10节点 contrast incomplete，**不当通过或WCAG**。
+**v4.75.0 每条可读回答的只读定位链接与手机浮动控件（最新）**：扩展 `tests/answer-jump.test.ts`（`pnpm test:answer-jump`）**6项通过**：在原有单一合法 `event` 解析、诚实定位状态与最多8页自动补载之外，增加浏览器来源绝对 URL 与非法/缺失来源相对回退、通用定位文案、原生复制按钮接线／顺序／作用域样式。`tests/follow-latest.test.ts`（`pnpm test:follow-latest`）**4项通过**，增加未读数字 `aria-hidden` 气泡与手机44×44图标规则断言，保留完整按钮可访问名。真实加固生产 Chrome159 自有历史 Flash 夹具、无本轮模型调用：桌面1440×900鼠标与手机390×844触控各 **26/26**，真实剪贴板读回绝对 URL，两个回答各自聚焦高亮、草稿保留、API 只读和规范散列不变；真实触控复测点击中心命中复制按钮而不是浮动「回到最新」。最终 `pnpm verify` 退出0（`.research/qa/v475-final-verify.log`）：严格 TS、**534项自动检查／235 TS/TSX模块／235节点／0本地环／0层违规／Session组合73模块／Vite1990**；归档10 PNG＋2脱敏 JSON。四态 violations 空，但桌面12／11／1／23、手机6／5／0／21节点 contrast incomplete，**不当通过或 WCAG**。
+
+**v4.74.0 本轮结束提醒与可读标题层级（历史）**：新增 `tests/completion-reminder.test.ts`（`pnpm test:completion-reminder`）**6项通过**：本地偏好 `on` 才开与存储失败回退；标题普通／进行中／已结束三态；现有收尾说明与 cancelled 识别；SSR 原生开关、常驻 polite 状态、提醒内容及两个按钮；控制器接线、唯一提醒在网格之前、sticky 与手机44px布局、不申请通知权限；新 `tests/markdown-heading-order.test.ts`（`pnpm test:markdown-headings`）**3项通过**：真实回答起始 `###` 归一为 `h2` 而文字保真、逐级最多深一层、代码及行内代码不变。真实加固生产 Chrome159 两视口各 **43/43**：标题在真实后台 target 变已结束、回到页面查看提醒与归还焦点、刷新偏好持久不重播、真实停止取消不提醒、键盘关开关并刷新保持。首轮视觉与 axe 捕获提醒挤压聊天区／顶部遮挡及真实回答标题跳级，修复后两视口重跑。最终 `pnpm verify` 退出0：严格 TS、**533项自动检查／235 TS/TSX模块／235节点／0本地环／0层违规／Session组合73模块／Vite1990**；归档18 PNG＋2脱敏 JSON。所有态 `violations=[]`，但桌面3／3／7／15／14／14／23／21与手机2／2／3／8／8／8／11／10节点 contrast incomplete，**不当通过或WCAG**。
 
 **v4.73.0 新会话再问与完整预填（历史）**：新增 `tests/new-session-reuse.test.ts`（`pnpm test:new-session-reuse`）**6项通过**：预选只取可用 Agent／环境并保留有效记忆；查询与完整 Unicode 提问的一次性导航；180字符节选不改完整种子；确认框原生语义与不继承边界文案；仅纯文字规范提问有动作（归档／终止也可，图片／混合／空白不可）；静态接线无自动发送并有作用域样式。真实 Chrome159 两视口各 **37/37**：确认取消不改稿、设置预选与来源、完整233字符逐字预填、未发送与硬刷新保留、返回原会话草稿保持、零额外写入（仅每端一次创建空会话）与零模型费用。最终 `pnpm verify` 退出0：严格 TS、**524项自动检查／231 TS/TSX模块／231节点／0本地环／0层违规／Session组合69模块／Vite1986**；axe violations空但 desktop及mobile各态仍有 contrast incomplete，**不当通过或WCAG**。
 

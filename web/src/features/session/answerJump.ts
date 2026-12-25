@@ -1,4 +1,4 @@
-/** Literal deep-link parsing and user-facing location state for saved-answer links. */
+/** Literal deep-link parsing and user-facing location state for links to an exact answer. */
 export const ANSWER_JUMP_AUTO_PAGES = 8;
 export const ANSWER_JUMP_HIGHLIGHT_MS = 3200;
 export const ANSWER_JUMP_EVENT_ID = /^evt_[A-Za-z0-9_-]{1,120}$/;
@@ -29,14 +29,24 @@ export function answerJumpHref(sessionId: string, eventId: string): string {
   return '/sessions/' + encodeURIComponent(sessionId) + '?event=' + encodeURIComponent(eventId);
 }
 
+/** A copied link is absolute in a browser; a missing or invalid origin falls back to the same-origin path. */
+export function answerLinkUrl(origin: string | undefined, sessionId: string, eventId: string): string {
+  const href = answerJumpHref(sessionId, eventId);
+  if (!origin) return href;
+  try {
+    const url = new URL(href, origin);
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : href;
+  } catch { return href; }
+}
+
 export function answerJumpMessage(state: AnswerJumpState): string {
   switch (state.status) {
-    case 'locating': return state.pages > 0 ? '正在查找较早记录中的原回答… 已查找 ' + state.pages + ' 页记录' : '正在定位收藏的原回答…';
-    case 'located': return '已定位到收藏的原回答。';
-    case 'missing': return state.canContinue ? '已自动查找 ' + state.pages + ' 页较早记录，仍未找到这条原回答。可以继续向更早记录查找。' : '未能定位这条原回答。它可能不在当前保留的可读记录中。';
-    case 'unreadable': return '这条链接指向的不是可读的收藏回答，无法定位。';
-    case 'invalid': return '原回答定位参数无效，未执行跳转。';
-    case 'error': return '较早记录加载失败，未能定位原回答。';
+    case 'locating': return state.pages > 0 ? '正在查找较早记录中的回答… 已查找 ' + state.pages + ' 页记录' : '正在定位这条回答…';
+    case 'located': return '已定位到这条回答。';
+    case 'missing': return state.canContinue ? '已自动查找 ' + state.pages + ' 页较早记录，仍未找到这条回答。可以继续向更早记录查找。' : '未能定位这条回答。它可能不在当前保留的可读记录中。';
+    case 'unreadable': return '这条链接指向的不是可读回答，无法定位。';
+    case 'invalid': return '回答定位参数无效，未执行跳转。';
+    case 'error': return '较早记录加载失败，未能定位这条回答。';
     default: return '';
   }
 }

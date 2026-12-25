@@ -87,6 +87,7 @@ export default function ChatTimeline(props: ChatTimelineProps) {
                 <ArrowDown size={16} strokeWidth={2} aria-hidden="true" />
                 <span>回到最新</span>
                 {unseenMessages > 0 ? <span className="chat-jump-latest-badge" aria-hidden="true">{unseenMessages} 条新消息</span> : null}
+                {unseenMessages > 0 ? <span className="chat-jump-latest-count" aria-hidden="true">{unseenMessages}</span> : null}
               </button>
             ) : null}
             {quoteCandidate && onQuoteSelection ? (

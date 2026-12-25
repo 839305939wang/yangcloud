@@ -1,0 +1,363 @@
+{
+  "schema": "yangcloud-live-acceptance/v475",
+  "version": "4.75.0",
+  "feature": "per-answer-copy-link",
+  "status": "final-pass",
+  "mode": "mobile",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "browser": "Google Chrome 159.0.8154.110",
+  "startedAt": "2026-12-25T14:47:26.138Z",
+  "finishedAt": "2026-12-25T14:47:36.875Z",
+  "passed": 26,
+  "total": 26,
+  "failures": [],
+  "health": {
+    "version": "4.75.0",
+    "status": "ok",
+    "ready": "ready",
+    "ok": true,
+    "checks": {
+      "database": "ok",
+      "request_log": "ok"
+    },
+    "registration": "closed",
+    "secure_cookies": true,
+    "hsts": true
+  },
+  "checks": [
+    {
+      "name": "own hardened production reports v4.75.0 ready with closed registration, secure cookies and HSTS",
+      "ok": true
+    },
+    {
+      "name": "fixture has two own readable answers with no bookmarks before QA",
+      "ok": true
+    },
+    {
+      "name": "session renders exactly its two canonical readable answers with one copy-link control apiece",
+      "ok": true
+    },
+    {
+      "name": "each copy-link control is a native button with an explicit accessible name and title",
+      "ok": true
+    },
+    {
+      "name": "no link action appears on user messages or outside the answer action group",
+      "ok": true
+    },
+    {
+      "name": "local draft is accepted before copying and is never sent",
+      "ok": true
+    },
+    {
+      "name": "answer action group fits both viewports after adding the link control and every target meets its baseline height",
+      "ok": true
+    },
+    {
+      "name": "link control is readable next to the existing answer actions without lost or oversized text",
+      "ok": true
+    },
+    {
+      "name": "axe answer-actions reports zero violations",
+      "ok": true
+    },
+    {
+      "name": "clicking the long answer link puts its exact absolute same-workspace URL on the real clipboard",
+      "ok": true
+    },
+    {
+      "name": "copied feedback is visible and exposed to assistive tech, while the draft stays untouched",
+      "ok": true
+    },
+    {
+      "name": "copying writes only to the clipboard: no request or database mutation",
+      "ok": true
+    },
+    {
+      "name": "axe link-copied reports zero violations",
+      "ok": true
+    },
+    {
+      "name": "copy feedback resets to the original label and accessible name without another click",
+      "ok": true
+    },
+    {
+      "name": "opening the copied URL reloads the exact session and focuses and highlights the intended answer",
+      "ok": true
+    },
+    {
+      "name": "the generic locator now speaks calmly about this answer rather than assuming a saved-answer entry",
+      "ok": true
+    },
+    {
+      "name": "the same session draft is still restored after following the copied link",
+      "ok": true
+    },
+    {
+      "name": "axe located reports zero violations",
+      "ok": true
+    },
+    {
+      "name": "the temporary highlight ends after focus lands while the located status and draft remain",
+      "ok": true
+    },
+    {
+      "name": "the floating return control leaves the centre of the mobile answer copy-link button exposed",
+      "ok": true
+    },
+    {
+      "name": "the other visible answer offers its own distinct precise link and copying it adds no requests",
+      "ok": true
+    },
+    {
+      "name": "the second copied URL lands on its own answer and leaves the first unhighlighted",
+      "ok": true
+    },
+    {
+      "name": "axe located-short reports zero violations",
+      "ok": true
+    },
+    {
+      "name": "all interaction traffic in this QA stayed read-only",
+      "ok": true
+    },
+    {
+      "name": "returning normally to the session keeps the same local draft and does not retroactively highlight or locate an answer",
+      "ok": true
+    },
+    {
+      "name": "canonical rows, session usage and bookmark count are byte-identical; browser logging has no errors",
+      "ok": true
+    }
+  ],
+  "fixture": {
+    "ownership": "own historical QA fixture, no new model calls or bookmarks",
+    "sessionId": "sess_7a110e8011cd1361dbff9526",
+    "title": "QA v4.56.0｜收起长回答与定位后自动展开",
+    "answers": [
+      {
+        "id": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+        "kind": "rich"
+      },
+      {
+        "id": "evt_a27a6d47aea4fadc4be7576f64768c72",
+        "kind": "short"
+      }
+    ]
+  },
+  "errors": {
+    "console": [],
+    "runtime": [],
+    "log": [],
+    "http": []
+  },
+  "notes": [
+    "Real Chrome with real pointer or touch input and real clipboard readback. Own historical QA fixture and local draft only; no model calls, new sessions or bookmarks this round.",
+    "Axe violations are zero; incomplete color-contrast findings are reported, never counted as passed or as WCAG certification."
+  ],
+  "axeCaveat": "Automated axe found zero violations in all four states per viewport. Incomplete color-contrast nodes remain and were not manually certified: mobile-answer-actions: passes=46, incomplete color-contrast nodes=6; mobile-link-copied: passes=46, incomplete color-contrast nodes=5; mobile-located: passes=46, incomplete color-contrast nodes=0; mobile-located-short: passes=46, incomplete color-contrast nodes=21.",
+  "axe": [
+    {
+      "state": "mobile-answer-actions",
+      "violations": 0,
+      "passes": 46,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 6
+        }
+      ]
+    },
+    {
+      "state": "mobile-link-copied",
+      "violations": 0,
+      "passes": 46,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 5
+        }
+      ]
+    },
+    {
+      "state": "mobile-located",
+      "violations": 0,
+      "passes": 46,
+      "incomplete": []
+    },
+    {
+      "state": "mobile-located-short",
+      "violations": 0,
+      "passes": 46,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 21
+        }
+      ]
+    }
+  ],
+  "observations": {
+    "initialLinkCount": 2,
+    "initialAnswerCount": 2,
+    "actions": [
+      {
+        "text": "复制回答",
+        "width": 78,
+        "height": 44
+      },
+      {
+        "text": "纯文本",
+        "width": 64,
+        "height": 44
+      },
+      {
+        "text": "复制链接",
+        "width": 76,
+        "height": 44
+      },
+      {
+        "text": "引用",
+        "width": 53,
+        "height": 44
+      },
+      {
+        "text": "收起",
+        "width": 53,
+        "height": 44
+      }
+    ],
+    "longLink": {
+      "tag": "BUTTON",
+      "type": "button",
+      "className": "copy-btn chat-answer-link",
+      "text": "复制链接",
+      "ariaLabel": "复制这条回答的定位链接",
+      "title": "复制这条回答的定位链接",
+      "sr": "",
+      "disabled": false,
+      "box": {
+        "x": 232,
+        "y": 378.2,
+        "w": 76,
+        "h": 44,
+        "right": 308,
+        "bottom": 422.2
+      }
+    },
+    "copyLong": {
+      "clipboardEqualsExpected": true,
+      "clipboard": "http://127.0.0.1:4310/sessions/sess_7a110e8011cd1361dbff9526?event=evt_0f1182e7852ddf218bef4b5dd08bb52e",
+      "feedback": {
+        "text": "已复制 已复制到剪贴板",
+        "ariaLabel": "已复制",
+        "sr": "已复制到剪贴板"
+      },
+      "draft": "链接草稿 KEEP475-mobile",
+      "requestsDelta": 0
+    },
+    "locatedLong": [
+      {
+        "eventId": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+        "located": true,
+        "focused": true,
+        "answerChars": 1731
+      },
+      {
+        "eventId": "evt_a27a6d47aea4fadc4be7576f64768c72",
+        "located": false,
+        "focused": false,
+        "answerChars": 3
+      }
+    ],
+    "settledLong": [
+      {
+        "eventId": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+        "located": false,
+        "focused": true,
+        "answerChars": 1731
+      },
+      {
+        "eventId": "evt_a27a6d47aea4fadc4be7576f64768c72",
+        "located": false,
+        "focused": false,
+        "answerChars": 3
+      }
+    ],
+    "secondLinkCenterHit": {
+      "tag": "SPAN",
+      "cls": "",
+      "inside": true,
+      "box": {
+        "x": 232,
+        "y": 400.015625,
+        "w": 76,
+        "h": 44,
+        "text": "复制链接",
+        "disabled": false
+      }
+    },
+    "copyShort": {
+      "clipboardEqualsExpected": true,
+      "clipboard": "http://127.0.0.1:4310/sessions/sess_7a110e8011cd1361dbff9526?event=evt_a27a6d47aea4fadc4be7576f64768c72",
+      "feedback": {
+        "text": "已复制 已复制到剪贴板",
+        "ariaLabel": "已复制",
+        "sr": "已复制到剪贴板"
+      },
+      "draft": null,
+      "requestsDelta": 0
+    },
+    "locatedShort": [
+      {
+        "eventId": "evt_0f1182e7852ddf218bef4b5dd08bb52e",
+        "located": false,
+        "focused": false,
+        "answerChars": 1731
+      },
+      {
+        "eventId": "evt_a27a6d47aea4fadc4be7576f64768c72",
+        "located": true,
+        "focused": true,
+        "answerChars": 3
+      }
+    ],
+    "beforeDb": {
+      "session": "d95a8fb81724f8f5b249e480ad7d9da1fbe56978c98695f5033837446b4ab289",
+      "events": "f52bf09e9f184e90ee5d48cf2fba5ba5836fe7b11c32b98901e2c2f54d15c113",
+      "turns": "8e0719d3e86a8754aab60a2722a87851595fcae281c03553b513154d495e9f19",
+      "usage": "aaaf02f5dce11a141db445a3d0fbda51a852dd4b4b6d548e590972fa60a2295c",
+      "bookmarks": 0
+    },
+    "afterDb": {
+      "session": "d95a8fb81724f8f5b249e480ad7d9da1fbe56978c98695f5033837446b4ab289",
+      "events": "f52bf09e9f184e90ee5d48cf2fba5ba5836fe7b11c32b98901e2c2f54d15c113",
+      "turns": "8e0719d3e86a8754aab60a2722a87851595fcae281c03553b513154d495e9f19",
+      "usage": "aaaf02f5dce11a141db445a3d0fbda51a852dd4b4b6d548e590972fa60a2295c",
+      "bookmarks": 0
+    },
+    "dbHashesEqual": true,
+    "nonGetApiRequests": 0
+  },
+  "screens": [
+    "v4.75.0-answer-link-mobile-answer-actions.png",
+    "v4.75.0-answer-link-mobile-link-copied.png",
+    "v4.75.0-answer-link-mobile-located-rich-answer.png",
+    "v4.75.0-answer-link-mobile-second-link-copied.png",
+    "v4.75.0-answer-link-mobile-located-short-answer.png"
+  ],
+  "defectsFoundAndFixed": [
+    {
+      "finding": "Desktop axe flagged the metadata of the highlighted located answer: #9a9d93 on #eaf4eb, 2.44:1",
+      "fix": "Scoped .chat-msg.chat-answer-located .chat-meta { color:#2e5641; } plus a regression assertion; reran both viewports."
+    },
+    {
+      "finding": "On 390px mobile the wide floating 回到最新 新消息 control covered the centre of the per-answer copy-link button and intercepted real touch input",
+      "fix": "At <=600px relocated floating return control to a 44x44 icon-only button in the left avatar rail, hid the visual label and kept a compact aria-hidden unread count badge; desktop pill unchanged. Added hit-test and focused tests; rerun passed at the button centre."
+    }
+  ],
+  "visualReview": "Final desktop and mobile screenshots inspected after the mobile fix; no remaining visual defect."
+}

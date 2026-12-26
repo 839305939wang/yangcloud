@@ -17,6 +17,7 @@ import { useTranscriptView } from './useTranscriptView';
 import { useReadingSize } from './useReadingSize';
 import { useSessionContextCheckpoint } from './useSessionContextCheckpoint';
 import { useSessionStepLimit } from './useSessionStepLimit';
+import { useSessionInstructions } from './useSessionInstructions';
 import { useSessionDisabledTools } from './useSessionDisabledTools';
 import { useCompletionReminder } from './useCompletionReminder';
 import { questionReuseConflict, type QuestionReuseConflict } from './questionReuse';
@@ -390,6 +391,7 @@ export function useSessionController(id: string, starterPrompt: string) {
   const cannotSend = !!session && (!!session.archived_at || session.status === 'terminated');
   const checkpoint = useSessionContextCheckpoint(id, session, setSession, busy, cannotSend, sending);
   const stepLimit = useSessionStepLimit(id, session, setSession, busy, cannotSend, sending);
+  const instruction = useSessionInstructions(id, session, setSession, busy, cannotSend, sending);
   const toolControls = useSessionDisabledTools(id, session, setSession, busy, cannotSend, sending);
   const completionReminder = useCompletionReminder({ sessionId: id, title: session ? (session.title || '会话') : '', status: session?.status || '', busy, stopReason: session?.stop_reason });
 
@@ -786,6 +788,7 @@ export function useSessionController(id: string, starterPrompt: string) {
     budgetOpen, setBudgetOpen, budgetSaving, budgetError, clearBudgetError, openBudget, saveBudget,
     checkpoint: checkpoint.checkpointView, checkpointLoading: checkpoint.checkpointLoading, checkpointError: checkpoint.checkpointError, checkpointNotice: checkpoint.checkpointNotice, checkpointDialogOpen: checkpoint.checkpointDialogOpen, checkpointGenerating: checkpoint.checkpointGenerating, checkpointClearing: checkpoint.checkpointClearing, openCheckpointDialog: checkpoint.openCheckpointDialog, closeCheckpointDialog: checkpoint.closeCheckpointDialog, generateCheckpoint: checkpoint.generateCheckpoint, clearCheckpoint: checkpoint.clearCheckpoint,
     stepLimitDialogOpen: stepLimit.stepLimitDialogOpen, stepLimitSaving: stepLimit.stepLimitSaving, stepLimitError: stepLimit.stepLimitError, stepLimitNotice: stepLimit.stepLimitNotice, openStepLimitDialog: stepLimit.openStepLimitDialog, closeStepLimitDialog: stepLimit.closeStepLimitDialog, clearStepLimitError: stepLimit.clearStepLimitError, saveStepLimit: stepLimit.saveStepLimit,
+    instructionDialogOpen: instruction.instructionDialogOpen, instructionSaving: instruction.instructionSaving, instructionError: instruction.instructionError, instructionNotice: instruction.instructionNotice, openInstructionDialog: instruction.openInstructionDialog, closeInstructionDialog: instruction.closeInstructionDialog, clearInstructionError: instruction.clearInstructionError, saveUserInstructions: instruction.saveUserInstructions,
     toolsDialogOpen: toolControls.toolsDialogOpen, toolsSaving: toolControls.toolsSaving, toolsError: toolControls.toolsError, toolsNotice: toolControls.toolsNotice, openToolsDialog: toolControls.openToolsDialog, closeToolsDialog: toolControls.closeToolsDialog, clearToolsError: toolControls.clearToolsError, saveDisabledTools: toolControls.saveDisabledTools,
     modelSaving, modelPickerOpen, setModelPickerOpen, saveSessionModel,
     input, setInput, draftStatus: draft.status, draftRestored: draft.restored, pendingImages, uploadingImages, uploadImages, removeImage, retryImage, sending, stopping, actionError,

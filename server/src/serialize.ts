@@ -11,6 +11,7 @@ import { serverDefaultMaxSteps, sessionMaxSteps, sessionMaxStepsSource } from '.
 import { deploymentScheduleFromRow } from './deployment-schedule.ts';
 import { queuedFollowupFor } from './session-followups.ts';
 import { sessionDisabledTools } from './session-tool-controls.ts';
+import { sessionInstructions } from './session-instructions.ts';
 
 export function sandboxLifecyclePublic(s: any): any {
   const ttl = sandboxIdleTtlMs();
@@ -76,6 +77,8 @@ export function sessionPublic(s: any): any {
     web_tools_enabled: !!s.web_tools_enabled,
     // v4.83: core tools omitted only for this session; [] means follow the frozen Agent tool list.
     disabled_tools: sessionDisabledTools(s),
+    // v4.84: prompt-level guidance saved for this session's future turns; never a permission.
+    user_instructions: sessionInstructions(s),
     queued_followup: queuedFollowupFor(s.id),
     created_at: s.created_at, updated_at: s.updated_at,
     usage: { model_credits: Number(s.model_credits || 0), sandbox_runtime_credits: Number(s.sandbox_runtime_credits || 0), tool_credits: J(s.tool_credits, {}), total_credits: Number(s.total_credits || 0) },

@@ -1,0 +1,1365 @@
+{
+  "schema": "yangcloud-live-acceptance/v484",
+  "mode": "desktop",
+  "viewport": [
+    1440,
+    900
+  ],
+  "status": "passed",
+  "passed": 30,
+  "total": 30,
+  "failed": 0,
+  "fatal": null,
+  "health": {
+    "name": "yangcloud",
+    "version": "4.84.0",
+    "status": "ok",
+    "remote_access": {
+      "registration": "closed",
+      "registration_enabled": false,
+      "secure_cookies": true,
+      "hsts": true,
+      "valid": true
+    }
+  },
+  "checks": [
+    {
+      "name": "hardened production health serves v4.84.0",
+      "ok": true,
+      "detail": {
+        "name": "yangcloud",
+        "version": "4.84.0",
+        "status": "ok",
+        "remote_access": {
+          "registration": "closed",
+          "registration_enabled": false,
+          "secure_cookies": true,
+          "hsts": true,
+          "valid": true
+        }
+      }
+    },
+    {
+      "name": "isolated Flash Agent and idle sessions created; both start without saved instructions",
+      "ok": true,
+      "detail": {
+        "user_instructions": "",
+        "guardInstructions": "",
+        "mode": "execute",
+        "fixture": {
+          "agentId": "agent_00968a3e79466203fa0b2ed7",
+          "agentName": "QA v4.84.0 会话补充要求 desktop my3zvktv",
+          "model": "opencode-go:deepseek-v4.1-flash",
+          "sessionId": "sess_f051458349a6bd5e7470e7a1",
+          "guardId": "sess_2f527020c8824f79f9aabdda",
+          "responseMode": "execute",
+          "tools": null,
+          "modelName": "DeepSeek V4.1 Flash 1214"
+        }
+      }
+    },
+    {
+      "name": "empty instructions card explains the feature, has no preview, and exposes an enabled native 设置要求 button",
+      "ok": true,
+      "detail": {
+        "prompt": "还没有补充要求。可以记下希望这个会话之后持续遵守的偏好或工作约定。",
+        "buttonText": "设置要求",
+        "buttonH": 32,
+        "docOverflow": false
+      }
+    },
+    {
+      "name": "empty instructions dialog is a focused modal with title, explanatory subtitle, labelled textarea and 0/4000 count",
+      "ok": true,
+      "detail": {
+        "title": "本会话补充要求",
+        "sub": "给这个会话之后的回合留存持久有效的偏好或工作约定。它只是提示，不会改写智能体，也不会增加任何能力。",
+        "count": "0 / 4000 字符",
+        "rect": {
+          "x": 485,
+          "y": 145,
+          "w": 470,
+          "h": 609
+        },
+        "fits": true
+      }
+    },
+    {
+      "name": "empty dialog initially disables save, leaves cancel enabled, and discloses the prompt-only limitations",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "text": "",
+            "aria": "关闭弹窗",
+            "disabled": false,
+            "h": 32,
+            "cls": "icon-btn"
+          },
+          {
+            "text": "取消",
+            "aria": "",
+            "disabled": false,
+            "h": 37,
+            "cls": "btn btn-secondary btn-md"
+          },
+          {
+            "text": "保存要求",
+            "aria": "",
+            "disabled": true,
+            "h": 37,
+            "cls": "btn btn-primary btn-md"
+          }
+        ],
+        "note": "这是给模型的补充提示，不是权限或安全规则。模型可能忽略、误解或无法完全遵守；若与平台规则或当前答复模式冲突，以平台规则为准。 不会修改智能体快照、已有记录或文件，也不会改变工具、模型、预算和每轮步骤上限；不能借此启用工具或绕过限制。 要求保存在当前工作区，工作区成员均可查看和编辑；其他会话和智能体不受影响。"
+      }
+    },
+    {
+      "name": "typing via real browser input updates the controlled textarea, character count and enables save",
+      "ok": true,
+      "detail": {
+        "count": "15 / 4000 字符",
+        "value": "草稿：请先给结论，再解释依据。",
+        "buttons": [
+          {
+            "text": "",
+            "aria": "关闭弹窗",
+            "disabled": false,
+            "h": 32,
+            "cls": "icon-btn"
+          },
+          {
+            "text": "取消",
+            "aria": "",
+            "disabled": false,
+            "h": 37,
+            "cls": "btn btn-secondary btn-md"
+          },
+          {
+            "text": "保存要求",
+            "aria": "",
+            "disabled": false,
+            "h": 37,
+            "cls": "btn btn-primary btn-md"
+          }
+        ]
+      }
+    },
+    {
+      "name": "cancelling a dirty draft opens the shared discard confirmation with warning and discard/cancel actions",
+      "ok": true,
+      "detail": {
+        "modals": 2,
+        "title": "放弃未保存的修改？",
+        "text": "本会话补充要求尚未保存。关闭后，这次修改不会生效。",
+        "hasDiscard": true,
+        "hasCancel": true
+      }
+    },
+    {
+      "name": "choosing 取消 in the discard guard returns to the same dirty draft with save still enabled",
+      "ok": true,
+      "detail": {
+        "value": "草稿：请先给结论，再解释依据。",
+        "count": "15 / 4000 字符"
+      }
+    },
+    {
+      "name": "4001 characters triggers inline local validation, is-over count, aria-invalid and a disabled save without an HTTP request",
+      "ok": true,
+      "detail": {
+        "count": "4001 / 4000 字符",
+        "ariaInvalid": "true",
+        "errors": [
+          "补充要求最多 4000 个字符；请缩短后再保存。原要求没有变化。"
+        ],
+        "buttons": [
+          {
+            "text": "",
+            "aria": "关闭弹窗",
+            "disabled": false,
+            "h": 32,
+            "cls": "icon-btn"
+          },
+          {
+            "text": "取消",
+            "aria": "",
+            "disabled": false,
+            "h": 37,
+            "cls": "btn btn-secondary btn-md"
+          },
+          {
+            "text": "保存要求",
+            "aria": "",
+            "disabled": true,
+            "h": 37,
+            "cls": "btn btn-primary btn-md"
+          }
+        ],
+        "describedBy": "_r_r_ _r_s_"
+      }
+    },
+    {
+      "name": "valid multiline instruction clears the error and enables save with the exact code-point count",
+      "ok": true,
+      "detail": {
+        "count": "82 / 4000 字符",
+        "buttons": [
+          {
+            "text": "",
+            "aria": "关闭弹窗",
+            "disabled": false,
+            "h": 32,
+            "cls": "icon-btn"
+          },
+          {
+            "text": "取消",
+            "aria": "",
+            "disabled": false,
+            "h": 37,
+            "cls": "btn btn-secondary btn-md"
+          },
+          {
+            "text": "保存要求",
+            "aria": "",
+            "disabled": false,
+            "h": 37,
+            "cls": "btn btn-primary btn-md"
+          }
+        ]
+      }
+    },
+    {
+      "name": "saving A persists exact normalized text to this session, shows the preview and next-turn notice, and returns focus to the persistent trigger",
+      "ok": true,
+      "detail": {
+        "storedLength": 82,
+        "previewLength": 82,
+        "notice": "已保存本会话补充要求，将从下一轮开始生效。",
+        "activeMatches": true
+      }
+    },
+    {
+      "name": "saving A emits one session.updated and leaves frozen Agent, guard session, controls, events and credits untouched",
+      "ok": true,
+      "detail": {
+        "beforeEvents": 0,
+        "afterEvents": 1,
+        "lastType": "session.updated",
+        "credits": 0,
+        "guardSame": false
+      }
+    },
+    {
+      "name": "hard reload restores the persisted instruction preview and button without the transient notice",
+      "ok": true,
+      "detail": {
+        "preview": "回答保持简短，先给出可执行的建议。每次回答的最后必须另起一行，单独写出下面这行标记，原样保留大小写与连字符，不要放进代码块：\nV484-ALPHA-my3zvktv",
+        "notice": null,
+        "buttonDisabled": false
+      }
+    },
+    {
+      "name": "browser input accepts exact prompt (27 chars)",
+      "ok": true,
+      "detail": {
+        "length": 27
+      }
+    },
+    {
+      "name": "while the first instructed Flash turn runs, the trigger is native-disabled with the wait reason",
+      "ok": true,
+      "detail": {
+        "buttonDisabled": true,
+        "hint": "本轮结束后可修改本会话补充要求。"
+      }
+    },
+    {
+      "name": "real Flash turn after save completes and follows the stored instruction: final line contains the exact A marker",
+      "ok": true,
+      "detail": {
+        "stop": "end_turn",
+        "elapsed": 2924,
+        "markerSeen": true,
+        "answerTail": "把手机里一个最让你分心的 App 移出主屏幕，换成常用工具图标，小改动今天就能见效。\n\nV484-ALPHA-my3zvktv",
+        "creditsDelta": 0.02
+      }
+    },
+    {
+      "name": "reopening on an idle instructed session shows the saved A text with a matching count and disabled unchanged save",
+      "ok": true,
+      "detail": {
+        "count": "82 / 4000 字符",
+        "saveDisabled": true,
+        "rect": {
+          "x": 485,
+          "y": 145,
+          "w": 470,
+          "h": 609
+        }
+      }
+    },
+    {
+      "name": "editing to B updates count, clears dirty state transition and enables save without calling any model",
+      "ok": true,
+      "detail": {
+        "count": "85 / 4000 字符",
+        "buttons": [
+          {
+            "text": "",
+            "aria": "关闭弹窗",
+            "disabled": false,
+            "h": 32,
+            "cls": "icon-btn"
+          },
+          {
+            "text": "取消",
+            "aria": "",
+            "disabled": false,
+            "h": 37,
+            "cls": "btn btn-secondary btn-md"
+          },
+          {
+            "text": "保存要求",
+            "aria": "",
+            "disabled": false,
+            "h": 37,
+            "cls": "btn btn-primary btn-md"
+          }
+        ]
+      }
+    },
+    {
+      "name": "saving updated B replaces the preview, emits one update, restores focus, and costs no credits",
+      "ok": true,
+      "detail": {
+        "eventDelta": 1,
+        "lastType": "session.updated",
+        "activeMatches": true,
+        "creditsUnchanged": true
+      }
+    },
+    {
+      "name": "browser input accepts exact prompt (26 chars)",
+      "ok": true,
+      "detail": {
+        "length": 26
+      }
+    },
+    {
+      "name": "the next real Flash turn follows updated B: exact B marker present, old A marker absent from this answer",
+      "ok": true,
+      "detail": {
+        "stop": "end_turn",
+        "elapsed": 4556,
+        "answerTail": "**全部倒出**：把脑子里所有要做的事都写下来，不想做也先写下来。\n2. **只留三件**：圈出今天真正必须完成的 3 件，其余事项标为“明天”或“不做”。\n3. **排好顺序**：把这 3 件按“最难或最不想做的先做”排序，每件后面写一个具体动作，比如“发邮件给张经理”，而不是只写“处理项目”。\n\n做完这三步通常 5 分钟就够，今天照着这 3 件走就行。\n\nV484-BRAVO-my3zvktv",
+        "creditsDelta": 0.030000000000000002
+      }
+    },
+    {
+      "name": "clearing the saved text in the dialog switches the primary label to 保存并清除要求 and enables it",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "text": "",
+            "aria": "关闭弹窗",
+            "disabled": false,
+            "h": 32,
+            "cls": "icon-btn"
+          },
+          {
+            "text": "取消",
+            "aria": "",
+            "disabled": false,
+            "h": 37,
+            "cls": "btn btn-secondary btn-md"
+          },
+          {
+            "text": "保存并清除要求",
+            "aria": "",
+            "disabled": false,
+            "h": 37,
+            "cls": "btn btn-primary btn-md"
+          }
+        ],
+        "count": "0 / 4000 字符"
+      }
+    },
+    {
+      "name": "saving an empty draft clears the stored guidance, preview and status while preserving focus, history and credits",
+      "ok": true,
+      "detail": {
+        "stored": "",
+        "notice": "已清除本会话补充要求。之后的回合不再附加这份要求。",
+        "activeMatches": true,
+        "eventDelta": 1,
+        "creditsUnchanged": true
+      }
+    },
+    {
+      "name": "browser input accepts exact prompt (58 chars)",
+      "ok": true,
+      "detail": {
+        "length": 58
+      }
+    },
+    {
+      "name": "after clearing, the next real Flash turn no longer appends B and answers the requested plain sentence without any old marker",
+      "ok": true,
+      "detail": {
+        "stop": "end_turn",
+        "elapsed": 2621,
+        "answer": "天空通常是蓝色的。",
+        "creditsDelta": 0.020000000000000004
+      }
+    },
+    {
+      "name": "earlier recorded answers and the full conversation remain intact after instructions changed and cleared",
+      "ok": true,
+      "detail": {
+        "recalledAlpha": true,
+        "recalledBravo": true,
+        "eventCount": 26
+      }
+    },
+    {
+      "name": "still exhausted or unexpected tool use did not occur: all real QA turns completed end_turn",
+      "ok": true,
+      "detail": {
+        "alpha": {
+          "stop": "end_turn",
+          "tools": []
+        },
+        "bravo": {
+          "stop": "end_turn",
+          "tools": []
+        },
+        "cleared": {
+          "stop": "end_turn",
+          "tools": []
+        }
+      }
+    },
+    {
+      "name": "no browser console, runtime, log or HTTP errors occurred in the live instructions flow",
+      "ok": true,
+      "detail": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "http": []
+      }
+    },
+    {
+      "name": "all recorded axe states have zero automatic violations; color-contrast incomplete findings are retained and never counted as a pass",
+      "ok": true,
+      "detail": [
+        {
+          "state": "initial-instructions-card",
+          "violations": 0,
+          "passes": 39,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 4
+            }
+          ],
+          "incompleteNodes": 4
+        },
+        {
+          "state": "instructions-dialog-empty",
+          "violations": 0,
+          "passes": 32,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 4
+            }
+          ],
+          "incompleteNodes": 4
+        },
+        {
+          "state": "instructions-dialog-draft",
+          "violations": 0,
+          "passes": 32,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 4
+            }
+          ],
+          "incompleteNodes": 4
+        },
+        {
+          "state": "instructions-dirty-close-confirm",
+          "violations": 0,
+          "passes": 32,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 4
+            }
+          ],
+          "incompleteNodes": 4
+        },
+        {
+          "state": "instructions-overlong-validation",
+          "violations": 0,
+          "passes": 32,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 3
+            }
+          ],
+          "incompleteNodes": 3
+        },
+        {
+          "state": "instructions-saved",
+          "violations": 0,
+          "passes": 40,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 2
+            }
+          ],
+          "incompleteNodes": 2
+        },
+        {
+          "state": "instructions-busy-disabled",
+          "violations": 0,
+          "passes": 40,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 7
+            }
+          ],
+          "incompleteNodes": 7
+        },
+        {
+          "state": "instructions-followup-alpha",
+          "violations": 0,
+          "passes": 40,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 19
+            }
+          ],
+          "incompleteNodes": 19
+        },
+        {
+          "state": "instructions-dialog-edited-b",
+          "violations": 0,
+          "passes": 32,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 2
+            }
+          ],
+          "incompleteNodes": 2
+        },
+        {
+          "state": "instructions-updated",
+          "violations": 0,
+          "passes": 40,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 20
+            }
+          ],
+          "incompleteNodes": 20
+        },
+        {
+          "state": "instructions-followup-bravo",
+          "violations": 0,
+          "passes": 42,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 26
+            }
+          ],
+          "incompleteNodes": 26
+        },
+        {
+          "state": "instructions-dialog-clear-draft",
+          "violations": 0,
+          "passes": 32,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 2
+            }
+          ],
+          "incompleteNodes": 2
+        },
+        {
+          "state": "instructions-cleared",
+          "violations": 0,
+          "passes": 42,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 27
+            }
+          ],
+          "incompleteNodes": 27
+        },
+        {
+          "state": "instructions-after-clear-answer",
+          "violations": 0,
+          "passes": 42,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 27
+            }
+          ],
+          "incompleteNodes": 27
+        }
+      ]
+    },
+    {
+      "name": "the browser posted exactly three instruction mutations in order: A, B, empty (clear)",
+      "ok": true,
+      "detail": {
+        "count": 3
+      }
+    }
+  ],
+  "axe": [
+    {
+      "state": "initial-instructions-card",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 39,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 4
+        }
+      ],
+      "incompleteNodes": 4
+    },
+    {
+      "state": "instructions-dialog-empty",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 32,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 4
+        }
+      ],
+      "incompleteNodes": 4
+    },
+    {
+      "state": "instructions-dialog-draft",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 32,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 4
+        }
+      ],
+      "incompleteNodes": 4
+    },
+    {
+      "state": "instructions-dirty-close-confirm",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 32,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 4
+        }
+      ],
+      "incompleteNodes": 4
+    },
+    {
+      "state": "instructions-overlong-validation",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 32,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 3
+        }
+      ],
+      "incompleteNodes": 3
+    },
+    {
+      "state": "instructions-saved",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 40,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 2
+        }
+      ],
+      "incompleteNodes": 2
+    },
+    {
+      "state": "instructions-busy-disabled",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 40,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 7
+        }
+      ],
+      "incompleteNodes": 7
+    },
+    {
+      "state": "instructions-followup-alpha",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 40,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 19
+        }
+      ],
+      "incompleteNodes": 19
+    },
+    {
+      "state": "instructions-dialog-edited-b",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 32,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 2
+        }
+      ],
+      "incompleteNodes": 2
+    },
+    {
+      "state": "instructions-updated",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 40,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 20
+        }
+      ],
+      "incompleteNodes": 20
+    },
+    {
+      "state": "instructions-followup-bravo",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 42,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 26
+        }
+      ],
+      "incompleteNodes": 26
+    },
+    {
+      "state": "instructions-dialog-clear-draft",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 32,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 2
+        }
+      ],
+      "incompleteNodes": 2
+    },
+    {
+      "state": "instructions-cleared",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 42,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 27
+        }
+      ],
+      "incompleteNodes": 27
+    },
+    {
+      "state": "instructions-after-clear-answer",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 42,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 27
+        }
+      ],
+      "incompleteNodes": 27
+    }
+  ],
+  "turns": {
+    "alpha": {
+      "idle": true,
+      "elapsed": 2924,
+      "stopReason": "end_turn",
+      "tools": [],
+      "answer": "把手机里一个最让你分心的 App 移出主屏幕，换成常用工具图标，小改动今天就能见效。\n\nV484-ALPHA-my3zvktv",
+      "usage": {
+        "total_credits": 0.02,
+        "model_credits": 0.02,
+        "input_tokens": 1255,
+        "output_tokens": 61
+      },
+      "creditsDelta": 0.02
+    },
+    "bravo": {
+      "idle": true,
+      "elapsed": 4556,
+      "stopReason": "end_turn",
+      "tools": [],
+      "answer": "先拿出一张纸或备忘录，对照下面三步做：\n\n1. **全部倒出**：把脑子里所有要做的事都写下来，不想做也先写下来。\n2. **只留三件**：圈出今天真正必须完成的 3 件，其余事项标为“明天”或“不做”。\n3. **排好顺序**：把这 3 件按“最难或最不想做的先做”排序，每件后面写一个具体动作，比如“发邮件给张经理”，而不是只写“处理项目”。\n\n做完这三步通常 5 分钟就够，今天照着这 3 件走就行。\n\nV484-BRAVO-my3zvktv",
+      "usage": {
+        "total_credits": 0.05,
+        "model_credits": 0.05,
+        "input_tokens": 2571,
+        "output_tokens": 365
+      },
+      "creditsDelta": 0.030000000000000002
+    },
+    "cleared": {
+      "idle": true,
+      "elapsed": 2621,
+      "stopReason": "end_turn",
+      "tools": [],
+      "answer": "天空通常是蓝色的。",
+      "usage": {
+        "total_credits": 0.07,
+        "model_credits": 0.07,
+        "input_tokens": 3920,
+        "output_tokens": 371
+      },
+      "creditsDelta": 0.020000000000000004
+    }
+  },
+  "dialogs": {
+    "initialCard": {
+      "exists": true,
+      "text": "本会话补充要求\n\n还没有补充要求。可以记下希望这个会话之后持续遵守的偏好或工作约定。\n\n设置要求",
+      "preview": null,
+      "previewScrollable": false,
+      "prompt": "还没有补充要求。可以记下希望这个会话之后持续遵守的偏好或工作约定。",
+      "buttonText": "设置要求",
+      "buttonDisabled": false,
+      "buttonH": 32,
+      "hint": null,
+      "notice": null,
+      "activeMatches": false,
+      "docOverflow": false
+    },
+    "initialDialog": {
+      "open": true,
+      "title": "本会话补充要求",
+      "sub": "给这个会话之后的回合留存持久有效的偏好或工作约定。它只是提示，不会改写智能体，也不会增加任何能力。",
+      "value": "",
+      "count": "0 / 4000 字符",
+      "over": false,
+      "label": "给之后回合的补充要求",
+      "hint": "保存后，后续模型回合会持续收到这段补充要求。保存本身不会发起模型调用，也不会立即产生回复。清空内容并保存可移除要求。",
+      "note": "这是给模型的补充提示，不是权限或安全规则。模型可能忽略、误解或无法完全遵守；若与平台规则或当前答复模式冲突，以平台规则为准。 不会修改智能体快照、已有记录或文件，也不会改变工具、模型、预算和每轮步骤上限；不能借此启用工具或绕过限制。 要求保存在当前工作区，工作区成员均可查看和编辑；其他会话和智能体不受影响。",
+      "errors": [],
+      "buttons": [
+        {
+          "text": "",
+          "aria": "关闭弹窗",
+          "disabled": false,
+          "h": 32,
+          "cls": "icon-btn"
+        },
+        {
+          "text": "取消",
+          "aria": "",
+          "disabled": false,
+          "h": 37,
+          "cls": "btn btn-secondary btn-md"
+        },
+        {
+          "text": "保存要求",
+          "aria": "",
+          "disabled": true,
+          "h": 37,
+          "cls": "btn btn-primary btn-md"
+        }
+      ],
+      "ariaInvalid": null,
+      "describedBy": "_r_r_",
+      "ariaBusy": "false",
+      "placeholder": "例如：回答先给结论，再解释依据。提到工作区文件时写出完整路径。",
+      "fits": true,
+      "rect": {
+        "x": 485,
+        "y": 145,
+        "w": 470,
+        "h": 609
+      },
+      "modalScrollable": true,
+      "innerOverflow": false,
+      "docOverflow": false,
+      "activeTag": "TEXTAREA"
+    },
+    "typedDraft": {
+      "open": true,
+      "title": "本会话补充要求",
+      "sub": "给这个会话之后的回合留存持久有效的偏好或工作约定。它只是提示，不会改写智能体，也不会增加任何能力。",
+      "value": "草稿：请先给结论，再解释依据。",
+      "count": "15 / 4000 字符",
+      "over": false,
+      "label": "给之后回合的补充要求",
+      "hint": "保存后，后续模型回合会持续收到这段补充要求。保存本身不会发起模型调用，也不会立即产生回复。清空内容并保存可移除要求。",
+      "note": "这是给模型的补充提示，不是权限或安全规则。模型可能忽略、误解或无法完全遵守；若与平台规则或当前答复模式冲突，以平台规则为准。 不会修改智能体快照、已有记录或文件，也不会改变工具、模型、预算和每轮步骤上限；不能借此启用工具或绕过限制。 要求保存在当前工作区，工作区成员均可查看和编辑；其他会话和智能体不受影响。",
+      "errors": [],
+      "buttons": [
+        {
+          "text": "",
+          "aria": "关闭弹窗",
+          "disabled": false,
+          "h": 32,
+          "cls": "icon-btn"
+        },
+        {
+          "text": "取消",
+          "aria": "",
+          "disabled": false,
+          "h": 37,
+          "cls": "btn btn-secondary btn-md"
+        },
+        {
+          "text": "保存要求",
+          "aria": "",
+          "disabled": false,
+          "h": 37,
+          "cls": "btn btn-primary btn-md"
+        }
+      ],
+      "ariaInvalid": null,
+      "describedBy": "_r_r_",
+      "ariaBusy": "false",
+      "placeholder": "例如：回答先给结论，再解释依据。提到工作区文件时写出完整路径。",
+      "fits": true,
+      "rect": {
+        "x": 485,
+        "y": 145,
+        "w": 470,
+        "h": 609
+      },
+      "modalScrollable": true,
+      "innerOverflow": false,
+      "docOverflow": false,
+      "activeTag": "TEXTAREA"
+    },
+    "dirtyGuard": {
+      "modals": 2,
+      "title": "放弃未保存的修改？",
+      "text": "本会话补充要求尚未保存。关闭后，这次修改不会生效。",
+      "hasDiscard": true,
+      "hasCancel": true
+    },
+    "overlong": {
+      "open": true,
+      "title": "本会话补充要求",
+      "sub": "给这个会话之后的回合留存持久有效的偏好或工作约定。它只是提示，不会改写智能体，也不会增加任何能力。",
+      "value": "字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字",
+      "count": "4001 / 4000 字符",
+      "over": true,
+      "label": "给之后回合的补充要求",
+      "hint": "保存后，后续模型回合会持续收到这段补充要求。保存本身不会发起模型调用，也不会立即产生回复。清空内容并保存可移除要求。",
+      "note": "这是给模型的补充提示，不是权限或安全规则。模型可能忽略、误解或无法完全遵守；若与平台规则或当前答复模式冲突，以平台规则为准。 不会修改智能体快照、已有记录或文件，也不会改变工具、模型、预算和每轮步骤上限；不能借此启用工具或绕过限制。 要求保存在当前工作区，工作区成员均可查看和编辑；其他会话和智能体不受影响。",
+      "errors": [
+        "补充要求最多 4000 个字符；请缩短后再保存。原要求没有变化。"
+      ],
+      "buttons": [
+        {
+          "text": "",
+          "aria": "关闭弹窗",
+          "disabled": false,
+          "h": 32,
+          "cls": "icon-btn"
+        },
+        {
+          "text": "取消",
+          "aria": "",
+          "disabled": false,
+          "h": 37,
+          "cls": "btn btn-secondary btn-md"
+        },
+        {
+          "text": "保存要求",
+          "aria": "",
+          "disabled": true,
+          "h": 37,
+          "cls": "btn btn-primary btn-md"
+        }
+      ],
+      "ariaInvalid": "true",
+      "describedBy": "_r_r_ _r_s_",
+      "ariaBusy": "false",
+      "placeholder": "例如：回答先给结论，再解释依据。提到工作区文件时写出完整路径。",
+      "fits": true,
+      "rect": {
+        "x": 485,
+        "y": 131,
+        "w": 470,
+        "h": 637
+      },
+      "modalScrollable": true,
+      "innerOverflow": false,
+      "docOverflow": false,
+      "activeTag": "TEXTAREA"
+    },
+    "readyToSave": {
+      "open": true,
+      "title": "本会话补充要求",
+      "sub": "给这个会话之后的回合留存持久有效的偏好或工作约定。它只是提示，不会改写智能体，也不会增加任何能力。",
+      "value": "回答保持简短，先给出可执行的建议。每次回答的最后必须另起一行，单独写出下面这行标记，原样保留大小写与连字符，不要放进代码块：\nV484-ALPHA-my3zvktv",
+      "count": "82 / 4000 字符",
+      "over": false,
+      "label": "给之后回合的补充要求",
+      "hint": "保存后，后续模型回合会持续收到这段补充要求。保存本身不会发起模型调用，也不会立即产生回复。清空内容并保存可移除要求。",
+      "note": "这是给模型的补充提示，不是权限或安全规则。模型可能忽略、误解或无法完全遵守；若与平台规则或当前答复模式冲突，以平台规则为准。 不会修改智能体快照、已有记录或文件，也不会改变工具、模型、预算和每轮步骤上限；不能借此启用工具或绕过限制。 要求保存在当前工作区，工作区成员均可查看和编辑；其他会话和智能体不受影响。",
+      "errors": [],
+      "buttons": [
+        {
+          "text": "",
+          "aria": "关闭弹窗",
+          "disabled": false,
+          "h": 32,
+          "cls": "icon-btn"
+        },
+        {
+          "text": "取消",
+          "aria": "",
+          "disabled": false,
+          "h": 37,
+          "cls": "btn btn-secondary btn-md"
+        },
+        {
+          "text": "保存要求",
+          "aria": "",
+          "disabled": false,
+          "h": 37,
+          "cls": "btn btn-primary btn-md"
+        }
+      ],
+      "ariaInvalid": null,
+      "describedBy": "_r_r_",
+      "ariaBusy": "false",
+      "placeholder": "例如：回答先给结论，再解释依据。提到工作区文件时写出完整路径。",
+      "fits": true,
+      "rect": {
+        "x": 485,
+        "y": 145,
+        "w": 470,
+        "h": 609
+      },
+      "modalScrollable": true,
+      "innerOverflow": false,
+      "docOverflow": false,
+      "activeTag": "TEXTAREA"
+    },
+    "afterSaveA": {
+      "exists": true,
+      "text": "本会话补充要求\n回答保持简短，先给出可执行的建议。每次回答的最后必须另起一行，单独写出下面这行标记，原样保留大小写与连字符，不要放进代码块：\nV484-ALPHA-my3zvktv\n\n之后的新回合会把这段文字作为补充要求送达模型。它是提示，不是权限，也可能被忽略。\n\n修改要求\n\n已保存本会话补充要求，将从下一轮开始生效。",
+      "preview": "回答保持简短，先给出可执行的建议。每次回答的最后必须另起一行，单独写出下面这行标记，原样保留大小写与连字符，不要放进代码块：\nV484-ALPHA-my3zvktv",
+      "previewScrollable": false,
+      "prompt": "之后的新回合会把这段文字作为补充要求送达模型。它是提示，不是权限，也可能被忽略。",
+      "buttonText": "修改要求",
+      "buttonDisabled": false,
+      "buttonH": 32,
+      "hint": null,
+      "notice": "已保存本会话补充要求，将从下一轮开始生效。",
+      "activeMatches": true,
+      "docOverflow": false
+    },
+    "busyA": {
+      "exists": true,
+      "text": "本会话补充要求\n回答保持简短，先给出可执行的建议。每次回答的最后必须另起一行，单独写出下面这行标记，原样保留大小写与连字符，不要放进代码块：\nV484-ALPHA-my3zvktv\n\n之后的新回合会把这段文字作为补充要求送达模型。它是提示，不是权限，也可能被忽略。\n\n修改要求\n\n本轮结束后可修改本会话补充要求。",
+      "preview": "回答保持简短，先给出可执行的建议。每次回答的最后必须另起一行，单独写出下面这行标记，原样保留大小写与连字符，不要放进代码块：\nV484-ALPHA-my3zvktv",
+      "previewScrollable": false,
+      "prompt": "之后的新回合会把这段文字作为补充要求送达模型。它是提示，不是权限，也可能被忽略。",
+      "buttonText": "修改要求",
+      "buttonDisabled": true,
+      "buttonH": 32,
+      "hint": "本轮结束后可修改本会话补充要求。",
+      "notice": null,
+      "activeMatches": false,
+      "docOverflow": false
+    },
+    "reopenForEdit": {
+      "open": true,
+      "title": "本会话补充要求",
+      "sub": "给这个会话之后的回合留存持久有效的偏好或工作约定。它只是提示，不会改写智能体，也不会增加任何能力。",
+      "value": "回答保持简短，先给出可执行的建议。每次回答的最后必须另起一行，单独写出下面这行标记，原样保留大小写与连字符，不要放进代码块：\nV484-ALPHA-my3zvktv",
+      "count": "82 / 4000 字符",
+      "over": false,
+      "label": "给之后回合的补充要求",
+      "hint": "保存后，后续模型回合会持续收到这段补充要求。保存本身不会发起模型调用，也不会立即产生回复。清空内容并保存可移除要求。",
+      "note": "这是给模型的补充提示，不是权限或安全规则。模型可能忽略、误解或无法完全遵守；若与平台规则或当前答复模式冲突，以平台规则为准。 不会修改智能体快照、已有记录或文件，也不会改变工具、模型、预算和每轮步骤上限；不能借此启用工具或绕过限制。 要求保存在当前工作区，工作区成员均可查看和编辑；其他会话和智能体不受影响。",
+      "errors": [],
+      "buttons": [
+        {
+          "text": "",
+          "aria": "关闭弹窗",
+          "disabled": false,
+          "h": 32,
+          "cls": "icon-btn"
+        },
+        {
+          "text": "取消",
+          "aria": "",
+          "disabled": false,
+          "h": 37,
+          "cls": "btn btn-secondary btn-md"
+        },
+        {
+          "text": "保存要求",
+          "aria": "",
+          "disabled": true,
+          "h": 37,
+          "cls": "btn btn-primary btn-md"
+        }
+      ],
+      "ariaInvalid": null,
+      "describedBy": "_r_r_",
+      "ariaBusy": "false",
+      "placeholder": "例如：回答先给结论，再解释依据。提到工作区文件时写出完整路径。",
+      "fits": true,
+      "rect": {
+        "x": 485,
+        "y": 145,
+        "w": 470,
+        "h": 609
+      },
+      "modalScrollable": true,
+      "innerOverflow": false,
+      "docOverflow": false,
+      "activeTag": "TEXTAREA"
+    },
+    "editedB": {
+      "open": true,
+      "title": "本会话补充要求",
+      "sub": "给这个会话之后的回合留存持久有效的偏好或工作约定。它只是提示，不会改写智能体，也不会增加任何能力。",
+      "value": "回答保持简洁，先给一个实际可做的小步骤。每次回答的最后必须另起一行，单独写出下面这行标记，原样保留大小写与连字符，不要放进代码块：\nV484-BRAVO-my3zvktv",
+      "count": "85 / 4000 字符",
+      "over": false,
+      "label": "给之后回合的补充要求",
+      "hint": "保存后，后续模型回合会持续收到这段补充要求。保存本身不会发起模型调用，也不会立即产生回复。清空内容并保存可移除要求。",
+      "note": "这是给模型的补充提示，不是权限或安全规则。模型可能忽略、误解或无法完全遵守；若与平台规则或当前答复模式冲突，以平台规则为准。 不会修改智能体快照、已有记录或文件，也不会改变工具、模型、预算和每轮步骤上限；不能借此启用工具或绕过限制。 要求保存在当前工作区，工作区成员均可查看和编辑；其他会话和智能体不受影响。",
+      "errors": [],
+      "buttons": [
+        {
+          "text": "",
+          "aria": "关闭弹窗",
+          "disabled": false,
+          "h": 32,
+          "cls": "icon-btn"
+        },
+        {
+          "text": "取消",
+          "aria": "",
+          "disabled": false,
+          "h": 37,
+          "cls": "btn btn-secondary btn-md"
+        },
+        {
+          "text": "保存要求",
+          "aria": "",
+          "disabled": false,
+          "h": 37,
+          "cls": "btn btn-primary btn-md"
+        }
+      ],
+      "ariaInvalid": null,
+      "describedBy": "_r_r_",
+      "ariaBusy": "false",
+      "placeholder": "例如：回答先给结论，再解释依据。提到工作区文件时写出完整路径。",
+      "fits": true,
+      "rect": {
+        "x": 485,
+        "y": 145,
+        "w": 470,
+        "h": 609
+      },
+      "modalScrollable": true,
+      "innerOverflow": false,
+      "docOverflow": false,
+      "activeTag": "TEXTAREA"
+    },
+    "clearDraft": {
+      "open": true,
+      "title": "本会话补充要求",
+      "sub": "给这个会话之后的回合留存持久有效的偏好或工作约定。它只是提示，不会改写智能体，也不会增加任何能力。",
+      "value": "",
+      "count": "0 / 4000 字符",
+      "over": false,
+      "label": "给之后回合的补充要求",
+      "hint": "保存后，后续模型回合会持续收到这段补充要求。保存本身不会发起模型调用，也不会立即产生回复。清空内容并保存可移除要求。",
+      "note": "这是给模型的补充提示，不是权限或安全规则。模型可能忽略、误解或无法完全遵守；若与平台规则或当前答复模式冲突，以平台规则为准。 不会修改智能体快照、已有记录或文件，也不会改变工具、模型、预算和每轮步骤上限；不能借此启用工具或绕过限制。 要求保存在当前工作区，工作区成员均可查看和编辑；其他会话和智能体不受影响。",
+      "errors": [],
+      "buttons": [
+        {
+          "text": "",
+          "aria": "关闭弹窗",
+          "disabled": false,
+          "h": 32,
+          "cls": "icon-btn"
+        },
+        {
+          "text": "取消",
+          "aria": "",
+          "disabled": false,
+          "h": 37,
+          "cls": "btn btn-secondary btn-md"
+        },
+        {
+          "text": "保存并清除要求",
+          "aria": "",
+          "disabled": false,
+          "h": 37,
+          "cls": "btn btn-primary btn-md"
+        }
+      ],
+      "ariaInvalid": null,
+      "describedBy": "_r_r_",
+      "ariaBusy": "false",
+      "placeholder": "例如：回答先给结论，再解释依据。提到工作区文件时写出完整路径。",
+      "fits": true,
+      "rect": {
+        "x": 485,
+        "y": 145,
+        "w": 470,
+        "h": 609
+      },
+      "modalScrollable": true,
+      "innerOverflow": false,
+      "docOverflow": false,
+      "activeTag": "TEXTAREA"
+    },
+    "afterClear": {
+      "exists": true,
+      "text": "本会话补充要求\n\n还没有补充要求。可以记下希望这个会话之后持续遵守的偏好或工作约定。\n\n设置要求\n\n已清除本会话补充要求。之后的回合不再附加这份要求。",
+      "preview": null,
+      "previewScrollable": false,
+      "prompt": "还没有补充要求。可以记下希望这个会话之后持续遵守的偏好或工作约定。",
+      "buttonText": "设置要求",
+      "buttonDisabled": false,
+      "buttonH": 32,
+      "hint": null,
+      "notice": "已清除本会话补充要求。之后的回合不再附加这份要求。",
+      "activeMatches": true,
+      "docOverflow": false
+    }
+  },
+  "screens": [
+    {
+      "file": "v4.84.0-session-instructions-desktop-01-instructions-card-empty.png"
+    },
+    {
+      "file": "v4.84.0-session-instructions-desktop-02-dialog-empty.png"
+    },
+    {
+      "file": "v4.84.0-session-instructions-desktop-03-dialog-draft-typed.png"
+    },
+    {
+      "file": "v4.84.0-session-instructions-desktop-04-dirty-close-confirm.png"
+    },
+    {
+      "file": "v4.84.0-session-instructions-desktop-05-overlong-validation.png"
+    },
+    {
+      "file": "v4.84.0-session-instructions-desktop-06-saved-instructions.png"
+    },
+    {
+      "file": "v4.84.0-session-instructions-desktop-07-busy-disabled.png"
+    },
+    {
+      "file": "v4.84.0-session-instructions-desktop-08-followup-alpha.png"
+    },
+    {
+      "file": "v4.84.0-session-instructions-desktop-09-dialog-edited-b.png"
+    },
+    {
+      "file": "v4.84.0-session-instructions-desktop-10-instructions-updated.png"
+    },
+    {
+      "file": "v4.84.0-session-instructions-desktop-11-followup-bravo.png"
+    },
+    {
+      "file": "v4.84.0-session-instructions-desktop-12-dialog-clear-draft.png"
+    },
+    {
+      "file": "v4.84.0-session-instructions-desktop-13-cleared.png"
+    },
+    {
+      "file": "v4.84.0-session-instructions-desktop-14-after-clear-answer.png"
+    }
+  ],
+  "fixture": {
+    "agentId": "agent_00968a3e79466203fa0b2ed7",
+    "agentName": "QA v4.84.0 会话补充要求 desktop my3zvktv",
+    "model": "opencode-go:deepseek-v4.1-flash",
+    "sessionId": "sess_f051458349a6bd5e7470e7a1",
+    "guardId": "sess_2f527020c8824f79f9aabdda",
+    "responseMode": "execute",
+    "tools": null,
+    "modelName": "DeepSeek V4.1 Flash 1214"
+  },
+  "cleanup": {
+    "session sess_f051458349a6bd5e7470e7a1": 200,
+    "guard sess_2f527020c8824f79f9aabdda": 200,
+    "agent agent_00968a3e79466203fa0b2ed7": 200
+  },
+  "errors": {
+    "console": [],
+    "runtime": [],
+    "log": [],
+    "http": []
+  },
+  "apiCalls": {
+    "instructionPosts": [
+      {
+        "user_instructions": "回答保持简短，先给出可执行的建议。每次回答的最后必须另起一行，单独写出下面这行标记，原样保留大小写与连字符，不要放进代码块：\nV484-ALPHA-my3zvktv"
+      },
+      {
+        "user_instructions": "回答保持简洁，先给一个实际可做的小步骤。每次回答的最后必须另起一行，单独写出下面这行标记，原样保留大小写与连字符，不要放进代码块：\nV484-BRAVO-my3zvktv"
+      },
+      {
+        "user_instructions": ""
+      }
+    ]
+  },
+  "summary": {
+    "passed": 30,
+    "total": 30,
+    "credits": 0.07,
+    "totalMessages": 3
+  }
+}

@@ -1,6 +1,18 @@
-# 验收报告：v4.83.0 每会话可暂停六个基础工具（v4.82.0 及更早为历史）
+# 验收报告：v4.84.0 每会话补充要求（v4.83.0 及更早为历史）
 
-> **当前事实：2026-12-26（Asia/Shanghai）· YangCloud v4.83.0** · [文档中心](../README.md) · [ADR-0107](../decisions/0107-session-tool-controls.md) · [实现架构](../architecture/session-tool-controls.md) · [API 参考](../reference/api-session-tool-controls.md) · [证据图库](./evidence-gallery.md)
+> **当前事实：2026-12-26（Asia/Shanghai）· YangCloud v4.84.0** · [文档中心](../README.md) · [ADR-0108](../decisions/0108-session-instructions.md) · [实现架构](../architecture/session-instructions.md) · [API 参考](../reference/api-session-instructions.md) · [证据图库](./evidence-gallery.md)
+
+**交付与边界**：空闲未归档的会话右栏在「用量」与「本会话工具」之间新增「本会话补充要求」卡。用户可给当前会话之后回合保存、修改或清除最多 4000 Unicode 码点的纯文字补充要求（CRLF／CR→LF、去 NUL、trim；空串或 null 清除）。它只保存为 sessions.user_instructions 的启动补列（TEXT NOT NULL DEFAULT 空字符串，无新表／依赖／路由／环境变量），保存或清除不调用模型、不记费用；原有 POST /api/v1/cloud/sessions/:id 接受 string 或 null，类型／超长400 invalid_session_instructions 或 session_instructions_too_long，非空闲或活跃回合409 session_busy，同值幂等，只有真实变化才推进 updated_at 并追加一次 session.updated；创建时忽略。execute／consult／direct／recap 的 Runtime 系统提示都会加入这段用户补充要求，但它是用户提示，不是权限／安全规则／平台策略，不能启用工具或绕过预算／步骤；不改 Agent 快照、历史、文件、模型、工具、预算、步骤或其它会话，模型仍可能忽略、误解或无法完全遵守，不保证提示注入防护。工作区成员均可查看和修改，明文 SQLite，不是私密或个人跨会话画像。
+
+**真实浏览器验收**：真实加固生产 Chrome159，自有隔离 OpenCode Go Flash execute Agent 与主会话（自建，测试后清理）。桌面1440×900实际鼠标、手机390×844实际触控各 **30/30**、共 **60/60**。每视口依次保存 A、真实下一回合答复遵守 A 并实际零工具调用、改为 B 后硬刷新仍持久、B 的下一回合只体现 B、清空保存后下一回合恢复普通回答；该端三个真实回合合计 .07 credits。另覆盖 Unicode 字符计数、超长校验、未保存关闭的取消／放弃、忙碌禁用与原因、保存／清除回执、焦点归还、规范历史不变与自建 guard 未受影响。归档 **28 张 PNG＋2 份脱敏 JSON**；每视口十四态，API／UI 限制与未验证事项见下。
+
+**自动门槛**：新增 `pnpm test:session-instructions` 的 `tests/session-instructions.test.ts` **8 项通过**：规范归一与长度、创建忽略该字段、持久化与单次事件／Agent 和其它设置不变、同值幂等、非法整笔拒绝与忙碌／终止边界、null／空串清除与4000码点边界、匿名及跨租户、归档／删除。真实 Docker `tests/runtime.test.ts` **31 项通过**，新断言 execute 与 direct 的模型请求确实收到补充要求及其低优先级提示边界。全量 `pnpm verify` 退出0（`.research/qa/v484-final-verify.log`）：strict TS、**607 项自动检查／255 TS/TSX 模块／255 节点／0 本地环／0 层违规／Session 组合88模块／Vite2005**；资产 `index-hwQfKWoI.css`368.52kB（gzip69.24）、`index-Tw-OItBK.js`1,206.01kB（gzip358.69）、懒加载 `TerminalPanel-CHwgS6vO.js`344.46kB；仅既有大 chunk 警告。临时 axe 副本随最终构建移除。
+
+**可访问性与未覆盖边界**：两视口各十四态 axe `violations=[]`；desktop 的 color-contrast incomplete 为 4／4／4／4／3／2／7／19／2／20／26／2／27／27，mobile 为 2／6／6／6／6／0／5／13／6／13／13／6／13／13 节点，**工具未判定的 incomplete 绝不当通过或 WCAG**。真实 Chrome159 的鼠标与移动触控模拟不是实体手机、读屏器或其它浏览器矩阵。只验证代表 Flash 模型与一个自建隔离 Agent，不保证任何模型都遵从补充要求或准确理解，不保证问题解决、成本下降或安全；不是全局用户画像、管理员强制策略、按角色私密说明、冲突自动裁决、提示注入防护或不可绕过权限。单机 Docker 共享内核非强 VM／HA／恰好一次，软预算只在模型调用前检查仍可超一格，答复语义未核验。
+
+## 历史验收：v4.83.0 每会话可暂停六个基础工具（原交付记录）
+
+> **当时事实：2026-12-26（Asia/Shanghai）· YangCloud v4.83.0** · [文档中心](../README.md) · [ADR-0107](../decisions/0107-session-tool-controls.md) · [实现架构](../architecture/session-tool-controls.md) · [API 参考](../reference/api-session-tool-controls.md) · [证据图库](./evidence-gallery.md)
 
 **交付与边界**：空闲会话右栏新增「本会话工具」，可为这一个会话暂停 Agent 快照已启用的 Bash、Read、Write、Edit、Glob、Grep。既有 `POST /api/v1/cloud/sessions/:id` 接受可选 `disabled_tools` 数组，严格校验固定六个名称、去重并规范顺序，`[]` 清空恢复全部可用；新建会话不接受该字段注入。非空闲或活跃回合返回 409 `session_busy`，非法值 400 `invalid_disabled_tools`，同值幂等，只有真实变化才推进 `updated_at` 并追加既有 `session.updated`。设置保存在 `sessions.disabled_tools`（TEXT 默认 `[]`，无新表／依赖／路由），只从本会话未来普通回合的工具定义中滤除已停用的基础工具；不改冻结 Agent、其它会话、模型、预算、步骤上限、历史、文件或用量，不触发模型调用或费用。execute／consult 生效；direct／recap 原本不向模型提供工具，保存的限制仍保留以便切回；WebSearch／WebFetch 仍由联网开关管理，TodoWrite／Skill／MemoryWrite 不属于此开关。它是行为约束，不是安全隔离或权限系统：Bash 若仍可用仍能间接读写，模型可尝试别的可用工具，限制后任务也可能无法完成。
 

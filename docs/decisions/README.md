@@ -1,4 +1,6 @@
-**0107 为 v4.83.0 当前**：每会话基础工具开关（[ADR-0107](0107-session-tool-controls.md)）。
+**0108 为 v4.84.0 当前**：每会话补充要求（[ADR-0108](0108-session-instructions.md)）。
+
+**0107 为 v4.83.0 历史**：每会话基础工具开关（[ADR-0107](0107-session-tool-controls.md)）。
 
 **0106 为 v4.82.0 历史**：每会话可选步骤上限（整数1–64或null恢复服务器默认），只改该会话未来普通回合，execute 收尾也计一步，consult最多5步、direct／recap固定1步。非空闲409、非法400、同值幂等；不改Agent、预算、模型或历史。真实两视口各34/34，自动588项／247模块／Vite1999，axe incomplete不当通过或WCAG。
 
@@ -48,6 +50,7 @@
 
 | ADR | 决定 | 主要后果 |
 |---|---|---|
+| [0108](0108-session-instructions.md) | 每会话可保存最多4000码点的纯文字补充要求，仅作为未来回合的用户提示，不是权限或安全规则 | 既有会话POST严格校验；非空闲／已终止若改变409，同值幂等，真实变化才写session.updated；execute／consult／direct／recap的提示携带，模型可能忽略；不改Agent／历史／模型／预算／工具 | 另见 [补充要求架构](../architecture/session-instructions.md) |
 | [0107](0107-session-tool-controls.md) | 每会话可暂停六个基础工具；行为约束不是安全隔离 | 空闲会话可调整、严格校验规范排序、仅影响未来普通回合 | 行为约束而非权限边界；不控 TodoWrite/Skill/MemoryWrite 或联网；保存不调模型；无新表／依赖 | 另见 [工具控制架构](../architecture/session-tool-controls.md) |
 | [0106](0106-session-step-limit.md) | v4.82.0 每会话步骤上限：空闲会话可设1–64或恢复服务器默认，仅影响未来普通回合；execute收尾计一步，consult／direct／recap仍按固定上限。通过既有Session更新入口严格校验，非空闲409、同值幂等，不改Agent／预算／模型／历史。 | 用户可按任务规模控制工具步骤与成本，但重试另计、软预算可超一格，不保证完成或提高质量；默认12、上限64，不动态热调。 |
 | [0105](0105-context-checkpoint.md) | v4.81.0 手动上下文检查点：较早聊天由当前会话模型整理为摘要，未来普通回合只带摘要与未覆盖的新消息；规范历史保留，清除可恢复完整历史；生成成功记 context_checkpoint 账本与会话 tokens／credits。 | 用户显式控制长会话的模型输入，避免静默丢原话或自动收费；摘要可能遗漏，需确认一次调用与软预算边界，无自动、版本、多节点锁或事实核验。真实两视口各43/43，自动580项。 |

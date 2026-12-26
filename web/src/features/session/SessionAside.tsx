@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Box, Clock, Coins, Cpu, FileText, Folder, Gauge, RefreshCw, Wrench } from 'lucide-react';
+import { ArrowUpRight, Box, Clock, Coins, Cpu, FileText, Folder, Gauge, MessageSquareText, PencilLine, RefreshCw, Wrench } from 'lucide-react';
 import type { ContextCheckpointView, Session } from '../../types';
 import { useApp } from '../../store';
 import { credits, duration, formatDateTime, tokens } from '../../util';
@@ -11,9 +11,9 @@ import { budgetUsageText, summarizeBudget } from './budgetModel';
 import SessionFileLinks from './SessionFileLinks';
 import type { RecordedSessionFiles } from './turnFiles';
 
-type Props = { session: Session; onReclaim: () => void; reclaiming: boolean; terminalOpen?: boolean; plan: TodoPlan | null; budgetBlockedReason: string; onOpenBudget: () => void; stepBlockedReason: string; onOpenStepLimit: () => void; stepLimitNotice: string; recordedFiles: RecordedSessionFiles; checkpoint: ContextCheckpointView | null; checkpointLoading: boolean; checkpointError: string; checkpointNotice: string; checkpointBlockedReason: string; onOpenCheckpoint: () => void; toolsBlockedReason: string; onOpenTools: () => void; toolsNotice: string };
+type Props = { session: Session; onReclaim: () => void; reclaiming: boolean; terminalOpen?: boolean; plan: TodoPlan | null; budgetBlockedReason: string; onOpenBudget: () => void; stepBlockedReason: string; onOpenStepLimit: () => void; stepLimitNotice: string; recordedFiles: RecordedSessionFiles; checkpoint: ContextCheckpointView | null; checkpointLoading: boolean; checkpointError: string; checkpointNotice: string; checkpointBlockedReason: string; onOpenCheckpoint: () => void; toolsBlockedReason: string; onOpenTools: () => void; toolsNotice: string; instructions: string; instructionBlockedReason: string; instructionNotice: string; onOpenInstructions: () => void };
 
-export default function SessionAside({ session, onReclaim, reclaiming, terminalOpen = false, plan, budgetBlockedReason, onOpenBudget, stepBlockedReason, onOpenStepLimit, stepLimitNotice, recordedFiles, checkpoint, checkpointLoading, checkpointError, checkpointNotice, checkpointBlockedReason, onOpenCheckpoint, toolsBlockedReason, onOpenTools, toolsNotice }: Props) {
+export default function SessionAside({ session, onReclaim, reclaiming, terminalOpen = false, plan, budgetBlockedReason, onOpenBudget, stepBlockedReason, onOpenStepLimit, stepLimitNotice, recordedFiles, checkpoint, checkpointLoading, checkpointError, checkpointNotice, checkpointBlockedReason, onOpenCheckpoint, toolsBlockedReason, onOpenTools, toolsNotice, instructions, instructionBlockedReason, instructionNotice, onOpenInstructions }: Props) {
   const { boot } = useApp();
   const status = session.status;
   const archived = !!session.archived_at;
@@ -67,6 +67,16 @@ export default function SessionAside({ session, onReclaim, reclaiming, terminalO
             <Link to="/usage" className="aside-link">查看用量明细 <ArrowUpRight size={13} /></Link>
           </section>
 
+          <section className='aside-card session-instruction-card' aria-label='本会话补充要求'>
+            <div className='aside-card-title'><MessageSquareText size={15} /> 本会话补充要求</div>
+            {instructions ? <>
+              <div className='session-instruction-preview' tabIndex={0} role='region' aria-label='已保存的本会话补充要求'>{instructions}</div>
+              <p className='aside-note'>之后的新回合会把这段文字作为补充要求送达模型。它是提示，不是权限，也可能被忽略。</p>
+            </> : <p className='aside-note'>还没有补充要求。可以记下希望这个会话之后持续遵守的偏好或工作约定。</p>}
+            <Button type='button' variant='outline' size='sm' className='session-instruction-open-button' disabled={!!instructionBlockedReason} aria-describedby={instructionBlockedReason ? 'session-instruction-hint' : undefined} onClick={onOpenInstructions}><PencilLine size={13} aria-hidden='true' />{instructions ? '修改要求' : '设置要求'}</Button>
+            {instructionBlockedReason ? <p id='session-instruction-hint' className='session-instruction-hint'>{instructionBlockedReason}</p> : null}
+            {instructionNotice ? <p className='session-instruction-notice' role='status'>{instructionNotice}</p> : null}
+          </section>
           <section className="aside-card session-tools-card" aria-label="本会话工具">
             <div className="aside-card-title"><Wrench size={15} /> 本会话工具</div>
             {(session.disabled_tools || []).length > 0 ? <div className="session-tools-disabled"><span>已暂停提供</span><div className="session-tool-chips">{(session.disabled_tools || []).map(name => <code key={name}>{name}</code>)}</div></div> : <p className="aside-note">基础工具沿用 Agent 快照。可以只为这个会话暂停不需要的工具。</p>}

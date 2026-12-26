@@ -4408,3 +4408,38 @@ body.modal-open { overflow: hidden; }
   .session-tools-disabled { flex-wrap: wrap; }
   .session-tool-chips { justify-content: flex-start; }
 }
+
+/* v4.84: per-session user instructions. Prompt guidance only; never permissions. */
+.session-instruction-card .aside-note { margin: 2px 0 0; color: #405445; font-size: 11.5px; line-height: 1.7; }
+.session-instruction-preview { margin: 2px 0 8px; padding: 9px 10px; border: 1px solid #dde5d5; border-radius: 9px; background: #f7f8f2; color: #25362a; font-size: 12.5px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 132px; overflow-y: auto; overscroll-behavior: contain; }
+.session-instruction-preview:focus-visible { outline: 2px solid #2d6c4e; outline-offset: -2px; }
+.session-instruction-open-button { margin-top: 9px; color: #28553c; border-color: #cbdccf; background: #f8faf5; font-size: 11px; font-weight: 620; min-height: 32px; }
+.session-instruction-open-button:hover:not(:disabled) { background: #eef4e9; border-color: #a9c3ae; }
+.session-instruction-hint { margin: 7px 0 0; color: #526157; font-size: 11px; line-height: 1.65; overflow-wrap: anywhere; }
+.session-instruction-notice { margin: 7px 0 0; padding: 7px 8px; border: 1px solid #a9c5af; border-radius: 8px; background: #eef6ee; color: #1b4530; font-size: 11px; line-height: 1.65; overflow-wrap: anywhere; }
+.session-instruction-dialog .modal-body { padding-top: 6px; }
+.session-instruction-form { display: flex; flex-direction: column; gap: 9px; }
+.session-instruction-label-row { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; }
+.session-instruction-label { color: #25362a; font-size: 12px; font-weight: 640; }
+.session-instruction-count { color: #405445; font-size: 11.5px; line-height: 1.5; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.session-instruction-count.is-over { color: #8a382e; font-weight: 650; }
+.session-instruction-input { display: block; width: 100%; min-height: 172px; resize: vertical; color: #1f2c24; font-size: 14px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.session-instruction-input[aria-invalid='true'] { border-color: #c77b62; box-shadow: 0 0 0 2px rgba(169,101,80,.12); }
+.session-instruction-hint { margin: -3px 0 0; color: #526157; font-size: 11.5px; line-height: 1.65; }
+.session-instruction-error { display: flex; align-items: flex-start; gap: 6px; color: #8a382e; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.session-instruction-error > svg { flex: none; margin-top: 3px; }
+.session-instruction-save-error { border: 1px solid #eccfc3; background: #fcf3ee; border-radius: 9px; padding: 8px 10px; }
+.session-instruction-note { display: flex; align-items: flex-start; gap: 8px; padding: 11px 12px; border: 1px solid #e4e8dc; border-radius: 11px; background: #f7f8f2; color: #405445; font-size: 11.5px; line-height: 1.7; }
+.session-instruction-note > svg { flex: none; margin-top: 3px; color: #46634f; }
+.session-instruction-note p { margin: 0; }
+.session-instruction-note p + p { margin-top: 5px; }
+.session-instruction-note strong { color: #243d2d; font-weight: 650; }
+.session-instruction-dialog .modal-foot { flex-wrap: wrap; }
+.session-instruction-dialog .modal-foot .btn { min-height: 36px; }
+@media (max-width: 600px) {
+  .session-instruction-open-button { min-height: 44px; }
+  .session-instruction-preview { font-size: 13px; line-height: 1.75; }
+  .session-instruction-dialog .modal-foot .btn { min-height: 44px; }
+  .session-instruction-input { min-height: 156px; font-size: 16px; }
+  .session-instruction-note { padding: 10px; font-size: 11.5px; }
+}

@@ -1,14 +1,37 @@
 # 证据图库
 
-> 2026-12-26 · v4.83.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-26 · v4.84.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.83 → v4.82 → v4.81 → v4.80 → v4.79 → v4.78 → v4.77 → v4.76 → v4.75 → v4.74 → v4.73 → v4.72 → v4.71 → v4.70 → v4.69 → v4.68 → v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **1084 件原始证据 = 877 PNG + 52 JPEG + 155 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.84 → v4.83 → v4.82 → v4.81 → v4.80 → v4.79 → v4.78 → v4.77 → v4.76 → v4.75 → v4.74 → v4.73 → v4.72 → v4.71 → v4.70 → v4.69 → v4.68 → v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **1114 件原始证据 = 905 PNG + 52 JPEG + 157 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
 
 
-## v4.83.0 每个会话可暂停六个基础工具（当前）
+## v4.84.0 每会话补充要求（当前）
+
+**范围与结果**：加固生产真实 Chrome159，自有隔离 OpenCode Go Flash execute Agent 和主会话。桌面1440×900真实鼠标／手机390×844真实触控各 **30/30**（共 **60/60**）。每视口设 A、真实回复遵守 A，修改为 B 并硬刷新，B 的下一回合只体现 B，再清空保存并恢复普通回答；每端三个真实回合实际零工具调用、费用 .07 credits。另覆盖空态、超长 Unicode计数／拦截、脏改关闭的放弃与取消、忙碌禁用、焦点归还和持久化；自建 guard 与规范历史不变。只用自己的临时夹具并清理。详见 [ADR-0108](../decisions/0108-session-instructions.md) 与 [补充要求架构](../architecture/session-instructions.md)。
+
+| 真实操作状态 | 桌面1440×900 | 手机390×844 |
+|---|---|---|
+| 初始补充要求卡 | ![桌面01](../evidence/v4.84.0-session-instructions-desktop-01-instructions-card-empty.png) | ![手机01](../evidence/v4.84.0-session-instructions-mobile-01-instructions-card-empty.png) |
+| 补充要求对话框空态 | ![桌面02](../evidence/v4.84.0-session-instructions-desktop-02-dialog-empty.png) | ![手机02](../evidence/v4.84.0-session-instructions-mobile-02-dialog-empty.png) |
+| 输入补充要求 | ![桌面03](../evidence/v4.84.0-session-instructions-desktop-03-dialog-draft-typed.png) | ![手机03](../evidence/v4.84.0-session-instructions-mobile-03-dialog-draft-typed.png) |
+| 未保存关闭确认 | ![桌面04](../evidence/v4.84.0-session-instructions-desktop-04-dirty-close-confirm.png) | ![手机04](../evidence/v4.84.0-session-instructions-mobile-04-dirty-close-confirm.png) |
+| 超长输入校验 | ![桌面05](../evidence/v4.84.0-session-instructions-desktop-05-overlong-validation.png) | ![手机05](../evidence/v4.84.0-session-instructions-mobile-05-overlong-validation.png) |
+| 保存补充要求回执 | ![桌面06](../evidence/v4.84.0-session-instructions-desktop-06-saved-instructions.png) | ![手机06](../evidence/v4.84.0-session-instructions-mobile-06-saved-instructions.png) |
+| 忙碌时禁用 | ![桌面07](../evidence/v4.84.0-session-instructions-desktop-07-busy-disabled.png) | ![手机07](../evidence/v4.84.0-session-instructions-mobile-07-busy-disabled.png) |
+| A 要求影响真实回答 | ![桌面08](../evidence/v4.84.0-session-instructions-desktop-08-followup-alpha.png) | ![手机08](../evidence/v4.84.0-session-instructions-mobile-08-followup-alpha.png) |
+| 修改为 B 的对话框 | ![桌面09](../evidence/v4.84.0-session-instructions-desktop-09-dialog-edited-b.png) | ![手机09](../evidence/v4.84.0-session-instructions-mobile-09-dialog-edited-b.png) |
+| 更新 B 回执 | ![桌面10](../evidence/v4.84.0-session-instructions-desktop-10-instructions-updated.png) | ![手机10](../evidence/v4.84.0-session-instructions-mobile-10-instructions-updated.png) |
+| B 要求影响真实回答 | ![桌面11](../evidence/v4.84.0-session-instructions-desktop-11-followup-bravo.png) | ![手机11](../evidence/v4.84.0-session-instructions-mobile-11-followup-bravo.png) |
+| 清空输入待清除 | ![桌面12](../evidence/v4.84.0-session-instructions-desktop-12-dialog-clear-draft.png) | ![手机12](../evidence/v4.84.0-session-instructions-mobile-12-dialog-clear-draft.png) |
+| 已清除回执 | ![桌面13](../evidence/v4.84.0-session-instructions-desktop-13-cleared.png) | ![手机13](../evidence/v4.84.0-session-instructions-mobile-13-cleared.png) |
+| 清除后普通回答 | ![桌面14](../evidence/v4.84.0-session-instructions-desktop-14-after-clear-answer.png) | ![手机14](../evidence/v4.84.0-session-instructions-mobile-14-after-clear-answer.png) |
+
+两视口各十四态 axe `violations=[]`；桌面 color-contrast incomplete 4／4／4／4／3／2／7／19／2／20／26／2／27／27、手机 2／6／6／6／6／0／5／13／6／13／13／6／13／13 节点，**工具未判定，绝不当通过或 WCAG**。全部原始 JSON 已脱敏。
+
+## v4.83.0 每个会话可暂停六个基础工具（历史）
 
 **范围与结果**：加固生产真实 Chrome159、自有隔离 OpenCode Go Flash execute Agent（快照仅 Bash／Read／Write）及主会话、guard 会话。桌面1440×900真实鼠标／手机390×844触控各 **35/35**（共 **70/70**）。经真实点击三次设为停用 Bash→恢复全部→停用 Bash/Read/Write：基线 Bash 真写文件；停用 Bash 后零工具调用、TOOL_NOT_AVAILABLE: Bash、探针404，Read／Write 仍创建并读回；全停用零工具调用、探针404。每次刷新仍持久，guard、Agent、模型、答复方式、步骤上限、预算及规范历史未变；设置不调用模型或记费。真实回合累计桌面 .10、手机 .14 credits。只用自己的临时夹具并清理。详见 [ADR-0107](../decisions/0107-session-tool-controls.md) 与 [工具控制架构](../architecture/session-tool-controls.md)。
 

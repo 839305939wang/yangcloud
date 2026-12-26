@@ -68,6 +68,8 @@ export type Session = {
   web_tools_enabled?: boolean;
   /** v4.83: selected Agent-snapshot base tools omitted from this session's future turns. [] follows the snapshot. */
   disabled_tools?: string[];
+  /** v4.84: user-authored guidance sent to future model turns; stored server-side for this session. */
+  user_instructions?: string;
   /** Waiting plain-text next message while a turn is busy; promoted only after that turn settles. */
   queued_followup?: QueuedFollowup | null;
   sandbox?: SandboxLifecycle;

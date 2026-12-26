@@ -1,6 +1,8 @@
 # 数据模型：租户内的对象、约束与账本
 
-> **v4.83.0 每会话基础工具开关增量（当前）**：`sessions` 经既有 `ensureColumn` 追加 `disabled_tools TEXT NOT NULL DEFAULT '[]'`，无新表、索引、服务或依赖。列保存六个可控基础工具名的 JSON 数组，严格校验、去重并按固定规范顺序；空数组表示全部恢复可用。公开 Session 投影 `disabled_tools`；只有值实际改变才更新既有 `session.updated`，同值幂等且不改写 `updated_at`，新建会话忽略此输入。该元数据仅影响此会话未来普通回合的工具定义，不改 Agent 快照、历史、文件、模型、预算、步骤上限、用量或账本。见 [工具控制架构](./session-tool-controls.md) 与 [ADR-0107](../decisions/0107-session-tool-controls.md)。
+> **v4.84.0 会话补充要求增量（当前）**：`sessions` 经既有 `ensureColumn` 追加非空 `user_instructions TEXT NOT NULL DEFAULT ''`，无新表、索引、服务或依赖。值按纯规则去 NUL、归一并 trim，最多 4000 个 Unicode 码点；空／仅空白／`null` 清除。公开 Session 输出 `user_instructions`；既有会话 POST 才可改，真实变化才写 `session.updated`，同值幂等，新建忽略。它只是这个会话未来回合的提示文本，不进入 `memories` 或工具定义，不改 Agent 快照、聊天、事件、文件、模型、预算、步骤或用量。见 [补充要求架构](./session-instructions.md) 与 [ADR-0108](../decisions/0108-session-instructions.md)。
+
+> **v4.83.0 每会话基础工具开关增量（历史）**：`sessions` 经既有 `ensureColumn` 追加 `disabled_tools TEXT NOT NULL DEFAULT '[]'`，无新表、索引、服务或依赖。列保存六个可控基础工具名的 JSON 数组，严格校验、去重并按固定规范顺序；空数组表示全部恢复可用。公开 Session 投影 `disabled_tools`；只有值实际改变才更新既有 `session.updated`，同值幂等且不改写 `updated_at`，新建会话忽略此输入。该元数据仅影响此会话未来普通回合的工具定义，不改 Agent 快照、历史、文件、模型、预算、步骤上限、用量或账本。见 [工具控制架构](./session-tool-controls.md) 与 [ADR-0107](../decisions/0107-session-tool-controls.md)。
 
 > **v4.82.0 每会话步骤上限增量（历史）**：`sessions` 通过既有 `ensureColumn` 追加可空 INTEGER `max_steps`，无新表、索引、服务或依赖。有效值为严格整数 1–64 或 NULL；NULL 表示继承服务器 `YANGCLOUD_MAX_STEPS` 的默认值。公开 Session 投影 `max_steps`（有效值）、`max_steps_source`（session／server）与 `default_max_steps`（服务器默认，不依赖候选字段），持久覆盖只影响该会话未来普通回合。旧会话列保持 NULL、行为不变；修改成功写既有 `session.updated`，同值幂等；不改聊天、事件正文、Agent 快照、预算、账本或其它表。见 [步骤上限架构](./session-step-limit.md) 与 [ADR-0106](../decisions/0106-session-step-limit.md)。
 >

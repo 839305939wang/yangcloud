@@ -230,6 +230,8 @@ function migrate(): void {
   ensureColumn('sessions', 'agent_version', 'INTEGER');
   ensureColumn('sessions', 'deleted_at', 'TEXT');
   ensureColumn('sessions', 'disabled_tools', "TEXT NOT NULL DEFAULT '[]'");
+  // v4.84: user-authored standing instructions for future turns (prompt guidance, never permissions).
+  ensureColumn('sessions', 'user_instructions', "TEXT NOT NULL DEFAULT ''");
   ensureColumn('sessions', 'budget', 'TEXT');
   ensureColumn('sessions', 'environment_variables', "TEXT NOT NULL DEFAULT '{}'");
   ensureColumn('sessions', 'resources', "TEXT NOT NULL DEFAULT '[]'");

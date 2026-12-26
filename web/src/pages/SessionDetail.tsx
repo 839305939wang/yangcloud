@@ -20,6 +20,8 @@ import SessionModelDialog from '../features/session/SessionModelDialog';
 import SessionContextCheckpointDialog from '../features/session/SessionContextCheckpointDialog';
 import SessionStepLimitDialog from '../features/session/SessionStepLimitDialog';
 import SessionToolsDialog from '../features/session/SessionToolsDialog';
+import SessionInstructionsDialog from '../features/session/SessionInstructionsDialog';
+import { sessionSettingBlockedReason } from '../features/session/sessionSettingHints';
 import SessionOutlineDialog from '../features/session/SessionOutlineDialog';
 import SessionFindDialog from '../features/session/SessionFindDialog';
 import QuestionReuseDialog from '../features/session/QuestionReuseDialog';
@@ -58,28 +60,14 @@ function SessionDetailSession({ id, starterPrompt }: { id: string; starterPrompt
   const session = c.session;
   const busy = session.status === 'running' || session.status === 'rescheduling';
   const cannotSend = !!session.archived_at || session.status === 'terminated';
-  const budgetBlockedReason = terminal.terminalOpen ? '关闭控制台终端后可调整预算。'
-    : busy ? '本轮结束后可调整预算。'
-    : c.sending ? '正在发送消息，请稍候。'
-    : session.archived_at ? '已归档的会话不能调整预算。'
-    : session.status === 'terminated' ? '已终止的会话不能调整预算。' : '';
+  const settingState = { busy, sending: c.sending, archived: !!session.archived_at, terminated: session.status === 'terminated' };
+  const budgetBlockedReason = sessionSettingBlockedReason('budget', { ...settingState, terminalOpen: terminal.terminalOpen });
   const continuation = c.continuationOffer;
-  const modelBlockedReason = busy ? '本轮结束后可切换模型。'
-    : c.sending ? '正在发送消息，请稍候。'
-    : session.archived_at ? '已归档的会话不能切换模型。'
-    : session.status === 'terminated' ? '已终止的会话不能切换模型。' : '';
-  const checkpointBlockedReason = busy ? '本轮结束后可生成上下文检查点。'
-    : c.sending ? '正在发送消息，请稍候。'
-    : session.archived_at ? '已归档的会话不能生成上下文检查点。'
-    : session.status === 'terminated' ? '已终止的会话不能生成上下文检查点。' : '';
-  const toolsBlockedReason = busy ? '本轮结束后可调整本会话工具。'
-    : c.sending ? '正在发送消息，请稍候。'
-    : session.archived_at ? '已归档的会话不能调整本会话工具。'
-    : session.status === 'terminated' ? '已终止的会话不能调整本会话工具。' : '';
-  const stepLimitBlockedReason = busy ? '本轮结束后可调整每轮步骤上限。'
-    : c.sending ? '正在发送消息，请稍候。'
-    : session.archived_at ? '已归档的会话不能调整每轮步骤上限。'
-    : session.status === 'terminated' ? '已终止的会话不能调整每轮步骤上限。' : '';
+  const modelBlockedReason = sessionSettingBlockedReason('model', settingState);
+  const checkpointBlockedReason = sessionSettingBlockedReason('checkpoint', settingState);
+  const toolsBlockedReason = sessionSettingBlockedReason('tools', settingState);
+  const instructionBlockedReason = sessionSettingBlockedReason('instructions', settingState);
+  const stepLimitBlockedReason = sessionSettingBlockedReason('stepLimit', settingState);
 
   return (
     <div className="page session-page">
@@ -97,13 +85,14 @@ function SessionDetailSession({ id, starterPrompt }: { id: string; starterPrompt
           {!c.answerRecovery && continuation && !busy && !cannotSend ? <ContinuationOffer offer={continuation} sending={c.sending} onContinue={() => void c.submit(continuationPrompt(continuation.kind))} /> : null}
           <ChatComposer textareaRef={c.composerRef} session={session} busy={busy} cannotSend={cannotSend} input={c.input} setInput={c.setInput} draftStatus={c.draftStatus} draftRestored={c.draftRestored} sending={c.sending} stopping={c.stopping} actionError={c.actionError} reuseNotice={c.reuseNotice} onSend={() => void c.submit()} onStop={() => void c.stopTurn()} pendingImages={c.pendingImages} uploadingImages={c.uploadingImages} onAddImages={c.uploadImages} onRemoveImage={c.removeImage} onRetryImage={c.retryImage} modeSaving={c.modeSaving} modeError={c.modeError} onModeChange={(mode) => void c.changeResponseMode(mode)} webToolsSaving={c.webToolsSaving} webToolsError={c.webToolsError} onToggleWebTools={() => void c.toggleWebTools()} queueSubmitting={c.queueSubmitting} queueCanceling={c.queueCanceling} onQueue={() => void c.enqueueFollowup()} onCancelQueued={() => void c.cancelQueuedFollowup()} />
         </section>
-        <SessionAside session={session} onReclaim={() => c.setReclaimOpen(true)} reclaiming={c.reclaiming} terminalOpen={terminal.terminalOpen} plan={c.todoPlan} budgetBlockedReason={budgetBlockedReason} onOpenBudget={c.openBudget} recordedFiles={c.recordedFiles} checkpoint={c.checkpoint} checkpointLoading={c.checkpointLoading} checkpointError={c.checkpointError} checkpointNotice={c.checkpointNotice} checkpointBlockedReason={checkpointBlockedReason} onOpenCheckpoint={c.openCheckpointDialog} stepBlockedReason={stepLimitBlockedReason} onOpenStepLimit={c.openStepLimitDialog} stepLimitNotice={c.stepLimitNotice} toolsBlockedReason={toolsBlockedReason} onOpenTools={c.openToolsDialog} toolsNotice={c.toolsNotice} />
+        <SessionAside session={session} onReclaim={() => c.setReclaimOpen(true)} reclaiming={c.reclaiming} terminalOpen={terminal.terminalOpen} plan={c.todoPlan} budgetBlockedReason={budgetBlockedReason} onOpenBudget={c.openBudget} recordedFiles={c.recordedFiles} checkpoint={c.checkpoint} checkpointLoading={c.checkpointLoading} checkpointError={c.checkpointError} checkpointNotice={c.checkpointNotice} checkpointBlockedReason={checkpointBlockedReason} onOpenCheckpoint={c.openCheckpointDialog} stepBlockedReason={stepLimitBlockedReason} onOpenStepLimit={c.openStepLimitDialog} stepLimitNotice={c.stepLimitNotice} toolsBlockedReason={toolsBlockedReason} onOpenTools={c.openToolsDialog} toolsNotice={c.toolsNotice} instructions={session.user_instructions || ''} instructionBlockedReason={instructionBlockedReason} instructionNotice={c.instructionNotice} onOpenInstructions={c.openInstructionDialog} />
       </div>
       <SessionDialogs archiveOpen={c.archiveOpen} onCloseArchive={() => c.setArchiveOpen(false)} onConfirmArchive={c.archive} archiving={c.archiving} reclaimOpen={c.reclaimOpen} onCloseReclaim={() => c.setReclaimOpen(false)} onConfirmReclaim={c.reclaimSandbox} reclaiming={c.reclaiming} renameOpen={c.renameOpen} onCloseRename={() => c.setRenameOpen(false)} originalTitle={session.title || ''} renameValue={c.renameValue} setRenameValue={c.setRenameValue} renaming={c.renaming} onRename={c.rename} exportOpen={c.exportOpen} onCloseExport={c.closeExport} exportSession={{ id: session.id, title: session.title || '' }} />
       <SessionBudgetDialog open={c.budgetOpen} session={session} saving={c.budgetSaving} error={c.budgetError} onClearError={c.clearBudgetError} onClose={() => c.setBudgetOpen(false)} onSave={c.saveBudget} />
       <SessionModelDialog open={c.modelPickerOpen} session={session} saving={c.modelSaving} onClose={() => c.setModelPickerOpen(false)} onSave={c.saveSessionModel} />
       <SessionStepLimitDialog open={c.stepLimitDialogOpen} session={session} saving={c.stepLimitSaving} error={c.stepLimitError} onClearError={c.clearStepLimitError} onClose={c.closeStepLimitDialog} onSave={c.saveStepLimit} />
       <SessionToolsDialog open={c.toolsDialogOpen} session={session} saving={c.toolsSaving} error={c.toolsError} onClearError={c.clearToolsError} onClose={c.closeToolsDialog} onSave={c.saveDisabledTools} />
+      <SessionInstructionsDialog open={c.instructionDialogOpen} session={session} saving={c.instructionSaving} error={c.instructionError} onClearError={c.clearInstructionError} onClose={c.closeInstructionDialog} onSave={c.saveUserInstructions} />
       <SessionContextCheckpointDialog open={c.checkpointDialogOpen} view={c.checkpoint} session={session} generating={c.checkpointGenerating} clearing={c.checkpointClearing} error={c.checkpointError} blockedReason={checkpointBlockedReason} onClose={c.closeCheckpointDialog} onGenerate={c.generateCheckpoint} onClear={c.clearCheckpoint} />
       <SessionOutlineDialog open={c.outline.open} entries={c.outline.entries} hasMore={c.hasMore} onClose={c.outline.closeOutline} onJump={c.outline.jumpToEvent} />
       <SessionFindDialog open={c.find.open} messageCount={c.find.messageCount} query={c.find.query} result={c.find.result} onQueryChange={c.find.setQuery} onClose={c.find.closeFind} onJump={c.find.jumpToMessage} />

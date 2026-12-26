@@ -1,12 +1,19 @@
 # 开发时间线与版本演进
 
-> 2026-12-26 · v4.83.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-26 · v4.84.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
 **一晚从 0 到 v2.2.0 不等于所有都一次写对。** 下表/叙述记录真实提交次序、每版目标、发现的问题与取舍；被修正的旧数字留在对应历史档案，不重写旧截图。下面的提交可由 `git log --oneline --decorate --stat` 核对；工作树提交是权威，文档中快照数值不代替 git。
 
-## v4.83.0 每会话可暂停六个基础工具：更小的行为面，不改智能体快照（当前）
+## v4.84.0 每会话补充要求：把工作约定留在当前对话，不把它变成权限（当前）
+
+- 真实使用与同快照复用审计：同一个 Agent 快照服务多个会话，修改它会溢出新会话，用户也需要只对当前会话持续有效的表达偏好或工作约定。本轮新增纯文字「本会话补充要求」，最多4000 Unicode 码点；空闲时可设改清、刷新持久、只存本会话。它进入以后回合的系统提示，但仍只是低优先级用户偏好，不是权限、平台规则或安全边界，模型可能忽略或误解。
+- 服务端以 sessions.user_instructions（ensureColumn，无新表）持久，公开 Session 返回它；既有 POST /api/v1/cloud/sessions/:id 接受 string 或 null，去NUL／CRLF、CR归一LF／trim；非法400 invalid_session_instructions 或 session_instructions_too_long，忙碌／终止409 session_busy，同值幂等，真实变化才追加 session.updated；创建忽略该字段。不新增路由、表、事件、依赖、环境变量或模型调用。Runner 与 Runtime 把补充要求放在基础系统提示之后，execute／consult／direct／recap 都接收；不改工具、模型、预算、步骤上限、历史、文件或其它会话。
+- 控制台右栏在「用量」与「本会话工具」之间新增「本会话补充要求」卡和共享 Modal：原生多行文本框、Unicode 字符计数、超长／服务端错误就地显示、未保存关闭确认、忙碌等禁用原因、保存／清除回执与焦点归还。真实视觉与键盘验收后无遗留缺陷。
+- 新 tests/session-instructions.test.ts 8项通过，真实 Docker tests/runtime.test.ts 31项通过并新增 execute／direct 系统提示到达断言；完整 pnpm verify 退出0：**607项／255 TS/TSX模块／255节点／0环／0违规／Session组合88／Vite2005**；生产构建 index-Tw-OItBK.js／index-hwQfKWoI.css。加固生产真实 Chrome159 自有隔离 Flash execute Agent 两视口各30/30（共60/60），每端三次真实回合零工具调用、费用 .07 credits；归档28 PNG＋2脱敏JSON。每视口十四态 violations=[]，color-contrast incomplete [4,4,4,4,3,2,7,19,2,20,26,2,27,27]／[2,6,6,6,6,0,5,13,6,13,13,6,13,13] 绝不当通过或 WCAG。详见 [ADR-0108](../decisions/0108-session-instructions.md)、[架构](../architecture/session-instructions.md)、[API](../reference/api-session-instructions.md) 与[验收报告](../verification/acceptance-report.md)。
+
+## v4.83.0 每会话可暂停六个基础工具：更小的行为面，不改智能体快照（历史）
 
 - 真实审计注意到同一 Agent 会被多个会话共用：Agent 最新版本只影响新会话，修改已冻结快照会影响以后所有新会话，而用户只是想让这一次任务少用某些工具。新增空闲会话的六基础工具开关（Bash／Read／Write／Edit／Glob／Grep），仅暂停快照已启用项，随时恢复全部；不是安全隔离，Bash 仍可用时可间接读写，模型也可能尝试其它工具。联网仍单独控制，TodoWrite／Skill／MemoryWrite 不在列表内。
 - 服务端以 sessions.disabled_tools（ensureColumn，无新表）保存规范数组，公开 Session 返回它；既有 POST /api/v1/cloud/sessions/:id 接受可选 disabled_tools，严格白名单／数组／重复校验，非法400 invalid_disabled_tools、非空闲或活跃409 session_busy、同值幂等、真实变化才追加 session.updated；新建忽略注入。Runner 在 addSessionWebTools 后、工具定义映射前应用限制，execute／consult 生效，direct／recap 本来无工具而保存的限制在切回时继续。无新路由、依赖或模型调用，也不改 Agent、其它会话、历史、文件、预算、步骤上限或用量。

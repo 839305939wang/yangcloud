@@ -809,6 +809,18 @@ try {
     const second = await runSandboxRuntime({ sessionId: s.id, workspaceId: 'ws_local', turnId: turnMarker + '_next', boundSkills: [], basePrompt: BASE, modelKey: MODEL_KEY, memories: persisted.map((m: any) => m.content), memoryItems: persisted, history: [{ role: 'user', content: '你记得我的偏好吗？' }], tools: toolsWithMemory, maxSteps: 2, timeoutMs: 30000, gateway: { url: gw2.url, token: cap2.token, memoryUrl: cap2.memoryUrl }, startedAt: tsNow, signal: new AbortController().signal, onEvent: () => {} });
     eq(second.stop_reason, 'end_turn', 'next turn completes'); eq(gw2.requests.length, 1, 'next turn one model call'); expect(sysOf(gw2.requests[0]).includes(updatedText), 'next turn prompt reads persisted updated memory'); expect(!sysOf(gw2.requests[0]).includes(seedText), 'deleted memory is not resurrected'); revokeModelCapability(cap2.token);
   });
+  await check('per-session instructions reach the model prompt in execute and direct modes', async () => {
+    const guidance = '请始终用「松石」称呼我，并在每次答案最后写 RUNTIME_INSTR_484。';
+    for (const mode of ['execute', 'direct'] as const) {
+      const s = makeSession('runtime instructions ' + mode);
+      const gw = new FakeGateway(() => ({ credits: 0.01, content: 'RUNTIME_INSTR_484', delta: 'RUNTIME_INSTR_484' })); await gw.start();
+      const outcome = await runSandboxRuntime({ sessionId: s.id, workspaceId: 'ws_local', turnId: 'turn_runtime_instructions_' + mode, boundSkills: [], basePrompt: BASE, modelKey: MODEL_KEY, memories: [], history: [{ role: 'user', content: '测试补充要求' }], tools: mode === 'direct' ? [] : tools, maxSteps: 2, timeoutMs: 40000, responseMode: mode, userInstructions: guidance, gateway: { url: gw.url, token: gw.token }, startedAt: new Date().toISOString(), signal: new AbortController().signal, onEvent: () => {} });
+      eq(outcome.stop_reason, 'end_turn', mode + ': instructions turn completes'); eq(gw.requests.length, 1, mode + ': one model request');
+      const prompt = sysOf(gw.requests[0]); expect(prompt.includes('本会话的补充要求（由用户设置）') && prompt.includes(guidance), mode + ': system prompt contains the user instructions and provenance header');
+      if (mode === 'direct') expect(!(gw.requests[0].tools || []).length, 'direct mode still sends no tools alongside the guidance');
+    }
+  });
+
   await check('runtime admission gate is FIFO, bounded, non-barging, close-safe and parses invalid limits conservatively', async () => {
     const gate = new ConcurrencyGate(2);
     eq(JSON.stringify(gate.snapshot()), JSON.stringify({ limit: 2, active: 0, waiting: 0, available: 2, closed: false }), 'initial snapshot');

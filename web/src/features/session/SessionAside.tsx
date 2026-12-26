@@ -11,6 +11,7 @@ import { budgetUsageText, summarizeBudget } from './budgetModel';
 import SessionFileLinks from './SessionFileLinks';
 import type { RecordedSessionFiles } from './turnFiles';
 import { effortSourceText, effortValueText } from './reasoningEffortChoice';
+import ContextUsageMeter from './ContextUsageMeter';
 
 type Props = { session: Session; onReclaim: () => void; reclaiming: boolean; terminalOpen?: boolean; plan: TodoPlan | null; budgetBlockedReason: string; onOpenBudget: () => void; stepBlockedReason: string; onOpenStepLimit: () => void; stepLimitNotice: string; effortBlockedReason: string; onOpenEffort: () => void; effortNotice: string; recordedFiles: RecordedSessionFiles; checkpoint: ContextCheckpointView | null; checkpointLoading: boolean; checkpointError: string; checkpointNotice: string; checkpointBlockedReason: string; onOpenCheckpoint: () => void; toolsBlockedReason: string; onOpenTools: () => void; toolsNotice: string; instructions: string; instructionBlockedReason: string; instructionNotice: string; onOpenInstructions: () => void };
 
@@ -94,6 +95,7 @@ export default function SessionAside({ session, onReclaim, reclaiming, terminalO
 
           <section className="aside-card checkpoint-card" aria-label="上下文检查点">
             <div className="aside-card-title"><FileText size={15} /> 上下文检查点</div>
+            {checkpoint?.context_usage ? <ContextUsageMeter usage={checkpoint.context_usage} /> : null}
             {checkpointLoading && !checkpoint ? <p className="aside-note" role="status">正在读取上下文状态…</p> : null}
             {checkpoint?.checkpoint ? <>
               <div className="checkpoint-counts"><div><span>检查点已覆盖</span><b>{checkpoint.checkpoint.covered_messages} 条</b></div><div><span>之后的未覆盖记录</span><b>{checkpoint.messages_since_checkpoint} 条</b></div></div>

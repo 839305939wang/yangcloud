@@ -16,6 +16,8 @@ const { initDb, all, get, run } = await import('../server/src/db.ts');
 const { createApp } = await import('../server/src/app.ts');
 const catalog = await import('../server/src/model-catalog.ts');
 const checkpoint = await import('../server/src/context-checkpoint.ts');
+const contextUsage = await import('../server/src/context-usage.ts');
+const usagePresentation = await import('../web/src/features/session/contextUsageModel.ts');
 const { addChatMessage, loadChat } = await import('../server/src/runner.ts');
 initDb();
 
@@ -105,6 +107,21 @@ try {
     const est = catalog.estimateCredits(info, 12000, 1000, 4000); const fallback = checkpoint.checkpointCharge(info, { input_tokens: 12000, cached_input_tokens: 1000, output_tokens: 4000, reasoning_tokens: 0, list_cost_usd: Number.NaN } as any); near(fallback.credits, Math.floor(est.credits * 100 + 1e-7) / 100, 'estimated fallback credits'); near(fallback.cost_usd, Math.max(0, est.cost_usd), 'estimated fallback cost');
   });
 
+  await check('context usage presentation is honest about tiny recorded values and marks the 75 percent attention line', () => {
+    eq(usagePresentation.CONTEXT_USAGE_ATTENTION_PERCENT, 75, 'attention line');
+    eq(usagePresentation.contextUsagePercentText({ used_percent: 0, used_tokens: 0 }), '0%', 'zero percent');
+    eq(usagePresentation.contextUsagePercentText({ used_percent: 0, used_tokens: 12 }), '<0.01%', 'positive rounded-to-zero usage never looks like nothing');
+    eq(usagePresentation.contextUsagePercentText({ used_percent: 0.009, used_tokens: 1 }), '<0.01%', 'small value below display precision');
+    eq(usagePresentation.contextUsagePercentText({ used_percent: 0.01, used_tokens: 1 }), '0.01%', 'smallest displayed percentage is preserved');
+    eq(usagePresentation.contextUsagePercentText({ used_percent: 0.12, used_tokens: 1000 }), '0.12%', 'one decimal hundredth is preserved');
+    eq(usagePresentation.contextUsagePercentText({ used_percent: 75, used_tokens: 750000 }), '75%', 'whole percent has no noisy zeros');
+    eq(usagePresentation.contextUsageNeedsAttention({ used_percent: 74.99 }), false, 'below attention line');
+    eq(usagePresentation.contextUsageNeedsAttention({ used_percent: 75 }), true, 'at attention line');
+    eq(usagePresentation.contextUsageNeedsAttention({ used_percent: Number.NaN }), false, 'invalid value never warns');
+    const valueText = usagePresentation.contextUsageValueText({ input_tokens: 800, output_tokens: 200, used_tokens: 1000, context_window: 1000000, used_percent: 0.1, model_key: MODEL, recorded_at: '2026-02-01T00:00:00.000Z' });
+    expect(valueText.includes('0.1%') && valueText.includes('800') && valueText.includes('200') && valueText.includes('1000000') && valueText.includes('上一次已记录的模型请求'), 'accessible value text states ratio, both token counts, the window and provenance');
+  });
+
   const app = createApp(); appServer = app.listen(0, '127.0.0.1'); await once(appServer, 'listening');
   BASE = 'http://127.0.0.1:' + (appServer.address() as AddressInfo).port;
   try {
@@ -192,6 +209,30 @@ try {
     await check('effective per-session model override is used and charged, independent of the Agent snapshot', async () => {
       const s = await createSession('检查点模型覆盖'); const changed = await req('/api/v1/cloud/sessions/' + s.id, { method: 'POST', body: { model: 'deepseek:deepseek-flash' } }); expectStatus(changed, 200, 'model override set'); add(s.id, 'user', '使用覆盖模型整理'); providerCalls = []; useReply({ content: '覆盖模型的摘要', list_cost: 0.02, input: 11, output: 9 });
       const r = await req('/api/v1/cloud/sessions/' + s.id + '/context-checkpoint', { method: 'POST', body: {} }); expectStatus(r, 200, 'checkpoint with override'); eq(providerCalls.length, 1, 'one call'); expect(String(providerCalls[0].url).includes('api.deepseek.com'), 'official DeepSeek endpoint selected'); eq(r.body.checkpoint.model_key, 'deepseek:deepseek-flash', 'effective model persisted'); eq(r.body.checkpoint.model_name, catalog.getModelInfo('deepseek:deepseek-flash')!.name, 'effective display name'); near(r.body.checkpoint.credits, 2, 'override cost recorded');
+    });
+
+    await check('recorded context usage tracks only the latest nonzero agent request for the effective model and excludes checkpoint billing', async () => {
+      const s = await createSession('上下文占用测试会话');
+      const linked = await req('/api/v1/cloud/sessions/' + s.id, { method: 'POST', body: { model: MODEL } }); expectStatus(linked, 200, 'usage fixture effective model');
+      const fresh = await req('/api/v1/cloud/sessions/' + s.id + '/context-checkpoint'); expectStatus(fresh, 200, 'usage projection is readable on an empty session'); eq(fresh.body.context_usage, null, 'no request yet means no invented percentage');
+      const ws = String(dbSession(s.id).workspace_id);
+      const addUsageRow = (id: string, modelKey: string, input: number, output: number, created: string, category = 'agent') => run('INSERT INTO usage_ledger (id, workspace_id, session_id, model_key, provider, model, input_tokens, output_tokens, created_at, category) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', id, ws, s.id, modelKey, modelKey.startsWith('deepseek:') ? 'deepseek' : 'opencode-go', 'usage-probe', input, output, created, category);
+      addUsageRow('ulg_ctx_old', MODEL, 5000, 500, '2026-01-01T00:00:00.000Z');
+      addUsageRow('ulg_ctx_tie_a', MODEL, 800, 200, '2026-02-01T00:00:00.000Z');
+      addUsageRow('ulg_ctx_tie_b', MODEL, 600, 400, '2026-02-01T00:00:00.000Z');
+      addUsageRow('ulg_ctx_summary', MODEL, 99999, 123, '2026-03-01T00:00:00.000Z', 'context_checkpoint');
+      addUsageRow('ulg_ctx_other_model', 'deepseek:deepseek-flash', 7777, 333, '2026-04-01T00:00:00.000Z');
+      const ledgerCount = Number(get<any>('SELECT COUNT(*) AS n FROM usage_ledger WHERE session_id = ?', s.id).n); providerCalls = [];
+      const r = await req('/api/v1/cloud/sessions/' + s.id + '/context-checkpoint'); expectStatus(r, 200, 'GET projected usage');
+      const u = r.body.context_usage; expect(!!u, 'usage is present when an agent request is recorded');
+      eq(u.input_tokens, 600, 'latest same-timestamp nonzero agent row wins by rowid'); eq(u.output_tokens, 400, 'latest output count'); eq(u.used_tokens, 1000, 'input plus output usage'); eq(u.context_window, catalog.getModelInfo(MODEL)!.context_window, 'window comes from the current effective model'); eq(u.used_percent, 0.1, 'percentage rounded to two decimals'); eq(u.model_key, MODEL, 'effective model echoed'); eq(u.recorded_at, '2026-02-01T00:00:00.000Z', 'recorded request timestamp shown');
+      eq(providerCalls.length, 0, 'reading usage makes no provider call'); eq(Number(get<any>('SELECT COUNT(*) AS n FROM usage_ledger WHERE session_id = ?', s.id).n), ledgerCount, 'reading usage writes no ledger row');
+      addUsageRow('ulg_ctx_zero', MODEL, 0, 0, '2026-05-01T00:00:00.000Z'); eq(viewOf(s.id).context_usage?.used_tokens, 1000, 'a later zero-token row never replaces the last real usage');
+      const toOfficial = await req('/api/v1/cloud/sessions/' + s.id, { method: 'POST', body: { model: 'deepseek:deepseek-flash' } }); expectStatus(toOfficial, 200, 'switch to official model');
+      const official = viewOf(s.id).context_usage; expect(!!official, 'official model has its own recorded request'); eq(official.model_key, 'deepseek:deepseek-flash', 'only matching model rows are projected'); eq(official.used_tokens, 8110, 'official usage sum'); eq(official.context_window, catalog.getModelInfo('deepseek:deepseek-flash')!.context_window, 'official window'); eq(official.used_percent, Math.round((8110 / official.context_window) * 10000) / 100, 'official percent'); eq(official.recorded_at, '2026-04-01T00:00:00.000Z', 'official timestamp');
+      const back = await req('/api/v1/cloud/sessions/' + s.id, { method: 'POST', body: { model: MODEL } }); expectStatus(back, 200, 'switch back to original model'); eq(viewOf(s.id).context_usage?.used_tokens, 1000, 'switching back uses the original model own last recorded request, never the checkpoint or another model');
+      const unknown = contextUsage.contextUsageForSession({ ...dbSession(s.id), model: 'no:such-model', model_override: null }); eq(unknown, null, 'unknown model has no invented capacity');
+      expect(fresh.body.checkpoint === null && viewOf(s.id).checkpoint === null, 'usage projection leaves checkpoint state untouched');
     });
 
     await check('one in-process guard blocks concurrent generation and user messages until the provider settles', async () => {

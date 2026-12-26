@@ -14,6 +14,8 @@
 
 公开投影 `ContextCheckpointView` 为 `{checkpoint, total_messages, messages_since_checkpoint}`：`checkpoint` 可为 `null`；`messages_since_checkpoint` 统计 `id > through_message_id` 的现存聊天行，没有检查点时等于总行数。`GET /api/v1/cloud/sessions/:id/context-checkpoint` 只读这个投影，不调用模型、不计费。响应在创建成功后另外带 `session`（最新公开 Session 快照，包含累计 usage）；清除只返回视图。
 
+**v4.86.0 读数据增补**：同一 `ContextCheckpointView` 增加 `context_usage`（可为 null），由 [context-usage.ts](../../server/src/context-usage.ts) 从当前有效模型与本会话最近一条已记录普通 `agent` 请求派生；不保存、不计费、不算入覆盖边界或摘要调用的 token。它只是「上次请求」的记录视图，不是下一轮估算，也不是生成摘要的强制条件；细节见 [上下文占用架构](./context-usage.md) 与 [API](../reference/api-context-usage.md)。
+
 ## 3. 生成：一次独立、无工具、可记账的摘要调用
 
 `server/src/context-checkpoint.ts` 是全部领域逻辑；`routes/cloud/sessions.ts` 只接线 HTTP。`POST` 经 `sessionForWrite` 确认该会话属于当前工作区且未删除、未归档。然后依次验证：同会话无进行中的摘要；`status === "idle"` 且没有 queued／running 的 turn；至少一条聊天行；若已有检查点则至少有一条新聊天行（`through_message_id` 不小于最后一条时返回 409 `context_checkpoint_up_to_date`）。`running` 是模块内的 `Set<sessionId>`，在调用前登记、`finally` 释放——只保证当前单进程的互斥，不是持久锁或多节点租约。

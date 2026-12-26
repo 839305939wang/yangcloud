@@ -1,4 +1,16 @@
-# 验收报告：v4.85.0 每会话推理强度（v4.84.0 及更早为历史）
+# 验收报告：v4.86.0 最后一次模型请求的上下文占用（v4.85.0 及更早为历史）
+
+> **当前事实：2026-12-26（Asia/Shanghai）· YangCloud v4.86.0** · [文档中心](../README.md) · [ADR-0110](../decisions/0110-context-usage-meter.md) · [实现架构](../architecture/context-usage.md) · [API 参考](../reference/api-context-usage.md) · [证据图库](./evidence-gallery.md)
+
+**交付与边界**：空闲会话右栏「上下文检查点」卡新增只读上下文占用条。既有 `GET`／`POST`／`DELETE /api/v1/cloud/sessions/:id/context-checkpoint` 的视图增加同级 `context_usage`，由 `contextUsageForSession` 取当前有效模型（本会话模型覆盖优先于冻结 Agent 快照）最近的 `usage_ledger.category='agent'` 且输入+输出>0 的一条；按 `created_at DESC,rowid DESC` 取最新。字段为 `input_tokens`、`output_tokens`、`used_tokens`、`context_window`、`used_percent`、`model_key`、`recorded_at`，无匹配为 `null`。不含 `context_checkpoint`／`prompt_assist`、其它模型或零 token 行，不读自动估算、不预测下一回合。无新路由、表、列、ENV、依赖、写操作或模型调用；摘要的生成或清除不改变读数。前端只在有读数时显示 `progressbar`、合计／窗口与输入／输出、真实记录说明；`.is-high` 于 ≥75% 文案提示可以考虑生成或更新检查点，只提醒，不自动摘要、不阻止发送。视觉条宽和 `aria-valuenow` 钳制 0–100，文字百分比与 `aria-valuetext` 可诚实超过 100%；极小的正占比显示 `<0.01%`。
+
+**真实浏览器验收**：加固生产真实 Chrome159，自有隔离 OpenCode Go Flash `direct` Agent 与主会话／guard 会话。桌面1440×900真实鼠标、手机390×844真实触控各 **29/29**（共 **58/58**）。首回合是真实模型答复且工具记录为零；Desktop Usage ledger（category agent）input299/output21 → 合计320／1,000,000，.03%；手机 299／17 →316，.03%。UI 的进度条、文字与 aria-valuetext 对应该条账本，硬刷新仍显示。手动生成上下文检查点后（另记 category context_checkpoint）读数不变，检查点触发的新模型调用没有污染指针；第二轮真实回合后 desktop 676／34 →710／.07%，手机 641／17 →658／.07%，刷新持久且未覆盖的聊天条数增长。清除检查点后读数仍在，切换 official DeepSeek Flash 在看到该模型自己的新 agent 记录前 `context_usage=null`、界面隐藏，切回原 Flash 则恢复它自己的最新记录；guard 会话不受影响。两轮都 end_turn，每次仅一条模型调用记录（摘要调用独立）。归档 **16 张 PNG＋2 份脱敏 JSON**，每视口八态。
+
+**自动门槛**：既有 `tests/context-checkpoint.test.ts`（`pnpm test:context-checkpoint`）从9项扩到 **11 项通过**：新增纯函数对极小正数、舍入／关注线 75 与可访问文字边界的断言；集成使用隔离 SQLite，覆盖无记录 null、同时间戳以 rowid 取最新、排除摘要／提示和其它模型／零 token 行、切模型隐藏／切回恢复、未知模型 null，以及读取不调用 provider 也不写库。全量 `pnpm verify` 退出0（`.research/qa/v486-final-verify.log`）：strict TS、**621 项自动检查／262 TS/TSX 模块／262 节点／0 本地环／0 层违规／Session 组合93模块／Vite2010**；资产 `index-D8lkp1Bw.css`373.68kB（gzip69.93）、`index-BJI9Rmrp.js`1,214.44kB（gzip360.78）、懒加载 `TerminalPanel-DlkJh9Ro.js`344.46kB 与 `TerminalPanel-6GBZ9nXN.css`5.24kB；仅既有大 chunk 警告。
+
+**可访问性与未覆盖边界**：两视口各八态 axe `violations=[]`；desktop 的 color-contrast incomplete 依次为 4／20／20／20／33／33／33／33、mobile 为 2／14／14／14／14／14／14／14 节点，**工具未判定的 incomplete 绝不当通过或 WCAG**。颜色与阈值提示为视觉补充，不宣称 WCAG 认证或读屏器矩阵；只验证 clamp 到 100 的进度条语义和小正占比文字。读数是已记录 token 的参考，不是 tokenizer 估算、保留 token 余量、分项真实来源、下一轮用量或费用保证；不提供自动整理、自动提醒、独立用量图、按角色统计或跨模型汇总。单机自托管、Docker 共享内核非强 VM／HA／恰好一次，软预算只在调用前检查仍可超一格，答复语义未核验。
+
+## 历史验收：v4.85.0 每会话推理强度（原交付记录）
 
 > **当前事实：2026-12-26（Asia/Shanghai）· YangCloud v4.85.0** · [文档中心](../README.md) · [ADR-0109](../decisions/0109-session-reasoning-effort.md) · [实现架构](../architecture/reasoning-effort.md) · [API 参考](../reference/api-reasoning-effort.md) · [证据图库](./evidence-gallery.md)
 

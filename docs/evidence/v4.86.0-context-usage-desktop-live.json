@@ -1,0 +1,860 @@
+{
+  "schema": "yangcloud-live-acceptance/v486",
+  "version": "v4.86.0",
+  "feature": "context-usage-reference",
+  "mode": "desktop",
+  "viewport": [
+    1440,
+    900
+  ],
+  "status": "passed",
+  "checks": [
+    {
+      "name": "hardened production health serves v4.86.0",
+      "ok": true,
+      "detail": {
+        "name": "yangcloud",
+        "version": "4.86.0",
+        "status": "ok",
+        "remote_access": {
+          "registration": "closed",
+          "registration_enabled": false,
+          "secure_cookies": true,
+          "hsts": true,
+          "valid": true
+        }
+      }
+    },
+    {
+      "name": "own isolated direct Flash session starts idle, with no recorded context usage and no checkpoint",
+      "ok": true,
+      "detail": {
+        "session": "sess_67b8630a721bea79db6722e7",
+        "model": "opencode-go:deepseek-v4.1-flash",
+        "view": {
+          "checkpoint": null,
+          "total_messages": 0,
+          "messages_since_checkpoint": 0,
+          "context_usage": null
+        }
+      }
+    },
+    {
+      "name": "before the first model request, the empty checkpoint card has no context meter or fabricated percentage",
+      "ok": true,
+      "detail": {
+        "cardText": "上下文检查点 长对话会让每轮模型输入越来越大。你可以手动把较早的会话整理成摘要，让后续调用继续参考；原文始终保持不变。 生成检查点",
+        "meter": false,
+        "docOverflow": false
+      }
+    },
+    {
+      "name": "browser composer accepts the exact prepared prompt",
+      "ok": true,
+      "detail": {
+        "length": 49
+      }
+    },
+    {
+      "name": "first real Flash direct turn completes and records exactly one agent ledger row, and the free view reports derived context usage for that recorded request",
+      "ok": true,
+      "detail": {
+        "stop": "end_turn",
+        "ledger": [
+          {
+            "id": "usg_06613eb693726d52f9302f71",
+            "category": "agent",
+            "model_key": "opencode-go:deepseek-v4.1-flash",
+            "input_tokens": 299,
+            "output_tokens": 21,
+            "cached_input_tokens": 0,
+            "reasoning_tokens": 12,
+            "credits": 0,
+            "created_at": "2026-12-26T07:58:24.551Z",
+            "turn_id": "turn_6f82482eef2668d3e3a942ec"
+          }
+        ],
+        "context_usage": {
+          "input_tokens": 299,
+          "output_tokens": 21,
+          "used_tokens": 320,
+          "context_window": 1000000,
+          "used_percent": 0.03,
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "recorded_at": "2026-12-26T07:58:24.551Z"
+        }
+      }
+    },
+    {
+      "name": "after first turn: the checkpoint card renders the shared meter with recorded percentage and readable token counts",
+      "ok": true,
+      "detail": {
+        "head": "上次请求的上下文占用",
+        "percent": "0.03%",
+        "detail": "320 / 1,000,000 tokens 输入 299 · 输出 21",
+        "width": 248,
+        "height": 151,
+        "expectedPercent": "0.03%"
+      }
+    },
+    {
+      "name": "after first turn: the visual meter is a labeled native progressbar with clamped value, truthful aria-valuetext, a proportional fill, and no high-state warning at this small percentage",
+      "ok": true,
+      "detail": {
+        "role": "progressbar",
+        "now": "0.03",
+        "valuetext": "占上下文窗口 0.03%：输入 299，输出 21，窗口 1000000 tokens。上一次已记录的模型请求。",
+        "ratio": 0.008928571428571428,
+        "fillStyle": "0.03%",
+        "expected": 0.0003,
+        "trackWidth": 224,
+        "fillWidth": 2,
+        "high": false
+      }
+    },
+    {
+      "name": "after first turn: the note is honest about recorded-last-request scope, non-prediction and per-model display, and nothing overflows",
+      "ok": true,
+      "detail": {
+        "note": "只统计上一次已记录的模型请求，不是下一轮的精确预测；换模型后会按新模型的记录显示。",
+        "overflow": false,
+        "docOverflow": false,
+        "top": 314,
+        "bottom": 465,
+        "viewportH": 900
+      }
+    },
+    {
+      "name": "hard reload keeps the same server-stored usage-derived meter",
+      "ok": true,
+      "detail": {
+        "percent": "0.03%",
+        "detail": "320 / 1,000,000 tokens 输入 299 · 输出 21"
+      }
+    },
+    {
+      "name": "generating a manual checkpoint adds one context_checkpoint ledger row, but view.context_usage still reflects the last ordinary agent request, not the summary call",
+      "ok": true,
+      "detail": {
+        "cp": {
+          "covered_messages": 2,
+          "summary_chars": 449,
+          "credits": 0.02,
+          "input_tokens": 302,
+          "output_tokens": 364,
+          "ledger": [
+            {
+              "id": "usg_d5a6871898af8de4d868b504",
+              "category": "context_checkpoint",
+              "model_key": "opencode-go:deepseek-v4.1-flash",
+              "input_tokens": 302,
+              "output_tokens": 364,
+              "cached_input_tokens": 0,
+              "reasoning_tokens": 76,
+              "credits": 0.02,
+              "created_at": "2026-12-26T07:58:32.744Z",
+              "turn_id": null
+            }
+          ],
+          "view": {
+            "total": 2,
+            "since": 0
+          }
+        },
+        "context_usage": {
+          "input_tokens": 299,
+          "output_tokens": 21,
+          "used_tokens": 320,
+          "context_window": 1000000,
+          "used_percent": 0.03,
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "recorded_at": "2026-12-26T07:58:24.551Z"
+        }
+      }
+    },
+    {
+      "name": "after checkpoint generation: the checkpoint card renders the shared meter with recorded percentage and readable token counts",
+      "ok": true,
+      "detail": {
+        "head": "上次请求的上下文占用",
+        "percent": "0.03%",
+        "detail": "320 / 1,000,000 tokens 输入 299 · 输出 21",
+        "width": 248,
+        "height": 151,
+        "expectedPercent": "0.03%"
+      }
+    },
+    {
+      "name": "after checkpoint generation: the visual meter is a labeled native progressbar with clamped value, truthful aria-valuetext, a proportional fill, and no high-state warning at this small percentage",
+      "ok": true,
+      "detail": {
+        "role": "progressbar",
+        "now": "0.03",
+        "valuetext": "占上下文窗口 0.03%：输入 299，输出 21，窗口 1000000 tokens。上一次已记录的模型请求。",
+        "ratio": 0.008928571428571428,
+        "fillStyle": "0.03%",
+        "expected": 0.0003,
+        "trackWidth": 224,
+        "fillWidth": 2,
+        "high": false
+      }
+    },
+    {
+      "name": "after checkpoint generation: the note is honest about recorded-last-request scope, non-prediction and per-model display, and nothing overflows",
+      "ok": true,
+      "detail": {
+        "note": "只统计上一次已记录的模型请求，不是下一轮的精确预测；换模型后会按新模型的记录显示。",
+        "overflow": false,
+        "docOverflow": false,
+        "top": 286,
+        "bottom": 437,
+        "viewportH": 900
+      }
+    },
+    {
+      "name": "after checkpoint generation the card still shows the same usage and now marks records covered",
+      "ok": true,
+      "detail": {
+        "cardText": "上下文检查点 上次请求的上下文占用 0.03% 320 / 1,000,000 tokens 输入 299 · 输出 21 只统计上一次已记录的模型请求，不是下一轮的精确预测；换模型后会按新模型的记录显示。 检查点已覆盖 2 条 之后的未覆盖记录 0 条 查看摘要 摘要由模型生成，可能遗漏或误解细节。较早的原文仍完整保留；后续模型调用改为携带这份摘要与检查点之后的新消息。 管理检查点"
+      }
+    },
+    {
+      "name": "browser composer accepts the exact prepared prompt",
+      "ok": true,
+      "detail": {
+        "length": 47
+      }
+    },
+    {
+      "name": "a follow-up after the checkpoint updates usage from the new ordinary request and still ignores the earlier context_checkpoint ledger row",
+      "ok": true,
+      "detail": {
+        "stop": "end_turn",
+        "ledger": [
+          {
+            "id": "usg_2b5cdc6c31f7bd7767c0f8a0",
+            "category": "agent",
+            "model_key": "opencode-go:deepseek-v4.1-flash",
+            "input_tokens": 676,
+            "output_tokens": 34,
+            "cached_input_tokens": 0,
+            "reasoning_tokens": 25,
+            "credits": 0.01,
+            "created_at": "2026-12-26T07:58:37.738Z",
+            "turn_id": "turn_81f5d59107625f60768c7470"
+          }
+        ],
+        "context_usage": {
+          "input_tokens": 676,
+          "output_tokens": 34,
+          "used_tokens": 710,
+          "context_window": 1000000,
+          "used_percent": 0.07,
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "recorded_at": "2026-12-26T07:58:37.738Z"
+        },
+        "previous": {
+          "input_tokens": 299,
+          "output_tokens": 21,
+          "used_tokens": 320,
+          "context_window": 1000000,
+          "used_percent": 0.03,
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "recorded_at": "2026-12-26T07:58:24.551Z"
+        }
+      }
+    },
+    {
+      "name": "the live meter advances after the follow-up without reload",
+      "ok": true,
+      "detail": {
+        "percent": "0.07%",
+        "detail": "710 / 1,000,000 tokens 输入 676 · 输出 34",
+        "previousDetail": "320 / 1,000,000 tokens 输入 299 · 输出 21"
+      }
+    },
+    {
+      "name": "after follow-up: the checkpoint card renders the shared meter with recorded percentage and readable token counts",
+      "ok": true,
+      "detail": {
+        "head": "上次请求的上下文占用",
+        "percent": "0.07%",
+        "detail": "710 / 1,000,000 tokens 输入 676 · 输出 34",
+        "width": 248,
+        "height": 151,
+        "expectedPercent": "0.07%"
+      }
+    },
+    {
+      "name": "after follow-up: the visual meter is a labeled native progressbar with clamped value, truthful aria-valuetext, a proportional fill, and no high-state warning at this small percentage",
+      "ok": true,
+      "detail": {
+        "role": "progressbar",
+        "now": "0.07",
+        "valuetext": "占上下文窗口 0.07%：输入 676，输出 34，窗口 1000000 tokens。上一次已记录的模型请求。",
+        "ratio": 0.008928571428571428,
+        "fillStyle": "0.07%",
+        "expected": 0.0007000000000000001,
+        "trackWidth": 224,
+        "fillWidth": 2,
+        "high": false
+      }
+    },
+    {
+      "name": "after follow-up: the note is honest about recorded-last-request scope, non-prediction and per-model display, and nothing overflows",
+      "ok": true,
+      "detail": {
+        "note": "只统计上一次已记录的模型请求，不是下一轮的精确预测；换模型后会按新模型的记录显示。",
+        "overflow": false,
+        "docOverflow": false,
+        "top": 286,
+        "bottom": 437,
+        "viewportH": 900
+      }
+    },
+    {
+      "name": "clearing the checkpoint leaves measured usage untouched and removes only the summary",
+      "ok": true,
+      "detail": {
+        "afterClear": {
+          "checkpoint": null,
+          "total": 4,
+          "since": 4,
+          "context_usage": {
+            "input_tokens": 676,
+            "output_tokens": 34,
+            "used_tokens": 710,
+            "context_window": 1000000,
+            "used_percent": 0.07,
+            "model_key": "opencode-go:deepseek-v4.1-flash",
+            "recorded_at": "2026-12-26T07:58:37.738Z"
+          }
+        }
+      }
+    },
+    {
+      "name": "after clearing the checkpoint the meter is still shown with the same usage",
+      "ok": true,
+      "detail": {
+        "percent": "0.07%",
+        "cardText": "上下文检查点 上次请求的上下文占用 0.07% 710 / 1,000,000 tokens 输入 676 · 输出 34 只统计上一次已记录的模型请求，不是下一轮的精确预测；换模型后会按新模型的记录显示。 待整理的对话记录 4 条 长对话会让每轮模型输入越来越大。你可以手动把较早的会话整理成摘要，让后续调用继续参考；原文始终保持不变。 生成检查点"
+      }
+    },
+    {
+      "name": "switching to another model hides context usage until that model has its own recorded request",
+      "ok": true,
+      "detail": {
+        "model": "deepseek:deepseek-flash",
+        "context_usage": null
+      }
+    },
+    {
+      "name": "after model switch reload there is no meter and no stale percentage from the previous model",
+      "ok": true,
+      "detail": {
+        "meter": false,
+        "cardText": "上下文检查点 待整理的对话记录 4 条 长对话会让每轮模型输入越来越大。你可以手动把较早的会话整理成摘要，让后续调用继续参考；原文始终保持不变。 生成检查点"
+      }
+    },
+    {
+      "name": "switching back restores the earlier model-specific recorded usage without a new call",
+      "ok": true,
+      "detail": {
+        "model": "opencode-go:deepseek-v4.1-flash",
+        "context_usage": {
+          "input_tokens": 676,
+          "output_tokens": 34,
+          "used_tokens": 710,
+          "context_window": 1000000,
+          "used_percent": 0.07,
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "recorded_at": "2026-12-26T07:58:37.738Z"
+        }
+      }
+    },
+    {
+      "name": "after switching back: the checkpoint card renders the shared meter with recorded percentage and readable token counts",
+      "ok": true,
+      "detail": {
+        "head": "上次请求的上下文占用",
+        "percent": "0.07%",
+        "detail": "710 / 1,000,000 tokens 输入 676 · 输出 34",
+        "width": 248,
+        "height": 151,
+        "expectedPercent": "0.07%"
+      }
+    },
+    {
+      "name": "after switching back: the visual meter is a labeled native progressbar with clamped value, truthful aria-valuetext, a proportional fill, and no high-state warning at this small percentage",
+      "ok": true,
+      "detail": {
+        "role": "progressbar",
+        "now": "0.07",
+        "valuetext": "占上下文窗口 0.07%：输入 676，输出 34，窗口 1000000 tokens。上一次已记录的模型请求。",
+        "ratio": 0.008928571428571428,
+        "fillStyle": "0.07%",
+        "expected": 0.0007000000000000001,
+        "trackWidth": 224,
+        "fillWidth": 2,
+        "high": false
+      }
+    },
+    {
+      "name": "after switching back: the note is honest about recorded-last-request scope, non-prediction and per-model display, and nothing overflows",
+      "ok": true,
+      "detail": {
+        "note": "只统计上一次已记录的模型请求，不是下一轮的精确预测；换模型后会按新模型的记录显示。",
+        "overflow": false,
+        "docOverflow": false,
+        "top": 314,
+        "bottom": 465,
+        "viewportH": 900
+      }
+    },
+    {
+      "name": "the untouched guard session still has no context usage or checkpoint",
+      "ok": true,
+      "detail": {
+        "checkpoint": null,
+        "total_messages": 0,
+        "messages_since_checkpoint": 0,
+        "context_usage": null
+      }
+    }
+  ],
+  "axe": [
+    {
+      "state": "v486-initial-no-usage-yet",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 39,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 4
+        }
+      ],
+      "incompleteNodes": 4
+    },
+    {
+      "state": "v486-after-first-real-turn",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 20
+        }
+      ],
+      "incompleteNodes": 20
+    },
+    {
+      "state": "v486-after-reload",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 20
+        }
+      ],
+      "incompleteNodes": 20
+    },
+    {
+      "state": "v486-checkpoint-keeps-usage",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 42,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 20
+        }
+      ],
+      "incompleteNodes": 20
+    },
+    {
+      "state": "v486-after-second-real-turn",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 42,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 33
+        }
+      ],
+      "incompleteNodes": 33
+    },
+    {
+      "state": "v486-after-clear-keeps-meter",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 33
+        }
+      ],
+      "incompleteNodes": 33
+    },
+    {
+      "state": "v486-after-model-switch",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 40,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 33
+        }
+      ],
+      "incompleteNodes": 33
+    },
+    {
+      "state": "v486-after-switch-back",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 33
+        }
+      ],
+      "incompleteNodes": 33
+    }
+  ],
+  "screens": [
+    "v486-desktop-01-no-usage-yet.png",
+    "v486-desktop-02-first-real-turn.png",
+    "v486-desktop-03-after-reload.png",
+    "v486-desktop-04-checkpoint-keeps-usage.png",
+    "v486-desktop-05-second-turn-updated.png",
+    "v486-desktop-06-cleared-keeps-meter.png",
+    "v486-desktop-07-model-switch-hides-usage.png",
+    "v486-desktop-08-switch-back-restores.png"
+  ],
+  "apiCalls": [
+    {
+      "act": "POST context-checkpoint",
+      "status": 200,
+      "checkpoint": {
+        "id": "ctx_e6174c2bc069a34405c0fe01",
+        "covered_messages": 2,
+        "credits": 0.02,
+        "input_tokens": 302,
+        "output_tokens": 364
+      }
+    },
+    {
+      "act": "DELETE context-checkpoint",
+      "status": 200
+    },
+    {
+      "act": "switch model to official",
+      "status": 200
+    },
+    {
+      "act": "switch model back to Flash",
+      "status": 200
+    }
+  ],
+  "turns": {
+    "first": {
+      "elapsed": 3370,
+      "idle": true,
+      "stop": "end_turn",
+      "successSpans": 1,
+      "creditsDelta": 0,
+      "ledger": [
+        {
+          "id": "usg_06613eb693726d52f9302f71",
+          "category": "agent",
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "input_tokens": 299,
+          "output_tokens": 21,
+          "cached_input_tokens": 0,
+          "reasoning_tokens": 12,
+          "credits": 0,
+          "created_at": "2026-12-26T07:58:24.551Z",
+          "turn_id": "turn_6f82482eef2668d3e3a942ec"
+        }
+      ],
+      "context_usage": {
+        "input_tokens": 299,
+        "output_tokens": 21,
+        "used_tokens": 320,
+        "context_window": 1000000,
+        "used_percent": 0.03,
+        "model_key": "opencode-go:deepseek-v4.1-flash",
+        "recorded_at": "2026-12-26T07:58:24.551Z"
+      }
+    },
+    "checkpoint": {
+      "covered_messages": 2,
+      "summary_chars": 449,
+      "credits": 0.02,
+      "input_tokens": 302,
+      "output_tokens": 364,
+      "ledger": [
+        {
+          "id": "usg_d5a6871898af8de4d868b504",
+          "category": "context_checkpoint",
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "input_tokens": 302,
+          "output_tokens": 364,
+          "cached_input_tokens": 0,
+          "reasoning_tokens": 76,
+          "credits": 0.02,
+          "created_at": "2026-12-26T07:58:32.744Z",
+          "turn_id": null
+        }
+      ],
+      "view": {
+        "total": 2,
+        "since": 0
+      }
+    },
+    "second": {
+      "elapsed": 2451,
+      "idle": true,
+      "stop": "end_turn",
+      "successSpans": 1,
+      "creditsDelta": 0.01,
+      "ledger": [
+        {
+          "id": "usg_2b5cdc6c31f7bd7767c0f8a0",
+          "category": "agent",
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "input_tokens": 676,
+          "output_tokens": 34,
+          "cached_input_tokens": 0,
+          "reasoning_tokens": 25,
+          "credits": 0.01,
+          "created_at": "2026-12-26T07:58:37.738Z",
+          "turn_id": "turn_81f5d59107625f60768c7470"
+        }
+      ],
+      "context_usage": {
+        "input_tokens": 676,
+        "output_tokens": 34,
+        "used_tokens": 710,
+        "context_window": 1000000,
+        "used_percent": 0.07,
+        "model_key": "opencode-go:deepseek-v4.1-flash",
+        "recorded_at": "2026-12-26T07:58:37.738Z"
+      }
+    }
+  },
+  "errors": {
+    "console": [],
+    "runtime": [],
+    "log": [],
+    "http": []
+  },
+  "fatal": null,
+  "health": {
+    "name": "yangcloud",
+    "version": "4.86.0",
+    "status": "ok",
+    "remote_access": {
+      "registration": "closed",
+      "registration_enabled": false,
+      "secure_cookies": true,
+      "hsts": true,
+      "valid": true
+    }
+  },
+  "fixture": {
+    "agentId": "agent_b5742c7d8fe53591d09bcf42",
+    "agentName": "QA v4.86.0 上下文占用 desktop（自有合成夹具）",
+    "model": "opencode-go:deepseek-v4.1-flash",
+    "sessionId": "sess_67b8630a721bea79db6722e7",
+    "guardId": "sess_942dd4ee019ae7d211f86e6a",
+    "responseMode": "direct"
+  },
+  "initialView": {
+    "card": true,
+    "cardText": "上下文检查点 长对话会让每轮模型输入越来越大。你可以手动把较早的会话整理成摘要，让后续调用继续参考；原文始终保持不变。 生成检查点",
+    "meter": false,
+    "high": false,
+    "head": "",
+    "percent": "",
+    "detail": "",
+    "note": "",
+    "alert": "",
+    "role": "",
+    "valuetext": "",
+    "ariaLabel": "",
+    "width": 0,
+    "height": 0,
+    "trackWidth": 0,
+    "fillWidth": 0,
+    "ratio": null,
+    "fillStyle": "",
+    "overflow": false,
+    "docOverflow": false,
+    "top": 0,
+    "bottom": 0,
+    "viewportH": 900
+  },
+  "views": {
+    "first": {
+      "card": true,
+      "cardText": "上下文检查点 上次请求的上下文占用 0.03% 320 / 1,000,000 tokens 输入 299 · 输出 21 只统计上一次已记录的模型请求，不是下一轮的精确预测；换模型后会按新模型的记录显示。 待整理的对话记录 2 条 长对话会让每轮模型输入越来越大。你可以手动把较早的会话整理成摘要，让后续调用继续参考；原文始终保持不变。 生成检查点",
+      "meter": true,
+      "high": false,
+      "head": "上次请求的上下文占用",
+      "percent": "0.03%",
+      "detail": "320 / 1,000,000 tokens 输入 299 · 输出 21",
+      "note": "只统计上一次已记录的模型请求，不是下一轮的精确预测；换模型后会按新模型的记录显示。",
+      "alert": "",
+      "role": "progressbar",
+      "min": "0",
+      "max": "100",
+      "now": "0.03",
+      "valuetext": "占上下文窗口 0.03%：输入 299，输出 21，窗口 1000000 tokens。上一次已记录的模型请求。",
+      "ariaLabel": "上次请求的上下文占用",
+      "width": 248,
+      "height": 151,
+      "trackWidth": 224,
+      "fillWidth": 2,
+      "ratio": 0.008928571428571428,
+      "fillStyle": "0.03%",
+      "overflow": false,
+      "docOverflow": false,
+      "top": 314,
+      "bottom": 465,
+      "viewportH": 900
+    },
+    "checkpoint": {
+      "card": true,
+      "cardText": "上下文检查点 上次请求的上下文占用 0.03% 320 / 1,000,000 tokens 输入 299 · 输出 21 只统计上一次已记录的模型请求，不是下一轮的精确预测；换模型后会按新模型的记录显示。 检查点已覆盖 2 条 之后的未覆盖记录 0 条 查看摘要 摘要由模型生成，可能遗漏或误解细节。较早的原文仍完整保留；后续模型调用改为携带这份摘要与检查点之后的新消息。 管理检查点",
+      "meter": true,
+      "high": false,
+      "head": "上次请求的上下文占用",
+      "percent": "0.03%",
+      "detail": "320 / 1,000,000 tokens 输入 299 · 输出 21",
+      "note": "只统计上一次已记录的模型请求，不是下一轮的精确预测；换模型后会按新模型的记录显示。",
+      "alert": "",
+      "role": "progressbar",
+      "min": "0",
+      "max": "100",
+      "now": "0.03",
+      "valuetext": "占上下文窗口 0.03%：输入 299，输出 21，窗口 1000000 tokens。上一次已记录的模型请求。",
+      "ariaLabel": "上次请求的上下文占用",
+      "width": 248,
+      "height": 151,
+      "trackWidth": 224,
+      "fillWidth": 2,
+      "ratio": 0.008928571428571428,
+      "fillStyle": "0.03%",
+      "overflow": false,
+      "docOverflow": false,
+      "top": 286,
+      "bottom": 437,
+      "viewportH": 900
+    },
+    "second": {
+      "card": true,
+      "cardText": "上下文检查点 上次请求的上下文占用 0.07% 710 / 1,000,000 tokens 输入 676 · 输出 34 只统计上一次已记录的模型请求，不是下一轮的精确预测；换模型后会按新模型的记录显示。 检查点已覆盖 2 条 之后的未覆盖记录 2 条 查看摘要 摘要由模型生成，可能遗漏或误解细节。较早的原文仍完整保留；后续模型调用改为携带这份摘要与检查点之后的新消息。 查看或更新检查点",
+      "meter": true,
+      "high": false,
+      "head": "上次请求的上下文占用",
+      "percent": "0.07%",
+      "detail": "710 / 1,000,000 tokens 输入 676 · 输出 34",
+      "note": "只统计上一次已记录的模型请求，不是下一轮的精确预测；换模型后会按新模型的记录显示。",
+      "alert": "",
+      "role": "progressbar",
+      "min": "0",
+      "max": "100",
+      "now": "0.07",
+      "valuetext": "占上下文窗口 0.07%：输入 676，输出 34，窗口 1000000 tokens。上一次已记录的模型请求。",
+      "ariaLabel": "上次请求的上下文占用",
+      "width": 248,
+      "height": 151,
+      "trackWidth": 224,
+      "fillWidth": 2,
+      "ratio": 0.008928571428571428,
+      "fillStyle": "0.07%",
+      "overflow": false,
+      "docOverflow": false,
+      "top": 286,
+      "bottom": 437,
+      "viewportH": 900
+    },
+    "switched": {
+      "card": true,
+      "cardText": "上下文检查点 待整理的对话记录 4 条 长对话会让每轮模型输入越来越大。你可以手动把较早的会话整理成摘要，让后续调用继续参考；原文始终保持不变。 生成检查点",
+      "meter": false,
+      "high": false,
+      "head": "",
+      "percent": "",
+      "detail": "",
+      "note": "",
+      "alert": "",
+      "role": "",
+      "valuetext": "",
+      "ariaLabel": "",
+      "width": 0,
+      "height": 0,
+      "trackWidth": 0,
+      "fillWidth": 0,
+      "ratio": null,
+      "fillStyle": "",
+      "overflow": false,
+      "docOverflow": false,
+      "top": 0,
+      "bottom": 0,
+      "viewportH": 900
+    },
+    "restored": {
+      "card": true,
+      "cardText": "上下文检查点 上次请求的上下文占用 0.07% 710 / 1,000,000 tokens 输入 676 · 输出 34 只统计上一次已记录的模型请求，不是下一轮的精确预测；换模型后会按新模型的记录显示。 待整理的对话记录 4 条 长对话会让每轮模型输入越来越大。你可以手动把较早的会话整理成摘要，让后续调用继续参考；原文始终保持不变。 生成检查点",
+      "meter": true,
+      "high": false,
+      "head": "上次请求的上下文占用",
+      "percent": "0.07%",
+      "detail": "710 / 1,000,000 tokens 输入 676 · 输出 34",
+      "note": "只统计上一次已记录的模型请求，不是下一轮的精确预测；换模型后会按新模型的记录显示。",
+      "alert": "",
+      "role": "progressbar",
+      "min": "0",
+      "max": "100",
+      "now": "0.07",
+      "valuetext": "占上下文窗口 0.07%：输入 676，输出 34，窗口 1000000 tokens。上一次已记录的模型请求。",
+      "ariaLabel": "上次请求的上下文占用",
+      "width": 248,
+      "height": 151,
+      "trackWidth": 224,
+      "fillWidth": 2,
+      "ratio": 0.008928571428571428,
+      "fillStyle": "0.07%",
+      "overflow": false,
+      "docOverflow": false,
+      "top": 314,
+      "bottom": 465,
+      "viewportH": 900
+    }
+  },
+  "summary": {
+    "totalMessages": 4,
+    "checkpointCredits": 0.02,
+    "firstCredits": 0,
+    "secondCredits": 0.01
+  },
+  "cleanup": {
+    "clearCheckpoint": 200,
+    "session": 200,
+    "guard": 200,
+    "agentArchive": 200
+  },
+  "passed": 29,
+  "total": 29,
+  "failed": 0,
+  "elapsed": 28217
+}

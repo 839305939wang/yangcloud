@@ -1,6 +1,6 @@
 # 开发时间线与版本演进
 
-> 2026-12-26 · v4.85.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-26 · v4.86.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
@@ -456,7 +456,15 @@
 | 崩溃恢复曾准备用宿主旧投影覆盖较新卷；不完整步骤可能被错当完成 | v2.6 代码审计与真实 Docker 恢复夹具：宿主目录为空但命名卷已有已完成工具文件；plan/rollback 边界检查 | 仅完整连续 assistant tool_calls + 唯一匹配 tool 响应入检查点；恢复 Turn 保留卷并先 salvage 到宿主；模型结果/用量与工具事件事务化；首轮 planner 夹具 function.name 写错导致未识别为 Skill，已修为真实 function.name 并重测 13/13。真实 SIGKILL 续跑 1 步成功，无重复 STEP1；保留 at-least-once 限制 | [ADR-0019](../decisions/0019-performance-stability-recovery.md)、[恢复 JSON](../evidence/v2.6.0-live-host-crash-recovery.json)、[验收报告](../verification/acceptance-report.md) |
 | v2.6 卷优先恢复在无标记同步中断窗口可能误把部分/空卷抢救覆盖宿主；并发 turn 无统一准入上限 | v2.7 代码审计与真实 Docker 夹具：宿主 canonical 完整、卷清空无 marker；SQLite 轮询证并发前没有上限 | 持久 marker 决定权威；真实 SIGKILL 在无标记同步中段恢复出宿主权威结果；FIFO 默认 4，上限 2 三会话采样 max running=2/queued=1、各只完成一次。期间并发 drill 首版等待曾把 session.error 当作终态或读错事件名，改据 SQLite turns/session idle 与事件后留真实报告；不把这些调试假象当成产品通过 | [ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)、[同步恢复](../evidence/v2.7.0-live-sync-interrupt-recovery.json)、[并发演练](../evidence/v2.7.0-live-bounded-concurrency.json) |
 
-尚未修复的边界不藏在本历史里：列在[路线与边界](./roadmap-and-limits.md)并保持验收“未验证/未做”的描述。本时间线只记录版本事实和关键纠正；细的逐轮长记录在 [v1.0 开发日志](../archive/v1.0/06-DEVELOPMENT-LOG.md)、[v2.1 生产记录](../archive/v2.1-production.md) 与各 ADR。## v4.85.0 每会话推理强度：按目录档位协商，只覆盖当前会话（当前）
+尚未修复的边界不藏在本历史里：列在[路线与边界](./roadmap-and-limits.md)并保持验收“未验证/未做”的描述。本时间线只记录版本事实和关键纠正；细的逐轮长记录在 [v1.0 开发日志](../archive/v1.0/06-DEVELOPMENT-LOG.md)、[v2.1 生产记录](../archive/v2.1-production.md) 与各 ADR。
+
+## v4.86.0 上次请求的上下文占用：先看见长对话压力，再决定是否整理（当前）
+
+- **需求判断与真实边界**：手动上下文检查点已经能收紧较早消息，但右栏没有已记录上下文压力的读数，用户很难判断什么时候值得整理。v4.86.0 只在既有检查点卡显示一个可核对的读数：当前有效模型最近一条已记录普通 agent 请求的输入、输出、合计与目录窗口；不把记录冒充下一轮 tokenizer 预测，也不自动生成摘要。
+- **实现**：新增 `server/src/context-usage.ts`，按当前模型键查本会话 `usage_ledger` 中 `category='agent'` 且输入+输出>0 的最新行（同时间戳以 rowid 取后者），排除摘要／提示辅助、其它模型与零 token 行。既有上下文检查点视图增加 `context_usage`；无新路由、表、列、ENV、依赖、写或模型调用，摘要是同一 view 的额外只读字段，不改变摘要边界或预算规则。`ContextUsageMeter` 原生 progressbar 视觉与 valuenow 钳制 100，文字与 aria-valuetext 可诚实超过 100%；极小正占比写 `<0.01%`，达到75%只是关注提示，不自动摘要、不阻止发送。
+- **验证与边界**：`tests/context-checkpoint.test.ts` 从9项扩到11项通过，全量 verify 退出0：**621项自动检查／262 TS/TSX模块／262节点／0环／0层违规／Session组合93模块／Vite2010**。真实 Chrome159 自有隔离 Flash direct 两视口各29/29（共58/58）；两回合记录 .03%→.07%并刷新持久，生成／清除检查点、切模型隐藏与切回恢复均有实测，归档16 PNG＋2脱敏JSON；各八态 axe violations=[] 但 color-contrast incomplete 绝不当通过或 WCAG。读数仅是已记录 token 的参考，无下一轮估算、自动整理／提醒、独立用量图或跨模型汇总。见 [ADR-0110](../decisions/0110-context-usage-meter.md)、[上下文占用架构](../architecture/context-usage.md) 与 [API](../reference/api-context-usage.md)。
+
+## v4.85.0 每会话推理强度：按目录档位协商，只覆盖当前会话（历史）
 
 - **需求判断与真实边界**：模型目录已经保存 effort 档位，前几轮资料也明确记录「存下来只用于展示，runner／gateway 并未读取」；同一个冻结 Agent 被多个会话共用，仅为了省 token、减速或加深思考而修改 Agent 会外溢新会话。本轮把这类模型请求协商做成每会话可设、可清除的空闲设置，沿用已选的模型覆盖而非编辑 Agent。
 - **实现**：新增 server/src/reasoning-effort.ts，以本会话有效覆盖→仍合法且目录支持的 Agent 快照 effort→模型默认解析；sessions.effort_override 为启动 ensureColumn 的可空 TEXT，无新表／路由／事件／ENV／依赖。公开 Session 增加 reasoning_effort、reasoning_effort_source（session／agent／default）和 reasoning_efforts。既有 POST /api/v1/cloud/sessions/:id 接受 reasoning_effort（supported string 或 null），先于忙碌检查校验：非法400 invalid_reasoning_effort、非空闲或活跃或已终止409 session_busy、同值幂等；创建忽略输入，真实变化才更新 updated_at 并追加既有 session.updated。Runner 把有效档位传给宿主短时 Model Gateway 能力；gateway 只在目录支持时向 provider 请求体附加 reasoning_effort，不支持的模型不发；手动上下文检查点沿用相同档位。切换模型若目录不兼容就清除会话覆盖并回退继承档位（仍不合法则模型默认），回旧模型不复活被清的覆盖。保存或清除不调用模型、不计费，不改历史／文件／工具／模型／预算／步骤或其它会话。

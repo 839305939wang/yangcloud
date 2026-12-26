@@ -1,4 +1,6 @@
-**0109 为 v4.85.0 当前**：每会话可选模型目录支持的推理强度（[ADR-0109](0109-session-reasoning-effort.md)）。
+**0110 为 v4.86.0 当前**：只读展示最后一次已记录模型请求的上下文占用，不估算、不自动摘要（[ADR-0110](0110-context-usage-meter.md)）。
+
+**0109 为 v4.85.0 历史**：每会话可选模型目录支持的推理强度（[ADR-0109](0109-session-reasoning-effort.md)）。
 
 **0108 为 v4.84.0 历史**：每会话补充要求（[ADR-0108](0108-session-instructions.md)）。
 
@@ -52,6 +54,7 @@
 
 | ADR | 决定 | 主要后果 |
 |---|---|---|
+| [0110](0110-context-usage-meter.md) | v4.86.0 既有上下文检查点视图增加同级 `context_usage`，只读当前有效模型最近一条已记录 `agent` 请求的输入／输出／合计与目录窗口；不含估算、其它模型、零 token 或摘要／提示辅助调用 | 无新路由、表、列、ENV、依赖、写操作或模型调用；生成／清除检查点不改读数，切模型按新模型记录显示；达75%只提醒，不阻止发送或自动摘要。见 [占用架构](../architecture/context-usage.md)、[API](../reference/api-context-usage.md) |
 | [0109](0109-session-reasoning-effort.md) | v4.85.0 每会话可选模型目录支持的推理强度，或清除并沿用 Agent 设置；仅影响未来模型请求，不支持不发，不保证质量或费用 | 既有会话 POST 校验并写 `sessions.effort_override`；同值幂等、真实变化写事件、忙碌／终止 409，切换模型时清除不兼容覆盖；新建忽略；保存无模型调用 | [推理强度架构](../architecture/reasoning-effort.md)；[API](../reference/api-reasoning-effort.md) |
 | [0108](0108-session-instructions.md) | 每会话可保存最多4000码点的纯文字补充要求，仅作为未来回合的用户提示，不是权限或安全规则 | 既有会话POST严格校验；非空闲／已终止若改变409，同值幂等，真实变化才写session.updated；execute／consult／direct／recap的提示携带，模型可能忽略；不改Agent／历史／模型／预算／工具 | 另见 [补充要求架构](../architecture/session-instructions.md) |
 | [0107](0107-session-tool-controls.md) | 每会话可暂停六个基础工具；行为约束不是安全隔离 | 空闲会话可调整、严格校验规范排序、仅影响未来普通回合 | 行为约束而非权限边界；不控 TodoWrite/Skill/MemoryWrite 或联网；保存不调模型；无新表／依赖 | 另见 [工具控制架构](../architecture/session-tool-controls.md) |

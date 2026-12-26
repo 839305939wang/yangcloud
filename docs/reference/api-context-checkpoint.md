@@ -1,4 +1,4 @@
-# 上下文检查点 API（v4.81.0）
+# 上下文检查点 API（v4.81.0；v4.86.0 增补 context_usage）
 
 复用现有 `Cookie` 登录、`Authorization: Bearer` API Key、工作区归属、同源写保护与 Qoder 风格错误信封 `{type:"error",request_id,error:{type,message,code?}}`。没有新权限角色或公开分享。以下路径以 `BASE=/api/v1/cloud` 为前缀；`SESSION_ID` 是当前工作区一个未软删的 `sess_…`。
 
@@ -21,15 +21,26 @@
     "created_at": "2026-12-26T…"
   },
   "total_messages": 6,
-  "messages_since_checkpoint": 0
+  "messages_since_checkpoint": 0,
+  "context_usage": {
+    "input_tokens": 676,
+    "output_tokens": 34,
+    "used_tokens": 710,
+    "context_window": 1000000,
+    "used_percent": 0.07,
+    "model_key": "opencode-go:deepseek-v4.1-flash",
+    "recorded_at": "2026-12-26T…"
+  }
 }
 ```
 
 没有检查点时为 `"checkpoint": null`，且 `messages_since_checkpoint === total_messages`。`total_messages` 是持久 `chat_messages` 行数，包含工具调用、结果与进度上下文行，**不等于页面气泡数**。当前工作区外、未知或已删除会话统一 404；归档仍可读。
 
+**v4.86.0 增补**：同一视图增加同级 `context_usage`，为当前有效模型最近一条已记录 `agent` 请求的只读投影；无匹配为 `null`。它不包含摘要／提示辅助调用、其它模型或零 token 行，也不改变摘要的覆盖边界；生成或清除摘要不修改读数。字段、选择规则与例子见 [上下文占用参考](./api-context-usage.md)。
+
 ## 2. 生成／更新：`POST $BASE/sessions/:id/context-checkpoint`
 
-请求体可为空 `{}`（本版没有可接受的配置字段）。同步等待一次辅助摘要调用完成：最多一个有效 provider 请求，**使用会话当前有效模型**（先 `model_override`，否则冻结的会话模型），不新增模型、工具、通知或事件类型。成功后响应为前节视图并多一个同级 `session` 对象：
+请求体可为空 `{}`（本版没有可接受的配置字段）。同步等待一次辅助摘要调用完成：最多一个有效 provider 请求，**使用会话当前有效模型**（先 `model_override`，否则冻结的会话模型），不新增模型、工具、通知或事件类型。成功后响应为前节视图（含 `context_usage`）并多一个同级 `session` 对象：
 
 ```json
 { "checkpoint": { "id": "ctx_…", "credits": 0.05, "…": "…" },

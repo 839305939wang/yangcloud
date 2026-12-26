@@ -1,6 +1,8 @@
 # 证据目录
 
-本目录保存可复核的视觉与机器证据（**1138 个原始文件：927 张 PNG、52 张 JPEG、159 份 JSON**；连同本说明共 1139 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
+本目录保存可复核的视觉与机器证据（**1156 个原始文件：943 张 PNG、52 张 JPEG、161 份 JSON**；连同本说明共 1157 个文件）。它们按版本命名，**旧截图保留当时状态**，不要求与今天的数据逐字相同；当前验收口径见 [验收报告](../verification/acceptance-report.md)。
+
+**v4.86.0 上下文占用读数（当前）**：加固生产真实 Chrome159、自建隔离的 OpenCode Go Flash `direct` QA Agent 与两条自有会话（含 guard），桌面1440×900真实鼠标与手机390×844真实触控各 **29/29**，共 **58/58**。归档 **16 张 PNG＋2 份脱敏 JSON**（`v4.86.0-context-usage-{desktop,mobile}-live.json`；每视口8张：未有用量、首回合真实记录、刷新、生成检查点后不变、第二回合更新、清除后保留、切模型隐藏、切回恢复）。两回合均为一次调用 end_turn；桌面 input 299／output 21→input 676／output 34，手机 299／17→641／17，占用从 .03% 到 .07%，生成与清除检查点不改读数，切模型后无新模型记录时不显示，切回恢复。没有捏造估算；仅验证该隔离夹具及代表模型。两视口各八态 axe `violations=[]`，color-contrast incomplete 见验收报告，**绝不当通过或 WCAG**。自动 **621 项／262 TS/TSX 模块／262 节点／0 环／0 层违规／Vite2010**。
 
 **v4.77.0 收藏回答目录可把当前筛选结果导出为一个 Markdown 归档（历史）**：在加固生产上用自有的105条临时验收收藏，归档 **14张真实 Chrome159 PNG＋2份脱敏 JSON**（`v4.77.0-saved-answers-archive-{desktop,mobile}-live.json`；每视口7张：完整目录、全量导出成功、筛选结果、筛选导出成功、导出失败告警、恢复后成功、零结果禁用）。桌面1440×900真实鼠标与手机390×844真实触控各 **31/31**，共 **62/62**；本轮无新模型调用或费用。全量导出恰为100条、另5条未导出：下载80,340字节／49,314 UTF‑8字符／2,358行／100个标题，与独立渲染器逐字节相等；筛选后3条及恢复后的1条也一致。注入 `URL.createObjectURL` 本地失败仅展示行内 alert、不产生文件，恢复可重试；零命中截图导出禁用。118个请求全为 GET，规范存储哈希不变，临时收藏验收后清理。**人工审图发现并修复**：搜索或翻页后旧「已导出100条」成功提示仍残留；现在提示只属于其导出结果集，条件改变即清除。七态 `violations=[]`，但桌面每态仍有1节点 `color-contrast` incomplete、手机0节点，**绝不当通过或 WCAG**。见 [ADR-0101](../decisions/0101-saved-answers-archive.md)、[归档架构](../architecture/saved-answers-archive.md)、[归档格式](../reference/saved-answers-archive-format.md) 与[验收报告](../verification/acceptance-report.md)。
 

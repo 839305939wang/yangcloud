@@ -1,6 +1,20 @@
-# 验收报告：v4.89.0 Agent 可经受限 SkillWrite 起草并更新可复用技能（v4.88.0 及更早为历史）
+# 验收报告：v4.90.0 结构化澄清与待回答卡片（v4.89.0 及更早为历史）
 
-> **当前事实：2026-12-26（Asia/Shanghai）· YangCloud v4.89.0** · [文档中心](../README.md) · [ADR-0113](../decisions/0113-agent-authored-skills.md) · [实现架构](../architecture/agent-authored-skills.md) · [技能 API](../reference/api-skills.md) · [证据图库](./evidence-gallery.md)
+> **当前事实：2026-12-26（Asia/Shanghai）· YangCloud v4.90.0** · [文档中心](../README.md) · [ADR-0114](../decisions/0114-structured-clarification.md) · [实现架构](../architecture/structured-clarification.md) · [API 与状态](../reference/api-clarification.md) · [证据图库](./evidence-gallery.md)
+
+**交付与边界**：execute／consult 普通有工具回合新增原生 `AskUserQuestion`，可询问 1–4 题、每题 2–6 个互不重复的选项，支持单选、多选与可选补充；成功时必须是这一批唯一的工具调用，写入既有规范 `agent.tool_use`／`agent.tool_result` 后以 `stop_reason.type=requires_action` 进入 idle，不再请求模型。direct／recap 无此工具，自动无工具收尾也不能问；混合批次／无效输入只向模型返回错误，不显示卡片。前端只对 idle＋成功规范结果显示卡片：标题 h2、原生 radio／checkbox、补充 textarea；选择只存在本地，点「把回答填入输入框」把带题面的普通文字追加到现有输入框草稿末尾并保留旧文字和图片，不自动发送、不写任何 API、不调模型。用户明确点发送才走既有普通 `user.message` 并开始下一正常回合。待回答时不会自动提升排队的下一轮消息。无新表／列、公开 REST 路由、事件类型、环境变量或依赖；没有单独回答／跳过 API、跨刷新表单草稿或超时提醒。等待卡初现／刷新恢复时对准标题进入可见视口，待答期间不浮出「回到最新」挡表单；发送后真实窗口回到会话区。提示和表单不替代语义核验、审批或权限控制。
+
+**真实浏览器验收**：加固生产真实 Chrome159，自建隔离的 OpenCode Go Flash execute Agent 与其自有 QA 会话（`tools:[]`，不会调用其它工具）。桌面 1440×900 真实鼠标与手机 390×844 真实触控各 **44/44**，共 **88/88**；console/runtime/log/http 错误数组全空，清理自建会话200、归档自建 Agent200、随后会话404、Agent 已归档。首轮真实返回 `requires_action`：恰 1 次模型调用、1 个有效 Ask 工具调用与匹配成功结果、1 条账本，credits .05／视口；hard reload 后标题仍在视口内并恢复卡片。真实键盘 Space／方向键及指针切换多选与单选、填写两题补充，填入前后精确核对原有多行草稿＋追加文本，未发送时无消息、事件或账本新增；自己点发送后出现该普通 user.message，第二轮仅一次模型调用即读完确认并 end_turn，再 .05，每端共 **.10 credits**。四状态截图覆盖等待、作答、填入草稿未发送、用户发送后的回答。
+
+**自动门槛**：新增 `tests/clarification.test.ts`（`pnpm test:clarification`）**5 项通过**：schema 上限与必填、规范化及 NFKC 重复选项、仅 idle＋requires_action＋成功规范结果才待答、草稿文本保留题面与选择、SSR 转义／原生单选／多选／禁用态。真实 Docker `tests/runtime.test.ts` **34 项通过**，新增成功 Ask→requires_action 无额外模型调用、单独调用约束（与其它工具同批拒绝并继续）、无工具模式不暴露、恢复已成功提问后不再次向模型请求。全量 `pnpm verify` 退出 0（`.research/qa/v490-final-verify.log`）：所有测试套件通过（逐套输出可数 **652 项检查**）／**270 TS/TSX 模块／270 节点／0 本地环／0 层违规／Session 组合98模块／Vite2015**。最终构建资产 `index-BO1SK2oB.css`380.61kB（gzip71.13）、`index-C1HDJP_I.js`1,236.63kB（gzip366.14）。
+
+**文档校验**：`pnpm docs:check` 退出 0：281 个 Markdown（280 篇 docs）、8651 个相对链接、280 篇可达、13 张图、1020 个 PNG、围栏错误 0、秘密命中 0、错误 0。
+
+**可访问性与未覆盖边界**：两视口各四状态 Axe `violations=[]`，没有未检查的 violation 节点；desktop `incomplete` 的 color-contrast 节点依次 21／8／8／15、mobile 13／3／3／13，**工具未判定的 incomplete 绝不当通过或 WCAG 认证**。实测发现并修正了标题从 h3 跳到页面 h1 的 heading-order 违规、卡片初现时标题被滚出视口、发送后页面停在输入区，以及悬浮「回到最新」可能盖住移动端问题；重跑两视口全部通过。仅验证代表 OpenCode Go Flash 与自建隔离夹具，不等同其它模型／provider、实体手机、读屏器或全浏览器。模型可能误述提问结果、给错选项、该问不问或问得太琐碎；卡片文字只按文本转义渲染，结构／长度校验不核验语义。回答只是普通文本，不验证是否满足每个问题，不强迫每题都选，也不自动选择、确认或授权任何事。未提供问卷统计、提醒、跨设备草稿、自动分派、选项条件或多轮向导。单机 Docker 共享内核非强 VM／HA／恰好一次，软预算可超一格，答复语义未核验。
+
+## 历史验收：v4.89.0 Agent 可经受限 SkillWrite 起草并更新可复用技能（原交付记录）
+
+> **当时事实：2026-12-26（Asia/Shanghai）· YangCloud v4.89.0** · [文档中心](../README.md) · [ADR-0113](../decisions/0113-agent-authored-skills.md) · [实现架构](../architecture/agent-authored-skills.md) · [技能 API](../reference/api-skills.md) · [证据图库](./evidence-gallery.md)
 
 **交付与边界**：execute／consult 的普通有工具回合新增原生 `SkillWrite`（create／update），用户明确要求时才可通过宿主 turn capability 的 `POST /v1/skill` 写技能。create 生成默认停用的工作区草稿，metadata 记 `authored_by:agent`、来源会话与回合；本轮没有绑定技能也可 create。update 只能修改本轮 Agent 已绑定的技能，使用既有不可变版本追加，旧版本和本轮已激活正文不变；与最新版本相同则幂等不新增。宿主持有 provider key、按工作区与本轮 `boundSkillIds` 约束并单独计次：`YANGCLOUD_SKILL_WRITES_PER_TURN` 默认2、1–8，解析请求前计数，超限429 `skill_write_exhausted`。direct／recap 不提供工具，收尾步不加维护提示；无自动启用、自动绑定、语义审核或安全扫描。`SkillWrite` 的内容立即持久，后续回合失败不回滚。无新表、列迁移、公开 REST 路由、依赖或页面。技能页既有卡片补「Agent 创建」标记、真实「查看来源会话」链接及停用时审阅说明；开启仍用既有开关，只改 enabled。
 

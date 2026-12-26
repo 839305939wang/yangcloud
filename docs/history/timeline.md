@@ -1,6 +1,6 @@
 # 开发时间线与版本演进
 
-> 2026-12-26 · v4.89.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-26 · v4.90.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
@@ -458,7 +458,14 @@
 
 尚未修复的边界不藏在本历史里：列在[路线与边界](./roadmap-and-limits.md)并保持验收“未验证/未做”的描述。本时间线只记录版本事实和关键纠正；细的逐轮长记录在 [v1.0 开发日志](../archive/v1.0/06-DEVELOPMENT-LOG.md)、[v2.1 生产记录](../archive/v2.1-production.md) 与各 ADR。
 
-## v4.89.0 Agent 可经受限 SkillWrite 起草并更新可复用技能（当前）
+## v4.90.0 结构化澄清：缺少关键信息时停下，选择填草稿但由用户发送（当前）
+- 以前模型只能用回答末尾的自然语言提问，问题和选项混在长文里。新增模型工具 `AskUserQuestion`：仅 execute／consult 的普通有工具步骤可见，direct／recap 与无工具收尾不可用。每次 1–4 题，每题 2–6 个选项且 label 经 NFKC＋casefold 去重；题面≤500、header≤40、label≤120、description≤500 个 Unicode 码点，规范化去 NUL／trim。提示要求仅缺会改变行动或结论的事实、偏好、互斥取舍时提问。
+- 成功提问必须单独一批调用并追加既有规范 `agent.tool_use`／`agent.tool_result`，ack 明说用户尚未回答；Runtime 立即返回 `requires_action`，宿主进入 idle、不再多请求模型。混批／无效输入只返回 `is_error`，模型可修正后继续；取消到达时转为 cancelled；恢复已成功提问不再次调用模型。`dispatchQueuedFollowup` 在该状态拒绝自动提升下一轮排队消息。无新表／列、公开 REST 路由、事件类型或 ENV。
+- 前端只在 idle＋requires_action＋规范成功 Ask 结果匹配时显示 `PendingClarificationCard`：h2 标题、每道题原生 radio／checkbox、可选补充 textarea 和至少 48px 的选项目标；模型文字只按 React 文本渲染。`clarificationModel.ts` 防御校验，活动分组隐藏当前待答的普通工具行但保留规范证据。点「把回答填入输入框」只把带题面的普通文本追加到现有草稿（保留旧文字和图片、限制长度、聚焦输入框、不发送、无 API）；用户明确发送才起普通 `user.message` 下一轮。刷新会从规范事件恢复卡片但选择不跨刷新持久。
+- 两视口真实 Chrome 验收发现并纠正：标题 h3 跳过页面 h1 的 heading-order 违规；长卡片初现时标题被滚出视口且固定顶栏偏移；待答时悬浮回到最新按钮遮住移动端表单；用户发送后真实窗口仍停在输入区。修正后两视口各 44/44，每端真实 Flash 首轮一次调用 .05 credits 等待、用户发送确认轮再一次调用 .05，共 .10；未发送不改历史／账本。四状态 axe violations 为空，但 color-contrast incomplete 节点仍在、未当通过或 WCAG。
+- 新增 `tests/clarification.test.ts` 5 项，Docker runtime 34 项（+1）。完整 `pnpm verify` 退出 0（`.research/qa/v490-final-verify.log`）：所有测试套件通过（逐套输出可数 **652 项检查**）／**270 TS/TSX 模块／270 节点／0 环／0 层违规／Session 组合98模块／Vite2015**；资产 `index-BO1SK2oB.css`380.61kB、`index-C1HDJP_I.js`1,236.63kB。文档 8 张新截图＋2 份脱敏报告见证据图库。边界：模型仍可能该问不问、问得琐碎或给错选项；结构校验不能证明问题／回答正确，也没有问卷统计、提醒、跨设备草稿或独立答案 API。
+
+## v4.89.0 Agent 可经受限 SkillWrite 起草并更新可复用技能（历史）
 - 已有技能要由用户手工打包上传；用户希望让 Agent 把一次真实工作的步骤沉淀为可复用技能，又能保留人工审阅边界。新增原生 `SkillWrite`（create／update）供 execute／consult 的普通有工具回合使用：只在模型选择调用时生效，direct／recap 与无工具收尾不提供；不是安全审批、自动学习或对模型服从的保证。
 - 新增 `server/src/agent-skill.ts`：create 严格验证名称、标题≤120、描述≤1000、说明≤20000 Unicode 码点，写入既有技能库后立即停用，metadata 记 `authored_by:agent`、`source_session_id` 与 `source_turn_id`；不要求先绑定。update 仅能更新本轮 capability 已绑定的技能，追加既有不可变版本；重复最新内容幂等，未绑定／跨租户／缺失拒绝，当前回合激活正文与旧版本不变。无新表、列、公开 REST 路由、依赖或页面。
 - Runtime 经宿主短时 turn capability 的 `POST /v1/skill` 提交，provider key 不出宿主；capability 限本轮 `boundSkillIds`（最多64），独立配额 `YANGCLOUD_SKILL_WRITES_PER_TURN` 默认2、clamp1–8，在读取正文前计次，超额429 `skill_write_exhausted`。修复辅助 URL 拼接曾生成 `/v1/v1/skill` 的缺陷。Runtime「技能维护」提示列出绑定 id 与可创建指引；不自动启用或绑定新技能。

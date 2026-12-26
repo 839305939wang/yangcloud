@@ -21,7 +21,7 @@ const SKILLS_DIR = '/opt/yangcloud/skills';
 const RUNTIME_TARGET = '/opt/yangcloud/agent-runtime.mjs';
 
 export type RuntimeFailure = { type: string; message: string; status?: number };
-export type RuntimeStopReason = 'end_turn' | 'max_tokens' | 'max_turns' | 'budget_reached' | 'cancelled' | 'error' | 'retries_exhausted';
+export type RuntimeStopReason = 'end_turn' | 'max_tokens' | 'max_turns' | 'budget_reached' | 'cancelled' | 'error' | 'retries_exhausted' | 'requires_action';
 export type RuntimeOutcome = { stop_reason: RuntimeStopReason; failure?: RuntimeFailure; warning?: string; duration_ms: number; assets_cache_hit?: boolean; assets_install_ms?: number };
 export type RuntimeInitOptions = {
   sessionId: string; workspaceId: string; turnId: string;
@@ -236,7 +236,7 @@ async function executeSandboxRuntime(opts: RuntimeInitOptions): Promise<RuntimeO
         if (!ev || typeof ev.type !== 'string') { protocolError = 'Runtime 协议记录缺少 type。'; return; }
         try { opts.onEvent(ev); } catch (e: any) { protocolError = '持久化 Runtime 事件失败：' + String(e?.message || e); forceStop(); }
         if (ev.type === 'done' && !outcome) {
-          const stop = ['end_turn', 'max_tokens', 'max_turns', 'budget_reached', 'cancelled', 'error', 'retries_exhausted'].includes(ev.stop_reason) ? ev.stop_reason : 'error';
+          const stop = ['end_turn', 'max_tokens', 'max_turns', 'budget_reached', 'cancelled', 'error', 'retries_exhausted', 'requires_action'].includes(ev.stop_reason) ? ev.stop_reason : 'error';
           outcome = { stop_reason: aborted || stop === 'cancelled' ? 'cancelled' : stop, ...(ev.failure ? { failure: ev.failure } : {}), duration_ms: Date.now() - started };
         }
       };

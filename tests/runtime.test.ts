@@ -29,6 +29,7 @@ const { ConcurrencyGate, parseConcurrencyLimit, DEFAULT_MAX_ACTIVE_TURNS, MAX_AC
 const { waitForTasksWithGrace } = await import('../server/src/shutdown-grace.ts');
 const { MEMORY_WRITE_TOOL_DEFINITION } = await import('../server/src/agent-memory.ts');
 const { SKILL_WRITE_TOOL_DEFINITION } = await import('../server/src/agent-skill.ts');
+const { ASK_USER_QUESTION_TOOL_DEFINITION } = await import('../server/src/agent-question.ts');
 const { startModelGateway, stopModelGateway, issueModelCapability, revokeModelCapability } = await import('../server/src/model-gateway.ts');
 let modelGatewayRunning = false;
 initDb();
@@ -839,6 +840,37 @@ try {
     const versions = all<any>('SELECT * FROM skill_versions WHERE skill_id=? ORDER BY rowid ASC', boundSkill.skill.id); eq(versions.length, 2, 'bound skill received one appended version'); eq(versions[0].content, boundOld.content, 'old immutable version content untouched');
     const latest = get<any>('SELECT * FROM skills WHERE id=?', boundSkill.skill.id); expect(latest.latest_version !== boundSkill.version.version, 'latest version identifier advanced'); eq(latest.description, '更新后的流程说明', 'description is updated'); expect(latest.content.includes('SKILL_WRITE_UPDATED_488'), 'new manifest is stored'); const newest = get<any>('SELECT * FROM skill_versions WHERE skill_id=? AND version=?', boundSkill.skill.id, latest.latest_version); expect(newest.content.includes('SKILL_WRITE_UPDATED_488'), 'new version row readable');
     revokeModelCapability(cap.token);
+  });
+  await check('real Docker Runtime AskUserQuestion is terminal only for one valid call, rejects a mixed batch, and crash recovery still waits for the user', async () => {
+    const clarification = { questions: [
+      { header: '验收方式', question: '选择验收范围？', options: [{ label: '接口', description: '只检查请求。' }, { label: '界面' }] },
+      { header: '交付', question: '还需要哪些交付物？', multiSelect: true, options: [{ label: '摘要' }, { label: '脚本' }] },
+    ] };
+    const s = makeSession('AskUserQuestion terminal Runtime'); const turnMarker = 'turn_runtime_ask_e2e_' + process.pid;
+    await startModelGateway(); modelGatewayRunning = true;
+    const cap = issueModelCapability({ workspaceId: 'ws_local', sessionId: s.id, turnId: turnMarker, modelKey: MODEL_KEY });
+    const gw = new FakeGateway((index) => index === 0 ? { credits: 0.01, toolCalls: [call('ask_valid_e2e', 'AskUserQuestion', clarification)] } : { credits: 0.01, content: 'UNEXPECTED_SECOND_MODEL_REQUEST', delta: 'UNEXPECTED_SECOND_MODEL_REQUEST' });
+    gw.token = cap.token; await gw.start(); const events: any[] = [];
+    const outcome = await runSandboxRuntime({ sessionId: s.id, workspaceId: 'ws_local', turnId: turnMarker, boundSkills: [], basePrompt: BASE, modelKey: MODEL_KEY, memories: [], history: [{ role: 'user', content: '先确认偏好，再继续。' }], tools: [...tools, ASK_USER_QUESTION_TOOL_DEFINITION], maxSteps: 4, timeoutMs: 40000, responseMode: 'consult', gateway: { url: gw.url, token: cap.token }, startedAt: new Date().toISOString(), signal: new AbortController().signal, onEvent: e => events.push(e) });
+    eq(outcome.stop_reason, 'requires_action', 'valid single AskUserQuestion stops this turn for user action'); eq(gw.requests.length, 1, 'no extra model call after terminal clarification');
+    expect((gw.requests[0].tools || []).some((t: any) => t.name === 'AskUserQuestion'), 'AskUserQuestion schema offered in consult mode'); expect(sysOf(gw.requests[0]).includes('## 向用户提出结构化问题'), 'prompt gives clarification guidance');
+    const uses = events.filter(e => e.type === 'tool_use'); eq(uses.length, 1, 'one canonical clarification call'); eq(uses[0].name, 'AskUserQuestion', 'clarification name'); eq(uses[0].input.questions.length, 2, 'both normalized questions preserved');
+    const results = events.filter(e => e.type === 'tool_result'); eq(results.length, 1, 'one canonical successful clarification result'); eq(results[0].is_error, false, 'terminal success is not an error'); expect(String(results[0].text).includes('已向用户显示结构化问题卡片') && String(results[0].text).includes('用户尚未回答'), 'result says a card was shown and no answer exists');
+    revokeModelCapability(cap.token);
+
+    const s2 = makeSession('AskUserQuestion mixed batch Runtime'); const cap2 = issueModelCapability({ workspaceId: 'ws_local', sessionId: s2.id, turnId: turnMarker + '_mixed', modelKey: MODEL_KEY });
+    const gw2 = new FakeGateway((index) => index === 0 ? { credits: 0.01, toolCalls: [call('ask_batch_e2e', 'AskUserQuestion', clarification), call('ask_batch_read', 'Read', { file_path: 'missing.txt' })] } : { credits: 0.01, content: 'CONTINUE_AFTER_INVALID_ASK', delta: 'CONTINUE_AFTER_INVALID_ASK' });
+    gw2.token = cap2.token; await gw2.start(); const mixedEvents: any[] = [];
+    const mixed = await runSandboxRuntime({ sessionId: s2.id, workspaceId: 'ws_local', turnId: turnMarker + '_mixed', boundSkills: [], basePrompt: BASE, modelKey: MODEL_KEY, memories: [], history: [{ role: 'user', content: '先读取再选择。' }], tools: [...tools, ASK_USER_QUESTION_TOOL_DEFINITION], maxSteps: 4, timeoutMs: 40000, gateway: { url: gw2.url, token: cap2.token }, startedAt: new Date().toISOString(), signal: new AbortController().signal, onEvent: e => mixedEvents.push(e) });
+    eq(mixed.stop_reason, 'end_turn', 'a mixed batch is not terminal and may continue with a model answer'); eq(gw2.requests.length, 2, 'model called again after rejected mixed batch');
+    const askBad = mixedEvents.filter(e => e.type === 'tool_result' && e.name === 'AskUserQuestion'); eq(askBad.length, 1, 'clarification has a canonical tool result'); expect(askBad[0].is_error && String(askBad[0].text).includes('必须单独调用'), 'mixed batch returns an actionable validation error, not terminal success');
+    expect(JSON.stringify(gw2.requests[1].messages).includes('AskUserQuestion 必须单独调用'), 'validation result fed back to the model'); revokeModelCapability(cap2.token);
+
+    const s3 = makeSession('AskUserQuestion recovered Runtime'); const cap3 = issueModelCapability({ workspaceId: 'ws_local', sessionId: s3.id, turnId: turnMarker + '_recover', modelKey: MODEL_KEY });
+    const recoveryGw = new FakeGateway(() => ({ credits: 0.01, content: 'UNEXPECTED_RECOVERY_MODEL_CALL', delta: 'UNEXPECTED_RECOVERY_MODEL_CALL' })); recoveryGw.token = cap3.token; await recoveryGw.start();
+    const args = JSON.stringify(clarification); const recoveryHistory: any[] = [{ role: 'user', content: '先确认偏好，再继续。' }, { role: 'assistant', content: '', tool_calls: [{ id: 'ask_recovered_e2e', type: 'function', function: { name: 'AskUserQuestion', arguments: args } }] }, { role: 'tool', tool_call_id: 'ask_recovered_e2e', name: 'AskUserQuestion', content: '已向用户显示结构化问题卡片，本轮结束并等待回答。用户尚未回答；不要假设任何选项已被选择。' }];
+    const recovered = await runSandboxRuntime({ sessionId: s3.id, workspaceId: 'ws_local', turnId: turnMarker + '_recover', boundSkills: [], basePrompt: BASE, modelKey: MODEL_KEY, memories: [], history: recoveryHistory, tools: [...tools, ASK_USER_QUESTION_TOOL_DEFINITION], maxSteps: 4, timeoutMs: 40000, completedSteps: 1, gateway: { url: recoveryGw.url, token: cap3.token }, startedAt: new Date().toISOString(), signal: new AbortController().signal, onEvent: () => {} });
+    eq(recovered.stop_reason, 'requires_action', 'recovered terminal acknowledgment still awaits the user'); eq(recoveryGw.requests.length, 0, 'recovery does not call the model to answer on the user behalf'); revokeModelCapability(cap3.token);
   });
   await check('per-session instructions reach the model prompt in execute and direct modes', async () => {
     const guidance = '请始终用「松石」称呼我，并在每次答案最后写 RUNTIME_INSTR_484。';

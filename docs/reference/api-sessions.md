@@ -1,10 +1,12 @@
 # Sessions 参考
 
-> 基线 v4.13.0，v4.17.0 增补可逆归档 §5.8，当前产品增补 **v4.89.0** · 2026-12-26 · 本页覆盖 Session 的创建、查询、更新、取消、归档、删除、状态机、预算与用量字段，以及控制台终端与 turn 的互斥关系。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [事件与流式](./api-events-and-streaming.md) · [会话可靠性](../guide/session-reliability.md) · [Agent 参考](./api-agents.md)。
+> 基线 v4.13.0，v4.17.0 增补可逆归档 §5.8，当前产品增补 **v4.90.0** · 2026-12-26 · 本页覆盖 Session 的创建、查询、更新、取消、归档、删除、状态机、预算与用量字段，以及控制台终端与 turn 的互斥关系。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [事件与流式](./api-events-and-streaming.md) · [会话可靠性](../guide/session-reliability.md) · [Agent 参考](./api-agents.md)。
 
 Session 是对话与执行的历史容器：它绑定一枚冻结的 Agent 快照、一个 Environment、可选的记忆库和预算。用户消息不是直接打到 Session 上的孤立接口，而是以事件写入（`POST /sessions/:id/events`），由后台 Runner 在每会话 Docker 沙箱中执行成 turn。本页只描述 Session 资源本身；事件的输入、历史分页、SSE 与运行时错误细节见 [事件与流式](./api-events-and-streaming.md)。实现见 `server/src/routes/cloud/sessions.ts`、`server/src/services/session-service.ts`、`server/src/serialize.ts` 与 `server/src/runner.ts`。
 
-**v4.89.0 Agent SkillWrite（当前；无 Session API 变更）**：Session 的公开字段、既有 GET／POST／DELETE 与会话事件接口不变，没有新增会话字段或公开路由。execute／consult 普通有工具回合的模型可通过 Runtime 原生 `SkillWrite` 创建停用技能草稿或更新已绑定技能，经宿主内部 turn capability `POST /v1/skill` 限工作区、绑定与配额；结果只是既有技能数据，不改变本会话的冻结 Agent、绑定、已激活正文、模型、工具、预算、步骤或历史。详见 [技能 API](./api-skills.md) 与 [技能维护架构](../architecture/agent-authored-skills.md)。
+**v4.90.0 结构化澄清（当前；无 Session API 字段或路由变更）**：既有 Session 资源及 SSE／事件接口结构不变，`stop_reason.type` 可能为 `requires_action`——idle 但正在等待用户回答，调用方不能把它当作已完成。内部 `AskUserQuestion` 调用仍写普通规范 `agent.tool_use`／`agent.tool_result`，无新事件类型；前端卡片只是投影，选择不会调 API；用户明确发送时仍是普通 `user.message` 并启动下一正常回。没有单独答案或跳过字段。详细契约见 [结构化澄清](./api-clarification.md)。
+
+**v4.89.0 Agent SkillWrite（历史；无 Session API 变更）**：Session 的公开字段、既有 GET／POST／DELETE 与会话事件接口不变，没有新增会话字段或公开路由。execute／consult 普通有工具回合的模型可通过 Runtime 原生 `SkillWrite` 创建停用技能草稿或更新已绑定技能，经宿主内部 turn capability `POST /v1/skill` 限工作区、绑定与配额；结果只是既有技能数据，不改变本会话的冻结 Agent、绑定、已激活正文、模型、工具、预算、步骤或历史。详见 [技能 API](./api-skills.md) 与 [技能维护架构](../architecture/agent-authored-skills.md)。
 
 **v4.88.0 免费上下文重置（历史；新增会话上下文路由与视图字段，不新增 Session 更新字段）**：既有 `GET /api/v1/cloud/sessions/:id/context-checkpoint` 增 `context_reset`（可空：`through_message_id` 与 `covered_messages`），它显示当前是否跳过了较早聊天。`POST /api/v1/cloud/sessions/:id/context-reset` 只在空闲、无活跃 turn、未归档且未在生成摘要时成功，把边界设为当时最后 `chat_messages.id` 并删除旧检查点；`DELETE` 同路径幂等清除边界并恢复完整历史。重置／恢复无需正文、不调用模型、不计费、不改 `updated_at`／事件／`usage_ledger`；忙碌 terminal、已删除、跨租户、空会话与重复边界按类型化错误返回。重置与摘要互斥：重置后的摘要只整理新消息并会清除重置列，旧费不退。Session 其它字段与现有更新规则不变。详见[上下文重置参考](./api-context-reset.md) 与[上下文检查点参考](./api-context-checkpoint.md)。
 

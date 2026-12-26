@@ -117,6 +117,8 @@ export function useSessionController(id: string, starterPrompt: string) {
   const [exportOpen, setExportOpen] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const stickRef = useRef(true);
+  const anchoredClarificationRef = useRef('');
+  const revealTranscriptRef = useRef(false);
   const composerRef = useRef<HTMLTextAreaElement>(null);
   const composerFocusFrameRef = useRef(0);
   const [reuseConflict, setReuseConflict] = useState<QuestionReuseConflict | null>(null);
@@ -171,7 +173,7 @@ export function useSessionController(id: string, starterPrompt: string) {
     let alive = true;
     setLoading(true); setLoadError(''); setSession(null); setEvents([]); setStreams({}); setActionError(''); setPinError(''); setPinning(false); setStopping(false); setWebToolsError(''); setWebToolsSaving(false); webToolsSavingRef.current = false; queueBusyRef.current = false; setQueueSubmitting(false); setQueueCanceling(false);
     setReuseConflict(null); setReuseNotice(''); setQuoteTarget(null); quoteSelection.clear();
-    setDetached(false); detachedRef.current = false; focusTranscriptRef.current = false; seenBeforeDetachRef.current.clear();
+    setDetached(false); detachedRef.current = false; focusTranscriptRef.current = false; seenBeforeDetachRef.current.clear(); anchoredClarificationRef.current = ''; revealTranscriptRef.current = false;
     (async () => {
       try {
         const [s, page] = await Promise.all([
@@ -363,6 +365,43 @@ export function useSessionController(id: string, starterPrompt: string) {
   useLayoutEffect(() => {
     const el = scrollRef.current;
     if (!el || !stickRef.current) return;
+    const pendingCard = el.querySelector<HTMLElement>('.clarification-card[data-clarification-id]');
+    const pendingId = pendingCard?.dataset.clarificationId || '';
+    if (pendingCard && pendingId && anchoredClarificationRef.current !== pendingId) {
+      anchoredClarificationRef.current = pendingId;
+      // A structured question can be taller than the transcript viewport. On first appearance,
+      // reveal its heading and first question instead of the footer below the fold.
+      const priorBehavior = el.style.scrollBehavior;
+      el.style.scrollBehavior = 'auto';
+      el.scrollTop += pendingCard.getBoundingClientRect().top - el.getBoundingClientRect().top - 12;
+      el.style.scrollBehavior = priorBehavior;
+      // The page itself may have been scrolled while a long draft was edited. Bring the new
+      // question below the sticky top bar too; an inner scroll alone could still leave it above the viewport.
+      const barBottom = document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0;
+      const visibleTop = Math.max(el.getBoundingClientRect().top, barBottom);
+      const cardTopNow = pendingCard.getBoundingClientRect().top;
+      if (cardTopNow < visibleTop + 12) window.scrollBy({ top: cardTopNow - visibleTop - 12, left: 0, behavior: 'instant' });
+      // Reading the form is the intended position. Do not float a return button over its questions.
+      stickRef.current = false;
+      if (!detachedRef.current) {
+        seenBeforeDetachRef.current = conversationMessageIds(events);
+        detachedRef.current = true;
+        setDetached(true);
+      }
+      return;
+    }
+    if (!pendingCard) anchoredClarificationRef.current = '';
+    if (revealTranscriptRef.current) {
+      revealTranscriptRef.current = false;
+      const box = el.getBoundingClientRect();
+      const barBottom = document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0;
+      const visibleTop = Math.max(0, barBottom);
+      // On a long draft the browser may have scrolled the page to the composer. After sending,
+      // bring the whole transcript back beneath the sticky bar instead of leaving the new reply above the viewport.
+      if (box.top < visibleTop || box.bottom > window.innerHeight) {
+        window.scrollBy({ top: box.top - visibleTop - 12, left: 0, behavior: 'instant' });
+      }
+    }
     // The transcript uses smooth scrolling for user/anchor navigation. An attached
     // follow must land before paint instead of animating through off-bottom positions,
     // which would fire onScroll and flash the detached return button.
@@ -488,6 +527,7 @@ export function useSessionController(id: string, starterPrompt: string) {
     seenBeforeDetachRef.current.clear(); detachedRef.current = false; setDetached(false);
     try {
       const res = await cloudApi<{ data: ApiEvent[] }>('/sessions/' + id + '/events', { method: 'POST', body: answerOnly ? { events: [{ type: 'user.message', content }], answer_only: true } : { events: [{ type: 'user.message', content }] } });
+      revealTranscriptRef.current = true;
       setEvents(prev => mergeEvents(prev, res.data || []));
       if (!answerOnly) {
         setReuseNotice(''); quoteSelection.clear(); setQuoteTarget(null);
@@ -562,6 +602,20 @@ export function useSessionController(id: string, starterPrompt: string) {
     focusComposerSoon(true);
   };
   const applySelectedAnswerQuote = () => { const excerpt = quoteSelection.candidate; if (excerpt) applyAnswerQuote(excerpt); };
+  // Choices become an ordinary editable draft only: preserve earlier text and images, never submit.
+  const applyClarification = (text: string): boolean => {
+    if (cannotSend || !session) { setActionError('当前会话为只读，未填入回答。'); return false; }
+    if (!text.trim()) return false;
+    const next = appendQuoteToDraft(input, text);
+    if (next.length > MAX_SESSION_DRAFT_CHARS) {
+      setActionError('填入这份结构化回答会超过草稿 ' + MAX_SESSION_DRAFT_CHARS + ' 个字符上限；未填入。请先删减草稿或缩短补充回答。');
+      return false;
+    }
+    setInput(next); setActionError('');
+    setReuseNotice('已把结构化回答填入草稿，尚未发送；可以继续修改后再发送。');
+    focusComposerSoon(true);
+    return true;
+  };
   const openAnswerQuotePicker = (answerId: string, text: string) => {
     if (cannotSend || !text) return;
     quoteSelection.clear(); setQuoteTarget({ answerId, text });
@@ -806,7 +860,7 @@ export function useSessionController(id: string, starterPrompt: string) {
     input, setInput, draftStatus: draft.status, draftRestored: draft.restored, pendingImages, uploadingImages, uploadImages, removeImage, retryImage, sending, stopping, actionError,
     composerRef, reuseConflict, reuseNotice, reuseQuestion, closeReuseQuestion, confirmReuseQuestion,
     newSessionQuestion, startNewSessionQuestion, closeNewSessionQuestion, confirmNewSessionQuestion,
-    quoteTarget, quoteSelection, applySelectedAnswerQuote, openAnswerQuotePicker, closeAnswerQuotePicker, applyAnswerQuote,
+    quoteTarget, quoteSelection, applySelectedAnswerQuote, openAnswerQuotePicker, closeAnswerQuotePicker, applyAnswerQuote, applyClarification,
     archiveOpen, setArchiveOpen, archiving, restoring, reclaimOpen, setReclaimOpen, reclaiming, renameOpen, setRenameOpen, renameValue, setRenameValue, renaming,
     togglePin, pinning, pinError,
     exportOpen, openExport, closeExport,

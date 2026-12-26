@@ -13,6 +13,8 @@ import { findActiveReschedule } from './finalAnswer';
 import { turnMetricsByEvent } from './turnMetrics';
 import { turnFileLinksByAnswer } from './turnFiles';
 import { qaSharePairsByQuestion } from './qaShare';
+import { pendingClarification } from './clarificationModel';
+import PendingClarificationCard from './PendingClarificationCard';
 import { webSourcesByAnswer } from './webSources';
 import type { AnswerBookmarkLoadState, SavedAnswerBookmark } from './useAnswerBookmarks';
 
@@ -28,12 +30,14 @@ type ChatTimelineProps = {
   quoteCandidate?: AnswerQuoteExcerpt | null; onQuoteSelection?: () => void; onOpenQuotePicker?: (answerId: string, text: string) => void;
   answerBookmarks?: Record<string, SavedAnswerBookmark>; answerBookmarkPending?: Record<string, true>; answerBookmarkStatus?: AnswerBookmarkLoadState; onToggleAnswerBookmark?: (eventId: string) => void;
   locatedEventId?: string;
+  onApplyClarification?: (text: string) => boolean;
 };
 
 export default function ChatTimeline(props: ChatTimelineProps) {
-  const { session, events, streamEntries, toolResults, busy, cannotSend, sending, hasMore, loadingOlder, typing, onLoadOlder, onSuggestion, scrollRef, onScroll, detached, unseenMessages, onReturnToLatest, conversationOnly, largeReading = false, onReuseQuestion, onStartNewSessionQuestion, quoteCandidate, onQuoteSelection, onOpenQuotePicker, answerBookmarks, answerBookmarkPending, answerBookmarkStatus = 'ready', onToggleAnswerBookmark, locatedEventId } = props;
+  const { session, events, streamEntries, toolResults, busy, cannotSend, sending, hasMore, loadingOlder, typing, onLoadOlder, onSuggestion, scrollRef, onScroll, detached, unseenMessages, onReturnToLatest, conversationOnly, largeReading = false, onReuseQuestion, onStartNewSessionQuestion, quoteCandidate, onQuoteSelection, onOpenQuotePicker, answerBookmarks, answerBookmarkPending, answerBookmarkStatus = 'ready', onToggleAnswerBookmark, locatedEventId, onApplyClarification } = props;
   const hasConversation = events.length > 0 || streamEntries.length > 0;
-  const timeline = useMemo(() => groupSessionActivity(events, toolResults), [events, toolResults]);
+  const clarification = useMemo(() => pendingClarification(session, events, toolResults), [session, events, toolResults]);
+  const timeline = useMemo(() => groupSessionActivity(events, toolResults, clarification ? new Set([clarification.toolUseId]) : undefined), [events, toolResults, clarification]);
   const visibleTimeline = useMemo(() => filterTranscriptTimeline(timeline, conversationOnly ? 'focused' : 'full'), [timeline, conversationOnly]);
   const activeReschedule = useMemo(() => findActiveReschedule(events, session.status), [events, session.status]);
   const turnMetrics = useMemo(() => turnMetricsByEvent(events), [events]);
@@ -61,6 +65,8 @@ export default function ChatTimeline(props: ChatTimelineProps) {
                   ? <ExecutionActivity key={entry.id} group={entry} />
                   : <ChatEventItem key={entry.event.id} ev={entry.event} session={session} rescheduleActive={entry.event.id === activeReschedule} metrics={turnMetrics.get(entry.event.id)} turnFiles={turnFiles.get(entry.event.id)} onReuseQuestion={onReuseQuestion} onStartNewSessionQuestion={onStartNewSessionQuestion} onOpenQuote={onOpenQuotePicker} sharePair={sharePairs.get(entry.event.id)} webSources={webSources.get(entry.event.id)} located={locatedEventId === entry.event.id} bookmark={onToggleAnswerBookmark ? { saved: !!answerBookmarks?.[entry.event.id], busy: !!answerBookmarkPending?.[entry.event.id], disabled: answerBookmarkStatus !== 'ready' || !!answerBookmarkPending?.[entry.event.id], title: answerBookmarkStatus === 'loading' ? '正在读取这条回答的收藏状态…' : answerBookmarkStatus === 'error' ? '收藏状态暂时无法读取，请刷新页面后重试。' : answerBookmarkPending?.[entry.event.id] ? '正在保存收藏状态…' : answerBookmarks?.[entry.event.id] ? '已收藏。点击取消收藏；会话记录和回答内容不会改变。' : '收藏这条回答，稍后从“收藏回答”中再看；不会改动回答或发送消息。', onToggle: () => onToggleAnswerBookmark(entry.event.id) } : undefined} />)}
 
+                {clarification ? <PendingClarificationCard key={clarification.toolUseId} clarification={clarification} canDraft={!cannotSend && !!onApplyClarification} onApply={text => onApplyClarification ? onApplyClarification(text) : false} /> : null}
+
                 {streamEntries.map(([sid, st]) => st.type === 'agent.thinking' ? (
                   <div className="chat-thinking" key={'thinking-' + sid}><span className="thinking-dots"><i /><i /><i /></span> 正在思考…</div>
                 ) : (
@@ -80,9 +86,9 @@ export default function ChatTimeline(props: ChatTimelineProps) {
             )}
           </div>
             <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
-              {detached && unseenMessages > 0 ? '已离开最新位置，收到 ' + unseenMessages + ' 条新消息。使用“回到最新”按钮查看。' : ''}
+              {detached && !clarification && unseenMessages > 0 ? '已离开最新位置，收到 ' + unseenMessages + ' 条新消息。使用“回到最新”按钮查看。' : ''}
             </div>
-            {detached ? (
+            {detached && !clarification ? (
               <button type="button" className="chat-jump-latest" aria-label={unseenMessages > 0 ? '回到最新消息，收到 ' + unseenMessages + ' 条新消息' : '回到最新消息'} onClick={onReturnToLatest}>
                 <ArrowDown size={16} strokeWidth={2} aria-hidden="true" />
                 <span>回到最新</span>
@@ -91,7 +97,7 @@ export default function ChatTimeline(props: ChatTimelineProps) {
               </button>
             ) : null}
             {quoteCandidate && onQuoteSelection ? (
-              <button type="button" className={cx('chat-quote-action', detached && 'with-jump')} aria-label={'引用所选回答文字到输入框，已选 ' + quoteCandidate.characters + ' 个字符' + (quoteCandidate.truncated ? '，只引用前 2000 个字符' : '')} title="把选中的回答文字追加到当前草稿，不会覆盖已有内容、不会包含图片，也不会自动发送。" onMouseDown={event => event.preventDefault()} onClick={onQuoteSelection}>
+              <button type="button" className={cx('chat-quote-action', detached && !clarification && 'with-jump')} aria-label={'引用所选回答文字到输入框，已选 ' + quoteCandidate.characters + ' 个字符' + (quoteCandidate.truncated ? '，只引用前 2000 个字符' : '')} title="把选中的回答文字追加到当前草稿，不会覆盖已有内容、不会包含图片，也不会自动发送。" onMouseDown={event => event.preventDefault()} onClick={onQuoteSelection}>
                 <Quote size={15} aria-hidden="true" /><span>引用所选文字</span>
               </button>
             ) : null}

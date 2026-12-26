@@ -5,7 +5,9 @@
 | `YANGCLOUD_MEMORY_WRITES_PER_TURN` | `8` | **v4.80.0** 每个 execute／consult turn capability 的宿主 `POST /v1/memory` 请求数上界（整数 clamp 1–32；非有限／无效回退8）。与模型调用配额分开，读取正文前计数因此错误也可耗一格；仅能写本轮绑定的当前工作区记忆库。不改变 `YANGCLOUD_MAX_STEPS`、模型调用上限或预算 |
 | `YANGCLOUD_SKILL_WRITES_PER_TURN` | `2` | **v4.89.0** 每个 execute／consult turn capability 的宿主 `POST /v1/skill` 请求数上界；有限整数截断后 clamp 1–8，非有限／无效回退2。与模型调用配额分开，读取正文前计数（失败也耗一格）；仅能创建停用草稿或更新本轮 `boundSkillIds` 内的技能。不改变 `YANGCLOUD_MAX_STEPS`、模型调用上限或预算 |
 
-**v4.89.0 Agent SkillWrite 的独立写入配额（当前；唯一新增 ENV）**：`YANGCLOUD_SKILL_WRITES_PER_TURN` 默认2、有限整数 clamp 1–8；非有限／无效回退2。计数保存在宿主短时 capability，随回合结束撤销；它在解析正文前加一，因此无效 action／参数或边界错误也会耗一格，超额429 `skill_write_exhausted`。`boundSkillIds` 从本轮已解析的 Agent 技能绑定去重、过滤并截最多64；direct／recap 不给工具，无工具收尾步不附带技能维护提示。无新表、列迁移、公开端口、依赖或运行时镜像；沿用 provider 凭据与沙箱配置。`YANGCLOUD_MEMORY_WRITES_PER_TURN` 等其它配额互不替换。见[技能 API](./api-skills.md)、[架构](../architecture/agent-authored-skills.md) 与 [ADR-0113](../decisions/0113-agent-authored-skills.md)。
+**v4.90.0 结构化澄清（当前；不新增或改变 ENV／默认部署配置）**：无新增环境变量、端口、依赖、运行时镜像、表、列或手工迁移；`AskUserQuestion` 不是新 provider 端点或写入能力，不经过 turn capability 的新配额分支，只按既有模型请求与工具记账。没有可轮询的问题后台、提醒器或答案存储配置；模式、步数、预算与沙箱设置的含义不变。
+
+**v4.89.0 Agent SkillWrite 的独立写入配额（历史；当时唯一新增 ENV）**：`YANGCLOUD_SKILL_WRITES_PER_TURN` 默认2、有限整数 clamp 1–8；非有限／无效回退2。计数保存在宿主短时 capability，随回合结束撤销；它在解析正文前加一，因此无效 action／参数或边界错误也会耗一格，超额429 `skill_write_exhausted`。`boundSkillIds` 从本轮已解析的 Agent 技能绑定去重、过滤并截最多64；direct／recap 不给工具，无工具收尾步不附带技能维护提示。无新表、列迁移、公开端口、依赖或运行时镜像；沿用 provider 凭据与沙箱配置。`YANGCLOUD_MEMORY_WRITES_PER_TURN` 等其它配额互不替换。见[技能 API](./api-skills.md)、[架构](../architecture/agent-authored-skills.md) 与 [ADR-0113](../decisions/0113-agent-authored-skills.md)。
 
 **v4.88.0 上下文重置（历史；不新增或改变 ENV／默认部署配置）**：不增加环境变量、端口、依赖、运行时镜像或手工迁移；经既有 `ensureColumn` 为 `sessions` 追加可空 `context_reset_through_message_id INTEGER`。重置和恢复只是同步数据库元数据，不调用模型、不经网关、不计费。既有 `YANGCLOUD_CONTEXT_CHECKPOINT_*` 仍只控制手动摘要；重置后的新摘要调用继续按这些上限、当前会话预算与 provider 配置检查，不保证较短上下文带来精确 token 或费用下降。见 [上下文重置 API](./api-context-reset.md)、[架构](../architecture/context-reset.md) 与 [ADR-0112](../decisions/0112-context-reset.md)。
 

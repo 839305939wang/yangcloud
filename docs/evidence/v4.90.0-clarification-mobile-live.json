@@ -1,0 +1,1378 @@
+{
+  "schema": "yangcloud-live-acceptance/v490",
+  "version": "v4.90.0",
+  "feature": "structured-clarification",
+  "mode": "mobile",
+  "viewport": [
+    390,
+    844
+  ],
+  "status": "passed",
+  "checks": [
+    {
+      "name": "deployed production reports ready v4.90.0",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "version": "4.90.0",
+        "checks": {
+          "database": {
+            "status": "ok",
+            "latency_ms": 0.01,
+            "detail": "SQLite SELECT 1"
+          },
+          "request_log": {
+            "status": "ok",
+            "latency_ms": 0,
+            "detail": "Structured JSONL · 14 day retention"
+          }
+        }
+      }
+    },
+    {
+      "name": "own isolated execute Agent with no frozen core tools is created",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "id": "agent_60ec071ef0ce3c57469b471d",
+        "response_mode": "execute",
+        "tools": [
+          {
+            "type": "agent_toolset_20260401",
+            "enabled_tools": [
+              "Bash",
+              "Read",
+              "Write",
+              "Edit",
+              "Glob",
+              "Grep",
+              "WebSearch",
+              "WebFetch"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "own isolated idle Session is created",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "id": "sess_1151dbaafb59afb30c2ee8a9",
+        "agent": "agent_60ec071ef0ce3c57469b471d"
+      }
+    },
+    {
+      "name": "real browser composer contains the exact first-turn AskUserQuestion protocol prompt",
+      "ok": true,
+      "detail": {
+        "length": 652,
+        "actualLength": 652
+      }
+    },
+    {
+      "name": "real model turn stops idle with requires_action without inventing a final answer",
+      "ok": true,
+      "detail": {
+        "idle": true,
+        "stop": "requires_action",
+        "sessionStop": "requires_action",
+        "modelCalls": 1,
+        "errors": 0,
+        "agentMessages": []
+      }
+    },
+    {
+      "name": "real model invokes AskUserQuestion alone exactly once with the two intended multiple choice questions",
+      "ok": true,
+      "detail": {
+        "toolNames": [
+          "AskUserQuestion"
+        ],
+        "questions": [
+          {
+            "header": "测试范围",
+            "question": "这次验收你希望覆盖哪些范围？",
+            "multiSelect": true,
+            "labels": [
+              "接口",
+              "界面",
+              "文档"
+            ]
+          },
+          {
+            "header": "交付形式",
+            "question": "你希望先看到哪种交付形式？",
+            "multiSelect": false,
+            "labels": [
+              "摘要",
+              "详细报告"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "terminal AskUserQuestion result is successful canonical evidence stating the user has not answered yet",
+      "ok": true,
+      "detail": {
+        "is_error": false,
+        "text": "已向用户显示结构化问题卡片，本轮结束并等待回答。用户尚未回答；不要假设任何选项已被选择。"
+      }
+    },
+    {
+      "name": "first real turn adds exactly one billed model usage ledger row and positive credits",
+      "ok": true,
+      "detail": {
+        "creditsDelta": 0.05,
+        "rowsBefore": 0,
+        "rowsAfter": 1
+      }
+    },
+    {
+      "name": "user first prompt is preserved in canonical history exactly",
+      "ok": true,
+      "detail": {
+        "count": 1,
+        "length": 652
+      }
+    },
+    {
+      "name": "first arrival places the tall clarification at its heading instead of hiding it above the bottom scroll, without a floating return control covering it",
+      "ok": true,
+      "detail": {
+        "cardTop": 78,
+        "scrollTop": 66,
+        "scrollBottom": 245,
+        "windowScrollY": 538,
+        "viewportHeight": 844,
+        "visibleTop": 66,
+        "headingTop": 120,
+        "headingVisible": true,
+        "scrollOffset": 855,
+        "jump": false
+      }
+    },
+    {
+      "name": "waiting UI renders the clarification card with heading, honest lead, no-auto-send disclosure",
+      "ok": true,
+      "detail": {
+        "heading": "智能体想先确认这几件事",
+        "kicker": "需要你的回答",
+        "lead": "选择后会把回答整理成一条普通追问，只填入下方输入框。你可以修改后再发送；不会自动发送，也不会改动已有草稿或图片。",
+        "status": "不会自动提交；只追加到现有草稿末尾。"
+      }
+    },
+    {
+      "name": "card presents both model questions in order with checkbox multi-select and radio single-select",
+      "ok": true,
+      "detail": {
+        "fields": [
+          {
+            "header": "测试范围",
+            "question": "这次验收你希望覆盖哪些范围？",
+            "meta": "测试范围 问题 1 / 2 可多选",
+            "inputs": [
+              {
+                "type": "checkbox",
+                "label": "接口",
+                "checked": false
+              },
+              {
+                "type": "checkbox",
+                "label": "界面",
+                "checked": false
+              },
+              {
+                "type": "checkbox",
+                "label": "文档",
+                "checked": false
+              }
+            ]
+          },
+          {
+            "header": "交付形式",
+            "question": "你希望先看到哪种交付形式？",
+            "meta": "交付形式 问题 2 / 2",
+            "inputs": [
+              {
+                "type": "radio",
+                "label": "摘要",
+                "checked": false
+              },
+              {
+                "type": "radio",
+                "label": "详细报告",
+                "checked": false
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "card options expose their descriptions, start unselected, and keep the fill action disabled until an answer exists",
+      "ok": true,
+      "detail": {
+        "checked": [
+          [],
+          []
+        ],
+        "button": {
+          "text": "把回答填入输入框",
+          "disabled": true,
+          "h": 44,
+          "w": 306,
+          "x": 42,
+          "y": 963
+        }
+      }
+    },
+    {
+      "name": "clarification card fits the viewport without horizontal overflow and keeps touch-reachable choices and footer",
+      "ok": true,
+      "detail": {
+        "docOverflow": false,
+        "offscreen": [],
+        "width": 390,
+        "optionHeights": [
+          68,
+          68,
+          68,
+          68,
+          68
+        ],
+        "button": {
+          "text": "把回答填入输入框",
+          "disabled": true,
+          "h": 44,
+          "w": 306,
+          "x": 42,
+          "y": 963
+        }
+      }
+    },
+    {
+      "name": "axe at waiting clarification reports zero violations (incomplete color-contrast is NOT a WCAG pass)",
+      "ok": true,
+      "detail": {
+        "violations": 0,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 13
+          }
+        ],
+        "incompleteNodes": 13
+      }
+    },
+    {
+      "name": "hard reload still places the pending clarification heading in view without a floating return control",
+      "ok": true,
+      "detail": {
+        "cardTop": 616,
+        "topbarBottom": 54,
+        "scrollTop": 604,
+        "scrollBottom": 783,
+        "windowScrollY": 0,
+        "visibleTop": 604,
+        "headingTop": 658,
+        "headingVisible": true,
+        "scrollOffset": 855,
+        "jump": false
+      }
+    },
+    {
+      "name": "hard reload restores the same waiting card and options from canonical history",
+      "ok": true,
+      "detail": {
+        "frames": 2,
+        "button": {
+          "text": "把回答填入输入框",
+          "disabled": true,
+          "h": 44,
+          "w": 306,
+          "x": 42,
+          "y": 1501
+        }
+      }
+    },
+    {
+      "name": "user can enter an existing multiline draft while the pending card stays visible",
+      "ok": true,
+      "detail": {
+        "length": 22,
+        "exact": true
+      }
+    },
+    {
+      "name": "real keyboard Space toggles the focused native checkbox without sending or filling",
+      "ok": true,
+      "detail": {
+        "checked": [
+          0
+        ],
+        "buttonDisabled": false
+      }
+    },
+    {
+      "name": "real keyboard Space toggles that native checkbox back off",
+      "ok": true,
+      "detail": {
+        "checked": []
+      }
+    },
+    {
+      "name": "real pointer clicks allow multiple choices in the multi-select question",
+      "ok": true,
+      "detail": {
+        "checked": [
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "name": "clicking a selected checkbox again removes just that choice",
+      "ok": true,
+      "detail": {
+        "checked": [
+          0,
+          2
+        ]
+      }
+    },
+    {
+      "name": "single-select question behaves as native radio and accepts the first pick",
+      "ok": true,
+      "detail": {
+        "checked": [
+          0
+        ]
+      }
+    },
+    {
+      "name": "real keyboard ArrowRight moves the native radio selection to 详细报告",
+      "ok": true,
+      "detail": {
+        "checked": [
+          1
+        ],
+        "active": {
+          "tag": "INPUT",
+          "cls": "",
+          "type": "radio",
+          "selectionStart": null,
+          "valueLength": 1
+        }
+      }
+    },
+    {
+      "name": "typed optional answers are kept in the uncontrolled card and the native question controls agree with the final choices",
+      "ok": true,
+      "detail": {
+        "checked": [
+          [
+            0,
+            2
+          ],
+          [
+            1
+          ]
+        ],
+        "others": [
+          "先跑冒烟用例，再覆盖异常输入。",
+          "请先给三行摘要，再附关键证据。"
+        ],
+        "button": {
+          "text": "把回答填入输入框",
+          "disabled": false,
+          "h": 44,
+          "w": 306,
+          "x": 42,
+          "y": 469
+        }
+      }
+    },
+    {
+      "name": "selecting and typing in the clarification card made no extra canonical events, ledger rows or auto sent a message",
+      "ok": true,
+      "detail": {
+        "events": 8,
+        "ledgerRows": 1
+      }
+    },
+    {
+      "name": "explicit 把回答填入输入框 appends a correctly formatted editable answer below the existing draft",
+      "ok": true,
+      "detail": {
+        "expectedLength": 153,
+        "actualLength": 153,
+        "prefix": "我的原有草稿：保留这段。\n（草稿中的第二行）\n\n关于刚才的问题，我的回答如下：\n\n1. [测试范围] 这次验收你希望覆盖哪些",
+        "tail": "验收你希望覆盖哪些范围？\n我的选择：接口、文档\n我的补充：先跑冒烟用例，再覆盖异常输入。\n\n2. [交付形式] 你希望先看到哪种交付形式？\n我的选择：详细报告\n我的补充：请先给三行摘要，再附关键证据。"
+      }
+    },
+    {
+      "name": "inserting shows inserted-not-sent confirmation, disables only the insert action, and does not send the draft",
+      "ok": true,
+      "detail": {
+        "button": {
+          "text": "已填入下方草稿",
+          "disabled": true,
+          "h": 44,
+          "w": 306,
+          "x": 42,
+          "y": 399
+        },
+        "status": "回答已填入下方草稿，尚未发送。你可以继续编辑，或调整上面的选择后再次填入。",
+        "notices": [
+          "回答已填入下方草稿，尚未发送。你可以继续编辑，或调整上面的选择后再次填入。",
+          "已把结构化回答填入草稿，尚未发送；可以继续修改后再发送。"
+        ],
+        "active": {
+          "tag": "TEXTAREA",
+          "cls": "composer-input",
+          "type": "textarea",
+          "selectionStart": 153,
+          "valueLength": 153
+        }
+      }
+    },
+    {
+      "name": "after insertion focus moves to the editable composer with the caret at the end",
+      "ok": true,
+      "detail": {
+        "tag": "TEXTAREA",
+        "cls": "composer-input",
+        "type": "textarea",
+        "selectionStart": 153,
+        "valueLength": 153
+      }
+    },
+    {
+      "name": "applying choices is local only: Session stays waiting, canonical events and ledger unchanged, no user message sent",
+      "ok": true,
+      "detail": {
+        "events": 8,
+        "ledgerRows": 1
+      }
+    },
+    {
+      "name": "clicking to insert the answer issues no HTTP POST and does not resend a user event",
+      "ok": true,
+      "detail": {
+        "postCount": 1,
+        "postPaths": [
+          "/api/v1/cloud/sessions/sess_1151dbaafb59afb30c2ee8a9/events"
+        ]
+      }
+    },
+    {
+      "name": "the prefilled answer is ordinary editable draft text and accepts further typing at its end",
+      "ok": true,
+      "detail": {
+        "suffix": "我的补充：请先给三行摘要，再附关键证据。（已修改，可以发送）",
+        "expectedLength": 163
+      }
+    },
+    {
+      "name": "axe after selecting answers and inserting reports zero violations (incomplete color-contrast is NOT passed)",
+      "ok": true,
+      "detail": {
+        "violations": 0,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 3
+          }
+        ],
+        "incompleteNodes": 3
+      }
+    },
+    {
+      "name": "only an explicit Send begins the second turn; the pending clarification card disappears while busy or resolved",
+      "ok": true,
+      "detail": {
+        "path": "/sessions/sess_1151dbaafb59afb30c2ee8a9"
+      }
+    },
+    {
+      "name": "the second real request runs only after the explicit Send with the exact editable draft as a normal user.message",
+      "ok": true,
+      "detail": {
+        "count": 1,
+        "length": 163,
+        "head": "我的原有草稿：保留这段。\n（草稿中的第二行）\n\n关于刚才的问题，我的回答如下：\n\n1. [测试范围] 这次验收你希望覆盖哪些范围？\n我的选择：接口、文档\n我的补",
+        "tail": " 你希望先看到哪种交付形式？\n我的选择：详细报告\n我的补充：请先给三行摘要，再附关键证据。（已修改，可以发送）"
+      }
+    },
+    {
+      "name": "real model acknowledges the answered clarification on a normal next turn without another AskUserQuestion or extra tools",
+      "ok": true,
+      "detail": {
+        "stop": "end_turn",
+        "final": "CLARIFICATION-RECEIVED-my4j7ihr82492",
+        "tools": [],
+        "errors": 0
+      }
+    },
+    {
+      "name": "second real model turn bills its own additional usage row and positive credits",
+      "ok": true,
+      "detail": {
+        "creditsBefore": 0.05,
+        "creditsAfter": 0.1,
+        "creditsDelta": 0.05,
+        "ledgerRows": 2
+      }
+    },
+    {
+      "name": "after explicit Send the transcript is back in the viewport and the new acknowledgement text is actually visible below the top bar",
+      "ok": true,
+      "detail": {
+        "winY": 538,
+        "innerHeight": 844,
+        "topbarBottom": 54,
+        "docHeight": 3220,
+        "chatRect": {
+          "top": 66,
+          "bottom": 245,
+          "height": 179,
+          "scrollTop": 1488,
+          "scrollHeight": 1667,
+          "clientHeight": 179
+        },
+        "lastAgentRect": {
+          "top": 15,
+          "bottom": 179
+        },
+        "ackRect": {
+          "top": 123,
+          "bottom": 164
+        },
+        "active": "BODY"
+      }
+    },
+    {
+      "name": "after a normal end_turn the card stays gone and canonical history still shows the prior waiting-stop divider plus the new acknowledgement",
+      "ok": true,
+      "detail": {
+        "card": false,
+        "hasAck": true,
+        "hasDivider": true,
+        "overflow": false,
+        "docTextLength": 2381
+      }
+    },
+    {
+      "name": "axe after the answered second turn reports zero violations (incomplete color-contrast is NOT passed)",
+      "ok": true,
+      "detail": {
+        "violations": 0,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 13
+          }
+        ],
+        "incompleteNodes": 13
+      }
+    },
+    {
+      "name": "reload after the answered second turn keeps history and leaves no stale pending card",
+      "ok": true,
+      "detail": {
+        "card": false,
+        "hasAck": true,
+        "value": ""
+      }
+    },
+    {
+      "name": "no browser console, runtime, log or HTTP API error occurred in this real QA flow",
+      "ok": true,
+      "detail": {
+        "console": 0,
+        "runtime": 0,
+        "log": 0,
+        "http": 0,
+        "consoleSamples": [],
+        "runtimeSamples": []
+      }
+    },
+    {
+      "name": "finally removes this run own Session and verifies it is no longer visible",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "after": 404
+      }
+    },
+    {
+      "name": "finally archives this run own QA Agent without touching unrelated Agents",
+      "ok": true,
+      "detail": {
+        "archive": 200,
+        "archived": true
+      }
+    }
+  ],
+  "axe": [
+    {
+      "state": "v490-mobile-real-ask-waiting",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 13
+        }
+      ],
+      "incompleteNodes": 13
+    },
+    {
+      "state": "v490-mobile-choices-and-supplement",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 3
+        }
+      ],
+      "incompleteNodes": 3
+    },
+    {
+      "state": "v490-mobile-applied-draft-before-send",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 3
+        }
+      ],
+      "incompleteNodes": 3
+    },
+    {
+      "state": "v490-mobile-second-turn-ack-no-card",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 42,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 13
+        }
+      ],
+      "incompleteNodes": 13
+    }
+  ],
+  "screens": [
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v490-mobile-01-real-ask-waiting.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v490-mobile-02-choices-and-supplement.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v490-mobile-03-applied-draft-before-send.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v490-mobile-04-second-turn-ack-no-card.png"
+  ],
+  "states": {
+    "anchorOnArrival": {
+      "cardTop": 78,
+      "scrollTop": 66,
+      "scrollBottom": 245,
+      "windowScrollY": 538,
+      "viewportHeight": 844,
+      "visibleTop": 66,
+      "headingTop": 120,
+      "headingVisible": true,
+      "scrollOffset": 855,
+      "jump": false
+    },
+    "initial": {
+      "kicker": "需要你的回答",
+      "heading": "智能体想先确认这几件事",
+      "lead": "选择后会把回答整理成一条普通追问，只填入下方输入框。你可以修改后再发送；不会自动发送，也不会改动已有草稿或图片。",
+      "fields": [
+        {
+          "index": 0,
+          "header": "测试范围",
+          "meta": "测试范围 问题 1 / 2 可多选",
+          "question": "这次验收你希望覆盖哪些范围？",
+          "allChecked": [],
+          "inputs": [
+            {
+              "type": "checkbox",
+              "name": "clarification-evt_4b7f8c3feeb4130c48196499665333c7-q0",
+              "value": 0,
+              "checked": false,
+              "label": "接口",
+              "desc": "检查 API 的输入、校验与结果。",
+              "h": 68,
+              "w": 306,
+              "x": 42,
+              "y": 305
+            },
+            {
+              "type": "checkbox",
+              "name": "clarification-evt_4b7f8c3feeb4130c48196499665333c7-q0",
+              "value": 1,
+              "checked": false,
+              "label": "界面",
+              "desc": "检查真实浏览器里的卡片和交互。",
+              "h": 68,
+              "w": 306,
+              "x": 42,
+              "y": 381
+            },
+            {
+              "type": "checkbox",
+              "name": "clarification-evt_4b7f8c3feeb4130c48196499665333c7-q0",
+              "value": 2,
+              "checked": false,
+              "label": "文档",
+              "desc": "检查交付说明、限制与证据。",
+              "h": 68,
+              "w": 306,
+              "x": 42,
+              "y": 457
+            }
+          ],
+          "other": "",
+          "otherH": 65,
+          "disabled": false
+        },
+        {
+          "index": 1,
+          "header": "交付形式",
+          "meta": "交付形式 问题 2 / 2",
+          "question": "你希望先看到哪种交付形式？",
+          "allChecked": [],
+          "inputs": [
+            {
+              "type": "radio",
+              "name": "clarification-evt_4b7f8c3feeb4130c48196499665333c7-q1",
+              "value": 0,
+              "checked": false,
+              "label": "摘要",
+              "desc": "先看简短结论。",
+              "h": 68,
+              "w": 306,
+              "x": 42,
+              "y": 707
+            },
+            {
+              "type": "radio",
+              "name": "clarification-evt_4b7f8c3feeb4130c48196499665333c7-q1",
+              "value": 1,
+              "checked": false,
+              "label": "详细报告",
+              "desc": "查看完整证据与限制。",
+              "h": 68,
+              "w": 306,
+              "x": 42,
+              "y": 783
+            }
+          ],
+          "other": "",
+          "otherH": 65,
+          "disabled": false
+        }
+      ],
+      "button": {
+        "text": "把回答填入输入框",
+        "disabled": true,
+        "h": 44,
+        "w": 306,
+        "x": 42,
+        "y": 963
+      },
+      "status": "不会自动提交；只追加到现有草稿末尾。",
+      "docOverflow": false,
+      "cardRight": 363,
+      "cardLeft": 27,
+      "offscreen": [],
+      "notices": [
+        "不会自动提交；只追加到现有草稿末尾。"
+      ],
+      "active": {
+        "tag": "BODY",
+        "cls": "",
+        "type": "",
+        "selectionStart": null,
+        "valueLength": null
+      }
+    },
+    "afterReload": {
+      "kicker": "需要你的回答",
+      "heading": "智能体想先确认这几件事",
+      "lead": "选择后会把回答整理成一条普通追问，只填入下方输入框。你可以修改后再发送；不会自动发送，也不会改动已有草稿或图片。",
+      "fields": [
+        {
+          "index": 0,
+          "header": "测试范围",
+          "meta": "测试范围 问题 1 / 2 可多选",
+          "question": "这次验收你希望覆盖哪些范围？",
+          "allChecked": [],
+          "inputs": [
+            {
+              "type": "checkbox",
+              "name": "clarification-evt_4b7f8c3feeb4130c48196499665333c7-q0",
+              "value": 0,
+              "checked": false,
+              "label": "接口",
+              "desc": "检查 API 的输入、校验与结果。",
+              "h": 68,
+              "w": 306,
+              "x": 42,
+              "y": 843
+            },
+            {
+              "type": "checkbox",
+              "name": "clarification-evt_4b7f8c3feeb4130c48196499665333c7-q0",
+              "value": 1,
+              "checked": false,
+              "label": "界面",
+              "desc": "检查真实浏览器里的卡片和交互。",
+              "h": 68,
+              "w": 306,
+              "x": 42,
+              "y": 919
+            },
+            {
+              "type": "checkbox",
+              "name": "clarification-evt_4b7f8c3feeb4130c48196499665333c7-q0",
+              "value": 2,
+              "checked": false,
+              "label": "文档",
+              "desc": "检查交付说明、限制与证据。",
+              "h": 68,
+              "w": 306,
+              "x": 42,
+              "y": 995
+            }
+          ],
+          "other": "",
+          "otherH": 65,
+          "disabled": false
+        },
+        {
+          "index": 1,
+          "header": "交付形式",
+          "meta": "交付形式 问题 2 / 2",
+          "question": "你希望先看到哪种交付形式？",
+          "allChecked": [],
+          "inputs": [
+            {
+              "type": "radio",
+              "name": "clarification-evt_4b7f8c3feeb4130c48196499665333c7-q1",
+              "value": 0,
+              "checked": false,
+              "label": "摘要",
+              "desc": "先看简短结论。",
+              "h": 68,
+              "w": 306,
+              "x": 42,
+              "y": 1245
+            },
+            {
+              "type": "radio",
+              "name": "clarification-evt_4b7f8c3feeb4130c48196499665333c7-q1",
+              "value": 1,
+              "checked": false,
+              "label": "详细报告",
+              "desc": "查看完整证据与限制。",
+              "h": 68,
+              "w": 306,
+              "x": 42,
+              "y": 1321
+            }
+          ],
+          "other": "",
+          "otherH": 65,
+          "disabled": false
+        }
+      ],
+      "button": {
+        "text": "把回答填入输入框",
+        "disabled": true,
+        "h": 44,
+        "w": 306,
+        "x": 42,
+        "y": 1501
+      },
+      "status": "不会自动提交；只追加到现有草稿末尾。",
+      "docOverflow": false,
+      "cardRight": 363,
+      "cardLeft": 27,
+      "offscreen": [],
+      "notices": [
+        "不会自动提交；只追加到现有草稿末尾。"
+      ],
+      "active": {
+        "tag": "BODY",
+        "cls": "",
+        "type": "",
+        "selectionStart": null,
+        "valueLength": null
+      }
+    },
+    "anchorAfterReload": {
+      "cardTop": 616,
+      "topbarBottom": 54,
+      "scrollTop": 604,
+      "scrollBottom": 783,
+      "windowScrollY": 0,
+      "visibleTop": 604,
+      "headingTop": 658,
+      "headingVisible": true,
+      "scrollOffset": 855,
+      "jump": false
+    },
+    "answered": {
+      "kicker": "需要你的回答",
+      "heading": "智能体想先确认这几件事",
+      "lead": "选择后会把回答整理成一条普通追问，只填入下方输入框。你可以修改后再发送；不会自动发送，也不会改动已有草稿或图片。",
+      "fields": [
+        {
+          "index": 0,
+          "header": "测试范围",
+          "meta": "测试范围 问题 1 / 2 可多选",
+          "question": "这次验收你希望覆盖哪些范围？",
+          "allChecked": [
+            0,
+            2
+          ],
+          "inputs": [
+            {
+              "type": "checkbox",
+              "name": "clarification-evt_4b7f8c3feeb4130c48196499665333c7-q0",
+              "value": 0,
+              "checked": true,
+              "label": "接口",
+              "desc": "检查 API 的输入、校验与结果。",
+              "h": 68,
+              "w": 306,
+              "x": 42,
+              "y": -189
+            },
+            {
+              "type": "checkbox",
+              "name": "clarification-evt_4b7f8c3feeb4130c48196499665333c7-q0",
+              "value": 1,
+              "checked": false,
+              "label": "界面",
+              "desc": "检查真实浏览器里的卡片和交互。",
+              "h": 68,
+              "w": 306,
+              "x": 42,
+              "y": -113
+            },
+            {
+              "type": "checkbox",
+              "name": "clarification-evt_4b7f8c3feeb4130c48196499665333c7-q0",
+              "value": 2,
+              "checked": true,
+              "label": "文档",
+              "desc": "检查交付说明、限制与证据。",
+              "h": 68,
+              "w": 306,
+              "x": 42,
+              "y": -37
+            }
+          ],
+          "other": "先跑冒烟用例，再覆盖异常输入。",
+          "otherH": 65,
+          "disabled": false
+        },
+        {
+          "index": 1,
+          "header": "交付形式",
+          "meta": "交付形式 问题 2 / 2",
+          "question": "你希望先看到哪种交付形式？",
+          "allChecked": [
+            1
+          ],
+          "inputs": [
+            {
+              "type": "radio",
+              "name": "clarification-evt_4b7f8c3feeb4130c48196499665333c7-q1",
+              "value": 0,
+              "checked": false,
+              "label": "摘要",
+              "desc": "先看简短结论。",
+              "h": 68,
+              "w": 306,
+              "x": 42,
+              "y": 213
+            },
+            {
+              "type": "radio",
+              "name": "clarification-evt_4b7f8c3feeb4130c48196499665333c7-q1",
+              "value": 1,
+              "checked": true,
+              "label": "详细报告",
+              "desc": "查看完整证据与限制。",
+              "h": 68,
+              "w": 306,
+              "x": 42,
+              "y": 289
+            }
+          ],
+          "other": "请先给三行摘要，再附关键证据。",
+          "otherH": 65,
+          "disabled": false
+        }
+      ],
+      "button": {
+        "text": "把回答填入输入框",
+        "disabled": false,
+        "h": 44,
+        "w": 306,
+        "x": 42,
+        "y": 469
+      },
+      "status": "不会自动提交；只追加到现有草稿末尾。",
+      "docOverflow": false,
+      "cardRight": 363,
+      "cardLeft": 27,
+      "offscreen": [],
+      "notices": [
+        "不会自动提交；只追加到现有草稿末尾。"
+      ],
+      "active": {
+        "tag": "TEXTAREA",
+        "cls": "",
+        "type": "textarea",
+        "selectionStart": 15,
+        "valueLength": 15
+      }
+    },
+    "applied": {
+      "card": {
+        "kicker": "需要你的回答",
+        "heading": "智能体想先确认这几件事",
+        "lead": "选择后会把回答整理成一条普通追问，只填入下方输入框。你可以修改后再发送；不会自动发送，也不会改动已有草稿或图片。",
+        "fields": [
+          {
+            "index": 0,
+            "header": "测试范围",
+            "meta": "测试范围 问题 1 / 2 可多选",
+            "question": "这次验收你希望覆盖哪些范围？",
+            "allChecked": [
+              0,
+              2
+            ],
+            "inputs": [
+              {
+                "type": "checkbox",
+                "name": "clarification-evt_4b7f8c3feeb4130c48196499665333c7-q0",
+                "value": 0,
+                "checked": true,
+                "label": "接口",
+                "desc": "检查 API 的输入、校验与结果。",
+                "h": 68,
+                "w": 306,
+                "x": 42,
+                "y": -258
+              },
+              {
+                "type": "checkbox",
+                "name": "clarification-evt_4b7f8c3feeb4130c48196499665333c7-q0",
+                "value": 1,
+                "checked": false,
+                "label": "界面",
+                "desc": "检查真实浏览器里的卡片和交互。",
+                "h": 68,
+                "w": 306,
+                "x": 42,
+                "y": -182
+              },
+              {
+                "type": "checkbox",
+                "name": "clarification-evt_4b7f8c3feeb4130c48196499665333c7-q0",
+                "value": 2,
+                "checked": true,
+                "label": "文档",
+                "desc": "检查交付说明、限制与证据。",
+                "h": 68,
+                "w": 306,
+                "x": 42,
+                "y": -106
+              }
+            ],
+            "other": "先跑冒烟用例，再覆盖异常输入。",
+            "otherH": 65,
+            "disabled": false
+          },
+          {
+            "index": 1,
+            "header": "交付形式",
+            "meta": "交付形式 问题 2 / 2",
+            "question": "你希望先看到哪种交付形式？",
+            "allChecked": [
+              1
+            ],
+            "inputs": [
+              {
+                "type": "radio",
+                "name": "clarification-evt_4b7f8c3feeb4130c48196499665333c7-q1",
+                "value": 0,
+                "checked": false,
+                "label": "摘要",
+                "desc": "先看简短结论。",
+                "h": 68,
+                "w": 306,
+                "x": 42,
+                "y": 144
+              },
+              {
+                "type": "radio",
+                "name": "clarification-evt_4b7f8c3feeb4130c48196499665333c7-q1",
+                "value": 1,
+                "checked": true,
+                "label": "详细报告",
+                "desc": "查看完整证据与限制。",
+                "h": 68,
+                "w": 306,
+                "x": 42,
+                "y": 220
+              }
+            ],
+            "other": "请先给三行摘要，再附关键证据。",
+            "otherH": 65,
+            "disabled": false
+          }
+        ],
+        "button": {
+          "text": "已填入下方草稿",
+          "disabled": true,
+          "h": 44,
+          "w": 306,
+          "x": 42,
+          "y": 399
+        },
+        "status": "回答已填入下方草稿，尚未发送。你可以继续编辑，或调整上面的选择后再次填入。",
+        "docOverflow": false,
+        "cardRight": 363,
+        "cardLeft": 27,
+        "offscreen": [],
+        "notices": [
+          "回答已填入下方草稿，尚未发送。你可以继续编辑，或调整上面的选择后再次填入。",
+          "已把结构化回答填入草稿，尚未发送；可以继续修改后再发送。"
+        ],
+        "active": {
+          "tag": "TEXTAREA",
+          "cls": "composer-input",
+          "type": "textarea",
+          "selectionStart": 153,
+          "valueLength": 153
+        }
+      },
+      "composerValue": "我的原有草稿：保留这段。\n（草稿中的第二行）\n\n关于刚才的问题，我的回答如下：\n\n1. [测试范围] 这次验收你希望覆盖哪些范围？\n我的选择：接口、文档\n我的补充：先跑冒烟用例，再覆盖异常输入。\n\n2. [交付形式] 你希望先看到哪种交付形式？\n我的选择：详细报告\n我的补充：请先给三行摘要，再附关键证据。"
+    },
+    "afterSecondTurn": {
+      "card": false,
+      "hasAck": true,
+      "hasDivider": true,
+      "overflow": false,
+      "docTextLength": 2381
+    },
+    "afterSecondLayout": {
+      "winY": 538,
+      "innerHeight": 844,
+      "topbarBottom": 54,
+      "docHeight": 3220,
+      "chatRect": {
+        "top": 66,
+        "bottom": 245,
+        "height": 179,
+        "scrollTop": 1488,
+        "scrollHeight": 1667,
+        "clientHeight": 179
+      },
+      "lastAgentRect": {
+        "top": 15,
+        "bottom": 179
+      },
+      "ackRect": {
+        "top": 123,
+        "bottom": 164
+      },
+      "active": "BODY"
+    },
+    "afterSecondReload": {
+      "card": false,
+      "hasAck": true,
+      "value": ""
+    }
+  },
+  "fixture": {
+    "stamp": "my4j7ihr82492",
+    "model": "opencode-go:deepseek-v4.1-flash",
+    "agentId": "agent_60ec071ef0ce3c57469b471d",
+    "sessionId": "sess_1151dbaafb59afb30c2ee8a9",
+    "ack": "CLARIFICATION-RECEIVED-my4j7ihr82492",
+    "firstPrompt": "这是一项真实的结构化澄清验收。本回合只调用一次 AskUserQuestion 工具，不要调用其他工具，也不要在工具调用前、同时或之后输出普通答复给用户。\n请直接使用下面这份完整参数（questions 数组和各字段文字、顺序原样保留，不要增删或改写）：\n{\"questions\":[{\"question\":\"这次验收你希望覆盖哪些范围？\",\"header\":\"测试范围\",\"multiSelect\":true,\"options\":[{\"label\":\"接口\",\"description\":\"检查 API 的输入、校验与结果。\"},{\"label\":\"界面\",\"description\":\"检查真实浏览器里的卡片和交互。\"},{\"label\":\"文档\",\"description\":\"检查交付说明、限制与证据。\"}]},{\"question\":\"你希望先看到哪种交付形式？\",\"header\":\"交付形式\",\"multiSelect\":false,\"options\":[{\"label\":\"摘要\",\"description\":\"先看简短结论。\"},{\"label\":\"详细报告\",\"description\":\"查看完整证据与限制。\"}]}]}\n工具成功返回后本轮会停下等待用户。不要继续调用工具或生成最终答复。\n用户在下一条消息给出回答之后，请不要再调用任何工具，只回复下面的标记：CLARIFICATION-RECEIVED-my4j7ihr82492\n在这之前不要输出这个标记，也不要替用户选择答案。",
+    "expectedBlock": "关于刚才的问题，我的回答如下：\n\n1. [测试范围] 这次验收你希望覆盖哪些范围？\n我的选择：接口、文档\n我的补充：先跑冒烟用例，再覆盖异常输入。\n\n2. [交付形式] 你希望先看到哪种交付形式？\n我的选择：详细报告\n我的补充：请先给三行摘要，再附关键证据。"
+  },
+  "turns": {
+    "before": {
+      "events": 0,
+      "ledgerRows": 0,
+      "credits": 0
+    },
+    "ask": {
+      "idle": true,
+      "elapsedMs": 4596,
+      "stopReason": "requires_action",
+      "sessionStop": "requires_action",
+      "toolNames": [
+        "AskUserQuestion"
+      ],
+      "askCount": 1,
+      "askInput": {
+        "questions": [
+          {
+            "question": "这次验收你希望覆盖哪些范围？",
+            "header": "测试范围",
+            "multiSelect": true,
+            "options": [
+              {
+                "label": "接口",
+                "description": "检查 API 的输入、校验与结果。"
+              },
+              {
+                "label": "界面",
+                "description": "检查真实浏览器里的卡片和交互。"
+              },
+              {
+                "label": "文档",
+                "description": "检查交付说明、限制与证据。"
+              }
+            ]
+          },
+          {
+            "question": "你希望先看到哪种交付形式？",
+            "header": "交付形式",
+            "multiSelect": false,
+            "options": [
+              {
+                "label": "摘要",
+                "description": "先看简短结论。"
+              },
+              {
+                "label": "详细报告",
+                "description": "查看完整证据与限制。"
+              }
+            ]
+          }
+        ]
+      },
+      "askResult": {
+        "is_error": false,
+        "text": "已向用户显示结构化问题卡片，本轮结束并等待回答。用户尚未回答；不要假设任何选项已被选择。"
+      },
+      "allResultCount": 1,
+      "allToolResultErrorCount": 0,
+      "modelRequestSpans": 1,
+      "modelErrors": 0,
+      "sessionErrors": 0,
+      "agentMessages": [],
+      "userMessages": [
+        "这是一项真实的结构化澄清验收。本回合只调用一次 AskUserQuestion 工具，不要调用其他工具，也不要在工具调用前、同时或之后输出普通答复给用户。\n请直接使用下面这份完整参数（questions 数组和各字段文字、顺序原样保留，不要增删或改写）：\n{\"questions\":[{\"question\":\"这次验收你希望覆盖哪些范围？\",\"header\":\"测试范围\",\"multiSelect\":true,\"options\":[{\"label\":\"接口\",\"description\":\"检查 API 的输入、校验与结果。\"},{\"label\":\"界面\",\"description\":\"检查真实浏览器里的卡片和交互。\"},{\"label\":\"文档\",\"description\":\"检查交付说明、限制与证据。\"}]},{\"question\":\"你希望先看到哪种交付形式？\",\"header\":\"交付形式\",\"multiSelect\":false,\"options\":[{\"label\":\"摘要\",\"description\":\"先看简短结论。\"},{\"label\":\"详细报告\",\"description\":\"查看完整证据与限制。\"}]}]}\n工具成功返回后本轮会停下等待用户。不要继续调用工具或生成最终答复。\n用户在下一条消息给出回答之后，请不要再调用任何工具，只回复下面的标记：CLARIFICATION-RECEIVED-my4j7ihr82492\n在这之前不要输出这个标记，也不要替用户选择答案。"
+      ],
+      "creditsDelta": 0.05,
+      "credits": 0.05,
+      "ledgerRows": 1,
+      "deltaCount": 8,
+      "types": {
+        "user.message": 1,
+        "session.status_running": 1,
+        "span.model_request_start": 1,
+        "span.model_request_end": 1,
+        "agent.tool_use": 1,
+        "agent.tool_result": 1,
+        "session.usage": 1,
+        "session.status_idle": 1
+      },
+      "ledgerBrief": [
+        {
+          "id": "usg_4d3f4d0b5744d364b4c5a9a5",
+          "credits": 0.05,
+          "input_tokens": 3505,
+          "output_tokens": 195,
+          "model_key": "opencode-go:deepseek-v4.1-flash"
+        }
+      ]
+    },
+    "second": {
+      "idle": true,
+      "elapsedMs": 3051,
+      "stopReason": "end_turn",
+      "userMessage": "我的原有草稿：保留这段。\n（草稿中的第二行）\n\n关于刚才的问题，我的回答如下：\n\n1. [测试范围] 这次验收你希望覆盖哪些范围？\n我的选择：接口、文档\n我的补充：先跑冒烟用例，再覆盖异常输入。\n\n2. [交付形式] 你希望先看到哪种交付形式？\n我的选择：详细报告\n我的补充：请先给三行摘要，再附关键证据。（已修改，可以发送）",
+      "userCount": 1,
+      "finalAnswer": "CLARIFICATION-RECEIVED-my4j7ihr82492",
+      "toolNames": [],
+      "modelRequestSpans": 1,
+      "modelErrors": 0,
+      "sessionErrors": 0,
+      "creditsDelta": 0.05,
+      "credits": 0.1,
+      "ledgerRows": 2,
+      "deltaCount": 7,
+      "types": {
+        "user.message": 1,
+        "session.status_running": 1,
+        "span.model_request_start": 1,
+        "agent.message": 1,
+        "span.model_request_end": 1,
+        "session.usage": 1,
+        "session.status_idle": 1
+      },
+      "ledgerBrief": [
+        {
+          "id": "usg_2cd60d922c6101659593f2d3",
+          "credits": 0.05,
+          "input_tokens": 3835,
+          "output_tokens": 17,
+          "model_key": "opencode-go:deepseek-v4.1-flash"
+        },
+        {
+          "id": "usg_4d3f4d0b5744d364b4c5a9a5",
+          "credits": 0.05,
+          "input_tokens": 3505,
+          "output_tokens": 195,
+          "model_key": "opencode-go:deepseek-v4.1-flash"
+        }
+      ]
+    }
+  },
+  "apiCalls": [
+    "POST /api/v1/cloud/sessions/sess_1151dbaafb59afb30c2ee8a9/events"
+  ],
+  "errors": {
+    "console": [],
+    "runtime": [],
+    "log": [],
+    "http": []
+  },
+  "fatal": null,
+  "cleanup": {
+    "session": 200,
+    "agentArchive": 200,
+    "sessionAfter": 404,
+    "agentArchived": true
+  },
+  "requestsAfterApply": {
+    "postCount": 1,
+    "postPaths": [
+      "/api/v1/cloud/sessions/sess_1151dbaafb59afb30c2ee8a9/events"
+    ]
+  },
+  "passed": 44,
+  "total": 44,
+  "failed": 0,
+  "elapsed": 25256
+}

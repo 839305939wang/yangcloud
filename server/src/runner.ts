@@ -24,6 +24,7 @@ import { addSessionWebTools } from './session-web-tools.ts';
 import { applySessionDisabledTools } from './session-tool-controls.ts';
 import { MEMORY_WRITE_TOOL_DEFINITION } from './agent-memory.ts';
 import { SKILL_WRITE_TOOL_DEFINITION } from './agent-skill.ts';
+import { ASK_USER_QUESTION_TOOL_DEFINITION } from './agent-question.ts';
 import { queuedFollowupRow, queuedFollowupSessionIds, normalizeFollowupText } from './session-followups.ts';
 import { latestContextCheckpoint, latestContextReset, isContextCheckpointRunning } from './context-checkpoint.ts';
 import { beginArchitectureCall, cancelArchitectureTurn, type ArchitectureHandle } from './telemetry/architecture.ts';
@@ -250,6 +251,9 @@ export function dispatchQueuedFollowup(sessionId: string): boolean {
   if (!q) return false;
   const s = get<any>('SELECT * FROM sessions WHERE id = ?', sessionId);
   if (!s || s.deleted_at || s.archived_at || s.status !== 'idle') return false;
+  // A structured question awaits the user's answer. A message queued for the following turn
+  // must not silently answer it or turn an interaction into an automatic continuation.
+  if (parseJson<any>(s.stop_reason, null)?.type === 'requires_action') return false;
   if (activeTurn(sessionId) || hasActiveTerminal(sessionId)) return false;
   if (isContextCheckpointRunning(sessionId)) return false;
   const parsed = normalizeFollowupText(q.text);
@@ -370,6 +374,7 @@ async function runTurn(turn: any): Promise<void> {
   if (!noTools && boundSkills.length) defs.push(SKILL_TOOL_DEFINITION);
   // User-driven reusable-skill authoring is available in ordinary tool-capable postures only.
   if (!noTools) defs.push(SKILL_WRITE_TOOL_DEFINITION);
+  if (!noTools) defs.push(ASK_USER_QUESTION_TOOL_DEFINITION);
   const memory = memorySnapshot(session);
   const memoryTools = !noTools && memory.storeIds.length > 0;
   if (memoryTools) defs.push(MEMORY_WRITE_TOOL_DEFINITION);
@@ -540,7 +545,7 @@ async function runTurn(turn: any): Promise<void> {
       if (capabilityToken) revokeModelCapability(capabilityToken);
       const sFinal = get<any>('SELECT model_credits, sandbox_runtime_credits, tool_credits FROM sessions WHERE id = ?', session.id);
       if (sFinal && Number(sFinal.model_credits || 0) > 0) emitUsage(session.id, turn.id);
-      if (abortCancelled() && (stop === 'end_turn' || stop === 'max_tokens' || stop === 'max_turns')) stop = 'cancelled';
+      if (abortCancelled() && (stop === 'end_turn' || stop === 'max_tokens' || stop === 'max_turns' || stop === 'requires_action')) stop = 'cancelled';
       const failed = stop === 'error' || stop === 'retries_exhausted';
       run('UPDATE turns SET status = ?, error = ?, ended_at = ? WHERE id = ?', stop === 'cancelled' ? 'cancelled' : failed ? 'failed' : 'completed', failure || null, now(), turn.id);
       const activeSecs = Math.max(0, Math.round((Date.now() - startedAt) / 1000));

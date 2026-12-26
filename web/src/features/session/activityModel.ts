@@ -39,11 +39,13 @@ export function activityCategory(name: string): ActivityCategory {
   return 'other';
 }
 
-export function groupSessionActivity(events: ApiEvent[], toolResults: Record<string, ApiEvent>): TimelineEntry[] {
+export function groupSessionActivity(events: ApiEvent[], toolResults: Record<string, ApiEvent>, hiddenToolUseIds?: Set<string>): TimelineEntry[] {
   const entries: TimelineEntry[] = [];
   let current: ActivityGroup | null = null;
   for (const event of events) {
     if (event.type === 'agent.tool_use') {
+      // A pending structured question is rendered as its own interactive card, not routine activity.
+      if (hiddenToolUseIds?.has(event.id)) continue;
       if (!current) {
         current = { kind: 'activity', id: 'activity-' + event.id, calls: [] };
         entries.push(current);

@@ -4,7 +4,7 @@ import { now, rid } from '../../util.ts';
 import { appendEvent, getEvent, subscribeEvents, subscribeFrames, latestEventSeq, eventsForCursor, publicEventFromRow } from '../../events.ts';
 import { sessionPublic } from '../../serialize.ts';
 import { activeTurn, requestCancel, dispatchQueuedFollowup } from '../../runner.ts';
-import { contextCheckpointView, createContextCheckpoint, clearContextCheckpoint } from '../../context-checkpoint.ts';
+import { contextCheckpointView, createContextCheckpoint, clearContextCheckpoint, resetContextCheckpoint, clearContextReset } from '../../context-checkpoint.ts';
 import { currentWorkspaceId } from '../../tenant.ts';
 import { stopSandbox, reclaimIdleSandboxNow, removeSandbox, withSandboxLifecycleLock } from '../../sandbox.ts';
 import { emitWebhookEvent } from '../../webhooks.ts';
@@ -66,6 +66,16 @@ router.post('/sessions/:id/context-checkpoint', async (req, res) => {
 router.delete('/sessions/:id/context-checkpoint', (req, res) => {
   const s = findSession(req.params.id);
   res.json(clearContextCheckpoint(s.id));
+});
+// v4.88: free context reset. Skip older messages in future model input without deleting or rewriting
+// canonical history. Generating a new checkpoint later clears this boundary and summarizes after it.
+router.post('/sessions/:id/context-reset', (req, res) => {
+  const s = sessionForWrite(req.params.id);
+  res.json(resetContextCheckpoint(s));
+});
+router.delete('/sessions/:id/context-reset', (req, res) => {
+  const s = findSession(req.params.id);
+  res.json(clearContextReset(s.id));
 });
 // v4.69: explicit next-turn queue. Sending while busy never deposits a canonical message;
 // only the runner promotes the saved text after the current turn has durably settled.

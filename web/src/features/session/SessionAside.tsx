@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Box, Brain, Clock, Coins, Cpu, Database, FileText, Folder, Gauge, MessageSquareText, PencilLine, RefreshCw, Wrench } from 'lucide-react';
+import { ArrowUpRight, Box, Brain, Clock, Coins, Cpu, Database, FileText, Folder, Gauge, MessageSquareText, PencilLine, RefreshCw, RotateCcw, Wrench } from 'lucide-react';
 import type { ContextCheckpointView, Session } from '../../types';
 import { useApp } from '../../store';
 import { credits, duration, formatDateTime, tokens } from '../../util';
@@ -13,9 +13,9 @@ import type { RecordedSessionFiles } from './turnFiles';
 import { effortSourceText, effortValueText } from './reasoningEffortChoice';
 import ContextUsageMeter from './ContextUsageMeter';
 
-type Props = { session: Session; onReclaim: () => void; reclaiming: boolean; terminalOpen?: boolean; plan: TodoPlan | null; budgetBlockedReason: string; onOpenBudget: () => void; stepBlockedReason: string; onOpenStepLimit: () => void; stepLimitNotice: string; effortBlockedReason: string; onOpenEffort: () => void; effortNotice: string; recordedFiles: RecordedSessionFiles; checkpoint: ContextCheckpointView | null; checkpointLoading: boolean; checkpointError: string; checkpointNotice: string; checkpointBlockedReason: string; onOpenCheckpoint: () => void; toolsBlockedReason: string; onOpenTools: () => void; toolsNotice: string; instructions: string; instructionBlockedReason: string; instructionNotice: string; onOpenInstructions: () => void; memoryBlockedReason: string; onOpenMemory: () => void; memoryNotice: string };
+type Props = { session: Session; onReclaim: () => void; reclaiming: boolean; terminalOpen?: boolean; plan: TodoPlan | null; budgetBlockedReason: string; onOpenBudget: () => void; stepBlockedReason: string; onOpenStepLimit: () => void; stepLimitNotice: string; effortBlockedReason: string; onOpenEffort: () => void; effortNotice: string; recordedFiles: RecordedSessionFiles; checkpoint: ContextCheckpointView | null; checkpointLoading: boolean; checkpointError: string; checkpointNotice: string; checkpointBlockedReason: string; onOpenCheckpoint: () => void; checkpointRestoring: boolean; onOpenCheckpointReset: () => void; onRestoreCheckpointReset: () => void; toolsBlockedReason: string; onOpenTools: () => void; toolsNotice: string; instructions: string; instructionBlockedReason: string; instructionNotice: string; onOpenInstructions: () => void; memoryBlockedReason: string; onOpenMemory: () => void; memoryNotice: string };
 
-export default function SessionAside({ session, onReclaim, reclaiming, terminalOpen = false, plan, budgetBlockedReason, onOpenBudget, stepBlockedReason, onOpenStepLimit, stepLimitNotice, effortBlockedReason, onOpenEffort, effortNotice, recordedFiles, checkpoint, checkpointLoading, checkpointError, checkpointNotice, checkpointBlockedReason, onOpenCheckpoint, toolsBlockedReason, onOpenTools, toolsNotice, instructions, instructionBlockedReason, instructionNotice, onOpenInstructions, memoryBlockedReason, onOpenMemory, memoryNotice }: Props) {
+export default function SessionAside({ session, onReclaim, reclaiming, terminalOpen = false, plan, budgetBlockedReason, onOpenBudget, stepBlockedReason, onOpenStepLimit, stepLimitNotice, effortBlockedReason, onOpenEffort, effortNotice, recordedFiles, checkpoint, checkpointLoading, checkpointError, checkpointNotice, checkpointBlockedReason, onOpenCheckpoint, checkpointRestoring, onOpenCheckpointReset, onRestoreCheckpointReset, toolsBlockedReason, onOpenTools, toolsNotice, instructions, instructionBlockedReason, instructionNotice, onOpenInstructions, memoryBlockedReason, onOpenMemory, memoryNotice }: Props) {
   const { boot } = useApp();
   const status = session.status;
   const archived = !!session.archived_at;
@@ -115,11 +115,26 @@ export default function SessionAside({ session, onReclaim, reclaiming, terminalO
               <div className="checkpoint-counts"><div><span>检查点已覆盖</span><b>{checkpoint.checkpoint.covered_messages} 条</b></div><div><span>之后的未覆盖记录</span><b>{checkpoint.messages_since_checkpoint} 条</b></div></div>
               <details className="checkpoint-summary-preview"><summary><FileText size={14} aria-hidden="true" /> 查看摘要</summary><div className="checkpoint-summary-text" tabIndex={0} role="region" aria-label="上下文检查点摘要">{checkpoint.checkpoint.summary}</div><p>整理于 {formatDateTime(checkpoint.checkpoint.created_at)} · {checkpoint.checkpoint.model_name} · {credits(checkpoint.checkpoint.credits)} credits</p></details>
               <p className="aside-note">摘要由模型生成，可能遗漏或误解细节。较早的原文仍完整保留；后续模型调用改为携带这份摘要与检查点之后的新消息。</p>
-              <Button type="button" variant="outline" size="sm" className="checkpoint-open-button" onClick={onOpenCheckpoint}>{checkpoint.messages_since_checkpoint > 0 ? '查看或更新检查点' : '管理检查点'}</Button>
+              <div className="checkpoint-actions">
+                <Button type="button" variant="outline" size="sm" className="checkpoint-open-button" onClick={onOpenCheckpoint}>{checkpoint.messages_since_checkpoint > 0 ? '查看或更新检查点' : '管理检查点'}</Button>
+                <Button type="button" variant="ghost" size="sm" className="checkpoint-reset-button" disabled={!!checkpointBlockedReason} aria-describedby={checkpointBlockedReason ? 'checkpoint-blocked-hint' : undefined} onClick={onOpenCheckpointReset}><RotateCcw size={13} aria-hidden="true" />重新开始上下文</Button>
+              </div>
+            </> : checkpoint?.context_reset ? <>
+              <div className="checkpoint-reset-active"><RotateCcw size={13} aria-hidden="true" /><span>较早上下文已跳过</span></div>
+              <div className="checkpoint-counts"><div><span>已跳过的较早记录</span><b>{checkpoint.context_reset.covered_messages} 条</b></div><div><span>之后的新消息</span><b>{checkpoint.messages_since_checkpoint} 条</b></div></div>
+              <p className="aside-note">后续模型请求从重开后的新消息开始，不再携带较早的对话或图片。原文仍保留在会话中，可照常查看、搜索或复制；这次跳过不调用模型，也不收费。</p>
+              <div className="checkpoint-actions">
+                {checkpoint.messages_since_checkpoint > 0 ? <Button type="button" variant="outline" size="sm" className="checkpoint-open-button" disabled={!!checkpointBlockedReason} aria-describedby={checkpointBlockedReason ? 'checkpoint-blocked-hint' : undefined} onClick={onOpenCheckpoint}><FileText size={13} aria-hidden="true" />整理新消息</Button> : null}
+                <Button type="button" variant="outline" size="sm" className="checkpoint-restore-button" loading={checkpointRestoring} disabled={!!checkpointBlockedReason || checkpointRestoring} aria-describedby={checkpointBlockedReason ? 'checkpoint-blocked-hint' : undefined} onClick={onRestoreCheckpointReset}><RotateCcw size={13} aria-hidden="true" />恢复完整上下文</Button>
+              </div>
             </> : !checkpointLoading ? <>
               {checkpoint && checkpoint.total_messages > 0 ? <div className="checkpoint-pending-count"><span>待整理的对话记录</span><b>{checkpoint.total_messages} 条</b></div> : null}
-              <p className="aside-note">长对话会让每轮模型输入越来越大。你可以手动把较早的会话整理成摘要，让后续调用继续参考；原文始终保持不变。</p>
-              <Button type="button" variant="outline" size="sm" className="checkpoint-open-button" disabled={!!checkpointBlockedReason} aria-describedby={checkpointBlockedReason ? 'checkpoint-blocked-hint' : undefined} onClick={onOpenCheckpoint}><FileText size={13} aria-hidden="true" /> 生成检查点</Button>
+              <p className="aside-note">长对话会让每轮模型输入越来越大。你可以手动把较早的会话整理成摘要，让后续调用继续参考；或者免费重新开始，让后续请求只携带新消息。原文始终保持不变。</p>
+              <div className="checkpoint-actions">
+                <Button type="button" variant="outline" size="sm" className="checkpoint-open-button" disabled={!!checkpointBlockedReason} aria-describedby={checkpointBlockedReason ? 'checkpoint-blocked-hint' : undefined} onClick={onOpenCheckpoint}><FileText size={13} aria-hidden="true" /> 生成检查点</Button>
+                <Button type="button" variant="ghost" size="sm" className="checkpoint-reset-button" disabled={!!checkpointBlockedReason || !checkpoint || checkpoint.total_messages === 0} aria-describedby={checkpointBlockedReason ? 'checkpoint-blocked-hint' : (!checkpoint || checkpoint.total_messages === 0) ? 'checkpoint-reset-empty-hint' : undefined} onClick={onOpenCheckpointReset}><RotateCcw size={13} aria-hidden="true" />重新开始上下文</Button>
+              </div>
+              {!checkpointBlockedReason && (!checkpoint || checkpoint.total_messages === 0) ? <p id="checkpoint-reset-empty-hint" className="checkpoint-hint">还没有可以跳过的对话。先进行至少一轮对话吧。</p> : null}
             </> : null}
             {checkpointBlockedReason ? <p id="checkpoint-blocked-hint" className="checkpoint-hint">{checkpointBlockedReason}</p> : null}
             {checkpointNotice ? <p className="checkpoint-notice" role="status">{checkpointNotice}</p> : null}

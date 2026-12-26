@@ -821,6 +821,16 @@ try {
     }
   });
 
+  await check('context reset prompt tells the model to start from newer input without inventing earlier recollection', async () => {
+    const s = makeSession('runtime context reset');
+    const gw = new FakeGateway(() => ({ credits: 0.01, content: 'RUNTIME_RESET_488', delta: 'RUNTIME_RESET_488' })); await gw.start();
+    const outcome = await runSandboxRuntime({ sessionId: s.id, workspaceId: 'ws_local', turnId: 'turn_runtime_reset_488', boundSkills: [], basePrompt: BASE, modelKey: MODEL_KEY, memories: [], history: [{ role: 'user', content: 'RESET_NEW_ONLY_488' }], tools, maxSteps: 3, timeoutMs: 40000, responseMode: 'execute', contextCheckpoint: null, contextReset: true, gateway: { url: gw.url, token: gw.token }, startedAt: new Date().toISOString(), signal: new AbortController().signal, onEvent: () => {} });
+    eq(outcome.stop_reason, 'end_turn', 'reset context turn completes'); eq(gw.requests.length, 1, 'reset context one model request');
+    const request = gw.requests[0]; const prompt = sysOf(request); expect(prompt.includes('用户重新开始了上下文') && prompt.includes('不要猜测、补写或声称记得未提供给你的早期内容'), 'reset notice tells the model not to invent earlier memories');
+    eq(request.messages.length, 2, 'only system plus the post-reset user message are sent'); eq(request.messages[1].content, 'RESET_NEW_ONLY_488', 'newer user message retained as current input'); expect(!JSON.stringify(request).includes('较早对话的检查点') && !JSON.stringify(request).includes('RESET_OLD_SUMMARY_488'), 'no checkpoint summary is injected alongside reset');
+    expect(Array.isArray(request.tools) && request.tools.length === tools.length, 'reset is a context boundary and not a tool or mode restriction');
+  });
+
   await check('runtime admission gate is FIFO, bounded, non-barging, close-safe and parses invalid limits conservatively', async () => {
     const gate = new ConcurrencyGate(2);
     eq(JSON.stringify(gate.snapshot()), JSON.stringify({ limit: 2, active: 0, waiting: 0, available: 2, closed: false }), 'initial snapshot');

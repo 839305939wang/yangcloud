@@ -1,0 +1,1565 @@
+{
+  "schema": "yangcloud-live-acceptance/v488",
+  "version": "v4.88.0",
+  "feature": "free-context-reset",
+  "mode": "mobile",
+  "viewport": [
+    390,
+    844
+  ],
+  "status": "passed",
+  "checks": [
+    {
+      "name": "hardened production health serves v4.88.0",
+      "ok": true,
+      "detail": {
+        "name": "yangcloud",
+        "version": "4.88.0",
+        "status": "ok",
+        "remote_access": {
+          "registration": "closed",
+          "registration_enabled": false,
+          "secure_cookies": true,
+          "hsts": true,
+          "valid": true
+        }
+      }
+    },
+    {
+      "name": "own isolated direct Flash main and guard sessions start idle with empty context state",
+      "ok": true,
+      "detail": {
+        "main": {
+          "checkpoint": null,
+          "context_reset": null,
+          "total_messages": 0,
+          "messages_since_checkpoint": 0,
+          "context_usage": null
+        },
+        "guard": {
+          "checkpoint": null,
+          "context_reset": null,
+          "total_messages": 0,
+          "messages_since_checkpoint": 0,
+          "context_usage": null
+        }
+      }
+    },
+    {
+      "name": "empty conversation: reset button exists but is disabled with an honest empty-state hint; no reset active and no fabricated summary",
+      "ok": true,
+      "detail": {
+        "resetButton": {
+          "text": "重新开始上下文",
+          "disabled": true,
+          "h": 44,
+          "describedby": "checkpoint-reset-empty-hint"
+        },
+        "hints": [
+          "还没有可以跳过的对话。先进行至少一轮对话吧。"
+        ]
+      }
+    },
+    {
+      "name": "browser composer accepts exact prepared prompt (100 chars)",
+      "ok": true,
+      "detail": {
+        "length": 100
+      }
+    },
+    {
+      "name": "first real direct Flash turn ends with one successful model span and exact marker answer, and stores two canonical messages",
+      "ok": true,
+      "detail": {
+        "stop": "end_turn",
+        "answer": "V488-READY-my49urbk62d3f7",
+        "counts": {
+          "total": 2,
+          "since": 2
+        },
+        "ledger": [
+          {
+            "id": "usg_08e441af2bfaa2d9f2ee590f",
+            "category": "agent",
+            "model_key": "opencode-go:deepseek-v4.1-flash",
+            "input_tokens": 325,
+            "output_tokens": 66,
+            "cached_input_tokens": 0,
+            "reasoning_tokens": 51,
+            "credits": 0,
+            "created_at": "2026-12-26T10:23:52.522Z",
+            "turn_id": "turn_355ced491b0d9fd5d821bff8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the first recorded request produces the read-only context usage reference for this session model",
+      "ok": true,
+      "detail": {
+        "context_usage": {
+          "input_tokens": 325,
+          "output_tokens": 66,
+          "used_tokens": 391,
+          "context_window": 1000000,
+          "used_percent": 0.04,
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "recorded_at": "2026-12-26T10:23:52.522Z"
+        }
+      }
+    },
+    {
+      "name": "after the first turn the card offers both generating a paid checkpoint and a free reset; pending count is 2",
+      "ok": true,
+      "detail": {
+        "counts": [],
+        "reset": {
+          "text": "重新开始上下文",
+          "disabled": false,
+          "h": 44,
+          "describedby": ""
+        },
+        "open": {
+          "text": "生成检查点",
+          "disabled": false,
+          "h": 44,
+          "describedby": ""
+        }
+      }
+    },
+    {
+      "name": "the visible conversation includes the first user token and the real answer before any reset",
+      "ok": true,
+      "detail": {
+        "userChars": 101,
+        "bubbles": 1
+      }
+    },
+    {
+      "name": "a paid manual summary checkpoint exists for the first two messages, establishing the state that reset must remove",
+      "ok": true,
+      "detail": {
+        "checkpoint": {
+          "checkpoint": {
+            "id": "ctx_997c7fd978b1d2b6d4bf90ad",
+            "covered_messages": 2,
+            "summary_chars": 404,
+            "credits": 0.03,
+            "input_tokens": 334,
+            "output_tokens": 475
+          },
+          "context_reset": null,
+          "total_messages": 2,
+          "messages_since_checkpoint": 0,
+          "context_usage": {
+            "input_tokens": 325,
+            "output_tokens": 66,
+            "used_tokens": 391,
+            "context_window": 1000000,
+            "used_percent": 0.04,
+            "model_key": "opencode-go:deepseek-v4.1-flash",
+            "recorded_at": "2026-12-26T10:23:52.522Z"
+          }
+        }
+      }
+    },
+    {
+      "name": "after reload the card shows the saved checkpoint, its coverage and both reset/reset-summary actions remain reachable",
+      "ok": true,
+      "detail": {
+        "counts": [
+          "检查点已覆盖 2 条",
+          "之后的未覆盖记录 0 条"
+        ],
+        "open": {
+          "text": "管理检查点",
+          "disabled": false,
+          "h": 44,
+          "describedby": ""
+        },
+        "reset": {
+          "text": "重新开始上下文",
+          "disabled": false,
+          "h": 44,
+          "describedby": ""
+        }
+      }
+    },
+    {
+      "name": "reset confirmation asks explicitly, counts 2 records to skip and says the future context starts with the next message",
+      "ok": true,
+      "detail": {
+        "title": "重新开始上下文？",
+        "sub": "让之后的模型请求从新的消息开始，不删除任何会话记录。",
+        "stats": [
+          "将跳过的现有记录 2 条",
+          "之后的模型上下文 从下一条消息开始"
+        ]
+      }
+    },
+    {
+      "name": "reset confirmation discloses free/no model call, original history kept, prior paid summary is removed without refund",
+      "ok": true,
+      "detail": "将跳过的现有记录 2 条 之后的模型上下文 从下一条消息开始 原文完全保留。较早的消息、工具结果和图片仍可在会话中查看、搜索、复制或导出；它们只是不会再被放进之后的模型请求。这一步不调用模型，也不产生费用。 从下一轮起，模型不会收到这些较早的对话或图片；模型不应假定自己还记得它们。工作区文件、长期记忆、智能体设定、工具、模型、预算、步骤上限和本会话补充要求保持不变。 已有检查点会被移除。它此前生成时记录的费用不会退还；摘要不会自动恢复。之后可以按需整理重新开始后的新消息，或手动恢复完整上下文。"
+    },
+    {
+      "name": "confirmation dialog fits the viewport and has enabled Cancel and Confirm buttons",
+      "ok": true,
+      "detail": {
+        "rect": {
+          "x": 12,
+          "y": 171,
+          "w": 366,
+          "h": 503
+        },
+        "buttons": [
+          {
+            "text": "取消",
+            "disabled": false,
+            "h": 44,
+            "cls": "btn btn-secondary btn-md"
+          },
+          {
+            "text": "确认重新开始",
+            "disabled": false,
+            "h": 44,
+            "cls": "btn btn-primary btn-md checkpoint-reset-confirm"
+          }
+        ]
+      }
+    },
+    {
+      "name": "cancelling the reset dialog leaves the saved checkpoint and totals untouched",
+      "ok": true,
+      "detail": {
+        "checkpoint": {
+          "id": "ctx_997c7fd978b1d2b6d4bf90ad",
+          "covered_messages": 2,
+          "summary_chars": 404,
+          "credits": 0.03,
+          "input_tokens": 334,
+          "output_tokens": 475
+        },
+        "context_reset": null,
+        "total_messages": 2,
+        "messages_since_checkpoint": 0,
+        "context_usage": {
+          "input_tokens": 325,
+          "output_tokens": 66,
+          "used_tokens": 391,
+          "context_window": 1000000,
+          "used_percent": 0.04,
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "recorded_at": "2026-12-26T10:23:52.522Z"
+        }
+      }
+    },
+    {
+      "name": "confirming reset applies the free boundary: checkpoint removed, 2 covered records skipped, no remaining active checkpoint",
+      "ok": true,
+      "detail": {
+        "checkpoint": null,
+        "context_reset": {
+          "through_message_id": 1382,
+          "covered_messages": 2
+        },
+        "total_messages": 2,
+        "messages_since_checkpoint": 0,
+        "context_usage": {
+          "input_tokens": 325,
+          "output_tokens": 66,
+          "used_tokens": 391,
+          "context_window": 1000000,
+          "used_percent": 0.04,
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "recorded_at": "2026-12-26T10:23:52.522Z"
+        }
+      }
+    },
+    {
+      "name": "reset UI shows the active-skipped state, 2 skipped / 0 new counts, restore enabled and no generate-new-message action before new messages",
+      "ok": true,
+      "detail": {
+        "counts": [
+          "已跳过的较早记录 2 条",
+          "之后的新消息 0 条"
+        ],
+        "notice": "已重新开始上下文。较早的 2 条记录仍保留在会话中，但之后的模型请求不会再携带它们。",
+        "restore": {
+          "text": "恢复完整上下文",
+          "disabled": false,
+          "h": 44,
+          "describedby": ""
+        },
+        "open": null
+      }
+    },
+    {
+      "name": "the UI states the future requests omit earlier dialog/images, original stays readable, reset is free, and it can be restored",
+      "ok": true,
+      "detail": "上下文检查点 上次请求的上下文占用 0.04% 391 / 1,000,000 tokens 输入 325 · 输出 66 只统计上一次已记录的模型请求，不是下一轮的精确预测；换模型后会按新模型的记录显示。 较早上下文已跳过 已跳过的较早记录 2 条 之后的新消息 0 条 后续模型请求从重开后的新消息开始，不再携带较早的对话或图片。原文仍保留在会话中，可照常查看、搜索或复制；这次跳过不调用模型，也不收费。 恢复完整上下文 已重新开始上下文。较早的 2 条记录仍保留在会话中，但之后的模型请求不会再携带它们。"
+    },
+    {
+      "name": "reset is metadata-only: literal canonical events byte-for-byte unchanged, ledger unchanged, total credits and tokens unchanged, no extra charge",
+      "ok": true,
+      "detail": {
+        "eventsBefore": 7,
+        "eventsAfter": 7,
+        "ledgerRows": 2,
+        "usage": {
+          "total_credits": 0.03,
+          "model_credits": 0.03,
+          "input_tokens": 659,
+          "output_tokens": 541
+        }
+      }
+    },
+    {
+      "name": "reset keeps the previous context usage reference from the last recorded agent request and removes only the summary",
+      "ok": true,
+      "detail": {
+        "input_tokens": 325,
+        "output_tokens": 66,
+        "used_tokens": 391,
+        "context_window": 1000000,
+        "used_percent": 0.04,
+        "model_key": "opencode-go:deepseek-v4.1-flash",
+        "recorded_at": "2026-12-26T10:23:52.522Z"
+      }
+    },
+    {
+      "name": "the old token still renders in the original user bubble and canonical user.event after reset (records are not deleted)",
+      "ok": true,
+      "detail": {
+        "userChars": 101,
+        "eventHasToken": true
+      }
+    },
+    {
+      "name": "hard reload preserves the reset boundary and skipped state; UI does not fall back to a paid summary or full history",
+      "ok": true,
+      "detail": {
+        "view": {
+          "checkpoint": null,
+          "context_reset": {
+            "through_message_id": 1382,
+            "covered_messages": 2
+          },
+          "total_messages": 2,
+          "messages_since_checkpoint": 0,
+          "context_usage": {
+            "input_tokens": 325,
+            "output_tokens": 66,
+            "used_tokens": 391,
+            "context_window": 1000000,
+            "used_percent": 0.04,
+            "model_key": "opencode-go:deepseek-v4.1-flash",
+            "recorded_at": "2026-12-26T10:23:52.522Z"
+          }
+        },
+        "counts": [
+          "已跳过的较早记录 2 条",
+          "之后的新消息 0 条"
+        ]
+      }
+    },
+    {
+      "name": "after reset reload the original first message still displays",
+      "ok": true,
+      "detail": {
+        "userChars": 101
+      }
+    },
+    {
+      "name": "browser composer accepts exact prepared prompt (65 chars)",
+      "ok": true,
+      "detail": {
+        "length": 65
+      }
+    },
+    {
+      "name": "while a turn runs after reset the restore-full-context action is disabled and the card explains it is blocked until the turn ends",
+      "ok": true,
+      "detail": {
+        "restore": {
+          "text": "恢复完整上下文",
+          "disabled": true,
+          "h": 44,
+          "describedby": "checkpoint-blocked-hint"
+        },
+        "hints": [
+          "本轮结束后可生成上下文检查点。"
+        ]
+      }
+    },
+    {
+      "name": "the next real model turn after reset cannot recall the old token: it replies NO_EARLIER_CONTEXT and never emits the old secret",
+      "ok": true,
+      "detail": {
+        "stop": "end_turn",
+        "answer": "NO_EARLIER_CONTEXT"
+      }
+    },
+    {
+      "name": "post-reset view counts both new messages while keeping the two skipped records: total 4, skipped 2, new 2",
+      "ok": true,
+      "detail": {
+        "checkpoint": null,
+        "context_reset": {
+          "through_message_id": 1382,
+          "covered_messages": 2
+        },
+        "total_messages": 4,
+        "messages_since_checkpoint": 2,
+        "context_usage": {
+          "input_tokens": 410,
+          "output_tokens": 73,
+          "used_tokens": 483,
+          "context_window": 1000000,
+          "used_percent": 0.05,
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "recorded_at": "2026-12-26T10:24:14.447Z"
+        }
+      }
+    },
+    {
+      "name": "the post-reset request is the latest recorded agent request and updates the context usage reference from its ledger row",
+      "ok": true,
+      "detail": {
+        "cu1": {
+          "input_tokens": 325,
+          "output_tokens": 66,
+          "used_tokens": 391,
+          "context_window": 1000000,
+          "used_percent": 0.04,
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "recorded_at": "2026-12-26T10:23:52.522Z"
+        },
+        "cu2": {
+          "input_tokens": 410,
+          "output_tokens": 73,
+          "used_tokens": 483,
+          "context_window": 1000000,
+          "used_percent": 0.05,
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "recorded_at": "2026-12-26T10:24:14.447Z"
+        },
+        "newLedger": [
+          {
+            "id": "usg_4216420199669a95bc33168e",
+            "category": "agent",
+            "model_key": "opencode-go:deepseek-v4.1-flash",
+            "input_tokens": 410,
+            "output_tokens": 73,
+            "cached_input_tokens": 0,
+            "reasoning_tokens": 65,
+            "credits": 0.01,
+            "created_at": "2026-12-26T10:24:14.447Z",
+            "turn_id": "turn_b3e767f3ea10b6da2046d5ea"
+          },
+          {
+            "id": "usg_25b85e79f22ff47405b00cc5",
+            "category": "context_checkpoint",
+            "model_key": "opencode-go:deepseek-v4.1-flash",
+            "input_tokens": 334,
+            "output_tokens": 475,
+            "cached_input_tokens": 0,
+            "reasoning_tokens": 228,
+            "credits": 0.03,
+            "created_at": "2026-12-26T10:23:59.662Z",
+            "turn_id": null
+          },
+          {
+            "id": "usg_08e441af2bfaa2d9f2ee590f",
+            "category": "agent",
+            "model_key": "opencode-go:deepseek-v4.1-flash",
+            "input_tokens": 325,
+            "output_tokens": 66,
+            "cached_input_tokens": 0,
+            "reasoning_tokens": 51,
+            "credits": 0,
+            "created_at": "2026-12-26T10:23:52.522Z",
+            "turn_id": "turn_355ced491b0d9fd5d821bff8"
+          }
+        ],
+        "context_usage": {
+          "input_tokens": 410,
+          "output_tokens": 73,
+          "used_tokens": 483,
+          "context_window": 1000000,
+          "used_percent": 0.05,
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "recorded_at": "2026-12-26T10:24:14.447Z"
+        }
+      }
+    },
+    {
+      "name": "after the new turn the card offers 整理新消息 and 恢复完整上下文 with skipped 2 / new 2 counts; chat also still shows the earlier token and new answer",
+      "ok": true,
+      "detail": {
+        "counts": [
+          "已跳过的较早记录 2 条",
+          "之后的新消息 2 条"
+        ],
+        "open": {
+          "text": "整理新消息",
+          "disabled": false,
+          "h": 44,
+          "describedby": ""
+        },
+        "restore": {
+          "text": "恢复完整上下文",
+          "disabled": false,
+          "h": 44,
+          "describedby": ""
+        }
+      }
+    },
+    {
+      "name": "after reset the summary dialog only offers to summarize post-reset messages: title says generate, 2 skipped / 2 new, scoped subtitle/body",
+      "ok": true,
+      "detail": {
+        "title": "生成上下文检查点",
+        "sub": "把重新开始之后的新消息整理成摘要，让后续模型调用继续参考。",
+        "stats": [
+          "较早跳过的记录 2 条",
+          "本次新增整理 2 条"
+        ],
+        "body": "较早跳过的记录 2 条 本次新增整理 2 条 本次会用当前会话模型 DeepSeek V4.1 Flash 1214 发起 1 次模型调用。费用按实际 token 计入本会话用量，无法事先精确报价；只有成功生成后才记入。 只影响之后发送给模型的内容。较早的消息仍留在会话中，可以照常查看、搜索、复制和导出；不会删除或改写原文或工具记录。 你已重新开始上下文。新检查点只整理重新开始后的新消息，不会把已跳过的较早记录或旧摘要重新带回模型请求。 从下一轮起，模型会收到这份摘要，加上检查点之后的新消息。摘要由模型生成，可能遗漏或误解细节；执行关键操作前仍应核对原始会话与工具结果。 会话预算会在调用前检查；它是软上限，本次正在进行的调用仍可能让总费用略超。清除检查点后，之后会重新发送完整会话记录。"
+      }
+    },
+    {
+      "name": "new-summary dialog fits and has an enabled confirm, with the old checkpoint absent and nothing to clear",
+      "ok": true,
+      "detail": {
+        "rect": {
+          "x": 12,
+          "y": 74,
+          "w": 366,
+          "h": 695
+        },
+        "buttons": [
+          {
+            "text": "清除检查点",
+            "disabled": true,
+            "h": 44
+          },
+          {
+            "text": "取消",
+            "disabled": false,
+            "h": 44
+          },
+          {
+            "text": "确认生成检查点",
+            "disabled": false,
+            "h": 44
+          }
+        ]
+      }
+    },
+    {
+      "name": "after reset, generating a checkpoint covers only the two new messages, clears the reset boundary, and restores a normal checkpoint state",
+      "ok": true,
+      "detail": {
+        "cp1": {
+          "id": "ctx_997c7fd978b1d2b6d4bf90ad",
+          "covered": 2
+        },
+        "new": {
+          "checkpoint": {
+            "id": "ctx_e7cf0091ba6c9a4fd711f845",
+            "covered_messages": 2,
+            "summary_chars": 482,
+            "credits": 0.03,
+            "input_tokens": 308,
+            "output_tokens": 513
+          },
+          "context_reset": null,
+          "total_messages": 4,
+          "messages_since_checkpoint": 0,
+          "context_usage": {
+            "input_tokens": 410,
+            "output_tokens": 73,
+            "used_tokens": 483,
+            "context_window": 1000000,
+            "used_percent": 0.05,
+            "model_key": "opencode-go:deepseek-v4.1-flash",
+            "recorded_at": "2026-12-26T10:24:14.447Z"
+          }
+        }
+      }
+    },
+    {
+      "name": "the new checkpoint summary was produced after reset without carrying the old recorded token in persisted summary text; context usage still points to the last ordinary request",
+      "ok": true,
+      "detail": {
+        "summaryChars": 482,
+        "notice": "上下文检查点已生成。它覆盖了当前全部消息；之后的模型请求会使用这份摘要，新消息仍会完整保留。",
+        "context_usage": {
+          "input_tokens": 410,
+          "output_tokens": 73,
+          "used_tokens": 483,
+          "context_window": 1000000,
+          "used_percent": 0.05,
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "recorded_at": "2026-12-26T10:24:14.447Z"
+        }
+      }
+    },
+    {
+      "name": "a second reset after the new checkpoint also skips all four records for free and removes that checkpoint without touching canonical history",
+      "ok": true,
+      "detail": {
+        "view": {
+          "checkpoint": null,
+          "context_reset": {
+            "through_message_id": 1386,
+            "covered_messages": 4
+          },
+          "total_messages": 4,
+          "messages_since_checkpoint": 0,
+          "context_usage": {
+            "input_tokens": 410,
+            "output_tokens": 73,
+            "used_tokens": 483,
+            "context_window": 1000000,
+            "used_percent": 0.05,
+            "model_key": "opencode-go:deepseek-v4.1-flash",
+            "recorded_at": "2026-12-26T10:24:14.447Z"
+          }
+        },
+        "counts": [
+          "已跳过的较早记录 4 条",
+          "之后的新消息 0 条"
+        ]
+      }
+    },
+    {
+      "name": "恢复完整上下文 clears the boundary only: all 4 records count as pending again, no checkpoint exists, no new ledger row or event",
+      "ok": true,
+      "detail": {
+        "view": {
+          "checkpoint": null,
+          "context_reset": null,
+          "total_messages": 4,
+          "messages_since_checkpoint": 4,
+          "context_usage": {
+            "input_tokens": 410,
+            "output_tokens": 73,
+            "used_tokens": 483,
+            "context_window": 1000000,
+            "used_percent": 0.05,
+            "model_key": "opencode-go:deepseek-v4.1-flash",
+            "recorded_at": "2026-12-26T10:24:14.447Z"
+          }
+        },
+        "notice": "已恢复完整上下文。后续模型请求会重新携带这段会话的完整记录。",
+        "counts": []
+      }
+    },
+    {
+      "name": "restored context keeps the recorded usage meter and both generate/reset actions enabled",
+      "ok": true,
+      "detail": {
+        "open": {
+          "text": "生成检查点",
+          "disabled": false,
+          "h": 44,
+          "describedby": ""
+        },
+        "reset": {
+          "text": "重新开始上下文",
+          "disabled": false,
+          "h": 44,
+          "describedby": ""
+        },
+        "hasMeter": true
+      }
+    },
+    {
+      "name": "hard reload keeps restored full context: no active reset, no checkpoint, 4 pending messages",
+      "ok": true,
+      "detail": {
+        "counts": [],
+        "view": {
+          "checkpoint": null,
+          "context_reset": null,
+          "total_messages": 4,
+          "messages_since_checkpoint": 4,
+          "context_usage": {
+            "input_tokens": 410,
+            "output_tokens": 73,
+            "used_tokens": 483,
+            "context_window": 1000000,
+            "used_percent": 0.05,
+            "model_key": "opencode-go:deepseek-v4.1-flash",
+            "recorded_at": "2026-12-26T10:24:14.447Z"
+          }
+        }
+      }
+    },
+    {
+      "name": "browser composer accepts exact prepared prompt (47 chars)",
+      "ok": true,
+      "detail": {
+        "length": 47
+      }
+    },
+    {
+      "name": "after restoring full context the next real model turn recalls the original first-turn token and succeeds",
+      "ok": true,
+      "detail": {
+        "stop": "end_turn",
+        "answer": "V488-HERON-my49urbk62d3f7"
+      }
+    },
+    {
+      "name": "restored follow-up adds the two new canonical messages, lifts usage to 6 messages and updates the context usage reference from its own ledger row",
+      "ok": true,
+      "detail": {
+        "view": {
+          "checkpoint": null,
+          "context_reset": null,
+          "total_messages": 6,
+          "messages_since_checkpoint": 6,
+          "context_usage": {
+            "input_tokens": 414,
+            "output_tokens": 433,
+            "used_tokens": 847,
+            "context_window": 1000000,
+            "used_percent": 0.08,
+            "model_key": "opencode-go:deepseek-v4.1-flash",
+            "recorded_at": "2026-12-26T10:24:38.280Z"
+          }
+        },
+        "context_usage": {
+          "input_tokens": 414,
+          "output_tokens": 433,
+          "used_tokens": 847,
+          "context_window": 1000000,
+          "used_percent": 0.08,
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "recorded_at": "2026-12-26T10:24:38.280Z"
+        }
+      }
+    },
+    {
+      "name": "the untouched guard session still has no context reset, checkpoint, messages, usage or ledger side effects",
+      "ok": true,
+      "detail": {
+        "guard": {
+          "checkpoint": null,
+          "context_reset": null,
+          "total_messages": 0,
+          "messages_since_checkpoint": 0,
+          "context_usage": null
+        },
+        "guardLedger": 0
+      }
+    }
+  ],
+  "axe": [
+    {
+      "state": "v4.88.0-context-reset-01-initial-reset-disabled",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 39,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 2
+        }
+      ],
+      "incompleteNodes": 2
+    },
+    {
+      "state": "v4.88.0-context-reset-02-after-first-turn",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 18
+        }
+      ],
+      "incompleteNodes": 18
+    },
+    {
+      "state": "v4.88.0-context-reset-03-reset-dialog-with-checkpoint",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 29,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 4
+        }
+      ],
+      "incompleteNodes": 4
+    },
+    {
+      "state": "v4.88.0-context-reset-04-reset-saved-active",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 18
+        }
+      ],
+      "incompleteNodes": 18
+    },
+    {
+      "state": "v4.88.0-context-reset-05-reset-persisted-reload",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 18
+        }
+      ],
+      "incompleteNodes": 18
+    },
+    {
+      "state": "v4.88.0-context-reset-06-reset-busy-disabled",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 13
+        }
+      ],
+      "incompleteNodes": 13
+    },
+    {
+      "state": "v4.88.0-context-reset-07-after-reset-new-turn",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 14
+        }
+      ],
+      "incompleteNodes": 14
+    },
+    {
+      "state": "v4.88.0-context-reset-08-new-checkpoint-dialog",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 29,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 6
+        }
+      ],
+      "incompleteNodes": 6
+    },
+    {
+      "state": "v4.88.0-context-reset-09-new-checkpoint-saved",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 42,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 14
+        }
+      ],
+      "incompleteNodes": 14
+    },
+    {
+      "state": "v4.88.0-context-reset-10-second-reset-active",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 14
+        }
+      ],
+      "incompleteNodes": 14
+    },
+    {
+      "state": "v4.88.0-context-reset-11-restored-full-context",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 14
+        }
+      ],
+      "incompleteNodes": 14
+    },
+    {
+      "state": "v4.88.0-context-reset-12-restored-turn-answer",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 2
+        }
+      ],
+      "incompleteNodes": 2
+    }
+  ],
+  "screens": [
+    {
+      "file": "v4.88.0-context-reset-mobile-01-initial-reset-disabled.png"
+    },
+    {
+      "file": "v4.88.0-context-reset-mobile-02-after-first-turn.png"
+    },
+    {
+      "file": "v4.88.0-context-reset-mobile-03-reset-dialog-with-checkpoint.png"
+    },
+    {
+      "file": "v4.88.0-context-reset-mobile-04-reset-saved-active.png"
+    },
+    {
+      "file": "v4.88.0-context-reset-mobile-05-reset-persisted-reload.png"
+    },
+    {
+      "file": "v4.88.0-context-reset-mobile-06-reset-busy-disabled.png"
+    },
+    {
+      "file": "v4.88.0-context-reset-mobile-07-after-reset-new-turn.png"
+    },
+    {
+      "file": "v4.88.0-context-reset-mobile-08-new-checkpoint-dialog.png"
+    },
+    {
+      "file": "v4.88.0-context-reset-mobile-09-new-checkpoint-saved.png"
+    },
+    {
+      "file": "v4.88.0-context-reset-mobile-10-second-reset-active.png"
+    },
+    {
+      "file": "v4.88.0-context-reset-mobile-11-restored-full-context.png"
+    },
+    {
+      "file": "v4.88.0-context-reset-mobile-12-restored-turn-answer.png"
+    }
+  ],
+  "dialogs": {
+    "initialCard": {
+      "exists": true,
+      "text": "上下文检查点 长对话会让每轮模型输入越来越大。你可以手动把较早的会话整理成摘要，让后续调用继续参考；或者免费重新开始，让后续请求只携带新消息。原文始终保持不变。 生成检查点 重新开始上下文 还没有可以跳过的对话。先进行至少一轮对话吧。",
+      "resetActive": false,
+      "checkpointVisible": false,
+      "counts": [],
+      "pending": "",
+      "openButton": {
+        "text": "生成检查点",
+        "disabled": false,
+        "h": 44,
+        "describedby": ""
+      },
+      "resetButton": {
+        "text": "重新开始上下文",
+        "disabled": true,
+        "h": 44,
+        "describedby": "checkpoint-reset-empty-hint"
+      },
+      "restoreButton": null,
+      "hints": [
+        "还没有可以跳过的对话。先进行至少一轮对话吧。"
+      ],
+      "notice": "",
+      "error": "",
+      "hasMeter": false,
+      "overflow": false,
+      "rect": {
+        "x": 14,
+        "y": 328,
+        "w": 362,
+        "h": 187
+      }
+    },
+    "afterFirst": {
+      "exists": true,
+      "text": "上下文检查点 上次请求的上下文占用 0.04% 391 / 1,000,000 tokens 输入 325 · 输出 66 只统计上一次已记录的模型请求，不是下一轮的精确预测；换模型后会按新模型的记录显示。 待整理的对话记录 2 条 长对话会让每轮模型输入越来越大。你可以手动把较早的会话整理成摘要，让后续调用继续参考；或者免费重新开始，让后续请求只携带新消息。原文始终保持不变。 生成检查点 重新开始上下文",
+      "resetActive": false,
+      "checkpointVisible": false,
+      "counts": [],
+      "pending": "待整理的对话记录 2 条",
+      "openButton": {
+        "text": "生成检查点",
+        "disabled": false,
+        "h": 44,
+        "describedby": ""
+      },
+      "resetButton": {
+        "text": "重新开始上下文",
+        "disabled": false,
+        "h": 44,
+        "describedby": ""
+      },
+      "restoreButton": null,
+      "hints": [],
+      "notice": "",
+      "error": "",
+      "hasMeter": true,
+      "overflow": false,
+      "rect": {
+        "x": 14,
+        "y": 246,
+        "w": 362,
+        "h": 351
+      }
+    },
+    "resetWithCheckpoint": {
+      "open": true,
+      "title": "重新开始上下文？",
+      "sub": "让之后的模型请求从新的消息开始，不删除任何会话记录。",
+      "body": "将跳过的现有记录 2 条 之后的模型上下文 从下一条消息开始 原文完全保留。较早的消息、工具结果和图片仍可在会话中查看、搜索、复制或导出；它们只是不会再被放进之后的模型请求。这一步不调用模型，也不产生费用。 从下一轮起，模型不会收到这些较早的对话或图片；模型不应假定自己还记得它们。工作区文件、长期记忆、智能体设定、工具、模型、预算、步骤上限和本会话补充要求保持不变。 已有检查点会被移除。它此前生成时记录的费用不会退还；摘要不会自动恢复。之后可以按需整理重新开始后的新消息，或手动恢复完整上下文。",
+      "stats": [
+        "将跳过的现有记录 2 条",
+        "之后的模型上下文 从下一条消息开始"
+      ],
+      "buttons": [
+        {
+          "text": "取消",
+          "disabled": false,
+          "h": 44,
+          "cls": "btn btn-secondary btn-md"
+        },
+        {
+          "text": "确认重新开始",
+          "disabled": false,
+          "h": 44,
+          "cls": "btn btn-primary btn-md checkpoint-reset-confirm"
+        }
+      ],
+      "alert": "",
+      "fits": true,
+      "rect": {
+        "x": 12,
+        "y": 171,
+        "w": 366,
+        "h": 503
+      },
+      "docOverflow": false
+    },
+    "afterReset": {
+      "exists": true,
+      "text": "上下文检查点 上次请求的上下文占用 0.04% 391 / 1,000,000 tokens 输入 325 · 输出 66 只统计上一次已记录的模型请求，不是下一轮的精确预测；换模型后会按新模型的记录显示。 较早上下文已跳过 已跳过的较早记录 2 条 之后的新消息 0 条 后续模型请求从重开后的新消息开始，不再携带较早的对话或图片。原文仍保留在会话中，可照常查看、搜索或复制；这次跳过不调用模型，也不收费。 恢复完整上下文 已重新开始上下文。较早的 2 条记录仍保留在会话中，但之后的模型请求不会再携带它们。",
+      "resetActive": true,
+      "checkpointVisible": false,
+      "counts": [
+        "已跳过的较早记录 2 条",
+        "之后的新消息 0 条"
+      ],
+      "pending": "",
+      "openButton": null,
+      "resetButton": null,
+      "restoreButton": {
+        "text": "恢复完整上下文",
+        "disabled": false,
+        "h": 44,
+        "describedby": ""
+      },
+      "hints": [],
+      "notice": "已重新开始上下文。较早的 2 条记录仍保留在会话中，但之后的模型请求不会再携带它们。",
+      "error": "",
+      "hasMeter": true,
+      "overflow": false,
+      "rect": {
+        "x": 14,
+        "y": 59,
+        "w": 362,
+        "h": 468
+      }
+    },
+    "busyReset": {
+      "exists": true,
+      "text": "上下文检查点 上次请求的上下文占用 0.04% 391 / 1,000,000 tokens 输入 325 · 输出 66 只统计上一次已记录的模型请求，不是下一轮的精确预测；换模型后会按新模型的记录显示。 较早上下文已跳过 已跳过的较早记录 2 条 之后的新消息 1 条 后续模型请求从重开后的新消息开始，不再携带较早的对话或图片。原文仍保留在会话中，可照常查看、搜索或复制；这次跳过不调用模型，也不收费。 整理新消息 恢复完整上下文 本轮结束后可生成上下文检查点。",
+      "resetActive": true,
+      "checkpointVisible": false,
+      "counts": [
+        "已跳过的较早记录 2 条",
+        "之后的新消息 1 条"
+      ],
+      "pending": "",
+      "openButton": {
+        "text": "整理新消息",
+        "disabled": true,
+        "h": 44,
+        "describedby": "checkpoint-blocked-hint"
+      },
+      "resetButton": null,
+      "restoreButton": {
+        "text": "恢复完整上下文",
+        "disabled": true,
+        "h": 44,
+        "describedby": "checkpoint-blocked-hint"
+      },
+      "hints": [
+        "本轮结束后可生成上下文检查点。"
+      ],
+      "notice": "",
+      "error": "",
+      "hasMeter": true,
+      "overflow": false,
+      "rect": {
+        "x": 14,
+        "y": 206,
+        "w": 362,
+        "h": 432
+      }
+    },
+    "afterNewTurn": {
+      "exists": true,
+      "text": "上下文检查点 上次请求的上下文占用 0.05% 483 / 1,000,000 tokens 输入 410 · 输出 73 只统计上一次已记录的模型请求，不是下一轮的精确预测；换模型后会按新模型的记录显示。 较早上下文已跳过 已跳过的较早记录 2 条 之后的新消息 2 条 后续模型请求从重开后的新消息开始，不再携带较早的对话或图片。原文仍保留在会话中，可照常查看、搜索或复制；这次跳过不调用模型，也不收费。 整理新消息 恢复完整上下文",
+      "resetActive": true,
+      "checkpointVisible": false,
+      "counts": [
+        "已跳过的较早记录 2 条",
+        "之后的新消息 2 条"
+      ],
+      "pending": "",
+      "openButton": {
+        "text": "整理新消息",
+        "disabled": false,
+        "h": 44,
+        "describedby": ""
+      },
+      "resetButton": null,
+      "restoreButton": {
+        "text": "恢复完整上下文",
+        "disabled": false,
+        "h": 44,
+        "describedby": ""
+      },
+      "hints": [],
+      "notice": "",
+      "error": "",
+      "hasMeter": true,
+      "overflow": false,
+      "rect": {
+        "x": 14,
+        "y": 217,
+        "w": 362,
+        "h": 409
+      }
+    },
+    "newCheckpointAfterReset": {
+      "open": true,
+      "title": "生成上下文检查点",
+      "sub": "把重新开始之后的新消息整理成摘要，让后续模型调用继续参考。",
+      "body": "较早跳过的记录 2 条 本次新增整理 2 条 本次会用当前会话模型 DeepSeek V4.1 Flash 1214 发起 1 次模型调用。费用按实际 token 计入本会话用量，无法事先精确报价；只有成功生成后才记入。 只影响之后发送给模型的内容。较早的消息仍留在会话中，可以照常查看、搜索、复制和导出；不会删除或改写原文或工具记录。 你已重新开始上下文。新检查点只整理重新开始后的新消息，不会把已跳过的较早记录或旧摘要重新带回模型请求。 从下一轮起，模型会收到这份摘要，加上检查点之后的新消息。摘要由模型生成，可能遗漏或误解细节；执行关键操作前仍应核对原始会话与工具结果。 会话预算会在调用前检查；它是软上限，本次正在进行的调用仍可能让总费用略超。清除检查点后，之后会重新发送完整会话记录。",
+      "stats": [
+        "较早跳过的记录 2 条",
+        "本次新增整理 2 条"
+      ],
+      "buttons": [
+        {
+          "text": "清除检查点",
+          "disabled": true,
+          "h": 44
+        },
+        {
+          "text": "取消",
+          "disabled": false,
+          "h": 44
+        },
+        {
+          "text": "确认生成检查点",
+          "disabled": false,
+          "h": 44
+        }
+      ],
+      "alert": "",
+      "reason": "",
+      "working": "",
+      "fits": true,
+      "rect": {
+        "x": 12,
+        "y": 74,
+        "w": 366,
+        "h": 695
+      },
+      "docOverflow": false
+    },
+    "afterNewCheckpoint": {
+      "exists": true,
+      "text": "上下文检查点 上次请求的上下文占用 0.05% 483 / 1,000,000 tokens 输入 410 · 输出 73 只统计上一次已记录的模型请求，不是下一轮的精确预测；换模型后会按新模型的记录显示。 检查点已覆盖 2 条 之后的未覆盖记录 0 条 查看摘要 摘要由模型生成，可能遗漏或误解细节。较早的原文仍完整保留；后续模型调用改为携带这份摘要与检查点之后的新消息。 管理检查点 重新开始上下文 上下文检查点已生成。它覆盖了当前全部消息；之后的模型请求会使用这份摘要，新消息仍会完整保留。",
+      "resetActive": false,
+      "checkpointVisible": true,
+      "counts": [
+        "检查点已覆盖 2 条",
+        "之后的未覆盖记录 0 条"
+      ],
+      "pending": "",
+      "openButton": {
+        "text": "管理检查点",
+        "disabled": false,
+        "h": 44,
+        "describedby": ""
+      },
+      "resetButton": {
+        "text": "重新开始上下文",
+        "disabled": false,
+        "h": 44,
+        "describedby": ""
+      },
+      "restoreButton": null,
+      "hints": [],
+      "notice": "上下文检查点已生成。它覆盖了当前全部消息；之后的模型请求会使用这份摘要，新消息仍会完整保留。",
+      "error": "",
+      "hasMeter": true,
+      "overflow": false,
+      "rect": {
+        "x": 14,
+        "y": 193,
+        "w": 362,
+        "h": 457
+      }
+    }
+  },
+  "turns": {
+    "first": {
+      "idle": true,
+      "elapsed": 3591,
+      "stopReason": "end_turn",
+      "answer": "V488-READY-my49urbk62d3f7",
+      "successSpans": 1,
+      "creditsDelta": 0,
+      "ledger": [
+        {
+          "id": "usg_08e441af2bfaa2d9f2ee590f",
+          "category": "agent",
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "input_tokens": 325,
+          "output_tokens": 66,
+          "cached_input_tokens": 0,
+          "reasoning_tokens": 51,
+          "credits": 0,
+          "created_at": "2026-12-26T10:23:52.522Z",
+          "turn_id": "turn_355ced491b0d9fd5d821bff8"
+        }
+      ],
+      "view": {
+        "checkpoint": null,
+        "context_reset": null,
+        "total_messages": 2,
+        "messages_since_checkpoint": 2,
+        "context_usage": {
+          "input_tokens": 325,
+          "output_tokens": 66,
+          "used_tokens": 391,
+          "context_window": 1000000,
+          "used_percent": 0.04,
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "recorded_at": "2026-12-26T10:23:52.522Z"
+        }
+      }
+    },
+    "checkpoint1": {
+      "checkpoint": {
+        "id": "ctx_997c7fd978b1d2b6d4bf90ad",
+        "covered_messages": 2,
+        "summary_chars": 404,
+        "credits": 0.03,
+        "input_tokens": 334,
+        "output_tokens": 475
+      },
+      "context_reset": null,
+      "total_messages": 2,
+      "messages_since_checkpoint": 0,
+      "context_usage": {
+        "input_tokens": 325,
+        "output_tokens": 66,
+        "used_tokens": 391,
+        "context_window": 1000000,
+        "used_percent": 0.04,
+        "model_key": "opencode-go:deepseek-v4.1-flash",
+        "recorded_at": "2026-12-26T10:23:52.522Z"
+      }
+    },
+    "afterReset": {
+      "idle": true,
+      "elapsed": 1624,
+      "stopReason": "end_turn",
+      "answer": "NO_EARLIER_CONTEXT",
+      "successSpans": 1,
+      "creditsDelta": 0.010000000000000002,
+      "ledger": [
+        {
+          "id": "usg_4216420199669a95bc33168e",
+          "category": "agent",
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "input_tokens": 410,
+          "output_tokens": 73,
+          "cached_input_tokens": 0,
+          "reasoning_tokens": 65,
+          "credits": 0.01,
+          "created_at": "2026-12-26T10:24:14.447Z",
+          "turn_id": "turn_b3e767f3ea10b6da2046d5ea"
+        },
+        {
+          "id": "usg_25b85e79f22ff47405b00cc5",
+          "category": "context_checkpoint",
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "input_tokens": 334,
+          "output_tokens": 475,
+          "cached_input_tokens": 0,
+          "reasoning_tokens": 228,
+          "credits": 0.03,
+          "created_at": "2026-12-26T10:23:59.662Z",
+          "turn_id": null
+        },
+        {
+          "id": "usg_08e441af2bfaa2d9f2ee590f",
+          "category": "agent",
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "input_tokens": 325,
+          "output_tokens": 66,
+          "cached_input_tokens": 0,
+          "reasoning_tokens": 51,
+          "credits": 0,
+          "created_at": "2026-12-26T10:23:52.522Z",
+          "turn_id": "turn_355ced491b0d9fd5d821bff8"
+        }
+      ],
+      "view": {
+        "checkpoint": null,
+        "context_reset": {
+          "through_message_id": 1382,
+          "covered_messages": 2
+        },
+        "total_messages": 4,
+        "messages_since_checkpoint": 2,
+        "context_usage": {
+          "input_tokens": 410,
+          "output_tokens": 73,
+          "used_tokens": 483,
+          "context_window": 1000000,
+          "used_percent": 0.05,
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "recorded_at": "2026-12-26T10:24:14.447Z"
+        }
+      }
+    },
+    "checkpoint2": {
+      "checkpoint": {
+        "id": "ctx_e7cf0091ba6c9a4fd711f845",
+        "covered_messages": 2,
+        "summary_chars": 482,
+        "credits": 0.03,
+        "input_tokens": 308,
+        "output_tokens": 513
+      },
+      "context_reset": null,
+      "total_messages": 4,
+      "messages_since_checkpoint": 0,
+      "context_usage": {
+        "input_tokens": 410,
+        "output_tokens": 73,
+        "used_tokens": 483,
+        "context_window": 1000000,
+        "used_percent": 0.05,
+        "model_key": "opencode-go:deepseek-v4.1-flash",
+        "recorded_at": "2026-12-26T10:24:14.447Z"
+      }
+    },
+    "restored": {
+      "idle": true,
+      "elapsed": 5231,
+      "stopReason": "end_turn",
+      "answer": "V488-HERON-my49urbk62d3f7",
+      "successSpans": 1,
+      "creditsDelta": 0.03,
+      "ledger": [
+        {
+          "id": "usg_23795697587952390db4293a",
+          "category": "agent",
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "input_tokens": 414,
+          "output_tokens": 433,
+          "cached_input_tokens": 0,
+          "reasoning_tokens": 418,
+          "credits": 0.03,
+          "created_at": "2026-12-26T10:24:38.280Z",
+          "turn_id": "turn_dc41cd37c8fa1c7affca8688"
+        },
+        {
+          "id": "usg_f42a3e8458173596d860ebfd",
+          "category": "context_checkpoint",
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "input_tokens": 308,
+          "output_tokens": 513,
+          "cached_input_tokens": 0,
+          "reasoning_tokens": 246,
+          "credits": 0.03,
+          "created_at": "2026-12-26T10:24:23.500Z",
+          "turn_id": null
+        },
+        {
+          "id": "usg_4216420199669a95bc33168e",
+          "category": "agent",
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "input_tokens": 410,
+          "output_tokens": 73,
+          "cached_input_tokens": 0,
+          "reasoning_tokens": 65,
+          "credits": 0.01,
+          "created_at": "2026-12-26T10:24:14.447Z",
+          "turn_id": "turn_b3e767f3ea10b6da2046d5ea"
+        },
+        {
+          "id": "usg_25b85e79f22ff47405b00cc5",
+          "category": "context_checkpoint",
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "input_tokens": 334,
+          "output_tokens": 475,
+          "cached_input_tokens": 0,
+          "reasoning_tokens": 228,
+          "credits": 0.03,
+          "created_at": "2026-12-26T10:23:59.662Z",
+          "turn_id": null
+        },
+        {
+          "id": "usg_08e441af2bfaa2d9f2ee590f",
+          "category": "agent",
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "input_tokens": 325,
+          "output_tokens": 66,
+          "cached_input_tokens": 0,
+          "reasoning_tokens": 51,
+          "credits": 0,
+          "created_at": "2026-12-26T10:23:52.522Z",
+          "turn_id": "turn_355ced491b0d9fd5d821bff8"
+        }
+      ],
+      "view": {
+        "checkpoint": null,
+        "context_reset": null,
+        "total_messages": 6,
+        "messages_since_checkpoint": 6,
+        "context_usage": {
+          "input_tokens": 414,
+          "output_tokens": 433,
+          "used_tokens": 847,
+          "context_window": 1000000,
+          "used_percent": 0.08,
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "recorded_at": "2026-12-26T10:24:38.280Z"
+        }
+      }
+    }
+  },
+  "apiCalls": [
+    {
+      "act": "POST context-checkpoint for old summary",
+      "status": 200
+    },
+    {
+      "act": "POST context-reset via UI",
+      "status": 200,
+      "view": {
+        "checkpoint": null,
+        "context_reset": {
+          "through_message_id": 1382,
+          "covered_messages": 2
+        },
+        "total_messages": 2,
+        "messages_since_checkpoint": 0,
+        "context_usage": {
+          "input_tokens": 325,
+          "output_tokens": 66,
+          "used_tokens": 391,
+          "context_window": 1000000,
+          "used_percent": 0.04,
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "recorded_at": "2026-12-26T10:23:52.522Z"
+        }
+      }
+    }
+  ],
+  "summary": {
+    "totalMessages": 6,
+    "resetSkippedFirst": 2,
+    "resetSkippedSecond": 4,
+    "checkpoint1": {
+      "id": "ctx_997c7fd978b1d2b6d4bf90ad",
+      "credits": 0.03,
+      "input_tokens": 334,
+      "output_tokens": 475
+    },
+    "checkpoint2": {
+      "id": "ctx_e7cf0091ba6c9a4fd711f845",
+      "credits": 0.03,
+      "input_tokens": 308,
+      "output_tokens": 513
+    },
+    "finalCredits": 0.1,
+    "contextUsage": {
+      "input_tokens": 414,
+      "output_tokens": 433,
+      "used_tokens": 847,
+      "context_window": 1000000,
+      "used_percent": 0.08,
+      "model_key": "opencode-go:deepseek-v4.1-flash",
+      "recorded_at": "2026-12-26T10:24:38.280Z"
+    }
+  },
+  "errors": {
+    "console": [],
+    "runtime": [],
+    "log": [],
+    "http": []
+  },
+  "fatal": null,
+  "health": {
+    "name": "yangcloud",
+    "version": "4.88.0",
+    "status": "ok",
+    "remote_access": {
+      "registration": "closed",
+      "registration_enabled": false,
+      "secure_cookies": true,
+      "hsts": true,
+      "valid": true
+    }
+  },
+  "fixture": {
+    "agentId": "agent_b5a2c488ab4a5fc7f029bfa7",
+    "agentName": "QA v4.88.0 免费上下文重置 mobile my49urbk62d3f7",
+    "model": "opencode-go:deepseek-v4.1-flash",
+    "sessionId": "sess_d146fb285caa826390f3b765",
+    "guardId": "sess_5009d2d725a1413bd5558b2c",
+    "responseMode": "direct"
+  },
+  "initialView": {
+    "checkpoint": null,
+    "context_reset": null,
+    "total_messages": 0,
+    "messages_since_checkpoint": 0,
+    "context_usage": null
+  },
+  "cleanup": {
+    "clearReset": 200,
+    "clearCheckpoint": 200,
+    "session": 200,
+    "guard": 200,
+    "agentArchive": 200
+  },
+  "passed": 40,
+  "total": 40,
+  "failed": 0,
+  "elapsed": 55139
+}

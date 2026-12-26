@@ -52,7 +52,8 @@ export type SandboxLifecycle = { state: 'running' | 'recycled' | 'not_started' |
 export type QueuedFollowup = { id: string; text: string; characters: number; created_at: string };
 export type ContextCheckpoint = { id: string; summary: string; covered_messages: number; through_message_id: number; model_key: string; model_name: string; credits: number; input_tokens: number; output_tokens: number; created_at: string };
 export type SessionContextUsage = { input_tokens: number; output_tokens: number; used_tokens: number; context_window: number; used_percent: number; model_key: string; recorded_at: string };
-export type ContextCheckpointView = { checkpoint: ContextCheckpoint | null; total_messages: number; messages_since_checkpoint: number; context_usage?: SessionContextUsage | null };
+export type ContextReset = { through_message_id: number; covered_messages: number };
+export type ContextCheckpointView = { checkpoint: ContextCheckpoint | null; context_reset?: ContextReset | null; total_messages: number; messages_since_checkpoint: number; context_usage?: SessionContextUsage | null };
 export type Session = {
   id: string; type: string; title: string; status: 'idle' | 'running' | 'rescheduling' | 'terminated' | string;
   agent: any; environment_id: string | null; memory_store_id?: string | null; metadata?: any; resources?: any[];

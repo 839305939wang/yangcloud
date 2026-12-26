@@ -24,7 +24,7 @@ import { addSessionWebTools } from './session-web-tools.ts';
 import { applySessionDisabledTools } from './session-tool-controls.ts';
 import { MEMORY_WRITE_TOOL_DEFINITION } from './agent-memory.ts';
 import { queuedFollowupRow, queuedFollowupSessionIds, normalizeFollowupText } from './session-followups.ts';
-import { latestContextCheckpoint, isContextCheckpointRunning } from './context-checkpoint.ts';
+import { latestContextCheckpoint, latestContextReset, isContextCheckpointRunning } from './context-checkpoint.ts';
 import { beginArchitectureCall, cancelArchitectureTurn, type ArchitectureHandle } from './telemetry/architecture.ts';
 
 const CORE_TOOLS = ['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep', 'WebSearch', 'WebFetch'];
@@ -408,12 +408,16 @@ async function runTurn(turn: any): Promise<void> {
         requestStartedAt = Date.now();
       };
       const contextCheckpoint = latestContextCheckpoint(session.id);
-      const checkpointAfterId = contextCheckpoint?.through_message_id || 0;
+      const contextReset = latestContextReset(session.id);
+      // v4.88: the newest explicit boundary wins. A reset never sends removed messages or an older summary.
+      const checkpointAfterId = Math.max(contextCheckpoint?.through_message_id || 0, contextReset?.through_message_id || 0);
+      const checkpointSummary = contextCheckpoint && contextCheckpoint.through_message_id >= checkpointAfterId ? contextCheckpoint.summary : null;
+      const contextResetActive = Boolean(contextReset && contextReset.through_message_id >= checkpointAfterId);
       let outcome: RuntimeOutcome;
       try {
       outcome = await runSandboxRuntime({
         sessionId: session.id, workspaceId: session.workspace_id, turnId: turn.id, boundSkills, basePrompt: String(agent.system_prompt || agent.system || '你是一名云端 AI 工程师。'),
-        responseMode, contextCheckpoint: contextCheckpoint?.summary || null, userInstructions: String(session.user_instructions || ''),
+        responseMode, contextCheckpoint: checkpointSummary, contextReset: contextResetActive, userInstructions: String(session.user_instructions || ''),
         modelKey: info.model_key, memories: memory.items.map(m => m.content), memoryItems: memoryTools ? memory.items : [], history: loadChat(session.id, session.workspace_id, checkpointAfterId), tools: defs, maxSteps, timeoutMs,
         attachments: materializeAttachments(session.workspace_id, workspaceDir(session.id), all<any>("SELECT id, content_parts FROM chat_messages WHERE session_id = ? AND role = 'user' AND content_parts IS NOT NULL AND id > ? ORDER BY id ASC", session.id, checkpointAfterId)),
         budget: Number.isFinite(capRaw) ? { cap: capRaw, spentBefore: Number(sNow?.model_credits || 0) } : undefined,

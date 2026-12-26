@@ -255,6 +255,8 @@ function migrate(): void {
   ensureColumn('sessions', 'model_override', 'TEXT');
   // v4.85: nullable per-session reasoning effort override; NULL follows the frozen Agent snapshot.
   ensureColumn('sessions', 'effort_override', 'TEXT');
+  // v4.88: optional early message id excluded from future model input. Canonical history stays intact.
+  ensureColumn('sessions', 'context_reset_through_message_id', 'INTEGER');
   // v4.62: explicit workspace pin marker, independent of the conversation's updated_at.
   ensureColumn('sessions', 'pinned_at', 'TEXT');
   // v4.67: explicit per-session opt-in to add WebSearch and WebFetch to future turns without editing the Agent.

@@ -1,6 +1,18 @@
-# 验收报告：v4.87.0 每会话记忆库可更换或解除（v4.86.0 及更早为历史）
+# 验收报告：v4.88.0 免费手动上下文重置（v4.87.0 及更早为历史）
 
-> **当前事实：2026-12-26（Asia/Shanghai）· YangCloud v4.87.0** · [文档中心](../README.md) · [ADR-0111](../decisions/0111-session-memory-store.md) · [实现架构](../architecture/session-memory-store.md) · [API 参考](../reference/api-session-memory-store.md) · [证据图库](./evidence-gallery.md)
+> **当前事实：2026-12-26（Asia/Shanghai）· YangCloud v4.88.0** · [文档中心](../README.md) · [ADR-0112](../decisions/0112-context-reset.md) · [实现架构](../architecture/context-reset.md) · [API 参考](../reference/api-context-reset.md) · [证据图库](./evidence-gallery.md)
+
+**交付与边界**：空闲且未归档的会话右栏「上下文检查点」卡新增免费操作「重新开始上下文」，确认后可随时「恢复完整上下文」。复用既有上下文检查点视图并追加 `context_reset: null | {through_message_id, covered_messages}`；新 `POST`／`DELETE /api/v1/cloud/sessions/:id/context-reset` 在同步事务中把边界设为当时最后一条聊天 id／清回 NULL。重置会删旧检查点，未来普通回合与图片附件只取这条聊天边界之后的模型输入；原事件、聊天、文件、记忆、工具、模型、预算、步骤、补充要求与规范历史都不改。重置／恢复不调用模型、不计费、不写账本、不改 updated_at，也不产生新事件／webhook；旧摘要已发生费用不退。与摘要互斥：新检查点只覆盖重置后的新消息并清除重置；清除新检查点后才重新露出完整历史。空会话400 `context_reset_empty`，无新消息可重跳409 `context_reset_up_to_date`；摘要生成中409 `context_checkpoint_running`，非空闲／活跃／终止409 `session_busy`；归档不可重置但可恢复，已删／跨租户按既有404。无新表（仅 `ensureColumn` 可空整数列）、新路由库、ENV、依赖或镜像。
+
+**真实浏览器验收**：加固生产真实 Chrome159 上自建隔离 OpenCode Go Flash `direct` Agent 与主／guard 两条自有会话，桌面1440×900真实鼠标和手机390×844真实触控各 **40/40**（共 **80/80**），错误日志为空且夹具都清理。真实流程：第一回合后生成一次计费检查点；经共享危险确认重置，确认前后规范事件 JSON 完全相同、账本无新增、context_usage 不变；重置后下一条真实请求只答 `NO_EARLIER_CONTEXT`，从未出现旧口令；生成新摘要只整理重置后两条消息并把 `covered_messages` 置2、context_reset 清空；第二次重置覆盖4条；恢复后真实回合重新答出旧口令并刷新 context_usage。桌面最终 .08 credits（摘要 .05+.01），手机 .10（.03+.03），两视口各三次真实回合均 end_turn、单次调用、零工具调用。重置／恢复无模型调用、零 credits；guard 不受影响。**测试发现并修复**：clearContextReset 的 SQL 误用 `WHERE session_id`，以及生成摘要后 hook 丢 context_usage 的适配回归。归档 **24 张 PNG＋2 份脱敏 JSON**，每视口十二态覆盖空态禁用、首回合、重置确认、生效、刷新持久、忙碌禁用、重置后新回合、新检查点对话框与保存、第二次重置、恢复及恢复后的真实答复。
+
+**自动门槛**：`tests/context-checkpoint.test.ts`（`pnpm test:context-checkpoint`）从11项扩到 **14项通过**：重置免费且规范历史不变、边界/空态/重复/权限验证；重置删旧摘要、新摘要只覆盖新消息且覆盖计数正确、清除后完整历史可见；摘要运行中重置／恢复409。测试并断言重置与恢复不写用量账本，也不产生规范事件。Docker `tests/runtime.test.ts` **32项通过**（+1：真实 prompt 含「用户重新开始了上下文」、只发送 RESET_NEW_ONLY_488 一条历史且 tools 仍为原集合）。完整 `pnpm verify` 退出0（`.research/qa/v488-final-verify.log`）：strict TS、**634 项自动检查／266 TS-TSX 模块／266 节点／0 本地环／0 层违规／Session 组合96 模块／Vite2013**；资产 `index-DfcM3yVw.css`376.32kB（gzip70.33）、`index-DoLoUJMn.js`1,229.02kB（gzip363.58）、懒加载 `TerminalPanel-BgOjcAqS.js`344.46kB 与 `TerminalPanel-6GBZ9nXN.css`5.24kB，仅既有大 chunk 警告。构建移除临时 axe 副本。
+
+**可访问性与未覆盖边界**：两视口各十二态 axe `violations=[]`；desktop 的 color-contrast incomplete 依次为 4／18／0／20／20／25／33／0／33／33／33／33，mobile 为 2／18／4／18／18／13／14／6／14／14／14／2 节点，**工具未判定的 incomplete 绝不当通过或 WCAG**。真实 Chrome159 的鼠标与手机触控模拟不等同实体手机、读屏器或其它浏览器；仅代表 OpenCode Go Flash 的隔离验证，未遍历全部模型/provider。重置是输入边界而非删除或安全擦除，原记录仍可搜索、复制、导出；模型提示不保证不错猜或语义正确，不提供自动摘要／token 精确预估／自动触发／版本历史／多节点锁。单机 Docker 共享内核非强 VM／HA／恰好一次，软预算只在调用前检查仍可超一格，答复语义未核验。
+
+## 历史验收：v4.87.0 每会话记忆库可更换或解除（原交付记录）
+
+> **当时事实：2026-12-26（Asia/Shanghai）· YangCloud v4.87.0** · [文档中心](../README.md) · [ADR-0111](../decisions/0111-session-memory-store.md) · [实现架构](../architecture/session-memory-store.md) · [API 参考](../reference/api-session-memory-store.md) · [证据图库](./evidence-gallery.md)
 
 **交付与边界**：空闲、未归档会话右栏在「用量」与「本会话补充要求」之间新增「本会话记忆库」卡，显示当前绑定名称与条目数，并可打开共享 Modal 与可搜索 Select 选当前工作区的另一个库，或明确选「不使用记忆库」。复用既有 `GET`／`POST /api/v1/cloud/sessions/:id` 与 `sessions.memory_store_id`，不新增路由、表、列、ENV、依赖或模型调用。更新接受非空 trim 字符串或 `null`：格式错误 400 `invalid_request_error`／`invalid_memory_store_id`，未知或跨租户库 404 `not_found_error`／`memory_store_not_found`，非空闲／有活跃回合／已终止 409 `conflict_error`／`session_busy`，同值幂等。只有真实变化才推进 `updated_at` 并追加既有 `session.updated`；它同时把 `sessions.memory_store_id` 收敛为唯一绑定并移除 `resources` 中旧 `type=memory_store` 引用。创建时仍忽略此更新字段，沿用创建期绑定。保存只是元数据：不复制、合并或删除记忆，不改 Agent 快照、模型、预算、步骤、历史、工具设置或其它会话。只影响之后普通回合的长期记忆注入与受限 `MemoryWrite`；direct／recap 仍无工具。解除后旧库条目原样保留，旧引用清空且不再被任何会话引用时可删除记忆库；是否还有引用仍由既有删除保护检查。该功能是工作区共享的组织能力，不是权限系统、隐私记忆、自动召回、语义去重或事实核验。
 

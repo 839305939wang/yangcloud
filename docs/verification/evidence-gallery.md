@@ -1,14 +1,34 @@
 # 证据图库
 
-> 2026-12-26 · v4.87.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-26 · v4.88.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.87 → v4.86 → v4.85 → v4.84 → v4.83 → v4.82 → v4.81 → v4.80 → v4.79 → v4.78 → v4.77 → v4.76 → v4.75 → v4.74 → v4.73 → v4.72 → v4.71 → v4.70 → v4.69 → v4.68 → v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **1182 件原始证据 = 967 PNG + 52 JPEG + 163 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.88 → v4.87 → v4.86 → v4.85 → v4.84 → v4.83 → v4.82 → v4.81 → v4.80 → v4.79 → v4.78 → v4.77 → v4.76 → v4.75 → v4.74 → v4.73 → v4.72 → v4.71 → v4.70 → v4.69 → v4.68 → v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **1208 件原始证据 = 991 PNG + 52 JPEG + 165 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
 
 
-## v4.87.0 每会话记忆库绑定（当前）
+## v4.88.0 免费手动上下文重置（当前）
+
+**范围与结果**：加固生产真实 Chrome159，自建隔离 OpenCode Go Flash `direct` Agent，主／guard 两条自有会话。桌面1440×900真实鼠标与手机390×844真实触控各 **40/40**（共 **80/80**）。真实先进行一回合并生成一次有费用的摘要，再经危险确认「重新开始上下文」：规范事件在重置前后逐字相同，无新账本、费用、updated_at 或模型调用；重置后的真实回合只答 `NO_EARLIER_CONTEXT`，不泄露被跳过的旧口令。随后生成的新检查点只覆盖重置后的两条消息；清除并点「恢复完整上下文」后真实回合重新答出旧口令，context_usage 跟随真实请求更新。两视口各三次真实 turn 均 end_turn、一次模型调用、无工具调用，最终 credits 桌面 .08／手机 .10（摘要调用分别 .05+.01／.03+.03）；重置与恢复免费且 guard 不变。**发现并修复**：`clearContextReset` 的 UPDATE 误用 `WHERE session_id`（应为 `WHERE id`）及生成摘要时视图丢掉 `context_usage` 的适配回归。归档 **24 张 PNG＋2 份脱敏 JSON**（`v4.88.0-context-reset-{desktop,mobile}-live.json`）。两视口各十二态 axe `violations=[]`，但 color-contrast incomplete 绝不当通过或 WCAG。见 [ADR-0112](../decisions/0112-context-reset.md)、[重置架构](../architecture/context-reset.md)、[API](../reference/api-context-reset.md) 与[验收报告](./acceptance-report.md)。
+
+| 真实操作状态 | 桌面1440×900 | 手机390×844 |
+|---|---|---|
+| 01 初始空态：重置禁用 | ![桌面01 v4.88](../evidence/v4.88.0-context-reset-desktop-01-initial-reset-disabled.png) | ![手机01 v4.88](../evidence/v4.88.0-context-reset-mobile-01-initial-reset-disabled.png) |
+| 02 首回合后：有记录可整理 | ![桌面02 v4.88](../evidence/v4.88.0-context-reset-desktop-02-after-first-turn.png) | ![手机02 v4.88](../evidence/v4.88.0-context-reset-mobile-02-after-first-turn.png) |
+| 03 有检查点的重置确认 | ![桌面03 v4.88](../evidence/v4.88.0-context-reset-desktop-03-reset-dialog-with-checkpoint.png) | ![手机03 v4.88](../evidence/v4.88.0-context-reset-mobile-03-reset-dialog-with-checkpoint.png) |
+| 04 重置生效：旧摘要已删除 | ![桌面04 v4.88](../evidence/v4.88.0-context-reset-desktop-04-reset-saved-active.png) | ![手机04 v4.88](../evidence/v4.88.0-context-reset-mobile-04-reset-saved-active.png) |
+| 05 硬刷新后持久 | ![桌面05 v4.88](../evidence/v4.88.0-context-reset-desktop-05-reset-persisted-reload.png) | ![手机05 v4.88](../evidence/v4.88.0-context-reset-mobile-05-reset-persisted-reload.png) |
+| 06 忙碌时禁用 | ![桌面06 v4.88](../evidence/v4.88.0-context-reset-desktop-06-reset-busy-disabled.png) | ![手机06 v4.88](../evidence/v4.88.0-context-reset-mobile-06-reset-busy-disabled.png) |
+| 07 重置后的真实新回合 | ![桌面07 v4.88](../evidence/v4.88.0-context-reset-desktop-07-after-reset-new-turn.png) | ![手机07 v4.88](../evidence/v4.88.0-context-reset-mobile-07-after-reset-new-turn.png) |
+| 08 新摘要只整理新消息 | ![桌面08 v4.88](../evidence/v4.88.0-context-reset-desktop-08-new-checkpoint-dialog.png) | ![手机08 v4.88](../evidence/v4.88.0-context-reset-mobile-08-new-checkpoint-dialog.png) |
+| 09 新检查点已保存 | ![桌面09 v4.88](../evidence/v4.88.0-context-reset-desktop-09-new-checkpoint-saved.png) | ![手机09 v4.88](../evidence/v4.88.0-context-reset-mobile-09-new-checkpoint-saved.png) |
+| 10 第二次重置生效 | ![桌面10 v4.88](../evidence/v4.88.0-context-reset-desktop-10-second-reset-active.png) | ![手机10 v4.88](../evidence/v4.88.0-context-reset-mobile-10-second-reset-active.png) |
+| 11 恢复完整上下文 | ![桌面11 v4.88](../evidence/v4.88.0-context-reset-desktop-11-restored-full-context.png) | ![手机11 v4.88](../evidence/v4.88.0-context-reset-mobile-11-restored-full-context.png) |
+| 12 恢复后的真实答复 | ![桌面12 v4.88](../evidence/v4.88.0-context-reset-desktop-12-restored-turn-answer.png) | ![手机12 v4.88](../evidence/v4.88.0-context-reset-mobile-12-restored-turn-answer.png) |
+
+
+## v4.87.0 每会话记忆库绑定（历史）
 
 **范围与结果**：加固生产真实 Chrome159，自建隔离 OpenCode Go Flash `consult` Agent（仅 MemoryWrite）与两条自有会话（含 guard）。预置甲／乙两库与各自唯一 token；桌面1440×900真实鼠标与手机390×844真实触控各 **36/36**（共 **72/72**）。真实切换甲→乙后分别得到对应答复；在乙库用受限 MemoryWrite 新增偏好后条目从1到2，甲仍1条；解除绑定选「不使用记忆库」后该回合不再有 MemoryWrite，两库原样。两端各 .18 credits；保存不调用模型，guard 会话、Agent 快照、规范历史与账本一致。**发现并修复**：MemoryWrite 后侧栏仍显示旧条目数，已改为回到 idle 时刷新 boot 并经刷新再验。归档 **24 张 PNG＋2 份脱敏 JSON**；各十二态 axe `violations=[]` 但 color-contrast incomplete 绝不当通过或 WCAG。见 [ADR-0111](../decisions/0111-session-memory-store.md)、[绑定架构](../architecture/session-memory-store.md)、[API](../reference/api-session-memory-store.md) 与[验收报告](./acceptance-report.md)。
 

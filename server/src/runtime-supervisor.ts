@@ -33,6 +33,7 @@ export type RuntimeInitOptions = {
   /** The turn was recovered after a host crash. Publish the live named volume to the canonical host mirror before any further writes. */ recoverWorkspace?: boolean;
   budget?: { cap: number; spentBefore: number };
   /** Model-generated untrusted summary of the conversation before the explicit checkpoint boundary. */ contextCheckpoint?: string | null;
+  /** The user explicitly reset model context; older history is omitted without deletion. */ contextReset?: boolean;
   /** User-authored guidance for this session's future turns; lower priority than platform rules. */ userInstructions?: string;
   attachments?: Array<{ file_id: string; filename: string; mime_type: string; size_bytes: number; path: string }>;
   gateway: { url: string; token: string; memoryUrl?: string };
@@ -211,7 +212,7 @@ async function executeSandboxRuntime(opts: RuntimeInitOptions): Promise<RuntimeO
         type: 'init', workspace: '/data', skillsDir: SKILLS_DIR, environmentNotices: prepared.notices,
         basePrompt: opts.basePrompt, model: { key: opts.modelKey }, memories: opts.memories, memoryItems: opts.memoryItems || [],
         boundSkills: boundSkills.map(s => ({ skill_id: s.skill_id, version: s.version, name: s.name, description: s.description, directory: s.directory })),
-        responseMode: opts.responseMode === 'consult' ? 'consult' : opts.responseMode === 'direct' ? 'direct' : opts.responseMode === 'recap' ? 'recap' : 'execute', contextCheckpoint: opts.contextCheckpoint || null, userInstructions: opts.userInstructions || '', history: opts.history, attachments: opts.attachments || [], tools: opts.tools, maxSteps: opts.maxSteps, timeoutMs: opts.timeoutMs, completedSteps: Math.max(0, Math.floor(Number(opts.completedSteps) || 0)),
+        responseMode: opts.responseMode === 'consult' ? 'consult' : opts.responseMode === 'direct' ? 'direct' : opts.responseMode === 'recap' ? 'recap' : 'execute', contextCheckpoint: opts.contextCheckpoint || null, contextReset: opts.contextReset === true, userInstructions: opts.userInstructions || '', history: opts.history, attachments: opts.attachments || [], tools: opts.tools, maxSteps: opts.maxSteps, timeoutMs: opts.timeoutMs, completedSteps: Math.max(0, Math.floor(Number(opts.completedSteps) || 0)),
         budget: opts.budget, gateway: opts.gateway, startedAt: opts.startedAt,
       };
       const child = spawn('docker', ['exec', '-i', '--user', '0:0', '-w', '/data', '-e', 'YANGCLOUD_RUNTIME_TOKEN=' + runtimeToken,

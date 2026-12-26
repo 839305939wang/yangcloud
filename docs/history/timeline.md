@@ -1,6 +1,6 @@
 # 开发时间线与版本演进
 
-> 2026-12-26 · v4.87.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-26 · v4.88.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
@@ -458,7 +458,13 @@
 
 尚未修复的边界不藏在本历史里：列在[路线与边界](./roadmap-and-limits.md)并保持验收“未验证/未做”的描述。本时间线只记录版本事实和关键纠正；细的逐轮长记录在 [v1.0 开发日志](../archive/v1.0/06-DEVELOPMENT-LOG.md)、[v2.1 生产记录](../archive/v2.1-production.md) 与各 ADR。
 
-## v4.87.0 每会话记忆库：换库或解除，不丢掉当前对话（当前）
+## v4.88.0 重新开始上下文：免费跳过较早消息，原会话完整保留（当前）
+- 用户要能在同一会话换题但不想先为摘要付费；检查点摘要会收费且可能遗漏，删除历史或新建会话又丢设置、记录和工作区。新增免费、手动、可逆的上下文重置：未来普通回合与附件只读边界后的行，原事件、聊天、文件、记忆、模型、工具、预算、步骤与补充要求不变。
+- 经既有 `ensureColumn` 为 sessions 增 `context_reset_through_message_id`，既有上下文检查点视图加 `context_reset`；新 `POST`／`DELETE /api/v1/cloud/sessions/:id/context-reset` 同步改边界，无模型调用、账本、费用、updated_at、事件或 webhook。重置删除旧检查点并把二者边界做成互斥；重置后新检查点只整理新消息并再次计费，恢复清除边界。Runner 取 max 边界并过滤聊天与图片附件；Runtime 加「用户重新开始了上下文」提示，不把没发送的旧内容假装记得。
+- UI 的检查点卡有空／摘要／已重置三态，新增共享 Modal 重置确认、恢复完整上下文与内联回执／错误；确认说明条数、费用与保留范围。顺带修复生成检查点后 hook 丢 context_usage 的投影回归。测试时发现并修复 clearContextReset 的 SQL 错把 `WHERE id` 写成 `WHERE session_id`；新增上下文重置／摘要互斥／维护完整历史测试使 context-checkpoint 到14项，Docker runtime 32项。
+- 全量 pnpm verify 退出0（.research/qa/v488-final-verify.log）：**634项自动检查／266 TS/TSX模块／266节点／0环／0层违规／Session组合96模块／Vite2013**；资产 index-DfcM3yVw.css、index-DoLoUJMn.js。加固生产 Chrome159 自有隔离 Flash direct 两视口各 **40/40**（共80/80）：重置前后规范事件完全相同且无新增账本，重置后的真实回合不读旧口令，新摘要只覆盖重置后消息，恢复后重新答出旧口令；最终 .08／.10 credits。归档24 PNG＋2脱敏JSON；各十二态 axe violations=[]，但 color-contrast incomplete 未判定绝不当通过或 WCAG。详见 [ADR-0112](../decisions/0112-context-reset.md)、[架构](../architecture/context-reset.md)、[API](../reference/api-context-reset.md) 与[验收报告](../verification/acceptance-report.md)。
+
+## v4.87.0 每会话记忆库：换库或解除，不丢掉当前对话（历史）
 
 - **需求与边界**：新会话创建时选好的记忆库，后来不能改或解除；要保留同一段上下文换项目事实，只能另开会话，旧绑定还会阻止删库。本轮在空闲会话右栏提供「本会话记忆库」来绑定工作区内的另一个库或选「不使用记忆库」，保留规范历史与当前对话。只影响之后普通回合的注入与受限 MemoryWrite，不改 Agent 快照、模型、预算、步骤、历史或其它会话，也不复制、合并、删除原记忆；保存无模型调用或费用。
 

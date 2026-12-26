@@ -4,7 +4,9 @@
 | `YANGCLOUD_CONTEXT_CHECKPOINT_TIMEOUT_MS` | `120000` | **v4.81.0** 辅助摘要调用的总等待／AbortController 超时（有限整数 clamp 5000–300000）；超时返回 504，不保存不记 YangCloud credits |
 | `YANGCLOUD_MEMORY_WRITES_PER_TURN` | `8` | **v4.80.0** 每个 execute／consult turn capability 的宿主 `POST /v1/memory` 请求数上界（整数 clamp 1–32；非有限／无效回退8）。与模型调用配额分开，读取正文前计数因此错误也可耗一格；仅能写本轮绑定的当前工作区记忆库。不改变 `YANGCLOUD_MAX_STEPS`、模型调用上限或预算 |
 
-**v4.87.0 每会话记忆库可更换或解除（当前；不新增或改变 ENV／默认部署配置）**：不增加环境变量、端口、依赖、运行时镜像、表、列或手工迁移；复用既有 `sessions.memory_store_id` 与 `resources` 兼容读取。保存或解除只是修改当前工作区会话的元数据，不调用模型、不计费；仅以后普通回合的长期记忆上下文与受限 MemoryWrite 使用新绑定，下次真实模型调用仍照既有预算与环境配置。既有 `YANGCLOUD_MEMORY_WRITES_PER_TURN`、模型网关和记忆条目上限的含义不变。见 [记忆库绑定 API](./api-session-memory-store.md)、[架构](../architecture/session-memory-store.md) 与 [ADR-0111](../decisions/0111-session-memory-store.md)。
+**v4.88.0 上下文重置（当前；不新增或改变 ENV／默认部署配置）**：不增加环境变量、端口、依赖、运行时镜像或手工迁移；经既有 `ensureColumn` 为 `sessions` 追加可空 `context_reset_through_message_id INTEGER`。重置和恢复只是同步数据库元数据，不调用模型、不经网关、不计费。既有 `YANGCLOUD_CONTEXT_CHECKPOINT_*` 仍只控制手动摘要；重置后的新摘要调用继续按这些上限、当前会话预算与 provider 配置检查，不保证较短上下文带来精确 token 或费用下降。见 [上下文重置 API](./api-context-reset.md)、[架构](../architecture/context-reset.md) 与 [ADR-0112](../decisions/0112-context-reset.md)。
+
+**v4.87.0 每会话记忆库可更换或解除（历史；不新增或改变 ENV／默认部署配置）**：不增加环境变量、端口、依赖、运行时镜像、表、列或手工迁移；复用既有 `sessions.memory_store_id` 与 `resources` 兼容读取。保存或解除只是修改当前工作区会话的元数据，不调用模型、不计费；仅以后普通回合的长期记忆上下文与受限 MemoryWrite 使用新绑定，下次真实模型调用仍照既有预算与环境配置。既有 `YANGCLOUD_MEMORY_WRITES_PER_TURN`、模型网关和记忆条目上限的含义不变。见 [记忆库绑定 API](./api-session-memory-store.md)、[架构](../architecture/session-memory-store.md) 与 [ADR-0111](../decisions/0111-session-memory-store.md)。
 
 **v4.86.0 上下文占用读数（历史；不新增或改变 ENV／默认部署配置）**：不增加环境变量、端口、依赖、运行时镜像、表或手工迁移。口径复用目录 context_window、既有 `usage_ledger` 与检查点视图；`context_usage` 仅按需计算，不缓存、不写库。阈值 75 是前端提示关注线，不是服务端限额或自动摘要开关。YANGCLOUD_CONTEXT_CHECKPOINT_* 的摘要配置含义不变；读取读数不发模型请求，不改变预算、步骤、沙箱或网络设置。见 [上下文占用 API](./api-context-usage.md)、[架构](../architecture/context-usage.md) 与 [ADR-0110](../decisions/0110-context-usage-meter.md)。
 

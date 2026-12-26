@@ -4523,3 +4523,21 @@ body.modal-open { overflow: hidden; }
 .session-memory-note p:last-child { margin-bottom:0; }
 .session-memory-notice { margin:8px 0 0; color:#225a3d; font-size:11.5px; line-height:1.6; }
 @media (max-width:600px) { .session-memory-open-button { min-height:44px; } .session-memory-dialog .session-memory-field .yselect-trigger { min-height:44px; } }
+
+/* v4.88.0 — free context reset: checkpoint card actions and explicit confirmation dialog. */
+.checkpoint-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.checkpoint-actions .checkpoint-open-button { flex: 1 1 140px; width: auto; }
+.checkpoint-actions .checkpoint-reset-button, .checkpoint-actions .checkpoint-restore-button { flex: 1 1 130px; min-height: 34px; white-space: normal; }
+.checkpoint-reset-button { color: #465b4e; }
+.checkpoint-reset-active { display: flex; align-items: center; gap: 6px; margin: 8px 0; padding: 7px 9px; border: 1px solid #d6bc89; border-radius: 9px; background: #fcf4e4; color: #55350e; font-size: 11.5px; font-weight: 650; line-height: 1.55; }
+.checkpoint-reset-active svg { flex: none; }
+.checkpoint-reset-dialog .checkpoint-dialog-stats b { font-size: 15px; line-height: 1.45; }
+.checkpoint-reset-dialog .session-budget-note { margin: 0; }
+.checkpoint-reset-dialog .modal-foot { flex-wrap: wrap; }
+.checkpoint-reset-dialog .modal-foot .btn { min-height: 36px; }
+.checkpoint-reset-confirm { display: inline-flex; align-items: center; gap: 5px; }
+@media (max-width: 600px) {
+  .checkpoint-actions { gap: 8px; }
+  .checkpoint-actions .btn { min-height: 44px; }
+  .checkpoint-reset-dialog .modal-foot .btn { min-height: 44px; }
+}

@@ -1,6 +1,20 @@
-# 验收报告：v4.88.0 免费手动上下文重置（v4.87.0 及更早为历史）
+# 验收报告：v4.89.0 Agent 可经受限 SkillWrite 起草并更新可复用技能（v4.88.0 及更早为历史）
 
-> **当前事实：2026-12-26（Asia/Shanghai）· YangCloud v4.88.0** · [文档中心](../README.md) · [ADR-0112](../decisions/0112-context-reset.md) · [实现架构](../architecture/context-reset.md) · [API 参考](../reference/api-context-reset.md) · [证据图库](./evidence-gallery.md)
+> **当前事实：2026-12-26（Asia/Shanghai）· YangCloud v4.89.0** · [文档中心](../README.md) · [ADR-0113](../decisions/0113-agent-authored-skills.md) · [实现架构](../architecture/agent-authored-skills.md) · [技能 API](../reference/api-skills.md) · [证据图库](./evidence-gallery.md)
+
+**交付与边界**：execute／consult 的普通有工具回合新增原生 `SkillWrite`（create／update），用户明确要求时才可通过宿主 turn capability 的 `POST /v1/skill` 写技能。create 生成默认停用的工作区草稿，metadata 记 `authored_by:agent`、来源会话与回合；本轮没有绑定技能也可 create。update 只能修改本轮 Agent 已绑定的技能，使用既有不可变版本追加，旧版本和本轮已激活正文不变；与最新版本相同则幂等不新增。宿主持有 provider key、按工作区与本轮 `boundSkillIds` 约束并单独计次：`YANGCLOUD_SKILL_WRITES_PER_TURN` 默认2、1–8，解析请求前计数，超限429 `skill_write_exhausted`。direct／recap 不提供工具，收尾步不加维护提示；无自动启用、自动绑定、语义审核或安全扫描。`SkillWrite` 的内容立即持久，后续回合失败不回滚。无新表、列迁移、公开 REST 路由、依赖或页面。技能页既有卡片补「Agent 创建」标记、真实「查看来源会话」链接及停用时审阅说明；开启仍用既有开关，只改 enabled。
+
+**真实浏览器验收**：加固生产真实 Chrome159、自建隔离 OpenCode Go Flash execute Agent 与隔离技能，桌面1440×900鼠标、手机390×844触控各 **30/30**（共 **60/60**），全部错误日志数组为空并清理自建夹具。实际一轮恰两次模型调用与两次 SkillWrite（create→update）、14条追加事件与2条账本；桌面 .12、手机 .13 credits。独立 API 核对：新技能停用且 provenance 指向真实会话／回合；原技能追加版本、旧版本哈希不变、Agent skills 未改；「查看来源会话」打开同一来源，启用开关只把 enabled 变真，不清来源且不额外产生事件、账本或费用；最终自建会话、Agent、技能清理并404。本次视觉验收发现来源链接桌面目标仅高18px，改为浅绿描边药丸后高24×宽87 (mobile44×95) 并重跑两端；无其它产品缺陷。归档 **8 PNG＋2份脱敏JSON**（`v4.89.0-skill-write-{desktop,mobile}-live.json` 及每视口四张：实际技能维护回合、停用草稿来源卡、返回来源会话、启用后来源保留）。
+
+**自动门槛**：新增 `tests/agent-skill.test.ts`（`pnpm test:agent-skill`）**10项通过**：schema／Unicode 边界、create 停用与 provenance、非法创建无写入、重复包名与跨工作区、20000 码点边界、未绑定／缺失／跨工作区 update 拒绝、不可变版本与幂等、Gateway capability／配额／范围／撤销、无绑定可 create 而不能越权 update。真实 Docker `tests/runtime.test.ts` **33项通过**，增加 SkillWrite create→update 的网关集成、prompt 中绑定 id 与旧版本不变。完整 `pnpm verify` 退出0（`.research/qa/v489-final-verify.log`）：strict TS、**645 项自动检查／267 TS-TSX 模块／267 节点／0 本地环／0 层违规／Session 组合96模块／Vite2013**；资产 `index-BD37-vvn.css`377.09kB（gzip70.47）、`index-DSXFZevt.js`1,229.68kB（gzip363.76）、`TerminalPanel-dnHLcBBG.js`344.46kB 与 `TerminalPanel-6GBZ9nXN.css`5.24kB，仅既有大 chunk 警告。最终构建移除临时 axe 副本。
+
+**文档校验**：`pnpm docs:check` 退出 0：278 个 Markdown（docs 下 277）、8608 条相对链接、277 篇 docs 可达、13 个图、1012 张 PNG，围栏／密钥／归档 banner 错误 0；机械检查不代替内容或视觉审核。
+
+**可访问性与未覆盖边界**：两视口各两态 axe `violations=[]`；desktop color-contrast incomplete 为1／2节点、mobile 为0／1节点，**工具未判定的 incomplete 绝不当通过或 WCAG**。只验证代表 OpenCode Go Flash 与自建隔离夹具，不等同其它模型／provider、实体手机、读屏器或全浏览器。模型可能在说明里误述已启用；界面与 API 的真实状态优先。新技能不会自动被任何 Agent 使用；提示要求仅由用户明确请求才写入、别保存秘密，但无额外秘密检测或通用内容安全。单机 Docker 共享内核非强 VM／HA／恰好一次，软预算仅调用前检查仍可超一格，答复语义未核验。
+
+## 历史验收：v4.88.0 免费手动上下文重置（原交付记录）
+
+> **当时事实：2026-12-26（Asia/Shanghai）· YangCloud v4.88.0** · [文档中心](../README.md) · [ADR-0112](../decisions/0112-context-reset.md) · [实现架构](../architecture/context-reset.md) · [API 参考](../reference/api-context-reset.md) · [证据图库](./evidence-gallery.md)
 
 **交付与边界**：空闲且未归档的会话右栏「上下文检查点」卡新增免费操作「重新开始上下文」，确认后可随时「恢复完整上下文」。复用既有上下文检查点视图并追加 `context_reset: null | {through_message_id, covered_messages}`；新 `POST`／`DELETE /api/v1/cloud/sessions/:id/context-reset` 在同步事务中把边界设为当时最后一条聊天 id／清回 NULL。重置会删旧检查点，未来普通回合与图片附件只取这条聊天边界之后的模型输入；原事件、聊天、文件、记忆、工具、模型、预算、步骤、补充要求与规范历史都不改。重置／恢复不调用模型、不计费、不写账本、不改 updated_at，也不产生新事件／webhook；旧摘要已发生费用不退。与摘要互斥：新检查点只覆盖重置后的新消息并清除重置；清除新检查点后才重新露出完整历史。空会话400 `context_reset_empty`，无新消息可重跳409 `context_reset_up_to_date`；摘要生成中409 `context_checkpoint_running`，非空闲／活跃／终止409 `session_busy`；归档不可重置但可恢复，已删／跨租户按既有404。无新表（仅 `ensureColumn` 可空整数列）、新路由库、ENV、依赖或镜像。
 

@@ -4,6 +4,8 @@
 
 > **v4.19.0 增量**：§7 增加 `POST /api/v1/cloud/skills/:id/versions/:version/restore`，把非最新历史版本复制为新的不可变最新版本；旧快照、旧包和固定版本绑定保持。版本恢复与删除是不同动作，详见 [ADR-0043](../decisions/0043-skill-version-restore.md) 与[版本恢复架构](../architecture/skill-version-restore.md)。
 
+> **v4.89.0 增量：Agent 维护的技能与来源**：公开技能 API 的路径、权限、上传／版本／启停／绑定规则不变；Agent 通过 execute／consult 的原生 `SkillWrite`（宿主内部 turn capability `POST /v1/skill`，不是公开 REST）新建或更新时，既有技能读取可看见 `metadata.authored_by` 为 `agent`、`source_session_id` 与 `source_turn_id`，并能按来源链接回该会话。`create` 生成工作区技能草稿并默认停用，需人工审阅后经既有启用开关和 Agent 绑定生效；`update` 仅限本轮已绑定技能，按既有不可变版本模型追加，重复同一最新 manifest 幂等。没有新的审核角色、自动启用／绑定、内容安全保证或修改既有版本的接口。详见 [ADR-0113](../decisions/0113-agent-authored-skills.md) 与[技能维护架构](../architecture/agent-authored-skills.md)。
+
 ## 1. 资源模型与能力边界
 
 Skill 由两层组成：

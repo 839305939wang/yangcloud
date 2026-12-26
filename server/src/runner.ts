@@ -23,6 +23,7 @@ import { hasActiveTerminal } from './terminal-service.ts';
 import { addSessionWebTools } from './session-web-tools.ts';
 import { applySessionDisabledTools } from './session-tool-controls.ts';
 import { MEMORY_WRITE_TOOL_DEFINITION } from './agent-memory.ts';
+import { SKILL_WRITE_TOOL_DEFINITION } from './agent-skill.ts';
 import { queuedFollowupRow, queuedFollowupSessionIds, normalizeFollowupText } from './session-followups.ts';
 import { latestContextCheckpoint, latestContextReset, isContextCheckpointRunning } from './context-checkpoint.ts';
 import { beginArchitectureCall, cancelArchitectureTurn, type ArchitectureHandle } from './telemetry/architecture.ts';
@@ -367,6 +368,8 @@ async function runTurn(turn: any): Promise<void> {
   const defs: ToolDefinition[] = noTools ? [] : TOOL_DEFINITIONS.filter(d => allowedTools.includes(d.name));
   if (responseMode === 'execute') defs.push(PLAN_TOOL_DEFINITION);
   if (!noTools && boundSkills.length) defs.push(SKILL_TOOL_DEFINITION);
+  // User-driven reusable-skill authoring is available in ordinary tool-capable postures only.
+  if (!noTools) defs.push(SKILL_WRITE_TOOL_DEFINITION);
   const memory = memorySnapshot(session);
   const memoryTools = !noTools && memory.storeIds.length > 0;
   if (memoryTools) defs.push(MEMORY_WRITE_TOOL_DEFINITION);
@@ -387,7 +390,7 @@ async function runTurn(turn: any): Promise<void> {
       // The host issues only a turn-scoped, model-bound capability. The Runtime and all tools never see provider keys.
       // v4.82: effective per-turn step allowance = this session's override or the server default.
       const maxSteps = sessionMaxSteps(session);
-      const gateway = issueModelCapability({ workspaceId: session.workspace_id, sessionId: session.id, turnId: turn.id, modelKey: info.model_key, memoryStoreIds: memoryTools ? memory.storeIds : [], maxSteps, reasoningEffort: reasoningEffort.value || undefined });
+      const gateway = issueModelCapability({ workspaceId: session.workspace_id, sessionId: session.id, turnId: turn.id, modelKey: info.model_key, memoryStoreIds: memoryTools ? memory.storeIds : [], boundSkillIds: noTools ? [] : boundSkills.map(s => s.skill_id), maxSteps, reasoningEffort: reasoningEffort.value || undefined });
       capabilityToken = gateway.token;
       let msgId = ''; let thinkId = ''; let messageStarted = false; let reasoningStarted = false;
       let requestStartId = ''; let requestStartedAt = 0;

@@ -1,14 +1,25 @@
 # 证据图库
 
-> 2026-12-26 · v4.88.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-26 · v4.89.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.88 → v4.87 → v4.86 → v4.85 → v4.84 → v4.83 → v4.82 → v4.81 → v4.80 → v4.79 → v4.78 → v4.77 → v4.76 → v4.75 → v4.74 → v4.73 → v4.72 → v4.71 → v4.70 → v4.69 → v4.68 → v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **1208 件原始证据 = 991 PNG + 52 JPEG + 165 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.89 → v4.88 → v4.87 → v4.86 → v4.85 → v4.84 → v4.83 → v4.82 → v4.81 → v4.80 → v4.79 → v4.78 → v4.77 → v4.76 → v4.75 → v4.74 → v4.73 → v4.72 → v4.71 → v4.70 → v4.69 → v4.68 → v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **1218 件原始证据 = 999 PNG + 52 JPEG + 167 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
 
 
-## v4.88.0 免费手动上下文重置（当前）
+## v4.89.0 Agent 用 SkillWrite 起草并更新可复用技能（当前）
+
+**范围与结果**：加固生产真实 Chrome159，自建隔离技能与 OpenCode Go Flash execute Agent（只绑定原技能），桌面1440×900真实鼠标与手机390×844真实触控各 **30/30**（共 **60/60**）。真实一轮恰好两次模型调用、两次 SkillWrite（create→update）、14条追加事件与2条账本；桌面 .12／手机 .13 credits。API 独立核对：新草稿默认停用，metadata `authored_by:agent` 与真实来源会话／回合；原技能追加不可变版本而旧版本哈希不变，Agent、绑定与当前激活正文未被自动改写；点来源链接打开同一来源，启用后只改 enabled，不新增事件／账本／费用。视觉验收找到来源链接桌面目标高18px，修为浅绿描边药丸后为桌面24×87px、手机44×95px 并重跑两视口；无其它产品缺陷。**归档 8 张 PNG＋2份脱敏 JSON**（`v4.89.0-skill-write-{desktop,mobile}-live.json`）。两视口各两态 axe `violations=[]`，但 color-contrast incomplete（桌面1／2节点、手机0／1节点）**绝不当通过或 WCAG**。见[ADR-0113](../decisions/0113-agent-authored-skills.md)、[架构](../architecture/agent-authored-skills.md)与[验收报告](./acceptance-report.md)。
+
+| 状态 | 桌面 1440×900 | 手机 390×844 |
+|---|---|---|
+| 01 真实 SkillWrite 维护回合：create→update，最终回复与账本 | ![桌面01 v4.89 SkillWrite](../evidence/v4.89.0-skill-write-desktop-01-real-skillwrite-turn.png) | ![手机01 v4.89 SkillWrite](../evidence/v4.89.0-skill-write-mobile-01-real-skillwrite-turn.png) |
+| 02 Agent 创建的新草稿：默认停用、来源会话链接 | ![桌面02 v4.89 停用草稿](../evidence/v4.89.0-skill-write-desktop-02-skills-agent-draft.png) | ![手机02 v4.89 停用草稿](../evidence/v4.89.0-skill-write-mobile-02-skills-agent-draft.png) |
+| 03 点「查看来源会话」后来到真实来源回合 | ![桌面03 v4.89 来源会话](../evidence/v4.89.0-skill-write-desktop-03-source-session-returned.png) | ![手机03 v4.89 来源会话](../evidence/v4.89.0-skill-write-mobile-03-source-session-returned.png) |
+| 04 人工启用后：已启用，Agent 创建标记与来源保留 | ![桌面04 v4.89 启用草稿](../evidence/v4.89.0-skill-write-desktop-04-skills-agent-draft-enabled.png) | ![手机04 v4.89 启用草稿](../evidence/v4.89.0-skill-write-mobile-04-skills-agent-draft-enabled.png) |
+
+## v4.88.0 免费手动上下文重置（历史）
 
 **范围与结果**：加固生产真实 Chrome159，自建隔离 OpenCode Go Flash `direct` Agent，主／guard 两条自有会话。桌面1440×900真实鼠标与手机390×844真实触控各 **40/40**（共 **80/80**）。真实先进行一回合并生成一次有费用的摘要，再经危险确认「重新开始上下文」：规范事件在重置前后逐字相同，无新账本、费用、updated_at 或模型调用；重置后的真实回合只答 `NO_EARLIER_CONTEXT`，不泄露被跳过的旧口令。随后生成的新检查点只覆盖重置后的两条消息；清除并点「恢复完整上下文」后真实回合重新答出旧口令，context_usage 跟随真实请求更新。两视口各三次真实 turn 均 end_turn、一次模型调用、无工具调用，最终 credits 桌面 .08／手机 .10（摘要调用分别 .05+.01／.03+.03）；重置与恢复免费且 guard 不变。**发现并修复**：`clearContextReset` 的 UPDATE 误用 `WHERE session_id`（应为 `WHERE id`）及生成摘要时视图丢掉 `context_usage` 的适配回归。归档 **24 张 PNG＋2 份脱敏 JSON**（`v4.88.0-context-reset-{desktop,mobile}-live.json`）。两视口各十二态 axe `violations=[]`，但 color-contrast incomplete 绝不当通过或 WCAG。见 [ADR-0112](../decisions/0112-context-reset.md)、[重置架构](../architecture/context-reset.md)、[API](../reference/api-context-reset.md) 与[验收报告](./acceptance-report.md)。
 

@@ -1,0 +1,737 @@
+{
+  "schema": "yangcloud-live-acceptance/v489",
+  "version": "v4.89.0",
+  "feature": "agent-authored-skills",
+  "mode": "mobile",
+  "viewport": [
+    390,
+    844
+  ],
+  "status": "passed",
+  "checks": [
+    {
+      "name": "deployed production reports ready v4.89.0",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "version": "4.89.0",
+        "checks": {
+          "database": {
+            "status": "ok",
+            "latency_ms": 0.01,
+            "detail": "SQLite SELECT 1"
+          },
+          "request_log": {
+            "status": "ok",
+            "latency_ms": 0,
+            "detail": "Structured JSONL · 14 day retention"
+          }
+        }
+      }
+    },
+    {
+      "name": "own isolated original skill uploads as an enabled versioned fixture",
+      "ok": true,
+      "detail": {
+        "status": 201,
+        "id": "skill_398094924840cc9b9f7c19e3",
+        "enabled": true
+      }
+    },
+    {
+      "name": "original skill begins with one immutable version and its baseline SHA",
+      "ok": true,
+      "detail": {
+        "version": "1798287992167000",
+        "sha": "0ae67a194b2e55c36a0dfcdb425f3467999b3bd5bd1df99775b581500a4fa25c"
+      }
+    },
+    {
+      "name": "own isolated execute Agent is created with only the original skill bound",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "id": "agent_fe385cdb0ebf1eb82a6a6894",
+        "skills": [
+          {
+            "type": "custom",
+            "skill_id": "skill_398094924840cc9b9f7c19e3"
+          }
+        ],
+        "mode": "execute"
+      }
+    },
+    {
+      "name": "no skill for this unique stamp exists before the real turn",
+      "ok": true,
+      "detail": {
+        "matches": [],
+        "sameStemOriginals": [
+          "skill_398094924840cc9b9f7c19e3"
+        ]
+      }
+    },
+    {
+      "name": "own isolated idle Session is created for the real model turn",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "id": "sess_11ab1c265dfb8355877d8d3a",
+        "status_value": "idle",
+        "response_mode": "execute"
+      }
+    },
+    {
+      "name": "browser composer accepts the exact prepared real-model SkillWrite prompt",
+      "ok": true,
+      "detail": {
+        "length": 748,
+        "valueLength": 748
+      }
+    },
+    {
+      "name": "real model turn finishes idle with end_turn and the requested final marker",
+      "ok": true,
+      "detail": {
+        "stop": "end_turn",
+        "finalAnswer": "V489-READY-my4e8n66f150f",
+        "modelCalls": 2,
+        "errors": 0
+      }
+    },
+    {
+      "name": "real model invokes exactly two SkillWrite calls in order: create then update of this bound skill",
+      "ok": true,
+      "detail": {
+        "tools": [
+          "SkillWrite",
+          "SkillWrite"
+        ],
+        "briefs": [
+          {
+            "id": "evt_70df0fc0c9ef01c99693ab4b9a450a36",
+            "action": "create",
+            "name": "v489-new-mobile-my4e8n66f150f",
+            "skill_id": null,
+            "has_result": true,
+            "is_error": false,
+            "result_ok": null,
+            "result_action": null
+          },
+          {
+            "id": "evt_c6aefcee35abddccf51735ad039f5569",
+            "action": "update",
+            "name": null,
+            "skill_id": "skill_398094924840cc9b9f7c19e3",
+            "has_result": true,
+            "is_error": false,
+            "result_ok": null,
+            "result_action": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "both SkillWrite results are successful host-applied canonical results tied to their own tool_use events",
+      "ok": true,
+      "detail": {
+        "results": [
+          {
+            "action": "create",
+            "has": true,
+            "is_error": false,
+            "result_text": "已创建技能草稿 v489-new-mobile-my4e8n66f150f（skill_fa97258238701f32b099b8b1，版本 v1798287999644000），当前为停用状态。请告诉用户到「技能」页面审阅内容后启用，并在需要使用它的智能体中绑定；本轮不会自动激活它。"
+          },
+          {
+            "action": "update",
+            "has": true,
+            "is_error": false,
+            "result_text": "已更新技能 v489-orig-mobile-my4e8n66f150f（skill_398094924840cc9b9f7c19e3），追加了不可变版本 v1798287999651000。本轮已经激活的技能正文不会改变；之后按 latest 解析的绑定会使用新版本。"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the turn records real billed model usage in Session totals and ledger rows",
+      "ok": true,
+      "detail": {
+        "creditsDelta": 0.13,
+        "ledgerRows": 2,
+        "model": "opencode-go:deepseek-v4.1-flash"
+      }
+    },
+    {
+      "name": "Agent-created skill exists as a disabled review draft with durable provenance to this Session and real turn",
+      "ok": true,
+      "detail": {
+        "id": "skill_fa97258238701f32b099b8b1",
+        "enabled": false,
+        "metadata": {
+          "authored_by": "agent",
+          "source_session_id": "sess_11ab1c265dfb8355877d8d3a",
+          "source_turn_id": "turn_817399e11e6342ad1b471bf6"
+        },
+        "sourceTurnId": null,
+        "title": "验收草稿 my4e8n66f150f",
+        "desc": "验收草稿的用途说明，供后续审核。描述标记 V489-DESC-CREATE-my4e8n66f150f。"
+      }
+    },
+    {
+      "name": "created skill has one initial immutable version matching its draft content",
+      "ok": true,
+      "detail": {
+        "versions": [
+          {
+            "version": "1798287999644000",
+            "content_sha256": "ff6ad212b861aa40f005eb5be190405cabff421d517c4e965ffc9b84daa27bef",
+            "content_size": 462,
+            "description": "验收草稿的用途说明，供后续审核。描述标记 V489-DESC-CREATE-my4e8n66f150f。",
+            "directory": "v489-new-mobile-my4e8n66f150f"
+          }
+        ]
+      }
+    },
+    {
+      "name": "bound original skill appends one new immutable version with updated description and instructions",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "old": "1798287992167000",
+        "latest": "1798287999651000",
+        "count": 2,
+        "desc": "验收原始流程的更新说明，补充遗漏项检查。描述标记 V489-DESC-UPDATE-my4e8n66f150f。"
+      }
+    },
+    {
+      "name": "old original version remains unchanged and new latest version has a different content SHA",
+      "ok": true,
+      "detail": {
+        "versions": [
+          {
+            "version": "1798287999651000",
+            "content_sha256": "f8743e0299f06c600787d7f83de064555e02e2f3a456399cbbbf9f519861a6e7",
+            "content_size": 474,
+            "description": "验收原始流程的更新说明，补充遗漏项检查。描述标记 V489-DESC-UPDATE-my4e8n66f150f。",
+            "directory": "v489-orig-mobile-my4e8n66f150f"
+          },
+          {
+            "version": "1798287992167000",
+            "content_sha256": "0ae67a194b2e55c36a0dfcdb425f3467999b3bd5bd1df99775b581500a4fa25c",
+            "content_size": 500,
+            "description": "这是一个自有的隔离验收原始流程，只用于技能更新，不适用于其他任务。原始标记 V489-ORIGINAL-DESC-my4e8n66f150f。",
+            "directory": "v489-orig-mobile-my4e8n66f150f"
+          }
+        ],
+        "enabled": true
+      }
+    },
+    {
+      "name": "neither the created draft nor its provenance is automatically bound or enabled on the Agent after the turn",
+      "ok": true,
+      "detail": {
+        "before": "[{\"type\":\"custom\",\"skill_id\":\"skill_398094924840cc9b9f7c19e3\"}]",
+        "after": "[{\"type\":\"custom\",\"skill_id\":\"skill_398094924840cc9b9f7c19e3\"}]"
+      }
+    },
+    {
+      "name": "Skills page renders the Agent-authored draft with Agent 创建 badge, disabled note and source Session link",
+      "ok": true,
+      "detail": {
+        "title": "验收草稿 my4e8n66f150f",
+        "badge": true,
+        "chips": [
+          "自定义",
+          "Agent 创建",
+          "不可变快照"
+        ],
+        "note": "Agent 草稿默认停用。请先审阅内容，再手动启用并绑定到智能体。",
+        "link": {
+          "text": "查看来源会话",
+          "href": "/sessions/sess_11ab1c265dfb8355877d8d3a",
+          "h": 44,
+          "w": 95,
+          "x": 184,
+          "y": 331,
+          "color": "rgb(45, 108, 78)"
+        },
+        "sw": {
+          "label": "启用 验收草稿 my4e8n66f150f",
+          "checked": "false",
+          "disabled": false,
+          "h": 32,
+          "w": 46,
+          "x": 28,
+          "y": 650
+        }
+      }
+    },
+    {
+      "name": "Skills draft card fits the viewport without horizontal overflow and its provenance link is discoverable",
+      "ok": true,
+      "detail": {
+        "overflow": false,
+        "docOverflow": false,
+        "width": 390
+      }
+    },
+    {
+      "name": "new provenance link meets its pointer target (mobile >=44px, desktop >=24px height)",
+      "ok": true,
+      "detail": {
+        "link": {
+          "text": "查看来源会话",
+          "href": "/sessions/sess_11ab1c265dfb8355877d8d3a",
+          "h": 44,
+          "w": 95,
+          "x": 184,
+          "y": 331,
+          "color": "rgb(45, 108, 78)"
+        },
+        "mode": "mobile",
+        "requiredHeight": 44
+      }
+    },
+    {
+      "name": "axe at Skills Agent draft reports zero violations (incomplete contrast still not a WCAG pass)",
+      "ok": true,
+      "detail": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "clicking 查看来源会话 navigates to the exact own QA Session",
+      "ok": true,
+      "detail": {
+        "path": "/sessions/sess_11ab1c265dfb8355877d8d3a"
+      }
+    },
+    {
+      "name": "hard navigation back keeps the persisted disabled draft and provenance data",
+      "ok": true,
+      "detail": {
+        "badge": true,
+        "link": "/sessions/sess_11ab1c265dfb8355877d8d3a",
+        "checked": "false",
+        "note": "Agent 草稿默认停用。请先审阅内容，再手动启用并绑定到智能体。"
+      }
+    },
+    {
+      "name": "draft toggle is initially off and labelled for enabling before the UI action",
+      "ok": true,
+      "detail": {
+        "switch": {
+          "label": "启用 验收草稿 my4e8n66f150f",
+          "checked": "false",
+          "disabled": false,
+          "h": 32,
+          "w": 46,
+          "x": 28,
+          "y": 650
+        },
+        "note": "Agent 草稿默认停用。请先审阅内容，再手动启用并绑定到智能体。"
+      }
+    },
+    {
+      "name": "real click on the draft switch enables the Agent-created skill through the existing API",
+      "ok": true,
+      "detail": {
+        "switch": {
+          "label": "停用 验收草稿 my4e8n66f150f",
+          "checked": "true",
+          "disabled": false,
+          "h": 32,
+          "w": 46,
+          "x": 28,
+          "y": 577
+        },
+        "enabled": true,
+        "latest": "1798287999644000"
+      }
+    },
+    {
+      "name": "enabled Agent skill keeps its Agent badge and loses only the disabled-review note",
+      "ok": true,
+      "detail": {
+        "badge": true,
+        "chips": [
+          "自定义",
+          "Agent 创建",
+          "不可变快照"
+        ],
+        "note": "",
+        "text": "验收草稿 my4e8n66f150f 最新版本 …644000 · 更新于 刚刚 已启用 v489-new-mobile-my4e8n66f150f 自定义 Agent 创建 不可变快照 查看来源会话 验收草稿的用途说明，供后续审核。描述标记 V489-DESC-CREATE-my4e8n66f150f。 # 发布前检查验收草稿 1. 逐条核对验收记录。 2. 保留未完成项。 正文标记 V489-BODY-CREATE-my4e8n66f150f。 版本 新版本 删除"
+      }
+    },
+    {
+      "name": "enabling a draft still does not auto-bind it to the Agent",
+      "ok": true,
+      "detail": {
+        "skills": [
+          {
+            "type": "custom",
+            "skill_id": "skill_398094924840cc9b9f7c19e3"
+          }
+        ]
+      }
+    },
+    {
+      "name": "enabling a skill is metadata only: no new ledger row, model credits or canonical session events",
+      "ok": true,
+      "detail": {
+        "ledgerRows": 2,
+        "credits": 0.13
+      }
+    },
+    {
+      "name": "axe at enabled Agent-created skill reports zero violations (incomplete contrast still not a WCAG pass)",
+      "ok": true,
+      "detail": {
+        "violations": 0
+      }
+    },
+    {
+      "name": "no browser console, runtime, log or HTTP API errors occurred in this real QA flow",
+      "ok": true,
+      "detail": {
+        "console": 0,
+        "runtime": 0,
+        "log": 0,
+        "http": 0
+      }
+    },
+    {
+      "name": "finally removes this run's own Session and both QA skills and verifies they are no longer visible",
+      "ok": true,
+      "detail": {
+        "session": 200,
+        "sessionAfter": 404,
+        "created": 200,
+        "createdAfter": 404,
+        "original": 200,
+        "originalAfter": 404
+      }
+    }
+  ],
+  "axe": [
+    {
+      "state": "v489-mobile-skills-agent-draft",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 35,
+      "incomplete": [],
+      "incompleteNodes": 0
+    },
+    {
+      "state": "v489-mobile-skills-agent-draft-enabled",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 35,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 1
+        }
+      ],
+      "incompleteNodes": 1
+    }
+  ],
+  "screens": [
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v489-mobile-01-real-skillwrite-turn.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v489-mobile-02-skills-agent-draft.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v489-mobile-03-source-session-returned.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v489-mobile-04-skills-agent-draft-enabled.png"
+  ],
+  "states": {
+    "draftCard": {
+      "found": true,
+      "cards": 2,
+      "title": "验收草稿 my4e8n66f150f",
+      "text": "验收草稿 my4e8n66f150f 最新版本 …644000 · 更新于 刚刚 已停用 v489-new-mobile-my4e8n66f150f 自定义 Agent 创建 不可变快照 查看来源会话 Agent 草稿默认停用。请先审阅内容，再手动启用并绑定到智能体。 验收草稿的用途说明，供后续审核。描述标记 V489-DESC-CREATE-my4e8n66f150f。 # 发布前检查验收草稿 1. 逐条核对验收记录。 2. 保留未完成项。 正文标记 V489-BODY-CREATE-my4e8n66f150f。 版本 新版本 删除",
+      "agentBadge": true,
+      "chips": [
+        "自定义",
+        "Agent 创建",
+        "不可变快照"
+      ],
+      "note": "Agent 草稿默认停用。请先审阅内容，再手动启用并绑定到智能体。",
+      "link": {
+        "text": "查看来源会话",
+        "href": "/sessions/sess_11ab1c265dfb8355877d8d3a",
+        "h": 44,
+        "w": 95,
+        "x": 184,
+        "y": 331,
+        "color": "rgb(45, 108, 78)"
+      },
+      "sw": {
+        "label": "启用 验收草稿 my4e8n66f150f",
+        "checked": "false",
+        "disabled": false,
+        "h": 32,
+        "w": 46,
+        "x": 28,
+        "y": 650
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "rect": {
+        "x": 14,
+        "y": 231,
+        "w": 362,
+        "h": 465
+      }
+    },
+    "afterReload": {
+      "found": true,
+      "cards": 2,
+      "title": "验收草稿 my4e8n66f150f",
+      "text": "验收草稿 my4e8n66f150f 最新版本 …644000 · 更新于 刚刚 已停用 v489-new-mobile-my4e8n66f150f 自定义 Agent 创建 不可变快照 查看来源会话 Agent 草稿默认停用。请先审阅内容，再手动启用并绑定到智能体。 验收草稿的用途说明，供后续审核。描述标记 V489-DESC-CREATE-my4e8n66f150f。 # 发布前检查验收草稿 1. 逐条核对验收记录。 2. 保留未完成项。 正文标记 V489-BODY-CREATE-my4e8n66f150f。 版本 新版本 删除",
+      "agentBadge": true,
+      "chips": [
+        "自定义",
+        "Agent 创建",
+        "不可变快照"
+      ],
+      "note": "Agent 草稿默认停用。请先审阅内容，再手动启用并绑定到智能体。",
+      "link": {
+        "text": "查看来源会话",
+        "href": "/sessions/sess_11ab1c265dfb8355877d8d3a",
+        "h": 44,
+        "w": 95,
+        "x": 184,
+        "y": 331,
+        "color": "rgb(45, 108, 78)"
+      },
+      "sw": {
+        "label": "启用 验收草稿 my4e8n66f150f",
+        "checked": "false",
+        "disabled": false,
+        "h": 32,
+        "w": 46,
+        "x": 28,
+        "y": 650
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "rect": {
+        "x": 14,
+        "y": 231,
+        "w": 362,
+        "h": 465
+      }
+    },
+    "enabledCard": {
+      "found": true,
+      "cards": 2,
+      "title": "验收草稿 my4e8n66f150f",
+      "text": "验收草稿 my4e8n66f150f 最新版本 …644000 · 更新于 刚刚 已启用 v489-new-mobile-my4e8n66f150f 自定义 Agent 创建 不可变快照 查看来源会话 验收草稿的用途说明，供后续审核。描述标记 V489-DESC-CREATE-my4e8n66f150f。 # 发布前检查验收草稿 1. 逐条核对验收记录。 2. 保留未完成项。 正文标记 V489-BODY-CREATE-my4e8n66f150f。 版本 新版本 删除",
+      "agentBadge": true,
+      "chips": [
+        "自定义",
+        "Agent 创建",
+        "不可变快照"
+      ],
+      "note": "",
+      "link": {
+        "text": "查看来源会话",
+        "href": "/sessions/sess_11ab1c265dfb8355877d8d3a",
+        "h": 44,
+        "w": 95,
+        "x": 184,
+        "y": 321,
+        "color": "rgb(45, 108, 78)"
+      },
+      "sw": {
+        "label": "停用 验收草稿 my4e8n66f150f",
+        "checked": "true",
+        "disabled": false,
+        "h": 32,
+        "w": 46,
+        "x": 28,
+        "y": 577
+      },
+      "overflow": false,
+      "docOverflow": false,
+      "rect": {
+        "x": 14,
+        "y": 222,
+        "w": 362,
+        "h": 402
+      }
+    }
+  },
+  "fixture": {
+    "stamp": "my4e8n66f150f",
+    "model": "opencode-go:deepseek-v4.1-flash",
+    "agentId": "agent_fe385cdb0ebf1eb82a6a6894",
+    "sessionId": "sess_11ab1c265dfb8355877d8d3a",
+    "originalSkillId": "skill_398094924840cc9b9f7c19e3",
+    "originalName": "v489-orig-mobile-my4e8n66f150f",
+    "originalTitle": "QA 原始流程 my4e8n66f150f",
+    "createdName": "v489-new-mobile-my4e8n66f150f",
+    "createdTitle": "验收草稿 my4e8n66f150f",
+    "originalVersion": "1798287992167000",
+    "markers": {
+      "dCreate": "V489-DESC-CREATE-my4e8n66f150f",
+      "bCreate": "V489-BODY-CREATE-my4e8n66f150f",
+      "dUpdate": "V489-DESC-UPDATE-my4e8n66f150f",
+      "bUpdate": "V489-BODY-UPDATE-my4e8n66f150f",
+      "FINAL": "V489-READY-my4e8n66f150f"
+    }
+  },
+  "turn": {
+    "fromEventCount": 0,
+    "beforeCredits": 0,
+    "beforeLedgerCount": 0,
+    "idle": true,
+    "elapsedMs": 7827,
+    "stopReason": "end_turn",
+    "finalAnswer": "V489-READY-my4e8n66f150f",
+    "answerCount": 1,
+    "allToolNames": [
+      "SkillWrite",
+      "SkillWrite"
+    ],
+    "skillWriteCount": 2,
+    "useBriefs": [
+      {
+        "id": "evt_70df0fc0c9ef01c99693ab4b9a450a36",
+        "action": "create",
+        "name": "v489-new-mobile-my4e8n66f150f",
+        "skill_id": null,
+        "has_result": true,
+        "is_error": false,
+        "result_ok": null,
+        "result_action": null,
+        "result_text": "已创建技能草稿 v489-new-mobile-my4e8n66f150f（skill_fa97258238701f32b099b8b1，版本 v1798287999644000），当前为停用状态。请告诉用户到「技能」页面审阅内容后启用，并在需要使用它的智能体中绑定；本轮不会自动激活它。"
+      },
+      {
+        "id": "evt_c6aefcee35abddccf51735ad039f5569",
+        "action": "update",
+        "name": null,
+        "skill_id": "skill_398094924840cc9b9f7c19e3",
+        "has_result": true,
+        "is_error": false,
+        "result_ok": null,
+        "result_action": null,
+        "result_text": "已更新技能 v489-orig-mobile-my4e8n66f150f（skill_398094924840cc9b9f7c19e3），追加了不可变版本 v1798287999651000。本轮已经激活的技能正文不会改变；之后按 latest 解析的绑定会使用新版本。"
+      }
+    ],
+    "modelRequestSpans": 2,
+    "modelErrors": 0,
+    "sessionErrors": 0,
+    "afterCredits": 0.13,
+    "creditsDelta": 0.13,
+    "deltaCount": 14,
+    "ledgerAfterCount": 2,
+    "ledgerBrief": [
+      {
+        "id": "usg_b38440a2916ec9d18735e56b",
+        "credits": 0.05,
+        "input_tokens": 3844,
+        "output_tokens": 16,
+        "model_key": "opencode-go:deepseek-v4.1-flash"
+      },
+      {
+        "id": "usg_089cddd567566bc96ee0d3d9",
+        "credits": 0.08,
+        "input_tokens": 3323,
+        "output_tokens": 521,
+        "model_key": "opencode-go:deepseek-v4.1-flash"
+      }
+    ]
+  },
+  "createdSkill": {
+    "id": "skill_fa97258238701f32b099b8b1",
+    "display_title": "验收草稿 my4e8n66f150f",
+    "name": "验收草稿 my4e8n66f150f",
+    "package_name": "v489-new-mobile-my4e8n66f150f",
+    "description": "验收草稿的用途说明，供后续审核。描述标记 V489-DESC-CREATE-my4e8n66f150f。",
+    "content": "---\nname: v489-new-mobile-my4e8n66f150f\ndescription: 验收草稿的用途说明，供后续审核。描述标记 V489-DESC-CREATE-my4e8n66f150f。\n---\n\n# 发布前检查验收草稿\n\n1. 逐条核对验收记录。\n2. 保留未完成项。\n\n正文标记 V489-BODY-CREATE-my4e8n66f150f。\n",
+    "enabled": false,
+    "latest_version": "1798287999644000",
+    "source": "custom",
+    "metadata": {
+      "authored_by": "agent",
+      "source_session_id": "sess_11ab1c265dfb8355877d8d3a",
+      "source_turn_id": "turn_817399e11e6342ad1b471bf6"
+    },
+    "created_at": "2026-12-26T12:26:39.644Z",
+    "updated_at": "2026-12-26T12:26:39.644Z"
+  },
+  "originalBefore": {
+    "id": "skill_398094924840cc9b9f7c19e3",
+    "display_title": "QA 原始流程 my4e8n66f150f",
+    "name": "QA 原始流程 my4e8n66f150f",
+    "package_name": "v489-orig-mobile-my4e8n66f150f",
+    "description": "这是一个自有的隔离验收原始流程，只用于技能更新，不适用于其他任务。原始标记 V489-ORIGINAL-DESC-my4e8n66f150f。",
+    "content": "---\nname: \"v489-orig-mobile-my4e8n66f150f\"\ndescription: \"这是一个自有的隔离验收原始流程，只用于技能更新，不适用于其他任务。原始标记 V489-ORIGINAL-DESC-my4e8n66f150f。\"\n---\n\n# 原始流程\n\n仅用于 v4.89 自有验收的原始正文。\n\n原始标记 V489-ORIGINAL-BODY-my4e8n66f150f。\n",
+    "enabled": true,
+    "latest_version": "1798287992167000",
+    "source": "custom",
+    "metadata": {},
+    "created_at": "2026-12-26T12:26:32.167Z",
+    "updated_at": "2026-12-26T12:26:32.167Z",
+    "versions": [
+      {
+        "version": "1798287992167000",
+        "content_sha256": "0ae67a194b2e55c36a0dfcdb425f3467999b3bd5bd1df99775b581500a4fa25c",
+        "content_size": 500,
+        "description": "这是一个自有的隔离验收原始流程，只用于技能更新，不适用于其他任务。原始标记 V489-ORIGINAL-DESC-my4e8n66f150f。",
+        "directory": "v489-orig-mobile-my4e8n66f150f"
+      }
+    ]
+  },
+  "originalAfter": {
+    "id": "skill_398094924840cc9b9f7c19e3",
+    "display_title": "QA 原始流程 my4e8n66f150f",
+    "name": "QA 原始流程 my4e8n66f150f",
+    "package_name": "v489-orig-mobile-my4e8n66f150f",
+    "description": "验收原始流程的更新说明，补充遗漏项检查。描述标记 V489-DESC-UPDATE-my4e8n66f150f。",
+    "content": "---\nname: v489-orig-mobile-my4e8n66f150f\ndescription: 验收原始流程的更新说明，补充遗漏项检查。描述标记 V489-DESC-UPDATE-my4e8n66f150f。\n---\n\n# 发布前复查验收流程\n\n1. 核对验收记录。\n2. 补充遗漏项检查。\n\n正文标记 V489-BODY-UPDATE-my4e8n66f150f。\n",
+    "enabled": true,
+    "latest_version": "1798287999651000",
+    "source": "custom",
+    "metadata": {},
+    "created_at": "2026-12-26T12:26:32.167Z",
+    "updated_at": "2026-12-26T12:26:39.651Z",
+    "versions": [
+      {
+        "version": "1798287999651000",
+        "content_sha256": "f8743e0299f06c600787d7f83de064555e02e2f3a456399cbbbf9f519861a6e7",
+        "content_size": 474,
+        "description": "验收原始流程的更新说明，补充遗漏项检查。描述标记 V489-DESC-UPDATE-my4e8n66f150f。",
+        "directory": "v489-orig-mobile-my4e8n66f150f"
+      },
+      {
+        "version": "1798287992167000",
+        "content_sha256": "0ae67a194b2e55c36a0dfcdb425f3467999b3bd5bd1df99775b581500a4fa25c",
+        "content_size": 500,
+        "description": "这是一个自有的隔离验收原始流程，只用于技能更新，不适用于其他任务。原始标记 V489-ORIGINAL-DESC-my4e8n66f150f。",
+        "directory": "v489-orig-mobile-my4e8n66f150f"
+      }
+    ]
+  },
+  "apiCalls": [],
+  "errors": {
+    "console": [],
+    "runtime": [],
+    "log": [],
+    "http": []
+  },
+  "fatal": null,
+  "cleanup": {
+    "session": 200,
+    "agentArchive": 200,
+    "createdSkill": 200,
+    "originalSkill": 200,
+    "sessionAfter": 404,
+    "createdSkillAfter": 404,
+    "originalSkillAfter": 404,
+    "agentArchived": true
+  },
+  "passed": 30,
+  "total": 30,
+  "failed": 0,
+  "elapsed": 19162
+}

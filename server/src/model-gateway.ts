@@ -5,6 +5,7 @@ import { getModelInfo, estimateCredits } from './model-catalog.ts';
 import { decodeStrictBase64, inspectImage, supportsImage, IMAGE_MIME_TYPES, MAX_IMAGES_PER_MESSAGE, MAX_IMAGE_BYTES, MAX_TOTAL_IMAGE_BYTES } from './attachments.ts';
 import { beginArchitectureCall } from './telemetry/architecture.ts';
 import { applyAgentMemoryAction } from './agent-memory.ts';
+import { applyAgentSkillAction } from './agent-skill.ts';
 import { supportedReasoningEfforts } from './reasoning-effort.ts';
 
 /**
@@ -15,7 +16,7 @@ import { supportedReasoningEfforts } from './reasoning-effort.ts';
  * call-limited, expires, and is revoked when the turn finalizes. Requests arrive as
  * NDJSON from the runtime; provider streaming is re-encoded as NDJSON to the sandbox.
  */
-export type ModelCapability = { token: string; workspaceId: string; sessionId: string; turnId: string; modelKey: string; expiresAt: number; calls: number; maxCalls: number; memoryStoreIds: string[]; memoryWrites: number; maxMemoryWrites: number; reasoningEffort?: string };
+export type ModelCapability = { token: string; workspaceId: string; sessionId: string; turnId: string; modelKey: string; expiresAt: number; calls: number; maxCalls: number; memoryStoreIds: string[]; memoryWrites: number; maxMemoryWrites: number; boundSkillIds: string[]; skillWrites: number; maxSkillWrites: number; reasoningEffort?: string };
 const capabilities = new Map<string, ModelCapability>();
 let server: http.Server | null = null;
 let boundPort = 0;
@@ -75,7 +76,7 @@ export function modelGatewayStatus(): { running: boolean; host: string; port: nu
   return { running: !!server, host: boundHost, port: boundPort, announce_url: server ? modelGatewayAnnounceUrl() : '' };
 }
 
-export function issueModelCapability(input: { workspaceId: string; sessionId: string; turnId: string; modelKey: string; memoryStoreIds?: string[]; maxSteps?: number; reasoningEffort?: string }): { token: string; url: string; memoryUrl: string } {
+export function issueModelCapability(input: { workspaceId: string; sessionId: string; turnId: string; modelKey: string; memoryStoreIds?: string[]; boundSkillIds?: string[]; maxSteps?: number; reasoningEffort?: string }): { token: string; url: string; memoryUrl: string; skillUrl: string } {
   if (!server) throw new Error('Model Gateway 尚未启动。');
   // A session may raise/lower its logical-step budget; the transport call ceiling must scale with the SAME value.
   const requestedSteps = Number.isFinite(input.maxSteps) ? Math.floor(Number(input.maxSteps)) : Math.max(1, Number(process.env.YANGCLOUD_MAX_STEPS || 12));
@@ -84,19 +85,23 @@ export function issueModelCapability(input: { workspaceId: string; sessionId: st
   const memoryStoreIds = [...new Set((Array.isArray(input.memoryStoreIds) ? input.memoryStoreIds : []).filter((id): id is string => typeof id === 'string' && id.length > 0 && id.length <= 200))].slice(0, 32);
   const memoryWritesLimit = Math.trunc(Number(process.env.YANGCLOUD_MEMORY_WRITES_PER_TURN || 8));
   const maxMemoryWrites = Number.isFinite(memoryWritesLimit) ? Math.max(1, Math.min(32, memoryWritesLimit)) : 8;
+  const boundSkillIds = [...new Set((Array.isArray(input.boundSkillIds) ? input.boundSkillIds : []).filter((id): id is string => typeof id === 'string' && id.length > 0 && id.length <= 200))].slice(0, 64);
+  const skillWritesLimit = Math.trunc(Number(process.env.YANGCLOUD_SKILL_WRITES_PER_TURN || 2));
+  const maxSkillWrites = Number.isFinite(skillWritesLimit) ? Math.max(1, Math.min(8, skillWritesLimit)) : 2;
   const requestedEffort = typeof input.reasoningEffort === 'string' ? input.reasoningEffort.trim() : '';
   const capInfo = getModelInfo(input.modelKey);
   const reasoningEffort = requestedEffort && supportedReasoningEfforts(capInfo).includes(requestedEffort) ? requestedEffort : undefined;
   capabilities.set(token, { token, workspaceId: input.workspaceId, sessionId: input.sessionId, turnId: input.turnId, modelKey: input.modelKey,
     expiresAt: Date.now() + Math.max(60_000, Number(process.env.YANGCLOUD_MODEL_CAPABILITY_TTL_MS || 3600_000)), calls: 0, maxCalls: Math.max(3, maxSteps * 3 + 2),
-    memoryStoreIds, memoryWrites: 0, maxMemoryWrites, reasoningEffort });
+    memoryStoreIds, memoryWrites: 0, maxMemoryWrites, boundSkillIds, skillWrites: 0, maxSkillWrites, reasoningEffort });
   const url = modelGatewayAnnounceUrl();
-  return { token, url, memoryUrl: memoryUrlFor(url) };
+  return { token, url, memoryUrl: memoryUrlFor(url), skillUrl: auxiliaryUrlFor(url, 'skill') };
 }
-function memoryUrlFor(chatUrl: string): string {
-  try { const u = new URL(chatUrl); if (u.pathname.endsWith('/chat')) u.pathname = u.pathname.slice(0, -5) + '/memory'; return u.toString(); }
-  catch { return chatUrl.replace(/\/chat\/?$/, '/memory'); }
+function auxiliaryUrlFor(chatUrl: string, endpoint: 'memory' | 'skill'): string {
+  try { const u = new URL(chatUrl); if (u.pathname.endsWith('/chat')) u.pathname = u.pathname.slice(0, -4) + endpoint; return u.toString(); }
+  catch { return chatUrl.replace(/\/chat\/?$/, '/' + endpoint); }
 }
+function memoryUrlFor(chatUrl: string): string { return auxiliaryUrlFor(chatUrl, 'memory'); }
 export function revokeModelCapability(token: string): void { capabilities.delete(token); }
 
 function bearer(req: http.IncomingMessage): string {
@@ -172,7 +177,7 @@ function sanitizeTools(value: any): any[] | undefined {
 }
 
 async function handle(req: http.IncomingMessage, res: http.ServerResponse): Promise<void> {
-  if (req.method !== 'POST' || (req.url !== '/v1/chat' && req.url !== '/v1/memory')) return ndjsonError(res, 404, 'not_found', 'Model Gateway endpoint not found.');
+  if (req.method !== 'POST' || (req.url !== '/v1/chat' && req.url !== '/v1/memory' && req.url !== '/v1/skill')) return ndjsonError(res, 404, 'not_found', 'Model Gateway endpoint not found.');
   const token = bearer(req); const cap = token ? capabilities.get(token) : undefined;
   if (!cap) return ndjsonError(res, 401, 'invalid_capability', 'Invalid or revoked model capability.');
   if (Date.now() > cap.expiresAt) { capabilities.delete(token); return ndjsonError(res, 401, 'capability_expired', 'Model capability expired.'); }
@@ -183,6 +188,13 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse): Prom
     let input: unknown;
     try { input = await readBody(req); return json(res, 200, applyAgentMemoryAction({ workspaceId: cap.workspaceId, sessionId: cap.sessionId, turnId: cap.turnId, memoryStoreIds: cap.memoryStoreIds }, input)); }
     catch (e: any) { return ndjsonError(res, Number(e?.status) || 400, e?.code || 'memory_write_failed', String(e?.message || e), false); }
+  }
+  if (req.url === '/v1/skill') {
+    if (cap.skillWrites >= cap.maxSkillWrites) return ndjsonError(res, 429, 'skill_write_exhausted', '本轮可执行的技能修改次数已用尽。', false);
+    cap.skillWrites++;
+    let input: unknown;
+    try { input = await readBody(req); return json(res, 200, await applyAgentSkillAction({ workspaceId: cap.workspaceId, sessionId: cap.sessionId, turnId: cap.turnId, boundSkillIds: cap.boundSkillIds }, input)); }
+    catch (e: any) { return ndjsonError(res, Number(e?.status) || 400, e?.code || 'skill_write_failed', String(e?.message || e), false); }
   }
   if (cap.calls >= cap.maxCalls) return ndjsonError(res, 429, 'capability_exhausted', '本次 turn 的模型调用额度已用尽。', false);
   cap.calls++;

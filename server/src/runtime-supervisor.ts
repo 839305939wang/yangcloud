@@ -36,7 +36,7 @@ export type RuntimeInitOptions = {
   /** The user explicitly reset model context; older history is omitted without deletion. */ contextReset?: boolean;
   /** User-authored guidance for this session's future turns; lower priority than platform rules. */ userInstructions?: string;
   attachments?: Array<{ file_id: string; filename: string; mime_type: string; size_bytes: number; path: string }>;
-  gateway: { url: string; token: string; memoryUrl?: string };
+  gateway: { url: string; token: string; memoryUrl?: string; skillUrl?: string };
   startedAt: string;
   signal: AbortSignal; onEvent: (event: any) => void;
 };

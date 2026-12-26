@@ -28,6 +28,7 @@ const { recoverPersistedTurns, runtimeSchedulerSnapshot, PLAN_TOOL_DEFINITION } 
 const { ConcurrencyGate, parseConcurrencyLimit, DEFAULT_MAX_ACTIVE_TURNS, MAX_ACTIVE_TURNS_LIMIT } = await import('../server/src/concurrency-gate.ts');
 const { waitForTasksWithGrace } = await import('../server/src/shutdown-grace.ts');
 const { MEMORY_WRITE_TOOL_DEFINITION } = await import('../server/src/agent-memory.ts');
+const { SKILL_WRITE_TOOL_DEFINITION } = await import('../server/src/agent-skill.ts');
 const { startModelGateway, stopModelGateway, issueModelCapability, revokeModelCapability } = await import('../server/src/model-gateway.ts');
 let modelGatewayRunning = false;
 initDb();
@@ -808,6 +809,36 @@ try {
     const persisted = all<any>('SELECT id,content FROM memories WHERE store_id=? ORDER BY created_at ASC, rowid ASC', storeId);
     const second = await runSandboxRuntime({ sessionId: s.id, workspaceId: 'ws_local', turnId: turnMarker + '_next', boundSkills: [], basePrompt: BASE, modelKey: MODEL_KEY, memories: persisted.map((m: any) => m.content), memoryItems: persisted, history: [{ role: 'user', content: '你记得我的偏好吗？' }], tools: toolsWithMemory, maxSteps: 2, timeoutMs: 30000, gateway: { url: gw2.url, token: cap2.token, memoryUrl: cap2.memoryUrl }, startedAt: tsNow, signal: new AbortController().signal, onEvent: () => {} });
     eq(second.stop_reason, 'end_turn', 'next turn completes'); eq(gw2.requests.length, 1, 'next turn one model call'); expect(sysOf(gw2.requests[0]).includes(updatedText), 'next turn prompt reads persisted updated memory'); expect(!sysOf(gw2.requests[0]).includes(seedText), 'deleted memory is not resurrected'); revokeModelCapability(cap2.token);
+  });
+  await check('real Docker Runtime SkillWrite creates a disabled draft and appends an immutable bound-skill version through host capability', async () => {
+    const boundName = 'skillwrite-bound-' + process.pid; const draftName = 'skillwrite-draft-' + process.pid;
+    const initialPkg = await readSkillUpload([{ originalname: boundName + '/SKILL.md', buffer: Buffer.from(buildSkillManifest(boundName, '初始流程说明', '# 初始流程\n\nSKILL_WRITE_INITIAL_488')) }]);
+    const boundSkill = createSkill('ws_local', initialPkg);
+    const boundOld = get<any>('SELECT * FROM skill_versions WHERE skill_id=? AND version=?', boundSkill.skill.id, boundSkill.version.version);
+    const boundResolved = resolveBoundSkills('ws_local', [{ type: 'custom', skill_id: boundSkill.skill.id, version: boundSkill.version.version }]);
+    const s = makeSession('SkillWrite real Docker Runtime'); const turnMarker = 'turn_runtime_skill_e2e_' + process.pid;
+    await startModelGateway(); modelGatewayRunning = true;
+    const cap = issueModelCapability({ workspaceId: 'ws_local', sessionId: s.id, turnId: turnMarker, modelKey: MODEL_KEY, boundSkillIds: [boundSkill.skill.id] });
+    const gw = new FakeGateway((index, body) => {
+      if (index === 0) return { credits: 0.01, toolCalls: [call('skill_create_e2e', 'SkillWrite', { action: 'create', name: draftName, title: 'Runtime 复盘草稿', description: 'Runtime 草稿说明', instructions: '# 复盘草稿\n\nSKILL_WRITE_DRAFT_488' })] };
+      if (index === 1) {
+        const draft = get<any>('SELECT * FROM skills WHERE workspace_id=? AND package_name=?', 'ws_local', draftName); expect(draft, 'draft persisted before the next model step'); eq(draft.enabled, 0, 'new draft is disabled for review');
+        return { credits: 0.01, toolCalls: [call('skill_update_e2e', 'SkillWrite', { action: 'update', skill_id: boundSkill.skill.id, description: '更新后的流程说明', instructions: '# 更新流程\n\nSKILL_WRITE_UPDATED_488' })] };
+      }
+      expect(sysOf(body).includes('## 技能维护'), 'skill maintenance instructions stay in the prompt'); return { credits: 0.01, content: 'SKILL_WRITE_E2E_OK', delta: 'SKILL_WRITE_E2E_OK' };
+    });
+    gw.token = cap.token; await gw.start();
+    const events: any[] = [];
+    const outcome = await runSandboxRuntime({ sessionId: s.id, workspaceId: 'ws_local', turnId: turnMarker, boundSkills: boundResolved, basePrompt: BASE, modelKey: MODEL_KEY, memories: [], history: [{ role: 'user', content: '请把这个流程做成可复用技能，并更新已绑定的流程。' }], tools: [...tools, SKILL_WRITE_TOOL_DEFINITION], maxSteps: 6, timeoutMs: 40000, gateway: { url: gw.url, token: cap.token, memoryUrl: cap.memoryUrl, skillUrl: cap.skillUrl }, startedAt: new Date().toISOString(), signal: new AbortController().signal, onEvent: e => events.push(e) });
+    eq(outcome.stop_reason, 'end_turn', 'SkillWrite turn ends normally'); eq(gw.requests.length, 3, 'two write steps plus closing answer'); eq(events.filter(e => e.type === 'tool_result').length, 2, 'two host-applied SkillWrite results');
+    expect((gw.requests[0].tools || []).some((t: any) => t.name === 'SkillWrite'), 'SkillWrite schema offered to the model');
+    expect(sysOf(gw.requests[0]).includes('## 技能维护') && sysOf(gw.requests[0]).includes('[' + boundSkill.skill.id + ']') && sysOf(gw.requests[0]).includes(boundName), 'prompt lists the bound skill with its bracket id');
+    for (const ev of events.filter(e => e.type === 'tool_result')) expect(!ev.is_error && String(ev.text || '').length > 0, 'SkillWrite tool result is readable success');
+    const draft = get<any>('SELECT * FROM skills WHERE workspace_id=? AND package_name=?', 'ws_local', draftName); expect(draft && draft.enabled === 0, 'new skill is a disabled draft after the turn');
+    const meta = JSON.parse(draft.metadata || '{}'); eq(meta.authored_by, 'agent', 'agent provenance metadata'); eq(meta.source_session_id, s.id, 'skill source session'); eq(meta.source_turn_id, turnMarker, 'skill source turn');
+    const versions = all<any>('SELECT * FROM skill_versions WHERE skill_id=? ORDER BY rowid ASC', boundSkill.skill.id); eq(versions.length, 2, 'bound skill received one appended version'); eq(versions[0].content, boundOld.content, 'old immutable version content untouched');
+    const latest = get<any>('SELECT * FROM skills WHERE id=?', boundSkill.skill.id); expect(latest.latest_version !== boundSkill.version.version, 'latest version identifier advanced'); eq(latest.description, '更新后的流程说明', 'description is updated'); expect(latest.content.includes('SKILL_WRITE_UPDATED_488'), 'new manifest is stored'); const newest = get<any>('SELECT * FROM skill_versions WHERE skill_id=? AND version=?', boundSkill.skill.id, latest.latest_version); expect(newest.content.includes('SKILL_WRITE_UPDATED_488'), 'new version row readable');
+    revokeModelCapability(cap.token);
   });
   await check('per-session instructions reach the model prompt in execute and direct modes', async () => {
     const guidance = '请始终用「松石」称呼我，并在每次答案最后写 RUNTIME_INSTR_484。';

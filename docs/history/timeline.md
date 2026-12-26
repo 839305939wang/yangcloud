@@ -1,6 +1,6 @@
 # 开发时间线与版本演进
 
-> 2026-12-26 · v4.88.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-26 · v4.89.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
@@ -458,7 +458,14 @@
 
 尚未修复的边界不藏在本历史里：列在[路线与边界](./roadmap-and-limits.md)并保持验收“未验证/未做”的描述。本时间线只记录版本事实和关键纠正；细的逐轮长记录在 [v1.0 开发日志](../archive/v1.0/06-DEVELOPMENT-LOG.md)、[v2.1 生产记录](../archive/v2.1-production.md) 与各 ADR。
 
-## v4.88.0 重新开始上下文：免费跳过较早消息，原会话完整保留（当前）
+## v4.89.0 Agent 可经受限 SkillWrite 起草并更新可复用技能（当前）
+- 已有技能要由用户手工打包上传；用户希望让 Agent 把一次真实工作的步骤沉淀为可复用技能，又能保留人工审阅边界。新增原生 `SkillWrite`（create／update）供 execute／consult 的普通有工具回合使用：只在模型选择调用时生效，direct／recap 与无工具收尾不提供；不是安全审批、自动学习或对模型服从的保证。
+- 新增 `server/src/agent-skill.ts`：create 严格验证名称、标题≤120、描述≤1000、说明≤20000 Unicode 码点，写入既有技能库后立即停用，metadata 记 `authored_by:agent`、`source_session_id` 与 `source_turn_id`；不要求先绑定。update 仅能更新本轮 capability 已绑定的技能，追加既有不可变版本；重复最新内容幂等，未绑定／跨租户／缺失拒绝，当前回合激活正文与旧版本不变。无新表、列、公开 REST 路由、依赖或页面。
+- Runtime 经宿主短时 turn capability 的 `POST /v1/skill` 提交，provider key 不出宿主；capability 限本轮 `boundSkillIds`（最多64），独立配额 `YANGCLOUD_SKILL_WRITES_PER_TURN` 默认2、clamp1–8，在读取正文前计次，超额429 `skill_write_exhausted`。修复辅助 URL 拼接曾生成 `/v1/v1/skill` 的缺陷。Runtime「技能维护」提示列出绑定 id 与可创建指引；不自动启用或绑定新技能。
+- 技能页既有卡片增加「Agent 创建」来源标记、真实「查看来源会话」链接与停用审阅说明；启用后说明消失、标记与来源保留，既有开关只改 enabled，不产生额外事件、账本或费用。真实视觉检查发现来源链接桌面高度仅18px，修为浅绿描边药丸后桌面24×87px、手机44×95px 并重跑。
+- 新增 `tests/agent-skill.test.ts` 10项，Docker runtime 33项（+1）。全量 `pnpm verify` 退出0（`.research/qa/v489-final-verify.log`）：**645项自动检查／267 TS/TSX模块／267节点／0环／0层违规／Session组合96模块／Vite2013**；资产 `index-BD37-vvn.css`377.09kB、`index-DSXFZevt.js`1,229.68kB。加固生产 Chrome159 两视口各 **30/30**（共60/60），真实 Flash 一轮两次模型调用、两次 `SkillWrite`（create→update）、14事件、2账本，桌面 .12／手机 .13 credits；归档8 PNG＋2脱敏JSON、各两态 `violations=[]` 但 color-contrast incomplete 绝不当通过。详见 [ADR-0113](../decisions/0113-agent-authored-skills.md)、[架构](../architecture/agent-authored-skills.md) 与 [验收报告](../verification/acceptance-report.md)。
+
+## v4.88.0 重新开始上下文：免费跳过较早消息，原会话完整保留（历史）
 - 用户要能在同一会话换题但不想先为摘要付费；检查点摘要会收费且可能遗漏，删除历史或新建会话又丢设置、记录和工作区。新增免费、手动、可逆的上下文重置：未来普通回合与附件只读边界后的行，原事件、聊天、文件、记忆、模型、工具、预算、步骤与补充要求不变。
 - 经既有 `ensureColumn` 为 sessions 增 `context_reset_through_message_id`，既有上下文检查点视图加 `context_reset`；新 `POST`／`DELETE /api/v1/cloud/sessions/:id/context-reset` 同步改边界，无模型调用、账本、费用、updated_at、事件或 webhook。重置删除旧检查点并把二者边界做成互斥；重置后新检查点只整理新消息并再次计费，恢复清除边界。Runner 取 max 边界并过滤聊天与图片附件；Runtime 加「用户重新开始了上下文」提示，不把没发送的旧内容假装记得。
 - UI 的检查点卡有空／摘要／已重置三态，新增共享 Modal 重置确认、恢复完整上下文与内联回执／错误；确认说明条数、费用与保留范围。顺带修复生成检查点后 hook 丢 context_usage 的投影回归。测试时发现并修复 clearContextReset 的 SQL 错把 `WHERE id` 写成 `WHERE session_id`；新增上下文重置／摘要互斥／维护完整历史测试使 context-checkpoint 到14项，Docker runtime 32项。

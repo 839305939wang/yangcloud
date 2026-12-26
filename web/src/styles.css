@@ -4541,3 +4541,11 @@ body.modal-open { overflow: hidden; }
   .checkpoint-actions .btn { min-height: 44px; }
   .checkpoint-reset-dialog .modal-foot .btn { min-height: 44px; }
 }
+
+/* v4.89 SkillWrite provenance */
+.skill-id-row .agent-skill-chip { background: #edf5e7; border-color: #cddbbf; color: #355a37; font-weight: 600; }
+.skill-source-link { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 8px; border: 1px solid #cddbbf; border-radius: 999px; background: #edf5e7; color: #2d6c4e; font-size: 11.5px; font-weight: 600; line-height: 1.3; text-decoration: none; white-space: nowrap; }
+.skill-source-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+.skill-source-link:focus-visible { outline: 2px solid #2d6c4e; outline-offset: 2px; border-radius: 999px; }
+.skill-agent-note { font-size: 12px; line-height: 1.55; color: #4d5f50; background: #f1f6ec; border: 1px solid #dbe6d2; border-radius: 8px; padding: 7px 10px; margin: 0 0 10px; }
+@media (max-width: 600px) { .skill-source-link { min-height: 44px; padding: 6px 12px; } }

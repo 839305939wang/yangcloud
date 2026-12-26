@@ -10,6 +10,7 @@ import { emitWebhookEvent } from '../webhooks.ts';
 import { normalizeUserContent, userBlocksText } from '../attachments.ts';
 import { hasActiveTerminal } from '../terminal-service.ts';
 import { sessionModelKey } from '../session-model.ts';
+import { isContextCheckpointRunning } from '../context-checkpoint.ts';
 
 export const ALLOWED_EVENTS = ['user.message', 'user.interrupt', 'user.tool_confirmation', 'user.tool_result', 'user.custom_tool_result', 'user.define_outcome', 'system.message'];
 export const SSE_DELTA_TYPES = ['agent.message', 'agent.thinking'];
@@ -71,6 +72,7 @@ export function submitUserEvent(sessionId: string, blocks: any[], options: { ans
   const s = findSession(sessionId);
   if (s.archived_at) throw err(409, '已归档的 Session 不能接收用户消息。', 'conflict_error');
   if (hasActiveTerminal(sessionId)) throw err(409, '控制台终端正在连接这个沙箱。请先关闭终端并等待工作区同步，再向 Agent 发送消息。', 'conflict_error', 'terminal_active');
+  if (isContextCheckpointRunning(sessionId)) throw err(409, '上下文检查点正在生成，请等待完成后再发送消息。', 'conflict_error', 'context_checkpoint_running');
   // Normalize before any durable write: base64 images become workspace attachments and events
   // contain only file references. This validates pure-image messages as well as text+image.
   const normalized = normalizeUserContent(s.workspace_id, blocks, sessionModelKey(s.model || (parseJson(s.agent_snapshot, {}) as any).model || '', s.model_override));

@@ -1,0 +1,1295 @@
+{
+  "schema": "yangcloud-live-acceptance/v481",
+  "version": "4.81.0",
+  "feature": "context-checkpoint",
+  "mode": "desktop",
+  "viewport": [
+    1440,
+    900
+  ],
+  "status": "passed",
+  "passed": 43,
+  "total": 43,
+  "failed": 0,
+  "fatal": null,
+  "health": {
+    "name": "yangcloud",
+    "version": "4.81.0",
+    "status": "ok",
+    "remote_access": {
+      "registration": "closed",
+      "registration_enabled": false,
+      "secure_cookies": true,
+      "hsts": true,
+      "valid": true
+    }
+  },
+  "checks": [
+    {
+      "name": "hardened production health serves v4.81.0",
+      "ok": true,
+      "detail": {
+        "name": "yangcloud",
+        "version": "4.81.0",
+        "status": "ok",
+        "remote_access": {
+          "registration": "closed",
+          "registration_enabled": false,
+          "secure_cookies": true,
+          "hsts": true,
+          "valid": true
+        }
+      }
+    },
+    {
+      "name": "isolated QA Agent and idle session created on the real Flash model",
+      "ok": true,
+      "detail": {
+        "agentId": "agent_725d967d7619951ac86eb65b",
+        "agentName": "QA v4.81.0 检查点助手 desktop my3sviy3",
+        "model": "opencode-go:deepseek-v4.1-flash",
+        "responseMode": "execute",
+        "tools": [
+          {
+            "type": "agent_toolset_20260401",
+            "enabled_tools": [
+              "Bash",
+              "Read",
+              "Write",
+              "Edit",
+              "Glob",
+              "Grep",
+              "WebSearch",
+              "WebFetch"
+            ]
+          }
+        ],
+        "sessionId": "sess_a52f741d699e56973e270bab",
+        "sessionTitle": "QA v4.81.0 上下文检查点 desktop my3sviy3",
+        "modelName": "DeepSeek V4.1 Flash 1214"
+      }
+    },
+    {
+      "name": "new session starts without a checkpoint and has no records to organize",
+      "ok": true,
+      "detail": {
+        "checkpoint": null,
+        "total_messages": 0,
+        "messages_since_checkpoint": 0
+      }
+    },
+    {
+      "name": "empty checkpoint card explains the value and shows a native generate trigger",
+      "ok": true,
+      "detail": {
+        "buttonText": "生成检查点",
+        "buttonH": 34,
+        "overflow": false
+      }
+    },
+    {
+      "name": "real browser input accepts exact text ",
+      "ok": true,
+      "detail": {
+        "length": 76
+      }
+    },
+    {
+      "name": "first real turn completed and the canonical answer is visible",
+      "ok": true,
+      "detail": {
+        "idle": true,
+        "elapsed": 4558,
+        "status": "idle",
+        "usage": {
+          "model_credits": 0.04,
+          "sandbox_runtime_credits": 0,
+          "total_credits": 0.04,
+          "input_tokens": 2160,
+          "output_tokens": 187,
+          "calls": 0
+        },
+        "modelUsage": [
+          {
+            "credits": 0.04
+          }
+        ],
+        "eventTypes": [
+          "user.message",
+          "session.status_running",
+          "span.model_request_start",
+          "agent.thinking",
+          "agent.message",
+          "span.model_request_end",
+          "session.usage",
+          "session.status_idle"
+        ]
+      }
+    },
+    {
+      "name": "real browser input accepts exact text ",
+      "ok": true,
+      "detail": {
+        "length": 43
+      }
+    },
+    {
+      "name": "two real turns create older canonical records and no checkpoint exists yet",
+      "ok": true,
+      "detail": {
+        "checkpoint": null,
+        "total_messages": 4,
+        "messages_since_checkpoint": 4
+      }
+    },
+    {
+      "name": "before generation the card shows the pending count and real generate trigger",
+      "ok": true,
+      "detail": {
+        "counts": [],
+        "buttonText": "生成检查点",
+        "overflow": false
+      }
+    },
+    {
+      "name": "generate dialog is a focused modal with stats for exactly the pending records",
+      "ok": true,
+      "detail": {
+        "title": "生成上下文检查点",
+        "rect": {
+          "x": 415,
+          "y": 205,
+          "w": 610,
+          "h": 491
+        },
+        "fits": true,
+        "innerOverflow": false,
+        "stats": "当前会话记录\n4 条\n本次整理范围\n4 条\n\n本次会用当前会话模型 DeepSeek V4.1 Flash 1214 发起 1 次模型调用。费用按实际 token 计入本会话用量，无法事先精确报价；只有成功生成后才记入。\n\n只影响之后发送给模型的内容。较早的消息仍留在会话中，可以照常查看、搜索、复制和导出；不会删除或改写原文或工具记录。\n\n从下一轮起，模型会收到这份摘要，加上检查点之后的新消息。摘要由模型生成，可能遗漏或误解细节；执行关键操作前仍应核对原始会话与工具结果。\n\n会话预算会在调用前检查；它是软上限，本次正在进行的调用仍可能让总费用略超。清除检查点后，之后会重新发送完整会话记录。"
+      }
+    },
+    {
+      "name": "dialog discloses one metered call on the current model, only charging on success, original history kept, summary bugs, soft budget and clear behavior",
+      "ok": true,
+      "detail": "当前会话记录\n4 条\n本次整理范围\n4 条\n\n本次会用当前会话模型 DeepSeek V4.1 Flash 1214 发起 1 次模型调用。费用按实际 token 计入本会话用量，无法事先精确报价；只有成功生成后才记入。\n\n只影响之后发送给模型的内容。较早的消息仍留在会话中，可以照常查看、搜索、复制和导出；不会删除或改写原文或工具记录。\n\n从下一轮起，模型会收到这份摘要，加上检查点之后的新消息。摘要由模型生成，可能遗漏或误解细节；执行关键操作前仍应核对原始会话与工具结果。\n\n会话预算会在调用前检查；它是软上限，本次正在进行的调用仍可能让总费用略超。清除检查点后，之后会重新发送完整会话记录。"
+    },
+    {
+      "name": "generate is enabled, clear is disabled without an existing checkpoint, and action targets meet the mode size floor",
+      "ok": true,
+      "detail": {
+        "confirmBtn": {
+          "text": "确认生成检查点",
+          "disabled": false,
+          "h": 37,
+          "w": 121,
+          "cls": "btn btn-primary btn-md"
+        },
+        "cancelBtn": {
+          "text": "取消",
+          "disabled": false,
+          "h": 37,
+          "w": 57,
+          "cls": "btn btn-secondary btn-md"
+        },
+        "clearDisabled": {
+          "text": "清除检查点",
+          "disabled": true,
+          "h": 36,
+          "w": 84,
+          "cls": "btn btn-ghost btn-sm checkpoint-clear-button"
+        }
+      }
+    },
+    {
+      "name": "opening the confirmation dialog alone does not generate, persist, charge or emit events",
+      "ok": true,
+      "detail": {
+        "usageBefore": {
+          "model_credits": 0.07,
+          "sandbox_runtime_credits": 0,
+          "total_credits": 0.07,
+          "input_tokens": 4357,
+          "output_tokens": 300,
+          "calls": 0
+        },
+        "usageNow": {
+          "model_credits": 0.07,
+          "sandbox_runtime_credits": 0,
+          "total_credits": 0.07,
+          "input_tokens": 4357,
+          "output_tokens": 300,
+          "calls": 0
+        }
+      }
+    },
+    {
+      "name": "cancel closes without a model call, new checkpoint, charge or event and restores focus to the trigger",
+      "ok": true,
+      "detail": {
+        "usage": {
+          "model_credits": 0.07,
+          "sandbox_runtime_credits": 0,
+          "total_credits": 0.07,
+          "input_tokens": 4357,
+          "output_tokens": 300,
+          "calls": 0
+        },
+        "active": "btn btn-outline btn-sm checkpoint-open-button"
+      }
+    },
+    {
+      "name": "during the real provider call the modal shows a busy status and disables its actions",
+      "ok": true,
+      "detail": {
+        "title": "生成上下文检查点",
+        "ariaBusy": "true",
+        "buttons": [
+          {
+            "text": "清除检查点",
+            "disabled": true,
+            "h": 36,
+            "w": 84,
+            "cls": "btn btn-ghost btn-sm checkpoint-clear-button"
+          },
+          {
+            "text": "取消",
+            "disabled": true,
+            "h": 37,
+            "w": 57,
+            "cls": "btn btn-secondary btn-md"
+          },
+          {
+            "text": "确认生成检查点",
+            "disabled": true,
+            "h": 37,
+            "w": 143,
+            "cls": "btn btn-primary btn-md"
+          }
+        ],
+        "body": "当前会话记录\n4 条\n本次整理范围\n4 条\n\n本次会用当前会话模型 DeepSeek V4.1 Flash 1214 发起 1 次模型调用。费用按实际 token 计入本会话用量，无法事先精确报价；只有成功生成后才记入。\n\n只影响之后发送给模型的内容。较早的消息仍留在会话中，可以照常查看、搜索、复制和导出；不会删除或改写原文或工具记录。\n\n从下一轮起，模型会收到这份摘要，加上检查点之后的新消息。摘要由模型生成，可能遗漏或误解细节；执行关键操作前仍应核对原始会话与工具结果。\n\n会话预算会在调用前检查；它是软上限，本次正在进行的调用仍可能让总费用略超。清除检查点后，之后会重新发送完整会话记录。\n\n正在整理较早的消息，请保持页面打开。通常需要几十秒，最长约 2 分钟。"
+      }
+    },
+    {
+      "name": "one real summarization call saved a new checkpoint covering all current messages and cleared the pending count",
+      "ok": true,
+      "detail": {
+        "id": "ctx_254b49d5d4aa6b2b06b9e676",
+        "covered": 4,
+        "through": 1211,
+        "credits": 0.02,
+        "input": 382,
+        "output": 279,
+        "model_name": "DeepSeek V4.1 Flash 1214"
+      }
+    },
+    {
+      "name": "the real model summary is nonempty and retains distinctive earlier project facts",
+      "ok": true,
+      "detail": {
+        "length": 331,
+        "hits": [
+          "青鸾",
+          "林岚",
+          "冒烟测试",
+          "回滚演练",
+          "沧溟",
+          "产品体验组",
+          "11月18日"
+        ],
+        "summary": "## 已确认事实\n\n- 项目代号：**青鸾**\n- 上线窗口：**11 月 18 日**\n- 项目负责人：**林岚**\n- 发布检查清单仅保留两项：\n  - 冒烟测试\n  - 回滚演练\n- 部署环境名称：**沧溟**\n- 对外发布说明落款：**产品体验组**\n\n## 交互记录\n\n- 用户提出长期项目记录，并要求只回复「已记录。」；助手已回复「已记录。」\n- 用户补充部署环境与发布说明落款，并要求只回复「已补充。」；助手已回复「已补充。」\n\n## 约束与偏好\n\n- 这两条用户消息都明确要求：回复要尽量简短，且只使用指定措辞。\n- 上述信息会作为长期项目记录来长期保存。\n\n## 待办与阻塞\n\n- 当前没有未完成事项、错误或阻塞。\n- 其余细节尚未提供或确认。"
+      }
+    },
+    {
+      "name": "successful checkpoint is recorded once in usage ledger and its credits/tokens reconcile the session snapshot",
+      "ok": true,
+      "detail": {
+        "delta": {
+          "total_credits": 0.02,
+          "model_credits": 0.02,
+          "input_tokens": 382,
+          "output_tokens": 279
+        },
+        "ledger": [
+          {
+            "id": "usg_5f58299e74e5a30fd385a4e8",
+            "category": "context_checkpoint",
+            "credits": 0.02,
+            "input_tokens": 382,
+            "output_tokens": 279,
+            "model_key": "opencode-go:deepseek-v4.1-flash",
+            "turn_id": null
+          }
+        ],
+        "credits": 0.02
+      }
+    },
+    {
+      "name": "generation leaves every canonical event and original chat record unchanged and appends no synthetic summary event",
+      "ok": true,
+      "detail": {
+        "before": 16,
+        "after": 16
+      }
+    },
+    {
+      "name": "after success the card shows covered/pending counts, a management trigger and the completion notice",
+      "ok": true,
+      "detail": {
+        "counts": [
+          "4 条",
+          "0 条"
+        ],
+        "buttonText": "管理检查点",
+        "notice": "上下文检查点已生成。它覆盖了当前全部消息；之后的模型请求会使用这份摘要，新消息仍会完整保留。",
+        "overflow": false
+      }
+    },
+    {
+      "name": "after successful generation, keyboard focus returns to the checkpoint control",
+      "ok": true,
+      "detail": {
+        "activeInside": true,
+        "activeTag": "BUTTON",
+        "activeClass": "btn btn-outline btn-sm checkpoint-open-button",
+        "activeText": "管理检查点"
+      }
+    },
+    {
+      "name": "expanding the saved summary uses native details and shows the exact saved model summary with model, time and credits",
+      "ok": true,
+      "detail": {
+        "meta": "整理于 2026/12/26 10:28 · DeepSeek V4.1 Flash 1214 · 0.02 credits"
+      }
+    },
+    {
+      "name": "hard reload restores the saved checkpoint card from the server without re-running generation",
+      "ok": true,
+      "detail": {
+        "counts": [
+          "4 条",
+          "0 条"
+        ],
+        "id": "ctx_254b49d5d4aa6b2b06b9e676"
+      }
+    },
+    {
+      "name": "real browser input accepts exact text ",
+      "ok": true,
+      "detail": {
+        "length": 92
+      }
+    },
+    {
+      "name": "while the follow-up turn is running, opening the dialog shows an honest blocked reason and disables confirmation",
+      "ok": true,
+      "detail": {
+        "title": "更新上下文检查点",
+        "reasonShown": true,
+        "primary": {
+          "text": "确认更新检查点",
+          "disabled": true,
+          "h": 37,
+          "w": 121,
+          "cls": "btn btn-primary btn-md"
+        },
+        "rect": {
+          "x": 415,
+          "y": 149,
+          "w": 610,
+          "h": 602
+        }
+      }
+    },
+    {
+      "name": "checkpoint card blocks generation during the real busy turn with a visible reason",
+      "ok": true,
+      "detail": {
+        "hint": "本轮结束后可生成上下文检查点。"
+      }
+    },
+    {
+      "name": "after the checkpoint the real model still recalls the older project facts using the summary, with no tools",
+      "ok": true,
+      "detail": {
+        "hits": [
+          "青鸾",
+          "林岚",
+          "冒烟测试",
+          "回滚演练",
+          "沧溟",
+          "产品体验组",
+          "11月18日"
+        ],
+        "answer": "# 青鸾项目上线简报\n\n**项目代号：** 青鸾\n**上线窗口：** 11 月 18 日\n**项目负责人：** 林岚\n\n**发布检查清单（目前仅确认以下两项）：**\n1. 冒烟测试\n2. 回滚演练\n\n**部署环境：** 沧溟\n\n**落款：** 产品体验组\n\n**补充说明：** 本简报只汇总目前已经记录的信息。除上述内容外，以下事项我并不知道，也未作任何推测：青鸾项目的具体功能范围、上线时段的精确起止时间、冒烟测试与回滚演练的执行人和完成标准、是否还有其他检查项被暂缓或取消，以及回滚触发条件与通知机制。以上内容如需写入正式简报，请补充确认后再定稿。\n\n---\n\n全文约 290 字，所引信息均来自此前对话中记录的项目信息；未添加任何未经确认的细节。",
+        "tools": []
+      }
+    },
+    {
+      "name": "the next real turn is billed only for its own model calls and appears as pending records after the unchanged checkpoint",
+      "ok": true,
+      "detail": {
+        "before": 4,
+        "after": 6,
+        "since": 2,
+        "counts": [
+          "4 条",
+          "2 条"
+        ],
+        "unchanged": true
+      }
+    },
+    {
+      "name": "the follow-up response is rendered on the page without overflow",
+      "ok": true,
+      "detail": {
+        "renderedChars": 286
+      }
+    },
+    {
+      "name": "update dialog shows cumulative coverage plus only newly pending records, with enabled clear/update controls",
+      "ok": true,
+      "detail": {
+        "title": "更新上下文检查点",
+        "buttons": [
+          {
+            "text": "清除检查点",
+            "disabled": false,
+            "h": 36,
+            "w": 84,
+            "cls": "btn btn-ghost btn-sm checkpoint-clear-button"
+          },
+          {
+            "text": "取消",
+            "disabled": false,
+            "h": 37,
+            "w": 57,
+            "cls": "btn btn-secondary btn-md"
+          },
+          {
+            "text": "确认更新检查点",
+            "disabled": false,
+            "h": 37,
+            "w": 121,
+            "cls": "btn btn-primary btn-md"
+          }
+        ],
+        "rect": {
+          "x": 415,
+          "y": 172,
+          "w": 610,
+          "h": 556
+        },
+        "fits": true
+      }
+    },
+    {
+      "name": "update in progress again discloses a busy status while the provider is running",
+      "ok": true,
+      "detail": {
+        "sawUpdating": true
+      }
+    },
+    {
+      "name": "second explicit real generation merges only the two paths of records into one replaced checkpoint",
+      "ok": true,
+      "detail": {
+        "id": "ctx_49b43c2dc50b0d5a703bd80a",
+        "covered": 6,
+        "through": 1213,
+        "credits": 0.05,
+        "total": 6
+      }
+    },
+    {
+      "name": "updated summary records previous facts and incorporates the newer conversation",
+      "ok": true,
+      "detail": {
+        "hits": [
+          "青鸾",
+          "林岚",
+          "冒烟测试",
+          "回滚演练",
+          "沧溟",
+          "产品体验组",
+          "11月18日"
+        ],
+        "summary": "## 已确认事实\n\n- 项目代号：**青鸾**\n- 上线窗口：**11 月 18 日**\n- 项目负责人：**林岚**\n- 发布检查清单仅确认两项：\n  - 冒烟测试\n  - 回滚演练\n- 部署环境：**沧溟**\n- 对外发布说明落款：**产品体验组**\n- 以上信息作为长期项目记录保存。\n\n## 明确未知或未确认的信息\n\n- 青鸾项目的具体功能范围。\n- 上线时段的精确起止时间。\n- 冒烟测试与回滚演练的执行人、完成标准。\n- 是否还有其他检查项被暂缓或取消。\n- 回滚触发条件与通知机制。\n\n## 交互记录\n\n- 用户要求建立长期项目记录，并只回复「已记录。」；助手已按要求回复。\n- 用户补充部署环境与发布说明落款，并只回复「已补充。」；助手已按要求回复。\n- 用户要求仅依据已有项目了解撰写约 300 字中文上线简报，必须包含项目代号、上线窗口、负责人、发布检查清单、部署环境和落款；信息不足须直接说明不知道，不得猜测，不调用工具。\n- 助手已输出《青鸾项目上线简报》，包含上述六项已确认信息，并明确列出功能范围、精确起止时间、测试与演练执行人及完成标准、其他检查项状态、回滚触发条件与通知机制等未知内容。助手自述全文约 290 字；精确字数未独立核验。\n\n## 约束与偏好\n\n- 此前两条记录类消息均要求尽量简短，且只使用指定措辞；该要求针对对应回合。\n- 简报请求要求：仅依据已有了解、不得猜测、信息不足直接说不知道、不调用工具。\n- 简报必须覆盖六项指定字段：项目代号、上线窗口、负责人、发布检查清单、部署环境、落款。\n\n## 待办与阻塞\n\n- 当前没有未完成事项、错误或阻塞。\n- 若后续需要形成正式简报，需用户补充确认上述未知信息后再定稿。"
+      }
+    },
+    {
+      "name": "update is additionally billed to the same session with a second distinct checkpoint ledger row and no canonical history rewrite",
+      "ok": true,
+      "detail": {
+        "delta": {
+          "total_credits": 0.05,
+          "model_credits": 0.05,
+          "input_tokens": 774,
+          "output_tokens": 647
+        },
+        "ledger": [
+          {
+            "id": "usg_1c3e0b8e3cca0472e1074cd6",
+            "category": "context_checkpoint",
+            "credits": 0.05,
+            "input_tokens": 774,
+            "output_tokens": 647,
+            "model_key": "opencode-go:deepseek-v4.1-flash",
+            "turn_id": null
+          },
+          {
+            "id": "usg_5f58299e74e5a30fd385a4e8",
+            "category": "context_checkpoint",
+            "credits": 0.02,
+            "input_tokens": 382,
+            "output_tokens": 279,
+            "model_key": "opencode-go:deepseek-v4.1-flash",
+            "turn_id": null
+          }
+        ],
+        "events": 24
+      }
+    },
+    {
+      "name": "updated card shows complete coverage, zero pending records and a focus-restoring control",
+      "ok": true,
+      "detail": {
+        "counts": [
+          "6 条",
+          "0 条"
+        ],
+        "buttonText": "管理检查点",
+        "notice": "上下文检查点已生成。它覆盖了当前全部消息；之后的模型请求会使用这份摘要，新消息仍会完整保留。"
+      }
+    },
+    {
+      "name": "focus returns to the checkpoint control after update",
+      "ok": true,
+      "detail": {
+        "activeInside": true,
+        "activeText": "管理检查点",
+        "activeTag": "BUTTON"
+      }
+    },
+    {
+      "name": "clear opens a nested danger confirmation explaining that history and fees stay, only the summary is removed",
+      "ok": true,
+      "detail": {
+        "title": "清除上下文检查点？",
+        "buttons": [
+          {
+            "text": "",
+            "label": "关闭弹窗",
+            "disabled": false,
+            "cls": "icon-btn",
+            "h": 32
+          },
+          {
+            "text": "取消",
+            "label": "",
+            "disabled": false,
+            "cls": "btn btn-secondary btn-md",
+            "h": 37
+          },
+          {
+            "text": "确认清除检查点",
+            "label": "",
+            "disabled": false,
+            "cls": "btn btn-danger btn-md",
+            "h": 37
+          }
+        ],
+        "text": "清除上下文检查点？\n清除后，之后每一轮模型调用会重新携带完整会话记录。原始消息、工具结果与已产生的费用不会被删除；这份摘要也会被移除。\n取消\n确认清除检查点"
+      }
+    },
+    {
+      "name": "free idempotent clear removes only the checkpoint, restores full-history mode and keeps every canonical event and prior charge",
+      "ok": true,
+      "detail": {
+        "view": {
+          "checkpoint": null,
+          "total_messages": 6,
+          "messages_since_checkpoint": 6
+        },
+        "usageBefore": {
+          "model_credits": 0.19,
+          "sandbox_runtime_credits": 0,
+          "total_credits": 0.19,
+          "input_tokens": 7972,
+          "output_tokens": 1556,
+          "calls": 0
+        },
+        "usageAfter": {
+          "model_credits": 0.19,
+          "sandbox_runtime_credits": 0,
+          "total_credits": 0.19,
+          "input_tokens": 7972,
+          "output_tokens": 1556,
+          "calls": 0
+        }
+      }
+    },
+    {
+      "name": "after clearing the card returns to the empty-state trigger with a notice and no model call",
+      "ok": true,
+      "detail": {
+        "buttonText": "生成检查点",
+        "buttonDisabled": false,
+        "notice": "上下文检查点已清除。后续模型请求会重新携带完整会话记录。",
+        "text": "上下文检查点\n待整理的对话记录\n6 条\n\n长对话会让每轮模型输入越来越大。你可以手动把较早的会话整理成摘要，让后续调用继续参考；原文始终保持不变。\n\n生成检查点\n\n上下文检查点已清除。后续模型请求会重新携带完整会话记录。"
+      }
+    },
+    {
+      "name": "focus returns to the checkpoint control after clearing",
+      "ok": true,
+      "detail": {
+        "activeInside": true,
+        "activeText": "生成检查点",
+        "activeTag": "BUTTON"
+      }
+    },
+    {
+      "name": "hard reload after clear confirms the state is gone and the full-history generate action is available again",
+      "ok": true,
+      "detail": {
+        "view": {
+          "checkpoint": null,
+          "total_messages": 6,
+          "messages_since_checkpoint": 6
+        },
+        "buttonText": "生成检查点"
+      }
+    },
+    {
+      "name": "no browser console, runtime, log or HTTP errors occurred in the live checkpoint flow",
+      "ok": true,
+      "detail": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "http": []
+      }
+    },
+    {
+      "name": "all recorded axe states have zero automatic violations; color-contrast incomplete findings are retained and never counted as a pass",
+      "ok": true,
+      "detail": [
+        {
+          "state": "initial-empty-card",
+          "violations": 0,
+          "passes": 39,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 4
+            }
+          ],
+          "incompleteNodes": 4
+        },
+        {
+          "state": "generate-confirm-dialog",
+          "violations": 0,
+          "passes": 29,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 2
+            }
+          ],
+          "incompleteNodes": 2
+        },
+        {
+          "state": "checkpoint-saved",
+          "violations": 0,
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 33
+            }
+          ],
+          "incompleteNodes": 33
+        },
+        {
+          "state": "saved-summary-expanded",
+          "violations": 0,
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 33
+            }
+          ],
+          "incompleteNodes": 33
+        },
+        {
+          "state": "busy-update-dialog-disabled",
+          "violations": 0,
+          "passes": 30,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 2
+            }
+          ],
+          "incompleteNodes": 2
+        },
+        {
+          "state": "followup-answer-pending-count",
+          "violations": 0,
+          "passes": 43,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 15
+            }
+          ],
+          "incompleteNodes": 15
+        },
+        {
+          "state": "update-confirm-dialog",
+          "violations": 0,
+          "passes": 30,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 4
+            }
+          ],
+          "incompleteNodes": 4
+        },
+        {
+          "state": "checkpoint-updated-saved",
+          "violations": 0,
+          "passes": 43,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 15
+            }
+          ],
+          "incompleteNodes": 15
+        },
+        {
+          "state": "clear-danger-confirm",
+          "violations": 0,
+          "passes": 30,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 3
+            }
+          ],
+          "incompleteNodes": 3
+        },
+        {
+          "state": "checkpoint-cleared",
+          "violations": 0,
+          "passes": 42,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 15
+            }
+          ],
+          "incompleteNodes": 15
+        }
+      ]
+    }
+  ],
+  "axe": [
+    {
+      "state": "initial-empty-card",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 39,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 4
+        }
+      ],
+      "incompleteNodes": 4
+    },
+    {
+      "state": "generate-confirm-dialog",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 29,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 2
+        }
+      ],
+      "incompleteNodes": 2
+    },
+    {
+      "state": "checkpoint-saved",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 33
+        }
+      ],
+      "incompleteNodes": 33
+    },
+    {
+      "state": "saved-summary-expanded",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 33
+        }
+      ],
+      "incompleteNodes": 33
+    },
+    {
+      "state": "busy-update-dialog-disabled",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 30,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 2
+        }
+      ],
+      "incompleteNodes": 2
+    },
+    {
+      "state": "followup-answer-pending-count",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 43,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 15
+        }
+      ],
+      "incompleteNodes": 15
+    },
+    {
+      "state": "update-confirm-dialog",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 30,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 4
+        }
+      ],
+      "incompleteNodes": 4
+    },
+    {
+      "state": "checkpoint-updated-saved",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 43,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 15
+        }
+      ],
+      "incompleteNodes": 15
+    },
+    {
+      "state": "clear-danger-confirm",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 30,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 3
+        }
+      ],
+      "incompleteNodes": 3
+    },
+    {
+      "state": "checkpoint-cleared",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 42,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 15
+        }
+      ],
+      "incompleteNodes": 15
+    }
+  ],
+  "turns": {
+    "one": {
+      "idle": true,
+      "elapsed": 4558,
+      "status": "idle",
+      "usage": {
+        "model_credits": 0.04,
+        "sandbox_runtime_credits": 0,
+        "total_credits": 0.04,
+        "input_tokens": 2160,
+        "output_tokens": 187,
+        "calls": 0
+      },
+      "modelUsage": [
+        {
+          "credits": 0.04
+        }
+      ],
+      "eventTypes": [
+        "user.message",
+        "session.status_running",
+        "span.model_request_start",
+        "agent.thinking",
+        "agent.message",
+        "span.model_request_end",
+        "session.usage",
+        "session.status_idle"
+      ]
+    },
+    "two": {
+      "idle": true,
+      "elapsed": 3271,
+      "status": "idle",
+      "usage": {
+        "model_credits": 0.07,
+        "sandbox_runtime_credits": 0,
+        "total_credits": 0.07,
+        "input_tokens": 4357,
+        "output_tokens": 300,
+        "calls": 0
+      },
+      "modelUsage": [
+        {
+          "credits": 0.03
+        }
+      ],
+      "eventTypes": [
+        "user.message",
+        "session.status_running",
+        "span.model_request_start",
+        "agent.thinking",
+        "agent.message",
+        "span.model_request_end",
+        "session.usage",
+        "session.status_idle"
+      ]
+    },
+    "follow": {
+      "idle": true,
+      "elapsed": 2626,
+      "status": "idle",
+      "usage": {
+        "model_credits": 0.14,
+        "sandbox_runtime_credits": 0,
+        "total_credits": 0.14,
+        "input_tokens": 7198,
+        "output_tokens": 909,
+        "calls": 0
+      },
+      "modelUsage": [
+        {
+          "credits": 0.05
+        }
+      ],
+      "eventTypes": [
+        "user.message",
+        "session.status_running",
+        "span.model_request_start",
+        "agent.thinking",
+        "agent.message",
+        "span.model_request_end",
+        "session.usage",
+        "session.status_idle"
+      ],
+      "answer": "# 青鸾项目上线简报\n\n**项目代号：** 青鸾\n**上线窗口：** 11 月 18 日\n**项目负责人：** 林岚\n\n**发布检查清单（目前仅确认以下两项）：**\n1. 冒烟测试\n2. 回滚演练\n\n**部署环境：** 沧溟\n\n**落款：** 产品体验组\n\n**补充说明：** 本简报只汇总目前已经记录的信息。除上述内容外，以下事项我并不知道，也未作任何推测：青鸾项目的具体功能范围、上线时段的精确起止时间、冒烟测试与回滚演练的执行人和完成标准、是否还有其他检查项被暂缓或取消，以及回滚触发条件与通知机制。以上内容如需写入正式简报，请补充确认后再定稿。\n\n---\n\n全文约 290 字，所引信息均来自此前对话中记录的项目信息；未添加任何未经确认的细节。",
+      "hits": [
+        "青鸾",
+        "林岚",
+        "冒烟测试",
+        "回滚演练",
+        "沧溟",
+        "产品体验组",
+        "11月18日"
+      ],
+      "toolCalls": []
+    },
+    "final": {
+      "idle": true,
+      "summaryCredits": 0.07,
+      "checkpointLedgerRows": 2
+    }
+  },
+  "checkpoints": {
+    "before": {
+      "view": {
+        "checkpoint": null,
+        "total_messages": 4,
+        "messages_since_checkpoint": 4
+      },
+      "usage": {
+        "model_credits": 0.07,
+        "sandbox_runtime_credits": 0,
+        "total_credits": 0.07,
+        "input_tokens": 4357,
+        "output_tokens": 300,
+        "calls": 0
+      },
+      "events": 16,
+      "hash": "9afb1662489917786c87caeee220200bd7c2827e0b7d24f88eaff4d5d90ae03a"
+    },
+    "first": {
+      "view": {
+        "checkpoint": {
+          "id": "ctx_254b49d5d4aa6b2b06b9e676",
+          "summary": "## 已确认事实\n\n- 项目代号：**青鸾**\n- 上线窗口：**11 月 18 日**\n- 项目负责人：**林岚**\n- 发布检查清单仅保留两项：\n  - 冒烟测试\n  - 回滚演练\n- 部署环境名称：**沧溟**\n- 对外发布说明落款：**产品体验组**\n\n## 交互记录\n\n- 用户提出长期项目记录，并要求只回复「已记录。」；助手已回复「已记录。」\n- 用户补充部署环境与发布说明落款，并要求只回复「已补充。」；助手已回复「已补充。」\n\n## 约束与偏好\n\n- 这两条用户消息都明确要求：回复要尽量简短，且只使用指定措辞。\n- 上述信息会作为长期项目记录来长期保存。\n\n## 待办与阻塞\n\n- 当前没有未完成事项、错误或阻塞。\n- 其余细节尚未提供或确认。",
+          "covered_messages": 4,
+          "through_message_id": 1211,
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "model_name": "DeepSeek V4.1 Flash 1214",
+          "credits": 0.02,
+          "input_tokens": 382,
+          "output_tokens": 279,
+          "created_at": "2026-12-26T02:28:45.743Z"
+        },
+        "total_messages": 4,
+        "messages_since_checkpoint": 0
+      },
+      "usage": {
+        "model_credits": 0.09,
+        "sandbox_runtime_credits": 0,
+        "total_credits": 0.09,
+        "input_tokens": 4739,
+        "output_tokens": 579,
+        "calls": 0
+      },
+      "delta": {
+        "total_credits": 0.02,
+        "model_credits": 0.02,
+        "input_tokens": 382,
+        "output_tokens": 279
+      },
+      "events": 16,
+      "hash": "9afb1662489917786c87caeee220200bd7c2827e0b7d24f88eaff4d5d90ae03a",
+      "ledger": [
+        {
+          "id": "usg_5f58299e74e5a30fd385a4e8",
+          "category": "context_checkpoint",
+          "credits": 0.02,
+          "input_tokens": 382,
+          "output_tokens": 279,
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "turn_id": null
+        }
+      ],
+      "hits": [
+        "青鸾",
+        "林岚",
+        "冒烟测试",
+        "回滚演练",
+        "沧溟",
+        "产品体验组",
+        "11月18日"
+      ]
+    },
+    "afterFollow": {
+      "checkpoint": {
+        "id": "ctx_254b49d5d4aa6b2b06b9e676",
+        "summary": "## 已确认事实\n\n- 项目代号：**青鸾**\n- 上线窗口：**11 月 18 日**\n- 项目负责人：**林岚**\n- 发布检查清单仅保留两项：\n  - 冒烟测试\n  - 回滚演练\n- 部署环境名称：**沧溟**\n- 对外发布说明落款：**产品体验组**\n\n## 交互记录\n\n- 用户提出长期项目记录，并要求只回复「已记录。」；助手已回复「已记录。」\n- 用户补充部署环境与发布说明落款，并要求只回复「已补充。」；助手已回复「已补充。」\n\n## 约束与偏好\n\n- 这两条用户消息都明确要求：回复要尽量简短，且只使用指定措辞。\n- 上述信息会作为长期项目记录来长期保存。\n\n## 待办与阻塞\n\n- 当前没有未完成事项、错误或阻塞。\n- 其余细节尚未提供或确认。",
+        "covered_messages": 4,
+        "through_message_id": 1211,
+        "model_key": "opencode-go:deepseek-v4.1-flash",
+        "model_name": "DeepSeek V4.1 Flash 1214",
+        "credits": 0.02,
+        "input_tokens": 382,
+        "output_tokens": 279,
+        "created_at": "2026-12-26T02:28:45.743Z"
+      },
+      "total_messages": 6,
+      "messages_since_checkpoint": 2
+    },
+    "second": {
+      "view": {
+        "checkpoint": {
+          "id": "ctx_49b43c2dc50b0d5a703bd80a",
+          "summary": "## 已确认事实\n\n- 项目代号：**青鸾**\n- 上线窗口：**11 月 18 日**\n- 项目负责人：**林岚**\n- 发布检查清单仅确认两项：\n  - 冒烟测试\n  - 回滚演练\n- 部署环境：**沧溟**\n- 对外发布说明落款：**产品体验组**\n- 以上信息作为长期项目记录保存。\n\n## 明确未知或未确认的信息\n\n- 青鸾项目的具体功能范围。\n- 上线时段的精确起止时间。\n- 冒烟测试与回滚演练的执行人、完成标准。\n- 是否还有其他检查项被暂缓或取消。\n- 回滚触发条件与通知机制。\n\n## 交互记录\n\n- 用户要求建立长期项目记录，并只回复「已记录。」；助手已按要求回复。\n- 用户补充部署环境与发布说明落款，并只回复「已补充。」；助手已按要求回复。\n- 用户要求仅依据已有项目了解撰写约 300 字中文上线简报，必须包含项目代号、上线窗口、负责人、发布检查清单、部署环境和落款；信息不足须直接说明不知道，不得猜测，不调用工具。\n- 助手已输出《青鸾项目上线简报》，包含上述六项已确认信息，并明确列出功能范围、精确起止时间、测试与演练执行人及完成标准、其他检查项状态、回滚触发条件与通知机制等未知内容。助手自述全文约 290 字；精确字数未独立核验。\n\n## 约束与偏好\n\n- 此前两条记录类消息均要求尽量简短，且只使用指定措辞；该要求针对对应回合。\n- 简报请求要求：仅依据已有了解、不得猜测、信息不足直接说不知道、不调用工具。\n- 简报必须覆盖六项指定字段：项目代号、上线窗口、负责人、发布检查清单、部署环境、落款。\n\n## 待办与阻塞\n\n- 当前没有未完成事项、错误或阻塞。\n- 若后续需要形成正式简报，需用户补充确认上述未知信息后再定稿。",
+          "covered_messages": 6,
+          "through_message_id": 1213,
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "model_name": "DeepSeek V4.1 Flash 1214",
+          "credits": 0.05,
+          "input_tokens": 774,
+          "output_tokens": 647,
+          "created_at": "2026-12-26T02:29:03.741Z"
+        },
+        "total_messages": 6,
+        "messages_since_checkpoint": 0
+      },
+      "usage": {
+        "model_credits": 0.19,
+        "sandbox_runtime_credits": 0,
+        "total_credits": 0.19,
+        "input_tokens": 7972,
+        "output_tokens": 1556,
+        "calls": 0
+      },
+      "delta": {
+        "total_credits": 0.05,
+        "model_credits": 0.05,
+        "input_tokens": 774,
+        "output_tokens": 647
+      },
+      "events": 24,
+      "hash": "7c83a9c899dc9922626697d4bca916e843586a6e1fda23910e4f9ec3d6b2c738",
+      "ledger": [
+        {
+          "id": "usg_1c3e0b8e3cca0472e1074cd6",
+          "category": "context_checkpoint",
+          "credits": 0.05,
+          "input_tokens": 774,
+          "output_tokens": 647,
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "turn_id": null
+        },
+        {
+          "id": "usg_5f58299e74e5a30fd385a4e8",
+          "category": "context_checkpoint",
+          "credits": 0.02,
+          "input_tokens": 382,
+          "output_tokens": 279,
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "turn_id": null
+        }
+      ]
+    },
+    "cleared": {
+      "view": {
+        "checkpoint": null,
+        "total_messages": 6,
+        "messages_since_checkpoint": 6
+      },
+      "usage": {
+        "model_credits": 0.19,
+        "sandbox_runtime_credits": 0,
+        "total_credits": 0.19,
+        "input_tokens": 7972,
+        "output_tokens": 1556,
+        "calls": 0
+      },
+      "events": 24,
+      "hash": "7c83a9c899dc9922626697d4bca916e843586a6e1fda23910e4f9ec3d6b2c738"
+    }
+  },
+  "screens": [
+    {
+      "file": "v4.81.0-context-checkpoint-desktop-01-empty-card.png"
+    },
+    {
+      "file": "v4.81.0-context-checkpoint-desktop-02-before-checkpoint.png"
+    },
+    {
+      "file": "v4.81.0-context-checkpoint-desktop-03-generate-dialog.png"
+    },
+    {
+      "file": "v4.81.0-context-checkpoint-desktop-04-generating.png"
+    },
+    {
+      "file": "v4.81.0-context-checkpoint-desktop-05-checkpoint-saved.png"
+    },
+    {
+      "file": "v4.81.0-context-checkpoint-desktop-06-summary-open.png"
+    },
+    {
+      "file": "v4.81.0-context-checkpoint-desktop-08-busy-dialog-disabled.png"
+    },
+    {
+      "file": "v4.81.0-context-checkpoint-desktop-07-followup-answered.png"
+    },
+    {
+      "file": "v4.81.0-context-checkpoint-desktop-09-update-dialog.png"
+    },
+    {
+      "file": "v4.81.0-context-checkpoint-desktop-10-updating.png"
+    },
+    {
+      "file": "v4.81.0-context-checkpoint-desktop-11-updated-saved.png"
+    },
+    {
+      "file": "v4.81.0-context-checkpoint-desktop-12-clear-confirm.png"
+    },
+    {
+      "file": "v4.81.0-context-checkpoint-desktop-13-cleared.png"
+    }
+  ],
+  "fixture": {
+    "agentId": "agent_725d967d7619951ac86eb65b",
+    "agentName": "QA v4.81.0 检查点助手 desktop my3sviy3",
+    "model": "opencode-go:deepseek-v4.1-flash",
+    "responseMode": "execute",
+    "tools": [
+      {
+        "type": "agent_toolset_20260401",
+        "enabled_tools": [
+          "Bash",
+          "Read",
+          "Write",
+          "Edit",
+          "Glob",
+          "Grep",
+          "WebSearch",
+          "WebFetch"
+        ]
+      }
+    ],
+    "sessionId": "sess_a52f741d699e56973e270bab",
+    "sessionTitle": "QA v4.81.0 上下文检查点 desktop my3sviy3",
+    "modelName": "DeepSeek V4.1 Flash 1214"
+  },
+  "cleanup": {
+    "session sess_a52f741d699e56973e270bab": 200,
+    "agent agent_725d967d7619951ac86eb65b": 200
+  },
+  "errors": {
+    "console": [],
+    "runtime": [],
+    "log": [],
+    "http": []
+  },
+  "checkpointRequests": [
+    "GET /api/v1/cloud/sessions/sess_a52f741d699e56973e270bab/context-checkpoint",
+    "GET /api/v1/cloud/sessions/sess_a52f741d699e56973e270bab/context-checkpoint",
+    "GET /api/v1/cloud/sessions/sess_a52f741d699e56973e270bab/context-checkpoint",
+    "GET /api/v1/cloud/sessions/sess_a52f741d699e56973e270bab/context-checkpoint",
+    "GET /api/v1/cloud/sessions/sess_a52f741d699e56973e270bab/context-checkpoint",
+    "GET /api/v1/cloud/sessions/sess_a52f741d699e56973e270bab/context-checkpoint",
+    "GET /api/v1/cloud/sessions/sess_a52f741d699e56973e270bab/context-checkpoint",
+    "GET /api/v1/cloud/sessions/sess_a52f741d699e56973e270bab/context-checkpoint",
+    "GET /api/v1/cloud/sessions/sess_a52f741d699e56973e270bab/context-checkpoint",
+    "GET /api/v1/cloud/sessions/sess_a52f741d699e56973e270bab/context-checkpoint",
+    "GET /api/v1/cloud/sessions/sess_a52f741d699e56973e270bab/context-checkpoint",
+    "GET /api/v1/cloud/sessions/sess_a52f741d699e56973e270bab/context-checkpoint",
+    "GET /api/v1/cloud/sessions/sess_a52f741d699e56973e270bab/context-checkpoint",
+    "POST /api/v1/cloud/sessions/sess_a52f741d699e56973e270bab/context-checkpoint",
+    "GET /api/v1/cloud/sessions/sess_a52f741d699e56973e270bab/context-checkpoint",
+    "GET /api/v1/cloud/sessions/sess_a52f741d699e56973e270bab/context-checkpoint",
+    "GET /api/v1/cloud/sessions/sess_a52f741d699e56973e270bab/context-checkpoint",
+    "GET /api/v1/cloud/sessions/sess_a52f741d699e56973e270bab/context-checkpoint",
+    "GET /api/v1/cloud/sessions/sess_a52f741d699e56973e270bab/context-checkpoint",
+    "GET /api/v1/cloud/sessions/sess_a52f741d699e56973e270bab/context-checkpoint",
+    "GET /api/v1/cloud/sessions/sess_a52f741d699e56973e270bab/context-checkpoint",
+    "GET /api/v1/cloud/sessions/sess_a52f741d699e56973e270bab/context-checkpoint",
+    "POST /api/v1/cloud/sessions/sess_a52f741d699e56973e270bab/context-checkpoint",
+    "GET /api/v1/cloud/sessions/sess_a52f741d699e56973e270bab/context-checkpoint",
+    "DELETE /api/v1/cloud/sessions/sess_a52f741d699e56973e270bab/context-checkpoint",
+    "GET /api/v1/cloud/sessions/sess_a52f741d699e56973e270bab/context-checkpoint"
+  ]
+}

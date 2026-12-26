@@ -1,12 +1,19 @@
 # 开发时间线与版本演进
 
-> 2026-12-26 · v4.80.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-26 · v4.81.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
 **一晚从 0 到 v2.2.0 不等于所有都一次写对。** 下表/叙述记录真实提交次序、每版目标、发现的问题与取舍；被修正的旧数字留在对应历史档案，不重写旧截图。下面的提交可由 `git log --oneline --decorate --stat` 核对；工作树提交是权威，文档中快照数值不代替 git。
 
-## v4.80.0 Agent 可经受限 MemoryWrite 主动维护长期记忆（当前）
+## v4.81.0 手动上下文检查点：较早对话可整理成摘要，原记录完整保留（当前）
+
+- 用户要求围绕 Agent 能力持续迭代；Runner 每回合仍把全部 chat_messages 重放给模型，长会话缺少可控的上下文入口。新增一个明确、可撤销、按成功调用计费的手动检查点，不做静默自动压缩。
+- 新增 session_context_checkpoints（每会话一行）与 context-checkpoint.ts：GET 只读投影、POST 以会话当前有效模型做一次无工具摘要、DELETE 免费幂等。第二次把旧摘要与未覆盖的新聊天合并为累积新摘要；未来普通回合只带摘要、through_message_id 之后的聊天和同范围图片；规范事件／聊天不变，completedSteps 保留。新 usage_ledger category context_checkpoint，turn_id NULL，成功入账并累计会话 tokens／credits；失败不保存不计 YangCloud credits；软预算调用前检查仍可能超一格，进程内 guard 同时阻止生成期间新消息及排队提升。
+- 控制台会话右侧「上下文检查点」卡：覆盖条数、未覆盖条数、可展开摘要、模型／费用、生成／更新／清除的确认、忙碌／归档／失败／成功状态与焦点归还；移动44px。真实修复：空卡补待整理条数；生成后原触发按钮被替换致焦点掉到 body，改用仍存在入口还焦；展开摘要可滚动需可聚焦命名 region（axe scrollable-region-focusable）。无自动触发、版本分支、人工改摘要、多节点锁、语义核验或新路由／provider／依赖。
+- 新 tests/context-checkpoint.test.ts 9 项通过；完整 pnpm verify 退出 0：**580 项／243 模块／243 节点／0 环／0 违规／Session组合79／Vite1996**。加固生产真实 Chrome159、自有隔离 OpenCode Go Flash 普通会话，桌面与手机各 43/43（共86/86），只记录这次自建验收的摘要费用 .07／.14 credits；各十态 violations=[]，color-contrast incomplete 不当通过或 WCAG；归档26 PNG＋2脱敏JSON。详见 [ADR-0105](../decisions/0105-context-checkpoint.md)、[架构](../architecture/context-checkpoint.md) 与[验收报告](../verification/acceptance-report.md)。
+
+## v4.80.0 Agent 可经受限 MemoryWrite 主动维护长期记忆（历史）
 
 - 目标来自“Agent 能力高强度迭代”：用户要求记住／更新／忘记偏好时，Agent 应真实写入长期记忆，而非只在当前回答口头答应。证据驱动的实现从既有手动记忆库和注入路径继续，不做仅模型侧的伪记录。
 - 新增绑定库工具定义与事务写入器 `agent-memory.ts`，宿主 Gateway 增加 capability 授权的 `POST /v1/memory` 和独立写入配额，Runner 快照本轮绑定与条目，Runtime 经宿主写入后更新本轮上下文；`memories` 增来源列并显示到「记忆」页。新增10项与真实 Docker Runtime 1项测试；真实 Flash 两视口各25/25（共50/50），自动 **571项／240模块／240节点／0环／0违规／Session组合77模块／Vite1994**。

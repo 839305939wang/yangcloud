@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Box, Clock, Coins, Cpu, Folder, RefreshCw } from 'lucide-react';
-import type { Session } from '../../types';
+import { ArrowUpRight, Box, Clock, Coins, Cpu, FileText, Folder, RefreshCw } from 'lucide-react';
+import type { ContextCheckpointView, Session } from '../../types';
 import { useApp } from '../../store';
 import { credits, duration, formatDateTime, tokens } from '../../util';
 import { stopLabel } from './sessionModel';
@@ -11,9 +11,9 @@ import { budgetUsageText, summarizeBudget } from './budgetModel';
 import SessionFileLinks from './SessionFileLinks';
 import type { RecordedSessionFiles } from './turnFiles';
 
-type Props = { session: Session; onReclaim: () => void; reclaiming: boolean; terminalOpen?: boolean; plan: TodoPlan | null; budgetBlockedReason: string; onOpenBudget: () => void; recordedFiles: RecordedSessionFiles };
+type Props = { session: Session; onReclaim: () => void; reclaiming: boolean; terminalOpen?: boolean; plan: TodoPlan | null; budgetBlockedReason: string; onOpenBudget: () => void; recordedFiles: RecordedSessionFiles; checkpoint: ContextCheckpointView | null; checkpointLoading: boolean; checkpointError: string; checkpointNotice: string; checkpointBlockedReason: string; onOpenCheckpoint: () => void };
 
-export default function SessionAside({ session, onReclaim, reclaiming, terminalOpen = false, plan, budgetBlockedReason, onOpenBudget, recordedFiles }: Props) {
+export default function SessionAside({ session, onReclaim, reclaiming, terminalOpen = false, plan, budgetBlockedReason, onOpenBudget, recordedFiles, checkpoint, checkpointLoading, checkpointError, checkpointNotice, checkpointBlockedReason, onOpenCheckpoint }: Props) {
   const { boot } = useApp();
   const status = session.status;
   const archived = !!session.archived_at;
@@ -59,6 +59,24 @@ export default function SessionAside({ session, onReclaim, reclaiming, terminalO
               <div><span>输出 tokens</span><b>{tokens(Number(session.output_tokens || 0))}</b></div>
             </div>
             <Link to="/usage" className="aside-link">查看用量明细 <ArrowUpRight size={13} /></Link>
+          </section>
+
+          <section className="aside-card checkpoint-card" aria-label="上下文检查点">
+            <div className="aside-card-title"><FileText size={15} /> 上下文检查点</div>
+            {checkpointLoading && !checkpoint ? <p className="aside-note" role="status">正在读取上下文状态…</p> : null}
+            {checkpoint?.checkpoint ? <>
+              <div className="checkpoint-counts"><div><span>检查点已覆盖</span><b>{checkpoint.checkpoint.covered_messages} 条</b></div><div><span>之后的未覆盖记录</span><b>{checkpoint.messages_since_checkpoint} 条</b></div></div>
+              <details className="checkpoint-summary-preview"><summary><FileText size={14} aria-hidden="true" /> 查看摘要</summary><div className="checkpoint-summary-text" tabIndex={0} role="region" aria-label="上下文检查点摘要">{checkpoint.checkpoint.summary}</div><p>整理于 {formatDateTime(checkpoint.checkpoint.created_at)} · {checkpoint.checkpoint.model_name} · {credits(checkpoint.checkpoint.credits)} credits</p></details>
+              <p className="aside-note">摘要由模型生成，可能遗漏或误解细节。较早的原文仍完整保留；后续模型调用改为携带这份摘要与检查点之后的新消息。</p>
+              <Button type="button" variant="outline" size="sm" className="checkpoint-open-button" onClick={onOpenCheckpoint}>{checkpoint.messages_since_checkpoint > 0 ? '查看或更新检查点' : '管理检查点'}</Button>
+            </> : !checkpointLoading ? <>
+              {checkpoint && checkpoint.total_messages > 0 ? <div className="checkpoint-pending-count"><span>待整理的对话记录</span><b>{checkpoint.total_messages} 条</b></div> : null}
+              <p className="aside-note">长对话会让每轮模型输入越来越大。你可以手动把较早的会话整理成摘要，让后续调用继续参考；原文始终保持不变。</p>
+              <Button type="button" variant="outline" size="sm" className="checkpoint-open-button" disabled={!!checkpointBlockedReason} aria-describedby={checkpointBlockedReason ? 'checkpoint-blocked-hint' : undefined} onClick={onOpenCheckpoint}><FileText size={13} aria-hidden="true" /> 生成检查点</Button>
+            </> : null}
+            {checkpointBlockedReason ? <p id="checkpoint-blocked-hint" className="checkpoint-hint">{checkpointBlockedReason}</p> : null}
+            {checkpointNotice ? <p className="checkpoint-notice" role="status">{checkpointNotice}</p> : null}
+            {checkpointError && !checkpointBlockedReason ? <p className="checkpoint-error" role="alert">{checkpointError}</p> : null}
           </section>
 
           <section className="aside-card">

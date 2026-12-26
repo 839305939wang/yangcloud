@@ -4264,3 +4264,53 @@ body.modal-open { overflow: hidden; }
 @media (max-width: 600px) {
   .memory-entry-source a { min-height: 44px; }
 }
+
+/* v4.81.0 — manual context checkpoint: aside status, summary disclosure, confirmation and mobile targets. */
+.checkpoint-card .aside-note { color: #4c5f51; font-size: 11.2px; line-height: 1.65; margin: 8px 0 8px; }
+.checkpoint-counts { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 8px; }
+.checkpoint-counts > div { min-width: 0; padding: 7px 8px; border: 1px solid #dde5d5; border-radius: 9px; background: #f5f7ef; }
+.checkpoint-counts span { display: block; color: #405445; font-size: 10.5px; line-height: 1.5; }
+.checkpoint-counts b { display: block; margin-top: 2px; color: #193d2a; font-size: 14px; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.checkpoint-summary-preview { margin: 8px 0; border: 1px solid #d7e0d1; border-radius: 10px; background: #fbfcf7; overflow: hidden; }
+.checkpoint-summary-preview > summary { padding: 8px 10px; min-height: 36px; color: #204832; font-size: 11.5px; font-weight: 650; line-height: 1.55; cursor: pointer; overflow-wrap: anywhere; }
+.checkpoint-summary-preview > summary > svg { vertical-align: -2px; margin-right: 4px; }
+.checkpoint-summary-text { max-height: 260px; overflow-y: auto; overscroll-behavior: contain; margin: 0; padding: 0 10px 9px; color: #263a2e; font-size: 12px; line-height: 1.72; white-space: pre-wrap; overflow-wrap: anywhere; }
+.checkpoint-summary-preview > p { margin: 0; padding: 0 10px 9px; color: #4d6152; font-size: 10.5px; line-height: 1.6; overflow-wrap: anywhere; }
+.checkpoint-summary-preview > summary:focus-visible { outline: 2px solid #2d6c4e; outline-offset: -2px; border-radius: 8px; }
+.checkpoint-open-button { width: 100%; min-height: 34px; }
+.checkpoint-hint { margin: 6px 0 0; color: #46594b; font-size: 11px; line-height: 1.6; }
+.checkpoint-notice { margin: 7px 0 0; padding: 7px 8px; border: 1px solid #a9c5af; border-radius: 8px; background: #eef6ee; color: #1b4530; font-size: 11px; line-height: 1.65; overflow-wrap: anywhere; }
+.checkpoint-error { margin: 7px 0 0; padding: 7px 8px; border: 1px solid #d9ad9a; border-radius: 8px; background: #fff4ed; color: #652a18; font-size: 11px; line-height: 1.65; overflow-wrap: anywhere; }
+.checkpoint-dialog .modal-body { padding-top: 6px; }
+.checkpoint-dialog-body { display: flex; flex-direction: column; gap: 11px; }
+.checkpoint-dialog-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.checkpoint-dialog-stats > div { min-width: 0; padding: 10px 12px; border: 1px solid #dde5d5; border-radius: 11px; background: #f5f7ef; }
+.checkpoint-dialog-stats span { display: block; color: #405445; font-size: 11.5px; line-height: 1.5; }
+.checkpoint-dialog-stats b { display: block; margin-top: 3px; color: #173c29; font-size: 20px; font-weight: 650; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.checkpoint-dialog-stats small { font-size: 11px; font-weight: 500; }
+.checkpoint-paying { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 10px 11px; border: 1px solid #e6d4a9; border-radius: 11px; background: #fbf5e8; color: #4a3a12; }
+.checkpoint-paying > svg { flex: none; margin-top: 2px; color: #6d5218; }
+.checkpoint-paying p { margin: 0; font-size: 12px; line-height: 1.65; }
+.checkpoint-paying strong { color: #2f2e16; font-weight: 660; }
+.checkpoint-dialog .session-budget-save-error { border: 1px solid #eccfc3; background: #fcf3ee; border-radius: 9px; padding: 8px 10px; }
+.checkpoint-dialog-reason { margin: 0; padding: 8px 10px; border-left: 3px solid #93a08e; border-radius: 0 8px 8px 0; background: #f4f6ef; color: #3c4d41; font-size: 12px; line-height: 1.65; overflow-wrap: anywhere; }
+.checkpoint-working { margin: 0; padding: 8px 10px; border: 1px solid #a9c5af; border-radius: 9px; background: #eef6ee; color: #1b4530; font-size: 12px; line-height: 1.65; }
+.checkpoint-dialog .modal-foot { flex-wrap: wrap; }
+.checkpoint-dialog .checkpoint-clear-button { margin-right: auto; color: #864631; }
+.checkpoint-dialog .modal-foot .btn { min-height: 36px; }
+@media (max-width: 600px) {
+  .checkpoint-open-button { min-height: 44px; }
+  .checkpoint-summary-preview > summary { min-height: 44px; }
+  .checkpoint-counts { gap: 6px; }
+  .checkpoint-counts span { font-size: 11px; }
+  .checkpoint-dialog-body { gap: 10px; }
+  .checkpoint-dialog-stats { gap: 8px; }
+  .checkpoint-dialog-stats > div { padding: 9px 10px; }
+  .checkpoint-dialog-stats b { font-size: 18px; }
+  .checkpoint-dialog .modal-foot .btn { min-height: 44px; }
+  .checkpoint-dialog .checkpoint-clear-button { flex-basis: 100%; margin-right: 0; justify-content: flex-start; text-align: left; }
+}
+
+.checkpoint-pending-count { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 8px 0 3px; padding: 7px 8px; border: 1px solid #dde5d5; border-radius: 9px; background: #f5f7ef; color: #405445; font-size: 11.5px; line-height: 1.55; }
+.checkpoint-pending-count b { color: #193d2a; font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.checkpoint-summary-text:focus-visible { outline: 2px solid #2d6c4e; outline-offset: -2px; }

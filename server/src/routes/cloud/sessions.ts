@@ -3,7 +3,8 @@ import { all, get, run } from '../../db.ts';
 import { now, rid } from '../../util.ts';
 import { appendEvent, getEvent, subscribeEvents, subscribeFrames, latestEventSeq, eventsForCursor, publicEventFromRow } from '../../events.ts';
 import { sessionPublic } from '../../serialize.ts';
-import { activeTurn, requestCancel } from '../../runner.ts';
+import { activeTurn, requestCancel, dispatchQueuedFollowup } from '../../runner.ts';
+import { contextCheckpointView, createContextCheckpoint, clearContextCheckpoint } from '../../context-checkpoint.ts';
 import { currentWorkspaceId } from '../../tenant.ts';
 import { stopSandbox, reclaimIdleSandboxNow, removeSandbox, withSandboxLifecycleLock } from '../../sandbox.ts';
 import { emitWebhookEvent } from '../../webhooks.ts';
@@ -40,6 +41,27 @@ router.post('/sessions', (req, res) => {
   res.json(sessionPublic(s));
 });
 router.get('/sessions/:id', (req, res) => { res.json(sessionPublic(findSession(req.params.id))); });
+
+// Manual context checkpoint (v4.81): model-generated summary of an older message prefix.
+// Reading state is free; creation makes one metered model call and never rewrites the canonical history.
+router.get('/sessions/:id/context-checkpoint', (req, res) => {
+  const s = findSession(req.params.id);
+  res.json(contextCheckpointView(s.id));
+});
+router.post('/sessions/:id/context-checkpoint', async (req, res) => {
+  const s = sessionForWrite(req.params.id);
+  try {
+    const view = await createContextCheckpoint(s);
+    res.json({ ...view, session: sessionPublic(findSession(s.id)) });
+  } finally {
+    // A queued follow-up waits until the auxiliary summary call settles, never interleaving with it.
+    dispatchQueuedFollowup(s.id);
+  }
+});
+router.delete('/sessions/:id/context-checkpoint', (req, res) => {
+  const s = findSession(req.params.id);
+  res.json(clearContextCheckpoint(s.id));
+});
 // v4.69: explicit next-turn queue. Sending while busy never deposits a canonical message;
 // only the runner promotes the saved text after the current turn has durably settled.
 router.post('/sessions/:id/followups', (req, res) => {

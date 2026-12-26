@@ -100,6 +100,12 @@ export function initDb(): void {
     CREATE TABLE IF NOT EXISTS session_followups (
       id TEXT PRIMARY KEY, session_id TEXT NOT NULL UNIQUE, text TEXT NOT NULL, created_at TEXT NOT NULL
     );
+    -- v4.81: one manually generated context summary per session, always covering an id prefix of chat_messages.
+    CREATE TABLE IF NOT EXISTS session_context_checkpoints (
+      id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, session_id TEXT NOT NULL UNIQUE, through_message_id INTEGER NOT NULL,
+      covered_messages INTEGER NOT NULL, summary TEXT NOT NULL, model_key TEXT NOT NULL, model_name TEXT NOT NULL,
+      credits REAL NOT NULL DEFAULT 0, input_tokens INTEGER NOT NULL DEFAULT 0, output_tokens INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS events (
       seq INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT UNIQUE NOT NULL, workspace_id TEXT, session_id TEXT NOT NULL,
       turn_id TEXT, type TEXT NOT NULL, payload TEXT NOT NULL, created_at TEXT NOT NULL

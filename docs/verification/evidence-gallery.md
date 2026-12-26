@@ -1,13 +1,35 @@
 # 证据图库
 
-> 2026-12-26 · v4.80.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-26 · v4.81.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.80 → v4.79 → v4.78 → v4.77 → v4.76 → v4.75 → v4.74 → v4.73 → v4.72 → v4.71 → v4.70 → v4.69 → v4.68 → v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **998 件原始证据 = 797 PNG + 52 JPEG + 149 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.81 → v4.80 → v4.79 → v4.78 → v4.77 → v4.76 → v4.75 → v4.74 → v4.73 → v4.72 → v4.71 → v4.70 → v4.69 → v4.68 → v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **1026 件原始证据 = 823 PNG + 52 JPEG + 151 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
 
-## v4.80.0 Agent 经受限 MemoryWrite 主动维护长期记忆（当前）
+## v4.81.0 手动上下文检查点（当前）
+
+**范围与结果**：加固生产真实 Chrome159，自有隔离 OpenCode Go Flash 普通会话。桌面1440×900真实鼠标／手机390×844真实触控各 **43/43**（共 **86/86**）：生成检查点前有不覆盖语义的确认、成功后立即重载仍有摘要、后续追问按「摘要＋未覆盖消息」继续、再新增两行后更新只取代一份检查点、清除后原记录与费用都保留。桌面4条开始，首摘要 .02 credits、更新 .05；手机含真实工具记录共8条开始，.05／.09；账本 category context_checkpoint、turn_id 空，费用分别计入对应会话 usage 快照。只用自建数据并清理。详见 [ADR-0105](../decisions/0105-context-checkpoint.md) 与 [检查点架构](../architecture/context-checkpoint.md)。
+
+| 真实操作状态 | 桌面1440×900 | 手机390×844 |
+|---|---|---|
+| 空卡与生成入口 | ![桌面01](../evidence/v4.81.0-context-checkpoint-desktop-01-empty-card.png) | ![手机01](../evidence/v4.81.0-context-checkpoint-mobile-01-empty-card.png) |
+| 已有历史、尚无检查点 | ![桌面02](../evidence/v4.81.0-context-checkpoint-desktop-02-before-checkpoint.png) | ![手机02](../evidence/v4.81.0-context-checkpoint-mobile-02-before-checkpoint.png) |
+| 生成确认对话框 | ![桌面03](../evidence/v4.81.0-context-checkpoint-desktop-03-generate-dialog.png) | ![手机03](../evidence/v4.81.0-context-checkpoint-mobile-03-generate-dialog.png) |
+| 摘要生成中 | ![桌面04](../evidence/v4.81.0-context-checkpoint-desktop-04-generating.png) | ![手机04](../evidence/v4.81.0-context-checkpoint-mobile-04-generating.png) |
+| 首次检查点保存 | ![桌面05](../evidence/v4.81.0-context-checkpoint-desktop-05-checkpoint-saved.png) | ![手机05](../evidence/v4.81.0-context-checkpoint-mobile-05-checkpoint-saved.png) |
+| 展开已保存摘要 | ![桌面06](../evidence/v4.81.0-context-checkpoint-desktop-06-summary-open.png) | ![手机06](../evidence/v4.81.0-context-checkpoint-mobile-06-summary-open.png) |
+| 追问后未覆盖两条 | ![桌面07](../evidence/v4.81.0-context-checkpoint-desktop-07-followup-answered.png) | ![手机07](../evidence/v4.81.0-context-checkpoint-mobile-07-followup-answered.png) |
+| 忙碌时更新禁用 | ![桌面08](../evidence/v4.81.0-context-checkpoint-desktop-08-busy-dialog-disabled.png) | ![手机08](../evidence/v4.81.0-context-checkpoint-mobile-08-busy-dialog-disabled.png) |
+| 更新确认对话框 | ![桌面09](../evidence/v4.81.0-context-checkpoint-desktop-09-update-dialog.png) | ![手机09](../evidence/v4.81.0-context-checkpoint-mobile-09-update-dialog.png) |
+| 更新生成中 | ![桌面10](../evidence/v4.81.0-context-checkpoint-desktop-10-updating.png) | ![手机10](../evidence/v4.81.0-context-checkpoint-mobile-10-updating.png) |
+| 更新检查点保存 | ![桌面11](../evidence/v4.81.0-context-checkpoint-desktop-11-updated-saved.png) | ![手机11](../evidence/v4.81.0-context-checkpoint-mobile-11-updated-saved.png) |
+| 清除危险确认 | ![桌面12](../evidence/v4.81.0-context-checkpoint-desktop-12-clear-confirm.png) | ![手机12](../evidence/v4.81.0-context-checkpoint-mobile-12-clear-confirm.png) |
+| 清除后保留原文 | ![桌面13](../evidence/v4.81.0-context-checkpoint-desktop-13-cleared.png) | ![手机13](../evidence/v4.81.0-context-checkpoint-mobile-13-cleared.png) |
+
+两视口各十态 axe `violations=[]`；桌面 `color-contrast` incomplete 4／2／33／33／2／15／4／15／3／15、手机 2／5／16／16／5／10／5／10／6／10 节点，**工具未判定，绝不当通过或 WCAG**。全部原始 JSON 已脱敏。
+
+## v4.80.0 Agent 经受限 MemoryWrite 主动维护长期记忆（历史）
 
 **范围与结果**：加固生产真实 Chrome159，自有隔离 OpenCode Go Flash execute Agent 与临时记忆库，实际工具 add→update→delete，对象行记录 Agent 来源与来源会话／回合；手动修改回 manual，新 consult 会话无工具但从持久化记忆读出更新偏好。桌面1440×900真实鼠标与手机390×844真实触控各 **25/25**（共 **50/50**），费用桌面 `.24`、手机 `.23` credits；只用自建数据并清理。详见 [ADR-0104](../decisions/0104-agent-memory-write.md) 与 [架构](../architecture/agent-memory-write.md)。
 

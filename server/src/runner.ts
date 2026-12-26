@@ -21,6 +21,7 @@ import { hasActiveTerminal } from './terminal-service.ts';
 import { addSessionWebTools } from './session-web-tools.ts';
 import { MEMORY_WRITE_TOOL_DEFINITION } from './agent-memory.ts';
 import { queuedFollowupRow, queuedFollowupSessionIds, normalizeFollowupText } from './session-followups.ts';
+import { latestContextCheckpoint, isContextCheckpointRunning } from './context-checkpoint.ts';
 import { beginArchitectureCall, cancelArchitectureTurn, type ArchitectureHandle } from './telemetry/architecture.ts';
 
 const MAX_STEPS = Number(process.env.YANGCLOUD_MAX_STEPS || 12);
@@ -97,8 +98,8 @@ export function recordUserMessage(sessionId: string, turnId: string, eventId: st
  * earlier turns. Newest images get the budget; older over-budget images become explicit text
  * placeholders instead of rejecting the new turn or silently losing the message. Durable events,
  * chat rows and files keep every original. */
-export function loadChat(sessionId: string, workspaceId: string): ChatMessage[] {
-  const rows = all<any>('SELECT * FROM chat_messages WHERE session_id = ? ORDER BY id ASC', sessionId);
+export function loadChat(sessionId: string, workspaceId: string, afterMessageId = 0): ChatMessage[] {
+  const rows = all<any>('SELECT * FROM chat_messages WHERE session_id = ? AND id > ? ORDER BY id ASC', sessionId, afterMessageId);
   const messages: ChatMessage[] = new Array(rows.length);
   let remainingImages = MAX_IMAGES_PER_MESSAGE; let remainingBytes = MAX_TOTAL_IMAGE_BYTES;
   for (let index = rows.length - 1; index >= 0; index--) {
@@ -247,6 +248,7 @@ export function dispatchQueuedFollowup(sessionId: string): boolean {
   const s = get<any>('SELECT * FROM sessions WHERE id = ?', sessionId);
   if (!s || s.deleted_at || s.archived_at || s.status !== 'idle') return false;
   if (activeTurn(sessionId) || hasActiveTerminal(sessionId)) return false;
+  if (isContextCheckpointRunning(sessionId)) return false;
   const parsed = normalizeFollowupText(q.text);
   if (!parsed.ok) return false;
   const ts = now();
@@ -287,6 +289,7 @@ export function scheduleRunner(sessionId: string): void {
 async function drain(sessionId: string): Promise<void> {
   while (!shuttingDown) {
     if (hasActiveTerminal(sessionId)) break;
+    if (isContextCheckpointRunning(sessionId)) break;
     const peek = get<any>("SELECT id FROM turns WHERE session_id = ? AND status = 'queued' ORDER BY created_at ASC LIMIT 1", sessionId);
     if (!peek) break;
     const waitingSince = Date.now();
@@ -399,13 +402,15 @@ async function runTurn(turn: any): Promise<void> {
         requestStartId = appendEvent(session.id, 'span.model_request_start', {}, { turnId: turn.id }).event.id;
         requestStartedAt = Date.now();
       };
+      const contextCheckpoint = latestContextCheckpoint(session.id);
+      const checkpointAfterId = contextCheckpoint?.through_message_id || 0;
       let outcome: RuntimeOutcome;
       try {
       outcome = await runSandboxRuntime({
         sessionId: session.id, workspaceId: session.workspace_id, turnId: turn.id, boundSkills, basePrompt: String(agent.system_prompt || agent.system || '你是一名云端 AI 工程师。'),
-        responseMode,
-        modelKey: info.model_key, memories: memory.items.map(m => m.content), memoryItems: memoryTools ? memory.items : [], history: loadChat(session.id, session.workspace_id), tools: defs, maxSteps, timeoutMs,
-        attachments: materializeAttachments(session.workspace_id, workspaceDir(session.id), all<any>("SELECT id, content_parts FROM chat_messages WHERE session_id = ? AND role = 'user' AND content_parts IS NOT NULL ORDER BY id ASC", session.id)),
+        responseMode, contextCheckpoint: contextCheckpoint?.summary || null,
+        modelKey: info.model_key, memories: memory.items.map(m => m.content), memoryItems: memoryTools ? memory.items : [], history: loadChat(session.id, session.workspace_id, checkpointAfterId), tools: defs, maxSteps, timeoutMs,
+        attachments: materializeAttachments(session.workspace_id, workspaceDir(session.id), all<any>("SELECT id, content_parts FROM chat_messages WHERE session_id = ? AND role = 'user' AND content_parts IS NOT NULL AND id > ? ORDER BY id ASC", session.id, checkpointAfterId)),
         budget: Number.isFinite(capRaw) ? { cap: capRaw, spentBefore: Number(sNow?.model_credits || 0) } : undefined,
         completedSteps, recoverWorkspace: Boolean(sNow?.workspace_authoritative_at),
         gateway, signal: ac.signal, startedAt: new Date().toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false }) + '（Asia/Shanghai）',

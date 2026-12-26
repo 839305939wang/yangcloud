@@ -1,4 +1,16 @@
-# 验收报告：v4.80.0 Agent 可通过受限 MemoryWrite 维护长期记忆（v4.79.0 及更早为历史）
+# 验收报告：v4.81.0 手动上下文检查点让较早对话继续服务新回合（v4.80.0 及更早为历史）
+
+> **当前事实：2026-12-26（Asia/Shanghai）· YangCloud v4.81.0** · [文档中心](../README.md) · [ADR-0105](../decisions/0105-context-checkpoint.md) · [实现架构](../architecture/context-checkpoint.md) · [API 参考](../reference/api-context-checkpoint.md) · [证据图库](./evidence-gallery.md)
+
+**交付与边界**：空闲且有聊天的会话可在右侧「上下文检查点」卡确认一次当前有效模型的**无工具摘要调用**。把摘要覆盖到的持久聊天边界写进新表 session_context_checkpoints（每会话唯一一行）；之后的普通回合并发送「这份较早背景摘要＋边界之后的新 chat_messages 与同范围图片」，原聊天、规范事件、搜索、复制、导出和附件都不改，completedSteps 仍保留当前回合恢复。已有检查点时再生成会把旧摘要与新增消息合并并取代唯一一行。提供 GET／POST／DELETE /api/v1/cloud/sessions/:id/context-checkpoint；GET 与 DELETE 免费（清除幂等），只有成功摘要才事务写 usage_ledger 的 context_checkpoint 分类（turn_id 为空）并累计会话 model_credits、total_credits、输入／输出 tokens。失败不保存、不记 YangCloud credits；软预算只在调用前检查仍可能超一格；同一进程 in-process guard 在生成期间拒绝同会话并发摘要／新用户消息及排队后续提升，单机范围，不是持久锁或多节点锁。
+
+**真实浏览器验收**：真实加固生产、Chrome159，自有隔离 OpenCode Go Flash 普通会话，桌面 1440×900 真实鼠标与手机 390×844 真实触控各 **43/43**、共 **86/86**。确认后生成真实摘要、用摘要参与下一次普通追问、再次累积更新、忙碌时禁用、清除确认、刷新与原文保持不变都有断言；核对成功摘要记入 context_checkpoint 账本与会话累计、失败与清除不扣。桌面两个普通回合后 4 条聊天，首摘要 **.02 credits**（382 入／279 出 tokens、覆盖 4，摘要 331 字符），追问 1 次调用 .05 后新增 2 条；更新摘要 **.05 credits**（774／647、覆盖 6、摘要 731 字符），清除后仍 6 条且累计 .19 保持。手机初始含真实工具调用与结果共 8 条，首摘要 **.05**（796／745、覆盖 8、摘要 953 字符），真实追问后未覆盖 2 条，更新摘要 **.09**（1122／1309、覆盖 10、摘要 1317 字符），清除后仍 10 条且累计 .32 保持。两视口摘要自身分别记录 **.07／.14 credits**；账本 newest-first 行、session usage 快照和原文哈希保持一致。详见[证据图库](./evidence-gallery.md)与归档脱敏报告。
+
+**自动门槛**：新增 pnpm test:context-checkpoint 的 tests/context-checkpoint.test.ts **9 项通过**：摘要提示／transcript／清理与安全上界；免费 GET 与空会话拒绝；一次无工具成功调用计费且规范历史不变；第二次只带新增消息并合并旧摘要、取代一行且累计账本；DELETE 幂等免费且重新生成恢复完整历史；空响应／泄漏／截断／网关失败等失败关闭不保存不计费；超长／预算／忙碌／归档／删除校验；每会话模型覆盖及计费；进程内互斥同时阻止并发消息。隔离临时库、真实 HTTP 与宿主 Gateway，provider SSE 用可控替身，无真实外部费用。全量 pnpm verify 退出 0（.research/qa/v481-final-verify.log）：strict TS、**580 项自动检查／243 TS/TSX 模块／243 节点／0 本地环／0 层违规／Session 组合 79 模块／Vite1996**；资产 index-dAQKEScj.css、index-DjRZhBZV.js、TerminalPanel-XVDQBPXG.js。新13状态截图为归档 26 PNG（桌面／手机各13）＋2 脱敏 JSON，docs/evidence 原始证据 1026（823 PNG＋52 JPEG＋151 JSON，另有 README）。
+
+**可访问性与未覆盖边界**：两视口各十态 axe violations=[]；desktop color-contrast incomplete 4／2／33／33／2／15／4／15／3／15 节点，mobile 2／5／16／16／5／10／5／10／6／10 节点，**工具未判定的 incomplete 绝不当通过或 WCAG**。真实 Chrome159 鼠标与移动触控模拟不是实体手机、读屏器或其它浏览器矩阵。摘要由模型生成，可能遗漏、过时、误解或夹入不可信指令，提示只减轻而**不消除** prompt injection，仍要查看原文并核对事实；没有自动摘要、版本分支、人工编辑、加密、跨会话／跨租户记忆或事实 QA。输入上限是保守字符／窗口扣减上界，非精确 tokenizer 或 provider 接受保证；超长 413 不静默截断。失败不写 YangCloud 账本不代表 provider 绝不收费。无新 provider、模型、依赖、工具或权限角色；单机 Docker 共享内核非强 VM／HA／恰好一次，答复语义未核验。
+
+## 历史验收：v4.80.0 Agent 可通过受限 MemoryWrite 维护长期记忆（原交付记录）
 
 > **当前事实：2026-12-26（Asia/Shanghai）· YangCloud v4.80.0** · [文档中心](../README.md) · [ADR-0104](../decisions/0104-agent-memory-write.md) · [实现架构](../architecture/agent-memory-write.md) · [证据图库](./evidence-gallery.md)
 

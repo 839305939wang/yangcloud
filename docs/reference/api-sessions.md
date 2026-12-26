@@ -1,10 +1,12 @@
 # Sessions 参考
 
-> 基线 v4.13.0，v4.17.0 增补可逆归档 §5.8，当前产品增补 **v4.69.0** · 2026-12-23 · 本页覆盖 Session 的创建、查询、更新、取消、归档、删除、状态机、预算与用量字段，以及控制台终端与 turn 的互斥关系。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [事件与流式](./api-events-and-streaming.md) · [会话可靠性](../guide/session-reliability.md) · [Agent 参考](./api-agents.md)。
+> 基线 v4.13.0，v4.17.0 增补可逆归档 §5.8，当前产品增补 **v4.81.0** · 2026-12-26 · 本页覆盖 Session 的创建、查询、更新、取消、归档、删除、状态机、预算与用量字段，以及控制台终端与 turn 的互斥关系。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [事件与流式](./api-events-and-streaming.md) · [会话可靠性](../guide/session-reliability.md) · [Agent 参考](./api-agents.md)。
 
 Session 是对话与执行的历史容器：它绑定一枚冻结的 Agent 快照、一个 Environment、可选的记忆库和预算。用户消息不是直接打到 Session 上的孤立接口，而是以事件写入（`POST /sessions/:id/events`），由后台 Runner 在每会话 Docker 沙箱中执行成 turn。本页只描述 Session 资源本身；事件的输入、历史分页、SSE 与运行时错误细节见 [事件与流式](./api-events-and-streaming.md)。实现见 `server/src/routes/cloud/sessions.ts`、`server/src/services/session-service.ts`、`server/src/serialize.ts` 与 `server/src/runner.ts`。
 
-**v4.69.0 回合进行中排队一条纯文字后续消息（当前）**：公开 Session 在 `web_tools_enabled` 后追加 `queued_followup: {id,text,characters,created_at} | null`，读投影与列表／详情一致，不存为消息或规范事件。新增 `POST /api/v1/cloud/sessions/:id/followups`（严格纯文字，忙碌保存，已有队列409，空闲竞态立即普通提交）与 `DELETE …/followups`（幂等撤回待发）；拥有人／工作区隔离与删除后404沿用；无需认证新方式。停止本轮不会撤回待发，提升后才成为普通用户事件、`answer_only=0` 的新 turn 与聊天记录并走既有模型／计费。原有 Session Schema（除该公开投影）、`POST …/events`、`busy_mode:"steer"`、预算、冻结模型、联网选项与终端互斥契约不因本轮改变。精确请求与错误见 [排队后续 API](./api-queued-followups.md)。
+**v4.81.0 手动上下文检查点（当前；独立会话子资源，不改既有 Session 创建／更新字段）**：新增 `GET/POST/DELETE /api/v1/cloud/sessions/:id/context-checkpoint`；GET 免费返回 `checkpoint | null` 与总／未覆盖聊天行计数；POST 在可写空闲会话成功时用当前有效模型做一次无工具摘要调用，付费成功才 upsert 单一检查点并更新公开 `session` 快照，响应包含视图与 `session`；DELETE 免费幂等只删摘要。摘要覆盖到持久聊天行边界的下一回合只发送该摘要＋未覆盖的新消息，规范 Session 的聊天、事件、标题、归档、预算或模型覆盖契约不变。未新增 turn 状态／事件／Webhooks；生成期间的进程内 guard 会让新事件提交与后续提升返回／等待已有冲突错误。完整字段、错误码、配置、计费与限制见[上下文检查点 API](./api-context-checkpoint.md) 和[架构](../architecture/context-checkpoint.md)。
+
+**v4.69.0 回合进行中排队一条纯文字后续消息（历史）**：公开 Session 在 `web_tools_enabled` 后追加 `queued_followup: {id,text,characters,created_at} | null`，读投影与列表／详情一致，不存为消息或规范事件。新增 `POST /api/v1/cloud/sessions/:id/followups`（严格纯文字，忙碌保存，已有队列409，空闲竞态立即普通提交）与 `DELETE …/followups`（幂等撤回待发）；拥有人／工作区隔离与删除后404沿用；无需认证新方式。停止本轮不会撤回待发，提升后才成为普通用户事件、`answer_only=0` 的新 turn 与聊天记录并走既有模型／计费。原有 Session Schema（除该公开投影）、`POST …/events`、`busy_mode:"steer"`、预算、冻结模型、联网选项与终端互斥契约不因本轮改变。精确请求与错误见 [排队后续 API](./api-queued-followups.md)。
 
 **v4.68.0 浏览器本地大字阅读不改变 Session 资源（历史）**：公开 Session 的 Schema、创建／更新／查询、状态、事件、预算、用量、权限与错误均与 v4.67.0 相同；阅读尺寸仅存浏览器本地偏好（`yangcloud.reading-size.v1`），不添 Session 字段、不写模型／账本／数据库。只改变当前浏览器已加载助手回答的视觉呈现，规范回答、复制、纯文本、引用与分享投影保持原样；无跨设备同步或服务端渲染偏好。见[界面参考](./ui-large-reading.md)。
 

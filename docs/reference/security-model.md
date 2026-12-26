@@ -1,6 +1,10 @@
 # 安全模型
 
-> **v4.65.0 原生联网检索与原文读取补充（当前）**：`WebSearch`／`WebFetch` 只在 Agent 版本明确启用且 Environment 允许联网时进入该轮工具定义，Runtime 不持有 provider 密钥；检索以公开 DuckDuckGo HTML 为尽力第三方，抓取只允许无凭据的公网 HTTP(S)，核验全部解析地址并钉扎、每跳重定向复验、有界时间／大小／类型，不执行页面脚本。检索标题、摘要和网页文本均为**不可信外部输入**，可能有错、过时或夹带诱导指令，不能视为系统指令或已核实事实；系统提示要求取材有据并说明不确定性，但不保证模型遵从或答案真实。此边界不把 Bash 禁网或变成代理：环境允许网络时 Bash 仍可按自身权限出网，也不提供逐工具确认、内容净化、DLP、防病毒或公网爬虫 SLA；无新角色、凭据或租户边界。详见[原生联网工具架构](../architecture/native-web-tools.md)与[安全边界](./api-native-web-tools.md)。
+> **v4.80.0 Agent MemoryWrite 补充（当前）**：原生 `MemoryWrite` 只在 execute／consult 且会话绑定工作区记忆库时，由 Runner 自动列入该回合工具（不由用户可编辑八项开关承诺也能关闭；direct／recap／收尾不给）。Runtime 不保存数据库或 provider 凭据，只能以本轮短期间 token 请求宿主 `POST /v1/memory`；宿主限定 capability 的 workspace／session／turn，先要求本轮绑定库存在，写操作只命中本轮绑定的当前工作区 store，不能借任意 ID 跨工作区或写未绑定库。每 capability 独立写入请求配额默认8（1–32），在读取请求体与校验前消耗，非法请求也占一格；原有模型调用的上限／过期／撤销规则不变。
+>
+> 输入为结构化 add／update／delete；文字去 NUL、CRLF 归一 LF、trim，需非空且 ≤2000 Unicode 码点；调用给模型看的本轮条目方括号 ID。精确重复新增幂等，没有语义去重、上下文访问控制或事实核验；存储内容是模型生成文字，可能误记、遗漏、过时或夹入不可信指令。记忆文字仍作为 **数据** 注入未来 system prompt，不成为开发者／系统指令；此变更不新增权限角色、公开路由或跨租户共享，不改变对模型必须遵从的信任边界。`memories.source/source_session_id/source_turn_id` 是宿主写入 provenance，手动编辑重置为 manual；不抹除先前消息、工具审计与旧提示；删除只删记忆行。凭据不应被要求写入长期记忆，用户应避免这样做；不宣称 DLP、内容安全、真实来源保证或私密记忆。详见[写入架构](../architecture/agent-memory-write.md)与 [ADR-0104](../decisions/0104-agent-memory-write.md)。
+>
+>> **v4.65.0 原生联网检索与原文读取补充（历史）**：`WebSearch`／`WebFetch` 只在 Agent 版本明确启用且 Environment 允许联网时进入该轮工具定义，Runtime 不持有 provider 密钥；检索以公开 DuckDuckGo HTML 为尽力第三方，抓取只允许无凭据的公网 HTTP(S)，核验全部解析地址并钉扎、每跳重定向复验、有界时间／大小／类型，不执行页面脚本。检索标题、摘要和网页文本均为**不可信外部输入**，可能有错、过时或夹带诱导指令，不能视为系统指令或已核实事实；系统提示要求取材有据并说明不确定性，但不保证模型遵从或答案真实。此边界不把 Bash 禁网或变成代理：环境允许网络时 Bash 仍可按自身权限出网，也不提供逐工具确认、内容净化、DLP、防病毒或公网爬虫 SLA；无新角色、凭据或租户边界。详见[原生联网工具架构](../architecture/native-web-tools.md)与[安全边界](./api-native-web-tools.md)。
 >
 > **v4.47.0 每会话模型覆盖补充（历史）**：复用既有cookie/API key认证、同源写校验和workspace归属；租户外/未知会话404，只允许操作自己可见会话，不新增权限角色或令牌范围。服务端以可用chat模型目录为白名单，只接受字符串或null，不将任意provider/model字符串传给Gateway；拒绝非字符串/非chat/不可用/未知，忙碌409不写。覆盖列只影响此会话下一回合，不改冻结Agent快照、系统提示、工具开关、Skills、租户边界、账本或审计。控制台禁用只是交互，服务端状态校验是边界；不防共用同一已授权账号的两客户端并发操作，不做管理员强制模型或投资安全/内容审核保证。
 >

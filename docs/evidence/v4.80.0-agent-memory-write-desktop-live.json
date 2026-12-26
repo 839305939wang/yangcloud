@@ -1,0 +1,842 @@
+{
+  "schema": "yangcloud-live-acceptance/v480",
+  "version": "4.80.0",
+  "feature": "agent-memory-write",
+  "mode": "desktop",
+  "viewport": [
+    1440,
+    900
+  ],
+  "browser": "Google Chrome 159.0.8154.110 (real headless CDP, own isolated QA fixtures)",
+  "recordedAt": "2026-12-26T00:52:29.676Z",
+  "status": "final-pass",
+  "fixture": {
+    "scope": "Own isolated QA memory store, manual seed, own execute Agent using OpenCode Go deepseek-v4.1-flash, own bound session plus a fresh consult reader Agent/session. QA used only synthetic preference tokens. Original App data and original sessions were never edited. QA fixtures were cleaned after capture.",
+    "token": "v480-desktop-my3pfdsg",
+    "store": {
+      "id": "memstore_bb3391b7214fe6d91d308aa6",
+      "name": "QA v4.80.0 记忆 desktop my3pfdsg"
+    },
+    "seedEntry": {
+      "id": "mem_884f9e0d6cfc27f97be91051",
+      "source": "manual"
+    },
+    "agent": {
+      "id": "agent_14e51f84df6497de925a9d57",
+      "name": "QA v4.80.0 记忆助手 desktop my3pfdsg",
+      "model": "opencode-go:deepseek-v4.1-flash",
+      "tools": [
+        "MemoryWrite"
+      ],
+      "metadata": {
+        "response_mode": "execute",
+        "qa_version": "v4.80.0",
+        "qa_token": "v480-desktop-my3pfdsg"
+      }
+    },
+    "session": {
+      "id": "sess_5c9eac84dba658d5a3dc813e",
+      "status": "idle",
+      "response_mode": "execute",
+      "memory_store_id": "memstore_bb3391b7214fe6d91d308aa6",
+      "model": "opencode-go:deepseek-v4.1-flash"
+    },
+    "reader": {
+      "agentId": "agent_786763134c50febef31f6df4",
+      "tools": [
+        {
+          "type": "agent_toolset_20260401",
+          "enabled_tools": [
+            "Bash",
+            "Read",
+            "Write",
+            "Edit",
+            "Glob",
+            "Grep",
+            "WebSearch",
+            "WebFetch"
+          ]
+        }
+      ],
+      "sessionId": "sess_072ec1e095189c1da1cfda9f",
+      "memory_store_id": "memstore_bb3391b7214fe6d91d308aa6"
+    }
+  },
+  "result": {
+    "passed": 25,
+    "total": 25,
+    "failed": 0,
+    "checks": [
+      {
+        "name": "hardened production health serves v4.80.0",
+        "ok": true,
+        "detail": {
+          "name": "yangcloud",
+          "version": "4.80.0",
+          "status": "ok"
+        }
+      },
+      {
+        "name": "isolated QA store, seed, MemoryWrite-only execute Agent and bound idle session created",
+        "ok": true,
+        "detail": {
+          "store": "memstore_bb3391b7214fe6d91d308aa6",
+          "agent": "agent_14e51f84df6497de925a9d57",
+          "session": "sess_5c9eac84dba658d5a3dc813e",
+          "mode": "execute",
+          "tools": [
+            "MemoryWrite"
+          ]
+        }
+      },
+      {
+        "name": "seed read back through console with manual provenance",
+        "ok": true,
+        "detail": [
+          {
+            "id": "mem_884f9e0d6cfc27f97be91051",
+            "source": "manual",
+            "source_session_id": null
+          }
+        ]
+      },
+      {
+        "name": "Memory page shows the new notice explaining Agent writes and manual provenance",
+        "ok": true,
+        "detail": "一条记忆是一段自然语言文本。会话挂载记忆库后，其中的内容会在每次组织上下文时注入。你可以在对话中要求 Agent 记住、更新或忘记某条信息；Agent 写入的条目会标出来源会话，手动编辑后归为手动维护。"
+      },
+      {
+        "name": "manual seed is visibly maintained by hand with no source-session link",
+        "ok": true,
+        "detail": [
+          {
+            "content": "个人长期偏好 v480-desktop-my3pfdsg-seed：回答保持简洁，签名用榆树。",
+            "meta": "手动维护",
+            "href": null,
+            "linkText": null,
+            "sourceInside": true,
+            "linkHeight": null,
+            "w": 791
+          }
+        ]
+      },
+      {
+        "name": "real browser input accepts exact 02-turn1-prompt",
+        "ok": true,
+        "detail": {
+          "length": 107
+        }
+      },
+      {
+        "name": "real model called MemoryWrite add and tool returned success",
+        "ok": true,
+        "detail": [
+          {
+            "id": "evt_a6f49cae66bdfc98aad8eb69cb468b8b",
+            "name": "MemoryWrite",
+            "input": {
+              "action": "add",
+              "content": "个人长期偏好 v480-desktop-my3pfdsg-oak：回答签名使用橡树。"
+            },
+            "resultPresent": true,
+            "isError": false,
+            "resultText": "已写入长期记忆 mem_9634a0aecbcae1e3db9b52f3。用户之后的会话会读到这条内容。"
+          }
+        ]
+      },
+      {
+        "name": "add persisted the model-written long-term preference with Agent provenance from this turn",
+        "ok": true,
+        "detail": [
+          {
+            "id": "mem_884f9e0d6cfc27f97be91051",
+            "content": "个人长期偏好 v480-desktop-my3pfdsg-seed：回答保持简洁，签名用榆树。",
+            "created_at": "2026-12-26T00:51:56.207Z",
+            "updated_at": "2026-12-26T00:51:56.207Z",
+            "source": "manual",
+            "source_session_id": null,
+            "source_turn_id": null
+          },
+          {
+            "id": "mem_9634a0aecbcae1e3db9b52f3",
+            "content": "个人长期偏好 v480-desktop-my3pfdsg-oak：回答签名使用橡树。",
+            "created_at": "2026-12-26T00:52:02.393Z",
+            "updated_at": "2026-12-26T00:52:02.393Z",
+            "source": "agent",
+            "source_session_id": "sess_5c9eac84dba658d5a3dc813e",
+            "source_turn_id": "turn_7bf796454c0945a748fd5237"
+          }
+        ]
+      },
+      {
+        "name": "turn one reached durable idle, charged finite model usage and rendered a concise saved reply",
+        "ok": true,
+        "detail": {
+          "answer": "已记住。",
+          "usage": [
+            {
+              "credits": 0.04
+            },
+            {
+              "credits": 0.04
+            }
+          ]
+        }
+      },
+      {
+        "name": "Memory UI shows both the untouched manual seed and new Agent-recorded entry with source-session link",
+        "ok": true,
+        "detail": {
+          "agent": {
+            "content": "个人长期偏好 v480-desktop-my3pfdsg-oak：回答签名使用橡树。",
+            "meta": "Agent 记录\n查看来源会话",
+            "href": "/sessions/sess_5c9eac84dba658d5a3dc813e",
+            "linkText": "查看来源会话",
+            "sourceInside": true,
+            "linkHeight": 24,
+            "w": 791
+          },
+          "manual": {
+            "content": "个人长期偏好 v480-desktop-my3pfdsg-seed：回答保持简洁，签名用榆树。",
+            "meta": "手动维护",
+            "href": null,
+            "linkText": null,
+            "sourceInside": true,
+            "linkHeight": null,
+            "w": 791
+          },
+          "overflow": false
+        }
+      },
+      {
+        "name": "real pointer/touch on source-session link opens the originating conversation",
+        "ok": true,
+        "detail": "/sessions/sess_5c9eac84dba658d5a3dc813e"
+      },
+      {
+        "name": "real browser input accepts exact 06-turn2-update-delete-prompt",
+        "ok": true,
+        "detail": {
+          "length": 159
+        }
+      },
+      {
+        "name": "real model called MemoryWrite update and delete with successful tool results",
+        "ok": true,
+        "detail": [
+          {
+            "id": "evt_552d4d86ad551660bcb36cdd52d06820",
+            "name": "MemoryWrite",
+            "input": {
+              "action": "update",
+              "id": "mem_9634a0aecbcae1e3db9b52f3",
+              "content": "个人长期偏好 v480-desktop-my3pfdsg-maple：回答签名使用枫叶。"
+            },
+            "resultPresent": true,
+            "isError": false,
+            "resultText": "已更新长期记忆 mem_9634a0aecbcae1e3db9b52f3。新的内容已保存，后续步骤会看到它。"
+          },
+          {
+            "id": "evt_332aaea7a45c5c6754f587c3399866f1",
+            "name": "MemoryWrite",
+            "input": {
+              "action": "delete",
+              "id": "mem_884f9e0d6cfc27f97be91051"
+            },
+            "resultPresent": true,
+            "isError": false,
+            "resultText": "已从绑定的长期记忆库删除条目 mem_884f9e0d6cfc27f97be91051。后续步骤的长期记忆列表已更新。"
+          }
+        ]
+      },
+      {
+        "name": "update rewrote the same saved entry in place to the new preference and retained Agent provenance",
+        "ok": true,
+        "detail": [
+          {
+            "id": "mem_9634a0aecbcae1e3db9b52f3",
+            "content": "个人长期偏好 v480-desktop-my3pfdsg-maple：回答签名使用枫叶。",
+            "created_at": "2026-12-26T00:52:02.393Z",
+            "updated_at": "2026-12-26T00:52:13.968Z",
+            "source": "agent",
+            "source_session_id": "sess_5c9eac84dba658d5a3dc813e",
+            "source_turn_id": "turn_603dbe68f1811468b86247d9"
+          }
+        ]
+      },
+      {
+        "name": "delete removed the user-named seed from the bound store; old and seed tokens no longer exist",
+        "ok": true,
+        "detail": [
+          "个人长期偏好 v480-desktop-my3pfdsg-maple：回答签名使用枫叶。"
+        ]
+      },
+      {
+        "name": "turn two reached durable idle, charged finite usage and rendered concise updated reply",
+        "ok": true,
+        "detail": {
+          "answer": "已更新。",
+          "usage": [
+            {
+              "credits": 0.06
+            },
+            {
+              "credits": 0.06
+            }
+          ]
+        }
+      },
+      {
+        "name": "Memory UI now shows only the updated Agent-recorded entry, removing manual seed and old value",
+        "ok": true,
+        "detail": {
+          "entries": [
+            {
+              "content": "个人长期偏好 v480-desktop-my3pfdsg-maple：回答签名使用枫叶。",
+              "meta": "Agent 记录\n查看来源会话",
+              "href": "/sessions/sess_5c9eac84dba658d5a3dc813e",
+              "linkText": "查看来源会话",
+              "sourceInside": true,
+              "linkHeight": 24,
+              "w": 791
+            }
+          ],
+          "overflow": false
+        }
+      },
+      {
+        "name": "fresh no-tool consult reader Agent created in a new session bound to the same memory store",
+        "ok": true,
+        "detail": {
+          "agentId": "agent_786763134c50febef31f6df4",
+          "tools": [
+            {
+              "type": "agent_toolset_20260401",
+              "enabled_tools": [
+                "Bash",
+                "Read",
+                "Write",
+                "Edit",
+                "Glob",
+                "Grep",
+                "WebSearch",
+                "WebFetch"
+              ]
+            }
+          ],
+          "sessionId": "sess_072ec1e095189c1da1cfda9f",
+          "memory_store_id": "memstore_bb3391b7214fe6d91d308aa6"
+        }
+      },
+      {
+        "name": "real browser input accepts exact 10-new-session-read-memory-prompt",
+        "ok": true,
+        "detail": {
+          "length": 63
+        }
+      },
+      {
+        "name": "new session with no tools answers from persisted cross-session memory only",
+        "ok": true,
+        "detail": {
+          "answer": "当前回答签名标识是：`v480-desktop-my3pfdsg-maple`，签名使用“枫叶”🍁。\n\n长期记忆库中只有这一条签名偏好，没有看到旧初始偏好的条目，因此无法确认它是否还在；这也不是被更新覆盖，而是记忆里查不到。",
+          "tools": [],
+          "usage": [
+            {
+              "credits": 0.04
+            }
+          ]
+        }
+      },
+      {
+        "name": "new-session answer rendered on screen without overflow and says the old preference is gone",
+        "ok": true,
+        "detail": "当前回答签名标识是：v480-desktop-my3pfdsg-maple，签名使用“枫叶”🍁。\n\n长期记忆库中只有这一条签名偏好，没有看到旧初始偏好的条目，因此无法确认它是否还在；这也不是被更新覆盖，而是记忆里查不到。"
+      },
+      {
+        "name": "new-session turn charged finite model usage and no MemoryWrite tool was offered/used in consult reader",
+        "ok": true,
+        "detail": [
+          {
+            "credits": 0.04
+          }
+        ]
+      },
+      {
+        "name": "cross-session answer and current memory remain visible after hard reload",
+        "ok": true,
+        "detail": "当前回答签名标识是：v480-desktop-my3pfdsg-maple，签名使用“枫叶”🍁。\n\n长期记忆库中只有这一条签名偏好，没有看到旧初始偏好的条目，因此无法确认它是否还在；这也不是被更新覆盖，而是记忆里查不到。"
+      },
+      {
+        "name": "no browser console, runtime, log or HTTP errors in entire live flow",
+        "ok": true,
+        "detail": {
+          "console": [],
+          "runtime": [],
+          "log": [],
+          "http": []
+        }
+      },
+      {
+        "name": "axe recorded states have zero automatically detectable violations; incomplete contrast is retained and not counted as pass",
+        "ok": true,
+        "detail": [
+          {
+            "state": "memory-manual-seed",
+            "violations": 0,
+            "passes": 34,
+            "incomplete": [
+              {
+                "id": "color-contrast",
+                "nodes": 3
+              }
+            ]
+          },
+          {
+            "state": "turn1-answer",
+            "violations": 0,
+            "passes": 41,
+            "incomplete": [
+              {
+                "id": "color-contrast",
+                "nodes": 23
+              }
+            ]
+          },
+          {
+            "state": "memory-mixed-provenance",
+            "violations": 0,
+            "passes": 34,
+            "incomplete": [
+              {
+                "id": "color-contrast",
+                "nodes": 3
+              }
+            ]
+          },
+          {
+            "state": "turn2-answer",
+            "violations": 0,
+            "passes": 41,
+            "incomplete": [
+              {
+                "id": "color-contrast",
+                "nodes": 31
+              }
+            ]
+          },
+          {
+            "state": "memory-updated-agent",
+            "violations": 0,
+            "passes": 34,
+            "incomplete": [
+              {
+                "id": "color-contrast",
+                "nodes": 3
+              }
+            ]
+          },
+          {
+            "state": "new-session-read-answer",
+            "violations": 0,
+            "passes": 40,
+            "incomplete": [
+              {
+                "id": "color-contrast",
+                "nodes": 20
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "behaviour": {
+    "beforeMemory": {
+      "heading": "QA v4.80.0 记忆 desktop my3pfdsg",
+      "manualShown": [
+        {
+          "content": "个人长期偏好 v480-desktop-my3pfdsg-seed：回答保持简洁，签名用榆树。",
+          "meta": "手动维护",
+          "href": null,
+          "linkText": null,
+          "sourceInside": true,
+          "linkHeight": null,
+          "w": 791
+        }
+      ],
+      "overflow": false
+    },
+    "turns": {
+      "one": {
+        "idle": true,
+        "elapsed": 4238,
+        "status": "idle",
+        "eventTypes": [
+          "user.message",
+          "session.status_running",
+          "span.model_request_start",
+          "agent.thinking",
+          "span.model_request_end",
+          "agent.tool_use",
+          "agent.tool_result",
+          "span.model_request_start",
+          "agent.thinking",
+          "agent.message",
+          "span.model_request_end",
+          "session.usage",
+          "session.status_idle"
+        ],
+        "toolCalls": [
+          {
+            "id": "evt_a6f49cae66bdfc98aad8eb69cb468b8b",
+            "name": "MemoryWrite",
+            "input": {
+              "action": "add",
+              "content": "个人长期偏好 v480-desktop-my3pfdsg-oak：回答签名使用橡树。"
+            },
+            "resultPresent": true,
+            "isError": false,
+            "resultText": "已写入长期记忆 mem_9634a0aecbcae1e3db9b52f3。用户之后的会话会读到这条内容。"
+          }
+        ],
+        "usage": [
+          {
+            "credits": 0.04
+          },
+          {
+            "credits": 0.04
+          }
+        ],
+        "entries": [
+          {
+            "id": "mem_884f9e0d6cfc27f97be91051",
+            "content": "个人长期偏好 v480-desktop-my3pfdsg-seed：回答保持简洁，签名用榆树。",
+            "source": "manual",
+            "source_session_id": null,
+            "source_turn_id": null
+          },
+          {
+            "id": "mem_9634a0aecbcae1e3db9b52f3",
+            "content": "个人长期偏好 v480-desktop-my3pfdsg-oak：回答签名使用橡树。",
+            "source": "agent",
+            "source_session_id": "sess_5c9eac84dba658d5a3dc813e",
+            "source_turn_id": "turn_7bf796454c0945a748fd5237"
+          }
+        ],
+        "ui": {
+          "answer": "已记住。",
+          "hasTool": true,
+          "overflow": false
+        },
+        "memoryDom": {
+          "path": "/memory",
+          "heading": "QA v4.80.0 记忆 desktop my3pfdsg",
+          "notice": "一条记忆是一段自然语言文本。会话挂载记忆库后，其中的内容会在每次组织上下文时注入。你可以在对话中要求 Agent 记住、更新或忘记某条信息；Agent 写入的条目会标出来源会话，手动编辑后归为手动维护。",
+          "entries": [
+            {
+              "content": "个人长期偏好 v480-desktop-my3pfdsg-seed：回答保持简洁，签名用榆树。",
+              "meta": "手动维护",
+              "href": null,
+              "linkText": null,
+              "sourceInside": true,
+              "linkHeight": null,
+              "w": 791
+            },
+            {
+              "content": "个人长期偏好 v480-desktop-my3pfdsg-oak：回答签名使用橡树。",
+              "meta": "Agent 记录\n查看来源会话",
+              "href": "/sessions/sess_5c9eac84dba658d5a3dc813e",
+              "linkText": "查看来源会话",
+              "sourceInside": true,
+              "linkHeight": 24,
+              "w": 791
+            }
+          ],
+          "overflow": false
+        }
+      },
+      "two": {
+        "idle": true,
+        "elapsed": 7183,
+        "status": "idle",
+        "eventTypes": [
+          "user.message",
+          "session.status_running",
+          "span.model_request_start",
+          "agent.thinking",
+          "span.model_request_end",
+          "agent.tool_use",
+          "agent.tool_result",
+          "agent.tool_use",
+          "agent.tool_result",
+          "span.model_request_start",
+          "agent.thinking",
+          "agent.message",
+          "span.model_request_end",
+          "session.usage",
+          "session.status_idle"
+        ],
+        "toolCalls": [
+          {
+            "id": "evt_552d4d86ad551660bcb36cdd52d06820",
+            "name": "MemoryWrite",
+            "input": {
+              "action": "update",
+              "id": "mem_9634a0aecbcae1e3db9b52f3",
+              "content": "个人长期偏好 v480-desktop-my3pfdsg-maple：回答签名使用枫叶。"
+            },
+            "resultPresent": true,
+            "isError": false,
+            "resultText": "已更新长期记忆 mem_9634a0aecbcae1e3db9b52f3。新的内容已保存，后续步骤会看到它。"
+          },
+          {
+            "id": "evt_332aaea7a45c5c6754f587c3399866f1",
+            "name": "MemoryWrite",
+            "input": {
+              "action": "delete",
+              "id": "mem_884f9e0d6cfc27f97be91051"
+            },
+            "resultPresent": true,
+            "isError": false,
+            "resultText": "已从绑定的长期记忆库删除条目 mem_884f9e0d6cfc27f97be91051。后续步骤的长期记忆列表已更新。"
+          }
+        ],
+        "usage": [
+          {
+            "credits": 0.06
+          },
+          {
+            "credits": 0.06
+          }
+        ],
+        "entries": [
+          {
+            "id": "mem_9634a0aecbcae1e3db9b52f3",
+            "content": "个人长期偏好 v480-desktop-my3pfdsg-maple：回答签名使用枫叶。",
+            "source": "agent",
+            "source_session_id": "sess_5c9eac84dba658d5a3dc813e",
+            "source_turn_id": "turn_603dbe68f1811468b86247d9"
+          }
+        ],
+        "ui": {
+          "answer": "已更新。",
+          "overflow": false
+        },
+        "memoryDom": {
+          "path": "/memory",
+          "heading": "QA v4.80.0 记忆 desktop my3pfdsg",
+          "notice": "一条记忆是一段自然语言文本。会话挂载记忆库后，其中的内容会在每次组织上下文时注入。你可以在对话中要求 Agent 记住、更新或忘记某条信息；Agent 写入的条目会标出来源会话，手动编辑后归为手动维护。",
+          "entries": [
+            {
+              "content": "个人长期偏好 v480-desktop-my3pfdsg-maple：回答签名使用枫叶。",
+              "meta": "Agent 记录\n查看来源会话",
+              "href": "/sessions/sess_5c9eac84dba658d5a3dc813e",
+              "linkText": "查看来源会话",
+              "sourceInside": true,
+              "linkHeight": 24,
+              "w": 791
+            }
+          ],
+          "overflow": false
+        }
+      },
+      "three": {
+        "idle": true,
+        "elapsed": 5199,
+        "status": "idle",
+        "eventTypes": [
+          "user.message",
+          "session.status_running",
+          "span.model_request_start",
+          "agent.thinking",
+          "agent.message",
+          "span.model_request_end",
+          "session.usage",
+          "session.status_idle"
+        ],
+        "toolCalls": [],
+        "usage": [
+          {
+            "credits": 0.04
+          }
+        ],
+        "answer": "当前回答签名标识是：`v480-desktop-my3pfdsg-maple`，签名使用“枫叶”🍁。\n\n长期记忆库中只有这一条签名偏好，没有看到旧初始偏好的条目，因此无法确认它是否还在；这也不是被更新覆盖，而是记忆里查不到。",
+        "ui": {
+          "answer": "当前回答签名标识是：v480-desktop-my3pfdsg-maple，签名使用“枫叶”🍁。\n\n长期记忆库中只有这一条签名偏好，没有看到旧初始偏好的条目，因此无法确认它是否还在；这也不是被更新覆盖，而是记忆里查不到。",
+          "count": 1,
+          "overflow": false
+        }
+      }
+    },
+    "oakEntryId": "mem_9634a0aecbcae1e3db9b52f3",
+    "sourceLinkNavigation": "/sessions/sess_5c9eac84dba658d5a3dc813e",
+    "afterReloadAnswer": "当前回答签名标识是：v480-desktop-my3pfdsg-maple，签名使用“枫叶”🍁。\n\n长期记忆库中只有这一条签名偏好，没有看到旧初始偏好的条目，因此无法确认它是否还在；这也不是被更新覆盖，而是记忆里查不到。"
+  },
+  "axe": [
+    {
+      "state": "memory-manual-seed",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 34,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 3
+        }
+      ],
+      "incompleteNodes": 3
+    },
+    {
+      "state": "turn1-answer",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 23
+        }
+      ],
+      "incompleteNodes": 23
+    },
+    {
+      "state": "memory-mixed-provenance",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 34,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 3
+        }
+      ],
+      "incompleteNodes": 3
+    },
+    {
+      "state": "turn2-answer",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 31
+        }
+      ],
+      "incompleteNodes": 31
+    },
+    {
+      "state": "memory-updated-agent",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 34,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 3
+        }
+      ],
+      "incompleteNodes": 3
+    },
+    {
+      "state": "new-session-read-answer",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 40,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 20
+        }
+      ],
+      "incompleteNodes": 20
+    }
+  ],
+  "screens": [
+    {
+      "file": "v4.80.0-agent-memory-write-desktop-01-memory-manual-seed.png",
+      "sourceLabel": "v480-desktop-01-memory-manual-seed.png"
+    },
+    {
+      "file": "v4.80.0-agent-memory-write-desktop-02-turn1-prompt.png",
+      "sourceLabel": "v480-desktop-02-turn1-prompt.png"
+    },
+    {
+      "file": "v4.80.0-agent-memory-write-desktop-03-turn1-running.png",
+      "sourceLabel": "v480-desktop-03-turn1-running.png"
+    },
+    {
+      "file": "v4.80.0-agent-memory-write-desktop-04-turn1-saved-answer.png",
+      "sourceLabel": "v480-desktop-04-turn1-saved-answer.png"
+    },
+    {
+      "file": "v4.80.0-agent-memory-write-desktop-05-memory-agent-created.png",
+      "sourceLabel": "v480-desktop-05-memory-agent-created.png"
+    },
+    {
+      "file": "v4.80.0-agent-memory-write-desktop-06-turn2-update-delete-prompt.png",
+      "sourceLabel": "v480-desktop-06-turn2-update-delete-prompt.png"
+    },
+    {
+      "file": "v4.80.0-agent-memory-write-desktop-07-turn2-running.png",
+      "sourceLabel": "v480-desktop-07-turn2-running.png"
+    },
+    {
+      "file": "v4.80.0-agent-memory-write-desktop-08-turn2-updated-answer.png",
+      "sourceLabel": "v480-desktop-08-turn2-updated-answer.png"
+    },
+    {
+      "file": "v4.80.0-agent-memory-write-desktop-09-memory-updated-agent-only.png",
+      "sourceLabel": "v480-desktop-09-memory-updated-agent-only.png"
+    },
+    {
+      "file": "v4.80.0-agent-memory-write-desktop-10-new-session-read-memory-prompt.png",
+      "sourceLabel": "v480-desktop-10-new-session-read-memory-prompt.png"
+    },
+    {
+      "file": "v4.80.0-agent-memory-write-desktop-11-new-session-reads-memory.png",
+      "sourceLabel": "v480-desktop-11-new-session-reads-memory.png"
+    }
+  ],
+  "errors": {
+    "console": [],
+    "runtime": [],
+    "log": [],
+    "http": []
+  },
+  "cleanup": {
+    "entry mem_9634a0aecbcae1e3db9b52f3": 200,
+    "session sess_5c9eac84dba658d5a3dc813e": 200,
+    "session sess_072ec1e095189c1da1cfda9f": 200,
+    "agent agent_14e51f84df6497de925a9d57": 200,
+    "agent agent_786763134c50febef31f6df4": 200,
+    "store memstore_bb3391b7214fe6d91d308aa6": 409,
+    "storeDeleted": false
+  },
+  "cleanupCompletion": {
+    "apiAttempts": "Entry/agent/session cleanup returned 200; memory store DELETE returned 409 because soft-deleted session rows still hold memory_store_id.",
+    "ownStoreFinalization": "After API cleanup, verified that only own soft-deleted QA session rows referenced each named QA store and no memories remained, then removed only the own QA memory_stores rows in a targeted SQLite transaction (snapshot .research/qa/v480-before-own-store-cleanup.db was used for this QA cleanup, not part of deliverables).",
+    "residual": "Only the two pre-existing 个人偏好 stores remain; no QA store rows remain."
+  },
+  "visualReview": "All 11 final screenshots for each viewport were reviewed on freshly rendered contact sheets. Memory notice, manual/Agent provenance badges and source link, input/answer/usage cards, updated single-entry state and fresh-session answer are visible; no clipped primary actions, unintended horizontal overflow or obstructing last-state panels found. Mobile entry source link measured 44px tall. Contact sheets were review aids, not archived evidence.",
+  "defectsFoundAndFixed": [],
+  "harnessCorrections": [
+    {
+      "what": "composerReady waited for the Send button to be enabled while the composer was still empty. Fixed the harness to wait only for the input to exist and be enabled, then wait for Send after typing.",
+      "classification": "QA harness only; no product edit."
+    },
+    {
+      "what": "Memory-page screenshots scrolled the memory entry into view so provenance text is visible in final evidence.",
+      "classification": "Evidence capture only."
+    }
+  ],
+  "limits": [
+    "Real browser acceptance covers only one representative OpenCode Go model (deepseek-v4.1-flash) on two viewport sizes; not all 40 catalog models or screen readers/WCAG certification.",
+    "axe returned no automatically detected violations on six scanned states, but color-contrast results remained incomplete (counts per state retained above) and are never counted as a pass.",
+    "MemoryWrite is a host-issued per-turn capability automatically available only when the session has an existing bound memory store and effective mode is execute or consult; direct/recap and unbound stores provide no MemoryWrite. It is not an AgentEditor checkbox or a standalone REST-only feature.",
+    "Content is explicit plain text up to 2000 Unicode code points per write. Add deduplicates exact identical content in bound stores only. No semantic retrieval, embeddings, conflict detection, concurrent edit lock, rollback/audit history or secret detection beyond prompt guidance. Last write/delete wins.",
+    "The model must decide to use MemoryWrite when explicitly asked; answer prose is not a guarantee of semantic factuality. QA verified canonical tool inputs and persisted rows.",
+    "Hosted QA did not reuse original user sessions and did not test multi-node use, screenshots beyond Chromium, or live public-internet behavior."
+  ]
+}

@@ -4253,3 +4253,14 @@ body.modal-open { overflow: hidden; }
 @media (max-width: 600px) {
   .saved-answers-export { min-height: 44px; }
 }
+
+/* v4.80.0 — show where a long-term memory entry came from, without new page chrome. */
+.memory-entry-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; }
+.memory-entry-source { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; color: #575750; font-size: 10.5px; line-height: 1.55; }
+.memory-entry-source.pill, .memory-entry-source .pill { flex: 0 0 auto; }
+.memory-entry-source a { display: inline-flex; align-items: center; min-height: 24px; color: #225a3d; font-weight: 650; text-decoration: underline; text-underline-offset: 2px; }
+.memory-entry-source a:hover { color: #163f29; }
+.memory-entry-source a:focus-visible { outline: 2px solid #2d6c4e; outline-offset: 2px; border-radius: 3px; }
+@media (max-width: 600px) {
+  .memory-entry-source a { min-height: 44px; }
+}

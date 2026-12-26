@@ -96,7 +96,7 @@ export function publicSkill(s: any): any {
 
 export function publicMemoryStore(st: any): any {
   const entries = all<any>('SELECT * FROM memories WHERE store_id = ? ORDER BY created_at ASC', st.id);
-  return { id: st.id, type: 'memory_store', name: st.name, description: st.description || '', entries_count: entries.length, entries: entries.map(m => ({ id: m.id, content: m.content, created_at: m.created_at, updated_at: m.updated_at || m.created_at })), created_at: st.created_at, updated_at: st.updated_at };
+  return { id: st.id, type: 'memory_store', name: st.name, description: st.description || '', entries_count: entries.length, entries: entries.map(m => ({ id: m.id, content: m.content, created_at: m.created_at, updated_at: m.updated_at || m.created_at, source: m.source === 'agent' ? 'agent' : 'manual', source_session_id: m.source_session_id || null, source_turn_id: m.source_turn_id || null })), created_at: st.created_at, updated_at: st.updated_at };
 }
 
 export function publicDeployment(d: any): any {

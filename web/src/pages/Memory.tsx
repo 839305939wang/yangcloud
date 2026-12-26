@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AlertCircle, Brain, Database, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { consoleApi, errorMessage } from '../api';
 import { useApp } from '../store';
@@ -101,7 +102,7 @@ export default function MemoryPage() {
     <div className="page">
       <PageHeader eyebrow="LONG-TERM CONTEXT" title="记忆" description="把长期偏好、项目约定和可靠事实保存下来。会话绑定记忆库后，这些内容会被带入智能体的上下文。"
         actions={<Button variant="primary" onClick={openCreateStore}><Plus size={16} /> 新建记忆库</Button>} />
-      <div className="notice notice-info"><Brain size={16} /><span>一条记忆是一段自然语言文本。会话挂载记忆库后，其中的内容会在每次组织上下文时注入，不需要重新说明。</span></div>
+      <div className="notice notice-info"><Brain size={16} /><span>一条记忆是一段自然语言文本。会话挂载记忆库后，其中的内容会在每次组织上下文时注入。你可以在对话中要求 Agent 记住、更新或忘记某条信息；Agent 写入的条目会标出来源会话，手动编辑后归为手动维护。</span></div>
       {storesPaged.error && storesPaged.response ? <div className="notice notice-error" role="alert"><AlertCircle size={16} /><span>{storesPaged.error}</span><Button variant="ghost" size="sm" onClick={storesPaged.reload}>重试</Button></div> : null}
       {storesPaged.loading && !storesPaged.response ? <div className="card panel"><LoadingBlock label="正在读取记忆库…" /></div> : !storesPaged.response && storesPaged.error ? <div className="card panel"><EmptyState icon={<AlertCircle size={26} />} title="记忆库没有加载出来" description={storesPaged.error} action={<Button onClick={storesPaged.reload}>重试</Button>} /></div> : stores.length === 0 ? <div className="card panel"><EmptyState icon={<Brain size={28} />} title={storeCount > 0 ? '这一页没有记忆库' : '还没有记忆库'} description={storeCount > 0 ? '回到第一页继续浏览。' : '创建一个记忆库，把「沟通用简体中文」「回答前先验证」这样的偏好放进去。'} action={storeCount > 0 ? <Button onClick={() => storesPaged.setPage(1)}>回到第一页</Button> : <Button variant="primary" onClick={openCreateStore}><Plus size={16} /> 新建记忆库</Button>} /></div> : (
         <div className="memory-layout">
@@ -128,7 +129,7 @@ export default function MemoryPage() {
               {entriesPaged.error ? <div className="notice notice-error" role="alert"><AlertCircle size={16} /><span>{entriesPaged.error}</span><Button variant="ghost" size="sm" onClick={entriesPaged.reload}>重试</Button></div> : null}
               {entriesBusy && !entriesPaged.response ? <LoadingBlock label="正在读取记忆…" /> : entries.length === 0 ? <EmptyState icon={<Brain size={26} />} title={store.entries_count > 0 ? '没有匹配的记忆' : '这个记忆库还是空的'} description={store.entries_count > 0 ? (query.trim() ? '换一个关键词试试。' : '当前页没有记忆，请回到第一页。') : '添加一条事实或偏好，让智能体在接下来的每次会话里都能记住它。'} action={!store.entries_count ? <Button variant="primary" size="sm" onClick={openNewEntry}><Plus size={14} /> 添加第一条记忆</Button> : (!query.trim() && entriesPaged.page > 1 ? <Button size="sm" onClick={() => entriesPaged.setPage(1)}>回到第一页</Button> : undefined)} /> : (
                 <div className={cx('memory-entry-list', entriesBusy && 'is-loading')}>
-                  {entries.map((e, i) => <article className="memory-entry" key={e.id}><span className="memory-entry-num">{String((entriesPaged.page - 1) * entriesPaged.pageSize + i + 1).padStart(2, '0')}</span><div className="memory-entry-copy"><p>{e.content}</p><small>{timeAgo(e.updated_at)} 更新</small></div><div className="memory-entry-actions"><button type="button" className="icon-btn" aria-label="编辑记忆" onClick={() => openEditEntry(e)}><Pencil size={14} /></button><button type="button" className="icon-btn danger" aria-label="删除记忆" onClick={() => setDeleteEntry(e)}><Trash2 size={14} /></button></div></article>)}
+                  {entries.map((e, i) => <article className="memory-entry" key={e.id}><span className="memory-entry-num">{String((entriesPaged.page - 1) * entriesPaged.pageSize + i + 1).padStart(2, '0')}</span><div className="memory-entry-copy"><p>{e.content}</p><div className="memory-entry-meta"><small>{timeAgo(e.updated_at)} 更新</small>{e.source === 'agent' ? <span className="memory-entry-source"><Pill tone="green">Agent 记录</Pill>{e.source_session_id ? <Link to={'/sessions/' + e.source_session_id}>查看来源会话</Link> : null}</span> : <span className="memory-entry-source">手动维护</span>}</div></div><div className="memory-entry-actions"><button type="button" className="icon-btn" aria-label="编辑记忆" onClick={() => openEditEntry(e)}><Pencil size={14} /></button><button type="button" className="icon-btn danger" aria-label="删除记忆" onClick={() => setDeleteEntry(e)}><Trash2 size={14} /></button></div></article>)}
                 </div>
               )}
               <Pagination pagination={entriesPaged.pagination} onPageChange={entriesPaged.setPage} onPageSizeChange={entriesPaged.setPageSize} pageSizeOptions={[8, 16, 32]} label="记忆条目列表分页" />

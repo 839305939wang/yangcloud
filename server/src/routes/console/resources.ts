@@ -63,7 +63,7 @@ export function registerResourceListRoutes(router: express.Router): void {
     const where = ['store_id = ?']; const args: any[] = [req.params.id];
     if (q) { where.push("content LIKE ? ESCAPE '!'"); args.push(likePattern(q)); }
     const total = get<any>('SELECT COUNT(*) AS n FROM memories WHERE ' + where.join(' AND '), ...args)?.n || 0;
-    const rows = all<any>('SELECT id, content, created_at, updated_at FROM memories WHERE ' + where.join(' AND ') + ' ORDER BY created_at ASC, rowid ASC LIMIT ? OFFSET ?', ...args, p.limit, p.offset);
-    res.json({ data: rows, pagination: pageInfo(total, p.page, p.pageSize) });
+    const rows = all<any>('SELECT id, content, created_at, updated_at, source, source_session_id, source_turn_id FROM memories WHERE ' + where.join(' AND ') + ' ORDER BY created_at ASC, rowid ASC LIMIT ? OFFSET ?', ...args, p.limit, p.offset);
+    res.json({ data: rows.map(r => ({ ...r, source: r.source === 'agent' ? 'agent' : 'manual', source_session_id: r.source_session_id || null, source_turn_id: r.source_turn_id || null })), pagination: pageInfo(total, p.page, p.pageSize) });
   });
 }

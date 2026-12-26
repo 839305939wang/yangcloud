@@ -51,7 +51,7 @@ API 的 AuthStatus、members、invitations 等是这些表的受认证投影，�
 | skills | id、workspace_id、name、display_title、description、content、enabled、version、package_name、source、metadata、latest_version、created_at、updated_at | 技能壳与兼容投影；正文由版本快照发布，旧 version 字段与 content 仅保留兼容，不提供就地改正文 |
 | skill_versions | id、workspace_id、skill_id、version、name、directory、description、content、content_size、content_sha256、archive(BLOB)、created_at | 不可变 SKILL.md 正文与完整 ZIP；`(skill_id,version)` 唯一；按工作区显式过滤；删除最新版时壳回退指针 |
 | memory_stores | id、workspace_id、name、description、created_at、updated_at | 记忆库；被 session 绑定时删除冲突 409 |
-| memories | id、store_id、content、created_at、updated_at 等 | 条目；随库 CRUD；调用时注入提示上下文 |
+| memories | id、store_id、content、created_at、updated_at、source、source_session_id、source_turn_id（v4.80） | 条目；随库 CRUD；每轮把绑定条目的 id 与全文注入提示。`source` 默认 manual；Agent `MemoryWrite` 新增／更新标 agent 并记本轮真实会话／回合；手动写入改回 manual；删除只删本行。无版本历史、语义索引或自动总结 |
 | attachments（v2.8） | id（file_…）、workspace_id、filename、mime_type、size_bytes、width、height、sha256、storage_key、created_at | 租户隔离的不可变图片原件元数据；仅 image/png、image/jpeg、image/webp、image/gif，单图 ≤7,864,320 字节、宽高 ≤8000；文件字节在宿主 `data/attachments/<workspace_id>/<file_id>.bin`，不进 SQLite；API 跨工作区 404。无删除/GC 路由，上传未发送或失败可留孤儿 |
 | settings | workspace_id、key、value | 本地设置（如 model_catalog 缓存、状态）；非通用用户偏好 API |
 

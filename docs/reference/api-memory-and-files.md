@@ -4,7 +4,7 @@
 
 ## 1. 两类资源分别是什么
 
-- **Memory Store** 是工作区级的纯文本条目集合。Session 在创建时绑定一个（或通过 `resources` 追加引用）记忆库，之后每一轮模型调用都会把所有绑定条目的全文拼进 system prompt。它不是向量库，没有 embedding、语义检索、自动摘要或自动写入。
+- **Memory Store** 是工作区级的纯文本条目集合。Session 在创建时绑定一个（或通过 `resources` 追加引用）记忆库，之后每一轮模型调用都会把所有绑定条目的全文拼进 system prompt。它不是向量库，没有 embedding、语义检索或自动摘要。v4.80.0 起，绑定记忆库的 execute／consult Agent 可在用户明确要求时通过原生 `MemoryWrite` 受限新增／更新／删除条目（不是客户端 REST 代写，也不是自动写入）；详见下方 [Agent MemoryWrite 补充](#8-v4800-agent-memorywrite-补充)。
 - **Files** 是工作区级图片附件（内容不可替换；v4.15.0 可释放未引用原件）。上传后得到 `file_…` 的 ID，可在 `user.message` 的 `image` 内容块中以 `source.type = "file"` 引用；也可以直接发 `source.type = "base64"`，服务端在写入事件时把它转存为新的附件。
 - 两者都不属于 Session 的工作区文件投影。Session 的 `/data` 文件请见 [Session API](./api-sessions.md)；控制台自己的文件浏览和读写是 `/api/console/files` 等另一组 BFF 接口，不是本页的 `/api/v1/cloud/files`。
 - 所有端点都要求当前工作区身份（登录 cookie 或 `Authorization: Bearer $API_KEY`），并按工作区隔离；跨工作区访问按“不存在”处理。完整错误封套与鉴权约定见 [API 约定](./api-conventions.md) 和 [错误参考](./api-errors.md)。
@@ -24,7 +24,7 @@
 | `entries` | array | **全部**条目，按 `created_at ASC`；没有条目分页 |
 | `created_at` / `updated_at` | string | ISO 时间戳 |
 
-`entries` 中每个元素只有 `id`（`mem_…`）、`content`、`created_at`、`updated_at`，**不含** `type`。条目创建与更新接口返回的顶层对象则带 `type: "memory"`。
+`entries` 中每个元素有 `id`（`mem_…`）、`content`、`created_at`、`updated_at`，v4.80.0 起还有 `source`（`manual` 或 `agent`）、`source_session_id`（没有来源则 `null`）、`source_turn_id`（没有来源则 `null`），**不含** `type`。条目创建与更新接口返回的顶层对象带 `type: "memory"`，也带新的来源字段。
 
 ### 2.2 条目（`memory`）
 
@@ -352,7 +352,7 @@ curl -s -X POST "$BASE/api/v1/cloud/sessions/$SESSION_ID/events" \
 | 想做 | 当前是否提供 |
 | --- | --- |
 | 在工作区内搜索记忆或按语义召回 | 否；只能按 store 取回全部条目并自行筛选 |
-| 让模型自动写入或修改长期记忆 | 否；没有 memory 工具，只能调 REST |
+| 让绑定记忆库的 Agent 在 execute／consult 对话中新增／更新／删除条目 | 是（v4.80）；原生 `MemoryWrite` 经宿主受限 `/v1/memory`，默认每回合独立写入配额 8 次；不是客户端 REST 代写、自动总结或语义召回 |
 | 更换已有 Session 的记忆库绑定 | 否；创建时确定 |
 | 删除某个记忆条目 | 是；`DELETE /memory_stores/:id/entries/:mid` |
 | 在记忆库仍被 Session 直接绑定时删除它 | 否；409，需要先处理 Session（归档不解除） |
@@ -362,3 +362,24 @@ curl -s -X POST "$BASE/api/v1/cloud/sessions/$SESSION_ID/events" \
 | 通过公开 URL 免鉴权查看图片 | 否；内容端点需要工作区身份 |
 
 这些限制的取舍背景见 [ADR-0021](../decisions/0021-multimodal-image-input.md)；沙箱中图片投影与附件完整性校验见 [沙箱运行时](../architecture/sandbox-runtime.md)。
+
+## 8. v4.80.0 Agent MemoryWrite 补充
+
+绑定工作区记忆库的 execute／consult Agent 在普通回合自动获得原生 `MemoryWrite`，用途是让用户明确说“记住／更新／忘记这个偏好”后真实改变未来会话的长期记忆。direct／recap、无工具收尾步和未绑定记忆库的会话不提供该工具；Agent 可编辑的八项工具勾选不控制这个领域工具，也不是权限隔离，环境或模型不保证会正确调用。它不新增 Cloud REST 路由：客户端不能直接调用内部宿主 `/v1/memory`，这是 Runtime 使用本轮短期间 capability 的工具回写面。
+
+**公开条目新字段**（`GET /api/v1/cloud/memory_stores`、`GET /memory_stores/:id` 及条目创建／更新响应）：`source: "manual" | "agent"`，`source_session_id: string | null`，`source_turn_id: string | null`。Agent 新增或更新写入当前来源；手动新增及手动修改把 source 归回 manual 并清空来源会话／回合；删除只移除行和在库内的该条目。内容仍是纯文本：手动 REST 条目最高 20,000 字符，Agent 工具归一 LF／去 NUL／trim 后最高 2,000 Unicode 码点。旧条目默认 manual。前端 `/memory` 由控制台分页接口读取这些字段，显示「Agent 记录」及真实 `/sessions/<source_session_id>` 链接，或「手动维护」。
+
+**工具与写入语义**：工具参数 `{ action: "add" | "update" | "delete", id?, content? }`。`add` 需非空 `content`，写进本轮首个仍存在的绑定 store；同一 store 中已有完全相同的字面内容时返回幂等成功 `duplicate: true`，不改来源或时间。`update` 需已存在于绑定库的 `id` 与新 content；`delete` 只需 id。更新／删除不能借未绑定的或其它工作区 ID 操作，后者统一不存在。成功是宿主持久化后的回执，Runtime 更新本轮注入列表并把成功告知模型；失败以普通工具结果回喂，不写数据库。精确重复不等于语义合并；没有版本历史、回滚、近似去重、自动摘录、向量检索或“记住即必然遵守”。
+
+**配额和错误**：`YANGCLOUD_MEMORY_WRITES_PER_TURN` 默认 8（整数 1–32）限制每个 turn capability 的 `/v1/memory` 请求数；与模型调用配额分开，请求先计数再读体和校验，错误也消耗。工具参数错误如 `memory_invalid_arguments`、`memory_invalid_content`、`memory_content_too_long` 等以普通工具失败返回；无效、过期、撤销、其它模型或其它 workspace 的 capability 保持 401／403，绑定库消失为冲突，超出写入次数为 429 `memory_write_exhausted`。写入不新建规范回答或事件（既有 `agent.tool_use` / `agent.tool_result` 审计保留）、不计为模型调用、不改预算、不额外发 webhook。完整边界见[写入架构](../architecture/agent-memory-write.md)与 [ADR-0104](../decisions/0104-agent-memory-write.md)。
+
+```bash
+# 只读确认手动条目及 Agent 条目的来源（没有新的公开写入端点）
+curl -s "$BASE/api/v1/cloud/memory_stores/$STORE_ID" -H "Authorization: Bearer $API_KEY"
+# entries[] 例如：
+# { "id": "mem_…", "content": "偏好简洁回答", "source": "agent",
+#   "source_session_id": "sess_…", "source_turn_id": "turn_…",
+#   "created_at": "2026-12-26T…", "updated_at": "2026-12-26T…" }
+```
+
+这些是 v4.80.0 在原有记忆 CRUD 上的增量，原有手动 CRUD 的字段上限、错误与工作区权限不变。

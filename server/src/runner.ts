@@ -19,6 +19,7 @@ import { getAttachment, attachmentBytes, materializeAttachments, MAX_IMAGES_PER_
 import { markSandboxIdle, withSandboxLifecycleLock, workspaceDir } from './sandbox.ts';
 import { hasActiveTerminal } from './terminal-service.ts';
 import { addSessionWebTools } from './session-web-tools.ts';
+import { MEMORY_WRITE_TOOL_DEFINITION } from './agent-memory.ts';
 import { queuedFollowupRow, queuedFollowupSessionIds, normalizeFollowupText } from './session-followups.ts';
 import { beginArchitectureCall, cancelArchitectureTurn, type ArchitectureHandle } from './telemetry/architecture.ts';
 
@@ -307,12 +308,18 @@ async function drain(sessionId: string): Promise<void> {
   }
 }
 
-function memoryLines(session: any): string[] {
-  const storeIds: string[] = [];
-  if (session.memory_store_id) storeIds.push(session.memory_store_id);
-  for (const r of parseJson<any[]>(session.resources, [])) if (r?.type === 'memory_store' && r.memory_store_id) storeIds.push(r.memory_store_id);
-  if (!storeIds.length) return [];
-  return all<any>('SELECT m.content FROM memories m JOIN memory_stores s ON s.id = m.store_id WHERE m.store_id IN (' + storeIds.map(() => '?').join(',') + ') AND s.workspace_id = ? ORDER BY m.created_at ASC', ...storeIds, session.workspace_id).map(m => String(m.content));
+type MemorySnapshot = { storeIds: string[]; items: Array<{ id: string; content: string }> };
+function memorySnapshot(session: any): MemorySnapshot {
+  const candidates: string[] = [];
+  if (session.memory_store_id) candidates.push(session.memory_store_id);
+  for (const r of parseJson<any[]>(session.resources, [])) if (r?.type === 'memory_store' && r.memory_store_id) candidates.push(r.memory_store_id);
+  const unique = [...new Set(candidates.filter((id): id is string => typeof id === 'string' && id.length > 0))];
+  if (!unique.length) return { storeIds: [], items: [] };
+  const existing = new Set(all<any>('SELECT id FROM memory_stores WHERE workspace_id = ? AND id IN (' + unique.map(() => '?').join(',') + ')', session.workspace_id, ...unique).map(s => String(s.id)));
+  const storeIds = unique.filter(id => existing.has(id));
+  if (!storeIds.length) return { storeIds: [], items: [] };
+  const items = all<any>('SELECT m.id, m.content FROM memories m WHERE m.store_id IN (' + storeIds.map(() => '?').join(',') + ') ORDER BY m.created_at ASC, m.rowid ASC', ...storeIds).map(m => ({ id: String(m.id), content: String(m.content) }));
+  return { storeIds, items };
 }
 
 async function runTurn(turn: any): Promise<void> {
@@ -353,6 +360,9 @@ async function runTurn(turn: any): Promise<void> {
   const defs: ToolDefinition[] = noTools ? [] : TOOL_DEFINITIONS.filter(d => allowedTools.includes(d.name));
   if (responseMode === 'execute') defs.push(PLAN_TOOL_DEFINITION);
   if (!noTools && boundSkills.length) defs.push(SKILL_TOOL_DEFINITION);
+  const memory = memorySnapshot(session);
+  const memoryTools = !noTools && memory.storeIds.length > 0;
+  if (memoryTools) defs.push(MEMORY_WRITE_TOOL_DEFINITION);
   const envRow = get<any>('SELECT timeout_s, network FROM environments WHERE id = ? AND workspace_id = ?', session.environment_id, session.workspace_id);
   const timeoutMs = Math.max(20000, Math.min(300000, Number(envRow?.timeout_s || 120) * 1000));
   let stop: RuntimeStopReason = 'end_turn'; let failure = ''; let capabilityToken: string | null = null;
@@ -368,7 +378,7 @@ async function runTurn(turn: any): Promise<void> {
     else if (envRow?.network === 'disabled') throw new TurnError('environment_network_disabled_error', '该 Environment 禁用了沙箱网络。单机版模型请求经宿主机 Model Gateway 转发，禁用网络后沙箱无法连接 Gateway；请改用允许出网的环境（模型服务商仍由宿主访问，不使用沙箱网络）。');
     else {
       // The host issues only a turn-scoped, model-bound capability. The Runtime and all tools never see provider keys.
-      const gateway = issueModelCapability({ workspaceId: session.workspace_id, sessionId: session.id, turnId: turn.id, modelKey: info.model_key });
+      const gateway = issueModelCapability({ workspaceId: session.workspace_id, sessionId: session.id, turnId: turn.id, modelKey: info.model_key, memoryStoreIds: memoryTools ? memory.storeIds : [] });
       capabilityToken = gateway.token;
       const maxSteps = Number.isFinite(MAX_STEPS) && MAX_STEPS > 0 ? Math.floor(MAX_STEPS) : 12;
       let msgId = ''; let thinkId = ''; let messageStarted = false; let reasoningStarted = false;
@@ -394,7 +404,7 @@ async function runTurn(turn: any): Promise<void> {
       outcome = await runSandboxRuntime({
         sessionId: session.id, workspaceId: session.workspace_id, turnId: turn.id, boundSkills, basePrompt: String(agent.system_prompt || agent.system || '你是一名云端 AI 工程师。'),
         responseMode,
-        modelKey: info.model_key, memories: memoryLines(session), history: loadChat(session.id, session.workspace_id), tools: defs, maxSteps, timeoutMs,
+        modelKey: info.model_key, memories: memory.items.map(m => m.content), memoryItems: memoryTools ? memory.items : [], history: loadChat(session.id, session.workspace_id), tools: defs, maxSteps, timeoutMs,
         attachments: materializeAttachments(session.workspace_id, workspaceDir(session.id), all<any>("SELECT id, content_parts FROM chat_messages WHERE session_id = ? AND role = 'user' AND content_parts IS NOT NULL ORDER BY id ASC", session.id)),
         budget: Number.isFinite(capRaw) ? { cap: capRaw, spentBefore: Number(sNow?.model_credits || 0) } : undefined,
         completedSteps, recoverWorkspace: Boolean(sNow?.workspace_authoritative_at),
@@ -463,7 +473,7 @@ async function runTurn(turn: any): Promise<void> {
             const callId = String(ev.call_id);
             pendingTools.set(callId, { eventId: toolEvent.event.id, name });
             // Only the allowlisted tool label and timing are observed; arguments and results are never exported.
-            const tool = [...CORE_TOOLS, 'Skill', 'TodoWrite'].includes(name) ? name : '其他工具';
+            const tool = [...CORE_TOOLS, 'Skill', 'TodoWrite', 'MemoryWrite'].includes(name) ? name : '其他工具';
             const handle = beginArchitectureCall({ workspaceId: session.workspace_id, sessionId: session.id, turnId: turn.id, category: 'tool', source: 'runtime', target: 'tools', operation: '执行工具：' + tool, meta: { tool } });
             if (handle.id) archTools.set(callId, { handle, tool });
           } else if (kind === 'tool_result') {

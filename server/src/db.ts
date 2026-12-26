@@ -275,6 +275,10 @@ function migrate(): void {
   ensureColumn('skills', 'latest_version', 'TEXT');
   ensureColumn('skills', 'package_name', 'TEXT');
   ensureColumn('memories', 'updated_at', 'TEXT');
+  // v4.80: provenance for entries changed by the Agent through MemoryWrite.
+  ensureColumn('memories', 'source', "TEXT NOT NULL DEFAULT 'manual'");
+  ensureColumn('memories', 'source_session_id', 'TEXT');
+  ensureColumn('memories', 'source_turn_id', 'TEXT');
   // v4.61: editable metadata beside a saved answer, never part of the canonical transcript.
   ensureColumn('answer_bookmarks', 'note', "TEXT NOT NULL DEFAULT ''");
   ensureColumn('answer_bookmarks', 'note_updated_at', 'TEXT');

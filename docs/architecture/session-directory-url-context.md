@@ -1,6 +1,6 @@
 # 会话目录的 URL 上下文：筛选可刷新，详情能回到刚看的列表
 
-> 当前设计 · v4.79.0 · [ADR-0103](../decisions/0103-session-directory-url-context.md) · [验收报告](../verification/acceptance-report.md)
+> 历史设计 · v4.79.0（v4.80.0 后保留原交付记录） · [ADR-0103](../decisions/0103-session-directory-url-context.md) · [验收报告](../verification/acceptance-report.md)
 
 ## 入口与目标
 

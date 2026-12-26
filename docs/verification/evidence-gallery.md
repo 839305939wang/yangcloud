@@ -1,13 +1,33 @@
 # 证据图库
 
-> 2026-12-26 · v4.79.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-26 · v4.80.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.79 → v4.78 → v4.77 → v4.76 → v4.75 → v4.74 → v4.73 → v4.72 → v4.71 → v4.70 → v4.69 → v4.68 → v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **928 件原始证据 = 733 PNG + 52 JPEG + 143 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.80 → v4.79 → v4.78 → v4.77 → v4.76 → v4.75 → v4.74 → v4.73 → v4.72 → v4.71 → v4.70 → v4.69 → v4.68 → v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **998 件原始证据 = 797 PNG + 52 JPEG + 149 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
 
-## v4.79.0 会话目录的筛选、页签、页码与每页条数保存在 URL（当前）
+## v4.80.0 Agent 经受限 MemoryWrite 主动维护长期记忆（当前）
+
+**范围与结果**：加固生产真实 Chrome159，自有隔离 OpenCode Go Flash execute Agent 与临时记忆库，实际工具 add→update→delete，对象行记录 Agent 来源与来源会话／回合；手动修改回 manual，新 consult 会话无工具但从持久化记忆读出更新偏好。桌面1440×900真实鼠标与手机390×844真实触控各 **25/25**（共 **50/50**），费用桌面 `.24`、手机 `.23` credits；只用自建数据并清理。详见 [ADR-0104](../decisions/0104-agent-memory-write.md) 与 [架构](../architecture/agent-memory-write.md)。
+
+| 真实操作状态 | 桌面1440×900 | 手机390×844 |
+|---|---|---|
+| 记忆页手动种子 | ![桌面01](../evidence/v4.80.0-agent-memory-write-desktop-01-memory-manual-seed.png) | ![手机01](../evidence/v4.80.0-agent-memory-write-mobile-01-memory-manual-seed.png) |
+| 首轮请 Agent 记住偏好 | ![桌面02](../evidence/v4.80.0-agent-memory-write-desktop-02-turn1-prompt.png) | ![手机02](../evidence/v4.80.0-agent-memory-write-mobile-02-turn1-prompt.png) |
+| 首轮真实工具运行 | ![桌面03](../evidence/v4.80.0-agent-memory-write-desktop-03-turn1-running.png) | ![手机03](../evidence/v4.80.0-agent-memory-write-mobile-03-turn1-running.png) |
+| 首轮保存的回答 | ![桌面04](../evidence/v4.80.0-agent-memory-write-desktop-04-turn1-saved-answer.png) | ![手机04](../evidence/v4.80.0-agent-memory-write-mobile-04-turn1-saved-answer.png) |
+| 记忆页 Agent 新增来源 | ![桌面05](../evidence/v4.80.0-agent-memory-write-desktop-05-memory-agent-created.png) | ![手机05](../evidence/v4.80.0-agent-memory-write-mobile-05-memory-agent-created.png) |
+| 第二轮更新旧条目并删除种子 | ![桌面06](../evidence/v4.80.0-agent-memory-write-desktop-06-turn2-update-delete-prompt.png) | ![手机06](../evidence/v4.80.0-agent-memory-write-mobile-06-turn2-update-delete-prompt.png) |
+| 第二轮真实工具运行 | ![桌面07](../evidence/v4.80.0-agent-memory-write-desktop-07-turn2-running.png) | ![手机07](../evidence/v4.80.0-agent-memory-write-mobile-07-turn2-running.png) |
+| 更新后的回答 | ![桌面08](../evidence/v4.80.0-agent-memory-write-desktop-08-turn2-updated-answer.png) | ![手机08](../evidence/v4.80.0-agent-memory-write-mobile-08-turn2-updated-answer.png) |
+| 只保留更新后的 Agent 条目 | ![桌面09](../evidence/v4.80.0-agent-memory-write-desktop-09-memory-updated-agent-only.png) | ![手机09](../evidence/v4.80.0-agent-memory-write-mobile-09-memory-updated-agent-only.png) |
+| 新 consult 会话的只读提示 | ![桌面10](../evidence/v4.80.0-agent-memory-write-desktop-10-new-session-read-memory-prompt.png) | ![手机10](../evidence/v4.80.0-agent-memory-write-mobile-10-new-session-read-memory-prompt.png) |
+| 新 consult 会话读出持久化偏好 | ![桌面11](../evidence/v4.80.0-agent-memory-write-desktop-11-new-session-reads-memory.png) | ![手机11](../evidence/v4.80.0-agent-memory-write-mobile-11-new-session-reads-memory.png) |
+
+两视口各六态 axe `violations=[]`；桌面 `color-contrast` incomplete 3／23／3／31／3／20、手机3／16／3／16／3／13节点，**工具未判定，绝不当通过或 WCAG**。全部原始 JSON 已脱敏。
+
+## v4.79.0 会话目录的筛选、页签、页码与每页条数保存在 URL（历史）
 
 **范围与结果**：加固生产、真实 Chrome159，每视口自建22条临时空 QA 会话（17条匹配当前筛选，其中3条匹配子查询；另5条归档），本轮无新模型调用或费用。`/sessions` 的 q、tab、page、page_size 从当前 URL 恢复，默认值省略；刷新、浏览器前进后退、同路径侧栏链接与详情返回采用同一规范状态。打开详情后的「返回筛选结果」、初载失败与已删除错误页都回来源目录；顶栏与列表的两处「新建会话」都保留目录并追加 `new=1`。桌面1440×900真实鼠标与手机390×844真实触控各 **48/48**（共 **96/96**）。
 

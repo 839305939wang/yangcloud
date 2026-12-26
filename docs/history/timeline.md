@@ -1,12 +1,18 @@
 # 开发时间线与版本演进
 
-> 2026-12-26 · v4.79.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-26 · v4.80.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
 **一晚从 0 到 v2.2.0 不等于所有都一次写对。** 下表/叙述记录真实提交次序、每版目标、发现的问题与取舍；被修正的旧数字留在对应历史档案，不重写旧截图。下面的提交可由 `git log --oneline --decorate --stat` 核对；工作树提交是权威，文档中快照数值不代替 git。
 
-## v4.79.0 会话目录的筛选、页码与每页条数留在 URL，返回保留原结果集（当前）
+## v4.80.0 Agent 可经受限 MemoryWrite 主动维护长期记忆（当前）
+
+- 目标来自“Agent 能力高强度迭代”：用户要求记住／更新／忘记偏好时，Agent 应真实写入长期记忆，而非只在当前回答口头答应。证据驱动的实现从既有手动记忆库和注入路径继续，不做仅模型侧的伪记录。
+- 新增绑定库工具定义与事务写入器 `agent-memory.ts`，宿主 Gateway 增加 capability 授权的 `POST /v1/memory` 和独立写入配额，Runner 快照本轮绑定与条目，Runtime 经宿主写入后更新本轮上下文；`memories` 增来源列并显示到「记忆」页。新增10项与真实 Docker Runtime 1项测试；真实 Flash 两视口各25/25（共50/50），自动 **571项／240模块／240节点／0环／0违规／Session组合77模块／Vite1994**。
+- 边界：不自动总结、无语义去重／事实核验／版本恢复，最后写胜出；软预算语义不变。详见 [ADR-0104](../decisions/0104-agent-memory-write.md)、[架构](../architecture/agent-memory-write.md) 与[验收](../verification/acceptance-report.md)。
+
+## v4.79.0 会话目录的筛选、页码与每页条数留在 URL，返回保留原结果集（历史）
 
 - **需求判断**：收藏回答目录已把搜索与分页保存在站内 URL（v4.78），会话目录仍只有本页状态；在长会话列表筛选后打开一条会话，返回或刷新就容易丢失页签、搜索、页码与每页条数。把既有目录状态写入地址栏并带到详情返回，解决同一类浏览连续性，不新增后端机制或存储模型。
 

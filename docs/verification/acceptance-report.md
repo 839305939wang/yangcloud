@@ -1,6 +1,18 @@
-# 验收报告：v4.79.0 会话目录的页签、搜索、页码与每页条数保存在 URL，返回保留来源上下文（v4.78.0 及更早为历史）
+# 验收报告：v4.80.0 Agent 可通过受限 MemoryWrite 维护长期记忆（v4.79.0 及更早为历史）
 
-> **当前事实：2026-12-26（Asia/Shanghai）· YangCloud v4.79.0** · [文档中心](../README.md) · [ADR-0103](../decisions/0103-session-directory-url-context.md) · [会话目录 URL 上下文架构](../architecture/session-directory-url-context.md) · [证据图库](./evidence-gallery.md)
+> **当前事实：2026-12-26（Asia/Shanghai）· YangCloud v4.80.0** · [文档中心](../README.md) · [ADR-0104](../decisions/0104-agent-memory-write.md) · [实现架构](../architecture/agent-memory-write.md) · [证据图库](./evidence-gallery.md)
+
+**交付与边界**：绑定工作区记忆库的 execute／consult 会话自动获得原生 `MemoryWrite`（add／update／delete）；Runner 快照本轮绑定库与条目并注入带方括号 ID 的上下文，Runtime 只能通过宿主短期间回合 capability `POST /v1/memory` 请求写入，不能接触数据库或 provider key。宿主限定本轮工作区、会话、回合、绑定库与独立写入配额 `YANGCLOUD_MEMORY_WRITES_PER_TURN`（默认 8，1–32）；写入内容归一去 NUL、trim、非空且至多 2000 Unicode 码点，精确重复新增幂等。成功持久化后，条目记录 `source=agent`、来源会话／回合；手动修改回 manual，删除仅删条目。Runtime 收到成功回执后更新本轮上下文，后续步骤与新会话的系统提示都见最新记忆。`/memory` 显示「Agent 记录」「查看来源会话」与「手动维护」；公开 Memory API 的条目补来源字段。无新表、依赖、路由、模型或 Webhook 事件；不改规范回答、事件、历史账本或预算。direct／recap／最终无工具收尾不提供该工具。不是自动总结、语义搜索／去重、冲突合并、版本恢复或事实核验。
+
+**真实浏览器验收**：真实加固生产、Chrome159，自有隔离 OpenCode Go Flash execute Agent 与临时记忆库（种子为手动条目），桌面 1440×900 真实鼠标与手机 390×844 真实触控各 **25/25**，共 **50/50**。首轮请求 Agent 记住偏好，工具 add 后界面显示「Agent 记录」与真实来源链接；第二轮请求更新旧条目并删除种子，工具 update／delete 后只保留更新后的 Agent 条目且来源仍指向该会话；第三轮**新建只读 consult 会话**，无工具可用，仍从持久化记忆直接读出更新偏好，证明跨会话生效而非只靠聊天上下文。核对 canonical `agent.tool_use`／`tool_result`、API 行来源与时间、手动条目 provenance、链接指向／打开来源、刷新持久化及记忆页视觉。桌面费用 `.08 + .12 + .04 = .24` credits，手机 `.09 + .10 + .04 = .23`；每视口用量随真实调用记录，无额外隐藏模型调用。最终复验未见新增产品缺陷；只使用本轮自建数据，结束后清理，不公开私有会话。22 张 PNG＋2 份脱敏 JSON 已归档：每视口 01 手动种子、02 首轮提示、03 首轮运行、04 首轮保存回答、05 Agent 新增、06 更新／删除提示、07 第二轮运行、08 更新回答、09 仅剩 Agent 更新、10 新会话只读提示、11 新会话读出。
+
+**自动门槛**：新增 `tests/agent-memory.test.ts` **10 项通过**，覆盖规范化和边界、add／update／delete 与 provenance、精确重复幂等、非法参数、跨工作区／未绑定、独立配额、畸形／无绑定／撤销 capability；真实 Docker `tests/runtime.test.ts` 增至 **30 项通过**，含宿主 Gateway 的实际 add→update→delete 与下一 capability 的 prompt 读持久化结果。全量 `pnpm verify` 退出0（`.research/qa/v480-final-verify.log`）：严格 TypeScript、**571 项自动检查／240 TS/TSX 模块／240 节点／0 本地环／0 层违规／Session 组合77模块／Vite1994**；产物 `index-B07Jlwif.css` 353.75kB（gzip67.20）、`index-C6m4bCDP.js` 1,173.46kB（gzip350.33），懒加载 `TerminalPanel-Bb5hSz9e.js` 344.46kB（gzip88.82）与 CSS 5.24kB，仅有既有大 chunk 警告。临时 axe 副本已移除。docs/evidence 原始 **998 件＝797 PNG／52 JPEG／149 JSON**，连同说明共 999 个文件。
+
+**可访问性与未覆盖边界**：两视口各六态 axe `violations=[]`；桌面 `color-contrast` incomplete 分别 3／23／3／31／3／20 节点，手机 3／16／3／16／3／13 节点，**工具未判定的 incomplete 绝不当通过或 WCAG**。真实 Chrome159 的桌面鼠标与手机触控模拟不是实体手机或读屏器矩阵，未覆盖其它浏览器、全部模型或自然语言的任意写入选择。提示遵循程度、值得保存的事实与真实性仍由模型判断，结构化校验不能保证不误记；模型可能漏用工具或把用户未明确要求的内容当候选。文字记忆长度上限 2000，独立配额用尽只拒绝后续写入，不终止对话或影响模型调用。写入最后写胜出，无锁／版本历史／多节点协调。单机 Docker 共享内核非强 VM／HA／恰好一次，软预算至多可超一格，答复语义未核验等边界仍见[路线与边界](../history/roadmap-and-limits.md)。
+
+## 历史验收：v4.79.0 会话目录的页签、搜索、页码与每页条数保存在 URL，返回保留来源上下文（原交付记录）
+
+> **当时事实：2026-12-26（Asia/Shanghai）· YangCloud v4.79.0** · [文档中心](../README.md) · [ADR-0103](../decisions/0103-session-directory-url-context.md) · [会话目录 URL 上下文架构](../architecture/session-directory-url-context.md) · [证据图库](./evidence-gallery.md)
 
 **交付与边界**：`/sessions` 的搜索词 `q`、页签 `tab`、页码 `page` 与每页条数 `page_size` 由地址栏表达，默认值省略；页签仅全部／运行中／空闲／已归档，每页只接受 10／20／50，页码 1 至 999999，`q` 去除首尾空白并截到 120 个 UTF-16 单元。页面从当前 URL 初始化并按有效状态 `replace` 写回，同路径外部导航先采用新 URL 再让防抖写回；未知参数保留，非法值回退安全默认。打开会话再返回、浏览器前进后退、初载失败与已删除会话错误页都带当前筛选上下文；顶栏与列表的「新建会话」都保留目录并追加 `new=1`，取消后恢复。纯前端，无新后端路由、表、依赖、模型调用或费用，规范数据与权限规则不变；地址是当前浏览上下文，不是权限、永久分享链接、跨设备保存或服务端搜索。
 

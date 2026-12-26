@@ -26,14 +26,14 @@ export type RuntimeOutcome = { stop_reason: RuntimeStopReason; failure?: Runtime
 export type RuntimeInitOptions = {
   sessionId: string; workspaceId: string; turnId: string;
   boundSkills: ResolvedSkill[];
-  basePrompt: string; modelKey: string; memories: string[];
+  basePrompt: string; modelKey: string; memories: string[]; memoryItems?: Array<{ id: string; content: string }>;
   history: any[]; tools: any[]; maxSteps: number; timeoutMs: number;
   /** Execution uses tools; consultation is answer-first with at most five steps; direct and recap offer no tools and one model step. Recap is the per-turn recovery posture. */ responseMode?: 'execute' | 'consult' | 'direct' | 'recap';
   /** Completed assistant-tool rounds restored from a crash checkpoint. */ completedSteps?: number;
   /** The turn was recovered after a host crash. Publish the live named volume to the canonical host mirror before any further writes. */ recoverWorkspace?: boolean;
   budget?: { cap: number; spentBefore: number };
   attachments?: Array<{ file_id: string; filename: string; mime_type: string; size_bytes: number; path: string }>;
-  gateway: { url: string; token: string };
+  gateway: { url: string; token: string; memoryUrl?: string };
   startedAt: string;
   signal: AbortSignal; onEvent: (event: any) => void;
 };
@@ -207,7 +207,7 @@ async function executeSandboxRuntime(opts: RuntimeInitOptions): Promise<RuntimeO
       const runtimeToken = crypto.randomBytes(8).toString('hex');
       const init = {
         type: 'init', workspace: '/data', skillsDir: SKILLS_DIR, environmentNotices: prepared.notices,
-        basePrompt: opts.basePrompt, model: { key: opts.modelKey }, memories: opts.memories,
+        basePrompt: opts.basePrompt, model: { key: opts.modelKey }, memories: opts.memories, memoryItems: opts.memoryItems || [],
         boundSkills: boundSkills.map(s => ({ skill_id: s.skill_id, version: s.version, name: s.name, description: s.description, directory: s.directory })),
         responseMode: opts.responseMode === 'consult' ? 'consult' : opts.responseMode === 'direct' ? 'direct' : opts.responseMode === 'recap' ? 'recap' : 'execute', history: opts.history, attachments: opts.attachments || [], tools: opts.tools, maxSteps: opts.maxSteps, timeoutMs: opts.timeoutMs, completedSteps: Math.max(0, Math.floor(Number(opts.completedSteps) || 0)),
         budget: opts.budget, gateway: opts.gateway, startedAt: opts.startedAt,

@@ -12,6 +12,9 @@ process.env.YANGCLOUD_DATA_DIR = temp;
 process.env.OPENCODE_GO_API_KEY = 'invalid-runtime-provider-key';
 process.env.DEEPSEEK_API_KEY = 'invalid-runtime-provider-key';
 process.env.YANGCLOUD_TEST_SENTINEL_SECRET = 'host-only-sentinel-9f3b1c';
+process.env.YANGCLOUD_MODEL_GATEWAY_BIND = '0.0.0.0';
+process.env.YANGCLOUD_MODEL_GATEWAY_PORT = '0';
+delete process.env.YANGCLOUD_MODEL_GATEWAY_URL;
 const { initDb, db, tx, run, get, all, statementCacheStats } = await import('../server/src/db.ts');
 const { createSkill, appendSkillVersion, resolveBoundSkills } = await import('../server/src/services/skill-service.ts');
 const { runWithContext } = await import('../server/src/tenant.ts');
@@ -24,6 +27,9 @@ const { planTurnRecovery } = await import('../server/src/turn-checkpoint.ts');
 const { recoverPersistedTurns, runtimeSchedulerSnapshot, PLAN_TOOL_DEFINITION } = await import('../server/src/runner.ts');
 const { ConcurrencyGate, parseConcurrencyLimit, DEFAULT_MAX_ACTIVE_TURNS, MAX_ACTIVE_TURNS_LIMIT } = await import('../server/src/concurrency-gate.ts');
 const { waitForTasksWithGrace } = await import('../server/src/shutdown-grace.ts');
+const { MEMORY_WRITE_TOOL_DEFINITION } = await import('../server/src/agent-memory.ts');
+const { startModelGateway, stopModelGateway, issueModelCapability, revokeModelCapability } = await import('../server/src/model-gateway.ts');
+let modelGatewayRunning = false;
 initDb();
 const MODEL_KEY = 'opencode-go:deepseek-v4.1-flash';
 const TOKEN = 'a'.repeat(64);
@@ -773,6 +779,36 @@ try {
     recoverWorkspace = Boolean(get<any>('SELECT workspace_authoritative_at FROM sessions WHERE id = ?', s.id)?.workspace_authoritative_at); eq(recoverWorkspace, false, 'marker is persisted clear after publish');
   });
 
+  await check('real Docker Runtime MemoryWrite reaches authorized host gateway, updates prompt state, and persists for the next turn', async () => {
+    const tsNow = new Date().toISOString(); const storeId = 'ms_runtime_memory_' + process.pid; const seedId = 'mem_runtime_seed_' + process.pid; const seedText = '初始偏好：回答简洁';
+    const addedText = '用户明确要求记住：喜欢暖色界面'; const updatedText = '用户明确要求记住：偏好暖色界面搭配深色文字'; const turnMarker = 'turn_runtime_memory_e2e_' + process.pid;
+    run('INSERT INTO memory_stores (id,workspace_id,name,created_at,updated_at) VALUES (?,?,?,?,?)', storeId, 'ws_local', 'Runtime Memory test', tsNow, tsNow);
+    run('INSERT INTO memories (id,store_id,content,created_at,updated_at) VALUES (?,?,?,?,?)', seedId, storeId, seedText, tsNow, tsNow);
+    const s = makeSession('MemoryWrite real Docker Runtime');
+    await startModelGateway(); modelGatewayRunning = true;
+    const cap = issueModelCapability({ workspaceId: 'ws_local', sessionId: s.id, turnId: turnMarker, modelKey: MODEL_KEY, memoryStoreIds: [storeId] });
+    let addedId = '';
+    const gw = new FakeGateway((index, body) => {
+      if (index === 0) return { credits: 0.01, toolCalls: [call('memory_add_e2e', 'MemoryWrite', { action: 'add', content: addedText })] };
+      if (index === 1) { const added = get<any>('SELECT id FROM memories WHERE store_id=? AND content=?', storeId, addedText); expect(added, 'agent add persisted before the next model step'); addedId = added.id; expect(sysOf(body).includes(addedText), 'next prompt sees added memory'); return { credits: 0.01, toolCalls: [call('memory_update_e2e', 'MemoryWrite', { action: 'update', id: addedId, content: updatedText })] }; }
+      if (index === 2) { expect(sysOf(body).includes(updatedText) && !sysOf(body).includes(addedText), 'next prompt sees replacement content'); return { credits: 0.01, toolCalls: [call('memory_delete_e2e', 'MemoryWrite', { action: 'delete', id: seedId })] }; }
+      expect(!sysOf(body).includes(seedText) && sysOf(body).includes(updatedText), 'deletion is visible in the next prompt'); return { credits: 0.01, content: 'MEMORY_TOOL_E2E_OK', delta: 'MEMORY_TOOL_E2E_OK' };
+    });
+    gw.token = cap.token; await gw.start();
+    const firstEvents: any[] = []; const toolsWithMemory = [...tools, MEMORY_WRITE_TOOL_DEFINITION];
+    const first = await runSandboxRuntime({ sessionId: s.id, workspaceId: 'ws_local', turnId: turnMarker, boundSkills: [], basePrompt: BASE, modelKey: MODEL_KEY, memories: [seedText], memoryItems: [{ id: seedId, content: seedText }], history: [{ role: 'user', content: '请记住我喜欢暖色界面，并更新我的旧偏好' }], tools: toolsWithMemory, maxSteps: 6, timeoutMs: 40000, gateway: { url: gw.url, token: cap.token, memoryUrl: cap.memoryUrl }, startedAt: tsNow, signal: new AbortController().signal, onEvent: e => firstEvents.push(e) });
+    if (first.stop_reason !== 'end_turn') { console.error('MEMORY_E2E_DIAG', JSON.stringify({ failure: first.failure, events: firstEvents.slice(-12), rows: all('SELECT * FROM memories WHERE store_id=?', storeId) }).slice(0, 6000)); }
+    eq(first.stop_reason, 'end_turn', 'tool turn ends normally'); eq(firstEvents.filter(e => e.type === 'tool_result').length, 3, 'three host-applied memory tool results'); eq(gw.requests.length, 4, 'three tool steps plus closing answer');
+    expect((gw.requests[0].tools || []).some((t: any) => t.name === 'MemoryWrite'), 'MemoryWrite schema offered to the model'); expect(sysOf(gw.requests[0]).includes('[' + seedId + ']') && sysOf(gw.requests[0]).includes('长期记忆'), 'initial memory list includes bracket id and instructions');
+    for (const ev of firstEvents.filter(e => e.type === 'tool_result')) expect(!ev.is_error && String(ev.text || '').length > 0, 'memory tool result is readable success');
+    const rows = all<any>('SELECT * FROM memories WHERE store_id=?', storeId); eq(rows.length, 1, 'seed deleted and new row remains'); eq(rows[0].id, addedId, 'added row id stays stable through update'); eq(rows[0].content, updatedText, 'updated content persisted'); eq(rows[0].source, 'agent', 'runtime gateway action marks agent provenance'); eq(rows[0].source_session_id, s.id, 'session provenance'); eq(rows[0].source_turn_id, turnMarker, 'turn provenance');
+    revokeModelCapability(cap.token);
+    const cap2 = issueModelCapability({ workspaceId: 'ws_local', sessionId: s.id, turnId: turnMarker + '_next', modelKey: MODEL_KEY, memoryStoreIds: [storeId] });
+    const gw2 = new FakeGateway(() => ({ credits: 0.01, content: 'UPDATED_MEMORY_READABLE', delta: 'UPDATED_MEMORY_READABLE' })); gw2.token = cap2.token; await gw2.start();
+    const persisted = all<any>('SELECT id,content FROM memories WHERE store_id=? ORDER BY created_at ASC, rowid ASC', storeId);
+    const second = await runSandboxRuntime({ sessionId: s.id, workspaceId: 'ws_local', turnId: turnMarker + '_next', boundSkills: [], basePrompt: BASE, modelKey: MODEL_KEY, memories: persisted.map((m: any) => m.content), memoryItems: persisted, history: [{ role: 'user', content: '你记得我的偏好吗？' }], tools: toolsWithMemory, maxSteps: 2, timeoutMs: 30000, gateway: { url: gw2.url, token: cap2.token, memoryUrl: cap2.memoryUrl }, startedAt: tsNow, signal: new AbortController().signal, onEvent: () => {} });
+    eq(second.stop_reason, 'end_turn', 'next turn completes'); eq(gw2.requests.length, 1, 'next turn one model call'); expect(sysOf(gw2.requests[0]).includes(updatedText), 'next turn prompt reads persisted updated memory'); expect(!sysOf(gw2.requests[0]).includes(seedText), 'deleted memory is not resurrected'); revokeModelCapability(cap2.token);
+  });
   await check('runtime admission gate is FIFO, bounded, non-barging, close-safe and parses invalid limits conservatively', async () => {
     const gate = new ConcurrencyGate(2);
     eq(JSON.stringify(gate.snapshot()), JSON.stringify({ limit: 2, active: 0, waiting: 0, available: 2, closed: false }), 'initial snapshot');
@@ -804,6 +840,7 @@ try {
     const snapshot = runtimeSchedulerSnapshot(); eq(snapshot.limit, parseConcurrencyLimit(process.env.YANGCLOUD_MAX_ACTIVE_TURNS), 'runner uses configured admission bound'); eq(snapshot.active, 0, 'no turns active in isolated runtime fixture'); eq(snapshot.waiting, 0, 'no orphan admission waiters'); eq(snapshot.closed, false, 'runner gate is open during normal operation');
   });
 } finally {
+  if (modelGatewayRunning) { try { await stopModelGateway(); } catch {} }
   for (const g of gatewayServers) { try { await g.stop(); } catch {} }
   for (const sid of createdSessions) { try { await removeSandbox(sid); } catch {} try { execFileSync('docker', ['volume', 'rm', '-f', sandboxVolumeName(sid)], { stdio: 'ignore' }); } catch {} }
   try { db.close(); } catch {}

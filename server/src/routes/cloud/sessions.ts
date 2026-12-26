@@ -18,6 +18,7 @@ import { normalizeSessionWebTools } from '../../session-web-tools.ts';
 import { normalizeSessionMaxSteps } from '../../session-step-limit.ts';
 import { normalizeSessionDisabledTools, sessionDisabledTools } from '../../session-tool-controls.ts';
 import { normalizeSessionInstructions } from '../../session-instructions.ts';
+import { normalizeReasoningEffort, sessionReasoningEffort, storedReasoningEffortOverride, supportedReasoningEfforts } from '../../reasoning-effort.ts';
 import { normalizeAnswerOnly } from '../../answer-only.ts';
 import { normalizeFollowupText, queuedFollowupRow, publicQueuedFollowup } from '../../session-followups.ts';
 
@@ -163,6 +164,7 @@ router.post('/sessions/:id', (req, res) => {
   const stepOnly = Object.keys(b).length > 0 && Object.keys(b).every(k => k === 'max_steps');
   const toolsOnly = Object.keys(b).length > 0 && Object.keys(b).every(k => k === 'disabled_tools');
   const instructionsOnly = Object.keys(b).length > 0 && Object.keys(b).every(k => k === 'user_instructions');
+  const effortOnly = Object.keys(b).length > 0 && Object.keys(b).every(k => k === 'reasoning_effort');
   // Pinning is conversation metadata: archived, busy and terminal-open sessions may be organized without resuming them.
   const s = pinOnly ? findSession(req.params.id) : sessionForWrite(req.params.id); const patch: any = { updated_at: now() };
   if (hasActiveTerminal(s.id) && b.budget !== undefined) throw err(409, '控制台终端正在使用这个沙箱；终端期间仅允许修改会话标题等元数据，不能修改预算。请先关闭终端。', 'conflict_error', 'terminal_active');
@@ -185,6 +187,22 @@ router.post('/sessions/:id', (req, res) => {
       if (!usableChatModel(info)) throw err(400, info.availability_detail || '该模型当前不可用，请选择可用的对话模型。', 'invalid_request_error', 'model_not_available');
       patch.model_override = info.model_key;
     } else throw err(400, 'model 必须是模型 ID 或 null。', 'invalid_request_error', 'invalid_model');
+  }
+  if (b.reasoning_effort !== undefined || patch.model_override !== undefined) {
+    // Validate against the model that will be effective AFTER this request. An effort unsupported
+    // by a newly chosen model is cleared to follow that model's Agent snapshot/default instead of lingering hidden.
+    const targetKey = sessionModelKey(s.model || s.agent_snapshot?.model || '', patch.model_override !== undefined ? patch.model_override : s.model_override);
+    const targetInfo = getModelInfo(targetKey);
+    if (b.reasoning_effort !== undefined) {
+      const effort = normalizeReasoningEffort(b.reasoning_effort, targetInfo);
+      if (!effort.ok) throw err(400, effort.message, 'invalid_request_error', effort.code);
+      if (s.status !== 'idle' || activeTurn(s.id)) throw err(409, '本轮尚未结束，暂时不能调整本会话推理强度。请等待智能体完成后再试。', 'conflict_error', 'session_busy');
+      if (effort.value !== storedReasoningEffortOverride(s)) patch.effort_override = effort.value;
+    }
+    if (patch.model_override !== undefined) {
+      const nextStored = patch.effort_override !== undefined ? patch.effort_override : storedReasoningEffortOverride(s);
+      if (nextStored && !supportedReasoningEfforts(targetInfo).includes(nextStored)) patch.effort_override = null;
+    }
   }
   if (b.title !== undefined) { patch.title = String(b.title).slice(0, 200); }
   if (b.pinned !== undefined) {
@@ -229,6 +247,7 @@ router.post('/sessions/:id', (req, res) => {
   if (stepOnly && patch.max_steps === undefined) delete patch.updated_at;
   if (toolsOnly && patch.disabled_tools === undefined) delete patch.updated_at;
   if (instructionsOnly && patch.user_instructions === undefined) delete patch.updated_at;
+  if (effortOnly && patch.effort_override === undefined) delete patch.updated_at;
   const keys = Object.keys(patch);
   if (keys.length) run('UPDATE sessions SET ' + keys.map(k => k + ' = ?').join(', ') + ' WHERE id = ?', ...keys.map(k => patch[k]), s.id);
   const next = get<any>('SELECT * FROM sessions WHERE id = ?', s.id);
@@ -236,6 +255,7 @@ router.post('/sessions/:id', (req, res) => {
   const update: any = { title: next.title };
   if (b.response_mode !== undefined) update.response_mode = pub.response_mode;
   if (b.model !== undefined) { update.model = pub.model; update.model_source = pub.model_source; update.model_name = pub._ui.model_name; update.provider_name = pub._ui.provider_name; }
+  if (b.model !== undefined || b.reasoning_effort !== undefined) { update.reasoning_effort = pub.reasoning_effort; update.reasoning_effort_source = pub.reasoning_effort_source; update.reasoning_efforts = pub.reasoning_efforts; }
   if (b.pinned !== undefined) update.pinned_at = pub.pinned_at;
   if (b.web_tools_enabled !== undefined) update.web_tools_enabled = pub.web_tools_enabled;
   if (b.disabled_tools !== undefined) update.disabled_tools = pub.disabled_tools;

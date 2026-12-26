@@ -4,6 +4,7 @@ import { err } from './http.ts';
 import { getModelInfo, estimateCredits, type ModelInfo } from './model-catalog.ts';
 import { streamChat, type ChatMessage, type ModelUsage, type StreamResult } from './gateway.ts';
 import { sessionModelKey, usableChatModel } from './session-model.ts';
+import { sessionReasoningEffort } from './reasoning-effort.ts';
 import { isLeakedAnswerText } from './answer-bookmarks.ts';
 
 export const CONTEXT_CHECKPOINT_CATEGORY = 'context_checkpoint';
@@ -125,7 +126,7 @@ export async function createContextCheckpoint(session: any): Promise<ContextChec
   try {
     let res: StreamResult;
     try {
-      res = await streamChat({ modelKey, messages: buildCheckpointMessages(prev?.summary || '', transcript), signal: ac.signal, maxTokens: limits.maxTokens, allowWithoutTools: true });
+      res = await streamChat({ modelKey, messages: buildCheckpointMessages(prev?.summary || '', transcript), signal: ac.signal, maxTokens: limits.maxTokens, allowWithoutTools: true, reasoningEffort: sessionReasoningEffort(s, info).value || undefined });
     } catch (e: any) {
       if (timedOut) throw err(504, '生成检查点超时。没有保存检查点，会话历史和预算没有被改动。', 'timeout_error', 'context_checkpoint_timeout');
       if (e?.name === 'GatewayError') throw err(502, '模型未能生成检查点：' + String(e.message || '模型调用失败'), 'api_error', 'context_checkpoint_failed');

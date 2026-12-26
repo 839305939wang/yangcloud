@@ -4443,3 +4443,47 @@ body.modal-open { overflow: hidden; }
   .session-instruction-input { min-height: 156px; font-size: 16px; }
   .session-instruction-note { padding: 10px; font-size: 11.5px; }
 }
+
+/* v4.85 — per-session reasoning effort. Scoped classes only; shared button and modal primitives stay unchanged. */
+.effort-row { display: flex; align-items: center; justify-content: space-between; gap: 8px 10px; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 1px solid #e3e8dd; }
+.effort-copy { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.effort-copy > span { color: #4b5c50; font-size: 11px; line-height: 1.55; }
+.effort-copy b { color: #20372a; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.effort-copy small { color: #4b5c50; font-size: 11px; line-height: 1.55; overflow-wrap: anywhere; }
+.effort-open-button { color: #28553c; border-color: #cbdccf; background: #f8faf5; font-size: 11px; font-weight: 620; min-height: 32px; }
+.effort-open-button:hover:not(:disabled) { background: #eef4e9; border-color: #a9c3ae; }
+.effort-hint { margin: 7px 0 0; color: #5c675d; font-size: 11px; line-height: 1.6; }
+.effort-notice { margin: 7px 0 0; padding: 7px 8px; border: 1px solid #a9c5af; border-radius: 8px; background: #eef6ee; color: #1b4530; font-size: 11px; line-height: 1.65; overflow-wrap: anywhere; }
+.session-effort-dialog .modal-body { padding-top: 6px; }
+.session-effort-form { display: flex; flex-direction: column; gap: 11px; }
+.session-effort-current { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 9px; row-gap: 2px; padding: 10px 12px; border: 1px solid #dbe5d5; border-radius: 11px; background: #f6f8f1; }
+.session-effort-current > span { color: #405445; font-size: 11.5px; line-height: 1.6; }
+.session-effort-current b { color: #1d3528; font-size: 16px; font-weight: 660; line-height: 1.4; overflow-wrap: anywhere; }
+.session-effort-current small { grid-column: 1 / -1; color: #415346; font-size: 11px; line-height: 1.55; }
+.session-effort-fieldset { display: flex; flex-direction: column; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.session-effort-fieldset legend { padding: 0; margin-bottom: 3px; color: #25362a; font-size: 12px; font-weight: 640; }
+.session-effort-option { display: flex; align-items: flex-start; gap: 9px; padding: 9px 10px; border: 1px solid #dfe5d8; border-radius: 10px; background: #fff; color: #24392d; cursor: pointer; }
+.session-effort-option:hover { border-color: #a9c3ae; background: #f8faf5; }
+.session-effort-option.is-checked { border-color: #6e9e80; background: #f1f7ef; box-shadow: inset 3px 0 0 #4e8662; }
+.session-effort-option input { width: 16px; height: 16px; margin: 2px 0 0; flex: none; accent-color: #356b4e; }
+.session-effort-option > span { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 8px; min-width: 0; }
+.session-effort-option b { color: #213a2c; font-size: 12.5px; font-weight: 640; line-height: 1.55; overflow-wrap: anywhere; }
+.session-effort-option small { flex-basis: 100%; color: #46594d; font-size: 11px; line-height: 1.6; }
+.session-effort-option em { padding: 1px 6px; border-radius: 999px; background: #e3efe6; color: #1d4b34; font-size: 10.5px; font-style: normal; font-weight: 620; line-height: 1.55; }
+.session-effort-empty { margin: -2px 0 0; padding: 9px 11px; border: 1px solid #e4e8dc; border-radius: 10px; background: #fafbf6; color: #415346; font-size: 11.5px; line-height: 1.65; }
+.session-effort-error { display: flex; align-items: flex-start; gap: 6px; border: 1px solid #eccfc3; border-radius: 9px; padding: 8px 10px; background: #fcf3ee; color: #7f2e24; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.session-effort-error svg { flex: none; margin-top: 3px; }
+.session-effort-note { display: flex; align-items: flex-start; gap: 8px; margin-top: 2px; padding: 11px 12px; background: #f7f8f2; border: 1px solid #e4e8dc; border-radius: 11px; color: #405445; font-size: 11.5px; line-height: 1.7; }
+.session-effort-note > svg { flex: none; margin-top: 3px; color: #46634f; }
+.session-effort-note p { margin: 0; }
+.session-effort-note p + p { margin-top: 5px; }
+.session-effort-note strong { color: #243d2d; font-weight: 650; }
+.session-effort-dialog .modal-foot { flex-wrap: wrap; }
+.session-effort-dialog .modal-foot .btn { min-height: 36px; }
+@media (max-width: 600px) {
+  .effort-open-button { min-height: 44px; }
+  .session-effort-dialog .modal-foot .btn { min-height: 44px; }
+  .session-effort-option { padding: 10px; }
+  .session-effort-option b { font-size: 13px; }
+  .session-effort-option small { font-size: 11.5px; }
+}

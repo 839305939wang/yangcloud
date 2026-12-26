@@ -1,6 +1,18 @@
-# 验收报告：v4.84.0 每会话补充要求（v4.83.0 及更早为历史）
+# 验收报告：v4.85.0 每会话推理强度（v4.84.0 及更早为历史）
 
-> **当前事实：2026-12-26（Asia/Shanghai）· YangCloud v4.84.0** · [文档中心](../README.md) · [ADR-0108](../decisions/0108-session-instructions.md) · [实现架构](../architecture/session-instructions.md) · [API 参考](../reference/api-session-instructions.md) · [证据图库](./evidence-gallery.md)
+> **当前事实：2026-12-26（Asia/Shanghai）· YangCloud v4.85.0** · [文档中心](../README.md) · [ADR-0109](../decisions/0109-session-reasoning-effort.md) · [实现架构](../architecture/reasoning-effort.md) · [API 参考](../reference/api-reasoning-effort.md) · [证据图库](./evidence-gallery.md)
+
+**交付与边界**：空闲未归档会话右栏「用量」卡新增「推理强度」行。生效档位按本会话覆盖→仍然合法且支持的 Agent 快照 effort→模型默认解析，只开放当前模型目录声明支持的档位；公开 Session 返回 `reasoning_effort`、`reasoning_effort_source` 与 `reasoning_efforts`。`sessions.effort_override` 用启动迁移的 `ensureColumn` 新增 nullable TEXT（无新表／路由／环境变量／依赖）；既有 `POST /api/v1/cloud/sessions/:id` 接受 `reasoning_effort` 字符串或 `null`，非法／不支持值 400 `invalid_reasoning_effort`，忙碌／已终止 409 `session_busy`，同值幂等，真实变化才推进 `updated_at` 并发一次 `session.updated`；创建时忽略该字段。保存或清除不调用模型、不计费，不改 Agent 快照、规范历史、文件、工具、模型、预算或步骤上限。Runner 把有效档位放进宿主 Model Gateway 的短时能力，仅当目录支持且值有效时向 provider 请求附加 `reasoning_effort`；不支持时不发。手动上下文检查点也使用同一生效档位；切换模型时自动清除不相容覆盖，回退到仍有效的 Agent 档位或模型默认。该设置只协商模型请求参数，不保证更准确、更便宜或更快，也不保证 provider 一定按目录语义处理。
+
+**真实浏览器验收**：加固生产真实 Chrome159，自有隔离 OpenCode Go Flash `execute` Agent（以模型对象 `effort=low` 创建，冻结快照）与主会话／guard 会话。桌面1440×900真实鼠标、手机390×844真实触控各 **27/27**（共 **54/54**）。每视口验证初始继承 Agent low，真实指针打开对话框选 high 并经过未保存关闭的取消／放弃保护，保存后刷新仍持久、忙碌期间动作禁用并披露原因、High 真实回合完成，再改选沿用 Agent 清除并完成 Low 回合；每端两回合累计 .02 credits。浏览器只提交 high→null 两次设置；检查焦点归还、对话框适配、回应与其它设置及 Agent／guard 不变。另有模型切换 API 用例验证不兼容覆盖被清除，回退至仍有效的继承 low（qwen4-max 支持 low／high／xhigh），再切回 Flash 仍继承 low；协议测试用隔离真实 Model Gateway 和脚本 provider SSE 捕获两类 provider 请求体中的 `reasoning_effort`。归档 **22 张 PNG＋2 份脱敏 JSON**；每视口十一态，允许的限制见下。
+
+**自动门槛**：新增 `pnpm test:reasoning-effort` 的 `tests/reasoning-effort.test.ts` **12 项通过**：目录档位清洗、严格输入与 null 恢复、来源优先级和坏遗留值忽略、两 provider 请求体字段与省略、真实宿主 Gateway capability、新建忽略、持久化／单次事件／不变性、同值幂等、忙碌与终止边界、验证优先、模型切换兼容性、跨租户及归档／删除。全量 `pnpm verify` 退出0（`.research/qa/v485-final-verify.log`）：strict TS、**619 项自动检查／259 TS/TSX 模块／259 节点／0 本地环／0 层违规／Session 组合91模块／Vite2008**；资产 `index-CLyrtFJx.css`372.32kB（gzip69.68）、`index-Dd4Wn548.js`1,212.68kB（gzip360.28）、懒加载 `TerminalPanel-7TfzFuwo.js`344.46kB 与 `TerminalPanel-6GBZ9nXN.css`5.24kB；仅既有大 chunk 警告。临时 axe 副本随最终构建移除。
+
+**可访问性与未覆盖边界**：两视口各十一态 axe `violations=[]`；desktop 的 color-contrast incomplete 为 4／3／3／3／2／2／6／19／4／20／32，mobile 为 2／5／5／5／0／0／5／14／5／13／14 节点，**工具未判定的 incomplete 绝不当通过或 WCAG**。真实 Chrome159 的鼠标与移动触控模拟不等同实体手机、读屏器或其它浏览器矩阵；只对代表 OpenCode Go Flash 的两个级别做真实回合，未遍历所有模型、目录档位或提供者路由，实际 provider 的 reasoning_tokens 只作记录，绝不当作质量、速度或费用改善的证据。缺少支持档位或遗留值不合法时不发该字段；不提供自动档位、按回合覆盖、思考内容展示、费用预测或质量评估。单机 Docker 共享内核非强 VM／HA／恰好一次，软预算只在模型调用前检查仍可超一格，答复语义未核验。
+
+## 历史验收：v4.84.0 每会话补充要求（原交付记录）
+
+> **当时事实：2026-12-26（Asia/Shanghai）· YangCloud v4.84.0** · [文档中心](../README.md) · [ADR-0108](../decisions/0108-session-instructions.md) · [实现架构](../architecture/session-instructions.md) · [API 参考](../reference/api-session-instructions.md) · [证据图库](./evidence-gallery.md)
 
 **交付与边界**：空闲未归档的会话右栏在「用量」与「本会话工具」之间新增「本会话补充要求」卡。用户可给当前会话之后回合保存、修改或清除最多 4000 Unicode 码点的纯文字补充要求（CRLF／CR→LF、去 NUL、trim；空串或 null 清除）。它只保存为 sessions.user_instructions 的启动补列（TEXT NOT NULL DEFAULT 空字符串，无新表／依赖／路由／环境变量），保存或清除不调用模型、不记费用；原有 POST /api/v1/cloud/sessions/:id 接受 string 或 null，类型／超长400 invalid_session_instructions 或 session_instructions_too_long，非空闲或活跃回合409 session_busy，同值幂等，只有真实变化才推进 updated_at 并追加一次 session.updated；创建时忽略。execute／consult／direct／recap 的 Runtime 系统提示都会加入这段用户补充要求，但它是用户提示，不是权限／安全规则／平台策略，不能启用工具或绕过预算／步骤；不改 Agent 快照、历史、文件、模型、工具、预算、步骤或其它会话，模型仍可能忽略、误解或无法完全遵守，不保证提示注入防护。工作区成员均可查看和修改，明文 SQLite，不是私密或个人跨会话画像。
 

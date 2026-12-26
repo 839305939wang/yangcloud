@@ -12,6 +12,7 @@ import { deploymentScheduleFromRow } from './deployment-schedule.ts';
 import { queuedFollowupFor } from './session-followups.ts';
 import { sessionDisabledTools } from './session-tool-controls.ts';
 import { sessionInstructions } from './session-instructions.ts';
+import { sessionReasoningEffort, supportedReasoningEfforts } from './reasoning-effort.ts';
 
 export function sandboxLifecyclePublic(s: any): any {
   const ttl = sandboxIdleTtlMs();
@@ -63,10 +64,13 @@ export function sessionPublic(s: any): any {
   const duration = Number.isFinite(created) ? Math.max(0, Math.floor((Date.now() - created) / 1000)) : 0;
   const modelKey = sessionModelKey(s.model || snapshot.model || '', s.model_override);
   const info = getModelInfo(modelKey);
+  const effort = sessionReasoningEffort(s, info, snapshot);
   return {
     id: s.id, type: 'session', agent: nestedAgent(snapshot), environment_id: s.environment_id || null,
     title: s.title || '', status: s.deleted_at ? 'terminated' : s.status, metadata: J(s.metadata, {}),
     model: modelKey, model_source: sessionModelSource(s.model_override),
+    // v4.85 effective reasoning strength for future model calls; invalid legacy values resolve to the model default.
+    reasoning_effort: effort.value, reasoning_effort_source: effort.source, reasoning_efforts: supportedReasoningEfforts(info),
     // v4.82 effective logical-step budget for the next ordinary turn; the override column stays private.
     max_steps: sessionMaxSteps(s), max_steps_source: sessionMaxStepsSource(s), default_max_steps: serverDefaultMaxSteps(),
     // Public effective posture; response_mode_override stays private so rollback/inheritance semantics remain a server detail.

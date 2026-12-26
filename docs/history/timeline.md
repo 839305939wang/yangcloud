@@ -1,12 +1,12 @@
 # 开发时间线与版本演进
 
-> 2026-12-26 · v4.84.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-26 · v4.85.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
 **一晚从 0 到 v2.2.0 不等于所有都一次写对。** 下表/叙述记录真实提交次序、每版目标、发现的问题与取舍；被修正的旧数字留在对应历史档案，不重写旧截图。下面的提交可由 `git log --oneline --decorate --stat` 核对；工作树提交是权威，文档中快照数值不代替 git。
 
-## v4.84.0 每会话补充要求：把工作约定留在当前对话，不把它变成权限（当前）
+## v4.84.0 每会话补充要求：把工作约定留在当前对话，不把它变成权限（历史）
 
 - 真实使用与同快照复用审计：同一个 Agent 快照服务多个会话，修改它会溢出新会话，用户也需要只对当前会话持续有效的表达偏好或工作约定。本轮新增纯文字「本会话补充要求」，最多4000 Unicode 码点；空闲时可设改清、刷新持久、只存本会话。它进入以后回合的系统提示，但仍只是低优先级用户偏好，不是权限、平台规则或安全边界，模型可能忽略或误解。
 - 服务端以 sessions.user_instructions（ensureColumn，无新表）持久，公开 Session 返回它；既有 POST /api/v1/cloud/sessions/:id 接受 string 或 null，去NUL／CRLF、CR归一LF／trim；非法400 invalid_session_instructions 或 session_instructions_too_long，忙碌／终止409 session_busy，同值幂等，真实变化才追加 session.updated；创建忽略该字段。不新增路由、表、事件、依赖、环境变量或模型调用。Runner 与 Runtime 把补充要求放在基础系统提示之后，execute／consult／direct／recap 都接收；不改工具、模型、预算、步骤上限、历史、文件或其它会话。
@@ -456,4 +456,9 @@
 | 崩溃恢复曾准备用宿主旧投影覆盖较新卷；不完整步骤可能被错当完成 | v2.6 代码审计与真实 Docker 恢复夹具：宿主目录为空但命名卷已有已完成工具文件；plan/rollback 边界检查 | 仅完整连续 assistant tool_calls + 唯一匹配 tool 响应入检查点；恢复 Turn 保留卷并先 salvage 到宿主；模型结果/用量与工具事件事务化；首轮 planner 夹具 function.name 写错导致未识别为 Skill，已修为真实 function.name 并重测 13/13。真实 SIGKILL 续跑 1 步成功，无重复 STEP1；保留 at-least-once 限制 | [ADR-0019](../decisions/0019-performance-stability-recovery.md)、[恢复 JSON](../evidence/v2.6.0-live-host-crash-recovery.json)、[验收报告](../verification/acceptance-report.md) |
 | v2.6 卷优先恢复在无标记同步中断窗口可能误把部分/空卷抢救覆盖宿主；并发 turn 无统一准入上限 | v2.7 代码审计与真实 Docker 夹具：宿主 canonical 完整、卷清空无 marker；SQLite 轮询证并发前没有上限 | 持久 marker 决定权威；真实 SIGKILL 在无标记同步中段恢复出宿主权威结果；FIFO 默认 4，上限 2 三会话采样 max running=2/queued=1、各只完成一次。期间并发 drill 首版等待曾把 session.error 当作终态或读错事件名，改据 SQLite turns/session idle 与事件后留真实报告；不把这些调试假象当成产品通过 | [ADR-0020](../decisions/0020-authoritative-workspace-bounded-scheduling.md)、[同步恢复](../evidence/v2.7.0-live-sync-interrupt-recovery.json)、[并发演练](../evidence/v2.7.0-live-bounded-concurrency.json) |
 
-尚未修复的边界不藏在本历史里：列在[路线与边界](./roadmap-and-limits.md)并保持验收“未验证/未做”的描述。本时间线只记录版本事实和关键纠正；细的逐轮长记录在 [v1.0 开发日志](../archive/v1.0/06-DEVELOPMENT-LOG.md)、[v2.1 生产记录](../archive/v2.1-production.md) 与各 ADR。
+尚未修复的边界不藏在本历史里：列在[路线与边界](./roadmap-and-limits.md)并保持验收“未验证/未做”的描述。本时间线只记录版本事实和关键纠正；细的逐轮长记录在 [v1.0 开发日志](../archive/v1.0/06-DEVELOPMENT-LOG.md)、[v2.1 生产记录](../archive/v2.1-production.md) 与各 ADR。## v4.85.0 每会话推理强度：按目录档位协商，只覆盖当前会话（当前）
+
+- **需求判断与真实边界**：模型目录已经保存 effort 档位，前几轮资料也明确记录「存下来只用于展示，runner／gateway 并未读取」；同一个冻结 Agent 被多个会话共用，仅为了省 token、减速或加深思考而修改 Agent 会外溢新会话。本轮把这类模型请求协商做成每会话可设、可清除的空闲设置，沿用已选的模型覆盖而非编辑 Agent。
+- **实现**：新增 server/src/reasoning-effort.ts，以本会话有效覆盖→仍合法且目录支持的 Agent 快照 effort→模型默认解析；sessions.effort_override 为启动 ensureColumn 的可空 TEXT，无新表／路由／事件／ENV／依赖。公开 Session 增加 reasoning_effort、reasoning_effort_source（session／agent／default）和 reasoning_efforts。既有 POST /api/v1/cloud/sessions/:id 接受 reasoning_effort（supported string 或 null），先于忙碌检查校验：非法400 invalid_reasoning_effort、非空闲或活跃或已终止409 session_busy、同值幂等；创建忽略输入，真实变化才更新 updated_at 并追加既有 session.updated。Runner 把有效档位传给宿主短时 Model Gateway 能力；gateway 只在目录支持时向 provider 请求体附加 reasoning_effort，不支持的模型不发；手动上下文检查点沿用相同档位。切换模型若目录不兼容就清除会话覆盖并回退继承档位（仍不合法则模型默认），回旧模型不复活被清的覆盖。保存或清除不调用模型、不计费，不改历史／文件／工具／模型／预算／步骤或其它会话。
+- **真实界面**：空闲会话右栏「用量」卡步骤上限之后新增「推理强度」行，显示 effective 值与来源；原生模态用单选列表沿用 Agent 或选当前目录档位，带未保存关闭确认、忙碌禁用和可访问说明、成功／错误回执、焦点归还。没有自动选择、每回合覆盖、思考显示或质量／成本预测。
+- **验证与边界**：新 tests/reasoning-effort.test.ts 12项通过，合成 provider SSE 捕获两类 provider 的实际请求体；全量 verify 退出0：**619项自动检查／259 TS/TSX模块／259节点／0环／0层违规／Session组合91模块／Vite2008**。真实加固生产 Chrome159 自有隔离 Flash execute Agent（快照 low）两视口各27/27（共54/54），High→清除继承 Low；各 .02 credits，刷新持久、忙碌／未保存关闭／焦点／响应式覆盖，归档22 PNG＋2脱敏JSON。各十一态 axe violations=[] 但 color-contrast incomplete 不当通过或 WCAG。仅对代表模型两档真实回合、未遍历全部模型或档位，不保证 provider 理解一致、更准确、更便宜或更快。见 [ADR-0109](../decisions/0109-session-reasoning-effort.md)、[推理强度架构](../architecture/reasoning-effort.md) 与 [API 参考](../reference/api-reasoning-effort.md)。

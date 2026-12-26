@@ -4,7 +4,9 @@
 | `YANGCLOUD_CONTEXT_CHECKPOINT_TIMEOUT_MS` | `120000` | **v4.81.0** 辅助摘要调用的总等待／AbortController 超时（有限整数 clamp 5000–300000）；超时返回 504，不保存不记 YangCloud credits |
 | `YANGCLOUD_MEMORY_WRITES_PER_TURN` | `8` | **v4.80.0** 每个 execute／consult turn capability 的宿主 `POST /v1/memory` 请求数上界（整数 clamp 1–32；非有限／无效回退8）。与模型调用配额分开，读取正文前计数因此错误也可耗一格；仅能写本轮绑定的当前工作区记忆库。不改变 `YANGCLOUD_MAX_STEPS`、模型调用上限或预算 |
 
-**v4.84.0 每会话补充要求（当前；不新增或改变 ENV／默认部署配置）**：不增加环境变量、端口、运行时镜像或依赖，也不需手工迁移；sessions.user_instructions 的启动补列沿用既有 ensureColumn，TEXT NOT NULL DEFAULT 空字符串。值在应用层去 NUL、换行归一与 trim，最多4000 Unicode码点；保存只是元数据，不调用模型、不计费。提示只在之后回合的 Runtime 系统提示里出现，不改 YANGCLOUD_MAX_STEPS、预算、工具、沙箱、网络、模型或凭据。见 [每会话补充要求 API](./api-session-instructions.md)、[架构](../architecture/session-instructions.md) 与 [ADR-0108](../decisions/0108-session-instructions.md)。
+**v4.85.0 每会话推理强度（当前；不新增或改变 ENV／默认部署配置）**：不增加环境变量、端口、运行时镜像或依赖，也不需手工迁移；sessions.effort_override 用已有 ensureColumn 补一列可空 TEXT。模型目录快照已有的 effort 档位才可选择并发送；无支持档位的模型不发送 reasoning_effort，目录之外或错误遗留值不生效。保存不调用模型、不计费，切模型自动清除不兼容覆盖；不改变 YANGCLOUD_MAX_STEPS、预算、provider 凭据、沙箱或网络设置。见 [推理强度 API](./api-reasoning-effort.md)、[架构](../architecture/reasoning-effort.md) 与 [ADR-0109](../decisions/0109-session-reasoning-effort.md)。
+
+**v4.84.0 每会话补充要求（历史；不新增或改变 ENV／默认部署配置）**：不增加环境变量、端口、运行时镜像或依赖，也不需手工迁移；sessions.user_instructions 的启动补列沿用既有 ensureColumn，TEXT NOT NULL DEFAULT 空字符串。值在应用层去 NUL、换行归一与 trim，最多4000 Unicode码点；保存只是元数据，不调用模型、不计费。提示只在之后回合的 Runtime 系统提示里出现，不改 YANGCLOUD_MAX_STEPS、预算、工具、沙箱、网络、模型或凭据。见 [每会话补充要求 API](./api-session-instructions.md)、[架构](../architecture/session-instructions.md) 与 [ADR-0108](../decisions/0108-session-instructions.md)。
 
 **v4.83.0 每会话基础工具开关（历史；不新增或改变 ENV／默认部署配置）**：不增加环境变量、端口、运行时镜像或依赖，不需重启或迁移命令；sessions.disabled_tools 的启动补列沿用既有 ensureColumn，默认 `[]`。设置持久在 SQLite，不调用模型也不记费用；默认 Agent 的工具快照、YANGCLOUD_MAX_STEPS、预算与沙箱限制都不变。可在空闲会话右栏调整六个基础工具的可用性，见 [每会话工具开关 API](./api-session-tool-controls.md)、[架构](../architecture/session-tool-controls.md) 与 [ADR-0107](../decisions/0107-session-tool-controls.md)。
 

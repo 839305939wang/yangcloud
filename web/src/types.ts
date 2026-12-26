@@ -61,6 +61,8 @@ export type Session = {
   max_steps?: number; max_steps_source?: 'session' | 'server'; default_max_steps?: number;
   /** Effective model for the next turn; model_source tells whether it came from this session or the frozen Agent snapshot. */
   model?: string; model_source?: 'agent' | 'session';
+  /** v4.85: effective reasoning effort forwarded to the provider, and where that choice came from. */
+  reasoning_effort?: string | null; reasoning_effort_source?: 'session' | 'agent' | 'default'; reasoning_efforts?: string[];
   stats: { active_seconds: number; duration_seconds: number }; usage: SessionUsage;
   stop_reason?: any; budget?: { type: 'limit'; max_credit_cost: string | number } | null;
   archived_at: string | null; pinned_at?: string | null; created_at: string; updated_at: string; last_message_at?: string | null;

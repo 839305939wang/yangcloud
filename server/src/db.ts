@@ -253,6 +253,8 @@ function migrate(): void {
   // v4.39: NULL follows the Agent snapshot's response_mode; an explicit value overrides future turns only.
   ensureColumn('sessions', 'response_mode', 'TEXT');
   ensureColumn('sessions', 'model_override', 'TEXT');
+  // v4.85: nullable per-session reasoning effort override; NULL follows the frozen Agent snapshot.
+  ensureColumn('sessions', 'effort_override', 'TEXT');
   // v4.62: explicit workspace pin marker, independent of the conversation's updated_at.
   ensureColumn('sessions', 'pinned_at', 'TEXT');
   // v4.67: explicit per-session opt-in to add WebSearch and WebFetch to future turns without editing the Agent.

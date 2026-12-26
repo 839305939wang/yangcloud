@@ -1,0 +1,1125 @@
+{
+  "version": "4.85.0",
+  "feature": "per-session-reasoning-effort",
+  "mode": "mobile",
+  "viewport": [
+    390,
+    844
+  ],
+  "token": "my42rx7k",
+  "checks": [
+    {
+      "name": "hardened production health serves v4.85.0",
+      "ok": true,
+      "detail": {
+        "name": "yangcloud",
+        "version": "4.85.0",
+        "status": "ok",
+        "remote_access": {
+          "registration": "closed",
+          "registration_enabled": false,
+          "secure_cookies": true,
+          "hsts": true,
+          "valid": true
+        }
+      }
+    },
+    {
+      "name": "own Flash Agent snapshot seeds effort low; isolated sessions inherit low as agent source with valid options and no ledger usage",
+      "ok": true,
+      "detail": {
+        "effort": "low",
+        "source": "agent",
+        "options": [
+          "low",
+          "high",
+          "max"
+        ],
+        "guard": "low",
+        "ledger": 0
+      }
+    },
+    {
+      "name": "initial card shows inherited low reasoning effort, source, and an enabled native 调整 button",
+      "ok": true,
+      "detail": {
+        "display": "low · 较低",
+        "source": "继承 Agent 设置",
+        "buttonH": 44,
+        "docOverflow": false
+      }
+    },
+    {
+      "name": "effort dialog shows title, current low, inherit plus three provider levels, and starts on inherited Agent setting",
+      "ok": true,
+      "detail": {
+        "title": "调整本会话推理强度",
+        "current": "当前生效 low · 较低 继承 Agent 设置",
+        "options": [
+          {
+            "value": "__inherit__",
+            "checked": true,
+            "disabled": false,
+            "text": "沿用 Agent 设置 清除本会话选择。智能体快照的档位与当前模型兼容时采用它，否则使用模型默认。"
+          },
+          {
+            "value": "low",
+            "checked": false,
+            "disabled": false,
+            "text": "low · 较低 Agent 当前档位"
+          },
+          {
+            "value": "high",
+            "checked": false,
+            "disabled": false,
+            "text": "high · 较高"
+          },
+          {
+            "value": "max",
+            "checked": false,
+            "disabled": false,
+            "text": "max · 最高"
+          }
+        ],
+        "rect": {
+          "x": 12,
+          "y": 29,
+          "w": 366,
+          "h": 787
+        },
+        "fits": true
+      }
+    },
+    {
+      "name": "initial dialog has disabled unchanged save, enabled cancel and provides cost/compatibility/scope disclosures",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "text": "取消",
+            "aria": "",
+            "disabled": false,
+            "h": 44,
+            "type": "button"
+          },
+          {
+            "text": "保存强度",
+            "aria": "",
+            "disabled": true,
+            "h": 44,
+            "type": "submit"
+          }
+        ],
+        "note": "只改变这个会话之后的模型请求。档位由当前模型和它的服务商定义，可能影响思考过程、用时、token 用量与费用；不保证结果更准确，也不保证更高档位一定更慢。 没有发送到当前模型支持的档位时，请求不会带上强度字段。这里的选择只在这个会话覆盖有效；切换模型后，如果新模型不支持所选档位，会自动恢复为沿用 Agent 设置。 不会修改 Agent 快照、已有对话、文件、工具、预算与步骤上限。保存本身不发起模型调用，也不会立即产生回复。"
+      }
+    },
+    {
+      "name": "clicking a real radio selects high only, updates the controlled draft and enables save",
+      "ok": true,
+      "detail": {
+        "checked": [
+          "high"
+        ],
+        "buttons": [
+          {
+            "text": "取消",
+            "aria": "",
+            "disabled": false,
+            "h": 44,
+            "type": "button"
+          },
+          {
+            "text": "保存强度",
+            "aria": "",
+            "disabled": false,
+            "h": 44,
+            "type": "submit"
+          }
+        ]
+      }
+    },
+    {
+      "name": "cancelling the dirty dialog opens the shared discard confirmation and warns that the change will not take effect",
+      "ok": true,
+      "detail": {
+        "modals": 2,
+        "title": "放弃未保存的修改？",
+        "text": "放弃未保存的修改？\n推理强度设置尚未保存。关闭后，这次选择不会生效。\n取消\n放弃修改并关闭",
+        "hasDiscard": true,
+        "hasCancel": true
+      }
+    },
+    {
+      "name": "choosing 取消 in the discard guard returns to the same dialog with high still selected",
+      "ok": true,
+      "detail": {
+        "checked": [
+          "high"
+        ]
+      }
+    },
+    {
+      "name": "saving high persists this-session override, updates display and notice, and returns focus to the trigger",
+      "ok": true,
+      "detail": {
+        "stored": "high",
+        "source": "session",
+        "display": "high · 较高",
+        "notice": "本会话的推理强度已设为 high，将从下一轮开始生效。",
+        "activeMatches": true
+      }
+    },
+    {
+      "name": "saving effort emits one session.updated with effective fields, changes no credits/ledger, and leaves Agent/guard/other controls frozen",
+      "ok": true,
+      "detail": {
+        "eventDelta": 1,
+        "lastType": "session.updated",
+        "ledger": 0,
+        "agentSame": true,
+        "guardSame": true
+      }
+    },
+    {
+      "name": "hard reload restores persisted high override and label from the server without a transient notice",
+      "ok": true,
+      "detail": {
+        "display": "high · 较高",
+        "source": "本会话选择",
+        "notice": "",
+        "stored": "high"
+      }
+    },
+    {
+      "name": "browser input accepts exact prompt (36 chars)",
+      "ok": true,
+      "detail": {
+        "length": 36
+      }
+    },
+    {
+      "name": "while the high-effort Flash turn runs, this-session effort trigger is native-disabled and explains the wait",
+      "ok": true,
+      "detail": {
+        "disabled": true,
+        "hint": "本轮结束后可调整本会话推理强度。"
+      }
+    },
+    {
+      "name": "real Flash high-effort turn completes end_turn and answers the exact requested token",
+      "ok": true,
+      "detail": {
+        "stop": "end_turn",
+        "elapsed": 3657,
+        "markerSeen": true,
+        "answer": "V485-HIGH-my42rx7k",
+        "creditsDelta": 0.01,
+        "spans": 1
+      }
+    },
+    {
+      "name": "the high-effort turn is recorded in usage ledger as agent usage for this isolated session with positive credits and nonempty turn_id",
+      "ok": true,
+      "detail": [
+        {
+          "category": "agent",
+          "credits": 0.01,
+          "input_tokens": 1072,
+          "output_tokens": 27,
+          "reasoning_tokens": 17,
+          "turn_id": "turn_57eb51437e566d04fa843117"
+        }
+      ]
+    },
+    {
+      "name": "reopening on an idle high-effort session shows high checked, retains the current override, and disables unchanged save",
+      "ok": true,
+      "detail": {
+        "checked": [
+          "high"
+        ],
+        "current": "当前生效 high · 较高 本会话选择",
+        "rect": {
+          "x": 12,
+          "y": 29,
+          "w": 366,
+          "h": 787
+        }
+      }
+    },
+    {
+      "name": "selecting 沿用 Agent 设置 changes only the draft radio and enables saving a null clear",
+      "ok": true,
+      "detail": {
+        "checked": [
+          "__inherit__"
+        ],
+        "buttons": [
+          {
+            "text": "取消",
+            "aria": "",
+            "disabled": false,
+            "h": 44,
+            "type": "button"
+          },
+          {
+            "text": "保存强度",
+            "aria": "",
+            "disabled": false,
+            "h": 44,
+            "type": "submit"
+          }
+        ]
+      }
+    },
+    {
+      "name": "clearing returns to inherited Agent low with default priority, notice and focus, emitting one update and changing no ledger or credits",
+      "ok": true,
+      "detail": {
+        "stored": "low",
+        "source": "agent",
+        "notice": "已清除本会话的推理强度选择，后续回合将沿用 Agent 设置或模型默认。",
+        "activeMatches": true,
+        "eventDelta": 1,
+        "credits": 0.01
+      }
+    },
+    {
+      "name": "browser input accepts exact prompt (35 chars)",
+      "ok": true,
+      "detail": {
+        "length": 35
+      }
+    },
+    {
+      "name": "after clearing, the next real Flash turn succeeds with inherited low effort and exact requested token",
+      "ok": true,
+      "detail": {
+        "stop": "end_turn",
+        "elapsed": 2753,
+        "answer": "V485-LOW-my42rx7k",
+        "creditsDelta": 0.01
+      }
+    },
+    {
+      "name": "API accepts supported max for this session as a no-model-call metadata override",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "effort": "max",
+        "source": "session"
+      }
+    },
+    {
+      "name": "switching to a model that does not support stored max clears the override and falls back to the still-compatible inherited Agent low",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "model": "opencode-go:qwen4-max",
+        "effort": "low",
+        "source": "agent",
+        "options": [
+          "low",
+          "high",
+          "xhigh"
+        ]
+      }
+    },
+    {
+      "name": "switching back restores the frozen Agent low setting (source agent), with no usage or ledger change from model switching",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "model": "opencode-go:deepseek-v4.1-flash",
+        "effort": "low",
+        "source": "agent",
+        "options": [
+          "low",
+          "high",
+          "max"
+        ]
+      }
+    },
+    {
+      "name": "full recorded conversation remains intact after changing and clearing effort and switching models",
+      "ok": true,
+      "detail": {
+        "eventCount": 20,
+        "hasHigh": true,
+        "hasLow": true
+      }
+    },
+    {
+      "name": "no browser console, runtime, log or HTTP errors occurred during the live effort flow",
+      "ok": true,
+      "detail": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "http": []
+      }
+    },
+    {
+      "name": "all recorded axe states have zero automatic violations; color-contrast incomplete findings are retained and never counted as a pass",
+      "ok": true,
+      "detail": [
+        {
+          "state": "inspections-initial-card",
+          "violations": 0,
+          "passes": 39,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 2
+            }
+          ],
+          "incompleteNodes": 2
+        },
+        {
+          "state": "effort-dialog-default",
+          "violations": 0,
+          "passes": 32,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 5
+            }
+          ],
+          "incompleteNodes": 5
+        },
+        {
+          "state": "effort-dialog-high-selected",
+          "violations": 0,
+          "passes": 32,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 5
+            }
+          ],
+          "incompleteNodes": 5
+        },
+        {
+          "state": "effort-dirty-close-confirm",
+          "violations": 0,
+          "passes": 32,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 5
+            }
+          ],
+          "incompleteNodes": 5
+        },
+        {
+          "state": "effort-high-saved",
+          "violations": 0,
+          "passes": 39,
+          "incomplete": [],
+          "incompleteNodes": 0
+        },
+        {
+          "state": "effort-high-after-reload",
+          "violations": 0,
+          "passes": 39,
+          "incomplete": [],
+          "incompleteNodes": 0
+        },
+        {
+          "state": "effort-busy-high-disabled",
+          "violations": 0,
+          "passes": 40,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 5
+            }
+          ],
+          "incompleteNodes": 5
+        },
+        {
+          "state": "effort-high-answer-complete",
+          "violations": 0,
+          "passes": 40,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 14
+            }
+          ],
+          "incompleteNodes": 14
+        },
+        {
+          "state": "effort-dialog-inherit-selected",
+          "violations": 0,
+          "passes": 32,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 5
+            }
+          ],
+          "incompleteNodes": 5
+        },
+        {
+          "state": "effort-cleared-inherit-agent",
+          "violations": 0,
+          "passes": 40,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 13
+            }
+          ],
+          "incompleteNodes": 13
+        },
+        {
+          "state": "effort-low-answer-complete",
+          "violations": 0,
+          "passes": 40,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 14
+            }
+          ],
+          "incompleteNodes": 14
+        }
+      ]
+    },
+    {
+      "name": "the browser posted exactly two reasoning-effort mutations in order: high then null (inherit)",
+      "ok": true,
+      "detail": {
+        "count": 2,
+        "posted": [
+          "high",
+          null
+        ]
+      }
+    }
+  ],
+  "screens": [
+    {
+      "file": "v4.85.0-reasoning-effort-mobile-mobile-01-initial-effort-card.png"
+    },
+    {
+      "file": "v4.85.0-reasoning-effort-mobile-mobile-02-dialog-default.png"
+    },
+    {
+      "file": "v4.85.0-reasoning-effort-mobile-mobile-03-dialog-high-selected.png"
+    },
+    {
+      "file": "v4.85.0-reasoning-effort-mobile-mobile-04-dirty-close-confirm.png"
+    },
+    {
+      "file": "v4.85.0-reasoning-effort-mobile-mobile-05-high-saved.png"
+    },
+    {
+      "file": "v4.85.0-reasoning-effort-mobile-mobile-06-high-after-reload.png"
+    },
+    {
+      "file": "v4.85.0-reasoning-effort-mobile-mobile-07-busy-high-disabled.png"
+    },
+    {
+      "file": "v4.85.0-reasoning-effort-mobile-mobile-08-high-answer-complete.png"
+    },
+    {
+      "file": "v4.85.0-reasoning-effort-mobile-mobile-09-dialog-inherit-selected.png"
+    },
+    {
+      "file": "v4.85.0-reasoning-effort-mobile-mobile-10-cleared-inherit-agent.png"
+    },
+    {
+      "file": "v4.85.0-reasoning-effort-mobile-mobile-11-low-answer-complete.png"
+    }
+  ],
+  "axe": [
+    {
+      "state": "inspections-initial-card",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 39,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 2
+        }
+      ],
+      "incompleteNodes": 2
+    },
+    {
+      "state": "effort-dialog-default",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 32,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 5
+        }
+      ],
+      "incompleteNodes": 5
+    },
+    {
+      "state": "effort-dialog-high-selected",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 32,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 5
+        }
+      ],
+      "incompleteNodes": 5
+    },
+    {
+      "state": "effort-dirty-close-confirm",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 32,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 5
+        }
+      ],
+      "incompleteNodes": 5
+    },
+    {
+      "state": "effort-high-saved",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 39,
+      "incomplete": [],
+      "incompleteNodes": 0
+    },
+    {
+      "state": "effort-high-after-reload",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 39,
+      "incomplete": [],
+      "incompleteNodes": 0
+    },
+    {
+      "state": "effort-busy-high-disabled",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 40,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 5
+        }
+      ],
+      "incompleteNodes": 5
+    },
+    {
+      "state": "effort-high-answer-complete",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 40,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 14
+        }
+      ],
+      "incompleteNodes": 14
+    },
+    {
+      "state": "effort-dialog-inherit-selected",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 32,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 5
+        }
+      ],
+      "incompleteNodes": 5
+    },
+    {
+      "state": "effort-cleared-inherit-agent",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 40,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 13
+        }
+      ],
+      "incompleteNodes": 13
+    },
+    {
+      "state": "effort-low-answer-complete",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 40,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 14
+        }
+      ],
+      "incompleteNodes": 14
+    }
+  ],
+  "turns": {
+    "high": {
+      "idle": true,
+      "elapsed": 3657,
+      "stopReason": "end_turn",
+      "answer": "V485-HIGH-my42rx7k",
+      "successfulSpans": 1,
+      "usage": {
+        "total_credits": 0.01,
+        "model_credits": 0.01,
+        "input_tokens": 1072,
+        "output_tokens": 27
+      },
+      "creditsDelta": 0.01,
+      "ledger": [
+        {
+          "category": "agent",
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "credits": 0.01,
+          "input_tokens": 1072,
+          "output_tokens": 27,
+          "reasoning_tokens": 17,
+          "turn_id": "turn_57eb51437e566d04fa843117"
+        }
+      ]
+    },
+    "lowAfterClear": {
+      "idle": true,
+      "elapsed": 2753,
+      "stopReason": "end_turn",
+      "answer": "V485-LOW-my42rx7k",
+      "usage": {
+        "total_credits": 0.02,
+        "model_credits": 0.02,
+        "input_tokens": 2180,
+        "output_tokens": 38
+      },
+      "creditsDelta": 0.01,
+      "ledger": [
+        {
+          "category": "agent",
+          "model_key": "opencode-go:deepseek-v4.1-flash",
+          "credits": 0.01,
+          "input_tokens": 1108,
+          "output_tokens": 11,
+          "reasoning_tokens": 0
+        }
+      ]
+    }
+  },
+  "dialogs": {
+    "initialCard": {
+      "exists": true,
+      "text": "推理强度 low · 较低 继承 Agent 设置 调整",
+      "display": "low · 较低",
+      "source": "继承 Agent 设置",
+      "buttonText": "调整",
+      "buttonDisabled": false,
+      "buttonH": 44,
+      "hint": "",
+      "notice": "",
+      "activeMatches": false,
+      "docOverflow": false
+    },
+    "initialDialog": {
+      "open": true,
+      "title": "调整本会话推理强度",
+      "sub": "为这个会话之后的模型请求选择一个推理强度；不改写智能体，也不影响其他会话。",
+      "current": "当前生效 low · 较低 继承 Agent 设置",
+      "options": [
+        {
+          "value": "__inherit__",
+          "checked": true,
+          "disabled": false,
+          "text": "沿用 Agent 设置 清除本会话选择。智能体快照的档位与当前模型兼容时采用它，否则使用模型默认。"
+        },
+        {
+          "value": "low",
+          "checked": false,
+          "disabled": false,
+          "text": "low · 较低 Agent 当前档位"
+        },
+        {
+          "value": "high",
+          "checked": false,
+          "disabled": false,
+          "text": "high · 较高"
+        },
+        {
+          "value": "max",
+          "checked": false,
+          "disabled": false,
+          "text": "max · 最高"
+        }
+      ],
+      "buttons": [
+        {
+          "text": "取消",
+          "aria": "",
+          "disabled": false,
+          "h": 44,
+          "type": "button"
+        },
+        {
+          "text": "保存强度",
+          "aria": "",
+          "disabled": true,
+          "h": 44,
+          "type": "submit"
+        }
+      ],
+      "note": "只改变这个会话之后的模型请求。档位由当前模型和它的服务商定义，可能影响思考过程、用时、token 用量与费用；不保证结果更准确，也不保证更高档位一定更慢。 没有发送到当前模型支持的档位时，请求不会带上强度字段。这里的选择只在这个会话覆盖有效；切换模型后，如果新模型不支持所选档位，会自动恢复为沿用 Agent 设置。 不会修改 Agent 快照、已有对话、文件、工具、预算与步骤上限。保存本身不发起模型调用，也不会立即产生回复。",
+      "empty": "",
+      "legend": "选择这个会话的推理强度",
+      "errors": [],
+      "fits": true,
+      "rect": {
+        "x": 12,
+        "y": 29,
+        "w": 366,
+        "h": 787
+      },
+      "ariaBusy": "false",
+      "docOverflow": false,
+      "activeTag": "INPUT"
+    },
+    "highSelected": {
+      "open": true,
+      "title": "调整本会话推理强度",
+      "sub": "为这个会话之后的模型请求选择一个推理强度；不改写智能体，也不影响其他会话。",
+      "current": "当前生效 low · 较低 继承 Agent 设置",
+      "options": [
+        {
+          "value": "__inherit__",
+          "checked": false,
+          "disabled": false,
+          "text": "沿用 Agent 设置 清除本会话选择。智能体快照的档位与当前模型兼容时采用它，否则使用模型默认。"
+        },
+        {
+          "value": "low",
+          "checked": false,
+          "disabled": false,
+          "text": "low · 较低 Agent 当前档位"
+        },
+        {
+          "value": "high",
+          "checked": true,
+          "disabled": false,
+          "text": "high · 较高"
+        },
+        {
+          "value": "max",
+          "checked": false,
+          "disabled": false,
+          "text": "max · 最高"
+        }
+      ],
+      "buttons": [
+        {
+          "text": "取消",
+          "aria": "",
+          "disabled": false,
+          "h": 44,
+          "type": "button"
+        },
+        {
+          "text": "保存强度",
+          "aria": "",
+          "disabled": false,
+          "h": 44,
+          "type": "submit"
+        }
+      ],
+      "note": "只改变这个会话之后的模型请求。档位由当前模型和它的服务商定义，可能影响思考过程、用时、token 用量与费用；不保证结果更准确，也不保证更高档位一定更慢。 没有发送到当前模型支持的档位时，请求不会带上强度字段。这里的选择只在这个会话覆盖有效；切换模型后，如果新模型不支持所选档位，会自动恢复为沿用 Agent 设置。 不会修改 Agent 快照、已有对话、文件、工具、预算与步骤上限。保存本身不发起模型调用，也不会立即产生回复。",
+      "empty": "",
+      "legend": "选择这个会话的推理强度",
+      "errors": [],
+      "fits": true,
+      "rect": {
+        "x": 12,
+        "y": 29,
+        "w": 366,
+        "h": 787
+      },
+      "ariaBusy": "false",
+      "docOverflow": false,
+      "activeTag": "INPUT"
+    },
+    "dirtyGuard": {
+      "modals": 2,
+      "title": "放弃未保存的修改？",
+      "text": "放弃未保存的修改？\n推理强度设置尚未保存。关闭后，这次选择不会生效。\n取消\n放弃修改并关闭",
+      "hasDiscard": true,
+      "hasCancel": true
+    },
+    "afterHighSave": {
+      "exists": true,
+      "text": "推理强度 high · 较高 本会话选择 调整",
+      "display": "high · 较高",
+      "source": "本会话选择",
+      "buttonText": "调整",
+      "buttonDisabled": false,
+      "buttonH": 44,
+      "hint": "",
+      "notice": "本会话的推理强度已设为 high，将从下一轮开始生效。",
+      "activeMatches": true,
+      "docOverflow": false
+    },
+    "busyHigh": {
+      "exists": true,
+      "text": "推理强度 high · 较高 本会话选择 调整",
+      "display": "high · 较高",
+      "source": "本会话选择",
+      "buttonText": "调整",
+      "buttonDisabled": true,
+      "buttonH": 44,
+      "hint": "本轮结束后可调整本会话推理强度。",
+      "notice": "",
+      "activeMatches": false,
+      "docOverflow": false
+    },
+    "reopenAfterHigh": {
+      "open": true,
+      "title": "调整本会话推理强度",
+      "sub": "为这个会话之后的模型请求选择一个推理强度；不改写智能体，也不影响其他会话。",
+      "current": "当前生效 high · 较高 本会话选择",
+      "options": [
+        {
+          "value": "__inherit__",
+          "checked": false,
+          "disabled": false,
+          "text": "沿用 Agent 设置 清除本会话选择。智能体快照的档位与当前模型兼容时采用它，否则使用模型默认。"
+        },
+        {
+          "value": "low",
+          "checked": false,
+          "disabled": false,
+          "text": "low · 较低"
+        },
+        {
+          "value": "high",
+          "checked": true,
+          "disabled": false,
+          "text": "high · 较高 本会话当前档位"
+        },
+        {
+          "value": "max",
+          "checked": false,
+          "disabled": false,
+          "text": "max · 最高"
+        }
+      ],
+      "buttons": [
+        {
+          "text": "取消",
+          "aria": "",
+          "disabled": false,
+          "h": 44,
+          "type": "button"
+        },
+        {
+          "text": "保存强度",
+          "aria": "",
+          "disabled": true,
+          "h": 44,
+          "type": "submit"
+        }
+      ],
+      "note": "只改变这个会话之后的模型请求。档位由当前模型和它的服务商定义，可能影响思考过程、用时、token 用量与费用；不保证结果更准确，也不保证更高档位一定更慢。 没有发送到当前模型支持的档位时，请求不会带上强度字段。这里的选择只在这个会话覆盖有效；切换模型后，如果新模型不支持所选档位，会自动恢复为沿用 Agent 设置。 不会修改 Agent 快照、已有对话、文件、工具、预算与步骤上限。保存本身不发起模型调用，也不会立即产生回复。",
+      "empty": "",
+      "legend": "选择这个会话的推理强度",
+      "errors": [],
+      "fits": true,
+      "rect": {
+        "x": 12,
+        "y": 29,
+        "w": 366,
+        "h": 787
+      },
+      "ariaBusy": "false",
+      "docOverflow": false,
+      "activeTag": "INPUT"
+    },
+    "inheritSelected": {
+      "open": true,
+      "title": "调整本会话推理强度",
+      "sub": "为这个会话之后的模型请求选择一个推理强度；不改写智能体，也不影响其他会话。",
+      "current": "当前生效 high · 较高 本会话选择",
+      "options": [
+        {
+          "value": "__inherit__",
+          "checked": true,
+          "disabled": false,
+          "text": "沿用 Agent 设置 清除本会话选择。智能体快照的档位与当前模型兼容时采用它，否则使用模型默认。"
+        },
+        {
+          "value": "low",
+          "checked": false,
+          "disabled": false,
+          "text": "low · 较低"
+        },
+        {
+          "value": "high",
+          "checked": false,
+          "disabled": false,
+          "text": "high · 较高 本会话当前档位"
+        },
+        {
+          "value": "max",
+          "checked": false,
+          "disabled": false,
+          "text": "max · 最高"
+        }
+      ],
+      "buttons": [
+        {
+          "text": "取消",
+          "aria": "",
+          "disabled": false,
+          "h": 44,
+          "type": "button"
+        },
+        {
+          "text": "保存强度",
+          "aria": "",
+          "disabled": false,
+          "h": 44,
+          "type": "submit"
+        }
+      ],
+      "note": "只改变这个会话之后的模型请求。档位由当前模型和它的服务商定义，可能影响思考过程、用时、token 用量与费用；不保证结果更准确，也不保证更高档位一定更慢。 没有发送到当前模型支持的档位时，请求不会带上强度字段。这里的选择只在这个会话覆盖有效；切换模型后，如果新模型不支持所选档位，会自动恢复为沿用 Agent 设置。 不会修改 Agent 快照、已有对话、文件、工具、预算与步骤上限。保存本身不发起模型调用，也不会立即产生回复。",
+      "empty": "",
+      "legend": "选择这个会话的推理强度",
+      "errors": [],
+      "fits": true,
+      "rect": {
+        "x": 12,
+        "y": 29,
+        "w": 366,
+        "h": 787
+      },
+      "ariaBusy": "false",
+      "docOverflow": false,
+      "activeTag": "INPUT"
+    },
+    "afterClear": {
+      "exists": true,
+      "text": "推理强度 low · 较低 继承 Agent 设置 调整",
+      "display": "low · 较低",
+      "source": "继承 Agent 设置",
+      "buttonText": "调整",
+      "buttonDisabled": false,
+      "buttonH": 44,
+      "hint": "",
+      "notice": "已清除本会话的推理强度选择，后续回合将沿用 Agent 设置或模型默认。",
+      "activeMatches": true,
+      "docOverflow": false
+    }
+  },
+  "fixture": {
+    "agentId": "agent_88c3bf3c03c49fa813771705",
+    "agentName": "QA v4.85.0 推理强度 mobile my42rx7k",
+    "model": "opencode-go:deepseek-v4.1-flash",
+    "agentEffort": "low",
+    "sessionId": "sess_5e9a97de8bcce97c78f86eb8",
+    "guardId": "sess_6702d48889d52ac2d1eddc8e",
+    "responseMode": "execute",
+    "modelName": "DeepSeek V4.1 Flash 1214"
+  },
+  "cleanup": {
+    "session sess_5e9a97de8bcce97c78f86eb8": 200,
+    "guard sess_6702d48889d52ac2d1eddc8e": 200,
+    "agent agent_88c3bf3c03c49fa813771705": 200
+  },
+  "errors": {
+    "console": [],
+    "runtime": [],
+    "log": [],
+    "http": []
+  },
+  "fatal": null,
+  "health": {
+    "name": "yangcloud",
+    "version": "4.85.0",
+    "status": "ok",
+    "remote_access": {
+      "registration": "closed",
+      "registration_enabled": false,
+      "secure_cookies": true,
+      "hsts": true,
+      "valid": true
+    }
+  },
+  "switch": {
+    "afterQwen": {
+      "status": 200,
+      "model": "opencode-go:qwen4-max",
+      "effort": "low",
+      "source": "agent",
+      "options": [
+        "low",
+        "high",
+        "xhigh"
+      ]
+    },
+    "afterBack": {
+      "status": 200,
+      "model": "opencode-go:deepseek-v4.1-flash",
+      "effort": "low",
+      "source": "agent",
+      "options": [
+        "low",
+        "high",
+        "max"
+      ]
+    }
+  },
+  "apiCalls": {
+    "effortPosts": [
+      {
+        "reasoning_effort": "high"
+      },
+      {
+        "reasoning_effort": null
+      }
+    ]
+  },
+  "summary": {
+    "passed": 27,
+    "total": 27,
+    "credits": 0.02,
+    "turns": {
+      "high": {
+        "stop": "end_turn",
+        "creditsDelta": 0.01,
+        "elapsed": 3657
+      },
+      "lowAfterClear": {
+        "stop": "end_turn",
+        "creditsDelta": 0.01,
+        "elapsed": 2753
+      }
+    },
+    "tokens": [
+      "V485-HIGH-my42rx7k",
+      "V485-LOW-my42rx7k"
+    ]
+  },
+  "passed": 27,
+  "total": 27,
+  "failed": 0,
+  "schema": "yangcloud-live-acceptance/v485",
+  "status": "passed"
+}

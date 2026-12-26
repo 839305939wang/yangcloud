@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Box, Clock, Coins, Cpu, FileText, Folder, Gauge, MessageSquareText, PencilLine, RefreshCw, Wrench } from 'lucide-react';
+import { ArrowUpRight, Box, Brain, Clock, Coins, Cpu, FileText, Folder, Gauge, MessageSquareText, PencilLine, RefreshCw, Wrench } from 'lucide-react';
 import type { ContextCheckpointView, Session } from '../../types';
 import { useApp } from '../../store';
 import { credits, duration, formatDateTime, tokens } from '../../util';
@@ -10,10 +10,11 @@ import type { TodoPlan } from './todoPlan';
 import { budgetUsageText, summarizeBudget } from './budgetModel';
 import SessionFileLinks from './SessionFileLinks';
 import type { RecordedSessionFiles } from './turnFiles';
+import { effortSourceText, effortValueText } from './reasoningEffortChoice';
 
-type Props = { session: Session; onReclaim: () => void; reclaiming: boolean; terminalOpen?: boolean; plan: TodoPlan | null; budgetBlockedReason: string; onOpenBudget: () => void; stepBlockedReason: string; onOpenStepLimit: () => void; stepLimitNotice: string; recordedFiles: RecordedSessionFiles; checkpoint: ContextCheckpointView | null; checkpointLoading: boolean; checkpointError: string; checkpointNotice: string; checkpointBlockedReason: string; onOpenCheckpoint: () => void; toolsBlockedReason: string; onOpenTools: () => void; toolsNotice: string; instructions: string; instructionBlockedReason: string; instructionNotice: string; onOpenInstructions: () => void };
+type Props = { session: Session; onReclaim: () => void; reclaiming: boolean; terminalOpen?: boolean; plan: TodoPlan | null; budgetBlockedReason: string; onOpenBudget: () => void; stepBlockedReason: string; onOpenStepLimit: () => void; stepLimitNotice: string; effortBlockedReason: string; onOpenEffort: () => void; effortNotice: string; recordedFiles: RecordedSessionFiles; checkpoint: ContextCheckpointView | null; checkpointLoading: boolean; checkpointError: string; checkpointNotice: string; checkpointBlockedReason: string; onOpenCheckpoint: () => void; toolsBlockedReason: string; onOpenTools: () => void; toolsNotice: string; instructions: string; instructionBlockedReason: string; instructionNotice: string; onOpenInstructions: () => void };
 
-export default function SessionAside({ session, onReclaim, reclaiming, terminalOpen = false, plan, budgetBlockedReason, onOpenBudget, stepBlockedReason, onOpenStepLimit, stepLimitNotice, recordedFiles, checkpoint, checkpointLoading, checkpointError, checkpointNotice, checkpointBlockedReason, onOpenCheckpoint, toolsBlockedReason, onOpenTools, toolsNotice, instructions, instructionBlockedReason, instructionNotice, onOpenInstructions }: Props) {
+export default function SessionAside({ session, onReclaim, reclaiming, terminalOpen = false, plan, budgetBlockedReason, onOpenBudget, stepBlockedReason, onOpenStepLimit, stepLimitNotice, effortBlockedReason, onOpenEffort, effortNotice, recordedFiles, checkpoint, checkpointLoading, checkpointError, checkpointNotice, checkpointBlockedReason, onOpenCheckpoint, toolsBlockedReason, onOpenTools, toolsNotice, instructions, instructionBlockedReason, instructionNotice, onOpenInstructions }: Props) {
   const { boot } = useApp();
   const status = session.status;
   const archived = !!session.archived_at;
@@ -58,6 +59,12 @@ export default function SessionAside({ session, onReclaim, reclaiming, terminalO
             </div>
             {stepBlockedReason ? <p id="step-limit-hint" className="step-limit-hint">{stepBlockedReason}</p> : null}
             {stepLimitNotice ? <p className="step-limit-notice" role="status">{stepLimitNotice}</p> : null}
+            <div className="effort-row">
+              <div className="effort-copy"><span>推理强度</span><b>{effortValueText(session.reasoning_effort)}</b><small>{effortSourceText(session.reasoning_effort_source)}</small></div>
+              <Button type="button" variant="outline" size="sm" className="effort-open-button" disabled={!!effortBlockedReason} aria-describedby={effortBlockedReason ? 'effort-hint' : undefined} onClick={onOpenEffort}><Brain size={13} aria-hidden="true" />调整</Button>
+            </div>
+            {effortBlockedReason ? <p id="effort-hint" className="effort-hint">{effortBlockedReason}</p> : null}
+            {effortNotice ? <p className="effort-notice" role="status">{effortNotice}</p> : null}
             <div className="kv-list">
               <div><span>模型 Credits</span><b>{credits(Number(usage.model_credits || 0))}</b></div>
               <div><span>沙箱 Credits</span><b>{credits(Number(usage.sandbox_runtime_credits || 0))}</b></div>

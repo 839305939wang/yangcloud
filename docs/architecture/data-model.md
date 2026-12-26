@@ -1,6 +1,8 @@
 # 数据模型：租户内的对象、约束与账本
 
-> **v4.84.0 会话补充要求增量（当前）**：`sessions` 经既有 `ensureColumn` 追加非空 `user_instructions TEXT NOT NULL DEFAULT ''`，无新表、索引、服务或依赖。值按纯规则去 NUL、归一并 trim，最多 4000 个 Unicode 码点；空／仅空白／`null` 清除。公开 Session 输出 `user_instructions`；既有会话 POST 才可改，真实变化才写 `session.updated`，同值幂等，新建忽略。它只是这个会话未来回合的提示文本，不进入 `memories` 或工具定义，不改 Agent 快照、聊天、事件、文件、模型、预算、步骤或用量。见 [补充要求架构](./session-instructions.md) 与 [ADR-0108](../decisions/0108-session-instructions.md)。
+> **v4.85.0 每会话推理强度增量（当前）**：`sessions` 经既有 `ensureColumn` 追加可空 TEXT `effort_override`，无新表、索引、服务或依赖。NULL 表示不使用会话覆盖；非空必须与当前目录支持的档位相符才生效，否则按坏遗留值忽略。公开 Session 的 `reasoning_effort`、`reasoning_effort_source`（session／agent／default）与 `reasoning_efforts` 由当前模型目录和冻结快照派生，只有会话覆盖列持久化；既有 POST 实际改变它才写 `session.updated`，同值幂等且不改 `updated_at`，新建会话忽略输入。切换模型时清除目录不兼容覆盖；它只协商未来模型请求的 `reasoning_effort` 字段，不改 Agent 快照、聊天、事件、文件、模型、预算、步骤、用量账本结构、usage category、Token 统计规则或其它会话。见 [推理强度架构](./reasoning-effort.md) 与 [ADR-0109](../decisions/0109-session-reasoning-effort.md)。
+
+> **v4.84.0 会话补充要求增量（历史）**：`sessions` 经既有 `ensureColumn` 追加非空 `user_instructions TEXT NOT NULL DEFAULT ''`，无新表、索引、服务或依赖。值按纯规则去 NUL、归一并 trim，最多 4000 个 Unicode 码点；空／仅空白／`null` 清除。公开 Session 输出 `user_instructions`；既有会话 POST 才可改，真实变化才写 `session.updated`，同值幂等，新建忽略。它只是这个会话未来回合的提示文本，不进入 `memories` 或工具定义，不改 Agent 快照、聊天、事件、文件、模型、预算、步骤或用量。见 [补充要求架构](./session-instructions.md) 与 [ADR-0108](../decisions/0108-session-instructions.md)。
 
 > **v4.83.0 每会话基础工具开关增量（历史）**：`sessions` 经既有 `ensureColumn` 追加 `disabled_tools TEXT NOT NULL DEFAULT '[]'`，无新表、索引、服务或依赖。列保存六个可控基础工具名的 JSON 数组，严格校验、去重并按固定规范顺序；空数组表示全部恢复可用。公开 Session 投影 `disabled_tools`；只有值实际改变才更新既有 `session.updated`，同值幂等且不改写 `updated_at`，新建会话忽略此输入。该元数据仅影响此会话未来普通回合的工具定义，不改 Agent 快照、历史、文件、模型、预算、步骤上限、用量或账本。见 [工具控制架构](./session-tool-controls.md) 与 [ADR-0107](../decisions/0107-session-tool-controls.md)。
 

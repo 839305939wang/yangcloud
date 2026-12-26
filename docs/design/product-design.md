@@ -1,6 +1,8 @@
 # 产品设计：让 Agent 真正交付工作
 
-> 产品设计基础 **v2.2.0**，当前产品 **v4.84.0** · 2026-12-26 · 返回 [文档中心](../README.md) · 相关：[控制台设计](./console-design.md)、[验收报告](../verification/acceptance-report.md)、[边界与路线](../history/roadmap-and-limits.md)。
+> 产品设计基础 **v2.2.0**，当前产品 **v4.85.0** · 2026-12-26 · 返回 [文档中心](../README.md) · 相关：[控制台设计](./console-design.md)、[验收报告](../verification/acceptance-report.md)、[边界与路线](../history/roadmap-and-limits.md)。
+**v4.85.0 每个会话都可以协商自己的推理强度，不盲传模型不支持的档位（当前增量）**：同一个冻结 Agent 可服务多个会话，用户有时只为当前任务调节思考强度，而不想改 Agent 的默认 effort。空闲会话右栏「用量」卡增加当前生效档位和来源，原生单选对话框可沿用 Agent 设置，或从当前有效模型目录支持的档位中选一个本会话覆盖，随时清除。保存无模型调用、无费用；只影响之后模型请求的协商参数，切模型时清除不兼容覆盖，不支持的档位永远不发送；不保证更高档更准确或更慢。真实两视口各27/27、自动619项／259模块／Vite2008；axe violations=[] 但 color-contrast incomplete 绝不当通过或 WCAG。
+
 **v4.84.0 每个会话都可以留存自己的补充要求，重申工作约定而不改智能体（当前增量）**：会话常沿用同一 Agent 快照，但一个长任务的语气、格式或背景约定不应写进所有会话。用户可在空闲会话右栏为当前会话保存最多 4000 个 Unicode 码点的纯文字要求，只作为之后回合的系统提示中的用户偏好与背景；也可修改或清空。execute、consult、direct、recap 都收到这份文字，但它不是权限或平台规则，不能启用工具或改变模型、预算、步骤、Agent、历史、文件或其它会话，模型可能忽略或误解；保存本身无模型调用或费用。真实两视口各30/30、自动607项／255模块／Vite2005；axe violations=[] 但 color-contrast incomplete 绝不当通过或 WCAG。
 
 **v4.83.0 每个会话都能暂停不需要的基础工具，保留同一份智能体快照（历史增量）**：同一 Agent 常被多个会话共用，某个任务不需要 Bash 或某些文件工具时，不必再改 Agent 或另造一个。空闲会话可在右栏暂停 Agent 快照已启用的 Bash、Read、Write、Edit、Glob、Grep，仅影响这一个会话未来普通回合；随时恢复全部可用。它与既有联网开关分开，不改变 TodoWrite／Skill／MemoryWrite；direct／recap 仍不提供工具。目的是缩小行为面、减少不必要操作供模型选择，不是权限系统或安全隔离：Bash 仍可用可间接读写，模型仍可能不守约束，限制也可能让任务失败。无自动选工具或额外模型费用。真实两视口各35/35、自动598项／251模块／Vite2002；axe violations=[] 但 color-contrast incomplete 绝不当通过或 WCAG。

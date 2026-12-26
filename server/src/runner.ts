@@ -13,6 +13,7 @@ import { planTurnRecovery } from './turn-checkpoint.ts';
 import { effectiveResponseMode } from './agent-response-mode.ts';
 import { responseModeForTurn } from './answer-only.ts';
 import { sessionModelKey } from './session-model.ts';
+import { sessionReasoningEffort } from './reasoning-effort.ts';
 import { sessionMaxSteps } from './session-step-limit.ts';
 import { waitForTasksWithGrace } from './shutdown-grace.ts';
 import { ConcurrencyGate, parseConcurrencyLimit } from './concurrency-gate.ts';
@@ -352,6 +353,7 @@ async function runTurn(turn: any): Promise<void> {
   const agent = parseJson(session.agent_snapshot, null) || get<any>('SELECT * FROM agents WHERE id = ? AND workspace_id = ?', session.agent_id, session.workspace_id) || {};
   const modelKey = sessionModelKey(session.model || agent.model || '', session.model_override);
   const info = getModelInfo(modelKey);
+  const reasoningEffort = sessionReasoningEffort(session, info, agent);
   const boundSkills = boundSkillsFromSnapshot(session.workspace_id, agent);
   // The operator may override only between turns. Every execution (including recovery) resolves the same snapshot + session pair.
   const answerOnlyTurn = Number(turn.answer_only || 0) === 1;
@@ -385,7 +387,7 @@ async function runTurn(turn: any): Promise<void> {
       // The host issues only a turn-scoped, model-bound capability. The Runtime and all tools never see provider keys.
       // v4.82: effective per-turn step allowance = this session's override or the server default.
       const maxSteps = sessionMaxSteps(session);
-      const gateway = issueModelCapability({ workspaceId: session.workspace_id, sessionId: session.id, turnId: turn.id, modelKey: info.model_key, memoryStoreIds: memoryTools ? memory.storeIds : [], maxSteps });
+      const gateway = issueModelCapability({ workspaceId: session.workspace_id, sessionId: session.id, turnId: turn.id, modelKey: info.model_key, memoryStoreIds: memoryTools ? memory.storeIds : [], maxSteps, reasoningEffort: reasoningEffort.value || undefined });
       capabilityToken = gateway.token;
       let msgId = ''; let thinkId = ''; let messageStarted = false; let reasoningStarted = false;
       let requestStartId = ''; let requestStartedAt = 0;

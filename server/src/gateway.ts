@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { providerCredential } from './util.ts';
 import { getModelInfo, type ModelInfo } from './model-catalog.ts';
+import { supportedReasoningEfforts } from './reasoning-effort.ts';
 
 export type ChatContentPart = { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } };
 export type ChatMessage = {
@@ -14,7 +15,7 @@ export type ToolDefinition = { name: string; description: string; parameters: Re
 export type ModelUsage = { input_tokens: number; output_tokens: number; cached_input_tokens: number; reasoning_tokens: number; list_cost_usd: number };
 export type ToolCall = { id: string; name: string; arguments: string };
 export type StreamResult = { content: string; reasoning: string; toolCalls: ToolCall[]; usage: ModelUsage; finish_reason: string; request_id: string; model: string };
-export type StreamOptions = { modelKey: string; messages: ChatMessage[]; tools?: ToolDefinition[]; signal?: AbortSignal; maxTokens?: number; onDelta?: (kind: 'content' | 'reasoning', text: string) => void; allowWithoutTools?: boolean };
+export type StreamOptions = { modelKey: string; messages: ChatMessage[]; tools?: ToolDefinition[]; signal?: AbortSignal; maxTokens?: number; onDelta?: (kind: 'content' | 'reasoning', text: string) => void; allowWithoutTools?: boolean; reasoningEffort?: string };
 
 export class GatewayError extends Error {
   status?: number; code: string; retryable: boolean; detail?: string;
@@ -60,6 +61,9 @@ export async function streamChat(opts: StreamOptions): Promise<StreamResult> {
   const requested = opts.maxTokens && Number.isFinite(opts.maxTokens) && opts.maxTokens > 0 ? Math.floor(opts.maxTokens) : envCap;
   const maxTokens = Math.max(1, Math.min(requested, envCap, modelCap));
   const body: Record<string, any> = { model: info.id, messages: opts.messages, stream: true, stream_options: { include_usage: true }, max_tokens: maxTokens };
+  // v4.85: only a catalog-supported value is forwarded. Older/unknown Agent values stay inert.
+  const requestedEffort = typeof opts.reasoningEffort === 'string' ? opts.reasoningEffort.trim() : '';
+  if (requestedEffort && supportedReasoningEfforts(info).includes(requestedEffort)) body.reasoning_effort = requestedEffort;
   if (opts.tools?.length) {
     body.tools = opts.tools.map(t => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.parameters } }));
   }

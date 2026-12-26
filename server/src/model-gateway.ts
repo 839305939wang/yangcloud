@@ -5,6 +5,7 @@ import { getModelInfo, estimateCredits } from './model-catalog.ts';
 import { decodeStrictBase64, inspectImage, supportsImage, IMAGE_MIME_TYPES, MAX_IMAGES_PER_MESSAGE, MAX_IMAGE_BYTES, MAX_TOTAL_IMAGE_BYTES } from './attachments.ts';
 import { beginArchitectureCall } from './telemetry/architecture.ts';
 import { applyAgentMemoryAction } from './agent-memory.ts';
+import { supportedReasoningEfforts } from './reasoning-effort.ts';
 
 /**
  * Host-only Model Gateway for the sandbox Runtime.
@@ -14,7 +15,7 @@ import { applyAgentMemoryAction } from './agent-memory.ts';
  * call-limited, expires, and is revoked when the turn finalizes. Requests arrive as
  * NDJSON from the runtime; provider streaming is re-encoded as NDJSON to the sandbox.
  */
-export type ModelCapability = { token: string; workspaceId: string; sessionId: string; turnId: string; modelKey: string; expiresAt: number; calls: number; maxCalls: number; memoryStoreIds: string[]; memoryWrites: number; maxMemoryWrites: number };
+export type ModelCapability = { token: string; workspaceId: string; sessionId: string; turnId: string; modelKey: string; expiresAt: number; calls: number; maxCalls: number; memoryStoreIds: string[]; memoryWrites: number; maxMemoryWrites: number; reasoningEffort?: string };
 const capabilities = new Map<string, ModelCapability>();
 let server: http.Server | null = null;
 let boundPort = 0;
@@ -74,7 +75,7 @@ export function modelGatewayStatus(): { running: boolean; host: string; port: nu
   return { running: !!server, host: boundHost, port: boundPort, announce_url: server ? modelGatewayAnnounceUrl() : '' };
 }
 
-export function issueModelCapability(input: { workspaceId: string; sessionId: string; turnId: string; modelKey: string; memoryStoreIds?: string[]; maxSteps?: number }): { token: string; url: string; memoryUrl: string } {
+export function issueModelCapability(input: { workspaceId: string; sessionId: string; turnId: string; modelKey: string; memoryStoreIds?: string[]; maxSteps?: number; reasoningEffort?: string }): { token: string; url: string; memoryUrl: string } {
   if (!server) throw new Error('Model Gateway 尚未启动。');
   // A session may raise/lower its logical-step budget; the transport call ceiling must scale with the SAME value.
   const requestedSteps = Number.isFinite(input.maxSteps) ? Math.floor(Number(input.maxSteps)) : Math.max(1, Number(process.env.YANGCLOUD_MAX_STEPS || 12));
@@ -83,9 +84,12 @@ export function issueModelCapability(input: { workspaceId: string; sessionId: st
   const memoryStoreIds = [...new Set((Array.isArray(input.memoryStoreIds) ? input.memoryStoreIds : []).filter((id): id is string => typeof id === 'string' && id.length > 0 && id.length <= 200))].slice(0, 32);
   const memoryWritesLimit = Math.trunc(Number(process.env.YANGCLOUD_MEMORY_WRITES_PER_TURN || 8));
   const maxMemoryWrites = Number.isFinite(memoryWritesLimit) ? Math.max(1, Math.min(32, memoryWritesLimit)) : 8;
+  const requestedEffort = typeof input.reasoningEffort === 'string' ? input.reasoningEffort.trim() : '';
+  const capInfo = getModelInfo(input.modelKey);
+  const reasoningEffort = requestedEffort && supportedReasoningEfforts(capInfo).includes(requestedEffort) ? requestedEffort : undefined;
   capabilities.set(token, { token, workspaceId: input.workspaceId, sessionId: input.sessionId, turnId: input.turnId, modelKey: input.modelKey,
     expiresAt: Date.now() + Math.max(60_000, Number(process.env.YANGCLOUD_MODEL_CAPABILITY_TTL_MS || 3600_000)), calls: 0, maxCalls: Math.max(3, maxSteps * 3 + 2),
-    memoryStoreIds, memoryWrites: 0, maxMemoryWrites });
+    memoryStoreIds, memoryWrites: 0, maxMemoryWrites, reasoningEffort });
   const url = modelGatewayAnnounceUrl();
   return { token, url, memoryUrl: memoryUrlFor(url) };
 }
@@ -200,7 +204,7 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse): Prom
   const inbound = beginArchitectureCall({ workspaceId: cap.workspaceId, sessionId: cap.sessionId, turnId: cap.turnId, category: 'model', source: 'runtime', target: 'gateway', operation: '模型网关请求', meta: { leg: 'runtime_request', model: modelName, model_key: cap.modelKey } });
   const upstream = beginArchitectureCall({ workspaceId: cap.workspaceId, sessionId: cap.sessionId, turnId: cap.turnId, category: 'model', source: 'gateway', target: 'provider', operation: '调用模型服务商', meta: { leg: 'provider', provider: providerName, model: modelName, model_key: cap.modelKey } });
   try {
-    const streamed = await streamChat({ modelKey: cap.modelKey, messages, tools, signal: ac.signal,
+    const streamed = await streamChat({ modelKey: cap.modelKey, messages, tools, signal: ac.signal, reasoningEffort: cap.reasoningEffort,
       onDelta: (kind, text) => write({ type: 'delta', kind, text }) });
     // Mirror the host usage ledger exactly so the sandbox budget and DB agree.
     const listCost = Number(streamed.usage.list_cost_usd);

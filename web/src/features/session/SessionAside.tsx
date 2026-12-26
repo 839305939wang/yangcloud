@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Box, Brain, Clock, Coins, Cpu, FileText, Folder, Gauge, MessageSquareText, PencilLine, RefreshCw, Wrench } from 'lucide-react';
+import { ArrowUpRight, Box, Brain, Clock, Coins, Cpu, Database, FileText, Folder, Gauge, MessageSquareText, PencilLine, RefreshCw, Wrench } from 'lucide-react';
 import type { ContextCheckpointView, Session } from '../../types';
 import { useApp } from '../../store';
 import { credits, duration, formatDateTime, tokens } from '../../util';
@@ -13,9 +13,9 @@ import type { RecordedSessionFiles } from './turnFiles';
 import { effortSourceText, effortValueText } from './reasoningEffortChoice';
 import ContextUsageMeter from './ContextUsageMeter';
 
-type Props = { session: Session; onReclaim: () => void; reclaiming: boolean; terminalOpen?: boolean; plan: TodoPlan | null; budgetBlockedReason: string; onOpenBudget: () => void; stepBlockedReason: string; onOpenStepLimit: () => void; stepLimitNotice: string; effortBlockedReason: string; onOpenEffort: () => void; effortNotice: string; recordedFiles: RecordedSessionFiles; checkpoint: ContextCheckpointView | null; checkpointLoading: boolean; checkpointError: string; checkpointNotice: string; checkpointBlockedReason: string; onOpenCheckpoint: () => void; toolsBlockedReason: string; onOpenTools: () => void; toolsNotice: string; instructions: string; instructionBlockedReason: string; instructionNotice: string; onOpenInstructions: () => void };
+type Props = { session: Session; onReclaim: () => void; reclaiming: boolean; terminalOpen?: boolean; plan: TodoPlan | null; budgetBlockedReason: string; onOpenBudget: () => void; stepBlockedReason: string; onOpenStepLimit: () => void; stepLimitNotice: string; effortBlockedReason: string; onOpenEffort: () => void; effortNotice: string; recordedFiles: RecordedSessionFiles; checkpoint: ContextCheckpointView | null; checkpointLoading: boolean; checkpointError: string; checkpointNotice: string; checkpointBlockedReason: string; onOpenCheckpoint: () => void; toolsBlockedReason: string; onOpenTools: () => void; toolsNotice: string; instructions: string; instructionBlockedReason: string; instructionNotice: string; onOpenInstructions: () => void; memoryBlockedReason: string; onOpenMemory: () => void; memoryNotice: string };
 
-export default function SessionAside({ session, onReclaim, reclaiming, terminalOpen = false, plan, budgetBlockedReason, onOpenBudget, stepBlockedReason, onOpenStepLimit, stepLimitNotice, effortBlockedReason, onOpenEffort, effortNotice, recordedFiles, checkpoint, checkpointLoading, checkpointError, checkpointNotice, checkpointBlockedReason, onOpenCheckpoint, toolsBlockedReason, onOpenTools, toolsNotice, instructions, instructionBlockedReason, instructionNotice, onOpenInstructions }: Props) {
+export default function SessionAside({ session, onReclaim, reclaiming, terminalOpen = false, plan, budgetBlockedReason, onOpenBudget, stepBlockedReason, onOpenStepLimit, stepLimitNotice, effortBlockedReason, onOpenEffort, effortNotice, recordedFiles, checkpoint, checkpointLoading, checkpointError, checkpointNotice, checkpointBlockedReason, onOpenCheckpoint, toolsBlockedReason, onOpenTools, toolsNotice, instructions, instructionBlockedReason, instructionNotice, onOpenInstructions, memoryBlockedReason, onOpenMemory, memoryNotice }: Props) {
   const { boot } = useApp();
   const status = session.status;
   const archived = !!session.archived_at;
@@ -73,6 +73,20 @@ export default function SessionAside({ session, onReclaim, reclaiming, terminalO
               <div><span>输出 tokens</span><b>{tokens(Number(session.output_tokens || 0))}</b></div>
             </div>
             <Link to="/usage" className="aside-link">查看用量明细 <ArrowUpRight size={13} /></Link>
+          </section>
+
+          <section className="aside-card session-memory-card" aria-label="本会话记忆库">
+            <div className="aside-card-title"><Database size={15} /> 本会话记忆库</div>
+            {session.memory_store_id ? (() => { const memoryStore = boot?.memory_stores.find(store => store.id === session.memory_store_id); return <>
+              <div className="session-memory-current"><b>{memoryStore?.name || '未知记忆库'}</b><small>{memoryStore ? (memoryStore.entries_count || 0) + ' 条记忆' : '当前工作区没有找到这个记忆库'}</small></div>
+              <p className="aside-note">后续普通回合会读取这个记忆库，MemoryWrite 也只能修改它。绑定只影响这个会话，不修改 Agent 或其他会话。</p>
+            </>; })() : <>
+              <div className="session-memory-current"><b>不使用记忆库</b><small>不注入长期记忆，不提供 MemoryWrite。</small></div>
+              <p className="aside-note">可以为这个会话选择已保存的记忆库，之后的模型回合会读取它。</p>
+            </>}
+            <Button type="button" variant="outline" size="sm" className="session-memory-open-button" disabled={!!memoryBlockedReason} aria-describedby={memoryBlockedReason ? 'session-memory-hint' : undefined} onClick={onOpenMemory}><Database size={13} aria-hidden="true" />{session.memory_store_id ? '更换记忆库' : '选择记忆库'}</Button>
+            {memoryBlockedReason ? <p id="session-memory-hint" className="session-memory-hint">{memoryBlockedReason}</p> : null}
+            {memoryNotice ? <p className="session-memory-notice" role="status">{memoryNotice}</p> : null}
           </section>
 
           <section className='aside-card session-instruction-card' aria-label='本会话补充要求'>

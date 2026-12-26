@@ -19,6 +19,7 @@ import { normalizeSessionMaxSteps } from '../../session-step-limit.ts';
 import { normalizeSessionDisabledTools, sessionDisabledTools } from '../../session-tool-controls.ts';
 import { normalizeSessionInstructions } from '../../session-instructions.ts';
 import { normalizeReasoningEffort, sessionReasoningEffort, storedReasoningEffortOverride, supportedReasoningEfforts } from '../../reasoning-effort.ts';
+import { normalizeSessionMemoryStore, resourcesWithoutMemoryStores, sessionMemoryStoreId } from '../../session-memory-store.ts';
 import { normalizeAnswerOnly } from '../../answer-only.ts';
 import { normalizeFollowupText, queuedFollowupRow, publicQueuedFollowup } from '../../session-followups.ts';
 
@@ -165,6 +166,7 @@ router.post('/sessions/:id', (req, res) => {
   const toolsOnly = Object.keys(b).length > 0 && Object.keys(b).every(k => k === 'disabled_tools');
   const instructionsOnly = Object.keys(b).length > 0 && Object.keys(b).every(k => k === 'user_instructions');
   const effortOnly = Object.keys(b).length > 0 && Object.keys(b).every(k => k === 'reasoning_effort');
+  const memoryOnly = Object.keys(b).length > 0 && Object.keys(b).every(k => k === 'memory_store_id');
   // Pinning is conversation metadata: archived, busy and terminal-open sessions may be organized without resuming them.
   const s = pinOnly ? findSession(req.params.id) : sessionForWrite(req.params.id); const patch: any = { updated_at: now() };
   if (hasActiveTerminal(s.id) && b.budget !== undefined) throw err(409, '控制台终端正在使用这个沙箱；终端期间仅允许修改会话标题等元数据，不能修改预算。请先关闭终端。', 'conflict_error', 'terminal_active');
@@ -202,6 +204,19 @@ router.post('/sessions/:id', (req, res) => {
     if (patch.model_override !== undefined) {
       const nextStored = patch.effort_override !== undefined ? patch.effort_override : storedReasoningEffortOverride(s);
       if (nextStored && !supportedReasoningEfforts(targetInfo).includes(nextStored)) patch.effort_override = null;
+    }
+  }
+  if (b.memory_store_id !== undefined) {
+    const memory = normalizeSessionMemoryStore(b.memory_store_id);
+    if (!memory.ok) throw err(400, memory.message, 'invalid_request_error', memory.code);
+    if (memory.memoryStoreId !== null && !get<any>('SELECT id FROM memory_stores WHERE id = ? AND workspace_id = ?', memory.memoryStoreId, currentWorkspaceId())) throw err(404, '记忆库不存在或不属于当前工作区。', 'not_found_error', 'memory_store_not_found');
+    if (s.status !== 'idle' || activeTurn(s.id)) throw err(409, '本轮尚未结束，暂时不能调整本会话记忆库。请等待智能体完成后再试。', 'conflict_error', 'session_busy');
+    // The binding is singular. Loading via legacy memory_store resources still allowed multiple
+    // stores, so selecting a store (or clearing) always drops those old resource bindings.
+    const cleaned = resourcesWithoutMemoryStores(s.resources);
+    if (memory.memoryStoreId !== sessionMemoryStoreId(s) || cleaned !== null) {
+      patch.memory_store_id = memory.memoryStoreId;
+      if (cleaned !== null) patch.resources = cleaned;
     }
   }
   if (b.title !== undefined) { patch.title = String(b.title).slice(0, 200); }
@@ -248,6 +263,7 @@ router.post('/sessions/:id', (req, res) => {
   if (toolsOnly && patch.disabled_tools === undefined) delete patch.updated_at;
   if (instructionsOnly && patch.user_instructions === undefined) delete patch.updated_at;
   if (effortOnly && patch.effort_override === undefined) delete patch.updated_at;
+  if (memoryOnly && patch.memory_store_id === undefined) delete patch.updated_at;
   const keys = Object.keys(patch);
   if (keys.length) run('UPDATE sessions SET ' + keys.map(k => k + ' = ?').join(', ') + ' WHERE id = ?', ...keys.map(k => patch[k]), s.id);
   const next = get<any>('SELECT * FROM sessions WHERE id = ?', s.id);
@@ -261,6 +277,7 @@ router.post('/sessions/:id', (req, res) => {
   if (b.disabled_tools !== undefined) update.disabled_tools = pub.disabled_tools;
   if (b.user_instructions !== undefined) update.user_instructions = pub.user_instructions;
   if (b.max_steps !== undefined) { update.max_steps = pub.max_steps; update.max_steps_source = pub.max_steps_source; update.default_max_steps = pub.default_max_steps; }
+  if (b.memory_store_id !== undefined) update.memory_store_id = pub.memory_store_id;
   if (keys.length) {
     appendEvent(s.id, 'session.updated', update);
     emitWebhookEvent(currentWorkspaceId(), 'session.updated', s.id);

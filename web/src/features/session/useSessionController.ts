@@ -20,6 +20,7 @@ import { useSessionStepLimit } from './useSessionStepLimit';
 import { useSessionEffort } from './useSessionEffort';
 import { useSessionInstructions } from './useSessionInstructions';
 import { useSessionDisabledTools } from './useSessionDisabledTools';
+import { useSessionMemoryStore } from './useSessionMemoryStore';
 import { useCompletionReminder } from './useCompletionReminder';
 import { questionReuseConflict, type QuestionReuseConflict } from './questionReuse';
 import { newSessionReuseNavigation } from './newSessionReuse';
@@ -264,6 +265,7 @@ export function useSessionController(id: string, starterPrompt: string) {
           next.reasoning_effort_source = data.reasoning_effort_source === 'session' || data.reasoning_effort_source === 'agent' ? data.reasoning_effort_source : 'default';
         }
         if (Array.isArray(data.reasoning_efforts)) next.reasoning_efforts = data.reasoning_efforts;
+        if (typeof data.memory_store_id === 'string' || data.memory_store_id === null) next.memory_store_id = data.memory_store_id;
         return next;
       });
       if (type.startsWith('session.') || type === 'agent.tool_use') void refreshQuiet();
@@ -400,6 +402,7 @@ export function useSessionController(id: string, starterPrompt: string) {
   const reasoningEffort = useSessionEffort(id, session, setSession, busy, cannotSend, sending);
   const instruction = useSessionInstructions(id, session, setSession, busy, cannotSend, sending);
   const toolControls = useSessionDisabledTools(id, session, setSession, busy, cannotSend, sending);
+  const memoryStore = useSessionMemoryStore(id, session, setSession, busy, cannotSend, sending);
   const completionReminder = useCompletionReminder({ sessionId: id, title: session ? (session.title || '会话') : '', status: session?.status || '', busy, stopReason: session?.stop_reason });
 
   const loadOlder = async (quiet = false): Promise<boolean> => {
@@ -798,6 +801,7 @@ export function useSessionController(id: string, starterPrompt: string) {
     effortDialogOpen: reasoningEffort.effortDialogOpen, effortSaving: reasoningEffort.effortSaving, effortError: reasoningEffort.effortError, effortNotice: reasoningEffort.effortNotice, openEffortDialog: reasoningEffort.openEffortDialog, closeEffortDialog: reasoningEffort.closeEffortDialog, clearEffortError: reasoningEffort.clearEffortError, saveReasoningEffort: reasoningEffort.saveReasoningEffort,
     instructionDialogOpen: instruction.instructionDialogOpen, instructionSaving: instruction.instructionSaving, instructionError: instruction.instructionError, instructionNotice: instruction.instructionNotice, openInstructionDialog: instruction.openInstructionDialog, closeInstructionDialog: instruction.closeInstructionDialog, clearInstructionError: instruction.clearInstructionError, saveUserInstructions: instruction.saveUserInstructions,
     toolsDialogOpen: toolControls.toolsDialogOpen, toolsSaving: toolControls.toolsSaving, toolsError: toolControls.toolsError, toolsNotice: toolControls.toolsNotice, openToolsDialog: toolControls.openToolsDialog, closeToolsDialog: toolControls.closeToolsDialog, clearToolsError: toolControls.clearToolsError, saveDisabledTools: toolControls.saveDisabledTools,
+    memoryDialogOpen: memoryStore.memoryDialogOpen, memorySaving: memoryStore.memorySaving, memoryError: memoryStore.memoryError, memoryNotice: memoryStore.memoryNotice, openMemoryDialog: memoryStore.openMemoryDialog, closeMemoryDialog: memoryStore.closeMemoryDialog, clearMemoryError: memoryStore.clearMemoryError, saveMemoryStore: memoryStore.saveMemoryStore,
     modelSaving, modelPickerOpen, setModelPickerOpen, saveSessionModel,
     input, setInput, draftStatus: draft.status, draftRestored: draft.restored, pendingImages, uploadingImages, uploadImages, removeImage, retryImage, sending, stopping, actionError,
     composerRef, reuseConflict, reuseNotice, reuseQuestion, closeReuseQuestion, confirmReuseQuestion,

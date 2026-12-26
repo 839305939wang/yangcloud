@@ -1,6 +1,6 @@
 # 开发时间线与版本演进
 
-> 2026-12-26 · v4.86.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-26 · v4.87.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
@@ -458,7 +458,16 @@
 
 尚未修复的边界不藏在本历史里：列在[路线与边界](./roadmap-and-limits.md)并保持验收“未验证/未做”的描述。本时间线只记录版本事实和关键纠正；细的逐轮长记录在 [v1.0 开发日志](../archive/v1.0/06-DEVELOPMENT-LOG.md)、[v2.1 生产记录](../archive/v2.1-production.md) 与各 ADR。
 
-## v4.86.0 上次请求的上下文占用：先看见长对话压力，再决定是否整理（当前）
+## v4.87.0 每会话记忆库：换库或解除，不丢掉当前对话（当前）
+
+- **需求与边界**：新会话创建时选好的记忆库，后来不能改或解除；要保留同一段上下文换项目事实，只能另开会话，旧绑定还会阻止删库。本轮在空闲会话右栏提供「本会话记忆库」来绑定工作区内的另一个库或选「不使用记忆库」，保留规范历史与当前对话。只影响之后普通回合的注入与受限 MemoryWrite，不改 Agent 快照、模型、预算、步骤、历史或其它会话，也不复制、合并、删除原记忆；保存无模型调用或费用。
+
+- **实现与修正**：新增 server/src/session-memory-store.ts 负责严格输入、规范绑定解析与旧 resources 清理；既有 POST /api/v1/cloud/sessions/:id 先校验类型和工作区归属，再检查忙碌，真实变化才写 sessions.memory_store_id、移除旧 type=memory_store 资源引用、推进 updated_at 并追加既有 session.updated。无新路由／表／列／ENV／依赖。公开 Session 使用规范 binding；Runner 的 MemoryWrite 与记忆上下文读取它，既有记忆库删除保护继续检查它。共享 Modal／可搜索 Select 支持未保存确认、忙碌原因、错误与回执、焦点归还和手机44px。真实浏览器发现 MemoryWrite 增加条目后右栏仍显示旧条目数，修为非 idle→idle 时 refreshBoot。
+
+- **验证与边界**：tests/session-memory-store.test.ts 9 项通过；全量 verify 630项／265 TS/TSX模块／265节点／0层违规／Session组合95／Vite2012。加固生产真实 Chrome159 自有隔离 Flash consult Agent 两视口各36/36（共72/72）；每端四回合实际验证绑定甲读甲、切乙读乙、MemoryWrite 写乙后条目变2、解除后无 MemoryWrite 且两库不变，各 .18 credits，归档24 PNG＋2脱敏JSON；各12态 violations=[] 但 contrast incomplete 绝不当通过或 WCAG。仍未交付：自动整理／召回、跨库合并或版本、私有记忆、语义去重、事实核验、多节点锁。见 [ADR-0111](../decisions/0111-session-memory-store.md)、[架构](../architecture/session-memory-store.md) 与 [API](../reference/api-session-memory-store.md)。
+
+
+## v4.86.0 上次请求的上下文占用：先看见长对话压力，再决定是否整理（历史）
 
 - **需求判断与真实边界**：手动上下文检查点已经能收紧较早消息，但右栏没有已记录上下文压力的读数，用户很难判断什么时候值得整理。v4.86.0 只在既有检查点卡显示一个可核对的读数：当前有效模型最近一条已记录普通 agent 请求的输入、输出、合计与目录窗口；不把记录冒充下一轮 tokenizer 预测，也不自动生成摘要。
 - **实现**：新增 `server/src/context-usage.ts`，按当前模型键查本会话 `usage_ledger` 中 `category='agent'` 且输入+输出>0 的最新行（同时间戳以 rowid 取后者），排除摘要／提示辅助、其它模型与零 token 行。既有上下文检查点视图增加 `context_usage`；无新路由、表、列、ENV、依赖、写或模型调用，摘要是同一 view 的额外只读字段，不改变摘要边界或预算规则。`ContextUsageMeter` 原生 progressbar 视觉与 valuenow 钳制 100，文字与 aria-valuetext 可诚实超过 100%；极小正占比写 `<0.01%`，达到75%只是关注提示，不自动摘要、不阻止发送。

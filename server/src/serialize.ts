@@ -13,6 +13,7 @@ import { queuedFollowupFor } from './session-followups.ts';
 import { sessionDisabledTools } from './session-tool-controls.ts';
 import { sessionInstructions } from './session-instructions.ts';
 import { sessionReasoningEffort, supportedReasoningEfforts } from './reasoning-effort.ts';
+import { sessionMemoryStoreId } from './session-memory-store.ts';
 
 export function sandboxLifecyclePublic(s: any): any {
   const ttl = sandboxIdleTtlMs();
@@ -88,7 +89,7 @@ export function sessionPublic(s: any): any {
     usage: { model_credits: Number(s.model_credits || 0), sandbox_runtime_credits: Number(s.sandbox_runtime_credits || 0), tool_credits: J(s.tool_credits, {}), total_credits: Number(s.total_credits || 0) },
     sandbox: sandboxLifecyclePublic(s),
     // Console presentation extras; not required for API clients.
-    stop_reason: parseJson(s.stop_reason, null), memory_store_id: s.memory_store_id || null,
+    stop_reason: parseJson(s.stop_reason, null), memory_store_id: sessionMemoryStoreId(s),
     budget: parseJson(s.budget, null), last_message_at: s.last_message_at || null, input_tokens: s.input_tokens || 0, output_tokens: s.output_tokens || 0,
     _ui: { model_key: modelKey, model_name: info?.name || modelKey, provider_name: info?.provider_name || '', color: snapshot.color || 'emerald', icon: snapshot.icon || 'bot', agent_name: snapshot.name || '', active_seconds_raw: s.active_seconds || 0 },
   };

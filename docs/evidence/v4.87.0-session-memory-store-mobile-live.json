@@ -1,0 +1,1019 @@
+{
+  "schema": "yangcloud-live-acceptance/v487",
+  "version": "v4.87.0",
+  "feature": "per-session-memory-store",
+  "mode": "mobile",
+  "viewport": [
+    390,
+    844
+  ],
+  "status": "passed",
+  "checks": [
+    {
+      "name": "hardened production health serves v4.87.0",
+      "ok": true,
+      "detail": {
+        "name": "yangcloud",
+        "version": "4.87.0",
+        "status": "ok",
+        "remote_access": {
+          "registration": "closed",
+          "registration_enabled": false,
+          "secure_cookies": true,
+          "hsts": true,
+          "valid": true
+        }
+      }
+    },
+    {
+      "name": "isolated Flash consult Agent, two stores and two sessions created: main + guard bound to A, response mode consult, MemoryWrite configured",
+      "ok": true,
+      "detail": {
+        "responseMode": "consult",
+        "agentTools": [
+          "MemoryWrite"
+        ]
+      }
+    },
+    {
+      "name": "both seeded stores contain exactly one entry each and are separate",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "initial idle session card shows 本会话记忆库 bound to A with 1 条记忆 and enabled 更换记忆库 button",
+      "ok": true,
+      "detail": {
+        "current": "v487 甲记忆库 my46y8wx 1 条记忆",
+        "buttonText": "更换记忆库",
+        "buttonH": 44
+      }
+    },
+    {
+      "name": "initial bound card explains only future ordinary turns read and write this store",
+      "ok": true,
+      "detail": "本会话记忆库 v487 甲记忆库 my46y8wx 1 条记忆 后续普通回合会读取这个记忆库，MemoryWrite 也只能修改它。绑定只影响这个会话，不修改 Agent 或其他会话。 更换记忆库"
+    },
+    {
+      "name": "browser input accepts exact prompt (101 chars)",
+      "ok": true,
+      "detail": {
+        "length": 101
+      }
+    },
+    {
+      "name": "real Flash consult turn bound to A answers with token A and not B, with no tool call",
+      "ok": true,
+      "detail": {
+        "stop": "end_turn",
+        "tools": [],
+        "answer": "V487-HERON-my46y8wx",
+        "creditsDelta": 0.03
+      }
+    },
+    {
+      "name": "dialog opens for current A: title, subtitle, current binding, only the A trigger, save disabled and cancel enabled",
+      "ok": true,
+      "detail": {
+        "title": "调整本会话记忆库",
+        "current": "当前绑定 v487 甲记忆库 my46y8wx 1 条记忆",
+        "trigger": "v487 甲记忆库 my46y8wx · 1 条记忆",
+        "rect": {
+          "x": 12,
+          "y": 83,
+          "w": 366,
+          "h": 678
+        },
+        "fits": true
+      }
+    },
+    {
+      "name": "dialog discloses future scope, no copy/merge/delete, MemoryWrite only current store, not permission and no model call on save",
+      "ok": true,
+      "detail": "只改变这个会话之后读取与写入的记忆库。选择新记忆库后，后续普通回合会把它的条目注入模型上下文；MemoryWrite 也只能修改这个会话当前绑定的记忆库。 切换不会复制、合并或删除记忆；原记忆库与其他会话仍保持原样。选择「不使用记忆库」会停止新的注入与写入，但已有记忆、对话、文件和工具记录都不会被删除。 记忆是模型参考的背景资料，不一定被遵守，也可能过时；它不会增加权限、更改模型、预算、工具或步骤上限。保存本身不发起模型调用，也不会立即产生回复。"
+    },
+    {
+      "name": "custom Select opens with a real listbox, search filter can locate B, and trigger exposes aria-expanded=true",
+      "ok": true,
+      "detail": {
+        "count": 1,
+        "labels": [
+          "v487 乙记忆库 my46y8wx · 1 条记忆"
+        ],
+        "expanded": "true",
+        "search": true
+      }
+    },
+    {
+      "name": "choosing B updates the Select trigger and enables save while current binding remains A until save",
+      "ok": true,
+      "detail": {
+        "trigger": "v487 乙记忆库 my46y8wx · 1 条记忆",
+        "current": "当前绑定 v487 甲记忆库 my46y8wx 1 条记忆",
+        "buttons": [
+          {
+            "text": "取消",
+            "disabled": false,
+            "h": 44,
+            "type": "button"
+          },
+          {
+            "text": "保存记忆库",
+            "disabled": false,
+            "h": 44,
+            "type": "submit"
+          }
+        ]
+      }
+    },
+    {
+      "name": "cancelling a dirty memory dialog opens the confirm guard with unsaved warning and cancel/discard labels",
+      "ok": true,
+      "detail": {
+        "title": "放弃未保存的修改？",
+        "text": "本会话记忆库设置尚未保存。关闭后，这次选择不会生效。",
+        "buttons": [
+          {
+            "text": "",
+            "disabled": false
+          },
+          {
+            "text": "取消",
+            "disabled": false
+          },
+          {
+            "text": "放弃修改并关闭",
+            "disabled": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "choosing 取消 in dirty guard keeps the same B draft open and save still enabled",
+      "ok": true,
+      "detail": {
+        "trigger": "v487 乙记忆库 my46y8wx · 1 条记忆"
+      }
+    },
+    {
+      "name": "confirming discard closes the dialog without persisting B: server/UI still bound to A",
+      "ok": true,
+      "detail": {
+        "stored": "memstore_38521ae10166157c646b2e0f",
+        "current": "v487 甲记忆库 my46y8wx 1 条记忆"
+      }
+    },
+    {
+      "name": "saved B is persisted, card shows B name and 1 条记忆 with the next-turn notice, and focus returns to the trigger",
+      "ok": true,
+      "detail": {
+        "current": "v487 乙记忆库 my46y8wx 1 条记忆",
+        "notice": "已更新本会话绑定的记忆库，将从下一轮开始生效。",
+        "activeMatches": true
+      }
+    },
+    {
+      "name": "switch emits exactly one session.updated with B, leaves guard on A, preserves Agent snapshot and costs no credits",
+      "ok": true,
+      "detail": {
+        "events": 1,
+        "last": "session.updated",
+        "lastStore": "memstore_38c24e9d5c48761e64a5fd8a",
+        "creditsBefore": 0.03,
+        "creditsAfter": 0.03
+      }
+    },
+    {
+      "name": "switching stores made no model call and no credit change",
+      "ok": true,
+      "detail": {
+        "before": {
+          "total_credits": 0.03,
+          "model_credits": 0.03,
+          "input_tokens": 2531,
+          "output_tokens": 67
+        },
+        "after": {
+          "total_credits": 0.03,
+          "model_credits": 0.03,
+          "input_tokens": 2531,
+          "output_tokens": 67
+        }
+      }
+    },
+    {
+      "name": "saved switch preserves frozen Agent and stores contents; persisted snapshot/control fields unchanged except updated_at",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "hard reload restores persisted B binding, count and button without transient notice",
+      "ok": true,
+      "detail": {
+        "current": "v487 乙记忆库 my46y8wx 1 条记忆",
+        "notice": ""
+      }
+    },
+    {
+      "name": "browser input accepts exact prompt (101 chars)",
+      "ok": true,
+      "detail": {
+        "length": 101
+      }
+    },
+    {
+      "name": "real Flash turn after switch answers with token B and not A, proving the effective bound memory changed",
+      "ok": true,
+      "detail": {
+        "stop": "end_turn",
+        "tools": [],
+        "answer": "V487-ORCA-my46y8wx",
+        "creditsDelta": 0.04000000000000001
+      }
+    },
+    {
+      "name": "browser input accepts exact prompt (112 chars)",
+      "ok": true,
+      "detail": {
+        "length": 112
+      }
+    },
+    {
+      "name": "while a real turn is running the change-memory button is disabled with the honest wait hint",
+      "ok": true,
+      "detail": {
+        "disabled": true,
+        "hint": "本轮结束后可调整本会话记忆库。"
+      }
+    },
+    {
+      "name": "real Flash consult turn calls MemoryWrite on the bound store B: exactly one new B entry with token C and store A untouched",
+      "ok": true,
+      "detail": {
+        "tools": [
+          "MemoryWrite"
+        ],
+        "results": [
+          {
+            "is_error": false,
+            "text": "已写入长期记忆 mem_c1ec8a294da4e474ba8de2bc。用户之后的会话会读到这条内容。"
+          }
+        ],
+        "entriesB": 2,
+        "entriesA": 1
+      }
+    },
+    {
+      "name": "after MemoryWrite the idle sidebar count refreshes to the actual store B entry count",
+      "ok": true,
+      "detail": {
+        "shown": "2 条记忆",
+        "expected": "2 条记忆"
+      }
+    },
+    {
+      "name": "after a hard reload B still shows its persisted 2 entries and remains bound",
+      "ok": true,
+      "detail": {
+        "current": "v487 乙记忆库 my46y8wx 2 条记忆"
+      }
+    },
+    {
+      "name": "dialog can choose the no-memory option and enables save even though current binding remains B",
+      "ok": true,
+      "detail": {
+        "trigger": "不使用记忆库",
+        "current": "当前绑定 v487 乙记忆库 my46y8wx 2 条记忆"
+      }
+    },
+    {
+      "name": "choosing 不使用记忆库 persists null and replaces the card with an unbound state and removal notice while preserving focus",
+      "ok": true,
+      "detail": {
+        "current": "不使用记忆库 不注入长期记忆，不提供 MemoryWrite。",
+        "notice": "已解除本会话的记忆库绑定，将从下一轮开始生效。",
+        "active": true
+      }
+    },
+    {
+      "name": "clearing the binding adds one session.updated with memory_store_id null and costs no credits; stores and guard remain",
+      "ok": true,
+      "detail": {
+        "events": 1,
+        "last": null,
+        "creditsBefore": 0.15,
+        "creditsAfter": 0.15
+      }
+    },
+    {
+      "name": "after reload the cleared binding remains 不使用记忆库 with no transient notice",
+      "ok": true,
+      "detail": {
+        "current": "不使用记忆库 不注入长期记忆，不提供 MemoryWrite。",
+        "button": "选择记忆库"
+      }
+    },
+    {
+      "name": "browser input accepts exact prompt (121 chars)",
+      "ok": true,
+      "detail": {
+        "length": 121
+      }
+    },
+    {
+      "name": "after unbinding, the next real Flash turn has no MemoryWrite tool call and changes neither store nor binding",
+      "ok": true,
+      "detail": {
+        "stop": "end_turn",
+        "tools": [],
+        "answer": "当前没有可用的 MemoryWrite 工具，因此无法保存这条偏好。",
+        "entriesA": 1,
+        "entriesB": 2
+      }
+    },
+    {
+      "name": "recorded history remains intact after A→B→none while canonical events still contain the old answers and MemoryWrite input",
+      "ok": true,
+      "detail": {
+        "recalledA": true,
+        "recalledB": true,
+        "recalledCInCanonicalEvents": true,
+        "events": 39
+      }
+    },
+    {
+      "name": "browser persisted exactly two memory mutations: B then null",
+      "ok": true,
+      "detail": {
+        "posted": [
+          "memstore_38c24e9d5c48761e64a5fd8a",
+          null
+        ]
+      }
+    },
+    {
+      "name": "no browser console, runtime, log or HTTP errors occurred in the live memory flow",
+      "ok": true,
+      "detail": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "http": []
+      }
+    },
+    {
+      "name": "all recorded axe states have zero automatic violations; color-contrast incomplete findings are retained and never counted as pass",
+      "ok": true,
+      "detail": [
+        {
+          "state": "01-initial-bound-a",
+          "violations": 0,
+          "passes": 39,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 2
+            }
+          ],
+          "incompleteNodes": 2
+        },
+        {
+          "state": "02-answer-bound-a",
+          "violations": 0,
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 13
+            }
+          ],
+          "incompleteNodes": 13
+        },
+        {
+          "state": "03-dialog-bound-a",
+          "violations": 0,
+          "passes": 29,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 5
+            }
+          ],
+          "incompleteNodes": 5
+        },
+        {
+          "state": "04-select-search-b",
+          "violations": 0,
+          "passes": 38,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 5
+            }
+          ],
+          "incompleteNodes": 5
+        },
+        {
+          "state": "05-dialog-b-draft",
+          "violations": 0,
+          "passes": 29,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 5
+            }
+          ],
+          "incompleteNodes": 5
+        },
+        {
+          "state": "06-dirty-close-confirm",
+          "violations": 0,
+          "passes": 29,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 6
+            }
+          ],
+          "incompleteNodes": 6
+        },
+        {
+          "state": "07-bound-b-saved",
+          "violations": 0,
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 14
+            }
+          ],
+          "incompleteNodes": 14
+        },
+        {
+          "state": "08-answer-bound-b",
+          "violations": 0,
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 13
+            }
+          ],
+          "incompleteNodes": 13
+        },
+        {
+          "state": "09-busy-memory-disabled",
+          "violations": 0,
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 4
+            }
+          ],
+          "incompleteNodes": 4
+        },
+        {
+          "state": "10-memory-write-done",
+          "violations": 0,
+          "passes": 42,
+          "incomplete": [],
+          "incompleteNodes": 0
+        },
+        {
+          "state": "11-unbound-saved",
+          "violations": 0,
+          "passes": 42,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 16
+            }
+          ],
+          "incompleteNodes": 16
+        },
+        {
+          "state": "12-after-clear-no-tool",
+          "violations": 0,
+          "passes": 42,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 13
+            }
+          ],
+          "incompleteNodes": 13
+        }
+      ]
+    }
+  ],
+  "axe": [
+    {
+      "state": "01-initial-bound-a",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 39,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 2
+        }
+      ],
+      "incompleteNodes": 2
+    },
+    {
+      "state": "02-answer-bound-a",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 13
+        }
+      ],
+      "incompleteNodes": 13
+    },
+    {
+      "state": "03-dialog-bound-a",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 29,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 5
+        }
+      ],
+      "incompleteNodes": 5
+    },
+    {
+      "state": "04-select-search-b",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 38,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 5
+        }
+      ],
+      "incompleteNodes": 5
+    },
+    {
+      "state": "05-dialog-b-draft",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 29,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 5
+        }
+      ],
+      "incompleteNodes": 5
+    },
+    {
+      "state": "06-dirty-close-confirm",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 29,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 6
+        }
+      ],
+      "incompleteNodes": 6
+    },
+    {
+      "state": "07-bound-b-saved",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 14
+        }
+      ],
+      "incompleteNodes": 14
+    },
+    {
+      "state": "08-answer-bound-b",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 13
+        }
+      ],
+      "incompleteNodes": 13
+    },
+    {
+      "state": "09-busy-memory-disabled",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 4
+        }
+      ],
+      "incompleteNodes": 4
+    },
+    {
+      "state": "10-memory-write-done",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 42,
+      "incomplete": [],
+      "incompleteNodes": 0
+    },
+    {
+      "state": "11-unbound-saved",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 42,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 16
+        }
+      ],
+      "incompleteNodes": 16
+    },
+    {
+      "state": "12-after-clear-no-tool",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 42,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 13
+        }
+      ],
+      "incompleteNodes": 13
+    }
+  ],
+  "turns": {
+    "boundA": {
+      "idle": true,
+      "elapsed": 3897,
+      "stopReason": "end_turn",
+      "tools": [],
+      "answer": "V487-HERON-my46y8wx",
+      "usage": {
+        "total_credits": 0.03,
+        "model_credits": 0.03,
+        "input_tokens": 2531,
+        "output_tokens": 67
+      },
+      "creditsDelta": 0.03
+    },
+    "boundB": {
+      "idle": true,
+      "elapsed": 4340,
+      "stopReason": "end_turn",
+      "tools": [],
+      "answer": "V487-ORCA-my46y8wx",
+      "usage": {
+        "total_credits": 0.07,
+        "model_credits": 0.07,
+        "input_tokens": 5131,
+        "output_tokens": 151
+      },
+      "creditsDelta": 0.04000000000000001
+    },
+    "memoryWrite": {
+      "idle": true,
+      "elapsed": 6231,
+      "stopReason": "end_turn",
+      "tools": [
+        "MemoryWrite"
+      ],
+      "memoryUses": [
+        {
+          "name": "MemoryWrite",
+          "input": {
+            "action": "add",
+            "content": "用户最喜欢的工作环境标记是 V487-FACT-my46y8wx"
+          }
+        }
+      ],
+      "results": [
+        {
+          "id": "evt_fbc9351e65d386031ecc1f4e25c7fa92",
+          "is_error": false,
+          "content": "已写入长期记忆 mem_c1ec8a294da4e474ba8de2bc。用户之后的会话会读到这条内容。"
+        }
+      ],
+      "answer": "SAVED_OK",
+      "usage": {
+        "total_credits": 0.15,
+        "model_credits": 0.15,
+        "input_tokens": 10608,
+        "output_tokens": 343
+      },
+      "creditsDelta": 0.07999999999999999,
+      "entriesB": [
+        "长期记忆乙：用户自选代号是「V487-ORCA-my46y8wx」。当用户询问自选代号时，只回答这个代号。",
+        "用户最喜欢的工作环境标记是 V487-FACT-my46y8wx"
+      ],
+      "entriesA": [
+        "长期记忆甲：用户自选代号是「V487-HERON-my46y8wx」。当用户询问自选代号时，只回答这个代号。"
+      ]
+    },
+    "afterClear": {
+      "idle": true,
+      "elapsed": 3597,
+      "stopReason": "end_turn",
+      "tools": [],
+      "answer": "当前没有可用的 MemoryWrite 工具，因此无法保存这条偏好。",
+      "usage": {
+        "total_credits": 0.18,
+        "model_credits": 0.18,
+        "input_tokens": 12926,
+        "output_tokens": 409
+      },
+      "creditsDelta": 0.03
+    }
+  },
+  "dialogs": {
+    "initialCard": {
+      "exists": true,
+      "text": "本会话记忆库 v487 甲记忆库 my46y8wx 1 条记忆 后续普通回合会读取这个记忆库，MemoryWrite 也只能修改它。绑定只影响这个会话，不修改 Agent 或其他会话。 更换记忆库",
+      "current": "v487 甲记忆库 my46y8wx 1 条记忆",
+      "currentName": "v487 甲记忆库 my46y8wx",
+      "currentCount": "1 条记忆",
+      "buttonText": "更换记忆库",
+      "buttonDisabled": false,
+      "buttonH": 44,
+      "hint": "",
+      "notice": "",
+      "activeMatches": false,
+      "cardWidth": 362,
+      "docOverflow": false
+    },
+    "initial": {
+      "open": true,
+      "title": "调整本会话记忆库",
+      "sub": "为这个会话之后的模型回合选择长期记忆库；不改写智能体，也不影响其他会话。",
+      "current": "当前绑定 v487 甲记忆库 my46y8wx 1 条记忆",
+      "trigger": "v487 甲记忆库 my46y8wx · 1 条记忆",
+      "expanded": "false",
+      "triggerDisabled": false,
+      "buttons": [
+        {
+          "text": "取消",
+          "disabled": false,
+          "h": 44,
+          "type": "button"
+        },
+        {
+          "text": "保存记忆库",
+          "disabled": true,
+          "h": 44,
+          "type": "submit"
+        }
+      ],
+      "hint": "这里有 3 个可用记忆库；可以搜索名称或说明。保存后，从下一轮开始生效。",
+      "note": "只改变这个会话之后读取与写入的记忆库。选择新记忆库后，后续普通回合会把它的条目注入模型上下文；MemoryWrite 也只能修改这个会话当前绑定的记忆库。 切换不会复制、合并或删除记忆；原记忆库与其他会话仍保持原样。选择「不使用记忆库」会停止新的注入与写入，但已有记忆、对话、文件和工具记录都不会被删除。 记忆是模型参考的背景资料，不一定被遵守，也可能过时；它不会增加权限、更改模型、预算、工具或步骤上限。保存本身不发起模型调用，也不会立即产生回复。",
+      "errors": [],
+      "fits": true,
+      "rect": {
+        "x": 12,
+        "y": 83,
+        "w": 366,
+        "h": 678
+      },
+      "bodyScrollable": false,
+      "docOverflow": false
+    },
+    "draftB": {
+      "open": true,
+      "title": "调整本会话记忆库",
+      "sub": "为这个会话之后的模型回合选择长期记忆库；不改写智能体，也不影响其他会话。",
+      "current": "当前绑定 v487 甲记忆库 my46y8wx 1 条记忆",
+      "trigger": "v487 乙记忆库 my46y8wx · 1 条记忆",
+      "expanded": "false",
+      "triggerDisabled": false,
+      "buttons": [
+        {
+          "text": "取消",
+          "disabled": false,
+          "h": 44,
+          "type": "button"
+        },
+        {
+          "text": "保存记忆库",
+          "disabled": false,
+          "h": 44,
+          "type": "submit"
+        }
+      ],
+      "hint": "这里有 3 个可用记忆库；可以搜索名称或说明。保存后，从下一轮开始生效。",
+      "note": "只改变这个会话之后读取与写入的记忆库。选择新记忆库后，后续普通回合会把它的条目注入模型上下文；MemoryWrite 也只能修改这个会话当前绑定的记忆库。 切换不会复制、合并或删除记忆；原记忆库与其他会话仍保持原样。选择「不使用记忆库」会停止新的注入与写入，但已有记忆、对话、文件和工具记录都不会被删除。 记忆是模型参考的背景资料，不一定被遵守，也可能过时；它不会增加权限、更改模型、预算、工具或步骤上限。保存本身不发起模型调用，也不会立即产生回复。",
+      "errors": [],
+      "fits": true,
+      "rect": {
+        "x": 12,
+        "y": 83,
+        "w": 366,
+        "h": 678
+      },
+      "bodyScrollable": false,
+      "docOverflow": false
+    },
+    "dirtyGuard": {
+      "modals": 2,
+      "title": "放弃未保存的修改？",
+      "text": "本会话记忆库设置尚未保存。关闭后，这次选择不会生效。",
+      "buttons": [
+        {
+          "text": "",
+          "disabled": false
+        },
+        {
+          "text": "取消",
+          "disabled": false
+        },
+        {
+          "text": "放弃修改并关闭",
+          "disabled": false
+        }
+      ]
+    },
+    "afterB": {
+      "exists": true,
+      "text": "本会话记忆库 v487 乙记忆库 my46y8wx 1 条记忆 后续普通回合会读取这个记忆库，MemoryWrite 也只能修改它。绑定只影响这个会话，不修改 Agent 或其他会话。 更换记忆库 已更新本会话绑定的记忆库，将从下一轮开始生效。",
+      "current": "v487 乙记忆库 my46y8wx 1 条记忆",
+      "currentName": "v487 乙记忆库 my46y8wx",
+      "currentCount": "1 条记忆",
+      "buttonText": "更换记忆库",
+      "buttonDisabled": false,
+      "buttonH": 44,
+      "hint": "",
+      "notice": "已更新本会话绑定的记忆库，将从下一轮开始生效。",
+      "activeMatches": true,
+      "cardWidth": 362,
+      "docOverflow": false
+    },
+    "busy": {
+      "exists": true,
+      "text": "本会话记忆库 v487 乙记忆库 my46y8wx 1 条记忆 后续普通回合会读取这个记忆库，MemoryWrite 也只能修改它。绑定只影响这个会话，不修改 Agent 或其他会话。 更换记忆库 本轮结束后可调整本会话记忆库。",
+      "current": "v487 乙记忆库 my46y8wx 1 条记忆",
+      "currentName": "v487 乙记忆库 my46y8wx",
+      "currentCount": "1 条记忆",
+      "buttonText": "更换记忆库",
+      "buttonDisabled": true,
+      "buttonH": 44,
+      "hint": "本轮结束后可调整本会话记忆库。",
+      "notice": "",
+      "activeMatches": false,
+      "cardWidth": 362,
+      "docOverflow": false
+    },
+    "afterWrite": {
+      "exists": true,
+      "text": "本会话记忆库 v487 乙记忆库 my46y8wx 2 条记忆 后续普通回合会读取这个记忆库，MemoryWrite 也只能修改它。绑定只影响这个会话，不修改 Agent 或其他会话。 更换记忆库",
+      "current": "v487 乙记忆库 my46y8wx 2 条记忆",
+      "currentName": "v487 乙记忆库 my46y8wx",
+      "currentCount": "2 条记忆",
+      "buttonText": "更换记忆库",
+      "buttonDisabled": false,
+      "buttonH": 44,
+      "hint": "",
+      "notice": "",
+      "activeMatches": false,
+      "cardWidth": 362,
+      "docOverflow": false
+    },
+    "cleared": {
+      "exists": true,
+      "text": "本会话记忆库 不使用记忆库 不注入长期记忆，不提供 MemoryWrite。 可以为这个会话选择已保存的记忆库，之后的模型回合会读取它。 选择记忆库 已解除本会话的记忆库绑定，将从下一轮开始生效。",
+      "current": "不使用记忆库 不注入长期记忆，不提供 MemoryWrite。",
+      "currentName": "不使用记忆库",
+      "currentCount": "不注入长期记忆，不提供 MemoryWrite。",
+      "buttonText": "选择记忆库",
+      "buttonDisabled": false,
+      "buttonH": 44,
+      "hint": "",
+      "notice": "已解除本会话的记忆库绑定，将从下一轮开始生效。",
+      "activeMatches": true,
+      "cardWidth": 362,
+      "docOverflow": false
+    }
+  },
+  "screens": [
+    {
+      "file": "v4.87.0-session-memory-store-mobile-01-initial-bound-a.png"
+    },
+    {
+      "file": "v4.87.0-session-memory-store-mobile-02-answer-bound-a.png"
+    },
+    {
+      "file": "v4.87.0-session-memory-store-mobile-03-dialog-bound-a.png"
+    },
+    {
+      "file": "v4.87.0-session-memory-store-mobile-04-select-search-b.png"
+    },
+    {
+      "file": "v4.87.0-session-memory-store-mobile-05-dialog-b-draft.png"
+    },
+    {
+      "file": "v4.87.0-session-memory-store-mobile-06-dirty-close-confirm.png"
+    },
+    {
+      "file": "v4.87.0-session-memory-store-mobile-07-bound-b-saved.png"
+    },
+    {
+      "file": "v4.87.0-session-memory-store-mobile-08-answer-bound-b.png"
+    },
+    {
+      "file": "v4.87.0-session-memory-store-mobile-09-busy-memory-disabled.png"
+    },
+    {
+      "file": "v4.87.0-session-memory-store-mobile-10-memory-write-done.png"
+    },
+    {
+      "file": "v4.87.0-session-memory-store-mobile-11-unbound-saved.png"
+    },
+    {
+      "file": "v4.87.0-session-memory-store-mobile-12-after-clear-no-tool.png"
+    }
+  ],
+  "fixture": {
+    "agentId": "agent_c3d0a3a2c732e77370b3ad85",
+    "agentName": "QA v4.87.0 每会话记忆库 mobile my46y8wx",
+    "model": "opencode-go:deepseek-v4.1-flash",
+    "sessionId": "sess_460ef6cd0ef6d87ec2ae85a5",
+    "guardId": "sess_d9bd041cfe290c5579fd981c",
+    "storeA": {
+      "id": "memstore_38521ae10166157c646b2e0f",
+      "name": "v487 甲记忆库 my46y8wx"
+    },
+    "storeB": {
+      "id": "memstore_38c24e9d5c48761e64a5fd8a",
+      "name": "v487 乙记忆库 my46y8wx"
+    },
+    "responseMode": "consult",
+    "agentTools": [
+      "MemoryWrite"
+    ],
+    "tokenA": "V487-HERON-my46y8wx",
+    "tokenB": "V487-ORCA-my46y8wx",
+    "tokenC": "V487-FACT-my46y8wx"
+  },
+  "cleanup": {
+    "clear session": 200,
+    "session": 200,
+    "clear guard": 200,
+    "guard": 200,
+    "agent": 200,
+    "storeA": 200,
+    "storeB": 200
+  },
+  "errors": {
+    "console": [],
+    "runtime": [],
+    "log": [],
+    "http": []
+  },
+  "fatal": null,
+  "health": {
+    "name": "yangcloud",
+    "version": "4.87.0",
+    "status": "ok",
+    "remote_access": {
+      "registration": "closed",
+      "registration_enabled": false,
+      "secure_cookies": true,
+      "hsts": true,
+      "valid": true
+    }
+  },
+  "apiCalls": {
+    "memoryPosts": [
+      {
+        "memory_store_id": "memstore_38c24e9d5c48761e64a5fd8a"
+      },
+      {
+        "memory_store_id": null
+      }
+    ]
+  },
+  "summary": {
+    "passed": 36,
+    "total": 36,
+    "credits": 0.18,
+    "entriesB": 2
+  },
+  "passed": 36,
+  "total": 36,
+  "failed": 0
+}

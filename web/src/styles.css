@@ -4504,3 +4504,22 @@ body.modal-open { overflow: hidden; }
 .context-usage-detail span { display: block; color: #405548; }
 .context-usage-alert { margin: 7px 0 0; padding: 6px 8px; border: 1px solid #d6b783; border-radius: 8px; background: #fbf0dc; color: #663a13; font-size: 11px; line-height: 1.6; overflow-wrap: anywhere; }
 .context-usage-note { margin: 6px 0 0; color: #46574a; font-size: 10.8px; line-height: 1.55; }
+
+/* v4.87.0 per-session memory store binding */
+.session-memory-card .session-memory-current { display:flex; flex-direction:column; gap:2px; margin-bottom:8px; }
+.session-memory-current b { color:#193d2a; font-size:12.5px; line-height:1.45; overflow-wrap:anywhere; }
+.session-memory-current small { color:#4f6054; font-size:11.2px; }
+.session-memory-card .aside-note { margin-bottom:10px; }
+.session-memory-dialog .session-memory-current { display:flex; flex-direction:column; gap:3px; padding:11px 13px; border:1px solid #dfe8da; border-radius:10px; background:#f5f7ef; }
+.session-memory-dialog .session-memory-current span { color:#526057; font-size:11px; }
+.session-memory-dialog .session-memory-current b { font-size:14px; }
+.session-memory-form { display:grid; gap:12px; }
+.session-memory-field { display:grid; gap:5px; font-size:12px; font-weight:650; color:#2e4538; }
+.session-memory-hint { margin:0; color:#4f6054; font-size:11.5px; line-height:1.65; }
+.session-memory-error { display:flex; align-items:flex-start; gap:6px; padding:9px 11px; color:#8a382e; background:#fdf4ef; border:1px solid #efd2c5; border-radius:8px; font-size:12px; line-height:1.55; }
+.session-memory-note { display:flex; align-items:flex-start; gap:8px; padding:11px 12px; border:1px solid #e4e8dc; border-radius:10px; color:#405849; background:#fafbf7; }
+.session-memory-note > svg { flex:none; margin-top:2px; }
+.session-memory-note p { margin:0 0 7px; font-size:11.5px; line-height:1.68; }
+.session-memory-note p:last-child { margin-bottom:0; }
+.session-memory-notice { margin:8px 0 0; color:#225a3d; font-size:11.5px; line-height:1.6; }
+@media (max-width:600px) { .session-memory-open-button { min-height:44px; } .session-memory-dialog .session-memory-field .yselect-trigger { min-height:44px; } }

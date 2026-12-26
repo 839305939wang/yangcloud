@@ -1,6 +1,18 @@
-# 验收报告：v4.86.0 最后一次模型请求的上下文占用（v4.85.0 及更早为历史）
+# 验收报告：v4.87.0 每会话记忆库可更换或解除（v4.86.0 及更早为历史）
 
-> **当前事实：2026-12-26（Asia/Shanghai）· YangCloud v4.86.0** · [文档中心](../README.md) · [ADR-0110](../decisions/0110-context-usage-meter.md) · [实现架构](../architecture/context-usage.md) · [API 参考](../reference/api-context-usage.md) · [证据图库](./evidence-gallery.md)
+> **当前事实：2026-12-26（Asia/Shanghai）· YangCloud v4.87.0** · [文档中心](../README.md) · [ADR-0111](../decisions/0111-session-memory-store.md) · [实现架构](../architecture/session-memory-store.md) · [API 参考](../reference/api-session-memory-store.md) · [证据图库](./evidence-gallery.md)
+
+**交付与边界**：空闲、未归档会话右栏在「用量」与「本会话补充要求」之间新增「本会话记忆库」卡，显示当前绑定名称与条目数，并可打开共享 Modal 与可搜索 Select 选当前工作区的另一个库，或明确选「不使用记忆库」。复用既有 `GET`／`POST /api/v1/cloud/sessions/:id` 与 `sessions.memory_store_id`，不新增路由、表、列、ENV、依赖或模型调用。更新接受非空 trim 字符串或 `null`：格式错误 400 `invalid_request_error`／`invalid_memory_store_id`，未知或跨租户库 404 `not_found_error`／`memory_store_not_found`，非空闲／有活跃回合／已终止 409 `conflict_error`／`session_busy`，同值幂等。只有真实变化才推进 `updated_at` 并追加既有 `session.updated`；它同时把 `sessions.memory_store_id` 收敛为唯一绑定并移除 `resources` 中旧 `type=memory_store` 引用。创建时仍忽略此更新字段，沿用创建期绑定。保存只是元数据：不复制、合并或删除记忆，不改 Agent 快照、模型、预算、步骤、历史、工具设置或其它会话。只影响之后普通回合的长期记忆注入与受限 `MemoryWrite`；direct／recap 仍无工具。解除后旧库条目原样保留，旧引用清空且不再被任何会话引用时可删除记忆库；是否还有引用仍由既有删除保护检查。该功能是工作区共享的组织能力，不是权限系统、隐私记忆、自动召回、语义去重或事实核验。
+
+**真实浏览器验收**：加固生产真实 Chrome159，自有隔离 OpenCode Go Flash `consult` Agent（仅 MemoryWrite）与两条自有会话（主／guard），预置甲／乙两库及各自唯一 token。桌面1440×900真实鼠标与手机390×844真实触控各 **36/36**（共 **72/72**）。初始绑定甲并真实答出甲 token；打开对话框搜索并选乙，经未保存关闭的取消／放弃保护后保存，抛出一次 `session.updated` 且硬刷新持久，guard 与 Agent 快照不变。随后答出乙 token，再让 Agent 用 MemoryWrite 保存偏好到乙（乙 1→2 条、甲仍 1 条）；最后解除绑定为不使用记忆库，真实答复说明没有 MemoryWrite 工具，两库条目不变。保存设置本身不产生模型调用或费用；两端各真实四回合、各 **.18 credits**。归档 **24 张 PNG＋2 份脱敏 JSON**，每视口十二态：初始绑定甲、甲库答复、对话框、搜索选乙、乙草稿、未保存关闭确认、保存乙、乙库答复、忙碌禁用、MemoryWrite 后显示2条、解除保存、解除后无工具。**实际发现并修复**：MemoryWrite 改变条目数不自带 Session 记录更新，侧栏条目数曾显示旧缓存；现在回到 idle 时刷新 boot 并复验为2条。
+
+**自动门槛**：新增 `tests/session-memory-store.test.ts`（`pnpm test:session-memory-store`）**9 项通过**：输入规则与兼容读取／旧资源清理；创建时单选绑定及旧 resource 回退；A→B 持久化、留一条事件且不改 Agent 快照与 guard；同值幂等；非法、不存在、跨租户记忆库的原子拒绝；忙碌409 与验证优先、终止／归档边界；旧绑定清理及幂等；`null` 解除并可删除旧库；身份与租户边界。全量 `pnpm verify` 退出0（`.research/qa/v487-final-verify.log`）：strict TS、**630 项自动检查／265 TS/TSX 模块／265 节点／0 本地环／0 层违规／Session 组合95 模块／Vite2012**；资产 `index-D18TfOr-.css`375.26kB（gzip70.16）、`index-CtH0vR5M.js`1,221.38kB（gzip362.24）、懒加载 `TerminalPanel-DQGO2B7Q.js`344.46kB 与 `TerminalPanel-6GBZ9nXN.css`5.24kB；仅既有大 chunk 警告。
+
+**可访问性与未覆盖边界**：两视口各十二态 axe `violations=[]`；desktop 的 color-contrast incomplete 依次为 4／19／1／1／1／1／20／32／25／31／31／32、mobile 为 2／13／5／5／5／6／14／13／4／0／16／13 节点，**工具未判定的 incomplete 绝不当通过或 WCAG**。真实 Chrome159 的鼠标与移动触控模拟不等同实体手机、读屏器或其它浏览器；仅真实调用代表 OpenCode Go Flash consult 档，未声称遍历全部模型或 provider。无自动记忆整理／召回、跨库合并／复制、记忆版本历史、语义去重、私有或按角色记忆、权限审批、多节点锁或费用变化保证。记忆是模型可读的不可信文本而非结论；单机 Docker 共享内核非强 VM／HA／恰好一次，软预算只在调用前检查仍可超一格，答复语义未核验。
+
+## 历史验收：v4.86.0 上次请求的上下文占用（原交付记录）
+
+> **当时事实：2026-12-26（Asia/Shanghai）· YangCloud v4.86.0** · [文档中心](../README.md) · [ADR-0110](../decisions/0110-context-usage-meter.md) · [实现架构](../architecture/context-usage.md) · [API 参考](../reference/api-context-usage.md) · [证据图库](./evidence-gallery.md)
 
 **交付与边界**：空闲会话右栏「上下文检查点」卡新增只读上下文占用条。既有 `GET`／`POST`／`DELETE /api/v1/cloud/sessions/:id/context-checkpoint` 的视图增加同级 `context_usage`，由 `contextUsageForSession` 取当前有效模型（本会话模型覆盖优先于冻结 Agent 快照）最近的 `usage_ledger.category='agent'` 且输入+输出>0 的一条；按 `created_at DESC,rowid DESC` 取最新。字段为 `input_tokens`、`output_tokens`、`used_tokens`、`context_window`、`used_percent`、`model_key`、`recorded_at`，无匹配为 `null`。不含 `context_checkpoint`／`prompt_assist`、其它模型或零 token 行，不读自动估算、不预测下一回合。无新路由、表、列、ENV、依赖、写操作或模型调用；摘要的生成或清除不改变读数。前端只在有读数时显示 `progressbar`、合计／窗口与输入／输出、真实记录说明；`.is-high` 于 ≥75% 文案提示可以考虑生成或更新检查点，只提醒，不自动摘要、不阻止发送。视觉条宽和 `aria-valuenow` 钳制 0–100，文字百分比与 `aria-valuetext` 可诚实超过 100%；极小的正占比显示 `<0.01%`。
 

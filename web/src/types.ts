@@ -57,6 +57,8 @@ export type Session = {
   agent: any; environment_id: string | null; memory_store_id?: string | null; metadata?: any; resources?: any[];
   /** Effective posture for the next turn: per-session override or the Agent snapshot default. */
   response_mode: 'execute' | 'consult' | 'direct';
+  /** Logical model steps allowed per ordinary turn (1..64): a per-session override or the server default. */
+  max_steps?: number; max_steps_source?: 'session' | 'server'; default_max_steps?: number;
   /** Effective model for the next turn; model_source tells whether it came from this session or the frozen Agent snapshot. */
   model?: string; model_source?: 'agent' | 'session';
   stats: { active_seconds: number; duration_seconds: number }; usage: SessionUsage;

@@ -74,9 +74,11 @@ export function modelGatewayStatus(): { running: boolean; host: string; port: nu
   return { running: !!server, host: boundHost, port: boundPort, announce_url: server ? modelGatewayAnnounceUrl() : '' };
 }
 
-export function issueModelCapability(input: { workspaceId: string; sessionId: string; turnId: string; modelKey: string; memoryStoreIds?: string[] }): { token: string; url: string; memoryUrl: string } {
+export function issueModelCapability(input: { workspaceId: string; sessionId: string; turnId: string; modelKey: string; memoryStoreIds?: string[]; maxSteps?: number }): { token: string; url: string; memoryUrl: string } {
   if (!server) throw new Error('Model Gateway 尚未启动。');
-  const maxSteps = Math.max(1, Number(process.env.YANGCLOUD_MAX_STEPS || 12));
+  // A session may raise/lower its logical-step budget; the transport call ceiling must scale with the SAME value.
+  const requestedSteps = Number.isFinite(input.maxSteps) ? Math.floor(Number(input.maxSteps)) : Math.max(1, Number(process.env.YANGCLOUD_MAX_STEPS || 12));
+  const maxSteps = Number.isFinite(requestedSteps) ? Math.max(1, requestedSteps) : 12;
   const token = crypto.randomBytes(32).toString('hex');
   const memoryStoreIds = [...new Set((Array.isArray(input.memoryStoreIds) ? input.memoryStoreIds : []).filter((id): id is string => typeof id === 'string' && id.length > 0 && id.length <= 200))].slice(0, 32);
   const memoryWritesLimit = Math.trunc(Number(process.env.YANGCLOUD_MEMORY_WRITES_PER_TURN || 8));

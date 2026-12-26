@@ -1,12 +1,19 @@
 # 开发时间线与版本演进
 
-> 2026-12-26 · v4.81.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-26 · v4.82.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
 **一晚从 0 到 v2.2.0 不等于所有都一次写对。** 下表/叙述记录真实提交次序、每版目标、发现的问题与取舍；被修正的旧数字留在对应历史档案，不重写旧截图。下面的提交可由 `git log --oneline --decorate --stat` 核对；工作树提交是权威，文档中快照数值不代替 git。
 
-## v4.81.0 手动上下文检查点：较早对话可整理成摘要，原记录完整保留（当前）
+## v4.82.0 每会话步骤上限可调：按任务规模控制执行，不改变已有权限（当前）
+
+- 真实审计指出：同一 Agent 的策略难以同时适配短问答与多步任务；固定每轮步骤让简单任务上限过大、较长任务过早进入自动无工具收尾。新增明确空闲会话覆盖，可设 1–64 的整数或恢复服务器默认，继承服务器 YANGCLOUD_MAX_STEPS（默认12）。只影响未来普通回合，不改 Agent、预算、模型、历史或其它会话。
+- 服务端新增 session-step-limit.ts 的严格规则与 sessions.max_steps（ensureColumn，无新表），公共 Session 返回有效值／来源／服务器默认；既有 POST /api/v1/cloud/sessions/:id 接收 max_steps，非法400 invalid_max_steps、非空闲或活跃409 session_busy、同值幂等、实际变化才写更新时间和 session.updated。Model Gateway 能力配额与 Runner 用同一有效值；execute 最后自动无工具收尾仍计一步，consult 最多5步，direct／recap 固定1步，重试另计模型调用。
+- 控制台在空闲用量卡新增步骤上限行与共享 Modal：原生数字输入、越界就地错误、未保存改动守卫、保存／恢复默认回执、忙碌等禁用原因与焦点归还，手机至少44px；风格只追加作用域 CSS。真实两视口各34/34（共68/68）：设3的回合仅2个 Bash 成功、3次模型调用、max_turns 且文件无第三步如实说明；提到6后续做完成三步、end_turn。桌面总费 .20 credits、手机 .13；不改既有 Tool 权限或软预算边界。
+- 新 tests/session-step-limit.test.ts 8 项通过；完整 pnpm verify 退出0：**588项／247 TS/TSX模块／247节点／0环／0违规／Session组合82／Vite1999**；生产构建 index-DnVTDsj5.js／index-BfnzUMKY.css。每视口十二态 violations=[]，color-contrast incomplete [3,1,1,1,1,6,17,3,14,17,1,17]／[2,5,5,5,0,1,9,6,9,15,5,15] 绝不当通过或 WCAG；归档24 PNG＋2脱敏JSON。详见 [ADR-0106](../decisions/0106-session-step-limit.md)、[步骤上限架构](../architecture/session-step-limit.md)、[API](../reference/api-session-step-limit.md) 与[验收报告](../verification/acceptance-report.md)。
+
+## v4.81.0 手动上下文检查点：较早对话可整理成摘要，原记录完整保留（历史）
 
 - 用户要求围绕 Agent 能力持续迭代；Runner 每回合仍把全部 chat_messages 重放给模型，长会话缺少可控的上下文入口。新增一个明确、可撤销、按成功调用计费的手动检查点，不做静默自动压缩。
 - 新增 session_context_checkpoints（每会话一行）与 context-checkpoint.ts：GET 只读投影、POST 以会话当前有效模型做一次无工具摘要、DELETE 免费幂等。第二次把旧摘要与未覆盖的新聊天合并为累积新摘要；未来普通回合只带摘要、through_message_id 之后的聊天和同范围图片；规范事件／聊天不变，completedSteps 保留。新 usage_ledger category context_checkpoint，turn_id NULL，成功入账并累计会话 tokens／credits；失败不保存不计 YangCloud credits；软预算调用前检查仍可能超一格，进程内 guard 同时阻止生成期间新消息及排队提升。

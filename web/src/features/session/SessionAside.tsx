@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Box, Clock, Coins, Cpu, FileText, Folder, RefreshCw } from 'lucide-react';
+import { ArrowUpRight, Box, Clock, Coins, Cpu, FileText, Folder, Gauge, RefreshCw } from 'lucide-react';
 import type { ContextCheckpointView, Session } from '../../types';
 import { useApp } from '../../store';
 import { credits, duration, formatDateTime, tokens } from '../../util';
@@ -11,9 +11,9 @@ import { budgetUsageText, summarizeBudget } from './budgetModel';
 import SessionFileLinks from './SessionFileLinks';
 import type { RecordedSessionFiles } from './turnFiles';
 
-type Props = { session: Session; onReclaim: () => void; reclaiming: boolean; terminalOpen?: boolean; plan: TodoPlan | null; budgetBlockedReason: string; onOpenBudget: () => void; recordedFiles: RecordedSessionFiles; checkpoint: ContextCheckpointView | null; checkpointLoading: boolean; checkpointError: string; checkpointNotice: string; checkpointBlockedReason: string; onOpenCheckpoint: () => void };
+type Props = { session: Session; onReclaim: () => void; reclaiming: boolean; terminalOpen?: boolean; plan: TodoPlan | null; budgetBlockedReason: string; onOpenBudget: () => void; stepBlockedReason: string; onOpenStepLimit: () => void; stepLimitNotice: string; recordedFiles: RecordedSessionFiles; checkpoint: ContextCheckpointView | null; checkpointLoading: boolean; checkpointError: string; checkpointNotice: string; checkpointBlockedReason: string; onOpenCheckpoint: () => void };
 
-export default function SessionAside({ session, onReclaim, reclaiming, terminalOpen = false, plan, budgetBlockedReason, onOpenBudget, recordedFiles, checkpoint, checkpointLoading, checkpointError, checkpointNotice, checkpointBlockedReason, onOpenCheckpoint }: Props) {
+export default function SessionAside({ session, onReclaim, reclaiming, terminalOpen = false, plan, budgetBlockedReason, onOpenBudget, stepBlockedReason, onOpenStepLimit, stepLimitNotice, recordedFiles, checkpoint, checkpointLoading, checkpointError, checkpointNotice, checkpointBlockedReason, onOpenCheckpoint }: Props) {
   const { boot } = useApp();
   const status = session.status;
   const archived = !!session.archived_at;
@@ -52,6 +52,12 @@ export default function SessionAside({ session, onReclaim, reclaiming, terminalO
               <Button type="button" variant="outline" size="sm" className="budget-edit-button" disabled={!!budgetBlockedReason} aria-describedby={budgetBlockedReason ? 'budget-edit-hint' : undefined} onClick={onOpenBudget}><Coins size={13} aria-hidden="true" />{budget.limit != null ? '调整预算' : '设置预算'}</Button>
               {budgetBlockedReason ? <p id="budget-edit-hint" className="budget-edit-hint">{budgetBlockedReason}</p> : null}
             </div>
+            <div className="step-limit-row">
+              <div className="step-limit-copy"><span>每轮步骤上限</span><b>{session.max_steps ?? session.default_max_steps ?? 12} 步</b><small>{session.max_steps_source === 'session' ? '本会话设置' : '服务器默认'}</small></div>
+              <Button type="button" variant="outline" size="sm" className="step-limit-open-button" disabled={!!stepBlockedReason} aria-describedby={stepBlockedReason ? 'step-limit-hint' : undefined} onClick={onOpenStepLimit}><Gauge size={13} aria-hidden="true" />调整</Button>
+            </div>
+            {stepBlockedReason ? <p id="step-limit-hint" className="step-limit-hint">{stepBlockedReason}</p> : null}
+            {stepLimitNotice ? <p className="step-limit-notice" role="status">{stepLimitNotice}</p> : null}
             <div className="kv-list">
               <div><span>模型 Credits</span><b>{credits(Number(usage.model_credits || 0))}</b></div>
               <div><span>沙箱 Credits</span><b>{credits(Number(usage.sandbox_runtime_credits || 0))}</b></div>

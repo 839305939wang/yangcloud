@@ -254,6 +254,8 @@ function migrate(): void {
   ensureColumn('sessions', 'pinned_at', 'TEXT');
   // v4.67: explicit per-session opt-in to add WebSearch and WebFetch to future turns without editing the Agent.
   ensureColumn('sessions', 'web_tools_enabled', 'INTEGER NOT NULL DEFAULT 0');
+  // v4.82: NULL follows the server default; an explicit 1–64 applies to future ordinary turns only.
+  ensureColumn('sessions', 'max_steps', 'INTEGER');
   // v4.63: this turn may only close over existing results, with no tool definitions or retries that execute tools.
   ensureColumn('turns', 'answer_only', 'INTEGER NOT NULL DEFAULT 0');
   ensureColumn('deployments', 'environment_id', 'TEXT');

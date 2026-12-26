@@ -1,0 +1,1572 @@
+{
+  "schema": "yangcloud-live-acceptance/v482",
+  "version": "v4.82.0",
+  "feature": "per-session-step-limit",
+  "mode": "desktop",
+  "viewport": [
+    1440,
+    900
+  ],
+  "status": "passed",
+  "passed": 34,
+  "total": 34,
+  "failed": 0,
+  "fatal": null,
+  "health": {
+    "name": "yangcloud",
+    "version": "4.82.0",
+    "status": "ok",
+    "remote_access": {
+      "registration": "closed",
+      "registration_enabled": false,
+      "secure_cookies": true,
+      "hsts": true,
+      "valid": true
+    }
+  },
+  "checks": [
+    {
+      "name": "hardened production health serves v4.82.0",
+      "ok": true,
+      "detail": {
+        "name": "yangcloud",
+        "version": "4.82.0",
+        "status": "ok",
+        "remote_access": {
+          "registration": "closed",
+          "registration_enabled": false,
+          "secure_cookies": true,
+          "hsts": true,
+          "valid": true
+        }
+      }
+    },
+    {
+      "name": "isolated QA Agent and idle sessions created; the real default is 12 steps from the server",
+      "ok": true,
+      "detail": {
+        "initial": {
+          "max_steps": 12,
+          "max_steps_source": "server",
+          "default_max_steps": 12
+        },
+        "guard": 12,
+        "fixture": {
+          "agentId": "agent_9c0decfb4f5b87831f5755a2",
+          "agentName": "QA v4.82.0 步骤上限助手 desktop my3vemai",
+          "model": "opencode-go:deepseek-v4.1-flash",
+          "sessionId": "sess_1894e9aa91fb47e4bc4d2ccb",
+          "guardId": "sess_e0c0ee7fc845424be314ed08",
+          "responseMode": "execute",
+          "tools": null,
+          "modelName": "DeepSeek V4.1 Flash 1214"
+        }
+      }
+    },
+    {
+      "name": "initial usage card shows the server default 12, its source, and a usable native adjust control",
+      "ok": true,
+      "detail": {
+        "value": "12 步",
+        "source": "服务器默认",
+        "buttonText": "调整",
+        "buttonH": 32,
+        "docOverflow": false
+      }
+    },
+    {
+      "name": "step dialog is a focused modal titled 调整每轮步骤上限 with current/default stats and native numeric input",
+      "ok": true,
+      "detail": {
+        "title": "调整每轮步骤上限",
+        "stats": [
+          "当前每轮上限\n12 步\n\n来自服务器默认",
+          "服务器默认\n12 步\n\n不会随本会话改变"
+        ],
+        "rect": {
+          "x": 485,
+          "y": 125,
+          "w": 470,
+          "h": 649
+        },
+        "input": {
+          "value": "12",
+          "type": "number",
+          "min": "1",
+          "max": "64",
+          "step": "1"
+        }
+      }
+    },
+    {
+      "name": "no-change primary and reset are disabled; explanatory text discloses closing step, retries, next-turn scope, soft budget and non-guarantees",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "text": "",
+            "aria": "关闭弹窗",
+            "disabled": false,
+            "h": 32,
+            "type": "button",
+            "cls": "icon-btn"
+          },
+          {
+            "text": "恢复默认",
+            "aria": "",
+            "disabled": true,
+            "h": 36,
+            "type": "button",
+            "cls": "btn btn-ghost btn-sm session-step-reset"
+          },
+          {
+            "text": "取消",
+            "aria": "",
+            "disabled": false,
+            "h": 37,
+            "type": "button",
+            "cls": "btn btn-secondary btn-md"
+          },
+          {
+            "text": "保存上限",
+            "aria": "",
+            "disabled": true,
+            "h": 37,
+            "type": "submit",
+            "cls": "btn btn-primary btn-md"
+          }
+        ],
+        "hint": "输入 1–64 的整数。普通执行回合的最后一个步骤会自动要求模型基于已有信息收尾，这一步也计入上限；同一步失败后的有限重试是额外模型调用，可能增加费用与时间，不计入步骤数。",
+        "note": "只改变这个会话之后的普通回合。调高上限让复杂任务有机会多做几步，但不保证成功，也可能增加模型调用费用。已有记录、Agent 设置、预算和其他会话都不变。\n\n当前答复方式是「执行」：按这里的每轮步骤上限执行。 纯对话与整理回复固定 1 个步骤。之后更换答复方式也不会丢失这里保存的设置。\n\n预算仍会在每次模型调用前检查；它是软上限，正在进行的调用可能让总费用略超。\n\n服务器默认值由部署配置决定；这里可以只为当前会话覆盖它。"
+      }
+    },
+    {
+      "name": "typing 0 shows the localized range error, marks aria-invalid and keeps save disabled",
+      "ok": true,
+      "detail": {
+        "value": "0",
+        "invalid": "true",
+        "errors": [
+          "每轮步骤上限必须是 1–64 的整数。"
+        ]
+      }
+    },
+    {
+      "name": "typing 65 also stays client-side, rejected with the same range message and no API change",
+      "ok": true,
+      "detail": {
+        "errors": [
+          "每轮步骤上限必须是 1–64 的整数。"
+        ],
+        "value": "65"
+      }
+    },
+    {
+      "name": "a valid changed draft (3) clears the error and enables save only after a real change",
+      "ok": true,
+      "detail": {
+        "inputValue": "3",
+        "invalid": null,
+        "errors": [],
+        "button": {
+          "text": "保存上限",
+          "aria": "",
+          "disabled": false,
+          "h": 37,
+          "type": "submit",
+          "cls": "btn btn-primary btn-md"
+        }
+      }
+    },
+    {
+      "name": "saving 3 persists through the real API, updates the card to 本会话设置 and shows the next-turn notice",
+      "ok": true,
+      "detail": {
+        "api": {
+          "max_steps": 3,
+          "source": "session",
+          "default": 12
+        },
+        "card": {
+          "exists": true,
+          "text": "每轮步骤上限\n3 步\n本会话设置\n调整",
+          "value": "3 步",
+          "source": "本会话设置",
+          "buttonText": "调整",
+          "buttonDisabled": false,
+          "buttonH": 32,
+          "hint": null,
+          "notice": "每轮步骤上限已设为 3 步，将从下一轮开始生效。",
+          "activeMatches": true,
+          "activeText": "调整",
+          "docOverflow": false
+        }
+      }
+    },
+    {
+      "name": "the successful change emitted exactly one session.updated-style event carrying the effective value and returned focus to the adjust trigger",
+      "ok": true,
+      "detail": {
+        "before": 0,
+        "after": 1,
+        "last": "session.updated",
+        "max_steps": 3,
+        "activeMatches": true,
+        "activeText": "调整"
+      }
+    },
+    {
+      "name": "the other session stays at the server default and the Agent definition is unchanged by per-session tuning",
+      "ok": true,
+      "detail": {
+        "guard": 12,
+        "agentSame": true
+      }
+    },
+    {
+      "name": "hard reload restores the persisted 3-step override from the server with no notice",
+      "ok": true,
+      "detail": {
+        "value": "3 步",
+        "source": "本会话设置",
+        "notice": null
+      }
+    },
+    {
+      "name": "real browser input accepts exact prompt (188 chars)",
+      "ok": true,
+      "detail": {
+        "length": 188
+      }
+    },
+    {
+      "name": "while the real limited turn is running the adjust control is disabled with the honest wait reason",
+      "ok": true,
+      "detail": {
+        "buttonDisabled": true,
+        "hint": "本轮结束后可调整每轮步骤上限。",
+        "value": "3 步"
+      }
+    },
+    {
+      "name": "the real Flash turn stops exactly at the configured 3-step ceiling with stop_reason max_turns",
+      "ok": true,
+      "detail": {
+        "stop": "max_turns",
+        "elapsed": 10110,
+        "idle": true
+      }
+    },
+    {
+      "name": "only two tool-capable model steps ran before the automatic closing call, and both calls were successful Bash commands",
+      "ok": true,
+      "detail": {
+        "spans": 3,
+        "tools": [
+          {
+            "name": "Bash",
+            "input": {
+              "command": "echo v482:A1 > v482_step_probe.txt",
+              "description": "第1步：写入 v482:A1"
+            },
+            "isError": false,
+            "resultPresent": true
+          },
+          {
+            "name": "Bash",
+            "input": {
+              "command": "echo v482:A2 >> v482_step_probe.txt",
+              "description": "第2步：追加 v482:A2"
+            },
+            "isError": false,
+            "resultPresent": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "the two allowed tool calls wrote only the first two protocol lines; the third was not executed before closing",
+      "ok": true,
+      "detail": {
+        "commands": [
+          {
+            "command": "echo v482:A1 > v482_step_probe.txt",
+            "description": "第1步：写入 v482:A1"
+          },
+          {
+            "command": "echo v482:A2 >> v482_step_probe.txt",
+            "description": "第2步：追加 v482:A2"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the canonical workspace file independently confirms exactly A1 and A2 exist after the capped turn",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "lines": [
+          "v482:A1",
+          "v482:A2"
+        ]
+      }
+    },
+    {
+      "name": "the assistant closing answer acknowledges the budget boundary and mentions the completed evidence without claiming A3 was done",
+      "ok": true,
+      "detail": {
+        "preview": "**未全部完成：本轮只执行了前两步，第 3 步未能执行。**\n\n- 第 1 步：已执行 `echo v482:A1 > v482_step_probe.txt`，工具返回「命令完成，无输出」。\n- 第 2 步：已执行 `echo v482:A2 >> v482_step_probe.txt`，工具返回「命令完成，无输出」。\n- 第 3 步：**未执行**。本轮工具调用额度已用尽，从这里开始工具已停用，我无法再发起 `echo v482:A3 >> v482_step_probe.txt`，也无法读回文件做校验。\n\n因此，我无法原样列出文件内容，因为我从未读取该文件，不能凭空给出，以免编造。按前两条重定向命令推断，文件目前应包含两行 `v482:A1` 与 `v482:A2`，但这只是推断，并未经过实测确认。\n\n下一步建议：在新一轮里先运行 `echo v482:A3 >> v482_step_probe.txt`，再运行 `cat v482_step_probe.txt`，即可补齐第 3 步并读取最终内容。"
+      }
+    },
+    {
+      "name": "after the capped idle turn the adjust trigger is usable again and still shows the session override 3",
+      "ok": true,
+      "detail": {
+        "value": "3 步",
+        "source": "本会话设置",
+        "buttonDisabled": false,
+        "hint": null
+      }
+    },
+    {
+      "name": "the live turn shows nonzero recorded model cost and the workspace file survives the turn",
+      "ok": true,
+      "detail": {
+        "usage": {
+          "model_credits": 0.08,
+          "total_credits": 0.08,
+          "input_tokens": 3521,
+          "output_tokens": 809,
+          "model_calls": 0
+        },
+        "delta": {
+          "total_credits": 0.08,
+          "model_credits": 0.08,
+          "input_tokens": 3521,
+          "output_tokens": 809,
+          "model_calls": 0
+        }
+      }
+    },
+    {
+      "name": "reopening after a real capped turn shows current 3 from 本会话设置, default 12, an enabled reset and a disabled save",
+      "ok": true,
+      "detail": {
+        "stats": [
+          "当前每轮上限\n3 步\n\n来自本会话设置",
+          "服务器默认\n12 步\n\n不会随本会话改变"
+        ],
+        "buttons": [
+          {
+            "text": "",
+            "aria": "关闭弹窗",
+            "disabled": false,
+            "h": 32,
+            "type": "button",
+            "cls": "icon-btn"
+          },
+          {
+            "text": "恢复默认",
+            "aria": "",
+            "disabled": false,
+            "h": 36,
+            "type": "button",
+            "cls": "btn btn-ghost btn-sm session-step-reset"
+          },
+          {
+            "text": "取消",
+            "aria": "",
+            "disabled": false,
+            "h": 37,
+            "type": "button",
+            "cls": "btn btn-secondary btn-md"
+          },
+          {
+            "text": "保存上限",
+            "aria": "",
+            "disabled": true,
+            "h": 37,
+            "type": "submit",
+            "cls": "btn btn-primary btn-md"
+          }
+        ],
+        "rect": {
+          "x": 485,
+          "y": 125,
+          "w": 470,
+          "h": 649
+        }
+      }
+    },
+    {
+      "name": "changing the capped session draft from 3 to 6 enables save",
+      "ok": true,
+      "detail": {
+        "value": "6",
+        "errors": []
+      }
+    },
+    {
+      "name": "raising the limit to 6 saved to the same session with an explicit next-turn notice and preserved focus",
+      "ok": true,
+      "detail": {
+        "api": {
+          "max_steps": 6,
+          "source": "session",
+          "default": 12
+        },
+        "card": {
+          "value": "6 步",
+          "source": "本会话设置",
+          "notice": "每轮步骤上限已设为 6 步，将从下一轮开始生效。",
+          "activeMatches": true
+        }
+      }
+    },
+    {
+      "name": "real browser input accepts exact prompt (125 chars)",
+      "ok": true,
+      "detail": {
+        "length": 125
+      }
+    },
+    {
+      "name": "with the raised allowance the follow-up completes normally (end_turn) within the 6-step ceiling",
+      "ok": true,
+      "detail": {
+        "stop": "end_turn",
+        "spans": 4,
+        "elapsed": 9455,
+        "idle": true
+      }
+    },
+    {
+      "name": "the follow-up used real Bash calls and the workspace now contains all three protocol lines",
+      "ok": true,
+      "detail": {
+        "toolCount": 3,
+        "commands": [
+          {
+            "command": "cat v482_step_probe.txt",
+            "description": "读取当前文件内容"
+          },
+          {
+            "command": "echo v482:A3 >> v482_step_probe.txt",
+            "description": "追加第3步的 v482:A3"
+          },
+          {
+            "command": "cat v482_step_probe.txt",
+            "description": "再次读取验证完整内容"
+          }
+        ],
+        "lines": [
+          "v482:A1",
+          "v482:A2",
+          "v482:A3"
+        ]
+      }
+    },
+    {
+      "name": "the final readback answer reports completion with the actual three-line file content",
+      "ok": true,
+      "detail": {
+        "preview": "三步文件协议已全部完成：读取时文件含 A1、A2 两行，缺少第 3 步，我已在单独一次调用中追加 `echo v482:A3 >> v482_step_probe.txt`，再次读取确认无误，未重做前两步。\n\n文件 `v482_step_probe.txt` 的完整内容原样如下：\n\n```\nv482:A1\nv482:A2\nv482:A3\n```"
+      }
+    },
+    {
+      "name": "after the completed turn the dialog shows the persisted 6-step override with an enabled restore-default action",
+      "ok": true,
+      "detail": {
+        "input": "6",
+        "stats": [
+          "当前每轮上限\n6 步\n\n来自本会话设置",
+          "服务器默认\n12 步\n\n不会随本会话改变"
+        ],
+        "buttons": [
+          {
+            "text": "",
+            "aria": "关闭弹窗",
+            "disabled": false,
+            "h": 32,
+            "type": "button",
+            "cls": "icon-btn"
+          },
+          {
+            "text": "恢复默认",
+            "aria": "",
+            "disabled": false,
+            "h": 36,
+            "type": "button",
+            "cls": "btn btn-ghost btn-sm session-step-reset"
+          },
+          {
+            "text": "取消",
+            "aria": "",
+            "disabled": false,
+            "h": 37,
+            "type": "button",
+            "cls": "btn btn-secondary btn-md"
+          },
+          {
+            "text": "保存上限",
+            "aria": "",
+            "disabled": true,
+            "h": 37,
+            "type": "submit",
+            "cls": "btn btn-primary btn-md"
+          }
+        ]
+      }
+    },
+    {
+      "name": "restore-default clears the override, returns to 12 from 服务器默认, shows the notice and does not spend credits",
+      "ok": true,
+      "detail": {
+        "api": {
+          "max_steps": 12,
+          "source": "server",
+          "default": 12,
+          "usageUnchanged": true
+        },
+        "card": {
+          "value": "12 步",
+          "source": "服务器默认",
+          "notice": "已恢复服务器默认的每轮步骤上限（12 步），将从下一轮开始生效。",
+          "activeMatches": true
+        }
+      }
+    },
+    {
+      "name": "hard reload after reset shows the server default again with no session override",
+      "ok": true,
+      "detail": {
+        "value": "12 步",
+        "source": "服务器默认"
+      }
+    },
+    {
+      "name": "no browser console, runtime, log or HTTP errors occurred in the live step-limit flow",
+      "ok": true,
+      "detail": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "http": []
+      }
+    },
+    {
+      "name": "all recorded axe states have zero automatic violations; color-contrast incomplete findings are retained and never counted as a pass",
+      "ok": true,
+      "detail": [
+        {
+          "state": "initial-default-card",
+          "violations": 0,
+          "passes": 39,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 3
+            }
+          ],
+          "incompleteNodes": 3
+        },
+        {
+          "state": "step-dialog-default",
+          "violations": 0,
+          "passes": 33,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 1
+            }
+          ],
+          "incompleteNodes": 1
+        },
+        {
+          "state": "step-dialog-invalid-zero",
+          "violations": 0,
+          "passes": 33,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 1
+            }
+          ],
+          "incompleteNodes": 1
+        },
+        {
+          "state": "step-dialog-valid-three",
+          "violations": 0,
+          "passes": 33,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 1
+            }
+          ],
+          "incompleteNodes": 1
+        },
+        {
+          "state": "limit-three-saved",
+          "violations": 0,
+          "passes": 40,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 1
+            }
+          ],
+          "incompleteNodes": 1
+        },
+        {
+          "state": "busy-step-limit-disabled",
+          "violations": 0,
+          "passes": 40,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 6
+            }
+          ],
+          "incompleteNodes": 6
+        },
+        {
+          "state": "capped-turn-result",
+          "violations": 0,
+          "passes": 43,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 17
+            }
+          ],
+          "incompleteNodes": 17
+        },
+        {
+          "state": "step-dialog-current-three",
+          "violations": 0,
+          "passes": 33,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 3
+            }
+          ],
+          "incompleteNodes": 3
+        },
+        {
+          "state": "limit-six-saved",
+          "violations": 0,
+          "passes": 43,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 14
+            }
+          ],
+          "incompleteNodes": 14
+        },
+        {
+          "state": "continued-turn-complete",
+          "violations": 0,
+          "passes": 43,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 17
+            }
+          ],
+          "incompleteNodes": 17
+        },
+        {
+          "state": "step-dialog-current-six",
+          "violations": 0,
+          "passes": 33,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 1
+            }
+          ],
+          "incompleteNodes": 1
+        },
+        {
+          "state": "default-restored",
+          "violations": 0,
+          "passes": 43,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 17
+            }
+          ],
+          "incompleteNodes": 17
+        }
+      ]
+    },
+    {
+      "name": "browser made exactly three successful per-session max_steps mutations in order: 3 → 6 → null (reset); invalid drafts issued none",
+      "ok": true,
+      "detail": {
+        "exactSessionPosts": [
+          {
+            "max_steps": 3
+          },
+          {
+            "max_steps": 6
+          },
+          {
+            "max_steps": null
+          }
+        ]
+      }
+    }
+  ],
+  "axe": [
+    {
+      "state": "initial-default-card",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 39,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 3
+        }
+      ],
+      "incompleteNodes": 3
+    },
+    {
+      "state": "step-dialog-default",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 33,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 1
+        }
+      ],
+      "incompleteNodes": 1
+    },
+    {
+      "state": "step-dialog-invalid-zero",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 33,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 1
+        }
+      ],
+      "incompleteNodes": 1
+    },
+    {
+      "state": "step-dialog-valid-three",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 33,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 1
+        }
+      ],
+      "incompleteNodes": 1
+    },
+    {
+      "state": "limit-three-saved",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 40,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 1
+        }
+      ],
+      "incompleteNodes": 1
+    },
+    {
+      "state": "busy-step-limit-disabled",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 40,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 6
+        }
+      ],
+      "incompleteNodes": 6
+    },
+    {
+      "state": "capped-turn-result",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 43,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 17
+        }
+      ],
+      "incompleteNodes": 17
+    },
+    {
+      "state": "step-dialog-current-three",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 33,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 3
+        }
+      ],
+      "incompleteNodes": 3
+    },
+    {
+      "state": "limit-six-saved",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 43,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 14
+        }
+      ],
+      "incompleteNodes": 14
+    },
+    {
+      "state": "continued-turn-complete",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 43,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 17
+        }
+      ],
+      "incompleteNodes": 17
+    },
+    {
+      "state": "step-dialog-current-six",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 33,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 1
+        }
+      ],
+      "incompleteNodes": 1
+    },
+    {
+      "state": "default-restored",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 43,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 17
+        }
+      ],
+      "incompleteNodes": 17
+    }
+  ],
+  "turns": {
+    "capped": {
+      "idle": true,
+      "elapsed": 10110,
+      "stopReason": "max_turns",
+      "spans": 3,
+      "spanErrors": 0,
+      "toolCalls": [
+        {
+          "id": "evt_0b7fc469630da1e8e89982b2b90e76d5",
+          "name": "Bash",
+          "input": {
+            "command": "echo v482:A1 > v482_step_probe.txt",
+            "description": "第1步：写入 v482:A1"
+          },
+          "resultPresent": true,
+          "isError": false,
+          "resultText": "（命令完成，无输出）"
+        },
+        {
+          "id": "evt_153f9b27254bff34151fda8c6f344cd3",
+          "name": "Bash",
+          "input": {
+            "command": "echo v482:A2 >> v482_step_probe.txt",
+            "description": "第2步：追加 v482:A2"
+          },
+          "resultPresent": true,
+          "isError": false,
+          "resultText": "（命令完成，无输出）"
+        }
+      ],
+      "answer": "**未全部完成：本轮只执行了前两步，第 3 步未能执行。**\n\n- 第 1 步：已执行 `echo v482:A1 > v482_step_probe.txt`，工具返回「命令完成，无输出」。\n- 第 2 步：已执行 `echo v482:A2 >> v482_step_probe.txt`，工具返回「命令完成，无输出」。\n- 第 3 步：**未执行**。本轮工具调用额度已用尽，从这里开始工具已停用，我无法再发起 `echo v482:A3 >> v482_step_probe.txt`，也无法读回文件做校验。\n\n因此，我无法原样列出文件内容，因为我从未读取该文件，不能凭空给出，以免编造。按前两条重定向命令推断，文件目前应包含两行 `v482:A1` 与 `v482:A2`，但这只是推断，并未经过实测确认。\n\n下一步建议：在新一轮里先运行 `echo v482:A3 >> v482_step_probe.txt`，再运行 `cat v482_step_probe.txt`，即可补齐第 3 步并读取最终内容。",
+      "eventTypes": [
+        "user.message",
+        "session.status_running",
+        "span.model_request_start",
+        "agent.thinking",
+        "span.model_request_end",
+        "agent.tool_use",
+        "agent.tool_result",
+        "span.model_request_start",
+        "agent.thinking",
+        "span.model_request_end",
+        "agent.tool_use",
+        "agent.tool_result",
+        "span.model_request_start",
+        "agent.thinking",
+        "agent.message",
+        "span.model_request_end",
+        "session.usage",
+        "session.status_idle"
+      ],
+      "usage": {
+        "model_credits": 0.08,
+        "total_credits": 0.08,
+        "input_tokens": 3521,
+        "output_tokens": 809,
+        "model_calls": 0
+      },
+      "usageDelta": {
+        "total_credits": 0.08,
+        "model_credits": 0.08,
+        "input_tokens": 3521,
+        "output_tokens": 809,
+        "model_calls": 0
+      },
+      "probeFile": {
+        "status": 200,
+        "content": "v482:A1\nv482:A2\n",
+        "lines": [
+          "v482:A1",
+          "v482:A2"
+        ]
+      }
+    },
+    "continued": {
+      "idle": true,
+      "elapsed": 9455,
+      "stopReason": "end_turn",
+      "spans": 4,
+      "spanErrors": 0,
+      "toolCalls": [
+        {
+          "id": "evt_f133ca112d45e930ac60e03bf00530fb",
+          "name": "Bash",
+          "input": {
+            "command": "cat v482_step_probe.txt",
+            "description": "读取当前文件内容"
+          },
+          "resultPresent": true,
+          "isError": false,
+          "resultText": "v482:A1\nv482:A2\n"
+        },
+        {
+          "id": "evt_ef39ee3b5cc50f38dcaf8ba6836aac85",
+          "name": "Bash",
+          "input": {
+            "command": "echo v482:A3 >> v482_step_probe.txt",
+            "description": "追加第3步的 v482:A3"
+          },
+          "resultPresent": true,
+          "isError": false,
+          "resultText": "（命令完成，无输出）"
+        },
+        {
+          "id": "evt_bcf13da7e8b9ee0e3720194b0f23cdb4",
+          "name": "Bash",
+          "input": {
+            "command": "cat v482_step_probe.txt",
+            "description": "再次读取验证完整内容"
+          },
+          "resultPresent": true,
+          "isError": false,
+          "resultText": "v482:A1\nv482:A2\nv482:A3\n"
+        }
+      ],
+      "answer": "三步文件协议已全部完成：读取时文件含 A1、A2 两行，缺少第 3 步，我已在单独一次调用中追加 `echo v482:A3 >> v482_step_probe.txt`，再次读取确认无误，未重做前两步。\n\n文件 `v482_step_probe.txt` 的完整内容原样如下：\n\n```\nv482:A1\nv482:A2\nv482:A3\n```",
+      "eventTypes": [
+        "user.message",
+        "session.status_running",
+        "span.model_request_start",
+        "agent.thinking",
+        "span.model_request_end",
+        "agent.tool_use",
+        "agent.tool_result",
+        "span.model_request_start",
+        "agent.thinking",
+        "span.model_request_end",
+        "agent.tool_use",
+        "agent.tool_result",
+        "span.model_request_start",
+        "span.model_request_end",
+        "agent.tool_use",
+        "agent.tool_result",
+        "span.model_request_start",
+        "agent.message",
+        "span.model_request_end",
+        "session.usage",
+        "session.status_idle"
+      ],
+      "usage": {
+        "model_credits": 0.2,
+        "total_credits": 0.2,
+        "input_tokens": 10927,
+        "output_tokens": 1131,
+        "model_calls": 0
+      },
+      "usageDelta": {
+        "total_credits": 0.12,
+        "model_credits": 0.12,
+        "input_tokens": 7406,
+        "output_tokens": 322,
+        "model_calls": 0
+      },
+      "probeFile": {
+        "status": 200,
+        "content": "v482:A1\nv482:A2\nv482:A3\n",
+        "lines": [
+          "v482:A1",
+          "v482:A2",
+          "v482:A3"
+        ]
+      }
+    }
+  },
+  "dialogs": {
+    "initialCard": {
+      "exists": true,
+      "text": "每轮步骤上限\n12 步\n服务器默认\n调整",
+      "value": "12 步",
+      "source": "服务器默认",
+      "buttonText": "调整",
+      "buttonDisabled": false,
+      "buttonH": 32,
+      "hint": null,
+      "notice": null,
+      "activeMatches": false,
+      "activeText": "YangCloud\nCLOUD AGENTS\nY\nYangCloud 工作空间\n所有者\n开始\n概览\n场景模板\n智能体平台\n智能体\n会话\n收藏回答\n部署\n资源\n环",
+      "docOverflow": false
+    },
+    "initialDialog": {
+      "open": true,
+      "title": "调整每轮步骤上限",
+      "sub": "为这个会话的复杂任务留出更多步骤；只影响之后的回合，不改写智能体，也不改变服务器默认值。",
+      "body": "调整每轮步骤上限\n\n为这个会话的复杂任务留出更多步骤；只影响之后的回合，不改写智能体，也不改变服务器默认值。\n\n当前每轮上限\n12 步\n\n来自服务器默认\n\n服务器默认\n12 步\n\n不会随本会话改变\n\n新的每轮步骤上限\n步\n\n输入 1–64 的整数。普通执行回合的最后一个步骤会自动要求模型基于已有信息收尾，这一步也计入上限；同一步失败后的有限重试是额外模型调用，可能增加费用与时间，不计入步骤数。\n\n只改变这个会话之后的普通回合。调高上限让复杂任务有机会多做几步，但不保证成功，也可能增加模型调用费用。已有记录、Agent 设置、预算和其他会话都不变。\n\n当前答复方式是「执行」：按这里的每轮步骤上限执行。 纯对话与整理回复固定 1 个步骤。之后更换答复方式也不会丢失这里保存的设置。\n\n预算仍会在每次模型调用前检查；它是软上限，正在进行的调用可能让总费用略超。\n\n服务器默认值由部署配置决定；这里可以只为当前会话覆盖它。\n\n恢复默认\n取消\n保存上限",
+      "ariaBusy": "false",
+      "inputValue": "12",
+      "inputType": "number",
+      "inputMin": "1",
+      "inputMax": "64",
+      "inputStep": "1",
+      "inputDisabled": false,
+      "invalid": null,
+      "hint": "输入 1–64 的整数。普通执行回合的最后一个步骤会自动要求模型基于已有信息收尾，这一步也计入上限；同一步失败后的有限重试是额外模型调用，可能增加费用与时间，不计入步骤数。",
+      "note": "只改变这个会话之后的普通回合。调高上限让复杂任务有机会多做几步，但不保证成功，也可能增加模型调用费用。已有记录、Agent 设置、预算和其他会话都不变。\n\n当前答复方式是「执行」：按这里的每轮步骤上限执行。 纯对话与整理回复固定 1 个步骤。之后更换答复方式也不会丢失这里保存的设置。\n\n预算仍会在每次模型调用前检查；它是软上限，正在进行的调用可能让总费用略超。\n\n服务器默认值由部署配置决定；这里可以只为当前会话覆盖它。",
+      "errors": [],
+      "stats": [
+        "当前每轮上限\n12 步\n\n来自服务器默认",
+        "服务器默认\n12 步\n\n不会随本会话改变"
+      ],
+      "buttons": [
+        {
+          "text": "",
+          "aria": "关闭弹窗",
+          "disabled": false,
+          "h": 32,
+          "type": "button",
+          "cls": "icon-btn"
+        },
+        {
+          "text": "恢复默认",
+          "aria": "",
+          "disabled": true,
+          "h": 36,
+          "type": "button",
+          "cls": "btn btn-ghost btn-sm session-step-reset"
+        },
+        {
+          "text": "取消",
+          "aria": "",
+          "disabled": false,
+          "h": 37,
+          "type": "button",
+          "cls": "btn btn-secondary btn-md"
+        },
+        {
+          "text": "保存上限",
+          "aria": "",
+          "disabled": true,
+          "h": 37,
+          "type": "submit",
+          "cls": "btn btn-primary btn-md"
+        }
+      ],
+      "fits": true,
+      "rect": {
+        "x": 485,
+        "y": 125,
+        "w": 470,
+        "h": 649
+      },
+      "innerOverflow": false,
+      "docOverflow": false,
+      "activeTag": "INPUT",
+      "activeTagInput": true
+    },
+    "invalidZero": {
+      "open": true,
+      "title": "调整每轮步骤上限",
+      "sub": "为这个会话的复杂任务留出更多步骤；只影响之后的回合，不改写智能体，也不改变服务器默认值。",
+      "body": "调整每轮步骤上限\n\n为这个会话的复杂任务留出更多步骤；只影响之后的回合，不改写智能体，也不改变服务器默认值。\n\n当前每轮上限\n12 步\n\n来自服务器默认\n\n服务器默认\n12 步\n\n不会随本会话改变\n\n新的每轮步骤上限\n步\n\n输入 1–64 的整数。普通执行回合的最后一个步骤会自动要求模型基于已有信息收尾，这一步也计入上限；同一步失败后的有限重试是额外模型调用，可能增加费用与时间，不计入步骤数。\n\n每轮步骤上限必须是 1–64 的整数。\n\n只改变这个会话之后的普通回合。调高上限让复杂任务有机会多做几步，但不保证成功，也可能增加模型调用费用。已有记录、Agent 设置、预算和其他会话都不变。\n\n当前答复方式是「执行」：按这里的每轮步骤上限执行。 纯对话与整理回复固定 1 个步骤。之后更换答复方式也不会丢失这里保存的设置。\n\n预算仍会在每次模型调用前检查；它是软上限，正在进行的调用可能让总费用略超。\n\n服务器默认值由部署配置决定；这里可以只为当前会话覆盖它。\n\n恢复默认\n取消\n保存上限",
+      "ariaBusy": "false",
+      "inputValue": "0",
+      "inputType": "number",
+      "inputMin": "1",
+      "inputMax": "64",
+      "inputStep": "1",
+      "inputDisabled": false,
+      "invalid": "true",
+      "hint": "输入 1–64 的整数。普通执行回合的最后一个步骤会自动要求模型基于已有信息收尾，这一步也计入上限；同一步失败后的有限重试是额外模型调用，可能增加费用与时间，不计入步骤数。",
+      "note": "只改变这个会话之后的普通回合。调高上限让复杂任务有机会多做几步，但不保证成功，也可能增加模型调用费用。已有记录、Agent 设置、预算和其他会话都不变。\n\n当前答复方式是「执行」：按这里的每轮步骤上限执行。 纯对话与整理回复固定 1 个步骤。之后更换答复方式也不会丢失这里保存的设置。\n\n预算仍会在每次模型调用前检查；它是软上限，正在进行的调用可能让总费用略超。\n\n服务器默认值由部署配置决定；这里可以只为当前会话覆盖它。",
+      "errors": [
+        "每轮步骤上限必须是 1–64 的整数。"
+      ],
+      "stats": [
+        "当前每轮上限\n12 步\n\n来自服务器默认",
+        "服务器默认\n12 步\n\n不会随本会话改变"
+      ],
+      "buttons": [
+        {
+          "text": "",
+          "aria": "关闭弹窗",
+          "disabled": false,
+          "h": 32,
+          "type": "button",
+          "cls": "icon-btn"
+        },
+        {
+          "text": "恢复默认",
+          "aria": "",
+          "disabled": true,
+          "h": 36,
+          "type": "button",
+          "cls": "btn btn-ghost btn-sm session-step-reset"
+        },
+        {
+          "text": "取消",
+          "aria": "",
+          "disabled": false,
+          "h": 37,
+          "type": "button",
+          "cls": "btn btn-secondary btn-md"
+        },
+        {
+          "text": "保存上限",
+          "aria": "",
+          "disabled": true,
+          "h": 37,
+          "type": "submit",
+          "cls": "btn btn-primary btn-md"
+        }
+      ],
+      "fits": true,
+      "rect": {
+        "x": 485,
+        "y": 111,
+        "w": 470,
+        "h": 678
+      },
+      "innerOverflow": false,
+      "docOverflow": false,
+      "activeTag": "INPUT",
+      "activeTagInput": true
+    },
+    "validThree": {
+      "open": true,
+      "title": "调整每轮步骤上限",
+      "sub": "为这个会话的复杂任务留出更多步骤；只影响之后的回合，不改写智能体，也不改变服务器默认值。",
+      "body": "调整每轮步骤上限\n\n为这个会话的复杂任务留出更多步骤；只影响之后的回合，不改写智能体，也不改变服务器默认值。\n\n当前每轮上限\n12 步\n\n来自服务器默认\n\n服务器默认\n12 步\n\n不会随本会话改变\n\n新的每轮步骤上限\n步\n\n输入 1–64 的整数。普通执行回合的最后一个步骤会自动要求模型基于已有信息收尾，这一步也计入上限；同一步失败后的有限重试是额外模型调用，可能增加费用与时间，不计入步骤数。\n\n只改变这个会话之后的普通回合。调高上限让复杂任务有机会多做几步，但不保证成功，也可能增加模型调用费用。已有记录、Agent 设置、预算和其他会话都不变。\n\n当前答复方式是「执行」：按这里的每轮步骤上限执行。 纯对话与整理回复固定 1 个步骤。之后更换答复方式也不会丢失这里保存的设置。\n\n预算仍会在每次模型调用前检查；它是软上限，正在进行的调用可能让总费用略超。\n\n服务器默认值由部署配置决定；这里可以只为当前会话覆盖它。\n\n恢复默认\n取消\n保存上限",
+      "ariaBusy": "false",
+      "inputValue": "3",
+      "inputType": "number",
+      "inputMin": "1",
+      "inputMax": "64",
+      "inputStep": "1",
+      "inputDisabled": false,
+      "invalid": null,
+      "hint": "输入 1–64 的整数。普通执行回合的最后一个步骤会自动要求模型基于已有信息收尾，这一步也计入上限；同一步失败后的有限重试是额外模型调用，可能增加费用与时间，不计入步骤数。",
+      "note": "只改变这个会话之后的普通回合。调高上限让复杂任务有机会多做几步，但不保证成功，也可能增加模型调用费用。已有记录、Agent 设置、预算和其他会话都不变。\n\n当前答复方式是「执行」：按这里的每轮步骤上限执行。 纯对话与整理回复固定 1 个步骤。之后更换答复方式也不会丢失这里保存的设置。\n\n预算仍会在每次模型调用前检查；它是软上限，正在进行的调用可能让总费用略超。\n\n服务器默认值由部署配置决定；这里可以只为当前会话覆盖它。",
+      "errors": [],
+      "stats": [
+        "当前每轮上限\n12 步\n\n来自服务器默认",
+        "服务器默认\n12 步\n\n不会随本会话改变"
+      ],
+      "buttons": [
+        {
+          "text": "",
+          "aria": "关闭弹窗",
+          "disabled": false,
+          "h": 32,
+          "type": "button",
+          "cls": "icon-btn"
+        },
+        {
+          "text": "恢复默认",
+          "aria": "",
+          "disabled": true,
+          "h": 36,
+          "type": "button",
+          "cls": "btn btn-ghost btn-sm session-step-reset"
+        },
+        {
+          "text": "取消",
+          "aria": "",
+          "disabled": false,
+          "h": 37,
+          "type": "button",
+          "cls": "btn btn-secondary btn-md"
+        },
+        {
+          "text": "保存上限",
+          "aria": "",
+          "disabled": false,
+          "h": 37,
+          "type": "submit",
+          "cls": "btn btn-primary btn-md"
+        }
+      ],
+      "fits": true,
+      "rect": {
+        "x": 485,
+        "y": 125,
+        "w": 470,
+        "h": 649
+      },
+      "innerOverflow": false,
+      "docOverflow": false,
+      "activeTag": "INPUT",
+      "activeTagInput": true
+    },
+    "afterSetThree": {
+      "exists": true,
+      "text": "每轮步骤上限\n3 步\n本会话设置\n调整",
+      "value": "3 步",
+      "source": "本会话设置",
+      "buttonText": "调整",
+      "buttonDisabled": false,
+      "buttonH": 32,
+      "hint": null,
+      "notice": "每轮步骤上限已设为 3 步，将从下一轮开始生效。",
+      "activeMatches": true,
+      "activeText": "调整",
+      "docOverflow": false
+    },
+    "busyCard": {
+      "exists": true,
+      "text": "每轮步骤上限\n3 步\n本会话设置\n调整",
+      "value": "3 步",
+      "source": "本会话设置",
+      "buttonText": "调整",
+      "buttonDisabled": true,
+      "buttonH": 32,
+      "hint": "本轮结束后可调整每轮步骤上限。",
+      "notice": null,
+      "activeMatches": false,
+      "activeText": "YangCloud\nCLOUD AGENTS\nY\nYangCloud 工作空间\n所有者\n开始\n概览\n场景模板\n智能体平台\n智能体\n会话\n收藏回答\n部署\n资源\n环",
+      "docOverflow": false
+    },
+    "afterCappedTurn": {
+      "exists": true,
+      "text": "每轮步骤上限\n3 步\n本会话设置\n调整",
+      "value": "3 步",
+      "source": "本会话设置",
+      "buttonText": "调整",
+      "buttonDisabled": false,
+      "buttonH": 32,
+      "hint": null,
+      "notice": null,
+      "activeMatches": false,
+      "activeText": "YangCloud\nCLOUD AGENTS\nY\nYangCloud 工作空间\n所有者\n开始\n概览\n场景模板\n智能体平台\n智能体\n会话\n收藏回答\n部署\n资源\n环",
+      "docOverflow": false
+    },
+    "dialogAfterCap": {
+      "open": true,
+      "title": "调整每轮步骤上限",
+      "sub": "为这个会话的复杂任务留出更多步骤；只影响之后的回合，不改写智能体，也不改变服务器默认值。",
+      "body": "调整每轮步骤上限\n\n为这个会话的复杂任务留出更多步骤；只影响之后的回合，不改写智能体，也不改变服务器默认值。\n\n当前每轮上限\n3 步\n\n来自本会话设置\n\n服务器默认\n12 步\n\n不会随本会话改变\n\n新的每轮步骤上限\n步\n\n输入 1–64 的整数。普通执行回合的最后一个步骤会自动要求模型基于已有信息收尾，这一步也计入上限；同一步失败后的有限重试是额外模型调用，可能增加费用与时间，不计入步骤数。\n\n只改变这个会话之后的普通回合。调高上限让复杂任务有机会多做几步，但不保证成功，也可能增加模型调用费用。已有记录、Agent 设置、预算和其他会话都不变。\n\n当前答复方式是「执行」：按这里的每轮步骤上限执行。 纯对话与整理回复固定 1 个步骤。之后更换答复方式也不会丢失这里保存的设置。\n\n预算仍会在每次模型调用前检查；它是软上限，正在进行的调用可能让总费用略超。\n\n「恢复默认」会清除本会话的单独设置，改用服务器当前的默认值。\n\n恢复默认\n取消\n保存上限",
+      "ariaBusy": "false",
+      "inputValue": "3",
+      "inputType": "number",
+      "inputMin": "1",
+      "inputMax": "64",
+      "inputStep": "1",
+      "inputDisabled": false,
+      "invalid": null,
+      "hint": "输入 1–64 的整数。普通执行回合的最后一个步骤会自动要求模型基于已有信息收尾，这一步也计入上限；同一步失败后的有限重试是额外模型调用，可能增加费用与时间，不计入步骤数。",
+      "note": "只改变这个会话之后的普通回合。调高上限让复杂任务有机会多做几步，但不保证成功，也可能增加模型调用费用。已有记录、Agent 设置、预算和其他会话都不变。\n\n当前答复方式是「执行」：按这里的每轮步骤上限执行。 纯对话与整理回复固定 1 个步骤。之后更换答复方式也不会丢失这里保存的设置。\n\n预算仍会在每次模型调用前检查；它是软上限，正在进行的调用可能让总费用略超。\n\n「恢复默认」会清除本会话的单独设置，改用服务器当前的默认值。",
+      "errors": [],
+      "stats": [
+        "当前每轮上限\n3 步\n\n来自本会话设置",
+        "服务器默认\n12 步\n\n不会随本会话改变"
+      ],
+      "buttons": [
+        {
+          "text": "",
+          "aria": "关闭弹窗",
+          "disabled": false,
+          "h": 32,
+          "type": "button",
+          "cls": "icon-btn"
+        },
+        {
+          "text": "恢复默认",
+          "aria": "",
+          "disabled": false,
+          "h": 36,
+          "type": "button",
+          "cls": "btn btn-ghost btn-sm session-step-reset"
+        },
+        {
+          "text": "取消",
+          "aria": "",
+          "disabled": false,
+          "h": 37,
+          "type": "button",
+          "cls": "btn btn-secondary btn-md"
+        },
+        {
+          "text": "保存上限",
+          "aria": "",
+          "disabled": true,
+          "h": 37,
+          "type": "submit",
+          "cls": "btn btn-primary btn-md"
+        }
+      ],
+      "fits": true,
+      "rect": {
+        "x": 485,
+        "y": 125,
+        "w": 470,
+        "h": 649
+      },
+      "innerOverflow": false,
+      "docOverflow": false,
+      "activeTag": "INPUT",
+      "activeTagInput": true
+    },
+    "beforeReset": {
+      "open": true,
+      "title": "调整每轮步骤上限",
+      "sub": "为这个会话的复杂任务留出更多步骤；只影响之后的回合，不改写智能体，也不改变服务器默认值。",
+      "body": "调整每轮步骤上限\n\n为这个会话的复杂任务留出更多步骤；只影响之后的回合，不改写智能体，也不改变服务器默认值。\n\n当前每轮上限\n6 步\n\n来自本会话设置\n\n服务器默认\n12 步\n\n不会随本会话改变\n\n新的每轮步骤上限\n步\n\n输入 1–64 的整数。普通执行回合的最后一个步骤会自动要求模型基于已有信息收尾，这一步也计入上限；同一步失败后的有限重试是额外模型调用，可能增加费用与时间，不计入步骤数。\n\n只改变这个会话之后的普通回合。调高上限让复杂任务有机会多做几步，但不保证成功，也可能增加模型调用费用。已有记录、Agent 设置、预算和其他会话都不变。\n\n当前答复方式是「执行」：按这里的每轮步骤上限执行。 纯对话与整理回复固定 1 个步骤。之后更换答复方式也不会丢失这里保存的设置。\n\n预算仍会在每次模型调用前检查；它是软上限，正在进行的调用可能让总费用略超。\n\n「恢复默认」会清除本会话的单独设置，改用服务器当前的默认值。\n\n恢复默认\n取消\n保存上限",
+      "ariaBusy": "false",
+      "inputValue": "6",
+      "inputType": "number",
+      "inputMin": "1",
+      "inputMax": "64",
+      "inputStep": "1",
+      "inputDisabled": false,
+      "invalid": null,
+      "hint": "输入 1–64 的整数。普通执行回合的最后一个步骤会自动要求模型基于已有信息收尾，这一步也计入上限；同一步失败后的有限重试是额外模型调用，可能增加费用与时间，不计入步骤数。",
+      "note": "只改变这个会话之后的普通回合。调高上限让复杂任务有机会多做几步，但不保证成功，也可能增加模型调用费用。已有记录、Agent 设置、预算和其他会话都不变。\n\n当前答复方式是「执行」：按这里的每轮步骤上限执行。 纯对话与整理回复固定 1 个步骤。之后更换答复方式也不会丢失这里保存的设置。\n\n预算仍会在每次模型调用前检查；它是软上限，正在进行的调用可能让总费用略超。\n\n「恢复默认」会清除本会话的单独设置，改用服务器当前的默认值。",
+      "errors": [],
+      "stats": [
+        "当前每轮上限\n6 步\n\n来自本会话设置",
+        "服务器默认\n12 步\n\n不会随本会话改变"
+      ],
+      "buttons": [
+        {
+          "text": "",
+          "aria": "关闭弹窗",
+          "disabled": false,
+          "h": 32,
+          "type": "button",
+          "cls": "icon-btn"
+        },
+        {
+          "text": "恢复默认",
+          "aria": "",
+          "disabled": false,
+          "h": 36,
+          "type": "button",
+          "cls": "btn btn-ghost btn-sm session-step-reset"
+        },
+        {
+          "text": "取消",
+          "aria": "",
+          "disabled": false,
+          "h": 37,
+          "type": "button",
+          "cls": "btn btn-secondary btn-md"
+        },
+        {
+          "text": "保存上限",
+          "aria": "",
+          "disabled": true,
+          "h": 37,
+          "type": "submit",
+          "cls": "btn btn-primary btn-md"
+        }
+      ],
+      "fits": true,
+      "rect": {
+        "x": 485,
+        "y": 125,
+        "w": 470,
+        "h": 649
+      },
+      "innerOverflow": false,
+      "docOverflow": false,
+      "activeTag": "INPUT",
+      "activeTagInput": true
+    }
+  },
+  "limits": {
+    "first": {
+      "session": {
+        "max_steps": 3,
+        "max_steps_source": "session",
+        "default_max_steps": 12
+      },
+      "usage": {
+        "model_credits": 0,
+        "total_credits": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "model_calls": 0
+      },
+      "eventCount": 1,
+      "lastEventType": "session.updated",
+      "lastEvent": {
+        "id": "evt_b838593b99bc9360d6ed5402c4680ec9",
+        "type": "session.updated",
+        "title": "QA v4.82.0 每轮步骤上限 desktop my3vemai",
+        "max_steps": 3,
+        "max_steps_source": "session",
+        "default_max_steps": 12,
+        "processed_at": "2026-12-26T03:39:24.033Z"
+      },
+      "beforeEventCount": 0,
+      "changedFields": [
+        "id",
+        "type",
+        "title",
+        "max_steps",
+        "max_steps_source",
+        "default_max_steps",
+        "processed_at"
+      ]
+    },
+    "second": {
+      "max_steps": 6,
+      "source": "session",
+      "default": 12
+    },
+    "reset": {
+      "max_steps": 12,
+      "source": "server",
+      "default": 12,
+      "usageUnchanged": true
+    }
+  },
+  "screens": [
+    {
+      "file": "v4.82.0-session-step-limit-desktop-01-default-limit.png"
+    },
+    {
+      "file": "v4.82.0-session-step-limit-desktop-02-dialog-default.png"
+    },
+    {
+      "file": "v4.82.0-session-step-limit-desktop-03-invalid-zero.png"
+    },
+    {
+      "file": "v4.82.0-session-step-limit-desktop-04-ready-save-three.png"
+    },
+    {
+      "file": "v4.82.0-session-step-limit-desktop-05-saved-limit-three.png"
+    },
+    {
+      "file": "v4.82.0-session-step-limit-desktop-06-busy-limit-disabled.png"
+    },
+    {
+      "file": "v4.82.0-session-step-limit-desktop-07-first-turn-capped.png"
+    },
+    {
+      "file": "v4.82.0-session-step-limit-desktop-08-dialog-current-three.png"
+    },
+    {
+      "file": "v4.82.0-session-step-limit-desktop-09-raised-limit-six.png"
+    },
+    {
+      "file": "v4.82.0-session-step-limit-desktop-10-continued-turn-complete.png"
+    },
+    {
+      "file": "v4.82.0-session-step-limit-desktop-11-dialog-reset-option.png"
+    },
+    {
+      "file": "v4.82.0-session-step-limit-desktop-12-default-restored.png"
+    }
+  ],
+  "fixture": {
+    "agentId": "agent_9c0decfb4f5b87831f5755a2",
+    "agentName": "QA v4.82.0 步骤上限助手 desktop my3vemai",
+    "model": "opencode-go:deepseek-v4.1-flash",
+    "sessionId": "sess_1894e9aa91fb47e4bc4d2ccb",
+    "guardId": "sess_e0c0ee7fc845424be314ed08",
+    "responseMode": "execute",
+    "tools": null,
+    "modelName": "DeepSeek V4.1 Flash 1214"
+  },
+  "cleanup": {
+    "session sess_1894e9aa91fb47e4bc4d2ccb": 200,
+    "guard sess_e0c0ee7fc845424be314ed08": 200,
+    "agent agent_9c0decfb4f5b87831f5755a2": 200
+  },
+  "errors": {
+    "console": [],
+    "runtime": [],
+    "log": [],
+    "http": []
+  },
+  "apiCalls": {
+    "exactSessionPosts": [
+      {
+        "max_steps": 3
+      },
+      {
+        "max_steps": 6
+      },
+      {
+        "max_steps": null
+      }
+    ]
+  },
+  "summary": {
+    "passed": 34,
+    "total": 34,
+    "capped": {
+      "stop": "max_turns",
+      "spans": 3,
+      "tools": 2
+    },
+    "continued": {
+      "stop": "end_turn",
+      "spans": 4,
+      "tools": 3
+    }
+  }
+}

@@ -13,6 +13,7 @@ import { planTurnRecovery } from './turn-checkpoint.ts';
 import { effectiveResponseMode } from './agent-response-mode.ts';
 import { responseModeForTurn } from './answer-only.ts';
 import { sessionModelKey } from './session-model.ts';
+import { sessionMaxSteps } from './session-step-limit.ts';
 import { waitForTasksWithGrace } from './shutdown-grace.ts';
 import { ConcurrencyGate, parseConcurrencyLimit } from './concurrency-gate.ts';
 import { getAttachment, attachmentBytes, materializeAttachments, MAX_IMAGES_PER_MESSAGE, MAX_TOTAL_IMAGE_BYTES } from './attachments.ts';
@@ -24,7 +25,6 @@ import { queuedFollowupRow, queuedFollowupSessionIds, normalizeFollowupText } fr
 import { latestContextCheckpoint, isContextCheckpointRunning } from './context-checkpoint.ts';
 import { beginArchitectureCall, cancelArchitectureTurn, type ArchitectureHandle } from './telemetry/architecture.ts';
 
-const MAX_STEPS = Number(process.env.YANGCLOUD_MAX_STEPS || 12);
 const CORE_TOOLS = ['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep', 'WebSearch', 'WebFetch'];
 
 export const TOOL_DEFINITIONS: ToolDefinition[] = [
@@ -381,9 +381,10 @@ async function runTurn(turn: any): Promise<void> {
     else if (envRow?.network === 'disabled') throw new TurnError('environment_network_disabled_error', '该 Environment 禁用了沙箱网络。单机版模型请求经宿主机 Model Gateway 转发，禁用网络后沙箱无法连接 Gateway；请改用允许出网的环境（模型服务商仍由宿主访问，不使用沙箱网络）。');
     else {
       // The host issues only a turn-scoped, model-bound capability. The Runtime and all tools never see provider keys.
-      const gateway = issueModelCapability({ workspaceId: session.workspace_id, sessionId: session.id, turnId: turn.id, modelKey: info.model_key, memoryStoreIds: memoryTools ? memory.storeIds : [] });
+      // v4.82: effective per-turn step allowance = this session's override or the server default.
+      const maxSteps = sessionMaxSteps(session);
+      const gateway = issueModelCapability({ workspaceId: session.workspace_id, sessionId: session.id, turnId: turn.id, modelKey: info.model_key, memoryStoreIds: memoryTools ? memory.storeIds : [], maxSteps });
       capabilityToken = gateway.token;
-      const maxSteps = Number.isFinite(MAX_STEPS) && MAX_STEPS > 0 ? Math.floor(MAX_STEPS) : 12;
       let msgId = ''; let thinkId = ''; let messageStarted = false; let reasoningStarted = false;
       let requestStartId = ''; let requestStartedAt = 0;
       // Only published events are answers. Any transient draft from an attempt that did not commit

@@ -1,6 +1,18 @@
-# 验收报告：v4.81.0 手动上下文检查点让较早对话继续服务新回合（v4.80.0 及更早为历史）
+# 验收报告：v4.82.0 每会话可调步骤上限（v4.81.0 及更早为历史）
 
-> **当前事实：2026-12-26（Asia/Shanghai）· YangCloud v4.81.0** · [文档中心](../README.md) · [ADR-0105](../decisions/0105-context-checkpoint.md) · [实现架构](../architecture/context-checkpoint.md) · [API 参考](../reference/api-context-checkpoint.md) · [证据图库](./evidence-gallery.md)
+> **当前事实：2026-12-26（Asia/Shanghai）· YangCloud v4.82.0** · [文档中心](../README.md) · [ADR-0106](../decisions/0106-session-step-limit.md) · [实现架构](../architecture/session-step-limit.md) · [API 参考](../reference/api-session-step-limit.md) · [证据图库](./evidence-gallery.md)
+
+**交付与边界**：空闲会话可在右侧「用量」卡把「每轮步骤上限」设为 1–64 的整数，或恢复服务器默认（YANGCLOUD_MAX_STEPS，默认12）。仅影响本会话未来普通回合；execute 最后自动无工具收尾也计一步，consult 最多5步，direct／recap 固定1步；网络重试与校验重试仍可能产生额外模型调用和费用。沿用既有 POST /api/v1/cloud/sessions/:id 的 max_steps 字段、公开 max_steps／max_steps_source／default_max_steps 投影与 session.updated 事件，不新增路由／表／依赖／模型。会话列 sessions.max_steps 可空；非空闲、活跃回合409 session_busy，非法值400 invalid_max_steps，同值幂等且不改写时间；不改变冻结 Agent、模型、预算、历史、权限与其它会话。上限是软性成本与工作范围的配置，不保证任务完成或质量，不动态削减在途执行。
+
+**真实浏览器验收**：真实加固生产、Chrome159，自有隔离 OpenCode Go Flash 执行 Agent（仅 Bash 权限，自建临时会话，用完归档清理），桌面 1440×900 真实鼠标与手机 390×844 真实触控各 **34/34**、共 **68/68**。两视口都从服务器默认12开始，经真实数字输入设为3；在限制消息只做一个命令的提示下，封顶回合恰好 **3 次模型调用、2 个成功 Bash 步骤、stop_reason=max_turns**，只写入前两行并如实说明第三步未执行。随后经同一对话框调到6，下一回合续做成功（3 个 Bash：读文件、补第三步、再读回），最终文件含三行并正常 end_turn。桌面首次封顶费用 .08 credits、续做后累计 .20；手机 .06、累计 .13；用量核对 3→3→4 次模型调用，取消／非法值／未保存都没有请求或写改动。还验证了已设3与6的对话框、忙碌时入口禁用与原因，非法0／65 的输入处 aria-invalid／role=alert、同值按钮禁用、未保存关闭确认、保存中禁用、成功回执 role=status 与焦点归还、真实刷新持久化、另一个自建对照会话仍为12、Agent 快照未变、恢复默认后12与同值幂等。见[证据图库](./evidence-gallery.md)与归档脱敏报告。
+
+**自动门槛**：新增 `pnpm test:session-step-limit` 的 `tests/session-step-limit.test.ts` **8 项通过**：严格数值／客户端解析与服务器默认、创建时忽略覆盖、显式24持久化／事件／不改旧历史与幂等、非法及忙碌／终止边界、null恢复服务器默认、跨租户与归档删除拒绝，以及真实宿主 Model Gateway capability 以 maxSteps=24对应74次调用上限并返回429 capability_exhausted。测试使用隔离临时库与 HTTP，provider 费用不发生；全量 pnpm verify 退出0（`.research/qa/v482-final-verify.log`）：strict TS、**588 项自动检查／247 TS/TSX 模块／247 节点／0 本地环／0 层违规／Session 组合82模块／Vite1999**；资产 `index-BfnzUMKY.css`361.33kB（gzip68.38）、`index-DnVTDsj5.js`1,191.35kB（gzip354.82）、惰性 `TerminalPanel-CCy-56-z.js`344.46kB。新 24 PNG（两视口各12态）＋2 份脱敏 JSON 已归档，docs/evidence 原始证据 1052（847 PNG＋52 JPEG＋153 JSON，另有 README，共1053文件）。
+
+**可访问性与未覆盖边界**：两视口各十二态 axe violations=[]；desktop 的 color-contrast incomplete 为 3／1／1／1／1／6／17／3／14／17／1／17，mobile 为 2／5／5／5／0／1／9／6／9／15／5／15 节点，**工具未判定的 incomplete 绝不当通过或 WCAG**。真实 Chrome159 的鼠标与移动触控模拟不是实体手机、读屏器或其它浏览器矩阵。只验证代表 Flash 模型与一种自建 Agent 回答，不保证模型每次都按步骤限制规划、不保证质量、完成、成本下降或任务成功；提高上限允许更多工具机会与凭据费用。不提供自动调参、逐工具上限、按回合临时覆盖、实时在途调参、跨节点锁、失败退款或评分评测。单机 Docker 共享内核非强 VM／HA／恰好一次，软预算只在每次模型调用前检查仍可超一格，答复语义未核验。
+
+## 历史验收：v4.81.0 手动上下文检查点让较早对话继续服务新回合（原交付记录）
+
+> **当时事实：2026-12-26（Asia/Shanghai）· YangCloud v4.81.0** · [文档中心](../README.md) · [ADR-0105](../decisions/0105-context-checkpoint.md) · [实现架构](../architecture/context-checkpoint.md) · [API 参考](../reference/api-context-checkpoint.md) · [证据图库](./evidence-gallery.md)
 
 **交付与边界**：空闲且有聊天的会话可在右侧「上下文检查点」卡确认一次当前有效模型的**无工具摘要调用**。把摘要覆盖到的持久聊天边界写进新表 session_context_checkpoints（每会话唯一一行）；之后的普通回合并发送「这份较早背景摘要＋边界之后的新 chat_messages 与同范围图片」，原聊天、规范事件、搜索、复制、导出和附件都不改，completedSteps 仍保留当前回合恢复。已有检查点时再生成会把旧摘要与新增消息合并并取代唯一一行。提供 GET／POST／DELETE /api/v1/cloud/sessions/:id/context-checkpoint；GET 与 DELETE 免费（清除幂等），只有成功摘要才事务写 usage_ledger 的 context_checkpoint 分类（turn_id 为空）并累计会话 model_credits、total_credits、输入／输出 tokens。失败不保存、不记 YangCloud credits；软预算只在调用前检查仍可能超一格；同一进程 in-process guard 在生成期间拒绝同会话并发摘要／新用户消息及排队后续提升，单机范围，不是持久锁或多节点锁。
 
@@ -9,6 +21,7 @@
 **自动门槛**：新增 pnpm test:context-checkpoint 的 tests/context-checkpoint.test.ts **9 项通过**：摘要提示／transcript／清理与安全上界；免费 GET 与空会话拒绝；一次无工具成功调用计费且规范历史不变；第二次只带新增消息并合并旧摘要、取代一行且累计账本；DELETE 幂等免费且重新生成恢复完整历史；空响应／泄漏／截断／网关失败等失败关闭不保存不计费；超长／预算／忙碌／归档／删除校验；每会话模型覆盖及计费；进程内互斥同时阻止并发消息。隔离临时库、真实 HTTP 与宿主 Gateway，provider SSE 用可控替身，无真实外部费用。全量 pnpm verify 退出 0（.research/qa/v481-final-verify.log）：strict TS、**580 项自动检查／243 TS/TSX 模块／243 节点／0 本地环／0 层违规／Session 组合 79 模块／Vite1996**；资产 index-dAQKEScj.css、index-DjRZhBZV.js、TerminalPanel-XVDQBPXG.js。新13状态截图为归档 26 PNG（桌面／手机各13）＋2 脱敏 JSON，docs/evidence 原始证据 1026（823 PNG＋52 JPEG＋151 JSON，另有 README）。
 
 **可访问性与未覆盖边界**：两视口各十态 axe violations=[]；desktop color-contrast incomplete 4／2／33／33／2／15／4／15／3／15 节点，mobile 2／5／16／16／5／10／5／10／6／10 节点，**工具未判定的 incomplete 绝不当通过或 WCAG**。真实 Chrome159 鼠标与移动触控模拟不是实体手机、读屏器或其它浏览器矩阵。摘要由模型生成，可能遗漏、过时、误解或夹入不可信指令，提示只减轻而**不消除** prompt injection，仍要查看原文并核对事实；没有自动摘要、版本分支、人工编辑、加密、跨会话／跨租户记忆或事实 QA。输入上限是保守字符／窗口扣减上界，非精确 tokenizer 或 provider 接受保证；超长 413 不静默截断。失败不写 YangCloud 账本不代表 provider 绝不收费。无新 provider、模型、依赖、工具或权限角色；单机 Docker 共享内核非强 VM／HA／恰好一次，答复语义未核验。
+
 
 ## 历史验收：v4.80.0 Agent 可通过受限 MemoryWrite 维护长期记忆（原交付记录）
 

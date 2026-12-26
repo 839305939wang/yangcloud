@@ -7,6 +7,7 @@ import { publicSkillView, type SkillRow } from './services/skill-service.ts';
 import { sandboxIdleTtlMs } from './sandbox.ts';
 import { effectiveResponseMode } from './agent-response-mode.ts';
 import { sessionModelKey, sessionModelSource } from './session-model.ts';
+import { serverDefaultMaxSteps, sessionMaxSteps, sessionMaxStepsSource } from './session-step-limit.ts';
 import { deploymentScheduleFromRow } from './deployment-schedule.ts';
 import { queuedFollowupFor } from './session-followups.ts';
 
@@ -64,6 +65,8 @@ export function sessionPublic(s: any): any {
     id: s.id, type: 'session', agent: nestedAgent(snapshot), environment_id: s.environment_id || null,
     title: s.title || '', status: s.deleted_at ? 'terminated' : s.status, metadata: J(s.metadata, {}),
     model: modelKey, model_source: sessionModelSource(s.model_override),
+    // v4.82 effective logical-step budget for the next ordinary turn; the override column stays private.
+    max_steps: sessionMaxSteps(s), max_steps_source: sessionMaxStepsSource(s), default_max_steps: serverDefaultMaxSteps(),
     // Public effective posture; response_mode_override stays private so rollback/inheritance semantics remain a server detail.
     response_mode: effectiveResponseMode(J(snapshot.metadata, {}), s.response_mode),
     resources: J(s.resources, []), vault_ids: J(s.vault_ids, []), deployment_id: null, outcome_evaluations: [],

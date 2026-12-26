@@ -16,6 +16,7 @@ import { useAnswerBookmarks } from './useAnswerBookmarks';
 import { useTranscriptView } from './useTranscriptView';
 import { useReadingSize } from './useReadingSize';
 import { useSessionContextCheckpoint } from './useSessionContextCheckpoint';
+import { useSessionStepLimit } from './useSessionStepLimit';
 import { useCompletionReminder } from './useCompletionReminder';
 import { questionReuseConflict, type QuestionReuseConflict } from './questionReuse';
 import { newSessionReuseNavigation } from './newSessionReuse';
@@ -387,6 +388,7 @@ export function useSessionController(id: string, starterPrompt: string) {
   const busy = !!session && (session.status === 'running' || session.status === 'rescheduling');
   const cannotSend = !!session && (!!session.archived_at || session.status === 'terminated');
   const checkpoint = useSessionContextCheckpoint(id, session, setSession, busy, cannotSend, sending);
+  const stepLimit = useSessionStepLimit(id, session, setSession, busy, cannotSend, sending);
   const completionReminder = useCompletionReminder({ sessionId: id, title: session ? (session.title || '会话') : '', status: session?.status || '', busy, stopReason: session?.stop_reason });
 
   const loadOlder = async (quiet = false): Promise<boolean> => {
@@ -781,6 +783,7 @@ export function useSessionController(id: string, starterPrompt: string) {
     queueSubmitting, queueCanceling, enqueueFollowup, cancelQueuedFollowup,
     budgetOpen, setBudgetOpen, budgetSaving, budgetError, clearBudgetError, openBudget, saveBudget,
     checkpoint: checkpoint.checkpointView, checkpointLoading: checkpoint.checkpointLoading, checkpointError: checkpoint.checkpointError, checkpointNotice: checkpoint.checkpointNotice, checkpointDialogOpen: checkpoint.checkpointDialogOpen, checkpointGenerating: checkpoint.checkpointGenerating, checkpointClearing: checkpoint.checkpointClearing, openCheckpointDialog: checkpoint.openCheckpointDialog, closeCheckpointDialog: checkpoint.closeCheckpointDialog, generateCheckpoint: checkpoint.generateCheckpoint, clearCheckpoint: checkpoint.clearCheckpoint,
+    stepLimitDialogOpen: stepLimit.stepLimitDialogOpen, stepLimitSaving: stepLimit.stepLimitSaving, stepLimitError: stepLimit.stepLimitError, stepLimitNotice: stepLimit.stepLimitNotice, openStepLimitDialog: stepLimit.openStepLimitDialog, closeStepLimitDialog: stepLimit.closeStepLimitDialog, clearStepLimitError: stepLimit.clearStepLimitError, saveStepLimit: stepLimit.saveStepLimit,
     modelSaving, modelPickerOpen, setModelPickerOpen, saveSessionModel,
     input, setInput, draftStatus: draft.status, draftRestored: draft.restored, pendingImages, uploadingImages, uploadImages, removeImage, retryImage, sending, stopping, actionError,
     composerRef, reuseConflict, reuseNotice, reuseQuestion, closeReuseQuestion, confirmReuseQuestion,

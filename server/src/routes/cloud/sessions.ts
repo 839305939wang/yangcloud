@@ -15,6 +15,7 @@ import { getModelInfo } from '../../model-catalog.ts';
 import { sessionModelKey, usableChatModel } from '../../session-model.ts';
 import { normalizeSessionPinned } from '../../session-pin.ts';
 import { normalizeSessionWebTools } from '../../session-web-tools.ts';
+import { normalizeSessionMaxSteps } from '../../session-step-limit.ts';
 import { normalizeAnswerOnly } from '../../answer-only.ts';
 import { normalizeFollowupText, queuedFollowupRow, publicQueuedFollowup } from '../../session-followups.ts';
 
@@ -157,6 +158,7 @@ router.post('/sessions/:id', (req, res) => {
   const b = B(req);
   const pinOnly = Object.keys(b).length > 0 && Object.keys(b).every(k => k === 'pinned');
   const webOnly = Object.keys(b).length > 0 && Object.keys(b).every(k => k === 'web_tools_enabled');
+  const stepOnly = Object.keys(b).length > 0 && Object.keys(b).every(k => k === 'max_steps');
   // Pinning is conversation metadata: archived, busy and terminal-open sessions may be organized without resuming them.
   const s = pinOnly ? findSession(req.params.id) : sessionForWrite(req.params.id); const patch: any = { updated_at: now() };
   if (hasActiveTerminal(s.id) && b.budget !== undefined) throw err(409, '控制台终端正在使用这个沙箱；终端期间仅允许修改会话标题等元数据，不能修改预算。请先关闭终端。', 'conflict_error', 'terminal_active');
@@ -194,10 +196,18 @@ router.post('/sessions/:id', (req, res) => {
     // Only a real change touches updated_at or emits session.updated; repeating the current choice is a no-op.
     if (web.enabled !== !!s.web_tools_enabled) patch.web_tools_enabled = web.enabled ? 1 : 0;
   }
+  if (b.max_steps !== undefined) {
+    const limit = normalizeSessionMaxSteps(b.max_steps);
+    if (!limit.ok) throw err(400, limit.message, 'invalid_request_error', limit.code);
+    if (s.status !== 'idle' || activeTurn(s.id)) throw err(409, '本轮尚未结束，暂时不能调整每轮步骤上限。请等待智能体完成后再试。', 'conflict_error', 'session_busy');
+    // Like a model switch, only a real change emits session.updated. A null override follows the server default.
+    if (limit.value !== (s.max_steps == null ? null : Number(s.max_steps))) patch.max_steps = limit.value;
+  }
   if (b.metadata !== undefined) { patch.metadata = JSON.stringify(b.metadata); }
   if (b.budget !== undefined) { if (b.budget === null) patch.budget = null; else if (b.budget && b.budget.type === 'limit' && validBudgetLimit(b.budget.max_credit_cost)) patch.budget = JSON.stringify(b.budget); else throw err(400, 'budget 格式无效，应为 {type:"limit",max_credit_cost:"100.00"} 或 null。'); }
   if (pinOnly) delete patch.updated_at;
   if (webOnly && patch.web_tools_enabled === undefined) delete patch.updated_at;
+  if (stepOnly && patch.max_steps === undefined) delete patch.updated_at;
   const keys = Object.keys(patch);
   if (keys.length) run('UPDATE sessions SET ' + keys.map(k => k + ' = ?').join(', ') + ' WHERE id = ?', ...keys.map(k => patch[k]), s.id);
   const next = get<any>('SELECT * FROM sessions WHERE id = ?', s.id);
@@ -207,6 +217,7 @@ router.post('/sessions/:id', (req, res) => {
   if (b.model !== undefined) { update.model = pub.model; update.model_source = pub.model_source; update.model_name = pub._ui.model_name; update.provider_name = pub._ui.provider_name; }
   if (b.pinned !== undefined) update.pinned_at = pub.pinned_at;
   if (b.web_tools_enabled !== undefined) update.web_tools_enabled = pub.web_tools_enabled;
+  if (b.max_steps !== undefined) { update.max_steps = pub.max_steps; update.max_steps_source = pub.max_steps_source; update.default_max_steps = pub.default_max_steps; }
   if (keys.length) {
     appendEvent(s.id, 'session.updated', update);
     emitWebhookEvent(currentWorkspaceId(), 'session.updated', s.id);

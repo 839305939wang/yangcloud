@@ -10,6 +10,7 @@ import { sessionModelKey, sessionModelSource } from './session-model.ts';
 import { serverDefaultMaxSteps, sessionMaxSteps, sessionMaxStepsSource } from './session-step-limit.ts';
 import { deploymentScheduleFromRow } from './deployment-schedule.ts';
 import { queuedFollowupFor } from './session-followups.ts';
+import { sessionDisabledTools } from './session-tool-controls.ts';
 
 export function sandboxLifecyclePublic(s: any): any {
   const ttl = sandboxIdleTtlMs();
@@ -73,6 +74,8 @@ export function sessionPublic(s: any): any {
     stats: { active_seconds: Math.round(s.active_seconds || 0), duration_seconds: duration },
     environment_variables: J(s.environment_variables, {}), archived_at: s.archived_at || null, pinned_at: s.pinned_at || null,
     web_tools_enabled: !!s.web_tools_enabled,
+    // v4.83: core tools omitted only for this session; [] means follow the frozen Agent tool list.
+    disabled_tools: sessionDisabledTools(s),
     queued_followup: queuedFollowupFor(s.id),
     created_at: s.created_at, updated_at: s.updated_at,
     usage: { model_credits: Number(s.model_credits || 0), sandbox_runtime_credits: Number(s.sandbox_runtime_credits || 0), tool_credits: J(s.tool_credits, {}), total_credits: Number(s.total_credits || 0) },

@@ -20,6 +20,7 @@ import { getAttachment, attachmentBytes, materializeAttachments, MAX_IMAGES_PER_
 import { markSandboxIdle, withSandboxLifecycleLock, workspaceDir } from './sandbox.ts';
 import { hasActiveTerminal } from './terminal-service.ts';
 import { addSessionWebTools } from './session-web-tools.ts';
+import { applySessionDisabledTools } from './session-tool-controls.ts';
 import { MEMORY_WRITE_TOOL_DEFINITION } from './agent-memory.ts';
 import { queuedFollowupRow, queuedFollowupSessionIds, normalizeFollowupText } from './session-followups.ts';
 import { latestContextCheckpoint, isContextCheckpointRunning } from './context-checkpoint.ts';
@@ -359,7 +360,8 @@ async function runTurn(turn: any): Promise<void> {
   const responseMode = responseModeForTurn(turn.answer_only, typeof agent.metadata === 'string' ? parseJson(agent.metadata, {}) : agent.metadata, session.response_mode);
   // Direct is a hard no-tool posture: neither Agent tools, planning nor bound skills are advertised.
   const noTools = responseMode === 'direct' || responseMode === 'recap';
-  const allowedTools = addSessionWebTools(enabledToolNames(agent), session.web_tools_enabled);
+  // v4.83: a session may omit selected Agent-snapshot base tools. Web opt-in and meta tools are not in this switch.
+  const allowedTools = applySessionDisabledTools(addSessionWebTools(enabledToolNames(agent), session.web_tools_enabled), session);
   const defs: ToolDefinition[] = noTools ? [] : TOOL_DEFINITIONS.filter(d => allowedTools.includes(d.name));
   if (responseMode === 'execute') defs.push(PLAN_TOOL_DEFINITION);
   if (!noTools && boundSkills.length) defs.push(SKILL_TOOL_DEFINITION);

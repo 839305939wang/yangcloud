@@ -1,12 +1,19 @@
 # 开发时间线与版本演进
 
-> 2026-12-26 · v4.82.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-26 · v4.83.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
 **一晚从 0 到 v2.2.0 不等于所有都一次写对。** 下表/叙述记录真实提交次序、每版目标、发现的问题与取舍；被修正的旧数字留在对应历史档案，不重写旧截图。下面的提交可由 `git log --oneline --decorate --stat` 核对；工作树提交是权威，文档中快照数值不代替 git。
 
-## v4.82.0 每会话步骤上限可调：按任务规模控制执行，不改变已有权限（当前）
+## v4.83.0 每会话可暂停六个基础工具：更小的行为面，不改智能体快照（当前）
+
+- 真实审计注意到同一 Agent 会被多个会话共用：Agent 最新版本只影响新会话，修改已冻结快照会影响以后所有新会话，而用户只是想让这一次任务少用某些工具。新增空闲会话的六基础工具开关（Bash／Read／Write／Edit／Glob／Grep），仅暂停快照已启用项，随时恢复全部；不是安全隔离，Bash 仍可用时可间接读写，模型也可能尝试其它工具。联网仍单独控制，TodoWrite／Skill／MemoryWrite 不在列表内。
+- 服务端以 sessions.disabled_tools（ensureColumn，无新表）保存规范数组，公开 Session 返回它；既有 POST /api/v1/cloud/sessions/:id 接受可选 disabled_tools，严格白名单／数组／重复校验，非法400 invalid_disabled_tools、非空闲或活跃409 session_busy、同值幂等、真实变化才追加 session.updated；新建忽略注入。Runner 在 addSessionWebTools 后、工具定义映射前应用限制，execute／consult 生效，direct／recap 本来无工具而保存的限制在切回时继续。无新路由、依赖或模型调用，也不改 Agent、其它会话、历史、文件、预算、步骤上限或用量。
+- 控制台右栏用量后新增「本会话工具」卡，共享 Modal 对话框列六工具复选框、未启用项禁用、计数与模式说明；保存、取消、恢复全部可用、未保存关闭确认、忙碌等禁用理由、就地回执与焦点归还，均采用原生控件和暖白墨绿作用域样式。真实视觉检查期间把对话框「取消」接到共享 Modal 的 closeGuard，确保脏改动不能旁路确认。
+- 新 tests/session-tool-controls.test.ts 10 项通过；完整 pnpm verify 退出0：**598项／251 TS/TSX模块／251节点／0环／0违规／Session组合85／Vite2002**；生产构建 index-BqkvVZF4.js／index-_0j_cJwf.css。加固生产真实 Chrome159、自建隔离 Flash Agent 两视口各35/35：真实运行确认基线 Bash 成功后停用可让零工具答复且探针404，剩余 Read／Write 仍工作，全停用后零调用；三次设置及刷新持久、Agent／guard／预算／步骤不变。归档30 PNG＋2脱敏JSON。每视口十五态 violations=[]，color-contrast incomplete [4,1,1,1,7,22,23,32,31,1,32,1,32,28,29]／[2,2,2,2,5,16,16,13,17,2,17,2,17,13,13] 绝不当通过或 WCAG。详见 [ADR-0107](../decisions/0107-session-tool-controls.md)、[工具控制架构](../architecture/session-tool-controls.md) 与 [API 参考](../reference/api-session-tool-controls.md)。
+
+## v4.82.0 每会话步骤上限可调：按任务规模控制执行，不改变已有权限（历史）
 
 - 真实审计指出：同一 Agent 的策略难以同时适配短问答与多步任务；固定每轮步骤让简单任务上限过大、较长任务过早进入自动无工具收尾。新增明确空闲会话覆盖，可设 1–64 的整数或恢复服务器默认，继承服务器 YANGCLOUD_MAX_STEPS（默认12）。只影响未来普通回合，不改 Agent、预算、模型、历史或其它会话。
 - 服务端新增 session-step-limit.ts 的严格规则与 sessions.max_steps（ensureColumn，无新表），公共 Session 返回有效值／来源／服务器默认；既有 POST /api/v1/cloud/sessions/:id 接收 max_steps，非法400 invalid_max_steps、非空闲或活跃409 session_busy、同值幂等、实际变化才写更新时间和 session.updated。Model Gateway 能力配额与 Runner 用同一有效值；execute 最后自动无工具收尾仍计一步，consult 最多5步，direct／recap 固定1步，重试另计模型调用。

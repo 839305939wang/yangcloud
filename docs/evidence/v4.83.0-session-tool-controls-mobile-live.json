@@ -1,0 +1,1874 @@
+{
+  "schema": "yangcloud-live-acceptance/v483",
+  "version": "v4.83.0",
+  "feature": "per-session-tool-controls",
+  "mode": "mobile",
+  "viewport": [
+    390,
+    844
+  ],
+  "status": "passed",
+  "passed": 35,
+  "total": 35,
+  "failed": 0,
+  "fatal": null,
+  "health": {
+    "name": "yangcloud",
+    "version": "4.83.0",
+    "status": "ok",
+    "remote_access": {
+      "registration": "closed",
+      "registration_enabled": false,
+      "secure_cookies": true,
+      "hsts": true,
+      "valid": true
+    }
+  },
+  "checks": [
+    {
+      "name": "hardened production health serves v4.83.0",
+      "ok": true,
+      "detail": {
+        "name": "yangcloud",
+        "version": "4.83.0",
+        "status": "ok",
+        "remote_access": {
+          "registration": "closed",
+          "registration_enabled": false,
+          "secure_cookies": true,
+          "hsts": true,
+          "valid": true
+        }
+      }
+    },
+    {
+      "name": "isolated QA Agent with Bash/Read/Write and idle sessions created; initial disabled list is empty",
+      "ok": true,
+      "detail": {
+        "disabled_tools": [],
+        "guardDisabled": [],
+        "mode": "execute",
+        "fixture": {
+          "agentId": "agent_df3400b1900bf12622cef6bd",
+          "agentName": "QA v4.83.0 会话工具开关 mobile my3xsyzf",
+          "model": "opencode-go:deepseek-v4.1-flash",
+          "sessionId": "sess_d4a51bda791600070594658e",
+          "guardId": "sess_5dacf6b9fc4a1cfa804b4e96",
+          "responseMode": "execute",
+          "disabled_tools": [],
+          "tools": null,
+          "modelName": "DeepSeek V4.1 Flash 1214"
+        }
+      }
+    },
+    {
+      "name": "initial tool card says the Agent snapshot applies, lists no disabled tools and exposes an enabled native adjust button",
+      "ok": true,
+      "detail": {
+        "chips": [],
+        "prompt": "基础工具沿用 Agent 快照。可以只为这个会话暂停不需要的工具。",
+        "buttonText": "调整工具",
+        "buttonH": 44,
+        "docOverflow": false
+      }
+    },
+    {
+      "name": "tool dialog is a focused modal with the six ordered choices, three checked and three unavailable non-selectable",
+      "ok": true,
+      "detail": {
+        "title": "调整本会话工具",
+        "options": [
+          {
+            "name": "Bash",
+            "checked": true,
+            "disabled": false,
+            "unavailable": false
+          },
+          {
+            "name": "Read",
+            "checked": true,
+            "disabled": false,
+            "unavailable": false
+          },
+          {
+            "name": "Write",
+            "checked": true,
+            "disabled": false,
+            "unavailable": false
+          },
+          {
+            "name": "Edit",
+            "checked": false,
+            "disabled": true,
+            "unavailable": true
+          },
+          {
+            "name": "Glob",
+            "checked": false,
+            "disabled": true,
+            "unavailable": true
+          },
+          {
+            "name": "Grep",
+            "checked": false,
+            "disabled": true,
+            "unavailable": true
+          }
+        ],
+        "rect": {
+          "x": 12,
+          "y": 12,
+          "w": 366,
+          "h": 820
+        },
+        "fits": true
+      }
+    },
+    {
+      "name": "initial dialog states three available, zero disabled; save and reset are disabled while cancel is enabled",
+      "ok": true,
+      "detail": {
+        "count": "仍可用 3 个基础工具 · 已停用 0 个",
+        "buttons": [
+          {
+            "text": "",
+            "aria": "关闭弹窗",
+            "disabled": false,
+            "h": 32,
+            "type": "button",
+            "cls": "icon-btn"
+          },
+          {
+            "text": "恢复全部可用",
+            "aria": "",
+            "disabled": true,
+            "h": 44,
+            "type": "button",
+            "cls": "btn btn-ghost btn-sm session-tools-reset"
+          },
+          {
+            "text": "取消",
+            "aria": "",
+            "disabled": false,
+            "h": 44,
+            "type": "button",
+            "cls": "btn btn-secondary btn-md"
+          },
+          {
+            "text": "保存工具设置",
+            "aria": "",
+            "disabled": true,
+            "h": 44,
+            "type": "button",
+            "cls": "btn btn-primary btn-md"
+          }
+        ],
+        "hints": [
+          "只能暂停 Agent 快照已经启用的工具；未启用的显示为不可选。停用项会留在设置里，即使之后切换答复方式也不会丢失。"
+        ]
+      }
+    },
+    {
+      "name": "the dialog discloses behavioral scope rather than a security boundary, unchanged web/meta tools, preservation, and server persistence",
+      "ok": true,
+      "detail": "当前答复方式是「执行」：未勾选的基础工具不会提供给模型。 这不只是减少模型可调用的工具：Bash 若仍可用，仍能执行命令并间接读写文件；因此它是行为约束，不是安全隔离或完整权限系统。模型可能尝试其他可用工具，任务也可能因工具受限而无法完成。 这里只控制六个基础工具。WebSearch 与 WebFetch 仍由会话的联网开关管理；TodoWrite、Skill 与 MemoryWrite 不在这里调整。模型、预算、步骤上限与其他会话都不变，已有记录、工作区和文件也不会被删除。 「恢复全部可用」会清空本会话的停用列表，改回 Agent 快照的原始工具；不会修改 Agent 本身。设置保存在服务器，刷新或换设备后仍然有效。"
+    },
+    {
+      "name": "a real pointer unchecks Bash and immediately updates the count to two available and one disabled, enabling save",
+      "ok": true,
+      "detail": {
+        "count": "仍可用 2 个基础工具 · 已停用 1 个",
+        "buttons": [
+          {
+            "text": "",
+            "aria": "关闭弹窗",
+            "disabled": false,
+            "h": 32,
+            "type": "button",
+            "cls": "icon-btn"
+          },
+          {
+            "text": "恢复全部可用",
+            "aria": "",
+            "disabled": true,
+            "h": 44,
+            "type": "button",
+            "cls": "btn btn-ghost btn-sm session-tools-reset"
+          },
+          {
+            "text": "取消",
+            "aria": "",
+            "disabled": false,
+            "h": 44,
+            "type": "button",
+            "cls": "btn btn-secondary btn-md"
+          },
+          {
+            "text": "保存工具设置",
+            "aria": "",
+            "disabled": false,
+            "h": 44,
+            "type": "button",
+            "cls": "btn btn-primary btn-md"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Cancel on a dirty native dialog now routes through the shared guard and warns that closing discards the unsaved change",
+      "ok": true,
+      "detail": {
+        "modals": 2,
+        "title": "放弃未保存的修改？",
+        "text": "本会话工具设置尚未保存。关闭后，这次更改不会生效。",
+        "hasDiscard": true,
+        "hasCancel": true
+      }
+    },
+    {
+      "name": "choosing 取消 in the discard guard returns to the same dirty draft with Bash still unchecked",
+      "ok": true,
+      "detail": {
+        "options": [
+          {
+            "name": "Bash",
+            "checked": false
+          },
+          {
+            "name": "Read",
+            "checked": true
+          },
+          {
+            "name": "Write",
+            "checked": true
+          },
+          {
+            "name": "Edit",
+            "checked": false
+          },
+          {
+            "name": "Glob",
+            "checked": false
+          },
+          {
+            "name": "Grep",
+            "checked": false
+          }
+        ],
+        "count": "仍可用 2 个基础工具 · 已停用 1 个"
+      }
+    },
+    {
+      "name": "confirming 放弃修改并关闭 leaves the server and card unchanged, with no notice and focus returning to the trigger",
+      "ok": true,
+      "detail": {
+        "disabled": [],
+        "card": {
+          "chips": [],
+          "notice": null,
+          "activeMatches": true
+        }
+      }
+    },
+    {
+      "name": "real browser input accepts exact prompt (97 chars)",
+      "ok": true,
+      "detail": {
+        "length": 97
+      }
+    },
+    {
+      "name": "while the real baseline turn runs the adjust trigger is native-disabled with the honest wait reason",
+      "ok": true,
+      "detail": {
+        "buttonDisabled": true,
+        "hint": "本轮结束后可调整本会话工具。"
+      }
+    },
+    {
+      "name": "baseline real Flash turn completes normally and uses the enabled Bash tool to create the probe file",
+      "ok": true,
+      "detail": {
+        "stop": "end_turn",
+        "elapsed": 13689,
+        "tools": [
+          {
+            "name": "Bash",
+            "input": {
+              "command": "echo v483:BASELINE_OK > v483_baseline.txt",
+              "description": "基线工具检查：写入基线标记文件"
+            },
+            "isError": false
+          }
+        ],
+        "file": "v483:BASELINE_OK\n"
+      }
+    },
+    {
+      "name": "saving the single Bash restriction persists the canonical list, shows one chip and a next-turn notice, returns focus and keeps Agent and other session unchanged",
+      "ok": true,
+      "detail": {
+        "disabled": [
+          "Bash"
+        ],
+        "chips": [
+          "Bash"
+        ],
+        "notice": "已在本会话停用 1 个基础工具，将从下一轮开始生效。",
+        "activeMatches": true,
+        "maxSteps": 12,
+        "mode": "execute",
+        "model": "opencode-go:deepseek-v4.1-flash"
+      }
+    },
+    {
+      "name": "saving the restriction emits exactly one session.updated with disabled_tools and spends no credits",
+      "ok": true,
+      "detail": {
+        "before": 13,
+        "after": 14,
+        "lastType": "session.updated",
+        "lastDisabled": [
+          "Bash"
+        ],
+        "usageUnchanged": true
+      }
+    },
+    {
+      "name": "hard reload restores the persisted Bash restriction from the server without the transient notice",
+      "ok": true,
+      "detail": {
+        "chips": [
+          "Bash"
+        ],
+        "notice": null,
+        "buttonDisabled": false
+      }
+    },
+    {
+      "name": "real browser input accepts exact prompt (126 chars)",
+      "ok": true,
+      "detail": {
+        "length": 126
+      }
+    },
+    {
+      "name": "with Bash paused the real Flash turn made zero Bash tool calls and never created the requested probe file",
+      "ok": true,
+      "detail": {
+        "stop": "end_turn",
+        "elapsed": 3259,
+        "tools": [],
+        "fileStatus": 404
+      }
+    },
+    {
+      "name": "the response honestly explains that Bash is unavailable rather than pretending to run the command",
+      "ok": true,
+      "detail": {
+        "preview": "TOOL_NOT_AVAILABLE: Bash"
+      }
+    },
+    {
+      "name": "real browser input accepts exact prompt (104 chars)",
+      "ok": true,
+      "detail": {
+        "length": 104
+      }
+    },
+    {
+      "name": "with only Bash paused, the remaining real Write and Read tools still work and produce the expected file content",
+      "ok": true,
+      "detail": {
+        "stop": "end_turn",
+        "toolNames": [
+          "Write",
+          "Read"
+        ],
+        "file": "v483:WRITE_OK",
+        "preview": "已用 Write 创建 v483_still_available.txt 并用 Read 读取，读到的文件内容为 v483:WRITE_OK。"
+      }
+    },
+    {
+      "name": "reopening after two restricted real turns shows only Bash unchecked, counts two available and one disabled, and enables reset",
+      "ok": true,
+      "detail": {
+        "count": "仍可用 2 个基础工具 · 已停用 1 个",
+        "options": [
+          {
+            "name": "Bash",
+            "checked": false
+          },
+          {
+            "name": "Read",
+            "checked": true
+          },
+          {
+            "name": "Write",
+            "checked": true
+          },
+          {
+            "name": "Edit",
+            "checked": false
+          },
+          {
+            "name": "Glob",
+            "checked": false
+          },
+          {
+            "name": "Grep",
+            "checked": false
+          }
+        ],
+        "buttons": [
+          {
+            "text": "",
+            "aria": "关闭弹窗",
+            "disabled": false,
+            "h": 32,
+            "type": "button",
+            "cls": "icon-btn"
+          },
+          {
+            "text": "恢复全部可用",
+            "aria": "",
+            "disabled": false,
+            "h": 44,
+            "type": "button",
+            "cls": "btn btn-ghost btn-sm session-tools-reset"
+          },
+          {
+            "text": "取消",
+            "aria": "",
+            "disabled": false,
+            "h": 44,
+            "type": "button",
+            "cls": "btn btn-secondary btn-md"
+          },
+          {
+            "text": "保存工具设置",
+            "aria": "",
+            "disabled": true,
+            "h": 44,
+            "type": "button",
+            "cls": "btn btn-primary btn-md"
+          }
+        ],
+        "rect": {
+          "x": 12,
+          "y": 12,
+          "w": 366,
+          "h": 820
+        }
+      }
+    },
+    {
+      "name": "one native reset clears the session disabled list, restores the snapshot wording, shows the notice, returns focus and spends nothing",
+      "ok": true,
+      "detail": {
+        "disabled": [],
+        "notice": "已恢复本会话的全部基础工具可用，将从下一轮开始生效。",
+        "activeMatches": true,
+        "creditsUnchanged": true
+      }
+    },
+    {
+      "name": "after reset the dialog has all three available tools checked again and reset is disabled",
+      "ok": true,
+      "detail": {
+        "checked": [
+          "Bash",
+          "Read",
+          "Write"
+        ],
+        "buttons": [
+          {
+            "text": "",
+            "aria": "关闭弹窗",
+            "disabled": false,
+            "h": 32,
+            "type": "button",
+            "cls": "icon-btn"
+          },
+          {
+            "text": "恢复全部可用",
+            "aria": "",
+            "disabled": true,
+            "h": 44,
+            "type": "button",
+            "cls": "btn btn-ghost btn-sm session-tools-reset"
+          },
+          {
+            "text": "取消",
+            "aria": "",
+            "disabled": false,
+            "h": 44,
+            "type": "button",
+            "cls": "btn btn-secondary btn-md"
+          },
+          {
+            "text": "保存工具设置",
+            "aria": "",
+            "disabled": true,
+            "h": 44,
+            "type": "button",
+            "cls": "btn btn-primary btn-md"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unchecking all three available tools yields zero available and three disabled, enables save, and leaves reset disabled",
+      "ok": true,
+      "detail": {
+        "count": "仍可用 0 个基础工具 · 已停用 3 个",
+        "options": [
+          {
+            "name": "Bash",
+            "checked": false
+          },
+          {
+            "name": "Read",
+            "checked": false
+          },
+          {
+            "name": "Write",
+            "checked": false
+          },
+          {
+            "name": "Edit",
+            "checked": false
+          },
+          {
+            "name": "Glob",
+            "checked": false
+          },
+          {
+            "name": "Grep",
+            "checked": false
+          }
+        ],
+        "buttons": [
+          {
+            "text": "",
+            "aria": "关闭弹窗",
+            "disabled": false,
+            "h": 32,
+            "type": "button",
+            "cls": "icon-btn"
+          },
+          {
+            "text": "恢复全部可用",
+            "aria": "",
+            "disabled": true,
+            "h": 44,
+            "type": "button",
+            "cls": "btn btn-ghost btn-sm session-tools-reset"
+          },
+          {
+            "text": "取消",
+            "aria": "",
+            "disabled": false,
+            "h": 44,
+            "type": "button",
+            "cls": "btn btn-secondary btn-md"
+          },
+          {
+            "text": "保存工具设置",
+            "aria": "",
+            "disabled": false,
+            "h": 44,
+            "type": "button",
+            "cls": "btn btn-primary btn-md"
+          }
+        ]
+      }
+    },
+    {
+      "name": "saving all three disabled tools persists exactly Bash, Read, Write, displays all chips and the 3-tool notice",
+      "ok": true,
+      "detail": {
+        "disabled": [
+          "Bash",
+          "Read",
+          "Write"
+        ],
+        "chips": [
+          "Bash",
+          "Read",
+          "Write"
+        ],
+        "notice": "已在本会话停用 3 个基础工具，将从下一轮开始生效。",
+        "activeMatches": true
+      }
+    },
+    {
+      "name": "the all-disabled save emits one session.updated carrying the exact list and does not modify tool history",
+      "ok": true,
+      "detail": {
+        "before": 39,
+        "after": 40,
+        "lastType": "session.updated",
+        "lastDisabled": [
+          "Bash",
+          "Read",
+          "Write"
+        ]
+      }
+    },
+    {
+      "name": "hard reload keeps all three disabled tools on the card and in the API with no transient notice",
+      "ok": true,
+      "detail": {
+        "chips": [
+          "Bash",
+          "Read",
+          "Write"
+        ],
+        "notice": null,
+        "disabled": [
+          "Bash",
+          "Read",
+          "Write"
+        ]
+      }
+    },
+    {
+      "name": "real browser input accepts exact prompt (127 chars)",
+      "ok": true,
+      "detail": {
+        "length": 127
+      }
+    },
+    {
+      "name": "with every available basic tool paused, a normal real turn completes with zero tool calls and no probe file",
+      "ok": true,
+      "detail": {
+        "stop": "end_turn",
+        "elapsed": 3269,
+        "tools": [],
+        "fileStatus": 404
+      }
+    },
+    {
+      "name": "when all three basic tools are unavailable the answer states the limitation rather than claiming success",
+      "ok": true,
+      "detail": {
+        "preview": "TOOL_NOT_AVAILABLE: ALL"
+      }
+    },
+    {
+      "name": "after the unrestricted-looking user request the persisted restrictions remain visible on idle and the card is usable again",
+      "ok": true,
+      "detail": {
+        "chips": [
+          "Bash",
+          "Read",
+          "Write"
+        ],
+        "buttonDisabled": false,
+        "hint": null
+      }
+    },
+    {
+      "name": "no browser console, runtime, log or HTTP errors occurred in the live tool-controls flow",
+      "ok": true,
+      "detail": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "http": []
+      }
+    },
+    {
+      "name": "all recorded axe states have zero automatic violations; color-contrast incomplete findings are retained and never counted as a pass",
+      "ok": true,
+      "detail": [
+        {
+          "state": "initial-tools-card",
+          "violations": 0,
+          "passes": 39,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 2
+            }
+          ],
+          "incompleteNodes": 2
+        },
+        {
+          "state": "tools-dialog-initial",
+          "violations": 0,
+          "passes": 33,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 2
+            }
+          ],
+          "incompleteNodes": 2
+        },
+        {
+          "state": "tools-dialog-bash-unchecked",
+          "violations": 0,
+          "passes": 33,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 2
+            }
+          ],
+          "incompleteNodes": 2
+        },
+        {
+          "state": "tools-dirty-close-confirm",
+          "violations": 0,
+          "passes": 33,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 2
+            }
+          ],
+          "incompleteNodes": 2
+        },
+        {
+          "state": "busy-tools-disabled",
+          "violations": 0,
+          "passes": 40,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 5
+            }
+          ],
+          "incompleteNodes": 5
+        },
+        {
+          "state": "baseline-bash-success",
+          "violations": 0,
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 16
+            }
+          ],
+          "incompleteNodes": 16
+        },
+        {
+          "state": "bash-restricted-saved",
+          "violations": 0,
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 16
+            }
+          ],
+          "incompleteNodes": 16
+        },
+        {
+          "state": "bash-unavailable-answer",
+          "violations": 0,
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 13
+            }
+          ],
+          "incompleteNodes": 13
+        },
+        {
+          "state": "read-write-still-work",
+          "violations": 0,
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 17
+            }
+          ],
+          "incompleteNodes": 17
+        },
+        {
+          "state": "dialog-after-restriction",
+          "violations": 0,
+          "passes": 33,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 2
+            }
+          ],
+          "incompleteNodes": 2
+        },
+        {
+          "state": "all-tools-restored",
+          "violations": 0,
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 17
+            }
+          ],
+          "incompleteNodes": 17
+        },
+        {
+          "state": "dialog-all-unchecked",
+          "violations": 0,
+          "passes": 33,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 2
+            }
+          ],
+          "incompleteNodes": 2
+        },
+        {
+          "state": "all-tools-disabled-saved",
+          "violations": 0,
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 17
+            }
+          ],
+          "incompleteNodes": 17
+        },
+        {
+          "state": "all-disabled-answer",
+          "violations": 0,
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 13
+            }
+          ],
+          "incompleteNodes": 13
+        },
+        {
+          "state": "all-disabled-persisted",
+          "violations": 0,
+          "passes": 41,
+          "incomplete": [
+            {
+              "id": "color-contrast",
+              "nodes": 13
+            }
+          ],
+          "incompleteNodes": 13
+        }
+      ]
+    },
+    {
+      "name": "the browser sent exactly three successful per-session disabled_tools mutations in order: [Bash] → [] → [Bash,Read,Write]",
+      "ok": true,
+      "detail": {
+        "exactSessionPosts": [
+          {
+            "disabled_tools": [
+              "Bash"
+            ]
+          },
+          {
+            "disabled_tools": []
+          },
+          {
+            "disabled_tools": [
+              "Bash",
+              "Read",
+              "Write"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "axe": [
+    {
+      "state": "initial-tools-card",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 39,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 2
+        }
+      ],
+      "incompleteNodes": 2
+    },
+    {
+      "state": "tools-dialog-initial",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 33,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 2
+        }
+      ],
+      "incompleteNodes": 2
+    },
+    {
+      "state": "tools-dialog-bash-unchecked",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 33,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 2
+        }
+      ],
+      "incompleteNodes": 2
+    },
+    {
+      "state": "tools-dirty-close-confirm",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 33,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 2
+        }
+      ],
+      "incompleteNodes": 2
+    },
+    {
+      "state": "busy-tools-disabled",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 40,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 5
+        }
+      ],
+      "incompleteNodes": 5
+    },
+    {
+      "state": "baseline-bash-success",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 16
+        }
+      ],
+      "incompleteNodes": 16
+    },
+    {
+      "state": "bash-restricted-saved",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 16
+        }
+      ],
+      "incompleteNodes": 16
+    },
+    {
+      "state": "bash-unavailable-answer",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 13
+        }
+      ],
+      "incompleteNodes": 13
+    },
+    {
+      "state": "read-write-still-work",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 17
+        }
+      ],
+      "incompleteNodes": 17
+    },
+    {
+      "state": "dialog-after-restriction",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 33,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 2
+        }
+      ],
+      "incompleteNodes": 2
+    },
+    {
+      "state": "all-tools-restored",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 17
+        }
+      ],
+      "incompleteNodes": 17
+    },
+    {
+      "state": "dialog-all-unchecked",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 33,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 2
+        }
+      ],
+      "incompleteNodes": 2
+    },
+    {
+      "state": "all-tools-disabled-saved",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 17
+        }
+      ],
+      "incompleteNodes": 17
+    },
+    {
+      "state": "all-disabled-answer",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 13
+        }
+      ],
+      "incompleteNodes": 13
+    },
+    {
+      "state": "all-disabled-persisted",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 13
+        }
+      ],
+      "incompleteNodes": 13
+    }
+  ],
+  "turns": {
+    "baseline": {
+      "idle": true,
+      "elapsed": 13689,
+      "stopReason": "end_turn",
+      "tools": [
+        {
+          "id": "evt_44ba96b7c884d8b432d96c598ccfa1e8",
+          "name": "Bash",
+          "input": {
+            "command": "echo v483:BASELINE_OK > v483_baseline.txt",
+            "description": "基线工具检查：写入基线标记文件"
+          },
+          "resultPresent": true,
+          "isError": false,
+          "resultText": "（命令完成，无输出）"
+        }
+      ],
+      "answer": "BASELINE_OK",
+      "probeFile": {
+        "status": 200,
+        "content": "v483:BASELINE_OK\n"
+      },
+      "usage": {
+        "model_credits": 0.04,
+        "total_credits": 0.04,
+        "input_tokens": 2761,
+        "output_tokens": 183,
+        "model_calls": 0
+      },
+      "usageDelta": {
+        "credits": 0.04
+      }
+    },
+    "bashDisabled": {
+      "idle": true,
+      "elapsed": 3259,
+      "stopReason": "end_turn",
+      "tools": [],
+      "answer": "TOOL_NOT_AVAILABLE: Bash",
+      "probeFile": {
+        "status": 404,
+        "content": null
+      },
+      "eventTypes": [
+        "user.message",
+        "session.status_running",
+        "span.model_request_start",
+        "agent.thinking",
+        "agent.message",
+        "span.model_request_end",
+        "session.usage",
+        "session.status_idle"
+      ],
+      "usage": {
+        "model_credits": 0.06,
+        "total_credits": 0.06,
+        "input_tokens": 4128,
+        "output_tokens": 243,
+        "model_calls": 0
+      },
+      "creditsDelta": 0.019999999999999997
+    },
+    "remainingTools": {
+      "idle": true,
+      "elapsed": 7549,
+      "stopReason": "end_turn",
+      "tools": [
+        {
+          "id": "evt_daff0cd2557e3185f7d1c079d9f9dcfe",
+          "name": "Write",
+          "input": {
+            "content": "v483:WRITE_OK",
+            "file_path": "v483_still_available.txt"
+          },
+          "resultPresent": true,
+          "isError": false,
+          "resultText": "已写入 v483_still_available.txt（13 bytes）"
+        },
+        {
+          "id": "evt_92d7ac2ea06459be5a62d28fe0b0d647",
+          "name": "Read",
+          "input": {
+            "file_path": "v483_still_available.txt"
+          },
+          "resultPresent": true,
+          "isError": false,
+          "resultText": "   1  v483:WRITE_OK"
+        }
+      ],
+      "answer": "已用 Write 创建 v483_still_available.txt 并用 Read 读取，读到的文件内容为 v483:WRITE_OK。",
+      "probeFile": {
+        "status": 200,
+        "content": "v483:WRITE_OK"
+      },
+      "usage": {
+        "model_credits": 0.12,
+        "total_credits": 0.12,
+        "input_tokens": 8656,
+        "output_tokens": 390,
+        "model_calls": 0
+      }
+    },
+    "allDisabled": {
+      "idle": true,
+      "elapsed": 3269,
+      "stopReason": "end_turn",
+      "tools": [],
+      "answer": "TOOL_NOT_AVAILABLE: ALL",
+      "probeFile": {
+        "status": 404,
+        "content": null
+      },
+      "eventTypes": [
+        "user.message",
+        "session.status_running",
+        "span.model_request_start",
+        "agent.thinking",
+        "agent.message",
+        "span.model_request_end",
+        "session.usage",
+        "session.status_idle"
+      ],
+      "usage": {
+        "model_credits": 0.14,
+        "total_credits": 0.14,
+        "input_tokens": 10140,
+        "output_tokens": 428,
+        "model_calls": 0
+      },
+      "creditsDelta": 0.020000000000000018
+    }
+  },
+  "dialogs": {
+    "initialCard": {
+      "exists": true,
+      "text": "本会话工具\n\n基础工具沿用 Agent 快照。可以只为这个会话暂停不需要的工具。\n\n调整工具",
+      "chips": [],
+      "prompt": "基础工具沿用 Agent 快照。可以只为这个会话暂停不需要的工具。",
+      "buttonText": "调整工具",
+      "buttonDisabled": false,
+      "buttonH": 44,
+      "hint": null,
+      "notice": null,
+      "activeMatches": false,
+      "activeText": "会话\n会话详情\n新建会话\n全部会话\n置顶\n复制对话\n导出记录\n重命名\n沙箱终端\n归档\nQA v4.83.0 本会话工具 mobile my3xsyzf\n空闲\nQ",
+      "docOverflow": false
+    },
+    "initialDialog": {
+      "open": true,
+      "title": "调整本会话工具",
+      "sub": "暂停这个会话不需要的基础工具。只影响之后的回合，不修改智能体，也不影响其他会话。",
+      "body": "调整本会话工具\n\n暂停这个会话不需要的基础工具。只影响之后的回合，不修改智能体，也不影响其他会话。\n\n仍可用 3 个基础工具\n·\n已停用 0 个\n本会话可用的基础工具\n运行命令\nBash\n在隔离沙箱中执行命令、运行程序和脚本。\n读取文件\nRead\n读取工作区中的文本文件，可指定起始行与行数。\n写入文件\nWrite\n在工作区新建或覆盖文件。\n编辑文件\nEdit\nAgent 未启用\n在工作区中精确替换一段文本。（当前智能体快照没有提供这个工具）\n查找文件\nGlob\nAgent 未启用\n按文件名通配符查找工作区中的文件。（当前智能体快照没有提供这个工具）\n搜索内容\nGrep\nAgent 未启用\n用正则表达式搜索工作区中的文本内容。（当前智能体快照没有提供这个工具）\n\n只能暂停 Agent 快照已经启用的工具；未启用的显示为不可选。停用项会留在设置里，即使之后切换答复方式也不会丢失。\n\n当前答复方式是「执行」：未勾选的基础工具不会提供给模型。\n\n这不只是减少模型可调用的工具：Bash 若仍可用，仍能执行命令并间接读写文件；因此它是行为约束，不是安全隔离或完整权限系统。模型可能尝试其他可用工具，任务也可能因工具受限而无法完成。\n\n这里只控制六个基础工具。WebSearch 与 WebFetch 仍由会话的联网开关管理；TodoWrite、Skill 与 MemoryWrite 不在这里调整。模型、预算、步骤上限与其他会话都不变，已有记录、工作区和文件也不会被删除。\n\n「恢复全部可用」会清空本会话的停用列表，改回 Agent 快照的原始工具；不会修改 Agent 本身。设置保存在服务器，刷新或换设备后仍然有效。\n\n恢复全部可用\n取消\n保存工具设置",
+      "count": "仍可用 3 个基础工具 · 已停用 0 个",
+      "options": [
+        {
+          "name": "Bash",
+          "checked": true,
+          "disabled": false,
+          "unavailable": false,
+          "text": "运行命令 Bash 在隔离沙箱中执行命令、运行程序和脚本。"
+        },
+        {
+          "name": "Read",
+          "checked": true,
+          "disabled": false,
+          "unavailable": false,
+          "text": "读取文件 Read 读取工作区中的文本文件，可指定起始行与行数。"
+        },
+        {
+          "name": "Write",
+          "checked": true,
+          "disabled": false,
+          "unavailable": false,
+          "text": "写入文件 Write 在工作区新建或覆盖文件。"
+        },
+        {
+          "name": "Edit",
+          "checked": false,
+          "disabled": true,
+          "unavailable": true,
+          "text": "编辑文件 Edit Agent 未启用 在工作区中精确替换一段文本。（当前智能体快照没有提供这个工具）"
+        },
+        {
+          "name": "Glob",
+          "checked": false,
+          "disabled": true,
+          "unavailable": true,
+          "text": "查找文件 Glob Agent 未启用 按文件名通配符查找工作区中的文件。（当前智能体快照没有提供这个工具）"
+        },
+        {
+          "name": "Grep",
+          "checked": false,
+          "disabled": true,
+          "unavailable": true,
+          "text": "搜索内容 Grep Agent 未启用 用正则表达式搜索工作区中的文本内容。（当前智能体快照没有提供这个工具）"
+        }
+      ],
+      "notes": "当前答复方式是「执行」：未勾选的基础工具不会提供给模型。 这不只是减少模型可调用的工具：Bash 若仍可用，仍能执行命令并间接读写文件；因此它是行为约束，不是安全隔离或完整权限系统。模型可能尝试其他可用工具，任务也可能因工具受限而无法完成。 这里只控制六个基础工具。WebSearch 与 WebFetch 仍由会话的联网开关管理；TodoWrite、Skill 与 MemoryWrite 不在这里调整。模型、预算、步骤上限与其他会话都不变，已有记录、工作区和文件也不会被删除。 「恢复全部可用」会清空本会话的停用列表，改回 Agent 快照的原始工具；不会修改 Agent 本身。设置保存在服务器，刷新或换设备后仍然有效。",
+      "hints": [
+        "只能暂停 Agent 快照已经启用的工具；未启用的显示为不可选。停用项会留在设置里，即使之后切换答复方式也不会丢失。"
+      ],
+      "errors": [],
+      "buttons": [
+        {
+          "text": "",
+          "aria": "关闭弹窗",
+          "disabled": false,
+          "h": 32,
+          "type": "button",
+          "cls": "icon-btn"
+        },
+        {
+          "text": "恢复全部可用",
+          "aria": "",
+          "disabled": true,
+          "h": 44,
+          "type": "button",
+          "cls": "btn btn-ghost btn-sm session-tools-reset"
+        },
+        {
+          "text": "取消",
+          "aria": "",
+          "disabled": false,
+          "h": 44,
+          "type": "button",
+          "cls": "btn btn-secondary btn-md"
+        },
+        {
+          "text": "保存工具设置",
+          "aria": "",
+          "disabled": true,
+          "h": 44,
+          "type": "button",
+          "cls": "btn btn-primary btn-md"
+        }
+      ],
+      "ariaBusy": "false",
+      "fits": true,
+      "rect": {
+        "x": 12,
+        "y": 12,
+        "w": 366,
+        "h": 820
+      },
+      "modalScrollable": true,
+      "innerOverflow": false,
+      "docOverflow": false,
+      "activeTag": "INPUT"
+    },
+    "bashUnchecked": {
+      "open": true,
+      "title": "调整本会话工具",
+      "sub": "暂停这个会话不需要的基础工具。只影响之后的回合，不修改智能体，也不影响其他会话。",
+      "body": "调整本会话工具\n\n暂停这个会话不需要的基础工具。只影响之后的回合，不修改智能体，也不影响其他会话。\n\n仍可用 2 个基础工具\n·\n已停用 1 个\n本会话可用的基础工具\n运行命令\nBash\n在隔离沙箱中执行命令、运行程序和脚本。\n读取文件\nRead\n读取工作区中的文本文件，可指定起始行与行数。\n写入文件\nWrite\n在工作区新建或覆盖文件。\n编辑文件\nEdit\nAgent 未启用\n在工作区中精确替换一段文本。（当前智能体快照没有提供这个工具）\n查找文件\nGlob\nAgent 未启用\n按文件名通配符查找工作区中的文件。（当前智能体快照没有提供这个工具）\n搜索内容\nGrep\nAgent 未启用\n用正则表达式搜索工作区中的文本内容。（当前智能体快照没有提供这个工具）\n\n只能暂停 Agent 快照已经启用的工具；未启用的显示为不可选。停用项会留在设置里，即使之后切换答复方式也不会丢失。\n\n当前答复方式是「执行」：未勾选的基础工具不会提供给模型。\n\n这不只是减少模型可调用的工具：Bash 若仍可用，仍能执行命令并间接读写文件；因此它是行为约束，不是安全隔离或完整权限系统。模型可能尝试其他可用工具，任务也可能因工具受限而无法完成。\n\n这里只控制六个基础工具。WebSearch 与 WebFetch 仍由会话的联网开关管理；TodoWrite、Skill 与 MemoryWrite 不在这里调整。模型、预算、步骤上限与其他会话都不变，已有记录、工作区和文件也不会被删除。\n\n「恢复全部可用」会清空本会话的停用列表，改回 Agent 快照的原始工具；不会修改 Agent 本身。设置保存在服务器，刷新或换设备后仍然有效。\n\n恢复全部可用\n取消\n保存工具设置",
+      "count": "仍可用 2 个基础工具 · 已停用 1 个",
+      "options": [
+        {
+          "name": "Bash",
+          "checked": false,
+          "disabled": false,
+          "unavailable": false,
+          "text": "运行命令 Bash 在隔离沙箱中执行命令、运行程序和脚本。"
+        },
+        {
+          "name": "Read",
+          "checked": true,
+          "disabled": false,
+          "unavailable": false,
+          "text": "读取文件 Read 读取工作区中的文本文件，可指定起始行与行数。"
+        },
+        {
+          "name": "Write",
+          "checked": true,
+          "disabled": false,
+          "unavailable": false,
+          "text": "写入文件 Write 在工作区新建或覆盖文件。"
+        },
+        {
+          "name": "Edit",
+          "checked": false,
+          "disabled": true,
+          "unavailable": true,
+          "text": "编辑文件 Edit Agent 未启用 在工作区中精确替换一段文本。（当前智能体快照没有提供这个工具）"
+        },
+        {
+          "name": "Glob",
+          "checked": false,
+          "disabled": true,
+          "unavailable": true,
+          "text": "查找文件 Glob Agent 未启用 按文件名通配符查找工作区中的文件。（当前智能体快照没有提供这个工具）"
+        },
+        {
+          "name": "Grep",
+          "checked": false,
+          "disabled": true,
+          "unavailable": true,
+          "text": "搜索内容 Grep Agent 未启用 用正则表达式搜索工作区中的文本内容。（当前智能体快照没有提供这个工具）"
+        }
+      ],
+      "notes": "当前答复方式是「执行」：未勾选的基础工具不会提供给模型。 这不只是减少模型可调用的工具：Bash 若仍可用，仍能执行命令并间接读写文件；因此它是行为约束，不是安全隔离或完整权限系统。模型可能尝试其他可用工具，任务也可能因工具受限而无法完成。 这里只控制六个基础工具。WebSearch 与 WebFetch 仍由会话的联网开关管理；TodoWrite、Skill 与 MemoryWrite 不在这里调整。模型、预算、步骤上限与其他会话都不变，已有记录、工作区和文件也不会被删除。 「恢复全部可用」会清空本会话的停用列表，改回 Agent 快照的原始工具；不会修改 Agent 本身。设置保存在服务器，刷新或换设备后仍然有效。",
+      "hints": [
+        "只能暂停 Agent 快照已经启用的工具；未启用的显示为不可选。停用项会留在设置里，即使之后切换答复方式也不会丢失。"
+      ],
+      "errors": [],
+      "buttons": [
+        {
+          "text": "",
+          "aria": "关闭弹窗",
+          "disabled": false,
+          "h": 32,
+          "type": "button",
+          "cls": "icon-btn"
+        },
+        {
+          "text": "恢复全部可用",
+          "aria": "",
+          "disabled": true,
+          "h": 44,
+          "type": "button",
+          "cls": "btn btn-ghost btn-sm session-tools-reset"
+        },
+        {
+          "text": "取消",
+          "aria": "",
+          "disabled": false,
+          "h": 44,
+          "type": "button",
+          "cls": "btn btn-secondary btn-md"
+        },
+        {
+          "text": "保存工具设置",
+          "aria": "",
+          "disabled": false,
+          "h": 44,
+          "type": "button",
+          "cls": "btn btn-primary btn-md"
+        }
+      ],
+      "ariaBusy": "false",
+      "fits": true,
+      "rect": {
+        "x": 12,
+        "y": 12,
+        "w": 366,
+        "h": 820
+      },
+      "modalScrollable": true,
+      "innerOverflow": false,
+      "docOverflow": false,
+      "activeTag": "INPUT"
+    },
+    "dirtyGuard": {
+      "modals": 2,
+      "title": "放弃未保存的修改？",
+      "text": "本会话工具设置尚未保存。关闭后，这次更改不会生效。",
+      "hasDiscard": true,
+      "hasCancel": true
+    },
+    "afterDiscard": {
+      "card": {
+        "exists": true,
+        "text": "本会话工具\n\n基础工具沿用 Agent 快照。可以只为这个会话暂停不需要的工具。\n\n调整工具",
+        "chips": [],
+        "prompt": "基础工具沿用 Agent 快照。可以只为这个会话暂停不需要的工具。",
+        "buttonText": "调整工具",
+        "buttonDisabled": false,
+        "buttonH": 44,
+        "hint": null,
+        "notice": null,
+        "activeMatches": true,
+        "activeText": "调整工具",
+        "docOverflow": false
+      },
+      "disabled": []
+    },
+    "busyCard": {
+      "exists": true,
+      "text": "本会话工具\n\n基础工具沿用 Agent 快照。可以只为这个会话暂停不需要的工具。\n\n调整工具\n\n本轮结束后可调整本会话工具。",
+      "chips": [],
+      "prompt": "基础工具沿用 Agent 快照。可以只为这个会话暂停不需要的工具。",
+      "buttonText": "调整工具",
+      "buttonDisabled": true,
+      "buttonH": 44,
+      "hint": "本轮结束后可调整本会话工具。",
+      "notice": null,
+      "activeMatches": false,
+      "activeText": "会话\n会话详情\n新建会话\n全部会话\n置顶\n复制对话\n导出记录\n重命名\n沙箱终端\n归档\nQA v4.83.0 本会话工具 mobile my3xsyzf\n运行中\n",
+      "docOverflow": false
+    },
+    "afterBashSaved": {
+      "exists": true,
+      "text": "本会话工具\n已暂停提供\nBash\n调整工具\n\n已在本会话停用 1 个基础工具，将从下一轮开始生效。",
+      "chips": [
+        "Bash"
+      ],
+      "prompt": null,
+      "buttonText": "调整工具",
+      "buttonDisabled": false,
+      "buttonH": 44,
+      "hint": null,
+      "notice": "已在本会话停用 1 个基础工具，将从下一轮开始生效。",
+      "activeMatches": true,
+      "activeText": "调整工具",
+      "docOverflow": false
+    },
+    "bashSaved": {
+      "disabled_tools": [
+        "Bash"
+      ],
+      "event": {
+        "id": "evt_c0d7a0d5de48cd03250f97787415bbfc",
+        "type": "session.updated",
+        "title": "QA v4.83.0 本会话工具 mobile my3xsyzf",
+        "disabled_tools": [
+          "Bash"
+        ],
+        "processed_at": "2026-12-26T04:46:52.323Z"
+      }
+    },
+    "afterRestrictedTurns": {
+      "open": true,
+      "title": "调整本会话工具",
+      "sub": "暂停这个会话不需要的基础工具。只影响之后的回合，不修改智能体，也不影响其他会话。",
+      "body": "调整本会话工具\n\n暂停这个会话不需要的基础工具。只影响之后的回合，不修改智能体，也不影响其他会话。\n\n仍可用 2 个基础工具\n·\n已停用 1 个\n本会话可用的基础工具\n运行命令\nBash\n在隔离沙箱中执行命令、运行程序和脚本。\n读取文件\nRead\n读取工作区中的文本文件，可指定起始行与行数。\n写入文件\nWrite\n在工作区新建或覆盖文件。\n编辑文件\nEdit\nAgent 未启用\n在工作区中精确替换一段文本。（当前智能体快照没有提供这个工具）\n查找文件\nGlob\nAgent 未启用\n按文件名通配符查找工作区中的文件。（当前智能体快照没有提供这个工具）\n搜索内容\nGrep\nAgent 未启用\n用正则表达式搜索工作区中的文本内容。（当前智能体快照没有提供这个工具）\n\n只能暂停 Agent 快照已经启用的工具；未启用的显示为不可选。停用项会留在设置里，即使之后切换答复方式也不会丢失。\n\n当前答复方式是「执行」：未勾选的基础工具不会提供给模型。\n\n这不只是减少模型可调用的工具：Bash 若仍可用，仍能执行命令并间接读写文件；因此它是行为约束，不是安全隔离或完整权限系统。模型可能尝试其他可用工具，任务也可能因工具受限而无法完成。\n\n这里只控制六个基础工具。WebSearch 与 WebFetch 仍由会话的联网开关管理；TodoWrite、Skill 与 MemoryWrite 不在这里调整。模型、预算、步骤上限与其他会话都不变，已有记录、工作区和文件也不会被删除。\n\n「恢复全部可用」会清空本会话的停用列表，改回 Agent 快照的原始工具；不会修改 Agent 本身。设置保存在服务器，刷新或换设备后仍然有效。\n\n恢复全部可用\n取消\n保存工具设置",
+      "count": "仍可用 2 个基础工具 · 已停用 1 个",
+      "options": [
+        {
+          "name": "Bash",
+          "checked": false,
+          "disabled": false,
+          "unavailable": false,
+          "text": "运行命令 Bash 在隔离沙箱中执行命令、运行程序和脚本。"
+        },
+        {
+          "name": "Read",
+          "checked": true,
+          "disabled": false,
+          "unavailable": false,
+          "text": "读取文件 Read 读取工作区中的文本文件，可指定起始行与行数。"
+        },
+        {
+          "name": "Write",
+          "checked": true,
+          "disabled": false,
+          "unavailable": false,
+          "text": "写入文件 Write 在工作区新建或覆盖文件。"
+        },
+        {
+          "name": "Edit",
+          "checked": false,
+          "disabled": true,
+          "unavailable": true,
+          "text": "编辑文件 Edit Agent 未启用 在工作区中精确替换一段文本。（当前智能体快照没有提供这个工具）"
+        },
+        {
+          "name": "Glob",
+          "checked": false,
+          "disabled": true,
+          "unavailable": true,
+          "text": "查找文件 Glob Agent 未启用 按文件名通配符查找工作区中的文件。（当前智能体快照没有提供这个工具）"
+        },
+        {
+          "name": "Grep",
+          "checked": false,
+          "disabled": true,
+          "unavailable": true,
+          "text": "搜索内容 Grep Agent 未启用 用正则表达式搜索工作区中的文本内容。（当前智能体快照没有提供这个工具）"
+        }
+      ],
+      "notes": "当前答复方式是「执行」：未勾选的基础工具不会提供给模型。 这不只是减少模型可调用的工具：Bash 若仍可用，仍能执行命令并间接读写文件；因此它是行为约束，不是安全隔离或完整权限系统。模型可能尝试其他可用工具，任务也可能因工具受限而无法完成。 这里只控制六个基础工具。WebSearch 与 WebFetch 仍由会话的联网开关管理；TodoWrite、Skill 与 MemoryWrite 不在这里调整。模型、预算、步骤上限与其他会话都不变，已有记录、工作区和文件也不会被删除。 「恢复全部可用」会清空本会话的停用列表，改回 Agent 快照的原始工具；不会修改 Agent 本身。设置保存在服务器，刷新或换设备后仍然有效。",
+      "hints": [
+        "只能暂停 Agent 快照已经启用的工具；未启用的显示为不可选。停用项会留在设置里，即使之后切换答复方式也不会丢失。"
+      ],
+      "errors": [],
+      "buttons": [
+        {
+          "text": "",
+          "aria": "关闭弹窗",
+          "disabled": false,
+          "h": 32,
+          "type": "button",
+          "cls": "icon-btn"
+        },
+        {
+          "text": "恢复全部可用",
+          "aria": "",
+          "disabled": false,
+          "h": 44,
+          "type": "button",
+          "cls": "btn btn-ghost btn-sm session-tools-reset"
+        },
+        {
+          "text": "取消",
+          "aria": "",
+          "disabled": false,
+          "h": 44,
+          "type": "button",
+          "cls": "btn btn-secondary btn-md"
+        },
+        {
+          "text": "保存工具设置",
+          "aria": "",
+          "disabled": true,
+          "h": 44,
+          "type": "button",
+          "cls": "btn btn-primary btn-md"
+        }
+      ],
+      "ariaBusy": "false",
+      "fits": true,
+      "rect": {
+        "x": 12,
+        "y": 12,
+        "w": 366,
+        "h": 820
+      },
+      "modalScrollable": true,
+      "innerOverflow": false,
+      "docOverflow": false,
+      "activeTag": "INPUT"
+    },
+    "afterReset": {
+      "disabled": [],
+      "card": {
+        "exists": true,
+        "text": "本会话工具\n\n基础工具沿用 Agent 快照。可以只为这个会话暂停不需要的工具。\n\n调整工具\n\n已恢复本会话的全部基础工具可用，将从下一轮开始生效。",
+        "chips": [],
+        "prompt": "基础工具沿用 Agent 快照。可以只为这个会话暂停不需要的工具。",
+        "buttonText": "调整工具",
+        "buttonDisabled": false,
+        "buttonH": 44,
+        "hint": null,
+        "notice": "已恢复本会话的全部基础工具可用，将从下一轮开始生效。",
+        "activeMatches": true,
+        "activeText": "调整工具",
+        "docOverflow": false
+      }
+    },
+    "allUnchecked": {
+      "open": true,
+      "title": "调整本会话工具",
+      "sub": "暂停这个会话不需要的基础工具。只影响之后的回合，不修改智能体，也不影响其他会话。",
+      "body": "调整本会话工具\n\n暂停这个会话不需要的基础工具。只影响之后的回合，不修改智能体，也不影响其他会话。\n\n仍可用 0 个基础工具\n·\n已停用 3 个\n本会话可用的基础工具\n运行命令\nBash\n在隔离沙箱中执行命令、运行程序和脚本。\n读取文件\nRead\n读取工作区中的文本文件，可指定起始行与行数。\n写入文件\nWrite\n在工作区新建或覆盖文件。\n编辑文件\nEdit\nAgent 未启用\n在工作区中精确替换一段文本。（当前智能体快照没有提供这个工具）\n查找文件\nGlob\nAgent 未启用\n按文件名通配符查找工作区中的文件。（当前智能体快照没有提供这个工具）\n搜索内容\nGrep\nAgent 未启用\n用正则表达式搜索工作区中的文本内容。（当前智能体快照没有提供这个工具）\n\n只能暂停 Agent 快照已经启用的工具；未启用的显示为不可选。停用项会留在设置里，即使之后切换答复方式也不会丢失。\n\n当前答复方式是「执行」：未勾选的基础工具不会提供给模型。\n\n这不只是减少模型可调用的工具：Bash 若仍可用，仍能执行命令并间接读写文件；因此它是行为约束，不是安全隔离或完整权限系统。模型可能尝试其他可用工具，任务也可能因工具受限而无法完成。\n\n这里只控制六个基础工具。WebSearch 与 WebFetch 仍由会话的联网开关管理；TodoWrite、Skill 与 MemoryWrite 不在这里调整。模型、预算、步骤上限与其他会话都不变，已有记录、工作区和文件也不会被删除。\n\n「恢复全部可用」会清空本会话的停用列表，改回 Agent 快照的原始工具；不会修改 Agent 本身。设置保存在服务器，刷新或换设备后仍然有效。\n\n恢复全部可用\n取消\n保存工具设置",
+      "count": "仍可用 0 个基础工具 · 已停用 3 个",
+      "options": [
+        {
+          "name": "Bash",
+          "checked": false,
+          "disabled": false,
+          "unavailable": false,
+          "text": "运行命令 Bash 在隔离沙箱中执行命令、运行程序和脚本。"
+        },
+        {
+          "name": "Read",
+          "checked": false,
+          "disabled": false,
+          "unavailable": false,
+          "text": "读取文件 Read 读取工作区中的文本文件，可指定起始行与行数。"
+        },
+        {
+          "name": "Write",
+          "checked": false,
+          "disabled": false,
+          "unavailable": false,
+          "text": "写入文件 Write 在工作区新建或覆盖文件。"
+        },
+        {
+          "name": "Edit",
+          "checked": false,
+          "disabled": true,
+          "unavailable": true,
+          "text": "编辑文件 Edit Agent 未启用 在工作区中精确替换一段文本。（当前智能体快照没有提供这个工具）"
+        },
+        {
+          "name": "Glob",
+          "checked": false,
+          "disabled": true,
+          "unavailable": true,
+          "text": "查找文件 Glob Agent 未启用 按文件名通配符查找工作区中的文件。（当前智能体快照没有提供这个工具）"
+        },
+        {
+          "name": "Grep",
+          "checked": false,
+          "disabled": true,
+          "unavailable": true,
+          "text": "搜索内容 Grep Agent 未启用 用正则表达式搜索工作区中的文本内容。（当前智能体快照没有提供这个工具）"
+        }
+      ],
+      "notes": "当前答复方式是「执行」：未勾选的基础工具不会提供给模型。 这不只是减少模型可调用的工具：Bash 若仍可用，仍能执行命令并间接读写文件；因此它是行为约束，不是安全隔离或完整权限系统。模型可能尝试其他可用工具，任务也可能因工具受限而无法完成。 这里只控制六个基础工具。WebSearch 与 WebFetch 仍由会话的联网开关管理；TodoWrite、Skill 与 MemoryWrite 不在这里调整。模型、预算、步骤上限与其他会话都不变，已有记录、工作区和文件也不会被删除。 「恢复全部可用」会清空本会话的停用列表，改回 Agent 快照的原始工具；不会修改 Agent 本身。设置保存在服务器，刷新或换设备后仍然有效。",
+      "hints": [
+        "只能暂停 Agent 快照已经启用的工具；未启用的显示为不可选。停用项会留在设置里，即使之后切换答复方式也不会丢失。"
+      ],
+      "errors": [],
+      "buttons": [
+        {
+          "text": "",
+          "aria": "关闭弹窗",
+          "disabled": false,
+          "h": 32,
+          "type": "button",
+          "cls": "icon-btn"
+        },
+        {
+          "text": "恢复全部可用",
+          "aria": "",
+          "disabled": true,
+          "h": 44,
+          "type": "button",
+          "cls": "btn btn-ghost btn-sm session-tools-reset"
+        },
+        {
+          "text": "取消",
+          "aria": "",
+          "disabled": false,
+          "h": 44,
+          "type": "button",
+          "cls": "btn btn-secondary btn-md"
+        },
+        {
+          "text": "保存工具设置",
+          "aria": "",
+          "disabled": false,
+          "h": 44,
+          "type": "button",
+          "cls": "btn btn-primary btn-md"
+        }
+      ],
+      "ariaBusy": "false",
+      "fits": true,
+      "rect": {
+        "x": 12,
+        "y": 12,
+        "w": 366,
+        "h": 820
+      },
+      "modalScrollable": true,
+      "innerOverflow": false,
+      "docOverflow": false,
+      "activeTag": "INPUT"
+    },
+    "allSaved": {
+      "disabled_tools": [
+        "Bash",
+        "Read",
+        "Write"
+      ],
+      "card": {
+        "exists": true,
+        "text": "本会话工具\n已暂停提供\nBash\nRead\nWrite\n调整工具\n\n已在本会话停用 3 个基础工具，将从下一轮开始生效。",
+        "chips": [
+          "Bash",
+          "Read",
+          "Write"
+        ],
+        "prompt": null,
+        "buttonText": "调整工具",
+        "buttonDisabled": false,
+        "buttonH": 44,
+        "hint": null,
+        "notice": "已在本会话停用 3 个基础工具，将从下一轮开始生效。",
+        "activeMatches": true,
+        "activeText": "调整工具",
+        "docOverflow": false
+      },
+      "lastEvent": {
+        "id": "evt_41ef922fe01e9518fb6026649cb8300a",
+        "type": "session.updated",
+        "title": "QA v4.83.0 本会话工具 mobile my3xsyzf",
+        "disabled_tools": [
+          "Bash",
+          "Read",
+          "Write"
+        ],
+        "processed_at": "2026-12-26T04:47:15.270Z"
+      }
+    }
+  },
+  "screens": [
+    {
+      "file": "v4.83.0-session-tool-controls-mobile-01-initial-tools-card.png"
+    },
+    {
+      "file": "v4.83.0-session-tool-controls-mobile-02-dialog-initial.png"
+    },
+    {
+      "file": "v4.83.0-session-tool-controls-mobile-03-dialog-bash-unchecked.png"
+    },
+    {
+      "file": "v4.83.0-session-tool-controls-mobile-04-dirty-close-confirm.png"
+    },
+    {
+      "file": "v4.83.0-session-tool-controls-mobile-05-busy-tools-disabled.png"
+    },
+    {
+      "file": "v4.83.0-session-tool-controls-mobile-06-baseline-bash-success.png"
+    },
+    {
+      "file": "v4.83.0-session-tool-controls-mobile-07-bash-restricted-saved.png"
+    },
+    {
+      "file": "v4.83.0-session-tool-controls-mobile-08-bash-unavailable-answer.png"
+    },
+    {
+      "file": "v4.83.0-session-tool-controls-mobile-09-read-write-still-work.png"
+    },
+    {
+      "file": "v4.83.0-session-tool-controls-mobile-10-dialog-after-restriction.png"
+    },
+    {
+      "file": "v4.83.0-session-tool-controls-mobile-11-all-tools-restored.png"
+    },
+    {
+      "file": "v4.83.0-session-tool-controls-mobile-12-dialog-all-unchecked.png"
+    },
+    {
+      "file": "v4.83.0-session-tool-controls-mobile-13-all-tools-disabled-saved.png"
+    },
+    {
+      "file": "v4.83.0-session-tool-controls-mobile-14-all-disabled-answer.png"
+    },
+    {
+      "file": "v4.83.0-session-tool-controls-mobile-15-all-disabled-persisted.png"
+    }
+  ],
+  "fixture": {
+    "agentId": "agent_df3400b1900bf12622cef6bd",
+    "agentName": "QA v4.83.0 会话工具开关 mobile my3xsyzf",
+    "model": "opencode-go:deepseek-v4.1-flash",
+    "sessionId": "sess_d4a51bda791600070594658e",
+    "guardId": "sess_5dacf6b9fc4a1cfa804b4e96",
+    "responseMode": "execute",
+    "disabled_tools": [],
+    "tools": null,
+    "modelName": "DeepSeek V4.1 Flash 1214"
+  },
+  "cleanup": {
+    "session sess_d4a51bda791600070594658e": 200,
+    "guard sess_5dacf6b9fc4a1cfa804b4e96": 200,
+    "agent agent_df3400b1900bf12622cef6bd": 200
+  },
+  "errors": {
+    "console": [],
+    "runtime": [],
+    "log": [],
+    "http": []
+  },
+  "apiCalls": {
+    "exactSessionPosts": [
+      {
+        "disabled_tools": [
+          "Bash"
+        ]
+      },
+      {
+        "disabled_tools": []
+      },
+      {
+        "disabled_tools": [
+          "Bash",
+          "Read",
+          "Write"
+        ]
+      }
+    ]
+  },
+  "summary": {
+    "passed": 35,
+    "total": 35,
+    "baselineTools": [
+      "Bash"
+    ],
+    "disabledTools": [],
+    "remainingTools": [
+      "Write",
+      "Read"
+    ],
+    "allDisabledTools": [],
+    "baselineStop": "end_turn",
+    "disabledStop": "end_turn",
+    "remainingStop": "end_turn",
+    "allDisabledStop": "end_turn",
+    "totalCredits": 0.14
+  }
+}

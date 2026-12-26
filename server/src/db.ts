@@ -229,6 +229,7 @@ function migrate(): void {
   ensureColumn('agents', 'context_window', 'INTEGER');
   ensureColumn('sessions', 'agent_version', 'INTEGER');
   ensureColumn('sessions', 'deleted_at', 'TEXT');
+  ensureColumn('sessions', 'disabled_tools', "TEXT NOT NULL DEFAULT '[]'");
   ensureColumn('sessions', 'budget', 'TEXT');
   ensureColumn('sessions', 'environment_variables', "TEXT NOT NULL DEFAULT '{}'");
   ensureColumn('sessions', 'resources', "TEXT NOT NULL DEFAULT '[]'");

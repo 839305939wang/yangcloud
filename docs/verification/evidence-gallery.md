@@ -1,14 +1,38 @@
 # 证据图库
 
-> 2026-12-26 · v4.82.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-26 · v4.83.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.82 → v4.81 → v4.80 → v4.79 → v4.78 → v4.77 → v4.76 → v4.75 → v4.74 → v4.73 → v4.72 → v4.71 → v4.70 → v4.69 → v4.68 → v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **1026 件原始证据 = 823 PNG + 52 JPEG + 151 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.83 → v4.82 → v4.81 → v4.80 → v4.79 → v4.78 → v4.77 → v4.76 → v4.75 → v4.74 → v4.73 → v4.72 → v4.71 → v4.70 → v4.69 → v4.68 → v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **1084 件原始证据 = 877 PNG + 52 JPEG + 155 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
 
 
-## v4.82.0 每会话步骤上限（当前）
+## v4.83.0 每个会话可暂停六个基础工具（当前）
+
+**范围与结果**：加固生产真实 Chrome159、自有隔离 OpenCode Go Flash execute Agent（快照仅 Bash／Read／Write）及主会话、guard 会话。桌面1440×900真实鼠标／手机390×844触控各 **35/35**（共 **70/70**）。经真实点击三次设为停用 Bash→恢复全部→停用 Bash/Read/Write：基线 Bash 真写文件；停用 Bash 后零工具调用、TOOL_NOT_AVAILABLE: Bash、探针404，Read／Write 仍创建并读回；全停用零工具调用、探针404。每次刷新仍持久，guard、Agent、模型、答复方式、步骤上限、预算及规范历史未变；设置不调用模型或记费。真实回合累计桌面 .10、手机 .14 credits。只用自己的临时夹具并清理。详见 [ADR-0107](../decisions/0107-session-tool-controls.md) 与 [工具控制架构](../architecture/session-tool-controls.md)。
+
+| 真实操作状态 | 桌面1440×900 | 手机390×844 |
+|---|---|---|
+| 初始本会话工具卡 | ![桌面01](../evidence/v4.83.0-session-tool-controls-desktop-01-initial-tools-card.png) | ![手机01](../evidence/v4.83.0-session-tool-controls-mobile-01-initial-tools-card.png) |
+| 工具对话框初始态 | ![桌面02](../evidence/v4.83.0-session-tool-controls-desktop-02-dialog-initial.png) | ![手机02](../evidence/v4.83.0-session-tool-controls-mobile-02-dialog-initial.png) |
+| 取消 Bash 勾选 | ![桌面03](../evidence/v4.83.0-session-tool-controls-desktop-03-dialog-bash-unchecked.png) | ![手机03](../evidence/v4.83.0-session-tool-controls-mobile-03-dialog-bash-unchecked.png) |
+| 未保存关闭确认 | ![桌面04](../evidence/v4.83.0-session-tool-controls-desktop-04-dirty-close-confirm.png) | ![手机04](../evidence/v4.83.0-session-tool-controls-mobile-04-dirty-close-confirm.png) |
+| 忙碌时禁用与原因 | ![桌面05](../evidence/v4.83.0-session-tool-controls-desktop-05-busy-tools-disabled.png) | ![手机05](../evidence/v4.83.0-session-tool-controls-mobile-05-busy-tools-disabled.png) |
+| 基线 Bash 真实写入成功 | ![桌面06](../evidence/v4.83.0-session-tool-controls-desktop-06-baseline-bash-success.png) | ![手机06](../evidence/v4.83.0-session-tool-controls-mobile-06-baseline-bash-success.png) |
+| 保存停用 Bash 回执 | ![桌面07](../evidence/v4.83.0-session-tool-controls-desktop-07-bash-restricted-saved.png) | ![手机07](../evidence/v4.83.0-session-tool-controls-mobile-07-bash-restricted-saved.png) |
+| 停用 Bash 后诚实答复 | ![桌面08](../evidence/v4.83.0-session-tool-controls-desktop-08-bash-unavailable-answer.png) | ![手机08](../evidence/v4.83.0-session-tool-controls-mobile-08-bash-unavailable-answer.png) |
+| 剩余 Read／Write 仍工作 | ![桌面09](../evidence/v4.83.0-session-tool-controls-desktop-09-read-write-still-work.png) | ![手机09](../evidence/v4.83.0-session-tool-controls-mobile-09-read-write-still-work.png) |
+| 保存后的对话框 | ![桌面10](../evidence/v4.83.0-session-tool-controls-desktop-10-dialog-after-restriction.png) | ![手机10](../evidence/v4.83.0-session-tool-controls-mobile-10-dialog-after-restriction.png) |
+| 恢复全部基础工具 | ![桌面11](../evidence/v4.83.0-session-tool-controls-desktop-11-all-tools-restored.png) | ![手机11](../evidence/v4.83.0-session-tool-controls-mobile-11-all-tools-restored.png) |
+| 三个基础工具全取消 | ![桌面12](../evidence/v4.83.0-session-tool-controls-desktop-12-dialog-all-unchecked.png) | ![手机12](../evidence/v4.83.0-session-tool-controls-mobile-12-dialog-all-unchecked.png) |
+| 保存全停用回执 | ![桌面13](../evidence/v4.83.0-session-tool-controls-desktop-13-all-tools-disabled-saved.png) | ![手机13](../evidence/v4.83.0-session-tool-controls-mobile-13-all-tools-disabled-saved.png) |
+| 全停用后零工具答复 | ![桌面14](../evidence/v4.83.0-session-tool-controls-desktop-14-all-disabled-answer.png) | ![手机14](../evidence/v4.83.0-session-tool-controls-mobile-14-all-disabled-answer.png) |
+| 刷新后设置仍持久 | ![桌面15](../evidence/v4.83.0-session-tool-controls-desktop-15-all-disabled-persisted.png) | ![手机15](../evidence/v4.83.0-session-tool-controls-mobile-15-all-disabled-persisted.png) |
+
+两视口各十五态 axe `violations=[]`；桌面 color-contrast incomplete 4／1／1／1／7／22／23／32／31／1／32／1／32／28／29、手机 2／2／2／2／5／16／16／13／17／2／17／2／17／13／13 节点，**工具未判定，绝不当通过或 WCAG**。全部原始 JSON 已脱敏。
+
+## v4.82.0 每会话步骤上限（历史）
 
 **范围与结果**：加固生产真实 Chrome159、自有隔离 OpenCode Go Flash 执行 Agent（仅 Bash），临时自建会话。桌面1440×900真实鼠标／手机390×844真实触控各 **34/34**（共 **68/68**）：从服务器默认12经真实输入设为3，只达到2个成功 Bash、3次模型调用并 max_turns 停在只写前两行的真实文件；调到6后下一回合补做第三步并 end_turn。桌面 `.08 → 累计 .20` credits、手机 `.06 → 累计 .13`；对话框边界的0／65、忙碌／保存中禁用、未保存关闭、保存/恢复焦点与刷新持久都断言，另一个会话与 Agent 不变。只用自建数据并清理。详见 [ADR-0106](../decisions/0106-session-step-limit.md) 与 [步骤上限架构](../architecture/session-step-limit.md)。
 

@@ -66,6 +66,8 @@ export type Session = {
   archived_at: string | null; pinned_at?: string | null; created_at: string; updated_at: string; last_message_at?: string | null;
   /** This session adds WebSearch/WebFetch to future turns without editing its frozen Agent tools. */
   web_tools_enabled?: boolean;
+  /** v4.83: selected Agent-snapshot base tools omitted from this session's future turns. [] follows the snapshot. */
+  disabled_tools?: string[];
   /** Waiting plain-text next message while a turn is busy; promoted only after that turn settles. */
   queued_followup?: QueuedFollowup | null;
   sandbox?: SandboxLifecycle;

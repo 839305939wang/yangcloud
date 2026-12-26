@@ -1,6 +1,18 @@
-# 验收报告：v4.82.0 每会话可调步骤上限（v4.81.0 及更早为历史）
+# 验收报告：v4.83.0 每会话可暂停六个基础工具（v4.82.0 及更早为历史）
 
-> **当前事实：2026-12-26（Asia/Shanghai）· YangCloud v4.82.0** · [文档中心](../README.md) · [ADR-0106](../decisions/0106-session-step-limit.md) · [实现架构](../architecture/session-step-limit.md) · [API 参考](../reference/api-session-step-limit.md) · [证据图库](./evidence-gallery.md)
+> **当前事实：2026-12-26（Asia/Shanghai）· YangCloud v4.83.0** · [文档中心](../README.md) · [ADR-0107](../decisions/0107-session-tool-controls.md) · [实现架构](../architecture/session-tool-controls.md) · [API 参考](../reference/api-session-tool-controls.md) · [证据图库](./evidence-gallery.md)
+
+**交付与边界**：空闲会话右栏新增「本会话工具」，可为这一个会话暂停 Agent 快照已启用的 Bash、Read、Write、Edit、Glob、Grep。既有 `POST /api/v1/cloud/sessions/:id` 接受可选 `disabled_tools` 数组，严格校验固定六个名称、去重并规范顺序，`[]` 清空恢复全部可用；新建会话不接受该字段注入。非空闲或活跃回合返回 409 `session_busy`，非法值 400 `invalid_disabled_tools`，同值幂等，只有真实变化才推进 `updated_at` 并追加既有 `session.updated`。设置保存在 `sessions.disabled_tools`（TEXT 默认 `[]`，无新表／依赖／路由），只从本会话未来普通回合的工具定义中滤除已停用的基础工具；不改冻结 Agent、其它会话、模型、预算、步骤上限、历史、文件或用量，不触发模型调用或费用。execute／consult 生效；direct／recap 原本不向模型提供工具，保存的限制仍保留以便切回；WebSearch／WebFetch 仍由联网开关管理，TodoWrite／Skill／MemoryWrite 不属于此开关。它是行为约束，不是安全隔离或权限系统：Bash 若仍可用仍能间接读写，模型可尝试别的可用工具，限制后任务也可能无法完成。
+
+**真实浏览器验收**：真实加固生产、Chrome159，自有隔离 OpenCode Go Flash execute Agent（快照仅授予 Bash／Read／Write）与主会话、guard 会话。桌面 1440×900 真实鼠标与手机 390×844 真实触控各 **35/35**、共 **70/70**。两视口依次经真实复选框设为 `["Bash"]` 停用 Bash、恢复 `[]`、再停用 `["Bash","Read","Write"]`，记录与 API 核对一致，设置不增加模型调用或费用。基线真实 Bash 写入探针文件成功；停用 Bash 的下一回合零工具调用，诚实回答 TOOL_NOT_AVAILABLE: Bash，探针文件404；Read／Write 仍能建文件并读回；三个基础工具全停用后零工具调用、探针404。每次硬刷新后设定持久，guard 会话、冻结 Agent、模型、答复方式、步骤上限、预算与规范历史都不变。观察到服务器忙碌时入口真实禁用，未保存关闭会先确认，可取消继续编辑或放弃；保存、恢复、刷新后焦点与回执正确。桌面真实回合累计 .10 credits、手机累计 .14。归档 **30 张 PNG＋2 份脱敏 JSON**；API 与 UI 限制未验证事项见下。
+
+**自动门槛**：新增 `pnpm test:session-tool-controls` 的 `tests/session-tool-controls.test.ts` **10 项通过**：六基础工具白名单与严格数组／重复校验；防御式读取并保留联网开关；前端可用集合镜像快照；创建时忽略字段；规范值持久化、单次 session.updated、Agent 等不变；重排同值无时间戳或事件；空列表恢复及再次幂等；混合非法输入整笔拒绝且不改标题等字段；忙碌／终止／归档／删除边界与校验优先；匿名与跨工作区拒绝。测试使用隔离临时 SQLite 与真实 HTTP，不产生 provider 费用，也未声称覆盖真实 Runtime。全量 `pnpm verify` 退出0（`.research/qa/v483-final-verify.log`）：strict TS、**598 项自动检查／251 TS/TSX 模块／251 节点／0 本地环／0 层违规／Session 组合85模块／Vite2002**；资产 `index-_0j_cJwf.css`365.49kB（gzip68.98）、`index-BqkvVZF4.js`1,199.79kB（gzip357.10）、懒加载 `TerminalPanel-CLJq-4eU.js`344.46kB；仅既有大 chunk 警告。临时 axe 副本随最终构建移除。
+
+**可访问性与未覆盖边界**：两视口各十五态 axe `violations=[]`；desktop 的 color-contrast incomplete 为 4／1／1／1／7／22／23／32／31／1／32／1／32／28／29，mobile 为 2／2／2／2／5／16／16／13／17／2／17／2／17／13／13 节点，**工具未判定的 incomplete 绝不当通过或 WCAG**。真实 Chrome159 的鼠标与移动触控模拟不是实体手机、读屏器或其它浏览器矩阵。只验证代表 Flash 模型与一种自建 Agent 回答，不保证模型服从停用项、不保证回退任务成功或省费用；设置是软性行为约束，不能隔离 Bash 间接影响或其它允许的工具。不提供按任务自动选工具、每工具单独配额、模型提示词可见性承诺、审批系统或新权限角色；无自动检测工具循环。单机 Docker 共享内核非强 VM／HA／恰好一次，软预算只在每次模型调用前检查仍可超一格，答复语义未核验。
+
+## 历史验收：v4.82.0 每会话可调步骤上限（原交付记录）
+
+> **当时事实：2026-12-26（Asia/Shanghai）· YangCloud v4.82.0** · [文档中心](../README.md) · [ADR-0106](../decisions/0106-session-step-limit.md) · [实现架构](../architecture/session-step-limit.md) · [API 参考](../reference/api-session-step-limit.md) · [证据图库](./evidence-gallery.md)
 
 **交付与边界**：空闲会话可在右侧「用量」卡把「每轮步骤上限」设为 1–64 的整数，或恢复服务器默认（YANGCLOUD_MAX_STEPS，默认12）。仅影响本会话未来普通回合；execute 最后自动无工具收尾也计一步，consult 最多5步，direct／recap 固定1步；网络重试与校验重试仍可能产生额外模型调用和费用。沿用既有 POST /api/v1/cloud/sessions/:id 的 max_steps 字段、公开 max_steps／max_steps_source／default_max_steps 投影与 session.updated 事件，不新增路由／表／依赖／模型。会话列 sessions.max_steps 可空；非空闲、活跃回合409 session_busy，非法值400 invalid_max_steps，同值幂等且不改写时间；不改变冻结 Agent、模型、预算、历史、权限与其它会话。上限是软性成本与工作范围的配置，不保证任务完成或质量，不动态削减在途执行。
 

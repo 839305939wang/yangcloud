@@ -1,4 +1,6 @@
-**0106 为 v4.82.0 当前**：每会话可选步骤上限（整数1–64或null恢复服务器默认），只改该会话未来普通回合，execute 收尾也计一步，consult最多5步、direct／recap固定1步。非空闲409、非法400、同值幂等；不改Agent、预算、模型或历史。真实两视口各34/34，自动588项／247模块／Vite1999，axe incomplete不当通过或WCAG。
+**0107 为 v4.83.0 当前**：每会话基础工具开关（[ADR-0107](0107-session-tool-controls.md)）。
+
+**0106 为 v4.82.0 历史**：每会话可选步骤上限（整数1–64或null恢复服务器默认），只改该会话未来普通回合，execute 收尾也计一步，consult最多5步、direct／recap固定1步。非空闲409、非法400、同值幂等；不改Agent、预算、模型或历史。真实两视口各34/34，自动588项／247模块／Vite1999，axe incomplete不当通过或WCAG。
 
 **0104 为 v4.80.0 历史**：绑定记忆库的 execute／consult 会话自动获得 `MemoryWrite`，经宿主 turn capability 的 `POST /v1/memory` 对绑定工作区记忆库 add／update／delete；独立写入配额默认8次，2000码点上限，精确重复新增幂等。`memories` 追加 Agent 来源会话／回合，手动改后归为手动；`/memory` 显示来源与真实会话链接。Runtime 成功即更新本轮记忆上下文，无工具方式／收尾不使用；无新表／依赖／模型，不改规范回答、预算或账本。真实助手可用性不代表事实核验、语义去重或私密记忆。自动 **571项／240 TS/TSX模块／240节点／0环／0层违规／Session组合77模块／Vite1994**；真实 Chrome159 两视口各 **25/25**（共50/50），axe violations=[] 但 color-contrast incomplete 不当通过或 WCAG；归档22 PNG＋2脱敏JSON。详见 [ADR-0104](0104-agent-memory-write.md)。
 
@@ -46,6 +48,7 @@
 
 | ADR | 决定 | 主要后果 |
 |---|---|---|
+| [0107](0107-session-tool-controls.md) | 每会话可暂停六个基础工具；行为约束不是安全隔离 | 空闲会话可调整、严格校验规范排序、仅影响未来普通回合 | 行为约束而非权限边界；不控 TodoWrite/Skill/MemoryWrite 或联网；保存不调模型；无新表／依赖 | 另见 [工具控制架构](../architecture/session-tool-controls.md) |
 | [0106](0106-session-step-limit.md) | v4.82.0 每会话步骤上限：空闲会话可设1–64或恢复服务器默认，仅影响未来普通回合；execute收尾计一步，consult／direct／recap仍按固定上限。通过既有Session更新入口严格校验，非空闲409、同值幂等，不改Agent／预算／模型／历史。 | 用户可按任务规模控制工具步骤与成本，但重试另计、软预算可超一格，不保证完成或提高质量；默认12、上限64，不动态热调。 |
 | [0105](0105-context-checkpoint.md) | v4.81.0 手动上下文检查点：较早聊天由当前会话模型整理为摘要，未来普通回合只带摘要与未覆盖的新消息；规范历史保留，清除可恢复完整历史；生成成功记 context_checkpoint 账本与会话 tokens／credits。 | 用户显式控制长会话的模型输入，避免静默丢原话或自动收费；摘要可能遗漏，需确认一次调用与软预算边界，无自动、版本、多节点锁或事实核验。真实两视口各43/43，自动580项。 |
 | [0104](0104-agent-memory-write.md) | v4.80.0 Agent 可在绑定记忆库的普通回合经受限 MemoryWrite 新增、更新、删除长期记忆；宿主 capability 只授权本轮 workspace/session/turn 的绑定库，独立写入配额、内容规范化与来源标记，Runtime 成功后更新本轮上下文。 | 长期记忆从只能手动维护变为可由对话请求主动维护，并显示 Agent 来源链接；无语义去重、版本历史或事实核验，不清除旧回答，不改规范账本。真实两视口50/50，自动571项，axe incomplete 不当通过。 |

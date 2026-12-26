@@ -4357,3 +4357,54 @@ body.modal-open { overflow: hidden; }
   .session-step-stat { padding: 9px 10px; }
   .session-step-stat b { font-size: 18px; }
 }
+
+/* v4.83: per-session basic tool switches (only the six controllable Agent-snapshot core tools). */
+.session-tools-disabled { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin: 2px 0 9px; }
+.session-tools-disabled > span { color: #405445; font-size: 11.5px; line-height: 1.8; }
+.session-tool-chips { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; min-width: 0; }
+.session-tool-chips code { padding: 2px 7px; border: 1px solid #dfd5c0; border-radius: 999px; background: #f8f2e7; color: #563b20; font-size: 10.5px; font-weight: 650; line-height: 1.5; }
+.session-tools-card .aside-note { margin-top: 1px; }
+.session-tools-open-button { margin-top: 9px; color: #28553c; border-color: #cbdccf; background: #f8faf5; font-size: 11px; font-weight: 620; min-height: 32px; }
+.session-tools-open-button:hover:not(:disabled) { background: #eef4e9; border-color: #a9c3ae; }
+.session-tools-hint { margin: 7px 0 0; color: #526157; font-size: 11px; line-height: 1.65; overflow-wrap: anywhere; }
+.session-tools-notice { margin: 7px 0 0; padding: 7px 8px; border: 1px solid #a9c5af; border-radius: 8px; background: #eef6ee; color: #1b4530; font-size: 11px; line-height: 1.65; overflow-wrap: anywhere; }
+.session-tools-error { display: flex; align-items: flex-start; gap: 6px; border: 1px solid #eccfc3; border-radius: 9px; padding: 8px 10px; background: #fcf3ee; color: #7f2e24; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.session-tools-error > svg { flex: none; margin-top: 3px; }
+.session-tools-dialog .modal-body { padding-top: 6px; }
+.session-tools-body { display: flex; flex-direction: column; gap: 12px; }
+.session-tools-count { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; padding: 9px 12px; border: 1px solid #dbe5d5; border-radius: 11px; background: #f6f8f1; color: #34473a; font-size: 12px; line-height: 1.6; }
+.session-tools-count > svg { flex: none; color: #366049; }
+.session-tools-count b { color: #194e33; font-size: 14px; font-variant-numeric: tabular-nums; }
+.session-tools-count-sep { color: #708073; }
+.session-tools-fieldset { margin: 0; padding: 3px 12px 4px; border: 1px solid #d9d9ca; border-radius: 12px; background: #fffefa; min-width: 0; }
+.session-tools-fieldset legend { padding: 0 5px; color: #425147; font-size: 11px; font-weight: 650; }
+.session-tool-option { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 9px; align-items: start; padding: 10px 2px; border-bottom: 1px solid #e9e8dc; cursor: pointer; }
+.session-tool-option:last-child { border-bottom: 0; }
+.session-tool-option input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: #2d6c4e; cursor: pointer; }
+.session-tool-option-text { min-width: 0; }
+.session-tool-option-name { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; color: #1e2c22; font-size: 13px; font-weight: 650; line-height: 1.5; }
+.session-tool-option-name code { padding: 1px 6px; border: 1px solid #dce3d6; border-radius: 5px; background: #f3f6ef; color: #2d4b38; font-size: 10.5px; font-weight: 600; }
+.session-tool-option-name small { padding: 1px 6px; border: 1px solid #e0d8c8; border-radius: 5px; background: #faf5eb; color: #5f4a31; font-size: 10.5px; font-weight: 550; }
+.session-tool-option-desc { display: block; margin-top: 2px; color: #4e5e53; font-size: 11.5px; line-height: 1.6; overflow-wrap: anywhere; }
+.session-tool-option.is-unavailable { cursor: default; }
+.session-tool-option.is-unavailable input { cursor: default; opacity: .62; }
+.session-tool-option.is-unavailable .session-tool-option-name { color: #4b554d; }
+.session-tool-option.is-unavailable .session-tool-option-desc { color: #536057; }
+.session-tools-dialog .session-tools-hint { margin: 0; }
+.session-tools-note { display: flex; align-items: flex-start; gap: 8px; padding: 11px 12px; border: 1px solid #e4e8dc; border-radius: 11px; background: #f7f8f2; color: #405445; font-size: 11.5px; line-height: 1.7; }
+.session-tools-note > svg { flex: none; margin-top: 3px; color: #46634f; }
+.session-tools-note p { margin: 0; }
+.session-tools-note p + p { margin-top: 5px; }
+.session-tools-note strong { color: #243d2d; font-weight: 650; }
+.session-tools-dialog .modal-foot { flex-wrap: wrap; }
+.session-tools-dialog .session-tools-reset { margin-right: auto; color: #69472f; }
+.session-tools-dialog .modal-foot .btn { min-height: 36px; }
+@media (max-width: 600px) {
+  .session-tools-open-button { min-height: 44px; }
+  .session-tools-dialog .modal-foot .btn { min-height: 44px; }
+  .session-tools-dialog .session-tools-reset { flex-basis: 100%; margin-right: 0; }
+  .session-tools-fieldset { padding-left: 10px; padding-right: 10px; }
+  .session-tool-option { padding: 12px 0; }
+  .session-tools-disabled { flex-wrap: wrap; }
+  .session-tool-chips { justify-content: flex-start; }
+}

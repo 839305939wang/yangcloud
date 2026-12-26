@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Box, Clock, Coins, Cpu, FileText, Folder, Gauge, RefreshCw } from 'lucide-react';
+import { ArrowUpRight, Box, Clock, Coins, Cpu, FileText, Folder, Gauge, RefreshCw, Wrench } from 'lucide-react';
 import type { ContextCheckpointView, Session } from '../../types';
 import { useApp } from '../../store';
 import { credits, duration, formatDateTime, tokens } from '../../util';
@@ -11,9 +11,9 @@ import { budgetUsageText, summarizeBudget } from './budgetModel';
 import SessionFileLinks from './SessionFileLinks';
 import type { RecordedSessionFiles } from './turnFiles';
 
-type Props = { session: Session; onReclaim: () => void; reclaiming: boolean; terminalOpen?: boolean; plan: TodoPlan | null; budgetBlockedReason: string; onOpenBudget: () => void; stepBlockedReason: string; onOpenStepLimit: () => void; stepLimitNotice: string; recordedFiles: RecordedSessionFiles; checkpoint: ContextCheckpointView | null; checkpointLoading: boolean; checkpointError: string; checkpointNotice: string; checkpointBlockedReason: string; onOpenCheckpoint: () => void };
+type Props = { session: Session; onReclaim: () => void; reclaiming: boolean; terminalOpen?: boolean; plan: TodoPlan | null; budgetBlockedReason: string; onOpenBudget: () => void; stepBlockedReason: string; onOpenStepLimit: () => void; stepLimitNotice: string; recordedFiles: RecordedSessionFiles; checkpoint: ContextCheckpointView | null; checkpointLoading: boolean; checkpointError: string; checkpointNotice: string; checkpointBlockedReason: string; onOpenCheckpoint: () => void; toolsBlockedReason: string; onOpenTools: () => void; toolsNotice: string };
 
-export default function SessionAside({ session, onReclaim, reclaiming, terminalOpen = false, plan, budgetBlockedReason, onOpenBudget, stepBlockedReason, onOpenStepLimit, stepLimitNotice, recordedFiles, checkpoint, checkpointLoading, checkpointError, checkpointNotice, checkpointBlockedReason, onOpenCheckpoint }: Props) {
+export default function SessionAside({ session, onReclaim, reclaiming, terminalOpen = false, plan, budgetBlockedReason, onOpenBudget, stepBlockedReason, onOpenStepLimit, stepLimitNotice, recordedFiles, checkpoint, checkpointLoading, checkpointError, checkpointNotice, checkpointBlockedReason, onOpenCheckpoint, toolsBlockedReason, onOpenTools, toolsNotice }: Props) {
   const { boot } = useApp();
   const status = session.status;
   const archived = !!session.archived_at;
@@ -65,6 +65,14 @@ export default function SessionAside({ session, onReclaim, reclaiming, terminalO
               <div><span>输出 tokens</span><b>{tokens(Number(session.output_tokens || 0))}</b></div>
             </div>
             <Link to="/usage" className="aside-link">查看用量明细 <ArrowUpRight size={13} /></Link>
+          </section>
+
+          <section className="aside-card session-tools-card" aria-label="本会话工具">
+            <div className="aside-card-title"><Wrench size={15} /> 本会话工具</div>
+            {(session.disabled_tools || []).length > 0 ? <div className="session-tools-disabled"><span>已暂停提供</span><div className="session-tool-chips">{(session.disabled_tools || []).map(name => <code key={name}>{name}</code>)}</div></div> : <p className="aside-note">基础工具沿用 Agent 快照。可以只为这个会话暂停不需要的工具。</p>}
+            <Button type="button" variant="outline" size="sm" className="session-tools-open-button" disabled={!!toolsBlockedReason} aria-describedby={toolsBlockedReason ? 'session-tools-hint' : undefined} onClick={onOpenTools}><Wrench size={13} aria-hidden="true" />调整工具</Button>
+            {toolsBlockedReason ? <p id="session-tools-hint" className="session-tools-hint">{toolsBlockedReason}</p> : null}
+            {toolsNotice ? <p className="session-tools-notice" role="status">{toolsNotice}</p> : null}
           </section>
 
           <section className="aside-card checkpoint-card" aria-label="上下文检查点">

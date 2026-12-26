@@ -16,6 +16,7 @@ import { sessionModelKey, usableChatModel } from '../../session-model.ts';
 import { normalizeSessionPinned } from '../../session-pin.ts';
 import { normalizeSessionWebTools } from '../../session-web-tools.ts';
 import { normalizeSessionMaxSteps } from '../../session-step-limit.ts';
+import { normalizeSessionDisabledTools, sessionDisabledTools } from '../../session-tool-controls.ts';
 import { normalizeAnswerOnly } from '../../answer-only.ts';
 import { normalizeFollowupText, queuedFollowupRow, publicQueuedFollowup } from '../../session-followups.ts';
 
@@ -159,6 +160,7 @@ router.post('/sessions/:id', (req, res) => {
   const pinOnly = Object.keys(b).length > 0 && Object.keys(b).every(k => k === 'pinned');
   const webOnly = Object.keys(b).length > 0 && Object.keys(b).every(k => k === 'web_tools_enabled');
   const stepOnly = Object.keys(b).length > 0 && Object.keys(b).every(k => k === 'max_steps');
+  const toolsOnly = Object.keys(b).length > 0 && Object.keys(b).every(k => k === 'disabled_tools');
   // Pinning is conversation metadata: archived, busy and terminal-open sessions may be organized without resuming them.
   const s = pinOnly ? findSession(req.params.id) : sessionForWrite(req.params.id); const patch: any = { updated_at: now() };
   if (hasActiveTerminal(s.id) && b.budget !== undefined) throw err(409, '控制台终端正在使用这个沙箱；终端期间仅允许修改会话标题等元数据，不能修改预算。请先关闭终端。', 'conflict_error', 'terminal_active');
@@ -196,6 +198,14 @@ router.post('/sessions/:id', (req, res) => {
     // Only a real change touches updated_at or emits session.updated; repeating the current choice is a no-op.
     if (web.enabled !== !!s.web_tools_enabled) patch.web_tools_enabled = web.enabled ? 1 : 0;
   }
+  if (b.disabled_tools !== undefined) {
+    const tools = normalizeSessionDisabledTools(b.disabled_tools);
+    if (!tools.ok) throw err(400, tools.message, 'invalid_request_error', tools.code);
+    if (s.status !== 'idle' || activeTurn(s.id)) throw err(409, '本轮尚未结束，暂时不能调整本会话的工具设置。请等待智能体完成后再试。', 'conflict_error', 'session_busy');
+    // Omitting a tool affects only this session's next turns. Store canonical JSON so a reordered repeat is a no-op.
+    const nextDisabled = JSON.stringify(tools.tools);
+    if (nextDisabled !== JSON.stringify(sessionDisabledTools(s))) patch.disabled_tools = nextDisabled;
+  }
   if (b.max_steps !== undefined) {
     const limit = normalizeSessionMaxSteps(b.max_steps);
     if (!limit.ok) throw err(400, limit.message, 'invalid_request_error', limit.code);
@@ -208,6 +218,7 @@ router.post('/sessions/:id', (req, res) => {
   if (pinOnly) delete patch.updated_at;
   if (webOnly && patch.web_tools_enabled === undefined) delete patch.updated_at;
   if (stepOnly && patch.max_steps === undefined) delete patch.updated_at;
+  if (toolsOnly && patch.disabled_tools === undefined) delete patch.updated_at;
   const keys = Object.keys(patch);
   if (keys.length) run('UPDATE sessions SET ' + keys.map(k => k + ' = ?').join(', ') + ' WHERE id = ?', ...keys.map(k => patch[k]), s.id);
   const next = get<any>('SELECT * FROM sessions WHERE id = ?', s.id);
@@ -217,6 +228,7 @@ router.post('/sessions/:id', (req, res) => {
   if (b.model !== undefined) { update.model = pub.model; update.model_source = pub.model_source; update.model_name = pub._ui.model_name; update.provider_name = pub._ui.provider_name; }
   if (b.pinned !== undefined) update.pinned_at = pub.pinned_at;
   if (b.web_tools_enabled !== undefined) update.web_tools_enabled = pub.web_tools_enabled;
+  if (b.disabled_tools !== undefined) update.disabled_tools = pub.disabled_tools;
   if (b.max_steps !== undefined) { update.max_steps = pub.max_steps; update.max_steps_source = pub.max_steps_source; update.default_max_steps = pub.default_max_steps; }
   if (keys.length) {
     appendEvent(s.id, 'session.updated', update);

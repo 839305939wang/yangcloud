@@ -20,7 +20,12 @@ const RUNTIME_WEB_TARGET = '/opt/yangcloud/web-tools.mjs';
 const SKILLS_DIR = '/opt/yangcloud/skills';
 const RUNTIME_TARGET = '/opt/yangcloud/agent-runtime.mjs';
 
-export type RuntimeFailure = { type: string; message: string; status?: number };
+export type RuntimeFailure = {
+  type: string; message: string; status?: number;
+  /** Which answer phase exhausted its validation retries. */ stage?: 'closing' | 'ordinary' | 'recap' | 'direct';
+  /** Model-step allowance of the failed turn, recorded only for closing failures. */ max_steps?: number;
+  /** Attempts on the failed step, including the initial call. */ attempts?: number;
+};
 export type RuntimeStopReason = 'end_turn' | 'max_tokens' | 'max_turns' | 'budget_reached' | 'cancelled' | 'error' | 'retries_exhausted' | 'requires_action';
 export type RuntimeOutcome = { stop_reason: RuntimeStopReason; failure?: RuntimeFailure; warning?: string; duration_ms: number; assets_cache_hit?: boolean; assets_install_ms?: number };
 export type RuntimeInitOptions = {

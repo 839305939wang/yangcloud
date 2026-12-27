@@ -1,6 +1,8 @@
 # 数据模型：租户内的对象、约束与账本
 
-> **v4.94.0 排队消息原地编辑与相邻重排：沿用既有表与索引（当前；无新表／列／迁移／ENV／依赖）**：编辑只更新 `session_followups.text`，保留原 `id`、`session_id`、`created_at` 与 `queue_position`；重排在事务内读取当前队列，对相邻两项以临时位置 `max(queue_position)+1` 做三次更新交换位置，避开 `UNIQUE(session_id, queue_position)`，边界不写库并返回 `moved:false`。两者仅处理同一会话的待发元数据行，不写规范事件、聊天、turn、usage 或 Webhook，也不调用模型。完整事务与边界见 [排队架构](../architecture/queued-followups.md)。
+> **v4.95.0 模型步骤预算与收尾失败恢复：沿用既有表与事件（当前；无新表／列／迁移／ENV／依赖）**：不新增数据库结构。`session.error` 的 `error` 对象在既有 `type`、`message`、`retry_status` 与可选 `upstream_status_code` 之外，增加可选的 `stage`（`closing`／`ordinary`／`recap`／`direct`）、`attempts`（正整数，失败步骤含首次的尝试次数）与 `max_steps`（正整数，仅收尾执行任务失败时记录）；字段只由 Runner 从 Runtime 失败对象条件写入，不从客户端接收，不保存被拒收的模型原始正文。`sessions.max_steps`、`turns`、`chat_messages` 与 `usage_ledger` 结构不变；保存建议上限仍走既有会话更新与 `session.updated`，恢复仍新建 `answer_only=1` 的正常 turn 与聊天行。
+
+> **v4.94.0 排队消息原地编辑与相邻重排：沿用既有表与索引（历史；无新表／列／迁移／ENV／依赖）**：编辑只更新 `session_followups.text`，保留原 `id`、`session_id`、`created_at` 与 `queue_position`；重排在事务内读取当前队列，对相邻两项以临时位置 `max(queue_position)+1` 做三次更新交换位置，避开 `UNIQUE(session_id, queue_position)`，边界不写库并返回 `moved:false`。两者仅处理同一会话的待发元数据行，不写规范事件、聊天、turn、usage 或 Webhook，也不调用模型。完整事务与边界见 [排队架构](../architecture/queued-followups.md)。
 
 > **v4.93.0 多条有序排队后续：迁移既有待发表（历史；无新表／ENV／依赖）**：`session_followups` 现为 `(id TEXT PRIMARY KEY, session_id TEXT NOT NULL, text TEXT NOT NULL, created_at TEXT NOT NULL, queue_position INTEGER NOT NULL)`，允许同一会话多行，新增唯一索引 `idx_session_followups_order(session_id, queue_position)`。`initDb` 的 `migrateFollowupQueueShape()` 检测旧表缺列时在一个事务内建新表、按 `created_at ASC, rowid ASC` 的 `ROW_NUMBER()` 回填 1..N 位置、验证行数一致、替换旧表并改名；旧 `session_id UNIQUE` 约束被移除。正文仍为规范纯文字 ≤200000 码点；新增 `FOLLOWUP_QUEUE_MAX_ITEMS=10` 应用上限。位置由追加 SQL 原子分配；入队／逐项撤回删改这些元数据行，不写规范事件或账本。见 [排队架构](../architecture/queued-followups.md) 与 [API](../reference/api-queued-followups.md)。
 

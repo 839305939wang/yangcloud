@@ -5,10 +5,10 @@ import { useUnsavedChanges } from '../../unsaved';
 import { Button, Modal } from '../../components';
 import { parseStepLimitInput } from './stepLimitModel';
 
-type Props = { open: boolean; session: Session; saving: boolean; error: string; onClearError: () => void; onClose: () => void; onSave: (value: number | null) => Promise<boolean> };
+type Props = { open: boolean; session: Session; suggestedValue?: number | null; saving: boolean; error: string; onClearError: () => void; onClose: () => void; onSave: (value: number | null) => Promise<boolean>; returnFocus?: () => HTMLElement | null };
 
 // This dialog only changes the next-turn allowance. It never edits the Agent, history or budget.
-export default function SessionStepLimitDialog({ open, session, saving, error, onClearError, onClose, onSave }: Props) {
+export default function SessionStepLimitDialog({ open, session, suggestedValue = null, saving, error, onClearError, onClose, onSave, returnFocus }: Props) {
   const inputId = useId();
   const hintId = useId();
   const errorId = useId();
@@ -18,20 +18,24 @@ export default function SessionStepLimitDialog({ open, session, saving, error, o
   const overridden = session.max_steps_source === 'session';
   const initialDraft = String(current);
   const [draft, setDraft] = useState(initialDraft);
+  const [edited, setEdited] = useState(false);
   const [attempted, setAttempted] = useState(false);
   const [pendingAction, setPendingAction] = useState<'save' | 'reset' | null>(null);
   useEffect(() => {
     if (!open) return;
-    setDraft(String(current)); setAttempted(false); setPendingAction(null);
-  }, [open, current]);
+    setDraft(String(suggestedValue ?? current)); setEdited(false); setAttempted(false); setPendingAction(null);
+  }, [open, current, suggestedValue]);
   const parsed = parseStepLimitInput(draft);
   const draftDirty = draft !== initialDraft;
   const fieldError = attempted || draftDirty ? (parsed.ok ? '' : parsed.error) : '';
   const busy = saving || pendingAction != null;
   const guardDescription = '步骤上限修改尚未保存。关闭后，这次输入不会生效。';
-  useUnsavedChanges(open && draftDirty, { description: guardDescription });
+  // A prefilled suggestion is a starting point, not a user edit: it can be saved immediately
+  // but cancelling it should not claim the user typed changes that need discarding.
+  const userChanged = edited && draftDirty;
+  useUnsavedChanges(open && userChanged, { description: guardDescription });
 
-  const changeDraft = (value: string) => { setDraft(value); if (error) onClearError(); };
+  const changeDraft = (value: string) => { setDraft(value); setEdited(true); if (error) onClearError(); };
   const save = async () => {
     setAttempted(true);
     if (busy || !parsed.ok || !draftDirty) return;
@@ -55,7 +59,8 @@ export default function SessionStepLimitDialog({ open, session, saving, error, o
       : '当前答复方式是「执行」：按这里的每轮步骤上限执行。';
 
   return <Modal open={open} onClose={requestClose} title="调整每轮步骤上限" subtitle="为这个会话的复杂任务留出更多步骤；只影响之后的回合，不改写智能体，也不改变服务器默认值。" size="sm" className="session-step-dialog"
-    closeGuard={draftDirty && !busy ? { description: guardDescription, confirmLabel: '放弃修改并关闭' } : undefined}
+    returnFocus={returnFocus}
+    closeGuard={userChanged && !busy ? { description: guardDescription, confirmLabel: '放弃修改并关闭' } : undefined}
     footer={<><Button type="button" variant="ghost" size="sm" className="session-step-reset" disabled={busy || !overridden} loading={pendingAction === 'reset'} onClick={() => void reset()}>恢复默认</Button>
       <Button type="button" variant="secondary" disabled={busy} onClick={requestClose}>取消</Button>
       <Button type="submit" form={formId} variant="primary" loading={pendingAction === 'save'} disabled={busy || !parsed.ok || !draftDirty}>保存上限</Button></>}>

@@ -1,5 +1,7 @@
 # 一次性无工具整理 API（v4.63.0）
 
+> **v4.95.0 增量（当前；无新路由或请求字段）**：沿用既有 `answer_only:true` 请求与校验不变。整理／普通／纯对话／执行收尾校验重试耗尽时，`session.error.error` 可带可选 `stage`（`recap`／`ordinary`／`direct`／`closing`）、`attempts` 与仅执行收尾使用的 `max_steps`；这些只用于诊断与分场景恢复卡，不持久化被拒收正文。执行收尾失败文案明确本轮模型步骤用尽且自动收尾不可读；整理失败仍属 `recap`，重试次数与计费不变。恢复卡仅把建议步骤上限预填进既有会话更新对话框，仍需用户保存才写库；「整理已有结果」仍只在用户点击后发起一次新的 `answer_only:true` 回合并可能计费，不自动调用或改预算。见[事件与流式](./api-events-and-streaming.md)与 [ADR-0119](../decisions/0119-agent-step-budget-recovery.md)。
+
 在既有 `POST /api/v1/cloud/sessions/:id/events` 请求体加严格布尔 `answer_only`，让这一条新用户消息对应的排队回合仅用模型归纳已有结果；没有新的独立 URL。仍走当前登录身份、工作区隔离、同源写保护、事件有序日志与统一错误信封 `{type:"error",request_id,error:{type,message,code?}}`。前端恢复按钮通过同一 API 发送普通规范 `user.message`，另附 `answer_only:true`，不直接调用模型或写回答事件。
 
 ## 请求与严格输入

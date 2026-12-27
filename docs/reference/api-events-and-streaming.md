@@ -1,8 +1,10 @@
 # 事件与流式参考
 
-> 事件模型基线 v4.8.0；当前增量 **v4.94.0** · 2026-12-27 · 本页说明 Session 的事件写入（`POST …/events`）、历史读取（`GET …/events`）、SSE 订阅（`GET …/events/stream`）、Runner/Runtime 实际写入的事件类型与错误形态。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [Sessions 参考](./api-sessions.md) · [错误参考](./api-errors.md) · [运行边界](./api-boundaries.md) · [会话可靠性指南](../guide/session-reliability.md)。
+> 事件模型基线 v4.8.0；当前增量 **v4.95.0** · 2026-12-27 · 本页说明 Session 的事件写入（`POST …/events`）、历史读取（`GET …/events`）、SSE 订阅（`GET …/events/stream`）、Runner/Runtime 实际写入的事件类型与错误形态。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [Sessions 参考](./api-sessions.md) · [错误参考](./api-errors.md) · [运行边界](./api-boundaries.md) · [会话可靠性指南](../guide/session-reliability.md)。
 
-**v4.94.0 排队消息原地编辑与相邻重排不新增规范事件、SSE 帧或输入字段（当前）**：`PATCH /followups/:followupId` 改待发正文、`POST …/:followupId/move` 交换相邻待发项；成功、400、409 或边界 `moved:false` 都不追加 `user.message`、不建 turn／chat、不发 SSE 帧或 Webhook。公开 Session 的 `queued_followup`／有序 `queued_followups` 随响应更新。只有 Runner 真正 idle 后逐个提升队首才新增普通 `user.message`（带 `processed_at`）、普通 queued turn 与聊天行，之后既有 SSE／历史分页照常输出；实际发送的是提升时的最新正文和最新顺序。外部答复和预算／失败语义不变，见[排队后续 API](./api-queued-followups.md)。
+**v4.95.0 模型步骤预算与收尾失败恢复（当前；不新增事件类型、SSE 帧或请求字段）**：`session.error` 的 `error` 新增可选 `stage`（`closing`／`ordinary`／`recap`／`direct`，表示校验重试耗尽发生在哪类答复）、`attempts`（该失败步骤含首次的尝试次数）与仅执行任务自动收尾使用的 `max_steps`；这些字段与既有 `retry_status`、`upstream_status_code` 并列，只由 Runner 从 Runtime 失败对象透传，不写被拒收的原始正文。收尾失败的两类文案改为「本轮 N 个模型步骤已全部用完，最后一步自动收尾时，模型误把内部工具格式写进了回复，系统已隐藏这段内容。已有工具记录均已保留，可以只整理已有结果，或提高每轮步骤上限后继续调查。」与「本轮 N 个模型步骤已全部用完，最后一步自动收尾时，模型没有返回可读的答复正文。已有工具记录均已保留，可以只整理已有结果，或提高每轮步骤上限后继续调查。」；普通步、recap、direct 失败的原文案与重试次数不变。系统提示新增最后可用工具步的「下一步进入自动收尾」提醒，不改变成功 `max_turns` 的事件顺序或停止原因。
+
+**v4.94.0 排队消息原地编辑与相邻重排不新增规范事件、SSE 帧或输入字段（历史）**：`PATCH /followups/:followupId` 改待发正文、`POST …/:followupId/move` 交换相邻待发项；成功、400、409 或边界 `moved:false` 都不追加 `user.message`、不建 turn／chat、不发 SSE 帧或 Webhook。公开 Session 的 `queued_followup`／有序 `queued_followups` 随响应更新。只有 Runner 真正 idle 后逐个提升队首才新增普通 `user.message`（带 `processed_at`）、普通 queued turn 与聊天行，之后既有 SSE／历史分页照常输出；实际发送的是提升时的最新正文和最新顺序。外部答复和预算／失败语义不变，见[排队后续 API](./api-queued-followups.md)。
 
 **v4.93.0 多条有序排队后续不新增规范事件、SSE 帧或输入字段（历史）**：`POST …/followups` 追加至多十条，`DELETE …/followups/:followupId` 撤回指定项，旧集合 DELETE 只撤首项；入队、满额 409 与撤回均不追加 `user.message`、不建 turn／chat、不发事件或 Webhook。公开 Session 保留 `queued_followup` 并增有序 `queued_followups`。只有 Runner 真正 idle 后逐个提升队首才新增普通 `user.message`（带 `processed_at`）、普通 queued turn 与聊天行，随后既有 SSE／历史分页照常输出 `session.status_running`、模型／工具、usage 与 `session.status_idle`；`requires_action` 等不自动接上。外部答复和预算／失败语义不变，见[排队后续 API](./api-queued-followups.md)。
 
@@ -295,8 +297,8 @@ v4.43 起实时 SSE 与 `GET /events` 都对正常事件提供顶层可选 `proc
 | `sandbox_sync_error` | turn 结束但工作区同步回持久存储失败（非取消场景） | `无法把沙箱工作区同步回持久存储：<err>` 等 |
 | `sandbox_sync_warning` | 取消场景下同步回传失败 | 仅作为警告事件写入，不把取消改成失败 |
 | `sandbox_unavailable` | 准备/运行 Runtime 的其它异常、运行时安装失败 | `无法准备或运行沙箱 Agent Runtime：<err>` 等外层包装文本；Runtime 安装失败也可能以带 `code: runtime_install_failed` 的 503 呈现 |
-| `malformed_final_answer` | 完整正文含已知工具调用协议伪文本，经同一步最多两次退避重试仍不合格 | 收尾耗尽：`已达到本轮工具执行上限，但模型收尾仍未能生成可读答复。工具记录已保留，可发送“继续”再试。`；普通步耗尽：`模型未能生成可读答复。工具记录已保留，可发送“继续”再试。` 不持久化可疑正文 |
-| `empty_final_answer` | 完整正文去空白为空且无有效工具调用，经同一步最多两次退避重试仍不合格 | 收尾耗尽：`已达到本轮工具执行上限，但模型收尾没有返回答复正文。工具记录已保留，可发送“继续”再试。`；普通步耗尽：`模型没有返回可读的答复。工具记录已保留，可发送“继续”再试。` |
+| `malformed_final_answer` | 完整正文含已知工具调用协议伪文本，经同一步最多两次退避重试仍不合格 | 收尾耗尽（v4.95+）：`本轮 N 个模型步骤已全部用完，最后一步自动收尾时，模型误把内部工具格式写进了回复，系统已隐藏这段内容。已有工具记录均已保留，可以只整理已有结果，或提高每轮步骤上限后继续调查。`（N 为该回合 `max_steps`，错误对象含 `stage:'closing'`、`attempts:3`、`max_steps:N`）；普通步／recap／direct 沿原文案，不持久化可疑正文 |
+| `empty_final_answer` | 完整正文去空白为空且无有效工具调用，经同一步最多两次退避重试仍不合格 | 收尾耗尽（v4.95+）：`本轮 N 个模型步骤已全部用完，最后一步自动收尾时，模型没有返回可读的答复正文。已有工具记录均已保留，可以只整理已有结果，或提高每轮步骤上限后继续调查。`（N 为该回合 `max_steps`）；普通步／recap／direct 沿原文案 |
 | `environment_startup_failed_error` | Environment `startup_script` 本次启动失败 | `startup_script 本次启动失败（不阻断任务，本次启动不会重试）：…`；不阻断本轮执行 |
 
 Environment 的 `setup_script` 失败使本轮以 `error` 结束、不启动 Runtime；具体错误类型未在本页逐一断言。外层 HTTP 错误（如创建/请求校验）见 [错误参考](./api-errors.md)。

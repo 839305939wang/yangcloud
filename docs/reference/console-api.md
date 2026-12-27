@@ -1,6 +1,8 @@
-# 控制台 API 参考（最新增补 v4.94.0；详细基线 v4.34）
+# 控制台 API 参考（最新增补 v4.95.0；详细基线 v4.34）
 >
-> **v4.94.0（当前；排队消息原地编辑与相邻重排，无新增控制台 BFF 端点或字段）**：控制台仍调既有云 `PATCH /api/v1/cloud/sessions/:id/followups/:followupId` `{text}` 保存原地编辑，调 `POST …/:followupId/move` `{direction:'up'|'down'}` 调整相邻顺序，继续用 `DELETE …/:followupId` 逐项撤回；使用公开 Session 的 `queued_followups` 有序数组（`queued_followup` 仍兼容队首）。编辑／重排期间只锁当前并发操作，失败保留编辑内容并聚焦；已提升／撤回项的未保存修改恢复回本地草稿或退出编辑。不新增控制台代理路由、持久 API、鉴权或分页，也不写规范事件、账本或调用模型；见[排队后续 API](./api-queued-followups.md)。
+> **v4.95.0（当前；模型步骤预算与恢复交互，无新增控制台 BFF 端点或字段）**：会话页恢复卡按 `stage`／`kind` 区分收尾、普通、整理与纯对话答复失败，收尾失败显示本轮用尽的模型步骤数、自动收尾尝试次数与已有生成／工具计数，不再称「工具执行上限」。收尾执行任务卡提供「调整步骤上限」，打开既有步骤上限对话框并预填建议值（12→24，最高 64）；未保存不写库，取消不触发未保存守卫，只有用户保存才走既有公开 `POST /api/v1/cloud/sessions/:id {max_steps}` 并追加一条 `session.updated`，不调用模型或开始回合；提高到建议值后恢复卡不再催升，改为可直接发送「继续」。主按钮「整理已有结果」仍发送普通 `POST …/events` 带 `answer_only:true`，失败阶段不授予新工具。手机恢复卡出现时主卡自然长高，不再裁切 Composer。无新控制台路由、鉴权、分页或持久 API；见[事件与流式](./api-events-and-streaming.md)与 [ADR-0119](../decisions/0119-agent-step-budget-recovery.md)。
+>
+> **v4.94.0（历史；排队消息原地编辑与相邻重排，无新增控制台 BFF 端点或字段）**：控制台仍调既有云 `PATCH /api/v1/cloud/sessions/:id/followups/:followupId` `{text}` 保存原地编辑，调 `POST …/:followupId/move` `{direction:'up'|'down'}` 调整相邻顺序，继续用 `DELETE …/:followupId` 逐项撤回；使用公开 Session 的 `queued_followups` 有序数组（`queued_followup` 仍兼容队首）。编辑／重排期间只锁当前并发操作，失败保留编辑内容并聚焦；已提升／撤回项的未保存修改恢复回本地草稿或退出编辑。不新增控制台代理路由、持久 API、鉴权或分页，也不写规范事件、账本或调用模型；见[排队后续 API](./api-queued-followups.md)。
 >
 > **v4.93.0（历史；多条有序排队后续，无新增控制台 BFF 端点或字段）**：控制台仍调既有云 `POST /api/v1/cloud/sessions/:id/followups` 追加纯文字，使用公开 Session 的 `queued_followups` 有序数组（`queued_followup` 仍兼容队首），逐项撤回走 `DELETE …/followups/:followupId`；旧集合 DELETE 不再由界面使用。SSE 的 `user.message` 仅在内容精确拼合队首原文时移除那一项，其它排队项与本地草稿保留。待发列表、字符数、全文和真实禁用均来自服务端投影；入队／撤回不写规范事件、账本或调用模型。无控制台新路由、持久 API、鉴权或分页，见[排队后续 API](./api-queued-followups.md)。
 

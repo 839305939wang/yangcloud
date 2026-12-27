@@ -4010,7 +4010,13 @@ body.modal-open { overflow: hidden; }
 
 /* ——— v4.63.0 · One-turn tool-free answer recovery ——— */
 .answer-recovery-copy .answer-recovery-note { color: #604a35; }
+.answer-recovery-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.answer-recovery-copy .answer-recovery-step-note { color: #6a5037; font-weight: 550; }
 @media (max-width: 600px) { .answer-recovery .btn { max-width: 100%; white-space: normal; } }
+@media (max-width: 600px) {
+  .answer-recovery-actions { grid-column: 2; justify-content: flex-start; width: 100%; }
+  .answer-recovery-actions .btn { min-height: 44px; }
+}
 /* ——— v4.64.0 · Human-friendly deployment schedules ——— */
 .deployment-field b.deployment-next-run { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.45; }
 .deployment-card .switch-line.compact { align-items: flex-start; justify-content: flex-start; gap: 9px; padding: 10px 11px; border: 1px solid #e8e6dd; border-radius: 10px; background: #fbfaf7; }
@@ -4150,6 +4156,12 @@ body.modal-open { overflow: hidden; }
    clipping the queue actions and leaving the visible credit section in their place. */
 .session-main.has-composer-queue { height: auto; max-height: none; }
 .session-main.has-composer-queue .chat-scroll { flex: 0 0 clamp(180px, 32dvh, 320px); }
+
+/* v4.95.0 · A recovery card adds another tall block above the composer. Without the same
+   bounded transcript treatment its actions push the composer under the clipped card edge,
+   making the input impossible to focus on narrow screens. */
+.session-main.has-answer-recovery { height: auto; max-height: none; }
+.session-main.has-answer-recovery .chat-scroll { flex: 0 0 clamp(180px, 32dvh, 320px); }
 
 /* v4.94.0 · Edit queued text and swap neighbouring pending messages in place */
 .composer-queue-notice { margin: 7px 0 0; padding: 7px 9px; border: 1px solid #a7c2b0; border-radius: 8px; background: #fff; color: #1d4a35; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }

@@ -59,11 +59,46 @@ async function main(): Promise<void> {
     eq(responseModeForTurn(0, { response_mode: 'consult' }, null), 'consult', 'ordinary inherits consult'); eq(responseModeForTurn(0, { response_mode: 'execute' }, 'direct'), 'direct', 'ordinary honors session direct override'); eq(responseModeForTurn(1, { response_mode: 'execute' }, null), 'recap', 'flag true overrides execute'); eq(responseModeForTurn(1, { response_mode: 'consult' }, 'execute'), 'recap', 'flag true overrides consult and session'); eq(responseModeForTurn(1, { response_mode: 'direct' }, null), 'recap', 'flag true is distinct from direct'); eq(responseModeForTurn(0, { response_mode: 'direct' }, null), 'direct', 'historical direct Agent stays direct without recap flag');
   });
   await check('recovery card discloses another paid model call, no tools, no file change, and draft/result context', () => {
-    const html = renderToStaticMarkup(React.createElement(AnswerRecovery, { recovery: { kind: 'missing', modelCalls: 2, toolCalls: 3 }, sending: false, onContinue: () => {} }));
-    expect(html.includes('这轮还没有整理成答复') && html.includes('这一轮已完成 2 次生成、3 次工具操作。'), 'missing state keeps honest attempt counts');
+    const html = renderToStaticMarkup(React.createElement(AnswerRecovery, { recovery: { kind: 'missing', stage: 'ordinary', modelCalls: 2, toolCalls: 3 }, sending: false, onContinue: () => {} }));
+    expect(html.includes('这轮还没有形成答复') && html.includes('这一轮已完成 2 次生成、3 次工具操作。') && html.includes('模型在给出最终答复前没有返回可读的答复正文。'), 'ordinary missing state is described honestly and keeps attempt counts');
     expect(html.includes('这次只整理已有结果：会再次调用模型并产生费用，不提供工具，不继续调查，也不改动文件。缺少的信息可另发消息追问。'), 'cost/no-tool/no-followup/no-file-change disclosure is explicit');
-    expect(html.includes('整理已有结果') && html.includes('<button'), 'native action names truthful recap'); const leaked = renderToStaticMarkup(React.createElement(AnswerRecovery, { recovery: { kind: 'leaked', modelCalls: 1, toolCalls: 0, countsPartial: true } as any, sending: true, onContinue: () => {} })); expect(leaked.includes('这次回复没有形成可读答案') && leaked.includes('disabled'), 'leaked state and pending disable remain intact');
+    expect(html.includes('整理已有结果') && html.includes('<button'), 'native action names truthful recap'); const leaked = renderToStaticMarkup(React.createElement(AnswerRecovery, { recovery: { kind: 'leaked', stage: 'ordinary', modelCalls: 1, toolCalls: 0, countsPartial: true } as any, sending: true, onContinue: () => {} })); expect(leaked.includes('这次回复没有形成可读答案') && leaked.includes('disabled'), 'leaked state and pending disable remain intact');
     expect(ANSWER_RECOVERY_PROMPT.includes('只根据上面这一轮已经获得的工具结果') && ANSWER_RECOVERY_PROMPT.includes('本轮不会提供工具') && ANSWER_RECOVERY_PROMPT.includes('未完成或未确认的内容如实标注') && ANSWER_RECOVERY_PROMPT.includes('只输出面向用户的自然语言答复'), 'prompt is answer-only over existing evidence, not another investigation');
+  });
+  await check('recovery card explains a used-up model-step allowance and offers a prefilled step-limit adjustment', () => {
+    const closing = { kind: 'missing' as const, stage: 'closing' as const, maxSteps: 12, attempts: 3, modelCalls: 14, toolCalls: 11 };
+    const html = renderToStaticMarkup(React.createElement(AnswerRecovery, { recovery: closing, sending: false, onContinue: () => {}, onOpenStepLimit: () => {}, stepLimitSuggestion: 24 }));
+    for (const expected of ['步骤用完了，收尾还没有形成答复', '最后一步自动收尾时，模型没有返回可读的答复正文。', '本轮 12 个模型步骤已用完，最后一步用于自动收尾（自动收尾尝试了 3 次）', '这一轮已完成 14 次生成、11 次工具操作。', '工具结果和工作区文件都还在。', '整理已有结果', '调整步骤上限', '建议的 24 步', '只影响之后的回合，不会自动发起调用', '保存后在下方发送“继续”', '打开步骤上限设置，已预填建议值 24 步']) expect(html.includes(expected), 'closing recovery includes: ' + expected);
+    expect(!html.includes('工具执行上限') && !html.includes('没有整理成答复'), 'closing copy does not call model steps tool-execution steps or reuse the ordinary title');
+    const malformed = renderToStaticMarkup(React.createElement(AnswerRecovery, { recovery: { kind: 'leaked', stage: 'closing', maxSteps: 8, modelCalls: 8, toolCalls: 4 }, sending: false, onContinue: () => {}, onOpenStepLimit: () => {}, stepLimitSuggestion: 16 }));
+    expect(malformed.includes('步骤用完了，收尾没有形成可读答案') && malformed.includes('模型误把内部工具格式写进了回复，系统已隐藏这段内容，没有把它当作答案。') && malformed.includes('本轮 8 个模型步骤已用完'), 'malformed closing clearly separates hidden protocol from a step-budget explanation');
+    const pending = renderToStaticMarkup(React.createElement(AnswerRecovery, { recovery: closing, sending: true, onContinue: () => {}, onOpenStepLimit: () => {}, stepLimitSuggestion: 24 }));
+    expect((pending.match(/<button[^>]*disabled/g) || []).length === 2, 'pending recovery disables both the secondary step-limit action and the primary retry');
+    const maxed = renderToStaticMarkup(React.createElement(AnswerRecovery, { recovery: { ...closing, maxSteps: 64 }, sending: false, onContinue: () => {}, onOpenStepLimit: () => {}, stepLimitNote: '每轮步骤上限已是 64 步，这是可设置的最大值；可以只整理已有结果，或换一个模型后继续。' }));
+    expect(maxed.includes('本轮 64 个模型步骤已用完') && maxed.includes('每轮步骤上限已是 64 步') && !maxed.includes('调整步骤上限') && !maxed.includes('建议的 64 步'), 'a maxed-out allowance explains why no raise action is offered');
+    const noHandler = renderToStaticMarkup(React.createElement(AnswerRecovery, { recovery: closing, sending: false, onContinue: () => {}, stepLimitSuggestion: 24 }));
+    expect(!noHandler.includes('调整步骤上限') && !noHandler.includes('建议的 24 步'), 'suggestion is inert without an action handler');
+  });
+  await check('fixed-posture recovery cards use matching titles, actions and disclosures', () => {
+    const recap = renderToStaticMarkup(React.createElement(AnswerRecovery, { recovery: { kind: 'leaked', stage: 'recap', modelCalls: 1, toolCalls: 0 }, sending: false, onContinue: () => {} }));
+    expect(recap.includes('整理已有结果时没有形成可读答案') && recap.includes('再整理一次') && recap.includes('本次只整理已有结果，不提供工具，不继续调查，也不改动文件。') && !recap.includes('调整步骤上限'), 'recap failure asks to recap again and states its no-tool limits');
+    const direct = renderToStaticMarkup(React.createElement(AnswerRecovery, { recovery: { kind: 'missing', stage: 'direct', modelCalls: 0, toolCalls: 0 }, sending: false, onContinue: () => {} }));
+    expect(direct.includes('这次纯对话没有返回答复') && direct.includes('纯对话时，模型没有返回可读的答复正文。') && direct.includes('再试一次') && direct.includes('本次仍是纯对话，不提供工具，不继续调查，也不改动文件。') && direct.includes('对话记录仍会保留。') && !direct.includes('工具结果和工作区文件都还在'), 'direct failure asks for a plain retry without claiming tool results exist');
+  });
+
+  await check('a visible recovery card lets the session grow instead of clipping the composer on narrow screens', () => {
+    const detail = fs.readFileSync(path.join(ROOT, 'web/src/pages/SessionDetail.tsx'), 'utf8');
+    const css = fs.readFileSync(path.join(ROOT, 'web/src/styles.css'), 'utf8');
+    expect(detail.includes("(recovery && !busy && !cannotSend ? ' has-answer-recovery' : '')"), 'the layout flag is scoped to exactly the same condition as the visible recovery card');
+    expect(css.includes('.session-main.has-answer-recovery { height: auto; max-height: none; }') && css.includes('.session-main.has-answer-recovery .chat-scroll { flex: 0 0 clamp(180px, 32dvh, 320px); }'), 'recovery sessions grow and keep a bounded scrollable transcript like the queued-composer layout');
+  });
+
+  await check('step-limit dialog keeps a recovery fallback focus target after saving a prefilled suggestion', () => {
+    const dialog = fs.readFileSync(path.join(ROOT, 'web/src/features/session/SessionStepLimitDialog.tsx'), 'utf8');
+    const detail = fs.readFileSync(path.join(ROOT, 'web/src/pages/SessionDetail.tsx'), 'utf8');
+    expect(/returnFocus\?:\s*\(\)\s*=>\s*HTMLElement\s*\|\s*null/.test(dialog) && dialog.includes('returnFocus={returnFocus}'), 'dialog forwards an optional DOM fallback to Modal');
+    expect(dialog.includes('onSave(parsed.value)') && dialog.includes('if (ok) onClose()'), 'successful save closes the dialog so fallback focus can move');
+    expect(detail.includes("returnFocus={() => document.querySelector<HTMLElement>('.answer-recovery-actions .btn-primary')}"), 'recovery-originated save falls back to the remaining primary recovery action');
   });
 
   await startServer();

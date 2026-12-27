@@ -1,13 +1,17 @@
 # 配置参考
 
-> **v4.94.0**：排队消息原地编辑与相邻重排复用既有 `YANGCLOUD_*` 配置，不新增或修改环境变量；待发上限 10 条与每项 200000 字符仍为应用内常量。
+> **v4.95.0**：模型步骤预算与失败恢复复用既有 `YANGCLOUD_MAX_STEPS` 与每会话步骤上限，不新增或修改环境变量、表、列、迁移、依赖、端口或 Runtime 镜像。
 | `YANGCLOUD_CONTEXT_CHECKPOINT_MAX_CHARS` | `240000` | **v4.81.0** 摘要输入上界（有限整数 clamp 12000–600000）；实际取此值与 `floor(context_window) − maxTokens − 2048` 的较小者；字符按每字至少一 token 的保守上界，不保证特定 tokenizer，超出 413 不截断 |
 | `YANGCLOUD_CONTEXT_CHECKPOINT_MAX_TOKENS` | `4096` | **v4.81.0** 一次手动摘要模型调用的输出上限（有限整数 clamp 512–16384），参与窗口预算扣减，也非硬保证 |
 | `YANGCLOUD_CONTEXT_CHECKPOINT_TIMEOUT_MS` | `120000` | **v4.81.0** 辅助摘要调用的总等待／AbortController 超时（有限整数 clamp 5000–300000）；超时返回 504，不保存不记 YangCloud credits |
 | `YANGCLOUD_MEMORY_WRITES_PER_TURN` | `8` | **v4.80.0** 每个 execute／consult turn capability 的宿主 `POST /v1/memory` 请求数上界（整数 clamp 1–32；非有限／无效回退8）。与模型调用配额分开，读取正文前计数因此错误也可耗一格；仅能写本轮绑定的当前工作区记忆库。不改变 `YANGCLOUD_MAX_STEPS`、模型调用上限或预算 |
 | `YANGCLOUD_SKILL_WRITES_PER_TURN` | `2` | **v4.89.0** 每个 execute／consult turn capability 的宿主 `POST /v1/skill` 请求数上界；有限整数截断后 clamp 1–8，非有限／无效回退2。与模型调用配额分开，读取正文前计数（失败也耗一格）；仅能创建停用草稿或更新本轮 `boundSkillIds` 内的技能。不改变 `YANGCLOUD_MAX_STEPS`、模型调用上限或预算 |
 
-**v4.93.0 多条有序排队后续（当前；不新增或改变 ENV／默认部署配置）**：每会话十条上限是服务端常量 `FOLLOWUP_QUEUE_MAX_ITEMS=10`，每项 200000 码点与去 NUL／换行归一沿用既有纯文字规则，不通过环境变量配置。迁移给旧 `session_followups` 表加 `queue_position`、以 `ROW_NUMBER()` 保留原行并移除会话唯一约束，无新表或外部服务。无新依赖、端口、Runtime 镜像、模型或后台定时器。见 [排队架构](../architecture/queued-followups.md) 与 [ADR-0117](../decisions/0117-multi-slot-followup-queue.md)。
+**v4.95.0 模型步骤预算与失败恢复（当前；不新增或改变 ENV／默认部署配置）**：默认步数仍 `YANGCLOUD_MAX_STEPS=12`，每会话上限仍 1–64；系统提示的模型步骤预算与最后可用工具步「下一步进入自动收尾」提醒是 Runtime 内置文本，不由新 ENV 控制。恢复卡建议提升（12→24，最高 64）只是前端预填，保存走既有会话 `max_steps` 更新，不自动改 ENV。见 [ADR-0119](../decisions/0119-agent-step-budget-recovery.md) 与[验收报告](../verification/acceptance-report.md)。
+
+**v4.94.0 排队消息原地编辑与相邻重排（历史；不新增或改变 ENV／默认部署配置）**：复用既有 `YANGCLOUD_*` 配置；待发上限 10 条与每项 200000 字符仍为应用内常量，无新表、列、依赖、端口、Runtime 镜像或后台定时器。
+
+**v4.93.0 多条有序排队后续（历史；不新增或改变 ENV／默认部署配置）**：每会话十条上限是服务端常量 `FOLLOWUP_QUEUE_MAX_ITEMS=10`，每项 200000 码点与去 NUL／换行归一沿用既有纯文字规则，不通过环境变量配置。迁移给旧 `session_followups` 表加 `queue_position`、以 `ROW_NUMBER()` 保留原行并移除会话唯一约束，无新表或外部服务。无新依赖、端口、Runtime 镜像、模型或后台定时器。见 [排队架构](../architecture/queued-followups.md) 与 [ADR-0117](../decisions/0117-multi-slot-followup-queue.md)。
 
 **v4.92.0 首项任务交接与成功提示（历史；不新增或改变 ENV／默认部署配置）**：纯前端调整模板／新会话到已填任务的首次显示、焦点及重复成功提示；不新增环境变量、端口、依赖、表、列、后端路由或模型调用。继续使用同一浏览器本地草稿，不写服务端设置。见 [首项任务揭示架构](../architecture/starter-prompt-reveal.md)。
 

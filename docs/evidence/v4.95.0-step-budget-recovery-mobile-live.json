@@ -1,0 +1,2348 @@
+{
+  "version": "4.95.0",
+  "mode": "mobile",
+  "viewport": [
+    390,
+    844
+  ],
+  "checks": [
+    {
+      "name": "hardened production reports v4.95.0, closed registration, secure cookies and HSTS",
+      "ok": true,
+      "detail": {
+        "version": "4.95.0",
+        "status": "ok",
+        "ready": 200,
+        "remote_access": {
+          "registration": "closed",
+          "registration_enabled": false,
+          "secure_cookies": true,
+          "hsts": true,
+          "valid": true
+        }
+      }
+    },
+    {
+      "name": "fresh own QA agent is created from scratch with the representative Flash model, execute metadata and only Bash/Read",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "agent": "agent_5996fcd93881bb3ab1c1c355",
+        "model": "opencode-go:deepseek-v4.1-flash",
+        "tools": [
+          "Bash",
+          "Read"
+        ]
+      }
+    },
+    {
+      "name": "fresh own session starts idle in execute mode with the server default 12-step allowance and no queue",
+      "ok": true,
+      "detail": {
+        "id": "sess_569c1bd6b1b4e33d6d6f5031",
+        "title": "QA v4.95.0 恢复流程 mobile my5i87z1",
+        "status": "idle",
+        "model": "opencode-go:deepseek-v4.1-flash",
+        "response_mode": "execute",
+        "max_steps": 12,
+        "max_steps_source": "server",
+        "default_max_steps": 12,
+        "usage": {
+          "model_credits": 0,
+          "sandbox_runtime_credits": 0,
+          "tool_credits": {},
+          "total_credits": 0
+        }
+      }
+    },
+    {
+      "name": "synthetic failed closing history projects as idle error with 11 preserved tool steps and 3 failed closing attempts, zero readable answers",
+      "ok": true,
+      "detail": {
+        "note": "The failed 12-step history below is synthetic and seeded only into this disposable QA-owned session; the later answer-only recap is generated live by the real model.",
+        "turnId": "turn_f52834d705ae3b8cec86",
+        "seededAt": "2026-12-27T07:05:34.864Z",
+        "events": {
+          "total": 70,
+          "user": 1,
+          "tool_use": 11,
+          "tool_result": 11,
+          "model_start": 14,
+          "model_end": 14,
+          "errors": 1,
+          "answers": 0
+        },
+        "chatMessages": 23,
+        "userEventId": "evt_c738ddc7ad4fce2d6cb69187",
+        "toolSteps": 11,
+        "closingAttempts": 3,
+        "credits": 2.11,
+        "state": {
+          "status": "idle",
+          "stop_reason": {
+            "type": "error"
+          },
+          "usage": {
+            "model_credits": 2.11,
+            "sandbox_runtime_credits": 0,
+            "tool_credits": {},
+            "total_credits": 2.11
+          },
+          "max_steps": 12
+        }
+      }
+    },
+    {
+      "name": "seeded session row also owns one failed turn and the complete 23-row model context (1 user + 11 tool calls + 11 tool results)",
+      "ok": true,
+      "detail": {
+        "turns": [
+          {
+            "id": "turn_f52834d705ae3b8cec86",
+            "status": "failed",
+            "attempts": 3,
+            "answer_only": 0,
+            "error": "本轮 12 个模型步骤已全部用完，最后一步自动收尾时，模型误把内部工具格式写进了回复，系统已隐藏这段内容。已有工具记录均已保留，可以只整理已有结果，或提高每轮步骤上限后继续调查。"
+          }
+        ],
+        "chatUser": 1,
+        "chatAssistantCalls": 11,
+        "chatTool": 11,
+        "usageRows": 0
+      }
+    },
+    {
+      "name": "failed closing turn renders the recovery card instead of a fake answer or protocol text, with the original user message only",
+      "ok": true,
+      "detail": {
+        "title": "步骤用完了，收尾没有形成可读答案",
+        "answers": 0,
+        "hidden": 0,
+        "users": 1
+      }
+    },
+    {
+      "name": "closing recovery card uses the structured stage/max/attempt meta and explains what happened and what still exists",
+      "ok": true,
+      "detail": {
+        "ariaLabelledby": "answer-recovery-title",
+        "paragraphs": [
+          "模型误把内部工具格式写进了回复，系统已隐藏这段内容，没有把它当作答案。",
+          "本轮 12 个模型步骤已用完，最后一步用于自动收尾（自动收尾尝试了 3 次）。这一轮已完成 14 次生成、11 次工具操作。工具结果和工作区文件都还在。",
+          "这次只整理已有结果：会再次调用模型并产生费用，不提供工具，不继续调查，也不改动文件。缺少的信息可另发消息追问。",
+          "可在下一步把每轮步骤上限提高到建议的 24 步：只影响之后的回合，不会自动发起调用；保存后在下方发送“继续”，即可带着已有工具记录接着调查。"
+        ],
+        "meta": "本轮 12 个模型步骤已用完，最后一步用于自动收尾（自动收尾尝试了 3 次）。这一轮已完成 14 次生成、11 次工具操作。工具结果和工作区文件都还在。",
+        "note": "这次只整理已有结果：会再次调用模型并产生费用，不提供工具，不继续调查，也不改动文件。缺少的信息可另发消息追问。",
+        "stepNote": "可在下一步把每轮步骤上限提高到建议的 24 步：只影响之后的回合，不会自动发起调用；保存后在下方发送“继续”，即可带着已有工具记录接着调查。"
+      }
+    },
+    {
+      "name": "closing recovery card offers exactly two truthful actions: prefilled step-limit suggestion 24 and answer-only recap",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "x": 77,
+            "y": 522.8,
+            "w": 95.6,
+            "h": 44,
+            "right": 172.6,
+            "bottom": 566.8,
+            "text": "调整步骤上限",
+            "disabled": false,
+            "label": "",
+            "title": "打开步骤上限设置，已预填建议值 24 步",
+            "focused": false,
+            "cls": "btn btn-secondary btn-sm"
+          },
+          {
+            "x": 180.6,
+            "y": 522.8,
+            "w": 116.6,
+            "h": 44,
+            "right": 297.3,
+            "bottom": 566.8,
+            "text": "整理已有结果",
+            "disabled": false,
+            "label": "",
+            "title": "",
+            "focused": false,
+            "cls": "btn btn-primary btn-sm"
+          }
+        ]
+      }
+    },
+    {
+      "name": "recovery card and both actions fit horizontally and meet the viewport touch-height floor",
+      "ok": true,
+      "detail": {
+        "floor": 44,
+        "sizes": [
+          [
+            "调整步骤上限",
+            95.6,
+            44
+          ],
+          [
+            "整理已有结果",
+            116.6,
+            44
+          ]
+        ],
+        "box": {
+          "x": 26,
+          "y": 265.6,
+          "w": 338,
+          "h": 312.2,
+          "right": 364,
+          "bottom": 577.8
+        },
+        "W": 390
+      }
+    },
+    {
+      "name": "axe recovery-card: zero rule violations; incomplete contrast retained, not passed",
+      "ok": true,
+      "detail": {
+        "violationNodes": 0,
+        "passes": 40,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 20
+          }
+        ]
+      }
+    },
+    {
+      "name": "an unrelated local draft can be typed beside the recovery card without sending or changing history",
+      "ok": true,
+      "detail": {
+        "draftChars": 45,
+        "inputValue": "本地草稿 DRAFT_V495：这段留在输入框里，恢复和整理都不应清除，也不会被自动发送。",
+        "recovery": 1
+      }
+    },
+    {
+      "name": "recovery action opens one labelled step-limit dialog prefilled with suggested 24 and focuses the numeric input",
+      "ok": true,
+      "detail": {
+        "title": "调整每轮步骤上限",
+        "input": {
+          "value": "24",
+          "type": "number",
+          "min": "1",
+          "max": "64",
+          "step": "1",
+          "focused": true,
+          "disabled": false,
+          "ariaDescribedby": "_r_h_"
+        },
+        "active": {
+          "tag": "INPUT",
+          "text": "",
+          "cls": "input",
+          "inRecovery": false,
+          "inModal": true,
+          "isBody": false
+        }
+      }
+    },
+    {
+      "name": "prefilled dialog enables immediate save, keeps reset disabled at the default, and offers cancel; copy explains next-turn scope, closing step and extra retries",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "x": 31,
+            "y": 712,
+            "w": 71.8,
+            "h": 44,
+            "right": 102.8,
+            "bottom": 756,
+            "text": "恢复默认",
+            "disabled": true,
+            "label": "",
+            "title": "",
+            "focused": false,
+            "cls": "btn btn-ghost btn-sm session-step-reset"
+          },
+          {
+            "x": 210.6,
+            "y": 712,
+            "w": 57.5,
+            "h": 44,
+            "right": 268,
+            "bottom": 756,
+            "text": "取消",
+            "disabled": false,
+            "label": "",
+            "title": "",
+            "focused": false,
+            "cls": "btn btn-secondary btn-md"
+          },
+          {
+            "x": 276,
+            "y": 712,
+            "w": 83,
+            "h": 44,
+            "right": 359,
+            "bottom": 756,
+            "text": "保存上限",
+            "disabled": false,
+            "label": "",
+            "title": "",
+            "focused": false,
+            "cls": "btn btn-primary btn-md"
+          }
+        ],
+        "hint": "当前每轮上限\n12 步\n\n来自服务器默认\n\n服务器默认\n12 步\n\n不会随本会话改变\n\n新的每轮步骤上限\n步\n\n输入 1–64 的整数。普通执行回合的最后一个步骤会自动要求模型基于已有信息收尾，这一步也计入上限；同一步失败后的有限重试是额外模型调用，可能增加费用与时间，不计入步骤数。\n\n只改变这个会话之后的普通回合。调高上限让复杂任务有机会多做几步，但不保证成功，也可能增加模型调用费用。已有记录、Agent 设置、预算和其他会话都不变。\n\n当前答复方式是「执行」：按这里的每轮步骤上限执行。 纯对话与整理回复固定 1 个步骤。之后更换答复方式也不会丢失这里保存的设置。\n\n预算仍会在每次模型调用前检查；它是软上限，正在进行的调用可能让总费用略超。\n\n服务器默认值由部署配置决定；这里可以只为当前会话覆盖它。"
+      }
+    },
+    {
+      "name": "dialog fits the viewport without horizontal overflow and the mobile-width layout remains operable",
+      "ok": true,
+      "detail": {
+        "dialogBox": {
+          "x": 12,
+          "y": 72,
+          "w": 366,
+          "h": 700.1,
+          "right": 378,
+          "bottom": 772
+        },
+        "W": 390
+      }
+    },
+    {
+      "name": "axe dialog-prefilled-24: zero rule violations; incomplete contrast retained, not passed",
+      "ok": true,
+      "detail": {
+        "violationNodes": 0,
+        "passes": 33,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 5
+          }
+        ]
+      }
+    },
+    {
+      "name": "cancelling the prefilled suggestion never shows an unsaved-changes guard, leaves the allowance at the server default 12 and appends no event",
+      "ok": true,
+      "detail": {
+        "state": {
+          "max_steps": 12,
+          "max_steps_source": "server",
+          "default_max_steps": 12
+        },
+        "events": 70,
+        "turns": 1,
+        "active": {
+          "tag": "BUTTON",
+          "text": "调整步骤上限",
+          "cls": "btn btn-secondary btn-sm",
+          "inRecovery": true,
+          "inModal": false,
+          "isBody": false
+        },
+        "ui": {
+          "href": "http://127.0.0.1:4310/sessions/sess_569c1bd6b1b4e33d6d6f5031",
+          "W": 390,
+          "H": 844,
+          "scrollW": 390,
+          "outerOverflow": false,
+          "inputValue": "本地草稿 DRAFT_V495：这段留在输入框里，恢复和整理都不应清除，也不会被自动发送。",
+          "inputDisabled": false,
+          "userIds": [
+            "evt_c738ddc7ad4fce2d6cb69187"
+          ],
+          "userTexts": [
+            {
+              "chars": 68,
+              "text": "请核对海上风电巡检的三组样例记录，整理三条可执行要点，并在答复里保留验收标记 QA-V495-ALPHA-731。不要执行任何现场操作。"
+            }
+          ],
+          "answerIds": [],
+          "answerTexts": [],
+          "hiddenAnswerCount": 0,
+          "recovery": {
+            "ariaLabelledby": "answer-recovery-title",
+            "box": {
+              "x": 26,
+              "y": 142.6,
+              "w": 338,
+              "h": 312.2,
+              "right": 364,
+              "bottom": 454.8
+            },
+            "title": "步骤用完了，收尾没有形成可读答案",
+            "paragraphs": [
+              "模型误把内部工具格式写进了回复，系统已隐藏这段内容，没有把它当作答案。",
+              "本轮 12 个模型步骤已用完，最后一步用于自动收尾（自动收尾尝试了 3 次）。这一轮已完成 14 次生成、11 次工具操作。工具结果和工作区文件都还在。",
+              "这次只整理已有结果：会再次调用模型并产生费用，不提供工具，不继续调查，也不改动文件。缺少的信息可另发消息追问。",
+              "可在下一步把每轮步骤上限提高到建议的 24 步：只影响之后的回合，不会自动发起调用；保存后在下方发送“继续”，即可带着已有工具记录接着调查。"
+            ],
+            "meta": "本轮 12 个模型步骤已用完，最后一步用于自动收尾（自动收尾尝试了 3 次）。这一轮已完成 14 次生成、11 次工具操作。工具结果和工作区文件都还在。",
+            "note": "这次只整理已有结果：会再次调用模型并产生费用，不提供工具，不继续调查，也不改动文件。缺少的信息可另发消息追问。",
+            "stepNote": "可在下一步把每轮步骤上限提高到建议的 24 步：只影响之后的回合，不会自动发起调用；保存后在下方发送“继续”，即可带着已有工具记录接着调查。",
+            "buttons": [
+              {
+                "x": 77,
+                "y": 399.8,
+                "w": 95.6,
+                "h": 44,
+                "right": 172.6,
+                "bottom": 443.8,
+                "text": "调整步骤上限",
+                "disabled": false,
+                "label": "",
+                "title": "打开步骤上限设置，已预填建议值 24 步",
+                "focused": true,
+                "cls": "btn btn-secondary btn-sm"
+              },
+              {
+                "x": 180.6,
+                "y": 399.8,
+                "w": 116.6,
+                "h": 44,
+                "right": 297.3,
+                "bottom": 443.8,
+                "text": "整理已有结果",
+                "disabled": false,
+                "label": "",
+                "title": "",
+                "focused": false,
+                "cls": "btn btn-primary btn-sm"
+              }
+            ]
+          },
+          "recoveryCount": 1,
+          "modal": null,
+          "modalCount": 0,
+          "modalTitles": [],
+          "aside": {
+            "box": {
+              "x": 29,
+              "y": 1004.4,
+              "w": 66,
+              "h": 57.1,
+              "right": 95,
+              "bottom": 1061.5
+            },
+            "label": "每轮步骤上限",
+            "value": "12 步",
+            "source": "服务器默认",
+            "openButton": {
+              "x": 296.1,
+              "y": 1010.9,
+              "w": 64.9,
+              "h": 44,
+              "right": 361,
+              "bottom": 1054.9,
+              "text": "调整",
+              "disabled": false,
+              "label": "",
+              "title": "",
+              "focused": false,
+              "cls": "btn btn-outline btn-sm step-limit-open-button"
+            },
+            "notice": "",
+            "noticeRole": null
+          },
+          "queueBar": false,
+          "sendBtn": {
+            "x": 286.1,
+            "y": 737.4,
+            "w": 67.9,
+            "h": 44,
+            "right": 354,
+            "bottom": 781.4,
+            "disabled": false,
+            "text": "发送"
+          },
+          "active": {
+            "tag": "BUTTON",
+            "text": "调整步骤上限",
+            "cls": "btn btn-secondary btn-sm",
+            "inRecovery": true,
+            "inModal": false,
+            "isBody": false
+          }
+        }
+      }
+    },
+    {
+      "name": "cancel returns focus to the recovery card secondary action; suggestion, cost note, draft and primary action are unchanged and nothing was sent",
+      "ok": true,
+      "detail": {
+        "active": {
+          "tag": "BUTTON",
+          "text": "调整步骤上限",
+          "cls": "btn btn-secondary btn-sm",
+          "inRecovery": true,
+          "inModal": false,
+          "isBody": false
+        },
+        "stepNote": "可在下一步把每轮步骤上限提高到建议的 24 步：只影响之后的回合，不会自动发起调用；保存后在下方发送“继续”，即可带着已有工具记录接着调查。"
+      }
+    },
+    {
+      "name": "saving the prefilled 24 persists a session-scoped allowance while leaving the server default at 12 and the turn idle",
+      "ok": true,
+      "detail": {
+        "max_steps": 24,
+        "max_steps_source": "session",
+        "default_max_steps": 12,
+        "status": "idle"
+      }
+    },
+    {
+      "name": "saving step allowance is metadata only: exactly one new session.updated event, still one turn, no model span, message or tool added",
+      "ok": true,
+      "detail": {
+        "events": 71,
+        "last": "session.updated",
+        "turns": 1
+      }
+    },
+    {
+      "name": "aside reflects 24 steps from this session with the status notice, while the recovery card stops suggesting an increase and explains the current allowance",
+      "ok": true,
+      "detail": {
+        "aside": {
+          "box": {
+            "x": 29,
+            "y": 1004.4,
+            "w": 66,
+            "h": 57.1,
+            "right": 95,
+            "bottom": 1061.5
+          },
+          "label": "每轮步骤上限",
+          "value": "24 步",
+          "source": "本会话设置",
+          "openButton": {
+            "x": 296.1,
+            "y": 1010.9,
+            "w": 64.9,
+            "h": 44,
+            "right": 361,
+            "bottom": 1054.9,
+            "text": "调整",
+            "disabled": false,
+            "label": "",
+            "title": "",
+            "focused": false,
+            "cls": "btn btn-outline btn-sm step-limit-open-button"
+          },
+          "notice": "每轮步骤上限已设为 24 步，将从下一轮开始生效。",
+          "noticeRole": "status"
+        },
+        "buttons": [
+          {
+            "x": 77,
+            "y": 399.8,
+            "w": 116.6,
+            "h": 44,
+            "right": 193.6,
+            "bottom": 443.8,
+            "text": "整理已有结果",
+            "disabled": false,
+            "label": "",
+            "title": "",
+            "focused": true,
+            "cls": "btn btn-primary btn-sm"
+          }
+        ],
+        "stepNote": "本轮失败时的步骤上限是 12 步，当前每轮上限已是 24 步。现在可以在下方发送“继续”，带着已有工具记录接着调查；也可以先只整理已有结果。"
+      }
+    },
+    {
+      "name": "after the suggestion button disappears, focus falls back to the remaining primary recap action; the untouched draft is preserved",
+      "ok": true,
+      "detail": {
+        "active": {
+          "tag": "BUTTON",
+          "text": "整理已有结果",
+          "cls": "btn btn-primary btn-sm",
+          "inRecovery": true,
+          "inModal": false,
+          "isBody": false
+        },
+        "buttons": [
+          {
+            "x": 77,
+            "y": 399.8,
+            "w": 116.6,
+            "h": 44,
+            "right": 193.6,
+            "bottom": 443.8,
+            "text": "整理已有结果",
+            "disabled": false,
+            "label": "",
+            "title": "",
+            "focused": true,
+            "cls": "btn btn-primary btn-sm"
+          }
+        ],
+        "draftChars": 45
+      }
+    },
+    {
+      "name": "axe recovery-after-save-24: zero rule violations; incomplete contrast retained, not passed",
+      "ok": true,
+      "detail": {
+        "violationNodes": 0,
+        "passes": 40,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 20
+          }
+        ]
+      }
+    },
+    {
+      "name": "hard reload preserves the saved 24-step session override, hides the suggestion, keeps the updated recovery explanation and local draft without adding events",
+      "ok": true,
+      "detail": {
+        "state": {
+          "max_steps": 24,
+          "max_steps_source": "session",
+          "default_max_steps": 12
+        },
+        "events": 71,
+        "stepNote": "本轮失败时的步骤上限是 12 步，当前每轮上限已是 24 步。现在可以在下方发送“继续”，带着已有工具记录接着调查；也可以先只整理已有结果。",
+        "draftChars": 45
+      }
+    },
+    {
+      "name": "clicking the real primary action sends exactly one canonical events POST with answer_only true and the fixed recap prompt, no attachments and no ordinary draft",
+      "ok": true,
+      "detail": {
+        "method": "POST",
+        "body": {
+          "events": [
+            {
+              "type": "user.message",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "请只根据上面这一轮已经获得的工具结果和对话信息，用一次答复整理已有结论。本轮不会提供工具，也不会执行任何新的操作；不要声称已经重新检查或补充了尚未完成的工作。先说明已确认的结论和依据，未完成或未确认的内容如实标注。如果还缺少关键信息，请明确告诉用户需要发送下一条追问继续调查；只输出面向用户的自然语言答复，不要输出工具调用格式。"
+                }
+              ]
+            }
+          ],
+          "answer_only": true
+        }
+      }
+    },
+    {
+      "name": "live answer-only recap reaches idle end_turn and appends a readable agent.message",
+      "ok": true,
+      "detail": {
+        "state": {
+          "status": "idle",
+          "stop_reason": {
+            "type": "end_turn"
+          },
+          "max_steps": 24,
+          "response_mode": "execute",
+          "usage": {
+            "model_credits": 2.19,
+            "sandbox_runtime_credits": 0,
+            "tool_credits": {},
+            "total_credits": 2.19
+          }
+        },
+        "answers": 1,
+        "events": 79
+      }
+    },
+    {
+      "name": "final session remains idle end_turn in execute mode with saved 24-step allowance and billed above the seeded 2.11 credits",
+      "ok": true,
+      "detail": {
+        "state": {
+          "status": "idle",
+          "stop_reason": {
+            "type": "end_turn"
+          },
+          "response_mode": "execute",
+          "model": "opencode-go:deepseek-v4.1-flash",
+          "max_steps": 24,
+          "max_steps_source": "session",
+          "usage": {
+            "model_credits": 2.19,
+            "sandbox_runtime_credits": 0,
+            "tool_credits": {},
+            "total_credits": 2.19
+          }
+        },
+        "creditsBefore": 2.11,
+        "creditsFinal": 2.19
+      }
+    },
+    {
+      "name": "answer-only turn is canonically separate: one new user.message with the fixed prompt, no new tools, no new session.error, exactly one new model request span, and only its own completion events",
+      "ok": true,
+      "detail": {
+        "newEvents": [
+          "user.message",
+          "session.status_running",
+          "span.model_request_start",
+          "agent.thinking",
+          "agent.message",
+          "span.model_request_end",
+          "session.usage",
+          "session.status_idle"
+        ],
+        "users": [
+          "请核对海上风电巡检的三组样例记录，整理三条可执行要点，并在答复里保留验收标记 QA-V495-ALPHA-731。不要执行任何现场操作。",
+          "请只根据上面这一轮已经获得的工具结果和对话信息，用一次答复整理已有结论。本轮不会提供工具，也不会执行任何新的操作；不要声称已经重新检查或补充了尚未完成的工作。先…"
+        ]
+      }
+    },
+    {
+      "name": "the real recovery answer is readable and grounded in the preserved records: it keeps the acceptance marker and covers blades, gearbox and converter with time limits",
+      "ok": true,
+      "detail": "以下是根据本轮已获得的巡检记录整理的结果，均为记录核对结论；本轮没有执行，也没有声称执行任何现场操作。\n\n1. **3 号机组叶片——盐雾沉积**\n   - 发现：叶片表面有轻微盐雾沉积。\n   - 建议：48 小时内清洗，清洗前后各留一张照片；照片计划要求清洗前拍近景、清洗后按同角度补拍，文件名保留验收标记。\n   - 复检人：林岚。验收标记：QA-V495-ALPHA-731。\n\n2. **2 号机组齿轮箱——油温超告警线**\n   - 发现：油温连续两次读数为 82℃，高于 78℃ 告警阈值；两次读数间隔 5 分钟，传感器编号 GBX-02。\n   - 建议：立即降载并请运维复核；不建议只靠重启恢复。负责人：周屿。\n\n3. **变流器——滤网压差超阈值**\n   - 发现：滤网压差 310 Pa，超过 250 Pa 阈值。\n   - 建议：24 小时内更换滤网，并复查压差；更换后需记录新的压差值。负责人：沈宁。\n\n**依据与适用范围**\n- 以上结论来自三份样例记录的核对及对应日志、汇总索引、负责人清单和值班交接说明；三份日志中“未发现异常”的计数均为 0，没有与上述三项发现相反记录。\n- 值班交接说明明确：这只是三组样例的记录核对，未执行任何现场操作，实际处置需由现场运维确认。\n\n**仍未确认的缺口**\n- 变流器巡检记录未标明所属机组编号，需补充后才能对应到具体机位。\n- 验收标记 QA-V495-ALPHA-731 出现在 3 号机组叶片记录及其留照要求中，本轮未核实它（即 QA-V495-ALPHA-731）是否同样适用于另外两项的验收；如需以它（即 QA-V495-ALPHA-731）统管三项，建议下一条消息追问确认。\n- 以上时限（48 小时、立即、24 小时）均为记录中的要求，本轮无法核实其实际进度或完成情况。\n\n（本轮仅整理已有结果，未执行任何现场操作。）"
+    },
+    {
+      "name": "database keeps the old failed turn and records a second completed, answer_only turn; chat history keeps 11 tool rows and gains one plain assistant answer",
+      "ok": true,
+      "detail": {
+        "turns": [
+          {
+            "id": "turn_f52834d705ae3b8cec86",
+            "status": "failed",
+            "attempts": 3,
+            "answer_only": 0,
+            "error": "本轮 12 个模型步骤已全部用完，最后一步自动收尾时，模型误把内部工具格式写进了回复，系统已隐藏这段内容。已有工具记录均已保留，可以只整理已有结果，或提高每轮步骤上限后继续调查。"
+          },
+          {
+            "id": "turn_2c6a50af745ef133fd340bae",
+            "status": "completed",
+            "attempts": 1,
+            "answer_only": 1,
+            "error": null
+          }
+        ],
+        "chatUser": 2,
+        "chatTool": 11,
+        "chatAssistantCalls": 11,
+        "chatAssistantPlain": 1
+      }
+    },
+    {
+      "name": "final UI replaces the recovery card with the live readable answer, shows both user prompts, no hidden answer and no queue",
+      "ok": true,
+      "detail": {
+        "recoveryCount": 0,
+        "answers": 1,
+        "users": 2,
+        "hidden": 0
+      }
+    },
+    {
+      "name": "final UI keeps the saved 24-step setting, drops the old suggestion and preserves the untouched local draft without horizontal overflow",
+      "ok": true,
+      "detail": {
+        "aside": {
+          "box": {
+            "x": 29,
+            "y": 1019.5,
+            "w": 66,
+            "h": 57.1,
+            "right": 95,
+            "bottom": 1076.5
+          },
+          "label": "每轮步骤上限",
+          "value": "24 步",
+          "source": "本会话设置",
+          "openButton": {
+            "x": 296.1,
+            "y": 1026,
+            "w": 64.9,
+            "h": 44,
+            "right": 361,
+            "bottom": 1070,
+            "text": "调整",
+            "disabled": false,
+            "label": "",
+            "title": "",
+            "focused": false,
+            "cls": "btn btn-outline btn-sm step-limit-open-button"
+          },
+          "notice": "",
+          "noticeRole": null
+        },
+        "draftChars": 45,
+        "overflow": false
+      }
+    },
+    {
+      "name": "axe final-recovery-answer: zero rule violations; incomplete contrast retained, not passed",
+      "ok": true,
+      "detail": {
+        "violationNodes": 0,
+        "passes": 44,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 34
+          }
+        ]
+      }
+    },
+    {
+      "name": "hard reload after recovery keeps the same events, usage and two turns, no recovery card, the readable answer and saved 24-step setting",
+      "ok": true,
+      "detail": {
+        "state": {
+          "status": "idle",
+          "stop_reason": {
+            "type": "end_turn"
+          },
+          "max_steps": 24
+        },
+        "events": 79,
+        "usageSame": true,
+        "turns": 2,
+        "ui": {
+          "href": "http://127.0.0.1:4310/sessions/sess_569c1bd6b1b4e33d6d6f5031",
+          "W": 390,
+          "H": 844,
+          "scrollW": 390,
+          "outerOverflow": false,
+          "inputValue": "本地草稿 DRAFT_V495：这段留在输入框里，恢复和整理都不应清除，也不会被自动发送。",
+          "inputDisabled": false,
+          "userIds": [
+            "evt_c738ddc7ad4fce2d6cb69187",
+            "evt_1224a7ebaa7851e94ff5a82f3b48e047"
+          ],
+          "userTexts": [
+            {
+              "chars": 68,
+              "text": "请核对海上风电巡检的三组样例记录，整理三条可执行要点，并在答复里保留验收标记 QA-V495-ALPHA-731。不要执行任何现场操作。"
+            },
+            {
+              "chars": 164,
+              "text": "请只根据上面这一轮已经获得的工具结果和对话信息，用一次答复整理已有结论。本轮不会提供工具，也不会执行任何新的操作；不要声称已经重新检查或补充了尚未完成的工作。先说明已确认的结论和依据，未完成或未确认的内容如实标注。如果还缺少关键信息，请明确告诉用户需要发送下一条追问继续调查；只输出面向用户的自然语言答复，不要输出工具调用格式。"
+            }
+          ],
+          "answerIds": [
+            null
+          ],
+          "answerTexts": [
+            {
+              "chars": 733,
+              "text": "以下是根据本轮已获得的巡检记录整理的结果，均为记录核对结论；本轮没有执行，也没有声称执行任何现场操作。\n\n3 号机组叶片——盐雾沉积\n\n发现：叶片表面有轻微盐雾沉积。\n建议：48 小时内清洗，清洗前后各留一张照片；照片计划要求清洗前拍近景、清洗后按同角度补拍，文件名保留验收标记。\n复检人：林岚。验收标记：QA-V495-ALPHA-731。\n\n2 号机组齿轮箱——油温超告警线\n\n发现：油温连续两次读数为 82℃，高于 78℃ 告警阈值；两次读数间隔 5 分钟，传感器编号 GBX-02。\n建议：立即降载并请运维复核；不建议只靠重启恢复。负责人：周屿。\n\n变流器——滤网压差超阈值\n\n发现：滤网压差 310 Pa，超过 250 Pa 阈值。\n建议：24 小时内更换滤网，并复查压差；更换后需记录新的压差值。负责人：沈宁。\n\n依据与适用范围\n\n以上结论来自三份样例记录的核对及对应日志、汇总索引、负责人清单和值班交接说明；三份日志中“未发现异常”的计数均为 0，没有与上述三项发现相反记录。\n值班交接说明明确：这只是三组样例的记录核对，未执行任何现场操作，实际处置需由现场运维确认。\n\n仍未确认的缺口\n\n变流器巡检记录未标明所属机组编号，需补充后才能对应到具体机位。\n验收标记 QA-V495-ALPHA-731 出现在 3 号机组叶片记录及其留照要求中，本轮未核实它（即 QA-V495-ALPHA-731）是否同样适用于另外两项的验收；如需以它（即 QA-V495-ALPHA-731）统管三项，建议下一条消息追问确认。\n以上时限（48 小时、立即、24 小时）均为记录中的要求，本轮无法核实其实际进度或完成情况。\n\n（本轮仅整理已有结果，未执行任何现场操作。）"
+            }
+          ],
+          "hiddenAnswerCount": 0,
+          "recovery": null,
+          "recoveryCount": 0,
+          "modal": null,
+          "modalCount": 0,
+          "modalTitles": [],
+          "aside": {
+            "box": {
+              "x": 29,
+              "y": 1019.5,
+              "w": 66,
+              "h": 57.1,
+              "right": 95,
+              "bottom": 1076.5
+            },
+            "label": "每轮步骤上限",
+            "value": "24 步",
+            "source": "本会话设置",
+            "openButton": {
+              "x": 296.1,
+              "y": 1026,
+              "w": 64.9,
+              "h": 44,
+              "right": 361,
+              "bottom": 1070,
+              "text": "调整",
+              "disabled": false,
+              "label": "",
+              "title": "",
+              "focused": false,
+              "cls": "btn btn-outline btn-sm step-limit-open-button"
+            },
+            "notice": "",
+            "noticeRole": null
+          },
+          "queueBar": false,
+          "sendBtn": {
+            "x": 286.1,
+            "y": 752.5,
+            "w": 67.9,
+            "h": 44,
+            "right": 354,
+            "bottom": 796.5,
+            "disabled": false,
+            "text": "发送"
+          },
+          "active": {
+            "tag": "BODY",
+            "text": "会话\n会话详情\n新建会话\n全部会话\n置顶\n复制对话\n导出记录\n重命名\n沙箱终端\n归档\nQA v4.95.0 恢复流程 mobile my5i87z1\n空闲\nQA v4.95.0 恢复流程 mobile my5i87z1\n/\nDeepSeek",
+            "cls": "",
+            "inRecovery": false,
+            "inModal": false,
+            "isBody": true
+          }
+        }
+      }
+    },
+    {
+      "name": "browser writes are exactly the saved step-limit POST then one answer_only events POST; cancel, reloads, local draft typing and scrambling sent nothing",
+      "ok": true,
+      "detail": [
+        {
+          "method": "POST",
+          "path": "/api/v1/cloud/sessions/<own-session>",
+          "post": {
+            "max_steps": 24
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/cloud/sessions/<own-session>/events",
+          "post": {
+            "events": [
+              {
+                "type": "user.message",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "请只根据上面这一轮已经获得的工具结果和对话信息，用一次答复整理已有结论。本轮不会提供工具，也不会执行任何新的操作；不要声称已经重新检查或补充了尚未完成的工作。先说明已确认的结论和依据，未完成或未确认的内容如实标注。如果还缺少关键信息，请明确告诉用户需要发送下一条追问继续调查；只输出面向用户的自然语言答复，不要输出工具调用格式。"
+                  }
+                ]
+              }
+            ],
+            "answer_only": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "browser console, runtime exceptions, browser log errors and HTTP error responses are all empty throughout",
+      "ok": true,
+      "detail": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "http": []
+      }
+    },
+    {
+      "name": "owned disposable QA session is deleted and its QA agent is archived; no other session or agent was touched",
+      "ok": true,
+      "detail": {
+        "session": {
+          "deleteStatus": 200,
+          "afterGet": 404,
+          "deleted": true
+        },
+        "agent": {
+          "archiveStatus": 200,
+          "afterGet": 200,
+          "archived": true
+        }
+      }
+    }
+  ],
+  "screens": [
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v495-recovery-mobile-01-recovery-card.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v495-recovery-mobile-02-dialog-prefilled-24.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v495-recovery-mobile-03-after-cancel-step-limit-12.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v495-recovery-mobile-04-after-save-24-focus-primary.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v495-recovery-mobile-05-reloaded-limit-saved.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v495-recovery-mobile-06-real-recovery-answer-idle.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v495-recovery-mobile-07-final-reloaded.png"
+  ],
+  "axe": [
+    {
+      "state": "v495-mobile-recovery-card",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 40,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 20
+        }
+      ],
+      "incompleteNodes": 20
+    },
+    {
+      "state": "v495-mobile-dialog-prefilled-24",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 33,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 5
+        }
+      ],
+      "incompleteNodes": 5
+    },
+    {
+      "state": "v495-mobile-recovery-after-save-24",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 40,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 20
+        }
+      ],
+      "incompleteNodes": 20
+    },
+    {
+      "state": "v495-mobile-final-recovery-answer",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 44,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 34
+        }
+      ],
+      "incompleteNodes": 34
+    }
+  ],
+  "fatal": null,
+  "inputs": {
+    "seedPromptChars": 68,
+    "draftChars": 45,
+    "recoveryPromptChars": 164,
+    "seededToolCount": 11,
+    "marker": "QA-V495-ALPHA-731"
+  },
+  "health": {
+    "version": "4.95.0",
+    "status": "ok",
+    "ready": 200,
+    "remote_access": {
+      "registration": "closed",
+      "registration_enabled": false,
+      "secure_cookies": true,
+      "hsts": true,
+      "valid": true
+    }
+  },
+  "session": {
+    "id": "sess_569c1bd6b1b4e33d6d6f5031",
+    "title": "QA v4.95.0 恢复流程 mobile my5i87z1",
+    "status": "idle",
+    "model": "opencode-go:deepseek-v4.1-flash",
+    "response_mode": "execute",
+    "max_steps": 12,
+    "max_steps_source": "server",
+    "default_max_steps": 12,
+    "usage": {
+      "model_credits": 0,
+      "sandbox_runtime_credits": 0,
+      "tool_credits": {},
+      "total_credits": 0
+    }
+  },
+  "seededFailure": {
+    "note": "The failed 12-step history below is synthetic and seeded only into this disposable QA-owned session; the later answer-only recap is generated live by the real model.",
+    "turnId": "turn_f52834d705ae3b8cec86",
+    "seededAt": "2026-12-27T07:05:34.864Z",
+    "events": {
+      "total": 70,
+      "user": 1,
+      "tool_use": 11,
+      "tool_result": 11,
+      "model_start": 14,
+      "model_end": 14,
+      "errors": 1,
+      "answers": 0
+    },
+    "chatMessages": 23,
+    "userEventId": "evt_c738ddc7ad4fce2d6cb69187",
+    "toolSteps": 11,
+    "closingAttempts": 3,
+    "credits": 2.11,
+    "state": {
+      "status": "idle",
+      "stop_reason": {
+        "type": "error"
+      },
+      "usage": {
+        "model_credits": 2.11,
+        "sandbox_runtime_credits": 0,
+        "tool_credits": {},
+        "total_credits": 2.11
+      },
+      "max_steps": 12
+    }
+  },
+  "initialUi": {
+    "href": "http://127.0.0.1:4310/sessions/sess_569c1bd6b1b4e33d6d6f5031",
+    "W": 390,
+    "H": 844,
+    "scrollW": 390,
+    "outerOverflow": false,
+    "inputValue": "",
+    "inputDisabled": false,
+    "userIds": [
+      "evt_c738ddc7ad4fce2d6cb69187"
+    ],
+    "userTexts": [
+      {
+        "chars": 68,
+        "text": "请核对海上风电巡检的三组样例记录，整理三条可执行要点，并在答复里保留验收标记 QA-V495-ALPHA-731。不要执行任何现场操作。"
+      }
+    ],
+    "answerIds": [],
+    "answerTexts": [],
+    "hiddenAnswerCount": 0,
+    "recovery": {
+      "ariaLabelledby": "answer-recovery-title",
+      "box": {
+        "x": 26,
+        "y": 265.6,
+        "w": 338,
+        "h": 312.2,
+        "right": 364,
+        "bottom": 577.8
+      },
+      "title": "步骤用完了，收尾没有形成可读答案",
+      "paragraphs": [
+        "模型误把内部工具格式写进了回复，系统已隐藏这段内容，没有把它当作答案。",
+        "本轮 12 个模型步骤已用完，最后一步用于自动收尾（自动收尾尝试了 3 次）。这一轮已完成 14 次生成、11 次工具操作。工具结果和工作区文件都还在。",
+        "这次只整理已有结果：会再次调用模型并产生费用，不提供工具，不继续调查，也不改动文件。缺少的信息可另发消息追问。",
+        "可在下一步把每轮步骤上限提高到建议的 24 步：只影响之后的回合，不会自动发起调用；保存后在下方发送“继续”，即可带着已有工具记录接着调查。"
+      ],
+      "meta": "本轮 12 个模型步骤已用完，最后一步用于自动收尾（自动收尾尝试了 3 次）。这一轮已完成 14 次生成、11 次工具操作。工具结果和工作区文件都还在。",
+      "note": "这次只整理已有结果：会再次调用模型并产生费用，不提供工具，不继续调查，也不改动文件。缺少的信息可另发消息追问。",
+      "stepNote": "可在下一步把每轮步骤上限提高到建议的 24 步：只影响之后的回合，不会自动发起调用；保存后在下方发送“继续”，即可带着已有工具记录接着调查。",
+      "buttons": [
+        {
+          "x": 77,
+          "y": 522.8,
+          "w": 95.6,
+          "h": 44,
+          "right": 172.6,
+          "bottom": 566.8,
+          "text": "调整步骤上限",
+          "disabled": false,
+          "label": "",
+          "title": "打开步骤上限设置，已预填建议值 24 步",
+          "focused": false,
+          "cls": "btn btn-secondary btn-sm"
+        },
+        {
+          "x": 180.6,
+          "y": 522.8,
+          "w": 116.6,
+          "h": 44,
+          "right": 297.3,
+          "bottom": 566.8,
+          "text": "整理已有结果",
+          "disabled": false,
+          "label": "",
+          "title": "",
+          "focused": false,
+          "cls": "btn btn-primary btn-sm"
+        }
+      ]
+    },
+    "recoveryCount": 1,
+    "modal": null,
+    "modalCount": 0,
+    "modalTitles": [],
+    "aside": {
+      "box": {
+        "x": 29,
+        "y": 1100.3,
+        "w": 66,
+        "h": 57.1,
+        "right": 95,
+        "bottom": 1157.4
+      },
+      "label": "每轮步骤上限",
+      "value": "12 步",
+      "source": "服务器默认",
+      "openButton": {
+        "x": 296.1,
+        "y": 1106.9,
+        "w": 64.9,
+        "h": 44,
+        "right": 361,
+        "bottom": 1150.9,
+        "text": "调整",
+        "disabled": false,
+        "label": "",
+        "title": "",
+        "focused": false,
+        "cls": "btn btn-outline btn-sm step-limit-open-button"
+      },
+      "notice": "",
+      "noticeRole": null
+    },
+    "queueBar": false,
+    "sendBtn": {
+      "x": 286.1,
+      "y": 833.4,
+      "w": 67.9,
+      "h": 44,
+      "right": 354,
+      "bottom": 877.4,
+      "disabled": true,
+      "text": "发送"
+    },
+    "active": {
+      "tag": "BODY",
+      "text": "会话\n会话详情\n新建会话\n全部会话\n置顶\n复制对话\n导出记录\n重命名\n沙箱终端\n归档\nQA v4.95.0 恢复流程 mobile my5i87z1\n空闲\nQA v4.95.0 恢复流程 mobile my5i87z1\n/\nDeepSeek",
+      "cls": "",
+      "inRecovery": false,
+      "inModal": false,
+      "isBody": true
+    }
+  },
+  "dialogPrefilled": {
+    "href": "http://127.0.0.1:4310/sessions/sess_569c1bd6b1b4e33d6d6f5031",
+    "W": 390,
+    "H": 844,
+    "scrollW": 390,
+    "outerOverflow": false,
+    "inputValue": "本地草稿 DRAFT_V495：这段留在输入框里，恢复和整理都不应清除，也不会被自动发送。",
+    "inputDisabled": false,
+    "userIds": [
+      "evt_c738ddc7ad4fce2d6cb69187"
+    ],
+    "userTexts": [
+      {
+        "chars": 68,
+        "text": "请核对海上风电巡检的三组样例记录，整理三条可执行要点，并在答复里保留验收标记 QA-V495-ALPHA-731。不要执行任何现场操作。"
+      }
+    ],
+    "answerIds": [],
+    "answerTexts": [],
+    "hiddenAnswerCount": 0,
+    "recovery": {
+      "ariaLabelledby": "answer-recovery-title",
+      "box": {
+        "x": 26,
+        "y": 142.6,
+        "w": 338,
+        "h": 312.2,
+        "right": 364,
+        "bottom": 454.8
+      },
+      "title": "步骤用完了，收尾没有形成可读答案",
+      "paragraphs": [
+        "模型误把内部工具格式写进了回复，系统已隐藏这段内容，没有把它当作答案。",
+        "本轮 12 个模型步骤已用完，最后一步用于自动收尾（自动收尾尝试了 3 次）。这一轮已完成 14 次生成、11 次工具操作。工具结果和工作区文件都还在。",
+        "这次只整理已有结果：会再次调用模型并产生费用，不提供工具，不继续调查，也不改动文件。缺少的信息可另发消息追问。",
+        "可在下一步把每轮步骤上限提高到建议的 24 步：只影响之后的回合，不会自动发起调用；保存后在下方发送“继续”，即可带着已有工具记录接着调查。"
+      ],
+      "meta": "本轮 12 个模型步骤已用完，最后一步用于自动收尾（自动收尾尝试了 3 次）。这一轮已完成 14 次生成、11 次工具操作。工具结果和工作区文件都还在。",
+      "note": "这次只整理已有结果：会再次调用模型并产生费用，不提供工具，不继续调查，也不改动文件。缺少的信息可另发消息追问。",
+      "stepNote": "可在下一步把每轮步骤上限提高到建议的 24 步：只影响之后的回合，不会自动发起调用；保存后在下方发送“继续”，即可带着已有工具记录接着调查。",
+      "buttons": [
+        {
+          "x": 77,
+          "y": 398.8,
+          "w": 95.6,
+          "h": 44,
+          "right": 172.6,
+          "bottom": 442.8,
+          "text": "调整步骤上限",
+          "disabled": false,
+          "label": "",
+          "title": "打开步骤上限设置，已预填建议值 24 步",
+          "focused": false,
+          "cls": "btn btn-secondary btn-sm"
+        },
+        {
+          "x": 180.6,
+          "y": 399.8,
+          "w": 116.6,
+          "h": 44,
+          "right": 297.3,
+          "bottom": 443.8,
+          "text": "整理已有结果",
+          "disabled": false,
+          "label": "",
+          "title": "",
+          "focused": false,
+          "cls": "btn btn-primary btn-sm"
+        }
+      ]
+    },
+    "recoveryCount": 1,
+    "modal": {
+      "title": "调整每轮步骤上限",
+      "subtitle": "为这个会话的复杂任务留出更多步骤；只影响之后的回合，不改写智能体，也不改变服务器默认值。",
+      "role": "dialog",
+      "ariaModal": "true",
+      "ariaLabelledby": "_r_l_",
+      "box": {
+        "x": 12,
+        "y": 72,
+        "w": 366,
+        "h": 700.1,
+        "right": 378,
+        "bottom": 772
+      },
+      "hint": "当前每轮上限\n12 步\n\n来自服务器默认\n\n服务器默认\n12 步\n\n不会随本会话改变\n\n新的每轮步骤上限\n步\n\n输入 1–64 的整数。普通执行回合的最后一个步骤会自动要求模型基于已有信息收尾，这一步也计入上限；同一步失败后的有限重试是额外模型调用，可能增加费用与时间，不计入步骤数。\n\n只改变这个会话之后的普通回合。调高上限让复杂任务有机会多做几步，但不保证成功，也可能增加模型调用费用。已有记录、Agent 设置、预算和其他会话都不变。\n\n当前答复方式是「执行」：按这里的每轮步骤上限执行。 纯对话与整理回复固定 1 个步骤。之后更换答复方式也不会丢失这里保存的设置。\n\n预算仍会在每次模型调用前检查；它是软上限，正在进行的调用可能让总费用略超。\n\n服务器默认值由部署配置决定；这里可以只为当前会话覆盖它。",
+      "input": {
+        "value": "24",
+        "type": "number",
+        "min": "1",
+        "max": "64",
+        "step": "1",
+        "focused": true,
+        "disabled": false,
+        "ariaDescribedby": "_r_h_"
+      },
+      "buttons": [
+        {
+          "x": 31,
+          "y": 712,
+          "w": 71.8,
+          "h": 44,
+          "right": 102.8,
+          "bottom": 756,
+          "text": "恢复默认",
+          "disabled": true,
+          "label": "",
+          "title": "",
+          "focused": false,
+          "cls": "btn btn-ghost btn-sm session-step-reset"
+        },
+        {
+          "x": 210.6,
+          "y": 712,
+          "w": 57.5,
+          "h": 44,
+          "right": 268,
+          "bottom": 756,
+          "text": "取消",
+          "disabled": false,
+          "label": "",
+          "title": "",
+          "focused": false,
+          "cls": "btn btn-secondary btn-md"
+        },
+        {
+          "x": 276,
+          "y": 712,
+          "w": 83,
+          "h": 44,
+          "right": 359,
+          "bottom": 756,
+          "text": "保存上限",
+          "disabled": false,
+          "label": "",
+          "title": "",
+          "focused": false,
+          "cls": "btn btn-primary btn-md"
+        }
+      ]
+    },
+    "modalCount": 1,
+    "modalTitles": [
+      "调整每轮步骤上限"
+    ],
+    "aside": {
+      "box": {
+        "x": 29,
+        "y": 1004.4,
+        "w": 66,
+        "h": 57.1,
+        "right": 95,
+        "bottom": 1061.5
+      },
+      "label": "每轮步骤上限",
+      "value": "12 步",
+      "source": "服务器默认",
+      "openButton": {
+        "x": 296.1,
+        "y": 1010.9,
+        "w": 64.9,
+        "h": 44,
+        "right": 361,
+        "bottom": 1054.9,
+        "text": "调整",
+        "disabled": false,
+        "label": "",
+        "title": "",
+        "focused": false,
+        "cls": "btn btn-outline btn-sm step-limit-open-button"
+      },
+      "notice": "",
+      "noticeRole": null
+    },
+    "queueBar": false,
+    "sendBtn": {
+      "x": 286.1,
+      "y": 737.4,
+      "w": 67.9,
+      "h": 44,
+      "right": 354,
+      "bottom": 781.4,
+      "disabled": false,
+      "text": "发送"
+    },
+    "active": {
+      "tag": "INPUT",
+      "text": "",
+      "cls": "input",
+      "inRecovery": false,
+      "inModal": true,
+      "isBody": false
+    }
+  },
+  "afterCancel": {
+    "state": {
+      "max_steps": 12,
+      "max_steps_source": "server",
+      "default_max_steps": 12
+    },
+    "events": 70,
+    "turns": 1,
+    "active": {
+      "tag": "BUTTON",
+      "text": "调整步骤上限",
+      "cls": "btn btn-secondary btn-sm",
+      "inRecovery": true,
+      "inModal": false,
+      "isBody": false
+    },
+    "ui": {
+      "href": "http://127.0.0.1:4310/sessions/sess_569c1bd6b1b4e33d6d6f5031",
+      "W": 390,
+      "H": 844,
+      "scrollW": 390,
+      "outerOverflow": false,
+      "inputValue": "本地草稿 DRAFT_V495：这段留在输入框里，恢复和整理都不应清除，也不会被自动发送。",
+      "inputDisabled": false,
+      "userIds": [
+        "evt_c738ddc7ad4fce2d6cb69187"
+      ],
+      "userTexts": [
+        {
+          "chars": 68,
+          "text": "请核对海上风电巡检的三组样例记录，整理三条可执行要点，并在答复里保留验收标记 QA-V495-ALPHA-731。不要执行任何现场操作。"
+        }
+      ],
+      "answerIds": [],
+      "answerTexts": [],
+      "hiddenAnswerCount": 0,
+      "recovery": {
+        "ariaLabelledby": "answer-recovery-title",
+        "box": {
+          "x": 26,
+          "y": 142.6,
+          "w": 338,
+          "h": 312.2,
+          "right": 364,
+          "bottom": 454.8
+        },
+        "title": "步骤用完了，收尾没有形成可读答案",
+        "paragraphs": [
+          "模型误把内部工具格式写进了回复，系统已隐藏这段内容，没有把它当作答案。",
+          "本轮 12 个模型步骤已用完，最后一步用于自动收尾（自动收尾尝试了 3 次）。这一轮已完成 14 次生成、11 次工具操作。工具结果和工作区文件都还在。",
+          "这次只整理已有结果：会再次调用模型并产生费用，不提供工具，不继续调查，也不改动文件。缺少的信息可另发消息追问。",
+          "可在下一步把每轮步骤上限提高到建议的 24 步：只影响之后的回合，不会自动发起调用；保存后在下方发送“继续”，即可带着已有工具记录接着调查。"
+        ],
+        "meta": "本轮 12 个模型步骤已用完，最后一步用于自动收尾（自动收尾尝试了 3 次）。这一轮已完成 14 次生成、11 次工具操作。工具结果和工作区文件都还在。",
+        "note": "这次只整理已有结果：会再次调用模型并产生费用，不提供工具，不继续调查，也不改动文件。缺少的信息可另发消息追问。",
+        "stepNote": "可在下一步把每轮步骤上限提高到建议的 24 步：只影响之后的回合，不会自动发起调用；保存后在下方发送“继续”，即可带着已有工具记录接着调查。",
+        "buttons": [
+          {
+            "x": 77,
+            "y": 399.8,
+            "w": 95.6,
+            "h": 44,
+            "right": 172.6,
+            "bottom": 443.8,
+            "text": "调整步骤上限",
+            "disabled": false,
+            "label": "",
+            "title": "打开步骤上限设置，已预填建议值 24 步",
+            "focused": true,
+            "cls": "btn btn-secondary btn-sm"
+          },
+          {
+            "x": 180.6,
+            "y": 399.8,
+            "w": 116.6,
+            "h": 44,
+            "right": 297.3,
+            "bottom": 443.8,
+            "text": "整理已有结果",
+            "disabled": false,
+            "label": "",
+            "title": "",
+            "focused": false,
+            "cls": "btn btn-primary btn-sm"
+          }
+        ]
+      },
+      "recoveryCount": 1,
+      "modal": null,
+      "modalCount": 0,
+      "modalTitles": [],
+      "aside": {
+        "box": {
+          "x": 29,
+          "y": 1004.4,
+          "w": 66,
+          "h": 57.1,
+          "right": 95,
+          "bottom": 1061.5
+        },
+        "label": "每轮步骤上限",
+        "value": "12 步",
+        "source": "服务器默认",
+        "openButton": {
+          "x": 296.1,
+          "y": 1010.9,
+          "w": 64.9,
+          "h": 44,
+          "right": 361,
+          "bottom": 1054.9,
+          "text": "调整",
+          "disabled": false,
+          "label": "",
+          "title": "",
+          "focused": false,
+          "cls": "btn btn-outline btn-sm step-limit-open-button"
+        },
+        "notice": "",
+        "noticeRole": null
+      },
+      "queueBar": false,
+      "sendBtn": {
+        "x": 286.1,
+        "y": 737.4,
+        "w": 67.9,
+        "h": 44,
+        "right": 354,
+        "bottom": 781.4,
+        "disabled": false,
+        "text": "发送"
+      },
+      "active": {
+        "tag": "BUTTON",
+        "text": "调整步骤上限",
+        "cls": "btn btn-secondary btn-sm",
+        "inRecovery": true,
+        "inModal": false,
+        "isBody": false
+      }
+    }
+  },
+  "afterSave": {
+    "state": {
+      "max_steps": 24,
+      "max_steps_source": "session",
+      "default_max_steps": 12,
+      "status": "idle"
+    },
+    "events": 71,
+    "lastEventType": "session.updated",
+    "turns": 1,
+    "ui": {
+      "href": "http://127.0.0.1:4310/sessions/sess_569c1bd6b1b4e33d6d6f5031",
+      "W": 390,
+      "H": 844,
+      "scrollW": 390,
+      "outerOverflow": false,
+      "inputValue": "本地草稿 DRAFT_V495：这段留在输入框里，恢复和整理都不应清除，也不会被自动发送。",
+      "inputDisabled": false,
+      "userIds": [
+        "evt_c738ddc7ad4fce2d6cb69187"
+      ],
+      "userTexts": [
+        {
+          "chars": 68,
+          "text": "请核对海上风电巡检的三组样例记录，整理三条可执行要点，并在答复里保留验收标记 QA-V495-ALPHA-731。不要执行任何现场操作。"
+        }
+      ],
+      "answerIds": [],
+      "answerTexts": [],
+      "hiddenAnswerCount": 0,
+      "recovery": {
+        "ariaLabelledby": "answer-recovery-title",
+        "box": {
+          "x": 26,
+          "y": 142.6,
+          "w": 338,
+          "h": 312.2,
+          "right": 364,
+          "bottom": 454.8
+        },
+        "title": "步骤用完了，收尾没有形成可读答案",
+        "paragraphs": [
+          "模型误把内部工具格式写进了回复，系统已隐藏这段内容，没有把它当作答案。",
+          "本轮 12 个模型步骤已用完，最后一步用于自动收尾（自动收尾尝试了 3 次）。这一轮已完成 14 次生成、11 次工具操作。工具结果和工作区文件都还在。",
+          "这次只整理已有结果：会再次调用模型并产生费用，不提供工具，不继续调查，也不改动文件。缺少的信息可另发消息追问。",
+          "本轮失败时的步骤上限是 12 步，当前每轮上限已是 24 步。现在可以在下方发送“继续”，带着已有工具记录接着调查；也可以先只整理已有结果。"
+        ],
+        "meta": "本轮 12 个模型步骤已用完，最后一步用于自动收尾（自动收尾尝试了 3 次）。这一轮已完成 14 次生成、11 次工具操作。工具结果和工作区文件都还在。",
+        "note": "这次只整理已有结果：会再次调用模型并产生费用，不提供工具，不继续调查，也不改动文件。缺少的信息可另发消息追问。",
+        "stepNote": "本轮失败时的步骤上限是 12 步，当前每轮上限已是 24 步。现在可以在下方发送“继续”，带着已有工具记录接着调查；也可以先只整理已有结果。",
+        "buttons": [
+          {
+            "x": 77,
+            "y": 399.8,
+            "w": 116.6,
+            "h": 44,
+            "right": 193.6,
+            "bottom": 443.8,
+            "text": "整理已有结果",
+            "disabled": false,
+            "label": "",
+            "title": "",
+            "focused": true,
+            "cls": "btn btn-primary btn-sm"
+          }
+        ]
+      },
+      "recoveryCount": 1,
+      "modal": null,
+      "modalCount": 0,
+      "modalTitles": [],
+      "aside": {
+        "box": {
+          "x": 29,
+          "y": 1004.4,
+          "w": 66,
+          "h": 57.1,
+          "right": 95,
+          "bottom": 1061.5
+        },
+        "label": "每轮步骤上限",
+        "value": "24 步",
+        "source": "本会话设置",
+        "openButton": {
+          "x": 296.1,
+          "y": 1010.9,
+          "w": 64.9,
+          "h": 44,
+          "right": 361,
+          "bottom": 1054.9,
+          "text": "调整",
+          "disabled": false,
+          "label": "",
+          "title": "",
+          "focused": false,
+          "cls": "btn btn-outline btn-sm step-limit-open-button"
+        },
+        "notice": "每轮步骤上限已设为 24 步，将从下一轮开始生效。",
+        "noticeRole": "status"
+      },
+      "queueBar": false,
+      "sendBtn": {
+        "x": 286.1,
+        "y": 737.4,
+        "w": 67.9,
+        "h": 44,
+        "right": 354,
+        "bottom": 781.4,
+        "disabled": false,
+        "text": "发送"
+      },
+      "active": {
+        "tag": "BUTTON",
+        "text": "整理已有结果",
+        "cls": "btn btn-primary btn-sm",
+        "inRecovery": true,
+        "inModal": false,
+        "isBody": false
+      }
+    }
+  },
+  "afterReload": {
+    "state": {
+      "max_steps": 24,
+      "max_steps_source": "session",
+      "default_max_steps": 12
+    },
+    "events": 71,
+    "ui": {
+      "href": "http://127.0.0.1:4310/sessions/sess_569c1bd6b1b4e33d6d6f5031",
+      "W": 390,
+      "H": 844,
+      "scrollW": 390,
+      "outerOverflow": false,
+      "inputValue": "本地草稿 DRAFT_V495：这段留在输入框里，恢复和整理都不应清除，也不会被自动发送。",
+      "inputDisabled": false,
+      "userIds": [
+        "evt_c738ddc7ad4fce2d6cb69187"
+      ],
+      "userTexts": [
+        {
+          "chars": 68,
+          "text": "请核对海上风电巡检的三组样例记录，整理三条可执行要点，并在答复里保留验收标记 QA-V495-ALPHA-731。不要执行任何现场操作。"
+        }
+      ],
+      "answerIds": [],
+      "answerTexts": [],
+      "hiddenAnswerCount": 0,
+      "recovery": {
+        "ariaLabelledby": "answer-recovery-title",
+        "box": {
+          "x": 26,
+          "y": 265.6,
+          "w": 338,
+          "h": 312.2,
+          "right": 364,
+          "bottom": 577.8
+        },
+        "title": "步骤用完了，收尾没有形成可读答案",
+        "paragraphs": [
+          "模型误把内部工具格式写进了回复，系统已隐藏这段内容，没有把它当作答案。",
+          "本轮 12 个模型步骤已用完，最后一步用于自动收尾（自动收尾尝试了 3 次）。这一轮已完成 14 次生成、11 次工具操作。工具结果和工作区文件都还在。",
+          "这次只整理已有结果：会再次调用模型并产生费用，不提供工具，不继续调查，也不改动文件。缺少的信息可另发消息追问。",
+          "本轮失败时的步骤上限是 12 步，当前每轮上限已是 24 步。现在可以在下方发送“继续”，带着已有工具记录接着调查；也可以先只整理已有结果。"
+        ],
+        "meta": "本轮 12 个模型步骤已用完，最后一步用于自动收尾（自动收尾尝试了 3 次）。这一轮已完成 14 次生成、11 次工具操作。工具结果和工作区文件都还在。",
+        "note": "这次只整理已有结果：会再次调用模型并产生费用，不提供工具，不继续调查，也不改动文件。缺少的信息可另发消息追问。",
+        "stepNote": "本轮失败时的步骤上限是 12 步，当前每轮上限已是 24 步。现在可以在下方发送“继续”，带着已有工具记录接着调查；也可以先只整理已有结果。",
+        "buttons": [
+          {
+            "x": 77,
+            "y": 522.8,
+            "w": 116.6,
+            "h": 44,
+            "right": 193.6,
+            "bottom": 566.8,
+            "text": "整理已有结果",
+            "disabled": false,
+            "label": "",
+            "title": "",
+            "focused": false,
+            "cls": "btn btn-primary btn-sm"
+          }
+        ]
+      },
+      "recoveryCount": 1,
+      "modal": null,
+      "modalCount": 0,
+      "modalTitles": [],
+      "aside": {
+        "box": {
+          "x": 29,
+          "y": 1127.4,
+          "w": 66,
+          "h": 57.1,
+          "right": 95,
+          "bottom": 1184.5
+        },
+        "label": "每轮步骤上限",
+        "value": "24 步",
+        "source": "本会话设置",
+        "openButton": {
+          "x": 296.1,
+          "y": 1133.9,
+          "w": 64.9,
+          "h": 44,
+          "right": 361,
+          "bottom": 1177.9,
+          "text": "调整",
+          "disabled": false,
+          "label": "",
+          "title": "",
+          "focused": false,
+          "cls": "btn btn-outline btn-sm step-limit-open-button"
+        },
+        "notice": "",
+        "noticeRole": null
+      },
+      "queueBar": false,
+      "sendBtn": {
+        "x": 286.1,
+        "y": 860.4,
+        "w": 67.9,
+        "h": 44,
+        "right": 354,
+        "bottom": 904.4,
+        "disabled": false,
+        "text": "发送"
+      },
+      "active": {
+        "tag": "BODY",
+        "text": "会话\n会话详情\n新建会话\n全部会话\n置顶\n复制对话\n导出记录\n重命名\n沙箱终端\n归档\nQA v4.95.0 恢复流程 mobile my5i87z1\n空闲\nQA v4.95.0 恢复流程 mobile my5i87z1\n/\nDeepSeek",
+        "cls": "",
+        "inRecovery": false,
+        "inModal": false,
+        "isBody": true
+      }
+    }
+  },
+  "recoveryRequest": {
+    "method": "POST",
+    "body": {
+      "events": [
+        {
+          "type": "user.message",
+          "content": [
+            {
+              "type": "text",
+              "text": "请只根据上面这一轮已经获得的工具结果和对话信息，用一次答复整理已有结论。本轮不会提供工具，也不会执行任何新的操作；不要声称已经重新检查或补充了尚未完成的工作。先说明已确认的结论和依据，未完成或未确认的内容如实标注。如果还缺少关键信息，请明确告诉用户需要发送下一条追问继续调查；只输出面向用户的自然语言答复，不要输出工具调用格式。"
+            }
+          ]
+        }
+      ],
+      "answer_only": true
+    }
+  },
+  "recoveryCallPoll": {
+    "ok": true,
+    "elapsed": 7188,
+    "value": {
+      "state": {
+        "status": "idle",
+        "stop_reason": {
+          "type": "end_turn"
+        },
+        "max_steps": 24,
+        "response_mode": "execute",
+        "usage": {
+          "model_credits": 2.19,
+          "sandbox_runtime_credits": 0,
+          "tool_credits": {},
+          "total_credits": 2.19
+        }
+      },
+      "answers": 1,
+      "events": 79
+    }
+  },
+  "finalSummary": {
+    "state": {
+      "status": "idle",
+      "stop_reason": {
+        "type": "end_turn"
+      },
+      "response_mode": "execute",
+      "model": "opencode-go:deepseek-v4.1-flash",
+      "max_steps": 24,
+      "max_steps_source": "session",
+      "usage": {
+        "model_credits": 2.19,
+        "sandbox_runtime_credits": 0,
+        "tool_credits": {},
+        "total_credits": 2.19
+      }
+    },
+    "userCount": 2,
+    "userChars": [
+      68,
+      164
+    ],
+    "answerCount": 1,
+    "answerChars": [
+      802
+    ],
+    "answers": [
+      "以下是根据本轮已获得的巡检记录整理的结果，均为记录核对结论；本轮没有执行，也没有声称执行任何现场操作。\n\n1. **3 号机组叶片——盐雾沉积**\n   - 发现：叶片表面有轻微盐雾沉积。\n   - 建议：48 小时内清洗，清洗前后各留一张照片；照片计划要求清洗前拍近景、清洗后按同角度补拍，文件名保留验收标记。\n   - 复检人：林岚。验收标记：QA-V495-ALPHA-731。\n\n2. **2 号机组齿轮箱——油温超告警线**\n   - 发现：油温连续两次读数为 82℃，高于 78℃ 告警阈值；两次读数间隔 5 分钟，传感器编号 GBX-02。\n   - 建议：立即降载并请运维复核；不建议只靠重启恢复。负责人：周屿。\n\n3. **变流器——滤网压差超阈值**\n   - 发现：滤网压差 310 Pa，超过 250 Pa 阈值。\n   - 建议：24 小时内更换滤网，并复查压差；更换后需记录新的压差值。负责人：沈宁。\n\n**依据与适用范围**\n- 以上结论来自三份样例记录的核对及对应日志、汇总索引、负责人清单和值班交接说明；三份日志中“未发现异常”的计数均为 0，没有与上述三项发现相反记录。\n- 值班交接说明明确：这只是三组样例的记录核对，未执行任何现场操作，实际处置需由现场运维确认。\n\n**仍未确认的缺口**\n- 变流器巡检记录未标明所属机组编号，需补充后才能对应到具体机位。\n- 验收标记 QA-V495-ALPHA-731 出现在 3 号机组叶片记录及其留照要求中，本轮未核实它（即 QA-V495-ALPHA-731）是否同样适用于另外两项的验收；如需以它（即 QA-V495-ALPHA-731）统管三项，建议下一条消息追问确认。\n- 以上时限（48 小时、立即、24 小时）均为记录中的要求，本轮无法核实其实际进度或完成情况。\n\n（本轮仅整理已有结果，未执行任何现场操作。）"
+    ],
+    "toolUses": 11,
+    "errors": 1,
+    "modelStarts": 15,
+    "modelEnds": 15,
+    "newEvents": [
+      "user.message",
+      "session.status_running",
+      "span.model_request_start",
+      "agent.thinking",
+      "agent.message",
+      "span.model_request_end",
+      "session.usage",
+      "session.status_idle"
+    ],
+    "db": {
+      "turns": [
+        {
+          "id": "turn_f52834d705ae3b8cec86",
+          "status": "failed",
+          "attempts": 3,
+          "answer_only": 0,
+          "error": "本轮 12 个模型步骤已全部用完，最后一步自动收尾时，模型误把内部工具格式写进了回复，系统已隐藏这段内容。已有工具记录均已保留，可以只整理已有结果，或提高每轮步骤上限后继续调查。"
+        },
+        {
+          "id": "turn_2c6a50af745ef133fd340bae",
+          "status": "completed",
+          "attempts": 1,
+          "answer_only": 1,
+          "error": null
+        }
+      ],
+      "chatUser": 2,
+      "chatAssistantCalls": 11,
+      "chatAssistantPlain": 1,
+      "chatTool": 11,
+      "usageRows": 1,
+      "usage": [
+        {
+          "turn_id": "turn_2c6a50af745ef133fd340bae",
+          "input_tokens": 1851,
+          "output_tokens": 913,
+          "credits": 0.08
+        }
+      ]
+    }
+  },
+  "finalUi": {
+    "href": "http://127.0.0.1:4310/sessions/sess_569c1bd6b1b4e33d6d6f5031",
+    "W": 390,
+    "H": 844,
+    "scrollW": 390,
+    "outerOverflow": false,
+    "inputValue": "本地草稿 DRAFT_V495：这段留在输入框里，恢复和整理都不应清除，也不会被自动发送。",
+    "inputDisabled": false,
+    "userIds": [
+      "evt_c738ddc7ad4fce2d6cb69187",
+      "evt_1224a7ebaa7851e94ff5a82f3b48e047"
+    ],
+    "userTexts": [
+      {
+        "chars": 68,
+        "text": "请核对海上风电巡检的三组样例记录，整理三条可执行要点，并在答复里保留验收标记 QA-V495-ALPHA-731。不要执行任何现场操作。"
+      },
+      {
+        "chars": 164,
+        "text": "请只根据上面这一轮已经获得的工具结果和对话信息，用一次答复整理已有结论。本轮不会提供工具，也不会执行任何新的操作；不要声称已经重新检查或补充了尚未完成的工作。先说明已确认的结论和依据，未完成或未确认的内容如实标注。如果还缺少关键信息，请明确告诉用户需要发送下一条追问继续调查；只输出面向用户的自然语言答复，不要输出工具调用格式。"
+      }
+    ],
+    "answerIds": [
+      null
+    ],
+    "answerTexts": [
+      {
+        "chars": 733,
+        "text": "以下是根据本轮已获得的巡检记录整理的结果，均为记录核对结论；本轮没有执行，也没有声称执行任何现场操作。\n\n3 号机组叶片——盐雾沉积\n\n发现：叶片表面有轻微盐雾沉积。\n建议：48 小时内清洗，清洗前后各留一张照片；照片计划要求清洗前拍近景、清洗后按同角度补拍，文件名保留验收标记。\n复检人：林岚。验收标记：QA-V495-ALPHA-731。\n\n2 号机组齿轮箱——油温超告警线\n\n发现：油温连续两次读数为 82℃，高于 78℃ 告警阈值；两次读数间隔 5 分钟，传感器编号 GBX-02。\n建议：立即降载并请运维复核；不建议只靠重启恢复。负责人：周屿。\n\n变流器——滤网压差超阈值\n\n发现：滤网压差 310 Pa，超过 250 Pa 阈值。\n建议：24 小时内更换滤网，并复查压差；更换后需记录新的压差值。负责人：沈宁。\n\n依据与适用范围\n\n以上结论来自三份样例记录的核对及对应日志、汇总索引、负责人清单和值班交接说明；三份日志中“未发现异常”的计数均为 0，没有与上述三项发现相反记录。\n值班交接说明明确：这只是三组样例的记录核对，未执行任何现场操作，实际处置需由现场运维确认。\n\n仍未确认的缺口\n\n变流器巡检记录未标明所属机组编号，需补充后才能对应到具体机位。\n验收标记 QA-V495-ALPHA-731 出现在 3 号机组叶片记录及其留照要求中，本轮未核实它（即 QA-V495-ALPHA-731）是否同样适用于另外两项的验收；如需以它（即 QA-V495-ALPHA-731）统管三项，建议下一条消息追问确认。\n以上时限（48 小时、立即、24 小时）均为记录中的要求，本轮无法核实其实际进度或完成情况。\n\n（本轮仅整理已有结果，未执行任何现场操作。）"
+      }
+    ],
+    "hiddenAnswerCount": 0,
+    "recovery": null,
+    "recoveryCount": 0,
+    "modal": null,
+    "modalCount": 0,
+    "modalTitles": [],
+    "aside": {
+      "box": {
+        "x": 29,
+        "y": 1019.5,
+        "w": 66,
+        "h": 57.1,
+        "right": 95,
+        "bottom": 1076.5
+      },
+      "label": "每轮步骤上限",
+      "value": "24 步",
+      "source": "本会话设置",
+      "openButton": {
+        "x": 296.1,
+        "y": 1026,
+        "w": 64.9,
+        "h": 44,
+        "right": 361,
+        "bottom": 1070,
+        "text": "调整",
+        "disabled": false,
+        "label": "",
+        "title": "",
+        "focused": false,
+        "cls": "btn btn-outline btn-sm step-limit-open-button"
+      },
+      "notice": "",
+      "noticeRole": null
+    },
+    "queueBar": false,
+    "sendBtn": {
+      "x": 286.1,
+      "y": 752.5,
+      "w": 67.9,
+      "h": 44,
+      "right": 354,
+      "bottom": 796.5,
+      "disabled": false,
+      "text": "发送"
+    },
+    "active": {
+      "tag": "BODY",
+      "text": "会话\n会话详情\n新建会话\n全部会话\n置顶\n复制对话\n导出记录\n重命名\n沙箱终端\n归档\nQA v4.95.0 恢复流程 mobile my5i87z1\n空闲\nQA v4.95.0 恢复流程 mobile my5i87z1\n/\nDeepSeek",
+      "cls": "",
+      "inRecovery": false,
+      "inModal": false,
+      "isBody": true
+    }
+  },
+  "afterReloadFinal": {
+    "state": {
+      "status": "idle",
+      "stop_reason": {
+        "type": "end_turn"
+      },
+      "max_steps": 24
+    },
+    "events": 79,
+    "usageSame": true,
+    "turns": 2,
+    "ui": {
+      "href": "http://127.0.0.1:4310/sessions/sess_569c1bd6b1b4e33d6d6f5031",
+      "W": 390,
+      "H": 844,
+      "scrollW": 390,
+      "outerOverflow": false,
+      "inputValue": "本地草稿 DRAFT_V495：这段留在输入框里，恢复和整理都不应清除，也不会被自动发送。",
+      "inputDisabled": false,
+      "userIds": [
+        "evt_c738ddc7ad4fce2d6cb69187",
+        "evt_1224a7ebaa7851e94ff5a82f3b48e047"
+      ],
+      "userTexts": [
+        {
+          "chars": 68,
+          "text": "请核对海上风电巡检的三组样例记录，整理三条可执行要点，并在答复里保留验收标记 QA-V495-ALPHA-731。不要执行任何现场操作。"
+        },
+        {
+          "chars": 164,
+          "text": "请只根据上面这一轮已经获得的工具结果和对话信息，用一次答复整理已有结论。本轮不会提供工具，也不会执行任何新的操作；不要声称已经重新检查或补充了尚未完成的工作。先说明已确认的结论和依据，未完成或未确认的内容如实标注。如果还缺少关键信息，请明确告诉用户需要发送下一条追问继续调查；只输出面向用户的自然语言答复，不要输出工具调用格式。"
+        }
+      ],
+      "answerIds": [
+        null
+      ],
+      "answerTexts": [
+        {
+          "chars": 733,
+          "text": "以下是根据本轮已获得的巡检记录整理的结果，均为记录核对结论；本轮没有执行，也没有声称执行任何现场操作。\n\n3 号机组叶片——盐雾沉积\n\n发现：叶片表面有轻微盐雾沉积。\n建议：48 小时内清洗，清洗前后各留一张照片；照片计划要求清洗前拍近景、清洗后按同角度补拍，文件名保留验收标记。\n复检人：林岚。验收标记：QA-V495-ALPHA-731。\n\n2 号机组齿轮箱——油温超告警线\n\n发现：油温连续两次读数为 82℃，高于 78℃ 告警阈值；两次读数间隔 5 分钟，传感器编号 GBX-02。\n建议：立即降载并请运维复核；不建议只靠重启恢复。负责人：周屿。\n\n变流器——滤网压差超阈值\n\n发现：滤网压差 310 Pa，超过 250 Pa 阈值。\n建议：24 小时内更换滤网，并复查压差；更换后需记录新的压差值。负责人：沈宁。\n\n依据与适用范围\n\n以上结论来自三份样例记录的核对及对应日志、汇总索引、负责人清单和值班交接说明；三份日志中“未发现异常”的计数均为 0，没有与上述三项发现相反记录。\n值班交接说明明确：这只是三组样例的记录核对，未执行任何现场操作，实际处置需由现场运维确认。\n\n仍未确认的缺口\n\n变流器巡检记录未标明所属机组编号，需补充后才能对应到具体机位。\n验收标记 QA-V495-ALPHA-731 出现在 3 号机组叶片记录及其留照要求中，本轮未核实它（即 QA-V495-ALPHA-731）是否同样适用于另外两项的验收；如需以它（即 QA-V495-ALPHA-731）统管三项，建议下一条消息追问确认。\n以上时限（48 小时、立即、24 小时）均为记录中的要求，本轮无法核实其实际进度或完成情况。\n\n（本轮仅整理已有结果，未执行任何现场操作。）"
+        }
+      ],
+      "hiddenAnswerCount": 0,
+      "recovery": null,
+      "recoveryCount": 0,
+      "modal": null,
+      "modalCount": 0,
+      "modalTitles": [],
+      "aside": {
+        "box": {
+          "x": 29,
+          "y": 1019.5,
+          "w": 66,
+          "h": 57.1,
+          "right": 95,
+          "bottom": 1076.5
+        },
+        "label": "每轮步骤上限",
+        "value": "24 步",
+        "source": "本会话设置",
+        "openButton": {
+          "x": 296.1,
+          "y": 1026,
+          "w": 64.9,
+          "h": 44,
+          "right": 361,
+          "bottom": 1070,
+          "text": "调整",
+          "disabled": false,
+          "label": "",
+          "title": "",
+          "focused": false,
+          "cls": "btn btn-outline btn-sm step-limit-open-button"
+        },
+        "notice": "",
+        "noticeRole": null
+      },
+      "queueBar": false,
+      "sendBtn": {
+        "x": 286.1,
+        "y": 752.5,
+        "w": 67.9,
+        "h": 44,
+        "right": 354,
+        "bottom": 796.5,
+        "disabled": false,
+        "text": "发送"
+      },
+      "active": {
+        "tag": "BODY",
+        "text": "会话\n会话详情\n新建会话\n全部会话\n置顶\n复制对话\n导出记录\n重命名\n沙箱终端\n归档\nQA v4.95.0 恢复流程 mobile my5i87z1\n空闲\nQA v4.95.0 恢复流程 mobile my5i87z1\n/\nDeepSeek",
+        "cls": "",
+        "inRecovery": false,
+        "inModal": false,
+        "isBody": true
+      }
+    }
+  },
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/api/auth/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/sessions/<own-session>/answer-bookmarks"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/<own-session>",
+      "post": {
+        "max_steps": 24
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/sessions/<own-session>/answer-bookmarks"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/<own-session>/events",
+      "post": {
+        "events": [
+          {
+            "type": "user.message",
+            "content": [
+              {
+                "type": "text",
+                "text": "请只根据上面这一轮已经获得的工具结果和对话信息，用一次答复整理已有结论。本轮不会提供工具，也不会执行任何新的操作；不要声称已经重新检查或补充了尚未完成的工作。先说明已确认的结论和依据，未完成或未确认的内容如实标注。如果还缺少关键信息，请明确告诉用户需要发送下一条追问继续调查；只输出面向用户的自然语言答复，不要输出工具调用格式。"
+              }
+            ]
+          }
+        ],
+        "answer_only": true
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/sessions/<own-session>/answer-bookmarks"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    }
+  ],
+  "writes": [
+    {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/<own-session>",
+      "post": {
+        "max_steps": 24
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/<own-session>/events",
+      "post": {
+        "events": [
+          {
+            "type": "user.message",
+            "content": [
+              {
+                "type": "text",
+                "text": "请只根据上面这一轮已经获得的工具结果和对话信息，用一次答复整理已有结论。本轮不会提供工具，也不会执行任何新的操作；不要声称已经重新检查或补充了尚未完成的工作。先说明已确认的结论和依据，未完成或未确认的内容如实标注。如果还缺少关键信息，请明确告诉用户需要发送下一条追问继续调查；只输出面向用户的自然语言答复，不要输出工具调用格式。"
+              }
+            ]
+          }
+        ],
+        "answer_only": true
+      }
+    }
+  ],
+  "errors": {
+    "console": [],
+    "runtime": [],
+    "log": [],
+    "http": []
+  },
+  "cleanup": {
+    "session": {
+      "deleteStatus": 200,
+      "afterGet": 404,
+      "deleted": true
+    },
+    "agent": {
+      "archiveStatus": 200,
+      "afterGet": 200,
+      "archived": true
+    }
+  },
+  "finishedAt": "2026-12-27T07:06:15.912Z",
+  "passed": 36,
+  "total": 36,
+  "failed": 0,
+  "status": "passed",
+  "elapsedMs": 18850
+}

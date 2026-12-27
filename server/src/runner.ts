@@ -526,7 +526,13 @@ async function runTurn(turn: any): Promise<void> {
       if (outcome.assets_cache_hit !== undefined) console.log('[runtime] session=' + session.id + ' turn=' + turn.id + ' resumed_steps=' + completedSteps + ' assets=' + (outcome.assets_cache_hit ? 'reused' : 'installed') + ' assets_install_ms=' + outcome.assets_install_ms + ' duration_ms=' + outcome.duration_ms + ' stop=' + outcome.stop_reason);
       if (outcome.failure) {
         failure = outcome.failure.message;
-        appendEvent(session.id, 'session.error', { error: { type: outcome.failure.type, message: failure, retry_status: { type: 'exhausted' }, ...(outcome.failure.status ? { upstream_status_code: String(outcome.failure.status) } : {}) } }, { turnId: turn.id });
+        appendEvent(session.id, 'session.error', { error: {
+          type: outcome.failure.type, message: failure, retry_status: { type: 'exhausted' },
+          ...(typeof outcome.failure.stage === 'string' ? { stage: outcome.failure.stage } : {}),
+          ...(Number.isInteger(outcome.failure.max_steps) ? { max_steps: outcome.failure.max_steps } : {}),
+          ...(Number.isInteger(outcome.failure.attempts) ? { attempts: outcome.failure.attempts } : {}),
+          ...(outcome.failure.status ? { upstream_status_code: String(outcome.failure.status) } : {}),
+        } }, { turnId: turn.id });
       } else if (outcome.warning) {
         appendEvent(session.id, 'session.error', { error: { type: 'sandbox_sync_warning', message: outcome.warning } }, { turnId: turn.id });
       }

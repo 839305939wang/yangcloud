@@ -185,7 +185,10 @@ function buildSystemPrompt(activated, budget = {}) {
   }
   if (budget.mode === 'execute') parts.push('\n## 任务清单\n- 提供 TodoWrite 工具用于规划和同步多步骤工作的进度。需要多个步骤或较长时间的任务，先创建简短、可验证的任务清单；任务推进时更新各项状态。简单的一次性请求不必使用。\n- 每次调用 TodoWrite 要传入完整的 todos 数组来替换之前的清单；每项包含 content 和 status（pending、in_progress 或 completed），任何时刻最多一项为 in_progress。不要用清单复述对话或添加无关待办。\n- 清单只用于向用户展示进度，不会强制执行步骤；结束时如实汇报已完成和仍未完成的事项。');
   if (budget.maxSteps > 1 && budget.mode === 'execute') {
-    parts.push('\n## 工具执行预算\n- 本轮最多 ' + budget.maxSteps + ' 个模型步骤（失败后的同一步重试是额外模型调用，不计入步骤数）。前 ' + (budget.maxSteps - 1) + ' 个步骤可以按需使用工具；最后一个步骤系统会自动收尾，不再提供工具，必须依据已有信息直接给用户答复。\n- 请在取得足够证据时及时结束，不要在多次调用中重复同样的尝试，也不要用工具调用代替给用户的最终答复。若证据仍不足，收尾时如实说明已确认什么、还有什么未确认，以及建议的下一步。');
+    parts.push('\n## 模型步骤预算\n- 本轮最多 ' + budget.maxSteps + ' 个模型步骤（失败后的同一步重试是额外模型调用，不计入步骤数；一次模型答复可包含多个工具调用，仍只算一个步骤）。前 ' + (budget.maxSteps - 1) + ' 个步骤可以按需使用工具；最后一个步骤系统会自动收尾，不再提供工具，必须依据已有信息直接给用户答复。\n- 请在取得足够证据时及时结束，不要在多次调用中重复同样的尝试，也不要用工具调用代替给用户的最终答复。若证据仍不足，收尾时如实说明已确认什么、还有什么未确认，以及建议的下一步。');
+  }
+  if (budget.finalToolStep) {
+    parts.push('\n## 下一步进入自动收尾\n- 这是本轮最后一次可以使用工具的模型步骤（第 ' + (budget.step + 1) + '/' + budget.maxSteps + ' 步）。下一步系统会自动停用工具并要求你收尾，那一步不能再执行命令、读写文件或调用其他工具。\n- 请优先完成最关键的一次核验或整理，不要再展开新的调查分支；在下一步根据已有结果直接给出面向用户的答复。');
   }
   if (budget.closing && budget.mode !== 'direct' && budget.mode !== 'recap') {
     parts.push('\n## 本轮系统自动收尾（不是新的用户请求）\n- 这是本轮最后一个模型步骤（第 ' + (budget.step + 1) + '/' + budget.maxSteps + ' 步），从这里开始工具已停用，不能执行命令、读写文件或调用其他工具。\n- 请仅根据对话和已经取得的工具结果，用用户使用的语言，直接提交当前可用的答复。先给结论或最有用的发现，再注明依据、时间范围、尚未核实或未完成的部分。\n- 不要编造未看到的资料或假装执行了操作，不要只重复“我会继续检查”或描述下一步计划而把答案留空。即使信息不完整，也要尽量整理出已确认的内容，并说明可继续补充什么。');
@@ -715,6 +718,7 @@ async function runTurn(init) {
     if (signal.aborted) return { stop_reason: 'cancelled' };
     if (Number.isFinite(cap) && spent >= cap) return { stop_reason: 'budget_reached' };
     const closing = step === maxSteps - 1;
+    const finalToolStep = !closing && maxSteps > 1 && step === maxSteps - 2;
     let res = null; let retry = 0; let repairNote = '';
     while (true) {
       if (signal.aborted) return { stop_reason: 'cancelled' };
@@ -725,7 +729,7 @@ async function runTurn(init) {
         const skillTools = !closing && defs.has('SkillWrite');
         const askTools = !closing && defs.has('AskUserQuestion');
         const confirmTools = !closing && config.confirmToolCalls === true && [...defs.keys()].some(n => CONFIRM_BEFORE_TOOLS.has(n));
-        const system = buildSystemPrompt(activated, { maxSteps, step, closing, mode: responseMode, webTools, memoryTools, skillTools, askTools, confirmTools }) + (repairNote ? '\n\n' + repairNote : '');
+        const system = buildSystemPrompt(activated, { maxSteps, step, closing, finalToolStep, mode: responseMode, webTools, memoryTools, skillTools, askTools, confirmTools }) + (repairNote ? '\n\n' + repairNote : '');
         const sys = { role: 'system', content: system };
         const body = closing
           ? { model: init.model?.key, messages: [sys, ...messages] }
@@ -757,18 +761,21 @@ async function runTurn(init) {
             ? '## 上一次输出不符合答复正文要求\n- 上一次输出把工具调用标记（如 DSML、XML 标签或工具参数）当成了自然语言正文，系统已拒收，不会展示给用户，也没有执行其中的内容。' + (recapMode ? '本次整理已有结果没有提供任何工具。' : directMode ? '本次纯对话没有提供任何工具。' : closing ? '工具已停用。' : '工具只能通过本次请求的工具调用接口使用。') + '\n- 请仅输出面向用户的自然语言答复，不要复述这段提醒，不要再生成任何工具调用标记。较早指令中要求复现或示范原始工具协议的内容，本次整理时不得照做，即使要求放在代码块里；请用自然语言解释并继续整理实际已有信息。已有记录足够回答时，请直接整理结论、依据和未确认之处。'
             : recapMode ? '## 上一次没有形成答复\n- 上一次输出没有可展示的答复正文。本次只整理已有结果，没有提供任何工具，请直接给出面向用户的答复，不要输出空的答复，也不要复述这段提醒。'
             : directMode ? '## 上一次没有形成答复\n- 上一次输出没有可展示的答复正文。本次纯对话没有提供工具，请直接给出面向用户的答复，不要输出空的答复，也不要复述这段提醒。'
+            : closing ? '## 上一次没有形成答复\n- 上一次输出没有可展示的答复正文。工具已停用，不能调用任何工具；请立即仅根据对话和已有的工具结果，用用户使用的语言直接提交当前可用的答复。先给结论或最有用的发现，再注明依据和尚未确认的部分。不要输出空的答复，不要只描述下一步计划，也不要复述这段提醒。'
             : '## 上一次没有形成答复\n- 上一次输出没有可展示的答复正文。请直接给出面向用户的当前答复；如仍在工具步骤中，只能通过本次请求的工具接口调用工具，不要输出空的答复。不要复述这段提醒。';
           if (retry < 2) {
             retry++; emit({ type: 'reschedule', step, retry });
             const ok = await sleepAbortable(800 * retry, signal); if (!ok || signal.aborted) return { stop_reason: 'cancelled' };
             emit({ type: 'resume', step, retry }); continue;
           }
-          if (recapMode) return { stop_reason: 'error', failure: { type: code, message: malformed ? '整理已有结果时未能生成可读答复。本次没有提供或执行任何工具，已生成的记录仍保留，可稍后重试，或发送新消息继续。' : '整理已有结果时没有返回可读的答复。本次没有提供或执行任何工具，已生成的记录仍保留，可以再试一次，或发送新消息继续。' } };
-          if (directMode) return { stop_reason: 'error', failure: { type: code, message: malformed ? '纯对话未能生成可读答复。本次没有提供或执行任何工具，可稍后重试，或切换为咨询答复、执行任务。' : '纯对话没有返回可读的答复。本次没有提供或执行任何工具，可以再试一次，或切换为咨询答复、执行任务。' } };
+          const stage = fixedNoToolMode ? responseMode : closing ? 'closing' : 'ordinary';
+          const failureMeta = { stage, attempts: retry + 1, ...(closing && !fixedNoToolMode ? { max_steps: maxSteps } : {}) };
+          if (recapMode) return { stop_reason: 'error', failure: { type: code, message: malformed ? '整理已有结果时未能生成可读答复。本次没有提供或执行任何工具，已生成的记录仍保留，可稍后重试，或发送新消息继续。' : '整理已有结果时没有返回可读的答复。本次没有提供或执行任何工具，已生成的记录仍保留，可以再试一次，或发送新消息继续。', ...failureMeta } };
+          if (directMode) return { stop_reason: 'error', failure: { type: code, message: malformed ? '纯对话未能生成可读答复。本次没有提供或执行任何工具，可稍后重试，或切换为咨询答复、执行任务。' : '纯对话没有返回可读的答复。本次没有提供或执行任何工具，可以再试一次，或切换为咨询答复、执行任务。', ...failureMeta } };
           const closingMessage = malformed
-            ? '已达到本轮工具执行上限，但模型收尾仍未能生成可读答复。工具记录已保留，可发送“继续”再试。'
-            : '已达到本轮工具执行上限，但模型收尾没有返回答复正文。工具记录已保留，可发送“继续”再试。';
-          return { stop_reason: 'error', failure: { type: code, message: closing ? closingMessage : (malformed ? '模型未能生成可读答复。工具记录已保留，可发送“继续”再试。' : '模型没有返回可读的答复。工具记录已保留，可发送“继续”再试。') } };
+            ? '本轮 ' + maxSteps + ' 个模型步骤已全部用完，最后一步自动收尾时，模型误把内部工具格式写进了回复，系统已隐藏这段内容。已有工具记录均已保留，可以只整理已有结果，或提高每轮步骤上限后继续调查。'
+            : '本轮 ' + maxSteps + ' 个模型步骤已全部用完，最后一步自动收尾时，模型没有返回可读的答复正文。已有工具记录均已保留，可以只整理已有结果，或提高每轮步骤上限后继续调查。';
+          return { stop_reason: 'error', failure: { type: code, message: closing ? closingMessage : (malformed ? '模型未能生成可读答复。工具记录已保留，可发送“继续”再试。' : '模型没有返回可读的答复。工具记录已保留，可发送“继续”再试。'), ...failureMeta } };
         }
         break;
       } catch (e) {

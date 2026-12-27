@@ -6,7 +6,7 @@ import net from 'node:net';
 import { DatabaseSync } from 'node:sqlite';
 import { MAX_SESSION_STEPS, normalizeSessionMaxSteps, serverDefaultMaxSteps, sessionMaxSteps, sessionMaxStepsSource } from '../server/src/session-step-limit.ts';
 import { issueModelCapability, modelGatewayStatus, revokeModelCapability, startModelGateway, stopModelGateway } from '../server/src/model-gateway.ts';
-import { parseStepLimitInput } from '../web/src/features/session/stepLimitModel.ts';
+import { answerRecoveryStepAdvice, parseStepLimitInput, recommendedStepLimit } from '../web/src/features/session/stepLimitModel.ts';
 
 // v4.82 per-session logical step allowance: pure contract, isolated HTTP/SQLite, and capability ceiling.
 // No provider calls, Docker turns or production data are used by these checks.
@@ -58,6 +58,15 @@ async function main(): Promise<void> {
     eq(sessionMaxStepsSource({ max_steps: 24 }), 'session', 'override source'); eq(sessionMaxStepsSource({ max_steps: null }), 'server', 'default source');
     for (const raw of ['24', ' 3 ', '064']) { const p = parseStepLimitInput(raw); expect(p.ok, 'client accepts ' + JSON.stringify(raw)); if (p.ok) eq(p.value, Number(raw.trim()), 'client parsed value'); }
     for (const raw of ['', '0', '65', '1.5', '1e2', '-1', 'abc']) { const p = parseStepLimitInput(raw); expect(!p.ok, 'client rejects ' + JSON.stringify(raw)); if (!p.ok) expect(p.error.includes('1–64'), 'client error names valid range'); }
+    eq(recommendedStepLimit(12), 24, 'default 12 suggests 24'); eq(recommendedStepLimit(24), 48, '24 suggests 48'); eq(recommendedStepLimit(1), 9, 'small allowance gets at least eight more steps'); eq(recommendedStepLimit(60), 64, 'near-limit suggestion clamps to 64'); eq(recommendedStepLimit(63), 64, 'one below max clamps to 64');
+    for (const bad of [64, 65, 0, -1, 1.5, NaN, Infinity]) eq(recommendedStepLimit(bad), null, 'no suggestion for ' + String(bad));
+    const fresh = answerRecoveryStepAdvice({ stage: 'closing', responseMode: 'execute', failedMaxSteps: 12, currentMaxSteps: 12 }); eq(fresh.suggestion, 24, 'closing failure offers a concrete raised allowance'); expect(fresh.note.includes('建议的 24 步') && fresh.note.includes('不会自动发起调用') && fresh.note.includes('发送“继续”'), 'advice explains manual next-turn effect');
+    const raised = answerRecoveryStepAdvice({ stage: 'closing', responseMode: 'execute', failedMaxSteps: 12, currentMaxSteps: 24 }); eq(raised.suggestion, null, 'already raised allowance does not nag again'); expect(raised.note.includes('失败时的步骤上限是 12 步') && raised.note.includes('当前每轮上限已是 24 步') && raised.note.includes('发送“继续”'), 'raised allowance moves advice to continuing');
+    eq(answerRecoveryStepAdvice({ stage: 'closing', responseMode: 'execute', failedMaxSteps: 64, currentMaxSteps: 64 }).suggestion, null, 'max allowance has no suggestion');
+    expect(answerRecoveryStepAdvice({ stage: 'closing', responseMode: 'execute', failedMaxSteps: 64, currentMaxSteps: 64 }).note.includes('已是 64 步'), 'max allowance explains the ceiling');
+    expect(answerRecoveryStepAdvice({ stage: 'closing', responseMode: 'consult', failedMaxSteps: 5, currentMaxSteps: 5 }).note.includes('咨询答复每轮最多 5 个模型步骤'), 'consult explains its fixed ceiling');
+    eq(answerRecoveryStepAdvice({ stage: 'ordinary', responseMode: 'execute', failedMaxSteps: 12, currentMaxSteps: 12 }).suggestion, null, 'ordinary failure does not offer step changes');
+    eq(answerRecoveryStepAdvice({ stage: 'closing', responseMode: 'direct', failedMaxSteps: 1, currentMaxSteps: 12 }).suggestion, null, 'direct failure does not offer step changes');
   });
 
   await startServer();

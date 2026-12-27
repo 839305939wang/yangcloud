@@ -9,9 +9,16 @@ export function useSessionStepLimit(id: string, session: Session | null, setSess
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [suggestedDraft, setSuggestedDraft] = useState<number | null>(null);
   const workingRef = useRef(false);
 
-  const openDialog = () => { setError(''); setNotice(''); setOpen(true); };
+  // SessionAside passes this directly as an onClick handler, so ignore non-numeric arguments
+  // such as click events and accept a suggestion only from explicit callers.
+  const openDialog = (suggested?: number) => {
+    setError(''); setNotice('');
+    setSuggestedDraft(typeof suggested === 'number' && Number.isFinite(suggested) ? Math.min(64, Math.max(1, Math.round(suggested))) : null);
+    setOpen(true);
+  };
   const closeDialog = () => { if (workingRef.current) return; setError(''); setOpen(false); };
   const clearError = () => { if (!workingRef.current) setError(''); };
 
@@ -30,5 +37,5 @@ export function useSessionStepLimit(id: string, session: Session | null, setSess
     finally { workingRef.current = false; setSaving(false); }
   };
 
-  return { stepLimitDialogOpen: open, stepLimitSaving: saving, stepLimitError: error, stepLimitNotice: notice, openStepLimitDialog: openDialog, closeStepLimitDialog: closeDialog, clearStepLimitError: clearError, saveStepLimit: save };
+  return { stepLimitDialogOpen: open, stepLimitSuggestedDraft: suggestedDraft, stepLimitSaving: saving, stepLimitError: error, stepLimitNotice: notice, openStepLimitDialog: openDialog, closeStepLimitDialog: closeDialog, clearStepLimitError: clearError, saveStepLimit: save };
 }

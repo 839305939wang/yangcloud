@@ -1,6 +1,6 @@
 # 开发时间线与版本演进
 
-> 2026-12-27 · v4.94.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-27 · v4.95.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
@@ -458,7 +458,19 @@
 
 尚未修复的边界不藏在本历史里：列在[路线与边界](./roadmap-and-limits.md)并保持验收“未验证/未做”的描述。本时间线只记录版本事实和关键纠正；细的逐轮长记录在 [v1.0 开发日志](../archive/v1.0/06-DEVELOPMENT-LOG.md)、[v2.1 生产记录](../archive/v2.1-production.md) 与各 ADR。
 
-## v4.94.0 排队消息原地编辑与相邻重排：发送前改得准，顺序排得清（当前）
+## v4.95.0 模型步骤预算、收尾可靠性与恢复建议：让智能体在有限步骤里说明白（当前）
+
+- 真实问题与范围：真实会话 `sess_961a8c3631c2ae49cb84a16f` 的模型用 11 个模型步骤反复通过 Bash 抓取和解析网页，工具全部成功却没有形成面向用户的答复；第 12 个模型步骤自动收尾停用工具后，3 次尝试均不可读（最终 `malformed_final_answer`），旧文案把失败误称为“达到工具执行上限”，恢复卡也只提供同一种说明和动作。本轮聚焦步骤预算语义、提前收尾提醒、结构化失败元数据、分场景恢复卡与建议步骤上限；不改变重试次数、预算软上限、排队编辑、单机边界，也不自动换模型或自动继续调用。
+
+- 运行时：`sandbox/runtime/agent-runtime.mjs` 的预算段改为 `## 模型步骤预算`，说明一次模型答复即使包含多个工具调用也只算一个模型步骤；执行任务在 `maxSteps > 1` 且 `step === maxSteps - 2` 的最后可用工具步注入 `## 下一步进入自动收尾`，提示下一步不能再执行工具、应停止新调查分支并直接给出答复；自动收尾空答复的修复提示明确“工具已停用，不能调用任何工具”。校验最终失败时 `failure` 带 `stage`（`closing`／`ordinary`／`recap`／`direct`）、`attempts`，收尾执行任务再带 `max_steps`；closing 文案改为“本轮 N 个模型步骤已全部用完，最后一步自动收尾时……”，并指向只整理已有结果或提高上限后继续。仍最多 3 次尝试（首次 + 2 次重试，额外调用计费），不持久化被拒收正文。
+
+- 服务端与前端：`server/src/runner.ts` 把 `stage`、`max_steps`、`attempts` 与既有 `upstream_status_code` 条件透传到既有 `session.error`，`server/src/runtime-supervisor.ts` 同步类型；无新路由、事件名或 schema。`finalAnswer.ts` 解析结构化字段并对旧失败事件按文案回退，`stepLimitModel.ts` 新增 `recommendedStepLimit`（1–63→`min(64, max(current+8, current*2))`，12→24）与 `answerRecoveryStepAdvice`（仅在收尾失败、执行任务时建议；当前上限已高于失败上限后不再催升，64 为最大值，consult 固定 5 步不提供调高）。`AnswerRecovery.tsx` 按场景切换标题、说明、主按钮与费用提示，收尾卡显示失败时上限与尝试次数，提供“调整步骤上限”次要按钮并在既有对话框中预填建议值；预填取消不弹未保存确认，保存后不自动调用，焦点回主按钮，本地草稿保留。
+
+- 真实缺陷与修复：390×844 手机真实 QA 发现恢复卡出现后固定高度 `.session-main` 把对话压到 24px 并裁掉 Composer，点击输入框落到背后 `.credit-hero`；按恢复卡可见条件给主卡加 `has-answer-recovery`，让主卡高度自适应并保留 `clamp(180px, 32dvh, 320px)` 聊天区，按钮区在窄屏占满第二列且触控高度 44px，并补自动布局断言。修复后重跑双视口。
+
+- 验证：`pnpm verify` 与 `pnpm docs:check` 的最终数字见[验收报告](../verification/acceptance-report.md)。真实 Chrome159 两视口各 **36/36**（共 72/72）：失败历史为事务直写合成的 70 个事件、11 个成功 Bash 工具步、3 次失败收尾与 12 步上限；只有最后点击「整理已有结果」产生的 `answer_only:true` 回合是现场模型输出（桌面 682 字符／手机 802 字符，带验收标记与三条要点），新回合 `end_turn`、零工具、零错误，恢复卡消失；保存 24 步只写 1 条 `session.updated`，每视口仅 2 个写请求。四态 axe 均 `violations=[]`、`violationNodes=0`，但 color-contrast incomplete 仍在（桌面 [23,4,23,35]、手机 [20,5,20,34]），绝不当通过或 WCAG。归档 14 张 PNG＋2 份脱敏 JSON。见 [ADR-0119](../decisions/0119-agent-step-budget-recovery.md)、[运行时流程](../architecture/runtime-flows.md)、[事件参考](../reference/api-events-and-streaming.md)与[证据图库](../verification/evidence-gallery.md)。
+
+## v4.94.0 排队消息原地编辑与相邻重排：发送前改得准，顺序排得清（历史）
 
 - 真实使用与范围：v4.93 已能留下十条 FIFO 待发，但写错只能撤回重排、想调整先后只能删掉再入队。本轮在既有待发元数据上增加原地编辑与相邻上移／下移：编辑只改正文，保留 id／创建时间／位置；重排只在事务里交换相邻项位置，边界 `moved:false`；`move` 是步进命令而非幂等。仍最多十条纯文字，不支持拖拽、图片排队、多活跃回合、中途注入或定时发送。
 

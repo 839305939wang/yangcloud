@@ -1,6 +1,6 @@
 # 开发时间线与版本演进
 
-> 2026-12-26 · v4.90.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-27 · v4.91.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
@@ -458,7 +458,14 @@
 
 尚未修复的边界不藏在本历史里：列在[路线与边界](./roadmap-and-limits.md)并保持验收“未验证/未做”的描述。本时间线只记录版本事实和关键纠正；细的逐轮长记录在 [v1.0 开发日志](../archive/v1.0/06-DEVELOPMENT-LOG.md)、[v2.1 生产记录](../archive/v2.1-production.md) 与各 ADR。
 
-## v4.90.0 结构化澄清：缺少关键信息时停下，选择填草稿但由用户发送（当前）
+## v4.91.0 执行前确认：批准前先看完整工具调用（当前）
+- 长时间运行的 Agent 可能在一条 Bash 命令里改写文件，旧会话只有“停止”而不能在具体调用前排看完整输入。新增按会话可选执行前确认：confirm_tool_calls 默认关，经既有 POST /api/v1/cloud/sessions/:id 严格布尔更新，仅空闲可改，同值幂等，真实变化写 session.updated；属于当前工作区的共享设置，不修改冻结 Agent、历史或旧会话。
+- 开启后仅 execute／consult 普通工具步的 Bash、Write、Edit 在执行前暂停。Runtime 经短期 turn capability 的 /v1/approval 请求决定；宿主在内存中等待并用规范 agent.tool_approval_requested 记录完整模型输入，只有 approved 才追加 agent.tool_use 并调用工具；denied／cancelled／unavailable 返回错误工具结果且绝不执行。混合工具或其它工具不被此开关拦截，direct／recap／无工具收尾不可触发，不是通用权限边界。
+- 待确认卡完整显示命令／路径／待写内容／替换原文、风险与允许本次执行／不允许继续对话两个原生动作；提交锁定、错误和成功状态可读；等待期间普通输入区换成等待条与停止，但本地草稿和待发内容保留，决定后恢复输入框和已输入文字。等待仅保存在宿主内存，取消、替换或重启使未决项失效并按失败关闭，不持久化、不提醒、无多批准人。
+- 真实 Chrome159 验收发现手机390×844上待确认卡被祖先 overflow 隐式滚动裁出视口且普通输入区挤压卡片：将 session-main 改 overflow:clip，待确认时把卡片与顶栏对齐，隐藏普通 composer 换成紧凑等待条并保留草稿。重跑桌面与手机均完整可见。新增 console 的 POST /api/console/sessions/:id/tool-approvals/:approvalId/decision，未知或错误归属404；依赖与ENV不变。
+- 全量 pnpm verify 退出0：tests/tool-approval 新增7项通过、真实 Docker runtime 35项通过、274 TS/TSX模块/274节点/0循环/0层违规/Vite2017；加固生产真实 Chrome159 两视口各46/46（共92/92），每端三次真实 Flash 回合与7次模型调用，桌面.30／手机.28 credits，清理隔离夹具；Axe七态violations=[]但color-contrast incomplete仍未判，不当通过或WCAG。
+
+## v4.90.0 结构化澄清：缺少关键信息时停下，选择填草稿但由用户发送（历史）
 - 以前模型只能用回答末尾的自然语言提问，问题和选项混在长文里。新增模型工具 `AskUserQuestion`：仅 execute／consult 的普通有工具步骤可见，direct／recap 与无工具收尾不可用。每次 1–4 题，每题 2–6 个选项且 label 经 NFKC＋casefold 去重；题面≤500、header≤40、label≤120、description≤500 个 Unicode 码点，规范化去 NUL／trim。提示要求仅缺会改变行动或结论的事实、偏好、互斥取舍时提问。
 - 成功提问必须单独一批调用并追加既有规范 `agent.tool_use`／`agent.tool_result`，ack 明说用户尚未回答；Runtime 立即返回 `requires_action`，宿主进入 idle、不再多请求模型。混批／无效输入只返回 `is_error`，模型可修正后继续；取消到达时转为 cancelled；恢复已成功提问不再次调用模型。`dispatchQueuedFollowup` 在该状态拒绝自动提升下一轮排队消息。无新表／列、公开 REST 路由、事件类型或 ENV。
 - 前端只在 idle＋requires_action＋规范成功 Ask 结果匹配时显示 `PendingClarificationCard`：h2 标题、每道题原生 radio／checkbox、可选补充 textarea 和至少 48px 的选项目标；模型文字只按 React 文本渲染。`clarificationModel.ts` 防御校验，活动分组隐藏当前待答的普通工具行但保留规范证据。点「把回答填入输入框」只把带题面的普通文本追加到现有草稿（保留旧文字和图片、限制长度、聚焦输入框、不发送、无 API）；用户明确发送才起普通 `user.message` 下一轮。刷新会从规范事件恢复卡片但选择不跨刷新持久。

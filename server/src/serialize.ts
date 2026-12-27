@@ -80,6 +80,8 @@ export function sessionPublic(s: any): any {
     stats: { active_seconds: Math.round(s.active_seconds || 0), duration_seconds: duration },
     environment_variables: J(s.environment_variables, {}), archived_at: s.archived_at || null, pinned_at: s.pinned_at || null,
     web_tools_enabled: !!s.web_tools_enabled,
+    // v4.91: Bash/Write/Edit pause for an explicit console decision in future ordinary turns.
+    confirm_tool_calls: !!s.confirm_tool_calls,
     // v4.83: core tools omitted only for this session; [] means follow the frozen Agent tool list.
     disabled_tools: sessionDisabledTools(s),
     // v4.84: prompt-level guidance saved for this session's future turns; never a permission.

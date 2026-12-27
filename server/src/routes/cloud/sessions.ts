@@ -175,6 +175,7 @@ router.post('/sessions/:id', (req, res) => {
   const stepOnly = Object.keys(b).length > 0 && Object.keys(b).every(k => k === 'max_steps');
   const toolsOnly = Object.keys(b).length > 0 && Object.keys(b).every(k => k === 'disabled_tools');
   const instructionsOnly = Object.keys(b).length > 0 && Object.keys(b).every(k => k === 'user_instructions');
+  const confirmOnly = Object.keys(b).length > 0 && Object.keys(b).every(k => k === 'confirm_tool_calls');
   const effortOnly = Object.keys(b).length > 0 && Object.keys(b).every(k => k === 'reasoning_effort');
   const memoryOnly = Object.keys(b).length > 0 && Object.keys(b).every(k => k === 'memory_store_id');
   // Pinning is conversation metadata: archived, busy and terminal-open sessions may be organized without resuming them.
@@ -258,6 +259,12 @@ router.post('/sessions/:id', (req, res) => {
     // Only the next model prompts change. The frozen Agent, history and other sessions are untouched.
     if (instructions.value !== String(s.user_instructions || '')) patch.user_instructions = instructions.value;
   }
+  if (b.confirm_tool_calls !== undefined) {
+    if (typeof b.confirm_tool_calls !== 'boolean') throw err(400, 'confirm_tool_calls 必须是布尔值。', 'invalid_request_error', 'invalid_confirm_tool_calls');
+    if (s.status !== 'idle' || activeTurn(s.id)) throw err(409, '本轮尚未结束，暂时不能调整本会话的执行前确认。请等待智能体完成后再试。', 'conflict_error', 'session_busy');
+    // Future ordinary turns only; no rewriting of the frozen Agent, earlier tool decisions or running turn.
+    if (b.confirm_tool_calls !== !!s.confirm_tool_calls) patch.confirm_tool_calls = b.confirm_tool_calls ? 1 : 0;
+  }
   if (b.max_steps !== undefined) {
     const limit = normalizeSessionMaxSteps(b.max_steps);
     if (!limit.ok) throw err(400, limit.message, 'invalid_request_error', limit.code);
@@ -272,6 +279,7 @@ router.post('/sessions/:id', (req, res) => {
   if (stepOnly && patch.max_steps === undefined) delete patch.updated_at;
   if (toolsOnly && patch.disabled_tools === undefined) delete patch.updated_at;
   if (instructionsOnly && patch.user_instructions === undefined) delete patch.updated_at;
+  if (confirmOnly && patch.confirm_tool_calls === undefined) delete patch.updated_at;
   if (effortOnly && patch.effort_override === undefined) delete patch.updated_at;
   if (memoryOnly && patch.memory_store_id === undefined) delete patch.updated_at;
   const keys = Object.keys(patch);
@@ -286,6 +294,7 @@ router.post('/sessions/:id', (req, res) => {
   if (b.web_tools_enabled !== undefined) update.web_tools_enabled = pub.web_tools_enabled;
   if (b.disabled_tools !== undefined) update.disabled_tools = pub.disabled_tools;
   if (b.user_instructions !== undefined) update.user_instructions = pub.user_instructions;
+  if (b.confirm_tool_calls !== undefined) update.confirm_tool_calls = pub.confirm_tool_calls;
   if (b.max_steps !== undefined) { update.max_steps = pub.max_steps; update.max_steps_source = pub.max_steps_source; update.default_max_steps = pub.default_max_steps; }
   if (b.memory_store_id !== undefined) update.memory_store_id = pub.memory_store_id;
   if (keys.length) {

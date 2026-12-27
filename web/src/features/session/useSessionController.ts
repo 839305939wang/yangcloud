@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { cloudApi, errorMessage } from '../../api';
+import { cloudApi, consoleApi, errorMessage } from '../../api';
 import { useApp } from '../../store';
 import type { ApiEvent, QueuedFollowup, Session } from '../../types';
 import { EVENT_TYPES, dropTransientStreams, eventsToText, mergeEvents, textOf, type EventsPage, type StreamEntry } from './sessionModel';
@@ -92,6 +92,10 @@ export function useSessionController(id: string, starterPrompt: string) {
   const [webToolsSaving, setWebToolsSaving] = useState(false);
   const [webToolsError, setWebToolsError] = useState('');
   const webToolsSavingRef = useRef(false);
+  const [confirmSaving, setConfirmSaving] = useState(false);
+  const [confirmError, setConfirmError] = useState('');
+  const [confirmNotice, setConfirmNotice] = useState('');
+  const confirmSavingRef = useRef(false);
   const [modelSaving, setModelSaving] = useState(false);
   const modelSavingRef = useRef(false);
   // Presentation state lives with the session's other dialog flags, keeping the page a thin composer.
@@ -171,7 +175,7 @@ export function useSessionController(id: string, starterPrompt: string) {
 
   useEffect(() => {
     let alive = true;
-    setLoading(true); setLoadError(''); setSession(null); setEvents([]); setStreams({}); setActionError(''); setPinError(''); setPinning(false); setStopping(false); setWebToolsError(''); setWebToolsSaving(false); webToolsSavingRef.current = false; queueBusyRef.current = false; setQueueSubmitting(false); setQueueCanceling(false);
+    setLoading(true); setLoadError(''); setSession(null); setEvents([]); setStreams({}); setActionError(''); setPinError(''); setPinning(false); setStopping(false); setWebToolsError(''); setWebToolsSaving(false); webToolsSavingRef.current = false; setConfirmError(''); setConfirmNotice(''); setConfirmSaving(false); confirmSavingRef.current = false; queueBusyRef.current = false; setQueueSubmitting(false); setQueueCanceling(false);
     setReuseConflict(null); setReuseNotice(''); setQuoteTarget(null); quoteSelection.clear();
     setDetached(false); detachedRef.current = false; focusTranscriptRef.current = false; seenBeforeDetachRef.current.clear(); anchoredClarificationRef.current = ''; revealTranscriptRef.current = false;
     (async () => {
@@ -258,6 +262,7 @@ export function useSessionController(id: string, starterPrompt: string) {
         if (typeof data.pinned_at === 'string' || data.pinned_at === null) next.pinned_at = data.pinned_at;
         if (data.response_mode === 'execute' || data.response_mode === 'consult' || data.response_mode === 'direct') next.response_mode = data.response_mode;
         if (typeof data.web_tools_enabled === 'boolean') next.web_tools_enabled = data.web_tools_enabled;
+        if (typeof data.confirm_tool_calls === 'boolean') next.confirm_tool_calls = data.confirm_tool_calls;
         if (typeof data.model === 'string') {
           next.model = data.model; next.model_source = data.model_source === 'session' ? 'session' : 'agent';
           next._ui = { ...next._ui, model_key: data.model, model_name: typeof data.model_name === 'string' ? data.model_name : data.model, provider_name: typeof data.provider_name === 'string' ? data.provider_name : next._ui?.provider_name };
@@ -365,8 +370,12 @@ export function useSessionController(id: string, starterPrompt: string) {
   useLayoutEffect(() => {
     const el = scrollRef.current;
     if (!el || !stickRef.current) return;
-    const pendingCard = el.querySelector<HTMLElement>('.clarification-card[data-clarification-id]');
-    const pendingId = pendingCard?.dataset.clarificationId || '';
+    // scrollIntoView can silently scroll an overflow-hidden layout ancestor, clipping the
+    // transcript and its pending decision card. Do not keep that invisible scroll offset.
+    const frame = el.closest<HTMLElement>('.session-main');
+    if (frame && frame.scrollTop) frame.scrollTop = 0;
+    const pendingCard = el.querySelector<HTMLElement>('.clarification-card[data-clarification-id], .tool-approval-card[data-approval-id]');
+    const pendingId = pendingCard?.dataset.clarificationId || pendingCard?.dataset.approvalId || '';
     if (pendingCard && pendingId && anchoredClarificationRef.current !== pendingId) {
       anchoredClarificationRef.current = pendingId;
       // A structured question can be taller than the transcript viewport. On first appearance,
@@ -378,9 +387,11 @@ export function useSessionController(id: string, starterPrompt: string) {
       // The page itself may have been scrolled while a long draft was edited. Bring the new
       // question below the sticky top bar too; an inner scroll alone could still leave it above the viewport.
       const barBottom = document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0;
-      const visibleTop = Math.max(el.getBoundingClientRect().top, barBottom);
-      const cardTopNow = pendingCard.getBoundingClientRect().top;
-      if (cardTopNow < visibleTop + 12) window.scrollBy({ top: cardTopNow - visibleTop - 12, left: 0, behavior: 'instant' });
+      // Reset frame scroll before measuring: after editing a long draft this transcript may
+      // be below the sticky bar rather than above it. Put its top under the bar either way.
+      const elTop = el.getBoundingClientRect().top;
+      const targetTop = Math.max(0, barBottom) + 12;
+      if (Math.abs(elTop - targetTop) > 1) window.scrollBy({ top: elTop - targetTop, left: 0, behavior: 'instant' });
       // Reading the form is the intended position. Do not float a return button over its questions.
       stickRef.current = false;
       if (!detachedRef.current) {
@@ -758,6 +769,30 @@ export function useSessionController(id: string, starterPrompt: string) {
     finally { webToolsSavingRef.current = false; setWebToolsSaving(false); }
   };
 
+  const toggleConfirmToolCalls = async () => {
+    if (confirmSavingRef.current || !session) return;
+    if (busy || cannotSend || sending) { setConfirmError(busy ? '本轮仍在进行，请等它结束后再调整执行前确认。' : cannotSend ? '当前会话不能调整执行前确认。' : '正在发送消息，请稍候再调整执行前确认。'); return; }
+    const enable = !session.confirm_tool_calls;
+    confirmSavingRef.current = true; setConfirmSaving(true); setConfirmError(''); setConfirmNotice('');
+    try {
+      const updated = await cloudApi<Session>('/sessions/' + id, { method: 'POST', body: { confirm_tool_calls: enable } });
+      setSession(updated);
+      setConfirmNotice(enable ? '已开启本会话的执行前确认。之后 Bash、Write 和 Edit 会在执行前停下来等你决定。' : '已关闭本会话的执行前确认。');
+    } catch (e) { setConfirmError(errorMessage(e)); void refreshQuiet(); }
+    finally { confirmSavingRef.current = false; setConfirmSaving(false); }
+  };
+
+  /** Confirming is free and leaves the canonical approval lifecycle to SSE and the event log. */
+  const decideToolApproval = async (approvalId: string, decision: 'approved' | 'denied'): Promise<string> => {
+    try {
+      // Interactive confirmation is an authenticated operator action (console scope), not a public model call.
+      await consoleApi('/sessions/' + id + '/tool-approvals/' + encodeURIComponent(approvalId) + '/decision', { method: 'POST', body: { decision } });
+      // After an anchored card the transcript was intentionally detached; resume following the continuation.
+      stickRef.current = true;
+      return '';
+    } catch (e) { void refreshQuiet(); return errorMessage(e); }
+  };
+
   const openBudget = () => { setBudgetError(''); setBudgetOpen(true); };
   /** Resolves to a user-facing error, or an empty string after the session has been refreshed. */
   const saveSessionModel = async (model: string | null): Promise<string> => {
@@ -848,6 +883,7 @@ export function useSessionController(id: string, starterPrompt: string) {
     completionReminderEnabled: completionReminder.completionReminderEnabled, completionReminderFinished: completionReminder.completionReminderFinished,
     toggleCompletionReminder: completionReminder.toggleCompletionReminder, dismissCompletionReminder: completionReminder.dismissCompletionReminder, viewCompletionResult,
     webToolsSaving, webToolsError, toggleWebTools,
+    confirmSaving, confirmError, confirmNotice, toggleConfirmToolCalls, decideToolApproval,
     queueSubmitting, queueCanceling, enqueueFollowup, cancelQueuedFollowup,
     budgetOpen, setBudgetOpen, budgetSaving, budgetError, clearBudgetError, openBudget, saveBudget,
     checkpoint: checkpoint.checkpointView, checkpointLoading: checkpoint.checkpointLoading, checkpointError: checkpoint.checkpointError, checkpointNotice: checkpoint.checkpointNotice, checkpointDialogOpen: checkpoint.checkpointDialogOpen, checkpointGenerating: checkpoint.checkpointGenerating, checkpointClearing: checkpoint.checkpointClearing, openCheckpointDialog: checkpoint.openCheckpointDialog, closeCheckpointDialog: checkpoint.closeCheckpointDialog, generateCheckpoint: checkpoint.generateCheckpoint, clearCheckpoint: checkpoint.clearCheckpoint, checkpointResetDialogOpen: checkpoint.checkpointResetDialogOpen, checkpointResetting: checkpoint.checkpointResetting, checkpointRestoring: checkpoint.checkpointRestoring, openCheckpointResetDialog: checkpoint.openCheckpointResetDialog, closeCheckpointResetDialog: checkpoint.closeCheckpointResetDialog, resetContextCheckpoint: checkpoint.resetContextCheckpoint, restoreContextCheckpoint: checkpoint.restoreContextCheckpoint,

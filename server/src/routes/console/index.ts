@@ -16,6 +16,7 @@ import { registerAnswerBookmarkRoutes } from './answer-bookmarks.ts';
 import { registerPromptAssistRoutes } from './prompt-assist.ts';
 import { registerArchitectureRoutes } from './architecture.ts';
 import { registerWorkspaceRoutes } from './workspace.ts';
+import { registerToolApprovalRoutes } from './tool-approvals.ts';
 
 /** Console BFF: aggregates and controls the workspace-facing product surfaces. */
 export function createConsoleRouter(): express.Router {
@@ -28,5 +29,6 @@ export function createConsoleRouter(): express.Router {
   registerPromptAssistRoutes(router);
   registerArchitectureRoutes(router);
   registerWorkspaceRoutes(router);
+  registerToolApprovalRoutes(router);
   return router;
 }

@@ -70,6 +70,8 @@ export type Session = {
   archived_at: string | null; pinned_at?: string | null; created_at: string; updated_at: string; last_message_at?: string | null;
   /** This session adds WebSearch/WebFetch to future turns without editing its frozen Agent tools. */
   web_tools_enabled?: boolean;
+  /** v4.91: pause supported Bash/Write/Edit calls until this session's user decides. */
+  confirm_tool_calls?: boolean;
   /** v4.83: selected Agent-snapshot base tools omitted from this session's future turns. [] follows the snapshot. */
   disabled_tools?: string[];
   /** v4.84: user-authored guidance sent to future model turns; stored server-side for this session. */

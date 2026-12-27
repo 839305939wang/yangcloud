@@ -7,6 +7,7 @@ import { beginArchitectureCall } from './telemetry/architecture.ts';
 import { applyAgentMemoryAction } from './agent-memory.ts';
 import { applyAgentSkillAction } from './agent-skill.ts';
 import { supportedReasoningEfforts } from './reasoning-effort.ts';
+import { requestToolApproval, ToolApprovalInputError } from './tool-approval.ts';
 
 /**
  * Host-only Model Gateway for the sandbox Runtime.
@@ -16,7 +17,7 @@ import { supportedReasoningEfforts } from './reasoning-effort.ts';
  * call-limited, expires, and is revoked when the turn finalizes. Requests arrive as
  * NDJSON from the runtime; provider streaming is re-encoded as NDJSON to the sandbox.
  */
-export type ModelCapability = { token: string; workspaceId: string; sessionId: string; turnId: string; modelKey: string; expiresAt: number; calls: number; maxCalls: number; memoryStoreIds: string[]; memoryWrites: number; maxMemoryWrites: number; boundSkillIds: string[]; skillWrites: number; maxSkillWrites: number; reasoningEffort?: string };
+export type ModelCapability = { token: string; workspaceId: string; sessionId: string; turnId: string; modelKey: string; expiresAt: number; calls: number; maxCalls: number; memoryStoreIds: string[]; memoryWrites: number; maxMemoryWrites: number; boundSkillIds: string[]; skillWrites: number; maxSkillWrites: number; reasoningEffort?: string; confirmToolCalls: boolean; approvalRequests: number; turnSignal?: AbortSignal };
 const capabilities = new Map<string, ModelCapability>();
 let server: http.Server | null = null;
 let boundPort = 0;
@@ -76,7 +77,7 @@ export function modelGatewayStatus(): { running: boolean; host: string; port: nu
   return { running: !!server, host: boundHost, port: boundPort, announce_url: server ? modelGatewayAnnounceUrl() : '' };
 }
 
-export function issueModelCapability(input: { workspaceId: string; sessionId: string; turnId: string; modelKey: string; memoryStoreIds?: string[]; boundSkillIds?: string[]; maxSteps?: number; reasoningEffort?: string }): { token: string; url: string; memoryUrl: string; skillUrl: string } {
+export function issueModelCapability(input: { workspaceId: string; sessionId: string; turnId: string; modelKey: string; memoryStoreIds?: string[]; boundSkillIds?: string[]; maxSteps?: number; reasoningEffort?: string; confirmToolCalls?: boolean; signal?: AbortSignal }): { token: string; url: string; memoryUrl: string; skillUrl: string; approvalUrl: string } {
   if (!server) throw new Error('Model Gateway 尚未启动。');
   // A session may raise/lower its logical-step budget; the transport call ceiling must scale with the SAME value.
   const requestedSteps = Number.isFinite(input.maxSteps) ? Math.floor(Number(input.maxSteps)) : Math.max(1, Number(process.env.YANGCLOUD_MAX_STEPS || 12));
@@ -93,11 +94,12 @@ export function issueModelCapability(input: { workspaceId: string; sessionId: st
   const reasoningEffort = requestedEffort && supportedReasoningEfforts(capInfo).includes(requestedEffort) ? requestedEffort : undefined;
   capabilities.set(token, { token, workspaceId: input.workspaceId, sessionId: input.sessionId, turnId: input.turnId, modelKey: input.modelKey,
     expiresAt: Date.now() + Math.max(60_000, Number(process.env.YANGCLOUD_MODEL_CAPABILITY_TTL_MS || 3600_000)), calls: 0, maxCalls: Math.max(3, maxSteps * 3 + 2),
-    memoryStoreIds, memoryWrites: 0, maxMemoryWrites, boundSkillIds, skillWrites: 0, maxSkillWrites, reasoningEffort });
+    memoryStoreIds, memoryWrites: 0, maxMemoryWrites, boundSkillIds, skillWrites: 0, maxSkillWrites, reasoningEffort,
+    confirmToolCalls: input.confirmToolCalls === true, approvalRequests: 0, turnSignal: input.signal });
   const url = modelGatewayAnnounceUrl();
-  return { token, url, memoryUrl: memoryUrlFor(url), skillUrl: auxiliaryUrlFor(url, 'skill') };
+  return { token, url, memoryUrl: memoryUrlFor(url), skillUrl: auxiliaryUrlFor(url, 'skill'), approvalUrl: auxiliaryUrlFor(url, 'approval') };
 }
-function auxiliaryUrlFor(chatUrl: string, endpoint: 'memory' | 'skill'): string {
+function auxiliaryUrlFor(chatUrl: string, endpoint: 'memory' | 'skill' | 'approval'): string {
   try { const u = new URL(chatUrl); if (u.pathname.endsWith('/chat')) u.pathname = u.pathname.slice(0, -4) + endpoint; return u.toString(); }
   catch { return chatUrl.replace(/\/chat\/?$/, '/' + endpoint); }
 }
@@ -177,7 +179,7 @@ function sanitizeTools(value: any): any[] | undefined {
 }
 
 async function handle(req: http.IncomingMessage, res: http.ServerResponse): Promise<void> {
-  if (req.method !== 'POST' || (req.url !== '/v1/chat' && req.url !== '/v1/memory' && req.url !== '/v1/skill')) return ndjsonError(res, 404, 'not_found', 'Model Gateway endpoint not found.');
+  if (req.method !== 'POST' || (req.url !== '/v1/chat' && req.url !== '/v1/memory' && req.url !== '/v1/skill' && req.url !== '/v1/approval')) return ndjsonError(res, 404, 'not_found', 'Model Gateway endpoint not found.');
   const token = bearer(req); const cap = token ? capabilities.get(token) : undefined;
   if (!cap) return ndjsonError(res, 401, 'invalid_capability', 'Invalid or revoked model capability.');
   if (Date.now() > cap.expiresAt) { capabilities.delete(token); return ndjsonError(res, 401, 'capability_expired', 'Model capability expired.'); }
@@ -195,6 +197,25 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse): Prom
     let input: unknown;
     try { input = await readBody(req); return json(res, 200, await applyAgentSkillAction({ workspaceId: cap.workspaceId, sessionId: cap.sessionId, turnId: cap.turnId, boundSkillIds: cap.boundSkillIds }, input)); }
     catch (e: any) { return ndjsonError(res, Number(e?.status) || 400, e?.code || 'skill_write_failed', String(e?.message || e), false); }
+  }
+  if (req.url === '/v1/approval') {
+    if (!cap.confirmToolCalls) return ndjsonError(res, 403, 'tool_approval_not_enabled', '本会话未开启执行前确认。', false);
+    if (cap.approvalRequests >= Math.max(16, cap.maxCalls)) return ndjsonError(res, 429, 'tool_approval_exhausted', '本轮工具确认请求过多，已拒绝继续请求确认。', false);
+    cap.approvalRequests++;
+    const ac = new AbortController();
+    const onTurnAbort = () => ac.abort();
+    if (cap.turnSignal?.aborted) ac.abort(); else cap.turnSignal?.addEventListener('abort', onTurnAbort, { once: true });
+    res.on('close', () => { if (!res.writableEnded) ac.abort(); });
+    try {
+      const input = await readBody(req);
+      const result = await requestToolApproval(cap, input, ac.signal);
+      cap.turnSignal?.removeEventListener('abort', onTurnAbort);
+      if (ac.signal.aborted || result.decision === 'cancelled') { if (!res.writableEnded) res.end(); return; }
+      return json(res, 200, { ok: true, approval_id: result.approvalId, decision: result.decision });
+    } catch (e: any) {
+      cap.turnSignal?.removeEventListener('abort', onTurnAbort);
+      return ndjsonError(res, e instanceof ToolApprovalInputError ? e.status : Number(e?.status) || 400, e?.code || 'tool_approval_failed', String(e?.message || e), false);
+    }
   }
   if (cap.calls >= cap.maxCalls) return ndjsonError(res, 429, 'capability_exhausted', '本次 turn 的模型调用额度已用尽。', false);
   cap.calls++;

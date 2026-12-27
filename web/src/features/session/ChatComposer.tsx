@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import type { RefObject } from 'react';
-import { AlertCircle, Archive, Check, ImagePlus, ListPlus, RotateCw, Send, Square, X } from 'lucide-react';
+import { AlertCircle, Archive, Check, ImagePlus, ListPlus, RotateCw, Send, ShieldCheck, Square, X } from 'lucide-react';
 import type { Session } from '../../types';
 import { Button, cx } from '../../components';
 import type { PendingImage } from './useSessionController';
@@ -16,10 +16,11 @@ type Props = {
   modeSaving: boolean; modeError: string; onModeChange: (mode: AgentResponseMode) => void;
   webToolsSaving?: boolean; webToolsError?: string; onToggleWebTools?: () => void;
   queueSubmitting?: boolean; queueCanceling?: boolean; onQueue?: () => void; onCancelQueued?: () => void;
+  waitingForApproval?: boolean;
   textareaRef?: RefObject<HTMLTextAreaElement | null>;
 };
 
-export default function ChatComposer({ session, busy, cannotSend, input, setInput, draftStatus, draftRestored, sending, stopping, actionError, reuseNotice, onSend, onStop, pendingImages, uploadingImages, onAddImages, onRemoveImage, onRetryImage, modeSaving, modeError, onModeChange, webToolsSaving = false, webToolsError = '', onToggleWebTools, queueSubmitting = false, queueCanceling = false, onQueue, onCancelQueued, textareaRef }: Props) {
+export default function ChatComposer({ session, busy, cannotSend, input, setInput, draftStatus, draftRestored, sending, stopping, actionError, reuseNotice, onSend, onStop, pendingImages, uploadingImages, onAddImages, onRemoveImage, onRetryImage, modeSaving, modeError, onModeChange, webToolsSaving = false, webToolsError = '', onToggleWebTools, queueSubmitting = false, queueCanceling = false, onQueue, onCancelQueued, waitingForApproval = false, textareaRef }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const archived = !!session.archived_at;
   const terminated = session.status === 'terminated';
@@ -38,6 +39,19 @@ export default function ChatComposer({ session, busy, cannotSend, input, setInpu
     : !input.trim() ? '先写下要在下一轮自动发送的文字；这里只排入文字，不包含图片。'
     : '把输入框里的文字排到当前回合之后；本轮结束后自动发送，不会立即调用模型。';
   const queueDisabled = !onQueue || !busy || cannotSend || queueSubmitting || sending || uploadingImages || !!queued || pendingImages.length > 0 || !input.trim();
+  if (waitingForApproval) return (
+    <div className="composer-area is-awaiting-approval">
+      {actionError ? <div className="composer-error"><AlertCircle size={14} /> {actionError}</div> : null}
+      <div className="composer-approval-wait">
+        <span className="composer-approval-wait-icon" aria-hidden="true"><ShieldCheck size={18} /></span>
+        <div className="composer-approval-wait-copy" role="status" aria-live="polite">
+          <strong>等待你处理上方的工具确认</strong>
+          <span>选择允许或不允许后才会继续本轮；输入草稿和待发内容都会保留。</span>
+        </div>
+        <Button variant="outline" size="sm" onClick={onStop} loading={stopping} disabled={stopping}><Square size={12} /> 停止本轮</Button>
+      </div>
+    </div>
+  );
   return (
           <div className="composer-area">
             <SessionResponseMode value={session.response_mode === 'direct' ? 'direct' : session.response_mode === 'consult' ? 'consult' : 'execute'} saving={modeSaving} error={modeError} disabled={controlsBusy} onChange={onModeChange} hint={busy ? '本轮进行中，结束后可切换答复方式。' : sending ? '正在发送消息，请稍候再切换。' : webToolsSaving ? '正在保存本会话联网设置，请稍候再切换答复方式。' : undefined} webTools={onToggleWebTools ? { session: session, saving: webToolsSaving, error: webToolsError, disabled: controlsBusy, hint: webToolsHint, onToggle: onToggleWebTools } : undefined} />

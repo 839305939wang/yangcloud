@@ -96,7 +96,7 @@ check('only deliberate observed finishes arm the reminder and the controls have 
   assert.ok(detail.includes('completionReminder={c.completionReminderEnabled} onToggleCompletionReminder={c.toggleCompletionReminder}'), 'toolbar must receive the enabled state and toggle handler wired by the controller');
   const noticeAt = detail.indexOf('<CompletionReminderNotice visible={c.completionReminderFinished}');
   const layoutAt = detail.indexOf('<div className="session-layout">');
-  const mainAt = detail.indexOf('<section className="session-main card">');
+  const mainAt = detail.indexOf('<section className={\'session-main card\' +');
   assert.ok(noticeAt > 0 && layoutAt > noticeAt && mainAt > layoutAt, 'completion notice must be outside and before the transcript grid/main so showing it never steals chat height');
   assert.equal(detail.split('<CompletionReminderNotice ').length - 1, 1, 'only one completion notice is rendered');
   const marker = '/* v4.74.0';

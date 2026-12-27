@@ -25,6 +25,7 @@ import { applySessionDisabledTools } from './session-tool-controls.ts';
 import { MEMORY_WRITE_TOOL_DEFINITION } from './agent-memory.ts';
 import { SKILL_WRITE_TOOL_DEFINITION } from './agent-skill.ts';
 import { ASK_USER_QUESTION_TOOL_DEFINITION } from './agent-question.ts';
+import { cancelSessionToolApprovals } from './tool-approval.ts';
 import { queuedFollowupRow, queuedFollowupSessionIds, normalizeFollowupText } from './session-followups.ts';
 import { latestContextCheckpoint, latestContextReset, isContextCheckpointRunning } from './context-checkpoint.ts';
 import { beginArchitectureCall, cancelArchitectureTurn, type ArchitectureHandle } from './telemetry/architecture.ts';
@@ -395,7 +396,8 @@ async function runTurn(turn: any): Promise<void> {
       // The host issues only a turn-scoped, model-bound capability. The Runtime and all tools never see provider keys.
       // v4.82: effective per-turn step allowance = this session's override or the server default.
       const maxSteps = sessionMaxSteps(session);
-      const gateway = issueModelCapability({ workspaceId: session.workspace_id, sessionId: session.id, turnId: turn.id, modelKey: info.model_key, memoryStoreIds: memoryTools ? memory.storeIds : [], boundSkillIds: noTools ? [] : boundSkills.map(s => s.skill_id), maxSteps, reasoningEffort: reasoningEffort.value || undefined });
+      const confirmToolCalls = !noTools && !!session.confirm_tool_calls;
+      const gateway = issueModelCapability({ workspaceId: session.workspace_id, sessionId: session.id, turnId: turn.id, modelKey: info.model_key, memoryStoreIds: memoryTools ? memory.storeIds : [], boundSkillIds: noTools ? [] : boundSkills.map(s => s.skill_id), maxSteps, reasoningEffort: reasoningEffort.value || undefined, confirmToolCalls, signal: ac.signal });
       capabilityToken = gateway.token;
       let msgId = ''; let thinkId = ''; let messageStarted = false; let reasoningStarted = false;
       let requestStartId = ''; let requestStartedAt = 0;
@@ -425,7 +427,7 @@ async function runTurn(turn: any): Promise<void> {
       try {
       outcome = await runSandboxRuntime({
         sessionId: session.id, workspaceId: session.workspace_id, turnId: turn.id, boundSkills, basePrompt: String(agent.system_prompt || agent.system || '你是一名云端 AI 工程师。'),
-        responseMode, contextCheckpoint: checkpointSummary, contextReset: contextResetActive, userInstructions: String(session.user_instructions || ''),
+        responseMode, contextCheckpoint: checkpointSummary, contextReset: contextResetActive, confirmToolCalls, userInstructions: String(session.user_instructions || ''),
         modelKey: info.model_key, memories: memory.items.map(m => m.content), memoryItems: memoryTools ? memory.items : [], history: loadChat(session.id, session.workspace_id, checkpointAfterId), tools: defs, maxSteps, timeoutMs,
         attachments: materializeAttachments(session.workspace_id, workspaceDir(session.id), all<any>("SELECT id, content_parts FROM chat_messages WHERE session_id = ? AND role = 'user' AND content_parts IS NOT NULL AND id > ? ORDER BY id ASC", session.id, checkpointAfterId)),
         budget: Number.isFinite(capRaw) ? { cap: capRaw, spentBefore: Number(sNow?.model_credits || 0) } : undefined,
@@ -491,8 +493,9 @@ async function runTurn(turn: any): Promise<void> {
             emitSessionStatusWebhook(session.id, 'session.status_running');
           } else if (kind === 'tool_use') {
             const name = String(ev.name || ''); const input = ev.input && typeof ev.input === 'object' ? ev.input : {};
-            const toolEvent = appendEvent(session.id, 'agent.tool_use', { name, input, evaluated_permission: 'allow' }, { turnId: turn.id });
+            const evaluatedPermission = typeof ev.evaluated_permission === 'string' && ['allow', 'approved', 'denied', 'cancelled', 'unavailable'].includes(ev.evaluated_permission) ? ev.evaluated_permission : 'allow';
             const callId = String(ev.call_id);
+            const toolEvent = appendEvent(session.id, 'agent.tool_use', { call_id: callId, name, input, evaluated_permission: evaluatedPermission }, { turnId: turn.id });
             pendingTools.set(callId, { eventId: toolEvent.event.id, name });
             // Only the allowlisted tool label and timing are observed; arguments and results are never exported.
             const tool = [...CORE_TOOLS, 'Skill', 'TodoWrite', 'MemoryWrite'].includes(name) ? name : '其他工具';
@@ -542,6 +545,7 @@ async function runTurn(turn: any): Promise<void> {
   } finally {
     try {
       cancelArchitectureTurn(session.workspace_id, turn.id);
+      cancelSessionToolApprovals(session.id, turn.id, 'cancelled');
       if (capabilityToken) revokeModelCapability(capabilityToken);
       const sFinal = get<any>('SELECT model_credits, sandbox_runtime_credits, tool_credits FROM sessions WHERE id = ?', session.id);
       if (sFinal && Number(sFinal.model_credits || 0) > 0) emitUsage(session.id, turn.id);

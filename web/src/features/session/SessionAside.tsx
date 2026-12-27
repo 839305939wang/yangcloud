@@ -4,7 +4,7 @@ import type { ContextCheckpointView, Session } from '../../types';
 import { useApp } from '../../store';
 import { credits, duration, formatDateTime, tokens } from '../../util';
 import { stopLabel } from './sessionModel';
-import { Button } from '../../components';
+import { Button } from '../../components'; import { ShieldCheck } from 'lucide-react';
 import { TodoProgress } from './TodoProgress';
 import type { TodoPlan } from './todoPlan';
 import { budgetUsageText, summarizeBudget } from './budgetModel';
@@ -13,9 +13,9 @@ import type { RecordedSessionFiles } from './turnFiles';
 import { effortSourceText, effortValueText } from './reasoningEffortChoice';
 import ContextUsageMeter from './ContextUsageMeter';
 
-type Props = { session: Session; onReclaim: () => void; reclaiming: boolean; terminalOpen?: boolean; plan: TodoPlan | null; budgetBlockedReason: string; onOpenBudget: () => void; stepBlockedReason: string; onOpenStepLimit: () => void; stepLimitNotice: string; effortBlockedReason: string; onOpenEffort: () => void; effortNotice: string; recordedFiles: RecordedSessionFiles; checkpoint: ContextCheckpointView | null; checkpointLoading: boolean; checkpointError: string; checkpointNotice: string; checkpointBlockedReason: string; onOpenCheckpoint: () => void; checkpointRestoring: boolean; onOpenCheckpointReset: () => void; onRestoreCheckpointReset: () => void; toolsBlockedReason: string; onOpenTools: () => void; toolsNotice: string; instructions: string; instructionBlockedReason: string; instructionNotice: string; onOpenInstructions: () => void; memoryBlockedReason: string; onOpenMemory: () => void; memoryNotice: string };
+type Props = { session: Session; onReclaim: () => void; reclaiming: boolean; terminalOpen?: boolean; plan: TodoPlan | null; budgetBlockedReason: string; onOpenBudget: () => void; stepBlockedReason: string; onOpenStepLimit: () => void; stepLimitNotice: string; effortBlockedReason: string; onOpenEffort: () => void; effortNotice: string; recordedFiles: RecordedSessionFiles; checkpoint: ContextCheckpointView | null; checkpointLoading: boolean; checkpointError: string; checkpointNotice: string; checkpointBlockedReason: string; onOpenCheckpoint: () => void; checkpointRestoring: boolean; onOpenCheckpointReset: () => void; onRestoreCheckpointReset: () => void; toolsBlockedReason: string; onOpenTools: () => void; toolsNotice: string; instructions: string; instructionBlockedReason: string; instructionNotice: string; onOpenInstructions: () => void; memoryBlockedReason: string; onOpenMemory: () => void; memoryNotice: string; confirmSaving: boolean; confirmError: string; confirmNotice: string; confirmBlockedReason: string; onToggleConfirmToolCalls: () => void };
 
-export default function SessionAside({ session, onReclaim, reclaiming, terminalOpen = false, plan, budgetBlockedReason, onOpenBudget, stepBlockedReason, onOpenStepLimit, stepLimitNotice, effortBlockedReason, onOpenEffort, effortNotice, recordedFiles, checkpoint, checkpointLoading, checkpointError, checkpointNotice, checkpointBlockedReason, onOpenCheckpoint, checkpointRestoring, onOpenCheckpointReset, onRestoreCheckpointReset, toolsBlockedReason, onOpenTools, toolsNotice, instructions, instructionBlockedReason, instructionNotice, onOpenInstructions, memoryBlockedReason, onOpenMemory, memoryNotice }: Props) {
+export default function SessionAside({ session, onReclaim, reclaiming, terminalOpen = false, plan, budgetBlockedReason, onOpenBudget, stepBlockedReason, onOpenStepLimit, stepLimitNotice, effortBlockedReason, onOpenEffort, effortNotice, recordedFiles, checkpoint, checkpointLoading, checkpointError, checkpointNotice, checkpointBlockedReason, onOpenCheckpoint, checkpointRestoring, onOpenCheckpointReset, onRestoreCheckpointReset, toolsBlockedReason, onOpenTools, toolsNotice, instructions, instructionBlockedReason, instructionNotice, onOpenInstructions, memoryBlockedReason, onOpenMemory, memoryNotice, confirmSaving, confirmError, confirmNotice, confirmBlockedReason, onToggleConfirmToolCalls }: Props) {
   const { boot } = useApp();
   const status = session.status;
   const archived = !!session.archived_at;
@@ -105,6 +105,15 @@ export default function SessionAside({ session, onReclaim, reclaiming, terminalO
             <Button type="button" variant="outline" size="sm" className="session-tools-open-button" disabled={!!toolsBlockedReason} aria-describedby={toolsBlockedReason ? 'session-tools-hint' : undefined} onClick={onOpenTools}><Wrench size={13} aria-hidden="true" />调整工具</Button>
             {toolsBlockedReason ? <p id="session-tools-hint" className="session-tools-hint">{toolsBlockedReason}</p> : null}
             {toolsNotice ? <p className="session-tools-notice" role="status">{toolsNotice}</p> : null}
+          </section>
+
+<section className="aside-card session-confirm-card" aria-label="执行前确认">
+            <div className="aside-card-title"><ShieldCheck size={15} aria-hidden="true" /> 执行前确认</div>
+            <div className="session-confirm-state"><span>当前<b>{session.confirm_tool_calls ? '已开启' : '未开启'}</b></span><button type="button" role="switch" aria-checked={!!session.confirm_tool_calls} aria-label="执行前确认" aria-busy={confirmSaving || undefined} aria-describedby={confirmBlockedReason ? 'session-confirm-hint' : 'session-confirm-note'} disabled={!!confirmBlockedReason || confirmSaving} className={'switch' + (session.confirm_tool_calls ? ' on' : '')} onClick={onToggleConfirmToolCalls}><span className="switch-thumb" /></button></div>
+            <p id="session-confirm-note" className="aside-note">开启后，Bash 命令、Write 写文件和 Edit 改文件会在执行前暂停，等你在这个会话里决定允许或拒绝。无确认卡片的其他工具和其他会话不受影响。</p>
+            {confirmBlockedReason ? <p id="session-confirm-hint" className="session-confirm-hint">{confirmBlockedReason}</p> : null}
+            {confirmError ? <p className="session-confirm-error" role="alert">{confirmError}</p> : null}
+            {confirmNotice ? <p className="session-confirm-notice" role="status">{confirmNotice}</p> : null}
           </section>
 
           <section className="aside-card checkpoint-card" aria-label="上下文检查点">

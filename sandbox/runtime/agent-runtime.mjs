@@ -12,6 +12,7 @@ import { webSearchTool, webFetchTool } from './web-tools.mjs';
 const MAX_STEPS_DEFAULT = 12;
 const CONSULT_MAX_STEPS = 5;
 const CORE = new Set(['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep', 'WebSearch', 'WebFetch']);
+const CONFIRM_BEFORE_TOOLS = new Set(['Bash', 'Write', 'Edit']);
 const TODO_CONTENT_MAX = 200;
 const TODO_ITEM_MAX = 20;
 const TODO_STATUS_LABELS = { pending: '待办', in_progress: '进行中', completed: '已完成' };
@@ -178,6 +179,9 @@ function buildSystemPrompt(activated, budget = {}) {
     parts.push('\n## 运行环境\n- ' + (budget.mode === 'recap' ? '本次整理已有结果不启用沙箱工具' : '本次纯对话不启用沙箱工具') + '；你只能输出文字答复。\n- 当前时间：' + (config.startedAt || new Date().toISOString()));
   } else {
     parts.push('\n## 运行环境\n- 你运行在独立的云沙箱内；Bash、文件读写和其他工具都在此容器中执行，不接触宿主文件系统。\n- 默认工作目录和工作区根目录是 /data；/workspace 是兼容旧调用的别名。工作区文件在沙箱命名卷中持久化，并在 turn 完成时同步回宿主镜像。\n- Environment 的 packages、setup_script 与 startup_script 由沙箱在首个工具前准备；startup_script 失败不会阻断本次任务，按上面的提示如实处理，不要重试启动脚本。\n- 已绑定技能以只读文件安装在 /opt/yangcloud/skills/<name>/；未激活技能的正文不在上下文中，Skill 工具会从这个安装目录按需读取。\n- 按 Agent 已启用的工具操作文件并验证结果。\n- 当前时间：' + (config.startedAt || new Date().toISOString()));
+  }
+  if (budget.confirmTools) {
+    parts.push('\n## 执行前确认\n- 用户为本会话开启了执行前确认。每次调用 Bash、Write 或 Edit 都会先暂停并请求用户在界面允许；在工具结果返回前，不要假设已经获准，也不要说操作已完成。\n- 只有结果不是 [tool error] 且表示成功，才算该操作执行成功。用户可能等待很长时间，请勿因此重复发送调用。\n- 若用户拒绝，工具结果是 [tool error]，本次调用没有执行；请如实说明未执行，并按用户的决定调整方案。不要原样重试，也不要用其他工具绕过这次拒绝。若需要用户改变决定，请明确解释原因并等待用户操作。');
   }
   if (budget.mode === 'execute') parts.push('\n## 任务清单\n- 提供 TodoWrite 工具用于规划和同步多步骤工作的进度。需要多个步骤或较长时间的任务，先创建简短、可验证的任务清单；任务推进时更新各项状态。简单的一次性请求不必使用。\n- 每次调用 TodoWrite 要传入完整的 todos 数组来替换之前的清单；每项包含 content 和 status（pending、in_progress 或 completed），任何时刻最多一项为 in_progress。不要用清单复述对话或添加无关待办。\n- 清单只用于向用户展示进度，不会强制执行步骤；结束时如实汇报已完成和仍未完成的事项。');
   if (budget.maxSteps > 1 && budget.mode === 'execute') {
@@ -554,6 +558,26 @@ async function skillWriteTool(input) {
   } catch (e) { return { text: '技能保存失败：' + String(e?.message || e), isError: true }; }
 }
 
+function approvalGatewayUrl() {
+  const explicit = config?.gateway?.approvalUrl; if (typeof explicit === 'string' && explicit) return explicit;
+  const raw = String(config?.gateway?.url || '');
+  try { const u = new URL(raw); if (u.pathname.endsWith('/chat')) u.pathname = u.pathname.slice(0, -4) + 'approval'; return u.toString(); }
+  catch { return raw.replace(/\/chat\/?$/, '/approval'); }
+}
+async function requestExecutionApproval(call, name, input) {
+  try {
+    const resp = await fetch(approvalGatewayUrl(), { method: 'POST', signal: turnAbort.signal,
+      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + config.gateway.token }, body: JSON.stringify({ call_id: call.id, name, input }) });
+    const raw = await resp.text().catch(() => ''); let parsed = null; try { parsed = JSON.parse(raw); } catch {}
+    if (!resp.ok || !parsed || parsed.ok !== true) return { decision: 'unavailable', text: '未能取得用户确认，未执行 ' + name + '。确认服务返回：' + String(parsed?.error?.message || raw.slice(0, 500) || ('HTTP ' + resp.status)) + ' 请向用户说明本次操作尚未执行。' };
+    if (parsed.decision === 'approved' || parsed.decision === 'denied') return { decision: parsed.decision };
+    return { decision: 'unavailable', text: '未收到有效的用户确认，未执行 ' + name + '。请向用户说明本次操作尚未执行。' };
+  } catch (e) {
+    if (turnAbort.signal.aborted) return { decision: 'cancelled' };
+    return { decision: 'unavailable', text: '未能连接确认服务，未执行 ' + name + '：' + String(e?.message || e) + ' 请向用户说明本次操作尚未执行。' };
+  }
+}
+
 const ASK_QUESTION_ACK = '已向用户显示结构化问题卡片，本轮结束并等待回答。用户尚未回答；不要假设任何选项已被选择。';
 const ASK_TEXT_LIMITS = { question: 500, header: 40, label: 120, description: 500 };
 function askText(value) { return typeof value === 'string' ? value.replace(/\u0000/g, '').replace(/\r\n?/g, '\n').trim() : ''; }
@@ -609,9 +633,18 @@ async function executeToolCall(call, defs, activated, timeoutMs, allowTerminal =
   let input = {}; let parseError = '';
   try { input = call.arguments ? JSON.parse(call.arguments) : {}; if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('工具参数必须是 JSON 对象'); }
   catch (e) { input = { _raw: String(call.arguments || '').slice(0, 2000) }; parseError = call.finish_reason === 'length' ? '模型输出达到单次最大长度，工具调用参数被截断，未执行。请把本次写入或命令拆成较小步骤后重试。' : '工具参数不是合法 JSON：' + e.message; }
-  emit({ type: 'tool_use', call_id: call.id, name, input, evaluated_permission: 'allow' });
-  let result;
-  if (parseError) result = { text: parseError, isError: true };
+  let evaluatedPermission = 'allow'; let approvalFailure = null;
+  if (!parseError && enabled && config.confirmToolCalls === true && CONFIRM_BEFORE_TOOLS.has(name)) {
+    const approval = await requestExecutionApproval(call, name, input);
+    if (approval.decision === 'approved') evaluatedPermission = 'approved';
+    else if (approval.decision === 'denied') { evaluatedPermission = 'denied'; approvalFailure = { text: '用户拒绝了这次工具调用。未执行 ' + name + '。请根据已有信息调整方案；不要原样重试这个调用。', isError: true }; }
+    else if (approval.decision === 'cancelled') { evaluatedPermission = 'cancelled'; approvalFailure = { text: '本轮执行已由用户停止，工具调用未执行。', isError: true }; }
+    else { evaluatedPermission = 'unavailable'; approvalFailure = { text: approval.text || ('未能取得用户确认，未执行 ' + name + '。'), isError: true }; }
+  }
+  emit({ type: 'tool_use', call_id: call.id, name, input, evaluated_permission: evaluatedPermission });
+  let result = approvalFailure;
+  if (result) { /* confirmation was not granted: never execute */ }
+  else if (parseError) result = { text: parseError, isError: true };
   else if (name === 'Skill' && defs.has('Skill')) result = await activateSkill(input, activated);
   else if (name === 'TodoWrite' && defs.has('TodoWrite')) result = todoWriteTool(input);
   else if (name === 'MemoryWrite' && defs.has('MemoryWrite')) result = await memoryWriteTool(input);
@@ -691,7 +724,8 @@ async function runTurn(init) {
         const memoryTools = !closing && defs.has('MemoryWrite');
         const skillTools = !closing && defs.has('SkillWrite');
         const askTools = !closing && defs.has('AskUserQuestion');
-        const system = buildSystemPrompt(activated, { maxSteps, step, closing, mode: responseMode, webTools, memoryTools, skillTools, askTools }) + (repairNote ? '\n\n' + repairNote : '');
+        const confirmTools = !closing && config.confirmToolCalls === true && [...defs.keys()].some(n => CONFIRM_BEFORE_TOOLS.has(n));
+        const system = buildSystemPrompt(activated, { maxSteps, step, closing, mode: responseMode, webTools, memoryTools, skillTools, askTools, confirmTools }) + (repairNote ? '\n\n' + repairNote : '');
         const sys = { role: 'system', content: system };
         const body = closing
           ? { model: init.model?.key, messages: [sys, ...messages] }

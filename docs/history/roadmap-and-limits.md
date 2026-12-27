@@ -1,8 +1,10 @@
 # 路线与边界：已做到什么、还不是什么
 
-> 2026-12-26 · v4.90.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
+> 2026-12-27 · v4.91.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
 
-**当前定位（v4.90.0，2026-12-26 验收）**：仍是单机自托管、每会话 Docker 共享内核而非强 VM／HA／恰好一次，答复语义未核验，软预算只在调用前检查最多可超一格，axe color-contrast incomplete 绝不当通过或 WCAG。本轮新增**结构化澄清**：execute／consult 的有工具回合可经 `AskUserQuestion` 列出 1–4 题；成功的单独调用停下为 `requires_action`，前端从既有规范工具结果显示原生选项／补充卡，选择只整理到本地草稿，用户明确发送才继续，排队下一轮不会悄悄接上。无新表、公开路由、事件类型、ENV 或依赖；direct／recap 无工具不可问；提示／格式校验不保证问题正确或全能回答。仍未交付问卷、提醒／收件箱、跨设备表单草稿、回答统计、条件分支或新的任务审批权限。
+**当前定位（v4.91.0，2026-12-27 验收）**：仍是单机自托管、每会话 Docker 共享内核而非强 VM／HA／恰好一次，答复语义未核验，软预算只在调用前检查最多可超一格，axe color-contrast incomplete 绝不当通过或 WCAG。本轮新增**会话级执行前确认**：空闲时可对以后 execute／consult 普通回合的 Bash、Write、Edit 开启确认；模型调用前先停下，卡片完整展示命令、路径或修改全文，由工作区成员明确允许才执行，拒绝不执行并把失败结果告诉模型。等待期间草稿与待发文本仍保留，取消／替换／重启使待确认失效按失败关闭，决定不额外调用模型或收费；无新表、依赖或 ENV。**仍未交付**：所有工具或 Bash 内间接访问的统一审批、角色／多批准人、持久待办、通知、超时策略、审批历史搜索导出或跨节点一致；提示与按键确认不验证命令是否明智，更不是强隔离或语义正确性证明。
+
+**此前定位（v4.90.0，2026-12-26 验收；历史）**：仍是单机自托管、每会话 Docker 共享内核而非强 VM／HA／恰好一次，答复语义未核验，软预算只在调用前检查最多可超一格，axe color-contrast incomplete 绝不当通过或 WCAG。本轮新增**结构化澄清**：execute／consult 的有工具回合可经 `AskUserQuestion` 列出 1–4 题；成功的单独调用停下为 `requires_action`，前端从既有规范工具结果显示原生选项／补充卡，选择只整理到本地草稿，用户明确发送才继续，排队下一轮不会悄悄接上。无新表、公开路由、事件类型、ENV 或依赖；direct／recap 无工具不可问；提示／格式校验不保证问题正确或全能回答。仍未交付问卷、提醒／收件箱、跨设备表单草稿、回答统计、条件分支或新的任务审批权限。
 
 **此前定位（v4.89.0，2026-12-26 验收；历史）**：仍是单机自托管、每会话 Docker 共享内核而非强 VM／HA／恰好一次，答复语义未核验，软预算只在调用前检查最多可超一格，axe color-contrast incomplete 绝不当通过或 WCAG。本轮新增**由 Agent 经受限 `SkillWrite` 起草并更新技能**：execute／consult 普通有工具回合可 create（默认停用草稿、来源会话／回合）或在已绑定范围 update（不可变新版本）；不改当前已激活正文、旧版本、Agent 绑定，不自动启用。宿主 capability 限制 +独立写入配额，无新表／列迁移／公开 REST路由／依赖／页面，新增 `YANGCLOUD_SKILL_WRITES_PER_TURN`。真实两视口各30/30（共60/60），自动645项／267模块／Vite2013，归档8 PNG＋2脱敏JSON；各两态 `violations=[]` 但 color-contrast incomplete 未判定。**仍未交付**：自动总结并创建／启用技能、自动绑定或激活、技能审核流／角色权限、语义事实与安全扫描、冲突合并／删除／重命名技能、后台并行工具写配额、跨节点并发锁；只见证代表 Flash 与自建隔离夹具。见 [ADR-0113](../decisions/0113-agent-authored-skills.md)、[Agent 编写技能的架构](../architecture/agent-authored-skills.md) 与 [API](../reference/api-skills.md)。
 

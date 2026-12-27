@@ -35,8 +35,9 @@ export type RuntimeInitOptions = {
   /** Model-generated untrusted summary of the conversation before the explicit checkpoint boundary. */ contextCheckpoint?: string | null;
   /** The user explicitly reset model context; older history is omitted without deletion. */ contextReset?: boolean;
   /** User-authored guidance for this session's future turns; lower priority than platform rules. */ userInstructions?: string;
+  /** Pause effectful tools until the console user allows them for this turn. */ confirmToolCalls?: boolean;
   attachments?: Array<{ file_id: string; filename: string; mime_type: string; size_bytes: number; path: string }>;
-  gateway: { url: string; token: string; memoryUrl?: string; skillUrl?: string };
+  gateway: { url: string; token: string; memoryUrl?: string; skillUrl?: string; approvalUrl?: string };
   startedAt: string;
   signal: AbortSignal; onEvent: (event: any) => void;
 };
@@ -212,7 +213,7 @@ async function executeSandboxRuntime(opts: RuntimeInitOptions): Promise<RuntimeO
         type: 'init', workspace: '/data', skillsDir: SKILLS_DIR, environmentNotices: prepared.notices,
         basePrompt: opts.basePrompt, model: { key: opts.modelKey }, memories: opts.memories, memoryItems: opts.memoryItems || [],
         boundSkills: boundSkills.map(s => ({ skill_id: s.skill_id, version: s.version, name: s.name, description: s.description, directory: s.directory })),
-        responseMode: opts.responseMode === 'consult' ? 'consult' : opts.responseMode === 'direct' ? 'direct' : opts.responseMode === 'recap' ? 'recap' : 'execute', contextCheckpoint: opts.contextCheckpoint || null, contextReset: opts.contextReset === true, userInstructions: opts.userInstructions || '', history: opts.history, attachments: opts.attachments || [], tools: opts.tools, maxSteps: opts.maxSteps, timeoutMs: opts.timeoutMs, completedSteps: Math.max(0, Math.floor(Number(opts.completedSteps) || 0)),
+        responseMode: opts.responseMode === 'consult' ? 'consult' : opts.responseMode === 'direct' ? 'direct' : opts.responseMode === 'recap' ? 'recap' : 'execute', contextCheckpoint: opts.contextCheckpoint || null, contextReset: opts.contextReset === true, userInstructions: opts.userInstructions || '', history: opts.history, attachments: opts.attachments || [], tools: opts.tools, maxSteps: opts.maxSteps, timeoutMs: opts.timeoutMs, completedSteps: Math.max(0, Math.floor(Number(opts.completedSteps) || 0)), confirmToolCalls: opts.confirmToolCalls === true,
         budget: opts.budget, gateway: opts.gateway, startedAt: opts.startedAt,
       };
       const child = spawn('docker', ['exec', '-i', '--user', '0:0', '-w', '/data', '-e', 'YANGCLOUD_RUNTIME_TOKEN=' + runtimeToken,
@@ -254,7 +255,7 @@ async function executeSandboxRuntime(opts: RuntimeInitOptions): Promise<RuntimeO
             else if (aborted) outcome = { stop_reason: 'cancelled', duration_ms: Date.now() - started };
             else outcome = { stop_reason: 'error', failure: { type: protocolError ? 'runtime_protocol_error' : 'runtime_crashed', message: protocolError || ('Agent Runtime 意外退出（exit_code ' + code + '）。' + (stderr.trim() ? ' stderr: ' + stderr.trim().slice(-1000) : '')) }, duration_ms: Date.now() - started };
           } else if (protocolError && outcome.stop_reason !== 'cancelled') outcome = { stop_reason: 'error', failure: { type: 'runtime_protocol_error', message: protocolError }, duration_ms: outcome.duration_ms };
-          if (wallExpired && !aborted && outcome && (outcome.stop_reason === 'end_turn' || outcome.stop_reason === 'cancelled')) {
+          if (wallExpired && !aborted && outcome && (outcome.stop_reason === 'end_turn' || outcome.stop_reason === 'cancelled' || outcome.stop_reason === 'requires_action')) {
             outcome = { stop_reason: 'error', failure: { type: 'runtime_timeout', message: 'Agent Runtime 超过本轮最长执行时间，已终止。' }, duration_ms: Date.now() - started };
           }
           resolve();

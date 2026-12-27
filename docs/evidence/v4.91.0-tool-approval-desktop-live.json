@@ -1,0 +1,1939 @@
+{
+  "schema": "yangcloud-live-acceptance/v491",
+  "version": "v4.91.0",
+  "feature": "execution-confirmation",
+  "mode": "desktop",
+  "viewport": [
+    1440,
+    900
+  ],
+  "status": "passed",
+  "checks": [
+    {
+      "name": "deployed production reports ready v4.91.0",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "version": "4.91.0",
+        "checks": {
+          "database": {
+            "status": "ok",
+            "latency_ms": 0.03,
+            "detail": "SQLite SELECT 1"
+          },
+          "request_log": {
+            "status": "ok",
+            "latency_ms": 0,
+            "detail": "Structured JSONL · 14 day retention"
+          }
+        }
+      }
+    },
+    {
+      "name": "own isolated execute Agent with frozen Bash, Read, Write, Edit is created",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "id": "agent_60175af77ebfa67292406c0d",
+        "tools": [
+          "Bash",
+          "Read",
+          "Write",
+          "Edit"
+        ]
+      }
+    },
+    {
+      "name": "own isolated idle Session starts with confirmation off by default",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "id": "sess_f60c89232053506a86ebf5ef",
+        "confirm": false
+      }
+    },
+    {
+      "name": "confirmation card exposes a native off switch, honest scope copy and the on-demand toggle",
+      "ok": true,
+      "detail": {
+        "exists": true,
+        "checked": "false",
+        "disabled": false,
+        "label": "执行前确认",
+        "h": 32,
+        "w": 46,
+        "text": "执行前确认 当前未开启 开启后，Bash 命令、Write 写文件和 Edit 改文件会在执行前暂停，等你在这个会话里决定允许或拒绝。无确认卡片的其他工具和其他会话不受影响。",
+        "note": "开启后，Bash 命令、Write 写文件和 Edit 改文件会在执行前暂停，等你在这个会话里决定允许或拒绝。无确认卡片的其他工具和其他会话不受影响。",
+        "notice": "",
+        "error": "",
+        "hint": "",
+        "overflow": false
+      }
+    },
+    {
+      "name": "axe initial confirmation-off state reports zero violations (incomplete color-contrast is NOT a WCAG pass)",
+      "ok": true,
+      "detail": {
+        "violations": 0,
+        "violationNodes": 0,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 4
+          }
+        ],
+        "incompleteNodes": 4
+      }
+    },
+    {
+      "name": "real pointer toggles confirmation on; API persisted true and UI reports success",
+      "ok": true,
+      "detail": {
+        "checked": "true",
+        "api": true,
+        "notice": "已开启本会话的执行前确认。之后 Bash、Write 和 Edit 会在执行前停下来等你决定。",
+        "updated": 1
+      }
+    },
+    {
+      "name": "toggling confirmation is metadata only: no model usage ledger row was added",
+      "ok": true,
+      "detail": {
+        "ledgerRows": 0
+      }
+    },
+    {
+      "name": "hard reload keeps confirmation on from the server record, without stale notice",
+      "ok": true,
+      "detail": {
+        "exists": true,
+        "checked": "true",
+        "disabled": false,
+        "label": "执行前确认",
+        "h": 32,
+        "w": 46,
+        "text": "执行前确认 当前已开启 开启后，Bash 命令、Write 写文件和 Edit 改文件会在执行前暂停，等你在这个会话里决定允许或拒绝。无确认卡片的其他工具和其他会话不受影响。",
+        "note": "开启后，Bash 命令、Write 写文件和 Edit 改文件会在执行前暂停，等你在这个会话里决定允许或拒绝。无确认卡片的其他工具和其他会话不受影响。",
+        "notice": "",
+        "error": "",
+        "hint": "",
+        "overflow": false
+      }
+    },
+    {
+      "name": "axe persisted confirmation-on state reports zero violations (incomplete color-contrast is NOT a WCAG pass)",
+      "ok": true,
+      "detail": {
+        "violations": 0,
+        "violationNodes": 0,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 2
+          }
+        ],
+        "incompleteNodes": 2
+      }
+    },
+    {
+      "name": "real browser composer contains the intended prompt (362 chars)",
+      "ok": true,
+      "detail": {
+        "length": 362,
+        "actualLength": 362
+      }
+    },
+    {
+      "name": "a real typed local draft exists in the enabled composer while the first turn is in progress",
+      "ok": true,
+      "detail": {
+        "length": 23,
+        "expectedLength": 23
+      }
+    },
+    {
+      "name": "first approval card arrival reveals its heading below the sticky bar without a floating return control covering it",
+      "ok": true,
+      "detail": {
+        "cardTop": 157,
+        "cardBottom": 524,
+        "scrollTop": 71,
+        "scrollBottom": 575,
+        "windowScrollY": 243,
+        "viewportHeight": 900,
+        "visibleTop": 71,
+        "headingTop": 213,
+        "headingVisible": true,
+        "scrollOffset": 174,
+        "mainScrollTop": 0,
+        "cardFullyVisible": true,
+        "approvalWait": true,
+        "waitText": "等待你处理上方的工具确认 选择允许或不允许后才会继续本轮；输入草稿和待发内容都会保留。 停止本轮",
+        "waitButton": {
+          "text": "停止本轮",
+          "disabled": false,
+          "h": 38,
+          "w": 90,
+          "inView": true
+        },
+        "composerUnmounted": true,
+        "jump": false
+      }
+    },
+    {
+      "name": "pending approval shows the complete card and all choices inside the transcript viewport, without programmatic frame scrolling",
+      "ok": true,
+      "detail": {
+        "cardTop": 157,
+        "cardBottom": 524,
+        "scrollTop": 71,
+        "scrollBottom": 575,
+        "windowScrollY": 243,
+        "viewportHeight": 900,
+        "visibleTop": 71,
+        "headingTop": 213,
+        "headingVisible": true,
+        "scrollOffset": 174,
+        "mainScrollTop": 0,
+        "cardFullyVisible": true,
+        "approvalWait": true,
+        "waitText": "等待你处理上方的工具确认 选择允许或不允许后才会继续本轮；输入草稿和待发内容都会保留。 停止本轮",
+        "waitButton": {
+          "text": "停止本轮",
+          "disabled": false,
+          "h": 38,
+          "w": 90,
+          "inView": true
+        },
+        "composerUnmounted": true,
+        "jump": false
+      }
+    },
+    {
+      "name": "while approval awaits action the full composer is replaced by an honest compact wait bar and enabled Stop button",
+      "ok": true,
+      "detail": {
+        "waitText": "等待你处理上方的工具确认 选择允许或不允许后才会继续本轮；输入草稿和待发内容都会保留。 停止本轮",
+        "button": {
+          "text": "停止本轮",
+          "disabled": false,
+          "h": 38,
+          "w": 90,
+          "inView": true
+        },
+        "composerUnmounted": true
+      }
+    },
+    {
+      "name": "real Flash turn pauses while running on one canonical approval request for its Bash call",
+      "ok": true,
+      "detail": {
+        "requests": 1,
+        "approvalId": "apr_66a9d2b0acda77180ea3aefe",
+        "domId": "apr_66a9d2b0acda77180ea3aefe",
+        "name": "Bash",
+        "sessionStatus": "running"
+      }
+    },
+    {
+      "name": "approval input is the full real Bash command; no tool_use or successful file side effect exists before the decision",
+      "ok": true,
+      "detail": {
+        "input": {
+          "command": "printf 'V491_APPROVED_my56zs3t3a14b' > /data/v491-approved-my56zs3t3a14b.txt",
+          "description": "Write marker file"
+        },
+        "pendingUses": 0,
+        "readStatus": 404
+      }
+    },
+    {
+      "name": "pending Bash card clearly names the tool and action, shows complete command & count, risk and no-auto-charge note",
+      "ok": true,
+      "detail": {
+        "tool": "Bash 命令",
+        "heading": "是否允许运行这条命令？",
+        "fields": [
+          {
+            "label": "完整命令",
+            "count": "76 个字符",
+            "text": "printf 'V491_APPROVED_my56zs3t3a14b' > /data/v491-approved-my56zs3t3a14b.txt",
+            "scrollW": 736,
+            "clientW": 736
+          }
+        ],
+        "risk": "批准后，Bash 会在本会话的沙箱里执行这条完整命令并读写文件；如果环境允许联网，它也可能访问网络。",
+        "note": "这次选择只确认当前这一项工具调用，不会更改本会话设置，也不会调用模型或额外收费。拒绝后，智能体会看到“未执行”的结果并尝试继续。"
+      }
+    },
+    {
+      "name": "Bash card provides exactly the two explicit choices and fits the viewport with readable touch targets and no truncation",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "text": "允许本次执行",
+            "disabled": false,
+            "x": 323,
+            "y": 436,
+            "w": 108,
+            "h": 38
+          },
+          {
+            "text": "不允许，继续对话",
+            "disabled": false,
+            "x": 441,
+            "y": 436,
+            "w": 134,
+            "h": 38
+          }
+        ],
+        "overflow": false,
+        "card": [
+          302,
+          1082
+        ],
+        "fieldWidths": [
+          736,
+          736
+        ]
+      }
+    },
+    {
+      "name": "confirmation toggle is disabled while the current turn is waiting for a decision",
+      "ok": true,
+      "detail": {
+        "disabled": true
+      }
+    },
+    {
+      "name": "axe Bash awaiting-approval card reports zero violations (incomplete color-contrast is NOT a WCAG pass)",
+      "ok": true,
+      "detail": {
+        "violations": 0,
+        "violationNodes": 0,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 15
+          }
+        ],
+        "incompleteNodes": 15
+      }
+    },
+    {
+      "name": "invalid decision is rejected with 400 and leaves the pending approval intact",
+      "ok": true,
+      "detail": {
+        "status": 400,
+        "body": {
+          "type": "error",
+          "request_id": "a7b64d8e-0480-4a15-890d-ddf9ae73ece2",
+          "error": {
+            "type": "invalid_request_error",
+            "message": "decision 必须是 approved 或 denied。",
+            "code": "invalid_tool_approval_decision"
+          }
+        }
+      }
+    },
+    {
+      "name": "allow resolves the same approval once and the real turn finishes end_turn with a billed model result",
+      "ok": true,
+      "detail": {
+        "idle": true,
+        "stop": "end_turn",
+        "resolved": [
+          {
+            "id": "evt_21d819bbf9e71454d25fca3cb6568ad8",
+            "approval_id": "apr_66a9d2b0acda77180ea3aefe",
+            "call_id": "call_1cb6eaaaeded47638cd9834b",
+            "name": "Bash",
+            "decision": "approved"
+          }
+        ],
+        "credits": 0.11,
+        "spans": 3
+      }
+    },
+    {
+      "name": "Bash is emitted as approved and returns the real command output before the final answer",
+      "ok": true,
+      "detail": {
+        "permission": "approved",
+        "result": "（命令完成，无输出）",
+        "agentMessages": [
+          "V491-BASH-DONE-my56zs3t3a14b"
+        ],
+        "toolUses": [
+          {
+            "id": "evt_e5850dc08d17c982a6a8703d62160f7e",
+            "name": "Bash",
+            "call_id": "call_1cb6eaaaeded47638cd9834b",
+            "permission": "approved",
+            "inputBrief": {
+              "command": "printf 'V491_APPROVED_my56zs3t3a14b' > /data/v491-approved-my56zs3t3a14b.txt",
+              "description": "Write marker file"
+            }
+          },
+          {
+            "id": "evt_50dc15d62e546bf52f0df03c0a6d35ff",
+            "name": "Read",
+            "call_id": "call_176ecad586d543d0a55e5f47",
+            "permission": "allow",
+            "inputBrief": {
+              "file_path": "/data/v491-approved-my56zs3t3a14b.txt"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "approval produced the actual workspace file with the exact content only after the click",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "body": {
+          "path": "v491-approved-my56zs3t3a14b.txt",
+          "content": "V491_APPROVED_my56zs3t3a14b",
+          "size": 27,
+          "binary": false,
+          "truncated": false,
+          "revision": "sha256:73e9ee84fc0e2563b6799c02c05880d1307cb5b82c2fb1691aead70ffa665fcc",
+          "session_id": "sess_f60c89232053506a86ebf5ef"
+        }
+      }
+    },
+    {
+      "name": "after allowing Bash, the ordinary composer returns enabled with the exact local draft preserved; the wait bar is gone",
+      "ok": true,
+      "detail": {
+        "expectedLength": 23,
+        "valueLength": 23,
+        "disabled": false,
+        "waitBar": false,
+        "sendDisabled": false
+      }
+    },
+    {
+      "name": "after allowed Bash completes, card is gone, confirmation stays on and editable again, and the real answer is visible",
+      "ok": true,
+      "detail": {
+        "confirm": {
+          "exists": true,
+          "checked": "true",
+          "disabled": false,
+          "label": "执行前确认",
+          "h": 32,
+          "w": 46,
+          "text": "执行前确认 当前已开启 开启后，Bash 命令、Write 写文件和 Edit 改文件会在执行前暂停，等你在这个会话里决定允许或拒绝。无确认卡片的其他工具和其他会话不受影响。",
+          "note": "开启后，Bash 命令、Write 写文件和 Edit 改文件会在执行前暂停，等你在这个会话里决定允许或拒绝。无确认卡片的其他工具和其他会话不受影响。",
+          "notice": "",
+          "error": "",
+          "hint": "",
+          "overflow": false
+        },
+        "toolCards": 0
+      }
+    },
+    {
+      "name": "axe after approved Bash result reports zero violations (incomplete color-contrast is NOT a WCAG pass)",
+      "ok": true,
+      "detail": {
+        "violations": 0,
+        "violationNodes": 0,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 22
+          }
+        ],
+        "incompleteNodes": 22
+      }
+    },
+    {
+      "name": "reload after allowed Bash never reopens the settled approval, keeps the answer and still shows confirmation on",
+      "ok": true,
+      "detail": {
+        "card": false,
+        "hasAnswer": true,
+        "switchChecked": "true"
+      }
+    },
+    {
+      "name": "real browser composer contains the intended prompt (327 chars)",
+      "ok": true,
+      "detail": {
+        "length": 327,
+        "actualLength": 327
+      }
+    },
+    {
+      "name": "a later effectful Write also pauses at a correctly anchored approval card",
+      "ok": true,
+      "detail": {
+        "cardTop": 157,
+        "cardBottom": 524,
+        "scrollTop": 71,
+        "scrollBottom": 575,
+        "windowScrollY": 243,
+        "viewportHeight": 900,
+        "visibleTop": 71,
+        "headingTop": 213,
+        "headingVisible": true,
+        "scrollOffset": 662,
+        "mainScrollTop": 0,
+        "cardFullyVisible": true,
+        "approvalWait": true,
+        "waitText": "等待你处理上方的工具确认 选择允许或不允许后才会继续本轮；输入草稿和待发内容都会保留。 停止本轮",
+        "waitButton": {
+          "text": "停止本轮",
+          "disabled": false,
+          "h": 38,
+          "w": 90,
+          "inView": true
+        },
+        "composerUnmounted": true,
+        "jump": false
+      }
+    },
+    {
+      "name": "real Flash requests one Write approval with the full target path and content, still as a running paused turn",
+      "ok": true,
+      "detail": {
+        "request": {
+          "id": "evt_be265b00378ba286b0af74ece4ec391e",
+          "type": "agent.tool_approval_requested",
+          "approval_id": "apr_59f05fb6835fe66c7846fba9",
+          "call_id": "call_51aea2e0f76349cab785d8c6",
+          "name": "Write",
+          "input": {
+            "file_path": "v491-denied-my56zs3t3a14b.txt",
+            "content": "V491_MUST_NOT_BE_WRITTEN_my56zs3t3a14b"
+          },
+          "processed_at": "2026-12-27T01:51:49.027Z"
+        },
+        "card": {
+          "tool": "Write 文件写入",
+          "heading": "是否允许写入这个文件？",
+          "path": "v491-denied-my56zs3t3a14b.txt",
+          "fields": [
+            {
+              "label": "将写入的完整内容",
+              "count": "38 个字符",
+              "text": "V491_MUST_NOT_BE_WRITTEN_my56zs3t3a14b",
+              "scrollW": 736,
+              "clientW": 736
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Write approval preview includes path, full content field and choice buttons without inherited Bash wording, and no file exists yet",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "text": "允许本次执行",
+            "disabled": false,
+            "x": 323,
+            "y": 436,
+            "w": 108,
+            "h": 38
+          },
+          {
+            "text": "不允许，继续对话",
+            "disabled": false,
+            "x": 441,
+            "y": 436,
+            "w": 134,
+            "h": 38
+          }
+        ],
+        "risk": "批准后，会把上面的内容写入这个路径；已有文件内容可能被覆盖。",
+        "listed": []
+      }
+    },
+    {
+      "name": "axe Write awaiting-denial card reports zero violations (incomplete color-contrast is NOT a WCAG pass)",
+      "ok": true,
+      "detail": {
+        "violations": 0,
+        "violationNodes": 0,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 37
+          }
+        ],
+        "incompleteNodes": 37
+      }
+    },
+    {
+      "name": "denying the same Write resolves denied; the model gets an explicit is_error unexecuted result and continues to an end_turn answer",
+      "ok": true,
+      "detail": {
+        "idle": true,
+        "stop": "end_turn",
+        "decision": "denied",
+        "result": {
+          "is_error": true,
+          "text": "用户拒绝了这次工具调用。未执行 Write。请根据已有信息调整方案；不要原样重试这个调用。"
+        },
+        "answer": [
+          "V491-DENIED-ACK-my56zs3t3a14b"
+        ],
+        "credits": 0.09000000000000001
+      }
+    },
+    {
+      "name": "denied Write created no workspace file, the model did not retry or bypass with another tool, and usage still reflects its honest continuation",
+      "ok": true,
+      "detail": {
+        "files": [],
+        "uses": [
+          "Write"
+        ],
+        "credits": 0.09000000000000001
+      }
+    },
+    {
+      "name": "after denying Write the card is gone and confirmation is still on but available after idle",
+      "ok": true,
+      "detail": {
+        "exists": true,
+        "checked": "true",
+        "disabled": false,
+        "label": "执行前确认",
+        "h": 32,
+        "w": 46,
+        "text": "执行前确认 当前已开启 开启后，Bash 命令、Write 写文件和 Edit 改文件会在执行前暂停，等你在这个会话里决定允许或拒绝。无确认卡片的其他工具和其他会话不受影响。",
+        "note": "开启后，Bash 命令、Write 写文件和 Edit 改文件会在执行前暂停，等你在这个会话里决定允许或拒绝。无确认卡片的其他工具和其他会话不受影响。",
+        "notice": "",
+        "error": "",
+        "hint": "",
+        "overflow": false
+      }
+    },
+    {
+      "name": "axe after denied Write result reports zero violations (incomplete color-contrast is NOT a WCAG pass)",
+      "ok": true,
+      "detail": {
+        "violations": 0,
+        "violationNodes": 0,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 40
+          }
+        ],
+        "incompleteNodes": 40
+      }
+    },
+    {
+      "name": "real pointer can turn confirmation off after the turn; API says false and the off notice is shown",
+      "ok": true,
+      "detail": {
+        "checked": "false",
+        "api": false,
+        "notice": "已关闭本会话的执行前确认。"
+      }
+    },
+    {
+      "name": "real browser composer contains the intended prompt (181 chars)",
+      "ok": true,
+      "detail": {
+        "length": 181,
+        "actualLength": 181
+      }
+    },
+    {
+      "name": "after turning confirmation off, real Bash runs directly with no approval card or approval events and success result",
+      "ok": true,
+      "detail": {
+        "stop": "end_turn",
+        "approvals": 0,
+        "tool": {
+          "permission": "allow",
+          "input": {
+            "command": "printf 'V491_AUTO_RUN_my56zs3t3a14b' > /data/v491-auto-my56zs3t3a14b.txt",
+            "description": "Write auto-run marker file"
+          }
+        },
+        "result": "（命令完成，无输出）",
+        "answer": [
+          "V491-AUTO-DONE-my56zs3t3a14b"
+        ]
+      }
+    },
+    {
+      "name": "confirmation-off direct execution wrote the exact expected workspace file",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "body": {
+          "path": "v491-auto-my56zs3t3a14b.txt",
+          "content": "V491_AUTO_RUN_my56zs3t3a14b",
+          "size": 27,
+          "binary": false,
+          "truncated": false,
+          "revision": "sha256:b9bdda0fcb7e4f13535910f51788bd506c3d596170e9d116bc3cdc21794768c6",
+          "session_id": "sess_f60c89232053506a86ebf5ef"
+        }
+      }
+    },
+    {
+      "name": "axe confirmation-off direct execution result reports zero violations (incomplete color-contrast is NOT a WCAG pass)",
+      "ok": true,
+      "detail": {
+        "violations": 0,
+        "violationNodes": 0,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 61
+          }
+        ],
+        "incompleteNodes": 61
+      }
+    },
+    {
+      "name": "the full flow leaves exactly three successful ordinary turns with no error, no pending card, and both approvals resolved",
+      "ok": true,
+      "detail": {
+        "events": 47,
+        "ledger": 7,
+        "credits": 0.3,
+        "counts": {
+          "session.updated": 2,
+          "user.message": 3,
+          "session.status_running": 3,
+          "span.model_request_start": 7,
+          "agent.thinking": 4,
+          "span.model_request_end": 7,
+          "agent.tool_approval_requested": 2,
+          "agent.tool_approval_resolved": 2,
+          "agent.tool_use": 4,
+          "agent.tool_result": 4,
+          "agent.message": 3,
+          "session.usage": 3,
+          "session.status_idle": 3
+        }
+      }
+    },
+    {
+      "name": "no browser console, runtime, log or HTTP API error occurred in this real QA flow",
+      "ok": true,
+      "detail": {
+        "console": 0,
+        "runtime": 0,
+        "log": 0,
+        "http": 0,
+        "consoleSamples": [],
+        "runtimeSamples": [],
+        "httpSamples": []
+      }
+    },
+    {
+      "name": "finally removes this run own Session and verifies it is no longer visible",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "after": 404
+      }
+    },
+    {
+      "name": "finally archives this run own QA Agent without touching unrelated Agents",
+      "ok": true,
+      "detail": {
+        "archive": 200,
+        "archived": true
+      }
+    }
+  ],
+  "axe": [
+    {
+      "state": "v491-desktop-confirm-off",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 39,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 4
+        }
+      ],
+      "incompleteNodes": 4
+    },
+    {
+      "state": "v491-desktop-confirm-on-reloaded",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 40,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 2
+        }
+      ],
+      "incompleteNodes": 2
+    },
+    {
+      "state": "v491-desktop-bash-awaiting-approval",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 38,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 15
+        }
+      ],
+      "incompleteNodes": 15
+    },
+    {
+      "state": "v491-desktop-bash-approved-result",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 42,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 22
+        }
+      ],
+      "incompleteNodes": 22
+    },
+    {
+      "state": "v491-desktop-write-awaiting-denial",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 39,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 37
+        }
+      ],
+      "incompleteNodes": 37
+    },
+    {
+      "state": "v491-desktop-write-denied-result",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 44,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 40
+        }
+      ],
+      "incompleteNodes": 40
+    },
+    {
+      "state": "v491-desktop-confirm-off-bash-auto",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 44,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 61
+        }
+      ],
+      "incompleteNodes": 61
+    }
+  ],
+  "screens": [
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v491-desktop-01-confirm-off.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v491-desktop-02-confirm-on-reloaded.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v491-desktop-03-bash-awaiting-approval.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v491-desktop-04-bash-approved-result.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v491-desktop-05-write-awaiting-denial.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v491-desktop-06-write-denied-result.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v491-desktop-07-confirm-off-bash-auto.png"
+  ],
+  "states": {
+    "confirmOff": {
+      "exists": true,
+      "checked": "false",
+      "disabled": false,
+      "label": "执行前确认",
+      "h": 32,
+      "w": 46,
+      "text": "执行前确认 当前未开启 开启后，Bash 命令、Write 写文件和 Edit 改文件会在执行前暂停，等你在这个会话里决定允许或拒绝。无确认卡片的其他工具和其他会话不受影响。",
+      "note": "开启后，Bash 命令、Write 写文件和 Edit 改文件会在执行前暂停，等你在这个会话里决定允许或拒绝。无确认卡片的其他工具和其他会话不受影响。",
+      "notice": "",
+      "error": "",
+      "hint": "",
+      "overflow": false
+    },
+    "confirmOn": {
+      "exists": true,
+      "checked": "true",
+      "disabled": false,
+      "label": "执行前确认",
+      "h": 32,
+      "w": 46,
+      "text": "执行前确认 当前已开启 开启后，Bash 命令、Write 写文件和 Edit 改文件会在执行前暂停，等你在这个会话里决定允许或拒绝。无确认卡片的其他工具和其他会话不受影响。 已开启本会话的执行前确认。之后 Bash、Write 和 Edit 会在执行前停下来等你决定。",
+      "note": "开启后，Bash 命令、Write 写文件和 Edit 改文件会在执行前暂停，等你在这个会话里决定允许或拒绝。无确认卡片的其他工具和其他会话不受影响。",
+      "notice": "已开启本会话的执行前确认。之后 Bash、Write 和 Edit 会在执行前停下来等你决定。",
+      "error": "",
+      "hint": "",
+      "overflow": false
+    },
+    "confirmReload": {
+      "exists": true,
+      "checked": "true",
+      "disabled": false,
+      "label": "执行前确认",
+      "h": 32,
+      "w": 46,
+      "text": "执行前确认 当前已开启 开启后，Bash 命令、Write 写文件和 Edit 改文件会在执行前暂停，等你在这个会话里决定允许或拒绝。无确认卡片的其他工具和其他会话不受影响。",
+      "note": "开启后，Bash 命令、Write 写文件和 Edit 改文件会在执行前暂停，等你在这个会话里决定允许或拒绝。无确认卡片的其他工具和其他会话不受影响。",
+      "notice": "",
+      "error": "",
+      "hint": "",
+      "overflow": false
+    },
+    "bashAnchorTimeline": [
+      {
+        "t": 5877,
+        "scrollY": 243,
+        "innerHeight": 900,
+        "vv": {
+          "h": 900,
+          "offsetTop": 0,
+          "pageTop": 243,
+          "scale": 1
+        },
+        "chat": {
+          "top": 71,
+          "bottom": 575,
+          "h": 504
+        },
+        "card": {
+          "top": 157,
+          "bottom": 524,
+          "h": 367
+        },
+        "heading": {
+          "top": 213,
+          "bottom": 239
+        },
+        "head": {
+          "top": -111,
+          "bottom": -17,
+          "h": 94
+        },
+        "main": {
+          "top": -4,
+          "bottom": 658,
+          "h": 662
+        },
+        "topbar": {
+          "top": 0,
+          "bottom": 59,
+          "h": 59
+        },
+        "docH": 2591,
+        "bodyH": 2591,
+        "active": "BODY",
+        "chatScroll": 174
+      },
+      {
+        "t": 5980,
+        "scrollY": 243,
+        "innerHeight": 900,
+        "vv": {
+          "h": 900,
+          "offsetTop": 0,
+          "pageTop": 243,
+          "scale": 1
+        },
+        "chat": {
+          "top": 71,
+          "bottom": 575,
+          "h": 504
+        },
+        "card": {
+          "top": 157,
+          "bottom": 524,
+          "h": 367
+        },
+        "heading": {
+          "top": 213,
+          "bottom": 239
+        },
+        "head": {
+          "top": -111,
+          "bottom": -17,
+          "h": 94
+        },
+        "main": {
+          "top": -4,
+          "bottom": 658,
+          "h": 662
+        },
+        "topbar": {
+          "top": 0,
+          "bottom": 59,
+          "h": 59
+        },
+        "docH": 2591,
+        "bodyH": 2591,
+        "active": "BODY",
+        "chatScroll": 174
+      },
+      {
+        "t": 6184,
+        "scrollY": 243,
+        "innerHeight": 900,
+        "vv": {
+          "h": 900,
+          "offsetTop": 0,
+          "pageTop": 243,
+          "scale": 1
+        },
+        "chat": {
+          "top": 71,
+          "bottom": 575,
+          "h": 504
+        },
+        "card": {
+          "top": 157,
+          "bottom": 524,
+          "h": 367
+        },
+        "heading": {
+          "top": 213,
+          "bottom": 239
+        },
+        "head": {
+          "top": -111,
+          "bottom": -17,
+          "h": 94
+        },
+        "main": {
+          "top": -4,
+          "bottom": 658,
+          "h": 662
+        },
+        "topbar": {
+          "top": 0,
+          "bottom": 59,
+          "h": 59
+        },
+        "docH": 2750,
+        "bodyH": 2750,
+        "active": "BODY",
+        "chatScroll": 174
+      },
+      {
+        "t": 6488,
+        "scrollY": 243,
+        "innerHeight": 900,
+        "vv": {
+          "h": 900,
+          "offsetTop": 0,
+          "pageTop": 243,
+          "scale": 1
+        },
+        "chat": {
+          "top": 71,
+          "bottom": 575,
+          "h": 504
+        },
+        "card": {
+          "top": 157,
+          "bottom": 524,
+          "h": 367
+        },
+        "heading": {
+          "top": 213,
+          "bottom": 239
+        },
+        "head": {
+          "top": -111,
+          "bottom": -17,
+          "h": 94
+        },
+        "main": {
+          "top": -4,
+          "bottom": 658,
+          "h": 662
+        },
+        "topbar": {
+          "top": 0,
+          "bottom": 59,
+          "h": 59
+        },
+        "docH": 2750,
+        "bodyH": 2750,
+        "active": "BODY",
+        "chatScroll": 174
+      }
+    ],
+    "bashApprovalAnchor": {
+      "cardTop": 157,
+      "cardBottom": 524,
+      "scrollTop": 71,
+      "scrollBottom": 575,
+      "windowScrollY": 243,
+      "viewportHeight": 900,
+      "visibleTop": 71,
+      "headingTop": 213,
+      "headingVisible": true,
+      "scrollOffset": 174,
+      "mainScrollTop": 0,
+      "cardFullyVisible": true,
+      "approvalWait": true,
+      "waitText": "等待你处理上方的工具确认 选择允许或不允许后才会继续本轮；输入草稿和待发内容都会保留。 停止本轮",
+      "waitButton": {
+        "text": "停止本轮",
+        "disabled": false,
+        "h": 38,
+        "w": 90,
+        "inView": true
+      },
+      "composerUnmounted": true,
+      "jump": false
+    },
+    "bashPending": {
+      "exists": true,
+      "id": "apr_66a9d2b0acda77180ea3aefe",
+      "kicker": "执行前确认",
+      "tool": "Bash 命令",
+      "heading": "是否允许运行这条命令？",
+      "lead": "智能体已暂停，正在等待你决定这一次工具调用。只有你选择允许，它才会执行，并在拿到结果后继续本轮。",
+      "path": "",
+      "extra": "工具说明：Write marker file",
+      "fields": [
+        {
+          "label": "完整命令",
+          "count": "76 个字符",
+          "text": "printf 'V491_APPROVED_my56zs3t3a14b' > /data/v491-approved-my56zs3t3a14b.txt",
+          "scrollW": 736,
+          "clientW": 736
+        }
+      ],
+      "risk": "批准后，Bash 会在本会话的沙箱里执行这条完整命令并读写文件；如果环境允许联网，它也可能访问网络。",
+      "note": "这次选择只确认当前这一项工具调用，不会更改本会话设置，也不会调用模型或额外收费。拒绝后，智能体会看到“未执行”的结果并尝试继续。",
+      "status": "",
+      "error": "",
+      "buttons": [
+        {
+          "text": "允许本次执行",
+          "disabled": false,
+          "x": 323,
+          "y": 436,
+          "w": 108,
+          "h": 38
+        },
+        {
+          "text": "不允许，继续对话",
+          "disabled": false,
+          "x": 441,
+          "y": 436,
+          "w": 134,
+          "h": 38
+        }
+      ],
+      "cardRect": {
+        "x": 302,
+        "y": 157,
+        "w": 780,
+        "h": 367
+      },
+      "docOverflow": false,
+      "cardRight": 1082,
+      "cardLeft": 302
+    },
+    "afterApprovalDraft": {
+      "value": "还要保留的本地草稿 my56zs3t3a14b",
+      "disabled": false,
+      "waitBar": false,
+      "sendDisabled": false
+    },
+    "afterBashApproved": {
+      "confirm": {
+        "exists": true,
+        "checked": "true",
+        "disabled": false,
+        "label": "执行前确认",
+        "h": 32,
+        "w": 46,
+        "text": "执行前确认 当前已开启 开启后，Bash 命令、Write 写文件和 Edit 改文件会在执行前暂停，等你在这个会话里决定允许或拒绝。无确认卡片的其他工具和其他会话不受影响。",
+        "note": "开启后，Bash 命令、Write 写文件和 Edit 改文件会在执行前暂停，等你在这个会话里决定允许或拒绝。无确认卡片的其他工具和其他会话不受影响。",
+        "notice": "",
+        "error": "",
+        "hint": "",
+        "overflow": false
+      },
+      "toolCards": 0
+    },
+    "afterBashReload": {
+      "card": false,
+      "hasAnswer": true,
+      "switchChecked": "true"
+    },
+    "writeAnchorTimeline": [
+      {
+        "t": 4874,
+        "scrollY": 243,
+        "innerHeight": 900,
+        "vv": {
+          "h": 900,
+          "offsetTop": 0,
+          "pageTop": 243,
+          "scale": 1
+        },
+        "chat": {
+          "top": 71,
+          "bottom": 575,
+          "h": 504
+        },
+        "card": {
+          "top": 157,
+          "bottom": 524,
+          "h": 367
+        },
+        "heading": {
+          "top": 213,
+          "bottom": 239
+        },
+        "head": {
+          "top": -111,
+          "bottom": -17,
+          "h": 94
+        },
+        "main": {
+          "top": -4,
+          "bottom": 658,
+          "h": 662
+        },
+        "topbar": {
+          "top": 0,
+          "bottom": 59,
+          "h": 59
+        },
+        "docH": 2779,
+        "bodyH": 2779,
+        "active": "BODY",
+        "chatScroll": 662
+      },
+      {
+        "t": 4978,
+        "scrollY": 243,
+        "innerHeight": 900,
+        "vv": {
+          "h": 900,
+          "offsetTop": 0,
+          "pageTop": 243,
+          "scale": 1
+        },
+        "chat": {
+          "top": 71,
+          "bottom": 575,
+          "h": 504
+        },
+        "card": {
+          "top": 157,
+          "bottom": 524,
+          "h": 367
+        },
+        "heading": {
+          "top": 213,
+          "bottom": 239
+        },
+        "head": {
+          "top": -111,
+          "bottom": -17,
+          "h": 94
+        },
+        "main": {
+          "top": -4,
+          "bottom": 658,
+          "h": 662
+        },
+        "topbar": {
+          "top": 0,
+          "bottom": 59,
+          "h": 59
+        },
+        "docH": 2779,
+        "bodyH": 2779,
+        "active": "BODY",
+        "chatScroll": 662
+      },
+      {
+        "t": 5181,
+        "scrollY": 243,
+        "innerHeight": 900,
+        "vv": {
+          "h": 900,
+          "offsetTop": 0,
+          "pageTop": 243,
+          "scale": 1
+        },
+        "chat": {
+          "top": 71,
+          "bottom": 575,
+          "h": 504
+        },
+        "card": {
+          "top": 157,
+          "bottom": 524,
+          "h": 367
+        },
+        "heading": {
+          "top": 213,
+          "bottom": 239
+        },
+        "head": {
+          "top": -111,
+          "bottom": -17,
+          "h": 94
+        },
+        "main": {
+          "top": -4,
+          "bottom": 658,
+          "h": 662
+        },
+        "topbar": {
+          "top": 0,
+          "bottom": 59,
+          "h": 59
+        },
+        "docH": 2779,
+        "bodyH": 2779,
+        "active": "BODY",
+        "chatScroll": 662
+      },
+      {
+        "t": 5483,
+        "scrollY": 243,
+        "innerHeight": 900,
+        "vv": {
+          "h": 900,
+          "offsetTop": 0,
+          "pageTop": 243,
+          "scale": 1
+        },
+        "chat": {
+          "top": 71,
+          "bottom": 575,
+          "h": 504
+        },
+        "card": {
+          "top": 157,
+          "bottom": 524,
+          "h": 367
+        },
+        "heading": {
+          "top": 213,
+          "bottom": 239
+        },
+        "head": {
+          "top": -111,
+          "bottom": -17,
+          "h": 94
+        },
+        "main": {
+          "top": -4,
+          "bottom": 658,
+          "h": 662
+        },
+        "topbar": {
+          "top": 0,
+          "bottom": 59,
+          "h": 59
+        },
+        "docH": 2779,
+        "bodyH": 2779,
+        "active": "BODY",
+        "chatScroll": 662
+      }
+    ],
+    "writeDenialAnchor": {
+      "cardTop": 157,
+      "cardBottom": 524,
+      "scrollTop": 71,
+      "scrollBottom": 575,
+      "windowScrollY": 243,
+      "viewportHeight": 900,
+      "visibleTop": 71,
+      "headingTop": 213,
+      "headingVisible": true,
+      "scrollOffset": 662,
+      "mainScrollTop": 0,
+      "cardFullyVisible": true,
+      "approvalWait": true,
+      "waitText": "等待你处理上方的工具确认 选择允许或不允许后才会继续本轮；输入草稿和待发内容都会保留。 停止本轮",
+      "waitButton": {
+        "text": "停止本轮",
+        "disabled": false,
+        "h": 38,
+        "w": 90,
+        "inView": true
+      },
+      "composerUnmounted": true,
+      "jump": false
+    },
+    "writePending": {
+      "exists": true,
+      "id": "apr_59f05fb6835fe66c7846fba9",
+      "kicker": "执行前确认",
+      "tool": "Write 文件写入",
+      "heading": "是否允许写入这个文件？",
+      "lead": "智能体已暂停，正在等待你决定这一次工具调用。只有你选择允许，它才会执行，并在拿到结果后继续本轮。",
+      "path": "v491-denied-my56zs3t3a14b.txt",
+      "extra": "",
+      "fields": [
+        {
+          "label": "将写入的完整内容",
+          "count": "38 个字符",
+          "text": "V491_MUST_NOT_BE_WRITTEN_my56zs3t3a14b",
+          "scrollW": 736,
+          "clientW": 736
+        }
+      ],
+      "risk": "批准后，会把上面的内容写入这个路径；已有文件内容可能被覆盖。",
+      "note": "这次选择只确认当前这一项工具调用，不会更改本会话设置，也不会调用模型或额外收费。拒绝后，智能体会看到“未执行”的结果并尝试继续。",
+      "status": "",
+      "error": "",
+      "buttons": [
+        {
+          "text": "允许本次执行",
+          "disabled": false,
+          "x": 323,
+          "y": 436,
+          "w": 108,
+          "h": 38
+        },
+        {
+          "text": "不允许，继续对话",
+          "disabled": false,
+          "x": 441,
+          "y": 436,
+          "w": 134,
+          "h": 38
+        }
+      ],
+      "cardRect": {
+        "x": 302,
+        "y": 157,
+        "w": 780,
+        "h": 367
+      },
+      "docOverflow": false,
+      "cardRight": 1082,
+      "cardLeft": 302
+    },
+    "afterWriteDenied": {
+      "confirm": {
+        "exists": true,
+        "checked": "true",
+        "disabled": false,
+        "label": "执行前确认",
+        "h": 32,
+        "w": 46,
+        "text": "执行前确认 当前已开启 开启后，Bash 命令、Write 写文件和 Edit 改文件会在执行前暂停，等你在这个会话里决定允许或拒绝。无确认卡片的其他工具和其他会话不受影响。",
+        "note": "开启后，Bash 命令、Write 写文件和 Edit 改文件会在执行前暂停，等你在这个会话里决定允许或拒绝。无确认卡片的其他工具和其他会话不受影响。",
+        "notice": "",
+        "error": "",
+        "hint": "",
+        "overflow": false
+      }
+    },
+    "confirmDisabledAgain": {
+      "exists": true,
+      "checked": "false",
+      "disabled": false,
+      "label": "执行前确认",
+      "h": 32,
+      "w": 46,
+      "text": "执行前确认 当前未开启 开启后，Bash 命令、Write 写文件和 Edit 改文件会在执行前暂停，等你在这个会话里决定允许或拒绝。无确认卡片的其他工具和其他会话不受影响。 已关闭本会话的执行前确认。",
+      "note": "开启后，Bash 命令、Write 写文件和 Edit 改文件会在执行前暂停，等你在这个会话里决定允许或拒绝。无确认卡片的其他工具和其他会话不受影响。",
+      "notice": "已关闭本会话的执行前确认。",
+      "error": "",
+      "hint": "",
+      "overflow": false
+    }
+  },
+  "turns": {
+    "before": {
+      "events": 1,
+      "ledgerRows": 0,
+      "credits": 0
+    },
+    "bashPending": {
+      "request": {
+        "id": "evt_83a53de7b6aa1feeb7196835a601d64d",
+        "type": "agent.tool_approval_requested",
+        "approval_id": "apr_66a9d2b0acda77180ea3aefe",
+        "call_id": "call_1cb6eaaaeded47638cd9834b",
+        "name": "Bash",
+        "input": {
+          "command": "printf 'V491_APPROVED_my56zs3t3a14b' > /data/v491-approved-my56zs3t3a14b.txt",
+          "description": "Write marker file"
+        },
+        "processed_at": "2026-12-27T01:51:36.778Z"
+      },
+      "toolUsesForCallBefore": 0,
+      "sessionStatus": "running",
+      "readStatus": 404
+    },
+    "bash": {
+      "stopReason": "end_turn",
+      "toolUses": [
+        {
+          "id": "evt_e5850dc08d17c982a6a8703d62160f7e",
+          "name": "Bash",
+          "call_id": "call_1cb6eaaaeded47638cd9834b",
+          "permission": "approved",
+          "inputBrief": {
+            "command": "printf 'V491_APPROVED_my56zs3t3a14b' > /data/v491-approved-my56zs3t3a14b.txt",
+            "description": "Write marker file"
+          }
+        },
+        {
+          "id": "evt_50dc15d62e546bf52f0df03c0a6d35ff",
+          "name": "Read",
+          "call_id": "call_176ecad586d543d0a55e5f47",
+          "permission": "allow",
+          "inputBrief": {
+            "file_path": "/data/v491-approved-my56zs3t3a14b.txt"
+          }
+        }
+      ],
+      "requestEvents": [
+        {
+          "id": "evt_83a53de7b6aa1feeb7196835a601d64d",
+          "approval_id": "apr_66a9d2b0acda77180ea3aefe",
+          "call_id": "call_1cb6eaaaeded47638cd9834b",
+          "name": "Bash",
+          "input": {
+            "command": "printf 'V491_APPROVED_my56zs3t3a14b' > /data/v491-approved-my56zs3t3a14b.txt",
+            "description": "Write marker file"
+          }
+        }
+      ],
+      "resolvedEvents": [
+        {
+          "id": "evt_21d819bbf9e71454d25fca3cb6568ad8",
+          "approval_id": "apr_66a9d2b0acda77180ea3aefe",
+          "call_id": "call_1cb6eaaaeded47638cd9834b",
+          "name": "Bash",
+          "decision": "approved"
+        }
+      ],
+      "results": [
+        {
+          "id": "evt_53e88df0da28e5a10a14551df35d0a6d",
+          "tool_use_id": "evt_e5850dc08d17c982a6a8703d62160f7e",
+          "is_error": false,
+          "text": "（命令完成，无输出）"
+        },
+        {
+          "id": "evt_cbc93295de5d4ee44223c5688d560362",
+          "tool_use_id": "evt_50dc15d62e546bf52f0df03c0a6d35ff",
+          "is_error": false,
+          "text": "   1  V491_APPROVED_my56zs3t3a14b"
+        }
+      ],
+      "agentMessages": [
+        "V491-BASH-DONE-my56zs3t3a14b"
+      ],
+      "modelRequestSpans": 3,
+      "modelErrors": 0,
+      "sessionErrors": 0,
+      "deltaCount": 19,
+      "types": {
+        "user.message": 1,
+        "session.status_running": 1,
+        "span.model_request_start": 3,
+        "agent.thinking": 2,
+        "span.model_request_end": 3,
+        "agent.tool_approval_requested": 1,
+        "agent.tool_approval_resolved": 1,
+        "agent.tool_use": 2,
+        "agent.tool_result": 2,
+        "agent.message": 1,
+        "session.usage": 1,
+        "session.status_idle": 1
+      },
+      "credits": 0.11,
+      "creditDelta": 0.11,
+      "ledgerCount": 3,
+      "elapsedMs": 3671
+    },
+    "writePending": {
+      "request": {
+        "id": "evt_be265b00378ba286b0af74ece4ec391e",
+        "type": "agent.tool_approval_requested",
+        "approval_id": "apr_59f05fb6835fe66c7846fba9",
+        "call_id": "call_51aea2e0f76349cab785d8c6",
+        "name": "Write",
+        "input": {
+          "file_path": "v491-denied-my56zs3t3a14b.txt",
+          "content": "V491_MUST_NOT_BE_WRITTEN_my56zs3t3a14b"
+        },
+        "processed_at": "2026-12-27T01:51:49.027Z"
+      },
+      "listBefore": []
+    },
+    "writeDenied": {
+      "stopReason": "end_turn",
+      "toolUses": [
+        {
+          "id": "evt_3e0b7cc33e07403c347cd386a822ad47",
+          "name": "Write",
+          "call_id": "call_51aea2e0f76349cab785d8c6",
+          "permission": "denied",
+          "inputBrief": {
+            "file_path": "v491-denied-my56zs3t3a14b.txt",
+            "contentLength": 38
+          }
+        }
+      ],
+      "requestEvents": [
+        {
+          "id": "evt_be265b00378ba286b0af74ece4ec391e",
+          "approval_id": "apr_59f05fb6835fe66c7846fba9",
+          "call_id": "call_51aea2e0f76349cab785d8c6",
+          "name": "Write",
+          "input": {
+            "file_path": "v491-denied-my56zs3t3a14b.txt",
+            "content": "V491_MUST_NOT_BE_WRITTEN_my56zs3t3a14b"
+          }
+        }
+      ],
+      "resolvedEvents": [
+        {
+          "id": "evt_359b2ae837140cf3d4eb59a6ef3b755b",
+          "approval_id": "apr_59f05fb6835fe66c7846fba9",
+          "call_id": "call_51aea2e0f76349cab785d8c6",
+          "name": "Write",
+          "decision": "denied"
+        }
+      ],
+      "results": [
+        {
+          "id": "evt_09489d0999a8fa3dec19d237665574be",
+          "tool_use_id": "evt_3e0b7cc33e07403c347cd386a822ad47",
+          "is_error": true,
+          "text": "用户拒绝了这次工具调用。未执行 Write。请根据已有信息调整方案；不要原样重试这个调用。"
+        }
+      ],
+      "agentMessages": [
+        "V491-DENIED-ACK-my56zs3t3a14b"
+      ],
+      "modelRequestSpans": 2,
+      "modelErrors": 0,
+      "sessionErrors": 0,
+      "deltaCount": 14,
+      "types": {
+        "user.message": 1,
+        "session.status_running": 1,
+        "span.model_request_start": 2,
+        "agent.thinking": 1,
+        "span.model_request_end": 2,
+        "agent.tool_approval_requested": 1,
+        "agent.tool_approval_resolved": 1,
+        "agent.tool_use": 1,
+        "agent.tool_result": 1,
+        "agent.message": 1,
+        "session.usage": 1,
+        "session.status_idle": 1
+      },
+      "credits": 0.2,
+      "creditDelta": 0.09000000000000001,
+      "ledgerCount": 5,
+      "elapsedMs": 3075
+    },
+    "confirmOff": {
+      "stopReason": "end_turn",
+      "toolUses": [
+        {
+          "id": "evt_b28bdeb6fd328dcd6ca1e66a517c712f",
+          "name": "Bash",
+          "call_id": "call_51aa46ab35fc44c1b98bcef7",
+          "permission": "allow",
+          "inputBrief": {
+            "command": "printf 'V491_AUTO_RUN_my56zs3t3a14b' > /data/v491-auto-my56zs3t3a14b.txt",
+            "description": "Write auto-run marker file"
+          }
+        }
+      ],
+      "requestEvents": [],
+      "resolvedEvents": [],
+      "results": [
+        {
+          "id": "evt_2e933ccce93641930ec982edadd2558c",
+          "tool_use_id": "evt_b28bdeb6fd328dcd6ca1e66a517c712f",
+          "is_error": false,
+          "text": "（命令完成，无输出）"
+        }
+      ],
+      "agentMessages": [
+        "V491-AUTO-DONE-my56zs3t3a14b"
+      ],
+      "modelRequestSpans": 2,
+      "modelErrors": 0,
+      "sessionErrors": 0,
+      "deltaCount": 12,
+      "types": {
+        "user.message": 1,
+        "session.status_running": 1,
+        "span.model_request_start": 2,
+        "agent.thinking": 1,
+        "span.model_request_end": 2,
+        "agent.tool_use": 1,
+        "agent.tool_result": 1,
+        "agent.message": 1,
+        "session.usage": 1,
+        "session.status_idle": 1
+      },
+      "credits": 0.3,
+      "creditDelta": 0.09999999999999998,
+      "elapsedMs": 5813
+    }
+  },
+  "fixture": {
+    "stamp": "my56zs3t3a14b",
+    "model": "opencode-go:deepseek-v4.1-flash",
+    "agentId": "agent_60175af77ebfa67292406c0d",
+    "sessionId": "sess_f60c89232053506a86ebf5ef",
+    "approvedName": "v491-approved-my56zs3t3a14b.txt",
+    "deniedName": "v491-denied-my56zs3t3a14b.txt",
+    "autoName": "v491-auto-my56zs3t3a14b.txt",
+    "bashCmd": "printf 'V491_APPROVED_my56zs3t3a14b' > /data/v491-approved-my56zs3t3a14b.txt"
+  },
+  "apiCalls": [
+    "POST /api/v1/cloud/sessions/sess_f60c89232053506a86ebf5ef",
+    "POST /api/v1/cloud/sessions/sess_f60c89232053506a86ebf5ef/events",
+    "POST /api/console/sessions/sess_f60c89232053506a86ebf5ef/tool-approvals/apr_66a9d2b0acda77180ea3aefe/decision",
+    "POST /api/console/sessions/sess_f60c89232053506a86ebf5ef/tool-approvals/apr_59f05fb6835fe66c7846fba9/decision"
+  ],
+  "errors": {
+    "console": [],
+    "runtime": [],
+    "log": [],
+    "http": []
+  },
+  "fatal": null,
+  "cleanup": {
+    "session": 200,
+    "agentArchive": 200,
+    "sessionAfter": 404,
+    "agentArchived": true
+  },
+  "shotDiag": {
+    "03-bash-awaiting-approval": {
+      "before": {
+        "t": 6817,
+        "scrollY": 243,
+        "innerHeight": 900,
+        "vv": {
+          "h": 900,
+          "offsetTop": 0,
+          "pageTop": 243,
+          "scale": 1
+        },
+        "chat": {
+          "top": 71,
+          "bottom": 575,
+          "h": 504
+        },
+        "card": {
+          "top": 157,
+          "bottom": 524,
+          "h": 367
+        },
+        "heading": {
+          "top": 213,
+          "bottom": 239
+        },
+        "head": {
+          "top": -111,
+          "bottom": -17,
+          "h": 94
+        },
+        "main": {
+          "top": -4,
+          "bottom": 658,
+          "h": 662
+        },
+        "topbar": {
+          "top": 0,
+          "bottom": 59,
+          "h": 59
+        },
+        "docH": 2750,
+        "bodyH": 2750,
+        "active": "BODY",
+        "chatScroll": 174
+      },
+      "after": {
+        "t": 6919,
+        "scrollY": 243,
+        "innerHeight": 900,
+        "vv": {
+          "h": 900,
+          "offsetTop": 0,
+          "pageTop": 243,
+          "scale": 1
+        },
+        "chat": {
+          "top": 71,
+          "bottom": 575,
+          "h": 504
+        },
+        "card": {
+          "top": 157,
+          "bottom": 524,
+          "h": 367
+        },
+        "heading": {
+          "top": 213,
+          "bottom": 239
+        },
+        "head": {
+          "top": -111,
+          "bottom": -17,
+          "h": 94
+        },
+        "main": {
+          "top": -4,
+          "bottom": 658,
+          "h": 662
+        },
+        "topbar": {
+          "top": 0,
+          "bottom": 59,
+          "h": 59
+        },
+        "docH": 2750,
+        "bodyH": 2750,
+        "active": "BODY",
+        "chatScroll": 174
+      }
+    },
+    "05-write-awaiting-denial": {
+      "before": {
+        "t": 5809,
+        "scrollY": 243,
+        "innerHeight": 900,
+        "vv": {
+          "h": 900,
+          "offsetTop": 0,
+          "pageTop": 243,
+          "scale": 1
+        },
+        "chat": {
+          "top": 71,
+          "bottom": 575,
+          "h": 504
+        },
+        "card": {
+          "top": 157,
+          "bottom": 524,
+          "h": 367
+        },
+        "heading": {
+          "top": 213,
+          "bottom": 239
+        },
+        "head": {
+          "top": -111,
+          "bottom": -17,
+          "h": 94
+        },
+        "main": {
+          "top": -4,
+          "bottom": 658,
+          "h": 662
+        },
+        "topbar": {
+          "top": 0,
+          "bottom": 59,
+          "h": 59
+        },
+        "docH": 2779,
+        "bodyH": 2779,
+        "active": "BODY",
+        "chatScroll": 662
+      },
+      "after": {
+        "t": 5906,
+        "scrollY": 243,
+        "innerHeight": 900,
+        "vv": {
+          "h": 900,
+          "offsetTop": 0,
+          "pageTop": 243,
+          "scale": 1
+        },
+        "chat": {
+          "top": 71,
+          "bottom": 575,
+          "h": 504
+        },
+        "card": {
+          "top": 157,
+          "bottom": 524,
+          "h": 367
+        },
+        "heading": {
+          "top": 213,
+          "bottom": 239
+        },
+        "head": {
+          "top": -111,
+          "bottom": -17,
+          "h": 94
+        },
+        "main": {
+          "top": -4,
+          "bottom": 658,
+          "h": 662
+        },
+        "topbar": {
+          "top": 0,
+          "bottom": 59,
+          "h": 59
+        },
+        "docH": 2779,
+        "bodyH": 2779,
+        "active": "BODY",
+        "chatScroll": 662
+      }
+    }
+  },
+  "final": {
+    "events": 47,
+    "ledger": 7,
+    "credits": 0.3,
+    "counts": {
+      "session.updated": 2,
+      "user.message": 3,
+      "session.status_running": 3,
+      "span.model_request_start": 7,
+      "agent.thinking": 4,
+      "span.model_request_end": 7,
+      "agent.tool_approval_requested": 2,
+      "agent.tool_approval_resolved": 2,
+      "agent.tool_use": 4,
+      "agent.tool_result": 4,
+      "agent.message": 3,
+      "session.usage": 3,
+      "session.status_idle": 3
+    }
+  },
+  "passed": 46,
+  "total": 46,
+  "failed": 0,
+  "elapsed": 37444
+}

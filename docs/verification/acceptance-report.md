@@ -1,6 +1,18 @@
-# 验收报告：v4.90.0 结构化澄清与待回答卡片（v4.89.0 及更早为历史）
+# 验收报告：v4.91.0 执行前确认与工具调用等待（v4.90.0 及更早为历史）
 
-> **当前事实：2026-12-26（Asia/Shanghai）· YangCloud v4.90.0** · [文档中心](../README.md) · [ADR-0114](../decisions/0114-structured-clarification.md) · [实现架构](../architecture/structured-clarification.md) · [API 与状态](../reference/api-clarification.md) · [证据图库](./evidence-gallery.md)
+> **当前事实：2026-12-27（Asia/Shanghai）· YangCloud v4.91.0** · [文档中心](../README.md) · [ADR-0115](../decisions/0115-tool-approval.md) · [实现架构](../architecture/tool-approval.md) · [API 与状态](../reference/api-tool-approval.md) · [证据图库](./evidence-gallery.md)
+
+**交付与边界**：空闲会话右栏新增原生「执行前确认」开关。每会话 `confirm_tool_calls` 默认关，只影响之后 execute／consult 的普通工具步；开启后 Bash、Write、Edit 在真正执行前等待用户。宿主为短期 turn capability 提供 /v1/approval，Runtime 先暂停并请求决定；规范 `agent.tool_approval_requested` 保存完整模型输入，待确认卡展示命令全文／文件路径／待写内容或替换原文、风险及原生「允许本次执行／不允许，继续对话」。只有 approved 才追加 `agent.tool_use` 并执行；denied、cancelled 或 unavailable 返回错误工具结果，文件不被写入。开关复用既有会话更新接口，严格布尔且仅空闲可改，忙碌／终止 409，同值无事件；不修改冻结 Agent、历史、模型、预算或其它会话。等待期间输入区显示专用等待条和停止按钮，普通 composer 卸载但本地草稿与待发内容保留，决定后恢复。移动端真实验收发现祖先 overflow 隐式滚动会把待确认卡裁出视口、普通输入区又挤压卡片：后改 overflow:clip 并把标题对齐在固定顶栏下，改用紧凑等待条；重跑完整可见。新增 console 决策端点 `POST /api/console/sessions/:id/tool-approvals/:approvalId/decision`；无新表、依赖或 ENV，经 ensureColumn 追加 `sessions.confirm_tool_calls`。等待登记只在宿主内存，取消、替换或重启会作废旧项并 fail-closed；没有持久待办、提醒、多批准人。direct／recap／无工具收尾不触发，其他工具、技能、网络或获批 Bash 内的间接操作不在边界内；不是通用权限控制。
+
+**真实浏览器验收**：加固生产真实 Chrome159，自建隔离 OpenCode Go Flash execute Agent 与其自有 QA 会话。桌面 1440×900 真实鼠标与手机 390×844 真实触控各 **46/46**（共 **92/92**）；console／runtime／log／http 错误数组全空，清理自建会话 DELETE 200→GET 404、归档自建 Agent 200。默认确认关；在右栏开关开启并硬刷新后开关与说明保留。每视口三轮真实模型：① Bash 命令先出现待确认卡且没有 tool_use／执行结果，完整命令、两个决定、等待条及停止按钮都可读；待决时真实输入本地多行草稿，批准之前文件不存在。点允许后先记录 approved 的 tool_use 才执行 Bash，再 Read 确认写入标记、给出答复；普通输入框恢复且精确保留原草稿。② Write 待确认卡展示全部路径与待写内容；点「不允许，继续对话」后文件不存在，错误结果送回模型并给出可读答复。③ 关开关后下一条 Bash 无需确认自动执行成功。桌面 7 次模型调用／47 条规范事件／7 条账本／**0.30 credits**，手机 7／45／7／**0.28 credits**，每端各2条 requested 与 resolved。两视口各7状态截屏、JSON报告和 axe 审计均归档[证据图库](./evidence-gallery.md)，自建夹具已清理。
+
+**自动门槛**：新增 `tests/tool-approval.test.ts`（`pnpm test:tool-approval`）**7 项通过**：opt-in 与严格 Bash／Write／Edit 参数及长度边界、等待规范事件与错工作区／错会话决定不能解除、拒绝／取消／替换待决只结算一次、gateway capability 等待真实决定且不计作模型调用、投影只露开启且运行中最新未决项、完整预览不静默截断、SSR 转义模型输入和两个原生决定。真实 Docker `tests/runtime.test.ts` **35 项通过**，新增整合覆盖：等待决定后先写 tool_use 再执行，拒绝时工具不执行。全量 `pnpm verify` 退出 0（`.research/qa/v491-final-verify.log`）：所有测试套件通过／**274 TS/TSX 模块／274 节点／0 本地环／0 层违规／Session 组合100模块／Vite2017**。最终构建资产 `index-BVvm5zGy.css`384.86kB（gzip71.90）、`index-DJs3rRSz.js`1,245.35kB（gzip368.78）。
+
+**文档校验**：`pnpm docs:check` 退出 0：284 个 Markdown（283 篇 docs）、8702 个相对链接、283 篇可达、13 张图、1034 个 PNG、围栏错误 0、秘密命中 0、错误 0。
+
+**可访问性与未覆盖边界**：两视口各七状态实际 Axe violations=[] 且无未检查的 violation 节点；desktop incomplete color-contrast 节点依次 [4,2,15,22,37,40,61]、mobile [2,0,13,21,35,39,60]，工具未判定的 incomplete 绝不当通过或 WCAG 认证。真实 Chrome 验收确认移动端卡片被裁与等待区空间的问题修复后，再重跑两视口全部通过；自动检查不等于人工视觉或读屏器验收。仅代表 OpenCode Go Flash 与自建隔离夹具，不等同其它模型／provider、实体手机、读屏器或全浏览器。模型生成的命令、路径、文字是不可信输入，经 React 文本转义，不解释 HTML 或自动执行；全量调用详情可能包含敏感数据，同工作区成员可在规范事件与界面读取。批准一次只对这次调用，无角色、多人签署、热修改或对所有工具的统一围栏；不提供语义安全审核、持久审批、通知或超时。单机 Docker 共享内核非强 VM／HA／恰好一次，软预算可超一格，答复语义未核验。
+
+## 历史验收：v4.90.0 结构化澄清与待回答卡片（原交付记录）
 
 **交付与边界**：execute／consult 普通有工具回合新增原生 `AskUserQuestion`，可询问 1–4 题、每题 2–6 个互不重复的选项，支持单选、多选与可选补充；成功时必须是这一批唯一的工具调用，写入既有规范 `agent.tool_use`／`agent.tool_result` 后以 `stop_reason.type=requires_action` 进入 idle，不再请求模型。direct／recap 无此工具，自动无工具收尾也不能问；混合批次／无效输入只向模型返回错误，不显示卡片。前端只对 idle＋成功规范结果显示卡片：标题 h2、原生 radio／checkbox、补充 textarea；选择只存在本地，点「把回答填入输入框」把带题面的普通文字追加到现有输入框草稿末尾并保留旧文字和图片，不自动发送、不写任何 API、不调模型。用户明确点发送才走既有普通 `user.message` 并开始下一正常回合。待回答时不会自动提升排队的下一轮消息。无新表／列、公开 REST 路由、事件类型、环境变量或依赖；没有单独回答／跳过 API、跨刷新表单草稿或超时提醒。等待卡初现／刷新恢复时对准标题进入可见视口，待答期间不浮出「回到最新」挡表单；发送后真实窗口回到会话区。提示和表单不替代语义核验、审批或权限控制。
 

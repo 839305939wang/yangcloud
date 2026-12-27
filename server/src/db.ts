@@ -82,7 +82,7 @@ export function initDb(): void {
       id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, agent_id TEXT NOT NULL, environment_id TEXT,
       memory_store_id TEXT, title TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'idle',
       model TEXT, archived_at TEXT, metadata TEXT NOT NULL DEFAULT '{}', stop_reason TEXT,
-      pinned_at TEXT, web_tools_enabled INTEGER NOT NULL DEFAULT 0,
+      pinned_at TEXT, web_tools_enabled INTEGER NOT NULL DEFAULT 0, confirm_tool_calls INTEGER NOT NULL DEFAULT 0,
       total_credits REAL NOT NULL DEFAULT 0, input_tokens INTEGER NOT NULL DEFAULT 0, output_tokens INTEGER NOT NULL DEFAULT 0,
       last_message_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
     );
@@ -261,6 +261,8 @@ function migrate(): void {
   ensureColumn('sessions', 'pinned_at', 'TEXT');
   // v4.67: explicit per-session opt-in to add WebSearch and WebFetch to future turns without editing the Agent.
   ensureColumn('sessions', 'web_tools_enabled', 'INTEGER NOT NULL DEFAULT 0');
+  // v4.91: opt-in per-session confirmation before Bash, Write or Edit may run in a future turn.
+  ensureColumn('sessions', 'confirm_tool_calls', 'INTEGER NOT NULL DEFAULT 0');
   // v4.82: NULL follows the server default; an explicit 1–64 applies to future ordinary turns only.
   ensureColumn('sessions', 'max_steps', 'INTEGER');
   // v4.63: this turn may only close over existing results, with no tool definitions or retries that execute tools.

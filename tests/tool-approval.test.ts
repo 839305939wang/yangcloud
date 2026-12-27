@@ -1,0 +1,110 @@
+// Tool approval service and projection tests. No provider call, Docker, or browser is required.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'yangcloud-tool-approval-'));
+process.env.YANGCLOUD_DATA_DIR = temp;
+process.env.YANGCLOUD_MODEL_GATEWAY_BIND = '127.0.0.1';
+process.env.YANGCLOUD_MODEL_GATEWAY_PORT = '0';
+delete process.env.YANGCLOUD_MODEL_GATEWAY_URL;
+delete process.env.YANGCLOUD_MODEL_CAPABILITY_TTL_MS;
+const { initDb } = await import('../server/src/db.ts');
+const { listEventRows } = await import('../server/src/events.ts');
+const { runWithContext } = await import('../server/src/tenant.ts');
+const { newSessionFromBody } = await import('../server/src/services/session-service.ts');
+const { requestToolApproval, resolveToolApproval, cancelSessionToolApprovals, pendingToolApprovalCount, ToolApprovalInputError } = await import('../server/src/tool-approval.ts');
+const { startModelGateway, stopModelGateway, issueModelCapability, revokeModelCapability, modelGatewayStatus } = await import('../server/src/model-gateway.ts');
+const { pendingToolApproval, previewToolApproval } = await import('../web/src/features/session/toolApprovalModel.ts');
+const { default: PendingToolApprovalCard } = await import('../web/src/features/session/PendingToolApprovalCard.tsx');
+initDb();
+let passed = 0; let failed = 0;
+async function check(name: string, fn: () => Promise<void> | void): Promise<void> { try { await fn(); passed++; console.log('  ✓ ' + name); } catch (e: any) { failed++; console.error('  ✗ ' + name + '\n    ' + String(e?.stack || e).split('\n').slice(0, 7).join('\n    ')); } }
+const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+const session = runWithContext({ workspaceId: 'ws_local', userId: 'test', role: 'owner', auth: 'system' }, () => newSessionFromBody({ agent: 'agt_fullstack', title: 'Tool approval unit fixture' })) as any;
+const cap = { workspaceId: 'ws_local', sessionId: session.id, turnId: 'turn_approval_unit', confirmToolCalls: true };
+const requestedEvents = () => listEventRows('SELECT seq,id,type,payload,created_at FROM events WHERE session_id=? AND type=? ORDER BY seq', session.id, 'agent.tool_approval_requested').map(r => r.event);
+const resolvedEvents = () => listEventRows('SELECT seq,id,type,payload,created_at FROM events WHERE session_id=? AND type=? ORDER BY seq', session.id, 'agent.tool_approval_resolved').map(r => r.event);
+async function rejectedCode(fn: () => unknown, code: string): Promise<void> { let caught: any = null; try { await fn(); } catch (e) { caught = e; } assert.ok(caught, 'expected rejection ' + code); assert.equal(caught.code, code, 'error code'); assert.ok(caught instanceof ToolApprovalInputError, 'typed approval input error'); }
+await check('approval requests require opt-in and a strict Bash/Write/Edit payload', async () => {
+  await rejectedCode(() => requestToolApproval({ ...cap, confirmToolCalls: false }, { call_id: 'x', name: 'Bash', input: { command: 'pwd' } }), 'tool_approval_not_enabled');
+  for (const raw of [null, [], 'x', 4, {}]) await rejectedCode(() => requestToolApproval(cap, raw), 'invalid_tool_approval');
+  await rejectedCode(() => requestToolApproval(cap, { call_id: ' ', name: 'Bash', input: {} }), 'invalid_tool_approval');
+  await rejectedCode(() => requestToolApproval(cap, { call_id: 'x', name: 'Read', input: { file_path: '/data/a' } }), 'invalid_tool_approval');
+  await rejectedCode(() => requestToolApproval(cap, { call_id: 'x', name: 'Bash', input: ['pwd'] }), 'invalid_tool_approval');
+  await rejectedCode(() => requestToolApproval(cap, { call_id: 'x', name: 'Write', input: { content: 'x'.repeat(1024 * 1024 + 100) } }), 'tool_approval_too_large');
+  assert.equal(requestedEvents().length, 0, 'invalid requests never create confirmation events');
+});
+let firstApprovalId = '';
+await check('request waits as a canonical event until an allowed, tenant-correct resolution', async () => {
+  const pending = requestToolApproval(cap, { call_id: 'call_unit_allow', name: 'Bash', input: { command: 'printf OK', timeout: 15 } });
+  await sleep(0); assert.equal(pendingToolApprovalCount(session.id), 1, 'one waiting confirmation');
+  const events = requestedEvents(); assert.equal(events.length, 1, 'requested event persisted'); firstApprovalId = events[0].approval_id;
+  assert.match(firstApprovalId, /^apr_[a-f0-9]{24}$/); assert.equal(events[0].call_id, 'call_unit_allow'); assert.equal(events[0].name, 'Bash'); assert.equal(events[0].input.command, 'printf OK'); assert.ok(events[0].processed_at, 'public event timestamp');
+  assert.equal(resolveToolApproval('ws_other', session.id, firstApprovalId, 'approved').status, 'missing', 'foreign workspace cannot allow');
+  assert.equal(resolveToolApproval('ws_local', 'sess_other', firstApprovalId, 'approved').status, 'missing', 'another session cannot allow');
+  assert.equal(pendingToolApprovalCount(session.id), 1, 'wrong scope leaves request pending'); assert.equal(resolvedEvents().length, 0);
+  const result = resolveToolApproval('ws_local', session.id, firstApprovalId, 'approved'); assert.equal(result.status, 'approved');
+  assert.deepEqual(await pending, { approvalId: firstApprovalId, decision: 'approved' }); assert.equal(pendingToolApprovalCount(session.id), 0);
+  const outcomes = resolvedEvents(); assert.equal(outcomes.length, 1, 'resolved event persisted'); assert.equal(outcomes[0].approval_id, firstApprovalId); assert.equal(outcomes[0].decision, 'approved');
+  assert.equal(resolveToolApproval('ws_local', session.id, firstApprovalId, 'denied').status, 'missing', 'settled request cannot be reversed');
+});
+await check('denial, abort, and replacing stale requests always settle exactly once', async () => {
+  const denied = requestToolApproval(cap, { call_id: 'call_unit_deny', name: 'Write', input: { file_path: '/data/never.txt', content: 'x' } }); await sleep(0);
+  const denyEvent = requestedEvents().at(-1)!; assert.equal(resolveToolApproval('ws_local', session.id, denyEvent.approval_id, 'denied').status, 'denied');
+  assert.deepEqual(await denied, { approvalId: denyEvent.approval_id, decision: 'denied' }, 'explicit denial is returned to Runtime');
+  const ac = new AbortController(); const aborted = requestToolApproval(cap, { call_id: 'call_unit_abort', name: 'Edit', input: { file_path: '/data/x', old_string: 'a', new_string: 'b' } }, ac.signal); await sleep(0); ac.abort();
+  assert.deepEqual(await aborted, { approvalId: requestedEvents().at(-1)!.approval_id, decision: 'cancelled' }, 'abort resolves cancelled');
+  assert.equal((await requestToolApproval(cap, { call_id: 'ignored', name: 'Bash', input: {} }, ac.signal)).decision, 'cancelled', 'already-aborted signal never creates a card');
+  const beforeBad = requestedEvents().length; const beforeOutcomes = resolvedEvents().length;
+  const old = requestToolApproval(cap, { call_id: 'call_unit_old', name: 'Bash', input: { command: 'one' } }); await sleep(0); const oldId = requestedEvents().at(-1)!.approval_id;
+  const fresh = requestToolApproval(cap, { call_id: 'call_unit_fresh', name: 'Bash', input: { command: 'two' } }); await sleep(0); const freshId = requestedEvents().at(-1)!.approval_id;
+  assert.equal((await old).decision, 'cancelled', 'new request cancels stale promise'); assert.equal(requestedEvents().length, beforeBad + 2, 'fresh request appended');
+  assert.equal(cancelSessionToolApprovals(session.id), 1, 'cancel finds the current request'); assert.equal((await fresh).decision, 'cancelled'); assert.equal(cancelSessionToolApprovals(session.id), 0, 'second cancel is harmless');
+  assert.equal(resolvedEvents().length, beforeOutcomes + 2, 'exactly one resolved event for each of the two replaced requests');
+});
+await check('gateway endpoint enforces capability, waits for a real decision, and never charges a model call', async () => {
+  await startModelGateway(); process.env.YANGCLOUD_MODEL_GATEWAY_URL = 'http://127.0.0.1:' + modelGatewayStatus().port + '/v1/chat';
+  const off = issueModelCapability({ workspaceId: 'ws_local', sessionId: session.id, turnId: 'turn_approval_off', modelKey: 'opencode-go:deepseek-v4.1-flash' });
+  const refused = await fetch(off.approvalUrl, { method: 'POST', headers: { authorization: 'Bearer ' + off.token, 'content-type': 'application/json' }, body: JSON.stringify({ call_id: 'c', name: 'Bash', input: { command: 'pwd' } }) }); assert.equal(refused.status, 403, 'disabled capability refused'); assert.equal((await refused.json() as any).error.code, 'tool_approval_not_enabled');
+  revokeModelCapability(off.token);
+  const enabled = issueModelCapability({ workspaceId: 'ws_local', sessionId: session.id, turnId: 'turn_approval_gateway', modelKey: 'opencode-go:deepseek-v4.1-flash', confirmToolCalls: true });
+  assert.match(enabled.approvalUrl, /\/v1\/approval$/);
+  const responsePromise = fetch(enabled.approvalUrl, { method: 'POST', headers: { authorization: 'Bearer ' + enabled.token, 'content-type': 'application/json' }, body: JSON.stringify({ call_id: 'call_gateway_wait', name: 'Bash', input: { command: 'echo waiting' } }) });
+  for (let i = 0; i < 100 && pendingToolApprovalCount(session.id) === 0; i++) await sleep(15);
+  assert.equal(pendingToolApprovalCount(session.id), 1, 'gateway request is visibly pending'); const ev = requestedEvents().at(-1)!; assert.equal(ev.call_id, 'call_gateway_wait');
+  const waiting = await Promise.race([responsePromise.then(() => 'responded'), sleep(80).then(() => 'waiting')]); assert.equal(waiting, 'waiting', 'gateway does not respond approved before the decision');
+  assert.equal(resolveToolApproval('ws_local', session.id, ev.approval_id, 'approved').status, 'approved');
+  const response = await responsePromise; assert.equal(response.status, 200); const body: any = await response.json(); assert.deepEqual(body, { ok: true, approval_id: ev.approval_id, decision: 'approved' });
+  const unauthorized = await fetch(enabled.approvalUrl, { method: 'POST', headers: { authorization: 'Bearer ' + 'f'.repeat(64), 'content-type': 'application/json' }, body: '{}' }); assert.equal(unauthorized.status, 401, 'revoked/unknown capability cannot reach approval');
+  revokeModelCapability(enabled.token);
+});
+await check('projection only exposes a latest pending request on an enabled running session', () => {
+  const req = { id: 'evt_req', type: 'agent.tool_approval_requested', approval_id: 'apr_demo123', call_id: 'call_1', name: 'Bash', input: { command: 'echo 你好' }, created_at: '2026-12-27T00:00:00.000Z' } as any;
+  const running = { status: 'running', confirm_tool_calls: true } as any;
+  const got = pendingToolApproval(running, [req]); assert.equal(got?.approvalId, 'apr_demo123'); assert.equal(got?.name, 'Bash'); assert.equal((got?.input as any).command, 'echo 你好'); assert.equal(got?.requestedAt, '2026-12-27T00:00:00.000Z');
+  assert.equal(pendingToolApproval({ ...running, status: 'idle' }, [req]), null); assert.equal(pendingToolApproval({ ...running, confirm_tool_calls: false }, [req]), null); assert.equal(pendingToolApproval(null, [req]), null);
+  assert.equal(pendingToolApproval(running, [req, { type: 'agent.tool_approval_resolved', approval_id: 'apr_demo123' } as any]), null, 'resolved hides card');
+  assert.equal(pendingToolApproval(running, [req, { type: 'agent.tool_use', call_id: 'call_1', name: 'Bash' } as any]), null, 'canonical tool use hides card');
+  assert.equal(pendingToolApproval(running, [{ ...req, name: 'Read' }]), null); assert.equal(pendingToolApproval(running, [{ ...req, input: [] }]), null);
+  assert.equal(pendingToolApproval(running, [req, { ...req, approval_id: 'apr_new', call_id: 'call_2', name: 'Write' }])?.name, 'Write', 'latest request wins when earlier one is stale');
+});
+await check('previews show full gated input and never silently truncate commands or edits', () => {
+  const huge = 'printf ' + 'x'.repeat(5001) + '\n'; const bash = previewToolApproval('Bash', { command: huge, description: '完整展示' }); assert.equal(bash.toolLabel, 'Bash 命令'); assert.equal(bash.blocks[0].label, '完整命令'); assert.equal(bash.blocks[0].text, huge); assert.equal(bash.description, '完整展示');
+  const write = previewToolApproval('Write', { file_path: '/data/报告.md', content: '第一行\n第二行' }); assert.equal(write.path, '/data/报告.md'); assert.equal(write.blocks[0].text, '第一行\n第二行');
+  const edit = previewToolApproval('Edit', { file_path: '/data/a.txt', old_string: '旧内容', new_string: '新内容', replace_all: true }); assert.equal(edit.blocks.length, 2); assert.equal(edit.blocks[0].text, '旧内容'); assert.equal(edit.blocks[1].label, '替换为'); assert.equal(edit.description, '替换文件里所有匹配的文字。');
+});
+await check('SSR card is a native, labelled, escaped two-decision dialog body', () => {
+  const approval = { approvalId: 'apr_ssr_1', callId: 'call_ssr', name: 'Bash' as const, input: { command: 'printf \'<img src=x onerror=alert(1)>\' & test', timeout: 12, description: '<script>别执行</script>' } };
+  const markup = renderToStaticMarkup(React.createElement(PendingToolApprovalCard, { approval, onDecide: async () => '' }));
+  assert.ok(markup.includes('<section class="tool-approval-card" data-approval-id="apr_ssr_1" aria-labelledby="tool-approval-title-apr_ssr_1">')); assert.ok(markup.includes('<h2 id="tool-approval-title-apr_ssr_1">'));
+  assert.ok(markup.includes('执行前确认') && markup.includes('是否允许运行这条命令？') && markup.includes('允许本次执行') && markup.includes('不允许，继续对话'));
+  assert.ok(markup.includes('&lt;img src=x onerror=alert(1)&gt;') && !markup.includes('<img src=x') && !markup.includes('<script>别执行'));
+  assert.ok(markup.includes('完整命令') && markup.includes('超时上限：12 秒') && markup.includes('完整展示') === false);
+  assert.ok(markup.includes('type="button"') && markup.includes('tabindex="0"') && markup.includes('role="region"')); assert.ok(!markup.includes('disabled=""'), 'initial decisions are available');
+});
+await stopModelGateway();
+console.log('\nTool approval: ' + passed + ' passed, ' + failed + ' failed');
+process.exit(failed ? 1 : 0);

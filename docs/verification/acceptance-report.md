@@ -1,6 +1,20 @@
-# 验收报告：v4.92.0 场景模板首项任务揭示（v4.91.0 及更早为历史）
+# 验收报告：v4.93.0 多条有序排队后续（v4.92.0 及更早为历史）
 
-> **当前事实：2026-12-27（Asia/Shanghai）· YangCloud v4.92.0** · [文档中心](../README.md) · [ADR-0116](../decisions/0116-starter-prompt-reveal.md) · [实现架构](../architecture/starter-prompt-reveal.md) · [证据图库](./evidence-gallery.md)
+> **当前事实：2026-12-27（Asia/Shanghai）· YangCloud v4.93.0** · [文档中心](../README.md) · [ADR-0117](../decisions/0117-multi-slot-followup-queue.md) · [实现架构](../architecture/queued-followups.md) · [排队后续 API](../reference/api-queued-followups.md) · [证据图库](./evidence-gallery.md)
+
+**交付与边界**：忙碌回合中原本只能留一条排队消息，本轮把「排队下一轮」扩成每会话最多 **10 条纯文字 FIFO**。`session_followups` 以 `queue_position` 排序并保留原行迁移；Session 保留 `queued_followup` 为首项、另增有序 `queued_followups`。`POST /api/v1/cloud/sessions/:id/followups` 追加队尾，满额 409 `conflict_error`／`followup_full`；新 `DELETE …/followups/:followupId` 幂等撤回指定项，旧集合 DELETE 只撤队首。入队与撤回只有元数据：不产生事件／聊天行／turn／账本，不发 Webhook、不调用模型。Runner 只在上一轮真实 `idle`（及可恢复的合法 idle）后，每次把队首提升为普通 `user.message`、queued turn 和聊天行再走既有 drain；`requires_action`、终止／归档／删除、终态或检查点在途时不提升。停止本轮不撤回队列。界面按发送顺序展示每条的位置、字符数与可聚焦全文，有逐条撤回；撤回原文放回输入框现有本地草稿前并保留两者。不含编辑／重排、图片排队、并行回合、中途注入或定时排队，无新 ENV／依赖／表。见 [ADR-0117](../decisions/0117-multi-slot-followup-queue.md)。
+
+**真实浏览器验收**：加固生产真实 Chrome159，自建隔离 OpenCode Go Flash `direct` Agent 与 QA 会话；桌面 1440×900 真实鼠标与手机 390×844 真实触控各 **52/52**（共 **104/104**），console／runtime／log／http 错误数组全空，自有会话 DELETE 200→GET404、自建 Agent 归档 200。真实首轮运行期间经 UI 依次排 Q1／Q2／Q3，本地草稿独立保留；撤回第 2 条后 UI 与 Session 只剩 Q1／Q3，输入框精确为「Q2 原文＋空行＋现有草稿」，焦点回到输入框。用 API 补 8 个隔离占位消息到 10 条，第 11 条被 409 `followup_full` 拒绝；刷新后十条顺序／全文、禁用按钮的真实原因及可聚焦、有界可滚列表保持，用 API 逐项撤走补充项再刷新。真实不断轮询确认轮到 Q1 时 UI 只移走队首并保留 Q3，Q1 完成后模型才自动开始 Q3；最终规范用户消息只有 P1／Q1／Q3，从未发送撤回项或草稿，三轮 `end_turn`、三次已记录模型请求、零工具调用，桌面账单 0→**0.62 credits**／手机 0→**0.74 credits**。硬刷新后三轮历史与用量一致、不重发、本地草稿保留。最终报告归档为 [桌面脱敏 JSON](../evidence/v4.93.0-multi-followup-queue-desktop-live.json) 与 [手机脱敏 JSON](../evidence/v4.93.0-multi-followup-queue-mobile-live.json)。自动检查通过后的人工截图复查发现并修复两项真实缺陷：手机主卡固定高度截掉添加排队区后更高的 Composer，加入 `.has-composer-queue` 自然长高并给时间线弹性高度；排队全文 `aria-label` 触发 `aria-prohibited-attr`，加 `role="group"` 后消除。
+
+**自动门槛**：`tests/session-followup.test.ts`（`pnpm test:session-followup`）**10 项通过**，覆盖纯文字规范化／预览与草稿合并、list 与逐项撤回 SSR／ARIA、旧单槽表的迁移保行并移除 UNIQUE、原子有序入队仅元数据、逐项撤回幂等与工作区隔离、满 10 的 409、旧集合 DELETE 只撤队首、真实 Runner 逐个提升与非法情况不提升。全量 `pnpm verify` 退出 0（`.research/qa/v493-final-verify.log`）：所有测试套件通过（含契约 33 项、真实 Docker Runtime 35 项、架构 7 项）／**275 TS/TSX 模块／275 节点／0 本地环／0 层违规／Session 组合 101 模块／Vite2018**。最终构建资产 `index-WrJNIRiZ.js` 1,247.15kB（gzip 369.39）、`index-CLvCP-h7.css` 386.08kB（gzip 72.09）、懒加载 `TerminalPanel-CVlGd2ui.js` 344.46kB（gzip 88.82）与 `TerminalPanel-6GBZ9nXN.css` 5.24kB（gzip 1.92）；只有体积提示。
+
+**文档校验**：`pnpm docs:check` 退出 0：287 个 Markdown（286 篇 docs）、8822 个相对链接、286 篇可达、13 张图、1072 个 PNG、围栏错误 0、秘密命中 0、错误 0。
+
+**可访问性与未覆盖边界**：两视口各五状态真实 Axe `violations=[]`、`violationNodes=0`，通过节点数依次 [39,42,42,42,41]；未判定的 `color-contrast` incomplete 仍在，桌面依次 [4,7,7,7,57]、手机 [2,5,5,5,55]，绝不当通过或 WCAG 认证。自动检查不等于人工视觉或读屏器验收；只验证自建隔离夹具、代表模型／Chrome 与生产构建，不保证所有列表／浏览器／缩放／读屏器。单机 Docker 共享内核非 VM／HA／恰好一次，软预算只调用前检查可超一格，模型答复语义未核验；队列溢出有上限，不提供重试后的 exactly-once，撤回仅在提升前可成功。
+
+## 历史验收：v4.92.0 场景模板首项任务揭示（原交付记录）
+
+> **当时事实：2026-12-27（Asia/Shanghai）· YangCloud v4.92.0** · [文档中心](../README.md) · [ADR-0116](../decisions/0116-starter-prompt-reveal.md) · [实现架构](../architecture/starter-prompt-reveal.md) · [证据图库](./evidence-gallery.md)
 
 **交付与边界**：从场景模板创建专属智能体，再经新会话向导带入首项任务时，页面先回顶并把组合器滚入视口，聚焦输入框、把光标和文本区滚动置开头，让已经填入的272字符任务从第一句起完整可读可编辑、发送按钮同时可见。只对全新、已加载、无错、未归档／终止且没有恢复草稿的非空首项任务消费一次，不改写、不截断、不自动发送，也不替换用户本地草稿。真实截图复核又发现并修复：模板与新会话创建发的两条成功 toast 固定在底部，会压住刚露出的输入框与发送按钮；现在带预填任务的这两条创建不再重复提示，由已聚焦且完整可见的草稿本身确认成功，空首项任务与普通创建仍保留原 toast。没有新 API、表、列、ENV、依赖、后台任务或模型调用；不保证任意字号、缩放或极小视口无需滚动。见 [ADR-0116](../decisions/0116-starter-prompt-reveal.md)。
 

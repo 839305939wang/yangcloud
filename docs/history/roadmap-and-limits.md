@@ -1,8 +1,10 @@
 # 路线与边界：已做到什么、还不是什么
 
-> 2026-12-27 · v4.92.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
+> 2026-12-27 · v4.93.0 · 相关：[文档中心](../README.md) · [API 与运行边界](../reference/api-boundaries.md) · [验收报告](../verification/acceptance-report.md) · [安全模型](../reference/security-model.md) · [时间线](./timeline.md)
 
-**当前定位（v4.92.0，2026-12-27 验收）**：仍是单机自托管、每会话 Docker 共享内核而非强 VM／HA／恰好一次，答复语义未核验，软预算只在调用前检查最多可超一格，axe color-contrast incomplete 绝不当通过或 WCAG。本轮调整**首项任务揭示与成功提示**：从场景模板带入首项任务的新会话完成后，一次性回到顶部、滚入并聚焦组合器，光标与文字区置开头，让已填任务从第一句可见、可编辑，发送按钮也在视口内；仍只以本地草稿存在，用户确认才发送，不调用模型。截图复核发现重复的成功 toast 会压住输入区，已只在这一预填流程取消两条重复提示，空 starter 与普通创建仍保留反馈。无新 API、表、列、ENV、依赖或后台任务；不等于任意字体缩放／视口无需滚动或其它页面绝无浮层。见[验收报告](../verification/acceptance-report.md)与[ADR-0116](../decisions/0116-starter-prompt-reveal.md)。
+**当前定位（v4.93.0，2026-12-27 验收）**：仍是单机自托管、每会话 Docker 共享内核而非强 VM／HA／恰好一次，答复语义未核验，软预算只在调用前检查最多可超一格，axe color-contrast incomplete 绝不当通过或 WCAG。本轮把**回合中排队**扩为至多十条纯文字 FIFO：可逐项撤回并保留其它项与本地草稿，Runner 只在真正 idle 后逐个提升队首成普通回合；待发只是元数据，停止不撤回、不并行、不中途注入、不编辑或重排，满额如实拒绝。真实 Chrome159 两视口各52/52，自动275模块／Vite2018；实际发现并修掉手机较高 Composer 被裁切及 aria-prohibited-attr。无新表／ENV／依赖／Runtime。**仍未交付**：排队文字编辑／重排、图片与附件排队、同时多个活跃回合、在两个模型回合之间注入、定时自动排队、服务端草稿或跨设备同步、更强隔离或答复事实保证。见[验收报告](../verification/acceptance-report.md)与[ADR-0117](../decisions/0117-multi-slot-followup-queue.md)。
+
+**此前定位（v4.92.0，2026-12-27 验收；历史）**：仍是单机自托管、每会话 Docker 共享内核而非强 VM／HA／恰好一次，答复语义未核验，软预算只在调用前检查最多可超一格，axe color-contrast incomplete 绝不当通过或 WCAG。本轮调整**首项任务揭示与成功提示**：从场景模板带入首项任务的新会话完成后，一次性回到顶部、滚入并聚焦组合器，光标与文字区置开头，让已填任务从第一句可见、可编辑，发送按钮也在视口内；仍只以本地草稿存在，用户确认才发送，不调用模型。截图复核发现重复的成功 toast 会压住输入区，已只在这一预填流程取消两条重复提示，空 starter 与普通创建仍保留反馈。无新 API、表、列、ENV、依赖或后台任务；不等于任意字体缩放／视口无需滚动或其它页面绝无浮层。见[验收报告](../verification/acceptance-report.md)与[ADR-0116](../decisions/0116-starter-prompt-reveal.md)。
 
 **此前定位（v4.91.0，2026-12-27 验收；历史）**：仍是单机自托管、每会话 Docker 共享内核而非强 VM／HA／恰好一次，答复语义未核验，软预算只在调用前检查最多可超一格，axe color-contrast incomplete 绝不当通过或 WCAG。本轮新增**会话级执行前确认**：空闲时可对以后 execute／consult 普通回合的 Bash、Write、Edit 开启确认；模型调用前先停下，卡片完整展示命令、路径或修改全文，由工作区成员明确允许才执行，拒绝不执行并把失败结果告诉模型。等待期间草稿与待发文本仍保留，取消／替换／重启使待确认失效按失败关闭，决定不额外调用模型或收费；无新表、依赖或 ENV。**仍未交付**：所有工具或 Bash 内间接访问的统一审批、角色／多批准人、持久待办、通知、超时策略、审批历史搜索导出或跨节点一致；提示与按键确认不验证命令是否明智，更不是强隔离或语义正确性证明。
 

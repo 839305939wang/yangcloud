@@ -1,14 +1,34 @@
 # 证据图库
 
-> 2026-12-27 · v4.92.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-27 · v4.93.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.92 → v4.91 → v4.90 → v4.89 → v4.88 → v4.87 → v4.86 → v4.85 → v4.84 → v4.83 → v4.82 → v4.81 → v4.80 → v4.79 → v4.78 → v4.77 → v4.76 → v4.75 → v4.74 → v4.73 → v4.72 → v4.71 → v4.70 → v4.69 → v4.68 → v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **1244 件原始证据 = 1021 PNG + 52 JPEG + 171 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.93 → v4.92 → v4.91 → v4.90 → v4.89 → v4.88 → v4.87 → v4.86 → v4.85 → v4.84 → v4.83 → v4.82 → v4.81 → v4.80 → v4.79 → v4.78 → v4.77 → v4.76 → v4.75 → v4.74 → v4.73 → v4.72 → v4.71 → v4.70 → v4.69 → v4.68 → v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **1287 件原始证据 = 1059 PNG + 52 JPEG + 176 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
-**读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
+**读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能## v4.93.0 多条有序排队后续：十条 FIFO、逐条撤回、按顺序自动发送（当前）
+
+**范围与结果**：加固生产真实 Chrome159，用自建隔离 OpenCode Go Flash direct Agent 与 QA 会话。桌面 1440×900 真实鼠标与手机 390×844 真实触控各 **52/52**（共 **104/104**）；console／runtime／log／http 错误数组全空，自建会话 DELETE 200→GET404、Agent 归档 200。首轮真实运行中经 UI 依次排 Q1／Q2／Q3 并保留本地草稿；撤回第二条后原文排回现有草稿前且两者都在，其他排队不受影响。真实补满十条后输入区如实禁用并给出原因，列表有界可滚并聚焦到第10条；移走补充项后 Flash 按 FIFO 真正自动处理 Q1、Q3，随后才 idle。三轮真实请求、三轮 end_turn、零工具调用，最终桌面 .62 credits／手机 .74；撤回项和草稿从未发送，硬刷新保留历史、用量与草稿。
+
+脱敏报告：[桌面](../evidence/v4.93.0-multi-followup-queue-desktop-live.json) · [手机](../evidence/v4.93.0-multi-followup-queue-mobile-live.json)。真实缺陷：手机更高 Composer 被固定主卡裁切，加入排队后自然长高并给时间线弹性高度；带 aria-label 的排队全文加 `role="group"` 消除 `aria-prohibited-attr`。两视口各五态 axe `violations=[]`、无 violation 节点，但 color-contrast incomplete 仍在（桌面[4,7,7,7,57]、手机[2,5,5,5,55]），绝不当通过或 WCAG。
+
+| 状态 | 桌面 1440×900 | 手机 390×844 |
+|---|---|---|
+| 01 空闲 Composer | ![桌面 v4.93 01 空闲 Composer](../evidence/v4.93.0-multi-followup-queue-desktop-01-idle-composer.png) | ![手机 v4.93 01 空闲 Composer](../evidence/v4.93.0-multi-followup-queue-mobile-01-idle-composer.png) |
+| 02 首轮运行中 | ![桌面 v4.93 02 首轮运行中](../evidence/v4.93.0-multi-followup-queue-desktop-02-first-turn-running.png) | ![手机 v4.93 02 首轮运行中](../evidence/v4.93.0-multi-followup-queue-mobile-02-first-turn-running.png) |
+| 03 第一条后续已排队 | ![桌面 v4.93 03 第一条后续已排队](../evidence/v4.93.0-multi-followup-queue-desktop-03-one-followup-queued.png) | ![手机 v4.93 03 第一条后续已排队](../evidence/v4.93.0-multi-followup-queue-mobile-03-one-followup-queued.png) |
+| 04 三条排队并保留本地草稿 | ![桌面 v4.93 04 三条排队并保留本地草稿](../evidence/v4.93.0-multi-followup-queue-desktop-04-three-queued-with-local-draft.png) | ![手机 v4.93 04 三条排队并保留本地草稿](../evidence/v4.93.0-multi-followup-queue-mobile-04-three-queued-with-local-draft.png) |
+| 05 撤回第二条：原文排回草稿前 | ![桌面 v4.93 05 撤回第二条：原文排回草稿前](../evidence/v4.93.0-multi-followup-queue-desktop-05-second-followup-withdrawn-merged-draft.png) | ![手机 v4.93 05 撤回第二条：原文排回草稿前](../evidence/v4.93.0-multi-followup-queue-mobile-05-second-followup-withdrawn-merged-draft.png) |
+| 06 补满十条并重载 | ![桌面 v4.93 06 补满十条并重载](../evidence/v4.93.0-multi-followup-queue-desktop-06-ten-queued-after-reload.png) | ![手机 v4.93 06 补满十条并重载](../evidence/v4.93.0-multi-followup-queue-mobile-06-ten-queued-after-reload.png) |
+| 07 排队列表滚到最后 | ![桌面 v4.93 07 排队列表滚到最后](../evidence/v4.93.0-multi-followup-queue-desktop-07-queue-list-scrolled-to-last.png) | ![手机 v4.93 07 排队列表滚到最后](../evidence/v4.93.0-multi-followup-queue-mobile-07-queue-list-scrolled-to-last.png) |
+| 08 队首提升后保留其余排队 | ![桌面 v4.93 08 队首提升后保留其余排队](../evidence/v4.93.0-multi-followup-queue-desktop-08-first-promoted-queue-keeps-remaining.png) | ![手机 v4.93 08 队首提升后保留其余排队](../evidence/v4.93.0-multi-followup-queue-mobile-08-first-promoted-queue-keeps-remaining.png) |
+| 09 三轮结束：草稿仍在 | ![桌面 v4.93 09 三轮结束：草稿仍在](../evidence/v4.93.0-multi-followup-queue-desktop-09-all-followups-complete-draft-preserved.png) | ![手机 v4.93 09 三轮结束：草稿仍在](../evidence/v4.93.0-multi-followup-queue-mobile-09-all-followups-complete-draft-preserved.png) |
+| 10 重载后历史与草稿保持 | ![桌面 v4.93 10 重载后历史与草稿保持](../evidence/v4.93.0-multi-followup-queue-desktop-10-reloaded-after-all-answers.png) | ![手机 v4.93 10 重载后历史与草稿保持](../evidence/v4.93.0-multi-followup-queue-mobile-10-reloaded-after-all-answers.png) |
+
+
+算事故。
 
 
 
-## v4.92.0 首项任务揭示：先看见、再编辑，不被提示遮挡（当前）
+## v4.92.0 首项任务揭示：先看见、再编辑，不被提示遮挡（历史）
 
 **范围与结果**：加固生产真实 Chrome159，用场景模板入口创建自有隔离的专属智能体与 QA 会话；桌面 1440×900、紧凑桌面 1400×804、手机 390×844 各 **27/27**（共 **81/81**）。真实鼠标／触控走模板搜索到新建向导，首项任务已填入却可能在首屏下方；修复后一次回顶并滚入组合器、聚焦文字区、光标与文字区滚动置开头，完整272字符任务从第一句可见可编辑。真实截图发现两条 bottom success toast 遮挡任务框／发送按钮；现只取消带预填任务创建的这两条重复提示（空 starter 与普通创建保留）。真实编辑后仍只改本地草稿，无模型调用、用量、credits 或规范事件；硬刷新保留草稿、回到顶部并不抢焦点。所有错误数组空，自建会话与 Agent 已清理。每视口6状态 axe `violations=[]`、`violationNodes=0`，但 color-contrast incomplete 节点仍在，绝不当通过或 WCAG。见[验收报告](./acceptance-report.md)、[ADR-0116](../decisions/0116-starter-prompt-reveal.md)与[实现架构](../architecture/starter-prompt-reveal.md)。
 

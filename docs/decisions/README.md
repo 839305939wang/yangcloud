@@ -1,4 +1,6 @@
-**0116 为 v4.92.0 当前**：带预填首项任务创建后，一次性滚入并聚焦任务文本（光标在开头），仅取消这一预填流程的重复成功提示，避免遮挡（[ADR-0116](0116-starter-prompt-reveal.md)）。
+**0117 为 v4.93.0 当前**：忙碌会话可按顺序排队最多十条纯文字后续，逐项撤回并把原文排回现有草稿前；Runner只在真正空闲后逐个提升队首为普通回合，停止不撤回（[ADR-0117](0117-multi-slot-followup-queue.md)）。
+
+**0116 为 v4.92.0 历史**：带预填首项任务创建后，一次性滚入并聚焦任务文本（光标在开头），仅取消这一预填流程的重复成功提示，避免遮挡（[ADR-0116](0116-starter-prompt-reveal.md)）。
 
 **0115 为 v4.91.0 历史**：可为当前会话开启 Bash、Write、Edit 的执行前确认；先看完整调用，等待期间草稿保留，未获允许不执行（[ADR-0115](0115-tool-approval.md)）。
 
@@ -66,6 +68,7 @@
 
 | ADR | 决定 | 主要后果 |
 |---|---|---|
+| [0117](0117-multi-slot-followup-queue.md) | v4.93.0 多条有序排队后续：每会话最多 10 条纯文字 FIFO，保留队首 `queued_followup` 并新增 `queued_followups`；逐项 DELETE 可撤回，旧集合 DELETE 只撤队首；Runner只在真正 idle 后提升队首为普通新回合。排队仅元数据，不写事件／账本／不调用模型；停止不撤回，等待回答／终端／摘要时不提升。真实两视口各52/52，verify全绿（新测试10项／275模块／Vite2018）；axe violations=[]而 contrast incomplete 不当通过。 | 移除 `session_id UNIQUE`，迁移增加 `queue_position` 保留旧行；无新表／ENV／依赖／额外公开路由类别。列表有界滚动，不支持编辑／重排／图片／并行。 |
 | [0116](0116-starter-prompt-reveal.md) | v4.92.0 首项任务揭示：带 starter 的创建后只消费一次，回顶并把 composer 滚入视口，聚焦输入框、光标置开头；截图发现并取消会盖住任务框与发送按钮的两条重复成功 toast，保留空 starter 的提示。纯前端、不自动发送，三视口 Chrome 各27/27；axe violations=[]，contrast incomplete 不当通过。 | 只改首次交接与两条成功提示；无新 API／表／ENV／依赖／模型调用，不承诺任意缩放或视口不需滚动。 |
 | [0115](0115-tool-approval.md) | v4.91.0 执行前确认：按会话 opt-in，只在 execute／consult 的 Bash、Write、Edit 执行前等待一次用户允许或拒绝；完整显示模型输入，未允许不执行，审批等待不释放普通输入框但保留草稿。决策仅同工作区成员可提交，内存等待重启／取消即失效并 fail-closed；非通用审批权限，其他工具与间接访问不在边界内。真实两视口各46/46，verify 全绿（新增7项工具审批测试、Runtime35项）／274模块／Vite2017；axe violations=[] 但 contrast incomplete 不当通过或 WCAG。 | 不新增表、依赖或ENV，ensureColumn 追加 sessions.confirm_tool_calls；新增 console 决策端点、规范事件及短期 capability。没有审批持久化／通知／多批准人。 |
 | [0114](0114-structured-clarification.md) | v4.90.0 结构化澄清：execute／consult 有工具回合的 AskUserQuestion 询问 1–4 题、每题 2–6 选项，单选／多选／补充，单独调用成功即 requires_action 等待用户，不追加模型调用；前端只在 idle＋成功规范结果时显示原生控件卡片，选择只是本地草稿文本，不自动发送、不改历史或触发计费。真实两视口各44/44，verify 全部测试套件通过（逐套输出可数 652 项检查）／270 TS/TSX 模块／Vite2015；axe violations=[]，color-contrast incomplete 不当通过或 WCAG。 |

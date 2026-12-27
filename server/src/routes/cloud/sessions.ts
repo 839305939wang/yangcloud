@@ -21,7 +21,7 @@ import { normalizeSessionInstructions } from '../../session-instructions.ts';
 import { normalizeReasoningEffort, sessionReasoningEffort, storedReasoningEffortOverride, supportedReasoningEfforts } from '../../reasoning-effort.ts';
 import { normalizeSessionMemoryStore, resourcesWithoutMemoryStores, sessionMemoryStoreId } from '../../session-memory-store.ts';
 import { normalizeAnswerOnly } from '../../answer-only.ts';
-import { normalizeFollowupText, queuedFollowupRow, publicQueuedFollowup } from '../../session-followups.ts';
+import { FOLLOWUP_QUEUE_MAX_ITEMS, normalizeFollowupText, queuedFollowupRow, queuedFollowupsFor, publicQueuedFollowup, addQueuedFollowup, deleteQueuedFollowup } from '../../session-followups.ts';
 
 export function registerSessionRoutes(router: express.Router): void {
 // ---- Sessions ----
@@ -89,18 +89,28 @@ router.post('/sessions/:id/followups', (req, res) => {
     if (s.status !== 'idle') throw err(409, '当前会话状态暂时不能排队消息。请稍后重试。', 'conflict_error', 'session_not_ready');
     // The race landed after the prior turn settled: deliver normally now, never hold it.
     submitUserEvent(s.id, [{ type: 'text', text: parsed.text }]);
-    return res.json({ data: { queued: false, followup: null }, session: sessionPublic(findSession(s.id)) });
+    return res.json({ data: { queued: false, followup: null, followups: queuedFollowupsFor(s.id) }, session: sessionPublic(findSession(s.id)) });
   }
-  if (queuedFollowupRow(s.id)) throw err(409, '已有一条排队消息；请先撤回，再保存新的排队消息。', 'conflict_error', 'followup_full');
+  const queued = queuedFollowupsFor(s.id);
+  if (queued.length >= FOLLOWUP_QUEUE_MAX_ITEMS) throw err(409, '最多可排队 ' + FOLLOWUP_QUEUE_MAX_ITEMS + ' 条消息；请先撤回一条，或等前面的消息发送后再保存。', 'conflict_error', 'followup_full');
   const id = rid('fup'); const ts = now();
-  run('INSERT INTO session_followups (id, session_id, text, created_at) VALUES (?, ?, ?, ?)', id, s.id, parsed.text, ts);
-  res.json({ data: { queued: true, followup: publicQueuedFollowup(queuedFollowupRow(s.id)) }, session: sessionPublic(findSession(s.id)) });
+  addQueuedFollowup(id, s.id, parsed.text, ts);
+  const after = queuedFollowupsFor(s.id);
+  const created = after.find(item => item.id === id) || null;
+  res.json({ data: { queued: true, followup: created, followups: after }, session: sessionPublic(findSession(s.id)) });
 });
+// v4.93: withdraw one exact pending item. A missing item is an idempotent no-op, never a history rewrite.
+router.delete('/sessions/:id/followups/:followupId', (req, res) => {
+  const s = sessionForWrite(req.params.id);
+  const removed = deleteQueuedFollowup(String(req.params.followupId || ''), s.id);
+  res.json({ data: { canceled: !!removed, followup: publicQueuedFollowup(removed), followups: queuedFollowupsFor(s.id) }, session: sessionPublic(findSession(s.id)) });
+});
+// Legacy collection withdrawal always removes the next FIFO item, never a later one.
 router.delete('/sessions/:id/followups', (req, res) => {
   const s = sessionForWrite(req.params.id);
-  const removed = queuedFollowupRow(s.id);
-  if (removed) run('DELETE FROM session_followups WHERE id = ? AND session_id = ?', removed.id, s.id);
-  res.json({ data: { canceled: !!removed, followup: publicQueuedFollowup(removed) }, session: sessionPublic(findSession(s.id)) });
+  const next = queuedFollowupRow(s.id);
+  const removed = next ? deleteQueuedFollowup(next.id, s.id) : null;
+  res.json({ data: { canceled: !!removed, followup: publicQueuedFollowup(removed), followups: queuedFollowupsFor(s.id) }, session: sessionPublic(findSession(s.id)) });
 });
 router.post('/sessions/:id/cancel', (req, res) => {
   const s = sessionForWrite(req.params.id);

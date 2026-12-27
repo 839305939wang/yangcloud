@@ -78,6 +78,8 @@ export type Session = {
   user_instructions?: string;
   /** Waiting plain-text next message while a turn is busy; promoted only after that turn settles. */
   queued_followup?: QueuedFollowup | null;
+  /** v4.93: all pending plain-text messages in FIFO order; queued_followup remains the first item. */
+  queued_followups?: QueuedFollowup[];
   sandbox?: SandboxLifecycle;
   input_tokens?: number; output_tokens?: number;
   matches?: SessionSearchMatches;

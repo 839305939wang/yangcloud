@@ -29,7 +29,7 @@ import { useAnswerQuoteSelection } from './useAnswerQuoteSelection';
 import { useAnswerJump } from './useAnswerJump';
 import type { AgentResponseMode } from '../agent-editor/responseMode';
 import { sessionPinCopy } from './sessionPin';
-import { restoreCanceledFollowup } from './queuedFollowup';
+import { FOLLOWUP_QUEUE_MAX_ITEMS, advanceQueuedFollowups, restoreCanceledFollowup, sessionQueuedFollowups } from './queuedFollowup';
 import { sessionGoneMessage } from './sessionGone';
 import { sessionBrowseReturnTo } from './sessionBrowse';
 import { shouldRevealStarterPrompt } from './starterReveal';
@@ -86,7 +86,7 @@ export function useSessionController(id: string, starterPrompt: string) {
   const [sending, setSending] = useState(false);
   sendingRef.current = sending;
   const [queueSubmitting, setQueueSubmitting] = useState(false);
-  const [queueCanceling, setQueueCanceling] = useState(false);
+  const [queueCancelingId, setQueueCancelingId] = useState<string | null>(null);
   const queueBusyRef = useRef(false);
   const draftTextRef = useRef(input);
   const [stopping, setStopping] = useState(false);
@@ -183,7 +183,7 @@ export function useSessionController(id: string, starterPrompt: string) {
 
   useEffect(() => {
     let alive = true;
-    setLoading(true); setLoadError(''); setSession(null); setEvents([]); setStreams({}); setActionError(''); setPinError(''); setPinning(false); setStopping(false); setWebToolsError(''); setWebToolsSaving(false); webToolsSavingRef.current = false; setConfirmError(''); setConfirmNotice(''); setConfirmSaving(false); confirmSavingRef.current = false; queueBusyRef.current = false; setQueueSubmitting(false); setQueueCanceling(false);
+    setLoading(true); setLoadError(''); setSession(null); setEvents([]); setStreams({}); setActionError(''); setPinError(''); setPinning(false); setStopping(false); setWebToolsError(''); setWebToolsSaving(false); webToolsSavingRef.current = false; setConfirmError(''); setConfirmNotice(''); setConfirmSaving(false); confirmSavingRef.current = false; queueBusyRef.current = false; setQueueSubmitting(false); setQueueCancelingId(null);
     setReuseConflict(null); setReuseNotice(''); setQuoteTarget(null); quoteSelection.clear();
     setDetached(false); detachedRef.current = false; focusTranscriptRef.current = false; seenBeforeDetachRef.current.clear(); anchoredClarificationRef.current = ''; revealTranscriptRef.current = false;
     (async () => {
@@ -270,7 +270,13 @@ export function useSessionController(id: string, starterPrompt: string) {
       setEvents(prev => prev.some(x => x.id === data.id) ? prev : [...prev, data as ApiEvent]);
       // A queued row is promoted atomically into the canonical user.message. Hide the waiting
       // card immediately when that real message arrives, not one polling interval later.
-      if (type === 'user.message') setSession(s => s && s.queued_followup ? { ...s, queued_followup: null } : s);
+      if (type === 'user.message') setSession(s => {
+        if (!s) return s;
+        const before = sessionQueuedFollowups(s);
+        const remaining = advanceQueuedFollowups(before, data.content);
+        if (remaining === before) return s;
+        return { ...s, queued_followup: remaining[0] || null, queued_followups: remaining };
+      });
       if (type === 'session.status_running') setSession(s => s ? { ...s, status: 'running' } : s);
       if (type === 'session.status_rescheduled') setSession(s => s ? { ...s, status: 'rescheduling' } : s);
       if (type === 'session.status_terminated') setSession(s => s ? { ...s, status: 'terminated' } : s);
@@ -659,12 +665,13 @@ export function useSessionController(id: string, starterPrompt: string) {
   // Explicit next-turn queue: only busy turns accept one text-only entry. The draft is
   // cleared only after the server confirms it; failures leave every character editable.
   const enqueueFollowup = async () => {
-    if (queueBusyRef.current || !session || !busy || cannotSend || sendingRef.current || uploadingImages || pendingImagesRef.current.length > 0 || session.queued_followup) return;
+    const queued = session ? sessionQueuedFollowups(session) : [];
+    if (queueBusyRef.current || !session || !busy || cannotSend || sendingRef.current || uploadingImages || pendingImagesRef.current.length > 0 || queued.length >= FOLLOWUP_QUEUE_MAX_ITEMS) return;
     const text = draftTextRef.current.trim();
     if (!text) return;
     queueBusyRef.current = true; setQueueSubmitting(true); setActionError('');
     try {
-      const res = await cloudApi<{ data: { queued: boolean; followup: QueuedFollowup | null }; session: Session }>('/sessions/' + id + '/followups', { method: 'POST', body: { text } });
+      const res = await cloudApi<{ data: { queued: boolean; followup: QueuedFollowup | null; followups: QueuedFollowup[] }; session: Session }>('/sessions/' + id + '/followups', { method: 'POST', body: { text } });
       setSession(res.session);
       setInput(''); setReuseNotice(''); quoteSelection.clear(); setQuoteTarget(null);
       if (!res.data.queued) {
@@ -676,18 +683,21 @@ export function useSessionController(id: string, starterPrompt: string) {
     } catch (e) { setActionError(errorMessage(e)); void refreshQuiet(); }
     finally { queueBusyRef.current = false; setQueueSubmitting(false); }
   };
-  const cancelQueuedFollowup = async () => {
-    if (queueBusyRef.current || !session?.queued_followup) return;
-    queueBusyRef.current = true; setQueueCanceling(true); setActionError('');
+  const cancelQueuedFollowup = async (followupId: string) => {
+    if (queueBusyRef.current || !session) return;
+    const queued = sessionQueuedFollowups(session);
+    const item = queued.find(entry => entry.id === followupId);
+    if (!item) return;
+    queueBusyRef.current = true; setQueueCancelingId(followupId); setActionError('');
     try {
-      const res = await cloudApi<{ data: { canceled: boolean; followup: QueuedFollowup | null }; session: Session }>('/sessions/' + id + '/followups', { method: 'DELETE' });
+      const res = await cloudApi<{ data: { canceled: boolean; followup: QueuedFollowup | null; followups: QueuedFollowup[] }; session: Session }>('/sessions/' + id + '/followups/' + encodeURIComponent(followupId), { method: 'DELETE' });
       setSession(res.session);
       if (res.data.canceled && res.data.followup) {
         const restored = restoreCanceledFollowup(draftTextRef.current, res.data.followup.text);
         setInput(restored.text);
         setReuseNotice(restored.merged
-          ? '已撤回排队消息，原文字放在现有草稿前方并保留两者，尚未发送。'
-          : '已撤回排队消息，原文字已放回草稿，尚未发送。');
+          ? '已撤回这条排队消息，原文字放在现有草稿前方并保留两者，尚未发送。'
+          : '已撤回这条排队消息，原文字已放回草稿，尚未发送。');
         focusComposerSoon(true);
       } else {
         // Delivery may have won the race; never claim withdrawal or overwrite a newer draft.
@@ -695,7 +705,7 @@ export function useSessionController(id: string, starterPrompt: string) {
         void refreshQuiet();
       }
     } catch (e) { setActionError(errorMessage(e)); void refreshQuiet(); }
-    finally { queueBusyRef.current = false; setQueueCanceling(false); }
+    finally { queueBusyRef.current = false; setQueueCancelingId(null); }
   };
   const stopTurn = async () => {
     if (stopping) return;
@@ -904,7 +914,7 @@ export function useSessionController(id: string, starterPrompt: string) {
     toggleCompletionReminder: completionReminder.toggleCompletionReminder, dismissCompletionReminder: completionReminder.dismissCompletionReminder, viewCompletionResult,
     webToolsSaving, webToolsError, toggleWebTools,
     confirmSaving, confirmError, confirmNotice, toggleConfirmToolCalls, decideToolApproval,
-    queueSubmitting, queueCanceling, enqueueFollowup, cancelQueuedFollowup,
+    queueSubmitting, queueCancelingId, enqueueFollowup, cancelQueuedFollowup,
     budgetOpen, setBudgetOpen, budgetSaving, budgetError, clearBudgetError, openBudget, saveBudget,
     checkpoint: checkpoint.checkpointView, checkpointLoading: checkpoint.checkpointLoading, checkpointError: checkpoint.checkpointError, checkpointNotice: checkpoint.checkpointNotice, checkpointDialogOpen: checkpoint.checkpointDialogOpen, checkpointGenerating: checkpoint.checkpointGenerating, checkpointClearing: checkpoint.checkpointClearing, openCheckpointDialog: checkpoint.openCheckpointDialog, closeCheckpointDialog: checkpoint.closeCheckpointDialog, generateCheckpoint: checkpoint.generateCheckpoint, clearCheckpoint: checkpoint.clearCheckpoint, checkpointResetDialogOpen: checkpoint.checkpointResetDialogOpen, checkpointResetting: checkpoint.checkpointResetting, checkpointRestoring: checkpoint.checkpointRestoring, openCheckpointResetDialog: checkpoint.openCheckpointResetDialog, closeCheckpointResetDialog: checkpoint.closeCheckpointResetDialog, resetContextCheckpoint: checkpoint.resetContextCheckpoint, restoreContextCheckpoint: checkpoint.restoreContextCheckpoint,
     stepLimitDialogOpen: stepLimit.stepLimitDialogOpen, stepLimitSaving: stepLimit.stepLimitSaving, stepLimitError: stepLimit.stepLimitError, stepLimitNotice: stepLimit.stepLimitNotice, openStepLimitDialog: stepLimit.openStepLimitDialog, closeStepLimitDialog: stepLimit.closeStepLimitDialog, clearStepLimitError: stepLimit.clearStepLimitError, saveStepLimit: stepLimit.saveStepLimit,

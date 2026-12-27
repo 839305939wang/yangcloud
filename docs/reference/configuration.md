@@ -5,7 +5,9 @@
 | `YANGCLOUD_MEMORY_WRITES_PER_TURN` | `8` | **v4.80.0** 每个 execute／consult turn capability 的宿主 `POST /v1/memory` 请求数上界（整数 clamp 1–32；非有限／无效回退8）。与模型调用配额分开，读取正文前计数因此错误也可耗一格；仅能写本轮绑定的当前工作区记忆库。不改变 `YANGCLOUD_MAX_STEPS`、模型调用上限或预算 |
 | `YANGCLOUD_SKILL_WRITES_PER_TURN` | `2` | **v4.89.0** 每个 execute／consult turn capability 的宿主 `POST /v1/skill` 请求数上界；有限整数截断后 clamp 1–8，非有限／无效回退2。与模型调用配额分开，读取正文前计数（失败也耗一格）；仅能创建停用草稿或更新本轮 `boundSkillIds` 内的技能。不改变 `YANGCLOUD_MAX_STEPS`、模型调用上限或预算 |
 
-**v4.92.0 首项任务交接与成功提示（当前；不新增或改变 ENV／默认部署配置）**：纯前端调整模板／新会话到已填任务的首次显示、焦点及重复成功提示；不新增环境变量、端口、依赖、表、列、后端路由或模型调用。继续使用同一浏览器本地草稿，不写服务端设置。见 [首项任务揭示架构](../architecture/starter-prompt-reveal.md)。
+**v4.93.0 多条有序排队后续（当前；不新增或改变 ENV／默认部署配置）**：每会话十条上限是服务端常量 `FOLLOWUP_QUEUE_MAX_ITEMS=10`，每项 200000 码点与去 NUL／换行归一沿用既有纯文字规则，不通过环境变量配置。迁移给旧 `session_followups` 表加 `queue_position`、以 `ROW_NUMBER()` 保留原行并移除会话唯一约束，无新表或外部服务。无新依赖、端口、Runtime 镜像、模型或后台定时器。见 [排队架构](../architecture/queued-followups.md) 与 [ADR-0117](../decisions/0117-multi-slot-followup-queue.md)。
+
+**v4.92.0 首项任务交接与成功提示（历史；不新增或改变 ENV／默认部署配置）**：纯前端调整模板／新会话到已填任务的首次显示、焦点及重复成功提示；不新增环境变量、端口、依赖、表、列、后端路由或模型调用。继续使用同一浏览器本地草稿，不写服务端设置。见 [首项任务揭示架构](../architecture/starter-prompt-reveal.md)。
 
 **v4.91.0 执行前确认（历史；不新增 ENV／默认部署配置）**：不新增环境变量、依赖、运行时镜像或新表；经既有 ensureColumn 给 sessions 追加 confirm_tool_calls INTEGER NOT NULL DEFAULT 0。审批等待保存在宿主进程内存（非持久表），每轮 approval 请求配额为 max(16, maxCalls)，属内部边界不是 ENV。复用现有监听、鉴权、Cookie／同源写保护、Runtime capability 与模型预算；审批决定不调用模型、不增加用量或 credits。见 [执行前确认架构](../architecture/tool-approval.md) 与 [API](./api-tool-approval.md)。
 

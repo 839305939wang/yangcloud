@@ -95,10 +95,11 @@ export function initDb(): void {
     );
     CREATE UNIQUE INDEX IF NOT EXISTS idx_one_active_turn ON turns(session_id) WHERE status IN ('queued','running');
     CREATE INDEX IF NOT EXISTS idx_turns_status ON turns(status, created_at);
-    -- v4.69: optional single plain-text message waiting for the current running turn to settle.
-    -- Promoted into ordinary user.message + queued turn rows by the runner; never a second active turn.
+    -- v4.93: ordered plain-text queue for busy turns. Each row is control metadata until the runner
+    -- promotes the first item into an ordinary user.message + queued turn; never a second active turn.
     CREATE TABLE IF NOT EXISTS session_followups (
-      id TEXT PRIMARY KEY, session_id TEXT NOT NULL UNIQUE, text TEXT NOT NULL, created_at TEXT NOT NULL
+      id TEXT PRIMARY KEY, session_id TEXT NOT NULL, text TEXT NOT NULL, created_at TEXT NOT NULL,
+      queue_position INTEGER NOT NULL
     );
     -- v4.81: one manually generated context summary per session, always covering an id prefix of chat_messages.
     CREATE TABLE IF NOT EXISTS session_context_checkpoints (
@@ -299,6 +300,25 @@ function migrate(): void {
   // v4.61: editable metadata beside a saved answer, never part of the canonical transcript.
   ensureColumn('answer_bookmarks', 'note', "TEXT NOT NULL DEFAULT ''");
   ensureColumn('answer_bookmarks', 'note_updated_at', 'TEXT');
+  migrateFollowupQueueShape();
+}
+
+/** v4.93: the v4.69 single-slot table had UNIQUE(session_id). Rebuild it once, in a transaction,
+ * preserving its pending rows and assigning their original order. New databases already have the column. */
+function migrateFollowupQueueShape(): void {
+  const columns = all<{ name: string }>('PRAGMA table_info(session_followups)');
+  if (!columns.some(c => c.name === 'queue_position')) {
+    const before = Number((get<any>('SELECT COUNT(*) AS n FROM session_followups') || { n: 0 }).n);
+    tx(() => {
+      db.exec('CREATE TABLE session_followups_v493 (id TEXT PRIMARY KEY, session_id TEXT NOT NULL, text TEXT NOT NULL, created_at TEXT NOT NULL, queue_position INTEGER NOT NULL)');
+      db.exec('INSERT INTO session_followups_v493 (id, session_id, text, created_at, queue_position) SELECT id, session_id, text, created_at, ROW_NUMBER() OVER (PARTITION BY session_id ORDER BY created_at ASC, rowid ASC) FROM session_followups');
+      db.exec('DROP TABLE session_followups');
+      db.exec('ALTER TABLE session_followups_v493 RENAME TO session_followups');
+      const after = Number((get<any>('SELECT COUNT(*) AS n FROM session_followups') || { n: 0 }).n);
+      if (after !== before) throw new Error('followup_queue_migration_count_mismatch');
+    });
+  }
+  db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_session_followups_order ON session_followups(session_id, queue_position)');
 }
 
 /** One-way migration of pre-versioning flat Skills into immutable, ZIP-backed snapshots. Idempotent. */

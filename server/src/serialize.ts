@@ -9,7 +9,7 @@ import { effectiveResponseMode } from './agent-response-mode.ts';
 import { sessionModelKey, sessionModelSource } from './session-model.ts';
 import { serverDefaultMaxSteps, sessionMaxSteps, sessionMaxStepsSource } from './session-step-limit.ts';
 import { deploymentScheduleFromRow } from './deployment-schedule.ts';
-import { queuedFollowupFor } from './session-followups.ts';
+import { queuedFollowupsFor } from './session-followups.ts';
 import { sessionDisabledTools } from './session-tool-controls.ts';
 import { sessionInstructions } from './session-instructions.ts';
 import { sessionReasoningEffort, supportedReasoningEfforts } from './reasoning-effort.ts';
@@ -66,6 +66,7 @@ export function sessionPublic(s: any): any {
   const modelKey = sessionModelKey(s.model || snapshot.model || '', s.model_override);
   const info = getModelInfo(modelKey);
   const effort = sessionReasoningEffort(s, info, snapshot);
+  const queuedFollowups = queuedFollowupsFor(s.id);
   return {
     id: s.id, type: 'session', agent: nestedAgent(snapshot), environment_id: s.environment_id || null,
     title: s.title || '', status: s.deleted_at ? 'terminated' : s.status, metadata: J(s.metadata, {}),
@@ -86,7 +87,8 @@ export function sessionPublic(s: any): any {
     disabled_tools: sessionDisabledTools(s),
     // v4.84: prompt-level guidance saved for this session's future turns; never a permission.
     user_instructions: sessionInstructions(s),
-    queued_followup: queuedFollowupFor(s.id),
+    queued_followup: queuedFollowups[0] || null,
+    queued_followups: queuedFollowups,
     created_at: s.created_at, updated_at: s.updated_at,
     usage: { model_credits: Number(s.model_credits || 0), sandbox_runtime_credits: Number(s.sandbox_runtime_credits || 0), tool_credits: J(s.tool_credits, {}), total_credits: Number(s.total_credits || 0) },
     sandbox: sandboxLifecyclePublic(s),

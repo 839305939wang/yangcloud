@@ -4128,6 +4128,29 @@ body.modal-open { overflow: hidden; }
 @media (max-width: 360px) { .composer-area .composer-actions { flex-wrap: wrap; justify-content: flex-end; } }
 @media (prefers-reduced-motion: reduce) { .composer-queue .composer-queue-cancel { transition: none; } }
 
+/* v4.93.0 · Ordered, individually withdrawable next-turn message queue */
+.composer-queue-list { display: flex; flex-direction: column; gap: 7px; margin: 8px 0 0; padding: 0; list-style: none; max-height: min(33vh, 302px); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+.composer-queue-list:focus-visible { outline: 2px solid #2d6c4e; outline-offset: 3px; }
+.composer-queue-item { flex: none; min-width: 0; margin: 0; padding: 8px 9px 9px; border: 1px solid #c8dacb; border-radius: 10px; background: #fbfdf9; }
+.composer-queue-item-head { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 8px; }
+.composer-queue-position { color: #1d4a35; font-size: 11.5px; font-weight: 720; line-height: 1.5; }
+.composer-queue-item .composer-queue-count { margin-left: 0; }
+.composer-queue-item .composer-queue-cancel { margin-left: auto; }
+.composer-queue-item .composer-queue-text { margin-top: 5px; max-height: 74px; }
+@media (max-width: 600px) {
+  .composer-queue-list { gap: 8px; max-height: min(30vh, 260px); }
+  .composer-queue-item { padding: 8px 9px 10px; }
+  .composer-queue-position { font-size: 12px; }
+  .composer-queue-item .composer-queue-text { max-height: 92px; }
+}
+@media (prefers-reduced-motion: reduce) { .composer-queue-list { scroll-behavior: auto; } }
+
+/* v4.93.0 · A queue panel makes the composer much taller than the fixed transcript height.
+   Let the card grow and reserve a bounded scrollable transcript above it, instead of
+   clipping the queue actions and leaving the visible credit section in their place. */
+.session-main.has-composer-queue { height: auto; max-height: none; }
+.session-main.has-composer-queue .chat-scroll { flex: 0 0 clamp(180px, 32dvh, 320px); }
+
 /* v4.70.0 — Literal search across saved answers, their shared notes and session titles. */
 .saved-answers-search { padding: 12px 22px 13px; border-bottom: 1px solid #e2e8df; background: #f9fbf7; }
 .saved-answers-search-label { display: block; margin: 0 0 6px; color: #263f31; font-size: 12px; font-weight: 700; line-height: 1.5; }

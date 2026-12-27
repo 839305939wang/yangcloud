@@ -1,6 +1,6 @@
 # 开发时间线与版本演进
 
-> 2026-12-27 · v4.92.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-27 · v4.93.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
@@ -458,7 +458,17 @@
 
 尚未修复的边界不藏在本历史里：列在[路线与边界](./roadmap-and-limits.md)并保持验收“未验证/未做”的描述。本时间线只记录版本事实和关键纠正；细的逐轮长记录在 [v1.0 开发日志](../archive/v1.0/06-DEVELOPMENT-LOG.md)、[v2.1 生产记录](../archive/v2.1-production.md) 与各 ADR。
 
-## v4.92.0 场景模板首项任务可见可改：一次聚焦与消除遮挡（当前）
+## v4.93.0 多条有序排队后续消息：留下十条，按顺序继续（当前）
+
+- 真实使用与同快照审计：v4.69 每会话只容一条待发，长任务中要继续安排两三条后续，只能等本轮结束或反复回来排队。本轮把回合中「排队下一轮」扩为最多十条纯文字 FIFO；界面逐项展示第几条、字符数与可聚焦全文，可单独撤回，原文排回现有草稿前并保留两者。停止本轮不撤回，不并行、不中途注入、不编辑／重排、不排图片。
+
+- 服务端迁移 `session_followups` 加 `queue_position` 并移除 `session_id UNIQUE`，按既有创建顺序回填且事务校验行数；`POST …/followups` 追加队尾，满 10 返回409 `followup_full`，新 `DELETE …/followups/:followupId` 幂等撤回指定项，旧集合 DELETE 只撤队首。Session 保留 `queued_followup` 为首项并增有序 `queued_followups`。入队／撤回只有元数据，不写事件／聊天／turn／账本、不发 Webhook或调用模型；Runner 只在真正收尾后每次提升队首，走既有普通 user.message、queued turn 与 drain。
+
+- 真实手机 QA 发现并修复两项缺陷：固定高度的 `.session-main` 会裁掉增加排队区后更高的 Composer，改 `.has-composer-queue` 自然长高并给时间线弹性高度；每项带 aria-label 的全文触发 `aria-prohibited-attr`，改 `role="group"`。这两项是产品问题，不能以 axe 首页绿替代状态检查。
+
+- 新 `tests/session-followup.test.ts` **10项通过**（含旧表迁移、逐项撤回、上限、真实 Runner 逐个提升）；全量 `pnpm verify` 退出0（`.research/qa/v493-final-verify.log`）：**275 TS/TSX模块／275节点／0本地环／0层违规／Session组合101／Vite2018**。加固生产真实 Chrome159 自建隔离 Flash direct：桌面1440×900／手机390×844各**52/52**，共104/104，三轮真实模型、零工具调用、桌面 .62／手机 .74 credits；从UI排三条、撤回中间条并恢复合并草稿、补满十条、拒绝第十一条、逐项移除后按 Q1→Q3 自动继续、刷新不重发，所有错误数组为空、自建夹具清理。两视口各五态 axe violations=[] 且 violationNodes=0，但 color-contrast incomplete 仍在，绝不当通过或WCAG。见 [ADR-0117](../decisions/0117-multi-slot-followup-queue.md)、[架构](../architecture/queued-followups.md) 与 [验收报告](../verification/acceptance-report.md)。
+
+## v4.92.0 场景模板首项任务可见可改：一次聚焦与消除遮挡（历史）
 
 - 从真实模板流程复核：首项任务已经填入输入框，但1440×900以下视口可能把组合器和发送按钮截在下方，焦点还留在页面正文。新增纯前端 `starterReveal` 条件：仅全新、已加载、未归档／终止且没有恢复草稿的非空首项任务，消费一次回顶、滚入组合器、聚焦并把光标置开头；不自动发送、不改写、不产生模型调用或费用。
 - 随后真实截图巡看发现并修复第二轮缺陷：两条 bottom success toast 在1440×900、1400×804 与390×844 遮住露出的输入框和发送按钮。现在带 starter 的模板／新会话创建不再重复提示，空 starter／普通创建仍保留 toast；任务框中心和发送按钮中心经 `elementFromPoint` 命中自身、toast 数为0。

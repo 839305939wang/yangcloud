@@ -1,0 +1,2655 @@
+{
+  "version": "4.93.0",
+  "mode": "mobile",
+  "viewport": [
+    390,
+    844
+  ],
+  "checks": [
+    {
+      "name": "hardened production reports v4.93.0, closed registration, secure cookies and HSTS",
+      "ok": true,
+      "detail": {
+        "version": "4.93.0",
+        "status": "ok",
+        "ready": 200,
+        "remote_access": {
+          "registration": "closed",
+          "registration_enabled": false,
+          "secure_cookies": true,
+          "hsts": true,
+          "valid": true
+        }
+      }
+    },
+    {
+      "name": "fresh own QA agent is created from scratch with the representative Flash model and no tools",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "agent": "agent_c730569accba402f7d65a6f8",
+        "model": "opencode-go:deepseek-v4.1-flash"
+      }
+    },
+    {
+      "name": "fresh own session starts idle in direct mode with empty discrete and legacy queue projections",
+      "ok": true,
+      "detail": {
+        "status": "idle",
+        "response_mode": "direct",
+        "queued": []
+      }
+    },
+    {
+      "name": "idle page is the ordinary send UI: no queue bar, no queue-next button, empty textarea, no messages",
+      "ok": true,
+      "detail": {
+        "bar": null,
+        "queueBtn": null,
+        "placeholder": "告诉智能体要做什么，Enter 发送，Shift + Enter 换行；也可以只发图片…",
+        "users": 0
+      }
+    },
+    {
+      "name": "axe idle-before-send: zero rule violations; incomplete contrast retained, not passed",
+      "ok": true,
+      "detail": {
+        "violationNodes": 0,
+        "passes": 39,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "real keyboard insertion filled the long first-turn prompt exactly",
+      "ok": true,
+      "detail": {
+        "typedChars": 160,
+        "expectedChars": 160
+      }
+    },
+    {
+      "name": "real click starts a real model turn promptly",
+      "ok": true,
+      "detail": {
+        "elapsed": 3,
+        "state": {
+          "status": "running",
+          "queued": 0
+        }
+      }
+    },
+    {
+      "name": "while the first turn is running the busy composer offers a separate queue-next action, disabled only because the textarea is still empty, alongside Stop",
+      "ok": true,
+      "detail": {
+        "queueBtn": {
+          "x": 155.5,
+          "y": 457.5,
+          "w": 103.7,
+          "h": 44,
+          "right": 259.2,
+          "bottom": 501.5,
+          "text": "排队下一轮",
+          "disabled": true,
+          "aria": "排队下一轮",
+          "title": "先写下要在下一轮自动发送的文字；这里只排入文字，不包含图片。"
+        },
+        "stop": {
+          "x": 264.2,
+          "y": 456.5,
+          "w": 89.8,
+          "h": 44,
+          "right": 354,
+          "bottom": 500.5
+        },
+        "userCount": 1
+      }
+    },
+    {
+      "name": "with one message pending, the queue-next action stays enabled and offers an honest next-turn description",
+      "ok": true,
+      "detail": {
+        "title": "把输入框里的文字排到下一轮队列；当前回合结束后按顺序逐条自动发送，不会立即调用模型。",
+        "aria": "排队下一轮",
+        "disabled": false
+      }
+    },
+    {
+      "name": "a real click persists the first FIFO item exactly while the first turn still runs",
+      "ok": true,
+      "detail": {
+        "elapsed": 3,
+        "status": "running",
+        "count": 1
+      }
+    },
+    {
+      "name": "the ordered queue bar exposes one item with role/label, status heading, position, exact text, count, and auto-send explanation",
+      "ok": true,
+      "detail": {
+        "title": "下一轮已排队",
+        "listLabel": "排队消息列表，共 1 条，按发送顺序",
+        "count": "85 个字符",
+        "cancelLabel": "撤回第 1 条排队消息：第一条排队消息 Q1_V493：请用约 200 字的中文，确认你已收到第一条排队消息，并提醒团队在恢复工作前先确认事实、影响范围和下一步负责人。请直接回答，不要调用工具。",
+        "note": "当前回合结束后，会按上面的顺序逐条自动发送，只排入文字。停止本轮不会撤回这些排队消息；每条在开始发送前都可单独撤回，撤回的原文会放回输入框。"
+      }
+    },
+    {
+      "name": "one-item queue bar fits the viewport and its withdraw control meets the minimum target size for this viewport",
+      "ok": true,
+      "detail": {
+        "bar": {
+          "x": 25,
+          "y": 590.8,
+          "w": 340,
+          "h": 273.8,
+          "right": 365,
+          "bottom": 864.5
+        },
+        "cancel": {
+          "x": 272.1,
+          "y": 637.6,
+          "w": 70.9,
+          "h": 44,
+          "right": 343,
+          "bottom": 681.6
+        },
+        "innerW": 390,
+        "overflow": false,
+        "minHeight": 44
+      }
+    },
+    {
+      "name": "a second distinct message can be typed while the first is still queued; the queue button stays enabled",
+      "ok": true,
+      "detail": {
+        "inputChars": 46,
+        "disabled": false,
+        "items": 1
+      }
+    },
+    {
+      "name": "the queue-next action is visibly hit-testable after scrolling (not clipped underneath the next card), with an expanded transcript card",
+      "ok": true,
+      "detail": {
+        "tag": "BUTTON",
+        "cls": "btn btn-primary btn-sm composer-queue-send",
+        "inside": true,
+        "expanded": true,
+        "mainBox": {
+          "y": -708.328125,
+          "h": 1170.5,
+          "bottom": 462.171875
+        },
+        "queueBox": {
+          "y": 10.78125,
+          "h": 273.75,
+          "bottom": 284.53125
+        }
+      }
+    },
+    {
+      "name": "second explicit enqueue is persisted after the first without replacing it",
+      "ok": true,
+      "detail": {
+        "elapsed": 3,
+        "status": "running"
+      }
+    },
+    {
+      "name": "two-item UI shows ordered positions and texts, heading count is plural and input cleared after confirmed enqueue",
+      "ok": true,
+      "detail": {
+        "title": "接下来已排队 2 条",
+        "positions": [
+          "第 1 条",
+          "第 2 条"
+        ]
+      }
+    },
+    {
+      "name": "a third message can be composed while two wait and is not blocked by a one-slot limit",
+      "ok": true,
+      "detail": {
+        "inputChars": 52
+      }
+    },
+    {
+      "name": "third enqueue is accepted and server keeps FIFO texts in order while the first turn is still running",
+      "ok": true,
+      "detail": {
+        "elapsed": 3,
+        "status": "running"
+      }
+    },
+    {
+      "name": "three queued messages are shown in order with updated heading and ordered-list label",
+      "ok": true,
+      "detail": {
+        "title": "接下来已排队 3 条",
+        "positions": [
+          "第 1 条",
+          "第 2 条",
+          "第 3 条"
+        ]
+      }
+    },
+    {
+      "name": "an unrelated local draft can sit beside a three-item queue without being queued, and the queue-next action is still usable",
+      "ok": true,
+      "detail": {
+        "draftChars": 46,
+        "disabled": false,
+        "placeholder": "已排队 3 条；可继续写一条并点「排队下一轮」，或撤回任意一条之后再改。"
+      }
+    },
+    {
+      "name": "while three messages wait, canonical history contains only the first real user message, no queued text and no tool call",
+      "ok": true,
+      "detail": {
+        "eventCount": 3,
+        "userMessageChars": [
+          160
+        ],
+        "toolUses": 0,
+        "errors": 0
+      }
+    },
+    {
+      "name": "axe three-queued-with-draft: zero rule violations; incomplete contrast retained, not passed",
+      "ok": true,
+      "detail": {
+        "violationNodes": 0,
+        "passes": 42,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 5
+          }
+        ]
+      }
+    },
+    {
+      "name": "real click on only the second item withdraws that exact item; first and third remain queued and turn is still running",
+      "ok": true,
+      "detail": {
+        "elapsed": 3,
+        "status": "running"
+      }
+    },
+    {
+      "name": "withdrawing only the second item changes positions to first and second, heading count to two, and restores its raw text ahead of the current draft with two newlines",
+      "ok": true,
+      "detail": {
+        "title": "接下来已排队 2 条",
+        "inputChars": 94,
+        "notice": "已撤回这条排队消息，原文字放在现有草稿前方并保留两者，尚未发送。",
+        "positions": [
+          "第 1 条",
+          "第 2 条"
+        ]
+      }
+    },
+    {
+      "name": "after withdraw the composer is focused with both texts intact and still unsent; the remaining queue is unchanged",
+      "ok": true,
+      "detail": {
+        "active": {
+          "tag": "TEXTAREA",
+          "cls": "composer-input",
+          "aria": ""
+        },
+        "queueBtn": {
+          "x": 155.5,
+          "y": 783,
+          "w": 103.7,
+          "h": 44,
+          "right": 259.2,
+          "bottom": 827,
+          "text": "排队下一轮",
+          "disabled": false,
+          "aria": "排队下一轮",
+          "title": "把输入框里的文字排到下一轮队列；当前回合结束后按顺序逐条自动发送，不会立即调用模型。"
+        }
+      }
+    },
+    {
+      "name": "per-item withdraw is metadata only: canonical history and usage are not advanced by restoring the draft",
+      "ok": true,
+      "detail": {
+        "canonicalUsers": 1,
+        "usageUnchangedFromIdleBaseline": true
+      }
+    },
+    {
+      "name": "axe second-followup-withdrawn: zero rule violations; incomplete contrast retained, not passed",
+      "ok": true,
+      "detail": {
+        "violationNodes": 0,
+        "passes": 42,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 5
+          }
+        ]
+      }
+    },
+    {
+      "name": "eight more API enqueues fill exactly ten records; earlier UI-queued items stay first and in order",
+      "ok": true,
+      "detail": {
+        "addStatuses": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "countAfterEightAdds": 10,
+        "rejected": {
+          "status": 409,
+          "code": "followup_full",
+          "message": "最多可排队 10 条消息；请先撤回一条，或等前面的消息发送后再保存。"
+        }
+      }
+    },
+    {
+      "name": "the eleventh enqueue is rejected with 409, code followup_full and an honest limit message; nothing is added",
+      "ok": true,
+      "detail": {
+        "status": 409,
+        "code": "followup_full",
+        "message": "最多可排队 10 条消息；请先撤回一条，或等前面的消息发送后再保存。"
+      }
+    },
+    {
+      "name": "after the rejected eleventh request the server still holds exactly ten queued records and the first turn is still running",
+      "ok": true,
+      "detail": {
+        "count": 10,
+        "status": "running"
+      }
+    },
+    {
+      "name": "hard reload restores all ten queued rows in FIFO order and the unsent merged local draft, while the real turn is still running",
+      "ok": true,
+      "detail": {
+        "title": "接下来已排队 10 条",
+        "items": 10,
+        "inputChars": 94
+      }
+    },
+    {
+      "name": "full queue disables only another queue-next action with an honest limit reason and a full-queue placeholder",
+      "ok": true,
+      "detail": {
+        "title": "已排队 10 条，达到上限 10 条；请先撤回一条，或等前面的消息发送后再排队。",
+        "placeholder": "已排满 10 条；请先撤回任意一条，或等前面的消息发送后再写。"
+      }
+    },
+    {
+      "name": "ten-item queue is a bounded, independently scrollable and focusable ordered list within the viewport",
+      "ok": true,
+      "detail": {
+        "list": {
+          "box": {
+            "x": 37,
+            "y": 1219.6,
+            "w": 316,
+            "h": 253.2,
+            "right": 353,
+            "bottom": 1472.8
+          },
+          "label": "排队消息列表，共 10 条，按发送顺序",
+          "tabIndex": "0",
+          "scrollHeight": 1423,
+          "clientHeight": 253,
+          "scrollTop": 0,
+          "overflowY": "auto"
+        },
+        "bar": {
+          "x": 25,
+          "y": 1181.8,
+          "w": 340,
+          "h": 365.9,
+          "right": 365,
+          "bottom": 1547.7
+        },
+        "innerW": 390,
+        "maxHeight": 265
+      }
+    },
+    {
+      "name": "the bounded queue list can itself receive keyboard focus",
+      "ok": true,
+      "detail": {
+        "focusList": true
+      }
+    },
+    {
+      "name": "programmatic keyboard-accessible list scrolling reaches all ten items without affecting the page or draft",
+      "ok": true,
+      "detail": {
+        "scrollTop": 1170,
+        "scrollHeight": 1423,
+        "clientHeight": 253
+      }
+    },
+    {
+      "name": "axe ten-queued-full-list: zero rule violations; incomplete contrast retained, not passed",
+      "ok": true,
+      "detail": {
+        "violationNodes": 0,
+        "passes": 42,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 5
+          }
+        ]
+      }
+    },
+    {
+      "name": "server full queue has eight distinct filler records after the first two kept messages",
+      "ok": true,
+      "detail": {
+        "fillerIds": 8
+      }
+    },
+    {
+      "name": "deleting individual filler items in reverse leaves exactly the two intended messages in original order",
+      "ok": true,
+      "detail": {
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "canceledAll": true,
+        "remaining": [
+          "第一条排队消息 Q1_V493：请用约 200 字的中文，确认你已收到第一条排队消息，并提醒团队在恢复工作前先确认事实、影响范围和下一步负责人。请直接回答，不要调用工具。",
+          "最后一条排队消息 Q3_V493：请用约 60 字确认你已收到，并说明你会先核对当前证据。不要调用工具。"
+        ]
+      }
+    },
+    {
+      "name": "another hard reload shows only the two surviving items and preserves the merged draft until promotion",
+      "ok": true,
+      "detail": {
+        "title": "接下来已排队 2 条",
+        "items": 2,
+        "inputChars": 94,
+        "status": "running"
+      }
+    },
+    {
+      "name": "real polling observed the first queued item promoted as the next turn only while one later item remained queued",
+      "ok": true,
+      "detail": {
+        "t": 53211,
+        "status": "running",
+        "queuedId": "fup_d0c826d607e2b56e74a50c18",
+        "queuedChars": 52,
+        "userMessages": 2,
+        "answerCount": 1
+      }
+    },
+    {
+      "name": "during the automatic second turn, UI removed only the head: second question is first as canonical text, third remains alone and draft is still local",
+      "ok": true,
+      "detail": {
+        "userIds": [
+          "evt_22ab7c7ecae6ffa5c394634c3d93c3a9",
+          "evt_f3c66c245232cca3dd9efce29a6c0720"
+        ],
+        "queueChars": [
+          52
+        ],
+        "title": "下一轮已排队"
+      }
+    },
+    {
+      "name": "all three ordinary turns finish automatically in idle end_turn direct mode with both discrete and legacy queue projections empty",
+      "ok": true,
+      "detail": {
+        "status": "idle",
+        "stop": {
+          "type": "end_turn"
+        },
+        "queued": [],
+        "mode": "direct"
+      }
+    },
+    {
+      "name": "canonical user messages are exactly P1 then Q1 then Q3: the withdrawn Q2 and local draft were never sent",
+      "ok": true,
+      "detail": {
+        "users": [
+          160,
+          85,
+          52
+        ]
+      }
+    },
+    {
+      "name": "every promoted message completed a readable answer with recorded real model calls, zero tools and zero session errors",
+      "ok": true,
+      "detail": {
+        "state": {
+          "status": "idle",
+          "queued_followup": null,
+          "queued_followups": [],
+          "stop_reason": {
+            "type": "end_turn"
+          },
+          "response_mode": "direct",
+          "usage": {
+            "model_credits": 0.74,
+            "sandbox_runtime_credits": 0,
+            "tool_credits": {},
+            "total_credits": 0.74
+          }
+        },
+        "userChars": [
+          160,
+          85,
+          52
+        ],
+        "answerChars": [
+          6253,
+          149,
+          43
+        ],
+        "tools": 0,
+        "errors": 0,
+        "modelEnds": 3
+      }
+    },
+    {
+      "name": "the new turn usage is billed above baseline and state usage is present",
+      "ok": true,
+      "detail": {
+        "baseline": 0,
+        "final": 0.74,
+        "recordedModelRequestEnds": 3
+      }
+    },
+    {
+      "name": "canonical event order shows next user.message only after the previous turn reached session.status_idle, never two at once",
+      "ok": true,
+      "detail": {
+        "userEventIndexes": [
+          0,
+          8,
+          16
+        ],
+        "separatedByIdle": true,
+        "firstTypes": [
+          "user.message",
+          "session.status_running",
+          "span.model_request_start",
+          "agent.thinking",
+          "agent.message",
+          "span.model_request_end",
+          "session.usage",
+          "session.status_idle",
+          "user.message",
+          "session.status_running",
+          "span.model_request_start",
+          "agent.thinking",
+          "agent.message",
+          "span.model_request_end",
+          "session.usage",
+          "session.status_idle"
+        ]
+      }
+    },
+    {
+      "name": "final UI shows both sent promoted questions in order, three real answer bodies, no queue bar or queue button, and the untouched local draft",
+      "ok": true,
+      "detail": {
+        "userCount": 3,
+        "answerCount": 3,
+        "inputChars": 94,
+        "send": {
+          "x": 286.1,
+          "y": -1485.5,
+          "w": 67.9,
+          "h": 44,
+          "right": 354,
+          "bottom": -1441.5,
+          "disabled": false,
+          "text": "发送"
+        }
+      }
+    },
+    {
+      "name": "axe final-idle-after-three-turns: zero rule violations; incomplete contrast retained, not passed",
+      "ok": true,
+      "detail": {
+        "violationNodes": 0,
+        "passes": 41,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 55
+          }
+        ]
+      }
+    },
+    {
+      "name": "hard reload after completion preserves three canonical exchanges, identical usage/event count, no resend, no queue UI and the merged unsent draft",
+      "ok": true,
+      "detail": {
+        "eventsBefore": 24,
+        "eventsAfter": 24,
+        "status": "idle",
+        "draftChars": 94,
+        "usageSame": true
+      }
+    },
+    {
+      "name": "browser network shows exactly three explicit UI queue POSTs with Q1, Q2, Q3 in order, one item-scoped withdraw DELETE, no legacy withdraw, and only the first ordinary send posted a canonical event",
+      "ok": true,
+      "detail": {
+        "postTexts": [
+          85,
+          46,
+          52
+        ],
+        "itemDeletes": 1,
+        "legacyDeletes": 0,
+        "eventPosts": 1,
+        "eventPostKeys": [
+          "events"
+        ]
+      }
+    },
+    {
+      "name": "browser console, runtime exceptions, browser log errors and HTTP error responses are all empty throughout",
+      "ok": true,
+      "detail": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "http": []
+      }
+    },
+    {
+      "name": "owned disposable QA session is deleted and its QA agent is archived; no other session or agent was touched",
+      "ok": true,
+      "detail": {
+        "session": {
+          "deleteStatus": 200,
+          "afterGet": 404,
+          "deleted": true
+        },
+        "agent": {
+          "archiveStatus": 200,
+          "afterGet": 200,
+          "archived": true
+        }
+      }
+    }
+  ],
+  "screens": [
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v493-queue-mobile-01-idle-composer.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v493-queue-mobile-02-first-turn-running.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v493-queue-mobile-03-one-followup-queued.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v493-queue-mobile-04-three-queued-with-local-draft.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v493-queue-mobile-05-second-followup-withdrawn-merged-draft.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v493-queue-mobile-06-ten-queued-after-reload.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v493-queue-mobile-07-queue-list-scrolled-to-last.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v493-queue-mobile-08-first-promoted-queue-keeps-remaining.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v493-queue-mobile-09-all-followups-complete-draft-preserved.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v493-queue-mobile-10-reloaded-after-all-answers.png"
+  ],
+  "axe": [
+    {
+      "state": "v493-mobile-idle-before-send",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 39,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 2
+        }
+      ],
+      "incompleteNodes": 2
+    },
+    {
+      "state": "v493-mobile-three-queued-with-draft",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 42,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 5
+        }
+      ],
+      "incompleteNodes": 5
+    },
+    {
+      "state": "v493-mobile-second-followup-withdrawn",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 42,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 5
+        }
+      ],
+      "incompleteNodes": 5
+    },
+    {
+      "state": "v493-mobile-ten-queued-full-list",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 42,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 5
+        }
+      ],
+      "incompleteNodes": 5
+    },
+    {
+      "state": "v493-mobile-final-idle-after-three-turns",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 55
+        }
+      ],
+      "incompleteNodes": 55
+    }
+  ],
+  "fatal": null,
+  "timeline": [
+    {
+      "t": 1,
+      "sig": "running|users-1|queue-2|answers-0"
+    },
+    {
+      "t": 52987,
+      "sig": "running|users-1|queue-2|answers-1"
+    },
+    {
+      "t": 53211,
+      "sig": "running|users-2|queue-1|answers-1"
+    },
+    {
+      "t": 56466,
+      "sig": "running|users-2|queue-1|answers-2"
+    },
+    {
+      "t": 56690,
+      "sig": "running|users-3|queue-0|answers-2"
+    },
+    {
+      "t": 59190,
+      "sig": "running|users-3|queue-0|answers-3"
+    },
+    {
+      "t": 59419,
+      "sig": "idle|users-3|queue-0|answers-3"
+    }
+  ],
+  "inputs": {
+    "firstPromptChars": 160,
+    "firstQueuedChars": 85,
+    "secondQueuedChars": 46,
+    "thirdQueuedChars": 52,
+    "localDraftChars": 46,
+    "mergedRestoreChars": 94
+  },
+  "health": {
+    "version": "4.93.0",
+    "status": "ok",
+    "ready": 200,
+    "remote_access": {
+      "registration": "closed",
+      "registration_enabled": false,
+      "secure_cookies": true,
+      "hsts": true,
+      "valid": true
+    }
+  },
+  "session": {
+    "id": "sess_588342f431a05e4e0dc960e1",
+    "title": "QA v4.93.0 多条排队 mobile my5dqd1z",
+    "status": "idle",
+    "model": "opencode-go:deepseek-v4.1-flash",
+    "response_mode": "direct",
+    "queued_followup": null,
+    "queued_followups": [],
+    "usage": {
+      "model_credits": 0,
+      "sandbox_runtime_credits": 0,
+      "tool_credits": {},
+      "total_credits": 0
+    }
+  },
+  "idleInitial": {
+    "href": "http://127.0.0.1:4310/sessions/sess_588342f431a05e4e0dc960e1",
+    "scrollY": 0,
+    "innerHeight": 844,
+    "docH": 3016,
+    "innerW": 390,
+    "scrollW": 390,
+    "outerOverflow": false,
+    "inputValue": "",
+    "inputDisabled": false,
+    "inputBox": {
+      "x": 36,
+      "y": 919.9,
+      "w": 318,
+      "h": 46,
+      "right": 354,
+      "bottom": 965.9
+    },
+    "placeholder": "告诉智能体要做什么，Enter 发送，Shift + Enter 换行；也可以只发图片…",
+    "queueBtn": null,
+    "sendBtn": {
+      "x": 286.1,
+      "y": 991.5,
+      "w": 67.9,
+      "h": 44,
+      "right": 354,
+      "bottom": 1035.5,
+      "disabled": true,
+      "text": "发送"
+    },
+    "stopBtn": null,
+    "bar": null,
+    "title": null,
+    "titleRole": null,
+    "titleLive": null,
+    "note": null,
+    "list": null,
+    "items": [],
+    "notice": null,
+    "errors": [],
+    "alerts": [],
+    "userIds": [],
+    "userTexts": [],
+    "answerIds": [],
+    "answerTexts": [],
+    "hiddenAnswerCount": 0,
+    "toastCount": 0,
+    "active": {
+      "tag": "BODY",
+      "cls": "",
+      "aria": ""
+    },
+    "draftSaved": null
+  },
+  "runningInitial": {
+    "href": "http://127.0.0.1:4310/sessions/sess_588342f431a05e4e0dc960e1",
+    "scrollY": 534,
+    "innerHeight": 844,
+    "docH": 3309,
+    "innerW": 390,
+    "scrollW": 390,
+    "outerOverflow": false,
+    "inputValue": "",
+    "inputDisabled": false,
+    "inputBox": {
+      "x": 36,
+      "y": 385.9,
+      "w": 318,
+      "h": 46,
+      "right": 354,
+      "bottom": 431.9
+    },
+    "placeholder": "智能体正在工作… 写下一条文字，点「排队下一轮」在本轮结束后自动发送",
+    "queueBtn": {
+      "x": 155.5,
+      "y": 457.5,
+      "w": 103.7,
+      "h": 44,
+      "right": 259.2,
+      "bottom": 501.5,
+      "text": "排队下一轮",
+      "disabled": true,
+      "aria": "排队下一轮",
+      "title": "先写下要在下一轮自动发送的文字；这里只排入文字，不包含图片。"
+    },
+    "sendBtn": null,
+    "stopBtn": {
+      "x": 264.2,
+      "y": 456.5,
+      "w": 89.8,
+      "h": 44,
+      "right": 354,
+      "bottom": 500.5
+    },
+    "bar": null,
+    "title": null,
+    "titleRole": null,
+    "titleLive": null,
+    "note": null,
+    "list": null,
+    "items": [],
+    "notice": null,
+    "errors": [],
+    "alerts": [],
+    "userIds": [
+      "evt_22ab7c7ecae6ffa5c394634c3d93c3a9"
+    ],
+    "userTexts": [
+      {
+        "chars": 160,
+        "head": "请用中文写一篇约 8000 字的原创说明文，题目为《把复杂工"
+      }
+    ],
+    "answerIds": [],
+    "answerTexts": [],
+    "hiddenAnswerCount": 0,
+    "toastCount": 0,
+    "active": {
+      "tag": "BODY",
+      "cls": "",
+      "aria": ""
+    },
+    "draftSaved": null
+  },
+  "oneQueued": {
+    "href": "http://127.0.0.1:4310/sessions/sess_588342f431a05e4e0dc960e1",
+    "scrollY": 591,
+    "innerHeight": 844,
+    "docH": 3862,
+    "innerW": 390,
+    "scrollW": 390,
+    "outerOverflow": false,
+    "inputValue": "",
+    "inputDisabled": false,
+    "inputBox": {
+      "x": 36,
+      "y": 881.5,
+      "w": 318,
+      "h": 46,
+      "right": 354,
+      "bottom": 927.5
+    },
+    "placeholder": "已排队 1 条；可继续写一条并点「排队下一轮」，或撤回任意一条之后再改。",
+    "queueBtn": {
+      "x": 155.5,
+      "y": 952.1,
+      "w": 103.7,
+      "h": 44,
+      "right": 259.2,
+      "bottom": 996.1,
+      "text": "排队下一轮",
+      "disabled": true,
+      "aria": "排队下一轮",
+      "title": "先写下要在下一轮自动发送的文字；这里只排入文字，不包含图片。"
+    },
+    "sendBtn": null,
+    "stopBtn": {
+      "x": 264.2,
+      "y": 953.1,
+      "w": 89.8,
+      "h": 44,
+      "right": 354,
+      "bottom": 997.1
+    },
+    "bar": {
+      "role": "region",
+      "label": "接下来排队的消息",
+      "box": {
+        "x": 25,
+        "y": 590.8,
+        "w": 340,
+        "h": 273.8,
+        "right": 365,
+        "bottom": 864.5
+      },
+      "text": "下一轮已排队\n\n第 1 条\n85 个字符\n撤回\n\n第一条排队消息 Q1_V493：请用约 200 字的中文，确认你已收到第一条排队消息，并提醒团队在恢复工作前先确认事实、影响范围和下一步负责人。请直接回答，不要调用工具。\n\n当前回合结束后，会按上面的顺序逐条自动发送，只排入文字。停止本轮不会撤回这些排队消息；每条在开始发送前都可单独撤回，撤回的原文会放回输入框。"
+    },
+    "title": "下一轮已排队",
+    "titleRole": "status",
+    "titleLive": "polite",
+    "note": "当前回合结束后，会按上面的顺序逐条自动发送，只排入文字。停止本轮不会撤回这些排队消息；每条在开始发送前都可单独撤回，撤回的原文会放回输入框。",
+    "list": {
+      "box": {
+        "x": 37,
+        "y": 628.6,
+        "w": 316,
+        "h": 161,
+        "right": 353,
+        "bottom": 789.6
+      },
+      "label": "排队消息列表，共 1 条，按发送顺序",
+      "tabIndex": "0",
+      "scrollHeight": 161,
+      "clientHeight": 161,
+      "scrollTop": 0,
+      "overflowY": "auto"
+    },
+    "items": [
+      {
+        "index": 0,
+        "id": "fup_eb937ddba3dc852cb2f9a16e",
+        "position": "第 1 条",
+        "count": "85 个字符",
+        "text": "第一条排队消息 Q1_V493：请用约 200 字的中文，确认你已收到第一条排队消息，并提醒团队在恢复工作前先确认事实、影响范围和下一步负责人。请直接回答，不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 1 条排队消息全文",
+        "cancelBox": {
+          "x": 272.1,
+          "y": 637.6,
+          "w": 70.9,
+          "h": 44,
+          "right": 343,
+          "bottom": 681.6
+        },
+        "cancelLabel": "撤回第 1 条排队消息：第一条排队消息 Q1_V493：请用约 200 字的中文，确认你已收到第一条排队消息，并提醒团队在恢复工作前先确认事实、影响范围和下一步负责人。请直接回答，不要调用工具。",
+        "cancelTitle": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+        "cancelDisabled": false,
+        "cancelLoading": null
+      }
+    ],
+    "notice": null,
+    "errors": [],
+    "alerts": [],
+    "userIds": [
+      "evt_22ab7c7ecae6ffa5c394634c3d93c3a9"
+    ],
+    "userTexts": [
+      {
+        "chars": 160,
+        "head": "请用中文写一篇约 8000 字的原创说明文，题目为《把复杂工"
+      }
+    ],
+    "answerIds": [],
+    "answerTexts": [],
+    "hiddenAnswerCount": 0,
+    "toastCount": 0,
+    "active": {
+      "tag": "BODY",
+      "cls": "",
+      "aria": ""
+    },
+    "draftSaved": null
+  },
+  "secondAttempt": {
+    "before": {
+      "scrollY": 1074,
+      "innerHeight": 844,
+      "input": "第二条排队消息 Q2_V493：请用一句话确认已收到，并提醒先确认事实和计划。不要调用工具。",
+      "disabled": false,
+      "btn": {
+        "x": 155.53125,
+        "y": 497.171875,
+        "w": 103.703125,
+        "h": 44
+      },
+      "title": "把输入框里的文字排到下一轮队列；当前回合结束后按顺序逐条自动发送，不会立即调用模型。",
+      "targetTag": "BUTTON",
+      "targetClass": "btn btn-primary btn-sm composer-queue-send",
+      "active": "composer-input"
+    },
+    "measured": {
+      "x": 155.53125,
+      "y": 400.171875,
+      "w": 103.703125,
+      "h": 44,
+      "text": "排队下一轮",
+      "disabled": false
+    },
+    "hitAfterScroll": {
+      "tag": "BUTTON",
+      "cls": "btn btn-primary btn-sm composer-queue-send",
+      "inside": true,
+      "expanded": true,
+      "mainBox": {
+        "y": -708.328125,
+        "h": 1170.5,
+        "bottom": 462.171875
+      },
+      "queueBox": {
+        "y": 10.78125,
+        "h": 273.75,
+        "bottom": 284.53125
+      }
+    },
+    "after": {
+      "scrollY": 1169,
+      "innerHeight": 844,
+      "input": "",
+      "disabled": true,
+      "btn": {
+        "x": 155.53125,
+        "y": 464.3125,
+        "w": 103.703125,
+        "h": 44
+      },
+      "title": "先写下要在下一轮自动发送的文字；这里只排入文字，不包含图片。",
+      "targetTag": "DIV",
+      "targetClass": "composer-actions",
+      "active": "BODY"
+    },
+    "events": [
+      {
+        "t": 1798347610951,
+        "type": "pointerdown",
+        "target": "btn btn-primary btn-sm composer-queue-send",
+        "x": 207,
+        "y": 422
+      },
+      {
+        "t": 1798347610951,
+        "type": "touchstart",
+        "target": "btn btn-primary btn-sm composer-queue-send",
+        "x": 0,
+        "y": 0
+      },
+      {
+        "t": 1798347611017,
+        "type": "pointerup",
+        "target": "btn btn-primary btn-sm composer-queue-send",
+        "x": 207,
+        "y": 422
+      },
+      {
+        "t": 1798347611021,
+        "type": "click",
+        "target": "btn btn-primary btn-sm composer-queue-send",
+        "x": 207,
+        "y": 422
+      }
+    ],
+    "tailRequests": [
+      {
+        "method": "POST",
+        "path": "/api/v1/cloud/sessions/sess_588342f431a05e4e0dc960e1/followups",
+        "post": "{\"text\":\"第一条排队消息 Q1_V493：请用约 200 字的中文，确认你已收到第一条排队消息，并提醒团队在恢复工作前先确认事实、影响范围和下一步负责人。请直接回答，不要调用工具。\"}"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/cloud/sessions/sess_588342f431a05e4e0dc960e1/followups",
+        "post": "{\"text\":\"第二条排队消息 Q2_V493：请用一句话确认已收到，并提醒先确认事实和计划。不要调用工具。\"}"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/cloud/sessions/sess_588342f431a05e4e0dc960e1"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/cloud/sessions/sess_588342f431a05e4e0dc960e1/events?limit=100&order=desc"
+      }
+    ]
+  },
+  "threeQueuedWithDraft": {
+    "href": "http://127.0.0.1:4310/sessions/sess_588342f431a05e4e0dc960e1",
+    "scrollY": 1164,
+    "innerHeight": 844,
+    "docH": 3979,
+    "innerW": 390,
+    "scrollW": 390,
+    "outerOverflow": false,
+    "inputValue": "本地草稿 DRAFT_V493：这段还没有想好，只是留在输入框里，稍后由我自己决定是否发送。",
+    "inputDisabled": false,
+    "inputBox": {
+      "x": 36,
+      "y": 398.7,
+      "w": 318,
+      "h": 46,
+      "right": 354,
+      "bottom": 444.7
+    },
+    "placeholder": "已排队 3 条；可继续写一条并点「排队下一轮」，或撤回任意一条之后再改。",
+    "queueBtn": {
+      "x": 155.5,
+      "y": 497.4,
+      "w": 103.7,
+      "h": 44,
+      "right": 259.2,
+      "bottom": 541.4,
+      "text": "排队下一轮",
+      "disabled": false,
+      "aria": "排队下一轮",
+      "title": "把输入框里的文字排到下一轮队列；当前回合结束后按顺序逐条自动发送，不会立即调用模型。"
+    },
+    "sendBtn": null,
+    "stopBtn": {
+      "x": 264.2,
+      "y": 497.4,
+      "w": 89.8,
+      "h": 44,
+      "right": 354,
+      "bottom": 541.4
+    },
+    "bar": {
+      "role": "region",
+      "label": "接下来排队的消息",
+      "box": {
+        "x": 25,
+        "y": 15.8,
+        "w": 340,
+        "h": 365.9,
+        "right": 365,
+        "bottom": 381.7
+      },
+      "text": "接下来已排队 3 条\n\n第 1 条\n85 个字符\n撤回\n\n第一条排队消息 Q1_V493：请用约 200 字的中文，确认你已收到第一条排队消息，并提醒团队在恢复工作前先确认事实、影响范围和下一步负责人。请直接回答，不要调用工具。\n\n第 2 条\n46 个字符\n撤回\n\n第二条排队消息 Q2_V493：请用一句话确认已收到，并提醒先确认事实和计划。不要调用工具。\n\n第 3 条\n52 个字符\n撤回\n\n最后一条排队消息 Q3_V493：请用约 60 字确认你已收到，并说明你会先核对当前证据。不要调用工具。\n\n当前回合结束后，会按上面的顺序逐条自动发送，只排入文字。停止本轮不会撤回这些排队消息；每条在开始发送前都可单独撤回，撤回的原文会放回输入框。"
+    },
+    "title": "接下来已排队 3 条",
+    "titleRole": "status",
+    "titleLive": "polite",
+    "note": "当前回合结束后，会按上面的顺序逐条自动发送，只排入文字。停止本轮不会撤回这些排队消息；每条在开始发送前都可单独撤回，撤回的原文会放回输入框。",
+    "list": {
+      "box": {
+        "x": 37,
+        "y": 53.6,
+        "w": 316,
+        "h": 253.2,
+        "right": 353,
+        "bottom": 306.8
+      },
+      "label": "排队消息列表，共 3 条，按发送顺序",
+      "tabIndex": "0",
+      "scrollHeight": 481,
+      "clientHeight": 253,
+      "scrollTop": 0,
+      "overflowY": "auto"
+    },
+    "items": [
+      {
+        "index": 0,
+        "id": "fup_eb937ddba3dc852cb2f9a16e",
+        "position": "第 1 条",
+        "count": "85 个字符",
+        "text": "第一条排队消息 Q1_V493：请用约 200 字的中文，确认你已收到第一条排队消息，并提醒团队在恢复工作前先确认事实、影响范围和下一步负责人。请直接回答，不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 1 条排队消息全文",
+        "cancelBox": {
+          "x": 272.1,
+          "y": 62.6,
+          "w": 70.9,
+          "h": 44,
+          "right": 343,
+          "bottom": 106.6
+        },
+        "cancelLabel": "撤回第 1 条排队消息：第一条排队消息 Q1_V493：请用约 200 字的中文，确认你已收到第一条排队消息，并提醒团队在恢复工作前先确认事实、影响范围和下一步负责人。请直接回答，不要调用工具。",
+        "cancelTitle": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+        "cancelDisabled": false,
+        "cancelLoading": null
+      },
+      {
+        "index": 1,
+        "id": "fup_1c9808175d50a2a59ccbab5b",
+        "position": "第 2 条",
+        "count": "46 个字符",
+        "text": "第二条排队消息 Q2_V493：请用一句话确认已收到，并提醒先确认事实和计划。不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 2 条排队消息全文",
+        "cancelBox": {
+          "x": 272.1,
+          "y": 231.6,
+          "w": 70.9,
+          "h": 44,
+          "right": 343,
+          "bottom": 275.6
+        },
+        "cancelLabel": "撤回第 2 条排队消息：第二条排队消息 Q2_V493：请用一句话确认已收到，并提醒先确认事实和计划。不要调用工具。",
+        "cancelTitle": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+        "cancelDisabled": false,
+        "cancelLoading": null
+      },
+      {
+        "index": 2,
+        "id": "fup_d0c826d607e2b56e74a50c18",
+        "position": "第 3 条",
+        "count": "52 个字符",
+        "text": "最后一条排队消息 Q3_V493：请用约 60 字确认你已收到，并说明你会先核对当前证据。不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 3 条排队消息全文",
+        "cancelBox": {
+          "x": 272.1,
+          "y": 391.7,
+          "w": 70.9,
+          "h": 44,
+          "right": 343,
+          "bottom": 435.7
+        },
+        "cancelLabel": "撤回第 3 条排队消息：最后一条排队消息 Q3_V493：请用约 60 字确认你已收到，并说明你会先核对当前证据。不要调用工具。",
+        "cancelTitle": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+        "cancelDisabled": false,
+        "cancelLoading": null
+      }
+    ],
+    "notice": null,
+    "errors": [],
+    "alerts": [],
+    "userIds": [
+      "evt_22ab7c7ecae6ffa5c394634c3d93c3a9"
+    ],
+    "userTexts": [
+      {
+        "chars": 160,
+        "head": "请用中文写一篇约 8000 字的原创说明文，题目为《把复杂工"
+      }
+    ],
+    "answerIds": [],
+    "answerTexts": [],
+    "hiddenAnswerCount": 0,
+    "toastCount": 0,
+    "active": {
+      "tag": "TEXTAREA",
+      "cls": "composer-input",
+      "aria": ""
+    },
+    "draftSaved": "正在保存草稿…"
+  },
+  "duringQueue": {
+    "eventCount": 3,
+    "userMessageChars": [
+      160
+    ],
+    "toolUses": 0,
+    "errors": 0
+  },
+  "afterWithdrawSecond": {
+    "href": "http://127.0.0.1:4310/sessions/sess_588342f431a05e4e0dc960e1",
+    "scrollY": 937,
+    "innerHeight": 844,
+    "docH": 4038,
+    "innerW": 390,
+    "scrollW": 390,
+    "outerOverflow": false,
+    "inputValue": "第二条排队消息 Q2_V493：请用一句话确认已收到，并提醒先确认事实和计划。不要调用工具。\n\n本地草稿 DRAFT_V493：这段还没有想好，只是留在输入框里，稍后由我自己决定是否发送。",
+    "inputDisabled": false,
+    "inputBox": {
+      "x": 36,
+      "y": 684.3,
+      "w": 318,
+      "h": 46,
+      "right": 354,
+      "bottom": 730.3
+    },
+    "placeholder": "已排队 2 条；可继续写一条并点「排队下一轮」，或撤回任意一条之后再改。",
+    "queueBtn": {
+      "x": 155.5,
+      "y": 783,
+      "w": 103.7,
+      "h": 44,
+      "right": 259.2,
+      "bottom": 827,
+      "text": "排队下一轮",
+      "disabled": false,
+      "aria": "排队下一轮",
+      "title": "把输入框里的文字排到下一轮队列；当前回合结束后按顺序逐条自动发送，不会立即调用模型。"
+    },
+    "sendBtn": null,
+    "stopBtn": {
+      "x": 264.2,
+      "y": 783,
+      "w": 89.8,
+      "h": 44,
+      "right": 354,
+      "bottom": 827
+    },
+    "bar": {
+      "role": "region",
+      "label": "接下来排队的消息",
+      "box": {
+        "x": 25,
+        "y": 301.4,
+        "w": 340,
+        "h": 365.9,
+        "right": 365,
+        "bottom": 667.3
+      },
+      "text": "接下来已排队 2 条\n\n第 1 条\n85 个字符\n撤回\n\n第一条排队消息 Q1_V493：请用约 200 字的中文，确认你已收到第一条排队消息，并提醒团队在恢复工作前先确认事实、影响范围和下一步负责人。请直接回答，不要调用工具。\n\n第 2 条\n52 个字符\n撤回\n\n最后一条排队消息 Q3_V493：请用约 60 字确认你已收到，并说明你会先核对当前证据。不要调用工具。\n\n当前回合结束后，会按上面的顺序逐条自动发送，只排入文字。停止本轮不会撤回这些排队消息；每条在开始发送前都可单独撤回，撤回的原文会放回输入框。"
+    },
+    "title": "接下来已排队 2 条",
+    "titleRole": "status",
+    "titleLive": "polite",
+    "note": "当前回合结束后，会按上面的顺序逐条自动发送，只排入文字。停止本轮不会撤回这些排队消息；每条在开始发送前都可单独撤回，撤回的原文会放回输入框。",
+    "list": {
+      "box": {
+        "x": 37,
+        "y": 339.3,
+        "w": 316,
+        "h": 253.2,
+        "right": 353,
+        "bottom": 592.4
+      },
+      "label": "排队消息列表，共 2 条，按发送顺序",
+      "tabIndex": "0",
+      "scrollHeight": 321,
+      "clientHeight": 253,
+      "scrollTop": 68,
+      "overflowY": "auto"
+    },
+    "items": [
+      {
+        "index": 0,
+        "id": "fup_eb937ddba3dc852cb2f9a16e",
+        "position": "第 1 条",
+        "count": "85 个字符",
+        "text": "第一条排队消息 Q1_V493：请用约 200 字的中文，确认你已收到第一条排队消息，并提醒团队在恢复工作前先确认事实、影响范围和下一步负责人。请直接回答，不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 1 条排队消息全文",
+        "cancelBox": {
+          "x": 272.1,
+          "y": 280.3,
+          "w": 70.9,
+          "h": 44,
+          "right": 343,
+          "bottom": 324.3
+        },
+        "cancelLabel": "撤回第 1 条排队消息：第一条排队消息 Q1_V493：请用约 200 字的中文，确认你已收到第一条排队消息，并提醒团队在恢复工作前先确认事实、影响范围和下一步负责人。请直接回答，不要调用工具。",
+        "cancelTitle": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+        "cancelDisabled": false,
+        "cancelLoading": null
+      },
+      {
+        "index": 1,
+        "id": "fup_d0c826d607e2b56e74a50c18",
+        "position": "第 2 条",
+        "count": "52 个字符",
+        "text": "最后一条排队消息 Q3_V493：请用约 60 字确认你已收到，并说明你会先核对当前证据。不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 2 条排队消息全文",
+        "cancelBox": {
+          "x": 272.1,
+          "y": 449.3,
+          "w": 70.9,
+          "h": 44,
+          "right": 343,
+          "bottom": 493.3
+        },
+        "cancelLabel": "撤回第 2 条排队消息：最后一条排队消息 Q3_V493：请用约 60 字确认你已收到，并说明你会先核对当前证据。不要调用工具。",
+        "cancelTitle": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+        "cancelDisabled": false,
+        "cancelLoading": null
+      }
+    ],
+    "notice": "已撤回这条排队消息，原文字放在现有草稿前方并保留两者，尚未发送。",
+    "errors": [],
+    "alerts": [],
+    "userIds": [
+      "evt_22ab7c7ecae6ffa5c394634c3d93c3a9"
+    ],
+    "userTexts": [
+      {
+        "chars": 160,
+        "head": "请用中文写一篇约 8000 字的原创说明文，题目为《把复杂工"
+      }
+    ],
+    "answerIds": [],
+    "answerTexts": [],
+    "hiddenAnswerCount": 0,
+    "toastCount": 0,
+    "active": {
+      "tag": "TEXTAREA",
+      "cls": "composer-input",
+      "aria": ""
+    },
+    "draftSaved": "正在保存草稿…"
+  },
+  "capacity": {
+    "addStatuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "countAfterEightAdds": 10,
+    "rejected": {
+      "status": 409,
+      "code": "followup_full",
+      "message": "最多可排队 10 条消息；请先撤回一条，或等前面的消息发送后再保存。"
+    }
+  },
+  "fullQueueAfterReload": {
+    "href": "http://127.0.0.1:4310/sessions/sess_588342f431a05e4e0dc960e1",
+    "scrollY": 0,
+    "innerHeight": 844,
+    "docH": 3981,
+    "innerW": 390,
+    "scrollW": 390,
+    "outerOverflow": false,
+    "inputValue": "第二条排队消息 Q2_V493：请用一句话确认已收到，并提醒先确认事实和计划。不要调用工具。\n\n本地草稿 DRAFT_V493：这段还没有想好，只是留在输入框里，稍后由我自己决定是否发送。",
+    "inputDisabled": false,
+    "inputBox": {
+      "x": 36,
+      "y": 1564.7,
+      "w": 318,
+      "h": 46,
+      "right": 354,
+      "bottom": 1610.7
+    },
+    "placeholder": "已排满 10 条；请先撤回任意一条，或等前面的消息发送后再写。",
+    "queueBtn": {
+      "x": 155.5,
+      "y": 1663.4,
+      "w": 103.7,
+      "h": 44,
+      "right": 259.2,
+      "bottom": 1707.4,
+      "text": "排队下一轮",
+      "disabled": true,
+      "aria": "排队下一轮",
+      "title": "已排队 10 条，达到上限 10 条；请先撤回一条，或等前面的消息发送后再排队。"
+    },
+    "sendBtn": null,
+    "stopBtn": {
+      "x": 264.2,
+      "y": 1663.4,
+      "w": 89.8,
+      "h": 44,
+      "right": 354,
+      "bottom": 1707.4
+    },
+    "bar": {
+      "role": "region",
+      "label": "接下来排队的消息",
+      "box": {
+        "x": 25,
+        "y": 1181.8,
+        "w": 340,
+        "h": 365.9,
+        "right": 365,
+        "bottom": 1547.7
+      },
+      "text": "接下来已排队 10 条\n\n第 1 条\n85 个字符\n撤回\n\n第一条排队消息 Q1_V493：请用约 200 字的中文，确认你已收到第一条排队消息，并提醒团队在恢复工作前先确认事实、影响范围和下一步负责人。请直接回答，不要调用工具。\n\n第 2 条\n52 个字符\n撤回\n\n最后一条排队消息 Q3_V493：请用约 60 字确认你已收到，并说明你会先核对当前证据。不要调用工具。\n\n第 3 条\n38 个字符\n撤回\n\n占位排队消息 1：仅用于验收十条队列容量，会在当前回合结束前撤回，不要发送。\n\n第 4 条\n38 个字符\n撤回\n\n占位排队消息 2：仅用于验收十条队列容量，会在当前回合结束前撤回，不要发送。\n\n第 5 条\n38 个字符\n撤回\n\n占位排队消息 3：仅用于验收十条队列容量，会在当前回合结束前撤回，不要发送。\n\n第 6 条\n38 个字符\n撤回\n\n占位排队消息 4：仅用于验收十条队列容量，会在当前回合结束前撤回，不要发送。\n\n第 7 条\n38 个字符\n撤回\n\n占位排队消息 5：仅用于验收十条队列容量，会在当前回合结束前撤回，不要发送。\n\n第 8 条\n38 个字符\n撤回\n\n占位排队消息 6：仅用于验收十条队列容量，会在当前回合结束前撤回，不要发送。\n\n第 9 条\n38 个字符\n撤回\n\n占位排队消息 7：仅用于验收十条队列容量，会在当前回合结束前撤回，不要发送。\n\n第 10 条\n38 个字符\n撤回\n\n占位排队消息 8：仅用于验收十条队列容量，会在当前回合结束前撤回，不要发送。\n\n当前回合结束后，会按上面的顺序逐条自动发送，只排入文字。停止本轮不会撤回这些排队消息；每条在开始发送前都可单独撤回，撤回的原文会放回输入框。"
+    },
+    "title": "接下来已排队 10 条",
+    "titleRole": "status",
+    "titleLive": "polite",
+    "note": "当前回合结束后，会按上面的顺序逐条自动发送，只排入文字。停止本轮不会撤回这些排队消息；每条在开始发送前都可单独撤回，撤回的原文会放回输入框。",
+    "list": {
+      "box": {
+        "x": 37,
+        "y": 1219.6,
+        "w": 316,
+        "h": 253.2,
+        "right": 353,
+        "bottom": 1472.8
+      },
+      "label": "排队消息列表，共 10 条，按发送顺序",
+      "tabIndex": "0",
+      "scrollHeight": 1423,
+      "clientHeight": 253,
+      "scrollTop": 0,
+      "overflowY": "auto"
+    },
+    "items": [
+      {
+        "index": 0,
+        "id": "fup_eb937ddba3dc852cb2f9a16e",
+        "position": "第 1 条",
+        "count": "85 个字符",
+        "text": "第一条排队消息 Q1_V493：请用约 200 字的中文，确认你已收到第一条排队消息，并提醒团队在恢复工作前先确认事实、影响范围和下一步负责人。请直接回答，不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 1 条排队消息全文",
+        "cancelBox": {
+          "x": 272.1,
+          "y": 1228.6,
+          "w": 70.9,
+          "h": 44,
+          "right": 343,
+          "bottom": 1272.6
+        },
+        "cancelLabel": "撤回第 1 条排队消息：第一条排队消息 Q1_V493：请用约 200 字的中文，确认你已收到第一条排队消息，并提醒团队在恢复工作前先确认事实、影响范围和下一步负责人。请直接回答，不要调用工具。",
+        "cancelTitle": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+        "cancelDisabled": false,
+        "cancelLoading": null
+      },
+      {
+        "index": 1,
+        "id": "fup_d0c826d607e2b56e74a50c18",
+        "position": "第 2 条",
+        "count": "52 个字符",
+        "text": "最后一条排队消息 Q3_V493：请用约 60 字确认你已收到，并说明你会先核对当前证据。不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 2 条排队消息全文",
+        "cancelBox": {
+          "x": 272.1,
+          "y": 1397.6,
+          "w": 70.9,
+          "h": 44,
+          "right": 343,
+          "bottom": 1441.6
+        },
+        "cancelLabel": "撤回第 2 条排队消息：最后一条排队消息 Q3_V493：请用约 60 字确认你已收到，并说明你会先核对当前证据。不要调用工具。",
+        "cancelTitle": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+        "cancelDisabled": false,
+        "cancelLoading": null
+      },
+      {
+        "index": 2,
+        "id": "fup_a340e92e4f1ce41ad741f8fb",
+        "position": "第 3 条",
+        "count": "38 个字符",
+        "text": "占位排队消息 1：仅用于验收十条队列容量，会在当前回合结束前撤回，不要发送。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 3 条排队消息全文",
+        "cancelBox": {
+          "x": 272.1,
+          "y": 1557.7,
+          "w": 70.9,
+          "h": 44,
+          "right": 343,
+          "bottom": 1601.7
+        },
+        "cancelLabel": "撤回第 3 条排队消息：占位排队消息 1：仅用于验收十条队列容量，会在当前回合结束前撤回，不要发送。",
+        "cancelTitle": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+        "cancelDisabled": false,
+        "cancelLoading": null
+      },
+      {
+        "index": 3,
+        "id": "fup_c3e9c8bcb8af2f26067e966a",
+        "position": "第 4 条",
+        "count": "38 个字符",
+        "text": "占位排队消息 2：仅用于验收十条队列容量，会在当前回合结束前撤回，不要发送。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 4 条排队消息全文",
+        "cancelBox": {
+          "x": 272.1,
+          "y": 1695.4,
+          "w": 70.9,
+          "h": 44,
+          "right": 343,
+          "bottom": 1739.4
+        },
+        "cancelLabel": "撤回第 4 条排队消息：占位排队消息 2：仅用于验收十条队列容量，会在当前回合结束前撤回，不要发送。",
+        "cancelTitle": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+        "cancelDisabled": false,
+        "cancelLoading": null
+      },
+      {
+        "index": 4,
+        "id": "fup_1a633c23ceb7a77e9a1efeea",
+        "position": "第 5 条",
+        "count": "38 个字符",
+        "text": "占位排队消息 3：仅用于验收十条队列容量，会在当前回合结束前撤回，不要发送。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 5 条排队消息全文",
+        "cancelBox": {
+          "x": 272.1,
+          "y": 1833.1,
+          "w": 70.9,
+          "h": 44,
+          "right": 343,
+          "bottom": 1877.1
+        },
+        "cancelLabel": "撤回第 5 条排队消息：占位排队消息 3：仅用于验收十条队列容量，会在当前回合结束前撤回，不要发送。",
+        "cancelTitle": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+        "cancelDisabled": false,
+        "cancelLoading": null
+      },
+      {
+        "index": 5,
+        "id": "fup_29cf8f1f5fb2f4e44f477050",
+        "position": "第 6 条",
+        "count": "38 个字符",
+        "text": "占位排队消息 4：仅用于验收十条队列容量，会在当前回合结束前撤回，不要发送。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 6 条排队消息全文",
+        "cancelBox": {
+          "x": 272.1,
+          "y": 1970.9,
+          "w": 70.9,
+          "h": 44,
+          "right": 343,
+          "bottom": 2014.9
+        },
+        "cancelLabel": "撤回第 6 条排队消息：占位排队消息 4：仅用于验收十条队列容量，会在当前回合结束前撤回，不要发送。",
+        "cancelTitle": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+        "cancelDisabled": false,
+        "cancelLoading": null
+      },
+      {
+        "index": 6,
+        "id": "fup_fce50d8f3e872082d844ed00",
+        "position": "第 7 条",
+        "count": "38 个字符",
+        "text": "占位排队消息 5：仅用于验收十条队列容量，会在当前回合结束前撤回，不要发送。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 7 条排队消息全文",
+        "cancelBox": {
+          "x": 272.1,
+          "y": 2108.6,
+          "w": 70.9,
+          "h": 44,
+          "right": 343,
+          "bottom": 2152.6
+        },
+        "cancelLabel": "撤回第 7 条排队消息：占位排队消息 5：仅用于验收十条队列容量，会在当前回合结束前撤回，不要发送。",
+        "cancelTitle": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+        "cancelDisabled": false,
+        "cancelLoading": null
+      },
+      {
+        "index": 7,
+        "id": "fup_c0876acd9bb3aace360fb300",
+        "position": "第 8 条",
+        "count": "38 个字符",
+        "text": "占位排队消息 6：仅用于验收十条队列容量，会在当前回合结束前撤回，不要发送。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 8 条排队消息全文",
+        "cancelBox": {
+          "x": 272.1,
+          "y": 2246.3,
+          "w": 70.9,
+          "h": 44,
+          "right": 343,
+          "bottom": 2290.3
+        },
+        "cancelLabel": "撤回第 8 条排队消息：占位排队消息 6：仅用于验收十条队列容量，会在当前回合结束前撤回，不要发送。",
+        "cancelTitle": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+        "cancelDisabled": false,
+        "cancelLoading": null
+      },
+      {
+        "index": 8,
+        "id": "fup_e30a98e4e44ffba0b00e9d44",
+        "position": "第 9 条",
+        "count": "38 个字符",
+        "text": "占位排队消息 7：仅用于验收十条队列容量，会在当前回合结束前撤回，不要发送。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 9 条排队消息全文",
+        "cancelBox": {
+          "x": 272.1,
+          "y": 2384,
+          "w": 70.9,
+          "h": 44,
+          "right": 343,
+          "bottom": 2428
+        },
+        "cancelLabel": "撤回第 9 条排队消息：占位排队消息 7：仅用于验收十条队列容量，会在当前回合结束前撤回，不要发送。",
+        "cancelTitle": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+        "cancelDisabled": false,
+        "cancelLoading": null
+      },
+      {
+        "index": 9,
+        "id": "fup_2824434e759e44d1832c83f6",
+        "position": "第 10 条",
+        "count": "38 个字符",
+        "text": "占位排队消息 8：仅用于验收十条队列容量，会在当前回合结束前撤回，不要发送。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 10 条排队消息全文",
+        "cancelBox": {
+          "x": 272.1,
+          "y": 2521.7,
+          "w": 70.9,
+          "h": 44,
+          "right": 343,
+          "bottom": 2565.7
+        },
+        "cancelLabel": "撤回第 10 条排队消息：占位排队消息 8：仅用于验收十条队列容量，会在当前回合结束前撤回，不要发送。",
+        "cancelTitle": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+        "cancelDisabled": false,
+        "cancelLoading": null
+      }
+    ],
+    "notice": null,
+    "errors": [],
+    "alerts": [],
+    "userIds": [
+      "evt_22ab7c7ecae6ffa5c394634c3d93c3a9"
+    ],
+    "userTexts": [
+      {
+        "chars": 160,
+        "head": "请用中文写一篇约 8000 字的原创说明文，题目为《把复杂工"
+      }
+    ],
+    "answerIds": [],
+    "answerTexts": [],
+    "hiddenAnswerCount": 0,
+    "toastCount": 0,
+    "active": {
+      "tag": "BODY",
+      "cls": "",
+      "aria": ""
+    },
+    "draftSaved": "已恢复本地草稿"
+  },
+  "fullQueueScrolled": {
+    "scrollTop": 1170,
+    "scrollHeight": 1423,
+    "clientHeight": 253
+  },
+  "removedFillers": {
+    "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "canceledAll": true,
+    "remaining": [
+      "第一条排队消息 Q1_V493：请用约 200 字的中文，确认你已收到第一条排队消息，并提醒团队在恢复工作前先确认事实、影响范围和下一步负责人。请直接回答，不要调用工具。",
+      "最后一条排队消息 Q3_V493：请用约 60 字确认你已收到，并说明你会先核对当前证据。不要调用工具。"
+    ]
+  },
+  "firstPromotionObserved": {
+    "t": 53211,
+    "status": "running",
+    "queuedId": "fup_d0c826d607e2b56e74a50c18",
+    "queuedChars": 52,
+    "userMessages": 2,
+    "answerCount": 1
+  },
+  "firstPromoted": {
+    "href": "http://127.0.0.1:4310/sessions/sess_588342f431a05e4e0dc960e1",
+    "scrollY": 943,
+    "innerHeight": 844,
+    "docH": 16738,
+    "innerW": 390,
+    "scrollW": 390,
+    "outerOverflow": false,
+    "inputValue": "第二条排队消息 Q2_V493：请用一句话确认已收到，并提醒先确认事实和计划。不要调用工具。\n\n本地草稿 DRAFT_V493：这段还没有想好，只是留在输入框里，稍后由我自己决定是否发送。",
+    "inputDisabled": false,
+    "inputBox": {
+      "x": 36,
+      "y": 13207.6,
+      "w": 318,
+      "h": 46,
+      "right": 354,
+      "bottom": 13253.6
+    },
+    "placeholder": "已排队 1 条；可继续写一条并点「排队下一轮」，或撤回任意一条之后再改。",
+    "queueBtn": {
+      "x": 155.5,
+      "y": 13306.3,
+      "w": 103.7,
+      "h": 44,
+      "right": 259.2,
+      "bottom": 13350.3,
+      "text": "排队下一轮",
+      "disabled": false,
+      "aria": "排队下一轮",
+      "title": "把输入框里的文字排到下一轮队列；当前回合结束后按顺序逐条自动发送，不会立即调用模型。"
+    },
+    "sendBtn": null,
+    "stopBtn": {
+      "x": 264.2,
+      "y": 13306.3,
+      "w": 89.8,
+      "h": 44,
+      "right": 354,
+      "bottom": 13350.3
+    },
+    "bar": {
+      "role": "region",
+      "label": "接下来排队的消息",
+      "box": {
+        "x": 25,
+        "y": 12925.8,
+        "w": 340,
+        "h": 264.8,
+        "right": 365,
+        "bottom": 13190.6
+      },
+      "text": "下一轮已排队\n\n第 1 条\n52 个字符\n撤回\n\n最后一条排队消息 Q3_V493：请用约 60 字确认你已收到，并说明你会先核对当前证据。不要调用工具。\n\n当前回合结束后，会按上面的顺序逐条自动发送，只排入文字。停止本轮不会撤回这些排队消息；每条在开始发送前都可单独撤回，撤回的原文会放回输入框。"
+    },
+    "title": "下一轮已排队",
+    "titleRole": "status",
+    "titleLive": "polite",
+    "note": "当前回合结束后，会按上面的顺序逐条自动发送，只排入文字。停止本轮不会撤回这些排队消息；每条在开始发送前都可单独撤回，撤回的原文会放回输入框。",
+    "list": {
+      "box": {
+        "x": 37,
+        "y": 12963.6,
+        "w": 316,
+        "h": 152.1,
+        "right": 353,
+        "bottom": 13115.7
+      },
+      "label": "排队消息列表，共 1 条，按发送顺序",
+      "tabIndex": "0",
+      "scrollHeight": 152,
+      "clientHeight": 152,
+      "scrollTop": 0,
+      "overflowY": "auto"
+    },
+    "items": [
+      {
+        "index": 0,
+        "id": "fup_d0c826d607e2b56e74a50c18",
+        "position": "第 1 条",
+        "count": "52 个字符",
+        "text": "最后一条排队消息 Q3_V493：请用约 60 字确认你已收到，并说明你会先核对当前证据。不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 1 条排队消息全文",
+        "cancelBox": {
+          "x": 272.1,
+          "y": 12972.6,
+          "w": 70.9,
+          "h": 44,
+          "right": 343,
+          "bottom": 13016.6
+        },
+        "cancelLabel": "撤回第 1 条排队消息：最后一条排队消息 Q3_V493：请用约 60 字确认你已收到，并说明你会先核对当前证据。不要调用工具。",
+        "cancelTitle": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+        "cancelDisabled": false,
+        "cancelLoading": null
+      }
+    ],
+    "notice": null,
+    "errors": [],
+    "alerts": [],
+    "userIds": [
+      "evt_22ab7c7ecae6ffa5c394634c3d93c3a9",
+      "evt_f3c66c245232cca3dd9efce29a6c0720"
+    ],
+    "userTexts": [
+      {
+        "chars": 160,
+        "head": "请用中文写一篇约 8000 字的原创说明文，题目为《把复杂工"
+      },
+      {
+        "chars": 85,
+        "head": "第一条排队消息 Q1_V493：请用约 200 字的中文，确"
+      }
+    ],
+    "answerIds": [
+      null
+    ],
+    "answerTexts": [
+      {
+        "chars": 6211,
+        "head": "把复杂工作拆成可检查的小步\n一、复杂工作的难，常常难在一次要"
+      }
+    ],
+    "hiddenAnswerCount": 0,
+    "toastCount": 0,
+    "active": {
+      "tag": "BODY",
+      "cls": "",
+      "aria": ""
+    },
+    "draftSaved": "已恢复本地草稿"
+  },
+  "promotionPoll": {
+    "elapsedMs": 59876,
+    "result": true,
+    "last": {
+      "status": "idle",
+      "queued": 0,
+      "users": 3,
+      "answers": 3
+    }
+  },
+  "final": {
+    "href": "http://127.0.0.1:4310/sessions/sess_588342f431a05e4e0dc960e1",
+    "scrollY": 2477,
+    "innerHeight": 844,
+    "docH": 3367,
+    "innerW": 390,
+    "scrollW": 390,
+    "outerOverflow": false,
+    "inputValue": "第二条排队消息 Q2_V493：请用一句话确认已收到，并提醒先确认事实和计划。不要调用工具。\n\n本地草稿 DRAFT_V493：这段还没有想好，只是留在输入框里，稍后由我自己决定是否发送。",
+    "inputDisabled": false,
+    "inputBox": {
+      "x": 36,
+      "y": -1584.2,
+      "w": 318,
+      "h": 46,
+      "right": 354,
+      "bottom": -1538.2
+    },
+    "placeholder": "告诉智能体要做什么，Enter 发送，Shift + Enter 换行；也可以只发图片…",
+    "queueBtn": null,
+    "sendBtn": {
+      "x": 286.1,
+      "y": -1485.5,
+      "w": 67.9,
+      "h": 44,
+      "right": 354,
+      "bottom": -1441.5,
+      "disabled": false,
+      "text": "发送"
+    },
+    "stopBtn": null,
+    "bar": null,
+    "title": null,
+    "titleRole": null,
+    "titleLive": null,
+    "note": null,
+    "list": null,
+    "items": [],
+    "notice": null,
+    "errors": [],
+    "alerts": [],
+    "userIds": [
+      "evt_22ab7c7ecae6ffa5c394634c3d93c3a9",
+      "evt_f3c66c245232cca3dd9efce29a6c0720",
+      "evt_a752494b16c646a87d55bb829e71ceea"
+    ],
+    "userTexts": [
+      {
+        "chars": 160,
+        "head": "请用中文写一篇约 8000 字的原创说明文，题目为《把复杂工"
+      },
+      {
+        "chars": 85,
+        "head": "第一条排队消息 Q1_V493：请用约 200 字的中文，确"
+      },
+      {
+        "chars": 52,
+        "head": "最后一条排队消息 Q3_V493：请用约 60 字确认你已收"
+      }
+    ],
+    "answerIds": [
+      null,
+      null,
+      null
+    ],
+    "answerTexts": [
+      {
+        "chars": 6211,
+        "head": "把复杂工作拆成可检查的小步\n一、复杂工作的难，常常难在一次要"
+      },
+      {
+        "chars": 149,
+        "head": "已收到第一条排队消息 Q1_V493。提醒团队：恢复工作前，"
+      },
+      {
+        "chars": 43,
+        "head": "已收到最后一条排队消息 Q3_V493。我会先核对当前证据，"
+      }
+    ],
+    "hiddenAnswerCount": 0,
+    "toastCount": 0,
+    "active": {
+      "tag": "BODY",
+      "cls": "",
+      "aria": ""
+    },
+    "draftSaved": "已恢复本地草稿"
+  },
+  "finalSummary": {
+    "state": {
+      "status": "idle",
+      "queued_followup": null,
+      "queued_followups": [],
+      "stop_reason": {
+        "type": "end_turn"
+      },
+      "response_mode": "direct",
+      "usage": {
+        "model_credits": 0.74,
+        "sandbox_runtime_credits": 0,
+        "tool_credits": {},
+        "total_credits": 0.74
+      }
+    },
+    "userChars": [
+      160,
+      85,
+      52
+    ],
+    "answerChars": [
+      6253,
+      149,
+      43
+    ],
+    "tools": 0,
+    "errors": 0,
+    "modelEnds": 3
+  },
+  "credits": {
+    "baseline": 0,
+    "final": 0.74,
+    "recordedModelRequestEnds": 3
+  },
+  "afterReloadFinal": {
+    "href": "http://127.0.0.1:4310/sessions/sess_588342f431a05e4e0dc960e1",
+    "scrollY": 0,
+    "innerHeight": 844,
+    "docH": 3367,
+    "innerW": 390,
+    "scrollW": 390,
+    "outerOverflow": false,
+    "inputValue": "第二条排队消息 Q2_V493：请用一句话确认已收到，并提醒先确认事实和计划。不要调用工具。\n\n本地草稿 DRAFT_V493：这段还没有想好，只是留在输入框里，稍后由我自己决定是否发送。",
+    "inputDisabled": false,
+    "inputBox": {
+      "x": 36,
+      "y": 892.8,
+      "w": 318,
+      "h": 46,
+      "right": 354,
+      "bottom": 938.8
+    },
+    "placeholder": "告诉智能体要做什么，Enter 发送，Shift + Enter 换行；也可以只发图片…",
+    "queueBtn": null,
+    "sendBtn": {
+      "x": 286.1,
+      "y": 991.5,
+      "w": 67.9,
+      "h": 44,
+      "right": 354,
+      "bottom": 1035.5,
+      "disabled": false,
+      "text": "发送"
+    },
+    "stopBtn": null,
+    "bar": null,
+    "title": null,
+    "titleRole": null,
+    "titleLive": null,
+    "note": null,
+    "list": null,
+    "items": [],
+    "notice": null,
+    "errors": [],
+    "alerts": [],
+    "userIds": [
+      "evt_22ab7c7ecae6ffa5c394634c3d93c3a9",
+      "evt_f3c66c245232cca3dd9efce29a6c0720",
+      "evt_a752494b16c646a87d55bb829e71ceea"
+    ],
+    "userTexts": [
+      {
+        "chars": 160,
+        "head": "请用中文写一篇约 8000 字的原创说明文，题目为《把复杂工"
+      },
+      {
+        "chars": 85,
+        "head": "第一条排队消息 Q1_V493：请用约 200 字的中文，确"
+      },
+      {
+        "chars": 52,
+        "head": "最后一条排队消息 Q3_V493：请用约 60 字确认你已收"
+      }
+    ],
+    "answerIds": [
+      null,
+      null,
+      null
+    ],
+    "answerTexts": [
+      {
+        "chars": 6211,
+        "head": "把复杂工作拆成可检查的小步\n一、复杂工作的难，常常难在一次要"
+      },
+      {
+        "chars": 149,
+        "head": "已收到第一条排队消息 Q1_V493。提醒团队：恢复工作前，"
+      },
+      {
+        "chars": 43,
+        "head": "已收到最后一条排队消息 Q3_V493。我会先核对当前证据，"
+      }
+    ],
+    "hiddenAnswerCount": 0,
+    "toastCount": 0,
+    "active": {
+      "tag": "BODY",
+      "cls": "",
+      "aria": ""
+    },
+    "draftSaved": "已恢复本地草稿"
+  },
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/api/auth/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/sessions/<own-session>/answer-bookmarks"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/<own-session>/events",
+      "post": {
+        "events": [
+          {
+            "type": "user.message",
+            "content": [
+              {
+                "type": "text",
+                "text": "请用中文写一篇约 8000 字的原创说明文，题目为《把复杂工作拆成可检查的小步》。必须至少写十个编号小节，每个小节至少包含三个自然段，每段要有具体解释或例子。请围绕计划、检查点、回退、沟通和交付展开。不要使用表格，不要调用任何工具。请直接从标题开始，内容要达到要求，不要只列提纲，不要复述我的要求，也不要在结尾说明字数。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/<own-session>/followups",
+      "post": {
+        "text": "第一条排队消息 Q1_V493：请用约 200 字的中文，确认你已收到第一条排队消息，并提醒团队在恢复工作前先确认事实、影响范围和下一步负责人。请直接回答，不要调用工具。"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/<own-session>/followups",
+      "post": {
+        "text": "第二条排队消息 Q2_V493：请用一句话确认已收到，并提醒先确认事实和计划。不要调用工具。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/<own-session>/followups",
+      "post": {
+        "text": "最后一条排队消息 Q3_V493：请用约 60 字确认你已收到，并说明你会先核对当前证据。不要调用工具。"
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/cloud/sessions/<own-session>/followups/fup_1c9808175d50a2a59ccbab5b"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/sessions/<own-session>/answer-bookmarks"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/sessions/<own-session>/answer-bookmarks"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/sessions/<own-session>/answer-bookmarks"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    }
+  ],
+  "requestsSummary": {
+    "followupPosts": [
+      {
+        "text": "第一条排队消息 Q1_V493：请用约 200 字的中文，确认你已收到第一条排队消息，并提醒团队在恢复工作前先确认事实、影响范围和下一步负责人。请直接回答，不要调用工具。"
+      },
+      {
+        "text": "第二条排队消息 Q2_V493：请用一句话确认已收到，并提醒先确认事实和计划。不要调用工具。"
+      },
+      {
+        "text": "最后一条排队消息 Q3_V493：请用约 60 字确认你已收到，并说明你会先核对当前证据。不要调用工具。"
+      }
+    ],
+    "itemDeletes": [
+      "/api/v1/cloud/sessions/<own-session>/followups/fup_1c9808175d50a2a59ccbab5b"
+    ],
+    "legacyDeletes": 0,
+    "eventPosts": [
+      {
+        "events": [
+          {
+            "type": "user.message",
+            "content": [
+              {
+                "type": "text",
+                "text": "请用中文写一篇约 8000 字的原创说明文，题目为《把复杂工作拆成可检查的小步》。必须至少写十个编号小节，每个小节至少包含三个自然段，每段要有具体解释或例子。请围绕计划、检查点、回退、沟通和交付展开。不要使用表格，不要调用任何工具。请直接从标题开始，内容要达到要求，不要只列提纲，不要复述我的要求，也不要在结尾说明字数。"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "errors": {
+    "console": [],
+    "runtime": [],
+    "log": [],
+    "http": []
+  },
+  "cleanup": {
+    "session": {
+      "deleteStatus": 200,
+      "afterGet": 404,
+      "deleted": true
+    },
+    "agent": {
+      "archiveStatus": 200,
+      "afterGet": 200,
+      "archived": true
+    }
+  },
+  "finishedAt": "2026-12-27T05:01:20.913Z",
+  "passed": 52,
+  "total": 52,
+  "failed": 0,
+  "status": "passed",
+  "elapsedMs": 75535
+}

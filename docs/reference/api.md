@@ -2,7 +2,9 @@
 
 > 基线 v4.3.0 · 2026-12-20 · 这是 YangCloud HTTP API 的入口页，帮助你选对入口、完成认证、发出第一批请求，并按领域找到精确参考。相关：[文档中心](../README.md) · [通用约定](./api-conventions.md) · [错误参考](./api-errors.md) · [API 与运行边界](./api-boundaries.md) · [安全模型](./security-model.md)。
 
-> **v4.93.0 多条排队后续（当前；现有会话子资源扩展）**：`POST /api/v1/cloud/sessions/:id/followups` 可追加至多十条纯文字 FIFO；Session 同时返回 `queued_followup`（首项或 null）和有序 `queued_followups`；新增 `DELETE …/followups/:followupId` 幂等撤回指定待发（旧集合 DELETE 只撤首项）。忙碌时只是元数据，不写事件／turn／账本或不调模型；真 idle 后每回合只提升首项为普通 `user.message`。完整契约与超限错误见[排队后续 API](./api-queued-followups.md)；无其它新增公开路由或事件类型。
+> **v4.94.0 排队消息原地编辑与相邻重排（当前；现有会话子资源扩展）**：新增 `PATCH /api/v1/cloud/sessions/:id/followups/:followupId`（`{text}`）原地修改待发正文，保留 id／创建时间／顺序；新增 `POST …/:followupId/move`（`{direction:"up"|"down"}`）交换相邻项，位于边界时返回 `moved:false` 且不写库。非法正文／方向 400；已提升、撤回或不再是待发状态 409 `conflict_error`／`followup_unavailable`。两者只改待发元数据，不写事件／聊天／turn／账本或调模型；`move` 是步进命令不是幂等设置位置。完整契约与文案见[排队后续 API](./api-queued-followups.md)；无其它新增公开路由或事件类型。
+
+> **v4.93.0 多条排队后续（历史；现有会话子资源扩展）**：`POST /api/v1/cloud/sessions/:id/followups` 可追加至多十条纯文字 FIFO；Session 同时返回 `queued_followup`（首项或 null）和有序 `queued_followups`；新增 `DELETE …/followups/:followupId` 幂等撤回指定待发（旧集合 DELETE 只撤首项）。忙碌时只是元数据，不写事件／turn／账本或不调模型；真 idle 后每回合只提升首项为普通 `user.message`。完整契约与超限错误见[排队后续 API](./api-queued-followups.md)；无其它新增公开路由或事件类型。
 
 > **v4.90.0 结构化澄清（历史；无新增公开 REST 路由）**：Session 可能出现既有 `stop_reason.type: "requires_action"`，表示已 idle、正在等用户回答模型的结构化提问，不是任务完成；结构不变，无新增响应字段。规范事件沿用 `agent.tool_use`（`name:"AskUserQuestion"`、`input.questions[]`）与成功匹配的 `agent.tool_result`，无新事件类型；公开事件列表／导出照常可见，用户解答后是普通 `user.message` 并开新回。前端建议回答只在本地草稿，不调用 API；无单独回答／跳过端点或答案持久化。内部模型工具定义只供 execute／consult 有工具回合，详情与限制见 [结构化澄清契约](./api-clarification.md)及[架构](../architecture/structured-clarification.md)。
 

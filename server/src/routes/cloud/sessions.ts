@@ -21,7 +21,7 @@ import { normalizeSessionInstructions } from '../../session-instructions.ts';
 import { normalizeReasoningEffort, sessionReasoningEffort, storedReasoningEffortOverride, supportedReasoningEfforts } from '../../reasoning-effort.ts';
 import { normalizeSessionMemoryStore, resourcesWithoutMemoryStores, sessionMemoryStoreId } from '../../session-memory-store.ts';
 import { normalizeAnswerOnly } from '../../answer-only.ts';
-import { FOLLOWUP_QUEUE_MAX_ITEMS, normalizeFollowupText, queuedFollowupRow, queuedFollowupsFor, publicQueuedFollowup, addQueuedFollowup, deleteQueuedFollowup } from '../../session-followups.ts';
+import { FOLLOWUP_QUEUE_MAX_ITEMS, normalizeFollowupText, queuedFollowupRow, queuedFollowupsFor, publicQueuedFollowup, addQueuedFollowup, deleteQueuedFollowup, updateQueuedFollowupText, reorderQueuedFollowup } from '../../session-followups.ts';
 
 export function registerSessionRoutes(router: express.Router): void {
 // ---- Sessions ----
@@ -98,6 +98,26 @@ router.post('/sessions/:id/followups', (req, res) => {
   const after = queuedFollowupsFor(s.id);
   const created = after.find(item => item.id === id) || null;
   res.json({ data: { queued: true, followup: created, followups: after }, session: sessionPublic(findSession(s.id)) });
+});
+// v4.94: edit one exact pending item in place. This never rewrites session history, sends an event or
+// calls a model; only the queued text changes. Missing/promoted items are a conflict, not a new message.
+router.patch('/sessions/:id/followups/:followupId', (req, res) => {
+  const s = sessionForWrite(req.params.id); const b = B(req);
+  const parsed = normalizeFollowupText(b.text);
+  if (!parsed.ok) throw err(400, parsed.message, 'invalid_request_error', parsed.code);
+  const updated = updateQueuedFollowupText(String(req.params.followupId || ''), s.id, parsed.text);
+  if (!updated) throw err(409, '这条排队消息已发送、撤回或不再是待发状态；修改未保存，请刷新后重试。', 'conflict_error', 'followup_unavailable');
+  res.json({ data: { updated: true, followup: publicQueuedFollowup(updated), followups: queuedFollowupsFor(s.id) }, session: sessionPublic(findSession(s.id)) });
+});
+// v4.94: step one pending item up or down by swapping it with its adjacent pending neighbor.
+// A boundary step is a successful no-op; a missing/promoted row is a conflict. Repeats are stepping commands.
+router.post('/sessions/:id/followups/:followupId/move', (req, res) => {
+  const s = sessionForWrite(req.params.id); const b = B(req);
+  const direction = b.direction;
+  if (direction !== 'up' && direction !== 'down') throw err(400, '移动方向只能是 up（上移）或 down（下移）。', 'invalid_request_error', 'invalid_followup_direction');
+  const result = reorderQueuedFollowup(s.id, String(req.params.followupId || ''), direction);
+  if (!result) throw err(409, '这条排队消息已发送、撤回或不再是待发状态；无法调整顺序，请刷新后重试。', 'conflict_error', 'followup_unavailable');
+  res.json({ data: { moved: result.moved, direction, followup: publicQueuedFollowup(result.followup), followups: queuedFollowupsFor(s.id) }, session: sessionPublic(findSession(s.id)) });
 });
 // v4.93: withdraw one exact pending item. A missing item is an idempotent no-op, never a history rewrite.
 router.delete('/sessions/:id/followups/:followupId', (req, res) => {

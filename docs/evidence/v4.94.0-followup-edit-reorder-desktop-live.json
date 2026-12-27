@@ -1,0 +1,5898 @@
+{
+  "version": "4.94.0",
+  "mode": "desktop",
+  "viewport": [
+    1440,
+    900
+  ],
+  "checks": [
+    {
+      "name": "hardened production reports v4.94.0, closed registration, secure cookies and HSTS",
+      "ok": true,
+      "detail": {
+        "version": "4.94.0",
+        "status": "ok",
+        "ready": 200,
+        "remote_access": {
+          "registration": "closed",
+          "registration_enabled": false,
+          "secure_cookies": true,
+          "hsts": true,
+          "valid": true
+        }
+      }
+    },
+    {
+      "name": "fresh own QA agent is created from scratch with the representative Flash model and no tools",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "agent": "agent_d23c8cc3ee6140fa261efc86",
+        "model": "opencode-go:deepseek-v4.1-flash"
+      }
+    },
+    {
+      "name": "fresh own session starts idle in direct mode with empty discrete and legacy queue projections",
+      "ok": true,
+      "detail": {
+        "status": "idle",
+        "response_mode": "direct",
+        "queued": []
+      }
+    },
+    {
+      "name": "idle page is the ordinary send UI: no queue bar, no queue-next button, empty textarea, no messages",
+      "ok": true,
+      "detail": {
+        "bar": null,
+        "queueBtn": null,
+        "placeholder": "告诉智能体要做什么，Enter 发送，Shift + Enter 换行；也可以只发图片…"
+      }
+    },
+    {
+      "name": "axe idle-before-send: zero rule violations; incomplete contrast retained, not passed",
+      "ok": true,
+      "detail": {
+        "violationNodes": 0,
+        "passes": 39,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "real keyboard insertion filled the long first-turn prompt exactly",
+      "ok": true,
+      "detail": {
+        "typedChars": 160
+      }
+    },
+    {
+      "name": "real click starts a real model turn promptly",
+      "ok": true,
+      "detail": {
+        "elapsed": 2,
+        "state": {
+          "status": "running"
+        }
+      }
+    },
+    {
+      "name": "while the first turn runs the busy composer offers queue-next disabled only because its input is empty",
+      "ok": true,
+      "detail": {
+        "queueBtn": {
+          "x": 877.5,
+          "y": 631.3,
+          "w": 103.7,
+          "h": 31,
+          "right": 981.2,
+          "bottom": 662.3,
+          "text": "排队下一轮",
+          "disabled": true,
+          "aria": "排队下一轮",
+          "title": "先写下要在下一轮自动发送的文字；这里只排入文字，不包含图片。"
+        },
+        "users": 1
+      }
+    },
+    {
+      "name": "queued draft A is in the composer and queue-next is enabled while the first turn is still active",
+      "ok": true,
+      "detail": {
+        "inputChars": 50,
+        "disabled": false
+      }
+    },
+    {
+      "name": "real click persists queued message A at the tail without replacing earlier items",
+      "ok": true,
+      "detail": {
+        "elapsed": 4,
+        "count": 1
+      }
+    },
+    {
+      "name": "queued draft B is in the composer and queue-next is enabled while the first turn is still active",
+      "ok": true,
+      "detail": {
+        "inputChars": 41,
+        "disabled": false
+      }
+    },
+    {
+      "name": "real click persists queued message B at the tail without replacing earlier items",
+      "ok": true,
+      "detail": {
+        "elapsed": 4,
+        "count": 2
+      }
+    },
+    {
+      "name": "queued draft C is in the composer and queue-next is enabled while the first turn is still active",
+      "ok": true,
+      "detail": {
+        "inputChars": 47,
+        "disabled": false
+      }
+    },
+    {
+      "name": "real click persists queued message C at the tail without replacing earlier items",
+      "ok": true,
+      "detail": {
+        "elapsed": 3,
+        "count": 3
+      }
+    },
+    {
+      "name": "three pending rows show ordered positions, counts, full text and edit/reorder/withdraw controls for each",
+      "ok": true,
+      "detail": {
+        "title": "接下来已排队 3 条",
+        "counts": [
+          "50 个字符",
+          "41 个字符",
+          "47 个字符"
+        ]
+      }
+    },
+    {
+      "name": "first item cannot move up and last cannot move down; both boundary buttons are truthfully disabled with explanations; middle row has all four actions",
+      "ok": true,
+      "detail": {
+        "firstUp": {
+          "x": 780.4,
+          "y": 305.8,
+          "w": 66.9,
+          "h": 31,
+          "right": 847.3,
+          "bottom": 336.8,
+          "text": "上移",
+          "disabled": true,
+          "label": "上移第 1 条排队消息：待编辑消息 A_V494：这是原来准备发送给助手的第二条消息，稍后会在队列中原地修改。不要调用工具。",
+          "title": "已经是第 1 条，不能再上移。",
+          "action": "up",
+          "id": "fup_f90d832978bf6cf2d0a8a65f",
+          "busy": null
+        },
+        "lastDown": {
+          "x": 853.3,
+          "y": 504.3,
+          "w": 66.9,
+          "h": 31,
+          "right": 920.2,
+          "bottom": 535.3,
+          "text": "下移",
+          "disabled": true,
+          "label": "下移第 3 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+          "title": "已经是最后一条，不能再下移。",
+          "action": "down",
+          "id": "fup_41fe8efd69f09179449e54fb",
+          "busy": null
+        }
+      }
+    },
+    {
+      "name": "every new reorder/edit/withdraw control meets the viewport touch-height floor, has a labelled accessible name and the queue bar fits horizontally",
+      "ok": true,
+      "detail": {
+        "minH": 30,
+        "sizes": [
+          {
+            "up": [
+              66.9,
+              31
+            ],
+            "down": [
+              66.9,
+              31
+            ],
+            "edit": [
+              66.9,
+              31
+            ],
+            "cancel": [
+              66.9,
+              31
+            ]
+          },
+          {
+            "up": [
+              66.9,
+              31
+            ],
+            "down": [
+              66.9,
+              31
+            ],
+            "edit": [
+              66.9,
+              31
+            ],
+            "cancel": [
+              66.9,
+              31
+            ]
+          },
+          {
+            "up": [
+              66.9,
+              31
+            ],
+            "down": [
+              66.9,
+              31
+            ],
+            "edit": [
+              66.9,
+              31
+            ],
+            "cancel": [
+              66.9,
+              31
+            ]
+          }
+        ],
+        "bar": {
+          "x": 295,
+          "y": 259.6,
+          "w": 794,
+          "h": 381.1,
+          "right": 1089,
+          "bottom": 640.7
+        },
+        "innerW": 1440
+      }
+    },
+    {
+      "name": "up/down/edit titles explain pending-only effects without claiming immediate sending",
+      "ok": true,
+      "detail": {
+        "downTitle": "与下一条交换顺序；两条仍是待发消息，不会立即发送。",
+        "editTitle": "原地修改这条排队消息；保存后仍按当前顺序等待发送，不会立即调用模型。"
+      }
+    },
+    {
+      "name": "axe three-queued-editable: zero rule violations; incomplete contrast retained, not passed",
+      "ok": true,
+      "detail": {
+        "violationNodes": 0,
+        "passes": 42,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 7
+          }
+        ]
+      }
+    },
+    {
+      "name": "an unrelated local draft sits beside three pending rows without joining them and queue-next remains enabled",
+      "ok": true,
+      "detail": {
+        "draftChars": 50,
+        "queueDisabled": false
+      }
+    },
+    {
+      "name": "before edits while queued, canonical history holds only the first real user message with zero tools and errors",
+      "ok": true,
+      "detail": {
+        "texts": [
+          "请用中文写一篇约 8000 字的原创说明文，题目为《把复杂工作拆成可检查的小步》。必须至少写十个编号小节，每个小节至少包含三个自然段，每段要有具体解释或例子。请围绕计划、检查点、回退、沟通和交付展开。不要使用表格，不要调用任何工具。请直接从标题开始，内容要达到要求，不要只列提纲，不要复述我的要求，也不要在结尾说明字数。"
+        ],
+        "toolUses": 0,
+        "errors": 0,
+        "eventCount": 3
+      }
+    },
+    {
+      "name": "clicking Edit opens an inline textarea prefilled with that row and focuses it with its full text selected-ready",
+      "ok": true,
+      "detail": {
+        "id": "queue-edit-fup_3bb24b26973620072d0ba502",
+        "label": "编辑第 2 条排队消息文字",
+        "hint": "Enter 换行 · Ctrl/⌘ + Enter 保存 · Esc 取消"
+      }
+    },
+    {
+      "name": "in edit mode the count clearly shows live characters out of the 200000 ceiling and the original text block is replaced by the editor",
+      "ok": true,
+      "detail": {
+        "count": "41 / 200000 个字符",
+        "saveLabel": "保存第 2 条排队消息的修改",
+        "cancelLabel": "取消编辑第 2 条排队消息"
+      }
+    },
+    {
+      "name": "while one row is editing, every other row control is locked and queue-next is disabled with the honest edit reason",
+      "ok": true,
+      "detail": {
+        "queueTitle": "正在编辑排队消息；请先保存或取消编辑，再排队下一条。",
+        "otherLocked": [
+          {
+            "up": true,
+            "down": true,
+            "edit": true,
+            "cancel": true
+          },
+          {
+            "up": true,
+            "down": true,
+            "edit": true,
+            "cancel": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "inline editor and its save/cancel controls meet the viewport touch-height floor without horizontal overflow",
+      "ok": true,
+      "detail": {
+        "save": [
+          90.8,
+          31
+        ],
+        "cancel": [
+          66.9,
+          31
+        ],
+        "input": {
+          "x": 318,
+          "y": 458.3,
+          "w": 748,
+          "h": 92,
+          "right": 1066,
+          "bottom": 550.3
+        }
+      }
+    },
+    {
+      "name": "axe editing-second-row: zero rule violations; incomplete contrast retained, not passed",
+      "ok": true,
+      "detail": {
+        "violationNodes": 0,
+        "passes": 42,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 8
+          }
+        ]
+      }
+    },
+    {
+      "name": "opening the editor does not send the row or add canonical messages",
+      "ok": true,
+      "detail": {
+        "texts": [
+          "请用中文写一篇约 8000 字的原创说明文，题目为《把复杂工作拆成可检查的小步》。必须至少写十个编号小节，每个小节至少包含三个自然段，每段要有具体解释或例子。请围绕计划、检查点、回退、沟通和交付展开。不要使用表格，不要调用任何工具。请直接从标题开始，内容要达到要求，不要只列提纲，不要复述我的要求，也不要在结尾说明字数。"
+        ],
+        "toolUses": 0,
+        "errors": 0,
+        "eventCount": 3
+      }
+    },
+    {
+      "name": "real keyboard replacement updates the inline editor and its Unicode character count immediately",
+      "ok": true,
+      "detail": {
+        "count": "52 / 200000 个字符",
+        "valueChars": 52
+      }
+    },
+    {
+      "name": "Meta+Enter saves the edited text in place: same id, same position, server keeps A, B2, C and the turn is still running",
+      "ok": true,
+      "detail": {
+        "status": "running",
+        "q": [
+          {
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "text": "待编辑消息 A_V494：这是原来准备发送给助手的第二条消息，稍后会在队列中原地修改。不要调用工具。",
+            "characters": 50,
+            "createdAt": "2026-12-27T06:25:11.683Z"
+          },
+          {
+            "id": "fup_3bb24b26973620072d0ba502",
+            "text": "已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "characters": 52,
+            "createdAt": "2026-12-27T06:25:12.548Z"
+          },
+          {
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "text": "待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "characters": 47,
+            "createdAt": "2026-12-27T06:25:13.399Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "after keyboard save the row returns to read-only full text with a polite save notice, focus returns to its Edit button, and queue-next unlocks",
+      "ok": true,
+      "detail": {
+        "notice": "已保存第 2 条排队消息的修改，尚未发送。",
+        "active": {
+          "tag": "BUTTON",
+          "cls": "btn btn-outline btn-sm composer-queue-edit",
+          "aria": "编辑第 2 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+          "id": "",
+          "action": "edit",
+          "followupId": "fup_3bb24b26973620072d0ba502",
+          "isEditInput": false
+        },
+        "queueDisabled": false
+      }
+    },
+    {
+      "name": "saving an edit is metadata-only: canonical user messages and zero tools remain unchanged while the first turn is still running",
+      "ok": true,
+      "detail": {
+        "afterB": {
+          "texts": [
+            "请用中文写一篇约 8000 字的原创说明文，题目为《把复杂工作拆成可检查的小步》。必须至少写十个编号小节，每个小节至少包含三个自然段，每段要有具体解释或例子。请围绕计划、检查点、回退、沟通和交付展开。不要使用表格，不要调用任何工具。请直接从标题开始，内容要达到要求，不要只列提纲，不要复述我的要求，也不要在结尾说明字数。"
+          ],
+          "toolUses": 0,
+          "errors": 0,
+          "eventCount": 3
+        },
+        "status": "running"
+      }
+    },
+    {
+      "name": "temporary text in the C editor is local until save and has not reached the server",
+      "ok": true,
+      "detail": {
+        "tempChars": 39,
+        "serverHead": "待编辑消息 C_V494：这"
+      }
+    },
+    {
+      "name": "Esc cancels only the edit, restores the original C text and focus to its Edit button, and unlocks the queue without mutating it",
+      "ok": true,
+      "detail": {
+        "notice": "已取消编辑，排队消息保持原样。",
+        "active": {
+          "tag": "BUTTON",
+          "cls": "btn btn-outline btn-sm composer-queue-edit",
+          "aria": "编辑第 3 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+          "id": "",
+          "action": "edit",
+          "followupId": "fup_41fe8efd69f09179449e54fb",
+          "isEditInput": false
+        }
+      }
+    },
+    {
+      "name": "select-all then Backspace empties the editor and shows 0 / 200000 characters",
+      "ok": true,
+      "detail": {
+        "value": "",
+        "count": "0 / 200000 个字符"
+      }
+    },
+    {
+      "name": "saving an empty edit is blocked in place with a real alert, aria-invalid and linked hint/error ids; editor keeps the text for correction",
+      "ok": true,
+      "detail": {
+        "error": "排队消息不能为空；请先写下要在下一轮发送的文字。",
+        "errorRole": "alert",
+        "ariaInvalid": "true",
+        "describedBy": "queue-edit-hint-fup_f90d832978bf6cf2d0a8a65f queue-edit-error-fup_f90d832978bf6cf2d0a8a65f",
+        "value": "",
+        "focused": true,
+        "alerts": [
+          "排队消息不能为空；请先写下要在下一轮发送的文字。"
+        ]
+      }
+    },
+    {
+      "name": "empty validation fails locally: no PATCH is sent, the server still holds original A, and the row stays open for correction",
+      "ok": true,
+      "detail": {
+        "emptyPatchSent": false
+      }
+    },
+    {
+      "name": "axe editing-empty-validation-error: zero rule violations; incomplete contrast retained, not passed",
+      "ok": true,
+      "detail": {
+        "violationNodes": 0,
+        "passes": 42,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 8
+          }
+        ]
+      }
+    },
+    {
+      "name": "typing a valid multi-line value clears the inline error before saving and updates the live count",
+      "ok": true,
+      "detail": {
+        "count": "64 / 200000 个字符",
+        "lines": 2,
+        "valueLines": 2
+      }
+    },
+    {
+      "name": "Save button persists the trimmed multi-line A2 at the same first position and keeps B2 and C after it",
+      "ok": true,
+      "detail": {
+        "status": "running",
+        "q": [
+          {
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "text": "已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。\n第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+            "characters": 64,
+            "createdAt": "2026-12-27T06:25:11.683Z"
+          },
+          {
+            "id": "fup_3bb24b26973620072d0ba502",
+            "text": "已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "characters": 52,
+            "createdAt": "2026-12-27T06:25:12.548Z"
+          },
+          {
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "text": "待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "characters": 47,
+            "createdAt": "2026-12-27T06:25:13.399Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "after button save the full multi-line text is shown intact, notice confirms pending-only save, focus returns to Edit, and draft is untouched",
+      "ok": true,
+      "detail": {
+        "active": {
+          "tag": "BUTTON",
+          "cls": "btn btn-outline btn-sm composer-queue-edit",
+          "aria": "编辑第 1 条排队消息：已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。 第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+          "id": "",
+          "action": "edit",
+          "followupId": "fup_f90d832978bf6cf2d0a8a65f",
+          "isEditInput": false
+        },
+        "notice": "已保存第 1 条排队消息的修改，尚未发送。",
+        "textChars": 64
+      }
+    },
+    {
+      "name": "clicking up on the third row swaps it with its neighbour to position 2 while all texts and ids stay intact and the turn still runs",
+      "ok": true,
+      "detail": {
+        "status": "running",
+        "q": [
+          {
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "text": "已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。\n第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+            "characters": 64,
+            "createdAt": "2026-12-27T06:25:11.683Z"
+          },
+          {
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "text": "待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "characters": 47,
+            "createdAt": "2026-12-27T06:25:13.399Z"
+          },
+          {
+            "id": "fup_3bb24b26973620072d0ba502",
+            "text": "已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "characters": 52,
+            "createdAt": "2026-12-27T06:25:12.548Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "after the first swap positions/counts update, notice confirms pending order, and keyboard focus stays on the same Up button so another step can repeat",
+      "ok": true,
+      "detail": {
+        "notice": "已将这条排队消息上移到第 2 位，尚未发送。",
+        "active": {
+          "tag": "BUTTON",
+          "cls": "btn btn-outline btn-sm composer-queue-move composer-queue-up",
+          "aria": "上移第 2 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+          "id": "",
+          "action": "up",
+          "followupId": "fup_41fe8efd69f09179449e54fb",
+          "isEditInput": false
+        }
+      }
+    },
+    {
+      "name": "second up click moves C to first; the other two keep their relative order and no canonical message was sent by either swap",
+      "ok": true,
+      "detail": {
+        "status": "running",
+        "q": [
+          {
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "text": "待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "characters": 47,
+            "createdAt": "2026-12-27T06:25:13.399Z"
+          },
+          {
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "text": "已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。\n第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+            "characters": 64,
+            "createdAt": "2026-12-27T06:25:11.683Z"
+          },
+          {
+            "id": "fup_3bb24b26973620072d0ba502",
+            "text": "已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "characters": 52,
+            "createdAt": "2026-12-27T06:25:12.548Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "at the top boundary Up becomes disabled and focus moves to that same row’s Down control, with count positions still correct",
+      "ok": true,
+      "detail": {
+        "active": {
+          "tag": "BUTTON",
+          "cls": "btn btn-outline btn-sm composer-queue-move composer-queue-down",
+          "aria": "下移第 1 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+          "id": "",
+          "action": "down",
+          "followupId": "fup_41fe8efd69f09179449e54fb",
+          "isEditInput": false
+        },
+        "firstUpDisabled": true,
+        "lastDownDisabled": true
+      }
+    },
+    {
+      "name": "axe after-reorder-first-axe: zero rule violations; incomplete contrast retained, not passed",
+      "ok": true,
+      "detail": {
+        "violationNodes": 0,
+        "passes": 42,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 7
+          }
+        ]
+      }
+    },
+    {
+      "name": "clicking down on row 2 swaps A2 below B2 to the last position, producing the persisted pending order C, B2, A2",
+      "ok": true,
+      "detail": {
+        "status": "running",
+        "q": [
+          {
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "text": "待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "characters": 47,
+            "createdAt": "2026-12-27T06:25:13.399Z"
+          },
+          {
+            "id": "fup_3bb24b26973620072d0ba502",
+            "text": "已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "characters": 52,
+            "createdAt": "2026-12-27T06:25:12.548Z"
+          },
+          {
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "text": "已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。\n第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+            "characters": 64,
+            "createdAt": "2026-12-27T06:25:11.683Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "at the bottom boundary Down is disabled and focus moves to that row’s Up control; top up is disabled and draft is still unsent",
+      "ok": true,
+      "detail": {
+        "active": {
+          "tag": "BUTTON",
+          "cls": "btn btn-outline btn-sm composer-queue-move composer-queue-up",
+          "aria": "上移第 3 条排队消息：已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。 第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+          "id": "",
+          "action": "up",
+          "followupId": "fup_f90d832978bf6cf2d0a8a65f",
+          "isEditInput": false
+        },
+        "firstUpDisabled": true,
+        "lastDownDisabled": true
+      }
+    },
+    {
+      "name": "all edits and swaps remain metadata-only: canonical user messages are still only the running first prompt, zero tools, zero errors",
+      "ok": true,
+      "detail": {
+        "canonical": {
+          "texts": [
+            "请用中文写一篇约 8000 字的原创说明文，题目为《把复杂工作拆成可检查的小步》。必须至少写十个编号小节，每个小节至少包含三个自然段，每段要有具体解释或例子。请围绕计划、检查点、回退、沟通和交付展开。不要使用表格，不要调用任何工具。请直接从标题开始，内容要达到要求，不要只列提纲，不要复述我的要求，也不要在结尾说明字数。"
+          ],
+          "toolUses": 0,
+          "errors": 0,
+          "eventCount": 3
+        },
+        "status": "running",
+        "beforeMoves": {
+          "texts": [
+            "请用中文写一篇约 8000 字的原创说明文，题目为《把复杂工作拆成可检查的小步》。必须至少写十个编号小节，每个小节至少包含三个自然段，每段要有具体解释或例子。请围绕计划、检查点、回退、沟通和交付展开。不要使用表格，不要调用任何工具。请直接从标题开始，内容要达到要求，不要只列提纲，不要复述我的要求，也不要在结尾说明字数。"
+          ],
+          "toolUses": 0,
+          "errors": 0,
+          "eventCount": 3
+        }
+      }
+    },
+    {
+      "name": "axe reordered-queue: zero rule violations; incomplete contrast retained, not passed",
+      "ok": true,
+      "detail": {
+        "violationNodes": 0,
+        "passes": 42,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 7
+          }
+        ]
+      }
+    },
+    {
+      "name": "hard reload restores the reordered, edited pending rows exactly as C, B2, A2, preserves the untouched local draft, and shows no stale notice or editor",
+      "ok": true,
+      "detail": {
+        "title": "接下来已排队 3 条",
+        "order": [
+          "fup_41fe8efd69f09179449e54fb",
+          "fup_3bb24b26973620072d0ba502",
+          "fup_f90d832978bf6cf2d0a8a65f"
+        ],
+        "positions": [
+          "第 1 条",
+          "第 2 条",
+          "第 3 条"
+        ],
+        "draftChars": 50,
+        "status": "running"
+      }
+    },
+    {
+      "name": "axe after-reload-reorder: zero rule violations; incomplete contrast retained, not passed",
+      "ok": true,
+      "detail": {
+        "violationNodes": 0,
+        "passes": 42,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 8
+          }
+        ]
+      }
+    },
+    {
+      "name": "real polling observed edited/reordered C promoted first once the initial turn finished, and no earlier queue item was sent out of order",
+      "ok": true,
+      "detail": {
+        "t": 33469,
+        "status": "running",
+        "promotedText": "待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+        "remaining": [
+          "已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+          "已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。\n第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。"
+        ],
+        "queueIds": [
+          "fup_3bb24b26973620072d0ba502",
+          "fup_f90d832978bf6cf2d0a8a65f"
+        ],
+        "canonicalUsers": 2
+      }
+    },
+    {
+      "name": "during the next turn UI removes only C, leaves B2 then A2 queued in order, and the local draft remains unsent",
+      "ok": true,
+      "detail": {
+        "remaining": [
+          52,
+          64
+        ],
+        "draftChars": 50,
+        "title": "接下来已排队 2 条"
+      }
+    },
+    {
+      "name": "all four ordinary turns finish automatically in idle end_turn direct mode with both queue projections empty",
+      "ok": true,
+      "detail": {
+        "status": "idle",
+        "stop": {
+          "type": "end_turn"
+        },
+        "queued": [],
+        "mode": "direct"
+      }
+    },
+    {
+      "name": "canonical user messages are exactly P1 then C then edited B2 then multi-line edited A2: original A, original B and local draft were never sent",
+      "ok": true,
+      "detail": {
+        "users": [
+          {
+            "chars": 160,
+            "head": "请用中文写一篇约 8000 字的原创说明文，"
+          },
+          {
+            "chars": 47,
+            "head": "待编辑消息 C_V494：这一条保持原文不变"
+          },
+          {
+            "chars": 52,
+            "head": "已修改消息 B2_V494 ✅：通过真实键盘"
+          },
+          {
+            "chars": 64,
+            "head": "已修改消息 A2_V494：第一行是新的内容"
+          }
+        ]
+      }
+    },
+    {
+      "name": "every promoted message completed a readable answer with recorded real model calls, zero tools and zero session errors",
+      "ok": true,
+      "detail": {
+        "state": {
+          "status": "idle",
+          "queued_followup": null,
+          "queued_followups": [],
+          "stop_reason": {
+            "type": "end_turn"
+          },
+          "response_mode": "direct",
+          "usage": {
+            "model_credits": 0.58,
+            "sandbox_runtime_credits": 0,
+            "tool_credits": {},
+            "total_credits": 0.58
+          }
+        },
+        "userChars": [
+          160,
+          47,
+          52,
+          64
+        ],
+        "answerChars": [
+          7101,
+          77,
+          59,
+          114
+        ],
+        "tools": 0,
+        "errors": 0,
+        "modelEnds": 4
+      }
+    },
+    {
+      "name": "the four turns are billed above baseline and state usage is present",
+      "ok": true,
+      "detail": {
+        "baseline": 0,
+        "final": 0.58,
+        "recordedModelRequestEnds": 4
+      }
+    },
+    {
+      "name": "canonical event order shows each next user.message only after the previous turn reached session.status_idle, never two at once",
+      "ok": true,
+      "detail": {
+        "userEventIndexes": [
+          0,
+          8,
+          16,
+          24
+        ],
+        "separatedByIdle": true
+      }
+    },
+    {
+      "name": "final UI shows four sent messages in edited/reordered order, four real answer bodies, no queue UI, default idle placeholder, and the untouched local draft without horizontal overflow",
+      "ok": true,
+      "detail": {
+        "users": 4,
+        "answers": 4,
+        "draftChars": 50,
+        "send": {
+          "x": 1008.1,
+          "y": -934.7,
+          "w": 67.9,
+          "h": 31,
+          "right": 1076,
+          "bottom": -903.7,
+          "disabled": false,
+          "text": "发送"
+        }
+      }
+    },
+    {
+      "name": "axe final-idle-after-edited-queue: zero rule violations; incomplete contrast retained, not passed",
+      "ok": true,
+      "detail": {
+        "violationNodes": 0,
+        "passes": 41,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 75
+          }
+        ]
+      }
+    },
+    {
+      "name": "hard reload after completion preserves four canonical exchanges, identical usage/event count, no resend or queue UI and the local draft",
+      "ok": true,
+      "detail": {
+        "eventsBefore": 32,
+        "eventsAfter": 32,
+        "status": "idle",
+        "draftChars": 50
+      }
+    },
+    {
+      "name": "browser network shows exactly three UI enqueue POSTs for A, B, C and two PATCH saves: B2 then multi-line A2; the empty validation sent no PATCH",
+      "ok": true,
+      "detail": {
+        "followupPosts": [
+          {
+            "text": "待编辑消息 A_V494：这是原来准备发送给助手的第二条消息，稍后会在队列中原地修改。不要调用工具。"
+          },
+          {
+            "text": "待编辑消息 B_V494：原文包含表情 🚀，稍后会被替换为新的文字。不要调用工具。"
+          },
+          {
+            "text": "待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。"
+          }
+        ],
+        "patches": [
+          {
+            "path": "/api/v1/cloud/sessions/<own-session>/followups/<B-id>",
+            "post": {
+              "text": "已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。"
+            }
+          },
+          {
+            "path": "/api/v1/cloud/sessions/<own-session>/followups/<A-id>",
+            "post": {
+              "text": "已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。\n第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。"
+            }
+          }
+        ],
+        "moves": [
+          {
+            "path": "/api/v1/cloud/sessions/<own-session>/followups/<C-id>/move",
+            "post": {
+              "direction": "up"
+            }
+          },
+          {
+            "path": "/api/v1/cloud/sessions/<own-session>/followups/<C-id>/move",
+            "post": {
+              "direction": "up"
+            }
+          },
+          {
+            "path": "/api/v1/cloud/sessions/<own-session>/followups/<A-id>/move",
+            "post": {
+              "direction": "down"
+            }
+          }
+        ],
+        "deletes": 0,
+        "eventPosts": [
+          {
+            "events": [
+              {
+                "type": "user.message",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "请用中文写一篇约 8000 字的原创说明文，题目为《把复杂工作拆成可检查的小步》。必须至少写十个编号小节，每个小节至少包含三个自然段，每段要有具体解释或例子。请围绕计划、检查点、回退、沟通和交付展开。不要使用表格，不要调用任何工具。请直接从标题开始，内容要达到要求，不要只列提纲，不要复述我的要求，也不要在结尾说明字数。"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "browser network shows exactly three explicit move POSTs in order: C up, C up, A2 down; no withdraw/delete was issued and only the first ordinary send posted one canonical event",
+      "ok": true,
+      "detail": {
+        "moves": [
+          {
+            "path": "/api/v1/cloud/sessions/<own-session>/followups/<C-id>/move",
+            "post": {
+              "direction": "up"
+            }
+          },
+          {
+            "path": "/api/v1/cloud/sessions/<own-session>/followups/<C-id>/move",
+            "post": {
+              "direction": "up"
+            }
+          },
+          {
+            "path": "/api/v1/cloud/sessions/<own-session>/followups/<A-id>/move",
+            "post": {
+              "direction": "down"
+            }
+          }
+        ],
+        "deletes": 0,
+        "eventPosts": 1
+      }
+    },
+    {
+      "name": "browser console, runtime exceptions, browser log errors and HTTP error responses are all empty throughout",
+      "ok": true,
+      "detail": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "http": []
+      }
+    },
+    {
+      "name": "owned disposable QA session is deleted and its QA agent is archived; no other session or agent was touched",
+      "ok": true,
+      "detail": {
+        "session": {
+          "deleteStatus": 200,
+          "afterGet": 404,
+          "deleted": true
+        },
+        "agent": {
+          "archiveStatus": 200,
+          "afterGet": 200,
+          "archived": true
+        }
+      }
+    }
+  ],
+  "screens": [
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v494-edit-reorder-desktop-01-idle-composer.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v494-edit-reorder-desktop-02-first-turn-running.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v494-edit-reorder-desktop-03-three-queued-editable.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v494-edit-reorder-desktop-04-editing-second-row-inline.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v494-edit-reorder-desktop-05-edited-row-saved-with-notice.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v494-edit-reorder-desktop-06-both-edits-saved-multiline.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v494-edit-reorder-desktop-07-after-first-up-swap.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v494-edit-reorder-desktop-08-c-moved-to-first-boundary.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v494-edit-reorder-desktop-09-reordered-c-b2-a2-with-draft.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v494-edit-reorder-desktop-10-reloaded-reordered-pending.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v494-edit-reorder-desktop-11-first-promoted-remaining-two.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v494-edit-reorder-desktop-12-final-all-turns-complete-draft-preserved.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v494-edit-reorder-desktop-13-reloaded-after-all-answers.png"
+  ],
+  "axe": [
+    {
+      "state": "v494-desktop-idle-before-send",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 39,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 4
+        }
+      ],
+      "incompleteNodes": 4
+    },
+    {
+      "state": "v494-desktop-three-queued-editable",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 42,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 7
+        }
+      ],
+      "incompleteNodes": 7
+    },
+    {
+      "state": "v494-desktop-editing-second-row",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 42,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 8
+        }
+      ],
+      "incompleteNodes": 8
+    },
+    {
+      "state": "v494-desktop-editing-empty-validation-error",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 42,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 8
+        }
+      ],
+      "incompleteNodes": 8
+    },
+    {
+      "state": "v494-desktop-after-reorder-first-axe",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 42,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 7
+        }
+      ],
+      "incompleteNodes": 7
+    },
+    {
+      "state": "v494-desktop-reordered-queue",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 42,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 7
+        }
+      ],
+      "incompleteNodes": 7
+    },
+    {
+      "state": "v494-desktop-after-reload-reorder",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 42,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 8
+        }
+      ],
+      "incompleteNodes": 8
+    },
+    {
+      "state": "v494-desktop-final-idle-after-edited-queue",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 75
+        }
+      ],
+      "incompleteNodes": 75
+    }
+  ],
+  "fatal": null,
+  "timeline": [
+    {
+      "t": 5,
+      "sig": "running|users-1|queue-3|answers-0"
+    },
+    {
+      "t": 33469,
+      "sig": "running|users-2|queue-2|answers-1"
+    },
+    {
+      "t": 37007,
+      "sig": "running|users-2|queue-2|answers-2"
+    },
+    {
+      "t": 37252,
+      "sig": "running|users-3|queue-1|answers-2"
+    },
+    {
+      "t": 39960,
+      "sig": "running|users-4|queue-0|answers-3"
+    },
+    {
+      "t": 42661,
+      "sig": "idle|users-4|queue-0|answers-4"
+    }
+  ],
+  "inputs": {
+    "firstPromptChars": 160,
+    "A": 50,
+    "B": 41,
+    "C": 47,
+    "B2": 52,
+    "A2": 64,
+    "draftChars": 50
+  },
+  "health": {
+    "version": "4.94.0",
+    "status": "ok",
+    "ready": 200,
+    "remote_access": {
+      "registration": "closed",
+      "registration_enabled": false,
+      "secure_cookies": true,
+      "hsts": true,
+      "valid": true
+    }
+  },
+  "session": {
+    "id": "sess_1b4df3cd7647e40d2d2ecc29",
+    "title": "QA v4.94.0 编辑重排 desktop my5grq1z",
+    "status": "idle",
+    "model": "opencode-go:deepseek-v4.1-flash",
+    "response_mode": "direct",
+    "queued_followup": null,
+    "queued_followups": [],
+    "usage": {
+      "model_credits": 0,
+      "sandbox_runtime_credits": 0,
+      "tool_credits": {},
+      "total_credits": 0
+    }
+  },
+  "threeQueued": {
+    "href": "http://127.0.0.1:4310/sessions/sess_1b4df3cd7647e40d2d2ecc29",
+    "scrollY": 589,
+    "innerHeight": 900,
+    "docH": 2591,
+    "innerW": 1440,
+    "scrollW": 1440,
+    "outerOverflow": false,
+    "inputValue": "",
+    "inputDisabled": false,
+    "inputBox": {
+      "x": 308,
+      "y": 658.7,
+      "w": 768,
+      "h": 46,
+      "right": 1076,
+      "bottom": 704.7
+    },
+    "placeholder": "已排队 3 条；可继续写一条并点「排队下一轮」，也可在原队列里编辑、调整顺序或撤回。",
+    "queueBtn": {
+      "x": 877.5,
+      "y": 708.7,
+      "w": 103.7,
+      "h": 31,
+      "right": 981.2,
+      "bottom": 739.7,
+      "text": "排队下一轮",
+      "disabled": true,
+      "aria": "排队下一轮",
+      "title": "先写下要在下一轮自动发送的文字；这里只排入文字，不包含图片。"
+    },
+    "sendBtn": null,
+    "stopBtn": {
+      "x": 986.2,
+      "y": 708.7,
+      "w": 89.8,
+      "h": 31,
+      "right": 1076,
+      "bottom": 739.7
+    },
+    "bar": {
+      "role": "region",
+      "label": "接下来排队的消息",
+      "box": {
+        "x": 295,
+        "y": 259.6,
+        "w": 794,
+        "h": 381.1,
+        "right": 1089,
+        "bottom": 640.7
+      },
+      "text": "接下来已排队 3 条\n\n第 1 条\n50 个字符\n上移\n下移\n编辑\n撤回\n\n待编辑消息 A_V494：这是原来准备发送给助手的第二条消息，稍后会在队列中原地修改。不要调用工具。\n\n第 2 条\n41 个字符\n上移\n下移\n编辑\n撤回\n\n待编辑消息 B_V494：原文包含表情 🚀，稍后会被替换为新的文字。不要调用工具。\n\n第 3 条\n47 个字符\n上移\n下移\n编辑\n撤回\n\n待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。\n\n当前回合结束后，会按上面的顺序逐条自动发送，只排入文字。停止本轮不会撤回这些排队消息；每条在开始发送前都可上移、下移、编辑或单独撤回。编辑只保存文字修改，撤回的原文会放回输入框。"
+    },
+    "title": "接下来已排队 3 条",
+    "titleRole": "status",
+    "titleLive": "polite",
+    "note": "当前回合结束后，会按上面的顺序逐条自动发送，只排入文字。停止本轮不会撤回这些排队消息；每条在开始发送前都可上移、下移、编辑或单独撤回。编辑只保存文字修改，撤回的原文会放回输入框。",
+    "notice": null,
+    "noticeRole": null,
+    "list": {
+      "box": {
+        "x": 308,
+        "y": 296.8,
+        "w": 768,
+        "h": 290.8,
+        "right": 1076,
+        "bottom": 587.5
+      },
+      "label": "排队消息列表，共 3 条，按发送顺序",
+      "tabIndex": "0",
+      "scrollHeight": 291,
+      "clientHeight": 291,
+      "scrollTop": 0,
+      "overflowY": "auto"
+    },
+    "items": [
+      {
+        "index": 0,
+        "id": "fup_f90d832978bf6cf2d0a8a65f",
+        "editing": false,
+        "position": "第 1 条",
+        "count": "50 个字符",
+        "text": "待编辑消息 A_V494：这是原来准备发送给助手的第二条消息，稍后会在队列中原地修改。不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 1 条排队消息全文",
+        "editInput": null,
+        "editError": "",
+        "editErrorRole": "",
+        "actions": {
+          "up": {
+            "x": 780.4,
+            "y": 305.8,
+            "w": 66.9,
+            "h": 31,
+            "right": 847.3,
+            "bottom": 336.8,
+            "text": "上移",
+            "disabled": true,
+            "label": "上移第 1 条排队消息：待编辑消息 A_V494：这是原来准备发送给助手的第二条消息，稍后会在队列中原地修改。不要调用工具。",
+            "title": "已经是第 1 条，不能再上移。",
+            "action": "up",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "down": {
+            "x": 853.3,
+            "y": 305.8,
+            "w": 66.9,
+            "h": 31,
+            "right": 920.2,
+            "bottom": 336.8,
+            "text": "下移",
+            "disabled": false,
+            "label": "下移第 1 条排队消息：待编辑消息 A_V494：这是原来准备发送给助手的第二条消息，稍后会在队列中原地修改。不要调用工具。",
+            "title": "与下一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "down",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "edit": {
+            "x": 926.2,
+            "y": 305.8,
+            "w": 66.9,
+            "h": 31,
+            "right": 993.1,
+            "bottom": 336.8,
+            "text": "编辑",
+            "disabled": false,
+            "label": "编辑第 1 条排队消息：待编辑消息 A_V494：这是原来准备发送给助手的第二条消息，稍后会在队列中原地修改。不要调用工具。",
+            "title": "原地修改这条排队消息；保存后仍按当前顺序等待发送，不会立即调用模型。",
+            "action": "edit",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "cancel": {
+            "x": 999.1,
+            "y": 305.8,
+            "w": 66.9,
+            "h": 31,
+            "right": 1066,
+            "bottom": 336.8,
+            "text": "撤回",
+            "disabled": false,
+            "label": "撤回第 1 条排队消息：待编辑消息 A_V494：这是原来准备发送给助手的第二条消息，稍后会在队列中原地修改。不要调用工具。",
+            "title": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+            "action": "cancel",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "save": null,
+          "cancelEdit": null
+        },
+        "actionsBox": {
+          "x": 780.4,
+          "y": 305.8,
+          "w": 285.6,
+          "h": 31,
+          "right": 1066,
+          "bottom": 336.8
+        },
+        "editActionsBox": null
+      },
+      {
+        "index": 1,
+        "id": "fup_3bb24b26973620072d0ba502",
+        "editing": false,
+        "position": "第 2 条",
+        "count": "41 个字符",
+        "text": "待编辑消息 B_V494：原文包含表情 🚀，稍后会被替换为新的文字。不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 2 条排队消息全文",
+        "editInput": null,
+        "editError": "",
+        "editErrorRole": "",
+        "actions": {
+          "up": {
+            "x": 780.4,
+            "y": 405,
+            "w": 66.9,
+            "h": 31,
+            "right": 847.3,
+            "bottom": 436,
+            "text": "上移",
+            "disabled": false,
+            "label": "上移第 2 条排队消息：待编辑消息 B_V494：原文包含表情 🚀，稍后会被替换为新的文字。不要调用工具。",
+            "title": "与上一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "up",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "down": {
+            "x": 853.3,
+            "y": 405,
+            "w": 66.9,
+            "h": 31,
+            "right": 920.2,
+            "bottom": 436,
+            "text": "下移",
+            "disabled": false,
+            "label": "下移第 2 条排队消息：待编辑消息 B_V494：原文包含表情 🚀，稍后会被替换为新的文字。不要调用工具。",
+            "title": "与下一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "down",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "edit": {
+            "x": 926.2,
+            "y": 405,
+            "w": 66.9,
+            "h": 31,
+            "right": 993.1,
+            "bottom": 436,
+            "text": "编辑",
+            "disabled": false,
+            "label": "编辑第 2 条排队消息：待编辑消息 B_V494：原文包含表情 🚀，稍后会被替换为新的文字。不要调用工具。",
+            "title": "原地修改这条排队消息；保存后仍按当前顺序等待发送，不会立即调用模型。",
+            "action": "edit",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "cancel": {
+            "x": 999.1,
+            "y": 405,
+            "w": 66.9,
+            "h": 31,
+            "right": 1066,
+            "bottom": 436,
+            "text": "撤回",
+            "disabled": false,
+            "label": "撤回第 2 条排队消息：待编辑消息 B_V494：原文包含表情 🚀，稍后会被替换为新的文字。不要调用工具。",
+            "title": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+            "action": "cancel",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "save": null,
+          "cancelEdit": null
+        },
+        "actionsBox": {
+          "x": 780.4,
+          "y": 405,
+          "w": 285.6,
+          "h": 31,
+          "right": 1066,
+          "bottom": 436
+        },
+        "editActionsBox": null
+      },
+      {
+        "index": 2,
+        "id": "fup_41fe8efd69f09179449e54fb",
+        "editing": false,
+        "position": "第 3 条",
+        "count": "47 个字符",
+        "text": "待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 3 条排队消息全文",
+        "editInput": null,
+        "editError": "",
+        "editErrorRole": "",
+        "actions": {
+          "up": {
+            "x": 780.4,
+            "y": 504.3,
+            "w": 66.9,
+            "h": 31,
+            "right": 847.3,
+            "bottom": 535.3,
+            "text": "上移",
+            "disabled": false,
+            "label": "上移第 3 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "与上一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "up",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "down": {
+            "x": 853.3,
+            "y": 504.3,
+            "w": 66.9,
+            "h": 31,
+            "right": 920.2,
+            "bottom": 535.3,
+            "text": "下移",
+            "disabled": true,
+            "label": "下移第 3 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "已经是最后一条，不能再下移。",
+            "action": "down",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "edit": {
+            "x": 926.2,
+            "y": 504.3,
+            "w": 66.9,
+            "h": 31,
+            "right": 993.1,
+            "bottom": 535.3,
+            "text": "编辑",
+            "disabled": false,
+            "label": "编辑第 3 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "原地修改这条排队消息；保存后仍按当前顺序等待发送，不会立即调用模型。",
+            "action": "edit",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "cancel": {
+            "x": 999.1,
+            "y": 504.3,
+            "w": 66.9,
+            "h": 31,
+            "right": 1066,
+            "bottom": 535.3,
+            "text": "撤回",
+            "disabled": false,
+            "label": "撤回第 3 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+            "action": "cancel",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "save": null,
+          "cancelEdit": null
+        },
+        "actionsBox": {
+          "x": 780.4,
+          "y": 504.3,
+          "w": 285.6,
+          "h": 31,
+          "right": 1066,
+          "bottom": 535.3
+        },
+        "editActionsBox": null
+      }
+    ],
+    "errors": [],
+    "alerts": [],
+    "userIds": [
+      "evt_f24f597817d5129aa4bafc4cd886a833"
+    ],
+    "userTexts": [
+      {
+        "chars": 160,
+        "head": "请用中文写一篇约 8000 字的原创说明文，题目为《把复杂工"
+      }
+    ],
+    "answerIds": [],
+    "answerTexts": [],
+    "hiddenAnswerCount": 0,
+    "toastCount": 0,
+    "active": {
+      "tag": "BODY",
+      "cls": "",
+      "aria": "",
+      "id": "",
+      "action": null,
+      "followupId": null,
+      "isEditInput": false
+    },
+    "draftSaved": null
+  },
+  "editingB": {
+    "href": "http://127.0.0.1:4310/sessions/sess_1b4df3cd7647e40d2d2ecc29",
+    "scrollY": 560,
+    "innerHeight": 900,
+    "docH": 2591,
+    "innerW": 1440,
+    "scrollW": 1440,
+    "outerOverflow": false,
+    "inputValue": "本地草稿 DRAFT_V494：这段留在输入框里，不参与排队、编辑或重排，稍后由我自己决定是否发送。",
+    "inputDisabled": false,
+    "inputBox": {
+      "x": 308,
+      "y": 790.8,
+      "w": 768,
+      "h": 46,
+      "right": 1076,
+      "bottom": 836.8
+    },
+    "placeholder": "已排队 3 条；可继续写一条并点「排队下一轮」，也可在原队列里编辑、调整顺序或撤回。",
+    "queueBtn": {
+      "x": 877.5,
+      "y": 840.8,
+      "w": 103.7,
+      "h": 31,
+      "right": 981.2,
+      "bottom": 871.8,
+      "text": "排队下一轮",
+      "disabled": true,
+      "aria": "排队下一轮",
+      "title": "正在编辑排队消息；请先保存或取消编辑，再排队下一条。"
+    },
+    "sendBtn": null,
+    "stopBtn": {
+      "x": 986.2,
+      "y": 840.8,
+      "w": 89.8,
+      "h": 31,
+      "right": 1076,
+      "bottom": 871.8
+    },
+    "bar": {
+      "role": "region",
+      "label": "接下来排队的消息",
+      "box": {
+        "x": 295,
+        "y": 288.6,
+        "w": 794,
+        "h": 484.1,
+        "right": 1089,
+        "bottom": 772.8
+      },
+      "text": "接下来已排队 3 条\n\n第 1 条\n50 个字符\n上移\n下移\n编辑\n撤回\n\n待编辑消息 A_V494：这是原来准备发送给助手的第二条消息，稍后会在队列中原地修改。不要调用工具。\n\n第 2 条\n41 / 200000 个字符\n编辑第 2 条排队消息文字\n\nEnter 换行 · Ctrl/⌘ + Enter 保存 · Esc 取消\n\n保存修改\n取消\n第 3 条\n47 个字符\n上移\n下移\n编辑\n撤回\n\n待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。\n\n当前回合结束后，会按上面的顺序逐条自动发送，只排入文字。停止本轮不会撤回这些排队消息；每条在开始发送前都可上移、下移、编辑或单独撤回。编辑只保存文字修改，撤回的原文会放回输入框。"
+    },
+    "title": "接下来已排队 3 条",
+    "titleRole": "status",
+    "titleLive": "polite",
+    "note": "当前回合结束后，会按上面的顺序逐条自动发送，只排入文字。停止本轮不会撤回这些排队消息；每条在开始发送前都可上移、下移、编辑或单独撤回。编辑只保存文字修改，撤回的原文会放回输入框。",
+    "notice": null,
+    "noticeRole": null,
+    "list": {
+      "box": {
+        "x": 308,
+        "y": 325.8,
+        "w": 768,
+        "h": 393.8,
+        "right": 1076,
+        "bottom": 719.6
+      },
+      "label": "排队消息列表，共 3 条，按发送顺序",
+      "tabIndex": "0",
+      "scrollHeight": 394,
+      "clientHeight": 394,
+      "scrollTop": 0,
+      "overflowY": "auto"
+    },
+    "items": [
+      {
+        "index": 0,
+        "id": "fup_f90d832978bf6cf2d0a8a65f",
+        "editing": false,
+        "position": "第 1 条",
+        "count": "50 个字符",
+        "text": "待编辑消息 A_V494：这是原来准备发送给助手的第二条消息，稍后会在队列中原地修改。不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 1 条排队消息全文",
+        "editInput": null,
+        "editError": "",
+        "editErrorRole": "",
+        "actions": {
+          "up": {
+            "x": 780.4,
+            "y": 334.8,
+            "w": 66.9,
+            "h": 31,
+            "right": 847.3,
+            "bottom": 365.8,
+            "text": "上移",
+            "disabled": true,
+            "label": "上移第 1 条排队消息：待编辑消息 A_V494：这是原来准备发送给助手的第二条消息，稍后会在队列中原地修改。不要调用工具。",
+            "title": "已经是第 1 条，不能再上移。",
+            "action": "up",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "down": {
+            "x": 853.3,
+            "y": 334.8,
+            "w": 66.9,
+            "h": 31,
+            "right": 920.2,
+            "bottom": 365.8,
+            "text": "下移",
+            "disabled": true,
+            "label": "下移第 1 条排队消息：待编辑消息 A_V494：这是原来准备发送给助手的第二条消息，稍后会在队列中原地修改。不要调用工具。",
+            "title": "与下一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "down",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "edit": {
+            "x": 926.2,
+            "y": 334.8,
+            "w": 66.9,
+            "h": 31,
+            "right": 993.1,
+            "bottom": 365.8,
+            "text": "编辑",
+            "disabled": true,
+            "label": "编辑第 1 条排队消息：待编辑消息 A_V494：这是原来准备发送给助手的第二条消息，稍后会在队列中原地修改。不要调用工具。",
+            "title": "原地修改这条排队消息；保存后仍按当前顺序等待发送，不会立即调用模型。",
+            "action": "edit",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "cancel": {
+            "x": 999.1,
+            "y": 334.8,
+            "w": 66.9,
+            "h": 31,
+            "right": 1066,
+            "bottom": 365.8,
+            "text": "撤回",
+            "disabled": true,
+            "label": "撤回第 1 条排队消息：待编辑消息 A_V494：这是原来准备发送给助手的第二条消息，稍后会在队列中原地修改。不要调用工具。",
+            "title": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+            "action": "cancel",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "save": null,
+          "cancelEdit": null
+        },
+        "actionsBox": {
+          "x": 780.4,
+          "y": 334.8,
+          "w": 285.6,
+          "h": 31,
+          "right": 1066,
+          "bottom": 365.8
+        },
+        "editActionsBox": null
+      },
+      {
+        "index": 1,
+        "id": "fup_3bb24b26973620072d0ba502",
+        "editing": true,
+        "position": "第 2 条",
+        "count": "41 / 200000 个字符",
+        "text": "",
+        "textTabIndex": null,
+        "textRole": "",
+        "textLabel": "",
+        "editInput": {
+          "id": "queue-edit-fup_3bb24b26973620072d0ba502",
+          "value": "待编辑消息 B_V494：原文包含表情 🚀，稍后会被替换为新的文字。不要调用工具。",
+          "disabled": false,
+          "readOnly": false,
+          "ariaInvalid": null,
+          "describedBy": "queue-edit-hint-fup_3bb24b26973620072d0ba502",
+          "label": "编辑第 2 条排队消息文字",
+          "hint": "Enter 换行 · Ctrl/⌘ + Enter 保存 · Esc 取消",
+          "box": {
+            "x": 318,
+            "y": 458.3,
+            "w": 748,
+            "h": 92,
+            "right": 1066,
+            "bottom": 550.3
+          },
+          "focused": true
+        },
+        "editError": "",
+        "editErrorRole": "",
+        "actions": {
+          "up": null,
+          "down": null,
+          "edit": null,
+          "cancel": null,
+          "save": {
+            "x": 902.3,
+            "y": 579.3,
+            "w": 90.8,
+            "h": 31,
+            "right": 993.1,
+            "bottom": 610.3,
+            "text": "保存修改",
+            "disabled": false,
+            "label": "保存第 2 条排队消息的修改",
+            "title": "",
+            "action": null,
+            "id": null,
+            "busy": null
+          },
+          "cancelEdit": {
+            "x": 999.1,
+            "y": 579.3,
+            "w": 66.9,
+            "h": 31,
+            "right": 1066,
+            "bottom": 610.3,
+            "text": "取消",
+            "disabled": false,
+            "label": "取消编辑第 2 条排队消息",
+            "title": "",
+            "action": null,
+            "id": null,
+            "busy": null
+          }
+        },
+        "actionsBox": null,
+        "editActionsBox": {
+          "x": 318,
+          "y": 579.3,
+          "w": 748,
+          "h": 31,
+          "right": 1066,
+          "bottom": 610.3
+        }
+      },
+      {
+        "index": 2,
+        "id": "fup_41fe8efd69f09179449e54fb",
+        "editing": false,
+        "position": "第 3 条",
+        "count": "47 个字符",
+        "text": "待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 3 条排队消息全文",
+        "editInput": null,
+        "editError": "",
+        "editErrorRole": "",
+        "actions": {
+          "up": {
+            "x": 780.4,
+            "y": 636.3,
+            "w": 66.9,
+            "h": 31,
+            "right": 847.3,
+            "bottom": 667.3,
+            "text": "上移",
+            "disabled": true,
+            "label": "上移第 3 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "与上一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "up",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "down": {
+            "x": 853.3,
+            "y": 636.3,
+            "w": 66.9,
+            "h": 31,
+            "right": 920.2,
+            "bottom": 667.3,
+            "text": "下移",
+            "disabled": true,
+            "label": "下移第 3 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "已经是最后一条，不能再下移。",
+            "action": "down",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "edit": {
+            "x": 926.2,
+            "y": 636.3,
+            "w": 66.9,
+            "h": 31,
+            "right": 993.1,
+            "bottom": 667.3,
+            "text": "编辑",
+            "disabled": true,
+            "label": "编辑第 3 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "原地修改这条排队消息；保存后仍按当前顺序等待发送，不会立即调用模型。",
+            "action": "edit",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "cancel": {
+            "x": 999.1,
+            "y": 636.3,
+            "w": 66.9,
+            "h": 31,
+            "right": 1066,
+            "bottom": 667.3,
+            "text": "撤回",
+            "disabled": true,
+            "label": "撤回第 3 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+            "action": "cancel",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "save": null,
+          "cancelEdit": null
+        },
+        "actionsBox": {
+          "x": 780.4,
+          "y": 636.3,
+          "w": 285.6,
+          "h": 31,
+          "right": 1066,
+          "bottom": 667.3
+        },
+        "editActionsBox": null
+      }
+    ],
+    "errors": [],
+    "alerts": [],
+    "userIds": [
+      "evt_f24f597817d5129aa4bafc4cd886a833"
+    ],
+    "userTexts": [
+      {
+        "chars": 160,
+        "head": "请用中文写一篇约 8000 字的原创说明文，题目为《把复杂工"
+      }
+    ],
+    "answerIds": [],
+    "answerTexts": [],
+    "hiddenAnswerCount": 0,
+    "toastCount": 0,
+    "active": {
+      "tag": "TEXTAREA",
+      "cls": "composer-queue-edit-input",
+      "aria": "",
+      "id": "queue-edit-fup_3bb24b26973620072d0ba502",
+      "action": null,
+      "followupId": null,
+      "isEditInput": true
+    },
+    "draftSaved": "草稿保存在此浏览器"
+  },
+  "savedB": {
+    "href": "http://127.0.0.1:4310/sessions/sess_1b4df3cd7647e40d2d2ecc29",
+    "scrollY": 641,
+    "innerHeight": 900,
+    "docH": 2591,
+    "innerW": 1440,
+    "scrollW": 1440,
+    "outerOverflow": false,
+    "inputValue": "本地草稿 DRAFT_V494：这段留在输入框里，不参与排队、编辑或重排，稍后由我自己决定是否发送。",
+    "inputDisabled": false,
+    "inputBox": {
+      "x": 308,
+      "y": 648.9,
+      "w": 768,
+      "h": 46,
+      "right": 1076,
+      "bottom": 694.9
+    },
+    "placeholder": "已排队 3 条；可继续写一条并点「排队下一轮」，也可在原队列里编辑、调整顺序或撤回。",
+    "queueBtn": {
+      "x": 877.5,
+      "y": 698.9,
+      "w": 103.7,
+      "h": 31,
+      "right": 981.2,
+      "bottom": 729.9,
+      "text": "排队下一轮",
+      "disabled": false,
+      "aria": "排队下一轮",
+      "title": "把输入框里的文字排到下一轮队列；当前回合结束后按顺序逐条自动发送，不会立即调用模型。"
+    },
+    "sendBtn": null,
+    "stopBtn": {
+      "x": 986.2,
+      "y": 698.9,
+      "w": 89.8,
+      "h": 31,
+      "right": 1076,
+      "bottom": 729.9
+    },
+    "bar": {
+      "role": "region",
+      "label": "接下来排队的消息",
+      "box": {
+        "x": 295,
+        "y": 207.6,
+        "w": 794,
+        "h": 423.3,
+        "right": 1089,
+        "bottom": 630.9
+      },
+      "text": "接下来已排队 3 条\n\n已保存第 2 条排队消息的修改，尚未发送。\n\n第 1 条\n50 个字符\n上移\n下移\n编辑\n撤回\n\n待编辑消息 A_V494：这是原来准备发送给助手的第二条消息，稍后会在队列中原地修改。不要调用工具。\n\n第 2 条\n52 个字符\n上移\n下移\n编辑\n撤回\n\n已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。\n\n第 3 条\n47 个字符\n上移\n下移\n编辑\n撤回\n\n待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。\n\n当前回合结束后，会按上面的顺序逐条自动发送，只排入文字。停止本轮不会撤回这些排队消息；每条在开始发送前都可上移、下移、编辑或单独撤回。编辑只保存文字修改，撤回的原文会放回输入框。"
+    },
+    "title": "接下来已排队 3 条",
+    "titleRole": "status",
+    "titleLive": "polite",
+    "note": "当前回合结束后，会按上面的顺序逐条自动发送，只排入文字。停止本轮不会撤回这些排队消息；每条在开始发送前都可上移、下移、编辑或单独撤回。编辑只保存文字修改，撤回的原文会放回输入框。",
+    "notice": "已保存第 2 条排队消息的修改，尚未发送。",
+    "noticeRole": "status",
+    "list": {
+      "box": {
+        "x": 308,
+        "y": 287,
+        "w": 768,
+        "h": 290.8,
+        "right": 1076,
+        "bottom": 577.7
+      },
+      "label": "排队消息列表，共 3 条，按发送顺序",
+      "tabIndex": "0",
+      "scrollHeight": 291,
+      "clientHeight": 291,
+      "scrollTop": 0,
+      "overflowY": "auto"
+    },
+    "items": [
+      {
+        "index": 0,
+        "id": "fup_f90d832978bf6cf2d0a8a65f",
+        "editing": false,
+        "position": "第 1 条",
+        "count": "50 个字符",
+        "text": "待编辑消息 A_V494：这是原来准备发送给助手的第二条消息，稍后会在队列中原地修改。不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 1 条排队消息全文",
+        "editInput": null,
+        "editError": "",
+        "editErrorRole": "",
+        "actions": {
+          "up": {
+            "x": 780.4,
+            "y": 296,
+            "w": 66.9,
+            "h": 31,
+            "right": 847.3,
+            "bottom": 327,
+            "text": "上移",
+            "disabled": true,
+            "label": "上移第 1 条排队消息：待编辑消息 A_V494：这是原来准备发送给助手的第二条消息，稍后会在队列中原地修改。不要调用工具。",
+            "title": "已经是第 1 条，不能再上移。",
+            "action": "up",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "down": {
+            "x": 853.3,
+            "y": 296,
+            "w": 66.9,
+            "h": 31,
+            "right": 920.2,
+            "bottom": 327,
+            "text": "下移",
+            "disabled": false,
+            "label": "下移第 1 条排队消息：待编辑消息 A_V494：这是原来准备发送给助手的第二条消息，稍后会在队列中原地修改。不要调用工具。",
+            "title": "与下一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "down",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "edit": {
+            "x": 926.2,
+            "y": 296,
+            "w": 66.9,
+            "h": 31,
+            "right": 993.1,
+            "bottom": 327,
+            "text": "编辑",
+            "disabled": false,
+            "label": "编辑第 1 条排队消息：待编辑消息 A_V494：这是原来准备发送给助手的第二条消息，稍后会在队列中原地修改。不要调用工具。",
+            "title": "原地修改这条排队消息；保存后仍按当前顺序等待发送，不会立即调用模型。",
+            "action": "edit",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "cancel": {
+            "x": 999.1,
+            "y": 296,
+            "w": 66.9,
+            "h": 31,
+            "right": 1066,
+            "bottom": 327,
+            "text": "撤回",
+            "disabled": false,
+            "label": "撤回第 1 条排队消息：待编辑消息 A_V494：这是原来准备发送给助手的第二条消息，稍后会在队列中原地修改。不要调用工具。",
+            "title": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+            "action": "cancel",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "save": null,
+          "cancelEdit": null
+        },
+        "actionsBox": {
+          "x": 780.4,
+          "y": 296,
+          "w": 285.6,
+          "h": 31,
+          "right": 1066,
+          "bottom": 327
+        },
+        "editActionsBox": null
+      },
+      {
+        "index": 1,
+        "id": "fup_3bb24b26973620072d0ba502",
+        "editing": false,
+        "position": "第 2 条",
+        "count": "52 个字符",
+        "text": "已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 2 条排队消息全文",
+        "editInput": null,
+        "editError": "",
+        "editErrorRole": "",
+        "actions": {
+          "up": {
+            "x": 780.4,
+            "y": 395.2,
+            "w": 66.9,
+            "h": 31,
+            "right": 847.3,
+            "bottom": 426.2,
+            "text": "上移",
+            "disabled": false,
+            "label": "上移第 2 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "与上一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "up",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "down": {
+            "x": 853.3,
+            "y": 395.2,
+            "w": 66.9,
+            "h": 31,
+            "right": 920.2,
+            "bottom": 426.2,
+            "text": "下移",
+            "disabled": false,
+            "label": "下移第 2 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "与下一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "down",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "edit": {
+            "x": 926.2,
+            "y": 395.2,
+            "w": 66.9,
+            "h": 31,
+            "right": 993.1,
+            "bottom": 426.2,
+            "text": "编辑",
+            "disabled": false,
+            "label": "编辑第 2 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "原地修改这条排队消息；保存后仍按当前顺序等待发送，不会立即调用模型。",
+            "action": "edit",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "cancel": {
+            "x": 999.1,
+            "y": 395.2,
+            "w": 66.9,
+            "h": 31,
+            "right": 1066,
+            "bottom": 426.2,
+            "text": "撤回",
+            "disabled": false,
+            "label": "撤回第 2 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+            "action": "cancel",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "save": null,
+          "cancelEdit": null
+        },
+        "actionsBox": {
+          "x": 780.4,
+          "y": 395.2,
+          "w": 285.6,
+          "h": 31,
+          "right": 1066,
+          "bottom": 426.2
+        },
+        "editActionsBox": null
+      },
+      {
+        "index": 2,
+        "id": "fup_41fe8efd69f09179449e54fb",
+        "editing": false,
+        "position": "第 3 条",
+        "count": "47 个字符",
+        "text": "待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 3 条排队消息全文",
+        "editInput": null,
+        "editError": "",
+        "editErrorRole": "",
+        "actions": {
+          "up": {
+            "x": 780.4,
+            "y": 494.5,
+            "w": 66.9,
+            "h": 31,
+            "right": 847.3,
+            "bottom": 525.5,
+            "text": "上移",
+            "disabled": false,
+            "label": "上移第 3 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "与上一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "up",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "down": {
+            "x": 853.3,
+            "y": 494.5,
+            "w": 66.9,
+            "h": 31,
+            "right": 920.2,
+            "bottom": 525.5,
+            "text": "下移",
+            "disabled": true,
+            "label": "下移第 3 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "已经是最后一条，不能再下移。",
+            "action": "down",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "edit": {
+            "x": 926.2,
+            "y": 494.5,
+            "w": 66.9,
+            "h": 31,
+            "right": 993.1,
+            "bottom": 525.5,
+            "text": "编辑",
+            "disabled": false,
+            "label": "编辑第 3 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "原地修改这条排队消息；保存后仍按当前顺序等待发送，不会立即调用模型。",
+            "action": "edit",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "cancel": {
+            "x": 999.1,
+            "y": 494.5,
+            "w": 66.9,
+            "h": 31,
+            "right": 1066,
+            "bottom": 525.5,
+            "text": "撤回",
+            "disabled": false,
+            "label": "撤回第 3 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+            "action": "cancel",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "save": null,
+          "cancelEdit": null
+        },
+        "actionsBox": {
+          "x": 780.4,
+          "y": 494.5,
+          "w": 285.6,
+          "h": 31,
+          "right": 1066,
+          "bottom": 525.5
+        },
+        "editActionsBox": null
+      }
+    ],
+    "errors": [],
+    "alerts": [],
+    "userIds": [
+      "evt_f24f597817d5129aa4bafc4cd886a833"
+    ],
+    "userTexts": [
+      {
+        "chars": 160,
+        "head": "请用中文写一篇约 8000 字的原创说明文，题目为《把复杂工"
+      }
+    ],
+    "answerIds": [],
+    "answerTexts": [],
+    "hiddenAnswerCount": 0,
+    "toastCount": 0,
+    "active": {
+      "tag": "BUTTON",
+      "cls": "btn btn-outline btn-sm composer-queue-edit",
+      "aria": "编辑第 2 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+      "id": "",
+      "action": "edit",
+      "followupId": "fup_3bb24b26973620072d0ba502",
+      "isEditInput": false
+    },
+    "draftSaved": "草稿保存在此浏览器"
+  },
+  "cancelledC": {
+    "href": "http://127.0.0.1:4310/sessions/sess_1b4df3cd7647e40d2d2ecc29",
+    "scrollY": 701,
+    "innerHeight": 900,
+    "docH": 2591,
+    "innerW": 1440,
+    "scrollW": 1440,
+    "outerOverflow": false,
+    "inputValue": "本地草稿 DRAFT_V494：这段留在输入框里，不参与排队、编辑或重排，稍后由我自己决定是否发送。",
+    "inputDisabled": false,
+    "inputBox": {
+      "x": 308,
+      "y": 588.9,
+      "w": 768,
+      "h": 46,
+      "right": 1076,
+      "bottom": 634.9
+    },
+    "placeholder": "已排队 3 条；可继续写一条并点「排队下一轮」，也可在原队列里编辑、调整顺序或撤回。",
+    "queueBtn": {
+      "x": 877.5,
+      "y": 638.9,
+      "w": 103.7,
+      "h": 31,
+      "right": 981.2,
+      "bottom": 669.9,
+      "text": "排队下一轮",
+      "disabled": false,
+      "aria": "排队下一轮",
+      "title": "把输入框里的文字排到下一轮队列；当前回合结束后按顺序逐条自动发送，不会立即调用模型。"
+    },
+    "sendBtn": null,
+    "stopBtn": {
+      "x": 986.2,
+      "y": 638.9,
+      "w": 89.8,
+      "h": 31,
+      "right": 1076,
+      "bottom": 669.9
+    },
+    "bar": {
+      "role": "region",
+      "label": "接下来排队的消息",
+      "box": {
+        "x": 295,
+        "y": 147.6,
+        "w": 794,
+        "h": 423.3,
+        "right": 1089,
+        "bottom": 570.9
+      },
+      "text": "接下来已排队 3 条\n\n已取消编辑，排队消息保持原样。\n\n第 1 条\n50 个字符\n上移\n下移\n编辑\n撤回\n\n待编辑消息 A_V494：这是原来准备发送给助手的第二条消息，稍后会在队列中原地修改。不要调用工具。\n\n第 2 条\n52 个字符\n上移\n下移\n编辑\n撤回\n\n已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。\n\n第 3 条\n47 个字符\n上移\n下移\n编辑\n撤回\n\n待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。\n\n当前回合结束后，会按上面的顺序逐条自动发送，只排入文字。停止本轮不会撤回这些排队消息；每条在开始发送前都可上移、下移、编辑或单独撤回。编辑只保存文字修改，撤回的原文会放回输入框。"
+    },
+    "title": "接下来已排队 3 条",
+    "titleRole": "status",
+    "titleLive": "polite",
+    "note": "当前回合结束后，会按上面的顺序逐条自动发送，只排入文字。停止本轮不会撤回这些排队消息；每条在开始发送前都可上移、下移、编辑或单独撤回。编辑只保存文字修改，撤回的原文会放回输入框。",
+    "notice": "已取消编辑，排队消息保持原样。",
+    "noticeRole": "status",
+    "list": {
+      "box": {
+        "x": 308,
+        "y": 227,
+        "w": 768,
+        "h": 290.8,
+        "right": 1076,
+        "bottom": 517.7
+      },
+      "label": "排队消息列表，共 3 条，按发送顺序",
+      "tabIndex": "0",
+      "scrollHeight": 291,
+      "clientHeight": 291,
+      "scrollTop": 0,
+      "overflowY": "auto"
+    },
+    "items": [
+      {
+        "index": 0,
+        "id": "fup_f90d832978bf6cf2d0a8a65f",
+        "editing": false,
+        "position": "第 1 条",
+        "count": "50 个字符",
+        "text": "待编辑消息 A_V494：这是原来准备发送给助手的第二条消息，稍后会在队列中原地修改。不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 1 条排队消息全文",
+        "editInput": null,
+        "editError": "",
+        "editErrorRole": "",
+        "actions": {
+          "up": {
+            "x": 780.4,
+            "y": 236,
+            "w": 66.9,
+            "h": 31,
+            "right": 847.3,
+            "bottom": 267,
+            "text": "上移",
+            "disabled": true,
+            "label": "上移第 1 条排队消息：待编辑消息 A_V494：这是原来准备发送给助手的第二条消息，稍后会在队列中原地修改。不要调用工具。",
+            "title": "已经是第 1 条，不能再上移。",
+            "action": "up",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "down": {
+            "x": 853.3,
+            "y": 236,
+            "w": 66.9,
+            "h": 31,
+            "right": 920.2,
+            "bottom": 267,
+            "text": "下移",
+            "disabled": false,
+            "label": "下移第 1 条排队消息：待编辑消息 A_V494：这是原来准备发送给助手的第二条消息，稍后会在队列中原地修改。不要调用工具。",
+            "title": "与下一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "down",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "edit": {
+            "x": 926.2,
+            "y": 236,
+            "w": 66.9,
+            "h": 31,
+            "right": 993.1,
+            "bottom": 267,
+            "text": "编辑",
+            "disabled": false,
+            "label": "编辑第 1 条排队消息：待编辑消息 A_V494：这是原来准备发送给助手的第二条消息，稍后会在队列中原地修改。不要调用工具。",
+            "title": "原地修改这条排队消息；保存后仍按当前顺序等待发送，不会立即调用模型。",
+            "action": "edit",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "cancel": {
+            "x": 999.1,
+            "y": 236,
+            "w": 66.9,
+            "h": 31,
+            "right": 1066,
+            "bottom": 267,
+            "text": "撤回",
+            "disabled": false,
+            "label": "撤回第 1 条排队消息：待编辑消息 A_V494：这是原来准备发送给助手的第二条消息，稍后会在队列中原地修改。不要调用工具。",
+            "title": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+            "action": "cancel",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "save": null,
+          "cancelEdit": null
+        },
+        "actionsBox": {
+          "x": 780.4,
+          "y": 236,
+          "w": 285.6,
+          "h": 31,
+          "right": 1066,
+          "bottom": 267
+        },
+        "editActionsBox": null
+      },
+      {
+        "index": 1,
+        "id": "fup_3bb24b26973620072d0ba502",
+        "editing": false,
+        "position": "第 2 条",
+        "count": "52 个字符",
+        "text": "已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 2 条排队消息全文",
+        "editInput": null,
+        "editError": "",
+        "editErrorRole": "",
+        "actions": {
+          "up": {
+            "x": 780.4,
+            "y": 335.2,
+            "w": 66.9,
+            "h": 31,
+            "right": 847.3,
+            "bottom": 366.2,
+            "text": "上移",
+            "disabled": false,
+            "label": "上移第 2 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "与上一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "up",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "down": {
+            "x": 853.3,
+            "y": 335.2,
+            "w": 66.9,
+            "h": 31,
+            "right": 920.2,
+            "bottom": 366.2,
+            "text": "下移",
+            "disabled": false,
+            "label": "下移第 2 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "与下一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "down",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "edit": {
+            "x": 926.2,
+            "y": 335.2,
+            "w": 66.9,
+            "h": 31,
+            "right": 993.1,
+            "bottom": 366.2,
+            "text": "编辑",
+            "disabled": false,
+            "label": "编辑第 2 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "原地修改这条排队消息；保存后仍按当前顺序等待发送，不会立即调用模型。",
+            "action": "edit",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "cancel": {
+            "x": 999.1,
+            "y": 335.2,
+            "w": 66.9,
+            "h": 31,
+            "right": 1066,
+            "bottom": 366.2,
+            "text": "撤回",
+            "disabled": false,
+            "label": "撤回第 2 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+            "action": "cancel",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "save": null,
+          "cancelEdit": null
+        },
+        "actionsBox": {
+          "x": 780.4,
+          "y": 335.2,
+          "w": 285.6,
+          "h": 31,
+          "right": 1066,
+          "bottom": 366.2
+        },
+        "editActionsBox": null
+      },
+      {
+        "index": 2,
+        "id": "fup_41fe8efd69f09179449e54fb",
+        "editing": false,
+        "position": "第 3 条",
+        "count": "47 个字符",
+        "text": "待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 3 条排队消息全文",
+        "editInput": null,
+        "editError": "",
+        "editErrorRole": "",
+        "actions": {
+          "up": {
+            "x": 780.4,
+            "y": 434.5,
+            "w": 66.9,
+            "h": 31,
+            "right": 847.3,
+            "bottom": 465.5,
+            "text": "上移",
+            "disabled": false,
+            "label": "上移第 3 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "与上一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "up",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "down": {
+            "x": 853.3,
+            "y": 434.5,
+            "w": 66.9,
+            "h": 31,
+            "right": 920.2,
+            "bottom": 465.5,
+            "text": "下移",
+            "disabled": true,
+            "label": "下移第 3 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "已经是最后一条，不能再下移。",
+            "action": "down",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "edit": {
+            "x": 926.2,
+            "y": 433.5,
+            "w": 66.9,
+            "h": 31,
+            "right": 993.1,
+            "bottom": 464.5,
+            "text": "编辑",
+            "disabled": false,
+            "label": "编辑第 3 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "原地修改这条排队消息；保存后仍按当前顺序等待发送，不会立即调用模型。",
+            "action": "edit",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "cancel": {
+            "x": 999.1,
+            "y": 434.5,
+            "w": 66.9,
+            "h": 31,
+            "right": 1066,
+            "bottom": 465.5,
+            "text": "撤回",
+            "disabled": false,
+            "label": "撤回第 3 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+            "action": "cancel",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "save": null,
+          "cancelEdit": null
+        },
+        "actionsBox": {
+          "x": 780.4,
+          "y": 434.5,
+          "w": 285.6,
+          "h": 31,
+          "right": 1066,
+          "bottom": 465.5
+        },
+        "editActionsBox": null
+      }
+    ],
+    "errors": [],
+    "alerts": [],
+    "userIds": [
+      "evt_f24f597817d5129aa4bafc4cd886a833"
+    ],
+    "userTexts": [
+      {
+        "chars": 160,
+        "head": "请用中文写一篇约 8000 字的原创说明文，题目为《把复杂工"
+      }
+    ],
+    "answerIds": [],
+    "answerTexts": [],
+    "hiddenAnswerCount": 0,
+    "toastCount": 0,
+    "active": {
+      "tag": "BUTTON",
+      "cls": "btn btn-outline btn-sm composer-queue-edit",
+      "aria": "编辑第 3 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+      "id": "",
+      "action": "edit",
+      "followupId": "fup_41fe8efd69f09179449e54fb",
+      "isEditInput": false
+    },
+    "draftSaved": "草稿保存在此浏览器"
+  },
+  "emptyValidation": {
+    "href": "http://127.0.0.1:4310/sessions/sess_1b4df3cd7647e40d2d2ecc29",
+    "scrollY": 606,
+    "innerHeight": 900,
+    "docH": 2591,
+    "innerW": 1440,
+    "scrollW": 1440,
+    "outerOverflow": false,
+    "inputValue": "本地草稿 DRAFT_V494：这段留在输入框里，不参与排队、编辑或重排，稍后由我自己决定是否发送。",
+    "inputDisabled": false,
+    "inputBox": {
+      "x": 308,
+      "y": 765,
+      "w": 768,
+      "h": 46,
+      "right": 1076,
+      "bottom": 811
+    },
+    "placeholder": "已排队 3 条；可继续写一条并点「排队下一轮」，也可在原队列里编辑、调整顺序或撤回。",
+    "queueBtn": {
+      "x": 877.5,
+      "y": 815,
+      "w": 103.7,
+      "h": 31,
+      "right": 981.2,
+      "bottom": 846,
+      "text": "排队下一轮",
+      "disabled": true,
+      "aria": "排队下一轮",
+      "title": "正在编辑排队消息；请先保存或取消编辑，再排队下一条。"
+    },
+    "sendBtn": null,
+    "stopBtn": {
+      "x": 986.2,
+      "y": 815,
+      "w": 89.8,
+      "h": 31,
+      "right": 1076,
+      "bottom": 846
+    },
+    "bar": {
+      "role": "region",
+      "label": "接下来排队的消息",
+      "box": {
+        "x": 295,
+        "y": 242.6,
+        "w": 794,
+        "h": 504.3,
+        "right": 1089,
+        "bottom": 747
+      },
+      "text": "接下来已排队 3 条\n\n第 1 条\n0 / 200000 个字符\n编辑第 1 条排队消息文字\n\n排队消息不能为空；请先写下要在下一轮发送的文字。\n\nEnter 换行 · Ctrl/⌘ + Enter 保存 · Esc 取消\n\n保存修改\n取消\n第 2 条\n52 个字符\n上移\n下移\n编辑\n撤回\n\n已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。\n\n第 3 条\n47 个字符\n上移\n下移\n编辑\n撤回\n\n待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。\n\n当前回合结束后，会按上面的顺序逐条自动发送，只排入文字。停止本轮不会撤回这些排队消息；每条在开始发送前都可上移、下移、编辑或单独撤回。编辑只保存文字修改，撤回的原文会放回输入框。"
+    },
+    "title": "接下来已排队 3 条",
+    "titleRole": "status",
+    "titleLive": "polite",
+    "note": "当前回合结束后，会按上面的顺序逐条自动发送，只排入文字。停止本轮不会撤回这些排队消息；每条在开始发送前都可上移、下移、编辑或单独撤回。编辑只保存文字修改，撤回的原文会放回输入框。",
+    "notice": null,
+    "noticeRole": null,
+    "list": {
+      "box": {
+        "x": 308,
+        "y": 279.8,
+        "w": 768,
+        "h": 414,
+        "right": 1076,
+        "bottom": 693.8
+      },
+      "label": "排队消息列表，共 3 条，按发送顺序",
+      "tabIndex": "0",
+      "scrollHeight": 434,
+      "clientHeight": 414,
+      "scrollTop": 0,
+      "overflowY": "auto"
+    },
+    "items": [
+      {
+        "index": 0,
+        "id": "fup_f90d832978bf6cf2d0a8a65f",
+        "editing": true,
+        "position": "第 1 条",
+        "count": "0 / 200000 个字符",
+        "text": "",
+        "textTabIndex": null,
+        "textRole": "",
+        "textLabel": "",
+        "editInput": {
+          "id": "queue-edit-fup_f90d832978bf6cf2d0a8a65f",
+          "value": "",
+          "disabled": false,
+          "readOnly": false,
+          "ariaInvalid": "true",
+          "describedBy": "queue-edit-hint-fup_f90d832978bf6cf2d0a8a65f queue-edit-error-fup_f90d832978bf6cf2d0a8a65f",
+          "label": "编辑第 1 条排队消息文字",
+          "hint": "Enter 换行 · Ctrl/⌘ + Enter 保存 · Esc 取消",
+          "box": {
+            "x": 318,
+            "y": 313,
+            "w": 748,
+            "h": 92,
+            "right": 1066,
+            "bottom": 405
+          },
+          "focused": true
+        },
+        "editError": "排队消息不能为空；请先写下要在下一轮发送的文字。",
+        "editErrorRole": "alert",
+        "actions": {
+          "up": null,
+          "down": null,
+          "edit": null,
+          "cancel": null,
+          "save": {
+            "x": 902.3,
+            "y": 474.7,
+            "w": 90.8,
+            "h": 31,
+            "right": 993.1,
+            "bottom": 505.7,
+            "text": "保存修改",
+            "disabled": false,
+            "label": "保存第 1 条排队消息的修改",
+            "title": "",
+            "action": null,
+            "id": null,
+            "busy": null
+          },
+          "cancelEdit": {
+            "x": 999.1,
+            "y": 474.7,
+            "w": 66.9,
+            "h": 31,
+            "right": 1066,
+            "bottom": 505.7,
+            "text": "取消",
+            "disabled": false,
+            "label": "取消编辑第 1 条排队消息",
+            "title": "",
+            "action": null,
+            "id": null,
+            "busy": null
+          }
+        },
+        "actionsBox": null,
+        "editActionsBox": {
+          "x": 318,
+          "y": 474.7,
+          "w": 748,
+          "h": 31,
+          "right": 1066,
+          "bottom": 505.7
+        }
+      },
+      {
+        "index": 1,
+        "id": "fup_3bb24b26973620072d0ba502",
+        "editing": false,
+        "position": "第 2 条",
+        "count": "52 个字符",
+        "text": "已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 2 条排队消息全文",
+        "editInput": null,
+        "editError": "",
+        "editErrorRole": "",
+        "actions": {
+          "up": {
+            "x": 780.4,
+            "y": 531.7,
+            "w": 66.9,
+            "h": 31,
+            "right": 847.3,
+            "bottom": 562.7,
+            "text": "上移",
+            "disabled": true,
+            "label": "上移第 2 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "与上一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "up",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "down": {
+            "x": 853.3,
+            "y": 531.7,
+            "w": 66.9,
+            "h": 31,
+            "right": 920.2,
+            "bottom": 562.7,
+            "text": "下移",
+            "disabled": true,
+            "label": "下移第 2 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "与下一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "down",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "edit": {
+            "x": 926.2,
+            "y": 531.7,
+            "w": 66.9,
+            "h": 31,
+            "right": 993.1,
+            "bottom": 562.7,
+            "text": "编辑",
+            "disabled": true,
+            "label": "编辑第 2 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "原地修改这条排队消息；保存后仍按当前顺序等待发送，不会立即调用模型。",
+            "action": "edit",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "cancel": {
+            "x": 999.1,
+            "y": 531.7,
+            "w": 66.9,
+            "h": 31,
+            "right": 1066,
+            "bottom": 562.7,
+            "text": "撤回",
+            "disabled": true,
+            "label": "撤回第 2 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+            "action": "cancel",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "save": null,
+          "cancelEdit": null
+        },
+        "actionsBox": {
+          "x": 780.4,
+          "y": 531.7,
+          "w": 285.6,
+          "h": 31,
+          "right": 1066,
+          "bottom": 562.7
+        },
+        "editActionsBox": null
+      },
+      {
+        "index": 2,
+        "id": "fup_41fe8efd69f09179449e54fb",
+        "editing": false,
+        "position": "第 3 条",
+        "count": "47 个字符",
+        "text": "待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 3 条排队消息全文",
+        "editInput": null,
+        "editError": "",
+        "editErrorRole": "",
+        "actions": {
+          "up": {
+            "x": 780.4,
+            "y": 630.9,
+            "w": 66.9,
+            "h": 31,
+            "right": 847.3,
+            "bottom": 661.9,
+            "text": "上移",
+            "disabled": true,
+            "label": "上移第 3 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "与上一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "up",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "down": {
+            "x": 853.3,
+            "y": 630.9,
+            "w": 66.9,
+            "h": 31,
+            "right": 920.2,
+            "bottom": 661.9,
+            "text": "下移",
+            "disabled": true,
+            "label": "下移第 3 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "已经是最后一条，不能再下移。",
+            "action": "down",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "edit": {
+            "x": 926.2,
+            "y": 630.9,
+            "w": 66.9,
+            "h": 31,
+            "right": 993.1,
+            "bottom": 661.9,
+            "text": "编辑",
+            "disabled": true,
+            "label": "编辑第 3 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "原地修改这条排队消息；保存后仍按当前顺序等待发送，不会立即调用模型。",
+            "action": "edit",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "cancel": {
+            "x": 999.1,
+            "y": 630.9,
+            "w": 66.9,
+            "h": 31,
+            "right": 1066,
+            "bottom": 661.9,
+            "text": "撤回",
+            "disabled": true,
+            "label": "撤回第 3 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+            "action": "cancel",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "save": null,
+          "cancelEdit": null
+        },
+        "actionsBox": {
+          "x": 780.4,
+          "y": 630.9,
+          "w": 285.6,
+          "h": 31,
+          "right": 1066,
+          "bottom": 661.9
+        },
+        "editActionsBox": null
+      }
+    ],
+    "errors": [],
+    "alerts": [
+      "排队消息不能为空；请先写下要在下一轮发送的文字。"
+    ],
+    "userIds": [
+      "evt_f24f597817d5129aa4bafc4cd886a833"
+    ],
+    "userTexts": [
+      {
+        "chars": 160,
+        "head": "请用中文写一篇约 8000 字的原创说明文，题目为《把复杂工"
+      }
+    ],
+    "answerIds": [],
+    "answerTexts": [],
+    "hiddenAnswerCount": 0,
+    "toastCount": 0,
+    "active": {
+      "tag": "TEXTAREA",
+      "cls": "composer-queue-edit-input",
+      "aria": "",
+      "id": "queue-edit-fup_f90d832978bf6cf2d0a8a65f",
+      "action": null,
+      "followupId": null,
+      "isEditInput": true
+    },
+    "draftSaved": "草稿保存在此浏览器"
+  },
+  "savedA": {
+    "href": "http://127.0.0.1:4310/sessions/sess_1b4df3cd7647e40d2d2ecc29",
+    "scrollY": 605,
+    "innerHeight": 900,
+    "docH": 2591,
+    "innerW": 1440,
+    "scrollW": 1440,
+    "outerOverflow": false,
+    "inputValue": "本地草稿 DRAFT_V494：这段留在输入框里，不参与排队、编辑或重排，稍后由我自己决定是否发送。",
+    "inputDisabled": false,
+    "inputBox": {
+      "x": 308,
+      "y": 691.1,
+      "w": 768,
+      "h": 46,
+      "right": 1076,
+      "bottom": 737.1
+    },
+    "placeholder": "已排队 3 条；可继续写一条并点「排队下一轮」，也可在原队列里编辑、调整顺序或撤回。",
+    "queueBtn": {
+      "x": 877.5,
+      "y": 741.1,
+      "w": 103.7,
+      "h": 31,
+      "right": 981.2,
+      "bottom": 772.1,
+      "text": "排队下一轮",
+      "disabled": false,
+      "aria": "排队下一轮",
+      "title": "把输入框里的文字排到下一轮队列；当前回合结束后按顺序逐条自动发送，不会立即调用模型。"
+    },
+    "sendBtn": null,
+    "stopBtn": {
+      "x": 986.2,
+      "y": 741.1,
+      "w": 89.8,
+      "h": 31,
+      "right": 1076,
+      "bottom": 772.1
+    },
+    "bar": {
+      "role": "region",
+      "label": "接下来排队的消息",
+      "box": {
+        "x": 295,
+        "y": 243.6,
+        "w": 794,
+        "h": 429.5,
+        "right": 1089,
+        "bottom": 673.1
+      },
+      "text": "接下来已排队 3 条\n\n已保存第 1 条排队消息的修改，尚未发送。\n\n第 1 条\n64 个字符\n上移\n下移\n编辑\n撤回\n\n已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。\n第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。\n\n第 2 条\n52 个字符\n上移\n下移\n编辑\n撤回\n\n已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。\n\n第 3 条\n47 个字符\n上移\n下移\n编辑\n撤回\n\n待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。\n\n当前回合结束后，会按上面的顺序逐条自动发送，只排入文字。停止本轮不会撤回这些排队消息；每条在开始发送前都可上移、下移、编辑或单独撤回。编辑只保存文字修改，撤回的原文会放回输入框。"
+    },
+    "title": "接下来已排队 3 条",
+    "titleRole": "status",
+    "titleLive": "polite",
+    "note": "当前回合结束后，会按上面的顺序逐条自动发送，只排入文字。停止本轮不会撤回这些排队消息；每条在开始发送前都可上移、下移、编辑或单独撤回。编辑只保存文字修改，撤回的原文会放回输入框。",
+    "notice": "已保存第 1 条排队消息的修改，尚未发送。",
+    "noticeRole": "status",
+    "list": {
+      "box": {
+        "x": 308,
+        "y": 323,
+        "w": 768,
+        "h": 297,
+        "right": 1076,
+        "bottom": 620
+      },
+      "label": "排队消息列表，共 3 条，按发送顺序",
+      "tabIndex": "0",
+      "scrollHeight": 312,
+      "clientHeight": 297,
+      "scrollTop": 0,
+      "overflowY": "auto"
+    },
+    "items": [
+      {
+        "index": 0,
+        "id": "fup_f90d832978bf6cf2d0a8a65f",
+        "editing": false,
+        "position": "第 1 条",
+        "count": "64 个字符",
+        "text": "已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。\n第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 1 条排队消息全文",
+        "editInput": null,
+        "editError": "",
+        "editErrorRole": "",
+        "actions": {
+          "up": {
+            "x": 780.4,
+            "y": 332,
+            "w": 66.9,
+            "h": 31,
+            "right": 847.3,
+            "bottom": 363,
+            "text": "上移",
+            "disabled": true,
+            "label": "上移第 1 条排队消息：已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。 第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+            "title": "已经是第 1 条，不能再上移。",
+            "action": "up",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "down": {
+            "x": 853.3,
+            "y": 332,
+            "w": 66.9,
+            "h": 31,
+            "right": 920.2,
+            "bottom": 363,
+            "text": "下移",
+            "disabled": false,
+            "label": "下移第 1 条排队消息：已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。 第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+            "title": "与下一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "down",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "edit": {
+            "x": 926.2,
+            "y": 332,
+            "w": 66.9,
+            "h": 31,
+            "right": 993.1,
+            "bottom": 363,
+            "text": "编辑",
+            "disabled": false,
+            "label": "编辑第 1 条排队消息：已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。 第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+            "title": "原地修改这条排队消息；保存后仍按当前顺序等待发送，不会立即调用模型。",
+            "action": "edit",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "cancel": {
+            "x": 999.1,
+            "y": 332,
+            "w": 66.9,
+            "h": 31,
+            "right": 1066,
+            "bottom": 363,
+            "text": "撤回",
+            "disabled": false,
+            "label": "撤回第 1 条排队消息：已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。 第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+            "title": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+            "action": "cancel",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "save": null,
+          "cancelEdit": null
+        },
+        "actionsBox": {
+          "x": 780.4,
+          "y": 332,
+          "w": 285.6,
+          "h": 31,
+          "right": 1066,
+          "bottom": 363
+        },
+        "editActionsBox": null
+      },
+      {
+        "index": 1,
+        "id": "fup_3bb24b26973620072d0ba502",
+        "editing": false,
+        "position": "第 2 条",
+        "count": "52 个字符",
+        "text": "已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 2 条排队消息全文",
+        "editInput": null,
+        "editError": "",
+        "editErrorRole": "",
+        "actions": {
+          "up": {
+            "x": 780.4,
+            "y": 452.5,
+            "w": 66.9,
+            "h": 31,
+            "right": 847.3,
+            "bottom": 483.5,
+            "text": "上移",
+            "disabled": false,
+            "label": "上移第 2 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "与上一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "up",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "down": {
+            "x": 853.3,
+            "y": 452.5,
+            "w": 66.9,
+            "h": 31,
+            "right": 920.2,
+            "bottom": 483.5,
+            "text": "下移",
+            "disabled": false,
+            "label": "下移第 2 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "与下一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "down",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "edit": {
+            "x": 926.2,
+            "y": 452.5,
+            "w": 66.9,
+            "h": 31,
+            "right": 993.1,
+            "bottom": 483.5,
+            "text": "编辑",
+            "disabled": false,
+            "label": "编辑第 2 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "原地修改这条排队消息；保存后仍按当前顺序等待发送，不会立即调用模型。",
+            "action": "edit",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "cancel": {
+            "x": 999.1,
+            "y": 452.5,
+            "w": 66.9,
+            "h": 31,
+            "right": 1066,
+            "bottom": 483.5,
+            "text": "撤回",
+            "disabled": false,
+            "label": "撤回第 2 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+            "action": "cancel",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "save": null,
+          "cancelEdit": null
+        },
+        "actionsBox": {
+          "x": 780.4,
+          "y": 452.5,
+          "w": 285.6,
+          "h": 31,
+          "right": 1066,
+          "bottom": 483.5
+        },
+        "editActionsBox": null
+      },
+      {
+        "index": 2,
+        "id": "fup_41fe8efd69f09179449e54fb",
+        "editing": false,
+        "position": "第 3 条",
+        "count": "47 个字符",
+        "text": "待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 3 条排队消息全文",
+        "editInput": null,
+        "editError": "",
+        "editErrorRole": "",
+        "actions": {
+          "up": {
+            "x": 780.4,
+            "y": 551.7,
+            "w": 66.9,
+            "h": 31,
+            "right": 847.3,
+            "bottom": 582.7,
+            "text": "上移",
+            "disabled": false,
+            "label": "上移第 3 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "与上一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "up",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "down": {
+            "x": 853.3,
+            "y": 551.7,
+            "w": 66.9,
+            "h": 31,
+            "right": 920.2,
+            "bottom": 582.7,
+            "text": "下移",
+            "disabled": true,
+            "label": "下移第 3 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "已经是最后一条，不能再下移。",
+            "action": "down",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "edit": {
+            "x": 926.2,
+            "y": 551.7,
+            "w": 66.9,
+            "h": 31,
+            "right": 993.1,
+            "bottom": 582.7,
+            "text": "编辑",
+            "disabled": false,
+            "label": "编辑第 3 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "原地修改这条排队消息；保存后仍按当前顺序等待发送，不会立即调用模型。",
+            "action": "edit",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "cancel": {
+            "x": 999.1,
+            "y": 551.7,
+            "w": 66.9,
+            "h": 31,
+            "right": 1066,
+            "bottom": 582.7,
+            "text": "撤回",
+            "disabled": false,
+            "label": "撤回第 3 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+            "action": "cancel",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "save": null,
+          "cancelEdit": null
+        },
+        "actionsBox": {
+          "x": 780.4,
+          "y": 551.7,
+          "w": 285.6,
+          "h": 31,
+          "right": 1066,
+          "bottom": 582.7
+        },
+        "editActionsBox": null
+      }
+    ],
+    "errors": [],
+    "alerts": [],
+    "userIds": [
+      "evt_f24f597817d5129aa4bafc4cd886a833"
+    ],
+    "userTexts": [
+      {
+        "chars": 160,
+        "head": "请用中文写一篇约 8000 字的原创说明文，题目为《把复杂工"
+      }
+    ],
+    "answerIds": [],
+    "answerTexts": [],
+    "hiddenAnswerCount": 0,
+    "toastCount": 0,
+    "active": {
+      "tag": "BUTTON",
+      "cls": "btn btn-outline btn-sm composer-queue-edit",
+      "aria": "编辑第 1 条排队消息：已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。 第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+      "id": "",
+      "action": "edit",
+      "followupId": "fup_f90d832978bf6cf2d0a8a65f",
+      "isEditInput": false
+    },
+    "draftSaved": "草稿保存在此浏览器"
+  },
+  "move1": {
+    "href": "http://127.0.0.1:4310/sessions/sess_1b4df3cd7647e40d2d2ecc29",
+    "scrollY": 707,
+    "innerHeight": 900,
+    "docH": 2591,
+    "innerW": 1440,
+    "scrollW": 1440,
+    "outerOverflow": false,
+    "inputValue": "本地草稿 DRAFT_V494：这段留在输入框里，不参与排队、编辑或重排，稍后由我自己决定是否发送。",
+    "inputDisabled": false,
+    "inputBox": {
+      "x": 308,
+      "y": 589.1,
+      "w": 768,
+      "h": 46,
+      "right": 1076,
+      "bottom": 635.1
+    },
+    "placeholder": "已排队 3 条；可继续写一条并点「排队下一轮」，也可在原队列里编辑、调整顺序或撤回。",
+    "queueBtn": {
+      "x": 877.5,
+      "y": 639.1,
+      "w": 103.7,
+      "h": 31,
+      "right": 981.2,
+      "bottom": 670.1,
+      "text": "排队下一轮",
+      "disabled": false,
+      "aria": "排队下一轮",
+      "title": "把输入框里的文字排到下一轮队列；当前回合结束后按顺序逐条自动发送，不会立即调用模型。"
+    },
+    "sendBtn": null,
+    "stopBtn": {
+      "x": 986.2,
+      "y": 639.1,
+      "w": 89.8,
+      "h": 31,
+      "right": 1076,
+      "bottom": 670.1
+    },
+    "bar": {
+      "role": "region",
+      "label": "接下来排队的消息",
+      "box": {
+        "x": 295,
+        "y": 141.6,
+        "w": 794,
+        "h": 429.5,
+        "right": 1089,
+        "bottom": 571.1
+      },
+      "text": "接下来已排队 3 条\n\n已将这条排队消息上移到第 2 位，尚未发送。\n\n第 1 条\n64 个字符\n上移\n下移\n编辑\n撤回\n\n已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。\n第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。\n\n第 2 条\n47 个字符\n上移\n下移\n编辑\n撤回\n\n待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。\n\n第 3 条\n52 个字符\n上移\n下移\n编辑\n撤回\n\n已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。\n\n当前回合结束后，会按上面的顺序逐条自动发送，只排入文字。停止本轮不会撤回这些排队消息；每条在开始发送前都可上移、下移、编辑或单独撤回。编辑只保存文字修改，撤回的原文会放回输入框。"
+    },
+    "title": "接下来已排队 3 条",
+    "titleRole": "status",
+    "titleLive": "polite",
+    "note": "当前回合结束后，会按上面的顺序逐条自动发送，只排入文字。停止本轮不会撤回这些排队消息；每条在开始发送前都可上移、下移、编辑或单独撤回。编辑只保存文字修改，撤回的原文会放回输入框。",
+    "notice": "已将这条排队消息上移到第 2 位，尚未发送。",
+    "noticeRole": "status",
+    "list": {
+      "box": {
+        "x": 308,
+        "y": 221,
+        "w": 768,
+        "h": 297,
+        "right": 1076,
+        "bottom": 518
+      },
+      "label": "排队消息列表，共 3 条，按发送顺序",
+      "tabIndex": "0",
+      "scrollHeight": 312,
+      "clientHeight": 297,
+      "scrollTop": 15,
+      "overflowY": "auto"
+    },
+    "items": [
+      {
+        "index": 0,
+        "id": "fup_f90d832978bf6cf2d0a8a65f",
+        "editing": false,
+        "position": "第 1 条",
+        "count": "64 个字符",
+        "text": "已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。\n第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 1 条排队消息全文",
+        "editInput": null,
+        "editError": "",
+        "editErrorRole": "",
+        "actions": {
+          "up": {
+            "x": 780.4,
+            "y": 215,
+            "w": 66.9,
+            "h": 31,
+            "right": 847.3,
+            "bottom": 246,
+            "text": "上移",
+            "disabled": true,
+            "label": "上移第 1 条排队消息：已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。 第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+            "title": "已经是第 1 条，不能再上移。",
+            "action": "up",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "down": {
+            "x": 853.3,
+            "y": 215,
+            "w": 66.9,
+            "h": 31,
+            "right": 920.2,
+            "bottom": 246,
+            "text": "下移",
+            "disabled": false,
+            "label": "下移第 1 条排队消息：已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。 第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+            "title": "与下一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "down",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "edit": {
+            "x": 926.2,
+            "y": 215,
+            "w": 66.9,
+            "h": 31,
+            "right": 993.1,
+            "bottom": 246,
+            "text": "编辑",
+            "disabled": false,
+            "label": "编辑第 1 条排队消息：已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。 第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+            "title": "原地修改这条排队消息；保存后仍按当前顺序等待发送，不会立即调用模型。",
+            "action": "edit",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "cancel": {
+            "x": 999.1,
+            "y": 215,
+            "w": 66.9,
+            "h": 31,
+            "right": 1066,
+            "bottom": 246,
+            "text": "撤回",
+            "disabled": false,
+            "label": "撤回第 1 条排队消息：已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。 第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+            "title": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+            "action": "cancel",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "save": null,
+          "cancelEdit": null
+        },
+        "actionsBox": {
+          "x": 780.4,
+          "y": 215,
+          "w": 285.6,
+          "h": 31,
+          "right": 1066,
+          "bottom": 246
+        },
+        "editActionsBox": null
+      },
+      {
+        "index": 1,
+        "id": "fup_41fe8efd69f09179449e54fb",
+        "editing": false,
+        "position": "第 2 条",
+        "count": "47 个字符",
+        "text": "待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 2 条排队消息全文",
+        "editInput": null,
+        "editError": "",
+        "editErrorRole": "",
+        "actions": {
+          "up": {
+            "x": 780.4,
+            "y": 335.5,
+            "w": 66.9,
+            "h": 31,
+            "right": 847.3,
+            "bottom": 366.5,
+            "text": "上移",
+            "disabled": false,
+            "label": "上移第 2 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "与上一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "up",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "down": {
+            "x": 853.3,
+            "y": 335.5,
+            "w": 66.9,
+            "h": 31,
+            "right": 920.2,
+            "bottom": 366.5,
+            "text": "下移",
+            "disabled": false,
+            "label": "下移第 2 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "与下一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "down",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "edit": {
+            "x": 926.2,
+            "y": 335.5,
+            "w": 66.9,
+            "h": 31,
+            "right": 993.1,
+            "bottom": 366.5,
+            "text": "编辑",
+            "disabled": false,
+            "label": "编辑第 2 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "原地修改这条排队消息；保存后仍按当前顺序等待发送，不会立即调用模型。",
+            "action": "edit",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "cancel": {
+            "x": 999.1,
+            "y": 335.5,
+            "w": 66.9,
+            "h": 31,
+            "right": 1066,
+            "bottom": 366.5,
+            "text": "撤回",
+            "disabled": false,
+            "label": "撤回第 2 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+            "action": "cancel",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "save": null,
+          "cancelEdit": null
+        },
+        "actionsBox": {
+          "x": 780.4,
+          "y": 335.5,
+          "w": 285.6,
+          "h": 31,
+          "right": 1066,
+          "bottom": 366.5
+        },
+        "editActionsBox": null
+      },
+      {
+        "index": 2,
+        "id": "fup_3bb24b26973620072d0ba502",
+        "editing": false,
+        "position": "第 3 条",
+        "count": "52 个字符",
+        "text": "已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 3 条排队消息全文",
+        "editInput": null,
+        "editError": "",
+        "editErrorRole": "",
+        "actions": {
+          "up": {
+            "x": 780.4,
+            "y": 433.7,
+            "w": 66.9,
+            "h": 31,
+            "right": 847.3,
+            "bottom": 464.7,
+            "text": "上移",
+            "disabled": false,
+            "label": "上移第 3 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "与上一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "up",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "down": {
+            "x": 853.3,
+            "y": 434.7,
+            "w": 66.9,
+            "h": 31,
+            "right": 920.2,
+            "bottom": 465.7,
+            "text": "下移",
+            "disabled": true,
+            "label": "下移第 3 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "已经是最后一条，不能再下移。",
+            "action": "down",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "edit": {
+            "x": 926.2,
+            "y": 434.7,
+            "w": 66.9,
+            "h": 31,
+            "right": 993.1,
+            "bottom": 465.7,
+            "text": "编辑",
+            "disabled": false,
+            "label": "编辑第 3 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "原地修改这条排队消息；保存后仍按当前顺序等待发送，不会立即调用模型。",
+            "action": "edit",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "cancel": {
+            "x": 999.1,
+            "y": 434.7,
+            "w": 66.9,
+            "h": 31,
+            "right": 1066,
+            "bottom": 465.7,
+            "text": "撤回",
+            "disabled": false,
+            "label": "撤回第 3 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+            "action": "cancel",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "save": null,
+          "cancelEdit": null
+        },
+        "actionsBox": {
+          "x": 780.4,
+          "y": 434.7,
+          "w": 285.6,
+          "h": 31,
+          "right": 1066,
+          "bottom": 465.7
+        },
+        "editActionsBox": null
+      }
+    ],
+    "errors": [],
+    "alerts": [],
+    "userIds": [
+      "evt_f24f597817d5129aa4bafc4cd886a833"
+    ],
+    "userTexts": [
+      {
+        "chars": 160,
+        "head": "请用中文写一篇约 8000 字的原创说明文，题目为《把复杂工"
+      }
+    ],
+    "answerIds": [],
+    "answerTexts": [],
+    "hiddenAnswerCount": 0,
+    "toastCount": 0,
+    "active": {
+      "tag": "BUTTON",
+      "cls": "btn btn-outline btn-sm composer-queue-move composer-queue-up",
+      "aria": "上移第 2 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+      "id": "",
+      "action": "up",
+      "followupId": "fup_41fe8efd69f09179449e54fb",
+      "isEditInput": false
+    },
+    "draftSaved": "草稿保存在此浏览器"
+  },
+  "move2": {
+    "href": "http://127.0.0.1:4310/sessions/sess_1b4df3cd7647e40d2d2ecc29",
+    "scrollY": 622,
+    "innerHeight": 900,
+    "docH": 2591,
+    "innerW": 1440,
+    "scrollW": 1440,
+    "outerOverflow": false,
+    "inputValue": "本地草稿 DRAFT_V494：这段留在输入框里，不参与排队、编辑或重排，稍后由我自己决定是否发送。",
+    "inputDisabled": false,
+    "inputBox": {
+      "x": 308,
+      "y": 674.1,
+      "w": 768,
+      "h": 46,
+      "right": 1076,
+      "bottom": 720.1
+    },
+    "placeholder": "已排队 3 条；可继续写一条并点「排队下一轮」，也可在原队列里编辑、调整顺序或撤回。",
+    "queueBtn": {
+      "x": 877.5,
+      "y": 724.1,
+      "w": 103.7,
+      "h": 31,
+      "right": 981.2,
+      "bottom": 755.1,
+      "text": "排队下一轮",
+      "disabled": false,
+      "aria": "排队下一轮",
+      "title": "把输入框里的文字排到下一轮队列；当前回合结束后按顺序逐条自动发送，不会立即调用模型。"
+    },
+    "sendBtn": null,
+    "stopBtn": {
+      "x": 986.2,
+      "y": 724.1,
+      "w": 89.8,
+      "h": 31,
+      "right": 1076,
+      "bottom": 755.1
+    },
+    "bar": {
+      "role": "region",
+      "label": "接下来排队的消息",
+      "box": {
+        "x": 295,
+        "y": 226.6,
+        "w": 794,
+        "h": 429.5,
+        "right": 1089,
+        "bottom": 656.1
+      },
+      "text": "接下来已排队 3 条\n\n已将这条排队消息上移到第 1 位，尚未发送。\n\n第 1 条\n47 个字符\n上移\n下移\n编辑\n撤回\n\n待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。\n\n第 2 条\n64 个字符\n上移\n下移\n编辑\n撤回\n\n已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。\n第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。\n\n第 3 条\n52 个字符\n上移\n下移\n编辑\n撤回\n\n已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。\n\n当前回合结束后，会按上面的顺序逐条自动发送，只排入文字。停止本轮不会撤回这些排队消息；每条在开始发送前都可上移、下移、编辑或单独撤回。编辑只保存文字修改，撤回的原文会放回输入框。"
+    },
+    "title": "接下来已排队 3 条",
+    "titleRole": "status",
+    "titleLive": "polite",
+    "note": "当前回合结束后，会按上面的顺序逐条自动发送，只排入文字。停止本轮不会撤回这些排队消息；每条在开始发送前都可上移、下移、编辑或单独撤回。编辑只保存文字修改，撤回的原文会放回输入框。",
+    "notice": "已将这条排队消息上移到第 1 位，尚未发送。",
+    "noticeRole": "status",
+    "list": {
+      "box": {
+        "x": 308,
+        "y": 306,
+        "w": 768,
+        "h": 297,
+        "right": 1076,
+        "bottom": 603
+      },
+      "label": "排队消息列表，共 3 条，按发送顺序",
+      "tabIndex": "0",
+      "scrollHeight": 312,
+      "clientHeight": 297,
+      "scrollTop": 0,
+      "overflowY": "auto"
+    },
+    "items": [
+      {
+        "index": 0,
+        "id": "fup_41fe8efd69f09179449e54fb",
+        "editing": false,
+        "position": "第 1 条",
+        "count": "47 个字符",
+        "text": "待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 1 条排队消息全文",
+        "editInput": null,
+        "editError": "",
+        "editErrorRole": "",
+        "actions": {
+          "up": {
+            "x": 780.4,
+            "y": 315,
+            "w": 66.9,
+            "h": 31,
+            "right": 847.3,
+            "bottom": 346,
+            "text": "上移",
+            "disabled": true,
+            "label": "上移第 1 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "已经是第 1 条，不能再上移。",
+            "action": "up",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "down": {
+            "x": 853.3,
+            "y": 315,
+            "w": 66.9,
+            "h": 31,
+            "right": 920.2,
+            "bottom": 346,
+            "text": "下移",
+            "disabled": false,
+            "label": "下移第 1 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "与下一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "down",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "edit": {
+            "x": 926.2,
+            "y": 315,
+            "w": 66.9,
+            "h": 31,
+            "right": 993.1,
+            "bottom": 346,
+            "text": "编辑",
+            "disabled": false,
+            "label": "编辑第 1 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "原地修改这条排队消息；保存后仍按当前顺序等待发送，不会立即调用模型。",
+            "action": "edit",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "cancel": {
+            "x": 999.1,
+            "y": 315,
+            "w": 66.9,
+            "h": 31,
+            "right": 1066,
+            "bottom": 346,
+            "text": "撤回",
+            "disabled": false,
+            "label": "撤回第 1 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+            "action": "cancel",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "save": null,
+          "cancelEdit": null
+        },
+        "actionsBox": {
+          "x": 780.4,
+          "y": 315,
+          "w": 285.6,
+          "h": 31,
+          "right": 1066,
+          "bottom": 346
+        },
+        "editActionsBox": null
+      },
+      {
+        "index": 1,
+        "id": "fup_f90d832978bf6cf2d0a8a65f",
+        "editing": false,
+        "position": "第 2 条",
+        "count": "64 个字符",
+        "text": "已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。\n第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 2 条排队消息全文",
+        "editInput": null,
+        "editError": "",
+        "editErrorRole": "",
+        "actions": {
+          "up": {
+            "x": 780.4,
+            "y": 414.2,
+            "w": 66.9,
+            "h": 31,
+            "right": 847.3,
+            "bottom": 445.2,
+            "text": "上移",
+            "disabled": false,
+            "label": "上移第 2 条排队消息：已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。 第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+            "title": "与上一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "up",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "down": {
+            "x": 853.3,
+            "y": 414.2,
+            "w": 66.9,
+            "h": 31,
+            "right": 920.2,
+            "bottom": 445.2,
+            "text": "下移",
+            "disabled": false,
+            "label": "下移第 2 条排队消息：已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。 第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+            "title": "与下一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "down",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "edit": {
+            "x": 926.2,
+            "y": 414.2,
+            "w": 66.9,
+            "h": 31,
+            "right": 993.1,
+            "bottom": 445.2,
+            "text": "编辑",
+            "disabled": false,
+            "label": "编辑第 2 条排队消息：已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。 第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+            "title": "原地修改这条排队消息；保存后仍按当前顺序等待发送，不会立即调用模型。",
+            "action": "edit",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "cancel": {
+            "x": 999.1,
+            "y": 414.2,
+            "w": 66.9,
+            "h": 31,
+            "right": 1066,
+            "bottom": 445.2,
+            "text": "撤回",
+            "disabled": false,
+            "label": "撤回第 2 条排队消息：已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。 第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+            "title": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+            "action": "cancel",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "save": null,
+          "cancelEdit": null
+        },
+        "actionsBox": {
+          "x": 780.4,
+          "y": 414.2,
+          "w": 285.6,
+          "h": 31,
+          "right": 1066,
+          "bottom": 445.2
+        },
+        "editActionsBox": null
+      },
+      {
+        "index": 2,
+        "id": "fup_3bb24b26973620072d0ba502",
+        "editing": false,
+        "position": "第 3 条",
+        "count": "52 个字符",
+        "text": "已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 3 条排队消息全文",
+        "editInput": null,
+        "editError": "",
+        "editErrorRole": "",
+        "actions": {
+          "up": {
+            "x": 780.4,
+            "y": 534.7,
+            "w": 66.9,
+            "h": 31,
+            "right": 847.3,
+            "bottom": 565.7,
+            "text": "上移",
+            "disabled": false,
+            "label": "上移第 3 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "与上一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "up",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "down": {
+            "x": 853.3,
+            "y": 534.7,
+            "w": 66.9,
+            "h": 31,
+            "right": 920.2,
+            "bottom": 565.7,
+            "text": "下移",
+            "disabled": true,
+            "label": "下移第 3 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "已经是最后一条，不能再下移。",
+            "action": "down",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "edit": {
+            "x": 926.2,
+            "y": 534.7,
+            "w": 66.9,
+            "h": 31,
+            "right": 993.1,
+            "bottom": 565.7,
+            "text": "编辑",
+            "disabled": false,
+            "label": "编辑第 3 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "原地修改这条排队消息；保存后仍按当前顺序等待发送，不会立即调用模型。",
+            "action": "edit",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "cancel": {
+            "x": 999.1,
+            "y": 534.7,
+            "w": 66.9,
+            "h": 31,
+            "right": 1066,
+            "bottom": 565.7,
+            "text": "撤回",
+            "disabled": false,
+            "label": "撤回第 3 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+            "action": "cancel",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "save": null,
+          "cancelEdit": null
+        },
+        "actionsBox": {
+          "x": 780.4,
+          "y": 534.7,
+          "w": 285.6,
+          "h": 31,
+          "right": 1066,
+          "bottom": 565.7
+        },
+        "editActionsBox": null
+      }
+    ],
+    "errors": [],
+    "alerts": [],
+    "userIds": [
+      "evt_f24f597817d5129aa4bafc4cd886a833"
+    ],
+    "userTexts": [
+      {
+        "chars": 160,
+        "head": "请用中文写一篇约 8000 字的原创说明文，题目为《把复杂工"
+      }
+    ],
+    "answerIds": [],
+    "answerTexts": [],
+    "hiddenAnswerCount": 0,
+    "toastCount": 0,
+    "active": {
+      "tag": "BUTTON",
+      "cls": "btn btn-outline btn-sm composer-queue-move composer-queue-down",
+      "aria": "下移第 1 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+      "id": "",
+      "action": "down",
+      "followupId": "fup_41fe8efd69f09179449e54fb",
+      "isEditInput": false
+    },
+    "draftSaved": "草稿保存在此浏览器"
+  },
+  "move3": {
+    "href": "http://127.0.0.1:4310/sessions/sess_1b4df3cd7647e40d2d2ecc29",
+    "scrollY": 602,
+    "innerHeight": 900,
+    "docH": 2591,
+    "innerW": 1440,
+    "scrollW": 1440,
+    "outerOverflow": false,
+    "inputValue": "本地草稿 DRAFT_V494：这段留在输入框里，不参与排队、编辑或重排，稍后由我自己决定是否发送。",
+    "inputDisabled": false,
+    "inputBox": {
+      "x": 308,
+      "y": 694.1,
+      "w": 768,
+      "h": 46,
+      "right": 1076,
+      "bottom": 740.1
+    },
+    "placeholder": "已排队 3 条；可继续写一条并点「排队下一轮」，也可在原队列里编辑、调整顺序或撤回。",
+    "queueBtn": {
+      "x": 877.5,
+      "y": 744.1,
+      "w": 103.7,
+      "h": 31,
+      "right": 981.2,
+      "bottom": 775.1,
+      "text": "排队下一轮",
+      "disabled": false,
+      "aria": "排队下一轮",
+      "title": "把输入框里的文字排到下一轮队列；当前回合结束后按顺序逐条自动发送，不会立即调用模型。"
+    },
+    "sendBtn": null,
+    "stopBtn": {
+      "x": 986.2,
+      "y": 744.1,
+      "w": 89.8,
+      "h": 31,
+      "right": 1076,
+      "bottom": 775.1
+    },
+    "bar": {
+      "role": "region",
+      "label": "接下来排队的消息",
+      "box": {
+        "x": 295,
+        "y": 246.6,
+        "w": 794,
+        "h": 429.5,
+        "right": 1089,
+        "bottom": 676.1
+      },
+      "text": "接下来已排队 3 条\n\n已将这条排队消息下移到第 3 位，尚未发送。\n\n第 1 条\n47 个字符\n上移\n下移\n编辑\n撤回\n\n待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。\n\n第 2 条\n52 个字符\n上移\n下移\n编辑\n撤回\n\n已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。\n\n第 3 条\n64 个字符\n上移\n下移\n编辑\n撤回\n\n已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。\n第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。\n\n当前回合结束后，会按上面的顺序逐条自动发送，只排入文字。停止本轮不会撤回这些排队消息；每条在开始发送前都可上移、下移、编辑或单独撤回。编辑只保存文字修改，撤回的原文会放回输入框。"
+    },
+    "title": "接下来已排队 3 条",
+    "titleRole": "status",
+    "titleLive": "polite",
+    "note": "当前回合结束后，会按上面的顺序逐条自动发送，只排入文字。停止本轮不会撤回这些排队消息；每条在开始发送前都可上移、下移、编辑或单独撤回。编辑只保存文字修改，撤回的原文会放回输入框。",
+    "notice": "已将这条排队消息下移到第 3 位，尚未发送。",
+    "noticeRole": "status",
+    "list": {
+      "box": {
+        "x": 308,
+        "y": 326,
+        "w": 768,
+        "h": 297,
+        "right": 1076,
+        "bottom": 623
+      },
+      "label": "排队消息列表，共 3 条，按发送顺序",
+      "tabIndex": "0",
+      "scrollHeight": 312,
+      "clientHeight": 297,
+      "scrollTop": 0,
+      "overflowY": "auto"
+    },
+    "items": [
+      {
+        "index": 0,
+        "id": "fup_41fe8efd69f09179449e54fb",
+        "editing": false,
+        "position": "第 1 条",
+        "count": "47 个字符",
+        "text": "待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 1 条排队消息全文",
+        "editInput": null,
+        "editError": "",
+        "editErrorRole": "",
+        "actions": {
+          "up": {
+            "x": 780.4,
+            "y": 335,
+            "w": 66.9,
+            "h": 31,
+            "right": 847.3,
+            "bottom": 366,
+            "text": "上移",
+            "disabled": true,
+            "label": "上移第 1 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "已经是第 1 条，不能再上移。",
+            "action": "up",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "down": {
+            "x": 853.3,
+            "y": 335,
+            "w": 66.9,
+            "h": 31,
+            "right": 920.2,
+            "bottom": 366,
+            "text": "下移",
+            "disabled": false,
+            "label": "下移第 1 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "与下一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "down",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "edit": {
+            "x": 926.2,
+            "y": 335,
+            "w": 66.9,
+            "h": 31,
+            "right": 993.1,
+            "bottom": 366,
+            "text": "编辑",
+            "disabled": false,
+            "label": "编辑第 1 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "原地修改这条排队消息；保存后仍按当前顺序等待发送，不会立即调用模型。",
+            "action": "edit",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "cancel": {
+            "x": 999.1,
+            "y": 335,
+            "w": 66.9,
+            "h": 31,
+            "right": 1066,
+            "bottom": 366,
+            "text": "撤回",
+            "disabled": false,
+            "label": "撤回第 1 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+            "action": "cancel",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "save": null,
+          "cancelEdit": null
+        },
+        "actionsBox": {
+          "x": 780.4,
+          "y": 335,
+          "w": 285.6,
+          "h": 31,
+          "right": 1066,
+          "bottom": 366
+        },
+        "editActionsBox": null
+      },
+      {
+        "index": 1,
+        "id": "fup_3bb24b26973620072d0ba502",
+        "editing": false,
+        "position": "第 2 条",
+        "count": "52 个字符",
+        "text": "已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 2 条排队消息全文",
+        "editInput": null,
+        "editError": "",
+        "editErrorRole": "",
+        "actions": {
+          "up": {
+            "x": 780.4,
+            "y": 434.2,
+            "w": 66.9,
+            "h": 31,
+            "right": 847.3,
+            "bottom": 465.2,
+            "text": "上移",
+            "disabled": false,
+            "label": "上移第 2 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "与上一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "up",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "down": {
+            "x": 853.3,
+            "y": 433.2,
+            "w": 66.9,
+            "h": 31,
+            "right": 920.2,
+            "bottom": 464.2,
+            "text": "下移",
+            "disabled": false,
+            "label": "下移第 2 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "与下一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "down",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "edit": {
+            "x": 926.2,
+            "y": 434.2,
+            "w": 66.9,
+            "h": 31,
+            "right": 993.1,
+            "bottom": 465.2,
+            "text": "编辑",
+            "disabled": false,
+            "label": "编辑第 2 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "原地修改这条排队消息；保存后仍按当前顺序等待发送，不会立即调用模型。",
+            "action": "edit",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "cancel": {
+            "x": 999.1,
+            "y": 434.2,
+            "w": 66.9,
+            "h": 31,
+            "right": 1066,
+            "bottom": 465.2,
+            "text": "撤回",
+            "disabled": false,
+            "label": "撤回第 2 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+            "action": "cancel",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "save": null,
+          "cancelEdit": null
+        },
+        "actionsBox": {
+          "x": 780.4,
+          "y": 434.2,
+          "w": 285.6,
+          "h": 31,
+          "right": 1066,
+          "bottom": 465.2
+        },
+        "editActionsBox": null
+      },
+      {
+        "index": 2,
+        "id": "fup_f90d832978bf6cf2d0a8a65f",
+        "editing": false,
+        "position": "第 3 条",
+        "count": "64 个字符",
+        "text": "已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。\n第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 3 条排队消息全文",
+        "editInput": null,
+        "editError": "",
+        "editErrorRole": "",
+        "actions": {
+          "up": {
+            "x": 780.4,
+            "y": 533.5,
+            "w": 66.9,
+            "h": 31,
+            "right": 847.3,
+            "bottom": 564.5,
+            "text": "上移",
+            "disabled": false,
+            "label": "上移第 3 条排队消息：已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。 第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+            "title": "与上一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "up",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "down": {
+            "x": 853.3,
+            "y": 533.5,
+            "w": 66.9,
+            "h": 31,
+            "right": 920.2,
+            "bottom": 564.5,
+            "text": "下移",
+            "disabled": true,
+            "label": "下移第 3 条排队消息：已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。 第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+            "title": "已经是最后一条，不能再下移。",
+            "action": "down",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "edit": {
+            "x": 926.2,
+            "y": 533.5,
+            "w": 66.9,
+            "h": 31,
+            "right": 993.1,
+            "bottom": 564.5,
+            "text": "编辑",
+            "disabled": false,
+            "label": "编辑第 3 条排队消息：已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。 第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+            "title": "原地修改这条排队消息；保存后仍按当前顺序等待发送，不会立即调用模型。",
+            "action": "edit",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "cancel": {
+            "x": 999.1,
+            "y": 533.5,
+            "w": 66.9,
+            "h": 31,
+            "right": 1066,
+            "bottom": 564.5,
+            "text": "撤回",
+            "disabled": false,
+            "label": "撤回第 3 条排队消息：已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。 第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+            "title": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+            "action": "cancel",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "save": null,
+          "cancelEdit": null
+        },
+        "actionsBox": {
+          "x": 780.4,
+          "y": 533.5,
+          "w": 285.6,
+          "h": 31,
+          "right": 1066,
+          "bottom": 564.5
+        },
+        "editActionsBox": null
+      }
+    ],
+    "errors": [],
+    "alerts": [],
+    "userIds": [
+      "evt_f24f597817d5129aa4bafc4cd886a833"
+    ],
+    "userTexts": [
+      {
+        "chars": 160,
+        "head": "请用中文写一篇约 8000 字的原创说明文，题目为《把复杂工"
+      }
+    ],
+    "answerIds": [],
+    "answerTexts": [],
+    "hiddenAnswerCount": 0,
+    "toastCount": 0,
+    "active": {
+      "tag": "BUTTON",
+      "cls": "btn btn-outline btn-sm composer-queue-move composer-queue-up",
+      "aria": "上移第 3 条排队消息：已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。 第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+      "id": "",
+      "action": "up",
+      "followupId": "fup_f90d832978bf6cf2d0a8a65f",
+      "isEditInput": false
+    },
+    "draftSaved": "草稿保存在此浏览器"
+  },
+  "afterReload": {
+    "href": "http://127.0.0.1:4310/sessions/sess_1b4df3cd7647e40d2d2ecc29",
+    "scrollY": 746,
+    "innerHeight": 900,
+    "docH": 2591,
+    "innerW": 1440,
+    "scrollW": 1440,
+    "outerOverflow": false,
+    "inputValue": "本地草稿 DRAFT_V494：这段留在输入框里，不参与排队、编辑或重排，稍后由我自己决定是否发送。",
+    "inputDisabled": false,
+    "inputBox": {
+      "x": 308,
+      "y": 661.8,
+      "w": 768,
+      "h": 46,
+      "right": 1076,
+      "bottom": 707.8
+    },
+    "placeholder": "已排队 3 条；可继续写一条并点「排队下一轮」，也可在原队列里编辑、调整顺序或撤回。",
+    "queueBtn": {
+      "x": 877.5,
+      "y": 711.8,
+      "w": 103.7,
+      "h": 31,
+      "right": 981.2,
+      "bottom": 742.8,
+      "text": "排队下一轮",
+      "disabled": false,
+      "aria": "排队下一轮",
+      "title": "把输入框里的文字排到下一轮队列；当前回合结束后按顺序逐条自动发送，不会立即调用模型。"
+    },
+    "sendBtn": null,
+    "stopBtn": {
+      "x": 986.2,
+      "y": 711.8,
+      "w": 89.8,
+      "h": 31,
+      "right": 1076,
+      "bottom": 742.8
+    },
+    "bar": {
+      "role": "region",
+      "label": "接下来排队的消息",
+      "box": {
+        "x": 295,
+        "y": 256.5,
+        "w": 794,
+        "h": 387.3,
+        "right": 1089,
+        "bottom": 643.8
+      },
+      "text": "接下来已排队 3 条\n\n第 1 条\n47 个字符\n上移\n下移\n编辑\n撤回\n\n待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。\n\n第 2 条\n52 个字符\n上移\n下移\n编辑\n撤回\n\n已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。\n\n第 3 条\n64 个字符\n上移\n下移\n编辑\n撤回\n\n已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。\n第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。\n\n当前回合结束后，会按上面的顺序逐条自动发送，只排入文字。停止本轮不会撤回这些排队消息；每条在开始发送前都可上移、下移、编辑或单独撤回。编辑只保存文字修改，撤回的原文会放回输入框。"
+    },
+    "title": "接下来已排队 3 条",
+    "titleRole": "status",
+    "titleLive": "polite",
+    "note": "当前回合结束后，会按上面的顺序逐条自动发送，只排入文字。停止本轮不会撤回这些排队消息；每条在开始发送前都可上移、下移、编辑或单独撤回。编辑只保存文字修改，撤回的原文会放回输入框。",
+    "notice": null,
+    "noticeRole": null,
+    "list": {
+      "box": {
+        "x": 308,
+        "y": 293.6,
+        "w": 768,
+        "h": 297,
+        "right": 1076,
+        "bottom": 590.6
+      },
+      "label": "排队消息列表，共 3 条，按发送顺序",
+      "tabIndex": "0",
+      "scrollHeight": 312,
+      "clientHeight": 297,
+      "scrollTop": 0,
+      "overflowY": "auto"
+    },
+    "items": [
+      {
+        "index": 0,
+        "id": "fup_41fe8efd69f09179449e54fb",
+        "editing": false,
+        "position": "第 1 条",
+        "count": "47 个字符",
+        "text": "待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 1 条排队消息全文",
+        "editInput": null,
+        "editError": "",
+        "editErrorRole": "",
+        "actions": {
+          "up": {
+            "x": 780.4,
+            "y": 302.6,
+            "w": 66.9,
+            "h": 31,
+            "right": 847.3,
+            "bottom": 333.6,
+            "text": "上移",
+            "disabled": true,
+            "label": "上移第 1 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "已经是第 1 条，不能再上移。",
+            "action": "up",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "down": {
+            "x": 853.3,
+            "y": 302.6,
+            "w": 66.9,
+            "h": 31,
+            "right": 920.2,
+            "bottom": 333.6,
+            "text": "下移",
+            "disabled": false,
+            "label": "下移第 1 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "与下一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "down",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "edit": {
+            "x": 926.2,
+            "y": 302.6,
+            "w": 66.9,
+            "h": 31,
+            "right": 993.1,
+            "bottom": 333.6,
+            "text": "编辑",
+            "disabled": false,
+            "label": "编辑第 1 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "原地修改这条排队消息；保存后仍按当前顺序等待发送，不会立即调用模型。",
+            "action": "edit",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "cancel": {
+            "x": 999.1,
+            "y": 302.6,
+            "w": 66.9,
+            "h": 31,
+            "right": 1066,
+            "bottom": 333.6,
+            "text": "撤回",
+            "disabled": false,
+            "label": "撤回第 1 条排队消息：待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+            "title": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+            "action": "cancel",
+            "id": "fup_41fe8efd69f09179449e54fb",
+            "busy": null
+          },
+          "save": null,
+          "cancelEdit": null
+        },
+        "actionsBox": {
+          "x": 780.4,
+          "y": 302.6,
+          "w": 285.6,
+          "h": 31,
+          "right": 1066,
+          "bottom": 333.6
+        },
+        "editActionsBox": null
+      },
+      {
+        "index": 1,
+        "id": "fup_3bb24b26973620072d0ba502",
+        "editing": false,
+        "position": "第 2 条",
+        "count": "52 个字符",
+        "text": "已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 2 条排队消息全文",
+        "editInput": null,
+        "editError": "",
+        "editErrorRole": "",
+        "actions": {
+          "up": {
+            "x": 780.4,
+            "y": 401.9,
+            "w": 66.9,
+            "h": 31,
+            "right": 847.3,
+            "bottom": 432.9,
+            "text": "上移",
+            "disabled": false,
+            "label": "上移第 2 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "与上一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "up",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "down": {
+            "x": 853.3,
+            "y": 401.9,
+            "w": 66.9,
+            "h": 31,
+            "right": 920.2,
+            "bottom": 432.9,
+            "text": "下移",
+            "disabled": false,
+            "label": "下移第 2 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "与下一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "down",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "edit": {
+            "x": 926.2,
+            "y": 401.9,
+            "w": 66.9,
+            "h": 31,
+            "right": 993.1,
+            "bottom": 432.9,
+            "text": "编辑",
+            "disabled": false,
+            "label": "编辑第 2 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "原地修改这条排队消息；保存后仍按当前顺序等待发送，不会立即调用模型。",
+            "action": "edit",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "cancel": {
+            "x": 999.1,
+            "y": 401.9,
+            "w": 66.9,
+            "h": 31,
+            "right": 1066,
+            "bottom": 432.9,
+            "text": "撤回",
+            "disabled": false,
+            "label": "撤回第 2 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+            "action": "cancel",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "save": null,
+          "cancelEdit": null
+        },
+        "actionsBox": {
+          "x": 780.4,
+          "y": 401.9,
+          "w": 285.6,
+          "h": 31,
+          "right": 1066,
+          "bottom": 432.9
+        },
+        "editActionsBox": null
+      },
+      {
+        "index": 2,
+        "id": "fup_f90d832978bf6cf2d0a8a65f",
+        "editing": false,
+        "position": "第 3 条",
+        "count": "64 个字符",
+        "text": "已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。\n第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 3 条排队消息全文",
+        "editInput": null,
+        "editError": "",
+        "editErrorRole": "",
+        "actions": {
+          "up": {
+            "x": 780.4,
+            "y": 501.1,
+            "w": 66.9,
+            "h": 31,
+            "right": 847.3,
+            "bottom": 532.1,
+            "text": "上移",
+            "disabled": false,
+            "label": "上移第 3 条排队消息：已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。 第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+            "title": "与上一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "up",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "down": {
+            "x": 853.3,
+            "y": 501.1,
+            "w": 66.9,
+            "h": 31,
+            "right": 920.2,
+            "bottom": 532.1,
+            "text": "下移",
+            "disabled": true,
+            "label": "下移第 3 条排队消息：已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。 第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+            "title": "已经是最后一条，不能再下移。",
+            "action": "down",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "edit": {
+            "x": 926.2,
+            "y": 501.1,
+            "w": 66.9,
+            "h": 31,
+            "right": 993.1,
+            "bottom": 532.1,
+            "text": "编辑",
+            "disabled": false,
+            "label": "编辑第 3 条排队消息：已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。 第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+            "title": "原地修改这条排队消息；保存后仍按当前顺序等待发送，不会立即调用模型。",
+            "action": "edit",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "cancel": {
+            "x": 999.1,
+            "y": 501.1,
+            "w": 66.9,
+            "h": 31,
+            "right": 1066,
+            "bottom": 532.1,
+            "text": "撤回",
+            "disabled": false,
+            "label": "撤回第 3 条排队消息：已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。 第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+            "title": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+            "action": "cancel",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "save": null,
+          "cancelEdit": null
+        },
+        "actionsBox": {
+          "x": 780.4,
+          "y": 501.1,
+          "w": 285.6,
+          "h": 31,
+          "right": 1066,
+          "bottom": 532.1
+        },
+        "editActionsBox": null
+      }
+    ],
+    "errors": [],
+    "alerts": [],
+    "userIds": [
+      "evt_f24f597817d5129aa4bafc4cd886a833"
+    ],
+    "userTexts": [
+      {
+        "chars": 160,
+        "head": "请用中文写一篇约 8000 字的原创说明文，题目为《把复杂工"
+      }
+    ],
+    "answerIds": [
+      null
+    ],
+    "answerTexts": [
+      {
+        "chars": 29,
+        "head": "《把复杂工作拆成可检查的小步》\n\n一、复杂工作为什么会失控"
+      }
+    ],
+    "hiddenAnswerCount": 0,
+    "toastCount": 0,
+    "active": {
+      "tag": "BODY",
+      "cls": "",
+      "aria": "",
+      "id": "",
+      "action": null,
+      "followupId": null,
+      "isEditInput": false
+    },
+    "draftSaved": "已恢复本地草稿"
+  },
+  "firstPromotionObserved": {
+    "t": 33469,
+    "status": "running",
+    "promotedText": "待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。",
+    "remaining": [
+      "已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+      "已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。\n第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。"
+    ],
+    "queueIds": [
+      "fup_3bb24b26973620072d0ba502",
+      "fup_f90d832978bf6cf2d0a8a65f"
+    ],
+    "canonicalUsers": 2
+  },
+  "firstPromoted": {
+    "href": "http://127.0.0.1:4310/sessions/sess_1b4df3cd7647e40d2d2ecc29",
+    "scrollY": 746,
+    "innerHeight": 900,
+    "docH": 15225,
+    "innerW": 1440,
+    "scrollW": 1440,
+    "outerOverflow": false,
+    "inputValue": "本地草稿 DRAFT_V494：这段留在输入框里，不参与排队、编辑或重排，稍后由我自己决定是否发送。",
+    "inputDisabled": false,
+    "inputBox": {
+      "x": 308,
+      "y": 14309.2,
+      "w": 768,
+      "h": 46,
+      "right": 1076,
+      "bottom": 14355.2
+    },
+    "placeholder": "已排队 2 条；可继续写一条并点「排队下一轮」，也可在原队列里编辑、调整顺序或撤回。",
+    "queueBtn": {
+      "x": 877.5,
+      "y": 14359.2,
+      "w": 103.7,
+      "h": 31,
+      "right": 981.2,
+      "bottom": 14390.2,
+      "text": "排队下一轮",
+      "disabled": false,
+      "aria": "排队下一轮",
+      "title": "把输入框里的文字排到下一轮队列；当前回合结束后按顺序逐条自动发送，不会立即调用模型。"
+    },
+    "sendBtn": null,
+    "stopBtn": {
+      "x": 986.2,
+      "y": 14359.2,
+      "w": 89.8,
+      "h": 31,
+      "right": 1076,
+      "bottom": 14390.2
+    },
+    "bar": {
+      "role": "region",
+      "label": "接下来排队的消息",
+      "box": {
+        "x": 295,
+        "y": 13988.1,
+        "w": 794,
+        "h": 303.1,
+        "right": 1089,
+        "bottom": 14291.2
+      },
+      "text": "接下来已排队 2 条\n\n第 1 条\n52 个字符\n上移\n下移\n编辑\n撤回\n\n已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。\n\n第 2 条\n64 个字符\n上移\n下移\n编辑\n撤回\n\n已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。\n第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。\n\n当前回合结束后，会按上面的顺序逐条自动发送，只排入文字。停止本轮不会撤回这些排队消息；每条在开始发送前都可上移、下移、编辑或单独撤回。编辑只保存文字修改，撤回的原文会放回输入框。"
+    },
+    "title": "接下来已排队 2 条",
+    "titleRole": "status",
+    "titleLive": "polite",
+    "note": "当前回合结束后，会按上面的顺序逐条自动发送，只排入文字。停止本轮不会撤回这些排队消息；每条在开始发送前都可上移、下移、编辑或单独撤回。编辑只保存文字修改，撤回的原文会放回输入框。",
+    "notice": null,
+    "noticeRole": null,
+    "list": {
+      "box": {
+        "x": 308,
+        "y": 14025.3,
+        "w": 768,
+        "h": 212.8,
+        "right": 1076,
+        "bottom": 14238
+      },
+      "label": "排队消息列表，共 2 条，按发送顺序",
+      "tabIndex": "0",
+      "scrollHeight": 213,
+      "clientHeight": 213,
+      "scrollTop": 0,
+      "overflowY": "auto"
+    },
+    "items": [
+      {
+        "index": 0,
+        "id": "fup_3bb24b26973620072d0ba502",
+        "editing": false,
+        "position": "第 1 条",
+        "count": "52 个字符",
+        "text": "已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 1 条排队消息全文",
+        "editInput": null,
+        "editError": "",
+        "editErrorRole": "",
+        "actions": {
+          "up": {
+            "x": 780.4,
+            "y": 14034.3,
+            "w": 66.9,
+            "h": 31,
+            "right": 847.3,
+            "bottom": 14065.3,
+            "text": "上移",
+            "disabled": true,
+            "label": "上移第 1 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "已经是第 1 条，不能再上移。",
+            "action": "up",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "down": {
+            "x": 853.3,
+            "y": 14034.3,
+            "w": 66.9,
+            "h": 31,
+            "right": 920.2,
+            "bottom": 14065.3,
+            "text": "下移",
+            "disabled": false,
+            "label": "下移第 1 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "与下一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "down",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "edit": {
+            "x": 926.2,
+            "y": 14034.3,
+            "w": 66.9,
+            "h": 31,
+            "right": 993.1,
+            "bottom": 14065.3,
+            "text": "编辑",
+            "disabled": false,
+            "label": "编辑第 1 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "原地修改这条排队消息；保存后仍按当前顺序等待发送，不会立即调用模型。",
+            "action": "edit",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "cancel": {
+            "x": 999.1,
+            "y": 14034.3,
+            "w": 66.9,
+            "h": 31,
+            "right": 1066,
+            "bottom": 14065.3,
+            "text": "撤回",
+            "disabled": false,
+            "label": "撤回第 1 条排队消息：已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。",
+            "title": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+            "action": "cancel",
+            "id": "fup_3bb24b26973620072d0ba502",
+            "busy": null
+          },
+          "save": null,
+          "cancelEdit": null
+        },
+        "actionsBox": {
+          "x": 780.4,
+          "y": 14034.3,
+          "w": 285.6,
+          "h": 31,
+          "right": 1066,
+          "bottom": 14065.3
+        },
+        "editActionsBox": null
+      },
+      {
+        "index": 1,
+        "id": "fup_f90d832978bf6cf2d0a8a65f",
+        "editing": false,
+        "position": "第 2 条",
+        "count": "64 个字符",
+        "text": "已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。\n第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+        "textTabIndex": "0",
+        "textRole": "group",
+        "textLabel": "第 2 条排队消息全文",
+        "editInput": null,
+        "editError": "",
+        "editErrorRole": "",
+        "actions": {
+          "up": {
+            "x": 780.4,
+            "y": 14133.5,
+            "w": 66.9,
+            "h": 31,
+            "right": 847.3,
+            "bottom": 14164.5,
+            "text": "上移",
+            "disabled": false,
+            "label": "上移第 2 条排队消息：已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。 第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+            "title": "与上一条交换顺序；两条仍是待发消息，不会立即发送。",
+            "action": "up",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "down": {
+            "x": 853.3,
+            "y": 14133.5,
+            "w": 66.9,
+            "h": 31,
+            "right": 920.2,
+            "bottom": 14164.5,
+            "text": "下移",
+            "disabled": true,
+            "label": "下移第 2 条排队消息：已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。 第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+            "title": "已经是最后一条，不能再下移。",
+            "action": "down",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "edit": {
+            "x": 926.2,
+            "y": 14133.5,
+            "w": 66.9,
+            "h": 31,
+            "right": 993.1,
+            "bottom": 14164.5,
+            "text": "编辑",
+            "disabled": false,
+            "label": "编辑第 2 条排队消息：已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。 第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+            "title": "原地修改这条排队消息；保存后仍按当前顺序等待发送，不会立即调用模型。",
+            "action": "edit",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "cancel": {
+            "x": 999.1,
+            "y": 14133.5,
+            "w": 66.9,
+            "h": 31,
+            "right": 1066,
+            "bottom": 14164.5,
+            "text": "撤回",
+            "disabled": false,
+            "label": "撤回第 2 条排队消息：已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。 第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。",
+            "title": "撤回后，这条原文会放回输入框；其他排队消息与现有草稿都会保留。",
+            "action": "cancel",
+            "id": "fup_f90d832978bf6cf2d0a8a65f",
+            "busy": null
+          },
+          "save": null,
+          "cancelEdit": null
+        },
+        "actionsBox": {
+          "x": 780.4,
+          "y": 14133.5,
+          "w": 285.6,
+          "h": 31,
+          "right": 1066,
+          "bottom": 14164.5
+        },
+        "editActionsBox": null
+      }
+    ],
+    "errors": [],
+    "alerts": [],
+    "userIds": [
+      "evt_f24f597817d5129aa4bafc4cd886a833",
+      "evt_a84e9b66129a1e1e5181ac08f868e3f1"
+    ],
+    "userTexts": [
+      {
+        "chars": 160,
+        "head": "请用中文写一篇约 8000 字的原创说明文，题目为《把复杂工"
+      },
+      {
+        "chars": 47,
+        "head": "待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移"
+      }
+    ],
+    "answerIds": [
+      null
+    ],
+    "answerTexts": [
+      {
+        "chars": 7101,
+        "head": "《把复杂工作拆成可检查的小步》\n\n一、复杂工作为什么会失控\n"
+      }
+    ],
+    "hiddenAnswerCount": 0,
+    "toastCount": 0,
+    "active": {
+      "tag": "BODY",
+      "cls": "",
+      "aria": "",
+      "id": "",
+      "action": null,
+      "followupId": null,
+      "isEditInput": false
+    },
+    "draftSaved": "已恢复本地草稿"
+  },
+  "promotionPoll": {
+    "elapsedMs": 43157,
+    "result": true,
+    "last": {
+      "status": "idle",
+      "queued": 0,
+      "users": 4,
+      "answers": 4
+    }
+  },
+  "final": {
+    "href": "http://127.0.0.1:4310/sessions/sess_1b4df3cd7647e40d2d2ecc29",
+    "scrollY": 1784,
+    "innerHeight": 900,
+    "docH": 2684,
+    "innerW": 1440,
+    "scrollW": 1440,
+    "outerOverflow": false,
+    "inputValue": "本地草稿 DRAFT_V494：这段留在输入框里，不参与排队、编辑或重排，稍后由我自己决定是否发送。",
+    "inputDisabled": false,
+    "inputBox": {
+      "x": 308,
+      "y": -984.7,
+      "w": 768,
+      "h": 46,
+      "right": 1076,
+      "bottom": -938.7
+    },
+    "placeholder": "告诉智能体要做什么，Enter 发送，Shift + Enter 换行；也可以只发图片…",
+    "queueBtn": null,
+    "sendBtn": {
+      "x": 1008.1,
+      "y": -934.7,
+      "w": 67.9,
+      "h": 31,
+      "right": 1076,
+      "bottom": -903.7,
+      "disabled": false,
+      "text": "发送"
+    },
+    "stopBtn": null,
+    "bar": null,
+    "title": null,
+    "titleRole": null,
+    "titleLive": null,
+    "note": null,
+    "notice": null,
+    "noticeRole": null,
+    "list": null,
+    "items": [],
+    "errors": [],
+    "alerts": [],
+    "userIds": [
+      "evt_f24f597817d5129aa4bafc4cd886a833",
+      "evt_a84e9b66129a1e1e5181ac08f868e3f1",
+      "evt_f41d1f8dd105bf7d861297fa22fcdb45",
+      "evt_fac35f55c00e629ce732bc2b2a58941b"
+    ],
+    "userTexts": [
+      {
+        "chars": 160,
+        "head": "请用中文写一篇约 8000 字的原创说明文，题目为《把复杂工"
+      },
+      {
+        "chars": 47,
+        "head": "待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移"
+      },
+      {
+        "chars": 52,
+        "head": "已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺"
+      },
+      {
+        "chars": 64,
+        "head": "已修改消息 A2_V494：第一行是新的内容，保存后会放到队"
+      }
+    ],
+    "answerIds": [
+      null,
+      null,
+      null,
+      null
+    ],
+    "answerTexts": [
+      {
+        "chars": 7101,
+        "head": "《把复杂工作拆成可检查的小步》\n\n一、复杂工作为什么会失控\n"
+      },
+      {
+        "chars": 77,
+        "head": "已收到。待编辑消息 C_V494 保持原文不变，我不会对它做"
+      },
+      {
+        "chars": 59,
+        "head": "已收到。B2_V494 的新内容已保存，消息顺序不会因这次编"
+      },
+      {
+        "chars": 114,
+        "head": "已收到 A2_V494 的修改内容：第一行“第一行是新的内容"
+      }
+    ],
+    "hiddenAnswerCount": 0,
+    "toastCount": 0,
+    "active": {
+      "tag": "BODY",
+      "cls": "",
+      "aria": "",
+      "id": "",
+      "action": null,
+      "followupId": null,
+      "isEditInput": false
+    },
+    "draftSaved": "已恢复本地草稿"
+  },
+  "finalSummary": {
+    "state": {
+      "status": "idle",
+      "queued_followup": null,
+      "queued_followups": [],
+      "stop_reason": {
+        "type": "end_turn"
+      },
+      "response_mode": "direct",
+      "usage": {
+        "model_credits": 0.58,
+        "sandbox_runtime_credits": 0,
+        "tool_credits": {},
+        "total_credits": 0.58
+      }
+    },
+    "userChars": [
+      160,
+      47,
+      52,
+      64
+    ],
+    "answerChars": [
+      7101,
+      77,
+      59,
+      114
+    ],
+    "tools": 0,
+    "errors": 0,
+    "modelEnds": 4
+  },
+  "credits": {
+    "baseline": 0,
+    "final": 0.58,
+    "recordedModelRequestEnds": 4
+  },
+  "afterReloadFinal": {
+    "href": "http://127.0.0.1:4310/sessions/sess_1b4df3cd7647e40d2d2ecc29",
+    "scrollY": 0,
+    "innerHeight": 900,
+    "docH": 2684,
+    "innerW": 1440,
+    "scrollW": 1440,
+    "outerOverflow": false,
+    "inputValue": "本地草稿 DRAFT_V494：这段留在输入框里，不参与排队、编辑或重排，稍后由我自己决定是否发送。",
+    "inputDisabled": false,
+    "inputBox": {
+      "x": 308,
+      "y": 799.3,
+      "w": 768,
+      "h": 46,
+      "right": 1076,
+      "bottom": 845.3
+    },
+    "placeholder": "告诉智能体要做什么，Enter 发送，Shift + Enter 换行；也可以只发图片…",
+    "queueBtn": null,
+    "sendBtn": {
+      "x": 1008.1,
+      "y": 849.3,
+      "w": 67.9,
+      "h": 31,
+      "right": 1076,
+      "bottom": 880.3,
+      "disabled": false,
+      "text": "发送"
+    },
+    "stopBtn": null,
+    "bar": null,
+    "title": null,
+    "titleRole": null,
+    "titleLive": null,
+    "note": null,
+    "notice": null,
+    "noticeRole": null,
+    "list": null,
+    "items": [],
+    "errors": [],
+    "alerts": [],
+    "userIds": [
+      "evt_f24f597817d5129aa4bafc4cd886a833",
+      "evt_a84e9b66129a1e1e5181ac08f868e3f1",
+      "evt_f41d1f8dd105bf7d861297fa22fcdb45",
+      "evt_fac35f55c00e629ce732bc2b2a58941b"
+    ],
+    "userTexts": [
+      {
+        "chars": 160,
+        "head": "请用中文写一篇约 8000 字的原创说明文，题目为《把复杂工"
+      },
+      {
+        "chars": 47,
+        "head": "待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移"
+      },
+      {
+        "chars": 52,
+        "head": "已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺"
+      },
+      {
+        "chars": 64,
+        "head": "已修改消息 A2_V494：第一行是新的内容，保存后会放到队"
+      }
+    ],
+    "answerIds": [
+      null,
+      null,
+      null,
+      null
+    ],
+    "answerTexts": [
+      {
+        "chars": 7101,
+        "head": "《把复杂工作拆成可检查的小步》\n\n一、复杂工作为什么会失控\n"
+      },
+      {
+        "chars": 77,
+        "head": "已收到。待编辑消息 C_V494 保持原文不变，我不会对它做"
+      },
+      {
+        "chars": 59,
+        "head": "已收到。B2_V494 的新内容已保存，消息顺序不会因这次编"
+      },
+      {
+        "chars": 114,
+        "head": "已收到 A2_V494 的修改内容：第一行“第一行是新的内容"
+      }
+    ],
+    "hiddenAnswerCount": 0,
+    "toastCount": 0,
+    "active": {
+      "tag": "BODY",
+      "cls": "",
+      "aria": "",
+      "id": "",
+      "action": null,
+      "followupId": null,
+      "isEditInput": false
+    },
+    "draftSaved": "已恢复本地草稿"
+  },
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/api/auth/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/sessions/<own-session>/answer-bookmarks"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/<own-session>/events",
+      "post": {
+        "events": [
+          {
+            "type": "user.message",
+            "content": [
+              {
+                "type": "text",
+                "text": "请用中文写一篇约 8000 字的原创说明文，题目为《把复杂工作拆成可检查的小步》。必须至少写十个编号小节，每个小节至少包含三个自然段，每段要有具体解释或例子。请围绕计划、检查点、回退、沟通和交付展开。不要使用表格，不要调用任何工具。请直接从标题开始，内容要达到要求，不要只列提纲，不要复述我的要求，也不要在结尾说明字数。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/<own-session>/followups",
+      "post": {
+        "text": "待编辑消息 A_V494：这是原来准备发送给助手的第二条消息，稍后会在队列中原地修改。不要调用工具。"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/<own-session>/followups",
+      "post": {
+        "text": "待编辑消息 B_V494：原文包含表情 🚀，稍后会被替换为新的文字。不要调用工具。"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/<own-session>/followups",
+      "post": {
+        "text": "待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/cloud/sessions/<own-session>/followups/<B-id>",
+      "post": {
+        "text": "已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。"
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/cloud/sessions/<own-session>/followups/<A-id>",
+      "post": {
+        "text": "已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。\n第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/<own-session>/followups/<C-id>/move",
+      "post": {
+        "direction": "up"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/<own-session>/followups/<C-id>/move",
+      "post": {
+        "direction": "up"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/<own-session>/followups/<A-id>/move",
+      "post": {
+        "direction": "down"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/sessions/<own-session>/answer-bookmarks"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/sessions/<own-session>/answer-bookmarks"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    }
+  ],
+  "requestsSummary": {
+    "followupPosts": [
+      {
+        "text": "待编辑消息 A_V494：这是原来准备发送给助手的第二条消息，稍后会在队列中原地修改。不要调用工具。"
+      },
+      {
+        "text": "待编辑消息 B_V494：原文包含表情 🚀，稍后会被替换为新的文字。不要调用工具。"
+      },
+      {
+        "text": "待编辑消息 C_V494：这一条保持原文不变，稍后会通过上移和下移调整发送顺序。不要调用工具。"
+      }
+    ],
+    "patches": [
+      {
+        "path": "/api/v1/cloud/sessions/<own-session>/followups/<B-id>",
+        "post": {
+          "text": "已修改消息 B2_V494 ✅：通过真实键盘保存的新内容，顺序不应因编辑改变，且尚未发送。不要调用工具。"
+        }
+      },
+      {
+        "path": "/api/v1/cloud/sessions/<own-session>/followups/<A-id>",
+        "post": {
+          "text": "已修改消息 A2_V494：第一行是新的内容，保存后会放到队尾。\n第二行保留换行，用来确认真实多行文本与字符计数。不要调用工具。"
+        }
+      }
+    ],
+    "moves": [
+      {
+        "path": "/api/v1/cloud/sessions/<own-session>/followups/<C-id>/move",
+        "post": {
+          "direction": "up"
+        }
+      },
+      {
+        "path": "/api/v1/cloud/sessions/<own-session>/followups/<C-id>/move",
+        "post": {
+          "direction": "up"
+        }
+      },
+      {
+        "path": "/api/v1/cloud/sessions/<own-session>/followups/<A-id>/move",
+        "post": {
+          "direction": "down"
+        }
+      }
+    ],
+    "deletes": 0,
+    "eventPosts": [
+      {
+        "events": [
+          {
+            "type": "user.message",
+            "content": [
+              {
+                "type": "text",
+                "text": "请用中文写一篇约 8000 字的原创说明文，题目为《把复杂工作拆成可检查的小步》。必须至少写十个编号小节，每个小节至少包含三个自然段，每段要有具体解释或例子。请围绕计划、检查点、回退、沟通和交付展开。不要使用表格，不要调用任何工具。请直接从标题开始，内容要达到要求，不要只列提纲，不要复述我的要求，也不要在结尾说明字数。"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "errors": {
+    "console": [],
+    "runtime": [],
+    "log": [],
+    "http": []
+  },
+  "cleanup": {
+    "session": {
+      "deleteStatus": 200,
+      "afterGet": 404,
+      "deleted": true
+    },
+    "agent": {
+      "archiveStatus": 200,
+      "afterGet": 200,
+      "archived": true
+    }
+  },
+  "finishedAt": "2026-12-27T06:26:10.731Z",
+  "passed": 65,
+  "total": 65,
+  "failed": 0,
+  "status": "passed",
+  "elapsedMs": 63002
+}

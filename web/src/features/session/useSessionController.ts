@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { cloudApi, consoleApi, errorMessage } from '../../api';
+import { ApiError, cloudApi, consoleApi, errorMessage } from '../../api';
 import { useApp } from '../../store';
 import type { ApiEvent, QueuedFollowup, Session } from '../../types';
 import { EVENT_TYPES, dropTransientStreams, eventsToText, mergeEvents, textOf, type EventsPage, type StreamEntry } from './sessionModel';
@@ -29,7 +29,7 @@ import { useAnswerQuoteSelection } from './useAnswerQuoteSelection';
 import { useAnswerJump } from './useAnswerJump';
 import type { AgentResponseMode } from '../agent-editor/responseMode';
 import { sessionPinCopy } from './sessionPin';
-import { FOLLOWUP_QUEUE_MAX_ITEMS, advanceQueuedFollowups, restoreCanceledFollowup, sessionQueuedFollowups } from './queuedFollowup';
+import { FOLLOWUP_QUEUE_MAX_ITEMS, advanceQueuedFollowups, queuedFollowupEditError, restoreCanceledFollowup, sessionQueuedFollowups, type QueueEdit, type QueuePending } from './queuedFollowup';
 import { sessionGoneMessage } from './sessionGone';
 import { sessionBrowseReturnTo } from './sessionBrowse';
 import { shouldRevealStarterPrompt } from './starterReveal';
@@ -86,7 +86,11 @@ export function useSessionController(id: string, starterPrompt: string) {
   const [sending, setSending] = useState(false);
   sendingRef.current = sending;
   const [queueSubmitting, setQueueSubmitting] = useState(false);
-  const [queueCancelingId, setQueueCancelingId] = useState<string | null>(null);
+  const [queuePending, setQueuePending] = useState<QueuePending | null>(null);
+  const [queueEdit, setQueueEdit] = useState<QueueEdit | null>(null);
+  const queueEditRef = useRef<QueueEdit | null>(null);
+  const [queueEditError, setQueueEditError] = useState('');
+  const [queueNotice, setQueueNotice] = useState('');
   const queueBusyRef = useRef(false);
   const draftTextRef = useRef(input);
   const [stopping, setStopping] = useState(false);
@@ -183,7 +187,7 @@ export function useSessionController(id: string, starterPrompt: string) {
 
   useEffect(() => {
     let alive = true;
-    setLoading(true); setLoadError(''); setSession(null); setEvents([]); setStreams({}); setActionError(''); setPinError(''); setPinning(false); setStopping(false); setWebToolsError(''); setWebToolsSaving(false); webToolsSavingRef.current = false; setConfirmError(''); setConfirmNotice(''); setConfirmSaving(false); confirmSavingRef.current = false; queueBusyRef.current = false; setQueueSubmitting(false); setQueueCancelingId(null);
+    setLoading(true); setLoadError(''); setSession(null); setEvents([]); setStreams({}); setActionError(''); setPinError(''); setPinning(false); setStopping(false); setWebToolsError(''); setWebToolsSaving(false); webToolsSavingRef.current = false; setConfirmError(''); setConfirmNotice(''); setConfirmSaving(false); confirmSavingRef.current = false; queueBusyRef.current = false; queueEditRef.current = null; setQueueSubmitting(false); setQueuePending(null); setQueueEdit(null); setQueueEditError(''); setQueueNotice('');
     setReuseConflict(null); setReuseNotice(''); setQuoteTarget(null); quoteSelection.clear();
     setDetached(false); detachedRef.current = false; focusTranscriptRef.current = false; seenBeforeDetachRef.current.clear(); anchoredClarificationRef.current = ''; revealTranscriptRef.current = false;
     (async () => {
@@ -666,10 +670,10 @@ export function useSessionController(id: string, starterPrompt: string) {
   // cleared only after the server confirms it; failures leave every character editable.
   const enqueueFollowup = async () => {
     const queued = session ? sessionQueuedFollowups(session) : [];
-    if (queueBusyRef.current || !session || !busy || cannotSend || sendingRef.current || uploadingImages || pendingImagesRef.current.length > 0 || queued.length >= FOLLOWUP_QUEUE_MAX_ITEMS) return;
+    if (queueBusyRef.current || queueEditRef.current || !session || !busy || cannotSend || sendingRef.current || uploadingImages || pendingImagesRef.current.length > 0 || queued.length >= FOLLOWUP_QUEUE_MAX_ITEMS) return;
     const text = draftTextRef.current.trim();
     if (!text) return;
-    queueBusyRef.current = true; setQueueSubmitting(true); setActionError('');
+    queueBusyRef.current = true; setQueueSubmitting(true); setActionError(''); setQueueNotice('');
     try {
       const res = await cloudApi<{ data: { queued: boolean; followup: QueuedFollowup | null; followups: QueuedFollowup[] }; session: Session }>('/sessions/' + id + '/followups', { method: 'POST', body: { text } });
       setSession(res.session);
@@ -684,11 +688,11 @@ export function useSessionController(id: string, starterPrompt: string) {
     finally { queueBusyRef.current = false; setQueueSubmitting(false); }
   };
   const cancelQueuedFollowup = async (followupId: string) => {
-    if (queueBusyRef.current || !session) return;
+    if (queueBusyRef.current || queueEditRef.current || !session) return;
     const queued = sessionQueuedFollowups(session);
     const item = queued.find(entry => entry.id === followupId);
     if (!item) return;
-    queueBusyRef.current = true; setQueueCancelingId(followupId); setActionError('');
+    queueBusyRef.current = true; setQueuePending({ id: followupId, action: 'cancel' }); setActionError(''); setQueueNotice('');
     try {
       const res = await cloudApi<{ data: { canceled: boolean; followup: QueuedFollowup | null; followups: QueuedFollowup[] }; session: Session }>('/sessions/' + id + '/followups/' + encodeURIComponent(followupId), { method: 'DELETE' });
       setSession(res.session);
@@ -705,8 +709,94 @@ export function useSessionController(id: string, starterPrompt: string) {
         void refreshQuiet();
       }
     } catch (e) { setActionError(errorMessage(e)); void refreshQuiet(); }
-    finally { queueBusyRef.current = false; setQueueCancelingId(null); }
+    finally { queueBusyRef.current = false; setQueuePending(null); }
   };
+  // Pending edits live only in this composer until saved. If the server promotes or removes
+  // the row first, any unsaved modification is returned to the draft instead of being lost.
+  const recoverEditedFollowup = (edit: QueueEdit): boolean => {
+    queueEditRef.current = null; setQueueEdit(null); setQueueEditError(''); setQueueNotice('');
+    if (edit.text === edit.original) return false;
+    const restored = restoreCanceledFollowup(draftTextRef.current, edit.text);
+    setInput(restored.text);
+    setReuseNotice(restored.merged
+      ? '正在编辑的排队消息已离开队列；未保存的修改放在现有草稿前方并保留两者，尚未发送。'
+      : '正在编辑的排队消息已离开队列；未保存的修改已放回草稿，尚未发送。');
+    focusComposerSoon(true);
+    return true;
+  };
+  const startQueueEdit = (followupId: string) => {
+    if (queueBusyRef.current || queueEditRef.current || !session) return;
+    const item = sessionQueuedFollowups(session).find(entry => entry.id === followupId);
+    if (!item) return;
+    const next: QueueEdit = { id: item.id, text: item.text, original: item.text };
+    queueEditRef.current = next; setQueueEdit(next); setQueueEditError(''); setQueueNotice(''); setActionError('');
+  };
+  const changeQueueEditText = (text: string) => {
+    const current = queueEditRef.current;
+    if (!current) return;
+    const next = { ...current, text };
+    queueEditRef.current = next; setQueueEdit(next); setQueueEditError('');
+  };
+  const cancelQueueEdit = () => {
+    if (queueBusyRef.current || !queueEditRef.current) return;
+    queueEditRef.current = null; setQueueEdit(null); setQueueEditError(''); setQueueNotice('已取消编辑，排队消息保持原样。');
+  };
+  const saveQueueEdit = async () => {
+    const edit = queueEditRef.current;
+    if (!edit || queueBusyRef.current) return;
+    const invalid = queuedFollowupEditError(edit.text);
+    if (invalid) { setQueueEditError(invalid); return; }
+    queueBusyRef.current = true; setQueuePending({ id: edit.id, action: 'save' }); setActionError(''); setQueueEditError(''); setQueueNotice('');
+    try {
+      const res = await cloudApi<{ data: { updated: boolean; followup: QueuedFollowup; followups: QueuedFollowup[] }; session: Session }>('/sessions/' + id + '/followups/' + encodeURIComponent(edit.id), { method: 'PATCH', body: { text: edit.text } });
+      setSession(res.session);
+      if (queueEditRef.current?.id === edit.id) { queueEditRef.current = null; setQueueEdit(null); }
+      const position = res.data.followups.findIndex(entry => entry.id === edit.id) + 1;
+      setQueueNotice('已保存第 ' + (position > 0 ? position : 1) + ' 条排队消息的修改，尚未发送。');
+    } catch (e) {
+      if (e instanceof ApiError && e.code === 'followup_unavailable') {
+        if (queueEditRef.current?.id === edit.id) {
+          const recovered = recoverEditedFollowup(edit);
+          if (!recovered) toast('正在编辑的排队消息已开始发送或离开队列，已退出编辑。');
+        }
+        void refreshQuiet();
+      } else if (queueEditRef.current?.id === edit.id) {
+        setQueueEditError(errorMessage(e));
+      }
+    } finally { queueBusyRef.current = false; setQueuePending(null); }
+  };
+  const moveQueuedFollowup = async (followupId: string, direction: 'up' | 'down') => {
+    if (queueBusyRef.current || queueEditRef.current || !session) return;
+    const item = sessionQueuedFollowups(session).find(entry => entry.id === followupId);
+    if (!item) return;
+    queueBusyRef.current = true; setQueuePending({ id: followupId, action: 'move', direction }); setActionError(''); setQueueNotice('');
+    try {
+      const res = await cloudApi<{ data: { moved: boolean; direction: 'up' | 'down'; followup: QueuedFollowup; followups: QueuedFollowup[] }; session: Session }>('/sessions/' + id + '/followups/' + encodeURIComponent(followupId) + '/move', { method: 'POST', body: { direction } });
+      setSession(res.session);
+      const position = res.data.followups.findIndex(entry => entry.id === followupId) + 1;
+      setQueueNotice(res.data.moved
+        ? '已将这条排队消息' + (direction === 'up' ? '上移' : '下移') + '到第 ' + (position > 0 ? position : 1) + ' 位，尚未发送。'
+        : '这条排队消息已经在这一端，顺序未变。');
+    } catch (e) {
+      if (e instanceof ApiError && e.code === 'followup_unavailable') {
+        toast('这条排队消息已开始发送或离开队列，无法再调整顺序。');
+        void refreshQuiet();
+      } else {
+        setActionError(errorMessage(e));
+        void refreshQuiet();
+      }
+    } finally { queueBusyRef.current = false; setQueuePending(null); }
+  };
+  // Live SSE refreshes can promote the edited row while a request is in flight; preserve the
+  // local unsaved text in the draft as soon as the pending row is no longer in the queue.
+  useEffect(() => {
+    const edit = queueEditRef.current;
+    if (!edit || !session) return;
+    if (sessionQueuedFollowups(session).some(entry => entry.id === edit.id)) return;
+    if (queueEditRef.current?.id !== edit.id) return;
+    const recovered = recoverEditedFollowup(edit);
+    if (!recovered) toast('正在编辑的排队消息已开始发送或离开队列，已退出编辑。');
+  }, [session]);
   const stopTurn = async () => {
     if (stopping) return;
     setStopping(true); setActionError('');
@@ -914,7 +1004,7 @@ export function useSessionController(id: string, starterPrompt: string) {
     toggleCompletionReminder: completionReminder.toggleCompletionReminder, dismissCompletionReminder: completionReminder.dismissCompletionReminder, viewCompletionResult,
     webToolsSaving, webToolsError, toggleWebTools,
     confirmSaving, confirmError, confirmNotice, toggleConfirmToolCalls, decideToolApproval,
-    queueSubmitting, queueCancelingId, enqueueFollowup, cancelQueuedFollowup,
+    queueSubmitting, queuePending, queueEdit, queueEditError, queueNotice, enqueueFollowup, cancelQueuedFollowup, moveQueuedFollowup, startQueueEdit, changeQueueEditText, cancelQueueEdit, saveQueueEdit,
     budgetOpen, setBudgetOpen, budgetSaving, budgetError, clearBudgetError, openBudget, saveBudget,
     checkpoint: checkpoint.checkpointView, checkpointLoading: checkpoint.checkpointLoading, checkpointError: checkpoint.checkpointError, checkpointNotice: checkpoint.checkpointNotice, checkpointDialogOpen: checkpoint.checkpointDialogOpen, checkpointGenerating: checkpoint.checkpointGenerating, checkpointClearing: checkpoint.checkpointClearing, openCheckpointDialog: checkpoint.openCheckpointDialog, closeCheckpointDialog: checkpoint.closeCheckpointDialog, generateCheckpoint: checkpoint.generateCheckpoint, clearCheckpoint: checkpoint.clearCheckpoint, checkpointResetDialogOpen: checkpoint.checkpointResetDialogOpen, checkpointResetting: checkpoint.checkpointResetting, checkpointRestoring: checkpoint.checkpointRestoring, openCheckpointResetDialog: checkpoint.openCheckpointResetDialog, closeCheckpointResetDialog: checkpoint.closeCheckpointResetDialog, resetContextCheckpoint: checkpoint.resetContextCheckpoint, restoreContextCheckpoint: checkpoint.restoreContextCheckpoint,
     stepLimitDialogOpen: stepLimit.stepLimitDialogOpen, stepLimitSaving: stepLimit.stepLimitSaving, stepLimitError: stepLimit.stepLimitError, stepLimitNotice: stepLimit.stepLimitNotice, openStepLimitDialog: stepLimit.openStepLimitDialog, closeStepLimitDialog: stepLimit.closeStepLimitDialog, clearStepLimitError: stepLimit.clearStepLimitError, saveStepLimit: stepLimit.saveStepLimit,

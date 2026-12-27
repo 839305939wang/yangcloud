@@ -1,10 +1,12 @@
 # Sessions 参考
 
-> 基线 v4.13.0，v4.17.0 增补可逆归档 §5.8，当前产品增补 **v4.93.0** · 2026-12-27 · 本页覆盖 Session 的创建、查询、更新、取消、归档、删除、状态机、预算与用量字段，以及控制台终端与 turn 的互斥关系。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [事件与流式](./api-events-and-streaming.md) · [会话可靠性](../guide/session-reliability.md) · [Agent 参考](./api-agents.md)。
+> 基线 v4.13.0，v4.17.0 增补可逆归档 §5.8，当前产品增补 **v4.94.0** · 2026-12-27 · 本页覆盖 Session 的创建、查询、更新、取消、归档、删除、状态机、预算与用量字段，以及控制台终端与 turn 的互斥关系。相关：[文档中心](../README.md) · [API 门户](./api.md) · [通用约定](./api-conventions.md) · [事件与流式](./api-events-and-streaming.md) · [会话可靠性](../guide/session-reliability.md) · [Agent 参考](./api-agents.md)。
 
 Session 是对话与执行的历史容器：它绑定一枚冻结的 Agent 快照、一个 Environment、可选的记忆库和预算。用户消息不是直接打到 Session 上的孤立接口，而是以事件写入（`POST /sessions/:id/events`），由后台 Runner 在每会话 Docker 沙箱中执行成 turn。本页只描述 Session 资源本身；事件的输入、历史分页、SSE 与运行时错误细节见 [事件与流式](./api-events-and-streaming.md)。实现见 `server/src/routes/cloud/sessions.ts`、`server/src/services/session-service.ts`、`server/src/serialize.ts` 与 `server/src/runner.ts`。
 
-**v4.93.0 多条有序排队后续（当前；既有 Session 投影扩展与会话子资源）**：入队 `POST /api/v1/cloud/sessions/:id/followups` 最多十条；`queued_followup` 仍为队首或 null，并新增 `queued_followups: {id,text,characters,created_at}[]`，按 FIFO 顺序；`DELETE …/followups/:followupId` 幂等撤回对应项，旧 `DELETE …/followups` 只撤队首以兼容旧客户端。满十条 409 `conflict_error`／`followup_full`；若提交时恰为空闲立即普通发送，`queued:false`。入队／撤回不改事件、turn、账本或 usage，不调模型或收费；待发由 Runner 逐个提升后成为正常 `user.message`、普通 turn 与聊天行。停止本轮不撤回，`requires_action` 暂不提升。完整形态见 [排队后续 API](./api-queued-followups.md) 与 [架构](../architecture/queued-followups.md)。
+**v4.94.0 排队消息原地编辑与相邻重排（当前；既有 Session 投影扩展与会话子资源）**：新增 `PATCH /api/v1/cloud/sessions/:id/followups/:followupId {text}` 原地改待发正文并保留 id／创建时间／位置；新增 `POST …/:followupId/move {direction:"up"|"down"}` 与相邻项交换，边界 `moved:false` 仍 200。两者成功返回最新 `followup`、有序 `followups` 与 `session`；400 为非法正文／方向，409 `conflict_error`／`followup_unavailable` 表示项已发送、撤回或不再是待发。不产生事件／turn／聊天／账本或模型调用；待发仍由 Runner 按最新顺序逐个提升。完整形态与限制见 [排队后续 API](./api-queued-followups.md) 与 [架构](../architecture/queued-followups.md)。
+
+**v4.93.0 多条有序排队后续（历史；既有 Session 投影扩展与会话子资源）**：入队 `POST /api/v1/cloud/sessions/:id/followups` 最多十条；`queued_followup` 仍为队首或 null，并新增 `queued_followups: {id,text,characters,created_at}[]`，按 FIFO 顺序；`DELETE …/followups/:followupId` 幂等撤回对应项，旧 `DELETE …/followups` 只撤队首以兼容旧客户端。满十条 409 `conflict_error`／`followup_full`；若提交时恰为空闲立即普通发送，`queued:false`。入队／撤回不改事件、turn、账本或 usage，不调模型或收费；待发由 Runner 逐个提升后成为正常 `user.message`、普通 turn 与聊天行。停止本轮不撤回，`requires_action` 暂不提升。完整形态见 [排队后续 API](./api-queued-followups.md) 与 [架构](../architecture/queued-followups.md)。
 
 **v4.90.0 结构化澄清（历史；无 Session API 字段或路由变更）**：既有 Session 资源及 SSE／事件接口结构不变，`stop_reason.type` 可能为 `requires_action`——idle 但正在等待用户回答，调用方不能把它当作已完成。内部 `AskUserQuestion` 调用仍写普通规范 `agent.tool_use`／`agent.tool_result`，无新事件类型；前端卡片只是投影，选择不会调 API；用户明确发送时仍是普通 `user.message` 并启动下一正常回。没有单独答案或跳过字段。详细契约见 [结构化澄清](./api-clarification.md)。
 

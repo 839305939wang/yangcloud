@@ -1,4 +1,6 @@
 # 配置参考
+
+> **v4.94.0**：排队消息原地编辑与相邻重排复用既有 `YANGCLOUD_*` 配置，不新增或修改环境变量；待发上限 10 条与每项 200000 字符仍为应用内常量。
 | `YANGCLOUD_CONTEXT_CHECKPOINT_MAX_CHARS` | `240000` | **v4.81.0** 摘要输入上界（有限整数 clamp 12000–600000）；实际取此值与 `floor(context_window) − maxTokens − 2048` 的较小者；字符按每字至少一 token 的保守上界，不保证特定 tokenizer，超出 413 不截断 |
 | `YANGCLOUD_CONTEXT_CHECKPOINT_MAX_TOKENS` | `4096` | **v4.81.0** 一次手动摘要模型调用的输出上限（有限整数 clamp 512–16384），参与窗口预算扣减，也非硬保证 |
 | `YANGCLOUD_CONTEXT_CHECKPOINT_TIMEOUT_MS` | `120000` | **v4.81.0** 辅助摘要调用的总等待／AbortController 超时（有限整数 clamp 5000–300000）；超时返回 504，不保存不记 YangCloud credits |

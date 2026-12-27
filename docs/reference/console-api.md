@@ -1,6 +1,8 @@
-# 控制台 API 参考（最新增补 v4.93.0；详细基线 v4.34）
+# 控制台 API 参考（最新增补 v4.94.0；详细基线 v4.34）
 >
-> **v4.93.0（当前；多条有序排队后续，无新增控制台 BFF 端点或字段）**：控制台仍调既有云 `POST /api/v1/cloud/sessions/:id/followups` 追加纯文字，使用公开 Session 的 `queued_followups` 有序数组（`queued_followup` 仍兼容队首），逐项撤回走 `DELETE …/followups/:followupId`；旧集合 DELETE 不再由界面使用。SSE 的 `user.message` 仅在内容精确拼合队首原文时移除那一项，其它排队项与本地草稿保留。待发列表、字符数、全文和真实禁用均来自服务端投影；入队／撤回不写规范事件、账本或调用模型。无控制台新路由、持久 API、鉴权或分页，见[排队后续 API](./api-queued-followups.md)。
+> **v4.94.0（当前；排队消息原地编辑与相邻重排，无新增控制台 BFF 端点或字段）**：控制台仍调既有云 `PATCH /api/v1/cloud/sessions/:id/followups/:followupId` `{text}` 保存原地编辑，调 `POST …/:followupId/move` `{direction:'up'|'down'}` 调整相邻顺序，继续用 `DELETE …/:followupId` 逐项撤回；使用公开 Session 的 `queued_followups` 有序数组（`queued_followup` 仍兼容队首）。编辑／重排期间只锁当前并发操作，失败保留编辑内容并聚焦；已提升／撤回项的未保存修改恢复回本地草稿或退出编辑。不新增控制台代理路由、持久 API、鉴权或分页，也不写规范事件、账本或调用模型；见[排队后续 API](./api-queued-followups.md)。
+>
+> **v4.93.0（历史；多条有序排队后续，无新增控制台 BFF 端点或字段）**：控制台仍调既有云 `POST /api/v1/cloud/sessions/:id/followups` 追加纯文字，使用公开 Session 的 `queued_followups` 有序数组（`queued_followup` 仍兼容队首），逐项撤回走 `DELETE …/followups/:followupId`；旧集合 DELETE 不再由界面使用。SSE 的 `user.message` 仅在内容精确拼合队首原文时移除那一项，其它排队项与本地草稿保留。待发列表、字符数、全文和真实禁用均来自服务端投影；入队／撤回不写规范事件、账本或调用模型。无控制台新路由、持久 API、鉴权或分页，见[排队后续 API](./api-queued-followups.md)。
 
 > **v4.69.0（历史；排队下一条后续消息，无新增控制台 BFF 端点或字段）**：控制台会话页忙碌时使用共享 Composer，显式「排队下一轮」调用云 `POST /api/v1/cloud/sessions/:id/followups`，原生撤回调用同路径 DELETE；不新增控制台代理路由、权限、分页或持久 API。`queued_followup` 来自公开 Session 投影并随既有响应替换，入队／撤回不写规范事件与账本，真正自动提升后由既有事件读取显示普通新用户消息和模型答复；SSE 事件／帧沿用既有类型。本地独立草稿与撤回原文合并不是数据库草稿；正文不进入私有证据或服务端日志。错误信封、分页、鉴权、静态资源不变，详情见 [排队后续 API](./api-queued-followups.md)。
 

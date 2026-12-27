@@ -1,6 +1,22 @@
-# 验收报告：v4.93.0 多条有序排队后续（v4.92.0 及更早为历史）
+# 验收报告：v4.94.0 排队消息原地编辑与相邻重排（v4.93.0 及更早为历史）
 
-> **当前事实：2026-12-27（Asia/Shanghai）· YangCloud v4.93.0** · [文档中心](../README.md) · [ADR-0117](../decisions/0117-multi-slot-followup-queue.md) · [实现架构](../architecture/queued-followups.md) · [排队后续 API](../reference/api-queued-followups.md) · [证据图库](./evidence-gallery.md)
+## 当前验收：v4.94.0 排队消息原地编辑与相邻重排
+
+> **当前事实：2026-12-27（Asia/Shanghai）· YangCloud v4.94.0** · [文档中心](../README.md) · [ADR-0118](../decisions/0118-queued-followup-edit-reorder.md) · [实现架构](../architecture/queued-followups.md) · [排队后续 API](../reference/api-queued-followups.md) · [证据图库](./evidence-gallery.md)
+
+**交付与边界**：忙碌回合里已经排队的消息在真正发送前，现在可以原地修改正文，也可以上移或下移一格；每会话仍最多 **10 条纯文字 FIFO**。`PATCH /api/v1/cloud/sessions/:id/followups/:followupId` 只接受 `{text}`，按既有规则规范化并重算字符数，保留 id／`created_at`／`queue_position`；非法、空或超长仍返回 400 `invalid_request_error`／`invalid_followup` 及既有可操作原文案，已发送／撤回／缺行则返回 409 `conflict_error`／`followup_unavailable`。`POST …/:followupId/move` 只接受 `direction: 'up' | 'down'`，在同步事务里与相邻项换位，用临时位置避开 `(session_id, queue_position)` 唯一约束；队首上移或队尾下移仍 200 并返回 `moved:false`，非法方向 400 `invalid_followup_direction`，缺行或已离队 409。编辑、重排和边界请求都只动待发元数据：不写 events／chat／turns／usage／webhook，不调用模型；移动是步进命令而非幂等，没有版本号或冲突合并。Runner 仍只在上一轮真实 `idle` 后按当前顺序每次提升队首，停止本轮不撤回队列；编辑不改变 id／时间／槽位，重排不改变正文，提升时把已保存的新正文作为普通用户消息与回合边界。界面每项有上移、下移、编辑和撤回；编辑框有明确标签、实时码点计数、Enter 换行、Ctrl/⌘+Enter 保存、Esc 取消，空／超长就地以 `role=alert` 报错、`aria-invalid` 且关联说明，失败后焦点回到编辑框并保留原文以便修正；成功及移动用 polite live region 说明尚未发送，焦点跟随同一条目到新顺序。切换编辑／移动期间禁用新增入队并说明原因；SSE 或外部变化使正在编辑／已提升／撤回的项离开队列时，未保存文字恢复到独立本地草稿或退出编辑，不静默丢弃、不发消息。不含拖拽任意排序、图片／附件排队、定时、并行回合、中途注入、版本号或新 ENV／依赖／表／迁移。见 [ADR-0118](../decisions/0118-queued-followup-edit-reorder.md)。
+
+**真实浏览器验收**：加固生产真实 Chrome159，自建隔离 OpenCode Go Flash `direct` Agent 与 QA 会话；桌面 1440×900 真实鼠标与手机 390×844 真实触控各 **65/65**（共 **130/130**），console／runtime／log／http 错误数组全空，自有会话 DELETE 200→GET404、自建 Agent 归档 200。真实首轮运行中经 UI 依次排 A／B／C 并独立保留本地草稿；逐项原地编辑保存 B→B2 与多行 A2，检查空编辑被拦截并保留原文、超长校验、键盘快捷键、按钮命名与手机触达尺寸；A 上移／C 下移边界保持顺序；随后经 UI 上移 C 两次到队首，再把 A2 下移到末尾，得到 C→B2→A2，硬刷新保留重排与全文。真实运行网络聚合为 3 次入队 POST、2 次 PATCH、3 次 move、0 次 DELETE；待发阶段不产生 events／chat／turns／usage／webhook。首轮结束后 Flash 按新顺序自动处理 C、编辑后的 B2、多行编辑后的 A2：共四轮真实 `end_turn`、四次已记录模型请求、零工具调用、无 `session.error`，最终 credits 桌面 0→**0.58**／手机 0→**0.63**；本地草稿从未发送，硬刷新后四轮历史、用量与草稿保持。自动检查和真实截图复查发现并修复缺陷：空编辑点保存失败时焦点留在保存按钮而未回到编辑框；现在错误出现时重新聚焦编辑框并保留修改，保存按钮再次点击也先还焦，修复后双视口全部重跑通过。最终报告归档为 [桌面脱敏 JSON](../evidence/v4.94.0-followup-edit-reorder-desktop-live.json) 与 [手机脱敏 JSON](../evidence/v4.94.0-followup-edit-reorder-mobile-live.json)。
+
+**自动门槛**：`tests/session-followup.test.ts`（`pnpm test:session-followup`）**14 项通过**（较 v4.93 的 10 项新增 4 项）：编辑纯函数与服务端共享 200000 码点上限、Unicode 计数与错误文案，SSR 逐项编辑／上移／下移／撤回控件、边界禁用、`aria-invalid`／`role=alert`／描述关联、保存／取消标签、44px 触控与编辑滚动样式；PATCH 规范化持久化、保留 id／时间／位置、重复编辑幂等、非法／超长 400、缺行／跨会话／归档删除 409／404、租户隔离及五类侧操作零写入；move 上下边界 200 `moved:false` 不写库、相邻交换、非法方向 400、缺行 409、并发换位后仍为唯一连续的 1..N 且不丢项；按编辑与重排后的顺序逐个提升新正文、已提升或撤回旧 id 的编辑／移动 409、撤回仍幂等返回 false 并带回编辑后正文。全量 `pnpm verify` 退出 0（`.research/qa/v494-final-verify.log`）：所有测试套件通过（含契约 33 项、真实 Docker Runtime 35 项、架构 7 项）／**275 TS/TSX 模块／275 节点／0 本地环／0 层违规／Session 组合 101 模块／Vite 2018**。最终构建资产 `index-DwxmZsTl.js` 1,255.99kB（gzip 371.90）、`index-a_ya6TYG.css` 388.98kB（gzip 72.46）、懒加载 `TerminalPanel-DWHfJt_F.js` 344.46kB（gzip 88.82）与 `TerminalPanel-6GBZ9nXN.css` 5.24kB（gzip 1.92）；只有体积提示。
+
+**文档校验**：`pnpm docs:check` 退出 0：288 个 Markdown（287 篇 docs）、8906 个相对链接、287 篇可达、13 张图、1098 个 PNG、围栏错误 0、秘密命中 0、错误 0。
+
+**可访问性与未覆盖边界**：两视口各八状态真实 Axe `violations=[]`、`violationNodes=0`；通过节点数桌面依次 [39,42,42,42,42,42,42,41]、手机 [39,42,42,42,42,42,42,43]。未判定的 `color-contrast` incomplete 仍在，桌面依次 [4,7,8,8,7,7,8,75]、手机 [2,5,6,6,5,5,5,73]，绝不当通过或 WCAG 认证。自动检查不等于人工视觉或读屏器验收；只验证自建隔离夹具、代表模型／Chrome 与生产构建，不保证所有列表／浏览器／缩放／读屏器。两个标签页并发编辑同一条时后写覆盖，不提供版本合并；move 是步进命令，重试前需刷新确认顺序；单机 Docker 共享内核非 VM／HA／恰好一次，软预算只在调用前检查可超一格，模型答复语义未核验。
+
+## 历史验收：v4.93.0 多条有序排队后续（原交付记录）
+
+> **当时事实：2026-12-27（Asia/Shanghai）· YangCloud v4.93.0** · [文档中心](../README.md) · [ADR-0117](../decisions/0117-multi-slot-followup-queue.md) · [实现架构](../architecture/queued-followups.md) · [排队后续 API](../reference/api-queued-followups.md) · [证据图库](./evidence-gallery.md)
 
 **交付与边界**：忙碌回合中原本只能留一条排队消息，本轮把「排队下一轮」扩成每会话最多 **10 条纯文字 FIFO**。`session_followups` 以 `queue_position` 排序并保留原行迁移；Session 保留 `queued_followup` 为首项、另增有序 `queued_followups`。`POST /api/v1/cloud/sessions/:id/followups` 追加队尾，满额 409 `conflict_error`／`followup_full`；新 `DELETE …/followups/:followupId` 幂等撤回指定项，旧集合 DELETE 只撤队首。入队与撤回只有元数据：不产生事件／聊天行／turn／账本，不发 Webhook、不调用模型。Runner 只在上一轮真实 `idle`（及可恢复的合法 idle）后，每次把队首提升为普通 `user.message`、queued turn 和聊天行再走既有 drain；`requires_action`、终止／归档／删除、终态或检查点在途时不提升。停止本轮不撤回队列。界面按发送顺序展示每条的位置、字符数与可聚焦全文，有逐条撤回；撤回原文放回输入框现有本地草稿前并保留两者。不含编辑／重排、图片排队、并行回合、中途注入或定时排队，无新 ENV／依赖／表。见 [ADR-0117](../decisions/0117-multi-slot-followup-queue.md)。
 

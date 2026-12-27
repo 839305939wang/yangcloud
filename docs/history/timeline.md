@@ -1,6 +1,6 @@
 # 开发时间线与版本演进
 
-> 2026-12-27 · v4.93.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-27 · v4.94.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
@@ -458,7 +458,17 @@
 
 尚未修复的边界不藏在本历史里：列在[路线与边界](./roadmap-and-limits.md)并保持验收“未验证/未做”的描述。本时间线只记录版本事实和关键纠正；细的逐轮长记录在 [v1.0 开发日志](../archive/v1.0/06-DEVELOPMENT-LOG.md)、[v2.1 生产记录](../archive/v2.1-production.md) 与各 ADR。
 
-## v4.93.0 多条有序排队后续消息：留下十条，按顺序继续（当前）
+## v4.94.0 排队消息原地编辑与相邻重排：发送前改得准，顺序排得清（当前）
+
+- 真实使用与范围：v4.93 已能留下十条 FIFO 待发，但写错只能撤回重排、想调整先后只能删掉再入队。本轮在既有待发元数据上增加原地编辑与相邻上移／下移：编辑只改正文，保留 id／创建时间／位置；重排只在事务里交换相邻项位置，边界 `moved:false`；`move` 是步进命令而非幂等。仍最多十条纯文字，不支持拖拽、图片排队、多活跃回合、中途注入或定时发送。
+
+- 服务端：`server/src/session-followups.ts` 新增 `updateQueuedFollowupText(id, sessionId, text)` 与 `reorderQueuedFollowup(sessionId, followupId, 'up'|'down')`；后者在同一事务中以临时位置 `max+1` 三步换位避开 `UNIQUE(session_id, queue_position)`。`server/src/routes/cloud/sessions.ts` 新增 `PATCH /api/v1/cloud/sessions/:id/followups/:followupId` 与 `POST …/:followupId/move`，非法正文／方向 400，已发送／撤回／不再是待发 409 `followup_unavailable`；成功返回最新 `followup`、有序 `followups` 与 `session`。两者只改待发元数据，不写事件／聊天／turn／usage／Webhook，也不调用模型；无新表、列、迁移、ENV、依赖或权限边界，见 [ADR-0118](../decisions/0118-queued-followup-edit-reorder.md) 与 [排队架构](../architecture/queued-followups.md)。
+
+- 前端：`queuedFollowup.ts` 新增 200000 字符上限与编辑校验纯函数；`QueuedFollowupBar.tsx` 为每项提供上移／下移／编辑／撤回、内联 textarea（Ctrl/⌘+Enter 保存、Esc 取消、Enter 换行）、Unicode 字符计数、`aria-invalid`／关联错误／`role=alert` 与焦点管理，空编辑本地拦截不发送 PATCH；保存／移动只锁当前并发操作，边界按钮真实禁用并有原因。`useSessionController.ts` 在已提升或撤回时把未保存修改恢复回本地草稿或退出编辑，重载／SSE 外部变化同样收敛。手机 44px 触控与编辑时滚动高度沿用既有布局边界。
+
+- 验证：`pnpm test:session-followup` 14 项通过；真实 Chrome159 两视口各 **65/65**（共 130/130），覆盖编辑 B→B2 与多行 A→A2、空编辑校验失败后重新聚焦、C 两次上移、A2 下移、边界与刷新持久、真实模型按 C→B2→A2 依次处理且未发送原 A／B／草稿，网络仅 3 次入队 POST、2 次 PATCH、3 次 move、0 次 DELETE、1 次普通事件 POST，自建会话与 Agent 清理，console／runtime／log／http 错误全空。两视口各八态 axe `violations=[]`、violationNodes=0，但 color-contrast incomplete 仍在（桌面 [4,7,8,8,7,7,8,75]、手机 [2,5,6,6,5,5,5,73] 节点），绝不当通过或 WCAG。桌面账单 0→0.58 credits／手机 0→0.63 credits，归档 26 张 PNG 与 2 份脱敏 JSON。完整自动与发布数字见[验收报告](../verification/acceptance-report.md)。
+
+## v4.93.0 多条有序排队后续消息：留下十条，按顺序继续（历史）
 
 - 真实使用与同快照审计：v4.69 每会话只容一条待发，长任务中要继续安排两三条后续，只能等本轮结束或反复回来排队。本轮把回合中「排队下一轮」扩为最多十条纯文字 FIFO；界面逐项展示第几条、字符数与可聚焦全文，可单独撤回，原文排回现有草稿前并保留两者。停止本轮不撤回，不并行、不中途注入、不编辑／重排、不排图片。
 

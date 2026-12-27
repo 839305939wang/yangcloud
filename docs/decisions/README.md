@@ -1,4 +1,6 @@
-**0117 为 v4.93.0 当前**：忙碌会话可按顺序排队最多十条纯文字后续，逐项撤回并把原文排回现有草稿前；Runner只在真正空闲后逐个提升队首为普通回合，停止不撤回（[ADR-0117](0117-multi-slot-followup-queue.md)）。
+**0118 为 v4.94.0 当前**：排队消息在真正发送前可原地编辑正文、上移或下移一格；只更新待发元数据，保留 id／时间／位置（编辑）或相邻位置（移动），不写规范历史、不调用模型，停止仍不撤回（[ADR-0118](0118-queued-followup-edit-reorder.md)）。
+
+**0117 为 v4.93.0 历史**：忙碌会话可按顺序排队最多十条纯文字后续，逐项撤回并把原文排回现有草稿前；Runner只在真正空闲后逐个提升队首为普通回合，停止不撤回（[ADR-0117](0117-multi-slot-followup-queue.md)）。
 
 **0116 为 v4.92.0 历史**：带预填首项任务创建后，一次性滚入并聚焦任务文本（光标在开头），仅取消这一预填流程的重复成功提示，避免遮挡（[ADR-0116](0116-starter-prompt-reveal.md)）。
 
@@ -68,6 +70,7 @@
 
 | ADR | 决定 | 主要后果 |
 |---|---|---|
+| [0118](0118-queued-followup-edit-reorder.md) | v4.94.0 排队消息原地编辑与相邻重排：`PATCH …/followups/:followupId` 只改规范化正文并保留 id／`created_at`／位置；`POST …/:followupId/move` 逐步交换相邻 `queue_position`，边界 `moved:false`，缺行／已提升返回 409 `followup_unavailable`，非法方向 400。只动待发元数据，不写规范历史／事件／turn／账本／webhook，不调用模型；Runner 仍只在真正空闲后按当前顺序提升队首。界面每项可编辑、上移、下移、撤回；空值／超长就地校验、错误后还焦、范围警告、焦点跟随同一项；SSE／外部变化离开队列时未保存文字恢复草稿。真实两视口各65/65（共130/130），verify 退出 0（`tests/session-followup.test.ts` 14 项／契约33项／真实 Docker Runtime 35项／架构7项／275模块／Vite2018）；两视口各八态 axe violations=[]、violationNodes=0，但 `color-contrast` incomplete 不当通过；归档26 PNG＋2 JSON。 | 无新表／列／迁移／ENV／依赖／Runtime 能力、无新事件或强冲突合并；两个标签页并发编辑同一条后写覆盖、无版本号；移动是步进命令非幂等；不支持拖拽任意排序、附件或定时。 |
 | [0117](0117-multi-slot-followup-queue.md) | v4.93.0 多条有序排队后续：每会话最多 10 条纯文字 FIFO，保留队首 `queued_followup` 并新增 `queued_followups`；逐项 DELETE 可撤回，旧集合 DELETE 只撤队首；Runner只在真正 idle 后提升队首为普通新回合。排队仅元数据，不写事件／账本／不调用模型；停止不撤回，等待回答／终端／摘要时不提升。真实两视口各52/52，verify全绿（新测试10项／275模块／Vite2018）；axe violations=[]而 contrast incomplete 不当通过。 | 移除 `session_id UNIQUE`，迁移增加 `queue_position` 保留旧行；无新表／ENV／依赖／额外公开路由类别。列表有界滚动，不支持编辑／重排／图片／并行。 |
 | [0116](0116-starter-prompt-reveal.md) | v4.92.0 首项任务揭示：带 starter 的创建后只消费一次，回顶并把 composer 滚入视口，聚焦输入框、光标置开头；截图发现并取消会盖住任务框与发送按钮的两条重复成功 toast，保留空 starter 的提示。纯前端、不自动发送，三视口 Chrome 各27/27；axe violations=[]，contrast incomplete 不当通过。 | 只改首次交接与两条成功提示；无新 API／表／ENV／依赖／模型调用，不承诺任意缩放或视口不需滚动。 |
 | [0115](0115-tool-approval.md) | v4.91.0 执行前确认：按会话 opt-in，只在 execute／consult 的 Bash、Write、Edit 执行前等待一次用户允许或拒绝；完整显示模型输入，未允许不执行，审批等待不释放普通输入框但保留草稿。决策仅同工作区成员可提交，内存等待重启／取消即失效并 fail-closed；非通用审批权限，其他工具与间接访问不在边界内。真实两视口各46/46，verify 全绿（新增7项工具审批测试、Runtime35项）／274模块／Vite2017；axe violations=[] 但 contrast incomplete 不当通过或 WCAG。 | 不新增表、依赖或ENV，ensureColumn 追加 sessions.confirm_tool_calls；新增 console 决策端点、规范事件及短期 capability。没有审批持久化／通知／多批准人。 |

@@ -4151,6 +4151,35 @@ body.modal-open { overflow: hidden; }
 .session-main.has-composer-queue { height: auto; max-height: none; }
 .session-main.has-composer-queue .chat-scroll { flex: 0 0 clamp(180px, 32dvh, 320px); }
 
+/* v4.94.0 · Edit queued text and swap neighbouring pending messages in place */
+.composer-queue-notice { margin: 7px 0 0; padding: 7px 9px; border: 1px solid #a7c2b0; border-radius: 8px; background: #fff; color: #1d4a35; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.composer-queue-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; margin-left: auto; }
+.composer-queue-item .composer-queue-actions .composer-queue-cancel { margin-left: 0; }
+.composer-queue .composer-queue-move, .composer-queue .composer-queue-edit, .composer-queue .composer-queue-edit-cancel { flex: none; border-color: #a7c2b0; background: #fff; color: #1e4e38; }
+.composer-queue .composer-queue-move:hover:not(:disabled), .composer-queue .composer-queue-edit:hover:not(:disabled), .composer-queue .composer-queue-edit-cancel:hover:not(:disabled) { border-color: #729e83; background: #edf6ee; color: #173f2d; }
+.composer-queue .composer-queue-save { flex: none; }
+.composer-queue-item.is-editing { border-color: #6f9980; background: #fff; box-shadow: 0 0 0 1px rgba(45, 108, 78, .10); }
+.composer-queue-edit-panel { display: flex; flex-direction: column; gap: 6px; margin-top: 7px; }
+.composer-queue-edit-input { width: 100%; min-height: 92px; max-height: min(34vh, 220px); padding: 8px 10px; border: 1px solid #6f9980; border-radius: 8px; background: #fff; color: #182920; font: inherit; font-size: 13px; line-height: 1.65; resize: vertical; overflow-y: auto; }
+.composer-queue-edit-input:focus-visible { outline: 2px solid #2d6c4e; outline-offset: 1px; }
+.composer-queue-edit-input[readonly] { background: #f3f6f1; color: #3d4e42; }
+.composer-queue-edit-hint { margin: 0; color: #365241; font-size: 11px; line-height: 1.55; }
+.composer-queue-edit-error { display: flex; align-items: flex-start; gap: 6px; margin: 0; padding: 7px 9px; border: 1px solid #dba3a0; border-radius: 8px; background: #fff4f2; color: #7a1f1a; font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }
+.composer-queue-edit-error svg { flex: none; margin-top: 2px; }
+.composer-queue-edit-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
+.composer-queue-item .btn:focus-visible { outline: 2px solid #2d6c4e; outline-offset: 2px; }
+.composer-queue-list:has(.composer-queue-item.is-editing) { max-height: min(46vh, 420px); }
+@media (max-width: 600px) {
+  .composer-queue-actions { width: 100%; margin-left: 0; justify-content: flex-start; gap: 7px; }
+  .composer-queue .composer-queue-move, .composer-queue .composer-queue-edit, .composer-queue .composer-queue-edit-cancel, .composer-queue .composer-queue-save { min-height: 44px; padding: 0 12px; font-size: 12px; }
+  .composer-queue-list:has(.composer-queue-item.is-editing) { max-height: min(42vh, 380px); }
+  .composer-queue-edit-input { min-height: 104px; font-size: 16px; line-height: 1.6; }
+  .composer-queue-edit-hint { font-size: 11.5px; line-height: 1.6; }
+  .composer-queue-edit-actions { width: 100%; justify-content: flex-start; gap: 7px; }
+  .composer-queue-edit-actions .btn { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) { .composer-queue .composer-queue-move, .composer-queue .composer-queue-edit, .composer-queue .composer-queue-edit-cancel { transition: none; } }
+
 /* v4.70.0 — Literal search across saved answers, their shared notes and session titles. */
 .saved-answers-search { padding: 12px 22px 13px; border-bottom: 1px solid #e2e8df; background: #f9fbf7; }
 .saved-answers-search-label { display: block; margin: 0 0 6px; color: #263f31; font-size: 12px; font-weight: 700; line-height: 1.5; }

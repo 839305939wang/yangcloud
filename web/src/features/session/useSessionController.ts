@@ -32,6 +32,7 @@ import { sessionPinCopy } from './sessionPin';
 import { restoreCanceledFollowup } from './queuedFollowup';
 import { sessionGoneMessage } from './sessionGone';
 import { sessionBrowseReturnTo } from './sessionBrowse';
+import { shouldRevealStarterPrompt } from './starterReveal';
 
 export type PendingImage = { localId: string; name: string; previewUrl: string; status: 'uploading' | 'ready' | 'error'; fileId?: string; mimeType?: string; width?: number; height?: number; sizeBytes?: number; error?: string; file?: File };
 
@@ -61,6 +62,9 @@ export function useSessionController(id: string, starterPrompt: string) {
   const [connection, setConnection] = useState<'connecting' | 'live' | 'reconnecting' | 'closed'>('connecting');
   const draft = useSessionDraft(id, starterPrompt);
   const input = draft.text;
+  // SessionDetail clears the one-shot navigation state immediately; remember whether this mount supplied a starter task.
+  const starterPromptRef = useRef(starterPrompt.trim());
+  const starterRevealConsumedRef = useRef(false);
   const [pendingImages, setPendingImages] = useState<PendingImage[]>([]);
   const pendingImagesRef = useRef<PendingImage[]>([]);
   pendingImagesRef.current = pendingImages;
@@ -153,7 +157,7 @@ export function useSessionController(id: string, starterPrompt: string) {
   };
   // Modal close restores its opener on the next frame. Waiting two frames lets an explicit
   // replacement land focus in the composer after that restoration instead of being stolen back.
-  const focusComposerSoon = (caretAtEnd = false) => {
+  const focusComposerSoon = (caretAtEnd = false, caretAtStart = false) => {
     cancelComposerFocus();
     composerFocusFrameRef.current = window.requestAnimationFrame(() => {
       composerFocusFrameRef.current = window.requestAnimationFrame(() => {
@@ -165,6 +169,10 @@ export function useSessionController(id: string, starterPrompt: string) {
           el.setSelectionRange(el.value.length, el.value.length);
           // A programmatic append can leave the caret at the end while the textarea stays scrolled to its start.
           el.scrollTop = el.scrollHeight;
+        } else if (caretAtStart) {
+          // A prefilled task is for review: start at the beginning instead of the appended end.
+          el.setSelectionRange(0, 0);
+          el.scrollTop = 0;
         }
         // Reveal the complete composer (controls and inline notice), not only the text box.
         (el.closest('.composer-area') || el).scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
@@ -204,6 +212,18 @@ export function useSessionController(id: string, starterPrompt: string) {
   }, [id]);
 
   useEffect(() => { if (!input && reuseNotice) setReuseNotice(''); }, [input, reuseNotice]);
+
+  // A template or reused question is only a draft. Bring its text box and send button into view and focus it for review;
+  // never auto-send. Loading, an unusable session, or a restored local draft must not trigger this reveal.
+  useEffect(() => {
+    if (starterRevealConsumedRef.current) return;
+    if (!shouldRevealStarterPrompt({
+      starterPrompt: starterPromptRef.current, restoredDraft: draft.restored, loading, loadError,
+      sessionStatus: session?.status ?? null, archived: !!session?.archived_at,
+    })) return;
+    starterRevealConsumedRef.current = true;
+    focusComposerSoon(false, true);
+  }, [draft.restored, loading, loadError, session]);
 
   useEffect(() => {
     const onPageHide = (event: PageTransitionEvent) => { if (!event.persisted) abandonPendingImages(pendingImagesRef.current); };

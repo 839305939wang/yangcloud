@@ -1,4 +1,6 @@
-**0115 为 v4.91.0 当前**：可为当前会话开启 Bash、Write、Edit 的执行前确认；先看完整调用，等待期间草稿保留，未获允许不执行（[ADR-0115](0115-tool-approval.md)）。
+**0116 为 v4.92.0 当前**：带预填首项任务创建后，一次性滚入并聚焦任务文本（光标在开头），仅取消这一预填流程的重复成功提示，避免遮挡（[ADR-0116](0116-starter-prompt-reveal.md)）。
+
+**0115 为 v4.91.0 历史**：可为当前会话开启 Bash、Write、Edit 的执行前确认；先看完整调用，等待期间草稿保留，未获允许不执行（[ADR-0115](0115-tool-approval.md)）。
 
 **0114 为 v4.90.0 历史**：缺关键信息时可停下用结构化问题向用户确认；选择只追加进普通消息草稿，用户明确发送才继续（[ADR-0114](0114-structured-clarification.md)）。
 
@@ -64,6 +66,7 @@
 
 | ADR | 决定 | 主要后果 |
 |---|---|---|
+| [0116](0116-starter-prompt-reveal.md) | v4.92.0 首项任务揭示：带 starter 的创建后只消费一次，回顶并把 composer 滚入视口，聚焦输入框、光标置开头；截图发现并取消会盖住任务框与发送按钮的两条重复成功 toast，保留空 starter 的提示。纯前端、不自动发送，三视口 Chrome 各27/27；axe violations=[]，contrast incomplete 不当通过。 | 只改首次交接与两条成功提示；无新 API／表／ENV／依赖／模型调用，不承诺任意缩放或视口不需滚动。 |
 | [0115](0115-tool-approval.md) | v4.91.0 执行前确认：按会话 opt-in，只在 execute／consult 的 Bash、Write、Edit 执行前等待一次用户允许或拒绝；完整显示模型输入，未允许不执行，审批等待不释放普通输入框但保留草稿。决策仅同工作区成员可提交，内存等待重启／取消即失效并 fail-closed；非通用审批权限，其他工具与间接访问不在边界内。真实两视口各46/46，verify 全绿（新增7项工具审批测试、Runtime35项）／274模块／Vite2017；axe violations=[] 但 contrast incomplete 不当通过或 WCAG。 | 不新增表、依赖或ENV，ensureColumn 追加 sessions.confirm_tool_calls；新增 console 决策端点、规范事件及短期 capability。没有审批持久化／通知／多批准人。 |
 | [0114](0114-structured-clarification.md) | v4.90.0 结构化澄清：execute／consult 有工具回合的 AskUserQuestion 询问 1–4 题、每题 2–6 选项，单选／多选／补充，单独调用成功即 requires_action 等待用户，不追加模型调用；前端只在 idle＋成功规范结果时显示原生控件卡片，选择只是本地草稿文本，不自动发送、不改历史或触发计费。真实两视口各44/44，verify 全部测试套件通过（逐套输出可数 652 项检查）／270 TS/TSX 模块／Vite2015；axe violations=[]，color-contrast incomplete 不当通过或 WCAG。 |
 | [0113](0113-agent-authored-skills.md) | v4.89.0 Agent 编写技能：execute／consult 的 SkillWrite 经 turn capability `/v1/skill`（独立写入配额默认2、夹1–8）；create 默认停用并记录来源会话／回合，update 仅限本轮绑定技能、追加不可变版本、重复幂等；不改本轮激活正文／旧版本，不自动启用或绑定。真实两视口各30/30，自动645项／267模块／Vite2013；axe violations=[] 但 color-contrast incomplete 不当通过或 WCAG。 | 无新表、列迁移、公开 REST 或依赖；新增 ENV 与技能调用；模型写入是即时持久化的引导能力，不是权限边界、安全审核或语义核验 |

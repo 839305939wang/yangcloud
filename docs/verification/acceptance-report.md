@@ -1,6 +1,18 @@
-# 验收报告：v4.91.0 执行前确认与工具调用等待（v4.90.0 及更早为历史）
+# 验收报告：v4.92.0 场景模板首项任务揭示（v4.91.0 及更早为历史）
 
-> **当前事实：2026-12-27（Asia/Shanghai）· YangCloud v4.91.0** · [文档中心](../README.md) · [ADR-0115](../decisions/0115-tool-approval.md) · [实现架构](../architecture/tool-approval.md) · [API 与状态](../reference/api-tool-approval.md) · [证据图库](./evidence-gallery.md)
+> **当前事实：2026-12-27（Asia/Shanghai）· YangCloud v4.92.0** · [文档中心](../README.md) · [ADR-0116](../decisions/0116-starter-prompt-reveal.md) · [实现架构](../architecture/starter-prompt-reveal.md) · [证据图库](./evidence-gallery.md)
+
+**交付与边界**：从场景模板创建专属智能体，再经新会话向导带入首项任务时，页面先回顶并把组合器滚入视口，聚焦输入框、把光标和文本区滚动置开头，让已经填入的272字符任务从第一句起完整可读可编辑、发送按钮同时可见。只对全新、已加载、无错、未归档／终止且没有恢复草稿的非空首项任务消费一次，不改写、不截断、不自动发送，也不替换用户本地草稿。真实截图复核又发现并修复：模板与新会话创建发的两条成功 toast 固定在底部，会压住刚露出的输入框与发送按钮；现在带预填任务的这两条创建不再重复提示，由已聚焦且完整可见的草稿本身确认成功，空首项任务与普通创建仍保留原 toast。没有新 API、表、列、ENV、依赖、后台任务或模型调用；不保证任意字号、缩放或极小视口无需滚动。见 [ADR-0116](../decisions/0116-starter-prompt-reveal.md)。
+
+**真实浏览器验收**：加固生产真实 Chrome159，用场景模板入口创建自有的隔离 Agent 与 QA 会话；桌面1440×900真实鼠标、紧凑桌面1400×804真实鼠标、手机390×844真实触控各 **27/27**（共 **81/81**），console／runtime／log／http 错误数组全空；自建会话 DELETE 200→GET404，自建 Agent 归档200。每视口从模板搜索、模板详情到新会话向导，真实创建后任务全文已填入并聚焦，textarea 的 scrollTop 与选择区为0；初始页面定位桌面 scrollY=3、紧凑38、手机212，使任务文字区和发送按钮均在视口内。真实输入修改／追加后原任务内容仍保留，仍只是本地草稿：会话空闲，模型调用／用量 credits／账本写入／规范事件均为0。滚动后文字区与发送按钮中心的 `elementFromPoint` 各自命中自身，toast 数0，无浮层挡点击；真实硬刷新后恢复精确草稿，scrollY=0、焦点不自动抢占，也不重播滚动。修复前首轮检查已过27项但终态截图暴露了 toast 遮挡，已修并重新跑完三视口；最终报告为 `.research/qa/v492-{desktop,short,mobile}-live.json`（归档副本见证据目录）。
+
+**自动门槛**：新增 `tests/starter-reveal.test.ts`（`pnpm test:starter-reveal`）**4项通过**：校验纯判断对非空、去空白与空任务的条件，以及控制器消费一次、Templates／NewSessionModal 对预填任务不再发旧重复提示的接线。全量 `pnpm verify` 退出 0（`.research/qa/v492-final-verify.log`）：所有测试套件通过／**275 TS/TSX模块／275节点／0本地环／0层违规／Session组合101模块／Vite2018**。最终构建资产 `index-CqRP3wnp.js`1,245.79kB（gzip368.88）、`index-BVvm5zGy.css`384.86kB（gzip71.90）及懒加载研究终端资产。
+
+**文档校验**：`pnpm docs:check` 退出 0：286 个 Markdown（285 篇 docs）、8752 个相对链接、285 篇可达、13 张图、1052 个 PNG、围栏错误 0、秘密命中 0、错误 0。
+
+**可访问性与未覆盖边界**：三视口各六状态实际 Axe violations=[]且 violationNodes=0；desktop incomplete color-contrast 节点依次[18,2,0,3,3,3]，紧凑desktop [20,1,0,5,5,5]，mobile [17,1,1,2,2,2]，工具未判定的 incomplete 绝不当通过或 WCAG 认证。自动检查不等于人工视觉或读屏器验收；本轮真实 Chrome 仅是自建隔离模板流程，不证明所有页面再无 toast 遮挡、任意缩放／字体／视口不需滚动或其它浏览器。只代表该浏览器与生产构建，不涉及模型语义或费用变化。单机 Docker 共享内核非强 VM／HA／恰好一次，软预算可超一格，模型答复语义未核验。
+
+## 历史验收：v4.91.0 执行前确认与工具调用等待（原交付记录）
 
 **交付与边界**：空闲会话右栏新增原生「执行前确认」开关。每会话 `confirm_tool_calls` 默认关，只影响之后 execute／consult 的普通工具步；开启后 Bash、Write、Edit 在真正执行前等待用户。宿主为短期 turn capability 提供 /v1/approval，Runtime 先暂停并请求决定；规范 `agent.tool_approval_requested` 保存完整模型输入，待确认卡展示命令全文／文件路径／待写内容或替换原文、风险及原生「允许本次执行／不允许，继续对话」。只有 approved 才追加 `agent.tool_use` 并执行；denied、cancelled 或 unavailable 返回错误工具结果，文件不被写入。开关复用既有会话更新接口，严格布尔且仅空闲可改，忙碌／终止 409，同值无事件；不修改冻结 Agent、历史、模型、预算或其它会话。等待期间输入区显示专用等待条和停止按钮，普通 composer 卸载但本地草稿与待发内容保留，决定后恢复。移动端真实验收发现祖先 overflow 隐式滚动会把待确认卡裁出视口、普通输入区又挤压卡片：后改 overflow:clip 并把标题对齐在固定顶栏下，改用紧凑等待条；重跑完整可见。新增 console 决策端点 `POST /api/console/sessions/:id/tool-approvals/:approvalId/decision`；无新表、依赖或 ENV，经 ensureColumn 追加 `sessions.confirm_tool_calls`。等待登记只在宿主内存，取消、替换或重启会作废旧项并 fail-closed；没有持久待办、提醒、多批准人。direct／recap／无工具收尾不触发，其他工具、技能、网络或获批 Bash 内的间接操作不在边界内；不是通用权限控制。
 

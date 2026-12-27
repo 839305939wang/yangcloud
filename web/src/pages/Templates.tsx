@@ -5,6 +5,7 @@ import { consoleApi, errorMessage } from '../api';
 import { useApp } from '../store';
 import type { Agent, PageResponse, ScenarioTemplate } from '../types';
 import { useUnsavedChanges } from '../unsaved';
+import { shouldToastAfterStarterCreation } from '../features/session/starterReveal';
 import { AgentGlyph, Button, EmptyState, Field, LoadingBlock, Modal, PageHeader, Pagination, Pill, Select, cx, useDebouncedValue, usePagedQuery } from '../components';
 
 type Catalog = PageResponse<ScenarioTemplate> & {
@@ -53,8 +54,8 @@ export default function TemplatesPage() {
     try {
       const res = await consoleApi<{ agent: Agent; template_id: string }>('/templates/' + useTpl.id + '/instantiate', { method: 'POST', body: { name: trimmed, model } });
       await refreshBoot();
-      toast('已创建专属智能体，并把第一项任务放进输入框。');
       const starter = useTpl.starter_prompt;
+      if (shouldToastAfterStarterCreation(starter)) toast('已创建专属智能体。');
       releaseUse();
       setUseTpl(null);
       navigate('/sessions?new=1&agent=' + encodeURIComponent(res.agent.id), { state: { starterPrompt: starter, starterTitle: trimmed } });

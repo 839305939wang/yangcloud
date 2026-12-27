@@ -5,6 +5,7 @@ import { cloudApi, errorMessage } from '../api';
 import { useApp } from '../store';
 import type { Session } from '../types';
 import { useUnsavedChanges } from '../unsaved';
+import { shouldToastAfterStarterCreation } from '../features/session/starterReveal';
 import { AgentGlyph, Button, Field, Modal, Pill, Select } from '../components';
 import { NEW_SESSION_QUESTION_PREVIEW_CHARS, newSessionInitialSelection, newSessionQuestionCharacterCount, newSessionQuestionPreview } from '../features/session/newSessionReuse';
 
@@ -53,7 +54,7 @@ export default function NewSessionModal({ open, onClose, presetAgent, presetEnvi
       if (budgetOn && max != null) body.budget = { type: 'limit', max_credit_cost: max };
       const s = await cloudApi<Session>('/sessions', { method: 'POST', body });
       release();
-      closeModal(); toast(starter ? '会话已创建，首项任务已填入输入框，请确认后发送。' : '会话已创建，可以开始任务了'); void refreshBoot(); navigate('/sessions/' + s.id, { state: starter ? { starterPrompt: starter } : null });
+      closeModal(); if (shouldToastAfterStarterCreation(starter)) toast('会话已创建，可以开始任务了'); void refreshBoot(); navigate('/sessions/' + s.id, { state: starter ? { starterPrompt: starter } : null });
     } catch (e) { setErr(errorMessage(e)); }
     finally { setCreating(false); }
   }

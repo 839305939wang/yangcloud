@@ -1,6 +1,6 @@
 # 开发时间线与版本演进
 
-> 2026-12-27 · v4.91.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-27 · v4.92.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
@@ -458,7 +458,13 @@
 
 尚未修复的边界不藏在本历史里：列在[路线与边界](./roadmap-and-limits.md)并保持验收“未验证/未做”的描述。本时间线只记录版本事实和关键纠正；细的逐轮长记录在 [v1.0 开发日志](../archive/v1.0/06-DEVELOPMENT-LOG.md)、[v2.1 生产记录](../archive/v2.1-production.md) 与各 ADR。
 
-## v4.91.0 执行前确认：批准前先看完整工具调用（当前）
+## v4.92.0 场景模板首项任务可见可改：一次聚焦与消除遮挡（当前）
+
+- 从真实模板流程复核：首项任务已经填入输入框，但1440×900以下视口可能把组合器和发送按钮截在下方，焦点还留在页面正文。新增纯前端 `starterReveal` 条件：仅全新、已加载、未归档／终止且没有恢复草稿的非空首项任务，消费一次回顶、滚入组合器、聚焦并把光标置开头；不自动发送、不改写、不产生模型调用或费用。
+- 随后真实截图巡看发现并修复第二轮缺陷：两条 bottom success toast 在1440×900、1400×804 与390×844 遮住露出的输入框和发送按钮。现在带 starter 的模板／新会话创建不再重复提示，空 starter／普通创建仍保留 toast；任务框中心和发送按钮中心经 `elementFromPoint` 命中自身、toast 数为0。
+- 自动：`tests/starter-reveal.test.ts` 4项通过；全量 `pnpm verify` 退出0：275 TS/TSX模块／275节点／0本地环／0层违规／Session组合101模块／Vite2018。真实 Chrome159 三视口各27/27＝81/81，每视口6状态 axe violations=[]、violationNodes=0；color-contrast incomplete 保留，绝不当通过或 WCAG。纯前端无 API、表、ENV、依赖变化。见 [ADR-0116](../decisions/0116-starter-prompt-reveal.md)。
+
+## v4.91.0 执行前确认：批准前先看完整工具调用（历史）
 - 长时间运行的 Agent 可能在一条 Bash 命令里改写文件，旧会话只有“停止”而不能在具体调用前排看完整输入。新增按会话可选执行前确认：confirm_tool_calls 默认关，经既有 POST /api/v1/cloud/sessions/:id 严格布尔更新，仅空闲可改，同值幂等，真实变化写 session.updated；属于当前工作区的共享设置，不修改冻结 Agent、历史或旧会话。
 - 开启后仅 execute／consult 普通工具步的 Bash、Write、Edit 在执行前暂停。Runtime 经短期 turn capability 的 /v1/approval 请求决定；宿主在内存中等待并用规范 agent.tool_approval_requested 记录完整模型输入，只有 approved 才追加 agent.tool_use 并调用工具；denied／cancelled／unavailable 返回错误工具结果且绝不执行。混合工具或其它工具不被此开关拦截，direct／recap／无工具收尾不可触发，不是通用权限边界。
 - 待确认卡完整显示命令／路径／待写内容／替换原文、风险与允许本次执行／不允许继续对话两个原生动作；提交锁定、错误和成功状态可读；等待期间普通输入区换成等待条与停止，但本地草稿和待发内容保留，决定后恢复输入框和已输入文字。等待仅保存在宿主内存，取消、替换或重启使未决项失效并按失败关闭，不持久化、不提醒、无多批准人。

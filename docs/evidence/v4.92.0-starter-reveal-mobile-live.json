@@ -1,0 +1,1043 @@
+{
+  "schema": "yangcloud-live-acceptance/v492",
+  "version": "v4.92.0",
+  "feature": "starter-prompt-reveal",
+  "mode": "mobile",
+  "viewport": [
+    390,
+    844
+  ],
+  "status": "passed",
+  "checks": [
+    {
+      "name": "deployed production reports ready v4.92.0",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "version": "4.92.0",
+        "checks": {
+          "database": {
+            "status": "ok",
+            "latency_ms": 0,
+            "detail": "SQLite SELECT 1"
+          },
+          "request_log": {
+            "status": "ok",
+            "latency_ms": 0,
+            "detail": "Structured JSONL · 14 day retention"
+          }
+        }
+      }
+    },
+    {
+      "name": "the selected template exposes its long first task from the catalog",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "chars": 272,
+        "templateId": "tpl_data_analysis"
+      }
+    },
+    {
+      "name": "the Templates page shows the full template gallery",
+      "ok": true,
+      "detail": {
+        "count": 9
+      }
+    },
+    {
+      "name": "a real typed search narrows the gallery to the data analysis template",
+      "ok": true,
+      "detail": {
+        "value": "数据分析实验室",
+        "cards": [
+          "数据分析实验室"
+        ]
+      }
+    },
+    {
+      "name": "axe template-search reports zero violations (incomplete color-contrast is NOT a WCAG pass)",
+      "ok": true,
+      "detail": {
+        "violations": 0,
+        "violationNodes": 0,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 17
+          }
+        ],
+        "incompleteNodes": 17
+      }
+    },
+    {
+      "name": "use-template dialog is open with its prefilled agent name",
+      "ok": true,
+      "detail": {
+        "inputValue": "数据分析实验室",
+        "active": "INPUT",
+        "hasTitle": true,
+        "buttonPresent": true,
+        "inputFocused": true
+      }
+    },
+    {
+      "name": "a real typing action replaces the name with this run unique QA agent name",
+      "ok": true,
+      "detail": {
+        "expectedLength": 27,
+        "actual": "首项任务体验 mobile my5afjas41a63"
+      }
+    },
+    {
+      "name": "axe template-dialog reports zero violations (incomplete color-contrast is NOT a WCAG pass)",
+      "ok": true,
+      "detail": {
+        "violations": 0,
+        "violationNodes": 0,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 1
+          }
+        ],
+        "incompleteNodes": 1
+      }
+    },
+    {
+      "name": "creating from the template lands on the New Session wizard with the real agent chosen and the first task clearly marked as not sent",
+      "ok": true,
+      "detail": {
+        "path": "/sessions?new=1&agent=agent_587a720e24e196bd16f9f17a",
+        "modalHasTitle": true,
+        "selectedName": "首项任务体验 mobile my5afjas41a63",
+        "titleValue": "首项任务体验 mobile my5afjas41a63",
+        "prepared": true,
+        "preparedText": "已准备好首项任务 | 仅预填，尚未发送 |  | 请打开 /workspace 中我提供的 CSV 做一次可复现的业务分析：先报告数据质量、行数与季度范围；计算总销售额、按区域与产品的贡献、最高月份及其占比、异常交易。用仅依赖 Python 标准库的脚本保存到 /workspace 并实际运行，输出 /workspace/analysis_result.json 和 /workspace/analysis…",
+        "createPresent": true
+      }
+    },
+    {
+      "name": "axe new-session-wizard reports zero violations (incomplete color-contrast is NOT a WCAG pass)",
+      "ok": true,
+      "detail": {
+        "violations": 0,
+        "violationNodes": 0,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 1
+          }
+        ],
+        "incompleteNodes": 1
+      }
+    },
+    {
+      "name": "after creating a fresh session the complete prefilled task is loaded in the composer and unchanged",
+      "ok": true,
+      "detail": {
+        "actualChars": 272,
+        "expectedChars": 272,
+        "actualHead": "请打开 /workspace 中我提供的 CSV",
+        "actualTail": "我说明需要先放入哪个文件，不要自行假设业务数据。"
+      }
+    },
+    {
+      "name": "the composer textarea really has keyboard focus after the starter is revealed",
+      "ok": true,
+      "detail": {
+        "focused": true,
+        "active": {
+          "tag": "TEXTAREA",
+          "cls": "composer-input"
+        },
+        "reachedFocus": true
+      }
+    },
+    {
+      "name": "the caret starts at the beginning of the prefilled long task rather than at its end",
+      "ok": true,
+      "detail": {
+        "start": 0,
+        "end": 0,
+        "textareaScrollTop": 0
+      }
+    },
+    {
+      "name": "the page automatically scrolls down so the entire composer area, textarea and enabled Send button are visible in the viewport",
+      "ok": true,
+      "detail": {
+        "scrollY": 212,
+        "viewportH": 844,
+        "docH": 3016,
+        "area": {
+          "top": 505,
+          "bottom": 840,
+          "left": 15,
+          "right": 375,
+          "width": 360,
+          "height": 336
+        },
+        "box": {
+          "top": 672,
+          "bottom": 830,
+          "left": 25,
+          "right": 365,
+          "width": 340,
+          "height": 159
+        },
+        "textarea": {
+          "top": 681,
+          "bottom": 727,
+          "left": 36,
+          "right": 354,
+          "width": 318,
+          "height": 46,
+          "valueLength": 272,
+          "valueHead": "请打开 /workspace 中我提供的 CSV",
+          "valueTail": "我说明需要先放入哪个文件，不要自行假设业务数据。",
+          "valueEndsWithSuffix": false,
+          "focused": true,
+          "selectionStart": 0,
+          "selectionEnd": 0,
+          "scrollTop": 0,
+          "scrollHeight": 216,
+          "clientHeight": 46,
+          "disabled": false
+        },
+        "send": {
+          "top": 779,
+          "bottom": 823,
+          "left": 286,
+          "right": 354,
+          "width": 68,
+          "height": 44,
+          "text": "发送",
+          "disabled": false,
+          "ariaDisabled": null
+        },
+        "flags": {
+          "area": true,
+          "box": true,
+          "textarea": true,
+          "send": true
+        }
+      }
+    },
+    {
+      "name": "the revealed task and Send button have no floating toast or other layer over their click targets",
+      "ok": true,
+      "detail": {
+        "toastVisible": 0,
+        "toastText": "",
+        "textareaHit": "self",
+        "sendHit": "self"
+      }
+    },
+    {
+      "name": "revealing the starter does not create any horizontal page overflow",
+      "ok": true,
+      "detail": {
+        "docWidth": 390,
+        "innerWidth": 390
+      }
+    },
+    {
+      "name": "axe starter-revealed-focused reports zero violations (incomplete color-contrast is NOT a WCAG pass)",
+      "ok": true,
+      "detail": {
+        "violations": 0,
+        "violationNodes": 0,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 2
+          }
+        ],
+        "incompleteNodes": 2
+      }
+    },
+    {
+      "name": "automatic reveal and focus do NOT submit the question, start a turn or spend credits",
+      "ok": true,
+      "detail": {
+        "sessionStatus": "idle",
+        "credits": 0,
+        "eventTypes": [],
+        "ledger": 0
+      }
+    },
+    {
+      "name": "the visible focused task can immediately be edited; a real insertion is kept at the end and Send is enabled without auto sending",
+      "ok": true,
+      "detail": {
+        "expectedChars": 293,
+        "actualChars": 293,
+        "endsWithSuffix": false,
+        "focused": true,
+        "sendDisabled": false,
+        "draftLabel": "草稿保存在此浏览器"
+      }
+    },
+    {
+      "name": "axe starter-edited-ready reports zero violations (incomplete color-contrast is NOT a WCAG pass)",
+      "ok": true,
+      "detail": {
+        "violations": 0,
+        "violationNodes": 0,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 2
+          }
+        ],
+        "incompleteNodes": 2
+      }
+    },
+    {
+      "name": "editing the revealed starter still sends nothing and leaves the session idle at zero credits",
+      "ok": true,
+      "detail": {
+        "status": "idle",
+        "credits": 0,
+        "deltaCount": 0
+      }
+    },
+    {
+      "name": "hard reload restores the local draft exactly, without stealing focus or jumping back to the composer",
+      "ok": true,
+      "detail": {
+        "scrollY": 0,
+        "focused": false,
+        "draftLabel": "已恢复本地草稿",
+        "actualChars": 293,
+        "active": {
+          "tag": "BODY",
+          "cls": ""
+        }
+      }
+    },
+    {
+      "name": "axe reloaded-top-no-jump reports zero violations (incomplete color-contrast is NOT a WCAG pass)",
+      "ok": true,
+      "detail": {
+        "violations": 0,
+        "violationNodes": 0,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 2
+          }
+        ],
+        "incompleteNodes": 2
+      }
+    },
+    {
+      "name": "the entire QA session finishes idle with zero model calls or bills; every change stayed a local draft",
+      "ok": true,
+      "detail": {
+        "status": "idle",
+        "credits": 0,
+        "events": 0,
+        "types": {}
+      }
+    },
+    {
+      "name": "no browser console, runtime, log or HTTP API error occurred in this real QA flow",
+      "ok": true,
+      "detail": {
+        "console": 0,
+        "runtime": 0,
+        "log": 0,
+        "http": 0,
+        "consoleSamples": [],
+        "runtimeSamples": [],
+        "httpSamples": []
+      }
+    },
+    {
+      "name": "finally removes this run own Session and verifies it is no longer visible",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "after": 404
+      }
+    },
+    {
+      "name": "finally archives this run own QA Agent without touching unrelated Agents",
+      "ok": true,
+      "detail": {
+        "archive": 200,
+        "archived": true
+      }
+    }
+  ],
+  "axe": [
+    {
+      "state": "v492-mobile-template-search",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 35,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 17
+        }
+      ],
+      "incompleteNodes": 17
+    },
+    {
+      "state": "v492-mobile-template-dialog",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 32,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 1
+        }
+      ],
+      "incompleteNodes": 1
+    },
+    {
+      "state": "v492-mobile-new-session-wizard",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 32,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 1
+        }
+      ],
+      "incompleteNodes": 1
+    },
+    {
+      "state": "v492-mobile-starter-revealed-focused",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 39,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 2
+        }
+      ],
+      "incompleteNodes": 2
+    },
+    {
+      "state": "v492-mobile-starter-edited-ready",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 39,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 2
+        }
+      ],
+      "incompleteNodes": 2
+    },
+    {
+      "state": "v492-mobile-reloaded-top-no-jump",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 39,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 2
+        }
+      ],
+      "incompleteNodes": 2
+    }
+  ],
+  "screens": [
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v492-mobile-01-template-search.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v492-mobile-02-template-dialog.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v492-mobile-03-new-session-wizard.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v492-mobile-04-starter-revealed-focused.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v492-mobile-05-starter-edited-ready.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v492-mobile-06-reloaded-top-no-jump.png"
+  ],
+  "states": {
+    "templateSearch": {
+      "value": "数据分析实验室",
+      "cards": [
+        "数据分析实验室"
+      ]
+    },
+    "dialogBeforeFill": {
+      "inputValue": "数据分析实验室",
+      "active": "INPUT",
+      "hasTitle": true,
+      "buttonPresent": true,
+      "inputFocused": true
+    },
+    "dialogAfterFill": {
+      "inputValue": "首项任务体验 mobile my5afjas41a63",
+      "active": "INPUT",
+      "hasTitle": true,
+      "buttonPresent": true,
+      "inputFocused": true
+    },
+    "wizard": {
+      "path": "/sessions?new=1&agent=agent_587a720e24e196bd16f9f17a",
+      "modalHasTitle": true,
+      "selectedName": "首项任务体验 mobile my5afjas41a63",
+      "titleValue": "首项任务体验 mobile my5afjas41a63",
+      "prepared": true,
+      "preparedText": "已准备好首项任务 | 仅预填，尚未发送 |  | 请打开 /workspace 中我提供的 CSV 做一次可复现的业务分析：先报告数据质量、行数与季度范围；计算总销售额、按区域与产品的贡献、最高月份及其占比、异常交易。用仅依赖 Python 标准库的脚本保存到 /workspace 并实际运行，输出 /workspace/analysis_result.json 和 /workspace/analysis…",
+      "createPresent": true
+    },
+    "transition": {
+      "sampleCount": 17,
+      "firstSessionIndex": 3,
+      "before": [
+        {
+          "t": 6080,
+          "path": "/sessions",
+          "scrollY": 0,
+          "docH": 1813,
+          "ta": false,
+          "len": 0,
+          "focused": false,
+          "taTop": null,
+          "taBottom": null,
+          "sendBottom": null
+        },
+        {
+          "t": 6135,
+          "path": "/sessions",
+          "scrollY": 0,
+          "docH": 1813,
+          "ta": false,
+          "len": 0,
+          "focused": false,
+          "taTop": null,
+          "taBottom": null,
+          "sendBottom": null
+        }
+      ],
+      "after": [
+        {
+          "t": 6191,
+          "path": "/sessions/sess_d07f6990041b48f018f2403b",
+          "scrollY": 0,
+          "docH": 1813,
+          "ta": false,
+          "len": 0,
+          "focused": false,
+          "taTop": null,
+          "taBottom": null,
+          "sendBottom": null
+        },
+        {
+          "t": 6245,
+          "path": "/sessions/sess_d07f6990041b48f018f2403b",
+          "scrollY": 212,
+          "docH": 3016,
+          "ta": true,
+          "len": 272,
+          "focused": true,
+          "taTop": 684,
+          "taBottom": 730,
+          "sendBottom": 827
+        },
+        {
+          "t": 6301,
+          "path": "/sessions/sess_d07f6990041b48f018f2403b",
+          "scrollY": 212,
+          "docH": 3016,
+          "ta": true,
+          "len": 272,
+          "focused": true,
+          "taTop": 683,
+          "taBottom": 729,
+          "sendBottom": 825
+        },
+        {
+          "t": 6354,
+          "path": "/sessions/sess_d07f6990041b48f018f2403b",
+          "scrollY": 212,
+          "docH": 3016,
+          "ta": true,
+          "len": 272,
+          "focused": true,
+          "taTop": 681,
+          "taBottom": 727,
+          "sendBottom": 824
+        },
+        {
+          "t": 6410,
+          "path": "/sessions/sess_d07f6990041b48f018f2403b",
+          "scrollY": 212,
+          "docH": 3016,
+          "ta": true,
+          "len": 272,
+          "focused": true,
+          "taTop": 681,
+          "taBottom": 727,
+          "sendBottom": 824
+        },
+        {
+          "t": 6466,
+          "path": "/sessions/sess_d07f6990041b48f018f2403b",
+          "scrollY": 212,
+          "docH": 3016,
+          "ta": true,
+          "len": 272,
+          "focused": true,
+          "taTop": 681,
+          "taBottom": 727,
+          "sendBottom": 823
+        },
+        {
+          "t": 6521,
+          "path": "/sessions/sess_d07f6990041b48f018f2403b",
+          "scrollY": 212,
+          "docH": 3016,
+          "ta": true,
+          "len": 272,
+          "focused": true,
+          "taTop": 681,
+          "taBottom": 727,
+          "sendBottom": 823
+        },
+        {
+          "t": 6574,
+          "path": "/sessions/sess_d07f6990041b48f018f2403b",
+          "scrollY": 212,
+          "docH": 3016,
+          "ta": true,
+          "len": 272,
+          "focused": true,
+          "taTop": 681,
+          "taBottom": 727,
+          "sendBottom": 823
+        },
+        {
+          "t": 6631,
+          "path": "/sessions/sess_d07f6990041b48f018f2403b",
+          "scrollY": 212,
+          "docH": 3016,
+          "ta": true,
+          "len": 272,
+          "focused": true,
+          "taTop": 681,
+          "taBottom": 727,
+          "sendBottom": 823
+        },
+        {
+          "t": 6687,
+          "path": "/sessions/sess_d07f6990041b48f018f2403b",
+          "scrollY": 212,
+          "docH": 3016,
+          "ta": true,
+          "len": 272,
+          "focused": true,
+          "taTop": 681,
+          "taBottom": 727,
+          "sendBottom": 823
+        },
+        {
+          "t": 6741,
+          "path": "/sessions/sess_d07f6990041b48f018f2403b",
+          "scrollY": 212,
+          "docH": 3016,
+          "ta": true,
+          "len": 272,
+          "focused": true,
+          "taTop": 681,
+          "taBottom": 727,
+          "sendBottom": 823
+        },
+        {
+          "t": 6795,
+          "path": "/sessions/sess_d07f6990041b48f018f2403b",
+          "scrollY": 212,
+          "docH": 3016,
+          "ta": true,
+          "len": 272,
+          "focused": true,
+          "taTop": 681,
+          "taBottom": 727,
+          "sendBottom": 823
+        },
+        {
+          "t": 6851,
+          "path": "/sessions/sess_d07f6990041b48f018f2403b",
+          "scrollY": 212,
+          "docH": 3016,
+          "ta": true,
+          "len": 272,
+          "focused": true,
+          "taTop": 681,
+          "taBottom": 727,
+          "sendBottom": 823
+        },
+        {
+          "t": 6905,
+          "path": "/sessions/sess_d07f6990041b48f018f2403b",
+          "scrollY": 212,
+          "docH": 3016,
+          "ta": true,
+          "len": 272,
+          "focused": true,
+          "taTop": 681,
+          "taBottom": 727,
+          "sendBottom": 823
+        }
+      ]
+    },
+    "fresh": {
+      "time": 6913,
+      "path": "/sessions/sess_d07f6990041b48f018f2403b",
+      "scrollY": 212,
+      "innerHeight": 844,
+      "innerWidth": 390,
+      "docHeight": 3016,
+      "docWidth": 390,
+      "textarea": {
+        "top": 681,
+        "bottom": 727,
+        "left": 36,
+        "right": 354,
+        "width": 318,
+        "height": 46,
+        "valueLength": 272,
+        "valueHead": "请打开 /workspace 中我提供的 CSV",
+        "valueTail": "我说明需要先放入哪个文件，不要自行假设业务数据。",
+        "valueEndsWithSuffix": false,
+        "focused": true,
+        "selectionStart": 0,
+        "selectionEnd": 0,
+        "scrollTop": 0,
+        "scrollHeight": 216,
+        "clientHeight": 46,
+        "disabled": false
+      },
+      "send": {
+        "top": 779,
+        "bottom": 823,
+        "left": 286,
+        "right": 354,
+        "width": 68,
+        "height": 44,
+        "text": "发送",
+        "disabled": false,
+        "ariaDisabled": null
+      },
+      "area": {
+        "top": 505,
+        "bottom": 840,
+        "left": 15,
+        "right": 375,
+        "width": 360,
+        "height": 336
+      },
+      "box": {
+        "top": 672,
+        "bottom": 830,
+        "left": 25,
+        "right": 365,
+        "width": 340,
+        "height": 159
+      },
+      "actions": {
+        "top": 779,
+        "bottom": 823,
+        "left": 188,
+        "right": 354,
+        "width": 166,
+        "height": 44
+      },
+      "topbar": {
+        "top": 0,
+        "bottom": 54,
+        "left": 0,
+        "right": 390,
+        "width": 390,
+        "height": 54
+      },
+      "header": {
+        "top": 5,
+        "bottom": 238,
+        "left": 14,
+        "right": 376,
+        "width": 362,
+        "height": 233
+      },
+      "chat": {
+        "top": 392,
+        "bottom": 505,
+        "left": 15,
+        "right": 375,
+        "width": 360,
+        "height": 112
+      },
+      "textareaFullyVisible": true,
+      "sendFullyVisible": true,
+      "areaFullyVisible": true,
+      "boxFullyVisible": true,
+      "sendDisabled": false,
+      "active": {
+        "tag": "TEXTAREA",
+        "cls": "composer-input"
+      },
+      "draftLabel": "草稿保存在此浏览器",
+      "toastText": "",
+      "toastVisible": 0,
+      "textareaHit": "self",
+      "sendHit": "self",
+      "preparedOnPage": false
+    },
+    "reachedFocus": true,
+    "edited": {
+      "time": 8364,
+      "path": "/sessions/sess_d07f6990041b48f018f2403b",
+      "scrollY": 212,
+      "innerHeight": 844,
+      "innerWidth": 390,
+      "docHeight": 3016,
+      "docWidth": 390,
+      "textarea": {
+        "top": 681,
+        "bottom": 727,
+        "left": 36,
+        "right": 354,
+        "width": 318,
+        "height": 46,
+        "valueLength": 293,
+        "valueHead": "请打开 /workspace 中我提供的 CSV",
+        "valueTail": "数据。 请先核对数据。my5afjas41a63",
+        "valueEndsWithSuffix": false,
+        "focused": true,
+        "selectionStart": 293,
+        "selectionEnd": 293,
+        "scrollTop": 189,
+        "scrollHeight": 237,
+        "clientHeight": 46,
+        "disabled": false
+      },
+      "send": {
+        "top": 779,
+        "bottom": 823,
+        "left": 286,
+        "right": 354,
+        "width": 68,
+        "height": 44,
+        "text": "发送",
+        "disabled": false,
+        "ariaDisabled": null
+      },
+      "area": {
+        "top": 505,
+        "bottom": 840,
+        "left": 15,
+        "right": 375,
+        "width": 360,
+        "height": 336
+      },
+      "box": {
+        "top": 672,
+        "bottom": 830,
+        "left": 25,
+        "right": 365,
+        "width": 340,
+        "height": 159
+      },
+      "actions": {
+        "top": 779,
+        "bottom": 823,
+        "left": 188,
+        "right": 354,
+        "width": 166,
+        "height": 44
+      },
+      "topbar": {
+        "top": 0,
+        "bottom": 54,
+        "left": 0,
+        "right": 390,
+        "width": 390,
+        "height": 54
+      },
+      "header": {
+        "top": 5,
+        "bottom": 238,
+        "left": 14,
+        "right": 376,
+        "width": 362,
+        "height": 233
+      },
+      "chat": {
+        "top": 392,
+        "bottom": 505,
+        "left": 15,
+        "right": 375,
+        "width": 360,
+        "height": 112
+      },
+      "textareaFullyVisible": true,
+      "sendFullyVisible": true,
+      "areaFullyVisible": true,
+      "boxFullyVisible": true,
+      "sendDisabled": false,
+      "active": {
+        "tag": "TEXTAREA",
+        "cls": "composer-input"
+      },
+      "draftLabel": "草稿保存在此浏览器",
+      "toastText": "",
+      "toastVisible": 0,
+      "textareaHit": "self",
+      "sendHit": "self",
+      "preparedOnPage": false
+    },
+    "reloaded": {
+      "time": 1308,
+      "path": "/sessions/sess_d07f6990041b48f018f2403b",
+      "scrollY": 0,
+      "innerHeight": 844,
+      "innerWidth": 390,
+      "docHeight": 3016,
+      "docWidth": 390,
+      "textarea": {
+        "top": 893,
+        "bottom": 939,
+        "left": 36,
+        "right": 354,
+        "width": 318,
+        "height": 46,
+        "valueLength": 293,
+        "valueHead": "请打开 /workspace 中我提供的 CSV",
+        "valueTail": "数据。 请先核对数据。my5afjas41a63",
+        "valueEndsWithSuffix": true,
+        "focused": false,
+        "selectionStart": 0,
+        "selectionEnd": 0,
+        "scrollTop": 0,
+        "scrollHeight": 237,
+        "clientHeight": 46,
+        "disabled": false
+      },
+      "send": {
+        "top": 991,
+        "bottom": 1035,
+        "left": 286,
+        "right": 354,
+        "width": 68,
+        "height": 44,
+        "text": "发送",
+        "disabled": false,
+        "ariaDisabled": null
+      },
+      "area": {
+        "top": 717,
+        "bottom": 1052,
+        "left": 15,
+        "right": 375,
+        "width": 360,
+        "height": 336
+      },
+      "box": {
+        "top": 884,
+        "bottom": 1042,
+        "left": 25,
+        "right": 365,
+        "width": 340,
+        "height": 159
+      },
+      "actions": {
+        "top": 991,
+        "bottom": 1035,
+        "left": 188,
+        "right": 354,
+        "width": 166,
+        "height": 44
+      },
+      "topbar": {
+        "top": 0,
+        "bottom": 54,
+        "left": 0,
+        "right": 390,
+        "width": 390,
+        "height": 54
+      },
+      "header": {
+        "top": 217,
+        "bottom": 450,
+        "left": 14,
+        "right": 376,
+        "width": 362,
+        "height": 233
+      },
+      "chat": {
+        "top": 604,
+        "bottom": 717,
+        "left": 15,
+        "right": 375,
+        "width": 360,
+        "height": 112
+      },
+      "textareaFullyVisible": false,
+      "sendFullyVisible": false,
+      "areaFullyVisible": false,
+      "boxFullyVisible": false,
+      "sendDisabled": false,
+      "active": {
+        "tag": "BODY",
+        "cls": ""
+      },
+      "draftLabel": "已恢复本地草稿",
+      "toastText": "",
+      "toastVisible": 0,
+      "textareaHit": "none",
+      "sendHit": "none",
+      "preparedOnPage": false
+    }
+  },
+  "fixture": {
+    "stamp": "my5afjas41a63",
+    "agentId": "agent_587a720e24e196bd16f9f17a",
+    "sessionId": "sess_d07f6990041b48f018f2403b",
+    "templateId": "tpl_data_analysis",
+    "templateName": "数据分析实验室",
+    "agentName": "首项任务体验 mobile my5afjas41a63",
+    "expectedStarterChars": 272,
+    "expectedStarterHead": "请打开 /workspace 中我提供的 CSV 做一次可复现的",
+    "expectedStarterTail": "工具列出文件并向我说明需要先放入哪个文件，不要自行假设业务数据。",
+    "viewport": [
+      390,
+      844
+    ]
+  },
+  "errors": {
+    "console": [],
+    "runtime": [],
+    "log": [],
+    "http": []
+  },
+  "fatal": null,
+  "cleanup": {
+    "session": 200,
+    "agentArchive": 200,
+    "sessionAfter": 404,
+    "agentArchived": true
+  },
+  "apiCalls": [
+    "POST /api/console/templates/tpl_data_analysis/instantiate",
+    "POST /api/v1/cloud/sessions"
+  ],
+  "final": {
+    "status": "idle",
+    "credits": 0,
+    "events": 0,
+    "types": {}
+  },
+  "passed": 27,
+  "total": 27,
+  "failed": 0,
+  "elapsed": 13680
+}

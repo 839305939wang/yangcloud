@@ -266,6 +266,8 @@ function migrate(): void {
   ensureColumn('sessions', 'confirm_tool_calls', 'INTEGER NOT NULL DEFAULT 0');
   // v4.82: NULL follows the server default; an explicit 1–64 applies to future ordinary turns only.
   ensureColumn('sessions', 'max_steps', 'INTEGER');
+  // v4.97: NULL follows the server default; an explicit 1–100 caps executed tool calls in a future turn.
+  ensureColumn('sessions', 'max_tool_calls', 'INTEGER');
   // v4.63: this turn may only close over existing results, with no tool definitions or retries that execute tools.
   ensureColumn('turns', 'answer_only', 'INTEGER NOT NULL DEFAULT 0');
   ensureColumn('deployments', 'environment_id', 'TEXT');

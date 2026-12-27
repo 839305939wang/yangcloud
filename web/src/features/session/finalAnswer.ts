@@ -17,7 +17,7 @@ export function isLeakedToolProtocol(value: unknown): boolean {
   return XML_TOOL_PROTOCOL_OPEN.test(text) && XML_TOOL_PROTOCOL_BODY.test(text) && XML_TOOL_PROTOCOL_CLOSE.test(text);
 }
 
-export type AnswerRecoveryStage = 'closing' | 'ordinary' | 'recap' | 'direct';
+export type AnswerRecoveryStage = 'closing' | 'tool_budget' | 'ordinary' | 'recap' | 'direct';
 
 export type AnswerRecovery = {
   kind: 'leaked' | 'missing';
@@ -26,6 +26,8 @@ export type AnswerRecovery = {
   toolCalls: number;
   /** Steps allowed in the failed turn, when the runtime recorded a closing failure. */
   maxSteps?: number;
+  /** Tool calls allowed in the failed turn, when the runtime recorded a tool-budget closing failure. */
+  maxToolCalls?: number;
   /** Failed attempts on the failed step, including the initial call. */
   attempts?: number;
   /** Set when the loaded event window starts inside this turn and older pages remain unloaded. */
@@ -67,6 +69,7 @@ export function findAnswerRecovery(events: ApiEvent[], olderEventsUnloaded = fal
   let kind: AnswerRecovery['kind'] | null = null;
   let stage: AnswerRecoveryStage = 'ordinary';
   let maxSteps: number | undefined;
+  let maxToolCalls: number | undefined;
   let attempts: number | undefined;
   if (stopped === 'max_turns') {
     stage = 'closing';
@@ -85,10 +88,11 @@ export function findAnswerRecovery(events: ApiEvent[], olderEventsUnloaded = fal
     const legacyClosing = /模型收尾|工具执行上限/.test(failureMessage);
     const legacyRecap = /整理已有结果时/.test(failureMessage);
     const legacyDirect = /纯对话/.test(failureMessage);
-    stage = recordedStage === 'closing' || recordedStage === 'ordinary' || recordedStage === 'recap' || recordedStage === 'direct'
+    stage = recordedStage === 'closing' || recordedStage === 'tool_budget' || recordedStage === 'ordinary' || recordedStage === 'recap' || recordedStage === 'direct'
       ? recordedStage
       : legacyClosing ? 'closing' : legacyRecap ? 'recap' : legacyDirect ? 'direct' : 'ordinary';
     maxSteps = positiveInteger(failure?.error?.max_steps);
+    maxToolCalls = positiveInteger(failure?.error?.max_tool_calls);
     attempts = positiveInteger(failure?.error?.attempts) ?? trailingFailedModelAttempts(segment);
   } else return null;
   const recovery: AnswerRecovery = {
@@ -98,6 +102,7 @@ export function findAnswerRecovery(events: ApiEvent[], olderEventsUnloaded = fal
     toolCalls: segment.filter(ev => ev.type === 'agent.tool_use').length,
   };
   if (maxSteps !== undefined) recovery.maxSteps = maxSteps;
+  if (maxToolCalls !== undefined) recovery.maxToolCalls = maxToolCalls;
   if (attempts !== undefined) recovery.attempts = attempts;
   // Without a preceding idle boundary, the newest window may start mid-turn. Counts are then
   // lower bounds, not the whole turn. Once an older page reaches the boundary, they are exact.

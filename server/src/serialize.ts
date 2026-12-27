@@ -8,6 +8,7 @@ import { sandboxIdleTtlMs } from './sandbox.ts';
 import { effectiveResponseMode } from './agent-response-mode.ts';
 import { sessionModelKey, sessionModelSource } from './session-model.ts';
 import { serverDefaultMaxSteps, sessionMaxSteps, sessionMaxStepsSource } from './session-step-limit.ts';
+import { serverDefaultMaxToolCalls, sessionMaxToolCalls, sessionMaxToolCallsSource } from './session-tool-budget.ts';
 import { deploymentScheduleFromRow } from './deployment-schedule.ts';
 import { queuedFollowupsFor } from './session-followups.ts';
 import { sessionDisabledTools } from './session-tool-controls.ts';
@@ -75,6 +76,8 @@ export function sessionPublic(s: any): any {
     reasoning_effort: effort.value, reasoning_effort_source: effort.source, reasoning_efforts: supportedReasoningEfforts(info),
     // v4.82 effective logical-step budget for the next ordinary turn; the override column stays private.
     max_steps: sessionMaxSteps(s), max_steps_source: sessionMaxStepsSource(s), default_max_steps: serverDefaultMaxSteps(),
+    // v4.97 effective executed-tool-call budget for the next ordinary turn; the override column stays private.
+    max_tool_calls: sessionMaxToolCalls(s), max_tool_calls_source: sessionMaxToolCallsSource(s), default_max_tool_calls: serverDefaultMaxToolCalls(),
     // Public effective posture; response_mode_override stays private so rollback/inheritance semantics remain a server detail.
     response_mode: effectiveResponseMode(J(snapshot.metadata, {}), s.response_mode),
     resources: J(s.resources, []), vault_ids: J(s.vault_ids, []), deployment_id: null, outcome_evaluations: [],

@@ -28,7 +28,7 @@
 
 - 当前页第一行是 H1，紧接着用 blockquote 写日期/版本/返回入口；例如本文。
 - 历史归档页在 H1 下保留醒目的 **历史快照** 提示，说明被什么替代、不要当当前手册。
-- 当前说明以最新版本验收报告及其唯一规范页为准，不再在本手册复制门槛与测试数快照；截至 **v4.96.0** 的记录见 [验收报告](./verification/acceptance-report.md)、[ADR-0120 工具调用效率与只读复用](./decisions/0120-agent-tool-efficiency.md)与[实现决策索引](./decisions/README.md)。本手册只保留跨版本写作与验证约定；更早版本的指标仅属历史，不能当当前事实。
+- 当前说明以最新版本验收报告及其唯一规范页为准，不再在本手册复制门槛与测试数快照；截至 **v4.97.0** 的记录见 [验收报告](./verification/acceptance-report.md)、[ADR-0121 每轮工具调用预算](./decisions/0121-session-tool-call-budget.md)与[实现决策索引](./decisions/README.md)。本手册只保留跨版本写作与验证约定；更早版本的指标仅属历史，不能当当前事实。
 - 正文里凡是提到已有文件，都以 Markdown 链接给出相对路径；图写 alt 文本；代码块标注语言（bash、text、json、ts、sql 等）。
 - 不含绝对本机路径作为唯一位置；可以说明“仓库根的 server/src/…”。
 

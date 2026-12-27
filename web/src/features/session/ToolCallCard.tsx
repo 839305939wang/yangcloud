@@ -12,6 +12,7 @@ export default function ToolCallCard({ ev, result }: { ev: ApiEvent; result?: Ap
   const resultText = result ? textOf(result.content) : '';
   const isError = !!(result && result.is_error);
   const isReused = !!(result && !isError && resultText.startsWith(REUSED_READONLY_PREFIX));
+  const isBudgetSkipped = ev.evaluated_permission === 'budget_skipped';
   const arg = ev.input && typeof ev.input === 'object' ? ev.input : {};
   const argKeys = Object.keys(arg);
   const todoItems = ev.name === 'TodoWrite' ? parseTodoList(ev.input) : null;
@@ -39,7 +40,7 @@ export default function ToolCallCard({ ev, result }: { ev: ApiEvent; result?: Ap
         <span className="tool-ic"><Terminal size={15} aria-hidden="true" /></span>
         <span className="tool-name">{ev.name}</span>
         <code className="tool-cmd" title={toolSummary(ev.name, ev.input)}>{toolSummary(ev.name, ev.input)}</code>
-        <span className={cx('tool-state', !result ? 'running' : isError ? 'err' : isReused ? 'reused' : 'ok')}>{!result ? '运行中…' : isError ? '执行出错' : isReused ? '已复用' : '已完成'}</span>
+        <span className={cx('tool-state', !result ? 'running' : isBudgetSkipped ? 'skipped' : isError ? 'err' : isReused ? 'reused' : 'ok')}>{!result ? '运行中…' : isBudgetSkipped ? '未执行 · 超出上限' : isError ? '执行出错' : isReused ? '已复用' : '已完成'}</span>
         <ChevronDown size={15} className="tool-chevron" aria-hidden="true" />
       </summary>
       <div className="tool-body">

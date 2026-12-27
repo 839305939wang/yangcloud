@@ -689,7 +689,7 @@ img, svg { display: inline-block; vertical-align: middle; }
 .tool-name { font-size: 11px; font-weight: 620; color: #425145; flex: 0 0 auto; }
 .tool-cmd { font-family: var(--mono); font-size: 10px; color: #6c6c6c; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0; background: transparent; border: none; }
 .tool-state { flex: 0 0 auto; font-size: 9.5px; white-space: nowrap; color: #8a8e83; }
-.tool-state.running { color: #9a7936; }.tool-state.ok { color: #6c6c6c; }.tool-state.err { color: #a74c3e; }.tool-state.reused { color: #4f7b5c; }
+.tool-state.running { color: #9a7936; }.tool-state.ok { color: #6c6c6c; }.tool-state.err { color: #a74c3e; }.tool-state.reused { color: #4f7b5c; }.tool-state.skipped { color: #7d5c1f; }
 .tool-chevron { flex: 0 0 auto; color: #6c6c6c; transition: transform .15s; }
 details[open] > .tool-summary > .tool-chevron { transform: rotate(180deg); }
 .tool-body { padding: 3px 12px 12px; border-top: 1px solid #eeede5; background: #fff; }

@@ -1,0 +1,3091 @@
+{
+  "version": "4.97.0",
+  "mode": "mobile",
+  "viewport": [
+    390,
+    844
+  ],
+  "checks": [
+    {
+      "name": "hardened production reports v4.97.0, closed registration, secure cookies and HSTS",
+      "ok": true,
+      "detail": {
+        "version": "4.97.0",
+        "status": "ok",
+        "ready": 200,
+        "remote_access": {
+          "registration": "closed",
+          "registration_enabled": false,
+          "secure_cookies": true,
+          "hsts": true,
+          "valid": true
+        }
+      }
+    },
+    {
+      "name": "fresh own QA agent is created from scratch with the representative Flash model, execute metadata and only Bash/Read",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "agent": "agent_3b25dd125fe19842687ef0cb",
+        "model": "opencode-go:deepseek-v4.1-flash",
+        "tools": [
+          "Bash",
+          "Read"
+        ]
+      }
+    },
+    {
+      "name": "fresh own session starts idle in execute mode with the server default 24-tool-call allowance and no queue",
+      "ok": true,
+      "detail": {
+        "id": "sess_83db356880c633bbcdec72f7",
+        "title": "QA v4.97.0 工具预算 mobile my6hxmkj",
+        "status": "idle",
+        "model": "opencode-go:deepseek-v4.1-flash",
+        "response_mode": "execute",
+        "max_tool_calls": 24,
+        "max_tool_calls_source": "server",
+        "default_max_tool_calls": 24,
+        "usage": {
+          "model_credits": 0,
+          "sandbox_runtime_credits": 0,
+          "tool_credits": {},
+          "total_credits": 0
+        }
+      }
+    },
+    {
+      "name": "aside shows the server-default 24-call allowance with an enabled adjust action for the empty idle session",
+      "ok": true,
+      "detail": {
+        "box": {
+          "x": 29,
+          "y": 1336.5,
+          "w": 88,
+          "h": 57.1,
+          "right": 117,
+          "bottom": 1393.6
+        },
+        "label": "每轮工具调用上限",
+        "value": "24 次",
+        "source": "服务器默认",
+        "openButton": {
+          "x": 296.1,
+          "y": 1343.1,
+          "w": 64.9,
+          "h": 44,
+          "right": 361,
+          "bottom": 1387.1,
+          "text": "调整",
+          "disabled": false,
+          "label": "",
+          "title": "",
+          "focused": false,
+          "cls": "btn btn-outline btn-sm step-limit-open-button tool-budget-open-button"
+        },
+        "notice": "",
+        "noticeRole": null
+      }
+    },
+    {
+      "name": "budget dialog shows current server default 24, server default stat, scope copy and the 1–100 execution counting rules",
+      "ok": true,
+      "detail": {
+        "title": "调整每轮工具调用上限",
+        "stats": [
+          "当前每轮上限\n24 次\n\n来自服务器默认",
+          "服务器默认\n24 次\n\n不会随本会话改变"
+        ],
+        "input": {
+          "value": "24",
+          "type": "number",
+          "min": "1",
+          "max": "100",
+          "step": "1",
+          "focused": true,
+          "disabled": false,
+          "ariaDescribedby": "_r_n_",
+          "ariaInvalid": ""
+        },
+        "hint": "当前每轮上限\n24 次\n\n来自服务器默认\n\n服务器默认\n24 次\n\n不会随本会话改变\n\n新的每轮工具调用上限\n次\n\n输入 1–100 的整数。每次真正开始执行的工具调用计 1 次，包含执行失败的工具调用；同一回合内参数完全相同的成功只读调用复用已有结果，不重复计数。校验未通过、工具不可用或未获批准的调用不会执行，也不计数。\n\n只改变这个会话之后的普通回合。调高上限让复杂任务有机会多执行几次工具，但不保证成功，也可能增加模型调用与工具费用。已有记录、Agent 设置、预算和其他会话都不变。\n\n当前答复方式是「执行」：每回合最多真正执行这里的工具调用次数。 达到上限后，系统会停用工具并要求模型基于已有结果收尾；收尾会停止继续调查。收尾失败后的有限重试是额外模型调用，不执行工具，也不计入调用次数。纯对话与整理回复固定不提供工具。之后更换答复方式也不会丢失这里保存的设置。\n\n每轮步骤上限仍独立生效，先达到哪一个限制就先按哪一个收尾。预算仍会在每次模型调用前检查；它是软上限，正在进行的调用可能让总费用略超。\n\n服务器默认值由部署配置决定；这里可以只为当前会话覆盖它。"
+      }
+    },
+    {
+      "name": "unchanged dialog disables save and reset while offering cancel; all footer actions meet the viewport touch-height floor",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "x": 31,
+            "y": 770.6,
+            "w": 71.8,
+            "h": 44,
+            "right": 102.8,
+            "bottom": 814.6,
+            "text": "恢复默认",
+            "disabled": true,
+            "label": "",
+            "title": "",
+            "focused": false,
+            "cls": "btn btn-ghost btn-sm session-step-reset"
+          },
+          {
+            "x": 210.6,
+            "y": 770.6,
+            "w": 57.5,
+            "h": 44,
+            "right": 268,
+            "bottom": 814.6,
+            "text": "取消",
+            "disabled": false,
+            "label": "",
+            "title": "",
+            "focused": false,
+            "cls": "btn btn-secondary btn-md"
+          },
+          {
+            "x": 276,
+            "y": 770.6,
+            "w": 83,
+            "h": 44,
+            "right": 359,
+            "bottom": 814.6,
+            "text": "保存上限",
+            "disabled": true,
+            "label": "",
+            "title": "",
+            "focused": false,
+            "cls": "btn btn-primary btn-md"
+          }
+        ],
+        "floor": 44
+      }
+    },
+    {
+      "name": "dialog fits the viewport without horizontal overflow and remains operable",
+      "ok": true,
+      "detail": {
+        "box": {
+          "x": 12,
+          "y": 13.4,
+          "w": 366,
+          "h": 817.3,
+          "right": 378,
+          "bottom": 830.6
+        },
+        "W": 390
+      }
+    },
+    {
+      "name": "axe dialog-default-24: zero rule violations; incomplete contrast retained, not passed",
+      "ok": true,
+      "detail": {
+        "violationNodes": 0,
+        "passes": 33,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 6
+          }
+        ]
+      }
+    },
+    {
+      "name": "typing 0 shows the exact range error, marks the field invalid and keeps save disabled",
+      "ok": true,
+      "detail": {
+        "error": "每轮工具调用上限必须是 1–100 的整数。",
+        "input": {
+          "value": "0",
+          "type": "number",
+          "min": "1",
+          "max": "100",
+          "step": "1",
+          "focused": true,
+          "disabled": false,
+          "ariaDescribedby": "_r_n_ _r_o_",
+          "ariaInvalid": "true"
+        },
+        "buttons": [
+          {
+            "x": 31,
+            "y": 772,
+            "w": 71.8,
+            "h": 44,
+            "right": 102.8,
+            "bottom": 816,
+            "text": "恢复默认",
+            "disabled": true,
+            "label": "",
+            "title": "",
+            "focused": false,
+            "cls": "btn btn-ghost btn-sm session-step-reset"
+          },
+          {
+            "x": 210.6,
+            "y": 772,
+            "w": 57.5,
+            "h": 44,
+            "right": 268,
+            "bottom": 816,
+            "text": "取消",
+            "disabled": false,
+            "label": "",
+            "title": "",
+            "focused": false,
+            "cls": "btn btn-secondary btn-md"
+          },
+          {
+            "x": 276,
+            "y": 772,
+            "w": 83,
+            "h": 44,
+            "right": 359,
+            "bottom": 816,
+            "text": "保存上限",
+            "disabled": true,
+            "label": "",
+            "title": "",
+            "focused": false,
+            "cls": "btn btn-primary btn-md"
+          }
+        ]
+      }
+    },
+    {
+      "name": "typing 101 keeps the same range error and save disabled; no request or event has been written while editing",
+      "ok": true,
+      "detail": {
+        "error": "每轮工具调用上限必须是 1–100 的整数。",
+        "events": 0
+      }
+    },
+    {
+      "name": "valid value 2 clears the error, keeps reset disabled before any session override and enables save",
+      "ok": true,
+      "detail": {
+        "input": {
+          "value": "2",
+          "type": "number",
+          "min": "1",
+          "max": "100",
+          "step": "1",
+          "focused": true,
+          "disabled": false,
+          "ariaDescribedby": "_r_n_",
+          "ariaInvalid": ""
+        },
+        "buttons": [
+          {
+            "x": 31,
+            "y": 770.6,
+            "w": 71.8,
+            "h": 44,
+            "right": 102.8,
+            "bottom": 814.6,
+            "text": "恢复默认",
+            "disabled": true,
+            "label": "",
+            "title": "",
+            "focused": false,
+            "cls": "btn btn-ghost btn-sm session-step-reset"
+          },
+          {
+            "x": 210.6,
+            "y": 770.6,
+            "w": 57.5,
+            "h": 44,
+            "right": 268,
+            "bottom": 814.6,
+            "text": "取消",
+            "disabled": false,
+            "label": "",
+            "title": "",
+            "focused": false,
+            "cls": "btn btn-secondary btn-md"
+          },
+          {
+            "x": 276,
+            "y": 770.6,
+            "w": 83,
+            "h": 44,
+            "right": 359,
+            "bottom": 814.6,
+            "text": "保存上限",
+            "disabled": false,
+            "label": "",
+            "title": "",
+            "focused": false,
+            "cls": "btn btn-primary btn-md"
+          }
+        ]
+      }
+    },
+    {
+      "name": "saving 2 sends exactly {max_tool_calls:2} and persists a session override while server default stays 24, Agent and empty session history stay unchanged",
+      "ok": true,
+      "detail": {
+        "request": {
+          "method": "POST",
+          "path": "/api/v1/cloud/sessions/<own-session>",
+          "body": {
+            "max_tool_calls": 2
+          }
+        },
+        "state": {
+          "max_tool_calls": 2,
+          "max_tool_calls_source": "session",
+          "default_max_tool_calls": 24,
+          "status": "idle"
+        },
+        "agentTools": [
+          "Bash",
+          "Read"
+        ],
+        "events": 1,
+        "lastType": "session.updated",
+        "lastFields": {
+          "max_tool_calls": 2,
+          "max_tool_calls_source": "session",
+          "default_max_tool_calls": 24
+        },
+        "turns": 0,
+        "ui": {
+          "href": "http://127.0.0.1:4310/sessions/sess_83db356880c633bbcdec72f7",
+          "W": 390,
+          "H": 844,
+          "scrollW": 390,
+          "outerOverflow": false,
+          "inputValue": "",
+          "inputDisabled": false,
+          "userIds": [],
+          "userTexts": [],
+          "answerIds": [],
+          "answerTexts": [],
+          "hiddenAnswerCount": 0,
+          "recoveryCount": 0,
+          "recovery": null,
+          "modal": null,
+          "modalCount": 0,
+          "modalTitles": [],
+          "aside": {
+            "box": {
+              "x": 29,
+              "y": 393.5,
+              "w": 88,
+              "h": 57.1,
+              "right": 117,
+              "bottom": 450.6
+            },
+            "label": "每轮工具调用上限",
+            "value": "2 次",
+            "source": "本会话设置",
+            "openButton": {
+              "x": 296.1,
+              "y": 400.1,
+              "w": 64.9,
+              "h": 44,
+              "right": 361,
+              "bottom": 444.1,
+              "text": "调整",
+              "disabled": false,
+              "label": "",
+              "title": "",
+              "focused": true,
+              "cls": "btn btn-outline btn-sm step-limit-open-button tool-budget-open-button"
+            },
+            "notice": "每轮工具调用上限已设为 2 次，将从下一轮开始生效。",
+            "noticeRole": "status"
+          },
+          "queueBar": false,
+          "activity": [],
+          "sendBtn": {
+            "x": 286.1,
+            "y": 48.5,
+            "w": 67.9,
+            "h": 44,
+            "right": 354,
+            "bottom": 92.5,
+            "disabled": true,
+            "text": "发送"
+          },
+          "active": {
+            "tag": "BUTTON",
+            "text": "调整",
+            "cls": "btn btn-outline btn-sm step-limit-open-button tool-budget-open-button",
+            "inRecovery": false,
+            "inModal": false,
+            "inComposer": false
+          }
+        }
+      }
+    },
+    {
+      "name": "aside reflects 2 calls from this session with an accessible status notice and no recovery card or queue",
+      "ok": true,
+      "detail": {
+        "box": {
+          "x": 29,
+          "y": 393.5,
+          "w": 88,
+          "h": 57.1,
+          "right": 117,
+          "bottom": 450.6
+        },
+        "label": "每轮工具调用上限",
+        "value": "2 次",
+        "source": "本会话设置",
+        "openButton": {
+          "x": 296.1,
+          "y": 400.1,
+          "w": 64.9,
+          "h": 44,
+          "right": 361,
+          "bottom": 444.1,
+          "text": "调整",
+          "disabled": false,
+          "label": "",
+          "title": "",
+          "focused": true,
+          "cls": "btn btn-outline btn-sm step-limit-open-button tool-budget-open-button"
+        },
+        "notice": "每轮工具调用上限已设为 2 次，将从下一轮开始生效。",
+        "noticeRole": "status"
+      }
+    },
+    {
+      "name": "axe budget-saved-2: zero rule violations; incomplete contrast retained, not passed",
+      "ok": true,
+      "detail": {
+        "violationNodes": 0,
+        "passes": 39,
+        "incomplete": []
+      }
+    },
+    {
+      "name": "hard reload preserves the saved 2-call override, clears transient notice and adds no events or history",
+      "ok": true,
+      "detail": {
+        "aside": {
+          "box": {
+            "x": 29,
+            "y": 1336.5,
+            "w": 88,
+            "h": 57.1,
+            "right": 117,
+            "bottom": 1393.6
+          },
+          "label": "每轮工具调用上限",
+          "value": "2 次",
+          "source": "本会话设置",
+          "openButton": {
+            "x": 296.1,
+            "y": 1343.1,
+            "w": 64.9,
+            "h": 44,
+            "right": 361,
+            "bottom": 1387.1,
+            "text": "调整",
+            "disabled": false,
+            "label": "",
+            "title": "",
+            "focused": false,
+            "cls": "btn btn-outline btn-sm step-limit-open-button tool-budget-open-button"
+          },
+          "notice": "",
+          "noticeRole": null
+        },
+        "events": 1
+      }
+    },
+    {
+      "name": "synthetic failed budget history projects as idle error with 2 executed + 1 budget-skipped tool call, 6 model starts, one session.error and zero readable answers",
+      "ok": true,
+      "detail": {
+        "total": 31,
+        "user": 1,
+        "tool_use": [
+          {
+            "permission": "allow",
+            "counted": true
+          },
+          {
+            "permission": "allow",
+            "counted": true
+          },
+          {
+            "permission": "budget_skipped",
+            "counted": false
+          }
+        ],
+        "tool_result": 3,
+        "model_start": 6,
+        "model_end": 6,
+        "errors": 1,
+        "answers": 0,
+        "session_updated": 1
+      }
+    },
+    {
+      "name": "seeded session owns one failed turn with 3 closing attempts and the 7-row model context (1 user + 3 Bash calls + 3 tool messages) with zero usage rows",
+      "ok": true,
+      "detail": {
+        "turns": [
+          {
+            "id": "turn_19372208c47af17216cc",
+            "status": "failed",
+            "attempts": 3,
+            "answer_only": 0,
+            "error": "本轮 2 次工具调用上限已用完，自动收尾时模型仍未返回可读的答复。已有工具记录均已保留，可以只整理已有结果，或提高每轮工具调用上限后继续调查。"
+          }
+        ],
+        "chatUser": 1,
+        "chatAssistantCalls": 3,
+        "chatTool": 3,
+        "chatAssistantPlain": 0,
+        "usageRows": 0
+      }
+    },
+    {
+      "name": "failed budget closing renders a recovery card instead of a fake answer or protocol text, with the original user prompt and skipped activity group only",
+      "ok": true,
+      "detail": {
+        "title": "工具调用次数用完了，收尾还没有形成答复",
+        "answers": 0,
+        "hidden": 0,
+        "users": 1,
+        "activity": 1
+      }
+    },
+    {
+      "name": "budget recovery card explains the structured stage, 2-call limit, 3 closing attempts, 6 generations and 3 recorded tool operations with what remains",
+      "ok": true,
+      "detail": {
+        "ariaLabelledby": "answer-recovery-title",
+        "paragraphs": [
+          "工具调用预算用尽后自动收尾时，模型没有返回可读的答复正文。",
+          "本轮 2 次工具调用上限已用完，随后进行自动收尾（自动收尾尝试了 3 次）。这一轮已完成 6 次生成、3 次工具操作。工具结果和工作区文件都还在。",
+          "这次只整理已有结果：会再次调用模型并产生费用，不提供工具，不继续调查，也不改动文件。缺少的信息可另发消息追问。",
+          "可在下一步把每轮工具调用上限提高到建议的 10 次：只影响之后的回合，不会自动发起调用；保存后在下方发送“继续”，即可带着已有工具记录接着调查。"
+        ],
+        "meta": "本轮 2 次工具调用上限已用完，随后进行自动收尾（自动收尾尝试了 3 次）。这一轮已完成 6 次生成、3 次工具操作。工具结果和工作区文件都还在。",
+        "note": "这次只整理已有结果：会再次调用模型并产生费用，不提供工具，不继续调查，也不改动文件。缺少的信息可另发消息追问。",
+        "stepNote": "可在下一步把每轮工具调用上限提高到建议的 10 次：只影响之后的回合，不会自动发起调用；保存后在下方发送“继续”，即可带着已有工具记录接着调查。"
+      }
+    },
+    {
+      "name": "budget recovery card offers exactly two truthful actions: prefilled tool-budget suggestion 10 and answer-only recap",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "x": 77,
+            "y": 523.4,
+            "w": 95.6,
+            "h": 44,
+            "right": 172.6,
+            "bottom": 567.4,
+            "text": "调整工具上限",
+            "disabled": false,
+            "label": "",
+            "title": "打开工具调用上限设置，已预填建议值 10 次",
+            "focused": false,
+            "cls": "btn btn-secondary btn-sm"
+          },
+          {
+            "x": 180.6,
+            "y": 523.4,
+            "w": 116.6,
+            "h": 44,
+            "right": 297.3,
+            "bottom": 567.4,
+            "text": "整理已有结果",
+            "disabled": false,
+            "label": "",
+            "title": "",
+            "focused": false,
+            "cls": "btn btn-primary btn-sm"
+          }
+        ]
+      }
+    },
+    {
+      "name": "budget recovery card and both actions fit horizontally and meet the viewport touch-height floor",
+      "ok": true,
+      "detail": {
+        "floor": 44,
+        "sizes": [
+          [
+            "调整工具上限",
+            95.6,
+            44
+          ],
+          [
+            "整理已有结果",
+            116.6,
+            44
+          ]
+        ],
+        "box": {
+          "x": 26,
+          "y": 266.2,
+          "w": 338,
+          "h": 312.2,
+          "right": 364,
+          "bottom": 578.4
+        },
+        "W": 390
+      }
+    },
+    {
+      "name": "axe recovery-card: zero rule violations; incomplete contrast retained, not passed",
+      "ok": true,
+      "detail": {
+        "violationNodes": 0,
+        "passes": 42,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 17
+          }
+        ]
+      }
+    },
+    {
+      "name": "expanded activity lists three Bash calls: two completed with their real outputs, one clearly marked 未执行 · 超出上限 with the preserved budget error",
+      "ok": true,
+      "detail": {
+        "headline": "共 3 项处理，其中 1 项出错",
+        "breakdown": "运行命令 3",
+        "calls": [
+          {
+            "name": "Bash",
+            "cmd": "cat /data/qa-v497/blade.txt",
+            "stateText": "已完成",
+            "stateCls": "tool-state ok",
+            "stateReused": false,
+            "stateSkipped": false,
+            "resultText": "QA-V497-TOWER-318\n记录 01｜3 号机组叶片轻微盐雾沉积｜建议 48 小时内清洗并留照｜负责人：林岚。",
+            "argsText": "commandcat /data/qa-v497/blade.txtdescription读取 QA 巡检记录 1",
+            "open": false
+          },
+          {
+            "name": "Bash",
+            "cmd": "cat /data/qa-v497/gearbox.txt",
+            "stateText": "已完成",
+            "stateCls": "tool-state ok",
+            "stateReused": false,
+            "stateSkipped": false,
+            "resultText": "记录 02｜2 号机组齿轮箱油温 82℃ 超过 78℃ 告警线｜建议立即降载并复核｜负责人：周屿。",
+            "argsText": "commandcat /data/qa-v497/gearbox.txtdescription读取 QA 巡检记录 2",
+            "open": false
+          },
+          {
+            "name": "Bash",
+            "cmd": "cat /data/qa-v497/converter.txt",
+            "stateText": "未执行 · 超出上限",
+            "stateCls": "tool-state skipped",
+            "stateReused": false,
+            "stateSkipped": true,
+            "resultText": "本轮工具调用预算（2 次）已用尽，本次 Bash 调用未执行。请仅根据已有结果给出答复。",
+            "argsText": "commandcat /data/qa-v497/converter.txtdescription读取 QA 巡检记录 3",
+            "open": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "axe activity-skipped-expanded: zero rule violations; incomplete contrast retained, not passed",
+      "ok": true,
+      "detail": {
+        "violationNodes": 0,
+        "passes": 42,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 17
+          }
+        ]
+      }
+    },
+    {
+      "name": "an unrelated local draft can be typed beside the recovery card without sending or changing history",
+      "ok": true,
+      "detail": {
+        "draftChars": 30,
+        "inputValue": "本地草稿 DRAFT_V497：调整上限后保留，不自动发送。",
+        "recovery": 1,
+        "events": 31
+      }
+    },
+    {
+      "name": "recovery action opens the budget dialog prefilled with 10, current 2 from session, server default 24, counting rules and override reset copy",
+      "ok": true,
+      "detail": {
+        "stats": [
+          "当前每轮上限\n2 次\n\n来自本会话设置",
+          "服务器默认\n24 次\n\n不会随本会话改变"
+        ],
+        "input": {
+          "value": "10",
+          "type": "number",
+          "min": "1",
+          "max": "100",
+          "step": "1",
+          "focused": true,
+          "disabled": false,
+          "ariaDescribedby": "_r_n_",
+          "ariaInvalid": ""
+        },
+        "error": ""
+      }
+    },
+    {
+      "name": "prefilled suggestion can be saved immediately, overridden session enables reset, and the dialog fits the viewport",
+      "ok": true,
+      "detail": {
+        "buttons": [
+          {
+            "x": 31,
+            "y": 770.6,
+            "w": 71.8,
+            "h": 44,
+            "right": 102.8,
+            "bottom": 814.6,
+            "text": "恢复默认",
+            "disabled": false,
+            "label": "",
+            "title": "",
+            "focused": false,
+            "cls": "btn btn-ghost btn-sm session-step-reset"
+          },
+          {
+            "x": 210.6,
+            "y": 770.6,
+            "w": 57.5,
+            "h": 44,
+            "right": 268,
+            "bottom": 814.6,
+            "text": "取消",
+            "disabled": false,
+            "label": "",
+            "title": "",
+            "focused": false,
+            "cls": "btn btn-secondary btn-md"
+          },
+          {
+            "x": 276,
+            "y": 770.6,
+            "w": 83,
+            "h": 44,
+            "right": 359,
+            "bottom": 814.6,
+            "text": "保存上限",
+            "disabled": false,
+            "label": "",
+            "title": "",
+            "focused": false,
+            "cls": "btn btn-primary btn-md"
+          }
+        ],
+        "box": {
+          "x": 12,
+          "y": 13.4,
+          "w": 366,
+          "h": 817.3,
+          "right": 378,
+          "bottom": 830.6
+        },
+        "W": 390
+      }
+    },
+    {
+      "name": "axe dialog-prefilled-10: zero rule violations; incomplete contrast retained, not passed",
+      "ok": true,
+      "detail": {
+        "violationNodes": 0,
+        "passes": 33,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 6
+          }
+        ]
+      }
+    },
+    {
+      "name": "saving prefilled 10 sends exactly {max_tool_calls:10}, persists session override and appends only one session.updated metadata event without model, tool or chat changes",
+      "ok": true,
+      "detail": {
+        "request": {
+          "method": "POST",
+          "path": "/api/v1/cloud/sessions/<own-session>",
+          "body": {
+            "max_tool_calls": 10
+          }
+        },
+        "state": {
+          "max_tool_calls": 10,
+          "max_tool_calls_source": "session",
+          "default_max_tool_calls": 24,
+          "status": "idle"
+        },
+        "agentTools": [
+          "Bash",
+          "Read"
+        ],
+        "events": 32,
+        "addedTypes": [
+          "session.updated"
+        ],
+        "db": {
+          "turns": 1,
+          "chatUser": 1,
+          "chatTool": 3,
+          "chatAssistantCalls": 3
+        },
+        "ui": {
+          "href": "http://127.0.0.1:4310/sessions/sess_83db356880c633bbcdec72f7",
+          "W": 390,
+          "H": 844,
+          "scrollW": 390,
+          "outerOverflow": false,
+          "inputValue": "本地草稿 DRAFT_V497：调整上限后保留，不自动发送。",
+          "inputDisabled": false,
+          "userIds": [
+            "evt_3c1ff99e63c876cdefe277b9"
+          ],
+          "userTexts": [
+            "请整理 QA-V497-TOWER-318 巡检的三条发现，给出负责人和处置建议；未取到的记录要如实标注。"
+          ],
+          "answerIds": [],
+          "answerTexts": [],
+          "hiddenAnswerCount": 0,
+          "recoveryCount": 1,
+          "recovery": {
+            "ariaLabelledby": "answer-recovery-title",
+            "box": {
+              "x": 26,
+              "y": 143.2,
+              "w": 338,
+              "h": 312.2,
+              "right": 364,
+              "bottom": 455.4
+            },
+            "title": "工具调用次数用完了，收尾还没有形成答复",
+            "paragraphs": [
+              "工具调用预算用尽后自动收尾时，模型没有返回可读的答复正文。",
+              "本轮 2 次工具调用上限已用完，随后进行自动收尾（自动收尾尝试了 3 次）。这一轮已完成 6 次生成、3 次工具操作。工具结果和工作区文件都还在。",
+              "这次只整理已有结果：会再次调用模型并产生费用，不提供工具，不继续调查，也不改动文件。缺少的信息可另发消息追问。",
+              "本轮失败时的工具调用上限是 2 次，当前每轮上限已是 10 次。现在可以在下方发送“继续”，带着已有工具记录接着调查；也可以先只整理已有结果。"
+            ],
+            "meta": "本轮 2 次工具调用上限已用完，随后进行自动收尾（自动收尾尝试了 3 次）。这一轮已完成 6 次生成、3 次工具操作。工具结果和工作区文件都还在。",
+            "note": "这次只整理已有结果：会再次调用模型并产生费用，不提供工具，不继续调查，也不改动文件。缺少的信息可另发消息追问。",
+            "stepNote": "本轮失败时的工具调用上限是 2 次，当前每轮上限已是 10 次。现在可以在下方发送“继续”，带着已有工具记录接着调查；也可以先只整理已有结果。",
+            "buttons": [
+              {
+                "x": 77,
+                "y": 400.4,
+                "w": 116.6,
+                "h": 44,
+                "right": 193.6,
+                "bottom": 444.4,
+                "text": "整理已有结果",
+                "disabled": false,
+                "label": "",
+                "title": "",
+                "focused": true,
+                "cls": "btn btn-primary btn-sm"
+              }
+            ]
+          },
+          "modal": null,
+          "modalCount": 0,
+          "modalTitles": [],
+          "aside": {
+            "box": {
+              "x": 29,
+              "y": 1100.7,
+              "w": 88,
+              "h": 57.1,
+              "right": 117,
+              "bottom": 1157.8
+            },
+            "label": "每轮工具调用上限",
+            "value": "10 次",
+            "source": "本会话设置",
+            "openButton": {
+              "x": 296.1,
+              "y": 1107.3,
+              "w": 64.9,
+              "h": 44,
+              "right": 361,
+              "bottom": 1151.3,
+              "text": "调整",
+              "disabled": false,
+              "label": "",
+              "title": "",
+              "focused": false,
+              "cls": "btn btn-outline btn-sm step-limit-open-button tool-budget-open-button"
+            },
+            "notice": "每轮工具调用上限已设为 10 次，将从下一轮开始生效。",
+            "noticeRole": "status"
+          },
+          "queueBar": false,
+          "activity": [
+            {
+              "open": true,
+              "cls": "activity-group is-attention",
+              "headline": "共 3 项处理，其中 1 项出错",
+              "breakdown": "运行命令 3",
+              "calls": [
+                {
+                  "name": "Bash",
+                  "cmd": "cat /data/qa-v497/blade.txt",
+                  "stateText": "已完成",
+                  "stateCls": "tool-state ok",
+                  "stateReused": false,
+                  "stateSkipped": false,
+                  "resultText": "QA-V497-TOWER-318\n记录 01｜3 号机组叶片轻微盐雾沉积｜建议 48 小时内清洗并留照｜负责人：林岚。",
+                  "argsText": "commandcat /data/qa-v497/blade.txtdescription读取 QA 巡检记录 1",
+                  "open": false
+                },
+                {
+                  "name": "Bash",
+                  "cmd": "cat /data/qa-v497/gearbox.txt",
+                  "stateText": "已完成",
+                  "stateCls": "tool-state ok",
+                  "stateReused": false,
+                  "stateSkipped": false,
+                  "resultText": "记录 02｜2 号机组齿轮箱油温 82℃ 超过 78℃ 告警线｜建议立即降载并复核｜负责人：周屿。",
+                  "argsText": "commandcat /data/qa-v497/gearbox.txtdescription读取 QA 巡检记录 2",
+                  "open": false
+                },
+                {
+                  "name": "Bash",
+                  "cmd": "cat /data/qa-v497/converter.txt",
+                  "stateText": "未执行 · 超出上限",
+                  "stateCls": "tool-state skipped",
+                  "stateReused": false,
+                  "stateSkipped": true,
+                  "resultText": "本轮工具调用预算（2 次）已用尽，本次 Bash 调用未执行。请仅根据已有结果给出答复。",
+                  "argsText": "commandcat /data/qa-v497/converter.txtdescription读取 QA 巡检记录 3",
+                  "open": true
+                }
+              ]
+            }
+          ],
+          "sendBtn": {
+            "x": 286.1,
+            "y": 755.6,
+            "w": 67.9,
+            "h": 44,
+            "right": 354,
+            "bottom": 799.6,
+            "disabled": false,
+            "text": "发送"
+          },
+          "active": {
+            "tag": "BUTTON",
+            "text": "整理已有结果",
+            "cls": "btn btn-primary btn-sm",
+            "inRecovery": true,
+            "inModal": false,
+            "inComposer": false
+          }
+        }
+      }
+    },
+    {
+      "name": "after save aside shows 10 calls and status notice, recovery keeps only recap, updates its explanation, restores focus to recap and preserves the draft",
+      "ok": true,
+      "detail": {
+        "aside": {
+          "box": {
+            "x": 29,
+            "y": 1100.7,
+            "w": 88,
+            "h": 57.1,
+            "right": 117,
+            "bottom": 1157.8
+          },
+          "label": "每轮工具调用上限",
+          "value": "10 次",
+          "source": "本会话设置",
+          "openButton": {
+            "x": 296.1,
+            "y": 1107.3,
+            "w": 64.9,
+            "h": 44,
+            "right": 361,
+            "bottom": 1151.3,
+            "text": "调整",
+            "disabled": false,
+            "label": "",
+            "title": "",
+            "focused": false,
+            "cls": "btn btn-outline btn-sm step-limit-open-button tool-budget-open-button"
+          },
+          "notice": "每轮工具调用上限已设为 10 次，将从下一轮开始生效。",
+          "noticeRole": "status"
+        },
+        "buttons": [
+          {
+            "x": 77,
+            "y": 400.4,
+            "w": 116.6,
+            "h": 44,
+            "right": 193.6,
+            "bottom": 444.4,
+            "text": "整理已有结果",
+            "disabled": false,
+            "label": "",
+            "title": "",
+            "focused": true,
+            "cls": "btn btn-primary btn-sm"
+          }
+        ],
+        "stepNote": "本轮失败时的工具调用上限是 2 次，当前每轮上限已是 10 次。现在可以在下方发送“继续”，带着已有工具记录接着调查；也可以先只整理已有结果。",
+        "active": {
+          "tag": "BUTTON",
+          "text": "整理已有结果",
+          "cls": "btn btn-primary btn-sm",
+          "inRecovery": true,
+          "inModal": false,
+          "inComposer": false
+        }
+      }
+    },
+    {
+      "name": "axe after-save-10: zero rule violations; incomplete contrast retained, not passed",
+      "ok": true,
+      "detail": {
+        "violationNodes": 0,
+        "passes": 42,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 17
+          }
+        ]
+      }
+    },
+    {
+      "name": "hard reload preserves the saved 10-call override, clears transient notice, keeps recap recovery and local draft, and appends no events",
+      "ok": true,
+      "detail": {
+        "aside": {
+          "box": {
+            "x": 29,
+            "y": 2613.7,
+            "w": 88,
+            "h": 57.1,
+            "right": 117,
+            "bottom": 2670.8
+          },
+          "label": "每轮工具调用上限",
+          "value": "10 次",
+          "source": "本会话设置",
+          "openButton": {
+            "x": 296.1,
+            "y": 2620.3,
+            "w": 64.9,
+            "h": 44,
+            "right": 361,
+            "bottom": 2664.3,
+            "text": "调整",
+            "disabled": false,
+            "label": "",
+            "title": "",
+            "focused": false,
+            "cls": "btn btn-outline btn-sm step-limit-open-button tool-budget-open-button"
+          },
+          "notice": "",
+          "noticeRole": null
+        },
+        "events": 32,
+        "draftChars": 30,
+        "stepNote": "本轮失败时的工具调用上限是 2 次，当前每轮上限已是 10 次。现在可以在下方发送“继续”，带着已有工具记录接着调查；也可以先只整理已有结果。"
+      }
+    },
+    {
+      "name": "clicking the real recap action posts exactly one canonical events POST with answer_only true and the fixed recap prompt, no attachments or ordinary draft",
+      "ok": true,
+      "detail": {
+        "method": "POST",
+        "body": {
+          "events": [
+            {
+              "type": "user.message",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "请只根据上面这一轮已经获得的工具结果和对话信息，用一次答复整理已有结论。本轮不会提供工具，也不会执行任何新的操作；不要声称已经重新检查或补充了尚未完成的工作。先说明已确认的结论和依据，未完成或未确认的内容如实标注。如果还缺少关键信息，请明确告诉用户需要发送下一条追问继续调查；只输出面向用户的自然语言答复，不要输出工具调用格式。"
+                }
+              ]
+            }
+          ],
+          "answer_only": true
+        }
+      }
+    },
+    {
+      "name": "live answer-only model turn reaches idle end_turn and appends a readable agent.message",
+      "ok": true,
+      "detail": {
+        "state": {
+          "status": "idle",
+          "stop_reason": {
+            "type": "end_turn"
+          },
+          "response_mode": "execute",
+          "model": "opencode-go:deepseek-v4.1-flash",
+          "max_tool_calls": 10,
+          "max_tool_calls_source": "session",
+          "usage": {
+            "model_credits": 0.68,
+            "sandbox_runtime_credits": 0,
+            "tool_credits": {},
+            "total_credits": 0.68
+          }
+        },
+        "answers": 1,
+        "events": 40
+      }
+    },
+    {
+      "name": "final session is idle end_turn with the session 10-call override preserved, real credits above the synthetic seed, two turns with the second completed answer_only and usage ledger rows",
+      "ok": true,
+      "detail": {
+        "creditsBefore": 0.64,
+        "creditsFinal": 0.68,
+        "db": {
+          "turns": [
+            {
+              "id": "turn_19372208c47af17216cc",
+              "status": "failed",
+              "attempts": 3,
+              "answer_only": 0,
+              "error": "本轮 2 次工具调用上限已用完，自动收尾时模型仍未返回可读的答复。已有工具记录均已保留，可以只整理已有结果，或提高每轮工具调用上限后继续调查。"
+            },
+            {
+              "id": "turn_68d6b1fbc5d02c09139c7d58",
+              "status": "completed",
+              "attempts": 1,
+              "answer_only": 1,
+              "error": null
+            }
+          ],
+          "chatUser": 2,
+          "chatTool": 3,
+          "chatAssistantCalls": 3,
+          "chatAssistantPlain": 1,
+          "usageRows": 1,
+          "usage": [
+            {
+              "turn_id": "turn_68d6b1fbc5d02c09139c7d58",
+              "input_tokens": 932,
+              "output_tokens": 546,
+              "credits": 0.04
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "answer-only turn is canonically separate: one new user.message with the fixed prompt, zero new tool calls/results, zero new session.error, exactly one model request span and one agent.message",
+      "ok": true,
+      "detail": {
+        "newEvents": [
+          "user.message",
+          "session.status_running",
+          "span.model_request_start",
+          "agent.thinking",
+          "agent.message",
+          "span.model_request_end",
+          "session.usage",
+          "session.status_idle"
+        ],
+        "users": [
+          "请整理 QA-V497-TOWER-318 巡检的三条发现，给出负责人和处置建议；未取到的记录要如实标注。",
+          "请只根据上面这一轮已经获得的工具结果和对话信息，用一次答复整理已有结论。本轮不会提供工具，也不会执行任何新的操作；不要声称已经重新检查或补充了尚未完成的工作。先…"
+        ]
+      }
+    },
+    {
+      "name": "the live recap answer preserves the marker and both confirmed findings/owners, and honestly marks the third record as not obtained",
+      "ok": true,
+      "detail": "**QA-V497-TOWER-318 巡检整理（截至本轮）**\n\n一、已确认的发现（共 2 条，均有工具返回记录为依据）\n\n1. **3 号机组叶片轻微盐雾沉积**（记录 01）\n   - 依据：巡检记录原文为“3 号机组叶片轻微盐雾沉积”。\n   - 处置建议：48 小时内清洗并留照。\n   - 负责人：林岚。\n\n2. **2 号机组齿轮箱油温 82℃，超过 78℃ 告警线**（记录 02）\n   - 依据：巡检记录原文为“2 号机组齿轮箱油温 82℃ 超过 78℃ 告警线”。\n   - 处置建议：立即降载并复核。\n   - 负责人：周屿。\n   - 备注：这是本轮唯一涉及超过告警线的事项，紧急程度高于第 1 条。\n\n二、尚未取得的部分\n\n3. **第 3 条巡检发现：尚未取得，需要继续调查。** 用于读取该条记录的调用因本轮工具调用预算已用尽而未执行，没有返回任何内容，因此本条的具体设备、现象、负责人和处置建议均无法确认，不作推测。如需补齐，请发送下一条追问，我再重新读取该条记录。\n\n三、说明与边界\n\n- 以上建议均为巡检记录中已经给出的内容，本次未执行任何现场操作、复核或验证，也不代表相关处置已经完成。\n- 除上述两条外，没有其他已确认信息；第 2 条中 82℃ 的读数是否已持续、是否已有降载动作，记录中未涉及，属于未确认范围。\n- 验收标记：QA-V497-TOWER-318。"
+    },
+    {
+      "name": "final UI replaces recovery with the single live readable answer, shows both user prompts, clears recovery, preserves the skipped activity, aside 10-call override and local draft without overflow",
+      "ok": true,
+      "detail": {
+        "users": [
+          "请整理 QA-V497-TOWER-318 巡检的三条发现，给出负责人和处置建议；未取到的记录要如实标注。",
+          "请只根据上面这一轮已经获得的工具结果和对话信息，用一次答复整理已有结论。本轮不会提供工具，也不会执行任何新的操作；不要声称已经重新检查或补充了尚未完成的工作。先…"
+        ],
+        "answers": 1,
+        "input": "本地草稿 DRAFT_V497：调整上限后保留，不自动发送。",
+        "recovery": 0,
+        "aside": {
+          "box": {
+            "x": 29,
+            "y": 798.5,
+            "w": 88,
+            "h": 57.1,
+            "right": 117,
+            "bottom": 855.6
+          },
+          "label": "每轮工具调用上限",
+          "value": "10 次",
+          "source": "本会话设置",
+          "openButton": {
+            "x": 296.1,
+            "y": 805.1,
+            "w": 64.9,
+            "h": 44,
+            "right": 361,
+            "bottom": 849.1,
+            "text": "调整",
+            "disabled": false,
+            "label": "",
+            "title": "",
+            "focused": false,
+            "cls": "btn btn-outline btn-sm step-limit-open-button tool-budget-open-button"
+          },
+          "notice": "",
+          "noticeRole": null
+        },
+        "overflow": false,
+        "calls": [
+          "已完成",
+          "已完成",
+          "未执行 · 超出上限"
+        ]
+      }
+    },
+    {
+      "name": "axe final-answer: zero rule violations; incomplete contrast retained, not passed",
+      "ok": true,
+      "detail": {
+        "violationNodes": 0,
+        "passes": 46,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 31
+          }
+        ]
+      }
+    },
+    {
+      "name": "hard reload after the live turn keeps the same events, usage, two completed/failed turns, answer, skipped badge, 10-call override and local draft",
+      "ok": true,
+      "detail": {
+        "events": 40,
+        "turns": 2,
+        "answers": 1,
+        "overflow": false
+      }
+    },
+    {
+      "name": "axe final-reloaded: zero rule violations; incomplete contrast retained, not passed",
+      "ok": true,
+      "detail": {
+        "violationNodes": 0,
+        "passes": 46,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 31
+          }
+        ]
+      }
+    },
+    {
+      "name": "browser writes are exactly save 2, save 10, then one recap events POST; reloads, typing, expanding activity and reading history sent no other writes",
+      "ok": true,
+      "detail": [
+        {
+          "method": "POST",
+          "path": "/api/v1/cloud/sessions/<own-session>",
+          "post": {
+            "max_tool_calls": 2
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/cloud/sessions/<own-session>",
+          "post": {
+            "max_tool_calls": 10
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/cloud/sessions/<own-session>/events",
+          "post": {
+            "events": [
+              {
+                "type": "user.message",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "请只根据上面这一轮已经获得的工具结果和对话信息，用一次答复整理已有结论。本轮不会提供工具，也不会执行任何新的操作；不要声称已经重新检查或补充了尚未完成的工作。先说明已确认的结论和依据，未完成或未确认的内容如实标注。如果还缺少关键信息，请明确告诉用户需要发送下一条追问继续调查；只输出面向用户的自然语言答复，不要输出工具调用格式。"
+                  }
+                ]
+              }
+            ],
+            "answer_only": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "browser console, runtime exceptions, browser log errors and HTTP error responses are all empty throughout",
+      "ok": true,
+      "detail": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "http": []
+      }
+    },
+    {
+      "name": "owned disposable QA session is deleted and its QA agent is archived; no other session or agent was touched",
+      "ok": true,
+      "detail": {
+        "session": {
+          "deleteStatus": 200,
+          "afterGet": 404,
+          "deleted": true
+        },
+        "agent": {
+          "archiveStatus": 200,
+          "afterGet": 200,
+          "archived": true
+        }
+      }
+    }
+  ],
+  "screens": [
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v497-tool-budget-mobile-01-dialog-default-24.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v497-tool-budget-mobile-02-dialog-set-2.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v497-tool-budget-mobile-03-budget-saved-2.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v497-tool-budget-mobile-04-recovery-card.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v497-tool-budget-mobile-05-activity-skipped-expanded.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v497-tool-budget-mobile-06-dialog-prefilled-10.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v497-tool-budget-mobile-07-after-save-10.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v497-tool-budget-mobile-08-final-answer.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v497-tool-budget-mobile-09-final-reloaded.png"
+  ],
+  "axe": [
+    {
+      "state": "v497-mobile-dialog-default-24",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 33,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 6
+        }
+      ],
+      "incompleteNodes": 6
+    },
+    {
+      "state": "v497-mobile-budget-saved-2",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 39,
+      "incomplete": [],
+      "incompleteNodes": 0
+    },
+    {
+      "state": "v497-mobile-recovery-card",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 42,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 17
+        }
+      ],
+      "incompleteNodes": 17
+    },
+    {
+      "state": "v497-mobile-activity-skipped-expanded",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 42,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 17
+        }
+      ],
+      "incompleteNodes": 17
+    },
+    {
+      "state": "v497-mobile-dialog-prefilled-10",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 33,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 6
+        }
+      ],
+      "incompleteNodes": 6
+    },
+    {
+      "state": "v497-mobile-after-save-10",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 42,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 17
+        }
+      ],
+      "incompleteNodes": 17
+    },
+    {
+      "state": "v497-mobile-final-answer",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 46,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 31
+        }
+      ],
+      "incompleteNodes": 31
+    },
+    {
+      "state": "v497-mobile-final-reloaded",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 46,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 31
+        }
+      ],
+      "incompleteNodes": 31
+    }
+  ],
+  "fatal": null,
+  "inputs": {
+    "seedPromptChars": 53,
+    "draftChars": 30,
+    "recoveryPromptChars": 164,
+    "marker": "QA-V497-TOWER-318",
+    "seededToolCount": 3,
+    "skipText": "本轮工具调用预算（2 次）已用尽，本次 Bash 调用未执行。请仅根据已有结果给出答复。"
+  },
+  "health": {
+    "version": "4.97.0",
+    "status": "ok",
+    "ready": 200,
+    "remote_access": {
+      "registration": "closed",
+      "registration_enabled": false,
+      "secure_cookies": true,
+      "hsts": true,
+      "valid": true
+    }
+  },
+  "session": {
+    "id": "sess_83db356880c633bbcdec72f7",
+    "title": "QA v4.97.0 工具预算 mobile my6hxmkj",
+    "status": "idle",
+    "model": "opencode-go:deepseek-v4.1-flash",
+    "response_mode": "execute",
+    "max_tool_calls": 24,
+    "max_tool_calls_source": "server",
+    "default_max_tool_calls": 24,
+    "usage": {
+      "model_credits": 0,
+      "sandbox_runtime_credits": 0,
+      "tool_credits": {},
+      "total_credits": 0
+    }
+  },
+  "initialUi": {
+    "href": "http://127.0.0.1:4310/sessions/sess_83db356880c633bbcdec72f7",
+    "W": 390,
+    "H": 844,
+    "scrollW": 390,
+    "outerOverflow": false,
+    "inputValue": "",
+    "inputDisabled": false,
+    "userIds": [],
+    "userTexts": [],
+    "answerIds": [],
+    "answerTexts": [],
+    "hiddenAnswerCount": 0,
+    "recoveryCount": 0,
+    "recovery": null,
+    "modal": null,
+    "modalCount": 0,
+    "modalTitles": [],
+    "aside": {
+      "box": {
+        "x": 29,
+        "y": 1336.5,
+        "w": 88,
+        "h": 57.1,
+        "right": 117,
+        "bottom": 1393.6
+      },
+      "label": "每轮工具调用上限",
+      "value": "24 次",
+      "source": "服务器默认",
+      "openButton": {
+        "x": 296.1,
+        "y": 1343.1,
+        "w": 64.9,
+        "h": 44,
+        "right": 361,
+        "bottom": 1387.1,
+        "text": "调整",
+        "disabled": false,
+        "label": "",
+        "title": "",
+        "focused": false,
+        "cls": "btn btn-outline btn-sm step-limit-open-button tool-budget-open-button"
+      },
+      "notice": "",
+      "noticeRole": null
+    },
+    "queueBar": false,
+    "activity": [],
+    "sendBtn": {
+      "x": 286.1,
+      "y": 991.5,
+      "w": 67.9,
+      "h": 44,
+      "right": 354,
+      "bottom": 1035.5,
+      "disabled": true,
+      "text": "发送"
+    },
+    "active": {
+      "tag": "BODY",
+      "text": "会话\n会话详情\n新建会话\n全部会话\n置顶\n复制对话\n导出记录\n重命名\n沙箱终端\n归档\nQA v4.97.0 工具预算 mobile my6hxmkj\n空闲\nQA v4.97.0 工具预算 mobile my6hxmkj\n/\nDeepSeek",
+      "cls": "",
+      "inRecovery": false,
+      "inModal": false,
+      "inComposer": false
+    }
+  },
+  "dialogDefault": {
+    "href": "http://127.0.0.1:4310/sessions/sess_83db356880c633bbcdec72f7",
+    "W": 390,
+    "H": 844,
+    "scrollW": 390,
+    "outerOverflow": false,
+    "inputValue": "",
+    "inputDisabled": false,
+    "userIds": [],
+    "userTexts": [],
+    "answerIds": [],
+    "answerTexts": [],
+    "hiddenAnswerCount": 0,
+    "recoveryCount": 0,
+    "recovery": null,
+    "modal": {
+      "title": "调整每轮工具调用上限",
+      "subtitle": "为这个会话的复杂任务留出更多工具调用次数；只影响之后的回合，不改写智能体，也不改变服务器默认值。",
+      "role": "dialog",
+      "ariaModal": "true",
+      "ariaLabelledby": "_r_r_",
+      "box": {
+        "x": 12,
+        "y": 13.4,
+        "w": 366,
+        "h": 817.3,
+        "right": 378,
+        "bottom": 830.6
+      },
+      "hint": "当前每轮上限\n24 次\n\n来自服务器默认\n\n服务器默认\n24 次\n\n不会随本会话改变\n\n新的每轮工具调用上限\n次\n\n输入 1–100 的整数。每次真正开始执行的工具调用计 1 次，包含执行失败的工具调用；同一回合内参数完全相同的成功只读调用复用已有结果，不重复计数。校验未通过、工具不可用或未获批准的调用不会执行，也不计数。\n\n只改变这个会话之后的普通回合。调高上限让复杂任务有机会多执行几次工具，但不保证成功，也可能增加模型调用与工具费用。已有记录、Agent 设置、预算和其他会话都不变。\n\n当前答复方式是「执行」：每回合最多真正执行这里的工具调用次数。 达到上限后，系统会停用工具并要求模型基于已有结果收尾；收尾会停止继续调查。收尾失败后的有限重试是额外模型调用，不执行工具，也不计入调用次数。纯对话与整理回复固定不提供工具。之后更换答复方式也不会丢失这里保存的设置。\n\n每轮步骤上限仍独立生效，先达到哪一个限制就先按哪一个收尾。预算仍会在每次模型调用前检查；它是软上限，正在进行的调用可能让总费用略超。\n\n服务器默认值由部署配置决定；这里可以只为当前会话覆盖它。",
+      "stats": [
+        "当前每轮上限\n24 次\n\n来自服务器默认",
+        "服务器默认\n24 次\n\n不会随本会话改变"
+      ],
+      "error": "",
+      "input": {
+        "value": "24",
+        "type": "number",
+        "min": "1",
+        "max": "100",
+        "step": "1",
+        "focused": true,
+        "disabled": false,
+        "ariaDescribedby": "_r_n_",
+        "ariaInvalid": ""
+      },
+      "buttons": [
+        {
+          "x": 31,
+          "y": 770.6,
+          "w": 71.8,
+          "h": 44,
+          "right": 102.8,
+          "bottom": 814.6,
+          "text": "恢复默认",
+          "disabled": true,
+          "label": "",
+          "title": "",
+          "focused": false,
+          "cls": "btn btn-ghost btn-sm session-step-reset"
+        },
+        {
+          "x": 210.6,
+          "y": 770.6,
+          "w": 57.5,
+          "h": 44,
+          "right": 268,
+          "bottom": 814.6,
+          "text": "取消",
+          "disabled": false,
+          "label": "",
+          "title": "",
+          "focused": false,
+          "cls": "btn btn-secondary btn-md"
+        },
+        {
+          "x": 276,
+          "y": 770.6,
+          "w": 83,
+          "h": 44,
+          "right": 359,
+          "bottom": 814.6,
+          "text": "保存上限",
+          "disabled": true,
+          "label": "",
+          "title": "",
+          "focused": false,
+          "cls": "btn btn-primary btn-md"
+        }
+      ]
+    },
+    "modalCount": 1,
+    "modalTitles": [
+      "调整每轮工具调用上限"
+    ],
+    "aside": {
+      "box": {
+        "x": 29,
+        "y": 393.5,
+        "w": 88,
+        "h": 57.1,
+        "right": 117,
+        "bottom": 450.6
+      },
+      "label": "每轮工具调用上限",
+      "value": "24 次",
+      "source": "服务器默认",
+      "openButton": {
+        "x": 296.1,
+        "y": 399.1,
+        "w": 64.9,
+        "h": 44,
+        "right": 361,
+        "bottom": 443.1,
+        "text": "调整",
+        "disabled": false,
+        "label": "",
+        "title": "",
+        "focused": false,
+        "cls": "btn btn-outline btn-sm step-limit-open-button tool-budget-open-button"
+      },
+      "notice": "",
+      "noticeRole": null
+    },
+    "queueBar": false,
+    "activity": [],
+    "sendBtn": {
+      "x": 286.1,
+      "y": 48.5,
+      "w": 67.9,
+      "h": 44,
+      "right": 354,
+      "bottom": 92.5,
+      "disabled": true,
+      "text": "发送"
+    },
+    "active": {
+      "tag": "INPUT",
+      "text": "",
+      "cls": "input",
+      "inRecovery": false,
+      "inModal": true,
+      "inComposer": false
+    }
+  },
+  "afterSave2": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/<own-session>",
+      "body": {
+        "max_tool_calls": 2
+      }
+    },
+    "state": {
+      "max_tool_calls": 2,
+      "max_tool_calls_source": "session",
+      "default_max_tool_calls": 24,
+      "status": "idle"
+    },
+    "agentTools": [
+      "Bash",
+      "Read"
+    ],
+    "events": 1,
+    "lastType": "session.updated",
+    "lastFields": {
+      "max_tool_calls": 2,
+      "max_tool_calls_source": "session",
+      "default_max_tool_calls": 24
+    },
+    "turns": 0,
+    "ui": {
+      "href": "http://127.0.0.1:4310/sessions/sess_83db356880c633bbcdec72f7",
+      "W": 390,
+      "H": 844,
+      "scrollW": 390,
+      "outerOverflow": false,
+      "inputValue": "",
+      "inputDisabled": false,
+      "userIds": [],
+      "userTexts": [],
+      "answerIds": [],
+      "answerTexts": [],
+      "hiddenAnswerCount": 0,
+      "recoveryCount": 0,
+      "recovery": null,
+      "modal": null,
+      "modalCount": 0,
+      "modalTitles": [],
+      "aside": {
+        "box": {
+          "x": 29,
+          "y": 393.5,
+          "w": 88,
+          "h": 57.1,
+          "right": 117,
+          "bottom": 450.6
+        },
+        "label": "每轮工具调用上限",
+        "value": "2 次",
+        "source": "本会话设置",
+        "openButton": {
+          "x": 296.1,
+          "y": 400.1,
+          "w": 64.9,
+          "h": 44,
+          "right": 361,
+          "bottom": 444.1,
+          "text": "调整",
+          "disabled": false,
+          "label": "",
+          "title": "",
+          "focused": true,
+          "cls": "btn btn-outline btn-sm step-limit-open-button tool-budget-open-button"
+        },
+        "notice": "每轮工具调用上限已设为 2 次，将从下一轮开始生效。",
+        "noticeRole": "status"
+      },
+      "queueBar": false,
+      "activity": [],
+      "sendBtn": {
+        "x": 286.1,
+        "y": 48.5,
+        "w": 67.9,
+        "h": 44,
+        "right": 354,
+        "bottom": 92.5,
+        "disabled": true,
+        "text": "发送"
+      },
+      "active": {
+        "tag": "BUTTON",
+        "text": "调整",
+        "cls": "btn btn-outline btn-sm step-limit-open-button tool-budget-open-button",
+        "inRecovery": false,
+        "inModal": false,
+        "inComposer": false
+      }
+    }
+  },
+  "seededFailure": {
+    "note": "Synthetic failed budget history seeded directly into this disposable QA-owned session; only the final answer-only recap is live.",
+    "turnId": "turn_19372208c47af17216cc",
+    "seededAt": "2026-12-27T23:44:58.436Z",
+    "events": {
+      "total": 31,
+      "user": 1,
+      "tool_use": [
+        {
+          "permission": "allow",
+          "counted": true
+        },
+        {
+          "permission": "allow",
+          "counted": true
+        },
+        {
+          "permission": "budget_skipped",
+          "counted": false
+        }
+      ],
+      "tool_result": 3,
+      "model_start": 6,
+      "model_end": 6,
+      "errors": 1,
+      "answers": 0,
+      "session_updated": 1
+    },
+    "chatMessages": 7,
+    "userEventId": "evt_3c1ff99e63c876cdefe277b9",
+    "toolCalls": 3,
+    "executed": 2,
+    "skipped": 1,
+    "closingAttempts": 3,
+    "credits": 0.64,
+    "state": {
+      "status": "idle",
+      "stop_reason": {
+        "type": "error"
+      },
+      "max_tool_calls": 2,
+      "max_tool_calls_source": "session",
+      "usage": {
+        "model_credits": 0.64,
+        "sandbox_runtime_credits": 0,
+        "tool_credits": {},
+        "total_credits": 0.64
+      }
+    }
+  },
+  "recoveryBefore": {
+    "href": "http://127.0.0.1:4310/sessions/sess_83db356880c633bbcdec72f7",
+    "W": 390,
+    "H": 844,
+    "scrollW": 390,
+    "outerOverflow": false,
+    "inputValue": "",
+    "inputDisabled": false,
+    "userIds": [
+      "evt_3c1ff99e63c876cdefe277b9"
+    ],
+    "userTexts": [
+      "请整理 QA-V497-TOWER-318 巡检的三条发现，给出负责人和处置建议；未取到的记录要如实标注。"
+    ],
+    "answerIds": [],
+    "answerTexts": [],
+    "hiddenAnswerCount": 0,
+    "recoveryCount": 1,
+    "recovery": {
+      "ariaLabelledby": "answer-recovery-title",
+      "box": {
+        "x": 26,
+        "y": 266.2,
+        "w": 338,
+        "h": 312.2,
+        "right": 364,
+        "bottom": 578.4
+      },
+      "title": "工具调用次数用完了，收尾还没有形成答复",
+      "paragraphs": [
+        "工具调用预算用尽后自动收尾时，模型没有返回可读的答复正文。",
+        "本轮 2 次工具调用上限已用完，随后进行自动收尾（自动收尾尝试了 3 次）。这一轮已完成 6 次生成、3 次工具操作。工具结果和工作区文件都还在。",
+        "这次只整理已有结果：会再次调用模型并产生费用，不提供工具，不继续调查，也不改动文件。缺少的信息可另发消息追问。",
+        "可在下一步把每轮工具调用上限提高到建议的 10 次：只影响之后的回合，不会自动发起调用；保存后在下方发送“继续”，即可带着已有工具记录接着调查。"
+      ],
+      "meta": "本轮 2 次工具调用上限已用完，随后进行自动收尾（自动收尾尝试了 3 次）。这一轮已完成 6 次生成、3 次工具操作。工具结果和工作区文件都还在。",
+      "note": "这次只整理已有结果：会再次调用模型并产生费用，不提供工具，不继续调查，也不改动文件。缺少的信息可另发消息追问。",
+      "stepNote": "可在下一步把每轮工具调用上限提高到建议的 10 次：只影响之后的回合，不会自动发起调用；保存后在下方发送“继续”，即可带着已有工具记录接着调查。",
+      "buttons": [
+        {
+          "x": 77,
+          "y": 523.4,
+          "w": 95.6,
+          "h": 44,
+          "right": 172.6,
+          "bottom": 567.4,
+          "text": "调整工具上限",
+          "disabled": false,
+          "label": "",
+          "title": "打开工具调用上限设置，已预填建议值 10 次",
+          "focused": false,
+          "cls": "btn btn-secondary btn-sm"
+        },
+        {
+          "x": 180.6,
+          "y": 523.4,
+          "w": 116.6,
+          "h": 44,
+          "right": 297.3,
+          "bottom": 567.4,
+          "text": "整理已有结果",
+          "disabled": false,
+          "label": "",
+          "title": "",
+          "focused": false,
+          "cls": "btn btn-primary btn-sm"
+        }
+      ]
+    },
+    "modal": null,
+    "modalCount": 0,
+    "modalTitles": [],
+    "aside": {
+      "box": {
+        "x": 29,
+        "y": 1196.7,
+        "w": 88,
+        "h": 57.1,
+        "right": 117,
+        "bottom": 1253.8
+      },
+      "label": "每轮工具调用上限",
+      "value": "2 次",
+      "source": "本会话设置",
+      "openButton": {
+        "x": 296.1,
+        "y": 1203.2,
+        "w": 64.9,
+        "h": 44,
+        "right": 361,
+        "bottom": 1247.2,
+        "text": "调整",
+        "disabled": false,
+        "label": "",
+        "title": "",
+        "focused": false,
+        "cls": "btn btn-outline btn-sm step-limit-open-button tool-budget-open-button"
+      },
+      "notice": "",
+      "noticeRole": null
+    },
+    "queueBar": false,
+    "activity": [
+      {
+        "open": true,
+        "cls": "activity-group is-attention",
+        "headline": "共 3 项处理，其中 1 项出错",
+        "breakdown": "运行命令 3",
+        "calls": [
+          {
+            "name": "Bash",
+            "cmd": "cat /data/qa-v497/blade.txt",
+            "stateText": "已完成",
+            "stateCls": "tool-state ok",
+            "stateReused": false,
+            "stateSkipped": false,
+            "resultText": "QA-V497-TOWER-318\n记录 01｜3 号机组叶片轻微盐雾沉积｜建议 48 小时内清洗并留照｜负责人：林岚。",
+            "argsText": "commandcat /data/qa-v497/blade.txtdescription读取 QA 巡检记录 1",
+            "open": false
+          },
+          {
+            "name": "Bash",
+            "cmd": "cat /data/qa-v497/gearbox.txt",
+            "stateText": "已完成",
+            "stateCls": "tool-state ok",
+            "stateReused": false,
+            "stateSkipped": false,
+            "resultText": "记录 02｜2 号机组齿轮箱油温 82℃ 超过 78℃ 告警线｜建议立即降载并复核｜负责人：周屿。",
+            "argsText": "commandcat /data/qa-v497/gearbox.txtdescription读取 QA 巡检记录 2",
+            "open": false
+          },
+          {
+            "name": "Bash",
+            "cmd": "cat /data/qa-v497/converter.txt",
+            "stateText": "未执行 · 超出上限",
+            "stateCls": "tool-state skipped",
+            "stateReused": false,
+            "stateSkipped": true,
+            "resultText": "本轮工具调用预算（2 次）已用尽，本次 Bash 调用未执行。请仅根据已有结果给出答复。",
+            "argsText": "commandcat /data/qa-v497/converter.txtdescription读取 QA 巡检记录 3",
+            "open": true
+          }
+        ]
+      }
+    ],
+    "sendBtn": {
+      "x": 286.1,
+      "y": 851.6,
+      "w": 67.9,
+      "h": 44,
+      "right": 354,
+      "bottom": 895.6,
+      "disabled": true,
+      "text": "发送"
+    },
+    "active": {
+      "tag": "BODY",
+      "text": "会话\n会话详情\n新建会话\n全部会话\n置顶\n复制对话\n导出记录\n重命名\n沙箱终端\n归档\nQA v4.97.0 工具预算 mobile my6hxmkj\n空闲\nQA v4.97.0 工具预算 mobile my6hxmkj\n/\nDeepSeek",
+      "cls": "",
+      "inRecovery": false,
+      "inModal": false,
+      "inComposer": false
+    }
+  },
+  "activityExpanded": {
+    "headline": "共 3 项处理，其中 1 项出错",
+    "breakdown": "运行命令 3",
+    "calls": [
+      {
+        "name": "Bash",
+        "cmd": "cat /data/qa-v497/blade.txt",
+        "stateText": "已完成",
+        "stateCls": "tool-state ok",
+        "stateReused": false,
+        "stateSkipped": false,
+        "resultText": "QA-V497-TOWER-318\n记录 01｜3 号机组叶片轻微盐雾沉积｜建议 48 小时内清洗并留照｜负责人：林岚。",
+        "argsText": "commandcat /data/qa-v497/blade.txtdescription读取 QA 巡检记录 1",
+        "open": false
+      },
+      {
+        "name": "Bash",
+        "cmd": "cat /data/qa-v497/gearbox.txt",
+        "stateText": "已完成",
+        "stateCls": "tool-state ok",
+        "stateReused": false,
+        "stateSkipped": false,
+        "resultText": "记录 02｜2 号机组齿轮箱油温 82℃ 超过 78℃ 告警线｜建议立即降载并复核｜负责人：周屿。",
+        "argsText": "commandcat /data/qa-v497/gearbox.txtdescription读取 QA 巡检记录 2",
+        "open": false
+      },
+      {
+        "name": "Bash",
+        "cmd": "cat /data/qa-v497/converter.txt",
+        "stateText": "未执行 · 超出上限",
+        "stateCls": "tool-state skipped",
+        "stateReused": false,
+        "stateSkipped": true,
+        "resultText": "本轮工具调用预算（2 次）已用尽，本次 Bash 调用未执行。请仅根据已有结果给出答复。",
+        "argsText": "commandcat /data/qa-v497/converter.txtdescription读取 QA 巡检记录 3",
+        "open": true
+      }
+    ]
+  },
+  "dialogPrefilled": {
+    "href": "http://127.0.0.1:4310/sessions/sess_83db356880c633bbcdec72f7",
+    "W": 390,
+    "H": 844,
+    "scrollW": 390,
+    "outerOverflow": false,
+    "inputValue": "本地草稿 DRAFT_V497：调整上限后保留，不自动发送。",
+    "inputDisabled": false,
+    "userIds": [
+      "evt_3c1ff99e63c876cdefe277b9"
+    ],
+    "userTexts": [
+      "请整理 QA-V497-TOWER-318 巡检的三条发现，给出负责人和处置建议；未取到的记录要如实标注。"
+    ],
+    "answerIds": [],
+    "answerTexts": [],
+    "hiddenAnswerCount": 0,
+    "recoveryCount": 1,
+    "recovery": {
+      "ariaLabelledby": "answer-recovery-title",
+      "box": {
+        "x": 26,
+        "y": 143.2,
+        "w": 338,
+        "h": 312.2,
+        "right": 364,
+        "bottom": 455.4
+      },
+      "title": "工具调用次数用完了，收尾还没有形成答复",
+      "paragraphs": [
+        "工具调用预算用尽后自动收尾时，模型没有返回可读的答复正文。",
+        "本轮 2 次工具调用上限已用完，随后进行自动收尾（自动收尾尝试了 3 次）。这一轮已完成 6 次生成、3 次工具操作。工具结果和工作区文件都还在。",
+        "这次只整理已有结果：会再次调用模型并产生费用，不提供工具，不继续调查，也不改动文件。缺少的信息可另发消息追问。",
+        "可在下一步把每轮工具调用上限提高到建议的 10 次：只影响之后的回合，不会自动发起调用；保存后在下方发送“继续”，即可带着已有工具记录接着调查。"
+      ],
+      "meta": "本轮 2 次工具调用上限已用完，随后进行自动收尾（自动收尾尝试了 3 次）。这一轮已完成 6 次生成、3 次工具操作。工具结果和工作区文件都还在。",
+      "note": "这次只整理已有结果：会再次调用模型并产生费用，不提供工具，不继续调查，也不改动文件。缺少的信息可另发消息追问。",
+      "stepNote": "可在下一步把每轮工具调用上限提高到建议的 10 次：只影响之后的回合，不会自动发起调用；保存后在下方发送“继续”，即可带着已有工具记录接着调查。",
+      "buttons": [
+        {
+          "x": 77,
+          "y": 399.4,
+          "w": 95.6,
+          "h": 44,
+          "right": 172.6,
+          "bottom": 443.4,
+          "text": "调整工具上限",
+          "disabled": false,
+          "label": "",
+          "title": "打开工具调用上限设置，已预填建议值 10 次",
+          "focused": false,
+          "cls": "btn btn-secondary btn-sm"
+        },
+        {
+          "x": 180.6,
+          "y": 400.4,
+          "w": 116.6,
+          "h": 44,
+          "right": 297.3,
+          "bottom": 444.4,
+          "text": "整理已有结果",
+          "disabled": false,
+          "label": "",
+          "title": "",
+          "focused": false,
+          "cls": "btn btn-primary btn-sm"
+        }
+      ]
+    },
+    "modal": {
+      "title": "调整每轮工具调用上限",
+      "subtitle": "为这个会话的复杂任务留出更多工具调用次数；只影响之后的回合，不改写智能体，也不改变服务器默认值。",
+      "role": "dialog",
+      "ariaModal": "true",
+      "ariaLabelledby": "_r_r_",
+      "box": {
+        "x": 12,
+        "y": 13.4,
+        "w": 366,
+        "h": 817.3,
+        "right": 378,
+        "bottom": 830.6
+      },
+      "hint": "当前每轮上限\n2 次\n\n来自本会话设置\n\n服务器默认\n24 次\n\n不会随本会话改变\n\n新的每轮工具调用上限\n次\n\n输入 1–100 的整数。每次真正开始执行的工具调用计 1 次，包含执行失败的工具调用；同一回合内参数完全相同的成功只读调用复用已有结果，不重复计数。校验未通过、工具不可用或未获批准的调用不会执行，也不计数。\n\n只改变这个会话之后的普通回合。调高上限让复杂任务有机会多执行几次工具，但不保证成功，也可能增加模型调用与工具费用。已有记录、Agent 设置、预算和其他会话都不变。\n\n当前答复方式是「执行」：每回合最多真正执行这里的工具调用次数。 达到上限后，系统会停用工具并要求模型基于已有结果收尾；收尾会停止继续调查。收尾失败后的有限重试是额外模型调用，不执行工具，也不计入调用次数。纯对话与整理回复固定不提供工具。之后更换答复方式也不会丢失这里保存的设置。\n\n每轮步骤上限仍独立生效，先达到哪一个限制就先按哪一个收尾。预算仍会在每次模型调用前检查；它是软上限，正在进行的调用可能让总费用略超。\n\n「恢复默认」会清除本会话的单独设置，改用服务器当前的默认值。",
+      "stats": [
+        "当前每轮上限\n2 次\n\n来自本会话设置",
+        "服务器默认\n24 次\n\n不会随本会话改变"
+      ],
+      "error": "",
+      "input": {
+        "value": "10",
+        "type": "number",
+        "min": "1",
+        "max": "100",
+        "step": "1",
+        "focused": true,
+        "disabled": false,
+        "ariaDescribedby": "_r_n_",
+        "ariaInvalid": ""
+      },
+      "buttons": [
+        {
+          "x": 31,
+          "y": 770.6,
+          "w": 71.8,
+          "h": 44,
+          "right": 102.8,
+          "bottom": 814.6,
+          "text": "恢复默认",
+          "disabled": false,
+          "label": "",
+          "title": "",
+          "focused": false,
+          "cls": "btn btn-ghost btn-sm session-step-reset"
+        },
+        {
+          "x": 210.6,
+          "y": 770.6,
+          "w": 57.5,
+          "h": 44,
+          "right": 268,
+          "bottom": 814.6,
+          "text": "取消",
+          "disabled": false,
+          "label": "",
+          "title": "",
+          "focused": false,
+          "cls": "btn btn-secondary btn-md"
+        },
+        {
+          "x": 276,
+          "y": 770.6,
+          "w": 83,
+          "h": 44,
+          "right": 359,
+          "bottom": 814.6,
+          "text": "保存上限",
+          "disabled": false,
+          "label": "",
+          "title": "",
+          "focused": false,
+          "cls": "btn btn-primary btn-md"
+        }
+      ]
+    },
+    "modalCount": 1,
+    "modalTitles": [
+      "调整每轮工具调用上限"
+    ],
+    "aside": {
+      "box": {
+        "x": 29,
+        "y": 1100.7,
+        "w": 88,
+        "h": 57.1,
+        "right": 117,
+        "bottom": 1157.8
+      },
+      "label": "每轮工具调用上限",
+      "value": "2 次",
+      "source": "本会话设置",
+      "openButton": {
+        "x": 296.1,
+        "y": 1107.3,
+        "w": 64.9,
+        "h": 44,
+        "right": 361,
+        "bottom": 1151.3,
+        "text": "调整",
+        "disabled": false,
+        "label": "",
+        "title": "",
+        "focused": false,
+        "cls": "btn btn-outline btn-sm step-limit-open-button tool-budget-open-button"
+      },
+      "notice": "",
+      "noticeRole": null
+    },
+    "queueBar": false,
+    "activity": [
+      {
+        "open": true,
+        "cls": "activity-group is-attention",
+        "headline": "共 3 项处理，其中 1 项出错",
+        "breakdown": "运行命令 3",
+        "calls": [
+          {
+            "name": "Bash",
+            "cmd": "cat /data/qa-v497/blade.txt",
+            "stateText": "已完成",
+            "stateCls": "tool-state ok",
+            "stateReused": false,
+            "stateSkipped": false,
+            "resultText": "QA-V497-TOWER-318\n记录 01｜3 号机组叶片轻微盐雾沉积｜建议 48 小时内清洗并留照｜负责人：林岚。",
+            "argsText": "commandcat /data/qa-v497/blade.txtdescription读取 QA 巡检记录 1",
+            "open": false
+          },
+          {
+            "name": "Bash",
+            "cmd": "cat /data/qa-v497/gearbox.txt",
+            "stateText": "已完成",
+            "stateCls": "tool-state ok",
+            "stateReused": false,
+            "stateSkipped": false,
+            "resultText": "记录 02｜2 号机组齿轮箱油温 82℃ 超过 78℃ 告警线｜建议立即降载并复核｜负责人：周屿。",
+            "argsText": "commandcat /data/qa-v497/gearbox.txtdescription读取 QA 巡检记录 2",
+            "open": false
+          },
+          {
+            "name": "Bash",
+            "cmd": "cat /data/qa-v497/converter.txt",
+            "stateText": "未执行 · 超出上限",
+            "stateCls": "tool-state skipped",
+            "stateReused": false,
+            "stateSkipped": true,
+            "resultText": "本轮工具调用预算（2 次）已用尽，本次 Bash 调用未执行。请仅根据已有结果给出答复。",
+            "argsText": "commandcat /data/qa-v497/converter.txtdescription读取 QA 巡检记录 3",
+            "open": true
+          }
+        ]
+      }
+    ],
+    "sendBtn": {
+      "x": 286.1,
+      "y": 755.6,
+      "w": 67.9,
+      "h": 44,
+      "right": 354,
+      "bottom": 799.6,
+      "disabled": false,
+      "text": "发送"
+    },
+    "active": {
+      "tag": "INPUT",
+      "text": "",
+      "cls": "input",
+      "inRecovery": false,
+      "inModal": true,
+      "inComposer": false
+    }
+  },
+  "afterSave10": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/<own-session>",
+      "body": {
+        "max_tool_calls": 10
+      }
+    },
+    "state": {
+      "max_tool_calls": 10,
+      "max_tool_calls_source": "session",
+      "default_max_tool_calls": 24,
+      "status": "idle"
+    },
+    "agentTools": [
+      "Bash",
+      "Read"
+    ],
+    "events": 32,
+    "addedTypes": [
+      "session.updated"
+    ],
+    "db": {
+      "turns": 1,
+      "chatUser": 1,
+      "chatTool": 3,
+      "chatAssistantCalls": 3
+    },
+    "ui": {
+      "href": "http://127.0.0.1:4310/sessions/sess_83db356880c633bbcdec72f7",
+      "W": 390,
+      "H": 844,
+      "scrollW": 390,
+      "outerOverflow": false,
+      "inputValue": "本地草稿 DRAFT_V497：调整上限后保留，不自动发送。",
+      "inputDisabled": false,
+      "userIds": [
+        "evt_3c1ff99e63c876cdefe277b9"
+      ],
+      "userTexts": [
+        "请整理 QA-V497-TOWER-318 巡检的三条发现，给出负责人和处置建议；未取到的记录要如实标注。"
+      ],
+      "answerIds": [],
+      "answerTexts": [],
+      "hiddenAnswerCount": 0,
+      "recoveryCount": 1,
+      "recovery": {
+        "ariaLabelledby": "answer-recovery-title",
+        "box": {
+          "x": 26,
+          "y": 143.2,
+          "w": 338,
+          "h": 312.2,
+          "right": 364,
+          "bottom": 455.4
+        },
+        "title": "工具调用次数用完了，收尾还没有形成答复",
+        "paragraphs": [
+          "工具调用预算用尽后自动收尾时，模型没有返回可读的答复正文。",
+          "本轮 2 次工具调用上限已用完，随后进行自动收尾（自动收尾尝试了 3 次）。这一轮已完成 6 次生成、3 次工具操作。工具结果和工作区文件都还在。",
+          "这次只整理已有结果：会再次调用模型并产生费用，不提供工具，不继续调查，也不改动文件。缺少的信息可另发消息追问。",
+          "本轮失败时的工具调用上限是 2 次，当前每轮上限已是 10 次。现在可以在下方发送“继续”，带着已有工具记录接着调查；也可以先只整理已有结果。"
+        ],
+        "meta": "本轮 2 次工具调用上限已用完，随后进行自动收尾（自动收尾尝试了 3 次）。这一轮已完成 6 次生成、3 次工具操作。工具结果和工作区文件都还在。",
+        "note": "这次只整理已有结果：会再次调用模型并产生费用，不提供工具，不继续调查，也不改动文件。缺少的信息可另发消息追问。",
+        "stepNote": "本轮失败时的工具调用上限是 2 次，当前每轮上限已是 10 次。现在可以在下方发送“继续”，带着已有工具记录接着调查；也可以先只整理已有结果。",
+        "buttons": [
+          {
+            "x": 77,
+            "y": 400.4,
+            "w": 116.6,
+            "h": 44,
+            "right": 193.6,
+            "bottom": 444.4,
+            "text": "整理已有结果",
+            "disabled": false,
+            "label": "",
+            "title": "",
+            "focused": true,
+            "cls": "btn btn-primary btn-sm"
+          }
+        ]
+      },
+      "modal": null,
+      "modalCount": 0,
+      "modalTitles": [],
+      "aside": {
+        "box": {
+          "x": 29,
+          "y": 1100.7,
+          "w": 88,
+          "h": 57.1,
+          "right": 117,
+          "bottom": 1157.8
+        },
+        "label": "每轮工具调用上限",
+        "value": "10 次",
+        "source": "本会话设置",
+        "openButton": {
+          "x": 296.1,
+          "y": 1107.3,
+          "w": 64.9,
+          "h": 44,
+          "right": 361,
+          "bottom": 1151.3,
+          "text": "调整",
+          "disabled": false,
+          "label": "",
+          "title": "",
+          "focused": false,
+          "cls": "btn btn-outline btn-sm step-limit-open-button tool-budget-open-button"
+        },
+        "notice": "每轮工具调用上限已设为 10 次，将从下一轮开始生效。",
+        "noticeRole": "status"
+      },
+      "queueBar": false,
+      "activity": [
+        {
+          "open": true,
+          "cls": "activity-group is-attention",
+          "headline": "共 3 项处理，其中 1 项出错",
+          "breakdown": "运行命令 3",
+          "calls": [
+            {
+              "name": "Bash",
+              "cmd": "cat /data/qa-v497/blade.txt",
+              "stateText": "已完成",
+              "stateCls": "tool-state ok",
+              "stateReused": false,
+              "stateSkipped": false,
+              "resultText": "QA-V497-TOWER-318\n记录 01｜3 号机组叶片轻微盐雾沉积｜建议 48 小时内清洗并留照｜负责人：林岚。",
+              "argsText": "commandcat /data/qa-v497/blade.txtdescription读取 QA 巡检记录 1",
+              "open": false
+            },
+            {
+              "name": "Bash",
+              "cmd": "cat /data/qa-v497/gearbox.txt",
+              "stateText": "已完成",
+              "stateCls": "tool-state ok",
+              "stateReused": false,
+              "stateSkipped": false,
+              "resultText": "记录 02｜2 号机组齿轮箱油温 82℃ 超过 78℃ 告警线｜建议立即降载并复核｜负责人：周屿。",
+              "argsText": "commandcat /data/qa-v497/gearbox.txtdescription读取 QA 巡检记录 2",
+              "open": false
+            },
+            {
+              "name": "Bash",
+              "cmd": "cat /data/qa-v497/converter.txt",
+              "stateText": "未执行 · 超出上限",
+              "stateCls": "tool-state skipped",
+              "stateReused": false,
+              "stateSkipped": true,
+              "resultText": "本轮工具调用预算（2 次）已用尽，本次 Bash 调用未执行。请仅根据已有结果给出答复。",
+              "argsText": "commandcat /data/qa-v497/converter.txtdescription读取 QA 巡检记录 3",
+              "open": true
+            }
+          ]
+        }
+      ],
+      "sendBtn": {
+        "x": 286.1,
+        "y": 755.6,
+        "w": 67.9,
+        "h": 44,
+        "right": 354,
+        "bottom": 799.6,
+        "disabled": false,
+        "text": "发送"
+      },
+      "active": {
+        "tag": "BUTTON",
+        "text": "整理已有结果",
+        "cls": "btn btn-primary btn-sm",
+        "inRecovery": true,
+        "inModal": false,
+        "inComposer": false
+      }
+    }
+  },
+  "liveRequest": {
+    "method": "POST",
+    "body": {
+      "events": [
+        {
+          "type": "user.message",
+          "content": [
+            {
+              "type": "text",
+              "text": "请只根据上面这一轮已经获得的工具结果和对话信息，用一次答复整理已有结论。本轮不会提供工具，也不会执行任何新的操作；不要声称已经重新检查或补充了尚未完成的工作。先说明已确认的结论和依据，未完成或未确认的内容如实标注。如果还缺少关键信息，请明确告诉用户需要发送下一条追问继续调查；只输出面向用户的自然语言答复，不要输出工具调用格式。"
+            }
+          ]
+        }
+      ],
+      "answer_only": true
+    }
+  },
+  "livePoll": {
+    "ok": true,
+    "elapsed": 5297,
+    "value": {
+      "state": {
+        "status": "idle",
+        "stop_reason": {
+          "type": "end_turn"
+        },
+        "response_mode": "execute",
+        "model": "opencode-go:deepseek-v4.1-flash",
+        "max_tool_calls": 10,
+        "max_tool_calls_source": "session",
+        "usage": {
+          "model_credits": 0.68,
+          "sandbox_runtime_credits": 0,
+          "tool_credits": {},
+          "total_credits": 0.68
+        }
+      },
+      "answers": 1,
+      "events": 40
+    }
+  },
+  "finalSummary": {
+    "state": {
+      "status": "idle",
+      "stop_reason": {
+        "type": "end_turn"
+      },
+      "response_mode": "execute",
+      "model": "opencode-go:deepseek-v4.1-flash",
+      "max_tool_calls": 10,
+      "max_tool_calls_source": "session",
+      "usage": {
+        "model_credits": 0.68,
+        "sandbox_runtime_credits": 0,
+        "tool_credits": {},
+        "total_credits": 0.68
+      }
+    },
+    "answers": [
+      "**QA-V497-TOWER-318 巡检整理（截至本轮）**\n\n一、已确认的发现（共 2 条，均有工具返回记录为依据）\n\n1. **3 号机组叶片轻微盐雾沉积**（记录 01）\n   - 依据：巡检记录原文为“3 号机组叶片轻微盐雾沉积”。\n   - 处置建议：48 小时内清洗并留照。\n   - 负责人：林岚。\n\n2. **2 号机组齿轮箱油温 82℃，超过 78℃ 告警线**（记录 02）\n   - 依据：巡检记录原文为“2 号机组齿轮箱油温 82℃ 超过 78℃ 告警线”。\n   - 处置建议：立即降载并复核。\n   - 负责人：周屿。\n   - 备注：这是本轮唯一涉及超过告警线的事项，紧急程度高于第 1 条。\n\n二、尚未取得的部分\n\n3. **第 3 条巡检发现：尚未取得，需要继续调查。** 用于读取该条记录的调用因本轮工具调用预算已用尽而未执行，没有返回任何内容，因此本条的具体设备、现象、负责人和处置建议均无法确认，不作推测。如需补齐，请发送下一条追问，我再重新读取该条记录。\n\n三、说明与边界\n\n- 以上建议均为巡检记录中已经给出的内容，本次未执行任何现场操作、复核或验证，也不代表相关处置已经完成。\n- 除上述两条外，没有其他已确认信息；第 2 条中 82℃ 的读数是否已持续、是否已有降载动作，记录中未涉及，属于未确认范围。\n- 验收标记：QA-V497-TOWER-318。"
+    ],
+    "liveAnswerChars": 603,
+    "newEvents": [
+      "user.message",
+      "session.status_running",
+      "span.model_request_start",
+      "agent.thinking",
+      "agent.message",
+      "span.model_request_end",
+      "session.usage",
+      "session.status_idle"
+    ],
+    "newToolUses": 0,
+    "newToolResults": 0,
+    "newErrors": 0,
+    "modelStarts": 1,
+    "modelEnds": 1,
+    "finalUsers": [
+      "请整理 QA-V497-TOWER-318 巡检的三条发现，给出负责人和处置建议；未取到的记录要如实标注。",
+      "请只根据上面这一轮已经获得的工具结果和对话信息，用一次答复整理已有结论。本轮不会提供工具，也不会执行任何新的操作；不要声称已经重新检查或补充了尚未完成的工作。先说明已确认的结论和依据，未完成或未确认的内容如实标注。如果还缺少关键信息，请明确…"
+    ],
+    "db": {
+      "turns": [
+        {
+          "id": "turn_19372208c47af17216cc",
+          "status": "failed",
+          "attempts": 3,
+          "answer_only": 0,
+          "error": "本轮 2 次工具调用上限已用完，自动收尾时模型仍未返回可读的答复。已有工具记录均已保留，可以只整理已有结果，或提高每轮工具调用上限后继续调查。"
+        },
+        {
+          "id": "turn_68d6b1fbc5d02c09139c7d58",
+          "status": "completed",
+          "attempts": 1,
+          "answer_only": 1,
+          "error": null
+        }
+      ],
+      "chatUser": 2,
+      "chatTool": 3,
+      "chatAssistantCalls": 3,
+      "chatAssistantPlain": 1,
+      "usageRows": 1,
+      "usage": [
+        {
+          "turn_id": "turn_68d6b1fbc5d02c09139c7d58",
+          "input_tokens": 932,
+          "output_tokens": 546,
+          "credits": 0.04
+        }
+      ]
+    }
+  },
+  "finalUi": {
+    "href": "http://127.0.0.1:4310/sessions/sess_83db356880c633bbcdec72f7",
+    "W": 390,
+    "H": 844,
+    "scrollW": 390,
+    "outerOverflow": false,
+    "inputValue": "本地草稿 DRAFT_V497：调整上限后保留，不自动发送。",
+    "inputDisabled": false,
+    "userIds": [
+      "evt_3c1ff99e63c876cdefe277b9",
+      "evt_4f614be7e64d1d7f3d535bfc4f597e87"
+    ],
+    "userTexts": [
+      "请整理 QA-V497-TOWER-318 巡检的三条发现，给出负责人和处置建议；未取到的记录要如实标注。",
+      "请只根据上面这一轮已经获得的工具结果和对话信息，用一次答复整理已有结论。本轮不会提供工具，也不会执行任何新的操作；不要声称已经重新检查或补充了尚未完成的工作。先说明已确认的结论和依据，未完成或未确认的内容如实标注。如果还缺少关键信息，请明确告诉用户需要发送下一条追问继续调查；只输出面向用户的自然语言答复，不要输出工具调用格式。"
+    ],
+    "answerIds": [
+      null
+    ],
+    "answerTexts": [
+      "QA-V497-TOWER-318 巡检整理（截至本轮）\n\n一、已确认的发现（共 2 条，均有工具返回记录为依据）\n\n3 号机组叶片轻微盐雾沉积（记录 01）\n\n依据：巡检记录原文为“3 号机组叶片轻微盐雾沉积”。\n处置建议：48 小时内清洗并留照。\n负责人：林岚。\n\n2 号机组齿轮箱油温 82℃，超过 78℃ 告警线（记录 02）\n\n依据：巡检记录原文为“2 号机组齿轮箱油温 82℃ 超过 78℃ 告警线”。\n处置建议：立即降载并复核。\n负责人：周屿。\n备注：这是本轮唯一涉及超过告警线的事项，紧急程度高于第 1 条。\n\n二、尚未取得的部分\n\n第 3 条巡检发现：尚未取得，需要继续调查。 用于读取该条记录的调用因本轮工具调用预算已用尽而未执行，没有返回任何内容，因此本条的具体设备、现象、负责人和处置建议均无法确认，不作推测。如需补齐，请发送下一条追问，我再重新读取该条记录。\n\n三、说明与边界\n\n以上建议均为巡检记录中已经给出的内容，本次未执行任何现场操作、复核或验证，也不代表相关处置已经完成。\n除上述两条外，没有其他已确认信息；第 2 条中 82℃ 的读数是否已持续、是否已有降载动作，记录中未涉及，属于未确认范围。\n验收标记：QA-V497-TOWER-318。"
+    ],
+    "hiddenAnswerCount": 0,
+    "recoveryCount": 0,
+    "recovery": null,
+    "modal": null,
+    "modalCount": 0,
+    "modalTitles": [],
+    "aside": {
+      "box": {
+        "x": 29,
+        "y": 798.5,
+        "w": 88,
+        "h": 57.1,
+        "right": 117,
+        "bottom": 855.6
+      },
+      "label": "每轮工具调用上限",
+      "value": "10 次",
+      "source": "本会话设置",
+      "openButton": {
+        "x": 296.1,
+        "y": 805.1,
+        "w": 64.9,
+        "h": 44,
+        "right": 361,
+        "bottom": 849.1,
+        "text": "调整",
+        "disabled": false,
+        "label": "",
+        "title": "",
+        "focused": false,
+        "cls": "btn btn-outline btn-sm step-limit-open-button tool-budget-open-button"
+      },
+      "notice": "",
+      "noticeRole": null
+    },
+    "queueBar": false,
+    "activity": [
+      {
+        "open": true,
+        "cls": "activity-group is-attention",
+        "headline": "共 3 项处理，其中 1 项出错",
+        "breakdown": "运行命令 3",
+        "calls": [
+          {
+            "name": "Bash",
+            "cmd": "cat /data/qa-v497/blade.txt",
+            "stateText": "已完成",
+            "stateCls": "tool-state ok",
+            "stateReused": false,
+            "stateSkipped": false,
+            "resultText": "QA-V497-TOWER-318\n记录 01｜3 号机组叶片轻微盐雾沉积｜建议 48 小时内清洗并留照｜负责人：林岚。",
+            "argsText": "commandcat /data/qa-v497/blade.txtdescription读取 QA 巡检记录 1",
+            "open": false
+          },
+          {
+            "name": "Bash",
+            "cmd": "cat /data/qa-v497/gearbox.txt",
+            "stateText": "已完成",
+            "stateCls": "tool-state ok",
+            "stateReused": false,
+            "stateSkipped": false,
+            "resultText": "记录 02｜2 号机组齿轮箱油温 82℃ 超过 78℃ 告警线｜建议立即降载并复核｜负责人：周屿。",
+            "argsText": "commandcat /data/qa-v497/gearbox.txtdescription读取 QA 巡检记录 2",
+            "open": false
+          },
+          {
+            "name": "Bash",
+            "cmd": "cat /data/qa-v497/converter.txt",
+            "stateText": "未执行 · 超出上限",
+            "stateCls": "tool-state skipped",
+            "stateReused": false,
+            "stateSkipped": true,
+            "resultText": "本轮工具调用预算（2 次）已用尽，本次 Bash 调用未执行。请仅根据已有结果给出答复。",
+            "argsText": "commandcat /data/qa-v497/converter.txtdescription读取 QA 巡检记录 3",
+            "open": true
+          }
+        ]
+      }
+    ],
+    "sendBtn": {
+      "x": 286.1,
+      "y": 453.5,
+      "w": 67.9,
+      "h": 44,
+      "right": 354,
+      "bottom": 497.5,
+      "disabled": false,
+      "text": "发送"
+    },
+    "active": {
+      "tag": "BODY",
+      "text": "会话\n会话详情\n新建会话\n全部会话\n置顶\n复制对话\n导出记录\n重命名\n沙箱终端\n归档\nQA v4.97.0 工具预算 mobile my6hxmkj\n空闲\nQA v4.97.0 工具预算 mobile my6hxmkj\n/\nDeepSeek",
+      "cls": "",
+      "inRecovery": false,
+      "inModal": false,
+      "inComposer": false
+    }
+  },
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/api/auth/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/sessions/<own-session>/answer-bookmarks"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/<own-session>",
+      "post": {
+        "max_tool_calls": 2
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/sessions/<own-session>/answer-bookmarks"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/sessions/<own-session>/answer-bookmarks"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/<own-session>",
+      "post": {
+        "max_tool_calls": 10
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/sessions/<own-session>/answer-bookmarks"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/<own-session>/events",
+      "post": {
+        "events": [
+          {
+            "type": "user.message",
+            "content": [
+              {
+                "type": "text",
+                "text": "请只根据上面这一轮已经获得的工具结果和对话信息，用一次答复整理已有结论。本轮不会提供工具，也不会执行任何新的操作；不要声称已经重新检查或补充了尚未完成的工作。先说明已确认的结论和依据，未完成或未确认的内容如实标注。如果还缺少关键信息，请明确告诉用户需要发送下一条追问继续调查；只输出面向用户的自然语言答复，不要输出工具调用格式。"
+              }
+            ]
+          }
+        ],
+        "answer_only": true
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/sessions/<own-session>/answer-bookmarks"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    }
+  ],
+  "writes": [
+    {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/<own-session>",
+      "post": {
+        "max_tool_calls": 2
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/<own-session>",
+      "post": {
+        "max_tool_calls": 10
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/<own-session>/events",
+      "post": {
+        "events": [
+          {
+            "type": "user.message",
+            "content": [
+              {
+                "type": "text",
+                "text": "请只根据上面这一轮已经获得的工具结果和对话信息，用一次答复整理已有结论。本轮不会提供工具，也不会执行任何新的操作；不要声称已经重新检查或补充了尚未完成的工作。先说明已确认的结论和依据，未完成或未确认的内容如实标注。如果还缺少关键信息，请明确告诉用户需要发送下一条追问继续调查；只输出面向用户的自然语言答复，不要输出工具调用格式。"
+              }
+            ]
+          }
+        ],
+        "answer_only": true
+      }
+    }
+  ],
+  "errors": {
+    "console": [],
+    "runtime": [],
+    "log": [],
+    "http": []
+  },
+  "cleanup": {
+    "session": {
+      "deleteStatus": 200,
+      "afterGet": 404,
+      "deleted": true
+    },
+    "agent": {
+      "archiveStatus": 200,
+      "afterGet": 200,
+      "archived": true
+    }
+  },
+  "finishedAt": "2026-12-27T23:45:51.093Z",
+  "passed": 44,
+  "total": 44,
+  "failed": 0,
+  "status": "passed",
+  "elapsedMs": 22148
+}

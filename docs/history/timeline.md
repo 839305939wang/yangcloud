@@ -1,6 +1,6 @@
 # 开发时间线与版本演进
 
-> 2026-12-27 · v4.96.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-28 · v4.97.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
@@ -458,7 +458,14 @@
 
 尚未修复的边界不藏在本历史里：列在[路线与边界](./roadmap-and-limits.md)并保持验收“未验证/未做”的描述。本时间线只记录版本事实和关键纠正；细的逐轮长记录在 [v1.0 开发日志](../archive/v1.0/06-DEVELOPMENT-LOG.md)、[v2.1 生产记录](../archive/v2.1-production.md) 与各 ADR。
 
-## v4.96.0 减少智能体不必要的工具调用：专用工具优先、无联网不抓取、同回合只读复用（当前）
+## v4.97.0 每轮工具调用硬预算：用尽即停用工具、据已有结果整理，并可区分恢复（当前）
+
+- 真实问题与范围：真实会话 `sess_5e47c61f246975bdf828fbc9`（去研究一下 AgentTeam 产品）在 12 个模型步骤内执行了 21 次工具操作（含 14 次 WebFetch）并写出约 2.4 万字节报告；`sess_961a8c3631c2ae49cb84a16f`（阿森纳每日报道）在无联网工具时用 11 次 Bash 抓取与解析，直到步骤耗尽仍无答复。v4.95 管模型步骤、v4.96 用提示词减少无谓调用，但都没有约束“一次回复并列多个工具调用”时的实际执行次数。本轮为每会话新增每轮工具调用硬预算，超过即由 Runtime 停止分派并强制据已有结果整理；不引入跨回合缓存、金额／时长硬上限或自动续调。
+- 服务端与数据：`sessions.max_tool_calls` 通过 `ensureColumn` 追加（可空 INTEGER，1–100），`server/src/session-tool-budget.ts` 提供严格校验、服务器默认 `YANGCLOUD_MAX_TOOL_CALLS`（默认 24，夹在 1–100）、有效值与来源、权限归一及 `countBudgetedToolUses`。公开 Session 新增 `max_tool_calls`／`max_tool_calls_source`／`default_max_tool_calls`；既有 `POST /api/v1/cloud/sessions/:id` 只在空闲接受设置或 `null`，同值幂等，变化才写 `session.updated` 并载入三个字段。Runner 在回合开始读取本 turn 已持久化工具事件得到 `toolCallsBefore`，透传 `maxToolCalls`；把 `tool_budget_reached` 纳入停止原因并处理取消优先，收尾失败透传 `stage:"tool_budget"` 与 `max_tool_calls`；保留 `budget_skipped` 权限值且不启动架构工具跨度。无新路由、表、依赖、事件类型或镜像资产。
+- Runtime：`agent-runtime.mjs` 新增导出 `toolBudgetGuidance`，仅 execute／consult 非收尾且有工具时在系统提示注入「## 工具调用预算」；每回合维护 `{maxToolCalls, used}`，`budget_skipped` 跳过调用不计数但写配对的错误 `tool_result`，真正会派发的工具在分派前计 1（执行失败也算），成功只读复用、参数错误、未启用、审批未通过与混批拒绝不计。耗尽后下一模型请求不带 `tools` 并注入「## 本轮工具调用预算已用尽（不是新的用户请求）」，成功整理返回 `tool_budget_reached`，空／伪工具正文沿用三次校验重试并写 `stage:"tool_budget"`；系统提示中的计数与收尾是提前引导，硬停止在 Runtime。
+- 前端、验证与边界：`SessionAside` 新增「每轮工具调用上限」行与 `SessionToolBudgetDialog` 设置对话框（1–100、计数规则、恢复默认、未保存确认、错误就地、手机 44px）；`ToolCallCard` 显示「未执行 · 超出上限」，`activityModel`／活动组新增跳过状态与计数，`sessionModel`／`transcriptView` 支持 `tool_budget_reached`，恢复卡区分工具预算收尾并可预填建议上限，控制器与汇总接线。真实 Chrome159 双视口各 **44/44**（共 88/88），console／runtime／log／http 全空；八态 axe 均 `violations=[]`、`violationNodes=0` 但 color-contrast incomplete 仍在（桌面 [3,2,19,19,4,19,32,31]、手机 [6,0,17,17,6,17,30,30]），绝不当通过或 WCAG。失败历史为合成夹具（预算 2、2 次允许 Bash＋1 次跳过、6 个模型跨度），仅最后 `answer_only:true` 整理为现场真实模型（0 新工具、1 次模型跨度、完成 `end_turn`，桌面 298／手机 603 字符；credits 桌面 0.64→0.67／手机 0.64→0.68），最终上限 10；归档 18 PNG＋2 份脱敏 JSON（共 1363 原始证据＝1127 PNG＋52 JPEG＋184 JSON）。边界：预算限制派发次数而非金额／时长／一次工具内部工作量，不中断已执行工具，收尾重试仍计费，不保证答复完整正确；无跨回合缓存、语义去重、自动模型回退或分布式配额。见 [ADR-0121](../decisions/0121-session-tool-call-budget.md)、[工具预算架构](../architecture/session-tool-budget.md)、[API 参考](../reference/api-session-tool-budget.md)与[验收报告](../verification/acceptance-report.md)。
+
+## v4.96.0 减少智能体不必要的工具调用：专用工具优先、无联网不抓取、同回合只读复用（历史）
 
 - 真实问题与范围：真实失败会话 `sess_961a8c3631c2ae49cb84a16f` 在会话联网关闭、仅六个基础工具时，用 11 次 Bash 抓 RSS、反复写 Python 解析同一文件、猜 URL 并深挖页面脚本，12 个模型步骤耗尽且收尾 3 次失败。审计 205 个含工具回合见 Bash 449 次居首、同类不同脚本反复探测为主。本轮聚焦让模型优先专用工具与完整目标、无联网工具不抓取、同回合相同成功只读调用复用、RSS/Atom 可读投影和界面如实标注；不引入强制拦截、跨回合缓存或新权限。
 - 运行时：`sandbox/runtime/agent-runtime.mjs` 新增 `toolEfficiencyGuidance(budget)`（execute/consult 非收尾且有工具时输出「## 工具调用效率」六条）与 `webResearchGuidance(budget)`（按 WebSearch/WebFetch 实际可用性输出「## 联网资料与原文核对」，无联网工具时不由 Bash 替代并提示输入区「启用本会话联网」，仅明确要求下载／连通性测试／代码验证才用命令联网）；`buildSystemPrompt` 在 `finalToolStep` 之后、closing 之前注入。新增 `READ_ONLY_REUSE_TOOLS` 与稳定参数键 `reusableToolCallKey`，`runTurn` 每回合内存 `Map` 缓存成功的 Read/Glob/Grep/WebSearch/WebFetch 结果；命中不执行但照写 `tool_use` 与 `tool_result`，前缀 `REUSED_READONLY_PREFIX` 加原文；错误不缓存，任何将派发工具（含失败 Bash/Write/Edit）派发前清空，参数/审批失败不清空；不跨回合、不持久化、仍顺序执行。为便于测试导入，stdin 监听仅在 `process.argv[1]` 解析后等于自身文件 URL 时绑定。

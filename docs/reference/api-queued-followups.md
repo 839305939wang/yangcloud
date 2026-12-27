@@ -1,6 +1,6 @@
 # 多条排队后续消息 API
 
-> 队列行为版本：v4.94.0（v4.96.0 未改变此 API） · 公共云 API，需要当前 workspace 的会话权限 · [ADR-0117](../decisions/0117-multi-slot-followup-queue.md)、[ADR-0118](../decisions/0118-queued-followup-edit-reorder.md) · [排队架构](../architecture/queued-followups.md)
+> 队列行为版本：v4.94.0（v4.97.0 未改变此 API） · 公共云 API，需要当前 workspace 的会话权限 · [ADR-0117](../decisions/0117-multi-slot-followup-queue.md)、[ADR-0118](../decisions/0118-queued-followup-edit-reorder.md) · [排队架构](../architecture/queued-followups.md)
 
 队列最多 10 条纯文字，按先进先出在会话真正空闲后逐条提升为一个普通回合。v4.94.0 起，仍在待发的项可以在原位置修改正文，也可以上移／下移一格。所有这些操作只保存待发元数据，不是聊天历史、模型调用或后台立即执行。公共前缀 `/api/v1/cloud`；错误仍使用 `{type:'error',request_id,error:{type,message,code?}}` 信封，写请求须通过同源与认证边界。
 

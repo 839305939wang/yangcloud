@@ -1,6 +1,8 @@
-# 控制台 API 参考（最新增补 v4.96.0；详细基线 v4.34）
+# 控制台 API 参考（最新增补 v4.97.0；详细基线 v4.34）
 >
-> **v4.96.0（当前；工具复用与联网说明，无新增控制台 BFF 端点或字段）**：控制台继续通过既有 `PATCH /api/v1/cloud/sessions/:id {web_tools_enabled}` 更新会话联网开关；标题与 `aria-describedby` 关联说明补充避免用命令反复抓取的提示，仍由原生 `aria-pressed` 按钮切换并保留保存后还焦、草稿保留。工具卡「已复用」、活动摘要「复用 N 项」都由既有规范 `agent.tool_use`／`agent.tool_result` 与结果文本前缀在前端只读投影，不算新 BFF 接口或字段；活动摘要不减少调用总数、不把复用计作失败。无新增控制台路由、鉴权、分页或持久 API；见[前端架构](../architecture/frontend-architecture.md)、[事件与流式](./api-events-and-streaming.md)与 [ADR-0120](../decisions/0120-agent-tool-efficiency.md)。
+> **v4.97.0（当前；每轮工具调用上限与工具预算恢复，无新增控制台 BFF 端点或字段）**：会话页沿用既有 `POST /api/v1/cloud/sessions/:id {max_tool_calls}` 设置 1–100 的上限或 `null` 恢复默认，同值幂等，只有变化才收到带 `max_tool_calls`／`max_tool_calls_source`／`default_max_tool_calls` 的 `session.updated`。右栏「每轮工具调用上限」打开 `SessionToolBudgetDialog`，从恢复卡打开时预填建议值；保存／恢复默认才写库，取消与未保存守卫不触发请求，草稿保留。跳过的工具卡显示「未执行 · 超出上限」、活动组计入跳过次数且不计失败；`tool_budget_reached` 显示正常完成；工具预算收尾失败的恢复卡按 `stage:"tool_budget"` 区分并展示 `max_tool_calls` 与整理尝试次数，可打开同一对话框。无新 BFF 路由、字段、权限或依赖。
+>
+> **v4.96.0（历史；工具复用与联网说明，无新增控制台 BFF 端点或字段）**：控制台继续通过既有 `PATCH /api/v1/cloud/sessions/:id {web_tools_enabled}` 更新会话联网开关；标题与 `aria-describedby` 关联说明补充避免用命令反复抓取的提示，仍由原生 `aria-pressed` 按钮切换并保留保存后还焦、草稿保留。工具卡「已复用」、活动摘要「复用 N 项」都由既有规范 `agent.tool_use`／`agent.tool_result` 与结果文本前缀在前端只读投影，不算新 BFF 接口或字段；活动摘要不减少调用总数、不把复用计作失败。无新增控制台路由、鉴权、分页或持久 API；见[前端架构](../architecture/frontend-architecture.md)、[事件与流式](./api-events-and-streaming.md)与 [ADR-0120](../decisions/0120-agent-tool-efficiency.md)。
 >
 > **v4.95.0（历史；模型步骤预算与恢复交互，无新增控制台 BFF 端点或字段）**：会话页恢复卡按 `stage`／`kind` 区分收尾、普通、整理与纯对话答复失败，收尾失败显示本轮用尽的模型步骤数、自动收尾尝试次数与已有生成／工具计数，不再称「工具执行上限」。收尾执行任务卡提供「调整步骤上限」，打开既有步骤上限对话框并预填建议值（12→24，最高 64）；未保存不写库，取消不触发未保存守卫，只有用户保存才走既有公开 `POST /api/v1/cloud/sessions/:id {max_steps}` 并追加一条 `session.updated`，不调用模型或开始回合；提高到建议值后恢复卡不再催升，改为可直接发送「继续」。主按钮「整理已有结果」仍发送普通 `POST …/events` 带 `answer_only:true`，失败阶段不授予新工具。手机恢复卡出现时主卡自然长高，不再裁切 Composer。无新控制台路由、鉴权、分页或持久 API；见[事件与流式](./api-events-and-streaming.md)与 [ADR-0119](../decisions/0119-agent-step-budget-recovery.md)。
 >

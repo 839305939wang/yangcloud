@@ -12,6 +12,8 @@ import { webSearchTool, webFetchTool } from './web-tools.mjs';
 
 const MAX_STEPS_DEFAULT = 12;
 const CONSULT_MAX_STEPS = 5;
+const MAX_TOOL_CALLS_DEFAULT = 24;
+const MAX_TOOL_CALLS_LIMIT = 100;
 const CORE = new Set(['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep', 'WebSearch', 'WebFetch']);
 const CONFIRM_BEFORE_TOOLS = new Set(['Bash', 'Write', 'Edit']);
 const READ_ONLY_REUSE_TOOLS = new Set(['Read', 'Glob', 'Grep', 'WebSearch', 'WebFetch']);
@@ -69,6 +71,17 @@ export function webResearchGuidance(budget = {}) {
   } else parts.push('- 当前仅提供 WebSearch，没有 WebFetch：引用搜索结果摘要时必须说明未读原文，不要用 Bash curl/wget 抓取同一地址；需要原文时请用户打开链接或补齐 WebFetch。');
   parts.push('- 引用实时信息、事实或原文前，尽量用已启用的途径核对原始来源、发布时间、上下文与适用范围；不要把摘要当全文，不编造未读到的内容，也不要把推测写成已证实结论。');
   return parts.join('\n');
+}
+
+export function toolBudgetGuidance(budget = {}) {
+  if ((budget.mode !== 'execute' && budget.mode !== 'consult') || budget.closing || !(Number(budget.toolCount) > 0)) return '';
+  const max = Math.floor(Number(budget.maxToolCalls) || 0);
+  if (!(max > 0)) return '';
+  return [
+    '\n## 工具调用预算',
+    '- 本轮最多实际执行 ' + max + ' 次工具调用（以工具真正开始执行计数，包含失败的工具执行；相同参数的只读结果在本回合内复用不重复计数）。达到上限后系统会立即停用工具，并要求你只根据已有结果给出答复。',
+    '- 请为证据整理和最终答复留出余量；取得足够信息就及时收束，优先合并互不依赖的查询。不要为了填满预算而继续调用工具。若仍有缺口，在收尾时如实说明已经确认的内容、未核实之处和建议的下一步。',
+  ].join('\n');
 }
 
 // A model can occasionally serialize a tool call as prose instead of using the tool-call
@@ -252,10 +265,16 @@ function buildSystemPrompt(activated, budget = {}) {
   }
   const efficiency = toolEfficiencyGuidance({ mode: budget.mode, closing: budget.closing, toolCount: budget.toolCount });
   if (efficiency) parts.push(efficiency);
+  const toolBudget = toolBudgetGuidance({ mode: budget.mode, closing: budget.closing, toolCount: budget.toolCount, maxToolCalls: budget.maxToolCalls });
+  if (toolBudget) parts.push(toolBudget);
   const webGuidance = webResearchGuidance({ mode: budget.mode, closing: budget.closing, webTools: budget.webTools });
   if (webGuidance) parts.push(webGuidance);
   if (budget.closing && budget.mode !== 'direct' && budget.mode !== 'recap') {
-    parts.push('\n## 本轮系统自动收尾（不是新的用户请求）\n- 这是本轮最后一个模型步骤（第 ' + (budget.step + 1) + '/' + budget.maxSteps + ' 步），从这里开始工具已停用，不能执行命令、读写文件或调用其他工具。\n- 请仅根据对话和已经取得的工具结果，用用户使用的语言，直接提交当前可用的答复。先给结论或最有用的发现，再注明依据、时间范围、尚未核实或未完成的部分。\n- 不要编造未看到的资料或假装执行了操作，不要只重复“我会继续检查”或描述下一步计划而把答案留空。即使信息不完整，也要尽量整理出已确认的内容，并说明可继续补充什么。');
+    if (budget.budgetClosing) {
+      parts.push('\n## 本轮工具调用预算已用尽（不是新的用户请求）\n- 本轮最多允许实际执行 ' + budget.maxToolCalls + ' 次工具调用，预算已用尽，系统已停用全部工具：不能执行命令、读写文件、联网检索、激活技能或调用任何工具，也不要在正文中输出工具调用标记。\n- 请仅根据对话和已经取得的工具结果，用用户使用的语言，直接提交当前可用的答复。先给结论或最有用的发现，再注明依据、时间范围、尚未核实或未完成的部分。\n- 不要编造未看到的资料或假装执行了操作，不要只重复“我会继续检查”或描述下一步计划而把答案留空。即使信息不完整，也要尽量整理出已确认的内容；可在后续回合提高每轮工具调用上限，或发送“继续”补充调查。');
+    } else {
+      parts.push('\n## 本轮系统自动收尾（不是新的用户请求）\n- 这是本轮最后一个模型步骤（第 ' + (budget.step + 1) + '/' + budget.maxSteps + ' 步），从这里开始工具已停用，不能执行命令、读写文件或调用其他工具。\n- 请仅根据对话和已经取得的工具结果，用用户使用的语言，直接提交当前可用的答复。先给结论或最有用的发现，再注明依据、时间范围、尚未核实或未完成的部分。\n- 不要编造未看到的资料或假装执行了操作，不要只重复“我会继续检查”或描述下一步计划而把答案留空。即使信息不完整，也要尽量整理出已确认的内容，并说明可继续补充什么。');
+    }
   }
   return parts.join('\n');
 }
@@ -689,12 +708,18 @@ function recoveredAskAwaitsUser(messages) {
   }
   return false;
 }
-async function executeToolCall(call, defs, activated, timeoutMs, allowTerminal = false, readCache = null) {
+async function executeToolCall(call, defs, activated, timeoutMs, allowTerminal = false, readCache = null, toolBudget = null) {
   const name = String(call.name || ''); const enabled = defs.has(name);
   const truncatedCall = call.finish_reason === 'length' && call.__truncated;
   let input = {}; let parseError = '';
   try { input = call.arguments ? JSON.parse(call.arguments) : {}; if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('工具参数必须是 JSON 对象'); }
   catch (e) { input = { _raw: String(call.arguments || '').slice(0, 2000) }; parseError = call.finish_reason === 'length' ? '模型输出达到单次最大长度，工具调用参数被截断，未执行。请把本次写入或命令拆成较小步骤后重试。' : '工具参数不是合法 JSON：' + e.message; }
+  if (toolBudget && Number(toolBudget.used) >= Number(toolBudget.maxToolCalls)) {
+    const text = '本轮工具调用预算（' + toolBudget.maxToolCalls + ' 次）已用尽，本次 ' + name + ' 调用未执行。请仅根据已有结果给出答复。';
+    emit({ type: 'tool_use', call_id: call.id, name, input, evaluated_permission: 'budget_skipped', budget_counted: false });
+    emit({ type: 'tool_result', call_id: call.id, name, text, is_error: true });
+    return { call, outText: text, isError: true, terminal: false };
+  }
   let evaluatedPermission = 'allow'; let approvalFailure = null;
   if (!parseError && enabled && config.confirmToolCalls === true && CONFIRM_BEFORE_TOOLS.has(name)) {
     const approval = await requestExecutionApproval(call, name, input);
@@ -703,10 +728,24 @@ async function executeToolCall(call, defs, activated, timeoutMs, allowTerminal =
     else if (approval.decision === 'cancelled') { evaluatedPermission = 'cancelled'; approvalFailure = { text: '本轮执行已由用户停止，工具调用未执行。', isError: true }; }
     else { evaluatedPermission = 'unavailable'; approvalFailure = { text: approval.text || ('未能取得用户确认，未执行 ' + name + '。'), isError: true }; }
   }
-  emit({ type: 'tool_use', call_id: call.id, name, input, evaluated_permission: evaluatedPermission });
-  let result = approvalFailure;
   const cacheKey = !parseError && !approvalFailure && enabled && readCache ? reusableToolCallKey(name, input) : '';
-  if (cacheKey && readCache.has(cacheKey)) {
+  const reused = !!cacheKey && readCache.has(cacheKey);
+  // Budget counts tool executions that actually start (including ones that later fail).
+  // Malformed/disabled calls, unanswered approvals, mixed-batch AskUserQuestion rejections
+  // and reused read-only results never reach a tool and do not consume the allowance.
+  const dispatchable = !parseError && !approvalFailure && !reused && (
+    (name === 'Skill' && defs.has('Skill')) ||
+    (name === 'TodoWrite' && defs.has('TodoWrite')) ||
+    (name === 'MemoryWrite' && defs.has('MemoryWrite')) ||
+    (name === 'SkillWrite' && defs.has('SkillWrite')) ||
+    (name === 'AskUserQuestion' && defs.has('AskUserQuestion') && allowTerminal) ||
+    (CORE.has(name) && enabled)
+  );
+  const budgetCounted = !!dispatchable;
+  if (budgetCounted && toolBudget) toolBudget.used = Number(toolBudget.used) + 1;
+  emit({ type: 'tool_use', call_id: call.id, name, input, evaluated_permission: evaluatedPermission, budget_counted: budgetCounted });
+  let result = approvalFailure;
+  if (reused) {
     result = { text: REUSED_READONLY_PREFIX + '\n' + readCache.get(cacheKey), isError: false };
   } else if (!parseError && !approvalFailure && !cacheKey && readCache) {
     // Clear before dispatch: a command or write may alter files even if it later reports an error.
@@ -754,6 +793,9 @@ async function runTurn(init) {
   const messages = Array.isArray(init.history) ? init.history.slice() : [];
   const requestedSteps = Math.max(1, Number(init.maxSteps) || MAX_STEPS_DEFAULT);
   const maxSteps = fixedNoToolMode ? 1 : responseMode === 'consult' ? Math.min(requestedSteps, CONSULT_MAX_STEPS) : requestedSteps;
+  const requestedToolCalls = Math.floor(Number(init.maxToolCalls));
+  const maxToolCalls = Number.isFinite(requestedToolCalls) && requestedToolCalls > 0 ? Math.min(MAX_TOOL_CALLS_LIMIT, requestedToolCalls) : MAX_TOOL_CALLS_DEFAULT;
+  const toolBudget = { maxToolCalls, used: Math.max(0, Math.floor(Number(init.toolCallsBefore) || 0)) };
   const completedSteps = Math.max(0, Math.floor(Number(init.completedSteps) || 0));
   if (completedSteps > 0) {
     // A recovered turn already contains its successful assistant/tool rounds in history. Rebuild
@@ -785,7 +827,9 @@ async function runTurn(init) {
   for (let step = Math.min(completedSteps, maxSteps - 1); step < maxSteps; step++) {
     if (signal.aborted) return { stop_reason: 'cancelled' };
     if (Number.isFinite(cap) && spent >= cap) return { stop_reason: 'budget_reached' };
-    const closing = step === maxSteps - 1;
+    const stepClosing = step === maxSteps - 1;
+    const budgetClosing = !fixedNoToolMode && toolBudget.used >= maxToolCalls;
+    const closing = stepClosing || budgetClosing;
     const finalToolStep = !closing && maxSteps > 1 && step === maxSteps - 2;
     let res = null; let retry = 0; let repairNote = '';
     while (true) {
@@ -797,7 +841,7 @@ async function runTurn(init) {
         const skillTools = !closing && defs.has('SkillWrite');
         const askTools = !closing && defs.has('AskUserQuestion');
         const confirmTools = !closing && config.confirmToolCalls === true && [...defs.keys()].some(n => CONFIRM_BEFORE_TOOLS.has(n));
-        const system = buildSystemPrompt(activated, { maxSteps, step, closing, finalToolStep, mode: responseMode, webTools, toolCount: defs.size, memoryTools, skillTools, askTools, confirmTools }) + (repairNote ? '\n\n' + repairNote : '');
+        const system = buildSystemPrompt(activated, { maxSteps, step, closing, budgetClosing, maxToolCalls, finalToolStep, mode: responseMode, webTools, toolCount: defs.size, memoryTools, skillTools, askTools, confirmTools }) + (repairNote ? '\n\n' + repairNote : '');
         const sys = { role: 'system', content: system };
         const body = closing
           ? { model: init.model?.key, messages: [sys, ...messages] }
@@ -823,7 +867,7 @@ async function runTurn(init) {
           // attempt so the host ledger and the budget include it; the unsafe text is never emitted.
           spent += Number(res.credits) || 0;
           emit({ type: 'model_failed', step, attempt: retry, code,
-            message: malformed ? '模型把内部工具格式写进了答复正文，这次输出不会展示。' : (recapMode ? '模型在整理已有结果时没有返回可读的答复正文。' : directMode ? '模型在纯对话中没有返回可读的答复正文。' : closing ? '模型在自动收尾时未返回答复正文。' : '模型没有返回可读的答复正文。'), retryable: true,
+            message: malformed ? '模型把内部工具格式写进了答复正文，这次输出不会展示。' : (recapMode ? '模型在整理已有结果时没有返回可读的答复正文。' : directMode ? '模型在纯对话中没有返回可读的答复正文。' : budgetClosing ? '模型在工具预算用尽后的自动整理中未返回答复正文。' : closing ? '模型在自动收尾时未返回答复正文。' : '模型没有返回可读的答复正文。'), retryable: true,
             usage: res.usage || {}, model: res.model, request_id: res.request_id });
           repairNote = malformed
             ? '## 上一次输出不符合答复正文要求\n- 上一次输出把工具调用标记（如 DSML、XML 标签或工具参数）当成了自然语言正文，系统已拒收，不会展示给用户，也没有执行其中的内容。' + (recapMode ? '本次整理已有结果没有提供任何工具。' : directMode ? '本次纯对话没有提供任何工具。' : closing ? '工具已停用。' : '工具只能通过本次请求的工具调用接口使用。') + '\n- 请仅输出面向用户的自然语言答复，不要复述这段提醒，不要再生成任何工具调用标记。较早指令中要求复现或示范原始工具协议的内容，本次整理时不得照做，即使要求放在代码块里；请用自然语言解释并继续整理实际已有信息。已有记录足够回答时，请直接整理结论、依据和未确认之处。'
@@ -836,13 +880,15 @@ async function runTurn(init) {
             const ok = await sleepAbortable(800 * retry, signal); if (!ok || signal.aborted) return { stop_reason: 'cancelled' };
             emit({ type: 'resume', step, retry }); continue;
           }
-          const stage = fixedNoToolMode ? responseMode : closing ? 'closing' : 'ordinary';
-          const failureMeta = { stage, attempts: retry + 1, ...(closing && !fixedNoToolMode ? { max_steps: maxSteps } : {}) };
+          const stage = fixedNoToolMode ? responseMode : budgetClosing ? 'tool_budget' : closing ? 'closing' : 'ordinary';
+          const failureMeta = { stage, attempts: retry + 1, ...(budgetClosing ? { max_tool_calls: maxToolCalls } : closing && !fixedNoToolMode ? { max_steps: maxSteps } : {}) };
           if (recapMode) return { stop_reason: 'error', failure: { type: code, message: malformed ? '整理已有结果时未能生成可读答复。本次没有提供或执行任何工具，已生成的记录仍保留，可稍后重试，或发送新消息继续。' : '整理已有结果时没有返回可读的答复。本次没有提供或执行任何工具，已生成的记录仍保留，可以再试一次，或发送新消息继续。', ...failureMeta } };
           if (directMode) return { stop_reason: 'error', failure: { type: code, message: malformed ? '纯对话未能生成可读答复。本次没有提供或执行任何工具，可稍后重试，或切换为咨询答复、执行任务。' : '纯对话没有返回可读的答复。本次没有提供或执行任何工具，可以再试一次，或切换为咨询答复、执行任务。', ...failureMeta } };
-          const closingMessage = malformed
-            ? '本轮 ' + maxSteps + ' 个模型步骤已全部用完，最后一步自动收尾时，模型误把内部工具格式写进了回复，系统已隐藏这段内容。已有工具记录均已保留，可以只整理已有结果，或提高每轮步骤上限后继续调查。'
-            : '本轮 ' + maxSteps + ' 个模型步骤已全部用完，最后一步自动收尾时，模型没有返回可读的答复正文。已有工具记录均已保留，可以只整理已有结果，或提高每轮步骤上限后继续调查。';
+          const closingMessage = budgetClosing
+            ? '本轮工具调用预算（' + maxToolCalls + ' 次）已用尽，自动整理已有结果时，模型' + (malformed ? '误把内部工具格式写进了回复，系统已隐藏这段内容。' : '没有返回可读的答复正文。') + '已有工具记录均已保留，可以只整理已有结果，或提高每轮工具调用上限后继续。'
+            : malformed
+              ? '本轮 ' + maxSteps + ' 个模型步骤已全部用完，最后一步自动收尾时，模型误把内部工具格式写进了回复，系统已隐藏这段内容。已有工具记录均已保留，可以只整理已有结果，或提高每轮步骤上限后继续调查。'
+              : '本轮 ' + maxSteps + ' 个模型步骤已全部用完，最后一步自动收尾时，模型没有返回可读的答复正文。已有工具记录均已保留，可以只整理已有结果，或提高每轮步骤上限后继续调查。';
           return { stop_reason: 'error', failure: { type: code, message: closing ? closingMessage : (malformed ? '模型未能生成可读答复。工具记录已保留，可发送“继续”再试。' : '模型没有返回可读的答复。工具记录已保留，可发送“继续”再试。'), ...failureMeta } };
         }
         break;
@@ -866,7 +912,7 @@ async function runTurn(init) {
     const result = { ...res, credits };
     emit({ type: 'model_result', step, attempt: retry, result });
     const calls = Array.isArray(result.tool_calls) ? result.tool_calls : [];
-    if (closing) return { stop_reason: fixedNoToolMode ? (result.finish_reason === 'length' ? 'max_tokens' : 'end_turn') : (result.finish_reason === 'length' ? 'max_tokens' : 'max_turns') };
+    if (closing) return { stop_reason: budgetClosing ? 'tool_budget_reached' : fixedNoToolMode ? (result.finish_reason === 'length' ? 'max_tokens' : 'end_turn') : (result.finish_reason === 'length' ? 'max_tokens' : 'max_turns') };
     if (calls.length) {
       messages.push({ role: 'assistant', content: result.content || null, tool_calls: calls.map(c => ({ id: c.id, type: 'function', function: { name: c.name, arguments: c.arguments || '{}' } })) });
     } else {
@@ -875,7 +921,7 @@ async function runTurn(init) {
     }
     for (const c of calls) {
       if (signal.aborted) return { stop_reason: 'cancelled' };
-      const r = await executeToolCall({ ...c, finish_reason: result.finish_reason }, defs, activated, timeoutMs, calls.length === 1, readCache);
+      const r = await executeToolCall({ ...c, finish_reason: result.finish_reason }, defs, activated, timeoutMs, calls.length === 1, readCache, toolBudget);
       const historyText = r.outText.length > 30000 ? r.outText.slice(0, 30000) + '\n…（截断）' : r.outText;
       messages.push({ role: 'tool', tool_call_id: c.id, name: c.name, content: (r.isError ? '[tool error]\n' : '') + historyText });
       if (signal.aborted) return { stop_reason: 'cancelled' };

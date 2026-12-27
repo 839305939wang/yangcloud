@@ -16,6 +16,7 @@ import { sessionModelKey, usableChatModel } from '../../session-model.ts';
 import { normalizeSessionPinned } from '../../session-pin.ts';
 import { normalizeSessionWebTools } from '../../session-web-tools.ts';
 import { normalizeSessionMaxSteps } from '../../session-step-limit.ts';
+import { normalizeSessionMaxToolCalls } from '../../session-tool-budget.ts';
 import { normalizeSessionDisabledTools, sessionDisabledTools } from '../../session-tool-controls.ts';
 import { normalizeSessionInstructions } from '../../session-instructions.ts';
 import { normalizeReasoningEffort, sessionReasoningEffort, storedReasoningEffortOverride, supportedReasoningEfforts } from '../../reasoning-effort.ts';
@@ -203,6 +204,7 @@ router.post('/sessions/:id', (req, res) => {
   const pinOnly = Object.keys(b).length > 0 && Object.keys(b).every(k => k === 'pinned');
   const webOnly = Object.keys(b).length > 0 && Object.keys(b).every(k => k === 'web_tools_enabled');
   const stepOnly = Object.keys(b).length > 0 && Object.keys(b).every(k => k === 'max_steps');
+  const toolOnly = Object.keys(b).length > 0 && Object.keys(b).every(k => k === 'max_tool_calls');
   const toolsOnly = Object.keys(b).length > 0 && Object.keys(b).every(k => k === 'disabled_tools');
   const instructionsOnly = Object.keys(b).length > 0 && Object.keys(b).every(k => k === 'user_instructions');
   const confirmOnly = Object.keys(b).length > 0 && Object.keys(b).every(k => k === 'confirm_tool_calls');
@@ -302,11 +304,19 @@ router.post('/sessions/:id', (req, res) => {
     // Like a model switch, only a real change emits session.updated. A null override follows the server default.
     if (limit.value !== (s.max_steps == null ? null : Number(s.max_steps))) patch.max_steps = limit.value;
   }
+  if (b.max_tool_calls !== undefined) {
+    const limit = normalizeSessionMaxToolCalls(b.max_tool_calls);
+    if (!limit.ok) throw err(400, limit.message, 'invalid_request_error', limit.code);
+    if (s.status !== 'idle' || activeTurn(s.id)) throw err(409, '本轮尚未结束，暂时不能调整每轮工具调用上限。请等待智能体完成后再试。', 'conflict_error', 'session_busy');
+    // Only a real change emits session.updated; null restores the server default for future turns.
+    if (limit.value !== (s.max_tool_calls == null ? null : Number(s.max_tool_calls))) patch.max_tool_calls = limit.value;
+  }
   if (b.metadata !== undefined) { patch.metadata = JSON.stringify(b.metadata); }
   if (b.budget !== undefined) { if (b.budget === null) patch.budget = null; else if (b.budget && b.budget.type === 'limit' && validBudgetLimit(b.budget.max_credit_cost)) patch.budget = JSON.stringify(b.budget); else throw err(400, 'budget 格式无效，应为 {type:"limit",max_credit_cost:"100.00"} 或 null。'); }
   if (pinOnly) delete patch.updated_at;
   if (webOnly && patch.web_tools_enabled === undefined) delete patch.updated_at;
   if (stepOnly && patch.max_steps === undefined) delete patch.updated_at;
+  if (toolOnly && patch.max_tool_calls === undefined) delete patch.updated_at;
   if (toolsOnly && patch.disabled_tools === undefined) delete patch.updated_at;
   if (instructionsOnly && patch.user_instructions === undefined) delete patch.updated_at;
   if (confirmOnly && patch.confirm_tool_calls === undefined) delete patch.updated_at;
@@ -326,6 +336,7 @@ router.post('/sessions/:id', (req, res) => {
   if (b.user_instructions !== undefined) update.user_instructions = pub.user_instructions;
   if (b.confirm_tool_calls !== undefined) update.confirm_tool_calls = pub.confirm_tool_calls;
   if (b.max_steps !== undefined) { update.max_steps = pub.max_steps; update.max_steps_source = pub.max_steps_source; update.default_max_steps = pub.default_max_steps; }
+  if (b.max_tool_calls !== undefined) { update.max_tool_calls = pub.max_tool_calls; update.max_tool_calls_source = pub.max_tool_calls_source; update.default_max_tool_calls = pub.default_max_tool_calls; }
   if (b.memory_store_id !== undefined) update.memory_store_id = pub.memory_store_id;
   if (keys.length) {
     appendEvent(s.id, 'session.updated', update);

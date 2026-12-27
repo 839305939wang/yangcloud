@@ -61,6 +61,8 @@ export type Session = {
   response_mode: 'execute' | 'consult' | 'direct';
   /** Logical model steps allowed per ordinary turn (1..64): a per-session override or the server default. */
   max_steps?: number; max_steps_source?: 'session' | 'server'; default_max_steps?: number;
+  /** Logical tool executions allowed per ordinary turn (1..100): a per-session override or the server default. Read-only cache reuse is free. */
+  max_tool_calls?: number; max_tool_calls_source?: 'session' | 'server'; default_max_tool_calls?: number;
   /** Effective model for the next turn; model_source tells whether it came from this session or the frozen Agent snapshot. */
   model?: string; model_source?: 'agent' | 'session';
   /** v4.85: effective reasoning effort forwarded to the provider, and where that choice came from. */

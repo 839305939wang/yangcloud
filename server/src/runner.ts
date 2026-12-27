@@ -15,6 +15,7 @@ import { responseModeForTurn } from './answer-only.ts';
 import { sessionModelKey } from './session-model.ts';
 import { sessionReasoningEffort } from './reasoning-effort.ts';
 import { sessionMaxSteps } from './session-step-limit.ts';
+import { countBudgetedToolUses, normalizeRuntimeToolPermission, sessionMaxToolCalls } from './session-tool-budget.ts';
 import { waitForTasksWithGrace } from './shutdown-grace.ts';
 import { ConcurrencyGate, parseConcurrencyLimit } from './concurrency-gate.ts';
 import { getAttachment, attachmentBytes, materializeAttachments, MAX_IMAGES_PER_MESSAGE, MAX_TOTAL_IMAGE_BYTES } from './attachments.ts';
@@ -144,6 +145,12 @@ export function loadChat(sessionId: string, workspaceId: string, afterMessageId 
 function completedStepsForTurn(sessionId: string, turnId: string): number {
   const rows = all<any>('SELECT * FROM chat_messages WHERE session_id = ? AND turn_id = ? AND role != \'user\' ORDER BY id ASC', sessionId, turnId);
   return planTurnRecovery(rows).completedSteps;
+}
+
+/** v4.97 crash-recovery accounting: count only tool calls actually dispatched or reused in this turn. */
+function executedToolCallsForTurn(sessionId: string, turnId: string): number {
+  const rows = all<any>("SELECT payload FROM events WHERE session_id = ? AND turn_id = ? AND type = 'agent.tool_use' ORDER BY seq ASC", sessionId, turnId);
+  return countBudgetedToolUses(rows);
 }
 
 /** Resolve once at turn start from the frozen Agent snapshot. Historical snapshots stored skills as a JSON string; current snapshots decode them to an array. */
@@ -396,6 +403,7 @@ async function runTurn(turn: any): Promise<void> {
       // The host issues only a turn-scoped, model-bound capability. The Runtime and all tools never see provider keys.
       // v4.82: effective per-turn step allowance = this session's override or the server default.
       const maxSteps = sessionMaxSteps(session);
+      const maxToolCalls = sessionMaxToolCalls(session);
       const confirmToolCalls = !noTools && !!session.confirm_tool_calls;
       const gateway = issueModelCapability({ workspaceId: session.workspace_id, sessionId: session.id, turnId: turn.id, modelKey: info.model_key, memoryStoreIds: memoryTools ? memory.storeIds : [], boundSkillIds: noTools ? [] : boundSkills.map(s => s.skill_id), maxSteps, reasoningEffort: reasoningEffort.value || undefined, confirmToolCalls, signal: ac.signal });
       capabilityToken = gateway.token;
@@ -410,6 +418,7 @@ async function runTurn(turn: any): Promise<void> {
         messageStarted = false; reasoningStarted = false;
       };
       const completedSteps = completedStepsForTurn(session.id, turn.id);
+      const toolCallsBefore = executedToolCallsForTurn(session.id, turn.id);
       const pendingTools = new Map<string, { eventId: string; name: string }>();
       const archTools = new Map<string, { handle: ArchitectureHandle; tool: string }>();
       const freshModelAttempt = (): void => {
@@ -432,6 +441,7 @@ async function runTurn(turn: any): Promise<void> {
         attachments: materializeAttachments(session.workspace_id, workspaceDir(session.id), all<any>("SELECT id, content_parts FROM chat_messages WHERE session_id = ? AND role = 'user' AND content_parts IS NOT NULL AND id > ? ORDER BY id ASC", session.id, checkpointAfterId)),
         budget: Number.isFinite(capRaw) ? { cap: capRaw, spentBefore: Number(sNow?.model_credits || 0) } : undefined,
         completedSteps, recoverWorkspace: Boolean(sNow?.workspace_authoritative_at),
+        maxToolCalls, toolCallsBefore,
         gateway, signal: ac.signal, startedAt: new Date().toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false }) + '（Asia/Shanghai）',
         onEvent: (ev: any) => {
           const kind = String(ev?.type || '');
@@ -493,10 +503,12 @@ async function runTurn(turn: any): Promise<void> {
             emitSessionStatusWebhook(session.id, 'session.status_running');
           } else if (kind === 'tool_use') {
             const name = String(ev.name || ''); const input = ev.input && typeof ev.input === 'object' ? ev.input : {};
-            const evaluatedPermission = typeof ev.evaluated_permission === 'string' && ['allow', 'approved', 'denied', 'cancelled', 'unavailable'].includes(ev.evaluated_permission) ? ev.evaluated_permission : 'allow';
+            const evaluatedPermission = normalizeRuntimeToolPermission(ev.evaluated_permission);
+            const budgetCounted = typeof ev.budget_counted === 'boolean' ? ev.budget_counted : (evaluatedPermission === 'allow' || evaluatedPermission === 'approved');
             const callId = String(ev.call_id);
-            const toolEvent = appendEvent(session.id, 'agent.tool_use', { call_id: callId, name, input, evaluated_permission: evaluatedPermission }, { turnId: turn.id });
+            const toolEvent = appendEvent(session.id, 'agent.tool_use', { call_id: callId, name, input, evaluated_permission: evaluatedPermission, budget_counted: budgetCounted }, { turnId: turn.id });
             pendingTools.set(callId, { eventId: toolEvent.event.id, name });
+            if (evaluatedPermission === 'budget_skipped') return;
             // Only the allowlisted tool label and timing are observed; arguments and results are never exported.
             const tool = [...CORE_TOOLS, 'Skill', 'TodoWrite', 'MemoryWrite'].includes(name) ? name : '其他工具';
             const handle = beginArchitectureCall({ workspaceId: session.workspace_id, sessionId: session.id, turnId: turn.id, category: 'tool', source: 'runtime', target: 'tools', operation: '执行工具：' + tool, meta: { tool } });
@@ -530,6 +542,7 @@ async function runTurn(turn: any): Promise<void> {
           type: outcome.failure.type, message: failure, retry_status: { type: 'exhausted' },
           ...(typeof outcome.failure.stage === 'string' ? { stage: outcome.failure.stage } : {}),
           ...(Number.isInteger(outcome.failure.max_steps) ? { max_steps: outcome.failure.max_steps } : {}),
+          ...(Number.isInteger(outcome.failure.max_tool_calls) ? { max_tool_calls: outcome.failure.max_tool_calls } : {}),
           ...(Number.isInteger(outcome.failure.attempts) ? { attempts: outcome.failure.attempts } : {}),
           ...(outcome.failure.status ? { upstream_status_code: String(outcome.failure.status) } : {}),
         } }, { turnId: turn.id });
@@ -555,7 +568,7 @@ async function runTurn(turn: any): Promise<void> {
       if (capabilityToken) revokeModelCapability(capabilityToken);
       const sFinal = get<any>('SELECT model_credits, sandbox_runtime_credits, tool_credits FROM sessions WHERE id = ?', session.id);
       if (sFinal && Number(sFinal.model_credits || 0) > 0) emitUsage(session.id, turn.id);
-      if (abortCancelled() && (stop === 'end_turn' || stop === 'max_tokens' || stop === 'max_turns' || stop === 'requires_action')) stop = 'cancelled';
+      if (abortCancelled() && (stop === 'end_turn' || stop === 'max_tokens' || stop === 'max_turns' || stop === 'tool_budget_reached' || stop === 'requires_action')) stop = 'cancelled';
       const failed = stop === 'error' || stop === 'retries_exhausted';
       run('UPDATE turns SET status = ?, error = ?, ended_at = ? WHERE id = ?', stop === 'cancelled' ? 'cancelled' : failed ? 'failed' : 'completed', failure || null, now(), turn.id);
       const activeSecs = Math.max(0, Math.round((Date.now() - startedAt) / 1000));

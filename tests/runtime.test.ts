@@ -30,7 +30,7 @@ const { waitForTasksWithGrace } = await import('../server/src/shutdown-grace.ts'
 const { MEMORY_WRITE_TOOL_DEFINITION } = await import('../server/src/agent-memory.ts');
 const { SKILL_WRITE_TOOL_DEFINITION } = await import('../server/src/agent-skill.ts');
 const { ASK_USER_QUESTION_TOOL_DEFINITION } = await import('../server/src/agent-question.ts');
-const { REUSED_READONLY_PREFIX, reusableToolCallKey, toolEfficiencyGuidance, webResearchGuidance } = await import('../sandbox/runtime/agent-runtime.mjs');
+const { REUSED_READONLY_PREFIX, reusableToolCallKey, toolEfficiencyGuidance, webResearchGuidance, toolBudgetGuidance } = await import('../sandbox/runtime/agent-runtime.mjs');
 const { startModelGateway, stopModelGateway, issueModelCapability, revokeModelCapability } = await import('../server/src/model-gateway.ts');
 let modelGatewayRunning = false;
 initDb();
@@ -397,6 +397,92 @@ try {
     eq(events.filter(e => e.type === 'tool_use').length, 12, 'all attempted calls remain audited once'); eq(events.filter(e => e.type === 'tool_result').length, 12, 'every call including reuse has one result');
     expect(JSON.stringify(gw.requests[1].messages).includes(REUSED_READONLY_PREFIX), 'reuse provenance is fed back to the model');
     eq(events.filter(e => e.type === 'model_result').reduce((n, e) => n + e.result.credits, 0), 0.04, 'scripted credits');
+  });
+
+  await check('v4.97 tool-call budget pauses tools at the hard limit, preserves reuse and closes with evidence', async () => {
+    for (const budget of [{ mode: 'direct', toolCount: 8, maxToolCalls: 3 }, { mode: 'recap', toolCount: 8, maxToolCalls: 3 }, { mode: 'execute', closing: true, toolCount: 8, maxToolCalls: 3 }, { mode: 'execute', toolCount: 0, maxToolCalls: 3 }, { mode: 'execute', toolCount: 8, maxToolCalls: 0 }]) eq(toolBudgetGuidance(budget), '', 'tool budget guidance omitted for ' + JSON.stringify(budget));
+    const executeBudget = toolBudgetGuidance({ mode: 'execute', toolCount: 8, maxToolCalls: 3 });
+    expect(executeBudget.includes('## 工具调用预算') && executeBudget.includes('最多实际执行 3 次工具调用') && executeBudget.includes('包含失败的工具执行') && executeBudget.includes('复用不重复计数') && executeBudget.includes('达到上限后系统会立即停用工具'), 'execute guidance explains the hard call allowance, failed-call counting and reuse exclusion');
+    expect(toolBudgetGuidance({ mode: 'consult', toolCount: 3, maxToolCalls: 2 }).includes('最多实际执行 2 次工具调用'), 'consult mode also gets its effective tool-call allowance');
+
+    const s = makeSession('runtime tool budget'); const events: any[] = [];
+    const closingText = '工具调用预算已用完。已确认 BUDGET_LINE_ALPHA 写入并读取成功；其余检查未执行，不能当作结论。';
+    const gw = new FakeGateway((index) => {
+      if (index === 0) return { credits: 0.01, toolCalls: [
+        call('w', 'Write', { file_path: 'budget-probe.txt', content: 'BUDGET_LINE_ALPHA\n' }),
+        call('r1', 'Read', { file_path: 'budget-probe.txt' }),
+        call('r2', 'Read', { file_path: 'budget-probe.txt' }),
+        call('r3', 'Read', { file_path: 'budget-probe.txt' }),
+        call('bad', 'Read', { file_path: 'missing-budget-probe.txt' }),
+        call('r4', 'Read', { file_path: 'budget-probe.txt' }),
+        call('b1', 'Bash', { command: 'echo SHOULD_NOT_RUN > /data/budget-skipped-marker.txt' }),
+      ] };
+      return { delta: closingText, content: closingText, credits: 0.03, finish: 'stop' };
+    }); await gw.start();
+    const outcome = await runSandboxRuntime({ sessionId: s.id, workspaceId: 'ws_local', turnId: 'turn_runtime_tool_budget', boundSkills: [],
+      basePrompt: BASE, modelKey: MODEL_KEY, memories: [], history: [{ role: 'user', content: '检查预算和复用计数。' }],
+      tools: planTools, maxSteps: 5, maxToolCalls: 3, timeoutMs: 25000, budget: { cap: 100, spentBefore: 0 }, gateway: { url: gw.url, token: gw.token },
+      startedAt: new Date().toISOString(), signal: new AbortController().signal, onEvent: e => events.push(e) });
+    eq(outcome.stop_reason, 'tool_budget_reached', 'closing after an exhausted tool budget reports its own stop reason'); eq(outcome.failure, undefined, 'a readable budget closing answer is not an error');
+    eq(gw.requests.length, 2, 'one tool step that exhausts the budget plus one tool-free closing request');
+    const firstSystem = sysOf(gw.requests[0]);
+    expect(firstSystem.includes('## 工具调用预算') && firstSystem.includes('最多实际执行 3 次工具调用') && !firstSystem.includes('## 本轮工具调用预算已用尽'), 'ordinary step states the allowance without claiming exhaustion');
+    expect(Array.isArray(gw.requests[1].tools) === false && sysOf(gw.requests[1]).includes('## 本轮工具调用预算已用尽') && sysOf(gw.requests[1]).includes('本轮最多允许实际执行 3 次工具调用') && sysOf(gw.requests[1]).includes('提高每轮工具调用上限') && sysOf(gw.requests[1]).includes('发送“继续”') && !sysOf(gw.requests[1]).includes('## 工具调用预算'), 'closing request omits tools and explains why tools are paused');
+    const w = toolResult(events, 'w'); eq(w.is_error, false, 'Write executes before the limit: ' + w.text);
+    const r1 = toolResult(events, 'r1'); eq(r1.is_error, false, 'fresh Read executes before the limit: ' + r1.text); expect(r1.text.includes('BUDGET_LINE_ALPHA') && !r1.text.startsWith(REUSED_READONLY_PREFIX), 'first Read returns fresh content');
+    const r2 = toolResult(events, 'r2'); eq(r2.is_error, false, 'reused Read is successful'); expect(r2.text.startsWith(REUSED_READONLY_PREFIX), 'duplicate Read reuses its successful result');
+    const r3 = toolResult(events, 'r3'); eq(r3.is_error, false, 'second reused Read is successful'); expect(r3.text.startsWith(REUSED_READONLY_PREFIX), 'third identical Read also reuses without consuming budget');
+    const bad = toolResult(events, 'bad'); eq(bad.is_error, true, 'executed tool error still returns error'); expect(!bad.text.startsWith(REUSED_READONLY_PREFIX), 'failed Read is not cached');
+    for (const id of ['r4', 'b1']) { const skipped = toolResult(events, id); eq(skipped.is_error, true, id + ' is rejected as an error once the budget is exhausted'); expect(skipped.text.includes('本轮工具调用预算（3 次）已用尽') && skipped.text.includes('未执行') && !skipped.text.includes('SHOULD_NOT_RUN'), id + ' clearly explains it did not run'); }
+    expect(!fs.existsSync(path.join(workspaceDir(s.id), 'budget-skipped-marker.txt')), 'budget-skipped Bash has no filesystem effect');
+    const uses = events.filter(e => e.type === 'tool_use'); eq(uses.length, 7, 'all seven proposed calls remain paired in audit events');
+    eq(JSON.stringify(uses.filter(e => e.budget_counted === true).map(e => e.call_id)), JSON.stringify(['w', 'r1', 'bad']), 'exactly the three dispatched calls are counted, including the executed tool error');
+    expect(uses.filter(e => e.call_id === 'r2' || e.call_id === 'r3').every(e => e.budget_counted === false && e.evaluated_permission === 'allow'), 'reused read-only calls are not counted');
+    expect(uses.filter(e => e.call_id === 'r4' || e.call_id === 'b1').every(e => e.budget_counted === false && e.evaluated_permission === 'budget_skipped'), 'post-limit calls are flagged as budget skipped');
+    eq(events.filter(e => e.type === 'tool_result').length, 7, 'every call, reused or skipped, has exactly one result');
+    eq(events.filter(e => e.type === 'model_result').length, 2, 'both the tool round and the budget closing answer are canonical results');
+    expect(events.some(e => e.type === 'model_delta' && e.kind === 'content' && e.text.includes(closingText)), 'budget closing answer streams like an ordinary response');
+    expect(JSON.stringify(gw.requests[1].messages).includes('BUDGET_LINE_ALPHA') && JSON.stringify(gw.requests[1].messages).includes('未执行'), 'closing model sees gathered evidence and skipped-call notices');
+    eq(fs.readFileSync(path.join(workspaceDir(s.id), 'budget-probe.txt'), 'utf8'), 'BUDGET_LINE_ALPHA\n', 'executed writes stay durable');
+
+    const s2 = makeSession('runtime tool budget recovery'); const events2: any[] = [];
+    const resumedText = '恢复后直接整理：已有记录显示预算已用尽，本次未再执行工具。';
+    const gw2 = new FakeGateway(() => ({ delta: resumedText, content: resumedText, credits: 0.02, finish: 'stop' })); await gw2.start();
+    const resumed = await runSandboxRuntime({ sessionId: s2.id, workspaceId: 'ws_local', turnId: 'turn_runtime_tool_budget_recovery', boundSkills: [],
+      basePrompt: BASE, modelKey: MODEL_KEY, memories: [], history: [{ role: 'user', content: '继续刚才的检查。' }],
+      tools: planTools, maxSteps: 4, maxToolCalls: 3, toolCallsBefore: 3, timeoutMs: 25000, budget: { cap: 100, spentBefore: 0 }, gateway: { url: gw2.url, token: gw2.token },
+      startedAt: new Date().toISOString(), signal: new AbortController().signal, onEvent: e => events2.push(e) });
+    eq(resumed.stop_reason, 'tool_budget_reached', 'recovered turn already at its tool allowance closes without tools'); eq(gw2.requests.length, 1, 'no ordinary tool-bearing request after recovery at the allowance');
+    eq('tools' in gw2.requests[0], false, 'recovered budget closing request omits tools');
+    expect(sysOf(gw2.requests[0]).includes('本轮最多允许实际执行 3 次工具调用') && sysOf(gw2.requests[0]).includes('提高每轮工具调用上限'), 'recovered closing prompt uses the persisted allowance');
+    eq(events2.filter(e => e.type === 'tool_use').length, 0, 'no tool call is attempted after recovery at the allowance');
+  });
+
+  await check('v4.97 budget-closing failure records a distinct stage and allowance without executing extra tools', async () => {
+    const s = makeSession('runtime tool budget closing failure'); const events: any[] = [];
+    const gw = new FakeGateway((index) => index === 0
+      ? { credits: 0.2, toolCalls: [call('ran_once', 'Bash', { command: 'echo RAN_ONCE > /data/budget-ran-once.txt; echo RAN_ONCE' })] }
+      : { credits: 0.1, toolCalls: [call('never_after_budget_' + index, 'Bash', { command: 'echo BAD >> /data/budget-bad.txt' })] });
+    await gw.start();
+    const outcome = await runSandboxRuntime({ sessionId: s.id, workspaceId: 'ws_local', turnId: 'turn_runtime_tool_budget_empty', boundSkills: [],
+      basePrompt: BASE, modelKey: MODEL_KEY, memories: [], history: [{ role: 'user', content: '检查预算用尽后的收尾失败。' }],
+      tools: planTools, maxSteps: 6, maxToolCalls: 1, timeoutMs: 25000, budget: { cap: 100, spentBefore: 0 }, gateway: { url: gw.url, token: gw.token },
+      startedAt: new Date().toISOString(), signal: new AbortController().signal, onEvent: e => events.push(e) });
+    eq(gw.requests.length, 4, 'one tool step plus three bounded tool-free closing attempts');
+    expect(gw.requests.slice(1).every((r: any) => !('tools' in r) && sysOf(r).includes('本轮工具调用预算已用尽')), 'every retry stays in budget closing with tools absent');
+    eq(outcome.stop_reason, 'error', 'unreadable budget closing is an explicit error');
+    eq(outcome.failure?.type, 'empty_final_answer', 'structured failure identifies the missing final text');
+    eq(outcome.failure?.stage, 'tool_budget', 'failure uses the dedicated tool-budget stage');
+    eq(outcome.failure?.max_tool_calls, 1, 'failure records the effective tool-call allowance');
+    eq(outcome.failure?.max_steps, undefined, 'tool-budget failure is not mislabeled as a model-step failure');
+    eq(outcome.failure?.attempts, 3, 'failure records three closing attempts');
+    expect(String(outcome.failure?.message).includes('本轮工具调用预算（1 次）已用尽') && String(outcome.failure?.message).includes('提高每轮工具调用上限后继续') && String(outcome.failure?.message).includes('已有工具记录均已保留') && !String(outcome.failure?.message).includes('工具执行上限'), 'failure message explains the tool budget and retained evidence: ' + outcome.failure?.message);
+    eq(events.filter(e => e.type === 'model_failed').length, 3, 'each empty budget closing attempt records a failure');
+    expect(events.filter(e => e.type === 'model_failed').every(e => e.code === 'empty_final_answer' && e.retryable === true && e.step === 1), 'budget closing failures are explicit and retryable at its step');
+    expect(gw.requests.slice(2).every((r: any) => sysOf(r).includes('上一次没有形成答复') && sysOf(r).includes('工具已停用，不能调用任何工具')), 'retries carry tool-free corrective guidance');
+    eq(JSON.stringify(events.filter(e => e.type === 'tool_use').map(e => e.call_id)), JSON.stringify(['ran_once']), 'no extra tool runs after the single budgeted call');
+    expect(!fs.existsSync(path.join(workspaceDir(s.id), 'budget-bad.txt')), 'rejected closing tool calls and post-budget calls leave no filesystem effect');
+    eq(fs.readFileSync(path.join(workspaceDir(s.id), 'budget-ran-once.txt'), 'utf8').trim(), 'RAN_ONCE', 'the one executed tool result remains durable');
   });
 
   await check('consultation mode can answer directly with no planning prompt and no mandatory tool use', async () => {

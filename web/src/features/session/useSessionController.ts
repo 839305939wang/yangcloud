@@ -17,6 +17,7 @@ import { useTranscriptView } from './useTranscriptView';
 import { useReadingSize } from './useReadingSize';
 import { useSessionContextCheckpoint } from './useSessionContextCheckpoint';
 import { useSessionStepLimit } from './useSessionStepLimit';
+import { useSessionToolBudget } from './useSessionToolBudget';
 import { useSessionEffort } from './useSessionEffort';
 import { useSessionInstructions } from './useSessionInstructions';
 import { useSessionDisabledTools } from './useSessionDisabledTools';
@@ -479,6 +480,7 @@ export function useSessionController(id: string, starterPrompt: string) {
   const cannotSend = !!session && (!!session.archived_at || session.status === 'terminated');
   const checkpoint = useSessionContextCheckpoint(id, session, setSession, busy, cannotSend, sending);
   const stepLimit = useSessionStepLimit(id, session, setSession, busy, cannotSend, sending);
+  const toolBudget = useSessionToolBudget(id, session, setSession, busy, cannotSend, sending);
   const reasoningEffort = useSessionEffort(id, session, setSession, busy, cannotSend, sending);
   const instruction = useSessionInstructions(id, session, setSession, busy, cannotSend, sending);
   const toolControls = useSessionDisabledTools(id, session, setSession, busy, cannotSend, sending);
@@ -1008,6 +1010,7 @@ export function useSessionController(id: string, starterPrompt: string) {
     budgetOpen, setBudgetOpen, budgetSaving, budgetError, clearBudgetError, openBudget, saveBudget,
     checkpoint: checkpoint.checkpointView, checkpointLoading: checkpoint.checkpointLoading, checkpointError: checkpoint.checkpointError, checkpointNotice: checkpoint.checkpointNotice, checkpointDialogOpen: checkpoint.checkpointDialogOpen, checkpointGenerating: checkpoint.checkpointGenerating, checkpointClearing: checkpoint.checkpointClearing, openCheckpointDialog: checkpoint.openCheckpointDialog, closeCheckpointDialog: checkpoint.closeCheckpointDialog, generateCheckpoint: checkpoint.generateCheckpoint, clearCheckpoint: checkpoint.clearCheckpoint, checkpointResetDialogOpen: checkpoint.checkpointResetDialogOpen, checkpointResetting: checkpoint.checkpointResetting, checkpointRestoring: checkpoint.checkpointRestoring, openCheckpointResetDialog: checkpoint.openCheckpointResetDialog, closeCheckpointResetDialog: checkpoint.closeCheckpointResetDialog, resetContextCheckpoint: checkpoint.resetContextCheckpoint, restoreContextCheckpoint: checkpoint.restoreContextCheckpoint,
     stepLimitDialogOpen: stepLimit.stepLimitDialogOpen, stepLimitSuggestedDraft: stepLimit.stepLimitSuggestedDraft, stepLimitSaving: stepLimit.stepLimitSaving, stepLimitError: stepLimit.stepLimitError, stepLimitNotice: stepLimit.stepLimitNotice, openStepLimitDialog: stepLimit.openStepLimitDialog, closeStepLimitDialog: stepLimit.closeStepLimitDialog, clearStepLimitError: stepLimit.clearStepLimitError, saveStepLimit: stepLimit.saveStepLimit,
+    toolBudgetDialogOpen: toolBudget.toolBudgetDialogOpen, toolBudgetSuggestedDraft: toolBudget.toolBudgetSuggestedDraft, toolBudgetSaving: toolBudget.toolBudgetSaving, toolBudgetError: toolBudget.toolBudgetError, toolBudgetNotice: toolBudget.toolBudgetNotice, openToolBudgetDialog: toolBudget.openToolBudgetDialog, closeToolBudgetDialog: toolBudget.closeToolBudgetDialog, clearToolBudgetError: toolBudget.clearToolBudgetError, saveToolBudget: toolBudget.saveToolBudget,
     effortDialogOpen: reasoningEffort.effortDialogOpen, effortSaving: reasoningEffort.effortSaving, effortError: reasoningEffort.effortError, effortNotice: reasoningEffort.effortNotice, openEffortDialog: reasoningEffort.openEffortDialog, closeEffortDialog: reasoningEffort.closeEffortDialog, clearEffortError: reasoningEffort.clearEffortError, saveReasoningEffort: reasoningEffort.saveReasoningEffort,
     instructionDialogOpen: instruction.instructionDialogOpen, instructionSaving: instruction.instructionSaving, instructionError: instruction.instructionError, instructionNotice: instruction.instructionNotice, openInstructionDialog: instruction.openInstructionDialog, closeInstructionDialog: instruction.closeInstructionDialog, clearInstructionError: instruction.clearInstructionError, saveUserInstructions: instruction.saveUserInstructions,
     toolsDialogOpen: toolControls.toolsDialogOpen, toolsSaving: toolControls.toolsSaving, toolsError: toolControls.toolsError, toolsNotice: toolControls.toolsNotice, openToolsDialog: toolControls.openToolsDialog, closeToolsDialog: toolControls.closeToolsDialog, clearToolsError: toolControls.clearToolsError, saveDisabledTools: toolControls.saveDisabledTools,

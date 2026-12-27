@@ -4,7 +4,7 @@ import type { TimelineEntry } from './activityModel';
 // are never rewritten: this only decides which presentational rows are mounted.
 export type TranscriptView = 'full' | 'focused';
 export const TRANSCRIPT_VIEW_STORAGE_KEY = 'yangcloud.transcript-view.v1';
-const NORMAL_IDLE_STOPS = new Set(['end_turn', 'max_turns', 'max_tokens']);
+const NORMAL_IDLE_STOPS = new Set(['end_turn', 'max_turns', 'max_tokens', 'tool_budget_reached']);
 const FOCUS_VISIBLE_EVENTS = new Set(['user.message', 'agent.message', 'session.error', 'user.interrupt', 'session.status_terminated', 'session.status_rescheduled']);
 
 export function parseTranscriptView(raw: string | null): TranscriptView {

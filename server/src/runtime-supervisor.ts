@@ -22,17 +22,21 @@ const RUNTIME_TARGET = '/opt/yangcloud/agent-runtime.mjs';
 
 export type RuntimeFailure = {
   type: string; message: string; status?: number;
-  /** Which answer phase exhausted its validation retries. */ stage?: 'closing' | 'ordinary' | 'recap' | 'direct';
+  /** Which answer phase exhausted its validation retries. */ stage?: 'closing' | 'ordinary' | 'recap' | 'direct' | 'tool_budget';
+  // v4.97: tool budget closing uses its own structured stage and records the effective cap.
+  max_tool_calls?: number;
   /** Model-step allowance of the failed turn, recorded only for closing failures. */ max_steps?: number;
   /** Attempts on the failed step, including the initial call. */ attempts?: number;
 };
-export type RuntimeStopReason = 'end_turn' | 'max_tokens' | 'max_turns' | 'budget_reached' | 'cancelled' | 'error' | 'retries_exhausted' | 'requires_action';
+export type RuntimeStopReason = 'end_turn' | 'max_tokens' | 'max_turns' | 'tool_budget_reached' | 'budget_reached' | 'cancelled' | 'error' | 'retries_exhausted' | 'requires_action';
 export type RuntimeOutcome = { stop_reason: RuntimeStopReason; failure?: RuntimeFailure; warning?: string; duration_ms: number; assets_cache_hit?: boolean; assets_install_ms?: number };
 export type RuntimeInitOptions = {
   sessionId: string; workspaceId: string; turnId: string;
   boundSkills: ResolvedSkill[];
   basePrompt: string; modelKey: string; memories: string[]; memoryItems?: Array<{ id: string; content: string }>;
   history: any[]; tools: any[]; maxSteps: number; timeoutMs: number;
+  /** v4.97 executed-tool-call allowance for this turn and calls already dispatched before a recovery. */
+  maxToolCalls?: number; toolCallsBefore?: number;
   /** Execution uses tools; consultation is answer-first with at most five steps; direct and recap offer no tools and one model step. Recap is the per-turn recovery posture. */ responseMode?: 'execute' | 'consult' | 'direct' | 'recap';
   /** Completed assistant-tool rounds restored from a crash checkpoint. */ completedSteps?: number;
   /** The turn was recovered after a host crash. Publish the live named volume to the canonical host mirror before any further writes. */ recoverWorkspace?: boolean;
@@ -220,6 +224,7 @@ async function executeSandboxRuntime(opts: RuntimeInitOptions): Promise<RuntimeO
         boundSkills: boundSkills.map(s => ({ skill_id: s.skill_id, version: s.version, name: s.name, description: s.description, directory: s.directory })),
         responseMode: opts.responseMode === 'consult' ? 'consult' : opts.responseMode === 'direct' ? 'direct' : opts.responseMode === 'recap' ? 'recap' : 'execute', contextCheckpoint: opts.contextCheckpoint || null, contextReset: opts.contextReset === true, userInstructions: opts.userInstructions || '', history: opts.history, attachments: opts.attachments || [], tools: opts.tools, maxSteps: opts.maxSteps, timeoutMs: opts.timeoutMs, completedSteps: Math.max(0, Math.floor(Number(opts.completedSteps) || 0)), confirmToolCalls: opts.confirmToolCalls === true,
         budget: opts.budget, gateway: opts.gateway, startedAt: opts.startedAt,
+        maxToolCalls: opts.maxToolCalls, toolCallsBefore: Math.max(0, Math.floor(Number(opts.toolCallsBefore) || 0)),
       };
       const child = spawn('docker', ['exec', '-i', '--user', '0:0', '-w', '/data', '-e', 'YANGCLOUD_RUNTIME_TOKEN=' + runtimeToken,
         name, 'node', RUNTIME_TARGET], { stdio: ['pipe', 'pipe', 'pipe'] });
@@ -242,7 +247,7 @@ async function executeSandboxRuntime(opts: RuntimeInitOptions): Promise<RuntimeO
         if (!ev || typeof ev.type !== 'string') { protocolError = 'Runtime 协议记录缺少 type。'; return; }
         try { opts.onEvent(ev); } catch (e: any) { protocolError = '持久化 Runtime 事件失败：' + String(e?.message || e); forceStop(); }
         if (ev.type === 'done' && !outcome) {
-          const stop = ['end_turn', 'max_tokens', 'max_turns', 'budget_reached', 'cancelled', 'error', 'retries_exhausted', 'requires_action'].includes(ev.stop_reason) ? ev.stop_reason : 'error';
+          const stop = ['end_turn', 'max_tokens', 'max_turns', 'tool_budget_reached', 'budget_reached', 'cancelled', 'error', 'retries_exhausted', 'requires_action'].includes(ev.stop_reason) ? ev.stop_reason : 'error';
           outcome = { stop_reason: aborted || stop === 'cancelled' ? 'cancelled' : stop, ...(ev.failure ? { failure: ev.failure } : {}), duration_ms: Date.now() - started };
         }
       };

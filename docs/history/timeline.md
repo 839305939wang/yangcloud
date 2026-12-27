@@ -1,6 +1,6 @@
 # 开发时间线与版本演进
 
-> 2026-12-27 · v4.95.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-27 · v4.96.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
@@ -458,7 +458,14 @@
 
 尚未修复的边界不藏在本历史里：列在[路线与边界](./roadmap-and-limits.md)并保持验收“未验证/未做”的描述。本时间线只记录版本事实和关键纠正；细的逐轮长记录在 [v1.0 开发日志](../archive/v1.0/06-DEVELOPMENT-LOG.md)、[v2.1 生产记录](../archive/v2.1-production.md) 与各 ADR。
 
-## v4.95.0 模型步骤预算、收尾可靠性与恢复建议：让智能体在有限步骤里说明白（当前）
+## v4.96.0 减少智能体不必要的工具调用：专用工具优先、无联网不抓取、同回合只读复用（当前）
+
+- 真实问题与范围：真实失败会话 `sess_961a8c3631c2ae49cb84a16f` 在会话联网关闭、仅六个基础工具时，用 11 次 Bash 抓 RSS、反复写 Python 解析同一文件、猜 URL 并深挖页面脚本，12 个模型步骤耗尽且收尾 3 次失败。审计 205 个含工具回合见 Bash 449 次居首、同类不同脚本反复探测为主。本轮聚焦让模型优先专用工具与完整目标、无联网工具不抓取、同回合相同成功只读调用复用、RSS/Atom 可读投影和界面如实标注；不引入强制拦截、跨回合缓存或新权限。
+- 运行时：`sandbox/runtime/agent-runtime.mjs` 新增 `toolEfficiencyGuidance(budget)`（execute/consult 非收尾且有工具时输出「## 工具调用效率」六条）与 `webResearchGuidance(budget)`（按 WebSearch/WebFetch 实际可用性输出「## 联网资料与原文核对」，无联网工具时不由 Bash 替代并提示输入区「启用本会话联网」，仅明确要求下载／连通性测试／代码验证才用命令联网）；`buildSystemPrompt` 在 `finalToolStep` 之后、closing 之前注入。新增 `READ_ONLY_REUSE_TOOLS` 与稳定参数键 `reusableToolCallKey`，`runTurn` 每回合内存 `Map` 缓存成功的 Read/Glob/Grep/WebSearch/WebFetch 结果；命中不执行但照写 `tool_use` 与 `tool_result`，前缀 `REUSED_READONLY_PREFIX` 加原文；错误不缓存，任何将派发工具（含失败 Bash/Write/Edit）派发前清空，参数/审批失败不清空；不跨回合、不持久化、仍顺序执行。为便于测试导入，stdin 监听仅在 `process.argv[1]` 解析后等于自身文件 URL 时绑定。
+- WebFetch、工具描述与界面：`sandbox/runtime/web-tools.mjs` 新增 `extractReadableFeed`，仅对 RSS/RDF/Atom 相关 XML 内容类型提取最多 20 条标题（≤300）／安全 http(s) 链接（按 base 解析、去 fragment、拒绝 javascript:）／日期（≤120）／纯文本摘要（去标签与 script），保留来源、抓取时间、偏移与 `max_chars` 限制及非订阅源纯文本回退。`server/src/runner.ts` 更新 Bash/Read/Edit/Glob/Grep/WebSearch/WebFetch 描述；前端 `activityModel.ts` 按复用前缀计入活动摘要「复用 N 项」，`ToolCallCard.tsx` 普通非错结果标「已复用」并保留原始结果文本，`sessionWebTools.ts` 标题/说明增建议避免用命令反复抓取（不修改 Agent、只影响未来回合、受答复方式与 Environment 网络限制不变）。
+- 验证与边界：`pnpm test:runtime` 真实 Docker 37 项通过，新增系统提示按模式／工具分支与同回合只读复用/失效两项；桌面 1440×900 与手机 390×844 真实 Chrome159 各 31/31（共 62/62），console/runtime/log/http 全空，五态 axe `violations=[]`、`violationNodes=0` 但 color-contrast incomplete 不当通过；失败/复用历史为合成 28 事件／10 聊天行夹具（1 completed turn、0.05 credits），仅最后「请联网搜索今天杭州的天气，并给出三条出行建议。」是真实发送，真实模型零工具调用、1 次模型跨度、说明未启用联网并提到「启用本会话联网」，真实答复桌面 475／手机 229 字符，最终 credits 桌面 0.12／手机 0.11。每视口仅 3 个写请求（联网开／关与发送），toggle 只追加既有 `session.updated`、不改规范历史或 Agent tools；归档 10 PNG＋2 脱敏 JSON。无新路由／表／列／迁移／ENV／依赖／事件类型／镜像资产；提示是软约束非强制拦截，复用仅参数完全相同的成功只读调用，不缓存跨回合、错误或语义等价调用，RSS 投影不抓子链接，仍为单机共享内核非 VM／HA／恰好一次。
+
+## v4.95.0 模型步骤预算、收尾可靠性与恢复建议：让智能体在有限步骤里说明白（历史）
 
 - 真实问题与范围：真实会话 `sess_961a8c3631c2ae49cb84a16f` 的模型用 11 个模型步骤反复通过 Bash 抓取和解析网页，工具全部成功却没有形成面向用户的答复；第 12 个模型步骤自动收尾停用工具后，3 次尝试均不可读（最终 `malformed_final_answer`），旧文案把失败误称为“达到工具执行上限”，恢复卡也只提供同一种说明和动作。本轮聚焦步骤预算语义、提前收尾提醒、结构化失败元数据、分场景恢复卡与建议步骤上限；不改变重试次数、预算软上限、排队编辑、单机边界，也不自动换模型或自动继续调用。
 

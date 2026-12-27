@@ -36,8 +36,8 @@ export function sessionWebToolsCopy(agent: unknown, enabled: boolean, saving = f
   const missing = [!available.hasSearch && 'WebSearch', !available.hasFetch && 'WebFetch'].filter(Boolean).join(' 与 ');
   const partial = available.hasSearch || available.hasFetch;
   const label = saving ? '正在保存…' : enabled ? (partial ? '本会话联网已补齐' : '本会话联网已开启') : (partial ? '补齐本会话联网' : '启用本会话联网');
-  const offTitle = partial ? `只为这个会话补齐缺少的 ${missing}，不修改 Agent、模型或已有工具。` : '只为这个会话追加 WebSearch 与 WebFetch，不修改 Agent、模型或已有工具。';
+  const offTitle = partial ? `只为这个会话补齐缺少的 ${missing}，不修改 Agent、模型或已有工具；查资料时避免用命令反复抓取。` : '只为这个会话追加 WebSearch 与 WebFetch，不修改 Agent、模型或已有工具；查资料时避免用命令反复抓取。';
   const onTitle = '关闭本会话追加的联网工具。Agent 原本提供的工具不会改变。';
-  const help = saving ? '正在保存联网设置…' : enabled ? '已为本会话追加联网工具；仅影响接下来的回合，仍受答复方式与 Environment 网络限制。' : partial ? `当前 Agent 已提供 ${available.hasSearch ? 'WebSearch' : 'WebFetch'}；补齐本会话只会追加缺少的 ${missing}，不修改 Agent，仍受答复方式与 Environment 网络限制。` : '只为这个会话追加 WebSearch 与 WebFetch，不修改 Agent；只在执行或咨询答复且 Environment 允许联网时生效。';
+  const help = saving ? '正在保存联网设置…' : enabled ? '已为本会话追加联网工具；仅影响接下来的回合，仍受答复方式与 Environment 网络限制。' : partial ? `当前 Agent 已提供 ${available.hasSearch ? 'WebSearch' : 'WebFetch'}；补齐本会话只会追加缺少的 ${missing}，不修改 Agent，仍受答复方式与 Environment 网络限制。查实时资料或网页时建议补齐，避免用命令反复抓取。` : '只为这个会话追加 WebSearch 与 WebFetch，不修改 Agent；只在执行或咨询答复且 Environment 允许联网时生效。查实时资料或网页时建议开启，避免用命令反复抓取。';
   return { inherited: false, label, help, title: saving ? '正在保存联网设置…' : enabled ? onTitle : offTitle, onTitle, offTitle };
 }

@@ -1,6 +1,6 @@
 # 排队后续消息（有序 FIFO，可编辑与相邻重排）
 
-> 队列行为版本：v4.94.0（v4.95.0 未改变排队语义） · 建立在 v4.93.0 多条 FIFO 队列与 v4.69.0 单条排队之上 · [ADR-0117](../decisions/0117-multi-slot-followup-queue.md)、[ADR-0118](../decisions/0118-queued-followup-edit-reorder.md) · [API 参考](../reference/api-queued-followups.md) · [验收报告](../verification/acceptance-report.md)
+> 队列行为版本：v4.94.0（v4.96.0 未改变排队语义） · 建立在 v4.93.0 多条 FIFO 队列与 v4.69.0 单条排队之上 · [ADR-0117](../decisions/0117-multi-slot-followup-queue.md)、[ADR-0118](../decisions/0118-queued-followup-edit-reorder.md) · [API 参考](../reference/api-queued-followups.md) · [验收报告](../verification/acceptance-report.md)
 
 会话正在运行一个回合时，用户可以在输入框里写下想要接着说的话，显式点「排队下一轮」。每会话最多 **10 条**纯文字待发元数据。v4.94.0 允许在仍待发时原地编辑正文、上移或下移一项；它们都不立即发送、不修改当前回合，也不改变 Runner 只在真正空闲后逐个提升队首的语义。
 

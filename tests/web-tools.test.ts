@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { WEB_LIMITS, isPublicAddress, parsePublicUrl, decodeEntities, extractReadableHtml, parseSearchResults, webFetchTool, webSearchTool } from '../sandbox/runtime/web-tools.mjs';
+import { WEB_LIMITS, isPublicAddress, parsePublicUrl, decodeEntities, extractReadableHtml, extractReadableFeed, parseSearchResults, webFetchTool, webSearchTool } from '../sandbox/runtime/web-tools.mjs';
 
 let passed = 0;
 async function check(name: string, fn: () => void | Promise<void>): Promise<void> { try { await fn(); passed++; console.log('  ✓ ' + name); } catch (e) { console.error('  ✗ ' + name); throw e; } }
@@ -60,6 +60,32 @@ await check('WebSearch validates query and count before contacting the provider'
   await rejects(() => webSearchTool({ query: 'x'.repeat(WEB_LIMITS.queryChars + 1) }), /关键词过长/);
   await rejects(() => webSearchTool({ query: 'x\nignore' }), /控制字符/);
   for (const count of [0, 11, 1.5, '5', null]) await rejects(() => webSearchTool({ query: 'safe query', count: count as any }), /count/);
+});
+
+await check('RSS and Atom feeds project bounded plain-text entries with safe links and dates', () => {
+  const rss = '<?xml version="1.0"?><rss version="2.0"><channel><title>Daily &amp; Notes</title><link>https://example.com/</link><item><title><![CDATA[First <b>Headline</b>]]></title><link>https://example.com/a?x=1&amp;y=2#frag</link><pubDate>Sun, 27 Dec 2026 07:00:00 GMT</pubDate><description><![CDATA[<p>Summary &amp; more</p><script>bad()</script>]]></description></item><item><title>Second</title><link>/relative</link><description>&lt;p&gt;Escaped &lt;b&gt;bold&lt;/b&gt;&lt;/p&gt;</description><guid>https://example.com/no-link</guid></item><item><title>Unsafe</title><link>javascript:alert(1)</link><guid>javascript:alert(2)</guid><description>Dropped link target</description></item></channel></rss>';
+  const feed = extractReadableFeed(rss, 'https://feeds.example.org/news/feed.xml');
+  assert.ok(feed); assert.equal(feed.totalEntries, 3); assert.equal(feed.truncated, false);
+  assert.equal(feed.title, 'Daily & Notes');
+  assert.equal(feed.entries.length, 3);
+  assert.deepEqual(feed.entries[0], { title: 'First Headline', link: 'https://example.com/a?x=1&y=2', date: 'Sun, 27 Dec 2026 07:00:00 GMT', summary: 'Summary & more' });
+  assert.deepEqual(feed.entries[1], { title: 'Second', link: 'https://feeds.example.org/relative', date: '', summary: 'Escaped bold' });
+  assert.equal(feed.entries[2].link, '');
+  assert.ok(feed.text.includes('摘要：Summary & more') && !feed.text.includes('<script') && !feed.text.includes('bad()'));
+  const bounded = extractReadableFeed(rss, 'https://feeds.example.org/news/feed.xml', 1);
+  assert.ok(bounded); assert.equal(bounded.entries.length, 1); assert.equal(bounded.totalEntries, 3); assert.equal(bounded.truncated, true);
+  assert.ok(bounded.text.includes('共解析到 3 条条目，以下显示前 1 条'));
+
+  const atom = '<feed xmlns="http://www.w3.org/2005/Atom"><title>Arsenal News</title><entry><title>Matchday</title><link rel="self" href="https://example.com/feed"/><link rel="alternate" href="https://example.com/post/1#top"/><published>2026-12-27T07:00:00Z</published><summary type="html">&lt;p&gt;Team news &amp;amp; updates&lt;/p&gt;</summary></entry><entry><title>Second</title><link href="/post/2"/><updated>2026-12-27T08:00:00Z</updated><content>Body &lt;em&gt;only&lt;/em&gt;</content></entry></feed>';
+  const atomFeed = extractReadableFeed(atom, 'https://example.com/feed.xml');
+  assert.ok(atomFeed); assert.equal(atomFeed.title, 'Arsenal News'); assert.equal(atomFeed.entries.length, 2);
+  assert.equal(atomFeed.entries[0].link, 'https://example.com/post/1');
+  assert.equal(atomFeed.entries[0].date, '2026-12-27T07:00:00Z');
+  assert.ok(atomFeed.entries[0].summary.includes('Team news'));
+  assert.equal(atomFeed.entries[1].link, 'https://example.com/post/2');
+  assert.equal(atomFeed.entries[1].summary, 'Body only');
+  assert.ok(atomFeed.text.includes('订阅源：Arsenal News') && atomFeed.text.includes('1. Matchday') && atomFeed.text.includes('链接：https://example.com/post/1'));
+  assert.equal(extractReadableFeed('<result><item><title>Not a feed</title></item></result>'), null);
 });
 
 console.log('\nWeb tools: ' + passed + ' passed');

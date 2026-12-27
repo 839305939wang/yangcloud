@@ -1,0 +1,1356 @@
+{
+  "version": "4.96.0",
+  "mode": "desktop",
+  "viewport": [
+    1440,
+    900
+  ],
+  "checks": [
+    {
+      "name": "hardened production reports v4.96.0, closed registration, secure cookies and HSTS",
+      "ok": true,
+      "detail": {
+        "version": "4.96.0",
+        "status": "ok",
+        "ready": 200,
+        "remote_access": {
+          "registration": "closed",
+          "registration_enabled": false,
+          "secure_cookies": true,
+          "hsts": true,
+          "valid": true
+        }
+      }
+    },
+    {
+      "name": "fresh own QA agent is created with the representative Flash model, execute metadata and only Bash/Read (no native web tools)",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "agent": "agent_815df55bd6ecf53da1ac825b",
+        "model": "opencode-go:deepseek-v4.1-flash",
+        "tools": [
+          "Bash",
+          "Read"
+        ]
+      }
+    },
+    {
+      "name": "fresh own session starts idle in execute mode with session web tools off, the representative model, and no queue",
+      "ok": true,
+      "detail": {
+        "id": "sess_a089f805fc9685c65d164f9c",
+        "title": "QA v4.96.0 工具调用效率 desktop my5jc4f7",
+        "status": "idle",
+        "model": "opencode-go:deepseek-v4.1-flash",
+        "response_mode": "execute",
+        "web_tools_enabled": false,
+        "usage": {
+          "model_credits": 0,
+          "sandbox_runtime_credits": 0,
+          "tool_credits": {},
+          "total_credits": 0
+        }
+      }
+    },
+    {
+      "name": "synthetic completed history projects as idle end_turn with 4 tool calls (one reused Read), one marker answer, and session web tools still off",
+      "ok": true,
+      "detail": {
+        "total": 28,
+        "user": 1,
+        "answers": 1,
+        "tool_use": 4,
+        "tool_result": 4,
+        "model_start": 5,
+        "model_end": 5,
+        "errors": 0
+      }
+    },
+    {
+      "name": "seeded session owns one completed turn and a consistent 10-row model context (1 user + 4 assistant tool calls + 4 tool results + 1 plain answer)",
+      "ok": true,
+      "detail": {
+        "turns": [
+          {
+            "id": "turn_75270e23eb5c6042c9f3",
+            "status": "completed",
+            "attempts": 1,
+            "answer_only": 0,
+            "error": null
+          }
+        ],
+        "chatUser": 1,
+        "chatAssistantCalls": 4,
+        "chatTool": 4,
+        "chatAssistantPlain": 1,
+        "usageRows": 0
+      }
+    },
+    {
+      "name": "with no native web tools, the composer shows the off toggle and new guidance to enable session web tools instead of repeatedly fetching with commands",
+      "ok": true,
+      "detail": {
+        "pressed": "false",
+        "busy": null,
+        "disabled": false,
+        "title": "只为这个会话追加 WebSearch 与 WebFetch，不修改 Agent、模型或已有工具；查资料时避免用命令反复抓取。",
+        "describedBy": "_r_3_",
+        "helpId": "_r_3_",
+        "helpText": "只为这个会话追加 WebSearch 与 WebFetch，不修改 Agent；只在执行或咨询答复且 Environment 允许联网时生效。查实时资料或网页时建议开启，避免用命令反复抓取。",
+        "targetHelpText": "只为这个会话追加 WebSearch 与 WebFetch，不修改 Agent；只在执行或咨询答复且 Environment 允许联网时生效。查实时资料或网页时建议开启，避免用命令反复抓取。",
+        "focused": false,
+        "x": 969,
+        "y": 400.4,
+        "w": 117,
+        "h": 32,
+        "right": 1086,
+        "bottom": 432.4,
+        "label": "启用本会话联网"
+      }
+    },
+    {
+      "name": "seeded conversation renders one completed activity group summarizing four calls and one reused result, collapsed by default",
+      "ok": true,
+      "detail": [
+        {
+          "open": false,
+          "cls": "activity-group is-completed",
+          "headline": "已完成 4 项处理 · 复用 1 项",
+          "breakdown": "查看文件 2 · 修改文件 1 · 查找内容 1 · 复用 1 项",
+          "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+          "calls": [
+            {
+              "name": "Write",
+              "cmd": "/data/qa-v496/notes.md",
+              "stateText": "已完成",
+              "stateCls": "tool-state ok",
+              "stateReused": false,
+              "resultText": "已写入 /data/qa-v496/notes.md",
+              "argsText": "file_path/data/qa-v496/notes.mdcontent验收标记：QA-V496-READY-482\n状态：已核对",
+              "open": false
+            },
+            {
+              "name": "Read",
+              "cmd": "/data/qa-v496/notes.md",
+              "stateText": "已完成",
+              "stateCls": "tool-state ok",
+              "stateReused": false,
+              "resultText": "验收标记：QA-V496-READY-482\n状态：已核对",
+              "argsText": "file_path/data/qa-v496/notes.mdoffset1limit20",
+              "open": false
+            },
+            {
+              "name": "Read",
+              "cmd": "/data/qa-v496/notes.md",
+              "stateText": "已复用",
+              "stateCls": "tool-state reused",
+              "stateReused": true,
+              "resultText": "已复用本轮此前的相同只读调用结果，未重复执行。\n验收标记：QA-V496-READY-482\n状态：已核对",
+              "argsText": "file_path/data/qa-v496/notes.mdoffset1limit20",
+              "open": false
+            },
+            {
+              "name": "Glob",
+              "cmd": "**/*.md",
+              "stateText": "已完成",
+              "stateCls": "tool-state ok",
+              "stateReused": false,
+              "resultText": "/data/qa-v496/notes.md",
+              "argsText": "pattern**/*.md",
+              "open": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "off toggle and its help text fit the viewport without horizontal overflow or clipping",
+      "ok": true,
+      "detail": {
+        "box": {
+          "x": 969,
+          "y": 400.4,
+          "w": 117,
+          "h": 32,
+          "right": 1086
+        },
+        "W": 1440,
+        "overflow": false,
+        "floor": 30
+      }
+    },
+    {
+      "name": "axe seeded-history-off: zero rule violations; incomplete contrast retained, not passed",
+      "ok": true,
+      "detail": {
+        "violationNodes": 0,
+        "passes": 41,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 24
+          }
+        ]
+      }
+    },
+    {
+      "name": "expanded activity marks the repeated Read as 已复用 with a distinct state, preserved prefix, and original result, while the first Read stays normally completed",
+      "ok": true,
+      "detail": [
+        {
+          "name": "Write",
+          "cmd": "/data/qa-v496/notes.md",
+          "stateText": "已完成",
+          "stateCls": "tool-state ok",
+          "stateReused": false,
+          "resultText": "已写入 /data/qa-v496/notes.md",
+          "argsText": "file_path/data/qa-v496/notes.mdcontent验收标记：QA-V496-READY-482\n状态：已核对",
+          "open": false
+        },
+        {
+          "name": "Read",
+          "cmd": "/data/qa-v496/notes.md",
+          "stateText": "已完成",
+          "stateCls": "tool-state ok",
+          "stateReused": false,
+          "resultText": "验收标记：QA-V496-READY-482\n状态：已核对",
+          "argsText": "file_path/data/qa-v496/notes.mdoffset1limit20",
+          "open": false
+        },
+        {
+          "name": "Read",
+          "cmd": "/data/qa-v496/notes.md",
+          "stateText": "已复用",
+          "stateCls": "tool-state reused",
+          "stateReused": true,
+          "resultText": "已复用本轮此前的相同只读调用结果，未重复执行。\n验收标记：QA-V496-READY-482\n状态：已核对",
+          "argsText": "file_path/data/qa-v496/notes.mdoffset1limit20",
+          "open": false
+        },
+        {
+          "name": "Glob",
+          "cmd": "**/*.md",
+          "stateText": "已完成",
+          "stateCls": "tool-state ok",
+          "stateReused": false,
+          "resultText": "/data/qa-v496/notes.md",
+          "argsText": "pattern**/*.md",
+          "open": false
+        }
+      ]
+    },
+    {
+      "name": "normal user prompt, marker-bearing final answer, zero recovery cards and zero modals render for the seeded turn",
+      "ok": true,
+      "detail": {
+        "users": [
+          "请把验收标记 QA-V496-READY-482 写入 notes.md，再核对文件内容并总结。"
+        ],
+        "answers": [
+          "已写入 notes.md 并核对内容，验收标记为 QA-V496-READY-482。"
+        ],
+        "recovery": 0
+      }
+    },
+    {
+      "name": "axe reused-activity-expanded: zero rule violations; incomplete contrast retained, not passed",
+      "ok": true,
+      "detail": {
+        "violationNodes": 0,
+        "passes": 41,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 25
+          }
+        ]
+      }
+    },
+    {
+      "name": "an unrelated local draft can be typed without sending or changing canonical history",
+      "ok": true,
+      "detail": {
+        "draftChars": 32,
+        "inputValue": "本地草稿 DRAFT_V496：切换会话联网时保留，不自动发送。"
+      }
+    },
+    {
+      "name": "clicking the off toggle sends exactly {web_tools_enabled:true}, adds only one session.updated metadata event, keeps the Agent and canonical history unchanged, persists on the session and updates the help copy",
+      "ok": true,
+      "detail": {
+        "request": {
+          "method": "POST",
+          "path": "/api/v1/cloud/sessions/<own-session>",
+          "body": {
+            "web_tools_enabled": true
+          }
+        },
+        "state": {
+          "web_tools_enabled": true,
+          "response_mode": "execute"
+        },
+        "agentTools": [
+          "Bash",
+          "Read"
+        ],
+        "eventsBefore": 28,
+        "eventsAfter": 29,
+        "addedTypes": [
+          "session.updated"
+        ],
+        "canonicalUnchanged": true
+      }
+    },
+    {
+      "name": "after saving, the toggle keeps the entered draft, returns keyboard focus to itself and causes no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "focused": true,
+        "draftChars": 32,
+        "overflow": false,
+        "active": {
+          "tag": "BUTTON",
+          "text": "本会话联网已开启",
+          "cls": "session-web-toggle",
+          "inComposer": false,
+          "inWeb": true
+        }
+      }
+    },
+    {
+      "name": "axe session-web-on: zero rule violations; incomplete contrast retained, not passed",
+      "ok": true,
+      "detail": {
+        "violationNodes": 0,
+        "passes": 41,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 26
+          }
+        ]
+      }
+    },
+    {
+      "name": "hard reload preserves the persisted on state and enabled guidance without adding events or canonical history",
+      "ok": true,
+      "detail": {
+        "pressed": "true",
+        "label": "本会话联网已开启",
+        "events": 29,
+        "overflow": false
+      }
+    },
+    {
+      "name": "clicking the on toggle persists {web_tools_enabled:false}, adds only one session.updated metadata event, keeps canonical history and draft unchanged, and restores the off label/title/help with keyboard focus",
+      "ok": true,
+      "detail": {
+        "request": {
+          "method": "POST",
+          "path": "/api/v1/cloud/sessions/<own-session>",
+          "body": {
+            "web_tools_enabled": false
+          }
+        },
+        "pressed": "false",
+        "focused": true,
+        "draftChars": 32,
+        "events": 30
+      }
+    },
+    {
+      "name": "the live prompt replaces only the local composer draft while the session stays idle with no new events before Send",
+      "ok": true,
+      "detail": {
+        "inputChars": 23,
+        "events": 30,
+        "send": {
+          "x": 1008.1,
+          "y": 477.3,
+          "w": 67.9,
+          "h": 31,
+          "right": 1076,
+          "bottom": 508.3,
+          "disabled": false,
+          "text": "发送",
+          "focused": false
+        }
+      }
+    },
+    {
+      "name": "clicking the real Send button posts exactly one canonical user.message with the live prompt and no images",
+      "ok": true,
+      "detail": {
+        "method": "POST",
+        "body": {
+          "events": [
+            {
+              "type": "user.message",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "请联网搜索今天杭州的天气，并给出三条出行建议。"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "live model turn reaches idle end_turn and appends a second readable agent.message",
+      "ok": true,
+      "detail": {
+        "state": {
+          "status": "idle",
+          "stop_reason": {
+            "type": "end_turn"
+          },
+          "response_mode": "execute",
+          "model": "opencode-go:deepseek-v4.1-flash",
+          "web_tools_enabled": false,
+          "usage": {
+            "model_credits": 0.12,
+            "sandbox_runtime_credits": 0,
+            "tool_credits": {},
+            "total_credits": 0.12
+          }
+        },
+        "answers": 2,
+        "events": 38
+      }
+    },
+    {
+      "name": "live session remains idle end_turn in execute mode with web tools off and real credits above the synthetic 0.05 seed",
+      "ok": true,
+      "detail": {
+        "creditsBefore": 0.05,
+        "creditsFinal": 0.12,
+        "db": {
+          "turns": [
+            {
+              "id": "turn_75270e23eb5c6042c9f3",
+              "status": "completed",
+              "attempts": 1,
+              "answer_only": 0,
+              "error": null
+            },
+            {
+              "id": "turn_dddb1857b98651eec5b99a26",
+              "status": "completed",
+              "attempts": 1,
+              "answer_only": 0,
+              "error": null
+            }
+          ],
+          "chatUser": 2,
+          "chatTool": 4,
+          "chatAssistantCalls": 4,
+          "chatAssistantPlain": 2,
+          "usageRows": 1
+        }
+      }
+    },
+    {
+      "name": "the live no-web turn makes no Bash or other tool call, adds exactly one model request span and one user message with no error, following the efficiency guidance instead of probing with commands",
+      "ok": true,
+      "detail": {
+        "newEvents": [
+          "user.message",
+          "session.status_running",
+          "span.model_request_start",
+          "agent.thinking",
+          "agent.message",
+          "span.model_request_end",
+          "session.usage",
+          "session.status_idle"
+        ],
+        "newTools": 0
+      }
+    },
+    {
+      "name": "the live answer states the web-tool limitation and points to enabling session web tools, without fabricating weather data",
+      "ok": true,
+      "detail": "当前这个会话没有启用联网工具，因此我无法查询杭州今天的实际天气情况（日期为 2026-12-27）；我也不会凭猜测给出具体的气温、降水或空气质量数据。\n\n你可以按以下方式获取实时天气：\n- 在输入区上方点击「启用本会话联网」，然后让我重新搜索杭州今日天气，之后我会给出基于实时数据的三条出行建议。\n- 或者直接查看中国天气网、浙江省气象台等官方渠道发布的杭州当日预报和预警。\n\n在拿到实时数据前，我只能给出适用于杭州 12 月下旬的通用提醒。这些并不是对今天实况的判断，请不要把它当作今日预报：\n1. 杭州冬季湿冷，早晚温差可能较大。出门时建议穿层叠衣物，方便随时增减，并留意当天最低气温是否接近 0℃ 或有霜冻。\n2. 冬季是雾、霾高发时段。如果当天空气质量或能见度不佳，自驾时需要保持车距，并注意清早高速可能受能见度影响。\n3. 优先选择地铁等公共交通，这样可以减少在湿冷环境中的等候时间；如果遇到下雨，出门前要备好雨具，并注意路面湿滑。\n\n如果你启用联网，我就可以补上基于当日实况的具体建议；你也可以直接把看到的天气预报数据贴给我，我据此分析。"
+    },
+    {
+      "name": "final UI shows both user prompts, both answers including the live limitation reply, keeps the reused badge and off toggle, clears input, and has no recovery card, queue or overflow",
+      "ok": true,
+      "detail": {
+        "users": 2,
+        "answers": 2,
+        "input": "",
+        "overflow": false,
+        "web": "启用本会话联网"
+      }
+    },
+    {
+      "name": "axe live-answer-idle: zero rule violations; incomplete contrast retained, not passed",
+      "ok": true,
+      "detail": {
+        "violationNodes": 0,
+        "passes": 44,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 41
+          }
+        ]
+      }
+    },
+    {
+      "name": "hard reload after the live turn keeps the same events, usage and two completed turns, both answers and the reused badge",
+      "ok": true,
+      "detail": {
+        "events": 38,
+        "turns": 2,
+        "answers": 2,
+        "overflow": false
+      }
+    },
+    {
+      "name": "axe final-reloaded: zero rule violations; incomplete contrast retained, not passed",
+      "ok": true,
+      "detail": {
+        "violationNodes": 0,
+        "passes": 44,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 41
+          }
+        ]
+      }
+    },
+    {
+      "name": "browser writes are exactly toggle on, toggle off, then one events POST; reloads, typing, expanding activity and reading history sent no other writes",
+      "ok": true,
+      "detail": [
+        {
+          "method": "POST",
+          "path": "/api/v1/cloud/sessions/<own-session>",
+          "post": {
+            "web_tools_enabled": true
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/cloud/sessions/<own-session>",
+          "post": {
+            "web_tools_enabled": false
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/cloud/sessions/<own-session>/events",
+          "post": {
+            "events": [
+              {
+                "type": "user.message",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "请联网搜索今天杭州的天气，并给出三条出行建议。"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "browser console, runtime exceptions, browser log errors and HTTP error responses are all empty throughout",
+      "ok": true,
+      "detail": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "http": []
+      }
+    },
+    {
+      "name": "owned disposable QA session is deleted and its QA agent is archived; no other session or agent was touched",
+      "ok": true,
+      "detail": {
+        "session": {
+          "deleteStatus": 200,
+          "afterGet": 404,
+          "deleted": true
+        },
+        "agent": {
+          "archiveStatus": 200,
+          "afterGet": 200,
+          "archived": true
+        }
+      }
+    }
+  ],
+  "screens": [
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v496-tool-efficiency-desktop-01-seeded-history-off.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v496-tool-efficiency-desktop-02-reused-activity-expanded.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v496-tool-efficiency-desktop-03-session-web-on.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v496-tool-efficiency-desktop-04-live-answer-idle.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v496-tool-efficiency-desktop-05-final-reloaded.png"
+  ],
+  "axe": [
+    {
+      "state": "v496-desktop-seeded-history-off",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 24
+        }
+      ],
+      "incompleteNodes": 24
+    },
+    {
+      "state": "v496-desktop-reused-activity-expanded",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 25
+        }
+      ],
+      "incompleteNodes": 25
+    },
+    {
+      "state": "v496-desktop-session-web-on",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 41,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 26
+        }
+      ],
+      "incompleteNodes": 26
+    },
+    {
+      "state": "v496-desktop-live-answer-idle",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 44,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 41
+        }
+      ],
+      "incompleteNodes": 41
+    },
+    {
+      "state": "v496-desktop-final-reloaded",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 44,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 41
+        }
+      ],
+      "incompleteNodes": 41
+    }
+  ],
+  "fatal": null,
+  "inputs": {
+    "seedPromptChars": 48,
+    "draftChars": 32,
+    "livePromptChars": 23,
+    "marker": "QA-V496-READY-482",
+    "seededToolCount": 4
+  },
+  "health": {
+    "version": "4.96.0",
+    "status": "ok",
+    "ready": 200,
+    "remote_access": {
+      "registration": "closed",
+      "registration_enabled": false,
+      "secure_cookies": true,
+      "hsts": true,
+      "valid": true
+    }
+  },
+  "session": {
+    "id": "sess_a089f805fc9685c65d164f9c",
+    "title": "QA v4.96.0 工具调用效率 desktop my5jc4f7",
+    "status": "idle",
+    "model": "opencode-go:deepseek-v4.1-flash",
+    "response_mode": "execute",
+    "web_tools_enabled": false,
+    "usage": {
+      "model_credits": 0,
+      "sandbox_runtime_credits": 0,
+      "tool_credits": {},
+      "total_credits": 0
+    }
+  },
+  "seededHistory": {
+    "note": "Synthetic completed history seeded directly into this disposable QA-owned session; only the second turn is live.",
+    "turnId": "turn_75270e23eb5c6042c9f3",
+    "seededAt": "2026-12-27T07:36:23.013Z",
+    "credits": 0.05,
+    "events": {
+      "total": 28,
+      "user": 1,
+      "answers": 1,
+      "tool_use": 4,
+      "tool_result": 4,
+      "model_start": 5,
+      "model_end": 5,
+      "errors": 0
+    },
+    "chatMessages": 10,
+    "userEventId": "evt_43d490aaea3672c0935a9e57",
+    "toolCalls": 4,
+    "completedToolCalls": 4,
+    "reusedToolCalls": 1,
+    "state": {
+      "status": "idle",
+      "stop_reason": {
+        "type": "end_turn"
+      },
+      "web_tools_enabled": false,
+      "usage": {
+        "model_credits": 0.05,
+        "sandbox_runtime_credits": 0,
+        "tool_credits": {},
+        "total_credits": 0.05
+      }
+    }
+  },
+  "initialUi": {
+    "href": "http://127.0.0.1:4310/sessions/sess_a089f805fc9685c65d164f9c",
+    "W": 1440,
+    "H": 900,
+    "scrollW": 1440,
+    "outerOverflow": false,
+    "inputValue": "",
+    "inputDisabled": false,
+    "userIds": [
+      "evt_43d490aaea3672c0935a9e57"
+    ],
+    "userTexts": [
+      "请把验收标记 QA-V496-READY-482 写入 notes.md，再核对文件内容并总结。"
+    ],
+    "answerIds": [
+      null
+    ],
+    "answerTexts": [
+      "已写入 notes.md 并核对内容，验收标记为 QA-V496-READY-482。"
+    ],
+    "hiddenAnswerCount": 0,
+    "recoveryCount": 0,
+    "modalCount": 0,
+    "queueBar": false,
+    "web": {
+      "pressed": "false",
+      "busy": null,
+      "disabled": false,
+      "title": "只为这个会话追加 WebSearch 与 WebFetch，不修改 Agent、模型或已有工具；查资料时避免用命令反复抓取。",
+      "describedBy": "_r_3_",
+      "helpId": "_r_3_",
+      "helpText": "只为这个会话追加 WebSearch 与 WebFetch，不修改 Agent；只在执行或咨询答复且 Environment 允许联网时生效。查实时资料或网页时建议开启，避免用命令反复抓取。",
+      "targetHelpText": "只为这个会话追加 WebSearch 与 WebFetch，不修改 Agent；只在执行或咨询答复且 Environment 允许联网时生效。查实时资料或网页时建议开启，避免用命令反复抓取。",
+      "focused": false,
+      "x": 969,
+      "y": 400.4,
+      "w": 117,
+      "h": 32,
+      "right": 1086,
+      "bottom": 432.4,
+      "label": "启用本会话联网"
+    },
+    "modeHelp": "可使用工具推进多步工作，适合编码、研究和修改文件。 仅影响本会话接下来的回合，不修改 Agent。",
+    "modeError": "",
+    "activity": [
+      {
+        "open": false,
+        "cls": "activity-group is-completed",
+        "headline": "已完成 4 项处理 · 复用 1 项",
+        "breakdown": "查看文件 2 · 修改文件 1 · 查找内容 1 · 复用 1 项",
+        "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+        "calls": [
+          {
+            "name": "Write",
+            "cmd": "/data/qa-v496/notes.md",
+            "stateText": "已完成",
+            "stateCls": "tool-state ok",
+            "stateReused": false,
+            "resultText": "已写入 /data/qa-v496/notes.md",
+            "argsText": "file_path/data/qa-v496/notes.mdcontent验收标记：QA-V496-READY-482\n状态：已核对",
+            "open": false
+          },
+          {
+            "name": "Read",
+            "cmd": "/data/qa-v496/notes.md",
+            "stateText": "已完成",
+            "stateCls": "tool-state ok",
+            "stateReused": false,
+            "resultText": "验收标记：QA-V496-READY-482\n状态：已核对",
+            "argsText": "file_path/data/qa-v496/notes.mdoffset1limit20",
+            "open": false
+          },
+          {
+            "name": "Read",
+            "cmd": "/data/qa-v496/notes.md",
+            "stateText": "已复用",
+            "stateCls": "tool-state reused",
+            "stateReused": true,
+            "resultText": "已复用本轮此前的相同只读调用结果，未重复执行。\n验收标记：QA-V496-READY-482\n状态：已核对",
+            "argsText": "file_path/data/qa-v496/notes.mdoffset1limit20",
+            "open": false
+          },
+          {
+            "name": "Glob",
+            "cmd": "**/*.md",
+            "stateText": "已完成",
+            "stateCls": "tool-state ok",
+            "stateReused": false,
+            "resultText": "/data/qa-v496/notes.md",
+            "argsText": "pattern**/*.md",
+            "open": false
+          }
+        ]
+      }
+    ],
+    "sendBtn": {
+      "x": 1008.1,
+      "y": 568.3,
+      "w": 67.9,
+      "h": 31,
+      "right": 1076,
+      "bottom": 599.3,
+      "disabled": true,
+      "text": "发送",
+      "focused": false
+    },
+    "active": {
+      "tag": "BODY",
+      "text": "YangCloud\nCLOUD AGENTS\nY\nYangCloud 工作空间\n所有者\n开始\n概览\n场景模板\n智能体平台\n智能体\n会话\n收藏回答\n部署\n资源\n环境\n文件\n图片附件\n技能\nAPI Keys\n记忆\n配置\n工作区与成员\n账号与安全",
+      "cls": "",
+      "inComposer": false,
+      "inWeb": false
+    }
+  },
+  "afterEnable": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/<own-session>",
+      "body": {
+        "web_tools_enabled": true
+      }
+    },
+    "state": {
+      "web_tools_enabled": true,
+      "response_mode": "execute"
+    },
+    "agentTools": [
+      "Bash",
+      "Read"
+    ],
+    "eventsBefore": 28,
+    "eventsAfter": 29,
+    "addedTypes": [
+      "session.updated"
+    ],
+    "canonicalUnchanged": true
+  },
+  "liveRequest": {
+    "method": "POST",
+    "body": {
+      "events": [
+        {
+          "type": "user.message",
+          "content": [
+            {
+              "type": "text",
+              "text": "请联网搜索今天杭州的天气，并给出三条出行建议。"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "livePoll": {
+    "ok": true,
+    "elapsed": 6542,
+    "value": {
+      "state": {
+        "status": "idle",
+        "stop_reason": {
+          "type": "end_turn"
+        },
+        "response_mode": "execute",
+        "model": "opencode-go:deepseek-v4.1-flash",
+        "web_tools_enabled": false,
+        "usage": {
+          "model_credits": 0.12,
+          "sandbox_runtime_credits": 0,
+          "tool_credits": {},
+          "total_credits": 0.12
+        }
+      },
+      "answers": 2,
+      "events": 38
+    }
+  },
+  "finalSummary": {
+    "state": {
+      "status": "idle",
+      "stop_reason": {
+        "type": "end_turn"
+      },
+      "response_mode": "execute",
+      "model": "opencode-go:deepseek-v4.1-flash",
+      "web_tools_enabled": false,
+      "usage": {
+        "model_credits": 0.12,
+        "sandbox_runtime_credits": 0,
+        "tool_credits": {},
+        "total_credits": 0.12
+      }
+    },
+    "answers": [
+      "已写入 notes.md 并核对内容，验收标记为 QA-V496-READY-482。",
+      "当前这个会话没有启用联网工具，因此我无法查询杭州今天的实际天气情况（日期为 2026-12-27）；我也不会凭猜测给出具体的气温、降水或空气质量数据。\n\n你可以按以下方式获取实时天气：\n- 在输入区上方点击「启用本会话联网」，然后让我重新搜索杭州今日天气，之后我会给出基于实时数据的三条出行建议。\n- 或者直接查看中国天气网、浙江省气象台等官方渠道发布的杭州当日预报和预警。\n\n在拿到实时数据前，我只能给出适用于杭州 12 月下旬的通用提醒。这些并不是对今天实况的判断，请不要把它当作今日预报：\n1. 杭州冬季湿冷，早晚温差可能较大。出门时建议穿层叠衣物，方便随时增减，并留意当天最低气温是否接近 0℃ 或有霜冻。\n2. 冬季是雾、霾高发时段。如果当天空气质量或能见度不佳，自驾时需要保持车距，并注意清早高速可能受能见度影响。\n3. 优先选择地铁等公共交通，这样可以减少在湿冷环境中的等候时间；如果遇到下雨，出门前要备好雨具，并注意路面湿滑。\n\n如果你启用联网，我就可以补上基于当日实况的具体建议；你也可以直接把看到的天气预报数据贴给我，我据此分析。"
+    ],
+    "liveAnswerChars": 475,
+    "newEvents": [
+      "user.message",
+      "session.status_running",
+      "span.model_request_start",
+      "agent.thinking",
+      "agent.message",
+      "span.model_request_end",
+      "session.usage",
+      "session.status_idle"
+    ],
+    "newToolUses": 0,
+    "newToolResults": 0,
+    "newErrors": 0,
+    "modelStarts": 1,
+    "modelEnds": 1,
+    "db": {
+      "turns": [
+        {
+          "id": "turn_75270e23eb5c6042c9f3",
+          "status": "completed",
+          "attempts": 1,
+          "answer_only": 0,
+          "error": null
+        },
+        {
+          "id": "turn_dddb1857b98651eec5b99a26",
+          "status": "completed",
+          "attempts": 1,
+          "answer_only": 0,
+          "error": null
+        }
+      ],
+      "chatUser": 2,
+      "chatTool": 4,
+      "chatAssistantCalls": 4,
+      "chatAssistantPlain": 2,
+      "usageRows": 1
+    }
+  },
+  "finalUi": {
+    "href": "http://127.0.0.1:4310/sessions/sess_a089f805fc9685c65d164f9c",
+    "W": 1440,
+    "H": 900,
+    "scrollW": 1440,
+    "outerOverflow": false,
+    "inputValue": "",
+    "inputDisabled": false,
+    "userIds": [
+      "evt_43d490aaea3672c0935a9e57",
+      "evt_5996e25a72b2a341c0db6a784addf290"
+    ],
+    "userTexts": [
+      "请把验收标记 QA-V496-READY-482 写入 notes.md，再核对文件内容并总结。",
+      "请联网搜索今天杭州的天气，并给出三条出行建议。"
+    ],
+    "answerIds": [
+      null,
+      null
+    ],
+    "answerTexts": [
+      "已写入 notes.md 并核对内容，验收标记为 QA-V496-READY-482。",
+      "当前这个会话没有启用联网工具，因此我无法查询杭州今天的实际天气情况（日期为 2026-12-27）；我也不会凭猜测给出具体的气温、降水或空气质量数据。\n\n你可以按以下方式获取实时天气：\n\n在输入区上方点击「启用本会话联网」，然后让我重新搜索杭州今日天气，之后我会给出基于实时数据的三条出行建议。\n或者直接查看中国天气网、浙江省气象台等官方渠道发布的杭州当日预报和预警。\n\n在拿到实时数据前，我只能给出适用于杭州 12 月下旬的通用提醒。这些并不是对今天实况的判断，请不要把它当作今日预报：\n\n杭州冬季湿冷，早晚温差可能较大。出门时建议穿层叠衣物，方便随时增减，并留意当天最低气温是否接近 0℃ 或有霜冻。\n冬季是雾、霾高发时段。如果当天空气质量或能见度不佳，自驾时需要保持车距，并注意清早高速可能受能见度影响。\n优先选择地铁等公共交通，这样可以减少在湿冷环境中的等候时间；如果遇到下雨，出门前要备好雨具，并注意路面湿滑。\n\n如果你启用联网，我就可以补上基于当日实况的具体建议；你也可以直接把看到的天气预报数据贴给我，我据此分析。"
+    ],
+    "hiddenAnswerCount": 0,
+    "recoveryCount": 0,
+    "modalCount": 0,
+    "queueBar": false,
+    "web": {
+      "pressed": "false",
+      "busy": null,
+      "disabled": false,
+      "title": "只为这个会话追加 WebSearch 与 WebFetch，不修改 Agent、模型或已有工具；查资料时避免用命令反复抓取。",
+      "describedBy": "_r_3_",
+      "helpId": "_r_3_",
+      "helpText": "只为这个会话追加 WebSearch 与 WebFetch，不修改 Agent；只在执行或咨询答复且 Environment 允许联网时生效。查实时资料或网页时建议开启，避免用命令反复抓取。",
+      "targetHelpText": "只为这个会话追加 WebSearch 与 WebFetch，不修改 Agent；只在执行或咨询答复且 Environment 允许联网时生效。查实时资料或网页时建议开启，避免用命令反复抓取。",
+      "focused": false,
+      "x": 969,
+      "y": 681.4,
+      "w": 117,
+      "h": 32,
+      "right": 1086,
+      "bottom": 713.4,
+      "label": "启用本会话联网"
+    },
+    "modeHelp": "可使用工具推进多步工作，适合编码、研究和修改文件。 仅影响本会话接下来的回合，不修改 Agent。",
+    "modeError": "",
+    "activity": [
+      {
+        "open": false,
+        "cls": "activity-group is-completed",
+        "headline": "已完成 4 项处理 · 复用 1 项",
+        "breakdown": "查看文件 2 · 修改文件 1 · 查找内容 1 · 复用 1 项",
+        "hint": "需要核对时再展开。调用参数、原始结果与错误详情仍完整保留。",
+        "calls": [
+          {
+            "name": "Write",
+            "cmd": "/data/qa-v496/notes.md",
+            "stateText": "已完成",
+            "stateCls": "tool-state ok",
+            "stateReused": false,
+            "resultText": "已写入 /data/qa-v496/notes.md",
+            "argsText": "file_path/data/qa-v496/notes.mdcontent验收标记：QA-V496-READY-482\n状态：已核对",
+            "open": false
+          },
+          {
+            "name": "Read",
+            "cmd": "/data/qa-v496/notes.md",
+            "stateText": "已完成",
+            "stateCls": "tool-state ok",
+            "stateReused": false,
+            "resultText": "验收标记：QA-V496-READY-482\n状态：已核对",
+            "argsText": "file_path/data/qa-v496/notes.mdoffset1limit20",
+            "open": false
+          },
+          {
+            "name": "Read",
+            "cmd": "/data/qa-v496/notes.md",
+            "stateText": "已复用",
+            "stateCls": "tool-state reused",
+            "stateReused": true,
+            "resultText": "已复用本轮此前的相同只读调用结果，未重复执行。\n验收标记：QA-V496-READY-482\n状态：已核对",
+            "argsText": "file_path/data/qa-v496/notes.mdoffset1limit20",
+            "open": false
+          },
+          {
+            "name": "Glob",
+            "cmd": "**/*.md",
+            "stateText": "已完成",
+            "stateCls": "tool-state ok",
+            "stateReused": false,
+            "resultText": "/data/qa-v496/notes.md",
+            "argsText": "pattern**/*.md",
+            "open": false
+          }
+        ]
+      }
+    ],
+    "sendBtn": {
+      "x": 1008.1,
+      "y": 849.3,
+      "w": 67.9,
+      "h": 31,
+      "right": 1076,
+      "bottom": 880.3,
+      "disabled": true,
+      "text": "发送",
+      "focused": false
+    },
+    "active": {
+      "tag": "BODY",
+      "text": "YangCloud\nCLOUD AGENTS\nY\nYangCloud 工作空间\n所有者\n开始\n概览\n场景模板\n智能体平台\n智能体\n会话\n收藏回答\n部署\n资源\n环境\n文件\n图片附件\n技能\nAPI Keys\n记忆\n配置\n工作区与成员\n账号与安全",
+      "cls": "",
+      "inComposer": false,
+      "inWeb": false
+    }
+  },
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/api/auth/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/sessions/<own-session>/answer-bookmarks"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/<own-session>",
+      "post": {
+        "web_tools_enabled": true
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/sessions/<own-session>/answer-bookmarks"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/<own-session>",
+      "post": {
+        "web_tools_enabled": false
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/<own-session>/events",
+      "post": {
+        "events": [
+          {
+            "type": "user.message",
+            "content": [
+              {
+                "type": "text",
+                "text": "请联网搜索今天杭州的天气，并给出三条出行建议。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/sessions/<own-session>/answer-bookmarks"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    }
+  ],
+  "writes": [
+    {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/<own-session>",
+      "post": {
+        "web_tools_enabled": true
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/<own-session>",
+      "post": {
+        "web_tools_enabled": false
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cloud/sessions/<own-session>/events",
+      "post": {
+        "events": [
+          {
+            "type": "user.message",
+            "content": [
+              {
+                "type": "text",
+                "text": "请联网搜索今天杭州的天气，并给出三条出行建议。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "errors": {
+    "console": [],
+    "runtime": [],
+    "log": [],
+    "http": []
+  },
+  "cleanup": {
+    "session": {
+      "deleteStatus": 200,
+      "afterGet": 404,
+      "deleted": true
+    },
+    "agent": {
+      "archiveStatus": 200,
+      "afterGet": 200,
+      "archived": true
+    }
+  },
+  "finishedAt": "2026-12-27T07:37:16.057Z",
+  "passed": 31,
+  "total": 31,
+  "failed": 0,
+  "status": "passed",
+  "elapsedMs": 17354
+}

@@ -1,6 +1,10 @@
 # 数据模型：租户内的对象、约束与账本
 
-> **v4.95.0 模型步骤预算与收尾失败恢复：沿用既有表与事件（当前；无新表／列／迁移／ENV／依赖）**：不新增数据库结构。`session.error` 的 `error` 对象在既有 `type`、`message`、`retry_status` 与可选 `upstream_status_code` 之外，增加可选的 `stage`（`closing`／`ordinary`／`recap`／`direct`）、`attempts`（正整数，失败步骤含首次的尝试次数）与 `max_steps`（正整数，仅收尾执行任务失败时记录）；字段只由 Runner 从 Runtime 失败对象条件写入，不从客户端接收，不保存被拒收的模型原始正文。`sessions.max_steps`、`turns`、`chat_messages` 与 `usage_ledger` 结构不变；保存建议上限仍走既有会话更新与 `session.updated`，恢复仍新建 `answer_only=1` 的正常 turn 与聊天行。
+> **v4.96.0 工具调用效率与同回合只读复用：沿用既有表与事件（当前；无新表／列／迁移／ENV／依赖）**：不新增数据库表、列、索引、迁移、ENV 或依赖。
+>
+> 只读复用仅是单个 Runtime 回合内的内存 `Map`（`Read`／`Glob`／`Grep`／`WebSearch`／`WebFetch` 的稳定参数键，成功结果缓存、错误不缓存、任何将派发的写/命令前清空），不持久化、不跨回合、不写额外表。命中时仍按本次调用分别写入既有 `agent.tool_use` 与 `agent.tool_result` 两条规范事件与对应聊天行，`is_error:false`，结果文本以既有复用前缀加原始结果形式保存，不新增事件类型或字段；前端仅从该文本前缀投影「已复用」与活动摘要计数。工具调用效率与联网资料指引只进入系统提示；WebFetch RSS/Atom 投影只是既有工具结果文本的有界呈现；会话联网开关仍只更新既有 `sessions.web_tools_enabled` 与会话更新元数据。
+
+> **v4.95.0 模型步骤预算与收尾失败恢复：沿用既有表与事件（历史；无新表／列／迁移／ENV／依赖）**：不新增数据库结构。`session.error` 的 `error` 对象在既有 `type`、`message`、`retry_status` 与可选 `upstream_status_code` 之外，增加可选的 `stage`（`closing`／`ordinary`／`recap`／`direct`）、`attempts`（正整数，失败步骤含首次的尝试次数）与 `max_steps`（正整数，仅收尾执行任务失败时记录）；字段只由 Runner 从 Runtime 失败对象条件写入，不从客户端接收，不保存被拒收的模型原始正文。`sessions.max_steps`、`turns`、`chat_messages` 与 `usage_ledger` 结构不变；保存建议上限仍走既有会话更新与 `session.updated`，恢复仍新建 `answer_only=1` 的正常 turn 与聊天行。
 
 > **v4.94.0 排队消息原地编辑与相邻重排：沿用既有表与索引（历史；无新表／列／迁移／ENV／依赖）**：编辑只更新 `session_followups.text`，保留原 `id`、`session_id`、`created_at` 与 `queue_position`；重排在事务内读取当前队列，对相邻两项以临时位置 `max(queue_position)+1` 做三次更新交换位置，避开 `UNIQUE(session_id, queue_position)`，边界不写库并返回 `moved:false`。两者仅处理同一会话的待发元数据行，不写规范事件、聊天、turn、usage 或 Webhook，也不调用模型。完整事务与边界见 [排队架构](../architecture/queued-followups.md)。
 

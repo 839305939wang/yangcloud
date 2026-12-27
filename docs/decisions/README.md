@@ -1,4 +1,6 @@
-**0119 为 v4.95.0 当前**：模型步骤预算说清单位并在最后工具步提前提醒自动收尾；校验失败记录 `stage`／`attempts`／`max_steps`；恢复卡分场景说明并可从卡片预填建议的步骤上限（不自动保存或调用），同时修复手机恢复卡裁切 Composer（[ADR-0119](0119-agent-step-budget-recovery.md)）。
+**0120 为 v4.96.0 当前**：减少智能体不必要的工具调用——Runtime 仅在 execute/consult 非收尾且有工具时注入「工具调用效率」与按 WebSearch/WebFetch 实际可用性分支的「联网资料与原文核对」；无联网工具时不用 Bash 抓网页或搜索，直接说明当前未启用并引导点击「启用本会话联网」。同一回合内 Read/Glob/Grep/WebSearch/WebFetch 参数完全相同的成功调用复用原结果、不重复执行，仍写 `tool_use` 与 `tool_result`；错误不缓存，任何将派发的写/命令前清空缓存，缓存不跨回合、不持久化。WebFetch 对 RSS/RDF/Atom 做最多 20 条的可读投影，工具描述与联网说明更明确，工具卡与活动摘要显示「已复用」及「复用 N 项」（[ADR-0120](0120-agent-tool-efficiency.md)）。
+
+**0119 为 v4.95.0 历史**：模型步骤预算说清单位并在最后工具步提前提醒自动收尾；校验失败记录 `stage`／`attempts`／`max_steps`；恢复卡分场景说明并可从卡片预填建议的步骤上限（不自动保存或调用），同时修复手机恢复卡裁切 Composer（[ADR-0119](0119-agent-step-budget-recovery.md)）。
 
 **0118 为 v4.94.0 历史**：排队消息在真正发送前可原地编辑正文、上移或下移一格；只更新待发元数据，保留 id／时间／位置（编辑）或相邻位置（移动），不写规范历史、不调用模型，停止仍不撤回（[ADR-0118](0118-queued-followup-edit-reorder.md)）。
 
@@ -72,6 +74,7 @@
 
 | ADR | 决定 | 主要后果 |
 |---|---|---|
+| [0120](0120-agent-tool-efficiency.md) | v4.96.0 工具调用效率与同回合只读复用：仅在 execute／consult 非收尾且有工具时注入工具调用效率六条与按可用 WebSearch/WebFetch 分支的联网指引，无联网工具不用 Bash 抓网页或搜索并引导「启用本会话联网」；Read/Glob/Grep/WebSearch/WebFetch 同回合相同参数的成功调用复用并标明前缀，错误不缓存、任何将派发的写/命令前清空，仍逐次记录 `tool_use`／`tool_result`；WebFetch 对 RSS/RDF/Atom 有界投影最多 20 条；工具描述与联网说明更新，卡片显示「已复用」、活动摘要显示「复用 N 项」。真实两视口各 31/31（共 62/62），失败历史为合成夹具，仅最终无工具答复为真实模型调用；axe 五态 0 违规但 contrast incomplete 不当通过。 | 无新路由／表／列／迁移／ENV／依赖／事件类型／镜像资产；提示词是软约束不是拦截器，不保证模型不再探测；复用不含跨回合缓存、错误结果或语义等价调用；RSS 投影不抓子链接、不改来源/大小/类型限制。 |
 | [0119](0119-agent-step-budget-recovery.md) | v4.95.0 模型步骤预算与失败恢复：系统提示明确模型步骤单位，最后可用工具步提前提醒下一步自动收尾；校验失败返回 `stage`、`attempts` 及收尾 `max_steps`，Runner 只透传到既有 `session.error`，不持久化被拒收正文。恢复卡按收尾／普通／整理／纯对话分场景说明，收尾卡展示失败上限、尝试次数与已有生成／工具数，并可打开既有步骤上限对话框预填建议值（12→24，最高 64），保存后不再催升且焦点回主按钮；手机恢复卡出现时主卡自然长高，不再裁切 Composer。真实两视口各 36/36（共 72/72），axe 四态 0 违规但 contrast incomplete 不当通过；失败历史为合成夹具，仅最后整理是真实模型产出；归档 14 PNG＋2 脱敏 JSON。 | 无新路由／表／列／迁移／ENV／依赖／事件类型；不自动保存、调高预算或发起调用，不自动换模型，不保证收尾成功；仍最多 3 次尝试且计费，保留旧事件文案回退。 |
 | [0118](0118-queued-followup-edit-reorder.md) | v4.94.0 排队消息原地编辑与相邻重排：`PATCH …/followups/:followupId` 只改规范化正文并保留 id／`created_at`／位置；`POST …/:followupId/move` 逐步交换相邻 `queue_position`，边界 `moved:false`，缺行／已提升返回 409 `followup_unavailable`，非法方向 400。只动待发元数据，不写规范历史／事件／turn／账本／webhook，不调用模型；Runner 仍只在真正空闲后按当前顺序提升队首。界面每项可编辑、上移、下移、撤回；空值／超长就地校验、错误后还焦、范围警告、焦点跟随同一项；SSE／外部变化离开队列时未保存文字恢复草稿。真实两视口各65/65（共130/130），verify 退出 0（`tests/session-followup.test.ts` 14 项／契约33项／真实 Docker Runtime 35项／架构7项／275模块／Vite2018）；两视口各八态 axe violations=[]、violationNodes=0，但 `color-contrast` incomplete 不当通过；归档26 PNG＋2 JSON。 | 无新表／列／迁移／ENV／依赖／Runtime 能力、无新事件或强冲突合并；两个标签页并发编辑同一条后写覆盖、无版本号；移动是步进命令非幂等；不支持拖拽任意排序、附件或定时。 |
 | [0117](0117-multi-slot-followup-queue.md) | v4.93.0 多条有序排队后续：每会话最多 10 条纯文字 FIFO，保留队首 `queued_followup` 并新增 `queued_followups`；逐项 DELETE 可撤回，旧集合 DELETE 只撤队首；Runner只在真正 idle 后提升队首为普通新回合。排队仅元数据，不写事件／账本／不调用模型；停止不撤回，等待回答／终端／摘要时不提升。真实两视口各52/52，verify全绿（新测试10项／275模块／Vite2018）；axe violations=[]而 contrast incomplete 不当通过。 | 移除 `session_id UNIQUE`，迁移增加 `queue_position` 保留旧行；无新表／ENV／依赖／额外公开路由类别。列表有界滚动，不支持编辑／重排／图片／并行。 |

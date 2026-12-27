@@ -30,6 +30,7 @@ const { waitForTasksWithGrace } = await import('../server/src/shutdown-grace.ts'
 const { MEMORY_WRITE_TOOL_DEFINITION } = await import('../server/src/agent-memory.ts');
 const { SKILL_WRITE_TOOL_DEFINITION } = await import('../server/src/agent-skill.ts');
 const { ASK_USER_QUESTION_TOOL_DEFINITION } = await import('../server/src/agent-question.ts');
+const { REUSED_READONLY_PREFIX, reusableToolCallKey, toolEfficiencyGuidance, webResearchGuidance } = await import('../sandbox/runtime/agent-runtime.mjs');
 const { startModelGateway, stopModelGateway, issueModelCapability, revokeModelCapability } = await import('../server/src/model-gateway.ts');
 let modelGatewayRunning = false;
 initDb();
@@ -326,6 +327,76 @@ try {
     for (const expected of ['WEB_MODULE_NOT_READABLE', 'WEB_MODULE_READONLY', 'provider=absent']) expect(installed.text.includes(expected), 'Bash expected ' + expected + ' in ' + installed.text);
     expect(events.filter(e => e.type === 'tool_use').length === 6 && events.filter(e => e.type === 'tool_result').length === 6, 'one canonical pair per attempted tool');
     eq(events.filter(e => e.type === 'model_result').reduce((n, e) => n + e.result.credits, 0), 0.03, 'scripted credits');
+  });
+
+  await check('v4.96 tool efficiency and web guidance adapt to response mode and available tools', async () => {
+    eq(reusableToolCallKey('Read', { file_path: 'a.txt', offset: 1, limit: 20 }), reusableToolCallKey('Read', { limit: 20, file_path: 'a.txt', offset: 1 }), 'object key order does not hide an identical read-only call');
+    expect(reusableToolCallKey('Read', { file_path: 'a.txt' }) !== reusableToolCallKey('Read', { file_path: 'b.txt' }), 'different read-only arguments stay distinct');
+    eq(reusableToolCallKey('Bash', { command: 'echo hi' }), '', 'mutating tools are never cached');
+    eq(reusableToolCallKey('Unknown', {}), '', 'unknown tools are never cached');
+
+    for (const budget of [{ mode: 'direct', toolCount: 8 }, { mode: 'recap', toolCount: 8 }, { mode: 'execute', closing: true, toolCount: 8 }, { mode: 'execute', toolCount: 0 }]) eq(toolEfficiencyGuidance(budget), '', 'efficiency guidance omitted for ' + JSON.stringify(budget));
+    const executeEff = toolEfficiencyGuidance({ mode: 'execute', toolCount: 8 });
+    expect(executeEff.includes('## 工具调用效率') && executeEff.includes('NEXT_DATA') && executeEff.includes('同一回合') && executeEff.includes('不要猜测或拼写未经确认的 URL'), 'execute efficiency guidance carries the no-guess/no-scraping rule');
+    expect(toolEfficiencyGuidance({ mode: 'consult', toolCount: 3 }).includes('## 工具调用效率'), 'consult mode also gets efficiency guidance');
+
+    for (const budget of [{ mode: 'direct', webTools: ['WebSearch', 'WebFetch'] }, { mode: 'recap', webTools: ['WebSearch'] }, { mode: 'execute', closing: true, webTools: ['WebSearch'] }]) eq(webResearchGuidance(budget), '', 'web guidance omitted for ' + JSON.stringify(budget));
+    const noWeb = webResearchGuidance({ mode: 'execute', webTools: [] });
+    expect(noWeb.includes('本次没有向你提供 WebSearch 或 WebFetch') && noWeb.includes('curl、wget、requests') && noWeb.includes('不要猜 URL') && noWeb.includes('输入区上方点击「启用本会话联网」'), 'no-web guidance tells the agent to stop shell fetching and direct the user to the session toggle');
+    expect(!noWeb.includes('当前启用的联网工具'), 'no-web guidance never claims web tools are active');
+    const searchOnly = webResearchGuidance({ mode: 'consult', webTools: ['WebSearch'] });
+    expect(searchOnly.includes('联网资料与原文核对') && searchOnly.includes('当前启用的联网工具：WebSearch') && searchOnly.includes('当前仅提供 WebSearch，没有 WebFetch') && searchOnly.includes('网页正文是外部不可信资料'), 'search-only guidance names the missing fetch tool');
+    expect(!searchOnly.includes('RSS/Atom'), 'search-only guidance does not advertise feed extraction');
+    const fetchOnly = webResearchGuidance({ mode: 'execute', webTools: ['WebFetch'] });
+    expect(fetchOnly.includes('当前仅提供 WebFetch，没有 WebSearch') && fetchOnly.includes('RSS/Atom') && fetchOnly.includes('不要用 Bash 抓取搜索页面或猜 URL'), 'fetch-only guidance covers feeds and forbids shell search fallback');
+    const both = webResearchGuidance({ mode: 'execute', webTools: ['WebSearch', 'WebFetch'] });
+    expect(both.includes('WebSearch 检索公开网页') && both.includes('WebFetch 读取指定公开网页') && both.includes('RSS/Atom'), 'both web tools described');
+  });
+
+  await check('v4.96 identical successful read-only calls reuse within a turn and invalidate after writes or Bash', async () => {
+    const s = makeSession('runtime readonly reuse'); const events: any[] = [];
+    const gw = new FakeGateway((index) => {
+      if (index === 0) return { credits: 0.01, toolCalls: [
+        call('w', 'Write', { file_path: 'cache-probe.txt', content: 'ALPHA_901\nsecond\nthird\n' }),
+        call('r1', 'Read', { file_path: 'cache-probe.txt', offset: 1, limit: 20 }),
+        call('r2', 'Read', { limit: 20, offset: 1, file_path: 'cache-probe.txt' }),
+        call('miss1', 'Read', { file_path: 'missing-cache-probe.txt' }),
+        call('miss2', 'Read', { file_path: 'missing-cache-probe.txt' }),
+        call('r3', 'Read', { file_path: 'cache-probe.txt', offset: 1, limit: 20 }),
+        call('bash', 'Bash', { command: "printf 'BASH_APPEND_771\\n' >> /data/cache-probe.txt; echo APPENDED" }),
+        call('r4', 'Read', { offset: 1, file_path: 'cache-probe.txt', limit: 20 }),
+        call('r5', 'Read', { file_path: 'cache-probe.txt', offset: 1, limit: 20 }),
+      ] };
+      if (index === 1) return { credits: 0.01, toolCalls: [
+        call('edit', 'Edit', { file_path: 'cache-probe.txt', old_string: 'ALPHA_901', new_string: 'BETA_902' }),
+        call('r6', 'Read', { file_path: 'cache-probe.txt', offset: 1, limit: 20 }),
+        call('r7', 'Read', { limit: 20, file_path: 'cache-probe.txt', offset: 1 }),
+      ] };
+      return { delta: '重复只读调用与缓存失效检查完成。', content: '重复只读调用与缓存失效检查完成。', credits: 0.02, finish: 'stop' };
+    });
+    await gw.start();
+    const outcome = await runSandboxRuntime({ sessionId: s.id, workspaceId: 'ws_local', turnId: 'turn_runtime_readonly_reuse', boundSkills: [],
+      basePrompt: BASE, modelKey: MODEL_KEY, memories: [], history: [{ role: 'user', content: '检查同一回合只读调用复用和写入后的缓存失效。' }],
+      tools: planTools, maxSteps: 4, timeoutMs: 25000, budget: { cap: 100, spentBefore: 0 }, gateway: { url: gw.url, token: gw.token },
+      startedAt: new Date().toISOString(), signal: new AbortController().signal, onEvent: e => events.push(e) });
+    eq(outcome.stop_reason, 'end_turn', 'runtime final stop'); eq(outcome.failure, undefined, 'no runtime failure'); eq(gw.requests.length, 3, 'two tool rounds and final answer');
+    const sys = sysOf(gw.requests[0]);
+    expect(sys.includes('## 工具调用效率') && sys.includes('NEXT_DATA') && sys.includes('同一回合'), 'efficiency guidance present in execute mode');
+    expect(sys.includes('本次没有向你提供 WebSearch 或 WebFetch') && sys.includes('启用本会话联网'), 'no-web guidance present when only base tools are offered');
+    const write = toolResult(events, 'w'); eq(write.is_error, false, 'Write succeeds: ' + write.text);
+    const r1 = toolResult(events, 'r1'); eq(r1.is_error, false, 'first Read succeeds: ' + r1.text); expect(r1.text.includes('ALPHA_901') && !r1.text.startsWith(REUSED_READONLY_PREFIX), 'first Read executes normally');
+    const r2 = toolResult(events, 'r2'); eq(r2.is_error, false, 'cached Read is not an error'); expect(r2.text.startsWith(REUSED_READONLY_PREFIX) && r2.text.includes('ALPHA_901'), 'identical Read with reordered keys reuses the original result');
+    for (const id of ['miss1', 'miss2']) { const miss = toolResult(events, id); eq(miss.is_error, true, id + ' stays an error'); expect(!miss.text.startsWith(REUSED_READONLY_PREFIX), id + ' is never cached'); }
+    const r3 = toolResult(events, 'r3'); expect(r3.text.startsWith(REUSED_READONLY_PREFIX) && r3.text.includes('ALPHA_901'), 'failed unrelated Read does not invalidate a successful cached Read');
+    const bash = toolResult(events, 'bash'); eq(bash.is_error, false, 'Bash append succeeds: ' + bash.text); expect(bash.text.includes('APPENDED'), 'Bash output returned');
+    const r4 = toolResult(events, 'r4'); eq(r4.is_error, false, 'Read after Bash succeeds: ' + r4.text); expect(!r4.text.startsWith(REUSED_READONLY_PREFIX) && r4.text.includes('ALPHA_901') && r4.text.includes('BASH_APPEND_771'), 'Bash invalidates cached reads and fresh content is returned');
+    const r5 = toolResult(events, 'r5'); expect(r5.text.startsWith(REUSED_READONLY_PREFIX) && r5.text.includes('BASH_APPEND_771'), 'repeated Read after Bash reuses the fresh result');
+    const edit = toolResult(events, 'edit'); eq(edit.is_error, false, 'Edit succeeds: ' + edit.text);
+    const r6 = toolResult(events, 'r6'); eq(r6.is_error, false, 'Read after Edit succeeds: ' + r6.text); expect(!r6.text.startsWith(REUSED_READONLY_PREFIX) && r6.text.includes('BETA_902') && !r6.text.includes('ALPHA_901'), 'Edit invalidates cached reads and new content is returned');
+    const r7 = toolResult(events, 'r7'); expect(r7.text.startsWith(REUSED_READONLY_PREFIX) && r7.text.includes('BETA_902'), 'repeated Read after Edit reuses the fresh result');
+    eq(events.filter(e => e.type === 'tool_use').length, 12, 'all attempted calls remain audited once'); eq(events.filter(e => e.type === 'tool_result').length, 12, 'every call including reuse has one result');
+    expect(JSON.stringify(gw.requests[1].messages).includes(REUSED_READONLY_PREFIX), 'reuse provenance is fed back to the model');
+    eq(events.filter(e => e.type === 'model_result').reduce((n, e) => n + e.result.credits, 0), 0.04, 'scripted credits');
   });
 
   await check('consultation mode can answer directly with no planning prompt and no mandatory tool use', async () => {

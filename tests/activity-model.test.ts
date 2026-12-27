@@ -1,6 +1,9 @@
 // Pure checks for the conversation's activity disclosure model. No UI or network required.
 import assert from 'node:assert/strict';
-import { activityCategory, groupSessionActivity, summarizeActivity, type ActivityCall, type ActivityGroup } from '../web/src/features/session/activityModel.ts';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { activityCategory, groupSessionActivity, summarizeActivity, REUSED_READONLY_PREFIX, type ActivityCall, type ActivityGroup } from '../web/src/features/session/activityModel.ts';
+import ToolCallCard from '../web/src/features/session/ToolCallCard.tsx';
 
 let passed = 0;
 function check(name: string, fn: () => void): void { try { fn(); passed++; console.log('  ✓ ' + name); } catch (e) { console.error('  ✗ ' + name); throw e; } }
@@ -90,6 +93,18 @@ check('an empty input and a single call remain deterministic', () => {
   const s = summarizeActivity(g.calls);
   assert.equal(s.headline, '正在使用工具…');
   assert.equal(s.breakdown, '使用工具 1');
+});
+
+check('reused read-only results are transparent in summaries and tool cards without changing completed counts', () => {
+  const reusedResult = result('r2r', 'r2', 0) as any; reusedResult.content = REUSED_READONLY_PREFIX + '\nfirst result';
+  const calls: ActivityCall[] = [{ event: use('r1', 'Read'), result: result('r1r', 'r1', 0) as any }, { event: use('r2', 'Read'), result: reusedResult }, { event: use('a', 'Bash'), result: result('ar', 'a', 0) as any }];
+  const s = summarizeActivity(calls);
+  assert.equal(s.total, 3); assert.equal(s.completed, 3); assert.equal(s.failed, 0); assert.equal(s.phase, 'completed');
+  assert.equal(s.headline, '已完成 3 项处理 · 复用 1 项');
+  assert.equal(s.breakdown, '查看文件 2 · 运行命令 1 · 复用 1 项');
+  const html = renderToStaticMarkup(React.createElement(ToolCallCard, { ev: use('r2', 'Read') as any, result: reusedResult }));
+  assert.ok(html.includes('tool-state reused') && html.includes('>已复用</span>'), 'reused badge shown');
+  assert.ok(html.includes(REUSED_READONLY_PREFIX), 'cached result stays visibly labeled with provenance');
 });
 
 console.log('\nExecution activity projection: ' + passed + ' passed');

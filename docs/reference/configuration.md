@@ -1,6 +1,8 @@
 # 配置参考
 
-> **v4.97.0（当前）**：新增单一环境变量 **`YANGCLOUD_MAX_TOOL_CALLS`**（服务器默认每轮工具调用次数上限）：未设置、非有限或 ≤0 时回退 **24**，有效数取整并夹在 **1–100**；每会话可在空闲时覆盖为 1–100 或设 `null` 继承。新增可空 `sessions.max_tool_calls` 列，启动时经 `ensureColumn` 追加（无独立迁移文件、无新表）；新增普通事件权限值 `budget_skipped`、结束原因 `tool_budget_reached` 与 `session.error` 可选 `max_tool_calls`。无新依赖、端口、路由或 Runtime 镜像资产。
+> **v4.98.0（当前）**：搜索摘录定位、角色化横幅与手机时间线布局修复不新增或修改环境变量、默认部署配置、表、列、索引、迁移、依赖、端口或 Runtime 镜像；定位只读既有事件与前端路由 state，无新服务或后台任务。
+>
+> **v4.97.0（历史）**：新增单一环境变量 **`YANGCLOUD_MAX_TOOL_CALLS`**（服务器默认每轮工具调用次数上限）：未设置、非有限或 ≤0 时回退 **24**，有效数取整并夹在 **1–100**；每会话可在空闲时覆盖为 1–100 或设 `null` 继承。新增可空 `sessions.max_tool_calls` 列，启动时经 `ensureColumn` 追加（无独立迁移文件、无新表）；新增普通事件权限值 `budget_skipped`、结束原因 `tool_budget_reached` 与 `session.error` 可选 `max_tool_calls`。无新依赖、端口、路由或 Runtime 镜像资产。
 >
 > **v4.96.0（历史）**：工具调用效率、无联网指引、同回合只读复用与 WebFetch RSS/Atom 投影不新增或修改环境变量、默认部署配置、表、列、迁移、依赖、端口或 Runtime 镜像；复用与订阅源限制均为应用内常量。
 | `YANGCLOUD_CONTEXT_CHECKPOINT_MAX_CHARS` | `240000` | **v4.81.0** 摘要输入上界（有限整数 clamp 12000–600000）；实际取此值与 `floor(context_window) − maxTokens − 2048` 的较小者；字符按每字至少一 token 的保守上界，不保证特定 tokenizer，超出 413 不截断 |
@@ -9,7 +11,7 @@
 | `YANGCLOUD_MEMORY_WRITES_PER_TURN` | `8` | **v4.80.0** 每个 execute／consult turn capability 的宿主 `POST /v1/memory` 请求数上界（整数 clamp 1–32；非有限／无效回退8）。与模型调用配额分开，读取正文前计数因此错误也可耗一格；仅能写本轮绑定的当前工作区记忆库。不改变 `YANGCLOUD_MAX_STEPS`、模型调用上限或预算 |
 | `YANGCLOUD_SKILL_WRITES_PER_TURN` | `2` | **v4.89.0** 每个 execute／consult turn capability 的宿主 `POST /v1/skill` 请求数上界；有限整数截断后 clamp 1–8，非有限／无效回退2。与模型调用配额分开，读取正文前计数（失败也耗一格）；仅能创建停用草稿或更新本轮 `boundSkillIds` 内的技能。不改变 `YANGCLOUD_MAX_STEPS`、模型调用上限或预算 |
 
-**v4.97.0 每轮工具调用硬预算（当前；仅新增 `YANGCLOUD_MAX_TOOL_CALLS`）**：`YANGCLOUD_MAX_TOOL_CALLS` 建立服务器默认（见顶部说明），每会话上限仍为 1–100 的严格整数覆盖，`max_tool_calls` 与 `max_steps` 彼此独立；预算计的是 Runtime 真正分派的工具次数，不含成功只读复用、参数／审批未通过或超限跳过，新增的 `budget_skipped`、`tool_budget_reached`、`session.error.max_tool_calls` 均不引入新的 ENV。示例：`YANGCLOUD_MAX_TOOL_CALLS=16` 时新会话公开 `max_tool_calls: 16`、`max_tool_calls_source: "server"`，用户保存覆盖后 `source` 为 `session`。
+**v4.97.0 每轮工具调用硬预算（历史；仅新增 `YANGCLOUD_MAX_TOOL_CALLS`）**：`YANGCLOUD_MAX_TOOL_CALLS` 建立服务器默认（见顶部说明），每会话上限仍为 1–100 的严格整数覆盖，`max_tool_calls` 与 `max_steps` 彼此独立；预算计的是 Runtime 真正分派的工具次数，不含成功只读复用、参数／审批未通过或超限跳过，新增的 `budget_skipped`、`tool_budget_reached`、`session.error.max_tool_calls` 均不引入新的 ENV。示例：`YANGCLOUD_MAX_TOOL_CALLS=16` 时新会话公开 `max_tool_calls: 16`、`max_tool_calls_source: "server"`，用户保存覆盖后 `source` 为 `session`。
 
 **v4.96.0 工具调用效率与同回合只读复用（历史；不新增或改变 ENV／默认部署配置）**：默认步数、预算、会话联网开关与工具权限均不变。`READ_ONLY_REUSE_TOOLS`（Read／Glob／Grep／WebSearch／WebFetch）、`REUSED_READONLY_PREFIX`、缓存失效规则、RSS/Atom 的 `FEED_MAX_ENTRIES=20`、标题 300 与日期 120 字符及 `FEED_SUMMARY_CHARS` 摘要上限、原有 HTML/文本与 `max_chars` 限制都是代码内常量，不由环境变量配置；不新增镜像文件或依赖（新增导出留在既有 Runtime 文件并补 `agent-runtime.d.mts` 类型声明）。见 [ADR-0120](../decisions/0120-agent-tool-efficiency.md) 与[运行时流程](../architecture/runtime-flows.md)。
 

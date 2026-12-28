@@ -1,12 +1,29 @@
 # 证据图库
 
-> 2026-12-28 · v4.97.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
+> 2026-12-28 · v4.98.0 · 相关：[文档中心](../README.md) · [验收报告](./acceptance-report.md) · [测试策略](./test-strategy.md) · [归档说明](../archive/README.md)
 
-这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.97 → v4.96 → v4.95 → v4.94 → v4.93 → v4.92 → v4.91 → v4.90 → v4.89 → v4.88 → v4.87 → v4.86 → v4.85 → v4.84 → v4.83 → v4.82 → v4.81 → v4.80 → v4.79 → v4.78 → v4.77 → v4.76 → v4.75 → v4.74 → v4.73 → v4.72 → v4.71 → v4.70 → v4.69 → v4.68 → v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **1363 件原始证据 = 1127 PNG + 52 JPEG + 184 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
+这里保存经过筛选的**原始截图、审计 JSON 与证据说明**，不是重新绘制的示意图。设计/架构/流程图在[图集索引](../diagrams/README.md)；两者都可从[文档中心](../README.md)进入。文件按版本前缀排列：最新 v4.98 → v4.97 → v4.96 → v4.95 → v4.94 → v4.93 → v4.92 → v4.91 → v4.90 → v4.89 → v4.88 → v4.87 → v4.86 → v4.85 → v4.84 → v4.83 → v4.82 → v4.81 → v4.80 → v4.79 → v4.78 → v4.77 → v4.76 → v4.75 → v4.74 → v4.73 → v4.72 → v4.71 → v4.70 → v4.69 → v4.68 → v4.66 → v4.65 → v4.64 → v4.63 → v4.62 → v4.61 → v4.60 → v4.59 → v4.58 → v4.57 → v4.56 → v4.55 → v4.54 → v4.53 → v4.52 → v4.51 → v4.50 → v4.49 → v4.48 → v4.47 → v4.46 → v4.45 → v4.44 → v4.43 → v4.42 → v4.41 → v4.40 → v4.39 → v4.38 → v4.36 → v4.35 → v4.34 → v4.32 → v4.31 → v4.30 → v4.29 → v4.28 → v4.27 → v4.26 → v4.25 → v4.24 → v4.23 → v4.22 → v4.21 → v4.19 → v4.18 → v4.17 → v4.16 → v4.15 → v4.14 → v4.13 → v4.12 → v4.11 → v4.10 → v4.9 → v4.8 → v4.7 → v4.6 → v4.5 → v4.4 → v4.3 → v4.2 → v4.1 → v4.0 → v3.0 → v2.9 → v2.8 → v2.7 → v2.6 → v2.5 → v2.4 → v2.3 → v2.2 → v2.1 → v2.0 → v1.0 → v0.1 初版。全目录共 **1363 件原始证据 = 1127 PNG + 52 JPEG + 184 JSON**；另有 README 一份，不混入原始计数；图标/架构图另在 docs/diagrams，不混入 live 截图计数。
 
 **读图规则**：截图是某个时间点的真实画面（很多是在 2048×1088 浏览器视口缩到 1600×850 的 PNG）；之后更多会话会让 dashboard 数字增长，不要求旧图与今天的合计相等。失败后的修复若留在同一会话里，旧错误工具卡保留；只增不修的记录是审计事实，不冒充现版本仍失败。带 injected/fixture/合成字样的观测数据是验证告警 UI 的临时注入，验收完已移除，不能算事故。
 
-## v4.97.0 每轮工具调用硬预算、跳过调用与工具预算恢复（当前）
+## v4.98.0 搜索命中摘录可直达原消息，并在手机完整可读（当前）
+
+**范围与结果**：加固生产真实 Chrome159，自建隔离 OpenCode Go Flash QA Agent 与两个 disposable 会话；短会话 4 个事件／2 条消息，长会话 120 个事件／118 条消息。会话、规范事件、聊天、回合与派生搜索索引均为事务直写的合成夹具，**零真实模型调用**；桌面 1440×900 与手机 390×844 各 **26/26**（共 **52/52**），console／runtime／log／http 错误数组全空，浏览器全程零写请求，数据库关键表数量前后不变，结束后两会话 DELETE 200→GET 404、Agent 归档 200。
+
+**关键断言**：每张会话卡的每条命中摘录都是独立原生定位链接，保留角色、`<mark>` 高亮、「定位」提示、完整 aria-label 与 title，无嵌套锚点；摘录中心 hit-testing 命中自身链接，卡片留白命中铺底 `.session-row-cover` 并默认打开会话末尾（无 `event`、无定位）。点击较早用户提问：100 条初始页之外恰自动补载 1 页旧记录，URL 为 `/sessions/:sid?event=:eventId`，`.chat-question-located` 仅落在用户根，原生焦点、banner「已定位到这条提问。」、目标完整滚入 `.chat-scroll` 可见区；3.2 秒后仅移除高亮，焦点／位置／横幅保持；`.back-link` 显示「返回筛选结果」，点击回 `/sessions?q=…` 且输入、卡片、摘录仍保留。点击助手回答摘录直达 `.chat-answer-located` 与「已定位到这条回答。」，硬刷新深链重新定位并保留返回标签。
+
+**真实缺陷与边界**：手机首次验收发现定位较早提问时固定主卡高度把 `.chat-scroll` 压到约 74px，131px 高的提问下半被输入区裁切；修复为定位态主卡自然长高、`.chat-scroll` 最小 300px，复测目标完整可见、`outerOverflow=false`。桌面不变。四态（搜索结果、定位较早用户提问、定位助手回答并重载、卡片留白默认打开）Axe 均 `violations=[]`、`violationNodes=0`；未判定的 `color-contrast` incomplete 节点桌面依次 [23,598,14,19]、手机 [22,597,13,18]，绝不当通过或 WCAG。限制：摘录仍只展示每会话最新最多两条，定位只覆盖当前仍保留且可读的规范消息（较早目标最多补载 8 页），返回筛选上下文仅保存在本次站内导航内存 state。
+
+脱敏报告：[桌面](../evidence/v4.98.0-search-jump-desktop-live.json) · [手机](../evidence/v4.98.0-search-jump-mobile-live.json)。详见[验收报告](./acceptance-report.md)、[ADR-0122](../decisions/0122-search-hit-jump.md)与[会话文字搜索架构](../architecture/session-text-search.md)。
+
+| 状态 | 桌面 1440×900 | 手机 390×844 |
+|---|---|---|
+| 01 搜索命中卡片与可定位摘录 | ![桌面 v4.98 01 搜索结果](../evidence/v4.98.0-search-jump-desktop-01-search-results.png) | ![手机 v4.98 01 搜索结果](../evidence/v4.98.0-search-jump-mobile-01-search-results.png) |
+| 02 定位较早用户提问 | ![桌面 v4.98 02 定位较早用户提问](../evidence/v4.98.0-search-jump-desktop-02-located-older-question.png) | ![手机 v4.98 02 定位较早用户提问](../evidence/v4.98.0-search-jump-mobile-02-located-older-question.png) |
+| 03 定位助手回答并重载 | ![桌面 v4.98 03 定位助手回答并重载](../evidence/v4.98.0-search-jump-desktop-03-located-answer-reloaded.png) | ![手机 v4.98 03 定位助手回答并重载](../evidence/v4.98.0-search-jump-mobile-03-located-answer-reloaded.png) |
+| 04 点卡片留白默认打开 | ![桌面 v4.98 04 点卡片留白默认打开](../evidence/v4.98.0-search-jump-desktop-04-default-open-from-card-cover.png) | ![手机 v4.98 04 点卡片留白默认打开](../evidence/v4.98.0-search-jump-mobile-04-default-open-from-card-cover.png) |
+
+## v4.97.0 每轮工具调用硬预算、跳过调用与工具预算恢复（历史）
 
 **范围与结果**：加固生产真实 Chrome159，自建隔离 OpenCode Go Flash execute QA Agent（Bash／Read）与自有 QA 会话；桌面 1440×900 真实鼠标与手机 390×844 真实触控各 **44/44**（共 **88/88**），console／runtime／log／http 错误数组全空，自有会话 DELETE 200→GET404、Agent 归档 200。**失败历史为 seeded 合成夹具**：事务直写预算 2、2 次允许 Bash＋1 次跳过 Bash、6 个模型跨度（3 次工具成功＋3 次收尾失败）、31 个种子事件／7 条聊天／0.64 credits，用于稳定验证超限跳过与恢复卡；唯一现场真实模型产出是最后点击「整理已有结果」发起的 `answer_only:true` 整理回合。
 

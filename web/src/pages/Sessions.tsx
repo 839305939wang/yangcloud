@@ -113,7 +113,8 @@ export default function SessionsPage() {
             <span>会话</span><span className="col-status">状态</span><span>Credits</span><span>Tokens</span><span>最近更新</span><span />
           </div>
           {sessions.map(s => (
-            <Link to={'/sessions/' + encodeURIComponent(s.id)} state={{ fromSessions: returnContextRef.current }} className={cx('session-row-card card', s.archived_at && 'is-archived')} key={s.id}>
+            <article className={cx('session-row-card card', s.archived_at && 'is-archived')} key={s.id}>
+              <Link className="session-row-cover" to={'/sessions/' + encodeURIComponent(s.id)} state={{ fromSessions: returnContextRef.current }} aria-label={'打开会话：' + (s.title || '未命名会话')} title="打开会话（不定位到具体消息）" />
               <div className="session-row-identity">
                 <AgentGlyph icon={s._ui?.icon || s.agent?.icon} color={s._ui?.color || s.agent?.color} size="md" />
                 <div className="session-row-copy">
@@ -128,15 +129,15 @@ export default function SessionsPage() {
                     <span className="sub-dot" />
                     <code>{shortId(s.id)}</code>
                   </div>
-                  <SessionSearchMatches matches={s.matches} />
+                  <SessionSearchMatches sessionId={s.id} matches={s.matches} returnTo={returnContextRef.current} />
                 </div>
               </div>
               <div className="session-row-status">{s.archived_at ? <span className="pill pill-slate">已归档</span> : <StatusBadge status={s.status} />}</div>
               <div className="session-row-stat"><b>{credits(Number(s.usage?.total_credits || 0))}</b><small>credits</small></div>
               <div className="session-row-stat"><b>{tokens(Number(s.input_tokens || 0) + Number(s.output_tokens || 0))}</b><small>tokens</small></div>
               <div className="session-row-time"><span>{timeAgo(s.updated_at)}</span>{s.stop_reason?.type === 'error' ? <small className="row-error">上次执行出错</small> : null}</div>
-              <span className="session-row-go"><ArrowUpRight size={17} /></span>
-            </Link>
+              <span className="session-row-go" aria-hidden="true"><ArrowUpRight size={17} /></span>
+            </article>
           ))}
           <Pagination pagination={pagination} onPageChange={paged.setPage} onPageSizeChange={paged.setPageSize} label="会话列表分页" />
         </div>

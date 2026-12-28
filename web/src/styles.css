@@ -573,9 +573,11 @@ img, svg { display: inline-block; vertical-align: middle; }
 /* ——— Sessions list ——— */
 .session-list { display: flex; flex-direction: column; gap: 7px; }
 .session-list-head { display: grid; grid-template-columns: minmax(260px,1fr) 86px 72px 72px 118px 20px; gap: 12px; align-items: center; padding: 0 17px 5px; color: #696969; font-size: 10px; letter-spacing: .035em; }
-.session-row-card { display: grid; grid-template-columns: minmax(260px,1fr) 86px 72px 72px 118px 20px; gap: 12px; align-items: center; padding: 14px 17px; min-width: 0; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.session-row-card { display: grid; grid-template-columns: minmax(260px,1fr) 86px 72px 72px 118px 20px; gap: 12px; align-items: center; padding: 14px 17px; min-width: 0; position: relative; transition: border-color .15s, box-shadow .15s, transform .15s; }
 .session-row-card:hover { border-color: #d4d9cd; box-shadow: var(--shadow-sm); text-decoration: none; }
 .session-row-card.is-archived { background: #fbfaf7; }
+.session-row-cover { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.session-row-cover:focus-visible { outline: 2px solid #2d6c4e; outline-offset: 3px; }
 .session-row-identity { display: flex; align-items: center; gap: 11px; min-width: 0; }
 .session-row-copy { min-width: 0; }
 .session-row-copy h2 { font-size: 13.5px; font-weight: 610; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -3052,16 +3054,24 @@ body.modal-open { overflow: hidden; }
 
 /* v4.22 Conversation search snippets */
 .session-row-card .session-row-copy { flex: 1 1 auto; }
-.session-row-matches { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; min-width: 0; max-width: 760px; }
-.session-match { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
+.session-row-matches { display: flex; flex-direction: column; gap: 3px; margin-top: 8px; min-width: 0; max-width: 760px; }
+.session-match-link { position: relative; z-index: 2; display: flex; align-items: flex-start; gap: 7px; min-width: 0; min-height: 30px; padding: 4px 5px; border-radius: 8px; transition: background .15s; }
+.session-match-link:hover { background: #f0f5ee; text-decoration: none; }
+.session-match-link:hover .session-match-text { color: #293a2f; }
+.session-match-link:hover .session-match-go { color: #163d29; }
+.session-match-link:focus-visible { outline: 2px solid #2d6c4e; outline-offset: 0; background: #f0f5ee; }
 .session-match-role { flex: 0 0 auto; min-width: 3.4em; color: #315b42; font-size: 10px; font-weight: 650; line-height: 1.85; white-space: nowrap; }
-.session-match-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; min-width: 0; color: #444b43; font-size: 11.5px; line-height: 1.62; overflow-wrap: anywhere; }
+.session-match-text { flex: 1 1 0%; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; min-width: 0; color: #444b43; font-size: 11.5px; line-height: 1.62; overflow-wrap: anywhere; }
 .session-match-text mark { padding: 0 1px; border-radius: 2px; background: #e2eedb; color: #193a28; font-weight: 600; }
-.session-matches-summary { margin-left: calc(3.4em + 7px); color: #5e675f; font-size: 10px; line-height: 1.5; }
+.session-match-go { flex: none; display: inline-flex; align-items: center; gap: 2px; color: #315b42; font-size: 10px; font-weight: 650; line-height: 1.85; white-space: nowrap; }
+.session-match-go svg { flex: none; }
+.session-matches-summary { margin-left: calc(3.4em + 12px); color: #5e675f; font-size: 10px; line-height: 1.5; }
 @media (max-width: 600px) {
   .session-row-card .session-row-copy { flex: 1 1 0%; }
   .session-row-matches { margin-top: 9px; }
-  .session-match { gap: 6px; }
+  .session-match-link { gap: 6px; min-height: 44px; align-items: center; padding: 5px 6px; }
+  .session-match-role, .session-match-go { line-height: 1.6; }
+  .session-match-text { line-height: 1.55; }
   .session-matches-summary { margin-left: 0; padding-top: 1px; }
 }
 
@@ -4234,12 +4244,16 @@ body.modal-open { overflow: hidden; }
 .chat-msg.chat-answer-located { border-radius: 12px; background: #eaf4eb; box-shadow: 0 0 0 6px #eaf4eb; }
 .chat-msg.chat-answer-located .chat-meta { color: #2e5641; }
 .chat-msg.chat-answer-located:focus { outline: 2px solid #245e41; outline-offset: 4px; }
+.chat-msg.chat-question-located { border-radius: 12px; background: #eaf4eb; box-shadow: 0 0 0 6px #eaf4eb; }
+.chat-msg.chat-question-located .chat-meta { color: #2e5641; }
+.chat-msg.chat-question-located:focus { outline: 2px solid #245e41; outline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) { .answer-jump-dot { animation: none; } }
 @media (max-width: 600px) {
   .answer-jump-banner { flex-wrap: wrap; gap: 6px 8px; padding: 9px 11px; margin-bottom: 9px; }
   .answer-jump-actions { width: 100%; padding-left: 24px; }
   .answer-jump-action, .answer-jump-dismiss { min-height: 44px; flex: 1; padding: 0 12px; }
   .chat-msg.chat-answer-located { box-shadow: 0 0 0 4px #eaf4eb; }
+  .chat-msg.chat-question-located { box-shadow: 0 0 0 4px #eaf4eb; }
 }
 
 /* v4.72.0 — copy a saved answer as raw Markdown or plain text, and download a self-contained snapshot. */
@@ -4704,4 +4718,12 @@ body.modal-open { overflow: hidden; }
   .composer-approval-wait-copy span { font-size: 10.5px; line-height: 1.45; }
   .composer-approval-wait > .btn { min-height: 44px; padding-inline: 10px; }
   .session-main.is-awaiting-approval { height: calc(100dvh - 66px); min-height: 0; max-height: none; }
+}
+
+/* v4.98.0 · On narrow screens the status banner plus a tall composer can squeeze the
+   transcript under a jump target. Let the card grow and reserve a readable transcript
+   window so the located question or answer is fully visible above the fold. */
+@media (max-width: 920px) {
+  .session-main.has-answer-jump { height: auto; max-height: none; }
+  .session-main.has-answer-jump .chat-scroll { flex: 0 0 clamp(300px, 44dvh, 420px); min-height: 300px; }
 }

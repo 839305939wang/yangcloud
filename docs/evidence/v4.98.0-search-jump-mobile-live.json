@@ -1,0 +1,1105 @@
+{
+  "version": "4.98.0",
+  "feature": "clickable search-hit excerpts jump to the original user or assistant message, including older pages, with safe return context",
+  "schema": "yangcloud-live-acceptance/v498",
+  "mode": "mobile",
+  "viewport": [
+    390,
+    844
+  ],
+  "checks": [
+    {
+      "name": "hardened production reports v4.98.0, closed registration, secure cookies and HSTS",
+      "ok": true,
+      "detail": {
+        "version": "4.98.0",
+        "status": "ok",
+        "ready": 200,
+        "remote_access": {
+          "registration": "closed",
+          "registration_enabled": false,
+          "secure_cookies": true,
+          "hsts": true,
+          "valid": true
+        }
+      }
+    },
+    {
+      "name": "fresh own disposable QA agent is created with the representative Flash model",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "agent": "agent_5f8ba90ca2950cd09862e761",
+        "model": "opencode-go:deepseek-v4.1-flash"
+      }
+    },
+    {
+      "name": "long fixture has 120 events, 118 synthetic messages and exactly 2 marker hits; target user question sits before the first 100-event page and latest marker answer sits within it",
+      "ok": true,
+      "detail": {
+        "long": {
+          "kind": "long",
+          "turnId": "turn_7813256895a8d5436eb7",
+          "events": 120,
+          "messages": 118,
+          "indexed": 118,
+          "targetUserId": "evt_507326781139b741636720b1",
+          "finalAnswerId": "evt_86fd8a3db43b39cc7583088c",
+          "marker": "QA498-MOBILE-my72ziawd559",
+          "markerHitsInFixture": 2
+        },
+        "short": {
+          "kind": "short",
+          "turnId": "turn_85e5f49c4b3ef02ee2d4",
+          "events": 4,
+          "messages": 2,
+          "indexed": 2,
+          "targetUserId": "evt_e1376b767342123c57318118",
+          "finalAnswerId": "evt_120d12c45324ae81cad5eaf1",
+          "marker": "QA498-MOBILE-my72ziawd559",
+          "markerHitsInFixture": 2
+        }
+      }
+    },
+    {
+      "name": "both own sessions are idle end_turn and marker messages are separately stored as one user hit and one assistant hit per session",
+      "ok": true,
+      "detail": {
+        "long": {
+          "status": "idle",
+          "stop": {
+            "type": "end_turn"
+          }
+        },
+        "short": {
+          "status": "idle",
+          "stop": {
+            "type": "end_turn"
+          }
+        }
+      }
+    },
+    {
+      "name": "typing a unique query shows exactly the two own QA sessions, persists q in the URL and keeps the search input intact",
+      "ok": true,
+      "detail": {
+        "search": "?q=QA498-MOBILE-my72ziawd559",
+        "titles": [
+          "QA v4.98.0 搜索定位 · 长会话 mobile my72ziawd559",
+          "QA v4.98.0 搜索定位 · 短会话 mobile my72ziawd559"
+        ],
+        "inputChars": 25
+      }
+    },
+    {
+      "name": "each card exposes two real locator anchors (newest assistant answer first, user question second) with the exact encoded session and event href; no anchors are nested",
+      "ok": true,
+      "detail": {
+        "longHrefs": [
+          "/sessions/sess_2b1001f42bf578d812eae43e?event=evt_86fd8a3db43b39cc7583088c",
+          "/sessions/sess_2b1001f42bf578d812eae43e?event=evt_507326781139b741636720b1"
+        ],
+        "shortHrefs": [
+          "/sessions/sess_eea6d60b76a5e27bd39892fe?event=evt_120d12c45324ae81cad5eaf1",
+          "/sessions/sess_eea6d60b76a5e27bd39892fe?event=evt_e1376b767342123c57318118"
+        ]
+      }
+    },
+    {
+      "name": "every snippet names its role and target, highlights the literal query once, shows a visible 定位 cue, and keeps accessible labels/tooltips",
+      "ok": true,
+      "detail": {
+        "snippets": [
+          {
+            "role": "智能体",
+            "title": "在原会话中定位这条回答",
+            "advance": "定位",
+            "marks": [
+              "qa498-mobile-my72ziawd559"
+            ],
+            "aria": "定位到这条回答：…预算核对完成:qa498-mobile-my72ziawd559 包含现场搭建与志愿者补贴,建议交付窗口为 12 月 30 日。"
+          },
+          {
+            "role": "你",
+            "title": "在原会话中定位这条提问",
+            "advance": "定位",
+            "marks": [
+              "qa498-mobile-my72ziawd559"
+            ],
+            "aria": "定位到这条提问：…请核对 qa498-mobile-my72ziawd559 的招募预算,并在答复里给出交付窗口。"
+          },
+          {
+            "role": "智能体",
+            "title": "在原会话中定位这条回答",
+            "advance": "定位",
+            "marks": [
+              "qa498-mobile-my72ziawd559"
+            ],
+            "aria": "定位到这条回答：…交付日期为 2026-12-30(qa498-mobile-my72ziawd559),无需额外准备。"
+          },
+          {
+            "role": "你",
+            "title": "在原会话中定位这条提问",
+            "advance": "定位",
+            "marks": [
+              "qa498-mobile-my72ziawd559"
+            ],
+            "aria": "定位到这条提问：…请用一句话确认 qa498-mobile-my72ziawd559 的交付日期。"
+          }
+        ],
+        "summaries": [
+          "共 2 条消息命中 · 点击摘录定位",
+          "共 2 条消息命中 · 点击摘录定位"
+        ]
+      }
+    },
+    {
+      "name": "locator rows fit inside their cards and viewport without horizontal overflow and meet the 44px touch/click height floor",
+      "ok": true,
+      "detail": {
+        "overflow": false,
+        "widths": [
+          362,
+          362
+        ],
+        "heights": [
+          45.6,
+          45.6,
+          45.6,
+          45.6
+        ],
+        "W": 390,
+        "floor": 44
+      }
+    },
+    {
+      "name": "pointer hit-testing resolves each visible snippet centre to its own anchor above the card cover; the card padding still belongs to the stretched cover link",
+      "ok": true,
+      "detail": {
+        "hits": [
+          {
+            "href": "/sessions/sess_2b1001f42bf578d812eae43e?event=evt_86fd8a3db43b39cc7583088c",
+            "hitLink": true,
+            "hitCls": "session-match-text"
+          },
+          {
+            "href": "/sessions/sess_2b1001f42bf578d812eae43e?event=evt_507326781139b741636720b1",
+            "hitLink": true,
+            "hitCls": "session-match-text"
+          },
+          {
+            "href": "/sessions/sess_eea6d60b76a5e27bd39892fe?event=evt_120d12c45324ae81cad5eaf1",
+            "hitLink": true,
+            "hitCls": ""
+          },
+          {
+            "href": "/sessions/sess_eea6d60b76a5e27bd39892fe?event=evt_e1376b767342123c57318118",
+            "hitLink": true,
+            "hitCls": "session-match-text"
+          }
+        ],
+        "coverHitA": {
+          "x": 368,
+          "y": 422,
+          "w": 0,
+          "h": 0,
+          "isCover": true,
+          "hitCls": "session-row-cover"
+        }
+      }
+    },
+    {
+      "name": "axe search-results: zero rule violations; color-contrast incomplete items are retained and not counted as passed",
+      "ok": true,
+      "detail": {
+        "violationNodes": 0,
+        "passes": 35,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 22
+          }
+        ]
+      }
+    },
+    {
+      "name": "clicking the older user snippet opens the exact event URL, auto-loads one older 100-event page, highlights the canonical user root, scrolls it into view, and focuses it",
+      "ok": true,
+      "detail": {
+        "event": "evt_507326781139b741636720b1",
+        "oldUser": "evt_507326781139b741636720b1",
+        "eventGetsUser": [
+          "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc",
+          "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc&before_id=evt_d35bde2a31326870c3710d09",
+          "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc",
+          "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+        ],
+        "olderPageRequests": [
+          "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc&before_id=evt_d35bde2a31326870c3710d09"
+        ]
+      }
+    },
+    {
+      "name": "the located user question uses the question highlight class (not the answer class), its full prompt is rendered, and the polite status reads 已定位到这条提问。",
+      "ok": true,
+      "detail": {
+        "located": [
+          {
+            "eventId": "evt_507326781139b741636720b1",
+            "question": true,
+            "answer": false,
+            "focused": true,
+            "box": {
+              "x": 27,
+              "y": 668.8,
+              "w": 347.4,
+              "h": 131.2,
+              "right": 374.4,
+              "bottom": 800
+            },
+            "text": "2026/12/28 17:33 你 复制 重新编辑 新会话再问 请核对 QA498-MOBILE-my72ziawd559 的招募预算，并在答复里给出交付窗口。 你"
+          }
+        ],
+        "banner": {
+          "state": "located",
+          "role": "status",
+          "cls": "answer-jump-banner is-located",
+          "text": "已定位到这条提问。"
+        },
+        "overflow": false,
+        "targetVisible": true,
+        "activeBox": {
+          "x": 27,
+          "y": 668.8,
+          "w": 347.4,
+          "h": 131.2,
+          "right": 374.4,
+          "bottom": 800
+        },
+        "scrollerBox": {
+          "x": 15,
+          "y": 653.4,
+          "w": 371.4,
+          "h": 21086.3,
+          "right": 386.4,
+          "bottom": 21739.7
+        }
+      }
+    },
+    {
+      "name": "after the 3.2s emphasis window the highlight class clears but the located status stays, the focused user message remains in view and no data changed",
+      "ok": true,
+      "detail": {
+        "banner": {
+          "state": "located",
+          "role": "status",
+          "cls": "answer-jump-banner is-located",
+          "text": "已定位到这条提问。"
+        },
+        "active": "evt_507326781139b741636720b1",
+        "targetVisible": true
+      }
+    },
+    {
+      "name": "axe located-user-question: zero rule violations; color-contrast incomplete items are retained and not counted as passed",
+      "ok": true,
+      "detail": {
+        "violationNodes": 0,
+        "passes": 39,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 597
+          }
+        ]
+      }
+    },
+    {
+      "name": "the header return action is labelled 返回筛选结果 and returns to /sessions with the same q, input and two-clickable-hit cards intact",
+      "ok": true,
+      "detail": {
+        "backLabelOnLocatedPage": "返回筛选结果",
+        "search": "?q=QA498-MOBILE-my72ziawd559",
+        "cards": 2
+      }
+    },
+    {
+      "name": "clicking the newest assistant snippet opens the short session directly, highlights the answer root with 已定位到这条回答。, focuses it in view, and needs only the initial 100-event page",
+      "ok": true,
+      "detail": {
+        "event": "evt_120d12c45324ae81cad5eaf1",
+        "expected": "evt_120d12c45324ae81cad5eaf1",
+        "banner": {
+          "state": "located",
+          "role": "status",
+          "cls": "answer-jump-banner is-located",
+          "text": "已定位到这条回答。"
+        },
+        "eventGetsAnswer": [
+          {
+            "method": "GET",
+            "path": "/api/v1/cloud/sessions/sess_eea6d60b76a5e27bd39892fe/events?limit=100&order=desc"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/cloud/sessions/sess_eea6d60b76a5e27bd39892fe/events?limit=100&order=desc"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/cloud/sessions/sess_eea6d60b76a5e27bd39892fe/events?limit=100&order=desc"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a hard reload on the located answer URL relocates and focuses the same assistant message, keeps the answer notice, and preserves the search return label",
+      "ok": true,
+      "detail": {
+        "banner": {
+          "state": "located",
+          "role": "status",
+          "cls": "answer-jump-banner is-located",
+          "text": "已定位到这条回答。"
+        },
+        "located": {
+          "eventId": "evt_120d12c45324ae81cad5eaf1",
+          "question": false,
+          "answer": true,
+          "focused": true,
+          "box": {
+            "x": 27,
+            "y": 863.7,
+            "w": 347.4,
+            "h": 164.3,
+            "right": 374.4,
+            "bottom": 1028.1
+          },
+          "text": "QA v4.98.0 搜索定位 mobile my72ziawd559 复制回答 纯文本 复制链接 引用 交付日期为 2026-12-30（QA498-MOBILE-my72ziawd559），无需额外准备。"
+        },
+        "backLabel": "返回筛选结果"
+      }
+    },
+    {
+      "name": "axe located-answer: zero rule violations; color-contrast incomplete items are retained and not counted as passed",
+      "ok": true,
+      "detail": {
+        "violationNodes": 0,
+        "passes": 39,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 13
+          }
+        ]
+      }
+    },
+    {
+      "name": "returning after a reloaded deep link still restores the same search query and clickable results",
+      "ok": true,
+      "detail": {
+        "search": "?q=QA498-MOBILE-my72ziawd559"
+      }
+    },
+    {
+      "name": "before the default-open check, the chosen card padding point hits the stretched cover rather than a locator anchor",
+      "ok": true,
+      "detail": {
+        "x": 368,
+        "y": 567,
+        "w": 0,
+        "h": 0,
+        "isCover": true,
+        "hitCls": "session-row-cover"
+      }
+    },
+    {
+      "name": "clicking the card cover opens the same session at its normal latest position with no event query, no locator highlight, no jump banner, and the final message in view",
+      "ok": true,
+      "detail": {
+        "pathname": "/sessions/sess_eea6d60b76a5e27bd39892fe",
+        "search": "",
+        "located": 0,
+        "nearBottom": true
+      }
+    },
+    {
+      "name": "axe default-open: zero rule violations; color-contrast incomplete items are retained and not counted as passed",
+      "ok": true,
+      "detail": {
+        "violationNodes": 0,
+        "passes": 40,
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": 18
+          }
+        ]
+      }
+    },
+    {
+      "name": "searching, locating, fading, reloading, returning and opening the default card sent zero browser write requests",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "canonical histories are unchanged by the whole browser journey (no new events, messages or turns; 120/118/1 and 4/2/1 originally)",
+      "ok": true,
+      "detail": {
+        "before": {
+          "long": {
+            "events": 120,
+            "chats": 118,
+            "turns": 1
+          },
+          "short": {
+            "events": 4,
+            "chats": 2,
+            "turns": 1
+          }
+        },
+        "after": {
+          "long": {
+            "events": 120,
+            "chats": 118,
+            "turns": 1
+          },
+          "short": {
+            "events": 4,
+            "chats": 2,
+            "turns": 1
+          }
+        },
+        "afterUserJump": {
+          "events": 120,
+          "chats": 118,
+          "turns": 1
+        }
+      }
+    },
+    {
+      "name": "browser console, runtime exceptions, browser log errors and HTTP error responses are all empty throughout",
+      "ok": true,
+      "detail": {
+        "console": [],
+        "runtime": [],
+        "log": [],
+        "http": []
+      }
+    },
+    {
+      "name": "both owned disposable QA sessions are deleted (GET 404) and their own QA agent is archived; no other session or agent was touched",
+      "ok": true,
+      "detail": {
+        "sessions": {
+          "sess_2b1001f42bf578d812eae43e": {
+            "deleteStatus": 200,
+            "afterGet": 404,
+            "deleted": true
+          },
+          "sess_eea6d60b76a5e27bd39892fe": {
+            "deleteStatus": 200,
+            "afterGet": 404,
+            "deleted": true
+          }
+        },
+        "agent": {
+          "archiveStatus": 200,
+          "afterGet": 200,
+          "archived": true
+        }
+      }
+    }
+  ],
+  "screens": [
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v498-search-jump-mobile-01-search-results.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v498-search-jump-mobile-02-located-older-question.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v498-search-jump-mobile-03-located-answer-reloaded.png",
+    "/Users/mac/YangCloud/yangcloud/.research/qa/v498-search-jump-mobile-04-default-open-from-card-cover.png"
+  ],
+  "axe": [
+    {
+      "state": "v498-mobile-search-results",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 35,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 22
+        }
+      ],
+      "incompleteNodes": 22
+    },
+    {
+      "state": "v498-mobile-located-user-question",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 39,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 597
+        }
+      ],
+      "incompleteNodes": 597
+    },
+    {
+      "state": "v498-mobile-located-answer",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 39,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 13
+        }
+      ],
+      "incompleteNodes": 13
+    },
+    {
+      "state": "v498-mobile-default-open",
+      "violations": [],
+      "violationNodes": 0,
+      "passes": 40,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 18
+        }
+      ],
+      "incompleteNodes": 18
+    }
+  ],
+  "fatal": null,
+  "health": {
+    "version": "4.98.0",
+    "status": "ok",
+    "ready": 200,
+    "remote_access": {
+      "registration": "closed",
+      "registration_enabled": false,
+      "secure_cookies": true,
+      "hsts": true,
+      "valid": true
+    }
+  },
+  "fixture": {
+    "ownership": "Two disposable QA-owned sessions created through the product API; all conversation messages and search-index rows are synthetic fixtures inserted only into those sessions. No live model call and no user session/data is touched.",
+    "query": "QA498-MOBILE-my72ziawd559",
+    "queryChars": 25,
+    "model": "opencode-go:deepseek-v4.1-flash",
+    "long": {
+      "sessionId": "sess_2b1001f42bf578d812eae43e",
+      "title": "QA v4.98.0 搜索定位 · 长会话 mobile my72ziawd559",
+      "kind": "long",
+      "turnId": "turn_7813256895a8d5436eb7",
+      "events": 120,
+      "messages": 118,
+      "indexed": 118,
+      "targetUserId": "evt_507326781139b741636720b1",
+      "finalAnswerId": "evt_86fd8a3db43b39cc7583088c",
+      "marker": "QA498-MOBILE-my72ziawd559",
+      "markerHitsInFixture": 2
+    },
+    "short": {
+      "sessionId": "sess_eea6d60b76a5e27bd39892fe",
+      "title": "QA v4.98.0 搜索定位 · 短会话 mobile my72ziawd559",
+      "kind": "short",
+      "turnId": "turn_85e5f49c4b3ef02ee2d4",
+      "events": 4,
+      "messages": 2,
+      "indexed": 2,
+      "targetUserId": "evt_e1376b767342123c57318118",
+      "finalAnswerId": "evt_120d12c45324ae81cad5eaf1",
+      "marker": "QA498-MOBILE-my72ziawd559",
+      "markerHitsInFixture": 2
+    }
+  },
+  "searchUi": {
+    "href": "http://127.0.0.1:4310/sessions?q=QA498-MOBILE-my72ziawd559",
+    "pathname": "/sessions",
+    "search": "?q=QA498-MOBILE-my72ziawd559",
+    "W": 390,
+    "H": 844,
+    "scrollW": 390,
+    "outerOverflow": false,
+    "searchInput": "QA498-MOBILE-my72ziawd559",
+    "cards": [
+      {
+        "title": "QA v4.98.0 搜索定位 · 长会话 mobile my72ziawd559",
+        "archived": false,
+        "box": {
+          "x": 14,
+          "y": 371,
+          "w": 362,
+          "h": 245.4,
+          "right": 376,
+          "bottom": 616.3
+        },
+        "cover": {
+          "href": "/sessions/sess_2b1001f42bf578d812eae43e",
+          "aria": "打开会话：QA v4.98.0 搜索定位 · 长会话 mobile my72ziawd559",
+          "title": "打开会话（不定位到具体消息）",
+          "box": {
+            "x": 15,
+            "y": 372,
+            "w": 360,
+            "h": 243.4,
+            "right": 375,
+            "bottom": 615.3
+          }
+        },
+        "snippets": [
+          {
+            "href": "/sessions/sess_2b1001f42bf578d812eae43e?event=evt_86fd8a3db43b39cc7583088c",
+            "text": "…预算核对完成:qa498-mobile-my72ziawd559 包含现场搭建与志愿者补贴,建议交付窗口为 12 月 30 日。",
+            "rawText": "…预算核对完成:qa498-mobile-my72ziawd559 包含现场搭建与志愿者补贴,建议交付窗口为 12 月 30 日。",
+            "role": "智能体",
+            "marks": [
+              "qa498-mobile-my72ziawd559"
+            ],
+            "advance": "定位",
+            "aria": "定位到这条回答：…预算核对完成:qa498-mobile-my72ziawd559 包含现场搭建与志愿者补贴,建议交付窗口为 12 月 30 日。",
+            "title": "在原会话中定位这条回答",
+            "target": "",
+            "box": {
+              "x": 79,
+              "y": 458.4,
+              "w": 282,
+              "h": 45.6,
+              "right": 361,
+              "bottom": 504
+            }
+          },
+          {
+            "href": "/sessions/sess_2b1001f42bf578d812eae43e?event=evt_507326781139b741636720b1",
+            "text": "…请核对 qa498-mobile-my72ziawd559 的招募预算,并在答复里给出交付窗口。",
+            "rawText": "…请核对 qa498-mobile-my72ziawd559 的招募预算,并在答复里给出交付窗口。",
+            "role": "你",
+            "marks": [
+              "qa498-mobile-my72ziawd559"
+            ],
+            "advance": "定位",
+            "aria": "定位到这条提问：…请核对 qa498-mobile-my72ziawd559 的招募预算,并在答复里给出交付窗口。",
+            "title": "在原会话中定位这条提问",
+            "target": "",
+            "box": {
+              "x": 79,
+              "y": 507,
+              "w": 282,
+              "h": 45.6,
+              "right": 361,
+              "bottom": 552.7
+            }
+          }
+        ],
+        "summary": "共 2 条消息命中 · 点击摘录定位",
+        "nestedAnchors": 0
+      },
+      {
+        "title": "QA v4.98.0 搜索定位 · 短会话 mobile my72ziawd559",
+        "archived": false,
+        "box": {
+          "x": 14,
+          "y": 623.3,
+          "w": 362,
+          "h": 245.4,
+          "right": 376,
+          "bottom": 868.7
+        },
+        "cover": {
+          "href": "/sessions/sess_eea6d60b76a5e27bd39892fe",
+          "aria": "打开会话：QA v4.98.0 搜索定位 · 短会话 mobile my72ziawd559",
+          "title": "打开会话（不定位到具体消息）",
+          "box": {
+            "x": 15,
+            "y": 624.3,
+            "w": 360,
+            "h": 243.4,
+            "right": 375,
+            "bottom": 867.7
+          }
+        },
+        "snippets": [
+          {
+            "href": "/sessions/sess_eea6d60b76a5e27bd39892fe?event=evt_120d12c45324ae81cad5eaf1",
+            "text": "…交付日期为 2026-12-30(qa498-mobile-my72ziawd559),无需额外准备。",
+            "rawText": "…交付日期为 2026-12-30(qa498-mobile-my72ziawd559),无需额外准备。",
+            "role": "智能体",
+            "marks": [
+              "qa498-mobile-my72ziawd559"
+            ],
+            "advance": "定位",
+            "aria": "定位到这条回答：…交付日期为 2026-12-30(qa498-mobile-my72ziawd559),无需额外准备。",
+            "title": "在原会话中定位这条回答",
+            "target": "",
+            "box": {
+              "x": 79,
+              "y": 710.8,
+              "w": 282,
+              "h": 45.6,
+              "right": 361,
+              "bottom": 756.4
+            }
+          },
+          {
+            "href": "/sessions/sess_eea6d60b76a5e27bd39892fe?event=evt_e1376b767342123c57318118",
+            "text": "…请用一句话确认 qa498-mobile-my72ziawd559 的交付日期。",
+            "rawText": "…请用一句话确认 qa498-mobile-my72ziawd559 的交付日期。",
+            "role": "你",
+            "marks": [
+              "qa498-mobile-my72ziawd559"
+            ],
+            "advance": "定位",
+            "aria": "定位到这条提问：…请用一句话确认 qa498-mobile-my72ziawd559 的交付日期。",
+            "title": "在原会话中定位这条提问",
+            "target": "",
+            "box": {
+              "x": 79,
+              "y": 759.4,
+              "w": 282,
+              "h": 45.6,
+              "right": 361,
+              "bottom": 805
+            }
+          }
+        ],
+        "summary": "共 2 条消息命中 · 点击摘录定位",
+        "nestedAnchors": 0
+      }
+    ],
+    "nestedAnchors": 0,
+    "banner": null,
+    "located": [],
+    "locatedEventId": null,
+    "activeTag": "INPUT",
+    "activeCls": "",
+    "msgCount": 0,
+    "targetVisible": null,
+    "activeBox": null,
+    "scrollerBox": null,
+    "nearBottom": null,
+    "modalCount": 0,
+    "backLabel": "",
+    "problemAlerts": []
+  },
+  "locateUser": {
+    "ui": {
+      "href": "http://127.0.0.1:4310/sessions/sess_2b1001f42bf578d812eae43e?event=evt_507326781139b741636720b1",
+      "pathname": "/sessions/sess_2b1001f42bf578d812eae43e",
+      "search": "?event=evt_507326781139b741636720b1",
+      "W": 390,
+      "H": 844,
+      "scrollW": 390,
+      "outerOverflow": false,
+      "searchInput": null,
+      "cards": [],
+      "nestedAnchors": 0,
+      "banner": {
+        "state": "located",
+        "role": "status",
+        "cls": "answer-jump-banner is-located",
+        "text": "已定位到这条提问。"
+      },
+      "located": [
+        {
+          "eventId": "evt_507326781139b741636720b1",
+          "question": true,
+          "answer": false,
+          "focused": true,
+          "box": {
+            "x": 27,
+            "y": 668.8,
+            "w": 347.4,
+            "h": 131.2,
+            "right": 374.4,
+            "bottom": 800
+          },
+          "text": "2026/12/28 17:33 你 复制 重新编辑 新会话再问 请核对 QA498-MOBILE-my72ziawd559 的招募预算，并在答复里给出交付窗口。 你"
+        }
+      ],
+      "locatedEventId": "evt_507326781139b741636720b1",
+      "activeTag": "DIV",
+      "activeCls": "chat-msg chat-msg-user chat-question-located",
+      "msgCount": 118,
+      "targetVisible": true,
+      "activeBox": {
+        "x": 27,
+        "y": 668.8,
+        "w": 347.4,
+        "h": 131.2,
+        "right": 374.4,
+        "bottom": 800
+      },
+      "scrollerBox": {
+        "x": 15,
+        "y": 653.4,
+        "w": 371.4,
+        "h": 21086.3,
+        "right": 386.4,
+        "bottom": 21739.7
+      },
+      "nearBottom": true,
+      "modalCount": 0,
+      "backLabel": "返回筛选结果",
+      "problemAlerts": []
+    },
+    "eventRequests": [
+      "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc",
+      "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc&before_id=evt_d35bde2a31326870c3710d09",
+      "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc",
+      "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    ],
+    "olderPageRequests": [
+      "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc&before_id=evt_d35bde2a31326870c3710d09"
+    ]
+  },
+  "locateAnswer": {
+    "ui": {
+      "href": "http://127.0.0.1:4310/sessions/sess_eea6d60b76a5e27bd39892fe?event=evt_120d12c45324ae81cad5eaf1",
+      "pathname": "/sessions/sess_eea6d60b76a5e27bd39892fe",
+      "search": "?event=evt_120d12c45324ae81cad5eaf1",
+      "W": 390,
+      "H": 844,
+      "scrollW": 390,
+      "outerOverflow": false,
+      "searchInput": null,
+      "cards": [],
+      "nestedAnchors": 0,
+      "banner": {
+        "state": "located",
+        "role": "status",
+        "cls": "answer-jump-banner is-located",
+        "text": "已定位到这条回答。"
+      },
+      "located": [
+        {
+          "eventId": "evt_120d12c45324ae81cad5eaf1",
+          "question": false,
+          "answer": true,
+          "focused": true,
+          "box": {
+            "x": 27,
+            "y": 864.5,
+            "w": 347.4,
+            "h": 164.3,
+            "right": 374.4,
+            "bottom": 1028.8
+          },
+          "text": "QA v4.98.0 搜索定位 mobile my72ziawd559 复制回答 纯文本 复制链接 引用 交付日期为 2026-12-30（QA498-MOBILE-my72ziawd559），无需额外准备。"
+        }
+      ],
+      "locatedEventId": "evt_120d12c45324ae81cad5eaf1",
+      "activeTag": "DIV",
+      "activeCls": "chat-msg chat-msg-agent chat-answer-located",
+      "msgCount": 2,
+      "targetVisible": true,
+      "activeBox": {
+        "x": 27,
+        "y": 864.5,
+        "w": 347.4,
+        "h": 164.3,
+        "right": 374.4,
+        "bottom": 1028.8
+      },
+      "scrollerBox": {
+        "x": 15,
+        "y": 653.1,
+        "w": 371.4,
+        "h": 442.3,
+        "right": 386.4,
+        "bottom": 1095.4
+      },
+      "nearBottom": true,
+      "modalCount": 0,
+      "backLabel": "返回筛选结果",
+      "problemAlerts": []
+    },
+    "eventRequests": [
+      "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc",
+      "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc",
+      "/api/v1/cloud/sessions/<own-session>/events?limit=100&order=desc"
+    ]
+  },
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/api/auth/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/sessions?page=1&page_size=10&status=all"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/sessions?page=1&page_size=10&status=all&q=QA498-MOBILE-my72ziawd559"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session-long>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session-long>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session-long>/events?limit=100&order=desc&before_id=evt_d35bde2a31326870c3710d09"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/sessions/<own-session-long>/answer-bookmarks"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session-long>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session-long>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session-long>/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session-long>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/sessions?page=1&page_size=10&status=all&q=QA498-MOBILE-my72ziawd559"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session-short>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session-short>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/sessions/<own-session-short>/answer-bookmarks"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session-short>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session-short>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session-short>/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session-short>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/bootstrap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session-short>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session-short>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/sessions/<own-session-short>/answer-bookmarks"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session-short>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session-short>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session-short>/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session-short>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/sessions?page=1&page_size=10&status=all&q=QA498-MOBILE-my72ziawd559"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session-short>"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session-short>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/console/sessions/<own-session-short>/answer-bookmarks"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session-short>/events?limit=100&order=desc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session-short>/context-checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session-short>/events/stream?event_deltas[]=agent.message&event_deltas[]=agent.thinking"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cloud/sessions/<own-session-short>/events?limit=100&order=desc"
+    }
+  ],
+  "errors": {
+    "console": [],
+    "runtime": [],
+    "log": [],
+    "http": []
+  },
+  "cleanup": {
+    "sessions": {
+      "sess_2b1001f42bf578d812eae43e": {
+        "deleteStatus": 200,
+        "afterGet": 404,
+        "deleted": true
+      },
+      "sess_eea6d60b76a5e27bd39892fe": {
+        "deleteStatus": 200,
+        "afterGet": 404,
+        "deleted": true
+      }
+    },
+    "agent": {
+      "archiveStatus": 200,
+      "afterGet": 200,
+      "archived": true
+    }
+  },
+  "finishedAt": "2026-12-28T09:34:59.572Z",
+  "passed": 26,
+  "total": 26,
+  "failed": 0,
+  "status": "passed",
+  "elapsedMs": 10910
+}

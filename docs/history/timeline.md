@@ -1,6 +1,6 @@
 # 开发时间线与版本演进
 
-> 2026-12-28 · v4.97.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
+> 2026-12-28 · v4.98.0 · 相关：[文档中心](../README.md) · [路线与边界](./roadmap-and-limits.md) · [验收报告](../verification/acceptance-report.md) · [归档目录](../archive/README.md)
 
 ![质量与版本循环：从计划、实现、自动门槛、真实场景到证据与下一轮](../diagrams/12-release-quality-loop.png)
 
@@ -458,7 +458,14 @@
 
 尚未修复的边界不藏在本历史里：列在[路线与边界](./roadmap-and-limits.md)并保持验收“未验证/未做”的描述。本时间线只记录版本事实和关键纠正；细的逐轮长记录在 [v1.0 开发日志](../archive/v1.0/06-DEVELOPMENT-LOG.md)、[v2.1 生产记录](../archive/v2.1-production.md) 与各 ADR。
 
-## v4.97.0 每轮工具调用硬预算：用尽即停用工具、据已有结果整理，并可区分恢复（当前）
+## v4.98.0 搜索命中摘录可直达原消息：用户视角的定位与返回闭环（当前）
+
+- 真实问题与范围：全局搜索已经展示最新两条命中摘录，但摘录不可点，整卡只打开会话底部；用户需要重新在长会话里找上下文。v4.98 将每条摘录改为独立原生定位链接，复用只读 `?event=` 链路并扩展到可读规范用户提问，不新增服务端搜索 API 或完整命中列表。
+- 前端交互：`SessionSearchMatches` 每条摘录链接到 `answerJumpHref`，保留角色／高亮／定位提示，透传 `returnTo`；`Sessions.tsx` 卡片改用铺底 `.session-row-cover` 保留默认底部入口，不嵌套锚点。`useAnswerJump` 扩至 `.chat-msg[data-event-id]`，按规范用户消息或助手回答区分 `role` 与高亮类，角色化横幅；3.2 秒淡出仅移高亮，最多自动补载 8 页、焦点与错误恢复沿用；站内返回链接保留筛选结果。服务端零改动，无新路由／表／列／索引／事件／ENV／依赖。
+- 真实缺陷与修复：手机 390×844 实测定位较早提问时，固定主卡高度令 `.chat-scroll` 仅剩 73.7px，高 131.2px 的提问下半被输入区裁掉；`SessionDetail` 在定位器非 idle 时追加 `has-answer-jump`，≤920px 下主卡 `height:auto;max-height:none`，`.chat-scroll` 为 `flex:0 0 clamp(300px,44dvh,420px);min-height:300px`。桌面尺寸不变，手机复测目标完整可见。
+- 验证与边界：真实 Chrome159 双视口各 **26/26**（共 **52/52**），console／runtime／log／http 错误全空；测试会话与搜索派生索引为事务直写合成夹具，无真实模型调用，浏览器全程零写请求，结束后专属会话删除 200／GET 404、Agent 归档。四态 axe 均 `violations=[]`、`violationNodes=0`，color-contrast incomplete 桌面 [23,598,14,19]／手机 [22,597,13,18] 不计通过。`pnpm verify` 通过（真实 Docker Runtime 39、search-jump 4、answer-jump 6、session-search 5；架构 279 模块／0 环／0 违规，Vite 2021）。归档 8 PNG＋2 份 live JSON，共 1373 个原始证据＝1135 PNG＋52 JPEG＋186 JSON。边界：只定位当前保留且可读的规范消息，较早记录最多补载 8 页；返回筛选依赖站内路由 state；不保证读屏器全覆盖，axe incomplete 非 WCAG 认证。见 [ADR-0122](../decisions/0122-search-hit-jump.md)、[搜索架构](../architecture/session-text-search.md)、[回答定位](../architecture/answer-link.md)与[验收报告](../verification/acceptance-report.md)。
+
+## v4.97.0 每轮工具调用硬预算：用尽即停用工具、据已有结果整理，并可区分恢复（历史）
 
 - 真实问题与范围：真实会话 `sess_5e47c61f246975bdf828fbc9`（去研究一下 AgentTeam 产品）在 12 个模型步骤内执行了 21 次工具操作（含 14 次 WebFetch）并写出约 2.4 万字节报告；`sess_961a8c3631c2ae49cb84a16f`（阿森纳每日报道）在无联网工具时用 11 次 Bash 抓取与解析，直到步骤耗尽仍无答复。v4.95 管模型步骤、v4.96 用提示词减少无谓调用，但都没有约束“一次回复并列多个工具调用”时的实际执行次数。本轮为每会话新增每轮工具调用硬预算，超过即由 Runtime 停止分派并强制据已有结果整理；不引入跨回合缓存、金额／时长硬上限或自动续调。
 - 服务端与数据：`sessions.max_tool_calls` 通过 `ensureColumn` 追加（可空 INTEGER，1–100），`server/src/session-tool-budget.ts` 提供严格校验、服务器默认 `YANGCLOUD_MAX_TOOL_CALLS`（默认 24，夹在 1–100）、有效值与来源、权限归一及 `countBudgetedToolUses`。公开 Session 新增 `max_tool_calls`／`max_tool_calls_source`／`default_max_tool_calls`；既有 `POST /api/v1/cloud/sessions/:id` 只在空闲接受设置或 `null`，同值幂等，变化才写 `session.updated` 并载入三个字段。Runner 在回合开始读取本 turn 已持久化工具事件得到 `toolCallsBefore`，透传 `maxToolCalls`；把 `tool_budget_reached` 纳入停止原因并处理取消优先，收尾失败透传 `stage:"tool_budget"` 与 `max_tool_calls`；保留 `budget_skipped` 权限值且不启动架构工具跨度。无新路由、表、依赖、事件类型或镜像资产。

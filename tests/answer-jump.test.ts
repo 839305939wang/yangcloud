@@ -29,14 +29,16 @@ check('href preserves the session path and encodes both ids; messages disclose l
   assert.equal(answerLinkUrl('https://chat.example.test/base/', 'sess_a', 'evt_x'), 'https://chat.example.test/sessions/sess_a?event=evt_x');
   assert.equal(answerLinkUrl('javascript:alert(1)', 'sess_a', 'evt_x'), '/sessions/sess_a?event=evt_x');
   assert.equal(answerLinkUrl('not a url', 'sess_a', 'evt_x'), '/sessions/sess_a?event=evt_x');
-  assert.equal(answerJumpMessage({ status: 'locating', pages: 0 }), '正在定位这条回答…');
-  assert.match(answerJumpMessage({ status: 'locating', pages: 2 }), /较早记录.*已查找 2 页/);
-  assert.match(answerJumpMessage({ status: 'located', eventId: 'evt_x', highlight: true }), /已定位到这条回答/);
-  assert.match(answerJumpMessage({ status: 'missing', canContinue: false, pages: 0 }), /未能定位.*当前保留的可读记录/);
+  assert.equal(answerJumpMessage({ status: 'locating', pages: 0 }), '正在定位这条消息…');
+  assert.match(answerJumpMessage({ status: 'locating', pages: 2 }), /较早记录中的消息.*已查找 2 页/);
+  assert.equal(answerJumpMessage({ status: 'located', eventId: 'evt_x', highlight: true, role: 'assistant' }), '已定位到这条回答。');
+  assert.equal(answerJumpMessage({ status: 'located', eventId: 'evt_x', highlight: true, role: 'user' }), '已定位到这条提问。');
+  assert.equal(answerJumpMessage({ status: 'located', eventId: 'evt_x', highlight: true }), '已定位到这条消息。');
+  assert.match(answerJumpMessage({ status: 'missing', canContinue: false, pages: 0 }), /未能定位这条消息.*当前保留的可读记录/);
   assert.match(answerJumpMessage({ status: 'missing', canContinue: true, pages: 1 }), /已自动查找 1 页较早记录.*可以继续向更早记录查找/);
-  assert.match(answerJumpMessage({ status: 'unreadable' }), /不是可读回答/);
-  assert.match(answerJumpMessage({ status: 'invalid' }), /定位参数无效/);
-  assert.match(answerJumpMessage({ status: 'error' }), /较早记录加载失败/);
+  assert.match(answerJumpMessage({ status: 'unreadable' }), /不是可读的提问或回答/);
+  assert.match(answerJumpMessage({ status: 'invalid' }), /消息定位参数无效/);
+  assert.match(answerJumpMessage({ status: 'error' }), /较早记录加载失败.*未能定位这条消息/);
   assert.equal(ANSWER_JUMP_AUTO_PAGES, 8); assert.equal(ANSWER_JUMP_HIGHLIGHT_MS, 3200);
 });
 
@@ -45,7 +47,7 @@ check('inline notice is silent when idle, polite while locating and offers only 
   assert.equal(render({ status: 'idle' }), '');
   const locating = render({ status: 'locating', pages: 2 });
   assert.match(locating, /role="status" aria-live="polite" data-answer-jump="locating"/); assert.ok(locating.includes('answer-jump-dot') && !locating.includes('answer-jump-actions'));
-  const located = render({ status: 'located', eventId: 'evt_a', highlight: true });
+  const located = render({ status: 'located', eventId: 'evt_a', highlight: true, role: 'assistant' });
   assert.match(located, /class="answer-jump-banner is-located".*role="status" aria-live="polite"/); assert.ok(located.includes('<svg') && located.includes('已定位到这条回答') && !located.includes('<button'));
   for (const state of [{ status: 'missing', canContinue: false, pages: 0 }, { status: 'unreadable' }, { status: 'invalid' }]) {
     const html = render(state); assert.match(html, /class="answer-jump-banner is-problem" role="alert"/); assert.ok(html.includes('清除提示')); assert.ok(!html.includes('继续查找') && !html.includes('>重试<'));
@@ -55,13 +57,17 @@ check('inline notice is silent when idle, polite while locating and offers only 
   const error = render({ status: 'error' }); assert.match(error, /<button type="button" class="answer-jump-action">重试<\/button>/); assert.ok(!error.includes('继续查找更早记录'));
 });
 
-check('controller bounds automatic older-page loading and locates/focuses canonical agent roots without sending messages', () => {
+check('controller bounds automatic older-page loading and locates/focuses canonical user and readable agent roots without sending messages', () => {
   const root = new URL('../web/src/features/session/', import.meta.url);
   const hook = fs.readFileSync(new URL('useAnswerJump.ts', root), 'utf8');
   assert.ok(hook.includes('loadOlderRef: MutableRefObject<(quiet?: boolean) => Promise<boolean>>'));
   assert.match(hook, /run\.pages >= ANSWER_JUMP_AUTO_PAGES[\s\S]*?canContinue: true/);
   assert.match(hook, /loadOlderRef\.current\(true\)/);
-  assert.match(hook, /querySelectorAll<HTMLElement>\('\.chat-msg-agent\[data-event-id\]'\)/);
+  assert.match(hook, /querySelectorAll<HTMLElement>\('\.chat-msg\[data-event-id\]'\)/);
+  assert.ok(hook.includes("targetEvent?.type === 'user.message'") && hook.includes("targetEvent.type === 'agent.message'"));
+  assert.ok(hook.includes("userParts && (userParts.text.trim() || userParts.images.length > 0) ? 'user'"));
+  assert.ok(hook.includes('!isLeakedToolProtocol(textOf(targetEvent.content))'));
+  assert.ok(hook.includes("setState({ status: 'located', eventId: targetId, highlight: true, role: role || undefined })"));
   assert.match(hook, /focus\(\{ preventScroll: true \}\)/);
   assert.ok(hook.includes("if (!target.closest('[inert]')) target.focus({ preventScroll: true });"));
   // No mutation helper can be reached from this frontend-only jump.
@@ -77,6 +83,7 @@ check('controller bounds automatic older-page loading and locates/focuses canoni
   assert.ok(timeline.includes('located={locatedEventId === entry.event.id}'));
   const item = fs.readFileSync(new URL('ChatEventItem.tsx', root), 'utf8');
   assert.ok(item.includes("cx('chat-msg', 'chat-msg-agent', located && 'chat-answer-located')"));
+  assert.ok(item.includes("cx('chat-msg', 'chat-msg-user', located && 'chat-question-located')"));
   const saved = fs.readFileSync(new URL('../../pages/SavedAnswer.tsx', root), 'utf8');
   assert.ok(saved.includes('to={answerJumpHref(data.session_id, data.event_id)}') && saved.includes('回到原回答'));
 });
@@ -92,8 +99,12 @@ check('jump styles keep banners readable and recovery actions touch-sized on nar
   assert.match(css, /\.chat-msg\.chat-answer-located \{[^}]*background: #eaf4eb;/);
   assert.match(css, /\.chat-msg\.chat-answer-located \.chat-meta \{ color: #2e5641; \}/);
   assert.match(css, /\.chat-msg\.chat-answer-located:focus \{[^}]*outline: 2px solid #245e41;/);
+  assert.match(css, /\.chat-msg\.chat-question-located \{[^}]*background: #eaf4eb; box-shadow: 0 0 0 6px #eaf4eb;/);
+  assert.match(css, /\.chat-msg\.chat-question-located \.chat-meta \{ color: #2e5641; \}/);
+  assert.match(css, /\.chat-msg\.chat-question-located:focus \{[^}]*outline: 2px solid #245e41;/);
   assert.match(css, /@media \(max-width: 600px\) \{[\s\S]*?\.answer-jump-banner \{[^}]*flex-wrap: wrap;/);
   assert.match(css, /@media \(max-width: 600px\) \{[\s\S]*?\.answer-jump-action, \.answer-jump-dismiss \{[^}]*min-height: 44px; flex: 1;/);
+  assert.match(css, /@media \(max-width: 600px\) \{[\s\S]*?\.chat-msg\.chat-question-located \{ box-shadow: 0 0 0 4px #eaf4eb; \}/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.answer-jump-dot \{ animation: none; \} \}/);
 });
 

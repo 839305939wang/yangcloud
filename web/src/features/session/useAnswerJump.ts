@@ -2,8 +2,8 @@ import { useEffect, useRef, useState, type MutableRefObject, type RefObject } fr
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { ApiEvent } from '../../types';
 import { isLeakedToolProtocol } from './finalAnswer';
-import { textOf } from './sessionModel';
-import { ANSWER_JUMP_AUTO_PAGES, ANSWER_JUMP_HIGHLIGHT_MS, parseAnswerJump, type AnswerJumpState } from './answerJump';
+import { textOf, userMessageParts } from './sessionModel';
+import { ANSWER_JUMP_AUTO_PAGES, ANSWER_JUMP_HIGHLIGHT_MS, parseAnswerJump, type AnswerJumpRole, type AnswerJumpState } from './answerJump';
 
 type JumpRun = { key: string; pages: number; loading: boolean; done: boolean };
 type Options = {
@@ -12,7 +12,7 @@ type Options = {
   scrollRef: RefObject<HTMLDivElement | null>; onAwayFromLatest: () => void;
 };
 
-/** One-shot location for a saved canonical answer. Loading older pages is bounded per explicit continuation. */
+/** One-shot location for a canonical user or readable agent message. Loading older pages is bounded per explicit continuation. */
 export function useAnswerJump(options: Options) {
   const { sessionId, sessionReady, loading, loadError, events, hasMore, loadingOlder, loadOlderRef, scrollRef, onAwayFromLatest } = options;
   const location = useLocation();
@@ -48,14 +48,19 @@ export function useAnswerJump(options: Options) {
       return;
     }
     const targetEvent = events.find(event => event.id === targetId);
-    const readableAnswer = !!targetEvent && targetEvent.type === 'agent.message' && !!textOf(targetEvent.content).trim() && !isLeakedToolProtocol(textOf(targetEvent.content));
-    if (targetEvent && !readableAnswer) {
+    const userParts = targetEvent?.type === 'user.message' ? userMessageParts(targetEvent.content) : null;
+    const role: AnswerJumpRole | null = !targetEvent ? null
+      : userParts && (userParts.text.trim() || userParts.images.length > 0) ? 'user'
+      : targetEvent.type === 'agent.message' && !!textOf(targetEvent.content).trim() && !isLeakedToolProtocol(textOf(targetEvent.content)) ? 'assistant'
+      : null;
+    const readableMessage = !!targetEvent && !!role;
+    if (targetEvent && !readableMessage) {
       run.done = true;
       setState({ status: 'unreadable' });
       return;
     }
     const scroll = scrollRef.current;
-    const target = scroll && readableAnswer ? Array.from(scroll.querySelectorAll<HTMLElement>('.chat-msg-agent[data-event-id]')).find(el => el.getAttribute('data-event-id') === targetId) : undefined;
+    const target = scroll && readableMessage ? Array.from(scroll.querySelectorAll<HTMLElement>('.chat-msg[data-event-id]')).find(el => el.getAttribute('data-event-id') === targetId) : undefined;
     if (scroll && target) {
       run.done = true;
       optionsRef.current.onAwayFromLatest();
@@ -65,7 +70,7 @@ export function useAnswerJump(options: Options) {
       scroll.scrollTop = Math.max(0, Math.min(scroll.scrollHeight - scroll.clientHeight, top));
       scroll.style.scrollBehavior = priorBehavior;
       if (!target.closest('[inert]')) target.focus({ preventScroll: true });
-      setState({ status: 'located', eventId: targetId, highlight: true });
+      setState({ status: 'located', eventId: targetId, highlight: true, role: role || undefined });
       timerRef.current = window.setTimeout(() => {
         timerRef.current = 0;
         setState(prev => prev.status === 'located' && prev.eventId === targetId ? { ...prev, highlight: false } : prev);

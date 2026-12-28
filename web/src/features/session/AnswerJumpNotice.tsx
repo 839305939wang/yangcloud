@@ -3,7 +3,7 @@ import { answerJumpMessage, type AnswerJumpState } from './answerJump';
 
 type Props = { state: AnswerJumpState; onRetry: () => void; onContinue: () => void; onClear: () => void };
 
-/** Slim inline feedback for a saved-answer location request; it never represents a model or history mutation. */
+/** Slim inline feedback for a message location request; it never represents a model or history mutation. */
 export default function AnswerJumpNotice({ state, onRetry, onContinue, onClear }: Props) {
   if (state.status === 'idle') return null;
   const message = answerJumpMessage(state);

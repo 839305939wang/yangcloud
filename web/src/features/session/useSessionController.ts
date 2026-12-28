@@ -150,7 +150,7 @@ export function useSessionController(id: string, starterPrompt: string) {
   const find = useSessionFind(events, scrollRef);
   const answerJump = useAnswerJump({
     sessionId: id, sessionReady: !!session, loading, loadError, events, hasMore, loadingOlder, loadOlderRef, scrollRef,
-    // A located answer is a read position, not a request to follow the bottom when new output arrives.
+    // A located message is a read position, not a request to follow the bottom when new output arrives.
     onAwayFromLatest: () => { stickRef.current = false; },
   });
   const bookmarks = useAnswerBookmarks(id, !!session);

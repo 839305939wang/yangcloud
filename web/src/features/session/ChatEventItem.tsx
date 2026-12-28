@@ -31,7 +31,7 @@ export default function ChatEventItem({ ev, session, rescheduleActive = false, m
                     // Reading a past question can seed a brand new session even when this one is archived; images never travel.
                     const canStartNewSessionQuestion = !!onStartNewSessionQuestion && !!text.trim() && images.length === 0;
                     return (
-                      <div className="chat-msg chat-msg-user" key={ev.id} data-event-id={ev.id} tabIndex={-1}>
+                      <div className={cx('chat-msg', 'chat-msg-user', located && 'chat-question-located')} key={ev.id} data-event-id={ev.id} tabIndex={-1}>
                         <div className="chat-msg-main">
                           <div className="chat-meta"><span>{ev.processed_at ? formatDateTime(ev.processed_at) : ''}</span><span>你</span>{text.trim() || sharePair ? <span className="chat-question-actions">{text.trim() ? <CopyButton className="chat-question-copy" text={text} label="复制" ariaLabel="复制这条提问" /> : null}{canReuseQuestion ? <button type="button" className="chat-question-reuse" title="把这条提问载入输入框继续编辑；不会自动发送。" onClick={() => onReuseQuestion?.(text)}><PencilLine size={12} aria-hidden="true" /><span>重新编辑</span></button> : null}{canStartNewSessionQuestion ? <button type="button" className="chat-question-reuse chat-question-new-session" title="用这条提问创建独立的新会话；创建前可核对设置，创建后仍需手动发送。" onClick={() => onStartNewSessionQuestion?.(text)}><Plus size={12} aria-hidden="true" /><span>新会话再问</span></button> : null}{sharePair ? <QaPairCopyButton pair={sharePair} /> : null}</span> : null}</div>
                           <div className={cx('chat-bubble', 'user-bubble', images.length > 0 && 'has-images')}>

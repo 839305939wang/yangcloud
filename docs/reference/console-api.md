@@ -1,6 +1,8 @@
-# 控制台 API 参考（最新增补 v4.97.0；详细基线 v4.34）
+# 控制台 API 参考（最新增补 v4.98.0；详细基线 v4.34）
 >
-> **v4.97.0（当前；每轮工具调用上限与工具预算恢复，无新增控制台 BFF 端点或字段）**：会话页沿用既有 `POST /api/v1/cloud/sessions/:id {max_tool_calls}` 设置 1–100 的上限或 `null` 恢复默认，同值幂等，只有变化才收到带 `max_tool_calls`／`max_tool_calls_source`／`default_max_tool_calls` 的 `session.updated`。右栏「每轮工具调用上限」打开 `SessionToolBudgetDialog`，从恢复卡打开时预填建议值；保存／恢复默认才写库，取消与未保存守卫不触发请求，草稿保留。跳过的工具卡显示「未执行 · 超出上限」、活动组计入跳过次数且不计失败；`tool_budget_reached` 显示正常完成；工具预算收尾失败的恢复卡按 `stage:"tool_budget"` 区分并展示 `max_tool_calls` 与整理尝试次数，可打开同一对话框。无新 BFF 路由、字段、权限或依赖。
+> **v4.98.0（当前；搜索摘录定位与手机时间线修复，无新增控制台 BFF 端点或字段）**：`GET /api/console/sessions` 的搜索／摘录契约不变，每条摘录改由原生链接打开 `/sessions/:id?event=…`，卡片铺底链接仍默认打开底部；从搜索进入带内存 `fromSessions` 状态，返回链接保留筛选。定位器只读既有规范事件与分页，可读用户提问／助手回答使用角色化横幅与高亮，3.2 秒仅淡出高亮；≤920px 定位态主卡自然长高、时间线至少 300px，修复真实手机裁切。不新增 BFF 路由、字段、鉴权、分页、持久状态或写请求；见[前端架构](../architecture/frontend-architecture.md)、[会话文字搜索架构](../architecture/session-text-search.md)与 [ADR-0122](../decisions/0122-search-hit-jump.md)。
+>
+> **v4.97.0（历史；每轮工具调用上限与工具预算恢复，无新增控制台 BFF 端点或字段）**：会话页沿用既有 `POST /api/v1/cloud/sessions/:id {max_tool_calls}` 设置 1–100 的上限或 `null` 恢复默认，同值幂等，只有变化才收到带 `max_tool_calls`／`max_tool_calls_source`／`default_max_tool_calls` 的 `session.updated`。右栏「每轮工具调用上限」打开 `SessionToolBudgetDialog`，从恢复卡打开时预填建议值；保存／恢复默认才写库，取消与未保存守卫不触发请求，草稿保留。跳过的工具卡显示「未执行 · 超出上限」、活动组计入跳过次数且不计失败；`tool_budget_reached` 显示正常完成；工具预算收尾失败的恢复卡按 `stage:"tool_budget"` 区分并展示 `max_tool_calls` 与整理尝试次数，可打开同一对话框。无新 BFF 路由、字段、权限或依赖。
 >
 > **v4.96.0（历史；工具复用与联网说明，无新增控制台 BFF 端点或字段）**：控制台继续通过既有 `PATCH /api/v1/cloud/sessions/:id {web_tools_enabled}` 更新会话联网开关；标题与 `aria-describedby` 关联说明补充避免用命令反复抓取的提示，仍由原生 `aria-pressed` 按钮切换并保留保存后还焦、草稿保留。工具卡「已复用」、活动摘要「复用 N 项」都由既有规范 `agent.tool_use`／`agent.tool_result` 与结果文本前缀在前端只读投影，不算新 BFF 接口或字段；活动摘要不减少调用总数、不把复用计作失败。无新增控制台路由、鉴权、分页或持久 API；见[前端架构](../architecture/frontend-architecture.md)、[事件与流式](./api-events-and-streaming.md)与 [ADR-0120](../decisions/0120-agent-tool-efficiency.md)。
 >

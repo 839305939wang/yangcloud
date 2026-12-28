@@ -82,7 +82,7 @@ function SessionDetailSession({ id, starterPrompt }: { id: string; starterPrompt
       {/* Sticky completion notice sits above the grid so it cannot shrink the transcript or collide with its floating follow control. */}
       <CompletionReminderNotice visible={c.completionReminderFinished} stopReason={session.stop_reason} onView={c.viewCompletionResult} onDismiss={c.dismissCompletionReminder} />
       <div className="session-layout">
-        <section className={'session-main card' + (waitingForApproval ? ' is-awaiting-approval' : '') + (!waitingForApproval && sessionQueuedFollowups(session).length > 0 ? ' has-composer-queue' : '') + (recovery && !busy && !cannotSend ? ' has-answer-recovery' : '')}>
+        <section className={'session-main card' + (waitingForApproval ? ' is-awaiting-approval' : '') + (!waitingForApproval && sessionQueuedFollowups(session).length > 0 ? ' has-composer-queue' : '') + (recovery && !busy && !cannotSend ? ' has-answer-recovery' : '') + (c.answerJump.state.status !== 'idle' ? ' has-answer-jump' : '')}>
           <SessionChatToolbar busy={busy} status={session.status} hasMore={c.hasMore} events={c.events} outlineCount={c.outline.entries.length} onOpenOutline={c.outline.openOutline} findCount={c.find.messageCount} onOpenFind={c.find.openFind} conversationOnly={c.conversationOnly} onToggleConversation={c.toggleConversationOnly} largeReading={c.largeReading} onToggleLargeReading={c.toggleLargeReading} completionReminder={c.completionReminderEnabled} onToggleCompletionReminder={c.toggleCompletionReminder} />
           <AnswerJumpNotice state={c.answerJump.state} onRetry={c.answerJump.retry} onContinue={c.answerJump.continueSearch} onClear={c.answerJump.clear} />
           <TodoCompact plan={c.todoPlan} />

@@ -1,6 +1,8 @@
 # 数据模型：租户内的对象、约束与账本
 
-> **v4.97.0 每轮工具调用硬预算：新增会话列与权限值（当前；无新表／迁移／依赖）**：`sessions` 通过启动时 `ensureColumn` 追加可空 INTEGER 列 `max_tool_calls`（每轮 1–100 的覆盖值；`NULL` 继承服务器默认 `YANGCLOUD_MAX_TOOL_CALLS`，默认 24），无独立迁移文件或新表。公开 Session 新增有效值 `max_tool_calls`、来源 `max_tool_calls_source`（`session`／`server`）与 `default_max_tool_calls`；既有会话更新只在空闲可写该列，变化才写 `session.updated`。`agent.tool_use` 事件既有 payload 新增 `budget_counted` 布尔值，`evaluated_permission` 新增 `budget_skipped`（Runtime 归一白名单同步扩展）；被跳过调用仍写配对的普通 `agent.tool_result`（`is_error:true`），不新增事件类型。`session.error.error` 新增可选 `max_tool_calls`，`stop_reason` 新值 `tool_budget_reached`。Runner 的 `executedToolCallsForTurn` 只读本 turn 的 `agent.tool_use` 并过滤 `budget_skipped`／`budget_counted:false` 等未执行记录，崩溃恢复不新增持久计数表。历史记录缺 `budget_counted` 时由 `countBudgetedToolUses` 兼容按实际派发权限估算。
+> **v4.98.0 搜索摘录直达原消息：只改前端只读导航（当前；无新表／列／索引／迁移／事件／ENV／依赖）**：搜索接口、派生索引 `session_search_messages`、规范 `events`／聊天／回合、数据库结构、SSE 与账本全部不变。v4.98 只在前端把既有搜索摘录导航到既有只读 `?event=` 链路，并把定位器扩至可读用户提问；不新增写入，不调用模型，不保存新字段。
+>
+> **v4.97.0 每轮工具调用硬预算：新增会话列与权限值（历史；无新表／迁移／依赖）**：`sessions` 通过启动时 `ensureColumn` 追加可空 INTEGER 列 `max_tool_calls`（每轮 1–100 的覆盖值；`NULL` 继承服务器默认 `YANGCLOUD_MAX_TOOL_CALLS`，默认 24），无独立迁移文件或新表。公开 Session 新增有效值 `max_tool_calls`、来源 `max_tool_calls_source`（`session`／`server`）与 `default_max_tool_calls`；既有会话更新只在空闲可写该列，变化才写 `session.updated`。`agent.tool_use` 事件既有 payload 新增 `budget_counted` 布尔值，`evaluated_permission` 新增 `budget_skipped`（Runtime 归一白名单同步扩展）；被跳过调用仍写配对的普通 `agent.tool_result`（`is_error:true`），不新增事件类型。`session.error.error` 新增可选 `max_tool_calls`，`stop_reason` 新值 `tool_budget_reached`。Runner 的 `executedToolCallsForTurn` 只读本 turn 的 `agent.tool_use` 并过滤 `budget_skipped`／`budget_counted:false` 等未执行记录，崩溃恢复不新增持久计数表。历史记录缺 `budget_counted` 时由 `countBudgetedToolUses` 兼容按实际派发权限估算。
 >
 > **v4.96.0 工具调用效率与同回合只读复用：沿用既有表与事件（历史；无新表／列／迁移／ENV／依赖）**：不新增数据库表、列、索引、迁移、ENV 或依赖。
 >
